@@ -1,0 +1,45 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# SSH working files (keys live here locally, config is fine to commit)
+ops/ssh/id_*
+ops/ssh/known_hosts*
+ops/ssh/*.pub
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+crash.log
+
+# Dependencies / build
+node_modules/
+dist/
+build/
+.next/
+.venv/
+venv/
+__pycache__/
+*.pyc
+target/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Локальные заметки с секретами — никогда не коммитить
+Stratum *.txt
+*.kdbx
+
