@@ -1,50 +1,91 @@
-# Передача контекста (handover)
+# Передача проекта: состояние на 2026-11-30
 
-Обновлено: 2026-11-27, вечер.
+Документ для новой сессии агента. Здесь всё, что нужно, чтобы продолжить без чтения чата.
 
-## Сервер
+## Что построено
 
-- Hostkey, Германия. IP `82.23.177.216`. 6 vCore / 12 ГБ / 160 ГБ.
-- Ubuntu 26.04.1 LTS, hostname `stratum`.
-- Вход: `ssh -p 2222 -i C:\Users\vdove\.ssh\id_ed25519_hostkey_de agent@82.23.177.216`
-- Парольный вход выключен, root только по ключу, ufw (2222/80/443), fail2ban, auto-upgrades, swap 4 ГБ.
-- Снапшот Hostkey: 27.11.2026 23:05, 11 ГБ.
+Сервер **stratum** (Hostkey, Германия): 6 vCPU / 12 ГБ / 160 ГБ, Ubuntu 26.04.
+Доступ: `ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216` (только ключ).
 
-## Что уже работает
+### Стеки (Portainer, `infra.offlinenet.io`)
 
-- Docker 29.10.1 + compose 5.8.1, сеть `proxy_net`, Portainer 2.45.4.
-- Стек `infra`: NPM 2.17.1 + autoheal 1.2.0.
-- Стек `monitor`: Kuma 2.5.12 (SQLite) + Dozzle v8.14.12.
-- Стек `code`: code-server 4.146.0 (пароль в `/opt/stacks/code/.env`).
-- Домены: nginx, infra, status, core, code — все на `*.offlinenet.io` через NPM с Let's Encrypt.
+| Стек | Что | Образ |
+|---|---|---|
+| infra | Portainer, NPM, autoheal | 2.45.4 / 2.17.1 |
+| monitor | Uptime Kuma, Dozzle | 2.5.12 / v8.14.12 |
+| code | VS Code Server | 4.146.0 |
+| dsh | агент DSH (web) | stratum/dsh:0.2.2-rc.5-pwm |
+| tgbridge | Telegram-мост | stratum/dsh:0.2.2-rc.5-pwm |
+| beszel | хаб + агент мониторинга | 0.21.2 |
+| portal | панель `core` | nginx:1.27-alpine |
+| stub | заглушка доменов | nginx:1.27-alpine |
 
-## Правила
+### Домены
 
-1. Всё через стеки Portainer, не через `docker run`.
-2. Файлы стеков: `/opt/stacks/<имя>/docker-compose.yml` с комментариями, `.env` рядом.
-3. Порты наружу — только NPM.
-4. Версии фиксированные.
-5. Секреты в чат не отправляем (сервисные пароли — по необходимости, с ротацией).
+| Домен | Что | SSL |
+|---|---|---|
+| `agents.offlinenet.io` | агент DSH | Let's Encrypt |
+| `code.offlinenet.io` | редактор | Let's Encrypt |
+| `core.offlinenet.io` | портал (Access List) | Let's Encrypt |
+| `logs.offlinenet.io` | Dozzle (Access List) | Let's Encrypt |
+| `infra.offlinenet.io` | Portainer | Let's Encrypt |
+| `nginx.offlinenet.io` | NPM | Let's Encrypt |
+| `status.offlinenet.io` | Kuma | Let's Encrypt |
+| `beszel.offlinenet.io` | ресурсы сервера | Let's Encrypt |
+| `offlinenet.tech` | журнал (хостинг reg.ru) | Let's Encrypt |
+| `stratum.is` | заглушка | ждёт DNS |
+| `stratumuniverse.com` | заглушка | ждёт DNS |
+| `stratumworld.com` | заглушка | ждёт DNS |
 
-## Как управлять стеками
+## Агент
 
-Portainer API (токен у владельца): `https://infra.offlinenet.io/api/...`, заголовок `X-API-Key`.
-Создание: `POST /api/stacks/create/standalone/string?endpointId=3`, тело `{Name, StackFileContent, Env}`.
-Обновление: `PUT /api/stacks/{id}?endpointId=3`.
+- DSH 0.2.2-rc.5, профиль web, mini app, Telegram-мост с темами.
+- Модели: DeepSeek (API-ключ), Gemini 2.5 Flash/Pro.
+- MCP: Яндекс 360 — Диск, Календарь, Почта, Телемост, Админ.
+- Команды бота: status, health, backup, containers, mail, calendar, disk,
+  meetings, sessions, new, file, stop, link, logs, deploy, help.
+- Логи сессий в API не отправляются (оба профиля).
 
-## Инструменты владельца
+## Мониторинг
 
-- nic.ru: домены и DNS (API есть).
-- reg.ru: DNS `offlinenet.io`, почта `alert@` / `security@`, шаред-хостинг.
-- Яндекс 360: MCP-серверы (Диск, Календарь, Почта, Телемост) — не подключены.
-- Telegram — планируется бот и каналы.
+- Kuma: 9 мониторов, уведомления — Telegram (личка), webhook в тему «Алерты», email.
+- Beszel: графики CPU/RAM/диска.
+- `/health` в боте — метрики через ops-runner.
 
-## Обновление 2026-11-29
+## Бэкапы
 
-- Агент DSH задеплоен на сервер: стек `dsh`, образ `stratum/dsh:0.2.2-rc.5`,
-  данные в `/opt/stacks/dsh/home`, рабочая папка `/srv/stratum/volume`.
-- Вход: `https://agents.offlinenet.io/` (токен в ссылке меняется при рестарте).
-- Выгрузка логов сессии в API отключена патчем профиля.
-- API-ключ агента хранится в контейнере (`.credentials.yaml`), в compose не выносится.
-- Telegram MCP (`telegram-mcp-bot`) снят: пакет запускает два поллера и ловит 409.
-  Решение — отдельный сервис-мост, один поллер.
+- restic локально `/opt/backups/restic` + WebDAV на Яндекс Диске (`stratum-restic`).
+- Ежедневно 03:30, хранение 7/4/6.
+- Что попадает: стеки, репозиторий, ops-runner, скрипты, юниты, rclone.
+- Тест восстановления пройден дважды (tar и WebDAV): файлы читаются.
+
+## Почта
+
+- `stratum@stratum.is` — Яндекс 360, отправка через `smtp.yandex.ru:465` (пароль приложения).
+- `alert@offlinenet.io` — reg.ru; Яндекс-сборщик забирает письма по IMAP
+  (`imap.hosting.reg.ru:993`) и позволяет отправлять от этого адреса через
+  SMTP `mail.hosting.reg.ru:587`.
+- Все сайты шлют письма на `alert@offlinenet.io`; письма на несуществующие
+  ящики пересылаются туда же.
+
+## Публичное
+
+- Журнал `offlinenet.tech`: статика, генератор `journal/build.py`, деплой `deploy.py`,
+  анонсы в канал `publish.py`.
+- Telegram-канал `@stratum_ai`, бот админ.
+- GitHub `vdovets/Stratum` (deploy key на сервере).
+
+## Документы
+
+`inventory`, `runbook`, `access`, `security`, `architecture-map`, `telegram-bridge`,
+`ops-runner`, `yandex360`, `agents-parity`, `offsite-backup`, `backup-checks`,
+`session-archive`, `backlog`, `handover`.
+
+## Что осталось
+
+- DNS `stratum.is`, `stratumuniverse.com`, `stratumworld.com` → 82.23.177.216,
+  затем сертификаты (хосты и заглушка готовы).
+- SPF `stratum.is` — убрать старый IP хостинга (косметика).
+- BitLocker — по решению владельца, отложен.
+- gate (Authelia) — единый вход вместо отдельных 2FA, по желанию.
+- Крипто-проект: Postgres + коллектор, затем n8n/Grafana по потребности.
