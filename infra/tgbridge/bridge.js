@@ -78,13 +78,31 @@ function keyboard(chatId) {
   ] };
 }
 
+// Markdown ответа → HTML для Telegram (parse_mode HTML).
+function mdToHtml(src) {
+  let t = String(src || '');
+  t = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  t = t.replace(/```[a-zA-Z0-9_+-]*\n([\s\S]*?)```/g, (_, code) => '<pre>' + code.replace(/\n$/, '') + '</pre>');
+  t = t.replace(/`{2,}([^`\n]+)`{2,}/g, '<code>$1</code>');
+  t = t.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  t = t.replace(/^#{1,6}\s+(.+)$/gm, '<b>$1</b>');
+  t = t.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+  t = t.replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+  t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  t = t.replace(/^\s*[-*]\s+/gm, '• ');
+  return t;
+}
+
 async function send(chatId, threadId, text, withKeyboard) {
   const parts = chunks(text);
   for (let i = 0; i < parts.length; i++) {
-    await tg('sendMessage', {
-      chat_id: chatId, message_thread_id: threadId || undefined, text: parts[i],
-      disable_web_page_preview: true, reply_markup: withKeyboard && i === parts.length - 1 ? keyboard(chatId) : undefined,
-    });
+    const base = {
+      chat_id: chatId, message_thread_id: threadId || undefined,
+      disable_web_page_preview: true,
+      reply_markup: withKeyboard && i === parts.length - 1 ? keyboard(chatId) : undefined,
+    };
+    const rich = await tg('sendMessage', { ...base, text: mdToHtml(parts[i]), parse_mode: 'HTML' });
+    if (!rich.ok) await tg('sendMessage', { ...base, text: parts[i] });
   }
 }
 
@@ -128,6 +146,30 @@ function sessionTitle(sessionId) {
     }
   } catch (e) { console.error('sessionTitle:', e.message); }
   return '';
+}
+
+// Все сессии DSH из общего журнала (веб и бот живут в одном томе /root/.dsh).
+function allSessions() {
+  const root = '/root/.dsh/sessions';
+  const out = [];
+  let buckets = [];
+  try { buckets = fs.readdirSync(root); } catch { return out; }
+  for (const bucket of buckets) {
+    const bdir = path.join(root, bucket);
+    let entries = [];
+    try { entries = fs.readdirSync(bdir); } catch { continue; }
+    for (const id of entries) {
+      if (!id.startsWith('session-')) continue;
+      const dir = path.join(bdir, id);
+      let file = null;
+      try { file = fs.readdirSync(dir).find(f => f.endsWith('.jsonl.zstd')); } catch { continue; }
+      if (!file) continue;
+      let mtime = 0;
+      try { mtime = fs.statSync(path.join(dir, file)).mtimeMs; } catch {}
+      out.push({ id, mtime, title: sessionTitle(id) });
+    }
+  }
+  return out.sort((a, b) => b.mtime - a.mtime);
 }
 
 function runAgent(text, sessionId, key, onProgress) {
@@ -249,15 +291,23 @@ async function handleCommand(cmd, arg, chatId, threadId) {
     return execute(chatId, threadId, 'Покажи ближайшие встречи в Телемосте через mcp__yandex_telemost. Если пусто — так и скажи.');
   }
   if (cmd === '/sessions') {
-    const rows = Object.entries(state.threads).map(([k, v]) => {
+    const topics = new Map();
+    for (const [k, v] of Object.entries(state.threads)) {
       const [, t] = k.split(':');
-      const where = t === '0' ? 'General' : `#${t}`;
-      const title = sessionTitle(v.sessionId) || v.title || 'без названия';
-      const sid = String(v.sessionId || '').replace('session-', '').slice(0, 8);
-      return `• ${where} — ${title} (${sid})`;
+      if (v && v.sessionId) topics.set(v.sessionId, t === '0' ? 'General' : `#${t}`);
+    }
+    const all = allSessions();
+    if (!all.length) return send(chatId, threadId, 'Сессий пока нет.', true);
+    const rows = all.slice(0, 12).map(s => {
+      const short = s.id.replace('session-', '').slice(0, 8);
+      const where = topics.get(s.id) ? `тема ${topics.get(s.id)}` : 'без темы в боте';
+      const when = new Date(s.mtime).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return `• **${s.title || 'без названия'}** (${short}) — ${when}, ${where}`;
     });
-    const tail = `\n\nMini app: ${MINIAPP}\nПостоянной ссылки на отдельную сессию в web-интерфейсе DSH нет — ориентируйтесь на название.`;
-    return send(chatId, threadId, (rows.length ? 'Сессии:\n' + rows.join('\n') : 'Сессий пока нет.') + tail, true);
+    const tail = `\n\nВсего сессий: ${all.length}, показаны последние ${Math.min(12, all.length)}.` +
+      `\nMini app: ${MINIAPP}` +
+      '\nСессию, открытую в web, из бота продолжить нельзя: DSH не отдаёт занятую сессию второму процессу.';
+    return send(chatId, threadId, `Сессии:\n${rows.join('\n')}${tail}`, true);
   }
   if (cmd === '/health') {
     try {
@@ -383,11 +433,19 @@ async function execute(chatId, threadId, text) {
   answer += `\n\n⏱ ${human(Date.now() - started)}`;
 
   const parts = chunks(answer);
+  let edited = false;
   if (placeholderId) {
-    await tg('editMessageText', { chat_id: chatId, message_id: placeholderId, text: parts[0], disable_web_page_preview: true });
-  } else {
-    await send(chatId, threadId, parts[0]);
+    const rich = await tg('editMessageText', {
+      chat_id: chatId, message_id: placeholderId, text: mdToHtml(parts[0]),
+      parse_mode: 'HTML', disable_web_page_preview: true,
+    });
+    edited = rich.ok;
+    if (!edited) {
+      const plain = await tg('editMessageText', { chat_id: chatId, message_id: placeholderId, text: parts[0], disable_web_page_preview: true });
+      edited = plain.ok;
+    }
   }
+  if (!edited) await send(chatId, threadId, parts[0]);
   for (const part of parts.slice(1)) await send(chatId, threadId, part);
   await tg('sendMessage', { chat_id: chatId, message_thread_id: threadId || undefined, text: 'Ещё что-нибудь?', reply_markup: keyboard(chatId) });
 
