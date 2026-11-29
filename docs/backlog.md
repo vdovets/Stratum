@@ -31,8 +31,9 @@
 ## Канал и журнал
 
 - [x] Журнал на `offlinenet.tech` (Let's Encrypt, статика)
-- [ ] Добавить `@stratumagent_bot` админом в канал `@stratum_ai`
+- [x] `@stratumagent_bot` админ канала `@stratum_ai`, анонсы публикуются
 - [x] `/health` в боте (CPU, память, диск через ops-runner)
+- [x] Beszel: хаб + агент, графики ресурсов
 
 ## Мобильное (iOS)
 

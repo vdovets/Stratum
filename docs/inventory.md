@@ -50,6 +50,13 @@
 
 ## Мониторинг
 
+| Сервис | Адрес | Назначение |
+|---|---|---|
+| Uptime Kuma | `status.offlinenet.io` | доступность сервисов, алерты в Telegram |
+| Beszel | `beszel.offlinenet.io` | ресурсы сервера: CPU, память, диск, сеть |
+| Dozzle | `core.offlinenet.io` | логи контейнеров в реальном времени |
+
+
 Uptime Kuma, 6 мониторов: NPM, Portainer, Kuma, Dozzle (ждёт 401), SSH (порт), DSH (ждёт 401).
 Алерты: Telegram-бот, тег `infra`.
 
