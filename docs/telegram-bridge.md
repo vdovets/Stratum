@@ -54,8 +54,12 @@ tgbridge (контейнер, один поллер)         — /opt/stacks/tgb
 | код | `/opt/stacks/tgbridge/app/bridge.js` |
 | compose | `/opt/stacks/tgbridge/docker-compose.yml` |
 | состояние | `/opt/stacks/tgbridge/data/state.json` |
-| токен бота и allowlist | `/opt/stacks/tgbridge/secrets/bridge.env` (600) |
-| ключ DeepSeek для headless | `/opt/stacks/dsh/secrets/deepseek.env` (600) |
+| токен бота и allowlist | `/opt/stacks/tgbridge/secrets/bridge.env` (600) → в контейнере `/run/secrets/` |
+| ключ DeepSeek для headless | `/opt/stacks/dsh/secrets/deepseek.env` (600) → `/run/secrets-deepseek/` |
+
+Секреты читаются скриптом из файлов, а не через `env_file`: Portainer запускает
+compose внутри своего контейнера, где хостовых путей нет, и `env_file`
+с абсолютным путём ломает деплой.
 
 ## Ограничения
 
