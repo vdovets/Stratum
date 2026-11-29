@@ -4,6 +4,8 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { spawn } = require('child_process');
+const dns = require('dns').promises;
+const { createDshApi, authenticate } = require('./dsh-api.js');
 
 function readEnvFile(p) {
   const out = {};
@@ -33,6 +35,13 @@ const WORKDIR = '/workspace';
 const API = `https://api.telegram.org/bot${TOKEN}`;
 const MAX_PARALLEL = 2;
 const ALERT_TOKEN = cfgBridge.ALERT_TOKEN || '';
+// Транспорт: 'api' — тонкий клиент живого процесса dsh web (дуплекс),
+// 'headless' — старый режим (свой процесс на сообщение), остаётся запасным.
+const TRANSPORT = (process.env.BRIDGE_TRANSPORT || cfgBridge.BRIDGE_TRANSPORT || 'api').toLowerCase();
+const DSH_API_BASE = cfgBridge.DSH_API_BASE || process.env.DSH_API_BASE || '';
+const DSH_WEB_TOKEN_FILE = cfgBridge.DSH_WEB_TOKEN_FILE || '/root/.dsh/web-token';
+const PORTAINER_TOKEN_FILE = '/run/secrets-deepseek/portainer-token';
+const API_TURN_TIMEOUT_MS = Number(process.env.API_TURN_TIMEOUT_MS || cfgBridge.API_TURN_TIMEOUT_MS || 30 * 60 * 1000);
 const GROUP_ID = ALLOWED.find(id => id.startsWith('-')) || '';
 
 if (!TOKEN) { console.error('TELEGRAM_BOT_TOKEN is required'); process.exit(1); }
@@ -176,6 +185,187 @@ function allSessions() {
   return out.sort((a, b) => b.mtime - a.mtime);
 }
 
+// --- транспорт через API живого процесса dsh web (дуплекс) ----------------
+
+let apiClient = null;
+let apiBaseCache = { base: '', at: 0 };
+const apiStops = new Map();   // key -> async () => void (отмена хода через API)
+
+// Контейнер dsh виден по имени в proxy_net, но Host-фенс принимает только свой
+// bind-IP, поэтому имя резолвим в IP и ходим по IP.
+async function resolveApiBase() {
+  if (DSH_API_BASE) return DSH_API_BASE.replace(/\/+$/, '');
+  if (apiBaseCache.base && Date.now() - apiBaseCache.at < 60000) return apiBaseCache.base;
+  const { address } = await dns.lookup('dsh');
+  apiBaseCache = { base: `http://${address}:3080`, at: Date.now() };
+  return apiBaseCache.base;
+}
+
+function readTokenFromFile(file) {
+  try {
+    const text = fs.readFileSync(file, 'utf8');
+    const m = text.match(/token=([A-Za-z0-9_-]+)/) || text.match(/^\s*([A-Za-z0-9_-]{20,})\s*$/m);
+    return m ? m[1] : '';
+  } catch { return ''; }
+}
+
+// Пока обёртки запуска нет, токен можно достать из логов контейнера dsh
+// через Portainer. После этапа 3 обёртка будет писать его в файл.
+async function readTokenFromContainerLogs() {
+  try {
+    const pt = fs.readFileSync(PORTAINER_TOKEN_FILE, 'utf8').trim();
+    const url = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=5000';
+    const res = await fetch(url, { headers: { 'X-API-Key': pt }, signal: AbortSignal.timeout(15000) });
+    const text = (await res.text()).replace(/\u0000/g, '');
+    const matches = [...text.matchAll(/token=([A-Za-z0-9_-]{8,})/g)];
+    return matches.length ? matches[matches.length - 1][1] : '';
+  } catch (e) {
+    console.error('api: лог-токен недоступен:', e.message);
+    return '';
+  }
+}
+
+async function resolveToken() {
+  const fromFile = readTokenFromFile(DSH_WEB_TOKEN_FILE);
+  if (fromFile) return { token: fromFile, source: 'file' };
+  if (process.env.DSH_WEB_TOKEN) return { token: process.env.DSH_WEB_TOKEN, source: 'env' };
+  const fromLogs = await readTokenFromContainerLogs();
+  if (fromLogs) return { token: fromLogs, source: 'logs' };
+  throw new Error('launch-токен dsh web не найден');
+}
+
+async function getApi(force = false) {
+  if (apiClient && !force) return apiClient;
+  apiClient = null;
+  const base = await resolveApiBase();
+  const { token, source } = await resolveToken();
+  const cookie = await authenticate({ baseUrl: base, token });
+  console.log(`api: подключён к ${base} (токен из ${source})`);
+  apiClient = createDshApi({ baseUrl: base, cookie });
+  return apiClient;
+}
+
+/**
+ * Один ход через API: подписка на события сессии → prompt → ожидание turn/end.
+ * Отвечает { sid, text, error }. Прогресс отдаётся в onProgress(текст).
+ */
+function runViaApi(text, sessionId, key, onProgress) {
+  return new Promise(async (resolve) => {
+    let sid = sessionId;
+    let committed = '';      // текст из завершённых assistant/message
+    let live = '';           // текст из живого потока ассистента
+    let error = '';
+    let finished = false;
+    let baseline = 0;
+    let followRef = null;
+    const started = Date.now();
+
+    const timer = setTimeout(() => {
+      error = error || 'таймаут хода';
+      finished = true;
+      try { followRef && followRef.abort(); } catch {}
+    }, API_TURN_TIMEOUT_MS);
+
+    try {
+      const api = await getApi();
+      if (!sid) {
+        const created = await api.createSession({ cwd: WORKDIR });
+        sid = created.sessionId || created;
+      }
+      if (key) apiStops.set(key, async () => {
+        try { await api.cancel(sid); } catch (e) { console.error('api cancel:', e.message); }
+      });
+
+      const controller = new AbortController();
+      followRef = controller;
+
+      const followPromise = api.follow(api.address(sid), (frame) => {
+        if (!frame || typeof frame !== 'object') return;
+        if (frame.type === 'snapshot') { baseline = frame.cursor || 0; return; }
+        if (frame.type === 'assistant-stream') {
+          const f = frame.frame || {};
+          if (f.type === 'chunk') {
+            const delta = chunkText(f.chunk);
+            if (delta) { live += delta; if (onProgress) onProgress(live); }
+          }
+          return;
+        }
+        if (frame.type !== 'event') return;
+        const ev = frame.event || {};
+        if ((ev.seq || 0) <= baseline) return;
+        if (ev.type === 'assistant/message') {
+          const part = messageText(ev.data);
+          if (part) { committed += part; live = ''; if (onProgress) onProgress(committed); }
+        } else if (ev.type === 'turn/end') {
+          finished = true;
+        }
+      }, { onReady: () => {}, signal: controller.signal });
+
+      // Подписка открыта (snapshot уже пришёл) — можно отправлять задачу.
+      await new Promise((r) => setTimeout(r, 150));
+      const sendPrompt = (target) => api.prompt({
+        sessionId: target,
+        requestId: `tg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        text,
+        clientTimeZone: 'Europe/Moscow',
+      });
+      try {
+        await sendPrompt(sid);
+      } catch (e) {
+        if (!sessionMismatch(e)) throw e;
+        // Сессия от другого профиля/владельца: начинаем новую, контекст теряем осознанно.
+        console.error('api: сессия не принята, создаю новую:', e.message);
+        const created = await api.createSession({ cwd: WORKDIR });
+        sid = created.sessionId || created;
+        if (key) apiStops.set(key, async () => { try { await api.cancel(sid); } catch {} });
+        await sendPrompt(sid);
+        error = 'сессия была от другого профиля — начата новая';
+      }
+
+      while (!finished && Date.now() - started < API_TURN_TIMEOUT_MS) {
+        await new Promise((r) => setTimeout(r, 200));
+      }
+
+      try { controller.abort(); } catch {}
+      await followPromise.catch(() => {});
+    } catch (e) {
+      error = error || e.message;
+      if (/401|unauthorized/i.test(String(e.message))) { try { await getApi(true); } catch {} }
+    } finally {
+      clearTimeout(timer);
+      if (key) apiStops.delete(key);
+    }
+
+    const answer = (committed || live || '').trim();
+    resolve({ sid, text: answer, error: finished ? error : (error || 'ход не завершился'), transport: 'api' });
+  });
+}
+
+/** Ошибка «сессия не подходит этому процессу/профилю». */
+function sessionMismatch(err) {
+  const msg = String((err && err.message) || '');
+  return /runs under agent|preset|ownership|fence|not available/i.test(msg);
+}
+
+/** Текст из чанка живого потока ассистента (провайдерский формат). */
+function chunkText(chunk) {
+  if (!chunk || typeof chunk !== 'object') return '';
+  if (typeof chunk.text === 'string') return chunk.text;
+  if (typeof chunk.textDelta === 'string') return chunk.textDelta;
+  if (chunk.delta && typeof chunk.delta.text === 'string') return chunk.delta.text;
+  if (Array.isArray(chunk.choices)) {
+    return chunk.choices.map((c) => (c && c.delta && typeof c.delta.content === 'string' ? c.delta.content : '')).join('');
+  }
+  return '';
+}
+
+/** Текст из события assistant/message. */
+function messageText(data) {
+  const content = (data && data.message && data.message.content) || (data && data.content) || [];
+  if (!Array.isArray(content)) return '';
+  return content.filter((b) => b && b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('');
+}
+
 function runAgent(text, sessionId, key, onProgress) {
   return new Promise((resolve) => {
     const args = ['--profile', 'headless', '--json'];
@@ -255,6 +445,7 @@ const HELP = [
   '/backup — живой статус бэкапов (restic)',
   '/health — CPU, память, диск, контейнеры',
   '/sessions — сессии, их названия и mini app',
+  '/open <id|название> — привязать тему к существующей сессии',
   '/mail [N] — последние письма',
   '/calendar — ближайшие события',
   '/disk — последние файлы на Диске',
@@ -293,6 +484,33 @@ async function handleCommand(cmd, arg, chatId, threadId) {
   }
   if (cmd === '/meetings') {
     return execute(chatId, threadId, 'Покажи ближайшие встречи в Телемосте через mcp__yandex_telemost. Если пусто — так и скажи.');
+  }
+  if (cmd === '/open') {
+    const needle = (arg || '').trim();
+    if (!needle) return send(chatId, threadId, 'Укажи id или название сессии. Список — /sessions', true);
+    let items = [];
+    try {
+      const api = await getApi();
+      const list = await api.listSessions();
+      items = list.items || [];
+    } catch (e) {
+      return send(chatId, threadId, 'Не смог получить список сессий: ' + e.message, true);
+    }
+    const norm = (v) => String(v || '').toLowerCase();
+    const short = (id) => String(id).replace('session-', '');
+    const found = items.find((s) => s.sessionId === needle || short(s.sessionId).startsWith(norm(needle)))
+      || items.find((s) => norm(s.projections && s.projections.values && s.projections.values.title).includes(norm(needle)));
+    if (!found) return send(chatId, threadId, 'Не нашёл такую сессию. Список — /sessions', true);
+    const key2 = `${chatId}:${threadId || 0}`;
+    const rec = state.threads[key2] || (state.threads[key2] = {});
+    rec.sessionId = found.sessionId;
+    rec.title = (found.projections && found.projections.values && found.projections.values.title) || rec.title || '';
+    save();
+    const name = (rec.title || 'сессия').slice(0, 60);
+    if (threadId && name) await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
+    return send(chatId, threadId,
+      `Тема привязана к сессии «${name}».
+Теперь бот и веб работают с ней одновременно: ответы видны с обеих сторон.`, true);
   }
   if (cmd === '/sessions') {
     const topics = new Map();
@@ -336,8 +554,10 @@ async function handleCommand(cmd, arg, chatId, threadId) {
   }
   if (cmd === '/stop') {
     const key = `${chatId}:${threadId || 0}`;
+    const apiStop = apiStops.get(key);
     const child = running.get(key);
-    if (child) { child.kill('SIGTERM'); await send(chatId, threadId, 'Остановил задачу.', true); }
+    if (apiStop) { await apiStop(); await send(chatId, threadId, 'Отменил ход агента.', true); }
+    else if (child) { child.kill('SIGTERM'); await send(chatId, threadId, 'Остановил задачу.', true); }
     else await send(chatId, threadId, 'Сейчас ничего не выполняется.', true);
     return;
   }
@@ -412,7 +632,22 @@ async function execute(chatId, threadId, text) {
     tg('editMessageText', { chat_id: chatId, message_id: placeholderId, text: body, disable_web_page_preview: true });
   };
 
-  const res = await runAgent(text, known && known.sessionId, key, onProgress);
+  let res;
+  if (TRANSPORT === 'headless') {
+    res = await runAgent(text, known && known.sessionId, key, onProgress);
+    if (res.error && /runs under agent|preset/i.test(res.error)) {
+      res = await runAgent(text, null, key, onProgress);
+      res.error = res.error || 'сессия была от другого профиля — начал новую';
+    }
+  } else {
+    try {
+      res = await runViaApi(text, known && known.sessionId, key, onProgress);
+    } catch (e) {
+      console.error('api: сбой транспорта, откат на headless:', e.message);
+      res = await runAgent(text, null, key, onProgress);
+      res.error = res.error || 'API недоступен — ответ из отдельной сессии';
+    }
+  }
   running.delete(key);
   active -= 1;
 
@@ -471,7 +706,9 @@ async function handleCallback(cb) {
   if (cb.data === 'logs') return send(chatId, threadId, 'Логи: https://core.offlinenet.io', true);
   if (cb.data === 'stop') {
     const key = `${chatId}:${threadId}`;
+    const apiStop = apiStops.get(key);
     const child = running.get(key);
+    if (apiStop) { await apiStop(); return send(chatId, threadId, 'Отменил ход агента.', true); }
     if (child) { child.kill('SIGTERM'); return send(chatId, threadId, 'Остановил задачу.', true); }
     return send(chatId, threadId, 'Сейчас ничего не выполняется.', true);
   }
@@ -567,6 +804,11 @@ async function poll() {
   }
 }
 
-console.log('tgbridge: started, allowed:', ALLOWED.join(','), 'users:', ALLOWED_USERS.join(','), 'parallel:', MAX_PARALLEL);
-startAlertServer();
-poll();
+console.log('tgbridge: started, allowed:', ALLOWED.join(','), 'users:', ALLOWED_USERS.join(','), 'parallel:', MAX_PARALLEL, 'transport:', TRANSPORT);
+// BRIDGE_NO_START=1 — не поднимать поллер (для тестов транспорта).
+if (process.env.BRIDGE_NO_START === '1') {
+  module.exports = { execute, handleMessage, handleCommand, state, runViaApi, runAgent, apiStops };
+} else {
+  startAlertServer();
+  poll();
+}

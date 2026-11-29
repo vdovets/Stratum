@@ -10,19 +10,25 @@ HOST="${HOST:-agent@82.23.177.216}"
 PORT="${PORT:-2222}"
 KEY="${KEY:-$ROOT/ops/ssh/id_ed25519_stratum}"
 KNOWN="${KNOWN:-$ROOT/ops/ssh/known_hosts}"
-SRC="$ROOT/infra/tgbridge/bridge.js"
-DST="/opt/stacks/tgbridge/app/bridge.js"
+SRC_DIR="$ROOT/infra/tgbridge"
+DST_DIR="/opt/stacks/tgbridge/app"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
-[ -f "$SRC" ] || { echo "нет $SRC" >&2; exit 1; }
-node --check "$SRC"
+for f in "$SRC_DIR"/*.js; do
+  [ -f "$f" ] || { echo "нет js-файлов в $SRC_DIR" >&2; exit 1; }
+  node --check "$f"
+done
 
-echo "== деплой $SRC → $HOST:$DST"
-ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
-  "sudo cp '$DST' '$DST.bak-$STAMP' && sudo tee /tmp/bridge.js.new >/dev/null && \
-   sudo install -m 644 /tmp/bridge.js.new '$DST' && \
-   echo '   бэкап: $DST.bak-$STAMP' && \
-   sudo sha256sum '$DST' | cut -c1-16" < "$SRC"
+echo "== деплой $SRC_DIR/*.js → $HOST:$DST_DIR"
+for f in "$SRC_DIR"/*.js; do
+  name="$(basename "$f")"
+  echo "   • $name"
+  ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
+    "sudo cp '$DST_DIR/$name' '$DST_DIR/$name.bak-$STAMP' 2>/dev/null; \
+     sudo tee /tmp/$name.new >/dev/null && sudo install -m 644 /tmp/$name.new '$DST_DIR/$name' && \
+     sudo sha256sum '$DST_DIR/$name' | cut -c1-16" < "$f"
+done
+echo "   бэкапы: $DST_DIR/*.bak-$STAMP"
 
 if [ "${1:-}" = "--no-restart" ]; then
   echo "== без рестарта (--no-restart)"

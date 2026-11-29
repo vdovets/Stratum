@@ -1,0 +1,171 @@
+// Тонкий клиент API процесса `dsh web` (см. docs/decisions/0003-bot-thin-client.md).
+//
+// Транспорт:
+//   • unary-вызовы — POST <base>/api/<namespace>/<method>, конверт
+//     { type: 'client-request', rpcId, method, payload: { args } };
+//   • потоки (follow, observeEvent, …) — WebSocket <ws>/api/remote.mux,
+//     кадры { type:'open', streamId, endpoint, payload:{ args } } →
+//     { type:'ready' } → { type:'item', value } → { type:'end' | 'error' }.
+//
+// Аутентификация: launch-токен из строки запуска обменивается на cookie
+// (GET <base>/?token=…), дальше cookie идёт в заголовке Cookie каждой команды.
+'use strict';
+
+const CHANNEL = '/api';
+const MUX = '/api/remote.mux';
+const DEFAULT_TIMEOUT = 30000;
+
+/** Собрать заголовки с cookie. */
+function jsonHeaders(cookie) {
+  const h = { 'content-type': 'application/json' };
+  if (cookie) h.cookie = cookie;
+  return h;
+}
+
+/** Достать cookie из ответа обмена токена (Set-Cookie → 'name=value'). */
+function cookieFromSetCookie(setCookie) {
+  if (!setCookie) return '';
+  return String(setCookie).split(';')[0].trim();
+}
+
+/** http(s) → ws(s) и путь мультиплексера. */
+function muxUrl(baseUrl) {
+  const u = new URL(baseUrl);
+  u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:';
+  u.pathname = MUX;
+  u.search = '';
+  return u.toString();
+}
+
+/**
+ * Обменять launch-токен на cookie.
+ * @param {{baseUrl:string, token:string, fetchImpl?:Function}} options
+ * @returns {Promise<string>} cookie
+ */
+async function authenticate({ baseUrl, token, fetchImpl = fetch }) {
+  const url = new URL(baseUrl);
+  url.searchParams.set('token', token);
+  const res = await fetchImpl(url, { method: 'GET', redirect: 'manual' });
+  const setCookie = res.headers.getSetCookie ? res.headers.getSetCookie().join('; ') : res.headers.get('set-cookie');
+  const cookie = cookieFromSetCookie(setCookie);
+  if (!cookie) {
+    throw new Error(`токен не принят: HTTP ${res.status}, Set-Cookie отсутствует`);
+  }
+  return cookie;
+}
+
+/**
+ * Создать клиент.
+ * @param {{baseUrl:string, cookie:string, timeoutMs?:number, fetchImpl?:Function}} options
+ */
+function createDshApi({ baseUrl, cookie, timeoutMs = DEFAULT_TIMEOUT }) {
+  const base = baseUrl.replace(/\/+$/, '');
+  let rpcSeq = 0;
+
+  /** Один unary-вызов; возвращает value или бросает ошибку бизнес-уровня. */
+  async function call(endpoint, args = {}) {
+    const rpcId = `c${++rpcSeq}`;
+    const res = await fetch(`${base}${CHANNEL}/${endpoint}`, {
+      method: 'POST',
+      headers: jsonHeaders(cookie),
+      body: JSON.stringify({ type: 'client-request', rpcId, method: endpoint, payload: { args } }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) throw new Error(`${endpoint}: HTTP ${res.status} ${await res.text().catch(() => '')}`.trim());
+    const body = await res.json();
+    if (body.type !== 'server-response') throw new Error(`${endpoint}: неожиданный ответ ${body.type}`);
+    const result = body.result || {};
+    if (!result.ok) {
+      const err = result.error || {};
+      const e = new Error(`${endpoint}: ${err.code || 'error'} — ${err.message || 'без текста'}`);
+      e.code = err.code;
+      e.details = err.details;
+      throw e;
+    }
+    return result.value;
+  }
+
+  /**
+   * Потоковый вызов. onFrame получает каждый кадр 'item'.
+   * Возвращает promис, который завершается на 'end' или бросает на 'error'.
+   */
+  function stream(endpoint, args, { onFrame, onReady, signal } = {}) {
+    return new Promise((resolve, reject) => {
+      const streamId = `s${++rpcSeq}`;
+      const ws = new WebSocket(muxUrl(base), { headers: { cookie } });
+      let settled = false;
+      const finish = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        try { ws.close(); } catch {}
+        fn(value);
+      };
+      const timer = setTimeout(() => finish(reject, new Error(`${endpoint}: таймаут потока`)), timeoutMs);
+      if (signal) {
+        if (signal.aborted) return finish(reject, new Error('aborted'));
+        signal.addEventListener('abort', () => {
+          try { if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'cancel', streamId })); } catch {}
+          finish(reject, new Error('aborted'));
+        }, { once: true });
+      }
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ type: 'open', streamId, endpoint, payload: { args } }));
+      };
+      ws.onmessage = (ev) => {
+        let frame;
+        try { frame = JSON.parse(String(ev.data)); } catch { return; }
+        if (frame.type === 'ready') {
+          try { onReady && onReady(); } catch (e) { finish(reject, e); }
+          return;
+        }
+        if (frame.type === 'item') {
+          try { onFrame && onFrame(frame.value); } catch (e) { finish(reject, e); }
+          return;
+        }
+        if (frame.type === 'end') return finish(resolve, undefined);
+        if (frame.type === 'error') {
+          const err = frame.error || {};
+          const e = new Error(`${endpoint}: ${err.code || 'error'} — ${err.message || ''}`);
+          e.code = err.code;
+          return finish(reject, e);
+        }
+      };
+      ws.onerror = () => finish(reject, new Error(`${endpoint}: ошибка WebSocket`));
+      ws.onclose = (ev) => {
+        clearTimeout(timer);
+        if (!settled) finish(resolve, { closed: true, code: ev.code });
+      };
+      ws.addEventListener('close', () => clearTimeout(timer), { once: true });
+    });
+  }
+
+  // --- удобные обёртки под сессии -------------------------------------------
+
+  const listSessions = () => call('session/list', { _request: {} });
+  const state = (sessionId) => call('session/state', { request: { sessionId } });
+  const createSession = (request) => call('session/create', { request });
+  const cancel = (sessionId) => call('session/cancel', { request: { sessionId } });
+  const rename = (sessionId, title) => call('session/rename', { request: { sessionId, title } });
+  const prompt = ({ sessionId, requestId, text, mode = 'queue', clientTimeZone }) =>
+    call('session/prompt', {
+      request: {
+        requestId,
+        sessionId,
+        mode,
+        content: [{ type: 'text', text }],
+        ...(clientTimeZone ? { clientTimeZone } : {}),
+      },
+    });
+  const follow = (address, onFrame, options = {}) =>
+    stream('session/follow', { request: { address, ...(options.request || {}) } }, { ...options, onFrame });
+  const events = (request, options = {}) => call('session/events', { request });
+
+  return {
+    baseUrl: base,
+    call, stream,
+    listSessions, state, createSession, cancel, rename, prompt, follow, events,
+    address: (sessionId) => ({ kind: 'session', sessionId }),
+  };
+}
+
+module.exports = { createDshApi, authenticate, muxUrl, cookieFromSetCookie };
