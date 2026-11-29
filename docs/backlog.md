@@ -25,7 +25,7 @@
 ## Паритет агентов
 
 - [x] Gemini: провайдер и ключ на сервере (`gemini-2.5-flash`, `gemini-2.5-pro`)
-- [ ] Perplexity MCP: `uv` установлен, нужен образ с `perplexity-web-mcp-cli` и `pwm login`
+- [ ] Perplexity: с сервера блокирует Cloudflare — только API-ключ (по желанию)
 - [ ] Проверить набор скиллов в headless-профиле
 
 ## Мобильное (iOS)
