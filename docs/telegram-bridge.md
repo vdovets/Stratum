@@ -45,6 +45,10 @@ tgbridge (контейнер, один поллер)         — /opt/stacks/tgb
 /link    — ссылка на mini app
 /logs    — Dozzle
 /backup  — живой статус бэкапов (restic, таймер, размер репозитория)
+/mail [N] — последние письма из Яндекс 360
+/calendar — события на сегодня и три дня
+/disk — последние файлы на Яндекс Диске
+/meetings — встречи в Телемосте
 /containers — состояние контейнеров
 /deploy  — Portainer
 /help    — справка
