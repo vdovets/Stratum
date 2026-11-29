@@ -480,9 +480,14 @@ async function handleCallback(cb) {
 async function handleMessage(msg) {
   const chatId = msg.chat.id;
   if (!ALLOWED.includes(String(chatId))) return;
+  // /id отвечает до проверки белого списка: человек узнаёт свой id, доступа это не даёт.
+  if ((msg.text || '').trim().toLowerCase().startsWith('/id')) {
+    const uname = msg.from && msg.from.username ? '@' + msg.from.username : '(без username)';
+    return send(chatId, msg.message_thread_id || 0, `Ваш user id: \`${msg.from.id}\` ${uname}\nЧат: \`${chatId}\``, false);
+  }
   const userId = msg.from && msg.from.id ? String(msg.from.id) : '';
   if (!ALLOWED_USERS.includes(userId)) {
-    console.error(`отказ: user ${userId} пишет в разрешённый чат ${chatId}`);
+    console.error(`отказ: user ${userId}${msg.from && msg.from.username ? ' (@' + msg.from.username + ')' : ''} пишет в разрешённый чат ${chatId}`);
     if (chatId > 0) send(chatId, 0, 'Нет доступа.');
     return;
   }
