@@ -36,6 +36,7 @@ restic restore latest --target /tmp/restore
 ```
 
 Дальше скопировать нужные файлы из `/tmp/restore/opt/stacks/...` на место.
+Регламент проверок бэкапа — [backup-checks.md](backup-checks.md).
 
 ## Диагностика
 
