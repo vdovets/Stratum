@@ -54,7 +54,9 @@
 |---|---|---|
 | Uptime Kuma | `status.offlinenet.io` | доступность сервисов, алерты в Telegram |
 | Beszel | `beszel.offlinenet.io` | ресурсы сервера: CPU, память, диск, сеть |
-| Dozzle | `core.offlinenet.io` | логи контейнеров в реальном времени |
+| Portal | `core.offlinenet.io` | панель со ссылками (Access List) |
+| Dozzle | `logs.offlinenet.io` | логи контейнеров (Access List) |
+| Stub | `stratum.is` | заглушка основного домена |
 
 
 Uptime Kuma, 6 мониторов: NPM, Portainer, Kuma, Dozzle (ждёт 401), SSH (порт), DSH (ждёт 401).

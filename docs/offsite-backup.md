@@ -15,6 +15,17 @@
 по WebDAV с паролем приложения (`docs/access.md`), rclone настроен в
 `/root/.config/rclone/rclone.conf`.
 
+## Что попадает в бэкап
+
+```
+/opt/stacks            стеки и конфиги сервисов
+/srv/stratum/volume    репозиторий проекта (docs, journal, ops)
+/opt/ops-runner        скрипт и настройки ops-runner
+/usr/local/bin         служебные скрипты
+/etc/systemd/system    юниты и таймеры
+/root/.config/rclone   настройка внешнего хранилища
+```
+
 ## Файлы
 
 | Что | Где |

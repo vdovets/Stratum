@@ -6,7 +6,8 @@
 
 - Стек `portal` в Portainer: `nginx:1.27-alpine`, содержимое `/opt/stacks/portal/html`.
 - В NPM: `core.offlinenet.io` → `portal:80`, Access List `Stratum_admin`.
-- Логи Dozzle — отдельным location: `/logs` → `dozzle:8080`.
+- Логи Dozzle — отдельный домен `logs.offlinenet.io` (под путём Dozzle не работает:
+  отдаёт абсолютные пути к ресурсам).
 
 ## Как править
 
