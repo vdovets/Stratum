@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stratum — панель</title>
+<style>
+:root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.6 Georgia,'Times New Roman',serif; }
+.wrap { max-width:760px; margin:0 auto; padding:64px 24px 80px; }
+header { border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:40px; }
+h1 { font-size:24px; font-weight:normal; margin:0 0 6px; letter-spacing:.4px; }
+.sub { color:var(--muted); font:12px/1.4 ui-monospace,Consolas,monospace; }
+h2 { font-size:13px; font-weight:normal; text-transform:uppercase; letter-spacing:1.2px;
+  color:var(--muted); margin:36px 0 12px; }
+ul { list-style:none; padding:0; margin:0; }
+li { border-top:1px solid var(--line); padding:11px 0; display:flex;
+  justify-content:space-between; align-items:baseline; gap:16px; }
+li:last-child { border-bottom:1px solid var(--line); }
+li span { color:var(--muted); font:12px/1.4 ui-monospace,Consolas,monospace; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+footer { margin-top:52px; border-top:1px solid var(--line); padding-top:16px;
+  font:12px/1.5 ui-monospace,Consolas,monospace; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Stratum</h1>
+  <div class="sub">внутренняя панель · доступ по списку</div>
+</header>
+
+<h2>Инфраструктура</h2>
+<ul>
+  <li><a href="https://infra.offlinenet.io">Portainer</a><span>стеки и контейнеры</span></li>
+  <li><a href="https://nginx.offlinenet.io">Nginx Proxy Manager</a><span>домены и сертификаты</span></li>
+  <li><a href="https://status.offlinenet.io">Uptime Kuma</a><span>доступность и алерты</span></li>
+  <li><a href="https://beszel.offlinenet.io">Beszel</a><span>CPU, память, диск</span></li>
+  <li><a href="/logs/">Dozzle</a><span>логи контейнеров</span></li>
+  <li><a href="https://code.offlinenet.io">Code Server</a><span>редактор</span></li>
+</ul>
+
+<h2>Агент</h2>
+<ul>
+  <li><a href="https://agents.offlinenet.io">DSH</a><span>веб-интерфейс агента</span></li>
+  <li><a href="https://t.me/stratumchat">Telegram-группа</a><span>задачи по темам</span></li>
+  <li><a href="https://t.me/stratum_ai">Канал</a><span>журнал проекта</span></li>
+</ul>
+
+<h2>Яндекс 360</h2>
+<ul>
+  <li><a href="https://mail.yandex.ru">Почта</a><span>stratum@stratum.is</span></li>
+  <li><a href="https://calendar.yandex.ru">Календарь</a><span>сроки и встречи</span></li>
+  <li><a href="https://disk.yandex.ru">Диск</a><span>файлы и бэкапы</span></li>
+  <li><a href="https://telemost.yandex.ru">Телемост</a><span>встречи</span></li>
+</ul>
+
+<h2>Проект</h2>
+<ul>
+  <li><a href="https://offlinenet.tech">Журнал</a><span>инженерный дневник</span></li>
+  <li><a href="https://offlinenet.io">Основной сайт</a><span>закрыт паролем</span></li>
+</ul>
+
+<footer>Stratum · обновляется вручную · <a href="https://t.me/stratum_ai">телеграм</a></footer>
+</div>
+</body>
+</html>
