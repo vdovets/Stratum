@@ -25,7 +25,7 @@
 | `nginx.offlinenet.io` | reg.ru | Nginx Proxy Manager |
 | `core.offlinenet.io` | reg.ru | Dozzle (логи) |
 | `code.offlinenet.io` | reg.ru | VS Code Server |
-| `stratum.is` | Orangewebsite | резервный, почта на Яндекс 360 |
+| `stratum.is` | Orangewebsite | парадный домен; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
 
 Не трогаем: MX, SPF, DKIM, DMARC, `mail`, `smtp`, `pop`, корень и `www`.
 
@@ -38,6 +38,15 @@
 | `code` | code | code-server:4.146.0 | `/opt/stacks/code` |
 | `dsh` | dsh | stratum/dsh:0.2.2-rc.5 (локальная сборка) | `/opt/stacks/dsh/home`, `/srv/stratum/volume` |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
+
+## Внешние сервисы
+
+| Сервис | Назначение |
+|---|---|
+| Яндекс 360 (`stratum.is`) | почта, Диск, Календарь, MCP-серверы (см. `docs/yandex360.md`) |
+| Hostkey | VPS, снапшоты, консоль |
+| reg.ru | DNS `offlinenet.io`, почта `alert@` / `security@` |
+| DeepSeek Platform | API-ключи агентов |
 
 ## Мониторинг
 
