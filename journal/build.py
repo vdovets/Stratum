@@ -104,10 +104,10 @@ def main():
 <title>Журнал Stratum</title><link rel=stylesheet href=style.css></head>
 <body><div class=wrap><header><h1>Журнал Stratum</h1>
 <div class=sub>инженерный дневник · {len(posts)} записей</div>
-<nav><a href="https://offlinenet.io">проект</a><a href="https://status.offlinenet.io">статус</a></nav>
+<nav><a href="https://offlinenet.io">проект</a><a href="https://status.offlinenet.io">статус</a><a href="https://t.me/stratum_ai">телеграм</a></nav>
 </header><input type=search id=q placeholder="поиск по версиям, тегам, датам">
 <ul class=posts id=list>{''.join(items)}</ul>
-<footer>Stratum · пишем то, что построили</footer></div>
+<footer>Stratum · пишем то, что построили · <a href="https://t.me/stratum_ai">телеграм-канал</a></footer></div>
 <script>
 const q=document.getElementById('q'),list=document.getElementById('list');
 q.addEventListener('input',()=>{{const v=q.value.toLowerCase();
