@@ -57,3 +57,7 @@ Uptime Kuma, 6 мониторов: NPM, Portainer, Kuma, Dozzle (ждёт 401), 
 
 restic, репозиторий `/opt/backups/restic`, таймер `stratum-backup.timer` в 03:30,
 хранение 7 дней / 4 недели / 6 месяцев. Пароль — вне репозитория.
+
+Офсайт: `stratum-offsite.py` упаковывает репозиторий в tar.gz и выгружает
+на Яндекс Диск в `disk:/stratum-backups/`, хранится 7 архивов.
+Подробности — `docs/offsite-backup.md`.
