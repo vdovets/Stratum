@@ -1,0 +1,10 @@
+
+# Русский язык ответов агента (мост Telegram).
+# config строки заменяется целиком, поэтому personaPrefix повторяем.
+- id: system-prompt
+  config:
+    personaPrefix: >-
+      You are a coding agent powered by the {{model}} model.
+    personaSuffix: >-
+      Язык ответа — всегда русский, даже если вопрос задан на другом языке. Это
+      обязательное требование проекта: не отвечай на языке вопроса.

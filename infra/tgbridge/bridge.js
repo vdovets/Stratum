@@ -1,0 +1,494 @@
+// Мост Telegram ↔ агент DSH.
+// Один поллер; тема = сессия; кнопки, файлы, картинки; общий лимит параллельных задач.
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const { spawn } = require('child_process');
+
+function readEnvFile(p) {
+  const out = {};
+  try {
+    for (const line of fs.readFileSync(p, 'utf8').split('\n')) {
+      const i = line.indexOf('=');
+      if (i > 0) out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    }
+  } catch (e) { console.error('env file', p, e.message); }
+  return out;
+}
+
+const cfgBridge = readEnvFile('/run/secrets/bridge.env');
+const cfgDeepseek = readEnvFile('/run/secrets-deepseek/deepseek.env');
+const TOKEN = cfgBridge.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+const ALLOWED = (cfgBridge.ALLOWED_CHATS || '').split(',').map(s => s.trim()).filter(Boolean);
+const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
+const DEEPSEEK_API_KEY = cfgDeepseek.DEEPSEEK_API_KEY || process.env.DEEPSEEK_API_KEY || '';
+const OPS_URL = cfgBridge.OPS_URL || '';
+const OPS_TOKEN = cfgBridge.OPS_TOKEN || '';
+const STATE_FILE = '/data/state.json';
+const WORKDIR = '/workspace';
+const API = `https://api.telegram.org/bot${TOKEN}`;
+const MAX_PARALLEL = 2;
+const ALERT_TOKEN = cfgBridge.ALERT_TOKEN || '';
+const GROUP_ID = ALLOWED.find(id => id.startsWith('-')) || '';
+
+if (!TOKEN) { console.error('TELEGRAM_BOT_TOKEN is required'); process.exit(1); }
+
+let state = load();
+const running = new Map();   // key -> child
+const queue = [];            // pending tasks
+let active = 0;
+
+function load() { try { return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { return { offset: 0, threads: {} }; } }
+function save() {
+  try { fs.mkdirSync('/data', { recursive: true }); fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2)); }
+  catch (e) { console.error('state save:', e.message); }
+}
+
+async function tg(method, payload) {
+  try {
+    const res = await fetch(`${API}/${method}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload || {}),
+    });
+    const data = await res.json().catch(() => ({ ok: false, description: 'bad json' }));
+    if (!data.ok) console.error(method, 'failed:', data.description);
+    return data;
+  } catch (e) { console.error(method, 'error:', e.message); return { ok: false }; }
+}
+
+function chunks(text, size = 3800) {
+  const out = []; let rest = String(text || ' ');
+  while (rest.length > size) {
+    let cut = rest.lastIndexOf('\n', size);
+    if (cut < size / 2) cut = size;
+    out.push(rest.slice(0, cut)); rest = rest.slice(cut);
+  }
+  if (rest) out.push(rest);
+  return out;
+}
+
+function keyboard(chatId) {
+  // web_app допустим только в личке; в группах используем обычную ссылку.
+  const isGroup = String(chatId).startsWith('-');
+  const mini = isGroup
+    ? { text: '🖥 Mini app', url: MINIAPP }
+    : { text: '🖥 Mini app', web_app: { url: MINIAPP } };
+  return { inline_keyboard: [
+    [{ text: '📊 Статус', callback_data: 'status' }, { text: '📜 Логи', callback_data: 'logs' }],
+    [mini, { text: '⏹ Стоп', callback_data: 'stop' }],
+  ] };
+}
+
+async function send(chatId, threadId, text, withKeyboard) {
+  const parts = chunks(text);
+  for (let i = 0; i < parts.length; i++) {
+    await tg('sendMessage', {
+      chat_id: chatId, message_thread_id: threadId || undefined, text: parts[i],
+      disable_web_page_preview: true, reply_markup: withKeyboard && i === parts.length - 1 ? keyboard(chatId) : undefined,
+    });
+  }
+}
+
+// Построчный разбор JSON-потока: dsh --json пишет по событию в строку,
+// а чанки stdout могут резать строки пополам.
+function lineReader(onLine) {
+  let buf = '';
+  return (chunk) => {
+    buf += chunk.toString();
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i);
+      buf = buf.slice(i + 1);
+      if (line.trim()) onLine(line);
+    }
+  };
+}
+
+// Название сессии DSH лежит в её журнале событием session/title
+// (журнал сжат zstd, каталог — по рабочей папке сессии).
+function sessionTitle(sessionId) {
+  if (!sessionId) return '';
+  const zlib = require('node:zlib');
+  const root = '/root/.dsh/sessions';
+  try {
+    for (const bucket of fs.readdirSync(root)) {
+      const dir = path.join(root, bucket, sessionId);
+      if (!fs.existsSync(dir)) continue;
+      const file = fs.readdirSync(dir).find(f => f.endsWith('.jsonl.zstd'));
+      if (!file) continue;
+      const text = zlib.zstdDecompressSync(fs.readFileSync(path.join(dir, file))).toString('utf8');
+      let title = '';
+      for (const line of text.split('\n')) {
+        if (!line.includes('"session/title"')) continue;
+        try {
+          const ev = JSON.parse(line);
+          if (ev && ev.data && ev.data.title) title = ev.data.title;
+        } catch {}
+      }
+      return title;
+    }
+  } catch (e) { console.error('sessionTitle:', e.message); }
+  return '';
+}
+
+function runAgent(text, sessionId, key, onProgress) {
+  return new Promise((resolve) => {
+    const args = ['--profile', 'headless', '--json'];
+    if (sessionId) args.push('--session-id', sessionId);
+    args.push(text);
+    const child = spawn('dsh', args, { cwd: WORKDIR, env: { ...process.env, DEEPSEEK_API_KEY } });
+    if (key) running.set(key, child);
+    let sid = sessionId, final = '', error = '', streamed = '';
+    const onLine = (line) => {
+      let ev;
+      try { ev = JSON.parse(line); } catch { return; }
+      if (ev.type === 'session' && ev.sessionId) sid = ev.sessionId;
+      else if (ev.type === 'text' && ev.text) {
+        streamed += ev.text;
+        if (onProgress) onProgress(streamed);
+      } else if (ev.type === 'final') {
+        if (ev.sessionId) sid = ev.sessionId;
+        final = ev.text || '';
+        if (ev.reason && ev.reason.kind && ev.reason.kind !== 'completed') {
+          error = (ev.reason.error && ev.reason.error.message) || ev.reason.kind;
+        }
+      } else if (ev.type === 'error' && ev.message) error = ev.message;
+    };
+    const feed = lineReader(onLine);
+    let err = '';
+    child.stdout.on('data', feed);
+    child.stderr.on('data', d => { err += d.toString(); });
+    child.on('close', (code) => {
+      if (key) running.delete(key);
+      resolve({ sid, text: final || streamed, error, err, code });
+    });
+  });
+}
+
+function uptimeText() {
+  const s = Math.floor(parseFloat(fs.readFileSync('/proc/uptime', 'utf8').split(' ')[0]));
+  return `${Math.floor(s / 86400)}д ${Math.floor((s % 86400) / 3600)}ч ${Math.floor((s % 3600) / 60)}м`;
+}
+
+async function opsRun(action) {
+  if (!OPS_URL || !OPS_TOKEN) throw new Error('ops-runner не настроен');
+  const r = await fetch(`${OPS_URL}/run/${action}`, {
+    method: 'POST', headers: { Authorization: `Bearer ${OPS_TOKEN}` }, signal: AbortSignal.timeout(40000),
+  });
+  const j = await r.json().catch(() => ({ ok: false, error: 'bad json' }));
+  if (!j.ok) throw new Error(j.error || 'ошибка ops-runner');
+  return j.text;
+}
+
+async function statusText() {
+  const st = fs.statfsSync('/');
+  const free = (st.bavail * st.bsize / 1e9).toFixed(1);
+  const total = (st.blocks * st.bsize / 1e9).toFixed(0);
+  const lines = [`🖥 stratum: uptime ${uptimeText()}, диск ${free} ГБ из ${total} ГБ`];
+  const targets = [
+    ['NPM', 'https://nginx.offlinenet.io'], ['Portainer', 'https://infra.offlinenet.io'],
+    ['Kuma', 'https://status.offlinenet.io'], ['Dozzle', 'https://core.offlinenet.io'],
+    ['Агент', 'https://agents.offlinenet.io'],
+  ];
+  for (const [name, url] of targets) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: 'manual' });
+      lines.push(`${r.status < 400 ? '✅' : '⚠️'} ${name} — ${r.status}`);
+    } catch { lines.push(`❌ ${name} — нет ответа`); }
+  }
+  return lines.join('\n');
+}
+
+const HELP = [
+  'Команды:',
+  '/status — состояние сервера и сервисов',
+  '/new <название> — создать тему и сессию',
+  '/file <путь> — отправить файл из рабочей папки',
+  '/stop — прервать текущую задачу',
+  '/link — mini app',
+  '/logs — логи сервисов',
+  '/backup — живой статус бэкапов (restic)',
+  '/health — CPU, память, диск, контейнеры',
+  '/sessions — сессии, их названия и mini app',
+  '/mail [N] — последние письма',
+  '/calendar — ближайшие события',
+  '/disk — последние файлы на Диске',
+  '/meetings — встречи в Телемосте',
+  '/containers — состояние контейнеров',
+  '/deploy — Portainer',
+  '/help — справка',
+  '',
+  'Кнопки под ответом: Статус, Логи, Mini app, Стоп.',
+  'В группе каждая тема = отдельная сессия с контекстом.',
+].join('\n');
+
+function human(ms) {
+  const s = Math.round(ms / 1000);
+  return s < 60 ? `${s} с` : `${Math.floor(s / 60)} мин ${s % 60} с`;
+}
+
+async function handleCommand(cmd, arg, chatId, threadId) {
+  if (cmd === '/help' || cmd === '/start') return send(chatId, threadId, HELP, true);
+  if (cmd === '/link') return send(chatId, threadId, `Mini app: ${MINIAPP}`, true);
+  if (cmd === '/status') return send(chatId, threadId, await statusText(), true);
+  if (cmd === '/logs') return send(chatId, threadId, 'Логи: https://core.offlinenet.io', true);
+  if (cmd === '/backup') {
+    try { return send(chatId, threadId, await opsRun('backup_status'), true); }
+    catch (e) { return send(chatId, threadId, `Не смог получить статус бэкапов: ${e.message}`, true); }
+  }
+  if (cmd === '/mail') {
+    const n = (arg || '5').trim();
+    return execute(chatId, threadId, `Покажи последние ${n} писем из входящих через mcp__yandex_mail: отправитель, тема, дата. Кратко, списком.`);
+  }
+  if (cmd === '/calendar') {
+    return execute(chatId, threadId, 'Что в календаре на сегодня и ближайшие три дня? Используй mcp__yandex_calendar. Кратко.');
+  }
+  if (cmd === '/disk') {
+    return execute(chatId, threadId, 'Покажи последние пять файлов на Яндекс Диске через mcp__yandex_disk. Кратко.');
+  }
+  if (cmd === '/meetings') {
+    return execute(chatId, threadId, 'Покажи ближайшие встречи в Телемосте через mcp__yandex_telemost. Если пусто — так и скажи.');
+  }
+  if (cmd === '/sessions') {
+    const rows = Object.entries(state.threads).map(([k, v]) => {
+      const [, t] = k.split(':');
+      const where = t === '0' ? 'General' : `#${t}`;
+      const title = sessionTitle(v.sessionId) || v.title || 'без названия';
+      const sid = String(v.sessionId || '').replace('session-', '').slice(0, 8);
+      return `• ${where} — ${title} (${sid})`;
+    });
+    const tail = `\n\nMini app: ${MINIAPP}\nПостоянной ссылки на отдельную сессию в web-интерфейсе DSH нет — ориентируйтесь на название.`;
+    return send(chatId, threadId, (rows.length ? 'Сессии:\n' + rows.join('\n') : 'Сессий пока нет.') + tail, true);
+  }
+  if (cmd === '/health') {
+    try {
+      const res = await opsRun('resources');
+      const dock = await opsRun('docker_ps');
+      return send(chatId, threadId, res + '\n\n' + dock + '\n\nГрафики: https://beszel.offlinenet.io', true);
+    } catch (e) {
+      return send(chatId, threadId, `Не смог получить метрики: ${e.message}`, true);
+    }
+  }
+  if (cmd === '/containers') {
+    try { return send(chatId, threadId, await opsRun('docker_ps'), true); }
+    catch (e) { return send(chatId, threadId, `Не смог получить список контейнеров: ${e.message}`, true); }
+  }
+  if (cmd === '/deploy') return send(chatId, threadId, 'Portainer: https://infra.offlinenet.io', true);
+  if (cmd === '/new') {
+    const name = (arg || '').trim() || `Сессия ${new Date().toLocaleString('ru-RU')}`;
+    const r = await tg('createForumTopic', { chat_id: chatId, name: name.slice(0, 128) });
+    if (r.ok) await send(chatId, r.result.message_thread_id, 'Тема создана. Пиши задачу — это отдельная сессия агента.', true);
+    else await send(chatId, threadId, 'Не смог создать тему. Нужно право «Управление темами» у бота.', true);
+    return;
+  }
+  if (cmd === '/stop') {
+    const key = `${chatId}:${threadId || 0}`;
+    const child = running.get(key);
+    if (child) { child.kill('SIGTERM'); await send(chatId, threadId, 'Остановил задачу.', true); }
+    else await send(chatId, threadId, 'Сейчас ничего не выполняется.', true);
+    return;
+  }
+  if (cmd === '/file') {
+    const rel = (arg || '').trim().replace(/^\/+/, '');
+    if (!rel) return send(chatId, threadId, 'Укажи путь относительно /workspace, например: /file docs/runbook.md');
+    const abs = path.resolve(WORKDIR, rel);
+    if (!abs.startsWith(WORKDIR + path.sep)) return send(chatId, threadId, 'Путь вне рабочей папки — нельзя.');
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) return send(chatId, threadId, 'Файл не найден.');
+    const size = fs.statSync(abs).size;
+    if (size > 45 * 1024 * 1024) return send(chatId, threadId, 'Файл слишком большой (лимит Telegram 50 МБ).');
+    await sendFile(chatId, threadId, abs);
+    return;
+  }
+  await send(chatId, threadId, 'Не знаю такую команду. /help', true);
+}
+
+async function sendFile(chatId, threadId, absPath) {
+  try {
+    const buf = fs.readFileSync(absPath);
+    const form = new FormData();
+    form.append('chat_id', String(chatId));
+    if (threadId) form.append('message_thread_id', String(threadId));
+    form.append('document', new Blob([buf]), path.basename(absPath));
+    const res = await fetch(`${API}/sendDocument`, { method: 'POST', body: form });
+    const data = await res.json().catch(() => ({ ok: false }));
+    if (!data.ok) console.error('sendDocument:', data.description);
+  } catch (e) { console.error('sendFile:', e.message); }
+}
+
+async function downloadPhoto(fileId, chatId, threadId) {
+  const info = await tg('getFile', { file_id: fileId });
+  if (!info.ok) return null;
+  const url = `https://api.telegram.org/file/bot${TOKEN}/${info.result.file_path}`;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const buf = Buffer.from(await res.arrayBuffer());
+  const inbox = path.join(WORKDIR, 'inbox');
+  fs.mkdirSync(inbox, { recursive: true });
+  const name = `${Date.now()}-${path.basename(info.result.file_path)}`;
+  const abs = path.join(inbox, name);
+  fs.writeFileSync(abs, buf);
+  return `/workspace/inbox/${name}`;
+}
+
+async function schedule(chatId, threadId, text, msg) {
+  const key = `${chatId}:${threadId || 0}`;
+  if (running.has(key)) { return send(chatId, threadId, 'Предыдущая задача ещё выполняется. Дождись ответа или /stop.', true); }
+  if (active >= MAX_PARALLEL) {
+    queue.push({ chatId, threadId, text });
+    return send(chatId, threadId, `Сейчас занято ${active} задач(и), поставил в очередь.`, true);
+  }
+  await execute(chatId, threadId, text);
+}
+
+async function execute(chatId, threadId, text) {
+  const key = `${chatId}:${threadId || 0}`;
+  const started = Date.now();
+  active += 1;
+  const placeholder = await tg('sendMessage', { chat_id: chatId, message_thread_id: threadId || undefined, text: '⏳ Думаю…' });
+  const placeholderId = placeholder.ok ? placeholder.result.message_id : null;
+
+  const known = state.threads[key];
+  let lastEdit = 0, shown = '';
+  const onProgress = (streamed) => {
+    if (!placeholderId) return;
+    const now = Date.now();
+    if (now - lastEdit < 3000) return;   // не чаще раза в 3 с: лимиты Telegram
+    const body = (streamed.trim() + '\n\n✍️ пишу…').slice(0, 4000);
+    if (!body || body === shown) return;
+    shown = body; lastEdit = now;
+    tg('editMessageText', { chat_id: chatId, message_id: placeholderId, text: body, disable_web_page_preview: true });
+  };
+
+  const res = await runAgent(text, known && known.sessionId, key, onProgress);
+  running.delete(key);
+  active -= 1;
+
+  const title = sessionTitle(res.sid);
+  const rec = state.threads[key] || (state.threads[key] = {});
+  if (res.sid) rec.sessionId = res.sid;
+  if (title) rec.title = title;
+
+  // Тема в Telegram называется как сессия в DSH: сначала по первой фразе,
+  // после первого ответа — по настоящему названию сессии из её журнала.
+  if (threadId) {
+    const name = (title || text.split('\n')[0]).trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (name.length > 3 && name !== rec.topicName) {
+      const rr = await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
+      if (rr.ok) rec.topicName = name;
+    }
+  }
+  save();
+
+  let answer = (res.text || '').trim();
+  if (!answer) answer = res.error ? `Ошибка: ${res.error}` : 'Задача завершена без текстового ответа.';
+  answer += `\n\n⏱ ${human(Date.now() - started)}`;
+
+  const parts = chunks(answer);
+  if (placeholderId) {
+    await tg('editMessageText', { chat_id: chatId, message_id: placeholderId, text: parts[0], disable_web_page_preview: true });
+  } else {
+    await send(chatId, threadId, parts[0]);
+  }
+  for (const part of parts.slice(1)) await send(chatId, threadId, part);
+  await tg('sendMessage', { chat_id: chatId, message_thread_id: threadId || undefined, text: 'Ещё что-нибудь?', reply_markup: keyboard(chatId) });
+
+  const next = queue.shift();
+  if (next) execute(next.chatId, next.threadId, next.text);
+}
+
+async function handleCallback(cb) {
+  const chatId = cb.message.chat.id;
+  if (!ALLOWED.includes(String(chatId))) return;
+  const threadId = cb.message.message_thread_id || 0;
+  await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (cb.data === 'status') return send(chatId, threadId, await statusText(), true);
+  if (cb.data === 'logs') return send(chatId, threadId, 'Логи: https://core.offlinenet.io', true);
+  if (cb.data === 'stop') {
+    const key = `${chatId}:${threadId}`;
+    const child = running.get(key);
+    if (child) { child.kill('SIGTERM'); return send(chatId, threadId, 'Остановил задачу.', true); }
+    return send(chatId, threadId, 'Сейчас ничего не выполняется.', true);
+  }
+}
+
+async function handleMessage(msg) {
+  const chatId = msg.chat.id;
+  if (!ALLOWED.includes(String(chatId))) return;
+  const threadId = msg.message_thread_id || 0;
+
+  if (msg.photo && msg.photo.length) {
+    const best = msg.photo[msg.photo.length - 1];
+    const saved = await downloadPhoto(best.file_id, chatId, threadId);
+    if (!saved) return send(chatId, threadId, 'Не смог скачать изображение.', true);
+    const caption = (msg.caption || '').trim();
+    return schedule(chatId, threadId, `${caption}\n\n[Изображение сохранено: ${saved}]`.trim(), msg);
+  }
+
+  const text = (msg.text || msg.caption || '').trim();
+  if (!text) return;
+
+  if (text.startsWith('/')) {
+    const [cmd, ...rest] = text.split(/\s+/);
+    return handleCommand(cmd.toLowerCase().split('@')[0], rest.join(' '), chatId, threadId);
+  }
+  return schedule(chatId, threadId, text, msg);
+}
+
+async function ensureAlertsTopic() {
+  if (state.alertsThread) return state.alertsThread;
+  if (!GROUP_ID) return null;
+  const r = await tg('createForumTopic', { chat_id: GROUP_ID, name: 'Алерты' });
+  if (r.ok) {
+    state.alertsThread = r.result.message_thread_id;
+    save();
+    await tg('sendMessage', { chat_id: GROUP_ID, message_thread_id: state.alertsThread,
+      text: 'Сюда падают алерты мониторинга.' });
+    return state.alertsThread;
+  }
+  console.error('alerts topic:', r.description);
+  return null;
+}
+
+async function postAlert(text) {
+  const threadId = await ensureAlertsTopic();
+  if (!threadId) return;
+  await send(GROUP_ID, threadId, '🔔 ' + String(text).trim());
+}
+
+function startAlertServer() {
+  const server = http.createServer((req, res) => {
+    if (req.method !== 'POST' || !req.url.startsWith('/alert')) { res.writeHead(404); return res.end(); }
+    if (ALERT_TOKEN && req.headers['x-alert-token'] !== ALERT_TOKEN) { res.writeHead(403); return res.end(); }
+    let body = '';
+    req.on('data', c => { body += c; });
+    req.on('end', async () => {
+      let text = body;
+      try { const j = JSON.parse(body); text = j.msg || j.message || j.body || JSON.stringify(j); } catch {}
+      try { await postAlert(text); } catch (e) { console.error('postAlert:', e.message); }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end('{"ok":true}');
+    });
+  });
+  server.listen(8098, '0.0.0.0', () => console.log('alerts endpoint on :8098'));
+}
+
+async function poll() {
+  while (true) {
+    try {
+      const r = await tg('getUpdates', { offset: state.offset, timeout: 30, allowed_updates: ['message', 'callback_query'] });
+      if (r.ok) {
+        for (const u of r.result) {
+          state.offset = u.update_id + 1;
+          if (u.callback_query) { handleCallback(u.callback_query).catch(e => console.error('cb:', e.message)); continue; }
+          const msg = u.message;
+          if (!msg || (msg.from && msg.from.is_bot)) continue;
+          handleMessage(msg).catch(e => console.error('handle:', e.message));
+        }
+        if (r.result.length) save();
+      }
+    } catch (e) { console.error('poll:', e.message); await new Promise(r => setTimeout(r, 3000)); }
+  }
+}
+
+console.log('tgbridge: started, allowed:', ALLOWED.join(','), 'parallel:', MAX_PARALLEL);
+startAlertServer();
+poll();
