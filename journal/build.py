@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Генератор журнала Stratum: markdown -> статический HTML без зависимостей."""
+import os, re, html, json, shutil
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+ENTRIES = os.path.join(ROOT, 'entries')
+DIST = os.path.join(ROOT, 'dist')
+
+CSS = """
+:root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font:17px/1.65 Georgia,'Times New Roman',serif; }
+.wrap { max-width:720px; margin:0 auto; padding:56px 24px 80px; }
+header { border-bottom:1px solid var(--line); padding-bottom:18px; margin-bottom:36px; }
+h1 { font-size:26px; margin:0 0 6px; font-weight:normal; letter-spacing:.2px; }
+.sub { color:var(--muted); font:13px/1.4 ui-monospace,Consolas,monospace; }
+nav { margin-top:14px; font:13px/1.4 ui-monospace,Consolas,monospace; }
+nav a { color:var(--accent); text-decoration:none; margin-right:16px; }
+input[type=search] { width:100%; padding:9px 12px; margin:0 0 28px;
+  border:1px solid var(--line); background:#fff; font:14px ui-monospace,Consolas,monospace; }
+ul.posts { list-style:none; padding:0; margin:0; }
+ul.posts li { border-top:1px solid var(--line); padding:16px 0; }
+ul.posts li:last-child { border-bottom:1px solid var(--line); }
+.meta { font:12px/1.4 ui-monospace,Consolas,monospace; color:var(--muted); }
+.meta .tag { border:1px solid var(--line); padding:1px 6px; margin-left:6px; }
+a { color:var(--accent); }
+article p { margin:0 0 1em; }
+article h2 { font-size:20px; font-weight:normal; margin:2em 0 .6em; }
+article code { font:14px ui-monospace,Consolas,monospace; background:#f1efe9; padding:1px 4px; }
+article pre { background:#f1efe9; padding:12px; overflow:auto; }
+footer { margin-top:48px; border-top:1px solid var(--line); padding-top:16px;
+  font:12px ui-monospace,Consolas,monospace; color:var(--muted); }
+"""
+
+
+def parse(text):
+    meta, body = {}, text
+    if text.startswith('---'):
+        _, fm, body = text.split('---', 2)
+        for line in fm.strip().splitlines():
+            if ':' in line:
+                k, v = line.split(':', 1)
+                meta[k.strip()] = v.strip()
+    return meta, body.strip()
+
+
+def md_to_html(md):
+    out, in_code = [], False
+    for block in md.split('\n\n'):
+        b = block.strip()
+        if not b:
+            continue
+        if b.startswith('```'):
+            out.append('<pre>' + html.escape(b.strip('`').strip()) + '</pre>')
+            continue
+        if b.startswith('## '):
+            out.append('<h2>' + html.escape(b[3:]) + '</h2>')
+            continue
+        b = html.escape(b)
+        b = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', b)
+        b = re.sub(r'`(.+?)`', r'<code>\1</code>', b)
+        if b.startswith('- '):
+            items = ''.join('<li>' + li[2:] + '</li>' for li in b.split('\n') if li.startswith('- '))
+            out.append('<ul>' + items + '</ul>')
+        else:
+            out.append('<p>' + b.replace('\n', ' ') + '</p>')
+    return '\n'.join(out)
+
+
+def main():
+    shutil.rmtree(DIST, ignore_errors=True)
+    os.makedirs(os.path.join(DIST, 'posts'), exist_ok=True)
+    posts = []
+    for name in sorted(os.listdir(ENTRIES), reverse=True):
+        if not name.endswith('.md'):
+            continue
+        meta, body = parse(open(os.path.join(ENTRIES, name), encoding='utf-8').read())
+        slug = name[:-3]
+        title = meta.get('title', slug)
+        date = meta.get('date', '')
+        tags = [t.strip() for t in meta.get('tags', '').split(',') if t.strip()]
+        posts.append({'slug': slug, 'title': title, 'date': date, 'tags': tags,
+                      'summary': meta.get('summary', ''), 'body': body})
+        page = f"""<!doctype html><html lang=ru><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>{html.escape(title)} — журнал Stratum</title><link rel=stylesheet href=../style.css></head>
+<body><div class=wrap><header><h1><a href="../" style="color:inherit;text-decoration:none">Журнал Stratum</a></h1>
+<div class=sub>{html.escape(date)}</div><nav><a href="../">← все записи</a></nav></header>
+<article><h2 style="margin-top:0">{html.escape(title)}</h2>{md_to_html(body)}</article>
+<footer>Stratum · инженерный дневник</footer></div></body></html>"""
+        open(os.path.join(DIST, 'posts', slug + '.html'), 'w', encoding='utf-8').write(page)
+
+    items = []
+    for p in posts:
+        tags = ''.join(f'<span class=tag>{html.escape(t)}</span>' for t in p['tags'])
+        items.append(f"""<li data-search="{html.escape((p['title']+' '+' '.join(p['tags'])+' '+p['date']).lower())}">
+<div class=meta>{html.escape(p['date'])}{tags}</div>
+<div><a href="posts/{p['slug']}.html">{html.escape(p['title'])}</a></div>
+<div class=meta>{html.escape(p['summary'])}</div></li>""")
+
+    index = f"""<!doctype html><html lang=ru><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Журнал Stratum</title><link rel=stylesheet href=style.css></head>
+<body><div class=wrap><header><h1>Журнал Stratum</h1>
+<div class=sub>инженерный дневник · {len(posts)} записей</div>
+<nav><a href="https://offlinenet.io">проект</a><a href="https://status.offlinenet.io">статус</a></nav>
+</header><input type=search id=q placeholder="поиск по версиям, тегам, датам">
+<ul class=posts id=list>{''.join(items)}</ul>
+<footer>Stratum · пишем то, что построили</footer></div>
+<script>
+const q=document.getElementById('q'),list=document.getElementById('list');
+q.addEventListener('input',()=>{{const v=q.value.toLowerCase();
+for(const li of list.children){{li.style.display=li.dataset.search.includes(v)?'':'none';}}}});
+</script></body></html>"""
+    open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8').write(index)
+    open(os.path.join(DIST, 'style.css'), 'w', encoding='utf-8').write(CSS)
+    print('built', len(posts), 'posts')
+
+
+if __name__ == '__main__':
+    main()
