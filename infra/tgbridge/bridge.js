@@ -20,6 +20,10 @@ const cfgBridge = readEnvFile('/run/secrets/bridge.env');
 const cfgDeepseek = readEnvFile('/run/secrets-deepseek/deepseek.env');
 const TOKEN = cfgBridge.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
 const ALLOWED = (cfgBridge.ALLOWED_CHATS || '').split(',').map(s => s.trim()).filter(Boolean);
+// Разрешённые люди, а не только чаты: в группе может оказаться чужой.
+// По умолчанию — личные chat_id (для лички chat_id = user_id).
+const ALLOWED_USERS = (cfgBridge.ALLOWED_USERS || ALLOWED.filter(id => !id.startsWith('-')).join(','))
+  .split(',').map(s => s.trim()).filter(Boolean);
 const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
 const DEEPSEEK_API_KEY = cfgDeepseek.DEEPSEEK_API_KEY || process.env.DEEPSEEK_API_KEY || '';
 const OPS_URL = cfgBridge.OPS_URL || '';
@@ -456,6 +460,11 @@ async function execute(chatId, threadId, text) {
 async function handleCallback(cb) {
   const chatId = cb.message.chat.id;
   if (!ALLOWED.includes(String(chatId))) return;
+  const cbUser = cb.from && cb.from.id ? String(cb.from.id) : '';
+  if (!ALLOWED_USERS.includes(cbUser)) {
+    console.error(`отказ: user ${cbUser} нажал кнопку в чате ${chatId}`);
+    return;
+  }
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
   if (cb.data === 'status') return send(chatId, threadId, await statusText(), true);
@@ -471,6 +480,12 @@ async function handleCallback(cb) {
 async function handleMessage(msg) {
   const chatId = msg.chat.id;
   if (!ALLOWED.includes(String(chatId))) return;
+  const userId = msg.from && msg.from.id ? String(msg.from.id) : '';
+  if (!ALLOWED_USERS.includes(userId)) {
+    console.error(`отказ: user ${userId} пишет в разрешённый чат ${chatId}`);
+    if (chatId > 0) send(chatId, 0, 'Нет доступа.');
+    return;
+  }
   const threadId = msg.message_thread_id || 0;
 
   if (msg.photo && msg.photo.length) {
@@ -547,6 +562,6 @@ async function poll() {
   }
 }
 
-console.log('tgbridge: started, allowed:', ALLOWED.join(','), 'parallel:', MAX_PARALLEL);
+console.log('tgbridge: started, allowed:', ALLOWED.join(','), 'users:', ALLOWED_USERS.join(','), 'parallel:', MAX_PARALLEL);
 startAlertServer();
 poll();

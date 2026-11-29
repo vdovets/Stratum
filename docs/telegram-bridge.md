@@ -66,6 +66,8 @@ tgbridge (контейнер, один поллер)         — /opt/stacks/tgb
 - **Очередь**: не больше двух одновременных задач; остальные ждут и получают
   сообщение «поставил в очередь».
 - **Время выполнения** дописывается в конце ответа: `⏱ 2 мин 13 с`.
+- **Доступ**: кроме списка чатов проверяется отправитель (`ALLOWED_USERS`). Чужой в группе
+  получает отказ, его id пишется в лог контейнера.
 - **Защита от дублей**: `/stop` убивает процесс задачи по ключу `chat:thread`.
 
 - **Потоковый вывод**: заглушка «⏳ Думаю…» превращается в ответ по мере
@@ -88,7 +90,9 @@ tgbridge (контейнер, один поллер)         — /opt/stacks/tgb
 | состояние | `/opt/stacks/tgbridge/data/state.json` |
 | доступ к хосту | `ops-runner` (см. `docs/ops-runner.md`) |
 | токен бота и allowlist | `/opt/stacks/tgbridge/secrets/bridge.env` (600) → в контейнере `/run/secrets/` |
-| ключ DeepSeek для headless | `/opt/stacks/dsh/secrets/deepseek.env` (600) → `/run/secrets-deepseek/` |
+| кого пускаем | `ALLOWED_CHATS` (чаты) и `ALLOWED_USERS` (люди, по умолчанию — личные chat_id) |
+| ключ DeepSeek для headless | `/opt/stacks/dsh/secrets/deepseek.env` (600) → `/run/secrets-deepseek/deepseek.env` |
+| токен Portainer (для задач вида «покажи контейнеры») | тот же каталог, файл `portainer-token` |
 
 Секреты читаются скриптом из файлов, а не через `env_file`: Portainer запускает
 compose внутри своего контейнера, где хостовых путей нет, и `env_file`

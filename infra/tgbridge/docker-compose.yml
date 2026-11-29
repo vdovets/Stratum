@@ -1,0 +1,34 @@
+# Стек tgbridge — мост Telegram ↔ агент.
+# Секреты передаются файлами в /run/secrets*, а не переменными окружения.
+services:
+  tgbridge:
+    image: stratum/dsh:0.2.2-rc.5-pwm
+    container_name: tgbridge
+    restart: unless-stopped
+    entrypoint: ["node", "/app/bridge.js"]
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      DSH_HOME: /root/.dsh
+    volumes:
+      - /opt/stacks/tgbridge/app:/app:ro
+      - /opt/stacks/tgbridge/secrets:/run/secrets:ro
+      # Боту нужен только ключ модели и токен Portainer; остальные секреты стека dsh — нет.
+      - /opt/stacks/dsh/secrets/deepseek.env:/run/secrets-deepseek/deepseek.env:ro
+      - /opt/stacks/dsh/secrets/portainer-token:/run/secrets-deepseek/portainer-token:ro
+      - /opt/stacks/tgbridge/data:/data
+      - /opt/stacks/dsh/home:/root/.dsh
+      - /srv/stratum/volume:/workspace
+    working_dir: /workspace
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true
