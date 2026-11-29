@@ -43,3 +43,6 @@ Thumbs.db
 Stratum *.txt
 *.kdbx
 
+
+# Входящие файлы из Telegram (не версионируем)
+inbox/
