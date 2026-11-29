@@ -1,68 +1,59 @@
-# Внешние бэкапы (Яндекс Диск)
+# Бэкапы: локально и на Яндекс Диск
 
-## Зачем
-
-Локальный бэкап на том же сервере не спасает от потери машины. Копия на Диске —
-первый уровень офсайта. Позже добавим второе хранилище (S3 или другой аккаунт).
-
-## Как устроено
+## Схема
 
 ```
 03:30 (systemd timer)
    └─ stratum-backup.sh
-        ├─ restic backup /opt/stacks       → /opt/backups/restic
-        ├─ restic forget --prune           → хранить 7/4/6
-        └─ stratum-offsite.py              → tar.gz → Яндекс Диск /stratum-backups
+        1. restic → /opt/backups/restic          (локально, быстрое восстановление)
+           restic forget --prune                 (7 дней / 4 недели / 6 месяцев)
+        2. restic → rclone:yandex-disk:stratum-restic  (Яндекс Диск через WebDAV)
+           restic forget --prune                 (та же политика)
 ```
 
-Почему tar, а не restic напрямую: rclone-бэкенд Яндекса требует refresh-токен,
-а у нас обычный OAuth. Прямой REST API проще и не тянет лишних зависимостей.
+Оба репозитория — обычные restic, снапшоты инкрементальные. Внешний доступен
+по WebDAV с паролем приложения (`docs/access.md`), rclone настроен в
+`/root/.config/rclone/rclone.conf`.
 
 ## Файлы
 
 | Что | Где |
 |---|---|
-| скрипт бэкапа | `/usr/local/bin/stratum-backup.sh` |
-| выгрузка | `/usr/local/bin/stratum-offsite.py` |
-| токен Диска | `/root/yandex-token` (600) |
+| скрипт | `/usr/local/bin/stratum-backup.sh` |
 | пароль restic | `/root/.restic-pass` (600) |
-| локальный репозиторий | `/opt/backups/restic` |
-| на Диске | `disk:/stratum-backups/`, хранится 7 последних архивов |
+| локальное хранилище | `/opt/backups/restic` |
+| внешнее | `yandex-disk:stratum-restic` (Диск, папка `stratum-restic`) |
+| таймер | `stratum-backup.timer`, ежедневно 03:30 |
+
+Старый вариант `stratum-offsite.py` (tar.gz через REST API) оставлен как резервный:
+он не требует rclone. В расписании больше не используется.
 
 ## Восстановление
 
-1. Скачать архив с Диска (вручную или через API).
-2. Распаковать: `tar -xzf restic-YYYYMMDD-HHMM.tar.gz -C /tmp/restore`.
-3. Подставить репозиторий и пароль:
+Локально:
 
 ```sh
 export RESTIC_PASSWORD_FILE=/root/.restic-pass
-export RESTIC_REPOSITORY=/tmp/restore/restic
+export RESTIC_REPOSITORY=/opt/backups/restic
 restic snapshots
-restic restore latest --target /tmp/out
+restic restore latest --target /tmp/restore
 ```
 
-4. Проверить содержимое и скопировать нужное на место.
-
-## Проверка
+Снаружи (если сервер потерян):
 
 ```sh
-systemctl start stratum-backup.service
-systemctl show stratum-backup.service -p ExecMainStatus   # ждём 0
-journalctl -u stratum-backup.service -n 30 --no-pager
+export RCLONE_CONFIG=/root/.config/rclone/rclone.conf   # или настроить заново
+export RESTIC_PASSWORD_FILE=/root/.restic-pass
+export RESTIC_REPOSITORY=rclone:yandex-disk:stratum-restic
+restic snapshots
+restic restore latest --target /tmp/restore
 ```
+
+Пароль restic обязателен: без него архивы бесполезны. Хранить отдельно от сервера.
 
 ## Журнал проверок
 
-| Дата | Что делали | Результат |
+| Дата | Что | Результат |
 |---|---|---|
-| 2026-11-29 | Скачали последний архив с Диска, распаковали, подняли restic, развернули в `/tmp` | ✅ 141 файл, все стеки на месте, `kuma.db` читается |
-
-Проверка не затрагивает живую систему: восстановление идёт в отдельный каталог.
-
-## Ограничения
-
-- Архив содержит весь restic-репозиторий; при росте данных станет больше.
-- Токен Яндекса долгоживущий, но не вечный: при истечении выгрузка упадёт с 401 —
-  проверяй `/backup` в боте, там видно состояние.
-- Пароль restic обязателен для восстановления: без него архивы бесполезны.
+| 2026-11-29 | Восстановление из tar-архива с Диска в `/tmp` | ✅ 141 файл, все стеки, `kuma.db` читается |
+| 2026-11-29 | Перевод на WebDAV-репозиторий | ✅ снапшот 57 МБ, на Диске 2.4 МБ |
