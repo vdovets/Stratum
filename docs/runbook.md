@@ -90,6 +90,19 @@ docker ps -a --filter label=com.docker.compose.project --format '{{.Names}}'
 Удаление — Portainer → Containers → выбрать → Remove (с подтверждением владельца).
 Так 2026-11-30 удалён `funny_lamport` (остаток `docker run` от 2026-11-28).
 
+## Доступ к хосту по SSH (агент)
+
+```sh
+ssh -p 2222 -i ops/ssh/id_ed25519_stratum \
+    -o UserKnownHostsFile=ops/ssh/known_hosts agent@82.23.177.216
+```
+
+- пользователь `agent`, `sudo` без пароля; группы `agent sudo users` (в группе `docker` не состоит —
+  Docker либо `sudo docker`, либо через API Portainer);
+- репозиторий на хосте — `/srv/stratum/volume`, владелец `root` (это же содержимое `/workspace`
+  в контейнере), поэтому git-команды с хоста: `sudo git -C /srv/stratum/volume ...`;
+- бэкап-таймер: `systemctl list-timers | grep stratum` (03:30 CET).
+
 ## Команды внутри контейнера (ct-exec)
 
 У агента нет SSH, но есть токен Portainer. Разовые команды в контейнере:

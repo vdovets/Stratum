@@ -8,7 +8,7 @@
 |---|---|
 | SSH (владелец) | `ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216` |
 | Приватный ключ владельца | ноутбук `~/.ssh/id_ed25519_hostkey_de` |
-| SSH (агент) | `ops/ssh/id_ed25519_stratum` (gitignored); публичная часть — в backlog, ждёт добавления в `authorized_keys` |
+| SSH (агент) | `ops/ssh/id_ed25519_stratum` (gitignored); авторизован в `agent@stratum` 2026-11-30, проверено |
 | Резервная копия | Яндекс Диск `stratum-backups/keys/` (7z, зашифрован) |
 | Пароль restic | `/root/.restic-pass` (600) + менеджер паролей |
 | Токен Диска (REST) | `/root/yandex-token` (600) |

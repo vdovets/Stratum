@@ -31,8 +31,9 @@
    «следом в консоли».
 2. Для операций, где нужен сам хост (systemd, `/opt/stacks/*`, юниты), — **SSH** под
    пользователем `agent`, ключ `ops/ssh/id_ed25519_stratum` (в `.gitignore`).
-   Публичная часть кладётся владельцем в `agent@stratum:~/.ssh/authorized_keys`.
-   До этого шага агент работает только через Portainer API.
+   Публичная часть добавлена владельцем в `agent@stratum:~/.ssh/authorized_keys` 2026-11-30;
+   вход и `sudo` проверены. Agent в группах `agent sudo users` (docker-группы нет — Docker через
+   `sudo` или через API Portainer).
 3. Пароли NPM/Kuma в чат и в файлы репозитория не попадают. Авторизация в NPM
    выполняется ключом самой инсталляции (`/data/keys.json` внутри контейнера `npm`),
    в Kuma — через UI владельца; правка БД Kuma — только как исключение (см. runbook).

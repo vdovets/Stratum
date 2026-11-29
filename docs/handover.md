@@ -8,7 +8,7 @@
 Доступ владельца: `ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216` (только ключ).
 Доступ агента (изнутри контейнера `dsh`): API Portainer (`/run/secrets/portainer-token`) +
 `scripts/ct-exec.mjs` для разовых команд в контейнерах; SSH-ключ `ops/ssh/id_ed25519_stratum`
-заготовлен, но ещё не авторизован на сервере — см. `docs/decisions/0002-agent-access.md`.
+авторизован в `agent@stratum` с 2026-11-30 (вход и `sudo` проверены) — см. `docs/decisions/0002-agent-access.md`.
 
 ### Стеки (Portainer, `infra.offlinenet.io`)
 
@@ -90,7 +90,6 @@
 - DNS `stratumuniverse.com`, `stratumworld.com` → 82.23.177.216 (сейчас смотрят на чужие IP
   `143.198.68.197` и `82.221.136.26`), затем сертификаты — хосты и заглушка готовы.
   `stratum.is` уже переключён и работает по HTTPS.
-- Добавить агенту SSH-ключ в `authorized_keys` (без него работа только через Portainer API).
 - Ротировать API-токен Portainer: значение попало в лог сессии 2026-11-30 (владелец отложил).
 - SPF `stratum.is` — убрать старый IP хостинга (косметика).
 - BitLocker — по решению владельца, отложен.
