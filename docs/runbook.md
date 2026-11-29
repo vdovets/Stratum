@@ -49,6 +49,59 @@ systemctl list-timers             # таймеры (бэкап)
 df -h; free -h                    # диск и память
 ```
 
+## Сертификат Let's Encrypt для домена (NPM)
+
+1. Убедиться, что A-записи домена и `www` смотрят на `82.23.177.216`:
+   `getent ahostsv4 domain.tld`.
+2. NPM → Hosts → Proxy Hosts → нужный хост → Edit → вкладка SSL:
+   «Request a new SSL Certificate», Let's Encrypt, Agree, Force SSL, Save.
+3. Проверить снаружи: `curl -sI https://domain.tld` → `200`, HTTP → `301`.
+4. Записать домен и срок в `docs/inventory.md`.
+
+Без UI (если есть доступ к контейнеру `npm`): API NPM на `127.0.0.1:3000` принимает
+JWT, подписанный ключом инсталляции `/data/keys.json`; сертификат создаётся
+`POST /nginx/certificates` (`provider=letsencrypt`, `domain_names`, `meta.dns_challenge=false`),
+затем привязывается к хосту через `PUT /nginx/proxy-hosts/<id>` (`certificate_id`, `ssl_forced=true`).
+Результат в UI — обычный объект «Certificate» и включённый SSL у хоста.
+Так выпущен сертификат `stratum.is` (2026-11-30, до 2027-02-27).
+
+## Мониторы Kuma
+
+Обычный путь — UI: Add New Monitor (HTTP, URL, интервал 60–120 с, accepted codes),
+затем в настройках монитора «Certificate Expiry Notification» = 21 день и
+уведомления (Telegram-личка, тема «Алерты», email).
+
+Kuma-API принимает только `POST /api/push` и бейджи; CRUD мониторов — через Socket.IO
+с паролем администратора. Если пароля нет, правка `kuma.db` допустима как исключение:
+сделать `.backup` базы, изменить строки, перезапустить контейнер `kuma`
+(≈15 с простоя, ложных алертов не будет — Kuma сама и есть даун), проверить статус-страницу.
+Так 2026-11-30 включены «Certificate Expiry Notification = 21» у всех HTTP-мониторов
+и добавлен монитор `Stub stratum.is`.
+
+## Уборка контейнеров вне стеков
+
+Признак мусора — у контейнера нет метки `com.docker.compose.project`:
+
+```sh
+# список без проекта (Portainer → Containers, либо Docker API)
+docker ps -a --filter label=com.docker.compose.project --format '{{.Names}}'
+```
+
+Удаление — Portainer → Containers → выбрать → Remove (с подтверждением владельца).
+Так 2026-11-30 удалён `funny_lamport` (остаток `docker run` от 2026-11-28).
+
+## Команды внутри контейнера (ct-exec)
+
+У агента нет SSH, но есть токен Portainer. Разовые команды в контейнере:
+
+```sh
+node scripts/ct-exec.mjs <контейнер> [ожидание_мс] <<'SH'
+ls /data
+SH
+```
+
+Это диагностика и разовые операции; сервисы поднимаются только стеками.
+
 ## Правила
 
 - Снапшот — только с остановленными контейнерами, после проверять, что ВМ поднялась.

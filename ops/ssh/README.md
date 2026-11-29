@@ -1,40 +1,40 @@
 # ops/ssh — рабочая папка SSH
 
-Здесь лежат `config` и `known_hosts` для серверов проекта.
+Здесь лежат `config`, `known_hosts` и приватные ключи агента. Каталог смонтирован
+в контейнер `dsh` как часть `/workspace` (на хосте — `/srv/stratum/volume`).
 
-**Приватные ключи сюда не кладём:** workspace синхронизируется через OneDrive.
-Ключи — в `%USERPROFILE%\.ssh\` (вне OneDrive), `config` ссылается на них.
+**Ключи в git не попадают:** `.gitignore` исключает `ops/ssh/id_*` и `ops/ssh/known_hosts*`.
+Публичные части (`*.pub`) коммитить можно — это не секрет.
+
+## Ключи
+
+| Файл | Кто | Статус |
+|---|---|---|
+| `id_ed25519_hostkey_de` | владелец (ноутбук) | вне репозитория |
+| `id_ed25519_stratum` | агент в контейнере `dsh` | создан 2026-11-30, ждёт добавления в `authorized_keys` |
 
 ## Генерация ключа под конкретный сервер
 
-```powershell
-ssh-keygen -t ed25519 -a 100 -C "agent@<host>" -f "$env:USERPROFILE\.ssh\id_ed25519_<host>"
+```sh
+ssh-keygen -t ed25519 -a 100 -C "agent@<host>" -f ops/ssh/id_ed25519_<host>
 ```
 
-Публичную часть (`id_ed25519_<host>.pub`) можно передавать — она не секрет.
-Её содержимое добавляется на сервере в `~/.ssh/authorized_keys` пользователя `agent`.
+Публичную часть добавляем на сервере:
 
-## Пример `ops/ssh/config`
-
-```sshconfig
-Host srv1
-    HostName 203.0.113.10
-    User agent
-    IdentityFile ~/.ssh/id_ed25519_srv1
-    IdentitiesOnly yes
-    UserKnownHostsFile ~/Documents/deepseek-harness/default-workspace/ops/ssh/known_hosts
-    StrictHostKeyChecking accept-new
-    ServerAliveInterval 30
-    ServerAliveCountMax 3
+```sh
+echo "$(cat ops/ssh/id_ed25519_<host>.pub)" >> /home/agent/.ssh/authorized_keys
 ```
 
-`UserKnownHostsFile` указывает внутрь workspace, потому что запись в `~/.ssh` может быть
-закрыта файловой песочницей агента.
+## Подключение агента
 
-## Проверка
-
-```powershell
-ssh -F ops/ssh/config srv1 "hostname; id; sudo -n true && echo sudo-ok"
+```sh
+ssh -p 2222 -i ops/ssh/id_ed25519_stratum \
+    -o UserKnownHostsFile=ops/ssh/known_hosts \
+    agent@82.23.177.216 'hostname; id'
 ```
 
-`known_hosts` — обычный файл с отпечатками серверов, его можно держать в git.
+`known_hosts` заполняется через `ssh-keyscan -p 2222 -t ed25519 82.23.177.216`.
+Отзыв доступа — удалить строку ключа из `authorized_keys` пользователя `agent`.
+
+Пока ключ не авторизован, агент работает через API Portainer —
+см. [docs/decisions/0002-agent-access.md](../../docs/decisions/0002-agent-access.md).

@@ -6,12 +6,23 @@
 
 | Что | Где |
 |---|---|
-| SSH | `ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216` |
-| Приватный ключ | ноутбук `~/.ssh/id_ed25519_hostkey_de` |
+| SSH (владелец) | `ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216` |
+| Приватный ключ владельца | ноутбук `~/.ssh/id_ed25519_hostkey_de` |
+| SSH (агент) | `ops/ssh/id_ed25519_stratum` (gitignored); публичная часть — в backlog, ждёт добавления в `authorized_keys` |
 | Резервная копия | Яндекс Диск `stratum-backups/keys/` (7z, зашифрован) |
 | Пароль restic | `/root/.restic-pass` (600) + менеджер паролей |
 | Токен Диска (REST) | `/root/yandex-token` (600) |
 | WebDAV Диска | `/opt/stacks/dsh/secrets/yandex-webdav` (600) |
+
+## Агент
+
+| Что | Где |
+|---|---|
+| API-токен Portainer | `/opt/stacks/dsh/secrets/portainer-token` → в контейнере `/run/secrets/portainer-token` (ro) |
+| Разовые команды в контейнерах | `scripts/ct-exec.mjs` (через Portainer API) |
+| Остальные секреты стека | `/opt/stacks/dsh/secrets/*` → `/run/secrets/*` (ro) |
+
+Модель доступа и её границы — [decisions/0002-agent-access.md](decisions/0002-agent-access.md).
 
 ## Сервисы на сервере
 

@@ -25,7 +25,9 @@
 | `nginx.offlinenet.io` | reg.ru | Nginx Proxy Manager |
 | `core.offlinenet.io` | reg.ru | Dozzle (логи) |
 | `code.offlinenet.io` | reg.ru | VS Code Server |
-| `stratum.is` | Orangewebsite | парадный домен; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
+| `stratum.is` | Orangewebsite (A → 82.23.177.216 с 2026-11-30) | парадный домен: заглушка на сервере, HTTPS; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
+| `stratumuniverse.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
+| `stratumworld.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
 
 Не трогаем: MX, SPF, DKIM, DMARC, `mail`, `smtp`, `pop`, корень и `www`.
 
@@ -67,8 +69,27 @@
 | Stub | `stratum.is` | заглушка основного домена |
 
 
-Uptime Kuma, 6 мониторов: NPM, Portainer, Kuma, Dozzle (ждёт 401), SSH (порт), DSH (ждёт 401).
-Алерты: Telegram-бот, тег `infra`.
+Uptime Kuma, 10 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
+Beszel, DSH (ждёт 401), SSH (порт 2222), Stub `stratum.is`.
+У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):
+алерт уходит за три недели до окончания сертификата в Telegram (личка и тема «Алерты») и на email.
+Статус-страница `status.offlinenet.io/status/stratum` — группа «Сервисы» (опубликована).
+
+## Сертификаты
+
+Nginx Proxy Manager, Let's Encrypt, автопродление включено. Сроки на 2026-11-30:
+
+| Сертификат | Хост(ы) | Действует до |
+|---|---|---|
+| 1 | nginx.offlinenet.io | 2027-02-25 |
+| 2 | infra.offlinenet.io | 2027-02-25 |
+| 3 | status.offlinenet.io | 2027-02-25 |
+| 4 | core.offlinenet.io | 2027-02-25 |
+| 5 | code.offlinenet.io | 2027-02-25 |
+| 6 | agents.offlinenet.io | 2027-02-26 |
+| 8 | beszel.offlinenet.io | 2027-02-27 |
+| 9 | logs.offlinenet.io | 2027-02-27 |
+| 10 | stratum.is, www.stratum.is | 2027-02-27 |
 
 ## Бэкапы
 
