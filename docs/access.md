@@ -40,6 +40,15 @@
 | `/opt/stacks/tgbridge/secrets/bridge.env` | токен бота, chat id, токен алертов |
 | `/root/yandex-token`, `/root/.restic-pass` | токен Диска, пароль restic |
 
+## Почтовые каналы
+
+| Что | Где лежит |
+|---|---|
+| SMTP Яндекса (stratum@) | `/opt/stacks/dsh/secrets/yandex-smtp` (600) |
+| Пароль приложения «Stratum_mail» | менеджер паролей владельца |
+| Ящик alert@offlinenet.io | reg.ru; пароль у владельца |
+| Сборщик почты | настройки Яндекс Почты (IMAP imap.hosting.reg.ru:993) |
+
 ## Внешние сервисы
 
 | Сервис | Что |
