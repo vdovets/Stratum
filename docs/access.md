@@ -1,45 +1,60 @@
-# Доступы и где лежат секреты
+# Доступы: что где лежит
 
-Значения **не хранятся в репозитории**. Здесь только карта: что нужно и где взять.
+Только карта. Значений паролей и ключей здесь нет и быть не должно.
 
 ## Сервер
 
 | Что | Где |
 |---|---|
-| SSH | ключ `id_ed25519_hostkey_de` (у владельца, вне OneDrive) |
-| root | только ключ, пароль отключён |
-| Консоль | панель Hostkey (VNC), пароль root в письме провайдера |
+| SSH | `ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216` |
+| Приватный ключ | ноутбук `~/.ssh/id_ed25519_hostkey_de` |
+| Резервная копия | Яндекс Диск `stratum-backups/keys/` (7z, зашифрован) |
+| Пароль restic | `/root/.restic-pass` (600) + менеджер паролей |
+| Токен Диска (REST) | `/root/yandex-token` (600) |
+| WebDAV Диска | `/opt/stacks/dsh/secrets/yandex-webdav` (600) |
 
-## Сервисы
+## Сервисы на сервере
 
-| Сервис | Учётка | Где пароль |
+| Сервис | Адрес | Доступ |
 |---|---|---|
-| Portainer (`infra.offlinenet.io`) | `Stratum_admin` | менеджер паролей владельца |
-| NPM (`nginx.offlinenet.io`) | `Stratum_admin` | менеджер паролей |
-| Kuma (`status.offlinenet.io`) | `Stratum_admin` | менеджер паролей |
-| Dozzle (`core.offlinenet.io`) | Access List в NPM | менеджер паролей |
-| code-server (`code.offlinenet.io`) | пароль в `/opt/stacks/code/.env` | файл на сервере |
-| DSH (`agents.offlinenet.io`) | токен в ссылке запуска | лог контейнера `dsh` |
+| Portainer | `infra.offlinenet.io` | учётная запись владельца |
+| NPM | `nginx.offlinenet.io` | владелец: `vdovets@gmail.com` |
+| Kuma | `status.offlinenet.io` | `Stratum_admin` |
+| Beszel | `beszel.offlinenet.io` | владелец |
+| Dozzle | `logs.offlinenet.io` | Access List `Stratum_admin` |
+| Портал | `core.offlinenet.io` | Access List `Stratum_admin` |
+| Агент DSH | `agents.offlinenet.io` | токен в логах контейнера |
+| Code Server | `code.offlinenet.io` | пароль в `.env` стека |
 
-## Ключи API
+Пароль Access List и админские пароли — в менеджере паролей владельца.
 
-| Ключ | Назначение | Где |
-|---|---|---|
-| DeepSeek `stratum-server` | агент на сервере | `/opt/stacks/dsh/home/.credentials.yaml` |
-| Portainer API token | управление стеками | менеджер паролей; для агента — `/run/secrets/portainer-token` |
-| Kuma API | мониторы | менеджер паролей |
-| Telegram `@stratumagent_bot` | бот агента | BotFather, у владельца |
-| restic | расшифровка бэкапов | `/root/.restic-pass` на сервере |
+## Секреты на сервере
 
-## Каталог секретов для агента
+| Файл | Что |
+|---|---|
+| `/opt/stacks/dsh/secrets/deepseek.env` | ключ DeepSeek |
+| `/opt/stacks/dsh/secrets/portainer-token` | API-токен Portainer |
+| `/opt/stacks/dsh/secrets/kuma-credentials` | учётка Kuma (устарел пароль) |
+| `/opt/stacks/dsh/secrets/restic-password` | копия пароля restic |
+| `/opt/stacks/dsh/secrets/yandex-webdav` | WebDAV Диска |
+| `/opt/stacks/tgbridge/secrets/bridge.env` | токен бота, chat id, токен алертов |
+| `/root/yandex-token`, `/root/.restic-pass` | токен Диска, пароль restic |
 
-Хост: `/opt/stacks/dsh/secrets/` → контейнер: `/run/secrets/` (только чтение).
-Файлы создаёт владелец, агент читает по необходимости:
+## Внешние сервисы
 
-```
-/run/secrets/portainer-token
-/run/secrets/kuma-credentials
-/run/secrets/restic-password
-```
+| Сервис | Что |
+|---|---|
+| Яндекс 360 | почта, Диск, календарь; MCP-токены в профилях агента |
+| GitHub | `vdovets/Stratum`, доступ по deploy key `/root/.ssh/github_deploy` |
+| reg.ru | хостинг `offlinenet.*`, FTP `u3518569_Stratum` |
+| Hostkey | VPS, снапшоты, SMS-2FA |
+| Orangewebsite | домены `stratum.is`, `stratumuniverse.com`, `stratumworld.com` |
+| DeepSeek Platform | API-ключи моделей |
+| Google AI Studio | ключ Gemini (в Env стека `dsh`) |
 
-В репозиторий этот каталог не попадает никогда.
+## Правила
+
+1. Пароли не в чат, не в git, не в документы.
+2. Каждый секрет — в менеджере паролей владельца.
+3. Резервная копия секретов — только зашифрованной на Диске.
+4. Секрет, попавший в чат, считается скомпрометированным.

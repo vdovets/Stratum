@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stratum</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  min-height:100vh; background:#05070d; color:#e9e6df; overflow:hidden;
+  font:16px/1.6 Georgia,'Times New Roman',serif;
+  display:flex; align-items:center; justify-content:center;
+}
+.sky { position:fixed; inset:0; }
+.sky svg { width:100%; height:100%; display:block; }
+.content { position:relative; text-align:center; padding:0 28px; max-width:560px; }
+h1 { font-size:clamp(30px,6vw,52px); font-weight:normal; letter-spacing:.34em;
+  text-indent:.34em; margin-bottom:14px; color:#f4f1ea; }
+p { color:#9aa0ad; font-size:15px; letter-spacing:.02em; }
+.rule { width:56px; height:1px; background:rgba(233,230,223,.25); margin:26px auto; }
+.links { margin-top:30px; font:12.5px/1.9 ui-monospace,Consolas,monospace; letter-spacing:.06em; }
+.links a { color:#cdd3e0; text-decoration:none; margin:0 12px; border-bottom:1px solid rgba(205,211,224,.25); padding-bottom:2px; }
+.links a:hover { color:#fff; border-color:#fff; }
+small { display:block; margin-top:46px; color:#525863; font:10.5px/1.5 ui-monospace,Consolas,monospace; letter-spacing:.14em; }
+</style>
+</head>
+<body>
+<div class="sky">
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="nebula" cx="72%" cy="18%" r="62%">
+      <stop offset="0%" stop-color="#1d2b4a" stop-opacity=".85"/>
+      <stop offset="45%" stop-color="#101828" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#05070d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="38%" cy="26%" r="78%">
+      <stop offset="0%" stop-color="#2b3f63"/>
+      <stop offset="55%" stop-color="#141d2f"/>
+      <stop offset="100%" stop-color="#080c14"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8fb4ff" stop-opacity=".30"/>
+      <stop offset="100%" stop-color="#8fb4ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1440" height="900" fill="#05070d"/>
+  <rect width="1440" height="900" fill="url(#nebula)"/>
+
+  <g fill="#ffffff">
+    <circle cx="120" cy="96" r="1.4" opacity=".85"/>
+    <circle cx="248" cy="182" r="1.0" opacity=".60"/>
+    <circle cx="392" cy="74" r="1.2" opacity=".72"/>
+    <circle cx="520" cy="214" r="0.9" opacity=".50"/>
+    <circle cx="648" cy="112" r="1.5" opacity=".88"/>
+    <circle cx="742" cy="268" r="1.0" opacity=".55"/>
+    <circle cx="880" cy="142" r="1.3" opacity=".78"/>
+    <circle cx="1012" cy="88" r="1.1" opacity=".65"/>
+    <circle cx="1128" cy="206" r="1.4" opacity=".80"/>
+    <circle cx="1268" cy="120" r="1.0" opacity=".58"/>
+    <circle cx="1360" cy="250" r="1.2" opacity=".70"/>
+    <circle cx="186" cy="352" r="0.9" opacity=".46"/>
+    <circle cx="316" cy="430" r="1.1" opacity=".62"/>
+    <circle cx="452" cy="336" r="1.3" opacity=".74"/>
+    <circle cx="596" cy="470" r="1.0" opacity=".52"/>
+    <circle cx="716" cy="392" r="1.2" opacity=".68"/>
+    <circle cx="856" cy="500" r="1.1" opacity=".58"/>
+    <circle cx="986" cy="404" r="1.4" opacity=".82"/>
+    <circle cx="1110" cy="512" r="1.0" opacity=".50"/>
+    <circle cx="1244" cy="408" r="1.2" opacity=".66"/>
+    <circle cx="1382" cy="470" r="1.1" opacity=".56"/>
+    <circle cx="90" cy="620" r="1.2" opacity=".64"/>
+    <circle cx="244" cy="700" r="1.0" opacity=".48"/>
+    <circle cx="1010" cy="660" r="1.3" opacity=".72"/>
+    <circle cx="1180" cy="742" r="1.0" opacity=".50"/>
+    <circle cx="1330" cy="640" r="1.1" opacity=".60"/>
+  </g>
+
+  <circle cx="1050" cy="642" r="420" fill="url(#planet)"/>
+  <circle cx="1050" cy="642" r="420" fill="none" stroke="#6f8dc4" stroke-opacity=".28" stroke-width="1"/>
+  <ellipse cx="1050" cy="642" rx="470" ry="470" fill="url(#glow)" opacity=".5"/>
+  <ellipse cx="1050" cy="642" rx="530" ry="120" fill="none" stroke="#7f9ac9" stroke-opacity=".22"
+           stroke-width="1" transform="rotate(-18 1050 642)"/>
+  <circle cx="470" cy="250" r="118" fill="url(#glow)"/>
+</svg>
+</div>
+
+<div class="content">
+  <h1>STRATUM</h1>
+  <p>инфраструктура, которая работает тихо</p>
+  <div class="rule"></div>
+  <p>Сайт в разработке.</p>
+  <div class="links">
+    <a href="https://offlinenet.tech">журнал</a>
+    <a href="https://t.me/stratum_ai">телеграм</a>
+    <a href="mailto:info@stratum.is">почта</a>
+  </div>
+  <small>© 2026 STRATUM</small>
+</div>
+</body>
+</html>
