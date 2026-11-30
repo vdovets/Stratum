@@ -69,8 +69,9 @@
 | Stub | `stratum.is` | заглушка основного домена |
 
 
-Uptime Kuma, 10 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
-Beszel, DSH (ждёт 401), SSH (порт 2222), Stub `stratum.is`.
+Uptime Kuma, 11 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
+Beszel, DSH (ждёт 401), SSH (порт 2222), Stub `stratum.is`, Telegram bot
+(`http://tgbridge:8098/health`, проверка моста и его канала к API).
 У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):
 алерт уходит за три недели до окончания сертификата в Telegram (личка и тема «Алерты») и на email.
 Статус-страница `status.offlinenet.io/status/stratum` — группа «Сервисы» (опубликована).
