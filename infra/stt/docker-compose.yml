@@ -1,0 +1,26 @@
+# Стек stt — локальное распознавание речи для голосовых сообщений бота.
+# Модель small, движок faster-whisper (CTranslate2, без torch): быстро на CPU.
+# Наружу порт не публикуется — доступен только внутри proxy_net.
+services:
+  stt:
+    image: onerahmet/openai-whisper-asr-webservice:latest
+    container_name: stt
+    restart: unless-stopped
+    environment:
+      ASR_ENGINE: faster_whisper
+      ASR_MODEL: small
+    volumes:
+      - /opt/stacks/stt/cache:/root/.cache
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true

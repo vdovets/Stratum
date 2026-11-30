@@ -39,6 +39,11 @@
 | `monitor` | kuma, dozzle | uptime-kuma:2.5.12, dozzle:v8.14.12 | `/opt/stacks/monitor/kuma` |
 | `code` | code | code-server:4.146.0 | `/opt/stacks/code` |
 | `dsh` | dsh | stratum/dsh:0.2.2-rc.5 (локальная сборка) | `/opt/stacks/dsh/home`, `/srv/stratum/volume` |
+| `tgbridge` | tgbridge | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge/data`, `/opt/stacks/dsh/home` |
+| `stt` | stt | onerahmet/openai-whisper-asr-webservice (faster-whisper, small) | `/opt/stacks/stt/cache` |
+| `beszel` | beszel, beszel-agent | beszel:0.21.2 | — |
+| `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
+| `stub` | stub | nginx:1.27-alpine | — |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
 
 ## Почта

@@ -53,6 +53,7 @@ const DSH_API_BASE = cfgBridge.DSH_API_BASE || process.env.DSH_API_BASE || '';
 const DSH_WEB_TOKEN_FILE = cfgBridge.DSH_WEB_TOKEN_FILE || '/root/.dsh/web-token';
 const PORTAINER_TOKEN_FILE = '/run/secrets-deepseek/portainer-token';
 const API_TURN_TIMEOUT_MS = Number(process.env.API_TURN_TIMEOUT_MS || cfgBridge.API_TURN_TIMEOUT_MS || 30 * 60 * 1000);
+const STT_URL = process.env.STT_URL || cfgBridge.STT_URL || 'http://stt:9000';
 const GROUP_ID = ALLOWED.find(id => id.startsWith('-')) || '';
 
 if (!TOKEN) { console.error('TELEGRAM_BOT_TOKEN is required'); process.exit(1); }
@@ -1089,6 +1090,24 @@ async function downloadPhoto(fileId, chatId, threadId) {
   return `/workspace/inbox/${name}`;
 }
 
+// Голосовое сообщение → текст через локальный whisper (стек stt).
+async function transcribeVoice(fileId) {
+  const info = await tg('getFile', { file_id: fileId });
+  if (!info.ok || !info.result || !info.result.file_path) throw new Error('не смог получить файл из Telegram');
+  const url = `https://api.telegram.org/file/bot${TOKEN}/${info.result.file_path}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('не смог скачать голосовое: HTTP ' + res.status);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const form = new FormData();
+  form.append('audio_file', new Blob([buf], { type: 'audio/ogg' }), 'voice.ogg');
+  const r = await fetch(`${STT_URL}/asr?language=ru&output=json`, {
+    method: 'POST', body: form, signal: AbortSignal.timeout(180000),
+  });
+  if (!r.ok) throw new Error('STT недоступен: HTTP ' + r.status);
+  const j = await r.json();
+  return String(j.text || '').trim();
+}
+
 async function schedule(chatId, threadId, text, msg) {
   const key = `${chatId}:${threadId || 0}`;
   if (running.has(key)) { return send(chatId, threadId, 'Предыдущая задача ещё выполняется. Дождись ответа или /stop.', true); }
@@ -1323,6 +1342,19 @@ async function handleMessage(msg) {
   }
   const threadId = msg.message_thread_id || 0;
 
+  if (msg.voice && msg.voice.file_id) {
+    if ((roleOf(msg.from && msg.from.id) || 'owner') !== 'owner') {
+      return send(chatId, threadId, 'Ваша роль — только чтение.', true);
+    }
+    let text = '';
+    try { text = await transcribeVoice(msg.voice.file_id); }
+    catch (e) { return send(chatId, threadId, 'Не смог распознать голосовое: ' + e.message, true); }
+    if (!text) return send(chatId, threadId, '🎙 Не разобрал речь — попробуйте ещё раз или напишите текстом.', true);
+    await send(chatId, threadId, `🎙 «${text.slice(0, 300)}»`, false);
+    const caption = (msg.caption || '').trim();
+    return schedule(chatId, threadId, `${text}${caption ? '\n\n' + caption : ''}`, msg);
+  }
+
   if (msg.photo && msg.photo.length) {
     const best = msg.photo[msg.photo.length - 1];
     const saved = await downloadPhoto(best.file_id, chatId, threadId);
@@ -1496,7 +1528,7 @@ setBotCommands();
 startReminderLoop();
 
 if (process.env.BRIDGE_NO_START === '1') {
-  module.exports = { execute, handleMessage, handleCallback, handleCommand, state, runViaApi, runAgent, apiStops, answerPendingQuestion };
+  module.exports = { execute, handleMessage, handleCallback, handleCommand, state, runViaApi, runAgent, apiStops, answerPendingQuestion, transcribeVoice };
 } else {
   startAlertServer();
   poll();
