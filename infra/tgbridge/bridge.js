@@ -726,6 +726,61 @@ async function certsText() {
   return ['🔐 Сертификаты (дней до истечения)', ...rows].join('\n');
 }
 
+// Сессии, для которых ещё нет темы в этом чате.
+async function unmappedSessions(chatId, limit = 10) {
+  const api = await getApi();
+  const list = await api.listSessions();
+  const bound = new Set();
+  for (const [k, v] of Object.entries(state.threads || {})) {
+    if (k.startsWith(String(chatId) + ':') && v && v.sessionId) bound.add(v.sessionId);
+  }
+  return (list.items || [])
+    .filter((s) => !bound.has(s.sessionId))
+    .map((s) => ({
+      sessionId: s.sessionId,
+      title: String((s.projections && s.projections.values && s.projections.values.title) || '').trim(),
+      cwd: String(s.cwd || (s.projections && s.projections.values && s.projections.values.workingDirectory) || ''),
+      running: !!s.running,
+    }))
+    .filter((s) => s.title)
+    .slice(0, limit);
+}
+
+// --- авто-синхронизация тем для областей --------------------------------
+
+function autoAreas() { return Array.isArray(state.autoSync) ? state.autoSync : []; }
+
+function areaMatches(cwd, area) {
+  if (!cwd || !area) return false;
+  if (cwd === area) return true;
+  return cwd.startsWith(area.replace(/\/+$/, '') + '/');
+}
+
+async function autoSyncOnce({ announce = false } = {}) {
+  const areas = autoAreas();
+  if (!areas.length || !GROUP_ID) return 0;
+  let rows = [];
+  try { rows = await unmappedSessions(GROUP_ID, 20); } catch (e) { console.error('autosync:', e.message); return 0; }
+  const wanted = rows.filter((r) => areas.some((a) => areaMatches(r.cwd, a)));
+  let made = 0;
+  for (const r of wanted) {
+    const name = r.title.slice(0, 60) || 'Сессия';
+    const topic = await tg('createForumTopic', { chat_id: GROUP_ID, name });
+    if (!topic.ok || !topic.result) { console.error('autosync topic:', topic.description); continue; }
+    const tid = topic.result.message_thread_id;
+    state.threads[`${GROUP_ID}:${tid}`] = { sessionId: r.sessionId, title: r.title, topicName: name };
+    save();
+    await send(GROUP_ID, tid, `🔗 Тема создана автоматически для сессии «${name}».\nЭто тот же разговор, что в вебе.`, false);
+    made++;
+  }
+  if (announce && made === 0) console.log('autosync: новых сессий нет');
+  return made;
+}
+
+function startAutoSync() {
+  setInterval(() => { autoSyncOnce().catch((e) => console.error('autosync:', e.message)); }, 120000);
+}
+
 async function searchesText(limit = 10) {
   const res = await fetch(`http://search-mcp:8080/history?format=json&limit=${limit}`, { signal: AbortSignal.timeout(10000) });
   if (!res.ok) throw new Error('история недоступна: HTTP ' + res.status);
@@ -826,6 +881,8 @@ function helpText() {
     '/open <id|название> — привязать тему к сессии',
     '/title <название> — переименовать тему и сессию',
     '/area <каталог> — в какой области создать сессию темы',
+    '/sync — создать темы для сессий без привязки',
+    '/sync auto <каталог> — авто-темы для области (off — выключить)',
     '/files — что изменилось в репозитории',
     '/export — сохранить сессию файлом',
     '/file <путь> — отправить файл',
@@ -1075,6 +1132,46 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/plugins') return send(chatId, threadId, pluginsText(), true);
   if (cmd === '/files') return send(chatId, threadId, repoText(), true);
+  if (cmd === '/sync' && (arg || '').trim().toLowerCase().startsWith('auto')) {
+    const key = `${chatId}:${threadId || 0}`;
+    const rest = (arg || '').trim().split(/\s+/).slice(1).join(' ').trim();
+    const areas = autoAreas();
+    if (!rest) {
+      const list = areas.length ? areas.map((a) => '• ' + a).join('\n') : 'выключена';
+      return send(chatId, threadId,
+        `🔄 Авто-синхронизация тем: ${list}\n\nВключить область: /sync auto /workspace/projects/crypto\nВыключить область: /sync auto off <путь>\nВыключить всё: /sync auto off`,
+        true);
+    }
+    if (rest === 'off' || rest.startsWith('off ')) {
+      const target = rest.slice(3).trim();
+      if (!target) { state.autoSync = []; save(); return send(chatId, threadId, 'Авто-синхронизация выключена целиком.', true); }
+      const abs = target.startsWith('/') ? target : path.resolve(WORKDIR, target);
+      state.autoSync = areas.filter((a) => a !== abs);
+      save();
+      return send(chatId, threadId, `Убрал из наблюдения: ${abs}`, true);
+    }
+    const abs = rest.startsWith('/') ? rest : path.resolve(WORKDIR, rest);
+    if (!abs.startsWith(WORKDIR)) return send(chatId, threadId, 'Область должна быть внутри рабочей папки.', true);
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) return send(chatId, threadId, 'Каталог не найден: ' + abs, true);
+    if (!areas.includes(abs)) { state.autoSync = [...areas, abs]; save(); }
+    const made = await autoSyncOnce().catch(() => 0);
+    return send(chatId, threadId,
+      `🔄 Наблюдаю область: ${abs}\n${made ? 'Создал тем сейчас: ' + made : 'Новых сессий пока нет — темы появятся сами.'}\nВсего областей: ${autoAreas().length}`,
+      true);
+  }
+  if (cmd === '/sync') {
+    let rows = [];
+    try { rows = await unmappedSessions(chatId, 8); }
+    catch (e) { return send(chatId, threadId, 'Не смог получить сессии: ' + e.message, true); }
+    if (!rows.length) return send(chatId, threadId, '✅ Все сессии уже привязаны к темам.', true);
+    const list0 = rows.map((r, i) => `${i + 1}. ${r.title.slice(0, 60)}`).join('\n');
+    return sendWith(chatId, threadId,
+      `Нашёл сессии без темы (${rows.length}):\n\n${list0}\n\nСоздать для них темы в группе?`,
+      { inline_keyboard: [[
+        { text: '📂 Создать темы', callback_data: 'sync:go' },
+        { text: 'Отмена', callback_data: 'sync:cancel' },
+      ]] });
+  }
   if (cmd === '/area') {
     const key = `${chatId}:${threadId || 0}`;
     const rec = state.threads[key];
@@ -1361,6 +1458,25 @@ async function handleCallback(cb) {
   }
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (String(cb.data || '').startsWith('sync:')) {
+    try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
+    if (String(cb.data) === 'sync:cancel') return send(chatId, threadId, 'Отменил.', true);
+    if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    const rows = await unmappedSessions(chatId, 5);
+    if (!rows.length) return send(chatId, threadId, 'Нечего создавать.', true);
+    let made = 0;
+    for (const r of rows) {
+      const name = r.title.slice(0, 60);
+      const topic = await tg('createForumTopic', { chat_id: chatId, name });
+      if (!topic.ok || !topic.result) { console.error('sync topic:', topic.description); continue; }
+      const tid = topic.result.message_thread_id;
+      state.threads[`${chatId}:${tid}`] = { sessionId: r.sessionId, title: r.title, topicName: name };
+      save();
+      await send(chatId, tid, `🔗 Тема привязана к сессии «${name}».\nЭто тот же разговор, что в вебе — пишите здесь или там.`, false);
+      made++;
+    }
+    return send(chatId, threadId, made ? `📂 Создал тем: ${made}` : 'Не получилось создать темы.', true);
+  }
   if (String(cb.data || '').startsWith('vc:')) {
     const vkey = `${chatId}:${threadId}`;
     const draft = state.voiceDraft && state.voiceDraft[vkey];
@@ -1577,6 +1693,7 @@ const BOT_COMMANDS = [
   ['open', 'Привязать тему к существующей сессии'],
   ['title', 'Переименовать тему и сессию'],
   ['area', 'Область (каталог) для новой сессии'],
+  ['sync', 'Создать темы для сессий без привязки'],
   ['files', 'Что изменилось в репозитории'],
   ['file', 'Отправить файл из рабочей папки'],
   ['model', 'Модель и переключение'],
@@ -1647,6 +1764,7 @@ process.on('uncaughtException', (err) => {
 // BRIDGE_NO_START=1 — не поднимать поллер (для тестов транспорта).
 setBotCommands();
 startReminderLoop();
+startAutoSync();
 
 if (process.env.BRIDGE_NO_START === '1') {
   module.exports = { execute, handleMessage, handleCallback, handleCommand, state, runViaApi, runAgent, apiStops, answerPendingQuestion, transcribeVoice };
