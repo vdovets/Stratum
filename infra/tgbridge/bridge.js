@@ -136,6 +136,81 @@ async function sendWith(chatId, threadId, text, replyMarkup) {
   }
 }
 
+// --- постоянные слушатели привязанных сессий -----------------------------
+// Пока тема привязана к сессии, бот держит подписку на её события: реплики,
+// набранные в вебе, попадают в тему независимо от того, кто начал ход.
+const sessionWatchers = new Map();
+const recentPrompts = new Map();
+
+function notePrompt(sid, text) {
+  const list = recentPrompts.get(sid) || [];
+  list.push({ text: String(text || ''), at: Date.now() });
+  recentPrompts.set(sid, list.slice(-20));
+}
+
+function wasOurPrompt(sid, text) {
+  const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const now = Date.now();
+  const list = (recentPrompts.get(sid) || []).filter((x) => now - x.at < 5 * 60 * 1000);
+  recentPrompts.set(sid, list);
+  return list.some((x) => norm(x.text) === norm(text));
+}
+
+function skipMirror(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return true;
+  if (/^Ответ на твой вопрос:/.test(s)) return true;
+  if (/^Time sampled while preparing/.test(s)) return true;
+  if (/Browser time zone for this request/.test(s)) return true;
+  if (/^<\/?system-reminder/.test(s)) return true;
+  return false;
+}
+
+function ensureWatcher(sessionId, chatId, threadId) {
+  if (!sessionId || !chatId || sessionWatchers.has(sessionId)) return;
+  const st = { abort: new AbortController(), seen: new Set() };
+  sessionWatchers.set(sessionId, st);
+  (async () => {
+    let lastSeq = null;
+    while (!st.abort.signal.aborted) {
+      try {
+        const api = await getApi();
+        await api.follow(api.address(sessionId), (frame) => {
+          if (!frame || typeof frame !== 'object') return;
+          if (frame.type === 'snapshot') { if (lastSeq === null) lastSeq = frame.cursor || 0; return; }
+          if (frame.type !== 'event') return;
+          const ev = frame.event || {};
+          if (ev.type !== 'user/message') return;
+          const seq = ev.seq || 0;
+          if (lastSeq === null) { lastSeq = seq; return; }
+          if (seq <= lastSeq) return;
+          lastSeq = seq;
+          const part = messageText(ev.data);
+          if (skipMirror(part) || wasOurPrompt(sessionId, part)) return;
+          const id = (ev.data && (ev.data.id || ev.data.messageId)) || ev.seq;
+          if (id && st.seen.has(id)) return;
+          if (id) { st.seen.add(id); if (st.seen.size > 500) st.seen.clear(); }
+          console.log('mirror:', sessionId.slice(0, 16), String(part).slice(0, 60));
+          send(chatId, threadId || 0, `👤 (веб) ${String(part).slice(0, 3000)}`, false).catch(() => {});
+        }, { signal: st.abort.signal, timeoutMs: 30 * 60 * 1000, request: { activate: true } });
+      } catch (e) {
+        if (st.abort.signal.aborted) break;
+        console.error('watcher:', sessionId.slice(0, 16), e.message);
+      }
+      if (st.abort.signal.aborted) break;
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  })();
+}
+
+function startWatchers() {
+  for (const [key, rec] of Object.entries(state.threads || {})) {
+    if (!rec || !rec.sessionId) continue;
+    const [chatId, threadId] = String(key).split(':');
+    ensureWatcher(rec.sessionId, Number(chatId), Number(threadId) || 0);
+  }
+}
+
 async function send(chatId, threadId, text, withKeyboard) {
   return sendWith(chatId, threadId, text, withKeyboard ? keyboard(chatId) : undefined);
 }
@@ -311,6 +386,7 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
         const created = await api.createSession(workspaceId ? { workspaceId } : { cwd: areaPath });
         sid = created.sessionId || created;
       }
+      ensureWatcher(sid, chatId, threadId);
       if (key) apiStops.set(key, async () => {
         try { await api.cancel(sid); } catch (e) { console.error('api cancel:', e.message); }
       });
@@ -355,26 +431,6 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
             }
           } catch (err) { console.error('question parse:', err.message); }
         }
-        if (ev.type === 'user/message') {
-          // Реплика, набранная не в боте (например, в вебе) — показываем в теме.
-          // Свои собственные промпты и ответы на вопросы не дублируем.
-          try {
-            const part = messageText(ev.data);
-            const src = ev.data && ev.data.source && ev.data.source.kind;
-            const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-            // Служебные вставки DSH и наши собственные реплики в тему не зеркалим.
-            const raw = String(part || '').trim();
-            const service = /^Ответ на твой вопрос:/.test(raw) ||
-              /^Time sampled while preparing/.test(raw) ||
-              /Browser time zone for this request/.test(raw) ||
-              /^<system-reminder>/.test(raw) ||
-              /^<\/?system-reminder/.test(raw);
-            if (part && !service && src !== 'user-question-reply' && norm(part) !== norm(text)) {
-              const [cid, tid] = String(key || '').split(':');
-              if (cid) send(Number(cid), Number(tid) || 0, `👤 (веб) ${part.slice(0, 3000)}`, false).catch(() => {});
-            }
-          } catch (e) { console.error('mirror:', e.message); }
-        }
         if (ev.type === 'assistant/message') {
           const part = messageText(ev.data);
           if (part) { committed += part; live = ''; if (onProgress) onProgress(committed); }
@@ -391,12 +447,12 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
 
       // Подписка открыта (snapshot уже пришёл) — можно отправлять задачу.
       await new Promise((r) => setTimeout(r, 150));
-      const sendPrompt = (target, body = text) => api.prompt({
+      const sendPrompt = (target, body = text) => (notePrompt(target, body), api.prompt({
         sessionId: target,
         requestId: `tg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         text: body,
         clientTimeZone: 'Europe/Moscow',
-      });
+      }));
       try {
         await sendPrompt(sid);
       } catch (e) {
@@ -1933,6 +1989,7 @@ process.on('uncaughtException', (err) => {
 setBotCommands();
 startReminderLoop();
 startAutoSync();
+startWatchers();
 
 if (process.env.BRIDGE_NO_START === '1') {
   module.exports = { execute, handleMessage, handleCallback, handleCommand, state, runViaApi, runAgent, apiStops, answerPendingQuestion, transcribeVoice };
