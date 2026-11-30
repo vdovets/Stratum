@@ -295,13 +295,15 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
     try {
       const api = await getApi();
       if (!sid) {
-        // Сессию приписываем к рабочей области, иначе она попадает в «Разгруппировано».
+        // Область темы (каталог) или WORKDIR по умолчанию: сессия попадает в область,
+        // а не в «Разгруппировано».
+        const areaPath = (state.threads[key] && state.threads[key].area) || WORKDIR;
         let workspaceId;
         try {
-          const ws = await api.call('workspace/create', { request: { path: WORKDIR } });
+          const ws = await api.call('workspace/create', { request: { path: areaPath } });
           workspaceId = ws && ws.workspace && ws.workspace.workspaceId;
         } catch (e) { console.error('api: область недоступна:', e.message); }
-        const created = await api.createSession(workspaceId ? { workspaceId } : { cwd: WORKDIR });
+        const created = await api.createSession(workspaceId ? { workspaceId } : { cwd: areaPath });
         sid = created.sessionId || created;
       }
       if (key) apiStops.set(key, async () => {
@@ -810,6 +812,7 @@ function helpText() {
     '/sessions — все сессии с названиями',
     '/open <id|название> — привязать тему к сессии',
     '/title <название> — переименовать тему и сессию',
+    '/area <каталог> — в какой области создать сессию темы',
     '/files — что изменилось в репозитории',
     '/export — сохранить сессию файлом',
     '/file <путь> — отправить файл',
@@ -1054,6 +1057,27 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/plugins') return send(chatId, threadId, pluginsText(), true);
   if (cmd === '/files') return send(chatId, threadId, repoText(), true);
+  if (cmd === '/area') {
+    const key = `${chatId}:${threadId || 0}`;
+    const rec = state.threads[key];
+    const raw = (arg || '').trim();
+    if (!raw) {
+      const cur = (rec && rec.area) || WORKDIR;
+      return send(chatId, threadId, `📁 Область темы: ${cur}\nПоменять: /area projects/crypto`, true);
+    }
+    const abs = raw.startsWith('/') ? raw : path.resolve(WORKDIR, raw);
+    if (!abs.startsWith(WORKDIR)) return send(chatId, threadId, 'Область должна быть внутри рабочей папки.', true);
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) {
+      return send(chatId, threadId, 'Каталог не найден: ' + abs, true);
+    }
+    const rec2 = state.threads[key] || (state.threads[key] = {});
+    if (rec2.sessionId) {
+      return send(chatId, threadId, 'В теме уже есть сессия — область задаётся до её создания. Создайте новую тему (или /new) и задайте область там.', true);
+    }
+    rec2.area = abs;
+    save();
+    return send(chatId, threadId, `📁 Область темы: ${abs}\nТеперь напишите задачу — сессия появится в этой области.`, true);
+  }
   if (cmd === '/title') {
     const name = (arg || '').trim().slice(0, 60);
     const key = `${chatId}:${threadId || 0}`;
@@ -1534,6 +1558,7 @@ const BOT_COMMANDS = [
   ['sessions', 'Все сессии с названиями'],
   ['open', 'Привязать тему к существующей сессии'],
   ['title', 'Переименовать тему и сессию'],
+  ['area', 'Область (каталог) для новой сессии'],
   ['files', 'Что изменилось в репозитории'],
   ['file', 'Отправить файл из рабочей папки'],
   ['model', 'Модель и переключение'],
