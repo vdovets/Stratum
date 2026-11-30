@@ -250,7 +250,7 @@ async function getApi(force = false) {
  * Один ход через API: подписка на события сессии → prompt → ожидание turn/end.
  * Отвечает { sid, text, error }. Прогресс отдаётся в onProgress(текст).
  */
-function runViaApi(text, sessionId, key, onProgress, onQuestion) {
+function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
   return new Promise(async (resolve) => {
     let sid = sessionId;
     let committed = '';      // текст из завершённых assistant/message
@@ -306,6 +306,9 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion) {
         if (frame.type !== 'event') return;
         const ev = frame.event || {};
         if ((ev.seq || 0) <= baseline) return;
+        if (ev.type === 'tool/call' && ev.data && onStatus) {
+          onStatus({ step: ev.data.step, tool: ev.data.name });
+        }
         if (ev.type === 'tool/call' && ev.data && ev.data.name === 'ask_user_question') {
           try {
             const parsed = typeof ev.data.arguments === 'string' ? JSON.parse(ev.data.arguments) : ev.data.arguments;
@@ -696,7 +699,17 @@ async function execute(chatId, threadId, text) {
     }
   } else {
     try {
-      res = await runViaApi(text, known && known.sessionId, key, onProgress, onQuestion);
+      const onStatus = ({ step, tool }) => {
+        if (!placeholderId) return;
+        const now = Date.now();
+        if (now - lastEdit < 3000) return;
+        lastEdit = now;
+        const line = `⚙️ ${tool ? tool + ' · ' : ''}шаг ${step || '?'} · ${human(now - started)}`;
+        if (line === shown) return;
+        shown = line;
+        tg('editMessageText', { chat_id: chatId, message_id: placeholderId, text: line, disable_web_page_preview: true });
+      };
+      res = await runViaApi(text, known && known.sessionId, key, onProgress, onQuestion, onStatus);
     } catch (e) {
       console.error('api: сбой транспорта, откат на headless:', e.message);
       res = await runAgent(text, null, key, onProgress);
