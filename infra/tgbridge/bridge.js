@@ -2014,9 +2014,11 @@ function startAlertServer() {
         let payload = {};
         try { payload = JSON.parse(body); } catch {}
         let outcome = 'unavailable';
+        console.log("approval-request:", payload.sessionId && payload.sessionId.slice(0, 16), payload.toolName);
         try { outcome = await askApprovalViaTelegram(payload); }
         catch (e) { console.error('approval:', e.message); }
         res.writeHead(200, { 'content-type': 'application/json' });
+        console.log("approval-outcome:", outcome);
         res.end(JSON.stringify({ outcome }));
       });
       return;
