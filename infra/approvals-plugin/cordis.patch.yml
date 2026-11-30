@@ -1,0 +1,6 @@
+- insert:
+    - id: approval-telegram
+      name: '@stratum/approval-telegram'
+      config:
+        endpoint: http://tgbridge:8098/approval
+        waitMs: 900000

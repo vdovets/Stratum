@@ -1279,6 +1279,36 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       return send(chatId, threadId, text ? `🔎 ${q}\n\n${text}` : 'Пусто.', true);
     } catch (e) { return send(chatId, threadId, 'Поиск недоступен: ' + e.message, true); }
   }
+  if (cmd === '/history') {
+    const key = `${chatId}:${threadId || 0}`;
+    const rec = state.threads[key];
+    if (!rec || !rec.sessionId) return send(chatId, threadId, 'В этой теме нет сессии.', true);
+    const want = Math.min(Math.max(Number((arg || '').trim()) || 20, 2), 60);
+    try {
+      const api = await getApi();
+      const page = await api.call('session/page', {
+        request: { address: { kind: 'session', sessionId: rec.sessionId }, maxMessages: want * 4 },
+      });
+      const events = (page.records || []).map((r) => r.event).filter(Boolean);
+      const msgs = [];
+      for (const ev of events) {
+        const text = messageText(ev.data);
+        if (!text) continue;
+        if (ev.type === 'user/message') {
+          if (skipMirror(text)) continue;
+          msgs.push({ who: '👤', text });
+        } else if (ev.type === 'assistant/message') {
+          msgs.push({ who: '🤖', text });
+        }
+      }
+      const tail = msgs.slice(-want);
+      if (!tail.length) return send(chatId, threadId, 'В этой сессии пока нет сообщений.', true);
+      const body = tail.map((m) => `${m.who} ${String(m.text).replace(/\s+/g, ' ').slice(0, 600)}`).join('\n\n');
+      return send(chatId, threadId, `🗂 Последние ${tail.length} сообщений:\n\n${body}`, false);
+    } catch (e) {
+      return send(chatId, threadId, 'Не смог прочитать историю: ' + e.message, true);
+    }
+  }
   if (cmd === '/retitle') {
     const api = await getApi();
     const list = await api.listSessions();
@@ -1700,6 +1730,14 @@ async function handleCallback(cb) {
   }
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (String(cb.data || '').startsWith('ap:')) {
+    const [, verdict, id] = String(cb.data).split(':');
+    const pend = pendingApprovals.get(id);
+    if (!pend) return send(chatId, threadId, 'Это подтверждение уже неактуально.', false);
+    if (verdict === 'allow') pend.resolve('allowed-once', '✅ Разрешено вами в Telegram');
+    else pend.resolve('rejected', '⛔ Отклонено вами в Telegram');
+    return;
+  }
   if (String(cb.data || '').startsWith('menu:')) {
     const g = String(cb.data).slice(5);
     return send(chatId, threadId, menuGroupText(g), false);
@@ -1909,6 +1947,52 @@ async function postAlert(text) {
   await send(GROUP_ID, threadId, '🔔 ' + String(text).trim());
 }
 
+// Подтверждения DSH, пересланные плагином в бот.
+const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId, msgId }
+
+async function askApprovalViaTelegram(reqBody) {
+  const { sessionId, toolName, reason } = reqBody || {};
+  let entry = null;
+  for (const [key, rec] of Object.entries(state.threads || {})) {
+    if (rec && rec.sessionId === sessionId) { entry = key; break; }
+  }
+  if (!entry) return 'unavailable';
+  const [chatId, threadId] = String(entry).split(':').map(Number);
+  if (!chatId) return 'unavailable';
+  const id = Math.random().toString(36).slice(2, 10);
+  const text = [
+    '🔐 Агент просит разрешение',
+    toolName ? 'Инструмент: ' + toolName : '',
+    reason ? 'Причина: ' + String(reason).slice(0, 500) : '',
+    '',
+    'Разрешить это действие?',
+  ].filter(Boolean).join('\n');
+  const sent = await tg('sendMessage', {
+    chat_id: chatId,
+    message_thread_id: threadId || undefined,
+    text,
+    reply_markup: { inline_keyboard: [[
+      { text: '✅ Разрешить', callback_data: 'ap:allow:' + id },
+      { text: '⛔ Отклонить', callback_data: 'ap:deny:' + id },
+    ]] },
+    disable_web_page_preview: true,
+  });
+  const msgId = sent.ok && sent.result ? sent.result.message_id : null;
+  return await new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      pendingApprovals.delete(id);
+      tg('editMessageText', { chat_id: chatId, message_id: msgId, text: text + '\n\n⏳ Время вышло — передал решение в веб.' }).catch(() => {});
+      resolve('unavailable');
+    }, 15 * 60 * 1000);
+    pendingApprovals.set(id, { resolve: (outcome, label) => {
+      clearTimeout(timer);
+      pendingApprovals.delete(id);
+      tg('editMessageText', { chat_id: chatId, message_id: msgId, text: text + '\n\n' + label }).catch(() => {});
+      resolve(outcome);
+    }, chatId, threadId, msgId });
+  });
+}
+
 function startAlertServer() {
   const server = http.createServer((req, res) => {
     if (req.method === 'GET' && req.url.startsWith('/health')) {
@@ -1921,6 +2005,20 @@ function startAlertServer() {
         active,
         parallelLimit: MAX_PARALLEL,
       }));
+      return;
+    }
+    if (req.method === 'POST' && req.url.startsWith('/approval')) {
+      let body = '';
+      req.on('data', (c) => { body += c; });
+      req.on('end', async () => {
+        let payload = {};
+        try { payload = JSON.parse(body); } catch {}
+        let outcome = 'unavailable';
+        try { outcome = await askApprovalViaTelegram(payload); }
+        catch (e) { console.error('approval:', e.message); }
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ outcome }));
+      });
       return;
     }
     if (req.method !== 'POST' || !req.url.startsWith('/alert')) { res.writeHead(404); return res.end(); }
@@ -1964,6 +2062,7 @@ const BOT_COMMANDS = [
   ['open', 'Проект · привязать тему к сессии'],
   ['title', 'Проект · переименовать тему и сессию'],
   ['retitle', 'Проект · подписать темы рабочей областью'],
+  ['history', 'Проект · подгрузить историю чата в тему'],
   ['area', 'Проект · область для новой сессии'],
   ['sync', 'Проект · темы для сессий без привязки'],
   ['sync_auto', 'Проект · авто-темы для области'],
