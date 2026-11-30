@@ -158,6 +158,8 @@ if long
           ',"timeframe":"4h","strategy":"sma_cross"}', alert.freq_once_per_bar_close)
 ```
 
+Детали тарифов, лимитов и посредников — [tradingview-pricing-2026-11.md](tradingview-pricing-2026-11.md).
+
 **Чего не делаем:** не парсим «идеи» TradingView. Официального API для идей нет,
 а scraping нарушает ToS. Если блогер публикует идеи — владелец читает их сам
 и при желании пересылает/вводит вручную.
