@@ -15,6 +15,7 @@
 | [review-data-models.md](review-data-models.md) | Разбор HTML #2: данные, макро, индикаторы, «свой TradingView» | Когда выбираем источники и модели |
 | [data-sources.md](data-sources.md) | Матрица источников: лимиты, глубина, лицензии, fallback | Перед фазой 1 |
 | [btc-node.md](btc-node.md) | Своя BTC-нода: железо, софт, интеграция | Когда ставим ноду |
+| [node-market-2026-11-30.md](node-market-2026-11-30.md) | Цены на мини-ПК и SSD, проверенные магазины | Перед покупкой ноды |
 | [research-inbox.md](research-inbox.md) | Comet/Perplexity/YouTube: что можно, что нет, как делаем inbox | Когда подключаем YouTube/исследования |
 
 ## Коротко
