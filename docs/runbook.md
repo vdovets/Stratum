@@ -115,6 +115,37 @@ SH
 
 Это диагностика и разовые операции; сервисы поднимаются только стеками.
 
+## Стек crypto (коллектор рыночных данных)
+
+Файлы: `infra/crypto/`, код — `projects/crypto-collector/`, план — `docs/crypto-collector.md`.
+
+```sh
+scripts/deploy-crypto.sh --check   # SSH, Portainer, тег образа; ничего не меняет
+scripts/deploy-crypto.sh           # сборка образа + создание/обновление стека
+scripts/deploy-crypto.sh 0.1.0     # откат на конкретный тег
+```
+
+Секреты (файлами, 600): `/opt/stacks/crypto/secrets/{postgres,collector,grafana,grafana_admin}_password`.
+Скрипт создаёт недостающие и не печатает их; в чат и git они не попадают.
+
+Проверка после деплоя:
+
+```sh
+sudo docker exec crypto-collector wget -qO- http://127.0.0.1:8080/readyz   # 200 = данные свежие
+sudo docker exec crypto-db psql -U crypto -d crypto -c 'select count(*) from klines_1m'
+sudo systemctl list-timers crypto-dump.timer
+```
+
+Дампы: 03:00 в `/opt/stacks/crypto/backup` (7 штук), restic забирает в 03:30.
+Восстановление:
+
+```sh
+sudo docker exec -i crypto-db pg_restore -U crypto -d crypto_restore --create < /opt/stacks/crypto/backup/crypto-*.dump
+```
+
+Откат: `scripts/deploy-crypto.sh <предыдущий тег>`. Остановка стека данные не удаляет;
+удаление `/srv/crypto/pgdata` — только с подтверждением владельца.
+
 ## Правила
 
 - Снапшот — только с остановленными контейнерами, после проверять, что ВМ поднялась.
