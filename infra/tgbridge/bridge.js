@@ -204,6 +204,19 @@ function ensureWatcher(sessionId, chatId, threadId) {
   })();
 }
 
+// Короткая метка рабочей области для заголовка темы.
+function areaLabel(dir) {
+  const path = String(dir || WORKDIR).replace(/\/+$/, '');
+  const base = path.split('/').filter(Boolean).pop() || 'workspace';
+  return path === WORKDIR ? 'workspace' : base;
+}
+
+function topicName(area, title) {
+  const label = areaLabel(area);
+  const clean = String(title || 'Сессия').trim().slice(0, 100);
+  return `${label} · ${clean}`.slice(0, 120);
+}
+
 function startWatchers() {
   for (const [key, rec] of Object.entries(state.threads || {})) {
     if (!rec || !rec.sessionId) continue;
@@ -867,7 +880,7 @@ async function autoSyncOnce({ announce = false } = {}) {
   const wanted = rows.filter((r) => areas.some((a) => areaMatches(r.cwd, a)));
   let made = 0;
   for (const r of wanted) {
-    const name = r.title.slice(0, 60) || 'Сессия';
+    const name = topicName(r.cwd, r.title);
     const topic = await tg('createForumTopic', { chat_id: GROUP_ID, name });
     if (!topic.ok || !topic.result) { console.error('autosync topic:', topic.description); continue; }
     const tid = topic.result.message_thread_id;
@@ -1265,6 +1278,25 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       const text = data && data.result && data.result.content && data.result.content[0] && data.result.content[0].text;
       return send(chatId, threadId, text ? `🔎 ${q}\n\n${text}` : 'Пусто.', true);
     } catch (e) { return send(chatId, threadId, 'Поиск недоступен: ' + e.message, true); }
+  }
+  if (cmd === '/retitle') {
+    const api = await getApi();
+    const list = await api.listSessions();
+    const byId = new Map((list.items || []).map((s) => [s.sessionId, s]));
+    let changed = 0;
+    for (const [k, rec] of Object.entries(state.threads || {})) {
+      const tid = Number(String(k).split(':')[1]) || 0;
+      if (!tid || !rec.sessionId || String(k).split(':')[0] !== String(chatId)) continue;
+      const s = byId.get(rec.sessionId);
+      const cwd = (s && s.cwd) || rec.area || WORKDIR;
+      const title = (s && s.projections && s.projections.values && s.projections.values.title) || rec.title || 'Сессия';
+      const want = topicName(cwd, title);
+      const r = await tg('editForumTopic', { chat_id: chatId, message_thread_id: tid, name: want });
+      if (r.ok) { changed++; state.threads[k].title = title; state.threads[k].area = cwd; }
+      else console.error('retitle:', tid, r.description);
+    }
+    save();
+    return send(chatId, threadId, `🏷 Обновил заголовков: ${changed}`, true);
   }
   if (cmd === '/delete') {
     const key = `${chatId}:${threadId || 0}`;
@@ -1704,7 +1736,7 @@ async function handleCallback(cb) {
     if (!rows.length) return send(chatId, threadId, 'Нечего создавать.', true);
     let made = 0;
     for (const r of rows) {
-      const name = r.title.slice(0, 60);
+      const name = topicName(r.cwd, r.title);
       const topic = await tg('createForumTopic', { chat_id: chatId, name });
       if (!topic.ok || !topic.result) { console.error('sync topic:', topic.description); continue; }
       const tid = topic.result.message_thread_id;
@@ -1931,6 +1963,7 @@ const BOT_COMMANDS = [
   ['sessions', 'Проект · все сессии с названиями'],
   ['open', 'Проект · привязать тему к сессии'],
   ['title', 'Проект · переименовать тему и сессию'],
+  ['retitle', 'Проект · подписать темы рабочей областью'],
   ['area', 'Проект · область для новой сессии'],
   ['sync', 'Проект · темы для сессий без привязки'],
   ['sync_auto', 'Проект · авто-темы для области'],
