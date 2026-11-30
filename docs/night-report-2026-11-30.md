@@ -56,6 +56,15 @@ BRIDGE_TRANSPORT=headless
 остался на месте и проверен. Полный откат кода — из бэкапов
 `/opt/stacks/tgbridge/app/*.bak-20261129-233129`.
 
+## Этап 3 подготовлен (применять утром)
+
+- `infra/dsh/web-entrypoint.sh` — обёртка запуска: дублирует лог и кладёт tokenized-URL
+  в `/root/.dsh/web-token` (600). Протестировать её нельзя без пересоздания контейнера,
+  поэтому код лежит готовым.
+- `infra/dsh/docker-compose.yml` — целевой compose стека `dsh` (обёртка + монтирование).
+- Порядок применения и откат — в [telegram-bridge.md](telegram-bridge.md), раздел
+  «Токен для клиента».
+
 ## Что не сделано и почему
 
 1. **Обёртка запуска `dsh web`**, которая пишет tokenized-URL в `/root/.dsh/web-token`.
