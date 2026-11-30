@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily crypto database dump (03:00 UTC)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

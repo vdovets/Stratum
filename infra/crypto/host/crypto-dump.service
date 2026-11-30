@@ -1,0 +1,10 @@
+[Unit]
+Description=Crypto collector database dump
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/crypto-dump.sh
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,140 @@
+# Стек crypto — коллектор рыночных данных (этап 1: свечи 1m, Binance Spot).
+#
+# Секреты — файлами в /opt/stacks/crypto/secrets (не переменными окружения),
+# чтобы compose не содержал ни одного пароля.
+# Данные БД — в /srv/crypto/pgdata (в restic не входит: только pg_dump).
+name: crypto
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+
+  db:
+    image: timescale/timescaledb:2.31.2-pg17
+    container_name: crypto-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: crypto
+      POSTGRES_USER: crypto
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      TZ: UTC
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=3GB
+      - -c
+      - work_mem=16MB
+      - -c
+      - max_connections=50
+    volumes:
+      - /srv/crypto/pgdata:/var/lib/postgresql/data
+      - /opt/stacks/crypto/secrets/postgres_password:/run/secrets/postgres_password:ro
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U crypto -d crypto"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    mem_limit: 2g
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    networks:
+      - crypto_internal
+
+  # Разовая миграция схемы и ролей. Перезапускается при каждом обновлении стека,
+  # повторный запуск безопасен (advisory lock + schema_migrations).
+  migrate:
+    image: stratum/crypto-collector:0.1.0
+    container_name: crypto-migrate
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: crypto
+      PGUSER: crypto
+      PGPASSWORD_FILE: /run/secrets/postgres_password
+      COLLECTOR_PASSWORD_FILE: /run/secrets/collector_password
+      GRAFANA_PASSWORD_FILE: /run/secrets/grafana_password
+    command: ["node", "dist/migrate.js"]
+    volumes:
+      - /opt/stacks/crypto/secrets/postgres_password:/run/secrets/postgres_password:ro
+      - /opt/stacks/crypto/secrets/collector_password:/run/secrets/collector_password:ro
+      - /opt/stacks/crypto/secrets/grafana_password:/run/secrets/grafana_password:ro
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    networks:
+      - crypto_internal
+
+  collector:
+    image: stratum/crypto-collector:0.1.0
+    container_name: crypto-collector
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: crypto
+      PGUSER: collector
+      PGPASSWORD_FILE: /run/secrets/collector_password
+      CONFIG_PATH: /app/config.yml
+      TZ: UTC
+    volumes:
+      - /opt/stacks/crypto/config.yml:/app/config.yml:ro
+      - /opt/stacks/crypto/secrets/collector_password:/run/secrets/collector_password:ro
+    expose:
+      - "8080"
+    labels:
+      - autoheal=true
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    networks:
+      - crypto_internal
+      - proxy_net
+
+  grafana:
+    image: grafana/grafana:13.2.7
+    container_name: crypto-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_SERVER_ROOT_URL: https://crypto.offlinenet.io
+      TZ: UTC
+    volumes:
+      - /srv/crypto/grafana:/var/lib/grafana
+      - /opt/stacks/crypto/grafana/provisioning:/etc/grafana/provisioning:ro
+      - /opt/stacks/crypto/secrets/grafana_admin_password:/run/secrets/grafana_admin_password:ro
+      - /opt/stacks/crypto/secrets/grafana_password:/run/secrets/grafana_password:ro
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    networks:
+      - crypto_internal
+      - proxy_net
+
+networks:
+  crypto_internal:
+    name: crypto_internal
+  proxy_net:
+    external: true

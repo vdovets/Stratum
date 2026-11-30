@@ -1,0 +1,47 @@
+# Конфигурация коллектора. Монтируется в контейнер только для чтения.
+# Меняется без пересборки образа: правка файла + рестарт контейнера.
+
+venue:
+  id: binance-spot
+  kind: spot
+  rest_url: https://api.binance.com
+  ws_url: wss://stream.binance.com:9443/stream
+
+universe:
+  # top — считать список по обороту за 24 ч; manual — брать symbols.
+  mode: top
+  size: 30
+  quote: USDT
+  min_quote_volume_24h: 5000000
+  # Стейблкоины и фиатные базы: у них нет рыночного смысла в ряду.
+  exclude_bases:
+    - USDC
+    - USD1
+    - RLUSD
+    - FDUSD
+    - TUSD
+    - USDP
+    - DAI
+    - EUR
+    - EURS
+    - USDE
+    - USDS
+    - PYUSD
+    - GUSD
+    - BUSD
+  deny_symbols: []
+  refresh_seconds: 21600
+
+# Ручной список имеет приоритет над universe.mode, если не пуст.
+symbols: []
+
+backfill:
+  days: 730
+  requests_per_minute: 240
+
+health:
+  port: 8080
+  # Свеча старше этого возраста считается пропуском: /readyz отдаёт 503.
+  stale_after_seconds: 180
+
+log_level: info
