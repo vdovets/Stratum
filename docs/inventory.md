@@ -77,7 +77,7 @@
 | Stub | `stratum.is` | заглушка основного домена |
 
 
-Uptime Kuma, 12 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
+Uptime Kuma, 13 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
 Beszel, DSH (ждёт 401), SSH (порт 2222), Stub `stratum.is`, Telegram bot
 (`http://tgbridge:8098/health`), SearXNG (`https://searxng.offlinenet.io`, ждёт 401).
 У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):

@@ -54,7 +54,7 @@
   meetings, sessions, new, file, stop, link, logs, deploy, help.
 - Стеки: 10 (добавлены `search` — SearXNG, `stt` — локальный whisper).
 - Бот: дуплекс с вебом, вопросы с кнопками, прогресс, 35 команд, роли, напоминания,
-  голосовые с подтверждением распознавания, `/area` для областей. Мониторов Kuma — 12.
+  голосовые с подтверждением распознавания, `/area` для областей. Мониторов Kuma — 13 (включая push-монитор «Бэкап restic»).
 - Поиск: свой SearXNG (`searxng.offlinenet.io`, Access List) + MCP-инструмент `search`
   для агента; история запросов — `searxng.offlinenet.io/history`.
 - Провайдеры моделей: DeepSeek, Gemini, OpenRouter.
