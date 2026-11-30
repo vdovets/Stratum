@@ -132,8 +132,14 @@ async function sendWith(chatId, threadId, text, replyMarkup) {
       reply_markup: i === parts.length - 1 ? replyMarkup : undefined,
     };
     const rich = await tg('sendMessage', { ...base, text: mdToHtml(parts[i]), parse_mode: 'HTML' });
-    if (!rich.ok) await tg('sendMessage', { ...base, text: parts[i] });
+    const dead = (r) => r && r.ok === false && /TOPIC_ID_INVALID|message thread not found/i.test(String(r.description || ''));
+    if (dead(rich)) { await dropDeadBinding(chatId, threadId); return { ok: false, dead: true }; }
+    if (!rich.ok) {
+      const plain = await tg('sendMessage', { ...base, text: parts[i] });
+      if (dead(plain)) { await dropDeadBinding(chatId, threadId); return { ok: false, dead: true }; }
+    }
   }
+  return { ok: true };
 }
 
 // --- постоянные слушатели привязанных сессий -----------------------------
@@ -223,6 +229,19 @@ function startWatchers() {
     const [chatId, threadId] = String(key).split(':');
     ensureWatcher(rec.sessionId, Number(chatId), Number(threadId) || 0);
   }
+}
+
+// Тема в Telegram могла быть удалена: отправка вернёт ошибку. Тогда снимаем привязку,
+// чтобы бот не молчал и не плодил новую тему без спроса.
+async function dropDeadBinding(chatId, threadId) {
+  const key = `${chatId}:${threadId || 0}`;
+  if (!state.threads || !state.threads[key] || !threadId) return;
+  delete state.threads[key];
+  save();
+  console.error('topic gone, binding removed:', key);
+  try {
+    await send(chatId, 0, `⚠️ Тема была удалена в Telegram — привязка снята. Откройте новую тему или привяжите существующую через /open.`, false);
+  } catch {}
 }
 
 async function send(chatId, threadId, text, withKeyboard) {
@@ -828,7 +847,7 @@ async function archivedSessionIds() {
   let ids = [];
   const ac = new AbortController();
   try {
-    await api.stream('workspace/follow', { request: {} }, {
+    await api.stream('workspace/follow', {}, {
       timeoutMs: 5000,
       signal: ac.signal,
       onFrame: (f) => {
