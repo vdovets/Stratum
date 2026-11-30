@@ -146,8 +146,9 @@
 - [x] Разбор HTML #2 (данные, макро, индикаторы, «свой TradingView») —
       `review-data-models.md`, `data-sources.md`, `btc-node.md`
 - [x] Тарифы/вебхуки TradingView разобраны — `tradingview-pricing-2026-11.md`
-- [ ] **Модели:** включить OpenRouter/Gemini в профиль `dsh` (env + рестарт),
-      проверить `list_subagent_models`; без рестарта текущая сессия не переключится
+- [x] **Модели:** политика OpenRouter добавлена в профиль `dsh` (deepseek-chat,
+      gemini-2.5-flash, claude-3.7-sonnet); рестарт 2026-12-01 00:30 MSK.
+      Новые сессии получают выбор; текущая остаётся на flash
 - [ ] **TradingView:** дождаться тарифа; сделать `/api/webhooks/tradingview`
       (секрет, allowlist 4 IP, быстрый 200, очередь, календарь пересоздания алертов)
 - [x] **Фаза 1:** Postgres/Timescale + коллектор; глубины 1m 90д / 1h 2г / 1d 10л —

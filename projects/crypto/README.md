@@ -19,6 +19,15 @@
 - Следующий шаг — 7 дней наблюдения, затем фаза 2 (сигналы/нода).
 - План и технический контур — черновики на утверждение.
 
+## Ветка и состояние
+
+- Ветка: `feat/btc-dashboard` (сохраняется на GitHub).
+- Дашборд: `https://btc.offlinenet.io` (Access List).
+- База: TimescaleDB, 1m 90д / 1h 2г / 1d 10л; funding 2г; OI live.
+- Collector: `btc-collector`, Kuma 16; бэкап `btc-db-dump.timer`.
+- Публичная запись: [журнал](https://offlinenet.tech/posts/2026-12-01-crypto-start.html).
+- Карта: [crypto-map.md](docs/crypto-map.md); общая карта — `docs/architecture-map.md`.
+
 ## Быстрый запуск
 
 ```bash

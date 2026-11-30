@@ -62,7 +62,11 @@ def md_to_html(md):
         b = html.escape(block)
         b = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', b)
         b = re.sub(r'`(.+?)`', r'<code>\1</code>', b)
-        if b.startswith('- '):
+        if b.startswith('## '):
+            out.append('<h2>' + b[3:] + '</h2>')
+        elif b.startswith('### '):
+            out.append('<h3>' + b[4:] + '</h3>')
+        elif b.startswith('- '):
             items = ''.join('<li>' + li[2:] + '</li>' for li in b.split('\n') if li.startswith('- '))
             out.append('<ul>' + items + '</ul>')
         else:
