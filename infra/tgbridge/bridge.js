@@ -726,6 +726,19 @@ async function certsText() {
   return ['🔐 Сертификаты (дней до истечения)', ...rows].join('\n');
 }
 
+async function searchesText(limit = 10) {
+  const res = await fetch(`http://search-mcp:8080/history?format=json&limit=${limit}`, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error('история недоступна: HTTP ' + res.status);
+  const j = await res.json();
+  const items = (j.items || []).slice(0, limit);
+  if (!items.length) return '🔎 История поиска пуста — спросите что-нибудь у агента, запрос запишется.';
+  const lines = items.map((it) => {
+    const when = new Date(it.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return `• ${when} — ${String(it.query).slice(0, 70)} (${it.count || 0})`;
+  });
+  return ['🔎 Последние запросы:', ...lines, '', 'Все — на https://searxng.offlinenet.io/history'].join('\n');
+}
+
 async function alertsText() {
   const page = await (await fetch('https://status.offlinenet.io/api/status-page/stratum', { signal: AbortSignal.timeout(10000) })).json();
   const names = new Map();
@@ -834,6 +847,7 @@ function helpText() {
     '/logs <контейнер> — последние строки логов',
     '/certs — сроки сертификатов',
     '/alerts — проблемные мониторы',
+    '/searches [N] — история поиска',
     '/remind <когда> <что> — напоминание (10m, 2h, 18:30)',
     '/reminders · /forget <id> — список и удаление',
     '/restart <контейнер> · /update <стек> — с подтверждением',
@@ -1020,6 +1034,10 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     state.reminders = (state.reminders || []).filter((r) => r.id !== id);
     save();
     return send(chatId, threadId, id ? `Убрал напоминание ${id}.` : 'Формат: /forget <id>', true);
+  }
+  if (cmd === '/searches') {
+    try { return send(chatId, threadId, await searchesText(Number((arg || '').trim()) || 10), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог прочитать историю: ' + e.message, true); }
   }
   if (cmd === '/certs') {
     try { return send(chatId, threadId, await certsText(), true); }
@@ -1567,6 +1585,7 @@ const BOT_COMMANDS = [
   ['plugins', 'Что установлено в DSH'],
   ['certs', 'Сроки сертификатов'],
   ['alerts', 'Проблемные мониторы Kuma'],
+  ['searches', 'История поиска'],
   ['remind', 'Напоминание: /remind 30m текст'],
   ['reminders', 'Список напоминаний'],
   ['queue', 'Что выполняется и что в очереди'],

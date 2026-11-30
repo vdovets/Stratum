@@ -48,8 +48,11 @@
 - Команды бота: status, health, backup, containers, mail, calendar, disk,
   meetings, sessions, new, file, stop, link, logs, deploy, help.
 - Стеки: 10 (добавлены `search` — SearXNG, `stt` — локальный whisper).
-- Бот: дуплекс с вебом, вопросы с кнопками, прогресс, 33 команды, роли, напоминания,
-  голосовые с подтверждением распознавания. Мониторов Kuma — 12.
+- Бот: дуплекс с вебом, вопросы с кнопками, прогресс, 35 команд, роли, напоминания,
+  голосовые с подтверждением распознавания, `/area` для областей. Мониторов Kuma — 12.
+- Поиск: свой SearXNG (`searxng.offlinenet.io`, Access List) + MCP-инструмент `search`
+  для агента; история запросов — `searxng.offlinenet.io/history`.
+- Провайдеры моделей: DeepSeek, Gemini, OpenRouter.
 - Мост: ответы по-русски (`personaSuffix` в профиле `headless`), тема переименовывается
   в название сессии, ответ обновляется по шагам, `/sessions` показывает названия.
 - Код моста в репозитории: `infra/tgbridge/bridge.js`, деплой — `scripts/deploy-tgbridge.sh`.

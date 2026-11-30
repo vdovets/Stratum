@@ -89,6 +89,8 @@ Telegram ⇄ бот tgbridge (тонкий клиент)
 |---|---|---|
 | SearXNG | `searxng.offlinenet.io` (Access List) | свой метапоиск, JSON-API включён, порт наружу не публикуется |
 | whisper (стек `stt`) | `http://stt:9000/asr` | распознавание речи для голосовых бота, модель `small`, русский |
+| search-mcp | `http://search-mcp:8080/mcp` | MCP-инструмент `search` для агента; история — `/history` |
+| История поиска | `https://searxng.offlinenet.io/history` | общие запросы агента и бота (Access List) |
 
 ## Правила дома
 

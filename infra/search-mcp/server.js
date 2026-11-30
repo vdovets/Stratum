@@ -93,13 +93,38 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ ok: true, service: NAME, searx: SEARX }));
     return;
   }
-  // История запросов: отдаём последние N (используется страницей/ботом)
+  // История запросов: JSON для бота, HTML для человека.
   if (req.method === 'GET' && req.url.startsWith('/history')) {
-    const n = Number(new URL(req.url, 'http://x').searchParams.get('limit') || 50);
+    const u = new URL(req.url, 'http://x');
+    const n = Math.min(Number(u.searchParams.get('limit') || 50), 500);
     let lines = [];
-    try { lines = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).slice(-Math.min(n, 500)); } catch {}
-    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ items: lines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean).reverse() }));
+    try { lines = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).slice(-n); } catch {}
+    const items = lines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean).reverse();
+    if (u.searchParams.get('format') === 'json' || (req.headers.accept || '').includes('application/json')) {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ items }));
+      return;
+    }
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const rows = items.map((it) => {
+      const when = new Date(it.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const top = (it.top || []).map((u2) => `<a href="${esc(u2)}" target="_blank" rel="noreferrer">${esc(String(u2).replace(/^https?:\/\//, '').slice(0, 60))}</a>`).join(' · ');
+      return `<tr><td class="when">${esc(when)}</td><td><b>${esc(it.query)}</b><div class="top">${top || ''}</div></td><td class="n">${esc(it.count)}</td><td class="src">${esc(it.source || '')}</td></tr>`;
+    }).join('');
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>История поиска · Stratum</title>
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1c;font:16px/1.55 Georgia,serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px}h1{font-weight:normal;font-size:26px;margin:0 0 6px}
+.sub{color:#6b6b6b;font:13px ui-monospace,Consolas,monospace;margin-bottom:28px}
+table{width:100%;border-collapse:collapse}td{border-top:1px solid #e3e0d8;padding:10px 8px;vertical-align:top}
+.when{white-space:nowrap;color:#6b6b6b;font:12px ui-monospace,Consolas,monospace;width:96px}
+.n{width:56px;text-align:right;color:#6b6b6b;font:12px ui-monospace,Consolas,monospace}
+.src{width:64px;color:#6b6b6b;font:12px ui-monospace,Consolas,monospace}
+.top a{color:#2b4a6f;text-decoration:none;font:12px ui-monospace,Consolas,monospace}
+a{color:#2b4a6f}.empty{color:#6b6b6b}</style></head><body><div class="wrap">
+<h1>История поиска</h1><div class="sub">общие запросы: агент, бот · ${items.length} последних</div>
+${items.length ? `<table>${rows}</table>` : '<p class="empty">Пока пусто — задайте вопрос агенту или боту, поиск запишется сюда.</p>'}
+</div></body></html>`);
     return;
   }
   if (req.method !== 'POST' || !req.url.startsWith('/mcp')) {
