@@ -47,6 +47,9 @@
 - MCP: Яндекс 360 — Диск, Календарь, Почта, Телемост, Админ.
 - Команды бота: status, health, backup, containers, mail, calendar, disk,
   meetings, sessions, new, file, stop, link, logs, deploy, help.
+- Стеки: 10 (добавлены `search` — SearXNG, `stt` — локальный whisper).
+- Бот: дуплекс с вебом, вопросы с кнопками, прогресс, 33 команды, роли, напоминания,
+  голосовые с подтверждением распознавания. Мониторов Kuma — 12.
 - Мост: ответы по-русски (`personaSuffix` в профиле `headless`), тема переименовывается
   в название сессии, ответ обновляется по шагам, `/sessions` показывает названия.
 - Код моста в репозитории: `infra/tgbridge/bridge.js`, деплой — `scripts/deploy-tgbridge.sh`.
