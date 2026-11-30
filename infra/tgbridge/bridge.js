@@ -163,6 +163,7 @@ function skipMirror(raw) {
   if (/^Time sampled while preparing/.test(s)) return true;
   if (/Browser time zone for this request/.test(s)) return true;
   if (/^<\/?system-reminder/.test(s)) return true;
+  if (/^background job .* (finished|started)/.test(s)) return true;
   return false;
 }
 
