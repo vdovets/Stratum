@@ -4,6 +4,10 @@
 export const name = 'stratum-approval-telegram';
 export const inject = [];
 
+import fs from "node:fs";
+
+function trace(line) { try { fs.appendFileSync("/tmp/approval-plugin.log", new Date().toISOString() + " " + line + "\n"); } catch {} }
+
 export function apply(ctx, config = {}) {
   const endpoint = config.endpoint || 'http://tgbridge:8098/approval';
   const waitMs = Number(config.waitMs) || 900000;
@@ -18,7 +22,7 @@ export function apply(ctx, config = {}) {
     const onAbort = () => ac.abort();
     if (req.signal) req.signal.addEventListener('abort', onAbort, { once: true });
     try {
-      ctx.logger?.info?.('approval request → telegram: %s', req.toolName || 'tool');
+      trace("request " + (req.toolName || "tool") + " session=" + sessionId);
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -32,15 +36,16 @@ export function apply(ctx, config = {}) {
       });
       if (!res.ok) return next();
       const body = await res.json().catch(() => ({}));
+      trace("bot outcome " + JSON.stringify(body));
       if (body.outcome === 'allowed-once') return 'allowed-once';
       if (body.outcome === 'rejected') return 'rejected';
       return next();
     } catch (e) {
-      ctx.logger?.warn?.('approval telegram failed: %s', e && e.message);
+      trace("failed " + (e && e.message));
       return next();
     } finally {
       clearTimeout(timer);
       if (req.signal) req.signal.removeEventListener('abort', onAbort);
     }
-  });
+  }, true);
 }
