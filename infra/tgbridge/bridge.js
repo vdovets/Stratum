@@ -599,6 +599,111 @@ function repoText() {
   return parts.join('\n\n');
 }
 
+// --- диагностика, экспорт и действия --------------------------------------
+
+const PORTAINER = 'https://infra.offlinenet.io';
+const PT_ENDPOINT = '3';
+const TLS_HOSTS = [
+  'nginx.offlinenet.io', 'infra.offlinenet.io', 'status.offlinenet.io',
+  'core.offlinenet.io', 'code.offlinenet.io', 'agents.offlinenet.io',
+  'beszel.offlinenet.io', 'logs.offlinenet.io', 'stratum.is',
+];
+
+function ptHeaders() {
+  const pt = fs.readFileSync(PORTAINER_TOKEN_FILE, 'utf8').trim();
+  return { 'X-API-Key': pt };
+}
+
+async function logsText(name, lines = 30) {
+  const n = Math.min(Math.max(Number(lines) || 30, 5), 200);
+  const res = await fetch(
+    `${PORTAINER}/api/endpoints/${PT_ENDPOINT}/docker/containers/${encodeURIComponent(name)}/logs?stdout=1&stderr=1&tail=${n}`,
+    { headers: ptHeaders(), signal: AbortSignal.timeout(12000) },
+  );
+  if (!res.ok) throw new Error(`контейнер «${name}» не найден или недоступен (HTTP ${res.status})`);
+  const text = (await res.text()).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  return `📜 ${name} · последние ${n} строк\n\n\`\`\`\n${text.slice(-3300)}\n\`\`\``;
+}
+
+async function certsText() {
+  const tls = require('node:tls');
+  const rows = await Promise.all(TLS_HOSTS.map((host) => new Promise((resolve) => {
+    const socket = tls.connect({ host, port: 443, servername: host, timeout: 7000 }, () => {
+      try {
+        const cert = socket.getPeerCertificate();
+        const days = Math.floor((new Date(cert.valid_to).getTime() - Date.now()) / 86400000);
+        const mark = days >= 14 ? '✅' : days >= 7 ? '⚠️' : '❌';
+        resolve(`${mark} ${host} — ${days} дн.`);
+      } catch (e) { resolve(`❌ ${host} — ошибка чтения`); }
+      socket.end();
+    });
+    socket.on('error', () => resolve(`❌ ${host} — нет соединения`));
+    socket.on('timeout', () => { socket.destroy(); resolve(`❌ ${host} — таймаут`); });
+  })));
+  return ['🔐 Сертификаты (дней до истечения)', ...rows].join('\n');
+}
+
+async function queueText(sessionId) {
+  if (!sessionId) return 'В этой теме ещё нет сессии.';
+  const api = await getApi();
+  const st = await api.state(sessionId);
+  const lines = [`🧵 ${st.running ? 'агент работает' : 'агент свободен'}`];
+  const queue = st.queue || [];
+  lines.push(`в очереди: ${queue.length}`);
+  for (const item of queue.slice(0, 5)) {
+    const text = (item.content || []).filter((c) => c.type === 'text').map((c) => c.text).join(' ');
+    lines.push(`• ${String(text).slice(0, 80)} (${item.placement})`);
+  }
+  if (st.pendingInput && st.pendingInput.length) lines.push('ждёт: ' + st.pendingInput.join(', '));
+  return lines.join('\n');
+}
+
+async function exportSession(sessionId, title) {
+  const api = await getApi();
+  const page = await api.events({ address: api.address(sessionId), maxMessages: 300 });
+  const records = page.records || [];
+  const out = [`# ${title || sessionId}`, '', `Сессия: \`${sessionId}\``, ''];
+  for (const r of records) {
+    if (r.type !== 'event') continue;
+    const ev = r.event || {};
+    const text = ((ev.data && (ev.data.message ? ev.data.message.content : ev.data.content)) || [])
+      .filter((b) => b && b.type === 'text' && typeof b.text === 'string')
+      .map((b) => b.text).join('').trim();
+    if (!text || text.startsWith('<system-reminder>')) continue;
+    if (ev.type === 'user/message') out.push('## Пользователь', '', text, '');
+    else if (ev.type === 'assistant/message') out.push('## Агент', '', text, '');
+  }
+  const file = `/tmp/export-${String(sessionId).slice(-8)}.md`;
+  fs.writeFileSync(file, out.join('\n'));
+  return file;
+}
+
+async function restartContainer(name) {
+  const res = await fetch(
+    `${PORTAINER}/api/endpoints/${PT_ENDPOINT}/docker/containers/${encodeURIComponent(name)}/restart?t=10`,
+    { method: 'POST', headers: ptHeaders(), signal: AbortSignal.timeout(30000) },
+  );
+  if (!res.ok && res.status !== 204) throw new Error(`HTTP ${res.status}`);
+  return `♻️ Контейнер ${name} перезапущен.`;
+}
+
+async function updateStack(name) {
+  const headers = ptHeaders();
+  const stacks = await (await fetch(`${PORTAINER}/api/stacks`, { headers, signal: AbortSignal.timeout(10000) })).json();
+  const st = stacks.find((s) => s.Name === name);
+  if (!st) throw new Error(`стек «${name}» не найден`);
+  const file = await (await fetch(`${PORTAINER}/api/stacks/${st.Id}/file`, { headers, signal: AbortSignal.timeout(10000) })).json();
+  const body = { StackFileContent: file.StackFileContent, Env: st.Env || [], Prune: false, PullImage: true };
+  const res = await fetch(`${PORTAINER}/api/stacks/${st.Id}?endpointId=${PT_ENDPOINT}`, {
+    method: 'PUT',
+    headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(120000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 120)}`);
+  return `📦 Стек ${name} обновлён (образ перечитан).`;
+}
+
 function helpText() {
   return [
     '🖥 Stratum agent — тонкий клиент DSH',
@@ -610,6 +715,7 @@ function helpText() {
     '/open <id|название> — привязать тему к сессии',
     '/title <название> — переименовать тему и сессию',
     '/files — что изменилось в репозитории',
+    '/export — сохранить сессию файлом',
     '/file <путь> — отправить файл',
     '',
     '**Работа с ИИ**',
@@ -617,6 +723,7 @@ function helpText() {
     '/usage — токены этой сессии',
     '/goal — цель сессии',
     '/plugins — что установлено в DSH',
+    '/queue — что выполняется и что в очереди',
     '/stop — отменить ход',
     '',
     '**Сервер**',
@@ -625,7 +732,9 @@ function helpText() {
     '/health — CPU, память, диск',
     '/containers — состояние контейнеров',
     '/backup — бэкапы restic',
-    '/logs — логи (Dozzle)',
+    '/logs <контейнер> — последние строки логов',
+    '/certs — сроки сертификатов',
+    '/restart <контейнер> · /update <стек> — с подтверждением',
     '/deploy — Portainer',
     '',
     '**Яндекс 360**',
@@ -645,6 +754,7 @@ function helpKeyboard(chatId) {
     [{ text: '📊 Статус', callback_data: 'h:status' }, { text: '🖥 Сервер', callback_data: 'h:server' }],
     [{ text: '📈 Токены', callback_data: 'h:usage' }, { text: '🧠 Модель', callback_data: 'h:model' }],
     [{ text: '🧩 Плагины', callback_data: 'h:plugins' }, { text: '🗂 Репозиторий', callback_data: 'h:files' }],
+    [{ text: '🔐 Сертификаты', callback_data: 'h:certs' }, { text: '🧵 Очередь', callback_data: 'h:queue' }],
     [{ text: '🗃 Сессии', callback_data: 'h:sessions' }, { text: '💾 Бэкап', callback_data: 'h:backup' }],
     [mini, { text: '⏹ Стоп', callback_data: 'stop' }],
   ] };
@@ -659,7 +769,6 @@ async function handleCommand(cmd, arg, chatId, threadId) {
   if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
   if (cmd === '/link') return send(chatId, threadId, `Mini app: ${MINIAPP}`, true);
   if (cmd === '/status') return send(chatId, threadId, await statusText(), true);
-  if (cmd === '/logs') return send(chatId, threadId, 'Логи: https://core.offlinenet.io', true);
   if (cmd === '/backup') {
     try { return send(chatId, threadId, await opsRun('backup_status'), true); }
     catch (e) { return send(chatId, threadId, `Не смог получить статус бэкапов: ${e.message}`, true); }
@@ -758,6 +867,46 @@ async function handleCommand(cmd, arg, chatId, threadId) {
     const sid = (state.threads[`${chatId}:${threadId || 0}`] || {}).sessionId;
     try { return send(chatId, threadId, await goalText(sid), true); }
     catch (e) { return send(chatId, threadId, 'Не смог прочитать цель: ' + e.message, true); }
+  }
+  if (cmd === '/logs') {
+    const parts = (arg || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return send(chatId, threadId, 'Формат: /logs <контейнер> [строк]', true);
+    try { return send(chatId, threadId, await logsText(parts[0], parts[1]), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог прочитать логи: ' + e.message, true); }
+  }
+  if (cmd === '/certs') {
+    try { return send(chatId, threadId, await certsText(), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог проверить сертификаты: ' + e.message, true); }
+  }
+  if (cmd === '/queue') {
+    const sid = (state.threads[`${chatId}:${threadId || 0}`] || {}).sessionId;
+    try { return send(chatId, threadId, await queueText(sid), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог получить очередь: ' + e.message, true); }
+  }
+  if (cmd === '/export') {
+    const rec = state.threads[`${chatId}:${threadId || 0}`];
+    if (!rec || !rec.sessionId) return send(chatId, threadId, 'В теме нет сессии.', true);
+    try {
+      const file = await exportSession(rec.sessionId, rec.title);
+      await sendFile(chatId, threadId, file);
+    } catch (e) { return send(chatId, threadId, 'Не смог экспортировать: ' + e.message, true); }
+    return;
+  }
+  if (cmd === '/restart') {
+    const name = (arg || '').trim().slice(0, 40);
+    if (!name) return send(chatId, threadId, 'Формат: /restart <контейнер>', true);
+    return sendWith(chatId, threadId, `Перезапустить контейнер «${name}»?`, { inline_keyboard: [[
+      { text: '♻️ Перезапустить', callback_data: 'act:restart:' + name },
+      { text: 'Отмена', callback_data: 'act:cancel' },
+    ]] });
+  }
+  if (cmd === '/update') {
+    const name = (arg || '').trim().slice(0, 40);
+    if (!name) return send(chatId, threadId, 'Формат: /update <стек>', true);
+    return sendWith(chatId, threadId, `Обновить стек «${name}»: перечитать образ и пересоздать контейнеры?`, { inline_keyboard: [[
+      { text: '📦 Обновить', callback_data: 'act:update:' + name },
+      { text: 'Отмена', callback_data: 'act:cancel' },
+    ]] });
   }
   if (cmd === '/plugins') return send(chatId, threadId, pluginsText(), true);
   if (cmd === '/files') return send(chatId, threadId, repoText(), true);
@@ -1008,6 +1157,19 @@ async function handleCallback(cb) {
   }
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (String(cb.data || '').startsWith('act:')) {
+    const [, action, target] = String(cb.data).split(':');
+    try {
+      await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } });
+    } catch {}
+    if (action === 'cancel') return send(chatId, threadId, 'Отменил.', true);
+    try {
+      const out = action === 'restart' ? await restartContainer(target) : await updateStack(target);
+      return send(chatId, threadId, out, true);
+    } catch (e) {
+      return send(chatId, threadId, 'Не получилось: ' + e.message, true);
+    }
+  }
   if (String(cb.data || '').startsWith('h:')) {
     return handleCommand('/' + String(cb.data).slice(2), '', chatId, threadId);
   }
@@ -1154,6 +1316,12 @@ const BOT_COMMANDS = [
   ['usage', 'Токены этой сессии'],
   ['goal', 'Цель текущей сессии'],
   ['plugins', 'Что установлено в DSH'],
+  ['certs', 'Сроки сертификатов'],
+  ['queue', 'Что выполняется и что в очереди'],
+  ['logs', 'Логи контейнера'],
+  ['export', 'Сохранить сессию файлом'],
+  ['restart', 'Перезапустить контейнер (с подтверждением)'],
+  ['update', 'Обновить стек (с подтверждением)'],
   ['status', 'Сервисы и доступность'],
   ['server', 'Нагрузка, диск, контейнеры'],
   ['health', 'CPU, память, диск'],
