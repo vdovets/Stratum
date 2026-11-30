@@ -25,6 +25,8 @@ a:hover { text-decoration:underline; }
 .s { display:block; color:var(--muted); font:10.5px/1.3 ui-monospace,Consolas,monospace; }
 footer { margin-top:22px; border-top:1px solid var(--line); padding-top:10px;
   font:11px/1.5 ui-monospace,Consolas,monospace; color:var(--muted); }
+.topnav { margin:-8px 0 22px; font:11.5px/1.4 ui-monospace,Consolas,monospace; }
+.topnav a { margin-right:18px; }
 @media (max-width:900px) { .grid { grid-template-columns:repeat(2,1fr); } }
 @media (max-width:560px) { .grid { grid-template-columns:1fr; } }
 </style>
@@ -35,6 +37,13 @@ footer { margin-top:22px; border-top:1px solid var(--line); padding-top:10px;
   <h1>Stratum</h1>
   <div class="sub">внутренняя панель · доступ по списку</div>
 </header>
+<nav class="topnav">
+  <a href="https://offlinenet.tech/">журнал</a>
+  <a href="https://offlinenet.tech/bot.html">бот</a>
+  <a href="https://offlinenet.tech/resources.html">ресурсы</a>
+  <a href="https://offlinenet.tech/infra.html">инфраструктура</a>
+  <a href="https://status.offlinenet.io">статус</a>
+</nav>
 
 <div class="grid">
   <section>
@@ -73,6 +82,16 @@ footer { margin-top:22px; border-top:1px solid var(--line); padding-top:10px;
     <ul>
       <li><a href="https://searxng.offlinenet.io">SearXNG</a><span class="s">свой метапоиск</span></li>
       <li><a href="https://searxng.offlinenet.io/history">История поиска</a><span class="s">агент · бот</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Бот</h2>
+    <ul>
+      <li><a href="https://offlinenet.tech/bot.html">Команды</a><span class="s">44 штуки, по разделам</span></li>
+      <li><a href="https://t.me/stratumagent_bot">@stratumagent_bot</a><span class="s">личный чат</span></li>
+      <li><a href="https://t.me/stratumchat">@stratumchat</a><span class="s">группа, темы = сессии</span></li>
+      <li><a href="https://offlinenet.tech/infra.html">Как связано</a><span class="s">схема дуплекса</span></li>
     </ul>
   </section>
 
