@@ -1284,6 +1284,30 @@ async function handleCallback(cb) {
   }
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (String(cb.data || '').startsWith('vc:')) {
+    const vkey = `${chatId}:${threadId}`;
+    const draft = state.voiceDraft && state.voiceDraft[vkey];
+    const action = String(cb.data).slice(3);
+    try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
+    if (action === 'cancel') {
+      if (state.voiceDraft) delete state.voiceDraft[vkey];
+      save();
+      return send(chatId, threadId, 'Отменил.', true);
+    }
+    if (action === 'again') return send(chatId, threadId, 'Запишите голосовое ещё раз.', true);
+    if (!draft) return send(chatId, threadId, 'Черновик уже неактуален — запишите заново.', true);
+    if (action === 'send') {
+      if (state.voiceDraft) delete state.voiceDraft[vkey];
+      save();
+      return schedule(chatId, threadId, draft.text, cb.message);
+    }
+    if (action === 'edit') {
+      state.voiceDraft[vkey].editing = true;
+      save();
+      return send(chatId, threadId, 'Пришлите исправленный текст одним сообщением.', true);
+    }
+    return;
+  }
   if (String(cb.data || '').startsWith('act:')) {
     if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') {
       return send(chatId, threadId, 'Действия доступны только владельцу.', true);
@@ -1350,9 +1374,18 @@ async function handleMessage(msg) {
     try { text = await transcribeVoice(msg.voice.file_id); }
     catch (e) { return send(chatId, threadId, 'Не смог распознать голосовое: ' + e.message, true); }
     if (!text) return send(chatId, threadId, '🎙 Не разобрал речь — попробуйте ещё раз или напишите текстом.', true);
-    await send(chatId, threadId, `🎙 «${text.slice(0, 300)}»`, false);
-    const caption = (msg.caption || '').trim();
-    return schedule(chatId, threadId, `${text}${caption ? '\n\n' + caption : ''}`, msg);
+    // Черновик: сначала показываем распознанное и ждём подтверждения —
+    // распознавание ошибается, а задача уходит агенту надолго.
+    state.voiceDraft = state.voiceDraft || {};
+    const vkey = `${chatId}:${threadId || 0}`;
+    state.voiceDraft[vkey] = { text, at: Date.now() };
+    save();
+    return sendWith(chatId, threadId,
+      `🎙 Распознал:\n\n«${text}»\n\nОтправить агенту или поправить?`,
+      { inline_keyboard: [
+        [{ text: '✅ Отправить', callback_data: 'vc:send' }, { text: '✏️ Исправить', callback_data: 'vc:edit' }],
+        [{ text: '🎙 Перезаписать', callback_data: 'vc:again' }, { text: '❌ Отмена', callback_data: 'vc:cancel' }],
+      ] });
   }
 
   if (msg.photo && msg.photo.length) {
@@ -1373,6 +1406,15 @@ async function handleMessage(msg) {
   }
   if (role !== 'owner') {
     return send(chatId, threadId, 'Ваша роль — только чтение: задачи агенту недоступны.', true);
+  }
+  // Правка распознанного голосового: следующий текст — это исправленная версия.
+  const vkeyEdit = `${chatId}:${threadId || 0}`;
+  const draft = state.voiceDraft && state.voiceDraft[vkeyEdit];
+  if (draft && draft.editing) {
+    delete state.voiceDraft[vkeyEdit];
+    save();
+    await send(chatId, threadId, `🎙 Принял правку: «${text.slice(0, 300)}»`, false);
+    return schedule(chatId, threadId, text, msg);
   }
   // Если агент ждёт ответа на свой вопрос — текст считается ответом, а не новой задачей.
   const pendingKey = `${chatId}:${threadId || 0}`;

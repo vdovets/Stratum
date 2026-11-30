@@ -1,0 +1,26 @@
+# Стек search — собственный метапоиск (SearXNG).
+# Агрегирует Google/Bing/DuckDuckGo, не пишет историю запросов и не ставит трекеры.
+# Наружу напрямую не смотрит: доступ через NPM с Access List.
+services:
+  search:
+    image: searxng/searxng:latest
+    container_name: search
+    restart: unless-stopped
+    environment:
+      SEARXNG_BASE_URL: https://searxng.offlinenet.io/
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+    volumes:
+      - /opt/stacks/search/config:/etc/searxng
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true
