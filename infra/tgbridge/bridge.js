@@ -355,6 +355,26 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
             }
           } catch (err) { console.error('question parse:', err.message); }
         }
+        if (ev.type === 'user/message') {
+          // Реплика, набранная не в боте (например, в вебе) — показываем в теме.
+          // Свои собственные промпты и ответы на вопросы не дублируем.
+          try {
+            const part = messageText(ev.data);
+            const src = ev.data && ev.data.source && ev.data.source.kind;
+            const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+            // Служебные вставки DSH и наши собственные реплики в тему не зеркалим.
+            const raw = String(part || '').trim();
+            const service = /^Ответ на твой вопрос:/.test(raw) ||
+              /^Time sampled while preparing/.test(raw) ||
+              /Browser time zone for this request/.test(raw) ||
+              /^<system-reminder>/.test(raw) ||
+              /^<\/?system-reminder/.test(raw);
+            if (part && !service && src !== 'user-question-reply' && norm(part) !== norm(text)) {
+              const [cid, tid] = String(key || '').split(':');
+              if (cid) send(Number(cid), Number(tid) || 0, `👤 (веб) ${part.slice(0, 3000)}`, false).catch(() => {});
+            }
+          } catch (e) { console.error('mirror:', e.message); }
+        }
         if (ev.type === 'assistant/message') {
           const part = messageText(ev.data);
           if (part) { committed += part; live = ''; if (onProgress) onProgress(committed); }
@@ -1514,6 +1534,23 @@ async function answerPendingQuestion(key, chatId, threadId, answer) {
   const answers = [{ id: first.id, selected: answer.selected || [] }];
   if (answer.custom) answers[0].custom = answer.custom;
   for (const extra of (pending.questions || []).slice(1)) answers.push({ id: extra.id, selected: [] });
+  // Сначала штатный ответ: агент продолжает с того же места, ничего не отменяя.
+  let answered = false;
+  for (let attempt = 0; attempt < 5 && !answered; attempt++) {
+    try {
+      const api = await getApi();
+      answered = await api.answerQuestion(pending.sessionId, pending.callId, { answers });
+    } catch (e) { console.error('native answer:', e.message); break; }
+    if (!answered) await new Promise((r) => setTimeout(r, 700));
+  }
+  if (answered) {
+    const what = answer.custom ? answer.custom : (answer.selected && answer.selected.length ? answer.selected.join(', ') : 'пропуск');
+    delete state.pendingQuestion[key];
+    save();
+    await send(chatId, threadId, `✅ Ответ отправлен: ${what}`, false);
+    return true;
+  }
+
   const live = apiAnswers.get(key);
   if (live) {
     const text = answer.custom || (answer.selected && answer.selected.length ? answer.selected.join(', ') : 'пропустить');
