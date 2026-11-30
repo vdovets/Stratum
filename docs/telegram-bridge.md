@@ -7,6 +7,8 @@
 
 ## Как устроено
 
+Перепривязка тем и разбор логики — [telegram-bridge-rebind.md](telegram-bridge-rebind.md).
+
 ```
 Telegram (группа «Stratum chat ai», темы включены)
         │  сообщение + message_thread_id
