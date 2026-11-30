@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Командный пункт владельца: внутренние страницы портала core.offlinenet.io.
+
+Собирает bot.html (команды из кода бота), resources.html (домены и стеки из
+docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
+Правила разделения сайтов — docs/portal-map.md.
+"""
+import os, re, html, shutil
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(ROOT))
+OUT = os.path.join(ROOT, 'html')
+BRIDGE = os.path.join(REPO, 'infra', 'tgbridge', 'bridge.js')
+INVENTORY = os.path.join(REPO, 'docs', 'inventory.md')
+
+CSS = """
+:root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 Georgia,'Times New Roman',serif; }
+.wrap { max-width:960px; margin:0 auto; padding:28px 24px 60px; }
+header { border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:8px; }
+h1 { font-size:20px; font-weight:normal; margin:0; letter-spacing:.5px; }
+h1 a { color:inherit; text-decoration:none; }
+.sub { color:var(--muted); font:11px/1.4 ui-monospace,Consolas,monospace; }
+.topnav { margin:10px 0 24px; font:11.5px/1.4 ui-monospace,Consolas,monospace; }
+.topnav a { margin-right:18px; }
+.topnav a.active { color:var(--ink); border-bottom:1px solid var(--ink); }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+h2 { font-size:11px; font-weight:normal; text-transform:uppercase; letter-spacing:1.3px;
+  color:var(--muted); margin:32px 0 8px; font-family:ui-monospace,Consolas,monospace; }
+table { width:100%; border-collapse:collapse; }
+td, th { border-top:1px solid var(--line); padding:7px 8px; vertical-align:top; text-align:left; }
+th { font:10.5px/1.4 ui-monospace,Consolas,monospace; color:var(--muted);
+  text-transform:uppercase; letter-spacing:1px; border-top:none; }
+td code { font:12.5px ui-monospace,Consolas,monospace; background:#f1efe9; padding:1px 4px; }
+td.d { color:var(--muted); }
+footer { margin-top:36px; border-top:1px solid var(--line); padding-top:10px;
+  font:11px/1.5 ui-monospace,Consolas,monospace; color:var(--muted); }
+.figure { border:1px solid var(--line); background:#fff; padding:16px; margin:14px 0 22px; overflow:auto; }
+.figure svg { display:block; width:100%; height:auto; }
+.lead { color:var(--muted); margin:0 0 18px; }
+"""
+
+NAV = [('index.html', 'панель'), ('bot.html', 'бот'),
+       ('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура')]
+
+
+def nav(active):
+    return '<nav class="topnav">' + ''.join(
+        f'<a href="{h}"{" class=active" if h == active else ""}>{t}</a>' for h, t in NAV) + '</nav>'
+
+
+def shell(title, subtitle, body, active):
+    return f"""<!doctype html><html lang=ru><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>{html.escape(title)} — Stratum</title><link rel=stylesheet href=style.css></head>
+<body><div class=wrap><header><h1><a href=index.html>Stratum</a></h1>
+<div class=sub>{html.escape(subtitle)}</div></header>{nav(active)}
+{body}
+<footer>внутренняя панель · доступ по списку · <a href="https://offlinenet.tech">журнал</a></footer>
+</div></body></html>"""
+
+
+def bot_commands():
+    try:
+        src = open(BRIDGE, encoding='utf-8').read()
+    except OSError:
+        return {}
+    block = re.search(r'const BOT_COMMANDS = \[(.*?)\];', src, re.S)
+    if not block:
+        return {}
+    groups = {}
+    for cmd, desc in re.findall(r"\['([a-z_]+)', '([^']+)'\]", block.group(1)):
+        group, text = desc.split(' · ', 1) if ' · ' in desc else ('Прочее', desc)
+        groups.setdefault(group, []).append((cmd, text))
+    return {g: groups[g] for g in ['Проект', 'ИИ', 'Сервер', '360', 'Прочее'] if g in groups}
+
+
+def inventory_tables():
+    try:
+        text = open(INVENTORY, encoding='utf-8').read()
+    except OSError:
+        return [], []
+
+    def table_after(heading):
+        m = re.search(rf'^## {heading}\s*$(.*?)(?=^## |\Z)', text, re.S | re.M)
+        if not m:
+            return []
+        rows = []
+        for line in m.group(1).splitlines():
+            line = line.strip()
+            if not line.startswith('|') or set(line) <= set('|-: '):
+                continue
+            cells = [c.strip() for c in line.strip('|').split('|')]
+            if cells and cells[0].lower() in ('домен', 'стек', 'адрес'):
+                continue
+            rows.append(cells)
+        return rows
+
+    return table_after('Домены'), table_after('Стеки')
+
+
+def page_bot(commands):
+    count = sum(len(v) for v in commands.values())
+    sections = []
+    for group, rows in commands.items():
+        body = ''.join(f'<tr><td><code>/{c}</code></td><td class=d>{html.escape(t)}</td></tr>'
+                       for c, t in rows)
+        sections.append(f'<h2>{html.escape(group)}</h2><table>{body}</table>')
+    body = f"""<p class=lead>Бот — тонкое окно к тому же агенту, что и веб: тема в Telegram
+и вкладка в браузере смотрят в один разговор. Ниже {count} команд; список собирается
+из кода бота при сборке портала.</p>
+{''.join(sections)}"""
+    return shell('Бот', f'Telegram-бот · {count} команд', body, 'bot.html')
+
+
+def page_resources(domains, stacks):
+    def rows(items):
+        return ''.join(f'<tr><td><code>{html.escape(i[0].replace("`", ""))}</code>'
+                       f'<td class=d>{html.escape(" · ".join(i[1:]).replace("`", ""))}</td></tr>'
+                       for i in items if i)
+    body = f"""<p class=lead>Домены, стеки и куда смотреть. Пароли и ключи здесь не
+публикуются — только места, где они лежат.</p>
+<h2>Домены</h2><table><tr><th>домен</th><th>где DNS · назначение</th></tr>{rows(domains)}</table>
+<h2>Стеки</h2><table><tr><th>стек</th><th>что внутри · тома</th></tr>{rows(stacks)}</table>
+<h2>Где что смотреть</h2>
+<table>
+<tr><td><a href="https://status.offlinenet.io">Статус</a></td><td class=d>мониторы Kuma, алерты в Telegram</td></tr>
+<tr><td><a href="https://infra.offlinenet.io">Portainer</a></td><td class=d>стеки и контейнеры</td></tr>
+<tr><td><a href="https://nginx.offlinenet.io">NPM</a></td><td class=d>маршруты и сертификаты</td></tr>
+<tr><td><a href="https://logs.offlinenet.io">Логи</a></td><td class=d>Dozzle</td></tr>
+<tr><td><a href="https://beszel.offlinenet.io">Ресурсы</a></td><td class=d>CPU, память, диск</td></tr>
+<tr><td><a href="https://searxng.offlinenet.io">Поиск</a></td><td class=d>свой SearXNG; история — <a href="https://searxng.offlinenet.io/history">/history</a></td></tr>
+<tr><td><a href="https://agents.offlinenet.io">Агент</a></td><td class=d>веб-интерфейс DSH</td></tr>
+</table>"""
+    return shell('Ресурсы', 'карта доменов, стеков и доступов', body, 'resources.html')
+
+
+def page_infra():
+    svg = open(os.path.join(ROOT, 'infra.svg'), encoding='utf-8').read()
+    body = f"""<p class=lead>Как всё связано: один вход снаружи, внутри — стеки под
+Portainer, агент с веб-интерфейсом и Telegram-ботом, свои поиск и распознавание речи.</p>
+<div class=figure>{svg}</div>
+<h2>Принципы</h2>
+<table>
+<tr><td>Один вход</td><td class=d>наружу смотрят только NPM (80/443) и SSH (2222); сервисы не публикуют порты</td></tr>
+<tr><td>Всё в стеках</td><td class=d>никаких <code>docker run</code> для сервисов — только compose в Portainer</td></tr>
+<tr><td>Один агент</td><td class=d>веб и бот — два окна к живому агенту, а не два разных агента</td></tr>
+<tr><td>Свои данные</td><td class=d>поиск и распознавание речи работают локально, без внешних API</td></tr>
+<tr><td>Всё видно</td><td class=d>маршруты — в NPM, стеки — в Portainer, мониторы — в Kuma, логи — в Dozzle</td></tr>
+</table>"""
+    return shell('Инфраструктура', 'схема: интернет, сервисы, агент, данные', body, 'infra.html')
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    src_index = os.path.join(ROOT, 'index.html')
+    if os.path.exists(src_index):
+        shutil.copyfile(src_index, os.path.join(OUT, 'index.html'))
+    open(os.path.join(OUT, 'style.css'), 'w', encoding='utf-8').write(CSS)
+    cmds = bot_commands()
+    open(os.path.join(OUT, 'bot.html'), 'w', encoding='utf-8').write(page_bot(cmds))
+    domains, stacks = inventory_tables()
+    open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(page_resources(domains, stacks))
+    open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
+    print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
+          f'{len(domains)} domains, {len(stacks)} stacks')
+
+
+if __name__ == '__main__':
+    main()
