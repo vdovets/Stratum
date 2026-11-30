@@ -1,0 +1,15 @@
+{
+  "name": "btc-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BTC dashboard for btc.offlinenet.io: market, derivatives, on-chain, clubs, AI synthesis",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "NODE_ENV=development node --watch server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

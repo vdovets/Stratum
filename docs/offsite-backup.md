@@ -1,19 +1,20 @@
 # Бэкапы: локально и на Яндекс Диск
 
-## Схема
+## Схема (после 2026-11-30)
 
 ```
-03:30 (systemd timer)
-   └─ stratum-backup.sh
+03:30 (systemd timer stratum-backup.timer)
+   └─ /usr/local/bin/stratum-backup.sh
         1. restic → /opt/backups/restic          (локально, быстрое восстановление)
            restic forget --prune                 (7 дней / 4 недели / 6 месяцев)
-        2. restic → rclone:yandex-disk:stratum-restic  (Яндекс Диск через WebDAV)
-           restic forget --prune                 (та же политика)
+        2. tar.gz локального репозитория → Яндекс Диск (REST API, 7 архивов)
+           /usr/local/bin/stratum-offsite.py
+        3. push-отметка в Uptime Kuma «Бэкап restic» (монитор id 14)
 ```
 
-Оба репозитория — обычные restic, снапшоты инкрементальные. Внешний доступен
-по WebDAV с паролем приложения (`docs/access.md`), rclone настроен в
-`/root/.config/rclone/rclone.conf`.
+Если ночной прогон не случится, Kuma поднимет тревогу в Telegram — раньше сбой
+можно было не заметить (так и вышло 2026-11-30: бэкап упал в 03:30, а узнали
+только вечером при ручной проверке).
 
 ## Что попадает в бэкап
 
@@ -26,45 +27,48 @@
 /root/.config/rclone   настройка внешнего хранилища
 ```
 
-## Файлы
+Исключается: `/opt/stacks/stt/cache` (кеш модели whisper, ~460 МБ — скачивается
+заново), `*.log`.
 
-| Что | Где |
+## Сбой 2026-11-30 и что поменяли
+
+Ночной прогон упал на шаге выгрузки: WebDAV Яндекса отдавал `500` и `EOF` на
+больших `PUT`, restic делал повторы 15 минут и завершился с ошибкой. Локальный
+снимок при этом создался, то есть без внешней копии мы оставались сутки.
+
+Что сделано:
+
+| Было | Стало |
 |---|---|
-| скрипт | `/usr/local/bin/stratum-backup.sh` |
-| пароль restic | `/root/.restic-pass` (600) |
-| локальное хранилище | `/opt/backups/restic` |
-| внешнее | `yandex-disk:stratum-restic` (Диск, папка `stratum-restic`) |
-| таймер | `stratum-backup.timer`, ежедневно 03:30 |
+| второй restic-репозиторий поверх WebDAV | проверенный путь: `tar.gz` локального репозитория + REST API Диска |
+| в бэкап попадал кеш модели whisper (464 МБ) | исключён |
+| сбой бэкапа нигде не виден | push-монитор Kuma «Бэкап restic», алерты в Telegram |
+| причина известна только из journalctl | этот документ + скрипт в репозитории `infra/backup/stratum-backup.sh` |
 
-Старый вариант `stratum-offsite.py` (tar.gz через REST API) оставлен как резервный:
-он не требует rclone. В расписании больше не используется.
+Старый WebDAV-репозиторий `rclone:yandex-disk:stratum-restic` оставлен как есть
+(2 снимка), но в ежедневной схеме не используется.
 
-## Восстановление
+## Проверка
 
-Локально:
+```bash
+# локальные снимки
+sudo env RESTIC_PASSWORD_FILE=/root/.restic-pass \
+  restic -r /opt/backups/restic snapshots --latest 3
 
-```sh
-export RESTIC_PASSWORD_FILE=/root/.restic-pass
-export RESTIC_REPOSITORY=/opt/backups/restic
-restic snapshots
-restic restore latest --target /tmp/restore
+# целостность
+sudo env RESTIC_PASSWORD_FILE=/root/.restic-pass \
+  restic -r /opt/backups/restic check
+
+# архивы на Диске
+sudo python3 /usr/local/bin/stratum-offsite.py   # печатает uploaded/removed
 ```
 
-Снаружи (если сервер потерян):
+Восстановление из архива: скачать `restic-*.tar.gz` с Диска, распаковать,
+`restic -r ./restic restore latest --target /path`.
 
-```sh
-export RCLONE_CONFIG=/root/.config/rclone/rclone.conf   # или настроить заново
-export RESTIC_PASSWORD_FILE=/root/.restic-pass
-export RESTIC_REPOSITORY=rclone:yandex-disk:stratum-restic
-restic snapshots
-restic restore latest --target /tmp/restore
-```
+## Снимки на Hostkey
 
-Пароль restic обязателен: без него архивы бесполезны. Хранить отдельно от сервера.
-
-## Журнал проверок
-
-| Дата | Что | Результат |
-|---|---|---|
-| 2026-11-29 | Восстановление из tar-архива с Диска в `/tmp` | ✅ 141 файл, все стеки, `kuma.db` читается |
-| 2026-11-29 | Перевод на WebDAV-репозиторий | ✅ снапшот 57 МБ, на Диске 2.4 МБ |
+Снимок гипервизора — это «фотография» всего сервера, включая загрузчик и систему.
+Он не заменяет бэкап (данные в момент снимка могут быть несогласованы), но даёт
+быстрый откат, если сервер не поднимается. Делается в панели Hostkey перед
+крупными изменениями; хранится отдельно от наших файлов.

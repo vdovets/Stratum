@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BTC · offlinenet</title>
+    <meta name="description" content="Дашборд биткоина: цена, деривативы, ончейн, клубы и сводка ИИ." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f7931a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%230b0d12' font-family='Arial'%3E%E2%82%BF%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">B</div>
+        <div class="brand-text">
+          <span class="brand-name">OFFLINENET</span>
+          <span class="brand-sub">BTC · research desk</span>
+        </div>
+      </div>
+
+      <div class="price-block">
+        <div class="price-line">
+          <span class="price" id="livePrice">—</span>
+          <span class="chip" id="liveChange">—</span>
+        </div>
+        <div class="price-sub">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="liveStatus">подключение…</span>
+          <span class="sep">·</span>
+          <span id="lastUpdate">обновление…</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="clock" id="clock">--:--:--</div>
+        <button class="icon-btn" id="refreshBtn" title="Обновить данные" aria-label="Обновить данные">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <a class="icon-btn" href="/api/dashboard" target="_blank" rel="noreferrer" title="JSON API" aria-label="JSON API">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M8 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2" stroke-linecap="round" />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="row hero">
+        <article class="card chart-card">
+          <div class="card-head">
+            <div class="card-title">
+              <h2>BTC / USDT</h2>
+              <span class="muted" id="chartRangeLabel">Binance Spot</span>
+            </div>
+            <div class="segmented" id="tfTabs" role="tablist" aria-label="Таймфрейм">
+              <button data-tf="h1" role="tab">1Ч</button>
+              <button data-tf="h4" class="active" role="tab">4Ч</button>
+              <button data-tf="d1" role="tab">1Д</button>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="dot ma20"></i>EMA 20</span>
+            <span><i class="dot ma50"></i>EMA 50</span>
+            <span class="chart-hint">наведите на свечу</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart"></canvas>
+            <div class="chart-tooltip" id="chartTooltip" hidden></div>
+          </div>
+          <div class="chart-stats" id="chartStats"></div>
+        </article>
+
+        <div class="rail">
+          <article class="card gauge-card">
+            <div class="card-head">
+              <div class="card-title"><h2>Страх и жадность</h2><span class="muted">alternative.me</span></div>
+              <span class="chip small" id="fngDelta">—</span>
+            </div>
+            <div class="gauge">
+              <svg viewBox="0 0 220 130" class="gauge-svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#ff4d4d" />
+                    <stop offset="35%" stop-color="#ffa64d" />
+                    <stop offset="62%" stop-color="#f5d442" />
+                    <stop offset="82%" stop-color="#a3d94b" />
+                    <stop offset="100%" stop-color="#35d07f" />
+                  </linearGradient>
+                </defs>
+                <path d="M20 118 A90 90 0 0 1 200 118" fill="none" stroke="#1c212b" stroke-width="16" stroke-linecap="round" />
+                <path d="M20 118 A90 90 0 0 1 200 118" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round" opacity="0.92" />
+                <g id="gaugeNeedle" transform="rotate(-90 110 118)">
+                  <line x1="110" y1="118" x2="110" y2="36" stroke="#e8eaf0" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="110" cy="118" r="7" fill="#0f1218" stroke="#e8eaf0" stroke-width="3" />
+                </g>
+                <text x="20" y="128" class="gauge-min">0</text>
+                <text x="200" y="128" class="gauge-min" text-anchor="end">100</text>
+              </svg>
+              <div class="gauge-value">
+                <span id="fngValue">—</span>
+                <span class="gauge-label" id="fngLabel">—</span>
+              </div>
+            </div>
+            <svg class="spark" id="fngSpark" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="micro muted">динамика 30 дней</div>
+          </article>
+
+          <article class="card deriv-card">
+            <div class="card-head">
+              <div class="card-title"><h2>Деривативы</h2><span class="muted">Binance USDⓈ-M</span></div>
+              <span class="chip small" id="fundingChip">—</span>
+            </div>
+            <div class="kv-grid">
+              <div class="kv">
+                <span class="k">Фандинг / год</span>
+                <span class="v" id="fundingVal">—</span>
+                <span class="s" id="fundingSub">—</span>
+              </div>
+              <div class="kv">
+                <span class="k">Открытый интерес</span>
+                <span class="v" id="oiVal">—</span>
+                <span class="s" id="oiSub">—</span>
+              </div>
+              <div class="kv">
+                <span class="k">Long / Short</span>
+                <span class="v" id="lsrVal">—</span>
+                <span class="s" id="lsrSub">доля аккаунтов</span>
+              </div>
+              <div class="kv">
+                <span class="k">Базис</span>
+                <span class="v" id="basisVal">—</span>
+                <span class="s" id="basisSub">марк к индексу</span>
+              </div>
+            </div>
+            <div class="ls-bar" aria-hidden="true"><span id="lsBarLong"></span></div>
+            <div class="ls-legend"><span id="longPct">—</span><span>лонги</span><span id="shortPct">—</span><span>шорты</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="metrics" id="metrics">
+        <article class="card metric">
+          <span class="metric-k">Диапазон 24ч</span>
+          <span class="metric-v" id="mRange">—</span>
+          <span class="metric-s" id="mRangeSub">—</span>
+        </article>
+        <article class="card metric">
+          <span class="metric-k">Объём 24ч</span>
+          <span class="metric-v" id="mVolume">—</span>
+          <span class="metric-s" id="mVolumeSub">—</span>
+        </article>
+        <article class="card metric">
+          <span class="metric-k">Сделки 24ч</span>
+          <span class="metric-v" id="mTrades">—</span>
+          <span class="metric-s" id="mTradesSub">Binance Spot</span>
+        </article>
+        <article class="card metric">
+          <span class="metric-k">Доминация BTC</span>
+          <span class="metric-v" id="mDominance">—</span>
+          <span class="metric-s" id="mDominanceSub">—</span>
+        </article>
+        <article class="card metric">
+          <span class="metric-k">Волатильность 30д</span>
+          <span class="metric-v" id="mVolatility">—</span>
+          <span class="metric-s">годовая, по дневкам</span>
+        </article>
+        <article class="card metric">
+          <span class="metric-k">ATR (1Д)</span>
+          <span class="metric-v" id="mAtr">—</span>
+          <span class="metric-s" id="mAtrSub">—</span>
+        </article>
+      </section>
+
+      <section class="row three">
+        <article class="card summary-card">
+          <div class="card-head">
+            <div class="card-title"><h2>Сводка</h2><span class="muted" id="summaryMode">правила</span></div>
+            <span class="chip small" id="summaryBias">—</span>
+          </div>
+          <p class="summary-headline" id="summaryHeadline">Собираем данные…</p>
+          <div class="summary-sections" id="summarySections"></div>
+          <div class="watch">
+            <div class="watch-title">За чем следить</div>
+            <ul id="summaryWatch"></ul>
+          </div>
+        </article>
+
+        <article class="card signals-card">
+          <div class="card-head">
+            <div class="card-title"><h2>Клубы и сигналы</h2><span class="muted" id="signalsCount">0</span></div>
+            <span class="chip small" id="signalsBias">—</span>
+          </div>
+          <div class="signals-list" id="signalsList"></div>
+          <div class="empty" id="signalsEmpty">
+            <strong>Пока пусто.</strong>
+            <span>Добавьте публичный канал в <code>TG_CHANNELS</code> или пришлите пост на разбор через API.</span>
+          </div>
+        </article>
+
+        <article class="card news-card">
+          <div class="card-head">
+            <div class="card-title"><h2>Новости</h2><span class="muted">RSS</span></div>
+          </div>
+          <div class="news-list" id="newsList"></div>
+        </article>
+      </section>
+
+      <section class="row three">
+        <article class="card levels-card">
+          <div class="card-head">
+            <div class="card-title"><h2>Уровни и сценарии</h2><span class="muted">1Д / 4Ч</span></div>
+            <span class="chip small" id="rangePosition">—</span>
+          </div>
+          <div class="ladder" id="levelsLadder"></div>
+          <div class="levels-list" id="levelsList"></div>
+          <div class="scenarios" id="scenarios"></div>
+        </article>
+
+        <article class="card onchain-card">
+          <div class="card-head">
+            <div class="card-title"><h2>Ончейн</h2><span class="muted">mempool.space</span></div>
+          </div>
+          <div class="oc-grid">
+            <div class="oc"><span class="k">Высота блока</span><span class="v" id="ocHeight">—</span></div>
+            <div class="oc"><span class="k">Комиссия</span><span class="v" id="ocFee">—</span><span class="s">sat/vB · средняя</span></div>
+            <div class="oc"><span class="k">Мемпул</span><span class="v" id="ocMempool">—</span><span class="s" id="ocMempoolSub">—</span></div>
+            <div class="oc"><span class="k">Хешрейт</span><span class="v" id="ocHashrate">—</span><span class="s">EH/s · 3 дня</span></div>
+          </div>
+          <div class="retarget">
+            <div class="retarget-head"><span>Пересчёт сложности</span><span id="ocDiff">—</span></div>
+            <div class="bar"><span id="ocDiffBar"></span></div>
+            <div class="micro muted" id="ocRetarget">—</div>
+          </div>
+          <div class="oc-note" id="ocNote"></div>
+        </article>
+
+        <article class="card sources-card">
+          <div class="card-head">
+            <div class="card-title"><h2>Источники</h2><span class="muted" id="sourcesSummary">—</span></div>
+          </div>
+          <div class="sources-list" id="sourcesList"></div>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span>BTC · offlinenet.io — сбор и анализ информации. Не является инвестиционной рекомендацией.</span>
+        <span id="footerMeta">—</span>
+      </footer>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
