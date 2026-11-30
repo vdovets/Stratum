@@ -146,3 +146,35 @@ compose внутри своего контейнера, где хостовых 
 - Токен бота — править `secrets/bridge.env`, затем `docker compose -p tgbridge up -d`.
 - Список разрешённых чатов — там же, `ALLOWED_CHATS` через запятую.
 - Новые команды — в `bridge.js`, функция `handleCommand`.
+
+## Токен для клиента (этап 3)
+
+Процесс `dsh web` печатает launch-токен в stdout, токен меняется при каждом старте.
+Сейчас бот берёт его из логов контейнера `dsh` через Portainer (`tail=5000`) и
+перечитывает при ошибке 401 — этого достаточно, но зависит от того, что строка
+запуска ещё в логах.
+
+Целевое состояние — обёртка запуска:
+
+| Файл | Что |
+|---|---|
+| `infra/dsh/web-entrypoint.sh` | запускает `dsh web`, дублирует вывод в `/root/.dsh/web.log` и кладёт tokenized-URL в `/root/.dsh/web-token` (600) |
+| `infra/dsh/docker-compose.yml` | целевой compose стека `dsh`: `entrypoint` обёртки + монтирование файла |
+
+Порядок применения (осознанно: **пересоздание контейнера обрывает текущую сессию агента**):
+
+```sh
+# 1. положить обёртку рядом со стеком
+sudo install -m 755 infra/dsh/web-entrypoint.sh /opt/stacks/dsh/web-entrypoint.sh
+
+# 2. Portainer → Stacks → dsh → вставить infra/dsh/docker-compose.yml → Update the stack
+
+# 3. проверить, что файл появился (не печатать содержимое в чат)
+sudo docker exec dsh sh -c 'test -s /root/.dsh/web-token && echo token-file-ok'
+```
+
+После этого бот начнёт читать токен из файла (`DSH_WEB_TOKEN_FILE`, по умолчанию
+`/root/.dsh/web-token`), а логи останутся запасным источником.
+
+Откат: вернуть прежний `entrypoint` в Portainer (история стека) — бот продолжит
+работать, потому что умеет брать токен из логов.

@@ -1,0 +1,38 @@
+# Стек dsh — агентская среда Stratum (DeepSeek Harness, web-профиль).
+# ЦЕЛЕВОЕ состояние (этап 3): запуск через обёртку, которая кладёт tokenized-URL
+# в /root/.dsh/web-token для тонкого клиента-бота. Применять осознанно:
+# пересоздание этого контейнера обрывает текущую сессию агента.
+services:
+  dsh:
+    image: stratum/dsh:0.2.2-rc.5-pwm
+    container_name: dsh
+    restart: unless-stopped
+    # DSH не принимает 0.0.0.0: слушает только конкретный адрес интерфейса,
+    # поэтому подставляем IP контейнера в момент старта.
+    # Обёртка пишет tokenized-URL в /root/.dsh/web-token (600) и дублирует лог
+    # в /root/.dsh/web.log; stdout остаётся виден в docker logs (tee).
+    entrypoint: ["/usr/local/bin/web-entrypoint.sh"]
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      DSH_HOME: /root/.dsh
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    volumes:
+      - /opt/stacks/dsh/home:/root/.dsh
+      - /srv/stratum/volume:/workspace
+      - /opt/stacks/dsh/secrets:/run/secrets:ro
+      - /opt/stacks/dsh/pwm-config:/root/.config/perplexity-web-mcp
+      - /opt/stacks/dsh/web-entrypoint.sh:/usr/local/bin/web-entrypoint.sh:ro
+    working_dir: /workspace
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true
