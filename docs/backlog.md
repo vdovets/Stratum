@@ -138,3 +138,24 @@
 - [x] Портал-карта на `core.offlinenet.io` (+ раздел «Плагины DSH»)
 - [ ] Доступ к ISPmanager reg.ru с правилами работы
 - [ ] Стеки по задачам: n8n, gate (Authelia), sql (Adminer)
+
+## BTC-проект (2026-11-30)
+
+- [x] Дашборд `btc.offlinenet.io` развёрнут (стек `btc`, Access List, Kuma, cert 13)
+- [x] Разбор HTML #1 (Gemini: дашборд + agentic fund) — `projects/crypto/docs/`
+- [x] Разбор HTML #2 (данные, макро, индикаторы, «свой TradingView») —
+      `review-data-models.md`, `data-sources.md`, `btc-node.md`
+- [x] Тарифы/вебхуки TradingView разобраны — `tradingview-pricing-2026-11.md`
+- [ ] **Модели:** включить OpenRouter/Gemini в профиль `dsh` (env + рестарт),
+      проверить `list_subagent_models`; без рестарта текущая сессия не переключится
+- [ ] **TradingView:** дождаться тарифа; сделать `/api/webhooks/tradingview`
+      (секрет, allowlist 4 IP, быстрый 200, очередь, календарь пересоздания алертов)
+- [ ] **Фаза 1:** Postgres/Timescale + коллектор; глубины 1m 90д / 1h 2г / 1d 10л;
+      агрегаты 1w/1M; UI 1Д/1Н/1М/1Г
+- [ ] **Своя нода:** выбрать железо (N100/Pi5/SFF), купить, поднять; RPC → коллектор
+- [ ] **Макро:** FRED (нефть/ставки/CPI), DeFiLlama (стейблкоины), `DTWEXBGS`
+      с подписью «broad dollar»; решить по DXY/золоту
+- [ ] **Comet/Perplexity:** research inbox (ссылка/текст → выжимка → журнал),
+      без автоматизации браузера и скрапинга
+- [ ] **Субдомены:** `mempool.btc.offlinenet.io` (нода), `api.btc.offlinenet.io`
+      (публичный API) — только после соответствующих фаз

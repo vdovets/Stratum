@@ -12,6 +12,9 @@
 | [market-map.md](market-map.md) | Кто уже делает это на рынке: данные, терминалы, open-source, AI | Когда нужен «а как у других» |
 | [product-plan.md](product-plan.md) | Меню, страницы, навигация, интеграции сигналов, API и монетизация | Когда строим сайт и продукт |
 | [tradingview-pricing-2026-11.md](tradingview-pricing-2026-11.md) | Тарифы TV, вебхуки, лимиты, посредники, полный разбор 132 пунктов | Когда подключаем TradingView |
+| [review-data-models.md](review-data-models.md) | Разбор HTML #2: данные, макро, индикаторы, «свой TradingView» | Когда выбираем источники и модели |
+| [data-sources.md](data-sources.md) | Матрица источников: лимиты, глубина, лицензии, fallback | Перед фазой 1 |
+| [btc-node.md](btc-node.md) | Своя BTC-нода: железо, софт, интеграция | Когда ставим ноду |
 
 ## Коротко
 

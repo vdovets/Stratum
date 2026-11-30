@@ -46,6 +46,7 @@ flowchart TB
 | `api` | чтение БД, агрегаты, SSE | Node 24 | 502 в NPM, Kuma |
 | `ui` | экран, графики | статика + canvas | 502 |
 | `signal ingest` | приём пересланных постов, разбор | Node + бот | очередь, лента пустая |
+| `bitcoin node` | блоки, мемпул, комиссии, RPC | Bitcoin Core + Electrs | fallback на mempool.space |
 | `llm worker` | сводка, извлечение | Node + внешний API | fallback на правила |
 | `rules` | противоречия, алерты | Node | нет алертов, дашборд жив |
 | `db` | хранение | TimescaleDB | всё встаёт, Kuma/health |
@@ -274,6 +275,9 @@ CREATE TABLE eval_cases (
 гибридный поиск с `tsvector` + `vector`.
 
 ## 5. Матрица источников
+
+Каноническая матрица с лимитами и лицензиями — [data-sources.md](data-sources.md).
+Ниже — краткая версия.
 
 | Источник | Данные | Доступ | Лимиты/цена | Надёжность | Фаза |
 |---|---|---|---|---|---|
