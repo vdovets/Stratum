@@ -24,8 +24,19 @@ const TOKEN = cfgBridge.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
 const ALLOWED = (cfgBridge.ALLOWED_CHATS || '').split(',').map(s => s.trim()).filter(Boolean);
 // Разрешённые люди, а не только чаты: в группе может оказаться чужой.
 // По умолчанию — личные chat_id (для лички chat_id = user_id).
-const ALLOWED_USERS = (cfgBridge.ALLOWED_USERS || ALLOWED.filter(id => !id.startsWith('-')).join(','))
-  .split(',').map(s => s.trim()).filter(Boolean);
+// Формат: "id" (владелец) или "id:viewer" (только чтение). Можно через запятую.
+const USER_ROLES = new Map();
+const RAW_USERS = process.env.ALLOWED_USERS || cfgBridge.ALLOWED_USERS || ALLOWED.filter(id => !id.startsWith('-')).join(',');
+for (const entry of RAW_USERS.split(',')) {
+  const [id, role] = entry.trim().split(':');
+  if (id) USER_ROLES.set(id.trim(), (role || 'owner').trim());
+}
+const ALLOWED_USERS = [...USER_ROLES.keys()];
+const VIEWER_COMMANDS = new Set([
+  'help', 'start', 'status', 'server', 'health', 'containers', 'certs', 'queue',
+  'sessions', 'logs', 'plugins', 'files', 'backup', 'link', 'usage', 'goal', 'deploy',
+]);
+const roleOf = (userId) => USER_ROLES.get(String(userId)) || null;
 const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
 const DEEPSEEK_API_KEY = cfgDeepseek.DEEPSEEK_API_KEY || process.env.DEEPSEEK_API_KEY || '';
 const OPS_URL = cfgBridge.OPS_URL || '';
@@ -477,6 +488,64 @@ async function statusText() {
   return lines.join('\n');
 }
 
+// --- напоминания ----------------------------------------------------------
+
+function parseWhen(spec) {
+  const now = Date.now();
+  const rel = /^(\d+)([mhd])$/i.exec(spec);
+  if (rel) {
+    const n = Number(rel[1]);
+    const unit = { m: 60000, h: 3600000, d: 86400000 }[rel[2].toLowerCase()];
+    return now + n * unit;
+  }
+  const hm = /^(\d{1,2}):(\d{2})$/.exec(spec);
+  if (hm) {
+    const d0 = new Date();
+    d0.setHours(Number(hm[1]), Number(hm[2]), 0, 0);
+    if (d0.getTime() <= now) d0.setDate(d0.getDate() + 1);
+    return d0.getTime();
+  }
+  const abs = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$/.exec(spec);
+  if (abs) {
+    const d0 = new Date(Number(abs[1]), Number(abs[2]) - 1, Number(abs[3]), Number(abs[4]), Number(abs[5]), 0, 0);
+    return d0.getTime();
+  }
+  return 0;
+}
+
+function addReminder(chatId, threadId, spec, text) {
+  const at = parseWhen(spec);
+  if (!at) return { error: 'Не понял время. Форматы: 10m, 2h, 1d, 18:30, 2026-12-01 09:00' };
+  state.reminders = state.reminders || [];
+  const id = Math.random().toString(36).slice(2, 6);
+  state.reminders.push({ id, chatId, threadId: threadId || 0, at, text: text.slice(0, 300) });
+  save();
+  const when = new Date(at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return { text: `⏰ Напомню ${when} (id ${id})` };
+}
+
+function listReminders(chatId) {
+  const all = (state.reminders || []).filter((r) => String(r.chatId) === String(chatId));
+  if (!all.length) return 'Напоминаний нет.';
+  return ['⏰ Напоминания:', ...all.sort((a, b) => a.at - b.at).map((r) => {
+    const when = new Date(r.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return `• ${when} — ${r.text.slice(0, 60)} (id ${r.id})`;
+  })].join('\n');
+}
+
+function startReminderLoop() {
+  setInterval(async () => {
+    const due = (state.reminders || []).filter((r) => r.at <= Date.now());
+    if (!due.length) return;
+    state.reminders = (state.reminders || []).filter((r) => r.at > Date.now());
+    save();
+    for (const r of due) {
+      try { await send(r.chatId, r.threadId, `⏰ Напоминание: ${r.text}`, false); }
+      catch (e) { console.error('reminder:', e.message); }
+    }
+  }, 20000);
+}
+
 // --- информационные экраны ------------------------------------------------
 
 async function serverText() {
@@ -643,6 +712,21 @@ async function certsText() {
   return ['🔐 Сертификаты (дней до истечения)', ...rows].join('\n');
 }
 
+async function alertsText() {
+  const page = await (await fetch('https://status.offlinenet.io/api/status-page/stratum', { signal: AbortSignal.timeout(10000) })).json();
+  const names = new Map();
+  for (const g of page.publicGroupList || []) for (const m of g.monitorList || []) names.set(String(m.id), m.name);
+  const hb = await (await fetch('https://status.offlinenet.io/api/status-page/heartbeat/stratum', { signal: AbortSignal.timeout(10000) })).json();
+  const rows = [];
+  for (const [id, list] of Object.entries(hb.heartbeatList || {})) {
+    const last = list[list.length - 1];
+    if (!last) continue;
+    if (last.status !== 1) rows.push(`• 🔴 ${names.get(id) || id} — ${last.status === 2 ? 'проверяется' : 'недоступен'}`);
+  }
+  if (!rows.length) return `✅ Все мониторы в порядке (${names.size}).`;
+  return '🔔 Проблемные мониторы:\n' + rows.join('\n');
+}
+
 async function queueText(sessionId) {
   if (!sessionId) return 'В этой теме ещё нет сессии.';
   const api = await getApi();
@@ -734,6 +818,9 @@ function helpText() {
     '/backup — бэкапы restic',
     '/logs <контейнер> — последние строки логов',
     '/certs — сроки сертификатов',
+    '/alerts — проблемные мониторы',
+    '/remind <когда> <что> — напоминание (10m, 2h, 18:30)',
+    '/reminders · /forget <id> — список и удаление',
     '/restart <контейнер> · /update <стек> — с подтверждением',
     '/deploy — Portainer',
     '',
@@ -765,7 +852,11 @@ function human(ms) {
   return s < 60 ? `${s} с` : `${Math.floor(s / 60)} мин ${s % 60} с`;
 }
 
-async function handleCommand(cmd, arg, chatId, threadId) {
+async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
+  const name = String(cmd).replace(/^\//, '');
+  if (role !== 'owner' && !VIEWER_COMMANDS.has(name)) {
+    return send(chatId, threadId, 'Ваша роль — только чтение: команда недоступна.', true);
+  }
   if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
   if (cmd === '/link') return send(chatId, threadId, `Mini app: ${MINIAPP}`, true);
   if (cmd === '/status') return send(chatId, threadId, await statusText(), true);
@@ -873,6 +964,23 @@ async function handleCommand(cmd, arg, chatId, threadId) {
     if (!parts.length) return send(chatId, threadId, 'Формат: /logs <контейнер> [строк]', true);
     try { return send(chatId, threadId, await logsText(parts[0], parts[1]), true); }
     catch (e) { return send(chatId, threadId, 'Не смог прочитать логи: ' + e.message, true); }
+  }
+  if (cmd === '/alerts') {
+    try { return send(chatId, threadId, await alertsText(), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог прочитать мониторы: ' + e.message, true); }
+  }
+  if (cmd === '/remind') {
+    const m = /^(\S+)\s+([\s\S]+)$/.exec((arg || '').trim());
+    if (!m) return send(chatId, threadId, 'Формат: /remind <когда> <что>\nНапример: /remind 30m проверить бэкап', true);
+    const r = addReminder(chatId, threadId, m[1], m[2]);
+    return send(chatId, threadId, r.error || r.text, true);
+  }
+  if (cmd === '/reminders') return send(chatId, threadId, listReminders(chatId), true);
+  if (cmd === '/forget') {
+    const id = (arg || '').trim();
+    state.reminders = (state.reminders || []).filter((r) => r.id !== id);
+    save();
+    return send(chatId, threadId, id ? `Убрал напоминание ${id}.` : 'Формат: /forget <id>', true);
   }
   if (cmd === '/certs') {
     try { return send(chatId, threadId, await certsText(), true); }
@@ -1158,6 +1266,9 @@ async function handleCallback(cb) {
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
   if (String(cb.data || '').startsWith('act:')) {
+    if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') {
+      return send(chatId, threadId, 'Действия доступны только владельцу.', true);
+    }
     const [, action, target] = String(cb.data).split(':');
     try {
       await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } });
@@ -1171,7 +1282,7 @@ async function handleCallback(cb) {
     }
   }
   if (String(cb.data || '').startsWith('h:')) {
-    return handleCommand('/' + String(cb.data).slice(2), '', chatId, threadId);
+    return handleCommand('/' + String(cb.data).slice(2), '', chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
   }
   if (String(cb.data || '').startsWith('qa:')) {
     const key = `${chatId}:${threadId}`;
@@ -1223,9 +1334,13 @@ async function handleMessage(msg) {
   const text = (msg.text || msg.caption || '').trim();
   if (!text) return;
 
+  const role = roleOf(msg.from && msg.from.id) || 'owner';
   if (text.startsWith('/')) {
     const [cmd, ...rest] = text.split(/\s+/);
-    return handleCommand(cmd.toLowerCase().split('@')[0], rest.join(' '), chatId, threadId);
+    return handleCommand(cmd.toLowerCase().split('@')[0], rest.join(' '), chatId, threadId, role);
+  }
+  if (role !== 'owner') {
+    return send(chatId, threadId, 'Ваша роль — только чтение: задачи агенту недоступны.', true);
   }
   // Если агент ждёт ответа на свой вопрос — текст считается ответом, а не новой задачей.
   const pendingKey = `${chatId}:${threadId || 0}`;
@@ -1317,6 +1432,9 @@ const BOT_COMMANDS = [
   ['goal', 'Цель текущей сессии'],
   ['plugins', 'Что установлено в DSH'],
   ['certs', 'Сроки сертификатов'],
+  ['alerts', 'Проблемные мониторы Kuma'],
+  ['remind', 'Напоминание: /remind 30m текст'],
+  ['reminders', 'Список напоминаний'],
   ['queue', 'Что выполняется и что в очереди'],
   ['logs', 'Логи контейнера'],
   ['export', 'Сохранить сессию файлом'],
@@ -1375,6 +1493,7 @@ process.on('uncaughtException', (err) => {
 
 // BRIDGE_NO_START=1 — не поднимать поллер (для тестов транспорта).
 setBotCommands();
+startReminderLoop();
 
 if (process.env.BRIDGE_NO_START === '1') {
   module.exports = { execute, handleMessage, handleCallback, handleCommand, state, runViaApi, runAgent, apiStops, answerPendingQuestion };
