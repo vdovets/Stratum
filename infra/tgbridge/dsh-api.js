@@ -89,7 +89,7 @@ function createDshApi({ baseUrl, cookie, timeoutMs = DEFAULT_TIMEOUT }) {
    * Потоковый вызов. onFrame получает каждый кадр 'item'.
    * Возвращает promис, который завершается на 'end' или бросает на 'error'.
    */
-  function stream(endpoint, args, { onFrame, onReady, signal } = {}) {
+  function stream(endpoint, args, { onFrame, onReady, signal, timeoutMs: streamTimeoutMs } = {}) {
     return new Promise((resolve, reject) => {
       const streamId = `s${++rpcSeq}`;
       const ws = new WebSocket(muxUrl(base), { headers: { cookie } });
@@ -100,7 +100,7 @@ function createDshApi({ baseUrl, cookie, timeoutMs = DEFAULT_TIMEOUT }) {
         try { ws.close(); } catch {}
         fn(value);
       };
-      const timer = setTimeout(() => finish(reject, new Error(`${endpoint}: таймаут потока`)), timeoutMs);
+      const timer = setTimeout(() => finish(reject, new Error(`${endpoint}: таймаут потока`)), streamTimeoutMs || timeoutMs);
       if (signal) {
         if (signal.aborted) return finish(reject, new Error('aborted'));
         signal.addEventListener('abort', () => {
@@ -159,11 +159,14 @@ function createDshApi({ baseUrl, cookie, timeoutMs = DEFAULT_TIMEOUT }) {
   const follow = (address, onFrame, options = {}) =>
     stream('session/follow', { request: { address, ...(options.request || {}) } }, { ...options, onFrame });
   const events = (request, options = {}) => call('session/events', { request });
+  // Ответ на ask_user_question: { answers: [{ id, selected: [], custom? }] }
+  const answerQuestion = (sessionId, callId, answer) =>
+    call('userQuestions/answer', { agentId: sessionId, callId, answer });
 
   return {
     baseUrl: base,
     call, stream,
-    listSessions, state, createSession, cancel, rename, prompt, follow, events,
+    listSessions, state, createSession, cancel, rename, prompt, follow, events, answerQuestion,
     address: (sessionId) => ({ kind: 'session', sessionId }),
   };
 }

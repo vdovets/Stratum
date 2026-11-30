@@ -30,7 +30,7 @@ const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
 const DEEPSEEK_API_KEY = cfgDeepseek.DEEPSEEK_API_KEY || process.env.DEEPSEEK_API_KEY || '';
 const OPS_URL = cfgBridge.OPS_URL || '';
 const OPS_TOKEN = cfgBridge.OPS_TOKEN || '';
-const STATE_FILE = '/data/state.json';
+const STATE_FILE = process.env.BRIDGE_STATE_FILE || '/data/state.json';
 const WORKDIR = '/workspace';
 const API = `https://api.telegram.org/bot${TOKEN}`;
 const MAX_PARALLEL = 2;
@@ -190,6 +190,7 @@ function allSessions() {
 let apiClient = null;
 let apiBaseCache = { base: '', at: 0 };
 const apiStops = new Map();   // key -> async () => void (отмена хода через API)
+const apiAnswers = new Map(); // key -> async (text) => void (ответ на вопрос агента)
 
 // Контейнер dsh виден по имени в proxy_net, но Host-фенс принимает только свой
 // bind-IP, поэтому имя резолвим в IP и ходим по IP.
@@ -249,7 +250,7 @@ async function getApi(force = false) {
  * Один ход через API: подписка на события сессии → prompt → ожидание turn/end.
  * Отвечает { sid, text, error }. Прогресс отдаётся в onProgress(текст).
  */
-function runViaApi(text, sessionId, key, onProgress) {
+function runViaApi(text, sessionId, key, onProgress, onQuestion) {
   return new Promise(async (resolve) => {
     let sid = sessionId;
     let committed = '';      // текст из завершённых assistant/message
@@ -275,10 +276,22 @@ function runViaApi(text, sessionId, key, onProgress) {
       if (key) apiStops.set(key, async () => {
         try { await api.cancel(sid); } catch (e) { console.error('api cancel:', e.message); }
       });
+      // Ответ на вопрос агента: отпускаем заблокированный ход и продолжаем новой
+      // репликой. userQuestions/answer для внешнего клиента возвращает false,
+      // поэтому используем проверенный обход (см. ночной отчёт).
+      let answering = false;
+      if (key) apiAnswers.set(key, async (answerText) => {
+        answering = true;
+        try { await api.cancel(sid); } catch (e) { console.error('api answer cancel:', e.message); }
+        await new Promise((r) => setTimeout(r, 1500));
+        await sendPrompt(sid, `Ответ на твой вопрос: ${answerText}. Продолжай выполнение.`);
+      });
 
       const controller = new AbortController();
       followRef = controller;
 
+      // follow живёт весь ход: свой таймаут с запасом, и сразу с обработчиком,
+      // иначе reject до await убивает процесс (см. инцидент 2026-11-30 утро).
       const followPromise = api.follow(api.address(sid), (frame) => {
         if (!frame || typeof frame !== 'object') return;
         if (frame.type === 'snapshot') { baseline = frame.cursor || 0; return; }
@@ -293,20 +306,34 @@ function runViaApi(text, sessionId, key, onProgress) {
         if (frame.type !== 'event') return;
         const ev = frame.event || {};
         if ((ev.seq || 0) <= baseline) return;
+        if (ev.type === 'tool/call' && ev.data && ev.data.name === 'ask_user_question') {
+          try {
+            const parsed = typeof ev.data.arguments === 'string' ? JSON.parse(ev.data.arguments) : ev.data.arguments;
+            if (onQuestion && parsed && Array.isArray(parsed.questions) && parsed.questions.length) {
+              onQuestion({ callId: ev.data.callId, questions: parsed.questions }, sid);
+            }
+          } catch (err) { console.error('question parse:', err.message); }
+        }
         if (ev.type === 'assistant/message') {
           const part = messageText(ev.data);
           if (part) { committed += part; live = ''; if (onProgress) onProgress(committed); }
         } else if (ev.type === 'turn/end') {
-          finished = true;
+          if (answering) { answering = false; } else { finished = true; }
         }
-      }, { onReady: () => {}, signal: controller.signal });
+      }, {
+        onReady: () => {},
+        signal: controller.signal,
+        timeoutMs: API_TURN_TIMEOUT_MS + 120000,
+      }).catch((e) => {
+        if (!finished) console.error('api: поток прервался:', e.message);
+      });
 
       // Подписка открыта (snapshot уже пришёл) — можно отправлять задачу.
       await new Promise((r) => setTimeout(r, 150));
-      const sendPrompt = (target) => api.prompt({
+      const sendPrompt = (target, body = text) => api.prompt({
         sessionId: target,
         requestId: `tg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        text,
+        text: body,
         clientTimeZone: 'Europe/Moscow',
       });
       try {
@@ -327,13 +354,13 @@ function runViaApi(text, sessionId, key, onProgress) {
       }
 
       try { controller.abort(); } catch {}
-      await followPromise.catch(() => {});
+      await followPromise.catch(() => {});   // уже с catch, но ждём завершения
     } catch (e) {
       error = error || e.message;
       if (/401|unauthorized/i.test(String(e.message))) { try { await getApi(true); } catch {} }
     } finally {
       clearTimeout(timer);
-      if (key) apiStops.delete(key);
+      if (key) { apiStops.delete(key); apiAnswers.delete(key); }
     }
 
     const answer = (committed || live || '').trim();
@@ -621,7 +648,13 @@ async function execute(chatId, threadId, text) {
   const placeholderId = placeholder.ok ? placeholder.result.message_id : null;
 
   const known = state.threads[key];
+  // Отметка «в работе»: если бот перезапустится, он скажет об этом в тему,
+  // а не потеряет сообщение молча.
+  state.inflight = state.inflight || {};
+  state.inflight[key] = String(text).slice(0, 200);
+  save();
   let lastEdit = 0, shown = '';
+  const clearInflight = () => { if (state.inflight && state.inflight[key]) { delete state.inflight[key]; save(); } };
   const onProgress = (streamed) => {
     if (!placeholderId) return;
     const now = Date.now();
@@ -630,6 +663,28 @@ async function execute(chatId, threadId, text) {
     if (!body || body === shown) return;
     shown = body; lastEdit = now;
     tg('editMessageText', { chat_id: chatId, message_id: placeholderId, text: body, disable_web_page_preview: true });
+  };
+
+  const onQuestion = async ({ callId, questions }, sid) => {
+    state.pendingQuestion = state.pendingQuestion || {};
+    state.pendingQuestion[key] = { sessionId: sid, callId, questions };
+    save();
+    const q = questions[0] || {};
+    const lines = [];
+    if (q.header) lines.push('❓ ' + q.header);
+    if (q.question) lines.push(q.question);
+    if (questions.length > 1) lines.push('(вопросов: ' + questions.length + ' — отвечу по первому, остальные пропущу)');
+    const buttons = (q.options || []).slice(0, 8).map((o, idx) => ([{
+      text: String(o.label || ('вариант ' + (idx + 1))).slice(0, 60),
+      callback_data: 'qa:' + idx,
+    }]));
+    buttons.push([{ text: '⏭ Пропустить', callback_data: 'qa:skip' }]);
+    await tg('sendMessage', {
+      chat_id: chatId, message_thread_id: threadId || undefined,
+      text: (lines.join('\n\n') || '❓ Вопрос') + '\n\nМожно выбрать кнопкой или ответить текстом.',
+      reply_markup: { inline_keyboard: buttons },
+      disable_web_page_preview: true,
+    });
   };
 
   let res;
@@ -641,7 +696,7 @@ async function execute(chatId, threadId, text) {
     }
   } else {
     try {
-      res = await runViaApi(text, known && known.sessionId, key, onProgress);
+      res = await runViaApi(text, known && known.sessionId, key, onProgress, onQuestion);
     } catch (e) {
       console.error('api: сбой транспорта, откат на headless:', e.message);
       res = await runAgent(text, null, key, onProgress);
@@ -687,9 +742,48 @@ async function execute(chatId, threadId, text) {
   if (!edited) await send(chatId, threadId, parts[0]);
   for (const part of parts.slice(1)) await send(chatId, threadId, part);
   await tg('sendMessage', { chat_id: chatId, message_thread_id: threadId || undefined, text: 'Ещё что-нибудь?', reply_markup: keyboard(chatId) });
+  if (state.pendingQuestion && state.pendingQuestion[key]) { delete state.pendingQuestion[key]; save(); }
+  clearInflight();
 
   const next = queue.shift();
   if (next) execute(next.chatId, next.threadId, next.text);
+}
+
+/** Ответить на висящий вопрос агента (кнопка или текст). */
+async function answerPendingQuestion(key, chatId, threadId, answer) {
+  const pending = state.pendingQuestion && state.pendingQuestion[key];
+  if (!pending) return false;
+  const first = (pending.questions && pending.questions[0]) || {};
+  const answers = [{ id: first.id, selected: answer.selected || [] }];
+  if (answer.custom) answers[0].custom = answer.custom;
+  for (const extra of (pending.questions || []).slice(1)) answers.push({ id: extra.id, selected: [] });
+  const live = apiAnswers.get(key);
+  if (live) {
+    const text = answer.custom || (answer.selected && answer.selected.length ? answer.selected.join(', ') : 'пропустить');
+    delete state.pendingQuestion[key];
+    save();
+    try {
+      await live(text);
+      await send(chatId, threadId, `✅ Ответ отправлен: ${text}`, false);
+    } catch (e) {
+      console.error('answer live:', e.message);
+      await send(chatId, threadId, 'Не смог передать ответ: ' + e.message, false);
+    }
+    return true;
+  }
+  try {
+    const api = await getApi();
+    const ok = await api.answerQuestion(pending.sessionId, pending.callId, { answers });
+    delete state.pendingQuestion[key];
+    save();
+    const what = answer.custom ? answer.custom : (answer.selected && answer.selected.length ? answer.selected.join(', ') : 'пропуск');
+    await send(chatId, threadId, ok ? `✅ Ответ отправлен: ${what}` : '⚠️ Вопрос уже неактуален.', false);
+    return true;
+  } catch (e) {
+    console.error('answer question:', e.message);
+    await send(chatId, threadId, 'Не смог отправить ответ: ' + e.message, false);
+    return true;
+  }
 }
 
 async function handleCallback(cb) {
@@ -702,6 +796,17 @@ async function handleCallback(cb) {
   }
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (String(cb.data || '').startsWith('qa:')) {
+    const key = `${chatId}:${threadId}`;
+    const pending = state.pendingQuestion && state.pendingQuestion[key];
+    const q = pending && pending.questions && pending.questions[0];
+    const val = String(cb.data).slice(3);
+    if (!pending || !q) return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Вопрос уже неактуален' });
+    if (val === 'skip') return answerPendingQuestion(key, chatId, threadId, { selected: [] });
+    const idx = Number(val);
+    const label = q.options && q.options[idx] && q.options[idx].label;
+    return answerPendingQuestion(key, chatId, threadId, { selected: label ? [label] : [] });
+  }
   if (cb.data === 'status') return send(chatId, threadId, await statusText(), true);
   if (cb.data === 'logs') return send(chatId, threadId, 'Логи: https://core.offlinenet.io', true);
   if (cb.data === 'stop') {
@@ -744,6 +849,12 @@ async function handleMessage(msg) {
   if (text.startsWith('/')) {
     const [cmd, ...rest] = text.split(/\s+/);
     return handleCommand(cmd.toLowerCase().split('@')[0], rest.join(' '), chatId, threadId);
+  }
+  // Если агент ждёт ответа на свой вопрос — текст считается ответом, а не новой задачей.
+  const pendingKey = `${chatId}:${threadId || 0}`;
+  if (state.pendingQuestion && state.pendingQuestion[pendingKey]) {
+    await answerPendingQuestion(pendingKey, chatId, threadId, { selected: [], custom: text });
+    return;
   }
   return schedule(chatId, threadId, text, msg);
 }
@@ -805,9 +916,31 @@ async function poll() {
 }
 
 console.log('tgbridge: started, allowed:', ALLOWED.join(','), 'users:', ALLOWED_USERS.join(','), 'parallel:', MAX_PARALLEL, 'transport:', TRANSPORT);
+// Если предыдущий процесс упал посреди задачи — сказать об этом в тему.
+(async () => {
+  const inflight = state.inflight || {};
+  for (const [key, text] of Object.entries(inflight)) {
+    const [chatId, threadId] = key.split(':');
+    try {
+      await send(Number(chatId), Number(threadId) || 0,
+        `⚠️ Бот перезапускался во время задачи «${String(text).slice(0, 120)}». Если ответа не было — повторите.`, false);
+    } catch (e) { console.error('inflight notice:', e.message); }
+  }
+  if (Object.keys(inflight).length) { state.inflight = {}; save(); }
+})();
+
+// Любая необработанная ошибка логируется и не убивает бота:
+// один сбой потока не должен останавливать все темы.
+process.on('unhandledRejection', (err) => {
+  console.error('unhandledRejection:', err && err.stack ? err.stack.split('\n')[0] : err);
+});
+process.on('uncaughtException', (err) => {
+  console.error('uncaughtException:', err && err.message ? err.message : err);
+});
+
 // BRIDGE_NO_START=1 — не поднимать поллер (для тестов транспорта).
 if (process.env.BRIDGE_NO_START === '1') {
-  module.exports = { execute, handleMessage, handleCommand, state, runViaApi, runAgent, apiStops };
+  module.exports = { execute, handleMessage, handleCallback, handleCommand, state, runViaApi, runAgent, apiStops, answerPendingQuestion };
 } else {
   startAlertServer();
   poll();
