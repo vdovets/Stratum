@@ -808,6 +808,26 @@ async function certsText() {
 }
 
 // Сессии, для которых ещё нет темы в этом чате.
+// Архивные сессии не должны получать темы: их снимают с полки осознанно.
+async function archivedSessionIds() {
+  const api = await getApi();
+  let ids = [];
+  const ac = new AbortController();
+  try {
+    await api.stream('workspace/follow', { request: {} }, {
+      timeoutMs: 5000,
+      signal: ac.signal,
+      onFrame: (f) => {
+        if (f && f.type === 'baseline') {
+          ids = (f.value && f.value.archivedSessionIds) || [];
+          try { ac.abort(); } catch {}
+        }
+      },
+    });
+  } catch (e) { console.error('archive list:', e.message); }
+  return new Set(ids);
+}
+
 async function unmappedSessions(chatId, limit = 10) {
   const api = await getApi();
   const list = await api.listSessions();
@@ -815,8 +835,9 @@ async function unmappedSessions(chatId, limit = 10) {
   for (const [k, v] of Object.entries(state.threads || {})) {
     if (k.startsWith(String(chatId) + ':') && v && v.sessionId) bound.add(v.sessionId);
   }
+  const archived = await archivedSessionIds();
   return (list.items || [])
-    .filter((s) => !bound.has(s.sessionId))
+    .filter((s) => !bound.has(s.sessionId) && !archived.has(s.sessionId))
     .map((s) => ({
       sessionId: s.sessionId,
       title: String((s.projections && s.projections.values && s.projections.values.title) || '').trim(),
