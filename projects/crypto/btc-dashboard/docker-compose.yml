@@ -1,7 +1,7 @@
 # Стек для Portainer. Файл — черновик, деплой только после подтверждения владельца.
 services:
   btc-dashboard:
-    image: stratum/btc-dashboard:0.2.0
+    image: stratum/btc-dashboard:0.2.1
     build: .
     container_name: btc-dashboard
     restart: unless-stopped

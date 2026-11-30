@@ -1,6 +1,6 @@
 # Инвентарь
 
-Обновлено: 2026-11-29.
+Обновлено: 2026-11-30.
 
 ## Сервер
 
@@ -26,6 +26,7 @@
 | `core.offlinenet.io` | reg.ru | Dozzle (логи) |
 | `code.offlinenet.io` | reg.ru | VS Code Server |
 | `searxng.offlinenet.io` | reg.ru | свой метапоиск (SearXNG), Access List |
+| `btc.offlinenet.io` | reg.ru | BTC-дашборд, Access List `Stratum_admin` (2026-11-30) |
 | `stratum.is` | Orangewebsite (A → 82.23.177.216 с 2026-11-30) | парадный домен: заглушка на сервере, HTTPS; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
 | `stratumuniverse.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
 | `stratumworld.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
@@ -47,6 +48,7 @@
 | `beszel` | beszel, beszel-agent | beszel:0.21.2 | — |
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
 | `stub` | stub | nginx:1.27-alpine | — |
+| `btc` | btc-dashboard | stratum/btc-dashboard:0.2.1 (локальная сборка) | `/opt/stacks/btc/data` |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
 
 ## Почта
@@ -77,9 +79,10 @@
 | Stub | `stratum.is` | заглушка основного домена |
 
 
-Uptime Kuma, 13 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
+Uptime Kuma, 14 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
 Beszel, DSH (ждёт 401), SSH (порт 2222), Stub `stratum.is`, Telegram bot
-(`http://tgbridge:8098/health`), SearXNG (`https://searxng.offlinenet.io`, ждёт 401).
+(`http://tgbridge:8098/health`), SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
+BTC dashboard (`https://btc.offlinenet.io`, ждёт 401).
 У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):
 алерт уходит за три недели до окончания сертификата в Telegram (личка и тема «Алерты») и на email.
 Статус-страница `status.offlinenet.io/status/stratum` — группа «Сервисы» (опубликована).
@@ -99,6 +102,7 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | 8 | beszel.offlinenet.io | 2027-02-27 |
 | 9 | logs.offlinenet.io | 2027-02-27 |
 | 10 | stratum.is, www.stratum.is | 2027-02-27 |
+| 13 | btc.offlinenet.io | 2027-02-28 |
 
 ## Бэкапы
 

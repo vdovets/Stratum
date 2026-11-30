@@ -1,7 +1,8 @@
 # Техническая карта BTC-проекта
 
 - Дата: 2026-11-30
-- Статус: **черновик контура**, не инструкция к деплою.
+- Статус: **развёрнуто 2026-11-30** (стек `btc`, хост NPM `btc.offlinenet.io`,
+  сертификат 13, монитор Kuma 15). Дальше — фазы 1+.
 - Основание: [roadmap.md](roadmap.md), [review-gemini.md](review-gemini.md),
   [research.md](research.md).
 - Принцип: минимум компонентов, максимум проверяемости; исполнение — отдельно и позже.
@@ -364,10 +365,10 @@ signal → deterministic risk gate → order intent → adapter (paper/live) →
 
 | Сервис | Образ | Память | Сеть | Том |
 |---|---|---|---|---|
-| `db` | `timescale/timescaledb:2.31.2-pg17` | 1–2 ГБ | `btc_internal` | `/srv/btc/pgdata` |
-| `api` | `stratum/btc-dashboard:0.2.0` | 256 МБ | `btc_internal`, `proxy_net` | — |
-| `collector` | `stratum/btc-collector:0.1.0` | 256 МБ | `btc_internal` | — |
-| `signal` | тот же образ | 128 МБ | `btc_internal`, `proxy_net` | — |
+| `db` (фаза 1) | `timescale/timescaledb:2.31.2-pg17` | 1–2 ГБ | `btc_internal` | `/srv/btc/pgdata` |
+| `api` | `stratum/btc-dashboard:0.2.1` | 256 МБ | `proxy_net` | `/opt/stacks/btc/data` |
+| `collector` (фаза 1) | `stratum/btc-collector:0.1.0` | 256 МБ | `btc_internal` | — |
+| `signal` (фаза 2) | тот же образ | 128 МБ | `btc_internal`, `proxy_net` | — |
 
 - наружу — только NPM;
 - `restart: unless-stopped`, логи 10 МБ × 3, `no-new-privileges`;
