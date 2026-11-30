@@ -34,7 +34,7 @@ tgbridge (тонкий клиент, один поллер)     — /opt/stacks/
 |---|---|---|---|
 | `BRIDGE_TRANSPORT` | `secrets/bridge.env` или env | `api` | `api` — тонкий клиент, `headless` — старый режим (свой процесс) |
 | `DSH_API_BASE` | там же | авто | адрес API; по умолчанию имя `dsh` резолвится в IP и ходим на `http://<ip>:3080` (Host-фенс принимает только bind-IP) |
-| `DSH_WEB_TOKEN_FILE` | там же | `/root/.dsh/web-token` | файл с launch-токеном (появится на этапе 3; пока токен берётся из логов контейнера `dsh` через Portainer API) |
+| `DSH_WEB_TOKEN_FILE` | там же | `/root/.dsh/web-token` | файл с launch-токеном, если он есть; иначе токен берётся из логов контейнера `dsh` **с момента его старта** (Docker `since`, ~12 КБ, ротация не мешает) |
 | `API_TURN_TIMEOUT_MS` | там же | 30 мин | предел ожидания хода агента |
 
 Если API недоступен, бот отвечает через `headless` и помечает это в ответе.
@@ -178,6 +178,17 @@ sudo docker exec dsh sh -c 'test -s /root/.dsh/web-token && echo token-file-ok'
 
 Откат: вернуть прежний `entrypoint` в Portainer (история стека) — бот продолжит
 работать, потому что умеет брать токен из логов.
+
+## Здоровье моста
+
+`GET http://tgbridge:8098/health` (внутри `proxy_net`) отдаёт JSON:
+
+```json
+{"ok":true,"transport":"api","apiBase":"http://172.20.0.8:3080","uptimeSec":11,"active":0,"parallelLimit":2}
+```
+
+Этого достаточно для HTTP-монитора Kuma: URL `http://tgbridge:8098/health`, ожидаемый код 200,
+интервал 60 с. Если `transport` стал `headless` или монитор красный — смотреть логи контейнера.
 
 ## Вопросы агента (`ask_user_question`)
 

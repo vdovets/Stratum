@@ -210,14 +210,23 @@ function readTokenFromFile(file) {
   } catch { return ''; }
 }
 
-// Пока обёртки запуска нет, токен можно достать из логов контейнера dsh
-// через Portainer. После этапа 3 обёртка будет писать его в файл.
+// Токен берём из логов контейнера dsh, но не из «хвоста», а с момента его
+// старта: строка запуска всегда в начале, а хвост может уехать при ротации.
 async function readTokenFromContainerLogs() {
+  const base = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh';
   try {
     const pt = fs.readFileSync(PORTAINER_TOKEN_FILE, 'utf8').trim();
-    const url = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=5000';
-    const res = await fetch(url, { headers: { 'X-API-Key': pt }, signal: AbortSignal.timeout(15000) });
+    const headers = { 'X-API-Key': pt };
+    let since = 0;
+    try {
+      const inspect = await (await fetch(`${base}/json`, { headers, signal: AbortSignal.timeout(15000) })).json();
+      const startedAt = inspect && inspect.State && inspect.State.StartedAt;
+      if (startedAt) since = Math.floor(Date.parse(startedAt) / 1000);
+    } catch (e) { console.error('api: inspect недоступен:', e.message); }
+    const query = since ? `stdout=1&stderr=1&since=${since}&tail=all` : 'stdout=1&stderr=1&tail=5000';
+    const res = await fetch(`${base}/logs?${query}`, { headers, signal: AbortSignal.timeout(20000) });
     const text = (await res.text()).replace(/\u0000/g, '');
+    console.log('api: логи dsh прочитаны ' + (since ? '(since старта)' : '(хвост 5000)') + ', байт: ' + text.length);
     const matches = [...text.matchAll(/token=([A-Za-z0-9_-]{8,})/g)];
     return matches.length ? matches[matches.length - 1][1] : '';
   } catch (e) {
@@ -895,6 +904,18 @@ async function postAlert(text) {
 
 function startAlertServer() {
   const server = http.createServer((req, res) => {
+    if (req.method === 'GET' && req.url.startsWith('/health')) {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({
+        ok: true,
+        transport: TRANSPORT,
+        apiBase: apiBaseCache.base || null,
+        uptimeSec: Math.round(process.uptime()),
+        active,
+        parallelLimit: MAX_PARALLEL,
+      }));
+      return;
+    }
     if (req.method !== 'POST' || !req.url.startsWith('/alert')) { res.writeHead(404); return res.end(); }
     if (ALERT_TOKEN && req.headers['x-alert-token'] !== ALERT_TOKEN) { res.writeHead(403); return res.end(); }
     let body = '';

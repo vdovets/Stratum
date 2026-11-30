@@ -9,24 +9,36 @@
 #   3. как только в логе появилась строка запуска — кладёт URL с токеном
 #      в /root/.dsh/web-token (права 600).
 #
-# Применение: см. docs/telegram-bridge.md, раздел «Токен для клиента».
+# Принцип: обёртка не должна мешать агенту подняться. Любая её ошибка логируется,
+# но dsh всё равно запускается; если токен не появился — бот возьмёт его из логов.
+#
+# Применение и откат: docs/telegram-bridge.md, раздел «Токен для клиента».
 set -uo pipefail
 
-LOG=/root/.dsh/web.log
-TOKEN_FILE=/root/.dsh/web-token
+LOG="${DSH_WEB_LOG:-/root/.dsh/web.log}"
+TOKEN_FILE="${DSH_TOKEN_FILE:-/root/.dsh/web-token}"
 PORT="${DSH_WEB_PORT:-3080}"
 
-# Старый токен не должен пережить рестарт: если процесс не стартовал — файла нет.
-rm -f "$TOKEN_FILE"
-: > "$LOG"
+rm -f "$TOKEN_FILE" 2>/dev/null
+: > "$LOG" 2>/dev/null || LOG=/dev/null
 
-dsh --profile web \
-  --host "$(hostname -i | awk '{print $1}')" \
-  --port "$PORT" \
-  --no-open \
-  --public-url https://agents.offlinenet.io/ \
-  --trusted-host agents.offlinenet.io \
-  > >(tee -a "$LOG") 2>&1 &
+if command -v bash >/dev/null 2>&1; then
+  # bash умеет process substitution: stdout и в docker logs, и в файл.
+  dsh --profile web \
+    --host "$(hostname -i | awk '{print $1}')" \
+    --port "$PORT" \
+    --no-open \
+    --public-url https://agents.offlinenet.io/ \
+    --trusted-host agents.offlinenet.io \
+    > >(tee -a "$LOG") 2>&1 &
+else
+  dsh --profile web \
+    --host "$(hostname -i | awk '{print $1}')" \
+    --port "$PORT" \
+    --no-open \
+    --public-url https://agents.offlinenet.io/ \
+    --trusted-host agents.offlinenet.io &
+fi
 DSH_PID=$!
 
 # Ждём строку `dsh web: <url>` и сохраняем её для клиентов.
@@ -35,7 +47,7 @@ DSH_PID=$!
     url=$(grep -o 'dsh web: https\?://[^ ]*' "$LOG" 2>/dev/null | tail -1 | sed 's/^dsh web: //')
     if [ -n "$url" ]; then
       umask 077
-      printf '%s\n' "$url" > "$TOKEN_FILE"
+      printf '%s\n' "$url" > "$TOKEN_FILE" 2>/dev/null
       break
     fi
     sleep 0.5
