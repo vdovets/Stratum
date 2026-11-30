@@ -89,6 +89,8 @@
 
 ## Проект
 
+- [ ] Коллектор рыночных данных (крипто): план — [crypto-collector.md](crypto-collector.md),
+      ждёт решения владельца (2026-11-30)
 - [ ] `offlinenet.tech` — журнал проекта
 - [ ] Портал-карта на `core.offlinenet.io`
 - [ ] Доступ к ISPmanager reg.ru с правилами работы
