@@ -36,7 +36,12 @@ const VIEWER_COMMANDS = new Set([
   'help', 'start', 'status', 'server', 'health', 'containers', 'certs', 'queue',
   'sessions', 'logs', 'plugins', 'files', 'backup', 'link', 'usage', 'goal', 'deploy',
 ]);
-const roleOf = (userId) => USER_ROLES.get(String(userId)) || null;
+function roleOf(userId) {
+  const id = String(userId || '');
+  if (!id) return null;
+  if (state && state.roles && state.roles[id]) return state.roles[id];
+  return USER_ROLES.get(id) || null;
+}
 const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
 const DEEPSEEK_API_KEY = cfgDeepseek.DEEPSEEK_API_KEY || process.env.DEEPSEEK_API_KEY || '';
 const OPS_URL = cfgBridge.OPS_URL || '';
@@ -1171,6 +1176,56 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       'Удалить сессию этой темы?\nИстория уйдёт в архив, привязка темы снимется.',
       { inline_keyboard: [[{ text: '🗑 Удалить', callback_data: 'del:ask' }, { text: 'Отмена', callback_data: 'del:no' }]] });
   }
+  if (cmd === '/role') {
+    if (role !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    const parts = (arg || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 2) {
+      return send(chatId, threadId, 'Формат: /role <user_id> owner|viewer\nУбрать: /role <user_id> off', true);
+    }
+    const [uid, what] = parts;
+    if (!/^\d+$/.test(uid)) return send(chatId, threadId, 'Нужен числовой Telegram user id (узнать: /id).', true);
+    state.roles = state.roles || {};
+    if (what === 'off') { delete state.roles[uid]; save(); return send(chatId, threadId, `Убрал роль у ${uid}`, true); }
+    if (what !== 'owner' && what !== 'viewer') return send(chatId, threadId, 'Роль: owner или viewer.', true);
+    state.roles[uid] = what;
+    save();
+    return send(chatId, threadId, `Роль ${what} выдана пользователю ${uid}.`, true);
+  }
+  if (cmd === '/users') {
+    if (role !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    const lines = [];
+    for (const [id, r] of USER_ROLES.entries()) lines.push(`• ${id} — ${r} (из настроек)`);
+    for (const [id, r] of Object.entries(state.roles || {})) lines.push(`• ${id} — ${r} (выдано в боте)`);
+    return send(chatId, threadId, lines.length ? '👥 Доступ к боту:\n' + lines.join('\n') : 'Кроме вас доступа ни у кого нет.', true);
+  }
+  if (cmd === '/publish') {
+    if (role !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    const withChannel = /channel|канал/i.test(arg || '');
+    const task = withChannel
+      ? 'Пересобери журнал, выложи на сайт и опубликуй анонс последней записи в канал: cd /srv/stratum/volume/journal && sudo python3 build.py && затем deploy.py с FTP-переменными из /opt/stacks/dsh/secrets/ftp.env, после — publish.py. Отчитайся коротко.'
+      : 'Пересобери журнал и выложи на сайт: cd /srv/stratum/volume/journal && sudo python3 build.py && затем deploy.py, взяв FTP_HOST/FTP_USER/FTP_PASS из /opt/stacks/dsh/secrets/ftp.env (не печатай пароль). Отчитайся коротко.';
+    return schedule(chatId, threadId, task, { chat: { id: chatId }, message_id: 0 });
+  }
+  if (cmd === '/cleanup') {
+    if (role !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    const api = await getApi();
+    const list = await api.listSessions();
+    const live = new Set((list.items || []).map((s) => s.sessionId));
+    const dead = Object.entries(state.threads || {}).filter(([k, v]) => k.startsWith(String(chatId) + ':') && v.sessionId && !live.has(v.sessionId));
+    if (!dead.length) return send(chatId, threadId, '✅ Осиротевших тем нет.', true);
+    let removed = 0;
+    for (const [k, v] of dead) {
+      const threadId0 = Number(k.split(':')[1]);
+      if (threadId0) {
+        const r = await tg('deleteForumTopic', { chat_id: chatId, message_thread_id: threadId0 });
+        if (!r.ok) console.error('cleanup topic:', r.description);
+      }
+      delete state.threads[k];
+      removed++;
+    }
+    save();
+    return send(chatId, threadId, `🧹 Убрал осиротевших тем: ${removed}`, true);
+  }
   if (cmd === '/sync_auto') { return handleCommand('/sync', 'auto ' + (arg || ''), chatId, threadId, role); }
   if (cmd === '/sync' && (arg || '').trim().toLowerCase().startsWith('auto')) {
     const key = `${chatId}:${threadId || 0}`;
@@ -1492,7 +1547,7 @@ async function handleCallback(cb) {
   const chatId = cb.message.chat.id;
   if (!ALLOWED.includes(String(chatId))) return;
   const cbUser = cb.from && cb.from.id ? String(cb.from.id) : '';
-  if (!ALLOWED_USERS.includes(cbUser)) {
+  if (!roleOf(cbUser)) {
     console.error(`отказ: user ${cbUser} нажал кнопку в чате ${chatId}`);
     return;
   }
@@ -1620,7 +1675,7 @@ async function handleMessage(msg) {
     return send(chatId, msg.message_thread_id || 0, `Ваш user id: \`${msg.from.id}\` ${uname}\nЧат: \`${chatId}\``, false);
   }
   const userId = msg.from && msg.from.id ? String(msg.from.id) : '';
-  if (!ALLOWED_USERS.includes(userId)) {
+  if (!roleOf(userId)) {
     console.error(`отказ: user ${userId}${msg.from && msg.from.username ? ' (@' + msg.from.username + ')' : ''} пишет в разрешённый чат ${chatId}`);
     if (chatId > 0) send(chatId, 0, 'Нет доступа.');
     return;
@@ -1765,6 +1820,10 @@ const BOT_COMMANDS = [
   ['sync', 'Проект · темы для сессий без привязки'],
   ['sync_auto', 'Проект · авто-темы для области'],
   ['delete', 'Проект · удалить сессию темы'],
+  ['cleanup', 'Проект · убрать темы без сессий'],
+  ['publish', 'Проект · выложить журнал на сайт'],
+  ['role', 'Прочее · выдать роль (owner/viewer)'],
+  ['users', 'Прочее · кто имеет доступ'],
   ['files', 'Проект · что изменилось в репозитории'],
   ['file', 'Проект · отправить файл'],
   ['export', 'Проект · сохранить сессию файлом'],
