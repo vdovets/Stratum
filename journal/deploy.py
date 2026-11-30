@@ -21,8 +21,12 @@ def main():
     ftp.login(USER, PASS)
     ftp.cwd('/')
     ensure(ftp, 'posts')
-    for name in ('index.html', 'style.css'):
-        with open(os.path.join(DIST, name), 'rb') as f:
+    # Всё, что лежит в dist/ верхним уровнем: index, стили и страницы разделов.
+    for name in sorted(os.listdir(DIST)):
+        path = os.path.join(DIST, name)
+        if not os.path.isfile(path) or not name.endswith(('.html', '.css')):
+            continue
+        with open(path, 'rb') as f:
             ftp.storbinary(f'STOR {name}', f)
         print('uploaded', name)
     for name in sorted(os.listdir(os.path.join(DIST, 'posts'))):
