@@ -1,33 +1,43 @@
 # Стек `btc`
 
-BTC-дашборд на `https://btc.offlinenet.io`.
+BTC-дашборд + сбор данных: `https://btc.offlinenet.io`.
 
 | Параметр | Значение |
 |---|---|
 | Portainer stack | `btc`, id 12, endpoint 3 |
-| Образ | `stratum/btc-dashboard:0.2.1` (локальная сборка) |
-| Контейнер | `btc-dashboard`, порт 8099 (не публикуется) |
-| Данные | `/opt/stacks/btc/data` |
-| NPM host | id 13, Access List `Stratum_admin` (id 1), certificate 13 |
-| Kuma | монитор 15 `BTC dashboard`, ждёт 200/401, интервал 60 с |
-| Сборка | `sudo docker build -t stratum/btc-dashboard:0.2.1 /srv/stratum/volume/projects/crypto/btc-dashboard` |
+| Контейнеры | `btc-dashboard`, `btc-db`, `btc-collector` |
+| Образы | `stratum/btc-dashboard:0.2.1`, `timescale/timescaledb:2.31.2-pg17`, `stratum/btc-collector:0.1.2` |
+| Сети | `proxy_net` (dashboard/collector), `btc_internal` (db/collector) |
+| Данные | `/opt/stacks/btc/pgdata`, `/opt/stacks/btc/data` |
+| Секреты | `/opt/stacks/btc/secrets/db_password` (999:999, 600), `collector_password` (1000:1000, 600) |
+| NPM host | id 13, Access List `Stratum_admin`, certificate 13 |
+| Kuma | `BTC dashboard` (15), `BTC collector` (16) |
+| Бэкап | `btc-db-dump.timer`, 03:10, `/opt/stacks/btc/backup`, 7 дампов |
+| Сборка collector | `sudo docker build -t stratum/btc-collector:0.1.2 /srv/stratum/volume/projects/crypto/btc-collector` |
+
+## Данные
+
+- 1m — 90 дней, 1h — 2 года, 1d — 10 лет;
+- funding — 2 года, OI — доступно ~20 дней (лимит Binance), дальше live;
+- live: WS 1m + REST-снимок funding/OI каждые 5 минут;
+- схема применяется коллектором при старте (`sql/001_schema.sql`).
+
+## Проверки
+
+```bash
+sudo docker exec btc-collector wget -qO- http://127.0.0.1:8080/readyz
+sudo docker exec btc-db psql -U crypto -d crypto -c "select interval,count(*) from klines group by 1;"
+sudo systemctl list-timers btc-db-dump.timer
+```
 
 ## Обновление
 
-1. Собрать образ с новым тегом в `/srv/stratum/volume/projects/crypto/btc-dashboard`.
-2. В Portainer → Stacks → `btc` → Update the stack (без Prune), либо API:
-   `PUT /api/stacks/12?endpointId=3` с новым `StackFileContent`.
-3. Проверить `https://btc.offlinenet.io/healthz` (ожидается 401 от Access List),
-   Kuma-монитор и логи `btc-dashboard`.
-4. Откат — предыдущий тег в compose и повторный Update.
+1. Собрать образ с новым тегом.
+2. Portainer → Stacks → `btc` → Update the stack (без Prune).
+3. Проверить `/readyz`, Kuma, логи.
 
-## Почему bind-mount, а не named volume
+## Откат
 
-`/opt/stacks` попадает в restic; данные дашборда должны бэкапиться вместе с остальными
-стеками. Named volume лежал бы в `/var/lib/docker/volumes` и выпал бы из бэкапа.
-
-## Ограничения
-
-- Приложение не имеет своей аутентификации. Без NPM Access List не открывать.
-- Секретов в стеке нет: только публичные API.
-- LLM/Telegram-импорт включаются переменными окружения; по умолчанию выключены.
+- Дашборд: предыдущий тег `stratum/btc-dashboard`.
+- Collector: предыдущий тег `stratum/btc-collector`.
+- БД: не откатывать том; восстановить дамп в новую БД (см. `docs/runbook.md`).

@@ -50,7 +50,7 @@
 | `beszel` | beszel, beszel-agent | beszel:0.21.2 | — |
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
 | `stub` | stub | nginx:1.27-alpine | — |
-| `btc` | btc-dashboard | stratum/btc-dashboard:0.2.1 (локальная сборка) | `/opt/stacks/btc/data` |
+| `btc` | btc-dashboard, btc-db, btc-collector | stratum/btc-dashboard:0.2.1, timescale/timescaledb:2.31.2-pg17, stratum/btc-collector:0.1.2 | `/opt/stacks/btc/data`, `/opt/stacks/btc/pgdata` |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
 
 ## Почта
@@ -81,10 +81,11 @@
 | Stub | `stratum.is` | заглушка основного домена |
 
 
-Uptime Kuma, 14 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
+Uptime Kuma, 16 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
 Beszel, DSH (ждёт 401), SSH (порт 2222), Stub `stratum.is`, Telegram bot
 (`http://tgbridge:8098/health`), SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
-BTC dashboard (`https://btc.offlinenet.io`, ждёт 401).
+BTC dashboard (`https://btc.offlinenet.io`, ждёт 401), BTC collector
+(`http://btc-collector:8080/readyz`, 200).
 У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):
 алерт уходит за три недели до окончания сертификата в Telegram (личка и тема «Алерты») и на email.
 Статус-страница `status.offlinenet.io/status/stratum` — группа «Сервисы» (опубликована).
@@ -107,6 +108,8 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | 13 | btc.offlinenet.io | 2027-02-28 |
 
 ## Бэкапы
+
+BTC: `btc-db-dump.timer` в 03:10, дампы `pg_dump -Fc` в `/opt/stacks/btc/backup` (7 штук).
 
 restic, репозиторий `/opt/backups/restic`, таймер `stratum-backup.timer` в 03:30,
 хранение 7 дней / 4 недели / 6 месяцев. Пароль — вне репозитория.

@@ -161,7 +161,7 @@ if long
 Детали тарифов, лимитов и посредников — [tradingview-pricing-2026-11.md](tradingview-pricing-2026-11.md).
 
 Соцсети (X, YouTube, Discord) — на потом; вперёд выносим research-workflow
-Comet/Perplexity: ручной inbox, без скрапинга. Подробнее — [review-data-models.md](review-data-models.md#10-perplexity-comet-как-использовать).
+Comet/Perplexity: ручной inbox, без скрапинга. Подробнее — [research-inbox.md](research-inbox.md).
 
 **Чего не делаем:** не парсим «идеи» TradingView. Официального API для идей нет,
 а scraping нарушает ToS. Если блогер публикует идеи — владелец читает их сам

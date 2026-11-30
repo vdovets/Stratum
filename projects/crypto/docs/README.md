@@ -15,6 +15,7 @@
 | [review-data-models.md](review-data-models.md) | Разбор HTML #2: данные, макро, индикаторы, «свой TradingView» | Когда выбираем источники и модели |
 | [data-sources.md](data-sources.md) | Матрица источников: лимиты, глубина, лицензии, fallback | Перед фазой 1 |
 | [btc-node.md](btc-node.md) | Своя BTC-нода: железо, софт, интеграция | Когда ставим ноду |
+| [research-inbox.md](research-inbox.md) | Comet/Perplexity/YouTube: что можно, что нет, как делаем inbox | Когда подключаем YouTube/исследования |
 
 ## Коротко
 
@@ -37,6 +38,7 @@
 | Тонкий UI вместо Next.js | предложено |
 | LLM только с валидацией и цитатами | предложено |
 | Деплой на `btc.offlinenet.io` | **сделан 2026-11-30**, Access List |
+| Фаза 1: TimescaleDB + collector | **развёрнуто 2026-11-30**, ждём 7 дней |
 | Исполнение / капитал | **не сейчас** |
 
 ## Как поддерживать

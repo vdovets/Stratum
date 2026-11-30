@@ -1,5 +1,6 @@
-# Стек btc — BTC-дашборд. Развёрнут в Portainer 2026-11-30 (stack id 12).
-# Наружу не публикуется: только через NPM (btc.offlinenet.io) + Access List.
+# Стек btc: дашборд + TimescaleDB + коллектор.
+# Развёрнут в Portainer 2026-11-30 (stack id 12).
+# Наружу публикуется только dashboard через NPM + Access List.
 services:
   btc-dashboard:
     image: stratum/btc-dashboard:0.2.1
@@ -24,6 +25,69 @@ services:
         max-size: 10m
         max-file: "3"
 
+  db:
+    image: timescale/timescaledb:2.31.2-pg17
+    container_name: btc-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crypto
+      POSTGRES_DB: crypto
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - /opt/stacks/btc/pgdata:/var/lib/postgresql/data
+      - /opt/stacks/btc/secrets/db_password:/run/secrets/db_password:ro
+    networks:
+      - btc_internal
+    shm_size: 256mb
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crypto -d crypto"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  collector:
+    image: stratum/btc-collector:0.1.2
+    container_name: btc-collector
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://crypto@db:5432/crypto
+      DATABASE_PASSWORD_FILE: /run/secrets/db_password
+      TZ: Europe/Moscow
+    volumes:
+      - /opt/stacks/btc/secrets/collector_password:/run/secrets/db_password:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - btc_internal
+      - proxy_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
 networks:
   proxy_net:
     external: true
+  btc_internal:
+    internal: true
