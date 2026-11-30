@@ -19,6 +19,12 @@ LOG="${DSH_WEB_LOG:-/root/.dsh/web.log}"
 TOKEN_FILE="${DSH_TOKEN_FILE:-/root/.dsh/web-token}"
 PORT="${DSH_WEB_PORT:-3080}"
 
+# Ключ OpenRouter: файл секрета → переменная окружения для профиля DSH.
+if [ -r /run/secrets/openrouter.env ]; then
+  OR_KEY=$(sed -n "s/^OPENROUTER_API_KEY=//p" /run/secrets/openrouter.env | tr -d "\r" | tail -1)
+  [ -n "$OR_KEY" ] && export OPENROUTER_API_KEY="$OR_KEY"
+fi
+
 rm -f "$TOKEN_FILE" 2>/dev/null
 : > "$LOG" 2>/dev/null || LOG=/dev/null
 

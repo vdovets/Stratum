@@ -859,7 +859,31 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     return send(chatId, threadId, 'Ваша роль — только чтение: команда недоступна.', true);
   }
   if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
-  if (cmd === '/link') return send(chatId, threadId, `Mini app: ${MINIAPP}`, true);
+  if (cmd === '/link' || cmd === '/web') {
+    // Свежая ссылка с токеном: сначала файл от обёртки, иначе логи контейнера dsh
+    // с момента старта. Ссылка даёт вход в веб-интерфейс; отправляем только владельцу.
+    let token = '';
+    try {
+      const fromFile = fs.readFileSync('/root/.dsh/web-token', 'utf8').match(/token=([A-Za-z0-9_-]+)/);
+      if (fromFile) token = fromFile[1];
+    } catch {}
+    if (!token) {
+      try {
+        const pt = fs.readFileSync(PORTAINER_TOKEN_FILE, 'utf8').trim();
+        const base = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh';
+        const inspect = await (await fetch(base + '/json', { headers: { 'X-API-Key': pt }, signal: AbortSignal.timeout(10000) })).json();
+        const since = Math.floor(Date.parse(inspect.State.StartedAt) / 1000);
+        const logs = (await (await fetch(`${base}/logs?stdout=1&stderr=1&since=${since}&tail=all`, { headers: { 'X-API-Key': pt }, signal: AbortSignal.timeout(15000) })).text()).replace(/\u0000/g, '');
+        const m = [...logs.matchAll(/token=([A-Za-z0-9_-]{8,})/g)];
+        if (m.length) token = m[m.length - 1][1];
+      } catch (e) { console.error('link: токен из логов:', e.message); }
+    }
+    const url = token ? `${MINIAPP.replace(/\/?$/, '/')}?token=${token}` : MINIAPP;
+    const tail = token
+      ? '\n\nСсылка с одноразовым токеном входа. Перешлите себе и откройте в браузере.'
+      : '\n\nТокен сейчас недоступен — откройте mini app, вход уже должен быть активен.';
+    return send(chatId, threadId, `🖥 Веб-интерфейс агента:\n${url}${tail}`, false);
+  }
   if (cmd === '/status') return send(chatId, threadId, await statusText(), true);
   if (cmd === '/backup') {
     try { return send(chatId, threadId, await opsRun('backup_status'), true); }
@@ -1526,7 +1550,7 @@ const BOT_COMMANDS = [
   ['disk', 'Последние файлы на Диске'],
   ['meetings', 'Встречи в Телемосте'],
   ['stop', 'Отменить текущий ход'],
-  ['link', 'Открыть mini app'],
+  ['link', 'Ссылка для входа в веб-интерфейс'],
 ];
 
 async function setBotCommands() {

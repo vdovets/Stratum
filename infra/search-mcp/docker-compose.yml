@@ -1,0 +1,29 @@
+# Стек search-mcp — MCP-сервер поиска поверх SearXNG.
+# Даёт агенту инструмент search и ведёт общую историю запросов (бот, агент, вы).
+# Наружу напрямую не смотрит: порт доступен только внутри proxy_net.
+services:
+  search-mcp:
+    image: node:22-alpine
+    container_name: search-mcp
+    restart: unless-stopped
+    command: ["node", "/app/server.js"]
+    environment:
+      SEARX_URL: http://search:8080
+      HISTORY_FILE: /data/queries.jsonl
+      PORT: "8080"
+    volumes:
+      - /srv/stratum/volume/infra/search-mcp:/app:ro
+      - /opt/stacks/search-mcp/data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true

@@ -43,6 +43,7 @@
 | `tgbridge` | tgbridge | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge/data`, `/opt/stacks/dsh/home` |
 | `stt` | stt | onerahmet/openai-whisper-asr-webservice (faster-whisper, small) | `/opt/stacks/stt/cache` |
 | `search` | search | searxng/searxng:latest | `/opt/stacks/search/config` |
+| `search-mcp` | search-mcp | node:22-alpine | `/opt/stacks/search-mcp/data` |
 | `beszel` | beszel, beszel-agent | beszel:0.21.2 | — |
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
 | `stub` | stub | nginx:1.27-alpine | — |
