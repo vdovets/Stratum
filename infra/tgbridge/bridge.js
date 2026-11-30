@@ -295,7 +295,13 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
     try {
       const api = await getApi();
       if (!sid) {
-        const created = await api.createSession({ cwd: WORKDIR });
+        // Сессию приписываем к рабочей области, иначе она попадает в «Разгруппировано».
+        let workspaceId;
+        try {
+          const ws = await api.call('workspace/create', { request: { path: WORKDIR } });
+          workspaceId = ws && ws.workspace && ws.workspace.workspaceId;
+        } catch (e) { console.error('api: область недоступна:', e.message); }
+        const created = await api.createSession(workspaceId ? { workspaceId } : { cwd: WORKDIR });
         sid = created.sessionId || created;
       }
       if (key) apiStops.set(key, async () => {
@@ -370,7 +376,12 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
         if (!sessionMismatch(e)) throw e;
         // Сессия от другого профиля/владельца: начинаем новую, контекст теряем осознанно.
         console.error('api: сессия не принята, создаю новую:', e.message);
-        const created = await api.createSession({ cwd: WORKDIR });
+        let workspaceId2;
+        try {
+          const ws2 = await api.call('workspace/create', { request: { path: WORKDIR } });
+          workspaceId2 = ws2 && ws2.workspace && ws2.workspace.workspaceId;
+        } catch {}
+        const created = await api.createSession(workspaceId2 ? { workspaceId: workspaceId2 } : { cwd: WORKDIR });
         sid = created.sessionId || created;
         if (key) apiStops.set(key, async () => { try { await api.cancel(sid); } catch {} });
         await sendPrompt(sid);
