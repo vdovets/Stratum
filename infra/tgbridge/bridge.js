@@ -918,6 +918,21 @@ function helpText() {
   ].join('\n');
 }
 
+// Меню по группам: в Telegram у команд нет подменю, поэтому группы — кнопками.
+const MENU_GROUPS = ['Проект', 'ИИ', 'Сервер', '360', 'Прочее'];
+
+function menuKeyboard() {
+  return { inline_keyboard: MENU_GROUPS.map((g) => ([{ text: g, callback_data: 'menu:' + g }])) };
+}
+
+function menuGroupText(group) {
+  const rows = BOT_COMMANDS
+    .map(([cmd, desc]) => ({ cmd, desc }))
+    .filter((x) => x.desc.startsWith(group + ' · ') || (group === 'Справка' && x.cmd === 'help'));
+  if (!rows.length) return 'Пусто.';
+  return group + '\n\n' + rows.map((r) => `/${r.cmd} — ${r.desc.split(' · ')[1] || r.desc}`).join('\n');
+}
+
 function helpKeyboard(chatId) {
   const isGroup = String(chatId).startsWith('-');
   const mini = isGroup
@@ -944,6 +959,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     return send(chatId, threadId, 'Ваша роль — только чтение: команда недоступна.', true);
   }
   if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
+  if (cmd === '/menu') return sendWith(chatId, threadId, '📚 Выберите раздел:', menuKeyboard());
   if (cmd === '/link' || cmd === '/web') {
     // Свежая ссылка с токеном: сначала файл от обёртки, иначе логи контейнера dsh
     // с момента старта. Ссылка даёт вход в веб-интерфейс; отправляем только владельцу.
@@ -1132,6 +1148,30 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/plugins') return send(chatId, threadId, pluginsText(), true);
   if (cmd === '/files') return send(chatId, threadId, repoText(), true);
+  if (cmd === '/search') {
+    const q = (arg || '').trim();
+    if (!q) return send(chatId, threadId, 'Формат: /search <запрос>', true);
+    try {
+      const res = await fetch(`http://search-mcp:8080/mcp`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search', arguments: { query: q, limit: 5 } } }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const data = await res.json();
+      const text = data && data.result && data.result.content && data.result.content[0] && data.result.content[0].text;
+      return send(chatId, threadId, text ? `🔎 ${q}\n\n${text}` : 'Пусто.', true);
+    } catch (e) { return send(chatId, threadId, 'Поиск недоступен: ' + e.message, true); }
+  }
+  if (cmd === '/delete') {
+    const key = `${chatId}:${threadId || 0}`;
+    const rec = state.threads[key];
+    if (!rec || !rec.sessionId) return send(chatId, threadId, 'В этой теме нет сессии.', true);
+    return sendWith(chatId, threadId,
+      'Удалить сессию этой темы?\nИстория уйдёт в архив, привязка темы снимется.',
+      { inline_keyboard: [[{ text: '🗑 Удалить', callback_data: 'del:ask' }, { text: 'Отмена', callback_data: 'del:no' }]] });
+  }
+  if (cmd === '/sync_auto') { return handleCommand('/sync', 'auto ' + (arg || ''), chatId, threadId, role); }
   if (cmd === '/sync' && (arg || '').trim().toLowerCase().startsWith('auto')) {
     const key = `${chatId}:${threadId || 0}`;
     const rest = (arg || '').trim().split(/\s+/).slice(1).join(' ').trim();
@@ -1458,6 +1498,34 @@ async function handleCallback(cb) {
   }
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (String(cb.data || '').startsWith('menu:')) {
+    const g = String(cb.data).slice(5);
+    return send(chatId, threadId, menuGroupText(g), false);
+  }
+  if (String(cb.data || '').startsWith('del:')) {
+    const key = `${chatId}:${threadId}`;
+    const rec = state.threads[key];
+    if (String(cb.data) === 'del:no') {
+      try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
+      return send(chatId, threadId, 'Отменил.', true);
+    }
+    if (String(cb.data) === 'del:ask') {
+      if (!rec || !rec.sessionId) return send(chatId, threadId, 'Сессии уже нет.', true);
+      return sendWith(chatId, threadId,
+        `Точно удалить «${(rec.title || 'сессия').slice(0, 60)}»?\nЭто второе подтверждение — вернуть можно только из архива.`,
+        { inline_keyboard: [[{ text: '✅ Да, удалить', callback_data: 'del:yes' }, { text: 'Отмена', callback_data: 'del:no' }]] });
+    }
+    if (String(cb.data) === 'del:yes') {
+      if (!rec || !rec.sessionId) return send(chatId, threadId, 'Сессии уже нет.', true);
+      try {
+        await getApi().then((api) => api.call('workspace/archiveSession', { request: { sessionId: rec.sessionId, stopActivity: true } }));
+      } catch (e) { return send(chatId, threadId, 'Не смог архивировать: ' + e.message, true); }
+      delete state.threads[key];
+      save();
+      return send(chatId, threadId, '🗑 Сессия в архиве, тема отвязана. Вернуть можно из списка «Архив».', true);
+    }
+    return;
+  }
   if (String(cb.data || '').startsWith('sync:')) {
     try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
     if (String(cb.data) === 'sync:cancel') return send(chatId, threadId, 'Отменил.', true);
@@ -1687,42 +1755,45 @@ async function poll() {
 }
 
 const BOT_COMMANDS = [
-  ['help', 'Что умеет бот: команды, кнопки, разделы'],
-  ['new', 'Создать тему и сессию'],
-  ['sessions', 'Все сессии с названиями'],
-  ['open', 'Привязать тему к существующей сессии'],
-  ['title', 'Переименовать тему и сессию'],
-  ['area', 'Область (каталог) для новой сессии'],
-  ['sync', 'Создать темы для сессий без привязки'],
-  ['files', 'Что изменилось в репозитории'],
-  ['file', 'Отправить файл из рабочей папки'],
-  ['model', 'Модель и переключение'],
-  ['usage', 'Токены этой сессии'],
-  ['goal', 'Цель текущей сессии'],
-  ['plugins', 'Что установлено в DSH'],
-  ['certs', 'Сроки сертификатов'],
-  ['alerts', 'Проблемные мониторы Kuma'],
-  ['searches', 'История поиска'],
-  ['remind', 'Напоминание: /remind 30m текст'],
-  ['reminders', 'Список напоминаний'],
-  ['queue', 'Что выполняется и что в очереди'],
-  ['logs', 'Логи контейнера'],
-  ['export', 'Сохранить сессию файлом'],
-  ['restart', 'Перезапустить контейнер (с подтверждением)'],
-  ['update', 'Обновить стек (с подтверждением)'],
-  ['status', 'Сервисы и доступность'],
-  ['server', 'Нагрузка, диск, контейнеры'],
-  ['health', 'CPU, память, диск'],
-  ['containers', 'Состояние контейнеров'],
-  ['backup', 'Живой статус бэкапов'],
-  ['logs', 'Логи сервисов (Dozzle)'],
-  ['deploy', 'Portainer'],
-  ['mail', 'Последние письма'],
-  ['calendar', 'Ближайшие события'],
-  ['disk', 'Последние файлы на Диске'],
-  ['meetings', 'Встречи в Телемосте'],
-  ['stop', 'Отменить текущий ход'],
-  ['link', 'Ссылка для входа в веб-интерфейс'],
+  ['help', 'Справка по боту: разделы и кнопки'],
+  ['menu', 'Меню команд по разделам'],
+  ['new', 'Проект · создать тему и сессию'],
+  ['sessions', 'Проект · все сессии с названиями'],
+  ['open', 'Проект · привязать тему к сессии'],
+  ['title', 'Проект · переименовать тему и сессию'],
+  ['area', 'Проект · область для новой сессии'],
+  ['sync', 'Проект · темы для сессий без привязки'],
+  ['sync_auto', 'Проект · авто-темы для области'],
+  ['delete', 'Проект · удалить сессию темы'],
+  ['files', 'Проект · что изменилось в репозитории'],
+  ['file', 'Проект · отправить файл'],
+  ['export', 'Проект · сохранить сессию файлом'],
+  ['model', 'ИИ · модель и переключение'],
+  ['usage', 'ИИ · токены этой сессии'],
+  ['goal', 'ИИ · цель сессии'],
+  ['plugins', 'ИИ · плагины DSH'],
+  ['search', 'ИИ · быстрый поиск в интернете'],
+  ['searches', 'ИИ · история поиска'],
+  ['stop', 'ИИ · отменить текущий ход'],
+  ['status', 'Сервер · сервисы и доступность'],
+  ['server', 'Сервер · нагрузка, диск, контейнеры'],
+  ['health', 'Сервер · CPU, память, диск'],
+  ['containers', 'Сервер · контейнеры'],
+  ['certs', 'Сервер · сроки сертификатов'],
+  ['alerts', 'Сервер · проблемные мониторы'],
+  ['logs', 'Сервер · логи контейнера'],
+  ['queue', 'Сервер · очередь задач'],
+  ['backup', 'Сервер · статус бэкапов'],
+  ['restart', 'Сервер · перезапуск контейнера'],
+  ['update', 'Сервер · обновить стек'],
+  ['deploy', 'Сервер · Portainer'],
+  ['mail', '360 · последние письма'],
+  ['calendar', '360 · календарь'],
+  ['disk', '360 · файлы на Диске'],
+  ['meetings', '360 · встречи'],
+  ['remind', 'Прочее · напоминание (/remind 30m текст)'],
+  ['reminders', 'Прочее · список напоминаний'],
+  ['link', 'Прочее · ссылка входа в веб'],
 ];
 
 async function setBotCommands() {
