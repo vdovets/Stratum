@@ -76,7 +76,7 @@ def shell(title, subtitle, body, prefix=''):
 <title>{html.escape(title)} — журнал Stratum</title><link rel=stylesheet href="{prefix}style.css"></head>
 <body><div class=wrap><header><h1><a href="{prefix}index.html">Журнал Stratum</a></h1>
 <div class=sub>{subtitle}</div>
-<nav><a href="https://t.me/stratum_ai">телеграм-канал</a><a href="https://status.offlinenet.io">статус</a></nav>
+<nav><a href="https://t.me/stratum_ai">телеграм-канал</a></nav>
 </header>
 {body}
 <footer>Стратум · пишем то, что построили · <a href="https://t.me/stratum_ai">телеграм-канал</a></footer>
