@@ -162,11 +162,16 @@ function createDshApi({ baseUrl, cookie, timeoutMs = DEFAULT_TIMEOUT }) {
   // Ответ на ask_user_question: { answers: [{ id, selected: [], custom? }] }
   const answerQuestion = (sessionId, callId, answer) =>
     call('userQuestions/answer', { agentId: sessionId, callId, answer });
+  // Каталог моделей и выбор модели для сессии.
+  const modelCatalog = () => call('session/modelCatalog', {});
+  const selectModel = (sessionId, selection) =>
+    call('session/selectModel', { request: { sessionId, ...selection } });
 
   return {
     baseUrl: base,
     call, stream,
     listSessions, state, createSession, cancel, rename, prompt, follow, events, answerQuestion,
+    modelCatalog, selectModel,
     address: (sessionId) => ({ kind: 'session', sessionId }),
   };
 }

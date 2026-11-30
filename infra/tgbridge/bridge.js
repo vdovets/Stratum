@@ -3,7 +3,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, execSync } = require('child_process');
 const dns = require('dns').promises;
 const { createDshApi, authenticate } = require('./dsh-api.js');
 
@@ -106,17 +106,21 @@ function mdToHtml(src) {
   return t;
 }
 
-async function send(chatId, threadId, text, withKeyboard) {
+async function sendWith(chatId, threadId, text, replyMarkup) {
   const parts = chunks(text);
   for (let i = 0; i < parts.length; i++) {
     const base = {
       chat_id: chatId, message_thread_id: threadId || undefined,
       disable_web_page_preview: true,
-      reply_markup: withKeyboard && i === parts.length - 1 ? keyboard(chatId) : undefined,
+      reply_markup: i === parts.length - 1 ? replyMarkup : undefined,
     };
     const rich = await tg('sendMessage', { ...base, text: mdToHtml(parts[i]), parse_mode: 'HTML' });
     if (!rich.ok) await tg('sendMessage', { ...base, text: parts[i] });
   }
+}
+
+async function send(chatId, threadId, text, withKeyboard) {
+  return sendWith(chatId, threadId, text, withKeyboard ? keyboard(chatId) : undefined);
 }
 
 // Построчный разбор JSON-потока: dsh --json пишет по событию в строку,
@@ -473,29 +477,178 @@ async function statusText() {
   return lines.join('\n');
 }
 
-const HELP = [
-  'Команды:',
-  '/status — состояние сервера и сервисов',
-  '/new <название> — создать тему и сессию',
-  '/file <путь> — отправить файл из рабочей папки',
-  '/stop — прервать текущую задачу',
-  '/link — mini app',
-  '/logs — логи сервисов',
-  '/backup — живой статус бэкапов (restic)',
-  '/health — CPU, память, диск, контейнеры',
-  '/sessions — сессии, их названия и mini app',
-  '/open <id|название> — привязать тему к существующей сессии',
-  '/mail [N] — последние письма',
-  '/calendar — ближайшие события',
-  '/disk — последние файлы на Диске',
-  '/meetings — встречи в Телемосте',
-  '/containers — состояние контейнеров',
-  '/deploy — Portainer',
-  '/help — справка',
-  '',
-  'Кнопки под ответом: Статус, Логи, Mini app, Стоп.',
-  'В группе каждая тема = отдельная сессия с контекстом.',
-].join('\n');
+// --- информационные экраны ------------------------------------------------
+
+async function serverText() {
+  const load = fs.readFileSync('/proc/loadavg', 'utf8').split(' ').slice(0, 3).join(' ');
+  const mem = fs.readFileSync('/proc/meminfo', 'utf8');
+  const kb = (re) => Number((mem.match(re) || [])[1] || 0) / 1024 / 1024;
+  const ramTotal = kb(/MemTotal:\s+(\d+)/);
+  const ramUsed = ramTotal - kb(/MemAvailable:\s+(\d+)/);
+  const st = fs.statfsSync('/');
+  const diskFree = (st.bavail * st.bsize / 1e9).toFixed(1);
+  const diskTotal = (st.blocks * st.bsize / 1e9).toFixed(0);
+  const lines = [
+    `🖥 stratum · uptime ${uptimeText()} · load ${load}`,
+    `RAM ${ramUsed.toFixed(1)} из ${ramTotal.toFixed(0)} ГБ · диск ${diskFree} из ${diskTotal} ГБ`,
+  ];
+  try {
+    const pt = fs.readFileSync(PORTAINER_TOKEN_FILE, 'utf8').trim();
+    const headers = { 'X-API-Key': pt };
+    const [stacks, cts] = await Promise.all([
+      fetch('https://infra.offlinenet.io/api/stacks', { headers, signal: AbortSignal.timeout(8000) }).then((r) => r.json()),
+      fetch('https://infra.offlinenet.io/api/endpoints/3/docker/containers/json?all=1', { headers, signal: AbortSignal.timeout(8000) }).then((r) => r.json()),
+    ]);
+    const running = cts.filter((c) => c.State === 'running').length;
+    lines.push(`Стеки: ${stacks.length} · контейнеры: ${running}/${cts.length} running`);
+  } catch (e) {
+    lines.push('Portainer недоступен: ' + e.message);
+  }
+  return lines.join('\n');
+}
+
+async function usageText(sessionId) {
+  if (!sessionId) return 'В этой теме ещё нет сессии — просто напишите задачу.';
+  const api = await getApi();
+  const list = await api.listSessions();
+  const s = (list.items || []).find((x) => x.sessionId === sessionId);
+  if (!s) return 'Сессия не найдена.';
+  const v = (s.projections && s.projections.values) || {};
+  const u = v.tokenUsage || {};
+  const sel = (v.modelSelection && (v.modelSelection.next || v.modelSelection.lastUsed)) || null;
+  const fmt = (n) => Number(n || 0).toLocaleString('ru-RU');
+  return [
+    `📈 Сессия «${v.title || 'без названия'}»`,
+    `модель: ${sel ? sel.provider + '/' + sel.model : '—'} · пресет: ${v.agentPreset || '—'}`,
+    `вход без кэша: ${fmt(u.uncachedInputTokens)}`,
+    `вход из кэша: ${fmt(u.cacheReadTokens)} · записано в кэш: ${fmt(u.cacheWriteTokens)}`,
+    `выход: ${fmt(u.outputTokens)}`,
+    `итого токенов: ${fmt((u.uncachedInputTokens || 0) + (u.cacheReadTokens || 0) + (u.outputTokens || 0))}`,
+  ].join('\n');
+}
+
+async function goalText(sessionId) {
+  if (!sessionId) return 'В этой теме ещё нет сессии.';
+  const api = await getApi();
+  const list = await api.listSessions();
+  const s = (list.items || []).find((x) => x.sessionId === sessionId);
+  const v = (s && s.projections && s.projections.values) || {};
+  const g = v.goal && v.goal.goal;
+  if (!g) return '🎯 Цель у сессии не задана. Попросите агента: «поставь цель …»';
+  return [`🎯 Цель сессии`, g.objective, `состояние: ${g.phase || 'active'}`].join('\n');
+}
+
+async function modelText(sessionId) {
+  const api = await getApi();
+  const cat = await api.modelCatalog();
+  const list = await api.listSessions();
+  const s = (list.items || []).find((x) => x.sessionId === sessionId);
+  const sel = s && s.projections && s.projections.values && s.projections.values.modelSelection;
+  const cur = sel && (sel.next || sel.lastUsed);
+  const def = cat.default || {};
+  const lines = [`🧠 Модель: ${cur ? cur.provider + '/' + cur.model : `по умолчанию (${def.provider}/${def.model})`}`];
+  for (const g of cat.groups || []) {
+    lines.push('', `${g.name}: ` + g.models.map((m) => m.id).join(', '));
+  }
+  lines.push('', 'Переключить: /model <provider>/<model>');
+  return lines.join('\n');
+}
+
+async function setModelText(sessionId, spec) {
+  if (!sessionId) return 'В теме нет сессии.';
+  const [provider, model] = String(spec || '').split('/');
+  if (!provider || !model) return 'Формат: /model <provider>/<model>';
+  const api = await getApi();
+  await api.selectModel(sessionId, { provider, model });
+  return `🧠 Модель переключена на ${provider}/${model}`;
+}
+
+function pluginsText() {
+  const lines = ['🧩 Что установлено в DSH'];
+  for (const profile of ['web', 'headless']) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(`/root/.dsh/profiles/${profile}/package.json`, 'utf8'));
+      const bundles = ((pkg.dsh || {}).profile || {}).bundles || [];
+      lines.push(`• ${profile}: ` + bundles.map((b) => b.replace('@deepseek-ai/', '')).join(', '));
+    } catch {}
+  }
+  try {
+    const patch = fs.readFileSync('/root/.dsh/profiles/web/cordis.patch.yml', 'utf8');
+    const mcps = [...patch.matchAll(/serverName:\s*(\S+)/g)].map((m) => m[1]);
+    const providers = [...patch.matchAll(/- id: (llm-[a-z0-9-]+)/g)].map((m) => m[1]);
+    if (mcps.length) lines.push('• MCP: ' + mcps.join(', '));
+    if (providers.length) lines.push('• провайдеры: ' + providers.join(', '));
+  } catch {}
+  lines.push('', 'Подробнее — в mini app: Настройки → Плагины.');
+  return lines.join('\n');
+}
+
+function repoText() {
+  const run = (cmd) => {
+    try { return execSync(cmd, { cwd: WORKDIR, encoding: 'utf8', timeout: 5000 }).trim(); } catch { return ''; }
+  };
+  const branch = run('git rev-parse --abbrev-ref HEAD') || '—';
+  const status = run('git status --short');
+  const changed = status ? status.split('\n').filter(Boolean) : [];
+  const log = run('git log --oneline -3');
+  const parts = [`🗂 Репозиторий: ветка ${branch}`];
+  parts.push(changed.length
+    ? `Изменено (${changed.length}):\n` + changed.slice(0, 12).map((l) => '  ' + l).join('\n')
+    : 'Изменений нет');
+  if (log) parts.push('Последние коммиты:\n' + log.split('\n').map((l) => '  ' + l).join('\n'));
+  return parts.join('\n\n');
+}
+
+function helpText() {
+  return [
+    '🖥 Stratum agent — тонкий клиент DSH',
+    'Тема здесь = сессия в вебе: один и тот же разговор с двух сторон.',
+    '',
+    '**Проект**',
+    '/new <название> — создать тему и сессию',
+    '/sessions — все сессии с названиями',
+    '/open <id|название> — привязать тему к сессии',
+    '/title <название> — переименовать тему и сессию',
+    '/files — что изменилось в репозитории',
+    '/file <путь> — отправить файл',
+    '',
+    '**Работа с ИИ**',
+    '/model — модель и переключение',
+    '/usage — токены этой сессии',
+    '/goal — цель сессии',
+    '/plugins — что установлено в DSH',
+    '/stop — отменить ход',
+    '',
+    '**Сервер**',
+    '/status — сервисы и доступность',
+    '/server — нагрузка, диск, контейнеры',
+    '/health — CPU, память, диск',
+    '/containers — состояние контейнеров',
+    '/backup — бэкапы restic',
+    '/logs — логи (Dozzle)',
+    '/deploy — Portainer',
+    '',
+    '**Яндекс 360**',
+    '/mail [N] — письма · /calendar — календарь',
+    '/disk — files на Диске · /meetings — Телемост',
+    '',
+    'Кнопки меню работают как команды. Просто пишите задачу — она уйдёт агенту.',
+  ].join('\n');
+}
+
+function helpKeyboard(chatId) {
+  const isGroup = String(chatId).startsWith('-');
+  const mini = isGroup
+    ? { text: '🖥 Mini app', url: MINIAPP }
+    : { text: '🖥 Mini app', web_app: { url: MINIAPP } };
+  return { inline_keyboard: [
+    [{ text: '📊 Статус', callback_data: 'h:status' }, { text: '🖥 Сервер', callback_data: 'h:server' }],
+    [{ text: '📈 Токены', callback_data: 'h:usage' }, { text: '🧠 Модель', callback_data: 'h:model' }],
+    [{ text: '🧩 Плагины', callback_data: 'h:plugins' }, { text: '🗂 Репозиторий', callback_data: 'h:files' }],
+    [{ text: '🗃 Сессии', callback_data: 'h:sessions' }, { text: '💾 Бэкап', callback_data: 'h:backup' }],
+    [mini, { text: '⏹ Стоп', callback_data: 'stop' }],
+  ] };
+}
 
 function human(ms) {
   const s = Math.round(ms / 1000);
@@ -503,7 +656,7 @@ function human(ms) {
 }
 
 async function handleCommand(cmd, arg, chatId, threadId) {
-  if (cmd === '/help' || cmd === '/start') return send(chatId, threadId, HELP, true);
+  if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
   if (cmd === '/link') return send(chatId, threadId, `Mini app: ${MINIAPP}`, true);
   if (cmd === '/status') return send(chatId, threadId, await statusText(), true);
   if (cmd === '/logs') return send(chatId, threadId, 'Логи: https://core.offlinenet.io', true);
@@ -584,6 +737,43 @@ async function handleCommand(cmd, arg, chatId, threadId) {
     catch (e) { return send(chatId, threadId, `Не смог получить список контейнеров: ${e.message}`, true); }
   }
   if (cmd === '/deploy') return send(chatId, threadId, 'Portainer: https://infra.offlinenet.io', true);
+  if (cmd === '/server') {
+    try { return send(chatId, threadId, await serverText(), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог собрать состояние: ' + e.message, true); }
+  }
+  if (cmd === '/usage') {
+    const sid = (state.threads[`${chatId}:${threadId || 0}`] || {}).sessionId;
+    try { return send(chatId, threadId, await usageText(sid), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог получить токены: ' + e.message, true); }
+  }
+  if (cmd === '/model') {
+    const sid = (state.threads[`${chatId}:${threadId || 0}`] || {}).sessionId;
+    const spec = (arg || '').trim();
+    try {
+      if (!spec) return send(chatId, threadId, await modelText(sid), true);
+      return send(chatId, threadId, await setModelText(sid, spec), true);
+    } catch (e) { return send(chatId, threadId, 'Не смог переключить модель: ' + e.message, true); }
+  }
+  if (cmd === '/goal') {
+    const sid = (state.threads[`${chatId}:${threadId || 0}`] || {}).sessionId;
+    try { return send(chatId, threadId, await goalText(sid), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог прочитать цель: ' + e.message, true); }
+  }
+  if (cmd === '/plugins') return send(chatId, threadId, pluginsText(), true);
+  if (cmd === '/files') return send(chatId, threadId, repoText(), true);
+  if (cmd === '/title') {
+    const name = (arg || '').trim().slice(0, 60);
+    const key = `${chatId}:${threadId || 0}`;
+    const rec = state.threads[key];
+    if (!name) return send(chatId, threadId, 'Формат: /title <новое название>', true);
+    if (!rec || !rec.sessionId) return send(chatId, threadId, 'В теме ещё нет сессии — напишите задачу.', true);
+    try {
+      await getApi().then((api) => api.rename(rec.sessionId, name));
+    } catch (e) { return send(chatId, threadId, 'Не смог переименовать сессию: ' + e.message, true); }
+    rec.title = name; save();
+    if (threadId) await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
+    return send(chatId, threadId, `✏️ Тема и сессия: «${name}»`, true);
+  }
   if (cmd === '/new') {
     const name = (arg || '').trim() || `Сессия ${new Date().toLocaleString('ru-RU')}`;
     const r = await tg('createForumTopic', { chat_id: chatId, name: name.slice(0, 128) });
@@ -818,6 +1008,9 @@ async function handleCallback(cb) {
   }
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (String(cb.data || '').startsWith('h:')) {
+    return handleCommand('/' + String(cb.data).slice(2), '', chatId, threadId);
+  }
   if (String(cb.data || '').startsWith('qa:')) {
     const key = `${chatId}:${threadId}`;
     const pending = state.pendingQuestion && state.pendingQuestion[key];
@@ -949,6 +1142,46 @@ async function poll() {
   }
 }
 
+const BOT_COMMANDS = [
+  ['help', 'Что умеет бот: команды, кнопки, разделы'],
+  ['new', 'Создать тему и сессию'],
+  ['sessions', 'Все сессии с названиями'],
+  ['open', 'Привязать тему к существующей сессии'],
+  ['title', 'Переименовать тему и сессию'],
+  ['files', 'Что изменилось в репозитории'],
+  ['file', 'Отправить файл из рабочей папки'],
+  ['model', 'Модель и переключение'],
+  ['usage', 'Токены этой сессии'],
+  ['goal', 'Цель текущей сессии'],
+  ['plugins', 'Что установлено в DSH'],
+  ['status', 'Сервисы и доступность'],
+  ['server', 'Нагрузка, диск, контейнеры'],
+  ['health', 'CPU, память, диск'],
+  ['containers', 'Состояние контейнеров'],
+  ['backup', 'Живой статус бэкапов'],
+  ['logs', 'Логи сервисов (Dozzle)'],
+  ['deploy', 'Portainer'],
+  ['mail', 'Последние письма'],
+  ['calendar', 'Ближайшие события'],
+  ['disk', 'Последние файлы на Диске'],
+  ['meetings', 'Встречи в Телемосте'],
+  ['stop', 'Отменить текущий ход'],
+  ['link', 'Открыть mini app'],
+];
+
+async function setBotCommands() {
+  try {
+    await tg('setMyCommands', { commands: BOT_COMMANDS.map(([command, description]) => ({ command, description })) });
+    await tg('setMyShortDescription', { short_description: 'Агент DSH: сервер, код, Яндекс 360 — прямо из Telegram' });
+    await tg('setMyDescription', {
+      description: 'Тонкий клиент DSH. Тема в группе = сессия агента в вебе. Команды и кнопки — /help.',
+    });
+    console.log('bot: меню команд установлено (', BOT_COMMANDS.length, 'шт )');
+  } catch (e) {
+    console.error('bot: не смог установить меню:', e.message);
+  }
+}
+
 console.log('tgbridge: started, allowed:', ALLOWED.join(','), 'users:', ALLOWED_USERS.join(','), 'parallel:', MAX_PARALLEL, 'transport:', TRANSPORT);
 // Если предыдущий процесс упал посреди задачи — сказать об этом в тему.
 (async () => {
@@ -973,6 +1206,8 @@ process.on('uncaughtException', (err) => {
 });
 
 // BRIDGE_NO_START=1 — не поднимать поллер (для тестов транспорта).
+setBotCommands();
+
 if (process.env.BRIDGE_NO_START === '1') {
   module.exports = { execute, handleMessage, handleCallback, handleCommand, state, runViaApi, runAgent, apiStops, answerPendingQuestion };
 } else {

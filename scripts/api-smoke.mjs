@@ -27,6 +27,7 @@ const argOf = (name, def) => {
 };
 const BASE = argOf('base', process.env.DSH_WEB_URL || 'http://172.20.0.8:3080');
 const TIMEOUT_S = Number(argOf('timeout', '180'));
+const QUICK = args.includes('--quick');
 
 /** Достать токен: env → файл → логи контейнера через Portainer (временный путь). */
 async function resolveToken() {
@@ -67,6 +68,13 @@ report('session/list', {
   named: items.slice(0, 5).map((s) => (s.projections?.values?.title) || s.sessionId.slice(0, 16)),
   running: items.filter((s) => s.running).length,
 });
+
+if (QUICK) {
+  // Быстрая проверка для деплой-гейта: связь и список сессий, без запуска хода.
+  const ok = items.length >= 0;
+  report('quick', { ok });
+  process.exit(ok ? 0 : 1);
+}
 
 // 2. Новая сессия под тест
 const created = await api.createSession({ cwd: '/workspace' });

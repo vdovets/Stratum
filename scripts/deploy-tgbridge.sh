@@ -19,6 +19,16 @@ for f in "$SRC_DIR"/*.js; do
   node --check "$f"
 done
 
+# Гейт: перед выкладкой проверяем, что API процесса dsh web отвечает и список сессий читается.
+# Если API сломался (например, после обновления DSH) — деплой останавливается.
+if [ "${1:-}" != "--skip-smoke" ]; then
+  echo "== smoke-тест API перед деплоем"
+  if ! node "$ROOT/scripts/api-smoke.mjs" --quick --timeout 30; then
+    echo "API не прошёл smoke-тест — деплой остановлен (--skip-smoke, чтобы пропустить)" >&2
+    exit 1
+  fi
+fi
+
 echo "== деплой $SRC_DIR/*.js → $HOST:$DST_DIR"
 for f in "$SRC_DIR"/*.js; do
   name="$(basename "$f")"
