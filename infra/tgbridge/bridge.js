@@ -419,7 +419,8 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
         const created = await api.createSession(workspaceId ? { workspaceId } : { cwd: areaPath });
         sid = created.sessionId || created;
       }
-      ensureWatcher(sid, chatId, threadId);
+      const [wChat, wThread] = String(key || "").split(":");
+      if (wChat) ensureWatcher(sid, Number(wChat), Number(wThread) || 0);
       if (key) apiStops.set(key, async () => {
         try { await api.cancel(sid); } catch (e) { console.error('api cancel:', e.message); }
       });
@@ -1159,8 +1160,9 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     rec.sessionId = found.sessionId;
     rec.title = (found.projections && found.projections.values && found.projections.values.title) || rec.title || '';
     save();
-    const name = (rec.title || 'сессия').slice(0, 60);
-    if (threadId && name) await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
+    const name = topicName(rec.area || WORKDIR, rec.title || 'сессия');
+    rec.topicName = name;
+    if (threadId) await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
     return send(chatId, threadId,
       `Тема привязана к сессии «${name}».
 Теперь бот и веб работают с ней одновременно: ответы видны с обеих сторон.`, true);
@@ -1477,7 +1479,9 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       await getApi().then((api) => api.rename(rec.sessionId, name));
     } catch (e) { return send(chatId, threadId, 'Не смог переименовать сессию: ' + e.message, true); }
     rec.title = name; save();
-    if (threadId) await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
+    const full = topicName(rec.area || WORKDIR, name);
+    rec.topicName = full;
+    if (threadId) await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name: full });
     return send(chatId, threadId, `✏️ Тема и сессия: «${name}»`, true);
   }
   if (cmd === '/new') {
@@ -1650,8 +1654,9 @@ async function execute(chatId, threadId, text) {
   // Тема в Telegram называется как сессия в DSH: сначала по первой фразе,
   // после первого ответа — по настоящему названию сессии из её журнала.
   if (threadId) {
-    const name = (title || text.split('\n')[0]).trim().replace(/\s+/g, ' ').slice(0, 60);
-    if (name.length > 3 && name !== rec.topicName) {
+    const raw = (title || text.split('\n')[0]).trim().replace(/\s+/g, ' ').slice(0, 100);
+    const name = raw.length > 3 ? topicName(rec.area || WORKDIR, raw) : rec.topicName;
+    if (name && name !== rec.topicName) {
       const rr = await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
       if (rr.ok) rec.topicName = name;
     }
