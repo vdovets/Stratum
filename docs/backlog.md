@@ -141,6 +141,9 @@
 
 ## BTC-проект (2026-11-30)
 
+- [ ] **Сменить FTP-пароль** reg.ru после утечки в лог 2026-12-01; обновить
+      `/opt/stacks/dsh/secrets/ftp.env`, проверить выкладку журнала
+
 - [x] Дашборд `btc.offlinenet.io` развёрнут (стек `btc`, Access List, Kuma, cert 13)
 - [x] Разбор HTML #1 (Gemini: дашборд + agentic fund) — `projects/crypto/docs/`
 - [x] Разбор HTML #2 (данные, макро, индикаторы, «свой TradingView») —

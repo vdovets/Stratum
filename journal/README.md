@@ -16,7 +16,9 @@ summary: Одно предложение для списка.
 ```
 
 2. Собрать: `python3 build.py` (получится `dist/`).
-3. Выложить: `FTP_PASS=... python3 deploy.py`.
+3. Выложить: `FTP_PASS=... python3 deploy.py`. Не `source`-ить `ftp.env`:
+   пароль содержит спецсимволы. Безопаснее прочитать env Python-скриптом и
+   вызвать `deploy.py` (см. `docs/security.md`, инцидент 2026-12-01).
 4. Анонс в Telegram-канал: `python3 publish.py` (бот должен быть админом
    канала `@stratum_ai`; токен берётся из секретов моста).
 
