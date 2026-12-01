@@ -14,7 +14,8 @@
 1. Меняешь `docs/portal/index.html` в репозитории.
 2. Пересобираешь страницы: `python3 docs/portal/build.py` (нужен python на хосте;
    в контейнере агента его нет — запускать на сервере).
-3. Копируешь: `sudo install -m 644 docs/portal/html/*.html docs/portal/html/style.css /opt/stacks/portal/html/`.
+3. Копируешь: `sudo install -m 644 docs/portal/html/*.html docs/portal/html/style.css /opt/stacks/portal/html/`
+   (или одной командой: `scripts/deploy-tgbridge.sh --portal-only` — соберёт и поставит только портал, без кода бота и рестарта).
 4. Обновляешь страницу в браузере — перезапуск не нужен.
 
 `bot.html`, `map.html`, `resources.html`, `infra.html`, `guide.html` и `code.html` — генерируемые.
