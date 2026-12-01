@@ -92,6 +92,18 @@ tr.fail td.s { color:#a33; }
 table.tests td { font-size:12.5px; }
 .note { font:10.5px/1.5 ui-monospace,Consolas,monospace; color:#a33; margin-top:4px; }
 .muted { color:var(--muted); }
+.fig-narrow { display:none; }
+.steps { color:var(--ink); }
+.exp { color:#5c5c5c; margin-top:2px; }
+.exp::before { content:"→ "; color:#8a8275; }
+@media (max-width:720px) {
+  .fig-wide { display:none; }
+  .fig-narrow { display:block; }
+  .progress { padding:12px; gap:10px; }
+  .pnum { font-size:22px; }
+  table.tests td { font-size:12px; padding:6px 6px; }
+  table.tests td:first-child { padding-right:0; }
+}
 """
 
 NAV = [('index.html', 'панель'), ('bot.html', 'бот'), ('map.html', 'карта'),

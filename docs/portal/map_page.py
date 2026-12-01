@@ -100,8 +100,8 @@ def _arrow(x1, y1, x2, y2, dashed=False):
             f'stroke-width="1.2"{dash} marker-end="url(#a)"/>')
 
 
-def svg_map():
-    """Блок-схема пути сообщения; координаты фиксированы, чтобы схема читалась на телефоне."""
+def svg_wide():
+    """Блок-схема для десктопа: пять обработчиков в ряд, ширина 960."""
     handlers = [(24, 'Команды', ['commands.js', 'справка, меню, блоки']),
                 (204, 'Задача и очередь', ['tasks.js', '1 ход на тему · 2 слота']),
                 (384, 'Вопрос агента', ['ask_user_question', 'кнопки · ответ текстом']),
@@ -258,12 +258,49 @@ def tests_html(sections, statuses):
             note = (statuses.get(tid) or {}).get('note', '')
             note_html = f'<div class="note">{html.escape(str(note))}</div>' if note else ''
             body.append(
-                f'<tr class="{st}"><td class=s>{ICON[st]}</td><td><code>{tid}</code></td>'
-                f'<td>{html.escape(steps)}</td><td>{html.escape(expected)}'
-                f'{note_html}</td></tr>')
-        out.append('<table class="tests"><tr><th></th><th>ID</th><th>шаги</th>'
-                   '<th>ожидаемо</th></tr>' + ''.join(body) + '</table>')
+                f'<tr class="{st}"><td class=s>{ICON[st]}</td>'
+                f'<td><code>{tid}</code>{note_html}</td>'
+                f'<td><div class=steps>{html.escape(steps)}</div>'
+                f'<div class=exp>{html.escape(expected)}</div></td></tr>')
+        out.append('<table class="tests"><tr><th></th><th>ID</th><th>шаги · ожидаемо</th></tr>'
+                   + ''.join(body) + '</table>')
     return ''.join(out)
+
+
+def svg_narrow():
+    """Та же схема для телефона: один столбец, крупный текст, без горизонтальной прокрутки."""
+    parts = [
+        '<svg viewBox="0 0 420 740" role="img" aria-label="Блок-схема бота">',
+        '<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
+        'markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a8275"/></marker></defs>',
+        _node(30, 10, 360, 56, 'Telegram', ['тема = сессия · личка = дежурный чат'], 'tg'),
+        _node(30, 88, 360, 52, 'Поллер getUpdates', ['один процесс · без 409'], 'in'),
+        _node(30, 162, 360, 52, 'Доступ и роли', ['ALLOWED_* · owner / viewer'], 'core'),
+        _node(30, 236, 360, 66, 'Маршрутизатор',
+              ['команда · задача · вопрос', 'подтверждение · вложение · голос'], 'core'),
+        _node(30, 324, 360, 66, 'Разбор в handlers',
+              ['commands.js · tasks.js', 'вложения, голос, вопросы'], 'core'),
+        _node(30, 412, 360, 52, 'Транспорт', ['api: тонкий клиент · headless: fallback'], 'core'),
+        _node(30, 486, 360, 60, 'DSH web — процесс dsh', ['сессии, инструменты, журнал'], 'dsh'),
+        _node(30, 568, 170, 64, 'Ответ в тему', ['шаги, ⏱, кнопки'], 'out'),
+        _node(220, 568, 170, 64, 'Зеркало watcher', ['follow · дедуп'], 'out'),
+        _node(30, 656, 360, 52, 'Та же тема Telegram', ['оба окна — один разговор'], 'tg'),
+    ]
+    for y1, y2 in [(66, 88), (140, 162), (214, 236), (302, 324), (390, 412), (464, 486)]:
+        parts.append(f'<line x1="210" y1="{y1}" x2="210" y2="{y2}" stroke="#8a8275" '
+                     f'stroke-width="1.2" marker-end="url(#b)"/>')
+    parts += [
+        '<line x1="210" y1="546" x2="210" y2="556" stroke="#8a8275" stroke-width="1.2"/>',
+        '<line x1="115" y1="556" x2="305" y2="556" stroke="#8a8275" stroke-width="1.2"/>',
+        '<line x1="115" y1="556" x2="115" y2="568" stroke="#8a8275" stroke-width="1.2" marker-end="url(#b)"/>',
+        '<line x1="305" y1="556" x2="305" y2="568" stroke="#8a8275" stroke-width="1.2" marker-end="url(#b)"/>',
+        '<line x1="115" y1="632" x2="115" y2="644" stroke="#8a8275" stroke-width="1.2"/>',
+        '<line x1="305" y1="632" x2="305" y2="644" stroke="#8a8275" stroke-width="1.2"/>',
+        '<line x1="115" y1="644" x2="305" y2="644" stroke="#8a8275" stroke-width="1.2"/>',
+        '<line x1="210" y1="644" x2="210" y2="656" stroke="#8a8275" stroke-width="1.2" marker-end="url(#b)"/>',
+        '</svg>',
+    ]
+    return ''.join(parts)
 
 
 def page(commands, shell):
@@ -277,7 +314,8 @@ def page(commands, shell):
 <code>docs/portal/test-status.json</code>.</p>
 
 <h2>Блок-схема</h2>
-<div class=figure>{svg_map()}</div>
+<div class="figure fig-wide">{svg_wide()}</div>
+<div class="figure fig-narrow">{svg_narrow()}</div>
 <p class=muted>Сплошная линия — путь сообщения; выходы «ответ» и «зеркало» сходятся
 в той же теме: ответ на ход из бота отправляет <code>tasks.js</code>, ответ из веба —
 watcher.</p>
