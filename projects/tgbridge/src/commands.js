@@ -203,6 +203,9 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   if (cmd === '/meetings') {
     return tasks.schedule(chatId, threadId, 'Покажи ближайшие встречи в Телемосте через mcp__yandex_telemost. Если пусто — так и скажи.');
   }
+  if (cmd === '/org') {
+    return tasks.schedule(chatId, threadId, 'Покажи организацию Яндекс 360 через mcp__yandex_admin: список организаций, подразделения, группы и число сотрудников. Кратко, списком, без персональных данных.');
+  }
   if (cmd === '/open' || cmd === '/rebind') {
     const raw = (arg || '').trim();
     const alias = /(^|\s)--alias\b/.test(raw);
