@@ -17,6 +17,7 @@ const BACKOFF_MS = [3000, 30000, 5 * 60 * 1000];
 const MAX_CONSECUTIVE_ERRORS = 5;
 const RECONNECT_MS = 1000;
 const FOLLOW_TIMEOUT_MS = 30 * 60 * 1000;
+const SEEN_LIMIT = 500;   // сколько последних id помним для дедупликации зеркала
 
 function isGoneError(err) {
   const text = String((err && (err.code || err.message)) || '');
@@ -78,9 +79,15 @@ function createWatchers(options = {}) {
     if (kind === 'assistant' && st.suppressAssistant) return;
     // Новая реплика из веба начинает веб-ход: подавление с прошлого хода снимаем.
     if (kind === 'user') st.suppressAssistant = false;
+    // Дедуп по id/seq: помним последние SEEN_LIMIT кадров. При переполнении
+    // вытесняем самый старый id, а не очищаем всю историю — иначе после
+    // очистки повторный кадр из догона снова создал бы сообщение в теме.
     const id = (ev.data && (ev.data.id || ev.data.messageId)) || ev.seq;
-    if (id && st.seen.has(id)) return;
-    if (id) { st.seen.add(id); if (st.seen.size > 500) st.seen.clear(); }
+    if (id) {
+      if (st.seen.has(id)) return;
+      st.seen.add(id);
+      if (st.seen.size > SEEN_LIMIT) st.seen.delete(st.seen.values().next().value);
+    }
     if (!st.targets.size) return;
     const prefix = kind === 'assistant' ? '🤖 (веб) ' : '👤 (веб) ';
     log.log('mirror:', shortId(st.sessionId), prefix.trim(), String(part).slice(0, 60));
