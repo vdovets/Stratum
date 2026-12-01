@@ -2,7 +2,7 @@
  * @file src/tasks.js
  * @role Очередь и выполнение хода: занятость темы, позиция в очереди, прогресс, вопрос агента, финальный ответ.
  * @exports schedule, execute, drain, stopTurn, setTurnRunner
- * @uses transport-api, transport-headless, queue, sessions, telegram, store, bindings, runtime, areas, text
+ * @uses transport-api, transport-headless, queue, metrics, sessions, telegram, store, bindings, runtime, areas, text
  * @invariants active уменьшается ровно один раз; в теме идёт один ход; ответ всегда доходит до темы;
  *             очередь добирает следующую задачу только по свободной теме.
  */
@@ -16,6 +16,7 @@ const { state, save } = require('./store');
 const bindingModel = require('./features/bindings');
 const watchers = require('./features/watchers');
 const queue = require('./features/queue');
+const metrics = require('./features/metrics');
 const runtime = require('./runtime');
 const { MAX_PARALLEL, TRANSPORT, WORKDIR } = require('./config');
 
@@ -32,10 +33,12 @@ async function schedule(chatId, threadId, text, msg) {
   const key = queue.keyOf(chatId, threadId);
   if (queue.busy(key)) {
     const entry = queue.enqueue({ chatId, threadId, text });
+    metrics.queueEnqueued();
     return send(chatId, threadId, queue.enqueuedText(queue.positionOf(entry), { topicBusy: true }), true);
   }
   if (runtime.counters.active >= MAX_PARALLEL) {
     const entry = queue.enqueue({ chatId, threadId, text });
+    metrics.queueEnqueued();
     return send(chatId, threadId, queue.enqueuedText(queue.positionOf(entry)), true);
   }
   return execute(chatId, threadId, text);
@@ -50,6 +53,8 @@ async function execute(chatId, threadId, text, { fromQueue = false } = {}) {
   const started = Date.now();
   runtime.counters.active += 1;
   queue.beginTurn(key, { chatId, threadId, text });
+  metrics.turnStarted();
+  if (fromQueue) metrics.queueStarted();
   // Отметка «в работе»: если бот перезапустится, он скажет об этом в тему,
   // а не потеряет сообщение молча.
   state.inflight = state.inflight || {};
@@ -171,6 +176,7 @@ async function execute(chatId, threadId, text, { fromQueue = false } = {}) {
     for (const part of parts.slice(1)) await send(chatId, threadId, part);
     await tg('sendMessage', { chat_id: chatId, message_thread_id: threadId || undefined, text: 'Ещё что-нибудь?', reply_markup: keyboard(chatId) });
   } catch (e) {
+    metrics.turnFailed();
     console.error('execute:', e.message);
   } finally {
     // Ход закончился в любом случае: тема свободна, слот освобождён, очередь двигается.
@@ -204,6 +210,7 @@ function drain() {
 async function stopTurn(chatId, threadId) {
   const key = queue.keyOf(chatId, threadId);
   const dropped = queue.dropTopic(chatId, threadId).length;
+  if (dropped) metrics.queueDropped(dropped);
   const apiStop = apiStops.get(key);
   const child = runtime.running.get(key);
   const starting = queue.busy(key) && !apiStop && !child;
@@ -215,6 +222,7 @@ async function stopTurn(chatId, threadId) {
     stopped = true;
     try { child.kill('SIGTERM'); } catch (e) { console.error('stop child:', e.message); }
   }
+  if (stopped) metrics.queueStopped();
   return { stopped, dropped, starting, text: queue.stoppedText({ stopped, dropped, starting }) };
 }
 

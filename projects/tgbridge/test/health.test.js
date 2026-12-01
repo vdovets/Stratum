@@ -17,6 +17,10 @@ test('/health собирается и отдаёт ожидаемые поля',
   assert.equal(typeof payload.uptimeSec, 'number');
   assert.equal(typeof payload.active, 'number');
   assert.equal(typeof payload.queued, 'number');
+  assert.equal(typeof payload.mirror.delivered, 'number');
+  assert.equal(typeof payload.mirror.lagAvgMs, 'number');
+  assert.equal(typeof payload.reconnects, 'number');
+  assert.equal(typeof payload.stale, 'number');
   assert.ok('apiBase' in payload);
   assert.equal(payload.parallelLimit, 2);
 });
