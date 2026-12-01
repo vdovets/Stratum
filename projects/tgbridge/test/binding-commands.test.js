@@ -112,3 +112,55 @@ test('/backup watch привязывает тему отчёта, /backup off с
   await handleCommand('/backup', 'off', 42, 77, 'owner');
   assert.equal(state.backupTopic, undefined);
 });
+
+const { handleCallback } = require('../src/handlers');
+
+const cb = (data, threadId = 0) => ({
+  id: 'cb1', data, from: { id: 42 },
+  message: { chat: { id: 42 }, message_id: 1, message_thread_id: threadId },
+});
+
+test('/bindings даёт кнопки действий и снятия для stale', async () => {
+  resetBindings();
+  calls.length = 0;
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-b1', title: 'Активная' });
+  bindings.bind({ chatId: 42, threadId: 141, sessionId: 'session-b2', title: 'Мёртвая' });
+  bindings.setStatus('42:141', 'stale');
+
+  await handleCommand('/bindings', '', 42, 7, 'owner');
+  const sent = lastSent();
+  const buttons = (sent.body.reply_markup.inline_keyboard || []).flat().map((b) => b.callback_data);
+  assert.ok(buttons.includes('bd:sync'), 'есть сверка');
+  assert.ok(buttons.includes('bd:unbind-here'), 'есть снятие этой темы');
+  assert.ok(buttons.includes('bd:alias'), 'есть алиас');
+  assert.ok(buttons.includes('bd:unbind:141'), 'есть снятие stale-темы');
+  assert.match(sent.body.text, /stale 1/);
+});
+
+test('bd:unbind:<тема> снимает привязку кнопкой', async () => {
+  resetBindings();
+  calls.length = 0;
+  bindings.bind({ chatId: 42, threadId: 141, sessionId: 'session-b2', title: 'Мёртвая' });
+  bindings.setStatus('42:141', 'stale');
+
+  await handleCallback(cb('bd:unbind:141'));
+  assert.equal(bindings.get(42, 141), null);
+  assert.match(lastSent().body.text, /Снял привязку с #141/);
+});
+
+test('bd:unbind-here снимает привязку текущей темы', async () => {
+  resetBindings();
+  calls.length = 0;
+  bindings.bind({ chatId: 42, threadId: 0, sessionId: 'session-b3', title: 'General' });
+
+  await handleCallback(cb('bd:unbind-here', 0));
+  assert.equal(bindings.get(42, 0), null);
+  assert.match(lastSent().body.text, /Привязка снята/);
+});
+
+test('bd:alias без сессии подсказывает, а не ломается', async () => {
+  resetBindings();
+  calls.length = 0;
+  await handleCallback(cb('bd:alias', 0));
+  assert.match(lastSent().body.text, /нет сессии/);
+});
