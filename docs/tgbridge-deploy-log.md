@@ -136,3 +136,89 @@
     в логах только старт, подключение к API и `reconcile`.
   - очередь в памяти: после рестарта ожидающие задачи не выполняются (описано
     в `QUEUE.md`); `inflight` был пуст, предупреждать было не о чем.
+
+## 2026-12-01 — 1.5.0: метрики моста
+
+- Ветка: `feat/tgbridge-metrics` (коммит `6ceb522`, PR #7 в `main`), релиз —
+  `chore/tgbridge-1.5.0` (`b9a699e`: версия и CHANGELOG), тег `tgbridge-v1.5.0`.
+- Что поменялось: `/metrics` — экран метрик (зеркало и задержка, реконнекты и догоны,
+  stale-привязки, счётчики очереди и ходов); `/health` отдаёт `mirror`
+  (`delivered`, `failed`, `lagAvgMs`, `lagMaxMs`), `reconnects`, `stale`;
+  watcher считает реконнекты и задержку доставки, tasks — счётчики очереди.
+  Спецификация — `projects/tgbridge/docs/METRICS.md`, тесты 70/70.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-01 17:45 UTC, полный прогон
+  (smoke API: 16 сессий, quick ok; `restart: 204`).
+- Бэкапы:
+  - приложение: `/opt/stacks/tgbridge/app.bak-20261201-174552` — рабочий **1.4.0**
+    (цель отката);
+  - состояние: `/opt/stacks/tgbridge/data/state.json.bak-20261201-184550`
+    (штамп локальный, CET; 17:45:50 UTC). Схема `state.json` не менялась.
+- Проверки после:
+  - `/health` → `{"ok":true,"version":"1.5.0",…,"mirror":{"delivered":0,"failed":0,"lagAvgMs":0,"lagMaxMs":0},"reconnects":0,"stale":0}`;
+  - `getMyCommands` → 50 команд, в списке есть `queue`, `metrics`, `stop`;
+  - при старте `bot: меню команд установлено ( 50 шт )`, `reconcile: проверено 4 active`;
+  - в проде 30 файлов `src` (добавлен `features/metrics.js`);
+  - портал пересобран: `portal built: 50 commands, … code 404 КБ`;
+    в `bot.html` есть `/metrics`, подпись «50 команд»;
+  - ошибок после рестарта нет (один `getUpdates error: fetch failed` — сетевой блип).
+- Откат кода:
+
+  ```bash
+  sudo rm -rf /opt/stacks/tgbridge/app/src
+  sudo cp -a /opt/stacks/tgbridge/app.bak-20261201-174552/src /opt/stacks/tgbridge/app/src
+  sudo install -m 644 /opt/stacks/tgbridge/app.bak-20261201-174552/bridge.js /opt/stacks/tgbridge/app/bridge.js
+  sudo install -m 644 /opt/stacks/tgbridge/app.bak-20261201-174552/package.json /opt/stacks/tgbridge/app/package.json
+  # Portainer → Stacks → tgbridge → Restart
+  ```
+
+  Состояние откатывать не нужно; страховочная копия — `state.json.bak-20261201-184550`.
+- Замечание: владелец не видел `/metrics` в боте до деплоя — команда появилась в меню
+  только после рестарта 1.5.0 (`setMyCommands`), это ожидаемо.
+
+## 2026-12-01 — 1.6.0: хвосты этапа 2 (дедуп, кнопки привязок, вложения)
+
+- Ветки: `fix/tgbridge-render-dedup` (`7094c6a`), `feat/tgbridge-bindings-buttons`
+  (`a5e638b`), `feat/tgbridge-attachments` (`ba08929`) — три отдельных изменения.
+  Для деплоя собраны в один релиз `chore/tgbridge-1.6.0`: merge-коммит `43e71f9`
+  (в него же влит релиз 1.5.0 и поднята версия), тег `tgbridge-v1.6.0`.
+  Отдельные ветки оставлены как история; конфликтов в README/CHANGELOG при мерже
+  по одной не будет — в релизе всё сведено.
+- Что поменялось:
+  - **дедупликация зеркала**: буфер 500 id при переполнении вытесняет самый старый
+    (`SEEN_LIMIT`), а не очищается целиком — повтор кадра из догона не создаёт
+    второе сообщение; после рестарта история по-прежнему не переотправляется;
+  - **`/bindings` кнопками**: «Сверить» (`reconcile()`), «Отвязать эту тему»,
+    «Алиас», снятие stale/orphan, перенос темы на сессию без темы;
+  - **вложения**: документы из Telegram (PDF, архивы, тексты) в `/workspace/inbox/`
+    с проверкой типа и размера до скачивания (≤ 20 МБ, блэклист исполняемых),
+    санитизацией имени и передачей пути агенту.
+  Тесты — 81/81. Документация: `docs/MIRRORING.md`, `docs/telegram-bridge.md`
+  (разделы «Вложения»), `CHANGELOG` 1.6.0.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-01 17:54 UTC, полный прогон
+  (smoke API: 16 сессий, quick ok; `restart: 204`).
+- Бэкапы:
+  - приложение: `/opt/stacks/tgbridge/app.bak-20261201-175428` — рабочий **1.5.0**
+    (цель отката);
+  - состояние: `/opt/stacks/tgbridge/data/state.json.bak-20261201-185426`
+    (штамп локальный, CET; 17:54:26 UTC). Схема `state.json` не менялась.
+- Проверки после:
+  - `/health` → `{"ok":true,"version":"1.6.0",…,"mirror":{…},"reconnects":0,"stale":0}`;
+  - контейнер `running`, `RestartCount=0`; при старте `reconcile: проверено 4 active`,
+    `bot: меню команд установлено ( 50 шт )`;
+  - в проде 30 файлов `src`: `media.js` с `documentRejection`, `commands.js`
+    с `bindingsKeyboard`, `watchers.js` с `SEEN_LIMIT`;
+  - портал пересобран (419 КБ), в `bot.html` — «привязки и действия кнопками»;
+  - ошибок после рестарта нет (один `getUpdates error: fetch failed` — сетевой блип).
+- Откат кода:
+
+  ```bash
+  sudo rm -rf /opt/stacks/tgbridge/app/src
+  sudo cp -a /opt/stacks/tgbridge/app.bak-20261201-175428/src /opt/stacks/tgbridge/app/src
+  sudo install -m 644 /opt/stacks/tgbridge/app.bak-20261201-175428/bridge.js /opt/stacks/tgbridge/app/bridge.js
+  sudo install -m 644 /opt/stacks/tgbridge/app.bak-20261201-175428/package.json /opt/stacks/tgbridge/app/package.json
+  # Portainer → Stacks → tgbridge → Restart
+  ```
+
+  Состояние откатывать не нужно; страховочная копия — `state.json.bak-20261201-185426`.
+- Итог: чек-лист **этапа 2 закрыт** (зеркало, отчёт о бэкапах, очередь, метрики,
+  дедуп, кнопки привязок, вложения).

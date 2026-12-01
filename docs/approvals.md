@@ -1,8 +1,9 @@
 # Подтверждения DSH в Telegram
 
-Дата: 2026-12-01
-Статус: плагин установлен и активен (`include:approval-telegram`, `fiberPhase: active`),
-проверен на живом подтверждении 2026-12-01
+Обновлено: 2026-12-01
+Статус: плагин установлен и активен — бандл `@stratum/approval-telegram` в
+`profiles/web/package.json`, плагин `stratum-approval-telegram`. Проверен на живом
+подтверждении 2026-11-30 (UTC).
 
 ## Зачем
 
@@ -68,13 +69,17 @@ plugin_manager install_bundle /workspace/infra/approvals-plugin
 команду `corepack enable pnpm` нужно повторить перед следующей установкой
 пакетов. Сам плагин уже стоит в профиле и после перезапуска поднимается сам.
 
-## Проверено 2026-12-01
+## Проверено 2026-11-30 (UTC)
 
-Живой прогон — запись файла вне рабочей папки (`/root/…`):
+Живой прогон — запись файла вне рабочей папки (`/root/…`) и команды `bash`:
 
 ```
-22:31:00 плагин: request write session=session-a15065cf…
-22:31:04 бот:    approval-request → approval-outcome allowed-once
+2026-11-30T22:31:00Z плагин: request write session=session-a15065cf…
+2026-11-30T22:31:04Z бот:    approval-request → approval-outcome allowed-once
+2026-11-30T23:03:59Z плагин: request bash session=session-77a6db1c…
+2026-11-30T23:04:12Z плагин: request bash session=session-77a6db1c…
+2026-11-30T23:04:18Z плагин: request bash session=session-77a6db1c…
+2026-11-30T23:04:19Z бот:    все три — allowed-once
 ```
 
 Карточка с кнопками пришла в тему, нажатие «Разрешить» вернуло `allowed-once`,
@@ -91,10 +96,19 @@ plugin_manager install_bundle /workspace/infra/approvals-plugin
 3. Нажмите «Разрешить» — агент продолжит; нажмите «Отклонить» — получит отказ.
 4. Если не нажимать 15 минут, бот сообщит «Время вышло» и решение уйдёт в веб.
 
+## Проверка приёмника без DSH
+
+```bash
+docker exec dsh curl -s -X POST -H 'content-type: application/json' \
+  -d '{"sessionId":"probe","toolName":"probe"}' http://tgbridge:8098/approval
+# → {"outcome":"unavailable"} — бот жив и отвечает; неизвестная сессия = unavailable
+```
+
 ## Отключение
 
 ```
 plugin_manager set_plugin include:approval-telegram enabled=false
 ```
 
-или удалить строку `approval-telegram` из `profiles/web/cordis.patch.yml`.
+или убрать бандл `@stratum/approval-telegram` из `profiles/web/package.json`
+(patch.yml плагина лежит в `infra/approvals-plugin/cordis.patch.yml`, а не в профиле).

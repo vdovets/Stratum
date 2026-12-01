@@ -5,6 +5,25 @@
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-01
+
+### Added
+
+- `/bindings` с действиями кнопками: «Сверить» (`reconcile()`), «Отвязать эту тему»,
+  «Алиас» (вторая тема для той же сессии), снятие stale/orphan-привязок и перенос
+  темы на сессию без темы — без набора команд.
+- Документы из Telegram: PDF, архивы, тексты и другие файлы сохраняются в
+  `/workspace/inbox/` и уходят агенту вместе с подписью. Тип и размер проверяются
+  до скачивания (≤ 20 МБ, блэклист исполняемых расширений), имя санитизируется.
+
+### Fixed
+
+- Зеркало: буфер дедупликации (500 id) при переполнении вытесняет самый старый id,
+  а не очищается целиком — повторный кадр из догона больше не создаёт второе
+  сообщение в теме.
+
+## [1.5.0] — 2026-12-01
+
 ### Added
 
 - `/metrics` — экран метрик моста: доставка и задержка зеркала, реконнекты watcher'ов,
@@ -85,7 +104,9 @@
   с бэкапами и smoke-тестом API.
 - Страница кода на портале из исходников.
 
-[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.4.0...HEAD
+[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.6.0...HEAD
+[1.6.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.6.0
+[1.5.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.5.0
 [1.4.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.4.0
 [1.3.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.3.0
 [1.2.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.2.0
