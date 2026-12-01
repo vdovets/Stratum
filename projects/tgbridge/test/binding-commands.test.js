@@ -31,6 +31,7 @@ global.fetch = async (url, opts) => {
 
 const { ALLOWED } = require('../src/config');
 ALLOWED.push('42');
+const { state } = require('../src/store');
 const bindings = require('../src/features/bindings');
 const { dropDeadBinding } = require('../src/lib/telegram');
 const { unmappedReport } = require('../src/features/sessions');
@@ -101,4 +102,13 @@ test('/bindings и /unbind работают с новой моделью', async
   await handleCommand('/unbind', '', 42, 7, 'owner');
   assert.match(lastSent().body.text, /Привязка снята/);
   assert.equal(bindings.get(42, 7), null);
+});
+
+test('/backup watch привязывает тему отчёта, /backup off снимает', async () => {
+  calls.length = 0;
+  await handleCommand('/backup', 'watch', 42, 77, 'owner');
+  assert.equal(state.backupTopic, '42:77');
+  assert.match(lastSent().body.text, /отчёт о бэкапах/);
+  await handleCommand('/backup', 'off', 42, 77, 'owner');
+  assert.equal(state.backupTopic, undefined);
 });
