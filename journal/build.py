@@ -36,6 +36,11 @@ article p { margin:0 0 1em; }
 article h2 { font-size:20px; font-weight:normal; margin:2em 0 .6em; }
 article code { font:14px ui-monospace,Consolas,monospace; background:#f1efe9; padding:1px 4px; }
 article pre { background:#f1efe9; padding:12px; overflow:auto; }
+article table { border-collapse:collapse; width:100%; margin:1.2em 0; font-size:16px; }
+article th, article td { border-top:1px solid var(--line); padding:6px 10px 6px 0;
+  text-align:left; vertical-align:top; }
+article th { font:12px ui-monospace,Consolas,monospace; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.6px; font-weight:normal; }
 footer { margin-top:48px; border-top:1px solid var(--line); padding-top:16px;
   font:12px ui-monospace,Consolas,monospace; color:var(--muted); }
 """
@@ -62,9 +67,29 @@ def md_to_html(md):
         b = html.escape(block)
         b = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', b)
         b = re.sub(r'`(.+?)`', r'<code>\1</code>', b)
-        if b.startswith('- '):
-            items = ''.join('<li>' + li[2:] + '</li>' for li in b.split('\n') if li.startswith('- '))
-            out.append('<ul>' + items + '</ul>')
+        if b.startswith('## '):
+            out.append('<h2>' + b[3:] + '</h2>')
+        elif b.startswith('### '):
+            out.append('<h3>' + b[4:] + '</h3>')
+        elif b.startswith('|'):
+            rows = [r.strip().strip('|') for r in b.split('\n') if r.strip().startswith('|')]
+            cells = [[c.strip() for c in r.split('|')] for r in rows]
+            if len(cells) >= 2 and all(re.fullmatch(r':?-{3,}:?', c) for c in cells[1]):
+                def tr(tag, row):
+                    return '<tr>' + ''.join(f'<{tag}>{c}</{tag}>' for c in row) + '</tr>'
+                head = tr('th', cells[0])
+                body = ''.join(tr('td', row) for row in cells[2:])
+                out.append(f'<table><thead>{head}</thead><tbody>{body}</tbody></table>')
+            else:
+                out.append('<p>' + b.replace('\n', ' ') + '</p>')
+        elif b.startswith('- '):
+            items = []
+            for li in b.split('\n'):
+                if li.startswith('- '):
+                    items.append(li[2:])
+                elif items:
+                    items[-1] += ' ' + li.strip()
+            out.append('<ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>')
         else:
             out.append('<p>' + b.replace('\n', ' ') + '</p>')
     return '\n'.join(out)

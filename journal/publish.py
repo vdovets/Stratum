@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Публикация последней записи журнала в Telegram-канал.
-Токен берётся из секретов моста, канал — из переменной TG_CHANNEL."""
-import json, os, re, sys, urllib.parse, urllib.request
+"""Публикация записи журнала в Telegram-канал.
+
+Без аргумента берётся последняя запись (по имени файла). Можно указать слаг:
+  python3 publish.py 2026-12-02-bot-prototype
+  python3 publish.py 2026-12-02-bot-prototype --dry-run
+
+Токен берётся из секретов моста, канал — из переменной TG_CHANNEL.
+"""
+import html, json, os, sys, urllib.parse, urllib.request
 
 SECRETS = '/opt/stacks/tgbridge/secrets/bridge.env'
 CHANNEL = os.environ.get('TG_CHANNEL', '@stratum_ai')
@@ -15,9 +21,16 @@ def token():
     raise SystemExit('нет TELEGRAM_BOT_TOKEN')
 
 
-def latest():
-    entries = sorted(os.listdir('entries'), reverse=True)
-    name = entries[0]
+def load(slug=None):
+    names = sorted(n for n in os.listdir('entries') if n.endswith('.md'))
+    if not names:
+        raise SystemExit('entries/: нет записей')
+    if slug:
+        name = slug if slug.endswith('.md') else slug + '.md'
+        if name not in names:
+            raise SystemExit(f'нет записи: entries/{name}')
+    else:
+        name = names[-1]
     text = open(os.path.join('entries', name), encoding='utf-8').read()
     meta = {}
     if text.startswith('---'):
@@ -26,8 +39,15 @@ def latest():
             if ':' in line:
                 k, v = line.split(':', 1)
                 meta[k.strip()] = v.strip()
-    slug = name[:-3]
-    return meta, slug
+    return meta, name[:-3]
+
+
+def render(meta, slug):
+    tags = ' '.join('#' + html.escape(t.strip()).replace(' ', '_')
+                    for t in meta.get('tags', '').split(',') if t.strip())
+    return (f"<b>{html.escape(meta.get('title', slug))}</b>\n\n"
+            f"{html.escape(meta.get('summary', ''))}\n\n"
+            f"{BASE}/posts/{slug}.html\n\n{tags}")
 
 
 def post(tok, text):
@@ -45,11 +65,14 @@ def post(tok, text):
 
 
 def main():
-    meta, slug = latest()
-    tags = ' '.join('#' + t.strip().replace(' ', '_') for t in meta.get('tags', '').split(',') if t.strip())
-    text = (f"<b>{meta.get('title', slug)}</b>\n\n"
-            f"{meta.get('summary', '')}\n\n"
-            f"{BASE}/posts/{slug}.html\n\n{tags}")
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if len(args) > 1:
+        raise SystemExit('использование: publish.py [слаг] [--dry-run]')
+    meta, slug = load(args[0] if args else None)
+    text = render(meta, slug)
+    if '--dry-run' in sys.argv[1:]:
+        print(text)
+        return
     post(token(), text)
 
 
