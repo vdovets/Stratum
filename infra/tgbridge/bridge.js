@@ -2024,7 +2024,7 @@ function startAlertServer() {
       res.end(JSON.stringify({
         ok: true,
         transport: TRANSPORT,
-        apiBase: apiBaseCache.base || null,
+        apiBase: (typeof apiBaseCache !== 'undefined' && apiBaseCache && apiBaseCache.base) || null,
         uptimeSec: Math.round(process.uptime()),
         active,
         parallelLimit: MAX_PARALLEL,
