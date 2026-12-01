@@ -108,3 +108,24 @@ test('stale возвращается в active, когда сессия снов
   assert.deepEqual(bindings.activeTargets('session-a'), ['42:7']);
   assert.deepEqual(syncs, ['sync']);
 });
+
+test('reconcile: TOPIC_NOT_MODIFIED считается синхронизацией и не повторяется', async () => {
+  resetBindings();
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A', area: '/workspace' });
+  const edits = [];
+  const reconciler = createReconciler({
+    getApi: async () => ({}),
+    listSessions: async () => [session('session-a', 'A')],
+    archived: async () => [],
+    watchers: { sync() {} },
+    send: async () => ({ ok: true }),
+    editTopic: async (payload) => { edits.push(payload); return { ok: false, description: 'Bad Request: TOPIC_NOT_MODIFIED' }; },
+    log: { error() {} },
+  });
+
+  const first = await reconciler.reconcileOnce();
+  assert.equal(first.renamed, 1);
+  assert.equal(bindings.get(42, 7).topicName, 'crypto · A');
+  await reconciler.reconcileOnce();
+  assert.equal(edits.length, 1, 'повторно Telegram не дёргаем');
+});

@@ -128,7 +128,10 @@ function createReconciler(options = {}) {
         const want = topicNameOf(area, title);
         if (want !== b.topicName) {
           const result = await editTopic({ chat_id: b.chatId, message_thread_id: b.threadId, name: want });
-          if (result && result.ok) {
+          // TOPIC_NOT_MODIFIED значит «в Telegram уже так»: запоминаем имя, чтобы не звать API каждые 5 минут.
+          const notModified = result && result.ok === false
+            && /TOPIC_NOT_MODIFIED|not modified/i.test(String(result.description || ''));
+          if ((result && result.ok) || notModified) {
             bindings.touch(b.key, { topicName: want });
             summary.renamed += 1;
           } else {

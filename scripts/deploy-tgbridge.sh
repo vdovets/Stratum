@@ -63,18 +63,17 @@ ssh_run "sudo rm -rf '$DST.bak-$STAMP' && sudo cp -a '$DST' '$DST.bak-$STAMP' &&
 
 if [ "$NO_RESTART" = 1 ]; then
   echo "== без рестарта (--no-restart)"
-  exit 0
+else
+  echo "== рестарт контейнера tgbridge"
+  TOKEN="$(tr -d '\r\n' < /run/secrets/portainer-token)"
+  curl -sS -X POST -H "X-API-Key: $TOKEN" \
+    -o /dev/null -w '   restart: %{http_code}\n' \
+    'https://infra.offlinenet.io/api/endpoints/3/docker/containers/tgbridge/restart?t=10'
+  sleep 6
+  curl -sS -H "X-API-Key: $TOKEN" \
+    'https://infra.offlinenet.io/api/endpoints/3/docker/containers/tgbridge/logs?stdout=1&stderr=1&tail=5' \
+    | tr -d '\000-\010' | tail -4
 fi
-
-echo "== рестарт контейнера tgbridge"
-TOKEN="$(tr -d '\r\n' < /run/secrets/portainer-token)"
-curl -sS -X POST -H "X-API-Key: $TOKEN" \
-  -o /dev/null -w '   restart: %{http_code}\n' \
-  'https://infra.offlinenet.io/api/endpoints/3/docker/containers/tgbridge/restart?t=10'
-sleep 6
-curl -sS -H "X-API-Key: $TOKEN" \
-  'https://infra.offlinenet.io/api/endpoints/3/docker/containers/tgbridge/logs?stdout=1&stderr=1&tail=5' \
-  | tr -d '\000-\010' | tail -4
 
 if [ "$NO_PORTAL" = 0 ]; then
   echo "== страница кода на портале"
