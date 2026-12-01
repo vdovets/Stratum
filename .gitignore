@@ -62,3 +62,6 @@ docs/portal/html/code.html
 
 # Локальное состояние при отладке (launch.json)
 projects/tgbridge/.state.json
+
+# Портальные страницы — сборка, не версионируем
+docs/portal/html/
