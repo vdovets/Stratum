@@ -104,7 +104,7 @@ if [ "$NO_PORTAL" = 0 ]; then
   HOST_ROOT="${ROOT/#\/workspace//srv/stratum/volume}"
   if ssh_run "cd '$HOST_ROOT' && rm -rf /tmp/portal-out && PORTAL_OUT=/tmp/portal-out python3 docs/portal/build.py && \
       sudo install -m 644 /tmp/portal-out/code.html /tmp/portal-out/bot.html \
-        /tmp/portal-out/index.html /tmp/portal-out/resources.html \
+        /tmp/portal-out/guide.html /tmp/portal-out/index.html /tmp/portal-out/resources.html \
         /tmp/portal-out/infra.html /tmp/portal-out/style.css /opt/stacks/portal/html/ && \
       rm -rf /tmp/portal-out"; then
       echo "   портал обновлён"

@@ -7,6 +7,7 @@ docs/inventory.md), infra.html (схема) и кладёт рядом с руч
 """
 import os, re, html, shutil
 import code_page
+import md
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
@@ -35,6 +36,17 @@ td, th { border-top:1px solid var(--line); padding:7px 8px; vertical-align:top; 
 th { font:10.5px/1.4 ui-monospace,Consolas,monospace; color:var(--muted);
   text-transform:uppercase; letter-spacing:1px; border-top:none; }
 td code { font:12.5px ui-monospace,Consolas,monospace; background:#f1efe9; padding:1px 4px; }
+h3 { font-size:13.5px; font-weight:normal; margin:24px 0 6px; }
+h4 { font-size:12px; font-weight:normal; margin:16px 0 4px; color:#4a4a4a; }
+.toc { border:1px solid var(--line); background:#fff; padding:14px 20px; margin:18px 0 28px; }
+.toc-title { font:10.5px/1.4 ui-monospace,Consolas,monospace; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+.toc ol { margin:0; padding-left:20px; }
+.toc li { padding:2px 0; }
+.guide p, .guide li { max-width:80ch; }
+.guide ul, .guide ol { padding-left:20px; }
+pre.block { background:#f6f4ee; border:1px solid var(--line); padding:10px 12px; overflow:auto; font:11.5px/1.5 ui-monospace,Consolas,monospace; }
+blockquote { margin:12px 0; padding:8px 14px; border-left:3px solid var(--line); color:var(--muted); }
+hr { border:0; border-top:1px solid var(--line); margin:22px 0; }
 td.d { color:var(--muted); }
 footer { margin-top:36px; border-top:1px solid var(--line); padding-top:10px;
   font:11px/1.5 ui-monospace,Consolas,monospace; color:var(--muted); }
@@ -54,8 +66,9 @@ table.code td.n { width:42px; text-align:right; color:#b3ada2; user-select:none;
 table.code td.c { white-space:pre; }
 """
 
-NAV = [('index.html', 'панель'), ('bot.html', 'бот'), ('code.html', 'код бота'),
-       ('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура')]
+NAV = [('index.html', 'панель'), ('bot.html', 'бот'), ('guide.html', 'инструкция'),
+       ('code.html', 'код бота'), ('resources.html', 'ресурсы'),
+       ('infra.html', 'инфраструктура')]
 
 
 def nav(active):
@@ -122,9 +135,19 @@ def page_bot(commands):
         sections.append(f'<h2>{html.escape(group)}</h2><table>{body}</table>')
     body = f"""<p class=lead>Бот — тонкое окно к тому же агенту, что и веб: тема в Telegram
 и вкладка в браузере смотрят в один разговор. Ниже {count} команд; список собирается
-из кода бота при сборке портала.</p>
+из кода бота при сборке портала. Подробный разбор со сценариями, кнопками и глоссарием —
+<a href="guide.html">инструкция</a>.</p>
 {''.join(sections)}"""
     return shell('Бот', f'Telegram-бот · {count} команд', body, 'bot.html')
+
+
+def page_guide():
+    src = open(os.path.join(ROOT, 'guide.md'), encoding='utf-8').read()
+    body_html, toc = md.render(src)
+    body = ('<p class=lead>Инструкция к боту: модель работы, сценарии, каждая кнопка, '
+            'каждая команда, нюансы и глоссарий. Читать целиком не обязательно — '
+            'в начале оглавление.</p>' + toc + '<div class=guide>' + body_html + '</div>')
+    return shell('Инструкция', 'бот · сценарии, кнопки, команды, глоссарий', body, 'guide.html')
 
 
 def page_resources(domains, stacks):
@@ -173,6 +196,7 @@ def main():
     open(os.path.join(OUT, 'style.css'), 'w', encoding='utf-8').write(CSS)
     cmds = bot_commands()
     open(os.path.join(OUT, 'bot.html'), 'w', encoding='utf-8').write(page_bot(cmds))
+    open(os.path.join(OUT, 'guide.html'), 'w', encoding='utf-8').write(page_guide())
     domains, stacks = inventory_tables()
     open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(page_resources(domains, stacks))
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())

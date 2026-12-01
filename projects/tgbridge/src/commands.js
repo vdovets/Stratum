@@ -295,7 +295,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     });
     const tail = `\n\nВсего сессий: ${all.length}, показаны последние ${Math.min(12, all.length)}.` +
       `\nMini app: ${MINIAPP}` +
-      '\nСессию, открытую в web, из бота продолжить нельзя: DSH не отдаёт занятую сессию второму процессу.';
+      '\nСессию из веба можно привязать к теме: /open <id|название> — и продолжить здесь; ответы будут видны с обеих сторон.';
     return send(chatId, threadId, `Сессии:\n${rows.join('\n')}${tail}`, true);
   }
   if (cmd === '/health') {
