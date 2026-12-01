@@ -38,3 +38,24 @@ ssh -p 2222 -i ops/ssh/id_ed25519_stratum \
 
 Пока ключ не авторизован, агент работает через API Portainer —
 см. [docs/decisions/0002-agent-access.md](../../docs/decisions/0002-agent-access.md).
+
+## GitHub (deploy key агента)
+
+Для push в `github.com:vdovets/Stratum` создан отдельный ключ
+`id_ed25519_github` (приватная часть в git не попадает). Публичная часть:
+
+```
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJNp2JBipvic/C/p99RuurFtXtqN/J/p0464E4IuFIrS stratum-agent@github
+```
+
+Владелец добавляет её в GitHub → Settings → Deploy keys → Add deploy key,
+**с правом записи** (Allow write access). После этого push:
+
+```sh
+GIT_SSH_COMMAND='ssh -i ops/ssh/id_ed25519_github \
+  -o UserKnownHostsFile=ops/ssh/known_hosts.github' \
+  git push -u origin feat/<ветка>
+```
+
+`known_hosts.github` заполняется `ssh-keyscan -t ed25519 github.com`.
+Отзыв — удалить deploy key в GitHub; ключ после этого бесполезен.
