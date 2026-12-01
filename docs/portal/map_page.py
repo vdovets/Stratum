@@ -310,7 +310,8 @@ def page(commands, shell):
 {progress_block(sections, statuses)}
 <p class=lead>Одна карта: как сообщение идёт от Telegram до агента и обратно, из каких
 подсистем состоит бот и насколько продвинулся прогон тестов. Состав проверок берётся
-из <a href="../../docs/tgbridge-test-plan.md">плана</a> при сборке, галки — из
+из <a href="https://github.com/vdovets/Stratum/blob/main/docs/tgbridge-test-plan.md">плана</a>
+при сборке, галки — из
 <code>docs/portal/test-status.json</code>.</p>
 
 <h2>Блок-схема</h2>

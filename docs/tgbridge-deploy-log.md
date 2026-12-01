@@ -14,8 +14,8 @@
 - Деплой: `scripts/deploy-tgbridge.sh --portal-only` — 2026-12-01 21:40 UTC
   (22:40 CET). Новый флаг обновляет только страницы портала: код бота не
   копировался, рестарта не было.
-- Проверки: `/opt/stacks/portal/html/map.html` — 55 299 байт, 113 проверок,
-  `md5 4248e6777c75f2e4449edfa002defe3a`; `https://core.offlinenet.io/map.html`
+- Проверки: `/opt/stacks/portal/html/map.html` — 55 338 байт, 113 проверок,
+  `md5 b478b7f675522dee5d4cfaedac467cc6`; `https://core.offlinenet.io/map.html`
   → 401 без логина (Access List — так и надо).
 - Схема в двух вариантах: широкая (пять обработчиков в ряд) и узкая (один столбец) —
   на телефоне показывается узкая, таблица проверок — в три колонки, чтобы читалась
