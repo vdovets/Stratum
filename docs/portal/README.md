@@ -1,6 +1,8 @@
 # Портал `core.offlinenet.io`
 
-Статическая страница со ссылками на сервисы. Без JS, без зависимостей — один HTML-файл.
+Статическая панель: страницы со ссылками на сервисы, документацией бота и картой
+тестов. Без JS и зависимостей. Общий каркас — вертикальный «навигатор» справа,
+один и тот же на всех страницах.
 
 ## Как устроено
 
@@ -11,16 +13,22 @@
 
 ## Как править
 
-1. Меняешь `docs/portal/index.html` в репозитории.
-2. Пересобираешь страницы: `python3 docs/portal/build.py` (нужен python на хосте;
+1. Панель — `docs/portal/index_body.html` (только содержимое, без шапки и меню).
+   Остальные страницы собираются из источников (см. ниже).
+2. Пересобираешь: `python3 docs/portal/build.py` (нужен python на хосте;
    в контейнере агента его нет — запускать на сервере).
-3. Копируешь: `sudo install -m 644 docs/portal/html/*.html docs/portal/html/style.css /opt/stacks/portal/html/`
-   (или одной командой: `scripts/deploy-tgbridge.sh --portal-only` — соберёт и поставит только портал, без кода бота и рестарта).
+3. Ставишь: `scripts/deploy-tgbridge.sh --portal-only` — соберёт и поставит только
+   портал, без кода бота и рестарта. Вручную — `sudo install -m 644 docs/portal/html/*.html docs/portal/html/style.css /opt/stacks/portal/html/`.
 4. Обновляешь страницу в браузере — перезапуск не нужен.
 
-`bot.html`, `map.html`, `resources.html`, `infra.html`, `guide.html` и `code.html` — генерируемые.
-Руками их не правят: источники — `projects/tgbridge/src/ui.js`, `docs/inventory.md`,
-`infra.svg`, `docs/portal/guide.md` и `projects/tgbridge/src/` соответственно.
+`docs/portal/html/` — сборка, в git не хранится (в `.gitignore`).
+
+Все страницы, включая `index.html`, собираются `build.py` в общем каркасе: шапка,
+вертикальный навигатор справа (`NAV_TREE` в `build.py`) и подвал. Меню — дерево
+с группами «Панель», «Бот», «Сервер», «Проект»; ссылка на текущую страницу подсвечена.
+Руками страницы не правят: источники — `index_body.html`, `projects/tgbridge/src/ui.js`,
+`docs/inventory.md`, `infra.svg`, `docs/portal/guide.md`, `docs/tgbridge-test-plan.md`
+и `projects/tgbridge/src/`.
 
 ## Инструкция (`/guide.html`)
 
@@ -43,8 +51,7 @@
 ## Страница кода
 
 `/code.html` собирается `code_page.py` из `projects/tgbridge/src/`: файлы, шапки,
-номера строк, sha256 рабочего дерева и коммит. В git страница не хранится
-(`docs/portal/html/code.html` в `.gitignore`), её обновляет деплой бота.
+номера строк, sha256 рабочего дерева и коммит. Её обновляет деплой бота.
 
 ## Почему статика
 

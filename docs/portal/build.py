@@ -5,7 +5,7 @@
 docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
 Правила разделения сайтов — docs/portal-map.md.
 """
-import os, re, html, shutil
+import os, re, html
 import code_page
 import map_page
 import md
@@ -20,7 +20,7 @@ CSS = """
 :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 Georgia,'Times New Roman',serif; }
-.wrap { max-width:960px; margin:0 auto; padding:28px 24px 60px; }
+.wrap { max-width:1180px; margin:0 auto; padding:28px 24px 60px; }
 header { border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:8px; }
 h1 { font-size:20px; font-weight:normal; margin:0; letter-spacing:.5px; }
 h1 a { color:inherit; text-decoration:none; }
@@ -96,6 +96,31 @@ table.tests td { font-size:12.5px; }
 .steps { color:var(--ink); }
 .exp { color:#5c5c5c; margin-top:2px; }
 .exp::before { content:"→ "; color:#8a8275; }
+.shell { display:grid; grid-template-columns:minmax(0,1fr) 236px; gap:34px; align-items:start; }
+main { grid-column:1; grid-row:1; min-width:0; }
+.sidenav { grid-column:2; grid-row:1; position:sticky; top:18px;
+  border-left:1px solid var(--line); padding-left:18px;
+  font:12px/1.55 ui-monospace,Consolas,monospace; }
+.navtitle { font:10.5px/1.4 ui-monospace,Consolas,monospace; text-transform:uppercase;
+  letter-spacing:1.2px; color:var(--muted); margin:0 0 10px; }
+.sidenav details { margin:0 0 12px; }
+.sidenav summary { cursor:pointer; color:#4a4a4a; text-transform:uppercase;
+  font:10.5px/1.5 ui-monospace,Consolas,monospace; letter-spacing:1px; padding:2px 0; }
+.sidenav ul { list-style:none; margin:4px 0 0; padding:0; }
+.sidenav li { padding:3px 0; }
+.sidenav li.active a { color:var(--ink); border-left:2px solid var(--accent);
+  padding-left:7px; margin-left:-9px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:22px; }
+.grid ul { list-style:none; padding:0; margin:0; }
+.grid li { padding:6px 0; border-bottom:1px solid var(--line); }
+.grid li:first-of-type { border-top:1px solid var(--line); }
+.grid .s { display:block; color:var(--muted); font:10.5px/1.3 ui-monospace,Consolas,monospace; }
+@media (max-width:860px) {
+  .shell { grid-template-columns:1fr; gap:16px; }
+  main, .sidenav { grid-column:auto; grid-row:auto; }
+  .sidenav { position:static; border-left:0; border-bottom:1px solid var(--line); padding:0 0 10px; }
+}
+
 @media (max-width:720px) {
   .fig-wide { display:none; }
   .fig-narrow { display:block; }
@@ -106,25 +131,48 @@ table.tests td { font-size:12.5px; }
 }
 """
 
-NAV = [('index.html', 'панель'), ('bot.html', 'бот'), ('map.html', 'карта'),
-       ('guide.html', 'инструкция'), ('code.html', 'код бота'),
-       ('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура')]
+NAV_TREE = [
+    ('Панель', [('index.html', 'панель')]),
+    ('Бот', [('bot.html', 'команды бота'), ('map.html', 'карта бота'),
+             ('guide.html', 'инструкция бота'), ('code.html', 'код бота')]),
+    ('Сервер', [('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура'),
+                ('https://status.offlinenet.io', 'статус · Kuma'),
+                ('https://infra.offlinenet.io', 'стеки · Portainer'),
+                ('https://logs.offlinenet.io', 'логи · Dozzle')]),
+    ('Проект', [('https://offlinenet.tech', 'журнал'), ('https://stratum.is', 'stratum.is')]),
+]
 
 
 def nav(active):
-    return '<nav class="topnav">' + ''.join(
-        f'<a href="{h}"{" class=active" if h == active else ""}>{t}</a>' for h, t in NAV) + '</nav>'
+    parts = ['<aside class="sidenav"><div class="navtitle">навигатор</div>']
+    for group, items in NAV_TREE:
+        links = ''.join(
+            f'<li{" class=active" if href == active else ""}><a href="{href}">{label}</a></li>'
+            for href, label in items)
+        parts.append(f'<details open><summary>{group}</summary><ul>{links}</ul></details>')
+    parts.append('</aside>')
+    return ''.join(parts)
 
 
 def shell(title, subtitle, body, active):
     return f"""<!doctype html><html lang=ru><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} — Stratum</title><link rel=stylesheet href=style.css></head>
-<body><div class=wrap><header><h1><a href=index.html>Stratum</a></h1>
-<div class=sub>{html.escape(subtitle)}</div></header>{nav(active)}
+<body><div class=wrap><div class=shell>
+{nav(active)}
+<main>
+<header><h1><a href=index.html>Stratum</a></h1>
+<div class=sub>{html.escape(subtitle)}</div></header>
 {body}
 <footer>внутренняя панель · доступ по списку · <a href="https://offlinenet.tech">журнал</a></footer>
-</div></body></html>"""
+</main>
+</div></div></body></html>"""
+
+
+def page_index():
+    body = open(os.path.join(ROOT, 'index_body.html'), encoding='utf-8').read()
+    return shell('Панель', 'внутренняя панель · доступ по списку',
+                 '<div class="grid">' + body + '</div>', 'index.html')
 
 
 def bot_commands():
@@ -230,9 +278,7 @@ Portainer, агент с веб-интерфейсом и Telegram-ботом, �
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    src_index = os.path.join(ROOT, 'index.html')
-    if os.path.exists(src_index):
-        shutil.copyfile(src_index, os.path.join(OUT, 'index.html'))
+    open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page_index())
     open(os.path.join(OUT, 'style.css'), 'w', encoding='utf-8').write(CSS)
     cmds = bot_commands()
     open(os.path.join(OUT, 'bot.html'), 'w', encoding='utf-8').write(page_bot(cmds))
