@@ -57,7 +57,8 @@ tar -C "$SRC" -cz bridge.js src package.json \
 echo "== бэкап текущего каталога"
 ssh_run "sudo rm -rf '$DST.bak-$STAMP' && sudo cp -a '$DST' '$DST.bak-$STAMP' && \
   sudo rm -rf '$DST/src' && sudo cp -a '$STAGE/src' '$DST/src' && \
-  sudo install -m 644 '$STAGE/bridge.js' '$DST/bridge.js' && sudo rm -rf '$STAGE' && \
+  sudo install -m 644 '$STAGE/bridge.js' '$DST/bridge.js' && \
+  sudo install -m 644 '$STAGE/package.json' '$DST/package.json' && sudo rm -rf '$STAGE' && \
   ls -dt /opt/stacks/tgbridge/app.bak-* | tail -n +4 | xargs -r sudo rm -rf && \
   echo '   файлов в src:' \$(find '$DST/src' -name '*.js' | wc -l)"
 
@@ -73,6 +74,23 @@ else
   curl -sS -H "X-API-Key: $TOKEN" \
     'https://infra.offlinenet.io/api/endpoints/3/docker/containers/tgbridge/logs?stdout=1&stderr=1&tail=5' \
     | tr -d '\000-\010' | tail -4
+
+  # Контейнер мог уйти в crash-loop (так было с package.json в 1.3.0):
+  # проверяем, что процесс жив и /health отвечает, иначе — стоп с подсказкой отката.
+  echo "== проверка /health"
+  HEALTH=""
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    HEALTH="$(ssh_run "sudo docker exec tgbridge node -e 'fetch(\"http://127.0.0.1:8098/health\").then(r=>r.text()).then(t=>process.stdout.write(t)).catch(()=>process.exit(1))'" 2>/dev/null || true)"
+    printf '%s' "$HEALTH" | grep -q '"ok":true' && break
+    sleep 2
+  done
+  if printf '%s' "$HEALTH" | grep -q '"ok":true'; then
+    echo "   health: $HEALTH"
+  else
+    echo "ВНИМАНИЕ: /health не отвечает после рестарта. Логи: Portainer → tgbridge." >&2
+    echo "Откат: скопировать app.bak-<штамп> в /opt/stacks/tgbridge/app (см. README) и Restart." >&2
+    exit 1
+  fi
 fi
 
 if [ "$NO_PORTAL" = 0 ]; then
