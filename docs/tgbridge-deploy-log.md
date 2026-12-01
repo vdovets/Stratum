@@ -82,3 +82,57 @@
   `/health` → `{"ok":true,"version":"1.3.0",…}`, `reconcile: проверено 4 active`,
   портал собран (371 КБ, `backup.js` внутри).
 - Откат: `app.bak-20261201-163439` (1.2.0) + Restart; состояние откатывать не нужно.
+
+## 2026-12-01 — 1.4.0: очередь и занятость агента
+
+- Ветка: `feat/tgbridge-queue`, коммиты `bffc99b` (очередь, тесты, docs),
+  `64d867a` (релиз 1.4.0: версия и CHANGELOG) и `3792382` (фикс деплой-скрипта,
+  см. замечания). Тег — `tgbridge-v1.4.0` (на `64d867a`).
+- Что поменялось: один ход на тему на обоих транспортах; сообщение в занятую тему
+  встаёт в очередь с позицией (`🕒 В очереди: N`), старт из очереди объявляется
+  (`▶️ Начинаю`); `/queue` показывает очередь бота и `session/state` агента;
+  `/stop` отменяет текущий ход темы и снимает её задачи; `/health` отдаёт `queued`.
+  Исправлены два параллельных хода одной темы в режиме `api` и «зависшее» ожидание
+  после `session/cancel`. Тесты 64/64. Спецификация — `projects/tgbridge/docs/QUEUE.md`.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-01 17:11–17:12 UTC, полный прогон
+  с рестартом (smoke API: 16 сессий, quick ok; `restart: 204`), затем 17:12 UTC
+  `--no-restart` — пересборка портала после фикса прав (см. замечания).
+- Бэкапы:
+  - приложение: `/opt/stacks/tgbridge/app.bak-20261201-171158` — рабочий **1.3.0**
+    (цель отката); `app.bak-20261201-171248` — копия 1.4.0 перед вторым прогоном.
+  - состояние: `/opt/stacks/tgbridge/data/state.json.bak-20261201-181150`
+    (штамп локальный, CET; 17:11:50 UTC). Схема `state.json` не менялась —
+    очередь живёт в памяти процесса, миграции нет.
+- Проверки после:
+  - `/health` → `{"ok":true,"version":"1.4.0","transport":"api","active":0,"queued":0,"parallelLimit":2}`;
+  - контейнер `running`, `RestartCount=0`;
+  - в проде `app/src/features/queue.js` (29 файлов в `src`), `package.json` 1.4.0;
+  - при старте `reconcile: проверено 4 active 4 stale 0`, удалённых тем 0;
+  - `state.json`: 4 `bindings`, все `active`; `threads` — 4 (проекция); `inflight` пуст;
+    ключа `queue` в состоянии нет (осознанно);
+  - страница кода на портале пересобрана (392 КБ, `queue.js` внутри);
+  - живая проверка в Telegram — за владельцем: два сообщения подряд в одну тему
+    (`🕒 В очереди: 1`, затем `▶️ Начинаю`), `/queue` (обе очереди), `/stop`.
+- Откат кода:
+
+  ```bash
+  sudo rm -rf /opt/stacks/tgbridge/app/src
+  sudo cp -a /opt/stacks/tgbridge/app.bak-20261201-171158/src /opt/stacks/tgbridge/app/src
+  sudo install -m 644 /opt/stacks/tgbridge/app.bak-20261201-171158/bridge.js /opt/stacks/tgbridge/app/bridge.js
+  sudo install -m 644 /opt/stacks/tgbridge/app.bak-20261201-171158/package.json /opt/stacks/tgbridge/app/package.json
+  # Portainer → Stacks → tgbridge → Restart
+  ```
+
+  Состояние откатывать не нужно (схема та же); страховочная копия — `state.json.bak-20261201-181150`.
+- Замечания:
+  - повтор инцидента 1.3.0 с порталом: новый файл `src/features/queue.js` создан
+    с umask 077, хостовый `python3 docs/portal/build.py` не смог его прочитать
+    (`PermissionError`). Бот при этом задеплоен и здоров. Исправлено `chmod 644`
+    и защитой в `scripts/deploy-tgbridge.sh` (коммит `3792382`): перед сборкой
+    портала скрипт делает `chmod -R a+rX` по каталогу проекта. Повторный прогон
+    `--no-restart` собрал портал (392 КБ).
+  - `archive list: aborted` и таймауты `session/follow` в логах — известный шум
+    старого контейнера (`sessions.js:88`), к изменению не относятся: после рестарта
+    в логах только старт, подключение к API и `reconcile`.
+  - очередь в памяти: после рестарта ожидающие задачи не выполняются (описано
+    в `QUEUE.md`); `inflight` был пуст, предупреждать было не о чем.
