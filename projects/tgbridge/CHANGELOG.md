@@ -9,6 +9,13 @@
 
 - Метрики доставки зеркала и очередь/занятость агента (этап 2, в работе).
 
+## [1.3.0] — 2026-12-01
+
+### Added
+
+- Ежедневный отчёт о бэкапах в выделенную тему: `/backup watch` / `/backup off`.
+- Версия моста в `/health` (для поддержки и мониторинга).
+
 ## [1.2.0] — 2026-12-01
 
 ### Added
@@ -49,7 +56,8 @@
   с бэкапами и smoke-тестом API.
 - Страница кода на портале из исходников.
 
-[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.2.0...HEAD
+[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.3.0...HEAD
+[1.3.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.3.0
 [1.2.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.2.0
 [1.1.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.1.0
 [1.0.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.0.0
