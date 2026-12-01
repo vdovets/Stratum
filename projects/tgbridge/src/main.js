@@ -13,6 +13,7 @@ const { TOKEN, ALLOWED, ALLOWED_USERS, MAX_PARALLEL, TRANSPORT } = require('./co
 const { state, save } = require('./store');
 const { send } = require('./lib/telegram');
 const { startReminderLoop } = require('./features/reminders');
+const { startBackupReports } = require('./features/backup');
 const { startAutoSync } = require('./features/sessions');
 const { startWatchers } = require('./features/watchers');
 const bindingModel = require('./features/bindings');
@@ -62,6 +63,7 @@ if (moved) console.log('bindings: миграция со старых threads, з
 
 setBotCommands();
 startReminderLoop();
+startBackupReports();
 startAutoSync();
 
 // Старт: сначала сверка с живыми сессиями, потом watcher'ы.

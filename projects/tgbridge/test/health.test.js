@@ -13,6 +13,7 @@ const { health } = require('../src/features/approvals');
 test('/health собирается и отдаёт ожидаемые поля', () => {
   const payload = health();
   assert.equal(payload.ok, true);
+  assert.match(payload.version, /^\d+\.\d+\.\d+$/);
   assert.equal(typeof payload.uptimeSec, 'number');
   assert.equal(typeof payload.active, 'number');
   assert.ok('apiBase' in payload);

@@ -17,6 +17,7 @@ const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE } = 
 const { helpText, menuKeyboard, helpKeyboard } = require('./ui');
 const { allSessions, unmappedSessions, autoAreas, autoSyncOnce } = require('./features/sessions');
 const bindingModel = require('./features/bindings');
+const { bindBackupTopic, clearBackupTopic } = require('./features/backup');
 const watchers = require('./features/watchers');
 const { reconcileOnce } = require('./features/reconcile');
 const { addReminder, listReminders } = require('./features/reminders');
@@ -148,6 +149,17 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/status') return send(chatId, threadId, await statusText(), true);
   if (cmd === '/backup') {
+    const mode = (arg || '').trim().toLowerCase();
+    if (mode === 'watch' || mode === 'here' || mode === 'on') {
+      bindBackupTopic(chatId, threadId);
+      return send(chatId, threadId,
+        `🗄 Ежедневный отчёт о бэкапах будет приходить сюда после 06:00 МСК.
+Выключить: /backup off`, true);
+    }
+    if (mode === 'off') {
+      clearBackupTopic();
+      return send(chatId, threadId, 'Отчёты о бэкапах выключены.', true);
+    }
     try { return send(chatId, threadId, await opsRun('backup_status'), true); }
     catch (e) { return send(chatId, threadId, `Не смог получить статус бэкапов: ${e.message}`, true); }
   }

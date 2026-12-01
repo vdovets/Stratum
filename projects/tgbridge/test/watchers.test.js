@@ -17,6 +17,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const bindings = require('../src/features/bindings');
 const { createWatchers } = require('../src/features/watchers');
+const { notePrompt } = require('../src/lib/mirror');
 
 const tick = (ms = 5) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -33,6 +34,18 @@ function waitFor(check, timeoutMs = 800) {
     step();
   });
 }
+
+function assistantEvent(seq, text) {
+  return {
+    type: 'event',
+    event: {
+      type: 'assistant/message', seq,
+      data: { id: 'a' + seq, message: { content: [{ type: 'text', text }] } },
+    },
+  };
+}
+
+function turnEnd(seq) { return { type: 'event', event: { type: 'turn/end', seq, data: {} } }; }
 
 function userEvent(seq, text) {
   return {
@@ -219,4 +232,74 @@ test('B12: ошибка доставки не глотается, уведомл
   api.handler(userEvent(22, 'второе'));
   await waitFor(() => w.stats().mirrorFailed === 2);
   assert.equal(general.length, 1, 'в General пишем только о первом сбое');
+});
+
+test('этап 2: ответ ассистента из веба зеркалится в тему', async (t) => {
+  resetBindings();
+  const api = makeApi();
+  const { w, sent } = makeWatchers(api);
+  t.after(() => w.stopAll());
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A' });
+  w.sync();
+  await waitFor(() => api.handler);
+
+  api.handler(userEvent(31, 'вопрос из веба'));
+  api.handler(assistantEvent(32, 'ответ из веба'));
+  await waitFor(() => sent.length === 2);
+  assert.deepEqual(sent.map((x) => x.text), ['👤 (веб) вопрос из веба', '🤖 (веб) ответ из веба']);
+});
+
+test('этап 2: ход из Telegram не дублируется зеркалом ответа', async (t) => {
+  resetBindings();
+  const api = makeApi();
+  const { w, sent } = makeWatchers(api);
+  t.after(() => w.stopAll());
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A' });
+  w.sync();
+  await waitFor(() => api.handler);
+
+  notePrompt('session-a', 'задача из тг');
+  w.setTelegramTurn('session-a', true);
+  api.handler(userEvent(41, 'задача из тг'));
+  api.handler(assistantEvent(42, 'ответ, который tasks уже отправил'));
+  await tick(20);
+  assert.equal(sent.length, 0, 'ни промпт, ни ответ не зеркалятся');
+
+  api.handler(turnEnd(43));
+  api.handler(assistantEvent(44, 'следующий ответ из веба'));
+  await waitFor(() => sent.length === 1);
+  assert.equal(sent[0].text, '🤖 (веб) следующий ответ из веба');
+});
+
+test('этап 2: догон после реконнекта зеркалит и ответ ассистента', async (t) => {
+  resetBindings();
+  const sent = [];
+  let call = 0;
+  const api = makeApi({
+    follow: (address, onFrame, options) => {
+      call += 1;
+      if (call === 1) {
+        onFrame({ type: 'snapshot', cursor: 5 });
+        return Promise.reject(new Error('socket closed'));
+      }
+      onFrame({ type: 'snapshot', cursor: 9 });
+      return new Promise((resolve, reject) => {
+        options.signal.addEventListener('abort', () => reject(new Error('aborted')));
+      });
+    },
+    call: async () => ({
+      records: [
+        { event: { type: 'user/message', seq: 6, data: { id: 'u6', message: { content: [{ type: 'text', text: 'вопрос' }] } } } },
+        { event: { type: 'assistant/message', seq: 7, data: { id: 'a7', message: { content: [{ type: 'text', text: 'ответ' }] } } } },
+      ],
+    }),
+  });
+  const { w } = makeWatchers(api, {
+    send: async (chatId, threadId, text) => { sent.push(text); return { ok: true }; },
+  });
+  t.after(() => w.stopAll());
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A' });
+  w.sync();
+  await waitFor(() => sent.length === 2);
+  assert.deepEqual(sent, ['👤 (веб) вопрос', '🤖 (веб) ответ']);
 });
