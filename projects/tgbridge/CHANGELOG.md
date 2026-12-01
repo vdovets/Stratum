@@ -7,11 +7,16 @@
 
 ### Added
 
+- Метрики доставки зеркала (этап 2, в работе).
+
+## [1.4.0] — 2026-12-01
+
+### Added
+
 - Очередь и занятость агента: `🕒 В очереди: N` с позицией при постановке,
   `▶️ Начинаю` при старте из очереди, `/queue` показывает очередь бота и состояние
   агента DSH, `/stop` отменяет текущий ход темы и снимает её задачи из очереди.
 - `/health` отдаёт `queued` — длину очереди бота (для мониторинга занятости).
-- Метрики доставки зеркала (этап 2, в работе).
 
 ### Fixed
 
@@ -77,7 +82,8 @@
   с бэкапами и smoke-тестом API.
 - Страница кода на портале из исходников.
 
-[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.3.0...HEAD
+[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.4.0...HEAD
+[1.4.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.4.0
 [1.3.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.3.0
 [1.2.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.2.0
 [1.1.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.1.0
