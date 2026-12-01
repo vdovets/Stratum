@@ -1,15 +1,18 @@
 /**
  * @file src/features/sessions.js
  * @role Сессии DSH: чтение журнала, список, архивные, непривязанные, авто-синхронизация тем.
- * @exports sessionTitle, allSessions, archivedSessionIds, unmappedSessions, autoAreas, autoSyncOnce, startAutoSync
- * @uses client, telegram, store, areas, config
- * @invariants Не создаёт тему дважды; архивные сессии тем не получают.
+ * @exports sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions,
+ *          autoAreas, autoSyncOnce, startAutoSync
+ * @uses client, telegram, store, bindings, watchers, areas, config
+ * @invariants Не создаёт тему дважды; архивные, stale и уже привязанные сессии тем не получают.
  */
 const fs = require('fs');
 const path = require('path');
 const { getApi } = require('../dsh/client');
 const { tg, send } = require('../lib/telegram');
-const { state, save } = require('../store');
+const { state } = require('../store');
+const bindingModel = require('./bindings');
+const watchers = require('./watchers');
 const { topicName, areaMatches } = require('../lib/areas');
 const { GROUP_ID, WORKDIR } = require('../config');
 
@@ -86,24 +89,43 @@ async function archivedSessionIds() {
   return new Set(ids);
 }
 
+// Чистая часть /sync: какие живые сессии ещё не привязаны к темам этого чата.
+// Привязанными считаются только active/pending; orphan (мёртвая тема) и stale — нет (B6).
+// Сессию со stale-записью не предлагаем как новую тему: сначала /rebind (иначе дубли).
+function unmappedReport({ items, bindingRows, archived, chatId, limit = 10 }) {
+  const bound = new Set();
+  const stale = [];
+  for (const b of bindingRows || []) {
+    if (String(b.chatId) !== String(chatId)) continue;
+    if (b.status === 'active' || b.status === 'pending') {
+      if (b.sessionId) bound.add(b.sessionId);
+    } else if (b.status === 'stale') {
+      stale.push(b);
+    }
+  }
+  const archivedSet = archived instanceof Set ? archived : new Set(archived || []);
+  const staleIds = new Set(stale.map((b) => b.sessionId).filter(Boolean));
+  const candidates = (items || [])
+    .map((s) => {
+      const pv = (s.projections && s.projections.values) || {};
+      return {
+        sessionId: s.sessionId || s.id,
+        title: String(pv.title || s.title || '').trim(),
+        cwd: String(s.cwd || pv.workingDirectory || ''),
+        running: !!s.running,
+      };
+    })
+    .filter((s) => s.sessionId && s.title
+      && !bound.has(s.sessionId) && !archivedSet.has(s.sessionId) && !staleIds.has(s.sessionId))
+    .slice(0, limit);
+  return { candidates, stale };
+}
+
 async function unmappedSessions(chatId, limit = 10) {
   const api = await getApi();
   const list = await api.listSessions();
-  const bound = new Set();
-  for (const [k, v] of Object.entries(state.threads || {})) {
-    if (k.startsWith(String(chatId) + ':') && v && v.sessionId) bound.add(v.sessionId);
-  }
   const archived = await archivedSessionIds();
-  return (list.items || [])
-    .filter((s) => !bound.has(s.sessionId) && !archived.has(s.sessionId))
-    .map((s) => ({
-      sessionId: s.sessionId,
-      title: String((s.projections && s.projections.values && s.projections.values.title) || '').trim(),
-      cwd: String(s.cwd || (s.projections && s.projections.values && s.projections.values.workingDirectory) || ''),
-      running: !!s.running,
-    }))
-    .filter((s) => s.title)
-    .slice(0, limit);
+  return unmappedReport({ items: list.items || [], bindingRows: bindingModel.list(), archived, chatId, limit }).candidates;
 }
 
 // --- авто-синхронизация тем для областей --------------------------------
@@ -122,11 +144,15 @@ async function autoSyncOnce({ announce = false } = {}) {
     const topic = await tg('createForumTopic', { chat_id: GROUP_ID, name });
     if (!topic.ok || !topic.result) { console.error('autosync topic:', topic.description); continue; }
     const tid = topic.result.message_thread_id;
-    state.threads[`${GROUP_ID}:${tid}`] = { sessionId: r.sessionId, title: r.title, topicName: name };
-    save();
+    const bound = bindingModel.bind({
+      chatId: Number(GROUP_ID), threadId: tid, sessionId: r.sessionId,
+      title: r.title, area: r.cwd, topicName: name,
+    });
+    if (!bound.ok) { console.error('autosync bind:', bound.error, r.sessionId); continue; }
     await send(GROUP_ID, tid, `🔗 Тема создана автоматически для сессии «${name}».\nЭто тот же разговор, что в вебе.`, false);
     made++;
   }
+  if (made) watchers.sync();
   if (announce && made === 0) console.log('autosync: новых сессий нет');
   return made;
 }
@@ -135,4 +161,4 @@ function startAutoSync() {
   setInterval(() => { autoSyncOnce().catch((e) => console.error('autosync:', e.message)); }, 120000);
 }
 
-module.exports = { sessionTitle, allSessions, archivedSessionIds, unmappedSessions, autoAreas, autoSyncOnce, startAutoSync };
+module.exports = { sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions, autoAreas, autoSyncOnce, startAutoSync };

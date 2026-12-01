@@ -2,13 +2,15 @@
  * @file src/handlers.js
  * @role Входящие события Telegram: сообщения, кнопки, ответы на вопрос агента.
  * @exports handleMessage, handleCallback, answerPendingQuestion
- * @uses commands, tasks, approvals, ops, media, sessions, telegram, roles, store, runtime, transport-api
+ * @uses commands, tasks, approvals, ops, media, sessions, telegram, roles, store, bindings, watchers, runtime, transport-api
  * @invariants Чужой user id не получает ничего; ответ на вопрос не превращается в новую задачу.
  */
-const { handleCommand } = require('./commands');
+const { handleCommand, openSessionById } = require('./commands');
 const { schedule } = require('./tasks');
 const { send, sendWith, tg } = require('./lib/telegram');
 const { state, save } = require('./store');
+const bindingModel = require('./features/bindings');
+const watchers = require('./features/watchers');
 const { ALLOWED } = require('./config');
 const { roleOf } = require('./roles');
 const { getApi } = require('./dsh/client');
@@ -99,8 +101,7 @@ async function handleCallback(cb) {
     return send(chatId, threadId, menuGroupText(g), false);
   }
   if (String(cb.data || '').startsWith('del:')) {
-    const key = `${chatId}:${threadId}`;
-    const rec = state.threads[key];
+    const rec = bindingModel.get(chatId, threadId);
     if (String(cb.data) === 'del:no') {
       try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
       return send(chatId, threadId, 'Отменил.', true);
@@ -116,8 +117,8 @@ async function handleCallback(cb) {
       try {
         await getApi().then((api) => api.call('workspace/archiveSession', { request: { sessionId: rec.sessionId, stopActivity: true } }));
       } catch (e) { return send(chatId, threadId, 'Не смог архивировать: ' + e.message, true); }
-      delete state.threads[key];
-      save();
+      bindingModel.unbind(chatId, threadId);
+      watchers.sync();
       return send(chatId, threadId, '🗑 Сессия в архиве, тема отвязана. Вернуть можно из списка «Архив».', true);
     }
     return;
@@ -134,12 +135,27 @@ async function handleCallback(cb) {
       const topic = await tg('createForumTopic', { chat_id: chatId, name });
       if (!topic.ok || !topic.result) { console.error('sync topic:', topic.description); continue; }
       const tid = topic.result.message_thread_id;
-      state.threads[`${chatId}:${tid}`] = { sessionId: r.sessionId, title: r.title, topicName: name };
-      save();
+      const bound = bindingModel.bind({
+        chatId: Number(chatId), threadId: tid, sessionId: r.sessionId,
+        title: r.title, area: r.cwd, topicName: name,
+      });
+      if (!bound.ok) { console.error('sync bind:', bound.error, r.sessionId); continue; }
       await send(chatId, tid, `🔗 Тема привязана к сессии «${name}».\nЭто тот же разговор, что в вебе — пишите здесь или там.`, false);
       made++;
     }
+    if (made) watchers.sync();
     return send(chatId, threadId, made ? `📂 Создал тем: ${made}` : 'Не получилось создать темы.', true);
+  }
+  if (String(cb.data || '').startsWith('pick:')) {
+    const sessionId = String(cb.data).slice(5);
+    try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
+    if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    const res = await openSessionById(chatId, threadId, sessionId, { move: true });
+    if (!res.ok) {
+      if (res.error === 'already-bound') return send(chatId, threadId, 'Эта сессия уже привязана к другой теме. Используйте /rebind.', true);
+      return send(chatId, threadId, 'Не смог привязать выбранную сессию: ' + (res.message || res.error), true);
+    }
+    return send(chatId, threadId, `Тема привязана к сессии «${res.topicName}». Ответы видны и здесь, и в вебе.`, true);
   }
   if (String(cb.data || '').startsWith('vc:')) {
     const vkey = `${chatId}:${threadId}`;

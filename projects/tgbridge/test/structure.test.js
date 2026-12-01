@@ -39,7 +39,8 @@ test('модули загружаются без побочных эффекто
     '../src/lib/text', '../src/lib/time', '../src/lib/areas', '../src/lib/mirror',
     '../src/lib/telegram', '../src/lib/media', '../src/dsh/api', '../src/dsh/client',
     '../src/dsh/transport-api', '../src/dsh/transport-headless',
-    '../src/features/sessions', '../src/features/watchers', '../src/features/reminders',
+    '../src/features/sessions', '../src/features/watchers', '../src/features/bindings',
+    '../src/features/reconcile', '../src/features/reminders',
     '../src/features/ops', '../src/features/approvals',
     '../src/ui', '../src/commands', '../src/tasks', '../src/handlers', '../src/poll',
   ];

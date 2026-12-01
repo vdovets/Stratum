@@ -15,6 +15,8 @@ const { send } = require('./lib/telegram');
 const { startReminderLoop } = require('./features/reminders');
 const { startAutoSync } = require('./features/sessions');
 const { startWatchers } = require('./features/watchers');
+const bindingModel = require('./features/bindings');
+const { reconcileOnce, startReconcileLoop } = require('./features/reconcile');
 const { startAlertServer } = require('./features/approvals');
 const { poll, setBotCommands } = require('./poll');
 const { execute } = require('./tasks');
@@ -52,10 +54,29 @@ process.on('uncaughtException', (err) => {
 });
 
 // BRIDGE_NO_START=1 — не поднимать поллер (для тестов транспорта).
+const NO_START = process.env.BRIDGE_NO_START === '1';
+
+// Миграция state.threads → state.bindings до первого чтения привязок.
+const moved = bindingModel.migrate();
+if (moved) console.log('bindings: миграция со старых threads, записей:', moved);
+
 setBotCommands();
 startReminderLoop();
 startAutoSync();
-startWatchers();
+
+// Старт: сначала сверка с живыми сессиями, потом watcher'ы.
+// Если API недоступен — watcher'ы всё равно поднимаем по сохранённому state.
+(async () => {
+  if (!NO_START) {
+    try {
+      const summary = await reconcileOnce();
+      console.log('reconcile: проверено', summary.checked, 'active', summary.active, 'stale', summary.stale,
+        'переименовано', summary.renamed, 'удалено тем', summary.dropped);
+    } catch (e) { console.error('reconcile: старт:', e.message); }
+    startReconcileLoop();
+  }
+  startWatchers();
+})();
 
 if (process.env.BRIDGE_NO_START === '1') {
   module.exports = {

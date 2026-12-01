@@ -1,65 +1,277 @@
 /**
  * @file src/features/watchers.js
- * @role Постоянные слушатели привязанных сессий: реплики из веба → тема Telegram.
- * @exports ensureWatcher, startWatchers
- * @uses client, telegram, text, mirror, store
- * @invariants Один watcher на сессию; при обрыве переподключается; на старте поднимает все привязки.
+ * @role Постоянные слушатели привязанных сессий: один watcher на сессию, несколько целей, backoff.
+ * @exports createWatchers, ensureWatcher, addTarget, removeTarget, sync, startWatchers, stop, stopAll,
+ *          size, stats, debugState
+ * @uses client, telegram, text, mirror, bindings
+ * @invariants Один watcher на сессию; нет целей — watcher остановлен; stale/not-found не спамит;
+ *             пропуск на реконнекте догоняется через session/page, иначе помечается один раз.
  */
-const { getApi } = require('../dsh/client');
-const { send } = require('../lib/telegram');
+'use strict';
+const { keyOf, parseKey, activeTargets, list } = require('./bindings');
 const { messageText } = require('../lib/text');
 const { skipMirror, wasOurPrompt } = require('../lib/mirror');
-const { state } = require('../store');
 
+const BACKOFF_MS = [3000, 30000, 5 * 60 * 1000];
+const MAX_CONSECUTIVE_ERRORS = 5;
+const RECONNECT_MS = 1000;
+const FOLLOW_TIMEOUT_MS = 30 * 60 * 1000;
 
-// --- постоянные слушатели привязанных сессий -----------------------------
-// Пока тема привязана к сессии, бот держит подписку на её события: реплики,
-// набранные в вебе, попадают в тему независимо от того, кто начал ход.
-const sessionWatchers = new Map();
+function isGoneError(err) {
+  const text = String((err && (err.code || err.message)) || '');
+  return /not.?found|404/i.test(text);
+}
 
-function ensureWatcher(sessionId, chatId, threadId) {
-  if (!sessionId || !chatId || sessionWatchers.has(sessionId)) return;
-  const st = { abort: new AbortController(), seen: new Set() };
-  sessionWatchers.set(sessionId, st);
-  (async () => {
-    let lastSeq = null;
+function shortId(id) { return String(id || '').slice(0, 16); }
+
+/**
+ * Создать менеджер watcher'ов. Зависимости инжектируются — тесты работают без сети.
+ * @param {{getApi?:Function, send?:Function, delay?:Function, log?:object, backoff?:number[],
+ *          maxErrors?:number, onGone?:Function, notifyGeneral?:Function}} options
+ */
+function createWatchers(options = {}) {
+  const getApiImpl = options.getApi || (() => require('../dsh/client').getApi());
+  const sendImpl = options.send
+    || ((chatId, threadId, text, kb) => require('../lib/telegram').send(chatId, threadId, text, kb));
+  const delay = options.delay || ((ms) => new Promise((resolve) => { setTimeout(resolve, ms); }));
+  const log = options.log || console;
+  const backoff = options.backoff || BACKOFF_MS;
+  const maxErrors = options.maxErrors || MAX_CONSECUTIVE_ERRORS;
+  const onGone = options.onGone || ((sessionId, error) => require('./reconcile').markStaleAndNotify(sessionId, error));
+  const notifyGeneral = options.notifyGeneral || ((text) => {
+    const { GROUP_ID } = require('../config');
+    if (!GROUP_ID) return Promise.resolve({ ok: true });
+    return sendImpl(GROUP_ID, 0, text, false);
+  });
+
+  const watchers = new Map();
+  const counters = { started: 0, stopped: 0, mirrorSent: 0, mirrorFailed: 0, gaps: 0 };
+
+  function targetsOf(st) { return [...st.targets]; }
+
+  async function sendToTargets(st, text) {
+    for (const key of targetsOf(st)) {
+      const { chatId, threadId } = parseKey(key);
+      try { await sendImpl(chatId, threadId, text, false); } catch (e) { log.error('watcher notice:', e.message); }
+    }
+  }
+
+  /** Зеркалить одно событие user/message во все цели. Ошибки не глотаем (B12). */
+  async function mirror(st, ev) {
+    const part = messageText(ev.data);
+    if (skipMirror(part) || wasOurPrompt(st.sessionId, part)) return;
+    const id = (ev.data && (ev.data.id || ev.data.messageId)) || ev.seq;
+    if (id && st.seen.has(id)) return;
+    if (id) { st.seen.add(id); if (st.seen.size > 500) st.seen.clear(); }
+    if (!st.targets.size) return;
+    log.log('mirror:', shortId(st.sessionId), String(part).slice(0, 60));
+    for (const key of targetsOf(st)) {
+      const { chatId, threadId } = parseKey(key);
+      let result;
+      try {
+        result = await sendImpl(chatId, threadId, `👤 (веб) ${String(part).slice(0, 3000)}`, false);
+      } catch (e) {
+        result = { ok: false, error: e.message };
+      }
+      if (result && result.ok === false) {
+        counters.mirrorFailed += 1;
+        st.sendFailures += 1;
+        log.error('mirror: не доставлено', key, result.error || result.description || 'send failed');
+        if (st.sendFailures === 1) {
+          try {
+            await notifyGeneral(`⚠️ Зеркало в теме ${key} не доставляется: ${result.error || result.description || 'ошибка Telegram'}. Сообщения из веба могут теряться.`);
+          } catch (e) { log.error('mirror: общее уведомление:', e.message); }
+        }
+      } else {
+        counters.mirrorSent += 1;
+        st.sendFailures = 0;
+      }
+    }
+  }
+
+  /** Догнать события, пропущенные между lastSeq и snapshot cursor (B11). */
+  async function catchUp(st, api, from, to) {
+    counters.gaps += 1;
+    try {
+      const page = await api.call('session/page', {
+        request: { address: api.address(st.sessionId), throughSeq: to, maxMessages: 200 },
+      });
+      const events = ((page && page.records) || [])
+        .map((r) => r && r.event).filter(Boolean)
+        .filter((ev) => ev.type === 'user/message' && Number(ev.seq) > from && Number(ev.seq) <= to)
+        .sort((a, b) => Number(a.seq) - Number(b.seq));
+      for (const ev of events) await mirror(st, ev);
+      log.log('watcher: догнал', shortId(st.sessionId), `seq ${from}..${to}, сообщений: ${events.length}`);
+    } catch (e) {
+      log.error('watcher: пропуск не восстановлен:', e.message);
+      if (!st.gapNotified) {
+        st.gapNotified = true;
+        await sendToTargets(st, '⚠️ Связь с сессией прерывалась — часть сообщений из веба могла не дойти.');
+      }
+    }
+  }
+
+  function handleFrame(st, api, frame) {
+    if (!frame || typeof frame !== 'object') return;
+    if (frame.type === 'snapshot') {
+      const cursor = Number(frame.cursor) || 0;
+      st.consecutiveErrors = 0;
+      if (st.lastSeq === null) { st.lastSeq = cursor; return; }
+      if (cursor > st.lastSeq) {
+        const from = st.lastSeq;
+        st.lastSeq = cursor;
+        st.catchUp = catchUp(st, api, from, cursor).catch((e) => log.error('watcher catchUp:', e.message));
+      } else if (cursor < st.lastSeq) {
+        st.lastSeq = cursor;
+      }
+      return;
+    }
+    if (frame.type !== 'event') return;
+    const ev = frame.event || {};
+    if (ev.type !== 'user/message') return;
+    const seq = Number(ev.seq) || 0;
+    if (st.lastSeq === null) { st.lastSeq = seq; return; }
+    if (seq <= st.lastSeq) return;
+    st.lastSeq = seq;
+    void mirror(st, ev);
+  }
+
+  async function loop(st) {
     while (!st.abort.signal.aborted) {
       try {
-        const api = await getApi();
-        await api.follow(api.address(sessionId), (frame) => {
-          if (!frame || typeof frame !== 'object') return;
-          if (frame.type === 'snapshot') { if (lastSeq === null) lastSeq = frame.cursor || 0; return; }
-          if (frame.type !== 'event') return;
-          const ev = frame.event || {};
-          if (ev.type !== 'user/message') return;
-          const seq = ev.seq || 0;
-          if (lastSeq === null) { lastSeq = seq; return; }
-          if (seq <= lastSeq) return;
-          lastSeq = seq;
-          const part = messageText(ev.data);
-          if (skipMirror(part) || wasOurPrompt(sessionId, part)) return;
-          const id = (ev.data && (ev.data.id || ev.data.messageId)) || ev.seq;
-          if (id && st.seen.has(id)) return;
-          if (id) { st.seen.add(id); if (st.seen.size > 500) st.seen.clear(); }
-          console.log('mirror:', sessionId.slice(0, 16), String(part).slice(0, 60));
-          send(chatId, threadId || 0, `👤 (веб) ${String(part).slice(0, 3000)}`, false).catch(() => {});
-        }, { signal: st.abort.signal, timeoutMs: 30 * 60 * 1000, request: { activate: true } });
+        const api = await getApiImpl();
+        // Подписка живёт весь ход; на реконнекте snapshot даёт курсор, по нему догоняем.
+        await api.follow(api.address(st.sessionId), (frame) => handleFrame(st, api, frame), {
+          signal: st.abort.signal,
+          timeoutMs: FOLLOW_TIMEOUT_MS,
+          request: { activate: true },
+        });
       } catch (e) {
         if (st.abort.signal.aborted) break;
-        console.error('watcher:', sessionId.slice(0, 16), e.message);
+        st.consecutiveErrors += 1;
+        st.lastError = e.message;
+        log.error('watcher:', shortId(st.sessionId), e.message);
+        if (isGoneError(e) && st.consecutiveErrors === 1) {
+          try { await onGone(st.sessionId, e); } catch (err) { log.error('watcher onGone:', err.message); }
+        }
+        if (st.consecutiveErrors >= maxErrors) {
+          log.error('watcher: сдаюсь после', st.consecutiveErrors, 'ошибок', shortId(st.sessionId));
+          break;
+        }
+        st.backoffMs = backoff[Math.min(st.consecutiveErrors - 1, backoff.length - 1)];
+        await delay(st.backoffMs);
+        continue;
       }
       if (st.abort.signal.aborted) break;
-      await new Promise((r) => setTimeout(r, 3000));
+      await delay(RECONNECT_MS);
     }
-  })();
-}
-
-function startWatchers() {
-  for (const [key, rec] of Object.entries(state.threads || {})) {
-    if (!rec || !rec.sessionId) continue;
-    const [chatId, threadId] = String(key).split(':');
-    ensureWatcher(rec.sessionId, Number(chatId), Number(threadId) || 0);
+    st.running = false;
+    if (watchers.get(st.sessionId) === st) watchers.delete(st.sessionId);
+    counters.stopped += 1;
   }
+
+  function start(sessionId) {
+    if (!sessionId) return null;
+    const existing = watchers.get(sessionId);
+    if (existing) return existing;
+    const st = {
+      sessionId,
+      abort: new AbortController(),
+      targets: new Set(),
+      lastSeq: null,
+      backoffMs: backoff[0],
+      consecutiveErrors: 0,
+      sendFailures: 0,
+      seen: new Set(),
+      gapNotified: false,
+      lastError: '',
+      running: true,
+      catchUp: null,
+      done: null,
+    };
+    watchers.set(sessionId, st);
+    counters.started += 1;
+    st.done = loop(st).catch((e) => log.error('watcher loop:', e.message));
+    return st;
+  }
+
+  function addTarget(sessionId, chatId, threadId) {
+    if (!sessionId) return null;
+    const key = keyOf(chatId, threadId);
+    const st = watchers.get(sessionId) || start(sessionId);
+    st.targets.add(key);
+    return st;
+  }
+
+  function removeTarget(sessionId, chatId, threadId) {
+    const st = watchers.get(sessionId);
+    if (!st) return false;
+    const removed = st.targets.delete(keyOf(chatId, threadId));
+    if (!st.targets.size) stop(sessionId);
+    return removed;
+  }
+
+  function stop(sessionId) {
+    const st = watchers.get(sessionId);
+    if (!st) return false;
+    try { st.abort.abort(); } catch {}
+    st.running = false;
+    if (watchers.get(sessionId) === st) watchers.delete(sessionId);
+    counters.stopped += 1;
+    return true;
+  }
+
+  /**
+   * Привести watcher'ы к состоянию bindings: активные цели добавлены, лишние сняты,
+   * watcher без целей остановлен. Единственная точка синхронизации (B1, B4, B7).
+   */
+  function sync() {
+    const desired = new Map();
+    for (const b of list()) {
+      if (b.status !== 'active' || !b.sessionId) continue;
+      if (!desired.has(b.sessionId)) desired.set(b.sessionId, new Set());
+      desired.get(b.sessionId).add(b.key);
+    }
+    for (const [sessionId, st] of [...watchers]) {
+      const want = desired.get(sessionId);
+      if (!want) { stop(sessionId); continue; }
+      for (const key of [...st.targets]) if (!want.has(key)) st.targets.delete(key);
+      for (const key of want) st.targets.add(key);
+      if (!st.targets.size) stop(sessionId);
+    }
+    for (const [sessionId, keys] of desired) {
+      if (!keys.size) continue;
+      const st = watchers.get(sessionId) || start(sessionId);
+      for (const key of keys) st.targets.add(key);
+    }
+    return { watchers: watchers.size, targets: [...watchers.values()].reduce((n, st) => n + st.targets.size, 0) };
+  }
+
+  function startWatchers() { return sync(); }
+
+  function stopAll() {
+    for (const sessionId of [...watchers.keys()]) stop(sessionId);
+  }
+
+  function size() { return watchers.size; }
+
+  function stats() {
+    return {
+      watchers: watchers.size,
+      targets: [...watchers.values()].reduce((n, st) => n + st.targets.size, 0),
+      ...counters,
+    };
+  }
+
+  function debugState(sessionId) { return watchers.get(sessionId) || null; }
+
+  return {
+    createWatchers, start, addTarget, removeTarget, stop, stopAll, sync, startWatchers,
+    ensureWatcher: addTarget, size, stats, debugState,
+    targetsFor: (sessionId) => (watchers.get(sessionId) ? [...watchers.get(sessionId).targets] : activeTargets(sessionId)),
+  };
 }
 
-module.exports = { ensureWatcher, startWatchers };
+const manager = createWatchers();
+
+module.exports = { ...manager, createWatchers };

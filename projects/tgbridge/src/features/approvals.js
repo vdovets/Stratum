@@ -2,12 +2,13 @@
  * @file src/features/approvals.js
  * @role Подтверждения DSH в Telegram, тема «Алерты» и HTTP-приёмник алертов/подтверждений.
  * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, health
- * @uses telegram, store, client, config, runtime
+ * @uses telegram, store, bindings, client, config, runtime
  * @invariants Без темы в боте подтверждение возвращает unavailable — решает веб; таймаут 15 минут.
  */
 const http = require('http');
 const { tg, send } = require('../lib/telegram');
 const { state, save } = require('../store');
+const bindingModel = require('./bindings');
 const { apiBase } = require('../dsh/client');
 const { GROUP_ID, ALERT_TOKEN, TRANSPORT, MAX_PARALLEL } = require('../config');
 const { counters } = require('../runtime');
@@ -39,12 +40,10 @@ const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId,
 
 async function askApprovalViaTelegram(reqBody) {
   const { sessionId, toolName, reason } = reqBody || {};
-  let entry = null;
-  for (const [key, rec] of Object.entries(state.threads || {})) {
-    if (rec && rec.sessionId === sessionId) { entry = key; break; }
-  }
+  // Подтверждение уходит в активную тему этой сессии; stale/orphan не считаются.
+  const entry = bindingModel.list().find((b) => b.sessionId === sessionId && b.status === 'active');
   if (!entry) return 'unavailable';
-  const [chatId, threadId] = String(entry).split(':').map(Number);
+  const { chatId, threadId } = entry;
   if (!chatId) return 'unavailable';
   const id = Math.random().toString(36).slice(2, 10);
   const text = [
