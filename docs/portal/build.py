@@ -7,6 +7,7 @@ docs/inventory.md), infra.html (схема) и кладёт рядом с руч
 """
 import os, re, html, shutil
 import code_page
+import map_page
 import md
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -64,11 +65,38 @@ table.code { width:auto; font:11.5px/1.5 ui-monospace,Consolas,monospace; }
 table.code td { border:0; padding:0 10px 0 0; vertical-align:top; }
 table.code td.n { width:42px; text-align:right; color:#b3ada2; user-select:none; }
 table.code td.c { white-space:pre; }
+.progress { border:1px solid var(--line); background:#fff; padding:14px 18px; margin:18px 0 24px;
+  display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+.pnum { font:26px/1 ui-monospace,Consolas,monospace; }
+.pnum b { font-weight:normal; }
+.pmid { flex:1; min-width:240px; }
+.bar { height:10px; background:#efece4; border:1px solid var(--line); }
+.bar span { display:block; height:100%; background:var(--accent); }
+.pmeta { font:11px/1.6 ui-monospace,Consolas,monospace; color:var(--muted); margin-top:6px; }
+.pfinal { font:12px/1.4 ui-monospace,Consolas,monospace; border:1px solid var(--line);
+  padding:6px 10px; background:#f6f4ee; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; }
+.card { border:1px solid var(--line); background:#fff; padding:12px 14px; }
+.card h4 { margin:0 0 6px; }
+.card p { margin:0; color:#4a4a4a; font-size:13px; }
+.chips { margin-top:8px; }
+.chip { display:inline-block; font:10.5px/1.7 ui-monospace,Consolas,monospace;
+  border:1px solid var(--line); padding:0 6px; margin:0 4px 4px 0; background:#fff; }
+.toc-chips { margin:10px 0 18px; }
+.legend { font:11px/1.6 ui-monospace,Consolas,monospace; color:var(--muted); }
+.legend .lg { margin-right:14px; }
+td.s { width:26px; text-align:center; }
+tr.pass td.s { color:#2f6b3a; }
+tr.fail td.s { color:#a33; }
+.gcount { font:11px/1 ui-monospace,Consolas,monospace; color:var(--muted); }
+table.tests td { font-size:12.5px; }
+.note { font:10.5px/1.5 ui-monospace,Consolas,monospace; color:#a33; margin-top:4px; }
+.muted { color:var(--muted); }
 """
 
-NAV = [('index.html', 'панель'), ('bot.html', 'бот'), ('guide.html', 'инструкция'),
-       ('code.html', 'код бота'), ('resources.html', 'ресурсы'),
-       ('infra.html', 'инфраструктура')]
+NAV = [('index.html', 'панель'), ('bot.html', 'бот'), ('map.html', 'карта'),
+       ('guide.html', 'инструкция'), ('code.html', 'код бота'),
+       ('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура')]
 
 
 def nav(active):
@@ -197,13 +225,16 @@ def main():
     cmds = bot_commands()
     open(os.path.join(OUT, 'bot.html'), 'w', encoding='utf-8').write(page_bot(cmds))
     open(os.path.join(OUT, 'guide.html'), 'w', encoding='utf-8').write(page_guide())
+    map_html = map_page.page(cmds, shell)
+    open(os.path.join(OUT, 'map.html'), 'w', encoding='utf-8').write(map_html)
     domains, stacks = inventory_tables()
     open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(page_resources(domains, stacks))
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
     code_html = code_page.page(REPO, shell)
     open(os.path.join(OUT, 'code.html'), 'w', encoding='utf-8').write(code_html)
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
-          f'{len(domains)} domains, {len(stacks)} stacks, code {len(code_html) // 1024} КБ')
+          f'{len(domains)} domains, {len(stacks)} stacks, code {len(code_html) // 1024} КБ, '
+          f'map {len(map_html) // 1024} КБ')
 
 
 if __name__ == '__main__':

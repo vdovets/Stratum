@@ -17,7 +17,7 @@
 3. Копируешь: `sudo install -m 644 docs/portal/html/*.html docs/portal/html/style.css /opt/stacks/portal/html/`.
 4. Обновляешь страницу в браузере — перезапуск не нужен.
 
-`bot.html`, `resources.html`, `infra.html`, `guide.html` и `code.html` — генерируемые.
+`bot.html`, `map.html`, `resources.html`, `infra.html`, `guide.html` и `code.html` — генерируемые.
 Руками их не правят: источники — `projects/tgbridge/src/ui.js`, `docs/inventory.md`,
 `infra.svg`, `docs/portal/guide.md` и `projects/tgbridge/src/` соответственно.
 
@@ -28,6 +28,16 @@
 Собирается минимальным рендерером `docs/portal/md.py` (h2–h4 с якорями и
 содержанием, списки, таблицы, код, цитаты, ссылки) — без зависимостей и JS.
 Деплой бота ставит `guide.html` вместе с остальными страницами.
+
+## Карта бота (`/map.html`)
+
+Одна страница для прогона тестов: блок-схема пути сообщения, подсистемы бота и
+чек-лист всех проверок с прогрессом в шапке. Состав проверок читается из
+`docs/tgbridge-test-plan.md` (ID, шаги, ожидание) при сборке — дублировать список
+руками не нужно. Статусы (`pass` / `fail` / `todo` и короткая заметка) лежат в
+`docs/portal/test-status.json`; их ставит агент по отчётам владельца, страница
+пересобирается деплоем. «Финальная галка» появляется только когда все проверки
+отмечены `pass`.
 
 ## Страница кода
 
