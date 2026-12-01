@@ -1,15 +1,33 @@
 {
   "name": "@stratum/tgbridge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Telegram-мост к живому агенту DSH: тема = сессия, полный дуплекс с веб-интерфейсом",
+  "description": "Telegram-мост к живому агенту DSH: тема = сессия, дуплекс с веб-интерфейсом",
   "main": "src/main.js",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node bridge.js",
     "test": "node --test test/*.test.js",
     "check": "node tools/check.js",
     "verify": "npm run check && npm test"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "keywords": [
+    "telegram",
+    "dsh",
+    "agent",
+    "bridge",
+    "forum-topics"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vdovets/Stratum.git",
+    "directory": "projects/tgbridge"
+  },
+  "homepage": "https://core.offlinenet.io/bot.html",
+  "bugs": {
+    "url": "https://github.com/vdovets/Stratum/issues"
+  }
 }
