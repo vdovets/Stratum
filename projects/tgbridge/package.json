@@ -13,7 +13,7 @@
     "check": "node tools/check.js",
     "verify": "npm run check && npm test"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "keywords": [
     "telegram",
     "dsh",
