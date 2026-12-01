@@ -5,6 +5,14 @@
 
 ## [Unreleased]
 
+## [1.6.1] — 2026-12-01
+
+### Fixed
+
+- Подсказка в `/sessions` и документация больше не утверждают, что веб-сессию нельзя
+  продолжить из бота: с привязкой (`/open`) разговор продолжается в теме, ответы
+  видны с обеих сторон.
+
 ## [1.6.0] — 2026-12-01
 
 ### Added
@@ -104,7 +112,8 @@
   с бэкапами и smoke-тестом API.
 - Страница кода на портале из исходников.
 
-[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.6.0...HEAD
+[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.6.1...HEAD
+[1.6.1]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.6.1
 [1.6.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.6.0
 [1.5.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.5.0
 [1.4.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.4.0
