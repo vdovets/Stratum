@@ -303,3 +303,27 @@ test('этап 2: догон после реконнекта зеркалит и
   await waitFor(() => sent.length === 2);
   assert.deepEqual(sent, ['👤 (веб) вопрос', '🤖 (веб) ответ']);
 });
+
+test('этап 2: буфер дедупликации ограничен, свежие seq не дублируются', async (t) => {
+  resetBindings();
+  const api = makeApi();
+  const { w, sent } = makeWatchers(api);
+  t.after(() => w.stopAll());
+
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A' });
+  w.sync();
+  await waitFor(() => api.handler);
+
+  // 590 кадров подряд: буфер должен остановиться на лимите, а не очищаться целиком.
+  for (let seq = 11; seq <= 600; seq += 1) api.handler(assistantEvent(seq, 'x' + seq));
+  const st = w.debugState('session-a');
+  assert.equal(st.seen.size, 500, 'буфер не растёт бесконечно');
+  assert.equal(sent.length, 590);
+
+  // Повтор кадра, который ещё в буфере, не должен создать второе сообщение.
+  api.handler(assistantEvent(600, 'x600'));
+  api.handler(assistantEvent(570, 'x570'));
+  await tick(20);
+  assert.equal(sent.length, 590, 'повтор в пределах буфера отбрасывается');
+  assert.equal(w.debugState('session-a').seen.size, 500);
+});
