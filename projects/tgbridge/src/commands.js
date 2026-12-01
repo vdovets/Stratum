@@ -15,7 +15,7 @@ const { topicName } = require('./lib/areas');
 const { state, save } = require('./store');
 const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE } = require('./config');
 const { helpText, menuKeyboard, helpKeyboard } = require('./ui');
-const { allSessions, unmappedSessions, autoAreas, autoSyncOnce } = require('./features/sessions');
+const { allSessions, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce } = require('./features/sessions');
 const bindingModel = require('./features/bindings');
 const { bindBackupTopic, clearBackupTopic } = require('./features/backup');
 const watchers = require('./features/watchers');
@@ -529,22 +529,40 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/sync_auto') { return handleCommand('/sync', 'auto ' + (arg || ''), chatId, threadId, role); }
   if (cmd === '/sync' && (arg || '').trim().toLowerCase().startsWith('auto')) {
-    const key = `${chatId}:${threadId || 0}`;
     const rest = (arg || '').trim().split(/\s+/).slice(1).join(' ').trim();
     const areas = autoAreas();
+    const catalog = await autoSyncCatalog().catch(() => []);
+    const view = () => autoSyncView(catalog, autoAreas());
     if (!rest) {
-      const list = areas.length ? areas.map((a) => '• ' + a).join('\n') : 'выключена';
       return send(chatId, threadId,
-        `🔄 Авто-синхронизация тем: ${list}\n\nВключить область: /sync auto /workspace/projects/crypto\nВыключить область: /sync auto off <путь>\nВыключить всё: /sync auto off`,
+        `🔄 Авто-синхронизация тем\n\n${view()}\n\nВключить/выключить: /sync auto <номер>\nВыключить всё: /sync auto off`,
+        true);
+    }
+    if (/^\d+$/.test(rest)) {
+      const list = [...new Set([...areas, ...catalog])].sort();
+      const abs = list[Number(rest) - 1];
+      if (!abs) return send(chatId, threadId, `Нет области №${rest}. Полный список: /sync auto`, true);
+      if (areas.includes(abs)) {
+        state.autoSync = areas.filter((a) => a !== abs);
+        save();
+        console.log('autosync: выключил', abs);
+        return send(chatId, threadId, `⚪ Выключил: ${abs}\n\n${view()}`, true);
+      }
+      state.autoSync = [...areas, abs];
+      save();
+      const made = await autoSyncOnce().catch(() => 0);
+      console.log('autosync: включил', abs, 'новых тем:', made);
+      return send(chatId, threadId,
+        `🟢 Включил: ${abs}${made ? `\nСоздал тем: ${made}` : ''}\n\n${view()}`,
         true);
     }
     if (rest === 'off' || rest.startsWith('off ')) {
       const target = rest.slice(3).trim();
-      if (!target) { state.autoSync = []; save(); return send(chatId, threadId, 'Авто-синхронизация выключена целиком.', true); }
+      if (!target) { state.autoSync = []; save(); return send(chatId, threadId, `Авто-синхронизация выключена целиком.\n\n${view()}`, true); }
       const abs = target.startsWith('/') ? target : path.resolve(WORKDIR, target);
       state.autoSync = areas.filter((a) => a !== abs);
       save();
-      return send(chatId, threadId, `Убрал из наблюдения: ${abs}`, true);
+      return send(chatId, threadId, `Убрал из наблюдения: ${abs}\n\n${view()}`, true);
     }
     const abs = rest.startsWith('/') ? rest : path.resolve(WORKDIR, rest);
     if (!abs.startsWith(WORKDIR)) return send(chatId, threadId, 'Область должна быть внутри рабочей папки.', true);
@@ -552,7 +570,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     if (!areas.includes(abs)) { state.autoSync = [...areas, abs]; save(); }
     const made = await autoSyncOnce().catch(() => 0);
     return send(chatId, threadId,
-      `🔄 Наблюдаю область: ${abs}\n${made ? 'Создал тем сейчас: ' + made : 'Новых сессий пока нет — темы появятся сами.'}\nВсего областей: ${autoAreas().length}`,
+      `🔄 Наблюдаю область: ${abs}\n${made ? 'Создал тем сейчас: ' + made : 'Новых сессий пока нет — темы появятся сами.'}\n\n${view()}`,
       true);
   }
   if (cmd === '/sync') {

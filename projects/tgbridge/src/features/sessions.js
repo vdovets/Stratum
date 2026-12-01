@@ -2,7 +2,7 @@
  * @file src/features/sessions.js
  * @role Сессии DSH: чтение журнала, список, архивные, непривязанные, авто-синхронизация тем.
  * @exports sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions,
- *          autoAreas, autoSyncOnce, startAutoSync
+ *          autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce, startAutoSync
  * @uses client, telegram, store, bindings, watchers, areas, config
  * @invariants Не создаёт тему дважды; архивные, stale и уже привязанные сессии тем не получают.
  */
@@ -132,6 +132,27 @@ async function unmappedSessions(chatId, limit = 10) {
 
 function autoAreas() { return Array.isArray(state.autoSync) ? state.autoSync : []; }
 
+// Список для человека: области, где уже есть сессии, плюс включённые вручную.
+// Нумерация — по одному и тому же отсортированному списку, поэтому номер из
+// сообщения и номер для переключения всегда совпадают.
+function autoSyncView(catalog, enabled) {
+  const on = new Set(enabled || []);
+  const all = [...new Set([...(enabled || []), ...(catalog || [])])].sort();
+  if (!all.length) return 'Областей пока нет — привяжите сессию или укажите путь.';
+  return all.map((area, i) => `${i + 1}. ${area} — ${on.has(area) ? '🟢 вкл' : '⚪ выкл'}`).join('\n');
+}
+
+async function autoSyncCatalog() {
+  const api = await getApi();
+  const list = await api.listSessions();
+  const items = Array.isArray(list) ? list : (list.items || []);
+  const cwds = items.map((s) => {
+    const pv = (s.projections && s.projections.values) || {};
+    return String(s.cwd || pv.workingDirectory || '');
+  }).filter(Boolean);
+  return [...new Set(cwds)].sort();
+}
+
 async function autoSyncOnce({ announce = false } = {}) {
   const areas = autoAreas();
   if (!areas.length || !GROUP_ID) return 0;
@@ -161,4 +182,4 @@ function startAutoSync() {
   setInterval(() => { autoSyncOnce().catch((e) => console.error('autosync:', e.message)); }, 120000);
 }
 
-module.exports = { sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions, autoAreas, autoSyncOnce, startAutoSync };
+module.exports = { sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce, startAutoSync };
