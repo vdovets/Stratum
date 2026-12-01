@@ -21,7 +21,14 @@ function summarize(items) {
     revived: items.revived || 0,
     renamed: items.renamed || 0,
     orphan: items.orphan || 0,
+    dropped: items.dropped || 0,
   };
+}
+
+/** Ответ Telegram, которым тема сообщает, что её больше нет. */
+function isTopicGone(result) {
+  return Boolean(result && result.ok === false
+    && /TOPIC_ID_INVALID|message thread not found/i.test(String(result.description || '')));
 }
 
 /**
@@ -73,7 +80,7 @@ function createReconciler(options = {}) {
    * @returns {Promise<{checked:number, active:number, stale:number, revived:number, renamed:number, orphan:number}>}
    */
   async function reconcileOnce() {
-    const summary = { checked: 0, active: 0, stale: 0, revived: 0, renamed: 0, orphan: 0 };
+    const summary = { checked: 0, active: 0, stale: 0, revived: 0, renamed: 0, orphan: 0, dropped: 0 };
     let items = [];
     let archived = new Set();
     try {
@@ -128,18 +135,31 @@ function createReconciler(options = {}) {
       let topicSynced = false;
       if (b.threadId && title) {
         const want = topicNameOf(area, title);
-        if (want !== b.topicName) {
-          const result = await editTopic({ chat_id: b.chatId, message_thread_id: b.threadId, name: want });
-          // TOPIC_NOT_MODIFIED значит «в Telegram уже так»: запоминаем имя, чтобы не звать API каждые 5 минут.
-          const notModified = result && result.ok === false
-            && /TOPIC_NOT_MODIFIED|not modified/i.test(String(result.description || ''));
-          if ((result && result.ok) || notModified) {
+        // Один вызов делает обе работы: переименовывает (если название изменилось)
+        // и проверяет, жива ли тема. Удалённая тема отвечает TOPIC_ID_INVALID;
+        // живая с тем же именем — TOPIC_NOT_MODIFIED (это не ошибка).
+        const result = await editTopic({ chat_id: b.chatId, message_thread_id: b.threadId, name: want });
+        const notModified = result && result.ok === false
+          && /TOPIC_NOT_MODIFIED|not modified/i.test(String(result.description || ''));
+        if ((result && result.ok) || notModified) {
+          if (want !== b.topicName) {
             bindings.touch(b.key, { topicName: want });
             summary.renamed += 1;
-            topicSynced = true;
-          } else {
-            log.error('reconcile: не переименовал', b.key, result && result.description);
           }
+          topicSynced = true;
+        } else if (isTopicGone(result)) {
+          // Тему удалили в Telegram: снимаем привязку, сессию не трогаем (она живёт в вебе).
+          bindings.unbind(b.chatId, b.threadId);
+          summary.dropped += 1;
+          try {
+            await sendImpl(b.chatId, 0,
+              `⚠️ Тема #${b.threadId} удалена в Telegram — привязка снята. Сессия «${b.title || 'без названия'}» осталась в вебе.`,
+              false);
+          } catch (e) { log.error('reconcile: уведомление об удалённой теме:', e.message); }
+          log.log('reconcile: тема удалена, привязка снята:', b.key);
+          continue;
+        } else {
+          log.error('reconcile: не смог проверить тему', b.key, result && result.description);
         }
       }
       // checkedAt — «когда последний раз сверяли»: обновляем и без других изменений.

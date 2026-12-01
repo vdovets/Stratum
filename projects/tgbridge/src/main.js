@@ -71,7 +71,7 @@ startAutoSync();
     try {
       const summary = await reconcileOnce();
       console.log('reconcile: проверено', summary.checked, 'active', summary.active, 'stale', summary.stale,
-        'переименовано', summary.renamed);
+        'переименовано', summary.renamed, 'удалено тем', summary.dropped);
     } catch (e) { console.error('reconcile: старт:', e.message); }
     startReconcileLoop();
   }

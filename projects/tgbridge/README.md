@@ -40,7 +40,7 @@
 
 ```bash
 npm run check     # синтаксис + обязательные шапки файлов
-npm test          # node:test, без сети и Telegram (46 тестов, по одному на B1–B12)
+npm test          # node:test, без сети и Telegram (48 тестов, по одному на B1–B12)
 npm run verify    # check + test
 ```
 

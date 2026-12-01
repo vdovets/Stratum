@@ -49,7 +49,7 @@ test('B5: при старте старые id помечаются stale, watche
   const { reconciler, notices, syncs } = makeReconciler({ sessions: [session('session-live', 'Живая')] });
 
   const summary = await reconciler.reconcileOnce();
-  assert.deepEqual(summary, { checked: 2, active: 1, stale: 1, revived: 0, renamed: 0, orphan: 0 });
+  assert.deepEqual(summary, { checked: 2, active: 1, stale: 1, revived: 0, renamed: 0, orphan: 0, dropped: 0 });
   assert.equal(bindings.get(42, 7).status, 'stale');
   assert.equal(bindings.get(42, 8).status, 'active');
   assert.ok(bindings.get(42, 8).checkedAt > 0, 'reconcile отмечает время проверки');
@@ -75,7 +75,7 @@ test('B10: переименование сессии обновляет тему
 
   const second = await reconciler.reconcileOnce();
   assert.equal(second.renamed, 0);
-  assert.equal(edits.length, 1, 'повторно тему не переименовываем');
+  assert.equal(edits.length, 2, 'второй вызов — проба живости темы, имя то же');
 });
 
 test('B10: архивированная сессия становится stale с одним уведомлением', async () => {
@@ -110,7 +110,7 @@ test('stale возвращается в active, когда сессия снов
   assert.deepEqual(syncs, ['sync']);
 });
 
-test('reconcile: TOPIC_NOT_MODIFIED считается синхронизацией и не повторяется', async () => {
+test('reconcile: TOPIC_NOT_MODIFIED считается синхронизацией, проба не путает её с ошибкой', async () => {
   resetBindings();
   bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A', area: '/workspace' });
   const edits = [];
@@ -127,6 +127,49 @@ test('reconcile: TOPIC_NOT_MODIFIED считается синхронизаци�
   const first = await reconciler.reconcileOnce();
   assert.equal(first.renamed, 1);
   assert.equal(bindings.get(42, 7).topicName, 'crypto · A');
-  await reconciler.reconcileOnce();
-  assert.equal(edits.length, 1, 'повторно Telegram не дёргаем');
+  const second = await reconciler.reconcileOnce();
+  assert.equal(second.renamed, 0);
+  assert.equal(edits.length, 2, 'каждый reconcile проверяет живость темы');
+});
+
+test('удалённая тема: привязка снимается, уведомление уходит в General', async () => {
+  resetBindings();
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'Test', area: '/workspace' });
+  const notices = [];
+  const syncs = [];
+  const reconciler = createReconciler({
+    getApi: async () => ({}),
+    listSessions: async () => [session('session-a', 'Test')],
+    archived: async () => [],
+    watchers: { sync: () => syncs.push('sync') },
+    send: async (chatId, threadId, text) => { notices.push({ chatId, threadId, text }); return { ok: true }; },
+    editTopic: async () => ({ ok: false, description: 'Bad Request: TOPIC_ID_INVALID' }),
+    log: { error() {}, log() {} },
+  });
+
+  const summary = await reconciler.reconcileOnce();
+  assert.equal(summary.dropped, 1);
+  assert.equal(bindings.get(42, 7), null);
+  assert.equal(notices.length, 1);
+  assert.equal(notices[0].threadId, 0, 'пишем в General, темы уже нет');
+  assert.match(notices[0].text, /удалена/);
+  assert.deepEqual(syncs, ['sync']);
+});
+
+test('ошибка прав не выдаёт живую тему за удалённую', async () => {
+  resetBindings();
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A', area: '/workspace' });
+  const reconciler = createReconciler({
+    getApi: async () => ({}),
+    listSessions: async () => [session('session-a', 'A')],
+    archived: async () => [],
+    watchers: { sync() {} },
+    send: async () => ({ ok: true }),
+    editTopic: async () => ({ ok: false, description: 'Bad Request: not enough rights to manage topics' }),
+    log: { error() {} },
+  });
+
+  const summary = await reconciler.reconcileOnce();
+  assert.equal(summary.dropped, 0);
+  assert.equal(bindings.get(42, 7).status, 'active');
 });

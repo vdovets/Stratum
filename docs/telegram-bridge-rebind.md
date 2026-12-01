@@ -2,7 +2,7 @@
 
 - Дата: 2026-12-01
 - Статус: **реализовано и задеплоено** 2026-12-01 (`feat/tgbridge-bindings`,
-  коммиты `e3ad9fd` + `9e90a4c`, B1–B12, тесты 46/46); в `main` не влито.
+  коммиты `e3ad9fd` + `9e90a4c`, B1–B12, тесты 48/48); в `main` не влито.
   Бэкапы и откат — `docs/tgbridge-deploy-log.md`.
 - Код: `projects/tgbridge/src/features/bindings.js`, `watchers.js`, `reconcile.js`.
 - Связано: `docs/telegram-bridge.md`, `docs/decisions/0003-bot-thin-client.md`,
@@ -211,7 +211,7 @@ watchers = Map<sessionId, {
 | B1 | `/open` → `bindings.bind()` + `watchers.sync()`: цель появляется сразу, watcher стартует без рестарта |
 | B2 | один watcher на сессию, `targets: Set`; вторая тема без `--alias` получает отказ со списком |
 | B3 | на `session/not-found` — stale, одно уведомление, backoff 3 с → 30 с → 5 мин, после 5 ошибок стоп |
-| B4 | `dropDeadBinding` → `unbind` + `watchers.sync()`; цель снимается, watcher без целей останавливается |
+| B4 | `dropDeadBinding` → `unbind` + `watchers.sync()`; плюс reconcile каждые 5 минут проверяет тему через `editForumTopic` и снимает привязку по `TOPIC_ID_INVALID` |
 | B5 | `reconcile()` при старте сверяет state с `session/list`: мёртвые id → stale, watcher им не поднимается |
 | B6 | `unmappedReport()` считает mapped только `active/pending`; stale вынесен в отдельное предупреждение |
 | B7 | инвариант одной primary на сессию в чате; `--alias` даёт fan-out, `--move` и `/rebind` переносят primary |
@@ -226,4 +226,4 @@ watchers = Map<sessionId, {
 а если старый код во время отката перепривязал тему, `threads` считается новее.
 
 Тесты: `test/bindings.test.js`, `test/watchers.test.js`, `test/reconcile.test.js`,
-`test/binding-commands.test.js`; `npm run verify` — 46/46.
+`test/binding-commands.test.js`; `npm run verify` — 48/48.
