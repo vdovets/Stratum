@@ -10,7 +10,7 @@ import code_page
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
-OUT = os.path.join(ROOT, 'html')
+OUT = os.environ.get('PORTAL_OUT') or os.path.join(ROOT, 'html')
 UI = os.path.join(REPO, 'projects', 'tgbridge', 'src', 'ui.js')
 INVENTORY = os.path.join(REPO, 'docs', 'inventory.md')
 

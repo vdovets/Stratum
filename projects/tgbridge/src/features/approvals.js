@@ -1,7 +1,7 @@
 /**
  * @file src/features/approvals.js
  * @role Подтверждения DSH в Telegram, тема «Алерты» и HTTP-приёмник алертов/подтверждений.
- * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer
+ * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, health
  * @uses telegram, store, client, config, runtime
  * @invariants Без темы в боте подтверждение возвращает unavailable — решает веб; таймаут 15 минут.
  */
@@ -80,18 +80,23 @@ async function askApprovalViaTelegram(reqBody) {
   });
 }
 
+/** Состояние моста для /health и монитора Kuma. */
+function health() {
+  return {
+    ok: true,
+    transport: TRANSPORT,
+    apiBase: apiBase(),
+    uptimeSec: Math.round(process.uptime()),
+    active: counters.active,
+    parallelLimit: MAX_PARALLEL,
+  };
+}
+
 function startAlertServer() {
   const server = http.createServer((req, res) => {
     if (req.method === 'GET' && req.url.startsWith('/health')) {
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({
-        ok: true,
-        transport: TRANSPORT,
-        apiBase: apiBaseCache.base || null,
-        uptimeSec: Math.round(process.uptime()),
-        active: counters.active,
-        parallelLimit: MAX_PARALLEL,
-      }));
+      res.end(JSON.stringify(health()));
       return;
     }
     if (req.method === 'POST' && req.url.startsWith('/approval')) {
@@ -125,4 +130,4 @@ function startAlertServer() {
   server.listen(8098, '0.0.0.0', () => console.log('alerts endpoint on :8098'));
 }
 
-module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer };
+module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, health };
