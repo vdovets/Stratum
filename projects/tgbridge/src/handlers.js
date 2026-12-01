@@ -17,7 +17,7 @@ const { getApi } = require('./dsh/client');
 const { unmappedSessions } = require('./features/sessions');
 const { topicName } = require('./lib/areas');
 const { restartContainer, updateStack, statusText } = require('./features/ops');
-const { downloadPhoto, transcribeVoice } = require('./lib/media');
+const { downloadPhoto, downloadDocument, transcribeVoice } = require('./lib/media');
 const { menuGroupText } = require('./ui');
 const transportApi = require('./dsh/transport-api');
 const approvals = require('./features/approvals');
@@ -262,6 +262,18 @@ async function handleMessage(msg) {
     if (!saved) return send(chatId, threadId, 'Не смог скачать изображение.', true);
     const caption = (msg.caption || '').trim();
     return schedule(chatId, threadId, `${caption}\n\n[Изображение сохранено: ${saved}]`.trim(), msg);
+  }
+
+  if (msg.document) {
+    if ((roleOf(msg.from && msg.from.id) || 'owner') !== 'owner') {
+      return send(chatId, threadId, 'Ваша роль — только чтение.', true);
+    }
+    // Тип и размер проверяются до скачивания (см. lib/media.js).
+    const res = await downloadDocument(msg.document);
+    if (!res.ok) return send(chatId, threadId, '📎 ' + res.error, true);
+    const caption = (msg.caption || '').trim();
+    const name = msg.document.file_name || 'файл';
+    return schedule(chatId, threadId, `${caption}\n\n[Документ сохранён: ${res.path} (${name})]`.trim(), msg);
   }
 
   const text = (msg.text || msg.caption || '').trim();
