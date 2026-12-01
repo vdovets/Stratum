@@ -3,7 +3,8 @@
  * @role Ход агента через API: подписка на события сессии, prompt, ожидание turn/end, вопросы.
  * @exports runViaApi, sessionMismatch, apiStops, apiAnswers
  * @uses client, watchers, store, text, mirror, config
- * @invariants Один ход — один follow; отмена через session/cancel, а не kill процесса.
+ * @invariants Один ход — один follow; отмена через session/cancel, а не kill процесса;
+ *             после отмены ожидание хода завершается, чтобы очередь не стояла.
  */
 const { getApi } = require('./client');
 const bindingModel = require('../features/bindings');
@@ -65,9 +66,14 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
       bindSession(sid);
       // Ход из Telegram: ответы отправит tasks.js, зеркало их дублировать не должно.
       if (sid) watchers.setTelegramTurn(sid, true);
-      if (key) apiStops.set(key, async () => {
+      // Отмена (/stop) должна освобождать очередь сразу, не дожидаясь turn/end:
+      // иначе следующая задача темы стоит до таймаута хода.
+      const stopTurn = async () => {
         try { await api.cancel(sid); } catch (e) { console.error('api cancel:', e.message); }
-      });
+        finished = true;
+        try { followRef && followRef.abort(); } catch {}
+      };
+      if (key) apiStops.set(key, stopTurn);
       // Ответ на вопрос агента: отпускаем заблокированный ход и продолжаем новой
       // репликой. userQuestions/answer для внешнего клиента возвращает false,
       // поэтому используем проверенный обход (см. ночной отчёт).
@@ -144,7 +150,7 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
         } catch {}
         const created = await api.createSession(workspaceId2 ? { workspaceId: workspaceId2 } : { cwd: WORKDIR });
         sid = created.sessionId || created;
-        if (key) apiStops.set(key, async () => { try { await api.cancel(sid); } catch {} });
+        if (key) apiStops.set(key, stopTurn);
         bindSession(sid);
         watchers.setTelegramTurn(sid, true);
         await sendPrompt(sid);

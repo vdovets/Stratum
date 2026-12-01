@@ -227,19 +227,18 @@ async function alertsText() {
   return '🔔 Проблемные мониторы:\n' + rows.join('\n');
 }
 
-async function queueText(sessionId) {
-  if (!sessionId) return 'В этой теме ещё нет сессии.';
+/**
+ * Состояние агента DSH для сессии: работает ли, что у него в очереди, ждёт ли ответа.
+ * Форматирование — в features/queue.js: у бота своя очередь, и её видно всегда.
+ */
+async function agentState(sessionId) {
   const api = await getApi();
   const st = await api.state(sessionId);
-  const lines = [`🧵 ${st.running ? 'агент работает' : 'агент свободен'}`];
-  const queue = st.queue || [];
-  lines.push(`в очереди: ${queue.length}`);
-  for (const item of queue.slice(0, 5)) {
-    const text = (item.content || []).filter((c) => c.type === 'text').map((c) => c.text).join(' ');
-    lines.push(`• ${String(text).slice(0, 80)} (${item.placement})`);
-  }
-  if (st.pendingInput && st.pendingInput.length) lines.push('ждёт: ' + st.pendingInput.join(', '));
-  return lines.join('\n');
+  return {
+    running: Boolean(st && st.running),
+    queue: (st && st.queue) || [],
+    pendingInput: (st && st.pendingInput) || [],
+  };
 }
 
 async function exportSession(sessionId, title) {
@@ -288,4 +287,4 @@ async function updateStack(name) {
   return `📦 Стек ${name} обновлён (образ перечитан).`;
 }
 
-module.exports = { uptimeText, opsRun, statusText, serverText, usageText, goalText, modelText, setModelText, pluginsText, repoText, logsText, certsText, searchesText, alertsText, queueText, exportSession, restartContainer, updateStack };
+module.exports = { uptimeText, opsRun, statusText, serverText, usageText, goalText, modelText, setModelText, pluginsText, repoText, logsText, certsText, searchesText, alertsText, agentState, exportSession, restartContainer, updateStack };

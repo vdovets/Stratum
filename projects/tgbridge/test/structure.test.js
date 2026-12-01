@@ -41,7 +41,7 @@ test('модули загружаются без побочных эффекто
     '../src/dsh/transport-api', '../src/dsh/transport-headless',
     '../src/features/sessions', '../src/features/watchers', '../src/features/bindings',
     '../src/features/reconcile', '../src/features/backup', '../src/features/reminders',
-    '../src/features/ops', '../src/features/approvals',
+    '../src/features/ops', '../src/features/approvals', '../src/features/queue',
     '../src/ui', '../src/commands', '../src/tasks', '../src/handlers', '../src/poll',
   ];
   for (const mod of mods) assert.ok(require(mod), `не загрузился ${mod}`);

@@ -2,11 +2,11 @@
  * @file src/handlers.js
  * @role Входящие события Telegram: сообщения, кнопки, ответы на вопрос агента.
  * @exports handleMessage, handleCallback, answerPendingQuestion
- * @uses commands, tasks, approvals, ops, media, sessions, telegram, roles, store, bindings, watchers, runtime, transport-api
+ * @uses commands, tasks, approvals, ops, media, sessions, telegram, roles, store, bindings, watchers, transport-api
  * @invariants Чужой user id не получает ничего; ответ на вопрос не превращается в новую задачу.
  */
 const { handleCommand, openSessionById } = require('./commands');
-const { schedule } = require('./tasks');
+const { schedule, stopTurn } = require('./tasks');
 const { send, sendWith, tg } = require('./lib/telegram');
 const { state, save } = require('./store');
 const bindingModel = require('./features/bindings');
@@ -19,7 +19,6 @@ const { topicName } = require('./lib/areas');
 const { restartContainer, updateStack, statusText } = require('./features/ops');
 const { downloadPhoto, transcribeVoice } = require('./lib/media');
 const { menuGroupText } = require('./ui');
-const runtime = require('./runtime');
 const transportApi = require('./dsh/transport-api');
 const approvals = require('./features/approvals');
 
@@ -214,12 +213,8 @@ async function handleCallback(cb) {
   if (cb.data === 'status') return send(chatId, threadId, await statusText(), true);
   if (cb.data === 'logs') return send(chatId, threadId, 'Логи: https://core.offlinenet.io', true);
   if (cb.data === 'stop') {
-    const key = `${chatId}:${threadId}`;
-    const apiStop = transportApi.apiStops.get(key);
-    const child = runtime.running.get(key);
-    if (apiStop) { await apiStop(); return send(chatId, threadId, 'Отменил ход агента.', true); }
-    if (child) { child.kill('SIGTERM'); return send(chatId, threadId, 'Остановил задачу.', true); }
-    return send(chatId, threadId, 'Сейчас ничего не выполняется.', true);
+    const res = await stopTurn(chatId, threadId);
+    return send(chatId, threadId, res.text, true);
   }
 }
 

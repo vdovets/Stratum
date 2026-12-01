@@ -16,6 +16,7 @@ test('/health собирается и отдаёт ожидаемые поля',
   assert.match(payload.version, /^\d+\.\d+\.\d+$/);
   assert.equal(typeof payload.uptimeSec, 'number');
   assert.equal(typeof payload.active, 'number');
+  assert.equal(typeof payload.queued, 'number');
   assert.ok('apiBase' in payload);
   assert.equal(payload.parallelLimit, 2);
 });

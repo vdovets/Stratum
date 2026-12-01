@@ -11,7 +11,7 @@ const { state, save } = require('../store');
 const bindingModel = require('./bindings');
 const { apiBase } = require('../dsh/client');
 const { GROUP_ID, ALERT_TOKEN, TRANSPORT, MAX_PARALLEL } = require('../config');
-const { counters } = require('../runtime');
+const { counters, queue: botQueue } = require('../runtime');
 const { version } = require('../../package.json');
 
 
@@ -89,6 +89,7 @@ function health() {
     apiBase: apiBase(),
     uptimeSec: Math.round(process.uptime()),
     active: counters.active,
+    queued: botQueue.length,
     parallelLimit: MAX_PARALLEL,
   };
 }
