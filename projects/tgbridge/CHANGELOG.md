@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-01
+
 ### Added
 
 - `/metrics` — экран метрик моста: доставка и задержка зеркала, реконнекты watcher'ов,
@@ -85,7 +87,8 @@
   с бэкапами и smoke-тестом API.
 - Страница кода на портале из исходников.
 
-[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.4.0...HEAD
+[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.5.0...HEAD
+[1.5.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.5.0
 [1.4.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.4.0
 [1.3.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.3.0
 [1.2.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.2.0
