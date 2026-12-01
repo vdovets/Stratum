@@ -22,11 +22,10 @@ const watchers = require('./features/watchers');
 const { reconcileOnce } = require('./features/reconcile');
 const { addReminder, listReminders } = require('./features/reminders');
 const { statusText, serverText, usageText, modelText, setModelText, goalText, logsText, alertsText,
-  certsText, queueText, exportSession, restartContainer, updateStack, searchesText, pluginsText,
+  certsText, agentState, exportSession, restartContainer, updateStack, searchesText, pluginsText,
   repoText, opsRun } = require('./features/ops');
 const tasks = require('./tasks');
-const runtime = require('./runtime');
-const transportApi = require('./dsh/transport-api');
+const queue = require('./features/queue');
 
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
@@ -165,16 +164,16 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/mail') {
     const n = (arg || '5').trim();
-    return tasks.execute(chatId, threadId, `Покажи последние ${n} писем из входящих через mcp__yandex_mail: отправитель, тема, дата. Кратко, списком.`);
+    return tasks.schedule(chatId, threadId, `Покажи последние ${n} писем из входящих через mcp__yandex_mail: отправитель, тема, дата. Кратко, списком.`);
   }
   if (cmd === '/calendar') {
-    return tasks.execute(chatId, threadId, 'Что в календаре на сегодня и ближайшие три дня? Используй mcp__yandex_calendar. Кратко.');
+    return tasks.schedule(chatId, threadId, 'Что в календаре на сегодня и ближайшие три дня? Используй mcp__yandex_calendar. Кратко.');
   }
   if (cmd === '/disk') {
-    return tasks.execute(chatId, threadId, 'Покажи последние пять файлов на Яндекс Диске через mcp__yandex_disk. Кратко.');
+    return tasks.schedule(chatId, threadId, 'Покажи последние пять файлов на Яндекс Диске через mcp__yandex_disk. Кратко.');
   }
   if (cmd === '/meetings') {
-    return tasks.execute(chatId, threadId, 'Покажи ближайшие встречи в Телемосте через mcp__yandex_telemost. Если пусто — так и скажи.');
+    return tasks.schedule(chatId, threadId, 'Покажи ближайшие встречи в Телемосте через mcp__yandex_telemost. Если пусто — так и скажи.');
   }
   if (cmd === '/open' || cmd === '/rebind') {
     const raw = (arg || '').trim();
@@ -338,9 +337,17 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     catch (e) { return send(chatId, threadId, 'Не смог проверить сертификаты: ' + e.message, true); }
   }
   if (cmd === '/queue') {
+    // Своя очередь бота известна всегда; состояние агента DSH — только для сессии темы
+    // и только если API отвечает. Без этого экран оставался пустым и молчал.
     const sid = (bindingModel.get(chatId, threadId) || {}).sessionId;
-    try { return send(chatId, threadId, await queueText(sid), true); }
-    catch (e) { return send(chatId, threadId, 'Не смог получить очередь: ' + e.message, true); }
+    let agent = null, agentError = '';
+    if (sid) {
+      try { agent = await agentState(sid); }
+      catch (e) { agentError = e.message; }
+    }
+    return send(chatId, threadId, queue.statusText({
+      chatId, threadId, agent, agentError, hasSession: Boolean(sid),
+    }), true);
   }
   if (cmd === '/export') {
     const rec = bindingModel.get(chatId, threadId);
@@ -575,13 +582,9 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     return;
   }
   if (cmd === '/stop') {
-    const key = `${chatId}:${threadId || 0}`;
-    const apiStop = transportApi.apiStops.get(key);
-    const child = runtime.running.get(key);
-    if (apiStop) { await apiStop(); await send(chatId, threadId, 'Отменил ход агента.', true); }
-    else if (child) { child.kill('SIGTERM'); await send(chatId, threadId, 'Остановил задачу.', true); }
-    else await send(chatId, threadId, 'Сейчас ничего не выполняется.', true);
-    return;
+    // Отмена текущего хода и снятие очереди темы живут в tasks: там же apiStops и процесс.
+    const res = await tasks.stopTurn(chatId, threadId);
+    return send(chatId, threadId, res.text, true);
   }
   if (cmd === '/file') {
     const rel = (arg || '').trim().replace(/^\/+/, '');

@@ -97,6 +97,9 @@ if [ "$NO_PORTAL" = 0 ]; then
   echo "== страница кода на портале"
   # build.py живёт на хосте (в контейнере агента нет python); дерево то же —
   # /workspace в контейнере смонтирован как /srv/stratum/volume.
+  # Новые файлы агент создаёт с umask 077, и хостовый python их не читает —
+  # это уже роняло сборку портала на 1.3.0 и снова на 1.4.0.
+  chmod -R a+rX "$SRC" 2>/dev/null || true
   # Путь на хосте: /workspace в контейнере смонтирован как /srv/stratum/volume.
   HOST_ROOT="${ROOT/#\/workspace//srv/stratum/volume}"
   if ssh_run "cd '$HOST_ROOT' && rm -rf /tmp/portal-out && PORTAL_OUT=/tmp/portal-out python3 docs/portal/build.py && \
