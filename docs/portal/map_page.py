@@ -216,6 +216,30 @@ def progress_block(sections, statuses):
 </div>"""
 
 
+KNOBS = [
+    ('h:<команда>', 'клавиатура /help', 'выполняет команду и присылает её ответ'),
+    ('menu:<раздел>', '/menu', 'показывает команды раздела'),
+    ('qa:<индекс> · qa:skip', 'карточка вопроса', 'ответ на ask_user_question или «Пропустить»'),
+    ('ap:allow:<id> · ap:deny:<id>', 'карточка подтверждения', 'разрешить или отклонить действие'),
+    ('vc:send · vc:edit · vc:cancel', 'черновик голосового', 'отправить, поправить, отменить'),
+    ('bd:sync · bd:unbind · bd:alias · bd:to:<id>', '/bindings', 'сверить, отвязать, алиас, перенос темы'),
+    ('pick:<id>', 'неоднозначный /open', 'выбрать сессию из совпадений'),
+    ('del:ask · del:yes · del:no', '/delete', 'подтверждение удаления сессии'),
+    ('act:restart:<…> · act:update:<…> · act:cancel', '/restart и /update',
+     'выполнить опасное действие или отменить'),
+    ('sync:go · sync:cancel', '/sync', 'создать темы или отменить'),
+    ('stop', 'кнопка под ответом', 'то же, что /stop'),
+]
+
+
+def knobs_table():
+    rows = ''.join(
+        f'<tr><td><code>{html.escape(name)}</code></td><td class=d>{html.escape(where)}</td>'
+        f'<td>{html.escape(what)}</td></tr>' for name, where, what in KNOBS)
+    return ('<table><tr><th>callback</th><th>откуда</th><th>что делает</th></tr>'
+            + rows + '</table>')
+
+
 def cards_html():
     out = ['<div class="cards">']
     for title, text, chips in CARDS:
@@ -326,6 +350,9 @@ watcher.</p>
 
 <h2>Команды по блокам</h2>
 {commands_table(commands)}
+
+<h2>Кнопки</h2>
+{knobs_table()}
 
 <h2>Прогон тестов</h2>
 <p class=lead>Проверки выполняет владелец в темах Test и Test2. Агент принимает FAIL
