@@ -20,7 +20,7 @@ CSS = """
 :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 Georgia,'Times New Roman',serif; }
-.wrap { max-width:1180px; margin:0 auto; padding:28px 24px 60px; }
+.wrap { max-width:1180px; margin:0 auto; padding:22px 24px 28px; }
 header { border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:8px; }
 h1 { font-size:20px; font-weight:normal; margin:0; letter-spacing:.5px; }
 h1 a { color:inherit; text-decoration:none; }
@@ -31,7 +31,7 @@ h1 a { color:inherit; text-decoration:none; }
 a { color:var(--accent); text-decoration:none; }
 a:hover { text-decoration:underline; }
 h2 { font-size:11px; font-weight:normal; text-transform:uppercase; letter-spacing:1.3px;
-  color:var(--muted); margin:32px 0 8px; font-family:ui-monospace,Consolas,monospace; }
+  color:var(--muted); margin:26px 0 8px; font-family:ui-monospace,Consolas,monospace; }
 table { width:100%; border-collapse:collapse; }
 td, th { border-top:1px solid var(--line); padding:7px 8px; vertical-align:top; text-align:left; }
 th { font:10.5px/1.4 ui-monospace,Consolas,monospace; color:var(--muted);
@@ -96,10 +96,10 @@ table.tests td { font-size:12.5px; }
 .steps { color:var(--ink); }
 .exp { color:#5c5c5c; margin-top:2px; }
 .exp::before { content:"→ "; color:#8a8275; }
-.shell { display:grid; grid-template-columns:minmax(0,1fr) 236px; gap:34px; align-items:start; }
-main { grid-column:1; grid-row:1; min-width:0; }
-.sidenav { grid-column:2; grid-row:1; position:sticky; top:18px;
-  border-left:1px solid var(--line); padding-left:18px;
+.shell { display:grid; grid-template-columns:236px minmax(0,1fr); gap:34px; align-items:start; }
+main { grid-column:2; grid-row:1; min-width:0; }
+.sidenav { grid-column:1; grid-row:1; position:sticky; top:18px;
+  border-right:1px solid var(--line); padding-right:18px;
   font:12px/1.55 ui-monospace,Consolas,monospace; }
 .navtitle { font:10.5px/1.4 ui-monospace,Consolas,monospace; text-transform:uppercase;
   letter-spacing:1.2px; color:var(--muted); margin:0 0 10px; }
@@ -110,15 +110,15 @@ main { grid-column:1; grid-row:1; min-width:0; }
 .sidenav li { padding:3px 0; }
 .sidenav li.active a { color:var(--ink); border-left:2px solid var(--accent);
   padding-left:7px; margin-left:-9px; }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:22px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px 22px; }
 .grid ul { list-style:none; padding:0; margin:0; }
-.grid li { padding:6px 0; border-bottom:1px solid var(--line); }
+.grid li { padding:5px 0; border-bottom:1px solid var(--line); }
 .grid li:first-of-type { border-top:1px solid var(--line); }
 .grid .s { display:block; color:var(--muted); font:10.5px/1.3 ui-monospace,Consolas,monospace; }
 @media (max-width:860px) {
   .shell { grid-template-columns:1fr; gap:16px; }
   main, .sidenav { grid-column:auto; grid-row:auto; }
-  .sidenav { position:static; border-left:0; border-bottom:1px solid var(--line); padding:0 0 10px; }
+  .sidenav { position:static; border-right:0; border-bottom:1px solid var(--line); padding:0 0 10px; }
 }
 
 @media (max-width:720px) {
