@@ -17,7 +17,10 @@ async function tg(method, payload) {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload || {}),
     });
     const data = await res.json().catch(() => ({ ok: false, description: 'bad json' }));
-    if (!data.ok) console.error(method, 'failed:', data.description);
+    // TOPIC_NOT_MODIFIED — не ошибка: Telegram сообщает, что имя темы уже такое.
+    if (!data.ok && !/TOPIC_NOT_MODIFIED/.test(String(data.description || ''))) {
+      console.error(method, 'failed:', data.description);
+    }
     return data;
   } catch (e) { console.error(method, 'error:', e.message); return { ok: false }; }
 }

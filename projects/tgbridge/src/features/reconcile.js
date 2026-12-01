@@ -122,8 +122,10 @@ function createReconciler(options = {}) {
 
       const title = live.title || b.title;
       const area = live.cwd || b.area;
-      if (title !== b.title || area !== b.area) bindings.touch(b.key, { title, area, checkedAt: now() });
+      const metaChanged = title !== b.title || area !== b.area;
+      if (metaChanged) bindings.touch(b.key, { title, area });
 
+      let topicSynced = false;
       if (b.threadId && title) {
         const want = topicNameOf(area, title);
         if (want !== b.topicName) {
@@ -134,11 +136,14 @@ function createReconciler(options = {}) {
           if ((result && result.ok) || notModified) {
             bindings.touch(b.key, { topicName: want });
             summary.renamed += 1;
+            topicSynced = true;
           } else {
             log.error('reconcile: не переименовал', b.key, result && result.description);
           }
         }
       }
+      // checkedAt — «когда последний раз сверяли»: обновляем и без других изменений.
+      if (metaChanged || topicSynced || !b.checkedAt) bindings.touch(b.key, { checkedAt: now() });
       summary.active += 1;
     }
 

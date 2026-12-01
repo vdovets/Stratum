@@ -52,6 +52,7 @@ test('B5: при старте старые id помечаются stale, watche
   assert.deepEqual(summary, { checked: 2, active: 1, stale: 1, revived: 0, renamed: 0, orphan: 0 });
   assert.equal(bindings.get(42, 7).status, 'stale');
   assert.equal(bindings.get(42, 8).status, 'active');
+  assert.ok(bindings.get(42, 8).checkedAt > 0, 'reconcile отмечает время проверки');
   assert.deepEqual(bindings.activeTargets('session-dead'), []);
   assert.equal(notices.length, 1, 'одно уведомление о stale');
   assert.match(notices[0].text, /stale/);
