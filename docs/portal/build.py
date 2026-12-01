@@ -187,7 +187,7 @@ def bot_commands():
     for cmd, desc in re.findall(r"\['([a-z_]+)', '([^']+)'\]", block.group(1)):
         group, text = desc.split(' · ', 1) if ' · ' in desc else ('Прочее', desc)
         groups.setdefault(group, []).append((cmd, text))
-    return {g: groups[g] for g in ['Проект', 'ИИ', 'Сервер', '360', 'Прочее'] if g in groups}
+    return {g: groups[g] for g in ['Справка', 'Проект', 'ИИ', 'Сервер', '360', 'Прочее'] if g in groups}
 
 
 def inventory_tables():
