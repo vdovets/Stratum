@@ -49,7 +49,10 @@ function createWatchers(options = {}) {
   // Сессии, в которых сейчас идёт ход из Telegram: их ответы уже отправляет tasks.js,
   // зеркало не должно дублировать их в тему (этап 2).
   const telegramTurns = new Set();
-  const counters = { started: 0, stopped: 0, mirrorSent: 0, mirrorFailed: 0, gaps: 0 };
+  const counters = {
+    started: 0, stopped: 0, mirrorSent: 0, mirrorFailed: 0, gaps: 0, reconnects: 0,
+    mirrorLagSum: 0, mirrorLagCount: 0, mirrorLagMax: 0, mirrorLagLast: 0,
+  };
 
   function targetsOf(st) { return [...st.targets]; }
 
@@ -100,6 +103,15 @@ function createWatchers(options = {}) {
         }
       } else {
         counters.mirrorSent += 1;
+        // Задержка доставки: от события в DSH до успешной отправки в Telegram.
+        const evTime = Number(ev.time) || 0;
+        if (evTime) {
+          const lag = Math.max(0, Date.now() - evTime);
+          counters.mirrorLagSum += lag;
+          counters.mirrorLagCount += 1;
+          counters.mirrorLagLast = lag;
+          if (lag > counters.mirrorLagMax) counters.mirrorLagMax = lag;
+        }
         st.sendFailures = 0;
       }
     }
@@ -168,6 +180,7 @@ function createWatchers(options = {}) {
         if (st.abort.signal.aborted) break;
         st.consecutiveErrors += 1;
         st.lastError = e.message;
+        counters.reconnects += 1;
         log.error('watcher:', shortId(st.sessionId), e.message);
         if (isGoneError(e) && st.consecutiveErrors === 1) {
           try { await onGone(st.sessionId, e); } catch (err) { log.error('watcher onGone:', err.message); }

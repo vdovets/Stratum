@@ -123,6 +123,7 @@ tgbridge (тонкий клиент, один поллер)     — /opt/stacks/
 | `/search` | быстрый поиск в интернете |
 | `/searches` | история поиска |
 | `/queue` | очередь бота и занятость агента (обе очереди) |
+| `/metrics` | метрики: зеркало, задержка, реконнекты, stale, очередь |
 | `/stop` | отменить текущий ход темы и снять её задачи из очереди |
 | **Сервер** | |
 | `/status` | сервисы и доступность |
@@ -205,6 +206,21 @@ tgbridge (тонкий клиент, один поллер)     — /opt/stacks/
   берётся из первой, чья тема свободна. Параллельность — 2 (`MAX_PARALLEL`).
 - Подробная спецификация и инварианты — `projects/tgbridge/docs/QUEUE.md`,
   тесты — `projects/tgbridge/test/queue.test.js`. `/health` отдаёт `active` и `queued`.
+
+## Метрики
+
+- **`/metrics`** — экран для человека: доставка зеркала (сколько, ошибок, догонов),
+  задержка доставки (средняя/последняя/макс), watcher'ы и реконнекты, привязки
+  (активные/stale/всего), очередь (сейчас/постановок/стартов/отмен/снято, ходов/ошибок),
+  аптайм. Доступен и viewer'у.
+- **`/health`** — те же ключевые числа машинно: `mirror.delivered`, `mirror.failed`,
+  `mirror.lagAvgMs`, `mirror.lagMaxMs`, `reconnects`, `stale` (плюс `active`, `queued`).
+- Счётчики живут в памяти процесса и обнуляются при рестарте: это «с текущего запуска».
+  `mirror.lag` считается от времени события в журнале DSH до успешной отправки.
+- `reconnects` — переподключения watcher'а после ошибки `session/follow`; `mirror.gaps` —
+  догоны пропуска через `session/page` после разрыва.
+- Подробности и границы — `projects/tgbridge/docs/METRICS.md`,
+  тесты — `projects/tgbridge/test/metrics.test.js`.
 
 ## Файлы
 
@@ -413,11 +429,15 @@ sudo docker exec dsh sh -c 'test -s /root/.dsh/web-token && echo token-file-ok'
 `GET http://tgbridge:8098/health` (внутри `proxy_net`) отдаёт JSON:
 
 ```json
-{"ok":true,"transport":"api","apiBase":"http://172.20.0.8:3080","uptimeSec":11,"active":0,"parallelLimit":2}
+{"ok":true,"version":"1.4.0","transport":"api","apiBase":"http://172.20.0.8:3080","uptimeSec":11,
+ "active":0,"queued":0,"parallelLimit":2,
+ "mirror":{"delivered":12,"failed":0,"lagAvgMs":900,"lagMaxMs":3100},
+ "reconnects":0,"stale":0}
 ```
 
 Этого достаточно для HTTP-монитора Kuma: URL `http://tgbridge:8098/health`, ожидаемый код 200,
 интервал 60 с. Если `transport` стал `headless` или монитор красный — смотреть логи контейнера.
+Поля `mirror`, `reconnects`, `stale` — метрики этапа 2 (см. «Метрики» ниже).
 
 ## Вопросы агента (`ask_user_question`)
 

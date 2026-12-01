@@ -26,6 +26,7 @@ const { statusText, serverText, usageText, modelText, setModelText, goalText, lo
   repoText, opsRun } = require('./features/ops');
 const tasks = require('./tasks');
 const queue = require('./features/queue');
+const metrics = require('./features/metrics');
 
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
@@ -348,6 +349,11 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     return send(chatId, threadId, queue.statusText({
       chatId, threadId, agent, agentError, hasSession: Boolean(sid),
     }), true);
+  }
+  if (cmd === '/metrics') {
+    // Метрики этапа 2: доставка зеркала, задержка, реконнекты, stale, очередь.
+    try { return send(chatId, threadId, metrics.text(), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог собрать метрики: ' + e.message, true); }
   }
   if (cmd === '/export') {
     const rec = bindingModel.get(chatId, threadId);

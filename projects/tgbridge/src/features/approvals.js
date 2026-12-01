@@ -12,6 +12,7 @@ const bindingModel = require('./bindings');
 const { apiBase } = require('../dsh/client');
 const { GROUP_ID, ALERT_TOKEN, TRANSPORT, MAX_PARALLEL } = require('../config');
 const { counters, queue: botQueue } = require('../runtime');
+const metrics = require('./metrics');
 const { version } = require('../../package.json');
 
 
@@ -82,6 +83,7 @@ async function askApprovalViaTelegram(reqBody) {
 
 /** Состояние моста для /health и монитора Kuma. */
 function health() {
+  const m = metrics.snapshot();
   return {
     ok: true,
     version,
@@ -91,6 +93,15 @@ function health() {
     active: counters.active,
     queued: botQueue.length,
     parallelLimit: MAX_PARALLEL,
+    // Метрики этапа 2: доставка зеркала, реконнекты, stale-привязки.
+    mirror: {
+      delivered: m.mirror.delivered,
+      failed: m.mirror.failed,
+      lagAvgMs: m.mirror.lag.avgMs,
+      lagMaxMs: m.mirror.lag.maxMs,
+    },
+    reconnects: m.watchers.reconnects,
+    stale: m.bindings.stale,
   };
 }
 

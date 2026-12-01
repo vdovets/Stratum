@@ -31,6 +31,7 @@
 | `src/features/ops.js` | сервер, логи, сертификаты, Portainer, бэкап |
 | `src/features/approvals.js` | подтверждения в Telegram, тема «Алерты», HTTP-приёмник |
 | `src/features/queue.js` | очередь бота и занятость тем: позиции, разбор, статус `/queue` |
+| `src/features/metrics.js` | метрики: зеркало и задержка, реконнекты, stale, очередь, `/metrics` |
 | `src/ui.js` | справка, меню, реестр команд (`BOT_COMMANDS`) |
 | `src/commands.js` | обработчик слеш-команд |
 | `src/tasks.js` | ход: занятость темы, прогресс, старт из очереди, `/stop`, финальный ответ |
@@ -41,7 +42,7 @@
 
 ```bash
 npm run check     # синтаксис + обязательные шапки файлов
-npm test          # node:test, без сети и Telegram (64 теста: B1–B12, зеркало ответов, отчёт о бэкапах, очередь)
+npm test          # node:test, без сети и Telegram (70 тестов: B1–B12, зеркало ответов, отчёт о бэкапах, очередь, метрики)
 npm run verify    # check + test
 ```
 
@@ -85,6 +86,7 @@ sudo cp /opt/stacks/tgbridge/app.bak-<штамп>/bridge.js /opt/stacks/tgbridge
 - [docs/telegram-bridge-rebind.md](../../docs/telegram-bridge-rebind.md) — разбор ошибок синхронизации и модель привязок.
 - [docs/MIRRORING.md](docs/MIRRORING.md) — что и когда зеркалится между вебом и темой.
 - [docs/QUEUE.md](docs/QUEUE.md) — очередь и занятость: инварианты, `/queue`, `/stop`.
+- [docs/METRICS.md](docs/METRICS.md) — метрики: что считается, `/metrics` и `/health`.
 - [ROADMAP.md](ROADMAP.md) — этапы продукта и чек-лист этапа 2.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — ветки, PR, тесты, релизы.
 - [CHANGELOG.md](CHANGELOG.md) — история версий.
