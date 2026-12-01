@@ -11,8 +11,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HOST="${HOST:-agent@82.23.177.216}"
 PORT="${PORT:-2222}"
-KEY="${KEY:-$ROOT/ops/ssh/id_ed25519_stratum}"
-KNOWN="${KNOWN:-$ROOT/ops/ssh/known_hosts}"
+# В worktree нет ops/ssh (ключи не версионируются) — берём их из основного дерева.
+GIT_COMMON="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)"
+MAIN_ROOT="$(dirname "$GIT_COMMON")"
+KEY="${KEY:-$MAIN_ROOT/ops/ssh/id_ed25519_stratum}"
+KNOWN="${KNOWN:-$MAIN_ROOT/ops/ssh/known_hosts}"
 SRC="$ROOT/projects/tgbridge"
 DST="/opt/stacks/tgbridge/app"
 STAGE="/opt/stacks/tgbridge/app.new"
@@ -79,10 +82,11 @@ if [ "$NO_PORTAL" = 0 ]; then
   # /workspace в контейнере смонтирован как /srv/stratum/volume.
   # Путь на хосте: /workspace в контейнере смонтирован как /srv/stratum/volume.
   HOST_ROOT="${ROOT/#\/workspace//srv/stratum/volume}"
-  if ssh_run "cd '$HOST_ROOT' && python3 docs/portal/build.py && \
-      sudo install -m 644 docs/portal/html/code.html docs/portal/html/bot.html \
-        docs/portal/html/index.html docs/portal/html/resources.html \
-        docs/portal/html/infra.html docs/portal/html/style.css /opt/stacks/portal/html/"; then
+  if ssh_run "cd '$HOST_ROOT' && rm -rf /tmp/portal-out && PORTAL_OUT=/tmp/portal-out python3 docs/portal/build.py && \
+      sudo install -m 644 /tmp/portal-out/code.html /tmp/portal-out/bot.html \
+        /tmp/portal-out/index.html /tmp/portal-out/resources.html \
+        /tmp/portal-out/infra.html /tmp/portal-out/style.css /opt/stacks/portal/html/ && \
+      rm -rf /tmp/portal-out"; then
       echo "   портал обновлён"
   else
       echo "   ВНИМАНИЕ: портал не обновлён (бот задеплоен), повторите: scripts/deploy-tgbridge.sh --no-restart" >&2
