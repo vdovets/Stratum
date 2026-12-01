@@ -12,6 +12,7 @@ const bindingModel = require('./bindings');
 const { apiBase } = require('../dsh/client');
 const { GROUP_ID, ALERT_TOKEN, TRANSPORT, MAX_PARALLEL } = require('../config');
 const { counters } = require('../runtime');
+const { version } = require('../../package.json');
 
 
 async function ensureAlertsTopic() {
@@ -83,6 +84,7 @@ async function askApprovalViaTelegram(reqBody) {
 function health() {
   return {
     ok: true,
+    version,
     transport: TRANSPORT,
     apiBase: apiBase(),
     uptimeSec: Math.round(process.uptime()),
