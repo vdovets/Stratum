@@ -93,7 +93,7 @@ def vitals_html(st):
     if st.get('agent'):
         items.append('<i>агент</i> ' + html.escape(str(st['agent'])))
     if st.get('uptime_sec') is not None:
-        items.append('<i>без перезагрузок</i> ' + human_uptime(st['uptime_sec']))
+        items.append('<i>сервер</i> ' + human_uptime(st['uptime_sec']))
     if st.get('visits'):
         items.append('<i>визитов</i> ' + f'{int(st["visits"]):,}'.replace(',', ' '))
     if st.get('generated_at'):
