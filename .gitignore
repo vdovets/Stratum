@@ -52,3 +52,13 @@ journal/dist/
 
 # Архив сессий (большие файлы)
 archive/
+
+# Проект бота: настройки VS Code — часть проекта, в отличие от общего правила выше
+!projects/tgbridge/.vscode/
+!projects/tgbridge/.vscode/*
+
+# Страница кода бота: генерируется при сборке портала, в git не хранится
+docs/portal/html/code.html
+
+# Локальное состояние при отладке (launch.json)
+projects/tgbridge/.state.json

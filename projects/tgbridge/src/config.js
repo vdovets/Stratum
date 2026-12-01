@@ -1,0 +1,66 @@
+/**
+ * @file src/config.js
+ * @role Конфигурация из env и secrets: токены, лимиты, пути, список допущенных.
+ * @exports все константы конфигурации
+ * @uses fs
+ * @invariants Не содержит логики и не ходит в сеть. Секреты не логируются.
+ */
+const fs = require('fs');
+
+function readEnvFile(p) {
+  const out = {};
+  try {
+    for (const line of fs.readFileSync(p, 'utf8').split('\n')) {
+      const i = line.indexOf('=');
+      if (i > 0) out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    }
+  } catch (e) { if (e.code !== 'ENOENT') console.error('env file', p, e.message); }
+  return out;
+}
+
+const cfgBridge = readEnvFile('/run/secrets/bridge.env');
+const cfgDeepseek = readEnvFile('/run/secrets-deepseek/deepseek.env');
+const TOKEN = cfgBridge.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+const ALLOWED = (cfgBridge.ALLOWED_CHATS || '').split(',').map(s => s.trim()).filter(Boolean);
+// Разрешённые люди, а не только чаты: в группе может оказаться чужой.
+// По умолчанию — личные chat_id (для лички chat_id = user_id).
+// Формат: "id" (владелец) или "id:viewer" (только чтение). Можно через запятую.
+const USER_ROLES = new Map();
+const RAW_USERS = process.env.ALLOWED_USERS || cfgBridge.ALLOWED_USERS || ALLOWED.filter(id => !id.startsWith('-')).join(',');
+for (const entry of RAW_USERS.split(',')) {
+  const [id, role] = entry.trim().split(':');
+  if (id) USER_ROLES.set(id.trim(), (role || 'owner').trim());
+}
+const ALLOWED_USERS = [...USER_ROLES.keys()];
+const VIEWER_COMMANDS = new Set([
+  'help', 'start', 'status', 'server', 'health', 'containers', 'certs', 'queue',
+  'sessions', 'logs', 'plugins', 'files', 'backup', 'link', 'usage', 'goal', 'deploy',
+]);
+const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
+const DEEPSEEK_API_KEY = cfgDeepseek.DEEPSEEK_API_KEY || process.env.DEEPSEEK_API_KEY || '';
+const OPS_URL = cfgBridge.OPS_URL || '';
+const OPS_TOKEN = cfgBridge.OPS_TOKEN || '';
+const STATE_FILE = process.env.BRIDGE_STATE_FILE || '/data/state.json';
+const WORKDIR = '/workspace';
+const API = `https://api.telegram.org/bot${TOKEN}`;
+const MAX_PARALLEL = 2;
+const ALERT_TOKEN = cfgBridge.ALERT_TOKEN || '';
+// Транспорт: 'api' — тонкий клиент живого процесса dsh web (дуплекс),
+// 'headless' — старый режим (свой процесс на сообщение), остаётся запасным.
+const TRANSPORT = (process.env.BRIDGE_TRANSPORT || cfgBridge.BRIDGE_TRANSPORT || 'api').toLowerCase();
+const DSH_API_BASE = cfgBridge.DSH_API_BASE || process.env.DSH_API_BASE || '';
+const DSH_WEB_TOKEN_FILE = cfgBridge.DSH_WEB_TOKEN_FILE || '/root/.dsh/web-token';
+const PORTAINER_TOKEN_FILE = '/run/secrets-deepseek/portainer-token';
+const API_TURN_TIMEOUT_MS = Number(process.env.API_TURN_TIMEOUT_MS || cfgBridge.API_TURN_TIMEOUT_MS || 30 * 60 * 1000);
+const STT_URL = process.env.STT_URL || cfgBridge.STT_URL || 'http://stt:9000';
+const GROUP_ID = ALLOWED.find(id => id.startsWith('-')) || '';
+
+const PORTAINER = 'https://infra.offlinenet.io';
+const PT_ENDPOINT = '3';
+const TLS_HOSTS = [
+  'nginx.offlinenet.io', 'infra.offlinenet.io', 'status.offlinenet.io',
+  'core.offlinenet.io', 'code.offlinenet.io', 'agents.offlinenet.io',
+  'beszel.offlinenet.io', 'logs.offlinenet.io', 'stratum.is',
+];
+
+module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, API, MAX_PARALLEL, ALERT_TOKEN, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, PORTAINER, PT_ENDPOINT, TLS_HOSTS };

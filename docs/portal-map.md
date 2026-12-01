@@ -47,7 +47,8 @@
 | Страница | Содержимое |
 |---|---|
 | `/` | панель: все сервисы по разделам, быстрые ссылки |
-| `/bot.html` | все команды бота по группам (генерируется из `bridge.js`) |
+| `/bot.html` | все команды бота по группам (генерируется из `src/ui.js`) |
+| `/code.html` | код бота по файлам: шапки, номера строк, sha256 (генерируется из `projects/tgbridge/src/`) |
 | `/resources.html` | домены, стеки, где что смотреть |
 | `/infra.html` | блок-схема инфраструктуры и принципы дома |
 | `https://status.offlinenet.io` | статус сервисов (Kuma); ссылка есть только на портале |
@@ -59,12 +60,13 @@
 
 ```
 journal/entries/*.md  ──►  journal/build.py  ──►  offlinenet.tech (FTP)
-infra/tgbridge/*.js   ─┐
+projects/tgbridge/src  ─┐
 docs/inventory.md     ─┼─►  docs/portal/build.py  ──►  core.offlinenet.io
 docs/handover.md      ─┘        (/opt/stacks/portal/html)
 ```
 
-- Команды бота на портале парсятся из кода бота — список не может разойтись.
+- Команды бота и страница кода собираются из кода бота — список и файлы не могут разойтись.
+- `code.html` в git не хранится: собирается при деплое бота (`scripts/deploy-tgbridge.sh`).
 - Ресурсы — из `docs/inventory.md`.
 - Журнал не знает про панель, панель ссылается на журнал (публичная витрина).
 

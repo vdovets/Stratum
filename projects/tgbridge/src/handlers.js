@@ -1,0 +1,285 @@
+/**
+ * @file src/handlers.js
+ * @role Входящие события Telegram: сообщения, кнопки, ответы на вопрос агента.
+ * @exports handleMessage, handleCallback, answerPendingQuestion
+ * @uses commands, tasks, approvals, ops, media, sessions, telegram, roles, store, runtime, transport-api
+ * @invariants Чужой user id не получает ничего; ответ на вопрос не превращается в новую задачу.
+ */
+const { handleCommand } = require('./commands');
+const { schedule } = require('./tasks');
+const { send, sendWith, tg } = require('./lib/telegram');
+const { state, save } = require('./store');
+const { ALLOWED } = require('./config');
+const { roleOf } = require('./roles');
+const { getApi } = require('./dsh/client');
+const { unmappedSessions } = require('./features/sessions');
+const { topicName } = require('./lib/areas');
+const { restartContainer, updateStack, statusText } = require('./features/ops');
+const { downloadPhoto, transcribeVoice } = require('./lib/media');
+const { menuGroupText } = require('./ui');
+const runtime = require('./runtime');
+const transportApi = require('./dsh/transport-api');
+const approvals = require('./features/approvals');
+
+
+/** Ответить на висящий вопрос агента (кнопка или текст). */
+async function answerPendingQuestion(key, chatId, threadId, answer) {
+  const pending = state.pendingQuestion && state.pendingQuestion[key];
+  if (!pending) return false;
+  const first = (pending.questions && pending.questions[0]) || {};
+  const answers = [{ id: first.id, selected: answer.selected || [] }];
+  if (answer.custom) answers[0].custom = answer.custom;
+  for (const extra of (pending.questions || []).slice(1)) answers.push({ id: extra.id, selected: [] });
+  // Сначала штатный ответ: агент продолжает с того же места, ничего не отменяя.
+  let answered = false;
+  for (let attempt = 0; attempt < 5 && !answered; attempt++) {
+    try {
+      const api = await getApi();
+      answered = await api.answerQuestion(pending.sessionId, pending.callId, { answers });
+    } catch (e) { console.error('native answer:', e.message); break; }
+    if (!answered) await new Promise((r) => setTimeout(r, 700));
+  }
+  if (answered) {
+    const what = answer.custom ? answer.custom : (answer.selected && answer.selected.length ? answer.selected.join(', ') : 'пропуск');
+    delete state.pendingQuestion[key];
+    save();
+    await send(chatId, threadId, `✅ Ответ отправлен: ${what}`, false);
+    return true;
+  }
+
+  const live = transportApi.apiAnswers.get(key);
+  if (live) {
+    const text = answer.custom || (answer.selected && answer.selected.length ? answer.selected.join(', ') : 'пропустить');
+    delete state.pendingQuestion[key];
+    save();
+    try {
+      await live(text);
+      await send(chatId, threadId, `✅ Ответ отправлен: ${text}`, false);
+    } catch (e) {
+      console.error('answer live:', e.message);
+      await send(chatId, threadId, 'Не смог передать ответ: ' + e.message, false);
+    }
+    return true;
+  }
+  try {
+    const api = await getApi();
+    const ok = await api.answerQuestion(pending.sessionId, pending.callId, { answers });
+    delete state.pendingQuestion[key];
+    save();
+    const what = answer.custom ? answer.custom : (answer.selected && answer.selected.length ? answer.selected.join(', ') : 'пропуск');
+    await send(chatId, threadId, ok ? `✅ Ответ отправлен: ${what}` : '⚠️ Вопрос уже неактуален.', false);
+    return true;
+  } catch (e) {
+    console.error('answer question:', e.message);
+    await send(chatId, threadId, 'Не смог отправить ответ: ' + e.message, false);
+    return true;
+  }
+}
+
+async function handleCallback(cb) {
+  const chatId = cb.message.chat.id;
+  if (!ALLOWED.includes(String(chatId))) return;
+  const cbUser = cb.from && cb.from.id ? String(cb.from.id) : '';
+  if (!roleOf(cbUser)) {
+    console.error(`отказ: user ${cbUser} нажал кнопку в чате ${chatId}`);
+    return;
+  }
+  const threadId = cb.message.message_thread_id || 0;
+  await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (String(cb.data || '').startsWith('ap:')) {
+    const [, verdict, id] = String(cb.data).split(':');
+    const pend = approvals.pendingApprovals.get(id);
+    if (!pend) return send(chatId, threadId, 'Это подтверждение уже неактуально.', false);
+    if (verdict === 'allow') pend.resolve('allowed-once', '✅ Разрешено вами в Telegram');
+    else pend.resolve('rejected', '⛔ Отклонено вами в Telegram');
+    return;
+  }
+  if (String(cb.data || '').startsWith('menu:')) {
+    const g = String(cb.data).slice(5);
+    return send(chatId, threadId, menuGroupText(g), false);
+  }
+  if (String(cb.data || '').startsWith('del:')) {
+    const key = `${chatId}:${threadId}`;
+    const rec = state.threads[key];
+    if (String(cb.data) === 'del:no') {
+      try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
+      return send(chatId, threadId, 'Отменил.', true);
+    }
+    if (String(cb.data) === 'del:ask') {
+      if (!rec || !rec.sessionId) return send(chatId, threadId, 'Сессии уже нет.', true);
+      return sendWith(chatId, threadId,
+        `Точно удалить «${(rec.title || 'сессия').slice(0, 60)}»?\nЭто второе подтверждение — вернуть можно только из архива.`,
+        { inline_keyboard: [[{ text: '✅ Да, удалить', callback_data: 'del:yes' }, { text: 'Отмена', callback_data: 'del:no' }]] });
+    }
+    if (String(cb.data) === 'del:yes') {
+      if (!rec || !rec.sessionId) return send(chatId, threadId, 'Сессии уже нет.', true);
+      try {
+        await getApi().then((api) => api.call('workspace/archiveSession', { request: { sessionId: rec.sessionId, stopActivity: true } }));
+      } catch (e) { return send(chatId, threadId, 'Не смог архивировать: ' + e.message, true); }
+      delete state.threads[key];
+      save();
+      return send(chatId, threadId, '🗑 Сессия в архиве, тема отвязана. Вернуть можно из списка «Архив».', true);
+    }
+    return;
+  }
+  if (String(cb.data || '').startsWith('sync:')) {
+    try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
+    if (String(cb.data) === 'sync:cancel') return send(chatId, threadId, 'Отменил.', true);
+    if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    const rows = await unmappedSessions(chatId, 5);
+    if (!rows.length) return send(chatId, threadId, 'Нечего создавать.', true);
+    let made = 0;
+    for (const r of rows) {
+      const name = topicName(r.cwd, r.title);
+      const topic = await tg('createForumTopic', { chat_id: chatId, name });
+      if (!topic.ok || !topic.result) { console.error('sync topic:', topic.description); continue; }
+      const tid = topic.result.message_thread_id;
+      state.threads[`${chatId}:${tid}`] = { sessionId: r.sessionId, title: r.title, topicName: name };
+      save();
+      await send(chatId, tid, `🔗 Тема привязана к сессии «${name}».\nЭто тот же разговор, что в вебе — пишите здесь или там.`, false);
+      made++;
+    }
+    return send(chatId, threadId, made ? `📂 Создал тем: ${made}` : 'Не получилось создать темы.', true);
+  }
+  if (String(cb.data || '').startsWith('vc:')) {
+    const vkey = `${chatId}:${threadId}`;
+    const draft = state.voiceDraft && state.voiceDraft[vkey];
+    const action = String(cb.data).slice(3);
+    try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
+    if (action === 'cancel') {
+      if (state.voiceDraft) delete state.voiceDraft[vkey];
+      save();
+      return send(chatId, threadId, 'Отменил.', true);
+    }
+    if (action === 'again') return send(chatId, threadId, 'Запишите голосовое ещё раз.', true);
+    if (!draft) return send(chatId, threadId, 'Черновик уже неактуален — запишите заново.', true);
+    if (action === 'send') {
+      if (state.voiceDraft) delete state.voiceDraft[vkey];
+      save();
+      return schedule(chatId, threadId, draft.text, cb.message);
+    }
+    if (action === 'edit') {
+      state.voiceDraft[vkey].editing = true;
+      save();
+      return send(chatId, threadId, 'Пришлите исправленный текст одним сообщением.', true);
+    }
+    return;
+  }
+  if (String(cb.data || '').startsWith('act:')) {
+    if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') {
+      return send(chatId, threadId, 'Действия доступны только владельцу.', true);
+    }
+    const [, action, target] = String(cb.data).split(':');
+    try {
+      await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } });
+    } catch {}
+    if (action === 'cancel') return send(chatId, threadId, 'Отменил.', true);
+    try {
+      const out = action === 'restart' ? await restartContainer(target) : await updateStack(target);
+      return send(chatId, threadId, out, true);
+    } catch (e) {
+      return send(chatId, threadId, 'Не получилось: ' + e.message, true);
+    }
+  }
+  if (String(cb.data || '').startsWith('h:')) {
+    return handleCommand('/' + String(cb.data).slice(2), '', chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
+  }
+  if (String(cb.data || '').startsWith('qa:')) {
+    const key = `${chatId}:${threadId}`;
+    const pending = state.pendingQuestion && state.pendingQuestion[key];
+    const q = pending && pending.questions && pending.questions[0];
+    const val = String(cb.data).slice(3);
+    if (!pending || !q) return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Вопрос уже неактуален' });
+    if (val === 'skip') return answerPendingQuestion(key, chatId, threadId, { selected: [] });
+    const idx = Number(val);
+    const label = q.options && q.options[idx] && q.options[idx].label;
+    return answerPendingQuestion(key, chatId, threadId, { selected: label ? [label] : [] });
+  }
+  if (cb.data === 'status') return send(chatId, threadId, await statusText(), true);
+  if (cb.data === 'logs') return send(chatId, threadId, 'Логи: https://core.offlinenet.io', true);
+  if (cb.data === 'stop') {
+    const key = `${chatId}:${threadId}`;
+    const apiStop = transportApi.apiStops.get(key);
+    const child = runtime.running.get(key);
+    if (apiStop) { await apiStop(); return send(chatId, threadId, 'Отменил ход агента.', true); }
+    if (child) { child.kill('SIGTERM'); return send(chatId, threadId, 'Остановил задачу.', true); }
+    return send(chatId, threadId, 'Сейчас ничего не выполняется.', true);
+  }
+}
+
+async function handleMessage(msg) {
+  const chatId = msg.chat.id;
+  if (!ALLOWED.includes(String(chatId))) return;
+  // /id отвечает до проверки белого списка: человек узнаёт свой id, доступа это не даёт.
+  if ((msg.text || '').trim().toLowerCase().startsWith('/id')) {
+    const uname = msg.from && msg.from.username ? '@' + msg.from.username : '(без username)';
+    return send(chatId, msg.message_thread_id || 0, `Ваш user id: \`${msg.from.id}\` ${uname}\nЧат: \`${chatId}\``, false);
+  }
+  const userId = msg.from && msg.from.id ? String(msg.from.id) : '';
+  if (!roleOf(userId)) {
+    console.error(`отказ: user ${userId}${msg.from && msg.from.username ? ' (@' + msg.from.username + ')' : ''} пишет в разрешённый чат ${chatId}`);
+    if (chatId > 0) send(chatId, 0, 'Нет доступа.');
+    return;
+  }
+  const threadId = msg.message_thread_id || 0;
+
+  if (msg.voice && msg.voice.file_id) {
+    if ((roleOf(msg.from && msg.from.id) || 'owner') !== 'owner') {
+      return send(chatId, threadId, 'Ваша роль — только чтение.', true);
+    }
+    let text = '';
+    try { text = await transcribeVoice(msg.voice.file_id); }
+    catch (e) { return send(chatId, threadId, 'Не смог распознать голосовое: ' + e.message, true); }
+    if (!text) return send(chatId, threadId, '🎙 Не разобрал речь — попробуйте ещё раз или напишите текстом.', true);
+    // Черновик: сначала показываем распознанное и ждём подтверждения —
+    // распознавание ошибается, а задача уходит агенту надолго.
+    state.voiceDraft = state.voiceDraft || {};
+    const vkey = `${chatId}:${threadId || 0}`;
+    state.voiceDraft[vkey] = { text, at: Date.now() };
+    save();
+    return sendWith(chatId, threadId,
+      `🎙 Распознал:\n\n«${text}»\n\nОтправить агенту или поправить?`,
+      { inline_keyboard: [
+        [{ text: '✅ Отправить', callback_data: 'vc:send' }, { text: '✏️ Исправить', callback_data: 'vc:edit' }],
+        [{ text: '🎙 Перезаписать', callback_data: 'vc:again' }, { text: '❌ Отмена', callback_data: 'vc:cancel' }],
+      ] });
+  }
+
+  if (msg.photo && msg.photo.length) {
+    const best = msg.photo[msg.photo.length - 1];
+    const saved = await downloadPhoto(best.file_id, chatId, threadId);
+    if (!saved) return send(chatId, threadId, 'Не смог скачать изображение.', true);
+    const caption = (msg.caption || '').trim();
+    return schedule(chatId, threadId, `${caption}\n\n[Изображение сохранено: ${saved}]`.trim(), msg);
+  }
+
+  const text = (msg.text || msg.caption || '').trim();
+  if (!text) return;
+
+  const role = roleOf(msg.from && msg.from.id) || 'owner';
+  if (text.startsWith('/')) {
+    const [cmd, ...rest] = text.split(/\s+/);
+    return handleCommand(cmd.toLowerCase().split('@')[0], rest.join(' '), chatId, threadId, role);
+  }
+  if (role !== 'owner') {
+    return send(chatId, threadId, 'Ваша роль — только чтение: задачи агенту недоступны.', true);
+  }
+  // Правка распознанного голосового: следующий текст — это исправленная версия.
+  const vkeyEdit = `${chatId}:${threadId || 0}`;
+  const draft = state.voiceDraft && state.voiceDraft[vkeyEdit];
+  if (draft && draft.editing) {
+    delete state.voiceDraft[vkeyEdit];
+    save();
+    await send(chatId, threadId, `🎙 Принял правку: «${text.slice(0, 300)}»`, false);
+    return schedule(chatId, threadId, text, msg);
+  }
+  // Если агент ждёт ответа на свой вопрос — текст считается ответом, а не новой задачей.
+  const pendingKey = `${chatId}:${threadId || 0}`;
+  if (state.pendingQuestion && state.pendingQuestion[pendingKey]) {
+    await answerPendingQuestion(pendingKey, chatId, threadId, { selected: [], custom: text });
+    return;
+  }
+  return schedule(chatId, threadId, text, msg);
+}
+
+module.exports = { handleMessage, handleCallback, answerPendingQuestion };

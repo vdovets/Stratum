@@ -6,11 +6,12 @@ docs/inventory.md), infra.html (схема) и кладёт рядом с руч
 Правила разделения сайтов — docs/portal-map.md.
 """
 import os, re, html, shutil
+import code_page
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
 OUT = os.path.join(ROOT, 'html')
-BRIDGE = os.path.join(REPO, 'infra', 'tgbridge', 'bridge.js')
+UI = os.path.join(REPO, 'projects', 'tgbridge', 'src', 'ui.js')
 INVENTORY = os.path.join(REPO, 'docs', 'inventory.md')
 
 CSS = """
@@ -40,9 +41,20 @@ footer { margin-top:36px; border-top:1px solid var(--line); padding-top:10px;
 .figure { border:1px solid var(--line); background:#fff; padding:16px; margin:14px 0 22px; overflow:auto; }
 .figure svg { display:block; width:100%; height:auto; }
 .lead { color:var(--muted); margin:0 0 18px; }
+.meta { font:11px/1.5 ui-monospace,Consolas,monospace; color:var(--muted); margin:0 0 20px; }
+details.file { border:1px solid var(--line); background:#fff; margin:0 0 10px; }
+details.file summary { cursor:pointer; padding:8px 10px; font:12px/1.45 ui-monospace,Consolas,monospace; }
+details.file summary .d { color:var(--muted); }
+pre.hdr { margin:0; padding:8px 10px; border-top:1px solid var(--line); background:#f6f4ee;
+  font:11px/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; color:#4a4a4a; }
+.codebox { overflow-x:auto; border-top:1px solid var(--line); }
+table.code { width:auto; font:11.5px/1.5 ui-monospace,Consolas,monospace; }
+table.code td { border:0; padding:0 10px 0 0; vertical-align:top; }
+table.code td.n { width:42px; text-align:right; color:#b3ada2; user-select:none; }
+table.code td.c { white-space:pre; }
 """
 
-NAV = [('index.html', 'панель'), ('bot.html', 'бот'),
+NAV = [('index.html', 'панель'), ('bot.html', 'бот'), ('code.html', 'код бота'),
        ('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура')]
 
 
@@ -64,7 +76,7 @@ def shell(title, subtitle, body, active):
 
 def bot_commands():
     try:
-        src = open(BRIDGE, encoding='utf-8').read()
+        src = open(UI, encoding='utf-8').read()
     except OSError:
         return {}
     block = re.search(r'const BOT_COMMANDS = \[(.*?)\];', src, re.S)
@@ -164,8 +176,10 @@ def main():
     domains, stacks = inventory_tables()
     open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(page_resources(domains, stacks))
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
+    code_html = code_page.page(REPO, shell)
+    open(os.path.join(OUT, 'code.html'), 'w', encoding='utf-8').write(code_html)
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
-          f'{len(domains)} domains, {len(stacks)} stacks')
+          f'{len(domains)} domains, {len(stacks)} stacks, code {len(code_html) // 1024} КБ')
 
 
 if __name__ == '__main__':

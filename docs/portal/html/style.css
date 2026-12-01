@@ -25,3 +25,14 @@ footer { margin-top:36px; border-top:1px solid var(--line); padding-top:10px;
 .figure { border:1px solid var(--line); background:#fff; padding:16px; margin:14px 0 22px; overflow:auto; }
 .figure svg { display:block; width:100%; height:auto; }
 .lead { color:var(--muted); margin:0 0 18px; }
+.meta { font:11px/1.5 ui-monospace,Consolas,monospace; color:var(--muted); margin:0 0 20px; }
+details.file { border:1px solid var(--line); background:#fff; margin:0 0 10px; }
+details.file summary { cursor:pointer; padding:8px 10px; font:12px/1.45 ui-monospace,Consolas,monospace; }
+details.file summary .d { color:var(--muted); }
+pre.hdr { margin:0; padding:8px 10px; border-top:1px solid var(--line); background:#f6f4ee;
+  font:11px/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; color:#4a4a4a; }
+.codebox { overflow-x:auto; border-top:1px solid var(--line); }
+table.code { width:auto; font:11.5px/1.5 ui-monospace,Consolas,monospace; }
+table.code td { border:0; padding:0 10px 0 0; vertical-align:top; }
+table.code td.n { width:42px; text-align:right; color:#b3ada2; user-select:none; }
+table.code td.c { white-space:pre; }
