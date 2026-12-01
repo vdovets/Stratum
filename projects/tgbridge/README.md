@@ -40,7 +40,7 @@
 
 ```bash
 npm run check     # синтаксис + обязательные шапки файлов
-npm test          # node:test, без сети и Telegram (45 тестов, по одному на B1–B12)
+npm test          # node:test, без сети и Telegram (46 тестов, по одному на B1–B12)
 npm run verify    # check + test
 ```
 
@@ -83,5 +83,6 @@ sudo cp /opt/stacks/tgbridge/app.bak-<штамп>/bridge.js /opt/stacks/tgbridge
 - [docs/telegram-bridge.md](../../docs/telegram-bridge.md) — как устроен и как менять.
 - [docs/telegram-bridge-rebind.md](../../docs/telegram-bridge-rebind.md) — разбор ошибок синхронизации и модель привязок.
 - [CONTEXT.md](CONTEXT.md) — состояние проекта и следующие шаги (вход для новой сессии).
+- [docs/tgbridge-deploy-log.md](../../docs/tgbridge-deploy-log.md) — журнал деплоев, бэкапы и откат.
 - [docs/decisions/0005](../../docs/decisions/0005-tgbridge-project.md) — почему проект живёт здесь.
 - Страница кода на портале: `https://core.offlinenet.io/code.html` (генерируется из этого каталога).

@@ -53,7 +53,8 @@ tgbridge (тонкий клиент, один поллер)     — /opt/stacks/
 Соответствие хранится в `/opt/stacks/tgbridge/data/state.json` в `bindings`
 (ключ `chat_id:thread_id`): `sessionId`, `title`, `area`, `status`, `primary`,
 `checkedAt`. `state.threads` оставлен только как проекция для отката на старый образ.
-Модель и правила — [telegram-bridge-rebind.md](telegram-bridge-rebind.md) §4–6.
+Модель и правила — [telegram-bridge-rebind.md](telegram-bridge-rebind.md) §4–6;
+история деплоев и откат — [tgbridge-deploy-log.md](tgbridge-deploy-log.md).
 
 ## Модель привязок и сверка
 

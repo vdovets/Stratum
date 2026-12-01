@@ -1,8 +1,9 @@
 # Перепривязка тем Telegram ↔ сессии DSH: разбор и проект
 
 - Дата: 2026-12-01
-- Статус: **реализовано** в `feat/tgbridge-bindings` (B1–B12, тесты 45/45);
-  в `main` не влито, на прод не задеплоено — ждёт «да» владельца.
+- Статус: **реализовано и задеплоено** 2026-12-01 (`feat/tgbridge-bindings`,
+  коммиты `e3ad9fd` + `9e90a4c`, B1–B12, тесты 46/46); в `main` не влито.
+  Бэкапы и откат — `docs/tgbridge-deploy-log.md`.
 - Код: `projects/tgbridge/src/features/bindings.js`, `watchers.js`, `reconcile.js`.
 - Связано: `docs/telegram-bridge.md`, `docs/decisions/0003-bot-thin-client.md`,
   `docs/decisions/0005-tgbridge-project.md`.
@@ -200,7 +201,8 @@ watchers = Map<sessionId, {
 4. `/rebind` и `/bindings`. ✅ (плюс `/unbind`)
 5. Полный рефакторинг `threads → bindings` с тестами. ✅
 
-Осталось: деплой после «да» владельца, неделя наблюдения, удаление `state.threads`.
+Деплой выполнен 2026-12-01 (см. `docs/tgbridge-deploy-log.md`). Осталось: неделя
+наблюдения в бою, затем влить в `main` и удалить `state.threads`.
 
 ## 10. Реализация (2026-12-01, ветка feat/tgbridge-bindings)
 
@@ -224,4 +226,4 @@ watchers = Map<sessionId, {
 а если старый код во время отката перепривязал тему, `threads` считается новее.
 
 Тесты: `test/bindings.test.js`, `test/watchers.test.js`, `test/reconcile.test.js`,
-`test/binding-commands.test.js`; `npm run verify` — 45/45.
+`test/binding-commands.test.js`; `npm run verify` — 46/46.
