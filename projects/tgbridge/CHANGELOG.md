@@ -7,9 +7,16 @@
 
 ### Added
 
-- Зеркало ответов ассистента из веба в тему (`🤖 (веб) …`) без дублей для ходов,
-  начатых в Telegram (этап 2).
 - Метрики доставки зеркала и очередь/занятость агента (этап 2, в работе).
+
+## [1.2.0] — 2026-12-01
+
+### Added
+
+- Зеркало ответов ассистента из веба в тему (`🤖 (веб) …`): ход, начатый в вебе,
+  виден в теме целиком.
+- Подавление зеркала на время хода из Telegram — ответы не дублируются с `tasks.js`.
+- Догон `assistant/message` после реконнекта; дедупликация по `seq`.
 
 ## [1.1.0] — 2026-12-01
 
@@ -42,6 +49,7 @@
   с бэкапами и smoke-тестом API.
 - Страница кода на портале из исходников.
 
-[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.1.0...HEAD
+[Unreleased]: https://github.com/vdovets/Stratum/compare/tgbridge-v1.2.0...HEAD
+[1.2.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.2.0
 [1.1.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.1.0
 [1.0.0]: https://github.com/vdovets/Stratum/releases/tag/tgbridge-v1.0.0
