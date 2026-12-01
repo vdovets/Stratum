@@ -1,9 +1,11 @@
 # Перепривязка тем Telegram ↔ сессии DSH: разбор и проект
 
 - Дата: 2026-12-01
-- Статус: проект, код не менялся.
-- Файл: `projects/tgbridge/src/` (до 2026-12-01 — `infra/tgbridge/bridge.js`; код перенесён без изменения логики).
-- Связано: `docs/telegram-bridge.md`, `docs/decisions/0003-bot-thin-client.md`.
+- Статус: **реализовано** в `feat/tgbridge-bindings` (B1–B12, тесты 45/45);
+  в `main` не влито, на прод не задеплоено — ждёт «да» владельца.
+- Код: `projects/tgbridge/src/features/bindings.js`, `watchers.js`, `reconcile.js`.
+- Связано: `docs/telegram-bridge.md`, `docs/decisions/0003-bot-thin-client.md`,
+  `docs/decisions/0005-tgbridge-project.md`.
 
 ## 1. Что есть сейчас
 
@@ -177,24 +179,49 @@ watchers = Map<sessionId, {
 
 ## 8. Тесты
 
-- [ ] Рестарт bridge со stale state: watcher не спамит, `/sync` не врёт.
-- [ ] `/open` в новой теме: mirror работает сразу, без рестарта.
-- [ ] Два `/open` на одну сессию: второй получает отказ/алиас, не молчит.
-- [ ] Удаление темы: привязка снимается, watcher живёт для других целей.
-- [ ] Архивирование сессии: `stale`, уведомление, нет вечного not-found.
-- [ ] Переименование сессии: тема обновляется, привязка не рвётся.
-- [ ] General (`threadId=0`) можно отвязать.
-- [ ] `/sync` после stale: предлагает rebind, не создаёт дубль.
-- [ ] Два чата/две темы: fan-out или явный primary.
-- [ ] Сообщение во время разрыва: либо доставлено по cursor, либо помечено.
+- [x] Рестарт bridge со stale state: watcher не спамит, `/sync` не врёт. — B5 — `test/reconcile.test.js`, `test/binding-commands.test.js` (B6)
+- [x] `/open` в новой теме: mirror работает сразу, без рестарта. — B1 — `test/watchers.test.js`
+- [x] Два `/open` на одну сессию: второй получает отказ/алиас, не молчит. — B2, B7 — `test/watchers.test.js`, `test/bindings.test.js`
+- [x] Удаление темы: привязка снимается, watcher живёт для других целей. — B4 — `test/watchers.test.js`
+- [x] Архивирование сессии: `stale`, уведомление, нет вечного not-found. — B3, B10 — `test/watchers.test.js`, `test/reconcile.test.js`
+- [x] Переименование сессии: тема обновляется, привязка не рвётся. — B10 — `test/reconcile.test.js`
+- [x] General (`threadId=0`) можно отвязать. — B8 — `test/bindings.test.js`, `test/binding-commands.test.js`
+- [x] `/sync` после stale: предлагает rebind, не создаёт дубль. — B6 — `test/binding-commands.test.js`
+- [x] Два чата/две темы: fan-out или явный primary. — B2, B7 — `test/watchers.test.js`, `test/bindings.test.js`
+- [x] Сообщение во время разрыва: либо доставлено по cursor, либо помечено. — B11 — `test/watchers.test.js`
+- [x] B9: неоднозначное название не угадывается, а показывается списком — `test/binding-commands.test.js`
+- [x] B12: ошибка доставки зеркала не глотается — `test/watchers.test.js`
 
-## 9. Что делать сейчас
+## 9. Порядок работ (выполнено)
 
-Минимальный безопасный шаг, не ломая текущую привязку:
+1. `reconcile()` при старте + раз в 5 минут. ✅
+2. `ensureWatcher` в `/open` + multi-target. ✅
+3. `dropDeadBinding` останавливает watcher. ✅
+4. `/rebind` и `/bindings`. ✅ (плюс `/unbind`)
+5. Полный рефакторинг `threads → bindings` с тестами. ✅
 
-1. `reconcile()` при старте + раз в 5 минут.
-2. `ensureWatcher` в `/open` + multi-target.
-3. `dropDeadBinding` останавливает watcher.
-4. `/rebind` и `/bindings`.
+Осталось: деплой после «да» владельца, неделя наблюдения, удаление `state.threads`.
 
-Полный рефакторинг `threads → bindings` — вторым шагом, после тестов.
+## 10. Реализация (2026-12-01, ветка feat/tgbridge-bindings)
+
+| № | Как закрыто в коде |
+|---|---|
+| B1 | `/open` → `bindings.bind()` + `watchers.sync()`: цель появляется сразу, watcher стартует без рестарта |
+| B2 | один watcher на сессию, `targets: Set`; вторая тема без `--alias` получает отказ со списком |
+| B3 | на `session/not-found` — stale, одно уведомление, backoff 3 с → 30 с → 5 мин, после 5 ошибок стоп |
+| B4 | `dropDeadBinding` → `unbind` + `watchers.sync()`; цель снимается, watcher без целей останавливается |
+| B5 | `reconcile()` при старте сверяет state с `session/list`: мёртвые id → stale, watcher им не поднимается |
+| B6 | `unmappedReport()` считает mapped только `active/pending`; stale вынесен в отдельное предупреждение |
+| B7 | инвариант одной primary на сессию в чате; `--alias` даёт fan-out, `--move` и `/rebind` переносят primary |
+| B8 | ключ темы нормализован (`chat:0`), `dropDeadBinding` не требует `threadId` и снимает General |
+| B9 | `resolveSession()`: точный id → короткий id → префикс → точное название → подстрока; несколько — кнопки `pick:` |
+| B10 | `reconcile()` обновляет title/area, переименовывает тему только при изменении, архив → stale |
+| B11 | на реконнекте snapshot-cursor сравнивается с `lastSeq`; пропуск догоняется `session/page` (`throughSeq`), иначе одно предупреждение |
+| B12 | `sendWith` возвращает `ok:false`; watcher логирует, считает и один раз пишет в General |
+
+Миграция: `state.bindings` — истина, `state.threads` — проекция `active|pending` для отката.
+Переключение — `bindings.migrate()` при старте; старый `threads` читается как fallback,
+а если старый код во время отката перепривязал тему, `threads` считается новее.
+
+Тесты: `test/bindings.test.js`, `test/watchers.test.js`, `test/reconcile.test.js`,
+`test/binding-commands.test.js`; `npm run verify` — 45/45.

@@ -2,7 +2,7 @@
  * @file src/tasks.js
  * @role Очередь и выполнение хода: параллелизм, прогресс, вопрос агента, финальный ответ.
  * @exports schedule, execute
- * @uses transport-api, transport-headless, sessions, telegram, store, runtime, areas, text
+ * @uses transport-api, transport-headless, sessions, telegram, store, bindings, runtime, areas, text
  * @invariants active уменьшается ровно один раз; ответ всегда доходит до темы; очередь добирает следующую задачу.
  */
 const { runViaApi } = require('./dsh/transport-api');
@@ -12,6 +12,8 @@ const { topicName } = require('./lib/areas');
 const { chunks, mdToHtml, human } = require('./lib/text');
 const { send, tg, keyboard } = require('./lib/telegram');
 const { state, save } = require('./store');
+const bindingModel = require('./features/bindings');
+const watchers = require('./features/watchers');
 const runtime = require('./runtime');
 const { MAX_PARALLEL, TRANSPORT, WORKDIR } = require('./config');
 
@@ -33,7 +35,7 @@ async function execute(chatId, threadId, text) {
   const placeholder = await tg('sendMessage', { chat_id: chatId, message_thread_id: threadId || undefined, text: '⏳ Думаю…' });
   const placeholderId = placeholder.ok ? placeholder.result.message_id : null;
 
-  const known = state.threads[key];
+  const known = bindingModel.get(chatId, threadId);
   // Отметка «в работе»: если бот перезапустится, он скажет об этом в тему,
   // а не потеряет сообщение молча.
   state.inflight = state.inflight || {};
@@ -103,9 +105,18 @@ async function execute(chatId, threadId, text) {
   runtime.counters.active -= 1;
 
   const title = sessionTitle(res.sid);
-  const rec = state.threads[key] || (state.threads[key] = {});
-  if (res.sid) rec.sessionId = res.sid;
-  if (title) rec.title = title;
+  // Тема — pending до первого хода; после него привязка становится active.
+  if (res.sid) {
+    const bound = bindingModel.bind({
+      chatId, threadId, sessionId: res.sid,
+      title: title || (known && known.title) || '',
+      area: (known && known.area) || WORKDIR,
+    });
+    if (!bound.ok) console.error('bind после хода:', bound.error, bound.conflicts || '');
+    else watchers.sync();
+  }
+  if (title) bindingModel.touch(key, { title });
+  const rec = bindingModel.get(chatId, threadId) || {};
 
   // Тема в Telegram называется как сессия в DSH: сначала по первой фразе,
   // после первого ответа — по настоящему названию сессии из её журнала.
@@ -114,10 +125,9 @@ async function execute(chatId, threadId, text) {
     const name = raw.length > 3 ? topicName(rec.area || WORKDIR, raw) : rec.topicName;
     if (name && name !== rec.topicName) {
       const rr = await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
-      if (rr.ok) rec.topicName = name;
+      if (rr.ok) bindingModel.touch(key, { topicName: name });
     }
   }
-  save();
 
   let answer = (res.text || '').trim();
   if (!answer) answer = res.error ? `Ошибка: ${res.error}` : 'Задача завершена без текстового ответа.';

@@ -6,8 +6,8 @@
  * @invariants Один ход — один follow; отмена через session/cancel, а не kill процесса.
  */
 const { getApi } = require('./client');
-const { ensureWatcher } = require('../features/watchers');
-const { state } = require('../store');
+const bindingModel = require('../features/bindings');
+const watchers = require('../features/watchers');
 const { WORKDIR, API_TURN_TIMEOUT_MS } = require('../config');
 const { messageText, chunkText } = require('../lib/text');
 const { notePrompt } = require('../lib/mirror');
@@ -39,10 +39,10 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
 
     try {
       const api = await getApi();
+      // Область темы (каталог) или WORKDIR по умолчанию: сессия попадает в область,
+      // а не в «Разгруппировано».
+      const areaPath = (bindingModel.getByKey(key) || {}).area || WORKDIR;
       if (!sid) {
-        // Область темы (каталог) или WORKDIR по умолчанию: сессия попадает в область,
-        // а не в «Разгруппировано».
-        const areaPath = (state.threads[key] && state.threads[key].area) || WORKDIR;
         let workspaceId;
         try {
           const ws = await api.call('workspace/create', { request: { path: areaPath } });
@@ -51,8 +51,18 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
         const created = await api.createSession(workspaceId ? { workspaceId } : { cwd: areaPath });
         sid = created.sessionId || created;
       }
-      const [wChat, wThread] = String(key || "").split(":");
-      if (wChat) ensureWatcher(sid, Number(wChat), Number(wThread) || 0);
+      // Привязка active сразу после появления сессии: watcher стартует без рестарта (B1).
+      const [wChat, wThread] = String(key || '').split(':');
+      const bindSession = (sessionId) => {
+        if (!wChat) return;
+        const bound = bindingModel.bind({
+          chatId: Number(wChat), threadId: Number(wThread) || 0,
+          sessionId, area: areaPath,
+        });
+        if (!bound.ok) console.error('api: привязка не создана:', bound.error, bound.conflicts || '');
+        watchers.sync();
+      };
+      bindSession(sid);
       if (key) apiStops.set(key, async () => {
         try { await api.cancel(sid); } catch (e) { console.error('api cancel:', e.message); }
       });
@@ -133,6 +143,7 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
         const created = await api.createSession(workspaceId2 ? { workspaceId: workspaceId2 } : { cwd: WORKDIR });
         sid = created.sessionId || created;
         if (key) apiStops.set(key, async () => { try { await api.cancel(sid); } catch {} });
+        bindSession(sid);
         await sendPrompt(sid);
         error = 'сессия была от другого профиля — начата новая';
       }

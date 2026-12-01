@@ -2,7 +2,7 @@
  * @file src/commands.js
  * @role Обработчик слеш-команд: маршрутизация по имени команды и роли.
  * @exports handleCommand
- * @uses feature-модули, tasks, telegram, client
+ * @uses feature-модули, tasks, telegram, client, bindings, watchers, reconcile
  * @invariants Проверка роли до выполнения; каждая ветка отвечает в тему, а не в General.
  */
 const fs = require('fs');
@@ -16,6 +16,9 @@ const { state, save } = require('./store');
 const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE } = require('./config');
 const { helpText, menuKeyboard, helpKeyboard } = require('./ui');
 const { allSessions, unmappedSessions, autoAreas, autoSyncOnce } = require('./features/sessions');
+const bindingModel = require('./features/bindings');
+const watchers = require('./features/watchers');
+const { reconcileOnce } = require('./features/reconcile');
 const { addReminder, listReminders } = require('./features/reminders');
 const { statusText, serverText, usageText, modelText, setModelText, goalText, logsText, alertsText,
   certsText, queueText, exportSession, restartContainer, updateStack, searchesText, pluginsText,
@@ -24,6 +27,92 @@ const tasks = require('./tasks');
 const runtime = require('./runtime');
 const transportApi = require('./dsh/transport-api');
 
+
+function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
+
+/** Представление сессии из session/list: id, название, рабочая папка. */
+function sessionView(session) {
+  const pv = (session && session.projections && session.projections.values) || {};
+  return {
+    id: (session && session.sessionId) || '',
+    title: String(pv.title || (session && session.title) || '').trim(),
+    cwd: String((session && session.cwd) || pv.workingDirectory || ''),
+  };
+}
+
+/**
+ * Найти сессию по аргументу /open и /rebind (B9).
+ * Порядок: точный id → точный короткий id → префикс короткого id → точное название → подстрока.
+ * Несколько совпадений — status: 'ambiguous', угадывать нельзя.
+ * @returns {{status:'ok'|'ambiguous'|'not-found'|'empty', session?:object, candidates?:object[]}}
+ */
+function resolveSession(items, needle) {
+  const q = String(needle || '').trim();
+  if (!q) return { status: 'empty' };
+  const ql = q.toLowerCase();
+  const views = (items || []).map(sessionView).filter((v) => v.id);
+  let pool = views.filter((v) => v.id === q || v.id.toLowerCase() === ql);
+  if (pool.length === 1) return { status: 'ok', session: pool[0] };
+  pool = views.filter((v) => shortSessionId(v.id).toLowerCase() === ql);
+  if (pool.length === 1) return { status: 'ok', session: pool[0] };
+  pool = views.filter((v) => v.id.replace(/^session-/, '').toLowerCase().startsWith(ql));
+  if (pool.length === 1) return { status: 'ok', session: pool[0] };
+  const byTitle = views.filter((v) => v.title && v.title.toLowerCase() === ql);
+  if (byTitle.length === 1) return { status: 'ok', session: byTitle[0] };
+  const candidates = (pool.length > 1 ? pool : byTitle.length > 1 ? byTitle
+    : views.filter((v) => v.title && v.title.toLowerCase().includes(ql)));
+  if (candidates.length === 1) return { status: 'ok', session: candidates[0] };
+  if (candidates.length > 1) return { status: 'ambiguous', candidates: candidates.slice(0, 8) };
+  return { status: 'not-found' };
+}
+
+/** Привязать тему к сессии и сразу поднять watcher; тема переименовывается по сессии. */
+async function bindSessionToTopic(chatId, threadId, session, { alias = false, move = true } = {}) {
+  const key = bindingModel.keyOf(chatId, threadId);
+  const before = bindingModel.getByKey(key);
+  const result = bindingModel.bind({
+    chatId, threadId, sessionId: session.id,
+    title: session.title || '', area: session.cwd || (before && before.area) || '',
+    alias, move,
+  });
+  if (!result.ok) return result;
+  watchers.sync();
+  const area = session.cwd || (before && before.area) || WORKDIR;
+  const name = topicName(area, session.title || (before && before.title) || 'сессия');
+  if (threadId) {
+    const renamed = await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
+    if (renamed.ok) bindingModel.touch(key, { topicName: name });
+  }
+  return { ...result, topicName: name, area };
+}
+
+/** Привязать по sessionId (кнопка выбора из /open). */
+async function openSessionById(chatId, threadId, sessionId, flags = {}) {
+  let items = [];
+  try {
+    const api = await getApi();
+    items = (await api.listSessions()).items || [];
+  } catch (e) { return { ok: false, error: 'api', message: e.message }; }
+  const session = items.map(sessionView).find((v) => v.id === sessionId);
+  if (!session) return { ok: false, error: 'not-found' };
+  return bindSessionToTopic(chatId, threadId, session, flags);
+}
+
+/** Ответ на неоднозначный /open: список кнопок, без угадывания (B9). */
+function ambiguousKeyboard(candidates) {
+  return {
+    inline_keyboard: candidates.map((c) => ([{
+      text: `${(c.title || c.id).slice(0, 40)} (${shortSessionId(c.id)})`,
+      callback_data: 'pick:' + c.id,
+    }])),
+  };
+}
+
+async function lookupSession(needle) {
+  const api = await getApi();
+  const list = await api.listSessions();
+  return resolveSession(list.items || [], needle);
+}
 
 async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   const name = String(cmd).replace(/^\//, '');
@@ -75,39 +164,86 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   if (cmd === '/meetings') {
     return tasks.execute(chatId, threadId, 'Покажи ближайшие встречи в Телемосте через mcp__yandex_telemost. Если пусто — так и скажи.');
   }
-  if (cmd === '/open') {
-    const needle = (arg || '').trim();
-    if (!needle) return send(chatId, threadId, 'Укажи id или название сессии. Список — /sessions', true);
-    let items = [];
-    try {
-      const api = await getApi();
-      const list = await api.listSessions();
-      items = list.items || [];
-    } catch (e) {
-      return send(chatId, threadId, 'Не смог получить список сессий: ' + e.message, true);
+  if (cmd === '/open' || cmd === '/rebind') {
+    const raw = (arg || '').trim();
+    const alias = /(^|\s)--alias\b/.test(raw);
+    const forcedMove = /(^|\s)--move\b/.test(raw);
+    const needle = raw.replace(/(^|\s)--(alias|move)\b/g, ' ').trim();
+    if (!needle) {
+      return send(chatId, threadId, cmd === '/rebind'
+        ? 'Формат: /rebind <id|название> — перепривязать эту тему к другой сессии.'
+        : 'Укажи id или название сессии. Список — /sessions', true);
     }
-    const norm = (v) => String(v || '').toLowerCase();
-    const short = (id) => String(id).replace('session-', '');
-    const found = items.find((s) => s.sessionId === needle || short(s.sessionId).startsWith(norm(needle)))
-      || items.find((s) => norm(s.projections && s.projections.values && s.projections.values.title).includes(norm(needle)));
-    if (!found) return send(chatId, threadId, 'Не нашёл такую сессию. Список — /sessions', true);
-    const key2 = `${chatId}:${threadId || 0}`;
-    const rec = state.threads[key2] || (state.threads[key2] = {});
-    rec.sessionId = found.sessionId;
-    rec.title = (found.projections && found.projections.values && found.projections.values.title) || rec.title || '';
-    save();
-    const name = topicName(rec.area || WORKDIR, rec.title || 'сессия');
-    rec.topicName = name;
-    if (threadId) await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
+    const current = bindingModel.get(chatId, threadId);
+    if (cmd === '/rebind' && (!current || !current.sessionId)) {
+      return send(chatId, threadId, 'В этой теме ещё нет привязки — сначала /open <id|название>.', true);
+    }
+    let found;
+    try { found = await lookupSession(needle); }
+    catch (e) { return send(chatId, threadId, 'Не смог получить список сессий: ' + e.message, true); }
+    if (found.status === 'not-found') return send(chatId, threadId, 'Не нашёл такую сессию. Список — /sessions', true);
+    if (found.status === 'ambiguous') {
+      return sendWith(chatId, threadId,
+        `Нашёл несколько сессий по «${needle.slice(0, 40)}» — выберите нужную:`,
+        ambiguousKeyboard(found.candidates));
+    }
+    const res = await bindSessionToTopic(chatId, threadId, found.session, {
+      alias, move: cmd === '/rebind' ? true : forcedMove,
+    });
+    if (!res.ok) {
+      if (res.error === 'already-bound') {
+        const where = (res.conflicts || []).map((k) => {
+          const b = bindingModel.getByKey(k);
+          const t = k.split(':')[1];
+          return `• ${t === '0' ? 'General' : '#' + t} — «${(b && b.title) || 'сессия'}»`;
+        }).join('\n');
+        return send(chatId, threadId,
+          `Эта сессия уже привязана к другой теме:\n${where}\n\nПеренести сюда: /rebind ${needle}\nВторая тема-алиас: /open ${needle} --alias`, true);
+      }
+      return send(chatId, threadId, 'Не смог привязать: ' + (res.error || res.message || 'ошибка'), true);
+    }
+    // После /open сверяем состояние с session/list (docs/telegram-bridge-rebind §6.1).
+    reconcileOnce().catch((e) => console.error('reconcile после /open:', e.message));
+    const tail = res.alias
+      ? '\nЭто тема-алиас: реплики из веба дублируются в обе темы, primary остаётся у первой.'
+      : '';
+    const verb = cmd === '/rebind' ? 'перепривязана' : 'привязана';
     return send(chatId, threadId,
-      `Тема привязана к сессии «${name}».
-Теперь бот и веб работают с ней одновременно: ответы видны с обеих сторон.`, true);
+      `Тема ${verb} к сессии «${res.topicName}».
+Теперь бот и веб работают с ней одновременно: ответы видны с обеих сторон.${tail}`, true);
+  }
+  if (cmd === '/unbind') {
+    const current = bindingModel.get(chatId, threadId);
+    if (!current) return send(chatId, threadId, 'В этой теме нет привязки.', true);
+    bindingModel.unbind(chatId, threadId);
+    watchers.sync();
+    const tail = current.sessionId
+      ? ` Сессия ${shortSessionId(current.sessionId)} не архивирована — она осталась в вебе.` : '';
+    return send(chatId, threadId, `🔗 Привязка снята.${tail}`, true);
+  }
+  if (cmd === '/bindings') {
+    const rows = bindingModel.list().filter((b) => b.chatId === Number(chatId));
+    if (!rows.length) return send(chatId, threadId, 'Привязок пока нет. /open <id|название> — привязать тему.', true);
+    const currentKey = bindingModel.keyOf(chatId, threadId);
+    const lines = rows.map((b) => {
+      const mark = b.key === currentKey ? '➡️' : '•';
+      const status = bindingModel.STATUS_LABEL[b.status] || b.status;
+      const checked = b.checkedAt ? new Date(b.checkedAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'никогда';
+      const where = b.threadId ? '#' + b.threadId : 'General';
+      return `${mark} ${where} — ${(b.title || 'без названия').slice(0, 50)}\n   ${status}${b.primary ? ' · primary' : ''} · ${shortSessionId(b.sessionId || '—')} · проверено ${checked}${b.lastError ? ' · ' + String(b.lastError).slice(0, 40) : ''}`;
+    });
+    const c = rows.reduce((acc, b) => { acc.total += 1; acc[b.status] = (acc[b.status] || 0) + 1; return acc; },
+      { total: 0, active: 0, stale: 0, orphan: 0, pending: 0 });
+    return send(chatId, threadId,
+      `🔗 Привязки этого чата\n\n${lines.join('\n')}\n\nВсего: ${c.total}, активных ${c.active}, stale ${c.stale}, orphan ${c.orphan}, pending ${c.pending}.`, true);
   }
   if (cmd === '/sessions') {
     const topics = new Map();
-    for (const [k, v] of Object.entries(state.threads)) {
-      const [, t] = k.split(':');
-      if (v && v.sessionId) topics.set(v.sessionId, t === '0' ? 'General' : `#${t}`);
+    for (const b of bindingModel.list()) {
+      if (!b.sessionId) continue;
+      const where = b.threadId ? `#${b.threadId}` : 'General';
+      const suffix = b.status === 'active' ? where : `${where}, ${bindingModel.STATUS_LABEL[b.status] || b.status}`;
+      topics.set(b.sessionId, suffix);
     }
     const all = allSessions();
     if (!all.length) return send(chatId, threadId, 'Сессий пока нет.', true);
@@ -141,12 +277,12 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     catch (e) { return send(chatId, threadId, 'Не смог собрать состояние: ' + e.message, true); }
   }
   if (cmd === '/usage') {
-    const sid = (state.threads[`${chatId}:${threadId || 0}`] || {}).sessionId;
+    const sid = (bindingModel.get(chatId, threadId) || {}).sessionId;
     try { return send(chatId, threadId, await usageText(sid), true); }
     catch (e) { return send(chatId, threadId, 'Не смог получить токены: ' + e.message, true); }
   }
   if (cmd === '/model') {
-    const sid = (state.threads[`${chatId}:${threadId || 0}`] || {}).sessionId;
+    const sid = (bindingModel.get(chatId, threadId) || {}).sessionId;
     const spec = (arg || '').trim();
     try {
       if (!spec) return send(chatId, threadId, await modelText(sid), true);
@@ -154,7 +290,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     } catch (e) { return send(chatId, threadId, 'Не смог переключить модель: ' + e.message, true); }
   }
   if (cmd === '/goal') {
-    const sid = (state.threads[`${chatId}:${threadId || 0}`] || {}).sessionId;
+    const sid = (bindingModel.get(chatId, threadId) || {}).sessionId;
     try { return send(chatId, threadId, await goalText(sid), true); }
     catch (e) { return send(chatId, threadId, 'Не смог прочитать цель: ' + e.message, true); }
   }
@@ -190,12 +326,12 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     catch (e) { return send(chatId, threadId, 'Не смог проверить сертификаты: ' + e.message, true); }
   }
   if (cmd === '/queue') {
-    const sid = (state.threads[`${chatId}:${threadId || 0}`] || {}).sessionId;
+    const sid = (bindingModel.get(chatId, threadId) || {}).sessionId;
     try { return send(chatId, threadId, await queueText(sid), true); }
     catch (e) { return send(chatId, threadId, 'Не смог получить очередь: ' + e.message, true); }
   }
   if (cmd === '/export') {
-    const rec = state.threads[`${chatId}:${threadId || 0}`];
+    const rec = bindingModel.get(chatId, threadId);
     if (!rec || !rec.sessionId) return send(chatId, threadId, 'В теме нет сессии.', true);
     try {
       const file = await exportSession(rec.sessionId, rec.title);
@@ -237,8 +373,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     } catch (e) { return send(chatId, threadId, 'Поиск недоступен: ' + e.message, true); }
   }
   if (cmd === '/history') {
-    const key = `${chatId}:${threadId || 0}`;
-    const rec = state.threads[key];
+    const rec = bindingModel.get(chatId, threadId);
     if (!rec || !rec.sessionId) return send(chatId, threadId, 'В этой теме нет сессии.', true);
     const want = Math.min(Math.max(Number((arg || '').trim()) || 20, 2), 60);
     try {
@@ -271,23 +406,20 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     const list = await api.listSessions();
     const byId = new Map((list.items || []).map((s) => [s.sessionId, s]));
     let changed = 0;
-    for (const [k, rec] of Object.entries(state.threads || {})) {
-      const tid = Number(String(k).split(':')[1]) || 0;
-      if (!tid || !rec.sessionId || String(k).split(':')[0] !== String(chatId)) continue;
+    for (const rec of bindingModel.list()) {
+      if (!rec.threadId || !rec.sessionId || rec.chatId !== Number(chatId)) continue;
       const s = byId.get(rec.sessionId);
       const cwd = (s && s.cwd) || rec.area || WORKDIR;
       const title = (s && s.projections && s.projections.values && s.projections.values.title) || rec.title || 'Сессия';
       const want = topicName(cwd, title);
-      const r = await tg('editForumTopic', { chat_id: chatId, message_thread_id: tid, name: want });
-      if (r.ok) { changed++; state.threads[k].title = title; state.threads[k].area = cwd; }
-      else console.error('retitle:', tid, r.description);
+      const r = await tg('editForumTopic', { chat_id: chatId, message_thread_id: rec.threadId, name: want });
+      if (r.ok) { changed++; bindingModel.touch(rec.key, { title, area: cwd, topicName: want }); }
+      else console.error('retitle:', rec.threadId, r.description);
     }
-    save();
     return send(chatId, threadId, `🏷 Обновил заголовков: ${changed}`, true);
   }
   if (cmd === '/delete') {
-    const key = `${chatId}:${threadId || 0}`;
-    const rec = state.threads[key];
+    const rec = bindingModel.get(chatId, threadId);
     if (!rec || !rec.sessionId) return send(chatId, threadId, 'В этой теме нет сессии.', true);
     return sendWith(chatId, threadId,
       'Удалить сессию этой темы?\nИстория уйдёт в архив, привязка темы снимется.',
@@ -328,19 +460,18 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     const api = await getApi();
     const list = await api.listSessions();
     const live = new Set((list.items || []).map((s) => s.sessionId));
-    const dead = Object.entries(state.threads || {}).filter(([k, v]) => k.startsWith(String(chatId) + ':') && v.sessionId && !live.has(v.sessionId));
+    const dead = bindingModel.list().filter((b) => b.chatId === Number(chatId) && b.sessionId && !live.has(b.sessionId));
     if (!dead.length) return send(chatId, threadId, '✅ Осиротевших тем нет.', true);
     let removed = 0;
-    for (const [k, v] of dead) {
-      const threadId0 = Number(k.split(':')[1]);
-      if (threadId0) {
-        const r = await tg('deleteForumTopic', { chat_id: chatId, message_thread_id: threadId0 });
-        if (!r.ok) console.error('cleanup topic:', r.description);
+    for (const b of dead) {
+      if (b.threadId) {
+        const r = await tg('deleteForumTopic', { chat_id: chatId, message_thread_id: b.threadId });
+        if (!r.ok && !/not found|TOPIC_ID_INVALID/i.test(String(r.description))) console.error('cleanup topic:', r.description);
       }
-      delete state.threads[k];
+      bindingModel.unbind(chatId, b.threadId);
       removed++;
     }
-    save();
+    watchers.sync();
     return send(chatId, threadId, `🧹 Убрал осиротевших тем: ${removed}`, true);
   }
   if (cmd === '/sync_auto') { return handleCommand('/sync', 'auto ' + (arg || ''), chatId, threadId, role); }
@@ -372,21 +503,28 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       true);
   }
   if (cmd === '/sync') {
+    // Сверка перед /sync: stale не должен выглядеть привязанным (B6).
+    try { await reconcileOnce(); } catch (e) { console.error('reconcile перед /sync:', e.message); }
     let rows = [];
     try { rows = await unmappedSessions(chatId, 8); }
     catch (e) { return send(chatId, threadId, 'Не смог получить сессии: ' + e.message, true); }
-    if (!rows.length) return send(chatId, threadId, '✅ Все сессии уже привязаны к темам.', true);
+    const stale = bindingModel.list().filter((b) => b.chatId === Number(chatId) && b.status === 'stale');
+    const staleNote = stale.length
+      ? `\n\n⚠️ Есть stale-привязки: ${stale.length}. Их сессии не предлагаю как новые темы — сначала /rebind или /unbind (см. /bindings).`
+      : '';
+    if (!rows.length) {
+      return send(chatId, threadId, '✅ Все живые сессии привязаны к темам.' + staleNote, true);
+    }
     const list0 = rows.map((r, i) => `${i + 1}. ${r.title.slice(0, 60)}`).join('\n');
     return sendWith(chatId, threadId,
-      `Нашёл сессии без темы (${rows.length}):\n\n${list0}\n\nСоздать для них темы в группе?`,
+      `Нашёл сессии без темы (${rows.length}):\n\n${list0}\n\nСоздать для них темы в группе?${staleNote}`,
       { inline_keyboard: [[
         { text: '📂 Создать темы', callback_data: 'sync:go' },
         { text: 'Отмена', callback_data: 'sync:cancel' },
       ]] });
   }
   if (cmd === '/area') {
-    const key = `${chatId}:${threadId || 0}`;
-    const rec = state.threads[key];
+    const rec = bindingModel.get(chatId, threadId);
     const raw = (arg || '').trim();
     if (!raw) {
       const cur = (rec && rec.area) || WORKDIR;
@@ -397,26 +535,23 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) {
       return send(chatId, threadId, 'Каталог не найден: ' + abs, true);
     }
-    const rec2 = state.threads[key] || (state.threads[key] = {});
-    if (rec2.sessionId) {
+    if (rec && rec.sessionId) {
       return send(chatId, threadId, 'В теме уже есть сессия — область задаётся до её создания. Создайте новую тему (или /new) и задайте область там.', true);
     }
-    rec2.area = abs;
-    save();
+    bindingModel.ensureTopic(chatId, threadId, abs);
     return send(chatId, threadId, `📁 Область темы: ${abs}\nТеперь напишите задачу — сессия появится в этой области.`, true);
   }
   if (cmd === '/title') {
     const name = (arg || '').trim().slice(0, 60);
-    const key = `${chatId}:${threadId || 0}`;
-    const rec = state.threads[key];
+    const key = bindingModel.keyOf(chatId, threadId);
+    const rec = bindingModel.get(chatId, threadId);
     if (!name) return send(chatId, threadId, 'Формат: /title <новое название>', true);
     if (!rec || !rec.sessionId) return send(chatId, threadId, 'В теме ещё нет сессии — напишите задачу.', true);
     try {
       await getApi().then((api) => api.rename(rec.sessionId, name));
     } catch (e) { return send(chatId, threadId, 'Не смог переименовать сессию: ' + e.message, true); }
-    rec.title = name; save();
     const full = topicName(rec.area || WORKDIR, name);
-    rec.topicName = full;
+    bindingModel.touch(key, { title: name, topicName: full });
     if (threadId) await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name: full });
     return send(chatId, threadId, `✏️ Тема и сессия: «${name}»`, true);
   }
@@ -450,4 +585,4 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   await send(chatId, threadId, 'Не знаю такую команду. /help', true);
 }
 
-module.exports = { handleCommand };
+module.exports = { handleCommand, resolveSession, bindSessionToTopic, openSessionById, sessionView };

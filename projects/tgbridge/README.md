@@ -23,8 +23,10 @@
 | `src/dsh/client.js` | токен, cookie, адрес, готовый клиент |
 | `src/dsh/transport-api.js` | ход через API (основной) |
 | `src/dsh/transport-headless.js` | запасной ход отдельным процессом |
+| `src/features/bindings.js` | модель привязок: статусы, одна primary-тема, миграция threads |
+| `src/features/reconcile.js` | сверка bindings с session/list и архивом (старт, /open, 5 минут) |
 | `src/features/sessions.js` | список сессий, архив, непривязанные, авто-темы |
-| `src/features/watchers.js` | постоянные слушатели привязанных сессий |
+| `src/features/watchers.js` | постоянные слушатели привязанных сессий: цели, backoff, догон |
 | `src/features/reminders.js` | напоминания |
 | `src/features/ops.js` | сервер, логи, сертификаты, Portainer, бэкап |
 | `src/features/approvals.js` | подтверждения в Telegram, тема «Алерты», HTTP-приёмник |
@@ -38,7 +40,7 @@
 
 ```bash
 npm run check     # синтаксис + обязательные шапки файлов
-npm test          # node:test, без сети и Telegram
+npm test          # node:test, без сети и Telegram (45 тестов, по одному на B1–B12)
 npm run verify    # check + test
 ```
 

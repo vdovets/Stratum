@@ -1,0 +1,167 @@
+/**
+ * @file src/features/reconcile.js
+ * @role Сверка bindings с реальностью: session/list и архив; статусы, заголовки тем, запуск/остановка watcher.
+ * @exports createReconciler, reconcileOnce, startReconcileLoop, markStaleAndNotify, summarize
+ * @uses bindings, watchers, client, sessions, telegram, areas
+ * @invariants Запуск: при старте, после /open, по таймеру 5 минут; stale-запись уведомляет один раз;
+ *             переименование темы только при изменении названия.
+ */
+'use strict';
+const bindings = require('./bindings');
+const { parseKey } = require('./bindings');
+
+const RECONCILE_INTERVAL_MS = 5 * 60 * 1000;
+
+/** Сводка для лога и /bindings. */
+function summarize(items) {
+  return {
+    checked: items.checked || 0,
+    active: items.active || 0,
+    stale: items.stale || 0,
+    revived: items.revived || 0,
+    renamed: items.renamed || 0,
+    orphan: items.orphan || 0,
+  };
+}
+
+/**
+ * Пометить привязки сессии stale и один раз объяснить это в темы.
+ * @returns {Promise<Array<{key:string, chatId:number, threadId:number}>>} изменившиеся привязки
+ */
+async function markStaleAndNotify(sessionId, error, deps = {}) {
+  const sendImpl = deps.send || ((chatId, threadId, text, kb) => require('../lib/telegram').send(chatId, threadId, text, kb));
+  const reason = String((error && (error.code || error.message)) || error || 'session-not-found');
+  const changed = bindings.markSessionStale(sessionId, reason);
+  for (const item of changed) {
+    try {
+      await sendImpl(item.chatId, item.threadId,
+        `⚠️ Сессия этой темы недоступна (${reason}). Зеркало остановлено, привязка помечена как stale.\nЕсли сессия вернётся — /rebind, иначе /unbind.`,
+        false);
+    } catch (e) { console.error('reconcile: уведомление stale:', e.message); }
+  }
+  return changed;
+}
+
+/**
+ * Создать reconciler с инжектируемыми зависимостями (тесты — без сети).
+ * @param {{getApi?:Function, listSessions?:Function, archived?:Function, watchers?:object,
+ *          send?:Function, editTopic?:Function, topicName?:Function, log?:object, now?:Function,
+ *          sync?:boolean}} options
+ */
+function createReconciler(options = {}) {
+  const getApiImpl = options.getApi || (() => require('../dsh/client').getApi());
+  const listSessionsImpl = options.listSessions || (async (api) => (await api.listSessions()).items || []);
+  const archivedImpl = options.archived || (() => require('./sessions').archivedSessionIds());
+  const watchers = options.watchers || require('./watchers');
+  const sendImpl = options.send || ((chatId, threadId, text, kb) => require('../lib/telegram').send(chatId, threadId, text, kb));
+  const editTopic = options.editTopic || ((payload) => require('../lib/telegram').tg('editForumTopic', payload));
+  const topicNameOf = options.topicName || require('../lib/areas').topicName;
+  const log = options.log || console;
+  const now = options.now || (() => Date.now());
+
+  function viewOf(session) {
+    const pv = (session.projections && session.projections.values) || {};
+    return {
+      id: session.sessionId || session.id || '',
+      title: String(pv.title || session.title || '').trim(),
+      cwd: String(session.cwd || pv.workingDirectory || ''),
+    };
+  }
+
+  /**
+   * Одна сверка. Ничего не удаляет: stale/orphan помечаются, запись остаётся до /unbind или /cleanup.
+   * @returns {Promise<{checked:number, active:number, stale:number, revived:number, renamed:number, orphan:number}>}
+   */
+  async function reconcileOnce() {
+    const summary = { checked: 0, active: 0, stale: 0, revived: 0, renamed: 0, orphan: 0 };
+    let items = [];
+    let archived = new Set();
+    try {
+      const api = await getApiImpl();
+      items = await listSessionsImpl(api);
+      archived = new Set(await archivedImpl(api));
+    } catch (e) {
+      log.error('reconcile: список сессий недоступен:', e.message);
+      return summary;
+    }
+
+    const byId = new Map();
+    for (const session of items) {
+      const view = viewOf(session);
+      if (view.id) byId.set(view.id, view);
+    }
+
+    for (const b of bindings.list()) {
+      if (!b.sessionId) continue;            // pending: сессии ещё нет
+      if (b.status === 'orphan') { summary.orphan += 1; continue; }
+      summary.checked += 1;
+      const live = byId.get(b.sessionId);
+      const isArchived = archived.has(b.sessionId);
+
+      if (!live || isArchived) {
+        if (b.status !== 'stale') {
+          bindings.setStatus(b.key, 'stale', {
+            lastError: isArchived ? 'archived' : 'session-not-found', checkedAt: now(), notifiedAt: now(),
+          });
+          summary.stale += 1;
+          try {
+            await sendImpl(b.chatId, b.threadId,
+              `⚠️ ${isArchived ? 'Сессия ушла в архив' : 'Сессия не найдена'}. Привязка помечена как stale, зеркало остановлено.\nПоявится снова — /rebind, иначе /unbind.`,
+              false);
+          } catch (e) { log.error('reconcile: уведомление stale:', e.message); }
+        } else {
+          bindings.touch(b.key, { checkedAt: now() });
+        }
+        continue;
+      }
+
+      if (b.status === 'stale') {
+        bindings.setStatus(b.key, 'active', { lastError: '', checkedAt: now(), notifiedAt: 0 });
+        summary.revived += 1;
+      }
+
+      const title = live.title || b.title;
+      const area = live.cwd || b.area;
+      if (title !== b.title || area !== b.area) bindings.touch(b.key, { title, area, checkedAt: now() });
+
+      if (b.threadId && title) {
+        const want = topicNameOf(area, title);
+        if (want !== b.topicName) {
+          const result = await editTopic({ chat_id: b.chatId, message_thread_id: b.threadId, name: want });
+          if (result && result.ok) {
+            bindings.touch(b.key, { topicName: want });
+            summary.renamed += 1;
+          } else {
+            log.error('reconcile: не переименовал', b.key, result && result.description);
+          }
+        }
+      }
+      summary.active += 1;
+    }
+
+    if (options.sync !== false) watchers.sync();
+    return summary;
+  }
+
+  function startReconcileLoop(ms = RECONCILE_INTERVAL_MS) {
+    const timer = setInterval(() => {
+      reconcileOnce().catch((e) => log.error('reconcile:', e.message));
+    }, ms);
+    if (timer.unref) timer.unref();
+    return timer;
+  }
+
+  return { reconcileOnce, startReconcileLoop, markStaleAndNotify: (sid, err) => markStaleAndNotify(sid, err, { send: sendImpl }) };
+}
+
+const defaultReconciler = createReconciler();
+
+module.exports = {
+  ...defaultReconciler,
+  createReconciler,
+  markStaleAndNotify,
+  summarize,
+  RECONCILE_INTERVAL_MS,
+  // parseKey реэкспортируется для удобства обработчиков
+  parseKey,
+};
