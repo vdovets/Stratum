@@ -5,11 +5,14 @@
 инфраструктуры. Командный пункт владельца собирается отдельно, см.
 docs/portal/build.py и docs/portal-map.md.
 """
-import os, re, html, shutil
+import os, re, html, json, shutil
+from datetime import date, datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ENTRIES = os.path.join(ROOT, 'entries')
 DIST = os.path.join(ROOT, 'dist')
+STATUS_FILE = os.path.join(ROOT, 'status.json')
+START = date(2026, 11, 29)
 
 CSS = """
 :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
@@ -23,6 +26,10 @@ h1 a { color:inherit; text-decoration:none; }
 .sub { color:var(--muted); font:13px/1.4 ui-monospace,Consolas,monospace; }
 nav { margin-top:14px; font:13px/1.4 ui-monospace,Consolas,monospace; }
 nav a { color:var(--accent); text-decoration:none; margin-right:16px; }
+.vitals { display:flex; flex-wrap:wrap; gap:3px 16px; margin:10px 0 0;
+  font:11px/1.6 ui-monospace,Consolas,monospace; color:var(--muted); }
+.vitals span { white-space:nowrap; }
+.vitals i { font-style:normal; color:#a39c90; }
 .lead { color:var(--muted); margin:0 0 26px; }
 input[type=search] { width:100%; padding:9px 12px; margin:0 0 28px;
   border:1px solid var(--line); background:#fff; font:14px ui-monospace,Consolas,monospace; }
@@ -48,6 +55,56 @@ footer { margin-top:48px; border-top:1px solid var(--line); padding-top:16px;
 ABOUT = """Stratum — небольшой проект про инфраструктуру и агентов: мы строим сервер,
 на котором живёт агент, умеющий работать руками и отчитываться человеку. Пишем о
 том, что получилось, без внутренних деталей."""
+
+
+def load_status():
+    """Снимок status.py; без него хотя бы день и число записей."""
+    try:
+        with open(STATUS_FILE, encoding='utf-8') as f:
+            st = json.load(f)
+    except (OSError, ValueError):
+        st = {}
+    if not st.get('day'):
+        st['day'] = (date.today() - START).days + 1
+    if not st.get('entries'):
+        st['entries'] = len([n for n in os.listdir(ENTRIES) if n.endswith('.md')])
+    return st
+
+
+def human_uptime(sec):
+    days, rem = divmod(int(sec), 86400)
+    hours = rem // 3600
+    return f'{days}д {hours}ч' if days else f'{hours}ч'
+
+
+def build_time(iso):
+    try:
+        return datetime.fromisoformat(iso).strftime('%d.%m %H:%M')
+    except (TypeError, ValueError):
+        return ''
+
+
+def vitals_html(st):
+    items = []
+    if st.get('day'):
+        items.append('<i>день</i> ' + html.escape(str(st['day'])))
+    if st.get('bot'):
+        items.append('<i>бот</i> ' + html.escape(str(st['bot'])))
+    if st.get('agent'):
+        items.append('<i>агент</i> ' + html.escape(str(st['agent'])))
+    if st.get('uptime_sec') is not None:
+        items.append('<i>без перезагрузок</i> ' + human_uptime(st['uptime_sec']))
+    if st.get('visits'):
+        items.append('<i>визитов</i> ' + f'{int(st["visits"]):,}'.replace(',', ' '))
+    if st.get('generated_at'):
+        items.append('<i>сборка</i> ' + build_time(st['generated_at']))
+    if not items:
+        return ''
+    return '<div class=vitals>' + ''.join(f'<span>{x}</span>' for x in items) + '</div>'
+
+
+STATUS = load_status()
+VITALS = vitals_html(STATUS)
 
 
 def parse(text):
@@ -102,6 +159,7 @@ def shell(title, subtitle, body, prefix=''):
 <body><div class=wrap><header><h1><a href="{prefix}index.html">Журнал Stratum</a></h1>
 <div class=sub>{subtitle}</div>
 <nav><a href="https://t.me/stratum_ai">телеграм-канал</a></nav>
+{VITALS}
 </header>
 {body}
 <footer>Стратум · пишем то, что построили · <a href="https://t.me/stratum_ai">телеграм-канал</a></footer>
