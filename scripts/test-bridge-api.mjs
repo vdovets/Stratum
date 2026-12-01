@@ -21,7 +21,7 @@ globalThis.fetch = async (url, opts = {}) => {
   return realFetch(url, opts);
 };
 
-const bridgePath = process.env.TEST_BRIDGE_PATH || '../infra/tgbridge/bridge.js';
+const bridgePath = process.env.TEST_BRIDGE_PATH || '../projects/tgbridge/bridge.js';
 const bridge = require(bridgePath);
 const { execute, state } = bridge;
 

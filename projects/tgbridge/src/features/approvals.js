@@ -1,0 +1,128 @@
+/**
+ * @file src/features/approvals.js
+ * @role Подтверждения DSH в Telegram, тема «Алерты» и HTTP-приёмник алертов/подтверждений.
+ * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer
+ * @uses telegram, store, client, config, runtime
+ * @invariants Без темы в боте подтверждение возвращает unavailable — решает веб; таймаут 15 минут.
+ */
+const http = require('http');
+const { tg, send } = require('../lib/telegram');
+const { state, save } = require('../store');
+const { apiBase } = require('../dsh/client');
+const { GROUP_ID, ALERT_TOKEN, TRANSPORT, MAX_PARALLEL } = require('../config');
+const { counters } = require('../runtime');
+
+
+async function ensureAlertsTopic() {
+  if (state.alertsThread) return state.alertsThread;
+  if (!GROUP_ID) return null;
+  const r = await tg('createForumTopic', { chat_id: GROUP_ID, name: 'Алерты' });
+  if (r.ok) {
+    state.alertsThread = r.result.message_thread_id;
+    save();
+    await tg('sendMessage', { chat_id: GROUP_ID, message_thread_id: state.alertsThread,
+      text: 'Сюда падают алерты мониторинга.' });
+    return state.alertsThread;
+  }
+  console.error('alerts topic:', r.description);
+  return null;
+}
+
+async function postAlert(text) {
+  const threadId = await ensureAlertsTopic();
+  if (!threadId) return;
+  await send(GROUP_ID, threadId, '🔔 ' + String(text).trim());
+}
+
+// Подтверждения DSH, пересланные плагином в бот.
+const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId, msgId }
+
+async function askApprovalViaTelegram(reqBody) {
+  const { sessionId, toolName, reason } = reqBody || {};
+  let entry = null;
+  for (const [key, rec] of Object.entries(state.threads || {})) {
+    if (rec && rec.sessionId === sessionId) { entry = key; break; }
+  }
+  if (!entry) return 'unavailable';
+  const [chatId, threadId] = String(entry).split(':').map(Number);
+  if (!chatId) return 'unavailable';
+  const id = Math.random().toString(36).slice(2, 10);
+  const text = [
+    '🔐 Агент просит разрешение',
+    toolName ? 'Инструмент: ' + toolName : '',
+    reason ? 'Причина: ' + String(reason).slice(0, 500) : '',
+    '',
+    'Разрешить это действие?',
+  ].filter(Boolean).join('\n');
+  const sent = await tg('sendMessage', {
+    chat_id: chatId,
+    message_thread_id: threadId || undefined,
+    text,
+    reply_markup: { inline_keyboard: [[
+      { text: '✅ Разрешить', callback_data: 'ap:allow:' + id },
+      { text: '⛔ Отклонить', callback_data: 'ap:deny:' + id },
+    ]] },
+    disable_web_page_preview: true,
+  });
+  const msgId = sent.ok && sent.result ? sent.result.message_id : null;
+  return await new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      pendingApprovals.delete(id);
+      tg('editMessageText', { chat_id: chatId, message_id: msgId, text: text + '\n\n⏳ Время вышло — передал решение в веб.' }).catch(() => {});
+      resolve('unavailable');
+    }, 15 * 60 * 1000);
+    pendingApprovals.set(id, { resolve: (outcome, label) => {
+      clearTimeout(timer);
+      pendingApprovals.delete(id);
+      tg('editMessageText', { chat_id: chatId, message_id: msgId, text: text + '\n\n' + label }).catch(() => {});
+      resolve(outcome);
+    }, chatId, threadId, msgId });
+  });
+}
+
+function startAlertServer() {
+  const server = http.createServer((req, res) => {
+    if (req.method === 'GET' && req.url.startsWith('/health')) {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({
+        ok: true,
+        transport: TRANSPORT,
+        apiBase: apiBaseCache.base || null,
+        uptimeSec: Math.round(process.uptime()),
+        active: counters.active,
+        parallelLimit: MAX_PARALLEL,
+      }));
+      return;
+    }
+    if (req.method === 'POST' && req.url.startsWith('/approval')) {
+      let body = '';
+      req.on('data', (c) => { body += c; });
+      req.on('end', async () => {
+        let payload = {};
+        try { payload = JSON.parse(body); } catch {}
+        let outcome = 'unavailable';
+        console.log("approval-request:", payload.sessionId && payload.sessionId.slice(0, 16), payload.toolName);
+        try { outcome = await askApprovalViaTelegram(payload); }
+        catch (e) { console.error('approval:', e.message); }
+        res.writeHead(200, { 'content-type': 'application/json' });
+        console.log("approval-outcome:", outcome);
+        res.end(JSON.stringify({ outcome }));
+      });
+      return;
+    }
+    if (req.method !== 'POST' || !req.url.startsWith('/alert')) { res.writeHead(404); return res.end(); }
+    if (ALERT_TOKEN && req.headers['x-alert-token'] !== ALERT_TOKEN) { res.writeHead(403); return res.end(); }
+    let body = '';
+    req.on('data', c => { body += c; });
+    req.on('end', async () => {
+      let text = body;
+      try { const j = JSON.parse(body); text = j.msg || j.message || j.body || JSON.stringify(j); } catch {}
+      try { await postAlert(text); } catch (e) { console.error('postAlert:', e.message); }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end('{"ok":true}');
+    });
+  });
+  server.listen(8098, '0.0.0.0', () => console.log('alerts endpoint on :8098'));
+}
+
+module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer };

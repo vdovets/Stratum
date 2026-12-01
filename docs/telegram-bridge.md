@@ -160,8 +160,8 @@ tgbridge (тонкий клиент, один поллер)     — /opt/stacks/
 
 | Что | Где |
 |---|---|
-| код (источник) | `infra/tgbridge/bridge.js` в репозитории |
-| код (на сервере) | `/opt/stacks/tgbridge/app/bridge.js` (деплой скриптом) |
+| код (источник) | `projects/tgbridge/src/` в репозитории (карта — `projects/tgbridge/README.md`) |
+| код (на сервере) | `/opt/stacks/tgbridge/app/bridge.js` + `app/src/` (деплой скриптом) |
 | compose | `/opt/stacks/tgbridge/docker-compose.yml` |
 | состояние | `/opt/stacks/tgbridge/data/state.json` |
 | доступ к хосту | `ops-runner` (см. `docs/ops-runner.md`) |
@@ -190,14 +190,16 @@ compose внутри своего контейнера, где хостовых 
 
 ## Как менять
 
-- Код: править `infra/tgbridge/bridge.js` в репозитории, затем `scripts/deploy-tgbridge.sh`
-  (делает бэкап, проверку синтаксиса, копирование и рестарт контейнера).
+- Код: править `projects/tgbridge/src/` в репозитории, затем `scripts/deploy-tgbridge.sh`
+  (проверка, smoke API, бэкап `app.bak-<штамп>`, копирование и рестарт). Перед деплоем —
+  `npm run verify` в `projects/tgbridge`. Подробности и откат — `projects/tgbridge/README.md`.
 - Русский язык агента: `infra/dsh/headless-persona.yml` → дописать в
   `/opt/stacks/dsh/home/profiles/headless/cordis.patch.yml`; действует со следующего
   запуска, рестарт не нужен.
 - Токен бота — править `secrets/bridge.env`, затем `docker compose -p tgbridge up -d`.
 - Список разрешённых чатов — там же, `ALLOWED_CHATS` через запятую.
-- Новые команды — в `bridge.js`, функция `handleCommand`.
+- Новые команды — `src/commands.js` (обработчик) и `src/ui.js` (`BOT_COMMANDS` — реестр
+  для `setMyCommands` и страницы портала).
 
 ## Поиск для агента
 

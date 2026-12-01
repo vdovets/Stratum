@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "bridge без поллера (BRIDGE_NO_START)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/bridge.js",
+      "env": {
+        "BRIDGE_NO_START": "1",
+        "TELEGRAM_BOT_TOKEN": "debug-token-not-used",
+        "BRIDGE_STATE_FILE": "${workspaceFolder}/.state.json"
+      },
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}

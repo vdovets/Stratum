@@ -1,0 +1,85 @@
+# tgbridge — Telegram-мост к агенту DSH
+
+Один процесс-клиент к живому агенту: **тема в Telegram = сессия в вебе**. Сообщение из
+темы уходит агенту, ответ виден в теме и в браузере; реплики из браузера зеркалятся
+в тему. Бот не запускает свой агент на каждое сообщение — он клиент того же процесса,
+что обслуживает `agents.offlinenet.io` (решение — [0003](../../docs/decisions/0003-bot-thin-client.md)).
+
+## Состав
+
+| Файл | Что делает |
+|---|---|
+| `bridge.js` | точка входа контейнера, только загрузка `src/main.js` |
+| `src/main.js` | сборка: конфиг → фоновые циклы → поллер |
+| `src/config.js` | env и secrets, лимиты, пути |
+| `src/store.js` | состояние `/data/state.json` |
+| `src/roles.js` | роли owner/viewer по Telegram id |
+| `src/lib/telegram.js` | Bot API: отправка, разбивка, кнопки, файлы |
+| `src/lib/text.js` | markdown → HTML, нарезка, текст события |
+| `src/lib/areas.js` | рабочие области и имена тем |
+| `src/lib/mirror.js` | защита от эха «веб → Telegram» |
+| `src/lib/media.js` | фото в inbox, голос → текст (whisper) |
+| `src/dsh/api.js` | низкоуровневый клиент API dsh web |
+| `src/dsh/client.js` | токен, cookie, адрес, готовый клиент |
+| `src/dsh/transport-api.js` | ход через API (основной) |
+| `src/dsh/transport-headless.js` | запасной ход отдельным процессом |
+| `src/features/sessions.js` | список сессий, архив, непривязанные, авто-темы |
+| `src/features/watchers.js` | постоянные слушатели привязанных сессий |
+| `src/features/reminders.js` | напоминания |
+| `src/features/ops.js` | сервер, логи, сертификаты, Portainer, бэкап |
+| `src/features/approvals.js` | подтверждения в Telegram, тема «Алерты», HTTP-приёмник |
+| `src/ui.js` | справка, меню, реестр команд (`BOT_COMMANDS`) |
+| `src/commands.js` | обработчик слеш-команд |
+| `src/tasks.js` | очередь, прогресс, финальный ответ |
+| `src/handlers.js` | сообщения, кнопки, ответы на вопрос агента |
+| `src/poll.js` | `getUpdates` и регистрация меню |
+
+## Проверки
+
+```bash
+npm run check     # синтаксис + обязательные шапки файлов
+npm test          # node:test, без сети и Telegram
+npm run verify    # check + test
+```
+
+Пробный запуск без поллера (не трогает Telegram):
+
+```bash
+TELEGRAM_BOT_TOKEN=debug BRIDGE_NO_START=1 BRIDGE_STATE_FILE=/tmp/state.json node bridge.js
+```
+
+## Деплой
+
+```bash
+scripts/deploy-tgbridge.sh                 # проверка, smoke API, бэкап, подмена, рестарт, портал
+scripts/deploy-tgbridge.sh --no-restart    # только файлы
+scripts/deploy-tgbridge.sh --skip-smoke    # если API dsh недоступен осознанно
+```
+
+Скрипт кладёт `app.bak-<штамп>` рядом с `/opt/stacks/tgbridge/app` (хранятся 3 последних).
+Откат:
+
+```bash
+sudo rm -rf /opt/stacks/tgbridge/app/src
+sudo cp -a /opt/stacks/tgbridge/app.bak-<штамп>/src /opt/stacks/tgbridge/app/src
+sudo cp /opt/stacks/tgbridge/app.bak-<штамп>/bridge.js /opt/stacks/tgbridge/app/bridge.js
+# рестарт контейнера tgbridge в Portainer
+```
+
+## Правила
+
+- **Шапка у каждого файла** (`@file`, `@role`, `@exports`, `@uses`, `@invariants`) —
+  проверяется `npm run check` и показывается на портале.
+- **Тесты без сети**: чистые функции в `test/`, состояние и Telegram не поднимаем.
+- **Одна ветка — одно изменение поведения.** Разбиение файлов и новая логика — разными ветками.
+- **Секреты** только в `/run/secrets*`; в код и в git они не попадают.
+- **Деплой — после «да»** владельца в чате.
+- `state.json` и `.env` не коммитятся.
+
+## Документация
+
+- [docs/telegram-bridge.md](../../docs/telegram-bridge.md) — как устроен и как менять.
+- [docs/telegram-bridge-rebind.md](../../docs/telegram-bridge-rebind.md) — разбор ошибок синхронизации и модель привязок.
+- [CONTEXT.md](CONTEXT.md) — состояние проекта и следующие шаги (вход для новой сессии).
+- [docs/decisions/0005](../../docs/decisions/0005-tgbridge-project.md) — почему проект живёт здесь.
+- Страница кода на портале: `https://core.offlinenet.io/code.html` (генерируется из этого каталога).

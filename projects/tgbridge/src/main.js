@@ -1,0 +1,68 @@
+/**
+ * @file src/main.js
+ * @role Точка сборки: проверка конфига, уведомление о прерванных задачах, запуск поллера и фоновых циклов.
+ * @exports execute, handleMessage, handleCallback, handleCommand, state, runViaApi, runAgent, apiStops,
+ *          answerPendingQuestion, transcribeVoice (только при BRIDGE_NO_START=1, для тестов)
+ * @uses все модули
+ * @invariants Один поллер на процесс; необработанные ошибки логируются и не роняют бота.
+ *
+ * Поток запуска: config → store → telegram → фоновые циклы → поллер.
+ * Остановка: контейнер получает SIGTERM, state уже сохранён после каждой пачки апдейтов.
+ */
+const { TOKEN, ALLOWED, ALLOWED_USERS, MAX_PARALLEL, TRANSPORT } = require('./config');
+const { state, save } = require('./store');
+const { send } = require('./lib/telegram');
+const { startReminderLoop } = require('./features/reminders');
+const { startAutoSync } = require('./features/sessions');
+const { startWatchers } = require('./features/watchers');
+const { startAlertServer } = require('./features/approvals');
+const { poll, setBotCommands } = require('./poll');
+const { execute } = require('./tasks');
+const { handleMessage, handleCallback, answerPendingQuestion } = require('./handlers');
+const { handleCommand } = require('./commands');
+const { runViaApi, apiStops } = require('./dsh/transport-api');
+const { runAgent } = require('./dsh/transport-headless');
+const { transcribeVoice } = require('./lib/media');
+
+if (!TOKEN) { console.error('TELEGRAM_BOT_TOKEN is required'); process.exit(1); }
+
+console.log('tgbridge: started, allowed:', ALLOWED.join(','), 'users:', ALLOWED_USERS.join(','),
+  'parallel:', MAX_PARALLEL, 'transport:', TRANSPORT);
+
+// Если предыдущий процесс упал посреди задачи — сказать об этом в тему.
+(async () => {
+  const inflight = state.inflight || {};
+  for (const [key, text] of Object.entries(inflight)) {
+    const [chatId, threadId] = key.split(':');
+    try {
+      await send(Number(chatId), Number(threadId) || 0,
+        `⚠️ Бот перезапускался во время задачи «${String(text).slice(0, 120)}». Если ответа не было — повторите.`, false);
+    } catch (e) { console.error('inflight notice:', e.message); }
+  }
+  if (Object.keys(inflight).length) { state.inflight = {}; save(); }
+})();
+
+// Любая необработанная ошибка логируется и не убивает бота:
+// один сбой потока не должен останавливать все темы.
+process.on('unhandledRejection', (err) => {
+  console.error('unhandledRejection:', err && err.stack ? err.stack.split('\n')[0] : err);
+});
+process.on('uncaughtException', (err) => {
+  console.error('uncaughtException:', err && err.message ? err.message : err);
+});
+
+// BRIDGE_NO_START=1 — не поднимать поллер (для тестов транспорта).
+setBotCommands();
+startReminderLoop();
+startAutoSync();
+startWatchers();
+
+if (process.env.BRIDGE_NO_START === '1') {
+  module.exports = {
+    execute, handleMessage, handleCallback, handleCommand, state, runViaApi, runAgent,
+    apiStops, answerPendingQuestion, transcribeVoice,
+  };
+} else {
+  startAlertServer();
+  poll();
+}

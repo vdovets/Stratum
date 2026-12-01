@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { createDshApi, authenticate } = require('../infra/tgbridge/dsh-api.js');
+const { createDshApi, authenticate } = require('../projects/tgbridge/src/dsh/api.js');
 
 const args = process.argv.slice(2);
 const argOf = (name, def) => {

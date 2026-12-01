@@ -1,0 +1,7 @@
+{
+  "editor.formatOnSave": false,
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "search.exclude": { "**/node_modules": true },
+  "files.exclude": { "**/node_modules": true }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@stratum/tgbridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Telegram-мост к живому агенту DSH: тема = сессия, полный дуплекс с веб-интерфейсом",
+  "main": "src/main.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node bridge.js",
+    "test": "node --test test/*.test.js",
+    "check": "node tools/check.js",
+    "verify": "npm run check && npm test"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Деплой моста Telegram: infra/tgbridge/bridge.js → /opt/stacks/tgbridge/app/bridge.js
+# Деплой моста Telegram: projects/tgbridge → /opt/stacks/tgbridge/app
 #
-# Использование:  scripts/deploy-tgbridge.sh [--no-restart]
+# Использование:  scripts/deploy-tgbridge.sh [--skip-smoke] [--no-restart] [--no-portal]
 # Нужен SSH-ключ агента (ops/ssh/id_ed25519_stratum) и токен Portainer в /run/secrets.
+#
+# Схема: проверка → smoke API → сборка каталога на сервере → бэкап → подмена →
+# рестарт → страница кода на портале. Откат — из app.bak-<штамп> (см. README проекта).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -10,37 +13,52 @@ HOST="${HOST:-agent@82.23.177.216}"
 PORT="${PORT:-2222}"
 KEY="${KEY:-$ROOT/ops/ssh/id_ed25519_stratum}"
 KNOWN="${KNOWN:-$ROOT/ops/ssh/known_hosts}"
-SRC_DIR="$ROOT/infra/tgbridge"
-DST_DIR="/opt/stacks/tgbridge/app"
+SRC="$ROOT/projects/tgbridge"
+DST="/opt/stacks/tgbridge/app"
+STAGE="/opt/stacks/tgbridge/app.new"
 STAMP="$(date +%Y%m%d-%H%M%S)"
-
-for f in "$SRC_DIR"/*.js; do
-  [ -f "$f" ] || { echo "нет js-файлов в $SRC_DIR" >&2; exit 1; }
-  node --check "$f"
+SKIP_SMOKE=0
+NO_RESTART=0
+NO_PORTAL=0
+for arg in "$@"; do
+  case "$arg" in
+    --skip-smoke) SKIP_SMOKE=1 ;;
+    --no-restart) NO_RESTART=1 ;;
+    --no-portal) NO_PORTAL=1 ;;
+    *) echo "неизвестный аргумент: $arg" >&2; exit 2 ;;
+  esac
 done
 
-# Гейт: перед выкладкой проверяем, что API процесса dsh web отвечает и список сессий читается.
-# Если API сломался (например, после обновления DSH) — деплой останавливается.
-if [ "${1:-}" != "--skip-smoke" ]; then
-  echo "== smoke-тест API перед деплоем"
+ssh_run() {
+  ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
+}
+
+echo "== проверка кода"
+node "$SRC/tools/check.js"
+node --test "$SRC"/test/*.test.js >/dev/null
+
+if [ "$SKIP_SMOKE" = 0 ]; then
+  echo "== smoke-тест API dsh web"
   if ! node "$ROOT/scripts/api-smoke.mjs" --quick --timeout 30; then
     echo "API не прошёл smoke-тест — деплой остановлен (--skip-smoke, чтобы пропустить)" >&2
     exit 1
   fi
 fi
 
-echo "== деплой $SRC_DIR/*.js → $HOST:$DST_DIR"
-for f in "$SRC_DIR"/*.js; do
-  name="$(basename "$f")"
-  echo "   • $name"
-  ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
-    "sudo cp '$DST_DIR/$name' '$DST_DIR/$name.bak-$STAMP' 2>/dev/null; \
-     sudo tee /tmp/$name.new >/dev/null && sudo install -m 644 /tmp/$name.new '$DST_DIR/$name' && \
-     sudo sha256sum '$DST_DIR/$name' | cut -c1-16" < "$f"
-done
-echo "   бэкапы: $DST_DIR/*.bak-$STAMP"
+echo "== сборка $SRC → $HOST:$STAGE"
+ssh_run "sudo rm -rf '$STAGE' && sudo mkdir -p '$STAGE'"
+tar -C "$SRC" -cz bridge.js src package.json \
+  | ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
+      "sudo tar -xzf - -C '$STAGE'"
 
-if [ "${1:-}" = "--no-restart" ]; then
+echo "== бэкап текущего каталога"
+ssh_run "sudo rm -rf '$DST.bak-$STAMP' && sudo cp -a '$DST' '$DST.bak-$STAMP' && \
+  sudo rm -rf '$DST/src' && sudo cp -a '$STAGE/src' '$DST/src' && \
+  sudo install -m 644 '$STAGE/bridge.js' '$DST/bridge.js' && sudo rm -rf '$STAGE' && \
+  ls -dt /opt/stacks/tgbridge/app.bak-* | tail -n +4 | xargs -r sudo rm -rf && \
+  echo '   файлов в src:' \$(find '$DST/src' -name '*.js' | wc -l)"
+
+if [ "$NO_RESTART" = 1 ]; then
   echo "== без рестарта (--no-restart)"
   exit 0
 fi
@@ -54,3 +72,19 @@ sleep 6
 curl -sS -H "X-API-Key: $TOKEN" \
   'https://infra.offlinenet.io/api/endpoints/3/docker/containers/tgbridge/logs?stdout=1&stderr=1&tail=5' \
   | tr -d '\000-\010' | tail -4
+
+if [ "$NO_PORTAL" = 0 ]; then
+  echo "== страница кода на портале"
+  # build.py живёт на хосте (в контейнере агента нет python); дерево то же —
+  # /workspace в контейнере смонтирован как /srv/stratum/volume.
+  # Путь на хосте: /workspace в контейнере смонтирован как /srv/stratum/volume.
+  HOST_ROOT="${ROOT/#\/workspace//srv/stratum/volume}"
+  if ssh_run "cd '$HOST_ROOT' && python3 docs/portal/build.py && \
+      sudo install -m 644 docs/portal/html/code.html docs/portal/html/bot.html \
+        docs/portal/html/index.html docs/portal/html/resources.html \
+        docs/portal/html/infra.html docs/portal/html/style.css /opt/stacks/portal/html/"; then
+      echo "   портал обновлён"
+  else
+      echo "   ВНИМАНИЕ: портал не обновлён (бот задеплоен), повторите: scripts/deploy-tgbridge.sh --no-restart" >&2
+  fi
+fi

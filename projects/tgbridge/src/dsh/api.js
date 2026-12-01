@@ -1,3 +1,10 @@
+/**
+ * @file src/dsh/api.js
+ * @role Низкоуровневый клиент внутреннего API dsh web: unary-вызовы и потоковый мультиплексер.
+ * @exports createDshApi, authenticate, muxUrl, cookieFromSetCookie
+ * @uses —
+ * @invariants Не знает про Telegram и состояние бота; токен живёт только в памяти.
+ */
 // Тонкий клиент API процесса `dsh web` (см. docs/decisions/0003-bot-thin-client.md).
 //
 // Транспорт:

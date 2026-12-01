@@ -60,7 +60,8 @@
 - Провайдеры моделей: DeepSeek, Gemini, OpenRouter.
 - Мост: ответы по-русски (`personaSuffix` в профиле `headless`), тема переименовывается
   в название сессии, ответ обновляется по шагам, `/sessions` показывает названия.
-- Код моста в репозитории: `infra/tgbridge/bridge.js`, деплой — `scripts/deploy-tgbridge.sh`.
+- Код моста в репозитории: `projects/tgbridge/src/` (см. `projects/tgbridge/CONTEXT.md`),
+  деплой — `scripts/deploy-tgbridge.sh`.
 - Бот — тонкий клиент API процесса web (дуплекс с веб-интерфейсом): транспорт `api`,
   откат `BRIDGE_TRANSPORT=headless`. Отчёт за ночь — `docs/night-report-2026-11-30.md`.
 - Логи сессий в API не отправляются (оба профиля).
