@@ -17,9 +17,17 @@
 3. Копируешь: `sudo install -m 644 docs/portal/html/*.html docs/portal/html/style.css /opt/stacks/portal/html/`.
 4. Обновляешь страницу в браузере — перезапуск не нужен.
 
-`bot.html`, `resources.html`, `infra.html` и `code.html` — генерируемые. Руками их не
-правят: источники — `projects/tgbridge/src/ui.js`, `docs/inventory.md`, `infra.svg` и
-`projects/tgbridge/src/` соответственно.
+`bot.html`, `resources.html`, `infra.html`, `guide.html` и `code.html` — генерируемые.
+Руками их не правят: источники — `projects/tgbridge/src/ui.js`, `docs/inventory.md`,
+`infra.svg`, `docs/portal/guide.md` и `projects/tgbridge/src/` соответственно.
+
+## Инструкция (`/guide.html`)
+
+Лонгрид «как пользоваться ботом»: сценарии, все кнопки, все команды, нюансы и
+глоссарий. Источник — `docs/portal/guide.md` (markdown, читается и в GitHub).
+Собирается минимальным рендерером `docs/portal/md.py` (h2–h4 с якорями и
+содержанием, списки, таблицы, код, цитаты, ссылки) — без зависимостей и JS.
+Деплой бота ставит `guide.html` вместе с остальными страницами.
 
 ## Страница кода
 
