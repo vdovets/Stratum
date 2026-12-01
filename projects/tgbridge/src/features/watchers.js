@@ -1,11 +1,12 @@
 /**
  * @file src/features/watchers.js
  * @role Постоянные слушатели привязанных сессий: один watcher на сессию, несколько целей, backoff.
- * @exports createWatchers, ensureWatcher, addTarget, removeTarget, sync, startWatchers, stop, stopAll,
- *          size, stats, debugState
+ * @exports createWatchers, ensureWatcher, addTarget, removeTarget, setTelegramTurn, sync, startWatchers,
+ *          stop, stopAll, size, stats, debugState
  * @uses client, telegram, text, mirror, bindings
  * @invariants Один watcher на сессию; нет целей — watcher остановлен; stale/not-found не спамит;
- *             пропуск на реконнекте догоняется через session/page, иначе помечается один раз.
+ *             пропуск на реконнекте догоняется через session/page, иначе помечается один раз;
+ *             ходы, начатые в Telegram, не дублируются зеркалом ответов из веба.
  */
 'use strict';
 const { keyOf, parseKey, activeTargets, list } = require('./bindings');
@@ -45,6 +46,9 @@ function createWatchers(options = {}) {
   });
 
   const watchers = new Map();
+  // Сессии, в которых сейчас идёт ход из Telegram: их ответы уже отправляет tasks.js,
+  // зеркало не должно дублировать их в тему (этап 2).
+  const telegramTurns = new Set();
   const counters = { started: 0, stopped: 0, mirrorSent: 0, mirrorFailed: 0, gaps: 0 };
 
   function targetsOf(st) { return [...st.targets]; }
@@ -56,20 +60,32 @@ function createWatchers(options = {}) {
     }
   }
 
-  /** Зеркалить одно событие user/message во все цели. Ошибки не глотаем (B12). */
-  async function mirror(st, ev) {
+  /**
+   * Зеркалить событие в цели. kind: 'user' — реплика из веба, 'assistant' — ответ агента.
+   * Свой промпт (ходя из Telegram) включает подавление ответов, чтобы tasks.js не дублировал.
+   */
+  async function mirror(st, ev, kind = 'user') {
     const part = messageText(ev.data);
-    if (skipMirror(part) || wasOurPrompt(st.sessionId, part)) return;
+    if (!part) return;
+    if (kind === 'user' && wasOurPrompt(st.sessionId, part)) {
+      st.suppressAssistant = true;
+      return;
+    }
+    if (skipMirror(part)) return;
+    if (kind === 'assistant' && st.suppressAssistant) return;
+    // Новая реплика из веба начинает веб-ход: подавление с прошлого хода снимаем.
+    if (kind === 'user') st.suppressAssistant = false;
     const id = (ev.data && (ev.data.id || ev.data.messageId)) || ev.seq;
     if (id && st.seen.has(id)) return;
     if (id) { st.seen.add(id); if (st.seen.size > 500) st.seen.clear(); }
     if (!st.targets.size) return;
-    log.log('mirror:', shortId(st.sessionId), String(part).slice(0, 60));
+    const prefix = kind === 'assistant' ? '🤖 (веб) ' : '👤 (веб) ';
+    log.log('mirror:', shortId(st.sessionId), prefix.trim(), String(part).slice(0, 60));
     for (const key of targetsOf(st)) {
       const { chatId, threadId } = parseKey(key);
       let result;
       try {
-        result = await sendImpl(chatId, threadId, `👤 (веб) ${String(part).slice(0, 3000)}`, false);
+        result = await sendImpl(chatId, threadId, prefix + String(part).slice(0, 3000), false);
       } catch (e) {
         result = { ok: false, error: e.message };
       }
@@ -98,9 +114,10 @@ function createWatchers(options = {}) {
       });
       const events = ((page && page.records) || [])
         .map((r) => r && r.event).filter(Boolean)
-        .filter((ev) => ev.type === 'user/message' && Number(ev.seq) > from && Number(ev.seq) <= to)
+        .filter((ev) => (ev.type === 'user/message' || ev.type === 'assistant/message')
+          && Number(ev.seq) > from && Number(ev.seq) <= to)
         .sort((a, b) => Number(a.seq) - Number(b.seq));
-      for (const ev of events) await mirror(st, ev);
+      for (const ev of events) await mirror(st, ev, ev.type === 'assistant/message' ? 'assistant' : 'user');
       log.log('watcher: догнал', shortId(st.sessionId), `seq ${from}..${to}, сообщений: ${events.length}`);
     } catch (e) {
       log.error('watcher: пропуск не восстановлен:', e.message);
@@ -128,12 +145,13 @@ function createWatchers(options = {}) {
     }
     if (frame.type !== 'event') return;
     const ev = frame.event || {};
-    if (ev.type !== 'user/message') return;
     const seq = Number(ev.seq) || 0;
     if (st.lastSeq === null) { st.lastSeq = seq; return; }
     if (seq <= st.lastSeq) return;
     st.lastSeq = seq;
-    void mirror(st, ev);
+    if (ev.type === 'turn/end') { st.suppressAssistant = false; return; }
+    if (ev.type === 'user/message') { void mirror(st, ev, 'user'); return; }
+    if (ev.type === 'assistant/message') { void mirror(st, ev, 'assistant'); }
   }
 
   async function loop(st) {
@@ -182,6 +200,7 @@ function createWatchers(options = {}) {
       backoffMs: backoff[0],
       consecutiveErrors: 0,
       sendFailures: 0,
+      suppressAssistant: telegramTurns.has(sessionId),
       seen: new Set(),
       gapNotified: false,
       lastError: '',
@@ -193,6 +212,20 @@ function createWatchers(options = {}) {
     counters.started += 1;
     st.done = loop(st).catch((e) => log.error('watcher loop:', e.message));
     return st;
+  }
+
+  /** Отметить ход из Telegram: его ответы отправляет tasks.js, зеркало молчит. */
+  function setTelegramTurn(sessionId, active) {
+    if (!sessionId) return;
+    if (active) {
+      telegramTurns.add(sessionId);
+      const st = watchers.get(sessionId);
+      if (st) st.suppressAssistant = true;
+      return;
+    }
+    // Снятие — только для будущих watcher'ов: текущий снимает подавление по turn/end,
+    // иначе ответ из веба, пришедший сразу после конца хода, мог бы потеряться.
+    telegramTurns.delete(sessionId);
   }
 
   function addTarget(sessionId, chatId, threadId) {
@@ -266,7 +299,7 @@ function createWatchers(options = {}) {
   function debugState(sessionId) { return watchers.get(sessionId) || null; }
 
   return {
-    createWatchers, start, addTarget, removeTarget, stop, stopAll, sync, startWatchers,
+    createWatchers, start, addTarget, removeTarget, setTelegramTurn, stop, stopAll, sync, startWatchers,
     ensureWatcher: addTarget, size, stats, debugState,
     targetsFor: (sessionId) => (watchers.get(sessionId) ? [...watchers.get(sessionId).targets] : activeTargets(sessionId)),
   };

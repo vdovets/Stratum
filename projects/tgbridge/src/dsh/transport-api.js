@@ -63,6 +63,8 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
         watchers.sync();
       };
       bindSession(sid);
+      // Ход из Telegram: ответы отправит tasks.js, зеркало их дублировать не должно.
+      if (sid) watchers.setTelegramTurn(sid, true);
       if (key) apiStops.set(key, async () => {
         try { await api.cancel(sid); } catch (e) { console.error('api cancel:', e.message); }
       });
@@ -144,6 +146,7 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
         sid = created.sessionId || created;
         if (key) apiStops.set(key, async () => { try { await api.cancel(sid); } catch {} });
         bindSession(sid);
+        watchers.setTelegramTurn(sid, true);
         await sendPrompt(sid);
         error = 'сессия была от другого профиля — начата новая';
       }
@@ -159,6 +162,7 @@ function runViaApi(text, sessionId, key, onProgress, onQuestion, onStatus) {
       if (/401|unauthorized/i.test(String(e.message))) { try { await getApi(true); } catch {} }
     } finally {
       clearTimeout(timer);
+      if (sid) watchers.setTelegramTurn(sid, false);
       if (key) { apiStops.delete(key); apiAnswers.delete(key); }
     }
 

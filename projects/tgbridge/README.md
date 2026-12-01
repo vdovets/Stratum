@@ -26,7 +26,7 @@
 | `src/features/bindings.js` | модель привязок: статусы, одна primary-тема, миграция threads |
 | `src/features/reconcile.js` | сверка bindings с session/list и архивом (старт, /open, 5 минут) |
 | `src/features/sessions.js` | список сессий, архив, непривязанные, авто-темы |
-| `src/features/watchers.js` | постоянные слушатели привязанных сессий: цели, backoff, догон |
+| `src/features/watchers.js` | слушатели привязанных сессий: цели, backoff, догон, зеркало ответов из веба |
 | `src/features/reminders.js` | напоминания |
 | `src/features/ops.js` | сервер, логи, сертификаты, Portainer, бэкап |
 | `src/features/approvals.js` | подтверждения в Telegram, тема «Алерты», HTTP-приёмник |
@@ -40,7 +40,7 @@
 
 ```bash
 npm run check     # синтаксис + обязательные шапки файлов
-npm test          # node:test, без сети и Telegram (48 тестов, по одному на B1–B12)
+npm test          # node:test, без сети и Telegram (51 тест: B1–B12 + зеркало ответов)
 npm run verify    # check + test
 ```
 
@@ -82,6 +82,11 @@ sudo cp /opt/stacks/tgbridge/app.bak-<штамп>/bridge.js /opt/stacks/tgbridge
 
 - [docs/telegram-bridge.md](../../docs/telegram-bridge.md) — как устроен и как менять.
 - [docs/telegram-bridge-rebind.md](../../docs/telegram-bridge-rebind.md) — разбор ошибок синхронизации и модель привязок.
+- [docs/MIRRORING.md](docs/MIRRORING.md) — что и когда зеркалится между вебом и темой.
+- [ROADMAP.md](ROADMAP.md) — этапы продукта и чек-лист этапа 2.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — ветки, PR, тесты, релизы.
+- [CHANGELOG.md](CHANGELOG.md) — история версий.
+- [START-HERE.md](START-HERE.md) — что открыть и сделать в новой сессии.
 - [CONTEXT.md](CONTEXT.md) — состояние проекта и следующие шаги (вход для новой сессии).
 - [docs/tgbridge-deploy-log.md](../../docs/tgbridge-deploy-log.md) — журнал деплоев, бэкапы и откат.
 - [docs/decisions/0005](../../docs/decisions/0005-tgbridge-project.md) — почему проект живёт здесь.
