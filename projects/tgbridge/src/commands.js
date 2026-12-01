@@ -109,6 +109,33 @@ function ambiguousKeyboard(candidates) {
   };
 }
 
+/**
+ * Кнопки экрана /bindings: сверка, снятие привязок (включая stale), алиас,
+ * перенос этой темы на сессию без темы. Действия — в handlers.js (`bd:*`).
+ */
+async function bindingsKeyboard(rows, currentKey, chatId) {
+  const buttons = [[{ text: '🔄 Сверить', callback_data: 'bd:sync' }]];
+  const inactive = rows.filter((b) => b.status !== 'active' && b.key !== currentKey);
+  if (inactive.length) {
+    buttons.push(inactive.slice(0, 4).map((b) => ({
+      text: '⛓ ' + (b.threadId ? '#' + b.threadId : 'General'),
+      callback_data: 'bd:unbind:' + (b.threadId || 0),
+    })));
+  }
+  if (rows.some((b) => b.key === currentKey)) {
+    buttons.push([
+      { text: '⛓ Отвязать эту тему', callback_data: 'bd:unbind-here' },
+      { text: '🔗 Алиас', callback_data: 'bd:alias' },
+    ]);
+  }
+  let free = [];
+  try { free = await unmappedSessions(chatId, 3); } catch (e) { free = []; }
+  for (const s of free) {
+    buttons.push([{ text: '🔗 ' + String(s.title || 'сессия').slice(0, 24), callback_data: 'bd:to:' + s.sessionId }]);
+  }
+  return { inline_keyboard: buttons };
+}
+
 async function lookupSession(needle) {
   const api = await getApi();
   const list = await api.listSessions();
@@ -246,8 +273,9 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     });
     const c = rows.reduce((acc, b) => { acc.total += 1; acc[b.status] = (acc[b.status] || 0) + 1; return acc; },
       { total: 0, active: 0, stale: 0, orphan: 0, pending: 0 });
-    return send(chatId, threadId,
-      `🔗 Привязки этого чата\n\n${lines.join('\n')}\n\nВсего: ${c.total}, активных ${c.active}, stale ${c.stale}, orphan ${c.orphan}, pending ${c.pending}.`, true);
+    const kb = await bindingsKeyboard(rows, currentKey, chatId);
+    return sendWith(chatId, threadId,
+      `🔗 Привязки этого чата\n\n${lines.join('\n')}\n\nВсего: ${c.total}, активных ${c.active}, stale ${c.stale}, orphan ${c.orphan}, pending ${c.pending}.`, kb);
   }
   if (cmd === '/sessions') {
     const topics = new Map();

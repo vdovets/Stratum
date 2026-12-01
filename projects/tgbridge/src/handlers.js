@@ -11,10 +11,11 @@ const { send, sendWith, tg } = require('./lib/telegram');
 const { state, save } = require('./store');
 const bindingModel = require('./features/bindings');
 const watchers = require('./features/watchers');
-const { ALLOWED } = require('./config');
+const { ALLOWED, WORKDIR } = require('./config');
 const { roleOf } = require('./roles');
 const { getApi } = require('./dsh/client');
 const { unmappedSessions } = require('./features/sessions');
+const { reconcileOnce } = require('./features/reconcile');
 const { topicName } = require('./lib/areas');
 const { restartContainer, updateStack, statusText } = require('./features/ops');
 const { downloadPhoto, transcribeVoice } = require('./lib/media');
@@ -195,6 +196,60 @@ async function handleCallback(cb) {
     } catch (e) {
       return send(chatId, threadId, 'Не получилось: ' + e.message, true);
     }
+  }
+  if (String(cb.data || '').startsWith('bd:')) {
+    // Действия экрана /bindings: сверить, снять привязку, алиас, перенос на сессию.
+    if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') {
+      return send(chatId, threadId, 'Действия доступны только владельцу.', true);
+    }
+    try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
+    const action = String(cb.data).slice(3);
+    if (action === 'sync') {
+      try {
+        const s = await reconcileOnce();
+        return send(chatId, threadId,
+          `🔄 Сверка: проверено ${s.checked}, активных ${s.active}, stale ${s.stale}, переименовано ${s.renamed}, тем удалено ${s.dropped}`, true);
+      } catch (e) { return send(chatId, threadId, 'Не смог сверить: ' + e.message, true); }
+    }
+    if (action === 'unbind-here') {
+      const cur = bindingModel.get(chatId, threadId);
+      if (!cur) return send(chatId, threadId, 'В этой теме нет привязки.', true);
+      bindingModel.unbind(chatId, threadId);
+      watchers.sync();
+      return send(chatId, threadId, '🔗 Привязка снята. Сессия осталась в вебе.', true);
+    }
+    if (action.startsWith('unbind:')) {
+      const target = Number(action.slice(7)) || 0;
+      if (!bindingModel.get(chatId, target)) return send(chatId, threadId, 'У этой темы уже нет привязки.', true);
+      bindingModel.unbind(chatId, target);
+      watchers.sync();
+      return send(chatId, threadId, `🔗 Снял привязку с ${target ? '#' + target : 'General'}.`, true);
+    }
+    if (action === 'alias') {
+      const cur = bindingModel.get(chatId, threadId);
+      if (!cur || !cur.sessionId) return send(chatId, threadId, 'В этой теме нет сессии — напишите задачу или /open.', true);
+      const name = `${(cur.topicName || topicName(cur.area || WORKDIR, cur.title || 'сессия')).slice(0, 100)} · alias`;
+      const created = await tg('createForumTopic', { chat_id: chatId, name: name.slice(0, 128) });
+      if (!created.ok || !created.result) return send(chatId, threadId, 'Не смог создать тему: ' + (created.description || 'нет прав'), true);
+      const nt = created.result.message_thread_id;
+      const bound = bindingModel.bind({
+        chatId, threadId: nt, sessionId: cur.sessionId, title: cur.title || '',
+        area: cur.area || '', topicName: name, alias: true,
+      });
+      if (!bound.ok) {
+        await tg('deleteForumTopic', { chat_id: chatId, message_thread_id: nt });
+        return send(chatId, threadId, 'Не смог привязать алиас: ' + (bound.error || 'ошибка'), true);
+      }
+      watchers.sync();
+      await send(chatId, nt, '🔗 Тема-алиас: реплики из веба дублируются сюда и в основную. Это та же сессия.', false);
+      return send(chatId, threadId, '🔗 Создал тему-алиас.', true);
+    }
+    if (action.startsWith('to:')) {
+      const res = await openSessionById(chatId, threadId, action.slice(3), { move: true });
+      if (!res.ok) return send(chatId, threadId, 'Не смог привязать: ' + (res.error || res.message || 'ошибка'), true);
+      return send(chatId, threadId, `🔗 Тема привязана к сессии «${res.topicName}».`, true);
+    }
+    return send(chatId, threadId, 'Не знаю такое действие.', true);
   }
   if (String(cb.data || '').startsWith('h:')) {
     return handleCommand('/' + String(cb.data).slice(2), '', chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
