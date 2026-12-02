@@ -7,7 +7,7 @@
 | Что | Где |
 |---|---|
 | Прод-бот | контейнер `tgbridge`, версия **1.6.5**, 53 команды, 14 привязок |
-| Портал | `core.offlinenet.io` (меню слева), карта тестов `/map.html` — **13/119** |
+| Портал | `core.offlinenet.io` (меню слева), карта тестов `/map.html` — **14/120** |
 | План тестов | `docs/tgbridge-test-plan.md` (119 проверок, блоки T-00, A–N) |
 | Стратегия тестов | `docs/testing-platform.md` (слои L1–L5) |
 | Статусы карты | `docs/portal/test-status.json` |
@@ -16,7 +16,7 @@
 | Тестовая группа | «Stratum test», `chat.id` `-1005910090603`, супергруппа с темами |
 | Секреты тестового бота | `/workspace/secrets/testbot.env` (600): токен, `TEST_CHAT_ID`, `ALLOWED_USERS`; `TG_API_ID`, `TG_API_HASH` пока пустые |
 | Тестовый стек | Portainer → `tgbridge-test` (id 14), контейнер `tgbridge-test`, `/opt/stacks/tgbridge-test` |
-| L5-статусы | `docs/portal/server-status.json` — 18/21, `security-status.json` — 11/23 |
+| L5-статусы | `docs/portal/server-status.json` — 19/21, `security-status.json` — 11/23 |
 | Защита main | PR + зелёный `verify`, без force-push и удаления; CI гоняется на каждый PR |
 
 ## Что уже сделано
@@ -77,14 +77,18 @@
 - Планы: `docs/server-test-plan.md` (S-01…S-21), `docs/security-test-plan.md`
   (SEC-01…SEC-23); статусы — `docs/portal/server-status.json` и
   `security-status.json`.
-- После прогона 2026-12-03: сервер **18/21**, безопасность **11/23**.
+- После прогона 2026-12-03: сервер **19/21**, безопасность **11/23**.
   Закрыты бэкапы (снимок, офсайт, восстановление файла), сертификаты, домены,
   мониторинг (нет шторма), инвентарь, ротация логов, inbox и шифрование restic.
-  Остались S-12 (Beszel в UI), S-16 (логи/сеть до api.telegram.org),
-  S-17 (тестовый алерт) и SEC-01…SEC-05, SEC-11, SEC-12, SEC-19…SEC-21 —
-  им нужен живой Telegram-пользователь (L4) или согласование на уведомление.
+  S-17 (тестовый алерт) закрыт: уведомление канала «Алерты» отправлено.
+  Остались S-12 (Beszel в UI), S-16 (неделя наблюдения) и SEC-01…SEC-05,
+  SEC-11, SEC-12, SEC-19…SEC-21 — им нужен живой Telegram-пользователь (L4)
+  или ручной прогон.
 
 ## L4: E2E
+
+Подготовка и готовый промт для новой сессии — [l4-start.md](l4-start.md);
+ручной чек-лист без Telethon — [l4-manual-checks.md](l4-manual-checks.md).
 
 - `api_id`/`api_hash` для `@vdovets_test` — Telegram временно не даёт создать
   приложение («Too many attempts»); подождать и получить на my.telegram.org.
