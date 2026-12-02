@@ -12,8 +12,10 @@
 | Стратегия тестов | `docs/testing-platform.md` (слои L1–L5) |
 | Статусы карты | `docs/portal/test-status.json` |
 | GitHub-токен | `/workspace/secrets/gh-token` (600) — PR, мержи, ветки |
-| Тестовый бот | `@stratum_test_bot`, id `9086143230` |
-| Секреты тестового бота | `/workspace/secrets/testbot.env` (600): токен; `TEST_CHAT_ID`, `TG_API_ID`, `TG_API_HASH` пока пустые |
+| Тестовый бот | `@stratum_test_bot`, id `9086143230`, админ тестовой группы |
+| Тестовая группа | «Stratum test», `chat.id` `-1005910090603`, супергруппа с темами |
+| Секреты тестового бота | `/workspace/secrets/testbot.env` (600): токен, `TEST_CHAT_ID`, `ALLOWED_USERS`; `TG_API_ID`, `TG_API_HASH` пока пустые |
+| Тестовый стек | Portainer → `tgbridge-test` (id 14), контейнер `tgbridge-test`, `/opt/stacks/tgbridge-test` |
 | Защита main | PR + зелёный `verify`, без force-push и удаления; CI гоняется на каждый PR |
 
 ## Что уже сделано
@@ -23,24 +25,25 @@
 - Карта тестов: 13 пройдено, провалов нет.
 - Ветки почищены, старые worktree убраны.
 - Токен GitHub проверен: PR, мержи и удаление веток работают.
+- **L3 закрыт 2026-12-02:** тестовый стек `tgbridge-test` поднят в Portainer
+  (отдельный бот, группа, `state.json`); `/health` — `ok:true`, `version 1.6.4`,
+  в логах 52 команды и `reconcile`. Подробности — `docs/tgbridge-deploy-log.md`
+  и `infra/tgbridge-test/README.md`.
 
-## Следующий шаг — L3: тестовый стек
+## L3: что сделано
 
-1. Владелец: добавить `@stratum_test_bot` в тестовую группу (темы включены,
-   бот — админ с «Manage topics») и отправить туда `/id@stratum_test_bot`.
-2. Пока стек не запущен, прочитать `getUpdates` токеном из `testbot.env` —
-   оттуда взять `chat.id` группы. (Бот не запущен, апдейты никто не забирает.)
-3. Собрать стек `tgbridge-test` на этом же сервере:
-   - каталоги: `/opt/stacks/tgbridge-test/{app,secrets,data}`;
-   - `app` — копия `/opt/stacks/tgbridge/app` (1.6.4);
-   - `secrets/bridge.env` (600): `TELEGRAM_BOT_TOKEN` из `testbot.env`,
-     `ALLOWED_CHATS=<chat.id группы>`, `ALLOWED_USERS=60148637`,
-     `MINIAPP_URL=https://agents.offlinenet.io/`;
-   - compose — копия прод-стека с именем `tgbridge-test`, своим `data`
-     и теми же томами (шаблон — `infra/tgbridge-test/docker-compose.yml`);
-   - поднимать только через Portainer (стек), не `docker run`.
-4. Проверить: `docker logs tgbridge-test` — старт, меню команд, `reconcile`;
-   `/health` внутри контейнера; бот отвечает в тестовой группе на `/id`.
+1. Владелец добавил `@stratum_test_bot` в группу «Stratum test» (темы включены,
+   бот — админ с «Manage topics») и отправил `/id@stratum_test_bot`.
+2. `chat.id` взят из `getUpdates`, пока стек ещё не был запущен:
+   `-1005910090603`; записан в `TEST_CHAT_ID` в `/workspace/secrets/testbot.env`.
+3. Стек собран и запущен `scripts/deploy-tgbridge-test.sh --apply`:
+   `/opt/stacks/tgbridge-test/{app,secrets,data}`, `secrets/bridge.env` (600),
+   `ALLOWED_CHATS=-1005910090603`, `ALLOWED_USERS=60148637,9110540524`
+   (второй — тестовый аккаунт `@vdovets_test` для L4). Стек — Portainer id 14.
+4. Проверки: логи — `tgbridge: started`, `alerts endpoint on :8098`, 52 команды,
+   `reconcile: проверено 0`; `/health` изнутри контейнера — `ok:true`,
+   `version 1.6.4`; `state.json` — offset ушёл на `565991019`, то есть `/id`
+   из очереди бот забрал и обработал.
 5. Прод не пересекается: другой токен, другой чат, другой `state.json`.
    DSH-процесс общий — тестовые сессии видны в вебе, это нормально.
 
@@ -68,18 +71,17 @@
 
 ## Долги и хотелки
 
-1. `TEST_CHAT_ID` — заполнить после `/id` в тестовой группе.
-2. `api_id`/`api_hash` — после снятия лимита Telegram.
-3. `/reconcile` — команда-обёртка над сверкой с отчётом (сейчас кнопка
+1. `api_id`/`api_hash` — после снятия лимита Telegram.
+2. `/reconcile` — команда-обёртка над сверкой с отчётом (сейчас кнопка
    «Сверить» в `/bindings` и автоцикл раз в 5 минут).
-4. Авто-синхронизация «из коробки»: включать `AUTO_SYNC_AREAS=/workspace`
+3. Авто-синхронизация «из коробки»: включать `AUTO_SYNC_AREAS=/workspace`
    в конфиге стека, чтобы не требовалась команда.
-5. Шум в логах: `archive list: aborted` каждые 5 минут и 30-минутные
+4. Шум в логах: `archive list: aborted` каждые 5 минут и 30-минутные
    таймауты watcher'а, которые считаются реконнектами (`reconnects` растёт).
    Кандидаты на отдельный баг — сейчас не подтверждены тестом.
-6. Старые ветки на GitHub (`feat/portal-fullwidth`, `feat/tgbridge-bot-map`,
+5. Старые ветки на GitHub (`feat/portal-fullwidth`, `feat/tgbridge-bot-map`,
    прежние `feat/tgbridge-*`) содержат уже влитое; можно удалить.
-7. `CONTEXT.md` и план поддерживать в актуальном состоянии после каждого релиза.
+6. `CONTEXT.md` и план поддерживать в актуальном состоянии после каждого релиза.
 
 ## Правила
 
