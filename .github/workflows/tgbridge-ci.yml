@@ -2,14 +2,8 @@ name: tgbridge
 
 on:
   pull_request:
-    paths:
-      - 'projects/tgbridge/**'
-      - '.github/workflows/tgbridge-ci.yml'
   push:
     branches: [main]
-    paths:
-      - 'projects/tgbridge/**'
-      - '.github/workflows/tgbridge-ci.yml'
 
 permissions:
   contents: read
