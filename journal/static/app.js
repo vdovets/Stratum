@@ -40,7 +40,8 @@
 
   function navigate() {
     const p = params().toString();
-    location.href = J.index + (p ? '?' + p : '');
+    const sep = J.index.includes('?') ? '&' : '?';
+    location.href = J.index + (p ? sep + p : '');
   }
 
   function matches(post) {
@@ -346,11 +347,16 @@
       if (!r.ok) return;
       const data = await r.json();
       const byUrl = Object.fromEntries(posts.map(p => [p.url, p]));
-      const items = (data.items || []).filter(it => byUrl[it.page]);
+      const staticPages = lang === 'ru'
+        ? { '/': 'Главная', '/start.html': labels.start, '/map.html': labels.map }
+        : { '/en/': 'Stratum Journal', '/en/start.html': labels.start, '/en/map.html': labels.map };
+      const labelFor = page => (byUrl[page] && byUrl[page].title) || staticPages[page] || '';
+      const items = (data.items || []).filter(it => labelFor(it.page)).slice(0, 5);
       if (!items.length) return;
       listEl.innerHTML = items.map(it => {
-        const p = byUrl[it.page];
-        return '<li><a href="' + p.url + '">' + p.title + '</a> <span class="n">' + it.count + '</span></li>';
+        const base = byUrl[it.page] ? byUrl[it.page].url : it.page;
+        const link = base + (J.asset ? (base.includes('?') ? '&' : '?') + 'v=' + J.asset : '');
+        return '<li><a href="' + link + '">' + labelFor(it.page) + '</a> <span class="n">' + it.count + '</span></li>';
       }).join('');
       box.hidden = false;
     } catch (e) { /* популярное не критично */ }

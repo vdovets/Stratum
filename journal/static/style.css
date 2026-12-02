@@ -250,3 +250,9 @@ footer {
   .post-title a { color: var(--ink); }
   .empty { color: var(--muted); }
 }
+
+/* share/related polish */
+.post-actions { margin: 26px 0 8px; }
+.share { padding: 8px 16px; font-size: 12px; }
+.related { border: 1px solid var(--line); background: var(--card); padding: 12px 16px; }
+.related .panel-head { margin-bottom: 6px; }

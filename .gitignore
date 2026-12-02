@@ -70,3 +70,6 @@ docs/portal/html/
 
 # Скриншоты браузерного полигона журнала
 journal/test-artifacts/
+
+# Версия ассетов для сброса кеша (генерируется build.py)
+journal/asset-version

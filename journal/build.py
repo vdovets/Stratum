@@ -10,6 +10,7 @@
 Публичный журнал — витрина для внешнего мира; внутренние адреса и команды сюда
 не попадают. Правила — docs/journal.md.
 """
+import hashlib
 import html
 import json
 import os
@@ -31,6 +32,23 @@ INCIDENTS_FILE = os.path.join(ROOT, 'incidents.json')
 WORLD_FILE = os.path.join(ASSETS, 'world.geojson')
 START = date(2026, 11, 29)
 BASE = 'https://offlinenet.tech'
+ASSET_V = ''
+
+
+def asset_version():
+    h = hashlib.md5()
+    for name in ('static/style.css', 'static/app.js', 'assets/world.geojson'):
+        with open(os.path.join(ROOT, name), 'rb') as f:
+            h.update(f.read())
+    return h.hexdigest()[:10]
+
+
+def vurl(url):
+    if '#' in url:
+        base, frag = url.split('#', 1)
+        return vurl(base) + '#' + frag
+    sep = '&' if '?' in url else '?'
+    return f'{url}{sep}v={ASSET_V}'
 
 ABOUT = {
     'ru': ('Stratum — небольшой проект про инфраструктуру и агентов: мы строим сервер, '
@@ -368,7 +386,7 @@ def tag_links(lang, posts):
             counts[tag] += 1
     out = []
     for tag, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
-        href = f"{LANGS[lang]['index']}?tag={quote(tag)}"
+        href = vurl(f"{LANGS[lang]['index']}?tag={quote(tag)}")
         out.append(f'<a class="tag" data-tag="{esc(tag)}" href="{href}">'
                    f'#{esc(tag)}<span class="n">{n}</span></a>')
     return ''.join(out)
@@ -386,10 +404,10 @@ def left_panel(lang, posts):
   <section class="panel">
     <div class="panel-head">{esc(lab['navigation'])}</div>
     <nav class="quick">
-      <a href="{L['index']}">{esc(lab['all'])}</a>
-      <a href="{'/start.html' if lang == 'ru' else '/en/start.html'}">{esc(lab['start'])}</a>
-      <a href="{L['map']}">{esc(lab['map'])}</a>
-      <a href="{L['index']}#about">{esc(lab['about'])}</a>
+      <a href="{vurl(L['index'])}">{esc(lab['all'])}</a>
+      <a href="{vurl('/start.html' if lang == 'ru' else '/en/start.html')}">{esc(lab['start'])}</a>
+      <a href="{vurl(L['map'])}">{esc(lab['map'])}</a>
+      <a href="{vurl(L['index'] + '#about')}">{esc(lab['about'])}</a>
       <a href="https://t.me/stratum_ai">{esc(lab['channel'])}</a>
       <a href="{L['feed']}">RSS</a>
       <a href="mailto:{L['email']}">{esc(lab['email'])}</a>
@@ -427,9 +445,9 @@ def right_panel(lang):
     return f"""
 <aside class="right">
   <section class="panel">
-    <div class="panel-head"><a href="{L['map']}">{esc(lab['map'])}</a></div>
-    <a class="map-small" href="{L['map']}">
-      <img src="/world.svg" alt="{esc(lab['mapTitle'])}">
+    <div class="panel-head"><a href="{vurl(L['map'])}">{esc(lab['map'])}</a></div>
+    <a class="map-small" href="{vurl(L['map'])}">
+      <img src="{vurl('/world.svg')}" alt="{esc(lab['mapTitle'])}">
       <span id="map-dots" class="map-dots"></span>
     </a>
     <div class="map-meta"><b id="visits-total">—</b> {esc(lab['visitors'])} ·
@@ -452,9 +470,10 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url):
     journal = {
         'lang': lang,
         'page': page,
-        'index': L['index'],
+        'index': vurl(L['index']),
+        'asset': ASSET_V,
         'counter': 'https://counter.offlinenet.io',
-        'countries': '/countries.json',
+        'countries': vurl('/countries.json'),
         'months': L['months'],
         'weekdays': L['weekdays'],
         'labels': lab,
@@ -464,12 +483,15 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url):
         } for p in posts],
     }
     return f"""<!doctype html>
-<html lang="{L['html']}">
+<html lang="{L['html']}" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
+<meta name="google" content="notranslate">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <link rel="canonical" href="{BASE + self_url}">
 <link rel="alternate" hreflang="ru" href="{BASE + (self_url if lang == 'ru' else alt)}">
 <link rel="alternate" hreflang="en" href="{BASE + (alt if lang == 'ru' else self_url)}">
@@ -481,21 +503,21 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url):
 <meta property="og:type" content="{'article' if page == 'post' else 'website'}">
 <meta property="og:url" content="{BASE + self_url}">
 <meta property="og:locale" content="{'ru_RU' if lang == 'ru' else 'en_GB'}">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="{vurl('/style.css')}">
 </head>
 <body>
 <div class="site">
 <header class="site-head">
   <div class="brand">
-    <div class="brand-name"><a href="{L['home']}">{esc(L['brand'])}</a></div>
+    <div class="brand-name"><a href="{vurl(L['home'])}">{esc(L['brand'])}</a></div>
     <div class="tagline">{esc(L['tagline'])}</div>
   </div>
   <div class="head-right">
     <a class="mail" href="mailto:{L['email']}">{L['email']}</a>
     <div class="lang-switch">
-      <a href="{self_url if lang == 'ru' else alt}" class="{'active' if lang == 'ru' else ''}">
+      <a href="{vurl(self_url if lang == 'ru' else alt)}" class="{'active' if lang == 'ru' else ''}">
         <span class="flag flag-ru"></span>RU</a>
-      <a href="{alt if lang == 'ru' else self_url}" class="{'active' if lang == 'en' else ''}">
+      <a href="{vurl(alt if lang == 'ru' else self_url)}" class="{'active' if lang == 'en' else ''}">
         <span class="flag flag-en"></span>EN</a>
     </div>
   </div>
@@ -514,7 +536,7 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url):
 </footer>
 </div>
 <script>window.JOURNAL = {json_embed(journal)};</script>
-<script src="/app.js" defer></script>
+<script src="{vurl('/app.js')}" defer></script>
 </body>
 </html>
 """
@@ -528,7 +550,7 @@ def page_index(lang):
     for post in posts:
         items.append(f"""<li data-slug="{esc(post['slug'])}">
   <div class="post-date">{fmt_date(post['date'])}</div>
-  <h2 class="post-title"><a href="{post['url']}">{esc(post['title'])}</a></h2>
+  <h2 class="post-title"><a href="{vurl(post['url'])}">{esc(post['title'])}</a></h2>
   <p class="post-summary">{esc(post['summary'])}</p>
 </li>""")
     alt = LANGS[L['other']]['index']
@@ -539,12 +561,12 @@ def page_index(lang):
          placeholder="{esc(lab['searchPlaceholder'])}" aria-label="{esc(lab['search'])}">
 </form>
 <section id="about" class="about">{esc(ABOUT[lang])}</section>
-<ul id="post-list">{''.join(items)}</ul>
-<p id="empty" class="empty" hidden>{esc(lab['noPosts'])}</p>
 <section id="popular" class="popular" hidden>
   <div class="panel-head">{esc(lab['popular'])}</div>
   <ol id="popular-list"></ol>
-</section>"""
+</section>
+<ul id="post-list">{''.join(items)}</ul>
+<p id="empty" class="empty" hidden>{esc(lab['noPosts'])}</p>"""
     title = f"{L['brand']} — {L['tagline']}"
     return shell(lang, 'index', title, ABOUT[lang], body, alt, posts, L['index'])
 
@@ -561,19 +583,19 @@ def page_post(lang, post):
         key=lambda p: -len(set(p['tags']) & set(post['tags'])))[:3]
     related_html = ''
     if related:
-        links = ''.join(f'<li><a href="{p["url"]}">{esc(p["title"])}</a></li>' for p in related)
+        links = ''.join(f'<li><a href="{vurl(p["url"])}">{esc(p["title"])}</a></li>' for p in related)
         related_html = (f'<section class="related"><div class="panel-head">{esc(lab["related"])}</div>'
                         f'<ul>{links}</ul></section>')
     tags = ''.join(
-        f'<a class="tag" data-tag="{esc(t)}" href="{L["index"]}?tag={quote(t)}">#{esc(t)}</a>'
+        f'<a class="tag" data-tag="{esc(t)}" href="{vurl(L["index"] + "?tag=" + quote(t))}">#{esc(t)}</a>'
         for t in post['tags'])
     nav = []
     if newer:
-        nav.append(f'<span>← {esc(lab["previous"])}: <a href="{newer["url"]}">{esc(newer["title"])}</a></span>')
+        nav.append(f'<span>← {esc(lab["previous"])}: <a href="{vurl(newer["url"])}">{esc(newer["title"])}</a></span>')
     else:
         nav.append('<span></span>')
     if older:
-        nav.append(f'<span>{esc(lab["next"])}: <a href="{older["url"]}">{esc(older["title"])}</a> →</span>')
+        nav.append(f'<span>{esc(lab["next"])}: <a href="{vurl(older["url"])}">{esc(older["title"])}</a> →</span>')
     other = BY_SLUG[L['other']].get(post['slug'])
     alt = other['url'] if other else LANGS[L['other']]['index']
     body = f"""
@@ -602,7 +624,7 @@ def page_start(lang):
                              '2026-12-02-bot-prototype') if s in by]
     if not picks:
         picks = posts[:3]
-    links = ''.join(f'<li><a href="{p["url"]}">{esc(p["title"])}</a> — {esc(p["summary"])}</li>' for p in picks)
+    links = ''.join(f'<li><a href="{vurl(p["url"])}">{esc(p["title"])}</a> — {esc(p["summary"])}</li>' for p in picks)
     if lang == 'ru':
         intro = ('Если вы здесь впервые — это бортжурнал проекта Stratum. Мы строим '
                  'сервер, на котором живёт агент: он работает руками, отвечает в вебе и '
@@ -648,7 +670,7 @@ def page_start(lang):
     <ul>{where_items}</ul>
     <h2>{esc(how)}</h2>
     <p>{esc(how_text)}</p>
-    <p><a href="{L['index']}">{esc(lab['back'])} →</a></p>
+    <p><a href="{vurl(L['index'])}">{esc(lab['back'])} →</a></p>
   </div>
 </article>"""
     title = f"{head} — {L['brand']}"
@@ -744,7 +766,9 @@ Sitemap: https://offlinenet.tech/sitemap.xml
 """
 
 def main():
-    global WORLD_SVG
+    global WORLD_SVG, ASSET_V
+    ASSET_V = asset_version()
+    open(os.path.join(ROOT, 'asset-version'), 'w', encoding='utf-8').write(ASSET_V + '\n')
     shutil.rmtree(DIST, ignore_errors=True)
     os.makedirs(os.path.join(DIST, 'posts'), exist_ok=True)
     os.makedirs(os.path.join(DIST, 'en', 'posts'), exist_ok=True)
