@@ -2,7 +2,7 @@
  * @file src/features/sessions.js
  * @role Сессии DSH: чтение журнала, список, архивные, непривязанные, авто-синхронизация тем.
  * @exports sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions,
- *          autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce, startAutoSync
+ *          autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce, applyConfiguredAreas, startAutoSync
  * @uses client, telegram, store, bindings, watchers, areas, config
  * @invariants Не создаёт тему дважды; архивные, stale и уже привязанные сессии тем не получают.
  */
@@ -10,11 +10,11 @@ const fs = require('fs');
 const path = require('path');
 const { getApi } = require('../dsh/client');
 const { tg, send } = require('../lib/telegram');
-const { state } = require('../store');
+const { state, save } = require('../store');
 const bindingModel = require('./bindings');
 const watchers = require('./watchers');
 const { topicName, areaMatches } = require('../lib/areas');
-const { GROUP_ID, WORKDIR } = require('../config');
+const { GROUP_ID, WORKDIR, AUTO_SYNC_AREAS } = require('../config');
 
 
 // Название сессии DSH лежит в её журнале событием session/title
@@ -85,7 +85,10 @@ async function archivedSessionIds() {
         }
       },
     });
-  } catch (e) { console.error('archive list:', e.message); }
+  } catch (e) {
+    // Штатное завершение: мы сами обрываем поток после кадра baseline.
+    if (e && e.message !== 'aborted') console.error('archive list:', e.message);
+  }
   return new Set(ids);
 }
 
@@ -183,8 +186,23 @@ async function autoSyncOnce({ announce = false } = {}) {
   return made;
 }
 
+// Области из конфига стека (AUTO_SYNC_AREAS) включаем один раз при старте:
+// так «из коробки» уже есть темы, но /sync auto и дальше может их выключать.
+function applyConfiguredAreas(areas = AUTO_SYNC_AREAS) {
+  const list = (areas || []).filter(Boolean);
+  if (!list.length) return 0;
+  const current = autoAreas();
+  const next = [...new Set([...current, ...list])].sort();
+  if (next.length === current.length) return 0;
+  state.autoSync = next;
+  save();
+  return next.length - current.length;
+}
+
 function startAutoSync() {
+  const added = applyConfiguredAreas();
+  if (added) console.log('autosync: области из конфига включены:', AUTO_SYNC_AREAS.join(','));
   setInterval(() => { autoSyncOnce().catch((e) => console.error('autosync:', e.message)); }, 120000);
 }
 
-module.exports = { sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce, startAutoSync };
+module.exports = { sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce, applyConfiguredAreas, startAutoSync };

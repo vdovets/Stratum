@@ -9,6 +9,8 @@ services:
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       DSH_HOME: /root/.dsh
+      # Авто-синхронизация «из коробки»: области включаются при старте.
+      AUTO_SYNC_AREAS: /workspace
     volumes:
       - /opt/stacks/tgbridge/app:/app:ro
       - /opt/stacks/tgbridge/secrets:/run/secrets:ro
