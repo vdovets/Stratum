@@ -169,6 +169,11 @@
     };
   }
 
+  function scrollTop() {
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    catch (e) { window.scrollTo(0, 0); }
+  }
+
   function pickDay(s) {
     state.month = null;
     if (!state.from || (state.from && state.to)) {
@@ -181,6 +186,7 @@
     }
     renderCalendar();
     apply(true);
+    scrollTop();
   }
 
   /* ---------- tags and search ---------- */
@@ -193,6 +199,21 @@
       state.from = state.to = state.month = null;
       apply(false);
       renderCalendar();
+      scrollTop();
+    });
+  });
+
+  document.querySelectorAll('.quick a').forEach(a => {
+    a.addEventListener('click', ev => {
+      const href = a.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || href.includes('#')) return;
+      try {
+        const u = new URL(href, location.href);
+        if (u.pathname === location.pathname && !u.hash) {
+          ev.preventDefault();
+          scrollTop();
+        }
+      } catch (e) { /* обычная ссылка */ }
     });
   });
 

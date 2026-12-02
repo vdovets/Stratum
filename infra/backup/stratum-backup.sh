@@ -6,11 +6,33 @@
 #   больших PUT). Внешнюю копию вернули на проверенный путь: tar.gz локального
 #   restic-репозитория + REST API Диска (stratum-offsite.py, хранит 7 архивов).
 #   Кеш модели whisper (~460 МБ) из бэкапа исключён — он скачивается заново.
+#   2026-12-02 — offsite-выгрузка падала по таймауту; добавлены 3 попытки и
+#   push в Kuma на любом исходе (up/down), чтобы монитор не висел «down 51h».
 set -eu
 export RESTIC_PASSWORD_FILE=/root/.restic-pass
 
 BACKUP_PATHS="/opt/stacks /srv/stratum/volume /opt/ops-runner /usr/local/bin /etc/systemd/system /root/.config/rclone"
 EXCLUDES="--exclude=/opt/stacks/stt/cache --exclude=/opt/stacks/stt/data --exclude=*.log"
+KUMA_TOKEN_FILE=/root/.kuma-push-token
+
+kuma_push() {
+  if [ -s "$KUMA_TOKEN_FILE" ]; then
+    curl -fsS -m 15 \
+      "https://status.offlinenet.io/api/push/$(cat "$KUMA_TOKEN_FILE")?status=$1&msg=$2" \
+      >/dev/null 2>&1 || true
+  fi
+}
+
+finish() {
+  rc=$?
+  if [ "$rc" -eq 0 ]; then
+    kuma_push up backup-ok
+  else
+    kuma_push down backup-failed
+  fi
+  exit "$rc"
+}
+trap finish EXIT
 
 # 1. Локальный репозиторий — быстрое восстановление на месте.
 export RESTIC_REPOSITORY=/opt/backups/restic
@@ -18,10 +40,19 @@ restic backup $BACKUP_PATHS $EXCLUDES --tag daily --pack-size 16 --quiet
 restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune --quiet
 
 # 2. Внешняя копия: архив локального репозитория уезжает на Яндекс Диск по REST API.
-python3 /usr/local/bin/stratum-offsite.py
-
-# 3. Отметка в Kuma: успешный прогон продлевает push-монитор «Бэкап restic».
-#    Если прогон не случится, Kuma сама поднимет тревогу в Telegram.
-if [ -s /root/.kuma-push-token ]; then
-  curl -fsS -m 15 "https://status.offlinenet.io/api/push/$(cat /root/.kuma-push-token)?status=up&msg=ok" >/dev/null 2>&1 || true
+#    Таймауты Диска бывают транзиентными — три попытки с паузой.
+offsite_ok=0
+attempt=1
+while [ "$attempt" -le 3 ]; do
+  if python3 /usr/local/bin/stratum-offsite.py; then
+    offsite_ok=1
+    break
+  fi
+  echo "offsite attempt $attempt failed"
+  attempt=$((attempt + 1))
+  [ "$attempt" -le 3 ] && sleep 120
+done
+if [ "$offsite_ok" -ne 1 ]; then
+  echo "offsite failed after 3 attempts"
+  exit 1
 fi
