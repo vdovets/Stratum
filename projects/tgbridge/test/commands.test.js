@@ -48,3 +48,11 @@ test('viewer не может перезапускать контейнеры', a
   const sent = calls.filter((c) => c.url.includes('/sendMessage'));
   assert.match(sent.at(-1).body.text, /только чтение/);
 });
+
+test('/web больше не команда: бот советует /help', async () => {
+  calls.length = 0;
+  await handleCommand('/web', '', 42, 0, 'owner');
+  const sent = calls.filter((c) => c.url.includes('/sendMessage'));
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].body.text, /Не знаю такую команду/);
+});

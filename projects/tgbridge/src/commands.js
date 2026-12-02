@@ -149,7 +149,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
   if (cmd === '/menu') return sendWith(chatId, threadId, '📚 Выберите раздел:', menuKeyboard());
-  if (cmd === '/link' || cmd === '/web') {
+  if (cmd === '/link') {
     // Свежая ссылка с токеном: сначала файл от обёртки, иначе логи контейнера dsh
     // с момента старта. Ссылка даёт вход в веб-интерфейс; отправляем только владельцу.
     let token = '';
