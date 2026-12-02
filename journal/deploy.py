@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Выкладка журнала на хостинг по FTP. Пароль берётся из окружения."""
-import os, sys
+import os
 from ftplib import FTP
 
 HOST = os.environ.get('FTP_HOST', 'server215.hosting.reg.ru')
@@ -9,32 +9,36 @@ PASS = os.environ['FTP_PASS']
 # Файлы, переехавшие на портал: с сайта их надо убрать.
 STALE = ('bot.html', 'resources.html', 'infra.html')
 DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dist')
+ALLOWED = ('.html', '.css', '.js', '.json', '.svg', '.xml', '.txt')
 
 
 def ensure(ftp, path):
-    try:
-        ftp.mkd(path)
-    except Exception:
-        pass
+    current = ''
+    for part in path.split('/'):
+        current = part if not current else current + '/' + part
+        try:
+            ftp.mkd(current)
+        except Exception:
+            pass
 
 
 def main():
     ftp = FTP(HOST, timeout=30)
     ftp.login(USER, PASS)
     ftp.cwd('/')
-    ensure(ftp, 'posts')
-    # Всё, что лежит в dist/ верхним уровнем: index, стили и страницы разделов.
-    for name in sorted(os.listdir(DIST)):
-        path = os.path.join(DIST, name)
-        if not os.path.isfile(path) or not name.endswith(('.html', '.css')):
-            continue
-        with open(path, 'rb') as f:
-            ftp.storbinary(f'STOR {name}', f)
-        print('uploaded', name)
-    for name in sorted(os.listdir(os.path.join(DIST, 'posts'))):
-        with open(os.path.join(DIST, 'posts', name), 'rb') as f:
-            ftp.storbinary(f'STOR posts/{name}', f)
-        print('uploaded posts/' + name)
+    for root, _dirs, files in os.walk(DIST):
+        rel = os.path.relpath(root, DIST).replace(os.sep, '/')
+        if rel == '.':
+            rel = ''
+        if rel:
+            ensure(ftp, rel)
+        for name in sorted(files):
+            if not name.endswith(ALLOWED):
+                continue
+            remote = f'{rel}/{name}' if rel else name
+            with open(os.path.join(root, name), 'rb') as f:
+                ftp.storbinary(f'STOR {remote}', f)
+            print('uploaded', remote)
     for name in STALE:
         try:
             ftp.delete(name)
