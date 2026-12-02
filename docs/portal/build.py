@@ -19,6 +19,8 @@ UI = os.path.join(REPO, 'projects', 'tgbridge', 'src', 'ui.js')
 INVENTORY = os.path.join(REPO, 'docs', 'inventory.md')
 INCIDENTS = os.path.join(REPO, 'docs', 'incidents.md')
 INCIDENTS_JSON = os.path.join(REPO, 'journal', 'incidents.json')
+RECON = [os.path.join(REPO, 'docs', 'recon', f)
+         for f in ('gaps.md', 'matrix.md', 'registry.md')]
 TEST_PLAN = os.path.join(REPO, 'journal', 'test-plan.json')
 TEST_STATUS = os.path.join(REPO, 'journal', 'test-status.json')
 TEST_FINDINGS = os.path.join(REPO, 'journal', 'test-findings.json')
@@ -142,8 +144,10 @@ NAV_TREE = [
     ('Панель', [('index.html', 'панель')]),
     ('Бот', [('bot.html', 'команды бота'), ('guide.html', 'инструкция бота'),
              ('code.html', 'код бота')]),
-    ('Тесты', [('map.html', 'карта бота'), ('journal-tests.html', 'журнал'),
-               ('journal-findings.html', 'находки')]),
+    ('Тесты', [('recon.html', 'сверка'), ('map.html', 'карта бота'),
+               ('journal-tests.html', 'журнал'), ('journal-findings.html', 'находки'),
+               ('server-tests.html', 'тесты сервера'),
+               ('security-tests.html', 'тесты безопасности')]),
     ('Сервер', [('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура'),
                 ('https://status.offlinenet.io', 'статус · Kuma'),
                 ('https://infra.offlinenet.io', 'стеки · Portainer'),
@@ -319,6 +323,22 @@ def page_incidents():
 
 
 
+def page_recon():
+    parts = []
+    for path in RECON:
+        try:
+            text = open(path, encoding='utf-8').read()
+        except OSError:
+            continue
+        text = re.sub(r'^#\s+', '## ', text, flags=re.M)
+        body_html, _ = md.render(text)
+        parts.append(body_html)
+    lead = ('<p class=lead>Сверка контура: что живёт на сервере, что записано в документации '
+            'и где они расходятся. Ничего не исправлено — только факты и доказательства. '
+            'Метод и правила — <code>docs/recon/PROMPT.md</code>, повтор — <code>docs/recon/README.md</code>.</p>')
+    return shell('Сверка', 'сверка контура · проход 1 · 2026-12-03', lead + ''.join(parts), 'recon.html')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page_index())
@@ -339,6 +359,7 @@ def main():
         journal_tests.page(plan, status, findings, shell))
     open(os.path.join(OUT, 'journal-findings.html'), 'w', encoding='utf-8').write(
         journal_tests.findings_page(findings, shell))
+    open(os.path.join(OUT, 'recon.html'), 'w', encoding='utf-8').write(page_recon())
     code_html = code_page.page(REPO, shell)
     open(os.path.join(OUT, 'code.html'), 'w', encoding='utf-8').write(code_html)
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
