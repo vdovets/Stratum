@@ -55,7 +55,7 @@ def parse_plan():
     """Вернуть [(код, заголовок, [(ID, шаги, ожидаемо)])] строго в порядке плана."""
     text = open(PLAN, encoding='utf-8').read()
     sections = []
-    pattern = re.compile(r'^## ((?:T-00)|[A-M])\. ([^\n]+)\n(.*?)(?=^## |\Z)', re.S | re.M)
+    pattern = re.compile(r'^## ((?:T-00)|[A-Z])\. ([^\n]+)\n(.*?)(?=^## |\Z)', re.S | re.M)
     for match in pattern.finditer(text):
         code, title, body = match.group(1), match.group(2).strip(), match.group(3)
         rows = []
