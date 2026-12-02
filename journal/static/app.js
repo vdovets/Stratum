@@ -8,6 +8,37 @@
   const list = document.getElementById('post-list');
   const isIndex = !!list;
 
+  /* ---------- theme: авто -> светлая -> тёмная ---------- */
+  const THEME_KEY = 'stratum-theme';
+  const THEME_ORDER = ['auto', 'light', 'dark'];
+  function storedTheme() {
+    try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; }
+  }
+  function applyTheme(mode) {
+    const root = document.documentElement;
+    if (mode === 'auto') delete root.dataset.theme;
+    else root.dataset.theme = mode;
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    const word = labels.theme || 'theme';
+    btn.textContent = mode === 'dark' ? '☾' : (mode === 'light' ? '☀' : '◐');
+    btn.title = word + ': ' + mode;
+    btn.setAttribute('aria-label', word + ': ' + mode);
+    btn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+  }
+  function initTheme() {
+    applyTheme(storedTheme());
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const idx = THEME_ORDER.indexOf(storedTheme());
+      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* приватный режим */ }
+      applyTheme(next);
+    });
+  }
+  initTheme();
+
   const pad = n => String(n).padStart(2, '0');
   const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };

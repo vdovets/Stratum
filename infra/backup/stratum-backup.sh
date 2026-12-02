@@ -34,6 +34,24 @@ finish() {
 }
 trap finish EXIT
 
+# 0. Слить WAL в основную базу. Без этого восстановление одного counter.db даёт
+#    пустую базу: все свежие данные живут в counter.db-wal (проверено 2026-12-03).
+checkpoint_sqlite() {
+  if [ -f "$1" ]; then
+    python3 - "$1" <<'PY' || echo "checkpoint skipped: $1"
+import sqlite3, sys
+try:
+    conn = sqlite3.connect(sys.argv[1], timeout=10)
+    conn.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+    conn.close()
+except Exception as exc:  # noqa: BLE001 — бэкап не должен падать из-за этого
+    print('checkpoint error:', exc)
+PY
+  fi
+}
+
+checkpoint_sqlite /opt/stacks/counter/data/counter.db
+
 # 1. Локальный репозиторий — быстрое восстановление на месте.
 export RESTIC_REPOSITORY=/opt/backups/restic
 restic backup $BACKUP_PATHS $EXCLUDES --tag daily --pack-size 16 --quiet

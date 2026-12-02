@@ -70,6 +70,8 @@ LANGS = {
         'map': '/map.html',
         'search': '/search.html',
         'series': '/series.html',
+        'tags': '/tags.html',
+        'about': '/about.html',
         'feed': '/feed.xml',
         'other': 'en',
         'brand': 'Журнал Stratum',
@@ -103,6 +105,10 @@ LANGS = {
             'citiesLead': 'Города видны только как агрегат: минимум три разных посетителя.',
             'citiesHidden': 'городов скрыто по правилу «меньше трёх»: ',
             'citiesHiddenShort': 'скрыто городов: ',
+            'tagsTitle': 'Теги', 'tagsLead': 'Все темы журнала: тег ведёт к своим записям.',
+            'theme': 'тема', 'aboutTitle': 'О проекте',
+            'digestMail': 'получать дайджест на почту', 'subscribeTitle': 'Дайджест',
+            'subscribeLead': 'Дайджест выходит по воскресеньям. Можно получать его письмом — напишите нам.',
             'seriesTitle': 'Серии', 'seriesLead': 'Циклы записей: одна тема и несколько частей по порядку.',
             'parts': 'частей', 'partOf': 'из', 'seriesIn': 'серия',
             'mapTitle': 'Карта посещений',
@@ -130,6 +136,8 @@ LANGS = {
         'map': '/en/map.html',
         'search': '/en/search.html',
         'series': '/en/series.html',
+        'tags': '/en/tags.html',
+        'about': '/en/about.html',
         'feed': '/en/feed.xml',
         'other': 'ru',
         'brand': 'Stratum Journal',
@@ -167,6 +175,10 @@ LANGS = {
             'citiesLead': 'Cities are shown as an aggregate only: at least three distinct visitors.',
             'citiesHidden': 'cities hidden by the "fewer than three" rule: ',
             'citiesHiddenShort': 'hidden cities: ',
+            'tagsTitle': 'Tags', 'tagsLead': 'Every topic in the journal: a tag leads to its posts.',
+            'theme': 'theme', 'aboutTitle': 'About',
+            'digestMail': 'get the digest by email', 'subscribeTitle': 'The digest',
+            'subscribeLead': 'The digest comes out on Sundays. You can get it by email — write to us.',
             'seriesTitle': 'Series', 'seriesLead': 'Post cycles: one topic told in parts, in order.',
             'parts': 'parts', 'partOf': 'of', 'seriesIn': 'series',
             'searchPlaceholder': 'search posts, tags, dates',
@@ -276,6 +288,7 @@ def load_posts(lang):
             'date': meta.get('date', ''),
             'tags': [t.strip() for t in meta.get('tags', '').split(',') if t.strip()],
             'summary': meta.get('summary', ''),
+            'week': meta.get('week', ''),
             'body': body,
             'url': ('/en' if lang == 'en' else '') + '/posts/' + slug + '.html',
         })
@@ -479,7 +492,9 @@ def tag_links(lang, posts):
             counts[tag] += 1
     out = []
     for tag, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
-        href = vurl(f"{LANGS[lang]['index']}?tag={quote(tag)}")
+        slug = TAG_BY_NAME[lang].get(tag)
+        href = vurl(tag_url(lang, slug)) if slug else vurl(
+            f"{LANGS[lang]['index']}?tag={quote(tag)}")
         out.append(f'<a class="tag" data-tag="{esc(tag)}" href="{href}">'
                    f'#{esc(tag)}<span class="n">{n}</span></a>')
     return ''.join(out)
@@ -502,7 +517,8 @@ def left_panel(lang, posts):
       <a href="{vurl(L['series'])}">{esc(lab['series'])}</a>
       <a href="{vurl('/start.html' if lang == 'ru' else '/en/start.html')}">{esc(lab['start'])}</a>
       <a href="{vurl(L['map'])}">{esc(lab['map'])}</a>
-      <a href="{vurl(L['index'] + '#about')}">{esc(lab['about'])}</a>
+      <a href="{vurl(L['about'])}">{esc(lab['about'])}</a>
+      <a href="{vurl(L['tags'])}">{esc(lab['tagsTitle'])}</a>
       <a href="https://t.me/stratum_ai">{esc(lab['channel'])}</a>
       <a href="{L['feed']}">RSS</a>
       <a href="mailto:{L['email']}">{esc(lab['email'])}</a>
@@ -627,6 +643,7 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url, og_pat
 <meta name="twitter:description" content="{esc(description)}">
 <meta name="twitter:image" content="{og_image}">
 <link rel="stylesheet" href="{vurl('/style.css')}">
+<script>try{{var t=localStorage.getItem('stratum-theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 </head>
 <body>
 <div class="site">
@@ -636,6 +653,8 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url, og_pat
     <div class="tagline">{esc(L['tagline'])}</div>
   </div>
   <div class="head-right">
+    <button type="button" class="theme-toggle" id="theme-toggle"
+            aria-label="{esc(lab['theme'])}" title="{esc(lab['theme'])}">◐</button>
     <a class="mail" href="mailto:{L['email']}">{L['email']}</a>
     <div class="lang-switch">
       <a href="{vurl(self_url if lang == 'ru' else alt)}" class="{'active' if lang == 'ru' else ''}">
@@ -710,7 +729,8 @@ def page_post(lang, post):
         related_html = (f'<section class="related"><div class="panel-head">{esc(lab["related"])}</div>'
                         f'<ul>{links}</ul></section>')
     tags = ''.join(
-        f'<a class="tag" data-tag="{esc(t)}" href="{vurl(L["index"] + "?tag=" + quote(t))}">#{esc(t)}</a>'
+        f'<a class="tag" data-tag="{esc(t)}" '
+        f'href="{vurl(tag_url(lang, TAG_BY_NAME[lang].get(t, tag_slug(t))))}">#{esc(t)}</a>'
         for t in post['tags'])
     nav = []
     if newer:
@@ -755,6 +775,11 @@ def page_post(lang, post):
         series_nav = (f'<nav class="post-nav series-nav" aria-label="{esc(lab["seriesIn"])}">'
                       f'{"".join(links)}</nav>')
 
+    digest_note = ''
+    if post.get('week'):
+        digest_note = (f'<div class="digest-note">{esc(lab["subscribeLead"])} '
+                       f'<a href="mailto:{L["email"]}?subject={quote(lab["digestMail"])}">'
+                       f'{esc(lab["digestMail"])}</a></div>')
     body = f"""
 <article class="post">
   <div class="post-head">
@@ -763,6 +788,7 @@ def page_post(lang, post):
     <div class="tags">{tags}{series_chip}</div>
   </div>
   <div class="post-body">{md_to_html(post['body'])}</div>
+  {digest_note}
   <div class="post-actions"><button type="button" class="share" data-url="{BASE + post['url']}" data-title="{esc(post['title'])}" data-copied="{esc(lab['copied'])}">{esc(lab['share'])}</button></div>
   {related_html}{series_nav}
   <div class="post-nav">{''.join(nav)}</div>
@@ -932,6 +958,146 @@ def page_series(lang, series):
                  series_index_url(lang, series['slug']))
 
 
+
+# ---------- tags ----------
+
+TRANSLIT = {
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh',
+    'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o',
+    'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts',
+    'ч': 'ch', 'ш': 'sh', 'щ': 'sch', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e',
+    'ю': 'yu', 'я': 'ya',
+}
+
+
+def tag_slug(tag):
+    """Тег -> адрес. Кириллицу транслитерируем, чтобы ссылки были читаемыми."""
+    out = ''.join(TRANSLIT.get(ch, ch) for ch in tag.lower())
+    out = re.sub(r'[^a-z0-9]+', '-', out).strip('-')
+    return out or 'tag'
+
+
+def tag_registry(lang):
+    """{slug: {'tag': tag, 'posts': [...]}} — без коллизий, по числу записей."""
+    grouped = {}
+    for post in POSTS[lang]:
+        for tag in post['tags']:
+            grouped.setdefault(tag, []).append(post)
+    reg, used = {}, {}
+    for tag in sorted(grouped, key=lambda t: (-len(grouped[t]), t)):
+        base = slug = tag_slug(tag)
+        n = 2
+        while slug in used and used[slug] != tag:
+            slug = f'{base}-{n}'
+            n += 1
+        used[slug] = tag
+        reg[slug] = {'tag': tag, 'posts': grouped[tag]}
+    return reg
+
+
+TAGS = {lang: tag_registry(lang) for lang in ('ru', 'en')}
+TAG_BY_NAME = {lang: {e['tag']: slug for slug, e in TAGS[lang].items()} for lang in TAGS}
+
+
+def tag_url(lang, slug):
+    return ('/en' if lang == 'en' else '') + '/tags/' + slug + '.html'
+
+
+def page_tags_index(lang):
+    L = LANGS[lang]
+    lab = L['labels']
+    items = []
+    for slug, entry in TAGS[lang].items():
+        items.append(
+            f'<li><a class="tag" href="{vurl(tag_url(lang, slug))}">#{esc(entry["tag"])}'
+            f'<span class="n">{len(entry["posts"])}</span></a></li>')
+    body = f"""
+<h1 class="page-title">{esc(lab['tagsTitle'])}</h1>
+<p class="lead">{esc(lab['tagsLead'])}</p>
+<div class="tags tags-page">{''.join(items)}</div>"""
+    title = f"{lab['tagsTitle']} — {L['brand']}"
+    return shell(lang, 'tags', title, lab['tagsLead'], body, '/en/tags.html' if lang == 'ru' else '/tags.html',
+                 POSTS[lang], '/tags.html' if lang == 'ru' else '/en/tags.html')
+
+
+def page_tag(lang, slug):
+    L = LANGS[lang]
+    lab = L['labels']
+    entry = TAGS[lang][slug]
+    posts = entry['posts']
+    items = []
+    for post in posts:
+        items.append(f"""<li data-slug="{esc(post['slug'])}">
+  <div class="post-date">{fmt_date(post['date'])}</div>
+  <h2 class="post-title"><a href="{vurl(post['url'])}">{esc(post['title'])}</a></h2>
+  <p class="post-summary">{esc(post['summary'])}</p>
+</li>""")
+    if lang == 'ru':
+        post_count = f"{len(posts)} {ru_plural(len(posts), 'запись', 'записи', 'записей')}"
+    else:
+        post_count = f"{len(posts)} post" + ('' if len(posts) == 1 else 's')
+    body = f"""
+<h1 class="page-title">#{esc(entry['tag'])}</h1>
+<p class="lead">{post_count} · <a href="{vurl(L['index'] + '?tag=' + quote(entry['tag']))}">{esc(lab['all'])}</a></p>
+<ul id="post-list" class="tag-posts">{''.join(items)}</ul>"""
+    title = f"#{entry['tag']} — {L['brand']}"
+    other = TAGS[L['other']].get(slug)
+    alt = tag_url(L['other'], slug) if other else LANGS[L['other']]['index'] + 'tags.html'
+    self_url = tag_url(lang, slug)
+    return shell(lang, 'tag', title, f"{lab['tagsTitle']}: {entry['tag']}", body, alt, posts, self_url)
+
+
+def page_about(lang):
+    L = LANGS[lang]
+    lab = L['labels']
+    if lang == 'ru':
+        head = 'Как всё устроено'
+        items = [
+            'журнал — записи о том, что построено, с числами и граблями;',
+            'карта посещений — агрегаты своего счётчика, без cookie и досье;',
+            'серии — истории по частям, читаются по порядку;',
+            'поиск — по всем записям, без внешних сервисов;',
+            'статус — публичные числа Kuma, без внутренних адресов.',
+        ]
+        tail = ('Проект делает владелец вместе с агентом; агент пишет, собирает и '
+                'проверяет сам. Почта для связи — в шапке, канал — в навигации.')
+        sub = ('Дайджест выходит по воскресеньям. Хотите получать его письмом — '
+               'напишите, добавим в список.')
+    else:
+        head = 'How it works'
+        items = [
+            'a journal of what was built, with numbers and rough edges;',
+            'a visitor map from our own counter — no cookies, no dossier;',
+            'series — stories in parts, read in order;',
+            'search over every post, with no third-party services;',
+            'status — public Kuma numbers, without internal addresses.',
+        ]
+        tail = ('The project is run by the owner together with an agent; the agent writes, '
+                'builds and tests on its own. Email is in the header, the channel in the nav.')
+        sub = ('The digest comes out on Sundays. If you want it by email, write to us and '
+               'we will add you to the list.')
+    body = f"""
+<article class="post about-page">
+  <div class="post-head">
+    <div class="post-meta">{esc(L['brand'])}</div>
+    <h1>{esc(lab['aboutTitle'])}</h1>
+  </div>
+  <div class="post-body">
+    <p>{esc(ABOUT[lang])}</p>
+    <h2>{esc(head)}</h2>
+    <ul>{''.join(f'<li>{esc(x)}</li>' for x in items)}</ul>
+    <p>{esc(tail)}</p>
+    <h2>{esc(lab['subscribeTitle'])}</h2>
+    <p>{esc(sub)} <a href="mailto:{L['email']}?subject={quote(lab['digestMail'])}">{esc(lab['digestMail'])}</a></p>
+    <p><a href="{vurl(L['index'])}">{esc(lab['back'])} →</a></p>
+  </div>
+</article>"""
+    title = f"{lab['aboutTitle']} — {L['brand']}"
+    alt = '/en/about.html' if lang == 'ru' else '/about.html'
+    return shell(lang, 'about', title, ABOUT[lang], body, alt, POSTS[lang],
+                 '/about.html' if lang == 'ru' else '/en/about.html')
+
+
 def page_map(lang):
     L = LANGS[lang]
     lab = L['labels']
@@ -1000,26 +1166,41 @@ def feed(lang):
 
 
 def sitemap():
-    urls = []
-    for lang in ('ru', 'en'):
-        L = LANGS[lang]
-        for post in POSTS[lang]:
-            urls.append((BASE + post['url'], post['date'], '0.8'))
-        urls.append((BASE + L['index'], '', '1.0'))
-        urls.append((BASE + L['map'], '', '0.6'))
-        urls.append((BASE + L['search'], '', '0.5'))
-        urls.append((BASE + L['series'], '', '0.5'))
-        for s_item in SERIES:
-            if series_posts(s_item, lang):
-                urls.append((BASE + series_index_url(lang, s_item['slug']), '', '0.6'))
-        urls.append((BASE + ('/start.html' if lang == 'ru' else '/en/start.html'), '', '0.9'))
+    """Карта сайта с hreflang: поисковик видит, что у страницы есть пара."""
+    units = [
+        ('/', '/en/', '', '1.0'),
+        ('/start.html', '/en/start.html', '', '0.9'),
+        ('/about.html', '/en/about.html', '', '0.7'),
+        ('/map.html', '/en/map.html', '', '0.6'),
+        ('/search.html', '/en/search.html', '', '0.5'),
+        ('/series.html', '/en/series.html', '', '0.5'),
+        ('/tags.html', '/en/tags.html', '', '0.5'),
+    ]
+    for slug in sorted(set(BY_SLUG['ru']) | set(BY_SLUG['en'])):
+        ru, en = BY_SLUG['ru'].get(slug), BY_SLUG['en'].get(slug)
+        units.append((ru['url'] if ru else '/en/posts/' + slug + '.html',
+                      en['url'] if en else '/posts/' + slug + '.html',
+                      (ru or en)['date'], '0.8'))
+    for item in SERIES:
+        if series_posts(item, 'ru') and series_posts(item, 'en'):
+            units.append((series_index_url('ru', item['slug']),
+                          series_index_url('en', item['slug']), '', '0.6'))
+    for slug in TAGS['ru']:
+        units.append((tag_url('ru', slug),
+                      tag_url('en', slug) if slug in TAGS['en'] else '/en/tags.html', '', '0.4'))
+
     rows = []
-    for loc, lastmod, priority in urls:
+    for ru_url, en_url, lastmod, priority in units:
+        alternates = (f'<xhtml:link rel="alternate" hreflang="ru" href="{esc(BASE + ru_url)}"/>'
+                      f'<xhtml:link rel="alternate" hreflang="en" href="{esc(BASE + en_url)}"/>'
+                      f'<xhtml:link rel="alternate" hreflang="x-default" href="{esc(BASE + ru_url)}"/>')
         lm = f'<lastmod>{lastmod}</lastmod>' if lastmod else ''
-        rows.append(f'<url><loc>{esc(loc)}</loc>{lm}'
-                    f'<changefreq>monthly</changefreq><priority>{priority}</priority></url>')
+        for loc in (ru_url, en_url):
+            rows.append(f'<url><loc>{esc(BASE + loc)}</loc>{lm}{alternates}'
+                        f'<changefreq>monthly</changefreq><priority>{priority}</priority></url>')
     return ('<?xml version="1.0" encoding="UTF-8"?>'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">'
             + ''.join(rows) + '</urlset>')
 
 
@@ -1038,6 +1219,8 @@ def main():
     os.makedirs(os.path.join(DIST, 'en', 'posts'), exist_ok=True)
     os.makedirs(os.path.join(DIST, 'series'), exist_ok=True)
     os.makedirs(os.path.join(DIST, 'en', 'series'), exist_ok=True)
+    os.makedirs(os.path.join(DIST, 'tags'), exist_ok=True)
+    os.makedirs(os.path.join(DIST, 'en', 'tags'), exist_ok=True)
 
     WORLD_SVG = world_svg()
     open(os.path.join(DIST, 'world.svg'), 'w', encoding='utf-8').write(WORLD_SVG)
@@ -1064,6 +1247,14 @@ def main():
     open(os.path.join(DIST, 'en', 'map.html'), 'w', encoding='utf-8').write(page_map('en'))
     open(os.path.join(DIST, 'en', 'start.html'), 'w', encoding='utf-8').write(page_start('en'))
     open(os.path.join(DIST, 'en', 'search.html'), 'w', encoding='utf-8').write(page_search('en'))
+    open(os.path.join(DIST, 'tags.html'), 'w', encoding='utf-8').write(page_tags_index('ru'))
+    open(os.path.join(DIST, 'about.html'), 'w', encoding='utf-8').write(page_about('ru'))
+    open(os.path.join(DIST, 'en', 'tags.html'), 'w', encoding='utf-8').write(page_tags_index('en'))
+    open(os.path.join(DIST, 'en', 'about.html'), 'w', encoding='utf-8').write(page_about('en'))
+    for tag_lang, tag_folder in (('ru', 'tags'), ('en', 'en/tags')):
+        for tag_slug_name in TAGS[tag_lang]:
+            open(os.path.join(DIST, tag_folder, tag_slug_name + '.html'), 'w',
+                 encoding='utf-8').write(page_tag(tag_lang, tag_slug_name))
     open(os.path.join(DIST, 'series.html'), 'w', encoding='utf-8').write(page_series_index('ru'))
     open(os.path.join(DIST, 'en', 'series.html'), 'w', encoding='utf-8').write(page_series_index('en'))
     for item in SERIES:

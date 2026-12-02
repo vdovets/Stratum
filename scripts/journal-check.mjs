@@ -320,6 +320,37 @@ async function main() {
   mark('J-55', seriesOrder && partOk && seriesHreflang && seriesInSitemap,
     `порядок ${seriesOrder}, часть ${partIndex}/${wantItems} ${partOk}, hreflang ${seriesHreflang}, sitemap ${seriesInSitemap}`);
 
+  /* Теги, «о проекте», sitemap с hreflang, блок подписки */
+  const tagsRu = await fetchText(BASE + '/tags.html');
+  const tagsEn = await fetchText(BASE + '/en/tags.html');
+  const tagSlugs = [...new Set([...tagsRu.text.matchAll(/href="\/tags\/([a-z0-9-]+)\.html/g)].map(m => m[1]))];
+  const badTags = [];
+  for (const slug of tagSlugs.slice(0, 10)) {
+    const r = await fetchText(`${BASE}/tags/${slug}.html`);
+    if (!r.ok || !r.text.includes('class="page-title"')) badTags.push(`${slug} ${r.status}`);
+  }
+  const enTagSlugs = [...new Set([...tagsEn.text.matchAll(/href="\/en\/tags\/([a-z0-9-]+)\.html/g)].map(m => m[1]))];
+  mark('J-68', tagsRu.ok && tagsEn.ok && tagSlugs.length >= 5 && enTagSlugs.length >= 5
+      && badTags.length === 0,
+    `тегов ru ${tagSlugs.length}, en ${enTagSlugs.length}, битых ${badTags.length}`);
+
+  const aboutRu = await fetchText(BASE + '/about.html');
+  const aboutEn = await fetchText(BASE + '/en/about.html');
+  const xhtmlCount = (sitemap.text.match(/xhtml:link/g) || []).length;
+  const hasPostAlternate = sitemap.text.includes('/posts/2026-12-02-project-day.html</loc>')
+    && sitemap.text.includes('hreflang="x-default"');
+  const aboutH1 = (aboutRu.text.match(/<h1[\s>]/gi) || []).length;
+  mark('J-69', sitemap.text.includes('xmlns:xhtml=') && hasPostAlternate && xhtmlCount >= 20
+      && aboutRu.ok && aboutEn.ok && aboutH1 === 1,
+    `xhtml ${xhtmlCount}, альтернативы ${hasPostAlternate}, about ${aboutRu.status}/${aboutEn.status}`);
+
+  const digestPage = await fetchText(BASE + '/posts/2026-12-03-weekly-digest.html');
+  const digestMail = digestPage.text.includes('class="digest-note"') && digestPage.text.includes('mailto:');
+  const aboutLinks = aboutRu.text.includes('/series.html') && aboutRu.text.includes('/search.html')
+    && aboutRu.text.includes('/tags.html');
+  mark('J-72', digestMail && aboutLinks && aboutRu.text.includes('mailto:'),
+    `блок подписки ${digestMail}, ссылки «о проекте» ${aboutLinks}`);
+
   /* OG-обложки: PNG 1200×630 на каждый пост и на язык */
   async function pngSize(url) {
     try {
@@ -597,6 +628,48 @@ async function main() {
         mark('J-56', false, 'нет series.json');
       }
 
+      // Кнопка темы: авто -> светлая -> тёмная, выбор запоминается
+      const th = await browser.newPage({ viewport: { width: 1440, height: 900 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+      await th.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await th.waitForTimeout(500);
+      const themeStart = await th.evaluate(() => ({
+        btn: !!document.getElementById('theme-toggle'),
+        theme: document.documentElement.dataset.theme || 'auto',
+      }));
+      await th.click('#theme-toggle');
+      const themeLight = await th.evaluate(() => document.documentElement.dataset.theme || 'auto');
+      await th.click('#theme-toggle');
+      const themeDark = await th.evaluate(() => ({
+        theme: document.documentElement.dataset.theme || 'auto',
+        bg: getComputedStyle(document.body).backgroundColor,
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      }));
+      await th.reload({ waitUntil: 'domcontentloaded' });
+      await th.waitForTimeout(400);
+      const themePersist = await th.evaluate(() => document.documentElement.dataset.theme || 'auto');
+      await th.screenshot({ path: path.join(ARTIFACTS, 'J-70-theme-dark.png'), fullPage: false });
+      await th.close();
+      const rgb = (themeDark.bg || '').match(/\d+/g) || [];
+      const darkBg = rgb.length >= 3 && (Number(rgb[0]) + Number(rgb[1]) + Number(rgb[2])) / 3 < 80;
+      mark('J-70', themeStart.btn && themeLight === 'light' && themeDark.theme === 'dark'
+        && themePersist === 'dark' && darkBg && !themeDark.overflow,
+        `старт ${themeStart.theme}, далее ${themeLight} -> ${themeDark.theme}, после перезагрузки ${themePersist}, фон ${themeDark.bg}`);
+
+      // Страницы тегов и «о проекте» на мобильном
+      let pagesBad = [];
+      for (const path of ['/tags.html', '/about.html', '/en/tags.html', '/en/about.html']) {
+        const pg = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+        await pg.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        await pg.waitForTimeout(400);
+        const info = await pg.evaluate(() => ({
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          h1: (document.querySelectorAll('h1') || []).length,
+        }));
+        if (info.overflow || info.h1 !== 1) pagesBad.push(`${path} overflow=${info.overflow} h1=${info.h1}`);
+        await pg.close();
+      }
+      mark('J-71', pagesBad.length === 0, pagesBad.slice(0, 2).join('; ') || '4 страницы, без скролла');
+
       // Карта: страны работают, города — только агрегат (или скрыты флагом)
       const mp = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
       await mp.goto(BASE + '/map.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -676,10 +749,10 @@ async function main() {
 
       await browser.close();
     } catch (e) {
-      for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67']) skip(id, 'Playwright недоступен: ' + e.message.slice(0, 80));
+      for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67', 'J-70', 'J-71']) skip(id, 'Playwright недоступен: ' + e.message.slice(0, 80));
     }
   } else {
-    for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67']) skip(id, 'нужен запуск с --playwright');
+    for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67', 'J-70', 'J-71']) skip(id, 'нужен запуск с --playwright');
   }
   skip('J-35', 'ручная проверка в Telegram in-app');
 

@@ -19,6 +19,22 @@
         "2026-12-02-project-day",
         "2026-12-02-test-contour"
       ]
+    },
+    {
+      "slug": "the-day-it-came-together",
+      "title": {
+        "ru": "Сутки, которые собрали систему",
+        "en": "The day the system came together"
+      },
+      "lead": {
+        "ru": "Второе декабря: девять релизов бота, разделённый журнал, тестовый контур. Три записи об одном дне — в том порядке, в каком он шёл.",
+        "en": "December the second: nine bot releases, a journal split from a command centre, a test loop. Three posts about one day, in the order it happened."
+      },
+      "posts": [
+        "2026-12-02-bot-prototype",
+        "2026-12-02-project-day",
+        "2026-12-02-test-contour"
+      ]
     }
   ]
 }

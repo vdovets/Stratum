@@ -131,3 +131,14 @@ timedatectl set-timezone Europe/Moscow
 
 Только так: создать временного пользователя с паролем, сразу перевести его на ключ,
 затем пароль сменить/пользователя удалить. Пароль root не передавать никогда.
+
+## Приватные ключи агента (2026-12-03)
+
+Ключи `id_ed25519_stratum` и `id_ed25519_github` больше не лежат в рабочем томе:
+они в `/opt/stacks/dsh/secrets/ssh/` (700 root) и подключены в контейнер `dsh`
+как `/run/secrets`. В `/workspace/ops/ssh` остались симлинки на `/run/secrets/ssh/…`
+— из контейнера моста (у него свой `/run/secrets`) они не разрешаются, поэтому
+ключ ему больше не виден. Скрипты работают по прежним путям, менять их не нужно.
+
+Проверка: `docker run --rm -v /srv/stratum/volume:/workspace:ro alpine cat
+/workspace/ops/ssh/id_ed25519_stratum` → «No such file or directory».

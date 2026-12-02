@@ -12,7 +12,7 @@
 | IP | 82.23.177.216 |
 | Конфигурация | 6 vCore / 12 ГБ RAM / 160 ГБ SSD |
 | ОС | Ubuntu 26.04.1 LTS, hostname `stratum` |
-| SSH | порт 2222, только ключ, пользователь `agent` |
+| SSH | порт 2222, только ключ, пользователь `agent`; ключи агента — `/opt/stacks/dsh/secrets/ssh` (в репозитории только симлинки) |
 | Docker | 29.10.1, `proxy_net`, `live-restore` |
 
 ## Домены
