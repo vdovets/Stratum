@@ -1,0 +1,9 @@
+[Unit]
+Description=Stratum: ежемесячное обновление GeoIP
+
+[Timer]
+OnCalendar=monthly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

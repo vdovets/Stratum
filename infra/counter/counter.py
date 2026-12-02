@@ -25,6 +25,7 @@ import threading
 from array import array
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
 
 PORT = int(os.environ.get('PORT', '8080'))
 DB_PATH = os.environ.get('DB_PATH', '/data/counter.db')
@@ -55,39 +56,55 @@ def read_salt():
 
 
 def load_geo(path):
-    """DB-IP Lite country CSV: start,end,CC. Держим компактные массивы, не список строк."""
+    """DB-IP Lite country CSV: start,end,CC. IPv4 — array('I'), IPv6 — списки int."""
     if not os.path.exists(path):
         return None
-    starts, ends, codes = array('I'), array('I'), bytearray()
+    s4, e4, c4 = array('I'), array('I'), bytearray()
+    v6 = []
     with open(path, encoding='utf-8', errors='ignore') as f:
         for line in f:
             parts = line.rstrip('\n').split(',')
             if len(parts) != 3:
                 continue
             a, b, cc = parts
-            if ':' in a or ':' in b:
-                continue
+            code = cc.strip().encode()[:2].ljust(2, b'Z')
             try:
-                start = int(ipaddress.IPv4Address(a))
-                end = int(ipaddress.IPv4Address(b))
+                if ':' in a or ':' in b:
+                    start = int(ipaddress.IPv6Address(a))
+                    end = int(ipaddress.IPv6Address(b))
+                    v6.append((start, end, code))
+                else:
+                    start = int(ipaddress.IPv4Address(a))
+                    end = int(ipaddress.IPv4Address(b))
+                    s4.append(start); e4.append(end); c4.extend(code)
             except ValueError:
                 continue
-            starts.append(start)
-            ends.append(end)
-            codes += cc.strip().encode()[:2].ljust(2, b'Z')
-    if not starts:
+    v6.sort(key=lambda x: x[0])
+    s6 = [x[0] for x in v6]
+    e6 = [x[1] for x in v6]
+    c6 = bytearray()
+    for x in v6:
+        c6.extend(x[2])
+    if not s4 and not s6:
         return None
-    return starts, ends, codes
+    return {'v4': (s4, e4, c4), 'v6': (s6, e6, c6)}
 
 
 def country_of(ip):
     if _geo is None:
         return 'ZZ'
     try:
-        value = int(ipaddress.IPv4Address(ip))
+        addr = ipaddress.ip_address(ip)
     except ValueError:
         return 'ZZ'
-    starts, ends, codes = _geo
+    family = 'v4' if addr.version == 4 else 'v6'
+    data = _geo.get(family)
+    if not data:
+        return 'ZZ'
+    starts, ends, codes = data
+    if not starts:
+        return 'ZZ'
+    value = int(addr)
     i = bisect.bisect_right(starts, value) - 1
     if i >= 0 and value <= ends[i]:
         return codes[2 * i:2 * i + 2].decode('ascii', 'replace')
@@ -119,6 +136,7 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS visits_day ON visits(day);
         CREATE INDEX IF NOT EXISTS visits_visitor ON visits(visitor);
+        CREATE INDEX IF NOT EXISTS visits_ts ON visits(ts);
     ''')
     conn.commit()
     _db = conn
@@ -132,7 +150,9 @@ def stats(conn):
         'SELECT country, COUNT(*) FROM visitors GROUP BY country ORDER BY COUNT(*) DESC')}
     today_countries = {row[0]: row[1] for row in conn.execute(
         'SELECT country, COUNT(DISTINCT visitor) FROM visits WHERE day=? GROUP BY country', (day,))}
-    return {'total': total, 'today': today, 'day': day,
+    cutoff = int((datetime.now(MSK) - timedelta(minutes=5)).timestamp())
+    live = conn.execute('SELECT COUNT(DISTINCT visitor) FROM visits WHERE ts>=?', (cutoff,)).fetchone()[0]
+    return {'total': total, 'today': today, 'live': live, 'day': day,
             'countries': countries, 'today_countries': today_countries,
             'updated': datetime.now(MSK).isoformat(timespec='seconds')}
 
@@ -168,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
     def cors(self):
         self.send_header('Access-Control-Allow-Origin', ALLOWED_ORIGIN)
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Journal-Test')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
 
@@ -196,13 +216,26 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0]
         if path == '/health':
             self.send_json(200, {'ok': True, 'geo': _geo is not None,
-                                 'ranges': len(_geo[0]) if _geo else 0})
+                                 'ranges': (len(_geo['v4'][0]) + len(_geo['v6'][0])) if _geo else 0})
         elif path == '/stats':
             with _lock:
                 self.send_json(200, stats(db()))
+        elif path == '/top':
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                days = max(1, min(90, int(qs.get('days', ['30'])[0])))
+                limit = max(1, min(20, int(qs.get('limit', ['5'])[0])))
+            except ValueError:
+                days, limit = 30, 5
+            cutoff = int((datetime.now(MSK) - timedelta(days=days)).timestamp())
+            with _lock:
+                rows = db().execute(
+                    'SELECT page, COUNT(*) FROM visits WHERE ts>=? AND page LIKE "/%" '
+                    'GROUP BY page ORDER BY COUNT(*) DESC LIMIT ?', (cutoff, limit)).fetchall()
+            self.send_json(200, {'days': days, 'items': [{'page': r[0], 'count': r[1]} for r in rows]})
         elif path == '/':
             self.send_json(200, {'ok': True, 'service': 'stratum-counter',
-                                 'endpoints': ['/hit', '/stats', '/health']})
+                                 'endpoints': ['/hit', '/stats', '/top', '/health']})
         else:
             self.send_json(404, {'error': 'not found'})
 
@@ -216,6 +249,12 @@ class Handler(BaseHTTPRequestHandler):
             length = 0
         if length <= 0 or length > MAX_BODY:
             self.send_json(400, {'error': 'bad body'})
+            return
+        if self.headers.get('X-Journal-Test') == '1':
+            with _lock:
+                current = stats(db())
+            self.send_json(200, {'ok': True, 'test': True,
+                                 'total': current['total'], 'today': current['today']})
             return
         try:
             payload = json.loads(self.rfile.read(length) or b'{}')
@@ -239,7 +278,10 @@ def main():
         db().execute('DELETE FROM visits WHERE ts < ?', (cutoff,))
         db().commit()
     _geo = load_geo(GEO_PATH)
-    print('counter: geo ranges', len(_geo[0]) if _geo else 0, flush=True)
+    if _geo:
+        print('counter: geo ranges v4', len(_geo['v4'][0]), 'v6', len(_geo['v6'][0]), flush=True)
+    else:
+        print('counter: geo ranges 0', flush=True)
     server = ThreadingHTTPServer(('0.0.0.0', PORT), Handler)
     print('counter: listening on', PORT, flush=True)
     server.serve_forever()
