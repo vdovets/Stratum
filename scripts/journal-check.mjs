@@ -227,7 +227,7 @@ async function main() {
 
   const svg = await fetchText(BASE + '/world.svg');
   const isoCount = (svg.text.match(/data-iso=/g) || []).length;
-  mark('J-24', svg.ok && isoCount > 150, `${isoCount} путей`);
+  mark('J-24', svg.ok && isoCount > 150 && svg.text.includes('fill="#e9e4d9"'), `${isoCount} путей, fill ${svg.text.includes('fill="#e9e4d9"')}`);
 
   const sum = statsJson ? Object.values(statsJson.countries || {}).reduce((a, b) => a + b, 0) : -1;
   mark('J-25', statsJson && sum === statsJson.total, `сумма ${sum}, total ${statsJson && statsJson.total}`);
