@@ -83,11 +83,13 @@
 | Stub | `stratum.is` | заглушка основного домена |
 
 
-Uptime Kuma, 17 мониторов (2026-12-03): NPM, Portainer, Kuma, Dozzle, SSH (порт 2222),
-DSH (ждёт 401), Beszel, Portal (ждёт 401), Logs, Stub `stratum.is`, Telegram bot
-(`http://tgbridge:8098/health`), SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
-Бэкап restic (push), BTC dashboard, BTC collector, Counter и «Telegram-бот» — дубль
-монитора Telegram bot (id 12 и id 17, оба шлют в одни каналы; лишний свести).
+Uptime Kuma, 17 мониторов (2026-12-03), у всех есть владелец: NPM, Portainer,
+Kuma, Dozzle, SSH (порт 2222), DSH (ждёт 401), Beszel, Portal (ждёт 401), Logs,
+Stub `stratum.is`, SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
+Бэкап restic (push), BTC dashboard, BTC collector, Counter, Telegram-бот
+(`http://tgbridge:8098/health`) и тестовый мост `Telegram bot (test)`
+(`http://tgbridge-test:8098/health`, в публичную статус-страницу не входит).
+Дубль «Telegram bot» (id 12) удалён 2026-12-03; на публичной странице 16 строк.
 У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):
 алерт уходит за три недели до окончания сертификата в Telegram (личка и тема «Алерты») и на email.
 Статус-страница `status.offlinenet.io/status/stratum` — группа «Сервисы» (опубликована).

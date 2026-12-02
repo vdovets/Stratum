@@ -78,6 +78,17 @@ Kuma-API принимает только `POST /api/push` и бейджи; CRUD 
 Так 2026-11-30 включены «Certificate Expiry Notification = 21» у всех HTTP-мониторов
 и добавлен монитор `Stub stratum.is`.
 
+Повторяемые операции — скриптами (вход по логину/паролю из
+`/run/secrets/kuma-credentials`, `method=password`, те же вызовы, что у UI):
+`scripts/kuma-monitor.mjs list|add-test|delete <id> --yes` и
+`scripts/kuma-fix-legacy.sh [--apply]` для мониторов без владельца
+(`user_id IS NULL` — их не видно в UI). Подробности и журнал — `docs/kuma-monitor.md`.
+
+`error.log` в каталоге Kuma (`/opt/stacks/monitor/kuma/error.log`) растёт без ротации:
+Kuma дописывает каждую ошибку. `logrotate` на сервере не установлен; старый файл
+(44 МБ) 2026-12-03 заархивирован в `/opt/backups` и обнулён. При шторме ошибок
+проверять размер и чистить вручную, пока не решено ставить ротацию.
+
 ## Уборка контейнеров вне стеков
 
 Признак мусора — у контейнера нет метки `com.docker.compose.project`:
