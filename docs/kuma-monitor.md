@@ -114,9 +114,24 @@ Kuma открывает поток на каждую ошибку и пишет 
 - Поставить/повторить: `scripts/install-kuma-logrotate.sh --apply`.
   Откат: `sudo rm /etc/logrotate.d/kuma-error`; пакет можно оставить.
 
+## Тестовое уведомление
+
+Проверка канала (S-17):
+
+```bash
+node scripts/kuma-monitor.mjs test-notification 2   # «Telegram · тема Алерты»
+node scripts/kuma-monitor.mjs test-notification 1   # личка
+node scripts/kuma-monitor.mjs test-notification 3   # email
+```
+
+Скрипт берёт канал из Kuma (как UI), разбирает `config` (в сокете он приходит
+JSON-строкой) и шлёт `testNotification`. Сообщение реальное: приходит в канал,
+никуда не сохраняется. 2026-12-03 так проверена тема «Алерты» — доставка ок.
+
 ## Скрипты
 
-- `scripts/kuma-monitor.mjs` — `list`, `add-test`, `delete <id> --yes`;
+- `scripts/kuma-monitor.mjs` — `list`, `add-test`, `delete <id> --yes`,
+  `test-notification <id|имя>`;
   вход по логину/паролю, создаёт и удаляет мониторы тем же путём, что UI.
 - `scripts/kuma-fix-legacy.sh` — показать сирот (`user_id IS NULL`) и
   с `--apply` сделать бэкап базы и присвоить владельца.
