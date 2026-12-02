@@ -56,7 +56,9 @@ async function deploy(name, file) {
     console.log(`стек ${name}: обновлён (id ${existing.Id})`);
     return existing.Id;
   }
-  const created = await call(`/api/stacks?type=2&method=string&endpointId=${ENDPOINT}`, {
+  // Portainer 2.45: создание стека — /api/stacks/create/standalone/string.
+  // Старый /api/stacks?type=…&method=… на POST отвечает 405 (только GET).
+  const created = await call(`/api/stacks/create/standalone/string?endpointId=${ENDPOINT}`, {
     method: 'POST',
     body: JSON.stringify({ name, stackFileContent, env: [] }),
   });
