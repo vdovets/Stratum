@@ -1,0 +1,355 @@
+{
+  "updated": "2026-12-02",
+  "groups": [
+    {
+      "code": "A",
+      "title": "Доступность",
+      "tests": [
+        {
+          "id": "J-01",
+          "title": "Главная RU",
+          "steps": "GET https://offlinenet.tech/",
+          "expect": "200, text/html, заголовок журнала",
+          "mode": "auto"
+        },
+        {
+          "id": "J-02",
+          "title": "Главная EN",
+          "steps": "GET https://offlinenet.tech/en/",
+          "expect": "200, text/html, Stratum Journal",
+          "mode": "auto"
+        },
+        {
+          "id": "J-03",
+          "title": "Все записи RU и EN",
+          "steps": "GET каждой страницы из entries и entries/en",
+          "expect": "200 для всех; нет пустых",
+          "mode": "auto"
+        },
+        {
+          "id": "J-04",
+          "title": "Карты",
+          "steps": "GET /map.html и /en/map.html",
+          "expect": "200; в HTML есть #world и #country-table",
+          "mode": "auto"
+        },
+        {
+          "id": "J-05",
+          "title": "Ассеты",
+          "steps": "GET style.css, app.js, world.svg, countries.json",
+          "expect": "200 и правильный content-type",
+          "mode": "auto"
+        },
+        {
+          "id": "J-06",
+          "title": "Фиды и служебное",
+          "steps": "GET feed.xml, en/feed.xml, sitemap.xml, robots.txt",
+          "expect": "200; robots содержит sitemap",
+          "mode": "auto"
+        },
+        {
+          "id": "J-07",
+          "title": "Счётчик жив",
+          "steps": "GET counter.offlinenet.io/health",
+          "expect": "200, ok:true, geo:true",
+          "mode": "auto"
+        },
+        {
+          "id": "J-08",
+          "title": "Счётчик отвечает",
+          "steps": "GET counter.offlinenet.io/stats",
+          "expect": "200, JSON с total и today",
+          "mode": "auto"
+        }
+      ]
+    },
+    {
+      "code": "B",
+      "title": "Контент и SEO",
+      "tests": [
+        {
+          "id": "J-09",
+          "title": "Заголовок и описание",
+          "steps": "Разобрать / и /en/",
+          "expect": "непустые title и meta description",
+          "mode": "auto"
+        },
+        {
+          "id": "J-10",
+          "title": "Canonical и OG",
+          "steps": "Разобрать head",
+          "expect": "canonical, og:title, og:description, og:url",
+          "mode": "auto"
+        },
+        {
+          "id": "J-11",
+          "title": "Hreflang и язык",
+          "steps": "Разобрать head",
+          "expect": "hreflang ru/en/x-default; html lang",
+          "mode": "auto"
+        },
+        {
+          "id": "J-12",
+          "title": "Один H1",
+          "steps": "Посчитать h1 на странице поста",
+          "expect": "ровно один h1",
+          "mode": "auto"
+        },
+        {
+          "id": "J-13",
+          "title": "Внутренние ссылки",
+          "steps": "Собрать href на / и /en/, проверить GET",
+          "expect": "все 200, без 404",
+          "mode": "auto"
+        },
+        {
+          "id": "J-14",
+          "title": "Sitemap",
+          "steps": "Разобрать sitemap.xml, GET каждого loc",
+          "expect": "все URL 200",
+          "mode": "auto"
+        },
+        {
+          "id": "J-15",
+          "title": "RSS",
+          "steps": "Разобрать feed.xml и en/feed.xml",
+          "expect": "rss/channel/item, ссылки на записи",
+          "mode": "auto"
+        },
+        {
+          "id": "J-16",
+          "title": "Robots",
+          "steps": "GET robots.txt",
+          "expect": "Allow: / и Sitemap",
+          "mode": "auto"
+        },
+        {
+          "id": "J-41",
+          "title": "Стартовая страница",
+          "steps": "GET /start.html и /en/start.html",
+          "expect": "200, один H1, ссылки на записи",
+          "mode": "auto"
+        }
+      ]
+    },
+    {
+      "code": "C",
+      "title": "Двуязычие",
+      "tests": [
+        {
+          "id": "J-17",
+          "title": "Пары записей",
+          "steps": "Сверить entries и entries/en",
+          "expect": "одинаковые слаги и даты",
+          "mode": "auto"
+        },
+        {
+          "id": "J-18",
+          "title": "Переключатель языка",
+          "steps": "На посте RU найти ссылку /en/posts/<slug>",
+          "expect": "ведёт на тот же слаг",
+          "mode": "auto"
+        },
+        {
+          "id": "J-19",
+          "title": "EN-лента",
+          "steps": "Разобрать /en/",
+          "expect": "7 постов, непустые заголовки",
+          "mode": "auto"
+        },
+        {
+          "id": "J-20",
+          "title": "Язык данных календаря",
+          "steps": "Проверить JOURNAL.lang и месяцы",
+          "expect": "lang=en на /en/, 12 месяцев",
+          "mode": "auto"
+        }
+      ]
+    },
+    {
+      "code": "D",
+      "title": "Счётчик и карта",
+      "tests": [
+        {
+          "id": "J-21",
+          "title": "CORS preflight",
+          "steps": "OPTIONS /hit с Origin журнала",
+          "expect": "204 и access-control-allow-origin",
+          "mode": "auto"
+        },
+        {
+          "id": "J-22",
+          "title": "Бот не считается",
+          "steps": "POST /hit с UA curl до и после",
+          "expect": "total не меняется",
+          "mode": "auto"
+        },
+        {
+          "id": "J-23",
+          "title": "Страны",
+          "steps": "GET countries.json",
+          "expect": "100+ стран, x/y в 0..100",
+          "mode": "auto"
+        },
+        {
+          "id": "J-24",
+          "title": "Карта",
+          "steps": "GET world.svg",
+          "expect": "path data-iso, 150+ стран",
+          "mode": "auto"
+        },
+        {
+          "id": "J-25",
+          "title": "Суммы сходятся",
+          "steps": "Сверить stats.total и сумму по странам",
+          "expect": "равны (кроме ZZ)",
+          "mode": "auto"
+        },
+        {
+          "id": "J-42",
+          "title": "Живые читатели",
+          "steps": "GET counter/stats",
+          "expect": "live — число",
+          "mode": "auto"
+        },
+        {
+          "id": "J-43",
+          "title": "Популярное",
+          "steps": "GET counter/top?days=30",
+          "expect": "items — массив страниц",
+          "mode": "auto"
+        }
+      ]
+    },
+    {
+      "code": "E",
+      "title": "Безопасность и приватность",
+      "tests": [
+        {
+          "id": "J-26",
+          "title": "HTTPS и HSTS",
+          "steps": "GET / по https",
+          "expect": "200 и strict-transport-security",
+          "mode": "auto"
+        },
+        {
+          "id": "J-27",
+          "title": "Без внутренних адресов",
+          "steps": "Поиск core/agents/infra/logs в публичном HTML",
+          "expect": "нет; counter.offlinenet.io разрешён",
+          "mode": "auto"
+        },
+        {
+          "id": "J-28",
+          "title": "Без секретов",
+          "steps": "Поиск PRIVATE KEY, TELEGRAM_BOT_TOKEN, FTP_PASS",
+          "expect": "нет",
+          "mode": "auto"
+        },
+        {
+          "id": "J-29",
+          "title": "Портал закрыт",
+          "steps": "GET core.offlinenet.io/incidents.html без логина",
+          "expect": "401",
+          "mode": "auto"
+        },
+        {
+          "id": "J-30",
+          "title": "404",
+          "steps": "GET /no-such-page",
+          "expect": "404, не 200",
+          "mode": "auto"
+        }
+      ]
+    },
+    {
+      "code": "F",
+      "title": "Визуальный и мобильный",
+      "tests": [
+        {
+          "id": "J-31",
+          "title": "Десктоп 1440",
+          "steps": "Playwright, скриншот / и поста",
+          "expect": "3 колонки, нет горизонтального скролла, карта не чёрная",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-32",
+          "title": "Планшет 1024",
+          "steps": "Playwright, / и /en/",
+          "expect": "2 колонки, правая панель ниже, без наложений",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-33",
+          "title": "Мобильный 390",
+          "steps": "Playwright, /, пост, /map.html",
+          "expect": "1 колонка, календарь и карта читаемы, нет скролла вбок",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-34",
+          "title": "Консоль и запросы",
+          "steps": "Playwright, собрать console.error и requestfailed",
+          "expect": "0 ошибок",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-35",
+          "title": "Telegram in-app",
+          "steps": "Открыть ссылку в webview 390px",
+          "expect": "как J-33, без обрезанных ссылок",
+          "mode": "manual"
+        },
+        {
+          "id": "J-44",
+          "title": "Тёмная тема",
+          "steps": "Playwright colorScheme=dark, / и пост",
+          "expect": "нет горизонтального скролла и ошибок консоли",
+          "mode": "playwright"
+        }
+      ]
+    },
+    {
+      "code": "G",
+      "title": "Редакция",
+      "tests": [
+        {
+          "id": "J-36",
+          "title": "Журнал выпусков",
+          "steps": "Проверить journal/editorial-log.md",
+          "expect": "есть запись за сутки",
+          "mode": "auto"
+        },
+        {
+          "id": "J-37",
+          "title": "Не больше 4 постов",
+          "steps": "Посчитать записи за сегодня",
+          "expect": "<= 4",
+          "mode": "auto"
+        },
+        {
+          "id": "J-38",
+          "title": "Нет дублей",
+          "steps": "Сверить слаги",
+          "expect": "уникальны",
+          "mode": "auto"
+        },
+        {
+          "id": "J-39",
+          "title": "Анонс двуязычный",
+          "steps": "publish.py --dry-run",
+          "expect": "RU и EN заголовки и обе ссылки",
+          "mode": "manual"
+        },
+        {
+          "id": "J-40",
+          "title": "Счётчик после поста",
+          "steps": "Проверить stats после публикации",
+          "expect": "total не упал, today растёт",
+          "mode": "manual"
+        }
+      ]
+    }
+  ]
+}

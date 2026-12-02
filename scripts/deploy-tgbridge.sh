@@ -110,6 +110,7 @@ if [ "$NO_PORTAL" = 0 ]; then
       sudo install -m 644 /tmp/portal-out/code.html /tmp/portal-out/bot.html \
         /tmp/portal-out/guide.html /tmp/portal-out/map.html /tmp/portal-out/index.html \
         /tmp/portal-out/resources.html /tmp/portal-out/infra.html /tmp/portal-out/incidents.html \
+        /tmp/portal-out/journal-tests.html /tmp/portal-out/journal-findings.html \
         /tmp/portal-out/style.css \
         /opt/stacks/portal/html/ && \
       rm -rf /tmp/portal-out"; then
