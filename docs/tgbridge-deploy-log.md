@@ -3,6 +3,24 @@
 Короткие записи: что задеплоено, где бэкапы, чем проверить, как откатить.
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
+## 2026-12-02 — 1.6.5: /reconcile, авто-синк из конфига, тихие логи
+
+- PR #40 (`/reconcile`), #41 (таймауты follow не реконнекты), #42 (`AUTO_SYNC_AREAS`
+  + тихий `archive list`), #43 (релиз 1.6.5), #44 (Portainer: не терять `Env` стека).
+  Ветки влиты в `main`, тег `tgbridge-v1.6.5`.
+- Перед деплоем: бэкапы `/opt/stacks/tgbridge/data/state.json.bak-20261202-221120`,
+  `secrets/bridge.env.bak-20261202-221120`; в `bridge.env` (600) добавлен
+  `AUTO_SYNC_AREAS=/workspace` — седьмой ключ, остальные не тронуты.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-02 22:11 UTC (23:11 CET, 01:11 МСК 3 декабря),
+  бэкап приложения `app.bak-20261202-221125`, 30 js-файлов, контейнер перезапущен.
+- Проверки: `/health` → `ok:true`, `version 1.6.5`, `mirror.delivered 1`,
+  `reconnects 0`, `stale 0`; меню — **53 команды**; `reconcile: проверено 14,
+  active 14, stale 0`; в `state.json` `autoSync: ["/workspace"]`;
+  за 2 минуты после рестарта в логах нет `archive list` и `таймаут потока`.
+- Откат: код — `/opt/stacks/tgbridge/app.bak-20261202-221125`, состояние —
+  `data/state.json.bak-20261202-221120`, конфиг — `secrets/bridge.env.bak-20261202-221120`;
+  затем Portainer → `tgbridge` → Restart. Версия на проде до отката — 1.6.4.
+
 ## 2026-12-02 — портал: «Тесты сервера» и «Тесты безопасности»
 
 - Ветка `feat/portal-tests`, PR #34: `docs/portal/checks_page.py` (общий генератор),

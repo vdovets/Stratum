@@ -99,18 +99,16 @@
 монитора получили владельца, ротация `error.log` автоматизирована.
 **1.6.5 в `main`:** `/reconcile`, авто-синхронизация из конфига стека
 (`AUTO_SYNC_AREAS`), таймауты follow не считаются реконнектами, тихий
-`archive list: aborted`. Деплой — после «да» владельца.
+`archive list: aborted`. Задеплоено 2026-12-02 22:11 UTC, тег `tgbridge-v1.6.5`.
 Подробности — `infra/tgbridge-test/README.md`, `docs/kuma-monitor.md`,
 `docs/server-test-plan.md`, `docs/security-test-plan.md`,
 `docs/tgbridge-deploy-log.md`.
 
 В работе / открыто:
 
-1. **Деплой 1.6.5** — после «да»: бэкап, рестарт `tgbridge`, проверки
-   `/health`, `/reconcile`, `/metrics`, запись в deploy-log и тег.
-2. **L4. E2E** — аккаунт `@vdovets_test` уже допущен в тестовый стек;
+1. **L4. E2E** — аккаунт `@vdovets_test` уже допущен в тестовый стек;
    ждём `api_id`/`api_hash` (Telegram откладывает создание приложения),
    дальше Telethon, сценарии плана, ночной прогон.
-3. **Прогон L5** — остались S-12 (Beszel), S-16 (логи), S-17 (тестовый алерт)
+2. **Прогон L5** — остались S-12 (Beszel), S-16 (логи), S-17 (тестовый алерт)
    и SEC-01…SEC-05, SEC-11, SEC-12, SEC-19…SEC-21: всё требует живого
    Telegram-пользователя (L4) или согласования на уведомление.
