@@ -159,6 +159,7 @@ button { font: inherit; color: inherit; }
 .tech div:first-child { border-top: 0; }
 .tech dt { color: var(--muted); font: 10.5px/1.8 ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: .4px; }
 .tech dd { margin: 0; font: 11.5px/1.8 ui-monospace, Consolas, monospace; text-align: right; }
+.tech-note { font: 10px/1.5 ui-monospace, Consolas, monospace; color: var(--faint); margin: 8px 0 0; }
 
 /* big map page */
 .map-page h1 { font-size: 30px; font-weight: normal; margin: 0 0 6px; }
@@ -256,3 +257,35 @@ footer {
 .share { padding: 8px 16px; font-size: 12px; }
 .related { border: 1px solid var(--line); background: var(--card); padding: 12px 16px; }
 .related .panel-head { margin-bottom: 6px; }
+
+/* search page */
+.page-title { font-size: 30px; font-weight: normal; margin: 0 0 6px; }
+.lead { color: var(--muted); margin: 0 0 18px; max-width: 65ch; }
+.search-hint { font: 10.5px/1.5 ui-monospace, Consolas, monospace; color: var(--faint); margin: 0 0 10px; }
+.search-count { font: 11px/1.6 ui-monospace, Consolas, monospace; color: var(--muted); margin: 0; min-height: 1.6em; }
+.search-results { list-style: none; padding: 0; margin: 0; }
+.search-results li { border-top: 1px solid var(--line); padding: 14px 0 16px; }
+.result-title { font-size: 19px; color: var(--ink); }
+.result-meta { font: 10.5px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); margin-top: 3px; }
+.result-text { margin: 6px 0 0; color: #4a4a4a; max-width: 68ch; }
+mark { background: #fbf0b6; color: inherit; padding: 0 1px; }
+@media (prefers-color-scheme: dark) {
+  .result-text { color: #b9b2a8; }
+  mark { background: #4a4122; color: var(--ink); }
+}
+
+/* series */
+.series-chip { border-style: dashed; margin-left: 4px; }
+.series-list .series-n { display: inline-block; min-width: 20px; font: 10.5px/1.4 ui-monospace, Consolas, monospace; color: var(--faint); }
+.series-nav { border-top: 1px dotted var(--line); border-bottom: 0; margin-top: 16px; padding-top: 10px; }
+.series-page .lead { margin-bottom: 18px; }
+
+/* cities aggregate */
+.cities { margin-top: 28px; }
+.cities[hidden] { display: none; }
+.cities .lead.small { font-size: 14px; margin: 0 0 10px; }
+.city-table { margin-top: 0; }
+.big-map circle.city-dot { fill: #7a5c2e; opacity: .9; }
+@media (prefers-color-scheme: dark) {
+  .big-map circle.city-dot { fill: #d8b878; }
+}

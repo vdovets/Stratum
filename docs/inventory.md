@@ -2,7 +2,7 @@
 
 > Внутренние страницы проекта — на `core.offlinenet.io` (`docs/portal-map.md`).
 
-Обновлено: 2026-11-30.
+Обновлено: 2026-12-03.
 
 ## Сервер
 
@@ -52,6 +52,7 @@
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
 | `stub` | stub | nginx:1.27-alpine | — |
 | `counter` | counter | python:3.13-slim | `/opt/stacks/counter/{app,data}` |
+| — | GeoIP счётчика | DB-IP Lite country + city | `/opt/stacks/counter/data/geoip.csv`, `geoip-city.csv` |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
 
 ## Почта
@@ -116,5 +117,9 @@ restic, репозиторий `/opt/backups/restic`, таймер `stratum-back
 хранение 7 дней / 4 недели / 6 месяцев. Пароль — вне репозитория.
 
 Офсайт: `stratum-offsite.py` упаковывает репозиторий в tar.gz и выгружает
-на Яндекс Диск в `disk:/stratum-backups/`, хранится 7 архивов.
+на Яндекс Диск в `disk:/stratum-backups/`, хранится 7 архивов. Скрипт живёт в
+репозитории (`infra/backup/stratum-offsite.py`), на сервере —
+`/usr/local/bin/stratum-offsite.py`. Ротация трогает только файлы
+`restic-*.tar.gz`; каталоги `keys`, `chat`, `archive` не удаляются никогда
+(инцидент 2026-12-02, тест `infra/backup/test_offsite.py`).
 Подробности — `docs/offsite-backup.md`.

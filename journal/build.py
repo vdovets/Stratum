@@ -29,6 +29,8 @@ ASSETS = os.path.join(ROOT, 'assets')
 STATIC = os.path.join(ROOT, 'static')
 STATUS_FILE = os.path.join(ROOT, 'status.json')
 INCIDENTS_FILE = os.path.join(ROOT, 'incidents.json')
+KUMA_FILE = os.path.join(ROOT, 'kuma.json')
+SERIES_FILE = os.path.join(ROOT, 'series.json')
 WORLD_FILE = os.path.join(ASSETS, 'world.geojson')
 START = date(2026, 11, 29)
 BASE = 'https://offlinenet.tech'
@@ -66,6 +68,8 @@ LANGS = {
         'home': '/',
         'index': '/',
         'map': '/map.html',
+        'search': '/search.html',
+        'series': '/series.html',
         'feed': '/feed.xml',
         'other': 'en',
         'brand': 'Журнал Stratum',
@@ -87,6 +91,19 @@ LANGS = {
             'projectDay': 'день проекта', 'bot': 'бот', 'agent': 'агент',
             'server': 'сервер', 'tests': 'тесты', 'releases': 'релизов',
             'backup': 'бэкап', 'incidents': 'без новых инцидентов', 'build': 'сборка', 'live': 'сейчас на сайте',
+            'services': 'сервисы', 'backupCopy': 'внешняя копия', 'counterState': 'счётчик',
+            'noData': 'нет данных', 'backupFailed': 'сбой', 'statusAt': 'статус на',
+            'counterOk': 'жив', 'downShort': 'недоступно',
+            'searchTitle': 'Поиск', 'searchLead': 'Ищем по заголовку, анонсу, тегам и тексту записей.',
+            'searchEmpty': 'ничего не найдено — попробуйте короче или другое слово',
+            'searchHint': 'клавиша / — в поиск, Esc — сброс',
+            'searchPagePlaceholder': 'слово, тег или дата', 'found': 'найдено',
+            'series': 'серии', 'seriesPart': 'часть', 'seriesAll': 'все серии',
+            'cities': 'города', 'city': 'город',
+            'citiesLead': 'Города видны только как агрегат: минимум три разных посетителя.',
+            'citiesHidden': 'городов скрыто по правилу «меньше трёх»: ',
+            'seriesTitle': 'Серии', 'seriesLead': 'Циклы записей: одна тема и несколько частей по порядку.',
+            'parts': 'частей', 'partOf': 'из', 'seriesIn': 'серия',
             'mapTitle': 'Карта посещений',
             'mapLead': ('Откуда заходят читатели. Точка — страна, размер точки — '
                         'число уникальных посетителей.'),
@@ -101,6 +118,7 @@ LANGS = {
             'projectDay': 'день проекта', 'bot': 'бот', 'agent': 'агент',
             'server': 'сервер', 'tests': 'тесты', 'releases': 'релизов',
             'backup': 'бэкап', 'incidents': 'без новых инцидентов', 'build': 'сборка', 'live': 'сейчас на сайте',
+            'services': 'сервисы', 'backupCopy': 'внешняя копия', 'counterState': 'счётчик',
         },
     },
     'en': {
@@ -109,6 +127,8 @@ LANGS = {
         'home': '/en/',
         'index': '/en/',
         'map': '/en/map.html',
+        'search': '/en/search.html',
+        'series': '/en/series.html',
         'feed': '/en/feed.xml',
         'other': 'ru',
         'brand': 'Stratum Journal',
@@ -134,6 +154,19 @@ LANGS = {
             'back': 'all posts', 'previous': 'newer', 'next': 'older',
             'related': 'read also', 'share': 'share', 'copied': 'link copied', 'start': 'start here',
             'live': 'on site now',
+            'services': 'services', 'backupCopy': 'offsite copy', 'counterState': 'counter',
+            'noData': 'no data', 'backupFailed': 'failed', 'statusAt': 'status at',
+            'counterOk': 'alive', 'downShort': 'down',
+            'searchTitle': 'Search', 'searchLead': 'Search titles, summaries, tags and full text.',
+            'searchEmpty': 'nothing found — try a shorter or different query',
+            'searchHint': 'press / to search, Esc to clear',
+            'searchPagePlaceholder': 'word, tag or date', 'found': 'found',
+            'series': 'series', 'seriesPart': 'part', 'seriesAll': 'all series',
+            'cities': 'cities', 'city': 'city',
+            'citiesLead': 'Cities are shown as an aggregate only: at least three distinct visitors.',
+            'citiesHidden': 'cities hidden by the "fewer than three" rule: ',
+            'seriesTitle': 'Series', 'seriesLead': 'Post cycles: one topic told in parts, in order.',
+            'parts': 'parts', 'partOf': 'of', 'seriesIn': 'series',
             'searchPlaceholder': 'search posts, tags, dates',
             'footer': 'Stratum · we write what we built',
             'langName': 'eng',
@@ -142,6 +175,7 @@ LANGS = {
             'projectDay': 'project day', 'bot': 'bot', 'agent': 'agent',
             'server': 'server', 'tests': 'tests', 'releases': 'releases',
             'backup': 'backup', 'incidents': 'no new incidents', 'build': 'build', 'live': 'on site now',
+            'services': 'services', 'backupCopy': 'offsite copy', 'counterState': 'counter',
         },
     },
 }
@@ -157,6 +191,8 @@ def load_json(path, default):
 
 STATUS = load_json(STATUS_FILE, {})
 INCIDENTS = load_json(INCIDENTS_FILE, {})
+KUMA = load_json(KUMA_FILE, {})
+SERIES = load_json(SERIES_FILE, {'series': []}).get('series') or []
 WORLD_SVG = ''
 if not STATUS.get('day'):
     STATUS['day'] = (date.today() - START).days + 1
@@ -187,6 +223,8 @@ def md_to_html(md):
     out = []
     for block in re.split(r'\n\s*\n', md.strip()):
         b = html.escape(block)
+        b = re.sub(r'\[([^\]]+)\]\((https?://[^)\s]+|/[^)\s]*)\)',
+                   r'<a href="\2">\1</a>', b)
         b = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', b)
         b = re.sub(r'`(.+?)`', r'<code>\1</code>', b)
         if b.startswith('## '):
@@ -245,6 +283,24 @@ def load_posts(lang):
 
 POSTS = {'ru': load_posts('ru'), 'en': load_posts('en')}
 BY_SLUG = {lang: {p['slug']: p for p in POSTS[lang]} for lang in POSTS}
+
+
+def series_text(series, key, lang):
+    value = series.get(key) or {}
+    if isinstance(value, str):
+        return value
+    return value.get(lang) or value.get('ru') or ''
+
+
+def series_posts(series, lang):
+    """Записи серии в заданном порядке — только существующие в этом языке."""
+    by = BY_SLUG[lang]
+    return [by[slug] for slug in (series.get('posts') or []) if slug in by]
+
+
+def series_index_url(lang, slug=''):
+    base = '/en' if lang == 'en' else ''
+    return f"{base}/series/{slug}.html" if slug else f'{base}/series.html'
 
 
 def load_world():
@@ -377,6 +433,41 @@ def fmt_build(value):
         return ''
 
 
+def human_services(snap, lang):
+    """Сколько сервисов в норме по публичному статусу — без имён и адресов."""
+    if not isinstance(snap, dict) or not snap.get('available'):
+        return ''
+    services = snap.get('services') or {}
+    total = int(services.get('total') or 0)
+    if total <= 0:
+        return ''
+    up = int(services.get('up') or 0)
+    down = int(services.get('down') or 0)
+    if down <= 0:
+        return f'{up}/{total}'
+    return f'{up}/{total} · {down} ' + ('недоступно' if lang == 'ru' else 'down')
+
+
+def human_backup_copy(snap, lang):
+    """Возраст последней успешной внешней копии; «сбой», если монитор красный.
+
+    Пока монитор в состоянии «ждёт» (pending), успешной выгрузки не было —
+    показываем «нет данных», а не зелёное.
+    """
+    if not isinstance(snap, dict) or not snap.get('available'):
+        return ''
+    backup = snap.get('backup') or {}
+    state = backup.get('state')
+    if state == 'down':
+        return 'сбой' if lang == 'ru' else 'failed'
+    if state != 'up':
+        return ''
+    age = backup.get('age_sec')
+    if isinstance(age, int) and age >= 0:
+        return human_backup(age, lang)
+    return 'меньше часа назад' if lang == 'ru' else 'less than an hour ago'
+
+
 # ---------- panels ----------
 
 def tag_links(lang, posts):
@@ -405,6 +496,8 @@ def left_panel(lang, posts):
     <div class="panel-head">{esc(lab['navigation'])}</div>
     <nav class="quick">
       <a href="{vurl(L['index'])}">{esc(lab['all'])}</a>
+      <a href="{vurl(L['search'])}">{esc(lab['search'])}</a>
+      <a href="{vurl(L['series'])}">{esc(lab['series'])}</a>
       <a href="{vurl('/start.html' if lang == 'ru' else '/en/start.html')}">{esc(lab['start'])}</a>
       <a href="{vurl(L['map'])}">{esc(lab['map'])}</a>
       <a href="{vurl(L['index'] + '#about')}">{esc(lab['about'])}</a>
@@ -430,6 +523,11 @@ def right_panel(lang):
         if value not in (None, ''):
             rows.append(f'<div><dt>{esc(tech[key])}</dt><dd>{esc(value)}</dd></div>')
 
+    def live_row(key, value, row_id):
+        """Строка, которая есть всегда: пустое значение — «нет данных», не дырка."""
+        text = value if value not in (None, '') else lab['noData']
+        rows.append(f'<div><dt>{esc(tech[key])}</dt><dd id="{row_id}">{esc(text)}</dd></div>')
+
     row('projectDay', STATUS.get('day'))
     row('bot', STATUS.get('bot'))
     row('agent', STATUS.get('agent'))
@@ -437,10 +535,16 @@ def right_panel(lang):
         row('server', human_uptime(STATUS['uptime_sec'], lang))
     row('tests', STATUS.get('tests'))
     row('releases', STATUS.get('releases'))
-    row('backup', human_backup(STATUS.get('backup_age_sec'), lang))
+    live_row('backup', human_backup(STATUS.get('backup_age_sec'), lang), 'status-backup-local')
+    live_row('backupCopy', human_backup_copy(KUMA, lang), 'status-backup-copy')
     row('incidents', human_incidents(STATUS.get('incident_free_days'), lang))
+    live_row('services', human_services(KUMA, lang), 'status-services')
     rows.append(f'<div><dt>{esc(lab["live"])}</dt><dd id="visits-live">—</dd></div>')
+    rows.append(f'<div><dt>{esc(tech["counterState"])}</dt><dd id="counter-state">—</dd></div>')
     row('build', fmt_build(STATUS.get('generated_at')))
+
+    note = (f"{lab['statusAt']} {fmt_build(KUMA.get('generated_at'))}"
+            if KUMA.get('available') else lab['noData'])
 
     return f"""
 <aside class="right">
@@ -455,18 +559,25 @@ def right_panel(lang):
   </section>
   <section class="panel">
     <div class="panel-head">{esc(lab['tech'])}</div>
-    <dl class="tech">{''.join(rows)}</dl>
+    <dl class="tech" data-status-source="kuma-public">{''.join(rows)}</dl>
+    <p class="tech-note" id="status-note">{esc(note)}</p>
   </section>
 </aside>"""
 
 
 # ---------- pages ----------
 
-def shell(lang, page, title, description, body, alt_url, posts, self_url):
+def shell(lang, page, title, description, body, alt_url, posts, self_url, og_path=None):
     L = LANGS[lang]
     lab = L['labels']
     other = LANGS[L['other']]
     alt = alt_url or other['index']
+    if og_path:
+        og_hash = hashlib.md5(f'{lang}|{title}|{og_path}'.encode('utf-8')).hexdigest()[:8]
+    else:
+        og_path = f'/og/{lang}/default.png'
+        og_hash = ASSET_V
+    og_image = f'{BASE}{og_path}?v={og_hash}'
     journal = {
         'lang': lang,
         'page': page,
@@ -474,6 +585,8 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url):
         'asset': ASSET_V,
         'counter': 'https://counter.offlinenet.io',
         'countries': vurl('/countries.json'),
+        'status': vurl('/status-kuma.json'),
+        'searchIndex': vurl(f'/search-index-{lang}.json'),
         'months': L['months'],
         'weekdays': L['weekdays'],
         'labels': lab,
@@ -503,6 +616,14 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url):
 <meta property="og:type" content="{'article' if page == 'post' else 'website'}">
 <meta property="og:url" content="{BASE + self_url}">
 <meta property="og:locale" content="{'ru_RU' if lang == 'ru' else 'en_GB'}">
+<meta property="og:image" content="{og_image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(title)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{og_image}">
 <link rel="stylesheet" href="{vurl('/style.css')}">
 </head>
 <body>
@@ -598,20 +719,55 @@ def page_post(lang, post):
         nav.append(f'<span>{esc(lab["next"])}: <a href="{vurl(older["url"])}">{esc(older["title"])}</a> →</span>')
     other = BY_SLUG[L['other']].get(post['slug'])
     alt = other['url'] if other else LANGS[L['other']]['index']
+
+    series, part, sposts = None, 0, []
+    for cand_series in SERIES:
+        cand = series_posts(cand_series, lang)
+        for i, sp in enumerate(cand):
+            if sp['slug'] == post['slug']:
+                series, part, sposts = cand_series, i + 1, cand
+                break
+        if series:
+            break
+
+    series_chip = ''
+    series_nav = ''
+    if series and len(sposts) > 1:
+        s_url = series_index_url(lang, series['slug'])
+        series_chip = (f'<a class="tag series-chip" href="{vurl(s_url)}">'
+                       f'{esc(lab["seriesPart"])} {part} {esc(lab["partOf"])} {len(sposts)}'
+                       f' · {esc(series_text(series, "title", lang))}</a>')
+        links = []
+        if part > 1:
+            prev = sposts[part - 2]
+            links.append(f'<span>← {esc(lab["seriesPart"])} {part - 1}: '
+                         f'<a href="{vurl(prev["url"])}">{esc(prev["title"])}</a></span>')
+        else:
+            links.append('<span></span>')
+        if part < len(sposts):
+            nxt = sposts[part]
+            links.append(f'<span>{esc(lab["seriesPart"])} {part + 1}: '
+                         f'<a href="{vurl(nxt["url"])}">{esc(nxt["title"])}</a> →</span>')
+        else:
+            links.append('<span></span>')
+        series_nav = (f'<nav class="post-nav series-nav" aria-label="{esc(lab["seriesIn"])}">'
+                      f'{"".join(links)}</nav>')
+
     body = f"""
 <article class="post">
   <div class="post-head">
     <div class="post-meta">{fmt_date(post['date'])}</div>
     <h1>{esc(post['title'])}</h1>
-    <div class="tags">{tags}</div>
+    <div class="tags">{tags}{series_chip}</div>
   </div>
   <div class="post-body">{md_to_html(post['body'])}</div>
   <div class="post-actions"><button type="button" class="share" data-url="{BASE + post['url']}" data-title="{esc(post['title'])}" data-copied="{esc(lab['copied'])}">{esc(lab['share'])}</button></div>
-  {related_html}
+  {related_html}{series_nav}
   <div class="post-nav">{''.join(nav)}</div>
 </article>"""
     title = f"{post['title']} — {L['brand']}"
-    return shell(lang, 'post', title, post['summary'], body, alt, posts, post['url'])
+    return shell(lang, 'post', title, post['summary'], body, alt, posts, post['url'],
+                 og_path=f"/og/{lang}/{post['slug']}.png")
 
 
 
@@ -678,6 +834,102 @@ def page_start(lang):
     return shell(lang, 'start', title, intro, body, alt, posts,
                  '/start.html' if lang == 'ru' else '/en/start.html')
 
+def page_search(lang):
+    L = LANGS[lang]
+    lab = L['labels']
+    body = f"""
+<h1 class="page-title">{esc(lab['searchTitle'])}</h1>
+<p class="lead">{esc(lab['searchLead'])}</p>
+<form class="search search-page" role="search" action="{L['search']}" method="get">
+  <input id="search-page" type="search" name="q" autocomplete="off"
+         placeholder="{esc(lab['searchPagePlaceholder'])}"
+         aria-label="{esc(lab['searchTitle'])}" aria-describedby="search-hint">
+</form>
+<p class="search-hint" id="search-hint">{esc(lab['searchHint'])}</p>
+<p class="search-count" id="search-count" role="status" aria-live="polite"></p>
+<ol class="search-results" id="search-results"></ol>
+<p class="empty" id="search-empty" hidden>{esc(lab['searchEmpty'])}</p>"""
+    title = f"{lab['searchTitle']} — {L['brand']}"
+    alt = '/en/search.html' if lang == 'ru' else '/search.html'
+    return shell(lang, 'search', title, lab['searchLead'], body, alt, POSTS[lang],
+                 '/search.html' if lang == 'ru' else '/en/search.html')
+
+
+def strip_md(text):
+    """Плоский текст записи для поискового индекса: без разметки и служебного."""
+    text = re.sub(r'```[\s\S]*?```', ' ', text)
+    text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
+    text = re.sub(r'[#>*`|]+', ' ', text)
+    return re.sub(r'\s+', ' ', text).strip()
+
+
+def search_index(lang):
+    """Статический индекс поиска: только публичные записи этого языка."""
+    return [{
+        'slug': p['slug'],
+        'url': p['url'],
+        'date': p['date'],
+        'title': p['title'],
+        'summary': p['summary'],
+        'tags': p['tags'],
+        'text': strip_md(p['body'])[:6000],
+    } for p in POSTS[lang]]
+
+
+def page_series_index(lang):
+    L = LANGS[lang]
+    lab = L['labels']
+    items = []
+    for s in SERIES:
+        sposts = series_posts(s, lang)
+        if not sposts:
+            continue
+        items.append(
+            '<li><a class="result-title" href="' + vurl(series_index_url(lang, s['slug'])) + '">'
+            + esc(series_text(s, 'title', lang)) + '</a>'
+            + f'<div class="result-meta">{len(sposts)} {esc(lab["parts"])}</div>'
+            + f'<p class="result-text">{esc(series_text(s, "lead", lang))}</p></li>')
+    body = f"""
+<h1 class="page-title">{esc(lab['seriesTitle'])}</h1>
+<p class="lead">{esc(lab['seriesLead'])}</p>
+<ol class="search-results series-list">{''.join(items)}</ol>"""
+    title = f"{lab['seriesTitle']} — {L['brand']}"
+    alt = series_index_url(L['other'])
+    return shell(lang, 'series', title, lab['seriesLead'], body, alt, POSTS[lang],
+                 series_index_url(lang))
+
+
+def page_series(lang, series):
+    L = LANGS[lang]
+    lab = L['labels']
+    posts = series_posts(series, lang)
+    items = []
+    for i, p in enumerate(posts, 1):
+        items.append(
+            f'<li><span class="series-n">{i}</span>'
+            f'<a class="result-title" href="{vurl(p["url"])}">{esc(p["title"])}</a>'
+            f'<div class="result-meta">{fmt_date(p["date"])}</div>'
+            f'<p class="result-text">{esc(p["summary"])}</p></li>')
+    name = series_text(series, 'title', lang)
+    lead = series_text(series, 'lead', lang)
+    body = f"""
+<article class="post series-page">
+  <div class="post-head">
+    <div class="post-meta">{esc(lab['series'])} · {len(posts)} {esc(lab['parts'])}</div>
+    <h1>{esc(name)}</h1>
+    <p class="lead">{esc(lead)}</p>
+  </div>
+  <ol class="search-results series-list">{''.join(items)}</ol>
+  <div class="post-nav">
+    <span><a href="{vurl(series_index_url(lang))}">{esc(lab['seriesAll'])}</a></span><span></span>
+  </div>
+</article>"""
+    title = f"{name} — {L['brand']}"
+    alt = series_index_url(L['other'], series['slug'])
+    return shell(lang, 'series', title, lead, body, alt, POSTS[lang],
+                 series_index_url(lang, series['slug']))
+
+
 def page_map(lang):
     L = LANGS[lang]
     lab = L['labels']
@@ -695,6 +947,15 @@ def page_map(lang):
     <tbody></tbody>
   </table>
   <p class="attribution">IP Geolocation by <a href="https://db-ip.com">DB-IP</a>.</p>
+  <section id="cities" class="cities" hidden>
+    <div class="panel-head">{esc(lab['cities'])}</div>
+    <p class="lead small">{esc(lab['citiesLead'])}</p>
+    <table class="country-table city-table">
+      <thead><tr><th>{esc(lab['city'])}</th><th class="n">{esc(lab['visitors'])}</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="attribution" id="cities-hidden" hidden></p>
+  </section>
 </div>"""
     title = f"{lab['mapTitle']} — {L['brand']}"
     return shell(lang, 'map', title, lab['mapLead'], body, alt, POSTS[lang], L['map'])
@@ -748,6 +1009,11 @@ def sitemap():
             urls.append((BASE + post['url'], post['date'], '0.8'))
         urls.append((BASE + L['index'], '', '1.0'))
         urls.append((BASE + L['map'], '', '0.6'))
+        urls.append((BASE + L['search'], '', '0.5'))
+        urls.append((BASE + L['series'], '', '0.5'))
+        for s_item in SERIES:
+            if series_posts(s_item, lang):
+                urls.append((BASE + series_index_url(lang, s_item['slug']), '', '0.6'))
         urls.append((BASE + ('/start.html' if lang == 'ru' else '/en/start.html'), '', '0.9'))
     rows = []
     for loc, lastmod, priority in urls:
@@ -772,20 +1038,46 @@ def main():
     shutil.rmtree(DIST, ignore_errors=True)
     os.makedirs(os.path.join(DIST, 'posts'), exist_ok=True)
     os.makedirs(os.path.join(DIST, 'en', 'posts'), exist_ok=True)
+    os.makedirs(os.path.join(DIST, 'series'), exist_ok=True)
+    os.makedirs(os.path.join(DIST, 'en', 'series'), exist_ok=True)
 
     WORLD_SVG = world_svg()
     open(os.path.join(DIST, 'world.svg'), 'w', encoding='utf-8').write(WORLD_SVG)
     with open(os.path.join(DIST, 'countries.json'), 'w', encoding='utf-8') as f:
         json.dump(countries_json(), f, ensure_ascii=False, separators=(',', ':'))
+    # Публичный снимок статуса: страница перечитывает его в браузере. Внутри —
+    # только счётчики и время, без имён мониторов, адресов и токенов.
+    public_status = {
+        'generated_at': KUMA.get('generated_at'),
+        'available': bool(KUMA.get('available')),
+        'services': KUMA.get('services') or {'total': 0, 'up': 0, 'down': 0, 'pending': 0},
+        'backup': KUMA.get('backup') or {'state': 'unknown'},
+    }
+    with open(os.path.join(DIST, 'status-kuma.json'), 'w', encoding='utf-8') as f:
+        json.dump(public_status, f, ensure_ascii=False, separators=(',', ':'))
     shutil.copyfile(os.path.join(STATIC, 'style.css'), os.path.join(DIST, 'style.css'))
     shutil.copyfile(os.path.join(STATIC, 'app.js'), os.path.join(DIST, 'app.js'))
 
     open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8').write(page_index('ru'))
     open(os.path.join(DIST, 'map.html'), 'w', encoding='utf-8').write(page_map('ru'))
     open(os.path.join(DIST, 'start.html'), 'w', encoding='utf-8').write(page_start('ru'))
+    open(os.path.join(DIST, 'search.html'), 'w', encoding='utf-8').write(page_search('ru'))
     open(os.path.join(DIST, 'en', 'index.html'), 'w', encoding='utf-8').write(page_index('en'))
     open(os.path.join(DIST, 'en', 'map.html'), 'w', encoding='utf-8').write(page_map('en'))
     open(os.path.join(DIST, 'en', 'start.html'), 'w', encoding='utf-8').write(page_start('en'))
+    open(os.path.join(DIST, 'en', 'search.html'), 'w', encoding='utf-8').write(page_search('en'))
+    open(os.path.join(DIST, 'series.html'), 'w', encoding='utf-8').write(page_series_index('ru'))
+    open(os.path.join(DIST, 'en', 'series.html'), 'w', encoding='utf-8').write(page_series_index('en'))
+    for item in SERIES:
+        for s_lang, folder in (('ru', 'series'), ('en', 'en/series')):
+            if not series_posts(item, s_lang):
+                continue
+            open(os.path.join(DIST, folder, item['slug'] + '.html'), 'w', encoding='utf-8').write(
+                page_series(s_lang, item))
+
+    for lang in ('ru', 'en'):
+        with open(os.path.join(DIST, f'search-index-{lang}.json'), 'w', encoding='utf-8') as f:
+            json.dump(search_index(lang), f, ensure_ascii=False, separators=(',', ':'))
 
     for lang in ('ru', 'en'):
         folder = os.path.join(DIST, 'posts') if lang == 'ru' else os.path.join(DIST, 'en', 'posts')

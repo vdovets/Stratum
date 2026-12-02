@@ -21,6 +21,9 @@ const PLAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'journal/test-plan.json'
 const STATUS_PATH = path.join(ROOT, 'journal/test-status.json');
 const FINDINGS_PATH = path.join(ROOT, 'journal/test-findings.json');
 const ARTIFACTS = path.join(ROOT, 'journal/test-artifacts');
+const PROD = BASE === 'https://offlinenet.tech';
+// На staging абсолютные ссылки указывают в прод: проверяем тот же путь локально.
+const sameOrigin = url => (PROD || !url ? url : url.replace(/^https:\/\/offlinenet\.tech/, BASE));
 const iso = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const now = iso();
 
@@ -156,7 +159,9 @@ async function main() {
   for (const html of [home.text, en.text, post.text]) {
     for (const href of pathsOf(html)) {
       if (href.startsWith('//')) continue;
-      if (href.startsWith('/en/') || href.startsWith('/posts/') || href === '/' || href === '/en/' || href.startsWith('/map')) hrefs.add(href);
+      if (href.startsWith('/en/') || href.startsWith('/posts/') || href === '/' || href === '/en/'
+        || href.startsWith('/map') || href.startsWith('/search') || href.startsWith('/series')
+        || href.startsWith('/start')) hrefs.add(href);
     }
   }
   const broken = [];
@@ -168,8 +173,8 @@ async function main() {
 
   const locs = [...sitemap.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
   const badLocs = [];
-  for (const loc of locs.slice(0, 30)) {
-    const r = await fetchText(loc);
+  for (const loc of locs.slice(0, 40)) {
+    const r = await fetchText(sameOrigin(loc));
     if (!r.ok) badLocs.push(`${loc} ${r.status}`);
   }
   mark('J-14', locs.length >= 10 && badLocs.length === 0, `${locs.length} URL, битых ${badLocs.length}`);
@@ -236,9 +241,166 @@ async function main() {
   let topJson = null; try { topJson = JSON.parse(top.text); } catch {}
   mark('J-43', top.ok && topJson && Array.isArray(topJson.items), `items ${topJson && topJson.items && topJson.items.length}`);
 
+  /* Статус-виджет: публичный снимок Kuma (без адресов и токенов) */
+  const kuma = await fetchText(BASE + '/status-kuma.json');
+  let kumaJson = null; try { kumaJson = JSON.parse(kuma.text); } catch {}
+  const kumaAge = kumaJson && kumaJson.generated_at ? (Date.now() - Date.parse(kumaJson.generated_at)) / 1000 : -1;
+  mark('J-45', kuma.ok && kumaJson && typeof kumaJson.available === 'boolean'
+      && kumaJson.services && typeof kumaJson.services.total === 'number'
+      && kumaJson.backup && kumaAge > -3600 && kumaAge < 26 * 3600,
+    kumaJson ? `HTTP ${kuma.status}, возраст ${Math.round(kumaAge / 3600)} ч` : `HTTP ${kuma.status}`);
+
+  const ddOf = (html, id) => (html.match(new RegExp('<dd id="' + id + '">([\\s\\S]*?)</dd>')) || [])[1] || '';
+  const servicesText = ddOf(home.text, 'status-services');
+  const expectServices = kumaJson && kumaJson.services && kumaJson.services.total
+    ? `${kumaJson.services.up}/${kumaJson.services.total}` : '';
+  const widgetMarks = ['data-status-source="kuma-public"', 'status-services', 'status-backup-copy', 'status-note'];
+  const widgetBoth = [home.text, en.text].every(h => widgetMarks.every(w => h.includes(w)));
+  const servicesMatch = expectServices ? servicesText.startsWith(expectServices) : servicesText.length > 0;
+  mark('J-46', widgetBoth && servicesMatch, `RU «${servicesText}», ожидание «${expectServices}»`);
+
+  /* Поиск: страницы и статический индекс */
+  const searchRu = await fetchText(BASE + '/search.html');
+  const searchEn = await fetchText(BASE + '/en/search.html');
+  const idxRu = await fetchText(BASE + '/search-index-ru.json');
+  const idxEn = await fetchText(BASE + '/search-index-en.json');
+  let idxRuJson = null, idxEnJson = null;
+  try { idxRuJson = JSON.parse(idxRu.text); } catch {}
+  try { idxEnJson = JSON.parse(idxEn.text); } catch {}
+  const idxOk = (arr, lng) => Array.isArray(arr) && arr.length >= 5
+    && arr.every(i => i.slug && i.url && i.title && typeof i.text === 'string')
+    && arr.every(i => (lng === 'ru' ? !i.url.startsWith('/en/') : i.url.startsWith('/en/')));
+  const hasSearchMarkup = html => ['id="search-page"', 'id="search-results"', 'id="search-empty"', 'id="search-count"']
+    .every(x => html.includes(x));
+  mark('J-50', searchRu.ok && searchEn.ok && hasSearchMarkup(searchRu.text) && hasSearchMarkup(searchEn.text)
+      && idxRu.ok && idxEn.ok && idxOk(idxRuJson, 'ru') && idxOk(idxEnJson, 'en'),
+    `search ${searchRu.status}/${searchEn.status}, индексы ${idxRuJson ? idxRuJson.length : '-'}/${idxEnJson ? idxEnJson.length : '-'}`);
+
+  const searchH1 = (searchRu.text.match(/<h1[\s>]/gi) || []).length;
+  mark('J-51', searchH1 === 1 && !!canonicalOf(searchRu.text) && searchRu.text.includes('hreflang="en"')
+      && !/noindex/i.test(searchRu.text),
+    `h1=${searchH1}, canonical ${canonicalOf(searchRu.text) ? 'есть' : 'нет'}`);
+
+  /* Серии: страницы, порядок, «часть N» */
+  const seriesFile = readJson(path.join(ROOT, 'journal/series.json'), { series: [] });
+  const seriesList = Array.isArray(seriesFile.series) ? seriesFile.series : [];
+  const firstSeries = seriesList[0];
+  const seriesPages = [];
+  if (firstSeries) {
+    for (const p of ['/series.html', '/en/series.html',
+      `/series/${firstSeries.slug}.html`, `/en/series/${firstSeries.slug}.html`]) {
+      const r = await fetchText(BASE + p);
+      seriesPages.push({ p, ok: r.ok, text: r.text });
+    }
+  }
+  const wantItems = firstSeries ? (firstSeries.posts || []).length : 0;
+  const countTitles = html => (html.match(/class="result-title"/g) || []).length;
+  mark('J-54', !!firstSeries && seriesPages.every(x => x.ok && /<h1[\s>]/i.test(x.text))
+      && countTitles(seriesPages[2] ? seriesPages[2].text : '') === wantItems
+      && countTitles(seriesPages[3] ? seriesPages[3].text : '') === wantItems,
+    `страниц ${seriesPages.filter(x => x.ok).length}/4, записей `
+    + `${countTitles(seriesPages[2] ? seriesPages[2].text : '')}/${wantItems}`);
+
+  const ruSeriesHtml = seriesPages[2] ? seriesPages[2].text : '';
+  const seriesOrder = !!firstSeries && (firstSeries.posts || []).every((slug, i, arr) => {
+    const pos = ruSeriesHtml.indexOf(`/posts/${slug}.html`);
+    if (pos < 0) return false;
+    if (i === 0) return true;
+    return pos > ruSeriesHtml.indexOf(`/posts/${arr[i - 1]}.html`);
+  });
+  const partSlug = firstSeries ? (firstSeries.posts || [])[2] : '';
+  const partIndex = firstSeries ? (firstSeries.posts || []).indexOf(partSlug) + 1 : 0;
+  const partPost = partSlug ? await fetchText(`${BASE}/posts/${partSlug}.html`) : { ok: false, text: '' };
+  const partOk = !!partSlug && partPost.ok && partPost.text.includes(`часть ${partIndex} из ${wantItems}`);
+  const seriesHreflang = ['hreflang="ru"', 'hreflang="en"', 'hreflang="x-default"'].every(x => ruSeriesHtml.includes(x))
+    && canonicalOf(ruSeriesHtml).includes(`/series/${firstSeries ? firstSeries.slug : ''}.html`);
+  const seriesInSitemap = !!firstSeries && sitemap.text.includes(`/series/${firstSeries.slug}.html`);
+  mark('J-55', seriesOrder && partOk && seriesHreflang && seriesInSitemap,
+    `порядок ${seriesOrder}, часть ${partIndex}/${wantItems} ${partOk}, hreflang ${seriesHreflang}, sitemap ${seriesInSitemap}`);
+
+  /* OG-обложки: PNG 1200×630 на каждый пост и на язык */
+  async function pngSize(url) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+      if (!res.ok) return { ok: false, status: res.status };
+      const buf = Buffer.from(await res.arrayBuffer());
+      const isPng = buf.length > 24 && buf.subarray(0, 4).toString('hex') === '89504e47';
+      return {
+        ok: isPng, status: res.status,
+        w: isPng ? buf.readUInt32BE(16) : 0,
+        h: isPng ? buf.readUInt32BE(20) : 0,
+        type: res.headers.get('content-type') || '',
+      };
+    } catch (e) {
+      return { ok: false, status: 0, error: e.message };
+    }
+  }
+  const ogBad = [];
+  for (const lng of ['ru', 'en']) {
+    const slugs = lng === 'ru' ? ruSlugs : enSlugs;
+    for (const slug of slugs) {
+      const s = await pngSize(`${BASE}/og/${lng}/${slug}.png`);
+      if (!s.ok || s.w !== 1200 || s.h !== 630 || !s.type.includes('image/png')) {
+        ogBad.push(`${lng}/${slug} ${s.status} ${s.w}x${s.h} ${s.type}`);
+      }
+    }
+  }
+  const defRu = await pngSize(`${BASE}/og/ru/default.png`);
+  const defEn = await pngSize(`${BASE}/og/en/default.png`);
+  const defOk = [defRu, defEn].every(s => s.ok && s.w === 1200 && s.h === 630);
+  mark('J-59', ogBad.length === 0 && defOk,
+    ogBad.slice(0, 3).join('; ') || `${ruSlugs.length + enSlugs.length} обложек + 2 общих, 1200×630`);
+
+  const ogOf = html => meta(html, /<meta\s+property="og:image"\s+content="([^"]*)"/i);
+  const postOg = ogOf(post.text);
+  const homeOg = ogOf(home.text);
+  const twOk = [post.text, home.text, en.text].every(h => h.includes('name="twitter:card" content="summary_large_image"'));
+  const dimsOk = post.text.includes('property="og:image:width" content="1200"')
+    && post.text.includes('property="og:image:height" content="630"');
+  const ogAbs = /^https:\/\/offlinenet\.tech\/og\/(ru|en)\/[a-z0-9-]+\.png\?v=[0-9a-f]{8}$/.test(postOg)
+    && /^https:\/\/offlinenet\.tech\/og\/(ru|en)\/default\.png\?v=/.test(homeOg);
+  const ogLive = postOg ? await pngSize(sameOrigin(postOg)) : { ok: false };
+  mark('J-60', ogAbs && twOk && dimsOk && ogLive.ok && ogLive.w === 1200 && ogLive.h === 630,
+    `og:image ${ogAbs ? 'ok' : postOg}, twitter ${twOk}, размеры ${dimsOk}, url ${ogLive.status}`);
+
+  /* Города: агрегат, k-anonymity, приватность, флаг */
+  const citiesProbe = await fetchText(COUNTER + '/cities?days=30');
+  let citiesJson = null; try { citiesJson = JSON.parse(citiesProbe.text); } catch {}
+  const cityApi = citiesProbe.ok && citiesJson && typeof citiesJson.enabled === 'boolean';
+  if (!cityApi) {
+    for (const id of ['J-62', 'J-63', 'J-64']) skip(id, 'нужен деплой стека счётчика (нет /cities)');
+  } else {
+    const cityItems = Array.isArray(citiesJson.items) ? citiesJson.items : [];
+    const cityK = Number(citiesJson.k) || 0;
+    const corsCities = (citiesProbe.headers.get('access-control-allow-origin') || '').length > 0;
+    const noIdentifiers = cityItems.every(i => !('visitor' in i) && !('ip' in i) && !('visits' in i));
+    const healthCity = !!healthJson && 'city' in healthJson && 'city_stats' in healthJson && 'city_k' in healthJson;
+    const healthConsistent = healthCity && healthJson.city_k === citiesJson.k
+      && healthJson.city_stats === citiesJson.enabled;
+    mark('J-63', healthConsistent && corsCities,
+      `health city=${healthJson && healthJson.city}, city_stats=${healthJson && healthJson.city_stats}, `
+      + `/cities enabled=${citiesJson.enabled}, cors ${corsCities}`);
+    if (!citiesJson.enabled) {
+      skip('J-62', 'фича-флаг CITY_STATS выключен: города не публикуются');
+      mark('J-64', corsCities && noIdentifiers && Array.isArray(citiesJson.items),
+        `флаг выключен, ответ пустой и чистый; cors ${corsCities}`);
+    } else {
+      const kOk = cityK >= 3 && cityItems.every(i => i.n >= cityK);
+      const coordsOk = cityItems.every(i => typeof i.lat === 'number' && typeof i.lon === 'number'
+        && Math.abs(i.lat) <= 90 && Math.abs(i.lon) <= 180
+        && Math.abs(Math.round(i.lat * 1000) / 1000 - i.lat) < 1e-9
+        && Math.abs(Math.round(i.lon * 1000) / 1000 - i.lon) < 1e-9);
+      mark('J-62', kOk && coordsOk, `${cityItems.length} городов, k=${cityK}, `
+        + `скрыто ${citiesJson.hidden}, координаты ${coordsOk}`);
+      mark('J-64', corsCities && noIdentifiers, `cors ${corsCities}, без идентификаторов ${noIdentifiers}`);
+    }
+  }
+
   /* E. Безопасность */
   const hsts = (home.headers.get('strict-transport-security') || '').length > 0;
-  mark('J-26', home.ok && hsts, hsts ? 'HSTS есть' : 'HSTS нет');
+  // Staging-прогон идёт по http, HSTS там ждать неоткуда.
+  const hstsOk = BASE.startsWith('https:') ? hsts : true;
+  mark('J-26', home.ok && hstsOk, hsts ? 'HSTS есть' : (BASE.startsWith('https:') ? 'HSTS нет' : 'staging http'));
 
   const publicHtml = [home.text, en.text, post.text, map.text, enMap.text].join('\n');
   const internal = ['core.offlinenet.io', 'agents.offlinenet.io', 'infra.offlinenet.io', 'logs.offlinenet.io', '82.23.177.216'];
@@ -252,6 +414,11 @@ async function main() {
   mark('J-29', portal.status === 401, `HTTP ${portal.status}`);
   const missingPage = await fetchText(BASE + '/no-such-page-please');
   mark('J-30', missingPage.status === 404, `HTTP ${missingPage.status}`);
+
+  // Снимок статуса не должен тянуть наружу адреса, токены и имена мониторов.
+  const kumaLeak = /https?:\/\//i.test(kuma.text) || /offlinenet|82\.23\.177|token|secret/i.test(kuma.text);
+  mark('J-47', !kumaLeak && !publicHtml.includes('status.offlinenet.io'),
+    kumaLeak ? 'в снимке статуса есть адрес или токен' : 'чисто');
 
   /* F. Визуальные */
   if (WITH_PW) {
@@ -297,12 +464,156 @@ async function main() {
       await dark.close();
       mark('J-44', !darkInfo.overflow, `overflow=${darkInfo.overflow}, dark=${darkInfo.dark}`);
       mark('J-34', errors.length === 0, errors.slice(0, 4).join('; ') || '0 ошибок');
+
+      // Виджет статуса на мобильном
+      const mob = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+      await mob.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await mob.waitForTimeout(1500);
+      const mobInfo = await mob.evaluate(() => {
+        const dd = document.getElementById('status-services');
+        const r = dd ? dd.getBoundingClientRect() : null;
+        return {
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          visible: !!r && r.height > 0,
+          text: dd ? dd.textContent : '',
+        };
+      });
+      await mob.screenshot({ path: path.join(ARTIFACTS, 'J-48-status.png'), fullPage: false });
+      await mob.close();
+      mark('J-48', !mobInfo.overflow && mobInfo.visible, `overflow=${mobInfo.overflow}, «${mobInfo.text}»`);
+
+      // Снимок статуса недоступен: «нет данных», строки остаются на месте
+      const fb = await browser.newPage({ viewport: { width: 1440, height: 900 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+      await fb.route('**/status-kuma.json*', r => r.abort());
+      await fb.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await fb.waitForTimeout(1200);
+      const fbInfo = await fb.evaluate(() => {
+        const dd = document.getElementById('status-services');
+        const dl = document.querySelector('dl.tech');
+        return {
+          text: dd ? dd.textContent : '',
+          rows: dl ? dl.children.length : 0,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      await fb.screenshot({ path: path.join(ARTIFACTS, 'J-49-fallback.png'), fullPage: false });
+      await fb.close();
+      mark('J-49', fbInfo.text.trim() === 'нет данных' && fbInfo.rows >= 8 && !fbInfo.overflow,
+        `«${fbInfo.text.trim()}», строк ${fbInfo.rows}`);
+
+      // Поиск: находит/не находит, подсветка, три ширины, RU и EN
+      const searchCase = async (path, term, bad) => {
+        const out = [];
+        for (const w of [390, 1024, 1440]) {
+          const p = await browser.newPage({ viewport: { width: w, height: 900 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+          await p.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 45000 });
+          await p.waitForTimeout(400);
+          await p.fill('#search-page', term);
+          await p.waitForTimeout(500);
+          const hit = await p.evaluate(() => ({
+            n: document.querySelectorAll('#search-results li').length,
+            marks: document.querySelectorAll('#search-results mark').length,
+            count: (document.getElementById('search-count') || {}).textContent || '',
+            overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          }));
+          await p.fill('#search-page', bad);
+          await p.waitForTimeout(500);
+          const miss = await p.evaluate(() => ({
+            n: document.querySelectorAll('#search-results li').length,
+            empty: !(document.getElementById('search-empty') || {}).hidden,
+          }));
+          if (w === 390) await p.screenshot({ path: path.join(ARTIFACTS, 'J-52-search-390.png'), fullPage: false });
+          await p.close();
+          out.push(Object.assign({ w: w }, hit, { miss: miss }));
+        }
+        return out;
+      };
+      const ruSearch = await searchCase('/search.html', 'бэкап', 'неттакогослова');
+      const enSearch = await searchCase('/en/search.html', 'backup', 'zzznotfound');
+      const sOk = [ruSearch, enSearch].every(list => list.every(r =>
+        r.n > 0 && r.marks > 0 && String(r.count).length > 0 && !r.overflow && r.miss.n === 0 && r.miss.empty));
+      mark('J-52', sOk, `ru ${ruSearch.map(r => r.w + ':' + r.n + '/' + r.marks).join(' ')}; `
+        + `en ${enSearch.map(r => r.w + ':' + r.n).join(' ')}`);
+
+      // Поиск: клавиатура и доступность
+      const kb = await browser.newPage({ viewport: { width: 1024, height: 800 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+      await kb.goto(BASE + '/search.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await kb.waitForTimeout(500);
+      await kb.keyboard.press('/');
+      const focusId = await kb.evaluate(() => (document.activeElement && document.activeElement.id) || '');
+      await kb.keyboard.type('агент');
+      await kb.waitForTimeout(500);
+      const typed = await kb.evaluate(() => ({
+        n: document.querySelectorAll('#search-results li').length,
+        live: (document.getElementById('search-count') || {}).getAttribute('aria-live'),
+        label: (document.getElementById('search-page') || {}).getAttribute('aria-label'),
+      }));
+      await kb.keyboard.press('Escape');
+      await kb.waitForTimeout(300);
+      const cleared = await kb.evaluate(() => ({
+        value: (document.getElementById('search-page') || {}).value,
+        n: document.querySelectorAll('#search-results li').length,
+      }));
+      await kb.close();
+      mark('J-53', focusId === 'search-page' && typed.n > 0 && typed.live === 'polite' && !!typed.label
+        && cleared.value === '' && cleared.n === 0,
+        `фокус ${focusId || '—'}, найдено ${typed.n}, после Esc ${cleared.n}`);
+
+      // Серия на мобильном: страница серии и «часть N» на посте
+      if (firstSeries) {
+        const sp = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+        await sp.goto(BASE + `/series/${firstSeries.slug}.html`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        await sp.waitForTimeout(600);
+        const spInfo = await sp.evaluate(() => ({
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          items: document.querySelectorAll('.series-list li').length,
+        }));
+        await sp.screenshot({ path: path.join(ARTIFACTS, 'J-56-series-390.png'), fullPage: false });
+        await sp.close();
+        const pp = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+        await pp.goto(BASE + `/posts/${firstSeries.posts[2]}.html`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        await pp.waitForTimeout(500);
+        const ppInfo = await pp.evaluate(() => ({
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          chip: !!document.querySelector('.series-chip'),
+          nav: document.querySelectorAll('.series-nav a').length,
+        }));
+        await pp.screenshot({ path: path.join(ARTIFACTS, 'J-56-series-post-390.png'), fullPage: false });
+        await pp.close();
+        mark('J-56', !spInfo.overflow && spInfo.items === firstSeries.posts.length
+          && !ppInfo.overflow && ppInfo.chip && ppInfo.nav >= 1,
+          `серия ${spInfo.items} записей, чип ${ppInfo.chip}, ссылок ${ppInfo.nav}, overflow ${spInfo.overflow}/${ppInfo.overflow}`);
+      } else {
+        mark('J-56', false, 'нет series.json');
+      }
+
+      // Карта: страны работают, города — только агрегат (или скрыты флагом)
+      const mp = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+      await mp.goto(BASE + '/map.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await mp.waitForTimeout(1600);
+      const mpInfo = await mp.evaluate(() => {
+        const cities = document.getElementById('cities');
+        return {
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          svg: !!document.querySelector('#world'),
+          countries: document.querySelectorAll('.country-table:not(.city-table) tbody tr').length,
+          citiesHidden: cities ? cities.hidden : true,
+          cityRows: document.querySelectorAll('.city-table tbody tr').length,
+        };
+      });
+      await mp.screenshot({ path: path.join(ARTIFACTS, 'J-65-map-cities.png'), fullPage: false });
+      await mp.close();
+      mark('J-65', mpInfo.svg && !mpInfo.overflow && (mpInfo.citiesHidden || mpInfo.cityRows > 0),
+        `svg ${mpInfo.svg}, стран ${mpInfo.countries}, `
+        + `города ${mpInfo.citiesHidden ? 'скрыты флагом' : mpInfo.cityRows + ' строк'}, `
+        + `overflow ${mpInfo.overflow}`);
+
       await browser.close();
     } catch (e) {
-      for (const id of ['J-31', 'J-32', 'J-33', 'J-34']) skip(id, 'Playwright недоступен: ' + e.message.slice(0, 80));
+      for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65']) skip(id, 'Playwright недоступен: ' + e.message.slice(0, 80));
     }
   } else {
-    for (const id of ['J-31', 'J-32', 'J-33', 'J-34']) skip(id, 'нужен запуск с --playwright');
+    for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65']) skip(id, 'нужен запуск с --playwright');
   }
   skip('J-35', 'ручная проверка в Telegram in-app');
 
@@ -314,6 +625,57 @@ async function main() {
   mark('J-37', todayPosts <= 4, `${todayPosts} постов за ${today}`);
   const dup = ruSlugs.filter((s, i) => ruSlugs.indexOf(s) !== i);
   mark('J-38', dup.length === 0, dup.join(', ') || 'слаги уникальны');
+
+  /* Еженедельный дайджест: не чаще раза в неделю, пара, ссылки живые */
+  const readMeta = (lang, slug) => {
+    const file = path.join(ROOT, 'journal/entries', lang === 'en' ? 'en' : '', slug + '.md');
+    const text = fs.readFileSync(file, 'utf8');
+    const meta = {};
+    if (text.startsWith('---')) {
+      (text.split('---')[1] || '').split('\n').forEach(line => {
+        const i = line.indexOf(':');
+        if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+      });
+    }
+    return { meta, body: text };
+  };
+  const digests = ruSlugs.filter(s => {
+    try { return (readMeta('ru', s).meta.week || '').length > 0; } catch { return false; }
+  });
+  const digestMeta = digests.map(s => ({ slug: s, ...readMeta('ru', s).meta }));
+  const weeks = digestMeta.map(d => d.week);
+  const dupWeeks = weeks.filter((w, i) => weeks.indexOf(w) !== i);
+  const digestTagged = digestMeta.every(d => /итоги/.test(d.tags || ''));
+  const digestInWeek = digestMeta.every(d => {
+    const start = Date.parse(d.week + 'T00:00:00Z');
+    const day = Date.parse((d.date || '') + 'T00:00:00Z');
+    return Number.isFinite(start) && Number.isFinite(day) && day >= start && day < start + 7 * 86400000;
+  });
+  const digestDates = digestMeta.map(d => Date.parse((d.date || '') + 'T00:00:00Z')).sort((a, b) => a - b);
+  const digestGap = digestDates.every((t, i) => i === 0 || t - digestDates[i - 1] >= 7 * 86400000);
+  mark('J-57', digests.length > 0 && dupWeeks.length === 0 && digestTagged && digestInWeek && digestGap,
+    `дайджестов ${digests.length}, дублей недель ${dupWeeks.length}, тег ${digestTagged}, `
+    + `в своей неделе ${digestInWeek}, интервал ${digestGap}`);
+
+  const digestBad = [];
+  for (const d of digestMeta) {
+    const enExists = fs.existsSync(path.join(ROOT, 'journal/entries/en', d.slug + '.md'));
+    const page = await fetchText(`${BASE}/posts/${d.slug}.html`);
+    const enPage = await fetchText(`${BASE}/en/posts/${d.slug}.html`);
+    const h1 = (page.text.match(/<h1[\s>]/gi) || []).length;
+    if (!enExists || !page.ok || !enPage.ok || h1 !== 1) {
+      digestBad.push(`${d.slug}: ru ${page.status}, en ${enPage.status}, пара ${enExists}, h1 ${h1}`);
+      continue;
+    }
+    const links = [...page.text.matchAll(/<a href="((?:\/en)?\/posts\/[^"?#]+)/g)].map(m => m[1]);
+    const external = [...page.text.matchAll(/<a href="(\/series\/[^"?#]+)/g)].map(m => m[1]);
+    for (const href of new Set([...links, ...external])) {
+      const r = await fetchText(BASE + href);
+      if (!r.ok) digestBad.push(`${d.slug} → ${href} ${r.status}`);
+    }
+  }
+  mark('J-58', digestBad.length === 0, digestBad.slice(0, 3).join('; ')
+    || `${digests.length} дайджест(ов): пара, h1, ссылки 200`);
   skip('J-39', 'ручной: publish.py --dry-run');
   skip('J-40', 'ручной: stats после публикации');
 

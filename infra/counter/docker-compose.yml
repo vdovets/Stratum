@@ -8,6 +8,9 @@ services:
     environment:
       - DB_PATH=/data/counter.db
       - GEOIP_CSV=/data/geoip.csv
+      - GEOIP_CITY_CSV=/data/geoip-city.csv
+      - CITY_STATS=0
+      - CITY_K=3
       - SALT_FILE=/run/secrets/counter-salt
       - ALLOWED_ORIGIN=*
       - PYTHONUNBUFFERED=1

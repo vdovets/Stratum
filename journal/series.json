@@ -1,0 +1,24 @@
+{
+  "updated": "2026-12-03",
+  "series": [
+    {
+      "slug": "how-stratum-was-built",
+      "title": {
+        "ru": "Как строился Stratum",
+        "en": "How Stratum was built"
+      },
+      "lead": {
+        "ru": "Хроника строительства: от первого дня сервера до тестового контура. Записи идут в том порядке, в каком всё происходило, а не в обратном, как в ленте.",
+        "en": "A chronicle of the build: from the first day of the server to the test contour. The posts run in the order things happened, not backwards like the feed."
+      },
+      "posts": [
+        "2026-11-29-stratum-start",
+        "2026-11-30-stage-one",
+        "2026-11-30-telegram-bot-thin-client",
+        "2026-12-02-bot-prototype",
+        "2026-12-02-project-day",
+        "2026-12-02-test-contour"
+      ]
+    }
+  ]
+}
