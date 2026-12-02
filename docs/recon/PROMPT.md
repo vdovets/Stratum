@@ -27,7 +27,7 @@
 | ID | Источник | Что снимаем |
 |---|---|---|
 | S1 | Рантайм | Portainer API: стеки, контейнеры, образы, тома; `systemctl list-timers`; NPM: хосты и сертификаты; открытые порты |
-| S2 | Бот | `infra/tgbridge/bridge.js`: `BOT_COMMANDS`, `callback_data`, клавиатуры; mini app |
+| S2 | Бот | `projects/tgbridge/src/`: `BOT_COMMANDS` в `ui.js`, `callback_data`, клавиатуры; mini app |
 | S3 | Сайт и журнал | `journal/entries/*.md`, `offlinenet.tech`, канал `@stratum_ai` |
 | S4 | Портал | `core.offlinenet.io`: `index`, `bot`, `resources`, `infra`, `map`; генератор `docs/portal/` |
 | S5 | Карты и схемы | `docs/architecture-map.md`, `docs/portal/infra.svg`, `projects/crypto/docs/*map*` |
