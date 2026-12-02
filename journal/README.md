@@ -68,6 +68,7 @@ summary: Одно предложение для списка.
 Хостинг reg.ru, домен `offlinenet.tech`, FTP-пользователь с домашней папкой
 `/www/offlinenet.tech`. HTTPS — Let's Encrypt, продлевается автоматически.
 Счётчик — `counter.offlinenet.io`, отдельный стек на stratum (`infra/counter/`).
+История выкладок — [docs/journal-deploy-log.md](../docs/journal-deploy-log.md).
 
 ## Принципы
 

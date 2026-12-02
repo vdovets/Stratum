@@ -92,7 +92,8 @@ journal/
   static/app.js             календарь, теги, поиск, карта, hit
   incidents.json            последняя дата и счётчик для шапки
   status.py                 снимок состояния → status.json
-  build.py                  markdown → RU/EN HTML, world.svg, countries.json
+  build.py                  markdown → RU/EN HTML, world.svg, countries.json,
+                            feed.xml, sitemap.xml, robots.txt
   deploy.py                 FTP, рекурсивно, только .html/.css/.js/.json/.svg
   publish.py                анонс в канал: RU + EN + две ссылки
 infra/counter/              счётчик: counter.py, compose, README
@@ -110,7 +111,7 @@ python3 publish.py <slug>              # анонс в канал, RU+EN
 ```
 
 Порядок важен: анонс отправляется только после того, как обе страницы отдают
-200. `publish.py` без аргумента берёт последнюю запись; `--dry-run` печатает
+200. Записи о фактических выкладках — [journal-deploy-log.md](journal-deploy-log.md). `publish.py` без аргумента берёт последнюю запись; `--dry-run` печатает
 текст без отправки.
 
 ## Правила

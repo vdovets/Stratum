@@ -1,0 +1,38 @@
+# Журнал выкладок: сайт, счётчик, портал
+
+Короткие записи: что задеплоено, где бэкап/откат, чем проверить. Правила —
+[journal.md](journal.md).
+
+## 2026-12-02 — журнал v2, счётчик, страница инцидентов
+
+- **Сайт `offlinenet.tech`.** Двуязычная версия: RU в корне, EN под `/en/`,
+  7 переводов, шапка с флагами и `info@stratum.is`, три колонки (календарь,
+  поиск/лента, карта/техданные), `/map.html` и `/en/map.html`, `feed.xml`,
+  `sitemap.xml`, `robots.txt`, OG/canonical/hreflang. Сборка — 7 RU + 7 EN,
+  `world.svg` 175 стран, `countries.json`.
+- **Счётчик `counter.offlinenet.io`.** Стек `counter` (Portainer id 13),
+  контейнер `counter` на `proxy_net`, Python 3.13 + SQLite + DB-IP Lite
+  (366 769 IPv4-диапазонов). NPM: proxy host id 14, сертификат id 14 (до
+  2027-03-02), без Access List. DNS-запись сделана владельцем.
+- **Портал `core.offlinenet.io`.** Добавлена страница `/incidents.html`
+  (журнал инцидентов) и пункт «инциденты» в левом меню; сборка портала —
+  50 команд, 12 доменов, 12 стеков.
+- **Проверки.** `/`, `/en/`, `/map.html`, `/en/map.html`, `/style.css`,
+  `/app.js`, `/world.svg`, `/countries.json`, `/feed.xml`, `/sitemap.xml`,
+  `/robots.txt` — 200; EN-пост — 200; CORS счётчика — `*`; `/health` —
+  `ok: true`, GeoIP загружен; `POST /hit` с браузерным UA увеличивает
+  `total`, ботоподобный — нет.
+- **Сброс счётчика.** После проверок таблицы `visitors`/`visits` очищены,
+  счёт начинается с первого визита владельца.
+- **Откат сайта.** `git revert`/переключение на предыдущий коммит ветки,
+  `build.py`, `deploy.py`. Старые HTML-файлы на FTP не удаляются, кроме
+  `STALE`.
+- **Откат счётчика.** Portainer → Stacks → counter → Stop; данные —
+  `/opt/stacks/counter/data/counter.db`; маршрут NPM и DNS можно оставить.
+- **Замечания.**
+  - Kuma-монитор на `https://counter.offlinenet.io/health` ещё не добавлен:
+    сбой счётчика виден только по прочеркам на карте. Задача в `backlog.md`.
+  - GeoIP обновлять раз в месяц; текущий файл — DB-IP Lite 2026-12.
+  - IPv6-посетители пока получают страну `ZZ`.
+  - `status.json` и `dist/` в git не хранятся; сборка воспроизводится
+    `status.py` + `build.py`.
