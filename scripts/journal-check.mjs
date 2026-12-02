@@ -370,7 +370,7 @@ async function main() {
   let citiesJson = null; try { citiesJson = JSON.parse(citiesProbe.text); } catch {}
   const cityApi = citiesProbe.ok && citiesJson && typeof citiesJson.enabled === 'boolean';
   if (!cityApi) {
-    for (const id of ['J-62', 'J-63', 'J-64']) skip(id, 'нужен деплой стека счётчика (нет /cities)');
+    for (const id of ['J-62', 'J-63', 'J-64', 'J-66']) skip(id, 'нужен деплой стека счётчика (нет /cities)');
   } else {
     const cityItems = Array.isArray(citiesJson.items) ? citiesJson.items : [];
     const cityK = Number(citiesJson.k) || 0;
@@ -384,6 +384,7 @@ async function main() {
       + `/cities enabled=${citiesJson.enabled}, cors ${corsCities}`);
     if (!citiesJson.enabled) {
       skip('J-62', 'фича-флаг CITY_STATS выключен: города не публикуются');
+      skip('J-66', 'фича-флаг CITY_STATS выключен: города не публикуются');
       mark('J-64', corsCities && noIdentifiers && Array.isArray(citiesJson.items),
         `флаг выключен, ответ пустой и чистый; cors ${corsCities}`);
     } else {
@@ -394,6 +395,13 @@ async function main() {
         && Math.abs(Math.round(i.lon * 1000) / 1000 - i.lon) < 1e-9);
       mark('J-62', kOk && coordsOk, `${cityItems.length} городов, k=${cityK}, `
         + `скрыто ${citiesJson.hidden}, координаты ${coordsOk}`);
+      const groups = Array.isArray(citiesJson.countries) ? citiesJson.countries : null;
+      const grouped = !!groups && groups.every(c => c.country && typeof c.n === 'number'
+        && Array.isArray(c.cities)
+        && c.cities.every(x => x.n >= cityK && x.n <= c.n));
+      const sorted = !!groups && groups.map(c => c.n).every((n, i, a) => i === 0 || a[i - 1] >= n);
+      mark('J-66', grouped && sorted,
+        groups ? `стран ${groups.length}, группировка ${grouped}, порядок ${sorted}` : 'нет countries');
       mark('J-64', corsCities && noIdentifiers, `cors ${corsCities}, без идентификаторов ${noIdentifiers}`);
     }
   }
@@ -598,24 +606,80 @@ async function main() {
         return {
           overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           svg: !!document.querySelector('#world'),
-          countries: document.querySelectorAll('.country-table:not(.city-table) tbody tr').length,
+          countries: document.querySelectorAll('table.country-table tbody tr').length,
           citiesHidden: cities ? cities.hidden : true,
-          cityRows: document.querySelectorAll('.city-table tbody tr').length,
+          citiesVisible: cities ? !cities.hidden : false,
+          hiddenNote: !(document.getElementById('cities-hidden') || {}).hidden,
+          toggles: document.querySelectorAll('.city-toggle').length,
         };
       });
       await mp.screenshot({ path: path.join(ARTIFACTS, 'J-65-map-cities.png'), fullPage: false });
       await mp.close();
-      mark('J-65', mpInfo.svg && !mpInfo.overflow && (mpInfo.citiesHidden || mpInfo.cityRows > 0),
+      // Города могут быть включены, но не иметь ни одного города с k>=3 —
+      // тогда на странице только легенда и пометка о скрытых.
+      // Включённые города без единого видимого города — нормальное состояние
+      // на малом трафике: страница показывает легенду и остаётся целой.
+      const citiesOk = mpInfo.citiesHidden || mpInfo.toggles > 0 || mpInfo.citiesVisible;
+      mark('J-65', mpInfo.svg && !mpInfo.overflow && citiesOk,
         `svg ${mpInfo.svg}, стран ${mpInfo.countries}, `
-        + `города ${mpInfo.citiesHidden ? 'скрыты флагом' : mpInfo.cityRows + ' строк'}, `
+        + `города ${mpInfo.citiesHidden ? 'скрыты флагом'
+          : (mpInfo.toggles ? mpInfo.toggles + ' стран с городами'
+             : 'включены, видимых пока нет')}, `
         + `overflow ${mpInfo.overflow}`);
+
+      // Страна -> города: раскрытие строки, точки, повторный клик сворачивает.
+      // Данные подставляем фикстурой: так тест не зависит от того, сколько
+      // реальных посетителей набрал город.
+      const cityFixture = {
+        enabled: true, k: 3, days: 30, hidden: 1,
+        items: [{ city: 'Berlin', country: 'DE', n: 5, lat: 52.52, lon: 13.405 }],
+        countries: [{ country: 'DE', n: 5, cities: [{ city: 'Berlin', n: 5, lat: 52.52, lon: 13.405 }], hidden: 1 }],
+      };
+      const statsFixture = { total: 5, today: 5, live: 1, countries: { DE: 5 }, today_countries: { DE: 5 } };
+      const drillResults = [];
+      for (const dw of [1440, 390]) {
+        const dp = await browser.newPage({ viewport: { width: dw, height: 900 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+        await dp.route('**/cities?days=30*', r => r.fulfill({
+          status: 200, contentType: 'application/json', body: JSON.stringify(cityFixture) }));
+        await dp.route('**/counter.offlinenet.io/stats', r => r.fulfill({
+          status: 200, contentType: 'application/json', body: JSON.stringify(statsFixture) }));
+        await dp.goto(BASE + '/map.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
+        await dp.waitForTimeout(1200);
+        const toggles = await dp.evaluate(() => document.querySelectorAll('.city-toggle').length);
+        let opened = { rows: 0, dots: 0, expanded: '', overflow: true };
+        if (toggles) {
+          await dp.click('.city-toggle');
+          await dp.waitForTimeout(400);
+          opened = await dp.evaluate(() => ({
+            rows: document.querySelectorAll('.city-row').length,
+            dots: document.querySelectorAll('.city-dot').length,
+            expanded: (document.querySelector('.city-toggle') || {}).getAttribute
+              ? document.querySelector('.city-toggle').getAttribute('aria-expanded') : '',
+            overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+            city: (document.querySelector('.city-list .city-name') || {}).textContent || '',
+          }));
+          if (dw === 1440) await dp.screenshot({ path: path.join(ARTIFACTS, 'J-67-cities-open.png'), fullPage: false });
+          await dp.click('.city-toggle');
+          await dp.waitForTimeout(300);
+        }
+        const closed = await dp.evaluate(() => ({
+          rows: document.querySelectorAll('.city-row').length,
+          dots: document.querySelectorAll('.city-dot').length,
+        }));
+        await dp.close();
+        const ok = toggles > 0 && opened.rows > 0 && opened.dots > 0 && opened.expanded === 'true'
+          && closed.rows === 0 && closed.dots === 0 && !opened.overflow;
+        drillResults.push({ w: dw, ok, toggles: toggles, rows: opened.rows, dots: opened.dots });
+      }
+      mark('J-67', drillResults.every(r => r.ok),
+        drillResults.map(r => `${r.w}: кнопок ${r.toggles}, строк ${r.rows}, точек ${r.dots}`).join('; '));
 
       await browser.close();
     } catch (e) {
-      for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65']) skip(id, 'Playwright недоступен: ' + e.message.slice(0, 80));
+      for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67']) skip(id, 'Playwright недоступен: ' + e.message.slice(0, 80));
     }
   } else {
-    for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65']) skip(id, 'нужен запуск с --playwright');
+    for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67']) skip(id, 'нужен запуск с --playwright');
   }
   skip('J-35', 'ручная проверка в Telegram in-app');
 

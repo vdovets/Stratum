@@ -18,17 +18,20 @@ CITY_STATS=1; координаты — центр города из DB-IP, не 
 День считается по Москве.
 """
 import bisect
+import csv
 import hashlib
 import ipaddress
 import json
 import os
 import re
 import sqlite3
+import struct
 import sys
 import threading
 from array import array
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socket import AF_INET, AF_INET6, inet_pton
 from urllib.parse import urlparse, parse_qs
 
 PORT = int(os.environ.get('PORT', '8080'))
@@ -149,21 +152,23 @@ def _city_field(parts, lat_idx):
     return prev
 
 
-def load_geo_city(path):
-    """DB-IP City Lite: диапазон IP -> город и центр города (не место посетителя).
+CACHE_MAGIC = b'STRCITY1'
+MASK64 = (1 << 64) - 1
 
-    Храним только индекс города в массиве: миллионы диапазонов не должны
-    раздувать память. Названия и координаты — в общем списке городов.
+
+def parse_city_csv(path):
+    """DB-IP City Lite -> компактные массивы. Медленно (минуты), поэтому один раз.
+
+    Формат: start,end,континент,страна,регион,город,широта,долгота. Континент
+    страной не считаем; названия городов в кавычках, поэтому читаем через csv.
     """
-    if not path or not os.path.exists(path):
-        return None
     index = {}
     cities = []
     s4, e4, i4 = array('I'), array('I'), array('I')
     v6 = []
-    with open(path, encoding='utf-8', errors='ignore') as f:
-        for line in f:
-            parts = [p.strip() for p in line.rstrip('\n').split(',')]
+    with open(path, encoding='utf-8', errors='ignore', newline='') as f:
+        for row in csv.reader(f):
+            parts = [p.strip() for p in row]
             if len(parts) < 6:
                 continue
             geo = _coords(parts)
@@ -172,7 +177,8 @@ def load_geo_city(path):
             lat, lon, lat_idx = geo
             if lat_idx < 3:
                 continue
-            country = next((p for p in parts[2:min(6, lat_idx)] if re.fullmatch(r'[A-Z]{2}', p)), 'ZZ')
+            country = next((p for p in parts[2:min(6, lat_idx)]
+                            if re.fullmatch(r'[A-Z]{2}', p) and p not in CONTINENTS), 'ZZ')
             name = _city_field(parts, lat_idx)
             if not name or name in CONTINENTS or re.fullmatch(r'[A-Z]{2}', name):
                 continue
@@ -185,23 +191,96 @@ def load_geo_city(path):
             a, b = parts[0], parts[1]
             try:
                 if ':' in a or ':' in b:
-                    v6.append((int(ipaddress.IPv6Address(a)), int(ipaddress.IPv6Address(b)), cid))
+                    v6.append((int.from_bytes(inet_pton(AF_INET6, a), 'big'),
+                               int.from_bytes(inet_pton(AF_INET6, b), 'big'), cid))
                 else:
-                    start = int(ipaddress.IPv4Address(a))
-                    end = int(ipaddress.IPv4Address(b))
-                    s4.append(start)
-                    e4.append(end)
+                    s4.append(int.from_bytes(inet_pton(AF_INET, a), 'big'))
+                    e4.append(int.from_bytes(inet_pton(AF_INET, b), 'big'))
                     i4.append(cid)
-            except ValueError:
+            except (OSError, ValueError):
                 continue
     v6.sort(key=lambda x: x[0])
-    s6 = [x[0] for x in v6]
-    e6 = [x[1] for x in v6]
-    i6 = array('I', [x[2] for x in v6])
-    if not s4 and not s6:
-        return None
-    return {'v4': (s4, e4, i4), 'v6': (s6, e6, i6), 'cities': cities,
+    geo = {
+        'v4': (s4, e4, i4),
+        'v6': (array('Q', (t[0] >> 64 for t in v6)), array('Q', (t[0] & MASK64 for t in v6)),
+               array('Q', (t[1] >> 64 for t in v6)), array('Q', (t[1] & MASK64 for t in v6)),
+               array('I', (t[2] for t in v6))),
+        'cities': cities,
+    }
+    geo['coords'] = {(c['country'], c['city']): (c['lat'], c['lon']) for c in cities}
+    return geo
+
+
+def write_city_cache(path, geo):
+    s4, e4, i4 = geo['v4']
+    s6hi, s6lo, e6hi, e6lo, i6 = geo['v6']
+    with open(path, 'wb') as f:
+        f.write(CACHE_MAGIC)
+        f.write(struct.pack('<I', len(geo['cities'])))
+        for c in geo['cities']:
+            country = c['country'].encode('utf-8')[:8]
+            city = c['city'].encode('utf-8')[:120]
+            f.write(struct.pack('<B', len(country)) + country)
+            f.write(struct.pack('<B', len(city)) + city)
+            f.write(struct.pack('<dd', c['lat'], c['lon']))
+        f.write(struct.pack('<I', len(s4)))
+        for arr in (s4, e4, i4):
+            arr.tofile(f)
+        f.write(struct.pack('<I', len(s6hi)))
+        for arr in (s6hi, s6lo, e6hi, e6lo, i6):
+            arr.tofile(f)
+
+
+def read_city_cache(path):
+    with open(path, 'rb') as f:
+        if f.read(8) != CACHE_MAGIC:
+            return None
+        (ncities,) = struct.unpack('<I', f.read(4))
+        cities = []
+        for _ in range(ncities):
+            (clen,) = struct.unpack('<B', f.read(1))
+            country = f.read(clen).decode('utf-8', 'replace')
+            (nlen,) = struct.unpack('<B', f.read(1))
+            name = f.read(nlen).decode('utf-8', 'replace')
+            lat, lon = struct.unpack('<dd', f.read(16))
+            cities.append({'city': name, 'country': country, 'lat': lat, 'lon': lon})
+        (n4,) = struct.unpack('<I', f.read(4))
+        s4, e4, i4 = array('I'), array('I'), array('I')
+        for arr in (s4, e4, i4):
+            arr.fromfile(f, n4)
+        (n6,) = struct.unpack('<I', f.read(4))
+        s6hi, s6lo, e6hi, e6lo = array('Q'), array('Q'), array('Q'), array('Q')
+        for arr in (s6hi, s6lo, e6hi, e6lo):
+            arr.fromfile(f, n6)
+        i6 = array('I')
+        i6.fromfile(f, n6)
+    return {'v4': (s4, e4, i4), 'v6': (s6hi, s6lo, e6hi, e6lo, i6),
+            'cities': cities,
             'coords': {(c['country'], c['city']): (c['lat'], c['lon']) for c in cities}}
+
+
+def load_geo_city(path):
+    """Город: сначала компактный кеш рядом с CSV, иначе разбор и сборка кеша.
+
+    Разбор 7,5 млн строк занимает минуты и сотни мегабайт, поэтому в рабочем
+    режиме читаем кеш (секунды). Кеш обновляет update-geoip.sh.
+    """
+    if not path or not os.path.exists(path):
+        return None
+    cache = path + '.bin'
+    try:
+        if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(path):
+            geo = read_city_cache(cache)
+            if geo and geo['cities']:
+                return geo
+    except (OSError, struct.error, ValueError):
+        pass
+    geo = parse_city_csv(path)
+    try:
+        write_city_cache(cache, geo)
+    except OSError:
+        pass
+    return geo
 
 
 def city_of(ip):
@@ -212,34 +291,68 @@ def city_of(ip):
         addr = ipaddress.ip_address(ip)
     except ValueError:
         return None
-    data = _geo_city.get('v4' if addr.version == 4 else 'v6')
-    if not data or not data[0]:
+    if addr.version == 4:
+        starts, ends, ids = _geo_city['v4']
+        value = int(addr)
+        i = bisect.bisect_right(starts, value) - 1
+        if i >= 0 and value <= ends[i]:
+            return _geo_city['cities'][ids[i]]
         return None
-    starts, ends, ids = data
+    s6hi, s6lo, e6hi, e6lo, ids = _geo_city['v6']
     value = int(addr)
-    i = bisect.bisect_right(starts, value) - 1
-    if i >= 0 and value <= ends[i]:
-        return _geo_city['cities'][ids[i]]
-    return None
+    hi, lo = value >> 64, value & MASK64
+    left, right = 0, len(s6hi) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        mh, ml = s6hi[mid], s6lo[mid]
+        if mh < hi or (mh == hi and ml <= lo):
+            left = mid + 1
+        else:
+            right = mid - 1
+    i = right
+    if i < 0:
+        return None
+    if hi > e6hi[i] or (hi == e6hi[i] and lo > e6lo[i]):
+        return None
+    return _geo_city['cities'][ids[i]]
 
 
 def cities_payload(conn, days):
-    """Города — только агрегат и только при CITY_K уникальных посетителях."""
+    """Города — агрегат, и только при CITY_K уникальных посетителях.
+
+    Две проекции одного среза: плоский items и countries. Страна — верхний
+    уровень карты, города открываются внутри неё; страны без видимого города
+    тоже в ответе (пустой cities и счётчик hidden).
+    """
     cutoff = int((datetime.now(MSK) - timedelta(days=days)).timestamp())
     rows = conn.execute(
         'SELECT city, country, COUNT(DISTINCT visitor) FROM visits '
         'WHERE ts>=? AND city IS NOT NULL AND city<>"" GROUP BY city, country '
         'ORDER BY COUNT(DISTINCT visitor) DESC', (cutoff,)).fetchall()
+    totals = conn.execute(
+        'SELECT country, COUNT(DISTINCT visitor) FROM visits WHERE ts>=? '
+        'GROUP BY country', (cutoff,)).fetchall()
+
+    countries = {code: {'country': code, 'n': n, 'cities': [], 'hidden': 0}
+                 for code, n in totals}
     items, hidden = [], 0
     for city, country, n in rows:
         coords = (_geo_city or {}).get('coords', {}).get((country, city))
+        bucket = countries.setdefault(
+            country, {'country': country, 'n': 0, 'cities': [], 'hidden': 0})
         if n < CITY_K or not coords:
             hidden += 1
+            bucket['hidden'] += 1
             continue
-        items.append({'city': city, 'country': country, 'n': n,
-                      'lat': round(coords[0], COORD_DIGITS),
-                      'lon': round(coords[1], COORD_DIGITS)})
-    return {'days': days, 'k': CITY_K, 'items': items[:60], 'hidden': hidden}
+        lat = round(coords[0], COORD_DIGITS)
+        lon = round(coords[1], COORD_DIGITS)
+        items.append({'city': city, 'country': country, 'n': n, 'lat': lat, 'lon': lon})
+        bucket['cities'].append({'city': city, 'n': n, 'lat': lat, 'lon': lon})
+
+    grouped = sorted(countries.values(), key=lambda c: (-c['n'], c['country']))
+    return {'days': days, 'k': CITY_K, 'items': items[:60], 'hidden': hidden,
+            'countries': grouped[:60]}
+
 
 def db():
     return _db
@@ -456,4 +569,18 @@ def main():
 
 
 if __name__ == '__main__':
+    if '--build-city-cache' in sys.argv:
+        source = os.environ.get('GEOIP_CITY_CSV', CITY_PATH)
+        if not os.path.exists(source):
+            print('city cache: нет файла', source, file=sys.stderr)
+            sys.exit(1)
+        import time as _time
+        started = _time.time()
+        data = parse_city_csv(source)
+        write_city_cache(source + '.bin', data)
+        print('city cache:', source + '.bin',
+              'ranges v4', len(data['v4'][0]), 'v6', len(data['v6'][0]),
+              'cities', len(data['cities']),
+              'sec', round(_time.time() - started, 1), flush=True)
+        sys.exit(0)
     main()

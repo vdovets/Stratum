@@ -99,9 +99,10 @@ LANGS = {
             'searchHint': 'клавиша / — в поиск, Esc — сброс',
             'searchPagePlaceholder': 'слово, тег или дата', 'found': 'найдено',
             'series': 'серии', 'seriesPart': 'часть', 'seriesAll': 'все серии',
-            'cities': 'города', 'city': 'город',
+            'cities': 'города', 'city': 'город', 'citiesOpen': 'города', 'citiesEmpty': 'города скрыты',
             'citiesLead': 'Города видны только как агрегат: минимум три разных посетителя.',
             'citiesHidden': 'городов скрыто по правилу «меньше трёх»: ',
+            'citiesHiddenShort': 'скрыто городов: ',
             'seriesTitle': 'Серии', 'seriesLead': 'Циклы записей: одна тема и несколько частей по порядку.',
             'parts': 'частей', 'partOf': 'из', 'seriesIn': 'серия',
             'mapTitle': 'Карта посещений',
@@ -162,9 +163,10 @@ LANGS = {
             'searchHint': 'press / to search, Esc to clear',
             'searchPagePlaceholder': 'word, tag or date', 'found': 'found',
             'series': 'series', 'seriesPart': 'part', 'seriesAll': 'all series',
-            'cities': 'cities', 'city': 'city',
+            'cities': 'cities', 'city': 'city', 'citiesOpen': 'cities', 'citiesEmpty': 'cities hidden',
             'citiesLead': 'Cities are shown as an aggregate only: at least three distinct visitors.',
             'citiesHidden': 'cities hidden by the "fewer than three" rule: ',
+            'citiesHiddenShort': 'hidden cities: ',
             'seriesTitle': 'Series', 'seriesLead': 'Post cycles: one topic told in parts, in order.',
             'parts': 'parts', 'partOf': 'of', 'seriesIn': 'series',
             'searchPlaceholder': 'search posts, tags, dates',
@@ -942,20 +944,16 @@ def page_map(lang):
   <div class="map-total"><b id="big-total">—</b> {esc(lab['visitors'])} ·
     <span id="big-today">—</span> {esc(lab['today'])}</div>
   <p id="map-empty" class="empty" hidden>{esc(lab['noVisits'])}</p>
+  <section id="cities" class="cities" hidden>
+    <div class="panel-head">{esc(lab['cities'])}</div>
+    <p class="lead small">{esc(lab['citiesLead'])}</p>
+    <p class="attribution" id="cities-hidden" hidden></p>
+  </section>
   <table class="country-table">
     <thead><tr><th>{esc(lab['country'])}</th><th class="n">{esc(lab['visitors'])}</th></tr></thead>
     <tbody></tbody>
   </table>
   <p class="attribution">IP Geolocation by <a href="https://db-ip.com">DB-IP</a>.</p>
-  <section id="cities" class="cities" hidden>
-    <div class="panel-head">{esc(lab['cities'])}</div>
-    <p class="lead small">{esc(lab['citiesLead'])}</p>
-    <table class="country-table city-table">
-      <thead><tr><th>{esc(lab['city'])}</th><th class="n">{esc(lab['visitors'])}</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <p class="attribution" id="cities-hidden" hidden></p>
-  </section>
 </div>"""
     title = f"{lab['mapTitle']} — {L['brand']}"
     return shell(lang, 'map', title, lab['mapLead'], body, alt, POSTS[lang], L['map'])

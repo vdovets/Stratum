@@ -289,3 +289,17 @@ mark { background: #fbf0b6; color: inherit; padding: 0 1px; }
 @media (prefers-color-scheme: dark) {
   .big-map circle.city-dot { fill: #d8b878; }
 }
+
+/* cities: страна -> города */
+.city-toggle {
+  font: 10.5px/1.4 ui-monospace, Consolas, monospace; color: var(--accent);
+  border: 1px solid var(--line); background: none; padding: 0 6px; cursor: pointer;
+  margin-left: 6px;
+}
+.city-toggle:hover { border-color: var(--accent); }
+.city-toggle[aria-expanded="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.city-row td { border-top: 0; padding-top: 0; }
+.city-list { list-style: none; padding: 0 0 8px; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.city-list li { font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--ink); }
+.city-list .n { color: var(--faint); }
+.city-list .city-hidden { color: var(--muted); font-style: italic; }

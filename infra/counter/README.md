@@ -47,12 +47,26 @@ curl -s https://download.db-ip.com/free/dbip-country-lite-2026-12.csv.gz \
 страны. Пока флаг выключен, `/cities` отвечает `{"enabled": false}`, счётчик
 работает по странам, память не растёт.
 
+**Кеш городов.** Разбор `geoip-city.csv` (7,5 млн строк) занимает ~167 с и 636 МБ
+памяти, поэтому один раз собирается компактный кеш:
+
+```bash
+sudo GEOIP_CITY_CSV=/opt/stacks/counter/data/geoip-city.csv \
+  python3 /opt/stacks/counter/app/counter.py --build-city-cache
+```
+
+`geoip-city.csv.bin` — 182 МБ на диске; рабочий процесс читает его за ~1 с и
+держит ~312 МБ. `update-geoip.sh` собирает кеш сам до рестарта контейнера.
+Healthcheck: `start_period: 300s` — на случай холодного разбора без кеша.
+
 Включение (после «да» владельца):
 
 1. `sudo install -m 644 infra/counter/counter.py /opt/stacks/counter/app/counter.py`
 2. `curl -s https://download.db-ip.com/free/dbip-city-lite-2026-12.csv.gz | gunzip | sudo tee /opt/stacks/counter/data/geoip-city.csv`
 3. Portainer → Stacks → counter → Env → `CITY_STATS=1` → Update the stack
 4. Проверить `/health` (`city: true`, `city_ranges > 0`) и `/cities`.
+5. На `/map.html` у стран должна появиться кнопка «города» (если у страны есть
+   город с ≥ 3 посетителями).
 
 Перед включением прогнать герметичные тесты:
 

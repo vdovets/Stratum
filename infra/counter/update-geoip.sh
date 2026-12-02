@@ -41,6 +41,16 @@ fetch_month() {
 fetch_month dbip-country-lite "$DATA/geoip.csv" 100000 country || true
 fetch_month dbip-city-lite "$DATA/geoip-city.csv" 100000 city || true
 
+# Кеш городов: разбор 7,5 млн строк занимает минуты, поэтому готовим заранее,
+# чтобы рестарт счётчика читал компактный файл за секунды.
+if [ -f "$DATA/geoip-city.csv" ]; then
+  if GEOIP_CITY_CSV="$DATA/geoip-city.csv" python3 /opt/stacks/counter/app/counter.py --build-city-cache; then
+    echo "geoip(city): кеш собран"
+  else
+    echo "geoip(city): кеш не собрался — счётчик разберёт CSV при старте" >&2
+  fi
+fi
+
 if [ "$CHANGED" -eq 1 ]; then
   docker restart counter >/dev/null
   echo "geoip: counter перезапущен"

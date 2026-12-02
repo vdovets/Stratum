@@ -9,8 +9,8 @@ services:
       - DB_PATH=/data/counter.db
       - GEOIP_CSV=/data/geoip.csv
       - GEOIP_CITY_CSV=/data/geoip-city.csv
-      - CITY_STATS=0
-      - CITY_K=3
+      - CITY_STATS=${CITY_STATS:-0}
+      - CITY_K=${CITY_K:-3}
       - SALT_FILE=/run/secrets/counter-salt
       - ALLOWED_ORIGIN=*
       - PYTHONUNBUFFERED=1
@@ -26,7 +26,7 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 40s
+      start_period: 300s
 
 secrets:
   counter-salt:

@@ -165,6 +165,24 @@ def main():
                   f"{coords.get('lat')},{coords.get('lon')}")
             check('CORS на /cities', headers.get('Access-Control-Allow-Origin') == '*')
 
+            # Разбивка по странам: страна — верхний уровень, города внутри
+            by_country = {c['country']: c for c in cities.get('countries', [])}
+            au = by_country.get('AU', {})
+            check('страны: AU наверху с городами',
+                  [x['city'] for x in au.get('cities', [])] == ['Brisbane']
+                  and au.get('hidden') == 1 and au.get('n', 0) >= 3, str(au.get('n')))
+            de = by_country.get('DE', {})
+            check('страны: страна без видимых городов остаётся',
+                  de.get('cities') == [] and de.get('hidden') == 1, str(de))
+            fr = by_country.get('FR', {})
+            check('страны: IPv6-город внутри своей страны',
+                  [x['city'] for x in fr.get('cities', [])] == ['Paris'], str(fr.get('n')))
+            check('страны: все видимые города >= k',
+                  all(x['n'] >= cities.get('k', 3)
+                      for c in cities.get('countries', []) for x in c.get('cities', [])))
+            ns = [c['n'] for c in cities.get('countries', [])]
+            check('страны: отсортированы по посетителям', ns == sorted(ns, reverse=True), str(ns))
+
             stats, _ = c.get('/stats')
             check('страны: AU/DE/FR на месте',
                   all(code in stats.get('countries', {}) for code in ('AU', 'DE', 'FR')),

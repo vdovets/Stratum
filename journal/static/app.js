@@ -305,7 +305,7 @@
     const body = document.querySelector('.country-table tbody');
     if (body) {
       body.innerHTML = rows.map(r =>
-        '<tr><td>' + r.name + '</td><td class="n">' + r.n + '</td></tr>').join('');
+        '<tr data-country="' + r.code + '"><td>' + r.name + '</td><td class="n">' + r.n + '</td></tr>').join('');
     }
     const empty = document.getElementById('map-empty');
     if (empty) empty.hidden = rows.length > 0;
@@ -529,6 +529,83 @@
       });
   }
 
+  /* ---------- cities: страна -> её города ---------- */
+  let cityData = null;
+  let activeCountry = null;
+
+  function clearCityDots() {
+    const g = document.getElementById('map-points');
+    if (g) g.querySelectorAll('.city-dot').forEach(n => n.remove());
+  }
+
+  function drawCityDots(code) {
+    const g = document.getElementById('map-points');
+    clearCityDots();
+    const bucket = cityData && cityData.countries[code];
+    if (!g || !bucket) return;
+    bucket.cities.forEach(c => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      el.setAttribute('cx', ((c.lon + 180) / 360 * 1000).toFixed(1));
+      el.setAttribute('cy', ((90 - c.lat) / 180 * 500).toFixed(1));
+      el.setAttribute('r', String(Math.min(9, 3 + Math.log2(c.n + 1) * 2)));
+      el.setAttribute('class', 'city-dot');
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      t.textContent = c.city + ': ' + c.n;
+      el.appendChild(t);
+      g.appendChild(el);
+    });
+  }
+
+  function cityListHtml(code) {
+    const bucket = cityData && cityData.countries[code];
+    if (!bucket) return '';
+    const items = bucket.cities.map(c =>
+      '<li><span class="city-name">' + escHtml(c.city) + '</span> <span class="n">' + c.n + '</span></li>').join('');
+    const hidden = bucket.hidden > 0
+      ? '<li class="city-hidden">' + escHtml(labels.citiesHiddenShort || labels.citiesHidden || '') + bucket.hidden + '</li>' : '';
+    return '<tr class="city-row" data-for="' + code + '"><td colspan="2"><ul class="city-list">'
+      + items + hidden + '</ul></td></tr>';
+  }
+
+  function collapseCities() {
+    document.querySelectorAll('.city-row').forEach(r => r.remove());
+    document.querySelectorAll('.city-toggle[aria-expanded="true"]')
+      .forEach(b => b.setAttribute('aria-expanded', 'false'));
+    activeCountry = null;
+    clearCityDots();
+  }
+
+  function toggleCountry(row) {
+    const code = row && row.dataset ? row.dataset.country : '';
+    if (!code) return;
+    const wasOpen = activeCountry === code;
+    collapseCities();
+    if (wasOpen) return;
+    const btn = row.querySelector('.city-toggle');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    row.insertAdjacentHTML('afterend', cityListHtml(code));
+    activeCountry = code;
+    drawCityDots(code);
+  }
+
+  function decorateCountries() {
+    if (!cityData) return;
+    document.querySelectorAll('table.country-table tbody tr[data-country]').forEach(row => {
+      if (row.querySelector('.city-toggle')) return;
+      const bucket = cityData.countries[row.dataset.country];
+      if (!bucket || (!bucket.cities.length && !bucket.hidden)) return;
+      const cell = row.querySelector('td');
+      if (!cell) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'city-toggle';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.textContent = labels.citiesOpen || 'cities';
+      cell.appendChild(document.createTextNode(' '));
+      cell.appendChild(btn);
+    });
+  }
+
   async function loadCities() {
     const box = document.getElementById('cities');
     if (!box) return;
@@ -536,35 +613,26 @@
       const r = await fetch(COUNTER + '/cities?days=30', { cache: 'no-store' });
       if (!r.ok) return;
       const data = await r.json();
-      const items = Array.isArray(data.items) ? data.items : [];
-      // Флаг на счётчике выключен или данных мало — блок просто не показываем.
-      if (!data.enabled || !items.length) return;
-      const body = box.querySelector('tbody');
-      if (body) {
-        body.innerHTML = items.map(i =>
-          '<tr><td>' + (lang === 'ru' ? i.city : i.city) + ', ' + i.country +
-          '</td><td class="n">' + i.n + '</td></tr>').join('');
-      }
-      const g = document.getElementById('map-points');
-      if (g) {
-        items.forEach(i => {
-          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          c.setAttribute('cx', ((i.lon + 180) / 360 * 1000).toFixed(1));
-          c.setAttribute('cy', ((90 - i.lat) / 180 * 500).toFixed(1));
-          c.setAttribute('r', String(Math.min(10, 3 + Math.log2(i.n + 1) * 2)));
-          c.setAttribute('class', 'city-dot');
-          const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-          t.textContent = i.city + ': ' + i.n;
-          c.appendChild(t);
-          g.appendChild(c);
-        });
-      }
+      // Флаг на счётчике выключен или городов нет — карта остаётся по странам.
+      if (!data.enabled || !Array.isArray(data.countries) || !data.countries.length) return;
+      cityData = { countries: Object.fromEntries(data.countries.map(c => [c.country, c])) };
       const note = document.getElementById('cities-hidden');
       if (note && data.hidden > 0) {
         note.textContent = (labels.citiesHidden || '') + data.hidden;
         note.hidden = false;
       }
       box.hidden = false;
+      decorateCountries();
+      const table = document.querySelector('table.country-table');
+      if (table && !table.dataset.drill) {
+        table.dataset.drill = '1';
+        table.addEventListener('click', ev => {
+          const btn = ev.target.closest('button.city-toggle');
+          if (!btn) return;
+          ev.preventDefault();
+          toggleCountry(btn.closest('tr'));
+        });
+      }
     } catch (e) { /* города не критичны: карта стран остаётся */ }
   }
 

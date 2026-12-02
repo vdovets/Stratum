@@ -52,7 +52,7 @@
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
 | `stub` | stub | nginx:1.27-alpine | — |
 | `counter` | counter | python:3.13-slim | `/opt/stacks/counter/{app,data}` |
-| — | GeoIP счётчика | DB-IP Lite country + city | `/opt/stacks/counter/data/geoip.csv`, `geoip-city.csv` |
+| — | GeoIP счётчика | DB-IP Lite country + city | `/opt/stacks/counter/data/geoip.csv` (30 МБ), `geoip-city.csv` (636 МБ) + кеш `geoip-city.csv.bin` (182 МБ) |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
 
 ## Почта
