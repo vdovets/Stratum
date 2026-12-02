@@ -1,0 +1,13 @@
+{
+  "_note": "Статусы прогона проверок сервера (слой L5). Правит агент по факту; страница — server-tests.html.",
+  "S-01": {"status": "pass", "note": "2026-12-03: все контейнеры Up, Restarting/Exited нет"},
+  "S-02": {"status": "pass", "note": "2026-12-03: 14 стеков Active, включая tgbridge-test (id 14)"},
+  "S-03": {"status": "pass", "note": "2026-12-03: RestartCount 0 у tgbridge, dsh, npm"},
+  "S-04": {"status": "pass", "note": "2026-12-03: fatal=0 за 24 ч в tgbridge, dsh, npm"},
+  "S-08": {"status": "pass", "note": "2026-12-03: 12 доменов, минимум 84 дня (counter — 89)"},
+  "S-11": {"status": "pass", "note": "2026-12-03: корень 32G/151G — 23 %"},
+  "S-16": {"status": "todo", "note": "2026-12-03: 11× getUpdates fetch failed и 3× editForumTopic fetch failed за 24 ч — разобрать причину"},
+  "S-18": {"status": "todo", "note": "2026-12-03: docs/backup-checks.md не обновлялся с 2026-11-29"},
+  "S-19": {"status": "todo", "note": "2026-12-03: tgbridge-test добавлен в inventory; в docker ps есть naughty_euler (journal-tests) — выяснить и внести или убрать"},
+  "S-20": {"status": "pass", "note": "2026-12-03: запись о деплое tgbridge-test от 2026-12-02 на месте"}
+}

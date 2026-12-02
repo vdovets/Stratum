@@ -1,0 +1,12 @@
+{
+  "_note": "Статусы прогона проверок безопасности (слой L5). Правит агент по факту; страница — security-tests.html.",
+  "SEC-06": {"status": "pass", "note": "2026-12-03: 0 строк с токенами в логах tgbridge и dsh за 24 ч"},
+  "SEC-07": {"status": "pass", "note": "2026-12-03: в истории git нет токена бота; из secrets-путей отслеживается только ops/ssh/README.md"},
+  "SEC-08": {"status": "pass", "note": "2026-12-03: bridge.env (прод и тест) 600 root, testbot.env 600, portainer-token 600"},
+  "SEC-09": {"status": "pass", "note": "2026-12-03: secrets/ и ops/ssh/ вне git (.gitignore)"},
+  "SEC-13": {"status": "pass", "note": "2026-12-03: core/logs/agents — 401; Portainer API без токена 401, /api/status отдаёт только версию"},
+  "SEC-14": {"status": "pass", "note": "2026-12-03: agents.offlinenet.io без сессии — 401"},
+  "SEC-15": {"status": "pass", "note": "2026-12-03: у tgbridge и tgbridge-test нет published ports, :8098 только в proxy_net"},
+  "SEC-16": {"status": "pass", "note": "2026-12-03: ALLOWED_CHATS=-1005910090603 — только тестовая группа"},
+  "SEC-18": {"status": "pass", "note": "2026-12-03: state.json — offset/threads/bindings; токенов и паролей нет"}
+}
