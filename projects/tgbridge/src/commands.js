@@ -576,6 +576,16 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       `🔄 Наблюдаю область: ${abs}\n${made ? 'Создал тем сейчас: ' + made : 'Новых сессий пока нет — темы появятся сами.'}\n\n${view()}`,
       true);
   }
+  if (cmd === '/reconcile') {
+    // Ручная сверка привязок — тот же текст, что у кнопки «🔄 Сверить» в /bindings.
+    try {
+      const s = await reconcileOnce();
+      return send(chatId, threadId,
+        `🔄 Сверка: проверено ${s.checked}, активных ${s.active}, stale ${s.stale}, переименовано ${s.renamed}, тем удалено ${s.dropped}`, true);
+    } catch (e) {
+      return send(chatId, threadId, 'Не смог сверить: ' + e.message, true);
+    }
+  }
   if (cmd === '/sync') {
     // Сверка перед /sync: stale не должен выглядеть привязанным (B6).
     try { await reconcileOnce(); } catch (e) { console.error('reconcile перед /sync:', e.message); }

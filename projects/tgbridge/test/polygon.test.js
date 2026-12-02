@@ -249,6 +249,7 @@ const EXPECTATIONS = {
   area: { expect: /Область темы/ },
   sync: { arg: 'auto off', expect: /Авто-синхронизация выключена/ },
   sync_auto: { arg: 'off', expect: /Авто-синхронизация выключена/ },
+  reconcile: { expect: /🔄 Сверка: проверено \d+, активных \d+, stale \d+, переименовано \d+, тем удалено \d+/, note: 'сводка как у кнопки bd:sync' },
   delete: { expect: /Удалить сессию этой темы/ },
   cleanup: { expect: /Осиротевших тем нет/ },
   publish: { arg: '', expect: /В очереди: 1/, task: /Пересобери журнал/, note: 'task → очередь' },
@@ -394,7 +395,7 @@ test('полигон: таблица ожиданий покрывает вес�
   const names = BOT_COMMANDS.map(([cmd]) => cmd).sort();
   const covered = Object.keys(EXPECTATIONS).sort();
   assert.deepEqual(covered, names, 'таблица ожиданий и реестр команд разошлись');
-  assert.equal(names.length, 52);
+  assert.equal(names.length, 53);
 });
 
 // --- владелец: каждая команда даёт ожидаемый ответ ---------------------------
@@ -483,7 +484,7 @@ test('полигон: отчёт «команда → статус»', (t) => {
     const note = EXPECTATIONS[name].note || '';
     return `  /${name.padEnd(11)} владелец: ${r.owner.padEnd(4)}  viewer: ${r.viewer.padEnd(6)}  ${note}`;
   });
-  t.diagnostic('\nПОЛИГОН КОМАНД (52):\n' + rows.join('\n'));
+  t.diagnostic('\nПОЛИГОН КОМАНД (53):\n' + rows.join('\n'));
 
   const bad = BOT_COMMANDS.filter(([name]) => {
     const r = report.get(name);
