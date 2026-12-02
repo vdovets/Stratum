@@ -54,3 +54,10 @@ test('реестр команд: уникальные имена и допуст
   for (const name of names) assert.match(name, /^[a-z][a-z0-9_]{0,31}$/);
   assert.ok(MENU_GROUPS.length >= 4);
 });
+
+test('реестр команд: в блоке 360 есть организация', () => {
+  const { BOT_COMMANDS } = require('../src/ui');
+  const org = BOT_COMMANDS.find(([cmd]) => cmd === 'org');
+  assert.ok(org, '/org отсутствует в меню');
+  assert.match(org[1], /^360 · /);
+});

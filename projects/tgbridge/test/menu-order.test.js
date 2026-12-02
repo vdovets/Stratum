@@ -39,3 +39,9 @@ test('справка и меню стоят в начале меню', () => {
   const first = BOT_COMMANDS.slice(0, 2).map(([cmd]) => cmd);
   assert.deepEqual(first, ['help', 'menu']);
 });
+
+test('forget доступен из меню рядом с reminders', () => {
+  const names = BOT_COMMANDS.map(([cmd]) => cmd);
+  assert.ok(names.includes('forget'), '/forget не попадает в меню команд');
+  assert.ok(names.indexOf('forget') > names.indexOf('reminders'));
+});

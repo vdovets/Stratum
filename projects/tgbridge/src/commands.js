@@ -149,7 +149,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
   if (cmd === '/menu') return sendWith(chatId, threadId, '📚 Выберите раздел:', menuKeyboard());
-  if (cmd === '/link' || cmd === '/web') {
+  if (cmd === '/link') {
     // Свежая ссылка с токеном: сначала файл от обёртки, иначе логи контейнера dsh
     // с момента старта. Ссылка даёт вход в веб-интерфейс; отправляем только владельцу.
     let token = '';
@@ -202,6 +202,9 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/meetings') {
     return tasks.schedule(chatId, threadId, 'Покажи ближайшие встречи в Телемосте через mcp__yandex_telemost. Если пусто — так и скажи.');
+  }
+  if (cmd === '/org') {
+    return tasks.schedule(chatId, threadId, 'Покажи организацию Яндекс 360 через mcp__yandex_admin: список организаций, подразделения, группы и число сотрудников. Кратко, списком, без персональных данных.');
   }
   if (cmd === '/open' || cmd === '/rebind') {
     const raw = (arg || '').trim();
