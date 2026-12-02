@@ -25,9 +25,11 @@
 | `status.offlinenet.io` | reg.ru | Uptime Kuma |
 | `infra.offlinenet.io` | reg.ru | Portainer |
 | `nginx.offlinenet.io` | reg.ru | Nginx Proxy Manager |
-| `core.offlinenet.io` | reg.ru | Dozzle (логи) |
+| `core.offlinenet.io` | reg.ru | портал/дашборд владельца (Access List) |
+| `logs.offlinenet.io` | reg.ru | Dozzle (логи, Access List) |
 | `code.offlinenet.io` | reg.ru | VS Code Server |
 | `searxng.offlinenet.io` | reg.ru | свой метапоиск (SearXNG), Access List |
+| `counter.offlinenet.io` | reg.ru | счётчик посещений журнала (публичный, без Access List) |
 | `stratum.is` | Orangewebsite (A → 82.23.177.216 с 2026-11-30) | парадный домен: заглушка на сервере, HTTPS; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
 | `stratumuniverse.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
 | `stratumworld.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
@@ -49,6 +51,7 @@
 | `beszel` | beszel, beszel-agent | beszel:0.21.2 | — |
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
 | `stub` | stub | nginx:1.27-alpine | — |
+| `counter` | counter | python:3.13-slim | `/opt/stacks/counter/{app,data}` |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
 
 ## Почта
@@ -88,7 +91,7 @@ Beszel, DSH (ждёт 401), SSH (порт 2222), Stub `stratum.is`, Telegram bot
 
 ## Сертификаты
 
-Nginx Proxy Manager, Let's Encrypt, автопродление включено. Сроки на 2026-11-30:
+Nginx Proxy Manager, Let's Encrypt, автопродление включено. Сроки на 2026-12-02:
 
 | Сертификат | Хост(ы) | Действует до |
 |---|---|---|
@@ -101,6 +104,9 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | 8 | beszel.offlinenet.io | 2027-02-27 |
 | 9 | logs.offlinenet.io | 2027-02-27 |
 | 10 | stratum.is, www.stratum.is | 2027-02-27 |
+| 12 | searxng.offlinenet.io | 2027-02-28 |
+| 13 | btc.offlinenet.io | 2027-02-28 |
+| 14 | counter.offlinenet.io | 2027-03-02 |
 
 ## Бэкапы
 

@@ -5,7 +5,8 @@
 docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
 Правила разделения сайтов — docs/portal-map.md.
 """
-import os, re, html
+import os, re, html, json
+from datetime import date
 import code_page
 import map_page
 import md
@@ -15,6 +16,8 @@ REPO = os.path.dirname(os.path.dirname(ROOT))
 OUT = os.environ.get('PORTAL_OUT') or os.path.join(ROOT, 'html')
 UI = os.path.join(REPO, 'projects', 'tgbridge', 'src', 'ui.js')
 INVENTORY = os.path.join(REPO, 'docs', 'inventory.md')
+INCIDENTS = os.path.join(REPO, 'docs', 'incidents.md')
+INCIDENTS_JSON = os.path.join(REPO, 'journal', 'incidents.json')
 
 CSS = """
 :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
@@ -139,7 +142,7 @@ NAV_TREE = [
                 ('https://status.offlinenet.io', 'статус · Kuma'),
                 ('https://infra.offlinenet.io', 'стеки · Portainer'),
                 ('https://logs.offlinenet.io', 'логи · Dozzle')]),
-    ('Проект', [('https://offlinenet.tech', 'журнал'), ('https://stratum.is', 'stratum.is')]),
+    ('Проект', [('incidents.html', 'инциденты'), ('https://offlinenet.tech', 'журнал'), ('https://stratum.is', 'stratum.is')]),
 ]
 
 
@@ -276,6 +279,40 @@ Portainer, агент с веб-интерфейсом и Telegram-ботом, �
     return shell('Инфраструктура', 'схема: интернет, сервисы, агент, данные', body, 'infra.html')
 
 
+
+
+def page_incidents():
+    try:
+        text = open(INCIDENTS, encoding='utf-8').read()
+    except OSError:
+        text = '# Журнал инцидентов\n\nПока пусто.'
+    body, toc = md.render(text)
+    data = {}
+    try:
+        data = json.load(open(INCIDENTS_JSON, encoding='utf-8'))
+    except (OSError, ValueError):
+        pass
+    days = None
+    try:
+        days = (date.today() - date.fromisoformat(data['last_incident'])).days
+    except (KeyError, ValueError):
+        pass
+    counters = []
+    if data.get('last_incident'):
+        counters.append('последний: ' + data['last_incident'])
+    if data.get('total') is not None:
+        counters.append('всего: ' + str(data['total']))
+    if days is not None:
+        counters.append('дней без новых: ' + str(days))
+    summary = ('<p class=lead>Счётчик для шапки журнала и разбор событий: что '
+               'считаем инцидентом, что сделали и что осталось. '
+               + ' · '.join(counters) + '.</p>') if counters else ''
+    toc_html = f'<div class="toc"><div class="toc-title">на странице</div>{toc}</div>'
+    return shell('Инциденты', 'журнал инцидентов · внутренняя страница',
+                 summary + toc_html + f'<div class="guide">{body}</div>', 'incidents.html')
+
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page_index())
@@ -288,6 +325,7 @@ def main():
     domains, stacks = inventory_tables()
     open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(page_resources(domains, stacks))
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
+    open(os.path.join(OUT, 'incidents.html'), 'w', encoding='utf-8').write(page_incidents())
     code_html = code_page.page(REPO, shell)
     open(os.path.join(OUT, 'code.html'), 'w', encoding='utf-8').write(code_html)
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '

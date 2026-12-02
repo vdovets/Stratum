@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Публикация записи журнала в Telegram-канал.
 
+Публикуем короткий двуязычный анонс: русский заголовок и суть, английский
+заголовок и суть, обе ссылки. Полные тексты — на сайте.
+
 Без аргумента берётся последняя запись (по имени файла). Можно указать слаг:
   python3 publish.py 2026-12-02-bot-prototype
   python3 publish.py 2026-12-02-bot-prototype --dry-run
@@ -21,17 +24,8 @@ def token():
     raise SystemExit('нет TELEGRAM_BOT_TOKEN')
 
 
-def load(slug=None):
-    names = sorted(n for n in os.listdir('entries') if n.endswith('.md'))
-    if not names:
-        raise SystemExit('entries/: нет записей')
-    if slug:
-        name = slug if slug.endswith('.md') else slug + '.md'
-        if name not in names:
-            raise SystemExit(f'нет записи: entries/{name}')
-    else:
-        name = names[-1]
-    text = open(os.path.join('entries', name), encoding='utf-8').read()
+def parse_entry(path):
+    text = open(path, encoding='utf-8').read()
     meta = {}
     if text.startswith('---'):
         _, fm, _ = text.split('---', 2)
@@ -39,15 +33,38 @@ def load(slug=None):
             if ':' in line:
                 k, v = line.split(':', 1)
                 meta[k.strip()] = v.strip()
-    return meta, name[:-3]
+    return meta
 
 
-def render(meta, slug):
+def load(slug=None, lang='ru'):
+    folder = os.path.join('entries', 'en') if lang == 'en' else 'entries'
+    names = sorted(n for n in os.listdir(folder) if n.endswith('.md')) if os.path.isdir(folder) else []
+    if not names and lang == 'en':
+        return None, None
+    if slug:
+        name = slug if slug.endswith('.md') else slug + '.md'
+        if name not in names:
+            if lang == 'en':
+                return None, None
+            raise SystemExit(f'нет записи: {folder}/{name}')
+    else:
+        if not names:
+            raise SystemExit(f'{folder}/: нет записей')
+        name = names[-1]
+    return parse_entry(os.path.join(folder, name)), name[:-3]
+
+
+def render(meta, slug, en_meta):
     tags = ' '.join('#' + html.escape(t.strip()).replace(' ', '_')
                     for t in meta.get('tags', '').split(',') if t.strip())
-    return (f"<b>{html.escape(meta.get('title', slug))}</b>\n\n"
+    text = (f"<b>{html.escape(meta.get('title', slug))}</b>\n\n"
             f"{html.escape(meta.get('summary', ''))}\n\n"
-            f"{BASE}/posts/{slug}.html\n\n{tags}")
+            f"{BASE}/posts/{slug}.html")
+    if en_meta:
+        text += (f"\n\n<b>{html.escape(en_meta.get('title', slug))}</b>\n\n"
+                 f"{html.escape(en_meta.get('summary', ''))}\n\n"
+                 f"{BASE}/en/posts/{slug}.html")
+    return text + f"\n\n{tags}"
 
 
 def post(tok, text):
@@ -68,8 +85,9 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if len(args) > 1:
         raise SystemExit('использование: publish.py [слаг] [--dry-run]')
-    meta, slug = load(args[0] if args else None)
-    text = render(meta, slug)
+    meta, slug = load(args[0] if args else None, 'ru')
+    en_meta, _ = load(slug, 'en')
+    text = render(meta, slug, en_meta)
     if '--dry-run' in sys.argv[1:]:
         print(text)
         return
