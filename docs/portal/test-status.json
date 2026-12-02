@@ -1,6 +1,6 @@
 {
   "_comment": "Статусы прогона тестов бота: pass | fail | todo. note — короткая пометка (причина, ветка, время). Правит агент по отчётам владельца, страница /map.html собирается из этого файла.",
-  "_updated": "2026-12-02T11:45+03:00",
+  "_updated": "2026-12-02T23:20+03:00",
   "T-00.5": {
     "status": "pass",
     "note": "проверено агентом 2026-12-01 21:27Z: /health JSON ok, version 1.6.1, mirror/reconnects/stale на месте"
@@ -30,8 +30,8 @@
     "note": "07:44Z Test2: /org → организация Stratum org_id 8682704, подразделения"
   },
   "T-114": {
-    "status": "fail",
-    "note": "07:49Z: auto-синк создал тему :320 для subagent ccdc3abf, watcher session/agent-busy; фикс в fix/tgbridge-subagent-topics"
+    "status": "pass",
+    "note": "1.6.4: subagent-сессии фильтруются; при старте reconcile снял привязку ccdc3abf"
   },
   "T-100": {
     "status": "pass",
@@ -44,5 +44,13 @@
   "T-102": {
     "status": "pass",
     "note": "подтверждено владельцем 2026-12-02: неизвестная команда → /help"
+  },
+  "T-112": {
+    "status": "pass",
+    "note": "1.6.4: /forget в меню (52 команды), удаление проверено владельцем"
+  },
+  "T-113": {
+    "status": "pass",
+    "note": "1.6.4: /start = /help, /web убран, тест commands"
   }
 }
