@@ -84,10 +84,11 @@ Kuma-API принимает только `POST /api/push` и бейджи; CRUD 
 `scripts/kuma-fix-legacy.sh [--apply]` для мониторов без владельца
 (`user_id IS NULL` — их не видно в UI). Подробности и журнал — `docs/kuma-monitor.md`.
 
-`error.log` в каталоге Kuma (`/opt/stacks/monitor/kuma/error.log`) растёт без ротации:
-Kuma дописывает каждую ошибку. `logrotate` на сервере не установлен; старый файл
-(44 МБ) 2026-12-03 заархивирован в `/opt/backups` и обнулён. При шторме ошибок
-проверять размер и чистить вручную, пока не решено ставить ротацию.
+`error.log` в каталоге Kuma (`/opt/stacks/monitor/kuma/error.log`): Kuma дописывает
+каждую ошибку. С 2026-12-03 ротация настроена — `logrotate` + `/etc/logrotate.d/kuma-error`
+(20 МБ, 3 копии, сжатие, copytruncate, таймер `logrotate.timer`); конфиг в репозитории —
+`infra/kuma/logrotate-kuma-error`, установка — `scripts/install-kuma-logrotate.sh --apply`.
+Старый файл (44 МБ) заархивирован в `/opt/backups`.
 
 ## Уборка контейнеров вне стеков
 

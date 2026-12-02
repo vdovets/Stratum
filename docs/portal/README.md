@@ -19,7 +19,9 @@
    в контейнере агента его нет — запускать на сервере).
 3. Ставишь: `scripts/deploy-tgbridge.sh --portal-only` — соберёт и поставит только
    портал, без кода бота и рестарта. Вручную — `sudo install -m 644 docs/portal/html/*.html docs/portal/html/style.css /opt/stacks/portal/html/`.
-4. Обновляешь страницу в браузере — перезапуск не нужен.
+4. Обновляешь страницу в браузере — перезапуск не нужен. Если старый HTML
+   остался в кэше (nginx не отдаёт Cache-Control), сделай жёсткое обновление
+   (Ctrl+Shift+R / ⌘+Shift+R): меню и списки собираются при сборке.
 
 `docs/portal/html/` — сборка, в git не хранится (в `.gitignore`).
 
