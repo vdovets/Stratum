@@ -210,6 +210,23 @@
     });
   }
 
+  /* ---------- share ---------- */
+  document.querySelectorAll('.share').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const url = btn.dataset.url;
+      const title = btn.dataset.title || document.title;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: title, url: url });
+        } else {
+          await navigator.clipboard.writeText(url);
+          btn.textContent = btn.dataset.copied || 'OK';
+          btn.classList.add('done');
+        }
+      } catch (e) { /* отмена или нет доступа — молча */ }
+    });
+  });
+
   /* ---------- visits ---------- */
   const COUNTER = J.counter || 'https://counter.offlinenet.io';
   const COUNTRIES = J.countries || '/countries.json';
@@ -263,7 +280,7 @@
       rows.push({ name: cn, n: n, code: code });
     });
     rows.sort((a, b) => b.n - a.n);
-    const body = document.querySelector('#country-table tbody');
+    const body = document.querySelector('.country-table tbody');
     if (body) {
       body.innerHTML = rows.map(r =>
         '<tr><td>' + r.name + '</td><td class="n">' + r.n + '</td></tr>').join('');
@@ -294,6 +311,7 @@
     if (stats) {
       setText('visits-total', stats.total);
       setText('visits-today', stats.today);
+      setText('visits-live', stats.live);
       setText('big-total', stats.total);
       setText('big-today', stats.today);
     }
@@ -318,8 +336,28 @@
     } catch (e) { /* счётчик не должен ломать страницу */ return Promise.resolve(); }
   }
 
+  async function loadTop() {
+    if (!isIndex) return;
+    const box = document.getElementById('popular');
+    const listEl = document.getElementById('popular-list');
+    if (!box || !listEl) return;
+    try {
+      const r = await fetch(COUNTER + '/top?days=30&limit=5', { cache: 'no-store' });
+      if (!r.ok) return;
+      const data = await r.json();
+      const byUrl = Object.fromEntries(posts.map(p => [p.url, p]));
+      const items = (data.items || []).filter(it => byUrl[it.page]);
+      if (!items.length) return;
+      listEl.innerHTML = items.map(it => {
+        const p = byUrl[it.page];
+        return '<li><a href="' + p.url + '">' + p.title + '</a> <span class="n">' + it.count + '</span></li>';
+      }).join('');
+      box.hidden = false;
+    } catch (e) { /* популярное не критично */ }
+  }
+
   /* ---------- start ---------- */
   renderCalendar();
   if (isIndex) apply(false);
-  hit().then(loadMap);
+  hit().then(() => { loadMap(); loadTop(); });
 })();

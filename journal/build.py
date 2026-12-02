@@ -64,16 +64,17 @@ LANGS = {
             'noPosts': 'нет записей за этот период',
             'calendar': 'календарь', 'navigation': 'навигация', 'tags': 'теги',
             'about': 'о проекте', 'channel': 'телеграм-канал', 'email': 'почта',
-            'map': 'карта посещений', 'tech': 'технические данные',
+            'map': 'карта посещений', 'tech': 'технические данные', 'popular': 'популярное за 30 дней',
             'visitors': 'посетителей', 'today': 'сегодня',
             'projectDay': 'день проекта', 'bot': 'бот', 'agent': 'агент',
             'server': 'сервер', 'tests': 'тесты', 'releases': 'релизов',
-            'backup': 'бэкап', 'incidents': 'без новых инцидентов', 'build': 'сборка',
+            'backup': 'бэкап', 'incidents': 'без новых инцидентов', 'build': 'сборка', 'live': 'сейчас на сайте',
             'mapTitle': 'Карта посещений',
             'mapLead': ('Откуда заходят читатели. Точка — страна, размер точки — '
                         'число уникальных посетителей.'),
             'country': 'страна', 'noVisits': 'Пока нет данных — счётчик только начал считать.',
             'back': 'все записи', 'previous': 'новее', 'next': 'старше',
+            'related': 'читайте также', 'share': 'поделиться', 'copied': 'ссылка скопирована', 'start': 'с чего начать',
             'searchPlaceholder': 'поиск по записям, тегам, датам',
             'footer': 'Стратум · пишем то, что построили',
             'langName': 'рус',
@@ -81,7 +82,7 @@ LANGS = {
         'tech': {
             'projectDay': 'день проекта', 'bot': 'бот', 'agent': 'агент',
             'server': 'сервер', 'tests': 'тесты', 'releases': 'релизов',
-            'backup': 'бэкап', 'incidents': 'без новых инцидентов', 'build': 'сборка',
+            'backup': 'бэкап', 'incidents': 'без новых инцидентов', 'build': 'сборка', 'live': 'сейчас на сайте',
         },
     },
     'en': {
@@ -106,13 +107,15 @@ LANGS = {
             'noPosts': 'no posts in this period',
             'calendar': 'calendar', 'navigation': 'navigation', 'tags': 'tags',
             'about': 'about', 'channel': 'telegram channel', 'email': 'email',
-            'map': 'visitor map', 'tech': 'tech data',
+            'map': 'visitor map', 'tech': 'tech data', 'popular': 'popular in 30 days',
             'visitors': 'visitors', 'today': 'today',
             'mapTitle': 'Visitor map',
             'mapLead': ('Where readers come from. A dot is a country; the dot size is '
                         'the number of unique visitors.'),
             'country': 'country', 'noVisits': 'No data yet — the counter has just started.',
             'back': 'all posts', 'previous': 'newer', 'next': 'older',
+            'related': 'read also', 'share': 'share', 'copied': 'link copied', 'start': 'start here',
+            'live': 'on site now',
             'searchPlaceholder': 'search posts, tags, dates',
             'footer': 'Stratum · we write what we built',
             'langName': 'eng',
@@ -120,7 +123,7 @@ LANGS = {
         'tech': {
             'projectDay': 'project day', 'bot': 'bot', 'agent': 'agent',
             'server': 'server', 'tests': 'tests', 'releases': 'releases',
-            'backup': 'backup', 'incidents': 'no new incidents', 'build': 'build',
+            'backup': 'backup', 'incidents': 'no new incidents', 'build': 'build', 'live': 'on site now',
         },
     },
 }
@@ -273,7 +276,8 @@ def world_svg():
                         paths.append(d)
         if paths:
             d = ''.join(paths)
-            parts.append(f'<path data-iso="{esc(iso)}" d="{d}"/>')
+            parts.append(f'<path data-iso="{esc(iso)}" d="{d}" '
+                         'fill="#e9e4d9" stroke="#fbfaf7" stroke-width="0.7"/>')
     parts.append('<g id="map-points"></g></svg>')
     return ''.join(parts)
 
@@ -383,6 +387,7 @@ def left_panel(lang, posts):
     <div class="panel-head">{esc(lab['navigation'])}</div>
     <nav class="quick">
       <a href="{L['index']}">{esc(lab['all'])}</a>
+      <a href="{'/start.html' if lang == 'ru' else '/en/start.html'}">{esc(lab['start'])}</a>
       <a href="{L['map']}">{esc(lab['map'])}</a>
       <a href="{L['index']}#about">{esc(lab['about'])}</a>
       <a href="https://t.me/stratum_ai">{esc(lab['channel'])}</a>
@@ -416,6 +421,7 @@ def right_panel(lang):
     row('releases', STATUS.get('releases'))
     row('backup', human_backup(STATUS.get('backup_age_sec'), lang))
     row('incidents', human_incidents(STATUS.get('incident_free_days'), lang))
+    rows.append(f'<div><dt>{esc(lab["live"])}</dt><dd id="visits-live">—</dd></div>')
     row('build', fmt_build(STATUS.get('generated_at')))
 
     return f"""
@@ -481,7 +487,7 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url):
 <div class="site">
 <header class="site-head">
   <div class="brand">
-    <h1><a href="{L['home']}">{esc(L['brand'])}</a></h1>
+    <div class="brand-name"><a href="{L['home']}">{esc(L['brand'])}</a></div>
     <div class="tagline">{esc(L['tagline'])}</div>
   </div>
   <div class="head-right">
@@ -527,13 +533,18 @@ def page_index(lang):
 </li>""")
     alt = LANGS[L['other']]['index']
     body = f"""
+<h1 class="sr-only">{esc(L['brand'])} — {esc(L['tagline'])}</h1>
 <form class="search" role="search">
   <input id="search" type="search" autocomplete="off"
          placeholder="{esc(lab['searchPlaceholder'])}" aria-label="{esc(lab['search'])}">
 </form>
 <section id="about" class="about">{esc(ABOUT[lang])}</section>
 <ul id="post-list">{''.join(items)}</ul>
-<p id="empty" class="empty" hidden>{esc(lab['noPosts'])}</p>"""
+<p id="empty" class="empty" hidden>{esc(lab['noPosts'])}</p>
+<section id="popular" class="popular" hidden>
+  <div class="panel-head">{esc(lab['popular'])}</div>
+  <ol id="popular-list"></ol>
+</section>"""
     title = f"{L['brand']} — {L['tagline']}"
     return shell(lang, 'index', title, ABOUT[lang], body, alt, posts, L['index'])
 
@@ -545,6 +556,14 @@ def page_post(lang, post):
     idx = next((i for i, p in enumerate(posts) if p['slug'] == post['slug']), 0)
     newer = posts[idx - 1] if idx > 0 else None
     older = posts[idx + 1] if idx + 1 < len(posts) else None
+    related = sorted(
+        [p for p in posts if p['slug'] != post['slug'] and set(p['tags']) & set(post['tags'])],
+        key=lambda p: -len(set(p['tags']) & set(post['tags'])))[:3]
+    related_html = ''
+    if related:
+        links = ''.join(f'<li><a href="{p["url"]}">{esc(p["title"])}</a></li>' for p in related)
+        related_html = (f'<section class="related"><div class="panel-head">{esc(lab["related"])}</div>'
+                        f'<ul>{links}</ul></section>')
     tags = ''.join(
         f'<a class="tag" data-tag="{esc(t)}" href="{L["index"]}?tag={quote(t)}">#{esc(t)}</a>'
         for t in post['tags'])
@@ -565,11 +584,77 @@ def page_post(lang, post):
     <div class="tags">{tags}</div>
   </div>
   <div class="post-body">{md_to_html(post['body'])}</div>
+  <div class="post-actions"><button type="button" class="share" data-url="{BASE + post['url']}" data-title="{esc(post['title'])}" data-copied="{esc(lab['copied'])}">{esc(lab['share'])}</button></div>
+  {related_html}
   <div class="post-nav">{''.join(nav)}</div>
 </article>"""
     title = f"{post['title']} — {L['brand']}"
     return shell(lang, 'post', title, post['summary'], body, alt, posts, post['url'])
 
+
+
+def page_start(lang):
+    L = LANGS[lang]
+    lab = L['labels']
+    posts = POSTS[lang]
+    by = {p['slug']: p for p in posts}
+    picks = [by[s] for s in ('2026-11-29-stratum-start', '2026-11-30-stage-one',
+                             '2026-12-02-bot-prototype') if s in by]
+    if not picks:
+        picks = posts[:3]
+    links = ''.join(f'<li><a href="{p["url"]}">{esc(p["title"])}</a> — {esc(p["summary"])}</li>' for p in picks)
+    if lang == 'ru':
+        intro = ('Если вы здесь впервые — это бортжурнал проекта Stratum. Мы строим '
+                 'сервер, на котором живёт агент: он работает руками, отвечает в вебе и '
+                 'Telegram и оставляет след в документации. Здесь — только то, что '
+                 'получилось, с числами и граблями.')
+        head = 'Что почитать сначала'
+        where = 'Куда ещё зайти'
+        how = 'Как устроен журнал'
+        where_items = (f'<li><a href="{L["map"]}">карта посещений</a> — откуда читают</li>'
+                       '<li><a href="https://t.me/stratum_ai">телеграм-канал</a> — короткие анонсы</li>'
+                       f'<li><a href="{L["feed"]}">RSS</a> — новые записи</li>'
+                       f'<li><a href="mailto:{L["email"]}">{L["email"]}</a> — написать</li>')
+        how_text = ('Каждая запись есть на русском и английском; флаги в шапке переключают '
+                    'язык. Слева — календарь и теги, справа — карта читателей и технические '
+                    'данные. Всё, что не относится к журналу, живёт на закрытом портале.')
+    else:
+        intro = ('If you are new here, this is the Stratum project log. We build a server '
+                 'where an agent lives: it works with its own hands, answers in the web and '
+                 'Telegram, and leaves a trail in the docs. Here is only what worked, with '
+                 'numbers and rough edges.')
+        head = 'Where to start'
+        where = 'Where else to go'
+        how = 'How the journal works'
+        where_items = (f'<li><a href="{L["map"]}">visitor map</a> — where readers come from</li>'
+                       '<li><a href="https://t.me/stratum_ai">Telegram channel</a> — short announcements</li>'
+                       f'<li><a href="{L["feed"]}">RSS</a> — new posts</li>'
+                       f'<li><a href="mailto:{L["email"]}">{L["email"]}</a> — write to us</li>')
+        how_text = ('Every post exists in Russian and English; the flags in the header switch '
+                    'the language. On the left are the calendar and tags, on the right the '
+                    'reader map and technical data. Everything outside the journal lives on '
+                    'the private portal.')
+    body = f"""
+<article class="post start">
+  <div class="post-head">
+    <div class="post-meta">{esc(L['brand'])}</div>
+    <h1>{esc(head)}</h1>
+  </div>
+  <div class="post-body">
+    <p>{esc(intro)}</p>
+    <h2>{esc(head)}</h2>
+    <ol>{links}</ol>
+    <h2>{esc(where)}</h2>
+    <ul>{where_items}</ul>
+    <h2>{esc(how)}</h2>
+    <p>{esc(how_text)}</p>
+    <p><a href="{L['index']}">{esc(lab['back'])} →</a></p>
+  </div>
+</article>"""
+    title = f"{head} — {L['brand']}"
+    alt = '/en/start.html' if lang == 'ru' else '/start.html'
+    return shell(lang, 'start', title, intro, body, alt, posts,
+                 '/start.html' if lang == 'ru' else '/en/start.html')
 
 def page_map(lang):
     L = LANGS[lang]
@@ -641,6 +726,7 @@ def sitemap():
             urls.append((BASE + post['url'], post['date'], '0.8'))
         urls.append((BASE + L['index'], '', '1.0'))
         urls.append((BASE + L['map'], '', '0.6'))
+        urls.append((BASE + ('/start.html' if lang == 'ru' else '/en/start.html'), '', '0.9'))
     rows = []
     for loc, lastmod, priority in urls:
         lm = f'<lastmod>{lastmod}</lastmod>' if lastmod else ''
@@ -672,8 +758,10 @@ def main():
 
     open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8').write(page_index('ru'))
     open(os.path.join(DIST, 'map.html'), 'w', encoding='utf-8').write(page_map('ru'))
+    open(os.path.join(DIST, 'start.html'), 'w', encoding='utf-8').write(page_start('ru'))
     open(os.path.join(DIST, 'en', 'index.html'), 'w', encoding='utf-8').write(page_index('en'))
     open(os.path.join(DIST, 'en', 'map.html'), 'w', encoding='utf-8').write(page_map('en'))
+    open(os.path.join(DIST, 'en', 'start.html'), 'w', encoding='utf-8').write(page_start('en'))
 
     for lang in ('ru', 'en'):
         folder = os.path.join(DIST, 'posts') if lang == 'ru' else os.path.join(DIST, 'en', 'posts')

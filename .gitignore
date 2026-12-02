@@ -67,3 +67,6 @@ projects/tgbridge/.state.json
 
 # Портальные страницы — сборка, не версионируем
 docs/portal/html/
+
+# Скриншоты браузерного полигона журнала
+journal/test-artifacts/

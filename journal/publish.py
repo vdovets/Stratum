@@ -57,13 +57,15 @@ def load(slug=None, lang='ru'):
 def render(meta, slug, en_meta):
     tags = ' '.join('#' + html.escape(t.strip()).replace(' ', '_')
                     for t in meta.get('tags', '').split(',') if t.strip())
+    ru_url = f"{BASE}/posts/{slug}.html"
     text = (f"<b>{html.escape(meta.get('title', slug))}</b>\n\n"
             f"{html.escape(meta.get('summary', ''))}\n\n"
-            f"{BASE}/posts/{slug}.html")
+            f'<a href="{ru_url}">Читать по-русски →</a>')
     if en_meta:
+        en_url = f"{BASE}/en/posts/{slug}.html"
         text += (f"\n\n<b>{html.escape(en_meta.get('title', slug))}</b>\n\n"
                  f"{html.escape(en_meta.get('summary', ''))}\n\n"
-                 f"{BASE}/en/posts/{slug}.html")
+                 f'<a href="{en_url}">Read in English →</a>')
     return text + f"\n\n{tags}"
 
 

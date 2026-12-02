@@ -36,7 +36,7 @@
 
 **Технические данные.** Снимок `journal/status.json`: день проекта, версии бота
 и агента, аптайм сервера, тесты, релизы, возраст бэкапа, дни без новых
-инцидентов, время сборки. Источники — `status.py` (health бота, образ dsh,
+инцидентов, время сборки и «сейчас на сайте» (живые читатели из счётчика). Источники — `status.py` (health бота, образ dsh,
 `/proc/uptime`, systemd, `CHANGELOG`, `CONTEXT`, `incidents.json`). Если
 источника нет, строка просто не показывается — выдуманных чисел нет.
 
@@ -52,13 +52,14 @@
 без зависимостей, SQLite в `/opt/stacks/counter/data`.
 
 - `POST /hit` — страница, язык, часовой пояс; ботоподобные User-Agent не считаются.
-- `GET /stats` — всего, сегодня, страны за всё время и за сегодня.
-- `GET /health` — жив ли и загружен ли GeoIP.
+- `GET /stats` — всего, сегодня, живые за 5 минут, страны за всё время и за сегодня.
+- `GET /top?days=30&limit=5` — популярные страницы.
+- `GET /health` — жив ли и загружен ли GeoIP (IPv4 + IPv6).
 
 Приватность: cookie нет, сырой IP не хранится. Посетитель — это
 `sha256(соль + IP + User-Agent)`, страна — двухбуквенный код по DB-IP Lite.
 `visits` хранит день, страну, хеш, страницу и время; записи старше 400 дней
-удаляются. На странице карты — подпись «IP Geolocation by DB-IP».
+удаляются. IPv6-диапазоны GeoIP загружаются наравне с IPv4. На странице карты — подпись «IP Geolocation by DB-IP».
 
 Карта не ломает журнал: если счётчик недоступен, вместо чисел и точек — прочерки,
 остальной сайт работает.
@@ -87,6 +88,10 @@
 journal/
   entries/                  RU-записи
   entries/en/               EN-записи (те же имена файлов)
+  editorial-log.md          журнал выпусков
+  test-plan.json            план полигона (J-01…)
+  test-status.json          статусы прогона
+  test-findings.json        что нашли и исправили
   assets/world.geojson      Natural Earth 110m, public domain
   static/style.css          оформление сайта
   static/app.js             календарь, теги, поиск, карта, hit
@@ -96,7 +101,10 @@ journal/
                             feed.xml, sitemap.xml, robots.txt
   deploy.py                 FTP, рекурсивно, только .html/.css/.js/.json/.svg
   publish.py                анонс в канал: RU + EN + две ссылки
-infra/counter/              счётчик: counter.py, compose, README
+infra/counter/              счётчик: counter.py, compose, GeoIP-таймер, README
+infra/journal-tests/        образ Playwright для браузерных тестов
+scripts/journal-*.sh        сборка, выкладка, анонс, тесты
+scripts/journal-check.mjs   HTTP/SEO/двуязычие/счётчик/безопасность/браузер
 docs/incidents.md           журнал инцидентов для портала
 ```
 

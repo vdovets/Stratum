@@ -10,6 +10,7 @@ from datetime import date
 import code_page
 import map_page
 import md
+import journal_tests
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
@@ -18,6 +19,9 @@ UI = os.path.join(REPO, 'projects', 'tgbridge', 'src', 'ui.js')
 INVENTORY = os.path.join(REPO, 'docs', 'inventory.md')
 INCIDENTS = os.path.join(REPO, 'docs', 'incidents.md')
 INCIDENTS_JSON = os.path.join(REPO, 'journal', 'incidents.json')
+TEST_PLAN = os.path.join(REPO, 'journal', 'test-plan.json')
+TEST_STATUS = os.path.join(REPO, 'journal', 'test-status.json')
+TEST_FINDINGS = os.path.join(REPO, 'journal', 'test-findings.json')
 
 CSS = """
 :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
@@ -136,8 +140,10 @@ main { grid-column:2; grid-row:1; min-width:0; }
 
 NAV_TREE = [
     ('Панель', [('index.html', 'панель')]),
-    ('Бот', [('bot.html', 'команды бота'), ('map.html', 'карта бота'),
-             ('guide.html', 'инструкция бота'), ('code.html', 'код бота')]),
+    ('Бот', [('bot.html', 'команды бота'), ('guide.html', 'инструкция бота'),
+             ('code.html', 'код бота')]),
+    ('Тесты', [('map.html', 'карта бота'), ('journal-tests.html', 'журнал'),
+               ('journal-findings.html', 'находки')]),
     ('Сервер', [('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура'),
                 ('https://status.offlinenet.io', 'статус · Kuma'),
                 ('https://infra.offlinenet.io', 'стеки · Portainer'),
@@ -326,6 +332,13 @@ def main():
     open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(page_resources(domains, stacks))
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
     open(os.path.join(OUT, 'incidents.html'), 'w', encoding='utf-8').write(page_incidents())
+    plan = journal_tests.read_json(journal_tests.PLAN, {'groups': []})
+    status = journal_tests.read_json(journal_tests.STATUS, {})
+    findings = journal_tests.read_json(journal_tests.FINDINGS, {'items': []})
+    open(os.path.join(OUT, 'journal-tests.html'), 'w', encoding='utf-8').write(
+        journal_tests.page(plan, status, findings, shell))
+    open(os.path.join(OUT, 'journal-findings.html'), 'w', encoding='utf-8').write(
+        journal_tests.findings_page(findings, shell))
     code_html = code_page.page(REPO, shell)
     open(os.path.join(OUT, 'code.html'), 'w', encoding='utf-8').write(code_html)
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '

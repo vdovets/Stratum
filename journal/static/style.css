@@ -28,8 +28,8 @@ button { font: inherit; color: inherit; }
   display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
   border-bottom: 1px solid var(--line); padding-bottom: 14px;
 }
-.brand h1 { font-size: 29px; font-weight: normal; margin: 0 0 4px; letter-spacing: .2px; }
-.brand h1 a { color: inherit; }
+.brand-name { font-size: 29px; font-weight: normal; margin: 0 0 4px; letter-spacing: .2px; }
+.brand-name a { color: inherit; }
 .tagline { color: var(--muted); font: 12px/1.5 ui-monospace, Consolas, monospace; }
 .head-right { text-align: right; }
 .mail { display: block; font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--muted); }
@@ -201,4 +201,52 @@ footer {
   .right { order: 3; }
   .post-head h1, .map-page h1 { font-size: 26px; }
   .brand h1 { font-size: 24px; }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* popular */
+.popular { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 14px; }
+.popular[hidden] { display: none; }
+.popular ol { margin: 0; padding-left: 20px; }
+.popular li { margin: 6px 0; }
+.popular .n { font: 10.5px ui-monospace, Consolas, monospace; color: var(--faint); margin-left: 6px; }
+
+/* related and share */
+.related { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px; }
+.related ul { margin: 0; padding-left: 20px; }
+.related li { margin: 5px 0; }
+.post-actions { margin-top: 22px; }
+.share {
+  border: 1px solid var(--line); background: var(--card); color: var(--accent);
+  font: 11.5px/1.4 ui-monospace, Consolas, monospace; padding: 5px 10px; cursor: pointer;
+}
+.share:hover { border-color: var(--accent); }
+.share.done { color: var(--muted); }
+
+/* dark theme: follows the system, no switch */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8e4dc; --muted: #aaa39a; --faint: #7f786f;
+    --line: #3a3731; --line-soft: #33302b;
+    --bg: #171613; --card: #1e1d1a; --accent: #9cb8d8; --accent-soft: #26303d;
+  }
+  .flag { border-color: rgba(255,255,255,.22); }
+  .map-small img { opacity: .82; }
+  .big-map { background: #1e1d1a; }
+  .big-map path { fill: #2b2a26; stroke: #171613; }
+  .big-map path.visited { fill: #33465a; }
+  .big-map circle { fill: #9cb8d8; }
+  .post-body code, .post-body pre { background: #24221e; }
+  input[type=search] { background: #1e1d1a; color: var(--ink); }
+  .cal-day.out { color: #55504a; }
+  .cal-day.today { box-shadow: inset 0 0 0 1px #5a544b; }
+}
+@media (prefers-color-scheme: dark) {
+  .post-summary { color: #b9b2a8; }
+  .post-title a { color: var(--ink); }
+  .empty { color: var(--muted); }
 }
