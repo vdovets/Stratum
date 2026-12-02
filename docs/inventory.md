@@ -2,7 +2,7 @@
 
 > Внутренние страницы проекта — на `core.offlinenet.io` (`docs/portal-map.md`).
 
-Обновлено: 2026-11-30.
+Обновлено: 2026-12-03.
 
 ## Сервер
 
@@ -45,6 +45,7 @@
 | `code` | code | code-server:4.146.0 | `/opt/stacks/code` |
 | `dsh` | dsh | stratum/dsh:0.2.2-rc.5 (локальная сборка) | `/opt/stacks/dsh/home`, `/srv/stratum/volume` |
 | `tgbridge` | tgbridge | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge/data`, `/opt/stacks/dsh/home` |
+| `tgbridge-test` | tgbridge-test | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge-test/data`, `/opt/stacks/dsh/home` |
 | `stt` | stt | onerahmet/openai-whisper-asr-webservice (faster-whisper, small) | `/opt/stacks/stt/cache` |
 | `search` | search | searxng/searxng:latest | `/opt/stacks/search/config` |
 | `search-mcp` | search-mcp | node:22-alpine | `/opt/stacks/search-mcp/data` |
