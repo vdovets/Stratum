@@ -49,9 +49,13 @@ async function deploy(name, file) {
   if (!stackFileContent.includes('services:')) throw new Error(`${file}: нет секции services`);
   const existing = await findStack(name);
   if (existing) {
+    // Обновление не должно терять переменные стека (например, GEMINI_API_KEY):
+    // Portainer хранит их в Env, и PUT с пустым массивом их затирает.
+    const detail = await call(`/api/stacks/${existing.Id}`);
+    const env = (detail && Array.isArray(detail.Env)) ? detail.Env : [];
     await call(`/api/stacks/${existing.Id}?endpointId=${ENDPOINT}`, {
       method: 'PUT',
-      body: JSON.stringify({ stackFileContent, env: [], prune: false }),
+      body: JSON.stringify({ stackFileContent, env, prune: false }),
     });
     console.log(`стек ${name}: обновлён (id ${existing.Id})`);
     return existing.Id;
