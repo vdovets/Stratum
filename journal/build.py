@@ -48,6 +48,7 @@ LANGS = {
         'home': '/',
         'index': '/',
         'map': '/map.html',
+        'feed': '/feed.xml',
         'other': 'en',
         'brand': 'Журнал Stratum',
         'tagline': 'бортжурнал проекта',
@@ -89,6 +90,7 @@ LANGS = {
         'home': '/en/',
         'index': '/en/',
         'map': '/en/map.html',
+        'feed': '/en/feed.xml',
         'other': 'ru',
         'brand': 'Stratum Journal',
         'tagline': 'the project log',
@@ -384,6 +386,7 @@ def left_panel(lang, posts):
       <a href="{L['map']}">{esc(lab['map'])}</a>
       <a href="{L['index']}#about">{esc(lab['about'])}</a>
       <a href="https://t.me/stratum_ai">{esc(lab['channel'])}</a>
+      <a href="{L['feed']}">RSS</a>
       <a href="mailto:{L['email']}">{esc(lab['email'])}</a>
     </nav>
   </section>
