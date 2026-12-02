@@ -3,6 +3,26 @@
 Короткие записи: что задеплоено, где бэкапы, чем проверить, как откатить.
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
+## 2026-12-02 — тестовый стек tgbridge-test (L3)
+
+- Ветка `feat/tgbridge-test-stack`, PR #33: `scripts/deploy-tgbridge-test.sh`
+  (по умолчанию проверки и план, изменения — с `--apply`), `scripts/portainer-stack.mjs`
+  (стек через Portainer API), `infra/tgbridge-test/README.md`.
+- Стек создан в Portainer: `Stacks → tgbridge-test` (id 14), контейнер `tgbridge-test`.
+  Каталог `/opt/stacks/tgbridge-test`: `app` (код 1.6.4, 30 js-файлов),
+  `secrets/bridge.env` (600, 4 ключа), `data`. Прод-стек `tgbridge` не тронут.
+- Отдельный бот `@stratum_test_bot`, группа «Stratum test» (`-1005910090603`,
+  супергруппа с темами, бот — админ с «Manage topics»),
+  `ALLOWED_USERS=60148637,9110540524` (второй — тестовый аккаунт для L4).
+- Проверки после старта: логи — `tgbridge: started`, `alerts endpoint on :8098`,
+  `bot: меню команд установлено ( 52 шт )`, `reconcile: проверено 0`;
+  `/health` изнутри контейнера — `ok:true`, `version 1.6.4`, `transport: api`;
+  `state.json` — offset ушёл на `565991019`, апдейт `/id` забран и обработан.
+- Откат: Portainer → Stacks → `tgbridge-test` → Delete; код — из
+  `/opt/stacks/tgbridge-test/app.bak-<штамп>` (хранится 3); полное удаление каталога —
+  только после подтверждения. Прод не затрагивается ни одним шагом.
+- Дальше: L2 — полигон команд (`test/polygon.test.js`) и портал «Тесты»; L4 — E2E.
+
 ## 2026-12-01 — портал: вертикальный навигатор
 
 - Ветка `feat/tgbridge-bot-map`, коммит `ce0b118`: верхнее меню заменено деревом

@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+/**
+ * @file scripts/portainer-stack.mjs
+ * @role Стеки Portainer через API: список, развёртывание из compose-файла, логи контейнера.
+ * @exports — (CLI)
+ * @uses fetch, fs
+ * @invariants Токен читается из файла и в вывод не попадает; секреты не печатаются.
+ *
+ * Зачем: стеки поднимаются в Portainer (видно и можно открыть в UI), но агенту удобнее
+ * повторяемая команда, чем ручные клики. Скрипт делает ровно то же, что «Add stack →
+ * Web editor → Deploy» либо «Update the stack».
+ *
+ * Использование:
+ *   node scripts/portainer-stack.mjs list
+ *   node scripts/portainer-stack.mjs deploy <name> <compose.yml>
+ *   node scripts/portainer-stack.mjs status <name>
+ *   node scripts/portainer-stack.mjs logs <container> [tail]
+ */
+import fs from 'node:fs';
+
+const PORTAINER = process.env.PORTAINER_URL || 'https://infra.offlinenet.io';
+const ENDPOINT = String(process.env.PORTAINER_ENDPOINT || '3');
+const TOKEN_FILE = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token';
+const token = fs.readFileSync(TOKEN_FILE, 'utf8').trim();
+const HEADERS = { 'X-API-Key': token, 'Content-Type': 'application/json' };
+
+async function call(path, opts = {}) {
+  const res = await fetch(`${PORTAINER}${path}`, {
+    ...opts,
+    headers: { ...HEADERS, ...(opts.headers || {}) },
+    signal: AbortSignal.timeout(30000),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${opts.method || 'GET'} ${path} -> ${res.status}: ${text.slice(0, 300)}`);
+  try { return text ? JSON.parse(text) : null; } catch { return text; }
+}
+
+async function stacks() {
+  return (await call('/api/stacks')) || [];
+}
+
+async function findStack(name) {
+  return (await stacks()).find((s) => s.Name === name && Number(s.EndpointId) === Number(ENDPOINT)) || null;
+}
+
+/** Развернуть compose-файл: создать стек или обновить существующий (Update the stack). */
+async function deploy(name, file) {
+  const stackFileContent = fs.readFileSync(file, 'utf8');
+  if (!stackFileContent.includes('services:')) throw new Error(`${file}: нет секции services`);
+  const existing = await findStack(name);
+  if (existing) {
+    await call(`/api/stacks/${existing.Id}?endpointId=${ENDPOINT}`, {
+      method: 'PUT',
+      body: JSON.stringify({ stackFileContent, env: [], prune: false }),
+    });
+    console.log(`стек ${name}: обновлён (id ${existing.Id})`);
+    return existing.Id;
+  }
+  // Portainer 2.45: создание стека — /api/stacks/create/standalone/string.
+  // Старый /api/stacks?type=…&method=… на POST отвечает 405 (только GET).
+  const created = await call(`/api/stacks/create/standalone/string?endpointId=${ENDPOINT}`, {
+    method: 'POST',
+    body: JSON.stringify({ name, stackFileContent, env: [] }),
+  });
+  console.log(`стек ${name}: создан (id ${created && created.Id})`);
+  return created && created.Id;
+}
+
+async function logs(container, tail = 40) {
+  const res = await fetch(
+    `${PORTAINER}/api/endpoints/${ENDPOINT}/docker/containers/${container}/logs?stdout=1&stderr=1&tail=${tail}`,
+    { headers: HEADERS, signal: AbortSignal.timeout(30000) },
+  );
+  const text = await res.text();
+  if (!res.ok) throw new Error(`logs ${container} -> ${res.status}: ${text.slice(0, 200)}`);
+  // Docker отдаёт мультиплексированный поток: заголовки кадров — непечатаемые байты.
+  process.stdout.write(text.replace(/[\u0000-\u0008\u000b-\u001f]/g, ''));
+}
+
+const [cmd, ...args] = process.argv.slice(2);
+try {
+  if (cmd === 'list') {
+    for (const s of await stacks()) console.log(`${s.Id}\t${s.Name}\tendpoint ${s.EndpointId}\tstatus ${s.Status}`);
+  } else if (cmd === 'deploy') {
+    const [name, file] = args;
+    if (!name || !file) throw new Error('usage: deploy <name> <compose.yml>');
+    await deploy(name, file);
+  } else if (cmd === 'status') {
+    const s = await findStack(args[0]);
+    if (!s) throw new Error(`стек ${args[0]} не найден`);
+    console.log(JSON.stringify({ id: s.Id, name: s.Name, status: s.Status, endpoint: s.EndpointId }));
+  } else if (cmd === 'logs') {
+    if (!args[0]) throw new Error('usage: logs <container> [tail]');
+    await logs(args[0], Number(args[1] || 40));
+  } else {
+    throw new Error('usage: node scripts/portainer-stack.mjs list|deploy|status|logs');
+  }
+} catch (e) {
+  console.error('portainer:', e.message);
+  process.exit(1);
+}
