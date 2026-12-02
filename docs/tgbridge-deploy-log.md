@@ -3,6 +3,21 @@
 Короткие записи: что задеплоено, где бэкапы, чем проверить, как откатить.
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
+## 2026-12-02 — портал: «Тесты сервера» и «Тесты безопасности»
+
+- Ветка `feat/portal-tests`, PR #34: `docs/portal/checks_page.py` (общий генератор),
+  планы `docs/server-test-plan.md` (S-01…S-21) и `docs/security-test-plan.md`
+  (SEC-01…SEC-23), статусы `docs/portal/{server,security}-status.json`,
+  новые пункты меню «Тесты» в `build.py`.
+- Деплой: `scripts/deploy-tgbridge.sh --portal-only` — 2026-12-02 22:16 UTC
+  (00:16 МСК 3 декабря). Код бота не копировался, рестарта не было.
+- Проверки: сборка — 12 страниц, `server-tests` 7/21 и `security-tests` 9/23;
+  на хосте `server-tests.html` 10 880 байт, `security-tests.html` 11 605 байт;
+  ссылки на новые страницы есть в навигации всех страниц;
+  `https://core.offlinenet.io/server-tests.html` → 401 без логина (Access List).
+- Откат: `git checkout <sha до PR #34> -- docs/portal docs/*-test-plan.md` и
+  снова `--portal-only` (или удалить два html-файла). Бот не затрагивается.
+
 ## 2026-12-02 — тестовый стек tgbridge-test (L3)
 
 - Ветка `feat/tgbridge-test-stack`, PR #33: `scripts/deploy-tgbridge-test.sh`
