@@ -32,7 +32,7 @@
 - Проверки после старта: логи — `tgbridge: started`, `alerts endpoint on :8098`,
   `bot: меню команд установлено ( 52 шт )`, `reconcile: проверено 0`;
   `/health` изнутри контейнера — `ok:true`, `version 1.6.4`, `transport: api`;
-  `state.json` — offset ушёл на `565991019`, апдейт `/id` забран и обработан.
+  `state.json` — offset ушёл на `565991019`; владелец подтвердил ответ `/id` в группе.
 - Откат: Portainer → Stacks → `tgbridge-test` → Delete; код — из
   `/opt/stacks/tgbridge-test/app.bak-<штамп>` (хранится 3); полное удаление каталога —
   только после подтверждения. Прод не затрагивается ни одним шагом.

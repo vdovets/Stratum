@@ -33,8 +33,8 @@
     "note": "2026-12-03: запись о деплое tgbridge-test от 2026-12-02 на месте"
   },
   "S-20": {
-    "status": "todo",
-    "note": "2026-12-03: tgbridge-test добавлен в inventory; в docker ps есть naughty_euler (journal-tests) — выяснить и внести или убрать"
+    "status": "pass",
+    "note": "2026-12-03: inventory обновлён — 17 мониторов и стек tgbridge-test; naughty_euler — разовый контейнер journal-tests, не стек"
   },
   "S-19": {
     "status": "todo",
@@ -42,6 +42,14 @@
   },
   "S-18": {
     "status": "todo",
-    "note": "2026-12-03: монитор тестового моста ещё не добавлен — API-ключ Kuma не проходит авторизацию (401), нужен дубликат в UI или свежий ключ"
+    "note": "2026-12-03: монитор ещё не добавлен; API-ключ Kuma 2.5 авторизует только /metrics — для создания монитора нужен логин/пароль (docs/kuma-monitor.md) или добавление в UI"
+  },
+  "S-14": {
+    "status": "pass",
+    "note": "2026-12-03: 17 мониторов, все Up по последнему heartbeat; два дубля «Telegram bot» (id 12 и 17) — свести в один"
+  },
+  "S-13": {
+    "status": "todo",
+    "note": "2026-12-03: в контейнере kuma /app/data/error.log — 44 МБ; проверить ротацию и причину"
   }
 }
