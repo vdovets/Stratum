@@ -72,6 +72,7 @@ function createReconciler(options = {}) {
       id: session.sessionId || session.id || '',
       title: String(pv.title || session.title || '').trim(),
       cwd: String(session.cwd || pv.workingDirectory || ''),
+      parent: Boolean(session.parentSessionId) || Boolean(pv.subagent),
     };
   }
 
@@ -119,6 +120,14 @@ function createReconciler(options = {}) {
         } else {
           bindings.touch(b.key, { checkedAt: now() });
         }
+        continue;
+      }
+
+      if (live.parent) {
+        // Тема subagent-сессии не работает: у неё нет адреса для follow.
+        bindings.unbind(b.chatId, b.threadId);
+        summary.dropped += 1;
+        log.error('reconcile: снял привязку subagent-сессии', String(live.id).slice(0, 8));
         continue;
       }
 

@@ -105,7 +105,12 @@ function unmappedReport({ items, bindingRows, archived, chatId, limit = 10 }) {
   }
   const archivedSet = archived instanceof Set ? archived : new Set(archived || []);
   const staleIds = new Set(stale.map((b) => b.sessionId).filter(Boolean));
+  // Subagent-сессии живут внутри родительской и не имеют своего адреса для follow:
+  // тема для них не работает (session/agent-busy), поэтому в кандидаты не попадают.
+  const isSubagent = (s) => Boolean(s.parentSessionId)
+    || Boolean(s.projections && s.projections.values && s.projections.values.subagent);
   const candidates = (items || [])
+    .filter((s) => !isSubagent(s))
     .map((s) => {
       const pv = (s.projections && s.projections.values) || {};
       return {

@@ -173,3 +173,16 @@ test('ошибка прав не выдаёт живую тему за удал�
   assert.equal(summary.dropped, 0);
   assert.equal(bindings.get(42, 7).status, 'active');
 });
+
+test('привязка к subagent-сессии снимается сверкой', async () => {
+  resetBindings();
+  bindings.bind({ chatId: -100, threadId: 320, sessionId: 'sub-1', title: 'S', area: '/workspace' });
+  const { reconciler } = makeReconciler({
+    sessions: [{
+      sessionId: 'sub-1', parentSessionId: 'session-a', cwd: '/workspace',
+      projections: { values: { title: 'S', subagent: { mode: 'continuable' } } },
+    }],
+  });
+  await reconciler.reconcileOnce();
+  assert.equal(bindings.get(-100, 320), null);
+});

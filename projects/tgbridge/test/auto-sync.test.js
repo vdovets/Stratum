@@ -25,3 +25,15 @@ test('включённая область без живых сессий ост�
 test('пустой список говорит об этом прямо', () => {
   assert.match(autoSyncView([], []), /Областей пока нет/);
 });
+
+test('unmappedReport не предлагает subagent-сессии для тем', () => {
+  const { unmappedReport } = require('../src/features/sessions');
+  const items = [
+    { sessionId: 'session-a', cwd: '/workspace', projections: { values: { title: 'A' } } },
+    { sessionId: 'ccdc-sub', parentSessionId: 'session-a', cwd: '/workspace', projections: { values: { title: 'S', subagent: { mode: 'continuable' } } } },
+  ];
+  const { candidates } = unmappedReport({
+    items, bindingRows: [], archived: new Set(), chatId: 42, limit: 10,
+  });
+  assert.deepEqual(candidates.map((c) => c.sessionId), ['session-a']);
+});
