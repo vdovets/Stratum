@@ -2,9 +2,9 @@
   "updated": "2026-12-02T09:01:19Z",
   "run": "full",
   "total": 44,
-  "pass": 41,
+  "pass": 42,
   "fail": 0,
-  "todo": 3,
+  "todo": 2,
   "tests": {
     "J-01": {
       "status": "pass",
@@ -197,9 +197,9 @@
       "ts": "2026-12-02T09:01:19Z"
     },
     "J-39": {
-      "status": "todo",
-      "note": "ручной: publish.py --dry-run",
-      "ts": "2026-12-02T09:01:19Z"
+      "status": "pass",
+      "note": "dry-run проверен 2026-12-02: RU и EN заголовки, обе ссылки, теги",
+      "ts": "2026-12-02T09:06:22.316Z"
     },
     "J-40": {
       "status": "todo",
