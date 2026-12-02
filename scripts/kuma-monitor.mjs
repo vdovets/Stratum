@@ -14,6 +14,7 @@
  *   node scripts/kuma-monitor.mjs list
  *   node scripts/kuma-monitor.mjs add-test [--name "Telegram bot (test)"] [--url http://tgbridge-test:8098/health]
  *   node scripts/kuma-monitor.mjs delete <id> --yes
+ *   node scripts/kuma-monitor.mjs test-notification <id|имя>
  *
  * Файл секретов: /run/secrets/kuma-credentials (или KUMA_CREDENTIALS_FILE):
  *   method=password
@@ -50,6 +51,8 @@ class KumaSocket {
     this.loggedIn = false;
     this.list = null;
     this.listWaiters = [];
+    this.notifications = null;
+    this.notificationWaiters = [];
   }
 
   connect() {
@@ -73,6 +76,10 @@ class KumaSocket {
             if (event === 'monitorList') {
               this.list = payload;
               for (const wake of this.listWaiters.splice(0)) wake(payload);
+            }
+            if (event === 'notificationList') {
+              this.notifications = payload;
+              for (const wake of this.notificationWaiters.splice(0)) wake(payload);
             }
           } catch {}
           return;
@@ -108,6 +115,15 @@ class KumaSocket {
     if (res && res.tokenRequired) throw new Error('на аккаунте Kuma включена 2FA: нужен одноразовый код или добавление монитора в UI');
     if (!res || !res.ok) throw new Error(`вход в Kuma не удался: ${(res && res.msg) || 'без ответа'}`);
     return res;
+  }
+
+  /** Каналы уведомлений: Kuma присылает их сама после входа. */
+  notificationList() {
+    if (this.notifications) return Promise.resolve(this.notifications);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Kuma не прислала notificationList')), 15000);
+      this.notificationWaiters.push((payload) => { clearTimeout(timer); resolve(payload); });
+    });
   }
 
   /** Полный список мониторов: Kuma присылает его сама после входа. */
@@ -170,6 +186,27 @@ try {
     const res = await socket.emit('add', monitorPayload(template, { name, url }));
     if (!res || !res.ok) throw new Error(`add: ${(res && res.msg) || 'без ответа'}`);
     console.log(`монитор «${name}» создан: id ${res.monitorID}, ${url}`);
+  } else if (cmd === 'test-notification') {
+    const target = args[0];
+    if (!target) throw new Error('usage: test-notification <id|имя>');
+    const list = await socket.notificationList();
+    const raw = Object.values(list).find(
+      (n) => String(n.id) === String(target) || n.name === target);
+    if (!raw) throw new Error(`канал «${target}» не найден`);
+    // Kuma хранит настройки канала в config: в сокете это Buffer или {type:"Buffer",data}.
+    let cfg = raw.config;
+    if (cfg && cfg.type === 'Buffer' && Array.isArray(cfg.data)) cfg = Buffer.from(cfg.data);
+    if (Buffer.isBuffer(cfg)) cfg = JSON.parse(cfg.toString('utf8'));
+    if (typeof cfg === 'string') cfg = JSON.parse(cfg);
+    if (!cfg || !cfg.type) throw new Error('в config канала нет type');
+    // В старых записях Kuma это поле хранится объектом, а провайдер ждёт JSON-строку.
+    if (cfg.webhookAdditionalHeaders && typeof cfg.webhookAdditionalHeaders !== 'string') {
+      cfg.webhookAdditionalHeaders = JSON.stringify(cfg.webhookAdditionalHeaders);
+    }
+    const notification = { ...cfg, id: raw.id, name: raw.name, active: raw.active };
+    const res = await socket.emit('testNotification', notification);
+    if (!res || !res.ok) throw new Error(`testNotification: ${(res && res.msg) || 'без ответа'}`);
+    console.log(`тестовое уведомление «${notification.name}» отправлено`);
   } else if (cmd === 'delete') {
     const id = Number(args[0]);
     if (!Number.isInteger(id)) throw new Error('usage: delete <id> --yes');
