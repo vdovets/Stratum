@@ -76,3 +76,7 @@ journal/asset-version
 
 # Снимок публичного статуса Kuma (генерируется kuma.py)
 journal/kuma.json
+
+# Staging-прогон полигона (не прод)
+journal/test-status-stage.json
+journal/test-findings-stage.json

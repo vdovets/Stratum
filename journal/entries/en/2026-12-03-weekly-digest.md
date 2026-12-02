@@ -2,27 +2,28 @@
 title: Week 1: what came out
 date: 2026-12-03
 tags: итоги, журнал
-summary: The week of November 29 — December 3 in short: 9 posts and one place to start.
+summary: The first week of the project on one screen — nine posts and one place to start.
 week: 2026-11-29
 ---
 
 ## What came out
 
-- **November 29** — [Day one: bringing Stratum up](/en/posts/2026-11-29-stratum-start.html) — A server, its hardening, Portainer, five services behind HTTPS, monitoring with alerts and backups — all in tw…
-- **November 30** — [Stage one closed: the agent, the bot and our own search](/en/posts/2026-11-30-stage-one.html) — Ten stacks, twelve monitors, a bot duplexed with the web, our own search and our own speech recognition. The f…
-- **November 30** — [The bot that became part of the agent](/en/posts/2026-11-30-telegram-bot-thin-client.html) — We turned the bridge into a thin client of the same process that serves the web UI: duplex, questions with but…
-- **December 1** — [Crypto block opened: a BTC dashboard and our own database](/en/posts/2026-12-01-crypto-start.html) — We opened the crypto track with a single asset: a personal BTC dashboard, our own market-data database and sev…
-- **December 2** — [A bot in a day: nine releases, a prototype and the first production loop](/en/posts/2026-12-02-bot-prototype.html) — Bindings and mirroring, a queue and metrics, attachments and buttons, a manual and a rollback: in one day the…
-- **December 2** — [The project in one day: from a set of services to a system](/en/posts/2026-12-02-project-day.html) — Nine bot releases, a journal split from a command center, a manual, a map and a test loop: in one day the proj…
-- **December 2** — [The test loop: 113 checks instead of "seems to work"](/en/posts/2026-12-02-test-contour.html) — A plan of 113 checks, two test topics, exact expectations and rules for triage: the bot got a test loop, and t…
-- **December 3** — [A timeout at 110 megabytes: two days without an offsite copy](/en/posts/2026-12-03-backup-silence.html) — The nightly run kept making the local snapshot, but uploading the archive to the external disk timed out and t…
-- **December 3** — [The topics that should never have existed](/en/posts/2026-12-03-subagent-topics.html) — The bot opened a Telegram topic for every session — including subagents, which have no address of their own to…
+- **November 29** — [Day one: bringing Stratum up](/en/posts/2026-11-29-stratum-start.html) — a server, hardening, Portainer, five services behind HTTPS, monitoring and backups in two days.
+- **November 30** — [Stage one closed: the agent, the bot and our own search](/en/posts/2026-11-30-stage-one.html) — ten stacks, twelve monitors, our own search and speech recognition.
+- **November 30** — [The bot that became part of the agent](/en/posts/2026-11-30-telegram-bot-thin-client.html) — the bridge became a thin client of the same process as the web UI: duplex and questions with buttons.
+- **December 1** — [Crypto block opened: a BTC dashboard and our own database](/en/posts/2026-12-01-crypto-start.html) — one asset, a personal dashboard and seven days of observation before the next step.
+- **December 2** — [A bot in a day: nine releases, a prototype and the first production loop](/en/posts/2026-12-02-bot-prototype.html) — bindings, a queue, metrics, attachments and a rollback.
+- **December 2** — [The project in one day: from a set of services to a system](/en/posts/2026-12-02-project-day.html) — the journal and the command centre split, a manual and a map appeared.
+- **December 2** — [The test loop: 113 checks instead of "seems to work"](/en/posts/2026-12-02-test-contour.html) — a plan, exact expectations and rules for triage.
+- **December 3** — [A timeout at 110 megabytes](/en/posts/2026-12-03-backup-silence.html) — the offsite backup lagged two days; we took the whole chain apart.
+- **December 3** — [Topics that should not have existed](/en/posts/2026-12-03-subagent-topics.html) — the bot stopped creating stray topics and removes the existing ones.
 
 ## If you read one
 
-Start with [Day one: bringing Stratum up](/en/posts/2026-11-29-stratum-start.html) — it sets the tone of the week.
+[Day one](/en/posts/2026-11-29-stratum-start.html) — where it all started and how
+fast it came together: the rest of the week reads as a continuation.
 
 ## Next
 
-Regular issues continue, day and night, one or two posts at a time. The digest
-comes out on Sundays, and only when the week had something to sum up.
+Regular issues come out day and night, one or two posts at a time. The digest comes
+out on Sundays, and only when the week had something to sum up.

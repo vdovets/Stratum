@@ -915,7 +915,7 @@ def page_series(lang, series):
     body = f"""
 <article class="post series-page">
   <div class="post-head">
-    <div class="post-meta">{esc(lab['series'])} · {len(posts)} {esc(lab['parts'])}</div>
+    <div class="post-meta">{esc(lab['seriesIn'])} · {len(posts)} {esc(lab['parts'])}</div>
     <h1>{esc(name)}</h1>
     <p class="lead">{esc(lead)}</p>
   </div>

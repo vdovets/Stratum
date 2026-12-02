@@ -5,8 +5,8 @@
 #   scripts/journal-stage.sh              # авто + браузер
 #   scripts/journal-stage.sh --no-browser # только HTTP/SEO/счётчик
 #
-# Ничего не публикует. journal/test-status.json и test-findings.json на время
-# прогона подменяются и восстанавливаются, чтобы статус прода не смешивался
+# Ничего не публикует. Результаты пишутся в journal/test-status-stage.json и
+# test-findings-stage.json (в git не хранятся): статус прода не смешивается
 # со staging-прогоном.
 #
 # Отличия от прода: HSTS не проверяется (staging по http), остальное то же.
@@ -35,8 +35,7 @@ set -uo pipefail
 DIST='$HOST_ROOT/journal/dist'
 [ -d "\$DIST" ] || { echo 'нет dist — сначала соберите build.py'; exit 2; }
 cd '$HOST_ROOT'
-cp journal/test-status.json /tmp/stage-status.bak 2>/dev/null || true
-cp journal/test-findings.json /tmp/stage-findings.bak 2>/dev/null || true
+sudo rm -f journal/test-status-stage.json journal/test-findings-stage.json
 cd "\$DIST"
 python3 -m http.server $PORT_N --bind 127.0.0.1 >/tmp/journal-stage.log 2>&1 &
 SRV=\$!
@@ -47,9 +46,9 @@ sudo docker run --rm --network=host \
   -v '$HOST_ROOT:/workspace' -w /workspace '$IMAGE' \
   node scripts/journal-check.mjs
 RC=\$?
+cd '$HOST_ROOT'
+python3 -c 'import json;d=json.load(open("journal/test-status-stage.json"));bad=sorted((k,v.get("status"),(v.get("note") or "")[:60]) for k,v in d.get("tests",{}).items() if v.get("status")!="pass");print("== не pass:",len(bad),"из",d.get("total"));[print("  ",k,st,n) for k,st,n in bad]' || true
 kill \$SRV 2>/dev/null
-cp /tmp/stage-status.bak journal/test-status.json 2>/dev/null || true
-cp /tmp/stage-findings.bak journal/test-findings.json 2>/dev/null || true
 exit \$RC
 REMOTE
 RC=$?

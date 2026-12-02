@@ -18,8 +18,10 @@ const COUNTER = process.env.COUNTER_BASE || 'https://counter.offlinenet.io';
 const QUICK = process.argv.includes('--quick');
 const WITH_PW = process.argv.includes('--playwright') || process.env.JOURNAL_PLAYWRIGHT === '1';
 const PLAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'journal/test-plan.json'), 'utf8'));
-const STATUS_PATH = path.join(ROOT, 'journal/test-status.json');
-const FINDINGS_PATH = path.join(ROOT, 'journal/test-findings.json');
+// Staging-прогон пишет свои файлы и не трогает статус прода.
+const IS_PROD = BASE === 'https://offlinenet.tech';
+const STATUS_PATH = path.join(ROOT, IS_PROD ? 'journal/test-status.json' : 'journal/test-status-stage.json');
+const FINDINGS_PATH = path.join(ROOT, IS_PROD ? 'journal/test-findings.json' : 'journal/test-findings-stage.json');
 const ARTIFACTS = path.join(ROOT, 'journal/test-artifacts');
 const PROD = BASE === 'https://offlinenet.tech';
 // На staging абсолютные ссылки указывают в прод: проверяем тот же путь локально.
@@ -502,11 +504,11 @@ async function main() {
         `«${fbInfo.text.trim()}», строк ${fbInfo.rows}`);
 
       // Поиск: находит/не находит, подсветка, три ширины, RU и EN
-      const searchCase = async (path, term, bad) => {
+      const searchCase = async (pagePath, term, bad) => {
         const out = [];
         for (const w of [390, 1024, 1440]) {
           const p = await browser.newPage({ viewport: { width: w, height: 900 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
-          await p.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 45000 });
+          await p.goto(BASE + pagePath, { waitUntil: 'domcontentloaded', timeout: 45000 });
           await p.waitForTimeout(400);
           await p.fill('#search-page', term);
           await p.waitForTimeout(500);
