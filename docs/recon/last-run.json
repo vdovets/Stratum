@@ -1,0 +1,43 @@
+{
+  "ranAt": "2026-12-03T08:14:11.111Z",
+  "registryObjects": 85,
+  "live": {
+    "stacks": 14,
+    "containers": 21,
+    "domains": 14,
+    "certs": 12,
+    "timers": 0,
+    "volumes": 4,
+    "networks": 5,
+    "botVersion": "1.6.5",
+    "kuma": {
+      "monitors": 16,
+      "ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ]
+    }
+  },
+  "gaps": [
+    {
+      "kind": "версия",
+      "name": "бот 1.6.5 в проде, 1.6.4 в git"
+    }
+  ],
+  "ghosts": [],
+  "total": 49
+}

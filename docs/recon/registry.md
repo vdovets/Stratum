@@ -38,7 +38,7 @@
 | DM-09 | `searxng.offlinenet.io` | SearXNG | ✅ |
 | DM-10 | `btc.offlinenet.io` | BTC dashboard | ❌ нет в `main` |
 | DM-11 | `counter.offlinenet.io` | счётчик | ⚠️ нет на панели портала |
-| DM-12 | `stratum.is`, `www` | заглушка, HTTPS | ✅ |
+| DM-12 | `stratum.is` | заглушка, HTTPS (и `www`) | ✅ |
 | DM-13 | `stratumuniverse.com` | заглушка, без сертификата | ➖ DNS не переключён |
 | DM-14 | `stratumworld.com` | заглушка, без сертификата | ➖ DNS не переключён |
 
