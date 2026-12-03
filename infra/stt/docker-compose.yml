@@ -3,7 +3,7 @@
 # Наружу порт не публикуется — доступен только внутри proxy_net.
 services:
   stt:
-    image: onerahmet/openai-whisper-asr-webservice:latest
+    image: onerahmet/openai-whisper-asr-webservice@sha256:fd36d1c44e4509720b0c4c578e62b62d72b76be194a79a680958b2a548d4070b  # v2.0.1
     container_name: stt
     restart: unless-stopped
     environment:
