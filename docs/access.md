@@ -23,6 +23,7 @@
 | Остальные секреты стека | `/opt/stacks/dsh/secrets/*` → `/run/secrets/*` (ro) |
 
 Модель доступа и её границы — [decisions/0002-agent-access.md](decisions/0002-agent-access.md).
+Вход в аккаунт DeepSeek, рабочие области и архив веб-интерфейса — [dsh-web.md](dsh-web.md).
 
 ## Сервисы на сервере
 
