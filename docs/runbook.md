@@ -74,6 +74,39 @@ sudo install -m 644 /tmp/portal-out/recon.html /opt/stacks/portal/html/recon.htm
 `sudo cp /opt/stacks/portal/html/recon.html /tmp/recon.html.bak-$(date +%Y%m%d-%H%M%S)`.
 Проверка — `sudo docker exec portal grep -c "recon" /usr/share/nginx/html/recon.html`.
 
+## Ротация ключа Gemini
+
+Ключ хранится не в файле, а в переменных окружения стеков `dsh` и `tgbridge`
+(в compose — `${GEMINI_API_KEY}`, значение задаётся в Portainer). Поэтому ротация —
+через Portainer, без записи ключа в чат и в git.
+
+1. Google AI Studio → API keys → удалить старый ключ, создать новый.
+2. Portainer → Stacks → `tgbridge` → Environment variables → `GEMINI_API_KEY` →
+   вставить новый ключ → **Update the stack**. Мост перезапустится, агент — нет.
+3. Portainer → Stacks → `dsh` → то же самое → **Update the stack**.
+   **Внимание:** контейнер `dsh` перезапустится, текущая сессия агента оборвётся;
+   после рестарта зайти снова на `agents.offlinenet.io`.
+4. Проверить, что ключ задан (значение не печатать, только длину):
+
+```sh
+ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216 \
+  'sudo docker exec tgbridge sh -c "echo ${#GEMINI_API_KEY}"'
+ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216 \
+  'sudo docker exec dsh sh -c "echo ${#GEMINI_API_KEY}"'
+```
+
+5. Проверить мост и модель:
+
+```sh
+ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216 \
+  'sudo docker exec tgbridge node -e "fetch(\"http://127.0.0.1:8098/health\").then(r=>r.text()).then(console.log)"'
+```
+
+6. В новой сессии попросить Gemini ответить одним словом; ошибка 401/403 в логах —
+   ключ не подхватился.
+
+Если ключ попал в лог или чат — он считается скомпрометированным, п. 1 обязателен.
+
 ## Диагностика
 
 ```sh
