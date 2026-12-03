@@ -1,13 +1,13 @@
 {
-  "ranAt": "2026-12-03T09:51:12.364Z",
+  "ranAt": "2026-12-03T09:57:22.329Z",
   "registryObjects": 85,
   "live": {
     "stacks": 14,
-    "containers": 21,
+    "containers": 20,
     "domains": 14,
     "certs": 12,
     "timers": 0,
-    "volumes": 4,
+    "volumes": 3,
     "networks": 5,
     "botVersion": "1.6.5",
     "kuma": {
@@ -17,5 +17,5 @@
   },
   "gaps": [],
   "ghosts": [],
-  "total": 49
+  "total": 48
 }
