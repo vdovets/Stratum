@@ -362,8 +362,8 @@ async function main() {
     return iAbout >= 0 && iIndex >= 0 && iTg >= 0 && iMap >= 0
       && iAbout < iIndex && iIndex < iTg && iTg < iMap;
   })();
-  const navCta = home.text.includes('class="cta" href="mailto:');
-  const digestCta = digestPage.text.includes('class="cta" href="mailto:');
+  const navCta = home.text.includes('class="nav-sub" href="mailto:');
+  const digestCta = digestPage.text.includes('class="nav-sub" href="mailto:');
   mark('J-73', navGroups === 4 && navOrder && navCta && digestCta,
     `блоков ${navGroups}, порядок ${navOrder}, кнопка в меню ${navCta}, на дайджесте ${digestCta}`);
 
@@ -692,7 +692,7 @@ async function main() {
       await navp.waitForTimeout(500);
       const navInfo = await navp.evaluate(() => {
         const groups = document.querySelectorAll('.quick .nav-group');
-        const cta = document.querySelector('.quick .cta');
+        const cta = document.querySelector('.quick .nav-sub');
         const rect = cta ? cta.getBoundingClientRect() : null;
         return {
           groups: groups.length,

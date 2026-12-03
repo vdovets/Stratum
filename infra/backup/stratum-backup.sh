@@ -10,9 +10,14 @@
 #   push в Kuma на любом исходе (up/down), чтобы монитор не висел «down 51h».
 set -eu
 export RESTIC_PASSWORD_FILE=/root/.restic-pass
+# Архив вырос до ~200 МБ; на медленном канале 30 минут мало.
+export OFFSITE_TIMEOUT=3600
 
 BACKUP_PATHS="/opt/stacks /srv/stratum/volume /opt/ops-runner /usr/local/bin /etc/systemd/system /root/.config/rclone"
-EXCLUDES="--exclude=/opt/stacks/stt/cache --exclude=/opt/stacks/stt/data --exclude=*.log"
+# GeoIP-файлы счётчика (страна + города + кеш) — это ~850 МБ скачиваемого заново
+# сырья: 2026-12-03 они раздули архив до 320 МБ и ночная выгрузка не уложилась в
+# таймаут. В бэкап они не нужны: восстанавливаются ежемесячным таймером.
+EXCLUDES="--exclude=/opt/stacks/stt/cache --exclude=/opt/stacks/stt/data --exclude=*.log --exclude=/opt/stacks/counter/data/geoip.csv --exclude=/opt/stacks/counter/data/geoip-city.csv --exclude=/opt/stacks/counter/data/geoip-city.csv.bin"
 KUMA_TOKEN_FILE=/root/.kuma-push-token
 
 kuma_push() {

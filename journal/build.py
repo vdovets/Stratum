@@ -507,7 +507,7 @@ def left_panel(lang, posts):
     groups = [
         # 1. «о проекте» и подписка на дайджест
         [f'<a href="{vurl(L["about"])}">{esc(lab["aboutTitle"])}</a>',
-         f'<a class="cta" href="{mail}">{esc(lab["subscribeBtn"])}</a>'],
+         f'<a class="nav-sub" href="{mail}">{esc(lab["subscribeBtn"])}</a>'],
         # 2. навигация по журналу
         [f'<a href="{vurl(L["index"])}">{esc(lab["all"])}</a>',
          f'<a href="{vurl("/start.html" if lang == "ru" else "/en/start.html")}">{esc(lab["start"])}</a>',
@@ -786,7 +786,7 @@ def page_post(lang, post):
     digest_note = ''
     if post.get('week'):
         digest_note = (f'<div class="digest-note"><span>{esc(lab["subscribeLead"])}</span>'
-                       f'<a class="cta" href="mailto:{L["email"]}?subject={quote(lab["digestMail"])}">'
+                       f'<a class="nav-sub" href="mailto:{L["email"]}?subject={quote(lab["digestMail"])}">'
                        f'{esc(lab["subscribeBtn"])}</a></div>')
     body = f"""
 <article class="post">
@@ -1095,8 +1095,10 @@ def page_about(lang):
     <h2>{esc(head)}</h2>
     <ul>{''.join(f'<li>{esc(x)}</li>' for x in items)}</ul>
     <p>{esc(tail)}</p>
-    <h2>{esc(lab['subscribeTitle'])}</h2>
-    <p>{esc(sub)} <a href="mailto:{L['email']}?subject={quote(lab['digestMail'])}">{esc(lab['digestMail'])}</a></p>
+    <div class="about-subscribe">
+      <h2>{esc(lab['subscribeTitle'])}</h2>
+      <p>{esc(sub)} <a class="nav-sub" href="mailto:{L['email']}?subject={quote(lab['digestMail'])}">{esc(lab['subscribeBtn'])}</a></p>
+    </div>
     <p><a href="{vurl(L['index'])}">{esc(lab['back'])} →</a></p>
   </div>
 </article>"""
