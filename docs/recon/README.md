@@ -68,7 +68,7 @@
 - [pilot-2026-12-03.md](pilot-2026-12-03.md) — первый заход на 20 минут, только стеки.
 - [registry.md](registry.md), [matrix.md](matrix.md), [gaps.md](gaps.md) — итог прохода.
 - Страница портала: `recon.html`, собирается `docs/portal/build.py` (функция `page_recon`).
-  Выложена на `core.offlinenet.io` 2026-12-03 (186/186 · 100%, открыто 0); ссылка — в меню «Тесты».
+  Выложена на `core.offlinenet.io` 2026-12-03 (188/188 · 100%, открыто 0); ссылка — в меню «Тесты».
   Откат: `sudo install -m 644 /tmp/recon.html.bak-20261203-131840 /opt/stacks/portal/html/recon.html`.
   На остальных страницах пункт появится после полной сборки портала.
 
