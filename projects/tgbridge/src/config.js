@@ -42,6 +42,10 @@ const OPS_URL = cfgBridge.OPS_URL || '';
 const OPS_TOKEN = cfgBridge.OPS_TOKEN || '';
 const STATE_FILE = process.env.BRIDGE_STATE_FILE || '/data/state.json';
 const WORKDIR = process.env.WORKDIR || '/workspace';
+// Области авто-синхронизации «из коробки»: включаются в state при старте
+// (дальше их можно выключать командой /sync auto, как обычно).
+const AUTO_SYNC_AREAS = String(process.env.AUTO_SYNC_AREAS || cfgBridge.AUTO_SYNC_AREAS || '')
+  .split(',').map((s) => s.trim()).filter(Boolean);
 const API = `https://api.telegram.org/bot${TOKEN}`;
 const MAX_PARALLEL = 2;
 const ALERT_TOKEN = cfgBridge.ALERT_TOKEN || '';
@@ -63,4 +67,4 @@ const TLS_HOSTS = [
   'beszel.offlinenet.io', 'logs.offlinenet.io', 'stratum.is',
 ];
 
-module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, API, MAX_PARALLEL, ALERT_TOKEN, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, PORTAINER, PT_ENDPOINT, TLS_HOSTS };
+module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, PORTAINER, PT_ENDPOINT, TLS_HOSTS };

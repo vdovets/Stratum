@@ -24,6 +24,11 @@ function isGoneError(err) {
   return /not.?found|404/i.test(text);
 }
 
+/** Штатное завершение follow по FOLLOW_TIMEOUT_MS — это переподписка, а не сбой. */
+function isFollowTimeout(err) {
+  return /таймаут потока/.test(String((err && err.message) || ''));
+}
+
 function shortId(id) { return String(id || '').slice(0, 16); }
 
 /**
@@ -185,6 +190,13 @@ function createWatchers(options = {}) {
         });
       } catch (e) {
         if (st.abort.signal.aborted) break;
+        // Таймаут потока — нормальный конец 30-минутной подписки: без счётчика,
+        // ошибки в логе и backoff, сразу переподписываемся.
+        if (isFollowTimeout(e)) {
+          st.consecutiveErrors = 0;
+          st.backoffMs = backoff[0];
+          continue;
+        }
         st.consecutiveErrors += 1;
         st.lastError = e.message;
         counters.reconnects += 1;
