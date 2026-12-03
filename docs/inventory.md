@@ -29,10 +29,12 @@
 | `logs.offlinenet.io` | reg.ru | Dozzle (логи, Access List) |
 | `code.offlinenet.io` | reg.ru | VS Code Server |
 | `searxng.offlinenet.io` | reg.ru | свой метапоиск (SearXNG), Access List |
+| `beszel.offlinenet.io` | reg.ru | ресурсы сервера (Beszel) |
 | `counter.offlinenet.io` | reg.ru | счётчик посещений журнала (публичный, без Access List) |
+| `btc.offlinenet.io` | reg.ru | BTC-дашборд, Access List |
 | `stratum.is` | Orangewebsite (A → 82.23.177.216 с 2026-11-30) | парадный домен: заглушка на сервере, HTTPS; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
-| `stratumuniverse.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
-| `stratumworld.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
+| `stratumuniverse.com` | Orangewebsite, NS icedns | заглушка, HTTPS (сертификат 15) |
+| `stratumworld.com` | Orangewebsite, NS icedns | заглушка, HTTPS (сертификат 16) |
 
 Не трогаем: MX, SPF, DKIM, DMARC, `mail`, `smtp`, `pop`, корень и `www`.
 
@@ -43,16 +45,17 @@
 | `infra` | npm, autoheal | nginx-proxy-manager:2.17.1, autoheal:1.2.0 | `/opt/stacks/infra/npm` |
 | `monitor` | kuma, dozzle | uptime-kuma:2.5.12, dozzle:v8.14.12 | `/opt/stacks/monitor/kuma` |
 | `code` | code | code-server:4.146.0 | `/opt/stacks/code` |
-| `dsh` | dsh | stratum/dsh:0.2.2-rc.5 (локальная сборка) | `/opt/stacks/dsh/home`, `/srv/stratum/volume` |
+| `dsh` | dsh | stratum/dsh:0.2.2-rc.5-pwm (локальная сборка) | `/opt/stacks/dsh/home`, `/srv/stratum/volume` |
 | `tgbridge` | tgbridge | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge/data`, `/opt/stacks/dsh/home` |
 | `tgbridge-test` | tgbridge-test | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge-test/data`, `/opt/stacks/dsh/home` |
-| `stt` | stt | onerahmet/openai-whisper-asr-webservice (faster-whisper, small) | `/opt/stacks/stt/cache` |
-| `search` | search | searxng/searxng:latest | `/opt/stacks/search/config` |
+| `stt` | stt | onerahmet/openai-whisper-asr-webservice:v2.0.1 (digest, faster-whisper small) | `/opt/stacks/stt/cache` |
+| `search` | search | searxng/searxng:2026.11.30-ac80ddb03 (digest) | `/opt/stacks/search/config` |
 | `search-mcp` | search-mcp | node:22-alpine | `/opt/stacks/search-mcp/data` |
 | `beszel` | beszel, beszel-agent | beszel:0.21.2 | — |
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
 | `stub` | stub | nginx:1.27-alpine | — |
 | `counter` | counter | python:3.13-slim | `/opt/stacks/counter/{app,data}` |
+| `btc` | btc-dashboard, btc-db, btc-collector | stratum/btc-dashboard:0.2.1, timescale/timescaledb:2.31.2-pg17, stratum/btc-collector:0.1.2 | `/opt/stacks/btc/{data,pgdata}` |
 | — | GeoIP счётчика | DB-IP Lite country + city | `/opt/stacks/counter/data/geoip.csv` (30 МБ), `geoip-city.csv` (636 МБ) + кеш `geoip-city.csv.bin` (182 МБ) |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
 
@@ -98,7 +101,7 @@ Stub `stratum.is`, SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
 
 ## Сертификаты
 
-Nginx Proxy Manager, Let's Encrypt, автопродление включено. Сроки на 2026-12-02:
+Nginx Proxy Manager, Let's Encrypt, автопродление включено. Сроки на 2026-12-03:
 
 | Сертификат | Хост(ы) | Действует до |
 |---|---|---|
@@ -114,11 +117,28 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | 12 | searxng.offlinenet.io | 2027-02-28 |
 | 13 | btc.offlinenet.io | 2027-02-28 |
 | 14 | counter.offlinenet.io | 2027-03-02 |
+| 15 | stratumuniverse.com, www | 2027-03-03 |
+| 16 | stratumworld.com, www | 2027-03-03 |
+
+## Таймеры
+
+| Таймер | Когда | Что делает |
+|---|---|---|
+| `stratum-backup.timer` | ежедневно 03:30 | restic + офсайт на Яндекс Диск |
+| `btc-db-dump.timer` | ежедневно 03:10 | `pg_dump -Fc` базы BTC |
+| `geoip-update.timer` | 1-го числа месяца | GeoIP DB-IP для `counter`, затем его перезапуск |
+
+Ручной запуск GeoIP и проверка — `docs/runbook.md`.
 
 ## Бэкапы
 
+BTC: `btc-db-dump.timer` в 03:10, дампы `pg_dump -Fc` в `/opt/stacks/btc/backup`;
+хранится до 7 последних (на 2026-12-03 — 4).
+
 restic, репозиторий `/opt/backups/restic`, таймер `stratum-backup.timer` в 03:30,
 хранение 7 дней / 4 недели / 6 месяцев. Пароль — вне репозитория.
+
+`counter.db` восстановлением проверен 2026-12-03: `restic dump`, integrity ok.
 
 Офсайт: `stratum-offsite.py` упаковывает репозиторий в tar.gz и выгружает
 на Яндекс Диск в `disk:/stratum-backups/`, хранится 7 архивов. Скрипт живёт в

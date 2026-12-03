@@ -10,6 +10,7 @@ const { runViaApi, apiStops } = require('./dsh/transport-api');
 const { runAgent } = require('./dsh/transport-headless');
 const { sessionTitle } = require('./features/sessions');
 const { topicName } = require('./lib/areas');
+const { isProtectedRecord } = require('./lib/topics');
 const { chunks, mdToHtml, human } = require('./lib/text');
 const { send, tg, keyboard } = require('./lib/telegram');
 const { state, save } = require('./store');
@@ -146,7 +147,7 @@ async function execute(chatId, threadId, text, { fromQueue = false } = {}) {
 
     // Тема в Telegram называется как сессия в DSH: сначала по первой фразе,
     // после первого ответа — по настоящему названию сессии из её журнала.
-    if (threadId) {
+    if (threadId && !isProtectedRecord(rec)) {
       const raw = (title || text.split('\n')[0]).trim().replace(/\s+/g, ' ').slice(0, 100);
       const name = raw.length > 3 ? topicName(rec.area || WORKDIR, raw) : rec.topicName;
       if (name && name !== rec.topicName) {

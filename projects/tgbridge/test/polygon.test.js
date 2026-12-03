@@ -271,6 +271,7 @@ const EXPECTATIONS = {
   containers: { expect: /CONTAINER tgbridge/ },
   certs: { expect: /Сертификаты/ },
   alerts: { expect: /Все мониторы/ },
+  alerts_topic: { expect: /Алерты Kuma/ },
   logs: { arg: 'tgbridge', expect: /📜 tgbridge/ },
   backup: { expect: /Бэкап/ },
   restart: { arg: 'tgbridge', expect: /Перезапустить контейнер «tgbridge»/ },
@@ -395,7 +396,7 @@ test('полигон: таблица ожиданий покрывает вес�
   const names = BOT_COMMANDS.map(([cmd]) => cmd).sort();
   const covered = Object.keys(EXPECTATIONS).sort();
   assert.deepEqual(covered, names, 'таблица ожиданий и реестр команд разошлись');
-  assert.equal(names.length, 53);
+  assert.equal(names.length, 54);
 });
 
 // --- владелец: каждая команда даёт ожидаемый ответ ---------------------------
@@ -484,7 +485,7 @@ test('полигон: отчёт «команда → статус»', (t) => {
     const note = EXPECTATIONS[name].note || '';
     return `  /${name.padEnd(11)} владелец: ${r.owner.padEnd(4)}  viewer: ${r.viewer.padEnd(6)}  ${note}`;
   });
-  t.diagnostic('\nПОЛИГОН КОМАНД (53):\n' + rows.join('\n'));
+  t.diagnostic('\nПОЛИГОН КОМАНД (54):\n' + rows.join('\n'));
 
   const bad = BOT_COMMANDS.filter(([name]) => {
     const r = report.get(name);

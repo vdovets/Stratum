@@ -479,6 +479,15 @@ function connectLive() {
   };
 }
 
+function bindSectionNav() {
+  const links = [...document.querySelectorAll('.section-nav a')];
+  for (const link of links) {
+    link.addEventListener('click', () => {
+      for (const item of links) item.classList.toggle('active', item === link);
+    });
+  }
+}
+
 function bind() {
   $('tfTabs').addEventListener('click', (event) => {
     const button = event.target.closest('button[data-tf]');
@@ -506,6 +515,7 @@ function bind() {
   setInterval(load, 60_000);
 }
 
+bindSectionNav();
 bind();
 load();
 connectLive();

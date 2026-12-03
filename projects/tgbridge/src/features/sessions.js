@@ -14,6 +14,7 @@ const { state, save } = require('../store');
 const bindingModel = require('./bindings');
 const watchers = require('./watchers');
 const { topicName, areaMatches } = require('../lib/areas');
+const { isProtectedTopicName } = require('../lib/topics');
 const { GROUP_ID, WORKDIR, AUTO_SYNC_AREAS } = require('../config');
 
 
@@ -170,6 +171,7 @@ async function autoSyncOnce({ announce = false } = {}) {
   let made = 0;
   for (const r of wanted) {
     const name = topicName(r.cwd, r.title);
+    if (isProtectedTopicName(name)) continue;
     const topic = await tg('createForumTopic', { chat_id: GROUP_ID, name });
     if (!topic.ok || !topic.result) { console.error('autosync topic:', topic.description); continue; }
     const tid = topic.result.message_thread_id;

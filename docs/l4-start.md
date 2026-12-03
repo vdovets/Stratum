@@ -13,7 +13,7 @@
 docs/testing-platform.md, docs/tgbridge-test-plan.md, docs/l4-start.md.
 
 Состояние на 2026-12-03:
-- прод: бот 1.6.5 (53 команды), тег tgbridge-v1.6.5, контейнер tgbridge;
+- прод: бот 1.6.6 (54 команды), контейнер tgbridge;
 - тестовый контур: стек tgbridge-test в Portainer, бот @stratum_test_bot,
   группа «Stratum test» (-1005910090603), монитор Kuma «Telegram bot (test)»;
 - тесты: 209 в npm run verify, включая L2-полигон всех команд; L5 на портале —

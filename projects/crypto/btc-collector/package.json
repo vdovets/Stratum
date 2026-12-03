@@ -1,0 +1,17 @@
+{
+  "name": "btc-collector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BTC market data collector: Binance Spot/Futures -> TimescaleDB",
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

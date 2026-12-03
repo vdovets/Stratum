@@ -1,0 +1,32 @@
+# Стек для Portainer. Файл — черновик, деплой только после подтверждения владельца.
+services:
+  btc-dashboard:
+    image: stratum/btc-dashboard:0.2.1
+    build: .
+    container_name: btc-dashboard
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - btc_data:/data
+    networks:
+      - proxy_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  btc_data:
+
+networks:
+  proxy_net:
+    external: true

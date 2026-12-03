@@ -20,6 +20,8 @@ UI = os.path.join(REPO, 'projects', 'tgbridge', 'src', 'ui.js')
 INVENTORY = os.path.join(REPO, 'docs', 'inventory.md')
 INCIDENTS = os.path.join(REPO, 'docs', 'incidents.md')
 INCIDENTS_JSON = os.path.join(REPO, 'journal', 'incidents.json')
+RECON = [os.path.join(REPO, 'docs', 'recon', f)
+         for f in ('gaps.md', 'matrix.md', 'registry.md', 'PLAN.md', 'FIXPLAN.md')]
 TEST_PLAN = os.path.join(REPO, 'journal', 'test-plan.json')
 TEST_STATUS = os.path.join(REPO, 'journal', 'test-status.json')
 TEST_FINDINGS = os.path.join(REPO, 'journal', 'test-findings.json')
@@ -57,6 +59,13 @@ pre.block { background:#f6f4ee; border:1px solid var(--line); padding:10px 12px;
 blockquote { margin:12px 0; padding:8px 14px; border-left:3px solid var(--line); color:var(--muted); }
 hr { border:0; border-top:1px solid var(--line); margin:22px 0; }
 td.d { color:var(--muted); }
+.pbar { margin:10px 0 16px; }
+.pbar .head { display:flex; justify-content:space-between; gap:12px;
+  font:11.5px/1.4 ui-monospace,Consolas,monospace; color:#6b6b6b; }
+.pbar .track { height:7px; margin-top:4px; background:#efece5; border:1px solid #dcdcdc; }
+.pbar .fill { height:100%; background:#2b4a6f; }
+.pbar.global .fill { background:#2f6b3f; }
+.pbar.global .head { color:#1c1c1c; font-weight:bold; }
 footer { margin-top:18px; border-top:1px solid var(--line); padding-top:8px;
   font:11px/1.5 ui-monospace,Consolas,monospace; color:var(--muted); }
 .figure { border:1px solid var(--line); background:#fff; padding:16px; margin:14px 0 22px; overflow:auto; }
@@ -143,7 +152,8 @@ NAV_TREE = [
     ('Панель', [('index.html', 'панель')]),
     ('Бот', [('bot.html', 'команды бота'), ('guide.html', 'инструкция бота'),
              ('code.html', 'код бота')]),
-    ('Тесты', [('map.html', 'карта бота'), ('server-tests.html', 'тесты сервера'),
+    ('Тесты', [('recon.html', 'сверка'), ('map.html', 'карта бота'),
+               ('server-tests.html', 'тесты сервера'),
                ('security-tests.html', 'тесты безопасности'),
                ('journal-tests.html', 'журнал'), ('journal-findings.html', 'находки')]),
     ('Сервер', [('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура'),
@@ -321,6 +331,87 @@ def page_incidents():
 
 
 
+RECON_BLOCKS_SKIP = ("Покрытие источников",)
+
+
+def recon_blocks():
+    """Считает закрытые проверки по блокам матрицы: только колонки-источники S1…S7."""
+    try:
+        text = open(os.path.join(REPO, 'docs', 'recon', 'matrix.md'), encoding='utf-8').read()
+    except OSError:
+        return []
+    blocks, cur = [], None
+    headers = None
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith('## '):
+            cur = {'title': s[3:].strip(), 'ok': 0, 'drift': 0, 'miss': 0,
+                   'unknown': 0}
+            blocks.append(cur)
+            headers = None
+            continue
+        if not cur or not s.startswith('|'):
+            if not s.startswith('|'):
+                headers = None
+            continue
+        if re.match(r'^\|[\s:|-]+\|$', s):
+            continue
+        cells = [c.strip() for c in s.strip('|').split('|')]
+        if headers is None:
+            headers = cells
+            continue
+        for i, cell in enumerate(cells):
+            if i >= len(headers) or not re.match(r'^S\d', headers[i]) or not cell:
+                continue
+            head = cell[0]
+            if head == '✅': cur['ok'] += 1
+            elif head == '⚠': cur['drift'] += 1
+            elif head == '❌': cur['miss'] += 1
+            elif head == '❓': cur['unknown'] += 1
+    out = []
+    for b in blocks:
+        total = b['ok'] + b['drift'] + b['miss'] + b['unknown']
+        if not total or b['title'].startswith('Покрытие'):
+            continue
+        out.append({'title': b['title'], 'closed': b['ok'], 'total': total})
+    return out
+
+
+def recon_bar(title, closed, total, cls=''):
+    pct = int(round(100.0 * closed / total)) if total else 0
+    return (f'<div class="pbar {cls}"><div class="head"><span>{html.escape(title)}</span>'
+            f'<span>{closed} / {total} · {pct}%</span></div>'
+            f'<div class="track"><div class="fill" style="width:{pct}%"></div></div></div>')
+
+
+def recon_progress(blocks):
+    if not blocks:
+        return ''
+    total = sum(b['total'] for b in blocks)
+    closed = sum(b['closed'] for b in blocks)
+    parts = [recon_bar('весь контур', closed, total, 'global')]
+    parts += [recon_bar(b['title'], b['closed'], b['total']) for b in blocks]
+    return '<h2>Прогресс</h2>' + ''.join(parts)
+
+
+def page_recon():
+    parts = []
+    for path in RECON:
+        try:
+            text = open(path, encoding='utf-8').read()
+        except OSError:
+            continue
+        text = re.sub(r'^#\s+', '## ', text, flags=re.M)
+        body_html, _ = md.render(text)
+        parts.append(body_html)
+    lead = ('<p class=lead>Сверка контура: что живёт на сервере, что записано в документации '
+            'и где они расходятся. Факты и доказательства; закрытые пункты помечены, '
+            'открытые ждут решения. '
+            'Метод и правила — <code>docs/recon/PROMPT.md</code>, повтор — <code>docs/recon/README.md</code>.</p>')
+    body = lead + recon_progress(recon_blocks()) + ''.join(parts)
+    return shell('Сверка', 'сверка контура · проход 1 · 2026-12-03', body, 'recon.html')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page_index())
@@ -345,6 +436,7 @@ def main():
         journal_tests.page(plan, status, findings, shell))
     open(os.path.join(OUT, 'journal-findings.html'), 'w', encoding='utf-8').write(
         journal_tests.findings_page(findings, shell))
+    open(os.path.join(OUT, 'recon.html'), 'w', encoding='utf-8').write(page_recon())
     code_html = code_page.page(REPO, shell)
     open(os.path.join(OUT, 'code.html'), 'w', encoding='utf-8').write(code_html)
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '

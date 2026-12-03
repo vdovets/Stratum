@@ -1,0 +1,23 @@
+name: recon
+
+# Кросс-тест: статическая проверка реестра. Без доступа к серверу —
+# только номера, дубли и ссылки матрицы на реестр.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: номера и ссылки
+        run: node scripts/recon-run.mjs --static
