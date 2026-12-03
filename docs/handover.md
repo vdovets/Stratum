@@ -24,8 +24,8 @@
 | `dsh` | агент DSH (web) | stratum/dsh:0.2.2-rc.5-pwm |
 | `tgbridge` | Telegram-мост | stratum/dsh:0.2.2-rc.5-pwm |
 | `tgbridge-test` | полигон бота | stratum/dsh:0.2.2-rc.5-pwm |
-| `stt` | локальный whisper | openai-whisper-asr-webservice:latest |
-| `search` | SearXNG | searxng/searxng:latest |
+| `stt` | локальный whisper | openai-whisper-asr-webservice:v2.0.1 (digest) |
+| `search` | SearXNG | searxng/searxng:2026.11.30-ac80ddb03 (digest) |
 | `search-mcp` | MCP-поиск и история | node:22-alpine |
 | `beszel` | ресурсы сервера | beszel:0.21.2 |
 | `portal` | панель `core` | nginx:1.27-alpine |

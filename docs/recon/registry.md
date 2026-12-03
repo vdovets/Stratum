@@ -111,13 +111,14 @@
 | PR-03 | `/map.html` | карта бота, прогресс тестов | ✅ |
 | PR-04 | `/guide.html` | инструкция | ✅ |
 | PR-05 | `/code.html` | код бота | ✅ |
-| PR-06 | `/resources.html` | домены и стеки | ✅ |
+| PR-06 | `/resources.html` | кабинеты, домены, стеки | ✅ |
 | PR-07 | `/infra.html` | схема | ✅ |
 | PR-08 | `/incidents.html` | инциденты | ✅ |
 | PR-09 | `/journal-tests.html` | тесты журнала | ✅ |
 | PR-10 | `/security-tests.html` | тесты доступа | ✅ |
 | PR-11 | `/server-tests.html` | тесты сервера | ✅ |
 | PR-12 | `/journal-findings.html` | находки журнала | ✅ |
+| PR-13 | `/recon.html` | сверка: реестр, матрица, пробелы | ✅ |
 
 ## Документы
 
@@ -143,3 +144,5 @@
 | EX-05 | DeepSeek Platform | API-ключи | ✅ |
 | EX-06 | GitHub | репозиторий | ✅ |
 | EX-07 | Orangewebsite | домены `stratum.is`, `stratumuniverse/world` | ✅ DNS и HTTPS |
+| EX-08 | Google AI Studio | ключ Gemini для агента и бота | ✅ `access.md`, env стеков `dsh` и `tgbridge` |
+| EX-09 | Telegram | бот `@stratumagent_bot`, группа-форум, канал `@stratum_ai` | ✅ токен в `bridge.env`, темы = сессии |

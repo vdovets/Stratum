@@ -75,6 +75,7 @@
 | Orangewebsite | домены `stratum.is`, `stratumuniverse.com`, `stratumworld.com` |
 | DeepSeek Platform | API-ключи моделей |
 | Google AI Studio | ключ Gemini (Env стеков `dsh` и `tgbridge`) |
+| Telegram | бот `@stratumagent_bot`, группа, канал; токен — `bridge.env` |
 
 ## Правила
 

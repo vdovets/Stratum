@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Командный пункт владельца: внутренние страницы портала core.offlinenet.io.
 
-Собирает bot.html (команды из кода бота), resources.html (домены и стеки из
-docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
+Собирает bot.html (команды из кода бота), resources.html (домены, стеки и внешние
+кабинеты из docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
 Правила разделения сайтов — docs/portal-map.md.
 """
 import os, re, html, json
@@ -132,6 +132,7 @@ main { grid-column:2; grid-row:1; min-width:0; }
 .grid li { padding:5px 0; border-bottom:1px solid var(--line); }
 .grid li:first-of-type { border-top:1px solid var(--line); }
 .grid .s { display:block; color:var(--muted); font:10.5px/1.3 ui-monospace,Consolas,monospace; }
+.k { display:block; margin-top:3px; color:var(--muted); font:10.5px/1.3 ui-monospace,Consolas,monospace; }
 @media (max-width:860px) {
   .shell { grid-template-columns:1fr; gap:16px; }
   main, .sidenav { grid-column:auto; grid-row:auto; }
@@ -215,7 +216,7 @@ def inventory_tables():
     try:
         text = open(INVENTORY, encoding='utf-8').read()
     except OSError:
-        return [], []
+        return [], [], []
 
     def table_after(heading):
         m = re.search(rf'^## {heading}\s*$(.*?)(?=^## |\Z)', text, re.S | re.M)
@@ -227,12 +228,12 @@ def inventory_tables():
             if not line.startswith('|') or set(line) <= set('|-: '):
                 continue
             cells = [c.strip() for c in line.strip('|').split('|')]
-            if cells and cells[0].lower() in ('домен', 'стек', 'адрес'):
+            if cells and cells[0].lower() in ('домен', 'стек', 'адрес', 'сервис'):
                 continue
             rows.append(cells)
         return rows
 
-    return table_after('Домены'), table_after('Стеки')
+    return table_after('Домены'), table_after('Стеки'), table_after('Внешние кабинеты')
 
 
 def page_bot(commands):
@@ -259,13 +260,31 @@ def page_guide():
     return shell('Инструкция', 'бот · сценарии, кнопки, команды, глоссарий', body, 'guide.html')
 
 
-def page_resources(domains, stacks):
+def page_resources(domains, stacks, cabinets):
     def rows(items):
         return ''.join(f'<tr><td><code>{html.escape(i[0].replace("`", ""))}</code>'
                        f'<td class=d>{html.escape(" · ".join(i[1:]).replace("`", ""))}</td></tr>'
                        for i in items if i)
-    body = f"""<p class=lead>Домены, стеки и куда смотреть. Пароли и ключи здесь не
-публикуются — только места, где они лежат.</p>
+
+    def cab_rows(items):
+        out = []
+        for i in items:
+            if len(i) < 3:
+                continue
+            name, url, what = i[0].replace('`', ''), i[1].strip(), i[2].replace('`', '')
+            key = i[3].replace('`', '') if len(i) > 3 else ''
+            title = (f'<a href="{html.escape(url)}">{html.escape(name)}</a>'
+                     if url.startswith('http') else html.escape(name))
+            tail = html.escape(what)
+            if key:
+                tail += f'<span class=k>{html.escape(key)}</span>'
+            out.append(f'<tr><td>{title}</td><td class=d>{tail}</td></tr>')
+        return ''.join(out)
+
+    body = f"""<p class=lead>Что у нас есть и куда заходить. Домены, стеки, внешние
+кабинеты и панели. Паролей и ключей здесь нет — только места, где они лежат.</p>
+<h2>Внешние кабинеты</h2>
+<table><tr><th>сервис</th><th>что держим · где ключ</th></tr>{cab_rows(cabinets)}</table>
 <h2>Домены</h2><table><tr><th>домен</th><th>где DNS · назначение</th></tr>{rows(domains)}</table>
 <h2>Стеки</h2><table><tr><th>стек</th><th>что внутри · тома</th></tr>{rows(stacks)}</table>
 <h2>Где что смотреть</h2>
@@ -277,8 +296,16 @@ def page_resources(domains, stacks):
 <tr><td><a href="https://beszel.offlinenet.io">Ресурсы</a></td><td class=d>CPU, память, диск</td></tr>
 <tr><td><a href="https://searxng.offlinenet.io">Поиск</a></td><td class=d>свой SearXNG; история — <a href="https://searxng.offlinenet.io/history">/history</a></td></tr>
 <tr><td><a href="https://agents.offlinenet.io">Агент</a></td><td class=d>веб-интерфейс DSH</td></tr>
+</table>
+<h2>Код и документы</h2>
+<table>
+<tr><td><a href="https://github.com/vdovets/Stratum">Репозиторий</a></td><td class=d>GitHub: код, PR, история</td></tr>
+<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/docs/architecture-map.md">Карта</a></td><td class=d>как всё связано</td></tr>
+<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/docs/access.md">Доступы</a></td><td class=d>где что лежит, без значений</td></tr>
+<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/docs/runbook.md">Runbook</a></td><td class=d>эксплуатация и аварии</td></tr>
+<tr><td><a href="recon.html">Сверка</a></td><td class=d>реестр, матрица, пробелы</td></tr>
 </table>"""
-    return shell('Ресурсы', 'карта доменов, стеков и доступов', body, 'resources.html')
+    return shell('Ресурсы', 'кабинеты, домены, стеки и доступы', body, 'resources.html')
 
 
 def page_infra():
@@ -425,8 +452,9 @@ def main():
     open(os.path.join(OUT, 'server-tests.html'), 'w', encoding='utf-8').write(server_html)
     security_html = checks_page.security_page(shell)
     open(os.path.join(OUT, 'security-tests.html'), 'w', encoding='utf-8').write(security_html)
-    domains, stacks = inventory_tables()
-    open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(page_resources(domains, stacks))
+    domains, stacks, cabinets = inventory_tables()
+    open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(
+        page_resources(domains, stacks, cabinets))
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
     open(os.path.join(OUT, 'incidents.html'), 'w', encoding='utf-8').write(page_incidents())
     plan = journal_tests.read_json(journal_tests.PLAN, {'groups': []})
@@ -440,7 +468,8 @@ def main():
     code_html = code_page.page(REPO, shell)
     open(os.path.join(OUT, 'code.html'), 'w', encoding='utf-8').write(code_html)
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
-          f'{len(domains)} domains, {len(stacks)} stacks, code {len(code_html) // 1024} КБ, '
+          f'{len(domains)} domains, {len(stacks)} stacks, {len(cabinets)} cabinets, '
+          f'code {len(code_html) // 1024} КБ, '
           f'map {len(map_html) // 1024} КБ, server {len(server_html) // 1024} КБ, '
           f'security {len(security_html) // 1024} КБ')
 

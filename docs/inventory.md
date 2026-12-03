@@ -66,14 +66,21 @@
 | `alert@offlinenet.io` | reg.ru | приём писем с сайтов; забирается сборщиком Яндекса |
 | `alerts` (алиас) | Яндекс 360 | копия/пересылка внутрь основного ящика |
 
-## Внешние сервисы
+## Внешние кабинеты
 
-| Сервис | Назначение |
-|---|---|
-| Яндекс 360 (`stratum.is`) | почта, Диск, Календарь, MCP-серверы (см. `docs/yandex360.md`) |
-| Hostkey | VPS, снапшоты, консоль |
-| reg.ru | DNS `offlinenet.io`, почта `alert@` / `security@` |
-| DeepSeek Platform | API-ключи агентов |
+Входы наружу: где мы зарегистрированы и что там держим. Паролей здесь нет —
+только место, где лежит ключ (`docs/access.md`).
+
+| Сервис | Вход | Что держим | Где ключ |
+|---|---|---|---|
+| GitHub | https://github.com/vdovets/Stratum | код, PR, CI, история | deploy key `/root/.ssh/github_deploy` |
+| Hostkey | https://hostkey.ru | VPS, снапшоты, консоль, 2FA | менеджер паролей |
+| reg.ru | https://www.reg.ru | DNS `offlinenet.io`, почта `alert@` / `security@`, шаред-хостинг журнала, FTP | менеджер паролей |
+| Orangewebsite | https://www.orangewebsite.com | домены `stratum.is`, `stratumuniverse.com`, `stratumworld.com` | менеджер паролей |
+| Яндекс 360 | https://admin.yandex.ru | почта, Диск, Календарь, Телемост, сотрудники, MCP | `docs/yandex360.md`, менеджер паролей |
+| DeepSeek Platform | https://platform.deepseek.com | API-ключи моделей | `/opt/stacks/dsh/secrets/deepseek.env` |
+| Google AI Studio | https://aistudio.google.com | ключ Gemini | env стеков `dsh` и `tgbridge` в Portainer |
+| Telegram | https://web.telegram.org | бот `@stratumagent_bot`, группа, канал `@stratum_ai` | `/opt/stacks/tgbridge/secrets/bridge.env` |
 
 ## Мониторинг
 
