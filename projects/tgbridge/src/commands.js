@@ -12,6 +12,7 @@ const { send, sendWith, tg, sendFile } = require('./lib/telegram');
 const { messageText } = require('./lib/text');
 const { skipMirror } = require('./lib/mirror');
 const { topicName } = require('./lib/areas');
+const { isProtectedTopicName, isProtectedRecord } = require('./lib/topics');
 const { state, save } = require('./store');
 const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE } = require('./config');
 const { helpText, menuKeyboard, helpKeyboard } = require('./ui');
@@ -80,11 +81,12 @@ async function bindSessionToTopic(chatId, threadId, session, { alias = false, mo
   watchers.sync();
   const area = session.cwd || (before && before.area) || WORKDIR;
   const name = topicName(area, session.title || (before && before.title) || 'сессия');
-  if (threadId) {
+  const protectedTopic = isProtectedRecord(before) || isProtectedTopicName(name);
+  if (threadId && !protectedTopic) {
     const renamed = await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
     if (renamed.ok) bindingModel.touch(key, { topicName: name });
   }
-  return { ...result, topicName: name, area };
+  return { ...result, topicName: protectedTopic ? (before && before.topicName) || name : name, area };
 }
 
 /** Привязать по sessionId (кнопка выбора из /open). */
@@ -347,6 +349,13 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     try { return send(chatId, threadId, await alertsText(), true); }
     catch (e) { return send(chatId, threadId, 'Не смог прочитать мониторы: ' + e.message, true); }
   }
+  if (cmd === '/alerts_topic') {
+    if (role !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    if (!threadId) return send(chatId, threadId, 'Открой тему, которую хочешь сделать темой алертов.', true);
+    state.alertsThread = threadId;
+    save();
+    return send(chatId, threadId, `🔔 Алерты Kuma будут приходить в эту тему (#${threadId}).`, true);
+  }
   if (cmd === '/remind') {
     const m = /^(\S+)\s+([\s\S]+)$/.exec((arg || '').trim());
     if (!m) return send(chatId, threadId, 'Формат: /remind <когда> <что>\nНапример: /remind 30m проверить бэкап', true);
@@ -461,18 +470,20 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     const api = await getApi();
     const list = await api.listSessions();
     const byId = new Map((list.items || []).map((s) => [s.sessionId, s]));
-    let changed = 0;
+    let changed = 0, skipped = 0;
     for (const rec of bindingModel.list()) {
       if (!rec.threadId || !rec.sessionId || rec.chatId !== Number(chatId)) continue;
+      if (isProtectedRecord(rec)) { skipped++; continue; }
       const s = byId.get(rec.sessionId);
       const cwd = (s && s.cwd) || rec.area || WORKDIR;
       const title = (s && s.projections && s.projections.values && s.projections.values.title) || rec.title || 'Сессия';
       const want = topicName(cwd, title);
+      if (isProtectedTopicName(want)) { skipped++; continue; }
       const r = await tg('editForumTopic', { chat_id: chatId, message_thread_id: rec.threadId, name: want });
       if (r.ok) { changed++; bindingModel.touch(rec.key, { title, area: cwd, topicName: want }); }
       else console.error('retitle:', rec.threadId, r.description);
     }
-    return send(chatId, threadId, `🏷 Обновил заголовков: ${changed}`, true);
+    return send(chatId, threadId, `🏷 Обновил заголовков: ${changed}` + (skipped ? `; служебных пропустил: ${skipped}` : ''), true);
   }
   if (cmd === '/delete') {
     const rec = bindingModel.get(chatId, threadId);
@@ -631,6 +642,9 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     const rec = bindingModel.get(chatId, threadId);
     if (!name) return send(chatId, threadId, 'Формат: /title <новое название>', true);
     if (!rec || !rec.sessionId) return send(chatId, threadId, 'В теме ещё нет сессии — напишите задачу.', true);
+    if (isProtectedRecord(rec) || isProtectedTopicName(topicName(rec.area || WORKDIR, name))) {
+      return send(chatId, threadId, 'Служебные темы «Алерты» и «Кросс-тест» не переименовываю.', true);
+    }
     try {
       await getApi().then((api) => api.rename(rec.sessionId, name));
     } catch (e) { return send(chatId, threadId, 'Не смог переименовать сессию: ' + e.message, true); }
@@ -641,6 +655,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/new') {
     const name = (arg || '').trim() || `Сессия ${new Date().toLocaleString('ru-RU')}`;
+    if (isProtectedTopicName(name)) return send(chatId, threadId, 'Служебные темы «Алерты» и «Кросс-тест» не создаю.', true);
     const r = await tg('createForumTopic', { chat_id: chatId, name: name.slice(0, 128) });
     if (r.ok) await send(chatId, r.result.message_thread_id, 'Тема создана. Пиши задачу — это отдельная сессия агента.', true);
     else await send(chatId, threadId, 'Не смог создать тему. Нужно право «Управление темами» у бота.', true);
