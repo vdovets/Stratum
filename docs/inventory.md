@@ -36,6 +36,8 @@
 | `stratumuniverse.com` | Orangewebsite, NS icedns | заглушка, HTTPS (сертификат 15) |
 | `stratumworld.com` | Orangewebsite, NS icedns | заглушка, HTTPS (сертификат 16) |
 
+Полная зона с резервными именами и странностями — `docs/dns-map.md`.
+
 Не трогаем: MX, SPF, DKIM, DMARC, `mail`, `smtp`, `pop`, корень и `www`.
 
 ## Стеки

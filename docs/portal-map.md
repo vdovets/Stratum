@@ -69,6 +69,11 @@
 | `/infra.html` | блок-схема инфраструктуры и принципы дома |
 | `/incidents.html` | журнал инцидентов, счётчики, правила разбора (из `docs/incidents.md`) |
 | `/recon.html` | сверка контура: реестр, матрица, пробелы (из `docs/recon/`) |
+| `/dns.html` | DNS-зона: записи, резерв, странности (из `docs/dns-map.md`) |
+| `/payments.html` | продления и напоминания (из `docs/payments.json`) |
+| `/recovery.html` | восстановление сервера и бэкапов (из `docs/recovery.md`) |
+| `/recipes.html` | рецепты частых задач для `/ask` (из `docs/recipes.json`) |
+| `/sitemap.html` | карта портала: страницы, источники, свежесть, версия |
 | `/journal-tests.html` | полигон журнала: план J-01…, прогресс, браузерные проверки (из `journal/test-plan.json` и `journal/test-status.json`) |
 | `/journal-findings.html` | что нашли и исправили (из `journal/test-findings.json`) |
 | `https://status.offlinenet.io` | статус сервисов (Kuma); ссылка есть только на портале |
