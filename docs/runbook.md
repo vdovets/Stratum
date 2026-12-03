@@ -81,9 +81,12 @@ sudo install -m 644 /tmp/portal-out/recon.html /opt/stacks/portal/html/recon.htm
 через Portainer, без записи ключа в чат и в git.
 
 1. Google AI Studio → API keys → удалить старый ключ, создать новый.
-2. Portainer → Stacks → `tgbridge` → Environment variables → `GEMINI_API_KEY` →
-   вставить новый ключ → **Update the stack**. Мост перезапустится, агент — нет.
-3. Portainer → Stacks → `dsh` → то же самое → **Update the stack**.
+2. Portainer → Stacks → `tgbridge` → **Edit** (карандаш справа вверху; в режиме
+   просмотра поля только для чтения) → вкладка **Environment variables** →
+   `GEMINI_API_KEY` → вставить новый ключ → **Update the stack**. Мост перезапустится,
+   агент — нет.
+3. Portainer → Stacks → `dsh` → **Edit** → **Environment variables** → то же самое →
+   **Update the stack**.
    **Внимание:** контейнер `dsh` перезапустится, текущая сессия агента оборвётся;
    после рестарта зайти снова на `agents.offlinenet.io`.
 4. Проверить, что ключ задан (значение не печатать, только длину):
