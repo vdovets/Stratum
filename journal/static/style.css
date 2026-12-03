@@ -102,8 +102,18 @@ button { font: inherit; color: inherit; }
 .reset[hidden] { display: none; }
 
 /* quick nav and tags */
-.quick { display: flex; flex-direction: column; gap: 5px; font: 12px/1.4 ui-monospace, Consolas, monospace; }
+.quick { display: flex; flex-direction: column; gap: 10px; font: 12px/1.4 ui-monospace, Consolas, monospace; }
 .quick a { color: var(--accent); }
+.nav-group { display: flex; flex-direction: column; gap: 5px; }
+.nav-group + .nav-group { border-top: 1px solid var(--line-soft); padding-top: 10px; }
+.quick a.cta, .digest-note a.cta {
+  display: inline-block; text-align: center; border: 1px solid var(--accent);
+  background: var(--accent-soft); color: var(--accent); padding: 6px 10px;
+  text-decoration: none;
+}
+.quick a.cta:hover, .digest-note a.cta:hover {
+  background: var(--accent); color: #fff; text-decoration: none;
+}
 .tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .tag {
   font: 10.5px/1.4 ui-monospace, Consolas, monospace; color: var(--accent);
@@ -351,6 +361,7 @@ mark { background: #fbf0b6; color: inherit; padding: 0 1px; }
 
 /* digest subscription note */
 .digest-note {
-  margin-top: 20px; padding: 10px 12px; border: 1px dashed var(--line);
+  margin-top: 20px; padding: 12px; border: 1px dashed var(--line);
   font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--muted);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
 }

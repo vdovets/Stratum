@@ -351,6 +351,22 @@ async function main() {
   mark('J-72', digestMail && aboutLinks && aboutRu.text.includes('mailto:'),
     `блок подписки ${digestMail}, ссылки «о проекте» ${aboutLinks}`);
 
+  /* Меню: четыре смысловых блока и кнопка подписки */
+  const navGroups = (home.text.match(/class="nav-group"/g) || []).length;
+  const navOrder = (() => {
+    const nav = home.text.slice(home.text.indexOf('<nav class="quick">'));
+    const iAbout = nav.indexOf('/about.html');
+    const iIndex = nav.indexOf('href="/?v=');
+    const iTg = nav.indexOf('t.me/stratum_ai');
+    const iMap = nav.indexOf('/map.html');
+    return iAbout >= 0 && iIndex >= 0 && iTg >= 0 && iMap >= 0
+      && iAbout < iIndex && iIndex < iTg && iTg < iMap;
+  })();
+  const navCta = home.text.includes('class="cta" href="mailto:');
+  const digestCta = digestPage.text.includes('class="cta" href="mailto:');
+  mark('J-73', navGroups === 4 && navOrder && navCta && digestCta,
+    `блоков ${navGroups}, порядок ${navOrder}, кнопка в меню ${navCta}, на дайджесте ${digestCta}`);
+
   /* OG-обложки: PNG 1200×630 на каждый пост и на язык */
   async function pngSize(url) {
     try {
@@ -670,6 +686,26 @@ async function main() {
       }
       mark('J-71', pagesBad.length === 0, pagesBad.slice(0, 2).join('; ') || '4 страницы, без скролла');
 
+      // Меню на мобильном: четыре блока и кнопка подписки
+      const navp = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
+      await navp.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await navp.waitForTimeout(500);
+      const navInfo = await navp.evaluate(() => {
+        const groups = document.querySelectorAll('.quick .nav-group');
+        const cta = document.querySelector('.quick .cta');
+        const rect = cta ? cta.getBoundingClientRect() : null;
+        return {
+          groups: groups.length,
+          cta: !!rect && rect.height > 0 && rect.width > 0,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          sep: groups[1] ? getComputedStyle(groups[1]).borderTopWidth : '',
+        };
+      });
+      await navp.screenshot({ path: path.join(ARTIFACTS, 'J-74-nav-390.png'), fullPage: false });
+      await navp.close();
+      mark('J-74', navInfo.groups === 4 && navInfo.cta && !navInfo.overflow && navInfo.sep !== '0px',
+        `блоков ${navInfo.groups}, кнопка ${navInfo.cta}, разделитель ${navInfo.sep}, overflow ${navInfo.overflow}`);
+
       // Карта: страны работают, города — только агрегат (или скрыты флагом)
       const mp = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
       await mp.goto(BASE + '/map.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -749,10 +785,10 @@ async function main() {
 
       await browser.close();
     } catch (e) {
-      for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67', 'J-70', 'J-71']) skip(id, 'Playwright недоступен: ' + e.message.slice(0, 80));
+      for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67', 'J-70', 'J-71', 'J-73', 'J-74']) skip(id, 'Playwright недоступен: ' + e.message.slice(0, 80));
     }
   } else {
-    for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67', 'J-70', 'J-71']) skip(id, 'нужен запуск с --playwright');
+    for (const id of ['J-31', 'J-32', 'J-33', 'J-34', 'J-48', 'J-49', 'J-52', 'J-53', 'J-56', 'J-65', 'J-66', 'J-67', 'J-70', 'J-71', 'J-73', 'J-74']) skip(id, 'нужен запуск с --playwright');
   }
   skip('J-35', 'ручная проверка в Telegram in-app');
 

@@ -107,7 +107,7 @@ LANGS = {
             'citiesHiddenShort': 'скрыто городов: ',
             'tagsTitle': 'Теги', 'tagsLead': 'Все темы журнала: тег ведёт к своим записям.',
             'theme': 'тема', 'aboutTitle': 'О проекте',
-            'digestMail': 'получать дайджест на почту', 'subscribeTitle': 'Дайджест',
+            'digestMail': 'получать дайджест на почту', 'subscribeTitle': 'Дайджест', 'subscribeBtn': 'подписаться на дайджест',
             'subscribeLead': 'Дайджест выходит по воскресеньям. Можно получать его письмом — напишите нам.',
             'seriesTitle': 'Серии', 'seriesLead': 'Циклы записей: одна тема и несколько частей по порядку.',
             'parts': 'частей', 'partOf': 'из', 'seriesIn': 'серия',
@@ -177,7 +177,7 @@ LANGS = {
             'citiesHiddenShort': 'hidden cities: ',
             'tagsTitle': 'Tags', 'tagsLead': 'Every topic in the journal: a tag leads to its posts.',
             'theme': 'theme', 'aboutTitle': 'About',
-            'digestMail': 'get the digest by email', 'subscribeTitle': 'The digest',
+            'digestMail': 'get the digest by email', 'subscribeTitle': 'The digest', 'subscribeBtn': 'subscribe to the digest',
             'subscribeLead': 'The digest comes out on Sundays. You can get it by email — write to us.',
             'seriesTitle': 'Series', 'seriesLead': 'Post cycles: one topic told in parts, in order.',
             'parts': 'parts', 'partOf': 'of', 'seriesIn': 'series',
@@ -503,6 +503,25 @@ def tag_links(lang, posts):
 def left_panel(lang, posts):
     L = LANGS[lang]
     lab = L['labels']
+    mail = f"mailto:{L['email']}?subject={quote(lab['digestMail'])}"
+    groups = [
+        # 1. «о проекте» и подписка на дайджест
+        [f'<a href="{vurl(L["about"])}">{esc(lab["aboutTitle"])}</a>',
+         f'<a class="cta" href="{mail}">{esc(lab["subscribeBtn"])}</a>'],
+        # 2. навигация по журналу
+        [f'<a href="{vurl(L["index"])}">{esc(lab["all"])}</a>',
+         f'<a href="{vurl("/start.html" if lang == "ru" else "/en/start.html")}">{esc(lab["start"])}</a>',
+         f'<a href="{vurl(L["search"])}">{esc(lab["search"])}</a>',
+         f'<a href="{vurl(L["series"])}">{esc(lab["series"])}</a>',
+         f'<a href="{vurl(L["tags"])}">{esc(lab["tagsTitle"])}</a>'],
+        # 3. связь и подписка на обновления
+        [f'<a href="https://t.me/stratum_ai">{esc(lab["channel"])}</a>',
+         f'<a href="{L["feed"]}">RSS</a>',
+         f'<a href="mailto:{L["email"]}">{esc(lab["email"])}</a>'],
+        # 4. карта отдельно
+        [f'<a href="{vurl(L["map"])}">{esc(lab["map"])}</a>'],
+    ]
+    nav = ''.join(f'<div class="nav-group">{"".join(items)}</div>' for items in groups)
     return f"""
 <aside class="left">
   <section class="panel">
@@ -511,18 +530,7 @@ def left_panel(lang, posts):
   </section>
   <section class="panel">
     <div class="panel-head">{esc(lab['navigation'])}</div>
-    <nav class="quick">
-      <a href="{vurl(L['index'])}">{esc(lab['all'])}</a>
-      <a href="{vurl(L['search'])}">{esc(lab['search'])}</a>
-      <a href="{vurl(L['series'])}">{esc(lab['series'])}</a>
-      <a href="{vurl('/start.html' if lang == 'ru' else '/en/start.html')}">{esc(lab['start'])}</a>
-      <a href="{vurl(L['map'])}">{esc(lab['map'])}</a>
-      <a href="{vurl(L['about'])}">{esc(lab['about'])}</a>
-      <a href="{vurl(L['tags'])}">{esc(lab['tagsTitle'])}</a>
-      <a href="https://t.me/stratum_ai">{esc(lab['channel'])}</a>
-      <a href="{L['feed']}">RSS</a>
-      <a href="mailto:{L['email']}">{esc(lab['email'])}</a>
-    </nav>
+    <nav class="quick">{nav}</nav>
   </section>
   <section class="panel">
     <div class="panel-head">{esc(lab['tags'])}</div>
@@ -777,9 +785,9 @@ def page_post(lang, post):
 
     digest_note = ''
     if post.get('week'):
-        digest_note = (f'<div class="digest-note">{esc(lab["subscribeLead"])} '
-                       f'<a href="mailto:{L["email"]}?subject={quote(lab["digestMail"])}">'
-                       f'{esc(lab["digestMail"])}</a></div>')
+        digest_note = (f'<div class="digest-note"><span>{esc(lab["subscribeLead"])}</span>'
+                       f'<a class="cta" href="mailto:{L["email"]}?subject={quote(lab["digestMail"])}">'
+                       f'{esc(lab["subscribeBtn"])}</a></div>')
     body = f"""
 <article class="post">
   <div class="post-head">

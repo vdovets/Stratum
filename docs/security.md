@@ -142,3 +142,41 @@ timedatectl set-timezone Europe/Moscow
 
 Проверка: `docker run --rm -v /srv/stratum/volume:/workspace:ro alpine cat
 /workspace/ops/ssh/id_ed25519_stratum` → «No such file or directory».
+
+## Как менять секреты (правило с 2026-12-03)
+
+Секреты не пересылаем в чат — он логируется, и у нас уже два инцидента ровно
+из-за этого. Порядок один и тот же для FTP, API-токенов и паролей панелей:
+
+1. Новый секрет рождается у владельца в панели сервиса (FTP — ISPmanager reg.ru,
+   Portainer — My account → Access tokens).
+2. Владелец кладёт его файлом на Яндекс Диск: `disk:/stratum-backups/inbox/<имя>.txt`
+   (папка приватная).
+3. Агент читает файл через API, пишет в секрет на сервере
+   (`/opt/stacks/dsh/secrets/...`, режим 600), проверяет работой, а не на словах.
+4. Только после успешной проверки старый секрет отзывается, файл на Диске
+   удаляется.
+5. В `docs/` — строка: что сменено, когда и чем проверено.
+
+### FTP: пошагово
+
+1. reg.ru → ISPmanager → «FTP-аккаунты» → пользователь `u3518569_Stratum` →
+   сменить пароль (24+ символа, сгенерировать).
+2. Сохранить пароль в файл `ftp-pass.txt` и положить на Яндекс Диск в
+   `disk:/stratum-backups/inbox/`.
+3. Сказать агенту: «пароль на Диске».
+4. Агент: читает файл, пишет `FTP_PASS=` в `/opt/stacks/dsh/secrets/ftp.env`,
+   удаляет файл с Диска, запускает `scripts/journal-deploy.sh` и проверяет, что
+   страницы отдаются.
+5. Если выкладка падает — вернуть прежнюю строку из бэкапа
+   `/opt/stacks/dsh/secrets/ftp.env.bak-<дата>` и сообщить владельцу.
+
+### Portainer API-токен
+
+1. Portainer (`infra.offlinenet.io`) → аватар → My account → Access tokens →
+   Add access token → скопировать значение.
+2. Тот же путь через Диск: `disk:/stratum-backups/inbox/portainer-token.txt`.
+3. Агент: пишет секрет, проверяет `GET /api/stacks` новым токеном, отзывает
+   старый (id токена виден в ответе `GET /api/users/1/tokens`), проверяет, что
+   старый отдаёт 401.
+4. Мост читает токен из файла на каждый запрос — рестарт не нужен.
