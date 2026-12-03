@@ -136,6 +136,18 @@ JWT, подписанный ключом инсталляции `/data/keys.json
 затем привязывается к хосту через `PUT /nginx/proxy-hosts/<id>` (`certificate_id`, `ssl_forced=true`).
 Результат в UI — обычный объект «Certificate» и включённый SSL у хоста.
 Так выпущен сертификат `stratum.is` (2026-11-30, до 2027-02-27).
+Для двух заглушек 2026-12-03 использован этот же путь: `scripts/npm-cert.mjs`
+запускается внутри контейнера `npm`, выпускает сертификат и привязывает его к хосту.
+Так выпущены `npm-15` (`stratumuniverse.com`) и `npm-16` (`stratumworld.com`).
+
+```sh
+sudo docker cp scripts/npm-cert.mjs npm:/tmp/npm-cert.mjs
+sudo docker exec npm node /tmp/npm-cert.mjs \
+  --domains stratumuniverse.com,www.stratumuniverse.com --host-id 10
+sudo docker exec npm node /tmp/npm-cert.mjs \
+  --domains stratumworld.com,www.stratumworld.com --host-id 11
+```
+
 
 ## Мониторы Kuma
 
