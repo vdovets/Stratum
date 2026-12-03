@@ -19,6 +19,9 @@ restic, репозиторий `/opt/backups/restic`, таймер `stratum-back
 - Восстановление: `restic restore 452f5cc1 --target /tmp/restic-check
   --include /srv/stratum/volume/docs/runbook.md` — файл восстановлен, md5 совпал
   с текущим, тестовый каталог удалён.
+- `counter.db`: `restic dump latest /opt/stacks/counter/data/counter.db` → копия 36 КБ,
+  `PRAGMA integrity_check` = `ok`, таблицы `visitors`/`visits`, 63 визита. Проверено
+  2026-12-03 на копии в `/tmp`, живая база не менялась.
 - Журнал: 30.11 ночной прогон упал на старой WebDAV-схеме (rclone, 500/EOF);
   02.12 в 03:30 офсайт упал по таймауту, в 21:44 запуск прошёл со второй попытки
   и выгрузил архив. Три попытки в `stratum-backup.sh` работают, Kuma-монитор

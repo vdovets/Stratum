@@ -29,6 +29,7 @@
 | `logs.offlinenet.io` | reg.ru | Dozzle (логи, Access List) |
 | `code.offlinenet.io` | reg.ru | VS Code Server |
 | `searxng.offlinenet.io` | reg.ru | свой метапоиск (SearXNG), Access List |
+| `beszel.offlinenet.io` | reg.ru | ресурсы сервера (Beszel) |
 | `counter.offlinenet.io` | reg.ru | счётчик посещений журнала (публичный, без Access List) |
 | `btc.offlinenet.io` | reg.ru | BTC-дашборд, Access List |
 | `stratum.is` | Orangewebsite (A → 82.23.177.216 с 2026-11-30) | парадный домен: заглушка на сервере, HTTPS; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
@@ -44,11 +45,11 @@
 | `infra` | npm, autoheal | nginx-proxy-manager:2.17.1, autoheal:1.2.0 | `/opt/stacks/infra/npm` |
 | `monitor` | kuma, dozzle | uptime-kuma:2.5.12, dozzle:v8.14.12 | `/opt/stacks/monitor/kuma` |
 | `code` | code | code-server:4.146.0 | `/opt/stacks/code` |
-| `dsh` | dsh | stratum/dsh:0.2.2-rc.5 (локальная сборка) | `/opt/stacks/dsh/home`, `/srv/stratum/volume` |
+| `dsh` | dsh | stratum/dsh:0.2.2-rc.5-pwm (локальная сборка) | `/opt/stacks/dsh/home`, `/srv/stratum/volume` |
 | `tgbridge` | tgbridge | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge/data`, `/opt/stacks/dsh/home` |
 | `tgbridge-test` | tgbridge-test | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge-test/data`, `/opt/stacks/dsh/home` |
-| `stt` | stt | onerahmet/openai-whisper-asr-webservice (faster-whisper, small) | `/opt/stacks/stt/cache` |
-| `search` | search | searxng/searxng:latest | `/opt/stacks/search/config` |
+| `stt` | stt | onerahmet/openai-whisper-asr-webservice:v2.0.1 (digest, faster-whisper small) | `/opt/stacks/stt/cache` |
+| `search` | search | searxng/searxng:2026.11.30-ac80ddb03 (digest) | `/opt/stacks/search/config` |
 | `search-mcp` | search-mcp | node:22-alpine | `/opt/stacks/search-mcp/data` |
 | `beszel` | beszel, beszel-agent | beszel:0.21.2 | — |
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
@@ -115,6 +116,16 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | 13 | btc.offlinenet.io | 2027-02-28 |
 | 14 | counter.offlinenet.io | 2027-03-02 |
 
+## Таймеры
+
+| Таймер | Когда | Что делает |
+|---|---|---|
+| `stratum-backup.timer` | ежедневно 03:30 | restic + офсайт на Яндекс Диск |
+| `btc-db-dump.timer` | ежедневно 03:10 | `pg_dump -Fc` базы BTC |
+| `geoip-update.timer` | 1-го числа месяца | GeoIP DB-IP для `counter`, затем его перезапуск |
+
+Ручной запуск GeoIP и проверка — `docs/runbook.md`.
+
 ## Бэкапы
 
 BTC: `btc-db-dump.timer` в 03:10, дампы `pg_dump -Fc` в `/opt/stacks/btc/backup`;
@@ -122,6 +133,8 @@ BTC: `btc-db-dump.timer` в 03:10, дампы `pg_dump -Fc` в `/opt/stacks/btc/
 
 restic, репозиторий `/opt/backups/restic`, таймер `stratum-backup.timer` в 03:30,
 хранение 7 дней / 4 недели / 6 месяцев. Пароль — вне репозитория.
+
+`counter.db` восстановлением проверен 2026-12-03: `restic dump`, integrity ok.
 
 Офсайт: `stratum-offsite.py` упаковывает репозиторий в tar.gz и выгружает
 на Яндекс Диск в `disk:/stratum-backups/`, хранится 7 архивов.

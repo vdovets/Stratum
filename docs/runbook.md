@@ -38,6 +38,42 @@ restic restore latest --target /tmp/restore
 Дальше скопировать нужные файлы из `/tmp/restore/opt/stacks/...` на место.
 Регламент проверок бэкапа — [backup-checks.md](backup-checks.md).
 
+## Обновление GeoIP для счётчика
+
+Таймер `geoip-update.timer` запускается 1-го числа месяца и обновляет
+`/opt/stacks/counter/data/geoip.csv` (и city-кеш). Если данные изменились,
+скрипт перезапускает контейнер `counter`.
+
+```sh
+systemctl list-timers geoip-update.timer
+sudo systemctl start geoip-update.service      # прогнать вручную
+journalctl -u geoip-update.service -n 30 --no-pager
+ls -lh /opt/stacks/counter/data/geoip*.csv
+```
+
+Если таймер пропал после пересборки хоста: `sudo systemctl enable --now geoip-update.timer`.
+Скрипт — `/opt/stacks/counter/update-geoip.sh`, копия в `infra/counter/`.
+
+## Сборка и выкладка портала
+
+В контейнере `dsh` нет `python3`, поэтому портал собирается на хосте:
+
+```sh
+cd /srv/stratum/volume
+PORTAL_OUT=/tmp/portal-out python3 docs/portal/build.py
+ls /tmp/portal-out/*.html
+```
+
+Выкладка (после «да» владельца) — только нужные страницы, не весь каталог:
+
+```sh
+sudo install -m 644 /tmp/portal-out/recon.html /opt/stacks/portal/html/recon.html
+```
+
+Перед выкладкой можно сохранить текущую версию:
+`sudo cp /opt/stacks/portal/html/recon.html /tmp/recon.html.bak-$(date +%Y%m%d-%H%M%S)`.
+Проверка — `sudo docker exec portal grep -c "recon" /usr/share/nginx/html/recon.html`.
+
 ## Диагностика
 
 ```sh

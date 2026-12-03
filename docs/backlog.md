@@ -45,10 +45,10 @@
 - [x] Счётчик `counter.offlinenet.io`: стек `counter`, SQLite, GeoIP DB-IP, без cookie
 - [x] NPM: маршрут и сертификат `counter.offlinenet.io` (id 14, до 2027-03-02)
 - [x] Инциденты: `journal/incidents.json` для счётчика и страница `core/incidents.html`
-- [ ] Kuma: монитор `https://counter.offlinenet.io/health` (добавить в UI, алерты в тему «Алерты»)
+- [x] Kuma: монитор `https://counter.offlinenet.io/health` (2026-12-03, 17 мониторов)
 - [x] GeoIP обновляется ежемесячным таймером `geoip-update.timer` (2026-12-02)
 - [x] IPv6: диапазоны GeoIP загружены, страна считается (2026-12-02)
-- [ ] Бэкап `/opt/stacks/counter/data/counter.db` проверить восстановлением
+- [x] Бэкап `/opt/stacks/counter/data/counter.db` проверен восстановлением (2026-12-03, integrity ok, 63 визита)
 - [ ] Хештеги и анонсы: проверить, что `publish.py` отправляет обе ссылки на новую запись
 - [x] Публичный журнал не раскрывает внутренние адреса; проверено после выкладки
 
