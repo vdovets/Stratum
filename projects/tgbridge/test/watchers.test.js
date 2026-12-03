@@ -156,6 +156,66 @@ test('B3: session/not-found даёт backoff и stale, без спама', async
   assert.equal(w.stats().stopped, 1);
 });
 
+test('B13: таймаут потока — не реконнект и не ошибка, watcher переподписывается', async (t) => {
+  resetBindings();
+  const errors = [];
+  const delays = [];
+  let calls = 0;
+  const api = makeApi({
+    follow: (address, onFrame, options) => {
+      calls += 1;
+      if (calls <= 3) return Promise.reject(new Error('session/follow: таймаут потока'));
+      return new Promise((resolve, reject) => {
+        options.signal.addEventListener('abort', () => reject(new Error('aborted')));
+      });
+    },
+  });
+  const { w } = makeWatchers(api, {
+    delay: async (ms) => { delays.push(ms); },
+    log: { log() {}, error: (...args) => { errors.push(args.join(' ')); } },
+  });
+  t.after(() => w.stopAll());
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A' });
+  w.sync();
+  await waitFor(() => calls >= 4);
+  assert.equal(w.stats().reconnects, 0, 'штатный таймаут не реконнект');
+  assert.deepEqual(errors, [], 'таймаут не пишется как ошибка');
+  assert.deepEqual(delays, [], 'без backoff: сразу переподписка');
+  const state = w.debugState('session-a');
+  assert.equal(state.running, true);
+  assert.equal(state.consecutiveErrors, 0);
+  assert.equal(w.size(), 1);
+});
+
+test('B13: реальная ошибка по-прежнему реконнект, лог и backoff', async (t) => {
+  resetBindings();
+  const errors = [];
+  const delays = [];
+  let calls = 0;
+  const api = makeApi({
+    follow: (address, onFrame, options) => {
+      calls += 1;
+      if (calls <= 2) return Promise.reject(new Error('session/follow: HTTP 502 Bad Gateway'));
+      return new Promise((resolve, reject) => {
+        options.signal.addEventListener('abort', () => reject(new Error('aborted')));
+      });
+    },
+  });
+  const { w } = makeWatchers(api, {
+    delay: async (ms) => { delays.push(ms); },
+    log: { log() {}, error: (...args) => { errors.push(args.join(' ')); } },
+  });
+  t.after(() => w.stopAll());
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A' });
+  w.sync();
+  await waitFor(() => calls >= 3);
+  assert.equal(w.stats().reconnects, 2);
+  assert.deepEqual(delays, [3000, 30000]);
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /watcher: .*HTTP 502/);
+  assert.equal(w.size(), 1, 'watcher не сдался');
+});
+
 test('B4: удаление темы снимает цель; watcher живёт для других целей и умирает без них', async (t) => {
   resetBindings();
   const api = makeApi();

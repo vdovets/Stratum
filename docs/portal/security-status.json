@@ -1,0 +1,71 @@
+{
+  "_note": "Статусы прогона проверок безопасности (слой L5). Правит агент по факту; страница — security-tests.html.",
+  "SEC-06": {
+    "status": "pass",
+    "note": "2026-12-03: 0 строк с токенами в логах tgbridge и dsh за 24 ч"
+  },
+  "SEC-07": {
+    "status": "pass",
+    "note": "2026-12-03: в истории git нет токена бота; из secrets-путей отслеживается только ops/ssh/README.md"
+  },
+  "SEC-08": {
+    "status": "pass",
+    "note": "2026-12-03: bridge.env (прод и тест) 600 root, testbot.env 600, portainer-token 600"
+  },
+  "SEC-09": {
+    "status": "pass",
+    "note": "2026-12-03: secrets/ и ops/ssh/ вне git (.gitignore)"
+  },
+  "SEC-13": {
+    "status": "pass",
+    "note": "2026-12-03: core/logs/agents — 401; Portainer API без токена 401, /api/status отдаёт только версию"
+  },
+  "SEC-14": {
+    "status": "pass",
+    "note": "2026-12-03: agents.offlinenet.io без сессии — 401"
+  },
+  "SEC-15": {
+    "status": "pass",
+    "note": "2026-12-03: у tgbridge и tgbridge-test нет published ports, :8098 только в proxy_net"
+  },
+  "SEC-16": {
+    "status": "pass",
+    "note": "2026-12-03: ALLOWED_CHATS=-1005910090603 — только тестовая группа"
+  },
+  "SEC-18": {
+    "status": "pass",
+    "note": "2026-12-03: state.json — offset/threads/bindings; токенов и паролей нет"
+  },
+  "SEC-22": {
+    "status": "pass",
+    "note": "2026-12-03: в inbox два файла от прошлых тестов (jpg и pdf), лишнего нет"
+  },
+  "SEC-23": {
+    "status": "pass",
+    "note": "2026-12-03: restic-репозиторий без пароля не открывается (wrong password), /root/.restic-pass 600 root"
+  },
+  "SEC-11": {
+    "status": "todo",
+    "note": "2026-12-03: нужен живой запрос подтверждения от агента — проверить на тестовом контуре после L4"
+  },
+  "SEC-12": {
+    "status": "pass",
+    "note": "2026-12-03: владелец проверил /link — ссылка открывается повторно. Это штатно: после входа cookie HttpOnly/Secure/SameSite=Strict, launch-токен действует до рестарта dsh, не одноразовый; ожидание в плане исправлено"
+  },
+  "SEC-19": {
+    "status": "pass",
+    "note": "2026-12-03: тестовый бот добавлен в группу «Stratum_test_bot2» и написал туда — молчит, чата нет в ALLOWED_CHATS"
+  },
+  "SEC-20": {
+    "status": "pass",
+    "note": "2026-12-03: владелец прислал .exe тестовому боту — «исполняемые файлы (.exe) не принимаю»"
+  },
+  "SEC-21": {
+    "status": "pass",
+    "note": "2026-12-03: владелец прислал документ > 20 МБ — тестовый бот отказал"
+  },
+  "SEC-01": {
+    "status": "pass",
+    "note": "2026-12-03: третий аккаунт написал тестовому боту в личку — бот молчит, доступа нет. Наблюдение: строка «отказ» в лог не пишется, потому что DM вне ALLOWED_CHATS отсекается до логирования; утечки/ответа нет"
+  }
+}

@@ -7,6 +7,7 @@ docs/inventory.md), infra.html (схема) и кладёт рядом с руч
 """
 import os, re, html, json
 from datetime import date
+import checks_page
 import code_page
 import map_page
 import md
@@ -152,9 +153,9 @@ NAV_TREE = [
     ('Бот', [('bot.html', 'команды бота'), ('guide.html', 'инструкция бота'),
              ('code.html', 'код бота')]),
     ('Тесты', [('recon.html', 'сверка'), ('map.html', 'карта бота'),
-               ('journal-tests.html', 'журнал'), ('journal-findings.html', 'находки'),
                ('server-tests.html', 'тесты сервера'),
-               ('security-tests.html', 'тесты безопасности')]),
+               ('security-tests.html', 'тесты безопасности'),
+               ('journal-tests.html', 'журнал'), ('journal-findings.html', 'находки')]),
     ('Сервер', [('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура'),
                 ('https://status.offlinenet.io', 'статус · Kuma'),
                 ('https://infra.offlinenet.io', 'стеки · Portainer'),
@@ -419,6 +420,10 @@ def main():
     open(os.path.join(OUT, 'guide.html'), 'w', encoding='utf-8').write(page_guide())
     map_html = map_page.page(cmds, shell)
     open(os.path.join(OUT, 'map.html'), 'w', encoding='utf-8').write(map_html)
+    server_html = checks_page.server_page(shell)
+    open(os.path.join(OUT, 'server-tests.html'), 'w', encoding='utf-8').write(server_html)
+    security_html = checks_page.security_page(shell)
+    open(os.path.join(OUT, 'security-tests.html'), 'w', encoding='utf-8').write(security_html)
     domains, stacks = inventory_tables()
     open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(page_resources(domains, stacks))
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
@@ -435,7 +440,8 @@ def main():
     open(os.path.join(OUT, 'code.html'), 'w', encoding='utf-8').write(code_html)
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
           f'{len(domains)} domains, {len(stacks)} stacks, code {len(code_html) // 1024} КБ, '
-          f'map {len(map_html) // 1024} КБ')
+          f'map {len(map_html) // 1024} КБ, server {len(server_html) // 1024} КБ, '
+          f'security {len(security_html) // 1024} КБ')
 
 
 if __name__ == '__main__':

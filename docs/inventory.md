@@ -2,7 +2,7 @@
 
 > Внутренние страницы проекта — на `core.offlinenet.io` (`docs/portal-map.md`).
 
-Обновлено: 2026-11-30.
+Обновлено: 2026-12-03.
 
 ## Сервер
 
@@ -45,6 +45,7 @@
 | `code` | code | code-server:4.146.0 | `/opt/stacks/code` |
 | `dsh` | dsh | stratum/dsh:0.2.2-rc.5 (локальная сборка) | `/opt/stacks/dsh/home`, `/srv/stratum/volume` |
 | `tgbridge` | tgbridge | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge/data`, `/opt/stacks/dsh/home` |
+| `tgbridge-test` | tgbridge-test | stratum/dsh:0.2.2-rc.5-pwm | `/opt/stacks/tgbridge-test/data`, `/opt/stacks/dsh/home` |
 | `stt` | stt | onerahmet/openai-whisper-asr-webservice (faster-whisper, small) | `/opt/stacks/stt/cache` |
 | `search` | search | searxng/searxng:latest | `/opt/stacks/search/config` |
 | `search-mcp` | search-mcp | node:22-alpine | `/opt/stacks/search-mcp/data` |
@@ -82,9 +83,13 @@
 | Stub | `stratum.is` | заглушка основного домена |
 
 
-Uptime Kuma, 13 мониторов: NPM, Portainer, Kuma, Dozzle, Logs, Portal (ждёт 401),
-Beszel, DSH (ждёт 401), SSH (порт 2222), Stub `stratum.is`, Telegram bot
-(`http://tgbridge:8098/health`), SearXNG (`https://searxng.offlinenet.io`, ждёт 401).
+Uptime Kuma, 17 мониторов (2026-12-03), у всех есть владелец: NPM, Portainer,
+Kuma, Dozzle, SSH (порт 2222), DSH (ждёт 401), Beszel, Portal (ждёт 401), Logs,
+Stub `stratum.is`, SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
+Бэкап restic (push), BTC dashboard, BTC collector, Counter, Telegram-бот
+(`http://tgbridge:8098/health`) и тестовый мост `Telegram bot (test)`
+(`http://tgbridge-test:8098/health`, в публичную статус-страницу не входит).
+Дубль «Telegram bot» (id 12) удалён 2026-12-03; на публичной странице 16 строк.
 У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):
 алерт уходит за три недели до окончания сертификата в Telegram (личка и тема «Алерты») и на email.
 Статус-страница `status.offlinenet.io/status/stratum` — группа «Сервисы» (опубликована).

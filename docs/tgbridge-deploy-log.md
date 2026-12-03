@@ -3,6 +3,59 @@
 Короткие записи: что задеплоено, где бэкапы, чем проверить, как откатить.
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
+## 2026-12-02 — 1.6.5: /reconcile, авто-синк из конфига, тихие логи
+
+- PR #40 (`/reconcile`), #41 (таймауты follow не реконнекты), #42 (`AUTO_SYNC_AREAS`
+  + тихий `archive list`), #43 (релиз 1.6.5), #44 (Portainer: не терять `Env` стека).
+  Ветки влиты в `main`, тег `tgbridge-v1.6.5`.
+- Перед деплоем: бэкапы `/opt/stacks/tgbridge/data/state.json.bak-20261202-221120`,
+  `secrets/bridge.env.bak-20261202-221120`; в `bridge.env` (600) добавлен
+  `AUTO_SYNC_AREAS=/workspace` — седьмой ключ, остальные не тронуты.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-02 22:11 UTC (23:11 CET, 01:11 МСК 3 декабря),
+  бэкап приложения `app.bak-20261202-221125`, 30 js-файлов, контейнер перезапущен.
+- Проверки: `/health` → `ok:true`, `version 1.6.5`, `mirror.delivered 1`,
+  `reconnects 0`, `stale 0`; меню — **53 команды**; `reconcile: проверено 14,
+  active 14, stale 0`; в `state.json` `autoSync: ["/workspace"]`;
+  за 2 минуты после рестарта в логах нет `archive list` и `таймаут потока`.
+- Откат: код — `/opt/stacks/tgbridge/app.bak-20261202-221125`, состояние —
+  `data/state.json.bak-20261202-221120`, конфиг — `secrets/bridge.env.bak-20261202-221120`;
+  затем Portainer → `tgbridge` → Restart. Версия на проде до отката — 1.6.4.
+
+## 2026-12-02 — портал: «Тесты сервера» и «Тесты безопасности»
+
+- Ветка `feat/portal-tests`, PR #34: `docs/portal/checks_page.py` (общий генератор),
+  планы `docs/server-test-plan.md` (S-01…S-21) и `docs/security-test-plan.md`
+  (SEC-01…SEC-23), статусы `docs/portal/{server,security}-status.json`,
+  новые пункты меню «Тесты» в `build.py`.
+- Деплой: `scripts/deploy-tgbridge.sh --portal-only` — 2026-12-02 22:16 UTC
+  (00:16 МСК 3 декабря). Код бота не копировался, рестарта не было.
+- Проверки: сборка — 12 страниц, `server-tests` 7/21 и `security-tests` 9/23;
+  на хосте `server-tests.html` 10 880 байт, `security-tests.html` 11 605 байт;
+  ссылки на новые страницы есть в навигации всех страниц;
+  `https://core.offlinenet.io/server-tests.html` → 401 без логина (Access List).
+- Откат: `git checkout <sha до PR #34> -- docs/portal docs/*-test-plan.md` и
+  снова `--portal-only` (или удалить два html-файла). Бот не затрагивается.
+
+## 2026-12-02 — тестовый стек tgbridge-test (L3)
+
+- Ветка `feat/tgbridge-test-stack`, PR #33: `scripts/deploy-tgbridge-test.sh`
+  (по умолчанию проверки и план, изменения — с `--apply`), `scripts/portainer-stack.mjs`
+  (стек через Portainer API), `infra/tgbridge-test/README.md`.
+- Стек создан в Portainer: `Stacks → tgbridge-test` (id 14), контейнер `tgbridge-test`.
+  Каталог `/opt/stacks/tgbridge-test`: `app` (код 1.6.4, 30 js-файлов),
+  `secrets/bridge.env` (600, 4 ключа), `data`. Прод-стек `tgbridge` не тронут.
+- Отдельный бот `@stratum_test_bot`, группа «Stratum test» (`-1005910090603`,
+  супергруппа с темами, бот — админ с «Manage topics»),
+  `ALLOWED_USERS=60148637,9110540524` (второй — тестовый аккаунт для L4).
+- Проверки после старта: логи — `tgbridge: started`, `alerts endpoint on :8098`,
+  `bot: меню команд установлено ( 52 шт )`, `reconcile: проверено 0`;
+  `/health` изнутри контейнера — `ok:true`, `version 1.6.4`, `transport: api`;
+  `state.json` — offset ушёл на `565991019`; владелец подтвердил ответ `/id` в группе.
+- Откат: Portainer → Stacks → `tgbridge-test` → Delete; код — из
+  `/opt/stacks/tgbridge-test/app.bak-<штамп>` (хранится 3); полное удаление каталога —
+  только после подтверждения. Прод не затрагивается ни одним шагом.
+- Дальше: L2 — полигон команд (`test/polygon.test.js`) и портал «Тесты»; L4 — E2E.
+
 ## 2026-12-01 — портал: вертикальный навигатор
 
 - Ветка `feat/tgbridge-bot-map`, коммит `ce0b118`: верхнее меню заменено деревом

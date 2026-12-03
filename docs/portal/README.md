@@ -19,7 +19,9 @@
    в контейнере агента его нет — запускать на сервере).
 3. Ставишь: `scripts/deploy-tgbridge.sh --portal-only` — соберёт и поставит только
    портал, без кода бота и рестарта. Вручную — `sudo install -m 644 docs/portal/html/*.html docs/portal/html/style.css /opt/stacks/portal/html/`.
-4. Обновляешь страницу в браузере — перезапуск не нужен.
+4. Обновляешь страницу в браузере — перезапуск не нужен. Если старый HTML
+   остался в кэше (nginx не отдаёт Cache-Control), сделай жёсткое обновление
+   (Ctrl+Shift+R / ⌘+Shift+R): меню и списки собираются при сборке.
 
 `docs/portal/html/` — сборка, в git не хранится (в `.gitignore`).
 
@@ -27,7 +29,7 @@
 вертикальный навигатор слева (`NAV_TREE` в `build.py`) и подвал. Меню — дерево
 с группами «Панель», «Бот», «Сервер», «Проект»; ссылка на текущую страницу подсвечена.
 Руками страницы не правят: источники — `index_body.html`, `projects/tgbridge/src/ui.js`,
-`docs/inventory.md`, `infra.svg`, `docs/portal/guide.md`, `docs/tgbridge-test-plan.md`
+`docs/inventory.md`, `infra.svg`, `docs/portal/guide.md`, `docs/tgbridge-test-plan.md`, `docs/server-test-plan.md`, `docs/security-test-plan.md`
 и `projects/tgbridge/src/`.
 
 ## Инструкция (`/guide.html`)
@@ -47,6 +49,14 @@
 `docs/portal/test-status.json`; их ставит агент по отчётам владельца, страница
 пересобирается деплоем. «Финальная галка» появляется только когда все проверки
 отмечены `pass`.
+
+## Тесты сервера и безопасности
+
+Две страницы слоя L5 в том же формате, что карта бота: шапка прогресса, чипы
+по блокам, чек-лист «ID · шаги · ожидаемо» и финальная галка при 100 %.
+Состав проверок — `docs/server-test-plan.md` и `docs/security-test-plan.md`,
+статусы — `docs/portal/server-status.json` и `docs/portal/security-status.json`.
+Собираются `checks_page.py`; руками список не дублируется.
 
 ## Страница кода
 

@@ -1,0 +1,31 @@
+# Стек tgbridge-test — тестовый мост: отдельный бот, чат и состояние.
+# Секреты — файлами в /run/secrets; прод-стек не пересекается.
+services:
+  tgbridge-test:
+    image: stratum/dsh:0.2.2-rc.5-pwm
+    container_name: tgbridge-test
+    restart: unless-stopped
+    entrypoint: ["node", "/app/bridge.js"]
+    environment:
+      DSH_HOME: /root/.dsh
+    volumes:
+      - /opt/stacks/tgbridge-test/app:/app:ro
+      - /opt/stacks/tgbridge-test/secrets:/run/secrets:ro
+      - /opt/stacks/dsh/secrets:/run/secrets-deepseek:ro
+      - /opt/stacks/tgbridge-test/data:/data
+      - /opt/stacks/dsh/home:/root/.dsh
+      - /srv/stratum/volume:/workspace
+    working_dir: /workspace
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true
