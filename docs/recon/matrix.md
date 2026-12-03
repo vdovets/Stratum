@@ -86,16 +86,16 @@
 
 ## Документы
 
-| ID | S1 факт | S6 документ | Итог |
-|---|---|---|---|
-| DC-01 `inventory.md` | 15 стеков, 16 мониторов | 12 стеков, 13 мониторов | ⚠️ |
-| DC-02 `architecture-map.md` | 15 стеков | 3 стека | ❌ |
-| DC-03 `handover.md` | 15 стеков | 8 стеков | ⚠️ |
-| DC-04 `portal-map.md` | 12 страниц | 9 страниц | ⚠️ |
-| DC-05 `telegram-bridge.md` | 50 команд | 50 команд | ✅ |
-| DC-06 runbook / access / security | — | — | ✅ |
-| DC-07 ADR 0001–0008 | — | — | ✅ |
-| DC-08 server.md / ops-runner.md | — | без даты | ⚠️ |
+| ID | S6 | Замечание |
+|---|---|---|
+| DC-01 `inventory.md` | ⚠️ | 15 стеков и 16 мониторов против 12 и 13 |
+| DC-02 `architecture-map.md` | ❌ | от 2026-11-27: 3 стека, `core` = Dozzle |
+| DC-03 `handover.md` | ⚠️ | 8 стеков из 14 |
+| DC-04 `portal-map.md` | ⚠️ | 8 страниц из 12 |
+| DC-05 `telegram-bridge.md` | ✅ | 52 команды совпадают с кодом |
+| DC-06 runbook / access / security | ✅ | |
+| DC-07 ADR 0001–0008 | ✅ | |
+| DC-08 server.md / ops-runner.md | ⚠️ | без даты обновления |
 
 ## Покрытие источников (39 сущностей инфраструктуры)
 
