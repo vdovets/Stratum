@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-03T09:48:38.712Z",
+  "ranAt": "2026-12-03T09:51:12.364Z",
   "registryObjects": 85,
   "live": {
     "stacks": 14,
@@ -11,25 +11,8 @@
     "networks": 5,
     "botVersion": "1.6.5",
     "kuma": {
-      "monitors": 16,
-      "ids": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        8,
-        9,
-        10,
-        11,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18
-      ]
+      "monitors": 17,
+      "source": "db"
     }
   },
   "gaps": [],

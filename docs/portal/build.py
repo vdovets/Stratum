@@ -20,7 +20,7 @@ INVENTORY = os.path.join(REPO, 'docs', 'inventory.md')
 INCIDENTS = os.path.join(REPO, 'docs', 'incidents.md')
 INCIDENTS_JSON = os.path.join(REPO, 'journal', 'incidents.json')
 RECON = [os.path.join(REPO, 'docs', 'recon', f)
-         for f in ('gaps.md', 'matrix.md', 'registry.md', 'PLAN.md')]
+         for f in ('gaps.md', 'matrix.md', 'registry.md', 'PLAN.md', 'FIXPLAN.md')]
 TEST_PLAN = os.path.join(REPO, 'journal', 'test-plan.json')
 TEST_STATUS = os.path.join(REPO, 'journal', 'test-status.json')
 TEST_FINDINGS = os.path.join(REPO, 'journal', 'test-findings.json')

@@ -89,13 +89,20 @@ function collect() {
   const certs = parts[4].split('\n').map((s) => s.trim()).filter((s) => /^npm-\d+$/.test(s));
   const botVersion = (parts[5] || '').trim();
 
-  let kuma = { monitors: null, ids: [] };
+  // Мониторы: сначала база Kuma (точные имена), потом публичная статус-страница.
+  let kuma = { monitors: null, names: [], source: 'none' };
   try {
-    const hb = sh('curl', ['-sk', '-m', '15',
-      'https://status.offlinenet.io/api/status-page/heartbeat/stratum']);
-    const ids = Object.keys(JSON.parse(hb).heartbeatList || {});
-    kuma = { monitors: ids.length, ids: ids.map(Number).sort((a, b) => a - b) };
-  } catch { /* статус-страница недоступна — не повод падать */ }
+    const raw = ssh('sudo -n docker exec kuma sqlite3 /app/data/kuma.db "select id||\x27|\x27||name from monitor order by id"');
+    const rows = raw.split('\n').map((l) => l.trim()).filter(Boolean);
+    kuma = { monitors: rows.length, names: rows.map((r) => r.split('|')[1]).filter(Boolean), source: 'db' };
+  } catch {
+    try {
+      const hb = sh('curl', ['-sk', '-m', '15',
+        'https://status.offlinenet.io/api/status-page/heartbeat/stratum']);
+      const ids = Object.keys(JSON.parse(hb).heartbeatList || {});
+      kuma = { monitors: ids.length, names: [], source: 'status-page' };
+    } catch { /* нет доступа — не повод падать */ }
+  }
 
   return { stacks, containers, volumes, networks, timers, domains, certs, botVersion, kuma };
 }
@@ -190,7 +197,8 @@ const report = {
     stacks: live.stacks.length, containers: live.containers.length,
     domains: live.domains.length, certs: live.certs.length,
     timers: live.timers.length, volumes: live.volumes.length,
-    networks: live.networks.length, botVersion: live.botVersion, kuma: live.kuma,
+    networks: live.networks.length, botVersion: live.botVersion,
+    kuma: { monitors: live.kuma.monitors, source: live.kuma.source },
   },
   gaps, ghosts, total,
 };
