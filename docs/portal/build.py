@@ -405,7 +405,8 @@ def page_recon():
         body_html, _ = md.render(text)
         parts.append(body_html)
     lead = ('<p class=lead>Сверка контура: что живёт на сервере, что записано в документации '
-            'и где они расходятся. Ничего не исправлено — только факты и доказательства. '
+            'и где они расходятся. Факты и доказательства; закрытые пункты помечены, '
+            'открытые ждут решения. '
             'Метод и правила — <code>docs/recon/PROMPT.md</code>, повтор — <code>docs/recon/README.md</code>.</p>')
     body = lead + recon_progress(recon_blocks()) + ''.join(parts)
     return shell('Сверка', 'сверка контура · проход 1 · 2026-12-03', body, 'recon.html')
