@@ -188,6 +188,12 @@ Telegram bot (test).
 17. `beszel.offlinenet.io` есть в таблице «Мониторинг», но нет в таблице доменов. — **закрыто:** добавлен в `inventory.md`.
 18. `docs/server.md` и `docs/ops-runner.md` — без даты обновления. — **закрыто:** дата 2026-12-03.
 19. `stratumuniverse.com` / `stratumworld.com` — в NPM без сертификата (DNS не переключён).
+    **Открыто, внешний блокер.** Тикет Orangewebsite #644179 от 30.11.2026: хостинг
+    просит выставить NS `dns1.icedns.is` / `dns2.icedns.is` и только потом править
+    A-записи. На 2026-12-03 NS всё ещё `topdns` / `orangewebsite`, A — чужие IP.
+    Это инструкция, а не выполненное действие: NS нужно переключить в клиентской
+    панели Orangewebsite, дождаться распространения, затем поставить A на 82.23.177.216
+    и выпустить сертификаты.
 20. ~~В `inventory.md` написано «Обновлено 2026-11-30», хотя раздел сертификатов — от 2026-12-02.~~ — **закрыто:** обновлено 2026-12-03.
 21. Рабочая копия `/workspace` — на ветке `feat/btc-dashboard`, отставшей от `origin/main` на 180 коммитов (2026-12-03). — **закрыто:** переключена на `main` и обновлена до `origin/main`.
 22. `tgbridge` и `dsh` собраны из одного образа, но теги в доке разные. — **закрыто:** оба `rc.5-pwm`.
@@ -206,8 +212,8 @@ Telegram bot (test).
 | Домен | NS | A (авторитетно) | Что не так |
 |---|---|---|---|
 | `stratum.is` | dns1/dns2.icedns.is | 82.23.177.216 | ок, `www` есть (проверено 2026-12-03) |
-| `stratumuniverse.com` | ns-*.topdns.com | 143.198.68.197 | зона на Orangewebsite не авторитетна: NS смотрят в topdns |
-| `stratumworld.com` | buffy/siti.ns.orangewebsite.com | 82.221.136.26 | в панели A = 82.23.177.216, а сервер отдаёт парковку |
+| `stratumuniverse.com` | ns-*.topdns.com | 143.198.68.197 | нужно выставить NS `dns1/dns2.icedns.is` (тикет #644179), затем A |
+| `stratumworld.com` | buffy/siti.ns.orangewebsite.com | 82.221.136.26 | нужно выставить NS `dns1/dns2.icedns.is` (тикет #644179), затем A |
 
 Вывод: правки в панели Orangewebsite не доходят до DNS. Для `stratum.is` `www` уже работает;
 для двух других — сначала привести NS к Orangewebsite.
