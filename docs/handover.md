@@ -111,5 +111,5 @@
 - SPF `stratum.is` — убрать старый IP хостинга (косметика).
 - BitLocker — по решению владельца, отложен.
 - gate (Authelia) — единый вход вместо отдельных 2FA, по желанию.
-- Крипто-проект: **пауза** (задача не сформулирована). План — `docs/crypto-collector.md`,
-  каркас этапа 0 — ветка `feat/crypto-collector`, на сервере ничего не развёрнуто.
+- Крипто-проект: этап 1 развёрнут 2026-11-30 — стек `btc` (dashboard + TimescaleDB +
+  collector), см. `projects/crypto/docs/`; план `docs/crypto-collector.md` устарел.
