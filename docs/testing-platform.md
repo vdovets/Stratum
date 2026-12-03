@@ -89,7 +89,7 @@
   force-push и удаления ветки (включено 2026-12-02).
 
 Сделано: L1 — 209 тестов в `npm run verify`; **L2** — полигон команд
-(`test/polygon.test.js`: все 53 команды через `handleCommand`, owner и viewer,
+(`test/polygon.test.js`: все 54 команды через `handleCommand`, owner и viewer,
 отчёт «команда → статус»); **портал «Тесты»** — «Тесты сервера» и
 «Тесты безопасности» (S-01…S-21, SEC-01…SEC-23; сейчас 20/21 и 16/23);
 **L3** — тестовый стек `tgbridge-test` в Portainer (id 14): отдельный бот
@@ -97,7 +97,7 @@
 `/health` → `ok:true`. Карта тестов бота — 14 из 120. **Kuma** — тестовый монитор
 `Telegram bot (test)` (id 19) Up, дубль прод-бота удалён, четыре сиротских
 монитора получили владельца, ротация `error.log` автоматизирована.
-**1.6.5 в `main`:** `/reconcile`, авто-синхронизация из конфига стека
+**1.6.6 в `main`:** `/reconcile`, авто-синхронизация из конфига стека
 (`AUTO_SYNC_AREAS`), таймауты follow не считаются реконнектами, тихий
 `archive list: aborted`. Задеплоено 2026-12-02 22:11 UTC, тег `tgbridge-v1.6.5`.
 Подробности — `infra/tgbridge-test/README.md`, `docs/kuma-monitor.md`,

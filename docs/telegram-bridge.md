@@ -286,7 +286,7 @@ tgbridge (тонкий клиент, один поллер)     — /opt/stacks/
 | План/туду агента | панель | пока нет — кандидат на этап 3 |
 | Настройки, MCP, плагины, скиллы | полное управление | `/plugins` — только чтение |
 | Скачать результат | из браузера | `/file`, `/export` |
-| Сервер | Portainer, Dozzle, Kuma | `/status`, `/server`, `/health`, `/containers`, `/logs`, `/certs`, `/alerts`, `/restart`, `/update`, `/backup` |
+| Сервер | Portainer, Dozzle, Kuma | `/status`, `/server`, `/health`, `/containers`, `/logs`, `/certs`, `/alerts`, `/alerts_topic`, `/restart`, `/update`, `/backup` |
 
 Итог: рабочая петля (задача → вопросы и подтверждения → ответ → история → файлы)
 полностью доступна из Telegram; из админки — чтение и базовые действия с
