@@ -19,8 +19,8 @@
 | ST-10 | `portal` | портал `core` | ✅ |
 | ST-11 | `stub` | заглушки доменов | ✅ |
 | ST-12 | `counter` | счётчик журнала | ⚠️ нет на панели портала |
-| ST-13 | `btc` | dashboard + TimescaleDB + collector | ❌ нет в `main` и документации |
-| ST-14 | `tgbridge-test` | второй экземпляр моста | ❌ не описан нигде |
+| ST-13 | `btc` | dashboard + TimescaleDB + collector | ⚠️ в рантайме; PR `feat/btc-integration` готов, в `main` нет |
+| ST-14 | `tgbridge-test` | второй экземпляр моста | ✅ стенд, описан в `inventory.md` и `docs/polygon.md` |
 | ST-15 | `portainer` | Portainer CE (вне стеков) | ✅ |
 
 ## Домены и маршруты
@@ -30,13 +30,13 @@
 | DM-01 | `nginx.offlinenet.io` | NPM | ✅ |
 | DM-02 | `infra.offlinenet.io` | Portainer | ✅ |
 | DM-03 | `status.offlinenet.io` | Kuma | ✅ |
-| DM-04 | `core.offlinenet.io` | портал | ⚠️ в карте назван Dozzle |
+| DM-04 | `core.offlinenet.io` | портал | ✅ карта исправлена 2026-12-03 |
 | DM-05 | `logs.offlinenet.io` | Dozzle | ✅ |
 | DM-06 | `code.offlinenet.io` | Code Server | ✅ |
 | DM-07 | `agents.offlinenet.io` | DSH web | ✅ |
 | DM-08 | `beszel.offlinenet.io` | Beszel | ⚠️ нет в таблице доменов инвентаря |
 | DM-09 | `searxng.offlinenet.io` | SearXNG | ✅ |
-| DM-10 | `btc.offlinenet.io` | BTC dashboard | ❌ нет в `main` |
+| DM-10 | `btc.offlinenet.io` | BTC dashboard | ⚠️ в рантайме; PR `feat/btc-integration` готов |
 | DM-11 | `counter.offlinenet.io` | счётчик | ⚠️ нет на панели портала |
 | DM-12 | `stratum.is` | заглушка, HTTPS (и `www`) | ✅ |
 | DM-13 | `stratumuniverse.com` | заглушка, без сертификата | ➖ DNS не переключён |
@@ -56,7 +56,7 @@
 | CR-08 | `npm-9` | logs | ✅ |
 | CR-09 | `npm-10` | stratum.is, www | ✅ |
 | CR-10 | `npm-12` | searxng | ✅ |
-| CR-11 | `npm-13` | btc | ❌ нет в `main` |
+| CR-11 | `npm-13` | btc | ✅ в `inventory.md` |
 | CR-12 | `npm-14` | counter | ✅ |
 
 Пропущены номера 7 и 11 — удалённые сертификаты, в живых каталогах отсутствуют.
@@ -66,7 +66,7 @@
 | ID | Имя | Расписание | Статус |
 |---|---|---|---|
 | TM-01 | `stratum-backup.timer` | 03:30, restic | ✅ |
-| TM-02 | `btc-db-dump.timer` | 03:10, `pg_dump -Fc` | ❌ нет в `main` |
+| TM-02 | `btc-db-dump.timer` | 03:10, `pg_dump -Fc` | ⚠️ в рантайме; PR `feat/btc-integration` готов |
 | TM-03 | `geoip-update.timer` | 1-е число месяца | ❌ не описан |
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ |
 
@@ -74,18 +74,18 @@
 
 | ID | Имя | Что | Статус |
 |---|---|---|---|
-| DT-01 | `btc-db` | TimescaleDB (klines, funding, OI) | ❌ нет в `main` |
+| DT-01 | `btc-db` | TimescaleDB (klines, funding, OI) | ⚠️ в рантайме; PR `feat/btc-integration` готов |
 | DT-02 | `counter.db` | SQLite счётчика | ⚠️ бэкап не проверен |
-| DT-03 | `btc_btc_data` | том BTC | ❌ |
+| DT-03 | `btc_btc_data` | том BTC | ⚠️ не используется; данные в `/opt/stacks/btc/pgdata` |
 | DT-04 | `portainer_data` | том Portainer | ✅ |
-| DT-05 | анонимный том | кеш SearXNG без имени | ❌ пустой удалён 2026-12-03 |
+| DT-05 | анонимный том | кеш SearXNG без имени | ⚠️ кеш используется, имя не задано; пустой удалён 2026-12-03 |
 
 ## Сети
 
 | ID | Имя | Статус |
 |---|---|---|
 | NW-01 | `proxy_net` | ✅ |
-| NW-02 | `btc_btc_internal` | ❌ нет в `main` |
+| NW-02 | `btc_btc_internal` | ⚠️ в рантайме; PR `feat/btc-integration` готов |
 
 ## Бот
 
@@ -113,21 +113,21 @@
 | PR-06 | `/resources.html` | домены и стеки | ⚠️ без btc |
 | PR-07 | `/infra.html` | схема | ⚠️ без btc и counter |
 | PR-08 | `/incidents.html` | инциденты | ✅ |
-| PR-09 | `/journal-tests.html` | тесты журнала | ❌ нет в `portal-map.md` |
-| PR-10 | `/security-tests.html` | тесты доступа | ❌ нет в `portal-map.md` |
-| PR-11 | `/server-tests.html` | тесты сервера | ❌ нет в `portal-map.md` |
-| PR-12 | `/journal-findings.html` | находки журнала | ❌ нет в `portal-map.md` |
+| PR-09 | `/journal-tests.html` | тесты журнала | ✅ |
+| PR-10 | `/security-tests.html` | тесты доступа | ✅ |
+| PR-11 | `/server-tests.html` | тесты сервера | ✅ |
+| PR-12 | `/journal-findings.html` | находки журнала | ✅ |
 
 ## Документы
 
 | ID | Документ | Роль | Статус |
 |---|---|---|---|
-| DC-01 | `inventory.md` | инвентарь | ⚠️ 12 стеков против 15, 13 мониторов против 16 |
-| DC-02 | `architecture-map.md` | карта | ❌ от 2026-11-27: 3 стека, `core` = Dozzle |
+| DC-01 | `inventory.md` | инвентарь | ⚠️ нет стека `btc`; 17 мониторов сходятся |
+| DC-02 | `architecture-map.md` | карта | ✅ переписана 2026-12-03 |
 | DC-03 | `handover.md` | передача | ⚠️ 8 стеков |
-| DC-04 | `portal-map.md` | правила портала | ⚠️ 9 страниц из 12 |
+| DC-04 | `portal-map.md` | правила портала | ✅ 12 страниц из 12 |
 | DC-05 | `telegram-bridge.md` | мост | ✅ 50 команд совпадают с кодом |
-| DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ✅ |
+| DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ⚠️ `access.md` без SearXNG, btc и counter |
 | DC-07 | `decisions/0001–0008` | ADR | ✅ |
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ⚠️ без даты обновления |
 
