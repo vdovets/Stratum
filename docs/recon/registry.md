@@ -19,7 +19,7 @@
 | ST-10 | `portal` | портал `core` | ✅ |
 | ST-11 | `stub` | заглушки доменов | ✅ |
 | ST-12 | `counter` | счётчик журнала | ⚠️ нет на панели портала |
-| ST-13 | `btc` | dashboard + TimescaleDB + collector | ⚠️ в рантайме; PR `feat/btc-integration` готов, в `main` нет |
+| ST-13 | `btc` | dashboard + TimescaleDB + collector | ✅ в `main` (PR #50) |
 | ST-14 | `tgbridge-test` | второй экземпляр моста | ✅ стенд, описан в `inventory.md` и `docs/polygon.md` |
 | ST-15 | `portainer` | Portainer CE (вне стеков) | ✅ |
 
@@ -36,7 +36,7 @@
 | DM-07 | `agents.offlinenet.io` | DSH web | ✅ |
 | DM-08 | `beszel.offlinenet.io` | Beszel | ⚠️ нет в таблице доменов инвентаря |
 | DM-09 | `searxng.offlinenet.io` | SearXNG | ✅ |
-| DM-10 | `btc.offlinenet.io` | BTC dashboard | ⚠️ в рантайме; PR `feat/btc-integration` готов |
+| DM-10 | `btc.offlinenet.io` | BTC dashboard | ✅ |
 | DM-11 | `counter.offlinenet.io` | счётчик | ⚠️ нет на панели портала |
 | DM-12 | `stratum.is` | заглушка, HTTPS (и `www`) | ✅ |
 | DM-13 | `stratumuniverse.com` | заглушка, без сертификата | ➖ DNS не переключён |
@@ -66,7 +66,7 @@
 | ID | Имя | Расписание | Статус |
 |---|---|---|---|
 | TM-01 | `stratum-backup.timer` | 03:30, restic | ✅ |
-| TM-02 | `btc-db-dump.timer` | 03:10, `pg_dump -Fc` | ⚠️ в рантайме; PR `feat/btc-integration` готов |
+| TM-02 | `btc-db-dump.timer` | 03:10, `pg_dump -Fc` | ✅ |
 | TM-03 | `geoip-update.timer` | 1-е число месяца | ❌ не описан |
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ |
 
@@ -74,7 +74,7 @@
 
 | ID | Имя | Что | Статус |
 |---|---|---|---|
-| DT-01 | `btc-db` | TimescaleDB (klines, funding, OI) | ⚠️ в рантайме; PR `feat/btc-integration` готов |
+| DT-01 | `btc-db` | TimescaleDB (klines, funding, OI) | ✅ |
 | DT-02 | `counter.db` | SQLite счётчика | ⚠️ бэкап не проверен |
 | DT-03 | `btc_btc_data` | том BTC | ⚠️ не используется; данные в `/opt/stacks/btc/pgdata` |
 | DT-04 | `portainer_data` | том Portainer | ✅ |
@@ -85,7 +85,7 @@
 | ID | Имя | Статус |
 |---|---|---|
 | NW-01 | `proxy_net` | ✅ |
-| NW-02 | `btc_btc_internal` | ⚠️ в рантайме; PR `feat/btc-integration` готов |
+| NW-02 | `btc_btc_internal` | ✅ |
 
 ## Бот
 
@@ -122,7 +122,7 @@
 
 | ID | Документ | Роль | Статус |
 |---|---|---|---|
-| DC-01 | `inventory.md` | инвентарь | ⚠️ нет стека `btc`; 17 мониторов сходятся |
+| DC-01 | `inventory.md` | инвентарь | ✅ 14 стеков, 17 мониторов, btc на месте |
 | DC-02 | `architecture-map.md` | карта | ✅ переписана 2026-12-03 |
 | DC-03 | `handover.md` | передача | ⚠️ 8 стеков |
 | DC-04 | `portal-map.md` | правила портала | ✅ 12 страниц из 12 |
