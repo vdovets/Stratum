@@ -24,6 +24,16 @@ global.fetch = async (url, opts) => {
 
 const { ALLOWED } = require('../src/config');
 ALLOWED.push('42');   // чат разрешён только на время теста
+
+// /reconcile проверяется без DSH: подменяем reconcileOnce управляемым фейком
+// до загрузки commands (как это делает полигон для клиента DSH).
+const reconcilePath = require.resolve('../src/features/reconcile');
+let reconcileImpl = async () => ({ checked: 0, active: 0, stale: 0, renamed: 0, dropped: 0 });
+require.cache[reconcilePath] = {
+  id: reconcilePath, filename: reconcilePath, loaded: true,
+  exports: { reconcileOnce: (...args) => reconcileImpl(...args) },
+};
+
 const { handleCommand } = require('../src/commands');
 
 test('/help отправляет справку в тот же чат', async () => {
@@ -55,4 +65,24 @@ test('/web больше не команда: бот советует /help', asy
   const sent = calls.filter((c) => c.url.includes('/sendMessage'));
   assert.equal(sent.length, 1);
   assert.match(sent[0].body.text, /Не знаю такую команду/);
+});
+
+test('/reconcile: успешная сверка отдаёт сводку как у кнопки «Сверить»', async () => {
+  reconcileImpl = async () => ({ checked: 3, active: 2, stale: 1, revived: 0, renamed: 1, orphan: 0, dropped: 0 });
+  calls.length = 0;
+  await handleCommand('/reconcile', '', 42, 0, 'owner');
+  const sent = calls.filter((c) => c.url.includes('/sendMessage'));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].body.chat_id, 42);
+  assert.equal(sent[0].body.text,
+    '🔄 Сверка: проверено 3, активных 2, stale 1, переименовано 1, тем удалено 0');
+});
+
+test('/reconcile: ошибка reconcileOnce не роняет обработчик', async () => {
+  reconcileImpl = async () => { throw new Error('DSH недоступен'); };
+  calls.length = 0;
+  await handleCommand('/reconcile', '', 42, 0, 'owner');
+  const sent = calls.filter((c) => c.url.includes('/sendMessage'));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].body.text, 'Не смог сверить: DSH недоступен');
 });

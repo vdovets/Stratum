@@ -1,0 +1,19 @@
+# Ротация error.log Uptime Kuma.
+#
+# Kuma пишет каждую ошибку сервера в <dataDir>/error.log, дописывая в конец,
+# без собственной ротации: при шторме ошибок файл растёт неограниченно.
+# Каталог Kuma на хосте — bind mount из стека monitor.
+#
+# Ставится scripts/install-kuma-logrotate.sh, проверка:
+#   sudo logrotate -d /etc/logrotate.d/kuma-error
+#   systemctl list-timers logrotate.timer
+
+/opt/stacks/monitor/kuma/error.log {
+    size 20M
+    rotate 3
+    compress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}
