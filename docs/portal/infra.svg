@@ -22,7 +22,7 @@
   <text x="264" y="86" class="small">единственный вход снаружи</text>
 
   <path class="ln" d="M440 60 L520 60"/>
-  <rect x="520" y="26" width="280" height="150" class="zone"/>
+  <rect x="520" y="26" width="280" height="186" class="zone"/>
   <text x="536" y="44" class="zt">ВНУТРЕННЯЯ СЕТЬ proxy_net</text>
 
   <rect x="536" y="56" width="120" height="34" class="box"/><text x="548" y="78" class="lbl">Portainer</text>
@@ -30,6 +30,7 @@
   <rect x="536" y="98" width="120" height="34" class="box"/><text x="548" y="120" class="lbl">Dozzle</text>
   <rect x="664" y="98" width="120" height="34" class="box"/><text x="676" y="120" class="lbl">Сервисы / заглушки</text>
   <rect x="536" y="140" width="248" height="26" class="box"/><text x="548" y="157" class="small">SearXNG · Access List · поиск и история</text>
+  <rect x="536" y="172" width="248" height="26" class="box"/><text x="548" y="189" class="small">BTC · Counter · дашборд и счётчик</text>
 
   <text x="20" y="216" class="zt">АГЕНТ</text>
   <rect x="20" y="230" width="230" height="120" class="box"/>

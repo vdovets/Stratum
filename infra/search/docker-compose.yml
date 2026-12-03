@@ -3,7 +3,7 @@
 # Наружу напрямую не смотрит: доступ через NPM с Access List.
 services:
   search:
-    image: searxng/searxng:latest
+    image: searxng/searxng@sha256:7d1e975e820c560e7779ed6b6e60d813027211b43114f2cc2b41ce4b065f5f23  # 2026.11.30-ac80ddb03
     container_name: search
     restart: unless-stopped
     environment:
@@ -11,6 +11,7 @@ services:
       SEARXNG_SECRET: ${SEARXNG_SECRET}
     volumes:
       - /opt/stacks/search/config:/etc/searxng
+      - searxng_cache:/var/cache/searxng
     logging:
       driver: json-file
       options:
@@ -20,6 +21,10 @@ services:
       - no-new-privileges:true
     networks:
       - proxy_net
+
+volumes:
+  searxng_cache:
+    name: search_cache
 
 networks:
   proxy_net:

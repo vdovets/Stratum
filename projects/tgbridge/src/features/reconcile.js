@@ -9,6 +9,7 @@
 'use strict';
 const bindings = require('./bindings');
 const { parseKey } = require('./bindings');
+const { isProtectedRecord } = require('../lib/topics');
 
 const RECONCILE_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -142,7 +143,7 @@ function createReconciler(options = {}) {
       if (metaChanged) bindings.touch(b.key, { title, area });
 
       let topicSynced = false;
-      if (b.threadId && title) {
+      if (b.threadId && title && !isProtectedRecord(b)) {
         const want = topicNameOf(area, title);
         // Один вызов делает обе работы: переименовывает (если название изменилось)
         // и проверяет, жива ли тема. Удалённая тема отвечает TOPIC_ID_INVALID;

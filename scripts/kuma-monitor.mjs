@@ -13,6 +13,7 @@
  * Использование:
  *   node scripts/kuma-monitor.mjs list
  *   node scripts/kuma-monitor.mjs add-test [--name "Telegram bot (test)"] [--url http://tgbridge-test:8098/health]
+ *   node scripts/kuma-monitor.mjs edit <id> [--url URL] [--name NAME]
  *   node scripts/kuma-monitor.mjs delete <id> --yes
  *   node scripts/kuma-monitor.mjs test-notification <id|имя>
  *
@@ -110,9 +111,13 @@ class KumaSocket {
 
   close() { try { this.ws && this.ws.close(); } catch {} }
 
-  async login(username, password) {
-    const res = await this.emit('login', { username, password, token: '' });
-    if (res && res.tokenRequired) throw new Error('на аккаунте Kuma включена 2FA: нужен одноразовый код или добавление монитора в UI');
+  async login(username, password, token = '') {
+    const res = await this.emit('login', { username, password, token });
+    if (res && res.tokenRequired) {
+      throw new Error(token
+        ? 'Kuma: TOTP-код не принят (проверь код и время)'
+        : 'на аккаунте Kuma включена 2FA: передай KUMA_TOTP=<6 цифр> или добавь монитор в UI');
+    }
     if (!res || !res.ok) throw new Error(`вход в Kuma не удался: ${(res && res.msg) || 'без ответа'}`);
     return res;
   }
@@ -165,7 +170,7 @@ const socket = new KumaSocket(KUMA_BASE);
 
 try {
   await socket.connect();
-  await socket.login(kv.username, kv.password);
+  await socket.login(kv.username, kv.password, process.env.KUMA_TOTP || '');
 
   if (cmd === 'list') {
     const list = await socket.monitorList();
@@ -207,6 +212,19 @@ try {
     const res = await socket.emit('testNotification', notification);
     if (!res || !res.ok) throw new Error(`testNotification: ${(res && res.msg) || 'без ответа'}`);
     console.log(`тестовое уведомление «${notification.name}» отправлено`);
+  } else if (cmd === 'edit') {
+    const id = Number(args[0]);
+    if (!Number.isInteger(id)) throw new Error('usage: edit <id> [--url URL] [--name NAME]');
+    const list = await socket.monitorList();
+    const current = Object.values(list).find((m) => Number(m.id) === id);
+    if (!current) throw new Error(`монитор ${id} не найден`);
+    const next = { ...current };
+    if (arg('url')) next.url = arg('url');
+    if (arg('name')) next.name = arg('name');
+    if (!arg('url') && !arg('name')) throw new Error('нечего менять: укажи --url или --name');
+    const res = await socket.emit('editMonitor', next);
+    if (!res || !res.ok) throw new Error(`editMonitor: ${(res && res.msg) || 'без ответа'}`);
+    console.log(`монитор ${id} обновлён: ${next.name} ${next.url || next.type}`);
   } else if (cmd === 'delete') {
     const id = Number(args[0]);
     if (!Number.isInteger(id)) throw new Error('usage: delete <id> --yes');
@@ -215,7 +233,7 @@ try {
     if (!res || !res.ok) throw new Error(`delete: ${(res && res.msg) || 'без ответа'}`);
     console.log(`монитор ${id} удалён`);
   } else {
-    throw new Error('usage: node scripts/kuma-monitor.mjs list|add-test|delete <id> --yes');
+    throw new Error('usage: node scripts/kuma-monitor.mjs list|add-test|edit <id>|delete <id> --yes');
   }
 } catch (e) {
   console.error('kuma:', e.message);

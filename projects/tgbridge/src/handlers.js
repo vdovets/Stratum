@@ -17,6 +17,7 @@ const { getApi } = require('./dsh/client');
 const { unmappedSessions } = require('./features/sessions');
 const { reconcileOnce } = require('./features/reconcile');
 const { topicName } = require('./lib/areas');
+const { isProtectedTopicName, isProtectedRecord } = require('./lib/topics');
 const { restartContainer, updateStack, statusText } = require('./features/ops');
 const { downloadPhoto, downloadDocument, transcribeVoice } = require('./lib/media');
 const { menuGroupText } = require('./ui');
@@ -132,6 +133,7 @@ async function handleCallback(cb) {
     let made = 0;
     for (const r of rows) {
       const name = topicName(r.cwd, r.title);
+      if (isProtectedTopicName(name)) continue;
       const topic = await tg('createForumTopic', { chat_id: chatId, name });
       if (!topic.ok || !topic.result) { console.error('sync topic:', topic.description); continue; }
       const tid = topic.result.message_thread_id;
@@ -228,6 +230,7 @@ async function handleCallback(cb) {
     if (action === 'alias') {
       const cur = bindingModel.get(chatId, threadId);
       if (!cur || !cur.sessionId) return send(chatId, threadId, 'В этой теме нет сессии — напишите задачу или /open.', true);
+      if (isProtectedRecord(cur)) return send(chatId, threadId, 'Служебную тему не трогаю.', true);
       const name = `${(cur.topicName || topicName(cur.area || WORKDIR, cur.title || 'сессия')).slice(0, 100)} · alias`;
       const created = await tg('createForumTopic', { chat_id: chatId, name: name.slice(0, 128) });
       if (!created.ok || !created.result) return send(chatId, threadId, 'Не смог создать тему: ' + (created.description || 'нет прав'), true);

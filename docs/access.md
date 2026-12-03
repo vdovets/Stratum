@@ -36,6 +36,9 @@
 | Портал | `core.offlinenet.io` | Access List `Stratum_admin` |
 | Агент DSH | `agents.offlinenet.io` | токен в логах контейнера |
 | Code Server | `code.offlinenet.io` | пароль в `.env` стека |
+| SearXNG | `searxng.offlinenet.io` | Access List `Stratum_admin` |
+| BTC dashboard | `btc.offlinenet.io` | Access List `Stratum_admin` |
+| Counter | `counter.offlinenet.io` | публичный, без Access List |
 
 Пароль Access List и админские пароли — в менеджере паролей владельца.
 
@@ -49,6 +52,7 @@
 | `/opt/stacks/dsh/secrets/restic-password` | копия пароля restic |
 | `/opt/stacks/dsh/secrets/yandex-webdav` | WebDAV Диска |
 | `/opt/stacks/tgbridge/secrets/bridge.env` | токен бота, chat id, токен алертов |
+| Env стека `dsh` / `tgbridge` | `GEMINI_API_KEY` (ключ Gemini; хранится в переменных Portainer) |
 | `/root/yandex-token`, `/root/.restic-pass` | токен Диска, пароль restic |
 
 ## Почтовые каналы
@@ -70,7 +74,7 @@
 | Hostkey | VPS, снапшоты, SMS-2FA |
 | Orangewebsite | домены `stratum.is`, `stratumuniverse.com`, `stratumworld.com` |
 | DeepSeek Platform | API-ключи моделей |
-| Google AI Studio | ключ Gemini (в Env стека `dsh`) |
+| Google AI Studio | ключ Gemini (Env стеков `dsh` и `tgbridge`) |
 
 ## Правила
 

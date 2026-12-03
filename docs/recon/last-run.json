@@ -1,0 +1,21 @@
+{
+  "ranAt": "2026-12-03T12:48:38.270Z",
+  "registryObjects": 84,
+  "live": {
+    "stacks": 14,
+    "containers": 20,
+    "domains": 14,
+    "certs": 12,
+    "timers": 0,
+    "volumes": 2,
+    "networks": 5,
+    "botVersion": "1.6.6",
+    "kuma": {
+      "monitors": 17,
+      "source": "db"
+    }
+  },
+  "gaps": [],
+  "ghosts": [],
+  "total": 47
+}
