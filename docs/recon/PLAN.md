@@ -68,7 +68,7 @@
 |---|---|---|
 | **1** | счётчики и полосы на портале, номера у объектов | сделано 2026-12-03 |
 | **2** | раннер `scripts/recon-run.mjs`: Portainer, NPM, Kuma, версия бота, тома, сети, таймеры | сделано 2026-12-03 |
-| **3** | расписание: воскресенье 10:00; `--report` пишет сводку, `recon-mail.mjs` шлёт её на `stratum@stratum.is` | сделано 2026-12-03 |
+| **3** | расписание: воскресенье 10:00; `--report` пишет сводку, `recon-mail.mjs` шлёт её на `stratum@stratum.is`, `recon-tg.mjs` — в темы «Кросс-тест отчёт» (510) и «Алерты» (511) | сделано 2026-12-03 |
 | **4** | CI-гейт `--static`: дубли номеров, ссылки матрицы на реестр | сделано 2026-12-03 |
 
 ## Как прогнать
@@ -79,6 +79,7 @@ node scripts/recon-run.mjs --report   # + docs/recon/run-report.md для пис
 node scripts/recon-run.mjs --static   # офлайн-проверка номеров (CI)
 node scripts/recon-run.mjs --fail-on-gap   # код 1 при расхождении
 node scripts/recon-mail.mjs   # письмо с отчётом на stratum@stratum.is
+node scripts/recon-tg.mjs     # отчёт в тему 510, алерт в 511
 ```
 
 Раннер уже ловит главный P0 сам: `✗ версия: бот 1.6.5 в проде, 1.6.4 в git`.
