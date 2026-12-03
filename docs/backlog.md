@@ -145,10 +145,34 @@
 
 ## Проект
 
-- [ ] Коллектор рыночных данных (крипто): **на паузе** — задача не сформулирована
-      (2026-11-30). План — [crypto-collector.md](crypto-collector.md); каркас этапа 0
-      лежит в ветке `feat/crypto-collector`, на сервере ничего не развёрнуто
 - [x] `offlinenet.tech` — журнал проекта; статья про бота выложена и анонсирована 2026-11-30
 - [x] Портал-карта на `core.offlinenet.io` (+ раздел «Плагины DSH»)
 - [ ] Доступ к ISPmanager reg.ru с правилами работы
 - [ ] Стеки по задачам: n8n, gate (Authelia), sql (Adminer)
+
+## BTC-проект (2026-11-30)
+
+- [ ] **Сменить FTP-пароль** reg.ru после утечки в лог 2026-12-01; обновить
+      `/opt/stacks/dsh/secrets/ftp.env`, проверить выкладку журнала
+
+- [x] Дашборд `btc.offlinenet.io` развёрнут (стек `btc`, Access List, Kuma, cert 13)
+- [x] Разбор HTML #1 (Gemini: дашборд + agentic fund) — `projects/crypto/docs/`
+- [x] Разбор HTML #2 (данные, макро, индикаторы, «свой TradingView») —
+      `review-data-models.md`, `data-sources.md`, `btc-node.md`
+- [x] Тарифы/вебхуки TradingView разобраны — `tradingview-pricing-2026-11.md`
+- [x] **Модели:** политика OpenRouter добавлена в профиль `dsh` (deepseek-chat,
+      gemini-2.5-flash, claude-3.7-sonnet); рестарт 2026-12-01 00:30 MSK.
+      Новые сессии получают выбор; текущая остаётся на flash
+- [ ] **TradingView:** дождаться тарифа; сделать `/api/webhooks/tradingview`
+      (секрет, allowlist 4 IP, быстрый 200, очередь, календарь пересоздания алертов)
+- [x] **Фаза 1:** Postgres/Timescale + коллектор; глубины 1m 90д / 1h 2г / 1d 10л —
+      развёрнуто 2026-11-30 (129 600 / 17 520 / 3 393 строки);
+      осталось 7 дней наблюдения
+- [ ] **Проверить restore** дампа `btc-db`: восстановить в новую БД и сверить строки
+- [ ] **Своя нода:** выбрать железо (N100/Pi5/SFF), купить, поднять; RPC → коллектор
+- [ ] **Макро:** FRED (нефть/ставки/CPI), DeFiLlama (стейблкоины), `DTWEXBGS`
+      с подписью «broad dollar»; решить по DXY/золоту
+- [ ] **Comet/Perplexity:** research inbox (ссылка/текст → выжимка → журнал),
+      без автоматизации браузера и скрапинга
+- [ ] **Субдомены:** `mempool.btc.offlinenet.io` (нода), `api.btc.offlinenet.io`
+      (публичный API) — только после соответствующих фаз
