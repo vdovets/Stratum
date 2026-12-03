@@ -33,8 +33,8 @@
 | `counter.offlinenet.io` | reg.ru | счётчик посещений журнала (публичный, без Access List) |
 | `btc.offlinenet.io` | reg.ru | BTC-дашборд, Access List |
 | `stratum.is` | Orangewebsite (A → 82.23.177.216 с 2026-11-30) | парадный домен: заглушка на сервере, HTTPS; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
-| `stratumuniverse.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
-| `stratumworld.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
+| `stratumuniverse.com` | Orangewebsite, NS icedns | заглушка, HTTPS (сертификат 15) |
+| `stratumworld.com` | Orangewebsite, NS icedns | заглушка, HTTPS (сертификат 16) |
 
 Не трогаем: MX, SPF, DKIM, DMARC, `mail`, `smtp`, `pop`, корень и `www`.
 
@@ -99,7 +99,7 @@ Stub `stratum.is`, SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
 
 ## Сертификаты
 
-Nginx Proxy Manager, Let's Encrypt, автопродление включено. Сроки на 2026-12-02:
+Nginx Proxy Manager, Let's Encrypt, автопродление включено. Сроки на 2026-12-03:
 
 | Сертификат | Хост(ы) | Действует до |
 |---|---|---|
@@ -115,6 +115,8 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | 12 | searxng.offlinenet.io | 2027-02-28 |
 | 13 | btc.offlinenet.io | 2027-02-28 |
 | 14 | counter.offlinenet.io | 2027-03-02 |
+| 15 | stratumuniverse.com, www | 2027-03-03 |
+| 16 | stratumworld.com, www | 2027-03-03 |
 
 ## Таймеры
 

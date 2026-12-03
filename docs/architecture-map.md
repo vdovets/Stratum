@@ -97,8 +97,8 @@ flowchart TB
 | `btc.offlinenet.io` | BTC dashboard `:8099` | Access List | `npm-13` |
 | `counter.offlinenet.io` | counter `:8080` | публичный, без Access List | `npm-14` |
 | `stratum.is`, `www.stratum.is` | stub `:80` | — | `npm-10` |
-| `stratumuniverse.com`, `www` | stub `:80` | — | нет: DNS не переключён |
-| `stratumworld.com`, `www` | stub `:80` | — | нет: DNS не переключён |
+| `stratumuniverse.com`, `www` | stub `:80` | — | `npm-15` |
+| `stratumworld.com`, `www` | stub `:80` | — | `npm-16` |
 
 `core` — это портал, `logs` — Dozzle. Раньше карта называла `core` Dozzle: это
 была ошибка, исправлена 2026-12-03.
@@ -194,8 +194,8 @@ Telegram ⇄ tgbridge (тонкий клиент)
 | `offlinenet.io` | reg.ru | корень и почта — на шаред-хостинге 31.31.196.78 |
 | `*.offlinenet.io` | reg.ru | A-записи на 82.23.177.216 |
 | `stratum.is` | Orangewebsite | A → 82.23.177.216, HTTPS, почта — Яндекс 360 |
-| `stratumuniverse.com` | Orangewebsite | NS смотрят в topdns, A не на наш сервер — ждёт переключения |
-| `stratumworld.com` | Orangewebsite | сервер отдаёт парковку — ждёт переключения |
+| `stratumuniverse.com` | Orangewebsite | NS icedns, A → 82.23.177.216, HTTPS |
+| `stratumworld.com` | Orangewebsite | NS icedns, A → 82.23.177.216, HTTPS |
 
 Не трогаем: MX, SPF, DKIM, DMARC, `mail`, `smtp`, `pop`, корень и `www`
 у `offlinenet.io`.

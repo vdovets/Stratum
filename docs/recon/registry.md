@@ -39,8 +39,8 @@
 | DM-10 | `btc.offlinenet.io` | BTC dashboard | ✅ |
 | DM-11 | `counter.offlinenet.io` | счётчик | ✅ |
 | DM-12 | `stratum.is` | заглушка, HTTPS (и `www`) | ✅ |
-| DM-13 | `stratumuniverse.com` | заглушка, без сертификата | ➖ DNS не переключён |
-| DM-14 | `stratumworld.com` | заглушка, без сертификата | ➖ DNS не переключён |
+| DM-13 | `stratumuniverse.com` | заглушка, HTTPS | ✅ |
+| DM-14 | `stratumworld.com` | заглушка, HTTPS | ✅ |
 
 ## Сертификаты
 
@@ -58,6 +58,8 @@
 | CR-10 | `npm-12` | searxng | ✅ |
 | CR-11 | `npm-13` | btc | ✅ в `inventory.md` |
 | CR-12 | `npm-14` | counter | ✅ |
+| CR-13 | `npm-15` | stratumuniverse.com, www | ✅ |
+| CR-14 | `npm-16` | stratumworld.com, www | ✅ |
 
 Пропущены номера 7 и 11 — удалённые сертификаты, в живых каталогах отсутствуют.
 
@@ -140,4 +142,4 @@
 | EX-04 | Hostkey | VPS, снапшоты | ✅ |
 | EX-05 | DeepSeek Platform | API-ключи | ✅ |
 | EX-06 | GitHub | репозиторий | ✅ |
-| EX-07 | Orangewebsite | домены `stratum.is`, `stratumuniverse/world` | ⚠️ DNS двух доменов не переключён |
+| EX-07 | Orangewebsite | домены `stratum.is`, `stratumuniverse/world` | ✅ DNS и HTTPS |
