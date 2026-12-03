@@ -10,17 +10,17 @@
 | ST-01 | `infra` | NPM + autoheal | ✅ |
 | ST-02 | `monitor` | Kuma + Dozzle | ✅ |
 | ST-03 | `code` | VS Code Server | ✅ |
-| ST-04 | `dsh` | агент DSH (web) | ⚠️ тег в доке `rc.5`, в рантайме `rc.5-pwm` |
+| ST-04 | `dsh` | агент DSH (web) | ✅ `rc.5-pwm` |
 | ST-05 | `tgbridge` | Telegram-мост | ✅ |
-| ST-06 | `stt` | Whisper ASR | ⚠️ образ `:latest` |
-| ST-07 | `search` | SearXNG | ✅ |
+| ST-06 | `stt` | Whisper ASR | ✅ digest v2.0.1 |
+| ST-07 | `search` | SearXNG | ✅ digest 2026.11.30 |
 | ST-08 | `search-mcp` | MCP-обёртка поиска | ✅ |
 | ST-09 | `beszel` | мониторинг ресурсов | ✅ |
 | ST-10 | `portal` | портал `core` | ✅ |
 | ST-11 | `stub` | заглушки доменов | ✅ |
-| ST-12 | `counter` | счётчик журнала | ⚠️ нет на панели портала |
-| ST-13 | `btc` | dashboard + TimescaleDB + collector | ✅ в `main` (PR #50) |
-| ST-14 | `tgbridge-test` | второй экземпляр моста | ✅ стенд, описан в `inventory.md` и `docs/polygon.md` |
+| ST-12 | `counter` | счётчик журнала | ✅ |
+| ST-13 | `btc` | dashboard + TimescaleDB + collector | ✅ |
+| ST-14 | `tgbridge-test` | второй экземпляр моста | ✅ стенд |
 | ST-15 | `portainer` | Portainer CE (вне стеков) | ✅ |
 
 ## Домены и маршруты
@@ -34,10 +34,10 @@
 | DM-05 | `logs.offlinenet.io` | Dozzle | ✅ |
 | DM-06 | `code.offlinenet.io` | Code Server | ✅ |
 | DM-07 | `agents.offlinenet.io` | DSH web | ✅ |
-| DM-08 | `beszel.offlinenet.io` | Beszel | ⚠️ нет в таблице доменов инвентаря |
+| DM-08 | `beszel.offlinenet.io` | Beszel | ✅ |
 | DM-09 | `searxng.offlinenet.io` | SearXNG | ✅ |
 | DM-10 | `btc.offlinenet.io` | BTC dashboard | ✅ |
-| DM-11 | `counter.offlinenet.io` | счётчик | ⚠️ нет на панели портала |
+| DM-11 | `counter.offlinenet.io` | счётчик | ✅ |
 | DM-12 | `stratum.is` | заглушка, HTTPS (и `www`) | ✅ |
 | DM-13 | `stratumuniverse.com` | заглушка, без сертификата | ➖ DNS не переключён |
 | DM-14 | `stratumworld.com` | заглушка, без сертификата | ➖ DNS не переключён |
@@ -67,7 +67,7 @@
 |---|---|---|---|
 | TM-01 | `stratum-backup.timer` | 03:30, restic | ✅ |
 | TM-02 | `btc-db-dump.timer` | 03:10, `pg_dump -Fc` | ✅ |
-| TM-03 | `geoip-update.timer` | 1-е число месяца | ❌ не описан |
+| TM-03 | `geoip-update.timer` | 1-е число месяца | ✅ inventory + runbook |
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ |
 
 ## Данные и тома
@@ -75,10 +75,9 @@
 | ID | Имя | Что | Статус |
 |---|---|---|---|
 | DT-01 | `btc-db` | TimescaleDB (klines, funding, OI) | ✅ |
-| DT-02 | `counter.db` | SQLite счётчика | ⚠️ бэкап не проверен |
-| DT-03 | `btc_btc_data` | том BTC | ⚠️ не используется; данные в `/opt/stacks/btc/pgdata` |
+| DT-02 | `counter.db` | SQLite счётчика | ✅ restore проверен 2026-12-03 |
 | DT-04 | `portainer_data` | том Portainer | ✅ |
-| DT-05 | анонимный том | кеш SearXNG без имени | ⚠️ кеш используется, имя не задано; пустой удалён 2026-12-03 |
+| DT-05 | `search_cache` | кеш SearXNG | ✅ именованный том; безымянные удалены |
 
 ## Сети
 
@@ -99,19 +98,19 @@
 | BT-04 | 360 | 5 | ✅ |
 | BT-05 | Справка | 2 | ✅ |
 | BT-06 | Прочее | 7 | ✅ |
-| **итого** | | **54** | ⚠️ код = доки = портал; 1.6.6 в git, в проде 1.6.5 до деплоя |
+| **итого** | | **54** | ✅ 1.6.6 в проде, код = доки = портал |
 
 ## Портал
 
 | ID | Страница | Что | Статус |
 |---|---|---|---|
-| PR-01 | `/` | панель | ⚠️ нет btc и counter |
+| PR-01 | `/` | панель | ✅ |
 | PR-02 | `/bot.html` | 50 команд | ✅ |
 | PR-03 | `/map.html` | карта бота, прогресс тестов | ✅ |
 | PR-04 | `/guide.html` | инструкция | ✅ |
 | PR-05 | `/code.html` | код бота | ✅ |
-| PR-06 | `/resources.html` | домены и стеки | ⚠️ без btc |
-| PR-07 | `/infra.html` | схема | ⚠️ без btc и counter |
+| PR-06 | `/resources.html` | домены и стеки | ✅ |
+| PR-07 | `/infra.html` | схема | ✅ |
 | PR-08 | `/incidents.html` | инциденты | ✅ |
 | PR-09 | `/journal-tests.html` | тесты журнала | ✅ |
 | PR-10 | `/security-tests.html` | тесты доступа | ✅ |
@@ -124,12 +123,12 @@
 |---|---|---|---|
 | DC-01 | `inventory.md` | инвентарь | ✅ 14 стеков, 17 мониторов, btc на месте |
 | DC-02 | `architecture-map.md` | карта | ✅ переписана 2026-12-03 |
-| DC-03 | `handover.md` | передача | ⚠️ 8 стеков |
+| DC-03 | `handover.md` | передача | ✅ 14 стеков |
 | DC-04 | `portal-map.md` | правила портала | ✅ 12 страниц из 12 |
 | DC-05 | `telegram-bridge.md` | мост | ✅ 50 команд совпадают с кодом |
-| DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ⚠️ `access.md` без SearXNG, btc и counter |
+| DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ✅ |
 | DC-07 | `decisions/0001–0008` | ADR | ✅ |
-| DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ⚠️ без даты обновления |
+| DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |
 
 ## Внешние сервисы
 
