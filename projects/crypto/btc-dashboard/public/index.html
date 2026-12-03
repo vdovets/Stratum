@@ -46,8 +46,18 @@
       </div>
     </header>
 
-    <main class="layout">
-      <section class="row hero">
+    <nav class="section-nav" aria-label="Разделы дашборда">
+      <a href="#top" class="active">Обзор</a>
+      <a href="#market">Рынок</a>
+      <a href="#signals">Сигналы</a>
+      <a href="#news">Новости</a>
+      <a href="#onchain">Ончейн</a>
+      <a href="#levels">Уровни</a>
+      <a href="#sources">Источники</a>
+    </nav>
+
+    <main class="layout" id="top">
+      <section class="row hero" id="market">
         <article class="card chart-card">
           <div class="card-head">
             <div class="card-title">
@@ -187,7 +197,7 @@
           </div>
         </article>
 
-        <article class="card signals-card">
+        <article class="card signals-card" id="signals">
           <div class="card-head">
             <div class="card-title"><h2>Клубы и сигналы</h2><span class="muted" id="signalsCount">0</span></div>
             <span class="chip small" id="signalsBias">—</span>
@@ -199,7 +209,7 @@
           </div>
         </article>
 
-        <article class="card news-card">
+        <article class="card news-card" id="news">
           <div class="card-head">
             <div class="card-title"><h2>Новости</h2><span class="muted">RSS</span></div>
           </div>
@@ -208,7 +218,7 @@
       </section>
 
       <section class="row three">
-        <article class="card levels-card">
+        <article class="card levels-card" id="levels">
           <div class="card-head">
             <div class="card-title"><h2>Уровни и сценарии</h2><span class="muted">1Д / 4Ч</span></div>
             <span class="chip small" id="rangePosition">—</span>
@@ -218,7 +228,7 @@
           <div class="scenarios" id="scenarios"></div>
         </article>
 
-        <article class="card onchain-card">
+        <article class="card onchain-card" id="onchain">
           <div class="card-head">
             <div class="card-title"><h2>Ончейн</h2><span class="muted">mempool.space</span></div>
           </div>
@@ -236,7 +246,7 @@
           <div class="oc-note" id="ocNote"></div>
         </article>
 
-        <article class="card sources-card">
+        <article class="card sources-card" id="sources">
           <div class="card-head">
             <div class="card-title"><h2>Источники</h2><span class="muted" id="sourcesSummary">—</span></div>
           </div>

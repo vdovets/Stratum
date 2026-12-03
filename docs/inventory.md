@@ -30,6 +30,7 @@
 | `code.offlinenet.io` | reg.ru | VS Code Server |
 | `searxng.offlinenet.io` | reg.ru | свой метапоиск (SearXNG), Access List |
 | `counter.offlinenet.io` | reg.ru | счётчик посещений журнала (публичный, без Access List) |
+| `btc.offlinenet.io` | reg.ru | BTC-дашборд, Access List |
 | `stratum.is` | Orangewebsite (A → 82.23.177.216 с 2026-11-30) | парадный домен: заглушка на сервере, HTTPS; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
 | `stratumuniverse.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
 | `stratumworld.com` | Orangewebsite | заглушка готова, DNS ещё не переключён |
@@ -53,6 +54,7 @@
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
 | `stub` | stub | nginx:1.27-alpine | — |
 | `counter` | counter | python:3.13-slim | `/opt/stacks/counter/{app,data}` |
+| `btc` | btc-dashboard, btc-db, btc-collector | stratum/btc-dashboard:0.2.1, timescale/timescaledb:2.31.2-pg17, stratum/btc-collector:0.1.2 | `/opt/stacks/btc/{data,pgdata}` |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
 
 ## Почта
@@ -114,6 +116,9 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | 14 | counter.offlinenet.io | 2027-03-02 |
 
 ## Бэкапы
+
+BTC: `btc-db-dump.timer` в 03:10, дампы `pg_dump -Fc` в `/opt/stacks/btc/backup`;
+хранится до 7 последних (на 2026-12-03 — 4).
 
 restic, репозиторий `/opt/backups/restic`, таймер `stratum-backup.timer` в 03:30,
 хранение 7 дней / 4 недели / 6 месяцев. Пароль — вне репозитория.
