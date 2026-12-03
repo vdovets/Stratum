@@ -1,0 +1,9 @@
+[Unit]
+Description=BTC DB dump
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/stacks/btc/backup.sh
+Nice=10

@@ -125,6 +125,37 @@ button { font-family: inherit; }
 .icon-btn.spin svg { animation: rotate 0.9s linear infinite; }
 @keyframes rotate { to { transform: rotate(360deg); } }
 
+/* ————— section nav ————— */
+
+.section-nav {
+  position: sticky;
+  top: 74px;
+  z-index: 19;
+  display: flex;
+  gap: 4px;
+  padding: 7px 22px;
+  background: rgba(8, 9, 13, 0.9);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.section-nav::-webkit-scrollbar { display: none; }
+.section-nav a {
+  padding: 5px 11px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.section-nav a:hover { color: var(--text); background: var(--panel-2); }
+.section-nav a.active { color: var(--text); background: var(--panel-3); border-color: var(--line); }
+.section-nav a.soon { opacity: 0.4; pointer-events: none; }
+
+[id] { scroll-margin-top: 132px; }
+
 /* ————— layout ————— */
 
 .layout {
@@ -550,6 +581,8 @@ button { font-family: inherit; }
 }
 
 @media (max-width: 760px) {
+  .section-nav { position: static; padding: 7px 12px; }
+  [id] { scroll-margin-top: 14px; }
   .topbar { height: auto; flex-wrap: wrap; padding: 12px 14px; gap: 10px; }
   .price-block { order: 3; width: 100%; }
   .topbar-right { gap: 6px; }
