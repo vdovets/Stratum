@@ -111,9 +111,13 @@ class KumaSocket {
 
   close() { try { this.ws && this.ws.close(); } catch {} }
 
-  async login(username, password) {
-    const res = await this.emit('login', { username, password, token: '' });
-    if (res && res.tokenRequired) throw new Error('на аккаунте Kuma включена 2FA: нужен одноразовый код или добавление монитора в UI');
+  async login(username, password, token = '') {
+    const res = await this.emit('login', { username, password, token });
+    if (res && res.tokenRequired) {
+      throw new Error(token
+        ? 'Kuma: TOTP-код не принят (проверь код и время)'
+        : 'на аккаунте Kuma включена 2FA: передай KUMA_TOTP=<6 цифр> или добавь монитор в UI');
+    }
     if (!res || !res.ok) throw new Error(`вход в Kuma не удался: ${(res && res.msg) || 'без ответа'}`);
     return res;
   }
@@ -166,7 +170,7 @@ const socket = new KumaSocket(KUMA_BASE);
 
 try {
   await socket.connect();
-  await socket.login(kv.username, kv.password);
+  await socket.login(kv.username, kv.password, process.env.KUMA_TOTP || '');
 
   if (cmd === 'list') {
     const list = await socket.monitorList();
