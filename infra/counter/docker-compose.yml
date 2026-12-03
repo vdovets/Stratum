@@ -2,6 +2,8 @@ services:
   counter:
     image: python:3.13-slim
     container_name: counter
+    labels:
+      stratum.hardening: "no-new-privileges"
     restart: unless-stopped
     command: ["python", "/app/counter.py"]
     working_dir: /app
