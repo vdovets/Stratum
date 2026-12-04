@@ -26,20 +26,24 @@ function session(id, title, cwd = '/workspace/projects/crypto') {
   return { sessionId: id, cwd, projections: { values: { title } } };
 }
 
-function makeReconciler({ sessions = [], archived = [], renameOk = true } = {}) {
+function makeReconciler({ sessions = [], archived = [], renameOk = true, editTopic, clock } = {}) {
   const edits = [];
   const notices = [];
+  const warns = [];
   const syncs = [];
+  const time = clock || { now: Date.now() };
   const reconciler = createReconciler({
     getApi: async () => ({}),
     listSessions: async () => sessions,
     archived: async () => archived,
     watchers: { sync: () => { syncs.push('sync'); } },
     send: async (chatId, threadId, text) => { notices.push({ chatId, threadId, text }); return { ok: true }; },
-    editTopic: async (payload) => { edits.push(payload); return { ok: renameOk, description: renameOk ? '' : 'no rights' }; },
-    log: { error() {} },
+    editTopic: editTopic || (async (payload) => { edits.push(payload); return { ok: renameOk, description: renameOk ? '' : 'no rights' }; }),
+    now: () => (typeof time.now === 'function' ? time.now() : time.now),
+    delay: async () => {},
+    log: { error() {}, warn: (text) => { warns.push(text); } },
   });
-  return { reconciler, edits, notices, syncs };
+  return { reconciler, edits, notices, warns, syncs, time };
 }
 
 test('B5: при старте старые id помечаются stale, watcher им не положен', async () => {
@@ -62,7 +66,8 @@ test('B5: при старте старые id помечаются stale, watche
 test('B10: переименование сессии обновляет тему один раз и не рвёт привязку', async () => {
   resetBindings();
   bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'Старое имя', area: '/workspace' });
-  const { reconciler, edits } = makeReconciler({ sessions: [session('session-a', 'Новое имя')] });
+  const clock = { now: Date.now() };
+  const { reconciler, edits } = makeReconciler({ sessions: [session('session-a', 'Новое имя')], clock });
 
   const first = await reconciler.reconcileOnce();
   assert.equal(first.renamed, 1);
@@ -73,9 +78,14 @@ test('B10: переименование сессии обновляет тему
   assert.equal(binding.topicName, 'crypto · Новое имя');
   assert.equal(binding.status, 'active');
 
-  const second = await reconciler.reconcileOnce();
-  assert.equal(second.renamed, 0);
-  assert.equal(edits.length, 2, 'второй вызов — проба живости темы, имя то же');
+  const skip = await reconciler.reconcileOnce();
+  assert.equal(skip.renamed, 0);
+  assert.equal(edits.length, 1, 'имя то же — живость темы в это же окно не дёргаем');
+
+  clock.now += 31 * 60 * 1000;
+  const later = await reconciler.reconcileOnce();
+  assert.equal(later.renamed, 0);
+  assert.equal(edits.length, 2, 'через 30 минут — проба живости темы');
 });
 
 test('B10: архивированная сессия становится stale с одним уведомлением', async () => {
@@ -129,7 +139,7 @@ test('reconcile: TOPIC_NOT_MODIFIED считается синхронизаци�
   assert.equal(bindings.get(42, 7).topicName, 'crypto · A');
   const second = await reconciler.reconcileOnce();
   assert.equal(second.renamed, 0);
-  assert.equal(edits.length, 2, 'каждый reconcile проверяет живость темы');
+  assert.equal(edits.length, 1, 'в пределах 30 минут живость не перепроверяем');
 });
 
 test('удалённая тема: привязка снимается, уведомление уходит в General', async () => {
@@ -185,4 +195,52 @@ test('привязка к subagent-сессии снимается сверко�
   });
   await reconciler.reconcileOnce();
   assert.equal(bindings.get(-100, 320), null);
+});
+
+test('сетевой сбой editForumTopic: один повтор, warn без undefined и троттлинг', async () => {
+  resetBindings();
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A', area: '/workspace' });
+  let calls = 0;
+  const clock = { now: Date.now() };
+  const { reconciler, warns } = makeReconciler({
+    sessions: [session('session-a', 'A')],
+    clock,
+    editTopic: async () => { calls += 1; return { ok: false, error: 'fetch failed' }; },
+  });
+  await reconciler.reconcileOnce();
+  assert.equal(calls, 2, 'один повтор на сетевой сбой');
+  assert.equal(warns.length, 1, 'одна строка предупреждения');
+  assert.match(warns[0], /не проверено из-за сети/);
+  assert.doesNotMatch(warns[0], /undefined/);
+
+  // вторая тема в том же окне — повтора нет, предупреждение не повторяется
+  bindings.bind({ chatId: 42, threadId: 8, sessionId: 'session-b', title: 'B', area: '/workspace' });
+  calls = 0;
+  await reconciler.reconcileOnce();
+  assert.equal(calls, 2, 'у второй темы тоже один повтор');
+  assert.equal(warns.length, 1, 'предупреждения троттлятся 30 минут');
+
+  // через 30 минут — снова предупреждение
+  clock.now += 31 * 60 * 1000;
+  await reconciler.reconcileOnce();
+  assert.equal(warns.length, 2, 'раз в 30 минут предупреждение повторяется');
+});
+
+test('ответ Telegram (не сеть) не повторяется и остаётся ошибкой', async () => {
+  resetBindings();
+  bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A', area: '/workspace' });
+  let calls = 0;
+  const errors = [];
+  const reconciler = createReconciler({
+    getApi: async () => ({}),
+    listSessions: async () => [session('session-a', 'A')],
+    archived: async () => [],
+    watchers: { sync() {} },
+    send: async () => ({ ok: true }),
+    editTopic: async () => { calls += 1; return { ok: false, error_code: 400, description: 'Bad Request: chat not found' }; },
+    log: { error: (a, b, c) => errors.push(String(c)), warn: () => {} },
+  });
+  await reconciler.reconcileOnce();
+  assert.equal(calls, 1, 'ответ Telegram — без повтора');
+  assert.match(errors[0], /chat not found/);
 });
