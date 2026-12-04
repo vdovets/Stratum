@@ -423,6 +423,15 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     ]] });
   }
   if (cmd === '/plugins') return send(chatId, threadId, pluginsText(), true);
+  if (cmd === '/vet') {
+    const name = (arg || '').trim();
+    if (!name) return send(chatId, threadId, 'Формат: /vet <пакет или плагин> — проверю перед установкой.', true);
+    if (!/^[@a-zA-Z0-9][@a-zA-Z0-9._/-]{0,119}$/.test(name)) {
+      return send(chatId, threadId, 'Имя пакета выглядит странно — проверь и повтори.', true);
+    }
+    return tasks.schedule(chatId, threadId,
+      `Проверь плагин «${name}» инструментом plugin_vet. Только чтение: не устанавливай его, не меняй файлы и профиль. Пришли короткий вердикт: риск (SAFE/LOW/MEDIUM/HIGH), есть ли [REVIEW], что именно нашли и что стоит проверить руками перед установкой.`);
+  }
   if (cmd === '/files') return send(chatId, threadId, repoText(), true);
   if (cmd === '/search') {
     const q = (arg || '').trim();
