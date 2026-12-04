@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Approval explainer",
+    "description": "Adds a plain-language breakdown of a pending approval: what will happen, where, how risky it is, and how to undo it.",
+    "detail": "docs/DETAIL.md"
+  }
+}
