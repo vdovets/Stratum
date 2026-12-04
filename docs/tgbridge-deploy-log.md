@@ -19,9 +19,9 @@
   `getUpdates error: fetch failed` — таймауты long polling, на доставку не влияют.
   Исправлено в 1.7.2 (запись ниже). Прод в ходе проверки не менялся.
 
-## 2026-12-04 — 1.7.2: тихий поллер (подготовлено, не задеплоено)
+## 2026-12-04 — 1.7.2: тихий поллер
 
-- Ветка `feat/log-noise` от `origin/main` (`5fd5e5f`). Файлы:
+- Ветка `feat/log-noise` от `origin/main` (`5fd5e5f`), коммит `a757091`. Файлы:
   `projects/tgbridge/src/lib/log-throttle.js` (новый),
   `projects/tgbridge/src/poll.js`, `projects/tgbridge/src/lib/telegram.js`,
   тест `projects/tgbridge/test/poll-noise.test.js`.
@@ -30,10 +30,14 @@
   с ошибкой логируются как раньше; у `tg()` появился флаг `quietTransport`.
 - Проверки до деплоя: `npm run check` — 35 файлов; `npm test` — 242 теста,
   падений нет.
-- Деплой **не выполнялся** — ждёт явного «да» владельца. После деплоя сюда
-  добавляется бэкап `app.bak-*`, `/health` с `version 1.7.2` и откат.
-- Откат после деплоя: бэкап `app.bak-*` поверх `/opt/stacks/tgbridge/app`
-  \+ Portainer → стек `tgbridge` → Restart.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-04 21:36 UTC; smoke API — `ok`,
+  портал пересобран (463 КБ, 55 команд). Бэкап `app.bak-20261204-213626`
+  (в нём **1.7.1**). Состояние не менялось.
+- Проверка после: `/health` → `"ok":true`, `"version":"1.7.2"`, `active 0`,
+  `queued 0`, `mirror.delivered 0` (счётчики с рестарта), в логе
+  `bot: меню команд установлено ( 55 шт )`.
+- Откат: `app.bak-20261204-213626` поверх `/opt/stacks/tgbridge/app` +
+  Portainer → стек `tgbridge` → Restart.
 
 ## 2026-12-04 — 1.7.1: 429-ретрай зеркала, тихая сверка, контекст в /usage, /vet
 
