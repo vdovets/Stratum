@@ -143,3 +143,17 @@
 | EX-05 | DeepSeek Platform | API-ключи | ✅ |
 | EX-06 | GitHub | репозиторий | ✅ |
 | EX-07 | Orangewebsite | домены `stratum.is`, `stratumuniverse/world` | ✅ DNS и HTTPS |
+
+## Плагины DSH (в составе ST-04)
+
+| ID | Плагин | Версия | Что | Статус |
+|---|---|---|---|---|
+| PL-01 | `@deepseek-ai/dsh-experimental-plugin-market-bundle` | 0.2.2-rc.5 | витрина Discover, «Откройте для себя» | ✅ вкладка есть, индекс не добавлен |
+| PL-02 | `@deepseek-ai/dsh-experimental-session-search` | 0.2.2-rc.5 | поиск по истории сессий | ✅ инструменты выданы |
+| PL-03 | `@deepseek-ai/dsh-experimental-terminal-bundle` | 0.2.2-rc.5 | терминалы в сайдбаре | ✅ |
+| PL-04 | `@deepseek-ai/dsh-experimental-tool-worktree` | 0.2.2-rc.5 | worktree на сессию | ✅ |
+| PL-05 | `dsh-deeplink` | 0.7.0 | ссылки `?session=` | ✅ |
+| PL-06 | `dsh-command-context` | 0.4.6 | команда `/context` | ✅ |
+| PL-07 | `dsh-better-edit` | 1.4.0 | правки по хеш-якорям | ✅ на контроле |
+| PL-08 | `dsh-plugin-vetting` | 0.5.6 | скан плагинов | ❌ удалён: несовместим со схемой rc.5 |
+| PL-09 | `dsh-session-manager` | 0.7.13 | менеджер сессий | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
