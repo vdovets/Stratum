@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-03",
-  "note": "Публичные цены: .is — €83.90/год (прайс Orangewebsite, 2026-12-04). .com и .io — уточнить в панелях.",
+  "note": "Публичные цены на 2026-12-04: .is — €83.90/год (Orangewebsite), Хост-0 — 5 038 ₽/год (reg.ru). .com и .io — уточнить в панелях.",
   "topic": {
     "name": "Оплаты Сервисов",
     "id": null,
@@ -42,14 +42,15 @@
       "ex": "EX-03",
       "name": "reg.ru — хостинг",
       "what": "корень offlinenet.io, почта alert@/security@, FTP журнала",
-      "period": "месяц",
-      "amount": null,
+      "period": "год",
+      "amount": 5038,
       "currency": "RUB",
       "next_charge": null,
       "auto": true,
       "url": "https://www.reg.ru",
       "risk": "почта и журнал лягут, сервер продолжит жить",
-      "method": "карта"
+      "method": "карта",
+      "price_source": "https://www.reg.ru/hosting/"
     },
     {
       "ex": "EX-07",
