@@ -320,7 +320,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { key: 'footer', style: S.note },
-          '«Разрешить один раз» действует только на этот вызов; следующее действие спросит снова.',
+          '«Разрешить один раз» действует только на этот вызов; следующее действие спросит снова. Отказ безопасен: агент получит отказ и продолжит без этого действия.',
         ),
       )
 
@@ -343,6 +343,33 @@ window.__ModuleLoader__.load({
      * Persistent warning while the session runs with permission questions off.
      * The projection is the same one the permission picker writes.
      */
+    const BANNER_TONES = {
+      'danger-full-access': {
+        color: '#b91c1c',
+        border: 'rgba(220,38,38,0.35)',
+        background: 'rgba(220,38,38,0.08)',
+        title: 'Полный доступ',
+        text: 'DSH не задаёт вопросов: агент может менять что угодно в контейнере, включая файлы вне /workspace. Всё, что ниже, выполняется без подтверждения.',
+        hint: 'вернуть — селектор прав',
+      },
+      auto: {
+        color: '#b45309',
+        border: 'rgba(180,83,9,0.35)',
+        background: 'rgba(180,83,9,0.08)',
+        title: 'Авто-ревью',
+        text: 'Файловая песочница снята целиком. Решение принимает модель, а не человек: вы увидите отказ, но не вопрос.',
+        hint: 'человек не спрашивается',
+      },
+      custom: {
+        color: '#a16207',
+        border: 'rgba(161,98,7,0.35)',
+        background: 'rgba(161,98,7,0.08)',
+        title: 'Режим прав изменён',
+        text: 'Пресет не совпадает ни с одним стандартным: песочница и вопросы могли быть выставлены вручную. Проверьте, спрашивает ли DSH подтверждения.',
+        hint: 'проверьте селектор прав',
+      },
+    }
+
     function FullAccessBanner(props) {
       let value
       try {
@@ -351,10 +378,11 @@ window.__ModuleLoader__.load({
         return null
       }
       const preset = value === undefined || value === null ? undefined : value.currentValue
-      if (preset !== 'danger-full-access') return null
+      const tone = preset === undefined ? undefined : BANNER_TONES[preset]
+      if (tone === undefined) return null
       return h('div', {
         role: 'status',
-        'data-control': 'full-access',
+        'data-control': 'permissions',
         style: {
           display: 'flex',
           gap: '8px',
@@ -362,14 +390,14 @@ window.__ModuleLoader__.load({
           margin: '4px 0 2px',
           padding: '6px 10px',
           borderRadius: '8px',
-          border: '1px solid rgba(220,38,38,0.35)',
-          background: 'rgba(220,38,38,0.08)',
-          color: '#b91c1c',
+          border: '1px solid ' + tone.border,
+          background: tone.background,
+          color: tone.color,
           fontSize: '12px',
           lineHeight: '17px',
           fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
         },
-      }, h('strong', { style: { whiteSpace: 'nowrap' } }, 'Полный доступ'), h('span', null, 'DSH не задаёт вопросов: агент может менять что угодно в контейнере, включая файлы вне /workspace. Всё, что ниже, выполняется без подтверждения.'), h('span', { style: { marginLeft: 'auto', whiteSpace: 'nowrap', color: '#7f1d1d' } }, 'вернуть — селектор прав'))
+      }, h('strong', { style: { whiteSpace: 'nowrap' } }, tone.title), h('span', null, tone.text), h('span', { style: { marginLeft: 'auto', whiteSpace: 'nowrap', opacity: 0.85 } }, tone.hint))
     }
 
     return {

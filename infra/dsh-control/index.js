@@ -49,7 +49,7 @@ export function apply(ctx, config = {}) {
       session: sessionOf(req?.agent),
       callId: req?.callId,
       tool: req?.toolName,
-      reason: typeof req?.reason === 'string' ? req.reason.slice(0, 500) : undefined,
+      reason: typeof req?.reason === 'string' ? req.reason.replace(/\s+/g, ' ').trim().slice(0, 200) : undefined,
     })
     return next()
   })
