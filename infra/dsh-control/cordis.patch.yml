@@ -1,0 +1,3 @@
+- insert:
+    - id: stratum-control
+      name: '@stratum/control'

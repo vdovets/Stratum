@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Approval explainer">
+  <path d="M32 5 55 13v19c0 13-9.6 23.7-23 27C18.6 55.7 9 45 9 32V13L32 5Z" fill="#eef4fb" stroke="#247bbf" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="30" cy="29" r="8.5" fill="none" stroke="#247bbf" stroke-width="3"/>
+  <path d="M36.2 35.2 44 43" stroke="#247bbf" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M30 24.5v6" stroke="#247bbf" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="30" cy="34.2" r="1.6" fill="#247bbf"/>
+</svg>
