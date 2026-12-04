@@ -129,12 +129,13 @@
 | DC-06 runbook / access / security | ✅ | |
 | DC-07 ADR 0001–0009 | ✅ | |
 | DC-08 server.md / ops-runner.md | ✅ | дата 2026-12-03 |
-| DC-09 `dns-map.md` | ✅ | зона reg.ru, 48 записей |
-| DC-10 `payments.md` + `payments.json` | ✅ | 8 обязательств, даты ждут владельца |
-| DC-11 `recovery.md` | ✅ | шаги и restic |
-| DC-12 `recipes.json` | ✅ | 10 рецептов RC-01…RC-10 |
-| DC-13 `portal/dsh.md` | ✅ | возможности агента |
-| DC-14 `portal/models.md` | ✅ | модели без цен |
+| DC-09 agent-bots-research.md | ✅ | обзор рынка и паттернов, 2026-12-04 |
+| DC-10 `dns-map.md` | ✅ | зона reg.ru, 48 записей |
+| DC-11 `payments.md` + `payments.json` | ✅ | 8 обязательств, даты ждут владельца |
+| DC-12 `recovery.md` | ✅ | шаги и restic |
+| DC-13 `recipes.json` | ✅ | 10 рецептов RC-01…RC-10 |
+| DC-14 `portal/dsh.md` | ✅ | возможности агента |
+| DC-15 `portal/models.md` | ✅ | модели без цен |
 
 ## Внешние сервисы
 

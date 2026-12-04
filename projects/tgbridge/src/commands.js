@@ -12,6 +12,7 @@ const { send, sendWith, tg, sendFile } = require('./lib/telegram');
 const { messageText } = require('./lib/text');
 const { skipMirror } = require('./lib/mirror');
 const { topicName } = require('./lib/areas');
+const { sessionsKeyboard } = require('./lib/deeplink');
 const { isProtectedTopicName, isProtectedRecord } = require('./lib/topics');
 const { state, save } = require('./store');
 const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE } = require('./config');
@@ -292,16 +293,17 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     }
     const all = allSessions();
     if (!all.length) return send(chatId, threadId, 'Сессий пока нет.', true);
-    const rows = all.slice(0, 12).map(s => {
+    const shown = all.slice(0, 12);
+    const rows = shown.map((s, i) => {
       const short = s.id.replace('session-', '').slice(0, 8);
       const where = topics.get(s.id) ? `тема ${topics.get(s.id)}` : 'без темы в боте';
       const when = new Date(s.mtime).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-      return `• **${s.title || 'без названия'}** (${short}) — ${when}, ${where}`;
+      return `${i + 1}. **${s.title || 'без названия'}** (${short}) — ${when}, ${where}`;
     });
     const tail = `\n\nВсего сессий: ${all.length}, показаны последние ${Math.min(12, all.length)}.` +
-      `\nMini app: ${MINIAPP}` +
+      `\nКнопки 🔗 ниже открывают сессию в веб-интерфейсе: ${MINIAPP}` +
       '\nСессию из веба можно привязать к теме: /open <id|название> — и продолжить здесь; ответы будут видны с обеих сторон.';
-    return send(chatId, threadId, `Сессии:\n${rows.join('\n')}${tail}`, true);
+    return sendWith(chatId, threadId, `Сессии:\n${rows.join('\n')}${tail}`, sessionsKeyboard(shown));
   }
   if (cmd === '/health') {
     try {

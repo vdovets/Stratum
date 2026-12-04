@@ -139,12 +139,13 @@
 | DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ✅ |
 | DC-07 | `decisions/0001–0009` | ADR | ✅ |
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |
-| DC-09 | `dns-map.md` | DNS-зона | ✅ 48 записей, 12 резервных имён |
-| DC-10 | `payments.md` + `payments.json` | продления | ✅ 8 обязательств, даты ждут владельца |
-| DC-11 | `recovery.md` | восстановление | ✅ шаги, restic, RTO |
-| DC-12 | `recipes.json` | рецепты /ask | ✅ RC-01…RC-10 |
-| DC-13 | `portal/dsh.md` | страница DSH | ✅ |
-| DC-14 | `portal/models.md` | страница моделей | ✅ |
+| DC-09 | `docs/agent-bots-research.md` | обзор ботов для агентов | ✅ 2026-12-04 |
+| DC-10 | `dns-map.md` | DNS-зона | ✅ 48 записей, 12 резервных имён |
+| DC-11 | `payments.md` + `payments.json` | продления | ✅ 8 обязательств, даты ждут владельца |
+| DC-12 | `recovery.md` | восстановление | ✅ шаги, restic, RTO |
+| DC-13 | `recipes.json` | рецепты /ask | ✅ RC-01…RC-10 |
+| DC-14 | `portal/dsh.md` | страница DSH | ✅ |
+| DC-15 | `portal/models.md` | страница моделей | ✅ |
 
 ## Внешние сервисы
 
