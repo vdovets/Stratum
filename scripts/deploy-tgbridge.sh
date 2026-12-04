@@ -39,7 +39,10 @@ ssh_run() {
 }
 
 if [ "$PORTAL_ONLY" = 0 ]; then
-  echo "== проверка кода"
+  echo "== проверка кода (версия $(node -e "process.stdout.write(require('$SRC/package.json').version)" 2>/dev/null || echo '?'), ветка $(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?'))"
+  if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
+    echo "ВНИМАНИЕ: в дереве есть незакоммиченные изменения — деплой не воспроизводим." >&2
+  fi
   node "$SRC/tools/check.js"
   node --test "$SRC"/test/*.test.js >/dev/null
 
@@ -118,5 +121,27 @@ if [ "$NO_PORTAL" = 0 ]; then
       echo "   портал обновлён"
   else
       echo "   ВНИМАНИЕ: портал не обновлён (бот задеплоен), повторите: scripts/deploy-tgbridge.sh --no-restart" >&2
+  fi
+fi
+
+# Запись в журнал деплоя: версия, коммит, бэкап, время и /health известны скрипту,
+# переносить их руками больше не нужно. DEPLOY_LOG — для проверки самого скрипта.
+LOG="${DEPLOY_LOG:-$ROOT/docs/tgbridge-deploy-log.md}"
+if [ "$PORTAL_ONLY" = 0 ] && [ -f "$LOG" ]; then
+  ENTRY_VERSION="$(node -e "process.stdout.write(require('$SRC/package.json').version)" 2>/dev/null || echo '?')"
+  ENTRY_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')"
+  ENTRY_BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
+  BACKUP_DIR=""
+  PREV_VERSION=""
+  if [ -d "$DST.bak-$STAMP" ]; then
+    BACKUP_DIR="$DST.bak-$STAMP"
+    PREV_VERSION="$(node -e "try{process.stdout.write(require('$DST.bak-$STAMP/package.json').version)}catch{}" 2>/dev/null || true)"
+  fi
+  if node "$ROOT/scripts/deploy-log-entry.js" "$LOG" "$(date -u +%F)" \
+      "$(date -u '+%F %H:%M UTC')" "$ENTRY_VERSION" "$ENTRY_COMMIT" "$ENTRY_BRANCH" \
+      "$BACKUP_DIR" "$PREV_VERSION" "${HEALTH:-}"; then
+    echo "   журнал деплоя обновлён ($LOG) — закоммитьте запись"
+  else
+    echo "ВНИМАНИЕ: не удалось дописать журнал деплоя — допишите запись вручную." >&2
   fi
 fi
