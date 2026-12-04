@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "schema": {
     "id": "RC-<номер>, уникален, попадает в реестр",
     "title": "короткое имя рецепта",
@@ -9,7 +9,9 @@
     "alternative": "другой путь, если он есть",
     "objects": "номера объектов реестра, которых касается рецепт",
     "checked": "дата последней проверки; старше 90 дней — на перепроверку",
-    "source": "документ, откуда рецепт; расхождение — ошибка"
+    "source": "документ, откуда рецепт; расхождение — ошибка",
+    "uses": "сколько раз /ask ответил этим рецептом; обновляет бот",
+    "last_used": "когда рецепт последний раз пригодился"
   },
   "recipes": [
     {
@@ -21,15 +23,28 @@
         "создать сессию в projects/crypto"
       ],
       "steps": [
-        { "text": "В группе @stratumchat, в General, создать тему", "command": "/new Крипта" },
-        { "text": "В новой теме задать область до первого сообщения", "command": "/area projects/crypto" },
-        { "text": "Написать задачу — сессия создастся в области «Crypto project»" }
+        {
+          "text": "В группе @stratumchat, в General, создать тему",
+          "command": "/new Крипта"
+        },
+        {
+          "text": "В новой теме задать область до первого сообщения",
+          "command": "/area projects/crypto"
+        },
+        {
+          "text": "Написать задачу — сессия создастся в области «Crypto project»"
+        }
       ],
       "verify": "/bindings — тема, сессия, статус active",
       "alternative": "/sync auto /workspace/projects/crypto — новые сессии этой области получают темы сами",
-      "objects": ["BT-01", "PR-03"],
+      "objects": [
+        "BT-01",
+        "PR-03"
+      ],
       "checked": "2026-12-03",
-      "source": "docs/telegram-bridge.md"
+      "source": "docs/telegram-bridge.md",
+      "uses": 0,
+      "last_used": null
     },
     {
       "id": "RC-02",
@@ -40,130 +55,262 @@
         "открыть существующую сессию в теме"
       ],
       "steps": [
-        { "text": "Посмотреть список сессий", "command": "/sessions" },
-        { "text": "В нужной теме привязать её к сессии", "command": "/open <id или название>" },
-        { "text": "Если название неоднозначно — выбрать кнопкой" }
+        {
+          "text": "Посмотреть список сессий",
+          "command": "/sessions"
+        },
+        {
+          "text": "В нужной теме привязать её к сессии",
+          "command": "/open <id или название>"
+        },
+        {
+          "text": "Если название неоднозначно — выбрать кнопкой"
+        }
       ],
       "verify": "/bindings — привязка active, дальше сообщения идут в ту же сессию",
       "alternative": "/rebind — перепривязать текущую тему, /open --alias — вторая тема на ту же сессию",
-      "objects": ["BT-01", "PR-03"],
+      "objects": [
+        "BT-01",
+        "PR-03"
+      ],
       "checked": "2026-12-03",
-      "source": "docs/telegram-bridge.md"
+      "source": "docs/telegram-bridge.md",
+      "uses": 0,
+      "last_used": null
     },
     {
       "id": "RC-03",
       "title": "Переименовать тему и сессию",
-      "questions": ["как переименовать тему", "поменять название сессии"],
+      "questions": [
+        "как переименовать тему",
+        "поменять название сессии"
+      ],
       "steps": [
-        { "text": "В теме, где уже есть сессия, задать новое имя", "command": "/title Новое имя" }
+        {
+          "text": "В теме, где уже есть сессия, задать новое имя",
+          "command": "/title Новое имя"
+        }
       ],
       "verify": "Название темы стало «область · Новое имя»",
       "alternative": "Служебные темы «Алерты» и «Кросс-тест» не переименовываются",
-      "objects": ["BT-01"],
+      "objects": [
+        "BT-01"
+      ],
       "checked": "2026-12-03",
-      "source": "docs/telegram-bridge.md"
+      "source": "docs/telegram-bridge.md",
+      "uses": 0,
+      "last_used": null
     },
     {
       "id": "RC-04",
       "title": "Отвязать тему, не потеряв сессию",
-      "questions": ["как отвязать тему", "удалить тему но оставить сессию"],
+      "questions": [
+        "как отвязать тему",
+        "удалить тему но оставить сессию"
+      ],
       "steps": [
-        { "text": "Снять привязку в теме", "command": "/unbind" },
-        { "text": "Тему можно удалить в Telegram — сессия останется в вебе и /sessions" }
+        {
+          "text": "Снять привязку в теме",
+          "command": "/unbind"
+        },
+        {
+          "text": "Тему можно удалить в Telegram — сессия останется в вебе и /sessions"
+        }
       ],
       "verify": "/bindings — привязки больше нет, сессия в /sessions на месте",
       "alternative": "/delete удаляет сессию темы — необратимо",
-      "objects": ["BT-01"],
+      "objects": [
+        "BT-01"
+      ],
       "checked": "2026-12-03",
-      "source": "docs/telegram-bridge.md"
+      "source": "docs/telegram-bridge.md",
+      "uses": 0,
+      "last_used": null
     },
     {
       "id": "RC-05",
       "title": "Понять, что сломалось",
-      "questions": ["что не работает", "почему сайт не открывается", "статус сервисов"],
+      "questions": [
+        "что не работает",
+        "почему сайт не открывается",
+        "статус сервисов"
+      ],
       "steps": [
-        { "text": "Список сервисов и доступность", "command": "/status" },
-        { "text": "Проблемные мониторы Kuma", "command": "/alerts" },
-        { "text": "Сроки сертификатов", "command": "/certs" },
-        { "text": "Логи конкретного контейнера", "command": "/logs <имя>" }
+        {
+          "text": "Список сервисов и доступность",
+          "command": "/status"
+        },
+        {
+          "text": "Проблемные мониторы Kuma",
+          "command": "/alerts"
+        },
+        {
+          "text": "Сроки сертификатов",
+          "command": "/certs"
+        },
+        {
+          "text": "Логи конкретного контейнера",
+          "command": "/logs <имя>"
+        }
       ],
       "verify": "В Kuma зелёный статус, в /alerts пусто",
       "alternative": "status.offlinenet.io — та же картина в браузере",
-      "objects": ["BT-03", "PR-01"],
+      "objects": [
+        "BT-03",
+        "PR-01"
+      ],
       "checked": "2026-12-03",
-      "source": "docs/telegram-bridge.md"
+      "source": "docs/telegram-bridge.md",
+      "uses": 0,
+      "last_used": null
     },
     {
       "id": "RC-06",
       "title": "Проверить бэкап",
-      "questions": ["бэкап идёт", "когда последний бэкап", "восстановление проверить"],
+      "questions": [
+        "бэкап идёт",
+        "когда последний бэкап",
+        "восстановление проверить"
+      ],
       "steps": [
-        { "text": "Статус бэкапов", "command": "/backup" },
-        { "text": "Ежедневный отчёт в эту тему", "command": "/backup watch" }
+        {
+          "text": "Статус бэкапов",
+          "command": "/backup"
+        },
+        {
+          "text": "Ежедневный отчёт в эту тему",
+          "command": "/backup watch"
+        }
       ],
       "verify": "Последний снапшот сегодняшний, restic check без ошибок",
       "alternative": "docs/backup-checks.md — полный чек-лист, docs/recovery.md — как разворачивать",
-      "objects": ["TM-01", "BK-01"],
+      "objects": [
+        "TM-01",
+        "BK-01"
+      ],
       "checked": "2026-12-03",
-      "source": "docs/backup-checks.md"
+      "source": "docs/backup-checks.md",
+      "uses": 0,
+      "last_used": null
     },
     {
       "id": "RC-07",
       "title": "Выложить бота после слияния",
-      "questions": ["задеплоить бота", "обновить бота", "выкатить код"],
+      "questions": [
+        "задеплоить бота",
+        "обновить бота",
+        "выкатить код"
+      ],
       "steps": [
-        { "text": "Убедиться, что ветка слита в main и версия в package.json совпадает с продом" },
-        { "text": "На сервере, из репозитория", "command": "scripts/deploy-tgbridge.sh" }
+        {
+          "text": "Убедиться, что ветка слита в main и версия в package.json совпадает с продом"
+        },
+        {
+          "text": "На сервере, из репозитория",
+          "command": "scripts/deploy-tgbridge.sh"
+        }
       ],
       "verify": "/status — версия, /containers — контейнер поднялся",
       "alternative": "--skip-smoke — пропустить smoke API, --no-restart — только файлы",
-      "objects": ["ST-05", "BT-01", "TM-01"],
+      "objects": [
+        "ST-05",
+        "BT-01",
+        "TM-01"
+      ],
       "checked": "2026-12-03",
-      "source": "scripts/deploy-tgbridge.sh"
+      "source": "scripts/deploy-tgbridge.sh",
+      "uses": 0,
+      "last_used": null
     },
     {
       "id": "RC-08",
       "title": "Выложить портал",
-      "questions": ["обновить портал", "выложить core", "пересобрать страницы"],
+      "questions": [
+        "обновить портал",
+        "выложить core",
+        "пересобрать страницы"
+      ],
       "steps": [
-        { "text": "На сервере, из репозитория", "command": "scripts/deploy-tgbridge.sh --portal-only" }
+        {
+          "text": "На сервере, из репозитория",
+          "command": "scripts/deploy-tgbridge.sh --portal-only"
+        }
       ],
       "verify": "core.offlinenet.io открывается, в подвале новая версия и время сборки",
       "alternative": "Вручную: python3 docs/portal/build.py, затем install в /opt/stacks/portal/html",
-      "objects": ["ST-10", "PR-01"],
+      "objects": [
+        "ST-10",
+        "PR-01"
+      ],
       "checked": "2026-12-03",
-      "source": "docs/portal/README.md"
+      "source": "docs/portal/README.md",
+      "uses": 0,
+      "last_used": null
     },
     {
       "id": "RC-09",
       "title": "Добавить новый домен",
-      "questions": ["подключить новый домен", "новый поддомен"],
+      "questions": [
+        "подключить новый домен",
+        "новый поддомен"
+      ],
       "steps": [
-        { "text": "A-запись в reg.ru (для stratum.* — в icedns), TTL 3600" },
-        { "text": "Хост в NPM + сертификат Let's Encrypt + Force SSL" },
-        { "text": "Строка DM-… в docs/recon/registry.md и в matrix.md — в том же PR" },
-        { "text": "Монитор в Kuma и строка в docs/inventory.md" }
+        {
+          "text": "A-запись в reg.ru (для stratum.* — в icedns), TTL 3600"
+        },
+        {
+          "text": "Хост в NPM + сертификат Let's Encrypt + Force SSL"
+        },
+        {
+          "text": "Строка DM-… в docs/recon/registry.md и в matrix.md — в том же PR"
+        },
+        {
+          "text": "Монитор в Kuma и строка в docs/inventory.md"
+        }
       ],
       "verify": "curl -I https://имя отвечает; Kuma зелёный; карта и реестр совпадают",
       "alternative": "Без шагов 2–3 имя попадёт в «резерв без маршрута» — как 12 в docs/dns-map.md",
-      "objects": ["DM-01", "CR-01"],
+      "objects": [
+        "DM-01",
+        "CR-01"
+      ],
       "checked": "2026-12-03",
-      "source": "docs/dns-map.md"
+      "source": "docs/dns-map.md",
+      "uses": 0,
+      "last_used": null
     },
     {
       "id": "RC-10",
       "title": "Достать файл из бэкапа",
-      "questions": ["восстановить файл", "достать из restic", "откатить конфиг"],
+      "questions": [
+        "восстановить файл",
+        "достать из restic",
+        "откатить конфиг"
+      ],
       "steps": [
-        { "text": "Посмотреть снапшоты", "command": "sudo env RESTIC_REPOSITORY=/opt/backups/restic RESTIC_PASSWORD_FILE=/root/.restic-pass restic snapshots --last 3" },
-        { "text": "Достать файл в /tmp", "command": "sudo env RESTIC_REPOSITORY=/opt/backups/restic RESTIC_PASSWORD_FILE=/root/.restic-pass restic dump latest /opt/stacks/counter/data/counter.db > /tmp/counter.db" },
-        { "text": "Сравнить и скопировать на место, затем рестарт контейнера" }
+        {
+          "text": "Посмотреть снапшоты",
+          "command": "sudo env RESTIC_REPOSITORY=/opt/backups/restic RESTIC_PASSWORD_FILE=/root/.restic-pass restic snapshots --last 3"
+        },
+        {
+          "text": "Достать файл в /tmp",
+          "command": "sudo env RESTIC_REPOSITORY=/opt/backups/restic RESTIC_PASSWORD_FILE=/root/.restic-pass restic dump latest /opt/stacks/counter/data/counter.db > /tmp/counter.db"
+        },
+        {
+          "text": "Сравнить и скопировать на место, затем рестарт контейнера"
+        }
       ],
       "verify": "Файл на месте, контейнер healthy, данные открываются",
       "alternative": "restic restore latest --target /tmp/restore — если нужно много файлов",
-      "objects": ["TM-01", "BK-01", "DT-02"],
+      "objects": [
+        "TM-01",
+        "BK-01",
+        "DT-02"
+      ],
       "checked": "2026-12-03",
-      "source": "docs/runbook.md"
+      "source": "docs/runbook.md",
+      "uses": 0,
+      "last_used": null
     }
   ]
 }
