@@ -22,6 +22,16 @@
 </section>
 
 <section>
+  <h2>Вход в DSH</h2>
+  <ul>
+    <li>Только по ссылке с токеном<span class="s">без него agents.offlinenet.io отдаёт 401 «dsh web authentication required»</span></li>
+    <li>Ссылку печатает сам агент<span class="s">при старте: https://agents.offlinenet.io/?token=…</span></li>
+    <li>Где взять готовую<span class="s">Dozzle → стек dsh, строка «dsh web: …?token=»; в контейнере — файл /root/.dsh/web-token и лог /root/.dsh/web.log</span></li>
+    <li>Ссылка не публикуется<span class="s">кто её получил — тот вошёл; в чат и git токен не копируем</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>Яндекс 360</h2>
   <ul>
     <li><a href="https://mail.yandex.ru">Почта</a><span class="s">stratum@</span></li>
