@@ -12,8 +12,12 @@ const { state } = require('./store');
 function roleOf(userId) {
   const id = String(userId || '');
   if (!id) return null;
+  const configured = USER_ROLES.get(id);
+  // Владельца из настроек не понижает state.roles: иначе /role <свой id> viewer
+  // отнимает доступ у самого владельца — так и случилось 2026-12-05.
+  if (configured === 'owner') return 'owner';
   if (state && state.roles && state.roles[id]) return state.roles[id];
-  return USER_ROLES.get(id) || null;
+  return configured || null;
 }
 
 module.exports = { roleOf };

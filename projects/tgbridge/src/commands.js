@@ -514,6 +514,11 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     state.roles = state.roles || {};
     if (what === 'off') { delete state.roles[uid]; save(); return send(chatId, threadId, `Убрал роль у ${uid}`, true); }
     if (what !== 'owner' && what !== 'viewer') return send(chatId, threadId, 'Роль: owner или viewer.', true);
+    // Владельца из настроек не понижаем: roleOf всё равно вернёт owner (инцидент 05.12),
+    // а сообщение «роль выдана» вводило бы в заблуждение.
+    if (what !== 'owner' && USER_ROLES.get(uid) === 'owner') {
+      return send(chatId, threadId, 'Этот id — владелец из настроек (ALLOWED_USERS): понизить его нельзя, иначе доступ потеряется. Если владелец другой — уберите id из настроек.', true);
+    }
     state.roles[uid] = what;
     save();
     return send(chatId, threadId, `Роль ${what} выдана пользователю ${uid}.`, true);
