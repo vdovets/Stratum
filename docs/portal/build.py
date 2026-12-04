@@ -30,8 +30,10 @@ DNS_MAP = os.path.join(REPO, 'docs', 'dns-map.md')
 RECOVERY = os.path.join(REPO, 'docs', 'recovery.md')
 PAYMENTS = os.path.join(REPO, 'docs', 'payments.json')
 RECIPES = os.path.join(REPO, 'docs', 'recipes.json')
+DSH_DOC = os.path.join(ROOT, 'dsh.md')
+MODELS_DOC = os.path.join(ROOT, 'models.md')
 
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 
 
 def build_info():
@@ -60,6 +62,8 @@ PAGES = [
     ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-03'),
     ('guide.html', 'инструкция бота', 'Бот', 'docs/portal/guide.md', '2026-12-03'),
     ('code.html', 'код бота', 'Бот', 'projects/tgbridge/src/', '2026-12-03'),
+    ('dsh.html', 'возможности агента', 'DSH', 'docs/portal/dsh.md', '2026-12-04'),
+    ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
     ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-03'),
     ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
     ('server-tests.html', 'тесты сервера', 'Тесты', 'docs/server-test-plan.md', '2026-12-03'),
@@ -210,6 +214,7 @@ NAV_TREE = [
     ('Панель', [('index.html', 'панель'), ('sitemap.html', 'карта портала')]),
     ('Бот', [('bot.html', 'команды бота'), ('guide.html', 'инструкция бота'),
              ('code.html', 'код бота')]),
+    ('DSH', [('dsh.html', 'возможности агента'), ('models.html', 'ИИ-модели')]),
     ('Тесты', [('recon.html', 'сверка'), ('map.html', 'карта бота'),
                ('server-tests.html', 'тесты сервера'),
                ('security-tests.html', 'тесты безопасности'),
@@ -386,7 +391,9 @@ Portainer, агент с веб-интерфейсом и Telegram-ботом, �
     return shell('Инфраструктура', 'схема: интернет, сервисы, агент, данные', body, 'infra.html')
 
 
-def meta(source, checked='2026-12-03'):
+def meta(source, checked=None):
+    if checked is None:
+        checked = next((p[4] for p in PAGES if p[3] == source), '2026-12-03')
     return (f'<p class=meta>источник: <code>{html.escape(source)}</code>'
             f' · сверено {checked} · сборка {BUILD["at"]}</p>')
 
@@ -419,6 +426,24 @@ def page_recovery():
     return shell('Восстановление', 'авария · шаги · бэкапы', body, 'recovery.html')
 
 
+def page_md(path, title, subtitle, active, lead):
+    text = re.sub(r'^#\s+.*\n', '', open(path, encoding='utf-8').read(), count=1)
+    body_html, _ = md.render(text)
+    body = (f'<p class=lead>{lead}</p>' + meta(os.path.relpath(path, REPO))
+            + '<div class=guide>' + body_html + '</div>')
+    return shell(title, subtitle, body, active)
+
+
+def page_dsh():
+    return page_md(DSH_DOC, 'DSH', 'агент · инструменты, плагины, сценарии', 'dsh.html',
+                   'Что умеет агент, что можно попросить и где границы. Проверено на 0.2.2-rc.5.')
+
+
+def page_models():
+    return page_md(MODELS_DOC, 'ИИ-модели', 'модели · задачи, формулировки, контекст', 'models.html',
+                   'Какая модель под какую задачу, как формулировать и где границы. Цены — только в панелях провайдеров.')
+
+
 def page_payments():
     data = json.load(open(PAYMENTS, encoding='utf-8'))
     rows = []
@@ -428,7 +453,9 @@ def page_payments():
         auto = 'да' if s.get('auto') else 'нет'
         rows.append(f'<tr><td><a href="{html.escape(s["url"])}">{html.escape(s["name"])}</a>'
                     f'<span class=k>{html.escape(s["ex"])}</span></td>'
-                    f'<td class=d>{html.escape(s["what"])}</td>'
+                    f'<td class=d>{html.escape(s["what"])}'
+                    + (f'<span class=k>оплата: {html.escape(s["method"])}</span>' if s.get('method') else '')
+                    + '</td>'
                     f'<td class=d>{html.escape(s["period"])}</td>'
                     f'<td class=d>{amount}</td><td class=d>{charge}</td>'
                     f'<td class=d>{auto}</td><td class=d>{html.escape(s["risk"])}</td></tr>')
@@ -639,6 +666,8 @@ def main():
     open(os.path.join(OUT, 'recovery.html'), 'w', encoding='utf-8').write(page_recovery())
     open(os.path.join(OUT, 'payments.html'), 'w', encoding='utf-8').write(page_payments())
     open(os.path.join(OUT, 'recipes.html'), 'w', encoding='utf-8').write(page_recipes())
+    open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
+    open(os.path.join(OUT, 'models.html'), 'w', encoding='utf-8').write(page_models())
     open(os.path.join(OUT, 'sitemap.html'), 'w', encoding='utf-8').write(page_sitemap())
     open(os.path.join(OUT, 'incidents.html'), 'w', encoding='utf-8').write(page_incidents())
     plan = journal_tests.read_json(journal_tests.PLAN, {'groups': []})

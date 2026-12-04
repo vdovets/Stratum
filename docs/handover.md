@@ -100,7 +100,7 @@
 - Telegram-канал `@stratum_ai`, бот админ.
 - GitHub `vdovets/Stratum` (deploy key на сервере).
 - Портал `core.offlinenet.io`: `docs/portal/`, сборка — `docs/portal/build.py`.
-  Версия 1.0.0, 18 страниц; источники и свежесть — `/sitemap.html`,
+  Версия 1.1.0, 20 страниц; источники и свежесть — `/sitemap.html`,
   история — `docs/portal/CHANGELOG.md`, выкладки — `docs/portal/README.md`.
 
 ## Что осталось

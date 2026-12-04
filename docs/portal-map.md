@@ -73,6 +73,8 @@
 | `/payments.html` | продления и напоминания (из `docs/payments.json`) |
 | `/recovery.html` | восстановление сервера и бэкапов (из `docs/recovery.md`) |
 | `/recipes.html` | рецепты частых задач для `/ask` (из `docs/recipes.json`) |
+| `/dsh.html` | возможности агента: инструменты, плагины, «что попробовать» (из `docs/portal/dsh.md`) |
+| `/models.html` | ИИ-модели: под задачу, формулировки, контекст (из `docs/portal/models.md`) |
 | `/sitemap.html` | карта портала: страницы, источники, свежесть, версия |
 | `/journal-tests.html` | полигон журнала: план J-01…, прогресс, браузерные проверки (из `journal/test-plan.json` и `journal/test-status.json`) |
 | `/journal-findings.html` | что нашли и исправили (из `journal/test-findings.json`) |

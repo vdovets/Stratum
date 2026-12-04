@@ -88,6 +88,8 @@
 | `/recovery.html` | `docs/recovery.md` |
 | `/recipes.html` | `docs/recipes.json` |
 | `/sitemap.html` | `PAGES` в `build.py` |
+| `/dsh.html` | `docs/portal/dsh.md` |
+| `/models.html` | `docs/portal/models.md` |
 
 Новая страница = строка в `PAGES` + `PR-…` в `docs/recon/registry.md` + строка
 в `docs/portal-map.md` в том же PR.

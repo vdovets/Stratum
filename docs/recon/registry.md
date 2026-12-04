@@ -124,6 +124,8 @@
 | PR-16 | `/recovery.html` | восстановление | ✅ |
 | PR-17 | `/sitemap.html` | карта портала и версия | ✅ |
 | PR-18 | `/recipes.html` | рецепты для /ask | ✅ |
+| PR-19 | `/dsh.html` | возможности агента | ✅ |
+| PR-20 | `/models.html` | ИИ-модели | ✅ |
 
 ## Документы
 
@@ -141,6 +143,8 @@
 | DC-10 | `payments.md` + `payments.json` | продления | ✅ 8 обязательств, даты ждут владельца |
 | DC-11 | `recovery.md` | восстановление | ✅ шаги, restic, RTO |
 | DC-12 | `recipes.json` | рецепты /ask | ✅ RC-01…RC-10 |
+| DC-13 | `portal/dsh.md` | страница DSH | ✅ |
+| DC-14 | `portal/models.md` | страница моделей | ✅ |
 
 ## Внешние сервисы
 

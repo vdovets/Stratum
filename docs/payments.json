@@ -1,10 +1,14 @@
 {
   "updated": "2026-12-03",
-  "note": "Даты и суммы ждут владельца: он присылает ссылки на тарифы, агент заполняет next_charge и amount.",
+  "note": "Публичные цены: .is — €83.90/год (прайс Orangewebsite, 2026-12-04). .com и .io — уточнить в панелях.",
   "topic": {
     "name": "Оплаты Сервисов",
     "id": null,
-    "notify_days": [14, 3, 0],
+    "notify_days": [
+      14,
+      3,
+      0
+    ],
     "on_due_without_paid": "алерт в тему «Алерты»"
   },
   "services": [
@@ -18,7 +22,8 @@
       "next_charge": null,
       "auto": true,
       "url": "https://hostkey.ru",
-      "risk": "сервер выключат — встанет весь контур"
+      "risk": "сервер выключат — встанет весь контур",
+      "method": "карта"
     },
     {
       "ex": "EX-03",
@@ -30,7 +35,8 @@
       "next_charge": null,
       "auto": true,
       "url": "https://www.reg.ru",
-      "risk": "домен отвалится, вместе с ним все 11 сервисов"
+      "risk": "домен отвалится, вместе с ним все 11 сервисов",
+      "method": "карта"
     },
     {
       "ex": "EX-03",
@@ -42,19 +48,22 @@
       "next_charge": null,
       "auto": true,
       "url": "https://www.reg.ru",
-      "risk": "почта и журнал лягут, сервер продолжит жить"
+      "risk": "почта и журнал лягут, сервер продолжит жить",
+      "method": "карта"
     },
     {
       "ex": "EX-07",
       "name": "Orangewebsite — stratum.is",
       "what": "парадный домен",
       "period": "год",
-      "amount": null,
-      "currency": "USD",
+      "amount": 83.9,
+      "currency": "EUR",
       "next_charge": null,
       "auto": false,
       "url": "https://www.orangewebsite.com",
-      "risk": "потеря парадного адреса и почты на нём"
+      "risk": "потеря парадного адреса и почты на нём",
+      "method": "карта",
+      "price_source": "https://secure.orangewebsite.com/cart.php?a=add&domain=register"
     },
     {
       "ex": "EX-07",
@@ -66,7 +75,8 @@
       "next_charge": null,
       "auto": false,
       "url": "https://www.orangewebsite.com",
-      "risk": "низкий: заглушка"
+      "risk": "низкий: заглушка",
+      "method": "карта"
     },
     {
       "ex": "EX-07",
@@ -78,7 +88,8 @@
       "next_charge": null,
       "auto": false,
       "url": "https://www.orangewebsite.com",
-      "risk": "низкий: заглушка"
+      "risk": "низкий: заглушка",
+      "method": "карта"
     },
     {
       "ex": "EX-01",
@@ -90,7 +101,8 @@
       "next_charge": null,
       "auto": true,
       "url": "https://admin.yandex.ru",
-      "risk": "почта, алерты и офсайт-бэкап одновременно"
+      "risk": "почта, алерты и офсайт-бэкап одновременно",
+      "method": "карта"
     },
     {
       "ex": "EX-05",
@@ -102,7 +114,8 @@
       "next_charge": null,
       "auto": false,
       "url": "https://platform.deepseek.com",
-      "risk": "агент останется без модели"
+      "risk": "агент останется без модели",
+      "method": "Сбер → QR Alipay"
     }
   ]
 }

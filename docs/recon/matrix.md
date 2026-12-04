@@ -114,6 +114,8 @@
 | PR-16 `/recovery.html` | ✅ | ✅ | ✅ |
 | PR-17 `/sitemap.html` | ✅ | ✅ | ✅ |
 | PR-18 `/recipes.html` | ✅ | ✅ | ✅ |
+| PR-19 `/dsh.html` | ✅ | ✅ | ✅ |
+| PR-20 `/models.html` | ✅ | ✅ | ✅ |
 
 ## Документы
 
@@ -131,6 +133,8 @@
 | DC-10 `payments.md` + `payments.json` | ✅ | 8 обязательств, даты ждут владельца |
 | DC-11 `recovery.md` | ✅ | шаги и restic |
 | DC-12 `recipes.json` | ✅ | 10 рецептов RC-01…RC-10 |
+| DC-13 `portal/dsh.md` | ✅ | возможности агента |
+| DC-14 `portal/models.md` | ✅ | модели без цен |
 
 ## Внешние сервисы
 
