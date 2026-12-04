@@ -236,3 +236,29 @@ dsh plugin --profile web remove dsh-deeplink      # и/или другие па�
 План: аудит `npm-safe-forDSH` и `dsh-sentinel-scanner`; при удачном выборе — установка
 и проверка на настоящем пакете. Пока правило простое: ни один плагин не ставится
 без чтения исходников (наш чек-лист в AGENTS.md).
+
+## Свой статический аудит: `scripts/plugin-audit.mjs`
+
+Внешние сканеры (`dshscan`, `dsh-sentinel-scanner`, `npm-safe-forDSH`,
+`dsh-whale-tank`) в npm не опубликованы — по нашему правилу их не ставим,
+идеи забрали в свой скрипт:
+
+```sh
+node scripts/plugin-audit.mjs dsh-deeplink           # npm-пакет
+node scripts/plugin-audit.mjs https://github.com/...  # git-репозиторий
+node scripts/plugin-audit.mjs --dir /tmp/audit/sm     # локальный каталог
+```
+
+Что делает: скачивает tarball в `/tmp`, читает `package.json` (install-скрипты,
+зависимости, `dsh.bundle`) и исходники; ищет запуск процессов, динамический код,
+сеть, чтение секретов и домашних путей, запись файлов, base64; считает вердикт
+`LOW / REVIEW / HIGH` и печатает примеры `файл:строка`. Ничего не устанавливает
+и не исполняет.
+
+Границы: только статика. Динамику (что пакет делает в рантайме) и «доверенность»
+репозитория скрипт не видит — поэтому после него всё равно читаются ключевые
+файлы руками, а после установки проверяются веб и бот.
+
+Пример (2026-12-04): `dsh-deeplink` — LOW; `dsh-better-edit` — REVIEW (file
+writes, homedir; `prepare` только для git, из npm не запускается);
+`dsh-session-manager` — REVIEW (сеть к npm-реестру, запись аннотаций).
