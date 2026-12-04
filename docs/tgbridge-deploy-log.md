@@ -3,6 +3,34 @@
 Короткие записи: что задеплоено, где бэкапы, чем проверить, как откатить.
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
+## 2026-12-04 — 1.7.1: 429-ретрай зеркала, тихая сверка, контекст в /usage, /vet
+
+- Ветки: `fix/tgbridge-mirror-429` (#61), `fix/tgbridge-reconcile-noise` (#62),
+  `feat/tgbridge-usage-context` (#63), `feat/tgbridge-vet` (#64), релиз
+  `chore/tgbridge-1.7.1` (#65). Тег `tgbridge-v1.7.1`.
+- Что поменялось: зеркало повторяет доставку при 429 (`retry_after`, до 2 раз);
+  `reconcile` повторяет `editForumTopic` один раз на сетевой сбой, пишет одну
+  строку `warn` раз в 30 минут и проверяет живость темы раз в 30 минут;
+  `/usage` показывает занятость контекста (окно официальных моделей — 1 048 576);
+  `/vet <пакет>` ставит агенту задачу прогнать `plugin_vet` (только чтение).
+  Меню — 55 команд.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-04 20:46 UTC; бэкап
+  `app.bak-20261204-204625` (в нём **1.7.0**); состояние не менялось.
+- Проверки: `/health` → `ok:true`, `version 1.7.1`, `active 0`, `queued 0`;
+  в логе `bot: меню команд установлено ( 55 шт )`; портал собран (454 КБ, 55 команд).
+- Откат: `app.bak-20261204-204625` поверх `app` + Portainer → `tgbridge` → Restart.
+
+## 2026-12-04 — 1.7.0: кнопки «🔗» в /sessions
+
+- PR #60, тег `tgbridge-v1.7.0`. `/sessions` получил нумерацию строк и кнопки
+  «🔗 N» со ссылкой `https://agents.offlinenet.io/?session=<id>` (плагин
+  `dsh-deeplink`). Меню — 54 команды.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-04 20:36 UTC; бэкап
+  `app.bak-20261204-203620` (в нём **1.6.6**).
+- Проверки: `/health` → `version 1.7.0`; портал собран; поведение проверено
+  владельцем в теме General.
+- Откат: `app.bak-20261204-203620` + Restart.
+
 ## 2026-12-03 — 1.6.6: /alerts_topic и защита служебных тем
 
 - Коммиты: `2d72b51` (feat(bot): alerts topic command and protected service topics),
