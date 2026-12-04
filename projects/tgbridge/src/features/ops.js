@@ -8,6 +8,7 @@
 const fs = require('fs');
 const { execSync } = require('child_process');
 const { getApi } = require('../dsh/client');
+const { contextLine } = require('../lib/context');
 const { PORTAINER, PT_ENDPOINT, TLS_HOSTS, PORTAINER_TOKEN_FILE, WORKDIR, OPS_URL, OPS_TOKEN } = require('../config');
 
 
@@ -83,14 +84,24 @@ async function usageText(sessionId) {
   const u = v.tokenUsage || {};
   const sel = (v.modelSelection && (v.modelSelection.next || v.modelSelection.lastUsed)) || null;
   const fmt = (n) => Number(n || 0).toLocaleString('ru-RU');
-  return [
+  const lines = [
     `📈 Сессия «${v.title || 'без названия'}»`,
     `модель: ${sel ? sel.provider + '/' + sel.model : '—'} · пресет: ${v.agentPreset || '—'}`,
     `вход без кэша: ${fmt(u.uncachedInputTokens)}`,
     `вход из кэша: ${fmt(u.cacheReadTokens)} · записано в кэш: ${fmt(u.cacheWriteTokens)}`,
     `выход: ${fmt(u.outputTokens)}`,
     `итого токенов: ${fmt((u.uncachedInputTokens || 0) + (u.cacheReadTokens || 0) + (u.outputTokens || 0))}`,
-  ].join('\n');
+  ];
+  // Процент контекста — из usage последнего assistant/message; сбой журнала не ломает /usage.
+  try {
+    const page = await api.events({ address: api.address(sessionId), maxMessages: 12 });
+    const last = (page.records || [])
+      .filter((r) => r.type === 'event' && r.event && r.event.type === 'assistant/message' && r.event.data && r.event.data.usage)
+      .pop();
+    const line = last ? contextLine(last.event.data.usage, sel && sel.model) : null;
+    if (line) lines.push(line);
+  } catch (e) { /* журнал недоступен — просто без строки контекста */ }
+  return lines.join('\n');
 }
 
 async function goalText(sessionId) {
