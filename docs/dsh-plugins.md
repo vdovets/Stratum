@@ -285,3 +285,20 @@ writes, homedir; `prepare` только для git, из npm не запуска
 как `0.0.1-rc.1`/`0.0.1-rc.5` (август) — версий под наш `0.2.2-rc.5` нет, а без
 language server (`typescript-language-server`, в контейнере отсутствует) инструмент
 бесполезен. В контур не ставим до появления релиза под rc.5.
+
+## Установлено 2026-12-04: разбор подтверждений
+
+| Пакет | Версия | Вердикт | Что проверили |
+|---|---|---|---|
+| `@stratum/approval-explain` | 0.1.0 | ✅ наш код | клиентский слой: только `React.createElement` и стили, нет сети, `eval`, `child_process`, записи на диск; host-половина — пустой `apply`; патч вставляет одну строку |
+
+Свой плагин, аудит по правилу выше не требовался: код написан в этом репозитории
+(`infra/approval-explain`, ветка `feat/approval-explain`), читается целиком.
+
+Установка: `plugin_manager install_bundle <путь>/infra/approval-explain` →
+`application: applied`, строка `include:approval-explain` активна. До мержа ветки
+в `main` профиль ссылается на путь в `.worktrees/approval-explain`; после мержа
+переустановить из `/workspace/infra/approval-explain`.
+
+Откат: `plugin_manager remove_bundle @stratum/approval-explain` — окно
+подтверждения вернётся к штатному виду. Подробности — `docs/control-and-safety.md`.
