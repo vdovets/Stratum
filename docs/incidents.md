@@ -100,6 +100,16 @@ single-слот, что и встроенный `@deepseek-ai/dsh-client-ui-chat
 `feat/approval-explain` — закоммитить правку и добавить тест слота, чтобы конфликт
 не вернулся.
 
+Уточнение 2026-12-05 (сессия прогона тестов): живой страницу ломал не
+`@stratum/approval-explain`, а установленный `@stratum/control`
+(`link:/workspace/infra/dsh-control`, строка `@stratum/control` в профиле `web`);
+в его `client.js` регистрация шла без `priority`, то есть с `0`. Правка
+`priority: -1` закоммичена веткой `fix/control-slot-priority` вместе с тестом
+`infra/dsh-control/test/slot-priority.test.mjs` и записью в `docs/dsh-plugins.md`.
+Проверка без браузера: бандл, который отдаётся странице
+(`/plugins/??@stratum/control/client.js&rev=…`), содержит `priority: -1`;
+встроенный `ui-chat` регистрирует тот же слот с `0` — приоритеты разные, конфликта нет.
+
 ## Что делать при новом инциденте
 
 1. **Остановить кровь.** Откатить деплой, снять доступ, выключить сервис — что

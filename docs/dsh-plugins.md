@@ -302,3 +302,26 @@ language server (`typescript-language-server`, в контейнере отсу�
 
 Откат: `plugin_manager remove_bundle @stratum/approval-explain` — окно
 подтверждения вернётся к штатному виду. Подробности — `docs/control-and-safety.md`.
+
+## Установлено 2026-12-04: контроль и прозрачность (`@stratum/control`)
+
+| Пакет | Версия | Вердикт | Что проверили |
+|---|---|---|---|
+| `@stratum/control` | 0.1.0 | ✅ наш код, REVIEW по слоту | клиентская половина: только `React.createElement` и стили, нет сети, `eval`, `child_process`; host-половина пишет только в `docs/audit/`; занимает single-слот `conversation.approval.detail` **с `priority: -1`** — иначе конфликт с встроенным `ui-chat` (приоритет `0`) роняет boot веба |
+
+Профиль `web` ссылается на `link:/workspace/infra/dsh-control` (строка
+`@stratum/control` в `bundles`), поэтому правка в `/workspace/infra/dsh-control/client.js`
+применяется к живой странице без пересборки — HMR перечитывает файл.
+
+Почему `-1`: слот `single`, а `SlotCore.register()` считает приоритет как
+`options.priority ?? 0`. Два одинаковых приоритета — ошибка
+`single slot "conversation.approval.detail" already has a registration at priority 0`,
+и страница показывает «Failed to load plugins» (инцидент 05.12 — `docs/incidents.md`).
+
+Проверка: `cd infra/dsh-control && npm test` — тест `test/slot-priority.test.mjs`
+требует число `priority < 0`, падает на старом коде и проходит на новом.
+
+Откат: `plugin_manager remove_bundle @stratum/control` — окно подтверждения
+вернётся к штатному виду.
+
+Где видно: `docs/control-and-safety.md`, `infra/dsh-control/docs/DETAIL.md`.
