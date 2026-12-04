@@ -50,91 +50,104 @@
     {
       "id": "J-01",
       "title": "Главная RU",
-      "status": "open",
+      "status": "fixed",
       "expected": "200, text/html, заголовок журнала",
       "got": "HTTP 0",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     },
     {
       "id": "J-02",
       "title": "Главная EN",
-      "status": "open",
+      "status": "fixed",
       "expected": "200, text/html, Stratum Journal",
       "got": "HTTP 0",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     },
     {
       "id": "J-09",
       "title": "Заголовок и описание",
-      "status": "open",
+      "status": "fixed",
       "expected": "непустые title и meta description",
       "got": "",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     },
     {
       "id": "J-10",
       "title": "Canonical и OG",
-      "status": "open",
+      "status": "fixed",
       "expected": "canonical, og:title, og:description, og:url",
       "got": "",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     },
     {
       "id": "J-11",
       "title": "Hreflang и язык",
-      "status": "open",
+      "status": "fixed",
       "expected": "hreflang ru/en/x-default; html lang",
       "got": "hreflang + lang",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     },
     {
       "id": "J-19",
       "title": "EN-лента",
-      "status": "open",
+      "status": "fixed",
       "expected": "7 постов, непустые заголовки",
       "got": "0 постов",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "note": "11 постов",
+      "ts": "2026-12-04T09:00:30Z",
+      "fixed": "2026-12-04T09:01:35Z"
     },
     {
       "id": "J-20",
       "title": "Язык данных календаря",
-      "status": "open",
+      "status": "fixed",
       "expected": "lang=en на /en/, 12 месяцев",
       "got": "нет JSON",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     },
     {
       "id": "J-46",
       "title": "Виджет статуса на страницах",
-      "status": "open",
+      "status": "fixed",
       "expected": "виджет есть на обоих языках, значения совпадают со снимком",
       "got": "RU «», ожидание «16/16»",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     },
     {
       "id": "J-73",
       "title": "Меню: четыре блока и подписка",
-      "status": "open",
+      "status": "fixed",
       "expected": "4 блока в порядке «о проекте → навигация → связь → карта», кнопка подписки",
       "got": "блоков 0, порядок false, кнопка в меню false, на дайджесте true",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     },
     {
       "id": "J-60",
       "title": "OG и twitter в head",
-      "status": "open",
+      "status": "fixed",
       "expected": "og:image абсолютный с ?v=, 1200×630, twitter:card=summary_large_image, URL 200",
       "got": "og:image https://offlinenet.tech/og/ru/2026-12-02-project-day.png?v=0c69a8c3, twitter false, размеры true, url 200",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     },
     {
       "id": "J-26",
       "title": "HTTPS и HSTS",
-      "status": "open",
+      "status": "fixed",
       "expected": "200 и strict-transport-security",
       "got": "HSTS нет",
-      "found": "2026-12-03T22:00:08Z"
+      "found": "2026-12-03T22:00:08Z",
+      "fixed": "2026-12-04T09:00:30Z"
     }
   ],
-  "updated": "2026-12-03T22:00:08Z"
+  "updated": "2026-12-04T09:02:30Z"
 }
