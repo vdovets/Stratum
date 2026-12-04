@@ -35,6 +35,34 @@
 |---|---|---|
 | `dir` | `/workspace/docs/audit` | куда писать JSONL |
 | `maxLiveSubagents` | `3` | бюджет живых субагентов (пока только для аудита) |
+## Слоты и приоритеты (`conversation.approval.detail`)
+
+Клиентская половина регистрируется в слот `conversation.approval.detail`
+с `priority: -1` (файл `client.js`, функция `apply`). Это не украшение, а условие
+работы веба:
+
+| Кто | Приоритет | Что рендерится |
+|---|---|---|
+| `@deepseek-ai/dsh-client-ui-chat` (`ApprovalCommand`) | `0` (не задаёт → `options.priority ?? 0`) | если наших нет |
+| `@stratum/control` (`control-explain`) | `-1` | наш разбор |
+
+Слот `single`: в `SlotCore.register()` два одинаковых приоритета — ошибка
+`single slot "conversation.approval.detail" already has a registration at priority 0`,
+и падение обязательного клиентского плагина ломает весь boot (страница показывает
+«Failed to load plugins»). Меньший приоритет заменяет встроенный — поэтому наш разбор
+заменяет штатную строку команды, а не дописывается к ней (команда видна в свёрнутом
+JSON аргументов).
+
+Регрессия ловится тестом: `node --test infra/dsh-control/test/*.test.mjs`
+(проверяет, что `priority` — число и меньше 0, и что слот запрошен через `inject`).
+
+### Инцидент 2026-12-05 и чем закончился
+
+Веб `agents.offlinenet.io` не грузился: плагин регистрировал слот без `priority`,
+то есть с `0`, как встроенный. Живая правка `priority: -1` была подтверждена в
+собранном бандзе, отдаваемом браузеру (`/plugins/??@stratum/control/client.js&rev=…`
+содержит `priority: -1`); запись — `docs/incidents.md`. Проверка руками: перезагрузить
+страницу и убедиться, что нет экрана «Failed to load plugins».
 
 ## Откат
 

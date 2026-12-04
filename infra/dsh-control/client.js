@@ -405,7 +405,10 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.slots.inject('conversation.approval.detail', () =>
           ctx.slots.register(
-            { name: 'conversation.approval.detail', id: 'control-explain' },
+            // priority -1: слот single, встроенный ui-chat держит его с приоритетом 0
+            // (в `register()` это `options.priority ?? 0`), а два равных приоритета роняют boot веба.
+            // Меньший приоритет заменяет встроенный — наш разбор и должен его заменить.
+            { name: 'conversation.approval.detail', id: 'control-explain', priority: -1 },
             ApprovalExplain,
           ),
         )
