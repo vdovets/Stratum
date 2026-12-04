@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `/help` перечисляет все 55 команд реестра: добавились `/retitle`, `/history`, `/delete`, `/cleanup`, `/publish`, `/reconcile`, `/sync_auto`, `/help`, `/menu`, `/id`, `/users`, `/role`, `/link`. Новый тест проверяет соответствие `BOT_COMMANDS` и текста справки.
+
 ## [1.7.2] — 2026-12-04
 
 ### Fixed
