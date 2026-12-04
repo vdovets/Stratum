@@ -1,0 +1,122 @@
+{
+  "updated": "2026-12-03",
+  "note": "Публичные цены на 2026-12-04: .is — €83.90/год (Orangewebsite), Хост-0 — 5 038 ₽/год (reg.ru). .com и .io — уточнить в панелях.",
+  "topic": {
+    "name": "Оплаты Сервисов",
+    "id": null,
+    "notify_days": [
+      14,
+      3,
+      0
+    ],
+    "on_due_without_paid": "алерт в тему «Алерты»"
+  },
+  "services": [
+    {
+      "ex": "EX-04",
+      "name": "Hostkey",
+      "what": "VPS 6 vCore / 12 ГБ / 160 ГБ, снапшоты",
+      "period": "месяц",
+      "amount": null,
+      "currency": "RUB",
+      "next_charge": null,
+      "auto": true,
+      "url": "https://hostkey.ru",
+      "risk": "сервер выключат — встанет весь контур",
+      "method": "карта"
+    },
+    {
+      "ex": "EX-03",
+      "name": "reg.ru — домен offlinenet.io",
+      "what": "домен + DNS-зона",
+      "period": "год",
+      "amount": null,
+      "currency": "RUB",
+      "next_charge": null,
+      "auto": true,
+      "url": "https://www.reg.ru",
+      "risk": "домен отвалится, вместе с ним все 11 сервисов",
+      "method": "карта"
+    },
+    {
+      "ex": "EX-03",
+      "name": "reg.ru — хостинг",
+      "what": "корень offlinenet.io, почта alert@/security@, FTP журнала",
+      "period": "год",
+      "amount": 5038,
+      "currency": "RUB",
+      "next_charge": null,
+      "auto": true,
+      "url": "https://www.reg.ru",
+      "risk": "почта и журнал лягут, сервер продолжит жить",
+      "method": "карта",
+      "price_source": "https://www.reg.ru/hosting/"
+    },
+    {
+      "ex": "EX-07",
+      "name": "Orangewebsite — stratum.is",
+      "what": "парадный домен",
+      "period": "год",
+      "amount": 83.9,
+      "currency": "EUR",
+      "next_charge": null,
+      "auto": false,
+      "url": "https://www.orangewebsite.com",
+      "risk": "потеря парадного адреса и почты на нём",
+      "method": "карта",
+      "price_source": "https://secure.orangewebsite.com/cart.php?a=add&domain=register"
+    },
+    {
+      "ex": "EX-07",
+      "name": "Orangewebsite — stratumuniverse.com",
+      "what": "домен-заглушка",
+      "period": "год",
+      "amount": null,
+      "currency": "USD",
+      "next_charge": null,
+      "auto": false,
+      "url": "https://www.orangewebsite.com",
+      "risk": "низкий: заглушка",
+      "method": "карта"
+    },
+    {
+      "ex": "EX-07",
+      "name": "Orangewebsite — stratumworld.com",
+      "what": "домен-заглушка",
+      "period": "год",
+      "amount": null,
+      "currency": "USD",
+      "next_charge": null,
+      "auto": false,
+      "url": "https://www.orangewebsite.com",
+      "risk": "низкий: заглушка",
+      "method": "карта"
+    },
+    {
+      "ex": "EX-01",
+      "name": "Яндекс 360",
+      "what": "почта stratum@stratum.is, Диск (бэкапы), Календарь, Телемост",
+      "period": "месяц",
+      "amount": null,
+      "currency": "RUB",
+      "next_charge": null,
+      "auto": true,
+      "url": "https://admin.yandex.ru",
+      "risk": "почта, алерты и офсайт-бэкап одновременно",
+      "method": "карта"
+    },
+    {
+      "ex": "EX-05",
+      "name": "DeepSeek Platform",
+      "what": "API моделей агента",
+      "period": "по мере расхода",
+      "amount": null,
+      "currency": "USD",
+      "next_charge": null,
+      "auto": false,
+      "url": "https://platform.deepseek.com",
+      "risk": "агент останется без модели",
+      "method": "Сбер → QR Alipay"
+    }
+  ]
+}

@@ -65,13 +65,21 @@
 | `/security-tests.html` | тесты безопасности: чек-лист L5, прогресс (из `docs/security-test-plan.md` и `docs/portal/security-status.json`) |
 | `/guide.html` | инструкция-лонгрид: сценарии, кнопки, команды, нюансы, глоссарий (генерируется из `docs/portal/guide.md`) |
 | `/code.html` | код бота по файлам: шапки, номера строк, sha256 (генерируется из `projects/tgbridge/src/`) |
-| `/resources.html` | домены, стеки, где что смотреть |
+| `/resources.html` | внешние кабинеты (GitHub, Hostkey, reg.ru, Orangewebsite, Яндекс 360, DeepSeek, Google AI Studio, Telegram), домены, стеки, панели, документы |
 | `/infra.html` | блок-схема инфраструктуры и принципы дома |
 | `/incidents.html` | журнал инцидентов, счётчики, правила разбора (из `docs/incidents.md`) |
+| `/recon.html` | сверка контура: реестр, матрица, пробелы (из `docs/recon/`) |
+| `/dns.html` | DNS-зона: записи, резерв, странности (из `docs/dns-map.md`) |
+| `/payments.html` | продления и напоминания (из `docs/payments.json`) |
+| `/recovery.html` | восстановление сервера и бэкапов (из `docs/recovery.md`) |
+| `/recipes.html` | рецепты частых задач для `/ask` (из `docs/recipes.json`) |
+| `/dsh.html` | возможности агента: инструменты, плагины, «что попробовать» (из `docs/portal/dsh.md`) |
+| `/models.html` | ИИ-модели: под задачу, формулировки, контекст (из `docs/portal/models.md`) |
+| `/sitemap.html` | карта портала: страницы, источники, свежесть, версия |
 | `/journal-tests.html` | полигон журнала: план J-01…, прогресс, браузерные проверки (из `journal/test-plan.json` и `journal/test-status.json`) |
 | `/journal-findings.html` | что нашли и исправили (из `journal/test-findings.json`) |
 | `https://status.offlinenet.io` | статус сервисов (Kuma); ссылка есть только на портале |
-| `docs/` | репозиторий документации (в будущем — оглавление) |
+| `docs/` | репозиторий документации (ссылки на ключевые — на `/resources.html`) |
 
 Доступ: Nginx Access List. Ничего на портале не индексируется и не публикуется.
 
