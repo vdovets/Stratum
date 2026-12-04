@@ -90,3 +90,16 @@
    видно в сайдбаре.
 5. Скажи «работай в отдельном worktree» — сессии не мешают друг другу.
 6. Открой Plugins → Discover — каталог сообщества (ставим только после аудита).
+
+## Где искать плагины (блок для страницы `/dsh.html`)
+
+- **В интерфейсе:** Plugins → «Откройте для себя» → «Добавить источник индекса» →
+  `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`. Это каталог
+  awesome-dsh-plugin (3 550+ записей) в формате индекса DSH.
+- **Каталоги-справочники:** awesome-dsh-plugin (GitHub), dshplugin.app,
+  deepseek-code.com/plugins, dshpluginstore.com, dsh-market (12 000+).
+- **Правило контура:** нашли → обсудили → `node scripts/plugin-audit.mjs <пакет>` →
+  прочитали ключевые файлы → установили → проверили по S-40…S-47. Без аудита
+  не ставим ничего.
+- **Что уже стоит:** PL-01…PL-07 в реестре сверки; `dsh-plugin-vetting` удалён,
+  `dsh-session-manager` не ставим (несовместим), LSP отложен.
