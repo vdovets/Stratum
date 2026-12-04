@@ -12,6 +12,10 @@ const { parseKey } = require('./bindings');
 const { isProtectedRecord } = require('../lib/topics');
 
 const RECONCILE_INTERVAL_MS = 5 * 60 * 1000;
+// Живость темы проверяется тем же editForumTopic, но не на каждой сверке:
+// имена сверяем раз в 5 минут, а саму живость — раз в 30 (реже 429 и меньше шума).
+const TOPIC_LIVENESS_MS = 30 * 60 * 1000;
+const NET_WARN_MS = 30 * 60 * 1000;
 
 /** Сводка для лога и /bindings. */
 function summarize(items) {
@@ -24,6 +28,14 @@ function summarize(items) {
     orphan: items.orphan || 0,
     dropped: items.dropped || 0,
   };
+}
+
+/** Похоже ли на сетевой сбой, а не на ответ Telegram (нет кода и описания). */
+function isNetworkFailure(result) {
+  if (!result || result.ok !== false) return false;
+  if (result.error_code || result.description) return false;
+  return /fetch failed|timeout|таймаут|ECONN|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket/i
+    .test(String(result.error || ''));
 }
 
 /** Ответ Telegram, которым тема сообщает, что её больше нет. */
@@ -66,6 +78,28 @@ function createReconciler(options = {}) {
   const topicNameOf = options.topicName || require('../lib/areas').topicName;
   const log = options.log || console;
   const now = options.now || (() => Date.now());
+  const delay = options.delay || ((ms) => new Promise((resolve) => { setTimeout(resolve, ms); }));
+  // Троттлинг сетевых предупреждений: одна строка на 30 минут вместо строки на тему.
+  let netWarnAt = 0;
+  let netWarnCount = 0;
+  function noteNetworkFailure(result) {
+    netWarnCount += 1;
+    const at = now();
+    if (at - netWarnAt < NET_WARN_MS) return;
+    netWarnAt = at;
+    const warn = (typeof log.warn === 'function' ? log.warn : log.error).bind(log);
+    warn(`сверка: ${netWarnCount} тем(ы) не проверено из-за сети (${(result && result.error) || 'fetch failed'})`);
+    netWarnCount = 0;
+  }
+
+  /** editForumTopic с одним повтором на сетевой сбой. */
+  async function editTopicWithRetry(payload) {
+    let result = await editTopic(payload);
+    if (!isNetworkFailure(result)) return result;
+    await delay(1500);
+    result = await editTopic(payload);
+    return result;
+  }
 
   function viewOf(session) {
     const pv = (session.projections && session.projections.values) || {};
@@ -145,10 +179,17 @@ function createReconciler(options = {}) {
       let topicSynced = false;
       if (b.threadId && title && !isProtectedRecord(b)) {
         const want = topicNameOf(area, title);
+        // Имена сверяем на каждой сверке; живость темы (тот же editForumTopic)
+        // проверяем реже — раз в TOPIC_LIVENESS_MS, если имя не менялось.
+        const mustRename = want !== b.topicName;
+        const due = !b.topicCheckedAt || (now() - Number(b.topicCheckedAt)) >= TOPIC_LIVENESS_MS;
+        if (!mustRename && !due) {
+          topicSynced = true;
+        } else {
         // Один вызов делает обе работы: переименовывает (если название изменилось)
         // и проверяет, жива ли тема. Удалённая тема отвечает TOPIC_ID_INVALID;
         // живая с тем же именем — TOPIC_NOT_MODIFIED (это не ошибка).
-        const result = await editTopic({ chat_id: b.chatId, message_thread_id: b.threadId, name: want });
+        const result = await editTopicWithRetry({ chat_id: b.chatId, message_thread_id: b.threadId, name: want });
         const notModified = result && result.ok === false
           && /TOPIC_NOT_MODIFIED|not modified/i.test(String(result.description || ''));
         if ((result && result.ok) || notModified) {
@@ -156,6 +197,7 @@ function createReconciler(options = {}) {
             bindings.touch(b.key, { topicName: want });
             summary.renamed += 1;
           }
+          bindings.touch(b.key, { topicCheckedAt: now() });
           topicSynced = true;
         } else if (isTopicGone(result)) {
           // Тему удалили в Telegram: снимаем привязку, сессию не трогаем (она живёт в вебе).
@@ -169,7 +211,9 @@ function createReconciler(options = {}) {
           log.log('reconcile: тема удалена, привязка снята:', b.key);
           continue;
         } else {
-          log.error('reconcile: не смог проверить тему', b.key, result && result.description);
+          if (isNetworkFailure(result)) noteNetworkFailure(result);
+          else log.error('reconcile: не смог проверить тему', b.key, (result && (result.description || result.error)) || 'нет ответа');
+        }
         }
       }
       // checkedAt — «когда последний раз сверяли»: обновляем и без других изменений.

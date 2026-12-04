@@ -260,6 +260,7 @@ const EXPECTATIONS = {
   usage: { expect: /Сессия «Полигон»/ },
   goal: { expect: /Цель сессии/ },
   plugins: { expect: /Что установлено в DSH/ },
+  vet: { arg: 'dsh-notifier', expect: /В очереди: 1/, task: /plugin_vet/, note: 'task → очередь' },
   search: { arg: 'полигон', expect: /результат поиска/ },
   searches: { arg: '5', expect: /История поиска пуста/ },
   stop: { expect: /ничего не выполняется/ },
@@ -396,7 +397,7 @@ test('полигон: таблица ожиданий покрывает вес�
   const names = BOT_COMMANDS.map(([cmd]) => cmd).sort();
   const covered = Object.keys(EXPECTATIONS).sort();
   assert.deepEqual(covered, names, 'таблица ожиданий и реестр команд разошлись');
-  assert.equal(names.length, 54);
+  assert.equal(new Set(names).size, names.length, 'в реестре нет дублей команд');
 });
 
 // --- владелец: каждая команда даёт ожидаемый ответ ---------------------------

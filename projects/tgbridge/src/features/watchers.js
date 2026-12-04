@@ -31,6 +31,33 @@ function isFollowTimeout(err) {
 
 function shortId(id) { return String(id || '').slice(0, 16); }
 
+/** Сколько секунд Telegram просит подождать (retry_after из 429). */
+function retryAfterSeconds(result) {
+  const text = String((result && (result.description || result.error)) || '');
+  const m = text.match(/retry after (\d+)/i);
+  if (m) return Number(m[1]) || 0;
+  const p = result && result.parameters && result.parameters.retry_after;
+  return Number(p) || 0;
+}
+
+/**
+ * Отправка с повтором на 429: Telegram сам говорит, сколько ждать.
+ * Возвращает результат последней попытки; ждём не дольше maxWaitMs.
+ */
+async function deliverWithRetry({ send, chatId, threadId, text, delay, log, maxRetries = 2, maxWaitMs = 30000 }) {
+  let result;
+  for (let attempt = 0; ; attempt += 1) {
+    try { result = await send(chatId, threadId, text, false); }
+    catch (e) { result = { ok: false, error: e.message }; }
+    if (!result || result.ok !== false) return result;
+    const wait = retryAfterSeconds(result);
+    if (!wait || attempt >= maxRetries) return result;
+    const ms = Math.min(wait * 1000, maxWaitMs);
+    if (log && typeof log.log === 'function') log.log(`mirror: 429, ждём ${Math.round(ms / 1000)} с и повторяем`);
+    await delay(ms);
+  }
+}
+
 /**
  * Создать менеджер watcher'ов. Зависимости инжектируются — тесты работают без сети.
  * @param {{getApi?:Function, send?:Function, delay?:Function, log?:object, backoff?:number[],
@@ -98,12 +125,9 @@ function createWatchers(options = {}) {
     log.log('mirror:', shortId(st.sessionId), prefix.trim(), String(part).slice(0, 60));
     for (const key of targetsOf(st)) {
       const { chatId, threadId } = parseKey(key);
-      let result;
-      try {
-        result = await sendImpl(chatId, threadId, prefix + String(part).slice(0, 3000), false);
-      } catch (e) {
-        result = { ok: false, error: e.message };
-      }
+      const result = await deliverWithRetry({
+        send: sendImpl, chatId, threadId, text: prefix + String(part).slice(0, 3000), delay, log,
+      });
       if (result && result.ok === false) {
         counters.mirrorFailed += 1;
         st.sendFailures += 1;
@@ -339,4 +363,4 @@ function createWatchers(options = {}) {
 
 const manager = createWatchers();
 
-module.exports = { ...manager, createWatchers };
+module.exports = { ...manager, createWatchers, retryAfterSeconds, deliverWithRetry };

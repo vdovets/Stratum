@@ -1,6 +1,6 @@
 {
   "name": "@stratum/tgbridge",
-  "version": "1.6.6",
+  "version": "1.7.1",
   "private": true,
   "description": "Telegram-мост к живому агенту DSH: тема = сессия, дуплекс с веб-интерфейсом",
   "main": "src/main.js",

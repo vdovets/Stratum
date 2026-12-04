@@ -131,6 +131,7 @@
 | DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ✅ |
 | DC-07 | `decisions/0001–0008` | ADR | ✅ |
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |
+| DC-09 | `docs/agent-bots-research.md` | обзор ботов для агентов | ✅ 2026-12-04 |
 
 ## Внешние сервисы
 

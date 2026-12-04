@@ -3,6 +3,62 @@
 Короткие записи: что задеплоено, где бэкапы, чем проверить, как откатить.
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
+## 2026-12-04 — 1.7.1: 429-ретрай зеркала, тихая сверка, контекст в /usage, /vet
+
+- Ветки: `fix/tgbridge-mirror-429` (#61), `fix/tgbridge-reconcile-noise` (#62),
+  `feat/tgbridge-usage-context` (#63), `feat/tgbridge-vet` (#64), релиз
+  `chore/tgbridge-1.7.1` (#65). Тег `tgbridge-v1.7.1`.
+- Что поменялось: зеркало повторяет доставку при 429 (`retry_after`, до 2 раз);
+  `reconcile` повторяет `editForumTopic` один раз на сетевой сбой, пишет одну
+  строку `warn` раз в 30 минут и проверяет живость темы раз в 30 минут;
+  `/usage` показывает занятость контекста (окно официальных моделей — 1 048 576);
+  `/vet <пакет>` ставит агенту задачу прогнать `plugin_vet` (только чтение).
+  Меню — 55 команд.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-04 20:46 UTC; бэкап
+  `app.bak-20261204-204625` (в нём **1.7.0**); состояние не менялось.
+- Проверки: `/health` → `ok:true`, `version 1.7.1`, `active 0`, `queued 0`;
+  в логе `bot: меню команд установлено ( 55 шт )`; портал собран (454 КБ, 55 команд).
+- Откат: `app.bak-20261204-204625` поверх `app` + Portainer → `tgbridge` → Restart.
+
+## 2026-12-04 — 1.7.0: кнопки «🔗» в /sessions
+
+- PR #60, тег `tgbridge-v1.7.0`. `/sessions` получил нумерацию строк и кнопки
+  «🔗 N» со ссылкой `https://agents.offlinenet.io/?session=<id>` (плагин
+  `dsh-deeplink`). Меню — 54 команды.
+- Деплой: `scripts/deploy-tgbridge.sh` — 2026-12-04 20:36 UTC; бэкап
+  `app.bak-20261204-203620` (в нём **1.6.6**).
+- Проверки: `/health` → `version 1.7.0`; портал собран; поведение проверено
+  владельцем в теме General.
+- Откат: `app.bak-20261204-203620` + Restart.
+
+## 2026-12-03 — 1.6.6: /alerts_topic и защита служебных тем
+
+- Коммиты: `2d72b51` (feat(bot): alerts topic command and protected service topics),
+  `7977cd6` (bump 1.6.6). Тег `tgbridge-v1.6.6` **не создан** — долг релиза.
+- Что поменялось: команда `/alerts_topic` — назначить тему алертов из самой темы;
+  служебные темы «Алерты» и «Кросс-тест …» защищены: `src/lib/topics.js`
+  (`isProtectedRecord`), `reconcile` их не переименовывает, `/sync`, `/retitle`
+  и `/title` их пропускают, в служебной теме не создаётся сессия;
+  тесты `test/topics.test.js`. Меню — 54 команды.
+- Деплой: файлы приложения обновлены 2026-12-03 12:40–12:47 UTC (по mtime
+  `app/package.json` и `app/src/commands.js`), бэкап `app.bak-20261203-124638`;
+  контейнер пересоздан 16:54 UTC (по `State.StartedAt`, `RestartCount=0`).
+  Логи более раннего прогона недоступны (контейнер пересоздан), поэтому время
+  скрипта восстановлено по бэкапу и mtime, а не по логу деплоя.
+- Бэкапы: приложение — `/opt/stacks/tgbridge/app.bak-20261203-124638` (**1.6.5**,
+  цель отката); состояние — схема `state.json` не менялась, ближайшая
+  страховочная копия — `state.json.bak-20261202-221120`.
+- Проверки после старта (2026-12-03 16:54 UTC):
+  - `/health` → `ok:true`, `version 1.6.6`, `transport: api`, `active:0`, `queued:0`;
+  - в логе `bot: меню команд установлено ( 54 шт )`, `reconcile: проверено 19
+    active 19 stale 0`;
+  - ошибок доставки нет (все `getUpdates error: fetch failed` — сетевые блипы,
+    бот продолжает опрос);
+  - 2026-12-04 16:57 UTC: `/health` → `mirror.delivered 48`, `mirror.failed 2`,
+    `reconnects 58`, `stale 10`.
+- Откат: `app.bak-20261203-124638` (1.6.5) поверх `/opt/stacks/tgbridge/app`,
+  затем Portainer → `tgbridge` → Restart. Состояние откатывать не нужно.
+
 ## 2026-12-02 — 1.6.5: /reconcile, авто-синк из конфига, тихие логи
 
 - PR #40 (`/reconcile`), #41 (таймауты follow не реконнекты), #42 (`AUTO_SYNC_AREAS`
