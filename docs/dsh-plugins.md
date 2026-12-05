@@ -400,3 +400,26 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 ошибкой `tool "plugin_vet" returned invalid output`, полезных данных нет. Обходной путь на
 сегодня — `node scripts/plugin-audit.mjs`; проверить `plugin_vet` после обновления пакета
 или DSH. Если до тех пор он не нужен — снять бандл (команда выше).
+
+## Обновлено 2026-12-05: `@stratum/control` 0.4.0 — страж секретов
+
+| Пакет | Версия | Вердикт | Что проверили |
+|---|---|---|---|
+| `@stratum/control` | 0.4.0 | ✅ наш код, без сети и процессов | host-половина подписана на `tools/post-execute` и заменяет `content` маской; новых зависимостей нет, `fetch`/`child_process`/`eval` нет; пишет только в `docs/audit/` |
+
+Что добавилось: маска токенов (`y0__`, `sk-`, `gh[pousr]_`, `xox[baprs]-`,
+блок `PRIVATE KEY`, `?token=`, `Authorization: OAuth/Bearer`) в содержимом
+результата инструмента, строка «в выводе был секрет, значение скрыто» и событие
+`secret-redacted` в файле аудита. Конструкция — `docs/control-and-safety.md` §24,
+механика — `infra/dsh-control/docs/DETAIL.md` (раздел «Страж секретов»).
+
+Версия поднята с 0.3.0 до 0.4.0: профиль ссылается на этот каталог через `link:`,
+поэтому переустановка не нужна, но **host-половина вступает в силу только после
+перезапуска DSH**. Клиентская половина не менялась.
+
+Проверка: `cd infra/dsh-control && npm test` — 30 тестов, 0 падений, из них
+10 в `test/secret-guard.test.mjs`; после перезапуска — `version` в `plugin-ready`
+в `docs/audit/<месяц>.jsonl` должна стать `0.4.0`.
+
+Откат: `plugin_manager remove_bundle @stratum/control` и перезагрузка страницы;
+либо в `index.js` убрать обработчик `tools/post-execute` и перезапустить DSH.

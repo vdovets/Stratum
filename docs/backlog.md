@@ -209,14 +209,14 @@
   `scripts/plugin-audit.mjs`: метрики по сети, `child_process`, `eval`, секретам, обфускации,
   вердикты SAFE/LOW/MEDIUM/HIGH, отчёт в портал. Критерий готовности: одна команда →
   отчёт по любому пакету (чужому и нашему), результат виден на портале.
-- [ ] **Страж секретов в выводе инструментов (`tools/post-execute`).**
-  Конструкция и риски — `docs/control-and-safety.md` §24. Готово наполовину: есть
-  `scripts/check-secrets.sh` + `scripts/git-hooks/pre-commit` (проверка staged-диффа,
-  проверено на пробе). Осталось: подписка `@stratum/control` на `tools/post-execute`
-  с заменой содержимого (`{ kind: 'accept', content: [...] }`), маска
-  `<redacted:xxxx…:тип>`, строка «в выводе был секрет», событие `secret-redacted` в
-  аудит. Критерий: `cat` профиля через инструмент не выносит токен в ленту, а в
-  аудите появляется `secret-redacted`.
+- [x] **Страж секретов в выводе инструментов (`tools/post-execute`).** Сделан
+  в `@stratum/control` 0.4.0 (`feat/secret-guard`, 2026-12-05): подписка
+  `tools/post-execute`, замена содержимого маской `<redacted:xxxx…:тип>`, строка
+  «в выводе был секрет, значение скрыто», событие `secret-redacted` в аудите.
+  Тесты — `infra/dsh-control/test/secret-guard.test.mjs` (10). Критерий закрыт
+  тестом: живой `cat` профиля в проверке не годится — это уже утечка, поэтому
+  проверка — тест на каждый шаблон плюс счётчик `secret-redacted` после
+  перезапуска. Как проверять — `docs/control-and-safety.md` §24.
 - [ ] **`plugin_vet` (dsh-plugin-vetting 0.5.6) — причина найдена, пакет последний.**
   Ошибка не в схеме аргументов, а в **схеме вывода**: `additionalProperties: false`
   на `findings`, при этом сам пакет кладёт туда `noteZh`. DSH отвергает результат
