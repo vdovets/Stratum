@@ -1,0 +1,92 @@
+/**
+ * @stratum/pwa-brand — брендинг PWA «Стратум» для DSH-web.
+ *
+ * Чего не хватает штатному DSH: манифест отдаёт «DeepSeek Harness / DSH», иконки —
+ * логотип DSH, а метка на домашнем экране iOS берётся из
+ * `apple-mobile-web-app-title` в index.html. Плагин закрывает три вещи:
+ *
+ * 1. Отдаёт свои файлы по точным путям (`/manifest.webmanifest`,
+ *    `/apple-touch-icon.png`, `/icon-*.png`). Точный маршрут в webserver сильнее
+ *    fallback-места, поэтому файлы из dist DSH замещаются, сам DSH не патчится.
+ * 2. Правит метку домашнего экрана: заменяет `apple-mobile-web-app-title`
+ *    во время отрисовки index.html (`tapIndex`), не трогая остальной HTML.
+ * 3. Ничего не читает из сети, не пишет на диск, не знает секретов: только
+ *    отдача файлов из `assets/` рядом с этим модулем.
+ *
+ * Ассеты генерируются `scripts/build-pwa-icons.mjs` из `infra/pwa/stratum-icon.svg`.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+
+export const name = 'stratum-pwa-brand'
+export const inject = ['webServer']
+
+/** Метка домашнего экрана. Короткая: iOS обрезает длинные подписи. */
+export const APPLE_TITLE = 'Стратум'
+
+/**
+ * Точные маршруты: путь запроса → файл в `assets/` и MIME.
+ * Пути совпадают с теми, что ссылает штатный index.html и наш манифест.
+ */
+export const ASSETS = [
+  ['/manifest.webmanifest', 'manifest.webmanifest', 'application/manifest+json'],
+  ['/apple-touch-icon.png', 'apple-touch-icon.png', 'image/png'],
+  ['/icon-192.png', 'icon-192.png', 'image/png'],
+  ['/icon-512.png', 'icon-512.png', 'image/png'],
+  ['/icon-maskable-512.png', 'icon-maskable-512.png', 'image/png'],
+]
+
+const DEFAULT_ASSETS_DIR = path.join(import.meta.dirname, 'assets')
+const APPLE_TITLE_RE = /<meta\s+name="apple-mobile-web-app-title"[^>]*>/
+
+/**
+ * Заменить метку домашнего экрана в index.html.
+ * Если штатного тега нет (DSH его убрал или переименовал) — вставить свой сразу
+ * после `<head>`, чтобы поведение не зависело от версии DSH.
+ * @param html — исходный index.html из dist DSH.
+ * @returns тот же html с нашей меткой.
+ */
+export function brandIndex(html) {
+  const tag = `<meta name="apple-mobile-web-app-title" content="${APPLE_TITLE}" />`
+  if (APPLE_TITLE_RE.test(html)) return html.replace(APPLE_TITLE_RE, tag)
+  return html.replace(/<head[^>]*>/i, (open) => `${open}\n    ${tag}`)
+}
+
+/**
+ * Прочитать ассеты в память: 4 PNG и манифест, ~400 КБ. Отдача из памяти — чтобы
+ * запрос иконки не читал диск, и чтобы ошибка в файле была видна при загрузке плагина.
+ * @param dir — каталог с ассетами (по умолчанию `assets/` рядом с модулем).
+ * @returns Map: путь маршрута → { bytes, type, etag }.
+ */
+export function loadAssets(dir = DEFAULT_ASSETS_DIR) {
+  const loaded = new Map()
+  for (const [route, file, type] of ASSETS) {
+    const bytes = fs.readFileSync(path.join(dir, file))
+    loaded.set(route, { bytes, type, etag: `W/"${createHash('sha1').update(bytes).digest('base64url')}"` })
+  }
+  return loaded
+}
+
+/** Ответ на GET/HEAD с валидатором: повторный запрос с тем же ETag — 304. */
+function respond(asset, request) {
+  const headers = { 'content-type': asset.type, 'cache-control': 'no-cache', etag: asset.etag }
+  if (request.headers.get('if-none-match') === asset.etag) return new Response(null, { status: 304, headers })
+  return new Response(request.method === 'HEAD' ? null : asset.bytes, { status: 200, headers })
+}
+
+/**
+ * @param ctx — контекст плагина; нужен сервис `webServer`.
+ * @param config — необязательный `{ assetsDir }` для проверок и стендов.
+ */
+export function apply(ctx, config = {}) {
+  const assets = loadAssets(config?.assetsDir ?? DEFAULT_ASSETS_DIR)
+  for (const [route, asset] of assets) {
+    ctx.effect(() => ctx.webServer.register({
+      kind: 'exact',
+      path: route,
+      resource: async (request) => respond(asset, request),
+    }))
+  }
+  ctx.effect(() => ctx.webServer.tapIndex(brandIndex))
+}

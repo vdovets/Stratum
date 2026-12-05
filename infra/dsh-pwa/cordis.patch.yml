@@ -1,0 +1,3 @@
+- insert:
+    - id: stratum-pwa-brand
+      name: '@stratum/pwa-brand'
