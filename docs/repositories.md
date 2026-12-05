@@ -12,8 +12,8 @@
 | Репозиторий | Видимость | Состояние | Что внутри |
 |---|---|---|---|
 | [vdovets/Stratum](https://github.com/vdovets/Stratum) | public | рабочий | код бота, журнал, портал, `docs/`, `infra/`, `scripts/`; весь контур проекта |
-| [vdovets/Stratum_bot](https://github.com/vdovets/Stratum_bot) | public | резерв имени | пусто; есть описание и homepage, README пока нет |
-| [vdovets/Stratum_ai](https://github.com/vdovets/Stratum_ai) | public | резерв имени | пусто; есть описание и homepage, README пока нет |
+| [vdovets/Stratum_bot](https://github.com/vdovets/Stratum_bot) | public | резерв имени | README-заглушка, описание и homepage; один коммит, кода нет |
+| [vdovets/Stratum_ai](https://github.com/vdovets/Stratum_ai) | public | резерв имени | README-заглушка, описание и homepage; один коммит, кода нет |
 
 Резервные — это только занятые имена: в них нет кода, веток кроме `main`,
 Actions, Pages и секретов. Ничего не деплоится и не собирается.
@@ -38,10 +38,14 @@ Actions, Pages и секретов. Ничего не деплоится и не
 под свои проекты. У обоих: описание «Имя зарезервировано…», homepage
 `https://stratum.is`, ветка `main`, ни одного коммита.
 
+`Stratum_bot` и `Stratum_ai` заняты 2026-12-06, чтобы никто не взял похожие имена
+под свои проекты. У обоих: описание «Имя зарезервировано…», homepage
+`https://stratum.is`, один коммит — README-заглушка в `main`, настройки по
+умолчанию (без Actions, Pages, секретов и вебхуков).
 Правило: пока в резервном репозитории нет кода, там не включают Actions, Pages,
 секреты и вебхуки. Появится первый код — репозиторий переезжает в раздел
 «рабочий» и живёт по тем же правилам, что и `Stratum` (защита `main`, PR, squash,
-проверки); строка в этой таблице меняется в том же PR.
+проверки); строка в таблице меняется в том же PR.
 
 ## Что делать с новым репозиторием
 

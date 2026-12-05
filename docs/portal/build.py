@@ -36,7 +36,7 @@ RECIPES = os.path.join(REPO, 'docs', 'recipes.json')
 DSH_DOC = os.path.join(ROOT, 'dsh.md')
 MODELS_DOC = os.path.join(ROOT, 'models.md')
 
-VERSION = '1.2.0'
+VERSION = '1.2.1'
 
 
 def build_info():
