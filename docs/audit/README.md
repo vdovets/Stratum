@@ -12,10 +12,12 @@
 | Поле | Что значит |
 |---|---|
 | `ts` | время события, UTC, ISO 8601 |
-| `kind` | `approval-asked`, `subagent-start`, `subagent-end`, `job/registered`, `job/settled`, `budget-note` |
+| `kind` | `plugin-ready`, `approval-asked`, `subagent-start`, `subagent-end`, `job/registered`, `job/settled`, `budget-note`, `irreversible-denied`, `idle-revert`, `call-budget-granted` |
 | `session` | id сессии, в которой произошло событие |
 | `tool` | инструмент, который спросил подтверждение |
-| `reason` | обоснование, как его передал спрашивающий (обрезано до 500 символов) |
+| `reason` | обоснование, как его передал спрашивающий (обрезано до 200 символов) |
+| `preset` | режим прав в момент вопроса (`workspace-write`, `danger-full-access`, …) |
+| `version`, `dir` | только в `plugin-ready`: версия плагина и каталог аудита |
 | `callId` | id вызова инструмента — по нему находится карточка в чате |
 | `child` | id дочерней сессии субагента |
 | `provider` | транспорт субагента (`spawn`, `fork`, …) |
@@ -41,3 +43,37 @@ grep '"kind":"budget-note"' docs/audit/2026-12.jsonl
 # сводка по типам
 cut -d'"' -f4 docs/audit/2026-12.jsonl | sort | uniq -c
 ```
+
+## `plugin-ready`: проверка «жив ли аудит»
+
+Первая же запись после перезапуска DSH — `plugin-ready` (версия плагина, каталог,
+бюджеты). Она отвечает на вопрос, который раньше приходилось выяснять косвенно:
+
+```sh
+ls docs/audit/                      # файла нет — host-часть не смонтировалась
+tail -1 docs/audit/2026-12.jsonl    # последняя строка — какой версии плагин работает
+```
+
+Если запись есть, а событий нет — это «их не было», а не «аудит сломан». Если файла
+нет вовсе — host-часть не поднялась (нужен перезапуск DSH) или запись не удалась;
+второй случай теперь виден в логе как `audit write failed (<каталог>): <причина>`.
+
+## Ежедневная сводка в Telegram
+
+`scripts/control-audit-report.mjs` умеет два режима: печать в терминал (подробно)
+и `--tg` — короткая сводка в тему «Аудит DSH» (чат и тема в `docs/audit/notify.json`).
+
+```sh
+node scripts/control-audit-report.mjs --days 1            # посмотреть
+node scripts/control-audit-report.mjs --days 1 --tg --dry # показать текст, не отправлять
+node scripts/control-audit-report.mjs --days 1 --tg       # отправить
+```
+
+Расписание: задача DSH «Ежедневная сводка аудита DSH в Telegram»
+(`schedule-1c16e465-07c1-4b18-a410-8b3e7bce9d7a`), каждый день 09:00 МСК,
+каждый раз новая сессия. Видно и управляется в интерфейсе: **Расписание** в сайдбаре
+(пауза / удалить). Сводка уходит в тему «Аудит DSH» (thread 905, создана ботом 2026-12-05).
+
+Откат: пауза задачи в интерфейсе — сводка перестаёт приходить, ничего больше не меняется.
+Если тема в Telegram удалена, Telegram вернёт ошибку `message thread not found` — создать
+тему заново и обновить `thread` в `docs/audit/notify.json`.
