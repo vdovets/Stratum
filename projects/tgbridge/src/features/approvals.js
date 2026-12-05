@@ -101,6 +101,8 @@ function health() {
       lagMaxMs: m.mirror.lag.maxMs,
     },
     reconnects: m.watchers.reconnects,
+    // Обрывы подписки: одиночные не считаются реконнектом, но видны отдельно.
+    wsDrops: m.watchers.wsDrops,
     stale: m.bindings.stale,
   };
 }

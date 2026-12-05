@@ -263,10 +263,12 @@ tgbridge (тонкий клиент, один поллер)     — /opt/stacks/
   (активные/stale/всего), очередь (сейчас/постановок/стартов/отмен/снято, ходов/ошибок),
   аптайм. Доступен и viewer'у.
 - **`/health`** — те же ключевые числа машинно: `mirror.delivered`, `mirror.failed`,
-  `mirror.lagAvgMs`, `mirror.lagMaxMs`, `reconnects`, `stale` (плюс `active`, `queued`).
+  `mirror.lagAvgMs`, `mirror.lagMaxMs`, `reconnects`, `wsDrops`, `stale` (плюс `active`, `queued`).
 - Счётчики живут в памяти процесса и обнуляются при рестарте: это «с текущего запуска».
   `mirror.lag` считается от времени события в журнале DSH до успешной отправки.
-- `reconnects` — переподключения watcher'а после ошибки `session/follow`; `mirror.gaps` —
+- `reconnects` — реконнекты: повторный сбой `session/follow` подряд (значимый обрыв),
+  `wsDrops` — все обрывы подписки, включая одиночные, закрытые переподпиской за 3 с;
+  обрывы пишутся в лог одной строкой на 5-минутное окно; `mirror.gaps` —
   догоны пропуска через `session/page` после разрыва.
 - Подробности и границы — `projects/tgbridge/docs/METRICS.md`,
   тесты — `projects/tgbridge/test/metrics.test.js`.

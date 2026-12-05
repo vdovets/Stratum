@@ -43,7 +43,7 @@ function snapshot() {
     mirror: { delivered: w.mirrorSent || 0, failed: w.mirrorFailed || 0, gaps: w.gaps || 0, lag: lagOf(w) },
     watchers: {
       running: w.watchers || 0, targets: w.targets || 0,
-      reconnects: w.reconnects || 0, started: w.started || 0, stopped: w.stopped || 0,
+      reconnects: w.reconnects || 0, wsDrops: w.wsDrops || 0, started: w.started || 0, stopped: w.stopped || 0,
     },
     bindings: { total: b.total, active: b.active, stale: b.stale },
     queue: {
@@ -63,7 +63,7 @@ function text(snap = snapshot()) {
     `📊 Метрики моста с ${since}`,
     `🪞 Зеркало: доставлено ${snap.mirror.delivered}, ошибок ${snap.mirror.failed}, догонов ${snap.mirror.gaps}`,
     `   задержка: средняя ${human(lag.avgMs)}, последняя ${human(lag.lastMs)}, макс ${human(lag.maxMs)}`,
-    `📡 Watcher'ы: работают ${snap.watchers.running}, целей ${snap.watchers.targets}, реконнектов ${snap.watchers.reconnects}`,
+    `📡 Watcher'ы: работают ${snap.watchers.running}, целей ${snap.watchers.targets}, реконнектов ${snap.watchers.reconnects} (обрывов ${snap.watchers.wsDrops})`,
     `🔗 Привязки: активных ${snap.bindings.active}, stale ${snap.bindings.stale}, всего ${snap.bindings.total}`,
     `🧵 Очередь: сейчас ${snap.queue.now}, выполняется ${snap.queue.active} · постановок ${snap.queue.enqueued}, стартов ${snap.queue.started}`,
     `   отмен ${snap.queue.stopped}, снято ${snap.queue.dropped} · ходов ${snap.queue.turns}, ошибок ${snap.queue.errors}`,

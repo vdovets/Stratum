@@ -187,7 +187,7 @@ test('B13: таймаут потока — не реконнект и не ош�
   assert.equal(w.size(), 1);
 });
 
-test('B13: реальная ошибка по-прежнему реконнект, лог и backoff', async (t) => {
+test('B13: реальная ошибка по-прежнему видна: лог, backoff, watcher не сдался', async (t) => {
   resetBindings();
   const errors = [];
   const delays = [];
@@ -209,9 +209,13 @@ test('B13: реальная ошибка по-прежнему реконнек�
   bindings.bind({ chatId: 42, threadId: 7, sessionId: 'session-a', title: 'A' });
   w.sync();
   await waitFor(() => calls >= 3);
-  assert.equal(w.stats().reconnects, 2);
+  // С 1.7.3 обрыв считается в wsDrops, а реконнектом — только повторный сбой подряд:
+  // иначе залп по всем подпискам раздувает /metrics (находка 05.12).
+  assert.equal(w.stats().wsDrops, 2, 'каждая неудачная подписка — обрыв');
+  assert.equal(w.stats().reconnects, 1, 'реконнект — со второго сбоя подряд');
   assert.deepEqual(delays, [3000, 30000]);
-  assert.equal(errors.length, 2);
+  // В окне гейта — одна строка: факт сбоя не теряется, но и не множится на 12 сессий.
+  assert.equal(errors.length, 1, 'в одном окне одна строка, получено: ' + errors.length);
   assert.match(errors[0], /watcher: .*HTTP 502/);
   assert.equal(w.size(), 1, 'watcher не сдался');
 });
