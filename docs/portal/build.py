@@ -154,7 +154,7 @@ NAV_TREE = [
     ('Панель', [('index.html', 'панель')]),
     ('Контроль', [('control.html', 'контроль'), ('plugins.html', 'наши плагины')]),
     ('Бот', [('bot.html', 'команды бота'), ('guide.html', 'инструкция бота'),
-             ('code.html', 'код бота')]),
+             ('code.html', 'код бота'), ('mobile.html', 'с телефона')]),
     ('Тесты', [('recon.html', 'сверка'), ('map.html', 'карта бота'),
                ('server-tests.html', 'тесты сервера'),
                ('security-tests.html', 'тесты безопасности'),
@@ -260,6 +260,14 @@ def page_guide():
             'каждая команда, нюансы и глоссарий. Читать целиком не обязательно — '
             'в начале оглавление.</p>' + toc + '<div class=guide>' + body_html + '</div>')
     return shell('Инструкция', 'бот · сценарии, кнопки, команды, глоссарий', body, 'guide.html')
+
+def page_mobile():
+    src = open(os.path.join(ROOT, 'mobile.md'), encoding='utf-8').read()
+    body_html, toc = md.render(src)
+    body = ('<p class=lead>Как поставить агента на домашний экран iPhone, что это даёт '
+            'и что будет дальше — своя иконка и нативное приложение.</p>' + toc +
+            '<div class=guide>' + body_html + '</div>')
+    return shell('С телефона', 'вход · iPhone · PWA', body, 'mobile.html')
 
 
 def page_resources(domains, stacks):
@@ -422,6 +430,7 @@ def main():
     cmds = bot_commands()
     open(os.path.join(OUT, 'bot.html'), 'w', encoding='utf-8').write(page_bot(cmds))
     open(os.path.join(OUT, 'guide.html'), 'w', encoding='utf-8').write(page_guide())
+    open(os.path.join(OUT, 'mobile.html'), 'w', encoding='utf-8').write(page_mobile())
     try:
         open(os.path.join(OUT, 'control.html'), 'w', encoding='utf-8').write(control_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
