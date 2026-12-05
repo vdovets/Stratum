@@ -13,6 +13,8 @@ import path from 'node:path'
 export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools']
 
+/** Package version, repeated in the `plugin-ready` audit record. */
+const VERSION = '0.2.0'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -32,15 +34,24 @@ const IRREVERSIBLE = [
   [/\b(scp|rsync)\b[^|]*\s+\S+@\S+:/i, 'отправка файлов на другой хост'],
 ]
 
-/** Append one JSON line; never throws into the caller. */
-function append(dir, line) {
+/**
+ * Append one JSON line; never throws into the caller.
+ * The failure is reported once to the caller so a silent no-op cannot look like
+ * a healthy audit: an empty `docs/audit/` must mean "no events", not "broken".
+ */
+function append(dir, line, onError) {
   try {
     fs.mkdirSync(dir, { recursive: true })
     const stamp = new Date().toISOString()
     const file = path.join(dir, `${stamp.slice(0, 7)}.jsonl`)
     fs.appendFileSync(file, `${JSON.stringify({ ts: stamp, ...line })}\n`)
-  } catch {
-    // Auditing must never break the turn.
+  } catch (error) {
+    // Auditing must never break the turn, but it must not vanish either.
+    try {
+      onError?.(error)
+    } catch {
+      // ignore
+    }
   }
 }
 
@@ -57,6 +68,16 @@ export function apply(ctx, config = {}) {
   const callBudget = Number(config.callBudget) > 0 ? Number(config.callBudget) : DEFAULT_CALL_BUDGET
   const subagentFree = Number(config.subagentFree) > 0 ? Number(config.subagentFree) : 3
   const grantMs = Number(config.subagentGrantMinutes) > 0 ? Number(config.subagentGrantMinutes) * 60_000 : 15 * 60_000
+
+  /** Report the first audit write failure once; silence hides a dead audit. */
+  let writeFailed = false
+  const onWriteError = (error) => {
+    if (writeFailed) return
+    writeFailed = true
+    ctx.logger?.warn?.(`audit write failed (${dir}): ${error?.message ?? error}`)
+  }
+  /** Append through the shared failure reporter. */
+  const record = (line) => append(dir, line, onWriteError)
 
   /** @type {Map<string, number>} live children per parent session */
   const live = new Map()
@@ -95,7 +116,7 @@ export function apply(ctx, config = {}) {
 
   ctx.on('approval/request', async (req, next) => {
     const session = req?.agent?.session
-    append(dir, {
+    record({
       kind: 'approval-asked',
       session: sessionOf(req?.agent),
       callId: req?.callId,
@@ -124,10 +145,10 @@ export function apply(ctx, config = {}) {
             reason: `tool-call budget: ${used} calls in this session — continue the turn?`,
           })
           if (outcome !== 'allowed-once') {
-            append(dir, { kind: 'call-budget-denied', session: sessionId, used })
+            record({ kind: 'call-budget-denied', session: sessionId, used })
             return { kind: 'deny', reason: 'call budget refused' }
           }
-          append(dir, { kind: 'call-budget-granted', session: sessionId, used })
+          record({ kind: 'call-budget-granted', session: sessionId, used })
         }
       }
 
@@ -146,11 +167,11 @@ export function apply(ctx, config = {}) {
               reason: `subagent budget: ${count} live now (free tier ${subagentFree}) — allow this pack?`,
             })
             if (outcome !== 'allowed-once') {
-              append(dir, { kind: 'subagent-budget-denied', session: sessionId, live: count })
+              record({ kind: 'subagent-budget-denied', session: sessionId, live: count })
               return { kind: 'deny', reason: 'subagent budget refused' }
             }
             grants.set(sessionId, now + grantMs)
-            append(dir, { kind: 'subagent-budget-granted', session: sessionId, live: count, grantMinutes: Math.round(grantMs / 60000) })
+            record({ kind: 'subagent-budget-granted', session: sessionId, live: count, grantMinutes: Math.round(grantMs / 60000) })
           }
         }
       }
@@ -176,10 +197,10 @@ export function apply(ctx, config = {}) {
         reason: `irreversible step under full access: ${hit[1]} — ${clean(command, 160)}`,
       })
       if (outcome === 'allowed-once') {
-        append(dir, { kind: 'irreversible-allowed', session: sessionOf(exec.agent), command: clean(command, 160) })
+        record({ kind: 'irreversible-allowed', session: sessionOf(exec.agent), command: clean(command, 160) })
         return next()
       }
-      append(dir, { kind: 'irreversible-denied', session: sessionOf(exec.agent), command: clean(command, 160), outcome })
+      record({ kind: 'irreversible-denied', session: sessionOf(exec.agent), command: clean(command, 160), outcome })
       return { kind: 'deny', reason: `irreversible step refused: ${hit[1]}` }
     } catch {
       return next()
@@ -191,7 +212,7 @@ export function apply(ctx, config = {}) {
       const parent = info?.parentSessionId
       const count = (live.get(parent) ?? 0) + 1
       live.set(parent, count)
-      append(dir, {
+      record({
         kind: 'subagent-start',
         session: parent,
         child: info?.id,
@@ -200,7 +221,7 @@ export function apply(ctx, config = {}) {
         overBudget: count > maxLive,
       })
       if (count > maxLive) {
-        append(dir, { kind: 'budget-note', session: parent, live: count, maxLive })
+        record({ kind: 'budget-note', session: parent, live: count, maxLive })
         ctx.logger?.warn?.(`subagent budget: ${count} live (max ${maxLive})`)
       }
     } catch {
@@ -213,7 +234,7 @@ export function apply(ctx, config = {}) {
       const parent = info?.parentSessionId
       const count = Math.max(0, (live.get(parent) ?? 0) - 1)
       live.set(parent, count)
-      append(dir, { kind: 'subagent-end', session: parent, child: info?.id, live: count })
+      record({ kind: 'subagent-end', session: parent, child: info?.id, live: count })
     } catch {
       // ignore
     }
@@ -222,7 +243,7 @@ export function apply(ctx, config = {}) {
   for (const event of ['job/registered', 'job/settled']) {
     ctx.on(event, (data) => {
       try {
-        append(dir, { kind: event, session: data?.owner, job: data?.jobId, jobKind: data?.kind, label: data?.label })
+        record({ kind: event, session: data?.owner, job: data?.jobId, jobKind: data?.kind, label: data?.label })
       } catch {
         // ignore
       }
@@ -237,11 +258,23 @@ export function apply(ctx, config = {}) {
         if (now - entry.last < idleMs) continue
         if (presetOf(entry.session) !== 'danger-full-access') continue
         ctx.permissionPresets.set(entry.session, 'workspace-write')
-        append(dir, { kind: 'idle-revert', session: id, idleMs })
+        record({ kind: 'idle-revert', session: id, idleMs })
         entry.last = now
       } catch {
         // ignore
       }
     }
   }, 60_000)
+
+  // Proof of life: one record on mount, so `docs/audit/<month>.jsonl` appearing
+  // (or missing) answers "is the host half running?" without a restart or a tool.
+  record({
+    kind: 'plugin-ready',
+    version: VERSION,
+    dir,
+    idleRevertMs: idleMs,
+    callBudget,
+    subagentFree,
+    maxLiveSubagents: maxLive,
+  })
 }

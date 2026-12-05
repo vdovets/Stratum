@@ -1,6 +1,6 @@
 {
   "name": "@stratum/control",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Human-readable approvals, full-access banner, and an audit trail for DSH",
