@@ -1,0 +1,11 @@
+[Unit]
+Description=Stratum: weekly antivirus reminder for the hosting (Uptime Kuma push)
+Documentation=file:///workspace/infra/kuma/antivirus-reminder/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/stratum-antivirus-reminder
+# push-URL с токеном читает сам скрипт: /etc/stratum/kuma-antivirus-push (600).
+TimeoutStartSec=60

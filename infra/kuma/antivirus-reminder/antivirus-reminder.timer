@@ -1,0 +1,12 @@
+[Unit]
+Description=Stratum: evaluate the antivirus reminder once a day
+
+[Timer]
+# Хост живёт в Europe/Berlin (CET): 09:00 CET = 10:00 МСК.
+OnCalendar=*-*-* 09:00:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=stratum-antivirus-reminder.service
+
+[Install]
+WantedBy=timers.target
