@@ -132,6 +132,7 @@
 | DC-07 | `decisions/0001–0008` | ADR | ✅ |
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |
 | DC-09 | `docs/agent-bots-research.md` | обзор ботов для агентов | ✅ 2026-12-04 |
+| DC-10 | `docs/reports/2026-12-05-plugin-vet-notezh.md` | отчёт автору `dsh-plugin-vetting` | ⏳ текст готов, отправка ждёт владельца |
 
 ## Внешние сервисы
 
@@ -156,5 +157,5 @@
 | PL-05 | `dsh-deeplink` | 0.7.0 | ссылки `?session=` | ✅ |
 | PL-06 | `dsh-command-context` | 0.4.6 | команда `/context` | ✅ |
 | PL-07 | `dsh-better-edit` | 1.4.0 | правки по хеш-якорям | ✅ на контроле |
-| PL-08 | `dsh-plugin-vetting` | 0.5.6 | скан плагинов | ❌ удалён: несовместим со схемой rc.5 |
+| PL-08 | `dsh-plugin-vetting` | 0.5.6 | скан плагинов | ⚠️ установлен, `plugin_vet` падает на своей схеме (`noteZh` при `additionalProperties: false`; у автора issue #7 и PR #8, выпуска 0.5.7 пока нет) — обходной путь `scripts/plugin-audit.mjs` |
 | PL-09 | `dsh-session-manager` | 0.7.13 | менеджер сессий | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
