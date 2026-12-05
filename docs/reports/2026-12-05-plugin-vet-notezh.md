@@ -63,3 +63,22 @@ curl -s https://registry.npmjs.org/dsh-plugin-vetting   # dist-tags.latest = 0.5
 Пока версии 0.5.7 нет, в Stratum работает обходной путь — свой статический скан
 `scripts/plugin-audit.mjs` плюс `scripts/check-secrets.sh` перед коммитом
 (`docs/dsh-plugins.md`).
+
+## Статус отправки (2026-12-05, сессия «Развитие DSH 3»)
+
+Владелец выбрал вариант «комментарий к PR #8». Автоматическая отправка не прошла:
+токен в `secrets/gh-token` — fine-grained и не покрывает репозиторий
+`truelove-dreamer/dsh-plugin-vetting`; GitHub ответил
+`403 Resource not accessible by personal access token`.
+
+Два способа закрыть:
+
+1. добавить `truelove-dreamer/dsh-plugin-vetting` в области токена
+   (`Issues: write`, `Pull requests: write`) — тогда агент отправит текст сам;
+2. отправить вручную: открыть <https://github.com/truelove-dreamer/dsh-plugin-vetting/pull/8>
+   и вставить текст из разделов «Что происходит», «Причина», «Чего просим»
+   (в браузере многострочная вставка допустима — запрет на многострочное
+   касается только терминала).
+
+После публикации — поставить `DC-10` в `docs/recon/registry.md` статус ✅ и
+дописать `docs/backlog.md`, что ждём выпуска 0.5.7.
