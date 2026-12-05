@@ -170,11 +170,12 @@ docs/incidents.md           журнал инцидентов для порта�
 ## Публикация
 
 ```bash
-cd journal
-sudo python3 status.py                 # снимок для шапки
-sudo python3 build.py                  # RU + EN + карта + ассеты
-FTP_PASS=… python3 deploy.py           # сайт
-python3 publish.py <slug>              # анонс в канал, RU+EN
+# Из короткого дерева выпуска (см. ниже); все скрипты ходят на хост по SSH,
+# потому что в контейнере агента нет python3.
+scripts/journal-check.sh                 # HTTP/SEO/двуязычие/счётчик/безопасность
+scripts/journal-deploy.sh                # снимок статуса, сборка, OG-обложки, FTP
+scripts/journal-publish.sh <slug>        # двуязычный анонс в канал
+scripts/journal-digest.sh                # только в воскресенье: итог недели
 ```
 
 ### Откуда выкладывается

@@ -43,6 +43,7 @@ test('модули загружаются без побочных эффекто
     '../src/features/reconcile', '../src/features/backup', '../src/features/reminders',
     '../src/features/ops', '../src/features/approvals', '../src/features/queue', '../src/features/metrics',
     '../src/features/archive-sync',
+    '../src/features/general',
     '../src/ui', '../src/commands', '../src/tasks', '../src/handlers', '../src/poll',
   ];
   for (const mod of mods) assert.ok(require(mod), `не загрузился ${mod}`);

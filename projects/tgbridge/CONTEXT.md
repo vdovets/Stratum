@@ -72,6 +72,9 @@ aborted` не шумит в логах, `/alerts_topic` и защита служ
 - Инварианты: одна primary-тема на сессию **в пределах чата**; вторая тема — только
   `/open ... --alias` (fan-out) или `/rebind` (перенос); stale и orphan не считаются
   привязанными для `/sync`; General (`threadId=0`) — такая же тема.
+- General получает сессию сам (`ensureGeneralBinding()`, `src/features/general.js`):
+  при старте и при входе в группу, если у чата включены темы (`getChat.is_forum`)
+  и записи `chat:0` ещё нет. Идемпотентно; в обычной группе — прежнее поведение.
 - `reconcile()` (`src/features/reconcile.js`) — сверка с `session/list`, архивом и
   живостью темы (`editForumTopic` → `TOPIC_ID_INVALID` снимает привязку):
   при старте, после `/open`, перед `/sync`, раз в 5 минут. Обновляет `title`/`area`,
