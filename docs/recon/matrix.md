@@ -116,6 +116,7 @@
 | PR-18 `/recipes.html` | ✅ | ✅ | ✅ |
 | PR-19 `/dsh.html` | ✅ | ✅ | ✅ |
 | PR-20 `/models.html` | ✅ | ✅ | ✅ |
+| PR-21 `/repositories.html` | ✅ | ✅ | ✅ |
 ## Плагины DSH (ST-04)
 
 | ID | Версия | Слот/тест | Замечание |
@@ -152,6 +153,7 @@
 | DC-15 `recipes.json` | ✅ | 10 рецептов RC-01…RC-10 |
 | DC-16 `portal/dsh.md` | ✅ | возможности агента |
 | DC-17 `portal/models.md` | ✅ | модели без цен |
+| DC-18 `repositories.md` | ✅ | три репозитория, резервные имена |
 
 ## Внешние сервисы
 
