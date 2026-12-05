@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Предстартовая проверка сессии: где я, чисто ли дерево, что в проде.
+#
+# Зачем: расхождение `/workspace/main` с `origin/main`, незакоммиченные правки в
+# дереве сборки и деплой не из чистого дерева уже дважды ломали работу (04.12 и 05.12).
+# Правила — `docs/parallel-sessions.md`; запускать первым делом в каждой сессии.
+#
+# Использование:
+#   scripts/preflight.sh              # проверка текущего дерева
+#   scripts/preflight.sh --quiet      # только итог (для CI/скриптов)
+#
+# Код возврата: 0 — всё хорошо, 1 — нарушено правило, 2 — не репозиторий.
+set -uo pipefail
+
+QUIET=0
+for arg in "$@"; do
+  case "$arg" in
+    --quiet) QUIET=1 ;;
+    *) echo "неизвестный аргумент: $arg" >&2; exit 2 ;;
+  esac
+done
+
+say() { [ "$QUIET" = 1 ] || echo "$@"; }
+fail=0
+bad() { echo "НАРУШЕНО: $*" >&2; fail=1; }
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "не git-репозиторий" >&2; exit 2; }
+cd "$ROOT"
+
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+HEAD_SHA="$(git rev-parse --short HEAD)"
+COMMON="$(git rev-parse --path-format=absolute --git-common-dir)"
+MAIN_TREE="$(dirname "$COMMON")"
+
+say "== дерево"
+say "   путь:   $ROOT"
+say "   ветка:  $BRANCH ($HEAD_SHA)"
+
+# 1. Свежесть. Только fetch и сравнение: никаких reset --hard в общем дереве.
+if git fetch --quiet origin 2>/dev/null; then
+  UPSTREAM="$(git rev-parse --short origin/main 2>/dev/null || echo '?')"
+  if git rev-parse --verify -q origin/main >/dev/null; then
+    BEHIND="$(git rev-list --count HEAD..origin/main)"
+    AHEAD="$(git rev-list --count origin/main..HEAD)"
+    say "   origin/main: $UPSTREAM (впереди $AHEAD, позади $BEHIND)"
+    if [ "$ROOT" = "$MAIN_TREE" ] && [ "$BEHIND" -gt 0 ]; then
+      bad "сборочное дерево позади origin/main на $BEHIND — синхронизируйте: git pull --ff-only"
+    fi
+  fi
+else
+  say "   origin недоступен — свежесть не проверена"
+fi
+
+# 2. Чистота. В сборочном дереве незакоммиченных файлов быть не должно.
+DIRTY="$(git status --porcelain | head -20)"
+if [ -n "$DIRTY" ]; then
+  if [ "$ROOT" = "$MAIN_TREE" ]; then
+    bad "в сборочном дереве есть незакоммиченные файлы — перенесите их в ветку/worktree:"
+  else
+    bad "в рабочем дереве есть незакоммиченные файлы (коммит обязателен до PR):"
+  fi
+  printf '%s\n' "$DIRTY" | sed 's/^/     /' >&2
+fi
+
+# 3. Ветка. Сборочное дерево всегда на main, рабочее — никогда не на main.
+if [ "$ROOT" = "$MAIN_TREE" ]; then
+  [ "$BRANCH" = "main" ] || bad "сборочное дерево должно быть на main, а оно на $BRANCH"
+else
+  [ "$BRANCH" != "main" ] || bad "рабочее дерево на main: создайте ветку feat|fix|chore/…"
+  case "$BRANCH" in
+    feat/*|fix/*|chore/*|docs/*|wip/*) : ;;
+    *) bad "имя ветки вне схемы feat|fix|chore|docs|wip: $BRANCH" ;;
+  esac
+fi
+
+# 4. Прод: версия и ключевые числа (если мост доступен из этого контейнера).
+if command -v curl >/dev/null 2>&1; then
+  HEALTH="$(curl -s --max-time 3 http://tgbridge:8098/health 2>/dev/null || true)"
+  if [ -n "$HEALTH" ]; then
+    echo "$HEALTH" | node -e '
+      let raw = "";
+      process.stdin.on("data", (c) => { raw += c; }).on("end", () => {
+        try {
+          const h = JSON.parse(raw);
+          console.log("   прод:   " + h.version + " | active " + h.active + " | queued " + h.queued +
+            " | stale " + h.stale + " | reconnects " + h.reconnects + " | wsDrops " + (h.wsDrops ?? "—"));
+        } catch { console.log("   прод:   /health вернул не JSON"); }
+      });
+    '
+  else
+    say "   прод:   /health недоступен (tgbridge не отвечает из этого контейнера)"
+  fi
+fi
+
+say "== итог"
+if [ "$fail" = 1 ]; then
+  say "   есть нарушения — исправьте их до работы/PR"
+  exit 1
+fi
+say "   дерево в порядке; перед PR: cd projects/tgbridge && npm run verify"
+exit 0

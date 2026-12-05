@@ -24,12 +24,14 @@ SKIP_SMOKE=0
 NO_RESTART=0
 NO_PORTAL=0
 PORTAL_ONLY=0
+ALLOW_DIRTY=0
 for arg in "$@"; do
   case "$arg" in
     --skip-smoke) SKIP_SMOKE=1 ;;
     --no-restart) NO_RESTART=1 ;;
     --no-portal) NO_PORTAL=1 ;;
     --portal-only) PORTAL_ONLY=1; NO_RESTART=1; SKIP_SMOKE=1 ;;
+    --allow-dirty) ALLOW_DIRTY=1 ;;
     *) echo "неизвестный аргумент: $arg" >&2; exit 2 ;;
   esac
 done
@@ -41,7 +43,15 @@ ssh_run() {
 if [ "$PORTAL_ONLY" = 0 ]; then
   echo "== проверка кода (версия $(node -e "process.stdout.write(require('$SRC/package.json').version)" 2>/dev/null || echo '?'), ветка $(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?'))"
   if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
-    echo "ВНИМАНИЕ: в дереве есть незакоммиченные изменения — деплой не воспроизводим." >&2
+    # Правило 2026-12-05: деплой из грязного дерева не воспроизводим — останавливаемся.
+    if [ "$ALLOW_DIRTY" = 1 ]; then
+      echo "ВНИМАНИЕ: в дереве есть незакоммиченные изменения (--allow-dirty)." >&2
+    else
+      echo "Деплой остановлен: в дереве есть незакоммиченные изменения." >&2
+      echo "Закоммитьте их (ветка + PR) или повторите с --allow-dirty, если это осознанно." >&2
+      git -C "$ROOT" status --porcelain >&2
+      exit 3
+    fi
   fi
   node "$SRC/tools/check.js"
   node --test "$SRC"/test/*.test.js >/dev/null
