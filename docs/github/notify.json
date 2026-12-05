@@ -1,0 +1,6 @@
+{
+  "chat": "-1003959616343",
+  "reportThread": 1059,
+  "alertsThread": 511,
+  "note": "Тема «GitHub» создана ботом 2026-12-06 для ежедневного отчёта scripts/github-audit.mjs --tg. Алерты при ошибках идут в «Алерты» (511). Если тема удалена — создать заново через createForumTopic и обновить reportThread здесь."
+}

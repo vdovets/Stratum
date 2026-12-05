@@ -13,25 +13,29 @@
 - Живой сайт: https://offlinenet.tech (RU в корне, EN под `/en/`). Портал:
   https://core.offlinenet.io (Access List). Счётчик: https://counter.offlinenet.io.
   Статус: https://status.offlinenet.io.
-- Рабочая папка: `/workspace/.worktrees/journal`, ветка `feat/journal-automation` —
-  это источник сайта. **Не работай в `/workspace`**: там другая ветка.
-- Автоматика (обе смотрят в этот worktree): выпуски 00:00 и 12:00 МСК — сессия
-  «Дневной и ночной выпуск журнала»; тесты 13:00 и 01:00 — сессия «Полигон
-  журнала: автотесты». Эти две сессии владелец закрепляет сверху.
+- Рабочие копии: с 2026-12-06 живёт **короткое дерево на выпуск** —
+  `/workspace/.worktrees/journal-<ДАТА>-<ЧЧ>` на ветке `journal/<ДАТА>-<ЧЧ>`
+  от свежего `origin/main` (`git worktree add … -b … origin/main`). Долгоживущей
+  ветки журнала больше нет: всё вливается squash-мержем в `main`. **Не работай
+  в `/workspace`**: там всегда `main`.
+- Автоматика: выпуски 00:00 и 12:00 МСК — сессия «Дневной и ночной выпуск
+  журнала»; тесты 13:00 и 01:00 — сессия «Полигон журнала: автотесты». Каждое
+  задание само создаёт своё дерево и открывает PR; дерево и ветку после мержа
+  убирает следующий запуск.
 - Тесты: 74 проверки. План — `journal/test-plan.json`, статус —
   `journal/test-status.json`, находки — `journal/test-findings.json`.
 
 ## Первые действия
 
-1. `cd /workspace/.worktrees/journal`
+1. `cd /workspace && git fetch origin --prune && git worktree add .worktrees/journal-<ДАТА>-<ЧЧ> -b journal/<ДАТА>-<ЧЧ> origin/main` — рабочее дерево на эту работу.
 2. Прочитай: `AGENTS.md`, `docs/journal.md`, `docs/editorial.md`,
    `docs/journal-tests.md`, `docs/portal-map.md`, `docs/inventory.md`,
    `docs/backlog.md`, `docs/incidents.md`, `docs/security.md`,
    `docs/handover-journal.md`, ADR `docs/decisions/0009…0015`, `journal/README.md`,
    `journal/test-plan.json`, `journal/test-status.json`, `journal/test-findings.json`.
 3. `git branch --show-current`, `git status` (должно быть чисто),
-   `git log --oneline -10`, `git fetch origin`, сверься с `origin/main`
-   (при расхождении — `git merge origin/main` в ветку, не наоборот).
+   `git log --oneline -10`, сверься с `origin/main`; расхождений быть не должно —
+   дерево создано от него.
 4. Прогони базовую линию: `scripts/journal-check.sh` и `scripts/journal-test.sh`.
    Ожидается зелёное (ручные J-35, J-39, J-40, J-61 могут быть `todo`/`pass` из
    прошлых прогонов). Если красное — сначала почини, фичи не начинай.

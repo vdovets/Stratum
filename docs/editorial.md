@@ -76,9 +76,10 @@
 
 ## Как готовится выпуск
 
-1. `cd /workspace/.worktrees/journal` — это живая ветка журнала
-   (`feat/journal-automation`), не `main` и не чужая ветка. Проверить
-   `git status`: грязное дерево — стоп, разобраться.
+1. Подготовь короткое дерево на этот выпуск:
+   `cd /workspace && git fetch origin --prune && git worktree add .worktrees/journal-<ДАТА>-<ЧЧ> -b journal/<ДАТА>-<ЧЧ> origin/main`.
+   В `/workspace` не работай: оно всегда на `main`, и правка там не в ту ветку.
+   `git status` в дереве должен быть чистым.
 2. `git fetch origin`, `git log` с прошлого выпуска; прочитать
    `journal/editorial-log.md`, `docs/journal-deploy-log.md`,
    `docs/tgbridge-deploy-log.md`, `docs/incidents.md`, `journal/status.json`.
@@ -91,7 +92,10 @@
 7. `scripts/journal-publish.sh <slug>` — двуязычный анонс.
    В воскресенье перед выпуском — `sudo python3 journal/digest.py` (черновик
    дайджеста; если за неделю уже есть, скрипт скажет «пропускаю»).
-8. Записать выпуск в `journal/editorial-log.md`; закоммитить ветку и запушить.
+8. Записать выпуск в `journal/editorial-log.md`; закоммитить ветку, запушить:
+   `git push -u origin journal/<ДАТА>-<ЧЧ>`, затем `node scripts/gh-pr.mjs` —
+   заголовок `docs(journal): release <ДАТА> <ЧЧ>:00`, авто-мерж идёт сразу.
+   Дерево и ветку после мержа уберёт следующий запуск.
 9. Если ничего достойного нет — не публиковать. Пустой выпуск лучше слабого.
 
 ## Двуязычие
