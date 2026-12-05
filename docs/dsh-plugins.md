@@ -89,6 +89,26 @@ worktree на сессию. Включены 2026-12-03 (см. «Установ�
    из профиля и перезагрузить DSH.
 5. Каждый установленный плагин — строка в таблице ниже.
 
+## Стандарт оформления своего плагина
+
+Наши плагины живут в `infra/<имя>` и читаются целиком: аудит исходников не нужен,
+но правила те же. Пакет считается оформленным, когда есть всё перечисленное.
+
+| Файл / свойство | Зачем |
+|---|---|
+| `README.md` | что делает, куда ставится, настройки, проверка, откат — без чтения кода |
+| `docs/DETAIL.md` | механика: схема, события, почему так, а не иначе |
+| `CHANGELOG.md` | Keep a Changelog + semver; версия в `package.json` совпадает с последним разделом |
+| `LICENSE` | MIT, как у `projects/tgbridge` |
+| `package.json` | `name`, `version`, `license`, `type: module`, `exports`, `files`, `scripts.test`, `dsh.bundle.patch` |
+| `cordis.patch.yml` | строка профиля с настройками по умолчанию |
+| `locale/*.json`, `icon.svg` | чтобы плагин выглядел в Плагинах как остальные |
+| `test/*.test.mjs` | `node --test`; слоты — тест на `priority`/`id`, host — на события |
+
+Проверка одного плагина: `cd infra/<имя> && npm test`. Проверка обоих:
+`for d in infra/dsh-control infra/approvals-plugin; do (cd $d && npm test); done`.
+CI для плагинов — `.github/workflows/plugins-ci.yml`.
+
 ## Аудит 2026-12-03
 
 | Пакет | Версия | Вердикт | Что проверили |
@@ -322,7 +342,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 
 | Пакет | Версия | Вердикт | Что проверили |
 |---|---|---|---|
-| `@stratum/control` | 0.1.0 | ✅ наш код, REVIEW по слоту | клиентская половина: только `React.createElement` и стили, нет сети, `eval`, `child_process`; host-половина пишет только в `docs/audit/`; занимает single-слот `conversation.approval.detail` **с `priority: -1`** — иначе конфликт с встроенным `ui-chat` (приоритет `0`) роняет boot веба |
+| `@stratum/control` | 0.2.0 | ✅ наш код, REVIEW по слоту | клиентская половина: только `React.createElement` и стили, нет сети, `eval`, `child_process`; host-половина пишет только в `docs/audit/`; занимает single-слот `conversation.approval.detail` **с `priority: -1`** — иначе конфликт с встроенным `ui-chat` (приоритет `0`) роняет boot веба |
 
 Профиль `web` ссылается на `link:/workspace/infra/dsh-control` (строка
 `@stratum/control` в `bundles`), поэтому правка в `/workspace/infra/dsh-control/client.js`
@@ -340,3 +360,20 @@ language server (`typescript-language-server`, в контейнере отсу�
 вернётся к штатному виду.
 
 Где видно: `docs/control-and-safety.md`, `infra/dsh-control/docs/DETAIL.md`.
+
+## Оформлено 2026-12-05: два своих пакета по стандарту
+
+| Пакет | Версия | Что добавилось | Тесты |
+|---|---|---|---|
+| `@stratum/control` | 0.2.0 | `plugin-ready` в аудите, видимый отказ записи, README по стандарту, `CHANGELOG.md`, `LICENSE` (MIT), `license`/`author`/`files` в `package.json` | 7 |
+| `@stratum/approval-telegram` | 0.2.0 | маршрут «сначала веб», `tracePath`, README, `docs/DETAIL.md`, `CHANGELOG.md`, `LICENSE`, `scripts.test` | 3 |
+
+Что именно проверено перед версией: оба пакета — наш код из `infra/`, читаются целиком;
+сети, `eval`, `child_process` нет; `@stratum/control` пишет только в `docs/audit/`,
+`@stratum/approval-telegram` — только журнал `/tmp/approval-plugin.log` и запрос
+в собственный `tgbridge`.
+
+Прогон: `for d in infra/dsh-control infra/approvals-plugin; do (cd $d && npm test); done`
+— 10 тестов, 0 падений (2026-12-05). Версии подняты, потому что поведение изменилось;
+в профиле пакеты подключены через `link:`, поэтому переустановка не нужна, но
+host-половина вступает в силу только после перезапуска DSH.
