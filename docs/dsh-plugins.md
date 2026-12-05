@@ -440,3 +440,25 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 `test/irreversible-git.test.mjs`; после перезапуска в `plugin-ready`
 `"version":"0.4.1"`. Откат — как выше (снять бандл либо убрать строки из
 `IRREVERSIBLE` и перезапустить DSH).
+
+## Готово 2026-12-06: брендинг PWA (`@stratum/pwa-brand`)
+
+| Пакет | Версия | Вердикт | Что проверили |
+|---|---|---|---|
+| `@stratum/pwa-brand` | 0.1.0 | ✅ наш код, без сети и процессов | только `node:fs`, `node:path`, `node:crypto` — чтение своих ассетов при загрузке; нет `child_process`, `fetch`, `eval`; маршруты точные, вне `assets/` ничего не отдаёт |
+
+Зачем: PWA на iPhone должна быть «Стратум» со своей иконкой. Штатный DSH отдаёт
+`name: DeepSeek Harness`, `short_name: DSH` и логотип DSH; менять это правкой
+`node_modules` нельзя (теряется при обновлении). Плагин регистрирует пять **точных**
+маршрутов в `webServer` (они сильнее fallback-места с `dist/`) и правит
+`apple-mobile-web-app-title` на отрисовке `index.html` через `tapIndex`.
+
+Где видно: `https://agents.offlinenet.io/manifest.webmanifest` (после включения —
+`Стратум`), строка `@stratum/pwa-brand` в Plugins, иконка при «На экран Домой».
+
+Ассеты сгенерированы `scripts/build-pwa-icons.mjs` из `infra/pwa/stratum-icon.svg`
+(resvg в `/tmp`, в репозиторий не проводятся). Проверка: `cd infra/dsh-pwa && npm test` —
+7 тестов; в CI — шаг «Тесты брендинга PWA». Подробно: `infra/dsh-pwa/README.md`,
+`infra/dsh-pwa/docs/DETAIL.md`, вход с телефона — `docs/pwa-ios.md`.
+
+Откат: `plugin_manager remove_bundle @stratum/pwa-brand`; иконку на домашнем экране удалить и добавить заново.

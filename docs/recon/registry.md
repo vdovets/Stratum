@@ -159,3 +159,4 @@
 | PL-07 | `dsh-better-edit` | 1.4.0 | правки по хеш-якорям | ✅ на контроле |
 | PL-08 | `dsh-plugin-vetting` | 0.5.6 | скан плагинов | ⚠️ установлен, `plugin_vet` падает на своей схеме (`noteZh` при `additionalProperties: false`; у автора issue #7 и PR #8, выпуска 0.5.7 пока нет) — обходной путь `scripts/plugin-audit.mjs` |
 | PL-09 | `dsh-session-manager` | 0.7.13 | менеджер сессий | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
+| PL-10 | `@stratum/pwa-brand` | 0.1.0 | манифест «Стратум», иконки 192/512/maskable, apple-touch-icon, метка домашнего экрана | ✅ готов 06.12, ждёт «да» на установку в профиль |
