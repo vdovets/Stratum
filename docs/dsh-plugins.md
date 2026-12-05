@@ -393,3 +393,10 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 быстро и повторяемо, а не только скриптом `scripts/plugin-audit.mjs`.
 
 Откат: `plugin_manager remove_bundle dsh-plugin-vetting` и перезапуск DSH.
+
+**Известный дефект (2026-12-05).** В этой версии DSH (`0.2.2-rc.5`) инструмент `plugin_vet`
+падает на собственной схеме ответа: пакет возвращает поля `noteZh`, а объявленная схема
+запрещает дополнительные свойства (`additionalProperties: false`). Вызов завершается
+ошибкой `tool "plugin_vet" returned invalid output`, полезных данных нет. Обходной путь на
+сегодня — `node scripts/plugin-audit.mjs`; проверить `plugin_vet` после обновления пакета
+или DSH. Если до тех пор он не нужен — снять бандл (команда выше).
