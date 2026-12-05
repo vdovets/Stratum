@@ -32,7 +32,7 @@
 | S4 | Портал | `core.offlinenet.io`: `index`, `bot`, `resources`, `infra`, `map`; генератор `docs/portal/` |
 | S5 | Карты и схемы | `docs/architecture-map.md`, `docs/portal/infra.svg`, `projects/crypto/docs/*map*` |
 | S6 | Документация | `docs/**`, `docs/decisions/**`, runbook, inventory, handover, access, security |
-| S7 | Внешние сервисы | Яндекс 360 (почта, Диск, Календарь, Телемост, Админ), reg.ru, Hostkey, DeepSeek, GitHub. По решению владельца — только по запросу; по умолчанию сверяем сервер и бота |
+| S7 | Внешние сервисы | Яндекс 360 (почта, Диск, Календарь, Телемост, Админ), reg.ru, Hostkey, Orangewebsite, DeepSeek, Google AI Studio (Gemini), GitHub, Telegram (бот, группа, канал). По решению владельца — только по запросу; по умолчанию сверяем сервер и бота |
 
 **Важно:** S6 брать из `main`, а не из текущей ветки. Если рабочая копия отстала
 от `main` — это отдельный пункт отчёта, а не повод ругаться.

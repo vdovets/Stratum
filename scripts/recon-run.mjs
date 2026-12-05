@@ -154,6 +154,25 @@ function compare(registry, live) {
   return { gaps, ghosts };
 }
 
+function recipeCheck(known) {
+  let ui = '';
+  try { ui = readFileSync(join(ROOT, 'projects', 'tgbridge', 'src', 'ui.js'), 'utf8'); } catch { return { count: 0, badCmd: [], badObj: [] }; }
+  const block = ui.match(/const BOT_COMMANDS = \[([\s\S]*?)\];/);
+  const cmds = new Set([...(block ? block[1] : '').matchAll(/\['([a-z_]+)'/g)].map((m) => '/' + m[1]));
+  let data = { recipes: [] };
+  try { data = JSON.parse(readFileSync(join(ROOT, 'docs', 'recipes.json'), 'utf8')); } catch { return { count: 0, badCmd: [], badObj: [] }; }
+  const badCmd = [];
+  const badObj = [];
+  for (const rec of data.recipes || []) {
+    for (const step of rec.steps || []) {
+      const m = /^(\/[a-z_]+)/.exec(String(step.command || '').trim());
+      if (m && !cmds.has(m[1])) badCmd.push(`${rec.id}: ${m[1]}`);
+    }
+    for (const o of rec.objects || []) if (!known.has(o)) badObj.push(`${rec.id}: ${o}`);
+  }
+  return { count: (data.recipes || []).length, badCmd, badObj };
+}
+
 function staticCheck() {
   const text = readFileSync(REGISTRY, 'utf8');
   const ids = [...text.matchAll(/^\|\s*([A-Z]{2}-\d{2})\s*\|/gm)].map((m) => m[1]);
@@ -161,8 +180,10 @@ function staticCheck() {
   const known = new Set(ids);
   const matrix = readFileSync(join(ROOT, 'docs', 'recon', 'matrix.md'), 'utf8');
   const refs = [...matrix.matchAll(/^\|\s*([A-Z]{2}-\d{2})\b/gm)].map((m) => m[1]);
-  const unknown = [...new Set(refs.filter((id) => !known.has(id)))];
-  return { ids: ids.length, dup: [...new Set(dup)], unknown };
+  const knownRefs = new Set(refs);
+  const unknown = [...knownRefs].filter((id) => !known.has(id));
+  const unchecked = [...known].filter((id) => !knownRefs.has(id));
+  return { ids: ids.length, dup: [...new Set(dup)], unknown, unchecked, recipes: recipeCheck(known) };
 }
 
 if (args.has('--static')) {
@@ -171,8 +192,16 @@ if (args.has('--static')) {
   console.log('объектов в реестре: ' + st.ids);
   if (st.dup.length) console.log('дубли номеров: ' + st.dup.join(', '));
   if (st.unknown.length) console.log('в матрице номера не из реестра: ' + st.unknown.join(', '));
-  if (!st.dup.length && !st.unknown.length) console.log('номера уникальны, матрица ссылается только на реестр');
-  process.exit(st.dup.length || st.unknown.length ? 1 : 0);
+  if (st.unchecked.length) console.log('в реестре, но без проверки в матрице: ' + st.unchecked.join(', '));
+  if (st.recipes.count) {
+    console.log('рецептов: ' + st.recipes.count);
+    if (st.recipes.badCmd.length) console.log('команд нет в BOT_COMMANDS: ' + st.recipes.badCmd.join(', '));
+    if (st.recipes.badObj.length) console.log('рецепт ссылается на несуществующий объект: ' + st.recipes.badObj.join(', '));
+  }
+  const bad = st.dup.length || st.unknown.length || st.unchecked.length
+    || st.recipes.badCmd.length || st.recipes.badObj.length;
+  if (!bad) console.log('номера уникальны, у каждого объекта есть проверка, команды рецептов существуют');
+  process.exit(bad ? 1 : 0);
 }
 
 const REPORT = join(ROOT, 'docs', 'recon', 'run-report.md');
