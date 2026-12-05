@@ -7,7 +7,7 @@
 #
 # Использование:
 #   bash scripts/check-secrets.sh              # staged-дифф (перед коммитом)
-#   bash scripts/check-secrets.sh --all        # весь рабочий каталог (grep -rI)
+#   bash scripts/check-secrets.sh --all        # отслеживаемые файлы (git grep)
 #   git config core.hooksPath scripts/git-hooks   # включить как pre-commit
 #
 # Код возврата: 0 — чисто, 1 — найдено.
@@ -33,7 +33,8 @@ for pattern in "${PATTERNS[@]}"; do
     hits="$(git diff --cached -U0 | grep -E '^\+' | grep -Ec -e "$pattern" || true)"
   else
     root="$(git rev-parse --show-toplevel)"
-    hits="$(cd "$root" && grep -rIl -E -e "$pattern" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.worktrees --exclude-dir=dist -- . 2>/dev/null | wc -l | tr -d ' ')"
+    # Только файлы под git: игнорируемые (archive/, secrets/) не считаются.
+    hits="$(git grep -lE -e "$pattern" -- . 2>/dev/null | wc -l | tr -d ' ')"
   fi
   if [ "${hits:-0}" -gt 0 ]; then
     found=1

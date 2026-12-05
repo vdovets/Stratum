@@ -1,0 +1,139 @@
+# GitHub: одна дверь в `main`
+
+Статус: **принято 2026-12-06**, сессия «Порядок и правила».
+Заменяет правило «сессия вливает ветку через `git merge --ff-only` из `/workspace`»:
+теперь вливание — только через PR. Причина — в `docs/parallel-sessions.md`
+(2026-12-06) и `docs/incidents.md`.
+
+## Коротко
+
+- `main` защищён ruleset'ом **без списка обхода**: прямой push не проходит даже
+  у владельца. Аварийный доступ — только осознанным выключением ruleset'а.
+- Мерж — **squash**, сообщение = заголовок PR (Conventional Commits).
+- Обязательные проверки: `verify` (tgbridge), `plugins` (слоты), `static`
+  (кросс-тест), `secrets` (секреты), `title` (заголовок PR).
+- Head-ветка удаляется после мержа автоматически; дерево и локальную ветку
+  убирает сессия.
+- PR открывает агент (`node scripts/gh-pr.mjs`), авто-мерж включается для
+  `docs/` и `chore/`; `feat/`, `fix/`, `infra/`, `.github/`, `AGENTS.md` мержит
+  владелец.
+
+## Настройки репозитория
+
+**Settings → General → Pull Requests** (один раз):
+
+| Настройка | Значение | Зачем |
+|---|---|---|
+| Allow squash merging | ✅ | squash-коммит = заголовок PR |
+| Allow merge commits | ❌ | никаких merge-коммитов в `main` |
+| Allow rebase merging | ❌ | один способ мержа |
+| Automatically delete head branches | ✅ | не копить ветки после PR |
+| Allow auto-merge | ✅ | `docs/chore` мержатся без клика |
+
+Авто-мерж в приватных репозиториях требует Pro/Team; этот репозиторий публичный,
+поэтому доступен на Free. Merge queue недоступен: он для публичных репозиториев
+организаций, а `vdovets/Stratum` — личный аккаунт. Вместо него — «ветка должна
+быть впереди `main`» + squash.
+
+## Ruleset `main`
+
+**Settings → Rules → Rulesets → New branch ruleset**:
+
+| Поле | Значение |
+|---|---|
+| Name | `main` |
+| Enforcement status | **Active** |
+| Target branches | Include default branch (`~DEFAULT_BRANCH`) |
+| Bypass list | **пусто** |
+| Restrict deletions | ✅ |
+| Block force pushes | ✅ |
+| Require a pull request before merging | ✅ |
+| — Required approvals | **0** |
+| — Dismiss stale approvals | ❌ (нечего отзывать) |
+| — Require review from Code Owners | ❌ (см. ниже) |
+| — Require conversation resolution | ✅ |
+| Require status checks to pass | ✅ |
+| — Checks | `verify`, `plugins`, `static`, `secrets`, `title` |
+| — Require branches to be up to date | ✅ |
+| Require linear history | ✅ |
+
+Проверки `secrets` и `title` появятся в списке только после первого PR с новыми
+job'ами (`.github/workflows/plugins-ci.yml`). До этого ruleset требует три
+существующие: `verify`, `plugins`, `static`; два новых добавьте сразу после
+первого зелёного PR.
+
+Почему ruleset, а не classic branch protection: у ruleset'а один явный список
+обхода на все правила, а classic по умолчанию не применяется к админам — именно
+поэтому прямой push агента проходил с «Bypassed rule violations». После включения
+ruleset'а classic-правило для `main` (если оно есть) удалить, чтобы не было двух
+источников сообщений.
+
+Почему approvals = 0 и Code Owners не обязательны: в репозитории один человек,
+сам себя одобрить он не может — обязательное ревью заблокирует все PR навсегда.
+`CODEOWNERS` остаётся картой хозяев и адресатом уведомлений, а не блокировкой.
+
+## Как включить (UI, один раз)
+
+1. Settings → General → Pull Requests: включить авто-мерж и авто-удаление
+   веток, оставить только squash.
+2. Settings → Rules → Rulesets → New branch ruleset — заполнить по таблице выше.
+3. Settings → Branches: если есть classic-правило для `main` — удалить.
+4. Открыть любой PR: должны появиться обязательные проверки, кнопка Merge
+   доступна только после зелёного.
+
+## Как проверить
+
+- `git push origin main` из любого дерева должен падать (`GH013`, «protected
+  branch»). Проверять только на пустом коммите в отдельной ветке, не на `main`.
+- В PR видно «Required» у проверок; кнопка Squash and merge неактивна, пока
+  они не зелёные.
+- `https://github.com/vdovets/Stratum/settings/rules` — ruleset `main`, Active,
+  bypass пуст.
+
+## Как откатить
+
+1. Settings → Rules → `main` → Enforcement: **Disabled** (или удалить ruleset).
+2. Сделать аварийный push/мерж.
+3. Вернуть **Active** и записать случай в `docs/incidents.md`.
+
+Отключать ruleset «на минуту» без записи нельзя: это и есть обход, от которого
+уходим.
+
+## PR-поток сессии
+
+```sh
+git push -u origin <ветка>
+node scripts/gh-pr.mjs            # PR; для docs/chore сразу включает авто-мерж
+node scripts/gh-pr.mjs --auto     # явно включить авто-мерж (feat/fix — по решению)
+node scripts/gh-pr.mjs --no-auto  # оставить мерж владельцу
+```
+
+Скрипт берёт токен из `secrets/gh-token` (gitignored, 600), ничего не печатает
+и не коммитит. Если токена нет — печатает ссылку `compare/main...<ветка>`;
+PR тогда открывает владелец.
+
+Правила мержа:
+
+| Что | Кто мержит |
+|---|---|
+| `docs/`, `chore/` | авто-мерж после зелёного |
+| `feat/`, `fix/` | владелец (или `--auto` по его решению) |
+| `infra/`, `.github/`, `AGENTS.md`, `scripts/deploy-*` | всегда владелец |
+
+После мержа: GitHub удаляет head-ветку; сессия делает `git pull --ff-only`
+в `/workspace`, удаляет `.worktrees/<тема>` и локальную ветку.
+
+## Токен
+
+`secrets/gh-token` — fine-grained PAT владельца, права: Contents R/W,
+Pull requests R/W, Checks R, Metadata R. Используется только
+`scripts/gh-pr.mjs`. Значение не печатать, не коммитить, не вставлять в чат;
+при подозрении на утечку — отозвать и записать инцидент.
+
+## Чего этот документ не делает
+
+- Не настраивает deploy: деплой по-прежнему после «да» и только из чистого
+  `/workspace` на `main`.
+- Не заменяет `scripts/check-secrets.sh`: хук проверяет staged, CI — весь
+  отслеживаемый репозиторий.
+- Не отменяет правило «одна тема — одна сессия»: PR — лишь способ вливания.

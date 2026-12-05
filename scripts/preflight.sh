@@ -73,6 +73,37 @@ else
   esac
 fi
 
+# 3b. Хук секретов. Без core.hooksPath проверка секретов не запускается.
+HOOKS="$(git config --get core.hooksPath || true)"
+if [ "$HOOKS" != "scripts/git-hooks" ]; then
+  bad "хук секретов не включён: bash scripts/setup-git.sh"
+fi
+
+# 3c. Деревья: показать, что уже влито и что можно убрать (не ошибка).
+say "== деревья"
+while IFS= read -r wt; do
+  [ -n "$wt" ] || continue
+  [ "$wt" = "$ROOT" ] && continue
+  wb="$(git -C "$wt" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
+  wn="$(git -C "$wt" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+  if git -C "$wt" merge-base --is-ancestor HEAD main 2>/dev/null; then
+    wm="влита — можно удалить"
+  else
+    wm="не влита"
+  fi
+  say "   $wt — $wb (изменений $wn, $wm)"
+done < <(git worktree list --porcelain | awk '/^worktree /{print $2}')
+
+# 3d. Возраст ветки: подсказка, не ошибка. Цель — сутки, порог 48 ч.
+if [ "$ROOT" != "$MAIN_TREE" ]; then
+  TS="$(git log -1 --format=%ct HEAD 2>/dev/null || echo 0)"
+  NOW="$(date +%s)"
+  if [ "${TS:-0}" -gt 0 ]; then
+    AGE=$(( (NOW - TS) / 86400 ))
+    [ "$AGE" -ge 2 ] && say "   ветка не менялась $AGE дн. — PR уже открыт?"
+  fi
+fi
+
 # 4. Прод: версия и ключевые числа (если мост доступен из этого контейнера).
 if command -v curl >/dev/null 2>&1; then
   HEALTH="$(curl -s --max-time 3 http://tgbridge:8098/health 2>/dev/null || true)"
