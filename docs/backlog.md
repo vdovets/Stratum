@@ -209,3 +209,22 @@
   `scripts/plugin-audit.mjs`: метрики по сети, `child_process`, `eval`, секретам, обфускации,
   вердикты SAFE/LOW/MEDIUM/HIGH, отчёт в портал. Критерий готовности: одна команда →
   отчёт по любому пакету (чужому и нашему), результат виден на портале.
+- [ ] **Страж секретов в выводе инструментов (`tools/post-execute`).**
+  Конструкция и риски — `docs/control-and-safety.md` §24. Готово наполовину: есть
+  `scripts/check-secrets.sh` + `scripts/git-hooks/pre-commit` (проверка staged-диффа,
+  проверено на пробе). Осталось: подписка `@stratum/control` на `tools/post-execute`
+  с заменой содержимого (`{ kind: 'accept', content: [...] }`), маска
+  `<redacted:xxxx…:тип>`, строка «в выводе был секрет», событие `secret-redacted` в
+  аудит. Критерий: `cat` профиля через инструмент не выносит токен в ленту, а в
+  аудите появляется `secret-redacted`.
+- [ ] **`plugin_vet` (dsh-plugin-vetting 0.5.6) — причина найдена, пакет последний.**
+  Ошибка не в схеме аргументов, а в **схеме вывода**: `additionalProperties: false`
+  на `findings`, при этом сам пакет кладёт туда `noteZh`. DSH отвергает результат
+  инструмента («returned invalid output»), остальные ходы не страдают.
+  В реестре npm `0.5.6` — последняя версия (проверено `registry.npmjs.org`),
+  то есть обновлением не лечится. Варианты: (1) отчёт автору в
+  `github.com/truelove-dreamer/dsh-plugin-vetting/issues`, (2) своих проверок хватает —
+  `scripts/plugin-audit.mjs` + `scripts/check-secrets.sh`, (3) кандидаты того же класса,
+  которые надо аудировать перед установкой: `@perrylink/dsh-plugin-doctor`
+  (структура пакета, cordis-контракты, sandbox smoke), `@jieai/dsh-plugin-vet`
+  (статический вердикт + honeypot), `dsh-skill-pack-security`. Пока пользуемся своим.

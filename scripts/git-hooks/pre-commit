@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Точка входа git-хука: секреты не должны попадать в коммит.
+# Включается один раз: git config core.hooksPath scripts/git-hooks
+exec "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh"
