@@ -88,3 +88,23 @@ git branch
 git ls-remote --heads origin
 git worktree list
 ```
+
+## 2026-12-06, та же ночь — влиты #54 и #31
+
+- `feat/portal-cabinets` (PR #54) — пересоздана от `origin/main` (`5ca10b1`),
+  один squash-коммит `70e4101`; дерево `.worktrees/portal` и локальная ветка убраны.
+- `feat/journal-automation` (PR #31) — то же от `70e4101`, коммит `f555e32`;
+  `.worktrees/journal` убран.
+- `docs/portal-plan-link` (#88) — ссылка с `/map.html` на GitHub заменена путём
+  `docs/tgbridge-test-plan.md`; влита squash `7972bd6`.
+- На `origin` осталось две ветки: `main` и припаркованная `feat/crypto-collector`
+  (не трогали — это парковка по решению 06.12).
+- Рабочее дерево одно — `/workspace`.
+
+Ветки пересоздавались, а не ребейзились по коммитам: конфликты решались один раз
+на сведённом диффе (`git merge --squash <старый tip>` от свежего `origin/main`).
+Squash-мерж всё равно оставляет один коммит, поэтому истории PR это не стоит
+ничего. В #54 это дало перенумерацию `DC-10…DC-15` → `DC-12…DC-17` (номера
+заняты запиской о plugin-vet и `github-rules.md`) и раздел `PL-01…PL-10` в
+матрице: `recon --static` теперь требует строку в матрице для каждого объекта
+реестра.
