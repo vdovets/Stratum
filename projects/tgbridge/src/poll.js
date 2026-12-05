@@ -2,30 +2,69 @@
  * @file src/poll.js
  * @role Долгий опрос getUpdates и регистрация меню команд в Telegram.
  * @exports poll, setBotCommands
- * @uses telegram, store, handlers, ui
- * @invariants Один поллер на процесс; offset сохраняется после пачки.
+ * @uses telegram, store, handlers, ui, log-throttle
+ * @invariants Один поллер на процесс; offset сохраняется после пачки;
+ *             транспортный сбой пишется одной строкой на окно, а не на каждую попытку.
  */
 const { tg } = require('./lib/telegram');
 const { state, save } = require('./store');
 const { handleMessage, handleCallback } = require('./handlers');
 const { BOT_COMMANDS } = require('./ui');
+const { createNoiseGate } = require('./lib/log-throttle');
+
+// Пауза перед следующей попыткой: и после сетевого сбоя, и после ответа Telegram с ошибкой.
+const RETRY_MS = 3000;
+// Как часто повторять строку про недоступную сеть: одна строка на окно, а не на попытку.
+const WARN_MS = 5 * 60 * 1000;
 
 
-async function poll() {
-  while (true) {
+/**
+ * Долгий опрос. Возвращает управление только при maxIterations (тесты);
+ * в бою крутится вечно и сам не падает.
+ *
+ * @param {{tg?: Function, log?: object, sleep?: Function, now?: () => number,
+ *          maxIterations?: number}} [options]
+ */
+async function poll(options = {}) {
+  const tgCall = options.tg || tg;
+  const log = options.log || console;
+  const sleep = options.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
+  const maxIterations = Number(options.maxIterations) || Infinity;
+  const gate = createNoiseGate({ windowMs: WARN_MS, log, now: options.now });
+
+  for (let i = 0; i < maxIterations; i++) {
     try {
-      const r = await tg('getUpdates', { offset: state.offset, timeout: 30, allowed_updates: ['message', 'callback_query'] });
-      if (r.ok) {
-        for (const u of r.result) {
-          state.offset = u.update_id + 1;
-          if (u.callback_query) { handleCallback(u.callback_query).catch(e => console.error('cb:', e.message)); continue; }
-          const msg = u.message;
-          if (!msg || (msg.from && msg.from.is_bot)) continue;
-          handleMessage(msg).catch(e => console.error('handle:', e.message));
-        }
-        if (r.result.length) save();
+      const r = await tgCall(
+        'getUpdates',
+        { offset: state.offset, timeout: 30, allowed_updates: ['message', 'callback_query'] },
+        { quietTransport: true },
+      );
+
+      // Сеть не ответила вовсе: пишем с приглушением, чтобы обрыв не залил лог.
+      if (r && r.transport) {
+        gate.fail(`poll: getUpdates не дошёл: ${r.error || 'сеть недоступна'}`);
+        await sleep(RETRY_MS);
+        continue;
       }
-    } catch (e) { console.error('poll:', e.message); await new Promise(r => setTimeout(r, 3000)); }
+
+      gate.recovered('poll: связь с Telegram восстановлена');
+
+      if (!r || !r.ok) { await sleep(RETRY_MS); continue; }
+
+      const updates = Array.isArray(r.result) ? r.result : [];
+      for (const u of updates) {
+        state.offset = u.update_id + 1;
+        if (u.callback_query) { handleCallback(u.callback_query).catch(e => console.error('cb:', e.message)); continue; }
+        const msg = u.message;
+        if (!msg || (msg.from && msg.from.is_bot)) continue;
+        handleMessage(msg).catch(e => console.error('handle:', e.message));
+      }
+      if (updates.length) save();
+    } catch (e) {
+      // Здесь только наши ошибки разбора/обработки: сеть уже отсечена выше.
+      log.error('poll:', e.message);
+      await sleep(RETRY_MS);
+    }
   }
 }
 

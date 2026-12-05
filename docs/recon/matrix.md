@@ -94,6 +94,7 @@
 | DC-06 runbook / access / security | ✅ | |
 | DC-07 ADR 0001–0008 | ✅ | |
 | DC-08 server.md / ops-runner.md | ✅ | дата 2026-12-03 |
+| DC-09 agent-bots-research.md | ✅ | обзор рынка и паттернов, 2026-12-04 |
 
 ## Покрытие карты
 

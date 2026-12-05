@@ -1,6 +1,7 @@
 // Пересылает запросы подтверждения DSH в Telegram-бота и возвращает ответ.
-// Отвечает первым: если бот недоступен или время вышло — передаёт решение дальше
-// (веб-интерфейсу), чтобы подтверждение не потерялось.
+// Порядок: сначала веб. Если вкладка браузера открыта, карточка появляется там сразу —
+// с разбором. Если веб не ответил (вкладки нет), решение уходит в Telegram-бота.
+// Так владелец сначала видит объяснение, а бот остаётся запасным каналом.
 export const name = 'stratum-approval-telegram';
 export const inject = [];
 
@@ -13,6 +14,10 @@ export function apply(ctx, config = {}) {
   const waitMs = Number(config.waitMs) || 900000;
 
   ctx.on('approval/request', async (req, next) => {
+    // Сначала веб: next() дойдёт до браузера, если вкладка открыта.
+    // "unavailable" значит, что веб-ответчика нет — тогда идём в бота.
+    const web = await next();
+    if (web !== undefined && web !== 'unavailable') return web;
     const sessionId = req && req.agent && req.agent.session && req.agent.session.header
       ? req.agent.session.header.id
       : undefined;
@@ -47,5 +52,5 @@ export function apply(ctx, config = {}) {
       clearTimeout(timer);
       if (req.signal) req.signal.removeEventListener('abort', onAbort);
     }
-  }, true);
+  });
 }

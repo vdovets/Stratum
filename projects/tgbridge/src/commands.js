@@ -12,6 +12,7 @@ const { send, sendWith, tg, sendFile } = require('./lib/telegram');
 const { messageText } = require('./lib/text');
 const { skipMirror } = require('./lib/mirror');
 const { topicName } = require('./lib/areas');
+const { sessionsKeyboard } = require('./lib/deeplink');
 const { isProtectedTopicName, isProtectedRecord } = require('./lib/topics');
 const { state, save } = require('./store');
 const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE } = require('./config');
@@ -292,16 +293,17 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     }
     const all = allSessions();
     if (!all.length) return send(chatId, threadId, 'Сессий пока нет.', true);
-    const rows = all.slice(0, 12).map(s => {
+    const shown = all.slice(0, 12);
+    const rows = shown.map((s, i) => {
       const short = s.id.replace('session-', '').slice(0, 8);
       const where = topics.get(s.id) ? `тема ${topics.get(s.id)}` : 'без темы в боте';
       const when = new Date(s.mtime).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-      return `• **${s.title || 'без названия'}** (${short}) — ${when}, ${where}`;
+      return `${i + 1}. **${s.title || 'без названия'}** (${short}) — ${when}, ${where}`;
     });
     const tail = `\n\nВсего сессий: ${all.length}, показаны последние ${Math.min(12, all.length)}.` +
-      `\nMini app: ${MINIAPP}` +
+      `\nКнопки 🔗 ниже открывают сессию в веб-интерфейсе: ${MINIAPP}` +
       '\nСессию из веба можно привязать к теме: /open <id|название> — и продолжить здесь; ответы будут видны с обеих сторон.';
-    return send(chatId, threadId, `Сессии:\n${rows.join('\n')}${tail}`, true);
+    return sendWith(chatId, threadId, `Сессии:\n${rows.join('\n')}${tail}`, sessionsKeyboard(shown));
   }
   if (cmd === '/health') {
     try {
@@ -421,6 +423,15 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     ]] });
   }
   if (cmd === '/plugins') return send(chatId, threadId, pluginsText(), true);
+  if (cmd === '/vet') {
+    const name = (arg || '').trim();
+    if (!name) return send(chatId, threadId, 'Формат: /vet <пакет или плагин> — проверю перед установкой.', true);
+    if (!/^[@a-zA-Z0-9][@a-zA-Z0-9._/-]{0,119}$/.test(name)) {
+      return send(chatId, threadId, 'Имя пакета выглядит странно — проверь и повтори.', true);
+    }
+    return tasks.schedule(chatId, threadId,
+      `Проверь плагин «${name}» инструментом plugin_vet. Только чтение: не устанавливай его, не меняй файлы и профиль. Пришли короткий вердикт: риск (SAFE/LOW/MEDIUM/HIGH), есть ли [REVIEW], что именно нашли и что стоит проверить руками перед установкой.`);
+  }
   if (cmd === '/files') return send(chatId, threadId, repoText(), true);
   if (cmd === '/search') {
     const q = (arg || '').trim();
@@ -503,6 +514,11 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     state.roles = state.roles || {};
     if (what === 'off') { delete state.roles[uid]; save(); return send(chatId, threadId, `Убрал роль у ${uid}`, true); }
     if (what !== 'owner' && what !== 'viewer') return send(chatId, threadId, 'Роль: owner или viewer.', true);
+    // Владельца из настроек не понижаем: roleOf всё равно вернёт owner (инцидент 05.12),
+    // а сообщение «роль выдана» вводило бы в заблуждение.
+    if (what !== 'owner' && USER_ROLES.get(uid) === 'owner') {
+      return send(chatId, threadId, 'Этот id — владелец из настроек (ALLOWED_USERS): понизить его нельзя, иначе доступ потеряется. Если владелец другой — уберите id из настроек.', true);
+    }
     state.roles[uid] = what;
     save();
     return send(chatId, threadId, `Роль ${what} выдана пользователю ${uid}.`, true);

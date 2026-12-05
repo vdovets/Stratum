@@ -70,6 +70,36 @@ docs/testing-platform.md, docs/tgbridge-test-plan.md, docs/l4-start.md.
   никаких массовых рассылок.
 - Результаты — JSON в `docs/portal/*` по образцу существующих статусов.
 
+## Доступ к my.telegram.org: VPN и письмо в поддержку
+
+- **VPN не нужен.** Ошибка «Too many attempts» — ограничение на аккаунт, а не на IP
+  (так отвечает my.telegram.org при частых попытках создать приложение). Смена IP
+  через VPN обычно не помогает, а иногда добавляет проверок. Действия: подождать
+  24 часа и попробовать снова, один раз — из обычного браузера в приватном окне,
+  с уже подтверждённым номером.
+- Если ограничение держится дольше — письмо в поддержку (английский, с номера
+  телефона аккаунта, без секретов). Шаблон:
+
+```
+Subject: Cannot create a Telegram app in my.telegram.org ("Too many attempts")
+
+Hello,
+
+I am trying to create a developer application at https://my.telegram.org/apps
+for my own account (+<номер в международном формате>) to use the Telegram API
+for a personal Telegram bot. The page returns "Too many attempts, please try
+again later" for several days.
+
+I am not automating requests and I only need one application for a single
+self-hosted bot. Could you lift the restriction or tell me how long I should
+wait? My account is active and the phone number is verified.
+
+Thank you.
+```
+
+Ответ в поддержку — на `sms@telegram.org` / `support@telegram.org`; **номер
+телефона — единственное, что стоит указать**, токены и коды не отправлять.
+
 ## Ссылки
 
 - [testing-handoff.md](testing-handoff.md) — где что лежит и следующие шаги.

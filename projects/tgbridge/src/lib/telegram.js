@@ -11,7 +11,15 @@ const { TOKEN, API, MINIAPP } = require('../config');
 const { chunks, mdToHtml } = require('./text');
 
 
-async function tg(method, payload) {
+/**
+ * Вызов метода Bot API.
+ *
+ * @param {string} method
+ * @param {object} [payload]
+ * @param {{quietTransport?: boolean}} [options] quietTransport — не писать строку
+ *   на транспортный сбой: вызывающий (поллер) сообщает о нём сам, с приглушением.
+ */
+async function tg(method, payload, options = {}) {
   try {
     const res = await fetch(`${API}/${method}`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload || {}),
@@ -22,7 +30,11 @@ async function tg(method, payload) {
       console.error(method, 'failed:', data.description);
     }
     return data;
-  } catch (e) { console.error(method, 'error:', e.message); return { ok: false }; }
+  } catch (e) {
+    if (!options.quietTransport) console.error(method, 'error:', e.message);
+    // transport: true — сеть не ответила вовсе, это не ответ Telegram (B12 и /health).
+    return { ok: false, error: e.message, transport: true };
+  }
 }
 
 function keyboard(chatId) {
