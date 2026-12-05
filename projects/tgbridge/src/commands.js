@@ -430,7 +430,11 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       return send(chatId, threadId, 'Имя пакета выглядит странно — проверь и повтори.', true);
     }
     return tasks.schedule(chatId, threadId,
-      `Проверь плагин «${name}» инструментом plugin_vet. Только чтение: не устанавливай его, не меняй файлы и профиль. Пришли короткий вердикт: риск (SAFE/LOW/MEDIUM/HIGH), есть ли [REVIEW], что именно нашли и что стоит проверить руками перед установкой.`);
+      `Проверь плагин «${name}» статическим аудитом: node scripts/plugin-audit.mjs ${name} ` +
+      '(скрипт только скачивает и читает файлы, ничего не устанавливает и не исполняет). ' +
+      'Не устанавливай плагин, не меняй файлы и профиль. Пришли короткий вердикт: ' +
+      'риск (SAFE/LOW/MEDIUM/HIGH), есть ли [REVIEW], что именно нашли и что стоит ' +
+      'проверить руками перед установкой. Если аудитор не отработал — скажи прямо, не угадывай.');
   }
   if (cmd === '/files') return send(chatId, threadId, repoText(), true);
   if (cmd === '/search') {
