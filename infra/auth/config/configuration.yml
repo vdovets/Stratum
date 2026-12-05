@@ -1,0 +1,87 @@
+###############################################################################
+# Authelia 4.38 — конфигурация Stratum
+#
+# Монтируется в контейнер как /config/configuration.yml:ro (см. docker-compose.yml).
+# Изменяемые файлы — в томе /data:
+#   /data/users_database.yml  список пользователей (хеши argon2id)
+#   /data/db.sqlite3          сессии, бан-лист, second factor
+#   /data/notification.txt    «письма» (notifier: filesystem, почту не шлём)
+#
+# Пользователь и его пароль — scripts/authelia-user.mjs (хеш считается локально,
+# пароль в контейнер не передаётся).
+###############################################################################
+
+theme: light
+
+server:
+  address: 'tcp://0.0.0.0:9091'
+  endpoints:
+    authz:
+      forward-auth:
+        implementation: 'ForwardAuth'
+  buffers:
+    read: 4096
+    write: 4096
+
+log:
+  level: info
+  format: text
+
+telemetry:
+  metrics:
+    enabled: false
+
+totp:
+  issuer: 'Stratum'
+  period: 30
+  skew: 1
+
+webauthn:
+  disable: true
+
+identity_validation:
+  reset_password:
+    disable: true
+
+authentication_backend:
+  file:
+    path: '/data/users_database.yml'
+    password:
+      algorithm: 'argon2id'
+      argon2:
+        variant: 'argon2id'
+        iterations: 3
+        memory: 65536
+        parallelism: 4
+        key_length: 32
+        salt_length: 16
+
+access_control:
+  default_policy: 'deny'
+  rules:
+    # Всё, что закрываем двухфакторным входом.
+    - domain: 'infra.offlinenet.io'
+      policy: 'two_factor'
+
+session:
+  name: 'authelia_session'
+  expiration: '1h'
+  inactivity: '5m'
+  remember_me: '1M'
+  cookies:
+    - domain: 'offlinenet.io'
+      authelia_url: 'https://auth.offlinenet.io'
+      default_redirection_url: 'https://infra.offlinenet.io'
+
+regulation:
+  max_retries: 5
+  find_time: '2m'
+  ban_time: '10m'
+
+storage:
+  local:
+    path: '/data/db.sqlite3'
+
+notifier:
+  filesystem:
+    filename: '/data/notification.txt'

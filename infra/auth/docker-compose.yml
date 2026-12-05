@@ -1,0 +1,41 @@
+# Стек auth — Authelia (2FA для Portainer и других сервисов)
+#
+# Зачем: у Portainer нет встроенного TOTP (проверено, docs/portainer-2fa.md).
+# Authelia ставится перед ним в NPM как forward-auth и спрашивает код из
+# Google Authenticator / Aegis / 1Password.
+#
+# Важно:
+#  • Порты наружу не публикуются: Authelia доступна только из proxy_net,
+#    NPM ходит на http://auth:9091.
+#  • Конфиг монтируется из репозитория ТОЛЬКО НА ЧТЕНИЕ, поэтому правки
+#    видны в git и не расходятся с сервером.
+#  • Изменяемые данные (db.sqlite3, users_database.yml) — в томе auth_data.
+#
+# Применение — через Portainer (stack auth), см. docs/authelia.md.
+
+services:
+  auth:
+    image: authelia/authelia:4.38
+    container_name: auth
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Moscow
+    volumes:
+      - /srv/stratum/volume/infra/auth/config:/config:ro
+      - auth_data:/data
+    networks:
+      - proxy_net
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  auth_data:
+
+networks:
+  proxy_net:
+    external: true
