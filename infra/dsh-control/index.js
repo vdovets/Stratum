@@ -11,7 +11,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 export const name = 'stratum-control'
-export const inject = ['approval', 'permissionPresets', 'tools']
+// `timer` обязателен: `ctx.setInterval` в `apply` берёт сервис из инжекта, и без него
+// `apply` падает с «cannot get property "timer" without inject» — плагин не монтируется
+// вообще (ни аудита, ни правил). Именно это случилось 04–05.12: строка была active,
+// а обработчики не регистрировались. Регрессия держится тестом host-audit.
+export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
 const VERSION = '0.2.0'

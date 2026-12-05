@@ -114,3 +114,10 @@ test('сбой записи аудита виден: одна жалоба в л
   assert.equal(warnings.length, 1, 'о сбое надо сказать ровно один раз')
   assert.match(warnings[0], /audit write failed/)
 })
+
+test('инжект содержит timer — иначе ctx.setInterval роняет apply и плагин не монтируется', async () => {
+  const mod = await import(MODULE)
+  assert.ok(mod.inject.includes('timer'), 'timer обязателен: без него плагин вообще не активируется')
+  assert.ok(mod.inject.includes('approval'))
+  assert.ok(mod.inject.includes('permissionPresets'))
+})
