@@ -1,7 +1,7 @@
 /**
  * @file src/handlers.js
  * @role Входящие события Telegram: сообщения, кнопки, ответы на вопрос агента.
- * @exports handleMessage, handleCallback, answerPendingQuestion
+ * @exports handleMessage, handleCallback, handleChatMember, answerPendingQuestion
  * @uses commands, tasks, approvals, ops, media, sessions, telegram, roles, store, bindings, watchers, transport-api
  * @invariants Чужой user id не получает ничего; ответ на вопрос не превращается в новую задачу.
  */
@@ -16,6 +16,7 @@ const { roleOf } = require('./roles');
 const { getApi } = require('./dsh/client');
 const { unmappedSessions } = require('./features/sessions');
 const { reconcileOnce } = require('./features/reconcile');
+const { ensureGeneralBinding } = require('./features/general');
 const { topicName } = require('./lib/areas');
 const { isProtectedTopicName, isProtectedRecord } = require('./lib/topics');
 const { restartContainer, updateStack, statusText } = require('./features/ops');
@@ -363,4 +364,20 @@ async function handleMessage(msg) {
   return schedule(chatId, threadId, text, msg);
 }
 
-module.exports = { handleMessage, handleCallback, answerPendingQuestion };
+/**
+ * Бот вошёл в группу (или его права изменились): если у чата включены темы,
+ * #General получает постоянную сессию — так же, как при старте бота.
+ * Чужие чаты не трогаем: сессия создаётся только для ALLOWED_CHATS.
+ */
+async function handleChatMember(update) {
+  const chat = (update && update.chat) || {};
+  const id = Number(chat.id) || 0;
+  if (!id || id > 0) return;                                  // личка — не наш случай
+  if (!ALLOWED.includes(String(id))) return;
+  const status = String((update.new_chat_member && update.new_chat_member.status) || '');
+  if (status !== 'member' && status !== 'administrator') return;
+  try { await ensureGeneralBinding([id]); }
+  catch (e) { console.error('general: вход в группу:', e.message); }
+}
+
+module.exports = { handleMessage, handleCallback, handleChatMember, answerPendingQuestion };
