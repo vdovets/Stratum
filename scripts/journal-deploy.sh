@@ -11,13 +11,21 @@ KEY="${KEY:-$ROOT/ops/ssh/id_ed25519_stratum}"
 KNOWN="${KNOWN:-$ROOT/ops/ssh/known_hosts}"
 [ -f "$KNOWN" ] || KNOWN="/workspace/ops/ssh/known_hosts"
 HOST_ROOT="${ROOT/#\/workspace//srv/stratum/volume}"
+IMAGE="stratum/journal-tests:1.0"
 
 ssh_run() {
   ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
 }
 
 echo "== снимок и сборка: $HOST_ROOT/journal"
-ssh_run "cd '$HOST_ROOT/journal' && sudo python3 status.py && sudo python3 build.py"
+ssh_run "cd '$HOST_ROOT/journal' && sudo python3 status.py && sudo python3 kuma.py && sudo python3 build.py"
+
+echo "== og-обложки (Playwright-контейнер)"
+if ! ssh_run "sudo docker image inspect '$IMAGE' >/dev/null 2>&1"; then
+  echo "== сборка образа $IMAGE"
+  ssh_run "sudo docker build -t '$IMAGE' '$HOST_ROOT/infra/journal-tests'"
+fi
+ssh_run "sudo docker run --rm -v '$HOST_ROOT:/workspace' -w /workspace '$IMAGE' node scripts/journal-og.mjs"
 
 echo "== выкладка на FTP"
 ssh_run "sudo python3 - '$HOST_ROOT/journal'" <<'PY'

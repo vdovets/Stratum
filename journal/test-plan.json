@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "groups": [
     {
       "code": "A",
@@ -59,6 +59,41 @@
           "title": "Счётчик отвечает",
           "steps": "GET counter.offlinenet.io/stats",
           "expect": "200, JSON с total и today",
+          "mode": "auto"
+        },
+        {
+          "id": "J-45",
+          "title": "Публичный снимок статуса",
+          "steps": "GET /status-kuma.json",
+          "expect": "200, JSON: available, services.total, backup; снимок не старше 26 ч",
+          "mode": "auto"
+        },
+        {
+          "id": "J-50",
+          "title": "Страница поиска и индекс",
+          "steps": "GET /search.html, /en/search.html, /search-index-ru.json, /search-index-en.json",
+          "expect": "200, разметка поиска, индекс только своего языка",
+          "mode": "auto"
+        },
+        {
+          "id": "J-54",
+          "title": "Страницы серий",
+          "steps": "GET /series.html, /en/series.html, /series/<slug>.html, /en/series/<slug>.html",
+          "expect": "200, один h1, столько записей, сколько в series.json",
+          "mode": "auto"
+        },
+        {
+          "id": "J-59",
+          "title": "OG-обложки файлами",
+          "steps": "GET /og/<lang>/<slug>.png для всех записей и /og/<lang>/default.png",
+          "expect": "200, image/png, 1200×630",
+          "mode": "auto"
+        },
+        {
+          "id": "J-68",
+          "title": "Страницы тегов",
+          "steps": "GET /tags.html, /en/tags.html и по 10 страниц тегов",
+          "expect": "200, один h1, теги ведут на свои страницы",
           "mode": "auto"
         }
       ]
@@ -129,6 +164,55 @@
           "steps": "GET /start.html и /en/start.html",
           "expect": "200, один H1, ссылки на записи",
           "mode": "auto"
+        },
+        {
+          "id": "J-46",
+          "title": "Виджет статуса на страницах",
+          "steps": "Разобрать / и /en/: [data-status-source], строки «сервисы» и «внешняя копия»",
+          "expect": "виджет есть на обоих языках, значения совпадают со снимком",
+          "mode": "auto"
+        },
+        {
+          "id": "J-51",
+          "title": "SEO страницы поиска",
+          "steps": "Разобрать head /search.html",
+          "expect": "один h1, canonical, hreflang, не noindex",
+          "mode": "auto"
+        },
+        {
+          "id": "J-60",
+          "title": "OG и twitter в head",
+          "steps": "Разобрать / и пост RU/EN",
+          "expect": "og:image абсолютный с ?v=, 1200×630, twitter:card=summary_large_image, URL 200",
+          "mode": "auto"
+        },
+        {
+          "id": "J-61",
+          "title": "Превью в Telegram",
+          "steps": "Отправить ссылку поста в канал/бота, посмотреть карточку",
+          "expect": "картинка 1200×630, заголовок и описание на месте",
+          "mode": "manual"
+        },
+        {
+          "id": "J-69",
+          "title": "Sitemap с hreflang и «о проекте»",
+          "steps": "Разобрать sitemap.xml и GET /about.html, /en/about.html",
+          "expect": "xhtml:link ru/en/x-default у страниц, about 200 с одним h1",
+          "mode": "auto"
+        },
+        {
+          "id": "J-72",
+          "title": "Блок подписки на дайджест",
+          "steps": "Разобрать страницу дайджеста и «о проекте»",
+          "expect": "подписка письмом (mailto) и ссылки на серии/поиск/теги",
+          "mode": "auto"
+        },
+        {
+          "id": "J-73",
+          "title": "Меню: четыре блока и подписка",
+          "steps": "Разобрать <nav class=\"quick\"> на / и дайджесте",
+          "expect": "4 блока в порядке «о проекте → навигация → связь → карта», кнопка подписки",
+          "mode": "auto"
         }
       ]
     },
@@ -162,6 +246,13 @@
           "title": "Язык данных календаря",
           "steps": "Проверить JOURNAL.lang и месяцы",
           "expect": "lang=en на /en/, 12 месяцев",
+          "mode": "auto"
+        },
+        {
+          "id": "J-55",
+          "title": "Серия: порядок, часть, hreflang",
+          "steps": "Сверить series.json с HTML серии и поста",
+          "expect": "порядок совпадает, «часть N из M», hreflang-пара, sitemap",
           "mode": "auto"
         }
       ]
@@ -218,6 +309,27 @@
           "steps": "GET counter/top?days=30",
           "expect": "items — массив страниц",
           "mode": "auto"
+        },
+        {
+          "id": "J-62",
+          "title": "Города: k-anonymity",
+          "steps": "GET counter/cities?days=30",
+          "expect": "только города с ≥k посетителями, координаты центра округлены",
+          "mode": "auto"
+        },
+        {
+          "id": "J-63",
+          "title": "Города: health и флаг",
+          "steps": "Сверить /health и /cities",
+          "expect": "city, city_stats, city_k согласованы; CORS",
+          "mode": "auto"
+        },
+        {
+          "id": "J-66",
+          "title": "Города: страны как верхний уровень",
+          "steps": "GET counter/cities?days=30, разобрать countries",
+          "expect": "страны с городами и hidden, сортировка по посетителям, каждый город ≥ k",
+          "mode": "auto"
         }
       ]
     },
@@ -258,6 +370,20 @@
           "title": "404",
           "steps": "GET /no-such-page",
           "expect": "404, не 200",
+          "mode": "auto"
+        },
+        {
+          "id": "J-47",
+          "title": "Статус без внутренних данных",
+          "steps": "Проверить status-kuma.json и HTML на адреса, токены, имена мониторов",
+          "expect": "нет ссылок, хостов, IP, имени монитора; только счётчики и время",
+          "mode": "auto"
+        },
+        {
+          "id": "J-64",
+          "title": "Города: приватность",
+          "steps": "Разобрать /cities",
+          "expect": "нет visitor/ip, CORS, пустой ответ при выключенном флаге",
           "mode": "auto"
         }
       ]
@@ -307,6 +433,76 @@
           "steps": "Playwright colorScheme=dark, / и пост",
           "expect": "нет горизонтального скролла и ошибок консоли",
           "mode": "playwright"
+        },
+        {
+          "id": "J-48",
+          "title": "Виджет статуса, мобильный",
+          "steps": "Playwright 390, /: правый блок, строки статуса",
+          "expect": "виджет виден, нет горизонтального скролла",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-49",
+          "title": "Статус: graceful fallback",
+          "steps": "Playwright: запрос /status-kuma.json обрывается",
+          "expect": "«нет данных» в строке статуса, вёрстка не едет",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-52",
+          "title": "Поиск RU/EN и подсветка",
+          "steps": "Playwright: запрос в /search.html и /en/search.html на 390/1024/1440",
+          "expect": "найдено, есть mark, пустой результат с подсказкой, без скролла",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-53",
+          "title": "Поиск: клавиатура и доступность",
+          "steps": "Playwright: /, ввод, Esc",
+          "expect": "/ ставит фокус, aria-live и label есть, Esc чистит",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-56",
+          "title": "Серия на мобильном",
+          "steps": "Playwright 390: страница серии и пост из серии",
+          "expect": "без скролла вбок, чип серии и prev/next",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-65",
+          "title": "Карта: города и страны",
+          "steps": "Playwright 390: /map.html",
+          "expect": "страны работают, кнопки городов только при включённом флаге; нет скролла",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-67",
+          "title": "Карта: страна → города",
+          "steps": "Playwright: клик по «города» в строке страны на 1440 и 390",
+          "expect": "раскрываются города и точки, повторный клик сворачивает, без скролла",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-70",
+          "title": "Переключатель темы",
+          "steps": "Playwright: клики по кнопке темы, перезагрузка",
+          "expect": "авто → светлая → тёмная, выбор запоминается, фон тёмный, без скролла",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-71",
+          "title": "Теги и «о проекте» на мобильном",
+          "steps": "Playwright 390: /tags.html, /about.html, EN",
+          "expect": "один h1, нет горизонтального скролла",
+          "mode": "playwright"
+        },
+        {
+          "id": "J-74",
+          "title": "Меню на мобильном",
+          "steps": "Playwright 390: меню и кнопка подписки",
+          "expect": "4 блока, разделители, кнопка видна, нет скролла",
+          "mode": "playwright"
         }
       ]
     },
@@ -348,6 +544,20 @@
           "steps": "Проверить stats после публикации",
           "expect": "total не упал, today растёт",
           "mode": "manual"
+        },
+        {
+          "id": "J-57",
+          "title": "Дайджест не чаще раза в неделю",
+          "steps": "Сверить записи с полем week",
+          "expect": "одна запись на неделю, тег «итоги», дата внутри недели, интервал ≥ 7 дней",
+          "mode": "auto"
+        },
+        {
+          "id": "J-58",
+          "title": "Дайджест: пара и ссылки",
+          "steps": "GET дайджеста RU/EN, пройти по ссылкам",
+          "expect": "200 у обоих, один h1, все ссылки живые",
+          "mode": "auto"
         }
       ]
     }

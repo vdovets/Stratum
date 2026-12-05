@@ -80,3 +80,13 @@ journal/test-artifacts/
 # Живой аудит-лог пишет @stratum/control; в git — месячные снимки
 # в docs/history/audit/ (см. docs/audit/README.md)
 docs/audit/*.jsonl
+
+# Версия ассетов для сброса кеша (генерируется build.py)
+journal/asset-version
+
+# Снимок публичного статуса Kuma (генерируется kuma.py)
+journal/kuma.json
+
+# Staging-прогон полигона (не прод)
+journal/test-status-stage.json
+journal/test-findings-stage.json
