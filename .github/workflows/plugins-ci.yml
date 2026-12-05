@@ -19,7 +19,6 @@ jobs:
       - name: Тесты своих плагинов (слоты и приоритеты)
         run: node --test infra/dsh-control/test/*.test.mjs
       - name: Тесты брендинга PWA (манифест, иконки, метка)
-      - name: Тесты брендинга PWA (манифест, иконки, метка)
         run: node --test infra/dsh-pwa/test/*.test.mjs
 
   secrets:
