@@ -4,6 +4,36 @@
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
 
+## 2026-12-05 — 1.7.3 (закрытие долгов прогона тестов)
+
+- Повод: прогон тестов бота 05.12 нашёл три долга (см.
+  `docs/tgbridge-test-run-2026-12-05.md`). Ветки: `fix/tgbridge-watcher-noise`
+  (#73), `fix/tgbridge-vet-audit` (#74), `fix/role-owner-priority` (#71),
+  релиз `chore/tgbridge-1.7.3` (#76), тег `tgbridge-v1.7.3`.
+- Что поменялось:
+  - `/vet` ставит агенту задачу со статическим аудитом `scripts/plugin-audit.mjs`
+    вместо несуществующего инструмента `plugin_vet`;
+  - владельца из `ALLOWED_USERS` нельзя понизить через `/role`; `/role` объясняет отказ;
+  - обрывы подписки считаются в `wsDrops`, `reconnects` — только повторный сбой
+    подряд; строки обрыва идут через гейт `createNoiseGate` (окно 5 минут).
+  Тестов 253, меню 55 команд.
+- Деплой: `scripts/deploy-tgbridge.sh` из `/workspace` на коммите `f3a9d48`,
+  2026-12-05 11:59 UTC. Бэкап предыдущей версии — `/opt/stacks/tgbridge/app.bak-20261205-115925`
+  (в нём **1.7.2**); состояние не менялось. Рестарт через Portainer API — `204`,
+  контейнер `running`, `RestartCount=0`, старт `11:59:43 UTC`.
+- Проверки после: `/health` → `{"ok":true,"version":"1.7.3","transport":"api",
+  "apiBase":"http://172.20.0.8:3080","active":0,"queued":0,"parallelLimit":2,
+  "mirror":{"delivered":0,"failed":0,"lagAvgMs":0,"lagMaxMs":0},"reconnects":0,
+  "wsDrops":0,"stale":12}`; в логе `bot: меню команд установлено ( 55 шт )`,
+  `reconcile: проверено 24 active 12 stale 0`; портал пересобран
+  (55 команд, 16 доменов, 15 стеков, code 469 КБ, map 53 КБ).
+- Откат: `sudo rm -rf /opt/stacks/tgbridge/app/src && sudo cp -a
+  /opt/stacks/tgbridge/app.bak-20261205-115925/src /opt/stacks/tgbridge/app/src`
+  и тем же образом `bridge.js`/`package.json`, затем Portainer → `tgbridge` → Restart.
+  Состояние откатывать не нужно (схема та же).
+- Автозапись скрипта (D11) появилась и проверена; эта запись её дополняет
+  (бэкап, рестарт, портал, откат).
+
 ## 2026-12-05 — восстановление роли владельца (тест T-03)
 
 - Что случилось: при проверке ролей в проде в `state.roles` осталась запись
