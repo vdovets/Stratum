@@ -54,15 +54,25 @@ def load(slug=None, lang='ru'):
     return parse_entry(os.path.join(folder, name)), name[:-3]
 
 
+def asset_version():
+    try:
+        return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'asset-version'),
+                    encoding='utf-8').read().strip()
+    except OSError:
+        return ''
+
+
 def render(meta, slug, en_meta):
+    ver = asset_version()
+    q = ('?v=' + ver) if ver else ''
     tags = ' '.join('#' + html.escape(t.strip()).replace(' ', '_')
                     for t in meta.get('tags', '').split(',') if t.strip())
-    ru_url = f"{BASE}/posts/{slug}.html"
+    ru_url = f"{BASE}/posts/{slug}.html{q}"
     text = (f"<b>{html.escape(meta.get('title', slug))}</b>\n\n"
             f"{html.escape(meta.get('summary', ''))}\n\n"
             f'<a href="{ru_url}">Читать по-русски →</a>')
     if en_meta:
-        en_url = f"{BASE}/en/posts/{slug}.html"
+        en_url = f"{BASE}/en/posts/{slug}.html{q}"
         text += (f"\n\n<b>{html.escape(en_meta.get('title', slug))}</b>\n\n"
                  f"{html.escape(en_meta.get('summary', ''))}\n\n"
                  f'<a href="{en_url}">Read in English →</a>')

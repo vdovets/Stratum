@@ -8,6 +8,37 @@
   const list = document.getElementById('post-list');
   const isIndex = !!list;
 
+  /* ---------- theme: авто -> светлая -> тёмная ---------- */
+  const THEME_KEY = 'stratum-theme';
+  const THEME_ORDER = ['auto', 'light', 'dark'];
+  function storedTheme() {
+    try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; }
+  }
+  function applyTheme(mode) {
+    const root = document.documentElement;
+    if (mode === 'auto') delete root.dataset.theme;
+    else root.dataset.theme = mode;
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    const word = labels.theme || 'theme';
+    btn.textContent = mode === 'dark' ? '☾' : (mode === 'light' ? '☀' : '◐');
+    btn.title = word + ': ' + mode;
+    btn.setAttribute('aria-label', word + ': ' + mode);
+    btn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+  }
+  function initTheme() {
+    applyTheme(storedTheme());
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const idx = THEME_ORDER.indexOf(storedTheme());
+      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* приватный режим */ }
+      applyTheme(next);
+    });
+  }
+  initTheme();
+
   const pad = n => String(n).padStart(2, '0');
   const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -40,7 +71,8 @@
 
   function navigate() {
     const p = params().toString();
-    location.href = J.index + (p ? '?' + p : '');
+    const sep = J.index.includes('?') ? '&' : '?';
+    location.href = J.index + (p ? sep + p : '');
   }
 
   function matches(post) {
@@ -168,6 +200,11 @@
     };
   }
 
+  function scrollTop() {
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    catch (e) { window.scrollTo(0, 0); }
+  }
+
   function pickDay(s) {
     state.month = null;
     if (!state.from || (state.from && state.to)) {
@@ -180,6 +217,7 @@
     }
     renderCalendar();
     apply(true);
+    scrollTop();
   }
 
   /* ---------- tags and search ---------- */
@@ -192,6 +230,21 @@
       state.from = state.to = state.month = null;
       apply(false);
       renderCalendar();
+      scrollTop();
+    });
+  });
+
+  document.querySelectorAll('.quick a').forEach(a => {
+    a.addEventListener('click', ev => {
+      const href = a.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || href.includes('#')) return;
+      try {
+        const u = new URL(href, location.href);
+        if (u.pathname === location.pathname && !u.hash) {
+          ev.preventDefault();
+          scrollTop();
+        }
+      } catch (e) { /* обычная ссылка */ }
     });
   });
 
@@ -283,7 +336,7 @@
     const body = document.querySelector('.country-table tbody');
     if (body) {
       body.innerHTML = rows.map(r =>
-        '<tr><td>' + r.name + '</td><td class="n">' + r.n + '</td></tr>').join('');
+        '<tr data-country="' + r.code + '"><td>' + r.name + '</td><td class="n">' + r.n + '</td></tr>').join('');
     }
     const empty = document.getElementById('map-empty');
     if (empty) empty.hidden = rows.length > 0;
@@ -292,6 +345,44 @@
   function setText(id, value) {
     const el = document.getElementById(id);
     if (el) el.textContent = value;
+  }
+
+  /* ---------- status (публичный снимок Kuma, сделан на сборке) ---------- */
+  function humanAge(sec) {
+    const h = Math.floor(sec / 3600);
+    if (h < 1) return lang === 'ru' ? 'меньше часа назад' : 'less than an hour ago';
+    if (h < 48) return lang === 'ru' ? h + ' ч назад' : h + ' h ago';
+    return lang === 'ru' ? Math.floor(h / 24) + ' дн. назад' : Math.floor(h / 24) + ' d ago';
+  }
+
+  function setStatusUnknown() {
+    const no = labels.noData || '—';
+    setText('status-services', no);
+    setText('status-backup-copy', no);
+    setText('status-note', no);
+  }
+
+  function applyStatus(d) {
+    if (!d || !d.available || !d.services || !d.services.total) { setStatusUnknown(); return; }
+    const s = d.services;
+    let text = s.up + '/' + s.total;
+    if (s.down > 0) text += ' · ' + s.down + ' ' + (labels.downShort || 'down');
+    setText('status-services', text);
+    const b = d.backup || {};
+    if (b.state === 'down') setText('status-backup-copy', labels.backupFailed || 'failed');
+    else if (b.state === 'up' && typeof b.age_sec === 'number') setText('status-backup-copy', humanAge(b.age_sec));
+    else setText('status-backup-copy', labels.noData || '—');
+    const when = String(d.generated_at || '').slice(11, 16);
+    if (when) setText('status-note', (labels.statusAt || 'status at') + ' ' + when);
+  }
+
+  async function loadStatus() {
+    if (!document.getElementById('status-services')) return;
+    try {
+      const r = await fetch(J.status, { cache: 'no-store' });
+      if (!r.ok) throw new Error('status ' + r.status);
+      applyStatus(await r.json());
+    } catch (e) { setStatusUnknown(); }
   }
 
   async function loadMap() {
@@ -307,6 +398,7 @@
     if (!stats) {
       const e = document.getElementById('map-empty');
       if (e) e.hidden = false;
+      setText('counter-state', labels.noData || '—');
     }
     if (stats) {
       setText('visits-total', stats.total);
@@ -314,6 +406,7 @@
       setText('visits-live', stats.live);
       setText('big-total', stats.total);
       setText('big-today', stats.today);
+      setText('counter-state', labels.counterOk || 'ok');
     }
     if (stats && countries) {
       renderSmall(stats, countries);
@@ -346,18 +439,238 @@
       if (!r.ok) return;
       const data = await r.json();
       const byUrl = Object.fromEntries(posts.map(p => [p.url, p]));
-      const items = (data.items || []).filter(it => byUrl[it.page]);
+      const staticPages = lang === 'ru'
+        ? { '/': 'Главная', '/start.html': labels.start, '/map.html': labels.map }
+        : { '/en/': 'Stratum Journal', '/en/start.html': labels.start, '/en/map.html': labels.map };
+      const labelFor = page => (byUrl[page] && byUrl[page].title) || staticPages[page] || '';
+      const items = (data.items || []).filter(it => labelFor(it.page)).slice(0, 5);
       if (!items.length) return;
       listEl.innerHTML = items.map(it => {
-        const p = byUrl[it.page];
-        return '<li><a href="' + p.url + '">' + p.title + '</a> <span class="n">' + it.count + '</span></li>';
+        const base = byUrl[it.page] ? byUrl[it.page].url : it.page;
+        const link = base + (J.asset ? (base.includes('?') ? '&' : '?') + 'v=' + J.asset : '');
+        return '<li><a href="' + link + '">' + labelFor(it.page) + '</a> <span class="n">' + it.count + '</span></li>';
       }).join('');
       box.hidden = false;
     } catch (e) { /* популярное не критично */ }
   }
 
+  /* ---------- search page ---------- */
+  let searchDocs = null;
+
+  function escHtml(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function tokens(q) {
+    return q.trim().toLowerCase().split(/\s+/).filter(t => t.length > 0);
+  }
+
+  function highlight(text, toks) {
+    if (!toks.length) return escHtml(text);
+    const re = new RegExp(toks.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
+    let out = '', last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      out += escHtml(text.slice(last, m.index)) + '<mark>' + escHtml(m[0]) + '</mark>';
+      last = m.index + m[0].length;
+      if (!m[0].length) re.lastIndex++;
+    }
+    return out + escHtml(text.slice(last));
+  }
+
+  function snippet(text, toks) {
+    if (!text) return '';
+    const low = text.toLowerCase();
+    let at = -1;
+    toks.forEach(t => { const i = low.indexOf(t); if (i !== -1 && (at === -1 || i < at)) at = i; });
+    if (at === -1) return text.slice(0, 160) + (text.length > 160 ? '…' : '');
+    const start = Math.max(0, at - 70);
+    const end = Math.min(text.length, at + 130);
+    return (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+  }
+
+  function searchRun(q) {
+    const listEl = document.getElementById('search-results');
+    const countEl = document.getElementById('search-count');
+    const emptyEl = document.getElementById('search-empty');
+    if (!listEl) return;
+    const toks = tokens(q);
+    if (!toks.length) {
+      listEl.innerHTML = '';
+      if (countEl) countEl.textContent = '';
+      if (emptyEl) emptyEl.hidden = true;
+      return;
+    }
+    const hits = [];
+    (searchDocs || []).forEach(d => {
+      const title = d.title.toLowerCase();
+      const summ = (d.summary || '').toLowerCase();
+      const tags = (d.tags || []).join(' ').toLowerCase();
+      const text = (d.text || '').toLowerCase();
+      const hay = title + ' ' + summ + ' ' + tags + ' ' + d.date + ' ' + text;
+      if (!toks.every(t => hay.includes(t))) return;
+      let score = 0;
+      toks.forEach(t => {
+        if (title.includes(t)) score += 6;
+        if (tags.includes(t)) score += 3;
+        if (summ.includes(t)) score += 2;
+        if (text.includes(t)) score += 1;
+      });
+      hits.push({ d, score });
+    });
+    hits.sort((a, b) => b.score - a.score || (a.d.date < b.d.date ? 1 : -1));
+    listEl.innerHTML = hits.slice(0, 30).map(({ d }) => {
+      const url = d.url + (J.asset ? (d.url.includes('?') ? '&' : '?') + 'v=' + J.asset : '');
+      const meta = [escHtml(fmt(d.date))].concat((d.tags || []).map(t => '#' + escHtml(t))).join(' · ');
+      return '<li><a class="result-title" href="' + url + '">' + highlight(d.title, toks) + '</a>' +
+        '<div class="result-meta">' + meta + '</div>' +
+        '<p class="result-text">' + highlight(snippet(d.summary || d.text, toks), toks) + '</p></li>';
+    }).join('');
+    if (countEl) countEl.textContent = hits.length ? (labels.found || 'found') + ': ' + hits.length : '';
+    if (emptyEl) emptyEl.hidden = hits.length > 0;
+    const p = new URLSearchParams();
+    if (q.trim()) p.set('q', q.trim());
+    history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+  }
+
+  function initSearch() {
+    const input = document.getElementById('search-page');
+    if (!input) return;
+    const form = input.closest('form');
+    const run = () => searchRun(input.value);
+    input.value = new URLSearchParams(location.search).get('q') || '';
+    input.addEventListener('input', run);
+    if (form) form.addEventListener('submit', ev => { ev.preventDefault(); run(); });
+    document.addEventListener('keydown', ev => {
+      const tag = (ev.target.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || ev.target.isContentEditable;
+      if (ev.key === '/' && !typing) { ev.preventDefault(); input.focus(); input.select(); }
+      else if (ev.key === 'Escape') {
+        if (input.value) { input.value = ''; run(); }
+        input.blur();
+      }
+    });
+    fetch(J.searchIndex, { cache: 'force-cache' })
+      .then(r => (r.ok ? r.json() : []))
+      .catch(() => [])
+      .then(docs => {
+        searchDocs = Array.isArray(docs) ? docs : [];
+        const hint = document.getElementById('search-hint');
+        if (hint && !searchDocs.length) hint.textContent = labels.noData || '';
+        run();
+      });
+  }
+
+  /* ---------- cities: страна -> её города ---------- */
+  let cityData = null;
+  let activeCountry = null;
+
+  function clearCityDots() {
+    const g = document.getElementById('map-points');
+    if (g) g.querySelectorAll('.city-dot').forEach(n => n.remove());
+  }
+
+  function drawCityDots(code) {
+    const g = document.getElementById('map-points');
+    clearCityDots();
+    const bucket = cityData && cityData.countries[code];
+    if (!g || !bucket) return;
+    bucket.cities.forEach(c => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      el.setAttribute('cx', ((c.lon + 180) / 360 * 1000).toFixed(1));
+      el.setAttribute('cy', ((90 - c.lat) / 180 * 500).toFixed(1));
+      el.setAttribute('r', String(Math.min(9, 3 + Math.log2(c.n + 1) * 2)));
+      el.setAttribute('class', 'city-dot');
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      t.textContent = c.city + ': ' + c.n;
+      el.appendChild(t);
+      g.appendChild(el);
+    });
+  }
+
+  function cityListHtml(code) {
+    const bucket = cityData && cityData.countries[code];
+    if (!bucket) return '';
+    const items = bucket.cities.map(c =>
+      '<li><span class="city-name">' + escHtml(c.city) + '</span> <span class="n">' + c.n + '</span></li>').join('');
+    const hidden = bucket.hidden > 0
+      ? '<li class="city-hidden">' + escHtml(labels.citiesHiddenShort || labels.citiesHidden || '') + bucket.hidden + '</li>' : '';
+    return '<tr class="city-row" data-for="' + code + '"><td colspan="2"><ul class="city-list">'
+      + items + hidden + '</ul></td></tr>';
+  }
+
+  function collapseCities() {
+    document.querySelectorAll('.city-row').forEach(r => r.remove());
+    document.querySelectorAll('.city-toggle[aria-expanded="true"]')
+      .forEach(b => b.setAttribute('aria-expanded', 'false'));
+    activeCountry = null;
+    clearCityDots();
+  }
+
+  function toggleCountry(row) {
+    const code = row && row.dataset ? row.dataset.country : '';
+    if (!code) return;
+    const wasOpen = activeCountry === code;
+    collapseCities();
+    if (wasOpen) return;
+    const btn = row.querySelector('.city-toggle');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    row.insertAdjacentHTML('afterend', cityListHtml(code));
+    activeCountry = code;
+    drawCityDots(code);
+  }
+
+  function decorateCountries() {
+    if (!cityData) return;
+    document.querySelectorAll('table.country-table tbody tr[data-country]').forEach(row => {
+      if (row.querySelector('.city-toggle')) return;
+      const bucket = cityData.countries[row.dataset.country];
+      if (!bucket || (!bucket.cities.length && !bucket.hidden)) return;
+      const cell = row.querySelector('td');
+      if (!cell) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'city-toggle';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.textContent = labels.citiesOpen || 'cities';
+      cell.appendChild(document.createTextNode(' '));
+      cell.appendChild(btn);
+    });
+  }
+
+  async function loadCities() {
+    const box = document.getElementById('cities');
+    if (!box) return;
+    try {
+      const r = await fetch(COUNTER + '/cities?days=30', { cache: 'no-store' });
+      if (!r.ok) return;
+      const data = await r.json();
+      // Флаг на счётчике выключен или городов нет — карта остаётся по странам.
+      if (!data.enabled || !Array.isArray(data.countries) || !data.countries.length) return;
+      cityData = { countries: Object.fromEntries(data.countries.map(c => [c.country, c])) };
+      const note = document.getElementById('cities-hidden');
+      if (note && data.hidden > 0) {
+        note.textContent = (labels.citiesHidden || '') + data.hidden;
+        note.hidden = false;
+      }
+      box.hidden = false;
+      decorateCountries();
+      const table = document.querySelector('table.country-table');
+      if (table && !table.dataset.drill) {
+        table.dataset.drill = '1';
+        table.addEventListener('click', ev => {
+          const btn = ev.target.closest('button.city-toggle');
+          if (!btn) return;
+          ev.preventDefault();
+          toggleCountry(btn.closest('tr'));
+        });
+      }
+    } catch (e) { /* города не критичны: карта стран остаётся */ }
+  }
+
   /* ---------- start ---------- */
   renderCalendar();
   if (isIndex) apply(false);
-  hit().then(() => { loadMap(); loadTop(); });
+  if (J.page === 'search') initSearch();
+  loadStatus();
+  hit().then(() => { loadMap().then(loadCities); loadTop(); });
 })();
