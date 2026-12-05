@@ -1,3 +1,6 @@
+# Локальные снимки данных (Portainer и пр.) — не в git; уходят в офсайт через restic
+backups/
+
 # Secrets — never commit
 .env
 .env.*
