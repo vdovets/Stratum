@@ -6,7 +6,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Порядок и правила | `chore/order` | `.worktrees/order` | [#83](https://github.com/vdovets/Stratum/pull/83) | ждёт настроек GitHub | 2026-12-06 |
+| Порядок и правила | `chore/housekeeping` | `.worktrees/housekeeping` | [#83](https://github.com/vdovets/Stratum/pull/83) влит; #84/#85 — долги | в работе | 2026-12-06 |
 
 ## Как заполнять
 

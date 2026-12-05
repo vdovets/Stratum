@@ -57,9 +57,9 @@ squash-мержами. Ветки с уникальной работой в чи
 |---|---|
 | `feat/journal-automation` | 32 коммита, 62 файла; открытый PR #31; не влита |
 | `feat/portal-cabinets` | 11 коммитов, 25 файлов; открытый PR #54 |
-| `docs/portal-dsh-login` | 1 коммит, 36 строк уникального текста; PR не открыт |
-| `feat/crypto-collector` | 38 новых файлов, припаркованный крипто-проект |
-| `feat/approval-explain` | ветка влита, но в дереве лежит **незакоммиченный** фикс инцидента 05.12 (4 строки `priority: -1`) |
+| `docs/portal-dsh-login` | 1 коммит, 36 строк; 06.12 — PR #85, авто-мерж |
+| `feat/crypto-collector` | 38 новых файлов; 06.12 — тег `backup/crypto-collector-20261206`, ветка удалена |
+| `feat/approval-explain` | фикс инцидента 05.12 закоммичен 06.12 в PR #84 + тест слота; дерево убрать после мержа |
 
 Деревья оставлены: `.worktrees/journal`, `.worktrees/portal`,
 `.worktrees/portal-login`, `.worktrees/approval-explain` (грязное — не трогали).
@@ -74,9 +74,9 @@ squash-мержами. Ветки с уникальной работой в чи
 
 ## Состояние после
 
-- Локально: 7 веток — `main`, `chore/order`, `feat/journal-automation`,
-  `feat/portal-cabinets`, `docs/portal-dsh-login`, `feat/crypto-collector`,
-  `feat/approval-explain`.
+- Локально: `main`, `chore/housekeeping`, `feat/journal-automation`,
+  `feat/portal-cabinets`, `docs/portal-dsh-login`, `feat/approval-explain`
+  (ветка `feat/crypto-collector` заменена тегом).
 - На `origin`: 5 — `main`, три ветки с работой, `docs/portal-dsh-login`
   (+ `chore/order` после push).
 - Деревьев: 6 (вкл. `/workspace`).
