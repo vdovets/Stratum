@@ -1,15 +1,30 @@
 /**
- * Client half of the approval explainer: renders a human-readable breakdown of the
- * pending approval inside the approval card's `conversation.approval.detail` slot.
+ * Client half of the control bundle. Three things in the browser:
+ * - the approval explainer inside `conversation.approval.detail` (plain-language
+ *   breakdown of the pending request);
+ * - the permission banner in `conversation.composer.dock`;
+ * - the dispatcher panel in `conversation.session.header.actions`: «в фоне: N»
+ *   with live subagents and live background jobs, a drill-down per row and a
+ *   stop on every live row.
  *
- * Pure presentation: it never answers the request and never hides the technical
- * arguments — it only adds a plain-language layer on top of them.
+ * Pure presentation plus thin business faces handed to the slots: the panel
+ * owns no transport of its own and reads only the shipped `jobs` and `sessions`
+ * client services, so it cannot drift away from what the agent is doing.
  */
 window.__ModuleLoader__.load({
   id: '@stratum/control',
   factory(require) {
     const React = require('react')
     const h = React.createElement
+    const { useEffect, useMemo, useRef, useState } = React
+    // Панель — поповер шапки: шапка клипает overflow, поэтому тело рисуем порталом.
+    // Без `react-dom` (другая сборка веба) панель просто останется абсолютной.
+    let createPortal
+    try {
+      createPortal = require('react-dom').createPortal
+    } catch {
+      createPortal = undefined
+    }
 
     const RISK_COLOR = { high: '#b45309', medium: '#a16207', low: '#15803d' }
     const RISK_LABEL = { high: 'высокий', medium: 'средний', low: 'низкий' }
@@ -400,6 +415,601 @@ window.__ModuleLoader__.load({
       }, h('strong', { style: { whiteSpace: 'nowrap' } }, tone.title), h('span', null, tone.text), h('span', { style: { marginLeft: 'auto', whiteSpace: 'nowrap', opacity: 0.85 } }, tone.hint))
     }
 
+    // ── Диспетчерская: кто работает в фоне и как это остановить ─────────────
+    //
+    // Замысел владельца: открыл — увидел, что происходит под капотом; при
+    // интересе провалился в субагента или задание. Данные только штатные:
+    // `ctx.jobs` (ростер сессии и живые наблюдения) и `ctx.sessions.list`
+    // (сессии, включая дочерние). Своего транспорта нет — панель не может
+    // «зависнуть» отдельно от агента и не показывает придуманных состояний.
+
+    /** Слот шапки сессии: рядом со штатным списком фоновых заданий. */
+    const DISPATCH_SLOT = 'conversation.session.header.actions'
+    /**
+     * Порядок в шапке. Штатные соседи: пресет −10, каталог субагентов 10,
+     * список заданий 20. Диспетчерская встаёт последней, чтобы не разрывать
+     * родственные кнопки.
+     */
+    const DISPATCH_ORDER = 30
+    /** Сколько ждёт «стоп» подтверждения вторым нажатием, мс. */
+    const ARM_MS = 3000
+    /** Сколько держится «не вышло» после отказа, мс. */
+    const FAILED_MS = 4000
+    /**
+     * С какого числа фоновых строк кнопка становится янтарной. Порог из разведки:
+     * один-два фоновых процесса — обычная работа, пять и больше — повод посмотреть.
+     */
+    const BUSY_THRESHOLD = 4
+    /** Стабильное пустое значение: без него сессия без фона меняет props каждый рендер. */
+    const NO_ROWS = Object.freeze([])
+    /** Селектор снимка целиком: стабильная ссылка — залог, что хук не пересоздаётся каждый рендер. */
+    const IDENTITY = (value) => value
+
+    /**
+     * Живо ли задание. `stopping` тоже живо: процесс ещё не завершился, строка
+     * актуальна, а повторный «стоп» предлагать нечего.
+     * @param {unknown} job
+     */
+    function jobIsLive(job) {
+      return job !== null && typeof job === 'object' && (job.status === 'running' || job.status === 'stopping')
+    }
+
+    /**
+     * Живые фоновые задания одной сессии из ростера `ctx.jobs.state`.
+     * @param {unknown} state снимок `ctx.jobs.state`
+     * @param {string} sessionId
+     */
+    function liveJobsOf(state, sessionId) {
+      const rows = state === null || typeof state !== 'object' || state.rows === undefined ? undefined : state.rows[sessionId]
+      if (!Array.isArray(rows)) return NO_ROWS
+      const live = rows.filter(jobIsLive)
+      return live.length === 0 ? NO_ROWS : live
+    }
+
+    /**
+     * Идёт ли сессия `id` вниз от `rootId`. Цикл в данных не крутит панель
+     * в бесконечность — просто не находит предка.
+     * @param {Record<string, { parentId?: string }>} byId
+     * @param {string} id
+     * @param {string} rootId
+     */
+    function descendsFrom(byId, id, rootId) {
+      let current = byId[id] === undefined ? undefined : byId[id].parentId
+      const seen = new Set()
+      while (typeof current === 'string' && current.length > 0 && !seen.has(current)) {
+        if (current === rootId) return true
+        seen.add(current)
+        current = byId[current] === undefined ? undefined : byId[current].parentId
+      }
+      return false
+    }
+
+    /**
+     * Живые субагенты этой сессии: дочерние сессии, которые прямо сейчас
+     * работают. Источник — тот же `ctx.sessions.list`, что и у штатного
+     * каталога, поэтому счётчик и каталог не расходятся.
+     * @param {unknown} state снимок `ctx.sessions.list`
+     * @param {string} rootId
+     */
+    function liveSubagentsOf(state, rootId) {
+      const byId = state === null || typeof state !== 'object' ? undefined : state.byId
+      if (byId === undefined || byId === null || typeof byId !== 'object') return NO_ROWS
+      const rows = []
+      for (const id of Object.keys(byId)) {
+        const row = byId[id]
+        if (row === null || typeof row !== 'object') continue
+        if (id === rootId || row.origin !== 'subagent' || row.running !== true) continue
+        if (!descendsFrom(byId, id, rootId)) continue
+        rows.push(row)
+      }
+      return rows.length === 0 ? NO_ROWS : rows
+    }
+
+    /** «12 с», «3 мин 4 с», «2 ч 15 мин» — две соседние единицы, без дней. */
+    function elapsedText(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000))
+      const seconds = total % 60
+      const minutes = Math.floor(total / 60) % 60
+      const hours = Math.floor(total / 3600)
+      if (hours > 0) return `${hours} ч ${minutes} мин`
+      if (minutes > 0) return `${minutes} мин ${seconds} с`
+      return `${seconds} с`
+    }
+
+    /**
+     * Адрес чата субагента в правой панели. Формат совпадает с
+     * `@deepseek-ai/dsh-client-ui-subagent`
+     * (`dsh-resource://subagentchat/session/<id>?parent&mode`): панель открывает
+     * штатный таб, а не рисует свой. Модуль целиком не подключаем — нужна одна
+     * строка адреса.
+     * @param {{ parentSessionId: string, childSessionId: string, mode: string }} address
+     */
+    function subagentChatAddress(address) {
+      const query = new URLSearchParams({ parent: String(address.parentSessionId), mode: String(address.mode) })
+      return 'dsh-resource://subagentchat/session/'
+        + encodeURIComponent(String(address.childSessionId)) + '?' + query.toString()
+    }
+
+    /** Стили панели. Токены хоста с запасными значениями — панель живёт в теме DSH. */
+    const P = {
+      wrap: { position: 'relative', display: 'inline-flex', alignItems: 'center' },
+      pill: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '6px',
+        padding: '3px 9px',
+        borderRadius: '999px',
+        cursor: 'pointer',
+        border: '1px solid var(--dsw-alias-border-tertiary, rgba(127,127,127,0.28))',
+        background: 'transparent',
+        color: 'var(--dsw-alias-label-secondary, #55606e)',
+        font: 'inherit',
+        fontSize: '11.5px',
+        lineHeight: '16px',
+        whiteSpace: 'nowrap',
+      },
+      pillLive: {
+        borderColor: 'rgba(22,163,74,0.45)',
+        background: 'rgba(22,163,74,0.10)',
+        color: 'var(--dsw-alias-label-primary, #1f2937)',
+      },
+      // Порог из разведки: «много фона» — тот случай, когда стоит поднять глаза.
+      pillBusy: {
+        borderColor: 'rgba(180,83,9,0.5)',
+        background: 'rgba(180,83,9,0.10)',
+        color: 'var(--dsw-alias-label-primary, #1f2937)',
+      },
+      dot: { width: '6px', height: '6px', borderRadius: '999px', background: '#16a34a', flex: 'none' },
+      dotBusy: { width: '6px', height: '6px', borderRadius: '999px', background: '#b45309', flex: 'none' },
+      dotIdle: { width: '6px', height: '6px', borderRadius: '999px', background: 'rgba(127,127,127,0.45)', flex: 'none' },
+      panel: {
+        display: 'grid',
+        gap: '8px',
+        zIndex: 60,
+        padding: '10px',
+        overflow: 'auto',
+        borderRadius: '12px',
+        border: '1px solid var(--dsw-alias-border-secondary, rgba(127,127,127,0.3))',
+        background: 'var(--dsw-alias-bg-primary, #ffffff)',
+        boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '12.5px',
+        lineHeight: '18px',
+        color: 'var(--dsw-alias-label-primary, #1f2937)',
+      },
+      head: { display: 'flex', alignItems: 'center', gap: '8px' },
+      title: { fontWeight: 600 },
+      headHint: { marginLeft: 'auto', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary, #8a93a0)' },
+      close: {
+        border: 'none',
+        background: 'transparent',
+        cursor: 'pointer',
+        padding: '2px 4px',
+        fontSize: '14px',
+        lineHeight: '14px',
+        color: 'var(--dsw-alias-label-tertiary, #8a93a0)',
+      },
+      section: { display: 'grid', gap: '4px' },
+      sectionTitle: {
+        fontSize: '10.5px',
+        letterSpacing: '0.04em',
+        textTransform: 'uppercase',
+        color: 'var(--dsw-alias-label-tertiary, #8a93a0)',
+      },
+      empty: { fontSize: '11.5px', color: 'var(--dsw-alias-label-tertiary, #8a93a0)' },
+      row: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+        padding: '2px',
+        borderRadius: '8px',
+        background: 'var(--dsw-alias-bg-secondary, rgba(127,127,127,0.08))',
+      },
+      rowMain: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        flex: 1,
+        minWidth: 0,
+        padding: '5px 7px',
+        border: 'none',
+        borderRadius: '6px',
+        background: 'transparent',
+        color: 'inherit',
+        font: 'inherit',
+        textAlign: 'left',
+        cursor: 'pointer',
+      },
+      rowText: { display: 'grid', minWidth: 0, gap: '1px' },
+      rowTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      rowHint: {
+        fontSize: '11px',
+        color: 'var(--dsw-alias-label-tertiary, #8a93a0)',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+      },
+      stop: {
+        flex: 'none',
+        padding: '2px 7px',
+        border: '1px solid var(--dsw-alias-border-tertiary, rgba(127,127,127,0.3))',
+        borderRadius: '6px',
+        background: 'transparent',
+        color: 'var(--dsw-alias-label-secondary, #55606e)',
+        font: 'inherit',
+        fontSize: '11px',
+        lineHeight: '16px',
+        cursor: 'pointer',
+      },
+      stopArmed: { borderColor: 'rgba(220,38,38,0.5)', background: 'rgba(220,38,38,0.08)', color: '#b91c1c' },
+      pre: {
+        margin: '0 0 2px',
+        padding: '7px 8px',
+        maxHeight: '160px',
+        overflow: 'auto',
+        borderRadius: '6px',
+        background: 'var(--dsw-alias-bg-secondary, rgba(127,127,127,0.10))',
+        fontFamily: 'var(--ds-font-family-code, ui-monospace, monospace)',
+        fontSize: '11px',
+        lineHeight: '15px',
+        whiteSpace: 'pre-wrap',
+        wordBreak: 'break-word',
+      },
+      footer: { fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary, #8a93a0)' },
+    }
+
+    /**
+     * Кнопка «в фоне: N» и панель под ней.
+     *
+     * Счётчик — живые субагенты плюс живые фоновые задания этой сессии. Строка
+     * субагента по клику открывает его чат в правой панели (штатный таб
+     * `subagentchat`), строка задания — живой вывод прямо здесь. «Стоп» есть на
+     * каждой живой строке и просит второе нажатие: случайный клик не убивает
+     * работу. Всё, что панель знает о мире, приходит из `props.read` и хуков
+     * `jobs`/`sessions`; сама она ничего не запрашивает.
+     */
+    function DispatcherPanel(props) {
+      const sessionId = props.sessionId
+      const jobsState = props.useJobs(IDENTITY)
+      const sessionsState = props.useSessions(IDENTITY)
+      const read = props.read
+      const liveJobs = useMemo(() => read.liveJobs(jobsState), [read, jobsState])
+      const liveAgents = useMemo(() => read.liveSubagents(sessionsState), [read, sessionsState])
+      const observed = jobsState === null || typeof jobsState !== 'object' || jobsState.observed === undefined
+        ? {}
+        : jobsState.observed
+      const count = liveJobs.length + liveAgents.length
+
+      const [ui, setUi] = useState({ sessionId, open: false })
+      // Сессия сменилась — чужая панель не должна оставаться открытой.
+      if (ui.sessionId !== sessionId) setUi({ sessionId, open: false })
+      const [armed, setArmed] = useState(undefined)
+      const [expanded, setExpanded] = useState(undefined)
+      const [rect, setRect] = useState(undefined)
+      const [now, setNow] = useState(() => Date.now())
+
+      const rootRef = useRef(null)
+      const triggerRef = useRef(null)
+      const menuRef = useRef(null)
+      const watchRows = useRef(props.watchRows)
+      const observe = useRef(props.observe)
+      watchRows.current = props.watchRows
+      observe.current = props.observe
+
+      const open = ui.sessionId === sessionId && ui.open
+      const close = () => { setUi({ sessionId, open: false }) }
+      const toggle = () => {
+        setNow(Date.now())
+        setUi({ sessionId, open: !open })
+      }
+
+      // Ростер этой сессии живёт, пока живёт кнопка: один поток на панель.
+      useEffect(() => {
+        const stop = watchRows.current(sessionId)
+        return typeof stop === 'function' ? stop : undefined
+      }, [sessionId])
+
+      // Вывод течёт только пока он кому-то виден: раскрыли — открыли поток,
+      // свернули или закрыли панель — закрыли.
+      useEffect(() => {
+        if (!open || expanded === undefined) return undefined
+        const stop = observe.current(expanded)
+        return typeof stop === 'function' ? stop : undefined
+      }, [open, expanded])
+
+      // Панель привязывается к кнопке на каждом ресайзе и прокрутке: шапка
+      // прокручивается вместе с лентой, а сама панель порталится в body.
+      useEffect(() => {
+        if (!open) return undefined
+        const place = () => {
+          const element = triggerRef.current
+          if (element === null) return
+          const box = element.getBoundingClientRect()
+          const width = Math.min(380, Math.max(240, window.innerWidth - 16))
+          const left = Math.min(Math.max(8, box.left), Math.max(8, window.innerWidth - width - 8))
+          const top = box.bottom + 6
+          setRect({ left, top, width, maxHeight: Math.max(160, window.innerHeight - top - 12) })
+        }
+        place()
+        window.addEventListener('resize', place)
+        window.addEventListener('scroll', place, true)
+        return () => {
+          window.removeEventListener('resize', place)
+          window.removeEventListener('scroll', place, true)
+        }
+      }, [open])
+
+      // Клик мимо и Escape закрывают панель; фокус возвращается на кнопку.
+      useEffect(() => {
+        if (!open) return undefined
+        const onPointer = (event) => {
+          const target = event.target
+          const insideRoot = rootRef.current !== null && rootRef.current.contains(target)
+          const insideMenu = menuRef.current !== null && menuRef.current.contains(target)
+          if (!insideRoot && !insideMenu) setUi({ sessionId, open: false })
+        }
+        const onKey = (event) => {
+          if (event.key !== 'Escape') return
+          setUi({ sessionId, open: false })
+          if (triggerRef.current !== null) triggerRef.current.focus()
+        }
+        document.addEventListener('pointerdown', onPointer, true)
+        document.addEventListener('keydown', onKey)
+        return () => {
+          document.removeEventListener('pointerdown', onPointer, true)
+          document.removeEventListener('keydown', onKey)
+        }
+      }, [open, sessionId])
+
+      // Часы идут только пока панель открыта и есть что мерить.
+      useEffect(() => {
+        if (!open) return undefined
+        setNow(Date.now())
+        const timer = setInterval(() => { setNow(Date.now()) }, 1000)
+        return () => { clearInterval(timer) }
+      }, [open])
+
+      // Взведённый «стоп» сам снимается: подтверждение не висит вечно.
+      useEffect(() => {
+        if (armed === undefined || armed.state === 'pending') return undefined
+        const timer = setTimeout(() => { setArmed(undefined) }, armed.state === 'armed' ? ARM_MS : FAILED_MS)
+        return () => { clearTimeout(timer) }
+      }, [armed])
+
+      // Строка, которая перестала быть живой, не оставляет висящего «стоп?».
+      useEffect(() => {
+        if (armed === undefined) return
+        const present = armed.kind === 'job'
+          ? liveJobs.some((job) => String(job.id) === armed.key && job.status === 'running')
+          : liveAgents.some((row) => String(row.id) === armed.key)
+        if (!present) setArmed(undefined)
+      }, [armed, liveJobs, liveAgents])
+
+      // Раскрытый вывод закрывается вместе с заданием.
+      useEffect(() => {
+        if (expanded === undefined) return
+        if (!liveJobs.some((job) => String(job.id) === expanded)) setExpanded(undefined)
+      }, [expanded, liveJobs])
+
+      /**
+       * Два нажатия на «стоп»: первое взводит, второе просит остановку. Отказ
+       * показывается словом, а не исчезает молча.
+       */
+      const press = (kind, key, run) => {
+        if (armed === undefined || armed.kind !== kind || armed.key !== key || armed.state !== 'armed') {
+          setArmed({ kind, key, state: 'armed' })
+          return
+        }
+        setArmed({ kind, key, state: 'pending' })
+        Promise.resolve()
+          .then(run)
+          .then((ok) => {
+            setArmed((current) => (current !== undefined && current.kind === kind && current.key === key && ok !== true
+              ? { kind, key, state: 'failed' }
+              : current))
+          })
+          .catch(() => { setArmed({ kind, key, state: 'failed' }) })
+      }
+
+      const stopButton = (kind, key, run) => {
+        const phase = armed !== undefined && armed.kind === kind && armed.key === key ? armed.state : 'idle'
+        const label = phase === 'armed' ? 'стоп?' : phase === 'pending' ? '…' : phase === 'failed' ? 'не вышло' : 'стоп'
+        return h('button', {
+          key: `${kind}:${key}:stop`,
+          type: 'button',
+          style: phase === 'armed' || phase === 'failed' ? { ...P.stop, ...P.stopArmed } : P.stop,
+          title: phase === 'armed' ? 'нажмите ещё раз — работа остановится' : 'остановить',
+          onClick: (event) => {
+            event.stopPropagation()
+            press(kind, key, run)
+          },
+        }, label)
+      }
+
+      const agentRow = (row) => {
+        const key = String(row.id)
+        const timing = row.projectionValues === undefined || row.projectionValues === null
+          ? undefined
+          : row.projectionValues.subagentTiming
+        const since = timing === undefined || timing === null || timing.active === undefined ? undefined : timing.active.since
+        const hint = typeof since === 'number' ? `работает ${elapsedText(now - since)}` : 'дочерняя сессия'
+        return h('div', { key: `agent:${key}`, style: P.row },
+          h('button', {
+            type: 'button',
+            style: P.rowMain,
+            title: 'открыть чат субагента в правой панели',
+            onClick: () => { props.openSubagent(key) },
+          },
+            h('span', { style: P.dot }),
+            h('span', { style: P.rowText },
+              h('span', { style: P.rowTitle }, typeof row.displayTitle === 'string' && row.displayTitle.length > 0 ? row.displayTitle : key),
+              h('span', { style: P.rowHint }, hint),
+            ),
+          ),
+          stopButton('agent', key, () => props.stopSubagent(key)),
+        )
+      }
+
+      const jobRow = (job) => {
+        const key = String(job.id)
+        const view = observed[key]
+        const isExpanded = expanded === key
+        const progress = typeof job.progress === 'string' && job.progress.length > 0 ? job.progress : undefined
+        const hint = progress !== undefined
+          ? progress
+          : job.status === 'stopping'
+            ? 'останавливается'
+            : typeof job.startedAt === 'number'
+              ? `работает ${elapsedText(now - job.startedAt)}`
+              : 'работает'
+        const body = view === undefined
+          ? undefined
+          : typeof view.error === 'string' && view.error.length > 0
+            ? `наблюдение упало: ${view.error}`
+            : view.text
+        const empty = view !== undefined && view.streaming === true ? 'вывод пока пуст — ждём' : 'вывода нет'
+        return h('div', { key: `job:${key}`, style: { display: 'grid', gap: '2px' } },
+          h('div', { style: P.row },
+            h('button', {
+              type: 'button',
+              style: P.rowMain,
+              'aria-expanded': isExpanded,
+              title: isExpanded ? 'свернуть вывод' : 'показать живой вывод',
+              onClick: () => { setExpanded(isExpanded ? undefined : key) },
+            },
+              h('span', { style: job.status === 'running' ? P.dot : P.dotIdle }),
+              h('span', { style: P.rowText },
+                h('span', { style: P.rowTitle }, typeof job.label === 'string' && job.label.length > 0 ? job.label : key),
+                h('span', { style: P.rowHint }, hint),
+              ),
+            ),
+            job.status === 'running' ? stopButton('job', key, () => props.stopJob(key)) : null,
+          ),
+          isExpanded ? h('pre', { style: P.pre }, typeof body === 'string' && body.length > 0 ? body : empty) : null,
+        )
+      }
+
+      const section = (title, rows, emptyText, render) => h('div', { key: title, style: P.section },
+        h('div', { style: P.sectionTitle }, rows.length > 0 ? `${title} · ${rows.length}` : title),
+        rows.length > 0 ? rows.map(render) : h('div', { style: P.empty }, emptyText),
+      )
+
+      const body = [
+        h('div', { key: 'head', style: P.head },
+          h('span', { style: P.title }, 'Диспетчерская'),
+          h('span', { style: P.headHint }, count === 0 ? 'фон пуст' : `в работе ${count}`),
+          h('button', {
+            key: 'close',
+            type: 'button',
+            style: P.close,
+            'aria-label': 'закрыть диспетчерскую',
+            onClick: close,
+          }, '×'),
+        ),
+        section('Субагенты', liveAgents, 'живых субагентов нет', agentRow),
+        section('Фоновые задания', liveJobs, 'фоновых заданий нет', jobRow),
+        h('div', { key: 'footer', style: P.footer },
+          'клик по строке задания раскрывает живой вывод; «стоп» просит второе нажатие'),
+      ]
+
+      const panelStyle = rect === undefined
+        ? undefined
+        : {
+          ...P.panel,
+          position: createPortal === undefined ? 'absolute' : 'fixed',
+          left: `${rect.left}px`,
+          top: `${rect.top}px`,
+          width: `${rect.width}px`,
+          maxHeight: `${rect.maxHeight}px`,
+        }
+      const panel = open && panelStyle !== undefined
+        ? (createPortal === undefined
+          ? h('div', { ref: menuRef, role: 'dialog', 'aria-label': 'Диспетчерская', style: panelStyle }, body)
+          : createPortal(h('div', { ref: menuRef, role: 'dialog', 'aria-label': 'Диспетчерская', style: panelStyle }, body), document.body))
+        : null
+
+      return h('div', { ref: rootRef, style: P.wrap },
+        h('button', {
+          ref: triggerRef,
+          type: 'button',
+          'data-control': 'dispatcher',
+          'aria-expanded': open,
+          'aria-haspopup': 'dialog',
+          'aria-label': `в фоне: ${count} — открыть диспетчерскую`,
+          title: 'Диспетчерская: субагенты и фоновые задания',
+          style: count === 0 ? P.pill : { ...P.pill, ...(count > BUSY_THRESHOLD ? P.pillBusy : P.pillLive) },
+          onClick: toggle,
+        },
+          h('span', { style: count === 0 ? P.dotIdle : count > BUSY_THRESHOLD ? P.dotBusy : P.dot }),
+          h('span', null, `в фоне: ${count}`),
+        ),
+        panel,
+      )
+    }
+
+    /**
+     * Деловая часть панели для одной сессии: хуки, ростер, наблюдение, «стоп»
+     * и провал в чат субагента. Компонент получает это через `inject`, поэтому
+     * в нём нет ни одного обращения к сервисам напрямую.
+     * @param {any} ctx клиентский контекст со сервисами `jobs` и `sessions`
+     * @param {string} sessionId
+     */
+    function dispatcherFace(ctx, sessionId) {
+      const jobs = ctx.jobs
+      const sessions = ctx.sessions
+      return {
+        hooks: { jobs: jobs.state, sessions: sessions.list },
+        watchRows: (id) => jobs.watchRows(id),
+        observe: (id) => jobs.observe(sessionId, id),
+        read: {
+          liveJobs: (state) => liveJobsOf(state, sessionId),
+          liveSubagents: (state) => liveSubagentsOf(state, sessionId),
+        },
+        stopJob: async (jobId) => {
+          const result = await jobs.kill(sessionId, jobId)
+          return result !== null && typeof result === 'object' && result.ok === true
+        },
+        stopSubagent: async (childId) => {
+          try {
+            const scope = typeof sessions.scope === 'function' ? sessions.scope(childId) : undefined
+            const conversation = scope === undefined || scope === null || typeof scope.get !== 'function'
+              ? undefined
+              : scope.get('conversation')
+            if (conversation === undefined || conversation === null || typeof conversation.cancel !== 'function') return false
+            const result = await conversation.cancel()
+            return result !== null && typeof result === 'object' && result.ok === true
+          } catch {
+            return false
+          }
+        },
+        openSubagent: (childId) => {
+          const known = typeof sessions.subagentAddress === 'function' ? sessions.subagentAddress(childId) : undefined
+          const address = known === undefined || known === null
+            ? { parentSessionId: sessionId, childSessionId: childId, mode: 'unknown' }
+            : known
+          try {
+            const sidebar = ctx.sidebarRight
+            if (sidebar !== undefined && sidebar !== null && typeof sidebar.openResource === 'function') {
+              sidebar.openResource(subagentChatAddress(address), { kind: 'subagentchat', preferNewPane: true })
+              return true
+            }
+          } catch {
+            // правая панель может отказать — ниже запасной путь
+          }
+          try {
+            const workspace = ctx.uiWorkspace
+            if (workspace !== undefined && workspace !== null && typeof workspace.openSession === 'function') {
+              workspace.openSession(address)
+              return true
+            }
+          } catch {
+            // открыть нечем: панель покажет строку, но провал не сработает
+          }
+          return false
+        },
+      }
+    }
+
     return {
       inject: ['slots'],
       apply(ctx) {
@@ -418,6 +1028,24 @@ window.__ModuleLoader__.load({
             FullAccessBanner,
           ),
         )
+        // Диспетчерская нужна и без правой панели: «стоп» и раскрытие вывода
+        // живут в ней самой, провал в чат субагента — бонус. Поэтому обязательны
+        // только `jobs` и `sessions`: без них панели не из чего собраться, и
+        // регистрироваться она не должна (пустой счётчик врал бы).
+        ctx.inject(['jobs', 'sessions'], (scope) => {
+          scope.slots.inject(DISPATCH_SLOT, () =>
+            scope.slots.register(
+              {
+                name: DISPATCH_SLOT,
+                id: 'control-dispatcher',
+                order: DISPATCH_ORDER,
+                label: 'Dispatcher: background work',
+                inject: (sessionId) => dispatcherFace(scope, sessionId),
+              },
+              DispatcherPanel,
+            ),
+          )
+        })
       },
     }
   },

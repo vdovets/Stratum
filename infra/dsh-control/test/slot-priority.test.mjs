@@ -24,6 +24,7 @@ async function loadPlugin() {
   assert.equal(loads.length, 1, 'плагин должен объявить себя один раз')
   const registrations = []
   const injected = []
+  const injectedServices = []
   const ctx = {
     slots: {
       inject(name, register) {
@@ -35,6 +36,24 @@ async function loadPlugin() {
         return () => {}
       },
     },
+    // Диспетчерская регистрируется только там, где есть её сервисы: без них
+    // панель показывала бы вечный ноль. Подставной inject ведёт себя как
+    // настоящий cordis — передаёт тот же контекст в дочернюю область.
+    inject(services, callback) {
+      injectedServices.push(services)
+      callback(this)
+    },
+    jobs: {
+      state: { getSnapshot: () => ({ rows: {}, observed: {} }), subscribe: () => () => {} },
+      watchRows: () => () => {},
+      observe: () => () => {},
+      kill: async () => ({ ok: true }),
+    },
+    sessions: {
+      list: { getSnapshot: () => ({ ids: [], byId: {}, phase: 'ready', projectionsBySession: {} }), subscribe: () => () => {} },
+      subagentAddress: () => undefined,
+      scope: () => undefined,
+    },
   }
   const fakeReact = {
     createElement: () => null,
@@ -43,6 +62,7 @@ async function loadPlugin() {
   }
   const plugin = loads[0].factory((id) => {
     if (id === 'react') return fakeReact
+    if (id === 'react-dom') return { createPortal: (node) => node }
     throw new Error('неожиданный require: ' + id)
   })
   plugin.apply(ctx)
