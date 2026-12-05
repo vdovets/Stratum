@@ -42,15 +42,30 @@ summary: Одно предложение для списка.
 | `/` и `/en/` | лента записей, поиск, календарь, карта, техданные |
 | `/posts/<slug>.html` | `entries/*.md` |
 | `/en/posts/<slug>.html` | `entries/en/*.md` |
-| `/map.html` и `/en/map.html` | большая карта посещений и таблица стран |
+| `/map.html` и `/en/map.html` | большая карта посещений и таблица стран (плюс города, если включены) |
+| `/search.html` и `/en/search.html` | полнотекстовый поиск по статическому индексу |
+| `/series.html` и `/series/<slug>.html` | серии записей, части по порядку |
+| `/og/<lang>/<slug>.png` | OG-обложки 1200×630 (сборка) |
+| `/status-kuma.json` | публичный снимок статуса для виджета в шапке |
 
-Общие ассеты: `style.css`, `app.js`, `world.svg`, `countries.json`.
+Общие ассеты: `style.css`, `app.js`, `world.svg`, `countries.json`,
+`search-index-<lang>.json`, `status-kuma.json`.
 Карта — из `assets/world.geojson` (Natural Earth 110m, public domain); точки —
 агрегаты счётчика `counter.offlinenet.io`.
 
 > Внутренние страницы (команды бота, карта ресурсов, схема, инциденты) живут
 > на портале `core.offlinenet.io` — см. [docs/portal-map.md](../docs/portal-map.md).
 > Журнал — записи, карта читателей и короткое «о проекте».
+
+## Дайджест, серии, обложки
+
+- **Дайджест.** Раз в неделю, по воскресеньям, тег «итоги». Черновик собирает
+  `journal/digest.py` (RU и EN, ссылки); повторно за ту же неделю он ничего не
+  создаёт. Правила — [docs/editorial.md](../docs/editorial.md).
+- **Серии.** `journal/series.json`: слаг серии, названия RU/EN, лид и порядок
+  записей. На посте из серии — «часть N из M» и переходы. URL записей не меняются.
+- **Обложки.** `scripts/journal-og.mjs` рендерит PNG 1200×630 в `dist/og/`
+  в контейнере Playwright; `journal-deploy.sh` делает это сам после сборки.
 
 ## Шапка
 

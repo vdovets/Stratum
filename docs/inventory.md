@@ -12,7 +12,7 @@
 | IP | 82.23.177.216 |
 | Конфигурация | 6 vCore / 12 ГБ RAM / 160 ГБ SSD |
 | ОС | Ubuntu 26.04.1 LTS, hostname `stratum` |
-| SSH | порт 2222, только ключ, пользователь `agent` |
+| SSH | порт 2222, только ключ, пользователь `agent`; ключи агента — `/opt/stacks/dsh/secrets/ssh` (в репозитории только симлинки) |
 | Docker | 29.10.1, `proxy_net`, `live-restore` |
 
 ## Домены
@@ -56,6 +56,7 @@
 | `stub` | stub | nginx:1.27-alpine | — |
 | `counter` | counter | python:3.13-slim | `/opt/stacks/counter/{app,data}` |
 | `btc` | btc-dashboard, btc-db, btc-collector | stratum/btc-dashboard:0.2.1, timescale/timescaledb:2.31.2-pg17, stratum/btc-collector:0.1.2 | `/opt/stacks/btc/{data,pgdata}` |
+| — | GeoIP счётчика | DB-IP Lite country + city | `/opt/stacks/counter/data/geoip.csv` (30 МБ), `geoip-city.csv` (636 МБ) + кеш `geoip-city.csv.bin` (182 МБ) |
 | вне стека | portainer | portainer-ce:2.45.4 | том `portainer_data` |
 
 ## Почта
@@ -93,6 +94,7 @@ Stub `stratum.is`, SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
 (`http://tgbridge:8098/health`) и тестовый мост `Telegram bot (test)`
 (`http://tgbridge-test:8098/health`, в публичную статус-страницу не входит).
 Дубль «Telegram bot» (id 12) удалён 2026-12-03; на публичной странице 16 строк.
+
 У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):
 алерт уходит за три недели до окончания сертификата в Telegram (личка и тема «Алерты») и на email.
 Статус-страница `status.offlinenet.io/status/stratum` — группа «Сервисы» (опубликована).
@@ -139,5 +141,9 @@ restic, репозиторий `/opt/backups/restic`, таймер `stratum-back
 `counter.db` восстановлением проверен 2026-12-03: `restic dump`, integrity ok.
 
 Офсайт: `stratum-offsite.py` упаковывает репозиторий в tar.gz и выгружает
-на Яндекс Диск в `disk:/stratum-backups/`, хранится 7 архивов.
+на Яндекс Диск в `disk:/stratum-backups/`, хранится 7 архивов. Скрипт живёт в
+репозитории (`infra/backup/stratum-offsite.py`), на сервере —
+`/usr/local/bin/stratum-offsite.py`. Ротация трогает только файлы
+`restic-*.tar.gz`; каталоги `keys`, `chat`, `archive` не удаляются никогда
+(инцидент 2026-12-02, тест `infra/backup/test_offsite.py`).
 Подробности — `docs/offsite-backup.md`.
