@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.3.0'
+const VERSION = '0.4.0'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -63,6 +63,88 @@ function append(dir, line, onError) {
 function clean(value, limit = 200) {
   if (typeof value !== 'string') return undefined
   return value.replace(/\s+/g, ' ').trim().slice(0, limit)
+}
+
+/**
+ * Shapes of secrets worth hiding before a tool result reaches the model and the
+ * session journal (`docs/control-and-safety.md` §24).
+ *
+ * Deliberately generous: a missed token is an incident, while masking an example
+ * in documentation costs only the explanatory line at the end of the result.
+ * Order matters — the whole PEM block goes first, otherwise the header alone is
+ * masked and the key body stays in the clear.
+ */
+const SECRETS = [
+  {
+    type: 'private-key',
+    re: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]{0,8000}?-----END [A-Z ]*PRIVATE KEY-----/g,
+  },
+  { type: 'yandex-oauth', re: /y0__[A-Za-z0-9_-]{16,}/g },
+  { type: 'api-key', re: /\bsk-[A-Za-z0-9_-]{16,}/g },
+  { type: 'github', re: /\bgh[pousr]_[A-Za-z0-9]{20,}/g },
+  { type: 'slack', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}/g },
+  // `keep`/`group`: only the value is masked — `?token=` itself is not a secret.
+  { type: 'url-token', re: /([?&]token=)([^\s&"'<>\])}]{8,})/g, keep: 1, group: 2 },
+  {
+    type: 'authorization',
+    re: /(Authorization:\s*(?:OAuth|Bearer)\s+)([A-Za-z0-9._~+/=-]{8,})/gi,
+    keep: 1,
+    group: 2,
+  },
+]
+
+/** The line the owner sees instead of a silently lost value. */
+const SECRET_NOTE = 'в выводе был секрет, значение скрыто'
+
+/** `<redacted:xxxx…:тип>` — enough to recognise the shape, never the value. */
+function maskValue(type, value) {
+  const head = String(value).replace(/\s+/g, '').slice(0, 4)
+  return `<redacted:${head}…:${type}>`
+}
+
+/**
+ * Replace every known secret shape in one string.
+ * Pushes `{ type }` per hit into `hits`; the values never leave this function.
+ */
+function redactText(text, hits) {
+  let out = text
+  for (const pattern of SECRETS) {
+    out = out.replace(pattern.re, (...parts) => {
+      // `String.replace` passes (match, …captures, offset, wholeString) here.
+      const captures = parts.slice(1, -2)
+      const value = pattern.group === undefined ? parts[0] : captures[pattern.group - 1]
+      if (typeof value !== 'string' || value.length === 0) return parts[0]
+      hits.push({ type: pattern.type })
+      const keep = pattern.keep === undefined ? '' : (captures[pattern.keep - 1] ?? '')
+      return `${keep}${maskValue(pattern.type, value)}`
+    })
+  }
+  return out
+}
+
+/**
+ * Redact one result content array.
+ * Returns a new array only when something changed; blocks that are not plain
+ * text are passed through untouched, because their payload is not a string.
+ */
+function redactContent(blocks) {
+  if (!Array.isArray(blocks)) return { content: blocks, hits: [] }
+  const hits = []
+  let changed = false
+  const content = blocks.map((block) => {
+    if (block === null || typeof block !== 'object') return block
+    if (block.type !== 'text' && block.type !== 'reasoning') return block
+    if (typeof block.text !== 'string' || block.text.length === 0) return block
+    const seen = hits.length
+    const text = redactText(block.text, hits)
+    if (hits.length === seen) return block
+    changed = true
+    return { ...block, text }
+  })
+  if (!changed) return { content: blocks, hits: [] }
+  // The owner must know data was withheld: a silent hole is worse than a mask.
+  content.push({ type: 'text', text: SECRET_NOTE })
+  return { content, hits }
 }
 
 export function apply(ctx, config = {}) {
@@ -208,6 +290,29 @@ export function apply(ctx, config = {}) {
       return { kind: 'deny', reason: `irreversible step refused: ${hit[1]}` }
     } catch {
       return next()
+    }
+  })
+
+  // Secret guard: mask live tokens in tool results before the model and the
+  // session journal see them (`docs/control-and-safety.md` §24).
+  ctx.on('tools/post-execute', async (exec, result, next) => {
+    const decision = await next()
+    try {
+      // A `value` decision is canonical data, not text: leave it alone.
+      if (decision?.kind !== 'accept' || decision.value !== undefined) return decision
+      const { content, hits } = redactContent(decision.content ?? result?.content)
+      if (hits.length === 0) return decision
+      record({
+        kind: 'secret-redacted',
+        session: sessionOf(exec?.agent),
+        tool: exec?.name,
+        count: hits.length,
+        patterns: [...new Set(hits.map((hit) => hit.type))],
+      })
+      return { ...decision, content }
+    } catch {
+      // A guard that breaks the turn is worse than the leak it prevents.
+      return decision
     }
   })
 

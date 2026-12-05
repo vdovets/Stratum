@@ -22,6 +22,7 @@
 | Возврат в `workspace-write` после 10 минут простоя | плашка исчезает, `idle-revert` в аудите |
 | Вопрос на пакет субагентов сверх `subagentFree` | карточка `subagent budget: N live` |
 | Живые субагенты и фоновые задания, с «стоп» на каждой живой строке | кнопка `в фоне: N` в шапке, слот `conversation.session.header.actions` |
+| Маска токенов в выводе инструментов и строка «в выводе был секрет» | `tools/post-execute`, событие `secret-redacted` в `docs/audit/` |
 
 Подробности механики и сценариев — [docs/DETAIL.md](docs/DETAIL.md).
 История версий — [CHANGELOG.md](CHANGELOG.md).
