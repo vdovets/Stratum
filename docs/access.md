@@ -29,7 +29,7 @@
 
 | Сервис | Адрес | Доступ |
 |---|---|---|
-| Portainer | `infra.offlinenet.io` | учётная запись владельца |
+| Portainer | `infra.offlinenet.io` (CE 2.45.4) | учётная запись владельца; 2FA — только BE или шлюз, см. `docs/backlog.md` |
 | NPM | `nginx.offlinenet.io` | владелец: `vdovets@gmail.com` |
 | Kuma | `status.offlinenet.io` | `Stratum_admin` |
 | Beszel | `beszel.offlinenet.io` | владелец |
@@ -49,7 +49,9 @@
 |---|---|
 | `/opt/stacks/dsh/secrets/deepseek.env` | ключ DeepSeek |
 | `/opt/stacks/dsh/secrets/portainer-token` | API-токен Portainer |
-| `/opt/stacks/dsh/secrets/kuma-credentials` | учётка Kuma (устарел пароль) |
+| `/opt/stacks/dsh/secrets/kuma-credentials` | учётка Kuma (обновлена 03.12, вход 200) |
+| `/opt/stacks/dsh/secrets/kuma-api-key` | API-ключ Kuma (проверен 05.12: `/metrics` и `/api/status-page` → 200) |
+| `/opt/stacks/dsh/secrets/ssh/` | ключи агента (SSH на stratum, GitHub); в `dsh` видны как `/run/secrets/ssh/…` |
 | `/opt/stacks/dsh/secrets/restic-password` | копия пароля restic |
 | `/opt/stacks/dsh/secrets/yandex-webdav` | WebDAV Диска |
 | `/opt/stacks/tgbridge/secrets/bridge.env` | токен бота, chat id, токен алертов |
