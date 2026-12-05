@@ -96,12 +96,13 @@
 | Stub | `stratum.is` | заглушка основного домена |
 
 
-Uptime Kuma, 17 мониторов (2026-12-03), у всех есть владелец: NPM, Portainer,
+Uptime Kuma, 18 мониторов (2026-12-06), у всех есть владелец: NPM, Portainer,
 Kuma, Dozzle, SSH (порт 2222), DSH (ждёт 401), Beszel, Portal (ждёт 401), Logs,
 Stub `stratum.is`, SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
 Бэкап restic (push), BTC dashboard, BTC collector, Counter, Telegram-бот
 (`http://tgbridge:8098/health`) и тестовый мост `Telegram bot (test)`
-(`http://tgbridge-test:8098/health`, в публичную статус-страницу не входит).
+(`http://tgbridge-test:8098/health`, в публичную статус-страницу не входит) и
+push-монитор «Антивирус сайтов (неделя)» (id 20).
 Дубль «Telegram bot» (id 12) удалён 2026-12-03; на публичной странице 16 строк.
 
 У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):
