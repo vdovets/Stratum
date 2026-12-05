@@ -60,7 +60,6 @@ seconds when the counter did not answer and the map showed dashes. The site
 itself kept working. Next time an update like this goes into the night window,
 not the middle of the day.
 
-**Update, 6 December.** The city layer is currently off: `CITY_STATS=0`. The
-code, cache and the rule of three are ready and tested, but the map works by
-country. "Cities hidden" above refers to the flag being off; we will turn it
-on as a separate step.
+**Update, 6 December.** The city layer is now on: `CITY_STATS=1`. The map
+reveals cities with at least three visitors; the first visible city is Moscow
+(3).
