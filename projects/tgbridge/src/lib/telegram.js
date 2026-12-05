@@ -1,7 +1,8 @@
 /**
  * @file src/lib/telegram.js
- * @role Telegram Bot API: вызов метода, разметка, отправка с разбивкой, вложения, снятие мёртвой привязки.
- * @exports tg, keyboard, sendWith, send, dropDeadBinding, sendFile
+ * @role Telegram Bot API: вызов метода, разметка, отправка с разбивкой, вложения, закрытие/открытие темы, снятие мёртвой привязки.
+ * @exports tg, keyboard, sendWith, send, dropDeadBinding, sendFile, closeForumTopic, reopenForumTopic,
+ *          topicActionResult
  * @uses config, store, text, bindings, watchers
  * @invariants sendWith не бросает, но возвращает ok=false при недоставке; мёртвая тема или чат снимают привязку.
  */
@@ -35,6 +36,27 @@ async function tg(method, payload, options = {}) {
     // transport: true — сеть не ответила вовсе, это не ответ Telegram (B12 и /health).
     return { ok: false, error: e.message, transport: true };
   }
+}
+
+/**
+ * Привести ответ closeForumTopic/reopenForumTopic к одному виду.
+ * TOPIC_NOT_MODIFIED — успех: состояние темы уже такое, как просили.
+ * @returns {{ok:boolean, notModified:boolean, description?:string}}
+ */
+function topicActionResult(result) {
+  const description = String((result && result.description) || '');
+  const notModified = Boolean(result && result.ok === false) && /TOPIC_NOT_MODIFIED|not modified/i.test(description);
+  return { ...(result || {}), ok: Boolean(result && result.ok) || notModified, notModified };
+}
+
+/** Закрыть тему: обратимо одним вызовом, сессию и историю не трогает. */
+async function closeForumTopic(chatId, threadId) {
+  return topicActionResult(await tg('closeForumTopic', { chat_id: chatId, message_thread_id: threadId }));
+}
+
+/** Открыть тему обратно. */
+async function reopenForumTopic(chatId, threadId) {
+  return topicActionResult(await tg('reopenForumTopic', { chat_id: chatId, message_thread_id: threadId }));
 }
 
 function keyboard(chatId) {
@@ -110,4 +132,7 @@ async function sendFile(chatId, threadId, absPath) {
   } catch (e) { console.error('sendFile:', e.message); }
 }
 
-module.exports = { tg, keyboard, sendWith, send, dropDeadBinding, sendFile };
+module.exports = {
+  tg, keyboard, sendWith, send, dropDeadBinding, sendFile,
+  closeForumTopic, reopenForumTopic, topicActionResult,
+};

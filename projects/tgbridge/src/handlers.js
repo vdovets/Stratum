@@ -17,6 +17,7 @@ const { getApi } = require('./dsh/client');
 const { unmappedSessions } = require('./features/sessions');
 const { reconcileOnce } = require('./features/reconcile');
 const { topicName } = require('./lib/areas');
+const archiveSync = require('./features/archive-sync');
 const { isProtectedTopicName, isProtectedRecord } = require('./lib/topics');
 const { restartContainer, updateStack, statusText } = require('./features/ops');
 const { downloadPhoto, downloadDocument, transcribeVoice } = require('./lib/media');
@@ -291,6 +292,13 @@ async function handleMessage(msg) {
     return;
   }
   const threadId = msg.message_thread_id || 0;
+
+  // Тема закрыта автоматикой (сессия в архиве): задачу не запускаем, подсказываем /open
+  // (T-127). Команды проходят — /open и /archive_sync должны работать и в закрытой теме.
+  const rawTaskText = (msg.text || msg.caption || '').trim();
+  if (!rawTaskText.startsWith('/') && archiveSync.isClosedRecord(bindingModel.get(chatId, threadId))) {
+    return send(chatId, threadId, archiveSync.CLOSED_TOPIC_TEXT, false);
+  }
 
   if (msg.voice && msg.voice.file_id) {
     if ((roleOf(msg.from && msg.from.id) || 'owner') !== 'owner') {

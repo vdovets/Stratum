@@ -53,7 +53,10 @@ test('B5: при старте старые id помечаются stale, watche
   const { reconciler, notices, syncs } = makeReconciler({ sessions: [session('session-live', 'Живая')] });
 
   const summary = await reconciler.reconcileOnce();
-  assert.deepEqual(summary, { checked: 2, active: 1, stale: 1, revived: 0, renamed: 0, orphan: 0, dropped: 0 });
+  assert.deepEqual(summary, {
+    checked: 2, active: 1, stale: 1, revived: 0, renamed: 0, orphan: 0, dropped: 0,
+    closed: 0, reopened: 0, waiting: 0,
+  });
   assert.equal(bindings.get(42, 7).status, 'stale');
   assert.equal(bindings.get(42, 8).status, 'active');
   assert.ok(bindings.get(42, 8).checkedAt > 0, 'reconcile отмечает время проверки');

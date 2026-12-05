@@ -1,22 +1,23 @@
 /**
  * @file src/features/reconcile.js
- * @role Сверка bindings с реальностью: session/list и архив; статусы, заголовки тем, запуск/остановка watcher.
+ * @role Сверка bindings с реальностью: session/list и архив; статусы, заголовки тем, архив сессии ↔ тема, watcher'ы
  * @exports createReconciler, reconcileOnce, startReconcileLoop, markStaleAndNotify, summarize
- * @uses bindings, watchers, client, sessions, telegram, areas
+ * @uses bindings, watchers, client, sessions, telegram, areas, archive-sync, topics
  * @invariants Запуск: при старте, после /open, по таймеру 5 минут; stale-запись уведомляет один раз;
- *             переименование темы только при изменении названия.
+ *             переименование темы только при изменении названия; тема закрывается один раз,
+ *             открывается только после гистерезиса ARCHIVE_GRACE_MS.
  */
 'use strict';
 const bindings = require('./bindings');
 const { parseKey } = require('./bindings');
 const { isProtectedRecord } = require('../lib/topics');
+const archiveSync = require('./archive-sync');
 
 const RECONCILE_INTERVAL_MS = 5 * 60 * 1000;
 // Живость темы проверяется тем же editForumTopic, но не на каждой сверке:
 // имена сверяем раз в 5 минут, а саму живость — раз в 30 (реже 429 и меньше шума).
 const TOPIC_LIVENESS_MS = 30 * 60 * 1000;
 const NET_WARN_MS = 30 * 60 * 1000;
-
 /** Сводка для лога и /bindings. */
 function summarize(items) {
   return {
@@ -27,6 +28,9 @@ function summarize(items) {
     renamed: items.renamed || 0,
     orphan: items.orphan || 0,
     dropped: items.dropped || 0,
+    closed: items.closed || 0,
+    reopened: items.reopened || 0,
+    waiting: items.waiting || 0,
   };
 }
 
@@ -65,8 +69,8 @@ async function markStaleAndNotify(sessionId, error, deps = {}) {
 /**
  * Создать reconciler с инжектируемыми зависимостями (тесты — без сети).
  * @param {{getApi?:Function, listSessions?:Function, archived?:Function, watchers?:object,
- *          send?:Function, editTopic?:Function, topicName?:Function, log?:object, now?:Function,
- *          sync?:boolean}} options
+ *          send?:Function, editTopic?:Function, closeTopic?:Function, reopenTopic?:Function,
+ *          topicName?:Function, log?:object, now?:Function, sync?:boolean}} options
  */
 function createReconciler(options = {}) {
   const getApiImpl = options.getApi || (() => require('../dsh/client').getApi());
@@ -76,6 +80,10 @@ function createReconciler(options = {}) {
   const sendImpl = options.send || ((chatId, threadId, text, kb) => require('../lib/telegram').send(chatId, threadId, text, kb));
   const editTopic = options.editTopic || ((payload) => require('../lib/telegram').tg('editForumTopic', payload));
   const topicNameOf = options.topicName || require('../lib/areas').topicName;
+  const closeTopic = options.closeTopic || ((payload) =>
+    require('../lib/telegram').closeForumTopic(payload.chat_id, payload.message_thread_id));
+  const reopenTopic = options.reopenTopic || ((payload) =>
+    require('../lib/telegram').reopenForumTopic(payload.chat_id, payload.message_thread_id));
   const log = options.log || console;
   const now = options.now || (() => Date.now());
   const delay = options.delay || ((ms) => new Promise((resolve) => { setTimeout(resolve, ms); }));
@@ -91,6 +99,28 @@ function createReconciler(options = {}) {
     warn(`сверка: ${netWarnCount} тем(ы) не проверено из-за сети (${(result && result.error) || 'fetch failed'})`);
     netWarnCount = 0;
   }
+  // Отказ закрыть/открыть тему: в лог — всегда, в General — одна строка на 30 минут.
+  let topicWarnAt = 0;
+  function noteTopicFailure(b, verb, result) {
+    const detail = String((result && (result.description || result.error)) || 'нет ответа');
+    log.error(`reconcile: не смог ${verb} тему`, b.key, detail);
+    const at = now();
+    if (at - topicWarnAt < NET_WARN_MS) return;
+    topicWarnAt = at;
+    sendImpl(b.chatId, 0, archiveSync.topicFailedText(verb, b.threadId, detail), false)
+      .catch((e) => log.error('reconcile: уведомление о теме:', e.message));
+  }
+
+  /** closeForumTopic/reopenForumTopic с одним повтором на сетевой сбой. */
+  async function topicWithRetry(fn, payload) {
+    let result = await fn(payload);
+    if (!isNetworkFailure(result)) return result;
+    await delay(1500);
+    result = await fn(payload);
+    return result;
+  }
+  const closeTopicWithRetry = (payload) => topicWithRetry(closeTopic, payload);
+  const reopenTopicWithRetry = (payload) => topicWithRetry(reopenTopic, payload);
 
   /** editForumTopic с одним повтором на сетевой сбой. */
   async function editTopicWithRetry(payload) {
@@ -116,7 +146,10 @@ function createReconciler(options = {}) {
    * @returns {Promise<{checked:number, active:number, stale:number, revived:number, renamed:number, orphan:number}>}
    */
   async function reconcileOnce() {
-    const summary = { checked: 0, active: 0, stale: 0, revived: 0, renamed: 0, orphan: 0, dropped: 0 };
+    const summary = {
+      checked: 0, active: 0, stale: 0, revived: 0, renamed: 0, orphan: 0, dropped: 0,
+      closed: 0, reopened: 0, waiting: 0,
+    };
     let items = [];
     let archived = new Set();
     try {
@@ -142,18 +175,41 @@ function createReconciler(options = {}) {
       const isArchived = archived.has(b.sessionId);
 
       if (!live || isArchived) {
-        if (b.status !== 'stale') {
+        const reason = isArchived ? 'archived' : 'session-not-found';
+        const fresh = b.status !== 'stale';
+        if (fresh) {
           bindings.setStatus(b.key, 'stale', {
-            lastError: isArchived ? 'archived' : 'session-not-found', checkedAt: now(), notifiedAt: now(),
+            lastError: reason, checkedAt: now(), notifiedAt: now(),
+            ...(isArchived ? { cameBackAt: 0 } : {}),
           });
           summary.stale += 1;
+        } else {
+          bindings.touch(b.key, { checkedAt: now() });
+          // Снова в архиве — гистерезис начинается заново (T-126).
+          if (isArchived && Number(b.cameBackAt) > 0) bindings.touch(b.key, { cameBackAt: 0 });
+        }
+
+        const rec = bindings.getByKey(b.key) || b;
+        // Закрываем тему только при включённой автоматике: General (threadId 0) и
+        // служебные темы не трогаем — у них нет своего закрытого состояния.
+        const mayClose = isArchived && archiveSync.enabled()
+          && Boolean(b.threadId) && !isProtectedRecord(b);
+        if (mayClose && rec.topicClosed !== true) {
+          const closed = await closeTopicWithRetry({ chat_id: b.chatId, message_thread_id: b.threadId });
+          if (closed && closed.ok) {
+            bindings.touch(b.key, { topicClosed: true, closedAt: now() });
+            summary.closed += 1;
+            try { await sendImpl(b.chatId, b.threadId, archiveSync.ARCHIVED_CLOSED_TEXT, false); }
+            catch (e) { log.error('reconcile: строка о закрытии темы:', e.message); }
+          } else {
+            noteTopicFailure(b, 'закрыть', closed);
+          }
+        } else if (fresh) {
           try {
             await sendImpl(b.chatId, b.threadId,
               `⚠️ ${isArchived ? 'Сессия ушла в архив' : 'Сессия не найдена'}. Привязка помечена как stale, зеркало остановлено.\nПоявится снова — /rebind, иначе /unbind.`,
               false);
           } catch (e) { log.error('reconcile: уведомление stale:', e.message); }
-        } else {
-          bindings.touch(b.key, { checkedAt: now() });
         }
         continue;
       }
@@ -167,8 +223,38 @@ function createReconciler(options = {}) {
       }
 
       if (b.status === 'stale') {
-        bindings.setStatus(b.key, 'active', { lastError: '', checkedAt: now(), notifiedAt: 0 });
-        summary.revived += 1;
+        // Сессия в архиве + автоматика: тему открываем только после гистерезиса,
+        // иначе быстрый «посмотрел и вернул» мигал бы темой (T-125, T-126).
+        const wasArchived = b.lastError === 'archived';
+        const mayReopen = wasArchived && archiveSync.enabled()
+          && Boolean(b.threadId) && !isProtectedRecord(b) && b.topicClosed === true;
+        if (mayReopen) {
+          const cameBackAt = Number(b.cameBackAt) || 0;
+          if (!cameBackAt) {
+            bindings.touch(b.key, { cameBackAt: now() });
+            summary.waiting += 1;
+            continue;                                  // тему не дёргаем, привязка пока stale
+          }
+          if (now() - cameBackAt < archiveSync.ARCHIVE_GRACE_MS) {
+            summary.waiting += 1;
+            continue;
+          }
+          const opened = await reopenTopicWithRetry({ chat_id: b.chatId, message_thread_id: b.threadId });
+          if (!opened || !opened.ok) {
+            noteTopicFailure(b, 'открыть', opened);
+            continue;
+          }
+          bindings.touch(b.key, { topicClosed: false, closedAt: 0, cameBackAt: 0 });
+          bindings.setStatus(b.key, 'active', { lastError: '', checkedAt: now(), notifiedAt: 0 });
+          summary.revived += 1;
+          summary.reopened += 1;
+          try { await sendImpl(b.chatId, b.threadId, archiveSync.REOPENED_TEXT, false); }
+          catch (e) { log.error('reconcile: строка об открытии темы:', e.message); }
+        } else {
+          bindings.setStatus(b.key, 'active', { lastError: '', checkedAt: now(), notifiedAt: 0 });
+          bindings.touch(b.key, { cameBackAt: 0 });
+          summary.revived += 1;
+        }
       }
 
       const title = live.title || b.title;

@@ -77,6 +77,11 @@ aborted` не шумит в логах, `/alerts_topic` и защита служ
   при старте, после `/open`, перед `/sync`, раз в 5 минут. Обновляет `title`/`area`,
   переименовывает тему только при изменении названия, stale уведомляет один раз,
   возвращает `stale → active`, когда сессия снова найдена.
+- Архив сессии (`src/features/archive-sync.js`, ТЗ `docs/archive-sync.md`): при
+  `/archive_sync on` тема закрывается (`closeForumTopic`) один раз, при возврате —
+  открывается (`reopenForumTopic`) после гистерезиса `ARCHIVE_GRACE_MS` (5 минут).
+  По умолчанию выключено (`state.archiveSync`), General и служебные темы не трогаются;
+  в закрытую тему задача не уходит (T-127). Счётчики сверки: `closed`, `reopened`, `waiting`.
 - Watcher (`src/features/watchers.js`) — один на сессию, `targets: Set<"chat:thread">`,
   backoff 3 с → 30 с → 5 мин, после 5 ошибок останавливается. На реконнекте догоняет
   пропущенное через `session/page` по курсору; ошибки доставки логируются и один раз
