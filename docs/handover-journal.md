@@ -31,7 +31,7 @@
 2. Прочитай: `AGENTS.md`, `docs/journal.md`, `docs/editorial.md`,
    `docs/journal-tests.md`, `docs/portal-map.md`, `docs/inventory.md`,
    `docs/backlog.md`, `docs/incidents.md`, `docs/security.md`,
-   `docs/handover-journal.md`, ADR `docs/decisions/0009…0015`, `journal/README.md`,
+   `docs/handover-journal.md`, ADR `docs/decisions/0009…0016`, `journal/README.md`,
    `journal/test-plan.json`, `journal/test-status.json`, `journal/test-findings.json`.
 3. `git branch --show-current`, `git status` (должно быть чисто),
    `git log --oneline -10`, сверься с `origin/main`; расхождений быть не должно —
@@ -55,8 +55,8 @@
   `scripts/journal-deploy.sh`.
 - Страницы тегов `/tags/<slug>.html`, «о проекте» `/about.html`, кнопка темы,
   `sitemap.xml` с hreflang.
-- Счётчик: города включены (`CITY_STATS=1`), страна → города на `/map.html`,
-  k-anonymity ≥ 3, бинарный кеш GeoIP.
+- Счётчик: городской слой включён 2026-12-06 (`CITY_STATS=1`); карта
+  раскрывает города при ≥ 3 посетителях, первый видимый — Москва (3).
 - Безопасность: приватные ключи агента убраны из `/workspace` (симлинки на
   `/run/secrets/ssh`); FTP-пароль и токен Portainer ротированы 2026-12-03
   (передача через файл на Диске, проверено работой).
@@ -66,13 +66,9 @@
 
 ## Открытые задачи
 
-- Ротация FTP-пароля (владелец меняет в панели reg.ru, порядок —
-  `docs/security.md`, «Как менять секреты»).
-- Ротация API-токена Portainer: создание токена через API требует пароля,
-  поэтому новый токен заводит владелец в UI и кладёт на Диск.
-- Снимок Hostkey — запланирован на вечер 2026-12-04.
-- Города: дождаться ≥ 3 посетителей из одного города и глазами проверить
-  раскрытие страны.
+- Снимок Hostkey — не сделан: остановить контейнеры → снимок → запустить,
+  владелец в панели, агент рядом.
+- Города включены 06.12; смотреть `/map.html` и J-62…J-66.
 - J-61: превью в Telegram. Внешний краулер (microlink) читает og-теги корректно;
   в Telegram карточка не появилась — проверить сообщение 477 в теме Test2 и
   сравнить с ручной отправкой ссылки.

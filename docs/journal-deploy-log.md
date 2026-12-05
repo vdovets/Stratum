@@ -3,6 +3,21 @@
 Короткие записи: что задеплоено, где бэкап/откат, чем проверить. Правила —
 [journal.md](journal.md).
 
+## 2026-12-06 02:45 — счётчик: города включены
+
+- **Что.** Стек `counter` (Portainer id 13) обновлён из `infra/counter/docker-compose.yml`:
+  в контейнер пошли `CITY_STATS=1`, `CITY_K=3`, `GEOIP_CITY_CSV=/data/geoip-city.csv`;
+  контейнер перезапущен. Городской справочник на месте: `geoip-city.csv` 636 МБ,
+  кеш `.bin` 182 МБ.
+- **Почему.** Слой был готов 03.12, но флаг стоял 0; решение владельца 06.12 —
+  включить.
+- **Проверка.** `/health` → `city:true, city_ranges:7524185, city_stats:true, city_k:3`;
+  `/cities?days=30` → `enabled:true`, 1 город (Москва, 3), скрыто 3; J-62…J-66
+  зелёные. Перезапуск дал ~25 с 502 на счётчике, сайт работал.
+- **Откат.** Portainer → Stacks → `counter` → Env `CITY_STATS=0` → Update the stack;
+  данные не трогаются. Либо `node scripts/portainer-stack.mjs deploy counter
+  infra/counter/docker-compose.yml` с `CITY_STATS=0` в env.
+
 ## 2026-12-03 10:35–11:10 — меню текстом, ротация секретов, бэкап после городов
 
 - **Меню.** Кнопка подписки убрана: теперь это обычная ссылка тем же шрифтом и
@@ -201,7 +216,7 @@
 - Откат: `docs/kuma-antivirus.md` (раздел «Откат»), `docs/pwa-ios.md` +
   `plugin_manager remove_bundle @stratum/pwa-brand`.
 
-### 2026-12-06 22:00 — портал: страница «с телефона»
+### 2026-12-05 22:00 — портал: страница «с телефона»
 
 `deploy-tgbridge.sh --portal-only` (по «да» владельца). Выложено: `mobile.html`
 (иконка «Стратум», порядок «сначала вход в Safari, потом иконка», cookie 30 дней,
@@ -219,7 +234,7 @@ push — в Telegram) и пересобранные остальные стра�
 Откат: файлы портала в git не хранятся; вернуть прежний текст — повторная сборка
 из предыдущего коммита `docs/portal/mobile.md` (`git revert` + `--portal-only`).
 
-### 2026-12-06 22:03 — портал: `resources.html` показывает доступы и проверки
+### 2026-12-05 22:03 — портал: `resources.html` показывает доступы и проверки
 
 Закрыт дефект из записи выше: `docs/portal/build.py` (`inventory_tables()`) брал из
 `docs/inventory.md` только «Домены» и «Стеки», поэтому таблицы «Вход» и «Проверки

@@ -26,8 +26,8 @@ or make this repository public». Владелец вернул **public**; пр
 - Head-ветка удаляется после мержа автоматически; дерево и локальную ветку
   убирает сессия.
 - PR открывает агент (`node scripts/gh-pr.mjs`), авто-мерж включается для
-  `docs/` и `chore/`; `feat/`, `fix/`, `infra/`, `.github/`, `AGENTS.md` мержит
-  владелец.
+  `docs/`, `chore/` и `journal/`; `feat/`, `fix/`, `infra/`, `.github/`, `AGENTS.md`
+  мержит владелец.
 
 ## Настройки репозитория
 
@@ -39,7 +39,7 @@ or make this repository public». Владелец вернул **public**; пр
 | Allow merge commits | ❌ | никаких merge-коммитов в `main` |
 | Allow rebase merging | ❌ | один способ мержа |
 | Automatically delete head branches | ✅ | не копить ветки после PR |
-| Allow auto-merge | ✅ | `docs/chore` мержатся без клика |
+| Allow auto-merge | ✅ | `docs/chore/journal` мержатся без клика |
 
 Авто-мерж и rulesets в приватных репозиториях требуют Pro/Team; этот
 репозиторий публичный, поэтому доступны на Free. Merge queue недоступен: он для
@@ -142,7 +142,7 @@ Telegram — тема «GitHub» (конфиг `docs/github/notify.json`), а п
 
 ```sh
 git push -u origin <ветка>
-node scripts/gh-pr.mjs            # PR; для docs/chore сразу включает авто-мерж
+node scripts/gh-pr.mjs            # PR; для docs/chore/journal сразу включает авто-мерж
 node scripts/gh-pr.mjs --auto     # явно включить авто-мерж (feat/fix — по решению)
 node scripts/gh-pr.mjs --no-auto  # оставить мерж владельцу
 ```
@@ -155,7 +155,7 @@ PR тогда открывает владелец.
 
 | Что | Кто мержит |
 |---|---|
-| `docs/`, `chore/` | авто-мерж после зелёного |
+| `docs/`, `chore/`, `journal/` | авто-мерж после зелёного |
 | `feat/`, `fix/` | владелец (или `--auto` по его решению) |
 | `infra/`, `.github/`, `AGENTS.md`, `scripts/deploy-*` | всегда владелец |
 

@@ -824,13 +824,15 @@ async function main() {
   const digestInWeek = digestMeta.every(d => {
     const start = Date.parse(d.week + 'T00:00:00Z');
     const day = Date.parse((d.date || '') + 'T00:00:00Z');
-    return Number.isFinite(start) && Number.isFinite(day) && day >= start && day < start + 7 * 86400000;
+    // Воскресный дайджест выходит на следующий день после завершения недели,
+    // поэтому разрешаем дату вплоть до дня её закрытия (start + 7).
+    return Number.isFinite(start) && Number.isFinite(day) && day >= start && day <= start + 7 * 86400000;
   });
   const digestDates = digestMeta.map(d => Date.parse((d.date || '') + 'T00:00:00Z')).sort((a, b) => a - b);
   const digestGap = digestDates.every((t, i) => i === 0 || t - digestDates[i - 1] >= 7 * 86400000);
   mark('J-57', digests.length > 0 && dupWeeks.length === 0 && digestTagged && digestInWeek && digestGap,
     `дайджестов ${digests.length}, дублей недель ${dupWeeks.length}, тег ${digestTagged}, `
-    + `в своей неделе ${digestInWeek}, интервал ${digestGap}`);
+    + `в неделе/день закрытия ${digestInWeek}, интервал ${digestGap}`);
 
   const digestBad = [];
   for (const d of digestMeta) {
