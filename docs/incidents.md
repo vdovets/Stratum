@@ -97,12 +97,12 @@ single-слот, что и встроенный `@deepseek-ai/dsh-client-ui-chat
 Что сделали: в клиенте плагина
 (`.worktrees/approval-explain/infra/approval-explain/client.js`) регистрация слота
 получила `priority: -1` — по правилу DSH «меньший приоритет заменяет встроенный»
-(документация слота: «smallest priority replaces»). Правка пока **не закоммичена**:
-это дерево другой сессии, её же и коммит.
+(документация слота: «smallest priority replaces»). Правка закоммичена 2026-12-06
+в PR #84 (`fix(approval-explain): give the detail slot a distinct priority`);
+тест — `infra/approval-explain/test/slot-priority.test.mjs`.
 
-Что осталось: перезагрузить страницу и подтвердить, что веб открылся; сессии
-`feat/approval-explain` — закоммитить правку и добавить тест слота, чтобы конфликт
-не вернулся.
+Что осталось: перезагрузить страницу и подтвердить, что веб открылся — за
+владельцем.
 
 Уточнение 2026-12-05 (сессия прогона тестов): живой страницу ломал не
 `@stratum/approval-explain`, а установленный `@stratum/control`
