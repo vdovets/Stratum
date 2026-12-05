@@ -13,6 +13,7 @@ import map_page
 import md
 import journal_tests
 import control_page
+import plugins_page
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
@@ -151,7 +152,7 @@ main { grid-column:2; grid-row:1; min-width:0; }
 
 NAV_TREE = [
     ('Панель', [('index.html', 'панель')]),
-    ('Контроль', [('control.html', 'контроль')]),
+    ('Контроль', [('control.html', 'контроль'), ('plugins.html', 'наши плагины')]),
     ('Бот', [('bot.html', 'команды бота'), ('guide.html', 'инструкция бота'),
              ('code.html', 'код бота')]),
     ('Тесты', [('recon.html', 'сверка'), ('map.html', 'карта бота'),
@@ -425,6 +426,10 @@ def main():
         open(os.path.join(OUT, 'control.html'), 'w', encoding='utf-8').write(control_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('control.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'plugins.html'), 'w', encoding='utf-8').write(plugins_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('plugins.html: сборка не удалась —', exc)
     map_html = map_page.page(cmds, shell)
     open(os.path.join(OUT, 'map.html'), 'w', encoding='utf-8').write(map_html)
     server_html = checks_page.server_page(shell)
