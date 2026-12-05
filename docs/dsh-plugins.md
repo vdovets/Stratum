@@ -289,6 +289,18 @@ writes, homedir; `prepare` только для git, из npm не запуска
 language server (`typescript-language-server`, в контейнере отсутствует) инструмент
 бесполезен. В контур не ставим до появления релиза под rc.5.
 
+## Что реально стоит в профиле (сверено 2026-12-05)
+
+| Пакет | Строка профиля | Статус |
+|---|---|---|
+| `@stratum/control` | `@stratum/control` → `link:/workspace/infra/dsh-control` | **установлен и активен**; слот `conversation.approval.detail` с `priority: -1` (PR #70), тест — `infra/dsh-control/test/slot-priority.test.mjs` |
+| `@stratum/approval-explain` | — | **не установлен**: первый вариант разбора подтверждений, остался в ветке `feat/approval-explain`; его функции вошли в `@stratum/control`. В профиль не возвращаем, чтобы не было двух регистраций одного слота |
+| `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен, отвечает на подтверждения из Telegram (`docs/approvals.md`) |
+
+Проверка профиля: `cat /root/.dsh/profiles/web/package.json` → `dependencies` и
+`dsh.profile.bundles`. Если в таблице выше и в профиле расхождение — правим таблицу,
+а не подгоняем профиль.
+
 ## Установлено 2026-12-04: разбор подтверждений
 
 | Пакет | Версия | Вердикт | Что проверили |
