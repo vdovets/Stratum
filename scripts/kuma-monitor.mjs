@@ -53,6 +53,40 @@ function readTotp() {
  * приходит в том же payload `add`, что и поля формы.
  * @param length — длина токена
  */
+/**
+ * Куда писать push-URL: файл 600, который читает install-antivirus-reminder.sh.
+ * В значении — тот же push-токен, который монитор ждёт в `/api/push/<токен>`.
+ * @returns путь файла
+ */
+function pushOutFile() {
+  return process.env.KUMA_PUSH_OUT || '/tmp/dsh-secrets/kuma-antivirus-push';
+}
+
+/**
+ * Записать push-URL в файл 600 (значение не печатается), используя токен из Kuma.
+ * @param id — id монитора
+ * @param knownToken — уже проверенный токен (чтобы не делать лишний запрос)
+ */
+async function writePushUrl(id, knownToken) {
+  let token = knownToken;
+  if (!token) {
+    const res = await socket.emit('getMonitor', id);
+    if (!res || !res.ok) throw new Error(`getMonitor: ${(res && res.msg) || 'без ответа'}`);
+    token = res.monitor.pushToken;
+    if (!token) throw new Error(`у монитора ${id} нет pushToken (тип ${res.monitor.type}?)`);
+  }
+  const out = pushOutFile();
+  fs.mkdirSync(out.slice(0, out.lastIndexOf('/')) || '/tmp', { recursive: true, mode: 0o700 });
+  fs.writeFileSync(out, `${PUSH_URL_PREFIX}${token}\n`, { mode: 0o600 });
+  console.log(`push-URL монитора ${id} записан в ${out} (600, длина ${PUSH_URL_PREFIX.length + token.length})`);
+}
+
+/**
+ * Токен push-монитора: 32 символа [A-Za-z0-9] — тот же генератор, что в UI Kuma
+ * (EditMonitor.vue: pushToken = genSecret(32)). Kuma сама токен не выдаёт: значение
+ * приходит в том же payload `add`, что и поля формы.
+ * @param length — длина токена
+ */
 function genSecret(length = 32) {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   let out = '';
@@ -232,6 +266,7 @@ try {
     const exists = Object.values(list).find((m) => m.name === name);
     if (exists) {
       console.log(`монитор «${name}» уже есть: id ${exists.id}, type ${exists.type}`);
+      await writePushUrl(exists.id);
       process.exit(0);
     }
     const template = Object.values(list).find((m) => m.name === 'Telegram-бот' || m.name === 'Telegram bot');
@@ -260,7 +295,10 @@ try {
       throw new Error('Kuma сохранила не тот pushToken — пинг по URL не заработает');
     }
     console.log(`push-монитор «${name}» создан: id ${res.monitorID}, интервал ${interval} с, канал «${channel.name}», токен сохранён (${token.length} симв.)`);
-    console.log(`URL для таймера: ${PUSH_URL_PREFIX}<токен> — записать в файл: push-url ${res.monitorID}`);
+    // Токен уже проверен через getMonitor — сразу же кладём URL в файл: одно окно 2FA
+    // не тратится на второй вход.
+    await writePushUrl(res.monitorID, token);
+    console.log(`URL для таймера: ${PUSH_URL_PREFIX}<токен> (записан в ${pushOutFile()})`);
   } else if (cmd === 'push-url') {
     // Выгрузить push-URL в файл 600, не печатая значение: его читает таймер на хосте.
     const target = args[0];
