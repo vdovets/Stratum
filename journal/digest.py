@@ -5,6 +5,10 @@
 МСК, тег «итоги», RU+EN пара, один экран. Скрипт готовит черновик из реальных
 записей недели: ничего не выдумывает и не дублирует обычные выпуски.
 
+В воскресенье (первый день недели проекта) дайджест подводит итог **завершившейся**
+недели — с прошлого воскресенья по субботу. Если за неё уже был выпуск, скрипт
+пишет «пропускаю»: одна запись на неделю.
+
     python3 digest.py                 # сегодняшняя дата, неделя проекта
     python3 digest.py --dry-run       # напечатать, ничего не писать
     python3 digest.py --date 2026-12-06
@@ -169,7 +173,13 @@ def main():
     if number < 1:
         print('digest: дата раньше старта проекта')
         return 1
-    day_to = min(day_from + timedelta(days=WEEK_DAYS - 1), publish)
+    if day_from == publish:
+        # Первый день недели: подводим итог завершившейся недели, а не пустого
+        # первого дня новой. Так воскресный выпуск собирает прошлую неделю.
+        number, day_from = week_of(publish - timedelta(days=1))
+        day_to = day_from + timedelta(days=WEEK_DAYS - 1)
+    else:
+        day_to = min(day_from + timedelta(days=WEEK_DAYS - 1), publish)
 
     ru_posts = pick(load(ENTRIES), day_from, day_to)
     en_posts = pick(load(ENTRIES_EN), day_from, day_to)

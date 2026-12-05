@@ -5,7 +5,7 @@
 // не печатается. Если токена нет — печатается ссылка compare, PR открывает владелец.
 //
 // Использование:
-//   node scripts/gh-pr.mjs                 # docs/chore — сразу авто-мерж
+//   node scripts/gh-pr.mjs                 # docs/chore/journal — сразу авто-мерж
 //   node scripts/gh-pr.mjs --auto          # авто-мерж для feat/fix тоже
 //   node scripts/gh-pr.mjs --no-auto       # оставить мерж владельцу
 //   node scripts/gh-pr.mjs --draft         # черновик
@@ -97,7 +97,7 @@ if (!pr) fail('GitHub ответил ' + created.status + ': ' + (created.json?.
 
 console.log('PR #' + pr.number + ': ' + pr.html_url)
 
-const auto = !has('--no-auto') && (has('--auto') || /^(docs|chore)\//.test(branch))
+const auto = !has('--no-auto') && (has('--auto') || /^(docs|chore|journal)\//.test(branch))
 if (auto) {
   const query = `mutation($id:ID!,$m:PullRequestMergeMethod!){` +
     `enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:$m})` +
