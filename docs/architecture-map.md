@@ -117,8 +117,8 @@ flowchart TB
 | `dsh` | `dsh` `stratum/dsh:0.2.2-rc.5-pwm` | агент DSH, веб-интерфейс | `/opt/stacks/dsh/home`, `/srv/stratum/volume` |
 | `tgbridge` | `tgbridge` `stratum/dsh:0.2.2-rc.5-pwm` | Telegram-мост (тонкий клиент) | `/opt/stacks/tgbridge/{app,data}` |
 | `tgbridge-test` | `tgbridge-test` `stratum/dsh:0.2.2-rc.5-pwm` | полигон бота, второй экземпляр | `/opt/stacks/tgbridge-test/{app,data}` |
-| `stt` | `stt` `onerahmet/openai-whisper-asr-webservice:latest` (v2.0.1, faster-whisper small) | распознавание речи | `/opt/stacks/stt/cache` |
-| `search` | `search` `searxng/searxng:latest` | метапоиск | `/opt/stacks/search/config` |
+| `stt` | `stt` `onerahmet/openai-whisper-asr-webservice:v2.0.1` (digest, faster-whisper small) | распознавание речи | `/opt/stacks/stt/cache` |
+| `search` | `search` `searxng/searxng:2026.11.30-ac80ddb03` (digest) | метапоиск | `/opt/stacks/search/config` |
 | `search-mcp` | `search-mcp` `node:22-alpine` | MCP-поиск и история запросов | `/opt/stacks/search-mcp/data` |
 | `beszel` | `beszel` `henrygd/beszel:0.21.2`, `beszel-agent` `henrygd/beszel-agent:0.21.2` | ресурсы сервера | `/opt/stacks/beszel/{data,agent_data}` |
 | `portal` | `portal` `nginx:1.27-alpine` | портал `core` | `/opt/stacks/portal/html` |
@@ -213,8 +213,8 @@ Telegram ⇄ tgbridge (тонкий клиент)
 
 1. Порты наружу публикует только NPM (80/443); SSH — 2222. Остальные сервисы
    доступны только внутри Docker-сетей.
-2. Версии фиксированные. Исключения: `stt` и `search` живут на `:latest`
-   (долг P2, закрепить теги).
+2. Версии фиксированные. Исключений нет: `stt` и `search` закреплены
+   digest-тегами (2026-12-03).
 3. `restart: unless-stopped`, ротация логов 10 МБ × 3 (у `autoheal`, `portal`
    и `stub` — 5 МБ). `no-new-privileges` включён везде, кроме `counter`,
    `beszel-agent` и `portainer`.

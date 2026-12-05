@@ -111,13 +111,21 @@
 | PR-03 | `/map.html` | карта бота, прогресс тестов | ✅ |
 | PR-04 | `/guide.html` | инструкция | ✅ |
 | PR-05 | `/code.html` | код бота | ✅ |
-| PR-06 | `/resources.html` | домены и стеки | ✅ |
+| PR-06 | `/resources.html` | кабинеты, домены, стеки | ✅ |
 | PR-07 | `/infra.html` | схема | ✅ |
 | PR-08 | `/incidents.html` | инциденты | ✅ |
 | PR-09 | `/journal-tests.html` | тесты журнала | ✅ |
 | PR-10 | `/security-tests.html` | тесты доступа | ✅ |
 | PR-11 | `/server-tests.html` | тесты сервера | ✅ |
 | PR-12 | `/journal-findings.html` | находки журнала | ✅ |
+| PR-13 | `/recon.html` | сверка: реестр, матрица, пробелы | ✅ |
+| PR-14 | `/dns.html` | DNS-карта | ✅ |
+| PR-15 | `/payments.html` | продления и деньги | ✅ |
+| PR-16 | `/recovery.html` | восстановление | ✅ |
+| PR-17 | `/sitemap.html` | карта портала и версия | ✅ |
+| PR-18 | `/recipes.html` | рецепты для /ask | ✅ |
+| PR-19 | `/dsh.html` | возможности агента | ✅ |
+| PR-20 | `/models.html` | ИИ-модели | ✅ |
 
 ## Документы
 
@@ -129,11 +137,17 @@
 | DC-04 | `portal-map.md` | правила портала | ✅ 12 страниц из 12 |
 | DC-05 | `telegram-bridge.md` | мост | ✅ 50 команд совпадают с кодом |
 | DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ✅ |
-| DC-07 | `decisions/0001–0008` | ADR | ✅ |
+| DC-07 | `decisions/0001–0009` | ADR | ✅ |
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |
 | DC-09 | `docs/agent-bots-research.md` | обзор ботов для агентов | ✅ 2026-12-04 |
 | DC-10 | `docs/reports/2026-12-05-plugin-vet-notezh.md` | отчёт автору `dsh-plugin-vetting` | ✅ отправлен 05.12, комментарий к PR #8 |
 | DC-11 | `github-rules.md` | правила GitHub: ruleset, PR, мерж | ✅ 2026-12-06 |
+| DC-12 | `dns-map.md` | DNS-зона | ✅ 48 записей, 12 резервных имён |
+| DC-13 | `payments.md` + `payments.json` | продления | ✅ 8 обязательств, даты ждут владельца |
+| DC-14 | `recovery.md` | восстановление | ✅ шаги, restic, RTO |
+| DC-15 | `recipes.json` | рецепты /ask | ✅ RC-01…RC-10 |
+| DC-16 | `portal/dsh.md` | страница DSH | ✅ |
+| DC-17 | `portal/models.md` | страница моделей | ✅ |
 
 ## Внешние сервисы
 
@@ -146,6 +160,8 @@
 | EX-05 | DeepSeek Platform | API-ключи | ✅ |
 | EX-06 | GitHub | репозиторий | ✅ |
 | EX-07 | Orangewebsite | домены `stratum.is`, `stratumuniverse/world` | ✅ DNS и HTTPS |
+| EX-08 | Google AI Studio | ключ Gemini для агента и бота | ✅ `access.md`, env стеков `dsh` и `tgbridge` |
+| EX-09 | Telegram | бот `@stratumagent_bot`, группа-форум, канал `@stratum_ai` | ✅ токен в `bridge.env`, темы = сессии |
 
 ## Плагины DSH (в составе ST-04)
 
@@ -161,3 +177,21 @@
 | PL-08 | `dsh-plugin-vetting` | 0.5.6 | скан плагинов | ⚠️ установлен, `plugin_vet` падает на своей схеме (`noteZh` при `additionalProperties: false`; у автора issue #7 и PR #8, выпуска 0.5.7 пока нет) — обходной путь `scripts/plugin-audit.mjs` |
 | PL-09 | `dsh-session-manager` | 0.7.13 | менеджер сессий | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
 | PL-10 | `@stratum/pwa-brand` | 0.1.0 | манифест «Стратум», иконки 192/512/maskable, apple-touch-icon, метка домашнего экрана | ✅ готов 06.12, ждёт «да» на установку в профиль |
+
+## Рецепты (/ask)
+
+Ответы, которые проверяются как объекты. Источник — `docs/recipes.json`;
+каждая команда в рецепте должна быть в `BOT_COMMANDS` (`--static` это проверяет).
+
+| ID | Вопрос | Объекты | Статус |
+|---|---|---|---|
+| RC-01 | новая тема в области Crypto project | BT-01, PR-03 | ✅ |
+| RC-02 | привязать тему к идущей сессии | BT-01, PR-03 | ✅ |
+| RC-03 | переименовать тему и сессию | BT-01 | ✅ |
+| RC-04 | отвязать тему, не потеряв сессию | BT-01 | ✅ |
+| RC-05 | понять, что сломалось | BT-03, PR-01 | ✅ |
+| RC-06 | проверить бэкап | TM-01, BK-01 | ✅ |
+| RC-07 | выложить бота после слияния | ST-05, BT-01 | ✅ |
+| RC-08 | выложить портал | ST-10, PR-01 | ✅ |
+| RC-09 | добавить новый домен | DM-01, CR-01 | ✅ |
+| RC-10 | достать файл из бэкапа | TM-01, BK-01, DT-02 | ✅ |

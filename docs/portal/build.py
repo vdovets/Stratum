@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Командный пункт владельца: внутренние страницы портала core.offlinenet.io.
 
-Собирает bot.html (команды из кода бота), resources.html (домены и стеки из
-docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
+Собирает bot.html (команды из кода бота), resources.html (домены, стеки и внешние
+кабинеты из docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
 Правила разделения сайтов — docs/portal-map.md.
 """
-import os, re, html, json
-from datetime import date
+import os, re, html, json, subprocess
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 import checks_page
 import code_page
 import map_page
@@ -27,6 +28,58 @@ RECON = [os.path.join(REPO, 'docs', 'recon', f)
 TEST_PLAN = os.path.join(REPO, 'journal', 'test-plan.json')
 TEST_STATUS = os.path.join(REPO, 'journal', 'test-status.json')
 TEST_FINDINGS = os.path.join(REPO, 'journal', 'test-findings.json')
+DNS_MAP = os.path.join(REPO, 'docs', 'dns-map.md')
+RECOVERY = os.path.join(REPO, 'docs', 'recovery.md')
+PAYMENTS = os.path.join(REPO, 'docs', 'payments.json')
+RECIPES = os.path.join(REPO, 'docs', 'recipes.json')
+DSH_DOC = os.path.join(ROOT, 'dsh.md')
+MODELS_DOC = os.path.join(ROOT, 'models.md')
+
+VERSION = '1.1.0'
+
+
+def build_info():
+    commit = os.environ.get('PORTAL_COMMIT', '').strip()
+    if not commit:
+        try:
+            commit = subprocess.check_output(
+                ['git', '-c', 'safe.directory=*', '-C', REPO, 'rev-parse', '--short', 'HEAD'],
+                text=True, stderr=subprocess.DEVNULL).strip()
+        except Exception:
+            commit = '—'
+    try:
+        now = datetime.now(ZoneInfo('Europe/Moscow'))
+    except Exception:
+        now = datetime.now()
+    return {'version': VERSION, 'commit': commit,
+            'at': now.strftime('%Y-%m-%d %H:%M') + ' MSK'}
+
+
+BUILD = build_info()
+
+# Страница → источник → дата проверки. Карта портала собирается из этого списка.
+PAGES = [
+    ('index.html', 'панель', 'Панель', 'docs/portal/index_body.html', '2026-12-03'),
+    ('sitemap.html', 'карта портала', 'Панель', 'docs/portal/build.py', '2026-12-03'),
+    ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-03'),
+    ('guide.html', 'инструкция бота', 'Бот', 'docs/portal/guide.md', '2026-12-03'),
+    ('code.html', 'код бота', 'Бот', 'projects/tgbridge/src/', '2026-12-03'),
+    ('dsh.html', 'возможности агента', 'DSH', 'docs/portal/dsh.md', '2026-12-04'),
+    ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
+    ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-03'),
+    ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
+    ('server-tests.html', 'тесты сервера', 'Тесты', 'docs/server-test-plan.md', '2026-12-03'),
+    ('security-tests.html', 'тесты безопасности', 'Тесты', 'docs/security-test-plan.md', '2026-12-03'),
+    ('journal-tests.html', 'тесты журнала', 'Тесты', 'journal/test-plan.json', '2026-12-03'),
+    ('journal-findings.html', 'находки журнала', 'Тесты', 'journal/test-findings.json', '2026-12-03'),
+    ('resources.html', 'ресурсы', 'Сервер', 'docs/inventory.md', '2026-12-03'),
+    ('dns.html', 'DNS', 'Сервер', 'docs/dns-map.md', '2026-12-03'),
+    ('infra.html', 'инфраструктура', 'Сервер', 'docs/portal/infra.svg', '2026-12-03'),
+    ('recovery.html', 'восстановление', 'Сервер', 'docs/recovery.md', '2026-12-03'),
+    ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-03'),
+    ('payments.html', 'оплаты', 'Проект', 'docs/payments.json', '2026-12-03'),
+    ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
+]
 
 CSS = """
 :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
@@ -134,6 +187,15 @@ main { grid-column:2; grid-row:1; min-width:0; }
 .grid li { padding:5px 0; border-bottom:1px solid var(--line); }
 .grid li:first-of-type { border-top:1px solid var(--line); }
 .grid .s { display:block; color:var(--muted); font:10.5px/1.3 ui-monospace,Consolas,monospace; }
+.k { display:block; margin-top:3px; color:var(--muted); font:10.5px/1.3 ui-monospace,Consolas,monospace; }
+.meta { color:var(--muted); font:10.5px/1.4 ui-monospace,Consolas,monospace; margin:6px 0 14px; }
+.meta code { background:none; padding:0; }
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#bbb; margin-right:6px; }
+.dot.g { background:#2f6b3a; } .dot.y { background:#c08a1e; } .dot.r { background:#a33; }
+.rc { border-top:1px solid var(--line); padding:14px 0 6px; }
+.rc h3 { margin:0 0 2px; font-size:14px; }
+.rc ol { margin:6px 0; padding-left:20px; }
+.note { border:1px solid var(--line); background:#fff; padding:10px 14px; margin:12px 0; }
 @media (max-width:860px) {
   .shell { grid-template-columns:1fr; gap:16px; }
   main, .sidenav { grid-column:auto; grid-row:auto; }
@@ -151,19 +213,23 @@ main { grid-column:2; grid-row:1; min-width:0; }
 """
 
 NAV_TREE = [
-    ('Панель', [('index.html', 'панель')]),
+    ('Панель', [('index.html', 'панель'), ('sitemap.html', 'карта портала')]),
     ('Контроль', [('control.html', 'контроль'), ('plugins.html', 'наши плагины')]),
     ('Бот', [('bot.html', 'команды бота'), ('guide.html', 'инструкция бота'),
              ('code.html', 'код бота'), ('mobile.html', 'с телефона')]),
+    ('DSH', [('dsh.html', 'возможности агента'), ('models.html', 'ИИ-модели')]),
     ('Тесты', [('recon.html', 'сверка'), ('map.html', 'карта бота'),
                ('server-tests.html', 'тесты сервера'),
                ('security-tests.html', 'тесты безопасности'),
                ('journal-tests.html', 'журнал'), ('journal-findings.html', 'находки')]),
-    ('Сервер', [('resources.html', 'ресурсы'), ('infra.html', 'инфраструктура'),
+    ('Сервер', [('resources.html', 'ресурсы'), ('dns.html', 'DNS'),
+                ('infra.html', 'инфраструктура'), ('recovery.html', 'восстановление'),
                 ('https://status.offlinenet.io', 'статус · Kuma'),
                 ('https://infra.offlinenet.io', 'стеки · Portainer'),
                 ('https://logs.offlinenet.io', 'логи · Dozzle')]),
-    ('Проект', [('incidents.html', 'инциденты'), ('https://offlinenet.tech', 'журнал'), ('https://stratum.is', 'stratum.is')]),
+    ('Проект', [('incidents.html', 'инциденты'), ('payments.html', 'оплаты'),
+                ('recipes.html', 'рецепты'), ('https://offlinenet.tech', 'журнал'),
+                ('https://stratum.is', 'stratum.is')]),
 ]
 
 
@@ -188,7 +254,9 @@ def shell(title, subtitle, body, active):
 <header><h1><a href=index.html>Stratum</a></h1>
 <div class=sub>{html.escape(subtitle)}</div></header>
 {body}
-<footer>внутренняя панель · доступ по списку · <a href="https://offlinenet.tech">журнал</a></footer>
+<footer>внутренняя панель · доступ по списку · <a href="https://offlinenet.tech">журнал</a>
+ · <a href=sitemap.html>карта портала</a>
+ · v{BUILD['version']} · {BUILD['commit']} · собрано {BUILD['at']}</footer>
 </main>
 </div></div></body></html>"""
 
@@ -218,7 +286,7 @@ def inventory_tables():
     try:
         text = open(INVENTORY, encoding='utf-8').read()
     except OSError:
-        return [], [], [], []
+        return [], [], [], [], [], []
 
     def table_after(heading):
         m = re.search(rf'^## {heading}\s*$(.*?)(?=^## |\Z)', text, re.S | re.M)
@@ -230,16 +298,16 @@ def inventory_tables():
             if not line.startswith('|') or set(line) <= set('|-: '):
                 continue
             cells = [c.strip() for c in line.strip('|').split('|')]
-            if cells and cells[0].lower() in ('домен', 'стек', 'адрес', 'таймер', 'что', 'проверка'):
+            if cells and cells[0].lower() in ('домен', 'стек', 'адрес', 'таймер', 'что', 'проверка', 'сервис'):
                 continue
             rows.append(cells)
         return rows
 
     # Страница ресурсов показывает всё, что важно по доступам и проверкам:
-    # домены, стеки, таймеры, входы и регулярные проверки хостинга.
+    # домены, стеки, таймеры, входы, регулярные проверки хостинга и внешние кабинеты.
     return (table_after('Домены'), table_after('Стеки'),
             table_after('Таймеры'), table_after('Вход'),
-            table_after('Проверки хостинга'))
+            table_after('Проверки хостинга'), table_after('Внешние кабинеты'))
 
 
 def page_bot(commands):
@@ -274,7 +342,7 @@ def page_mobile():
     return shell('С телефона', 'вход · iPhone · PWA', body, 'mobile.html')
 
 
-def page_resources(domains, stacks, timers, logins, checks):
+def page_resources(domains, stacks, timers, logins, checks, cabinets):
     def name_cell(value):
         """Первая колонка: технические имена — в `<code>`, человеческие подписи — текстом."""
         raw = value.strip()
@@ -295,9 +363,27 @@ def page_resources(domains, stacks, timers, logins, checks):
             return ''
         return f'<h2>{title}</h2><table><tr><th>{head[0]}</th><th>{head[1]}</th></tr>{rows(items)}</table>'
 
-    body = f"""<p class=lead>Домены, стеки, таймеры, входы и регулярные проверки. Пароли
-и ключи здесь не публикуются — только места, где они лежат.</p>
+    def cab_rows(items):
+        """Внешние кабинеты: имя — ссылкой, если в инвентаре адрес; ключ — пометкой."""
+        out = []
+        for i in items:
+            if len(i) < 3:
+                continue
+            name, url, what = i[0].replace('`', ''), i[1].strip(), i[2].replace('`', '')
+            key = i[3].replace('`', '') if len(i) > 3 else ''
+            title = (f'<a href="{html.escape(url)}">{html.escape(name)}</a>'
+                     if url.startswith('http') else html.escape(name))
+            tail = html.escape(what)
+            if key:
+                tail += f'<span class=k>{html.escape(key)}</span>'
+            out.append(f'<tr><td>{title}</td><td class=d>{tail}</td></tr>')
+        return ''.join(out)
+
+    body = f"""<p class=lead>Домены, стеки, таймеры, входы, регулярные проверки и внешние
+кабинеты. Пароли и ключи здесь не публикуются — только места, где они лежат.</p>
 <section><h2>Домены</h2><table><tr><th>домен</th><th>где DNS · назначение</th></tr>{rows(domains)}</table>
+<h2>Внешние кабинеты</h2>
+<table><tr><th>сервис</th><th>что держим · где ключ</th></tr>{cab_rows(cabinets)}</table>
 <h2>Стеки</h2><table><tr><th>стек</th><th>что внутри · тома</th></tr>{rows(stacks)}</table>
 {section('Таймеры', ('таймер', 'когда · что делает'), timers)}
 {section('Вход', ('что', 'адрес · механизм'), logins)}
@@ -311,8 +397,16 @@ def page_resources(domains, stacks, timers, logins, checks):
 <tr><td><a href="https://beszel.offlinenet.io">Ресурсы</a></td><td class=d>CPU, память, диск</td></tr>
 <tr><td><a href="https://searxng.offlinenet.io">Поиск</a></td><td class=d>свой SearXNG; история — <a href="https://searxng.offlinenet.io/history">/history</a></td></tr>
 <tr><td><a href="https://agents.offlinenet.io">Агент</a></td><td class=d>веб-интерфейс DSH</td></tr>
+</table>
+<h2>Код и документы</h2>
+<table>
+<tr><td><a href="https://github.com/vdovets/Stratum">Репозиторий</a></td><td class=d>GitHub: код, PR, история</td></tr>
+<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/docs/architecture-map.md">Карта</a></td><td class=d>как всё связано</td></tr>
+<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/docs/access.md">Доступы</a></td><td class=d>где что лежит, без значений</td></tr>
+<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/docs/runbook.md">Runbook</a></td><td class=d>эксплуатация и аварии</td></tr>
+<tr><td><a href="recon.html">Сверка</a></td><td class=d>реестр, матрица, пробелы</td></tr>
 </table></section>"""
-    return shell('Ресурсы', 'карта доменов, стеков, таймеров и доступов', body, 'resources.html')
+    return shell('Ресурсы', 'кабинеты, домены, стеки и доступы', body, 'resources.html')
 
 
 def page_infra():
@@ -331,6 +425,145 @@ Portainer, агент с веб-интерфейсом и Telegram-ботом, �
     return shell('Инфраструктура', 'схема: интернет, сервисы, агент, данные', body, 'infra.html')
 
 
+def meta(source, checked=None):
+    if checked is None:
+        checked = next((p[4] for p in PAGES if p[3] == source), '2026-12-03')
+    return (f'<p class=meta>источник: <code>{html.escape(source)}</code>'
+            f' · сверено {checked} · сборка {BUILD["at"]}</p>')
+
+
+def dot(checked):
+    try:
+        days = (date.today() - date.fromisoformat(checked)).days
+    except ValueError:
+        return '<span class=dot></span>'
+    cls = 'g' if days <= 14 else ('y' if days <= 45 else 'r')
+    return f'<span class="dot {cls}" title="{days} дн."></span>'
+
+
+def page_dns():
+    text = re.sub(r'^#\s+.*\n', '', open(DNS_MAP, encoding='utf-8').read(), count=1)
+    body_html, _ = md.render(text)
+    body = ('<p class=lead>Зона <code>offlinenet.io</code> из панели reg.ru: 48 записей, '
+            '11 рабочих сервисов, 12 зарезервированных имён без маршрута и три странности. '
+            'Что делать с новым именем — в конце.</p>'
+            + meta('docs/dns-map.md') + '<div class=guide>' + body_html + '</div>')
+    return shell('DNS', 'зона offlinenet.io · записи и маршруты', body, 'dns.html')
+
+
+def page_recovery():
+    text = re.sub(r'^#\s+.*\n', '', open(RECOVERY, encoding='utf-8').read(), count=1)
+    body_html, _ = md.render(text)
+    body = ('<p class=lead>Если сервер умер: порядок от «упал стек» до «нового VPS с нуля», '
+            'с командами restic и проверкой после подъёма.</p>'
+            + meta('docs/recovery.md') + '<div class=guide>' + body_html + '</div>')
+    return shell('Восстановление', 'авария · шаги · бэкапы', body, 'recovery.html')
+
+
+def page_md(path, title, subtitle, active, lead):
+    text = re.sub(r'^#\s+.*\n', '', open(path, encoding='utf-8').read(), count=1)
+    body_html, _ = md.render(text)
+    body = (f'<p class=lead>{lead}</p>' + meta(os.path.relpath(path, REPO))
+            + '<div class=guide>' + body_html + '</div>')
+    return shell(title, subtitle, body, active)
+
+
+def page_dsh():
+    return page_md(DSH_DOC, 'DSH', 'агент · инструменты, плагины, сценарии', 'dsh.html',
+                   'Что умеет агент, что можно попросить и где границы. Проверено на 0.2.2-rc.5.')
+
+
+def page_models():
+    return page_md(MODELS_DOC, 'ИИ-модели', 'модели · задачи, формулировки, контекст', 'models.html',
+                   'Какая модель под какую задачу, как формулировать и где границы. Цены — только в панелях провайдеров.')
+
+
+def page_payments():
+    data = json.load(open(PAYMENTS, encoding='utf-8'))
+    rows = []
+    for s in data['services']:
+        amount = '—' if s.get('amount') is None else f"{s['amount']} {s['currency']}"
+        charge = s.get('next_charge') or '—'
+        auto = 'да' if s.get('auto') else 'нет'
+        rows.append(f'<tr><td><a href="{html.escape(s["url"])}">{html.escape(s["name"])}</a>'
+                    f'<span class=k>{html.escape(s["ex"])}</span></td>'
+                    f'<td class=d>{html.escape(s["what"])}'
+                    + (f'<span class=k>оплата: {html.escape(s["method"])}</span>' if s.get('method') else '')
+                    + '</td>'
+                    f'<td class=d>{html.escape(s["period"])}</td>'
+                    f'<td class=d>{amount}</td><td class=d>{charge}</td>'
+                    f'<td class=d>{auto}</td><td class=d>{html.escape(s["risk"])}</td></tr>')
+    topic = data.get('topic', {})
+    topic_state = (f'тема «{topic["name"]}», id {topic["id"]}' if topic.get('id')
+                   else f'тема «{topic.get("name", "Оплаты Сервисов")}» ещё не создана')
+    days = ', '.join(str(d) for d in topic.get('notify_days', []))
+    body = f"""<p class=lead>Kuma отвечает «сервис лежит», но не «завтра списание».
+Это единственный сбой, который нельзя починить после факта: домен и VPS стоят денег
+и времени. Ниже — восемь обязательств по семи сервисам.</p>
+{meta('docs/payments.json')}
+<div class=note><b>Напоминания:</b> {html.escape(topic_state)} · за {days} дней ·
+в день списания без отметки «оплачено» — алерт в «Алерты».</div>
+<table><tr><th>сервис</th><th>что</th><th>период</th><th>сумма</th><th>списание</th><th>авто</th><th>если не заплатить</th></tr>
+{''.join(rows)}</table>
+<p class=meta>Даты и суммы ждут владельца: он присылает ссылки на тарифы, агент
+заполняет <code>payments.json</code>. Порядок и правила — <code>docs/payments.md</code>.</p>"""
+    return shell('Оплаты', 'продления · напоминания · риски', body, 'payments.html')
+
+
+def page_recipes():
+    data = json.load(open(RECIPES, encoding='utf-8'))
+    parts = []
+    for r in data['recipes']:
+        steps = []
+        for s in r['steps']:
+            cmd = f' — <code>{html.escape(s["command"])}</code>' if s.get('command') else ''
+            steps.append(f'<li>{html.escape(s["text"])}{cmd}</li>')
+        alt = (f'<p class=d><b>Если иначе:</b> {html.escape(r["alternative"])}</p>'
+               if r.get('alternative') else '')
+        parts.append(
+            f'<div class=rc><h3>{r["id"]} · {html.escape(r["title"])}</h3>'
+            f'<p class=meta>проверено {r["checked"]} · {html.escape(", ".join(r["objects"]))}</p>'
+            f'<ol>{"".join(steps)}</ol>'
+            f'<p class=d><b>Проверка:</b> {html.escape(r["verify"])}</p>{alt}</div>')
+    body = f"""<p class=lead>Короткие ответы на частые вопросы: шаги, точные команды и чем
+проверить. Каждый рецепт имеет номер и проверяется кросс-тестом — команды в нём
+существуют в боте, а объекты есть в реестре. Это заготовка для <code>/ask</code>:
+модель выбирает рецепт, а не сочиняет команды.</p>
+{meta('docs/recipes.json')}
+{''.join(parts)}"""
+    return shell('Рецепты', 'частые задачи · шаги и команды', body, 'recipes.html')
+
+
+def registry_count():
+    try:
+        text = open(os.path.join(REPO, 'docs', 'recon', 'registry.md'), encoding='utf-8').read()
+        return len(set(re.findall(r'^\|\s*([A-Z]{2}-\d{2})\s*\|', text, re.M)))
+    except OSError:
+        return 0
+
+
+def page_sitemap():
+    rows = []
+    for href, title, group, source, checked in PAGES:
+        rows.append(f'<tr><td><a href="{href}">{html.escape(title)}</a></td>'
+                    f'<td class=d>{html.escape(group)}</td>'
+                    f'<td class=d><code>{html.escape(source)}</code></td>'
+                    f'<td class=d>{dot(checked)} {checked}</td></tr>')
+    try:
+        recipes = len(json.load(open(RECIPES, encoding='utf-8')).get('recipes', []))
+    except (OSError, ValueError):
+        recipes = 0
+    body = f"""<p class=lead>Все страницы портала, их источники и свежесть. Зелёный —
+сверено за последние две недели, жёлтый — месяц, красный — пора перепроверить.
+Страница собирается из <code>PAGES</code> в <code>build.py</code>, поэтому список
+не может разойтись с тем, что реально собрано.</p>
+<div class=note><b>v{BUILD['version']}</b> · коммит {BUILD['commit']} · собрано {BUILD['at']}
+ · {len(PAGES)} страниц · {registry_count()} объектов реестра · {recipes} рецептов</div>
+<table><tr><th>страница</th><th>группа</th><th>источник</th><th>сверено</th></tr>
+{''.join(rows)}</table>
+<p class=meta>Версия растёт при изменении состава страниц или данных: minor — новая
+страница или блок, patch — правка. История — <code>docs/portal/CHANGELOG.md</code>.</p>"""
+    return shell('Карта портала', 'страницы · источники · свежесть', body, 'sitemap.html')
 
 
 def page_incidents():
@@ -468,10 +701,17 @@ def main():
     open(os.path.join(OUT, 'server-tests.html'), 'w', encoding='utf-8').write(server_html)
     security_html = checks_page.security_page(shell)
     open(os.path.join(OUT, 'security-tests.html'), 'w', encoding='utf-8').write(security_html)
-    domains, stacks, timers, logins, checks = inventory_tables()
+    domains, stacks, timers, logins, checks, cabinets = inventory_tables()
     open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(
-        page_resources(domains, stacks, timers, logins, checks))
+        page_resources(domains, stacks, timers, logins, checks, cabinets))
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
+    open(os.path.join(OUT, 'dns.html'), 'w', encoding='utf-8').write(page_dns())
+    open(os.path.join(OUT, 'recovery.html'), 'w', encoding='utf-8').write(page_recovery())
+    open(os.path.join(OUT, 'payments.html'), 'w', encoding='utf-8').write(page_payments())
+    open(os.path.join(OUT, 'recipes.html'), 'w', encoding='utf-8').write(page_recipes())
+    open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
+    open(os.path.join(OUT, 'models.html'), 'w', encoding='utf-8').write(page_models())
+    open(os.path.join(OUT, 'sitemap.html'), 'w', encoding='utf-8').write(page_sitemap())
     open(os.path.join(OUT, 'incidents.html'), 'w', encoding='utf-8').write(page_incidents())
     plan = journal_tests.read_json(journal_tests.PLAN, {'groups': []})
     status = journal_tests.read_json(journal_tests.STATUS, {})
@@ -483,8 +723,13 @@ def main():
     open(os.path.join(OUT, 'recon.html'), 'w', encoding='utf-8').write(page_recon())
     code_html = code_page.page(REPO, shell)
     open(os.path.join(OUT, 'code.html'), 'w', encoding='utf-8').write(code_html)
+    missing = [p[0] for p in PAGES if not os.path.exists(os.path.join(OUT, p[0]))]
+    if missing:
+        raise SystemExit('нет страниц из PAGES: ' + ', '.join(missing))
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
-          f'{len(domains)} domains, {len(stacks)} stacks, code {len(code_html) // 1024} КБ, '
+          f'{len(domains)} domains, {len(stacks)} stacks, {len(cabinets)} cabinets, '
+          f'{len(PAGES)} pages, v{BUILD["version"]} {BUILD["commit"]}, '
+          f'code {len(code_html) // 1024} КБ, '
           f'map {len(map_html) // 1024} КБ, server {len(server_html) // 1024} КБ, '
           f'security {len(security_html) // 1024} КБ')
 

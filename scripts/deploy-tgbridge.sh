@@ -116,18 +116,14 @@ if [ "$NO_PORTAL" = 0 ]; then
   # /workspace в контейнере смонтирован как /srv/stratum/volume.
   # Новые файлы агент создаёт с umask 077, и хостовый python их не читает —
   # это уже роняло сборку портала на 1.3.0 и снова на 1.4.0.
-  chmod -R a+rX "$SRC" "$ROOT/docs/portal" 2>/dev/null || true
+  chmod -R a+rX "$SRC" "$ROOT/docs" 2>/dev/null || true
   # Путь на хосте: /workspace в контейнере смонтирован как /srv/stratum/volume.
   HOST_ROOT="${ROOT/#\/workspace//srv/stratum/volume}"
   if ssh_run "cd '$HOST_ROOT' && rm -rf /tmp/portal-out && PORTAL_OUT=/tmp/portal-out python3 docs/portal/build.py && \
-      sudo install -m 644 /tmp/portal-out/code.html /tmp/portal-out/bot.html \
-        /tmp/portal-out/guide.html /tmp/portal-out/control.html /tmp/portal-out/plugins.html /tmp/portal-out/map.html /tmp/portal-out/index.html \
-        /tmp/portal-out/resources.html /tmp/portal-out/infra.html /tmp/portal-out/incidents.html /tmp/portal-out/recon.html \
-        /tmp/portal-out/journal-tests.html /tmp/portal-out/journal-findings.html \
-        /tmp/portal-out/mobile.html \
-        /tmp/portal-out/server-tests.html /tmp/portal-out/security-tests.html \
-        /tmp/portal-out/style.css \
-        /opt/stacks/portal/html/ && \
+      sudo cp -a /opt/stacks/portal/html '/opt/stacks/portal/html.bak-$STAMP' && \
+      sudo install -m 644 /tmp/portal-out/*.html /tmp/portal-out/style.css /opt/stacks/portal/html/ && \
+      ls -dt /opt/stacks/portal/html.bak-* | tail -n +4 | xargs -r sudo rm -rf && \
+      echo -n '   страниц: ' && ls /opt/stacks/portal/html/*.html | wc -l && \
       rm -rf /tmp/portal-out"; then
       echo "   портал обновлён"
   else
