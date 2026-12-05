@@ -73,7 +73,7 @@
 |---|---|
 | Яндекс 360 | почта, Диск, календарь; MCP-токены в профилях агента |
 | GitHub | `vdovets/Stratum`, доступ по deploy key `/root/.ssh/github_deploy` |
-| reg.ru | хостинг `offlinenet.*`, FTP `u3518569_Stratum` |
+| reg.ru | хостинг `offlinenet.*`, FTP `u3518569_Stratum`; **вход в панель с 2FA (Google Authenticator)** — включена владельцем, подтверждено 2026-12-06 |
 | Hostkey | VPS, снапшоты, SMS-2FA |
 | Orangewebsite | домены `stratum.is`, `stratumuniverse.com`, `stratumworld.com` |
 | DeepSeek Platform | API-ключи моделей |
