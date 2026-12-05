@@ -125,6 +125,7 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | `stratum-backup.timer` | ежедневно 03:30 | restic + офсайт на Яндекс Диск |
 | `btc-db-dump.timer` | ежедневно 03:10 | `pg_dump -Fc` базы BTC |
 | `geoip-update.timer` | 1-го числа месяца | GeoIP DB-IP для `counter`, затем его перезапуск |
+| `stratum-antivirus-reminder.timer` | ежедневно 09:00 CET (10:00 МСК) | пинг монитора Kuma id 20: отметка старше 7 дней → `DOWN` + алерт «пора проверить антивирус»; `docs/kuma-antivirus.md` |
 
 Ручной запуск GeoIP и проверка — `docs/runbook.md`.
 

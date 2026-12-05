@@ -218,7 +218,7 @@ def inventory_tables():
     try:
         text = open(INVENTORY, encoding='utf-8').read()
     except OSError:
-        return [], []
+        return [], [], [], []
 
     def table_after(heading):
         m = re.search(rf'^## {heading}\s*$(.*?)(?=^## |\Z)', text, re.S | re.M)
@@ -230,12 +230,16 @@ def inventory_tables():
             if not line.startswith('|') or set(line) <= set('|-: '):
                 continue
             cells = [c.strip() for c in line.strip('|').split('|')]
-            if cells and cells[0].lower() in ('домен', 'стек', 'адрес'):
+            if cells and cells[0].lower() in ('домен', 'стек', 'адрес', 'таймер', 'что', 'проверка'):
                 continue
             rows.append(cells)
         return rows
 
-    return table_after('Домены'), table_after('Стеки')
+    # Страница ресурсов показывает всё, что важно по доступам и проверкам:
+    # домены, стеки, таймеры, входы и регулярные проверки хостинга.
+    return (table_after('Домены'), table_after('Стеки'),
+            table_after('Таймеры'), table_after('Вход'),
+            table_after('Проверки хостинга'))
 
 
 def page_bot(commands):
@@ -270,15 +274,34 @@ def page_mobile():
     return shell('С телефона', 'вход · iPhone · PWA', body, 'mobile.html')
 
 
-def page_resources(domains, stacks):
+def page_resources(domains, stacks, timers, logins, checks):
+    def name_cell(value):
+        """Первая колонка: технические имена — в `<code>`, человеческие подписи — текстом."""
+        raw = value.strip()
+        inner = raw.strip('`')
+        technical = raw != inner or re.fullmatch(r'[A-Za-z0-9_./+@-]+', inner) is not None
+        shown = html.escape(inner)
+        return f'<code>{shown}</code>' if technical else shown
+
     def rows(items):
-        return ''.join(f'<tr><td><code>{html.escape(i[0].replace("`", ""))}</code>'
-                       f'<td class=d>{html.escape(" · ".join(i[1:]).replace("`", ""))}</td></tr>'
-                       for i in items if i)
-    body = f"""<p class=lead>Домены, стеки и куда смотреть. Пароли и ключи здесь не
-публикуются — только места, где они лежат.</p>
-<h2>Домены</h2><table><tr><th>домен</th><th>где DNS · назначение</th></tr>{rows(domains)}</table>
+        """Две колонки: первая — имя/ID, остальное — описание через «·»."""
+        return ''.join(
+            f'<tr><td>{name_cell(i[0])}</td>'
+            f'<td class=d>{html.escape(" · ".join(i[1:]).replace("`", ""))}</td></tr>'
+            for i in items if i)
+
+    def section(title, head, items):
+        if not items:
+            return ''
+        return f'<h2>{title}</h2><table><tr><th>{head[0]}</th><th>{head[1]}</th></tr>{rows(items)}</table>'
+
+    body = f"""<p class=lead>Домены, стеки, таймеры, входы и регулярные проверки. Пароли
+и ключи здесь не публикуются — только места, где они лежат.</p>
+<section><h2>Домены</h2><table><tr><th>домен</th><th>где DNS · назначение</th></tr>{rows(domains)}</table>
 <h2>Стеки</h2><table><tr><th>стек</th><th>что внутри · тома</th></tr>{rows(stacks)}</table>
+{section('Таймеры', ('таймер', 'когда · что делает'), timers)}
+{section('Вход', ('что', 'адрес · механизм'), logins)}
+{section('Проверки хостинга', ('проверка', 'где · периодичность · последний раз'), checks)}
 <h2>Где что смотреть</h2>
 <table>
 <tr><td><a href="https://status.offlinenet.io">Статус</a></td><td class=d>мониторы Kuma, алерты в Telegram</td></tr>
@@ -288,8 +311,8 @@ def page_resources(domains, stacks):
 <tr><td><a href="https://beszel.offlinenet.io">Ресурсы</a></td><td class=d>CPU, память, диск</td></tr>
 <tr><td><a href="https://searxng.offlinenet.io">Поиск</a></td><td class=d>свой SearXNG; история — <a href="https://searxng.offlinenet.io/history">/history</a></td></tr>
 <tr><td><a href="https://agents.offlinenet.io">Агент</a></td><td class=d>веб-интерфейс DSH</td></tr>
-</table>"""
-    return shell('Ресурсы', 'карта доменов, стеков и доступов', body, 'resources.html')
+</table></section>"""
+    return shell('Ресурсы', 'карта доменов, стеков, таймеров и доступов', body, 'resources.html')
 
 
 def page_infra():
@@ -445,8 +468,9 @@ def main():
     open(os.path.join(OUT, 'server-tests.html'), 'w', encoding='utf-8').write(server_html)
     security_html = checks_page.security_page(shell)
     open(os.path.join(OUT, 'security-tests.html'), 'w', encoding='utf-8').write(security_html)
-    domains, stacks = inventory_tables()
-    open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(page_resources(domains, stacks))
+    domains, stacks, timers, logins, checks = inventory_tables()
+    open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(
+        page_resources(domains, stacks, timers, logins, checks))
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
     open(os.path.join(OUT, 'incidents.html'), 'w', encoding='utf-8').write(page_incidents())
     plan = journal_tests.read_json(journal_tests.PLAN, {'groups': []})
