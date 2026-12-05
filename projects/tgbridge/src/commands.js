@@ -29,6 +29,7 @@ const { statusText, serverText, usageText, modelText, setModelText, goalText, lo
 const tasks = require('./tasks');
 const queue = require('./features/queue');
 const metrics = require('./features/metrics');
+const archiveSync = require('./features/archive-sync');
 
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
@@ -275,7 +276,9 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       const status = bindingModel.STATUS_LABEL[b.status] || b.status;
       const checked = b.checkedAt ? new Date(b.checkedAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'никогда';
       const where = b.threadId ? '#' + b.threadId : 'General';
-      return `${mark} ${where} — ${(b.title || 'без названия').slice(0, 50)}\n   ${status}${b.primary ? ' · primary' : ''} · ${shortSessionId(b.sessionId || '—')} · проверено ${checked}${b.lastError ? ' · ' + String(b.lastError).slice(0, 40) : ''}`;
+      // Состояние темы в таблице: закрыта автоматикой архива или открыта (TZ docs/archive-sync.md).
+      const topicState = b.threadId ? ` · тема ${b.topicClosed ? 'закрыта' : 'открыта'}` : '';
+      return `${mark} ${where} — ${(b.title || 'без названия').slice(0, 50)}\n   ${status}${b.primary ? ' · primary' : ''} · ${shortSessionId(b.sessionId || '—')}${topicState} · проверено ${checked}${b.lastError ? ' · ' + String(b.lastError).slice(0, 40) : ''}`;
     });
     const c = rows.reduce((acc, b) => { acc.total += 1; acc[b.status] = (acc[b.status] || 0) + 1; return acc; },
       { total: 0, active: 0, stale: 0, orphan: 0, pending: 0 });
@@ -616,6 +619,21 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     } catch (e) {
       return send(chatId, threadId, 'Не смог сверить: ' + e.message, true);
     }
+  }
+  if (cmd === '/archive_sync') {
+    // Автоматика «архив сессии ↔ тема» (docs/archive-sync.md): по умолчанию выключена,
+    // включает только владелец: поведение меняет вид группы.
+    const mode = (arg || '').trim().toLowerCase();
+    if (!mode) return send(chatId, threadId, archiveSync.statusText(), true);
+    if (mode === 'on' || mode === 'вкл') {
+      archiveSync.setEnabled(true);
+      return send(chatId, threadId, '🟢 Автоматика включена.\n' + archiveSync.statusText(), true);
+    }
+    if (mode === 'off' || mode === 'выкл') {
+      archiveSync.setEnabled(false);
+      return send(chatId, threadId, '⚪ Автоматика выключена.\n' + archiveSync.statusText(), true);
+    }
+    return send(chatId, threadId, 'Формат: /archive_sync on|off — без аргумента показываю состояние.', true);
   }
   if (cmd === '/sync') {
     // Сверка перед /sync: stale не должен выглядеть привязанным (B6).

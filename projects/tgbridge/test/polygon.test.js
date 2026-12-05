@@ -250,6 +250,7 @@ const EXPECTATIONS = {
   sync: { arg: 'auto off', expect: /Авто-синхронизация выключена/ },
   sync_auto: { arg: 'off', expect: /Авто-синхронизация выключена/ },
   reconcile: { expect: /🔄 Сверка: проверено \d+, активных \d+, stale \d+, переименовано \d+, тем удалено \d+/, note: 'сводка как у кнопки bd:sync' },
+  archive_sync: { expect: /Архив сессии ↔ тема/, note: 'по умолчанию выключено' },
   delete: { expect: /Удалить сессию этой темы/ },
   cleanup: { expect: /Осиротевших тем нет/ },
   publish: { arg: '', expect: /В очереди: 1/, task: /Пересобери журнал/, note: 'task → очередь' },
@@ -486,7 +487,7 @@ test('полигон: отчёт «команда → статус»', (t) => {
     const note = EXPECTATIONS[name].note || '';
     return `  /${name.padEnd(11)} владелец: ${r.owner.padEnd(4)}  viewer: ${r.viewer.padEnd(6)}  ${note}`;
   });
-  t.diagnostic('\nПОЛИГОН КОМАНД (54):\n' + rows.join('\n'));
+  t.diagnostic('\nПОЛИГОН КОМАНД (' + BOT_COMMANDS.length + '):\n' + rows.join('\n'));
 
   const bad = BOT_COMMANDS.filter(([name]) => {
     const r = report.get(name);
