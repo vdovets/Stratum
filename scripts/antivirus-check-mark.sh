@@ -24,16 +24,28 @@ ssh_run() {
   ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
 }
 
+SINCE=""
 case "${1:-}" in
   --status)
-    ssh_run 'sudo stat -c "отметка: %y" /var/lib/stratum/antivirus-check 2>/dev/null || echo "отметки нет"'
+    ssh_run 'sudo stat -c "отметка: %y" /var/lib/stratum/antivirus-check 2>/dev/null || echo "нет отметки"'
+    ;;
+  --since)
+    SINCE="${2:-}"
+    [ -n "$SINCE" ] || { echo "--since требует дату: --since 2026-12-05T19:50:00Z" >&2; exit 2; }
     ;;
   "")
-    ssh_run 'sudo install -d -m 755 /var/lib/stratum && sudo touch /var/lib/stratum/antivirus-check && sudo stat -c "отметка: %y" /var/lib/stratum/antivirus-check'
-    ssh_run 'sudo systemctl start stratum-antivirus-reminder.service && journalctl -u stratum-antivirus-reminder -n 1 --no-pager'
     ;;
   *)
-    echo "использование: scripts/antivirus-check-mark.sh [--status]" >&2
+    echo "использование: scripts/antivirus-check-mark.sh [--status | --since ISO8601]" >&2
     exit 2
     ;;
 esac
+
+if [ "${1:-}" != "--status" ]; then
+  # --since нужен, когда проверку сделали раньше, чем отметили (дата — в UTC).
+  # Без --since отметка ставится на текущий момент.
+  when=""
+  if [ -n "$SINCE" ]; then when="-d $SINCE"; fi
+  ssh_run "sudo install -d -m 755 /var/lib/stratum && sudo touch $when /var/lib/stratum/antivirus-check && sudo stat -c 'отметка: %y' /var/lib/stratum/antivirus-check"
+  ssh_run 'sudo systemctl start stratum-antivirus-reminder.service; sudo journalctl -u stratum-antivirus-reminder -n 1 --no-pager'
+fi
