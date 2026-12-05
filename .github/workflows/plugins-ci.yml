@@ -20,6 +20,8 @@ jobs:
         run: node --test infra/dsh-control/test/*.test.mjs
       - name: Тесты брендинга PWA (манифест, иконки, метка)
         run: node --test infra/dsh-pwa/test/*.test.mjs
+      - name: Тесты approval-explain (слот деталей)
+        run: node --test infra/approval-explain/test/*.test.mjs
 
   secrets:
     runs-on: ubuntu-latest

@@ -344,7 +344,10 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.slots.inject('conversation.approval.detail', () =>
           ctx.slots.register(
-            { name: 'conversation.approval.detail', id: 'approval-explain' },
+            // priority -1: слот single, встроенный ApprovalCommand ui-chat сидит на 0.
+            // Меньший приоритет заменяет встроенный (DSH: «lowest renders»), иначе
+            // загрузка падает с «already has a registration at priority 0».
+            { name: 'conversation.approval.detail', id: 'approval-explain', priority: -1 },
             ApprovalExplain,
           ),
         )
