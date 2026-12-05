@@ -32,6 +32,10 @@
 `docs/inventory.md`, `infra.svg`, `docs/portal/guide.md`, `docs/tgbridge-test-plan.md`, `docs/server-test-plan.md`, `docs/security-test-plan.md`
 и `projects/tgbridge/src/`.
 
+Из `docs/inventory.md` страница `/resources.html` берёт **пять** таблиц: «Домены»,
+«Стеки», «Таймеры», «Вход» и «Проверки хостинга» (правится в `inventory_tables()`
+в `build.py`). Новый раздел в инвентаре без правки этой функции на сайт не попадёт.
+
 ## Инструкция (`/guide.html`)
 
 Лонгрид «как пользоваться ботом»: сценарии, все кнопки, все команды, нюансы и
