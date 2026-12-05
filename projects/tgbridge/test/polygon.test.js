@@ -260,7 +260,7 @@ const EXPECTATIONS = {
   usage: { expect: /Сессия «Полигон»/ },
   goal: { expect: /Цель сессии/ },
   plugins: { expect: /Что установлено в DSH/ },
-  vet: { arg: 'dsh-notifier', expect: /В очереди: 1/, task: /plugin_vet/, note: 'task → очередь' },
+  vet: { arg: 'dsh-notifier', expect: /В очереди: 1/, task: /scripts\/plugin-audit\.mjs/, note: 'task → очередь' },
   search: { arg: 'полигон', expect: /результат поиска/ },
   searches: { arg: '5', expect: /История поиска пуста/ },
   stop: { expect: /ничего не выполняется/ },
