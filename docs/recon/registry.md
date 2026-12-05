@@ -126,6 +126,7 @@
 | PR-18 | `/recipes.html` | рецепты для /ask | ✅ |
 | PR-19 | `/dsh.html` | возможности агента | ✅ |
 | PR-20 | `/models.html` | ИИ-модели | ✅ |
+| PR-21 | `/repositories.html` | наши репозитории | ✅ |
 
 ## Документы
 
@@ -148,6 +149,7 @@
 | DC-15 | `recipes.json` | рецепты /ask | ✅ RC-01…RC-10 |
 | DC-16 | `portal/dsh.md` | страница DSH | ✅ |
 | DC-17 | `portal/models.md` | страница моделей | ✅ |
+| DC-18 | `repositories.md` | реестр репозиториев | ✅ 2026-12-06 |
 
 ## Внешние сервисы
 

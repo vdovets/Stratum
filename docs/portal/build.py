@@ -31,6 +31,7 @@ TEST_FINDINGS = os.path.join(REPO, 'journal', 'test-findings.json')
 DNS_MAP = os.path.join(REPO, 'docs', 'dns-map.md')
 RECOVERY = os.path.join(REPO, 'docs', 'recovery.md')
 PAYMENTS = os.path.join(REPO, 'docs', 'payments.json')
+REPOSITORIES = os.path.join(REPO, 'docs', 'repositories.md')
 RECIPES = os.path.join(REPO, 'docs', 'recipes.json')
 DSH_DOC = os.path.join(ROOT, 'dsh.md')
 MODELS_DOC = os.path.join(ROOT, 'models.md')
@@ -79,6 +80,7 @@ PAGES = [
     ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-03'),
     ('payments.html', 'оплаты', 'Проект', 'docs/payments.json', '2026-12-03'),
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
+    ('repositories.html', 'наши репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
 ]
 
 CSS = """
@@ -227,7 +229,8 @@ NAV_TREE = [
                 ('https://status.offlinenet.io', 'статус · Kuma'),
                 ('https://infra.offlinenet.io', 'стеки · Portainer'),
                 ('https://logs.offlinenet.io', 'логи · Dozzle')]),
-    ('Проект', [('incidents.html', 'инциденты'), ('payments.html', 'оплаты'),
+    ('Проект', [('incidents.html', 'инциденты'), ('repositories.html', 'репозитории'),
+                ('payments.html', 'оплаты'),
                 ('recipes.html', 'рецепты'), ('https://offlinenet.tech', 'журнал'),
                 ('https://stratum.is', 'stratum.is')]),
 ]
@@ -458,6 +461,12 @@ def page_recovery():
             'с командами restic и проверкой после подъёма.</p>'
             + meta('docs/recovery.md') + '<div class=guide>' + body_html + '</div>')
     return shell('Восстановление', 'авария · шаги · бэкапы', body, 'recovery.html')
+
+
+def page_repositories():
+    return page_md(REPOSITORIES, 'Наши репозитории', 'GitHub · рабочий и резервные', 'repositories.html',
+                   'Три репозитория на GitHub под аккаунтом <code>vdovets</code>: рабочий '
+                   '<code>Stratum</code> и два занятых «на будущее» имени. Как есть на 2026-12-06.')
 
 
 def page_md(path, title, subtitle, active, lead):
@@ -707,6 +716,7 @@ def main():
     open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
     open(os.path.join(OUT, 'dns.html'), 'w', encoding='utf-8').write(page_dns())
     open(os.path.join(OUT, 'recovery.html'), 'w', encoding='utf-8').write(page_recovery())
+    open(os.path.join(OUT, 'repositories.html'), 'w', encoding='utf-8').write(page_repositories())
     open(os.path.join(OUT, 'payments.html'), 'w', encoding='utf-8').write(page_payments())
     open(os.path.join(OUT, 'recipes.html'), 'w', encoding='utf-8').write(page_recipes())
     open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
