@@ -65,20 +65,20 @@ curl -s https://registry.npmjs.org/dsh-plugin-vetting   # dist-tags.latest = 0.5
 (`docs/dsh-plugins.md`).
 
 ## Статус отправки (2026-12-05, сессия «Развитие DSH 3»)
+**Отправлено 2026-12-05 21:47 МСК:**
+<https://github.com/truelove-dreamer/dsh-plugin-vetting/pull/8#issuecomment-7443424776>
+(HTTP 201). Способ — вариант 1: отдельный классический токен с одной областью
+`public_repo`, заведённый через
+`bash scripts/gh-token-set.sh /workspace/secrets/gh-report-token`, использованный
+только для этой отправки и сразу удалённый. Рабочий `secrets/gh-token`
+(fine-grained, только `vdovets/Stratum`) не менялся.
 
-Владелец выбрал вариант «комментарий к PR #8». Автоматическая отправка не прошла:
-токен в `secrets/gh-token` — fine-grained и не покрывает репозиторий
-`truelove-dreamer/dsh-plugin-vetting`; GitHub ответил
-`403 Resource not accessible by personal access token`.
+Почему первый заход не прошёл: fine-grained токен действует **только внутри
+выбранных репозиториев** (у нас был выбран один — `vdovets/Stratum`), поэтому
+права `Issues: write` к чужому публичному репозиторию не применялись: чтение
+шло (GET 200), запись — нет (`403 Resource not accessible by personal access
+token`). Добавить чужой репозиторий в fine-grained токен нельзя — в списке
+только те, где владелец collaborator.
 
-Два способа закрыть:
-
-1. добавить `truelove-dreamer/dsh-plugin-vetting` в области токена
-   (`Issues: write`, `Pull requests: write`) — тогда агент отправит текст сам;
-2. отправить вручную: открыть <https://github.com/truelove-dreamer/dsh-plugin-vetting/pull/8>
-   и вставить текст из разделов «Что происходит», «Причина», «Чего просим»
-   (в браузере многострочная вставка допустима — запрет на многострочное
-   касается только терминала).
-
-После публикации — поставить `DC-10` в `docs/recon/registry.md` статус ✅ и
-дописать `docs/backlog.md`, что ждём выпуска 0.5.7.
+Осталось дождаться выпуска `0.5.7` у автора и проверить `plugin_vet` после
+обновления (тогда же — `PL-08` в реестре станет ✅).
