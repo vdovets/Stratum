@@ -423,3 +423,20 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 
 Откат: `plugin_manager remove_bundle @stratum/control` и перезагрузка страницы;
 либо в `index.js` убрать обработчик `tools/post-execute` и перезапустить DSH.
+
+## Обновлено 2026-12-05: `@stratum/control` 0.4.1 — git в списке необратимых
+
+| Пакет | Версия | Вердикт | Что проверили |
+|---|---|---|---|
+| `@stratum/control` | 0.4.1 | ✅ наш код, без сети и процессов | добавлены три шаблона в узкий список (git reset --hard, push --force, clean -f*); новых зависимостей нет |
+
+Зачем: 05.12 `git reset --hard origin/main` в общем `/workspace` стёр чужие
+незапушенные коммиты. Теперь даже в полном доступе на эти три команды приходит
+одна карточка подтверждения; отказ останавливает команду и попадает в аудит
+как `irreversible-denied`. Безопасные `git pull --ff-only`, `git merge
+--ff-only`, `git push` без `--force`, `git reset --soft` вопросов не вызывают.
+
+Проверка: `cd infra/dsh-control && npm test` — 35 тестов, из них 5 в
+`test/irreversible-git.test.mjs`; после перезапуска в `plugin-ready`
+`"version":"0.4.1"`. Откат — как выше (снять бандл либо убрать строки из
+`IRREVERSIBLE` и перезапустить DSH).

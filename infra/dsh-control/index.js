@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.4.0'
+const VERSION = '0.4.1'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -36,6 +36,12 @@ const IRREVERSIBLE = [
   [/\b(systemctl|service)\s+(stop|restart|disable|mask)\b/i, 'остановка или перезапуск службы'],
   [/\b(reboot|shutdown|poweroff)\b/i, 'перезагрузка хоста'],
   [/\b(scp|rsync)\b[^|]*\s+\S+@\S+:/i, 'отправка файлов на другой хост'],
+  // Git: шаги, которые теряют коммиты или переписывают историю в общей ветке.
+  // 05.12 именно `git reset --hard origin/main` стёр чужие незапушенные коммиты
+  // в /workspace (`docs/incidents.md`), поэтому спрашиваем даже в полном доступе.
+  [/\bgit\s+reset\s+--hard\b/i, 'сброс git с потерей локальных коммитов'],
+  [/\bgit\s+push\b[^|;&]*\s(-f|--force(-with-lease)?)\b/i, 'принудительная отправка: перезапись истории удалённой ветки'],
+  [/\bgit\s+clean\s+-[a-z]*[fd]/i, 'удаление неотслеживаемых файлов'],
 ]
 
 /**

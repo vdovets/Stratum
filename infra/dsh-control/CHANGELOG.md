@@ -1,6 +1,21 @@
 # Изменения `@stratum/control`
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — semver.
+## 0.4.1 — 2026-12-05
+
+### Добавлено
+
+- **Git в узком списке необратимых.** В полном доступе теперь спрашивается
+  подтверждение на `git reset --hard`, `git push --force` (`-f`,
+  `--force-with-lease`) и `git clean -f*`. Повод — инцидент 05.12: команда
+  `git reset --hard origin/main` в общем `/workspace` стёрла чужие незапушенные коммиты.
+  Безопасные шаги (`git pull --ff-only`, `git merge --ff-only`, `git push`
+  без `--force`, `git reset --soft`/`--mixed`, `git clean -n`) вопросов не
+  вызывают.
+- Тесты `test/irreversible-git.test.mjs` (5): вопрос в полном доступе, отказ
+  останавливает команду и пишет `irreversible-denied`, безопасные команды
+  проходят молча, в `workspace-write` вопроса нет вовсе.
+
 ## 0.4.0 — 2026-12-05
 
 ### Добавлено
