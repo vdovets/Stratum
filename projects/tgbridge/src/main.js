@@ -18,6 +18,7 @@ const { startAutoSync } = require('./features/sessions');
 const { startWatchers } = require('./features/watchers');
 const bindingModel = require('./features/bindings');
 const { reconcileOnce, startReconcileLoop } = require('./features/reconcile');
+const { ensureGeneralBinding } = require('./features/general');
 const { startAlertServer } = require('./features/approvals');
 const { poll, setBotCommands } = require('./poll');
 const { execute } = require('./tasks');
@@ -75,6 +76,10 @@ startAutoSync();
       console.log('reconcile: проверено', summary.checked, 'active', summary.active, 'stale', summary.stale,
         'переименовано', summary.renamed, 'удалено тем', summary.dropped);
     } catch (e) { console.error('reconcile: старт:', e.message); }
+    // #General (threadId 0) — постоянная сессия темы без message_thread_id:
+    // без записи chat:0 сообщения General жили вне модели привязок
+    // (docs/tz-general-topic.md). Привязка идемпотентна: есть запись — молчим.
+    try { await ensureGeneralBinding(); } catch (e) { console.error('general: старт:', e.message); }
     startReconcileLoop();
   }
   startWatchers();

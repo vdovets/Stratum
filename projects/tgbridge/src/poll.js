@@ -8,7 +8,7 @@
  */
 const { tg } = require('./lib/telegram');
 const { state, save } = require('./store');
-const { handleMessage, handleCallback } = require('./handlers');
+const { handleMessage, handleCallback, handleChatMember } = require('./handlers');
 const { BOT_COMMANDS } = require('./ui');
 const { createNoiseGate } = require('./lib/log-throttle');
 
@@ -36,7 +36,7 @@ async function poll(options = {}) {
     try {
       const r = await tgCall(
         'getUpdates',
-        { offset: state.offset, timeout: 30, allowed_updates: ['message', 'callback_query'] },
+        { offset: state.offset, timeout: 30, allowed_updates: ['message', 'callback_query', 'my_chat_member'] },
         { quietTransport: true },
       );
 
@@ -55,6 +55,8 @@ async function poll(options = {}) {
       for (const u of updates) {
         state.offset = u.update_id + 1;
         if (u.callback_query) { handleCallback(u.callback_query).catch(e => console.error('cb:', e.message)); continue; }
+        // Вход в группу: если темы включены, #General сразу получает постоянную сессию.
+        if (u.my_chat_member) { handleChatMember(u.my_chat_member).catch(e => console.error('chat_member:', e.message)); continue; }
         const msg = u.message;
         if (!msg || (msg.from && msg.from.is_bot)) continue;
         handleMessage(msg).catch(e => console.error('handle:', e.message));

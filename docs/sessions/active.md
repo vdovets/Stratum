@@ -6,6 +6,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Доработка Бота — #General получает сессию (ТЗ `docs/tz-general-topic.md`) | `feat/tgbridge-general-topic-1` | `.worktrees/general-topic` | — | в работе | 2026-12-06 |
 
 ## Как заполнять
 
