@@ -71,3 +71,21 @@
   (`docs/incidents.md`, запись 2026-12-05).
 - Откат: `docs/kuma-antivirus.md` (раздел «Откат»), `docs/pwa-ios.md` +
   `plugin_manager remove_bundle @stratum/pwa-brand`.
+
+### 2026-12-06 22:00 — портал: страница «с телефона»
+
+`deploy-tgbridge.sh --portal-only` (по «да» владельца). Выложено: `mobile.html`
+(иконка «Стратум», порядок «сначала вход в Safari, потом иконка», cookie 30 дней,
+push — в Telegram) и пересобранные остальные страницы.
+
+Попутно найден дефект: `mobile.html` собирался, но **ни разу не устанавливался** —
+его не было в списке `sudo install` в `scripts/deploy-tgbridge.sh`. Добавлен.
+
+Что осталось: таблицы «Вход» и «Проверки хостинга» из `docs/inventory.md` на
+`resources.html` не попадают вовсе (`build.py` берёт только «Домены» и «Стеки») —
+записано в бэклог, пункт 10.
+
+Проверка: `sudo ls -l /opt/stacks/portal/html/mobile.html` (mtime 22:00),
+`sudo docker exec portal wget -qO- http://localhost/mobile.html | grep -c Стратум` → 3.
+Откат: файлы портала в git не хранятся; вернуть прежний текст — повторная сборка
+из предыдущего коммита `docs/portal/mobile.md` (`git revert` + `--portal-only`).
