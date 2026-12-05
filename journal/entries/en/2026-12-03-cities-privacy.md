@@ -59,3 +59,8 @@ One detail for the future: restarting the counter stack left about twenty-five
 seconds when the counter did not answer and the map showed dashes. The site
 itself kept working. Next time an update like this goes into the night window,
 not the middle of the day.
+
+**Update, 6 December.** The city layer is currently off: `CITY_STATS=0`. The
+code, cache and the rule of three are ready and tested, but the map works by
+country. "Cities hidden" above refers to the flag being off; we will turn it
+on as a separate step.
