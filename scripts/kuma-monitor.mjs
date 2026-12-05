@@ -202,9 +202,24 @@ class KumaSocket {
     });
   }
 
-  emit(event, payload) {
+  /**
+   * Вызов события Kuma с произвольным числом аргументов: socket.io отдаёт серверу
+   * ack-функцию последним параметром, поэтому `addNotification` с `(notification,
+   * notificationID, callback)` иначе получил бы в notificationID функцию.
+   * @param event — имя события
+   * @param args — аргументы по порядку
+   */
+  emitArgs(event, args) {
     const id = ++this.nextId;
-    this.ws.send(`42${id}${JSON.stringify([event, payload])}`);
+    this.ws.send(`42${id}${JSON.stringify([event, ...args])}`);
+    return this.waitAck(event, id);
+  }
+
+  emit(event, payload) {
+    return this.emitArgs(event, [payload]);
+  }
+
+  waitAck(event, id) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
@@ -377,13 +392,22 @@ try {
     }
     const payload = { ...cfg, id: raw.id, name: raw.name, active: raw.active, isDefault: raw.isDefault };
     socket.notifications = null;   // после save Kuma пришлёт свежий notificationList
-    const res = await socket.emit('addNotification', payload, raw.id);
+    const res = await socket.emitArgs('addNotification', [payload, raw.id]);
     if (!res || !res.ok) throw new Error(`addNotification: ${(res && res.msg) || 'без ответа'}`);
     const fresh = decodeNotificationConfig(findNotification(await socket.notificationList(), target));
     if (typeof fresh.webhookAdditionalHeaders !== 'string') {
       throw new Error('Kuma сохранила поле не строкой — канал всё ещё сломан');
     }
-    console.log(`канал «${raw.name}» (id ${raw.id}) исправлен: webhookAdditionalHeaders теперь JSON-строка, уведомления пойдут`);
+    console.log(`канал «${raw.name}» (id ${raw.id}) исправлен: webhookAdditionalHeaders теперь JSON-строка`);
+    // Сводка по каналам: заодно видно, не появилось ли дубля после правки.
+    for (const item of Object.values(await socket.notificationList())) {
+      let kind = 'нет';
+      try {
+        const headers = decodeNotificationConfig(item).webhookAdditionalHeaders;
+        if (headers !== undefined && headers !== null) kind = typeof headers;
+      } catch { kind = '?'; }
+      console.log(`  канал ${item.id}: «${item.name}» (${item.active ? 'on' : 'off'}), headers: ${kind}`);
+    }
   } else if (cmd === 'edit') {
     const id = Number(args[0]);
     if (!Number.isInteger(id)) throw new Error('usage: edit <id> [--url URL] [--name NAME]');
@@ -401,7 +425,7 @@ try {
     const id = Number(args[0]);
     if (!Number.isInteger(id)) throw new Error('usage: delete <id> --yes');
     if (!args.includes('--yes')) throw new Error('удаление монитора: повтори с --yes');
-    const res = await socket.emit('deleteMonitor', id, false);
+    const res = await socket.emitArgs('deleteMonitor', [id, false]);
     if (!res || !res.ok) throw new Error(`delete: ${(res && res.msg) || 'без ответа'}`);
     console.log(`монитор ${id} удалён`);
   } else {
