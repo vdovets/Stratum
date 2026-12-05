@@ -18,6 +18,7 @@
  *   node scripts/kuma-monitor.mjs test-notification <id|имя>
  *   node scripts/kuma-monitor.mjs add-push --name "Антивирус сайтов (неделя)" --interval 691200 --notify Алерты
  *   node scripts/kuma-monitor.mjs push-url <id|имя> --out /tmp/dsh-secrets/kuma-antivirus-push
+ *   node scripts/kuma-monitor.mjs fix-notification "Telegram · тема Алерты"   # битое поле headers
  *
  * 2FA: если на аккаунте включён TOTP, код берётся из KUMA_TOTP или из файла
  * KUMA_TOTP_FILE (его кладёт scripts/ask-secret.sh); в аргументах код не передаётся.
@@ -92,6 +93,45 @@ function genSecret(length = 32) {
   let out = '';
   for (let i = 0; i < length; i++) out += chars[Math.floor(Math.random() * chars.length)];
   return out;
+}
+
+/**
+ * Настройки канала из ответа Kuma: config приходит строкой, Buffer или {type:'Buffer',data}.
+ * @param raw — запись из notificationList
+ * @returns разобранный объект настроек
+ */
+function decodeNotificationConfig(raw) {
+  let cfg = raw.config;
+  if (cfg && cfg.type === 'Buffer' && Array.isArray(cfg.data)) cfg = Buffer.from(cfg.data);
+  if (Buffer.isBuffer(cfg)) cfg = JSON.parse(cfg.toString('utf8'));
+  if (typeof cfg === 'string') cfg = JSON.parse(cfg);
+  if (!cfg || !cfg.type) throw new Error('в config канала нет type');
+  return cfg;
+}
+
+/**
+ * Найти канал уведомлений по id или имени.
+ * @param list — notificationList из Kuma
+ * @param target — id или точное имя
+ */
+function findNotification(list, target) {
+  const raw = Object.values(list).find((n) => String(n.id) === String(target) || n.name === target);
+  if (!raw) throw new Error(`канал «${target}» не найден`);
+  return raw;
+}
+
+/**
+ * Почему канал «Telegram · тема Алерты» молчит: провайдер `webhook` делает
+ * JSON.parse(webhookAdditionalHeaders), а в старых записях Kuma там объект —
+ * в журнале «Error: Additional Headers is not a valid JSON», уведомление не уходит.
+ * @param cfg — настройки канала (меняются на месте)
+ * @returns true, если поле исправлено
+ */
+function normalizeHeaders(cfg) {
+  const headers = cfg.webhookAdditionalHeaders;
+  if (headers === undefined || headers === null || typeof headers === 'string') return false;
+  cfg.webhookAdditionalHeaders = JSON.stringify(headers);
+  return true;
 }
 
 function readCredentials() {
@@ -317,24 +357,33 @@ try {
   } else if (cmd === 'test-notification') {
     const target = args[0];
     if (!target) throw new Error('usage: test-notification <id|имя>');
-    const list = await socket.notificationList();
-    const raw = Object.values(list).find(
-      (n) => String(n.id) === String(target) || n.name === target);
-    if (!raw) throw new Error(`канал «${target}» не найден`);
-    // Kuma хранит настройки канала в config: в сокете это Buffer или {type:"Buffer",data}.
-    let cfg = raw.config;
-    if (cfg && cfg.type === 'Buffer' && Array.isArray(cfg.data)) cfg = Buffer.from(cfg.data);
-    if (Buffer.isBuffer(cfg)) cfg = JSON.parse(cfg.toString('utf8'));
-    if (typeof cfg === 'string') cfg = JSON.parse(cfg);
-    if (!cfg || !cfg.type) throw new Error('в config канала нет type');
-    // В старых записях Kuma это поле хранится объектом, а провайдер ждёт JSON-строку.
-    if (cfg.webhookAdditionalHeaders && typeof cfg.webhookAdditionalHeaders !== 'string') {
-      cfg.webhookAdditionalHeaders = JSON.stringify(cfg.webhookAdditionalHeaders);
-    }
+    const raw = findNotification(await socket.notificationList(), target);
+    const cfg = decodeNotificationConfig(raw);
+    // Если поле хранится объектом — шлём его строкой, иначе провайдер упадёт на JSON.parse.
+    normalizeHeaders(cfg);
     const notification = { ...cfg, id: raw.id, name: raw.name, active: raw.active };
     const res = await socket.emit('testNotification', notification);
     if (!res || !res.ok) throw new Error(`testNotification: ${(res && res.msg) || 'без ответа'}`);
     console.log(`тестовое уведомление «${notification.name}» отправлено`);
+  } else if (cmd === 'fix-notification') {
+    // Починить канал, который молчит из-за webhookAdditionalHeaders объектом (см. normalizeHeaders).
+    const target = args[0];
+    if (!target) throw new Error('usage: fix-notification <id|имя>');
+    const raw = findNotification(await socket.notificationList(), target);
+    const cfg = decodeNotificationConfig(raw);
+    if (!normalizeHeaders(cfg)) {
+      console.log(`канал «${raw.name}»: исправлять нечего — webhookAdditionalHeaders уже строка или пусто`);
+      process.exit(0);
+    }
+    const payload = { ...cfg, id: raw.id, name: raw.name, active: raw.active, isDefault: raw.isDefault };
+    socket.notifications = null;   // после save Kuma пришлёт свежий notificationList
+    const res = await socket.emit('addNotification', payload, raw.id);
+    if (!res || !res.ok) throw new Error(`addNotification: ${(res && res.msg) || 'без ответа'}`);
+    const fresh = decodeNotificationConfig(findNotification(await socket.notificationList(), target));
+    if (typeof fresh.webhookAdditionalHeaders !== 'string') {
+      throw new Error('Kuma сохранила поле не строкой — канал всё ещё сломан');
+    }
+    console.log(`канал «${raw.name}» (id ${raw.id}) исправлен: webhookAdditionalHeaders теперь JSON-строка, уведомления пойдут`);
   } else if (cmd === 'edit') {
     const id = Number(args[0]);
     if (!Number.isInteger(id)) throw new Error('usage: edit <id> [--url URL] [--name NAME]');
