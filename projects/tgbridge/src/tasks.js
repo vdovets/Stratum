@@ -125,8 +125,22 @@ async function execute(chatId, threadId, text, { fromQueue = false } = {}) {
         res = await runViaApi(text, known && known.sessionId, key, onProgress, onQuestion, onStatus);
       } catch (e) {
         console.error('api: сбой транспорта, откат на headless:', e.message);
-        res = await runAgent(text, null, key, onProgress);
-        res.error = res.error || 'API недоступен — ответ из отдельной сессии';
+        // Чужую сессию не подменяем: раньше здесь стоял runAgent(text, null), и тема
+        // молча перепривязывалась к новому чату — контекст терялся (долг 05.12).
+        // Пробуем ту же сессию; если headless её не примет (создана профилем web),
+        // честно говорим об этом и НЕ создаём новый чат.
+        const existing = (known && known.sessionId) || null;
+        res = await runAgent(text, existing, key, onProgress);
+        if (existing && res.error && /runs under agent|preset/i.test(res.error)) {
+          res = {
+            sid: null,
+            text: '',
+            error: 'API недоступен, а сессия этой темы создана другим профилем. ' +
+              'Новый чат создавать не буду — иначе потеряется контекст темы. Повторите, когда API вернётся.',
+          };
+        } else {
+          res.error = res.error || 'API недоступен — ответ из отдельной сессии';
+        }
       }
     }
     res = res || {};
