@@ -130,9 +130,11 @@ JSON-строкой) и шлёт `testNotification`. Сообщение реал
 
 ## Скрипты
 
-- `scripts/kuma-monitor.mjs` — `list`, `add-test`, `delete <id> --yes`,
-  `test-notification <id|имя>`;
-  вход по логину/паролю, создаёт и удаляет мониторы тем же путём, что UI.
+- `scripts/kuma-monitor.mjs` — `list`, `add-test`, `add-push`, `push-url`, `edit`,
+  `delete <id> --yes`, `test-notification <id|имя>`;
+  вход по логину/паролю (2FA: код из `KUMA_TOTP_FILE`, его кладёт `scripts/ask-secret.sh`),
+  создаёт и удаляет мониторы тем же путём, что UI.
+- Push-монитор и таймер напоминания об антивирусе — `docs/kuma-antivirus.md`.
 - `scripts/kuma-fix-legacy.sh` — показать сирот (`user_id IS NULL`) и
   с `--apply` сделать бэкап базы и присвоить владельца.
 

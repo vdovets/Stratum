@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * @file scripts/kuma-monitor.mjs
- * @role Мониторы Uptime Kuma через socket.io: список, создание тестового моста, удаление.
+ * @role Мониторы Uptime Kuma через socket.io: список, создание тестового моста, push-монитор, удаление.
  * @exports — (CLI)
  * @uses fetch, fs, WebSocket (Node 22+)
  * @invariants Логин и пароль читаются из файла и не печатаются; действия видны в UI Kuma.
@@ -16,6 +16,13 @@
  *   node scripts/kuma-monitor.mjs edit <id> [--url URL] [--name NAME]
  *   node scripts/kuma-monitor.mjs delete <id> --yes
  *   node scripts/kuma-monitor.mjs test-notification <id|имя>
+ *   node scripts/kuma-monitor.mjs add-push --name "Антивирус сайтов (неделя)" --interval 691200 --notify Алерты
+ *   node scripts/kuma-monitor.mjs push-url <id|имя> --out /tmp/dsh-secrets/kuma-antivirus-push
+ *
+ * 2FA: если на аккаунте включён TOTP, код берётся из KUMA_TOTP или из файла
+ * KUMA_TOTP_FILE (его кладёт scripts/ask-secret.sh); в аргументах код не передаётся.
+ *
+ * Push-URL — секрет: печатается только факт записи и длина, не значение.
  *
  * Файл секретов: /run/secrets/kuma-credentials (или KUMA_CREDENTIALS_FILE):
  *   method=password
@@ -28,6 +35,30 @@ const KUMA_BASE = process.env.KUMA_URL || 'https://status.offlinenet.io';
 const CRED_FILE = process.env.KUMA_CREDENTIALS_FILE || '/run/secrets/kuma-credentials';
 const TEST_NAME = 'Telegram bot (test)';
 const TEST_URL = 'http://tgbridge-test:8098/health';
+const PUSH_URL_PREFIX = `${KUMA_BASE}/api/push/`;
+
+/**
+ * Код 2FA: из окружения или из файла (файл предпочтителен — не попадает в ps и историю).
+ * @returns строка с кодом или пустая строка
+ */
+function readTotp() {
+  if (process.env.KUMA_TOTP) return process.env.KUMA_TOTP;
+  if (process.env.KUMA_TOTP_FILE) return fs.readFileSync(process.env.KUMA_TOTP_FILE, 'utf8').trim();
+  return '';
+}
+
+/**
+ * Токен push-монитора: 32 символа [A-Za-z0-9] — тот же генератор, что в UI Kuma
+ * (EditMonitor.vue: pushToken = genSecret(32)). Kuma сама токен не выдаёт: значение
+ * приходит в том же payload `add`, что и поля формы.
+ * @param length — длина токена
+ */
+function genSecret(length = 32) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let out = '';
+  for (let i = 0; i < length; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
 
 function readCredentials() {
   const kv = Object.fromEntries(
@@ -170,8 +201,7 @@ const socket = new KumaSocket(KUMA_BASE);
 
 try {
   await socket.connect();
-  await socket.login(kv.username, kv.password, process.env.KUMA_TOTP || '');
-
+  await socket.login(kv.username, kv.password, readTotp());
   if (cmd === 'list') {
     const list = await socket.monitorList();
     const rows = Object.values(list).sort((a, b) => a.id - b.id);
@@ -191,6 +221,61 @@ try {
     const res = await socket.emit('add', monitorPayload(template, { name, url }));
     if (!res || !res.ok) throw new Error(`add: ${(res && res.msg) || 'без ответа'}`);
     console.log(`монитор «${name}» создан: id ${res.monitorID}, ${url}`);
+  } else if (cmd === 'add-push') {
+    // Push-монитор: тип `push`, интервал задаётся в секундах, токен генерирует клиент
+    // (так же делает UI Kuma), URL пинга — `${KUMA_BASE}/api/push/<токен>`.
+    const name = arg('name', 'Антивирус сайтов (неделя)');
+    const interval = Number(arg('interval', '691200'));
+    const notify = arg('notify', 'Алерты');
+    const description = arg('description', 'Напоминание раз в неделю: Рег.ру → Хостинг → Антивирус (docs/kuma-antivirus.md)');
+    const list = await socket.monitorList();
+    const exists = Object.values(list).find((m) => m.name === name);
+    if (exists) {
+      console.log(`монитор «${name}» уже есть: id ${exists.id}, type ${exists.type}`);
+      process.exit(0);
+    }
+    const template = Object.values(list).find((m) => m.name === 'Telegram-бот' || m.name === 'Telegram bot');
+    if (!template) throw new Error('не нашёл прод-монитор «Telegram bot» как образец');
+    const channels = Object.values(await socket.notificationList());
+    const channel = channels.find((n) => String(n.name).includes(notify));
+    if (!channel) throw new Error(`канал уведомлений «${notify}» не найден`);
+    const token = genSecret(32);
+    const payload = monitorPayload(template, { name, url: '' });
+    Object.assign(payload, {
+      type: 'push',
+      url: '',
+      interval,
+      retryInterval: 60,
+      maxretries: 0,
+      resendInterval: 0,
+      pushToken: token,
+      description,
+      notificationIDList: { [channel.id]: true },
+    });
+    const res = await socket.emit('add', payload);
+    if (!res || !res.ok) throw new Error(`add (push): ${(res && res.msg) || 'без ответа'}`);
+    const check = await socket.emit('getMonitor', res.monitorID);
+    if (!check || !check.ok) throw new Error(`getMonitor: ${(check && check.msg) || 'без ответа'}`);
+    if (check.monitor.pushToken !== token) {
+      throw new Error('Kuma сохранила не тот pushToken — пинг по URL не заработает');
+    }
+    console.log(`push-монитор «${name}» создан: id ${res.monitorID}, интервал ${interval} с, канал «${channel.name}», токен сохранён (${token.length} симв.)`);
+    console.log(`URL для таймера: ${PUSH_URL_PREFIX}<токен> — записать в файл: push-url ${res.monitorID}`);
+  } else if (cmd === 'push-url') {
+    // Выгрузить push-URL в файл 600, не печатая значение: его читает таймер на хосте.
+    const target = args[0];
+    if (!target) throw new Error('usage: push-url <id|имя> [--out ФАЙЛ]');
+    const out = arg('out', '/tmp/dsh-secrets/kuma-antivirus-push');
+    const list = await socket.monitorList();
+    const found = Object.values(list).find((m) => String(m.id) === String(target) || m.name === target);
+    if (!found) throw new Error(`монитор «${target}» не найден`);
+    const res = await socket.emit('getMonitor', found.id);
+    if (!res || !res.ok) throw new Error(`getMonitor: ${(res && res.msg) || 'без ответа'}`);
+    if (!res.monitor.pushToken) throw new Error(`у монитора ${found.id} нет pushToken (тип ${res.monitor.type}?)`);
+    const url = `${PUSH_URL_PREFIX}${res.monitor.pushToken}`;
+    fs.mkdirSync(out.slice(0, out.lastIndexOf('/')) || '/tmp', { recursive: true, mode: 0o700 });
+    fs.writeFileSync(out, `${url}\n`, { mode: 0o600 });
+    console.log(`push-URL монитора ${found.id} записан в ${out} (600, длина ${url.length})`);
   } else if (cmd === 'test-notification') {
     const target = args[0];
     if (!target) throw new Error('usage: test-notification <id|имя>');

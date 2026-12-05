@@ -164,7 +164,7 @@ Kuma-API принимает только `POST /api/push` и бейджи; CRUD 
 
 Повторяемые операции — скриптами (вход по логину/паролю из
 `/run/secrets/kuma-credentials`, `method=password`, те же вызовы, что у UI):
-`scripts/kuma-monitor.mjs list|add-test|delete <id> --yes` и
+`scripts/kuma-monitor.mjs list|add-test|add-push|push-url|delete <id> --yes`,
 `scripts/kuma-fix-legacy.sh [--apply]` для мониторов без владельца
 (`user_id IS NULL` — их не видно в UI). Подробности и журнал — `docs/kuma-monitor.md`.
 
