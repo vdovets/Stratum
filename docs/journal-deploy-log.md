@@ -89,3 +89,16 @@ push — в Telegram) и пересобранные остальные стра�
 `sudo docker exec portal wget -qO- http://localhost/mobile.html | grep -c Стратум` → 3.
 Откат: файлы портала в git не хранятся; вернуть прежний текст — повторная сборка
 из предыдущего коммита `docs/portal/mobile.md` (`git revert` + `--portal-only`).
+
+### 2026-12-06 22:03 — портал: `resources.html` показывает доступы и проверки
+
+Закрыт дефект из записи выше: `docs/portal/build.py` (`inventory_tables()`) брал из
+`docs/inventory.md` только «Домены» и «Стеки», поэтому таблицы «Вход» и «Проверки
+хостинга» на сайт не попадали никогда. Теперь страница собирает пять таблиц:
+«Домены», «Стеки», «Таймеры», «Вход», «Проверки хостинга» — вместе с новой строкой
+`stratum-antivirus-reminder.timer` и строкой про монитор Kuma id 20.
+
+Выложено `--portal-only`. Проверка:
+`sudo grep -c "Таймеры\|Вход\|Проверки хостинга" /opt/stacks/portal/html/resources.html`
+и `sudo docker exec portal wget -qO- http://localhost/resources.html | grep -c stratum-antivirus-reminder.timer` → 2.
+Откат: `git revert` правки `build.py` + `scripts/deploy-tgbridge.sh --portal-only`.
