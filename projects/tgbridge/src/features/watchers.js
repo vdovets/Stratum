@@ -12,6 +12,7 @@
 const { keyOf, parseKey, activeTargets, list } = require('./bindings');
 const { messageText } = require('../lib/text');
 const { skipMirror, wasOurPrompt } = require('../lib/mirror');
+const { createNoiseGate } = require('../lib/log-throttle');
 
 const BACKOFF_MS = [3000, 30000, 5 * 60 * 1000];
 const MAX_CONSECUTIVE_ERRORS = 5;
@@ -82,8 +83,14 @@ function createWatchers(options = {}) {
   // Сессии, в которых сейчас идёт ход из Telegram: их ответы уже отправляет tasks.js,
   // зеркало не должно дублировать их в тему (этап 2).
   const telegramTurns = new Set();
+  // Гейт на обрывы подписки: при падении всех watcher'ов одновременно лог
+  // должен получить одну строку с числом повторов, а не по строке на сессию.
+  const dropsGate = createNoiseGate({ windowMs: 5 * 60 * 1000, log });
   const counters = {
-    started: 0, stopped: 0, mirrorSent: 0, mirrorFailed: 0, gaps: 0, reconnects: 0,
+    started: 0, stopped: 0, mirrorSent: 0, mirrorFailed: 0, gaps: 0,
+    // reconnects — только повторный сбой подряд (подписка действительно рвалась);
+    // wsDrops — каждый обрыв, включая одиночный, который закрылся переподпиской.
+    reconnects: 0, wsDrops: 0,
     mirrorLagSum: 0, mirrorLagCount: 0, mirrorLagMax: 0, mirrorLagLast: 0,
   };
 
@@ -211,6 +218,15 @@ function createWatchers(options = {}) {
           signal: st.abort.signal,
           timeoutMs: FOLLOW_TIMEOUT_MS,
           request: { activate: true },
+          // Переподписка удалась — серия сбоев закрыта: одна строка «восстановлена»
+          // (второй watcher в том же окне уже ничего не напишет).
+          onReady: () => {
+            if (st.consecutiveErrors) {
+              st.consecutiveErrors = 0;
+              st.backoffMs = backoff[0];
+            }
+            dropsGate.recovered('watcher: подписка восстановлена');
+          },
         });
       } catch (e) {
         if (st.abort.signal.aborted) break;
@@ -223,8 +239,11 @@ function createWatchers(options = {}) {
         }
         st.consecutiveErrors += 1;
         st.lastError = e.message;
-        counters.reconnects += 1;
-        log.error('watcher:', shortId(st.sessionId), e.message);
+        // Одиночный обрыв — `wsDrops`; реконнектом считаем только повторный сбой подряд,
+        // иначе залп по всем подпискам раздувает /metrics и /health (находка 05.12).
+        counters.wsDrops += 1;
+        if (st.consecutiveErrors > 1) counters.reconnects += 1;
+        dropsGate.fail('watcher: session/follow — ' + e.message + ' (' + shortId(st.sessionId) + ')');
         if (isGoneError(e) && st.consecutiveErrors === 1) {
           try { await onGone(st.sessionId, e); } catch (err) { log.error('watcher onGone:', err.message); }
         }
