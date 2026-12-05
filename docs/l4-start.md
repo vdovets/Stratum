@@ -107,3 +107,51 @@ Thank you.
 - [tgbridge-test-plan.md](tgbridge-test-plan.md) — сами проверки.
 - [l4-manual-checks.md](l4-manual-checks.md) — ручной прогон без Telethon.
 - [infra/tgbridge-test/README.md](../infra/tgbridge-test/README.md) — тестовый стек.
+
+## Письмо в поддержку Telegram (готовый текст)
+
+Куда: форма <https://telegram.org/support> (проверена 2026-12-05, отдаёт 200) —
+поле «Your email», «Description». Письмо уходит в поддержку Telegram; официально
+называемый адрес поддержки — `support@telegram.org`, писать с того же аккаунта,
+на который зарегистрирован `@vdovets_test`.
+
+Что писать (копировать целиком):
+
+~~~
+Subject: Cannot create a Telegram app (api_id) — "Too many attempts"
+
+Hello,
+
+I am a developer building a personal Telegram bot on my own server. I need an
+api_id / api_hash for a client application so that my automation can log in as
+my test account.
+
+My test account (phone number is attached to this message) is not tied to any
+app yet. On https://my.telegram.org/apps the form "About the app" is filled in
+correctly (App title: Stratum_test_bot, Short name: stratumtgbridge, Platform:
+Other), but pressing "Create application" always answers:
+
+  Too many attempts. Please try again later.
+
+This has been going on for several days, with different browsers and with the
+mobile data connection. I have not created any application before, so I believe
+the restriction is not related to me.
+
+Could you please check the limitation on my account and allow creating one
+application? I only need it for a single personal bot that talks to my own
+server; I do not plan to distribute it.
+
+App title: Stratum_test_bot
+Short name: stratumtgbridge
+Platform: Other (Linux server, Python/Telethon client)
+Purpose: E2E tests of my own Telegram bridge; no bulk messaging, no scraping.
+
+Thank you.
+
+Account: @vdovets_test
+~~~
+
+Если форма отвечает ошибкой — письмо на `support@telegram.org` с той же темой и
+текстом, приложив скриншот формы. Ответ Telegram — обычно 3–6 рабочих дней.
+Пока ключей нет, L4 не блокирует остальное: ручной прогон идёт по
+[tgbridge-manual-run.md](tgbridge-manual-run.md).
