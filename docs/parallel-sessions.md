@@ -125,3 +125,23 @@
 сессии в `/workspace` (веб и бот) без установки и без перезапуска. Плагин-страж дал
 бы жёсткую блокировку (не даёт коммитить/деплоить), но это отдельная задача из
 `docs/control-and-safety.md`: сначала правила и дешёвые проверки, потом страж.
+
+## Дополнение 2026-12-06 — внедрено
+
+Владелец: «наводим порядок на GitHub и ставим жёсткие правила, с работой
+в нескольких сессиях». Принято и включено в тот же день:
+
+| Контур | Механизм | Где |
+|---|---|---|
+| Одна дверь в `main` | ruleset `main` без обхода, squash, required checks | `docs/github-rules.md` |
+| PR открывает агент | `node scripts/gh-pr.mjs` (токен `secrets/gh-token`) | `docs/github-rules.md` |
+| Авто-мерж и авто-удаление веток | настройки репозитория | `docs/github-rules.md` |
+| Хук секретов | `bash scripts/setup-git.sh` + CI job `secrets` | `AGENTS.md`, `.github/workflows/plugins-ci.yml` |
+| Аудит-логи вне git | `docs/audit/*.jsonl` в `.gitignore`, месячный снимок | `docs/audit/README.md` |
+| Деревья и мёртвые ветки | `preflight` показывает влитые деревья; `.worktrees/` в `.gitignore` | `docs/preflight.md` |
+| Доска сессий | `docs/sessions/active.md` (тема, ветка, дерево, PR) | `AGENTS.md` п. 11 |
+| История чистки | что удалено и почему | `docs/history/branch-cleanup-2026-12.md` |
+
+Что осталось за рамками: merge queue (для личного публичного репозитория
+недоступен); PR #31 (`feat/journal-automation`) и #54 (`feat/portal-cabinets`)
+ждут решения владельца; аудит-снимок пока запускается вручную.

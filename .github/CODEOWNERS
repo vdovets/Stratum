@@ -1,0 +1,24 @@
+# Карта хозяев файлов. Это НЕ блокировка ревью: в репозитории один человек,
+# и «Require review from Code Owners» выключен (см. docs/github-rules.md).
+# Назначение — показать, кто отвечает за область, и адресовать уведомления.
+
+*                                   @vdovets
+
+# Инфраструктура и проверки
+/infra/                             @vdovets
+/scripts/                           @vdovets
+/.github/                           @vdovets
+/ops/                               @vdovets
+
+# Бот и его правила
+/projects/tgbridge/                 @vdovets
+
+# Контур и правила сессий
+/docs/recon/                        @vdovets
+/docs/parallel-sessions.md          @vdovets
+/docs/github-rules.md               @vdovets
+/AGENTS.md                          @vdovets
+
+# Порталы и журнал
+/docs/portal/                       @vdovets
+/journal/                           @vdovets

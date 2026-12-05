@@ -95,6 +95,8 @@
 | DC-07 ADR 0001–0008 | ✅ | |
 | DC-08 server.md / ops-runner.md | ✅ | дата 2026-12-03 |
 | DC-09 agent-bots-research.md | ✅ | обзор рынка и паттернов, 2026-12-04 |
+| DC-10 2026-12-05-plugin-vet-notezh.md | ✅ | отчёт автору, комментарий к PR #8 |
+| DC-11 github-rules.md | ✅ | ruleset main без обхода, squash, required checks |
 
 ## Покрытие карты
 

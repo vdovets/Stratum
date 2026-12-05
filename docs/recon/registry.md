@@ -133,6 +133,7 @@
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |
 | DC-09 | `docs/agent-bots-research.md` | обзор ботов для агентов | ✅ 2026-12-04 |
 | DC-10 | `docs/reports/2026-12-05-plugin-vet-notezh.md` | отчёт автору `dsh-plugin-vetting` | ✅ отправлен 05.12, комментарий к PR #8 |
+| DC-11 | `github-rules.md` | правила GitHub: ruleset, PR, мерж | ✅ 2026-12-06 |
 
 ## Внешние сервисы
 

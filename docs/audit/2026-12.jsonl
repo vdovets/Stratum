@@ -1,9 +1,0 @@
-{"ts":"2026-12-05T16:24:20.149Z","kind":"plugin-ready","version":"0.2.0","dir":"/workspace/docs/audit","idleRevertMs":600000,"callBudget":150,"subagentFree":3,"maxLiveSubagents":3}
-{"ts":"2026-12-05T16:42:37.491Z","kind":"plugin-ready","version":"0.2.0","dir":"/workspace/docs/audit","idleRevertMs":600000,"callBudget":150,"subagentFree":3,"maxLiveSubagents":3}
-{"ts":"2026-12-05T17:11:28.718Z","kind":"call-budget-granted","session":"session-4942f61b-83f3-4d8e-bff4-283202dc84fc","used":150}
-{"ts":"2026-12-05T17:15:49.021Z","kind":"plugin-ready","version":"0.3.0","dir":"/workspace/docs/audit","idleRevertMs":600000,"callBudget":150,"subagentFree":3,"maxLiveSubagents":3}
-{"ts":"2026-12-05T18:00:59.213Z","kind":"plugin-ready","version":"0.4.0","dir":"/workspace/docs/audit","idleRevertMs":600000,"callBudget":150,"subagentFree":3,"maxLiveSubagents":3}
-{"ts":"2026-12-05T18:09:29.679Z","kind":"secret-redacted","session":"session-371092af-b128-4d91-a254-0be9afef82a3","tool":"bash","count":1,"patterns":["yandex-oauth"]}
-{"ts":"2026-12-05T18:29:43.766Z","kind":"plugin-ready","version":"0.4.0","dir":"/workspace/docs/audit","idleRevertMs":600000,"callBudget":150,"subagentFree":3,"maxLiveSubagents":3}
-{"ts":"2026-12-05T19:11:01.273Z","kind":"secret-redacted","session":"session-bf569f3f-0cbe-44e3-a423-eca1c82bf8a2","tool":"bash","count":1,"patterns":["url-token"]}
-{"ts":"2026-12-05T20:08:59.862Z","kind":"call-budget-granted","session":"session-bf569f3f-0cbe-44e3-a423-eca1c82bf8a2","used":150}

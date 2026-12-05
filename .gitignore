@@ -73,3 +73,10 @@ docs/portal/html/
 
 # Скриншоты браузерного полигона журнала
 journal/test-artifacts/
+
+# Рабочие деревья сессий (внутри /workspace, не версионируются)
+.worktrees/
+
+# Живой аудит-лог пишет @stratum/control; в git — месячные снимки
+# в docs/history/audit/ (см. docs/audit/README.md)
+docs/audit/*.jsonl

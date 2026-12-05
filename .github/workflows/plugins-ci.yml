@@ -20,3 +20,20 @@ jobs:
         run: node --test infra/dsh-control/test/*.test.mjs
       - name: Тесты брендинга PWA (манифест, иконки, метка)
         run: node --test infra/dsh-pwa/test/*.test.mjs
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Секреты в отслеживаемых файлах
+        run: bash scripts/check-secrets.sh --all
+
+  title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Заголовок PR — Conventional Commit
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/check-pr-title.mjs
