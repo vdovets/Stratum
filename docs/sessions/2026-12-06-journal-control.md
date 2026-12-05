@@ -77,3 +77,18 @@
   `journal/test-plan.json`; удалить `scripts/journal-digest.sh`.
 - `docs/journal-objects` — `git revert` squash-коммита; реестр/матрица вернутся
   к 03.12, ADR — к двум 0009.
+
+## Итог
+
+- PR #99 (`docs(journal): sync the object registry and the control notes`) влит
+  squash-коммитом `8db535b`; PR #98 (`fix(journal): auto-merge journal PRs and run
+  the digest via the host`) — `2953637`. `main` = `2953637`.
+- Деревья `.worktrees/journal-fixes`, `.worktrees/journal-objects` и локальные
+  ветки убраны; `.worktrees/journal-close` — этот файл — убирается после мержа.
+- Проверено на `main`: `scripts/journal-digest.sh --date 2026-12-06 --dry-run` →
+  «за неделю 2026-11-29 уже есть — пропускаю»; `recon-run --static` — 133 объекта,
+  номера уникальны; `github-audit` — 9/9 (GH-07 видит два дерева других сессий,
+  не наши); `check-secrets` — чисто.
+- Выпуск 12:00 идёт уже по новому потоку: короткое дерево, `journal/` PR с
+  авто-мержем, дайджест через `scripts/journal-digest.sh`. Сегодня дайджест
+  пропускается, следующий — 13.12 за неделю 2.
