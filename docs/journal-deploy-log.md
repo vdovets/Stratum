@@ -48,3 +48,26 @@
   - IPv6-посетители пока получают страну `ZZ`.
   - `status.json` и `dist/` в git не хранятся; сборка воспроизводится
     `status.py` + `build.py`.
+
+## 2026-12-06 — PWA «Стратум» и напоминание об антивирусе
+
+- **Иконка и имя PWA (агент DSH).** Плагин `@stratum/pwa-brand` 0.1.0
+  (`infra/dsh-pwa/`) установлен в профиль `web` по «да» владельца; перезапуск не
+  потребовался. Отдаёт `/manifest.webmanifest` («Стратум», `theme_color #0d1631`),
+  `/icon-192.png`, `/icon-512.png`, `/icon-maskable-512.png`, `/apple-touch-icon.png`
+  и метку `apple-mobile-web-app-title` = «Стратум». Проверено: манифест 200 и наши
+  размеры PNG, метка в html, владелец подтвердил иконку на iPhone.
+  Откат: `plugin_manager remove_bundle @stratum/pwa-brand`.
+- **Монитор Kuma «Антивирус сайтов (неделя)»** — id 20, тип push, интервал 691200 с,
+  канал «Telegram · тема Алерты». Создан агентом через socket.io после входа по
+  2FA-коду владельца (`scripts/kuma-monitor.mjs add-push`).
+- **Таймер на хосте** `stratum-antivirus-reminder.timer` (ежедневно 09:00 CET):
+  пингует монитор `up`/`down` по возрасту отметки `/var/lib/stratum/antivirus-check`;
+  push-URL — в `/etc/stratum/kuma-antivirus-push` (600). Установлен
+  `scripts/install-antivirus-reminder.sh --apply`; отметка выставлена на реальную
+  проверку 2026-12-05 22:50 МСК (`antivirus-check-mark.sh --since …`), монитор `UP`.
+- **Попутно исправлен канал алертов**: `fix-notification` пересохранил
+  `webhookAdditionalHeaders` строкой — алерты в тему «Алерты» не уходили с 29.11
+  (`docs/incidents.md`, запись 2026-12-05).
+- Откат: `docs/kuma-antivirus.md` (раздел «Откат»), `docs/pwa-ios.md` +
+  `plugin_manager remove_bundle @stratum/pwa-brand`.
