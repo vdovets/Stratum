@@ -1,0 +1,18 @@
+# stratum-mcp: read-only MCP-сервер данных Stratum (сигналы, снимок рынка BTC).
+#
+# Токен в конфиг не попадает: значение раскрывает credential-провайдер по ссылке
+# ${credential:STRATUM_MCP_TOKEN} (файл ~/.dsh/.credentials.yaml или переменная
+# окружения запуска), а expandTemplates заменяет resolved-значения на [redacted]
+# в диагностике. Сам файл профиля у нас не правим — бандл лишь вставляет запись.
+- insert:
+    - id: stratum-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: stratum
+        transport: streamable-http
+        url: https://mcp.offlinenet.io/mcp
+        headers:
+          Authorization: 'Bearer ${credential:STRATUM_MCP_TOKEN}'
+        expandTemplates: true
+        failOnStartupError: true
+        toolCallTimeoutMs: 30000

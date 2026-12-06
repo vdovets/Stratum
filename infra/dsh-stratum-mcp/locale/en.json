@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Stratum journal over MCP",
+    "description": "Read-only MCP connection to Stratum data: recent signals and the BTC market snapshot.",
+    "detail": "docs/DETAIL.md"
+  }
+}

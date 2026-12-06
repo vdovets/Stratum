@@ -54,7 +54,7 @@ Cloudflare, не обходим. Ниже — из API-документации 
 | Computer делает задачу и по пути берёт наши цифры | коннектор + Sources | после деплоя |
 | Модель знает, *когда* звать наши инструменты | плагин ZIP с `SKILL.md` (вариант А) | заготовка в `plugin/` |
 | Автоматизация через Agent API | `type: "connector"` + `connector_id`, `max_steps` | когда понадобится |
-| Агент DSH читает те же данные | `@deepseek-ai/dsh-mcp-client`, `mcp__stratum__*` | после бандла |
+| Агент DSH читает те же данные | бандл `infra/dsh-stratum-mcp` + `mcp__stratum__*` | готов в коде, install ждёт деплоя |
 | Несколько клиентов, отзыв по одному | отдельные токены `perplexity`, `dsh` | готово в коде |
 
 Не открывается (и не будем): чтение share-ссылок Perplexity с сервера (Cloudflare),
@@ -89,7 +89,22 @@ cd infra/stratum-mcp && node --test        # 40 тестов
 чужой 403; `initialize`/`tools/list`/`tools/call` отдают контракт; аудит пишет клиента
 и хеш аргументов, без содержимого.
 
-## 5. Откат
+## 5. Бандл DSH
+
+Готов в коде: [infra/dsh-stratum-mcp/](../../infra/dsh-stratum-mcp/) — config-only
+бандл (без Host/Client-кода), вставляет запись `@deepseek-ai/dsh-mcp-client`:
+`serverName: stratum`, `transport: streamable-http`, `url: https://mcp.offlinenet.io/mcp`,
+токен — `${credential:STRATUM_MCP_TOKEN}` при `expandTemplates: true` (resolved-значения
+вычищаются из диагностики), `failOnStartupError: true`, `toolCallTimeoutMs: 30000`.
+Заголовки в Plugin Manager — `locale/en.json` / `ru.json`, страница сведений —
+`docs/DETAIL.md`, иконка `icon.svg`.
+
+Проверка: `cd infra/dsh-stratum-mcp && node --test` — 5 тестов (манифест, патч без
+литерального токена, локали, иконка, описание). Установка после деплоя:
+`plugin_manager install_bundle /srv/stratum/volume/infra/dsh-stratum-mcp`; откат —
+`plugin_manager remove_bundle @stratum/dsh-stratum-mcp` и перезапуск DSH.
+
+## 6. Откат
 
 Portainer → Stacks → `stratum-mcp` → Remove; NPM-хост и Kuma-монитор — следом.
 Код откатывается веткой `feat/stratum-mcp-7` (не влита). Токены — `scripts/tokens.mjs revoke`.
