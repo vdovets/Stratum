@@ -9,6 +9,7 @@
 const { runViaApi, apiStops } = require('./dsh/transport-api');
 const { runAgent } = require('./dsh/transport-headless');
 const { sessionTitle } = require('./features/sessions');
+const questions = require('./features/questions');
 const { topicName } = require('./lib/areas');
 const { isProtectedRecord } = require('./lib/topics');
 const { chunks, mdToHtml, human } = require('./lib/text');
@@ -79,15 +80,30 @@ async function execute(chatId, threadId, text, { fromQueue = false } = {}) {
       tg('editMessageText', { chat_id: chatId, message_id: placeholderId, text: body, disable_web_page_preview: true });
     };
 
-    const onQuestion = async ({ callId, questions }, sid) => {
+    // Внимание: параметр `asked` — это массив вопросов из события; модуль
+    // вопросов остаётся в переменной `questions` (иначе затенение и падение).
+    const onQuestion = async ({ callId, questions: asked }, sid) => {
+      // Запасной путь: карточку вопроса обычно показывает плагин
+      // @stratum/question-telegram (он работает и в вебе, и в боте одинаково).
+      // Если плагина нет, событие из потока всё ещё показывается здесь — с одной
+      // оговоркой: ждём немного, чтобы не продублировать вопрос из плагина.
+      if (questions.hasSessionQuestion(sid)) {
+        console.log('question: уже показан плагином, событие потока пропускаю', String(sid).slice(0, 16));
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 1200));
+      if (questions.hasSessionQuestion(sid)) {
+        console.log('question: плагин успел раньше, событие потока пропускаю', String(sid).slice(0, 16));
+        return;
+      }
       state.pendingQuestion = state.pendingQuestion || {};
-      state.pendingQuestion[key] = { sessionId: sid, callId, questions };
+      state.pendingQuestion[key] = { sessionId: sid, callId, questions: asked };
       save();
-      const q = questions[0] || {};
+      const q = asked[0] || {};
       const lines = [];
       if (q.header) lines.push('❓ ' + q.header);
       if (q.question) lines.push(q.question);
-      if (questions.length > 1) lines.push('(вопросов: ' + questions.length + ' — отвечу по первому, остальные пропущу)');
+      if (asked.length > 1) lines.push('(вопросов: ' + asked.length + ' — отвечу по первому, остальные пропущу)');
       const buttons = (q.options || []).slice(0, 8).map((o, idx) => ([{
         text: String(o.label || ('вариант ' + (idx + 1))).slice(0, 60),
         callback_data: 'qa:' + idx,
