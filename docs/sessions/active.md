@@ -7,7 +7,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Доработка Бота — триплекс: этапы 0–2 выложены, дальше сессия «триплекс 2» | `docs/triplex-status-2` | `.worktrees/status-2` | #129, #142, #146 влиты; ТЗ #139 | закрытие, переход | 2026-12-07 |
-| Perplexity MCP — мост Stratum | `feat/stratum-mcp-7` | `.agents/worktrees/stratum-mcp-7` | #130 | ждёт ревью и «да» на деплой | 2026-12-07 |
+| Perplexity MCP — мост Stratum | `feat/stratum-mcp-7` | `.agents/worktrees/stratum-mcp-7` | #130 влит; деплой v0 | в работе: Kuma, бандл, коннектор | 2026-12-07 |
 
 ## Как заполнять
 
