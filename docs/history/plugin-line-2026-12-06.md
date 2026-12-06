@@ -37,3 +37,11 @@
   в силу (правила каталога). Проверка: `plugin-ready` версии 0.5.0 в
   `docs/audit/<месяц>.jsonl` и карточка на `curl … | sh` в полном доступе.
 - Скиллы `/code-review` и `web-design-guidelines` — взять как текст (в бэклоге).
+
+## Продолжение: ещё два скилла (06.12, `feat/review-skills-1`)
+
+- `code-review` — две оси (правила проекта и задача), два субагента параллельно;
+  перенесено текстом из `mattpocock/skills`.
+- `ui-review` — чек-лист интерфейса под статические страницы; сжато из
+  Web Interface Guidelines (`vercel-labs/agent-skills`).
+- `docs/skills.md` и строки `DC-20` обновлены: 6 скиллов.
