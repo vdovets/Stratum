@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * @file scripts/npm-host.mjs
+ * @file scripts/npm-host.cjs
  * @role Создание proxy-host в Nginx Proxy Manager через API из контейнера `npm`.
  * @exports — (CLI)
  * @invariants JWT читается из /data/keys.json и не печатается; хост виден в UI NPM.
  *
  * Запуск (внутри контейнера npm, рядом с npm-cert.mjs):
- *   sudo docker cp scripts/npm-host.mjs npm:/tmp/npm-host.mjs
- *   sudo docker exec npm node /tmp/npm-host.mjs \
+ *   sudo docker cp scripts/npm-host.cjs npm:/tmp/npm-host.cjs
+ *   sudo docker exec npm node /tmp/npm-host.cjs \
  *     --domains mcp.offlinenet.io --forward-host stratum-mcp --forward-port 8090
  *
  * Потом — сертификат: scripts/npm-cert.mjs --domains … --host-id <id>.
