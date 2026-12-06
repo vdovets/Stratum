@@ -10,7 +10,7 @@
 
 Токен берётся из секретов моста, канал — из переменной TG_CHANNEL.
 """
-import html, json, os, sys, urllib.parse, urllib.request
+import html, json, os, sys, urllib.request
 
 SECRETS = '/opt/stacks/tgbridge/secrets/bridge.env'
 CHANNEL = os.environ.get('TG_CHANNEL', '@stratum_ai')
@@ -76,14 +76,22 @@ def render(meta, slug, en_meta):
         text += (f"\n\n<b>{html.escape(en_meta.get('title', slug))}</b>\n\n"
                  f"{html.escape(en_meta.get('summary', ''))}\n\n"
                  f'<a href="{en_url}">Read in English →</a>')
-    return text + f"\n\n{tags}"
+    return text + f"\n\n{tags}", ru_url
 
 
-def post(tok, text):
-    data = urllib.parse.urlencode({
+def post(tok, text, preview_url):
+    payload = {
         'chat_id': CHANNEL, 'text': text, 'parse_mode': 'HTML',
-        'disable_web_page_preview': 'false'}).encode()
-    req = urllib.request.Request(f'https://api.telegram.org/bot{tok}/sendMessage', data=data)
+        'link_preview_options': {
+            'url': preview_url,
+            'prefer_large_media': True,
+            'show_above_text': False,
+        },
+    }
+    data = json.dumps(payload).encode()
+    req = urllib.request.Request(
+        f'https://api.telegram.org/bot{tok}/sendMessage', data=data,
+        headers={'Content-Type': 'application/json'})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             j = json.load(r)
@@ -99,11 +107,11 @@ def main():
         raise SystemExit('использование: publish.py [слаг] [--dry-run]')
     meta, slug = load(args[0] if args else None, 'ru')
     en_meta, _ = load(slug, 'en')
-    text = render(meta, slug, en_meta)
+    text, ru_url = render(meta, slug, en_meta)
     if '--dry-run' in sys.argv[1:]:
         print(text)
         return
-    post(token(), text)
+    post(token(), text, ru_url)
 
 
 if __name__ == '__main__':
