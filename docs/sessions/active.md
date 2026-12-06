@@ -6,7 +6,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Доработка Бота — вопросы агента везде | `feat/tgbridge-questions-1` | `.worktrees/questions-1` | [#129](https://github.com/vdovets/Stratum/pull/129) | в работе | 2026-12-06 |
+| Доработка Бота — вопросы и подтверждения везде (триплекс) | `feat/tgbridge-approvals-race-2` | `.worktrees/approvals-race` | [#129](https://github.com/vdovets/Stratum/pull/129) влит, этап 1 — [#142](https://github.com/vdovets/Stratum/pull/142) | в работе | 2026-12-07 |
 
 ## Как заполнять
 
