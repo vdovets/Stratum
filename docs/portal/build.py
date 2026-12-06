@@ -35,8 +35,17 @@ REPOSITORIES = os.path.join(REPO, 'docs', 'repositories.md')
 RECIPES = os.path.join(REPO, 'docs', 'recipes.json')
 DSH_DOC = os.path.join(ROOT, 'dsh.md')
 MODELS_DOC = os.path.join(ROOT, 'models.md')
+CRYPTO_DOC = os.path.join(ROOT, 'crypto.md')
+JOURNAL_DOC = os.path.join(ROOT, 'journal.md')
+SECURITY = os.path.join(REPO, 'docs', 'security.md')
+BACKLOG = os.path.join(REPO, 'docs', 'backlog.md')
+POLYGON = os.path.join(REPO, 'docs', 'polygon.md')
+BACKUP_CHECKS = os.path.join(REPO, 'docs', 'backup-checks.md')
+PARALLEL = os.path.join(REPO, 'docs', 'parallel-sessions.md')
+SESSION_ARCHIVE = os.path.join(REPO, 'docs', 'session-archive.md')
+SESSIONS_DIR = os.path.join(REPO, 'docs', 'sessions')
 
-VERSION = '1.2.2'
+VERSION = '1.3.0'
 
 
 def build_info():
@@ -64,28 +73,37 @@ BUILD = build_info()
 PAGES = [
     ('index.html', 'панель', 'Панель', 'docs/portal/index_body.html', '2026-12-06'),
     ('sitemap.html', 'карта портала', 'Панель', 'docs/portal/build.py', '2026-12-06'),
+    ('documents.html', 'документы', 'Панель', 'docs/', '2026-12-06'),
     ('control.html', 'контроль', 'Контроль', 'docs/control-and-safety.md', '2026-12-05'),
     ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
+    ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
     ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-06'),
     ('guide.html', 'инструкция бота', 'Бот', 'docs/portal/guide.md', '2026-12-03'),
     ('code.html', 'код бота', 'Бот', 'projects/tgbridge/src/', '2026-12-06'),
     ('mobile.html', 'с телефона', 'Бот', 'docs/portal/mobile.md', '2026-12-06'),
+    ('polygon.html', 'полигон', 'Бот', 'docs/polygon.md', '2026-12-06'),
     ('dsh.html', 'возможности агента', 'DSH', 'docs/portal/dsh.md', '2026-12-04'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
     ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
     ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
     ('server-tests.html', 'тесты сервера', 'Тесты', 'docs/server-test-plan.md', '2026-12-03'),
     ('security-tests.html', 'тесты безопасности', 'Тесты', 'docs/security-test-plan.md', '2026-12-03'),
-    ('journal-tests.html', 'журнал', 'Тесты', 'journal/test-plan.json', '2026-12-03'),
+    ('journal-tests.html', 'тесты журнала', 'Тесты', 'journal/test-plan.json', '2026-12-03'),
     ('journal-findings.html', 'находки', 'Тесты', 'journal/test-findings.json', '2026-12-03'),
     ('resources.html', 'ресурсы', 'Сервер', 'docs/inventory.md', '2026-12-06'),
+    ('monitoring.html', 'мониторинг', 'Сервер', 'docs/inventory.md', '2026-12-06'),
+    ('backup.html', 'бэкапы', 'Сервер', 'docs/backup-checks.md', '2026-12-06'),
     ('dns.html', 'DNS', 'Сервер', 'docs/dns-map.md', '2026-12-03'),
-    ('infra.html', 'инфраструктура', 'Сервер', 'docs/portal/infra.svg', '2026-12-03'),
+    ('infra.html', 'инфраструктура', 'Сервер', 'docs/portal/infra.svg', '2026-12-06'),
     ('recovery.html', 'восстановление', 'Сервер', 'docs/recovery.md', '2026-12-03'),
     ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-06'),
+    ('backlog.html', 'бэклог', 'Проект', 'docs/backlog.md', '2026-12-06'),
+    ('sessions.html', 'сессии', 'Проект', 'docs/sessions/', '2026-12-06'),
     ('repositories.html', 'репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
     ('payments.html', 'оплаты', 'Проект', 'docs/payments.json', '2026-12-03'),
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
+    ('crypto.html', 'крипто', 'Проект', 'docs/portal/crypto.md', '2026-12-06'),
+    ('journal.html', 'журнал', 'Проект', 'docs/portal/journal.md', '2026-12-06'),
 ]
 
 CSS = """
@@ -225,7 +243,7 @@ NAV_EXTERNAL = {
     'Сервер': [('https://status.offlinenet.io', 'статус · Kuma'),
                ('https://infra.offlinenet.io', 'стеки · Portainer'),
                ('https://logs.offlinenet.io', 'логи · Dozzle')],
-    'Проект': [('https://offlinenet.tech', 'журнал'),
+    'Проект': [('https://offlinenet.tech', 'витрина · offlinenet.tech'),
                ('https://stratum.is', 'stratum.is')],
 }
 
@@ -317,11 +335,24 @@ def bot_commands():
     return {g: groups[g] for g in ['Справка', 'Проект', 'ИИ', 'Сервер', '360', 'Прочее'] if g in groups}
 
 
+INVENTORY_SECTIONS = {
+    'server': 'Сервер', 'domains': 'Домены', 'stacks': 'Стеки', 'mail': 'Почта',
+    'cabinets': 'Внешние кабинеты', 'monitoring': 'Мониторинг',
+    'certs': 'Сертификаты', 'timers': 'Таймеры', 'logins': 'Вход',
+    'checks': 'Проверки хостинга',
+}
+
+
 def inventory_tables():
+    """Таблицы инвентаря по разделам: имя → строки ячеек.
+
+    Одна функция и один словарь: новый раздел в inventory.md виден на страницах
+    без правки каждой страницы — достаточно добавить его в INVENTORY_SECTIONS.
+    """
     try:
         text = open(INVENTORY, encoding='utf-8').read()
     except OSError:
-        return [], [], [], [], [], []
+        return {}
 
     def table_after(heading):
         m = re.search(rf'^## {heading}\s*$(.*?)(?=^## |\Z)', text, re.S | re.M)
@@ -333,16 +364,14 @@ def inventory_tables():
             if not line.startswith('|') or set(line) <= set('|-: '):
                 continue
             cells = [c.strip() for c in line.strip('|').split('|')]
-            if cells and cells[0].lower() in ('домен', 'стек', 'адрес', 'таймер', 'что', 'проверка', 'сервис'):
+            if cells and cells[0].lower() in ('домен', 'стек', 'адрес', 'таймер', 'что',
+                                              'проверка', 'сервис', 'параметр',
+                                              'сертификат'):
                 continue
             rows.append(cells)
         return rows
 
-    # Страница ресурсов показывает всё, что важно по доступам и проверкам:
-    # домены, стеки, таймеры, входы, регулярные проверки хостинга и внешние кабинеты.
-    return (table_after('Домены'), table_after('Стеки'),
-            table_after('Таймеры'), table_after('Вход'),
-            table_after('Проверки хостинга'), table_after('Внешние кабинеты'))
+    return {key: table_after(heading) for key, heading in INVENTORY_SECTIONS.items()}
 
 
 def page_bot(commands):
@@ -377,7 +406,7 @@ def page_mobile():
     return shell('С телефона', 'вход · iPhone · PWA', body, 'mobile.html')
 
 
-def page_resources(domains, stacks, timers, logins, checks, cabinets):
+def page_resources(tables):
     def name_cell(value):
         """Первая колонка: технические имена — в `<code>`, человеческие подписи — текстом."""
         raw = value.strip()
@@ -414,15 +443,30 @@ def page_resources(domains, stacks, timers, logins, checks, cabinets):
             out.append(f'<tr><td>{title}</td><td class=d>{tail}</td></tr>')
         return ''.join(out)
 
-    body = f"""<p class=lead>Домены, стеки, таймеры, входы, регулярные проверки и внешние
-кабинеты. Пароли и ключи здесь не публикуются — только места, где они лежат.</p>
-<section><h2>Домены</h2><table><tr><th>домен</th><th>где DNS · назначение</th></tr>{rows(domains)}</table>
+    def cert_rows(items):
+        """Сертификаты: три колонки — номер, хосты, срок."""
+        out = []
+        for i in items:
+            if len(i) < 3:
+                continue
+            out.append(f'<tr><td><code>{html.escape(i[0].strip("`"))}</code></td>'
+                       f'<td class=d>{html.escape(i[1].strip("`"))}</td>'
+                       f'<td class=d>{html.escape(i[2])}</td></tr>')
+        return ''.join(out)
+
+    body = f"""<p class=lead>Домены, стеки, таймеры, входы, почта, сертификаты, регулярные проверки
+и внешние кабинеты — всё из <code>docs/inventory.md</code>. Пароли и ключи здесь не
+публикуются — только места, где они лежат.</p>
+<section><h2>Домены</h2><table><tr><th>домен</th><th>где DNS · назначение</th></tr>{rows(tables.get('domains', []))}</table>
 <h2>Внешние кабинеты</h2>
-<table><tr><th>сервис</th><th>что держим · где ключ</th></tr>{cab_rows(cabinets)}</table>
-<h2>Стеки</h2><table><tr><th>стек</th><th>что внутри · тома</th></tr>{rows(stacks)}</table>
-{section('Таймеры', ('таймер', 'когда · что делает'), timers)}
-{section('Вход', ('что', 'адрес · механизм'), logins)}
-{section('Проверки хостинга', ('проверка', 'где · периодичность · последний раз'), checks)}
+<table><tr><th>сервис</th><th>что держим · где ключ</th></tr>{cab_rows(tables.get('cabinets', []))}</table>
+{section('Почта', ('адрес', 'где · как работает'), tables.get('mail', []))}
+<h2>Стеки</h2><table><tr><th>стек</th><th>что внутри · тома</th></tr>{rows(tables.get('stacks', []))}</table>
+{section('Таймеры', ('таймер', 'когда · что делает'), tables.get('timers', []))}
+{section('Вход', ('что', 'адрес · механизм'), tables.get('logins', []))}
+{section('Проверки хостинга', ('проверка', 'где · периодичность · последний раз'), tables.get('checks', []))}
+<h2>Сертификаты</h2>
+<table><tr><th>№</th><th>хост(ы)</th><th>действует до</th></tr>{cert_rows(tables.get('certs', []))}</table>
 <h2>Где что смотреть</h2>
 <table>
 <tr><td><a href="https://status.offlinenet.io">Статус</a></td><td class=d>мониторы Kuma, алерты в Telegram</td></tr>
@@ -436,19 +480,23 @@ def page_resources(domains, stacks, timers, logins, checks, cabinets):
 <h2>Код и документы</h2>
 <table>
 <tr><td><a href="https://github.com/vdovets/Stratum">Репозиторий</a></td><td class=d>GitHub: код, PR, история</td></tr>
-<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/docs/architecture-map.md">Карта</a></td><td class=d>как всё связано</td></tr>
-<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/docs/access.md">Доступы</a></td><td class=d>где что лежит, без значений</td></tr>
-<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/docs/runbook.md">Runbook</a></td><td class=d>эксплуатация и аварии</td></tr>
+<tr><td><a href="documents.html">Документы</a></td><td class=d>все файлы docs/ с описанием</td></tr>
 <tr><td><a href="recon.html">Сверка</a></td><td class=d>реестр, матрица, пробелы</td></tr>
 </table></section>"""
-    return shell('Ресурсы', 'кабинеты, домены, стеки и доступы', body, 'resources.html')
+    return shell('Ресурсы', 'кабинеты, домены, стеки, почта и сертификаты', body, 'resources.html')
 
 
-def page_infra():
+def page_infra(tables):
     svg = open(os.path.join(ROOT, 'infra.svg'), encoding='utf-8').read()
+    server = ''.join(
+        f'<tr><td>{html.escape(i[0])}</td>'
+        f'<td class=d>{html.escape(" · ".join(i[1:]).replace("`", ""))}</td></tr>'
+        for i in tables.get('server', []) if len(i) > 1)
     body = f"""<p class=lead>Как всё связано: один вход снаружи, внутри — стеки под
 Portainer, агент с веб-интерфейсом и Telegram-ботом, свои поиск и распознавание речи.</p>
 <div class=figure>{svg}</div>
+<h2>Железо и ОС</h2>
+<table>{server}</table>
 <h2>Принципы</h2>
 <table>
 <tr><td>Один вход</td><td class=d>наружу смотрят только NPM (80/443) и SSH (2222); сервисы не публикуют порты</td></tr>
@@ -457,7 +505,7 @@ Portainer, агент с веб-интерфейсом и Telegram-ботом, �
 <tr><td>Свои данные</td><td class=d>поиск и распознавание речи работают локально, без внешних API</td></tr>
 <tr><td>Всё видно</td><td class=d>маршруты — в NPM, стеки — в Portainer, мониторы — в Kuma, логи — в Dozzle</td></tr>
 </table>"""
-    return shell('Инфраструктура', 'схема: интернет, сервисы, агент, данные', body, 'infra.html')
+    return shell('Инфраструктура', 'железо, схема: интернет, сервисы, агент, данные', body, 'infra.html')
 
 
 def meta(source, checked=None):
@@ -518,6 +566,188 @@ def page_models():
     return page_md(MODELS_DOC, 'ИИ-модели', 'модели · задачи, формулировки, контекст', 'models.html',
                    'Какая модель под какую задачу, как формулировать и где границы. Цены — только в панелях провайдеров.')
 
+
+def page_backlog():
+    return page_md(BACKLOG, 'Бэклог', 'долги · ждёт владельца · в работе', 'backlog.html',
+                   'Что осталось сделать и что без владельца не сделать. Источник — '
+                   '<code>docs/backlog.md</code>: страница читается, а работа идёт в PR.')
+
+
+def page_security():
+    return page_md(SECURITY, 'Безопасность', 'доступы · 2FA · правила', 'security.html',
+                   'Как устроен доступ к серверу: ключи, 2FA, Access List, что делать при утечке. '
+                   'Источник — <code>docs/security.md</code>.')
+
+
+def page_polygon():
+    return page_md(POLYGON, 'Полигон', 'стенд бота · tgbridge-test', 'polygon.html',
+                   'Второй экземпляр моста, изолированный от боевого: свой бот, группа и состояние. '
+                   'Всё, что относится к стенду, носит слово «Полигон».')
+
+
+def page_crypto():
+    return page_md(CRYPTO_DOC, 'Крипто', 'BTC-проект · данные, дашборд, план', 'crypto.html',
+                   'BTC-проект: что уже работает, что дальше и где документы. Источник — '
+                   '<code>docs/portal/crypto.md</code>.')
+
+
+def page_journal():
+    return page_md(JOURNAL_DOC, 'Журнал', 'offlinenet.tech · двуязычный, деплой', 'journal.html',
+                   'Публичный бортжурнал проекта: страницы, сборка, деплой и правила. Источник — '
+                   '<code>docs/portal/journal.md</code>.')
+
+
+def page_monitoring(tables):
+    rows = ''.join(
+        f'<tr><td>{html.escape(i[0].replace("`", ""))}</td>'
+        f'<td class=d>{html.escape(i[1].replace("`", ""))}</td>'
+        f'<td class=d>{html.escape("? ".join(i[2:]))}</td></tr>'
+        for i in tables.get('monitoring', []) if len(i) > 2)
+    body = f"""<p class=lead>Кто следит за сервисами и куда приходит тревога. Живой список
+мониторов — в Kuma: у каждого есть владелец, а у HTTP — проверка срока сертификата
+за 21 день.</p>
+<h2>Что мониторим</h2><table><tr><th>сервис</th><th>адрес</th><th>что смотрит</th></tr>{rows}</table>
+<h2>Куда приходит тревога</h2>
+<table>
+<tr><td>Telegram</td><td class=d>личка и тема «Алерты» группы; у бота — <code>/status</code>, <code>/alerts</code></td></tr>
+<tr><td>Почта</td><td class=d>копия на ящик проекта через Яндекс 360</td></tr>
+<tr><td>Кнопки</td><td class=d><a href="https://status.offlinenet.io/status/stratum">публичная страница Kuma</a> — группа «Сервисы»</td></tr>
+</table>
+<h2>Отдельно</h2>
+<table>
+<tr><td>Антивирус сайтов</td><td class=d>рег.ру, ежедневно; напоминание — таймер <code>stratum-antivirus-reminder.timer</code> + push-монитор Kuma id 20; проверка — <code>scripts/antivirus-check-mark.sh</code></td></tr>
+<tr><td>Ресурсы сервера</td><td class=d><a href="https://beszel.offlinenet.io">Beszel</a>: CPU, память, диск, сеть</td></tr>
+<tr><td>Логи</td><td class=d><a href="https://logs.offlinenet.io">Dozzle</a> — stdout всех контейнеров</td></tr>
+<tr><td>Как добавить монитор</td><td class=d><code>node scripts/kuma-monitor.mjs add …</code>; 2FA-код — через <code>scripts/ask-secret.sh</code>, <code>docs/kuma-monitor.md</code></td></tr>
+</table>"""
+    return shell('Мониторинг', 'Kuma, Beszel, алерты', body, 'monitoring.html')
+
+
+def page_backup(tables):
+    text = re.sub(r'^#\s+.*\n', '', open(BACKUP_CHECKS, encoding='utf-8').read(), count=1)
+    body_html, _ = md.render(text)
+    rows = ''.join(
+        f'<tr><td><code>{html.escape(i[0].replace("`", ""))}</code></td>'
+        f'<td class=d>{html.escape(" · ".join(i[1:]).replace("`", ""))}</td></tr>'
+        for i in tables.get('timers', []) if len(i) > 1)
+    body = ('<p class=lead>Бэкап, который ни разу не восстанавливали, — надежда. Ниже: что и куда '
+            'копируется, когда и как проверяется. Восстановление — <a href="recovery.html">отдельная страница</a>.</p>'
+
+            + meta('docs/backup-checks.md')
+            + f'<h2>Расписание</h2><table><tr><th>таймер</th><th>когда · что делает</th></tr>{rows}</table>'
+            + '<div class=guide><h2>Что и как проверяем</h2>' + body_html + '</div>')
+    return shell('Бэкапы', 'restic · офсайт · проверки', body, 'backup.html')
+
+
+def page_sessions():
+    active = []
+    try:
+        text = open(os.path.join(SESSIONS_DIR, 'active.md'), encoding='utf-8').read()
+    except OSError:
+        text = ''
+    for line in text.splitlines():
+        line = line.strip()
+        if not line.startswith('|') or set(line) <= set('|-: '):
+            continue
+        cells = [c.strip() for c in line.strip('|').split('|')]
+        if cells and cells[0] not in ('Тема',):
+            active.append(cells)
+    active_rows = ''.join(
+        f'<tr><td>{html.escape(c[0])}</td><td class=d><code>{html.escape(c[1].strip("`"))}</code></td>'
+        f'<td class=d>{html.escape(c[2].strip("`"))}</td><td class=d>{html.escape(c[3])}</td>'
+        f'<td class=d>{html.escape(c[4])}</td><td class=d>{html.escape(c[5]) if len(c) > 5 else ""}</td></tr>'
+        for c in active if len(c) > 4)
+    files = []
+    try:
+        for name in sorted(os.listdir(SESSIONS_DIR), reverse=True):
+            if not name.endswith('.md') or name == 'active.md':
+                continue
+            path = os.path.join(SESSIONS_DIR, name)
+            try:
+                head = open(path, encoding='utf-8').readline().strip()
+            except OSError:
+                head = ''
+            title = head[2:].strip() if head.startswith('# ') else name
+            files.append((name, title))
+    except OSError:
+        pass
+    file_rows = ''.join(
+        f'<tr><td class=d>{html.escape(name[:10])}</td><td>{html.escape(title)}</td>'
+        f'<td class=d><a href="https://github.com/vdovets/Stratum/blob/main/docs/sessions/{name}">docs/sessions/{name}</a></td></tr>'
+        for name, title in files)
+    body = f"""<p class=lead>Одна тема — одна сессия, не больше двух сразу, каждая в своём дереве
+<code>.worktrees/&lt;тема&gt;</code> и на своей ветке. Правила целиком — <code>docs/parallel-sessions.md</code>,
+метка «(архив)» и выгрузка — <code>docs/session-archive.md</code>.</p>
+<h2>Сейчас в работе</h2>
+<table><tr><th>тема</th><th>ветка</th><th>дерево</th><th>PR</th><th>статус</th><th>обновлено</th></tr>{active_rows}</table>
+<h2>Короткие правила</h2>
+<table>
+<tr><td>Дерево</td><td class=d><code>/workspace</code> — только <code>main</code> без грязи; работа — <code>.worktrees/&lt;тема&gt;</code></td></tr>
+<tr><td>Ветка</td><td class=d><code>feat|fix|chore|docs/&lt;тема&gt;-&lt;номер&gt;</code>, одна на сессию</td></tr>
+<tr><td>PR</td><td class=d><code>docs/chore/journal</code> — авто-мерж; <code>feat/fix</code>, <code>infra/</code>, <code>.github/</code> — владелец</td></tr>
+<tr><td>Переход</td><td class=d>«(архив)» — сессия архивная; контекст — только в репозитории</td></tr>
+</table>
+<h2>Журнал сессий</h2>
+<table><tr><th>дата</th><th>тема</th><th>файл</th></tr>{file_rows}</table>"""
+    return shell('Сессии', 'параллельная работа · активные · журнал', body, 'sessions.html')
+
+
+def page_documents():
+    """Индекс всех документов: заголовок, первая строка, дата, ссылка на GitHub."""
+    groups = [
+        ('docs/', os.path.join(REPO, 'docs')),
+        ('ADR', os.path.join(REPO, 'docs', 'decisions')),
+        ('история уборки', os.path.join(REPO, 'docs', 'history')),
+        ('отчёты', os.path.join(REPO, 'docs', 'reports')),
+        ('сессии', os.path.join(REPO, 'docs', 'sessions')),
+        ('сверка', os.path.join(REPO, 'docs', 'recon')),
+        ('аудит', os.path.join(REPO, 'docs', 'audit')),
+        ('крипто-проект', os.path.join(REPO, 'projects', 'crypto', 'docs')),
+    ]
+    sections = []
+    total = 0
+    for title, folder in groups:
+        rows = []
+        try:
+            names = sorted(f for f in os.listdir(folder) if f.endswith('.md'))
+        except OSError:
+            continue
+        for name in names:
+            path = os.path.join(folder, name)
+            try:
+                text = open(path, encoding='utf-8').read()
+            except OSError:
+                continue
+            rel = os.path.relpath(path, REPO)
+            lines = text.splitlines()
+            head = next((re.sub(r'^#\s+', '', l).strip() for l in lines if l.startswith('# ')), name)
+            summary = ''
+            for line in lines[1:]:
+                line = line.strip()
+                if not line or line.startswith(('#', '>', '|', '-', '*', '```', '!')):
+                    continue
+                if re.match(r'^(Обновлено|Дата|Статус|Фиксировано|Записано):', line):
+                    continue
+                summary = re.sub(r'[`*_\[\]]', '', line)
+                summary = re.sub(r'\(([^)]+)\)', r'\1', summary)
+                break
+            date = ''
+            m = re.search(r'(?:Обновлено|Дата|Зафиксировано)[:\s]+(\d{4}-\d{2}-\d{2})', text[:2000])
+            if m:
+                date = m.group(1)
+            rows.append(f'<tr><td><a href="https://github.com/vdovets/Stratum/blob/main/{html.escape(rel)}">'
+                        f'{html.escape(head[:90])}</a></td>'
+                        f'<td class=d>{html.escape(summary[:170])}</td>'
+                        f'<td class=d>{date}</td></tr>')
+            total += 1
+        if rows:
+            sections.append(f'<h2>{html.escape(title)} · {len(rows)}</h2>'
+                            f'<table><tr><th>документ</th><th>о чём</th><th>дата</th></tr>'
+                            + ''.join(rows) + '</table>')
+    body = f"""<p class=lead>Все документы проекта одним списком: заголовок, первая строка,
+дата из шапки и ссылка на GitHub. {total} файлов. Источник истины — репозиторий;
+эта страница только навигатор.</p>{''.join(sections)}"""
+    return shell('Документы', 'индекс документов и ссылки', body, 'documents.html')
 
 def page_payments():
     data = json.load(open(PAYMENTS, encoding='utf-8'))
@@ -742,15 +972,24 @@ def main():
     open(os.path.join(OUT, 'server-tests.html'), 'w', encoding='utf-8').write(server_html)
     security_html = checks_page.security_page(shell)
     open(os.path.join(OUT, 'security-tests.html'), 'w', encoding='utf-8').write(security_html)
-    domains, stacks, timers, logins, checks, cabinets = inventory_tables()
+    tables = inventory_tables()
     open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(
-        page_resources(domains, stacks, timers, logins, checks, cabinets))
-    open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra())
+        page_resources(tables))
+    open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra(tables))
+    open(os.path.join(OUT, 'monitoring.html'), 'w', encoding='utf-8').write(page_monitoring(tables))
+    open(os.path.join(OUT, 'backup.html'), 'w', encoding='utf-8').write(page_backup(tables))
     open(os.path.join(OUT, 'dns.html'), 'w', encoding='utf-8').write(page_dns())
     open(os.path.join(OUT, 'recovery.html'), 'w', encoding='utf-8').write(page_recovery())
     open(os.path.join(OUT, 'repositories.html'), 'w', encoding='utf-8').write(page_repositories())
     open(os.path.join(OUT, 'payments.html'), 'w', encoding='utf-8').write(page_payments())
     open(os.path.join(OUT, 'recipes.html'), 'w', encoding='utf-8').write(page_recipes())
+    open(os.path.join(OUT, 'backlog.html'), 'w', encoding='utf-8').write(page_backlog())
+    open(os.path.join(OUT, 'sessions.html'), 'w', encoding='utf-8').write(page_sessions())
+    open(os.path.join(OUT, 'documents.html'), 'w', encoding='utf-8').write(page_documents())
+    open(os.path.join(OUT, 'security.html'), 'w', encoding='utf-8').write(page_security())
+    open(os.path.join(OUT, 'polygon.html'), 'w', encoding='utf-8').write(page_polygon())
+    open(os.path.join(OUT, 'crypto.html'), 'w', encoding='utf-8').write(page_crypto())
+    open(os.path.join(OUT, 'journal.html'), 'w', encoding='utf-8').write(page_journal())
     open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
     open(os.path.join(OUT, 'models.html'), 'w', encoding='utf-8').write(page_models())
     open(os.path.join(OUT, 'sitemap.html'), 'w', encoding='utf-8').write(page_sitemap())
@@ -775,7 +1014,7 @@ def main():
     if stray:
         raise SystemExit('страницы собраны, но их нет в PAGES: ' + ', '.join(stray))
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
-          f'{len(domains)} domains, {len(stacks)} stacks, {len(cabinets)} cabinets, '
+          f'{len(tables.get("domains", []))} domains, {len(tables.get("stacks", []))} stacks, '
           f'{len(PAGES)} pages, v{BUILD["version"]} {BUILD["commit"]}, '
           f'code {len(code_html) // 1024} КБ, '
           f'map {len(map_html) // 1024} КБ, server {len(server_html) // 1024} КБ, '

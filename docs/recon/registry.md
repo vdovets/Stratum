@@ -131,6 +131,15 @@
 | PR-22 | `/control.html` | контроль и аудит DSH | ✅ |
 | PR-23 | `/plugins.html` | наши плагины | ✅ |
 | PR-24 | `/mobile.html` | с телефона, вход и PWA | ✅ |
+| PR-25 | `/documents.html` | индекс документов (121 файл) | ✅ |
+| PR-26 | `/security.html` | безопасность: доступы, 2FA, правила | ✅ |
+| PR-27 | `/monitoring.html` | мониторинг: Kuma, Beszel, алерты | ✅ |
+| PR-28 | `/backup.html` | бэкапы: расписание и проверки | ✅ |
+| PR-29 | `/backlog.html` | бэклог: долги и очередь | ✅ |
+| PR-30 | `/sessions.html` | параллельные сессии: активные и журнал | ✅ |
+| PR-31 | `/polygon.html` | полигон tgbridge (стенд) | ✅ |
+| PR-32 | `/crypto.html` | BTC-проект | ✅ |
+| PR-33 | `/journal.html` | журнал offlinenet.tech | ✅ |
 
 ## Документы
 

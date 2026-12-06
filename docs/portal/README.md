@@ -36,12 +36,11 @@
 `docs/inventory.md`, `infra.svg`, `docs/portal/guide.md`, `docs/tgbridge-test-plan.md`, `docs/server-test-plan.md`, `docs/security-test-plan.md`
 и `projects/tgbridge/src/`.
 
-Из `docs/inventory.md` страница `/resources.html` берёт **шесть** таблиц: «Домены»,
-«Стеки», «Таймеры», «Вход», «Проверки хостинга» и «Внешние кабинеты» (правится
-в `inventory_tables()` в `build.py`). Новый раздел в инвентаре без правки этой
-функции на сайт не попадёт — это и есть главный долг портала на сейчас:
-«Сервер», «Почта», «Мониторинг», «Сертификаты» и «Бэкапы» видны только в
-`docs/inventory.md`.
+Разделы `docs/inventory.md` разобраны по страницам через `INVENTORY_SECTIONS`
+в `build.py`: `/resources.html` — домены, стеки, таймеры, вход, почта, сертификаты,
+проверки хостинга, внешние кабинеты; `/infra.html` — «Сервер» (железо и ОС);
+`/monitoring.html` — «Мониторинг»; `/backup.html` — таймеры и регламент проверок.
+Новый раздел в инвентаре без строки в `INVENTORY_SECTIONS` на сайт не попадёт.
 
 ## Инструкция (`/guide.html`)
 
@@ -110,6 +109,8 @@
 
 ## Страницы 1.0
 
+## Страницы 1.3
+
 | Страница | Источник |
 |---|---|
 | `/dns.html` | `docs/dns-map.md` |
@@ -120,6 +121,15 @@
 | `/dsh.html` | `docs/portal/dsh.md` |
 | `/models.html` | `docs/portal/models.md` |
 | `/repositories.html` | `docs/repositories.md` |
+| `/security.html` | `docs/security.md` |
+| `/backlog.html` | `docs/backlog.md` |
+| `/polygon.html` | `docs/polygon.md` |
+| `/backup.html` | `docs/backup-checks.md` + таймеры из инвентаря |
+| `/sessions.html` | `docs/sessions/active.md` + `docs/sessions/*.md` |
+| `/documents.html` | обход `docs/`, ADR, истории, отчётов, сессий, сверки, аудита, крипто-документов |
+| `/monitoring.html` | раздел «Мониторинг» в `docs/inventory.md` |
+| `/crypto.html` | `docs/portal/crypto.md` |
+| `/journal.html` | `docs/portal/journal.md` |
 
 Новая страница = строка в `PAGES` + `PR-…` в `docs/recon/registry.md` + строка
 в `docs/portal-map.md` в том же PR.
