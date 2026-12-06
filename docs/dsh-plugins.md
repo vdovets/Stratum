@@ -558,6 +558,18 @@ service worker в Safari снимается там же; записи `stratum-p
 | [swarmclawai/andrej-karpathy-skills](https://github.com/swarmclawai/andrej-karpathy-skills) | инженерные правила в markdown, без привязки к агенту | можно взять как текст для своих правил |
 | awesome-списки: [Composio](https://github.com/ComposioHQ/awesome-claude-skills), [karanb192](https://github.com/karanb192/awesome-claude-skills), [zhuyansen](https://github.com/zhuyansen/awesome-claude-code-skills-collections) | каталоги на сотни записей | источник для поиска, не для установки пакетом |
 
+Ещё три набора, вокруг которых больше всего шума (проверены 06.12):
+
+- [github/spec-kit](https://github.com/github/spec-kit) — spec-driven development:
+  спецификация → план → задачи. Идея «сначала спека» близка нашему «сначала картина,
+  потом правки», но это CLI-набор со скриптами — только идеи.
+- [bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/bmad-method) —
+  агентный фреймворк планирования (AiDD): роли-агенты, шаблоны, цикл. Тяжёлый,
+  ставится в проект скриптами; для нашего репозитория избыточен.
+- [davila7/claude-code-templates](https://github.com/davila7/claude-code-templates) —
+  каталог ~2000 компонентов (agents, commands, skills, hooks, MCP). Хорош как
+  источник, ставить целиком не нужно.
+
 Осторожно с числами: «335 000 звёзд у скиллов Matt Pocock» из ролика — это звёзды
 чужого репозитория, приписанные агрегатором (та же ошибка, что в нашем
 `docs/dsh-plugins.md` уже отмечена). Ориентир — содержимое `SKILL.md` и дата
