@@ -5,6 +5,7 @@
 - План: [2026-12-06-dsh-7-mcp-plan.md](2026-12-06-dsh-7-mcp-plan.md) (в ветке `feat/stratum-mcp-7` — §12–13)
 - Сводка сессии и долги: [2026-12-07-perplexity-session-recap.md](2026-12-07-perplexity-session-recap.md)
 - Ветка разработки: `feat/stratum-mcp-7`, PR #130 — сервер и DSH-бандл уже в коде
+- Уточнение 2026-12-07: модульная модель, «второе мнение» через Perplexity, портал, минимизация — **дополнение к PR #130**, не новый план; см. §12 recap.
 
 ## Промт
 
@@ -23,12 +24,15 @@
 Первым делом: bash scripts/preflight.sh. Затем проверь статус PR #130 (feat/stratum-mcp-7) и не дублируй работу: сервер stratum-mcp и DSH-бандл уже написаны и покрыты тестами. Если PR ещё открыт — согласуй с владельцем, кто его ведёт; не создавай второй сервер и вторую ветку.
 
 Текущая задача — не «написать с нуля», а принять и включить:
+0. Прочитай §12 recap (уточнение 2026-12-07): модульная модель, per-client allowlist, second-opinion, портал. Применяй это **в ветке PR #130**, второй сервер не создавай.
 1. Ревью PR #130 по правилам проекта; мерж (fix/feat — владелец) и деплой только после явного «да».
 2. Деплой stratum-mcp: стек в Portainer, NPM-хост mcp.offlinenet.io, TLS, секрет-файл токенов (scripts/tokens.mjs), health. Проверка: /healthz 200 без данных; без токена 401; чужой 403; лимит 429; аудит.
 3. Установить DSH-бандл infra/dsh-stratum-mcp через plugin_manager; проверить mcp__stratum__recent_signals и market_snapshot; откат — remove_bundle + рестарт.
 4. Создать Perplexity custom connector: URL, API key (токен perplexity), Streamable HTTP; проверить запрос «покажи свежие сигналы BTC» и строку аудита client=perplexity; записать шаги в docs/stratum-mcp.md.
 5. Research inbox v1: JSON v0, приём экспорта Comet (.md/.pdf) из /workspace/inbox, /inbox <url> для ссылок, поля summary_source/verified, тесты. raw_text из экспорта Perplexity не хранить.
 6. После приёмки — отдельная задача 1С-ERP MCP → DSH: выяснить транспорт/авторизацию/доступность, подключить как MCP-клиент.
+7. Модульная модель: ядро не знает про BTC; модуль `{id, tools, source, enabled}`; generic-инструменты; `MODULES=btc`; в токене — `allow` (Perplexity видит минимум, DSH — больше); отказ в аудит.
+8. Second-opinion: шаблон/команда готовит Markdown без секретов; владелец отправляет в Perplexity и возвращает экспорт; агент помечает `source: perplexity, verified: false` и сравнивает. Автоматической отправки нет.
 
 Границы (жёстко):
 - Только чтение через MCP. Никаких write/delete/run, shell, файлов, сессий DSH, Яндекс 360.
@@ -38,6 +42,7 @@
 - Сторонние плагины из обзоров не ставить; MCP SDK — только после аудита.
 - Деплой (стек, NPM, DNS, TLS) — только после «да»; бэкап и deploy-log.
 - Секреты — только в credential/секрет-файлы, не в чат и не в git.
+- **Меньше функционала — больше приватности/безопасности:** новые модули, инструменты и клиенты — только отдельным решением; per-client allowlist; write нет.
 
 Приёмка:
 - PR #130 влит; стек и NPM живы; /healthz 200; tools/list — ровно recent_signals и market_snapshot.
@@ -46,6 +51,7 @@
 - Perplexity-коннектор работает; аудит client=perplexity.
 - Экспорт Comet .md проходит путь файл → бот → /workspace/inbox → заметка (summary_source: perplexity, verified: false).
 - docs/recon: ST- и DM- строки, матрица; deploy-log; check-secrets зелёный.
+- Модульный реестр и `allow` проверены тестами; second-opinion-шаблон выдаёт Markdown без секретов.
 
 Долги, которые надо закрыть или явно отложить (полный список — в recap):
 - живой тест Perplexity → наш MCP (после деплоя);
