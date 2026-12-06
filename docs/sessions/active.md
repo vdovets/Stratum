@@ -7,7 +7,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Доработка Бота — триплекс (вопросы, подтверждения, файлы, уведомления) | `feat/tgbridge-files-1` (этап 2) | `.worktrees/files-1` | #129, #142 влиты; ТЗ #139 | в работе | 2026-12-07 |
-| Perplexity MCP — мост Stratum | `feat/stratum-mcp-7` | `.agents/worktrees/stratum-mcp-7` | #130 | в работе | 2026-12-07 |
+| Perplexity MCP — мост Stratum | `feat/stratum-mcp-7` | `.agents/worktrees/stratum-mcp-7` | #130 | ждёт ревью и «да» на деплой | 2026-12-07 |
 
 ## Как заполнять
 
