@@ -32,7 +32,7 @@ research-заметки (`search_research`, `get_research`, v1) и наши docs
 | Инструмент | Вход | Выход |
 |---|---|---|
 | `recent_signals` | `{limit?: 1..50}` (по умолчанию 20) | `{items:[{id, ts, source, text, tags}], count, generated_at}` |
-| `market_snapshot` | `{}` | `{price:{last, change24hPct, high24h, low24h}, funding:{annualizedPct, basisPct}, oi:{usd, change24hPct}, dominance:{btcPct}, updated_at, sources}` |
+| `market_snapshot` | `{market?: "btc"}` | `{price:{last, change24hPct, high24h, low24h}, funding:{annualizedPct, basisPct}, oi:{usd, change24hPct}, dominance:{btcPct}, updated_at, sources}` |
 
 Правила: неизвестный инструмент → JSON-RPC `-32602`; ошибка источника → результат
 с `isError: true` и короткой причиной (без стектрейсов и путей); ответ обрезается
@@ -46,16 +46,28 @@ Perplexity и сценариях — [docs/stratum-mcp.md](../../docs/stratum-mc
 `stratum-journal`): она подсказывает модели, *когда* звать наши инструменты.
 Рабочий путь для одного владельца — вариант Б (Add MCP connector + API key).
 
+## Модули и доступ клиентов
+
+- **Ядро** (протокол, auth, аудит, лимит) про рынки не знает: инструменты объявляет
+  модуль `{id, version, tools, source}`; BTC-дашборд — первый модуль (`src/modules/btc.js`).
+- Включение — env `MODULES=btc`; неизвестный или пустой список роняет старт, а не тихо
+  отдаёт пустой набор.
+- В записи токена — `allow`: `"*"`, имя инструмента, id модуля или `btc.*`.
+  Perplexity можно ограничить одним `recent_signals`, DSH — `*`. Запрещённый вызов
+  выглядит для клиента как «неизвестный инструмент», в аудите — `not_allowed`.
+- Новый модуль — отдельным решением, не «заодно».
+
 ## Авторизация и токены
 
 - `Authorization: Bearer <token>`, отдельный токен на клиента (`perplexity`, `dsh`).
 - В `tokens.json` только sha256-хеши; сравнение — `timingSafeEqual` по всем клиентам.
+- В записи клиента — `allow` (инструменты, модули, `btc.*`); строка вместо объекта = полный доступ.
 - Нет токена → 401, чужой → 403, лимит → 429, тело больше `MAX_REQUEST_BYTES` → 413.
 - Выдача и отзыв:
 
 ```bash
-node infra/stratum-mcp/scripts/tokens.mjs issue perplexity
-node infra/stratum-mcp/scripts/tokens.mjs issue dsh
+node infra/stratum-mcp/scripts/tokens.mjs issue perplexity --allow recent_signals
+node infra/stratum-mcp/scripts/tokens.mjs issue dsh --allow "*"
 node infra/stratum-mcp/scripts/tokens.mjs revoke perplexity
 node infra/stratum-mcp/scripts/tokens.mjs list
 ```
@@ -81,6 +93,7 @@ node infra/stratum-mcp/scripts/tokens.mjs list
 | `AUDIT_FILE` | `/data/audit.jsonl` | журнал вызовов |
 | `RATE_LIMIT` / `RATE_WINDOW_MS` | `60` / `60000` | лимит на клиента |
 | `MAX_RESPONSE_BYTES` | `262144` | потолок ответа инструмента |
+| `MODULES` | `btc` | включённые модули, через запятую |
 | `SOURCE_TIMEOUT_MS` / `SOURCE_CACHE_MS` | `5000` / `10000` | таймаут и кэш источника |
 
 ## Развёртывание (после «да» владельца)
@@ -97,7 +110,7 @@ node infra/stratum-mcp/scripts/tokens.mjs list
 ## Проверки
 
 ```bash
-cd infra/stratum-mcp && node --test          # 40 тестов, сеть не нужна
+cd infra/stratum-mcp && node --test          # 48 тестов, сеть не нужна
 curl -s https://mcp.offlinenet.io/healthz    # {"ok":true,...} без данных
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://mcp.offlinenet.io/mcp   # 401
 curl -s -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \

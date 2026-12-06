@@ -40,13 +40,19 @@ function newToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
 
-const [command, client] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const [command, client] = argv;
+const allowIndex = argv.indexOf('--allow');
+const allow = allowIndex >= 0 && argv[allowIndex + 1] ? argv[allowIndex + 1].split(',').map((s) => s.trim()).filter(Boolean) : ['*'];
 
 if (command === 'list') {
   const clients = load();
   const names = Object.keys(clients);
   if (names.length === 0) console.log(`клиентов нет: ${file}`);
-  else console.log(`клиенты (${file}):\n${names.map((name) => `  ${name}  sha256:${clients[name].slice(0, 8)}…`).join('\n')}`);
+  else console.log(`клиенты (${file}):\n${names.map((name) => {
+    const record = typeof clients[name] === 'string' ? { hash: clients[name], allow: ['*'] } : clients[name];
+    return `  ${name}  sha256:${record.hash.slice(0, 8)}…  allow: ${(record.allow ?? ['*']).join(',')}`;
+  }).join('\n')}`);
   process.exit(0);
 }
 
@@ -73,13 +79,13 @@ if (command === 'issue') {
   }
   const token = newToken();
   const clients = load();
-  clients[client] = sha256(token);
+  clients[client] = { hash: sha256(token), allow };
   save(clients);
   const tokenFile = path.join(dir, `${client}.token`);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   fs.writeFileSync(tokenFile, `${token}\n`, { mode: 0o600 });
   fs.chmodSync(tokenFile, 0o600);
-  console.log(`токен клиента "${client}" выдан: sha256:${clients[client].slice(0, 8)}…`);
+  console.log(`токен клиента "${client}" выдан: sha256:${clients[client].hash.slice(0, 8)}…, allow: ${allow.join(',')}`);
   console.log(`плейнтекст: ${tokenFile} (600) — вставьте в коннектор и удалите файл`);
   console.log(`клиенты: ${Object.keys(clients).join(', ')}`);
   process.exit(0);

@@ -1,24 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRegistry } from '../src/modules/index.js';
 import { createRpcHandler } from '../src/mcp.js';
 import { UpstreamError } from '../src/sources/btc-dashboard.js';
 
-function setup({ signals, snapshot, maxResponseBytes } = {}) {
-  const audits = [];
-  const source = {
-    signals: async (args) => (signals ?? { items: [], count: 0, generated_at: null })(args),
-    snapshot: async () => (snapshot ?? { price: { last: 1 } })(),
-  };
-  const audit = { write: async (entry) => audits.push(entry) };
-  const rpc = createRpcHandler({ source, audit, maxResponseBytes, now: () => 0 });
-  return { rpc, audits };
-}
-
-const okSignals = () => ({
-  items: [{ id: 'a', ts: '2026-12-06T03:00:00.000Z', source: '@club', text: 'BTC long', tags: [] }],
+const okSignals = ({ limit } = {}) => ({
+  items: [{ id: 'a', ts: '2026-12-06T03:00:00.000Z', source: '@club', text: 'BTC long', tags: [] }].slice(0, limit ?? 1),
   count: 1,
   generated_at: '2026-12-06T03:00:00.000Z',
 });
+
+function setup({ signals, snapshot, maxResponseBytes, modules = ['btc'] } = {}) {
+  const audits = [];
+  const source = {
+    signals: async (args) => (signals ? signals(args) : okSignals(args)),
+    snapshot: async () => (snapshot ? snapshot() : { price: { last: 58_000 }, updated_at: null, sources: [] }),
+  };
+  const registry = createRegistry({ modules, btcDashboard: source });
+  const audit = { write: async (entry) => audits.push(entry) };
+  const rpc = createRpcHandler({ registry, audit, maxResponseBytes, now: () => 0 });
+  return { rpc, audits, registry };
+}
 
 test('initialize: версия протокола, tools, instructions', async () => {
   const { rpc } = setup();
@@ -29,42 +31,67 @@ test('initialize: версия протокола, tools, instructions', async (
   assert.ok(reply.result.instructions.length > 0);
 });
 
-test('tools/list: ровно два read-only инструмента', async () => {
+test('tools/list: ровно два инструмента модуля btc', async () => {
   const { rpc } = setup();
   const reply = await rpc.handle({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { client: 'dsh' });
   assert.deepEqual(reply.result.tools.map((tool) => tool.name).sort(), ['market_snapshot', 'recent_signals']);
   for (const tool of reply.result.tools) assert.equal(tool.inputSchema.type, 'object');
 });
 
-test('tools/call recent_signals: данные в text, аудит с хешем аргументов', async () => {
-  const { rpc, audits } = setup({ signals: okSignals });
+test('allow: клиент видит только разрешённые инструменты', async () => {
+  const { rpc } = setup();
+  const narrow = await rpc.handle({ jsonrpc: '2.0', id: 3, method: 'tools/list' }, { client: 'perplexity', allow: ['recent_signals'] });
+  assert.deepEqual(narrow.result.tools.map((tool) => tool.name), ['recent_signals']);
+
+  const byModule = await rpc.handle({ jsonrpc: '2.0', id: 4, method: 'tools/list' }, { client: 'dsh', allow: ['btc'] });
+  assert.equal(byModule.result.tools.length, 2);
+});
+
+test('allow: запрещённый вызов — как неизвестный инструмент + not_allowed в аудите', async () => {
+  const { rpc, audits } = setup();
   const reply = await rpc.handle(
-    { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'recent_signals', arguments: { limit: 1 } } },
-    { client: 'perplexity' },
+    { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'market_snapshot', arguments: {} } },
+    { client: 'perplexity', allow: ['recent_signals'] },
+  );
+  assert.equal(reply.error.code, -32602);
+  assert.equal(reply.error.message, 'неизвестный инструмент: market_snapshot');
+  assert.equal(audits[0].status, 'not_allowed');
+});
+
+test('tools/call recent_signals: данные в text, аудит с хешем аргументов', async () => {
+  const { rpc, audits } = setup();
+  const reply = await rpc.handle(
+    { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'recent_signals', arguments: { limit: 1 } } },
+    { client: 'dsh' },
   );
   assert.equal(reply.result.isError, false);
-  const payload = JSON.parse(reply.result.content[0].text);
-  assert.equal(payload.count, 1);
-  assert.equal(audits.length, 1);
-  assert.equal(audits[0].client, 'perplexity');
+  assert.equal(JSON.parse(reply.result.content[0].text).count, 1);
+  assert.equal(audits[0].client, 'dsh');
   assert.equal(audits[0].tool, 'recent_signals');
   assert.match(audits[0].args_hash, /^[a-f0-9]{16}$/);
   assert.equal(audits[0].status, 'ok');
 });
 
-test('tools/call market_snapshot: проходит без аргументов', async () => {
-  const { rpc } = setup({ snapshot: () => ({ price: { last: 58_000 }, updated_at: null, sources: [] }) });
-  const reply = await rpc.handle(
-    { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'market_snapshot' } },
+test('market_snapshot: market=btc работает, другой рынок — -32602', async () => {
+  const { rpc } = setup();
+  const ok = await rpc.handle(
+    { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'market_snapshot', arguments: { market: 'btc' } } },
     { client: 'dsh' },
   );
-  assert.equal(JSON.parse(reply.result.content[0].text).price.last, 58_000);
+  assert.equal(JSON.parse(ok.result.content[0].text).price.last, 58_000);
+
+  const bad = await rpc.handle(
+    { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'market_snapshot', arguments: { market: 'eth' } } },
+    { client: 'dsh' },
+  );
+  assert.equal(bad.error.code, -32602);
+  assert.match(bad.error.message, /market=btc/);
 });
 
-test('неизвестный инструмент — ошибка -32602 и отметка в аудите', async () => {
+test('неизвестный инструмент — ошибка и unknown_tool в аудите', async () => {
   const { rpc, audits } = setup();
   const reply = await rpc.handle(
-    { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'drop_all', arguments: {} } },
+    { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'drop_all', arguments: {} } },
     { client: 'dsh' },
   );
   assert.equal(reply.error.code, -32602);
@@ -72,14 +99,23 @@ test('неизвестный инструмент — ошибка -32602 и о�
 });
 
 test('limit вне 1..50 — ошибка -32602', async () => {
-  const { rpc } = setup({ signals: okSignals });
+  const { rpc } = setup();
   for (const limit of [0, 51, -5, 2.5, '10']) {
     const reply = await rpc.handle(
-      { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'recent_signals', arguments: { limit } } },
+      { jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'recent_signals', arguments: { limit } } },
       { client: 'dsh' },
     );
     assert.equal(reply.error.code, -32602, `limit=${limit}`);
   }
+});
+
+test('аргументы не объект — ошибка -32602', async () => {
+  const { rpc } = setup();
+  const reply = await rpc.handle(
+    { jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'recent_signals', arguments: [1] } },
+    { client: 'dsh' },
+  );
+  assert.equal(reply.error.code, -32602);
 });
 
 test('ошибка источника → isError без стектрейсов', async () => {
@@ -89,7 +125,7 @@ test('ошибка источника → isError без стектрейсов'
     },
   });
   const reply = await rpc.handle(
-    { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'recent_signals', arguments: {} } },
+    { jsonrpc: '2.0', id: 12, method: 'tools/call', params: { name: 'recent_signals', arguments: {} } },
     { client: 'dsh' },
   );
   assert.equal(reply.result.isError, true);
@@ -105,7 +141,7 @@ test('неожиданная ошибка не раскрывает детали
     },
   });
   const reply = await rpc.handle(
-    { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'recent_signals', arguments: {} } },
+    { jsonrpc: '2.0', id: 13, method: 'tools/call', params: { name: 'recent_signals', arguments: {} } },
     { client: 'dsh' },
   );
   assert.equal(reply.result.content[0].text, 'Ошибка источника: внутренняя ошибка сервиса');
@@ -119,7 +155,7 @@ test('ответ обрезается по лимиту байт', async () => {
   };
   const { rpc } = setup({ signals: () => big, maxResponseBytes: 2048 });
   const reply = await rpc.handle(
-    { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'recent_signals', arguments: {} } },
+    { jsonrpc: '2.0', id: 14, method: 'tools/call', params: { name: 'recent_signals', arguments: {} } },
     { client: 'dsh' },
   );
   const text = reply.result.content[0].text;
@@ -131,7 +167,7 @@ test('уведомления — без ответа; неизвестный м�
   const { rpc } = setup();
   assert.equal(await rpc.handle({ jsonrpc: '2.0', method: 'notifications/initialized' }, { client: 'dsh' }), null);
   assert.equal(await rpc.handle({ jsonrpc: '2.0', method: 'notifications/cancelled' }, { client: 'dsh' }), null);
-  const reply = await rpc.handle({ jsonrpc: '2.0', id: 11, method: 'sessions/kill' }, { client: 'dsh' });
+  const reply = await rpc.handle({ jsonrpc: '2.0', id: 15, method: 'sessions/kill' }, { client: 'dsh' });
   assert.equal(reply.error.code, -32601);
-  assert.equal((await rpc.handle({ jsonrpc: '2.0', id: 12, method: 'sampling/createMessage' }, { client: 'dsh' })).error.code, -32601);
+  assert.equal((await rpc.handle({ jsonrpc: '2.0', id: 16, method: 'sampling/createMessage' }, { client: 'dsh' })).error.code, -32601);
 });

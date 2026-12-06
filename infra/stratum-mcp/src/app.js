@@ -109,7 +109,7 @@ export function createApp({
     const messages = batch ? payload : [payload];
     const replies = [];
     for (const message of messages) {
-      const reply = await rpc.handle(message, { client: auth.client });
+      const reply = await rpc.handle(message, { client: auth.client, allow: auth.allow });
       if (reply) replies.push(reply);
     }
     if (replies.length === 0) {

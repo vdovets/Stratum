@@ -25,5 +25,8 @@ export const config = {
   maxRequestBytes: num('MAX_REQUEST_BYTES', 64 * 1024, { min: 1024 }),
   sourceTimeoutMs: num('SOURCE_TIMEOUT_MS', 5000, { min: 500 }),
   sourceCacheMs: num('SOURCE_CACHE_MS', 10_000, { min: 0 }),
-  maxSignals: num('MAX_SIGNALS', 50, { min: 1, max: 500 }),
+  modules: String(env.MODULES ?? 'btc')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean),
 };

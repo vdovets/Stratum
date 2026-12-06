@@ -197,3 +197,21 @@ Config-only бандл `infra/dsh-stratum-mcp/` (без Host/Client кода):
 - Следующее: деплой стека `stratum-mcp` и NPM-маршрут — только после «да» владельца; затем
   бандл DSH (`infra/dsh-stratum-mcp/`) и коннектор Perplexity.
 - 2026-12-06: бандл DSH готов в коде (config-only, credential-ссылка, 5 тестов) — установка ждёт деплоя.
+
+## 14. Уточнение 2026-12-07: модули, allow, второе мнение
+
+Источник: [recap §12](2026-12-07-perplexity-session-recap.md) и [стартовый промт v2](2026-12-07-dsh-7-mcp-start-v2.md).
+Применяется **в этой же ветке** (`feat/stratum-mcp-7`, PR #130), второй сервер не создаётся.
+
+| Пункт | Состояние |
+|---|---|
+| Модульная модель: ядро не знает про BTC, модуль `{id, version, tools, source}`, env `MODULES` | сделано; 48 тестов, `docs/stratum-mcp.md` §6 |
+| Per-client `allow` в записи токена; отказ — `not_allowed` в аудите | сделано; `scripts/tokens.mjs issue <client> --allow ...` |
+| Generic-инструмент: `market_snapshot` с опциональным `market` | сделано (сейчас `btc`) |
+| Second-opinion: Markdown без секретов, отправляет владелец | `scripts/second-opinion.mjs`, 4 теста, §7 |
+| Страница портала | после деплоя, отдельный PR (`PR-` в реестре) |
+| DNS `mcp.offlinenet.io` → 82.23.177.216 | готово (recap §12.5); TLS/NPM/стек — P0 |
+
+Долги (P0/P1/P2) — в [recap §8](2026-12-07-perplexity-session-recap.md): P0 — деплой, бандл,
+коннектор; P1 — правило ссылок в `AGENTS.md`, Share Sheet, research inbox v1, 1С-MCP, аудит
+плагинов; P2 — портал, тесты allowlist, нагрузка, ротация, бэкап, стоимость, UI аудита.

@@ -104,7 +104,28 @@ cd infra/stratum-mcp && node --test        # 40 тестов
 `plugin_manager install_bundle /srv/stratum/volume/infra/dsh-stratum-mcp`; откат —
 `plugin_manager remove_bundle @stratum/dsh-stratum-mcp` и перезапуск DSH.
 
-## 6. Откат
+## 6. Модули и per-client allow
+
+Ядро (`src/mcp.js`) не знает про BTC: инструменты объявляет модуль `{id, version, tools, source}`.
+Сейчас один модуль — `src/modules/btc.js`; включается env `MODULES=btc`, неизвестный или пустой
+список роняет старт. В записи токена — `allow`: `"*"`, имя инструмента, id модуля или `btc.*`;
+Perplexity ограничиваем минимумом (`recent_signals`), DSH получает `"*"`. Запрещённый вызов
+для клиента выглядит как «неизвестный инструмент», в аудите пишется `not_allowed`.
+
+`market_snapshot` принимает опциональный `market` (сейчас только `btc`) — это generic-capability,
+а не хардкод биржи: следующий рынок/модуль добавляется отдельным решением.
+
+## 7. Второе мнение (Perplexity как ревьюер)
+
+`scripts/second-opinion.mjs` готовит Markdown для Perplexity без секретов: контекст, вопрос,
+ограничения, что проверить, формат ответа. Секреты вычищаются по шаблонам (ключи, заголовки,
+kv-пары) с пометкой «вычищено N». Отправку делает владелец; ответ возвращается экспортом в
+`/workspace/inbox`, агент помечает `source: perplexity`, `verified: false` и сравнивает.
+Автоматической отправки нет.
+
+Проверка: `node --test scripts/second-opinion.test.mjs` — 4 теста.
+
+## 8. Откат
 
 Portainer → Stacks → `stratum-mcp` → Remove; NPM-хост и Kuma-монитор — следом.
 Код откатывается веткой `feat/stratum-mcp-7` (не влита). Токены — `scripts/tokens.mjs revoke`.
