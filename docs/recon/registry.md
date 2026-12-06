@@ -164,7 +164,7 @@
 | DC-17 | `portal/models.md` | страница моделей | ✅ |
 | DC-18 | `repositories.md` | реестр репозиториев | ✅ 2026-12-06 |
 | DC-19 | `push.md` | уведомления агента на телефон (push) | ✅ включён 06.12, `@stratum/push` 0.1.0 |
-| DC-20 | `skills.md` | скиллы проекта (`.agents/skills`) | ✅ 4 скилла, провайдер `skill-filesystem` включён 06.12 |
+| DC-20 | `skills.md` | скиллы проекта (`.agents/skills`) | ✅ 6 скиллов, провайдер `skill-filesystem` включён 06.12 |
 
 ## Внешние сервисы
 

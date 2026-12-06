@@ -329,7 +329,7 @@
   `preflight`, `plugin-audit`, `recon`, `deploy-check`. Формат — `SKILL.md` с
   `name`/`description`; корни `.dsh/skills` (100) и `.agents/skills` (200).
   Документ — `docs/skills.md`, строка `DC-20` в реестре.
-- [ ] **Наборы скиллов из мира Claude.** Из обзора 06.12 взять как текст, не
+- [x] **Наборы скиллов из мира Claude — перенесены 06.12.** Из обзора 06.12 взять как текст, не
   пакетом: `/code-review` (Matt Pocock, два прохода — правила проекта и задача)
   и `web-design-guidelines` (Vercel) для страниц портала. Обзор —
   `docs/dsh-plugins.md` § «Наборы скиллов».
