@@ -154,6 +154,7 @@
 | DC-16 | `portal/dsh.md` | страница DSH | ✅ |
 | DC-17 | `portal/models.md` | страница моделей | ✅ |
 | DC-18 | `repositories.md` | реестр репозиториев | ✅ 2026-12-06 |
+| DC-19 | `push.md` | уведомления агента на телефон (push) | ✅ включён 06.12, `@stratum/push` 0.1.0 |
 
 ## Внешние сервисы
 
@@ -185,6 +186,7 @@
 | PL-10 | `@stratum/pwa-brand` | 0.1.0 | манифест «Стратум», иконки 192/512/maskable, apple-touch-icon, метка домашнего экрана | ✅ установлен 06.12, владелец проверил на iPhone |
 | PL-11 | `@stratum/control` | 0.4.1 | панель «Диспетчерская», бюджеты, страж секретов, вопрос перед git reset/force/clean, суточный аудит | ✅ установлен, `link:/workspace/infra/dsh-control` |
 | PL-12 | `@stratum/approval-telegram` | 0.2.0 | подтверждения DSH из Telegram | ✅ установлен, `link:/workspace/infra/approvals-plugin` |
+| PL-13 | `@stratum/push` | 0.1.0 | push на телефон без Telegram: `/sw.js`, VAPID, подписки, экран «Уведомления» | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
 
 ## Рецепты (/ask)
 

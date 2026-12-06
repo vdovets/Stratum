@@ -316,6 +316,8 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/control` | `@stratum/control` → `link:/workspace/infra/dsh-control` | **установлен и активен**; слот `conversation.approval.detail` с `priority: -1` (PR #70), тест — `infra/dsh-control/test/slot-priority.test.mjs` |
 | `@stratum/approval-explain` | — | **не установлен**: первый вариант разбора подтверждений, остался в ветке `feat/approval-explain`; его функции вошли в `@stratum/control`. В профиль не возвращаем, чтобы не было двух регистраций одного слота |
 | `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен, отвечает на подтверждения из Telegram (`docs/approvals.md`) |
+| `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 06.12, иконка и имя «Стратум» на iPhone |
+| `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
 
 Проверка профиля: `cat /root/.dsh/profiles/web/package.json` → `dependencies` и
 `dsh.profile.bundles`. Если в таблице выше и в профиле расхождение — правим таблицу,
@@ -462,3 +464,30 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 `infra/dsh-pwa/docs/DETAIL.md`, вход с телефона — `docs/pwa-ios.md`.
 
 Откат: `plugin_manager remove_bundle @stratum/pwa-brand`; иконку на домашнем экране удалить и добавить заново.
+
+## Готово 2026-12-06: push в агенте (`@stratum/push`)
+
+| Пакет | Версия | Вердикт | Что проверили |
+|---|---|---|---|
+| `@stratum/push` | 0.1.0 | ✅ наш код, без сторонних зависимостей | только `node:crypto`, `node:fs`, `node:path`; нет `child_process`, нет `eval`/`new Function`, нет обфускации; **единственная сеть** — исходящий POST на адрес подписки, который владелец сам включил кнопкой на своём устройстве; читает credential-хранилище DSH (`stratum-push/*`), файлов в репозиторий не пишет |
+
+Зачем: уведомления на телефон **без Telegram** (в РФ мессенджер блокирован).
+Штатный DSH не отдаёт `/sw.js`, а на iOS push без service worker невозможен;
+поэтому плагин регистрирует точный маршрут `/sw.js` (scope `/`), выдаёт VAPID-ключ,
+хранит подписки и отправляет Web Push сам — RFC 8291 (`aes128gcm`) и RFC 8292
+(VAPID) на `node:crypto`, без пакета `web-push`: по правилу «плагины не ставим без
+отбора» своё шифрование дешевле чужой зависимости, а корректность держится
+вектором RFC 8291 Appendix A в тестах.
+
+Где видно: Настройки → **Уведомления** (кнопки «Включить», «Проверить», «Отключить»);
+`curl https://agents.offlinenet.io/sw.js` → `200 text/javascript`;
+`curl https://agents.offlinenet.io/push/vapid` → публичный ключ;
+`/push/status` без токена — `403`. Токен подписки вставляется в `index.html`
+(страница за cookie-гейтом), поэтому подписаться извне нельзя.
+
+Проверка: `cd infra/dsh-push && npm test` — 32 теста; в CI — шаг «Тесты push-канала».
+Подробно: `infra/dsh-push/README.md`, `infra/dsh-push/docs/DETAIL.md`, `docs/push.md`.
+
+Откат: `plugin_manager remove_bundle @stratum/push` — маршруты и экран исчезают,
+service worker в Safari снимается там же; записи `stratum-push/*` в credential-хранилище
+остаются и больше не используются.
