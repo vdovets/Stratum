@@ -83,6 +83,8 @@
 
 - [x] Gemini: провайдер и ключ на сервере (`gemini-2.5-flash`, `gemini-2.5-pro`)
 - [x] Perplexity — **задача снята** владельцем 2026-12-05: веб-MCP с сервера не работает (Cloudflare), отдельный API-ключ не берём.
+- [ ] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
+  токен `perplexity` — в работе с 2026-12-06, [stratum-mcp.md](stratum-mcp.md), PR #130.
 - [x] Проверить набор скиллов в headless-профиле (наследует `dsh-base`)
 
 ## Журнал v2 и счётчик (2026-12-02)
