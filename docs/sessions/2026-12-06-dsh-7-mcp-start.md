@@ -1,117 +1,95 @@
-# Развитие DSH 7 — MCP-мост: стартовый промт
+# Развитие DSH 7 — MCP-мост: стартовый промт (v2)
 
-- Дата: 2026-12-06
-- Назначение: одним сообщением запустить новую сессию
-- План и ТЗ: [2026-12-06-dsh-7-mcp-plan.md](2026-12-06-dsh-7-mcp-plan.md)
-- Вставь владельцу в новую сессию: текст из блока «Промт» ниже
+- Дата: 2026-12-07
+- Назначение: одним сообщением запустить новую сессию, **не начиная с нуля**
+- План: [2026-12-06-dsh-7-mcp-plan.md](2026-12-06-dsh-7-mcp-plan.md) (в ветке `feat/stratum-mcp-7` — §12–13)
+- Сводка сессии и долги: [2026-12-07-perplexity-session-recap.md](2026-12-07-perplexity-session-recap.md)
+- Ветка разработки: `feat/stratum-mcp-7`, PR #130 — сервер и DSH-бандл уже в коде
 
 ## Промт
 
 ```text
-Ты — агент DSH в рабочем пространстве /workspace. Новая сессия «Развитие DSH 7 — MCP-мост».
+Ты — агент DSH в рабочем пространстве /workspace. Новая сессия «Развитие DSH 7 — MCP-мост» (продолжение).
 
-Сначала прочитай (в этом порядке):
+Сначала прочитай:
 1. AGENTS.md
-2. docs/sessions/2026-12-06-dsh-7-mcp-plan.md — это ТЗ, следуй ему
-3. docs/control-and-safety.md — подтверждения, аудит, страж
-4. docs/dsh-web.md — области, сессии, вход
-5. docs/telegram-bridge.md — бот, документы, привязки
-6. docs/pwa-ios.md и docs/push.md — телефон и push
-7. projects/crypto/docs/research-inbox.md и docs/backlog.md (строка про Comet/Perplexity)
-8. docs/recon/registry.md и docs/recon/matrix.md — новый объект получает номер
+2. docs/sessions/2026-12-07-perplexity-session-recap.md — что уже сделано, что отброшено и долги
+3. docs/sessions/2026-12-06-dsh-7-mcp-plan.md — ТЗ; в ветке feat/stratum-mcp-7 есть §12–13 с решениями
+4. docs/stratum-mcp.md — устройство сервера, проверки и откат (в ветке)
+5. docs/control-and-safety.md — подтверждения, аудит, страж
+6. docs/dsh-web.md, docs/telegram-bridge.md, docs/pwa-ios.md, docs/push.md
+7. docs/recon/registry.md и docs/recon/matrix.md
 
-Первым делом: bash scripts/preflight.sh. Затем создай ветку docs|feat/stratum-mcp-7 и дерево .worktrees/stratum-mcp-7; /workspace не трогай, main не пушь.
+Первым делом: bash scripts/preflight.sh. Затем проверь статус PR #130 (feat/stratum-mcp-7) и не дублируй работу: сервер stratum-mcp и DSH-бандл уже написаны и покрыты тестами. Если PR ещё открыт — согласуй с владельцем, кто его ведёт; не создавай второй сервер и вторую ветку.
 
-Задача: сделать read-only MCP-сервер stratum-mcp и подключить его к Perplexity/Comet (custom connector) и к DSH (mcp-client). Плюс — research inbox: экспорт Comet (.md/.pdf) и ссылки из Telegram попадают в журнал с пометкой источника и проверки.
-
-Что именно сделать (v0):
-1. Сервис stratum-mcp: Node 24, streamable-http POST /mcp, GET /healthz, отдельный стек в Portainer, HTTPS за NPM.
-2. Инструменты ровно два: recent_signals({limit?}) и market_snapshot({}). Источник — BTC-дашборд (GET /api/signals, GET /api/dashboard). Write-инструментов нет.
-3. Авторизация: Authorization: Bearer <token>, отдельный токен на клиента (perplexity, dsh), в конфиге только хеши, сравнение постоянное по времени. 401 без токена, 403 чужой, 429 после лимита.
-4. Аудит JSONL: {ts, client, tool, args_hash, duration_ms, status}; без содержимого заметок. Rate limit 60/мин на клиента.
-5. DSH-бандл: config-only infra/dsh-stratum-mcp/, serverName stratum, transport streamable-http, url https://mcp.offlinenet.io/mcp, Authorization через credential/expandTemplates, failOnStartupError true, toolCallTimeoutMs 30000. Установка через plugin_manager, по одному, с фиксацией версии. Проверка: mcp__stratum__recent_signals.
-6. Perplexity: Settings → Connectors → Add custom connector, имя stratum, URL, API key (токен perplexity), транспорт Streamable HTTP. Проверка: в Comet запрос «покажи свежие сигналы BTC» → в аудите вызов recent_signals от perplexity.
-7. Research inbox: бот уже сохраняет документы в /workspace/inbox; агент читает экспорт Comet, вытаскивает source_url/summary/claims/теги, пишет заметку с summary_source: perplexity, verified: false. Для ссылок: /inbox <url> (если решим делать в этой сессии) — сервер сам забирает публичный текст/субтитры, summary_source: stratum. raw_text из экспорта Perplexity не хранить; raw_text только для наших загрузок, 12 месяцев.
-8. Документация: эта пара файлов, docs/dsh-plugins.md (если появится бандл), строка ST- в реестре, матрица recon, deploy-log. Проверить scripts/check-secrets.sh.
+Текущая задача — не «написать с нуля», а принять и включить:
+1. Ревью PR #130 по правилам проекта; мерж (fix/feat — владелец) и деплой только после явного «да».
+2. Деплой stratum-mcp: стек в Portainer, NPM-хост mcp.offlinenet.io, TLS, секрет-файл токенов (scripts/tokens.mjs), health. Проверка: /healthz 200 без данных; без токена 401; чужой 403; лимит 429; аудит.
+3. Установить DSH-бандл infra/dsh-stratum-mcp через plugin_manager; проверить mcp__stratum__recent_signals и market_snapshot; откат — remove_bundle + рестарт.
+4. Создать Perplexity custom connector: URL, API key (токен perplexity), Streamable HTTP; проверить запрос «покажи свежие сигналы BTC» и строку аудита client=perplexity; записать шаги в docs/stratum-mcp.md.
+5. Research inbox v1: JSON v0, приём экспорта Comet (.md/.pdf) из /workspace/inbox, /inbox <url> для ссылок, поля summary_source/verified, тесты. raw_text из экспорта Perplexity не хранить.
+6. После приёмки — отдельная задача 1С-ERP MCP → DSH: выяснить транспорт/авторизацию/доступность, подключить как MCP-клиент.
 
 Границы (жёстко):
-- Только чтение. Никаких write/delete/run инструментов, никакого shell/файлов/сессий DSH/Яндекс 360 через MCP.
-- Perplexity не получает: raw_text, внутренние docs, сессии, секреты. Только зелёные данные (публичные сигналы/снимок); research-заметки — только после отдельного «да» владельца.
+- Только чтение через MCP. Никаких write/delete/run, shell, файлов, сессий DSH, Яндекс 360.
+- Perplexity не получает raw_text, внутренние docs, сессии, секреты. Только зелёные данные; research-заметки — после отдельного «да».
 - Share-ссылки Perplexity с сервера не читать: Cloudflare 403, обход запрещён.
-- Comet не автоматизировать (CDP/Playwright), DSH не делать MCP-сервером.
-- Сторонние плагины из обзоров не ставить; если понадобится MCP SDK — аудит по нашему порядку.
-- Деплой (стек, NPM-маршрут, DNS, TLS) — только после явного «да» владельца; бэкап и deploy-log.
+- Comet не автоматизировать (CDP/Playwright); DSH не делать MCP-сервером.
+- Сторонние плагины из обзоров не ставить; MCP SDK — только после аудита.
+- Деплой (стек, NPM, DNS, TLS) — только после «да»; бэкап и deploy-log.
 - Секреты — только в credential/секрет-файлы, не в чат и не в git.
 
 Приёмка:
-- curl /healthz → 200 без данных; tools/list → ровно recent_signals и market_snapshot; tools/call работает.
-- Без токена 401, чужой 403, после лимита 429.
-- DSH видит mcp__stratum__recent_signals и получает данные.
-- Perplexity-коннектор работает, аудит пишет client perplexity.
-- Экспорт Comet .md проходит путь файл → бот → /workspace/inbox → заметка с summary_source: perplexity, verified: false.
-- docs/recon: строка ST-, матрица, deploy-log; check-secrets зелёный.
+- PR #130 влит; стек и NPM живы; /healthz 200; tools/list — ровно recent_signals и market_snapshot.
+- Без токена 401, чужой 403, лимит 429; аудит пишет client/tool без содержимого.
+- DSH видит оба инструмента и получает данные.
+- Perplexity-коннектор работает; аудит client=perplexity.
+- Экспорт Comet .md проходит путь файл → бот → /workspace/inbox → заметка (summary_source: perplexity, verified: false).
+- docs/recon: ST- и DM- строки, матрица; deploy-log; check-secrets зелёный.
 
-Открытые вопросы — спроси владельца до кода:
-- домен mcp.offlinenet.io или путь на существующем;
-- хранилище research-заметок: Postgres сразу или JSON v0;
-- где хранить хеши токенов и как ротировать;
-- «старое задание с box»: research inbox (принято) или коннектор Box.com;
-- нужен ли search_docs (только DSH) вообще.
+Долги, которые надо закрыть или явно отложить (полный список — в recap):
+- живой тест Perplexity → наш MCP (после деплоя);
+- правило «ссылки активны, мёртвых путей нет» — в AGENTS.md;
+- iPhone: расширение Telegram в Share Sheet или копирование как штатный путь;
+- аудит кандидатов плагинов (dsh-find-plugin, dsh-context, dsh-fast, dsh-codex-port);
+- нагрузочный тест, ротация токенов, бэкап заметок/аудита, стоимость и квоты;
+- свести main-план с §12–13 после мержа PR #130.
 
 Не делай «на всякий случай»: не сканируй чужие сети, не меняй чужие сервисы, не устанавливай софт «чтобы было». Если чего-то нет в файлах — этого не существует.
 ```
 
 ## Приложение: полезное по DSH (проверить в новой сессии)
 
-Это не ТЗ, а факты и заготовки, чтобы не выяснять заново. Часть уже проверена, часть — на проверку.
+- Версия `0.2.2-rc.5`; все 45 релизов prerelease, стабильных 0; обновление — отдельным решением.
+- Песочница ограничивает только файловые эффекты; сеть и процессы — нет; у нас `workspace-write`.
+- Выгрузка журнала сессий отключена; `/feedback` отправляет историю — не использовать без нужды.
+- Сессии локальны, синхронизации между установками нет; экспорт ZIP/Markdown есть, импорта нет.
+- DSH — MCP-клиент: stdio/streamable-http, `mcp__<server>__<tool>`, таймаут 60 с, инструкции ≤32 КБ.
+- Perplexity: custom connectors работают (1С подтверждает); API key снимает OAuth-проблемы; deferred discovery — в Agent API нужен `max_steps`.
+- Share-ссылки Perplexity: 403 Cloudflare; Comet-экспорт работает.
+- iPhone: Telegram-расширения в Share Sheet нет; PWA share_target нет; `/link` — только Safari.
+- PWA/push: `@stratum/push` 0.1.0; deeplink `?session=`; push только с домашнего экрана.
 
-### Проверено 06.12.2026
+### Плагины: кандидаты и отказы
 
-- Версия установки: `@deepseek-ai/dsh 0.2.2-rc.5`. Всего 45 релизов на GitHub, **все prerelease, стабильных 0**. Обновление — только отдельным решением, не в этой задаче.
-- Репозиторий: `deepseek-ai/deepseek-harness`, MIT, создан 13.08.2026; **291 305 звёзд, 36 562 форка** (GitHub API, 06.12).
-- Песочница ограничивает **только файловые эффекты**; сеть и процессы вне её словаря (`dsh-sandbox-policy`). У нас сессия в `workspace-write`; дефолт пакета — `read-only`.
-- Выгрузка журнала сессий у нас отключена (паритет web/headless); `/feedback` всё равно отправляет историю — не использовать без нужды.
-- Сессии: append-only JSONL под `$DSH_HOME/sessions`, списки областей и архив — локальные. **Синхронизации между установками нет**; экспорт ZIP/Markdown есть, импорта нет.
-- DSH — MCP-клиент (`@deepseek-ai/dsh-mcp-client`): stdio и streamable-http, имена `mcp__<serverName>__<tool>`, таймаут 60 с, инструкции ≤32 КБ, MCP prompts не поддерживаются.
-- Perplexity Pro: custom remote connectors работают (подтверждено 1С-ERP MCP); HTTPS, API key/OAuth/без ключа, Streamable HTTP/SSE.
-- Share-ссылки Perplexity с сервера: `403 Just a moment...` (Cloudflare) — и curl, и web_fetch. Не обходить.
-- Comet экспорт: «Резюмировать» → «Экспорт» Markdown/PDF → файл → бот → `/workspace/inbox` → агент читает. Проверено на видео про DSH.
-- iPhone: в Share Sheet нет расширения Telegram (проверено); PWA share_target на iOS нет; `/link` для PWA — только Safari.
-- PWA/push: `@stratum/push` 0.1.0, события «готово/упало/подтверждение/вопрос/фон», deeplink `?session=`; push только у приложения с домашнего экрана.
+- Кандидаты на аудит (не ставить сейчас): `dsh-find-plugin` 0.4.0, `dsh-context` 0.91.0, `dsh-fast` 0.2.33, `dsh-codex-port` 0.4.25.
+- `dsh-plugin-safe-install` — в npm нет; `dsh-billing`/`dsh-im`/`dsh-save-money` — август, не развиваются.
+- Не брать: `dsh-pocket`, `dsh-im`, `dsh-remote`, `dsh-our-free-model`, `dsh-Go`, `dsh-desktop`, `sandbase-skills`, `dsh-reverse-skill`.
 
-### Кандидаты на аудит (не ставить сейчас)
+### Что проверить
 
-- `dsh-find-plugin` 0.4.0 (25.09.2026) — агент ищет плагины. Discovery, не установка.
-- `dsh-context` 0.91.0 (05.12.2026, 175 версий) — панель контекста/сжатия; сравнить с нашим `/context`.
-- `dsh-fast` 0.2.33 (26.11.2026) — cache hit/speed; диагностика.
-- `dsh-codex-port` 0.4.25 (28.11.2026) — перенос Codex-плагинов в skills; третий код.
-- `dsh-plugin-safe-install` — **в npm нет** (0 версий); только GitHub/статьи, не ставим.
-- `dsh-billing` 0.4.1 (август, 1 версия), `dsh-im` 1.0.5 (август, 4 версии), `dsh-save-money` 1.4.4 (август) — популярны в статьях, но не развиваются.
-
-### Не брать (причины)
-
-- `dsh-pocket`, `dsh-remote`, `dsh-full-remote` — дубли: у нас Telegram-мост, PWA, вход по токену ([dsh-plugins.md](../dsh-plugins.md)).
-- `dsh-im` — дубль моста + сеть/QR-логины.
-- `dsh-our-free-model` — бесплатные модели через прокси: ToS и утечка данных.
-- `dsh-Go`, `dsh-desktop` — альтернативные клиенты, не нужны.
-- `sandbase-skills` (88), `dsh-reverse-skill` (85) — пачки промптов с доступом к инструментам; только после аудита и не сейчас.
-
-### Что проверить в новой сессии
-
-- [ ] `bash scripts/preflight.sh` — дерево, ветка, прод.
-- [ ] Текущая версия DSH и канал обновления; не обновляемся в этой задаче.
-- [ ] Состояние выгрузки журнала сессий (должно быть off).
-- [ ] API дашборда: `GET /api/signals`, `GET /api/dashboard` — поля, частота, свежесть.
-- [ ] NPM: домен/маршрут для `stratum-mcp`, TLS, доступ снаружи без Authelia (токен вместо).
-- [ ] Где хранить research-заметки: Postgres (есть Timescale) или JSON v0.
-- [ ] 1С-ERP MCP: транспорт (stdio/streamable-http), авторизация, доступен ли с сервера — для отдельной задачи после v0.
-- [ ] Кто и как ротирует токены Perplexity/DSH; где аудит.
-- [ ] Уточнить у владельца «старое задание с box»: research inbox или Box.com.
+- [ ] PR #130 и ветка: не дублировать; статус, тесты, решения §12–13.
+- [ ] Деплой stratum-mcp и NPM, токены, health.
+- [ ] Установка DSH-бандла и оба инструмента.
+- [ ] Perplexity-коннектор и аудит.
+- [ ] API дашборда: поля, частота, свежесть.
+- [ ] 1С-MCP: транспорт/авторизация/доступность.
+- [ ] Share Sheet iPhone и правило ссылок.
 
 ## Ссылки
 
-- [План и ТЗ](2026-12-06-dsh-7-mcp-plan.md)
+- [План](2026-12-06-dsh-7-mcp-plan.md), [сводка и долги](2026-12-07-perplexity-session-recap.md)
+- [stratum-mcp.md (ветка)](https://github.com/vdovets/Stratum/blob/feat/stratum-mcp-7/docs/stratum-mcp.md), [infra/stratum-mcp/README.md (ветка)](https://github.com/vdovets/Stratum/blob/feat/stratum-mcp-7/infra/stratum-mcp/README.md)
 - [Research inbox](../../projects/crypto/docs/research-inbox.md)
-- [Плагины DSH](../dsh-plugins.md)
-- [Push](../push.md), [PWA iOS](../pwa-ios.md), [Telegram-мост](../telegram-bridge.md)
+- [Плагины DSH](../dsh-plugins.md), [Push](../push.md), [PWA iOS](../pwa-ios.md), [Telegram-мост](../telegram-bridge.md)
 - [Control and safety](../control-and-safety.md)
