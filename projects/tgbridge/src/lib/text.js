@@ -80,7 +80,7 @@ function repoFileLinks(src) {
   let m;
   while ((m = re.exec(String(src || '')))) {
     const href = m[2].replace(/^\.\//, '');
-    if (!/^(docs|projects|infra|scripts|ops)\//.test(href)) continue;
+    if (!/^(docs|projects|infra|scripts|ops)\//.test(href) && !/^(AGENTS|README)\.md$/.test(href)) continue;
     if (href.includes('../') || out.includes(href)) continue;
     out.push(href);
   }
