@@ -127,7 +127,7 @@
 | `/backup.html` | `docs/backup-checks.md` + таймеры из инвентаря |
 | `/sessions.html` | `docs/sessions/active.md` + `docs/sessions/*.md` |
 | `/documents.html` | обход `docs/`, ADR, истории, отчётов, сессий, сверки, аудита, крипто-документов |
-| `/monitoring.html` | раздел «Мониторинг» в `docs/inventory.md` |
+| `/monitoring.html` | раздел «Мониторинг» в `docs/inventory.md` + снимок публичной страницы Kuma при сборке |
 | `/crypto.html` | `docs/portal/crypto.md` |
 | `/journal.html` | `docs/portal/journal.md` |
 
