@@ -28,6 +28,13 @@ const approvals = require('./features/approvals');
 const questions = require('./features/questions');
 
 
+/** Путь файла в рабочем пространстве (для кликабельной ссылки в вебе и в теме). */
+function relPath(absPath) {
+  const path = String(absPath || '');
+  const root = String(WORKDIR || '').replace(/\/+$/, '') + '/';
+  return path.startsWith(root) ? path.slice(root.length) : path;
+}
+
 /** Ответить на висящий вопрос агента (кнопка или текст). */
 async function answerPendingQuestion(key, chatId, threadId, answer) {
   const pending = state.pendingQuestion && state.pendingQuestion[key];
@@ -341,7 +348,10 @@ async function handleMessage(msg) {
     const saved = await downloadPhoto(best.file_id, chatId, threadId);
     if (!saved) return send(chatId, threadId, 'Не смог скачать изображение.', true);
     const caption = (msg.caption || '').trim();
-    return schedule(chatId, threadId, `${caption}\n\n[Изображение сохранено: ${saved}]`.trim(), msg);
+    // Ссылка на файл — кликабельная в вебе и в теме (паритет ссылок), путь — для агента.
+    const rel = relPath(saved);
+    const label = rel.split('/').pop();
+    return schedule(chatId, threadId, `${caption}\n\n[📷 ${label}](${rel})`.trim(), msg);
   }
 
   if (msg.document) {
@@ -353,7 +363,8 @@ async function handleMessage(msg) {
     if (!res.ok) return send(chatId, threadId, '📎 ' + res.error, true);
     const caption = (msg.caption || '').trim();
     const name = msg.document.file_name || 'файл';
-    return schedule(chatId, threadId, `${caption}\n\n[Документ сохранён: ${res.path} (${name})]`.trim(), msg);
+    const rel = relPath(res.path);
+    return schedule(chatId, threadId, `${caption}\n\n[📎 ${name}](${rel})`.trim(), msg);
   }
 
   const text = (msg.text || msg.caption || '').trim();
