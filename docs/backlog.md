@@ -317,17 +317,18 @@
   пути для `write`/`edit`. Идеи — из CC Safety Net и `dsh-clawrouter` (разбор
   ролика Миллер, `docs/dsh-plugins.md`). Тесты — `test/guard-catalog.test.mjs` (13).
   Документ — `docs/control-and-safety.md` §25. Ветка `feat/plugin-guard-1`.
-- [ ] **`dsh-diff-approval` 0.37.6 — решение владельца.** Статический скан HIGH,
+- [x] **`dsh-diff-approval` 0.37.6 — установлен 06.12.** Статический скан HIGH,
   при чтении объясняется сборкой библиотек; реальные особенности: уведомление об
   обновлении ходит на `registry.npmjs.org`, `spawn` только для «открыть файл».
   Установка — по одному пакету, после «да», с проверкой веба и бота.
-- [ ] **`dsh-trust-check` 0.2.8 — решение владельца.** Показывает права плагинов
+- [x] **`dsh-trust-check` 0.2.8 — установлен 06.12.** Показывает права плагинов
   в интерфейсе; маршруты закрыты проверкой loopback/`trusted-host`; «AI-разбор»
   отправляет фрагменты кода модели — решить, допустим ли он в нашем контуре.
-- [ ] **Проектные скиллы.** Включить официальный `skill-filesystem` (сейчас в
-  профиле выключен) и завести `.agents/skills/`: `preflight`, `plugin-audit`,
-  `recon`, `deploy-check`. Формат — `SKILL.md` с `name`/`description`; корни
-  `.dsh/skills` (100) и `.agents/skills` (200).
+- [x] **Проектные скиллы — сделаны 06.12.** Официальный `skill-filesystem` включён
+  (`plugin_manager` → `include:skill-filesystem`), в `.agents/skills/` четыре скилла:
+  `preflight`, `plugin-audit`, `recon`, `deploy-check`. Формат — `SKILL.md` с
+  `name`/`description`; корни `.dsh/skills` (100) и `.agents/skills` (200).
+  Документ — `docs/skills.md`, строка `DC-20` в реестре.
 - [ ] **Наборы скиллов из мира Claude.** Из обзора 06.12 взять как текст, не
   пакетом: `/code-review` (Matt Pocock, два прохода — правила проекта и задача)
   и `web-design-guidelines` (Vercel) для страниц портала. Обзор —
