@@ -103,7 +103,8 @@ console.log('/push/subscribe:', subscribed.status, subscribed.text.slice(0, 80))
 
 const status = await call('/push/status', { headers: { [TOKEN_HEADER]: pushToken } })
 const view = JSON.parse(status.text)
-console.log('/push/status:', status.status, 'устройств', Array.isArray(view.devices) ? view.devices.length : '—', 'версия', view.version)
+const subscribedCount = Array.isArray(view.devices) ? view.devices.length : -1
+console.log('/push/status:', status.status, 'устройств', subscribedCount, 'версия', view.version)
 
 if (!keep) {
   const removed = await call('/push/unsubscribe', {
@@ -112,7 +113,10 @@ if (!keep) {
     body: JSON.stringify({ endpoint: subscription.endpoint }),
   })
   const after = JSON.parse((await call('/push/status', { headers: { [TOKEN_HEADER]: pushToken } })).text)
-  console.log('/push/unsubscribe:', removed.status, 'осталось устройств', Array.isArray(after.devices) ? after.devices.length : '—')
+  const left = Array.isArray(after.devices) ? after.devices.length : -1
+  const removedBody = JSON.parse(removed.text || '{}')
+  console.log('/push/unsubscribe:', removed.status, 'устройств стало', left, '| отозвано:', removedBody.removed === true)
+  // Гейт обязателен: забытая тестовая подписка молча копит отказы доставки.
+  if (removedBody.removed !== true || left !== subscribedCount - 1) fail('тестовая подписка не отозвалась: было ' + subscribedCount + ', стало ' + left)
 }
-
 console.log('итог: канал отвечает; для проверки на телефоне — docs/push.md')
