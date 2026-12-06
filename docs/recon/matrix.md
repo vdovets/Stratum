@@ -139,6 +139,7 @@
 | PL-10 `@stratum/pwa-brand` | 0.1.0 | ✅ | установлен 06.12, иконка на iPhone |
 | PL-11 `@stratum/control` | 0.4.1 | ✅ | панель, бюджеты, страж секретов, git-страж |
 | PL-12 `@stratum/approval-telegram` | 0.2.0 | ✅ | подтверждения из Telegram |
+| PL-13 `@stratum/push` | 0.1.0 | ✅ | push на телефон: `/sw.js`, VAPID, 32 теста |
 
 ## Документы
 
@@ -162,6 +163,7 @@
 | DC-16 `portal/dsh.md` | ✅ | возможности агента |
 | DC-17 `portal/models.md` | ✅ | модели без цен |
 | DC-18 `repositories.md` | ✅ | три репозитория, резервные имена |
+| DC-19 `push.md` | ✅ | `@stratum/push` 0.1.0, включён 06.12 |
 
 ## Внешние сервисы
 
