@@ -72,6 +72,13 @@ def main(out=None):
             if href.endswith('.html') and href not in built:
                 errors.append(f'{name}: ссылка в никуда — {href}')
 
+    # Снимок Kuma: страница мониторинга обязана показать либо таблицу, либо честное
+    # «снимок не получен» — пустой блок означает, что сборка потеряла данные.
+    mon = os.path.join(out, 'monitoring.html')
+    if os.path.exists(mon):
+        text = open(mon, encoding='utf-8').read()
+        if 'снимок' not in text:
+            errors.append('monitoring.html: нет блока снимка Kuma')
     if errors:
         for message in errors:
             print('ОШИБКА:', message)

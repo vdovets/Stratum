@@ -5,8 +5,8 @@
 кабинеты из docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
 Правила разделения сайтов — docs/portal-map.md.
 """
-import os, re, html, json, subprocess
-from datetime import date, datetime
+import os, re, html, json, subprocess, urllib.request, urllib.error
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 import checks_page
 import code_page
@@ -44,8 +44,10 @@ BACKUP_CHECKS = os.path.join(REPO, 'docs', 'backup-checks.md')
 PARALLEL = os.path.join(REPO, 'docs', 'parallel-sessions.md')
 SESSION_ARCHIVE = os.path.join(REPO, 'docs', 'session-archive.md')
 SESSIONS_DIR = os.path.join(REPO, 'docs', 'sessions')
+KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
+KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.3.0'
+VERSION = '1.4.0'
 
 
 def build_info():
@@ -597,15 +599,89 @@ def page_journal():
                    '<code>docs/portal/journal.md</code>.')
 
 
+KUMA_STATES = {1: 'в норме', 0: 'лежит', 2: 'проверяется', 3: 'обслуживание'}
+
+
+def kuma_snapshot():
+    """Снимок публичной статус-страницы Kuma: (время снимка, строки, ошибка).
+
+    Берём только опубликованное: имя, группа, состояние, последний отклик и
+    uptime. Адреса, токены и владельцы в снимок не попадают. Если Kuma
+    недоступна — честное «нет данных», а не зелёная картинка (так же делает
+    журнал, journal/kuma.py).
+    """
+    def fetch(path):
+        req = urllib.request.Request(KUMA_PUBLIC + path,
+                                     headers={'User-Agent': 'stratum-portal/1.3'})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.loads(r.read().decode('utf-8'))
+
+    try:
+        page = fetch(f'/api/status-page/{KUMA_SLUG}')
+        beats = fetch(f'/api/status-page/heartbeat/{KUMA_SLUG}')
+    except Exception as exc:
+        return None, [], exc
+    hb = beats.get('heartbeatList') or {}
+    up = beats.get('uptimeList') or {}
+    rows = []
+    for group in page.get('publicGroupList') or []:
+        for mon in group.get('monitorList') or []:
+            mid = mon.get('id')
+            if not isinstance(mid, int):
+                continue
+            beats_list = hb.get(str(mid)) or []
+            last = beats_list[-1] if beats_list else {}
+            u24 = up.get(f'{mid}_24')
+            stamp = str(last.get('time') or '')[:19]
+            try:  # Kuma отдаёт UTC — показываем МСК, как везде в панели
+                stamp = (datetime.strptime(stamp, '%Y-%m-%d %H:%M:%S')
+                         + timedelta(hours=3)).strftime('%Y-%m-%d %H:%M MSK')
+            except ValueError:
+                pass
+            rows.append([
+                str(mon.get('name') or f'monitor {mid}'),
+                str(group.get('name') or ''),
+                KUMA_STATES.get(last.get('status'), '—'),
+                stamp,
+                f'{u24 * 100:.2f}%' if isinstance(u24, (int, float)) else '—',
+            ])
+    rows.sort(key=lambda r: (r[2] == 'в норме', r[0]))
+    try:
+        at = datetime.now(ZoneInfo('Europe/Moscow')).strftime('%Y-%m-%d %H:%M MSK')
+    except Exception:
+        at = datetime.now().strftime('%Y-%m-%d %H:%M')
+    return at, rows, None
+
+
 def page_monitoring(tables):
     rows = ''.join(
         f'<tr><td>{html.escape(i[0].replace("`", ""))}</td>'
         f'<td class=d>{html.escape(i[1].replace("`", ""))}</td>'
         f'<td class=d>{html.escape("? ".join(i[2:]))}</td></tr>'
         for i in tables.get('monitoring', []) if len(i) > 2)
-    body = f"""<p class=lead>Кто следит за сервисами и куда приходит тревога. Живой список
-мониторов — в Kuma: у каждого есть владелец, а у HTTP — проверка срока сертификата
-за 21 день.</p>
+    at, monitors, error = kuma_snapshot()
+    if monitors:
+        state_rows = ''.join(
+            f'<tr><td>{html.escape(r[0])}</td><td class=d>{html.escape(r[1])}</td>'
+            f'<td>{html.escape(r[2])}</td><td class=d>{html.escape(r[3])}</td>'
+            f'<td class=d>{html.escape(r[4])}</td></tr>'
+            for r in monitors)
+        kuma_html = (f'<p class=meta>публичная страница Kuma · снимок {html.escape(at)} · '
+                     f'мониторов: {len(monitors)}</p>'
+                     '<table><tr><th>монитор</th><th>группа</th><th>состояние</th>'
+                     '<th>последний отклик</th><th>uptime 24 ч</th></tr>'
+                     + state_rows + '</table>')
+        not_ok = [r[0] for r in monitors if r[2] != 'в норме']
+        if not_ok:
+            kuma_html += '<p class=note>не в норме: ' + html.escape(', '.join(not_ok)) + '</p>'
+    else:
+        kuma_html = ('<p class=meta>снимок Kuma не получен — '
+                     + html.escape(re.sub(r'[<>]', '', str(error))[:120])
+                     + ' · <a href="https://status.offlinenet.io">открыть статус</a></p>')
+    body = f"""<p class=lead>Кто следит за сервисами, что с ними сейчас и куда приходит тревога.
+Список мониторов — снимок публичной страницы Kuma на момент сборки портала; живой
+статус — по кнопке справа.</p>
+<h2>Мониторы</h2>{kuma_html}
 <h2>Что мониторим</h2><table><tr><th>сервис</th><th>адрес</th><th>что смотрит</th></tr>{rows}</table>
 <h2>Куда приходит тревога</h2>
 <table>
@@ -615,7 +691,7 @@ def page_monitoring(tables):
 </table>
 <h2>Отдельно</h2>
 <table>
-<tr><td>Антивирус сайтов</td><td class=d>рег.ру, ежедневно; напоминание — таймер <code>stratum-antivirus-reminder.timer</code> + push-монитор Kuma id 20; проверка — <code>scripts/antivirus-check-mark.sh</code></td></tr>
+<tr><td>Антивирус сайтов</td><td class=d>рег.ру, ежедневно; напоминание — таймер <code>stratum-antivirus-reminder.timer</code> + push-монитор Kuma id 20 (служебный, не публикуется); проверка — <code>scripts/antivirus-check-mark.sh</code></td></tr>
 <tr><td>Ресурсы сервера</td><td class=d><a href="https://beszel.offlinenet.io">Beszel</a>: CPU, память, диск, сеть</td></tr>
 <tr><td>Логи</td><td class=d><a href="https://logs.offlinenet.io">Dozzle</a> — stdout всех контейнеров</td></tr>
 <tr><td>Как добавить монитор</td><td class=d><code>node scripts/kuma-monitor.mjs add …</code>; 2FA-код — через <code>scripts/ask-secret.sh</code>, <code>docs/kuma-monitor.md</code></td></tr>
