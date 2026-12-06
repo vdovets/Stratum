@@ -127,7 +127,24 @@ kv-пары) с пометкой «вычищено N». Отправку дел
 
 Проверка: `node --test scripts/second-opinion.test.mjs` — 4 теста.
 
-## 8. Откат
+## 8. Быстрые коды (для Perplexity/Comet)
+
+Короткие коды в вопросе — подсказка модели, какой инструмент звать и с какими
+параметрами; данные всё равно идут только из MCP, коды не расширяют доступ.
+
+| Код | Что зовёт |
+|---|---|
+| `#СИГНАЛЫ` / `#SIGNALS` | `recent_signals`, `limit: 10` |
+| `#СИГНАЛЫ N` | `recent_signals`, `limit: N` (1..50) |
+| `#СНИМОК` / `#SNAPSHOT` | `market_snapshot` |
+| `#ИТОГ` / `#DIGEST` | оба инструмента + сводка с `generated_at`/`updated_at` |
+| `#ЧТО НОВОГО` | `recent_signals`, `limit: 5` |
+
+Реестр кодов живёт в навыке `infra/stratum-mcp/plugin/skills/stratum-journal/SKILL.md`
+(вариант А — ZIP-плагин) и в этом разделе; при добавлении инструмента обновляются оба.
+Коды не дают доступа к сессиям, файлам и docs — это граница сервиса.
+
+## 9. Откат
 
 Portainer → Stacks → `stratum-mcp` → Remove; NPM-хост и Kuma-монитор — следом.
 Код откатывается веткой `feat/stratum-mcp-7` (не влита). Токены — `scripts/tokens.mjs revoke`.
