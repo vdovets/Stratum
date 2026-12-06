@@ -31,6 +31,26 @@ test('mdToHtml: markdown превращается в разметку Telegram',
   assert.match(html, /<pre>let a = 1;<\/pre>/);
 });
 
+test('mdToHtml: абсолютные ссылки остаются кликабельными', () => {
+  assert.equal(mdToHtml('[x](https://example.com/a?b=1)'), '<a href="https://example.com/a?b=1">x</a>');
+});
+
+test('mdToHtml: относительный путь к файлу репозитория → GitHub-ссылка', () => {
+  assert.equal(
+    mdToHtml('[plan](docs/sessions/x.md)'),
+    '<a href="https://github.com/vdovets/Stratum/blob/main/docs/sessions/x.md">plan</a>',
+  );
+  assert.equal(
+    mdToHtml('[dir](projects/crypto/docs/)'),
+    '<a href="https://github.com/vdovets/Stratum/tree/main/projects/crypto/docs/">dir</a>',
+  );
+});
+
+test('mdToHtml: неизвестный путь и javascript: не становятся ссылками', () => {
+  assert.equal(mdToHtml('[x](notes.txt)'), '[x](notes.txt)');
+  assert.doesNotMatch(mdToHtml('[x](javascript:alert(1))'), /<a /);
+});
+
 test('chunkText: все известные формы чанка', () => {
   assert.equal(chunkText({ text: 'a' }), 'a');
   assert.equal(chunkText({ textDelta: 'b' }), 'b');

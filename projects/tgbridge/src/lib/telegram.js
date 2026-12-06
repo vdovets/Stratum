@@ -8,7 +8,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { TOKEN, API, MINIAPP } = require('../config');
+const { TOKEN, API, MINIAPP, REPO_WEB } = require('../config');
 const { chunks, mdToHtml } = require('./text');
 
 
@@ -88,7 +88,7 @@ async function sendWith(chatId, threadId, text, replyMarkup) {
       disable_web_page_preview: true,
       reply_markup: i === parts.length - 1 ? replyMarkup : undefined,
     };
-    const rich = await tg('sendMessage', { ...base, text: mdToHtml(parts[i]), parse_mode: 'HTML' });
+    const rich = await tg('sendMessage', { ...base, text: mdToHtml(parts[i], { repo: REPO_WEB }), parse_mode: 'HTML' });
     if (deadReply(rich)) { await dropDeadBinding(chatId, threadId); return { ok: false, dead: true, error: rich.description }; }
     if (rich.ok) continue;
     failed = rich.description || 'sendMessage failed';

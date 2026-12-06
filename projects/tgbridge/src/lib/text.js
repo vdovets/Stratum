@@ -3,7 +3,9 @@
  * @role Чистые преобразования текста: нарезка под лимит Telegram, markdown → HTML, текст события.
  * @exports chunks, mdToHtml, chunkText, messageText, human
  * @uses —
- * @invariants Без сети и состояния. mdToHtml экранирует HTML из ответа агента.
+ * @invariants Без сети и состояния. mdToHtml экранирует HTML из ответа агента
+ *   и превращает относительные ссылки на файлы репозитория в GitHub-ссылки:
+ *   Telegram открывает только http(s), локальный путь для него — просто текст.
  */
 
 
@@ -18,7 +20,20 @@ function chunks(text, size = 3800) {
   return out;
 }
 
-function mdToHtml(src) {
+const DEFAULT_REPO = 'https://github.com/vdovets/Stratum';
+const DEFAULT_BRANCH = 'main';
+
+// Относительная ссылка на файл репозитория → абсолютная GitHub-ссылка.
+// Всё остальное (http(s), mailto, чужие пути) не трогаем.
+function repoHref(href, repo, branch) {
+  const clean = String(href || '').replace(/^\.\//, '');
+  if (!clean || /\.\.\//.test(clean)) return null;
+  if (!/^(docs|projects|infra|scripts|ops)\//.test(clean) && !/^(AGENTS|README)\.md$/.test(clean)) return null;
+  const kind = clean.endsWith('/') || !/\.[A-Za-z0-9]+$/.test(clean) ? 'tree' : 'blob';
+  return `${String(repo).replace(/\/+$/, '')}/${kind}/${branch}/${clean}`;
+}
+
+function mdToHtml(src, { repo = DEFAULT_REPO, branch = DEFAULT_BRANCH } = {}) {
   let t = String(src || '');
   t = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   t = t.replace(/```[a-zA-Z0-9_+-]*\n([\s\S]*?)```/g, (_, code) => '<pre>' + code.replace(/\n$/, '') + '</pre>');
@@ -27,7 +42,11 @@ function mdToHtml(src) {
   t = t.replace(/^#{1,6}\s+(.+)$/gm, '<b>$1</b>');
   t = t.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
   t = t.replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>');
-  t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  t = t.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (whole, label, href) => {
+    if (/^(https?:\/\/|mailto:)/.test(href)) return '<a href="' + href.replace(/"/g, '&quot;') + '">' + label + '</a>';
+    const absolute = repoHref(href, repo, branch);
+    return absolute ? '<a href="' + absolute + '">' + label + '</a>' : whole;
+  });
   t = t.replace(/^\s*[-*]\s+/gm, '• ');
   return t;
 }
