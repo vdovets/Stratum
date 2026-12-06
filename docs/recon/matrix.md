@@ -147,9 +147,9 @@
 | PL-09 `session-manager` | 0.7.13 | ⏸ | не ставим |
 | PL-10 `@stratum/pwa-brand` | 0.1.0 | ✅ | установлен 06.12, иконка на iPhone |
 | PL-11 `@stratum/control` | 0.4.1 | ✅ | панель, бюджеты, страж секретов, git-страж |
-| PL-12 `@stratum/approval-telegram` | 0.3.0 | ⏳ | гонка «веб или Telegram» в коде, ждёт установки |
+| PL-12 `@stratum/approval-telegram` | 0.3.0 | ✅ | гонка «веб или Telegram», выложено 07.12 |
 | PL-13 `@stratum/push` | 0.1.0 | ✅ | push на телефон: `/sw.js`, VAPID, 32 теста |
-| PL-14 `@stratum/question-telegram` | 0.1.0 | ⏳ | код готов, ждёт «да» на установку: вопрос в тему и в браузер |
+| PL-14 `@stratum/question-telegram` | 0.1.0 | ✅ | вопросы в тему и в браузер, выложено 07.12 |
 
 ## Документы
 
@@ -175,7 +175,7 @@
 | DC-18 `repositories.md` | ✅ | три репозитория, резервные имена |
 | DC-19 `push.md` | ✅ | `@stratum/push` 0.1.0, включён 06.12 |
 | DC-21 `prompts/portal-ui-sweep.md` | ✅ | порог P1/P2/P3, деление на две сессии |
-| DC-22 `triplex.md` | ⏳ | ТЗ триплекса: карта, требования, этапы 0–6 |
+| DC-22 `triplex.md` | ✅ | утверждено 07.12; этапы 0–1 выложены |
 | DC-20 `skills.md` | ✅ | 6 скиллов: preflight, plugin-audit, recon, deploy-check, code-review, ui-review |
 
 ## Внешние сервисы

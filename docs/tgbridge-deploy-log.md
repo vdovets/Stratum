@@ -10,6 +10,26 @@
 - Коммит: `6dec820` (ветка `main`).
 - Проверки: `/health` → `{"ok":true,"version":"1.8.0","transport":"api","apiBase":"http://172.20.0.8:3080","uptimeSec":7,"active":0,"queued":0,"parallelLimit":2,"mirror":{"delivered":0,"failed":0,"lagAvgMs":0,"lagMaxMs":0},"reconnects":0,"wsDrops":0,"stale":28}`.
 
+## 2026-12-07 — 1.10.0: вопросы и подтверждения в теме и в браузере
+
+- Когда: 2026-12-07 01:40 МСК (22:40 UTC). Владелец дал «да» на мерж #129, #142 и деплой.
+  Скрипт: `scripts/deploy-tgbridge.sh`, коммит `f66d4d0`, версия **1.10.0**.
+- Зачем: вопросы `ask_user_question` и подтверждения `approval/request` должны
+  приходить и в веб/PWA, и в тему Telegram, с ответом из любой точки (этапы 0–1
+  `docs/triplex.md`).
+- Бэкапы: `/opt/stacks/tgbridge/app.bak-20261206-2240*` (прежняя 1.8.0),
+  состояние — штатный `data/state.json.bak-*` (строку пишет скрипт).
+- Плагины: `@stratum/question-telegram` 0.1.0 установлен (`application: applied`),
+  `@stratum/approval-telegram` 0.3.0 перезапущен toggle-ем строки профиля
+  (`include:approval-telegram` false → true), код в профиле — ссылка на репозиторий.
+- Проверки после:
+  - `/health` → `{"ok":true,"version":"1.10.0",…,"approvals":{"open":0},"questions":{"open":0,"topics":[]}}`;
+  - приёмники живые: `POST :8098/question` и `POST :8098/approval` на неизвестную
+    сессию → `unavailable` (бота не трогают, карточек не создают);
+  - привязки: 45 сессий проверено, 16 активных; портал пересобран (33 страницы, 562 КБ).
+- Откат: `app.bak-<штамп>` + Start стека `tgbridge`; плагины —
+  `plugin_manager remove_bundle @stratum/question-telegram` и toggle approvals 0.2.0.
+
 ## 2026-12-06 — фикс защиты служебных тем (точное имя)
 
 - Когда: 2026-12-06 04:20 МСК (01:20 UTC). Владелец дал «да» на мерж и деплой.
