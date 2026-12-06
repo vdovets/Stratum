@@ -4,11 +4,19 @@
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
 
-## 2026-12-06 — 1.8.0 (deploy script)
+## 2026-12-07 — 1.11.0: файлы и ссылки в обе стороны (этап 2)
 
-- Автозапись: `scripts/deploy-tgbridge.sh`, 2026-12-06 03:54 UTC.
-- Коммит: `6dec820` (ветка `main`).
-- Проверки: `/health` → `{"ok":true,"version":"1.8.0","transport":"api","apiBase":"http://172.20.0.8:3080","uptimeSec":7,"active":0,"queued":0,"parallelLimit":2,"mirror":{"delivered":0,"failed":0,"lagAvgMs":0,"lagMaxMs":0},"reconnects":0,"wsDrops":0,"stale":28}`.
+- Когда: 2026-12-07 02:06 МСК (2026-12-06 23:06 UTC), владелец дал «да» на мерж #146 и деплой.
+  Коммит `2009311`, версия **1.11.0**. Автозапись скрипта: 23:06 UTC.
+- Что: фото из веба/PWA → фото в теме (session/attachment → sendPhoto); файлы из TG →
+  ссылка `[📎 имя](inbox/…)` в вебе; `present` → «📦 Результат» с кнопками «📎»;
+  кнопка «🔗 Открыть в вебе» на ту же сессию.
+- Бэкапы: штатные от скрипта (`app.bak-<штамп>`, `data/state.json.bak-<штамп>`).
+- Проверки после:
+  - `/health` → `ok:true`, **1.11.0**, `approvals.open 0`, `questions.open 0`;
+  - сверка: 45 сессий, 14 активных; портал пересобран (33 страницы, 573 КБ).
+  - тесты в CI: 309 зелёных; `secrets`, `static`, `plugins`, `verify` — success.
+- Откат: `app.bak-<штамп>` + Start стека `tgbridge`; вернуть 1.10.0.
 
 ## 2026-12-07 — 1.10.0: вопросы и подтверждения в теме и в браузере
 
