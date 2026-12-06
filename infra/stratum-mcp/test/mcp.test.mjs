@@ -22,14 +22,16 @@ function setup({ signals, snapshot, maxResponseBytes, modules = ['btc'] } = {}) 
   return { rpc, audits, registry };
 }
 
-test('initialize: своя версия протокола, tools, instructions', async () => {
+test('initialize: договариваемся о версии протокола, tools, instructions', async () => {
   const { rpc } = setup();
-  const reply = await rpc.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } }, { client: 'dsh' });
-  assert.equal(reply.result.protocolVersion, '2026-07-28');
-  assert.equal(reply.result.serverInfo.version, '0.1.0');
-  assert.deepEqual(reply.result.capabilities, { tools: { listChanged: false } });
-  assert.equal(reply.result.serverInfo.name, 'stratum-mcp');
-  assert.ok(reply.result.instructions.length > 0);
+  const requested = await rpc.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } }, { client: 'dsh' });
+  assert.equal(requested.result.protocolVersion, '2025-03-26');
+  assert.equal(requested.result.serverInfo.version, '0.1.0');
+  const unknown = await rpc.handle({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '1999-01-01' } }, { client: 'dsh' });
+  assert.equal(unknown.result.protocolVersion, '2026-07-28');
+  assert.deepEqual(requested.result.capabilities, { tools: { listChanged: false } });
+  assert.equal(requested.result.serverInfo.name, 'stratum-mcp');
+  assert.ok(requested.result.instructions.length > 0);
 });
 
 test('tools/list: ровно два инструмента модуля btc', async () => {
