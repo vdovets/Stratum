@@ -783,3 +783,34 @@ Cordis при этом оставляет строку в дереве проф�
 
 Откат: снять `@stratum/control` из профиля и перезапустить DSH — правила и
 объяснение в карточке исчезнут, аудит тоже.
+
+## 26. Профиль 2026-12-06: два плагина и файловые скиллы
+
+Владелец одобрил установку двух плагинов после аудита (`docs/dsh-plugins.md`,
+раздел «Установлено 2026-12-06») и включение файловых скиллов.
+
+| Что | Как | Состояние |
+|---|---|---|
+| `dsh-diff-approval` 0.37.6 | `plugin_manager install_bundle dsh-diff-approval@0.37.6` | `application: applied`, строка в профиле |
+| `dsh-trust-check` 0.2.8 | `plugin_manager install_bundle dsh-trust-check@0.2.8` | `application: applied` |
+| `skill-filesystem` | `plugin_manager set_plugin include:skill-filesystem enabled: true` | `applied`; скиллы проекта — `docs/skills.md` |
+
+Что даёт каждое:
+
+- **diff-approval** — панель правок: каждая правка агента карточкой на строке,
+  Keep/Revert по файлу; агент получает скилл-подсказки `dsh-diff-approval-annotate`
+  и `-comment`. Единственный внешний эффект — запрос версии на `registry.npmjs.org`
+  (уведомление об обновлении, кэш).
+- **trust-check** — карточка прав плагина в интерфейсе. Кнопка «AI-разбор»
+  отправляет фрагменты исходников модели — не нажимать, если это не нужно.
+- **skill-filesystem** — агент видит `.agents/skills` и `.dsh/skills` проекта;
+  четыре скилла: `preflight`, `plugin-audit`, `recon`, `deploy-check`.
+
+Проверка после перезапуска: панель правок открывается в сессии; страница прав
+плагинов доступна; каталог скиллов содержит четыре новых; `/preflight` отвечает;
+`/root/.dsh/web.log` без «Failed to load plugins»; бот `/health` — `ok`.
+
+Откат: `plugin_manager remove_bundle dsh-diff-approval` и/или
+`plugin_manager remove_bundle dsh-trust-check`; для скиллов —
+`plugin_manager set_plugin include:skill-filesystem enabled: false`. Каждый откат —
+перезапуск DSH.
