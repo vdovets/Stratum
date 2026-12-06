@@ -4,7 +4,8 @@
 забыли. Мне кажется много чего нет: часть страниц не попадает в боковое меню —
 есть по прямым ссылкам, а в меню нету».
 
-Ветка `fix/portal-map-1`, дерево `.worktrees/portal-map-1`, PR — #112.
+Ветка `fix/portal-map-1`, дерево `.worktrees/portal-map-1`, PR #112; выложено на
+прод 06.12.2026 03:37 МСК (портал 1.2.2, коммит `9eca84a`).
 
 ## Что проверил и как
 
@@ -81,6 +82,9 @@
 | карта в проде | `/sitemap.html` в браузере | 24 строки (было 21) |
 | заголовок | `curl -sI http://<ip>/index.html \| grep -i cache-control` | `no-store, max-age=0` |
 | меню | разбор `<aside>` на всех страницах | 29 пунктов на каждой |
+| выкладка | `scripts/deploy-tgbridge.sh --portal-only` из ветки | 2026-12-06 03:37 MSK, `v1.2.2 · 9eca84a`; бэкап `html.bak-20261206-003722` |
+| стек `portal` | `node scripts/portainer-stack.mjs deploy portal infra/portal/docker-compose.yml` | контейнер `Up`, `nginx -t` до обновления |
+| монитор Kuma | лог NPM, `Uptime-Kuma` на `/` | 401 без провала (перезапуск 1–2 с не попал в проверку) |
 
 ## Что осталось
 

@@ -4,6 +4,32 @@
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
 
+## 2026-12-06 — портал 1.2.2 (карта и кэш)
+
+- Когда: 2026-12-06 03:37 МСК (00:37 UTC). Владелец дал «да» в чате «core.offlinenet.io
+  — тотальный контроль»: «начинай: карта + кэш + цифры». Ветка `fix/portal-map-1`,
+  PR #112, коммит `9eca84a`.
+- Что поменялось: меню и карта портала собираются из одного списка `PAGES`
+  (`NAV_TREE` удалён); карта показывает 24 страницы из 24 (было 21 — без
+  `/control.html`, `/plugins.html`, `/mobile.html`); количество команд бота на
+  главной считается из `ui.js` (56); версия 1.2.2.
+- Стек `portal` впервые обновлён из репозитория (`infra/portal/docker-compose.yml`):
+  добавлен `/opt/stacks/portal/nginx.conf` → `/etc/nginx/conf.d/default.conf`,
+  HTML отдаётся с `Cache-Control: no-store` — устаревшее меню больше не залипает
+  в браузере. Конфиг проверен `nginx -t` в одноразовом контейнере до обновления.
+- Бэкапы: `/opt/stacks/portal/html.bak-20261206-003722` (страницы до сборки);
+  прежний compose стека — в бэкапе Portainer (`scripts/portainer-backup.mjs`),
+  откат — `infra/portal/README.md`.
+- Проверки после:
+  - контейнер `portal` — `Up`, внутри 24 страницы, у всех в меню 29 пунктов;
+  - `/sitemap.html` — 24 строки, «в карте нет» — пусто; `/index.html` — «56 команд»;
+  - подвал — `v1.2.2 · 9eca84a`;
+  - `Cache-Control: no-store, max-age=0` на HTML, `no-cache` на `style.css`, 404 не ломается;
+  - монитор Kuma «Portal» — 401 непрерывно, без провала;
+  - `python3 docs/portal/test_portal.py` — зелёный.
+- Откат: страницы — `html.bak-20261206-003722`; конфиг — сборка из
+  `infra/portal/` предыдущего коммита (`infra/portal/README.md`).
+
 ## 2026-12-06 — 1.8.0 (ТЗ #General и архив сессий)
 
 - Когда: 2026-12-06 02:57 МСК (2026-12-05 23:57 UTC). Владелец дал «да» в чате
