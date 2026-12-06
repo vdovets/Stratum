@@ -1,0 +1,14 @@
+{
+  "name": "stratum-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only MCP-сервер Stratum: журнал сигналов и снимок рынка BTC",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

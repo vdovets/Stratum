@@ -22,6 +22,7 @@
 | ST-13 `btc` | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ | ➖ | |
 | ST-14 `tgbridge-test` | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ | ➖ | стенд |
 | ST-15 `portainer` | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ | ➖ | |
+| ST-16 `stratum-mcp` | ❌ | ➖ | ➖ | ➖ | ❌ | ✅ | ➖ | план v0: код/тесты в ветке, депл. после «да» |
 
 ## Домены
 
@@ -41,6 +42,7 @@
 | DM-12 `stratum.is` | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | DM-13 `stratumuniverse.com` | ✅ | ✅ | ✅ | ✅ | ✅ | HTTPS, `npm-15` |
 | DM-14 `stratumworld.com` | ✅ | ✅ | ✅ | ✅ | ✅ | HTTPS, `npm-16` |
+| DM-15 `mcp.offlinenet.io` | ❌ | ➖ | ➖ | ❌ | ✅ | план, NPM-хост после «да» |
 
 ## Сертификаты
 

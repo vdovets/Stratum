@@ -1,0 +1,44 @@
+# Стек stratum-mcp — read-only MCP-сервер данных Stratum.
+# Универсальный вход для MCP-клиентов (Perplexity/Comet, DSH) к нашим данным.
+# Транспорт: streamable-http, POST /mcp; health: GET /healthz (без данных).
+# Наружу смотрит только через NPM (mcp.offlinenet.io) с Bearer-токеном.
+services:
+  stratum-mcp:
+    image: node:24-alpine
+    container_name: stratum-mcp
+    restart: unless-stopped
+    command: ["node", "/app/server.js"]
+    environment:
+      PORT: "8090"
+      TZ: Europe/Moscow
+      # Источник v0 — BTC-дашборд внутри proxy_net. Новые источники добавляются
+      # адаптером в src/sources/ и переменной ниже, без смены инструментов MCP.
+      BTC_DASHBOARD_URL: http://btc-dashboard:8099
+      TOKENS_FILE: /run/secrets/tokens.json
+      AUDIT_FILE: /data/audit.jsonl
+    volumes:
+      - /srv/stratum/volume/infra/stratum-mcp:/app:ro
+      - /opt/stacks/stratum-mcp/data:/data
+      - /opt/stacks/stratum-mcp/secrets:/run/secrets:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true
