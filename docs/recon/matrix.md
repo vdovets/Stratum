@@ -22,6 +22,7 @@
 | ST-13 `btc` | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ | ➖ | |
 | ST-14 `tgbridge-test` | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ | ➖ | стенд |
 | ST-15 `portainer` | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ | ➖ | |
+| ST-16 `stratum-mcp` | ❌ | ➖ | ➖ | ➖ | ❌ | ✅ | ➖ | план v0: код/тесты в ветке, депл. после «да» |
 
 ## Домены
 
@@ -41,6 +42,7 @@
 | DM-12 `stratum.is` | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | DM-13 `stratumuniverse.com` | ✅ | ✅ | ✅ | ✅ | ✅ | HTTPS, `npm-15` |
 | DM-14 `stratumworld.com` | ✅ | ✅ | ✅ | ✅ | ✅ | HTTPS, `npm-16` |
+| DM-15 `mcp.offlinenet.io` | ❌ | ➖ | ➖ | ❌ | ✅ | план, NPM-хост после «да» |
 
 ## Сертификаты
 
@@ -168,6 +170,7 @@
 | DC-11 github-rules.md | ✅ | ruleset main без обхода, squash, required checks |
 | DC-12 `dns-map.md` | ✅ | зона reg.ru, 48 записей |
 | DC-13 `payments.md` + `payments.json` | ✅ | 8 обязательств, даты ждут владельца |
+| DC-23 `stratum-mcp.md` | ✅ | в PR #130, сервер и бандл в коде |
 | DC-14 `recovery.md` | ✅ | шаги и restic |
 | DC-15 `recipes.json` | ✅ | 10 рецептов RC-01…RC-10 |
 | DC-16 `portal/dsh.md` | ✅ | возможности агента |
