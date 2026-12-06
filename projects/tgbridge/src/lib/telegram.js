@@ -8,8 +8,8 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { TOKEN, API, MINIAPP } = require('../config');
-const { chunks, mdToHtml } = require('./text');
+const { TOKEN, API, MINIAPP, REPO_WEB, WORKDIR } = require('../config');
+const { chunks, mdToHtml, repoFileLinks, fileButtons } = require('./text');
 
 
 /**
@@ -79,6 +79,17 @@ function deadReply(reply) {
     .test(String(reply.description || ''));
 }
 
+// Добавить к разметке кнопки «скачать» для файлов, на которые ссылается ответ.
+function withFileButtons(markup, files) {
+  const rows = fileButtons(files);
+  if (!rows.length) return markup;
+  if (!markup) return { inline_keyboard: rows };
+  if (Array.isArray(markup.inline_keyboard)) {
+    return { ...markup, inline_keyboard: [...markup.inline_keyboard, ...rows] };
+  }
+  return markup;
+}
+
 async function sendWith(chatId, threadId, text, replyMarkup) {
   const parts = chunks(text);
   let failed = '';
@@ -86,9 +97,9 @@ async function sendWith(chatId, threadId, text, replyMarkup) {
     const base = {
       chat_id: chatId, message_thread_id: threadId || undefined,
       disable_web_page_preview: true,
-      reply_markup: i === parts.length - 1 ? replyMarkup : undefined,
+      reply_markup: withFileButtons(i === parts.length - 1 ? replyMarkup : undefined, repoFileLinks(parts[i])),
     };
-    const rich = await tg('sendMessage', { ...base, text: mdToHtml(parts[i]), parse_mode: 'HTML' });
+    const rich = await tg('sendMessage', { ...base, text: mdToHtml(parts[i], { repo: REPO_WEB }), parse_mode: 'HTML' });
     if (deadReply(rich)) { await dropDeadBinding(chatId, threadId); return { ok: false, dead: true, error: rich.description }; }
     if (rich.ok) continue;
     failed = rich.description || 'sendMessage failed';
@@ -128,11 +139,25 @@ async function sendFile(chatId, threadId, absPath) {
     form.append('document', new Blob([buf]), path.basename(absPath));
     const res = await fetch(`${API}/sendDocument`, { method: 'POST', body: form });
     const data = await res.json().catch(() => ({ ok: false }));
-    if (!data.ok) console.error('sendDocument:', data.description);
-  } catch (e) { console.error('sendFile:', e.message); }
+    if (!data.ok) { console.error('sendDocument:', data.description); return false; }
+    return true;
+  } catch (e) { console.error('sendFile:', e.message); return false; }
+}
+// Отправить файл из /workspace по относительному пути. Возвращает текст ошибки или null.
+async function openFile(chatId, threadId, rel) {
+  const clean = String(rel || '').replace(/^\/+/, '').trim();
+  if (!clean) return 'Укажи путь относительно /workspace.';
+  const abs = path.resolve(WORKDIR, clean);
+  if (!abs.startsWith(WORKDIR + path.sep)) return 'Путь вне рабочей папки — нельзя.';
+  let st;
+  try { st = fs.statSync(abs); } catch { return 'Файл не найден.'; }
+  if (!st.isFile()) return 'Это не файл.';
+  if (st.size > 45 * 1024 * 1024) return 'Файл слишком большой (лимит Telegram 50 МБ).';
+  const ok = await sendFile(chatId, threadId, abs);
+  return ok ? null : 'Не смог отправить файл.';
 }
 
 module.exports = {
-  tg, keyboard, sendWith, send, dropDeadBinding, sendFile,
+  tg, keyboard, sendWith, send, dropDeadBinding, sendFile, openFile,
   closeForumTopic, reopenForumTopic, topicActionResult,
 };
