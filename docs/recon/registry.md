@@ -22,7 +22,7 @@
 | ST-13 | `btc` | dashboard + TimescaleDB + collector | ✅ |
 | ST-14 | `tgbridge-test` | второй экземпляр моста | ✅ стенд |
 | ST-15 | `portainer` | Portainer CE (вне стеков) | ✅ |
-| ST-16 | `stratum-mcp` | read-only MCP данных Stratum (perplexity, dsh) | ⏳ план: код и тесты готовы, депл. после «да» |
+| ST-16 | `stratum-mcp` | read-only MCP данных Stratum (perplexity, dsh) | ✅ стек 15, 2026-12-07 |
 
 ## Домены и маршруты
 
@@ -42,7 +42,7 @@
 | DM-12 | `stratum.is` | заглушка, HTTPS (и `www`) | ✅ |
 | DM-13 | `stratumuniverse.com` | заглушка, HTTPS | ✅ |
 | DM-14 | `stratumworld.com` | заглушка, HTTPS | ✅ |
-| DM-15 | `mcp.offlinenet.io` | stratum-mcp (MCP-коннектор) | ⏳ план: NPM-хост после «да» |
+| DM-15 | `mcp.offlinenet.io` | stratum-mcp (MCP-коннектор) | ✅ NPM host 15, сертификат 17 |
 
 ## Сертификаты
 
