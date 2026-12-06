@@ -40,7 +40,14 @@ async function postAlert(text) {
 // Подтверждения DSH, пересланные плагином в бот.
 const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId, msgId }
 
-async function askApprovalViaTelegram(reqBody) {
+/**
+ * Карточка подтверждения в теме. Ждёт ответа человека в TG или в вебе:
+ * закрытие соединения (ответили в вебе) гасит карточку и возвращает unavailable.
+ * @param {{sessionId?:string, toolName?:string, reason?:string, race?:boolean}} reqBody
+ * @param {{signal?: AbortSignal}} [options]
+ * @returns {Promise<'allowed-once'|'rejected'|'unavailable'>}
+ */
+async function askApprovalViaTelegram(reqBody, options = {}) {
   const { sessionId, toolName, reason } = reqBody || {};
   // Подтверждение уходит в активную тему этой сессии; stale/orphan не считаются.
   const entry = bindingModel.list().find((b) => b.sessionId === sessionId && b.status === 'active');
@@ -67,17 +74,31 @@ async function askApprovalViaTelegram(reqBody) {
   });
   const msgId = sent.ok && sent.result ? sent.result.message_id : null;
   return await new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      pendingApprovals.delete(id);
-      tg('editMessageText', { chat_id: chatId, message_id: msgId, text: text + '\n\n⏳ Время вышло — передал решение в веб.' }).catch(() => {});
-      resolve('unavailable');
-    }, 15 * 60 * 1000);
-    pendingApprovals.set(id, { resolve: (outcome, label) => {
+    const signal = options.signal;
+    const edit = (label) => {
+      if (msgId) {
+        tg('editMessageText', {
+          chat_id: chatId, message_id: msgId,
+          text: text + '\n\n' + label, reply_markup: { inline_keyboard: [] },
+        }).catch(() => {});
+      }
+    };
+    const finish = (outcome, label) => {
       clearTimeout(timer);
       pendingApprovals.delete(id);
-      tg('editMessageText', { chat_id: chatId, message_id: msgId, text: text + '\n\n' + label }).catch(() => {});
+      if (signal) signal.removeEventListener('abort', onAbort);
+      edit(label);
       resolve(outcome);
-    }, chatId, threadId, msgId });
+    };
+    const onAbort = () => finish('unavailable', '⚠️ Решение принято в вебе — подтверждение снято.');
+    const timer = setTimeout(() => {
+      finish('unavailable', '⏳ Время вышло — передал решение в веб.');
+    }, 15 * 60 * 1000);
+    if (signal) {
+      if (signal.aborted) { onAbort(); return; }
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+    pendingApprovals.set(id, { resolve: (outcome, label) => finish(outcome, label), chatId, threadId, msgId });
   });
 }
 
@@ -104,6 +125,8 @@ function health() {
     // Обрывы подписки: одиночные не считаются реконнектом, но видны отдельно.
     wsDrops: m.watchers.wsDrops,
     stale: m.bindings.stale,
+    // Подтверждения, которые сейчас ждут ответа в темах.
+    approvals: { open: pendingApprovals.size },
     // Вопросы агента, которые ждут ответа в темах: видно, что бот не «завис».
     questions: questions.questionStats(),
   };
@@ -130,7 +153,11 @@ function startAlertServer() {
         try { payload = JSON.parse(body); } catch {}
         let outcome = 'unavailable';
         console.log('approval-request:', payload.sessionId && payload.sessionId.slice(0, 16), payload.toolName);
-        try { outcome = await askApprovalViaTelegram(payload); }
+        // Соединение живёт, пока человек не ответит. Закрытие (ответ в вебе)
+        // означает: карточку в теме гасим, решение уже принято браузером.
+        const gone = new AbortController();
+        res.on('close', () => { if (!res.writableEnded) gone.abort(); });
+        try { outcome = await askApprovalViaTelegram(payload, { signal: gone.signal }); }
         catch (e) { console.error('approval:', e.message); }
         res.writeHead(200, { 'content-type': 'application/json' });
         console.log('approval-outcome:', outcome);

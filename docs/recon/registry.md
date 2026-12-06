@@ -195,7 +195,7 @@
 | PL-09 | `dsh-session-manager` | 0.7.13 | менеджер сессий | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
 | PL-10 | `@stratum/pwa-brand` | 0.1.0 | манифест «Стратум», иконки 192/512/maskable, apple-touch-icon, метка домашнего экрана | ✅ установлен 06.12, владелец проверил на iPhone |
 | PL-11 | `@stratum/control` | 0.4.1 | панель «Диспетчерская», бюджеты, страж секретов, вопрос перед git reset/force/clean, суточный аудит | ✅ установлен, `link:/workspace/infra/dsh-control` |
-| PL-12 | `@stratum/approval-telegram` | 0.2.0 | подтверждения DSH из Telegram | ✅ установлен, `link:/workspace/infra/approvals-plugin` |
+| PL-12 | `@stratum/approval-telegram` | 0.3.0 | подтверждения DSH из Telegram и веба — гонка «кто первый», карточка в обоих местах | 🟡 0.3.0 в коде (07.12), ждёт переустановки; установлена 0.2.0 |
 | PL-13 | `@stratum/push` | 0.1.0 | push на телефон без Telegram: `/sw.js`, VAPID, подписки, экран «Уведомления» | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
 | PL-14 | `@stratum/question-telegram` | 0.1.0 | вопросы `ask_user_question` в тему и в браузер одновременно, шаги 1-2-3, мультивыбор | 🟡 код готов 06.12, ждёт «да» на установку, `link:/workspace/infra/questions-plugin` |
 
