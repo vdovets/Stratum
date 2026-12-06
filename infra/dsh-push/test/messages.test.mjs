@@ -23,6 +23,7 @@ import {
   clip,
   createPresence,
   createThrottle,
+  plainPreview,
   isSubagent,
   sessionLabel,
   turnEndNotifies,
@@ -146,4 +147,28 @@ test('правила по умолчанию: ошибки инструмент�
   assert.equal(DEFAULT_RULES.approval, true)
   assert.equal(DEFAULT_RULES.question, true)
   assert.equal(DEFAULT_RULES.jobSettled, true)
+})
+
+test('превью ответа очищается от разметки и кода', () => {
+  assert.equal(plainPreview('Сборка зелёная.'), 'Сборка зелёная.')
+  assert.equal(
+    plainPreview('Прошло без ошибок:' + '``` /push/test → {"ok":true} ```'),
+    'Прошло без ошибок:',
+  )
+  assert.equal(
+    plainPreview('Готово. **Важно**: [доку](https://x.y/z) и `npm test`.'),
+    'Готово. Важно: доку и npm test.',
+  )
+  assert.equal(plainPreview('## Итог\n- раз\n- два'), 'Итог раз два')
+  assert.equal(plainPreview(''), '')
+  assert.equal(plainPreview(undefined), '')
+})
+
+test('уведомление о конце хода не показывает листинг в теле', () => {
+  const message = buildTurnEnd(
+    { kind: 'completed' },
+    { label: 'Сессия', sessionId: 's-1', preview: 'Итог: ```docker ps``` всё живо' },
+  )
+  assert.doesNotMatch(message.body, /```/)
+  assert.match(message.body, /всё живо/)
 })

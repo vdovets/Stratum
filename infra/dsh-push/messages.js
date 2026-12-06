@@ -4,9 +4,9 @@
  *   «человек уже смотрит» gate. Every rule here is a pure function so the
  *   question «а что мне вообще придёт на телефон» answers in a test, not in a
  *   debug session on a working server.
- * @exports DEFAULT_RULES, TURN_END_NOTIFY, buildTurnEnd, buildApproval,
+ * @exports DEFAULT_RULES, TURN_END_NOTIFY, buildTurnEnd, buildApproval, plainPreview,
  *   buildQuestion, buildJobSettled, buildToolError, buildTest, sessionLabel,
- *   createThrottle, createPresence, isSubagent, clip
+ *   createThrottle, createPresence, isSubagent, clip, plainPreview
  * @uses —
  * @invariants
  * - A filter never invents a notification: unknown event kinds return null.
@@ -46,6 +46,28 @@ export function clip(text, limit = 140) {
   const cut = flat.slice(0, limit)
   const space = cut.lastIndexOf(' ')
   return `${(space > limit * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`
+}
+
+/**
+ * Превью ответа для уведомления: убрать разметку и код.
+ * На экране блокировки ```` ``` ````, `**` и JSON-обрывки читаются как мусор —
+ * владелец должен увидеть фразу, а не начало листинга.
+ * @param {string} text
+ * @param {number} [limit]
+ * @returns {string}
+ */
+export function plainPreview(text, limit = 120) {
+  const flat = String(text ?? '')
+    .replaceAll(/```[\s\S]*?```/gu, ' ')
+    .replaceAll(/`([^`]+)`/gu, '$1')
+    .replaceAll(/!\[[^\]]*\]\([^)]*\)/gu, ' ')
+    .replaceAll(/\[([^\]]+)\]\([^)]*\)/gu, '$1')
+    .replaceAll(/^\s{0,3}#{1,6}\s+/gmu, ' ')
+    .replaceAll(/^\s*[-*+]\s+/gmu, ' ')
+    .replaceAll(/[*_~]{1,3}/gu, '')
+    .replaceAll(/\s+/gu, ' ')
+    .trim()
+  return clip(flat, limit)
 }
 
 /**
@@ -104,7 +126,7 @@ export function buildTurnEnd(reason, where) {
       urgency: 'normal',
     }
   }
-  const preview = where.preview ? clip(where.preview, 120) : ''
+  const preview = where.preview ? plainPreview(where.preview) : ''
   return {
     ...base,
     title: `${APP} — агент закончил`,
