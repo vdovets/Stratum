@@ -7,7 +7,7 @@
  */
 const { handleCommand, openSessionById } = require('./commands');
 const { schedule, stopTurn } = require('./tasks');
-const { send, sendWith, tg } = require('./lib/telegram');
+const { send, sendWith, tg, openFile } = require('./lib/telegram');
 const { state, save } = require('./store');
 const bindingModel = require('./features/bindings');
 const watchers = require('./features/watchers');
@@ -91,6 +91,12 @@ async function handleCallback(cb) {
   }
   const threadId = cb.message.message_thread_id || 0;
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (String(cb.data || '').startsWith('file:')) {
+    if (roleOf(cbUser) !== 'owner') return send(chatId, threadId, 'Файлы — только владельцу.', false);
+    const err = await openFile(chatId, threadId, String(cb.data).slice(5));
+    if (err) return send(chatId, threadId, err, false);
+    return;
+  }
   if (String(cb.data || '').startsWith('ap:')) {
     const [, verdict, id] = String(cb.data).split(':');
     const pend = approvals.pendingApprovals.get(id);

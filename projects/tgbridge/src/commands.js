@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getApi } = require('./dsh/client');
-const { send, sendWith, tg, sendFile } = require('./lib/telegram');
+const { send, sendWith, tg, sendFile, openFile } = require('./lib/telegram');
 const { messageText } = require('./lib/text');
 const { skipMirror } = require('./lib/mirror');
 const { topicName } = require('./lib/areas');
@@ -706,14 +706,8 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     return send(chatId, threadId, res.text, true);
   }
   if (cmd === '/file') {
-    const rel = (arg || '').trim().replace(/^\/+/, '');
-    if (!rel) return send(chatId, threadId, 'Укажи путь относительно /workspace, например: /file docs/runbook.md');
-    const abs = path.resolve(WORKDIR, rel);
-    if (!abs.startsWith(WORKDIR + path.sep)) return send(chatId, threadId, 'Путь вне рабочей папки — нельзя.');
-    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) return send(chatId, threadId, 'Файл не найден.');
-    const size = fs.statSync(abs).size;
-    if (size > 45 * 1024 * 1024) return send(chatId, threadId, 'Файл слишком большой (лимит Telegram 50 МБ).');
-    await sendFile(chatId, threadId, abs);
+    const err = await openFile(chatId, threadId, arg);
+    if (err) return send(chatId, threadId, err, true);
     return;
   }
   await send(chatId, threadId, 'Не знаю такую команду. /help', true);

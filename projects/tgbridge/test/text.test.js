@@ -6,7 +6,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { chunks, mdToHtml, chunkText, messageText, human } = require('../src/lib/text');
+const { chunks, mdToHtml, chunkText, messageText, human, repoFileLinks, fileButtons } = require('../src/lib/text');
 
 test('chunks: короткий текст — одна часть', () => {
   assert.deepEqual(chunks('привет'), ['привет']);
@@ -49,6 +49,18 @@ test('mdToHtml: относительный путь к файлу репозит
 test('mdToHtml: неизвестный путь и javascript: не становятся ссылками', () => {
   assert.equal(mdToHtml('[x](notes.txt)'), '[x](notes.txt)');
   assert.doesNotMatch(mdToHtml('[x](javascript:alert(1))'), /<a /);
+});
+
+test('repoFileLinks: только файлы репозитория, без дублей и ..', () => {
+  const links = repoFileLinks('[a](docs/x.md) [b](projects/crypto/docs/) [c](docs/x.md) [d](../etc/passwd) [e](https://x.y/z)');
+  assert.deepEqual(links, ['docs/x.md', 'projects/crypto/docs/']);
+});
+
+test('fileButtons: путь в callback_data, длинный путь отбрасывается', () => {
+  const rows = fileButtons(['docs/x.md', 'a'.repeat(80)]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0][0].callback_data, 'file:docs/x.md');
+  assert.match(rows[0][0].text, /^📎 x\.md$/);
 });
 
 test('chunkText: все известные формы чанка', () => {

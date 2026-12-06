@@ -1,7 +1,7 @@
 /**
  * @file src/lib/text.js
  * @role Чистые преобразования текста: нарезка под лимит Telegram, markdown → HTML, текст события.
- * @exports chunks, mdToHtml, chunkText, messageText, human
+ * @exports chunks, mdToHtml, chunkText, messageText, human, repoFileLinks, fileButtons
  * @uses —
  * @invariants Без сети и состояния. mdToHtml экранирует HTML из ответа агента
  *   и превращает относительные ссылки на файлы репозитория в GitHub-ссылки:
@@ -72,5 +72,32 @@ function human(ms) {
   const s = Math.round(ms / 1000);
   return s < 60 ? `${s} с` : `${Math.floor(s / 60)} мин ${s % 60} с`;
 }
+// Пути файлов репозитория, на которые ссылается ответ: по ним строим кнопки
+// «скачать». Только markdown-ссылки и только известные корни.
+function repoFileLinks(src) {
+  const out = [];
+  const re = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+  let m;
+  while ((m = re.exec(String(src || '')))) {
+    const href = m[2].replace(/^\.\//, '');
+    if (!/^(docs|projects|infra|scripts|ops)\//.test(href)) continue;
+    if (href.includes('../') || out.includes(href)) continue;
+    out.push(href);
+  }
+  return out;
+}
 
-module.exports = { chunks, mdToHtml, chunkText, messageText, human };
+// Ряды inline-кнопок для файлов: callback_data — file:<путь>.
+// Telegram ограничивает callback_data 64 байтами, поэтому длинные пути не берём.
+function fileButtons(files) {
+  const rows = [];
+  for (const p of (files || []).slice(0, 3)) {
+    const data = 'file:' + p;
+    if (Buffer.byteLength(data, 'utf8') > 64) continue;
+    const name = p.split('/').pop().slice(0, 40);
+    rows.push([{ text: '📎 ' + name, callback_data: data }]);
+  }
+  return rows;
+}
+
+module.exports = { chunks, mdToHtml, chunkText, messageText, human, repoFileLinks, fileButtons };
