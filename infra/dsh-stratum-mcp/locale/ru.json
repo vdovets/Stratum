@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Журнал Stratum по MCP",
+    "description": "Read-only подключение к данным Stratum по MCP: свежие сигналы и снимок рынка BTC.",
+    "detail": "docs/DETAIL.md"
+  }
+}

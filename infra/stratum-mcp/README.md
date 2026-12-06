@@ -1,0 +1,119 @@
+# stratum-mcp — read-only MCP для данных Stratum
+
+Один MCP-сервер, к которому подключаются **любые** MCP-клиенты: Perplexity/Comet
+(custom connector) и сам DSH (`@deepseek-ai/dsh-mcp-client`). Сервис отдаёт только
+чтение: журнал сигналов и снимок рынка. Записи, удаления, запуска и доступа
+к файлам/сессиям/Яндекс 360 здесь нет и не будет.
+
+```
+Perplexity/Comet ──custom connector──▶  stratum-mcp (read-only)  ◀──mcp-client── DSH
+        человек                          сигналы/снимок                   агент
+```
+
+## Почему «стратум», а не «btc»
+
+BTC-дашборд — **первый источник**, а не назначение сервиса. Инструменты называются
+по данным (`recent_signals`, `market_snapshot`), а не по сервису-поставщику;
+источник подключается адаптером в `src/sources/`. Дальше так же добавляются
+research-заметки (`search_research`, `get_research`, v1) и наши docs
+(`search_docs`, v2, только DSH): ядро и контракт клиентов не меняются.
+
+| Слой | Файл | Ответственность |
+|---|---|---|
+| HTTP | `src/app.js` | `/healthz`, `/mcp`, коды 401/403/429/413 |
+| MCP | `src/mcp.js` | JSON-RPC 2.0: initialize, tools/list, tools/call |
+| Источник | `src/sources/btc-dashboard.js` | `/api/signals`, `/api/dashboard` → контракт инструментов |
+| Авторизация | `src/auth.js` | Bearer, sha256-хеши клиентов, сравнение постоянное по времени |
+| Лимит | `src/ratelimit.js` | 60 запросов/мин на клиента |
+| Аудит | `src/audit.js` | JSONL, ротация, без содержимого заметок |
+
+## Инструменты (v0)
+
+| Инструмент | Вход | Выход |
+|---|---|---|
+| `recent_signals` | `{limit?: 1..50}` (по умолчанию 20) | `{items:[{id, ts, source, text, tags}], count, generated_at}` |
+| `market_snapshot` | `{}` | `{price:{last, change24hPct, high24h, low24h}, funding:{annualizedPct, basisPct}, oi:{usd, change24hPct}, dominance:{btcPct}, updated_at, sources}` |
+
+Правила: неизвестный инструмент → JSON-RPC `-32602`; ошибка источника → результат
+с `isError: true` и короткой причиной (без стектрейсов и путей); ответ обрезается
+по `MAX_RESPONSE_BYTES` (по умолчанию 256 КБ); лишние аргументы игнорируются.
+
+Транспорт: `POST /mcp` с ответом JSON; если клиент в `Accept` просит только
+`text/event-stream` — отвечаем SSE (`event: message`). Подробности о коннекторах
+Perplexity и сценариях — [docs/stratum-mcp.md](../../docs/stratum-mcp.md).
+
+В `plugin/` лежит заготовка варианта А (ZIP с `plugin.json`, `mcp.json` и навыком
+`stratum-journal`): она подсказывает модели, *когда* звать наши инструменты.
+Рабочий путь для одного владельца — вариант Б (Add MCP connector + API key).
+
+## Авторизация и токены
+
+- `Authorization: Bearer <token>`, отдельный токен на клиента (`perplexity`, `dsh`).
+- В `tokens.json` только sha256-хеши; сравнение — `timingSafeEqual` по всем клиентам.
+- Нет токена → 401, чужой → 403, лимит → 429, тело больше `MAX_REQUEST_BYTES` → 413.
+- Выдача и отзыв:
+
+```bash
+node infra/stratum-mcp/scripts/tokens.mjs issue perplexity
+node infra/stratum-mcp/scripts/tokens.mjs issue dsh
+node infra/stratum-mcp/scripts/tokens.mjs revoke perplexity
+node infra/stratum-mcp/scripts/tokens.mjs list
+```
+
+Плейнтекст появляется только в `secrets/<client>.token` (600) — его вставляют в
+коннектор/бандл и удаляют. В чат, git и логи токен не попадает.
+
+## Аудит
+
+`/data/audit.jsonl`, по строке на событие:
+`{ts, client, tool, args_hash, duration_ms, status}`; `status` — `ok`, `error`,
+`unknown_tool`, `auth_missing`, `auth_denied`, `rate_limited`. Содержимое
+заметок и аргументов не пишется — только `args_hash` (16 hex от sha256).
+Ротация по 20 МБ, хранится 5 файлов.
+
+## Переменные окружения
+
+| Переменная | По умолчанию | Смысл |
+|---|---|---|
+| `PORT` | `8090` | порт внутри контейнера |
+| `BTC_DASHBOARD_URL` | `http://btc-dashboard:8099` | источник v0 внутри `proxy_net` |
+| `TOKENS_FILE` | `/run/secrets/tokens.json` | хеши клиентов |
+| `AUDIT_FILE` | `/data/audit.jsonl` | журнал вызовов |
+| `RATE_LIMIT` / `RATE_WINDOW_MS` | `60` / `60000` | лимит на клиента |
+| `MAX_RESPONSE_BYTES` | `262144` | потолок ответа инструмента |
+| `SOURCE_TIMEOUT_MS` / `SOURCE_CACHE_MS` | `5000` / `10000` | таймаут и кэш источника |
+
+## Развёртывание (после «да» владельца)
+
+1. Каталоги на сервере: `/srv/stratum/volume/infra/stratum-mcp` (код, только чтение),
+   `/opt/stacks/stratum-mcp/{data,secrets}`; `data` — 1000:1000, `secrets` — 1000:1000 (600).
+2. `node scripts/tokens.mjs issue dsh` и `... issue perplexity` — токены в коннектор.
+3. Portainer → Stacks → Add stack `stratum-mcp` → вставить `docker-compose.yml` → Deploy.
+4. NPM → Proxy Host `mcp.offlinenet.io` → `stratum-mcp:8090`, TLS Let's Encrypt,
+   без Authelia (доступ закрыт токеном MCP, а не браузерным логином).
+5. Kuma: `GET https://mcp.offlinenet.io/healthz` (ожидается 200).
+6. DSH: бандл `infra/dsh-stratum-mcp/`, токен через credential-хранилище.
+
+## Проверки
+
+```bash
+cd infra/stratum-mcp && node --test          # 40 тестов, сеть не нужна
+curl -s https://mcp.offlinenet.io/healthz    # {"ok":true,...} без данных
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://mcp.offlinenet.io/mcp   # 401
+curl -s -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' https://mcp.offlinenet.io/mcp
+```
+
+## Откат
+
+Portainer → Stacks → `stratum-mcp` → Remove (без Prune). NPM-хост и Kuma-монитор
+удалить следом; аудит в `/opt/stacks/stratum-mcp/data` сохранить. Токены
+отзываются `scripts/tokens.mjs revoke <client>`.
+
+## Границы
+
+- Только чтение; write-инструментов нет по построению.
+- Perplexity не получает: `raw_text`, внутренние docs, сессии DSH, секреты.
+- Share-ссылки Perplexity с сервера не читаем (Cloudflare 403), Comet не
+  автоматизируем (ни CDP, ни Playwright).
+- Домен `mcp.offlinenet.io` — решение владельца 2026-12-06.
