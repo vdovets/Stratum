@@ -4,6 +4,12 @@
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
 
+## 2026-12-06 — 1.8.0 (deploy script)
+
+- Автозапись: `scripts/deploy-tgbridge.sh`, 2026-12-06 03:54 UTC.
+- Коммит: `6dec820` (ветка `main`).
+- Проверки: `/health` → `{"ok":true,"version":"1.8.0","transport":"api","apiBase":"http://172.20.0.8:3080","uptimeSec":7,"active":0,"queued":0,"parallelLimit":2,"mirror":{"delivered":0,"failed":0,"lagAvgMs":0,"lagMaxMs":0},"reconnects":0,"wsDrops":0,"stale":28}`.
+
 ## 2026-12-06 — фикс защиты служебных тем (точное имя)
 
 - Когда: 2026-12-06 04:20 МСК (01:20 UTC). Владелец дал «да» на мерж и деплой.
