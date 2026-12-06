@@ -60,3 +60,11 @@
 `plugin-ready` в `docs/audit/2026-12.jsonl` — версия **0.5.0** (было 0.4.1):
 host-половина `@stratum/control` с новыми правилами поднялась. Веб — 401 без токена,
 `/root/.dsh/web.log` без ошибок, мост `/health` — `{"ok":true,...}`.
+
+## Уборка (третья, после PR #125)
+
+| Шаг | Результат |
+|---|---|
+| PR [#125](https://github.com/vdovets/Stratum/pull/125) | влит squash-мержем |
+| Ветка `docs/history-cleanup-2`, дерево `.worktrees/history-2` | удалены |
+| Правило ревью и промт среза | PR с `AGENTS.md` «Ревью — часть PR» и `docs/prompts/portal-ui-sweep.md` |

@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-03T17:16:37.158Z",
-  "registryObjects": 86,
+  "ranAt": "2026-12-06T21:43:52.518Z",
+  "registryObjects": 146,
   "live": {
     "stacks": 14,
     "containers": 20,
@@ -9,9 +9,9 @@
     "timers": 0,
     "volumes": 2,
     "networks": 5,
-    "botVersion": "1.6.6",
+    "botVersion": "1.8.0",
     "kuma": {
-      "monitors": 17,
+      "monitors": 18,
       "source": "db"
     }
   },
