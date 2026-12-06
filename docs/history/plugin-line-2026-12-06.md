@@ -45,3 +45,18 @@
 - `ui-review` — чек-лист интерфейса под статические страницы; сжато из
   Web Interface Guidelines (`vercel-labs/agent-skills`).
 - `docs/skills.md` и строки `DC-20` обновлены: 6 скиллов.
+
+## Уборка (продолжение, после PR #122 и #124)
+
+| Шаг | Результат |
+|---|---|
+| PR [#121](https://github.com/vdovets/Stratum/pull/121), [#122](https://github.com/vdovets/Stratum/pull/122), [#124](https://github.com/vdovets/Stratum/pull/124) | влиты squash-мержами |
+| Ветки `feat/project-skills-1`, `docs/cleanup-plugin-line`, `feat/review-skills-1` | удалены |
+| Деревья `.worktrees/project-skills`, `.worktrees/plugin-line-docs`, `.worktrees/review-skills` | удалены |
+| Каталог скиллов после мержа | 6 скиллов, `/ui-review` и `/code-review` загружаются |
+
+## Итог по перезапуску 06.12
+
+`plugin-ready` в `docs/audit/2026-12.jsonl` — версия **0.5.0** (было 0.4.1):
+host-половина `@stratum/control` с новыми правилами поднялась. Веб — 401 без токена,
+`/root/.dsh/web.log` без ошибок, мост `/health` — `{"ok":true,...}`.
