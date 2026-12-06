@@ -47,8 +47,8 @@
 
 1. Новые источники: `docs/portal/dsh.md`, `docs/portal/models.md`.
 2. `build.py`: функции `page_dsh()` / `page_models()` через тот же `md.py`;
-   в `NAV_TREE` — новая группа:
-   `('DSH', [('dsh.html', 'возможности и плагины'), ('models.html', 'ИИ-модели')])`.
+   в `PAGES` — строки новой группы (меню и карта собираются из одного списка):
+   `('dsh.html', 'возможности агента', 'DSH', 'docs/portal/dsh.md', '2026-12-04')`.
 3. Реестр `docs/recon/registry.md`: `PR-09 /dsh.html`, `PR-10 /models.html`
    (объект без номера не существует).
 4. Ссылка с главной (`index_body.html`) в блоке «Агент».

@@ -1,0 +1,25 @@
+name: portal
+
+# Собранный портал: одно меню, карта без потерь, живые ссылки, без JS.
+# Проверка статическая — серверу и секретам не нужен доступ.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сборка в /tmp и проверка
+        run: |
+          PORTAL_OUT=/tmp/portal python3 docs/portal/build.py
+          python3 docs/portal/test_portal.py /tmp/portal
