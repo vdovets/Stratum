@@ -173,6 +173,7 @@
 | DC-17 `portal/models.md` | ✅ | модели без цен |
 | DC-18 `repositories.md` | ✅ | три репозитория, резервные имена |
 | DC-19 `push.md` | ✅ | `@stratum/push` 0.1.0, включён 06.12 |
+| DC-21 `prompts/portal-ui-sweep.md` | ✅ | порог P1/P2/P3, деление на две сессии |
 | DC-20 `skills.md` | ✅ | 6 скиллов: preflight, plugin-audit, recon, deploy-check, code-review, ui-review |
 
 ## Внешние сервисы
