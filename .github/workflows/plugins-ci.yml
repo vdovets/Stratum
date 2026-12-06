@@ -22,6 +22,8 @@ jobs:
         run: node --test infra/dsh-pwa/test/*.test.mjs
       - name: Тесты approval-explain (слот деталей)
         run: node --test infra/approval-explain/test/*.test.mjs
+      - name: Тесты push-канала (Web Push, SW, подписка)
+        run: node --test infra/dsh-push/test/*.test.mjs
 
   secrets:
     runs-on: ubuntu-latest
