@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const HASH_RE = /^[a-f0-9]{64}$/;
 const NAME_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 // allow: '*' | имя инструмента | id модуля | '<модуль>.*'
-const ALLOW_RE = /^(\*|[a-z0-9_-]{1,40}|\.[a-z0-9_-]{1,40}|[a-z0-9_-]{1,40}\.\*)$/;
+const ALLOW_RE = /^(\*|[a-z0-9_-]{1,40}|[a-z0-9_-]{1,40}\.\*)$/;
 
 /** sha256 токена в виде Buffer — по нему сравниваем. */
 export function hashToken(token) {
