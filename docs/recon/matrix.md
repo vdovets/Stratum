@@ -149,6 +149,7 @@
 | PL-11 `@stratum/control` | 0.4.1 | ✅ | панель, бюджеты, страж секретов, git-страж |
 | PL-12 `@stratum/approval-telegram` | 0.2.0 | ✅ | подтверждения из Telegram |
 | PL-13 `@stratum/push` | 0.1.0 | ✅ | push на телефон: `/sw.js`, VAPID, 32 теста |
+| PL-14 `@stratum/question-telegram` | 0.1.0 | ⏳ | код готов, ждёт «да» на установку: вопрос в тему и в браузер |
 
 ## Документы
 

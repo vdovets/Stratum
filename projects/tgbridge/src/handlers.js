@@ -25,6 +25,7 @@ const { downloadPhoto, downloadDocument, transcribeVoice } = require('./lib/medi
 const { menuGroupText } = require('./ui');
 const transportApi = require('./dsh/transport-api');
 const approvals = require('./features/approvals');
+const questions = require('./features/questions');
 
 
 /** Ответить на висящий вопрос агента (кнопка или текст). */
@@ -264,6 +265,13 @@ async function handleCallback(cb) {
   if (String(cb.data || '').startsWith('h:')) {
     return handleCommand('/' + String(cb.data).slice(2), '', chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
   }
+  // Вопрос из DSH через плагин @stratum/question-telegram: шаги, варианты, мультивыбор.
+  if (String(cb.data || '').startsWith('q:')) {
+    if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') {
+      return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Отвечать может только владелец' });
+    }
+    return questions.handleQuestionCallback(cb);
+  }
   if (String(cb.data || '').startsWith('qa:')) {
     const key = `${chatId}:${threadId}`;
     const pending = state.pendingQuestion && state.pendingQuestion[key];
@@ -368,6 +376,8 @@ async function handleMessage(msg) {
     await send(chatId, threadId, `🎙 Принял правку: «${text.slice(0, 300)}»`, false);
     return schedule(chatId, threadId, text, msg);
   }
+  // Если в теме висит вопрос из DSH — текст или номер варианта считается ответом.
+  if (questions.takeQuestionText(chatId, threadId, text)) return;
   // Если агент ждёт ответа на свой вопрос — текст считается ответом, а не новой задачей.
   const pendingKey = `${chatId}:${threadId || 0}`;
   if (state.pendingQuestion && state.pendingQuestion[pendingKey]) {
