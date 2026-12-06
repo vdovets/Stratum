@@ -73,17 +73,15 @@ async function call(method, path, body) {
     forward_scheme: scheme,
     forward_host: forwardHost,
     forward_port: forwardPort,
-    advanced_config: '',
-    block_exploits: true,
-    caching_enabled: false,
-    allow_websocket_upgrade: false,
     access_list_id: accessList,
     certificate_id: 0,
-    meta: { letsencrypt_agree: false, dns_challenge: false },
-    locations: [],
-    http2_support: false,
     ssl_forced: false,
-    forward_host_https: false,
+    caching_enabled: false,
+    block_exploits: true,
+    advanced_config: '',
+    meta: {},
+    allow_websocket_upgrade: true,
+    http2_support: true,
   });
   if (created.status >= 400) fail(`POST /proxy-hosts -> ${created.status} ${JSON.stringify(created.data).slice(0, 500)}`);
   console.log(`proxy-host создан: id ${created.data.id} ${domains.join(', ')} -> ${scheme}://${forwardHost}:${forwardPort}`);
