@@ -67,5 +67,3 @@ export function btcModule({ source }) {
     ],
   };
 }
-
-export const BTC_META = { id: 'btc', version: '0.1.0' };

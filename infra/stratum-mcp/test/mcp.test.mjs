@@ -22,10 +22,11 @@ function setup({ signals, snapshot, maxResponseBytes, modules = ['btc'] } = {}) 
   return { rpc, audits, registry };
 }
 
-test('initialize: версия протокола, tools, instructions', async () => {
+test('initialize: своя версия протокола, tools, instructions', async () => {
   const { rpc } = setup();
   const reply = await rpc.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } }, { client: 'dsh' });
-  assert.equal(reply.result.protocolVersion, '2025-03-26');
+  assert.equal(reply.result.protocolVersion, '2026-07-28');
+  assert.equal(reply.result.serverInfo.version, '0.1.0');
   assert.deepEqual(reply.result.capabilities, { tools: { listChanged: false } });
   assert.equal(reply.result.serverInfo.name, 'stratum-mcp');
   assert.ok(reply.result.instructions.length > 0);
@@ -170,4 +171,18 @@ test('уведомления — без ответа; неизвестный м�
   const reply = await rpc.handle({ jsonrpc: '2.0', id: 15, method: 'sessions/kill' }, { client: 'dsh' });
   assert.equal(reply.error.code, -32601);
   assert.equal((await rpc.handle({ jsonrpc: '2.0', id: 16, method: 'sampling/createMessage' }, { client: 'dsh' })).error.code, -32601);
+});
+
+test('обрезка не ломает UTF-8', async () => {
+  const cyrillic = 'ж'.repeat(400);
+  const big = { items: Array.from({ length: 8 }, (_, index) => ({ id: String(index), text: cyrillic })), count: 8, generated_at: null };
+  const { rpc } = setup({ signals: () => big, maxResponseBytes: 2000 });
+  const reply = await rpc.handle(
+    { jsonrpc: '2.0', id: 17, method: 'tools/call', params: { name: 'recent_signals', arguments: {} } },
+    { client: 'dsh' },
+  );
+  const text = reply.result.content[0].text;
+  assert.ok(Buffer.byteLength(text, 'utf8') <= 2000);
+  assert.ok(!text.includes('\uFFFD'), 'нет битых символов');
+  assert.match(text, /обрезан по лимиту/);
 });

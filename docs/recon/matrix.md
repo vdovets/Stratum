@@ -170,6 +170,7 @@
 | DC-11 github-rules.md | ✅ | ruleset main без обхода, squash, required checks |
 | DC-12 `dns-map.md` | ✅ | зона reg.ru, 48 записей |
 | DC-13 `payments.md` + `payments.json` | ✅ | 8 обязательств, даты ждут владельца |
+| DC-23 `stratum-mcp.md` | ✅ | в PR #130, сервер и бандл в коде |
 | DC-14 `recovery.md` | ✅ | шаги и restic |
 | DC-15 `recipes.json` | ✅ | 10 рецептов RC-01…RC-10 |
 | DC-16 `portal/dsh.md` | ✅ | возможности агента |

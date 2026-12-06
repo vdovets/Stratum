@@ -40,7 +40,7 @@ credential-хранилища DSH (файл `~/.dsh/.credentials.yaml`, прав
 
 ```bash
 # в контейнере dsh, после деплоя stratum-mcp и NPM-маршрута
-plugin_manager install_bundle /srv/stratum/volume/infra/dsh-stratum-mcp
+plugin_manager install_bundle /workspace/infra/dsh-stratum-mcp
 ```
 
 Проверка: в сессии вызвать `mcp__stratum__recent_signals`; в

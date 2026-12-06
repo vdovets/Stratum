@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import { UpstreamError } from './sources/btc-dashboard.js';
 
 export const PROTOCOL_VERSION = '2026-07-28';
 
@@ -17,18 +16,25 @@ function rpcError(id, code, message) {
 }
 
 function argsHash(args) {
-  const canonical = JSON.stringify(args ?? {});
-  return crypto.createHash('sha256').update(canonical, 'utf8').digest('hex').slice(0, 16);
+  const serialized = JSON.stringify(args ?? {});
+  return crypto.createHash('sha256').update(serialized, 'utf8').digest('hex').slice(0, 16);
+}
+
+function safeSlice(text, maxBytes) {
+  let low = 0;
+  let high = text.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (Buffer.byteLength(text.slice(0, mid), 'utf8') <= maxBytes) low = mid;
+    else high = mid - 1;
+  }
+  return text.slice(0, low);
 }
 
 function toolContent(payload, maxResponseBytes) {
-  let text = JSON.stringify(payload, null, 2);
-  const bytes = Buffer.byteLength(text, 'utf8');
-  if (bytes > maxResponseBytes) {
-    const limit = Math.max(0, maxResponseBytes - 64);
-    text = `${Buffer.from(text, 'utf8').subarray(0, limit).toString('utf8')}\n…(ответ обрезан по лимиту)`;
-  }
-  return [{ type: 'text', text }];
+  const text = JSON.stringify(payload, null, 2);
+  if (Buffer.byteLength(text, 'utf8') <= maxResponseBytes) return [{ type: 'text', text }];
+  return [{ type: 'text', text: `${safeSlice(text, Math.max(0, maxResponseBytes - 64))}\n…(обрезан по лимиту)` }];
 }
 
 function normalizeArgs(args) {
@@ -46,7 +52,7 @@ function normalizeArgs(args) {
  * из реестра модулей, доступ — из allow клиента. Аудит пишется на каждый вызов,
  * отказ по allow виден как not_allowed (клиенту — как неизвестный инструмент).
  */
-export function createRpcHandler({ registry, audit, maxResponseBytes = 256 * 1024, now = Date.now }) {
+export function createRpcHandler({ registry, audit, maxResponseBytes = 256 * 1024, version = '0.1.0', now = Date.now }) {
   async function callTool(id, params, context, startedAt) {
     const name = params?.name;
     const args = params?.arguments;
@@ -73,7 +79,7 @@ export function createRpcHandler({ registry, audit, maxResponseBytes = 256 * 102
     } catch (error) {
       await audit.write({ ...auditArgs, duration_ms: now() - startedAt, status: 'error' });
       if (error?.code === 'INVALID_PARAMS') return rpcError(id, -32602, error.message);
-      const message = error instanceof UpstreamError ? error.message : 'внутренняя ошибка сервиса';
+      const message = error?.name === 'UpstreamError' ? error.message : 'внутренняя ошибка сервиса';
       return rpcResult(id, { content: [{ type: 'text', text: `Ошибка источника: ${message}` }], isError: true });
     }
     await audit.write({ ...auditArgs, duration_ms: now() - startedAt, status: 'ok' });
@@ -92,9 +98,9 @@ export function createRpcHandler({ registry, audit, maxResponseBytes = 256 * 102
 
       if (method === 'initialize') {
         return rpcResult(id, {
-          protocolVersion: typeof params?.protocolVersion === 'string' ? params.protocolVersion : PROTOCOL_VERSION,
+          protocolVersion: PROTOCOL_VERSION,
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'stratum-mcp', version: '0.1.0' },
+          serverInfo: { name: 'stratum-mcp', version },
           instructions: INSTRUCTIONS,
         });
       }

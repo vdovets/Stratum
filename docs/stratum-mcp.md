@@ -70,7 +70,7 @@ DSH ──dsh-mcp-client──────────────────�
                                                                       └─ btc-dashboard:8099 /api/dashboard
 ```
 
-- Инструменты: `recent_signals({limit?})`, `market_snapshot({})` — только чтение.
+- Инструменты модуля `btc`: `recent_signals({limit?})`, `market_snapshot({market?})` — только чтение.
 - Ответ: JSON по умолчанию; если клиент просит только `text/event-stream` — SSE.
 - Авторизация: `Bearer`, sha256-хеши клиентов в `tokens.json`, `timingSafeEqual`.
 - Лимит 60/мин на клиента, ответ ≤ 256 КБ, тело ≤ 64 КБ.
@@ -82,7 +82,7 @@ DSH ──dsh-mcp-client──────────────────�
 ## 4. Проверки
 
 ```bash
-cd infra/stratum-mcp && node --test        # 40 тестов
+cd infra/stratum-mcp && node --test        # 50 тестов
 ```
 
 Локальный e2e 2026-12-06 (заглушка дашборда): `healthz` 200 без данных; без токена 401;
@@ -101,12 +101,13 @@ cd infra/stratum-mcp && node --test        # 40 тестов
 
 Проверка: `cd infra/dsh-stratum-mcp && node --test` — 5 тестов (манифест, патч без
 литерального токена, локали, иконка, описание). Установка после деплоя:
-`plugin_manager install_bundle /srv/stratum/volume/infra/dsh-stratum-mcp`; откат —
+`plugin_manager install_bundle /workspace/infra/dsh-stratum-mcp`; откат —
 `plugin_manager remove_bundle @stratum/dsh-stratum-mcp` и перезапуск DSH.
 
 ## 6. Модули и per-client allow
 
-Ядро (`src/mcp.js`) не знает про BTC: инструменты объявляет модуль `{id, version, tools, source}`.
+Протокол, авторизация, лимит и аудит про BTC не знают; инструменты объявляет модуль
+`{id, version, tools, source}`, а собирает их слой сборки (`server.js` + реестр).
 Сейчас один модуль — `src/modules/btc.js`; включается env `MODULES=btc`, неизвестный или пустой
 список роняет старт. В записи токена — `allow`: `"*"`, имя инструмента, id модуля или `btc.*`;
 Perplexity ограничиваем минимумом (`recent_signals`), DSH получает `"*"`. Запрещённый вызов

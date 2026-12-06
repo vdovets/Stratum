@@ -36,7 +36,8 @@ research-заметки (`search_research`, `get_research`, v1) и наши docs
 
 Правила: неизвестный инструмент → JSON-RPC `-32602`; ошибка источника → результат
 с `isError: true` и короткой причиной (без стектрейсов и путей); ответ обрезается
-по `MAX_RESPONSE_BYTES` (по умолчанию 256 КБ); лишние аргументы игнорируются.
+по `MAX_RESPONSE_BYTES` (по умолчанию 256 КБ). Схемы объявляют `additionalProperties: false`,
+а сервер не читает незнакомые аргументы: клиент, валидирующий схему, их и не пришлёт.
 
 Транспорт: `POST /mcp` с ответом JSON; если клиент в `Accept` просит только
 `text/event-stream` — отвечаем SSE (`event: message`). Подробности о коннекторах
@@ -79,7 +80,7 @@ node infra/stratum-mcp/scripts/tokens.mjs list
 
 `/data/audit.jsonl`, по строке на событие:
 `{ts, client, tool, args_hash, duration_ms, status}`; `status` — `ok`, `error`,
-`unknown_tool`, `auth_missing`, `auth_denied`, `rate_limited`. Содержимое
+`unknown_tool`, `not_allowed`, `auth_missing`, `auth_denied`, `rate_limited`. Содержимое
 заметок и аргументов не пишется — только `args_hash` (16 hex от sha256).
 Ротация по 20 МБ, хранится 5 файлов.
 
@@ -94,6 +95,8 @@ node infra/stratum-mcp/scripts/tokens.mjs list
 | `RATE_LIMIT` / `RATE_WINDOW_MS` | `60` / `60000` | лимит на клиента |
 | `MAX_RESPONSE_BYTES` | `262144` | потолок ответа инструмента |
 | `MODULES` | `btc` | включённые модули, через запятую |
+| `MAX_REQUEST_BYTES` | `65536` | потолок тела запроса (413) |
+| `AUDIT_MAX_BYTES` / `AUDIT_KEEP` | `20971520` / `5` | размер файла аудита и число ротаций |
 | `SOURCE_TIMEOUT_MS` / `SOURCE_CACHE_MS` | `5000` / `10000` | таймаут и кэш источника |
 
 ## Развёртывание (после «да» владельца)
@@ -110,7 +113,7 @@ node infra/stratum-mcp/scripts/tokens.mjs list
 ## Проверки
 
 ```bash
-cd infra/stratum-mcp && node --test          # 48 тестов, сеть не нужна
+cd infra/stratum-mcp && node --test          # 50 тестов, сеть не нужна
 curl -s https://mcp.offlinenet.io/healthz    # {"ok":true,...} без данных
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://mcp.offlinenet.io/mcp   # 401
 curl -s -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \

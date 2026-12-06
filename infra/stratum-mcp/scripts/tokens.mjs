@@ -43,7 +43,7 @@ function newToken() {
 const argv = process.argv.slice(2);
 const [command, client] = argv;
 const allowIndex = argv.indexOf('--allow');
-const allow = allowIndex >= 0 && argv[allowIndex + 1] ? argv[allowIndex + 1].split(',').map((s) => s.trim()).filter(Boolean) : ['*'];
+const allow = allowIndex >= 0 && argv[allowIndex + 1] ? argv[allowIndex + 1].split(',').map((s) => s.trim()).filter(Boolean) : null;
 
 if (command === 'list') {
   const clients = load();
@@ -75,6 +75,10 @@ if (command === 'revoke') {
 if (command === 'issue') {
   if (!client || !NAME_RE.test(client)) {
     console.error('укажите имя клиента: issue <perplexity|dsh>');
+    process.exit(2);
+  }
+  if (!allow) {
+    console.error('укажите --allow (список инструментов/модулей; полный доступ — --allow "*"');
     process.exit(2);
   }
   const token = newToken();

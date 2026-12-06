@@ -68,3 +68,18 @@ test('CLI: файл создаётся, секрет из контекста в�
   assert.ok(!text.includes(key));
   assert.match(text, /вычищено 1/);
 });
+
+test('документ: секрет в вопросе и ограничениях тоже вычищается', () => {
+  const key = fake('sk-', 20);
+  const { markdown, redactions } = buildDocument({
+    id: 'q1',
+    question: `Проверь план с ключом ${key}`,
+    constraints: 'password=hunter2hunter2',
+    checks: 'не смотреть token=abcdef',
+  });
+  assert.equal(redactions, 3);
+  assert.ok(!markdown.includes(key));
+  assert.ok(!markdown.includes('hunter2hunter2'));
+  assert.ok(!markdown.includes('abcdef'));
+  assert.match(markdown, /вычищено 3/);
+});

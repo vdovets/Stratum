@@ -19,7 +19,8 @@ services:
     volumes:
       - /srv/stratum/volume/infra/stratum-mcp:/app:ro
       - /opt/stacks/stratum-mcp/data:/data
-      - /opt/stacks/stratum-mcp/secrets:/run/secrets:ro
+      # Только хеши: плейнтекст токенов контейнеру не нужен вообще.
+      - /opt/stacks/stratum-mcp/secrets/tokens.json:/run/secrets/tokens.json:ro
     read_only: true
     tmpfs:
       - /tmp

@@ -9,6 +9,8 @@ import { createRegistry } from '../src/modules/index.js';
 import { createRateLimiter } from '../src/ratelimit.js';
 import { createAudit } from '../src/audit.js';
 import { hashToken } from '../src/auth.js';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const TOKEN = 'test-token-dsh';
 const PPX_TOKEN = 'test-token-ppx';
@@ -190,4 +192,16 @@ test('аудит: отказы, not_allowed и вызовы попадают в 
   assert.equal(lines[2].tool, 'recent_signals');
   assert.equal(lines[3].client, 'perplexity');
   assert.ok(!raw.includes('"limit"'));
+});
+
+test('токен-скрипт требует явный --allow', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokens-cli-'));
+  const env = { ...process.env, TOKENS_DIR: dir, TOKENS_FILE: path.join(dir, 'tokens.json') };
+  let failed = false;
+  try {
+    execFileSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'tokens.mjs'), 'issue', 'x'], { env, stdio: 'ignore' });
+  } catch (error) {
+    failed = error.status === 2;
+  }
+  assert.equal(failed, true, 'без --allow скрипт отказывает');
 });

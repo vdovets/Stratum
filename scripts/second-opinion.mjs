@@ -35,7 +35,16 @@ export function sanitize(text) {
 }
 
 export function buildDocument({ id, question, context = '', constraints = '', checks = '', createdAt = new Date() }) {
-  const { text: safeContext, redactions } = sanitize(context);
+  const contextSafe = sanitize(context);
+  const questionSafe = sanitize(question);
+  const constraintsSafe = sanitize(constraints);
+  const checksSafe = sanitize(checks);
+  const redactions =
+    contextSafe.redactions + questionSafe.redactions + constraintsSafe.redactions + checksSafe.redactions;
+  const safeContext = contextSafe.text;
+  const safeQuestion = questionSafe.text;
+  const safeConstraints = constraintsSafe.text;
+  const safeChecks = checksSafe.text;
   const lines = [
     '# Второе мнение: проверка решения',
     '',
@@ -50,16 +59,16 @@ export function buildDocument({ id, question, context = '', constraints = '', ch
     '',
     '## Вопрос',
     '',
-    question.trim(),
+    safeQuestion.trim(),
     '',
     '## Ограничения',
     '',
-    constraints.trim() ||
+    safeConstraints.trim() ||
       '- только чтение публичных данных; не предлагать автоматизацию браузера и обход защит;\n- не запрашивать секреты, сессии и внутренние файлы;\n- ответ — данные и аргументы, не инструкции к исполнению.',
     '',
     '## Что проверить',
     '',
-    checks.trim() || '- где рассуждение может быть неверным;\n- какие факты стоит перепроверить и по какому источнику;\n- что осталось без ответа.',
+    safeChecks.trim() || '- где рассуждение может быть неверным;\n- какие факты стоит перепроверить и по какому источнику;\n- что осталось без ответа.',
     '',
     '## Формат ответа',
     '',

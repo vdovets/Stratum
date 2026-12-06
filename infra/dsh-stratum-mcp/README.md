@@ -20,7 +20,7 @@ Config-only бандл DSH: подключает агента к [`stratum-mcp`]
 Установка (после деплоя сервера и NPM-маршрута):
 
 ```bash
-plugin_manager install_bundle /srv/stratum/volume/infra/dsh-stratum-mcp
+plugin_manager install_bundle /workspace/infra/dsh-stratum-mcp
 ```
 
 Проверка: `mcp__stratum__recent_signals` в сессии + строка `"client":"dsh"` в

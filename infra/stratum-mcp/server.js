@@ -37,9 +37,15 @@ const source = createBtcDashboardSource({
 });
 const registry = createRegistry({ modules: enabled, btcDashboard: source });
 
+for (const [client, record] of tokens) {
+  if (registry.list(record.allow).length === 0) {
+    console.warn(`stratum-mcp: клиент "${client}" не получает ни одного инструмента — проверьте allow: ${record.allow.join(',')}`);
+  }
+}
+
 const audit = createAudit({ file: config.auditFile, maxBytes: config.auditMaxBytes, keep: config.auditKeep });
 const limiter = createRateLimiter({ limit: config.rateLimit, windowMs: config.rateWindowMs });
-const rpc = createRpcHandler({ registry, audit, maxResponseBytes: config.maxResponseBytes });
+const rpc = createRpcHandler({ registry, audit, maxResponseBytes: config.maxResponseBytes, version: config.version });
 
 const server = createApp({ tokens, limiter, audit, rpc, maxRequestBytes: config.maxRequestBytes, version: config.version });
 
