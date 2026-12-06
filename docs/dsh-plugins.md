@@ -315,10 +315,10 @@ language server (`typescript-language-server`, в контейнере отсу�
 |---|---|---|
 | `@stratum/control` | `@stratum/control` → `link:/workspace/infra/dsh-control` | **установлен и активен**; слот `conversation.approval.detail` с `priority: -1` (PR #70), тест — `infra/dsh-control/test/slot-priority.test.mjs` |
 | `@stratum/approval-explain` | — | **не установлен**: первый вариант разбора подтверждений, остался в ветке `feat/approval-explain`; его функции вошли в `@stratum/control`. В профиль не возвращаем, чтобы не было двух регистраций одного слота |
-| `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен, отвечает на подтверждения из Telegram (`docs/approvals.md`) |
+| `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен 0.3.0 (07.12): гонка «веб или Telegram» (`docs/approvals.md`) |
 | `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 06.12, иконка и имя «Стратум» на iPhone |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
-| `@stratum/question-telegram` | после «да» — `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | **код готов 06.12, не установлен**: ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); аудит — наш код, сеть только на `tgbridge:8098/question` |
+| `@stratum/question-telegram` | `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | установлен 0.1.0 (07.12): ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); сеть только на `tgbridge:8098/question` |
 
 Проверка профиля: `cat /root/.dsh/profiles/web/package.json` → `dependencies` и
 `dsh.profile.bundles`. Если в таблице выше и в профиле расхождение — правим таблицу,
