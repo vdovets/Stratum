@@ -32,7 +32,8 @@ config.ALLOWED.push('42', '-1001');
 
 const { state } = require('../src/store');
 const bindings = require('../src/features/bindings');
-const { createReconciler } = require('../src/features/reconcile');
+const reconcileModule = require('../src/features/reconcile');
+const { createReconciler } = reconcileModule;
 const archiveSync = require('../src/features/archive-sync');
 
 const CHAT = 42;
@@ -424,4 +425,141 @@ test('T-127: в закрытой теме команды продолжают р
   });
 
   assert.match(texts.join('\n'), /⚪ выкл|🟢 вкл/, 'команда отработала, а не упала в отказ');
+});
+
+// --- лимиты Telegram (429) и пакетный режим -----------------------------------
+
+function binder429({ replies = [], archived = ['session-a'], sessions }) {
+  const waits = [];
+  const calls = [];
+  const reconciler = createReconciler({
+    getApi: async () => ({}),
+    listSessions: async () => sessions || [session('session-a', 'A')],
+    archived: async () => archived,
+    watchers: { sync() {} },
+    send: async () => ({ ok: true }),
+    editTopic: async () => ({ ok: true }),
+    closeTopic: async (payload) => {
+      calls.push(payload);
+      const next = replies.length ? replies.shift() : { ok: true };
+      return next;
+    },
+    reopenTopic: async () => ({ ok: true }),
+    now: () => Date.now(),
+    delay: async (ms) => { waits.push(ms); },
+    log: { error() {}, warn() {}, log() {} },
+  });
+  return { reconciler, waits, calls };
+}
+
+test('429 с коротким retry_after: ждём и повторяем — тема закрыта', async () => {
+  reset();
+  archiveSync.setEnabled(true);
+  bindLive();
+  const { reconciler, waits, calls } = binder429({
+    replies: [{ ok: false, description: 'Too Many Requests: retry after 3', parameters: { retry_after: 3 } }],
+  });
+
+  const summary = await reconciler.reconcileOnce();
+
+  assert.equal(calls.length, 2, 'один повтор после ожидания');
+  assert.ok(waits.includes(3000), 'ждём столько, сколько просит Telegram: ' + waits.join(','));
+  assert.equal(bindings.get(CHAT, TOPIC).topicClosed, true);
+  assert.equal(summary.closed, 1);
+  assert.equal(summary.deferred, 0);
+});
+
+test('429 с большим retry_after: тему откладываем без ошибки и без ожидания', async () => {
+  reset();
+  archiveSync.setEnabled(true);
+  bindLive();
+  const { reconciler, waits, calls } = binder429({
+    replies: [{ ok: false, description: 'Too Many Requests: retry after 41', parameters: { retry_after: 41 } }],
+  });
+
+  const summary = await reconciler.reconcileOnce();
+
+  assert.equal(calls.length, 1, 'долго не ждём — переносим на следующую сверку');
+  assert.ok(!waits.includes(41000), 'и не спим 41 секунду внутри сверки');
+  assert.equal(summary.deferred, 1);
+  assert.equal(summary.closed, 0);
+  assert.notEqual(bindings.get(CHAT, TOPIC).topicClosed, true, 'привязка не врёт про закрытие');
+  assert.equal(bindings.get(CHAT, TOPIC).status, 'stale', 'сессия всё равно stale');
+});
+
+test('пакет: за одну сверку трогаем не больше лимита тем', async () => {
+  reset();
+  archiveSync.setEnabled(true);
+  const total = reconcileModule.TOPIC_BATCH_LIMIT + 2;
+  const sessions = [];
+  const archived = [];
+  for (let i = 0; i < total; i++) {
+    const threadId = 100 + i;
+    bindLive('session-' + i, { threadId, title: 'T' + i, topicName: 'crypto · T' + i });
+    sessions.push(session('session-' + i, 'T' + i));
+    archived.push('session-' + i);
+  }
+  const { reconciler, calls } = binder429({ archived, sessions });
+
+  const first = await reconciler.reconcileOnce();
+  assert.equal(calls.length, reconcileModule.TOPIC_BATCH_LIMIT, 'за сверку — не больше лимита');
+  assert.equal(first.closed, reconcileModule.TOPIC_BATCH_LIMIT);
+  assert.equal(first.deferred, total - reconcileModule.TOPIC_BATCH_LIMIT, 'остальное отложено');
+
+  const second = await reconciler.reconcileOnce();
+  assert.equal(calls.length, total, 'следующая сверка добирает остаток');
+  assert.equal(second.closed, total - reconcileModule.TOPIC_BATCH_LIMIT);
+});
+
+test('между операциями с темами — пауза', async () => {
+  reset();
+  archiveSync.setEnabled(true);
+  bindLive('session-a', { threadId: 100, title: 'A', topicName: 'crypto · A' });
+  bindLive('session-b', { threadId: 101, title: 'B', topicName: 'crypto · B' });
+  const { reconciler, waits } = binder429({
+    sessions: [session('session-a', 'A'), session('session-b', 'B')],
+    archived: ['session-a', 'session-b'],
+  });
+
+  await reconciler.reconcileOnce();
+
+  assert.ok(waits.includes(reconcileModule.TOPIC_PACE_MS),
+    'пауза между closeForumTopic: ' + waits.join(','));
+});
+
+test('429 на editForumTopic: проверка темы повторяется один раз', async () => {
+  reset();
+  archiveSync.setEnabled(true);
+  bindLive();
+  let calls = 0;
+  const reconciler = createReconciler({
+    getApi: async () => ({}),
+    listSessions: async () => [session('session-a', 'A')],
+    archived: async () => [],
+    watchers: { sync() {} },
+    send: async () => ({ ok: true }),
+    editTopic: async () => {
+      calls += 1;
+      return calls === 1
+        ? { ok: false, description: 'Too Many Requests: retry after 2', parameters: { retry_after: 2 } }
+        : { ok: true };
+    },
+    closeTopic: async () => ({ ok: true }),
+    reopenTopic: async () => ({ ok: true }),
+    now: () => Date.now(),
+    delay: async () => {},
+    log: { error() {}, warn() {}, log() {} },
+  });
+
+  await reconciler.reconcileOnce();
+
+  assert.equal(calls, 2, 'один повтор на 429 в проверке темы');
+  assert.equal(bindings.get(CHAT, TOPIC).status, 'active');
+});
+
+test('сводка сверки показывает закрытые, открытые и отложенные', () => {
+  const text = reconcileModule.summaryText({ checked: 3, active: 1, stale: 2, renamed: 0, dropped: 0, closed: 2, reopened: 1, deferred: 4 });
+  assert.match(text, /закрыто 2/);
+  assert.match(text, /открыто 1/);
+  assert.match(text, /отложено 4/);
 });

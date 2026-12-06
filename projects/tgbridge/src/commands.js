@@ -21,7 +21,7 @@ const { allSessions, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog,
 const bindingModel = require('./features/bindings');
 const { bindBackupTopic, clearBackupTopic } = require('./features/backup');
 const watchers = require('./features/watchers');
-const { reconcileOnce } = require('./features/reconcile');
+const { reconcileOnce, summaryText } = require('./features/reconcile');
 const { addReminder, listReminders } = require('./features/reminders');
 const { statusText, serverText, usageText, modelText, setModelText, goalText, logsText, alertsText,
   certsText, agentState, exportSession, restartContainer, updateStack, searchesText, pluginsText,
@@ -611,11 +611,12 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       true);
   }
   if (cmd === '/reconcile') {
-    // Ручная сверка привязок — тот же текст, что у кнопки «🔄 Сверить» в /bindings.
+    // Ручная сверка привязок и пакетная синхронизация тем с вебом (архив ↔ тема).
+    // Тот же текст, что у кнопки «🔄 Сверить» в /bindings.
     try {
       const s = await reconcileOnce();
       return send(chatId, threadId,
-        `🔄 Сверка: проверено ${s.checked}, активных ${s.active}, stale ${s.stale}, переименовано ${s.renamed}, тем удалено ${s.dropped}`, true);
+        summaryText(s), true);
     } catch (e) {
       return send(chatId, threadId, 'Не смог сверить: ' + e.message, true);
     }

@@ -18,6 +18,13 @@ const RECONCILE_INTERVAL_MS = 5 * 60 * 1000;
 // имена сверяем раз в 5 минут, а саму живость — раз в 30 (реже 429 и меньше шума).
 const TOPIC_LIVENESS_MS = 30 * 60 * 1000;
 const NET_WARN_MS = 30 * 60 * 1000;
+// Telegram считает операции с темами как сообщения: закрыть 26 тем одним залпом — это 429
+// и «retry after 41 с» (наблюдение 06.12). Поэтому: пауза между операциями, не больше
+// TOPIC_BATCH_LIMIT тем за сверку, и повтор по 429 только если ждать недолго.
+const TOPIC_PACE_MS = 1200;
+const TOPIC_BATCH_LIMIT = 6;
+const TOPIC_429_MAX_WAIT_MS = 10000;
+
 /** Сводка для лога и /bindings. */
 function summarize(items) {
   return {
@@ -31,7 +38,38 @@ function summarize(items) {
     closed: items.closed || 0,
     reopened: items.reopened || 0,
     waiting: items.waiting || 0,
+    deferred: items.deferred || 0,
   };
+}
+
+/** Строка сводки для /reconcile и кнопки «🔄 Сверить» — одна и та же. */
+function summaryText(items = {}) {
+  const n = (v) => Number(v) || 0;
+  return [
+    `🔄 Сверка: проверено ${n(items.checked)}`,
+    `активных ${n(items.active)}`,
+    `stale ${n(items.stale)}`,
+    `переименовано ${n(items.renamed)}`,
+    `тем удалено ${n(items.dropped)}`,
+    `закрыто ${n(items.closed)}`,
+    `открыто ${n(items.reopened)}`,
+    `отложено ${n(items.deferred)}`,
+  ].join(', ');
+}
+
+/** «retry after N» из ответа Telegram 429 (в мс). */
+function retryAfterMs(result) {
+  const text = String((result && (result.description || result.error)) || '');
+  const m = text.match(/retry after (\d+)/i);
+  const fromText = m ? Number(m[1]) : 0;
+  const fromField = result && result.parameters && Number(result.parameters.retry_after);
+  return Math.max(fromText, fromField || 0) * 1000;
+}
+
+/** Ответ Telegram «слишком часто» (429). */
+function isRateLimit(result) {
+  return Boolean(result && result.ok === false
+    && /Too Many Requests|429|retry after/i.test(String(result.description || result.error || '')));
 }
 
 /** Похоже ли на сетевой сбой, а не на ответ Telegram (нет кода и описания). */
@@ -111,26 +149,66 @@ function createReconciler(options = {}) {
       .catch((e) => log.error('reconcile: уведомление о теме:', e.message));
   }
 
-  /** closeForumTopic/reopenForumTopic с одним повтором на сетевой сбой. */
-  async function topicWithRetry(fn, payload) {
-    let result = await fn(payload);
-    if (!isNetworkFailure(result)) return result;
-    await delay(1500);
-    result = await fn(payload);
-    return result;
+  // Лимит Telegram в сверке: одна строка на 5 минут вместо строки на тему.
+  let rateWarnAt = 0;
+  let rateWarnCount = 0;
+  function noteRateLimit(result) {
+    rateWarnCount += 1;
+    const at = now();
+    if (at - rateWarnAt < 5 * 60 * 1000) return;
+    rateWarnAt = at;
+    const wait = Math.round(retryAfterMs(result) / 1000);
+    const warn = (typeof log.warn === 'function' ? log.warn : log.error).bind(log);
+    warn(`сверка: лимит Telegram — ${rateWarnCount} тем отложено до следующей сверки${wait ? ` (retry after ${wait} с)` : ''}`);
+    rateWarnCount = 0;
   }
-  const closeTopicWithRetry = (payload) => topicWithRetry(closeTopic, payload);
-  const reopenTopicWithRetry = (payload) => topicWithRetry(reopenTopic, payload);
 
-  /** editForumTopic с одним повтором на сетевой сбой. */
+  // Пауза между операциями с темами и счётчик операций за сверку.
+  let topicOpsInPass = 0;
+  async function paceTopicOp() {
+    if (topicOpsInPass > 0) await delay(TOPIC_PACE_MS);
+    topicOpsInPass += 1;
+  }
+
+  /**
+   * closeForumTopic/reopenForumTopic с защитой от 429 и сетевых сбоев.
+   * Короткий «retry after» пережидаем и повторяем один раз; длинный — откладываем
+   * на следующую сверку (возвращаем rateLimited, чтобы не писать про ошибку в тему).
+   */
+  async function topicWithRetry(fn, payload) {
+    const first = await fn(payload);
+    if (isNetworkFailure(first)) {
+      await delay(1500);
+      return fn(payload);
+    }
+    if (!isRateLimit(first)) return first;
+    const wait = retryAfterMs(first);
+    if (!wait || wait > TOPIC_429_MAX_WAIT_MS) return { ...first, rateLimited: true, retryAfterMs: wait };
+    await delay(wait);
+    return fn(payload);
+  }
+  async function closeTopicWithRetry(payload) {
+    await paceTopicOp();
+    return topicWithRetry(closeTopic, payload);
+  }
+  async function reopenTopicWithRetry(payload) {
+    await paceTopicOp();
+    return topicWithRetry(reopenTopic, payload);
+  }
+
+  /** editForumTopic с одним повтором на сетевой сбой и на короткий 429. */
   async function editTopicWithRetry(payload) {
     let result = await editTopic(payload);
-    if (!isNetworkFailure(result)) return result;
-    await delay(1500);
-    result = await editTopic(payload);
-    return result;
+    if (isNetworkFailure(result)) {
+      await delay(1500);
+      return editTopic(payload);
+    }
+    if (!isRateLimit(result)) return result;
+    const wait = retryAfterMs(result);
+    if (!wait || wait > TOPIC_429_MAX_WAIT_MS) return { ...result, rateLimited: true, retryAfterMs: wait };
+    await delay(wait);
+    return editTopic(payload);
   }
-
   function viewOf(session) {
     const pv = (session.projections && session.projections.values) || {};
     return {
@@ -148,8 +226,9 @@ function createReconciler(options = {}) {
   async function reconcileOnce() {
     const summary = {
       checked: 0, active: 0, stale: 0, revived: 0, renamed: 0, orphan: 0, dropped: 0,
-      closed: 0, reopened: 0, waiting: 0,
+      closed: 0, reopened: 0, waiting: 0, deferred: 0,
     };
+    topicOpsInPass = 0;
     let items = [];
     let archived = new Set();
     try {
@@ -195,14 +274,23 @@ function createReconciler(options = {}) {
         const mayClose = isArchived && archiveSync.enabled()
           && Boolean(b.threadId) && !isProtectedRecord(b);
         if (mayClose && rec.topicClosed !== true) {
-          const closed = await closeTopicWithRetry({ chat_id: b.chatId, message_thread_id: b.threadId });
-          if (closed && closed.ok) {
-            bindings.touch(b.key, { topicClosed: true, closedAt: now() });
-            summary.closed += 1;
-            try { await sendImpl(b.chatId, b.threadId, archiveSync.ARCHIVED_CLOSED_TEXT, false); }
-            catch (e) { log.error('reconcile: строка о закрытии темы:', e.message); }
+          // Пакет: за одну сверку не больше TOPIC_BATCH_LIMIT тем — остальное самим
+          // следующим проходом (без ошибок и без 429).
+          if (summary.closed >= TOPIC_BATCH_LIMIT) {
+            summary.deferred += 1;
           } else {
-            noteTopicFailure(b, 'закрыть', closed);
+            const closed = await closeTopicWithRetry({ chat_id: b.chatId, message_thread_id: b.threadId });
+            if (closed && closed.ok) {
+              bindings.touch(b.key, { topicClosed: true, closedAt: now() });
+              summary.closed += 1;
+              try { await sendImpl(b.chatId, b.threadId, archiveSync.ARCHIVED_CLOSED_TEXT, false); }
+              catch (e) { log.error('reconcile: строка о закрытии темы:', e.message); }
+            } else if (closed && closed.rateLimited) {
+              summary.deferred += 1;
+              noteRateLimit(closed);
+            } else {
+              noteTopicFailure(b, 'закрыть', closed);
+            }
           }
         } else if (fresh) {
           try {
@@ -240,6 +328,11 @@ function createReconciler(options = {}) {
             continue;
           }
           const opened = await reopenTopicWithRetry({ chat_id: b.chatId, message_thread_id: b.threadId });
+          if (opened && opened.rateLimited) {
+            summary.deferred += 1;
+            noteRateLimit(opened);
+            continue;
+          }
           if (!opened || !opened.ok) {
             noteTopicFailure(b, 'открыть', opened);
             continue;
@@ -329,7 +422,11 @@ module.exports = {
   createReconciler,
   markStaleAndNotify,
   summarize,
+  summaryText,
   RECONCILE_INTERVAL_MS,
+  TOPIC_PACE_MS,
+  TOPIC_BATCH_LIMIT,
+  TOPIC_429_MAX_WAIT_MS,
   // parseKey реэкспортируется для удобства обработчиков
   parseKey,
 };

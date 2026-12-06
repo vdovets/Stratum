@@ -26,12 +26,15 @@ const { ALLOWED } = require('../src/config');
 ALLOWED.push('42');   // чат разрешён только на время теста
 
 // /reconcile проверяется без DSH: подменяем reconcileOnce управляемым фейком
-// до загрузки commands (как это делает полигон для клиента DSH).
+// до загрузки commands (как это делает полигон для клиента DSH). Сводку берём
+// из настоящего модуля — иначе тест сравнивал бы текст сам с собой.
+const realReconcile = require('../src/features/reconcile');
+const realSummaryText = realReconcile.summaryText;
 const reconcilePath = require.resolve('../src/features/reconcile');
 let reconcileImpl = async () => ({ checked: 0, active: 0, stale: 0, renamed: 0, dropped: 0 });
 require.cache[reconcilePath] = {
   id: reconcilePath, filename: reconcilePath, loaded: true,
-  exports: { reconcileOnce: (...args) => reconcileImpl(...args) },
+  exports: { reconcileOnce: (...args) => reconcileImpl(...args), summaryText: realSummaryText },
 };
 
 const { handleCommand } = require('../src/commands');
@@ -75,7 +78,7 @@ test('/reconcile: успешная сверка отдаёт сводку как
   assert.equal(sent.length, 1);
   assert.equal(sent[0].body.chat_id, 42);
   assert.equal(sent[0].body.text,
-    '🔄 Сверка: проверено 3, активных 2, stale 1, переименовано 1, тем удалено 0');
+    '🔄 Сверка: проверено 3, активных 2, stale 1, переименовано 1, тем удалено 0, закрыто 0, открыто 0, отложено 0');
 });
 
 test('/reconcile: ошибка reconcileOnce не роняет обработчик', async () => {
