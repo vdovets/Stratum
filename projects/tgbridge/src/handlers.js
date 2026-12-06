@@ -15,7 +15,7 @@ const { ALLOWED, WORKDIR } = require('./config');
 const { roleOf } = require('./roles');
 const { getApi } = require('./dsh/client');
 const { unmappedSessions } = require('./features/sessions');
-const { reconcileOnce } = require('./features/reconcile');
+const { reconcileOnce, summaryText } = require('./features/reconcile');
 const { ensureGeneralBinding } = require('./features/general');
 const { topicName } = require('./lib/areas');
 const archiveSync = require('./features/archive-sync');
@@ -211,8 +211,7 @@ async function handleCallback(cb) {
     if (action === 'sync') {
       try {
         const s = await reconcileOnce();
-        return send(chatId, threadId,
-          `🔄 Сверка: проверено ${s.checked}, активных ${s.active}, stale ${s.stale}, переименовано ${s.renamed}, тем удалено ${s.dropped}`, true);
+        return send(chatId, threadId, summaryText(s), true);
       } catch (e) { return send(chatId, threadId, 'Не смог сверить: ' + e.message, true); }
     }
     if (action === 'unbind-here') {
