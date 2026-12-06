@@ -59,16 +59,24 @@ async function reopenForumTopic(chatId, threadId) {
   return topicActionResult(await tg('reopenForumTopic', { chat_id: chatId, message_thread_id: threadId }));
 }
 
-function keyboard(chatId) {
+function keyboard(chatId, sessionId) {
   // web_app допустим только в личке; в группах используем обычную ссылку.
   const isGroup = String(chatId).startsWith('-');
   const mini = isGroup
     ? { text: '🖥 Mini app', url: MINIAPP }
     : { text: '🖥 Mini app', web_app: { url: MINIAPP } };
-  return { inline_keyboard: [
+  const rows = [
     [{ text: '📊 Статус', callback_data: 'status' }, { text: '📜 Логи', callback_data: 'logs' }],
     [mini, { text: '⏹ Стоп', callback_data: 'stop' }],
-  ] };
+  ];
+  // Та же сессия в вебе: кнопка-ссылка, чтобы открыть разговор в один клик.
+  if (sessionId) {
+    rows.push([{
+      text: '🔗 Открыть в вебе',
+      url: MINIAPP + (MINIAPP.includes('?') ? '&' : '?') + 'session=' + encodeURIComponent(sessionId),
+    }]);
+  }
+  return { inline_keyboard: rows };
 }
 
 // Тема удалена, чат удалён или бот выгнан — привязка больше не имеет смысла.
@@ -143,6 +151,32 @@ async function sendFile(chatId, threadId, absPath) {
     return true;
   } catch (e) { console.error('sendFile:', e.message); return false; }
 }
+
+/**
+ * Отправить изображение из веб-сессии в тему: байты пришли base64 из
+ * `session/attachment`. Фото — sendPhoto, крупное — документом, чтобы не терять.
+ * @param {number} chatId
+ * @param {number} threadId
+ * @param {string} base64
+ * @param {string} mediaType
+ * @param {string} [name]
+ * @returns {Promise<boolean>}
+ */
+async function sendImageBase64(chatId, threadId, base64, mediaType, name = 'image') {
+  try {
+    const buf = Buffer.from(String(base64), 'base64');
+    if (!buf.length) return false;
+    const large = buf.length > 9 * 1024 * 1024;
+    const form = new FormData();
+    form.append('chat_id', String(chatId));
+    if (threadId) form.append('message_thread_id', String(threadId));
+    form.append(large ? 'document' : 'photo', new Blob([buf], { type: mediaType || 'image/jpeg' }), name);
+    const res = await fetch(`${API}/${large ? 'sendDocument' : 'sendPhoto'}`, { method: 'POST', body: form });
+    const data = await res.json().catch(() => ({ ok: false }));
+    if (!data.ok) { console.error(large ? 'sendDocument:' : 'sendPhoto:', data.description); return false; }
+    return true;
+  } catch (e) { console.error('sendImageBase64:', e.message); return false; }
+}
 // Отправить файл из /workspace по относительному пути. Возвращает текст ошибки или null.
 async function openFile(chatId, threadId, rel) {
   const clean = String(rel || '').replace(/^\/+/, '').trim();
@@ -158,6 +192,6 @@ async function openFile(chatId, threadId, rel) {
 }
 
 module.exports = {
-  tg, keyboard, sendWith, send, dropDeadBinding, sendFile, openFile,
+  tg, keyboard, sendWith, send, dropDeadBinding, sendFile, sendImageBase64, openFile,
   closeForumTopic, reopenForumTopic, topicActionResult,
 };

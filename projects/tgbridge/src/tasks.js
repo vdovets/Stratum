@@ -205,7 +205,8 @@ async function execute(chatId, threadId, text, { fromQueue = false } = {}) {
     }
     if (!edited) await send(chatId, threadId, parts[0]);
     for (const part of parts.slice(1)) await send(chatId, threadId, part);
-    await tg('sendMessage', { chat_id: chatId, message_thread_id: threadId || undefined, text: 'Ещё что-нибудь?', reply_markup: keyboard(chatId) });
+    // «Ещё что-нибудь?» + кнопка «Открыть в вебе» на ту же сессию (паритет ссылок).
+    await tg('sendMessage', { chat_id: chatId, message_thread_id: threadId || undefined, text: 'Ещё что-нибудь?', reply_markup: keyboard(chatId, res.sid || (known && known.sessionId)) });
   } catch (e) {
     metrics.turnFailed();
     console.error('execute:', e.message);

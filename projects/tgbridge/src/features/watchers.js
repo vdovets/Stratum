@@ -10,7 +10,7 @@
  */
 'use strict';
 const { keyOf, parseKey, activeTargets, list } = require('./bindings');
-const { messageText } = require('../lib/text');
+const { messageText, fileButtons } = require('../lib/text');
 const { skipMirror, wasOurPrompt } = require('../lib/mirror');
 const { createNoiseGate } = require('../lib/log-throttle');
 
@@ -63,11 +63,19 @@ async function deliverWithRetry({ send, chatId, threadId, text, delay, log, maxR
  * Создать менеджер watcher'ов. Зависимости инжектируются — тесты работают без сети.
  * @param {{getApi?:Function, send?:Function, delay?:Function, log?:object, backoff?:number[],
  *          maxErrors?:number, onGone?:Function, notifyGeneral?:Function}} options
+ * @param {{getApi?:Function, send?:Function, sendButtons?:Function, sendImage?:Function,
+ *          delay?:Function, log?:object, backoff?:number[],
+ *          maxErrors?:number, onGone?:Function, notifyGeneral?:Function}} options
  */
 function createWatchers(options = {}) {
   const getApiImpl = options.getApi || (() => require('../dsh/client').getApi());
   const sendImpl = options.send
     || ((chatId, threadId, text, kb) => require('../lib/telegram').send(chatId, threadId, text, kb));
+  // Кнопки и фото — отдельные вызовы: у send 4-й аргумент — флаг клавиатуры, а не разметка.
+  const sendButtonsImpl = options.sendButtons
+    || ((chatId, threadId, text, markup) => require('../lib/telegram').sendWith(chatId, threadId, text, markup));
+  const sendImageImpl = options.sendImage
+    || ((chatId, threadId, data, mediaType, name) => require('../lib/telegram').sendImageBase64(chatId, threadId, data, mediaType, name));
   const delay = options.delay || ((ms) => new Promise((resolve) => { setTimeout(resolve, ms); }));
   const log = options.log || console;
   const backoff = options.backoff || BACKOFF_MS;
@@ -88,6 +96,8 @@ function createWatchers(options = {}) {
   const dropsGate = createNoiseGate({ windowMs: 5 * 60 * 1000, log });
   const counters = {
     started: 0, stopped: 0, mirrorSent: 0, mirrorFailed: 0, gaps: 0,
+    // Фото из веба в тему и кнопки «📎» для present.
+    imagesSent: 0, filesSent: 0,
     // reconnects — только повторный сбой подряд (подписка действительно рвалась);
     // wsDrops — каждый обрыв, включая одиночный, который закрылся переподпиской.
     reconnects: 0, wsDrops: 0,
@@ -107,6 +117,69 @@ function createWatchers(options = {}) {
    * Зеркалить событие в цели. kind: 'user' — реплика из веба, 'assistant' — ответ агента.
    * Свой промпт (ходя из Telegram) включает подавление ответов, чтобы tasks.js не дублировал.
    */
+  /**
+   * Собрать результаты `present` за ход: в вебе это карточки файлов,
+   * в теме — кнопки «📎 имя» тем же сообщением после turn/end.
+   */
+  function collectPresent(st, data) {
+    try {
+      const args = typeof data.arguments === 'string' ? JSON.parse(data.arguments) : data.arguments;
+      const files = Array.isArray(args && args.files) ? args.files : [];
+      st.presentFiles = st.presentFiles || [];
+      for (const file of files) {
+        if (!file || typeof file.path !== 'string') continue;
+        if (st.presentFiles.some((item) => item.path === file.path)) continue;
+        st.presentFiles.push({ path: file.path, description: file.description || '' });
+      }
+    } catch (e) { log.error('present parse:', e.message); }
+  }
+
+  async function flushPresent(st) {
+    const files = st.presentFiles || [];
+    if (!files.length) return;
+    st.presentFiles = [];
+    if (!st.targets.size) return;
+    const rows = fileButtons(files.map((file) => file.path));
+    if (!rows.length) return;
+    const names = files.map((file) => file.path.split('/').pop()).slice(0, 3).join(', ');
+    for (const key of targetsOf(st)) {
+      const { chatId, threadId } = parseKey(key);
+      try {
+        await sendButtonsImpl(chatId, threadId, `📦 Результат: ${names}`, { inline_keyboard: rows });
+        counters.filesSent += 1;
+      } catch (e) { log.error('present flush:', e.message); }
+    }
+  }
+
+  /**
+   * Изображения из веб-сообщения — в тему: байты берём строго через
+   * `session/attachment` (вложение сессии), а не с диска.
+   */
+  async function mirrorImages(st, ev, api) {
+    const content = (ev.data && ev.data.content) || [];
+    const images = content.filter((block) => block && block.type === 'image' && block.attachment
+      && typeof block.attachment.attachmentId === 'string');
+    if (!images.length || !st.targets.size) return;
+    st.seenImages = st.seenImages || new Set();
+    for (const block of images.slice(0, 3)) {
+      const attachment = block.attachment;
+      if (st.seenImages.has(attachment.attachmentId)) continue;
+      st.seenImages.add(attachment.attachmentId);
+      if (st.seenImages.size > 200) st.seenImages.delete(st.seenImages.values().next().value);
+      try {
+        const value = await api.call('session/attachment', { request: { sessionId: st.sessionId, attachment } });
+        const data = value && value.data;
+        if (!data) continue;
+        for (const key of targetsOf(st)) {
+          const { chatId, threadId } = parseKey(key);
+          const ok = await sendImageImpl(chatId, threadId, data, attachment.mediaType, attachment.name || 'image');
+          if (ok) counters.imagesSent += 1;
+        }
+        log.log('mirror image:', shortId(st.sessionId), attachment.mediaType, attachment.bytes || 0);
+      } catch (e) { log.error('mirror image:', e.message); }
+    }
+  }
+
   async function mirror(st, ev, kind = 'user') {
     const part = messageText(ev.data);
     if (!part) return;
@@ -204,9 +277,11 @@ function createWatchers(options = {}) {
     if (st.lastSeq === null) { st.lastSeq = seq; return; }
     if (seq <= st.lastSeq) return;
     st.lastSeq = seq;
-    if (ev.type === 'turn/end') { st.suppressAssistant = false; return; }
-    if (ev.type === 'user/message') { void mirror(st, ev, 'user'); return; }
-    if (ev.type === 'assistant/message') { void mirror(st, ev, 'assistant'); }
+    if (ev.type === 'turn/end') { st.suppressAssistant = false; void flushPresent(st); return; }
+    if (ev.type === 'user/message') { void mirror(st, ev, 'user'); void mirrorImages(st, ev, api); return; }
+    if (ev.type === 'assistant/message') { void mirror(st, ev, 'assistant'); return; }
+    // Результаты `present`: в вебе — карточка, в теме — кнопка «📎 имя» после хода.
+    if (ev.type === 'tool/call' && ev.data && ev.data.name === 'present') { collectPresent(st, ev.data); }
   }
 
   async function loop(st) {
