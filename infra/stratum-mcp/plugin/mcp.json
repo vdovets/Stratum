@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "stratum": {
+      "url": "https://mcp.offlinenet.io/mcp",
+      "type": "streamable-http"
+    }
+  }
+}
