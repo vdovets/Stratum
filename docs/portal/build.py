@@ -36,7 +36,7 @@ RECIPES = os.path.join(REPO, 'docs', 'recipes.json')
 DSH_DOC = os.path.join(ROOT, 'dsh.md')
 MODELS_DOC = os.path.join(ROOT, 'models.md')
 
-VERSION = '1.2.1'
+VERSION = '1.2.2'
 
 
 def build_info():
@@ -58,29 +58,34 @@ def build_info():
 
 BUILD = build_info()
 
-# Страница → источник → дата проверки. Карта портала собирается из этого списка.
+# Страница → подпись в меню → группа → источник → дата проверки.
+# Один список на всё: меню (NAV_TREE больше нет), карта портала и подвал собираются
+# отсюда, поэтому страница не может выпасть из одного места и остаться в другом.
 PAGES = [
-    ('index.html', 'панель', 'Панель', 'docs/portal/index_body.html', '2026-12-03'),
-    ('sitemap.html', 'карта портала', 'Панель', 'docs/portal/build.py', '2026-12-03'),
-    ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-03'),
+    ('index.html', 'панель', 'Панель', 'docs/portal/index_body.html', '2026-12-06'),
+    ('sitemap.html', 'карта портала', 'Панель', 'docs/portal/build.py', '2026-12-06'),
+    ('control.html', 'контроль', 'Контроль', 'docs/control-and-safety.md', '2026-12-05'),
+    ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
+    ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-06'),
     ('guide.html', 'инструкция бота', 'Бот', 'docs/portal/guide.md', '2026-12-03'),
-    ('code.html', 'код бота', 'Бот', 'projects/tgbridge/src/', '2026-12-03'),
+    ('code.html', 'код бота', 'Бот', 'projects/tgbridge/src/', '2026-12-06'),
+    ('mobile.html', 'с телефона', 'Бот', 'docs/portal/mobile.md', '2026-12-06'),
     ('dsh.html', 'возможности агента', 'DSH', 'docs/portal/dsh.md', '2026-12-04'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
-    ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-03'),
+    ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
     ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
     ('server-tests.html', 'тесты сервера', 'Тесты', 'docs/server-test-plan.md', '2026-12-03'),
     ('security-tests.html', 'тесты безопасности', 'Тесты', 'docs/security-test-plan.md', '2026-12-03'),
-    ('journal-tests.html', 'тесты журнала', 'Тесты', 'journal/test-plan.json', '2026-12-03'),
-    ('journal-findings.html', 'находки журнала', 'Тесты', 'journal/test-findings.json', '2026-12-03'),
-    ('resources.html', 'ресурсы', 'Сервер', 'docs/inventory.md', '2026-12-03'),
+    ('journal-tests.html', 'журнал', 'Тесты', 'journal/test-plan.json', '2026-12-03'),
+    ('journal-findings.html', 'находки', 'Тесты', 'journal/test-findings.json', '2026-12-03'),
+    ('resources.html', 'ресурсы', 'Сервер', 'docs/inventory.md', '2026-12-06'),
     ('dns.html', 'DNS', 'Сервер', 'docs/dns-map.md', '2026-12-03'),
     ('infra.html', 'инфраструктура', 'Сервер', 'docs/portal/infra.svg', '2026-12-03'),
     ('recovery.html', 'восстановление', 'Сервер', 'docs/recovery.md', '2026-12-03'),
-    ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-03'),
+    ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-06'),
+    ('repositories.html', 'репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
     ('payments.html', 'оплаты', 'Проект', 'docs/payments.json', '2026-12-03'),
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
-    ('repositories.html', 'наши репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
 ]
 
 CSS = """
@@ -214,31 +219,43 @@ main { grid-column:2; grid-row:1; min-width:0; }
 }
 """
 
-NAV_TREE = [
-    ('Панель', [('index.html', 'панель'), ('sitemap.html', 'карта портала')]),
-    ('Контроль', [('control.html', 'контроль'), ('plugins.html', 'наши плагины')]),
-    ('Бот', [('bot.html', 'команды бота'), ('guide.html', 'инструкция бота'),
-             ('code.html', 'код бота'), ('mobile.html', 'с телефона')]),
-    ('DSH', [('dsh.html', 'возможности агента'), ('models.html', 'ИИ-модели')]),
-    ('Тесты', [('recon.html', 'сверка'), ('map.html', 'карта бота'),
-               ('server-tests.html', 'тесты сервера'),
-               ('security-tests.html', 'тесты безопасности'),
-               ('journal-tests.html', 'журнал'), ('journal-findings.html', 'находки')]),
-    ('Сервер', [('resources.html', 'ресурсы'), ('dns.html', 'DNS'),
-                ('infra.html', 'инфраструктура'), ('recovery.html', 'восстановление'),
-                ('https://status.offlinenet.io', 'статус · Kuma'),
-                ('https://infra.offlinenet.io', 'стеки · Portainer'),
-                ('https://logs.offlinenet.io', 'логи · Dozzle')]),
-    ('Проект', [('incidents.html', 'инциденты'), ('repositories.html', 'репозитории'),
-                ('payments.html', 'оплаты'),
-                ('recipes.html', 'рецепты'), ('https://offlinenet.tech', 'журнал'),
-                ('https://stratum.is', 'stratum.is')]),
-]
+# Внешние ссылки меню — единственное, что не является страницей портала.
+# Ставятся в конец своей группы.
+NAV_EXTERNAL = {
+    'Сервер': [('https://status.offlinenet.io', 'статус · Kuma'),
+               ('https://infra.offlinenet.io', 'стеки · Portainer'),
+               ('https://logs.offlinenet.io', 'логи · Dozzle')],
+    'Проект': [('https://offlinenet.tech', 'журнал'),
+               ('https://stratum.is', 'stratum.is')],
+}
+
+
+def nav_tree():
+    """Группы меню: страницы из PAGES в их порядке плюс внешние ссылки группы.
+
+    Отдельного списка меню нет намеренно: пока их было два (NAV_TREE и PAGES),
+    три страницы (control, plugins, mobile) жили в меню, но выпали из карты
+    портала — владелец видел 21 страницу при 24 живых. Теперь разойтись нечему.
+    """
+    tree, seen = [], set()
+    for href, label, group, _source, _checked in PAGES:
+        if not tree or tree[-1][0] != group:
+            if group in seen:
+                raise SystemExit(f'PAGES: группа «{group}» должна идти подряд')
+            seen.add(group)
+            tree.append((group, []))
+        tree[-1][1].append((href, label))
+    external = {g: list(items) for g, items in NAV_EXTERNAL.items()}
+    for _group, items in tree:
+        items.extend(external.pop(_group, []))
+    if external:
+        raise SystemExit('NAV_EXTERNAL: группа без страниц в PAGES: ' + ', '.join(external))
+    return tree
 
 
 def nav(active):
     parts = ['<aside class="sidenav"><div class="navtitle">навигатор</div>']
-    for group, items in NAV_TREE:
+    for group, items in nav_tree():
         links = ''.join(
             f'<li{" class=active" if href == active else ""}><a href="{href}">{label}</a></li>'
             for href, label in items)
@@ -264,8 +281,23 @@ def shell(title, subtitle, body, active):
 </div></div></body></html>"""
 
 
-def page_index():
+def plural(n, one, few, many):
+    """Русское склонение: 1 команда, 2 команды, 5 команд."""
+    n = abs(n) % 100
+    if 11 <= n <= 14:
+        return many
+    n %= 10
+    return one if n == 1 else (few if 2 <= n <= 4 else many)
+
+
+def page_index(cmds):
     body = open(os.path.join(ROOT, 'index_body.html'), encoding='utf-8').read()
+    # Цифры на панели не пишутся руками: количество команд считается из ui.js.
+    total = sum(len(v) for v in cmds.values())
+    body = body.replace('{{BOT_COMMANDS}}',
+                        f'{total} {plural(total, "команда", "команды", "команд")}')
+    if '{{' in body:
+        raise SystemExit('index_body.html: незаполненный плейсхолдер')
     return shell('Панель', 'внутренняя панель · доступ по списку',
                  '<div class="grid">' + body + '</div>', 'index.html')
 
@@ -690,9 +722,9 @@ def page_recon():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page_index())
-    open(os.path.join(OUT, 'style.css'), 'w', encoding='utf-8').write(CSS)
     cmds = bot_commands()
+    open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page_index(cmds))
+    open(os.path.join(OUT, 'style.css'), 'w', encoding='utf-8').write(CSS)
     open(os.path.join(OUT, 'bot.html'), 'w', encoding='utf-8').write(page_bot(cmds))
     open(os.path.join(OUT, 'guide.html'), 'w', encoding='utf-8').write(page_guide())
     open(os.path.join(OUT, 'mobile.html'), 'w', encoding='utf-8').write(page_mobile())
@@ -736,6 +768,12 @@ def main():
     missing = [p[0] for p in PAGES if not os.path.exists(os.path.join(OUT, p[0]))]
     if missing:
         raise SystemExit('нет страниц из PAGES: ' + ', '.join(missing))
+    # Обратная проверка: собранная страница без строки в PAGES не попадёт ни в меню,
+    # ни в карту портала. Это дефект сборки, а не косметика.
+    stray = sorted(set(f for f in os.listdir(OUT) if f.endswith('.html'))
+                   - {p[0] for p in PAGES})
+    if stray:
+        raise SystemExit('страницы собраны, но их нет в PAGES: ' + ', '.join(stray))
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
           f'{len(domains)} domains, {len(stacks)} stacks, {len(cabinets)} cabinets, '
           f'{len(PAGES)} pages, v{BUILD["version"]} {BUILD["commit"]}, '

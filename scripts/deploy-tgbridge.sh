@@ -119,7 +119,10 @@ if [ "$NO_PORTAL" = 0 ]; then
   chmod -R a+rX "$SRC" "$ROOT/docs" 2>/dev/null || true
   # Путь на хосте: /workspace в контейнере смонтирован как /srv/stratum/volume.
   HOST_ROOT="${ROOT/#\/workspace//srv/stratum/volume}"
-  if ssh_run "cd '$HOST_ROOT' && rm -rf /tmp/portal-out && PORTAL_OUT=/tmp/portal-out python3 docs/portal/build.py && \
+  # Коммит берём из дерева, из которого деплоим: worktree на хосте git не видит
+  # (его .git указывает в контейнер), и в подвале стояло «—».
+  PORTAL_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '')"
+  if ssh_run "cd '$HOST_ROOT' && rm -rf /tmp/portal-out && PORTAL_COMMIT='$PORTAL_COMMIT' PORTAL_OUT=/tmp/portal-out python3 docs/portal/build.py && \
       sudo cp -a /opt/stacks/portal/html '/opt/stacks/portal/html.bak-$STAMP' && \
       sudo install -m 644 /tmp/portal-out/*.html /tmp/portal-out/style.css /opt/stacks/portal/html/ && \
       ls -dt /opt/stacks/portal/html.bak-* | tail -n +4 | xargs -r sudo rm -rf && \
