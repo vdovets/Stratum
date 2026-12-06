@@ -122,6 +122,15 @@
 | PR-22 `/control.html` | ✅ | ✅ | ✅ |
 | PR-23 `/plugins.html` | ✅ | ✅ | ✅ |
 | PR-24 `/mobile.html` | ✅ | ✅ | ✅ |
+| PR-25 `/documents.html` | ✅ | ✅ | ✅ |
+| PR-26 `/security.html` | ✅ | ✅ | ✅ |
+| PR-27 `/monitoring.html` | ✅ | ✅ | ✅ |
+| PR-28 `/backup.html` | ✅ | ✅ | ✅ |
+| PR-29 `/backlog.html` | ✅ | ✅ | ✅ |
+| PR-30 `/sessions.html` | ✅ | ✅ | ✅ |
+| PR-31 `/polygon.html` | ✅ | ✅ | ✅ |
+| PR-32 `/crypto.html` | ✅ | ✅ | ✅ |
+| PR-33 `/journal.html` | ✅ | ✅ | ✅ |
 
 ## Плагины DSH (ST-04)
 

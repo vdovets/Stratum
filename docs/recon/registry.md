@@ -108,7 +108,7 @@
 | ID | Страница | Что | Статус |
 |---|---|---|---|
 | PR-01 | `/` | панель | ✅ |
-| PR-02 | `/bot.html` | 55 команд | ✅ |
+| PR-02 | `/bot.html` | 56 команд | ✅ |
 | PR-03 | `/map.html` | карта бота, прогресс тестов | ✅ |
 | PR-04 | `/guide.html` | инструкция | ✅ |
 | PR-05 | `/code.html` | код бота | ✅ |
@@ -131,6 +131,15 @@
 | PR-22 | `/control.html` | контроль и аудит DSH | ✅ |
 | PR-23 | `/plugins.html` | наши плагины | ✅ |
 | PR-24 | `/mobile.html` | с телефона, вход и PWA | ✅ |
+| PR-25 | `/documents.html` | индекс документов (121 файл) | ✅ |
+| PR-26 | `/security.html` | безопасность: доступы, 2FA, правила | ✅ |
+| PR-27 | `/monitoring.html` | мониторинг: Kuma, Beszel, алерты | ✅ |
+| PR-28 | `/backup.html` | бэкапы: расписание и проверки | ✅ |
+| PR-29 | `/backlog.html` | бэклог: долги и очередь | ✅ |
+| PR-30 | `/sessions.html` | параллельные сессии: активные и журнал | ✅ |
+| PR-31 | `/polygon.html` | полигон tgbridge (стенд) | ✅ |
+| PR-32 | `/crypto.html` | BTC-проект | ✅ |
+| PR-33 | `/journal.html` | журнал offlinenet.tech | ✅ |
 
 ## Документы
 
@@ -140,7 +149,7 @@
 | DC-02 | `architecture-map.md` | карта | ✅ переписана 2026-12-03 |
 | DC-03 | `handover.md` | передача | ✅ 14 стеков |
 | DC-04 | `portal-map.md` | правила портала | ✅ 24 страницы из 24 |
-| DC-05 | `telegram-bridge.md` | мост | ✅ 55 команд совпадают с кодом |
+| DC-05 | `telegram-bridge.md` | мост | ✅ 56 команд совпадают с кодом |
 | DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ✅ |
 | DC-07 | `decisions/0001–0016` | ADR | ✅ |
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |

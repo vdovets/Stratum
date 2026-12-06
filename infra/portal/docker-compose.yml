@@ -1,0 +1,27 @@
+# Стек portal — статическая панель со ссылками на сервисы.
+#
+# Источник: этот файл. Обновление в Portainer — из него же:
+#   node scripts/portainer-stack.mjs deploy portal infra/portal/docker-compose.yml
+# Перед обновлением файл конфига должен лежать на хосте:
+#   sudo install -m 644 infra/portal/nginx.conf /opt/stacks/portal/nginx.conf
+services:
+  portal:
+    image: nginx:1.27-alpine
+    container_name: portal
+    restart: unless-stopped
+    volumes:
+      - /opt/stacks/portal/html:/usr/share/nginx/html:ro
+      - /opt/stacks/portal/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true
