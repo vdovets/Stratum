@@ -8,7 +8,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 |---|---|---|---|---|---|
 | Развитие DSH 6 — push в агенте | `feat/dsh6-docs` | `.worktrees/dsh6` | #104 влит, записи — #111 | в работе | 2026-12-06 |
 | Доработка Бота — служебные темы по точному имени | `fix/tgbridge-protected-topics` | `.worktrees/protected-topics` | — | в работе | 2026-12-06 |
-| Развитие DSH 7 — MCP-мост | `feat/stratum-mcp-7` | `.agents/worktrees/stratum-mcp-7` | — | в работе | 2026-12-06 |
+| Развитие DSH 7 — MCP-мост | `feat/stratum-mcp-7` | `.agents/worktrees/stratum-mcp-7` | #130 | в работе | 2026-12-06 |
 
 ## Как заполнять
 
