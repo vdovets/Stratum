@@ -1,6 +1,14 @@
 import crypto from 'node:crypto';
 
 export const PROTOCOL_VERSION = '2026-07-28';
+const KNOWN_PROTOCOLS = new Set(['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26']);
+
+// Клиент предлагает версию, сервер отвечает поддерживаемой. Статeless-подмножество
+// одинаково во всех этих ревизиях, поэтому эхо версии клиента безопасно; всё, что
+// вне списка, получает нашу — и клиент вправе отказаться.
+function negotiate(requested) {
+  return typeof requested === 'string' && KNOWN_PROTOCOLS.has(requested) ? requested : PROTOCOL_VERSION;
+}
 
 const INSTRUCTIONS =
   'Read-only данные Stratum: журнал сигналов и снимок рынка. Только чтение: записи, ' +
@@ -98,7 +106,7 @@ export function createRpcHandler({ registry, audit, maxResponseBytes = 256 * 102
 
       if (method === 'initialize') {
         return rpcResult(id, {
-          protocolVersion: PROTOCOL_VERSION,
+          protocolVersion: negotiate(params?.protocolVersion),
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: 'stratum-mcp', version },
           instructions: INSTRUCTIONS,
