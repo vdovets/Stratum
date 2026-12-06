@@ -22,6 +22,7 @@
 | ST-13 | `btc` | dashboard + TimescaleDB + collector | ✅ |
 | ST-14 | `tgbridge-test` | второй экземпляр моста | ✅ стенд |
 | ST-15 | `portainer` | Portainer CE (вне стеков) | ✅ |
+| ST-16 | `stratum-mcp` | read-only MCP данных Stratum (perplexity, dsh) | ⏳ план: код и тесты готовы, депл. после «да» |
 
 ## Домены и маршруты
 
@@ -41,6 +42,7 @@
 | DM-12 | `stratum.is` | заглушка, HTTPS (и `www`) | ✅ |
 | DM-13 | `stratumuniverse.com` | заглушка, HTTPS | ✅ |
 | DM-14 | `stratumworld.com` | заглушка, HTTPS | ✅ |
+| DM-15 | `mcp.offlinenet.io` | stratum-mcp (MCP-коннектор) | ⏳ план: NPM-хост после «да» |
 
 ## Сертификаты
 
@@ -167,6 +169,7 @@
 | DC-21 | `prompts/portal-ui-sweep.md` | промт сплошного среза портала | ✅ порог P1/P2/P3, две сессии, формат находок |
 | DC-22 | `triplex.md` | ТЗ триплекса: веб, PWA, Telegram — карта синхронизации, требования, этапы | ✅ утверждено 07.12; этапы 0–1 выложены |
 | DC-20 | `skills.md` | скиллы проекта (`.agents/skills`) | ✅ 6 скиллов, провайдер `skill-filesystem` включён 06.12 |
+| DC-23 | `stratum-mcp.md` | read-only MCP-мост: сервер, бандл, модули, second-opinion | ⏳ в PR #130, деплой после «да» |
 
 ## Внешние сервисы
 
