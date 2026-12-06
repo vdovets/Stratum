@@ -52,8 +52,8 @@ test('mdToHtml: неизвестный путь и javascript: не станов
 });
 
 test('repoFileLinks: только файлы репозитория, без дублей и ..', () => {
-  const links = repoFileLinks('[a](docs/x.md) [b](projects/crypto/docs/) [c](docs/x.md) [d](../etc/passwd) [e](https://x.y/z)');
-  assert.deepEqual(links, ['docs/x.md', 'projects/crypto/docs/']);
+  const links = repoFileLinks('[a](docs/x.md) [b](projects/crypto/docs/) [c](docs/x.md) [d](../etc/passwd) [e](https://x.y/z) [g](AGENTS.md)');
+  assert.deepEqual(links, ['docs/x.md', 'projects/crypto/docs/', 'AGENTS.md']);
 });
 
 test('fileButtons: путь в callback_data, длинный путь отбрасывается', () => {
