@@ -1,9 +1,9 @@
 /**
  * @file src/features/approvals.js
- * @role Подтверждения DSH в Telegram, тема «Алерты» и HTTP-приёмник алертов/подтверждений.
+ * @role Подтверждения DSH в Telegram, тема «Алерты» и HTTP-приёмник алертов, подтверждений и вопросов.
  * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, health
- * @uses telegram, store, bindings, client, config, runtime
- * @invariants Без темы в боте подтверждение возвращает unavailable — решает веб; таймаут 15 минут.
+ * @uses telegram, store, bindings, client, config, runtime, questions
+ * @invariants Нет активной темы — подтверждение и вопрос отвечают unavailable, решает веб.
  */
 const http = require('http');
 const { tg, send } = require('../lib/telegram');
@@ -14,7 +14,7 @@ const { GROUP_ID, ALERT_TOKEN, TRANSPORT, MAX_PARALLEL } = require('../config');
 const { counters, queue: botQueue } = require('../runtime');
 const metrics = require('./metrics');
 const { version } = require('../../package.json');
-
+const questions = require('./questions');
 
 async function ensureAlertsTopic() {
   if (state.alertsThread) return state.alertsThread;
@@ -104,6 +104,8 @@ function health() {
     // Обрывы подписки: одиночные не считаются реконнектом, но видны отдельно.
     wsDrops: m.watchers.wsDrops,
     stale: m.bindings.stale,
+    // Вопросы агента, которые ждут ответа в темах: видно, что бот не «завис».
+    questions: questions.questionStats(),
   };
 }
 
@@ -114,6 +116,12 @@ function startAlertServer() {
       res.end(JSON.stringify(health()));
       return;
     }
+    if (req.method === 'POST' && req.url.startsWith('/question')) {
+      // Вопрос ask_user_question от плагина @stratum/question-telegram: соединение
+      // висит, пока человек не ответит в теме (или пока не ответит веб).
+      questions.handleQuestionRequest(req, res);
+      return;
+    }
     if (req.method === 'POST' && req.url.startsWith('/approval')) {
       let body = '';
       req.on('data', (c) => { body += c; });
@@ -121,11 +129,11 @@ function startAlertServer() {
         let payload = {};
         try { payload = JSON.parse(body); } catch {}
         let outcome = 'unavailable';
-        console.log("approval-request:", payload.sessionId && payload.sessionId.slice(0, 16), payload.toolName);
+        console.log('approval-request:', payload.sessionId && payload.sessionId.slice(0, 16), payload.toolName);
         try { outcome = await askApprovalViaTelegram(payload); }
         catch (e) { console.error('approval:', e.message); }
         res.writeHead(200, { 'content-type': 'application/json' });
-        console.log("approval-outcome:", outcome);
+        console.log('approval-outcome:', outcome);
         res.end(JSON.stringify({ outcome }));
       });
       return;

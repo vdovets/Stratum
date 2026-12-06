@@ -1,0 +1,6 @@
+- insert:
+    - id: question-telegram
+      name: '@stratum/question-telegram'
+      config:
+        endpoint: http://tgbridge:8098/question
+        waitMs: 3600000

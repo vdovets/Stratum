@@ -24,6 +24,8 @@ jobs:
         run: node --test infra/approval-explain/test/*.test.mjs
       - name: Тесты push-канала (Web Push, SW, подписка)
         run: node --test infra/dsh-push/test/*.test.mjs
+      - name: Тесты вопросов в Telegram (маршрут ответчика)
+        run: node --test infra/questions-plugin/test/*.test.mjs
 
   secrets:
     runs-on: ubuntu-latest

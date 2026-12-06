@@ -199,6 +199,7 @@
 | PL-11 | `@stratum/control` | 0.4.1 | панель «Диспетчерская», бюджеты, страж секретов, вопрос перед git reset/force/clean, суточный аудит | ✅ установлен, `link:/workspace/infra/dsh-control` |
 | PL-12 | `@stratum/approval-telegram` | 0.2.0 | подтверждения DSH из Telegram | ✅ установлен, `link:/workspace/infra/approvals-plugin` |
 | PL-13 | `@stratum/push` | 0.1.0 | push на телефон без Telegram: `/sw.js`, VAPID, подписки, экран «Уведомления» | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
+| PL-14 | `@stratum/question-telegram` | 0.1.0 | вопросы `ask_user_question` в тему и в браузер одновременно, шаги 1-2-3, мультивыбор | 🟡 код готов 06.12, ждёт «да» на установку, `link:/workspace/infra/questions-plugin` |
 
 ## Рецепты (/ask)
 

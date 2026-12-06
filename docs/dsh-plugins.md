@@ -318,6 +318,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен, отвечает на подтверждения из Telegram (`docs/approvals.md`) |
 | `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 06.12, иконка и имя «Стратум» на iPhone |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
+| `@stratum/question-telegram` | после «да» — `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | **код готов 06.12, не установлен**: ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); аудит — наш код, сеть только на `tgbridge:8098/question` |
 
 Проверка профиля: `cat /root/.dsh/profiles/web/package.json` → `dependencies` и
 `dsh.profile.bundles`. Если в таблице выше и в профиле расхождение — правим таблицу,
