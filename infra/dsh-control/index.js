@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.4.1'
+const VERSION = '0.5.0'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -42,6 +42,30 @@ const IRREVERSIBLE = [
   [/\bgit\s+reset\s+--hard\b/i, 'сброс git с потерей локальных коммитов'],
   [/\bgit\s+push\b[^|;&]*\s(-f|--force(-with-lease)?)\b/i, 'принудительная отправка: перезапись истории удалённой ветки'],
   [/\bgit\s+clean\s+-[a-z]*[fd]/i, 'удаление неотслеживаемых файлов'],
+  // Ниже — каталог из внешних стражей (CC Safety Net, dsh-clawrouter, ролик
+  // Миллер 2026-12-03): то, что запускает чужой код или не отменяется вовсе.
+  [/\b(?:curl|wget)\b[^\n]*\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b/i, 'запуск кода из интернета'],
+  [/\b(?:ba|z|da)?sh\s+<\(\s*(?:curl|wget)\b|\beval\s+["']?\$\(\s*(?:curl|wget)\b/i, 'запуск кода из интернета'],
+  [/\b(?:npm|pnpm|yarn)\s+(?:i|install|ci|add|create|exec|dlx)\b|\bnpx\s+(?:-y\s+|--yes\s+)?[a-z@]/i, 'установка пакета: postinstall чужого кода'],
+  [/\brm\s+-[a-z]*r[a-z]*\s+/i, 'рекурсивное удаление файлов'],
+  [/\b(?:mkfs(?:\.\w+)?|wipefs)\b|\bdd\b[^\n]*\bof=\/dev\//i, 'форматирование или запись на диск'],
+  [/\b(?:cat|less|more|head|tail|strings|xxd|od|base64|cp|scp)\b[^\n]*(?:\.env\b|(?:^|\s|\/)secrets\/|id_(?:rsa|ed25519|ecdsa)\b|\.aws\/credentials|\.config\/gh\/hosts\.yml|\.netrc\b)/i, 'чтение файла с секретами'],
+  [/\b(?:echo|printf|cat|tee|sed\s+-i|perl\s+-i)[^\n]*(?:\.git\/hooks\/|\.github\/workflows\/)/i, 'подмена git-хука или CI из шелла'],
+]
+
+/**
+ * Файлы, через которые исполняется чужой код или живут секреты. Правка такого
+ * пути инструментом `write`/`edit` идёт мимо правил шелла, поэтому спрашиваем
+ * отдельно. Третье поле — «спрашивать в любом режиме»: хуки и секреты важнее
+ * удобства, а CI и `.git/config` в полном доступе опаснее, чем в рабочей области.
+ */
+const PROTECTED = [
+  [/(?:^|\/)\.git\/hooks\//, 'подмена git-хука', true],
+  [/(?:^|\/)secrets\//, 'запись в каталог секретов', true],
+  [/(?:^|\/)\.env(?!\.example\b)/, 'запись в файл с секретами', true],
+  [/(?:^|\/)\.ssh\/|id_(?:rsa|ed25519|ecdsa)\b/, 'запись в SSH-ключи', true],
+  [/(?:^|\/)\.github\/workflows\//, 'правка CI', false],
+  [/(?:^|\/)\.git\/config$/, 'правка git config', false],
 ]
 
 /**
@@ -264,6 +288,32 @@ export function apply(ctx, config = {}) {
             }
             grants.set(sessionId, now + grantMs)
             record({ kind: 'subagent-budget-granted', session: sessionId, live: count, grantMinutes: Math.round(grantMs / 60000) })
+          }
+        }
+      }
+      // Файлы, через которые исполняется чужой код: `write`/`edit` идут мимо
+      // правил шелла, поэтому такой путь — отдельный вопрос.
+      const toolName = exec?.name
+      if (toolName === 'write' || toolName === 'edit') {
+        const target = exec?.arguments?.file ?? exec?.arguments?.file_path
+        if (typeof target === 'string' && target.length > 0) {
+          const presetNow = presetOf(exec.agent?.session)
+          const hit = PROTECTED.find(
+            ([pattern, , always]) => pattern.test(target) && (always === true || FULL_ACCESS.has(presetNow)),
+          )
+          if (hit !== undefined) {
+            const verdict = await ctx.approval.request({
+              agent: exec.agent,
+              toolName,
+              callId: exec.callId,
+              signal: exec.signal,
+              reason: `protected path: ${hit[1]} — ${clean(target, 160)}`,
+            })
+            if (verdict !== 'allowed-once') {
+              record({ kind: 'protected-denied', session: sessionOf(exec.agent), path: clean(target, 160) })
+              return { kind: 'deny', reason: `protected path refused: ${hit[1]}` }
+            }
+            record({ kind: 'protected-allowed', session: sessionOf(exec.agent), path: clean(target, 160) })
           }
         }
       }
