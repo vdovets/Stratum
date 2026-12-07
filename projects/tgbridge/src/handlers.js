@@ -5,7 +5,7 @@
  * @uses commands, tasks, approvals, ops, media, sessions, telegram, roles, store, bindings, watchers, transport-api
  * @invariants Чужой user id не получает ничего; ответ на вопрос не превращается в новую задачу.
  */
-const { handleCommand, openSessionById } = require('./commands');
+const { handleCommand, openSessionById, showTopics, topicsViewFor, topicsRecords } = require('./commands');
 const { schedule, stopTurn } = require('./tasks');
 const { send, sendWith, tg, openFile } = require('./lib/telegram');
 const { state, save } = require('./store');
@@ -26,6 +26,8 @@ const { menuGroupText } = require('./ui');
 const transportApi = require('./dsh/transport-api');
 const approvals = require('./features/approvals');
 const questions = require('./features/questions');
+const topicsIndex = require('./features/topics-index');
+const { defaultDashboard: dashboard } = require('./features/dashboard');
 
 
 /** Путь файла в рабочем пространстве (для кликабельной ссылки в вебе и в теме). */
@@ -89,6 +91,38 @@ async function answerPendingQuestion(key, chatId, threadId, answer) {
   }
 }
 
+/** Кнопки каталога тем: правим то же сообщение; устаревший callback — подсказка. */
+async function handleTopicsCallback(cb, chatId, threadId) {
+  const stale = () => tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Список устарел — /topics' });
+  const parsed = topicsIndex.parseCallback(cb.data);
+  if (parsed.kind === 'stale' || parsed.kind === 'not-topics') return stale();
+  if (parsed.kind === 'nolink') {
+    return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Ссылка недоступна — откройте группу в Telegram' });
+  }
+  const view = topicsViewFor(topicsRecords(chatId), parsed, chatId);
+  if (view.kind === 'stale') return stale();
+  await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  return showTopics(chatId, threadId, view, { messageId: cb.message.message_id });
+}
+
+/** Кнопки General-дашборда: сам дашборд не перерисовываем, работаем в теме нажатия. */
+async function handleDashboardCallback(cb, chatId, threadId, role) {
+  const action = String(cb.data || '').slice(5);
+  if (action === 'tags') return send(chatId, threadId, '🏷 Теги появятся на этапе 2 — пока каталог тем: /topics', false);
+  if (action === 'sessions') return handleCommand('/sessions', '', chatId, threadId, role);
+  if (action === 'health') return handleCommand('/health', '', chatId, threadId, role);
+  if (action === 'logs') return handleCommand('/logs', 'tgbridge 10', chatId, threadId, role);
+  if (action === 'reconcile') {
+    if (role !== 'owner') return send(chatId, threadId, 'Сверка — только владельцу.', true);
+    try {
+      const summary = await reconcileOnce();
+      await dashboard.refresh({ force: true }).catch((e) => console.error('dashboard после сверки:', e.message));
+      return send(chatId, threadId, summaryText(summary), true);
+    } catch (e) { return send(chatId, threadId, 'Не смог сверить: ' + e.message, true); }
+  }
+  return send(chatId, threadId, 'Не знаю такое действие.', false);
+}
+
 async function handleCallback(cb) {
   const chatId = cb.message.chat.id;
   if (!ALLOWED.includes(String(chatId))) return;
@@ -98,7 +132,11 @@ async function handleCallback(cb) {
     return;
   }
   const threadId = cb.message.message_thread_id || 0;
-  await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  // Каталог тем отвечает сам: у устаревшего callback должен быть текст, а второй
+  // answerCallbackQuery Telegram уже не покажет.
+  if (!String(cb.data || '').startsWith('tp:')) {
+    await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  }
   if (String(cb.data || '').startsWith('file:')) {
     if (roleOf(cbUser) !== 'owner') return send(chatId, threadId, 'Файлы — только владельцу.', false);
     const err = await openFile(chatId, threadId, String(cb.data).slice(5));
@@ -289,6 +327,10 @@ async function handleCallback(cb) {
     const idx = Number(val);
     const label = q.options && q.options[idx] && q.options[idx].label;
     return answerPendingQuestion(key, chatId, threadId, { selected: label ? [label] : [] });
+  }
+  if (String(cb.data || '').startsWith('tp:')) return handleTopicsCallback(cb, chatId, threadId);
+  if (String(cb.data || '').startsWith('dash:')) {
+    return handleDashboardCallback(cb, chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
   }
   if (cb.data === 'status') return send(chatId, threadId, await statusText(), true);
   if (cb.data === 'logs') return send(chatId, threadId, 'Логи: https://core.offlinenet.io', true);
