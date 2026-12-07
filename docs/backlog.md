@@ -172,6 +172,10 @@
 - [ ] **stratum-mcp: коннектор Perplexity** — владелец добавляет в UI, проверка строкой `client=perplexity` в аудите; остаток P0.
 - [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
   токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
+- [x] **1С-ERP MCP → DSH — снято владельцем 2026-12-07.** Это его собственный MCP-сервер,
+  подключённый к Perplexity Pro; в DSH его не подключаем, транспорт/авторизацию не выясняем.
+  Решение зафиксировано в [плане миссии](sessions/2026-12-06-dsh-7-mcp-plan.md) §10 и в
+  [итогах сессии](sessions/2026-12-07-perplexity-session-recap.md).
 - [x] Проверить набор скиллов в headless-профиле (наследует `dsh-base`)
 
 ## Журнал v2 и счётчик (2026-12-02)
