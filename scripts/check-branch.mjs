@@ -3,7 +3,9 @@
  * @file scripts/check-branch.mjs
  * @role Проверка ветки до PR: версия выше main и не занята, T-ID свободны,
  *       команды и тесты сходятся с доками, база не отстала.
- * @exports main, parseArgs, semverCompare, nextPatch, extractIds, countDocCommands
+ * @exports main, parseArgs, runChecks, semverCompare, nextPatch, extractIds,
+ *          countDocCommands, checkFreshness, checkVersions, checkDuplicateVersions,
+ *          checkTestIds, checkNumbers, checkTestCounts
  *
  * Зачем: 2026-12-07 три параллельные сессии дали три коллизии за день —
  * регресс версии (ветка 1.12.0 против main 1.13.0), занятые T-ID (задание
@@ -142,15 +144,25 @@ function makeReport() {
 
 // --- общие помощники -------------------------------------------------------
 
+function parseVersion(value) {
+  const [core, prerelease] = String(value).split('-', 2)
+  const nums = core.split('.').map(Number)
+  return { nums, prerelease: prerelease || '' }
+}
+
 export function semverCompare(a, b) {
-  const pa = String(a).split('-')[0].split('.').map(Number)
-  const pb = String(b).split('-')[0].split('.').map(Number)
+  const pa = parseVersion(a)
+  const pb = parseVersion(b)
   for (let i = 0; i < 3; i += 1) {
-    const x = Number.isFinite(pa[i]) ? pa[i] : 0
-    const y = Number.isFinite(pb[i]) ? pb[i] : 0
+    const x = Number.isFinite(pa.nums[i]) ? pa.nums[i] : 0
+    const y = Number.isFinite(pb.nums[i]) ? pb.nums[i] : 0
     if (x !== y) return x < y ? -1 : 1
   }
-  return 0
+  // По semver релиз выше своего prerelease: 1.13.0 > 1.13.0-rc.1.
+  if (pa.prerelease === pb.prerelease) return 0
+  if (!pa.prerelease) return 1
+  if (!pb.prerelease) return -1
+  return pa.prerelease < pb.prerelease ? -1 : 1
 }
 
 export function nextPatch(version) {
@@ -359,7 +371,10 @@ export async function checkDuplicateVersions(ctx, report, claimed) {
   for (const item of claimed) {
     const owners = taken.get(item.version) || []
     if (owners.length) {
-      report.error(`версия ${item.project} ${item.version} уже занята: ${owners.join(', ')} — выберите другую`)
+      report.error(
+        `версия ${item.project} ${item.version} уже занята: ${owners.join(', ')} — ` +
+        'выберите другую; если та ветка уже не нужна, удалите её',
+      )
     }
   }
   const free = claimed.filter((item) => !(taken.get(item.version) || []).length)
@@ -470,7 +485,11 @@ function countRegistryTotal(text) {
 
 function countMatrixTotal(text) {
   if (text === null) return null
-  const match = /=\s*(\d+)\s+команд/.exec(text)
+  // Итог матрицы — строка «Сходится всё: … = N команд»; первое «= N команд»
+  // в другом месте файла может оказаться про другое.
+  const line = text.split('\n').find((row) => /Сходится/.test(row))
+  if (!line) return null
+  const match = /=\s*(\d+)\s+команд/.exec(line)
   return match ? Number(match[1]) : null
 }
 
@@ -488,7 +507,10 @@ export function checkNumbers(ctx, report) {
   ]
   const missing = values.filter(([, value]) => value === null).map(([label]) => label)
   if (missing.length) {
-    report.warn(`числа команд: не нашёл ${missing.join(', ')} — сверка пропущена`)
+    report.error(
+      `числа команд: не нашёл ${missing.join(', ')} — проверьте разметку ` +
+      '(docs/branch-guard.md, «Числа команд») и заголовки разделов',
+    )
     return
   }
   const distinct = new Set(values.map(([, value]) => value))
@@ -609,7 +631,7 @@ const HELP = `Проверка ветки до PR (docs/branch-guard.md)
   --tests     + число тестов против CHANGELOG (предупреждение)
   --quiet     только ошибки и предупреждения
   --json      машиночитаемо
-  --repo <путь> --base <ref> --branch <имя>   для фикстур и CI
+  --repo <путь> --base <ref>   фикстуры; --branch <имя> — имя ветки при detached HEAD (CI)
 
 Код возврата: 0 — чисто, 1 — ошибки, 2 — аргументы/репозиторий.`
 

@@ -162,7 +162,7 @@ test('semver: сравнение и следующий патч', () => {
   assert.equal(semverCompare('1.12.0', '1.13.0'), -1)
   assert.equal(semverCompare('1.13.0', '1.13.0'), 0)
   assert.equal(semverCompare('1.14.0', '1.13.0'), 1)
-  assert.equal(semverCompare('1.13.0', '1.13.0-rc.1'), 0)
+  assert.equal(semverCompare('1.13.0', '1.13.0-rc.1'), 1)
   assert.equal(nextPatch('1.13.0'), '1.13.1')
 })
 
@@ -303,4 +303,51 @@ test('дубль версии в открытом PR — ошибка с ном�
   assert.equal(code, 1, out)
   assert.match(out, /PR #7/)
   assert.match(out, /уже занята/)
+})
+
+test('detached HEAD (как в CI): имя ветки берётся из --branch', (t) => {
+  const dir = initRepo(state(TODAY))
+  cleanup(t, dir)
+  git(dir, 'checkout', '-q', '-b', 'feat/mine')
+  commitOn(dir, 'feat/mine', {
+    ...state({ ...TODAY, version: '1.14.0', tests: 402 }),
+    'projects/tgbridge/src/mine.js': 'module.exports = 1\n',
+  }, 'mine')
+  git(dir, 'checkout', '-q', '--detach', 'HEAD')
+
+  const { code, out } = run(dir, ['--branch', 'feat/mine'])
+  assert.equal(code, 0, out)
+  assert.match(out, /проверка ветки: feat\/mine против main/)
+})
+
+test('--json отдаёт машиночитаемый отчёт', (t) => {
+  const dir = initRepo(state(TODAY))
+  cleanup(t, dir)
+  git(dir, 'checkout', '-q', '-b', 'feat/mine')
+  commitOn(dir, 'feat/mine', {
+    ...state({ ...TODAY, version: '1.14.0' }),
+    'projects/tgbridge/src/mine.js': 'module.exports = 1\n',
+  }, 'mine')
+
+  const { code, out } = run(dir, ['--json'])
+  assert.equal(code, 0, out)
+  const report = JSON.parse(out)
+  assert.equal(report.ok, true)
+  assert.equal(report.errors.length, 0)
+  assert.ok(report.facts.some((fact) => fact.label === 'числа'))
+})
+
+test('пропавший итог матрицы — ошибка, а не тихая строчка', (t) => {
+  const dir = initRepo(state(TODAY))
+  cleanup(t, dir)
+  git(dir, 'checkout', '-q', '-b', 'feat/mine')
+  commitOn(dir, 'feat/mine', {
+    ...state({ ...TODAY, version: '1.14.0' }),
+    'docs/recon/matrix.md': '# Матрица\n\nСтрока с итогом потерялась.\n',
+    'projects/tgbridge/src/mine.js': 'module.exports = 1\n',
+  }, 'mine')
+
+  const { code, out } = run(dir)
+  assert.equal(code, 1, out)
+  assert.match(out, /не нашёл матрица/)
 })

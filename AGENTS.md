@@ -238,6 +238,14 @@
 13. **После мержа — уборка.** Удалить дерево `.worktrees/<тема>` и локальную ветку;
     `scripts/preflight.sh` показывает деревья, которые уже влиты.
 
+**Версия, T-ID и числа — проверкой, а не памятью (2026-12-07).** Ветка, правящая
+код `projects/<проект>/`, поднимает версию строго выше `origin/main`, иначе
+`renumber`; новые T-ID — выше максимума в `main`; числа команд в реестре,
+матрице и `telegram-bridge.md` считаются от `BOT_COMMANDS`; перед PR база
+свежая (`git rebase origin/main`). Проверка — `node scripts/check-branch.mjs`
+(в preflight п. `3e` и CI-job `versions`), шаги при срабатывании —
+[docs/branch-guard.md](docs/branch-guard.md).
+
 ## Кросс-тест
 
 Система сверки контура: `docs/recon/`, страница `core.offlinenet.io/recon.html`.
