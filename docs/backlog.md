@@ -94,8 +94,22 @@
 
 - [x] Gemini: провайдер и ключ на сервере (`gemini-2.5-flash`, `gemini-2.5-pro`)
 - [x] Perplexity — **задача снята** владельцем 2026-12-05: веб-MCP с сервера не работает (Cloudflare), отдельный API-ключ не берём.
-- [ ] **stratum-mcp: Kuma-монитор** на `https://mcp.offlinenet.io/healthz` — остаток P0, нужен TOTP-код владельца (`scripts/kuma-monitor.mjs`).
-- [ ] **stratum-mcp: коннектор Perplexity** — владелец добавляет в UI, проверка строкой `client=perplexity` в аудите; остаток P0.
+- [x] **stratum-mcp: Kuma-монитор** — «stratum-mcp» id 21 на `https://mcp.offlinenet.io/healthz` создан 2026-12-07.
+- [x] **stratum-mcp: коннектор Perplexity** — подключён 2026-12-07; аудит подтвердил `"client":"perplexity"` на `market_snapshot` (03:21), ответ в Comet сошёлся с нашими цифрами.
+- [ ] **stratum-mcp: Kuma на публичную страницу** — добавить монитор в группу «Сервисы» (только UI Kuma, 10 секунд: Status Pages → Stratum → Edit).
+### MCP-мост stratum-mcp — остатки после v0 (2026-12-07)
+
+- [ ] **P1.** Research inbox v1 — план принят (PR #157, [research-inbox.md](../projects/crypto/docs/research-inbox.md) §7):
+  слайс 1 — разбор экспорта Comet в JSON-заметку (следующий шаг), слайс 2 — `/inbox <url>` в боте,
+  слайс 3 — лента и MCP-поиск (`search_research`).
+- [ ] **P1.** Правило в `AGENTS.md`: «ссылки активны, мёртвых путей нет» + «при сомнении — предложить
+  второе мнение» (`scripts/second-opinion.mjs`); правка файла — только с согласия владельца.
+- [ ] **P1.** 1С-ERP MCP → DSH: транспорт, авторизация, доступность с сервера.
+- [ ] **P1.** iPhone: расширение Telegram в Share Sheet или «копирование ссылки» как штатный путь.
+- [ ] **P1.** Аудит кандидатов плагинов: `dsh-find-plugin`, `dsh-context`, `dsh-fast`, `dsh-codex-port`.
+- [ ] **P2.** Страница портала про MCP-мост (`PR-` в реестре), нагрузочный тест, ротация токенов
+  по расписанию, бэкап аудита и заметок, стоимость/квоты Perplexity, дедуп/ранжирование, UI аудита.
+
 - [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
   токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
 - [x] Проверить набор скиллов в headless-профиле (наследует `dsh-base`)
