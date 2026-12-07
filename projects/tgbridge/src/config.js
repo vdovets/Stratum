@@ -34,7 +34,7 @@ for (const entry of RAW_USERS.split(',')) {
 const ALLOWED_USERS = [...USER_ROLES.keys()];
 const VIEWER_COMMANDS = new Set([
   'help', 'start', 'status', 'server', 'health', 'containers', 'certs', 'queue',
-  'sessions', 'logs', 'plugins', 'files', 'backup', 'link', 'usage', 'goal', 'deploy', 'metrics',
+  'sessions', 'logs', 'plugins', 'files', 'backup', 'link', 'usage', 'plan', 'goal', 'deploy', 'metrics',
 ]);
 const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
 // База для ссылок на файлы репозитория в сообщениях бота: Telegram открывает

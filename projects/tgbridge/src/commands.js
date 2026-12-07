@@ -23,9 +23,9 @@ const { bindBackupTopic, clearBackupTopic } = require('./features/backup');
 const watchers = require('./features/watchers');
 const { reconcileOnce, summaryText } = require('./features/reconcile');
 const { addReminder, listReminders } = require('./features/reminders');
-const { statusText, serverText, usageText, modelText, setModelText, goalText, logsText, alertsText,
-  certsText, agentState, exportSession, restartContainer, updateStack, searchesText, pluginsText,
-  repoText, opsRun } = require('./features/ops');
+const { statusText, serverText, usageText, modelText, setModelText, goalText, planText, logsText,
+  alertsText, certsText, agentState, exportSession, restartContainer, updateStack, searchesText,
+  pluginsText, repoText, opsRun } = require('./features/ops');
 const tasks = require('./tasks');
 const queue = require('./features/queue');
 const metrics = require('./features/metrics');
@@ -336,8 +336,15 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     const spec = (arg || '').trim();
     try {
       if (!spec) return send(chatId, threadId, await modelText(sid), true);
+      // Смена из Telegram уже отвечена этой командой: зеркальная строка «🧠 Модель» не нужна.
+      if (sid) watchers.muteModelNotice(sid);
       return send(chatId, threadId, await setModelText(sid, spec), true);
     } catch (e) { return send(chatId, threadId, 'Не смог переключить модель: ' + e.message, true); }
+  }
+  if (cmd === '/plan') {
+    const sid = (bindingModel.get(chatId, threadId) || {}).sessionId;
+    try { return send(chatId, threadId, await planText(sid), true); }
+    catch (e) { return send(chatId, threadId, 'Не смог прочитать план: ' + e.message, true); }
   }
   if (cmd === '/goal') {
     const sid = (bindingModel.get(chatId, threadId) || {}).sessionId;

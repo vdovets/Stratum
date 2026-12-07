@@ -26,7 +26,8 @@
 | `src/features/bindings.js` | модель привязок: статусы, одна primary-тема, миграция threads |
 | `src/features/reconcile.js` | сверка bindings с session/list и архивом (старт, /open, 5 минут) |
 | `src/features/sessions.js` | список сессий, архив, непривязанные, авто-темы |
-| `src/features/watchers.js` | слушатели привязанных сессий: цели, backoff, догон, зеркало ответов из веба |
+| `src/features/watchers.js` | слушатели привязанных сессий: цели, backoff, догон, зеркало ответов из веба, строки плана/модели/цели |
+| `src/features/plan.js` | план, модель и цель сессии: тексты `/plan` и авто-строки в тему |
 | `src/features/reminders.js` | напоминания |
 | `src/features/ops.js` | сервер, логи, сертификаты, Portainer, бэкап |
 | `src/features/approvals.js` | подтверждения в Telegram, тема «Алерты», HTTP-приёмник |
