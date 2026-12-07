@@ -46,6 +46,35 @@
 10. **Push на телефон одним размером (запасной путь)** — если Web Push в агенте окажется
     тяжёлым: включить Web Push в самой Kuma и подписать `status.offlinenet.io` на iPhone
     (системные push по алертам). Не замена «Развитие DSH 6», а дополнение.
+11. **stratum-mcp: Kuma-монитор** — на аккаунте Kuma включена 2FA; нужен код владельца
+    через `bash scripts/ask-secret.sh kuma-totp --pattern '^[0-9]{6}$'`, после этого агент
+    добавит монитор `https://mcp.offlinenet.io/healthz` командой `scripts/kuma-monitor.mjs`.
+    Альтернатива — добавить монитор руками в UI Kuma (30 секунд).
+12. **stratum-mcp: коннектор Perplexity** — владелец вставляет URL `https://mcp.offlinenet.io/mcp`
+    и API-key = токен `perplexity`. Токен читается на **ноутбуке** (не в контейнере dsh):
+    `ssh -p 2222 -i ~/.ssh/id_ed25519_hostkey_de agent@82.23.177.216 'cat /opt/stacks/stratum-mcp/secrets/perplexity.token'`,
+    один раз ответить `yes` на ключ хоста. Проверка — строка `"client":"perplexity"`
+    в `/opt/stacks/stratum-mcp/data/audit.jsonl` после запроса в Comet.
+
+## MCP-мост stratum-mcp — остатки v0 (2026-12-07)
+
+Сервер развёрнут (стек 15, NPM 15, сертификат 17), бандл DSH активирован, коды
+`#СИГНАЛЫ/#СНИМОК/#ИТОГ` в навыке. Журнал — [stratum-mcp-deploy-log.md](stratum-mcp-deploy-log.md).
+
+- [ ] **P0.** Живой тест Perplexity → наш MCP: запрос в Comet, аудит `client=perplexity`;
+  заодно проверить коды `#СНИМОК`, `#ИТОГ`.
+- [ ] **P0.** Kuma-монитор на `/healthz` (см. п. 11 «Ждёт владельца»).
+- [ ] **P1.** Правило в `AGENTS.md`: «ссылки активны, мёртвых путей нет» + при сомнении
+  предложить второе мнение (`scripts/second-opinion.mjs`); правка файла — только с согласия владельца.
+- [ ] **P1.** Research inbox v1: JSON v0, приём экспорта Comet `.md/.pdf` из `/workspace/inbox`,
+  `/inbox <url>`, поля `summary_source`/`verified`; `raw_text` из экспорта Perplexity не хранить.
+- [ ] **P1.** 1С-ERP MCP → DSH: выяснить транспорт/авторизацию/доступность с сервера, подключить как MCP-клиент.
+- [ ] **P1.** iPhone: расширение Telegram в Share Sheet или «копирование ссылки» как штатный путь.
+- [ ] **P1.** Аудит кандидатов плагинов: `dsh-find-plugin`, `dsh-context`, `dsh-fast`, `dsh-codex-port`.
+- [ ] **P2.** Страница портала про MCP-мост (после стабилизации, отдельный PR, `PR-` в реестре).
+- [ ] **P2.** Нагрузочный тест, ротация токенов по расписанию, бэкап аудита и заметок,
+  стоимость/квоты Perplexity, дедуп/ранжирование сигналов, UI аудита MCP.
+
 
 ## Безопасность (владелец)
 
@@ -97,7 +126,7 @@
 - [ ] **stratum-mcp: Kuma-монитор** на `https://mcp.offlinenet.io/healthz` — остаток P0, нужен TOTP-код владельца (`scripts/kuma-monitor.mjs`).
 - [ ] **stratum-mcp: коннектор Perplexity** — владелец добавляет в UI, проверка строкой `client=perplexity` в аудите; остаток P0.
 - [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
-  токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
+  токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md); остатки P0 — Kuma и коннектор, см. раздел «MCP-мост stratum-mcp — остатки v0».
 - [x] Проверить набор скиллов в headless-профиле (наследует `dsh-base`)
 
 ## Журнал v2 и счётчик (2026-12-02)
