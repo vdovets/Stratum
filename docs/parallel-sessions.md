@@ -187,3 +187,7 @@
 | новые T-ID пересекаются | переименовать строки плана в свободный диапазон из ошибки и отметить сдвиг в плане |
 | команды расходятся | править реестр, матрицу и таблицу по `BOT_COMMANDS`; `bot.html` портал собирает из кода сам |
 | ветка отстала и правит те же файлы | rebase от `origin/main`, затем `npm run verify` |
+
+Полная картина 3–4 сессий (ежедневный аудит GitHub, инциденты, открытые PR,
+деревья и ветки) — [reports/2026-12-07-parallel-sessions-picture.md](reports/2026-12-07-parallel-sessions-picture.md);
+следующий шаг — ТЗ [prompts/parallel-sessions-hardening.md](prompts/parallel-sessions-hardening.md).
