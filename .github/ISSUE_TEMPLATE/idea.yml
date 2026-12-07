@@ -1,0 +1,35 @@
+name: Идея
+description: Новая возможность или улучшение — с пользой и границами
+title: "idea: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что и зачем
+      description: Одно изменение; какую задачу человека оно решает.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: Как видно
+      description: Где это будет (страница, команда, проверка), как проверить.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Область
+      options:
+        - бот
+        - портал
+        - инфраструктура
+        - документы
+        - журнал
+        - безопасность
+  - type: textarea
+    id: out
+    attributes:
+      label: Вне задачи
+      description: Что сознательно не делаем в этом изменении — чтобы PR не разбухал.

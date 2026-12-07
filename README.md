@@ -1,6 +1,11 @@
 # IT-проект: штаб
 
 <p align="center"><img src="infra/pwa/assets/icon-192.png" width="72" alt="Stratum"></p>
+<p align="center">
+<a href="https://github.com/vdovets/Stratum/actions/workflows/tgbridge-ci.yml"><img alt="tgbridge" src="https://github.com/vdovets/Stratum/actions/workflows/tgbridge-ci.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/vdovets/Stratum/actions/workflows/plugins-ci.yml"><img alt="plugins" src="https://github.com/vdovets/Stratum/actions/workflows/plugins-ci.yml/badge.svg?branch=main"></a>
+<a href="https://core.offlinenet.io"><img alt="portal" src="https://img.shields.io/badge/portal-core.offlinenet.io-2f6fed"></a>
+</p>
 
 Рабочее пространство проекта: серверы, сайты, дашборды, развёртывание софта.
 Этот файл — точка входа. Правила для агента — в [AGENTS.md](AGENTS.md), детали — в `docs/`.

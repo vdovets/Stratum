@@ -215,6 +215,21 @@ function checkSecrets() {
   record('GH-09', ok, ok ? 'секреты: чисто (check-secrets --all)' : `секреты: ${out}`)
 }
 
+async function checkReleaseTag() {
+  let version = null
+  try {
+    version = JSON.parse(readFileSync(join(MAIN, 'projects', 'tgbridge', 'package.json'), 'utf8')).version
+  } catch { /* проекта нет — пропускаем */ }
+  if (!version) {
+    record('GH-10', true, 'tag: версия tgbridge не читается — пропущено', 'warn')
+    return
+  }
+  const tag = `tgbridge-v${version}`
+  const { status } = await api(`/git/ref/tags/${tag}`)
+  const ok = status === 200
+  record('GH-10', ok, ok ? `тег ${tag} на месте` : `нет тега ${tag} для ${version} из package.json — создать при релизе`, 'warn')
+}
+
 async function tgSend(thread, text) {
   const env = readFileSync('/run/secrets/tgbridge.env', 'utf8')
   const token = (env.match(/^BOT_TOKEN=(.+)$/m) || [])[1]
@@ -247,6 +262,7 @@ async function main() {
   await checkBranches(openPrs)
   await checkLocal()
   checkSecrets()
+  await checkReleaseTag()
 
   const errors = checks.filter((c) => !c.ok && c.level !== 'warn')
   const warns = checks.filter((c) => !c.ok && c.level === 'warn')
