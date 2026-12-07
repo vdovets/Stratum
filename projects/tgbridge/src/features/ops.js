@@ -9,6 +9,7 @@ const fs = require('fs');
 const { execSync } = require('child_process');
 const { getApi } = require('../dsh/client');
 const { contextLine } = require('../lib/context');
+const plan = require('./plan');
 const { PORTAINER, PT_ENDPOINT, TLS_HOSTS, PORTAINER_TOKEN_FILE, WORKDIR, OPS_URL, OPS_TOKEN } = require('../config');
 
 
@@ -113,6 +114,32 @@ async function goalText(sessionId) {
   const g = v.goal && v.goal.goal;
   if (!g) return '🎯 Цель у сессии не задана. Попросите агента: «поставь цель …»';
   return [`🎯 Цель сессии`, g.objective, `состояние: ${g.phase || 'active'}`].join('\n');
+}
+
+/**
+ * Снимок проекций сессии для /plan: точный `session/projections`, а если хост
+ * такой метод не знает — значения из `session/list` (там есть plan, goal, modelSelection).
+ * @param {string} sessionId
+ * @returns {Promise<{todos?:Array|null, plan?:object|null, goal?:object|null, model?:object|null}>}
+ */
+async function planSnapshot(sessionId) {
+  const api = await getApi();
+  try {
+    const exact = await api.call('session/projections', { request: { sessionId } });
+    const values = (exact && exact.values) || {};
+    return { todos: values.todos || null, plan: values.plan || null, goal: values.goal || null, model: values.modelSelection || null };
+  } catch (e) {
+    const list = await api.listSessions();
+    const s = (list.items || []).find((x) => x.sessionId === sessionId);
+    const v = (s && s.projections && s.projections.values) || {};
+    return { todos: v.todos || null, plan: v.plan || null, goal: v.goal || null, model: v.modelSelection || null };
+  }
+}
+
+async function planText(sessionId) {
+  if (!sessionId) return 'В этой теме ещё нет сессии. /plan показывает план привязанной сессии.';
+  const snapshot = await planSnapshot(sessionId);
+  return plan.planCommandText(snapshot);
 }
 
 async function modelText(sessionId) {
@@ -298,4 +325,4 @@ async function updateStack(name) {
   return `📦 Стек ${name} обновлён (образ перечитан).`;
 }
 
-module.exports = { uptimeText, opsRun, statusText, serverText, usageText, goalText, modelText, setModelText, pluginsText, repoText, logsText, certsText, searchesText, alertsText, agentState, exportSession, restartContainer, updateStack };
+module.exports = { uptimeText, opsRun, statusText, serverText, usageText, goalText, planText, planSnapshot, modelText, setModelText, pluginsText, repoText, logsText, certsText, searchesText, alertsText, agentState, exportSession, restartContainer, updateStack };
