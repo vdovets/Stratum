@@ -1,0 +1,35 @@
+name: Баг
+description: Что-то работает не так — с фактом, ожиданием и местом, где видно
+title: "bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что произошло
+      description: Факт (что видели), ожидание (что должно быть), когда началось.
+      placeholder: "Факт: ...\nОжидание: ..."
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Где видно
+      description: Страница (core.offlinenet.io/…), команда бота, проверка (T-, GH-, CX-).
+      placeholder: "например: /topics, T-161, GH-06"
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Как проверено
+      description: Команды, ссылки, логи, скриншоты — без токенов и паролей.
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Приоритет
+      options:
+        - P1 — важно, ломает сценарий
+        - P0 — критично, ломает пользователя
+        - P2 — долг, не блокирует
+      default: 0

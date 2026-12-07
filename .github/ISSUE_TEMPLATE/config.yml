@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Портал Stratum
+    url: https://core.offlinenet.io
+    about: Карта контура, документы, статусы
+  - name: Журнал
+    url: https://offlinenet.tech
+    about: Записи о том, что и зачем меняли
