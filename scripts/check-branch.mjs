@@ -376,12 +376,11 @@ export async function checkDuplicateVersions(ctx, report, claimed) {
 
 export function extractIds(text) {
   const ids = []
-  // Справочные таблицы в конце плана («Опасные тесты», «Формат бага») перечисляют
-  // уже занятые ID — это ссылки, а не новые тесты.
-  const referenceSection = /^##\s+(Опасные|Формат)/i
+  // Строки тестов — три колонки (`| ID | Шаги | Ожидаемо |`). Двухколоночные
+  // таблицы-справочники («Опасные тесты») перечисляют уже занятые ID: это ссылки,
+  // и они не должны ни дублировать ID, ни скрывать разделы, идущие ниже.
   for (const line of String(text).split('\n')) {
-    if (referenceSection.test(line)) break
-    const match = /^\|\s*(T-\d+(?:\.\d+)?)\s*\|/.exec(line)
+    const match = /^\|\s*(T-\d+(?:\.\d+)?)\s*\|[^|]*\|[^|]*\|/.exec(line)
     if (match) ids.push(match[1])
   }
   return ids

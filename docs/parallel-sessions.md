@@ -172,7 +172,8 @@
 - `node scripts/check-branch.mjs` — вручную; `--network` — ещё и дубли
   в открытых PR (токен `secrets/gh-token`); `--tests` — число тестов против
   `CHANGELOG`;
-- `bash scripts/preflight.sh` — пункт `3e`, каждый раз в начале сессии;
+- `bash scripts/preflight.sh` — пункт `3e`, каждый раз в начале сессии
+  (без сети; дубли в открытых PR — `bash scripts/preflight.sh --network`);
   ошибки валят preflight, как грязное дерево;
 - CI-job `versions` в `.github/workflows/plugins-ci.yml` — на каждый PR и push
   в `main`; там же гоняются тесты самой проверки.

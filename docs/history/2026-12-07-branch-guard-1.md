@@ -26,7 +26,7 @@
   и дубль в открытом PR (GitHub API подменён локальным сервером через
   `GITHUB_API_URL`, сеть и токен не нужны).
 - **`scripts/preflight.sh`, пункт `3e`** — та же проверка в начале сессии;
-  с токеном запускается `--network`; ошибки валят preflight.
+  сеть (дубли в открытых PR) — только по `--network`; ошибки валят preflight.
 - **CI-job `versions`** в `.github/workflows/plugins-ci.yml` — на каждый PR и push
   в `main`; `fetch-depth: 0`, `origin/main` подтягивается явно, `GH_TOKEN` —
   `github.token`, тесты проверки гоняются там же.

@@ -8,14 +8,17 @@
 # Использование:
 #   scripts/preflight.sh              # проверка текущего дерева
 #   scripts/preflight.sh --quiet      # только итог (для CI/скриптов)
+#   scripts/preflight.sh --network    # + дубли версий в открытых PR (GitHub API)
 #
 # Код возврата: 0 — всё хорошо, 1 — нарушено правило, 2 — не репозиторий.
 set -uo pipefail
 
 QUIET=0
+NETWORK=0
 for arg in "$@"; do
   case "$arg" in
     --quiet) QUIET=1 ;;
+    --network) NETWORK=1 ;;
     *) echo "неизвестный аргумент: $arg" >&2; exit 2 ;;
   esac
 done
@@ -105,10 +108,12 @@ if [ "$ROOT" != "$MAIN_TREE" ]; then
 fi
 
 # 3e. Ветки, версии, T-ID и числа — те же проверки, что в CI-job `versions`.
+# Сеть (дубли версий в открытых PR) — только по `--network`: в начале сессии
+# обычно достаточно локального сравнения с origin/main.
 # Правила и «что делать при срабатывании» — docs/branch-guard.md.
 if [ -f "$ROOT/scripts/check-branch.mjs" ] && command -v node >/dev/null 2>&1; then
   GUARD_ARGS="--quiet"
-  [ -f "$MAIN_TREE/secrets/gh-token" ] && GUARD_ARGS="$GUARD_ARGS --network"
+  [ "$NETWORK" = 1 ] && GUARD_ARGS="$GUARD_ARGS --network"
   GUARD_OUT="$(node "$ROOT/scripts/check-branch.mjs" $GUARD_ARGS 2>&1)"
   GUARD_RC=$?
   if [ "$GUARD_RC" != 0 ]; then
@@ -117,6 +122,8 @@ if [ -f "$ROOT/scripts/check-branch.mjs" ] && command -v node >/dev/null 2>&1; t
   elif [ "$QUIET" = 0 ]; then
     say "   проверки: версия, T-ID, числа — в порядке"
   fi
+else
+  say "   проверки: пропущены — нет node или scripts/check-branch.mjs (docs/branch-guard.md)"
 fi
 
 
