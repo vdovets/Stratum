@@ -9,7 +9,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
 
-import { APPLE_TITLE, ASSETS, apply, brandIndex, loadAssets } from '../index.js'
+import { APPLE_TITLE, ASSETS, SPLASHES, apply, brandIndex, loadAssets } from '../index.js'
 
 const ASSET_DIR = path.join(import.meta.dirname, '..', 'assets')
 
@@ -94,10 +94,18 @@ test('манифест: имя «Стратум», standalone, иконки из
     'icon-192.png:192x192:any',
     'icon-512.png:512x512:any',
     'icon-maskable-512.png:512x512:maskable',
+    'icon-monochrome-512.png:512x512:monochrome',
   ])
   // Каждая иконка манифеста должна реально отдаваться нашим маршрутом.
   const routes = new Set(ASSETS.map(([route]) => route))
   for (const icon of manifest.icons) assert.ok(routes.has(`/${icon.src}`), `нет маршрута для ${icon.src}`)
+})
+
+test('brandIndex добавляет экраны запуска iPhone', () => {
+  const out = brandIndex('<html><head></head></html>')
+  assert.equal((out.match(/apple-touch-startup-image/g) || []).length, SPLASHES.length)
+  assert.match(out, /\(device-width: 393px\) and \(device-height: 852px\) and \(-webkit-device-pixel-ratio: 3\) and \(orientation: portrait\)/)
+  for (const [w, h] of SPLASHES) assert.match(out, new RegExp(`apple-splash-${w}-${h}\\.png`))
 })
 
 test('PNG: размеры по IHDR и у каждого файла свой ETag', () => {
@@ -107,6 +115,8 @@ test('PNG: размеры по IHDR и у каждого файла свой ETa
     '/icon-512.png': [512, 512],
     '/icon-maskable-512.png': [512, 512],
     '/apple-touch-icon.png': [180, 180],
+    '/icon-monochrome-512.png': [512, 512],
+    ...Object.fromEntries(SPLASHES.map(([w, h]) => [`/apple-splash-${w}-${h}.png`, [w, h]])),
   }
   for (const [route, expected] of Object.entries(sizes)) {
     assert.deepEqual(pngSize(assets.get(route).bytes), expected, route)
@@ -116,7 +126,7 @@ test('PNG: размеры по IHDR и у каждого файла свой ETa
   assert.equal(etags.size, assets.size, 'ETag должны различаться')
 })
 
-test('apply: семь точных маршрутов, tapIndex и ответы 200 / HEAD / 304', async () => {
+test('apply: восемнадцать точных маршрутов, tapIndex и ответы 200 / HEAD / 304', async () => {
   const { ctx, routes, taps } = fakeCtx()
   apply(ctx, { assetsDir: ASSET_DIR })
 

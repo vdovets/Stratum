@@ -12,9 +12,12 @@
 | `/apple-touch-icon.png` | логотип DSH, 180×180 | планета, 180×180, непрозрачный фон |
 | `/icon-192.png`, `/icon-512.png` | логотип DSH | планета в скруглённом квадрате, `purpose: any` |
 | `/icon-maskable-512.png` | логотип DSH | планета на фоне во весь квадрат, рисунок в безопасной зоне 80 %, `purpose: maskable` |
+| `/icon-monochrome-512.png` | — | силуэт для themed icons Android 13+ (`purpose: monochrome`), обычная иконка не меняется |
+| `/apple-splash-<w>-<h>.png` + `apple-touch-startup-image` | белый экран при запуске | 10 тёмных экранов под размеры iPhone, фон `#0b1226` совпадает с манифестом |
 | `/favicon.ico`, `/favicon.svg` | `favicon.svg`/`favicon-dark.svg` DSH | наш знак: планета с кольцом, одна на светлую и тёмную тему |
 | `<meta name="apple-mobile-web-app-title">` в index.html | `DSH` | `Стратум` |
 | `<link rel="icon">` в index.html | две ссылки DSH (light/dark) | две наши: `/favicon.svg` и `/favicon.ico` |
+| `<link rel="apple-touch-startup-image">` в index.html | нет | 10 ссылок с media по размерам и dpr |
 
 DSH не патчится: плагин регистрирует **точные маршруты** в `webServer` (они сильнее
 fallback-места, которое отдаёт `dist/`), а метку и иконки правит на отрисовке index.html
@@ -75,6 +78,6 @@ bash scripts/build-brand-icons.sh
 cd infra/dsh-pwa && npm test
 ```
 
-Девять проверок: подмена и вставка метки, замена иконок вкладки, состав манифеста,
-размеры PNG из IHDR, типы favicon, маршруты и ответы `200 / HEAD / 304`, падение
-на битом каталоге ассетов.
+Десять проверок: подмена и вставка метки, замена иконок вкладки, экраны запуска,
+состав манифеста (включая monochrome), размеры PNG из IHDR, типы favicon,
+маршруты и ответы `200 / HEAD / 304`, падение на битом каталоге ассетов.

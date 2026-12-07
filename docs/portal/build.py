@@ -54,6 +54,7 @@ ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
 ICON_FILES = (
     'favicon.svg', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png',
     'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
+    'icon-monochrome-512.png',
     'mask-icon.svg', 'og-image.png', 'browserconfig.xml', 'mstile-150x150.png',
 )
 

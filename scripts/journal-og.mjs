@@ -30,6 +30,9 @@ const BRAND = {
 const FONT_STACK = "'Liberation Serif', Georgia, 'Times New Roman', serif";
 const MONO = "'Liberation Mono', 'DejaVu Sans Mono', monospace";
 
+/** Знак в шапке карточки: тот же файл, что на сайте — data-URI, без сети. */
+const MARK = `data:image/png;base64,${fs.readFileSync(path.join(ROOT, 'infra/pwa/assets/icon-192.png')).toString('base64')}`;
+
 function parseFront(text) {
   const meta = {};
   if (text.startsWith('---')) {
@@ -66,7 +69,9 @@ function cardHtml({ brand, tagline, site, title, kicker, meta, big }) {
       display: flex; flex-direction: column; justify-content: space-between;
       font-family: ${FONT_STACK}; position: relative;
     }
-    .top { display: flex; justify-content: space-between; align-items: baseline; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .brandwrap { display: flex; align-items: center; gap: 12px; }
+    .mark { width: 42px; height: 42px; border-radius: 10px; display: block; }
     .brand { font-family: ${MONO}; font-size: 22px; letter-spacing: .6px; color: #2b4a6f; }
     .tagline { font-family: ${MONO}; font-size: 15px; color: #6b6b6b; }
     .title { font-size: ${big ? 76 : 64}px; line-height: 1.14; letter-spacing: -.4px; }
@@ -79,7 +84,7 @@ function cardHtml({ brand, tagline, site, title, kicker, meta, big }) {
     .rule { position: absolute; left: 0; top: 0; width: 8px; height: ${H}px; background: #2b4a6f; }
   </style></head><body>
     <span class="rule"></span>
-    <div class="top"><span class="brand">${brand}</span><span class="tagline">${tagline}</span></div>
+    <div class="top"><div class="brandwrap"><img class="mark" src="${MARK}" alt=""><span class="brand">${brand}</span></div><span class="tagline">${tagline}</span></div>
     <div class="mid">
       ${kicker ? `<div class="kicker">${kicker}</div>` : ''}
       <div class="title" id="title">${title}</div>

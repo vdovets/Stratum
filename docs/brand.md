@@ -35,17 +35,30 @@ bash scripts/build-brand-icons.sh
 
 | Где | Что видно | Чем сделано |
 |---|---|---|
-| `agents.offlinenet.io` — вкладка | знак вместо логотипа DSH на светлой и тёмной теме | плагин `@stratum/pwa-brand` 0.2.0: точные маршруты `/favicon.svg`, `/favicon.ico` + замена `<link rel="icon">` в `tapIndex` |
+| `agents.offlinenet.io` — вкладка | знак вместо логотипа DSH на светлой и тёмной теме | плагин `@stratum/pwa-brand` 0.3.0: точные маршруты `/favicon.svg`, `/favicon.ico` + замена `<link rel="icon">` в `tapIndex` |
 | `agents.offlinenet.io` — PWA | иконка на домашнем экране, метка «Стратум» | тот же плагин: манифест, `apple-touch-icon`, maskable |
+| `agents.offlinenet.io` — запуск с домашнего экрана | тёмный экран с планетой вместо белого | плагин: 10 `apple-touch-startup-image` под размеры iPhone, картинки `apple-splash-<w>-<h>.png` |
+| `agents.offlinenet.io` — Android 13+ | иконка в цвете обоев (themed icons) | манифест: слой `purpose: monochrome` (`icon-monochrome-512.png`) |
 | `core.offlinenet.io` — портал | favicon, apple-touch, манифест, карточка ссылки (`og:image`) | `docs/portal/build.py`: `shell()` + `install_icons()`; иконки печёт генератор |
-| `offlinenet.tech` — журнал | favicon, apple-touch, манифест; OG записей — своя текстовая карточка (иконка живёт в шапке сайта) | `journal/build.py`: картинки в `dist/icons`, `favicon.ico`/`site.json` — в корне (хостинг reg.ru отдаёт из `/icons/` только картинки) |
+| `offlinenet.tech` — журнал | favicon, apple-touch, манифест; на OG-карточках в шапке маленький знак | `journal/build.py` + `scripts/journal-og.mjs` (знак — data-URI, 44 обложки) |
 | `btc.offlinenet.io` — дашборд | favicon вместо оранжевой «₿» | `projects/crypto/btc-dashboard/public/index.html` + `public/icons/` |
 | `stratum.is` (+ `stratumuniverse.com`, `stratumworld.com`) — заглушка | favicon, apple-touch, карточка ссылки | `docs/portal/stub.html`, выкладка — `scripts/deploy-stub.sh` |
+
+Дополнения 2026-12-08 (плагин 0.3.0):
+
+- **Экран запуска iPhone.** `tapIndex` вставляет 10 `apple-touch-startup-image` — тёмное
+  небо со знаком, фон `#0b1226` совпадает с манифестом, переход в приложение незаметен.
+  Кириллица не рисуется — текста нет, только картинка.
+- **Тёмная тема Android.** В манифест всех сайтов и плагина добавлен слой
+  `purpose: monochrome` — Android 13+ перекрашивает силуэт под обои, обычная иконка
+  остаётся как была.
+- **Обложки журнала.** В шапку каждой OG-карточки добавлен знак; пересобраны все 44.
 
 Проверка (публичные ассеты отдаются без cookie):
 
 ```sh
 curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://agents.offlinenet.io/favicon.svg
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://agents.offlinenet.io/apple-splash-1179-2556.png
 curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://core.offlinenet.io/icons/favicon.ico
 curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://offlinenet.tech/icons/favicon.svg
 curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://btc.offlinenet.io/icons/favicon-32.png
