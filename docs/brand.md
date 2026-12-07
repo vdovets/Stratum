@@ -120,4 +120,4 @@ API для аватара организации нет: это ручной ш�
 - Страница DSH на портале — `core.offlinenet.io/dsh.html` (раздел PWA), страница
   «С телефона» — `core.offlinenet.io/mobile.html`.
 - Плагин — `infra/dsh-pwa/README.md`, аудит — `docs/dsh-plugins.md`.
-- Запись в реестре — `DC-24` (`docs/recon/registry.md`).
+- Запись в реестре — `DC-25` (`docs/recon/registry.md`).

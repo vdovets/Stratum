@@ -40,7 +40,7 @@ PWA, карточки ссылок в Telegram, GitHub, заглушка `stratu
 6. **Плагин** `@stratum/pwa-brand` 0.2.0: маршруты `/favicon.svg` и `/favicon.ico`,
    `brandIndex` убирает штатные light/dark иконки DSH и ставит наш знак; тестов 9.
 7. **Документация**: `docs/brand.md` (источник, где стоит, проверка, откат,
-   ручные шаги Telegram/GitHub/Kuma/Portainer), строка DC-24 в реестре,
+   ручные шаги Telegram/GitHub/Kuma/Portainer), строка DC-25 в реестре,
    README портала/журнала/плагина, аудит `docs/dsh-plugins.md`.
 
 ## Проверено
@@ -64,7 +64,7 @@ PWA, карточки ссылок в Telegram, GitHub, заглушка `stratu
    `application/json`), заодно убраны лишние копии Windows-плиток и OG из
    docker-контекста BTC. Портал и журнал проверены сборкой.
 2. **Документы выдавали желаемое за сделанное.** Таблица в `docs/brand.md`,
-   DC-24 в реестре/матрице и версия плагина в `docs/dsh-plugins.md` теперь говорят
+   DC-25 в реестре/матрице и версия плагина в `docs/dsh-plugins.md` теперь говорят
    «код в PR #160, выкладки не было»; в таблице плагина — установленная 0.1.0.
 
 Сверх того: генератор получил обёртку `scripts/build-brand-icons.sh` (одна строка

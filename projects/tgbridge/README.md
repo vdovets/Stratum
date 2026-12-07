@@ -34,6 +34,8 @@
 | `src/features/approvals.js` | подтверждения в Telegram, тема «Алерты», HTTP-приёмник |
 | `src/features/queue.js` | очередь бота и занятость тем: позиции, разбор, статус `/queue` |
 | `src/features/metrics.js` | метрики: зеркало и задержка, реконнекты, stale, очередь, `/metrics` |
+| `src/features/topics-index.js` | каталог тем `/topics`: разделы, области, поиск, страницы, ссылки t.me/c |
+| `src/features/dashboard.js` | General-дашборд: текст, хеш, троттлинг 60 с, закрепление и пересоздание |
 | `src/ui.js` | справка, меню, реестр команд (`BOT_COMMANDS`) |
 | `src/commands.js` | обработчик слеш-команд |
 | `src/tasks.js` | ход: занятость темы, прогресс, старт из очереди, `/stop`, финальный ответ |

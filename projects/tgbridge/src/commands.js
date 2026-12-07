@@ -1,7 +1,7 @@
 /**
  * @file src/commands.js
  * @role Обработчик слеш-команд: маршрутизация по имени команды и роли.
- * @exports handleCommand
+ * @exports handleCommand, showTopics, topicsViewFor, topicsRecords
  * @uses feature-модули, tasks, telegram, client, bindings, watchers, reconcile
  * @invariants Проверка роли до выполнения; каждая ветка отвечает в тему, а не в General.
  */
@@ -30,6 +30,8 @@ const tasks = require('./tasks');
 const queue = require('./features/queue');
 const metrics = require('./features/metrics');
 const archiveSync = require('./features/archive-sync');
+const topicsIndex = require('./features/topics-index');
+const { defaultDashboard: dashboard } = require('./features/dashboard');
 
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
@@ -118,7 +120,10 @@ function ambiguousKeyboard(candidates) {
  * перенос этой темы на сессию без темы. Действия — в handlers.js (`bd:*`).
  */
 async function bindingsKeyboard(rows, currentKey, chatId) {
-  const buttons = [[{ text: '🔄 Сверить', callback_data: 'bd:sync' }]];
+  const buttons = [[
+    { text: '🗂 Все темы', callback_data: 'tp:menu' },
+    { text: '🔄 Сверить', callback_data: 'bd:sync' },
+  ]];
   const inactive = rows.filter((b) => b.status !== 'active' && b.key !== currentKey);
   if (inactive.length) {
     buttons.push(inactive.slice(0, 4).map((b) => ({
@@ -146,6 +151,66 @@ async function lookupSession(needle) {
   return resolveSession(list.items || [], needle);
 }
 
+function topicsRecords(chatId) {
+  return bindingModel.list().filter((b) => b.chatId === Number(chatId));
+}
+
+/** Экран каталога по разобранному аргументу или callback — один рендер для команды и кнопок. */
+function topicsViewFor(recs, parsed, chatId) {
+  if (parsed.kind === 'menu' || parsed.kind === 'refresh') return topicsIndex.menuView(recs);
+  if (parsed.kind === 'areas') return topicsIndex.areasView(recs);
+  if (parsed.kind === 'find') return topicsIndex.findView();
+  if (parsed.kind === 'area') return topicsIndex.areaView(recs, { index: parsed.index, page: parsed.page, chatId });
+  if (parsed.kind === 'section') return topicsIndex.listView(recs, { section: parsed.section, page: parsed.page, chatId });
+  if (parsed.kind === 'search') return topicsIndex.searchView(recs, { query: parsed.query, chatId });
+  return { kind: 'stale' };
+}
+
+/** General — это тема threadId 0 в группе: только там каталог закрепляется. */
+function isGeneralChat(chatId, threadId) {
+  return Number(chatId) < 0 && Number(threadId) === 0;
+}
+
+/** Закрепить меню каталога в General и запомнить сообщение (state.topicsPin). */
+async function pinTopicsMenu(chatId, messageId) {
+  const pin = await tg('pinChatMessage', { chat_id: chatId, message_id: messageId, disable_notification: true });
+  if (!pin.ok) { console.error('topics: закрепить не удалось:', pin.description); return false; }
+  state.topicsPin = { chatId: Number(chatId), messageId, pinnedAt: Date.now() };
+  save();
+  return true;
+}
+
+/**
+ * Показать экран каталога: правкой прежнего сообщения (кнопки не плодят сообщений),
+ * а если его удалили — новым сообщением и, в General, с закреплением.
+ * @param {{kind:string, text:string, keyboard:object}} view
+ * @param {{messageId?:number}} [options]
+ * @returns {Promise<{ok:boolean, edited?:boolean, messageId?:number, error?:string}>}
+ */
+async function showTopics(chatId, threadId, view, options = {}) {
+  if (options.messageId) {
+    const res = await tg('editMessageText', {
+      chat_id: chatId, message_id: options.messageId,
+      text: view.text, reply_markup: view.keyboard, disable_web_page_preview: true,
+    });
+    if (res.ok || /message is not modified/i.test(String(res.description || ''))) return { ok: true, edited: true };
+  }
+  const sent = await tg('sendMessage', {
+    chat_id: chatId, message_thread_id: threadId || undefined,
+    text: view.text, reply_markup: view.keyboard, disable_web_page_preview: true,
+  });
+  if (!sent.ok) {
+    console.error('topics: сообщение не отправлено:', sent.description);
+    return { ok: false, error: sent.description };
+  }
+  const messageId = sent.result && sent.result.message_id;
+  // Закрепляет только владелец: viewer каталог видит, но вид чата не меняет.
+  if (options.pin !== false && isGeneralChat(chatId, threadId) && view.kind === 'menu') {
+    await pinTopicsMenu(chatId, messageId);
+  }
+  return { ok: true, messageId };
+}
+
 async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   const name = String(cmd).replace(/^\//, '');
   if (role !== 'owner' && !VIEWER_COMMANDS.has(name)) {
@@ -153,6 +218,31 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
   if (cmd === '/menu') return sendWith(chatId, threadId, '📚 Выберите раздел:', menuKeyboard());
+  if (cmd === '/topics') {
+    // Каталог тем — только чтение: state не меняется, темы не закрываются и не создаются.
+    const recs = topicsRecords(chatId);
+    const parsed = topicsIndex.parseArg(arg);
+    const view = parsed.kind === 'projects' ? topicsIndex.areasView(recs) : topicsViewFor(recs, parsed, chatId);
+    // Одно меню на General: повторный вызов правит закреплённое сообщение,
+    // а не плодит новые пины; удалённое — пересоздаст showTopics.
+    const pinned = state.topicsPin && Number(state.topicsPin.chatId) === Number(chatId)
+      ? Number(state.topicsPin.messageId) : 0;
+    const reuse = isGeneralChat(chatId, threadId) && view.kind === 'menu' ? pinned : 0;
+    return showTopics(chatId, threadId, view, { pin: role === 'owner', messageId: reuse });
+  }
+  if (cmd === '/dashboard') {
+    // Дашборд живёт в General (threadId 0): одно закреплённое сообщение на чат.
+    if (role !== 'owner') return send(chatId, threadId, 'Дашборд создаёт и закрепляет только владелец.', true);
+    const res = await dashboard.ensure(chatId);
+    if (!res.ok) return send(chatId, threadId, 'Не смог обновить дашборд: ' + (res.error || 'ошибка'), true);
+    if (res.created) {
+      // Честно про пин: без права «Закреплять сообщения» дашборд всё равно живёт.
+      return send(chatId, threadId, res.pinned
+        ? '🛰 Дашборд создан и закреплён в General. Обновляется раз в 5 минут — без ваших сообщений.'
+        : '🛰 Дашборд создан в General, но закрепить не удалось (нет права «Закреплять сообщения»). Он всё равно обновляется.', true);
+    }
+    return send(chatId, threadId, `🛰 Дашборд обновлён (${res.pinned ? 'закреплён' : 'без закрепления — нет прав'}).`, true);
+  }
   if (cmd === '/link') {
     // Свежая ссылка с токеном: сначала файл от обёртки, иначе логи контейнера dsh
     // с момента старта. Ссылка даёт вход в веб-интерфейс; отправляем только владельцу.
@@ -622,6 +712,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     // Тот же текст, что у кнопки «🔄 Сверить» в /bindings.
     try {
       const s = await reconcileOnce();
+      await dashboard.refresh().catch((e) => console.error('dashboard после /reconcile:', e.message));
       return send(chatId, threadId,
         summaryText(s), true);
     } catch (e) {
@@ -720,4 +811,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   await send(chatId, threadId, 'Не знаю такую команду. /help', true);
 }
 
-module.exports = { handleCommand, resolveSession, bindSessionToTopic, openSessionById, sessionView };
+module.exports = {
+  handleCommand, resolveSession, bindSessionToTopic, openSessionById, sessionView,
+  showTopics, topicsViewFor, topicsRecords,
+};
