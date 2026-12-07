@@ -20,12 +20,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 
-// Telegram подменён: видим, что именно ушло в тему. `telegramBroken` — сбой доставки.
+// Telegram подменён: видим, что именно ушло в тему. `telegramBroken` — сбой доставки,
+// `telegram429` — сколько раз ответить лимитом, прежде чем доставить.
 const calls = [];
 let telegramBroken = false;
+let telegram429 = 0;
 global.fetch = async (url, opts) => {
   const method = String(url).split('/').pop();
   calls.push({ method, body: opts && opts.body ? JSON.parse(opts.body) : null });
+  if (telegram429 > 0) {
+    telegram429 -= 1;
+    return { ok: true, json: async () => ({ ok: false, description: 'Too Many Requests: retry after 5' }) };
+  }
   if (telegramBroken) return { ok: true, json: async () => ({ ok: false, description: 'boom' }) };
   return { ok: true, json: async () => ({ ok: true, result: { message_id: 1 } }) };
 };
@@ -82,6 +88,7 @@ test.beforeEach(() => {
   calls.length = 0;
   alerts = [];
   telegramBroken = false;
+  telegram429 = 0;
 });
 
 // --- тексты ------------------------------------------------------------------
@@ -373,4 +380,38 @@ test('приёмник: неизвестный маршрут — 404, /health �
   await health.done();
   assert.equal(health.state.status, 200);
   assert.equal(JSON.parse(health.state.body).ok, true);
+});
+
+// 429 проверяется на уровне уведомлений: Telegram просит подождать — ждём и повторяем.
+// У `lib/telegram.send` две попытки на сообщение (HTML, потом plain), поэтому
+// `telegram429` в тесте считает именно ответы Bot API, а не сообщения.
+test('уведомления: 429 — ждём retry_after и доставляем со второй попытки', async () => {
+  bind(42, 7, 'session-a');
+  telegram429 = 3;   // HTML + plain первой попытки, затем HTML второй
+  const delays = [];
+  const result = await notifications.notify({
+    sessionId: 'session-a', text: 'важное', dedupeKey: 'r:1',
+    delay: async (ms) => { delays.push(ms); },
+  });
+  assert.deepEqual(result, { ok: true });
+  assert.deepEqual(delays, [5000], 'ждём столько, сколько просит Telegram');
+  assert.equal(notifications.stats().delivered, 1);
+  assert.equal(notifications.stats().failed, 0);
+});
+
+test('уведомления: 429 на всех попытках — провал, но ключ освобождён для повтора', async () => {
+  bind(42, 7, 'session-a');
+  telegram429 = 12;   // 2 сообщения × 2 попытки × (1 + 2 повтора) — лимит не отпускает
+  const delays = [];
+  const failed = await notifications.notify({
+    sessionId: 'session-a', text: 'важное', dedupeKey: 'r:2',
+    delay: async (ms) => { delays.push(ms); },
+  });
+  assert.equal(failed.ok, false, 'после исчерпания повторов это провал доставки');
+  assert.equal(delays.length, 2, 'два повтора, дальше сдаёмся');
+  assert.equal(notifications.stats().failed, 1);
+
+  telegram429 = 0;
+  const retry = await notifications.notify({ sessionId: 'session-a', text: 'важное', dedupeKey: 'r:2', delay: async () => {} });
+  assert.deepEqual(retry, { ok: true }, 'ключ снят — повтор уходит');
 });
