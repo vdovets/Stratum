@@ -28,6 +28,7 @@
 | `src/features/sessions.js` | список сессий, архив, непривязанные, авто-темы |
 | `src/features/watchers.js` | слушатели привязанных сессий: цели, backoff, догон, зеркало ответов из веба, строки плана/модели/цели |
 | `src/features/plan.js` | план, модель и цель сессии: тексты `/plan` и авто-строки в тему |
+| `src/features/notifications.js` | шина уведомлений А+Б: события журнала и `POST /notify` в тему с дедупом |
 | `src/features/reminders.js` | напоминания |
 | `src/features/ops.js` | сервер, логи, сертификаты, Portainer, бэкап |
 | `src/features/approvals.js` | подтверждения в Telegram, тема «Алерты», HTTP-приёмник |
