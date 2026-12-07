@@ -267,6 +267,7 @@ const EXPECTATIONS = {
   vet: { arg: 'dsh-notifier', expect: /В очереди: 1/, task: /scripts\/plugin-audit\.mjs/, note: 'task → очередь' },
   search: { arg: 'полигон', expect: /результат поиска/ },
   searches: { arg: '5', expect: /История поиска пуста/ },
+  inbox: { arg: 'http://127.0.0.1/secret', expect: /Внутренние адреса не читаю/, note: 'сеть не трогаем: отказ до запроса' },
   stop: { expect: /ничего не выполняется/ },
   queue: { expect: /Эта тема:/ },
   metrics: { expect: /Метрики моста/ },

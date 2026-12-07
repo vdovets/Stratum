@@ -101,7 +101,7 @@ Comet — как умный помощник в браузере: ты откр�
 
 ## 7. План v1 (2026-12-07, после MCP-моста)
 
-Статус: принято в сессии «Perplexity MCP»; код v1 ещё не написан.
+Статус: принято в сессии «Perplexity MCP»; слайсы 1–2 сделаны 2026-12-07, слайс 3 — нет.
 Зачем: MCP даёт Perplexity читать наш журнал, а этот план — обратный поток: то,
 что нашёл человек в Comet, становится проверяемой заметкой в Stratum.
 Коды и «второе мнение» — `docs/stratum-mcp.md` §7–8.
@@ -151,3 +151,36 @@ node scripts/inbox-note.mjs --file inbox/<экспорт>.md [--out projects/cry
 - Секреты в тексте вычищаются тем же санитайзером, что в `second-opinion`.
 - Хранилище v0 — `projects/crypto/data/research/` (в git не попадает: `projects/crypto/.gitignore`).
 - Тесты: `node --test scripts/inbox-note.test.mjs` — 5 проверок.
+
+### Сделано 2026-12-07: слайс 2 (команда `/inbox <url>` в боте)
+
+Ветка `feat/inbox-slice-2-1`, код — `projects/tgbridge/src/lib/research.js` и
+`src/features/inbox.js`, тесты — `projects/tgbridge/test/inbox.test.js` (9 проверок).
+
+```text
+/inbox https://example.com/article      → статья: текст, автор, дата
+/inbox https://youtu.be/<id>            → видео: публичные субтитры (ru → en)
+```
+
+- Поток: ссылка → проверка URL → публичный текст/субтитры → экстрактивная выжимка
+  3–6 пунктов с таймкодами `[м:сс]` (видео) или номерами абзацев (статья) → JSON
+  в `projects/crypto/data/research/<id>.json` (каталог в `.gitignore`).
+- Поля — §3.1: `id`, `created_at`, `source_url`, `source_type`, `title`, `author`,
+  `published_at`, `summary`, `claims[]`, `tags[]`, `tickers[]`, `relevance`,
+  `status: inbox`, `citations[]`, `raw_text`, `raw_text_expires_at` (+12 месяцев),
+  `summary_source: stratum`, `summary_kind: extractive`, `verified: false`,
+  `verified_by: null`, `imported_from: null`.
+- `raw_text` — только наших загрузок (статья/субтитры, скачанные командой).
+  Из экспорта Perplexity (слайс 1) он по-прежнему не сохраняется — ключа нет.
+- Честный отказ, если публичного текста нет: нет субтитров, paywall/JS-страница,
+  не-текстовый ответ, тело больше 512 КБ, сеть недоступна, сервер ответил ошибкой.
+  В отказе — причина и совет («пришли текст или экспорт»), ложной выжимки не будет.
+- Границы: только `http(s)`, без логина в адресе; внутренние адреса (localhost,
+  10/8, 192.168/16, 172.16/12, 169.254/16, `::1`, `*.local`, любой IP-литерал)
+  не читаются — защита от SSRF; share-ссылки Perplexity (`/s/`, `/share/`,
+  `/search/`, `/threads/`) не читаются (Cloudflare 403), Comet не автоматизируем.
+- Команда только для владельца: в `VIEWER_COMMANDS` её нет.
+- Проверка: `cd projects/tgbridge && npm test` — 419 тестов, среди них `inbox.test.js`.
+
+Следующий шаг — слайс 3 (лента «Исследования» и `search_research`/`get_research`
+в MCP), отдельным PR; для него нужен фильтр allowlist и решение по релевантности.

@@ -32,6 +32,7 @@ const metrics = require('./features/metrics');
 const archiveSync = require('./features/archive-sync');
 const topicsIndex = require('./features/topics-index');
 const { defaultDashboard: dashboard } = require('./features/dashboard');
+const { handleInbox } = require('./features/inbox');
 
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
@@ -299,6 +300,12 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   }
   if (cmd === '/org') {
     return tasks.schedule(chatId, threadId, 'Покажи организацию Яндекс 360 через mcp__yandex_admin: список организаций, подразделения, группы и число сотрудников. Кратко, списком, без персональных данных.');
+  }
+  if (cmd === '/inbox') {
+    // Research inbox: публичный текст/субтитры → заметка JSON. Файлы — наши загрузки,
+    // raw_text живёт 12 месяцев; share-ссылки Perplexity и приватные адреса не читаем.
+    const res = await handleInbox({ arg });
+    return send(chatId, threadId, res.text, true);
   }
   if (cmd === '/open' || cmd === '/rebind') {
     const raw = (arg || '').trim();
