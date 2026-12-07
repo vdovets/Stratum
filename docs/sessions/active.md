@@ -8,7 +8,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 |---|---|---|---|---|---|
 | Доработка Бота — триплекс: этапы 0–2 выложены, дальше сессия «триплекс 2» | `docs/triplex-status-2` | `.worktrees/status-2` | #129, #142, #146 влиты; ТЗ #139 | закрытие, переход | 2026-12-07 |
 | Perplexity MCP — мост Stratum | `feat/stratum-mcp-7` | `.agents/worktrees/stratum-mcp-7` | #130 влит; деплой v0 | в работе: Kuma, бандл, коннектор | 2026-12-07 |
-| Пиктограмма Stratum везде — favicon, PWA, обложки ссылок, заглушка | `feat/brand-icons-everywhere-1` | `.worktrees/brand-icons-1` | #160 | ждёт ревью; деплой после «да» | 2026-12-07 |
+| Пиктограмма Stratum везде — favicon, PWA, обложки ссылок, заглушка | `feat/brand-icons-everywhere-1` | `.worktrees/brand-icons-1` | #160 | CI зелёный, ждёт мержа; деплой после «да» | 2026-12-07 |
 
 ## Как заполнять
 
