@@ -21,6 +21,8 @@ const { reconcileOnce, startReconcileLoop } = require('./features/reconcile');
 const { ensureGeneralBinding } = require('./features/general');
 const { defaultDashboard: dashboard } = require('./features/dashboard');
 const { startAlertServer } = require('./features/approvals');
+const { getApi } = require('./dsh/client');
+const { restorePendingInputs } = require('./features/restore');
 const { poll, setBotCommands } = require('./poll');
 const { execute } = require('./tasks');
 const { handleMessage, handleCallback, answerPendingQuestion } = require('./handlers');
@@ -88,8 +90,8 @@ startAutoSync();
     // Карточки вопросов и подтверждений живут в памяти: после рестарта моста
     // ход может ждать человека, не подавая признаков — говорим об этом в тему.
     try {
-      const api = await require('./dsh/client').getApi();
-      const restored = await require('./features/restore').restorePendingInputs({ api, send, log: console });
+      const api = await getApi();
+      const restored = await restorePendingInputs({ api, send, log: console });
       if (restored.told) console.log('restore: ждущих ходов', restored.waiting, 'сказал в темы', restored.told);
     } catch (e) { console.error('restore: старт:', e.message); }
     startReconcileLoop();
