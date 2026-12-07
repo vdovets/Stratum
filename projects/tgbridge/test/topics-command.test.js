@@ -25,6 +25,7 @@ const CHAT = -1001234567890;
 const calls = [];
 let editResponse = () => ({ ok: true, result: true });
 let nextMessageId = 900;
+let pinOk = true;
 
 global.fetch = async (url, options = {}) => {
   const method = String(url).split('/').pop();
@@ -36,6 +37,9 @@ global.fetch = async (url, options = {}) => {
   if (method === 'sendMessage') {
     nextMessageId += 1;
     return { ok: true, json: async () => ({ ok: true, result: { message_id: nextMessageId } }) };
+  }
+  if (method === 'pinChatMessage' && !pinOk) {
+    return { ok: true, json: async () => ({ ok: false, description: 'Bad Request: not enough rights to pin a message' }) };
   }
   return { ok: true, json: async () => ({ ok: true, result: true }) };
 };
@@ -101,6 +105,7 @@ const BASE = [
 test.beforeEach(() => {
   calls.length = 0;
   editResponse = () => ({ ok: true, result: true });
+  pinOk = true;
   seed(BASE);
 });
 
@@ -121,6 +126,28 @@ test('/topics в General: меню с разделами, меню закреп�
   assert.ok(pin, 'меню закреплено в General');
   assert.equal(pin.body.chat_id, CHAT);
   assert.equal(state.topicsPin.messageId, pin.body.message_id);
+});
+
+test('повторный /topics в General правит закреплённое меню, а не плодит пины (T-156)', async () => {
+  await handleCommand('/topics', '', CHAT, 0, 'owner');
+  const first = calls.find((c) => c.method === 'pinChatMessage');
+  calls.length = 0;
+  await handleCommand('/topics', '', CHAT, 0, 'owner');
+  assert.equal(calls.filter((c) => c.method === 'sendMessage').length, 0, 'нового сообщения нет');
+  const edit = calls.find((c) => c.method === 'editMessageText');
+  assert.ok(edit, 'правится прежнее сообщение');
+  assert.equal(edit.body.message_id, first.body.message_id);
+  assert.equal(calls.filter((c) => c.method === 'pinChatMessage').length, 0, 'второго пина нет');
+});
+
+test('кнопка «Темы» на самом дашборде не перерисовывает его', async () => {
+  seed(BASE);
+  state.dashboard = { chatId: CHAT, messageId: 500, pinned: true };
+  await handleCallback(callback('tp:menu', { message: { message_id: 500 } }));
+  assert.equal(calls.filter((c) => c.method === 'editMessageText').length, 0, 'дашборд не тронут');
+  const sent = calls.filter((c) => c.method === 'sendMessage');
+  assert.equal(sent.length, 1, 'каталог пришёл новым сообщением');
+  assert.match(String(sent[0].body.text), /Папки тем/);
 });
 
 test('/topics в обычной теме меню не закрепляет', async () => {
@@ -219,6 +246,14 @@ test('viewer видит каталог (только чтение), кнопки
   assert.equal(JSON.stringify(state.bindings), before, 'каталог ничего не меняет');
   assert.equal(calls.filter((c) => c.method === 'pinChatMessage').length, 0, 'viewer не закрепляет меню');
   assert.equal(state.topicsPin, undefined);
+});
+
+test('/dashboard без права закрепить: честный ответ, а не «закреплён»', async () => {
+  pinOk = false;
+  await handleCommand('/dashboard', '', CHAT, 0, 'owner');
+  assert.match(lastText(), /закрепить не удалось/);
+  assert.ok(!/закреплён в General\. Обновляется/.test(lastText()));
+  assert.ok(state.dashboard && state.dashboard.messageId, 'дашборд создан');
 });
 
 test('кнопки дашборда: теги — «этап 2», неизвестное действие — честный ответ', async () => {

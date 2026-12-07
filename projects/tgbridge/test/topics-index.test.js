@@ -133,6 +133,7 @@ test('parseCallback: кнопки каталога и «Список устар�
   assert.deepEqual(index.parseCallback('tp:find'), { kind: 'find' });
   assert.deepEqual(index.parseCallback('tp:list:archive:2'), { kind: 'section', section: 'archive', page: 2 });
   assert.deepEqual(index.parseCallback('tp:area:3:1'), { kind: 'area', index: 3, page: 1 });
+  assert.deepEqual(index.parseCallback('tp:page'), { kind: 'page' });
   assert.deepEqual(index.parseCallback('tp:list:unknown:1'), { kind: 'stale' });
   assert.deepEqual(index.parseCallback('tp:area:-1:1'), { kind: 'stale' });
   assert.deepEqual(index.parseCallback('tp:what'), { kind: 'stale' });
@@ -209,6 +210,16 @@ test('callback_data всех кнопок ≤ 64 байт (лимит Telegram)'
       }
     }
   }
+});
+
+test('поиск — одна страница до 20: ➡️ не ведёт в несуществующий callback', () => {
+  const recs = Array.from({ length: 25 }, (_, i) => rec({ threadId: i + 1, title: `Сверка ${i + 1}` }));
+  const view = index.searchView(recs, { query: 'сверка', chatId: CHAT });
+  assert.equal(view.pages, 1);
+  assert.equal(view.total, 20);
+  assert.match(view.text, /Нашлось тем: 20/);
+  const buttons = view.keyboard.inline_keyboard.flat();
+  assert.ok(!buttons.some((b) => b.text === '➡️'), 'страниц в поиске нет');
 });
 
 test('areaView: индекс области из callback, отсутствующая — устаревший список', () => {

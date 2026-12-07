@@ -223,14 +223,24 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     const recs = topicsRecords(chatId);
     const parsed = topicsIndex.parseArg(arg);
     const view = parsed.kind === 'projects' ? topicsIndex.areasView(recs) : topicsViewFor(recs, parsed, chatId);
-    return showTopics(chatId, threadId, view, { pin: role === 'owner' });
+    // Одно меню на General: повторный вызов правит закреплённое сообщение,
+    // а не плодит новые пины; удалённое — пересоздаст showTopics.
+    const pinned = state.topicsPin && Number(state.topicsPin.chatId) === Number(chatId)
+      ? Number(state.topicsPin.messageId) : 0;
+    const reuse = isGeneralChat(chatId, threadId) && view.kind === 'menu' ? pinned : 0;
+    return showTopics(chatId, threadId, view, { pin: role === 'owner', messageId: reuse });
   }
   if (cmd === '/dashboard') {
     // Дашборд живёт в General (threadId 0): одно закреплённое сообщение на чат.
     if (role !== 'owner') return send(chatId, threadId, 'Дашборд создаёт и закрепляет только владелец.', true);
     const res = await dashboard.ensure(chatId);
     if (!res.ok) return send(chatId, threadId, 'Не смог обновить дашборд: ' + (res.error || 'ошибка'), true);
-    if (res.created) return send(chatId, threadId, '🛰 Дашборд создан и закреплён в General. Обновляется раз в 5 минут — без ваших сообщений.', true);
+    if (res.created) {
+      // Честно про пин: без права «Закреплять сообщения» дашборд всё равно живёт.
+      return send(chatId, threadId, res.pinned
+        ? '🛰 Дашборд создан и закреплён в General. Обновляется раз в 5 минут — без ваших сообщений.'
+        : '🛰 Дашборд создан в General, но закрепить не удалось (нет права «Закреплять сообщения»). Он всё равно обновляется.', true);
+    }
     return send(chatId, threadId, `🛰 Дашборд обновлён (${res.pinned ? 'закреплён' : 'без закрепления — нет прав'}).`, true);
   }
   if (cmd === '/link') {
@@ -702,7 +712,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     // Тот же текст, что у кнопки «🔄 Сверить» в /bindings.
     try {
       const s = await reconcileOnce();
-      await dashboard.refresh({ force: true }).catch((e) => console.error('dashboard после /reconcile:', e.message));
+      await dashboard.refresh().catch((e) => console.error('dashboard после /reconcile:', e.message));
       return send(chatId, threadId,
         summaryText(s), true);
     } catch (e) {

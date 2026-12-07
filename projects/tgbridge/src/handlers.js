@@ -92,6 +92,11 @@ async function answerPendingQuestion(key, chatId, threadId, answer) {
 }
 
 /** Кнопки каталога тем: правим то же сообщение; устаревший callback — подсказка. */
+/** General — тема threadId 0: только в ней каталог живёт закреплённым сообщением. */
+function isGeneralThread(threadId) {
+  return Number(threadId) === 0;
+}
+
 async function handleTopicsCallback(cb, chatId, threadId, role) {
   const stale = () => tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Список устарел — /topics' });
   const parsed = topicsIndex.parseCallback(cb.data);
@@ -99,10 +104,19 @@ async function handleTopicsCallback(cb, chatId, threadId, role) {
   if (parsed.kind === 'nolink') {
     return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Ссылка недоступна — откройте группу в Telegram' });
   }
+  if (parsed.kind === 'page') return tg('answerCallbackQuery', { callback_query_id: cb.id });
   const view = topicsViewFor(topicsRecords(chatId), parsed, chatId);
   if (view.kind === 'stale') return stale();
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
-  return showTopics(chatId, threadId, view, { messageId: cb.message.message_id, pin: role === 'owner' });
+  // Каталог живёт одним сообщением: сначала закреплённое меню General, иначе то,
+  // где нажали. Дашборд не перерисовываем — он остаётся экраном бота.
+  const dashboardId = state.dashboard && Number(state.dashboard.chatId) === Number(chatId)
+    ? Number(state.dashboard.messageId) : 0;
+  const pinId = isGeneralThread(threadId) && state.topicsPin && Number(state.topicsPin.chatId) === Number(chatId)
+    ? Number(state.topicsPin.messageId) : 0;
+  const pressedId = Number(cb.message.message_id) || 0;
+  const messageId = pressedId === dashboardId ? 0 : (pinId || pressedId);
+  return showTopics(chatId, threadId, view, { messageId, pin: role === 'owner' });
 }
 
 /** Кнопки General-дашборда: сам дашборд не перерисовываем, работаем в теме нажатия. */
@@ -116,7 +130,8 @@ async function handleDashboardCallback(cb, chatId, threadId, role) {
     if (role !== 'owner') return send(chatId, threadId, 'Сверка — только владельцу.', true);
     try {
       const summary = await reconcileOnce();
-      await dashboard.refresh({ force: true }).catch((e) => console.error('dashboard после сверки:', e.message));
+      // Без force: правило «не чаще раза в 60 секунд» действует и после сверки.
+      await dashboard.refresh().catch((e) => console.error('dashboard после сверки:', e.message));
       return send(chatId, threadId, summaryText(summary), true);
     } catch (e) { return send(chatId, threadId, 'Не смог сверить: ' + e.message, true); }
   }

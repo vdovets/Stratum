@@ -237,7 +237,7 @@ function pageNav(view, navCb) {
   const row = [{ text: '⬅️ Назад', callback_data: 'tp:menu' }];
   if (view.pages > 1) {
     if (view.page > 1) row.push({ text: '⬅️', callback_data: navCb(view.page - 1) });
-    row.push({ text: `${view.page}/${view.pages}`, callback_data: 'tp:nolink' });
+    row.push({ text: `${view.page}/${view.pages}`, callback_data: 'tp:page' });
     if (view.page < view.pages) row.push({ text: '➡️', callback_data: navCb(view.page + 1) });
   }
   return row;
@@ -327,11 +327,14 @@ function areaView(recs, options = {}) {
 }
 
 function searchView(recs, options = {}) {
-  const view = selectTopics(recs, { section: 'search', query: options.query, pageSize: PER_PAGE });
+  // Поиск — одна страница до 20 тем (§2.1): страницы в нём не листаются,
+  // иначе кнопка ➡️ вела бы в callback раздела, которого нет.
+  const found = selectTopics(recs, { section: 'search', query: options.query, pageSize: PER_PAGE });
+  const view = { ...found, total: found.items.length, page: 1, pages: 1 };
   return {
     kind: 'list', text: listText(view),
     keyboard: listKeyboard(view, options.chatId),
-    section: 'search', page: view.page, pages: view.pages, total: view.total,
+    section: 'search', page: 1, pages: 1, total: view.total,
   };
 }
 
@@ -373,6 +376,8 @@ function parseCallback(data) {
       return { kind: 'find' };
     case 'nolink':
       return { kind: 'nolink' };
+    case 'page':
+      return { kind: 'page' };
     case 'list': {
       const section = parts[2];
       if (!SECTION_ORDER.includes(section)) return { kind: 'stale' };
