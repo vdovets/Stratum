@@ -171,7 +171,8 @@
 | DC-21 | `prompts/portal-ui-sweep.md` | промт сплошного среза портала | ✅ порог P1/P2/P3, две сессии, формат находок |
 | DC-22 | `triplex.md` | ТЗ триплекса: веб, PWA, Telegram — карта синхронизации, требования, этапы | ✅ утверждено 07.12; этапы 0–1 выложены |
 | DC-20 | `skills.md` | скиллы проекта (`.agents/skills`) | ✅ 6 скиллов, провайдер `skill-filesystem` включён 06.12 |
-| DC-23 | `stratum-mcp.md` | read-only MCP-мост: сервер, бандл, модули, second-opinion | ⏳ в PR #130, деплой после «да» |
+| DC-23 | `stratum-mcp.md` | read-only MCP-мост: сервер, бандл, модули, second-opinion | ✅ развёрнут 2026-12-07, стек 15 |
+| DC-24 | `share-sheet-ios.md` | iPhone: Share Sheet и штатное «копировать ссылку» → `/inbox` | ✅ 2026-12-07 |
 
 ## Внешние сервисы
 
