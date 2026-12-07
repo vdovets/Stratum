@@ -71,6 +71,9 @@ def main(out=None):
                 continue
             if href.endswith('.html') and href not in built:
                 errors.append(f'{name}: ссылка в никуда — {href}')
+            # Иконки и манифест: сборка обязана положить их в html/icons.
+            if href.startswith('icons/') and not os.path.exists(os.path.join(out, href)):
+                errors.append(f'{name}: нет файла бренда — {href}')
 
     # Снимок Kuma: страница мониторинга обязана показать либо таблицу, либо честное
     # «снимок не получен» — пустой блок означает, что сборка потеряла данные.

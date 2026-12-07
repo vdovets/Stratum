@@ -49,7 +49,8 @@ summary: Одно предложение для списка.
 | `/status-kuma.json` | публичный снимок статуса для виджета в шапке |
 
 Общие ассеты: `style.css`, `app.js`, `world.svg`, `countries.json`,
-`search-index-<lang>.json`, `status-kuma.json`.
+`search-index-<lang>.json`, `status-kuma.json`, `icons/` (favicon и манифест:
+копируются сборкой из `infra/pwa/assets`, см. `docs/brand.md`).
 Карта — из `assets/world.geojson` (Natural Earth 110m, public domain); точки —
 агрегаты счётчика `counter.offlinenet.io`.
 

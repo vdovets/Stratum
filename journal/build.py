@@ -27,6 +27,11 @@ ENTRIES_EN = os.path.join(ENTRIES, 'en')
 DIST = os.path.join(ROOT, 'dist')
 ASSETS = os.path.join(ROOT, 'assets')
 STATIC = os.path.join(ROOT, 'static')
+# Бренд-набор один на все сайты: генерируется scripts/build-brand-icons.mjs.
+BRAND = os.path.join(REPO, 'infra', 'pwa', 'assets')
+BRAND_FILES = ('favicon.svg', 'favicon.ico', 'favicon-16.png', 'favicon-32.png',
+               'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
+               'icon-maskable-512.png', 'mask-icon.svg')
 STATUS_FILE = os.path.join(ROOT, 'status.json')
 INCIDENTS_FILE = os.path.join(ROOT, 'incidents.json')
 KUMA_FILE = os.path.join(ROOT, 'kuma.json')
@@ -628,6 +633,13 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url, og_pat
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
+<meta name="theme-color" content="#0d1631">
+<link rel="icon" href="/icons/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="mask-icon" href="/icons/mask-icon.svg" color="#0d1631">
+<link rel="manifest" href="/icons/site.json">
 <meta name="google" content="notranslate">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1248,6 +1260,11 @@ def main():
         json.dump(public_status, f, ensure_ascii=False, separators=(',', ':'))
     shutil.copyfile(os.path.join(STATIC, 'style.css'), os.path.join(DIST, 'style.css'))
     shutil.copyfile(os.path.join(STATIC, 'app.js'), os.path.join(DIST, 'app.js'))
+    os.makedirs(os.path.join(DIST, 'icons'), exist_ok=True)
+    for name in BRAND_FILES:
+        shutil.copyfile(os.path.join(BRAND, name), os.path.join(DIST, 'icons', name))
+    shutil.copyfile(os.path.join(BRAND, 'manifest.journal.json'),
+                    os.path.join(DIST, 'icons', 'site.json'))
 
     open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8').write(page_index('ru'))
     open(os.path.join(DIST, 'map.html'), 'w', encoding='utf-8').write(page_map('ru'))

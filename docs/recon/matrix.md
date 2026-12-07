@@ -184,6 +184,7 @@ BT-07 — HTTP-приёмник `:8098`: 5 маршрутов, в сумму к�
 | DC-21 `prompts/portal-ui-sweep.md` | ✅ | порог P1/P2/P3, деление на две сессии |
 | DC-22 `triplex.md` | ✅ | утверждено 07.12; этапы 0–1 выложены |
 | DC-20 `skills.md` | ✅ | 6 скиллов: preflight, plugin-audit, recon, deploy-check, code-review, ui-review |
+| DC-25 `brand.md` | ⚠️ | 07.12: код в PR #160, выкладки не было; ручные шаги TG/GitHub — в документе |
 
 ## Внешние сервисы
 

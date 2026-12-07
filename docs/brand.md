@@ -1,0 +1,123 @@
+# Бренд Stratum: пиктограмма и где она стоит
+
+Одна пиктограмма на все точки входа проекта: планета с кольцом в тёмном небе.
+Источник — два SVG, всё остальное (favicon, иконки PWA, обложки ссылок, аватары
+площадок) генерируется из них одним скриптом. Руками PNG не правятся.
+
+## Источник и генерация
+
+| Файл | Что это |
+|---|---|
+| `infra/pwa/stratum-icon.svg` | полный рисунок: скруглённый квадрат, звёзды, планета, кольцо. Основа иконок 48 px и крупнее |
+| `infra/pwa/stratum-mark.svg` | упрощённый знак: без звёзд и бликов, кольцо толще. Для 16–32 px — во вкладке мелкие детали превращаются в шум |
+| `scripts/build-brand-icons.mjs` | генератор: читает оба SVG и перезаписывает весь набор |
+| `scripts/build-brand-icons.sh` | обёртка: одна строка запуска, resvg ставит в `/tmp` сама |
+| `infra/pwa/assets/` | мастер-набор (в git): портал и журнал копируют его при сборке |
+
+Генерация (resvg ставится в `/tmp`, в репозиторий не попадает):
+
+```sh
+bash scripts/build-brand-icons.sh
+```
+
+Скрипт пишет три места:
+
+- `infra/pwa/assets/` — мастер-набор: favicon (svg/ico/png 16–48), apple-touch,
+  maskable, `mask-icon.svg` (Safari), `mstile` + `browserconfig.xml` (Windows),
+  `og-image.png` 1200×630, соц-обложка GitHub 1280×640, аватары 512 и манифесты
+  четырёх сайтов;
+- `infra/dsh-pwa/assets/` — ассеты плагина `@stratum/pwa-brand`: те же иконки,
+  но с именами, которые ждёт DSH (`/favicon.svg`, `/favicon.ico`, `/icon-*.png`);
+- `projects/crypto/btc-dashboard/public/icons/` — статика BTC-дашборда (в git,
+  потому что image собирается из своего контекста и до `infra/` не дотягивается).
+
+## Где пиктограмма будет стоять (код в PR #160, выкладки ещё не было)
+
+| Где | Что видно | Чем сделано |
+|---|---|---|
+| `agents.offlinenet.io` — вкладка | знак вместо логотипа DSH на светлой и тёмной теме | плагин `@stratum/pwa-brand` 0.2.0: точные маршруты `/favicon.svg`, `/favicon.ico` + замена `<link rel="icon">` в `tapIndex` |
+| `agents.offlinenet.io` — PWA | иконка на домашнем экране, метка «Стратум» | тот же плагин: манифест, `apple-touch-icon`, maskable |
+| `core.offlinenet.io` — портал | favicon, apple-touch, манифест, карточка ссылки (`og:image`) | `docs/portal/build.py`: `shell()` + `install_icons()`; иконки печёт генератор |
+| `offlinenet.tech` — журнал | favicon, apple-touch, манифест; OG записей — своя текстовая карточка (иконка живёт в шапке сайта) | `journal/build.py` (голова страницы + копирование в `dist/icons`) |
+| `btc.offlinenet.io` — дашборд | favicon вместо оранжевой «₿» | `projects/crypto/btc-dashboard/public/index.html` + `public/icons/` |
+| `stratum.is` (+ `stratumuniverse.com`, `stratumworld.com`) — заглушка | favicon, apple-touch, карточка ссылки | `docs/portal/stub.html`, выкладка — `scripts/deploy-stub.sh` |
+
+Проверка (публичные ассеты отдаются без cookie):
+
+```sh
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://agents.offlinenet.io/favicon.svg
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://core.offlinenet.io/icons/favicon.ico
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://offlinenet.tech/icons/favicon.svg
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://btc.offlinenet.io/icons/favicon-32.png
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icons/favicon.svg
+```
+
+Ожидается `200` и `image/svg+xml` / `image/x-icon` / `image/png`. В браузере —
+вкладка со знаком; на телефоне «На экран Домой» — иконка «Стратум».
+
+Манифест сайтов называется `site.json` намеренно: в `mime.types` образа nginx:1.27
+(портал, заглушка) и на хостинге журнала нет типа для `.webmanifest` — файл ушёл бы
+как `application/octet-stream` и Android его проигнорировал. `application/json` по
+спеке Manifest принимается Chrome и Safari. Проверка:
+`curl -sI https://offlinenet.tech/icons/site.json | grep -i content-type` — ждём
+`application/json`.
+
+Порядок выкладки: сначала заглушка (она отдаёт `og-image.png` для карточек ссылок
+портала и BTC), потом портал и журнал, потом BTC и плагин DSH.
+
+## Что ещё можно поставить (и как)
+
+### Telegram
+
+Telegram не даёт боту менять аватар через API — только владелец в BotFather.
+Порядок для `@stratumagent_bot`: открыть переписку с `@BotFather` → `/setuserpic` →
+выбрать бота → отправить `infra/pwa/assets/telegram-avatar-512.png`.
+Аватар канала `@stratum_ai` — там же, в настройках канала, тот же файл.
+Тестовый бот стенда `@stratum_test_bot` и группа «Полигон tgbridge» — тот же файл,
+чтобы весь контур выглядел одинаково.
+Файл уже с запасом под круглую обрезку (рисунок 74 % от квадрата).
+
+### GitHub
+
+| Куда | Файл | Как |
+|---|---|---|
+| Аватар организации (или владельца) | `infra/pwa/assets/github-avatar-512.png` | Settings → Profile → Upload a picture |
+| Соц-превью репозитория | `infra/pwa/assets/github-social-preview-1280x640.png` | Settings → Social preview → Upload an image (нужны права admin) |
+| README | `infra/pwa/assets/icon-192.png` | уже вставлена в `README.md` — видна на странице репозитория |
+| GitHub Pages (если появятся) | тот же мастер-набор | favicon в `<head>` страницы |
+
+API для аватара организации нет: это ручной шаг владельца.
+
+### Остальной контур
+
+| Сервис | Можно ли | Как |
+|---|---|---|
+| Uptime Kuma, страница статуса | да | Edit status page → Icon: `https://stratum.is/icons/icon-192.png` (после выкладки заглушки) |
+| Portainer | зависит от версии | Settings → General: поле «Custom logo» (в CE бывает не во всех версиях); если поля нет — не поддерживается |
+| Dozzle, SearXNG, Beszel, code-server, Nginx Proxy Manager | нет | своя иконка вшита в приложение; менять только форком — не делаем |
+
+## Откат
+
+- Портал, журнал, BTC, заглушка: вернуть прежние файлы из git (`git revert`
+  коммита бренда), пересобрать и выложить; у заглушки и портала перед выкладкой
+  делается бэкап `html.bak-<штамп>` (см. `scripts/deploy-stub.sh`).
+- DSH: `plugin_manager remove_bundle @stratum/pwa-brand` — вкладка и PWA
+  возвращаются к штатным DSH. Уже добавленную на домашний экран иконку iOS не
+  меняет: удалить и добавить заново.
+- Telegram/GitHub: аватар меняется только вручную, откат — загрузить прежний файл.
+
+## Правила
+
+- PNG и ICO в репозитории — только из генератора. Правка руками = расхождение
+  наборов на разных сайтах.
+- Цвета: небо `#0d1631`, фон приложения `#0b1226`, кольцо `#cfe0ff`; `theme_color`
+  всех сайтов — `#0d1631`.
+- Меняется форма знака — правится SVG, запускается генератор, проверяются все
+  пять адресов из таблицы выше, затем PR.
+
+## Где это видно в проекте
+
+- Страница DSH на портале — `core.offlinenet.io/dsh.html` (раздел PWA), страница
+  «С телефона» — `core.offlinenet.io/mobile.html`.
+- Плагин — `infra/dsh-pwa/README.md`, аудит — `docs/dsh-plugins.md`.
+- Запись в реестре — `DC-25` (`docs/recon/registry.md`).

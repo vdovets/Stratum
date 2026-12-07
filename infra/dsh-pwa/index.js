@@ -6,14 +6,17 @@
  * `apple-mobile-web-app-title` в index.html. Плагин закрывает три вещи:
  *
  * 1. Отдаёт свои файлы по точным путям (`/manifest.webmanifest`,
- *    `/apple-touch-icon.png`, `/icon-*.png`). Точный маршрут в webserver сильнее
- *    fallback-места, поэтому файлы из dist DSH замещаются, сам DSH не патчится.
- * 2. Правит метку домашнего экрана: заменяет `apple-mobile-web-app-title`
- *    во время отрисовки index.html (`tapIndex`), не трогая остальной HTML.
+ *    `/apple-touch-icon.png`, `/icon-*.png`, `/favicon.svg`, `/favicon.ico`).
+ *    Точный маршрут в webserver сильнее fallback-места, поэтому файлы из dist DSH
+ *    замещаются, сам DSH не патчится.
+ * 2. Правит метку домашнего экрана и иконки вкладки: заменяет
+ *    `apple-mobile-web-app-title` и штатные `<link rel="icon">` светлой/тёмной темы
+ *    на наш знак во время отрисовки index.html (`tapIndex`), не трогая остальной HTML.
  * 3. Ничего не читает из сети, не пишет на диск, не знает секретов: только
  *    отдача файлов из `assets/` рядом с этим модулем.
  *
- * Ассеты генерируются `scripts/build-pwa-icons.mjs` из `infra/pwa/stratum-icon.svg`.
+ * Ассеты генерируются `scripts/build-brand-icons.mjs` из `infra/pwa/stratum-icon.svg`
+ * и `infra/pwa/stratum-mark.svg`.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -35,10 +38,19 @@ export const ASSETS = [
   ['/icon-192.png', 'icon-192.png', 'image/png'],
   ['/icon-512.png', 'icon-512.png', 'image/png'],
   ['/icon-maskable-512.png', 'icon-maskable-512.png', 'image/png'],
+  ['/favicon.svg', 'favicon.svg', 'image/svg+xml'],
+  ['/favicon.ico', 'favicon.ico', 'image/x-icon'],
 ]
 
 const DEFAULT_ASSETS_DIR = path.join(import.meta.dirname, 'assets')
 const APPLE_TITLE_RE = /<meta\s+name="apple-mobile-web-app-title"[^>]*>/
+/** Штатные иконки DSH — две (светлая и тёмная). Заменяем обе одной нашей. */
+const ICON_LINK_RE = /<link\s+rel="icon"[^>]*>/gi
+const ICON_TAGS = '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n    <link rel="icon" sizes="any" href="/favicon.ico" />'
+/** Вставить тег сразу после `<head>`: поведение не зависит от версии DSH. */
+function afterHead(html, tag) {
+  return html.replace(/<head[^>]*>/i, (open) => `${open}\n    ${tag}`)
+}
 
 /**
  * Заменить метку домашнего экрана в index.html.
@@ -49,13 +61,18 @@ const APPLE_TITLE_RE = /<meta\s+name="apple-mobile-web-app-title"[^>]*>/
  */
 export function brandIndex(html) {
   const tag = `<meta name="apple-mobile-web-app-title" content="${APPLE_TITLE}" />`
-  if (APPLE_TITLE_RE.test(html)) return html.replace(APPLE_TITLE_RE, tag)
-  return html.replace(/<head[^>]*>/i, (open) => `${open}\n    ${tag}`)
+  // Сначала убираем штатные иконки, затем ставим свои сразу после <head>: так
+  // работает и случай двух ссылок DSH (светлая/тёмная), и случай, когда их нет.
+  let out = html.replace(ICON_LINK_RE, '')
+  out = afterHead(out, ICON_TAGS)
+  out = APPLE_TITLE_RE.test(out) ? out.replace(APPLE_TITLE_RE, tag) : afterHead(out, tag)
+  return out
 }
 
 /**
- * Прочитать ассеты в память: 4 PNG и манифест, ~400 КБ. Отдача из памяти — чтобы
- * запрос иконки не читал диск, и чтобы ошибка в файле была видна при загрузке плагина.
+ * Прочитать ассеты в память: 4 PNG, манифест, favicon.svg и favicon.ico (~400 КБ).
+ * Отдача из памяти — чтобы запрос иконки не читал диск, и чтобы ошибка в файле
+ * была видна при загрузке плагина.
  * @param dir — каталог с ассетами (по умолчанию `assets/` рядом с модулем).
  * @returns Map: путь маршрута → { bytes, type, etag }.
  */

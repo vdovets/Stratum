@@ -12,10 +12,12 @@
 | `/apple-touch-icon.png` | логотип DSH, 180×180 | планета, 180×180, непрозрачный фон |
 | `/icon-192.png`, `/icon-512.png` | логотип DSH | планета в скруглённом квадрате, `purpose: any` |
 | `/icon-maskable-512.png` | логотип DSH | планета на фоне во весь квадрат, рисунок в безопасной зоне 80 %, `purpose: maskable` |
+| `/favicon.ico`, `/favicon.svg` | `favicon.svg`/`favicon-dark.svg` DSH | наш знак: планета с кольцом, одна на светлую и тёмную тему |
 | `<meta name="apple-mobile-web-app-title">` в index.html | `DSH` | `Стратум` |
+| `<link rel="icon">` в index.html | две ссылки DSH (light/dark) | две наши: `/favicon.svg` и `/favicon.ico` |
 
 DSH не патчится: плагин регистрирует **точные маршруты** в `webServer` (они сильнее
-fallback-места, которое отдаёт `dist/`), а метку правит на отрисовке index.html
+fallback-места, которое отдаёт `dist/`), а метку и иконки правит на отрисовке index.html
 через `tapIndex`. При обновлении DSH всё остаётся на месте; если DSH переименует
 иконки в манифесте — плагин продолжит отдавать свои по старым путям, а тест
 `test/brand.test.mjs` покажет расхождение манифеста и маршрутов.
@@ -53,17 +55,16 @@ plugin_manager remove_bundle @stratum/pwa-brand
 `assets/` — сгенерированные файлы, руками не правятся:
 
 ```sh
-NODE_PATH=/tmp/iconbuild/node_modules node scripts/build-pwa-icons.mjs
+bash scripts/build-brand-icons.sh
 ```
-
-Исходник — `infra/pwa/stratum-icon.svg`. Скрипт перезаписывает манифест и четыре PNG.
+Исходники — `infra/pwa/stratum-icon.svg` (полный) и `infra/pwa/stratum-mark.svg`
+(упрощённый знак для 16–32 px). Скрипт перезаписывает манифест, PNG и favicon.
 
 ## Чего плагин не делает
 
-- Не трогает `favicon.svg` и `<title>` страницы: заголовок вкладки DSH ставит сам
-  при загрузке (`<название сессии> — DeepSeek Harness`). Метка домашнего экрана
-  iOS берётся из `apple-mobile-web-app-title`, поэтому переименование вкладки
-  на неё не влияет.
+- Не трогает `<title>` страницы: заголовок вкладки DSH ставит сам при загрузке
+  (`<название сессии> — DeepSeek Harness`). Если понадобится «Стратум» и в заголовке —
+  это отдельное решение, а не побочный эффект иконки.
 - Не добавляет service worker: push-уведомлений на iOS по-прежнему нет
   (см. `docs/pwa-ios.md`).
 - Не знает секретов, не ходит в сеть, не пишет на диск.
@@ -74,5 +75,6 @@ NODE_PATH=/tmp/iconbuild/node_modules node scripts/build-pwa-icons.mjs
 cd infra/dsh-pwa && npm test
 ```
 
-Семь проверок: подмена и вставка метки, состав манифеста, размеры PNG из IHDR,
-маршруты и ответы `200 / HEAD / 304`, падение на битом каталоге ассетов.
+Девять проверок: подмена и вставка метки, замена иконок вкладки, состав манифеста,
+размеры PNG из IHDR, типы favicon, маршруты и ответы `200 / HEAD / 304`, падение
+на битом каталоге ассетов.

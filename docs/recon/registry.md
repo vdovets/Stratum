@@ -173,6 +173,7 @@
 | DC-20 | `skills.md` | скиллы проекта (`.agents/skills`) | ✅ 6 скиллов, провайдер `skill-filesystem` включён 06.12 |
 | DC-23 | `stratum-mcp.md` | read-only MCP-мост: сервер, бандл, модули, second-opinion | ✅ развёрнут 2026-12-07, стек 15 |
 | DC-24 | `share-sheet-ios.md` | iPhone: Share Sheet и штатное «копировать ссылку» → `/inbox` | ✅ 2026-12-07 |
+| DC-25 | `brand.md` | бренд: пиктограмма, favicon/PWA, где стоит и что осталось | ⚠️ 07.12: код в PR #160, выкладки ещё не было |
 
 ## Внешние сервисы
 

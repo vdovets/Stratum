@@ -9,7 +9,8 @@ PASS = os.environ['FTP_PASS']
 # Файлы, переехавшие на портал: с сайта их надо убрать.
 STALE = ('bot.html', 'resources.html', 'infra.html')
 DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dist')
-ALLOWED = ('.html', '.css', '.js', '.json', '.svg', '.xml', '.txt', '.png')
+ALLOWED = ('.html', '.css', '.js', '.json', '.svg', '.xml', '.txt', '.png',
+           '.ico')  # .ico — favicon бренд-набора
 
 
 def ensure(ftp, path):

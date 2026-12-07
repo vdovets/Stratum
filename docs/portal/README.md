@@ -18,7 +18,10 @@
 2. Пересобираешь: `python3 docs/portal/build.py` (нужен python на хосте;
    в контейнере агента его нет — запускать на сервере).
 3. Ставишь: `scripts/deploy-tgbridge.sh --portal-only` — соберёт и поставит только
-   портал, без кода бота и рестарта. Вручную — `sudo install -m 644 docs/portal/html/*.html docs/portal/html/style.css /opt/stacks/portal/html/`.
+   портал, без кода бота и рестарта. Скрипт кладёт и `icons/` — favicon, яблочную
+   иконку, манифест и обложку ссылки. Отдельно иконки не копируются: их кладёт
+   тот же скрипт и `install_icons()` сборки; руками они не правятся — генератор
+   `scripts/build-brand-icons.sh` из `infra/pwa/`, всё про бренд — `docs/brand.md`.
 4. Обновляешь страницу в браузере — перезапуск не нужен. С 06.12 стек `portal`
    отдаёт для HTML `Cache-Control: no-store` (`infra/portal/nginx.conf`): браузер
    больше не держит старое меню и всегда забирает свежий HTML. До этой правки

@@ -5,7 +5,7 @@
 кабинеты из docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
 Правила разделения сайтов — docs/portal-map.md.
 """
-import os, re, html, json, subprocess, urllib.request, urllib.error
+import os, re, html, json, shutil, subprocess, urllib.request, urllib.error
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 import checks_page
@@ -48,6 +48,24 @@ KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstr
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 VERSION = '1.4.0'
+
+
+ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
+ICON_FILES = (
+    'favicon.svg', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png',
+    'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
+    'mask-icon.svg', 'og-image.png', 'browserconfig.xml', 'mstile-150x150.png',
+)
+
+
+def install_icons(out):
+    """Положить бренд-набор рядом с HTML: иконки генерируются скриптом, не правятся руками."""
+    dst = os.path.join(out, 'icons')
+    os.makedirs(dst, exist_ok=True)
+    for name in ICON_FILES:
+        shutil.copyfile(os.path.join(ICONS, name), os.path.join(dst, name))
+    shutil.copyfile(os.path.join(ICONS, 'manifest.portal.json'),
+                    os.path.join(dst, 'site.json'))
 
 
 def build_info():
@@ -288,7 +306,23 @@ def nav(active):
 def shell(title, subtitle, body, active):
     return f"""<!doctype html><html lang=ru><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>{html.escape(title)} — Stratum</title><link rel=stylesheet href=style.css></head>
+<title>{html.escape(title)} — Stratum</title>
+<link rel=stylesheet href=style.css>
+<link rel=icon href="icons/favicon.ico" sizes="48x48">
+<link rel=icon type=image/svg+xml href="icons/favicon.svg">
+<link rel=apple-touch-icon href="icons/apple-touch-icon.png">
+<link rel=mask-icon href="icons/mask-icon.svg" color="#0d1631">
+<link rel=manifest href="icons/site.json">
+<meta name=theme-color content="#0d1631">
+<meta name=msapplication-TileColor content="#0d1631">
+<meta name=msapplication-config content="icons/browserconfig.xml">
+<meta property=og:site_name content="Stratum">
+<meta property=og:type content=website>
+<meta property=og:title content="{html.escape(title)} — Stratum">
+<meta property=og:description content="{html.escape(subtitle)}">
+<meta property=og:image content="https://stratum.is/icons/og-image.png">
+<meta name=twitter:card content=summary_large_image>
+</head>
 <body><div class=wrap><div class=shell>
 {nav(active)}
 <main>
@@ -1037,6 +1071,7 @@ def page_recon():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    install_icons(OUT)
     cmds = bot_commands()
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page_index(cmds))
     open(os.path.join(OUT, 'style.css'), 'w', encoding='utf-8').write(CSS)
