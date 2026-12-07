@@ -1,8 +1,8 @@
 /**
  * @file src/features/approvals.js
  * @role Подтверждения DSH в Telegram, тема «Алерты» и HTTP-приёмник алертов, подтверждений и вопросов.
- * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health
- * @uses telegram, store, bindings, client, config, runtime, questions, notifications
+ * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health, syncState
+ * @uses telegram, store, bindings, client, config, runtime, questions, notifications, watchers, alerts
  * @invariants Нет активной темы — подтверждение и вопрос отвечают unavailable, решает веб.
  */
 const http = require('http');
@@ -113,7 +113,30 @@ function health() {
     questions: questions.questionStats(),
     // Уведомления шины (этап 4): доставлено, пропущено дублей, ошибок доставки.
     notifications: notifications.stats(),
+    // Догон и курсор (этап 5): по каждому активному теме видно, на каком seq она стоит.
+    // Если у двух тем один sessionId (алиас), курсор один и тот же.
+    sync: syncState(),
   };
+}
+
+/**
+ * `sync.lastSeq` по активным темам: тема → последний обработанный seq сессии.
+ * Нужно, чтобы видеть лаг догона и "молчит ли тема на самом деле".
+ */
+function syncState({ rows, stateOf } = {}) {
+  const list = typeof rows === 'function' ? rows() : (rows || bindingModel.list());
+  const read = typeof stateOf === 'function' ? stateOf : (sid) => require('./watchers').debugState(sid);
+  const lastSeq = {};
+  const missing = [];
+  for (const b of list) {
+    if (b.status !== 'active' || !b.sessionId) continue;
+    const key = `${b.chatId}:${Number(b.threadId) || 0}`;
+    const st = read(b.sessionId);
+    // Тема без живого watcher'а — тоже факт: её видно в missing, а не тишиной в счётчике.
+    if (!st || st.lastSeq === null || st.lastSeq === undefined) { missing.push(key); continue; }
+    lastSeq[key] = st.lastSeq;
+  }
+  return { topics: Object.keys(lastSeq).length + missing.length, lastSeq, missing };
 }
 
 /**
@@ -181,4 +204,4 @@ function startAlertServer() {
   server.listen(8098, '0.0.0.0', () => console.log('alerts endpoint on :8098'));
 }
 
-module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health };
+module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health, syncState };

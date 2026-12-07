@@ -14,6 +14,7 @@ const { messageText, fileButtons } = require('../lib/text');
 const { skipMirror, wasOurPrompt } = require('../lib/mirror');
 const { createNoiseGate } = require('../lib/log-throttle');
 const { retryAfterSeconds, deliverWithRetry } = require('../lib/deliver');
+const { state, save } = require('../store');
 const plan = require('./plan');
 const BACKOFF_MS = [3000, 30000, 5 * 60 * 1000];
 const MAX_CONSECUTIVE_ERRORS = 5;
@@ -24,6 +25,8 @@ const SEEN_LIMIT = 500;   // сколько последних id помним �
 // строки в PLAN_NOTICE_GAP_MS — с последним состоянием, а не очередью строк.
 const PLAN_NOTICE_GAP_MS = 10 * 1000;
 const MODEL_NOTICE_SILENCE_MS = 60 * 1000;
+// События-новости: из них в тему уходит строка (тот же список — при догоне).
+const NOTICE_EVENTS = new Set(['todo/write', 'model/selection', 'goal/change', 'plan/mode']);
 function isGoneError(err) {
   const text = String((err && (err.code || err.message)) || '');
   return /not.?found|404/i.test(text);
@@ -220,6 +223,7 @@ function createWatchers(options = {}) {
           if (lag > counters.mirrorLagMax) counters.mirrorLagMax = lag;
         }
         st.sendFailures = 0;
+        rememberSeq(st.sessionId, ev.seq);
       }
     }
   }
@@ -231,13 +235,33 @@ function createWatchers(options = {}) {
       const page = await api.call('session/page', {
         request: { address: api.address(st.sessionId), throughSeq: to, maxMessages: 200 },
       });
-      const events = ((page && page.records) || [])
+      // Догоняем не только сообщения: план/модель/цель тоже живут в журнале,
+      // иначе после обрыва тема отстаёт от веба по этим строкам (этап 5).
+      const all = ((page && page.records) || [])
         .map((r) => r && r.event).filter(Boolean)
-        .filter((ev) => (ev.type === 'user/message' || ev.type === 'assistant/message')
-          && Number(ev.seq) > from && Number(ev.seq) <= to)
+        .filter((ev) => Number(ev.seq) > from && Number(ev.seq) <= to)
         .sort((a, b) => Number(a.seq) - Number(b.seq));
-      for (const ev of events) await mirror(st, ev, ev.type === 'assistant/message' ? 'assistant' : 'user');
-      log.log('watcher: догнал', shortId(st.sessionId), `seq ${from}..${to}, сообщений: ${events.length}`);
+      const messages = all.filter((ev) => ev.type === 'user/message' || ev.type === 'assistant/message');
+      for (const ev of messages) await mirror(st, ev, ev.type === 'assistant/message' ? 'assistant' : 'user');
+      // Из событий-новостей берём только последнее по каждому виду: промежуточные
+      // состояния плана в тему не нужны, важно текущее (дедуп по содержимому).
+      const latest = new Map();
+      for (const ev of all) if (NOTICE_EVENTS.has(ev.type)) latest.set(ev.type, ev);
+      for (const ev of [...latest.values()].sort((a, b) => Number(a.seq) - Number(b.seq))) dispatchNotice(st, ev);
+      // Ходы и фоновые задания из дыры не переигрываем по одному — это история;
+      // но и молчать нельзя (принцип «ничего не теряется молча»): одна сводка.
+      const turns = all.filter((ev) => ev.type === 'turn/end');
+      const failed = turns.filter((ev) => ev.data && ev.data.reason && ev.data.reason.kind !== 'completed');
+      const jobs = all.filter((ev) => ev.type === 'job/settled');
+      if (turns.length || jobs.length) {
+        const parts = [];
+        if (turns.length) parts.push(`ходов ${turns.length}${failed.length ? ` (с ошибкой или отменой ${failed.length})` : ''}`);
+        if (jobs.length) parts.push(`фоновых заданий ${jobs.length}`);
+        await sendToTargets(st, `🕓 Пока связи не было, прошло: ${parts.join(', ')}. Подробности — в вебе.`);
+      }
+      rememberSeq(st.sessionId, to);
+      log.log('watcher: догнал', shortId(st.sessionId),
+        `seq ${from}..${to}, сообщений: ${messages.length}, новостей: ${latest.size}, ходов: ${turns.length}`);
     } catch (e) {
       log.error('watcher: пропуск не восстановлен:', e.message);
       if (!st.gapNotified) {
@@ -246,6 +270,14 @@ function createWatchers(options = {}) {
       }
     }
   }
+  /** События, которые становятся строкой-новостью в теме (общий список для follow и догона). */
+  function dispatchNotice(st, ev) {
+    if (ev.type === 'todo/write') { announcePlan(st, ev.data && ev.data.todos); return; }
+    if (ev.type === 'model/selection') { announceModel(st, ev.data); return; }
+    if (ev.type === 'goal/change') { announceGoal(st, ev.data); return; }
+    if (ev.type === 'plan/mode') { announcePlanMode(st, ev.data); }
+  }
+
   // --- План, модель и цель: строки в тему (этап 3 триплекса) ----------------
   // Состояние авто-поста живёт в watcher'е: «новость» — отличие от того,
   // что уже сказано в теме, а не само событие (при догоне события повторяются).
@@ -372,7 +404,9 @@ function createWatchers(options = {}) {
       if (cursor > st.lastSeq) {
         const from = st.lastSeq;
         st.lastSeq = cursor;
-        st.catchUp = catchUp(st, api, from, cursor).catch((e) => log.error('watcher catchUp:', e.message));
+        // Догоны строго по очереди: две дыры подряд не должны перемешать сообщения.
+        const previous = st.catchUp || Promise.resolve();
+        st.catchUp = previous.then(() => catchUp(st, api, from, cursor)).catch((e) => log.error('watcher catchUp:', e.message));
       } else if (cursor < st.lastSeq) {
         st.lastSeq = cursor;
       }
@@ -391,6 +425,7 @@ function createWatchers(options = {}) {
       st.turn = null;
       st.suppressAssistant = false;
       void flushPresent(st);
+      rememberSeq(st.sessionId, ev.seq);
       // Ход из Telegram уже отвечен в теме (tasks.js) — уведомление было бы повтором.
       if (!wasTelegramTurn) void announceTurnEnd(st, ev, turn);
       return;
@@ -405,11 +440,7 @@ function createWatchers(options = {}) {
       return;
     }
     // План, модель, цель и режим плана — строкой в тему (этап 3 триплекса).
-    if (ev.type === 'todo/write' && ev.data) { announcePlan(st, ev.data.todos); return; }
-    if (ev.type === 'model/selection') { announceModel(st, ev.data); return; }
-    if (ev.type === 'goal/change') { announceGoal(st, ev.data); return; }
-    if (ev.type === 'plan/mode') { announcePlanMode(st, ev.data); return; }
-
+    if (NOTICE_EVENTS.has(ev.type)) { dispatchNotice(st, ev); return; }
     if (ev.type === 'tool/call' && ev.data) {
       if (st.turn) st.turn.steps += 1;
       if (ev.data.name === 'present') collectPresent(st, ev.data);
@@ -473,6 +504,21 @@ function createWatchers(options = {}) {
     counters.stopped += 1;
   }
 
+  /** Сохранённый курсор сессии: чтобы после рестарта догнать, а не начать с нуля. */
+  function savedSeq(sessionId) {
+    const seq = state.sync && state.sync[sessionId];
+    return Number.isFinite(seq) && seq > 0 ? seq : null;
+  }
+
+  /** Запомнить курсор: пишем на границе хода, а не на каждом событии. */
+  function rememberSeq(sessionId, seq) {
+    if (!sessionId || !Number.isFinite(seq) || seq <= 0) return;
+    state.sync = state.sync || {};
+    if (state.sync[sessionId] === seq) return;
+    state.sync[sessionId] = seq;
+    save();
+  }
+
   function start(sessionId) {
     if (!sessionId) return null;
     const existing = watchers.get(sessionId);
@@ -481,7 +527,8 @@ function createWatchers(options = {}) {
       sessionId,
       abort: new AbortController(),
       targets: new Set(),
-      lastSeq: null,
+      // Курсор прошлого запуска: после рестарта моста догоняем то, что прошло без него (S10).
+      lastSeq: savedSeq(sessionId),
       backoffMs: backoff[0],
       consecutiveErrors: 0,
       sendFailures: 0,
