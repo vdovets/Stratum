@@ -103,6 +103,7 @@ PAGES = [
     ('mobile.html', 'с телефона', 'Бот', 'docs/portal/mobile.md', '2026-12-06'),
     ('polygon.html', 'полигон', 'Бот', 'docs/polygon.md', '2026-12-06'),
     ('dsh.html', 'возможности агента', 'DSH', 'docs/portal/dsh.md', '2026-12-04'),
+    ('second-opinion.html', 'второе мнение', 'DSH', 'docs/portal/second-opinion.md', '2026-12-07'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
     ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
     ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
@@ -432,6 +433,14 @@ def page_guide():
             'каждая команда, нюансы и глоссарий. Читать целиком не обязательно — '
             'в начале оглавление.</p>' + toc + '<div class=guide>' + body_html + '</div>')
     return shell('Инструкция', 'бот · сценарии, кнопки, команды, глоссарий', body, 'guide.html')
+
+def page_second_opinion():
+    src = open(os.path.join(ROOT, 'second-opinion.md'), encoding='utf-8').read()
+    body_html, toc = md.render(src)
+    body = ('<p class=lead>Как просить второе мнение у Perplexity без утечек: когда это '
+            'полезно, как собрать контекст, что делать с ответом. Отправляет владелец — '
+            'автоматики нет.</p>' + toc + '<div class=guide>' + body_html + '</div>')
+    return shell('Второе мнение', 'perplexity · сценарии · границы', body, 'second-opinion.html')
 
 def page_mobile():
     src = open(os.path.join(ROOT, 'mobile.md'), encoding='utf-8').read()
@@ -1069,6 +1078,7 @@ def main():
     open(os.path.join(OUT, 'bot.html'), 'w', encoding='utf-8').write(page_bot(cmds))
     open(os.path.join(OUT, 'guide.html'), 'w', encoding='utf-8').write(page_guide())
     open(os.path.join(OUT, 'mobile.html'), 'w', encoding='utf-8').write(page_mobile())
+    open(os.path.join(OUT, 'second-opinion.html'), 'w', encoding='utf-8').write(page_second_opinion())
     try:
         open(os.path.join(OUT, 'control.html'), 'w', encoding='utf-8').write(control_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал

@@ -259,6 +259,7 @@ const EXPECTATIONS = {
   export: { method: 'sendDocument', file: /\.md\]?$/, note: 'sendDocument' },
   model: { arg: 'deepseek/deepseek-chat', expect: /Модель переключена/ },
   usage: { expect: /Сессия «Полигон»/ },
+  plan: { expect: /План сессии/, note: 'проекции todos/plan; хост без session/projections — запасной путь через session/list' },
   goal: { expect: /Цель сессии/ },
   plugins: { expect: /Что установлено в DSH/ },
   vet: { arg: 'dsh-notifier', expect: /В очереди: 1/, task: /scripts\/plugin-audit\.mjs/, note: 'task → очередь' },

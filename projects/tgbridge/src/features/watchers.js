@@ -2,7 +2,7 @@
  * @file src/features/watchers.js
  * @role Постоянные слушатели привязанных сессий: один watcher на сессию, несколько целей, backoff.
  * @exports createWatchers, ensureWatcher, addTarget, removeTarget, setTelegramTurn, sync, startWatchers,
- *          stop, stopAll, size, stats, debugState
+ *          stop, stopAll, size, stats, debugState, muteModelNotice
  * @uses client, telegram, text, mirror, bindings
  * @invariants Один watcher на сессию; нет целей — watcher остановлен; stale/not-found не спамит;
  *             пропуск на реконнекте догоняется через session/page, иначе помечается один раз;
@@ -13,13 +13,16 @@ const { keyOf, parseKey, activeTargets, list } = require('./bindings');
 const { messageText, fileButtons } = require('../lib/text');
 const { skipMirror, wasOurPrompt } = require('../lib/mirror');
 const { createNoiseGate } = require('../lib/log-throttle');
-
+const plan = require('./plan');
 const BACKOFF_MS = [3000, 30000, 5 * 60 * 1000];
 const MAX_CONSECUTIVE_ERRORS = 5;
 const RECONNECT_MS = 1000;
 const FOLLOW_TIMEOUT_MS = 30 * 60 * 1000;
 const SEEN_LIMIT = 500;   // сколько последних id помним для дедупликации зеркала
-
+// План меняется на каждом шаге, поэтому авто-пост склеивается: не чаще одной
+// строки в PLAN_NOTICE_GAP_MS — с последним состоянием, а не очередью строк.
+const PLAN_NOTICE_GAP_MS = 10 * 1000;
+const MODEL_NOTICE_SILENCE_MS = 60 * 1000;
 function isGoneError(err) {
   const text = String((err && (err.code || err.message)) || '');
   return /not.?found|404/i.test(text);
@@ -62,10 +65,12 @@ async function deliverWithRetry({ send, chatId, threadId, text, delay, log, maxR
 /**
  * Создать менеджер watcher'ов. Зависимости инжектируются — тесты работают без сети.
  * @param {{getApi?:Function, send?:Function, delay?:Function, log?:object, backoff?:number[],
- *          maxErrors?:number, onGone?:Function, notifyGeneral?:Function}} options
+ *          maxErrors?:number, onGone?:Function, notifyGeneral?:Function,
+ *          now?:Function, schedule?:Function, planGapMs?:number}} options
  * @param {{getApi?:Function, send?:Function, sendButtons?:Function, sendImage?:Function,
  *          delay?:Function, log?:object, backoff?:number[],
- *          maxErrors?:number, onGone?:Function, notifyGeneral?:Function}} options
+ *          maxErrors?:number, onGone?:Function, notifyGeneral?:Function,
+ *          now?:Function, schedule?:Function, planGapMs?:number}} options
  */
 function createWatchers(options = {}) {
   const getApiImpl = options.getApi || (() => require('../dsh/client').getApi());
@@ -81,11 +86,22 @@ function createWatchers(options = {}) {
   const backoff = options.backoff || BACKOFF_MS;
   const maxErrors = options.maxErrors || MAX_CONSECUTIVE_ERRORS;
   const onGone = options.onGone || ((sessionId, error) => require('./reconcile').markStaleAndNotify(sessionId, error));
+  // Часы и планировщик инжектируются: склейку авто-поста плана можно проверить без ожидания.
+  const now = options.now || (() => Date.now());
+  const schedule = options.schedule || ((ms, cb) => setTimeout(cb, ms));
+  const planGapMs = options.planGapMs === undefined ? PLAN_NOTICE_GAP_MS : Number(options.planGapMs);
+  // Сессии, где модель только что меняли из Telegram: команда уже ответила,
+  // зеркальная строка «🧠 Модель: …» была бы повтором (этап 3).
+  const modelSilence = new Map();
   const notifyGeneral = options.notifyGeneral || ((text) => {
     const { GROUP_ID } = require('../config');
     if (!GROUP_ID) return Promise.resolve({ ok: true });
     return sendImpl(GROUP_ID, 0, text, false);
   });
+  // Уведомления (этап 4): инжектируется, чтобы тест видел тексты без Telegram.
+  const notifyEventImpl = options.notifyEvent
+    || ((input) => require('./notifications').notifyEvent(input));
+
 
   const watchers = new Map();
   // Сессии, в которых сейчас идёт ход из Telegram: их ответы уже отправляет tasks.js,
@@ -96,7 +112,8 @@ function createWatchers(options = {}) {
   const dropsGate = createNoiseGate({ windowMs: 5 * 60 * 1000, log });
   const counters = {
     started: 0, stopped: 0, mirrorSent: 0, mirrorFailed: 0, gaps: 0,
-    // Фото из веба в тему и кнопки «📎» для present.
+    // Строки плана, модели и цели, отправленные в тему (этап 3).
+    notices: 0,
     imagesSent: 0, filesSent: 0,
     // reconnects — только повторный сбой подряд (подписка действительно рвалась);
     // wsDrops — каждый обрыв, включая одиночный, который закрылся переподпиской.
@@ -255,6 +272,122 @@ function createWatchers(options = {}) {
       }
     }
   }
+  // --- План, модель и цель: строки в тему (этап 3 триплекса) ----------------
+  // Состояние авто-поста живёт в watcher'е: «новость» — отличие от того,
+  // что уже сказано в теме, а не само событие (при догоне события повторяются).
+  function noticeState(st) {
+    if (!st.notices) {
+      st.notices = { todos: '', model: '', goal: '', planMode: '', lastPlanAt: 0, pending: '', timer: null };
+    }
+    return st.notices;
+  }
+
+  async function sendNotice(st, text) {
+    if (!text || !st.targets.size) return 0;
+    let sent = 0;
+    for (const key of targetsOf(st)) {
+      const { chatId, threadId } = parseKey(key);
+      try { await sendImpl(chatId, threadId, text, false); sent += 1; }
+      catch (e) { log.error('notice:', e.message); }
+    }
+    if (sent) counters.notices += 1;
+    return sent;
+  }
+
+  /** Строка плана в тему: сразу либо склеенно — не чаще planGapMs, с последним состоянием. */
+  function postPlanNotice(st, text) {
+    const n = noticeState(st);
+    n.pending = text;
+    if (n.timer) return null;
+    const wait = planGapMs - (now() - n.lastPlanAt);
+    if (wait <= 0) {
+      n.pending = '';
+      n.lastPlanAt = now();
+      return sendNotice(st, text).catch((e) => log.error('notice plan:', e.message));
+    }
+    n.timer = schedule(wait, () => {
+      n.timer = null;
+      const body = n.pending;
+      n.pending = '';
+      n.lastPlanAt = now();
+      // Тему могли отвязать или архивнуть за время склейки: в мёртвую цель не пишем.
+      if (!body || !st.running || !st.targets.size) return;
+      void sendNotice(st, body).catch((e) => log.error('notice plan:', e.message));
+    });
+    return null;
+  }
+
+  /** `todo/write`: короткая сводка плана, без повторов одинакового содержимого. */
+  function announcePlan(st, todos) {
+    const n = noticeState(st);
+    const key = plan.todoKey(todos);
+    if (key === n.todos) return;
+    n.todos = key;
+    const text = plan.todoSummary(todos);
+    if (!text) return;                    // план снят — это не новость для темы
+    void postPlanNotice(st, text);
+  }
+
+  /** `model/selection`: строка о модели; смена из Telegram не дублируется. */
+  function announceModel(st, selection) {
+    const n = noticeState(st);
+    const text = plan.modelLine(selection);
+    if (text === n.model) return;
+    n.model = text;
+    if (!text) return;
+    if ((modelSilence.get(st.sessionId) || 0) > now()) {
+      log.log('notice: модель меняли из Telegram — строку не дублирую', shortId(st.sessionId));
+      return;
+    }
+    void sendNotice(st, text);
+  }
+
+  /** `goal/change`: одна строка на смену цели. */
+  function announceGoal(st, change) {
+    const n = noticeState(st);
+    const goal = change && change.goal ? change.goal : null;
+    const key = change && change.operation ? [change.operation, goal && goal.id, goal && goal.revision].filter(Boolean).join(':') : '';
+    if (key && key === n.goal) return;
+    n.goal = key;
+    const text = plan.goalLine(change);
+    if (!text) return;
+    void sendNotice(st, text);
+  }
+
+  /** `plan/mode`: короткая строка только при смене режима (первый снимок — не новость). */
+  function announcePlanMode(st, data) {
+    const active = Boolean(data && data.active);
+    const n = noticeState(st);
+    const key = active ? 'on' : 'off';
+    if (key === n.planMode) return;
+    const first = !n.planMode;
+    n.planMode = key;
+    // Выключенный режим — состояние по умолчанию: первый такой снимок не новость,
+    // а первый «включён» после (ре)старта терять нельзя — это и есть смена (§5.6).
+    if (first && !active) return;
+    void sendNotice(st, plan.planModeChangeLine(active));
+  }
+
+  /** Заглушить строку о модели: смену только что сделали командой /model. */
+  function muteModelNotice(sessionId, ms = MODEL_NOTICE_SILENCE_MS) {
+    if (!sessionId) return;
+    modelSilence.set(sessionId, now() + ms);
+    if (modelSilence.size > 500) modelSilence.delete(modelSilence.keys().next().value);
+  }
+
+  /** Конец веб-хода: класс А — ошибка/отмена, класс Б — завершение с превью (этап 4). */
+  async function announceTurnEnd(st, ev, turn) {
+    try {
+      await notifyEventImpl({ sessionId: st.sessionId, ev, turn });
+    } catch (e) { log.error('notice turn:', e.message); }
+  }
+
+  /** Фоновое задание (завершилось вне хода) — строка в тему сессии (этап 4). */
+  async function announceBackgroundJob(st, ev) {
+    try {
+      await notifyEventImpl({ sessionId: st.sessionId, ev, turn: null });
+    } catch (e) { log.error('notice job:', e.message); }
+  }
 
   function handleFrame(st, api, frame) {
     if (!frame || typeof frame !== 'object') return;
@@ -277,11 +410,39 @@ function createWatchers(options = {}) {
     if (st.lastSeq === null) { st.lastSeq = seq; return; }
     if (seq <= st.lastSeq) return;
     st.lastSeq = seq;
-    if (ev.type === 'turn/end') { st.suppressAssistant = false; void flushPresent(st); return; }
+    if (ev.type === 'turn/start') { st.turn = { startedAt: Number(ev.time) || now(), steps: 0, lastAssistant: '' }; return; }
+    if (ev.type === 'turn/end') {
+      const turn = st.turn || null;
+      const wasTelegramTurn = st.suppressAssistant;
+      st.turn = null;
+      st.suppressAssistant = false;
+      void flushPresent(st);
+      // Ход из Telegram уже отвечен в теме (tasks.js) — уведомление было бы повтором.
+      if (!wasTelegramTurn) void announceTurnEnd(st, ev, turn);
+      return;
+    }
     if (ev.type === 'user/message') { void mirror(st, ev, 'user'); void mirrorImages(st, ev, api); return; }
-    if (ev.type === 'assistant/message') { void mirror(st, ev, 'assistant'); return; }
-    // Результаты `present`: в вебе — карточка, в теме — кнопка «📎 имя» после хода.
-    if (ev.type === 'tool/call' && ev.data && ev.data.name === 'present') { collectPresent(st, ev.data); }
+    if (ev.type === 'assistant/message') {
+      if (st.turn) {
+        const text = messageText(ev.data);
+        if (text) st.turn.lastAssistant = text.slice(-200);
+      }
+      void mirror(st, ev, 'assistant');
+      return;
+    }
+    // План, модель, цель и режим плана — строкой в тему (этап 3 триплекса).
+    if (ev.type === 'todo/write' && ev.data) { announcePlan(st, ev.data.todos); return; }
+    if (ev.type === 'model/selection') { announceModel(st, ev.data); return; }
+    if (ev.type === 'goal/change') { announceGoal(st, ev.data); return; }
+    if (ev.type === 'plan/mode') { announcePlanMode(st, ev.data); return; }
+
+    if (ev.type === 'tool/call' && ev.data) {
+      if (st.turn) st.turn.steps += 1;
+      if (ev.data.name === 'present') collectPresent(st, ev.data);
+      return;
+    }
+    // Фоновое задание завершилось вне хода: внутри хода агент сам отчитается (этап 4).
+    if (ev.type === 'job/settled' && !st.turn) { void announceBackgroundJob(st, ev); }
   }
 
   async function loop(st) {
@@ -351,6 +512,8 @@ function createWatchers(options = {}) {
       consecutiveErrors: 0,
       sendFailures: 0,
       suppressAssistant: telegramTurns.has(sessionId),
+      // Текущий ход (turn/start → turn/end): из него берётся отчёт «ход завершён».
+      turn: null,
       seen: new Set(),
       gapNotified: false,
       lastError: '',
@@ -450,7 +613,7 @@ function createWatchers(options = {}) {
 
   return {
     createWatchers, start, addTarget, removeTarget, setTelegramTurn, stop, stopAll, sync, startWatchers,
-    ensureWatcher: addTarget, size, stats, debugState,
+    ensureWatcher: addTarget, size, stats, debugState, muteModelNotice,
     targetsFor: (sessionId) => (watchers.get(sessionId) ? [...watchers.get(sessionId).targets] : activeTargets(sessionId)),
   };
 }
