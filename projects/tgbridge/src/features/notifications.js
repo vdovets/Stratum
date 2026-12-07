@@ -4,7 +4,7 @@
  *       (или «Алерты», если темы нет), с дедупом по ключу.
  * @exports notify, notifyEvent, formatTurnEnd, formatJobSettled, rules,
  *          handleNotifyRequest, stats, reset
- * @uses bindings, lib/telegram, lib/text
+ * @uses alerts, bindings, config, lib/telegram, lib/text
  * @invariants Одно событие — одно сообщение: ключ `sessionId:event:seq` (или свой
  *             `dedupeKey`) помнит доставку 10 минут. Ничего не бросает наружу:
  *             сбой доставки считается и не ломает ход.
@@ -62,8 +62,9 @@ function topicOf(sessionId) {
 }
 
 /** Кому слать, если темы нет: тема «Алерты» (или личка/группа из конфига). */
+/** Кому слать, если темы нет: тема «Алерты» (отдельный модуль — без цикла require). */
 async function postFallback(text) {
-  const { postAlert } = require('./approvals');   // отложенно: approvals сам требует этот модуль
+  const { postAlert } = require('./alerts');
   try { await postAlert(text); return { ok: true, fallback: true }; }
   catch (e) { return { ok: false, error: e.message, fallback: true }; }
 }
@@ -77,7 +78,9 @@ async function notify(input = {}) {
   const text = String(input.text || '').trim();
   if (!text) return { ok: false, skipped: true, error: 'пустой текст' };
   const body = text.length > MAX_TEXT ? text.slice(0, MAX_TEXT - 1) + '…' : text;
-  const key = input.dedupeKey || (input.sessionId && input.kind ? `${input.sessionId}:${input.kind}` : '');
+  // Дедуп — только по явному ключу (событие: `sessionId:type:seq`; приёмник: свой
+  // `dedupeKey`). Без ключа два разных уведомления не должны глушить друг друга.
+  const key = String(input.dedupeKey || '');
   if (!fresh(key)) {
     counters.skipped += 1;
     return { ok: true, skipped: true };
@@ -85,7 +88,8 @@ async function notify(input = {}) {
   const topic = topicOf(input.sessionId);
   if (!topic) {
     const result = await postFallback(body);
-    if (result.ok) counters.delivered += 1; else counters.failed += 1;
+    if (result.ok) counters.delivered += 1;
+    else { counters.failed += 1; if (key) seen.delete(key); }
     return result;
   }
   try {
@@ -93,12 +97,15 @@ async function notify(input = {}) {
     const result = await send(topic.chatId, topic.threadId, body, false);
     if (result && result.ok === false) {
       counters.failed += 1;
+      // Ключ не закрепляем: следующий повтор (догон, повторный вызов) должен уйти.
+      if (key) seen.delete(key);
       return { ok: false, error: result.error || result.description || 'send failed' };
     }
     counters.delivered += 1;
     return { ok: true };
   } catch (e) {
     counters.failed += 1;
+    if (key) seen.delete(key);
     return { ok: false, error: e.message };
   }
 }
@@ -144,7 +151,6 @@ async function notifyEvent({ sessionId, ev, turn, options = {} } = {}) {
   const flags = rules(options.config);
   const key = `${sessionId}:${event.type}:${event.seq}`;
   const data = event.data || {};
-  counters.fromEvents += 1;
   if (event.type === 'turn/end') {
     const kind = (data.reason && data.reason.kind) || 'completed';
     const isError = kind === 'error' || kind === 'aborted';
@@ -156,16 +162,19 @@ async function notifyEvent({ sessionId, ev, turn, options = {} } = {}) {
       durationMs: turn && turn.startedAt ? Math.max(0, Date.now() - turn.startedAt) : 0,
       preview: (turn && turn.lastAssistant) || '',
     });
+    counters.fromEvents += 1;
     return notify({ sessionId, kind: 'turn/end', text, dedupeKey: key });
   }
   if (event.type === 'job/settled') {
     if (!flags.job) return null;
+    counters.fromEvents += 1;
     return notify({ sessionId, kind: 'job/settled', text: formatJobSettled(data), dedupeKey: key });
   }
   if (event.type === 'tool/result' && flags.toolError) {
-    const failed = data.error !== undefined || (data.message && data.message.isError === true);
+    const failed = data.error != null || (data.message && data.message.isError === true);
     if (!failed) return null;
     const name = (data.error && (data.error.code || data.error.reason)) || 'инструмент';
+    counters.fromEvents += 1;
     return notify({ sessionId, kind: 'tool/result', text: `⚠️ Ошибка инструмента: ${String(name).slice(0, 200)}`, dedupeKey: key });
   }
   return null;
@@ -177,8 +186,14 @@ function readJson(req, limit = 64 * 1024) {
     let body = '';
     let tooBig = false;
     req.on('data', (chunk) => {
+      if (tooBig) return;
       body += chunk;
-      if (body.length > limit) tooBig = true;
+      if (body.length > limit) {
+        // Не копим дальше: лишнее тело — не повод занимать память моста.
+        tooBig = true;
+        body = '';
+        if (typeof req.destroy === 'function') req.destroy();
+      }
     });
     req.on('end', () => {
       if (tooBig) return reject(new Error('тело запроса больше ' + limit + ' байт'));
@@ -232,5 +247,5 @@ function reset() {
 
 module.exports = {
   notify, notifyEvent, formatTurnEnd, formatJobSettled, rules,
-  handleNotifyRequest, stats, reset, DEDUPE_TTL_MS,
+  handleNotifyRequest, stats, reset,
 };

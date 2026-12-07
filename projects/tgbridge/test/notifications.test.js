@@ -20,17 +20,20 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 
-// Telegram подменён: видим, что именно ушло в тему.
+// Telegram подменён: видим, что именно ушло в тему. `telegramBroken` — сбой доставки.
 const calls = [];
+let telegramBroken = false;
 global.fetch = async (url, opts) => {
   const method = String(url).split('/').pop();
   calls.push({ method, body: opts && opts.body ? JSON.parse(opts.body) : null });
+  if (telegramBroken) return { ok: true, json: async () => ({ ok: false, description: 'boom' }) };
   return { ok: true, json: async () => ({ ok: true, result: { message_id: 1 } }) };
 };
 
 const bindingModel = require('../src/features/bindings');
 const notifications = require('../src/features/notifications');
 const approvals = require('../src/features/approvals');
+const alertsModule = require('../src/features/alerts');
 const { createWatchers } = require('../src/features/watchers');
 
 // Привязки — настоящие, но state моста во временном каталоге (BRIDGE_STATE_FILE).
@@ -44,7 +47,9 @@ function unbindAll() {
 
 // «Алерты» подменены: проверяем запасной путь, не создавая тем.
 let alerts = [];
-approvals.postAlert = async (text) => { alerts.push(text); return true; };
+// notifications зовёт postAlert из модуля alerts (без цикла require), поэтому
+// подменяем там, а не в approvals.
+alertsModule.postAlert = async (text) => { alerts.push(text); return true; };
 
 const tick = (ms = 5) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -76,6 +81,7 @@ test.beforeEach(() => {
   unbindAll();
   calls.length = 0;
   alerts = [];
+  telegramBroken = false;
 });
 
 // --- тексты ------------------------------------------------------------------
@@ -214,6 +220,28 @@ test('/notify: неизвестная сессия — запасной путь
   await notifications.handleNotifyRequest(fakeRequest({ sessionId: 'session-нет', text: 'конец хода' }), res);
   assert.deepEqual(JSON.parse(res.state.body), { ok: true, skipped: false, fallback: true });
   assert.deepEqual(alerts, ['конец хода']);
+});
+
+test('/notify: без dedupeKey два разных уведомления не глушат друг друга', async () => {
+  bind(42, 7, 'session-a');
+  await notifications.handleNotifyRequest(fakeRequest({ sessionId: 'session-a', text: 'первое' }), fakeResponse());
+  const res = fakeResponse();
+  await notifications.handleNotifyRequest(fakeRequest({ sessionId: 'session-a', text: 'второе' }), res);
+  assert.deepEqual(JSON.parse(res.state.body), { ok: true, skipped: false, fallback: false });
+  assert.deepEqual(sent().map((m) => m.text), ['первое', 'второе']);
+});
+
+test('уведомления: сбой доставки не закрепляет ключ — повтор уходит', async () => {
+  bind(42, 7, 'session-a');
+  telegramBroken = true;
+  const failed = await notifications.notify({ sessionId: 'session-a', text: 'срочно', dedupeKey: 'e:1' });
+  assert.equal(failed.ok, false);
+  assert.equal(notifications.stats().failed, 1);
+
+  telegramBroken = false;
+  const retry = await notifications.notify({ sessionId: 'session-a', text: 'срочно', dedupeKey: 'e:1' });
+  assert.deepEqual(retry, { ok: true });
+  assert.equal(notifications.stats().delivered, 1);
 });
 
 // --- проводка в watcher'ах ---------------------------------------------------

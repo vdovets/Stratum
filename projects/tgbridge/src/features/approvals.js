@@ -16,27 +16,8 @@ const metrics = require('./metrics');
 const { version } = require('../../package.json');
 const questions = require('./questions');
 const notifications = require('./notifications');
-
-async function ensureAlertsTopic() {
-  if (state.alertsThread) return state.alertsThread;
-  if (!GROUP_ID) return null;
-  const r = await tg('createForumTopic', { chat_id: GROUP_ID, name: 'Алерты' });
-  if (r.ok) {
-    state.alertsThread = r.result.message_thread_id;
-    save();
-    await tg('sendMessage', { chat_id: GROUP_ID, message_thread_id: state.alertsThread,
-      text: 'Сюда падают алерты мониторинга.' });
-    return state.alertsThread;
-  }
-  console.error('alerts topic:', r.description);
-  return null;
-}
-
-async function postAlert(text) {
-  const threadId = await ensureAlertsTopic();
-  if (!threadId) return;
-  await send(GROUP_ID, threadId, '🔔 ' + String(text).trim());
-}
+// Тема «Алерты» живёт в своём модуле: её же зовут уведомления, а цикла быть не должно.
+const { ensureAlertsTopic, postAlert } = require('./alerts');
 
 // Подтверждения DSH, пересланные плагином в бот.
 const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId, msgId }
@@ -153,7 +134,13 @@ function routeRequest(req, res) {
     }
     if (req.method === 'POST' && req.url.startsWith('/notify')) {
       // Системное уведомление от плагина или скрипта (этап 4): соединение не висит.
-      notifications.handleNotifyRequest(req, res);
+      notifications.handleNotifyRequest(req, res).catch((e) => {
+        console.error('notify route:', e.message);
+        if (!res.writableEnded) {
+          res.writeHead(500, { 'content-type': 'application/json' });
+          res.end('{"ok":false}');
+        }
+      });
       return;
     }
     if (req.method === 'POST' && req.url.startsWith('/approval')) {
