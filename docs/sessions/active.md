@@ -8,7 +8,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Триплекс — этапы 3–4 (план/модель/цель, уведомления) | `feat/tgbridge-plan-3` + `feat/tgbridge-notify-4` | — (убраны) | #155, #156 влиты | ✅ выложено 07.12 (мост 1.13.0); сессия продолжается: этапы 5–6 и реконнект | 2026-12-07 |
-| Perplexity MCP — мост Stratum | `feat/stratum-mcp-7` | `.agents/worktrees/stratum-mcp-7` | #130, #158, #161 влиты | P0 + toolkit; дальше слайс 2 research inbox | 2026-12-07 |
+| Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1` (слайс 2) + `docs/mcp-2-1` (аудиты, Share Sheet) | `.worktrees/inbox-2`, `.worktrees/mcp-2-docs` | #168 (слайс 2), документы — следом | P0 закрыт: стек 15, NPM 15, серт 17, health 200, аудит client=perplexity, Kuma 21; слайс 2 в PR, 1С снята владельцем; дальше аудиты плагинов и Share Sheet | 2026-12-07 |
 
 ## Как заполнять
 
