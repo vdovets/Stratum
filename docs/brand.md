@@ -38,7 +38,7 @@ bash scripts/build-brand-icons.sh
 | `agents.offlinenet.io` — вкладка | знак вместо логотипа DSH на светлой и тёмной теме | плагин `@stratum/pwa-brand` 0.2.0: точные маршруты `/favicon.svg`, `/favicon.ico` + замена `<link rel="icon">` в `tapIndex` |
 | `agents.offlinenet.io` — PWA | иконка на домашнем экране, метка «Стратум» | тот же плагин: манифест, `apple-touch-icon`, maskable |
 | `core.offlinenet.io` — портал | favicon, apple-touch, манифест, карточка ссылки (`og:image`) | `docs/portal/build.py`: `shell()` + `install_icons()`; иконки печёт генератор |
-| `offlinenet.tech` — журнал | favicon, apple-touch, манифест; OG записей — своя текстовая карточка (иконка живёт в шапке сайта) | `journal/build.py` (голова страницы + копирование в `dist/icons`) |
+| `offlinenet.tech` — журнал | favicon, apple-touch, манифест; OG записей — своя текстовая карточка (иконка живёт в шапке сайта) | `journal/build.py`: картинки в `dist/icons`, `favicon.ico`/`site.json` — в корне (хостинг reg.ru отдаёт из `/icons/` только картинки) |
 | `btc.offlinenet.io` — дашборд | favicon вместо оранжевой «₿» | `projects/crypto/btc-dashboard/public/index.html` + `public/icons/` |
 | `stratum.is` (+ `stratumuniverse.com`, `stratumworld.com`) — заглушка | favicon, apple-touch, карточка ссылки | `docs/portal/stub.html`, выкладка — `scripts/deploy-stub.sh` |
 
@@ -57,10 +57,11 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 
 Манифест сайтов называется `site.json` намеренно: в `mime.types` образа nginx:1.27
 (портал, заглушка) и на хостинге журнала нет типа для `.webmanifest` — файл ушёл бы
-как `application/octet-stream` и Android его проигнорировал. `application/json` по
-спеке Manifest принимается Chrome и Safari. Проверка:
-`curl -sI https://offlinenet.tech/icons/site.json | grep -i content-type` — ждём
-`application/json`.
+как `application/octet-stream`, и Android его проигнорировал. `application/json`
+спека Manifest принимает: Chrome и Safari читают манифест.
+Проверка: `curl -sI https://offlinenet.tech/site.json | grep -i content-type` — ждём
+`application/json`. Хостинг журнала (reg.ru) отдаёт из `/icons/` только картинки
+и 404 на `.ico`/`.json`, поэтому там `favicon.ico` и `site.json` лежат в корне сайта.
 
 Порядок выкладки: сначала заглушка (она отдаёт `og-image.png` для карточек ссылок
 портала и BTC), потом портал и журнал, потом BTC и плагин DSH.

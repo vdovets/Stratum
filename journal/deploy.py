@@ -46,6 +46,13 @@ def main():
             print('removed stale', name)
         except Exception:
             pass
+    # Переехали в корень: каталог /icons/ на reg.ru отдаёт только картинки.
+    for name in ('icons/site.json', 'icons/favicon.ico'):
+        try:
+            ftp.delete(name)
+            print('removed stale', name)
+        except Exception:
+            pass
     ftp.quit()
 
 
