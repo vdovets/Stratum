@@ -2,7 +2,7 @@
 
 Тема: одна иконка (планета с кольцом) на всех наших сайтах и площадках: вкладки,
 PWA, карточки ссылок в Telegram, GitHub, заглушка `stratum.is`.
-Ветка `feat/brand-icons-everywhere-1`, дерево `.worktrees/brand-icons-1`;
+Ветка `feat/brand-icons-everywhere-1`, дерево `.worktrees/brand-icons-1`, PR #160;
 `/workspace` остаётся на `main`.
 
 ## Старт
