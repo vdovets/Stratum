@@ -2,7 +2,7 @@
 
 Дата: 2026-12-07. Задание — [prompts/branch-version-guard.md](../prompts/branch-version-guard.md)
 (влит с PR #159), сессия «Параллельные сессии 2 — защита версий и веток», ветка
-`feat/parallel-guard-1`, дерево `.worktrees/parallel-guard-1`.
+`feat/parallel-guard-1`, дерево `.worktrees/parallel-guard-1` (влито PR #181, `c77a3f6`).
 Описание и «что делать» — [branch-guard.md](../branch-guard.md), строка реестра — `DC-26`.
 
 ## Что сделано
@@ -75,6 +75,6 @@ bash scripts/preflight.sh                # пункт 3e, «проверки: в
 
 ## Уборка
 
-- Дерево `.worktrees/parallel-guard-1` и локальная ветка `feat/parallel-guard-1`
-  удаляются после мержа; строка в `docs/sessions/active.md` снимается той же
-  уборкой (docs-коммит).
+Ветка `feat/parallel-guard-1` влита squash-коммитом `c77a3f6` (PR #181); дерево
+`.worktrees/parallel-guard-1` и локальная ветка удалены, строка в
+`docs/sessions/active.md` снята этим docs-коммитом.
