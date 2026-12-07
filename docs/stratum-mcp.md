@@ -2,7 +2,7 @@
 
 - Дата: 2026-12-06
 - Статус: **развёрнут** 2026-12-07 (стек 15, NPM host 15, сертификат 17); журнал — [stratum-mcp-deploy-log.md](stratum-mcp-deploy-log.md)
-- Код: [infra/stratum-mcp/](../../infra/stratum-mcp/), ТЗ: [sessions/2026-12-06-dsh-7-mcp-plan.md](sessions/2026-12-06-dsh-7-mcp-plan.md)
+- Код: [infra/stratum-mcp/](../infra/stratum-mcp/), ТЗ: [sessions/2026-12-06-dsh-7-mcp-plan.md](sessions/2026-12-06-dsh-7-mcp-plan.md)
 - Реестр: `ST-16`, домен `DM-15`, матрица `docs/recon/matrix.md`
 
 Сервис — **универсальный**: вход к данным Stratum по MCP. BTC-дашборд — первый
@@ -77,7 +77,7 @@ DSH ──dsh-mcp-client──────────────────�
 - Аудит `/data/audit.jsonl`: `{ts, client, tool, args_hash, duration_ms, status}`.
 - Health `GET /healthz` → 200 без данных.
 
-Подробности, переменные и деплой — [infra/stratum-mcp/README.md](../../infra/stratum-mcp/README.md).
+Подробности, переменные и деплой — [infra/stratum-mcp/README.md](../infra/stratum-mcp/README.md).
 Факт выкладки и откат — [stratum-mcp-deploy-log.md](stratum-mcp-deploy-log.md).
 
 ## 4. Проверки
@@ -92,7 +92,7 @@ cd infra/stratum-mcp && node --test        # 50 тестов
 
 ## 5. Бандл DSH
 
-Готов в коде: [infra/dsh-stratum-mcp/](../../infra/dsh-stratum-mcp/) — config-only
+Готов в коде: [infra/dsh-stratum-mcp/](../infra/dsh-stratum-mcp/) — config-only
 бандл (без Host/Client-кода), вставляет запись `@deepseek-ai/dsh-mcp-client`:
 `serverName: stratum`, `transport: streamable-http`, `url: https://mcp.offlinenet.io/mcp`,
 токен — `${credential:STRATUM_MCP_TOKEN}` при `expandTemplates: true` (resolved-значения

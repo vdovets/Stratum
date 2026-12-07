@@ -129,4 +129,5 @@ if [ "$fail" = 1 ]; then
   exit 1
 fi
 say "   дерево в порядке; перед PR: cd projects/tgbridge && npm run verify"
+say "   при сомнении — /second-opinion; ссылки — node scripts/links-check.mjs"
 exit 0
