@@ -100,8 +100,10 @@
 
 - [x] Gemini: провайдер и ключ на сервере (`gemini-2.5-flash`, `gemini-2.5-pro`)
 - [x] Perplexity — **задача снята** владельцем 2026-12-05: веб-MCP с сервера не работает (Cloudflare), отдельный API-ключ не берём.
-- [ ] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
-  токен `perplexity` — в работе с 2026-12-06, [stratum-mcp.md](stratum-mcp.md), PR #130.
+- [ ] **stratum-mcp: Kuma-монитор** на `https://mcp.offlinenet.io/healthz` — остаток P0, нужен TOTP-код владельца (`scripts/kuma-monitor.mjs`).
+- [ ] **stratum-mcp: коннектор Perplexity** — владелец добавляет в UI, проверка строкой `client=perplexity` в аудите; остаток P0.
+- [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
+  токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
 - [x] Проверить набор скиллов в headless-профиле (наследует `dsh-base`)
 
 ## Журнал v2 и счётчик (2026-12-02)

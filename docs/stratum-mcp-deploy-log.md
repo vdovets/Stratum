@@ -22,6 +22,18 @@
   токена → `401`; с токеном `dsh` → `200`; аудит пишет отказы (`auth_missing`).
 - Не сделано на этот момент: монитор Kuma, установка DSH-бандла (нужен рестарт DSH),
   коннектор Perplexity в UI владельца. Долги — `docs/backlog.md`.
+### Дополнение 2026-12-07: бандл DSH и версия протокола
+
+- Бандл `@stratum/dsh-stratum-mcp` 0.1.0 установлен через `plugin_manager`
+  (`include:stratum-mcp`), токен — из credential-хранилища DSH (`STRATUM_MCP_TOKEN`),
+  в конфиге только ссылка на credential.
+- Первая активация упала: `Server's protocol version is not supported: 2026-07-28` —
+  сервер диктовал версию вместо согласования. Исправлено в PR #153: сервер отвечает
+  версией, предложенной клиентом (из известного набора); контейнер перезапущен,
+  бандл переактивирован (`set_plugin include:stratum-mcp enabled false` → `true`).
+- Проверено живыми вызовами: `mcp__stratum__market_snapshot` вернул цену, фандинг, OI
+  и доминацию (`updated_at` свежий); `mcp__stratum__recent_signals` — пустой журнал
+  (сигналов сейчас нет), ошибок нет.
 
 Откат: Portainer → Stacks → `stratum-mcp` → Remove (без Prune); NPM → удалить
 host 15 и сертификат 17; данные и аудит в `/opt/stacks/stratum-mcp/data` сохранить.
