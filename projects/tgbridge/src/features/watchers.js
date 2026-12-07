@@ -14,6 +14,7 @@ const { messageText, fileButtons } = require('../lib/text');
 const { skipMirror, wasOurPrompt } = require('../lib/mirror');
 const { createNoiseGate } = require('../lib/log-throttle');
 const { retryAfterSeconds, deliverWithRetry } = require('../lib/deliver');
+const { state, save } = require('../store');
 const plan = require('./plan');
 const BACKOFF_MS = [3000, 30000, 5 * 60 * 1000];
 const MAX_CONSECUTIVE_ERRORS = 5;
@@ -222,6 +223,7 @@ function createWatchers(options = {}) {
           if (lag > counters.mirrorLagMax) counters.mirrorLagMax = lag;
         }
         st.sendFailures = 0;
+        rememberSeq(st.sessionId, ev.seq);
       }
     }
   }
@@ -245,9 +247,21 @@ function createWatchers(options = {}) {
       // состояния плана в тему не нужны, важно текущее (дедуп по содержимому).
       const latest = new Map();
       for (const ev of all) if (NOTICE_EVENTS.has(ev.type)) latest.set(ev.type, ev);
-      for (const [, ev] of latest) dispatchNotice(st, ev);
+      for (const ev of [...latest.values()].sort((a, b) => Number(a.seq) - Number(b.seq))) dispatchNotice(st, ev);
+      // Ходы и фоновые задания из дыры не переигрываем по одному — это история;
+      // но и молчать нельзя (принцип «ничего не теряется молча»): одна сводка.
+      const turns = all.filter((ev) => ev.type === 'turn/end');
+      const failed = turns.filter((ev) => ev.data && ev.data.reason && ev.data.reason.kind !== 'completed');
+      const jobs = all.filter((ev) => ev.type === 'job/settled');
+      if (turns.length || jobs.length) {
+        const parts = [];
+        if (turns.length) parts.push(`ходов ${turns.length}${failed.length ? ` (с ошибкой или отменой ${failed.length})` : ''}`);
+        if (jobs.length) parts.push(`фоновых заданий ${jobs.length}`);
+        await sendToTargets(st, `🕓 Пока связи не было, прошло: ${parts.join(', ')}. Подробности — в вебе.`);
+      }
+      rememberSeq(st.sessionId, to);
       log.log('watcher: догнал', shortId(st.sessionId),
-        `seq ${from}..${to}, сообщений: ${messages.length}, новостей: ${latest.size}`);
+        `seq ${from}..${to}, сообщений: ${messages.length}, новостей: ${latest.size}, ходов: ${turns.length}`);
     } catch (e) {
       log.error('watcher: пропуск не восстановлен:', e.message);
       if (!st.gapNotified) {
@@ -390,7 +404,9 @@ function createWatchers(options = {}) {
       if (cursor > st.lastSeq) {
         const from = st.lastSeq;
         st.lastSeq = cursor;
-        st.catchUp = catchUp(st, api, from, cursor).catch((e) => log.error('watcher catchUp:', e.message));
+        // Догоны строго по очереди: две дыры подряд не должны перемешать сообщения.
+        const previous = st.catchUp || Promise.resolve();
+        st.catchUp = previous.then(() => catchUp(st, api, from, cursor)).catch((e) => log.error('watcher catchUp:', e.message));
       } else if (cursor < st.lastSeq) {
         st.lastSeq = cursor;
       }
@@ -409,6 +425,7 @@ function createWatchers(options = {}) {
       st.turn = null;
       st.suppressAssistant = false;
       void flushPresent(st);
+      rememberSeq(st.sessionId, ev.seq);
       // Ход из Telegram уже отвечен в теме (tasks.js) — уведомление было бы повтором.
       if (!wasTelegramTurn) void announceTurnEnd(st, ev, turn);
       return;
@@ -487,6 +504,21 @@ function createWatchers(options = {}) {
     counters.stopped += 1;
   }
 
+  /** Сохранённый курсор сессии: чтобы после рестарта догнать, а не начать с нуля. */
+  function savedSeq(sessionId) {
+    const seq = state.sync && state.sync[sessionId];
+    return Number.isFinite(seq) && seq > 0 ? seq : null;
+  }
+
+  /** Запомнить курсор: пишем на границе хода, а не на каждом событии. */
+  function rememberSeq(sessionId, seq) {
+    if (!sessionId || !Number.isFinite(seq) || seq <= 0) return;
+    state.sync = state.sync || {};
+    if (state.sync[sessionId] === seq) return;
+    state.sync[sessionId] = seq;
+    save();
+  }
+
   function start(sessionId) {
     if (!sessionId) return null;
     const existing = watchers.get(sessionId);
@@ -495,7 +527,8 @@ function createWatchers(options = {}) {
       sessionId,
       abort: new AbortController(),
       targets: new Set(),
-      lastSeq: null,
+      // Курсор прошлого запуска: после рестарта моста догоняем то, что прошло без него (S10).
+      lastSeq: savedSeq(sessionId),
       backoffMs: backoff[0],
       consecutiveErrors: 0,
       sendFailures: 0,

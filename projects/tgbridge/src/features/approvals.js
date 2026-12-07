@@ -2,7 +2,7 @@
  * @file src/features/approvals.js
  * @role Подтверждения DSH в Telegram, тема «Алерты» и HTTP-приёмник алертов, подтверждений и вопросов.
  * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health, syncState
- * @uses telegram, store, bindings, client, config, runtime, questions, notifications
+ * @uses telegram, store, bindings, client, config, runtime, questions, notifications, watchers, alerts
  * @invariants Нет активной темы — подтверждение и вопрос отвечают unavailable, решает веб.
  */
 const http = require('http');
@@ -127,13 +127,16 @@ function syncState({ rows, stateOf } = {}) {
   const list = typeof rows === 'function' ? rows() : (rows || bindingModel.list());
   const read = typeof stateOf === 'function' ? stateOf : (sid) => require('./watchers').debugState(sid);
   const lastSeq = {};
+  const missing = [];
   for (const b of list) {
     if (b.status !== 'active' || !b.sessionId) continue;
+    const key = `${b.chatId}:${Number(b.threadId) || 0}`;
     const st = read(b.sessionId);
-    if (!st || st.lastSeq === null || st.lastSeq === undefined) continue;
-    lastSeq[`${b.chatId}:${Number(b.threadId) || 0}`] = st.lastSeq;
+    // Тема без живого watcher'а — тоже факт: её видно в missing, а не тишиной в счётчике.
+    if (!st || st.lastSeq === null || st.lastSeq === undefined) { missing.push(key); continue; }
+    lastSeq[key] = st.lastSeq;
   }
-  return { topics: Object.keys(lastSeq).length, lastSeq };
+  return { topics: Object.keys(lastSeq).length + missing.length, lastSeq, missing };
 }
 
 /**

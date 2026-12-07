@@ -106,7 +106,13 @@ test('/health: sync.lastSeq показывает, где стоит каждая
   const sync = syncState({ rows, stateOf: (sid) => states[sid] });
   assert.equal(sync.topics, 2, 'stale-темы в курсор не входят');
   assert.deepEqual(sync.lastSeq, { '42:7': 100, '42:8': 200 });
-  assert.deepEqual(syncState({ rows: [], stateOf: () => null }), { topics: 0, lastSeq: {} });
+  assert.deepEqual(sync.missing, []);
+
+  // Тема без живого watcher'а видна в missing, а не пропадает из счётчика.
+  const stalled = syncState({ rows, stateOf: (sid) => (sid === 'session-a' ? null : states[sid]) });
+  assert.deepEqual(stalled.missing, ['42:7']);
+  assert.equal(stalled.topics, 2, 'активных тем по-прежнему две');
+  assert.deepEqual(syncState({ rows: [], stateOf: () => null }), { topics: 0, lastSeq: {}, missing: [] });
 });
 
 // --- догон событий-новостей --------------------------------------------------
@@ -196,4 +202,97 @@ test('догон: то же состояние после повторного �
   await tick(40);
   assert.equal(sent.length, 1, 'повтор того же goal/change ключом дедупа молчит');
   resetBindings();
+});
+
+// --- рестарт моста: курсор переживает перезапуск (S10) -----------------------
+
+test('рестарт: после старта догоняем простой по сохранённому курсору', async (t) => {
+  resetBindings();
+  const store = require('../src/store');
+  store.state.sync = { 'session-after-restart': 10 };
+  const api = {
+    handler: null,
+    address: (sessionId) => ({ kind: 'session', sessionId }),
+    follow: (address, onFrame, options) => {
+      api.handler = onFrame;
+      onFrame({ type: 'snapshot', cursor: 40 });   // простой был с 10 до 40
+      return new Promise((resolve, reject) => {
+        if (options.signal.aborted) return reject(new Error('aborted'));
+        options.signal.addEventListener('abort', () => reject(new Error('aborted')));
+      });
+    },
+    call: async () => ({ records: [
+      { event: { type: 'user/message', seq: 15, time: Date.now(), data: { id: 'm15', message: { content: [{ type: 'text', text: 'пока тебя не было' }] } } } },
+      { event: { type: 'assistant/message', seq: 18, time: Date.now(), data: { id: 'a18', message: { content: [{ type: 'text', text: 'готово' }] } } } },
+      { event: { type: 'turn/end', seq: 19, time: Date.now(), data: { turn: 1, reason: { kind: 'error', error: { message: 'упало' } } } } },
+      { event: { type: 'todo/write', seq: 21, time: Date.now(), data: { todos: [{ content: 'Новый шаг', status: 'in_progress' }] } } },
+    ] }),
+    state: async () => ({ pendingInput: [] }),
+  };
+  const sent = [];
+  const w = createWatchers({ getApi: async () => api, send: async (c, th, text) => { sent.push(text); return { ok: true }; }, delay: async () => {}, log: { log() {}, error() {} }, notifyGeneral: async () => {} });
+  t.after(() => w.stopAll());
+  bindingModel.bind({ chatId: 42, threadId: 7, sessionId: 'session-after-restart', title: 'R' });
+  w.sync();
+  await waitFor(() => sent.some((s) => /пока тебя не было/.test(s)));
+  assert.ok(sent.some((s) => /🤖 \(веб\) готово/.test(s)), 'ответ из простоя догнан');
+  assert.ok(sent.some((s) => /📋 План: 1 пункт/.test(s)), 'план из простоя догнан строкой');
+  assert.ok(sent.some((s) => /🕓 Пока связи не было/.test(s)), 'о пропущенных ходах сказано одной строкой');
+  assert.match(sent.find((s) => /🕓 Пока связи не было/.test(s)), /ходов 1 \(с ошибкой или отменой 1\)/);
+  assert.equal(store.state.sync['session-after-restart'], 40, 'курсор обновлён после догона');
+  resetBindings();
+});
+
+test('рестарт: без сохранённого курсора догона назад нет (не переигрываем историю)', async (t) => {
+  resetBindings();
+  const store = require('../src/store');
+  store.state.sync = {};
+  let pageCalls = 0;
+  const api = {
+    handler: null,
+    address: (sessionId) => ({ kind: 'session', sessionId }),
+    follow: (address, onFrame, options) => {
+      api.handler = onFrame;
+      onFrame({ type: 'snapshot', cursor: 100 });
+      return new Promise((resolve, reject) => {
+        if (options.signal.aborted) return reject(new Error('aborted'));
+        options.signal.addEventListener('abort', () => reject(new Error('aborted')));
+      });
+    },
+    call: async (endpoint) => { if (endpoint === 'session/page') pageCalls += 1; return { records: [] }; },
+    state: async () => ({ pendingInput: [] }),
+  };
+  const sent = [];
+  const w = createWatchers({ getApi: async () => api, send: async (c, th, text) => { sent.push(text); return { ok: true }; }, delay: async () => {}, log: { log() {}, error() {} }, notifyGeneral: async () => {} });
+  t.after(() => w.stopAll());
+  bindingModel.bind({ chatId: 42, threadId: 7, sessionId: 'session-fresh', title: 'F (alias)' });
+  w.sync();
+  await tick(60);
+  assert.equal(pageCalls, 0, 'первый старт без курсора не догоняет историю');
+  assert.equal(sent.length, 0);
+  resetBindings();
+});
+
+// --- восстановление: кнопка и защита от повтора -----------------------------
+
+test('restore: ссылка на веб в кнопке и защита от повтора при рестартах', async () => {
+  const store = require('../src/store');
+  store.state.restore = {};
+  const rows = [{ chatId: 42, threadId: 7, sessionId: 'session-again', status: 'active' }];
+  const api = { state: async () => ({ pendingInput: ['approval'] }) };
+  const sent = [];
+  const send = async (chatId, threadId, text, withKeyboard) => { sent.push({ chatId, threadId, text, withKeyboard }); };
+
+  const first = await restore.restorePendingInputs({ api, list: () => rows, send, log: { error() {} } });
+  assert.equal(first.told, 1);
+  assert.equal(sent.length, 1);
+  // Кнопка «Открыть в вебе» ведёт на эту сессию: без sessionId её не было бы вовсе.
+  const markup = sent[0].withKeyboard;
+  const button = markup && markup.inline_keyboard.flat().find((b) => /Открыть в вебе/.test(b.text));
+  assert.ok(button, 'в строке есть кнопка «Открыть в вебе»');
+  assert.match(button.url, /session=session-again/);
+  // Второй старт подряд: та же строка не повторяется (30 минут).
+  const second = await restore.restorePendingInputs({ api, list: () => rows, send, log: { error() {} } });
+  assert.equal(second.told, 0, 'N рестартов подряд не спамят');
+  assert.equal(sent.length, 1);
 });
