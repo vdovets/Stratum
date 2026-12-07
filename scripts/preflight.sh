@@ -104,6 +104,22 @@ if [ "$ROOT" != "$MAIN_TREE" ]; then
   fi
 fi
 
+# 3e. Ветки, версии, T-ID и числа — те же проверки, что в CI-job `versions`.
+# Правила и «что делать при срабатывании» — docs/branch-guard.md.
+if [ -f "$ROOT/scripts/check-branch.mjs" ] && command -v node >/dev/null 2>&1; then
+  GUARD_ARGS="--quiet"
+  [ -f "$MAIN_TREE/secrets/gh-token" ] && GUARD_ARGS="$GUARD_ARGS --network"
+  GUARD_OUT="$(node "$ROOT/scripts/check-branch.mjs" $GUARD_ARGS 2>&1)"
+  GUARD_RC=$?
+  if [ "$GUARD_RC" != 0 ]; then
+    bad "проверка ветки: версия/T-ID/числа/свежесть — см. ниже и docs/branch-guard.md"
+    printf '%s\n' "$GUARD_OUT" | sed 's/^/     /' >&2
+  elif [ "$QUIET" = 0 ]; then
+    say "   проверки: версия, T-ID, числа — в порядке"
+  fi
+fi
+
+
 # 4. Прод: версия и ключевые числа (если мост доступен из этого контейнера).
 if command -v curl >/dev/null 2>&1; then
   HEALTH="$(curl -s --max-time 3 http://tgbridge:8098/health 2>/dev/null || true)"

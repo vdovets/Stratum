@@ -53,3 +53,24 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: node scripts/check-pr-title.mjs
+
+  versions:
+    # Версии, T-ID и числа — до мержа, а не после. Правило и разбор —
+    # docs/branch-guard.md; фикстура 2026-12-07 гоняется тут же.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: База сравнения — origin/main
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+      - name: Тесты проверки (фикстура 2026-12-07)
+        run: node --test scripts/check-branch.test.mjs
+      - name: Версии, T-ID и числа
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_HEAD_REF: ${{ github.head_ref }}
+        run: node scripts/check-branch.mjs --quiet --network
