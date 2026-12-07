@@ -1,0 +1,69 @@
+# «Пиктограмма Stratum везде» — favicon и бренд-набор
+
+Тема: одна иконка (планета с кольцом) на всех наших сайтах и площадках: вкладки,
+PWA, карточки ссылок в Telegram, GitHub, заглушка `stratum.is`.
+Ветка `feat/brand-icons-everywhere-1`, дерево `.worktrees/brand-icons-1`;
+`/workspace` остаётся на `main`.
+
+## Старт
+
+- `bash scripts/preflight.sh` → `/workspace` был позади `origin/main` на 1 (PR #157):
+  в дереве лежала незакоммиченная копия того же диффа `projects/crypto/docs/research-inbox.md`
+  (правка сессии Perplexity, уже влита). Файл восстановлен из `HEAD` — содержимое
+  не потеряно, оно пришло из `origin/main`; `git pull --ff-only` → `0ad1863`.
+- `.worktrees/topics-1` — влит, можно убирать (чужая сессия, не трогал).
+- прод 1.11.0, `active 0 | queued 0 | stale 32` (stale не мой, см. preflight бота).
+- `git worktree add .worktrees/brand-icons-1 -b feat/brand-icons-everywhere-1 origin/main`.
+
+## Что сделано
+
+1. **Один генератор** — `scripts/build-brand-icons.mjs` (заменил `build-pwa-icons.mjs`).
+   Два источника: `infra/pwa/stratum-icon.svg` (полный) и новый
+   `infra/pwa/stratum-mark.svg` (упрощённый знак для 16–32 px: во вкладке звёзды
+   превращались в шум). Результат — 39 файлов в трёх местах:
+   `infra/pwa/assets/` (мастер-набор), `infra/dsh-pwa/assets/` (плагин),
+   `projects/crypto/btc-dashboard/public/icons/` (docker-контекст).
+   В наборе: `favicon.svg/ico/16–48`, apple-touch 180, maskable 512, `mask-icon.svg`
+   (Safari), `mstile-150x150` + `browserconfig.xml`, `og-image.png` 1200×630,
+   `github-social-preview-1280x640.png`, `github-avatar-512.png`,
+   `telegram-avatar-512.png`, манифесты четырёх сайтов.
+2. **Портал** `docs/portal/build.py`: голова страницы — favicon, apple-touch,
+   mask-icon, манифест, `theme-color`, `og:*`/`twitter:card`; `install_icons()`
+   копирует набор в `html/icons`. Деплой `scripts/deploy-tgbridge.sh` кладёт `icons/`
+   рядом с HTML.
+3. **Журнал** `journal/build.py`: те же теги в голове, копирование в `dist/icons`;
+   `journal/deploy.py` пускает `.ico` и `.webmanifest` на FTP.
+4. **BTC-дашборд**: оранжевая «₿» во вкладке заменена знаком, добавлены `icons/`,
+   манифест и `og:*`.
+5. **Заглушка** `docs/portal/stub.html` (stratum.is + два домена) — favicon,
+   `og:*`; новый `scripts/deploy-stub.sh` (бэкап `html.bak-*`, откат в одну строку).
+6. **Плагин** `@stratum/pwa-brand` 0.2.0: маршруты `/favicon.svg` и `/favicon.ico`,
+   `brandIndex` убирает штатные light/dark иконки DSH и ставит наш знак; тестов 9.
+7. **Документация**: `docs/brand.md` (источник, где стоит, проверка, откат,
+   ручные шаги Telegram/GitHub/Kuma/Portainer), строка DC-24 в реестре,
+   README портала/журнала/плагина, аудит `docs/dsh-plugins.md`.
+
+## Проверено
+
+| Что | Как | Результат |
+|---|---|---|
+| Плагин | `cd infra/dsh-pwa && node --test test/*.test.mjs` | 9/9 |
+| Портал | на хосте: `PORTAL_OUT=/tmp/portal-brand python3 docs/portal/build.py` + `test_portal.py` | 33 страницы, ссылки живые, `icons/` 14 файлов |
+| Журнал | на хосте: `sudo python3 journal/build.py` | 18+18 записей, `/icons/` 11 файлов, теги в RU и EN |
+| ICO | разбор заголовка: 3 записи 16/32/48, PNG внутри | ok |
+| Вид | 16/32/48 px и 1200×630 отрисованы и просмотрены | знак читается, упрощённый вариант выбран для мелких |
+
+## Не сделано (ждёт владельца или «да» на деплой)
+
+- Выкладка: портал (`deploy-tgbridge.sh --portal-only`), журнал (`journal-deploy.sh`),
+  заглушка (`deploy-stub.sh`), BTC (пересборка образа в Portainer), плагин
+  (`plugin_manager` установка 0.2.0). Всё — после «да».
+- Аватары Telegram (`@stratumagent_bot`, `@stratum_ai`) — только BotFather/настройки
+  канала, руками владельца.
+- GitHub: аватар организации и соц-превью репозитория — файлы готовы, загрузка ручная.
+- Uptime Kuma: иконка страницы статуса; Portainer: «Custom logo», если есть в CE.
+
+## Откат
+
+См. `docs/brand.md`, раздел «Откат»: `git revert` + пересборка/выкладка;
+DSH — `plugin_manager remove_bundle @stratum/pwa-brand`.

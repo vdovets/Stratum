@@ -66,6 +66,22 @@ test('brandIndex не трогает остальной HTML', () => {
   assert.ok(out.includes('<div id="root"></div>'))
 })
 
+test('brandIndex меняет иконки вкладки DSH на наш знак', () => {
+  const dsh = '<head><link rel="icon" type="image/svg+xml" href="./favicon-dark.svg" media="(prefers-color-scheme: dark)" />'
+    + '<link rel="icon" type="image/svg+xml" href="./favicon.svg" media="(prefers-color-scheme: light)" /></head>'
+  const out = brandIndex(dsh)
+  assert.equal(out.match(/<link rel="icon"/g).length, 2, 'две ссылки: svg и ico')
+  assert.match(out, /href="\/favicon.svg"/)
+  assert.match(out, /href="\/favicon.ico"/)
+  assert.doesNotMatch(out, /favicon-dark\.svg/, 'штатные иконки DSH должны исчезнуть')
+})
+
+test('brandIndex добавляет иконки, если DSH их убрал', () => {
+  const out = brandIndex('<html><head></head></html>')
+  assert.match(out, /href="\/favicon.svg"/)
+  assert.match(out, /href="\/favicon.ico"/)
+})
+
 test('манифест: имя «Стратум», standalone, иконки из ASSETS', () => {
   const manifest = JSON.parse(new TextDecoder().decode(loadAssets(ASSET_DIR).get('/manifest.webmanifest').bytes))
   assert.equal(manifest.name, 'Стратум')
@@ -100,10 +116,13 @@ test('PNG: размеры по IHDR и у каждого файла свой ETa
   assert.equal(etags.size, assets.size, 'ETag должны различаться')
 })
 
-test('apply: пять точных маршрутов, tapIndex и ответы 200 / HEAD / 304', async () => {
+test('apply: семь точных маршрутов, tapIndex и ответы 200 / HEAD / 304', async () => {
   const { ctx, routes, taps } = fakeCtx()
   apply(ctx, { assetsDir: ASSET_DIR })
 
+  const types = Object.fromEntries(ASSETS.map(([route, , type]) => [route, type]))
+  assert.equal(types['/favicon.svg'], 'image/svg+xml')
+  assert.equal(types['/favicon.ico'], 'image/x-icon')
   assert.deepEqual(routes.map((route) => route.kind), Array(ASSETS.length).fill('exact'))
   assert.deepEqual(routes.map((route) => route.path), ASSETS.map(([route]) => route))
   assert.equal(taps.length, 1, 'tapIndex должен быть один')

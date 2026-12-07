@@ -125,6 +125,8 @@ if [ "$NO_PORTAL" = 0 ]; then
   if ssh_run "cd '$HOST_ROOT' && rm -rf /tmp/portal-out && PORTAL_COMMIT='$PORTAL_COMMIT' PORTAL_OUT=/tmp/portal-out python3 docs/portal/build.py && \
       sudo cp -a /opt/stacks/portal/html '/opt/stacks/portal/html.bak-$STAMP' && \
       sudo install -m 644 /tmp/portal-out/*.html /tmp/portal-out/style.css /opt/stacks/portal/html/ && \
+      sudo mkdir -p /opt/stacks/portal/html/icons && \
+      sudo install -m 644 /tmp/portal-out/icons/* /opt/stacks/portal/html/icons/ && \
       ls -dt /opt/stacks/portal/html.bak-* | tail -n +4 | xargs -r sudo rm -rf && \
       echo -n '   страниц: ' && ls /opt/stacks/portal/html/*.html | wc -l && \
       rm -rf /tmp/portal-out"; then
