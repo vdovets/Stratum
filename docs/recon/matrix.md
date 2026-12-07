@@ -135,7 +135,7 @@ BT-07 — HTTP-приёмник `:8098`: 5 маршрутов, в сумму к�
 | PR-31 `/polygon.html` | ✅ | ✅ | ✅ |
 | PR-32 `/crypto.html` | ✅ | ✅ | ✅ |
 | PR-33 `/journal.html` | ✅ | ✅ | ✅ |
-| PR-34 `/second-opinion.html` | ❌ | ❌ | ✅ | в PR, страница собирается build.py |
+| PR-34 `/second-opinion.html` | ✅ | ✅ | ✅ | выложено 2026-12-07, 34 страницы |
 
 ## Плагины DSH (ST-04)
 
