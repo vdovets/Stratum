@@ -3,6 +3,29 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/). Даты в UTC.
 
+## [1.15.0] — 2026-12-07
+
+### Added
+
+- **Research inbox `/inbox <url>`.** Ссылка из чата превращается в заметку research
+  inbox: сервер забирает `title`, автора и дату, публичный текст статьи или
+  субтитры YouTube (приоритет ru, затем en) и строит экстрактивную выжимку
+  3–6 пунктов — с таймкодами `[м:сс]` для видео и с номерами абзацев для статей.
+  Заметка пишется JSON в `projects/crypto/data/research/<id>.json` (каталог
+  gitignored): поля из плана research inbox §3.1, `summary_source: stratum`,
+  `summary_kind: extractive`, `verified: false`, `status: inbox`,
+  `raw_text_expires_at` — 12 месяцев. `raw_text` хранится только для наших
+  загрузок; из экспорта Perplexity он по-прежнему не сохраняется.
+  Честный отказ вместо выдуманной выжимки: нет публичных субтитров, нет текста
+  (paywall/JS), не-текстовый ответ, слишком большое тело, сеть недоступна,
+  сервер ответил ошибкой. Границы: только http(s), без логина в адресе,
+  внутренние адреса (localhost, 10/8, 192.168/16, 172.16/12, 169.254/16, ::1,
+  *.local) не читаются — защита от SSRF; share-ссылки Perplexity не читаются
+  (Cloudflare 403). Команда только для владельца, в `VIEWER_COMMANDS` не входит.
+  Тестов моста 419 (в том числе 9 новых: разбор статьи, скрипты/стили не попадают
+  в текст, YouTube с субтитрами и без, размер, тип, сеть, share-ссылки).
+  Документация — `docs/telegram-bridge.md`, план — `projects/crypto/docs/research-inbox.md` §7.
+
 ## [1.14.0] — 2026-12-07
 
 ### Added
