@@ -44,7 +44,7 @@ bash scripts/build-brand-icons.sh
 | `btc.offlinenet.io` — дашборд | favicon вместо оранжевой «₿» | `projects/crypto/btc-dashboard/public/index.html` + `public/icons/` |
 | `stratum.is` (+ `stratumuniverse.com`, `stratumworld.com`) — заглушка | favicon, apple-touch, карточка ссылки | `docs/portal/stub.html`, выкладка — `scripts/deploy-stub.sh` |
 
-Дополнения 2026-12-08 (плагин 0.3.0):
+Дополнения 2026-12-08 (плагин 0.3.0, выложено):
 
 - **Экран запуска iPhone.** `tapIndex` вставляет 10 `apple-touch-startup-image` — тёмное
   небо со знаком, фон `#0b1226` совпадает с манифестом, переход в приложение незаметен.
@@ -93,6 +93,20 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 и повторный `compose up`; DSH — `plugin_manager remove_bundle @stratum/pwa-brand`.
 
 Осталось владельцу: аватары Telegram и GitHub (ниже).
+
+## Выложено 2026-12-08
+
+| Шаг | Проверено |
+|---|---|
+| Заглушка | `icon-monochrome-512.png` 200, манифест `['any','any','maskable','monochrome']`; бэкап `html.bak-20261207-234321` |
+| Портал | в контейнере `portal` манифест `['any','any','maskable','monochrome']`, `icon-monochrome-512.png` 200; бэкап `html.bak-*` |
+| Журнал | `site.json` с monochrome, `/icons/icon-monochrome-512.png` 200, OG-карточка 43 797 Б с знаком |
+| BTC | образ `0.2.1` пересобран (бэкап-тег `0.2.1-bak-20261208`), контейнер пересоздан; манифест с monochrome, `icon-monochrome-512.png` 200 |
+| DSH 0.3.0 | `/apple-splash-1179-2556.png` 131 801 Б, `/apple-splash-750-1334.png` 71 267 Б, `icon-monochrome-512.png` 8 861 Б, манифест с monochrome, favicon 1 530 Б |
+
+Откат: заглушка и портал — каталог из `html.bak-<штамп>`; журнал — предыдущая
+выкладка в git; BTC — `docker tag stratum/btc-dashboard:0.2.1-bak-20261208 stratum/btc-dashboard:0.2.1`
+и `compose up`; DSH — `plugin_manager remove_bundle @stratum/pwa-brand`.
 
 ## Что ещё можно поставить (и как)
 

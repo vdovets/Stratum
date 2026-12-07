@@ -335,7 +335,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/control` | `@stratum/control` → `link:/workspace/infra/dsh-control` | **установлен и активен**; слот `conversation.approval.detail` с `priority: -1` (PR #70), тест — `infra/dsh-control/test/slot-priority.test.mjs` |
 | `@stratum/approval-explain` | — | **не установлен**: первый вариант разбора подтверждений, остался в ветке `feat/approval-explain`; его функции вошли в `@stratum/control`. В профиль не возвращаем, чтобы не было двух регистраций одного слота |
 | `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен 0.3.0 (07.12): гонка «веб или Telegram» (`docs/approvals.md`) |
-| `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) — выкладка 08.12 (`docs/brand.md`) |
+| `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) с 08.12 (`docs/brand.md`) |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
 | `@stratum/question-telegram` | `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | установлен 0.1.0 (07.12): ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); сеть только на `tgbridge:8098/question` |
 
@@ -476,7 +476,7 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 `apple-mobile-web-app-title` и заменяет штатные `<link rel="icon">` светлой/тёмной
 темы на наш знак на отрисовке `index.html` через `tapIndex`.
 
-0.3.0 (splash + monochrome) — после выкладки 08.12; 0.2.0 работал с 07.12: `https://agents.offlinenet.io/manifest.webmanifest`
+0.3.0 установлен 08.12 (splash iPhone + monochrome Android); до него 0.2.0 с 07.12: `https://agents.offlinenet.io/manifest.webmanifest`
 (`Стратум`), иконка вкладки во всём интерфейсе агента (`/favicon.svg` и
 `/favicon.ico` отдаются плагином), строка `@stratum/pwa-brand` в Plugins,
 иконка при «На экран Домой». Плюс 10 экранов запуска iPhone (`apple-touch-startup-image`)
