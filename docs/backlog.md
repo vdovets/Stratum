@@ -168,8 +168,27 @@
 
 - [x] Gemini: провайдер и ключ на сервере (`gemini-2.5-flash`, `gemini-2.5-pro`)
 - [x] Perplexity — **задача снята** владельцем 2026-12-05: веб-MCP с сервера не работает (Cloudflare), отдельный API-ключ не берём.
-- [ ] **stratum-mcp: Kuma-монитор** на `https://mcp.offlinenet.io/healthz` — остаток P0, нужен TOTP-код владельца (`scripts/kuma-monitor.mjs`).
-- [ ] **stratum-mcp: коннектор Perplexity** — владелец добавляет в UI, проверка строкой `client=perplexity` в аудите; остаток P0.
+- [x] **stratum-mcp: Kuma-монитор** на `https://mcp.offlinenet.io/healthz` — сделан: монитор id 21
+  «stratum-mcp» на публичной странице `status.offlinenet.io/status/stratum`; проверка 2026-12-07 —
+  последний beat `status 1`, ping 30 мс (`/api/status-page/heartbeat/stratum`).
+- [x] **stratum-mcp: коннектор Perplexity** — сделан: в аудите сервера строка
+  `2026-12-07T00:21:30Z perplexity market_snapshot ok`; коннектор работает через custom connector.
+- [ ] **stratum-mcp: страница портала про сам мост (P2).** В реестре — `PR-` (номер в PR, где
+  страница появится). Состав: зачем мост, два инструмента (`recent_signals`, `market_snapshot`),
+  быстрые коды `#СИГНАЛЫ`/`#СНИМОК`/`#ИТОГ`, границы (только чтение; без raw_text/docs/сессий),
+  как проверить (`/healthz`, аудит, Kuma 21), откат. Источник — [stratum-mcp.md](stratum-mcp.md);
+  сборка — `docs/portal/build.py`, выкладка — `scripts/deploy-tgbridge.sh --portal-only`,
+  ревью — скилл `ui-review`.
+- [ ] **stratum-mcp: нагрузочный тест (P2).** Скрипт в `scripts/` (не `infra/`): `GET /healthz` и
+  `POST /mcp` с `tools/list`, замер p50/p95 до лимита 60/мин на клиента. Прогон в прод — в окне
+  и с «да» владельца; результат — в `docs/stratum-mcp.md`.
+- [ ] **stratum-mcp: ротация токенов по расписанию (P2).** Инструменты есть
+  (`infra/stratum-mcp/scripts/tokens.mjs issue|revoke`, плейнтекст в `/opt/stacks/stratum-mcp/secrets/`);
+  расписание — таймер/календарь на хосте, это `infra/`, поэтому только после «да» владельца.
+- [ ] **stratum-mcp: бэкап аудита и research-заметок (P2).** Включить в политику restic
+  `/opt/stacks/stratum-mcp/data/audit.jsonl` (без содержимого запросов) и
+  `projects/crypto/data/research/` (JSON-заметки, gitignored); проверить восстановление, как в
+  [backup-checks.md](backup-checks.md). Правка политики — `infra/`, после «да».
 - [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
   токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
 - [x] **1С-ERP MCP → DSH — снято владельцем 2026-12-07.** Это его собственный MCP-сервер,
