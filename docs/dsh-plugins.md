@@ -335,7 +335,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/control` | `@stratum/control` → `link:/workspace/infra/dsh-control` | **установлен и активен**; слот `conversation.approval.detail` с `priority: -1` (PR #70), тест — `infra/dsh-control/test/slot-priority.test.mjs` |
 | `@stratum/approval-explain` | — | **не установлен**: первый вариант разбора подтверждений, остался в ветке `feat/approval-explain`; его функции вошли в `@stratum/control`. В профиль не возвращаем, чтобы не было двух регистраций одного слота |
 | `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен 0.3.0 (07.12): гонка «веб или Telegram» (`docs/approvals.md`) |
-| `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), иконка и имя «Стратум» на iPhone; 0.2.0 с favicon вкладки — PR #160, ставится после выкладки (`docs/brand.md`) |
+| `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) — выкладка 08.12 (`docs/brand.md`) |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
 | `@stratum/question-telegram` | `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | установлен 0.1.0 (07.12): ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); сеть только на `tgbridge:8098/question` |
 
@@ -467,19 +467,20 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 
 | Пакет | Версия | Вердикт | Что проверили |
 |---|---|---|---|
-| `@stratum/pwa-brand` | 0.2.0 | ✅ наш код, без сети и процессов | только `node:fs`, `node:path`, `node:crypto` — чтение своих ассетов при загрузке; нет `child_process`, `fetch`, `eval`; маршруты точные, вне `assets/` ничего не отдаёт |
+| `@stratum/pwa-brand` | 0.3.0 | ✅ наш код, без сети и процессов | только `node:fs`, `node:path`, `node:crypto` — чтение своих ассетов при загрузке; нет `child_process`, `fetch`, `eval`; маршруты точные, вне `assets/` ничего не отдаёт |
 
 Зачем: PWA на iPhone должна быть «Стратум» со своей иконкой. Штатный DSH отдаёт
 `name: DeepSeek Harness`, `short_name: DSH` и логотип DSH; менять это правкой
-`node_modules` нельзя (теряется при обновлении). Плагин регистрирует семь **точных**
+`node_modules` нельзя (теряется при обновлении). Плагин регистрирует восемнадцать **точных**
 маршрутов в `webServer` (они сильнее fallback-места с `dist/`), правит
 `apple-mobile-web-app-title` и заменяет штатные `<link rel="icon">` светлой/тёмной
 темы на наш знак на отрисовке `index.html` через `tapIndex`.
 
-0.2.0 установлен 07.12: `https://agents.offlinenet.io/manifest.webmanifest`
+0.3.0 (splash + monochrome) — после выкладки 08.12; 0.2.0 работал с 07.12: `https://agents.offlinenet.io/manifest.webmanifest`
 (`Стратум`), иконка вкладки во всём интерфейсе агента (`/favicon.svg` и
 `/favicon.ico` отдаются плагином), строка `@stratum/pwa-brand` в Plugins,
-иконка при «На экран Домой».
+иконка при «На экран Домой». Плюс 10 экранов запуска iPhone (`apple-touch-startup-image`)
+и monochrome-слой для themed icons Android — см. `docs/brand.md`.
 
 Ассеты сгенерированы `scripts/build-brand-icons.sh` (обёртка над `.mjs`) из
 `infra/pwa/stratum-icon.svg` и `infra/pwa/stratum-mark.svg` (resvg в `/tmp`,

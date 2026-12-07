@@ -31,7 +31,7 @@ STATIC = os.path.join(ROOT, 'static')
 BRAND = os.path.join(REPO, 'infra', 'pwa', 'assets')
 BRAND_FILES = ('favicon.svg', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png',
                'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
-               'icon-maskable-512.png', 'mask-icon.svg')
+               'icon-maskable-512.png', 'icon-monochrome-512.png', 'mask-icon.svg')
 STATUS_FILE = os.path.join(ROOT, 'status.json')
 INCIDENTS_FILE = os.path.join(ROOT, 'incidents.json')
 KUMA_FILE = os.path.join(ROOT, 'kuma.json')

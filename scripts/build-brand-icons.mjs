@@ -130,6 +130,7 @@ function siteManifest({ name, short, description, lang = 'ru', dir = 'ltr' }) {
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/icons/icon-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
     ],
   }, null, 2)}\n`;
 }
@@ -152,6 +153,7 @@ function pwaManifest() {
       { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: 'icon-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
     ],
   }, null, 2)}\n`;
 }
@@ -161,6 +163,14 @@ const maskIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" 
   <ellipse cx="256" cy="268" rx="206" ry="62" fill="none" stroke="#000" stroke-width="18"
            transform="rotate(-16 256 268)"/>
   <circle cx="256" cy="268" r="152" fill="#000"/>
+</svg>
+`;
+
+/** Монохромный слой для тёмных иконок Android 13+: силуэт без фона (tint даёт система). */
+const monochromeIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <circle cx="256" cy="268" r="152" fill="#fff"/>
+  <ellipse cx="256" cy="268" rx="206" ry="62" fill="none" stroke="#fff" stroke-width="18"
+           transform="rotate(-16 256 268)"/>
 </svg>
 `;
 
@@ -214,6 +224,39 @@ function ogCard(width, height) {
 </svg>`;
 }
 
+/**
+ * Экран запуска iOS: тёмное небо и знак по центру. Без текста — iOS рисует его
+ * до загрузки приложения, шрифты не нужны. Размеры — точные пиксели экрана.
+ */
+const SPLASH_SIZES = [
+  [1320, 2868], [1290, 2796], [1284, 2778], [1242, 2688], [1206, 2622],
+  [1179, 2556], [1170, 2532], [1125, 2436], [828, 1792], [750, 1334],
+];
+
+function splashCard(w, h) {
+  const size = Math.round(Math.min(w * 0.34, h * 0.2));
+  const cx = Math.round(w / 2);
+  const cy = Math.round(h * 0.42);
+  const stars = [
+    [0.12, 0.09], [0.86, 0.07], [0.24, 0.2], [0.78, 0.24], [0.06, 0.38],
+    [0.93, 0.42], [0.16, 0.62], [0.88, 0.66], [0.32, 0.82], [0.72, 0.86], [0.5, 0.94],
+  ].map(([fx, fy], i) =>
+    `<circle cx="${Math.round(w * fx)}" cy="${Math.round(h * fy)}" r="${i % 3 ? 2 : 3}" fill="#eef3ff" opacity=".55"/>`
+  ).join('');
+  // Фон — плоский цвет, а не градиент: PNG с плавным градиентом весит в разы
+  // больше, а переход в приложение всё равно на #0b1226 (как в манифесте).
+  const ring = `<ellipse cx="${cx}" cy="${cy}" rx="${Math.round(size * 1.62)}" ry="${Math.round(size * 0.5)}"
+    fill="none" stroke="#9fc4ff" stroke-opacity=".12"
+    stroke-width="${Math.max(2, Math.round(size * 0.012))}"
+    transform="rotate(-16 ${cx} ${cy})"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  <rect width="${w}" height="${h}" fill="#0b1226"/>
+  ${ring}
+  ${stars}
+  ${embed(fullSvg, { x: cx - size / 2, y: cy - size / 2, size })}
+</svg>`;
+}
+
 const fullSvg = fs.readFileSync(FULL_SVG, 'utf8');
 const markSvg = fs.readFileSync(MARK_SVG, 'utf8');
 
@@ -234,6 +277,7 @@ add(MASTER, 'apple-touch-icon.png', renderPng(flat(fullSvg, 1), 180));
 add(MASTER, 'icon-192.png', renderPng(fullSvg, 192));
 add(MASTER, 'icon-512.png', renderPng(fullSvg, 512));
 add(MASTER, 'icon-maskable-512.png', renderPng(flat(fullSvg, 0.8), 512));
+add(MASTER, 'icon-monochrome-512.png', renderPng(monochromeIcon, 512));
 add(MASTER, 'mask-icon.svg', maskIcon);
 add(MASTER, 'browserconfig.xml', browserConfig);
 add(MASTER, 'mstile-150x150.png', renderPng(flat(fullSvg, 0.86), 150));
@@ -260,13 +304,17 @@ add(PLUGIN, 'apple-touch-icon.png', renderPng(flat(fullSvg, 1), 180));
 add(PLUGIN, 'icon-192.png', renderPng(fullSvg, 192));
 add(PLUGIN, 'icon-512.png', renderPng(fullSvg, 512));
 add(PLUGIN, 'icon-maskable-512.png', renderPng(flat(fullSvg, 0.8), 512));
+add(PLUGIN, 'icon-monochrome-512.png', renderPng(monochromeIcon, 512));
+for (const [w, h] of SPLASH_SIZES) {
+  add(PLUGIN, `apple-splash-${w}-${h}.png`, renderPng(splashCard(w, h), w));
+}
 add(PLUGIN, 'favicon.svg', markSvg);
 add(PLUGIN, 'favicon.ico', outputs.get(path.join(MASTER, 'favicon.ico')));
 
 // ——— BTC-дашборд: статика в docker-контексте, поэтому копии в репозитории ———
 for (const file of ['favicon.svg', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png',
   'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
-  'icon-maskable-512.png', 'mask-icon.svg']) {
+  'icon-maskable-512.png', 'icon-monochrome-512.png', 'mask-icon.svg']) {
   add(BTC, file, outputs.get(path.join(MASTER, file)));
 }
 add(BTC, 'site.json', outputs.get(path.join(MASTER, 'manifest.btc.json')));

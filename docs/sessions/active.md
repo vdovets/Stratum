@@ -9,6 +9,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 |---|---|---|---|---|---|
 | Триплекс — этап 6 (живой прогон S1–S11) | `feat/tgbridge-live-run-6` | `.worktrees/triplex-6` | PR — тетрадь прогона | тетрадь готова, ждёт «да» на деплой 1.16.0 | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1` (слайс 2) + `docs/mcp-2-1` (аудиты, Share Sheet) | `.worktrees/inbox-2`, `.worktrees/mcp-2-docs` | #168 (слайс 2, ждёт владельца), #169 влит, #170 (аудиты, Share Sheet) | P0 закрыт фактами (стек 15, NPM 15, серт 17, health 200, аудит client=perplexity, Kuma 21); слайс 2 в PR #168, 1С снята; аудиты 4 плагинов и Share Sheet в #170; дальше P2 (портал, нагрузка, ротация, бэкап) и деплой бота 1.15.0 после «да» | 2026-12-07 |
+| Пиктограмма Stratum 2 — splash iPhone, monochrome Android, обложки журнала | `feat/brand-polish-1` | `.worktrees/brand-polish-1` | PR после проверок | в работе: плагин 0.3.0, генератор, OG; деплой после мержа | 2026-12-08 |
 
 ## Как заполнять
 

@@ -27,7 +27,27 @@ export const inject = ['webServer']
 
 /** Метка домашнего экрана. Короткая: iOS обрезает длинные подписи. */
 export const APPLE_TITLE = 'Стратум'
+/**
+ * Экраны запуска iOS: [ширина px, высота px, dpr, ширина css, высота css].
+ * Media-запрос требует css-размеры и dpr — iOS берёт первую подходящую ссылку.
+ */
+export const SPLASHES = [
+  [1320, 2868, 3, 440, 956],
+  [1290, 2796, 3, 430, 932],
+  [1284, 2778, 3, 428, 926],
+  [1242, 2688, 3, 414, 896],
+  [1206, 2622, 3, 402, 874],
+  [1179, 2556, 3, 393, 852],
+  [1170, 2532, 3, 390, 844],
+  [1125, 2436, 3, 375, 812],
+  [828, 1792, 2, 414, 896],
+  [750, 1334, 2, 375, 667],
+]
 
+/**
+ * Точные маршруты: путь запроса → файл в `assets/` и MIME.
+ * Пути совпадают с теми, что ссылает штатный index.html и наш манифест.
+ */
 /**
  * Точные маршруты: путь запроса → файл в `assets/` и MIME.
  * Пути совпадают с теми, что ссылает штатный index.html и наш манифест.
@@ -40,6 +60,8 @@ export const ASSETS = [
   ['/icon-maskable-512.png', 'icon-maskable-512.png', 'image/png'],
   ['/favicon.svg', 'favicon.svg', 'image/svg+xml'],
   ['/favicon.ico', 'favicon.ico', 'image/x-icon'],
+  ['/icon-monochrome-512.png', 'icon-monochrome-512.png', 'image/png'],
+  ...SPLASHES.map(([w, h]) => [`/apple-splash-${w}-${h}.png`, `apple-splash-${w}-${h}.png`, 'image/png']),
 ]
 
 const DEFAULT_ASSETS_DIR = path.join(import.meta.dirname, 'assets')
@@ -47,6 +69,10 @@ const APPLE_TITLE_RE = /<meta\s+name="apple-mobile-web-app-title"[^>]*>/
 /** Штатные иконки DSH — две (светлая и тёмная). Заменяем обе одной нашей. */
 const ICON_LINK_RE = /<link\s+rel="icon"[^>]*>/gi
 const ICON_TAGS = '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n    <link rel="icon" sizes="any" href="/favicon.ico" />'
+/** Ссылки экранов запуска: без них iOS показывает белый экран до загрузки приложения. */
+const SPLASH_TAGS = SPLASHES.map(([w, h, dpr, cw, ch]) =>
+  `<link rel="apple-touch-startup-image" href="/apple-splash-${w}-${h}.png" media="(device-width: ${cw}px) and (device-height: ${ch}px) and (-webkit-device-pixel-ratio: ${dpr}) and (orientation: portrait)" />`
+).join('\n    ')
 /** Вставить тег сразу после `<head>`: поведение не зависит от версии DSH. */
 function afterHead(html, tag) {
   return html.replace(/<head[^>]*>/i, (open) => `${open}\n    ${tag}`)
@@ -64,13 +90,13 @@ export function brandIndex(html) {
   // Сначала убираем штатные иконки, затем ставим свои сразу после <head>: так
   // работает и случай двух ссылок DSH (светлая/тёмная), и случай, когда их нет.
   let out = html.replace(ICON_LINK_RE, '')
-  out = afterHead(out, ICON_TAGS)
+  out = afterHead(out, `${ICON_TAGS}\n    ${SPLASH_TAGS}`)
   out = APPLE_TITLE_RE.test(out) ? out.replace(APPLE_TITLE_RE, tag) : afterHead(out, tag)
   return out
 }
 
 /**
- * Прочитать ассеты в память: 4 PNG, манифест, favicon.svg и favicon.ico (~400 КБ).
+ * Прочитать ассеты в память: иконки, манифест, favicon, экраны запуска (~1.7 МБ).
  * Отдача из памяти — чтобы запрос иконки не читал диск, и чтобы ошибка в файле
  * была видна при загрузке плагина.
  * @param dir — каталог с ассетами (по умолчанию `assets/` рядом с модулем).
