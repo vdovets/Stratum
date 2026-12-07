@@ -243,6 +243,8 @@ const EXPECTATIONS = {
   rebind: { arg: 'polygon-0001', expect: /Тема перепривязана/ },
   unbind: { expect: /Привязка снята/ },
   bindings: { expect: /Привязки этого чата/ },
+  topics: { expect: /Папки тем/, note: 'каталог разделов' },
+  dashboard: { expect: /Дашборд создан и закреплён/, thread: 0, anyThread: true, note: 'сообщение в General + подтверждение в тему' },
   title: { arg: 'Новое имя', expect: /Тема и сессия: «Новое имя»/ },
   retitle: { expect: /Обновил заголовков/ },
   history: { expect: /Последние 2 сообщений|В этой сессии пока нет сообщений/ },
@@ -426,7 +428,8 @@ for (const [name, spec] of Object.entries(EXPECTATIONS)) {
       } else {
         const sent = messages();
         assert.ok(sent.length >= 1, `/${name}: ответ не отправлен`);
-        for (const target of sent) assertTarget(target, spec.thread || 321);
+        // anyThread: команда отвечает в тему, но объект создаёт в General (дашборд).
+        if (!spec.anyThread) for (const target of sent) assertTarget(target, spec.thread || 321);
         const texts = messageTexts();
         assert.ok(texts.some((text) => spec.expect.test(text)),
           `/${name}: нет ответа по шаблону ${spec.expect}; получено: ${scrub(texts.join(' | ')).slice(0, 300)}`);

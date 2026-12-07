@@ -19,6 +19,7 @@ const { startWatchers } = require('./features/watchers');
 const bindingModel = require('./features/bindings');
 const { reconcileOnce, startReconcileLoop } = require('./features/reconcile');
 const { ensureGeneralBinding } = require('./features/general');
+const { defaultDashboard: dashboard } = require('./features/dashboard');
 const { startAlertServer } = require('./features/approvals');
 const { poll, setBotCommands } = require('./poll');
 const { execute } = require('./tasks');
@@ -80,6 +81,10 @@ startAutoSync();
     // без записи chat:0 сообщения General жили вне модели привязок
     // (docs/tz-general-topic.md). Привязка идемпотентна: есть запись — молчим.
     try { await ensureGeneralBinding(); } catch (e) { console.error('general: старт:', e.message); }
+    // General-дашборд: обновляем существующее закреплённое сообщение (если есть) и
+    // держим цикл 5 минут — владелец в General не пишет, экран живёт сам.
+    try { await dashboard.ensureOnStart(); } catch (e) { console.error('dashboard: старт:', e.message); }
+    dashboard.startLoop();
     startReconcileLoop();
   }
   startWatchers();
