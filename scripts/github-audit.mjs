@@ -24,10 +24,14 @@ const OWNER = 'vdovets'
 const REPO = 'Stratum'
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`
 const PRIMARY = 'main'
-const REQUIRED = ['verify', 'plugins', 'static', 'secrets', 'title']
+const REQUIRED = ['verify', 'plugins', 'static', 'secrets', 'title', 'links', 'build', 'versions']
 // Осознанно припарковано решением владельца 2026-12-06: не считаем «веткой без PR».
 const PARKED = ['feat/crypto-collector']
 const STALE_HOURS = 48
+// Открытый PR без движения дольше этого — висящий (#109 висел с 06.12, GH-06 его не видел).
+const STALE_PR_HOURS = 36
+// Порог деревьев: 3–4 сессии + журнал + запас к собранию.
+const MAX_TREES = 6
 // docs, chore и journal — ветки, которые мержатся без владельца.
 const AUTO_TYPES = /^(docs|chore|journal)\//
 
@@ -166,9 +170,14 @@ async function checkBranches(openPrs) {
     const age = when ? (Date.now() - new Date(when).getTime()) / 3600000 : 0
     if (age > STALE_HOURS) stale.push(`${b.name} (${Math.floor(age / 24)} дн)`)
   }
-  record('GH-06', stale.length === 0, stale.length
-    ? `ветки без PR старше ${STALE_HOURS} ч: ${stale.join(', ')}`
-    : `ветки: ${total} рабочих, без PR и старше ${STALE_HOURS} ч нет`, 'warn')
+  const stalePrs = openPrs
+    .map((p) => ({ number: p.number, when: p.updated_at || p.created_at }))
+    .filter((p) => p.when && (Date.now() - new Date(p.when).getTime()) / 3600000 > STALE_PR_HOURS)
+    .map((p) => `#${p.number} (${Math.floor((Date.now() - new Date(p.when).getTime()) / 86400000)} дн)`)
+  const problems = [...stale, ...stalePrs]
+  record('GH-06', problems.length === 0, problems.length
+    ? `без движения > ${STALE_HOURS} ч: ${problems.join(', ')}`
+    : `ветки: ${total} рабочих, без PR старше ${STALE_HOURS} ч нет; висящих PR > ${STALE_PR_HOURS} ч нет`, 'warn')
 }
 
 async function checkLocal() {
@@ -179,7 +188,7 @@ async function checkLocal() {
   const [ahead, behind] = git('rev-list', '--left-right', '--count', `origin/${PRIMARY}...HEAD`).split(/\s+/).map(Number)
   if (ahead || behind) problems.push(`расхождение с origin/${PRIMARY}: впереди ${ahead}, позади ${behind}`)
   const trees = git('worktree', 'list').split('\n').filter(Boolean)
-  if (trees.length > 2) problems.push(`рабочих деревьев ${trees.length - 1}`)
+  if (trees.length - 1 > MAX_TREES) problems.push(`рабочих деревьев ${trees.length - 1} (порог ${MAX_TREES})`)
   record('GH-07', problems.length === 0, problems.length ? problems.join('; ') : `workspace: main, чисто, 0/0, деревьев ${trees.length - 1}`, 'warn')
 
   const { body: runs } = await api(`/commits/${PRIMARY}/check-runs`)
