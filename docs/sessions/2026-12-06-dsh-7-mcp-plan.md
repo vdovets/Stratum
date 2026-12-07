@@ -200,7 +200,7 @@ Config-only бандл `infra/dsh-stratum-mcp/` (без Host/Client кода):
 
 ## 14. Уточнение 2026-12-07: модули, allow, второе мнение
 
-Источник: [recap §12](2026-12-07-perplexity-session-recap.md) и [стартовый промт v2](2026-12-07-dsh-7-mcp-start-v2.md).
+Источник: [recap §12](2026-12-07-perplexity-session-recap.md) и [стартовый промт v2](2026-12-06-dsh-7-mcp-start.md).
 Применяется **в этой же ветке** (`feat/stratum-mcp-7`, PR #130), второй сервер не создаётся.
 
 | Пункт | Состояние |

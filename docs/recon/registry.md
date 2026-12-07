@@ -143,6 +143,7 @@
 | PR-31 | `/polygon.html` | полигон tgbridge (стенд) | ✅ |
 | PR-32 | `/crypto.html` | BTC-проект | ✅ |
 | PR-33 | `/journal.html` | журнал offlinenet.tech | ✅ |
+| PR-34 | `/second-opinion.html` | второе мнение: сценарии и границы | ⏳ в PR, выкладка после сборки |
 
 ## Документы
 
