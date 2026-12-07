@@ -99,7 +99,7 @@ test('план: todo/write приходит в тему сводкой и не �
   const h = await setup(t);
   h.api.handler(event(11, 'todo/write', { todos: TODOS_1 }));
   await waitFor(() => h.sent.length === 1);
-  assert.match(h.sent[0].text, /^📋 План: 2 пунктов · ✅ 1 · ▶️ 1/);
+  assert.match(h.sent[0].text, /^📋 План: 2 пункта · ✅ 1 · ▶️ 1/);
   assert.match(h.sent[0].text, /▶️ Сейчас: Написать модуль/);
 
   // Тот же план ещё раз (догон, повторный тул-вызов) — тишина.
@@ -190,6 +190,28 @@ test('режим плана: первый снимок молчит, смена 
   h.api.handler(event(13, 'plan/mode', { active: false }));
   await waitFor(() => h.sent.length === 2);
   assert.match(h.sent[1].text, /🧭 Режим плана: выключен/);
+});
+
+test('режим плана: первый же «включён» после старта не теряется', async (t) => {
+  const h = await setup(t);
+  // Watcher поднялся, когда режим уже был включён: первый кадр — и есть смена.
+  h.api.handler(event(11, 'plan/mode', { active: true }));
+  await waitFor(() => h.sent.length === 1);
+  assert.match(h.sent[0].text, /🧭 Режим плана: включён/);
+});
+
+test('склейка: после отвязки темы склеенная строка в мёртвую цель не уходит', async (t) => {
+  const h = await setup(t);
+  h.api.handler(event(11, 'todo/write', { todos: TODOS_1 }));
+  await waitFor(() => h.sent.length === 1);
+  h.api.handler(event(12, 'todo/write', { todos: [{ content: 'Ещё', status: 'in_progress' }] }));
+  assert.equal(h.timers.length, 1);
+  bindings.unbind(42, 7);
+  h.w.sync();
+  h.clock.at += 10000;
+  h.timers[0].cb();
+  await tick(20);
+  assert.equal(h.sent.length, 1, 'в отвязанную тему ничего не пишем');
 });
 
 test('план: снятый план не порождает строки, вернувшийся — порождает', async (t) => {

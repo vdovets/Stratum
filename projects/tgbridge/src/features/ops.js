@@ -127,12 +127,17 @@ async function planSnapshot(sessionId) {
   try {
     const exact = await api.call('session/projections', { request: { sessionId } });
     const values = (exact && exact.values) || {};
-    return { todos: values.todos || null, plan: values.plan || null, goal: values.goal || null, model: values.modelSelection || null };
+    return { todos: values.todos || null, plan: values.plan || null, goal: values.goal || null,
+      model: values.modelSelection || null, todosKnown: true };
   } catch (e) {
+    // Старый хост: `session/projections` нет. В `session/list` нет `todos` (у проекции
+    // `summary: false`), поэтому план здесь — «неизвестен», а не «пуст».
+    console.error('plan: session/projections недоступен, читаю список:', e.message);
     const list = await api.listSessions();
     const s = (list.items || []).find((x) => x.sessionId === sessionId);
     const v = (s && s.projections && s.projections.values) || {};
-    return { todos: v.todos || null, plan: v.plan || null, goal: v.goal || null, model: v.modelSelection || null };
+    return { todos: null, plan: v.plan || null, goal: v.goal || null,
+      model: v.modelSelection || null, todosKnown: false };
   }
 }
 

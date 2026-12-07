@@ -2,7 +2,7 @@
  * @file src/features/watchers.js
  * @role Постоянные слушатели привязанных сессий: один watcher на сессию, несколько целей, backoff.
  * @exports createWatchers, ensureWatcher, addTarget, removeTarget, setTelegramTurn, sync, startWatchers,
- *          stop, stopAll, size, stats, debugState
+ *          stop, stopAll, size, stats, debugState, muteModelNotice
  * @uses client, telegram, text, mirror, bindings
  * @invariants Один watcher на сессию; нет целей — watcher остановлен; stale/not-found не спамит;
  *             пропуск на реконнекте догоняется через session/page, иначе помечается один раз;
@@ -306,7 +306,9 @@ function createWatchers(options = {}) {
       const body = n.pending;
       n.pending = '';
       n.lastPlanAt = now();
-      if (body) void sendNotice(st, body).catch((e) => log.error('notice plan:', e.message));
+      // Тему могли отвязать или архивнуть за время склейки: в мёртвую цель не пишем.
+      if (!body || !st.running || !st.targets.size) return;
+      void sendNotice(st, body).catch((e) => log.error('notice plan:', e.message));
     });
     return null;
   }
@@ -356,7 +358,9 @@ function createWatchers(options = {}) {
     if (key === n.planMode) return;
     const first = !n.planMode;
     n.planMode = key;
-    if (first) return;
+    // Выключенный режим — состояние по умолчанию: первый такой снимок не новость,
+    // а первый «включён» после (ре)старта терять нельзя — это и есть смена (§5.6).
+    if (first && !active) return;
     void sendNotice(st, plan.planModeChangeLine(active));
   }
 

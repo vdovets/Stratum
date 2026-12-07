@@ -20,11 +20,20 @@ test('план: сводка показывает счётчики и текущ
     { content: 'Прогнать тесты', status: 'pending' },
   ];
   const text = plan.todoSummary(todos);
-  assert.match(text, /📋 План: 3 пунктов/);
+  assert.match(text, /📋 План: 3 пункта/);
   assert.match(text, /✅ 1 · ▶️ 1 · ⬜ 1/);
   assert.match(text, /▶️ Сейчас: Написать модуль/);
 });
 
+test('план: русское склонение после числа', () => {
+  const one = (n) => plan.todoSummary([{ content: 'x', status: 'pending' }, ...Array.from({ length: n - 1 }, (_, i) => ({ content: 'y' + i, status: 'pending' }))]);
+  assert.match(one(1), /1 пункт ·/);
+  assert.match(one(2), /2 пункта ·/);
+  assert.match(one(4), /4 пункта ·/);
+  assert.match(one(5), /5 пунктов ·/);
+  assert.match(one(11), /11 пунктов ·/);
+  assert.match(one(21), /21 пункт ·/);
+});
 test('план: пустой план не даёт строки, отпечаток содержимого меняется', () => {
   assert.equal(plan.todoSummary(null), '');
   assert.equal(plan.todoSummary([]), '');
@@ -40,6 +49,14 @@ test('план: /plan без плана и цели честно говорит,
   assert.match(text, /Плана нет/);
   assert.match(text, /Цель не задана/);
   assert.doesNotMatch(text, /🧠 Модель/);
+});
+
+test('план: неизвестный план — не то же самое, что пустой', () => {
+  const unknown = plan.planCommandText({ todos: null, todosKnown: false, plan: null, goal: null, model: null });
+  assert.match(unknown, /Пункты плана недоступны/);
+  assert.doesNotMatch(unknown, /Плана нет/);
+  const empty = plan.planCommandText({ todos: null, todosKnown: true, plan: null, goal: null, model: null });
+  assert.match(empty, /Плана нет/);
 });
 
 test('план: /plan со списком, режимом, целью и моделью', () => {

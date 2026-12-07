@@ -1,8 +1,8 @@
 /**
  * @file src/features/plan.js
  * @role План, модель и цель сессии в текстах темы: /plan, короткие строки авто-поста.
- * @exports statusMark, todoCounts, todoSummary, todoListLines, todoKey, planModeLine,
- *          modelLine, goalLine, planCommandText
+ * @exports statusMark, todoCounts, todoSummary, todoListLines, todoKey, currentTodo, shortText,
+ *          planModeLine, planModeChangeLine, modelLine, goalLine, planCommandText
  * @uses —
  * @invariants Чистые функции: без сети, без состояния, без Telegram; одна строка — один факт.
  *
@@ -18,7 +18,17 @@
 const STATUS_MARK = { completed: '✅', in_progress: '▶️', pending: '⬜' };
 const PHASE_TEXT = { active: 'в работе', paused: 'на паузе', blocked: 'заблокирована', complete: 'достигнута' };
 // Сколько пунктов плана показывать целиком: остальное — счётчиком.
-const LIST_LIMIT = 12;
+const LIST_LIMIT = 20;
+
+/** Русское склонение после числа: 1 пункт, 2–4 пункта, 5+ пунктов. */
+function plural(n, one, few, many) {
+  const tail = Math.abs(Number(n) || 0) % 100;
+  if (tail >= 11 && tail <= 14) return many;
+  const last = tail % 10;
+  if (last === 1) return one;
+  if (last >= 2 && last <= 4) return few;
+  return many;
+}
 
 /** Значок статуса пункта плана. */
 function statusMark(status) {
@@ -65,7 +75,7 @@ function todoSummary(todos) {
   const marks = [counts.completed ? `✅ ${counts.completed}` : '', counts.in_progress ? `▶️ ${counts.in_progress}` : '',
     counts.pending ? `⬜ ${counts.pending}` : ''].filter(Boolean).join(' · ');
   const now = currentTodo(todos);
-  const head = `📋 План: ${counts.total} ${counts.total === 1 ? 'пункт' : 'пунктов'} · ${marks}`;
+  const head = `📋 План: ${counts.total} ${plural(counts.total, 'пункт', 'пункта', 'пунктов')} · ${marks}`;
   return now ? `${head}\n▶️ Сейчас: ${shortText(now.content)}` : `${head}\n▶️ Сейчас ничего не в работе.`;
 }
 
@@ -143,6 +153,10 @@ function planCommandText(snapshot = {}) {
     const counts = todoCounts(todos);
     lines.push(`Пунктов: ${counts.total}, сделано ${counts.completed}, осталось ${counts.total - counts.completed}.`, '');
     lines.push(...list);
+  } else if (snapshot.todosKnown === false) {
+    // Отдельный случай: запасной путь через session/list не содержит todos —
+    // врать «плана нет» нельзя, это другое утверждение.
+    lines.push('Пункты плана недоступны: хост не отдал проекцию `todos`. Обновите DSH или откройте сессию в вебе.');
   } else {
     lines.push('Плана нет: агент ещё не писал тудy (`todo_write`).');
   }
