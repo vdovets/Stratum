@@ -94,7 +94,12 @@ async function notify(input = {}) {
   }
   try {
     const { send } = require('../lib/telegram');
-    const result = await send(topic.chatId, topic.threadId, body, false);
+    // Телеграм может ответить 429 — ждём столько, сколько он просит, и повторяем:
+    // уведомление класса А терять нельзя (зеркало так уже делает).
+    const result = await require('../lib/deliver').deliverWithRetry({
+      send, chatId: topic.chatId, threadId: topic.threadId, text: body,
+      delay: input.delay, log: input.log || console, label: 'notify',
+    });
     if (result && result.ok === false) {
       counters.failed += 1;
       // Ключ не закрепляем: следующий повтор (догон, повторный вызов) должен уйти.
