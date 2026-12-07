@@ -3,8 +3,8 @@
 - Дата: 2026-12-07
 - Статус: проверено на телефоне владельца 2026-12-06 (расширения Telegram в Share Sheet нет);
   штатный путь — «Копировать ссылку» → бот. Документ фиксирует проверку и границы.
-- Связано: [research inbox](../../projects/crypto/docs/research-inbox.md) §7 (слайс 2 — `/inbox`),
-  [telegram-bridge.md](../telegram-bridge.md) (команда), [pwa-ios.md](../pwa-ios.md) (PWA и вход).
+- Связано: [research inbox](../projects/crypto/docs/research-inbox.md) §7 (слайс 2 — `/inbox`),
+  [telegram-bridge.md](telegram-bridge.md) (команда), [pwa-ios.md](pwa-ios.md) (PWA и вход).
 
 ## Зачем
 
@@ -56,7 +56,7 @@
 
 - Никакой автоматизации браузера и Comet: не запускаем Playwright/CDP, не читаем
   share-ссылки Perplexity с сервера (Cloudflare 403) — это записано в
-  [research-inbox.md](../../projects/crypto/docs/research-inbox.md) и [stratum-mcp.md](../stratum-mcp.md).
+  [research-inbox.md](../projects/crypto/docs/research-inbox.md) и [stratum-mcp.md](stratum-mcp.md).
 - Приложение-обёртку «Share to bot» не пишем: это сторонний код на телефоне,
   доступ к буферу обмена и сети — против правила «безопасность приоритетнее
   функциональности».
