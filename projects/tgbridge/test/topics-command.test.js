@@ -212,11 +212,13 @@ test('кнопка «Найти тему» показывает подсказк
   assert.match(lastText(), /\/topics <часть названия>/);
 });
 
-test('viewer видит каталог (только чтение), кнопки не меняют state', async () => {
+test('viewer видит каталог (только чтение), кнопки не меняют state и не закрепляют', async () => {
   const before = JSON.stringify(state.bindings);
   await handleCommand('/topics', '', CHAT, 0, 'viewer');
   assert.match(lastText(), /Папки тем/);
   assert.equal(JSON.stringify(state.bindings), before, 'каталог ничего не меняет');
+  assert.equal(calls.filter((c) => c.method === 'pinChatMessage').length, 0, 'viewer не закрепляет меню');
+  assert.equal(state.topicsPin, undefined);
 });
 
 test('кнопки дашборда: теги — «этап 2», неизвестное действие — честный ответ', async () => {

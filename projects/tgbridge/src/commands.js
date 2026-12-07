@@ -204,7 +204,10 @@ async function showTopics(chatId, threadId, view, options = {}) {
     return { ok: false, error: sent.description };
   }
   const messageId = sent.result && sent.result.message_id;
-  if (isGeneralChat(chatId, threadId) && view.kind === 'menu') await pinTopicsMenu(chatId, messageId);
+  // Закрепляет только владелец: viewer каталог видит, но вид чата не меняет.
+  if (options.pin !== false && isGeneralChat(chatId, threadId) && view.kind === 'menu') {
+    await pinTopicsMenu(chatId, messageId);
+  }
   return { ok: true, messageId };
 }
 
@@ -220,7 +223,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     const recs = topicsRecords(chatId);
     const parsed = topicsIndex.parseArg(arg);
     const view = parsed.kind === 'projects' ? topicsIndex.areasView(recs) : topicsViewFor(recs, parsed, chatId);
-    return showTopics(chatId, threadId, view);
+    return showTopics(chatId, threadId, view, { pin: role === 'owner' });
   }
   if (cmd === '/dashboard') {
     // Дашборд живёт в General (threadId 0): одно закреплённое сообщение на чат.

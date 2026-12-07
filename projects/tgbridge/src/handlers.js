@@ -92,7 +92,7 @@ async function answerPendingQuestion(key, chatId, threadId, answer) {
 }
 
 /** Кнопки каталога тем: правим то же сообщение; устаревший callback — подсказка. */
-async function handleTopicsCallback(cb, chatId, threadId) {
+async function handleTopicsCallback(cb, chatId, threadId, role) {
   const stale = () => tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Список устарел — /topics' });
   const parsed = topicsIndex.parseCallback(cb.data);
   if (parsed.kind === 'stale' || parsed.kind === 'not-topics') return stale();
@@ -102,7 +102,7 @@ async function handleTopicsCallback(cb, chatId, threadId) {
   const view = topicsViewFor(topicsRecords(chatId), parsed, chatId);
   if (view.kind === 'stale') return stale();
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
-  return showTopics(chatId, threadId, view, { messageId: cb.message.message_id });
+  return showTopics(chatId, threadId, view, { messageId: cb.message.message_id, pin: role === 'owner' });
 }
 
 /** Кнопки General-дашборда: сам дашборд не перерисовываем, работаем в теме нажатия. */
@@ -328,7 +328,9 @@ async function handleCallback(cb) {
     const label = q.options && q.options[idx] && q.options[idx].label;
     return answerPendingQuestion(key, chatId, threadId, { selected: label ? [label] : [] });
   }
-  if (String(cb.data || '').startsWith('tp:')) return handleTopicsCallback(cb, chatId, threadId);
+  if (String(cb.data || '').startsWith('tp:')) {
+    return handleTopicsCallback(cb, chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
+  }
   if (String(cb.data || '').startsWith('dash:')) {
     return handleDashboardCallback(cb, chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
   }
