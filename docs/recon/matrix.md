@@ -180,7 +180,7 @@
 | DC-21 `prompts/portal-ui-sweep.md` | ✅ | порог P1/P2/P3, деление на две сессии |
 | DC-22 `triplex.md` | ✅ | утверждено 07.12; этапы 0–1 выложены |
 | DC-20 `skills.md` | ✅ | 6 скиллов: preflight, plugin-audit, recon, deploy-check, code-review, ui-review |
-| DC-24 `brand.md` | ✅ | 07.12: набор иконок, портал/журнал/BTC/заглушка/DSH; ручные шаги TG/GitHub — в документе |
+| DC-24 `brand.md` | ⚠️ | 07.12: код в PR #160, выкладки не было; ручные шаги TG/GitHub — в документе |
 
 ## Внешние сервисы
 

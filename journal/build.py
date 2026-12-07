@@ -639,7 +639,7 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url, og_pat
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="mask-icon" href="/icons/mask-icon.svg" color="#0d1631">
-<link rel="manifest" href="/icons/site.webmanifest">
+<link rel="manifest" href="/icons/site.json">
 <meta name="google" content="notranslate">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1263,8 +1263,8 @@ def main():
     os.makedirs(os.path.join(DIST, 'icons'), exist_ok=True)
     for name in BRAND_FILES:
         shutil.copyfile(os.path.join(BRAND, name), os.path.join(DIST, 'icons', name))
-    shutil.copyfile(os.path.join(BRAND, 'manifest.journal.webmanifest'),
-                    os.path.join(DIST, 'icons', 'site.webmanifest'))
+    shutil.copyfile(os.path.join(BRAND, 'manifest.journal.json'),
+                    os.path.join(DIST, 'icons', 'site.json'))
 
     open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8').write(page_index('ru'))
     open(os.path.join(DIST, 'map.html'), 'w', encoding='utf-8').write(page_map('ru'))

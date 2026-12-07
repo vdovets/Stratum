@@ -55,7 +55,7 @@ plugin_manager remove_bundle @stratum/pwa-brand
 `assets/` — сгенерированные файлы, руками не правятся:
 
 ```sh
-NODE_PATH=/tmp/iconbuild/node_modules node scripts/build-brand-icons.mjs
+bash scripts/build-brand-icons.sh
 ```
 Исходники — `infra/pwa/stratum-icon.svg` (полный) и `infra/pwa/stratum-mark.svg`
 (упрощённый знак для 16–32 px). Скрипт перезаписывает манифест, PNG и favicon.

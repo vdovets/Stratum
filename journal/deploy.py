@@ -10,7 +10,7 @@ PASS = os.environ['FTP_PASS']
 STALE = ('bot.html', 'resources.html', 'infra.html')
 DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dist')
 ALLOWED = ('.html', '.css', '.js', '.json', '.svg', '.xml', '.txt', '.png',
-           '.ico', '.webmanifest')  # .ico и .webmanifest — бренд-набор (favicon, манифест)
+           '.ico')  # .ico — favicon бренд-набора
 
 
 def ensure(ftp, path):

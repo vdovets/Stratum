@@ -316,7 +316,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/control` | `@stratum/control` → `link:/workspace/infra/dsh-control` | **установлен и активен**; слот `conversation.approval.detail` с `priority: -1` (PR #70), тест — `infra/dsh-control/test/slot-priority.test.mjs` |
 | `@stratum/approval-explain` | — | **не установлен**: первый вариант разбора подтверждений, остался в ветке `feat/approval-explain`; его функции вошли в `@stratum/control`. В профиль не возвращаем, чтобы не было двух регистраций одного слота |
 | `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен 0.3.0 (07.12): гонка «веб или Telegram» (`docs/approvals.md`) |
-| `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 06.12, иконка и имя «Стратум» на iPhone; 0.2.0 (07.12) — favicon во вкладке агента (`docs/brand.md`) |
+| `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), иконка и имя «Стратум» на iPhone; 0.2.0 с favicon вкладки — PR #160, ставится после выкладки (`docs/brand.md`) |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
 | `@stratum/question-telegram` | `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | установлен 0.1.0 (07.12): ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); сеть только на `tgbridge:8098/question` |
 
@@ -457,12 +457,13 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 `apple-mobile-web-app-title` и заменяет штатные `<link rel="icon">` светлой/тёмной
 темы на наш знак на отрисовке `index.html` через `tapIndex`.
 
-Где видно: `https://agents.offlinenet.io/manifest.webmanifest` (после включения —
-`Стратум`), иконка вкладки везде в интерфейсе агента, строка `@stratum/pwa-brand`
-в Plugins, иконка при «На экран Домой».
+После установки 0.2.0 видно: `https://agents.offlinenet.io/manifest.webmanifest`
+(`Стратум`), иконка вкладки во всём интерфейсе агента, строка `@stratum/pwa-brand`
+в Plugins, иконка при «На экран Домой». В профиле пока 0.1.0 — 0.2.0 в PR #160.
 
-Ассеты сгенерированы `scripts/build-brand-icons.mjs` из `infra/pwa/stratum-icon.svg`
-и `infra/pwa/stratum-mark.svg` (resvg в `/tmp`, в репозиторий не проводятся).
+Ассеты сгенерированы `scripts/build-brand-icons.sh` (обёртка над `.mjs`) из
+`infra/pwa/stratum-icon.svg` и `infra/pwa/stratum-mark.svg` (resvg в `/tmp`,
+в репозиторий не проводятся).
 Проверка: `cd infra/dsh-pwa && npm test` — 9 тестов; в CI — шаг «Тесты брендинга PWA».
 Подробно: `infra/dsh-pwa/README.md`, `infra/dsh-pwa/docs/DETAIL.md`, вход с телефона —
 `docs/pwa-ios.md`.

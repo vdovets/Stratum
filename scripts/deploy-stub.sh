@@ -35,21 +35,21 @@ ssh_run() {
 # Путь на хосте: /workspace в контейнере смонтирован как /srv/stratum/volume.
 HOST_ROOT="${ROOT/#\/workspace//srv/stratum/volume}"
 
-for f in docs/portal/stub.html infra/pwa/assets/favicon.svg infra/pwa/assets/manifest.stub.webmanifest; do
+for f in docs/portal/stub.html infra/pwa/assets/favicon.svg infra/pwa/assets/manifest.stub.json; do
   [ -f "$ROOT/$f" ] || { echo "нет файла: $f" >&2; exit 1; }
 done
 
 # Набор для заглушки: то же, что у портала, плюс обложка для карточки ссылки.
 FILES=(favicon.svg favicon.ico favicon-16.png favicon-32.png favicon-48.png
        apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png
-       mask-icon.svg og-image.png browserconfig.xml mstile-150x150.png)
+       mask-icon.svg og-image.png)
 for f in "${FILES[@]}"; do
   [ -f "$ICONS/$f" ] || { echo "нет иконки: infra/pwa/assets/$f" >&2; exit 1; }
 done
 
 echo "== заглушка: $HOST:/opt/stacks/stub/html (бэкап html.bak-$STAMP)"
 if [ "$DRY" = 1 ]; then
-  echo "   --dry-run: ничего не менять. Файлы: index.html + icons/{${FILES[*]},site.webmanifest}"
+  echo "   --dry-run: ничего не менять. Файлы: index.html + icons/{${FILES[*]},site.json}"
   exit 0
 fi
 
@@ -58,12 +58,12 @@ ssh_run "sudo cp -a /opt/stacks/stub/html /opt/stacks/stub/html.bak-$STAMP && \
   sudo mkdir -p /opt/stacks/stub/html/icons && \
   cd '$HOST_ROOT/infra/pwa/assets' && \
   sudo install -m 644 ${FILES[*]} /opt/stacks/stub/html/icons/ && \
-  sudo install -m 644 manifest.stub.webmanifest /opt/stacks/stub/html/icons/site.webmanifest && \
+  sudo install -m 644 manifest.stub.json /opt/stacks/stub/html/icons/site.json && \
   ls -dt /opt/stacks/stub/html.bak-* | tail -n +4 | xargs -r sudo rm -rf && \
   echo -n '   файлов в icons: ' && ls /opt/stacks/stub/html/icons | wc -l"
 
 echo "== проверка"
-for url in https://stratum.is/ https://stratum.is/icons/favicon.svg https://stratum.is/icons/site.webmanifest; do
+for url in https://stratum.is/ https://stratum.is/icons/favicon.svg https://stratum.is/icons/site.json; do
   printf '   %s → %s\n' "$url" "$(curl -s -o /dev/null -w '%{http_code}' "$url")"
 done
 echo "   откат: sudo rm -rf /opt/stacks/stub/html && sudo cp -a /opt/stacks/stub/html.bak-$STAMP /opt/stacks/stub/html"

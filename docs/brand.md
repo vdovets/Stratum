@@ -11,13 +11,13 @@
 | `infra/pwa/stratum-icon.svg` | полный рисунок: скруглённый квадрат, звёзды, планета, кольцо. Основа иконок 48 px и крупнее |
 | `infra/pwa/stratum-mark.svg` | упрощённый знак: без звёзд и бликов, кольцо толще. Для 16–32 px — во вкладке мелкие детали превращаются в шум |
 | `scripts/build-brand-icons.mjs` | генератор: читает оба SVG и перезаписывает весь набор |
+| `scripts/build-brand-icons.sh` | обёртка: одна строка запуска, resvg ставит в `/tmp` сама |
 | `infra/pwa/assets/` | мастер-набор (в git): портал и журнал копируют его при сборке |
 
 Генерация (resvg ставится в `/tmp`, в репозиторий не попадает):
 
 ```sh
-mkdir -p /tmp/iconbuild && cd /tmp/iconbuild && npm i @resvg/resvg-js@2
-NODE_PATH=/tmp/iconbuild/node_modules node scripts/build-brand-icons.mjs
+bash scripts/build-brand-icons.sh
 ```
 
 Скрипт пишет три места:
@@ -31,14 +31,14 @@ NODE_PATH=/tmp/iconbuild/node_modules node scripts/build-brand-icons.mjs
 - `projects/crypto/btc-dashboard/public/icons/` — статика BTC-дашборда (в git,
   потому что image собирается из своего контекста и до `infra/` не дотягивается).
 
-## Где пиктограмма уже стоит
+## Где пиктограмма будет стоять (код в PR #160, выкладки ещё не было)
 
 | Где | Что видно | Чем сделано |
 |---|---|---|
 | `agents.offlinenet.io` — вкладка | знак вместо логотипа DSH на светлой и тёмной теме | плагин `@stratum/pwa-brand` 0.2.0: точные маршруты `/favicon.svg`, `/favicon.ico` + замена `<link rel="icon">` в `tapIndex` |
 | `agents.offlinenet.io` — PWA | иконка на домашнем экране, метка «Стратум» | тот же плагин: манифест, `apple-touch-icon`, maskable |
 | `core.offlinenet.io` — портал | favicon, apple-touch, манифест, карточка ссылки (`og:image`) | `docs/portal/build.py`: `shell()` + `install_icons()`; иконки печёт генератор |
-| `offlinenet.tech` — журнал | favicon, apple-touch, манифест; OG записей остаются своими | `journal/build.py` (голова страницы + копирование в `dist/icons`) |
+| `offlinenet.tech` — журнал | favicon, apple-touch, манифест; OG записей — своя текстовая карточка (иконка живёт в шапке сайта) | `journal/build.py` (голова страницы + копирование в `dist/icons`) |
 | `btc.offlinenet.io` — дашборд | favicon вместо оранжевой «₿» | `projects/crypto/btc-dashboard/public/index.html` + `public/icons/` |
 | `stratum.is` (+ `stratumuniverse.com`, `stratumworld.com`) — заглушка | favicon, apple-touch, карточка ссылки | `docs/portal/stub.html`, выкладка — `scripts/deploy-stub.sh` |
 
@@ -55,11 +55,15 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 Ожидается `200` и `image/svg+xml` / `image/x-icon` / `image/png`. В браузере —
 вкладка со знаком; на телефоне «На экран Домой» — иконка «Стратум».
 
-Манифест должен отдаваться с типом `application/manifest+json`:
-`curl -sI https://offlinenet.tech/icons/site.webmanifest | grep -i content-type`.
-Если хостинг журнала отдаёт `application/octet-stream`, иконки всё равно работают,
-но «на домашний экран» Android манифест не подхватит — тогда нужен `.htaccess`
-с `AddType application/manifest+json .webmanifest` (проверить после выкладки).
+Манифест сайтов называется `site.json` намеренно: в `mime.types` образа nginx:1.27
+(портал, заглушка) и на хостинге журнала нет типа для `.webmanifest` — файл ушёл бы
+как `application/octet-stream` и Android его проигнорировал. `application/json` по
+спеке Manifest принимается Chrome и Safari. Проверка:
+`curl -sI https://offlinenet.tech/icons/site.json | grep -i content-type` — ждём
+`application/json`.
+
+Порядок выкладки: сначала заглушка (она отдаёт `og-image.png` для карточек ссылок
+портала и BTC), потом портал и журнал, потом BTC и плагин DSH.
 
 ## Что ещё можно поставить (и как)
 
@@ -69,6 +73,8 @@ Telegram не даёт боту менять аватар через API — т�
 Порядок для `@stratumagent_bot`: открыть переписку с `@BotFather` → `/setuserpic` →
 выбрать бота → отправить `infra/pwa/assets/telegram-avatar-512.png`.
 Аватар канала `@stratum_ai` — там же, в настройках канала, тот же файл.
+Тестовый бот стенда `@stratum_test_bot` и группа «Полигон tgbridge» — тот же файл,
+чтобы весь контур выглядел одинаково.
 Файл уже с запасом под круглую обрезку (рисунок 74 % от квадрата).
 
 ### GitHub

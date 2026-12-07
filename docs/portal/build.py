@@ -64,8 +64,8 @@ def install_icons(out):
     os.makedirs(dst, exist_ok=True)
     for name in ICON_FILES:
         shutil.copyfile(os.path.join(ICONS, name), os.path.join(dst, name))
-    shutil.copyfile(os.path.join(ICONS, 'manifest.portal.webmanifest'),
-                    os.path.join(dst, 'site.webmanifest'))
+    shutil.copyfile(os.path.join(ICONS, 'manifest.portal.json'),
+                    os.path.join(dst, 'site.json'))
 
 
 def build_info():
@@ -311,7 +311,7 @@ def shell(title, subtitle, body, active):
 <link rel=icon type=image/svg+xml href="icons/favicon.svg">
 <link rel=apple-touch-icon href="icons/apple-touch-icon.png">
 <link rel=mask-icon href="icons/mask-icon.svg" color="#0d1631">
-<link rel=manifest href="icons/site.webmanifest">
+<link rel=manifest href="icons/site.json">
 <meta name=theme-color content="#0d1631">
 <meta name=msapplication-TileColor content="#0d1631">
 <meta name=msapplication-config content="icons/browserconfig.xml">

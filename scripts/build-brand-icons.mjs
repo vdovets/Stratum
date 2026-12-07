@@ -241,16 +241,16 @@ add(MASTER, 'og-image.png', renderPng(ogCard(1200, 630), 1200));
 add(MASTER, 'github-social-preview-1280x640.png', renderPng(ogCard(1280, 640), 1280));
 add(MASTER, 'github-avatar-512.png', renderPng(flat(fullSvg, 0.82), 512));
 add(MASTER, 'telegram-avatar-512.png', renderPng(flat(fullSvg, 0.74), 512));
-add(MASTER, 'manifest.portal.webmanifest', siteManifest({
+add(MASTER, 'manifest.portal.json', siteManifest({
   name: 'Стратум · портал', short: 'Стратум', description: 'Внутренняя панель проекта Stratum',
 }));
-add(MASTER, 'manifest.journal.webmanifest', siteManifest({
+add(MASTER, 'manifest.journal.json', siteManifest({
   name: 'Журнал Stratum', short: 'Stratum', description: 'Бортжурнал проекта Stratum',
 }));
-add(MASTER, 'manifest.btc.webmanifest', siteManifest({
+add(MASTER, 'manifest.btc.json', siteManifest({
   name: 'BTC · Stratum', short: 'BTC', description: 'Дашборд биткоина проекта Stratum',
 }));
-add(MASTER, 'manifest.stub.webmanifest', siteManifest({
+add(MASTER, 'manifest.stub.json', siteManifest({
   name: 'Stratum', short: 'Stratum', description: 'Stratum — инфраструктура и агенты',
 }));
 
@@ -266,11 +266,10 @@ add(PLUGIN, 'favicon.ico', outputs.get(path.join(MASTER, 'favicon.ico')));
 // ——— BTC-дашборд: статика в docker-контексте, поэтому копии в репозитории ———
 for (const file of ['favicon.svg', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png',
   'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
-  'icon-maskable-512.png', 'mask-icon.svg', 'og-image.png', 'browserconfig.xml',
-  'mstile-150x150.png']) {
+  'icon-maskable-512.png', 'mask-icon.svg']) {
   add(BTC, file, outputs.get(path.join(MASTER, file)));
 }
-add(BTC, 'site.webmanifest', outputs.get(path.join(MASTER, 'manifest.btc.webmanifest')));
+add(BTC, 'site.json', outputs.get(path.join(MASTER, 'manifest.btc.json')));
 
 for (const [file, content] of outputs) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
