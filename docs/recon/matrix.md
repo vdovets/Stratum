@@ -188,7 +188,7 @@ BT-07 — HTTP-приёмник `:8098`: 5 маршрутов, в сумму к�
 | DC-21 `prompts/portal-ui-sweep.md` | ✅ | порог P1/P2/P3, деление на две сессии |
 | DC-22 `triplex.md` | ✅ | утверждено 07.12; этапы 0–1 выложены |
 | DC-20 `skills.md` | ✅ | 8 скиллов: goal-plan, preflight, plugin-audit, recon, deploy-check, code-review, second-opinion, ui-review |
-| DC-25 `brand.md` | ⚠️ | 07.12: код в PR #160, выкладки не было; ручные шаги TG/GitHub — в документе |
+| DC-25 `brand.md` | ✅ | 07.12 выложено: заглушка, портал, журнал, BTC, DSH 0.2.0; ручные шаги TG/GitHub — в документе |
 | DC-30 `plan-and-goal.md` | ✅ | правило в `AGENTS.md`, скилл `goal-plan`, 4 задачи `new_once`, свод долгов вс 20:00, 2026-12-07 |
 
 ## Внешние сервисы

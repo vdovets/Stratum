@@ -31,7 +31,7 @@ bash scripts/build-brand-icons.sh
 - `projects/crypto/btc-dashboard/public/icons/` — статика BTC-дашборда (в git,
   потому что image собирается из своего контекста и до `infra/` не дотягивается).
 
-## Где пиктограмма будет стоять (код в PR #160, выкладки ещё не было)
+## Где пиктограмма стоит (выложено 2026-12-07)
 
 | Где | Что видно | Чем сделано |
 |---|---|---|
@@ -63,8 +63,23 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 `application/json`. Хостинг журнала (reg.ru) отдаёт из `/icons/` только картинки
 и 404 на `.ico`/`.json`, поэтому там `favicon.ico` и `site.json` лежат в корне сайта.
 
-Порядок выкладки: сначала заглушка (она отдаёт `og-image.png` для карточек ссылок
-портала и BTC), потом портал и журнал, потом BTC и плагин DSH.
+## Выложено 2026-12-07
+
+Порядок и результат (все проверки — живыми запросами):
+
+| Шаг | Чем | Проверено |
+|---|---|---|
+| Заглушка | `scripts/deploy-stub.sh` | `/icons/favicon.svg` 200 `image/svg+xml`, `site.json` 200 `application/json`, `og-image.png` 200; бэкап `html.bak-20261207-011446` |
+| Портал | `deploy-tgbridge.sh --portal-only` | в контейнере `portal`: 14 файлов в `/icons`, `favicon.svg` 200, `site.json` `application/json`; бэкап `html.bak-*` |
+| Журнал | `journal-deploy.sh` | `/favicon.ico` 200, `/site.json` 200 `application/json`, `/icons/*` 200; старые копии в `/icons` удалены |
+| BTC | пересборка `stratum/btc-dashboard:0.2.1` + `compose up --no-deps` | внутри контейнера `/icons/favicon.svg` и `/icons/site.json` 200; прежний образ — тег `0.2.1-bak-20261207` |
+| DSH | `plugin_manager`: remove + install 0.2.0 | `/favicon.svg` 1530 Б `image/svg+xml`, `/favicon.ico` 6252 Б, манифест «Стратум»; вкладку смотрит владелец в браузере |
+
+Откат по шагам: заглушка и портал — каталог из `html.bak-<штамп>`; журнал — предыдущая
+выкладка в git + `journal-deploy.sh`; BTC — `docker tag stratum/btc-dashboard:0.2.1-bak-20261207 stratum/btc-dashboard:0.2.1`
+и повторный `compose up`; DSH — `plugin_manager remove_bundle @stratum/pwa-brand`.
+
+Осталось владельцу: аватары Telegram и GitHub (ниже).
 
 ## Что ещё можно поставить (и как)
 

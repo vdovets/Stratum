@@ -476,9 +476,10 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 `apple-mobile-web-app-title` и заменяет штатные `<link rel="icon">` светлой/тёмной
 темы на наш знак на отрисовке `index.html` через `tapIndex`.
 
-После установки 0.2.0 видно: `https://agents.offlinenet.io/manifest.webmanifest`
-(`Стратум`), иконка вкладки во всём интерфейсе агента, строка `@stratum/pwa-brand`
-в Plugins, иконка при «На экран Домой». В профиле пока 0.1.0 — 0.2.0 в PR #160.
+0.2.0 установлен 07.12: `https://agents.offlinenet.io/manifest.webmanifest`
+(`Стратум`), иконка вкладки во всём интерфейсе агента (`/favicon.svg` и
+`/favicon.ico` отдаются плагином), строка `@stratum/pwa-brand` в Plugins,
+иконка при «На экран Домой».
 
 Ассеты сгенерированы `scripts/build-brand-icons.sh` (обёртка над `.mjs`) из
 `infra/pwa/stratum-icon.svg` и `infra/pwa/stratum-mark.svg` (resvg в `/tmp`,

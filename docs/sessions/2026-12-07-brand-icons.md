@@ -70,14 +70,29 @@ PWA, карточки ссылок в Telegram, GitHub, заглушка `stratu
 Сверх того: генератор получил обёртку `scripts/build-brand-icons.sh` (одна строка
 запуска по правилу терминала), ручные команды из README портала убраны.
 
-## Не сделано (ждёт владельца или «да» на деплой)
+## Выложено 2026-12-07 (по порядку, с проверками)
 
-- Выкладка: портал (`deploy-tgbridge.sh --portal-only`), журнал (`journal-deploy.sh`),
-  заглушка (`deploy-stub.sh`), BTC (пересборка образа в Portainer), плагин
-  (`plugin_manager` установка 0.2.0). Всё — после «да».
-- Аватары Telegram (`@stratumagent_bot`, `@stratum_ai`) — только BotFather/настройки
-  канала, руками владельца.
-- GitHub: аватар организации и соц-превью репозитория — файлы готовы, загрузка ручная.
+Перед выкладкой нашлись два дефекта, оба починены отдельными PR:
+
+1. **Заглушка ссылалась на `icons/site.webmanifest`,** которого не было (манифесты
+   переименованы в `site.json`) — PR #176, после него перевыложена.
+2. **Журнал на reg.ru не отдаёт не-картинки из `/icons/`:** живые запросы вернули 404
+   на `.ico`, `.json`, `.txt`, пока png/svg — 200. `favicon.ico` и `site.json`
+   переехали в корень сайта — PR #178; старые копии `deploy.py` удаляет.
+
+| Шаг | Проверено |
+|---|---|
+| Заглушка `deploy-stub.sh` | `stratum.is/icons/favicon.svg` 200 svg, `site.json` 200 json, `og-image.png` 200; бэкап `html.bak-20261207-011446` |
+| Портал `deploy-tgbridge.sh --portal-only` | в контейнере `portal` 14 файлов `/icons`, `favicon.svg` 200, `site.json` `application/json`; бэкап `html.bak-*` |
+| Журнал `journal-deploy.sh` | `offlinenet.tech/favicon.ico` 200, `/site.json` 200 json, `/icons/*` 200 |
+| BTC | образ `0.2.1` пересобран (бэкап-тег `0.2.1-bak-20261207`), `compose up --no-deps`; внутри контейнера `favicon.svg` и `site.json` 200; db/collector не тронуты |
+| DSH 0.2.0 | `plugin_manager` remove + install; `/favicon.svg` 1530 Б svg, `/favicon.ico` 6252 Б, манифест «Стратум» |
+
+## Осталось владельцу
+
+- Аватары Telegram (`@stratumagent_bot`, `@stratum_ai`, тестовый `@stratum_test_bot`) —
+  BotFather/настройки канала, файл `infra/pwa/assets/telegram-avatar-512.png`.
+- GitHub: аватар и соц-превью — файлы готовы, загрузка ручная (`docs/brand.md`).
 - Uptime Kuma: иконка страницы статуса; Portainer: «Custom logo», если есть в CE.
 
 ## Откат

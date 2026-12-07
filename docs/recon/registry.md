@@ -173,7 +173,7 @@
 | DC-20 | `skills.md` | скиллы проекта (`.agents/skills`) | ✅ 8 скиллов (goal-plan, preflight, plugin-audit, recon, deploy-check, code-review, second-opinion, ui-review), провайдер `skill-filesystem` включён 06.12 |
 | DC-23 | `stratum-mcp.md` | read-only MCP-мост: сервер, бандл, модули, second-opinion | ✅ развёрнут 2026-12-07, стек 15 |
 | DC-24 | `share-sheet-ios.md` | iPhone: Share Sheet и штатное «копировать ссылку» → `/inbox` | ✅ 2026-12-07 |
-| DC-25 | `brand.md` | бренд: пиктограмма, favicon/PWA, где стоит и что осталось | ⚠️ 07.12: код в PR #160, выкладки ещё не было |
+| DC-25 | `brand.md` | бренд: пиктограмма, favicon/PWA, где стоит и что осталось | ✅ выложено 2026-12-07: вкладки портала, журнала, BTC, заглушки, DSH |
 | DC-26 | `branch-guard.md` | проверка ветки: версия выше `main` и не занята, T-ID, числа, свежесть базы | ✅ 2026-12-07: скрипт + preflight `3e` + CI-job `versions` |
 | DC-27 | `prompts/branch-version-guard.md` | промт сессии защиты версий и ID | ✅ выполнен 07.12, результат — DC-26 |
 | DC-28 | `reports/2026-12-07-parallel-sessions-picture.md` | полная картина параллельных сессий 3–4: аудит, инциденты, PR, деревья | ✅ 2026-12-07: 10 классов поломок, причины, ответ на «так ли понимаю» |
