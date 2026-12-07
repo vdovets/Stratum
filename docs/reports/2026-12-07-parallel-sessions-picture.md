@@ -3,10 +3,10 @@
 Дата: 2026-12-07. Источники: `docs/incidents.md`, ежедневный аудит
 `scripts/github-audit.mjs` (прогон 07.12 23:05), ruleset `main` через API,
 19 влитых и 3 открытых PR, `git worktree list`, `docs/sessions/active.md`,
-истории 07.12 ([topics-dashboard](history/topics-dashboard-1.14-2026-12-07.md),
-[triplex](history/triplex-3-4-2026-12-07.md),
-[perplexity-mcp-2](history/2026-12-07-perplexity-mcp-2.md)).
-ТЗ на доработку — [prompts/parallel-sessions-hardening.md](prompts/parallel-sessions-hardening.md).
+истории 07.12 ([topics-dashboard](../history/topics-dashboard-1.14-2026-12-07.md),
+[triplex](../history/triplex-3-4-2026-12-07.md),
+[perplexity-mcp-2](../history/2026-12-07-perplexity-mcp-2.md)).
+ТЗ на доработку — [prompts/parallel-sessions-hardening.md](../prompts/parallel-sessions-hardening.md).
 
 ## Коротко
 
@@ -36,23 +36,23 @@
    объясняет давний урок триплекса: при `mergeable_state=behind` мерж отвечает
    `405 required status checks are expected`, и лечить надо не CI, а базу.
 2. **Дешёвые проверки.** `preflight` (ветка/дерево/прод) и новый
-   [branch-guard](branch-guard.md): версия выше `main` и не занята, T-ID выше
+   [branch-guard](../branch-guard.md): версия выше `main` и не занята, T-ID выше
    максимума, `BOT_COMMANDS` = реестр = матрица = доки, свежесть базы.
    He ловит это в начале сессии и в CI-job `versions`.
 3. **Ежедневный аудит GitHub** (09:30): 9 правил, отчёт в Telegram, алерт при
    ошибке; weekly-кросс-тест сверяет контур.
-4. **Правила сессий** в `AGENTS.md` и [parallel-sessions.md](parallel-sessions.md):
+4. **Правила сессий** в `AGENTS.md` и [parallel-sessions.md](../parallel-sessions.md):
    одна тема — одна сессия, дерево на задачу, PR сразу, уборка после мержа.
 
 ## Что ломалось на самом деле (07.12 и раньше)
 
 | # | Случай | След | Механизма не было |
 |---|---|---|---|
-| 1 | **Версия дважды.** Ветка 1.12.0 от `main` 1.11.0, пока шла — в `main` 1.12.0 и 1.13.0 | PR перебазирован дважды, версия 1.12.0 → 1.14.0 ([topics](history/topics-dashboard-1.14-2026-12-07.md)) | Числа выдавались «на глаз»; теперь ловит guard, но **аллокации всё ещё нет** |
+| 1 | **Версия дважды.** Ветка 1.12.0 от `main` 1.11.0, пока шла — в `main` 1.12.0 и 1.13.0 | PR перебазирован дважды, версия 1.12.0 → 1.14.0 ([topics](../history/topics-dashboard-1.14-2026-12-07.md)) | Числа выдавались «на глаз»; теперь ловит guard, но **аллокации всё ещё нет** |
 | 2 | **Занятые T-ID.** Задание просило T-130…T-135, триплекс занял T-128…T-143 | План переименован в T-160…T-165 уже после PR | То же: guard ловит, но не предлагает свободный диапазон до старта |
 | 3 | **Ручные числа.** Команды 56→57→58, тесты 357→361→402 в трёх местах | Числа сводили вручную | Новый guard считает из кода |
-| 4 | **Мерж с красным `links`.** PR #170 влился авто-мержем с 5 мёртвыми ссылками | Починено отдельным #171 | `links` не в required checks (и `build`, `versions` — тоже) |
-| 5 | **Стековые PR после squash.** Второй PR содержит коммиты первого в другой форме | `git rebase --onto`, а не `merge` ([triplex](history/triplex-3-4-2026-12-07.md)) | Правило есть, автоматики нет |
+| 4 | **Мерж с красным `links`.** PR #170 влился авто-мержем с 5 мёртвыми ссылками; 07.12 **повторилось на #183** (этот документ — 9 мёртвых ссылок, `links` не обязателен) | Починено отдельными #171 и #184 | `links` не в required checks (и `build`, `versions` — тоже). Урок: `links-check` проверяет только файлы из `git ls-files` — гонять после `git add` |
+| 5 | **Стековые PR после squash.** Второй PR содержит коммиты первого в другой форме | `git rebase --onto`, а не `merge` ([triplex](../history/triplex-3-4-2026-12-07.md)) | Правило есть, автоматики нет |
 | 6 | **Чужие локальные коммиты стёрты** `reset --hard` (05.12) | Восстановление из reflog вручную | Правило в `AGENTS.md`; в общем дереве всё ещё можно |
 | 7 | **Почти-грязь в `/workspace`.** Бренд-сессия нашла в сборке незакоммиченную копию уже влитого диффа | `pull --ff-only`, содержимое не потеряно | Нет автоуборки и предупреждения «этот файл уже в `main`» |
 | 8 | **Конфликты общих документов.** `active.md`, `registry.md`, `matrix.md`, `telegram-bridge.md` правят все | Сегодня моя сессия дважды решала конфликты `active.md`/`registry.md` при rebase | «Один файл — один хозяин» не работает для общих реестров |
@@ -106,6 +106,6 @@
 
 ## Что дальше
 
-Пошаговое ТЗ — [prompts/parallel-sessions-hardening.md](prompts/parallel-sessions-hardening.md):
+Пошаговое ТЗ — [prompts/parallel-sessions-hardening.md](../prompts/parallel-sessions-hardening.md):
 P0 — владельцу (3 строки в ruleset), P1 — агентам (аллокация, обновление PR,
 уборка, генерация `active.md`, правило комментариев), P2 — портал и аудит.
