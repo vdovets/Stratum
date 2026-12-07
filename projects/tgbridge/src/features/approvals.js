@@ -1,8 +1,8 @@
 /**
  * @file src/features/approvals.js
  * @role Подтверждения DSH в Telegram, тема «Алерты» и HTTP-приёмник алертов, подтверждений и вопросов.
- * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, health
- * @uses telegram, store, bindings, client, config, runtime, questions
+ * @exports ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health
+ * @uses telegram, store, bindings, client, config, runtime, questions, notifications
  * @invariants Нет активной темы — подтверждение и вопрос отвечают unavailable, решает веб.
  */
 const http = require('http');
@@ -15,27 +15,9 @@ const { counters, queue: botQueue } = require('../runtime');
 const metrics = require('./metrics');
 const { version } = require('../../package.json');
 const questions = require('./questions');
-
-async function ensureAlertsTopic() {
-  if (state.alertsThread) return state.alertsThread;
-  if (!GROUP_ID) return null;
-  const r = await tg('createForumTopic', { chat_id: GROUP_ID, name: 'Алерты' });
-  if (r.ok) {
-    state.alertsThread = r.result.message_thread_id;
-    save();
-    await tg('sendMessage', { chat_id: GROUP_ID, message_thread_id: state.alertsThread,
-      text: 'Сюда падают алерты мониторинга.' });
-    return state.alertsThread;
-  }
-  console.error('alerts topic:', r.description);
-  return null;
-}
-
-async function postAlert(text) {
-  const threadId = await ensureAlertsTopic();
-  if (!threadId) return;
-  await send(GROUP_ID, threadId, '🔔 ' + String(text).trim());
-}
+const notifications = require('./notifications');
+// Тема «Алерты» живёт в своём модуле: её же зовут уведомления, а цикла быть не должно.
+const { ensureAlertsTopic, postAlert } = require('./alerts');
 
 // Подтверждения DSH, пересланные плагином в бот.
 const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId, msgId }
@@ -129,12 +111,17 @@ function health() {
     approvals: { open: pendingApprovals.size },
     // Вопросы агента, которые ждут ответа в темах: видно, что бот не «завис».
     questions: questions.questionStats(),
+    // Уведомления шины (этап 4): доставлено, пропущено дублей, ошибок доставки.
+    notifications: notifications.stats(),
   };
 }
 
-function startAlertServer() {
-  const server = http.createServer((req, res) => {
-    if (req.method === 'GET' && req.url.startsWith('/health')) {
+/**
+ * Маршрутизация приёмника :8098. Вынесена из сервера, чтобы маршруты
+ * проверялись тестом без открытия порта.
+ */
+function routeRequest(req, res) {
+  if (req.method === 'GET' && req.url.startsWith('/health')) {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(health()));
       return;
@@ -143,6 +130,17 @@ function startAlertServer() {
       // Вопрос ask_user_question от плагина @stratum/question-telegram: соединение
       // висит, пока человек не ответит в теме (или пока не ответит веб).
       questions.handleQuestionRequest(req, res);
+      return;
+    }
+    if (req.method === 'POST' && req.url.startsWith('/notify')) {
+      // Системное уведомление от плагина или скрипта (этап 4): соединение не висит.
+      notifications.handleNotifyRequest(req, res).catch((e) => {
+        console.error('notify route:', e.message);
+        if (!res.writableEnded) {
+          res.writeHead(500, { 'content-type': 'application/json' });
+          res.end('{"ok":false}');
+        }
+      });
       return;
     }
     if (req.method === 'POST' && req.url.startsWith('/approval')) {
@@ -176,8 +174,11 @@ function startAlertServer() {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end('{"ok":true}');
     });
-  });
+}
+
+function startAlertServer() {
+  const server = http.createServer((req, res) => routeRequest(req, res));
   server.listen(8098, '0.0.0.0', () => console.log('alerts endpoint on :8098'));
 }
 
-module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, health };
+module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health };

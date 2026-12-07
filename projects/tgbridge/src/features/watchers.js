@@ -98,6 +98,10 @@ function createWatchers(options = {}) {
     if (!GROUP_ID) return Promise.resolve({ ok: true });
     return sendImpl(GROUP_ID, 0, text, false);
   });
+  // Уведомления (этап 4): инжектируется, чтобы тест видел тексты без Telegram.
+  const notifyEventImpl = options.notifyEvent
+    || ((input) => require('./notifications').notifyEvent(input));
+
 
   const watchers = new Map();
   // Сессии, в которых сейчас идёт ход из Telegram: их ответы уже отправляет tasks.js,
@@ -371,6 +375,20 @@ function createWatchers(options = {}) {
     if (modelSilence.size > 500) modelSilence.delete(modelSilence.keys().next().value);
   }
 
+  /** Конец веб-хода: класс А — ошибка/отмена, класс Б — завершение с превью (этап 4). */
+  async function announceTurnEnd(st, ev, turn) {
+    try {
+      await notifyEventImpl({ sessionId: st.sessionId, ev, turn });
+    } catch (e) { log.error('notice turn:', e.message); }
+  }
+
+  /** Фоновое задание (завершилось вне хода) — строка в тему сессии (этап 4). */
+  async function announceBackgroundJob(st, ev) {
+    try {
+      await notifyEventImpl({ sessionId: st.sessionId, ev, turn: null });
+    } catch (e) { log.error('notice job:', e.message); }
+  }
+
   function handleFrame(st, api, frame) {
     if (!frame || typeof frame !== 'object') return;
     if (frame.type === 'snapshot') {
@@ -392,16 +410,39 @@ function createWatchers(options = {}) {
     if (st.lastSeq === null) { st.lastSeq = seq; return; }
     if (seq <= st.lastSeq) return;
     st.lastSeq = seq;
-    if (ev.type === 'turn/end') { st.suppressAssistant = false; void flushPresent(st); return; }
+    if (ev.type === 'turn/start') { st.turn = { startedAt: Number(ev.time) || now(), steps: 0, lastAssistant: '' }; return; }
+    if (ev.type === 'turn/end') {
+      const turn = st.turn || null;
+      const wasTelegramTurn = st.suppressAssistant;
+      st.turn = null;
+      st.suppressAssistant = false;
+      void flushPresent(st);
+      // Ход из Telegram уже отвечен в теме (tasks.js) — уведомление было бы повтором.
+      if (!wasTelegramTurn) void announceTurnEnd(st, ev, turn);
+      return;
+    }
     if (ev.type === 'user/message') { void mirror(st, ev, 'user'); void mirrorImages(st, ev, api); return; }
-    if (ev.type === 'assistant/message') { void mirror(st, ev, 'assistant'); return; }
+    if (ev.type === 'assistant/message') {
+      if (st.turn) {
+        const text = messageText(ev.data);
+        if (text) st.turn.lastAssistant = text.slice(-200);
+      }
+      void mirror(st, ev, 'assistant');
+      return;
+    }
     // План, модель, цель и режим плана — строкой в тему (этап 3 триплекса).
     if (ev.type === 'todo/write' && ev.data) { announcePlan(st, ev.data.todos); return; }
     if (ev.type === 'model/selection') { announceModel(st, ev.data); return; }
     if (ev.type === 'goal/change') { announceGoal(st, ev.data); return; }
     if (ev.type === 'plan/mode') { announcePlanMode(st, ev.data); return; }
 
-    if (ev.type === 'tool/call' && ev.data && ev.data.name === 'present') { collectPresent(st, ev.data); }
+    if (ev.type === 'tool/call' && ev.data) {
+      if (st.turn) st.turn.steps += 1;
+      if (ev.data.name === 'present') collectPresent(st, ev.data);
+      return;
+    }
+    // Фоновое задание завершилось вне хода: внутри хода агент сам отчитается (этап 4).
+    if (ev.type === 'job/settled' && !st.turn) { void announceBackgroundJob(st, ev); }
   }
 
   async function loop(st) {
@@ -471,6 +512,8 @@ function createWatchers(options = {}) {
       consecutiveErrors: 0,
       sendFailures: 0,
       suppressAssistant: telegramTurns.has(sessionId),
+      // Текущий ход (turn/start → turn/end): из него берётся отчёт «ход завершён».
+      turn: null,
       seen: new Set(),
       gapNotified: false,
       lastError: '',

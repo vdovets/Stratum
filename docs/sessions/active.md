@@ -6,7 +6,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Триплекс 3 — план/модель/цель, уведомления | `feat/tgbridge-plan-3` | `.worktrees/triplex-3` | PR по этапу 3 (открывается) | в работе: этап 3, дальше этап 4 | 2026-12-07 |
+| Триплекс 3 — план/модель/цель, уведомления | `feat/tgbridge-plan-3` + `feat/tgbridge-notify-4` | `.worktrees/triplex-3`, `.worktrees/triplex-4` | #155 (этап 3); PR этапа 4 открывается | ждут мержа владельца; деплой после «да» | 2026-12-07 |
 | Perplexity MCP — мост Stratum | `feat/stratum-mcp-7` | `.agents/worktrees/stratum-mcp-7` | #130 влит; деплой v0 | в работе: Kuma, бандл, коннектор | 2026-12-07 |
 
 ## Как заполнять
