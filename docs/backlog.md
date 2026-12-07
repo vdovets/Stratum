@@ -502,3 +502,10 @@
   Vikunja убрана (стек/host/volumes, ST-17/DM-17). Стенд `plane.offlinenet.io`
   ждёт A-записи и TLS; интеграция — новая сессия по промту
   `` `docs/prompts/plane-integration.md` `` (PR #231).
+
+## План и цель (2026-12-07)
+
+- **P3. Карточка цели обрезает текст.** `@deepseek-ai/dsh-client-ui-goal` рисует
+  objective одной строкой (`white-space: nowrap; text-overflow: ellipsis`), полный
+  текст виден только через карандаш-редактор и `/goal` в боте. Кандидат: подсказка
+  `title` или разворот по клику — клиентский плагин, отдельная тема с ревью.
