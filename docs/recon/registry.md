@@ -170,7 +170,7 @@
 | DC-19 | `push.md` | уведомления агента на телефон (push) | ✅ включён 06.12, `@stratum/push` 0.1.0 |
 | DC-21 | `prompts/portal-ui-sweep.md` | промт сплошного среза портала | ✅ порог P1/P2/P3, две сессии, формат находок |
 | DC-22 | `triplex.md` | ТЗ триплекса: веб, PWA, Telegram — карта синхронизации, требования, этапы | ✅ утверждено 07.12; этапы 0–1 выложены |
-| DC-20 | `skills.md` | скиллы проекта (`.agents/skills`) | ✅ 6 скиллов, провайдер `skill-filesystem` включён 06.12 |
+| DC-20 | `skills.md` | скиллы проекта (`.agents/skills`) | ✅ 8 скиллов (goal-plan, preflight, plugin-audit, recon, deploy-check, code-review, second-opinion, ui-review), провайдер `skill-filesystem` включён 06.12 |
 | DC-23 | `stratum-mcp.md` | read-only MCP-мост: сервер, бандл, модули, second-opinion | ✅ развёрнут 2026-12-07, стек 15 |
 | DC-24 | `share-sheet-ios.md` | iPhone: Share Sheet и штатное «копировать ссылку» → `/inbox` | ✅ 2026-12-07 |
 | DC-25 | `brand.md` | бренд: пиктограмма, favicon/PWA, где стоит и что осталось | ⚠️ 07.12: код в PR #160, выкладки ещё не было |
@@ -178,6 +178,7 @@
 | DC-27 | `prompts/branch-version-guard.md` | промт сессии защиты версий и ID | ✅ выполнен 07.12, результат — DC-26 |
 | DC-28 | `reports/2026-12-07-parallel-sessions-picture.md` | полная картина параллельных сессий 3–4: аудит, инциденты, PR, деревья | ✅ 2026-12-07: 10 классов поломок, причины, ответ на «так ли понимаю» |
 | DC-29 | `prompts/parallel-sessions-hardening.md` | ТЗ: аллокация чисел, порядок мержа, уборка, один писатель `active.md` | ✅ 2026-12-07: P0 владельцу + P1/P2 сессиям |
+| DC-30 | `plan-and-goal.md` | цель и план сессии, «простыми словами», регламентные сессии и очередь долгов | ✅ 2026-12-07: правило в `AGENTS.md`, скилл `goal-plan`, 4 задачи на `new_once`, свод долгов вс 20:00 |
 
 ## Внешние сервисы
 
