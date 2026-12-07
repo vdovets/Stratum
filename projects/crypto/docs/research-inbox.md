@@ -135,3 +135,19 @@ Comet — как умный помощник в браузере: ты откр�
 - `raw_text` из экспорта отсутствует в заметке (тест-страж).
 - Ссылка из Telegram (`/inbox <url>`) — после слайса 2; публичный текст/субтитры,
   честный отказ, если их нет.
+
+### Сделано 2026-12-07: слайс 1 (разбор экспорта)
+
+`scripts/inbox-note.mjs` — экспорт Comet → JSON-заметка без бота:
+
+```bash
+node scripts/inbox-note.mjs --file inbox/<экспорт>.md [--out projects/crypto/data/research/<id>.json]
+```
+
+- Поля: `id`, `created_at`, `title`, `source_url` (внешняя ссылка из сносок),
+  `perplexity_url`, `summary` (до 1500 символов), `claims[]` (пункты с жирным началом),
+  `tags[]`, `summary_source: perplexity`, `verified: false`, `verified_by`, `imported_from`.
+- `raw_text` из экспорта **не сохраняется** — ключа нет в заметке, это проверяет тест.
+- Секреты в тексте вычищаются тем же санитайзером, что в `second-opinion`.
+- Хранилище v0 — `projects/crypto/data/research/` (в git не попадает: `projects/crypto/.gitignore`).
+- Тесты: `node --test scripts/inbox-note.test.mjs` — 5 проверок.
