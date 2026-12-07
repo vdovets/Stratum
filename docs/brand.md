@@ -55,6 +55,12 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 Ожидается `200` и `image/svg+xml` / `image/x-icon` / `image/png`. В браузере —
 вкладка со знаком; на телефоне «На экран Домой» — иконка «Стратум».
 
+Манифест должен отдаваться с типом `application/manifest+json`:
+`curl -sI https://offlinenet.tech/icons/site.webmanifest | grep -i content-type`.
+Если хостинг журнала отдаёт `application/octet-stream`, иконки всё равно работают,
+но «на домашний экран» Android манифест не подхватит — тогда нужен `.htaccess`
+с `AddType application/manifest+json .webmanifest` (проверить после выкладки).
+
 ## Что ещё можно поставить (и как)
 
 ### Telegram

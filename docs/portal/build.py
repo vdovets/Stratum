@@ -319,7 +319,7 @@ def shell(title, subtitle, body, active):
 <meta property=og:type content=website>
 <meta property=og:title content="{html.escape(title)} — Stratum">
 <meta property=og:description content="{html.escape(subtitle)}">
-<meta property=og:image content="https://core.offlinenet.io/icons/og-image.png">
+<meta property=og:image content="https://stratum.is/icons/og-image.png">
 <meta name=twitter:card content=summary_large_image>
 </head>
 <body><div class=wrap><div class=shell>
