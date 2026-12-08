@@ -97,6 +97,15 @@ while IFS= read -r wt; do
   say "   $wt — $wb (изменений $wn, $wm)"
 done < <(git worktree list --porcelain | awk '/^worktree /{print $2}')
 
+# 3c-2. Кандидаты на уборку — только предупреждение; удаляет scripts/worktree-gc.mjs --apply.
+if [ -f "$ROOT/scripts/worktree-gc.mjs" ] && command -v node >/dev/null 2>&1; then
+  GC_LIST="$(node "$ROOT/scripts/worktree-gc.mjs" --list --no-fetch --no-network 2>/dev/null || true)"
+  if [ -n "$GC_LIST" ]; then
+    say "   ⚠ можно убрать (scripts/worktree-gc.mjs --apply):"
+    printf '%s\n' "$GC_LIST" | sed 's/^/     /'
+  fi
+fi
+
 # 3d. Возраст ветки: подсказка, не ошибка. Цель — сутки, порог 48 ч.
 if [ "$ROOT" != "$MAIN_TREE" ]; then
   TS="$(git log -1 --format=%ct HEAD 2>/dev/null || echo 0)"
