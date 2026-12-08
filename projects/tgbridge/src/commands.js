@@ -212,6 +212,36 @@ async function showTopics(chatId, threadId, view, options = {}) {
   return { ok: true, messageId };
 }
 
+/**
+ * Ответ на команду /topics: всегда новое сообщение — человек ждёт ответ в чате,
+ * а не молчаливую правку старого закреплённого меню. В General меню закрепляется:
+ * прежнее закреплённое открепляется, чтобы не копились пины.
+ * @param {{kind:string, text:string, keyboard:object}} view
+ */
+async function answerTopics(chatId, threadId, view, options = {}) {
+  const sent = await tg('sendMessage', {
+    chat_id: chatId, message_thread_id: threadId || undefined,
+    text: view.text, reply_markup: view.keyboard, disable_web_page_preview: true,
+  });
+  if (!sent.ok) {
+    console.error('topics: сообщение не отправлено:', sent.description);
+    return { ok: false, error: sent.description };
+  }
+  const messageId = sent.result && sent.result.message_id;
+  if (options.role === 'owner' && isGeneralChat(chatId, threadId) && view.kind === 'menu') {
+    const previous = state.topicsPin && Number(state.topicsPin.chatId) === Number(chatId)
+      ? Number(state.topicsPin.messageId) : 0;
+    // Сначала закрепляем новое. Если закрепить не вышло, старое меню остаётся
+    // закреплённым, а state.topicsPin не указывает на откреплённое сообщение.
+    const pinned = await pinTopicsMenu(chatId, messageId);
+    if (pinned && previous && previous !== messageId) {
+      const un = await tg('unpinChatMessage', { chat_id: chatId, message_id: previous });
+      if (!un.ok) console.error('topics: открепить прошлое меню:', un.description);
+    }
+  }
+  return { ok: true, messageId };
+}
+
 async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
   const name = String(cmd).replace(/^\//, '');
   if (role !== 'owner' && !VIEWER_COMMANDS.has(name)) {
@@ -224,12 +254,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
     const recs = topicsRecords(chatId);
     const parsed = topicsIndex.parseArg(arg);
     const view = parsed.kind === 'projects' ? topicsIndex.areasView(recs) : topicsViewFor(recs, parsed, chatId);
-    // Одно меню на General: повторный вызов правит закреплённое сообщение,
-    // а не плодит новые пины; удалённое — пересоздаст showTopics.
-    const pinned = state.topicsPin && Number(state.topicsPin.chatId) === Number(chatId)
-      ? Number(state.topicsPin.messageId) : 0;
-    const reuse = isGeneralChat(chatId, threadId) && view.kind === 'menu' ? pinned : 0;
-    return showTopics(chatId, threadId, view, { pin: role === 'owner', messageId: reuse });
+    return answerTopics(chatId, threadId, view, { role });
   }
   if (cmd === '/dashboard') {
     // Дашборд живёт в General (threadId 0): одно закреплённое сообщение на чат.
