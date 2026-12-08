@@ -2,7 +2,7 @@
 topic: Параллельные сессии 4 — портал, GH-10, измерения
 branch: feat/parallel-sessions-4
 worktree: .worktrees/parallel-sessions-4
-pr: —
+pr: '#265'
 status: в работе
 date: 2026-12-08
 ---
