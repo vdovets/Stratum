@@ -48,7 +48,7 @@ SESSIONS_DIR = os.path.join(REPO, 'docs', 'sessions')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.4.0'
+VERSION = '1.5.0'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -151,6 +151,10 @@ td, th { border-top:1px solid var(--line); padding:7px 8px; vertical-align:top; 
 th { font:10.5px/1.4 ui-monospace,Consolas,monospace; color:var(--muted);
   text-transform:uppercase; letter-spacing:1px; border-top:none; }
 td code { font:12.5px ui-monospace,Consolas,monospace; background:#f1efe9; padding:1px 4px; }
+/* Длинный URL в ячейке больше не раздвигает таблицу: на телефоне страница
+   уезжала в горизонтальный скролл (нашла ui-review страницы /mcp.html 08.12). */
+td { overflow-wrap:anywhere; }
+td code { overflow-wrap:anywhere; }
 h3 { font-size:13.5px; font-weight:normal; margin:24px 0 6px; }
 h4 { font-size:12px; font-weight:normal; margin:16px 0 4px; color:#4a4a4a; }
 .toc { border:1px solid var(--line); background:#fff; padding:14px 20px; margin:18px 0 28px; }
@@ -649,7 +653,7 @@ def page_crypto():
 def page_mcp():
     return page_md(MCP_DOC, 'Мост Stratum', 'MCP · данные проекта для Perplexity и агента', 'mcp.html',
                    'Как внешние ИИ-клиенты читают журнал сигналов и снимок рынка: адрес, два инструмента,'
-                   ' быстрые коды, границы и проверка. Источник — <code>docs/portal/mcp.md</code>.')
+                   ' быстрые коды, границы и проверка.')
 
 
 def page_journal():
