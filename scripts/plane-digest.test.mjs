@@ -1,0 +1,111 @@
+// Тест дайджеста: считает ли он «в работе / просрочено / сегодня» и «закрыто сегодня».
+//
+// Проверка через локальный заглушечный API и запуск скрипта как процесса: так тест
+// не зависит от живого Plane и ловит ошибки фильтров, дат и форматирования до того,
+// как дайджест уйдёт в тему в 08:00.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'plane-digest.mjs');
+
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow' }).format(new Date());
+const yesterday = new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 10);
+
+const states = [
+  { id: 's-backlog', name: 'Бэклог', group: 'backlog' },
+  { id: 's-work', name: 'В работе', group: 'started' },
+  { id: 's-wait', name: 'Ждёт меня', group: 'started' },
+  { id: 's-done', name: 'Готово', group: 'completed' },
+];
+
+const issues = [
+  { id: 'i1', sequence_id: 1, name: 'Сделать стенд', state_id: 's-work', priority: 'high', target_date: null, completed_at: null, assignees: [{ display_name: 'DSH Агент' }], project: 'p1' },
+  { id: 'i2', sequence_id: 2, name: 'Просроченная', state_id: 's-work', priority: 'none', target_date: yesterday, completed_at: null, assignees: [], project: 'p1' },
+  { id: 'i3', sequence_id: 3, name: 'Срок сегодня', state_id: 's-backlog', priority: 'none', target_date: today, completed_at: null, assignees: [], project: 'p1' },
+  { id: 'i4', sequence_id: 4, name: 'Закрыта сегодня', state_id: 's-done', priority: 'none', target_date: null, completed_at: `${today}T10:00:00Z`, assignees: [], project: 'p1' },
+  { id: 'i5', sequence_id: 5, name: 'Ждёт ответа', state_id: 's-wait', priority: 'none', target_date: null, completed_at: null, assignees: [], project: 'p1' },
+];
+
+function stub() {
+  return createServer((req, res) => {
+    const url = req.url || '';
+    const json = (payload) => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(payload));
+    };
+    if (url.includes('/projects/') && url.includes('/issues/')) return json({ results: issues, next_cursor: null });
+    if (url.includes('/projects/') && url.includes('/states/')) return json({ results: states, next_cursor: null });
+    if (url.includes('/projects/')) return json({ results: [{ id: 'p1', name: 'Наши дела', identifier: 'ND' }], next_cursor: null });
+    res.writeHead(404).end('{}');
+  });
+}
+
+function run(args, port) {
+  return new Promise((resolve) => {
+    execFile(process.execPath, [SCRIPT, ...args], {
+      env: {
+        ...process.env,
+        PLANE_BASE_URL: `http://127.0.0.1:${port}`,
+        PLANE_WORKSPACE_SLUG: 'test',
+        PLANE_API_KEY: 'plane_api_test',
+        PLANE_ENV_FILE: '/nonexistent',
+      },
+      timeout: 20000,
+    }, (error, stdout, stderr) => resolve({ code: error ? error.code || 1 : 0, stdout, stderr }));
+  });
+}
+
+test('утренний дайджест: в работе, просрочено, сегодня, ждёт меня', async () => {
+  const server = stub();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const { stdout } = await run(['--dry-run'], port);
+    assert.match(stdout, /Plane, утро · Наши дела/);
+    // Просроченная задача тоже «в работе» — это не ошибка: она и делается, и опаздывает.
+    assert.match(stdout, /В работе: 3 задачи/);
+    assert.match(stdout, /#1 Сделать стенд — DSH Агент/);
+    assert.match(stdout, /Просрочено: 1 задача/);
+    assert.match(stdout, /#2 Просроченная/);
+    assert.match(stdout, /Сегодня срок: #3/);
+    assert.match(stdout, /Ждёт меня: #5/);
+  } finally {
+    server.close();
+  }
+});
+
+test('вечерний дайджест: закрыто сегодня и остаток', async () => {
+  const server = stub();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const { stdout } = await run(['evening', '--dry-run'], port);
+    assert.match(stdout, /Plane, вечер · Наши дела/);
+    assert.match(stdout, /Закрыто сегодня: 1 задача/);
+    assert.match(stdout, /#4 Закрыта сегодня/);
+    assert.match(stdout, /Осталось открытых: 4 задачи/);
+  } finally {
+    server.close();
+  }
+});
+
+test('машинный формат: номера задач по группам', async () => {
+  const server = stub();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const { stdout } = await run(['--json'], port);
+    const data = JSON.parse(stdout);
+    assert.deepEqual(data.inWork, [1, 2, 5]);
+    assert.deepEqual(data.overdue, [2]);
+    assert.deepEqual(data.dueToday, [3]);
+    assert.deepEqual(data.closedToday, [4]);
+    assert.equal(data.open, 4);
+  } finally {
+    server.close();
+  }
+});

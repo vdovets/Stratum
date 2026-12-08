@@ -32,6 +32,8 @@ jobs:
         run: node --test infra/plane/hook/test/*.test.mjs
       - name: Тесты бандла Plane MCP (манифест, патч, токен вне конфига)
         run: node --test infra/dsh-plane-mcp/test/bundle.test.mjs
+      - name: Тесты дайджеста Plane (утро/вечер, группы статусов)
+        run: node --test scripts/plane-digest.test.mjs
       - name: Тесты нагрузочного теста моста (процентили, бюджет клиента, валидаторы тела)
         run: node --test scripts/mcp-loadtest.test.mjs
       - name: Тест отката установщика ротации (--remove не ставит таймер обратно)
