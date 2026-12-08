@@ -265,9 +265,18 @@
   `tools/list` 55×1,1 с — p50 7 мс, p95 23 мс; пачка 10×5 параллельно — p50 13 мс, p95 22 мс;
   65 подряд — `200×60` и `429×5` (`status: rate_limited` в аудите). Цифры, ограничения
   замера и команды — [stratum-mcp.md](stratum-mcp.md) §9.
-- [ ] **stratum-mcp: ротация токенов по расписанию (P2).** Инструменты есть
-  (`infra/stratum-mcp/scripts/tokens.mjs issue|revoke`, плейнтекст в `/opt/stacks/stratum-mcp/secrets/`);
-  расписание — таймер/календарь на хосте, это `infra/`. **«да» владельца 2026-12-08 — делать.**
+- [x] **stratum-mcp: ротация токенов по расписанию (P2) — сделана в коде 2026-12-08**
+  («да» владельца 2026-12-08), **таймер на хосте ждёт отдельного «да» на применение.**
+  Окно ротации: `tokens.mjs rotate <client>` ставит новый хеш и `prev`, старый токен работает
+  до `confirm`; сервис перечитывает `tokens.json` без перезапуска (`src/tokens-store.js`).
+  Расписание — `infra/stratum-mcp/rotate/` (таймер `stratum-token-rotation.timer`, ежедневно
+  04:20 CET, `rotation.json` = 90 дней), установка — `scripts/install-stratum-token-rotation.sh`
+  (`--apply` / `--remove`), политика и шаги владельца — [stratum-mcp-tokens.md](stratum-mcp-tokens.md),
+  реестр `TM-05`. Тесты — `cd infra/stratum-mcp && node --test`.
+- [ ] **stratum-mcp: push-монитор Kuma на ротацию (P3).** Сейчас факт ротации виден в
+  `data/rotation.log` и `journalctl -u stratum-token-rotation`, но не приходит уведомлением.
+  Кандидат: монитор «Ротация токенов stratum» (push) + `kuma_push` из скрипта ротации, как
+  в `stratum-backup.sh`. Новый объект — своя строка реестра и `docs/kuma-*.md`.
 - [ ] **stratum-mcp: бэкап аудита и research-заметок (P2).** Включить в политику restic
   `/opt/stacks/stratum-mcp/data/audit.jsonl` (без содержимого запросов) и
   `projects/crypto/data/research/` (JSON-заметки, gitignored); проверить восстановление, как в

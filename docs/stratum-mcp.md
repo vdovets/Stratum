@@ -72,13 +72,15 @@ DSH ──dsh-mcp-client──────────────────�
 
 - Инструменты модуля `btc`: `recent_signals({limit?})`, `market_snapshot({market?})` — только чтение.
 - Ответ: JSON по умолчанию; если клиент просит только `text/event-stream` — SSE.
-- Авторизация: `Bearer`, sha256-хеши клиентов в `tokens.json`, `timingSafeEqual`.
+- Авторизация: `Bearer`, sha256-хеши клиентов в `tokens.json`, `timingSafeEqual`; при ротации
+  у клиента бывает два хеша (`hash` и `prev`) — пока окно не закрыто `confirm`.
 - Лимит 60/мин на клиента, ответ ≤ 256 КБ, тело ≤ 64 КБ.
 - Аудит `/data/audit.jsonl`: `{ts, client, tool, args_hash, duration_ms, status}`.
 - Health `GET /healthz` → 200 без данных.
 
 Подробности, переменные и деплой — [infra/stratum-mcp/README.md](../infra/stratum-mcp/README.md).
 Факт выкладки и откат — [stratum-mcp-deploy-log.md](stratum-mcp-deploy-log.md).
+Токены: выдача, окно ротации, таймер `stratum-token-rotation.timer` — [stratum-mcp-tokens.md](stratum-mcp-tokens.md).
 
 ## 4. Проверки
 

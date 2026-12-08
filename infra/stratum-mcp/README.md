@@ -69,9 +69,15 @@ Perplexity и сценариях — [docs/stratum-mcp.md](../../docs/stratum-mc
 ```bash
 node infra/stratum-mcp/scripts/tokens.mjs issue perplexity --allow recent_signals
 node infra/stratum-mcp/scripts/tokens.mjs issue dsh --allow "*"
+node infra/stratum-mcp/scripts/tokens.mjs rotate dsh      # окно: новый токен + prev
+node infra/stratum-mcp/scripts/tokens.mjs confirm dsh     # окно закрыто, старый отозван
 node infra/stratum-mcp/scripts/tokens.mjs revoke perplexity
 node infra/stratum-mcp/scripts/tokens.mjs list
 ```
+
+Ротация по расписанию — `rotate/` (таймер `stratum-token-rotation.timer`),
+политика — [docs/stratum-mcp-tokens.md](../../docs/stratum-mcp-tokens.md). `tokens.json` перечитывается
+на лету: перезапуск после ротации не нужен.
 
 Плейнтекст появляется только в `secrets/<client>.token` (600) — его вставляют в
 коннектор/бандл и удаляют. В чат, git и логи токен не попадает.
