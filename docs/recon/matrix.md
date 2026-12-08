@@ -190,6 +190,7 @@ BT-07 — HTTP-приёмник `:8098`: 5 маршрутов, в сумму к�
 | DC-20 `skills.md` | ✅ | 8 скиллов: goal-plan, preflight, plugin-audit, recon, deploy-check, code-review, second-opinion, ui-review |
 | DC-25 `brand.md` | ✅ | 07.12 выложено: заглушка, портал, журнал, BTC, DSH 0.2.0; ручные шаги TG/GitHub — в документе |
 | DC-30 `plan-and-goal.md` | ✅ | правило в `AGENTS.md`, скилл `goal-plan`, 4 задачи `new_once`, свод долгов вс 20:00, 2026-12-07 |
+| DC-31 `alice-yandex360.md` | ✅ | 2026-12-08: тарифы 360 для бизнеса, лимиты «Задач», плагины, промты, сценарии; проверено MCP и справкой Яндекса |
 
 ## Внешние сервисы
 
