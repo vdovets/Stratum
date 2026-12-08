@@ -4,6 +4,55 @@
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
 
+## 2026-12-08 — 1.18.0: окно тегов (Telegram, портал, веб/PWA)
+
+- Когда: 2026-12-08 21:19 UTC (00:19 МСК 09.12), владелец дал «да» на план деплоя
+  в чате. Ветка `feat/tgbridge-tags-window-1`, коммит `3711d10`, PR #270.
+- Что: `/find`, страница тега `/tags <тег> [область|статус]` (группировка,
+  счётчики, сниппеты, пагинация), облако в General с кнопками, `GET /tags/export`
+  (read-only, без Bearer), портал `/tags.html` (тёмная и мобильная тема,
+  обновление раз в минуту), клиентский плагин `@stratum/tags` 0.1.0
+  (кнопка «🏷 Теги» в вебе/PWA через серверный прокси), имя в `/tag_access`.
+- Инфра:
+  - `infra/portal/nginx.conf` → `/opt/stacks/portal/nginx.conf` (маршрут
+    `/tags/export` в `tgbridge:8098`); контейнер `portal` пересоздан
+    (`docker compose up -d --force-recreate`), потому что `install` меняет inode
+    файла, а bind-mount продолжал смотреть на старый;
+  - `scripts/install-tags-token.sh` — копия токена тегов в
+    `/opt/stacks/dsh/secrets/tags-token` (600 root), в контейнере `dsh` файл есть;
+  - `plugin_manager install_bundle /workspace/.agents/worktrees/tgbridge-tags-window-1/infra/dsh-tags`
+    → `application: applied`; в профиле `link:` на path работы: после мержа
+    переустановить из `/workspace/infra/dsh-tags`.
+- Бэкапы:
+  - приложение: `/opt/stacks/tgbridge/app.bak-20261208-211829` (рабочий **1.17.0**);
+  - состояние и файлы тегов: `/opt/stacks/tgbridge/data.bak-20261208-211826`
+    (`state.json`, `tag-index.json`, `tag-events.json`);
+  - конфиг портала: `/opt/stacks/portal/nginx.conf.bak-20261208-211826`;
+  - страницы портала: `/opt/stacks/portal/html.bak-20261208-212150` и соседние.
+- Проверки после:
+  - `/health` моста → `version 1.18.0`, меню команд 67 шт;
+  - `/tags/health` с токеном изнутри контейнера → `ok`, индекс 104, аудит 1225;
+  - `GET /tags/export` без токена изнутри сети → 200, `/tags` без токена → 401;
+  - `/tags.html` внутри портала → 200; `/tags/export` через nginx портала → 200;
+  - снаружи `core.offlinenet.io/tags.html` и `/tags/export` → 401 (Nginx Access List),
+    `agents.offlinenet.io` → 401;
+  - плагин: `GET /api/stratum-tags/state` (с кукой владельца) → 200, `proxy.readOnly:false`,
+    битый POST → 400 `bad-target`; в `web.log` нет строк «Failed to load plugins».
+- Откат: вернуть `app.bak-20261208-211829` → Restart `tgbridge`; вернуть
+  `/opt/stacks/portal/nginx.conf.bak-20261208-211826` и пересоздать контейнер
+  `portal`; `plugin_manager remove_bundle @stratum/tags`. Данные (`data.bak-20261208-211826`)
+  нужны только при порче state; файлы тегов пересоздаются сами.
+- Что ещё: кнопка «🏷 Теги» появляется в вебе после перезагрузки страницы
+  владельцем (client-половина плагина); страницы тегов в Telegram проверяются
+  на живом чате (T-203…T-213).
+
+
+## 2026-12-08 — 1.18.0 (deploy script)
+
+- Автозапись: `scripts/deploy-tgbridge.sh`, 2026-12-08 21:19 UTC.
+- Коммит: `3711d10` (ветка `feat/tgbridge-tags-window-1`).
+- Проверки: `/health` → `{"ok":true,"version":"1.18.0","transport":"api","apiBase":"http://172.20.0.8:3080","uptimeSec":7,"active":0,"queued":0,"parallelLimit":2,"mirror":{"delivered":0,"failed":0,"lagAvgMs":0,"lagMaxMs":0},"reconnects":0,"wsDrops":0,"stale":43,"approvals":{"open":0},"questions":{"open":0,"topics":[]},"notifications":{"delivered":0,"skipped":0,"failed":0,"fromEvents":0,"fromRequest":0,"keys":0},"sync":{"topics":21,"lastSeq":{},"missing":["-1003959616343:0","-1003959616343:152","-1003959616343:198","-1003959616343:266","-1003959616343:354","-1003959616343:383","-1003959616343:385","-1003959616343:1085","-1003959616343:1250","-1003959616343:1640","-1003959616343:2795","-1003959616343:2910","-1003959616343:2929","-1003959616343:2980","-1003959616343:3026","-1003959616343:3041","-1003959616343:3061","-1003959616343:3075","-1003959616343:3710","-1003959616343:3917","-1003959616343:4020"]}}`.
+
 ## 2026-12-08 — 1.17.0: ядро тегов и повтор 429
 
 - Когда: 2026-12-08 23:20 МСК (20:20 UTC), владелец дал «да» на план деплоя

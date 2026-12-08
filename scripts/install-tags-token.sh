@@ -38,7 +38,8 @@ ssh_run() {
 }
 
 if [ "$CHECK" = 1 ]; then
-  ssh_run "test -s '$SRC' && echo 'у моста: есть' || echo 'у моста: нет'; test -s '$DST' && echo 'у dsh: есть' || echo 'у dsh: нет'"
+  # Каталог секретов DSH — 700 root, обычному пользователю его не прочитать: sudo.
+  ssh_run "test -s '$SRC' && echo 'у моста: есть' || echo 'у моста: нет'; sudo test -s '$DST' && echo 'у dsh: есть' || echo 'у dsh: нет'"
   exit 0
 fi
 

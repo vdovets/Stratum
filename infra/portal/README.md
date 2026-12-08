@@ -24,7 +24,13 @@
 ## Обновление (одна команда на каждый шаг)
 
 1. положить конфиг на хост: `sudo install -m 644 infra/portal/nginx.conf /opt/stacks/portal/nginx.conf`
-2. обновить стек: `node scripts/portainer-stack.mjs deploy portal infra/portal/docker-compose.yml`
+2. обновить стек: `node scripts/portainer-stack.mjs deploy portal infra/portal/docker-compose.yml`.
+   Если контейнер не пересоздался (Portainer обновляет только определения), применяем
+   конфиг вручную: `sudo install -m 644 infra/portal/nginx.conf /opt/stacks/portal/nginx.conf`
+   **и пересоздать контейнер** — `install` меняет inode файла, а bind-mount смотрит
+   на старый: `cd /opt/stacks/portal && sudo docker compose up -d --force-recreate`
+   (то же в Portainer: Recreate). `nginx -s reload` не поможет: внутри контейнера
+   старый файл. Так сделано 2026-12-08 при выкладке маршрута `/tags/export`.
 3. проверить: `curl -sI -H 'Host: core.offlinenet.io' http://<ip-контейнера>/index.html | grep -i cache-control`
 
 Проверка через NPM: `curl -sI https://core.offlinenet.io/` без логина отдаёт 401,

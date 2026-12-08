@@ -338,7 +338,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) с 08.12 (`docs/brand.md`) |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
 | `@stratum/question-telegram` | `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | установлен 0.1.0 (07.12): ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); сеть только на `tgbridge:8098/question` |
-| `@stratum/tags` | — (готов в `infra/dsh-tags`, ветка `feat/tgbridge-tags-window-1`) | **не установлен**: установка — шаг деплоя 1.18.0; слот `conversation.session.header.actions` с `id: stratum-tags`, плагин только проксирует данные моста, токен — на сервере (`docs/tags.md` §8) |
+| `@stratum/tags` | `@stratum/tags` → `link:/workspace/.agents/worktrees/tgbridge-tags-window-1/infra/dsh-tags` | установлен 0.1.0 (08.12), `application: applied`: слот `conversation.session.header.actions`, `id: stratum-tags`, `order: 30`; профиль ссылается на worktree — после мержа переустановить из `/workspace/infra/dsh-tags` (`docs/tags.md` §8) |
 
 Проверка профиля: `cat /root/.dsh/profiles/web/package.json` → `dependencies` и
 `dsh.profile.bundles`. Если в таблице выше и в профиле расхождение — правим таблицу,
@@ -685,9 +685,13 @@ Exemption не выдавал — это отдельное решение вл�
   читает. Запись идёт от имени владельца (в вебе ролей нет), поэтому в аудите
   `source: 'api'` без `by`; роли и `grant` действуют для пользователей Telegram.
   Значение токена не пишется ни в логи, ни в ответы.
-- **Установка (при деплое 1.18.0):** `bash scripts/install-tags-token.sh` (копия
-  секрета в `/opt/stacks/dsh/secrets/tags-token`, 600), затем
-  `plugin_manager install_bundle /workspace/infra/dsh-tags` → проверить:
-  кнопка **🏷 Теги** в шапке, Network без токена, `docs/audit/` без ошибок.
+- **Установлено 2026-12-08:** `bash scripts/install-tags-token.sh` (копия секрета в
+  `/opt/stacks/dsh/secrets/tags-token`, 600 — в контейнере файл есть), затем
+  `plugin_manager install_bundle <путь>/infra/dsh-tags` → `application: applied`.
+  Проверено: `GET /api/stratum-tags/state` с кукой владельца → 200,
+  `proxy.readOnly: false`, битый `POST` → 400 `bad-target`; токена в ответе нет.
+  Кнопка **🏷 Теги** появляется после перезагрузки страницы; после мержа PR
+  переустановить пакет из `/workspace/infra/dsh-tags`, чтобы профиль не смотрел
+  в рабочее дерево.
 - **Откат:** `plugin_manager remove_bundle @stratum/tags` и перезагрузка страницы;
   маршруты и кнопка исчезнут, магазин тегов и токен остаются нетронутыми.

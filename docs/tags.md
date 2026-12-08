@@ -1,6 +1,6 @@
 # Теги: модель, права, аудит, индекс и API
 
-Статус: **1.18.0 в ветке `feat/tgbridge-tags-window-1`, 2026-12-08** — задание 3
+Статус: **1.18.0 в проде с 2026-12-08 21:19 UTC** (ветка `feat/tgbridge-tags-window-1`, PR #270 ждёт мержа) — задание 3
 плана тем/тегов ([docs/prompts/tgbridge-topics-tags-plan.md](prompts/tgbridge-topics-tags-plan.md),
 [задание](prompts/tgbridge-3-tags-window.md)). Ядро — 1.17.0 в `main` и в проде.
 Код — `projects/tgbridge/src/features/` (`tags.js`, `tag-index.js`, `tags-api.js`,
