@@ -75,7 +75,7 @@
 | TM-02 | `btc-db-dump.timer` | 03:10, `pg_dump -Fc` | ✅ |
 | TM-03 | `geoip-update.timer` | 1-е число месяца | ✅ inventory + runbook |
 | TM-04 | `stratum-antivirus-reminder.timer` | ежедневно 09:00 CET (10:00 МСК), пинг Kuma id 20 | ✅ 06.12, `docs/kuma-antivirus.md` |
-| TM-05 | `stratum-token-rotation.timer` | ежедневно 04:20 CET (05:20 МСК), ротация токенов моста с окном | ⏳ установка ждёт «да» (08.12), `docs/stratum-mcp-tokens.md` |
+| TM-05 | `stratum-token-rotation.timer` | ежедневно 04:20 CET (05:20 МСК), ротация токенов моста с окном | ✅ 08.12: установлен, `enabled/active`, dry-run чистый; `docs/stratum-mcp-tokens.md` |
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ |
 
 ## Данные и тома
@@ -150,7 +150,7 @@
 | PR-32 | `/crypto.html` | BTC-проект | ✅ |
 | PR-33 | `/journal.html` | журнал offlinenet.tech | ✅ |
 | PR-34 | `/second-opinion.html` | второе мнение: сценарии и границы | ✅ выложено 2026-12-07, commit 6acee9f |
-| PR-35 | `/mcp.html` | мост Stratum: данные проекта по MCP для Perplexity и агента | ⏳ собрано 2026-12-08, выкладка после мержа |
+| PR-35 | `/mcp.html` | мост Stratum: данные проекта по MCP для Perplexity и агента | ✅ выложено 2026-12-08 23:38 МСК, портал 1.5.0 |
 
 ## Документы
 
