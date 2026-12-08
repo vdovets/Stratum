@@ -37,7 +37,13 @@ function parseEnv(text) {
 
 /** Настройка: файл секретов + переменные окружения. Ключ наружу не печатается. */
 export function planeConfig() {
-  const file = process.env.PLANE_ENV_FILE || join(mainRoot(), 'secrets', 'plane.env');
+  // Порядок: явный PLANE_ENV_FILE → /run/secrets/plane.env (как у MCP) → secrets/ дерева.
+  const candidates = [
+    process.env.PLANE_ENV_FILE,
+    '/run/secrets/plane.env',
+    join(mainRoot(), 'secrets', 'plane.env'),
+  ].filter(Boolean);
+  const file = candidates.find((p) => existsSync(p)) || candidates[candidates.length - 1];
   const fromFile = existsSync(file) ? parseEnv(readFileSync(file, 'utf8')) : {};
   const config = {
     baseUrl: (process.env.PLANE_BASE_URL || fromFile.PLANE_BASE_URL || '').replace(/\/+$/, ''),

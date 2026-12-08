@@ -54,8 +54,10 @@ Plane не умеет Telegram «из коробки» (в CE нет конне�
    (отдельный аккаунт «DSH Агент»: так в задачах видно исполнителя).
 3. **PAT** — Workspace settings → API tokens; токен кладётся в `secrets/plane.env`
    основного дерева (в git не попадает) через `scripts/ask-secret.sh`.
-4. **MCP** — `plane-mcp-server` с env `PLANE_API_KEY`, `PLANE_WORKSPACE_SLUG`,
-   `PLANE_BASE_URL=https://plane.offlinenet.io`. Проверка — запрос «покажи проект».
+4. **MCP** — бандл `infra/dsh-plane-mcp` (`plane-mcp-server`, 33 инструмента,
+   stdio через `uvx`, версия закреплена). Токен в конфиг не попадает: процесс
+   читает `/run/secrets/plane.env`. Установка — `plugin_manager install_bundle
+   /workspace/infra/dsh-plane-mcp`; проверка — запрос «покажи проект».
 5. **«Со слов»** — сообщение в тему → work item (название, описание, срок,
    чек-лист) → ответ ссылкой. Реализация: `scripts/plane-task.mjs create`.
 6. **Webhook** — Workspace settings → Webhooks: URL `http://plane-hook:8080/plane`,
@@ -112,9 +114,13 @@ node scripts/plane-task.mjs update «#12» --state «Готово»
 node scripts/plane-task.mjs comment «#12» --text «сделал, проверь»
 ```
 
-Настройка — `secrets/plane.env` (основное дерево, в git не попадает):
-`PLANE_BASE_URL`, `PLANE_WORKSPACE_SLUG`, `PLANE_API_KEY`. Переменные окружения
-с теми же именами главнее файла.
+Настройка — файл секрета `/run/secrets/plane.env` (на хосте —
+`/opt/stacks/dsh/secrets/plane.env`, 600, вне git): `PLANE_BASE_URL`,
+`PLANE_WORKSPACE_SLUG`, `PLANE_API_KEY`. Ставится двумя командами:
+`bash scripts/ask-secret.sh plane-pat --pattern '^plane_api_[a-f0-9]{32}$'` —
+ввод без эха, потом `bash scripts/plane-secret-install.sh` — проверка PAT живым
+запросом и запись файла (значение не печатается). Переменные окружения с теми же
+именами главнее файла.
 
 ## Ограничения, которые надо знать
 
