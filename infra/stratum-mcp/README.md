@@ -120,6 +120,17 @@ curl -s -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' https://mcp.offlinenet.io/mcp
 ```
 
+Живые задержки и лимит (из корня репозитория; данные сервиса не меняются, аудит пишет только отказы 429):
+
+```bash
+node scripts/mcp-loadtest.mjs --health-only --health-requests 120
+node scripts/mcp-loadtest.mjs --token-file /tmp/dsh-secrets/stratum-mcp-token --mcp-requests 10 --mcp-concurrency 5
+node scripts/mcp-loadtest.mjs --token-file /tmp/dsh-secrets/stratum-mcp-token --mcp-requests 55 --mcp-interval-ms 1100
+node --test scripts/mcp-loadtest.test.mjs    # тесты самого скрипта (13)
+```
+
+Цифры последнего прогона и ограничения замера — [docs/stratum-mcp.md](../../docs/stratum-mcp.md) §9.
+
 ## Откат
 
 Portainer → Stacks → `stratum-mcp` → Remove (без Prune). NPM-хост и Kuma-монитор

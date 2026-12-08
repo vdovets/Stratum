@@ -257,9 +257,14 @@
   как проверить (`/healthz`, аудит, Kuma 21), откат. Источник — [stratum-mcp.md](stratum-mcp.md);
   сборка — `docs/portal/build.py`, выкладка — `scripts/deploy-tgbridge.sh --portal-only`,
   ревью — скилл `ui-review`. **«да» владельца 2026-12-08 — делать.**
-- [ ] **stratum-mcp: нагрузочный тест (P2).** Скрипт в `scripts/` (не `infra/`): `GET /healthz` и
-  `POST /mcp` с `tools/list`, замер p50/p95 до лимита 60/мин на клиента. Прогон в прод — в окне
-  и с «да» владельца; результат — в `docs/stratum-mcp.md`. **«да» владельца 2026-12-08 — делать.**
+- [x] **stratum-mcp: нагрузочный тест (P2) — сделан 2026-12-08** («да» владельца 2026-12-08).
+  Скрипт [`scripts/mcp-loadtest.mjs`](../scripts/mcp-loadtest.mjs): `GET /healthz` и
+  `POST /mcp tools/list`, последовательный и параллельный режимы, темп от лимита,
+  валидация тела, тесты — 13 (`node --test scripts/mcp-loadtest.test.mjs`). Прогон в проде
+  2026-12-08 22:31–22:35 МСК, клиент `dsh`: `healthz` 120×4 — p50 7 мс, p95 61 мс;
+  `tools/list` 55×1,1 с — p50 7 мс, p95 23 мс; пачка 10×5 параллельно — p50 13 мс, p95 22 мс;
+  65 подряд — `200×60` и `429×5` (`status: rate_limited` в аудите). Цифры, ограничения
+  замера и команды — [stratum-mcp.md](stratum-mcp.md) §9.
 - [ ] **stratum-mcp: ротация токенов по расписанию (P2).** Инструменты есть
   (`infra/stratum-mcp/scripts/tokens.mjs issue|revoke`, плейнтекст в `/opt/stacks/stratum-mcp/secrets/`);
   расписание — таймер/календарь на хосте, это `infra/`. **«да» владельца 2026-12-08 — делать.**
