@@ -1,6 +1,6 @@
 # Теги: модель, права, аудит, индекс и API
 
-Статус: **1.17.0, задание 2** плана тем/тегов
+Статус: **1.17.0 влито и выложено 2026-12-08**, задание 2 плана тем/тегов
 ([docs/prompts/tgbridge-topics-tags-plan.md](prompts/tgbridge-topics-tags-plan.md),
 [задание](prompts/tgbridge-2-tags-core.md)). Код — `projects/tgbridge/src/features/`.
 Что осталось на задание 3: окно тегов в web/PWA, полный `/find`, страница портала.
