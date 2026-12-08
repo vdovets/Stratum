@@ -39,7 +39,8 @@ test('plugin-ready старше окна не объявляет host-часть
   const { code, out } = report(dir)
   assert.equal(code, 0, out)
   assert.doesNotMatch(out, /не отметилась/)
-  assert.match(out, /Плагин на связи: v1\.2\.3/)
+  assert.match(out, /Host-часть пишет аудит: последняя запись \d{4}-\d{2}-\d{2}/)
+  assert.match(out, /plugin-ready v1\.2\.3/)
 })
 
 test('без plugin-ready версия неизвестна, но паники нет', (t) => {
@@ -47,7 +48,8 @@ test('без plugin-ready версия неизвестна, но паники �
   const { code, out } = report(dir)
   assert.equal(code, 0, out)
   assert.doesNotMatch(out, /не отметилась/)
-  assert.match(out, /версия неизвестна, но аудит пишется/)
+  assert.match(out, /Host-часть пишет аудит/)
+  assert.match(out, /`plugin-ready` нет — версия неизвестна/)
 })
 
 test('пустой каталог — событий нет', (t) => {

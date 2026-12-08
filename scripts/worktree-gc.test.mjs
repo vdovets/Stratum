@@ -76,13 +76,27 @@ function setup(t) {
 }
 
 test('dry-run: видит влитое, ничего не удаляет', (t) => {
-  const { repo, merged } = setup(t)
+  const { repo, root, merged } = setup(t)
+
+  // Ветка, влитая fast-forward: её причина «влита в origin/main» проверяет,
+  // что isMerged смотрит в --repo, а не в текущий каталог процесса
+  // (регрессия после перехода на lib/claims).
+  const ff = join(root, 'wt-ff')
+  sh(repo, 'worktree', 'add', '-q', '-b', 'feat/ff', ff, 'origin/main')
+  commit(ff, 'ff.txt', 'ff\n', 'feat: ff')
+  sh(ff, 'push', '-q', '-u', 'origin', 'feat/ff')
+  sh(repo, 'merge', '--ff-only', '-q', 'feat/ff')
+  sh(repo, 'push', '-q', 'origin', 'main')
+  sh(repo, 'push', '--delete', '-q', 'origin', 'feat/ff')
+
   const { code, out } = run(repo, ['--no-network', '--no-fetch'])
   assert.equal(code, 0, out)
   assert.match(out, /dry-run — ничего не удаляю/)
   assert.match(out, /✗ .*wt-merged.*feat\/merged/)
+  assert.match(out, /✗ .*wt-ff.*`feat\/ff`: влита в origin\/main/)
   assert.match(out, /повторить с --apply/)
   assert.ok(existsSync(merged), 'dry-run не трогает дерево')
+  assert.ok(existsSync(ff), 'dry-run не трогает ff-дерево')
   assert.equal(sh(repo, 'rev-parse', '--verify', '-q', 'refs/heads/feat/merged'), sh(repo, 'rev-parse', 'feat/merged'))
 })
 
@@ -132,7 +146,8 @@ test('prState: база API берётся из GITHUB_API_URL', async (t) => {
   t.after(() => server.close())
 
   const previous = process.env.GITHUB_API_URL
-  process.env.GITHUB_API_URL = `http://127.0.0.1:${server.address().port}`
+  // Слеш на конце — ghApi его срезает (проверяем и это).
+  process.env.GITHUB_API_URL = `http://127.0.0.1:${server.address().port}/`
   t.after(() => {
     if (previous === undefined) delete process.env.GITHUB_API_URL
     else process.env.GITHUB_API_URL = previous

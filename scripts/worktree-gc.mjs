@@ -3,7 +3,7 @@
  * @file scripts/worktree-gc.mjs
  * @role Уборка доказанно влитых деревьев и веток: dry-run по умолчанию, `--apply`
  *       удаляет, `--json` — для скриптов. Чужое незавершённое не трогает.
- * @exports main, plan, parseArgs
+ * @exports main, plan, parseArgs, prState
  *
  * Критерий «влито» (по ТЗ parallel-sessions-hardening):
  *   ветки **нет на `origin`** (squash-мерж не виден в `git branch --merged`) —

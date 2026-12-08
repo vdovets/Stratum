@@ -91,9 +91,13 @@ function digest() {
     return lines.join('\n')
   }
 
-  const ready = allEvents
-    .filter((event) => event.kind === 'plugin-ready')
-    .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts))[0]
+  const dayOf = (ts) => String(ts).slice(0, 10)
+  const latestOf = (list) => list.reduce((top, event) => {
+    const time = Date.parse(event.ts)
+    return Number.isFinite(time) && (top === null || time > top.time) ? { time, event } : top
+  }, null)
+  const lastEvent = latestOf(allEvents)
+  const ready = latestOf(allEvents.filter((event) => event.kind === 'plugin-ready'))?.event
   lines.push(
     `Всего: ${events.length} · подтверждений ${kindCount('approval-asked')} · отказов ${denials.length}` +
       ` · субагентов ${kindCount('subagent-start')} · фоновых ${kindCount('job/registered')}`,
@@ -132,12 +136,17 @@ function digest() {
   if (reverts > 0) lines.push(`Автовозврат из полного доступа: ${reverts}`)
 
   lines.push('')
+  // Признак живой host-части — последняя запись аудита, а не свежесть
+  // `plugin-ready` (она пишется только при монтировании плагина).
   if (ready === undefined) {
-    lines.push('Плагин: `plugin-ready` в журнале нет — версия неизвестна, но аудит пишется.')
+    lines.push(
+      `Host-часть пишет аудит: последняя запись ${dayOf(lastEvent.event.ts)}` +
+        ' · `plugin-ready` нет — версия неизвестна.',
+    )
   } else {
     lines.push(
-      `Плагин на связи: v${ready.version ?? '?'}, каталог ${ready.dir ?? '—'}` +
-        ` (отметка ${String(ready.ts).slice(0, 10)})`,
+      `Host-часть пишет аудит: последняя запись ${dayOf(lastEvent.event.ts)}` +
+        ` · plugin-ready v${ready.version ?? '?'}, каталог ${ready.dir ?? '—'} от ${dayOf(ready.ts)}`,
     )
   }
   lines.push(`Файлы: ${[...new Set(events.map((event) => String(event.ts).slice(0, 7)))].map((m) => `${m}.jsonl`).join(', ')}`)
