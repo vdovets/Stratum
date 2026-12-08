@@ -40,13 +40,12 @@ bash scripts/install-stratum-token-rotation.sh --apply  # поставить и 
 
 При установке создаётся `rotation.json` с сегодняшней датой для `perplexity` и `dsh`:
 первая плановая ротация будет через 90 дней, а не сразу после установки.
-При установке создаётся `rotation.json` с сегодняшней датой для `perplexity` и `dsh`:
-первая плановая ротация будет через 90 дней, а не сразу после установки.
 
 Если есть `/tmp/dsh-secrets/kuma-rotation-push` (его кладёт `kuma-monitor.mjs`), установщик
 заодно кладёт push-URL в `/etc/stratum/kuma-rotation-push` и удаляет временный файл;
 монитор и порядок выката — [docs/kuma-rotation.md](../../../docs/kuma-rotation.md).
 Идемпотентность: повторный `--apply` обновляет скрипт и push-URL, `rotation.json` не трогает.
+
 ## Ручной запуск
 
 ```bash
@@ -78,9 +77,8 @@ bash scripts/install-stratum-token-rotation.sh --remove   # выключить �
 
 `rotation.json` и `rotation.log` остаются — по ним видно историю. Открытое окно ротации
 закрывается `confirm` (или отзывается `revoke <client>`, если новый токен не нужен).
-`rotation.json` и `rotation.log` остаются — по ним видно историю. Открытое окно ротации
-закрывается `confirm` (или отзывается `revoke <client>`, если новый токен не нужен).
 Секрет `kuma-rotation-push` установщик снимает сам (`--remove`).
+
 ## Проверка после установки
 
 ```bash

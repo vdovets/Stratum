@@ -11,10 +11,9 @@
 #
 # Использование:
 #   scripts/install-stratum-token-rotation.sh           # только проверки и план
-#   scripts/install-stratum-token-rotation.sh --apply   # установить и включить таймер (идемпотентно:
-#                                                     # повторный --apply обновляет скрипт и push-URL)
+#   scripts/install-stratum-token-rotation.sh --apply   # поставить/обновить: скрипт, юниты,
+#                                                     # push-URL; идемпотентно
 #   scripts/install-stratum-token-rotation.sh --remove  # выключить и убрать (таймер + скрипт)
-#   --force-old-code — поставить таймер, даже если мост ещё не 0.2.0 (опасно: старый код
 #   --keep-secret — не удалять /tmp/dsh-secrets/kuma-rotation-push после установки
 #   --force-old-code — поставить таймер, даже если мост ещё не 0.2.0 (опасно: старый код
 #                      не читает окно ротации и отключит клиента при первом рестарте)
@@ -80,6 +79,7 @@ if [ "$MODE" = remove ]; then
   ssh_run "sudo rm -f $SECRET_REMOTE"
   ssh_run 'sudo systemctl daemon-reload'
   echo "снято. rotation.json и rotation.log оставлены (история); открытое окно закрывается tokens.mjs confirm"
+  exit 0
 fi
 
 if [ "$MODE" = plan ]; then
@@ -126,7 +126,12 @@ ssh_run 'sudo sh -c "cat > /etc/systemd/system/stratum-token-rotation.timer && c
 # Push-URL монитора: секрет идёт по stdin, на экран не выводится; локальный
 # временный файл удаляется (как в install-antivirus-reminder.sh).
 echo "== push-URL монитора Kuma"
-if [ -r "$SECRET_FILE" ]; then
+if [ -s "$SECRET_FILE" ]; then
+  # Форма та же, что у антивирусного монитора: push-URL Kuma, а не что угодно.
+  if ! grep -Eq '^https://status\.offlinenet\.io/api/push/[A-Za-z0-9]+$' "$SECRET_FILE"; then
+    echo "в $SECRET_FILE не push-URL монитора — секрет не ставлю" >&2
+    exit 1
+  fi
   ssh_run 'sudo install -d -m 755 /etc/stratum'
   ssh_run "sudo sh -c 'umask 077; cat > $SECRET_REMOTE && chown root:root $SECRET_REMOTE && chmod 600 $SECRET_REMOTE'" < "$SECRET_FILE"
   echo "push-URL установлен: $SECRET_REMOTE (600 root:root)"
@@ -136,9 +141,11 @@ if [ -r "$SECRET_FILE" ]; then
     rm -f "$SECRET_FILE"
     echo "временный файл секрета удалён"
   fi
+elif ssh_run "sudo test -s $SECRET_REMOTE"; then
+  echo "push-URL уже на хосте ($SECRET_REMOTE) — не трогаю"
 else
   echo "push-URL не найден ($SECRET_FILE): таймер работает без уведомлений Kuma."
-  echo "Взять его: node scripts/kuma-monitor.mjs push-url «Ротация токенов stratum» --out $SECRET_FILE"
+  echo "Взять его: KUMA_PUSH_OUT=$SECRET_FILE node scripts/kuma-monitor.mjs push-url «Ротация токенов stratum»"
 fi
 
 echo "== состояние ротации"

@@ -75,7 +75,7 @@
 | TM-02 | `btc-db-dump.timer` | 03:10, `pg_dump -Fc` | ✅ |
 | TM-03 | `geoip-update.timer` | 1-е число месяца | ✅ inventory + runbook |
 | TM-04 | `stratum-antivirus-reminder.timer` | ежедневно 09:00 CET (10:00 МСК), пинг Kuma id 20 | ✅ 06.12, `docs/kuma-antivirus.md` |
-| TM-05 | `stratum-token-rotation.timer` | ежедневно 04:20 CET (05:20 МСК), ротация токенов моста с окном; пинг Kuma на любом исходе | ✅ 08.12: установлен, `enabled/active`, dry-run чистый; `docs/stratum-mcp-tokens.md`, `docs/kuma-rotation.md` |
+| TM-05 | `stratum-token-rotation.timer` | ежедневно 04:20 CET (05:20 МСК), ротация токенов моста с окном; пинг Kuma на любом исходе | ✅ 08.12: установлен, `enabled/active`, dry-run чистый; монитор Kuma и секрет — после «да»; `docs/stratum-mcp-tokens.md`, `docs/kuma-rotation.md` |
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ |
 
 ## Данные и тома

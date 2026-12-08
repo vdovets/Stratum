@@ -57,16 +57,18 @@ stratum-token-rotation.timer (ежедневно 04:20 CET)
 
 1. **Монитор в Kuma** (агент, после «да» владельца):
    `bash scripts/ask-secret.sh kuma-totp --pattern '^[0-9]{6}$'`, затем
-   `KUMA_TOTP_FILE=/tmp/dsh-secrets/kuma-totp node scripts/kuma-monitor.mjs add-push
-   --name "Ротация токенов stratum" --interval 93600 --notify Алерты
-   --description "Ротация токенов моста: пинг с каждого запуска (docs/kuma-rotation.md)"`
+   `KUMA_TOTP_FILE=/tmp/dsh-secrets/kuma-totp KUMA_PUSH_OUT=/tmp/dsh-secrets/kuma-rotation-push \
+   node scripts/kuma-monitor.mjs add-push --name "Ротация токенов stratum" --interval 93600 \
+   --notify Алерты --description "Ротация токенов моста: пинг с каждого запуска (docs/kuma-rotation.md)"`
    — скрипт создаёт монитор типа `push`, проверяет сохранённый токен и сразу кладёт
-   push-URL в `/tmp/dsh-secrets/kuma-rotation-push` (600, значение не печатается).
+   push-URL в `KUMA_PUSH_OUT` (600, значение не печатается). Без `KUMA_PUSH_OUT` скрипт
+   пишет в файл антивирусного монитора (`kuma-antivirus-push`) — тогда секреты двух
+   мониторов перепутаются, поэтому переменная обязательна.
 2. **Секрет на хост и обновление скрипта**:
    `bash scripts/install-stratum-token-rotation.sh --apply` — переустановка
    идемпотентна: обновляет `/usr/local/sbin/stratum-token-rotation`, кладёт
-   push-URL в `/etc/stratum/kuma-rotation-push` (по stdin, 600), таймер не трогает,
-   временный файл секрета удаляет.
+   push-URL в `/etc/stratum/kuma-rotation-push` (по stdin, 600), перезапускает таймер
+   (`enable --now` — расписание не меняется), временный файл секрета удаляет.
 3. **Проверка**: `sudo /usr/local/sbin/stratum-token-rotation --dry-run` пинга не
    даёт (так задумано); первый настоящий пинг — ночной запуск. Проверить можно,
    запустив `--now <клиент>` только по «да» (это настоящая ротация) или дождавшись
@@ -93,6 +95,8 @@ sudo tail -n 5 /opt/stacks/stratum-mcp/data/rotation.log
 
 # тесты скрипта: пинг up/down, dry-run молчит, без файла — работает
 cd infra/stratum-mcp && node --test test/rotate-push.test.mjs
+# тест отката установщика: --remove не включает таймер обратно
+node --test scripts/install-stratum-token-rotation.test.mjs
 ```
 
 В UI: `https://status.offlinenet.io` → монитор «Ротация токенов stratum»: статус,

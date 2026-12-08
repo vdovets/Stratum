@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 // гоняется целиком, но без хоста: docker и curl подменены заглушками в PATH.
 const SCRIPT = fileURLToPath(new URL('../rotate/rotate-tokens.sh', import.meta.url));
 
-function sandbox({ rotation, pushUrl = 'https://kuma.test/api/push/t0ken' } = {}) {
+function sandbox({ rotation, pushUrl = 'https://kuma.test/api/push/t0ken', due = '', rotateFails = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stratum-rotate-'));
   const secrets = path.join(dir, 'secrets');
   const data = path.join(dir, 'data');
@@ -26,9 +26,16 @@ function sandbox({ rotation, pushUrl = 'https://kuma.test/api/push/t0ken' } = {}
   fs.writeFileSync(path.join(bin, 'curl'),
     '#!/bin/sh\nfor a in "$@"; do last="$a"; done\nprintf "%s\\n" "$last" >> "$CURL_LOG"\n',
     { mode: 0o755 });
-  // Заглушка docker: plan.mjs отвечает «созревших нет» (пустой вывод), остальное — ошибка.
+  // Заглушка docker: plan.mjs отвечает списком созревших (по умолчанию пусто),
+  // tokens.mjs rotate — успех или провал, остальное — ошибка.
   fs.writeFileSync(path.join(bin, 'docker'),
-    '#!/bin/sh\ncase "$*" in *plan.mjs*) exit 0 ;; esac\nexit 1\n', { mode: 0o755 });
+    '#!/bin/sh\n' +
+    'case "$*" in\n' +
+    '  *plan.mjs*--mark*) exit 0 ;;\n' +
+    '  *plan.mjs*) [ -n "$DUE" ] && printf "%s\\n" "$DUE"; exit 0 ;;\n' +
+    '  *tokens.mjs*rotate*) exit "$ROTATE_RC" ;;\n' +
+    'esac\n' +
+    'exit 1\n', { mode: 0o755 });
 
   const pushFile = path.join(dir, 'push');
   if (pushUrl) fs.writeFileSync(pushFile, `${pushUrl}\n`);
@@ -40,10 +47,12 @@ function sandbox({ rotation, pushUrl = 'https://kuma.test/api/push/t0ken' } = {}
     APP: path.join(dir, 'app'),
     KUMA_PUSH_FILE: pushFile,
     CURL_LOG: curlLog,
+    DUE: due,
+    ROTATE_RC: rotateFails ? '1' : '0',
   };
   const run = (...args) => spawnSync('sh', [SCRIPT, ...args], { env, encoding: 'utf8' });
   const pushes = () => (fs.existsSync(curlLog) ? fs.readFileSync(curlLog, 'utf8').trim().split('\n') : []);
-  return { run, pushes };
+  return { run, pushes, log: () => fs.readFileSync(path.join(data, 'rotation.log'), 'utf8') };
 }
 
 const state = { intervalDays: 90, clients: ['dsh'], lastRotated: { dsh: '2026-12-08' } };
@@ -74,4 +83,19 @@ test('без push-URL скрипт работает молча: уведомле
   const res = box.run();
   assert.equal(res.status, 0, res.stderr);
   assert.deepEqual(box.pushes(), []);
+});
+
+test('провал самой ротации: down, в журнале — «ротация не выполнена»', () => {
+  const box = sandbox({ rotation: state, due: 'dsh', rotateFails: true });
+  const res = box.run();
+  assert.equal(res.status, 1, 'провал ротации — код 1');
+  assert.deepEqual(box.pushes(), ['https://kuma.test/api/push/t0ken?status=down&msg=failed-rc-1']);
+  assert.match(box.log(), /клиент dsh: ротация не выполнена/);
+});
+
+test('успешная ротация одного клиента: up с числом ротаций', () => {
+  const box = sandbox({ rotation: state, due: 'dsh' });
+  const res = box.run();
+  assert.equal(res.status, 0, res.stderr);
+  assert.deepEqual(box.pushes(), ['https://kuma.test/api/push/t0ken?status=up&msg=rotated-1']);
 });

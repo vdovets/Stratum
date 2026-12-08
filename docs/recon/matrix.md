@@ -75,7 +75,7 @@
 | TM-02 `btc-db-dump` | ✅ | ✅ | |
 | TM-03 `geoip-update` | ✅ | ✅ | описан в inventory и runbook |
 | TM-04 `stratum-antivirus-reminder` | ✅ | ✅ | ежедневно 09:00 CET, пинг Kuma id 20 |
-| TM-05 `stratum-token-rotation` | ✅ | ✅ | установлен 08.12: `enabled/active`, NEXT 09.12 04:21 CET, dry-run чистый; пинг Kuma на любом исходе (`docs/kuma-rotation.md`) |
+| TM-05 `stratum-token-rotation` | ✅ | ✅ | установлен 08.12: `enabled/active`, NEXT 09.12 04:21 CET, dry-run чистый; пинг Kuma на любом исходе — после установки монитора (`docs/kuma-rotation.md`) |
 | BK-01 офсайт на Диск | ✅ | ✅ | после restic, 7 архивов |
 | DT-01 `btc-db` | ✅ | ✅ | описана в карте |
 | DT-02 `counter.db` | ✅ | ✅ | restore проверен 2026-12-03 |
