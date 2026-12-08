@@ -36,6 +36,8 @@ jobs:
         run: node --test scripts/plane-digest.test.mjs
       - name: Тесты CLI задач Plane (исполнитель по умолчанию, чек-лист, отказы)
         run: node --test scripts/plane-task.test.mjs
+      - name: Тесты разовой настройки проекта Plane (идемпотентность доски)
+        run: node --test scripts/plane-bootstrap.test.mjs
       - name: Тесты нагрузочного теста моста (процентили, бюджет клиента, валидаторы тела)
         run: node --test scripts/mcp-loadtest.test.mjs
       - name: Тест отката установщика ротации (--remove не ставит таймер обратно)

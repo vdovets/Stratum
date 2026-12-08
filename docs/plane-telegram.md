@@ -120,6 +120,15 @@ node scripts/plane-task.mjs list --state «В работе»
 node scripts/plane-task.mjs update «#12» --state «Готово»
 node scripts/plane-task.mjs comment «#12» --text «сделал, проверь»
 ```
+Разовый запуск после первого входа владельца — проект и доска одной командой:
+
+```bash
+node scripts/plane-bootstrap.mjs --dry-run   # показать план
+node scripts/plane-bootstrap.mjs            # создать «Наши дела» и четыре статуса
+```
+
+Идемпотентно: проект ищется по имени или идентификатору, статусы — по имени;
+повторный запуск не создаёт дублей (проверено тестом `scripts/plane-bootstrap.test.mjs`).
 
 Исполнитель по умолчанию для `create` — «DSH Агент» (переопределяется `--assignee`
 или `PLANE_ASSIGNEE`): именно этого требует сценарий «со слов». Если такого
