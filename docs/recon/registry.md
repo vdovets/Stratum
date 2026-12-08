@@ -23,7 +23,8 @@
 | ST-14 | `tgbridge-test` | второй экземпляр моста | ✅ стенд |
 | ST-15 | `portainer` | Portainer CE (вне стеков) | ✅ |
 | ST-16 | `stratum-mcp` | read-only MCP данных Stratum (perplexity, dsh) | ✅ стек 15, 2026-12-07 |
-| ST-18 | `plane` | стенд задач: Plane CE (web/api/MCP) | ✅ стек 17, 2026-12-08 |
+| ST-18 | `plane` | стенд задач: Plane CE (web/api/MCP) | ✅ стек 17, HTTPS 2026-12-08 |
+| ST-19 | `plane-hook` | приёмник вебхуков Plane → тема Telegram | 📝 код готов, ждёт деплоя |
 
 ## Домены и маршруты
 
@@ -44,7 +45,7 @@
 | DM-13 | `stratumuniverse.com` | заглушка, HTTPS | ✅ |
 | DM-14 | `stratumworld.com` | заглушка, HTTPS | ✅ |
 | DM-15 | `mcp.offlinenet.io` | stratum-mcp (MCP-коннектор) | ✅ NPM host 15, сертификат 17 |
-| DM-16 | `plane.offlinenet.io` | Plane CE (стенд) | ⏳ NPM host 17, ждёт A-запись |
+| DM-16 | `plane.offlinenet.io` | Plane CE (стенд) | ✅ NPM host 17, серт 18 до 2027-03-08 |
 
 ## Сертификаты
 

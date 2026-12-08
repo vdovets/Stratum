@@ -10,23 +10,22 @@
 |---|---|---|---|---|
 | `plane` (id 17) | Stacks → plane | `plane.offlinenet.io` | Plane CE: web/api/worker/beat/migrator/space/admin/live/proxy + postgres/valkey/rabbitmq/minio | 13 контейнеров running, web/space/admin healthy |
 
-NPM-хост: id 17 → `plane-proxy-1:80`. Проверено через Host-заголовок:
-`curl -H "Host: plane.offlinenet.io" http://82.23.177.216/` → 200 (HTML Plane).
+## Домен и HTTPS — включено 08.12
 
-## Чего ждём: A-запись
+| Что | Значение |
+|---|---|
+| A-запись | `plane.offlinenet.io` → `82.23.177.216` (стояла в reg.ru до работы) |
+| NPM-хост | id 17 → `plane-proxy-1:80`, HTTP/2, `ssl_forced` |
+| Сертификат | NPM id 18, Let's Encrypt, `plane.offlinenet.io`, до **2027-03-08** |
+| Проверка | `curl -sI https://plane.offlinenet.io` → `HTTP/2 200`; по HTTP — `301` |
 
-Wildcard в `offlinenet.io` нет. Нужно в reg.ru:
+Сертификат выпущен изнутри контейнера `npm` (тот же путь, что у других доменов):
+`node scripts/ct-exec.mjs npm 25000`, внутри —
+`node /tmp/npm-cert.cjs --domains plane.offlinenet.io --host-id 17`.
+Файл кладётся как `.cjs`: `npm-cert.mjs` написан на `require`, и при расширении `.mjs`
+Node ругается «require is not defined in ES module scope».
 
-- `plane` → `82.23.177.216` (A)
-
-После этого — сертификат Let's Encrypt:
-
-```
-node scripts/ct-exec.mjs npm 8000
-# внутри: node /tmp/npm-cert.mjs --domains plane.offlinenet.io --host-id 17
-```
-
-До DNS стенд доступен только «по Host-заголовку» (проверка выше).
+Проверка «по Host-заголовку» больше не нужна: домен работает снаружи.
 
 ## Что сделать после TLS
 
