@@ -42,7 +42,8 @@ done
 # Набор для заглушки: то же, что у портала, плюс обложка для карточки ссылки.
 FILES=(favicon.svg favicon.ico favicon-16.png favicon-32.png favicon-48.png
        apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png icon-monochrome-512.png
-       mask-icon.svg og-image.png)
+       mask-icon.svg og-image.png telegram-avatar-512.png github-avatar-512.png
+       github-social-preview-1280x640.png portainer-logo.png "portainer-logo@2x.png")
 for f in "${FILES[@]}"; do
   [ -f "$ICONS/$f" ] || { echo "нет иконки: infra/pwa/assets/$f" >&2; exit 1; }
 done
