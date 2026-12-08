@@ -61,7 +61,9 @@ def render(text):
             i += 1
             classes = ['block']
             if lang:
-                classes.append('lang-%s' % html.escape(lang, quote=True))
+                # только первый токен: ```sh copy дал бы class="block lang-sh copy" —
+                # то есть лишний класс из шума fence.
+                classes.append('lang-%s' % html.escape(lang.split()[0], quote=True))
             out.append('<pre class="%s"><code>%s</code></pre>'
                        % (' '.join(classes), html.escape('\n'.join(code), quote=False)))
             continue

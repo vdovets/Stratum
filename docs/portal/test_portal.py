@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Проверка собранного портала: одно меню, карта без потерь, живые ссылки, без JS.
+"""Проверка сборки портала: меню, карта, ссылки, без JS, разметка рендера.
 
 Зачем: 06.12.2026 выяснилось, что меню и карта портала собирались из двух разных
 списков — три страницы были в меню, но выпали из карты (21 строка при 24 живых).
 Теперь список один (`PAGES`), а этот тест ловит недопустимые состояния сборки:
 страница без строки, строка без страницы, ссылка в никуда, появление JS.
+С 08.12 проверяет и разметку markdown-рендера: `<thead>`/`scope` у таблиц и один
+атрибут `class` у блоков кода (и на синтетическом примере, и на исходниках страниц).
 
 Запуск: python3 docs/portal/test_portal.py [каталог сборки]
 Без аргумента проверяется docs/portal/html (то, что лежит рядом с build.py).
@@ -21,6 +23,7 @@ import md  # noqa: E402  (рендер markdown: заголовки таблиц
 def fail(message):
     print('ОШИБКА:', message)
     return 1
+
 
 def check_render(errors):
     """Рендер markdown: у таблиц есть <thead> и scope, у блока кода один `class`.
@@ -48,6 +51,20 @@ def check_render(errors):
     for tag in re.findall(r'<pre\b[^>]*>', body):
         if tag.count('class=') > 1:
             errors.append('md.render: в теге два атрибута class — ' + tag)
+
+    # Те же два правила на реальных страницах: синтетический пример ловит регрессию
+    # рендера, а исходники — страницу, которая ещё не пересобрана.
+    for name in sorted(os.listdir(os.path.dirname(os.path.abspath(__file__)))):
+        if not name.endswith('.md'):
+            continue
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+        page, _ = md.render(open(path, encoding='utf-8').read())
+        for table in re.findall(r'<table\b.*?</table>', page, re.S):
+            if '<thead>' not in table or 'scope="col"' not in table:
+                errors.append(f'{name}: таблица без <thead>/scope — {table[:60]}')
+        for tag in re.findall(r'<pre\b[^>]*>', page):
+            if tag.count('class=') > 1:
+                errors.append(f'{name}: в теге два атрибута class — {tag}')
 
 
 def main(out=None):
