@@ -12,7 +12,8 @@
 | `infra/pwa/stratum-mark.svg` | упрощённый знак: без звёзд и бликов, кольцо толще. Для 16–32 px — во вкладке мелкие детали превращаются в шум |
 | `scripts/build-brand-icons.mjs` | генератор: читает оба SVG и перезаписывает весь набор |
 | `scripts/build-brand-icons.sh` | обёртка: одна строка запуска, resvg ставит в `/tmp` сама |
-| `infra/pwa/assets/` | мастер-набор (в git): портал и журнал копируют его при сборке |
+| `scripts/build-portainer-logo.mjs` | логотип 155×55 (и @2x) для шапки Portainer: Playwright в образе `stratum/journal-tests:1.0` — нужны шрифты для надписи |
+| `infra/pwa/assets/` | мастер-набор (в git): портал и журнал копируют его при сборке; заглушка отдаёт мастер-набор и аватары по `https://stratum.is/icons/<файл>` |
 
 Генерация (resvg ставится в `/tmp`, в репозиторий не попадает):
 
@@ -108,6 +109,10 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 выкладка в git; BTC — `docker tag stratum/btc-dashboard:0.2.1-bak-20261208 stratum/btc-dashboard:0.2.1`
 и `compose up`; DSH — `plugin_manager remove_bundle @stratum/pwa-brand`.
 
+Для ручной загрузки на заглушке лежат: `telegram-avatar-512.png`,
+`github-avatar-512.png`, `github-social-preview-1280x640.png`, `portainer-logo.png`
+(и `portainer-logo@2x.png`) — скачать по `https://stratum.is/icons/<файл>`.
+
 ## Что ещё можно поставить (и как)
 
 ### Telegram
@@ -119,16 +124,16 @@ Telegram не даёт боту менять аватар через API — т�
 Тестовый бот стенда `@stratum_test_bot` и группа «Полигон tgbridge» — тот же файл,
 чтобы весь контур выглядел одинаково.
 Файл уже с запасом под круглую обрезку (рисунок 74 % от квадрата).
+Скачать с любого устройства: `https://stratum.is/icons/telegram-avatar-512.png`.
 
 ### GitHub
 
-| Куда | Файл | Как |
-|---|---|---|
-| Аватар организации (или владельца) | `infra/pwa/assets/github-avatar-512.png` | Settings → Profile → Upload a picture |
-| Соц-превью репозитория | `infra/pwa/assets/github-social-preview-1280x640.png` | Settings → Social preview → Upload an image (нужны права admin) |
-| README | `infra/pwa/assets/icon-192.png` | уже вставлена в `README.md` — видна на странице репозитория |
-| GitHub Pages (если появятся) | тот же мастер-набор | favicon в `<head>` страницы |
-
+| Куда | Файл | Скачать | Как |
+|---|---|---|---|
+| Аватар организации (или владельца) | `infra/pwa/assets/github-avatar-512.png` | `https://stratum.is/icons/github-avatar-512.png` | Settings → Profile → Upload a picture |
+| Соц-превью репозитория | `infra/pwa/assets/github-social-preview-1280x640.png` | `https://stratum.is/icons/github-social-preview-1280x640.png` | Settings → Social preview → Upload an image (нужны права admin) |
+| README | `infra/pwa/assets/icon-192.png` | — | уже вставлена в `README.md` — видна на странице репозитория |
+| GitHub Pages (если появятся) | тот же мастер-набор | — | favicon в `<head>` страницы |
 API для аватара организации нет: это ручной шаг владельца.
 
 ### Остальной контур
@@ -136,7 +141,7 @@ API для аватара организации нет: это ручной ш�
 | Сервис | Можно ли | Как |
 |---|---|---|
 | Uptime Kuma, страница статуса | да | Edit status page → Icon: `https://stratum.is/icons/icon-192.png` (после выкладки заглушки) |
-| Portainer | зависит от версии | Settings → General: поле «Custom logo» (в CE бывает не во всех версиях); если поля нет — не поддерживается |
+| Portainer | да | Settings → General → «Use custom logo» → URL: `https://stratum.is/icons/portainer-logo.png` (155×55, галочка включена; @2x рядом — `portainer-logo@2x.png`) |
 | Dozzle, SearXNG, Beszel, code-server, Nginx Proxy Manager | нет | своя иконка вшита в приложение; менять только форком — не делаем |
 
 ## Откат
