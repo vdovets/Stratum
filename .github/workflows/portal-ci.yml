@@ -16,6 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # База для снимка претензий (docs/portal/claims.json): без origin/main
+      # baseRef() упадёт на локальный `main` = голова PR, и `--check` в test_portal
+      # увидит «базу» уже с версией из PR — ложное расхождение.
+      - name: База сравнения — origin/main
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

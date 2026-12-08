@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T21:43:40.751Z",
+  "generatedAt": "2026-12-08T21:45:15.873Z",
   "base": "origin/main",
   "branch": "feat/tgbridge-tags-window-1",
   "versions": [
@@ -18,8 +18,13 @@
     "near": [
       {
         "max": 202,
-        "owner": "ветка `docs/mcp4-debt-7`",
-        "ref": "docs/mcp4-debt-7"
+        "owner": "ветка `docs/mcp4-pub-8`",
+        "ref": "docs/mcp4-pub-8"
+      },
+      {
+        "max": 202,
+        "owner": "ветка `docs/ps4-metrics-2`",
+        "ref": "docs/ps4-metrics-2"
       },
       {
         "max": 202,
