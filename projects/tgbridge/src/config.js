@@ -85,6 +85,23 @@ const GROUP_ID = ALLOWED.find(id => id.startsWith('-')) || '';
 // чтобы невалидная запись не попадала в ALLOWED).
 const GROUPS_RAW = String(process.env.GROUPS || cfgBridge.GROUPS || '');
 
+// Инструменты Telegram (задание 5): всё включается флагами, откат — флаг или
+// рестарт; значение по умолчанию — включено, кроме меню-кнопки (сейчас там
+// меню команд, и менять его без просьбы нельзя).
+function envFlag(name, def) {
+  const raw = process.env[name] !== undefined ? process.env[name] : cfgBridge[name];
+  if (raw === undefined || raw === '') return def;
+  return !/^(0|false|off|no)$/i.test(String(raw).trim());
+}
+const TELEGRAM_EPHEMERAL = envFlag('TELEGRAM_EPHEMERAL', true);
+const TELEGRAM_REACTIONS = envFlag('TELEGRAM_REACTIONS', true);
+const TELEGRAM_TOPIC_ICONS = envFlag('TELEGRAM_TOPIC_ICONS', true);
+const TELEGRAM_INLINE = envFlag('TELEGRAM_INLINE', true);
+const TELEGRAM_MENU_BUTTON = envFlag('TELEGRAM_MENU_BUTTON', false);
+// Сколько живёт запасное сообщение вместо ephemeral — столько же, сколько
+// весит предупреждение в чате: минута.
+const EPHEMERAL_TTL_MS = Number(process.env.EPHEMERAL_TTL_MS || 60000);
+
 const PORTAINER = 'https://infra.offlinenet.io';
 const PT_ENDPOINT = '3';
 const TLS_HOSTS = [
@@ -93,4 +110,4 @@ const TLS_HOSTS = [
   'beszel.offlinenet.io', 'logs.offlinenet.io', 'stratum.is',
 ];
 
-module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, PORTAL_URL, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, TAGS_DATA_DIR, TAGS_API_TOKEN, TAGS_CORS_ORIGINS, TAGS_RATE_LIMIT, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, GROUPS_RAW, PORTAINER, PT_ENDPOINT, TLS_HOSTS };
+module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, PORTAL_URL, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, TAGS_DATA_DIR, TAGS_API_TOKEN, TAGS_CORS_ORIGINS, TAGS_RATE_LIMIT, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, GROUPS_RAW, TELEGRAM_EPHEMERAL, TELEGRAM_REACTIONS, TELEGRAM_TOPIC_ICONS, TELEGRAM_INLINE, TELEGRAM_MENU_BUTTON, EPHEMERAL_TTL_MS, PORTAINER, PT_ENDPOINT, TLS_HOSTS };

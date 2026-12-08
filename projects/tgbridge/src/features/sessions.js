@@ -17,6 +17,7 @@ const { topicName, areaMatches } = require('../lib/areas');
 const { isProtectedTopicName } = require('../lib/topics');
 const { WORKDIR, AUTO_SYNC_AREAS } = require('../config');
 const { groupForArea, primaryChatId, groupLabelOfChat } = require('./groups');
+const { createTopic: createTopicWithIcon } = require('./telegram-tools');
 
 
 // Название сессии DSH лежит в её журнале событием session/title
@@ -179,7 +180,8 @@ async function createTopicForSession(session) {
   const group = groupForArea(session.cwd);
   const chatId = Number(group.chatId) || primaryChatId();
   if (!chatId) return { ok: false, error: 'no-group' };
-  const topic = await tg('createForumTopic', { chat_id: chatId, name });
+  // Цвет темы — по области (задание 5): crypto жёлтая, journal фиолетовая.
+  const topic = await createTopicWithIcon(chatId, name, { area: session.cwd });
   if (!topic.ok || !topic.result) {
     console.error('topic:', group.name, topic.description);
     return { ok: false, chatId, name, error: String(topic.description || 'create failed') };

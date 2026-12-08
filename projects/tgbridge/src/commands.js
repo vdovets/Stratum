@@ -20,6 +20,7 @@ const { helpText, menuKeyboard, helpKeyboard } = require('./ui');
 const { allSessions, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce } = require('./features/sessions');
 const bindingModel = require('./features/bindings');
 const { groupLabelOfChat } = require('./features/groups');
+const telegramTools = require('./features/telegram-tools');
 const { bindBackupTopic, clearBackupTopic } = require('./features/backup');
 const watchers = require('./features/watchers');
 const { reconcileOnce, summaryText } = require('./features/reconcile');
@@ -973,7 +974,8 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
   if (cmd === '/new') {
     const name = (arg || '').trim() || `Сессия ${new Date().toLocaleString('ru-RU')}`;
     if (isProtectedTopicName(name)) return send(chatId, threadId, 'Служебные темы «Алерты» и «Кросс-тест» не создаю.', true);
-    const r = await tg('createForumTopic', { chat_id: chatId, name: name.slice(0, 128) });
+    const rec = bindingModel.get(chatId, threadId);
+    const r = await telegramTools.createTopic(chatId, name, { area: (rec && rec.area) || WORKDIR });
     if (r.ok) await send(chatId, r.result.message_thread_id, 'Тема создана. Пиши задачу — это отдельная сессия агента.', true);
     else await send(chatId, threadId, 'Не смог создать тему. Нужно право «Управление темами» у бота.', true);
     return;

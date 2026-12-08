@@ -40,9 +40,11 @@ function turnOf(key) {
 }
 
 /** Поставить задачу в очередь; возвращает запись, у которой есть позиция. */
-function enqueue({ chatId, threadId, text }) {
+function enqueue({ chatId, threadId, text, msgId = 0 }) {
   const entry = {
     chatId: Number(chatId), threadId: Number(threadId) || 0, text: String(text || ''), at: Date.now(),
+    // id сообщения-задачи: на нём бот ставит реакции-статусы (👀/✅/❌)
+    msgId: Number(msgId) || 0,
   };
   runtime.queue.push(entry);
   return entry;

@@ -20,6 +20,7 @@ const bindingModel = require('./features/bindings');
 const { reconcileOnce, startReconcileLoop } = require('./features/reconcile');
 const { ensureGeneralBinding } = require('./features/general');
 const groups = require('./features/groups');
+const telegramTools = require('./features/telegram-tools');
 const { defaultDashboard: dashboard } = require('./features/dashboard');
 const { startAlertServer } = require('./features/approvals');
 const { getApi } = require('./dsh/client');
@@ -92,6 +93,8 @@ startAutoSync();
     // без записи chat:0 сообщения General жили вне модели привязок
     // (docs/tz-general-topic.md). Привязка идемпотентна: есть запись — молчим.
     try { await ensureGeneralBinding(); } catch (e) { console.error('general: старт:', e.message); }
+    // Меню-кнопка (задание 5): по умолчанию выключена — там меню команд.
+    try { await telegramTools.ensureMenuButton(); } catch (e) { console.error('menu button:', e.message); }
     // General-дашборд: обновляем существующее закреплённое сообщение (если есть) и
     // держим цикл 5 минут — владелец в General не пишет, экран живёт сам.
     try { await dashboard.ensureOnStart(); } catch (e) { console.error('dashboard: старт:', e.message); }
