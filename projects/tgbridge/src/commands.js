@@ -1,8 +1,8 @@
 /**
  * @file src/commands.js
  * @role Обработчик слеш-команд: маршрутизация по имени команды и роли.
- * @exports handleCommand, showTopics, topicsViewFor, topicsRecords
- * @uses feature-модули, tasks, telegram, client, bindings, watchers, reconcile
+ * @exports handleCommand, handleTagCommand, showTopics, topicsViewFor, topicsRecords
+ * @uses feature-модули, tasks, telegram, client, bindings, watchers, reconcile, tags
  * @invariants Проверка роли до выполнения; каждая ветка отвечает в тему, а не в General.
  */
 const fs = require('fs');
@@ -33,7 +33,7 @@ const archiveSync = require('./features/archive-sync');
 const topicsIndex = require('./features/topics-index');
 const { defaultDashboard: dashboard } = require('./features/dashboard');
 const { handleInbox } = require('./features/inbox');
-
+const tagsModel = require('./features/tags');
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
 
@@ -242,10 +242,111 @@ async function answerTopics(chatId, threadId, view, options = {}) {
   return { ok: true, messageId };
 }
 
-async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
+/**
+ * Может ли пользователь менять теги этой темы: владелец — всегда, остальные —
+ * только с правом из state.tagAccess, выданным владельцем в этой теме.
+ */
+function canModifyTags(role, userId, chatId, threadId, action) {
+  if (role === 'owner') return true;
+  return action === 'untag'
+    ? tagsModel.canUntag(chatId, threadId, userId)
+    : tagsModel.canTag(chatId, threadId, userId);
+}
+
+/**
+ * Команды тегов (`/tag`, `/untag`, `/tags`, `/tag_grant`, `/tag_revoke`, `/tag_access`).
+ * Права: ставить/снимать — owner или grant в этой теме; выдавать grant — только owner.
+ * @param {string} cmd
+ * @param {string} arg
+ * @param {number} chatId
+ * @param {number} threadId
+ * @param {'owner'|'viewer'} role
+ * @param {string} [userId] кто написал: нужен для grant
+ */
+async function handleTagCommand(cmd, arg, chatId, threadId, role, userId = '') {
+  const parts = String(arg || '').trim().split(/\s+/).filter(Boolean);
+  const by = String(userId || '');
+  const recs = topicsRecords(chatId);
+
+  if (cmd === '/tags') {
+    // Без аргумента: в General — облако с counts, в теме — список тегов темы.
+    if (!parts.length) {
+      if (Number(threadId) === 0) return send(chatId, threadId, tagsModel.cloudText(recs), true);
+      const rec = bindingModel.get(chatId, threadId);
+      if (!rec) return send(chatId, threadId, 'Это не тема бота — сначала /open.', true);
+      return sendWith(chatId, threadId, tagsModel.topicTagsText(rec), tagsModel.topicTagsKeyboard(chatId, threadId, rec));
+    }
+    if (tagsModel.isReserved(parts[0])) {
+      return send(chatId, threadId, `#${tagsModel.normalize(parts[0]).tag || parts[0]} — авто-тег: он есть у тем по области/статусу и вручную не ставится. Все теги: /tag list`, true);
+    }
+    const found = tagsModel.topicsWithTag(recs, parts[0]);
+    if (!found.length) {
+      const norm = tagsModel.normalize(parts[0]);
+      return send(chatId, threadId, `С тегом #${norm.ok ? norm.tag : parts[0]} тем нет. Все теги: /tag list`, true);
+    }
+    const lines = found.slice(0, 20).map((b) => `• ${b.threadId ? '#' + b.threadId : 'General'} — ${(b.title || 'без названия').slice(0, 50)}`);
+    return send(chatId, threadId, `🏷 Темы с #${found[0].tags.find((t) => t === tagsModel.normalize(parts[0]).tag)}: ${found.length}\n${lines.join('\n')}`, true);
+  }
+
+  if (cmd === '/tag' && parts[0] && parts[0].toLowerCase() === 'list') {
+    return send(chatId, threadId, tagsModel.registryText(recs), true);
+  }
+
+  if (cmd === '/tag_access') {
+    if (role !== 'owner') return send(chatId, threadId, 'Кому выдано право — видит только владелец.', true);
+    const rows = tagsModel.grants().filter((g) => g.chatId === Number(chatId));
+    return send(chatId, threadId, rows.length
+      ? '🔑 Право ставить теги:\n' + rows.map((g) => `• ${g.threadId ? '#' + g.threadId : 'General'} — ${g.userId}`).join('\n') + '\nСвой id: /id.'
+      : 'Право ставить теги никому не выдано — ставит только владелец.', true);
+  }
+
+  if (cmd === '/tag_grant' || cmd === '/tag_revoke') {
+    if (role !== 'owner') return send(chatId, threadId, 'Выдавать право ставить теги может только владелец.', true);
+    const id = parts[0] || '';
+    const res = cmd === '/tag_grant'
+      ? tagsModel.grant(chatId, threadId, id, { by })
+      : tagsModel.revoke(chatId, threadId, id, { by });
+    return send(chatId, threadId, res.message, true);
+  }
+
+  const rec = bindingModel.get(chatId, threadId);
+  if (!rec) return send(chatId, threadId, 'Это не тема бота — сначала /open.', true);
+
+  if (!parts.length) {
+    if (Number(threadId) === 0) return send(chatId, threadId, tagsModel.cloudText(recs), true);
+    if (cmd === '/untag') return send(chatId, threadId, 'Формат: /untag <тег>. Что стоит — /tags.', true);
+    return sendWith(chatId, threadId, tagsModel.topicTagsText(rec), tagsModel.topicTagsKeyboard(chatId, threadId, rec));
+  }
+
+  if (cmd === '/untag') {
+    if (!canModifyTags(role, by, chatId, threadId, 'untag')) {
+      return send(chatId, threadId, 'Снимать теги может владелец или тот, кому выдано право в этой теме (/tag_grant).', true);
+    }
+    const res = tagsModel.removeTag(chatId, threadId, parts[0], { by, source: 'tg', reason: 'command' });
+    return send(chatId, threadId, res.message, true);
+  }
+
+  if (!canModifyTags(role, by, chatId, threadId, 'tag')) {
+    return send(chatId, threadId, 'Ставить теги может владелец или тот, кому выдано право в этой теме (/tag_grant).', true);
+  }
+  const res = tagsModel.addTags(chatId, threadId, parts, { by, source: 'tg', reason: 'command' });
+  if (!res.ok) return send(chatId, threadId, res.message, true);
+  // Частичный успех: тег поставлен, но про другой тег надо сказать честно.
+  const note = res.errors.length
+    ? '\n' + res.errors.map((e) => `#${e.tag} — ${e.error}`).join('; ')
+    : '';
+  const updated = bindingModel.get(chatId, threadId);
+  return sendWith(chatId, threadId, res.message + note, tagsModel.topicTagsKeyboard(chatId, threadId, updated));
+}
+
+async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId = '') {
   const name = String(cmd).replace(/^\//, '');
   if (role !== 'owner' && !VIEWER_COMMANDS.has(name)) {
     return send(chatId, threadId, 'Ваша роль — только чтение: команда недоступна.', true);
+  }
+  if (cmd === '/tag' || cmd === '/untag' || cmd === '/tags' || cmd === '/tag_grant'
+    || cmd === '/tag_revoke' || cmd === '/tag_access') {
+    return handleTagCommand(cmd, arg, chatId, threadId, role, userId);
   }
   if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
   if (cmd === '/menu') return sendWith(chatId, threadId, '📚 Выберите раздел:', menuKeyboard());
@@ -400,7 +501,8 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
       const where = b.threadId ? '#' + b.threadId : 'General';
       // Состояние темы в таблице: закрыта автоматикой архива или открыта (TZ docs/archive-sync.md).
       const topicState = b.threadId ? ` · тема ${b.topicClosed ? 'закрыта' : 'открыта'}` : '';
-      return `${mark} ${where} — ${(b.title || 'без названия').slice(0, 50)}\n   ${status}${b.primary ? ' · primary' : ''} · ${shortSessionId(b.sessionId || '—')}${topicState} · проверено ${checked}${b.lastError ? ' · ' + String(b.lastError).slice(0, 40) : ''}`;
+      const tagLine = Array.isArray(b.tags) && b.tags.length ? ' · 🏷 ' + b.tags.map((t) => '#' + t).join(' ') : '';
+      return `${mark} ${where} — ${(b.title || 'без названия').slice(0, 50)}\n   ${status}${b.primary ? ' · primary' : ''} · ${shortSessionId(b.sessionId || '—')}${topicState}${tagLine} · проверено ${checked}${b.lastError ? ' · ' + String(b.lastError).slice(0, 40) : ''}`;
     });
     const c = rows.reduce((acc, b) => { acc.total += 1; acc[b.status] = (acc[b.status] || 0) + 1; return acc; },
       { total: 0, active: 0, stale: 0, orphan: 0, pending: 0 });
@@ -844,6 +946,6 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner') {
 }
 
 module.exports = {
-  handleCommand, resolveSession, bindSessionToTopic, openSessionById, sessionView,
+  handleCommand, handleTagCommand, resolveSession, bindSessionToTopic, openSessionById, sessionView,
   showTopics, topicsViewFor, topicsRecords,
 };

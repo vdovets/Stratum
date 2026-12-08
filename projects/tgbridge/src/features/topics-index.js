@@ -189,7 +189,10 @@ function menuKeyboard(recs) {
       { text: `Служебные · ${counts.service}`, callback_data: cbList('service', 1) },
     ],
     [
+      { text: '🏷 Теги', callback_data: 'tp:tags' },
       { text: 'Найти тему', callback_data: 'tp:find' },
+    ],
+    [
       { text: 'Обновить', callback_data: 'tp:menu' },
     ],
   ] };

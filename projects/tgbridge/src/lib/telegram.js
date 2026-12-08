@@ -3,13 +3,15 @@
  * @role Telegram Bot API: вызов метода, разметка, отправка с разбивкой, вложения, закрытие/открытие темы, снятие мёртвой привязки.
  * @exports tg, keyboard, sendWith, send, dropDeadBinding, sendFile, closeForumTopic, reopenForumTopic,
  *          topicActionResult
- * @uses config, store, text, bindings, watchers
- * @invariants sendWith не бросает, но возвращает ok=false при недоставке; мёртвая тема или чат снимают привязку.
+ * @uses config, store, text, deliver, bindings, watchers
+ * @invariants sendWith не бросает, но возвращает ok=false при недоставке; мёртвая тема или чат снимают привязку;
+ *             429 повторяется по retry_after (кроме пути, где внешний слой уже ждёт).
  */
 const fs = require('fs');
 const path = require('path');
 const { TOKEN, API, MINIAPP, REPO_WEB, WORKDIR } = require('../config');
 const { chunks, mdToHtml, repoFileLinks, fileButtons } = require('./text');
+const { retryCall } = require('./deliver');
 
 
 /**
@@ -17,20 +19,34 @@ const { chunks, mdToHtml, repoFileLinks, fileButtons } = require('./text');
  *
  * @param {string} method
  * @param {object} [payload]
- * @param {{quietTransport?: boolean}} [options] quietTransport — не писать строку
- *   на транспортный сбой: вызывающий (поллер) сообщает о нём сам, с приглушением.
+ * @param {{quietTransport?: boolean, retry?: boolean, delay?: Function, maxRetries?: number,
+ *          maxWaitMs?: number}} [options] quietTransport — не писать строку на транспортный сбой:
+ *   вызывающий (поллер) сообщает о нём сам, с приглушением; retry: false — не повторять 429
+ *   (внешний слой уже ждёт); delay/maxRetries/maxWaitMs — для тестов и тонкой настройки.
  */
 async function tg(method, payload, options = {}) {
+  const data = await retryCall({
+    label: method,
+    delay: options.delay,
+    maxRetries: options.retry === false ? 0 : options.maxRetries,
+    maxWaitMs: options.maxWaitMs,
+    request: () => requestOnce(method, payload, options),
+  });
+  // Строка об отказе — один раз, после исчерпания повторов: 429 в ожидании уже сказал о себе.
+  if (data && data.ok === false && !data.transport
+    && !/TOPIC_NOT_MODIFIED/.test(String(data.description || ''))) {
+    console.error(method, 'failed:', data.description);
+  }
+  return data;
+}
+
+/** Одна попытка вызова Bot API: сеть не бросает наружу. */
+async function requestOnce(method, payload, options = {}) {
   try {
     const res = await fetch(`${API}/${method}`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload || {}),
     });
-    const data = await res.json().catch(() => ({ ok: false, description: 'bad json' }));
-    // TOPIC_NOT_MODIFIED — не ошибка: Telegram сообщает, что имя темы уже такое.
-    if (!data.ok && !/TOPIC_NOT_MODIFIED/.test(String(data.description || ''))) {
-      console.error(method, 'failed:', data.description);
-    }
-    return data;
+    return await res.json().catch(() => ({ ok: false, description: 'bad json' }));
   } catch (e) {
     if (!options.quietTransport) console.error(method, 'error:', e.message);
     // transport: true — сеть не ответила вовсе, это не ответ Telegram (B12 и /health).
@@ -98,8 +114,15 @@ function withFileButtons(markup, files) {
   return markup;
 }
 
-async function sendWith(chatId, threadId, text, replyMarkup) {
+async function sendWith(chatId, threadId, text, replyMarkup, options = {}) {
   const parts = chunks(text);
+  // retry: false — внешний слой (deliverWithRetry) уже ждёт по 429; delay — для тестов.
+  const tgOptions = {
+    retry: options.retry === false ? false : undefined,
+    delay: options.delay,
+    maxRetries: options.maxRetries,
+    maxWaitMs: options.maxWaitMs,
+  };
   let failed = '';
   for (let i = 0; i < parts.length; i++) {
     const base = {
@@ -107,11 +130,11 @@ async function sendWith(chatId, threadId, text, replyMarkup) {
       disable_web_page_preview: true,
       reply_markup: withFileButtons(i === parts.length - 1 ? replyMarkup : undefined, repoFileLinks(parts[i])),
     };
-    const rich = await tg('sendMessage', { ...base, text: mdToHtml(parts[i], { repo: REPO_WEB }), parse_mode: 'HTML' });
+    const rich = await tg('sendMessage', { ...base, text: mdToHtml(parts[i], { repo: REPO_WEB }), parse_mode: 'HTML' }, tgOptions);
     if (deadReply(rich)) { await dropDeadBinding(chatId, threadId); return { ok: false, dead: true, error: rich.description }; }
     if (rich.ok) continue;
     failed = rich.description || 'sendMessage failed';
-    const plain = await tg('sendMessage', { ...base, text: parts[i] });
+    const plain = await tg('sendMessage', { ...base, text: parts[i] }, tgOptions);
     if (deadReply(plain)) { await dropDeadBinding(chatId, threadId); return { ok: false, dead: true, error: plain.description }; }
     if (!plain.ok) failed = plain.description || failed;
     else failed = '';
@@ -134,8 +157,8 @@ async function dropDeadBinding(chatId, threadId) {
   }
 }
 
-async function send(chatId, threadId, text, withKeyboard) {
-  return sendWith(chatId, threadId, text, withKeyboard ? keyboard(chatId) : undefined);
+async function send(chatId, threadId, text, withKeyboard, options = {}) {
+  return sendWith(chatId, threadId, text, withKeyboard ? keyboard(chatId) : undefined, options);
 }
 
 async function sendFile(chatId, threadId, absPath) {

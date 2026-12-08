@@ -2,10 +2,11 @@
  * @file src/config.js
  * @role Конфигурация из env и secrets: токены, лимиты, пути, список допущенных.
  * @exports все константы конфигурации
- * @uses fs
+ * @uses fs, path
  * @invariants Не содержит логики и не ходит в сеть. Секреты не логируются.
  */
 const fs = require('fs');
+const path = require('path');
 
 function readEnvFile(p) {
   const out = {};
@@ -35,7 +36,7 @@ const ALLOWED_USERS = [...USER_ROLES.keys()];
 const VIEWER_COMMANDS = new Set([
   'help', 'start', 'status', 'server', 'health', 'containers', 'certs', 'queue',
   'sessions', 'logs', 'plugins', 'files', 'backup', 'link', 'usage', 'plan', 'goal', 'deploy', 'metrics',
-  'topics',
+  'topics', 'tags', 'tag', 'untag',   // теги: чтение; ставить может owner или grant (решает canModifyTags)
 ]);
 const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
 // База для ссылок на файлы репозитория в сообщениях бота: Telegram открывает
@@ -46,6 +47,20 @@ const OPS_URL = cfgBridge.OPS_URL || '';
 const OPS_TOKEN = cfgBridge.OPS_TOKEN || '';
 const STATE_FILE = process.env.BRIDGE_STATE_FILE || '/data/state.json';
 const WORKDIR = process.env.WORKDIR || '/workspace';
+// Теги: данные лежат рядом со state.json (в проде — /data), чтобы cap и prune
+// не зависели от WORKDIR; индекс и аудит — отдельные файлы, не state.json.
+const TAGS_DATA_DIR = process.env.BRIDGE_DATA_DIR || path.dirname(STATE_FILE);
+// Токен HTTP API тегов: файл секрета или env; без него API отвечает 401.
+function readTokenFile(p) {
+  try { return fs.readFileSync(p, 'utf8').trim(); } catch { return ''; }
+}
+const TAGS_API_TOKEN = process.env.TAGS_API_TOKEN || cfgBridge.TAGS_API_TOKEN
+  || readTokenFile(process.env.TAGS_TOKEN_FILE || '/run/secrets/tags-token') || '';
+// CORS — только наши страницы; localhost — для тестов и отладки.
+const TAGS_CORS_ORIGINS = String(process.env.TAGS_CORS_ORIGINS
+  || 'https://agents.offlinenet.io,https://core.offlinenet.io')
+  .split(',').map((s) => s.trim()).filter(Boolean);
+const TAGS_RATE_LIMIT = Number(process.env.TAGS_RATE_LIMIT || 30);
 // Области авто-синхронизации «из коробки»: включаются в state при старте
 // (дальше их можно выключать командой /sync auto, как обычно).
 const AUTO_SYNC_AREAS = String(process.env.AUTO_SYNC_AREAS || cfgBridge.AUTO_SYNC_AREAS || '')
@@ -71,4 +86,4 @@ const TLS_HOSTS = [
   'beszel.offlinenet.io', 'logs.offlinenet.io', 'stratum.is',
 ];
 
-module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, PORTAINER, PT_ENDPOINT, TLS_HOSTS };
+module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, TAGS_DATA_DIR, TAGS_API_TOKEN, TAGS_CORS_ORIGINS, TAGS_RATE_LIMIT, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, PORTAINER, PT_ENDPOINT, TLS_HOSTS };

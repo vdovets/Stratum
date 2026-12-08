@@ -3,6 +3,31 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/). Даты в UTC.
 
+## [1.17.0] — 2026-12-08
+
+### Added
+
+- **Ядро тегов (задание 2 плана тем/тегов):** ручные теги тем `/tag`, `/untag`,
+  `/tags`; право владельца выдать право ставить теги на конкретную тему
+  (`/tag_grant`, `/tag_revoke`, `/tag_access`); авто-теги из DSH — область,
+  статус, источник и события журнала (`#tool`, `#approval`, `#question`, `#plan`,
+  `#goal`, `#model`, `#file`, `#mcp`, `#plugin`); аудит `tagEvents` — кто, когда
+  и откуда поставил тег; индекс сообщений по явным хэштегам
+  (`data/tag-index.json`, cap 2000); HTTP API для будущих web/PWA и портала
+  (`GET /tags`, `/tags/index`, `/tags/events`, `/tags/health`, `POST /tags`)
+  с Bearer-токеном, CORS и лимитом 30 запросов в минуту. CLI агента —
+  `scripts/tags.mjs`, спецификация — `docs/tags.md`. Тестов 506.
+
+### Fixed
+
+- **Ответ команды переживает 429.** Telegram на лимите просит подождать
+  `retry_after`; раньше `tg()` отдавал отказ, и команда выглядела как «бот молчит»
+  (жалоба 08.12). Теперь общий `retryCall` из `src/lib/deliver.js` ждёт столько,
+  сколько просит Telegram, и повторяет вызов; зеркало и уведомления сохраняют свой
+  слой ожидания (`deliverWithRetry` передаёт `retry: false` в транспорт), поэтому
+  лимит не ждётся дважды. Тот же повтор закрывает P2 «429 в запасном пути
+  „Алерты“»: `postAlert` идёт через `send`, а `send` теперь ждёт `retry_after`.
+
 ## [1.16.1] — 2026-12-08
 
 ### Fixed

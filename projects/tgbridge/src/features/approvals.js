@@ -144,6 +144,12 @@ function syncState({ rows, stateOf } = {}) {
  * проверялись тестом без открытия порта.
  */
 function routeRequest(req, res) {
+  // Теги (задание 2): свои маршруты под /tags*, со своим токеном, CORS и лимитом.
+  // Отдельный модуль, чтобы приёмник алертов не знал про магазин тегов.
+  if (String(req.url || '').startsWith('/tags')) {
+    require('./tags-api').handle(req, res);
+    return;
+  }
   if (req.method === 'GET' && req.url.startsWith('/health')) {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(health()));
