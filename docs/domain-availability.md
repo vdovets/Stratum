@@ -255,6 +255,67 @@ node scripts/domain-scan.mjs --domains my.txt   # свой список, по о
 
 Продление в прайсе не показано: цифра — за первый год, вторую смотреть в корзине.
 
+## Orangewebsite: проверка и цены (наш регистратор)
+
+`stratum.is` живёт у Orangewebsite, поэтому те же 77 имён прогнаны через его проверку.
+Страница поиска — WHMCS с подгрузкой результатов скриптом, поэтому запросы шли
+в тот же эндпоинт, что у формы (`POST /cart.php`, `a=checkDomain`):
+[scripts/domain-check-orangewebsite.mjs](../scripts/domain-check-orangewebsite.mjs).
+Ничего не покупалось и в корзину не добавлялось.
+
+Итог по 77 именам: **67 свободны** (из них 14 в `.ai` — зона принимается, но цену
+считают вручную, «связаться с поддержкой»), 6 — зоны не продаются, 4 — WHMCS назвал
+занятыми (расхождение с реестром, разбор ниже).
+
+| Зона | Orangewebsite, € / год | Имена |
+|---|---|---|
+| `.link` ⚠ | 14,90 | `stratum.link` — реестр говорит «свободен», WHMCS — «занят» |
+| `.dev` | 21,90 | 19 имён: `joinstratum.dev`, `mystratum.dev`, `ourstratum.dev`, `stratumapp.dev`, `stratumcore.dev`, `stratumdesk.dev`, `stratumdev.dev`, `stratumglobal.dev`, `stratumgroup.dev`, `stratumhq.dev`, `stratumlabs.dev`, `stratumnet.dev`, `stratumnetwork.dev`, `stratumone.dev`, `stratumops.dev`, `stratumpool.dev`, `stratumworks.dev`, `stratumx.dev`, `trystratum.dev` |
+| `.app` | 22,00 | 14 имён: `mystratum.app`, `ourstratum.app`, `stratumapp.app`, `stratumdev.app`, `stratumglobal.app`, `stratumgroup.app`, `stratumnet.app`, `stratumnetwork.app`, `stratumone.app`, `stratumops.app`, `stratumpool.app`, `stratumworks.app`, `stratumx.app`, `trystratum.app` |
+| `.com` | 22,90 | `ourstratum.com` |
+| `.trade` ⚠ | 31,00 | `stratum.trade` — реестр: «No Data Found» (свободен), WHMCS: «занят» |
+| `.today` | 35,90 | `stratum.today` |
+| `.art` ⚠ | 39,90 | `stratum.art` — реестр: «DOMAIN NOT FOUND» (свободен), WHMCS: «занят» |
+| `.estate` | 55,00 | `stratum.estate` |
+| `.world` ⚠ | 68,90 | `stratum.world` — RDAP 404, WHMCS: «занят» |
+| `.fan` | 83,00 | `stratum.fan` |
+| `.io` | 92,00 | 14 имён: `joinstratum.io`, `mystratum.io`, `ourstratum.io`, `stratumai.io`, `stratumapp.io`, `stratumdesk.io`, `stratumdev.io`, `stratumglobal.io`, `stratumhq.io`, `stratumlabs.io`, `stratumnet.io`, `stratumnetwork.io`, `stratumpool.io`, `stratumworks.io` |
+| `.ac` | 100,90 | `stratum.ac` |
+| `.global` | 121,00 | `stratum.global` |
+| `.ai` | цена по запросу | 14 имён: `joinstratum.ai`, `mystratum.ai`, `ourstratum.ai`, `stratumcore.ai`, `stratumdesk.ai`, `stratumdev.ai`, `stratumglobal.ai`, `stratumnet.ai`, `stratumnetwork.ai`, `stratumone.ai`, `stratumops.ai`, `stratumpool.ai`, `stratumworks.ai`, `trystratum.ai` |
+| `.careers` `.click` `.fm` `.holding` `.jobs` `.labs` | не продаёт | WHMCS молча подменяет зону на `.org` — значит зоны у регистратора нет |
+
+### Четыре расхождения с реестром
+
+WHMCS называет занятыми `stratum.world`, `stratum.art`, `stratum.trade`, `stratum.link`,
+хотя реестры против: RDAP у всех четырёх — `404`; WHOIS `whois.nic.link` прямо пишет
+«Domain stratum.link is available for registration»; `whois.nic.art` — «DOMAIN NOT FOUND»;
+`whois.nic.trade` — «No Data Found»; DNS у всех — `NXDOMAIN`. Контрольный тест:
+случайные имена в тех же зонах (`zz-probe-9471.world/.art/.trade/.link`) WHMCS
+отдаёт как свободные с теми же ценами — то есть фильтр не сломан целиком.
+Вероятная причина — эти четыре имени реестры считают **premium/reserved**
+и WHMCS не умеет их продавать, показывая «занят». Вывод: **свободны по реестру,
+но у Orangewebsite их не купить** — только у регистратора, который умеет premium.
+Проверять в момент покупки, а не по одной цифре.
+
+### Сравнение с reg.ru (без пересчёта валюты)
+
+| Зона | reg.ru, ₽ | Orangewebsite, € |
+|---|---|---|
+| `.dev` | 3 366 | 21,90 |
+| `.com` | 1 905 | 22,90 |
+| `.today` | 409 | 35,90 |
+| `.estate` | 5 233 | 55,00 |
+| `.io` | 5 099 | 92,00 |
+| `.global` | 13 084 | 121,00 |
+| `.world` | 499 (акция) | 68,90 |
+| `.art` | 299 | 39,90 |
+
+Порядок цен похожий; заметно выделяются только `.world` и `.art`, где у reg.ru акция.
+Главное отличие не в цене, а в доступности: у reg.ru 74 из 77, у Orangewebsite —
+67 с ценой + 14 в `.ai` по запросу, а `.careers .click .fm .holding .jobs .labs`
+там не продаются вовсе.
+
 ## Откат
 
 Ничего в контуре не менялось: ни DNS, ни сервер, ничего не куплено. Откат — удалить
