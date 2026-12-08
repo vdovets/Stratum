@@ -1,3 +1,11 @@
+---
+topic: Perplexity MCP 2 — мост Stratum
+branch: feat/inbox-slice-2-1 + docs/mcp-2-1
+worktree: .worktrees/inbox-2 + .worktrees/mcp-2-docs
+pr: '#168, #170'
+status: ждёт ревью
+date: 2026-12-07
+---
 # Perplexity MCP 2 — мост Stratum: состояние сессии
 
 - Дата: 2026-12-07
