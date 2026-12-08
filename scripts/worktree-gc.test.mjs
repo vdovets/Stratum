@@ -9,10 +9,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
+import { createServer } from 'node:http'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { prState } from './worktree-gc.mjs'
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'worktree-gc.mjs')
 
@@ -115,4 +118,28 @@ test('грязное дерево влитой ветки не удаляетс�
   assert.equal(code, 0, out)
   assert.match(out, /wt-merged.*оставлено \(есть незакоммиченные файлы/)
   assert.ok(existsSync(merged))
+})
+
+// Долг 2026-12-08: скрипт ходил в api.github.com напрямую, игнорируя GITHUB_API_URL.
+test('prState: база API берётся из GITHUB_API_URL', async (t) => {
+  const seen = []
+  const server = createServer((req, res) => {
+    seen.push(req.url)
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify([{ number: 42, state: 'closed', merged_at: '2026-12-08T00:00:00Z' }]))
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+
+  const previous = process.env.GITHUB_API_URL
+  process.env.GITHUB_API_URL = `http://127.0.0.1:${server.address().port}`
+  t.after(() => {
+    if (previous === undefined) delete process.env.GITHUB_API_URL
+    else process.env.GITHUB_API_URL = previous
+  })
+
+  const state = await prState({ owner: 'o', repo: 'r' }, 'token', 'feat/merged')
+  assert.equal(state.state, 'merged')
+  assert.equal(state.number, 42)
+  assert.match(seen[0], /^\/repos\/o\/r\/pulls\?/)
 })
