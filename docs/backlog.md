@@ -277,10 +277,14 @@
   `data/rotation.log` и `journalctl -u stratum-token-rotation`, но не приходит уведомлением.
   Кандидат: монитор «Ротация токенов stratum» (push) + `kuma_push` из скрипта ротации, как
   в `stratum-backup.sh`. Новый объект — своя строка реестра и `docs/kuma-*.md`.
-- [ ] **stratum-mcp: бэкап аудита и research-заметок (P2).** Включить в политику restic
-  `/opt/stacks/stratum-mcp/data/audit.jsonl` (без содержимого запросов) и
-  `projects/crypto/data/research/` (JSON-заметки, gitignored); проверить восстановление, как в
-  [backup-checks.md](backup-checks.md). Правка политики — `infra/`. **«да» владельца 2026-12-08 — делать.**
+- [x] **stratum-mcp: бэкап аудита и research-заметок (P2) — проверено 2026-12-08**
+  («да» владельца 2026-12-08). Правка политики не понадобилась: restic и так берёт
+  `/opt/stacks` (аудит) и `/srv/stratum/volume` (research-заметки) — вместо надежды на ширину
+  появилась своя проверка: `infra/backup/check-stratum-data.sh` (только чтение, восстановление
+  в `/tmp`, удаляет свой каталог). Прогон: снапшот `70b35f24` (08.12 03:30 CET), `audit.jsonl`
+  восстановлен — 19 строк, все JSONL с `ts/client/status`; живой аудит после снапшота вырос до 30 строк
+  (норма); research-заметок пока нет, путь покрыт. Запись — [backup-checks.md](backup-checks.md),
+  реестр `DT-06`/`DT-07`.
 - [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
   токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
 - [x] **1С-ERP MCP → DSH — снято владельцем 2026-12-07.** Это его собственный MCP-сервер,

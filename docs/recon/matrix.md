@@ -81,6 +81,8 @@
 | DT-02 `counter.db` | ✅ | ✅ | restore проверен 2026-12-03 |
 | DT-04 `portainer_data` | ✅ | ✅ | |
 | DT-05 `search_cache` | ✅ | ✅ | именованный том; безымянные удалены |
+| DT-06 `stratum-mcp/data` | ✅ | ➖ | ✅ | ➖ | ➖ | ✅ | ➖ | аудит в restic, восстановление проверено 08.12 |
+| DT-07 `crypto/data/research` | ❌ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | заметок пока нет; путь покрыт restic |
 | NW-01 `proxy_net` | ✅ | ✅ | |
 | NW-02 `btc_btc_internal` | ✅ | ✅ | |
 
