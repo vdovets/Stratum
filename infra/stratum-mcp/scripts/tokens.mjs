@@ -2,8 +2,10 @@
 // Токены stratum-mcp: токены выдаются по клиентам, в tokens.json лежат только
 // sha256-хеши. Плейнтекст пишется в отдельный файл 600 и печатается только путь.
 //
-//   node scripts/tokens.mjs issue <client>   — новый токен клиента (или замена)
-//   node scripts/tokens.mjs revoke <client>  — отозвать клиента
+//   node scripts/tokens.mjs issue <client> --allow <список>  — новый токен (старый сразу мёртв)
+//   node scripts/tokens.mjs rotate <client>  — новый токен, старый остаётся рабочим до confirm
+//   node scripts/tokens.mjs confirm <client> — закрыть окно: предыдущий токен отозван
+//   node scripts/tokens.mjs revoke <client>  — отозвать клиента целиком
 //   node scripts/tokens.mjs list             — список клиентов (без секретов)
 //
 // Файлы: $TOKENS_FILE (по умолчанию ./secrets/tokens.json),
@@ -51,8 +53,67 @@ if (command === 'list') {
   if (names.length === 0) console.log(`клиентов нет: ${file}`);
   else console.log(`клиенты (${file}):\n${names.map((name) => {
     const record = typeof clients[name] === 'string' ? { hash: clients[name], allow: ['*'] } : clients[name];
-    return `  ${name}  sha256:${record.hash.slice(0, 8)}…  allow: ${(record.allow ?? ['*']).join(',')}`;
+    const window = record.prev ? '  окно ротации: новый токен выдан, старый ещё работает (confirm)' : '';
+    return `  ${name}  sha256:${record.hash.slice(0, 8)}…  allow: ${(record.allow ?? ['*']).join(',')}${window}`;
   }).join('\n')}`);
+  process.exit(0);
+}
+
+/** Плейнтекст — только в secrets/<client>.token (600); в чат и логи значение не идёт. */
+function writePlaintext(clientName, token) {
+  const tokenFile = path.join(dir, `${clientName}.token`);
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  fs.writeFileSync(tokenFile, `${token}\n`, { mode: 0o600 });
+  fs.chmodSync(tokenFile, 0o600);
+  return tokenFile;
+}
+
+if (command === 'rotate' || command === 'confirm') {
+  if (!client || !NAME_RE.test(client)) {
+    console.error(`укажите имя клиента: ${command} <perplexity|dsh>`);
+    process.exit(2);
+  }
+  const clients = load();
+  const record = clients[client];
+  if (!record) {
+    console.error(`клиента "${client}" нет: сначала issue`);
+    process.exit(1);
+  }
+  const current = typeof record === 'string' ? { hash: record, allow: ['*'] } : record;
+
+  if (command === 'confirm') {
+    if (!current.prev) {
+      console.error(`у клиента "${client}" нет предыдущего токена: окно ротации не открыто`);
+      process.exit(1);
+    }
+    const { prev, ...rest } = current;
+    clients[client] = rest;
+    save(clients);
+    console.log(`клиент "${client}": окно ротации закрыто, предыдущий токен отозван`);
+    process.exit(0);
+  }
+
+  if (current.prev) {
+    // Иначе владелец не успеет заменить токен, а старый потеряется молча.
+    console.error(
+      `у клиента "${client}" уже есть предыдущий токен: сначала confirm (или revoke), потом rotate`,
+    );
+    process.exit(1);
+  }
+  const token = newToken();
+  clients[client] = {
+    hash: sha256(token),
+    prev: current.hash,
+    allow: current.allow ?? ['*'],
+    rotatedAt: new Date().toISOString(),
+  };
+  save(clients);
+  const tokenFile = writePlaintext(client, token);
+  console.log(
+    `клиент "${client}": новый токен sha256:${clients[client].hash.slice(0, 8)}…, старый работает до confirm`,
+  );
+  console.log(`плейнтекст: ${tokenFile} (600) — замените в клиенте и удалите файл`);
+  console.log(`затем: node scripts/tokens.mjs confirm ${client}`);
   process.exit(0);
 }
 
@@ -85,15 +146,12 @@ if (command === 'issue') {
   const clients = load();
   clients[client] = { hash: sha256(token), allow };
   save(clients);
-  const tokenFile = path.join(dir, `${client}.token`);
-  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-  fs.writeFileSync(tokenFile, `${token}\n`, { mode: 0o600 });
-  fs.chmodSync(tokenFile, 0o600);
+  const tokenFile = writePlaintext(client, token);
   console.log(`токен клиента "${client}" выдан: sha256:${clients[client].hash.slice(0, 8)}…, allow: ${allow.join(',')}`);
   console.log(`плейнтекст: ${tokenFile} (600) — вставьте в коннектор и удалите файл`);
   console.log(`клиенты: ${Object.keys(clients).join(', ')}`);
   process.exit(0);
 }
 
-console.error('команды: issue <client> | revoke <client> | list');
+console.error('команды: issue <client> --allow <список> | rotate <client> | confirm <client> | revoke <client> | list');
 process.exit(2);

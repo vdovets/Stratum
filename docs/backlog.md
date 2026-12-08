@@ -251,23 +251,42 @@
   последний beat `status 1`, ping 30 мс (`/api/status-page/heartbeat/stratum`).
 - [x] **stratum-mcp: коннектор Perplexity** — сделан: в аудите сервера строка
   `2026-12-07T00:21:30Z perplexity market_snapshot ok`; коннектор работает через custom connector.
-- [ ] **stratum-mcp: страница портала про сам мост (P2).** В реестре — `PR-` (номер в PR, где
-  страница появится). Состав: зачем мост, два инструмента (`recent_signals`, `market_snapshot`),
-  быстрые коды `#СИГНАЛЫ`/`#СНИМОК`/`#ИТОГ`, границы (только чтение; без raw_text/docs/сессий),
-  как проверить (`/healthz`, аудит, Kuma 21), откат. Источник — [stratum-mcp.md](stratum-mcp.md);
-  сборка — `docs/portal/build.py`, выкладка — `scripts/deploy-tgbridge.sh --portal-only`,
-  ревью — скилл `ui-review`. **«да» владельца 2026-12-08 — делать.**
-- [ ] **stratum-mcp: нагрузочный тест (P2).** Скрипт в `scripts/` (не `infra/`): `GET /healthz` и
-  `POST /mcp` с `tools/list`, замер p50/p95 до лимита 60/мин на клиента. Прогон в прод — в окне
-  и с «да» владельца; результат — в `docs/stratum-mcp.md`. **«да» владельца 2026-12-08 — делать.**
-- [ ] **stratum-mcp: ротация токенов по расписанию (P2).** Инструменты есть
-  (`infra/stratum-mcp/scripts/tokens.mjs issue|revoke`, плейнтекст в `/opt/stacks/stratum-mcp/secrets/`);
-  расписание — таймер/календарь на хосте, это `infra/`. **«да» владельца 2026-12-08 — делать.**
-- [ ] **stratum-mcp: бэкап аудита и research-заметок (P2).** Включить в политику restic
-  `/opt/stacks/stratum-mcp/data/audit.jsonl` (без содержимого запросов) и
-  `projects/crypto/data/research/` (JSON-заметки, gitignored); проверить восстановление, как в
-  [backup-checks.md](backup-checks.md). Правка политики — `infra/`. **«да» владельца 2026-12-08 — делать.**
-- [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
+- [x] **stratum-mcp: страница портала про сам мост (P2) — собрана 2026-12-08**
+  («да» владельца 2026-12-08). Страница `/mcp.html` (`PR-35`), источник — `docs/portal/mcp.md`:
+  зачем мост, два инструмента, быстрые коды `#СИГНАЛЫ`/`#СНИМОК`/`#ИТОГ`, границы (только
+  чтение), как проверить (`/healthz`, Kuma 21, аудит, замер задержек), ротация и откат.
+  Сборка — `docs/portal/build.py` (страниц стало 35), меню и карта — из `PAGES`.
+  **Выкладка** `scripts/deploy-tgbridge.sh --portal-only` — после мержа: сборка идёт из
+  `main`-дерева на хосте. Ревью интерфейса — скилл `ui-review`.
+- [x] **stratum-mcp: нагрузочный тест (P2) — сделан 2026-12-08** («да» владельца 2026-12-08).
+  Скрипт [`scripts/mcp-loadtest.mjs`](../scripts/mcp-loadtest.mjs): `GET /healthz` и
+  `POST /mcp tools/list`, последовательный и параллельный режимы, темп от лимита,
+  валидация тела, тесты — 13 (`node --test scripts/mcp-loadtest.test.mjs`). Прогон в проде
+  2026-12-08 22:31–22:35 МСК, клиент `dsh`: `healthz` 120×4 — p50 7 мс, p95 61 мс;
+  `tools/list` 55×1,1 с — p50 7 мс, p95 23 мс; пачка 10×5 параллельно — p50 13 мс, p95 22 мс;
+  65 подряд — `200×60` и `429×5` (`status: rate_limited` в аудите). Цифры, ограничения
+  замера и команды — [stratum-mcp.md](stratum-mcp.md) §9.
+- [x] **stratum-mcp: ротация токенов по расписанию (P2) — сделана в коде 2026-12-08**
+  («да» владельца 2026-12-08), **таймер на хосте ждёт отдельного «да» на применение.**
+  Окно ротации: `tokens.mjs rotate <client>` ставит новый хеш и `prev`, старый токен работает
+  до `confirm`; сервис перечитывает `tokens.json` без перезапуска (`src/tokens-store.js`).
+  Расписание — `infra/stratum-mcp/rotate/` (таймер `stratum-token-rotation.timer`, ежедневно
+  04:20 CET, `rotation.json` = 90 дней), установка — `scripts/install-stratum-token-rotation.sh`
+  (`--apply` / `--remove`), политика и шаги владельца — [stratum-mcp-tokens.md](stratum-mcp-tokens.md),
+  реестр `TM-05`. Тесты — `cd infra/stratum-mcp && node --test`.
+- [ ] **stratum-mcp: push-монитор Kuma на ротацию (P3).** Сейчас факт ротации виден в
+  `data/rotation.log` и `journalctl -u stratum-token-rotation`, но не приходит уведомлением.
+  Кандидат: монитор «Ротация токенов stratum» (push) + `kuma_push` из скрипта ротации, как
+  в `stratum-backup.sh`. Новый объект — своя строка реестра и `docs/kuma-*.md`.
+- [x] **stratum-mcp: бэкап аудита и research-заметок (P2) — проверено 2026-12-08**
+  («да» владельца 2026-12-08). Правка политики не понадобилась: restic и так берёт
+  `/opt/stacks` (аудит) и `/srv/stratum/volume` (research-заметки) — вместо надежды на ширину
+  появилась своя проверка: `infra/backup/check-stratum-data.sh` (только чтение, восстановление
+  в `/tmp`, удаляет свой каталог). Прогон: снапшот `70b35f24` (08.12 03:30 CET), `audit.jsonl`
+  восстановлен — 19 строк, все JSONL с `ts/client/status`; живой аудит после снапшота вырос до 30 строк
+  (норма). research-заметок ещё нет: их восстановление **не проверялось**, пока проверяется только
+  широкий путь — с первой заметкой проверка включится сама. Запись — [backup-checks.md](backup-checks.md),
+  реестр `DT-06`/`DT-07`.- [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
   токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
 - [x] **1С-ERP MCP → DSH — снято владельцем 2026-12-07.** Это его собственный MCP-сервер,
   подключённый к Perplexity Pro; в DSH его не подключаем, транспорт/авторизацию не выясняем.

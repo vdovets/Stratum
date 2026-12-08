@@ -13,6 +13,9 @@ export function createApp({
   maxRequestBytes = 64 * 1024,
   version = '0.1.0',
 }) {
+  // tokens — Map либо функция, возвращающая Map: функция позволяет перечитать
+  // файл после ротации без перезапуска (см. src/tokens-store.js).
+  const tokensOf = typeof tokens === 'function' ? tokens : () => tokens;
   function sendJson(res, status, payload, headers = {}) {
     const body = JSON.stringify(payload);
     res.writeHead(status, {
@@ -70,7 +73,7 @@ export function createApp({
       return;
     }
 
-    const auth = authenticate(req.headers.authorization, tokens);
+    const auth = authenticate(req.headers.authorization, tokensOf());
     if (!auth.ok) {
       await audit.write({ client: null, tool: null, args_hash: null, duration_ms: 0, status: auth.status === 401 ? 'auth_missing' : 'auth_denied' });
       const headers = auth.status === 401 ? { 'www-authenticate': 'Bearer realm="stratum-mcp"' } : {};

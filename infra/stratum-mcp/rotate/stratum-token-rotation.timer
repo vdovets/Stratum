@@ -1,0 +1,12 @@
+[Unit]
+Description=Stratum: check stratum-mcp token rotation daily
+
+[Timer]
+# Хост живёт в Europe/Berlin (CET): 04:20 CET = 05:20 МСК, после ночного бэкапа (03:30).
+OnCalendar=*-*-* 04:20:00
+RandomizedDelaySec=5m
+Persistent=true
+Unit=stratum-token-rotation.service
+
+[Install]
+WantedBy=timers.target

@@ -69,9 +69,15 @@ Perplexity и сценариях — [docs/stratum-mcp.md](../../docs/stratum-mc
 ```bash
 node infra/stratum-mcp/scripts/tokens.mjs issue perplexity --allow recent_signals
 node infra/stratum-mcp/scripts/tokens.mjs issue dsh --allow "*"
+node infra/stratum-mcp/scripts/tokens.mjs rotate dsh      # окно: новый токен + prev
+node infra/stratum-mcp/scripts/tokens.mjs confirm dsh     # окно закрыто, старый отозван
 node infra/stratum-mcp/scripts/tokens.mjs revoke perplexity
 node infra/stratum-mcp/scripts/tokens.mjs list
 ```
+
+Ротация по расписанию — `rotate/` (таймер `stratum-token-rotation.timer`),
+политика — [docs/stratum-mcp-tokens.md](../../docs/stratum-mcp-tokens.md). `tokens.json` перечитывается
+на лету: перезапуск после ротации не нужен.
 
 Плейнтекст появляется только в `secrets/<client>.token` (600) — его вставляют в
 коннектор/бандл и удаляют. В чат, git и логи токен не попадает.
@@ -83,6 +89,8 @@ node infra/stratum-mcp/scripts/tokens.mjs list
 `unknown_tool`, `not_allowed`, `auth_missing`, `auth_denied`, `rate_limited`. Содержимое
 заметок и аргументов не пишется — только `args_hash` (16 hex от sha256).
 Ротация по 20 МБ, хранится 5 файлов.
+Аудит входит в ночной restic (каталог `/opt/stacks`); отдельная проверка восстановления —
+`infra/backup/check-stratum-data.sh` (порядок и нормы — [docs/backup-checks.md](../../docs/backup-checks.md)).
 
 ## Переменные окружения
 
@@ -119,6 +127,17 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://mcp.offlinenet.io/mcp  
 curl -s -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' https://mcp.offlinenet.io/mcp
 ```
+
+Живые задержки и лимит (из корня репозитория; данные сервиса не меняются, аудит пишет только отказы 429):
+
+```bash
+node scripts/mcp-loadtest.mjs --health-only --health-requests 120
+node scripts/mcp-loadtest.mjs --token-file /tmp/dsh-secrets/stratum-mcp-token --mcp-requests 10 --mcp-concurrency 5
+node scripts/mcp-loadtest.mjs --token-file /tmp/dsh-secrets/stratum-mcp-token --mcp-requests 55 --mcp-interval-ms 1100
+node --test scripts/mcp-loadtest.test.mjs    # тесты самого скрипта (13)
+```
+
+Цифры последнего прогона и ограничения замера — [docs/stratum-mcp.md](../../docs/stratum-mcp.md) §9.
 
 ## Откат
 

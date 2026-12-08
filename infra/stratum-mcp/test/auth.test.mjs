@@ -47,3 +47,28 @@ test('authenticate: лишние пробелы и регистр схемы', (
   assert.equal(authenticate('  Bearer   tok  ', tokens).client, 'dsh');
   assert.equal(authenticate('BEARER tok', tokens).client, 'dsh');
 });
+
+test('parseTokens: prev — необязательный второй хеш, мусор в нём отвергается', () => {
+  const current = tokenHashHex('новый');
+  const previous = tokenHashHex('старый');
+  const parsed = parseTokens({ clients: { dsh: { hash: current, prev: previous, allow: ['*'] } } }).get('dsh');
+  assert.equal(parsed.prev.length, 32);
+  assert.equal(parseTokens({ dsh: current }).get('dsh').prev, null);
+  assert.throws(() => parseTokens({ dsh: { hash: current, prev: 'не-хеш' } }), /prev/);
+});
+
+test('authenticate: во время окна ротации работают оба токена, после confirm — только новый', () => {
+  const tokens = new Map([
+    [
+      'dsh',
+      { hash: hashToken('новый'), prev: hashToken('старый'), allow: ['*'] },
+    ],
+  ]);
+  assert.equal(authenticate('Bearer новый', tokens).ok, true);
+  assert.equal(authenticate('Bearer старый', tokens).ok, true);
+  assert.equal(authenticate('Bearer чужой', tokens).status, 403);
+
+  const closed = new Map([['dsh', { hash: hashToken('новый'), prev: null, allow: ['*'] }]]);
+  assert.equal(authenticate('Bearer новый', closed).ok, true);
+  assert.equal(authenticate('Bearer старый', closed).status, 403);
+});

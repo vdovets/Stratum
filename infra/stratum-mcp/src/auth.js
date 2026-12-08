@@ -16,6 +16,12 @@ export function tokenHashHex(token) {
   return hashToken(token).toString('hex');
 }
 
+/** Приводит значение из tokens.json к 64 hex; пустое или мусор — null. */
+function normalizeHash(raw) {
+  const hex = String(raw ?? '').trim().toLowerCase().replace(/^sha256:/, '');
+  return HASH_RE.test(hex) ? hex : null;
+}
+
 function parseAllow(raw, name) {
   if (raw === undefined) return ['*'];
   if (!Array.isArray(raw) || raw.length === 0) {
@@ -45,9 +51,15 @@ export function parseTokens(raw) {
     if (!NAME_RE.test(name)) throw new Error(`tokens: недопустимое имя клиента "${name}"`);
     const record = typeof value === 'string' ? { hash: value } : value;
     if (!record || typeof record !== 'object') throw new Error(`tokens: клиент "${name}" — ожидается строка или объект`);
-    const hash = String(record.hash ?? '').trim().toLowerCase().replace(/^sha256:/, '');
-    if (!HASH_RE.test(hash)) throw new Error(`tokens: клиент "${name}" — нужен sha256-хеш (64 hex)`);
-    map.set(name, { hash: Buffer.from(hash, 'hex'), allow: parseAllow(record.allow, name) });
+    const hash = normalizeHash(record.hash);
+    if (!hash) throw new Error(`tokens: клиент "${name}" — нужен sha256-хеш (64 hex)`);
+    // prev — предыдущий токен на время ротации: клиент ещё не заменил значение,
+    // поэтому оба хеша рабочие до явного confirm (см. scripts/tokens.mjs).
+    const prev = record.prev === undefined || record.prev === null ? null : normalizeHash(record.prev);
+    if (record.prev !== undefined && record.prev !== null && !prev) {
+      throw new Error(`tokens: клиент "${name}" — prev должен быть sha256-хешем (64 hex)`);
+    }
+    map.set(name, { hash: Buffer.from(hash, 'hex'), prev: prev ? Buffer.from(prev, 'hex') : null, allow: parseAllow(record.allow, name) });
   }
   if (map.size === 0) throw new Error('tokens: список клиентов пуст');
   return map;
@@ -76,8 +88,14 @@ export function authenticate(header, tokens) {
   const digest = hashToken(token);
   let match = null;
   for (const [name, record] of tokens) {
-    const equal = record.hash.length === digest.length && crypto.timingSafeEqual(record.hash, digest);
-    if (equal) match = { name, allow: record.allow };
+    // Сравниваем с текущим хешем и (если есть) с предыдущим: так ротация не
+    // отключает клиента до того, как он получит новый токен.
+    const candidates = record.prev ? [record.hash, record.prev] : [record.hash];
+    for (const candidate of candidates) {
+      if (candidate.length === digest.length && crypto.timingSafeEqual(candidate, digest)) {
+        match = { name, allow: record.allow };
+      }
+    }
   }
   return match ? { ok: true, client: match.name, allow: match.allow } : { ok: false, status: 403 };
 }

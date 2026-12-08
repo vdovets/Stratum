@@ -36,6 +36,7 @@ RECIPES = os.path.join(REPO, 'docs', 'recipes.json')
 DSH_DOC = os.path.join(ROOT, 'dsh.md')
 MODELS_DOC = os.path.join(ROOT, 'models.md')
 CRYPTO_DOC = os.path.join(ROOT, 'crypto.md')
+MCP_DOC = os.path.join(ROOT, 'mcp.md')
 JOURNAL_DOC = os.path.join(ROOT, 'journal.md')
 SECURITY = os.path.join(REPO, 'docs', 'security.md')
 BACKLOG = os.path.join(REPO, 'docs', 'backlog.md')
@@ -47,7 +48,7 @@ SESSIONS_DIR = os.path.join(REPO, 'docs', 'sessions')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.4.0'
+VERSION = '1.5.0'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -105,6 +106,7 @@ PAGES = [
     ('polygon.html', 'полигон', 'Бот', 'docs/polygon.md', '2026-12-06'),
     ('dsh.html', 'возможности агента', 'DSH', 'docs/portal/dsh.md', '2026-12-04'),
     ('second-opinion.html', 'второе мнение', 'DSH', 'docs/portal/second-opinion.md', '2026-12-07'),
+    ('mcp.html', 'мост Stratum', 'DSH', 'docs/portal/mcp.md', '2026-12-08'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
     ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
     ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
@@ -149,6 +151,10 @@ td, th { border-top:1px solid var(--line); padding:7px 8px; vertical-align:top; 
 th { font:10.5px/1.4 ui-monospace,Consolas,monospace; color:var(--muted);
   text-transform:uppercase; letter-spacing:1px; border-top:none; }
 td code { font:12.5px ui-monospace,Consolas,monospace; background:#f1efe9; padding:1px 4px; }
+/* Длинный URL в ячейке больше не раздвигает таблицу: на телефоне страница
+   уезжала в горизонтальный скролл (нашла ui-review страницы /mcp.html 08.12). */
+td { overflow-wrap:anywhere; }
+td code { overflow-wrap:anywhere; }
 h3 { font-size:13.5px; font-weight:normal; margin:24px 0 6px; }
 h4 { font-size:12px; font-weight:normal; margin:16px 0 4px; color:#4a4a4a; }
 .toc { border:1px solid var(--line); background:#fff; padding:14px 20px; margin:18px 0 28px; }
@@ -644,6 +650,12 @@ def page_crypto():
                    '<code>docs/portal/crypto.md</code>.')
 
 
+def page_mcp():
+    return page_md(MCP_DOC, 'Мост Stratum', 'MCP · данные проекта для Perplexity и агента', 'mcp.html',
+                   'Как внешние ИИ-клиенты читают журнал сигналов и снимок рынка: адрес, два инструмента,'
+                   ' быстрые коды, границы и проверка.')
+
+
 def page_journal():
     return page_md(JOURNAL_DOC, 'Журнал', 'offlinenet.tech · двуязычный, деплой', 'journal.html',
                    'Публичный бортжурнал проекта: страницы, сборка, деплой и правила. Источник — '
@@ -1118,6 +1130,7 @@ def main():
     open(os.path.join(OUT, 'security.html'), 'w', encoding='utf-8').write(page_security())
     open(os.path.join(OUT, 'polygon.html'), 'w', encoding='utf-8').write(page_polygon())
     open(os.path.join(OUT, 'crypto.html'), 'w', encoding='utf-8').write(page_crypto())
+    open(os.path.join(OUT, 'mcp.html'), 'w', encoding='utf-8').write(page_mcp())
     open(os.path.join(OUT, 'journal.html'), 'w', encoding='utf-8').write(page_journal())
     open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
     open(os.path.join(OUT, 'models.html'), 'w', encoding='utf-8').write(page_models())
