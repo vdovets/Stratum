@@ -218,6 +218,17 @@ def main(out=None):
                               + (result.stderr or result.stdout).strip()[:200])
     else:
         errors.append('нет claims.html')
+    # GitHub: правила и цикл — страница обязана показать шаги цикла, GH-11 и опасные
+    # пути, иначе она теряет смысл при правке источника.
+    gh = os.path.join(out, 'github.html')
+    if os.path.exists(gh):
+        text_gh = open(gh, encoding='utf-8').read()
+        for needle, label in (('09:30', 'шаги цикла'), ('GH-11', 'GH-11'),
+                              ('Опасные пути', 'опасные пути'), ('[GH-IDEA]', 'метка идей')):
+            if needle not in text_gh:
+                errors.append(f'github.html: нет блока — {label}')
+    else:
+        errors.append('нет github.html')
     # Тема сессии: файл с шапкой front matter не должен терять название —
     # на /sessions.html раньше в колонке «тема» стояло имя файла.
     sessions_dir = os.path.join(build.REPO, 'docs', 'sessions')

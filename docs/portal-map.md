@@ -99,6 +99,7 @@
 | `/backlog.html` | бэклог: что ждёт владельца и что в работе (из `docs/backlog.md`) |
 | `/sessions.html` | параллельные сессии: активные, правила, журнал сессий (из `docs/sessions/`) |
 | `/claims.html` | сессии и претензии: кто в работе (из `docs/sessions/active.md`), занятые версии и T-ID (снимок `docs/portal/claims.json`, делает `node scripts/portal-claims.mjs`) |
+| `/github.html` | GitHub-цикл: что происходит само, правила и проверки, сценарии и действия владельца (из `docs/github/portal.md` и `docs/rules/registry.json`) |
 | `/crypto.html` | BTC-проект: что работает, документы, что дальше (из `docs/portal/crypto.md`) |
 | `/journal.html` | журнал `offlinenet.tech`: страницы, сборка, деплой (из `docs/portal/journal.md`) |
 | `/sitemap.html` | карта портала: страницы, источники, свежесть, версия |
