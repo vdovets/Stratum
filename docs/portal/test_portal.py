@@ -12,8 +12,11 @@
 Без аргумента проверяется docs/portal/html (то, что лежит рядом с build.py).
 """
 import html
+import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -137,19 +140,33 @@ def main(out=None):
         if 'снимок' not in text:
             errors.append('monitoring.html: нет блока снимка Kuma')
 
-    # Сессии и претензии: страница обязана показать числа из claim.mjs (или честно
-    # сказать, что данных нет) и строки из sessions-index.mjs.
+    # Сессии и претензии: страница читает снимок docs/portal/claims.json (на хосте
+    # нет node), поэтому проверяем, что строки сессий из снимка попали в HTML,
+    # а сам снимок не разошёлся с файлами сессий (если node есть — как в CI).
     claims = os.path.join(out, 'claims.html')
+    snapshot = os.path.join(build.REPO, 'docs', 'portal', 'claims.json')
     if os.path.exists(claims):
         text = open(claims, encoding='utf-8').read()
         if 'претендуют' not in text:
             errors.append('claims.html: нет вводного блока о претензиях')
-        if 'свободна' not in text and 'не получены при сборке' not in text:
+        if 'свободна' not in text and 'снимок чисел не найден' not in text:
             errors.append('claims.html: нет ни таблицы версий, ни честной пометки')
-        index = build.node_json('sessions-index.mjs', ['--json']) or {}
-        for row in index.get('rows') or []:
+        try:
+            data = json.load(open(snapshot, encoding='utf-8'))
+        except Exception:
+            data = {}
+            errors.append('docs/portal/claims.json: нет или не читается — '
+                          'node scripts/portal-claims.mjs')
+        for row in data.get('sessions') or []:
             if html.escape(str(row.get('topic') or '')) not in text:
                 errors.append('claims.html: нет строки сессии — ' + str(row.get('topic')))
+        if shutil.which('node'):
+            result = subprocess.run(
+                ['node', os.path.join(build.REPO, 'scripts', 'portal-claims.mjs'), '--check'],
+                capture_output=True, text=True)
+            if result.returncode != 0:
+                errors.append('claims.json расходится с сессиями — пересоберите: '
+                              + (result.stderr or result.stdout).strip()[:200])
     else:
         errors.append('нет claims.html')
     if errors:

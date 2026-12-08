@@ -133,7 +133,7 @@
 | `/polygon.html` | `docs/polygon.md` |
 | `/backup.html` | `docs/backup-checks.md` + таймеры из инвентаря |
 | `/sessions.html` | `docs/sessions/active.md` + `docs/sessions/*.md` |
-| `/claims.html` | `scripts/sessions-index.mjs --json` + `scripts/claim.mjs --json` (вызываются при сборке) |
+| `/claims.html` | `docs/portal/claims.json` — снимок: `node scripts/portal-claims.mjs` (сессии, версии, T-ID) |
 | `/documents.html` | обход `docs/`, ADR, истории, отчётов, сессий, сверки, аудита, крипто-документов |
 | `/monitoring.html` | раздел «Мониторинг» в `docs/inventory.md` + снимок публичной страницы Kuma при сборке |
 | `/crypto.html` | `docs/portal/crypto.md` |

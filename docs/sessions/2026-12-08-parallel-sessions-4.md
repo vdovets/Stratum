@@ -17,8 +17,8 @@ date: 2026-12-08
 ## План
 
 1. Портал «Сессии и претензии» — `PR-36`, страница `/claims.html`:
-   активные сессии из `sessions-index.mjs --json` и занятые версии/T-ID из
-   `claim.mjs --json`; реестр и матрица — в том же PR.
+   снимок `docs/portal/claims.json` (`node scripts/portal-claims.mjs` — те же расчёты,
+   что `sessions-index.mjs --json` и `claim.mjs --json`); реестр и матрица — в том же PR.
 2. GH-10 — расширить `scripts/github-audit.mjs`: PR без движения > 36 ч,
    дубли версий/T-ID среди открытых PR, нет тега у версии из `CHANGELOG.md`;
    фикстуры. Предупреждение, не блокировка.

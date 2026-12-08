@@ -45,8 +45,7 @@ BACKUP_CHECKS = os.path.join(REPO, 'docs', 'backup-checks.md')
 PARALLEL = os.path.join(REPO, 'docs', 'parallel-sessions.md')
 SESSION_ARCHIVE = os.path.join(REPO, 'docs', 'session-archive.md')
 SESSIONS_DIR = os.path.join(REPO, 'docs', 'sessions')
-SESSIONS_INDEX = os.path.join(REPO, 'scripts', 'sessions-index.mjs')
-CLAIM = os.path.join(REPO, 'scripts', 'claim.mjs')
+CLAIMS_JSON = os.path.join(REPO, 'docs', 'portal', 'claims.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
@@ -125,7 +124,7 @@ PAGES = [
     ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-06'),
     ('backlog.html', 'бэклог', 'Проект', 'docs/backlog.md', '2026-12-06'),
     ('sessions.html', 'сессии', 'Проект', 'docs/sessions/', '2026-12-06'),
-    ('claims.html', 'сессии и претензии', 'Проект', 'scripts/claim.mjs', '2026-12-08'),
+    ('claims.html', 'сессии и претензии', 'Проект', 'docs/portal/claims.json', '2026-12-08'),
     ('repositories.html', 'репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
     ('payments.html', 'оплаты', 'Проект', 'docs/payments.json', '2026-12-03'),
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
@@ -834,41 +833,18 @@ def page_sessions():
     return shell('Сессии', 'параллельная работа · активные · журнал', body, 'sessions.html')
 
 
-def node_json(script, args):
-    """JSON из node-скрипта; None, если node или скрипт недоступны — сборка не падает."""
-    try:
-        out = subprocess.check_output(
-            ['node', os.path.join(REPO, 'scripts', script), *args],
-            cwd=REPO, text=True, stderr=subprocess.DEVNULL, timeout=20)
-        data = json.loads(out)
-    except Exception:
-        return None
-    return data if isinstance(data, dict) else None
-
-
-def _claim_json(*args):
-    """`claim.mjs --json`; в CI нет origin/main — тогда база HEAD (мерж-коммит PR)."""
-    for extra in ([], ['--base', 'HEAD']):
-        data = node_json('claim.mjs', [*args, '--json', *extra])
-        if data and data.get('ok'):
-            return data
-    return None
-
-
-def _version_key(value):
-    parts = re.findall(r'\d+', str(value or ''))
-    return tuple(int(part) for part in parts) if parts else (0,)
-
-
 def _owner(value):
     return html.escape(str(value or '').replace('`', ''))
 
 
 def page_claims():
-    """Сессии и претензии: кто в работе и какие версии/T-ID заняты (sessions-index + claim)."""
-    index = node_json('sessions-index.mjs', ['--json'])
-    versions = _claim_json('next-version')
-    test_ids = _claim_json('next-test-ids', '--count', '6')
+    """Сессии и претензии из снимка docs/portal/claims.json (его делает node-скрипт)."""
+    try:
+        data = json.loads(open(CLAIMS_JSON, encoding='utf-8').read())
+    except Exception:
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
 
     session_rows = ''.join(
         f'<tr><td>{html.escape(str(row.get("topic") or ""))}</td>'
@@ -877,65 +853,59 @@ def page_claims():
         f'<td class=d>{html.escape(str(row.get("pr") or "—"))}</td>'
         f'<td class=d>{html.escape(str(row.get("status") or ""))}</td>'
         f'<td class=d>{html.escape(str(row.get("date") or ""))}</td></tr>'
-        for row in ((index or {}).get('rows') or []))
+        for row in (data.get('sessions') or []))
     if not session_rows:
         session_rows = ('<tr><td colspan=6 class=d>активных сессий нет — '
                         'все строки сняты как «влито»</td></tr>')
 
     version_rows = ''
-    for project, info in sorted(((versions or {}).get('projects') or {}).items()):
-        info = info or {}
-        base = info.get('baseVersion')
-        near = [item for item in (info.get('occupied') or [])
-                if base and _version_key(item.get('version')) > _version_key(base)]
-        near.sort(key=lambda item: _version_key(item.get('version')), reverse=True)
-        near_text = ' · '.join(
-            f'{html.escape(str(item.get("version") or ""))} — {_owner(item.get("owner"))}'
-            for item in near) or 'никто'
+    for item in (data.get('versions') or []):
+        near = ' · '.join(
+            f'{html.escape(str(x.get("version") or ""))} — {_owner(x.get("owner"))}'
+            for x in (item.get('near') or [])) or 'никто'
         version_rows += (
-            f'<tr><td><code>{html.escape(project)}</code></td>'
-            f'<td class=d>{html.escape(str(base or "—"))}</td>'
-            f'<td class=d>{near_text}</td>'
-            f'<td class=d><b>{html.escape(str(info.get("nextVersion") or "—"))}</b></td></tr>')
+            f'<tr><td><code>{html.escape(str(item.get("project") or ""))}</code></td>'
+            f'<td class=d>{html.escape(str(item.get("base") or "—"))}</td>'
+            f'<td class=d>{near}</td>'
+            f'<td class=d><b>{html.escape(str(item.get("next") or "—"))}</b></td></tr>')
 
-    ids = (test_ids or {}).get('testIds') or {}
-    ids_row = ''
-    if ids:
-        near = sorted((ids.get('occupied') or []),
-                      key=lambda item: _version_key(item.get('max')), reverse=True)[:6]
-        near_text = ' · '.join(
-            f'T-{html.escape(str(item.get("max") or ""))} — {_owner(item.get("owner"))}'
-            for item in near) or 'никто'
-        ids_row = (
-            f'<tr><td class=d>T-{html.escape(str(ids.get("max") or "—"))}</td>'
-            f'<td class=d><b>{html.escape(str(ids.get("range") or "—"))}</b></td>'
-            f'<td class=d>{near_text}</td></tr>')
+    ids = data.get('testIds') or {}
+    ids_near = ' · '.join(
+        f'T-{html.escape(str(x.get("max") or ""))} — {_owner(x.get("owner"))}'
+        for x in (ids.get('near') or [])) or 'никто'
 
     if version_rows:
         versions_html = ('<table><tr><th>проект</th><th>в main</th><th>заняли другие</th>'
                          '<th>свободна</th></tr>' + version_rows + '</table>')
     else:
-        versions_html = ('<p class=meta>данные о версиях не получены при сборке — '
-                         'проверьте node и <code>scripts/claim.mjs</code></p>')
+        versions_html = ('<p class=meta>снимок чисел не найден — проверьте '
+                         '<code>docs/portal/claims.json</code></p>')
 
-    if ids_row:
+    if ids.get('range'):
         ids_html = ('<table><tr><th>занято до</th><th>свободно</th><th>рядом</th></tr>'
-                    + ids_row + '</table>')
+                    f'<tr><td class=d>T-{html.escape(str(ids.get("max") or "—"))}</td>'
+                    f'<td class=d><b>{html.escape(str(ids.get("range")))}</b></td>'
+                    f'<td class=d>{ids_near}</td></tr></table>')
     else:
-        ids_html = ('<p class=meta>данные о T-ID не получены при сборке — '
-                    'проверьте node и <code>scripts/claim.mjs</code></p>')
+        ids_html = ('<p class=meta>снимок T-ID не найден — проверьте '
+                    '<code>docs/portal/claims.json</code></p>')
 
-    body = f"""<p class=lead>Кто что занял прямо сейчас: активные сессии и числа, на которые они
-претендуют. Версия и T-ID берутся до работы (<code>scripts/claim.mjs</code>); занято то, что уже
-есть в ветке или открытом PR — скрипт ничего не резервирует. История активных сессий —
-<a href="sessions.html">страница «Сессии»</a>.</p>
-{meta('scripts/claim.mjs', '2026-12-08')}
+    stamp = str(data.get('generatedAt') or '')
+    stamp = (stamp.replace('T', ' ')[:16] + ' UTC') if stamp else 'снимок не найден'
+    base = html.escape(str(data.get('base') or '—'))
+
+    body = f"""<p class=lead>Кто что занял на момент снимка: активные сессии и числа, на которые
+они претендуют. Это снимок, а не живой запрос: его готовит
+<code>node scripts/portal-claims.mjs</code> теми же расчётами, что <code>claim.mjs</code> и
+<code>sessions-index.mjs</code>, и CI сверяет сессии через <code>--check</code>. История активных
+сессий — <a href="sessions.html">страница «Сессии»</a>.</p>
+<p class=meta>{stamp} · база <code>{base}</code> · источник: <code>docs/portal/claims.json</code></p>
 <h2>Версии</h2>{versions_html}
 <h2>T-ID</h2>{ids_html}
 <h2>Сессии</h2>
 <table><tr><th>тема</th><th>ветка</th><th>дерево</th><th>PR</th><th>статус</th><th>обновлено</th></tr>{session_rows}</table>
-<p class=meta>Источник сессий — <code>node scripts/sessions-index.mjs --json</code>
-(шапки <code>docs/sessions/*.md</code>); правьте файл своей сессии, не <code>active.md</code>.</p>"""
+<p class=meta>Обновить снимок: <code>node scripts/portal-claims.mjs</code>;
+правки страницы руками не нужны. Правила чисел — <code>docs/branch-guard.md</code>.</p>"""
     return shell('Сессии и претензии', 'кто что занял · версии · T-ID', body, 'claims.html')
 
 
