@@ -86,6 +86,8 @@
 | DT-02 | `counter.db` | SQLite счётчика | ✅ restore проверен 2026-12-03 |
 | DT-04 | `portainer_data` | том Portainer | ✅ |
 | DT-05 | `search_cache` | кеш SearXNG | ✅ именованный том; безымянные удалены |
+| DT-06 | `/opt/stacks/stratum-mcp/data/audit.jsonl` | журнал аудита моста (без содержимого запросов) | ✅ в restic; 08.12 восстановлен, контракт полей сверен |
+| DT-07 | `/srv/stratum/volume/projects/crypto/data/research` | research-заметки (`/inbox`), в git не попадают | ➖ заметок ещё нет: проверять нечего; широкий путь в снапшоте проверяется скриптом |
 
 ## Сети
 

@@ -89,6 +89,8 @@ node infra/stratum-mcp/scripts/tokens.mjs list
 `unknown_tool`, `not_allowed`, `auth_missing`, `auth_denied`, `rate_limited`. Содержимое
 заметок и аргументов не пишется — только `args_hash` (16 hex от sha256).
 Ротация по 20 МБ, хранится 5 файлов.
+Аудит входит в ночной restic (каталог `/opt/stacks`); отдельная проверка восстановления —
+`infra/backup/check-stratum-data.sh` (порядок и нормы — [docs/backup-checks.md](../../docs/backup-checks.md)).
 
 ## Переменные окружения
 
