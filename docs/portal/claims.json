@@ -1,19 +1,13 @@
 {
-  "generatedAt": "2026-12-08T21:39:44.084Z",
+  "generatedAt": "2026-12-08T21:43:40.751Z",
   "base": "origin/main",
-  "branch": "feat/parallel-sessions-4",
+  "branch": "feat/tgbridge-tags-window-1",
   "versions": [
     {
       "project": "tgbridge",
       "base": "1.17.0",
       "next": "1.19.0",
-      "near": [
-        {
-          "version": "1.18.0",
-          "owner": "ветка `feat/tgbridge-tags-window-1`",
-          "ref": "feat/tgbridge-tags-window-1"
-        }
-      ]
+      "near": []
     }
   ],
   "testIds": {
@@ -22,11 +16,6 @@
     "count": 6,
     "range": "T-214…T-219",
     "near": [
-      {
-        "max": 213,
-        "owner": "ветка `feat/tgbridge-tags-window-1`",
-        "ref": "feat/tgbridge-tags-window-1"
-      },
       {
         "max": 202,
         "owner": "ветка `docs/mcp4-debt-7`",
