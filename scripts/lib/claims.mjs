@@ -267,7 +267,6 @@ export async function collectClaims({
           const ref = pr && pr.head ? pr.head.ref : null
           const sha = pr && pr.head ? pr.head.sha : null
           if (!ref || ref === branch || !sha) continue
-          result.counts.pulls += 1
           let seen = false
           for (const project of list) {
             try {
@@ -294,7 +293,7 @@ export async function collectClaims({
               result.testIds.occupied.push({ max: top, owner: `PR #${pr.number} (\`${ref}\`)`, ref })
             }
           } catch { /* нет плана тестов в PR */ }
-          if (!seen) result.counts.pulls -= 1
+          if (seen) result.counts.pulls += 1
         }
         result.networkNote = `проверено PR: ${result.counts.pulls}`
       } catch (error) {

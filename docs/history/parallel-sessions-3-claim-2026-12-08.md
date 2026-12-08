@@ -19,3 +19,14 @@
 
 Один расчёт на двоих дешевле, чем два похожих: `claim` и `check-branch` читают
 `scripts/lib/claims.mjs`, поэтому «свободна» и «занята» — ответы на одном языке.
+
+## Где видно
+
+- команды и тесты — в разделах выше этого файла;
+- для проверки: `node --test scripts/claim.test.mjs` (и `node --test scripts/check-branch.test.mjs`) и `node scripts/claim.mjs --help`;
+- правила — в `docs/parallel-sessions.md` и `docs/branch-guard.md` (ссылки в тексте PR).
+
+## Откат
+
+- revert squash-коммита PR: файлы скрипта и тестов возвращаются в прежнее состояние;
+  процессные правила в `docs/` остаются текстом и ни на что не влияют.

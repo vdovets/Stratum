@@ -26,8 +26,7 @@
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
-  collectClaims, formatRange, makeGit, maxVersion, nextMinor, parseRemote,
-  resolveToken, semverCompare,
+  collectClaims, formatRange, makeGit, nextFreeVersion, parseRemote, resolveToken, semverCompare,
 } from './lib/claims.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -122,12 +121,14 @@ export function claimVersions(claims) {
   for (const [project, info] of Object.entries(claims.projects)) {
     if (info.baseVersion === null) continue
     const occupied = info.occupied.map((item) => item.version)
-    const top = maxVersion([info.baseVersion, info.ownVersion, ...occupied])
     out[project] = {
       baseVersion: info.baseVersion,
       ownVersion: info.ownVersion,
       occupied: info.occupied,
-      nextVersion: nextMinor(top),
+      nextVersion: nextFreeVersion({
+        baseVersion: info.baseVersion,
+        occupied: [info.ownVersion, ...occupied],
+      }),
     }
   }
   return out
@@ -249,7 +250,8 @@ export async function main(argv = process.argv.slice(2)) {
     for (const project of projects) {
       const item = target[project]
       if (!item) continue
-      const same = item.occupied.find((o) => semverCompare(o.version, opts.check) === 0)
+      const same = item.occupied.find((o) =>
+        semverCompare(o.version, opts.check) === 0 && semverCompare(o.version, item.baseVersion) > 0)
       if (same) busy.push(`${project}: занята ${same.owner}`)
       else if (semverCompare(opts.check, item.baseVersion) <= 0) {
         busy.push(`${project}: ${opts.check} уже в ${ctx.base} (там ${item.baseVersion}) — регресс`)
