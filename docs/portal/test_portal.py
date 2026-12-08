@@ -224,7 +224,7 @@ def main(out=None):
     if os.path.exists(gh):
         text_gh = open(gh, encoding='utf-8').read()
         for needle, label in (('09:30', 'шаги цикла'), ('GH-11', 'GH-11'),
-                              ('опасные пути', 'опасные пути'), ('[GH-IDEA]', 'метка идей')):
+                              ('Опасные пути', 'опасные пути'), ('[GH-IDEA]', 'метка идей')):
             if needle not in text_gh:
                 errors.append(f'github.html: нет блока — {label}')
     else:
