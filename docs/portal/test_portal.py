@@ -5,8 +5,10 @@
 списков — три страницы были в меню, но выпали из карты (21 строка при 24 живых).
 Теперь список один (`PAGES`), а этот тест ловит недопустимые состояния сборки:
 страница без строки, строка без страницы, ссылка в никуда, появление JS.
-С 08.12 проверяет и разметку markdown-рендера: `<thead>`/`scope` у таблиц и один
-атрибут `class` у блоков кода (и на синтетическом примере, и на исходниках страниц).
+С 08.12 проверяет и разметку: `<thead>`/`scope` у таблиц, один атрибут `class` у блоков
+кода. С 09.12 — семантику таблиц на всех собранных страницах (таблицы «ключ–значение»
+с `scope="row"`), склейку продолжения строки списка и её ограничители, отсутствие
+«topic: …» в индексе документов.
 
 Запуск: python3 docs/portal/test_portal.py [каталог сборки]
 Без аргумента проверяется docs/portal/html (то, что лежит рядом с build.py).
@@ -63,6 +65,25 @@ def check_render(errors):
     for tag in re.findall(r'<pre\b[^>]*>', body):
         if tag.count('class=') > 1:
             errors.append('md.render: в теге два атрибута class — ' + tag)
+
+    # Продолжение пункта списка: строка с отступом должна склеиваться с пунктом,
+    # а не становиться отдельным абзацем (из-за этого пункты писали в одну строку).
+    listed, _ = md.render('## Список\n\n- один\n  продолжение\n- два\n')
+    if '<li>один продолжение</li>' not in listed:
+        errors.append('md.render: продолжение строки списка не склеивается с пунктом')
+    # Вложенный код внутри пункта — не текст: 4 пробела оставляют его отдельным блоком.
+    nested, _ = md.render('## С\n\n- один\n    код в пункте\n')
+    if '<li>один код в пункте</li>' in nested:
+        errors.append('md.render: код с отступом 4 пробела склеен с пунктом')
+    # Таблица, код, цитата и разделитель список обрывают, а не съедаются им.
+    for sample, needle, what in (
+            ('## С\n\n- один\n| a | b |\n|---|---|\n| 1 | 2 |\n', '<table>', 'таблица'),
+            ('## С\n\n- один\n> цитата\n', '<blockquote>', 'цитата'),
+            ('## С\n\n- один\n---\n', '<hr>', 'разделитель'),
+            ('## С\n\n- один\n```\nкод\n```\n', '<pre class="block">', 'блок кода')):
+        body_s, _ = md.render(sample)
+        if needle not in body_s or '</ul>' not in body_s:
+            errors.append(f'md.render: {what} после списка не рендерится (список съел блок)')
 
     # Те же два правила на реальных страницах: синтетический пример ловит регрессию
     # рендера, а исходники — страницу, которая ещё не пересобрана.
@@ -127,6 +148,19 @@ def main(out=None):
         for tag in re.findall(r'<[a-z]+\b[^>]*>', text):
             if tag.count(' class=') > 1:
                 errors.append(f'{name}: дубль атрибута class — {tag[:70]}')
+        # Таблицы данных: шапка в <thead> + scope="col" или заголовки строк
+        # scope="row" в таблицах «ключ–значение». Таблицы кода (class=code,
+        # номера строк) — единственное исключение: заголовков в них нет.
+        for table in re.findall(r'<table\b.*?</table>', text, re.S):
+            if re.match(r'<table\b[^>]*class=["\']?code', table):
+                continue
+            if 'scope="col"' in table and ('<thead>' not in table or '</thead>' not in table):
+                errors.append(f'{name}: таблица со scope="col" без <thead> — {table[:70]}')
+            if '<th' not in table:
+                errors.append(f'{name}: таблица данных без заголовков и без scope="row"')
+            for th in re.findall(r'<th\b[^>]*>', table):
+                if 'scope=' not in th:
+                    errors.append(f'{name}: th без scope — {th[:60]}')
         if '<script' in text and name not in JS_PAGES:
             errors.append(f'{name}: в портале не должно быть JS (исключение — {sorted(JS_PAGES)})')
         if name in JS_PAGES and '<script' not in text:
@@ -183,6 +217,26 @@ def main(out=None):
                               + (result.stderr or result.stdout).strip()[:200])
     else:
         errors.append('нет claims.html')
+    # Тема сессии: файл с шапкой front matter не должен терять название —
+    # на /sessions.html раньше в колонке «тема» стояло имя файла.
+    sessions_dir = os.path.join(build.REPO, 'docs', 'sessions')
+    if os.path.isdir(sessions_dir):
+        for sname in sorted(os.listdir(sessions_dir)):
+            if not sname.endswith('.md') or sname == 'active.md':
+                continue
+            spath = os.path.join(sessions_dir, sname)
+            text_s = open(spath, encoding='utf-8').read()
+            title = build.session_title(text_s, sname)
+            if title == sname:
+                errors.append(f'session_title: у {sname} нет темы (осталось имя файла)')
+            elif html.escape(title) not in open(os.path.join(out, 'sessions.html'), encoding='utf-8').read():
+                errors.append(f'{sname}: тема «{title}» не попала в sessions.html')
+
+    docs_page = os.path.join(out, 'documents.html')
+    if os.path.exists(docs_page):
+        if 'topic:' in open(docs_page, encoding='utf-8').read():
+            errors.append('documents.html: в индексе видно «topic: …» из front matter')
+
     if errors:
         for message in errors:
             print('ОШИБКА:', message)
