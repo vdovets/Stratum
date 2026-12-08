@@ -308,9 +308,19 @@
   на любом исходе (`up` — `rotated-N`, `down` — `failed-rc-N`), `--dry-run` молчит,
   без push-URL работает как раньше; установщик `scripts/install-stratum-token-rotation.sh`
   кладёт секрет `/etc/stratum/kuma-rotation-push` (600) и снимает его при `--remove`.
-  Тесты — `cd infra/stratum-mcp && node --test test/rotate-push.test.mjs` (4: up, down,
-  dry-run, без файла). Документ и порядок выката — [kuma-rotation.md](kuma-rotation.md),
-  реестр `TM-05`/`DC-36`.
+  Тесты — `cd infra/stratum-mcp && node --test test/rotate-push.test.mjs` (6: up, down,
+  dry-run, без файла, провал самой ротации, успешная ротация) и
+  `node --test scripts/install-stratum-token-rotation.test.mjs` (откат `--remove`);
+  оба в CI. Документ и порядок выката — [kuma-rotation.md](kuma-rotation.md),
+  реестр `TM-05`/`DC-36`. **Установлено 09.12**: монитор Kuma id 22 (push, 26 ч),
+  секрет `/etc/stratum/kuma-rotation-push` (600), ручной пинг 200.
+- [ ] **P3. Монитор ротации на публичной статус-странице (2026-12-09).** Монитор
+  «Ротация токенов stratum» (id 22) живёт в Kuma и шлёт алерты в Telegram, но не
+  назначен публичной странице `status.offlinenet.io/status/stratum` — поэтому строки
+  «Ротация токенов stratum» нет в таблице `/monitoring.html` (в отличие от
+  антивирусного id 20, который опубликован). Решение за
+  владельцем: публиковать (Kuma → Edit → Public Status Page → группа «Сервисы»)
+  или оставить внутренним.
 - [x] **stratum-mcp: бэкап аудита и research-заметок (P2) — проверено 2026-12-08**
   («да» владельца 2026-12-08). Правка политики не понадобилась: restic и так берёт
   `/opt/stacks` (аудит) и `/srv/stratum/volume` (research-заметки) — вместо надежды на ширину
