@@ -34,6 +34,7 @@ const topicsIndex = require('./features/topics-index');
 const { defaultDashboard: dashboard } = require('./features/dashboard');
 const { handleInbox } = require('./features/inbox');
 const tagsModel = require('./features/tags');
+const tagsView = require('./features/tags-view');
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
 
@@ -268,24 +269,38 @@ async function handleTagCommand(cmd, arg, chatId, threadId, role, userId = '') {
   const by = String(userId || '');
   const recs = topicsRecords(chatId);
 
+  if (cmd === '/find') {
+    // `/find #тег` — сразу страница тега (удобство), иначе — поиск по названиям
+    // тем и сниппетам индекса; полный текст сообщений не читаем.
+    const query = String(arg || '').trim();
+    const asTag = query.replace(/^#+/, '');
+    if (query.startsWith('#') && asTag) {
+      const page = tagsView.tagPageView(recs, asTag, { chatId });
+      return sendWith(chatId, threadId, page.text, page.keyboard);
+    }
+    const view = tagsView.findView(recs, { query, chatId });
+    return sendWith(chatId, threadId, view.text, view.keyboard);
+  }
+
   if (cmd === '/tags') {
-    // Без аргумента: в General — облако с counts, в теме — список тегов темы.
+    // Без аргумента: в General — облако с counts и кнопками, в теме — теги темы.
     if (!parts.length) {
-      if (Number(threadId) === 0) return send(chatId, threadId, tagsModel.cloudText(recs), true);
+      if (Number(threadId) === 0) {
+        const cloud = tagsView.cloudView(recs, { chatId });
+        return sendWith(chatId, threadId, cloud.text, cloud.keyboard);
+      }
       const rec = bindingModel.get(chatId, threadId);
       if (!rec) return send(chatId, threadId, 'Это не тема бота — сначала /open.', true);
       return sendWith(chatId, threadId, tagsModel.topicTagsText(rec), tagsModel.topicTagsKeyboard(chatId, threadId, rec));
     }
-    if (tagsModel.isReserved(parts[0])) {
-      return send(chatId, threadId, `#${tagsModel.normalize(parts[0]).tag || parts[0]} — авто-тег: он есть у тем по области/статусу и вручную не ставится. Все теги: /tag list`, true);
+    // Тег и необязательный фильтр (область или статус) — страница тега:
+    // активные, архив и последние сообщения индекса со счётчиками и страницами.
+    const parsed = tagsView.parseTagArg(parts.join(' '));
+    if (!parsed.tag) {
+      return send(chatId, threadId, `Не понял тег: ${parsed.error || 'пусто'}. Все теги: /tag list`, true);
     }
-    const found = tagsModel.topicsWithTag(recs, parts[0]);
-    if (!found.length) {
-      const norm = tagsModel.normalize(parts[0]);
-      return send(chatId, threadId, `С тегом #${norm.ok ? norm.tag : parts[0]} тем нет. Все теги: /tag list`, true);
-    }
-    const lines = found.slice(0, 20).map((b) => `• ${b.threadId ? '#' + b.threadId : 'General'} — ${(b.title || 'без названия').slice(0, 50)}`);
-    return send(chatId, threadId, `🏷 Темы с #${found[0].tags.find((t) => t === tagsModel.normalize(parts[0]).tag)}: ${found.length}\n${lines.join('\n')}`, true);
+    const page = tagsView.tagPageView(recs, parsed.tag, { chatId, filter: parsed.filter });
+    return sendWith(chatId, threadId, page.text, page.keyboard);
   }
 
   if (cmd === '/tag' && parts[0] && parts[0].toLowerCase() === 'list') {
@@ -296,15 +311,17 @@ async function handleTagCommand(cmd, arg, chatId, threadId, role, userId = '') {
     if (role !== 'owner') return send(chatId, threadId, 'Кому выдано право — видит только владелец.', true);
     const rows = tagsModel.grants().filter((g) => g.chatId === Number(chatId));
     return send(chatId, threadId, rows.length
-      ? '🔑 Право ставить теги:\n' + rows.map((g) => `• ${g.threadId ? '#' + g.threadId : 'General'} — ${g.userId}`).join('\n') + '\nСвой id: /id.'
+      ? '🔑 Право ставить теги:\n' + rows.map((g) => `• ${g.threadId ? '#' + g.threadId : 'General'} — ${tagsModel.userLabel(g.userId)}`).join('\n') + '\nСвой id: /id.'
       : 'Право ставить теги никому не выдано — ставит только владелец.', true);
   }
 
   if (cmd === '/tag_grant' || cmd === '/tag_revoke') {
     if (role !== 'owner') return send(chatId, threadId, 'Выдавать право ставить теги может только владелец.', true);
     const id = parts[0] || '';
+    // Имя для /tag_access: берём у Telegram один раз при выдаче, без падения.
+    const name = cmd === '/tag_grant' ? await tagsModel.lookupName(id) : '';
     const res = cmd === '/tag_grant'
-      ? tagsModel.grant(chatId, threadId, id, { by })
+      ? tagsModel.grant(chatId, threadId, id, { by, name })
       : tagsModel.revoke(chatId, threadId, id, { by });
     return send(chatId, threadId, res.message, true);
   }
@@ -344,7 +361,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
   if (role !== 'owner' && !VIEWER_COMMANDS.has(name)) {
     return send(chatId, threadId, 'Ваша роль — только чтение: команда недоступна.', true);
   }
-  if (cmd === '/tag' || cmd === '/untag' || cmd === '/tags' || cmd === '/tag_grant'
+  if (cmd === '/tag' || cmd === '/untag' || cmd === '/tags' || cmd === '/find' || cmd === '/tag_grant'
     || cmd === '/tag_revoke' || cmd === '/tag_access') {
     return handleTagCommand(cmd, arg, chatId, threadId, role, userId);
   }

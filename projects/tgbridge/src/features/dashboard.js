@@ -146,10 +146,21 @@ function createDashboard(options = {}) {
     return index.countsOf(recs);
   }
 
+  /**
+   * Строка тегов на экране бота (задание 3): сколько ручных меток и топ-3.
+   * Считается из привязок в момент рендера — своего счётчика в state нет.
+   */
   function tagsData() {
-    const tags = store.state && store.state.tags;
-    if (!tags || typeof tags !== 'object') return null;
-    return { total: Object.keys(tags).length };
+    try {
+      const tags = require('./tags');
+      const counts = tags.tagCounts(model.list());
+      const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+      if (!total) return null;
+      const top = Object.entries(counts)
+        .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'ru'))
+        .slice(0, 3).map(([tag, n]) => `#${tag} ${n}`).join(' · ');
+      return { total, top };
+    } catch { return null; }
   }
 
   /** Данные дашборда: только чтение состояния, без сети. */

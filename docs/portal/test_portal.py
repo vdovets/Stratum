@@ -23,6 +23,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402  (PAGES и nav_tree должны быть в одном месте)
 import md  # noqa: E402  (рендер markdown: заголовки таблиц и блоки кода)
 
+# Единственное исключение из правила «в портале нет JS»: страница тегов.
+# Данные в ней живые (`/tags/export`, обновление раз в минуту), а страницы
+# собираются статически — без запроса в браузере их не показать. Правило и
+# причина — docs/portal/README.md, § «Страница тегов».
+JS_PAGES = {'tags.html'}
+# Что обязано быть в этой странице: источник данных, порог обновления, тема.
+TAGS_CHECKS = ('/tags/export', 'setInterval(load, REFRESH_MS)', 'prefers-color-scheme')
+
 
 def fail(message):
     print('ОШИБКА:', message)
@@ -119,8 +127,10 @@ def main(out=None):
         for tag in re.findall(r'<[a-z]+\b[^>]*>', text):
             if tag.count(' class=') > 1:
                 errors.append(f'{name}: дубль атрибута class — {tag[:70]}')
-        if '<script' in text:
-            errors.append(f'{name}: в портале не должно быть JS')
+        if '<script' in text and name not in JS_PAGES:
+            errors.append(f'{name}: в портале не должно быть JS (исключение — {sorted(JS_PAGES)})')
+        if name in JS_PAGES and '<script' not in text:
+            errors.append(f'{name}: исключение без JS — страница не получит данные')
         if f'v{build.VERSION}' not in text:
             errors.append(f'{name}: в подвале нет версии v{build.VERSION}')
         for href in re.findall(r'href="?([^"> ]+)', text):
@@ -131,7 +141,15 @@ def main(out=None):
             # Иконки и манифест: сборка обязана положить их в html/icons.
             if href.startswith('icons/') and not os.path.exists(os.path.join(out, href)):
                 errors.append(f'{name}: нет файла бренда — {href}')
-
+    # Страница тегов: данные живые, поэтому проверяем источник и порог обновления.
+    tags_html = os.path.join(out, 'tags.html')
+    if os.path.exists(tags_html):
+        text = open(tags_html, encoding='utf-8').read()
+        for needle in TAGS_CHECKS:
+            if needle not in text:
+                errors.append(f'tags.html: нет «{needle}» — страница не обновится')
+        if '60000' not in text:
+            errors.append('tags.html: обновление должно быть не реже 60 секунд')
     # Снимок Kuma: страница мониторинга обязана показать либо таблицу, либо честное
     # «снимок не получен» — пустой блок означает, что сборка потеряла данные.
     mon = os.path.join(out, 'monitoring.html')
@@ -170,7 +188,7 @@ def main(out=None):
             print('ОШИБКА:', message)
         return 1
     print(f'портал: {len(pages)} страниц в PAGES, в меню и в карте; '
-          f'ссылки живые, JS нет, версия v{build.VERSION}')
+          f'ссылки живые, JS — только {sorted(JS_PAGES)}, версия v{build.VERSION}')
     return 0
 
 

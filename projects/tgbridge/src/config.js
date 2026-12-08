@@ -36,9 +36,12 @@ const ALLOWED_USERS = [...USER_ROLES.keys()];
 const VIEWER_COMMANDS = new Set([
   'help', 'start', 'status', 'server', 'health', 'containers', 'certs', 'queue',
   'sessions', 'logs', 'plugins', 'files', 'backup', 'link', 'usage', 'plan', 'goal', 'deploy', 'metrics',
-  'topics', 'tags', 'tag', 'untag',   // теги: чтение; ставить может owner или grant (решает canModifyTags)
+  'topics', 'tags', 'tag', 'untag', 'find',   // теги: чтение; ставить может owner или grant (решает canModifyTags)
 ]);
 const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
+// Портал (core.offlinenet.io) — вторая точка «триплекса»: страница тегов и её
+// read-only данные. Ссылки из бота ведут сюда, когда нужен полный вид.
+const PORTAL_URL = cfgBridge.PORTAL_URL || process.env.PORTAL_URL || 'https://core.offlinenet.io';
 // База для ссылок на файлы репозитория в сообщениях бота: Telegram открывает
 // только http(s), поэтому относительные пути превращаются в GitHub-ссылки.
 const REPO_WEB = cfgBridge.REPO_WEB || process.env.REPO_WEB || 'https://github.com/vdovets/Stratum';
@@ -86,4 +89,4 @@ const TLS_HOSTS = [
   'beszel.offlinenet.io', 'logs.offlinenet.io', 'stratum.is',
 ];
 
-module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, TAGS_DATA_DIR, TAGS_API_TOKEN, TAGS_CORS_ORIGINS, TAGS_RATE_LIMIT, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, PORTAINER, PT_ENDPOINT, TLS_HOSTS };
+module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, PORTAL_URL, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, TAGS_DATA_DIR, TAGS_API_TOKEN, TAGS_CORS_ORIGINS, TAGS_RATE_LIMIT, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, PORTAINER, PT_ENDPOINT, TLS_HOSTS };

@@ -1,11 +1,12 @@
 /**
  * @file src/features/tags-api.js
- * @role HTTP API тегов для будущих web/PWA и портала: чтение реестра, индекса
- *       и аудита, запись ручных тегов; токен, CORS и rate limit.
- * @exports createTagsApi, handle, originsAllowed, tokenOk, RATE_LIMIT
+ * @role HTTP API тегов для web/PWA и портала: реестр, индекс, аудит, запись
+ *       ручных тегов и read-only экспорт для страницы портала; токен, CORS, лимит.
+ * @exports createTagsApi, handle, originsAllowed, tokenOk, RATE_LIMIT, EXPORT_TOPICS
  * @uses config, store, bindings, tags, tag-index, tag-audit, roles, lib/text
  * @invariants Живёт в процессе :8098 (рядом с /health и /notify). Без Bearer-токена —
- *             401; чужие Origin не получают CORS; больше 30 запросов в минуту с IP — 429.
+ *             401 — кроме `GET /tags/export` (read-only, только изнутри proxy_net);
+ *             чужие Origin не получают CORS; больше 30 запросов в минуту с IP — 429.
  *             API не отдаёт секреты и пути вне /workspace; тексты сообщений — только
  *             видимые (без скрытых reasoning-блоков), полный текст живёт в сессии.
  */
@@ -19,6 +20,10 @@ const BODY_LIMIT = 64 * 1024;
 const EVENTS_LIMIT = 200;
 const TOPICS_PAGE = 50;
 const MAX_PAGE = 200;
+// Экспорт для портала: тяжёлое не отдаём — страница читает один ответ целиком.
+const EXPORT_TOPICS = 400;
+const EXPORT_MESSAGES = 200;
+const EXPORT_EVENTS = 50;
 
 function readJson(req, limit = BODY_LIMIT) {
   return new Promise((resolve, reject) => {
@@ -169,8 +174,8 @@ function createTagsApi(options = {}) {
       : { Vary: 'Origin' };
   }
 
-  function send(res, status, body, origin) {
-    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', ...corsHeaders(origin) });
+  function send(res, status, body, origin, extra = {}) {
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', ...corsHeaders(origin), ...extra });
     res.end(JSON.stringify(body));
   }
 
@@ -292,6 +297,94 @@ function createTagsApi(options = {}) {
     return { ok: true, events: events.slice(0, limit) };
   }
 
+  /**
+   * Read-only снимок для страницы портала `/tags.html` (T-210).
+   * Без токена, но и без секретов: только темы ALLOWED_CHATS, сниппеты
+   * индекса (не полные тексты), аудит и счётчики. Тяжёлых полей нет.
+   */
+  function exportBody() {
+    const recs = topics();
+    const counts = tags.tagCounts(recs);
+    const registry = (store.state && store.state.tagRegistry) || {};
+    const auto = tags.autoCounts(recs, sourceOf);
+    const byKey = new Map(recs.map((rec) => [`${Number(rec.chatId)}:${Number(rec.threadId) || 0}`, rec]));
+    const allowed = allowedChats();
+
+    const topicItems = recs.slice()
+      .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ru'))
+      .slice(0, EXPORT_TOPICS)
+      .map((rec) => ({
+        chatId: Number(rec.chatId),
+        threadId: Number(rec.threadId) || 0,
+        title: String(rec.title || rec.topicName || ''),
+        area: tags.areaTagOf(rec),
+        status: statusBucket(rec),
+        sessionId: String(rec.sessionId || ''),
+        tags: tags.manualTags(rec),
+        auto: autoFor(rec, []).map((item) => item.tag),
+        boundAt: Number(rec.boundAt) || 0,
+        checkedAt: Number(rec.checkedAt) || 0,
+        topicUrl: topicUrlOf(rec),
+        sessionUrl: sessionUrlOf(rec.sessionId),
+      }));
+
+    const messages = index.list({ pageSize: EXPORT_MESSAGES }).items.map((entry) => {
+      const rec = byKey.get(`${Number(entry.chatId)}:${Number(entry.threadId) || 0}`);
+      return {
+        tag: entry.tag,
+        chatId: Number(entry.chatId),
+        threadId: Number(entry.threadId) || 0,
+        messageId: entry.messageId,
+        sessionId: String(entry.sessionId || ''),
+        ts: Number(entry.ts) || 0,
+        snippet: String(entry.snippet || ''),
+        source: entry.source,
+        topicTitle: rec ? String(rec.title || rec.topicName || '') : '',
+        url: messageUrl(entry),
+      };
+    });
+
+    const events = audit.list({ limit: EXPORT_EVENTS })
+      .filter((event) => !event.chatId || !allowed.size || allowed.has(String(event.chatId)))
+      .slice(0, EXPORT_EVENTS);
+
+    return {
+      ok: true,
+      version,
+      updatedAt: now(),
+      totals: {
+        topics: recs.length,
+        manual: tags.allManualTags(recs).length,
+        registered: Object.keys(registry).length,
+        messages: index.size(),
+        events: audit.size(),
+      },
+      tags: Object.entries(counts)
+        .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'ru'))
+        .map(([tag, count]) => ({ tag, count, createdAt: (registry[tag] && registry[tag].createdAt) || 0 })),
+      auto: {
+        status: { 'актив': auto['актив'], 'архив': auto['архив'] },
+        areas: auto.areas,
+        sources: auto.sources,
+      },
+      topics: topicItems,
+      messages,
+      events,
+      caps: { index: index.CAP, events: audit.CAP, topics: EXPORT_TOPICS, messages: EXPORT_MESSAGES },
+    };
+  }
+
+  /** Ссылка на тему t.me/c; null — у чата нет числовой ссылки (личка). */
+  function topicUrlOf(rec) {
+    try { return require('./topics-index').topicUrl(rec.chatId, rec.threadId) || ''; } catch { return ''; }
+  }
+
+  /** Ссылка на сессию в вебе: тот же адрес строит бот и портал. */
+  function sessionUrlOf(sessionId) {
+    if (!sessionId) return '';
+    try { return require('../lib/deeplink').sessionUrl(sessionId); } catch { return ''; }
+  }
+
   function healthBody() {
     const recs = topics();
     return {
@@ -400,17 +493,25 @@ function createTagsApi(options = {}) {
       send(res, 429, { ok: false, error: 'rate-limit', message: 'Слишком много запросов' }, origin);
       return;
     }
-    if (!tokenOk(req.headers && req.headers.authorization, token)) {
-      send(res, 401, { ok: false, error: 'unauthorized', message: 'Нужен Bearer-токен' }, origin);
-      return;
-    }
     let url;
     try { url = new URL(String(req.url || '/tags'), 'http://localhost'); } catch {
       send(res, 400, { ok: false, error: 'bad-url' }, origin);
       return;
     }
     const route = url.pathname.replace(/\/+$/, '') || '/tags';
+    // `/tags/export` — read-only JSON для страницы портала. Он сознательно без
+    // Bearer: страница ходит на свой origin (core.offlinenet.io), а nginx портала
+    // — внутрь proxy_net; токен в браузер не попадает. Порт :8098 наружу не
+    // опубликован, поэтому маршрут виден только изнутри сети.
+    if (route !== '/tags/export' && !tokenOk(req.headers && req.headers.authorization, token)) {
+      send(res, 401, { ok: false, error: 'unauthorized', message: 'Нужен Bearer-токен' }, origin);
+      return;
+    }
     try {
+      if (req.method === 'GET' && route === '/tags/export') {
+        // Экспорт всегда свежий: страница портала обновляется раз в минуту.
+        return send(res, 200, exportBody(), origin, { 'Cache-Control': 'no-store, max-age=0' });
+      }
       if (req.method === 'GET' && route === '/tags') return send(res, 200, registryBody(), origin);
       if (req.method === 'GET' && route === '/tags/health') return send(res, 200, healthBody(), origin);
       if (req.method === 'GET' && route === '/tags/index') return send(res, 200, await indexBody(url), origin);
@@ -419,6 +520,10 @@ function createTagsApi(options = {}) {
         const result = await writeBody(req);
         return send(res, result.status, result.body, origin);
       }
+      if (route === '/tags/export') {
+        // Только чтение: любая другая метода на экспорте — 405, а не молчание.
+        return send(res, 405, { ok: false, error: 'method-not-allowed', message: 'Только GET' }, origin, { allow: 'GET' });
+      }
       return send(res, 404, { ok: false, error: 'not-found' }, origin);
     } catch (e) {
       log.error('tags-api:', e.message);
@@ -426,7 +531,7 @@ function createTagsApi(options = {}) {
     }
   }
 
-  return { handle, registryBody, indexBody, eventsBody, healthBody, writeBody, checkRate, corsHeaders, tokenOk };
+  return { handle, registryBody, indexBody, eventsBody, healthBody, writeBody, exportBody, checkRate, corsHeaders, tokenOk };
 }
 
 let defaultApi = null;

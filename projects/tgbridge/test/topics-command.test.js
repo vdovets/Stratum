@@ -284,9 +284,52 @@ test('/dashboard без права закрепить: честный ответ
   assert.ok(state.dashboard && state.dashboard.messageId, 'дашборд создан');
 });
 
-test('кнопки дашборда: теги — реестр, неизвестное действие — честный ответ', async () => {
+test('кнопки дашборда: теги — облако, неизвестное действие — честный ответ', async () => {
   await handleCallback(callback('dash:tags'));
-  assert.match(lastText(), /🏷 Реестр тегов/);
+  // С 1.18.0 кнопка дашборда открывает облако тегов с counts и кнопками.
+  assert.match(lastText(), /🏷 Теги/);
   await handleCallback(callback('dash:unknown'));
   assert.match(lastText(), /Не знаю такое действие/);
+});
+
+// --- окно тегов: команды и кнопки (задание 3, T-205, T-206, T-209) ----------
+
+test('T-205: /find #тег открывает ту же страницу, что /tags <тег>', async () => {
+  await handleCommand('/tag', 'проект', CHAT, 10, 'owner', '42');
+  calls.length = 0;
+  await handleCommand('/find', '#проект', CHAT, 10, 'owner', '42');
+  const byFind = lastText();
+  assert.match(byFind, /^🏷 #проект/);
+  calls.length = 0;
+  await handleCommand('/tags', 'проект', CHAT, 10, 'owner', '42');
+  assert.equal(lastText(), byFind, 'страница одна на оба входа');
+});
+
+test('T-206: /tags в General — облако с counts и кнопками на теги', async () => {
+  await handleCommand('/tag', 'проект', CHAT, 10, 'owner', '42');
+  await handleCommand('/tag', 'todo', CHAT, 10, 'owner', '42');
+  calls.length = 0;
+  await handleCommand('/tags', '', CHAT, 0, 'owner', '42');
+  assert.match(lastText(), /^🏷 Теги/);
+  assert.match(lastText(), /Ручных меток: 2/);
+  const buttons = keyboard('sendMessage');
+  assert.ok(buttons.some((b) => b.callback_data && b.callback_data.startsWith('tag:h:')), 'тег — кнопкой');
+  assert.ok(buttons.some((b) => b.callback_data === 'tag:cloud'), 'есть «Обновить»');
+  assert.ok(buttons.some((b) => b.url && b.url.endsWith('/tags.html')), 'есть ссылка на портал');
+});
+
+test('T-209: кнопка облака открывает страницу тега, подменённый ключ — честный ответ', async () => {
+  await handleCommand('/tag', 'проект', CHAT, 10, 'owner', '42');
+  await handleCommand('/tags', '', CHAT, 0, 'owner', '42');
+  const btn = keyboard('sendMessage').find((b) => b.callback_data && b.callback_data.startsWith('tag:h:'));
+  assert.ok(btn, 'кнопка тега в облаке');
+  calls.length = 0;
+  await handleCallback(callback(btn.callback_data));
+  assert.match(lastText(), /^🏷 #проект/);
+
+  calls.length = 0;
+  await handleCallback(callback('tag:h:zzzzzz'));
+  const answer = calls.find((c) => c.method === 'answerCallbackQuery');
+  assert.ok(answer, 'callback отвечен');
+  assert.match(answer.body.text, /Теги обновились/);
 });

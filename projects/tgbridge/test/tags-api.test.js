@@ -355,3 +355,67 @@ test('чужие чаты не отдаются: тема вне ALLOWED_CHATS �
   assert.equal(body.totals.topics, 1);
   assert.equal(body.tags.find((t) => t.tag === 'секрет'), undefined);
 });
+
+// --- T-210: экспорт для портала (read-only, без Bearer) ----------------------
+
+test('T-210: GET /tags/export без токена отдаёт снимок, но не меняет состояние', async () => {
+  bind(5, { title: 'Сверка контракта' });
+  tags.addTags(CHAT, 5, ['проект']);
+  index.record({ chatId: CHAT, threadId: 5, messageId: 100, text: 'задача #проект', sessionId: 'session-5', source: 'tg' });
+  const before = JSON.stringify(state);
+
+  // Без Authorization — сознательно: страница портала ходит через свой nginx.
+  const res = await call(makeApi(), { url: '/tags/export' });
+  assert.equal(res.status, 200);
+  assert.match(String(res.headers['Cache-Control'] || ''), /no-store/);
+  const body = res.json();
+  assert.equal(body.ok, true);
+  assert.ok(body.updatedAt > 0, 'updatedAt — для «обновлено N сек назад»');
+  assert.equal(body.totals.topics, 1);
+  assert.equal(body.totals.manual, 1);
+  assert.equal(body.tags[0].tag, 'проект');
+  assert.equal(body.topics[0].title, 'Сверка контракта');
+  assert.deepEqual(body.topics[0].tags, ['проект']);
+  // Последний источник — сообщение в индексе, поэтому авто-тег #tg тоже здесь.
+  assert.deepEqual(body.topics[0].auto, ['workspace', 'актив', 'tg']);
+  assert.match(body.topics[0].topicUrl, /^https:\/\/t\.me\/c\//);
+  assert.match(body.topics[0].sessionUrl, /session=session-5/);
+  assert.equal(body.messages.length, 1);
+  assert.match(body.messages[0].url, /\/5\/100$/);
+  assert.equal(body.messages[0].topicTitle, 'Сверка контракта');
+  assert.ok(Array.isArray(body.events));
+  assert.equal(body.caps.index, 2000);
+  assert.equal(body.caps.events, 5000);
+
+  const text = JSON.stringify(body);
+  assert.doesNotMatch(text, /tags-token|Bearer|TAGS_API_TOKEN/, 'секретов в экспорте нет');
+  assert.doesNotMatch(text, /\/(root|data|opt)\//, 'файловых путей хоста в экспорте нет');
+  assert.equal(JSON.stringify(state), before, 'экспорт только читает');
+});
+
+test('T-210: экспорт не отдаёт чужие чаты и поддерживает только GET', async () => {
+  bindingModel.bind({ chatId: -100999, threadId: 1, sessionId: 'session-x', title: 'Чужой', area: '/workspace' });
+  tags.addTags(-100999, 1, ['секрет']);
+  bind(5);
+  const body = (await call(makeApi(), { url: '/tags/export' })).json();
+  assert.equal(body.totals.topics, 1);
+  assert.equal(body.tags.find((t) => t.tag === 'секрет'), undefined);
+
+  const post = await call(makeApi(), { method: 'POST', url: '/tags/export', body: {} });
+  assert.equal(post.status, 405);
+  assert.equal(String(post.headers.allow || ''), 'GET');
+
+  // Остальные маршруты по-прежнему требуют токен.
+  const guarded = await call(makeApi(), { url: '/tags' });
+  assert.equal(guarded.status, 401);
+});
+
+test('T-210: экспорт на пустом магазине — валидный JSON без падения', async () => {
+  const res = await call(makeApi(), { url: '/tags/export' });
+  assert.equal(res.status, 200);
+  const body = res.json();
+  assert.deepEqual(body.topics, []);
+  assert.deepEqual(body.messages, []);
+  assert.equal(body.totals.topics, 0);
+  assert.ok(body.updatedAt > 0);
+});
