@@ -32,7 +32,8 @@
     аудита. Вернуться, если владелец захочет теги внутри Telegram без браузера.
   - Документы: `docs/telegram-tools.md` (новый), `docs/telegram-bridge.md`,
     `docs/triplex.md` (триплекс-требование), портал; реестр `DC-43`.
-  - Тестов 562 (`test/telegram-tools.test.js`, `test/inline.test.js`, T-220…T-228).
+  - Тестов в ветке — 567; инструменты — `test/telegram-tools.test.js` и
+    `test/inline.test.js` (T-220…T-228).
 
 ## [1.19.0] — 2026-12-09
 

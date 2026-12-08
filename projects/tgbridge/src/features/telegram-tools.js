@@ -4,7 +4,7 @@
  *       сообщений, реакции-статусы на сообщениях-задачах, цвета и иконки тем по
  *       областям, меню-кнопка. Каждый API проверяется на доступность: недоступен —
  *       честный fallback, а не падение.
- * @exports ICON_COLORS, AREA_ICONS, REACTIONS, colorForArea, iconEmojiForArea,
+ * @exports ICON_COLORS, AREA_ICONS, REACTIONS, colorForArea,
  *          reactionFor, createTopic, sendEphemeral, setTaskReaction, ensureMenuButton,
  *          telegramToolFlags, resetEphemeralCapability
  * @uses config, lib/telegram, lib/areas
@@ -14,7 +14,7 @@
 'use strict';
 const {
   TELEGRAM_EPHEMERAL, TELEGRAM_REACTIONS, TELEGRAM_TOPIC_ICONS,
-  TELEGRAM_INLINE, TELEGRAM_MENU_BUTTON, EPHEMERAL_TTL_MS, MINIAPP,
+  TELEGRAM_INLINE, TELEGRAM_MENU_BUTTON, EPHEMERAL_TTL_MS, REACTION_EMOJI, MINIAPP,
 } = require('../config');
 const { tg, keyboard: replyKeyboard } = require('../lib/telegram');
 const { areaLabel } = require('../lib/areas');
@@ -29,33 +29,23 @@ const ICON_COLORS = Object.freeze({
   red: 0xFB6F5F,
 });
 
-/** Область → цвет и эмодзи. Имя области — метка из lib/areas (последний сегмент пути). */
+/** Область → цвет темы. Имя области — метка из lib/areas (последний сегмент пути). */
 const AREA_ICONS = Object.freeze({
-  workspace: { color: ICON_COLORS.blue, emoji: '📁' },
-  crypto: { color: ICON_COLORS.yellow, emoji: '💰' },
-  journal: { color: ICON_COLORS.purple, emoji: '📓' },
-  tools: { color: ICON_COLORS.green, emoji: '🛠' },
-  portal: { color: ICON_COLORS.pink, emoji: '🌐' },
+  workspace: ICON_COLORS.blue,
+  crypto: ICON_COLORS.yellow,
+  journal: ICON_COLORS.purple,
+  tools: ICON_COLORS.green,
+  portal: ICON_COLORS.pink,
 });
-const DEFAULT_ICON = { color: ICON_COLORS.blue, emoji: '📁' };
+const DEFAULT_COLOR = ICON_COLORS.blue;
 
-/** Статусы задач: 👀 взято, ✅ готово, ⏳ ждёт, ❌ ошибка. Только бесплатные реакции. */
-const REACTIONS = Object.freeze({
-  queued: '⏳',
-  started: '👀',
-  done: '✅',
-  failed: '❌',
-});
+/** Статусы задач; эмодзи задаются конфигом REACTION_* (по умолчанию 👀/✅/⏳/❌). */
+const REACTIONS = Object.freeze({ ...REACTION_EMOJI });
 
-/** Настройки по области: неизвестная область получает цвет основной. */
-function iconEmojiForArea(area) {
-  const label = areaLabel(area).toLowerCase();
-  return (AREA_ICONS[label] || DEFAULT_ICON).emoji;
-}
-
+/** Цвет темы по области: неизвестная область получает цвет основной. */
 function colorForArea(area) {
   const label = areaLabel(area).toLowerCase();
-  return (AREA_ICONS[label] || DEFAULT_ICON).color;
+  return AREA_ICONS[label] || DEFAULT_COLOR;
 }
 
 /** Реакция для стадии; неизвестная стадия — пустая строка (не ставим ничего). */
@@ -136,13 +126,16 @@ async function sendEphemeral({ chatId, threadId, userId, text, keyboard = false,
       return { ok: true, ephemeral: true, fallback: false };
     }
     const description = String((res && res.description) || '');
-    // 400 «не поддерживается» — API нет; 429/сеть — это не приговор возможности.
-    if (res && res.ok === false && (res.transport || /429|retry/i.test(description))) {
-      console.error('ephemeral: временный сбой, повторю в следующий раз:', description);
-      return { ok: false, ephemeral: false, fallback: false };
+    // Временный сбой (сеть, 429) — возможность не приговор: шлём обычное
+    // сообщение сейчас (терять отказ нельзя), а следующий вызов снова попробует
+    // ephemeral. 400 «не поддерживается» — API нет, переключаемся навсегда.
+    const transient = Boolean(res && res.ok === false && (res.transport || /429|retry/i.test(description)));
+    if (transient) {
+      console.error('ephemeral: временный сбой, отправляю обычным:', description);
+    } else {
+      ephemeralSupported = false;
+      console.log('ephemeral: API недоступен, перехожу на обычные сообщения:', description || 'unknown');
     }
-    ephemeralSupported = false;
-    console.log('ephemeral: API недоступен, перехожу на обычные сообщения:', description || 'unknown');
   }
   // Fallback: обычное сообщение. Удаляем через минуту, чтобы не шуметь в группе.
   // Пометка — только когда ephemeral реально не сработал (не когда флаг выключен).
@@ -209,6 +202,6 @@ async function ensureMenuButton() {
 
 module.exports = {
   ICON_COLORS, AREA_ICONS, REACTIONS,
-  colorForArea, iconEmojiForArea, reactionFor, createTopic, sendEphemeral,
+  colorForArea, reactionFor, createTopic, sendEphemeral,
   setTaskReaction, ensureMenuButton, telegramToolFlags, resetEphemeralCapability,
 };

@@ -59,6 +59,17 @@ test('T-225: пустой запрос — пусто, до 10 результа�
   assert.ok(inline.inlineResults(many, [], 'тема').length <= inline.MAX_RESULTS);
 });
 
+test('T-225: режим tag:<тег> ищет темы по ручному тегу', () => {
+  const tagged = [
+    { chatId: CHAT, threadId: 5, title: 'Смета', status: 'active', area: '/workspace/projects/crypto', tags: ['бюджет'] },
+    { chatId: CHAT, threadId: 6, title: 'Бюджет портала', status: 'active', area: '/workspace', tags: ['портал'] },
+  ];
+  const results = inline.inlineResults(tagged, sessions, 'tag:бюджет');
+  assert.equal(results.length, 1);
+  assert.match(results[0].title, /Смета/);
+  assert.deepEqual(inline.inlineResults(tagged, sessions, 'tag:'), [], 'пустой тег — пусто');
+});
+
 test('T-225: чужой человек не получает данные', async () => {
   const sent = [];
   const tg = async (method, payload) => { sent.push({ method, payload }); return { ok: true, result: true }; };
@@ -81,10 +92,13 @@ test('T-225: свой человек получает результаты, от
   }
 });
 
-test('T-226: инлайн выключен флагом — молча ничего не отвечаем', async () => {
-  // Флаг читается при загрузке модуля; проверяем контракт функции через зависимость.
-  const { allowInlineUser } = inline;
-  assert.equal(allowInlineUser(42), true);
-  assert.equal(allowInlineUser(0), false);
-  assert.equal(allowInlineUser(''), false);
+test('T-226: инлайн выключен флагом — подсказка /find, без падения', async () => {
+  const sent = [];
+  const tg = async (method, payload) => { sent.push({ method, payload }); return { ok: true, result: true }; };
+  const res = await inline.handleInlineQuery({ id: 'q3', from: { id: 42 }, query: 'смет' }, { tg, enabled: false });
+  assert.deepEqual(res, { ok: false, skipped: true }, 'выключенный инлайн молчит и не падает');
+  assert.equal(sent.length, 0, 'никакого answerInlineQuery');
+  assert.equal(inline.allowInlineUser(42), true);
+  assert.equal(inline.allowInlineUser(0), false);
+  assert.equal(inline.allowInlineUser(''), false);
 });

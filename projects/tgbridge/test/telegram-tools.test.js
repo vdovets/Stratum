@@ -31,6 +31,9 @@ function stub(url, options = {}) {
   if (mode === 'no-icon' && method === 'createForumTopic' && body && body.icon_color) {
     return { ok: true, json: async () => ({ ok: false, description: 'Bad Request: invalid icon_color' }) };
   }
+  if (mode === 'transport' && body && body.ephemeral_message_parameters) {
+    return { ok: false, transport: true, error: 'fetch failed' };
+  }
   return { ok: true, json: async () => ({ ok: true, result: { message_id: 501 } }) };
 }
 global.fetch = stub;
@@ -105,7 +108,6 @@ test('T-223: цвет темы по области — crypto жёлтая, work
   assert.equal(call.body.icon_color, tools.ICON_COLORS.yellow);
   assert.equal(tools.colorForArea('/workspace'), tools.ICON_COLORS.blue);
   assert.equal(tools.colorForArea('/workspace/projects/journal'), tools.ICON_COLORS.purple);
-  assert.equal(tools.iconEmojiForArea('/workspace/projects/crypto'), '💰');
 });
 
 test('T-224: API не приняло цвет — тема создаётся без него', async () => {
@@ -116,6 +118,35 @@ test('T-224: API не приняло цвет — тема создаётся б
   assert.equal(attempts.length, 2);
   assert.ok(attempts[0].body.icon_color);
   assert.equal(attempts[1].body.icon_color, undefined);
+});
+
+test('T-221: транспортный сбой — отказ не теряется, ephemeral пробуется снова', async () => {
+  reset('transport');
+  const res = await tools.sendEphemeral({ chatId: -1001234567890, threadId: 0, userId: '42', text: 'Нет доступа' });
+  assert.equal(res.ephemeral, false);
+  assert.equal(res.fallback, true, 'отказ доставлен обычным сообщением');
+  const sent = calls.filter((c) => c.method === 'sendMessage');
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1].body.ephemeral_message_parameters, undefined);
+  assert.ok(!/только вам/.test(sent[1].body.text), 'это не «API не умеет», пометку не ставим');
+  // Следующий вызов снова пробует ephemeral — возможность не признана недоступной.
+  calls.length = 0;
+  mode = 'ok';
+  const again = await tools.sendEphemeral({ chatId: -1001234567890, threadId: 0, userId: '42', text: 'ещё' });
+  assert.equal(again.ephemeral, true);
+});
+
+test('T-218: таблица сигналов триплекса есть в docs/triplex.md и telegram-tools.md', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const triplex = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'docs', 'triplex.md'), 'utf8');
+  const tools = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'docs', 'telegram-tools.md'), 'utf8');
+  for (const signal of ['теги', 'статус', 'реакци', 'push']) {
+    assert.match(triplex.toLowerCase(), new RegExp(signal), 'триплекс: ' + signal);
+    assert.match(tools.toLowerCase(), new RegExp(signal), 'инструменты: ' + signal);
+  }
+  assert.match(triplex, /без копий данных/);
+  assert.match(tools, /без копий данных/);
 });
 
 test('T-227: меню-кнопка — флаг включает setChatMenuButton и не ломает без флага', async () => {

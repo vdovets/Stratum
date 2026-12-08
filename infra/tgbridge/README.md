@@ -10,8 +10,9 @@
 выключена, как раньше.
 
 Инструменты Telegram (1.20.0) — флаги `TELEGRAM_EPHEMERAL`, `TELEGRAM_REACTIONS`,
-`TELEGRAM_TOPIC_ICONS`, `TELEGRAM_INLINE`, `TELEGRAM_MENU_BUTTON`; всё выключено
-флагом без рестарта кода, поведение и откат — [docs/telegram-tools.md](../../docs/telegram-tools.md).
+`TELEGRAM_TOPIC_ICONS`, `TELEGRAM_INLINE`, `TELEGRAM_MENU_BUTTON`(env читается при
+запуске — нужен рестарт контейнера), поведение и откат —
+[docs/telegram-tools.md](../../docs/telegram-tools.md).
 
 `GROUPS` — группы по областям: `имя=chat_id[:область]` через `;` (1.19.0). Новая
 тема создаётся в группе своей области, чаты из `GROUPS` допускаются автоматически.

@@ -42,12 +42,18 @@ function matches(text, needle) {
  * @returns {Array<object>} результаты для answerInlineQuery
  */
 function inlineResults(records, sessions, query) {
-  const needle = String(query || '').trim().toLowerCase().slice(0, MAX_QUERY);
+  const raw = String(query || '').trim();
+  // `@bot tag:<тег>` — темы с ручным тегом (задание 5); остальной запрос — поиск по названию.
+  const tagMode = /^tag:/i.test(raw);
+  const needle = (tagMode ? raw.slice(4) : raw).trim().toLowerCase().slice(0, MAX_QUERY);
   if (!needle) return [];
   const bound = new Set((records || []).filter((r) => r.status === 'active' || r.status === 'pending').map((r) => r.sessionId));
   const items = [];
   for (const rec of records || []) {
-    if (!matches(rec.title, needle) && !matches(rec.topicName, needle)) continue;
+    const hit = tagMode
+      ? (Array.isArray(rec.tags) && rec.tags.some((t) => String(t).toLowerCase() === needle))
+      : (matches(rec.title, needle) || matches(rec.topicName, needle));
+    if (!hit) continue;
     const url = topicsIndex.topicUrl(rec.chatId, rec.threadId);
     if (!url) continue;
     const area = rec.area ? areaLabel(rec.area) : 'без области';
@@ -59,11 +65,12 @@ function inlineResults(records, sessions, query) {
       description: [group ? `группа ${group}` : '', area, rec.status === 'stale' || rec.status === 'orphan' ? 'архив' : '']
         .filter(Boolean).join(' · '),
       url,
-      input_message_content: { message_text: '' }, // реальный текст ниже, Telegram требует поле
+      input_message_content: { message_text: url },
     });
     if (items.length >= MAX_RESULTS) break;
   }
-  for (const session of sessions || []) {
+  // Теги — про темы; сессии без темы в режиме tag: не ищем.
+  for (const session of tagMode ? [] : (sessions || [])) {
     if (items.length >= MAX_RESULTS) break;
     if (!session || !session.id || bound.has(session.id)) continue;
     if (!matches(session.title, needle)) continue;
@@ -73,13 +80,12 @@ function inlineResults(records, sessions, query) {
       type: 'article',
       id: `session:${session.id}`,
       title: topicsIndex.shortTitle(session.title || session.id, 60),
-      description: `сессия без темы · ${session.cwd ? areaLabel(session.cwd) : 'веб'} · открыть в вебе`,
+      description: 'сессия без темы · открыть в вебе',
       url,
       input_message_content: { message_text: url },
     });
   }
-  // Telegram не принимает пустой input_message_content без text — заполняем ссылкой.
-  return items.map((it) => ({ ...it, input_message_content: { message_text: it.url } }));
+  return items;
 }
 
 /**
@@ -89,7 +95,9 @@ function inlineResults(records, sessions, query) {
  * @param {{tg?:Function, log?:object}} [deps]
  */
 async function handleInlineQuery(iq, deps = {}) {
-  if (!TELEGRAM_INLINE) return { ok: false, skipped: true };
+  // deps.enabled — тестовый шов: проверить поведение при выключенном флаге.
+  const enabled = deps.enabled === undefined ? TELEGRAM_INLINE : Boolean(deps.enabled);
+  if (!enabled) return { ok: false, skipped: true };
   const tg = deps.tg || require('../lib/telegram').tg;
   const log = deps.log || console;
   const queryId = iq && iq.id;
@@ -102,7 +110,7 @@ async function handleInlineQuery(iq, deps = {}) {
   if (!allowInlineUser(userId)) return empty(`user ${userId} не в списке доступа`);
   let results = [];
   try {
-    const sessions = allSessions().map((s) => ({ id: s.id, title: s.title, cwd: '' }));
+    const sessions = allSessions().map((s) => ({ id: s.id, title: s.title }));
     results = inlineResults(bindingModel.list(), sessions, iq.query);
   } catch (e) {
     log.error('inline: поиск:', e.message);

@@ -51,7 +51,7 @@ date: 2026-12-09
   Mini App — решение «позже». Документы: `docs/telegram-tools.md` (новый),
   `docs/telegram-bridge.md`, `docs/triplex.md` §8а, портал, реестр `DC-43`.
 - Тесты: `test/telegram-tools.test.js`, `test/inline.test.js` (T-220…T-228),
-  всего **562**.
+  всего **567** (группы — 548, инструменты — 19 дополнительных).
 
 ## Попутные хвосты
 
