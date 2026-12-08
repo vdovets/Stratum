@@ -1,0 +1,178 @@
+/**
+ * @file scripts/gh-pr.test.mjs
+ * @role Тесты `gh-pr.mjs --update`: rebase на свежий origin/main с force-with-lease,
+ *       отказ на конфликте (код 1, список файлов, без пуша), «база свежая».
+ *
+ * Фикстура — bare-репозиторий «origin» и два клона: рабочий (ветка) и соседний
+ * (main ушёл вперёд). Сети и токена нет; пуши идут в локальный origin.
+ */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'gh-pr.mjs')
+
+function sh(cwd, ...args) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+}
+
+function commit(cwd, file, content, message) {
+  writeFileSync(join(cwd, file), content)
+  sh(cwd, 'add', '-A')
+  sh(cwd, 'commit', '-qm', message)
+}
+
+function clone(cwd, from, name) {
+  sh(cwd, 'clone', '-q', from, name)
+  const dir = join(cwd, name)
+  sh(dir, 'config', 'user.email', 'test@example.com')
+  sh(dir, 'config', 'user.name', 'gh-pr test')
+  return dir
+}
+
+function run(cwd, args = [], env = {}) {
+  const result = spawnSync(process.execPath, [SCRIPT, ...args], {
+    cwd, encoding: 'utf8',
+    env: { ...process.env, GH_TOKEN: '', GITHUB_TOKEN: '', ...env },
+  })
+  return { code: result.status, out: result.stdout || '', err: result.stderr || '' }
+}
+
+async function runAsync(cwd, args = [], env = {}) {
+  const { execFile } = await import('node:child_process')
+  const res = await new Promise((resolve) => {
+    execFile(process.execPath, [SCRIPT, ...args], {
+      cwd, encoding: 'utf8',
+      env: { ...process.env, GH_TOKEN: '', GITHUB_TOKEN: '', ...env },
+    }, (error, stdout, stderr) => resolve({
+      code: error ? (error.code ?? 1) : 0, out: stdout || '', err: stderr || '',
+    }))
+  })
+  return res
+}
+
+function setup(t) {
+  const root = mkdtempSync(join(tmpdir(), 'gh-pr-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const bare = join(root, 'origin.git')
+  sh(root, 'init', '-q', '--bare', bare)
+
+  const seed = clone(root, bare, 'seed')
+  sh(seed, 'checkout', '-q', '-b', 'main')
+  commit(seed, 'README.md', '# base\n', 'main: base')
+  sh(seed, 'push', '-q', '-u', 'origin', 'main')
+
+  const work = clone(root, bare, 'work')
+  sh(work, 'checkout', '-q', '-B', 'main', 'origin/main')
+  sh(work, 'checkout', '-q', '-b', 'feat/x')
+  commit(work, 'feat.txt', 'feature\n', 'feat: work')
+  sh(work, 'push', '-q', '-u', 'origin', 'feat/x')
+
+  const other = clone(root, bare, 'other')
+  sh(other, 'checkout', '-q', '-B', 'main', 'origin/main')
+  return { root, bare, work, other }
+}
+
+test('--update: rebase на свежий origin/main и force-with-lease', (t) => {
+  const { bare, work, other } = setup(t)
+  commit(other, 'main.txt', 'main moved\n', 'main: move')
+  sh(other, 'push', '-q', 'origin', 'main')
+
+  const { code, out } = run(work, ['--update', '--no-auto'])
+  assert.equal(code, 0, out)
+  assert.match(out, /rebase прошёл/)
+  assert.match(out, /push --force-with-lease: ok/)
+  // Ветка теперь содержит main, а origin получил перебазированную голову.
+  assert.equal(sh(work, 'merge-base', '--is-ancestor', 'origin/main', 'HEAD'), '')
+  assert.equal(sh(bare, 'rev-parse', 'feat/x'), sh(work, 'rev-parse', 'HEAD'))
+})
+
+test('--update: база свежая — rebase не нужен, push не делается', (t) => {
+  const { bare, work } = setup(t)
+  const head = sh(bare, 'rev-parse', 'feat/x')
+  const { code, out } = run(work, ['--update', '--no-auto'])
+  assert.equal(code, 0, out)
+  assert.match(out, /база свежая — rebase не нужен/)
+  assert.equal(sh(bare, 'rev-parse', 'feat/x'), head)
+})
+
+test('--update: конфликт — код 1, список файлов, origin не тронут', (t) => {
+  const { bare, work, other } = setup(t)
+  // Обе стороны правят один файл.
+  commit(other, 'README.md', '# main version\n', 'main: same file')
+  sh(other, 'push', '-q', 'origin', 'main')
+  commit(work, 'README.md', '# branch version\n', 'feat: same file')
+  sh(work, 'push', '-q', 'origin', 'feat/x')
+  const before = sh(bare, 'rev-parse', 'feat/x')
+
+  const { code, out, err } = run(work, ['--update', '--no-auto'])
+  assert.equal(code, 1, out + err)
+  assert.match(err, /конфликт rebase/)
+  assert.match(err, /README\.md/)
+  // Ни пуша, ни мержа: origin на прежнем коммите, дерево чистое (rebase отменён).
+  assert.equal(sh(bare, 'rev-parse', 'feat/x'), before)
+  assert.equal(sh(work, 'status', '--porcelain'), '')
+})
+
+// --- обсуждения PR не теряются ---------------------------------------------
+
+async function withApi(t, calls) {
+  const http = await import('node:http')
+  const server = http.createServer((req, res) => {
+    if (req.url.startsWith('/repos/test/stratum/pulls?state=closed')) {
+      calls.push('closed')
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify([{ number: 9, html_url: 'https://github.com/test/stratum/pull/9' }]))
+      return
+    }
+    if (req.url === '/repos/test/stratum/pulls' && req.method === 'POST') {
+      calls.push('create')
+      res.statusCode = 201
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify({ number: 10, html_url: 'https://github.com/test/stratum/pull/10', node_id: 'x' }))
+      return
+    }
+    res.statusCode = 404
+    res.end('')
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  return 'http://127.0.0.1:' + server.address().port
+}
+
+function token(work) {
+  mkdirSync(join(work, 'secrets'), { recursive: true })
+  writeFileSync(join(work, 'secrets', 'gh-token'), 'test-token\n')
+}
+
+test('закрытый PR на ветке: не пересоздаётся без --recreate', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, out, err } = await runAsync(work, ['--no-auto'], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(code, 1, out + err)
+  assert.match(err, /закрытый PR #9/)
+  assert.match(err, /не теряются/)
+  assert.deepEqual(calls, ['closed'], 'PR не создаётся')
+})
+
+test('--recreate: пересоздаёт осознанно и предупреждает о старом PR', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, out } = await runAsync(work, ['--no-auto', '--recreate'], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(code, 0, out)
+  assert.match(out, /закрытый PR #9/)
+  assert.match(out, /PR #10/)
+  assert.deepEqual(calls, ['closed', 'create'])
+})

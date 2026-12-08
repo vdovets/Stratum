@@ -150,6 +150,24 @@ node scripts/gh-pr.mjs --auto     # явно включить авто-мерж 
 node scripts/gh-pr.mjs --no-auto  # оставить мерж владельцу
 ```
 
+### PR отстал от `main` — `--update`
+
+Когда на `main` уже влили чужой PR и GitHub пишет «This branch is out-of-date»
+(`mergeable_state=behind`), ветку не пересоздают и PR не закрывают:
+
+```sh
+node scripts/gh-pr.mjs --update          # fetch + rebase origin/main + push --force-with-lease + авто-мерж заново
+node scripts/gh-pr.mjs --update --wait   # то же и ждать проверки (итог в коде возврата)
+```
+
+- Конфликт — остановка с кодом 1 и списком файлов; **ни пуша, ни мержа**,
+  rebase отменяется (`--abort`) — дерево остаётся чистым.
+- Force-push — только своей ветки и только с `--force-with-lease` (владелец
+  разрешил 08.12): чужая голова не перезаписывается.
+- Скрипт **никогда не мержит**; `--wait` только возвращает итог проверок.
+- Треды PR при rebase не теряются — они «устаревают» (правило —
+  [parallel-sessions.md](parallel-sessions.md)).
+
 Скрипт берёт токен из `secrets/gh-token` (gitignored, 600), ничего не печатает
 и не коммитит. Если токена нет — печатает ссылку `compare/main...<ветка>`;
 PR тогда открывает владелец.

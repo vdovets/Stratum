@@ -1,16 +1,30 @@
 #!/usr/bin/env node
-// Открыть PR для текущей ветки и включить авто-мерж (squash).
-//
-// Токен: <основное дерево>/secrets/gh-token (gitignored, 600). Значение никогда
-// не печатается. Если токена нет — печатается ссылка compare, PR открывает владелец.
-//
-// Использование:
-//   node scripts/gh-pr.mjs                 # docs/chore/journal — сразу авто-мерж
-//   node scripts/gh-pr.mjs --auto          # авто-мерж для feat/fix тоже
-//   node scripts/gh-pr.mjs --no-auto       # оставить мерж владельцу
-//   node scripts/gh-pr.mjs --draft         # черновик
-//   node scripts/gh-pr.mjs --title "feat: ..." --body "..."
-
+/**
+ * @file scripts/gh-pr.mjs
+ * @role Открыть PR для текущей ветки и включить авто-мерж (squash); обновить
+ *       отставший PR — `--update`: rebase на origin/main, push --force-with-lease,
+ *       авто-мерж заново; конфликт — код 1 и список файлов, без пуша и мержа.
+ * @exports —
+ *
+ * Токен: <основное дерево>/secrets/gh-token (gitignored, 600). Значение никогда
+ * не печатается. Если токена нет — печатается ссылка compare, PR открывает владелец.
+ *
+ * Никогда не мержит сам: squash-мерж `feat`/`fix` — только владелец; `docs`/`chore`/
+ * `journal` получают авто-мерж после зелёных проверок.
+ *
+ * Использование:
+ *   node scripts/gh-pr.mjs                 # docs/chore/journal — сразу авто-мерж
+ *   node scripts/gh-pr.mjs --auto          # авто-мерж для feat/fix тоже
+ *   node scripts/gh-pr.mjs --no-auto       # оставить мерж владельцу
+ *   node scripts/gh-pr.mjs --draft         # черновик
+ *   node scripts/gh-pr.mjs --title "feat: ..." --body "..."
+ *   node scripts/gh-pr.mjs --update        # PR отстал: rebase, force-with-lease, авто-мерж
+ *   node scripts/gh-pr.mjs --update --wait # + ждать проверки (итог в коде возврата)
+ *   node scripts/gh-pr.mjs --recreate      # осознанно пересоздать PR (был закрытый на ветке)
+ *   node scripts/gh-pr.mjs --update --timeout 900   # лимит ожидания проверок, секунды
+ *
+ * Код возврата: 0 — ок; 1 — ошибка/конфликт/красные проверки; 2 — не git/аргументы.
+ */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -21,19 +35,20 @@ const opt = (name, def) => {
   const i = argv.indexOf(name)
   return i >= 0 && argv[i + 1] ? argv[i + 1] : def
 }
-const fail = (msg) => {
+const fail = (msg, code = 1) => {
   console.error('ошибка: ' + msg)
-  process.exit(1)
+  process.exit(code)
 }
 
-const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
+const gitRaw = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+const git = (...a) => gitRaw(...a).trim()
 
 let root, common
 try {
   root = git('rev-parse', '--show-toplevel')
   common = git('rev-parse', '--path-format=absolute', '--git-common-dir')
 } catch {
-  fail('не git-репозиторий')
+  fail('не git-репозиторий', 2)
 }
 const mainTree = dirname(common)
 const branch = git('rev-parse', '--abbrev-ref', 'HEAD')
@@ -42,31 +57,21 @@ if (branch === 'main') fail('ветка main: PR делается из feat|fix|
 
 const remote = git('remote', 'get-url', 'origin')
 const m = remote.match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?$/)
-if (!m) fail('не разобрал origin: ' + remote)
-const [, owner, repo] = m
+// GitHub нужен только для PR и авто-мержа; rebase+push работают и без него (фикстуры).
+const slug = process.env.GH_PR_SLUG && /^[^/]+\/[^/]+$/.test(process.env.GH_PR_SLUG)
+  ? process.env.GH_PR_SLUG.split('/') : null
+const ownerRepo = m ? { owner: m[1], repo: m[2] } : (slug ? { owner: slug[0], repo: slug[1] } : null)
+const owner = ownerRepo ? ownerRepo.owner : null
+const repo = ownerRepo ? ownerRepo.repo : null
 
 const tokenFile = join(mainTree, 'secrets', 'gh-token')
-if (!existsSync(tokenFile)) {
-  console.log('токена нет: ' + tokenFile)
-  console.log('ссылка для PR: https://github.com/' + owner + '/' + repo +
-    '/compare/main...' + encodeURIComponent(branch) + '?expand=1')
-  process.exit(0)
-}
-const token = readFileSync(tokenFile, 'utf8').trim()
-if (!token) fail('пустой токен: ' + tokenFile)
+const token = existsSync(tokenFile) ? readFileSync(tokenFile, 'utf8').trim() : ''
 
-const base = opt('--base', 'main')
-const title = opt('--title', git('log', '-1', '--format=%s'))
-const localSha = git('rev-parse', 'HEAD')
-const remoteSha = (git('ls-remote', 'origin', 'refs/heads/' + branch).split('\t')[0]) || ''
-if (!remoteSha) fail('ветка не запушена: git push -u origin ' + branch)
-if (remoteSha !== localSha) fail('origin/' + branch + ' не совпадает с локальным HEAD — сначала push')
-
-const body = opt('--body',
-  'Refs #\n\nСоздано `scripts/gh-pr.mjs`. Проверки — в CI; откат — revert squash-коммита.')
+const API = (process.env.GITHUB_API_URL || 'https://api.github.com').replace(/\/$/, '')
 
 async function api(path, init = {}) {
-  const res = await fetch('https://api.github.com' + path, {
+  if (!ownerRepo) throw new Error('origin не GitHub — API недоступен')
+  const res = await fetch(API + path, {
     ...init,
     headers: {
       Authorization: 'Bearer ' + token,
@@ -82,27 +87,52 @@ async function api(path, init = {}) {
   return { status: res.status, json, text }
 }
 
-let pr = null
-const created = await api(`/repos/${owner}/${repo}/pulls`, {
-  method: 'POST',
-  body: JSON.stringify({ title, head: branch, base, body, draft: has('--draft') }),
-})
-if (created.status === 201) {
-  pr = created.json
-} else if (created.status === 422 && /already exists/i.test(created.text)) {
-  const list = await api(`/repos/${owner}/${repo}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`)
-  pr = Array.isArray(list.json) ? list.json[0] : null
+const base = opt('--base', 'main')
+const title = opt('--title', git('log', '-1', '--format=%s'))
+
+// --- --update: PR отстал от базы -----------------------------------------
+
+function findOpenPr() {
+  return api(`/repos/${owner}/${repo}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`)
+    .then((res) => (Array.isArray(res.json) ? res.json[0] || null : null))
 }
-if (!pr) fail('GitHub ответил ' + created.status + ': ' + (created.json?.message || created.text.slice(0, 200)))
 
-console.log('PR #' + pr.number + ': ' + pr.html_url)
+async function findClosedPr() {
+  const res = await api(`/repos/${owner}/${repo}/pulls?state=closed&head=${owner}:${encodeURIComponent(branch)}&per_page=10`)
+  const list = Array.isArray(res.json) ? res.json.filter((pr) => !pr.merged_at) : []
+  return list[0] || null
+}
 
-const auto = !has('--no-auto') && (has('--auto') || /^(docs|chore|journal)\//.test(branch))
-if (auto) {
-  const query = `mutation($id:ID!,$m:PullRequestMergeMethod!){` +
-    `enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:$m})` +
-    `{pullRequest{number url autoMergeRequest{enabledAt}}}}`
-  const res = await fetch('https://api.github.com/graphql', {
+/** Если на ветке уже был закрытый PR — не пересоздаём молча (правило комментариев). */
+async function guardClosedPr() {
+  if (!token || !ownerRepo) return true
+  let closed = null
+  try { closed = await findClosedPr() } catch { return true }
+  if (!closed) return true
+  if (has('--recreate')) {
+    console.log('внимание: на ветке уже был закрытый PR #' + closed.number +
+      ' — пересоздаю по --recreate; ссылку на старый PR и перенос тредов внесите в тело')
+    return true
+  }
+  console.error('ошибка: на ветке ' + branch + ' уже был закрытый PR #' + closed.number +
+    ' (' + closed.html_url + ')')
+  console.error('обсуждения не теряются: ту же правку обновляйте в старом PR — ' +
+    'node scripts/gh-pr.mjs --update')
+  console.error('если PR пересоздаётся осознанно (не та база, потерянный тред) — ' +
+    'с --recreate и ссылкой на старый PR в теле')
+  return false
+}
+
+async function enableAutoMerge(pr) {
+  const auto = !has('--no-auto') && (has('--auto') || /^(docs|chore|journal)\//.test(branch))
+  if (!auto) {
+    console.log('авто-мерж не включал: мерж за владельцем (--auto, если решено иначе)')
+    return
+  }
+  const query = 'mutation($id:ID!,$m:PullRequestMergeMethod!){' +
+    'enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:$m})' +
+    '{pullRequest{number url autoMergeRequest{enabledAt}}}}'
+  const res = await fetch(API + '/graphql', {
     method: 'POST',
     headers: {
       Authorization: 'Bearer ' + token,
@@ -118,6 +148,157 @@ if (auto) {
   } else {
     console.log('авто-мерж включён: squash после зелёных проверок')
   }
-} else {
-  console.log('авто-мерж не включал: мерж за владельцем (--auto, если решено иначе)')
 }
+
+function conflictedFiles() {
+  try {
+    return git('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean)
+  } catch {
+    return []
+  }
+}
+
+function rebaseOnBase() {
+  console.log('== update: ' + branch + ' на ' + base)
+  try {
+    gitRaw('fetch', '--quiet', 'origin')
+  } catch {
+    fail('git fetch origin не удался — проверьте сеть/ключ')
+  }
+  const behind = !isAncestor('origin/' + base, 'HEAD')
+  if (!behind) {
+    console.log('   база свежая — rebase не нужен')
+    return false
+  }
+  let output = ''
+  try {
+    output = gitRaw('rebase', 'origin/' + base)
+    console.log('   rebase прошёл')
+  } catch (error) {
+    const files = conflictedFiles()
+    const detail = String(error.stdout || '') + String(error.stderr || '')
+    try { gitRaw('rebase', '--abort') } catch { /* уже не в rebase */ }
+    console.error('конфликт rebase — ничего не запушено и не смержено; файлы:')
+    for (const file of files.length ? files : ['(файлы не удалось получить — см. вывод git)']) {
+      console.error('   ' + file)
+    }
+    if (detail.trim()) console.error(detail.trim().split('\n').slice(-8).join('\n'))
+    process.exit(1)
+  }
+  try {
+    gitRaw('push', '--force-with-lease', 'origin', branch)
+    console.log('   push --force-with-lease: ok')
+  } catch (error) {
+    const detail = String(error.stdout || '') + String(error.stderr || '')
+    console.error('push --force-with-lease не удался — ветка на origin изменилась?')
+    if (detail.trim()) console.error(detail.trim().split('\n').slice(-6).join('\n'))
+    process.exit(1)
+  }
+  return true
+}
+
+function isAncestor(ref, head) {
+  try {
+    execFileSync('git', ['merge-base', '--is-ancestor', ref, head], { stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function waitChecks(sha) {
+  const limit = Number(opt('--timeout', '1200')) // секунды
+  const step = 15000
+  const started = Date.now()
+  let last = ''
+  while (Date.now() - started < limit * 1000) {
+    const res = await api(`/repos/${owner}/${repo}/commits/${sha}/check-runs?per_page=100`)
+    const runs = res.json && Array.isArray(res.json.check_runs) ? res.json.check_runs : []
+    const pending = runs.filter((run) => run.status !== 'completed')
+    const bad = runs.filter((run) => ['failure', 'timed_out', 'cancelled', 'action_required']
+      .includes(run.conclusion))
+    const line = runs.length
+      ? `${runs.length - pending.length}/${runs.length} проверок готово`
+      : 'проверок пока нет'
+    if (line !== last) { console.log('   ' + line); last = line }
+    if (runs.length && !pending.length) {
+      if (bad.length) {
+        console.error('проверки красные: ' + bad.map((run) => run.name + ' (' + run.conclusion + ')').join(', '))
+        return 1
+      }
+      console.log('проверки зелёные')
+      return 0
+    }
+    await new Promise((resolve) => setTimeout(resolve, step))
+  }
+  console.error('проверки не завершились за ' + limit + ' с (--timeout)')
+  return 1
+}
+
+async function updateFlow() {
+  const localShaBefore = git('rev-parse', 'HEAD')
+  const remoteSha = (gitRaw('ls-remote', 'origin', 'refs/heads/' + branch).toString().split('\t')[0] || '').trim()
+  if (!remoteSha) fail('ветка не запушена: git push -u origin ' + branch)
+  if (remoteSha !== localShaBefore) fail('origin/' + branch + ' не совпадает с локальным HEAD — сначала push')
+
+  rebaseOnBase()
+
+  // Авто-мерж не включался после force-push: включаем заново (если есть токен).
+  let pr = null
+  if (token && ownerRepo) pr = await findOpenPr()
+  if (!ownerRepo) {
+    console.log('origin не GitHub: rebase и push сделаны, авто-мерж не трогал')
+  } else if (!token) {
+    console.log('токена нет: авто-мерж не включён — проверьте PR вручную')
+  } else if (!pr) {
+    console.log('открытого PR на ветке нет — сначала node scripts/gh-pr.mjs')
+  } else {
+    console.log('PR #' + pr.number + ': ' + pr.html_url)
+    await enableAutoMerge(pr)
+  }
+
+  if (!has('--wait')) return 0
+  const head = git('rev-parse', 'HEAD')
+  return waitChecks(head)
+}
+
+// --- обычный путь: создать PR ---------------------------------------------
+
+async function createFlow() {
+  if (!ownerRepo) fail('не разобрал origin: ' + remote)
+  if (!(await guardClosedPr())) process.exit(1)
+  if (!token) {
+    console.log('токена нет: ' + tokenFile)
+    console.log('ссылка для PR: https://github.com/' + owner + '/' + repo +
+      '/compare/main...' + encodeURIComponent(branch) + '?expand=1')
+    return 0
+  }
+
+  const localSha = git('rev-parse', 'HEAD')
+  const remoteSha = (git('ls-remote', 'origin', 'refs/heads/' + branch).split('\t')[0]) || ''
+  if (!remoteSha) fail('ветка не запушена: git push -u origin ' + branch)
+  if (remoteSha !== localSha) fail('origin/' + branch + ' не совпадает с локальным HEAD — сначала push')
+
+  const body = opt('--body',
+    'Refs #\n\nСоздано `scripts/gh-pr.mjs`. Проверки — в CI; откат — revert squash-коммита.')
+
+  let pr = null
+  const created = await api(`/repos/${owner}/${repo}/pulls`, {
+    method: 'POST',
+    body: JSON.stringify({ title, head: branch, base, body, draft: has('--draft') }),
+  })
+  if (created.status === 201) {
+    pr = created.json
+  } else if (created.status === 422 && /already exists/i.test(created.text)) {
+    const list = await api(`/repos/${owner}/${repo}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`)
+    pr = Array.isArray(list.json) ? list.json[0] : null
+  }
+  if (!pr) fail('GitHub ответил ' + created.status + ': ' + (created.json?.message || created.text.slice(0, 200)))
+
+  console.log('PR #' + pr.number + ': ' + pr.html_url)
+  await enableAutoMerge(pr)
+  return 0
+}
+
+const code = has('--update') ? await updateFlow() : await createFlow()
+process.exit(code)
