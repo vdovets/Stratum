@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-08T21:45:15.873Z",
+  "generatedAt": "2026-12-08T22:02:48.219Z",
   "base": "origin/main",
-  "branch": "feat/tgbridge-tags-window-1",
+  "branch": "docs/ps4-title",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.17.0",
+      "base": "1.18.0",
       "next": "1.19.0",
       "near": []
     }
@@ -17,19 +17,14 @@
     "range": "T-214…T-219",
     "near": [
       {
-        "max": 202,
-        "owner": "ветка `docs/mcp4-pub-8`",
-        "ref": "docs/mcp4-pub-8"
+        "max": 213,
+        "owner": "ветка `feat/tgbridge-tags-window-1`",
+        "ref": "feat/tgbridge-tags-window-1"
       },
       {
-        "max": 202,
-        "owner": "ветка `docs/ps4-metrics-2`",
-        "ref": "docs/ps4-metrics-2"
-      },
-      {
-        "max": 202,
-        "owner": "ветка `journal/2026-12-09-00`",
-        "ref": "journal/2026-12-09-00"
+        "max": 213,
+        "owner": "ветка `journal/2026-12-09-01`",
+        "ref": "journal/2026-12-09-01"
       }
     ]
   }
