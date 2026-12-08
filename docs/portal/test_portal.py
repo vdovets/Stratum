@@ -31,7 +31,8 @@ import md  # noqa: E402  (рендер markdown: заголовки таблиц
 # причина — docs/portal/README.md, § «Страница тегов».
 JS_PAGES = {'tags.html'}
 # Что обязано быть в этой странице: источник данных, порог обновления, тема.
-TAGS_CHECKS = ('/tags/export', 'setInterval(load, REFRESH_MS)', 'prefers-color-scheme')
+TAGS_CHECKS = ('/tags/export', 'setInterval(load, REFRESH_MS)', 'prefers-color-scheme',
+               'id="tw-theme"', 'tags-dark')
 
 
 def fail(message):
