@@ -15,17 +15,48 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402  (PAGES и nav_tree должны быть в одном месте)
+import md  # noqa: E402  (рендер markdown: заголовки таблиц и блоки кода)
 
 
 def fail(message):
     print('ОШИБКА:', message)
     return 1
 
+def check_render(errors):
+    """Рендер markdown: у таблиц есть <thead> и scope, у блока кода один `class`.
+
+    Зачем: 2026-12-08 находили два дефекта разметки — таблица собиралась как
+    `<table><tr><th>…`, без `<thead>` и `scope` (читалка не отличает заголовки
+    от данных), а блок кода — как `<pre class=block class="lang-sh">`, то есть
+    два атрибута `class` в одном теге: браузер берёт первый и язык пропадает.
+    """
+    body, _ = md.render(
+        '## Таблица\n\n'
+        '| a | b |\n'
+        '|---|---|\n'
+        '| 1 | 2 |\n\n'
+        '```sh\necho ok\n```\n\n'
+        '```\nбез языка\n```\n')
+    for needle, problem in (
+            ('<table><thead><tr><th scope="col">a</th><th scope="col">b</th></tr></thead><tbody>',
+             'в таблице нет <thead>/scope — заголовки не отличить от данных'),
+            ('</tbody></table>', 'у таблицы нет <tbody>'),
+            ('<pre class="block lang-sh">', 'блок кода с языком собран не как «block lang-…»'),
+            ('<pre class="block">', 'блок кода без языка потерял class')):
+        if needle not in body:
+            errors.append('md.render: ' + problem)
+    for tag in re.findall(r'<pre\b[^>]*>', body):
+        if tag.count('class=') > 1:
+            errors.append('md.render: в теге два атрибута class — ' + tag)
+
 
 def main(out=None):
     out = out or build.OUT
     errors = []
     pages = {p[0]: p for p in build.PAGES}
+
+    # Рендер markdown проверяем до сборки: ошибка тут объясняет все страницы сразу.
+    check_render(errors)
 
     if not os.path.isdir(out):
         return fail(f'нет каталога сборки: {out}')
@@ -62,6 +93,11 @@ def main(out=None):
     # Каждая страница: без JS, все внутренние ссылки ведут на собранный файл.
     for name in sorted(built):
         text = open(os.path.join(out, name), encoding='utf-8').read()
+        # Дубль атрибута в одном теге — невидимая поломка: браузер берёт первый,
+        # второй теряется без ошибки. Так вышел `class` у блоков кода.
+        for tag in re.findall(r'<[a-z]+\b[^>]*>', text):
+            if tag.count(' class=') > 1:
+                errors.append(f'{name}: дубль атрибута class — {tag[:70]}')
         if '<script' in text:
             errors.append(f'{name}: в портале не должно быть JS')
         if f'v{build.VERSION}' not in text:

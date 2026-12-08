@@ -59,9 +59,11 @@ def render(text):
                 code.append(lines[i])
                 i += 1
             i += 1
-            cls = ' class="lang-%s"' % html.escape(lang) if lang else ''
-            out.append('<pre class=block%s><code>%s</code></pre>'
-                       % (cls, html.escape('\n'.join(code), quote=False)))
+            classes = ['block']
+            if lang:
+                classes.append('lang-%s' % html.escape(lang, quote=True))
+            out.append('<pre class="%s"><code>%s</code></pre>'
+                       % (' '.join(classes), html.escape('\n'.join(code), quote=False)))
             continue
 
         # --- заголовки
@@ -95,9 +97,10 @@ def render(text):
             while i < len(lines) and lines[i].strip().startswith('|'):
                 rows.append(_split_row(lines[i]))
                 i += 1
-            th = ''.join('<th>%s</th>' % _inline(c) for c in head)
+            th = ''.join('<th scope="col">%s</th>' % _inline(c) for c in head)
             trs = ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % _inline(c) for c in r) for r in rows)
-            out.append('<table><tr>%s</tr>%s</table>' % (th, trs))
+            out.append('<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table>'
+                       % (th, trs))
             continue
 
         # --- цитата
