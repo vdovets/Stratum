@@ -135,14 +135,28 @@ test('повторный /topics в General отвечает новым сооб
   await handleCommand('/topics', '', CHAT, 0, 'owner');
   const sent = calls.filter((c) => c.method === 'sendMessage');
   assert.equal(sent.length, 1, 'команда отвечает новым сообщением, а не молчаливой правкой');
+  const pinIdx = calls.findIndex((c) => c.method === 'pinChatMessage');
   const unpin = calls.find((c) => c.method === 'unpinChatMessage');
+  const unpinIdx = calls.findIndex((c) => c.method === 'unpinChatMessage');
   assert.ok(unpin, 'старое меню открепляется, чтобы не копились пины');
+  assert.ok(pinIdx >= 0 && pinIdx < unpinIdx, 'сначала закрепляем новое, затем открепляем старое');
   assert.equal(unpin.body.message_id, firstPin.body.message_id);
   const pin = calls.find((c) => c.method === 'pinChatMessage');
   assert.ok(pin, 'новое меню закрепляется');
   assert.notEqual(pin.body.message_id, firstPin.body.message_id);
   assert.equal(calls.filter((c) => c.method === 'editMessageText').length, 0, 'старое сообщение не правим');
   assert.equal(state.topicsPin.messageId, pin.body.message_id);
+});
+
+test('если закрепить новое не удалось, старое меню и state не трогаем', async () => {
+  await handleCommand('/topics', '', CHAT, 0, 'owner');
+  const before = state.topicsPin.messageId;
+  pinOk = false;
+  calls.length = 0;
+  await handleCommand('/topics', '', CHAT, 0, 'owner');
+  assert.equal(calls.filter((c) => c.method === 'unpinChatMessage').length, 0, 'старое не открепляем');
+  assert.equal(state.topicsPin.messageId, before, 'state остаётся на закреплённом меню');
+  pinOk = true;
 });
 
 test('/topics archive в General отвечает новым сообщением и пин не трогает', async () => {

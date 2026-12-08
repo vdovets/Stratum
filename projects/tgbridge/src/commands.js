@@ -231,11 +231,13 @@ async function answerTopics(chatId, threadId, view, options = {}) {
   if (options.role === 'owner' && isGeneralChat(chatId, threadId) && view.kind === 'menu') {
     const previous = state.topicsPin && Number(state.topicsPin.chatId) === Number(chatId)
       ? Number(state.topicsPin.messageId) : 0;
-    if (previous && previous !== messageId) {
+    // Сначала закрепляем новое. Если закрепить не вышло, старое меню остаётся
+    // закреплённым, а state.topicsPin не указывает на откреплённое сообщение.
+    const pinned = await pinTopicsMenu(chatId, messageId);
+    if (pinned && previous && previous !== messageId) {
       const un = await tg('unpinChatMessage', { chat_id: chatId, message_id: previous });
       if (!un.ok) console.error('topics: открепить прошлое меню:', un.description);
     }
-    await pinTopicsMenu(chatId, messageId);
   }
   return { ok: true, messageId };
 }
