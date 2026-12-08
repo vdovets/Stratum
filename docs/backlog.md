@@ -272,7 +272,7 @@
   Расписание — `infra/stratum-mcp/rotate/` (таймер `stratum-token-rotation.timer`, ежедневно
   04:20 CET, `rotation.json` = 90 дней), установка — `scripts/install-stratum-token-rotation.sh`
   (`--apply` / `--remove`), политика и шаги владельца — [stratum-mcp-tokens.md](stratum-mcp-tokens.md),
-  реестр `TM-05`. Тесты — 67 в `infra/stratum-mcp`.
+  реестр `TM-05`. Тесты — `cd infra/stratum-mcp && node --test`.
 - [ ] **stratum-mcp: push-монитор Kuma на ротацию (P3).** Сейчас факт ротации виден в
   `data/rotation.log` и `journalctl -u stratum-token-rotation`, но не приходит уведомлением.
   Кандидат: монитор «Ротация токенов stratum» (push) + `kuma_push` из скрипта ротации, как

@@ -108,7 +108,7 @@ bash scripts/install-stratum-token-rotation.sh --remove  # снять тайме
 ## Проверка
 
 ```bash
-cd infra/stratum-mcp && node --test        # 67 тестов, включая ротацию и plan.mjs
+cd infra/stratum-mcp && node --test        # весь набор, включая ротацию и plan.mjs
 node infra/stratum-mcp/scripts/tokens.mjs list
 sudo /usr/local/sbin/stratum-token-rotation --dry-run   # на хосте: что созрело
 systemctl list-timers stratum-token-rotation.timer --no-pager | head -3

@@ -13,6 +13,10 @@
 #   scripts/install-stratum-token-rotation.sh --remove  # выключить и убрать (таймер + скрипт)
 #
 # Плейнтекстов токенов здесь нет: скрипт ротации сам пишет их в secrets/ на хосте.
+#
+# Про `docker run`: AGENTS.md запрещает поднимать сервисы командой. Здесь это не сервис,
+# а одноразовый CLI (--rm, --network none) в образе стека — на хосте нет node. Исключение
+# названо явно и в infra/stratum-mcp/rotate/README.md.
 # «--apply» и «--remove» меняют сервер — только после «да» владельца (AGENTS.md).
 # Порядок, ротация вручную и откат — infra/stratum-mcp/rotate/README.md.
 set -euo pipefail
@@ -43,14 +47,14 @@ for f in rotate-tokens.sh stratum-token-rotation.service stratum-token-rotation.
 done
 
 ssh_run() {
-  ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o StrictHostKeyChecking=accept-new -o BatchMode=yes "$HOST" "$@"
+  ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
 }
 
 echo "== текущее состояние"
 ssh_run 'test -f /usr/local/sbin/stratum-token-rotation && echo "скрипт: есть" || echo "скрипт: нет"'
 ssh_run 'systemctl is-enabled stratum-token-rotation.timer 2>/dev/null || echo "таймер: не включён"'
-ssh_run "test -f $SECRETS/rotation.json && echo 'rotation.json: есть' || echo 'rotation.json: нет'"
-ssh_run "test -f $SECRETS/tokens.json && echo 'tokens.json: есть' || echo 'tokens.json: нет'"
+ssh_run "sudo test -f $SECRETS/rotation.json && echo 'rotation.json: есть' || echo 'rotation.json: нет'"
+ssh_run "sudo test -f $SECRETS/tokens.json && echo 'tokens.json: есть' || echo 'tokens.json: нет'"
 ssh_run 'sudo docker image inspect node:24-alpine >/dev/null 2>&1 && echo "образ node:24-alpine: есть" || echo "образ node:24-alpine: нет"'
 
 if [ "$MODE" = remove ]; then
@@ -86,7 +90,7 @@ ssh_run 'sudo sh -c "cat > /etc/systemd/system/stratum-token-rotation.service &&
 ssh_run 'sudo sh -c "cat > /etc/systemd/system/stratum-token-rotation.timer && chown root:root /etc/systemd/system/stratum-token-rotation.timer && chmod 644 /etc/systemd/system/stratum-token-rotation.timer"' < "$SRC/stratum-token-rotation.timer"
 
 echo "== состояние ротации"
-if ssh_run "test -f $SECRETS/rotation.json"; then
+if ssh_run "sudo test -f $SECRETS/rotation.json"; then
   echo "rotation.json уже есть — не трогаю (даты и интервал остаются как были)"
 else
   TODAY=$(date +%F)
