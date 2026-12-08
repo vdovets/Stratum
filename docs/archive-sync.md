@@ -129,6 +129,9 @@
 
 ## Как сделано (2026-12-06, бот 1.8.0)
 
+Что из этого проверено на живом боте, а что ждёт ручного шага —
+[итог проверок 09.12](tgbridge-1.8-checks-2026-12-09.md).
+
 | Что | Где |
 |---|---|
 | `closeForumTopic` / `reopenForumTopic`, разбор `TOPIC_NOT_MODIFIED` как успеха | `projects/tgbridge/src/lib/telegram.js` |
