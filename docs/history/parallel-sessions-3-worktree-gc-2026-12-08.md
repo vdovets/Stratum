@@ -22,3 +22,14 @@ node --test scripts/worktree-gc.test.mjs
 node scripts/worktree-gc.mjs --list --no-network   # кандидаты в этом репозитории
 node scripts/worktree-gc.mjs                       # dry-run с причинами
 ```
+
+## Где видно
+
+- команды и тесты — в разделах выше этого файла;
+- для проверки: `node --test scripts/worktree-gc.test.mjs` и `node scripts/worktree-gc.mjs --help`;
+- правила — в `docs/parallel-sessions.md` и `docs/branch-guard.md` (ссылки в тексте PR).
+
+## Откат
+
+- revert squash-коммита PR: файлы скрипта и тестов возвращаются в прежнее состояние;
+  процессные правила в `docs/` остаются текстом и ни на что не влияют.

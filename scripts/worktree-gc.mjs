@@ -20,7 +20,7 @@
  * Вызов из preflight — только `--list`/предупреждение, без удаления.
  *
  * Использование:
- *   node scripts/worktree-gc.mjs            # dry-run: что удалил бы
+ *   node scripts/worktree-gc.mjs            # dry-run: что удалил бы (--dry-run — то же явно)
  *   node scripts/worktree-gc.mjs --apply    # удалить деревья и локальные ветки
  *   node scripts/worktree-gc.mjs --json     # машиночитаемо
  *   node scripts/worktree-gc.mjs --repo <путь> --no-network --branch-prefix ps3-
@@ -44,6 +44,7 @@ export function parseArgs(argv) {
     const arg = argv[i]
     switch (arg) {
       case '--apply': opts.apply = true; break
+      case '--dry-run': opts.apply = false; break
       case '--json': opts.json = true; break
       case '--list': opts.list = true; break
       case '--no-fetch': opts.fetch = false; break
@@ -72,6 +73,7 @@ export function parseArgs(argv) {
 
 function makeGit(repo) {
   return {
+    repo,
     run(...args) {
       return execFileSync('git', args, {
         cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
@@ -121,14 +123,19 @@ function readWorktrees(git) {
   return items
 }
 
-function onOrigin(git, branch) {
+/** true — ветка на origin, false — нет, null — не смог проверить (сеть/чужое). */
+function onOrigin(git, branch, network) {
+  if (!network) {
+    // После fetch --prune локальная ссылка origin/<ветка> отражает origin.
+    return Boolean(git.try('rev-parse', '--verify', '-q', 'refs/remotes/origin/' + branch))
+  }
   try {
     execFileSync('git', ['ls-remote', '--exit-code', 'origin', 'refs/heads/' + branch], {
-      cwd: git.repo, stdio: 'ignore',
+      cwd: git.repo, stdio: 'ignore', timeout: 15000,
     })
     return true
-  } catch {
-    return false
+  } catch (error) {
+    return error && error.status !== undefined ? false : null
   }
 }
 
@@ -201,8 +208,13 @@ export async function plan({ git, base, network, token, ownerRepo, prefix }) {
     const dirty = (git.try('-C', tree.path, 'status', '--porcelain') || '').trim()
     if (dirty) { entry.reason = 'есть незакоммиченные файлы'; continue }
 
-    if (onOrigin(git, tree.branch)) {
+    const where = onOrigin(git, tree.branch, network)
+    if (where === true) {
       entry.reason = 'ветка ещё на origin — открытый PR или чужая работа'
+      continue
+    }
+    if (where === null) {
+      entry.reason = 'origin недоступен — не проверял, оставляю'
       continue
     }
     const merged = isMerged(git, tree.branch, base)
@@ -218,8 +230,8 @@ export async function plan({ git, base, network, token, ownerRepo, prefix }) {
     }
 
     entry.action = 'remove'
-    entry.reason = merged && onOrigin(git, tree.branch) === false
-      ? 'влита в ' + base + ' и удалена на origin'
+    entry.reason = merged
+      ? 'влита в ' + base + ', ветки на origin нет'
       : 'ветки нет на origin (squash-мерж), была запушена'
     if (pr && pr.state === 'merged') entry.reason = `PR #${pr.number} merged`
   }
@@ -298,7 +310,6 @@ export async function main(argv = process.argv.slice(2)) {
   if (opts.help) { console.log(HELP); return 0 }
 
   const git = makeGit(opts.repo)
-  git.repo = opts.repo
   if (!git.try('rev-parse', '--show-toplevel')) {
     console.error('ошибка: не git-репозиторий: ' + opts.repo)
     return 1
@@ -351,7 +362,7 @@ function gitRaw(cwd, ...args) {
 }
 
 function gitRawFetch(repo) {
-  return execFileSync('git', ['fetch', '--quiet', 'origin'], {
+  return execFileSync('git', ['fetch', '--quiet', '--prune', 'origin'], {
     cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
   })
 }
