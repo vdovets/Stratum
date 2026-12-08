@@ -34,6 +34,7 @@ const TEST_PLAN = 'docs/tgbridge-test-plan.md'
 
 export function makeGit(repo) {
   return {
+    repo,
     run(...args) {
       return execFileSync('git', args, {
         cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],

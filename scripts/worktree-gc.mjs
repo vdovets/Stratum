@@ -3,7 +3,7 @@
  * @file scripts/worktree-gc.mjs
  * @role Уборка доказанно влитых деревьев и веток: dry-run по умолчанию, `--apply`
  *       удаляет, `--json` — для скриптов. Чужое незавершённое не трогает.
- * @exports main, plan, parseArgs
+ * @exports main, plan, parseArgs, prState
  *
  * Критерий «влито» (по ТЗ parallel-sessions-hardening):
  *   ветки **нет на `origin`** (squash-мерж не виден в `git branch --merged`) —
@@ -28,9 +28,10 @@
  * Код возврата: 0 — ок (есть что убрать или нечего), 1 — ошибка выполнения.
  */
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { makeGit, parseRemote, resolveToken, ghApi } from './lib/claims.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_REPO = resolve(HERE, '..')
@@ -69,36 +70,6 @@ export function parseArgs(argv) {
     }
   }
   return opts
-}
-
-function makeGit(repo) {
-  return {
-    repo,
-    run(...args) {
-      return execFileSync('git', args, {
-        cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim()
-    },
-    try(...args) {
-      try { return this.run(...args) } catch { return null }
-    },
-  }
-}
-
-function parseRemote(remote) {
-  const match = /github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?$/.exec(remote || '')
-  return match ? { owner: match[1], repo: match[2] } : null
-}
-
-function resolveToken(git) {
-  if (process.env.GH_TOKEN && process.env.GH_TOKEN.trim()) return process.env.GH_TOKEN.trim()
-  if (process.env.GITHUB_TOKEN && process.env.GITHUB_TOKEN.trim()) return process.env.GITHUB_TOKEN.trim()
-  const common = git.try('rev-parse', '--path-format=absolute', '--git-common-dir')
-  if (!common) return null
-  try {
-    const token = readFileSync(join(dirname(common), 'secrets', 'gh-token'), 'utf8').trim()
-    return token || null
-  } catch { return null }
 }
 
 function readWorktrees(git) {
@@ -158,23 +129,13 @@ function isMerged(git, branch, base) {
   }
 }
 
-async function prState(ownerRepo, token, branch) {
+export async function prState(ownerRepo, token, branch) {
   if (!ownerRepo || !token) return null
   try {
-    const res = await fetch(
-      `https://api.github.com/repos/${ownerRepo.owner}/${ownerRepo.repo}/pulls?state=all&head=${ownerRepo.owner}:${encodeURIComponent(branch)}&per_page=10`,
-      {
-        headers: {
-          Authorization: 'Bearer ' + token,
-          Accept: 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28',
-          'User-Agent': 'stratum-worktree-gc',
-        },
-        signal: AbortSignal.timeout(8000),
-      },
+    const list = await ghApi(
+      `/repos/${ownerRepo.owner}/${ownerRepo.repo}/pulls?state=all&head=${ownerRepo.owner}:${encodeURIComponent(branch)}&per_page=10`,
+      token,
     )
-    if (!res.ok) return null
-    const list = await res.json()
     if (!Array.isArray(list) || !list.length) return { state: 'none', number: null }
     const merged = list.find((pr) => pr.merged_at)
     if (merged) return { state: 'merged', number: merged.number }

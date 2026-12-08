@@ -9,10 +9,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
+import { createServer } from 'node:http'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { prState } from './worktree-gc.mjs'
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'worktree-gc.mjs')
 
@@ -73,13 +76,27 @@ function setup(t) {
 }
 
 test('dry-run: видит влитое, ничего не удаляет', (t) => {
-  const { repo, merged } = setup(t)
+  const { repo, root, merged } = setup(t)
+
+  // Ветка, влитая fast-forward: её причина «влита в origin/main» проверяет,
+  // что isMerged смотрит в --repo, а не в текущий каталог процесса
+  // (регрессия после перехода на lib/claims).
+  const ff = join(root, 'wt-ff')
+  sh(repo, 'worktree', 'add', '-q', '-b', 'feat/ff', ff, 'origin/main')
+  commit(ff, 'ff.txt', 'ff\n', 'feat: ff')
+  sh(ff, 'push', '-q', '-u', 'origin', 'feat/ff')
+  sh(repo, 'merge', '--ff-only', '-q', 'feat/ff')
+  sh(repo, 'push', '-q', 'origin', 'main')
+  sh(repo, 'push', '--delete', '-q', 'origin', 'feat/ff')
+
   const { code, out } = run(repo, ['--no-network', '--no-fetch'])
   assert.equal(code, 0, out)
   assert.match(out, /dry-run — ничего не удаляю/)
   assert.match(out, /✗ .*wt-merged.*feat\/merged/)
+  assert.match(out, /✗ .*wt-ff.*`feat\/ff`: влита в origin\/main/)
   assert.match(out, /повторить с --apply/)
   assert.ok(existsSync(merged), 'dry-run не трогает дерево')
+  assert.ok(existsSync(ff), 'dry-run не трогает ff-дерево')
   assert.equal(sh(repo, 'rev-parse', '--verify', '-q', 'refs/heads/feat/merged'), sh(repo, 'rev-parse', 'feat/merged'))
 })
 
@@ -115,4 +132,29 @@ test('грязное дерево влитой ветки не удаляетс�
   assert.equal(code, 0, out)
   assert.match(out, /wt-merged.*оставлено \(есть незакоммиченные файлы/)
   assert.ok(existsSync(merged))
+})
+
+// Долг 2026-12-08: скрипт ходил в api.github.com напрямую, игнорируя GITHUB_API_URL.
+test('prState: база API берётся из GITHUB_API_URL', async (t) => {
+  const seen = []
+  const server = createServer((req, res) => {
+    seen.push(req.url)
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify([{ number: 42, state: 'closed', merged_at: '2026-12-08T00:00:00Z' }]))
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+
+  const previous = process.env.GITHUB_API_URL
+  // Слеш на конце — ghApi его срезает (проверяем и это).
+  process.env.GITHUB_API_URL = `http://127.0.0.1:${server.address().port}/`
+  t.after(() => {
+    if (previous === undefined) delete process.env.GITHUB_API_URL
+    else process.env.GITHUB_API_URL = previous
+  })
+
+  const state = await prState({ owner: 'o', repo: 'r' }, 'token', 'feat/merged')
+  assert.equal(state.state, 'merged')
+  assert.equal(state.number, 42)
+  assert.match(seen[0], /^\/repos\/o\/r\/pulls\?/)
 })
