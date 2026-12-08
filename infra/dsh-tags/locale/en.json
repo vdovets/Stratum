@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tags",
+    "description": "Tags window: tag cloud with counts, tag page, message snippets and audit — through a server-side proxy, with no token in the browser.",
+    "detail": "docs/DETAIL.md"
+  }
+}

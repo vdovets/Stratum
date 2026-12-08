@@ -1,0 +1,9 @@
+# Хост-половина: точные маршруты /api/stratum-tags/* (серверный прокси к мосту).
+# Токен читается из файла секрета; в браузер он не попадает.
+- insert:
+    - id: stratum-tags
+      name: '@stratum/tags'
+      config:
+        endpoint: http://tgbridge:8098
+        tokenFile: /run/secrets/tags-token
+        allowWrite: true

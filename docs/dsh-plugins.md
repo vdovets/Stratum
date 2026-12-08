@@ -338,6 +338,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) с 08.12 (`docs/brand.md`) |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
 | `@stratum/question-telegram` | `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | установлен 0.1.0 (07.12): ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); сеть только на `tgbridge:8098/question` |
+| `@stratum/tags` | — (готов в `infra/dsh-tags`, ветка `feat/tgbridge-tags-window-1`) | **не установлен**: установка — шаг деплоя 1.18.0; слот `conversation.session.header.actions` с `id: stratum-tags`, плагин только проксирует данные моста, токен — на сервере (`docs/tags.md` §8) |
 
 Проверка профиля: `cat /root/.dsh/profiles/web/package.json` → `dependencies` и
 `dsh.profile.bundles`. Если в таблице выше и в профиле расхождение — правим таблицу,
@@ -662,3 +663,27 @@ Exemption не выдавал — это отдельное решение вл�
 
 Итог: установлен один пакет (`dsh-fast` 0.2.33); `dsh-find-plugin` не ставится из-за
 несовместимости; `dsh-context` и `dsh-codex-port` — не ставим по решению владельца.
+
+## Готово к установке 2026-12-08: `@stratum/tags` (0.1.0)
+
+Окно тегов в вебе/PWA (задание 3 плана тем/тегов). Свой пакет: код в этом
+репозитории, читается целиком, аудит по правилу выше.
+
+| Пакет | Версия | Вердикт | Что проверили |
+|---|---|---|---|
+| `@stratum/tags` | 0.1.0 | ✅ наш код | клиентская половина: только `React.createElement` и стили, единственный сетевой вызов — свой `/api/stratum-tags/*`, нет `eval`, `child_process`, записи на диск; host-половина читает один файл секрета и ходит только на `tgbridge:8098`, ставит два точных маршрута под `/api`, токен в логи и в ответ не попадает |
+
+- **Слот:** `conversation.session.header.actions` (list), `id: stratum-tags`,
+  `order: 12`; id не совпадает с встроенными (`subagent-catalog`, `agent-terminals`),
+  иначе заняли бы чужую ячейку. Тест слота — `infra/dsh-tags/test/slot.test.mjs`
+  (в CI `plugins` шаг «Тесты окна тегов»).
+- **Сеть и секреты:** браузер видит только `GET /api/stratum-tags/state` и
+  `POST /api/stratum-tags/tag`; Bearer-токен моста добавляет хост-половина из
+  `/run/secrets/tags-token`. Без файла токена чтение отвечает 503, запись — 503,
+  окно работает read-only. Значение токена не пишется ни в логи, ни в ответы.
+- **Установка (при деплое 1.18.0):** `bash scripts/install-tags-token.sh` (копия
+  секрета в `/opt/stacks/dsh/secrets/tags-token`, 600), затем
+  `plugin_manager install_bundle /workspace/infra/dsh-tags` → проверить:
+  кнопка **🏷 Теги** в шапке, Network без токена, `docs/audit/` без ошибок.
+- **Откат:** `plugin_manager remove_bundle @stratum/tags` и перезагрузка страницы;
+  маршруты и кнопка исчезнут, магазин тегов и токен остаются нетронутыми.
