@@ -75,7 +75,7 @@
 | TM-02 `btc-db-dump` | ✅ | ✅ | |
 | TM-03 `geoip-update` | ✅ | ✅ | описан в inventory и runbook |
 | TM-04 `stratum-antivirus-reminder` | ✅ | ✅ | ежедневно 09:00 CET, пинг Kuma id 20 |
-| TM-05 `stratum-token-rotation` | ❌ | ✅ | код и юниты готовы 08.12, установка ждёт «да» (`docs/stratum-mcp-tokens.md`) |
+| TM-05 `stratum-token-rotation` | ✅ | ✅ | установлен 08.12: `enabled/active`, NEXT 09.12 04:21 CET, dry-run чистый |
 | BK-01 офсайт на Диск | ✅ | ✅ | после restic, 7 архивов |
 | DT-01 `btc-db` | ✅ | ✅ | описана в карте |
 | DT-02 `counter.db` | ✅ | ✅ | restore проверен 2026-12-03 |
@@ -142,7 +142,7 @@ BT-07 — HTTP-приёмник `:8098`: 10 маршрутов (5 старых +
 | PR-32 `/crypto.html` | ✅ | ✅ | ✅ |
 | PR-33 `/journal.html` | ✅ | ✅ | ✅ |
 | PR-34 `/second-opinion.html` | ✅ | ✅ | ✅ | выложено 2026-12-07, 34 страницы |
-| PR-35 `/mcp.html` | ❌ | ➖ | ✅ | ➖ | ➖ | ✅ | ➖ | собрана 08.12, выкладка после мержа |
+| PR-35 `/mcp.html` | ✅ | ➖ | ✅ | ➖ | ➖ | ✅ | ➖ | выложена 08.12 23:38 МСК, 35 страниц, v1.5.0 |
 
 ## Плагины DSH (ST-04)
 
