@@ -370,7 +370,14 @@ def bot_commands():
     for cmd, desc in re.findall(r"\['([a-z_]+)', '([^']+)'\]", block.group(1)):
         group, text = desc.split(' · ', 1) if ' · ' in desc else ('Прочее', desc)
         groups.setdefault(group, []).append((cmd, text))
-    return {g: groups[g] for g in ['Справка', 'Проект', 'ИИ', 'Сервер', '360', 'Прочее'] if g in groups}
+    # Порядок канонический, но новые группы не теряются: 1.17.0 добавила «Теги»,
+    # а жёсткий список групп оставил её за бортом страницы бота (60 команд вместо 66).
+    order = ['Справка', 'Проект', 'Теги', 'ИИ', 'Сервер', '360', 'Прочее']
+    ordered = {g: groups[g] for g in order if g in groups}
+    for g, rows in groups.items():
+        if g not in ordered:
+            ordered[g] = rows
+    return ordered
 
 
 INVENTORY_SECTIONS = {

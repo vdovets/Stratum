@@ -66,6 +66,8 @@ function legacyBinding(rec) {
     checkedAt: 0,
     lastError: '',
     notifiedAt: 0,
+    // Ручные теги живут в привязке; старые записи без поля читаются как пустые (tags.js).
+    tags: [],
   };
 }
 
@@ -152,7 +154,7 @@ function ensureTopic(chatId, threadId, area = '') {
   }
   state.bindings[key] = {
     sessionId: '', title: '', area: area || '', topicName: '', status: 'pending', primary: true,
-    boundAt: Date.now(), checkedAt: 0, lastError: '', notifiedAt: 0,
+    boundAt: Date.now(), checkedAt: 0, lastError: '', notifiedAt: 0, tags: [],
   };
   persist();
   return getByKey(key);
@@ -201,6 +203,8 @@ function bind({ chatId, threadId, sessionId, title = '', area = '', topicName = 
     checkedAt: Date.now(),
     lastError: '',
     notifiedAt: 0,
+    // Перепривязка не должна терять теги темы: они про тему, а не про сессию.
+    tags: (current && Array.isArray(current.tags)) ? current.tags : [],
   };
   state.bindings[key] = next;
   persist();
