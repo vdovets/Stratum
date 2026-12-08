@@ -106,7 +106,10 @@ function deadReply(reply) {
 // Добавить к разметке кнопки «скачать» для файлов, на которые ссылается ответ.
 function withFileButtons(markup, files) {
   const rows = fileButtons(files);
-  if (!rows.length) return markup;
+  // null — не «пустая клавиатура»: JSON.stringify оставляет "reply_markup":null,
+  // и Telegram отвечает «Bad Request: object expected as reply markup» — сообщение
+  // не доходит вовсе (тишина на /find без кнопок). Пустое значение — undefined.
+  if (!rows.length) return markup == null ? undefined : markup;
   if (!markup) return { inline_keyboard: rows };
   if (Array.isArray(markup.inline_keyboard)) {
     return { ...markup, inline_keyboard: [...markup.inline_keyboard, ...rows] };

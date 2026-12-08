@@ -333,3 +333,26 @@ test('T-209: кнопка облака открывает страницу те�
   assert.ok(answer, 'callback отвечен');
   assert.match(answer.body.text, /Теги обновились/);
 });
+
+// --- T-203/T-204: ответ без кнопок не отправляет reply_markup:null -----------
+
+test('T-203: /find без аргумента и без совпадений отвечает текстом, без пустого reply_markup', async () => {
+  await handleCommand('/tag', 'проект', CHAT, 10, 'owner', '42');
+  for (const arg of ['', 'нет-такого-слова']) {
+    calls.length = 0;
+    await handleCommand('/find', arg, CHAT, 10, 'owner', '42');
+    const sent = calls.find((c) => c.method === 'sendMessage');
+    assert.ok(sent, `/find «${arg}»: ответ не отправлен`);
+    assert.match(sent.body.text, arg ? /Ничего не нашлось/ : /🔎 Поиск/);
+    // null в reply_markup Telegram отклоняет целиком («object expected»), и команда молчит.
+    assert.equal(sent.body.reply_markup, undefined, `/find «${arg}»: reply_markup не должен быть null`);
+  }
+});
+
+test('T-205: /find #тег и /tags <тег> не теряют клавиатуру', async () => {
+  await handleCommand('/tag', 'проект', CHAT, 10, 'owner', '42');
+  calls.length = 0;
+  await handleCommand('/find', '#проект', CHAT, 10, 'owner', '42');
+  const sent = calls.find((c) => c.method === 'sendMessage');
+  assert.ok(sent && sent.body.reply_markup && Array.isArray(sent.body.reply_markup.inline_keyboard), 'клавиатура тега');
+});
