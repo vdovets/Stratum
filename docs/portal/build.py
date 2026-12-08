@@ -780,24 +780,37 @@ def page_backup(tables):
     return shell('Бэкапы', 'restic · офсайт · проверки', body, 'backup.html')
 
 
-def page_sessions():
-    active = []
+def active_sessions():
+    """Строки «Сейчас в работе» из docs/sessions/active.md (он генерируется из шапок)."""
+    rows = []
     try:
         text = open(os.path.join(SESSIONS_DIR, 'active.md'), encoding='utf-8').read()
     except OSError:
-        text = ''
+        return rows
     for line in text.splitlines():
         line = line.strip()
         if not line.startswith('|') or set(line) <= set('|-: '):
             continue
         cells = [c.strip() for c in line.strip('|').split('|')]
-        if cells and cells[0] not in ('Тема',):
-            active.append(cells)
-    active_rows = ''.join(
+        if cells and cells[0] not in ('Тема',) and len(cells) > 4:
+            rows.append(cells)
+    return rows
+
+
+def sessions_rows(rows):
+    """Шестиколоночная таблица сессий — одна для /sessions.html и /claims.html."""
+    if not rows:
+        return ('<tr><td colspan=6 class=d>активных сессий нет — '
+                'все строки сняты как «влито»</td></tr>')
+    return ''.join(
         f'<tr><td>{html.escape(c[0])}</td><td class=d><code>{html.escape(c[1].strip("`"))}</code></td>'
         f'<td class=d>{html.escape(c[2].strip("`"))}</td><td class=d>{html.escape(c[3])}</td>'
         f'<td class=d>{html.escape(c[4])}</td><td class=d>{html.escape(c[5]) if len(c) > 5 else ""}</td></tr>'
-        for c in active if len(c) > 4)
+        for c in rows)
+
+
+def page_sessions():
+    active_rows = sessions_rows(active_sessions())
     files = []
     try:
         for name in sorted(os.listdir(SESSIONS_DIR), reverse=True):
@@ -846,17 +859,7 @@ def page_claims():
     if not isinstance(data, dict):
         data = {}
 
-    session_rows = ''.join(
-        f'<tr><td>{html.escape(str(row.get("topic") or ""))}</td>'
-        f'<td class=d><code>{html.escape(str(row.get("branch") or "—"))}</code></td>'
-        f'<td class=d>{html.escape(str(row.get("worktree") or "—"))}</td>'
-        f'<td class=d>{html.escape(str(row.get("pr") or "—"))}</td>'
-        f'<td class=d>{html.escape(str(row.get("status") or ""))}</td>'
-        f'<td class=d>{html.escape(str(row.get("date") or ""))}</td></tr>'
-        for row in (data.get('sessions') or []))
-    if not session_rows:
-        session_rows = ('<tr><td colspan=6 class=d>активных сессий нет — '
-                        'все строки сняты как «влито»</td></tr>')
+    session_rows = sessions_rows(active_sessions())
 
     version_rows = ''
     for item in (data.get('versions') or []):

@@ -1,20 +1,19 @@
 #!/usr/bin/env node
-// portal-claims — снимок «сессии и претензии» для портала.
+// portal-claims — снимок чисел «сессии и претензии» для портала.
 //
 // Зачем: портал собирается на хосте, где нет node (`scripts/deploy-tgbridge.sh`),
-// поэтому build.py не может сам вызвать sessions-index.mjs и claim.mjs. Скрипт
-// готовит JSON теми же расчётами (lib/claims.mjs — тот же расчёт, что у guard,
-// и sessions-index.mjs — тот же индекс, что active.md), а страница только читает.
+// поэтому build.py не может вызвать claim.mjs. Скрипт считает версии и T-ID тем же
+// расчётом (lib/claims.mjs — тот же, что у guard), а страница читает JSON.
+// Сессии страница берёт из active.md — они всегда актуальны при сборке.
 //
 //   node scripts/portal-claims.mjs           # пересобрать docs/portal/claims.json
-//   node scripts/portal-claims.mjs --check   # 0 — файл совпадает с сессиями, 1 — нет
+//   node scripts/portal-claims.mjs --check   # 0 — база совпадает с репозиторием
 //
-// Снимок обновляется в PR, который меняет сессии или числа: иначе `--check`
+// Снимок обновляется в PR, который поднимает версию проекта: иначе `--check`
 // (CI, test_portal.py) падает и напоминает.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { collectSessions } from './sessions-index.mjs'
 import {
   collectClaims, formatRange, makeGit, nextFreeVersion, semverCompare,
 } from './lib/claims.mjs'
@@ -78,29 +77,20 @@ export async function snapshot(repo = ROOT) {
   const base = baseRef(git)
   const branch = git.try('rev-parse', '--abbrev-ref', 'HEAD') || null
   const claims = await collectClaims({ git, repo, base, branch: branch === 'HEAD' ? null : branch })
-  const { rows } = collectSessions(join(repo, 'docs', 'sessions'))
   return {
     generatedAt: new Date().toISOString(),
     base,
     branch: branch === 'HEAD' ? null : branch,
-    sessions: rows.map((row) => ({
-      topic: row.topic,
-      branch: row.branch,
-      worktree: row.worktree,
-      pr: row.pr,
-      status: row.status,
-      date: row.date,
-    })),
     versions: versionsBlock(claims),
     testIds: testIdsBlock(claims),
   }
 }
 
 function comparable(data) {
-  // Сверяем только сессии: они живут в репозитории и обязаны совпадать с шапками
-  // файлов в любом окружении. Версии/T-ID зависят от локальных веток и PR —
-  // в CI их нет, поэтому снимок с ними сравнивать нельзя.
-  return JSON.stringify(data.sessions || [])
+  // Сессии на странице берутся из active.md (он всегда актуален при сборке),
+  // снимок отвечает только за числа. Сверяем базовые версии: они из репозитория
+  // и одинаковы в любом окружении; занятые другими ветки в CI отсутствуют.
+  return JSON.stringify((data.versions || []).map((item) => [item.project, item.base]))
 }
 
 async function main(argv) {
@@ -115,18 +105,17 @@ async function main(argv) {
     }
     const fresh = await snapshot()
     if (comparable(current) !== comparable(fresh)) {
-      console.error('docs/portal/claims.json расходится с файлами сессий — '
+      console.error('docs/portal/claims.json расходится с версиями в репозитории — '
         + 'пересоберите: node scripts/portal-claims.mjs')
       return 1
     }
-    console.log(`снимок претензий: совпадает (${fresh.sessions.length} сессий, `
-      + `${fresh.versions.length} проектов)`)
+    console.log(`снимок претензий: совпадает (${fresh.versions.length} проектов)`)
     return 0
   }
   const data = await snapshot()
   writeFileSync(OUT, JSON.stringify(data, null, 2) + '\n')
-  console.log(`docs/portal/claims.json: ${data.sessions.length} сессий, `
-    + `${data.versions.length} проектов, T-ID ${data.testIds.range || '—'}`)
+  console.log(`docs/portal/claims.json: ${data.versions.length} проектов, `
+    + `T-ID ${data.testIds.range || '—'}`)
   return 0
 }
 
