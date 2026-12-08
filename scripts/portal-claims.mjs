@@ -97,11 +97,10 @@ export async function snapshot(repo = ROOT) {
 }
 
 function comparable(data) {
-  return JSON.stringify({
-    sessions: data.sessions || [],
-    versions: data.versions || [],
-    testIds: data.testIds || {},
-  })
+  // Сверяем только сессии: они живут в репозитории и обязаны совпадать с шапками
+  // файлов в любом окружении. Версии/T-ID зависят от локальных веток и PR —
+  // в CI их нет, поэтому снимок с ними сравнивать нельзя.
+  return JSON.stringify(data.sessions || [])
 }
 
 async function main(argv) {
@@ -116,7 +115,7 @@ async function main(argv) {
     }
     const fresh = await snapshot()
     if (comparable(current) !== comparable(fresh)) {
-      console.error('docs/portal/claims.json расходится с сессиями/числами — '
+      console.error('docs/portal/claims.json расходится с файлами сессий — '
         + 'пересоберите: node scripts/portal-claims.mjs')
       return 1
     }
