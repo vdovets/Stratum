@@ -292,10 +292,14 @@
   04:20 CET, `rotation.json` = 90 дней), установка — `scripts/install-stratum-token-rotation.sh`
   (`--apply` / `--remove`), политика и шаги владельца — [stratum-mcp-tokens.md](stratum-mcp-tokens.md),
   реестр `TM-05`. Тесты — `cd infra/stratum-mcp && node --test`.
-- [ ] **stratum-mcp: push-монитор Kuma на ротацию (P3).** Сейчас факт ротации виден в
-  `data/rotation.log` и `journalctl -u stratum-token-rotation`, но не приходит уведомлением.
-  Кандидат: монитор «Ротация токенов stratum» (push) + `kuma_push` из скрипта ротации, как
-  в `stratum-backup.sh`. Новый объект — своя строка реестра и `docs/kuma-*.md`.
+- [x] **stratum-mcp: push-монитор Kuma на ротацию (P3) — код и документ 2026-12-08**
+  («да» владельца 2026-12-08): `rotate-tokens.sh` пингует монитор «Ротация токенов stratum»
+  на любом исходе (`up` — `rotated-N`, `down` — `failed-rc-N`), `--dry-run` молчит,
+  без push-URL работает как раньше; установщик `scripts/install-stratum-token-rotation.sh`
+  кладёт секрет `/etc/stratum/kuma-rotation-push` (600) и снимает его при `--remove`.
+  Тесты — `cd infra/stratum-mcp && node --test test/rotate-push.test.mjs` (4: up, down,
+  dry-run, без файла). Документ и порядок выката — [kuma-rotation.md](kuma-rotation.md),
+  реестр `TM-05`/`DC-36`.
 - [x] **stratum-mcp: бэкап аудита и research-заметок (P2) — проверено 2026-12-08**
   («да» владельца 2026-12-08). Правка политики не понадобилась: restic и так берёт
   `/opt/stacks` (аудит) и `/srv/stratum/volume` (research-заметки) — вместо надежды на ширину

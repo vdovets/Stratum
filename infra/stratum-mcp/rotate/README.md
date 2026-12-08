@@ -16,6 +16,7 @@
 | `/opt/stacks/stratum-mcp/secrets/rotation.json` | интервал (90 дней), список клиентов, даты последней ротации |
 | `/opt/stacks/stratum-mcp/secrets/<client>.token` | плейнтекст нового токена (600), живёт до замены у клиента |
 | `/opt/stacks/stratum-mcp/data/rotation.log` | журнал ротаций (без секретов: только хеш-префиксы и пути) |
+| `/etc/stratum/kuma-rotation-push` | push-URL монитора Kuma «Ротация токенов stratum» (600 root), в git не попадает |
 
 Про `docker run`: AGENTS.md запрещает поднимать сервисы командой. Здесь это не сервис, а
 одноразовый CLI (`--rm`, `--network none`) в образе того же стека: на хосте нет node, а
@@ -39,6 +40,11 @@ bash scripts/install-stratum-token-rotation.sh --apply  # поставить и 
 
 При установке создаётся `rotation.json` с сегодняшней датой для `perplexity` и `dsh`:
 первая плановая ротация будет через 90 дней, а не сразу после установки.
+
+Если есть `/tmp/dsh-secrets/kuma-rotation-push` (его кладёт `kuma-monitor.mjs`), установщик
+заодно кладёт push-URL в `/etc/stratum/kuma-rotation-push` и удаляет временный файл;
+монитор и порядок выката — [docs/kuma-rotation.md](../../../docs/kuma-rotation.md).
+Идемпотентность: повторный `--apply` обновляет скрипт и push-URL, `rotation.json` не трогает.
 
 ## Ручной запуск
 
@@ -71,6 +77,7 @@ bash scripts/install-stratum-token-rotation.sh --remove   # выключить �
 
 `rotation.json` и `rotation.log` остаются — по ним видно историю. Открытое окно ротации
 закрывается `confirm` (или отзывается `revoke <client>`, если новый токен не нужен).
+Секрет `kuma-rotation-push` установщик снимает сам (`--remove`).
 
 ## Проверка после установки
 
@@ -79,6 +86,8 @@ systemctl is-enabled stratum-token-rotation.timer
 systemctl list-timers stratum-token-rotation.timer --no-pager | head -3
 sudo /usr/local/sbin/stratum-token-rotation --dry-run
 ```
-
+Норма: таймер `enabled`, `NEXT` — ближайшие 04:20 CET, dry-run печатает «ротировать нечего»
+(если до срока далеко) или список созревших клиентов. Отметка в Kuma с dry-run не уходит:
+монитор получает пинг только с настоящего запуска (`rotated-N` или `failed-rc-N`).
 Норма: таймер `enabled`, `NEXT` — ближайшие 04:20 CET, dry-run печатает «ротировать нечего»
 (если до срока далеко) или список созревших клиентов.
