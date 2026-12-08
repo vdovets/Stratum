@@ -493,4 +493,4 @@
 - [x] **P2. 2026-12-08: система задач — решено: Plane CE.** Владелец выбрал Plane;
   Vikunja убрана (стек/host/volumes, ST-17/DM-17). Стенд `plane.offlinenet.io`
   ждёт A-записи и TLS; интеграция — новая сессия по промту
-  [`plane-integration.md`](prompts/plane-integration.md) (PR #231).
+  `` `docs/prompts/plane-integration.md` `` (PR #231).
