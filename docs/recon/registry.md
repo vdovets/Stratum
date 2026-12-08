@@ -150,6 +150,7 @@
 | PR-32 | `/crypto.html` | BTC-проект | ✅ |
 | PR-33 | `/journal.html` | журнал offlinenet.tech | ✅ |
 | PR-34 | `/second-opinion.html` | второе мнение: сценарии и границы | ✅ выложено 2026-12-07, commit 6acee9f |
+| PR-35 | `/mcp.html` | мост Stratum: данные проекта по MCP для Perplexity и агента | ⏳ собрано 2026-12-08, выкладка после мержа |
 
 ## Документы
 
