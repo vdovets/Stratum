@@ -28,7 +28,8 @@ const approvals = require('./features/approvals');
 const questions = require('./features/questions');
 const topicsIndex = require('./features/topics-index');
 const { defaultDashboard: dashboard } = require('./features/dashboard');
-
+const tagsModel = require('./features/tags');
+const tagIndex = require('./features/tag-index');
 
 /** Путь файла в рабочем пространстве (для кликабельной ссылки в вебе и в теме). */
 function relPath(absPath) {
@@ -99,6 +100,16 @@ function isGeneralThread(threadId) {
 
 async function handleTopicsCallback(cb, chatId, threadId, role) {
   const stale = () => tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Список устарел — /topics' });
+  // Кнопка «🏷 Теги» в каталоге: реестр с counts, возврат — в меню каталога.
+  if (String(cb.data) === 'tp:tags') {
+    await tg('answerCallbackQuery', { callback_query_id: cb.id });
+    return tg('editMessageText', {
+      chat_id: chatId, message_id: cb.message.message_id,
+      text: tagsModel.registryText(topicsRecords(chatId)),
+      reply_markup: { inline_keyboard: [[{ text: '⬅️ Назад', callback_data: 'tp:menu' }]] },
+      disable_web_page_preview: true,
+    });
+  }
   const parsed = topicsIndex.parseCallback(cb.data);
   if (parsed.kind === 'stale' || parsed.kind === 'not-topics') return stale();
   if (parsed.kind === 'nolink') {
@@ -122,7 +133,7 @@ async function handleTopicsCallback(cb, chatId, threadId, role) {
 /** Кнопки General-дашборда: сам дашборд не перерисовываем, работаем в теме нажатия. */
 async function handleDashboardCallback(cb, chatId, threadId, role) {
   const action = String(cb.data || '').slice(5);
-  if (action === 'tags') return send(chatId, threadId, '🏷 Теги появятся на этапе 2 — пока каталог тем: /topics', false);
+  if (action === 'tags') return handleCommand('/tag', 'list', chatId, threadId, role);
   if (action === 'sessions') return handleCommand('/sessions', '', chatId, threadId, role);
   if (action === 'health') return handleCommand('/health', '', chatId, threadId, role);
   if (action === 'logs') return handleCommand('/logs', 'tgbridge 10', chatId, threadId, role);
@@ -138,6 +149,45 @@ async function handleDashboardCallback(cb, chatId, threadId, role) {
   return send(chatId, threadId, 'Не знаю такое действие.', false);
 }
 
+/**
+ * Кнопки тегов: «Снять #тег», «Все теги», «К тегам темы».
+ * Право проверяется по нажавшему: owner или grant на эту тему; иначе — только ответ
+ * в callback, сообщение не меняется (viewer видит, но не меняет).
+ */
+async function handleTagCallback(cb, chatId, threadId, role) {
+  const data = String(cb.data || '');
+  const userId = String((cb.from && cb.from.id) || '');
+  const edit = (text, markup) => tg('editMessageText', {
+    chat_id: chatId, message_id: cb.message.message_id,
+    text, reply_markup: markup, disable_web_page_preview: true,
+  });
+  if (data === 'tag:menu') {
+    await tg('answerCallbackQuery', { callback_query_id: cb.id });
+    return edit(tagsModel.registryText(topicsRecords(chatId)), tagsModel.registryKeyboard());
+  }
+  if (data === 'tag:back') {
+    await tg('answerCallbackQuery', { callback_query_id: cb.id });
+    const rec = bindingModel.get(chatId, threadId);
+    if (!rec) return edit('Это не тема бота — сначала /open.', { inline_keyboard: [] });
+    return edit(tagsModel.topicTagsText(rec), tagsModel.topicTagsKeyboard(chatId, threadId, rec));
+  }
+  if (data.startsWith('tag:rm:')) {
+    const rec = bindingModel.get(chatId, threadId);
+    if (!rec) return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Это не тема бота' });
+    const tag = tagsModel.resolveTagRef(tagsModel.manualTags(rec), data.slice('tag:rm:'.length));
+    if (!tag) {
+      return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Теги обновились — откройте /tags' });
+    }
+    if (!(role === 'owner' || tagsModel.canUntag(chatId, threadId, userId))) {
+      return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Снимать теги может владелец или тот, кому выдано право' });
+    }
+    const res = tagsModel.removeTag(chatId, threadId, tag, { by: userId, source: 'tg', reason: 'button' });
+    await tg('answerCallbackQuery', { callback_query_id: cb.id, text: res.removed ? `Снял #${tag}` : `#${tag} и так не стоит` });
+    const updated = bindingModel.get(chatId, threadId);
+    return edit(tagsModel.topicTagsText(updated), tagsModel.topicTagsKeyboard(chatId, threadId, updated));
+  }
+  return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Не знаю такое действие' });
+}
 async function handleCallback(cb) {
   const chatId = cb.message.chat.id;
   if (!ALLOWED.includes(String(chatId))) return;
@@ -149,7 +199,8 @@ async function handleCallback(cb) {
   const threadId = cb.message.message_thread_id || 0;
   // Каталог тем отвечает сам: у устаревшего callback должен быть текст, а второй
   // answerCallbackQuery Telegram уже не покажет.
-  if (!String(cb.data || '').startsWith('tp:')) {
+  // Каталог и теги отвечают сами: им нужен свой текст в answerCallbackQuery.
+  if (!/^(tp|tag):/.test(String(cb.data || ''))) {
     await tg('answerCallbackQuery', { callback_query_id: cb.id });
   }
   if (String(cb.data || '').startsWith('file:')) {
@@ -323,7 +374,8 @@ async function handleCallback(cb) {
     return send(chatId, threadId, 'Не знаю такое действие.', true);
   }
   if (String(cb.data || '').startsWith('h:')) {
-    return handleCommand('/' + String(cb.data).slice(2), '', chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
+    return handleCommand('/' + String(cb.data).slice(2), '', chatId, threadId,
+      roleOf(cb.from && cb.from.id) || 'owner', cbUser);
   }
   // Вопрос из DSH через плагин @stratum/question-telegram: шаги, варианты, мультивыбор.
   if (String(cb.data || '').startsWith('q:')) {
@@ -342,6 +394,9 @@ async function handleCallback(cb) {
     const idx = Number(val);
     const label = q.options && q.options[idx] && q.options[idx].label;
     return answerPendingQuestion(key, chatId, threadId, { selected: label ? [label] : [] });
+  }
+  if (String(cb.data || '').startsWith('tag:')) {
+    return handleTagCallback(cb, chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
   }
   if (String(cb.data || '').startsWith('tp:')) {
     return handleTopicsCallback(cb, chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
@@ -432,8 +487,18 @@ async function handleMessage(msg) {
   const role = roleOf(msg.from && msg.from.id) || 'owner';
   if (text.startsWith('/')) {
     const [cmd, ...rest] = text.split(/\s+/);
-    return handleCommand(cmd.toLowerCase().split('@')[0], rest.join(' '), chatId, threadId, role);
+    return handleCommand(cmd.toLowerCase().split('@')[0], rest.join(' '), chatId, threadId, role, userId);
   }
+  // Индекс сообщений (задание 2): явные хэштеги того, что бот видел в теме.
+  // Никакого чтения истории: только это сообщение и только если оно разрешено выше.
+  try {
+    tagIndex.record({
+      chatId, threadId, messageId: msg.message_id,
+      sessionId: (bindingModel.get(chatId, threadId) || {}).sessionId || '',
+      ts: msg.date ? msg.date * 1000 : Date.now(), text, source: 'tg',
+    });
+    tagsModel.noteSource(chatId, threadId, 'tg');
+  } catch (e) { console.error('tag-index:', e.message); }
   if (role !== 'owner') {
     return send(chatId, threadId, 'Ваша роль — только чтение: задачи агенту недоступны.', true);
   }

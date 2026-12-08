@@ -27,6 +27,11 @@ const PLAN_NOTICE_GAP_MS = 10 * 1000;
 const MODEL_NOTICE_SILENCE_MS = 60 * 1000;
 // События-новости: из них в тему уходит строка (тот же список — при догоне).
 const NOTICE_EVENTS = new Set(['todo/write', 'model/selection', 'goal/change', 'plan/mode']);
+// События, из которых считается авто-тег (#tool, #approval, #question, #plan, ...).
+// Пишем их в аудит тегов один раз на seq: догон после реконнекта не раздувает файл.
+const AUTO_TAG_EVENTS = new Set([
+  'tool/call', 'approval/asked', 'todo/write', 'plan/mode', 'goal/change', 'model/selection', 'session/attachment',
+]);
 function isGoneError(err) {
   const text = String((err && (err.code || err.message)) || '');
   return /not.?found|404/i.test(text);
@@ -78,6 +83,12 @@ function createWatchers(options = {}) {
   // Уведомления (этап 4): инжектируется, чтобы тест видел тексты без Telegram.
   const notifyEventImpl = options.notifyEvent
     || ((input) => require('./notifications').notifyEvent(input));
+  // Теги (задание 2): хэштеги из веба — в индекс, авто-события — в аудит.
+  // Инжектируется, чтобы тесты не писали в /data.
+  const indexTagsImpl = options.indexTags
+    || ((input) => require('./tag-index').record(input));
+  const recordAutoTagsImpl = options.recordAutoTags
+    || ((input) => require('./tag-audit').record(input));
 
 
   const watchers = new Map();
@@ -197,6 +208,17 @@ function createWatchers(options = {}) {
     if (!st.targets.size) return;
     const prefix = kind === 'assistant' ? '🤖 (веб) ' : '👤 (веб) ';
     log.log('mirror:', shortId(st.sessionId), prefix.trim(), String(part).slice(0, 60));
+    // Индекс сообщений: явные хэштеги того, что бот видел в вебе (без чтения истории).
+    for (const key of targetsOf(st)) {
+      const { chatId, threadId } = parseKey(key);
+      try {
+        indexTagsImpl({
+          chatId, threadId, messageId: id || ev.seq, sessionId: st.sessionId,
+          ts: Number(ev.time) || now(), text: part, source: 'web',
+        });
+        require('./tags').noteSource(chatId, threadId, 'web');
+      } catch (e) { log.error('tag-index:', e.message); }
+    }
     for (const key of targetsOf(st)) {
       const { chatId, threadId } = parseKey(key);
       const result = await deliverWithRetry({
@@ -395,6 +417,28 @@ function createWatchers(options = {}) {
     } catch (e) { log.error('notice job:', e.message); }
   }
 
+  /**
+   * Авто-теги события — в аудит тегов (кто — бот, откуда — журнал, когда — at).
+   * eventSeq остаётся в записи: по нему в API видно, из какого события взят тег.
+   */
+  function recordAutoTags(st, ev) {
+    if (!AUTO_TAG_EVENTS.has(ev.type)) return;
+    try {
+      const { eventTags } = require('./tags');
+      const list = eventTags([ev]);
+      if (!list.length) return;
+      const first = targetsOf(st)[0];
+      const at = first ? parseKey(first) : { chatId: 0, threadId: 0 };
+      for (const item of list) {
+        recordAutoTagsImpl({
+          action: 'auto', tag: item.tag, target: 'topic',
+          chatId: at.chatId, threadId: at.threadId, sessionId: st.sessionId,
+          eventSeq: Number(ev.seq) || 0, source: 'journal', reason: ev.type,
+        });
+      }
+    } catch (e) { log.error('tag-audit:', e.message); }
+  }
+
   function handleFrame(st, api, frame) {
     if (!frame || typeof frame !== 'object') return;
     if (frame.type === 'snapshot') {
@@ -418,6 +462,7 @@ function createWatchers(options = {}) {
     if (st.lastSeq === null) { st.lastSeq = seq; return; }
     if (seq <= st.lastSeq) return;
     st.lastSeq = seq;
+    recordAutoTags(st, ev);
     if (ev.type === 'turn/start') { st.turn = { startedAt: Number(ev.time) || now(), steps: 0, lastAssistant: '' }; return; }
     if (ev.type === 'turn/end') {
       const turn = st.turn || null;

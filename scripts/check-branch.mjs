@@ -353,7 +353,7 @@ function countRegistryGroups(text) {
   let sum = 0
   let found = 0
   for (const line of text.split('\n')) {
-    const match = /^\|\s*BT-0([1-6])\s*\|[^|]*\|\s*(\d+)\s*\|/.exec(line)
+    const match = /^\|\s*BT-0([1-9])\s*\|[^|]*\|\s*(\d+)\s*\|/.exec(line)
     if (match) { sum += Number(match[2]); found += 1 }
   }
   return found ? sum : null
@@ -382,7 +382,7 @@ export function checkNumbers(ctx, report) {
 
   const values = [
     ['код BOT_COMMANDS', countCommandsFromCode(ctx.repo)],
-    ['реестр BT-01…BT-06', countRegistryGroups(registry)],
+    ['реестр BT-01…BT-08', countRegistryGroups(registry)],
     ['реестр «итого»', countRegistryTotal(registry)],
     ['матрица', countMatrixTotal(matrix)],
     ['telegram-bridge.md', bridge === null ? null : countDocCommands(bridge)],

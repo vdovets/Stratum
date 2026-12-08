@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 
 const { BOT_COMMANDS } = require('../src/ui');
 
-const ORDER = ['Справка', 'Проект', 'ИИ', 'Сервер', '360', 'Прочее'];
+const ORDER = ['Справка', 'Проект', 'Теги', 'ИИ', 'Сервер', '360', 'Прочее'];
 
 function groupOf(desc) {
   return desc.includes(' · ') ? desc.split(' · ')[0].trim() : 'Прочее';
@@ -30,7 +30,7 @@ test('блоки команд не перемешаны: начатый блок
   }
 });
 
-test('порядок блоков: Справка → Проект → ИИ → Сервер → 360 → Прочее', () => {
+test('порядок блоков: Справка → Проект → Теги → ИИ → Сервер → 360 → Прочее', () => {
   const groups = [...new Set(BOT_COMMANDS.map(([, desc]) => groupOf(desc)))];
   assert.deepEqual(groups, ORDER);
 });
