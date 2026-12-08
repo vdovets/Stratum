@@ -39,7 +39,7 @@
 `infra/stratum-mcp/rotate/` (таймер `stratum-token-rotation.timer`, 04:20 CET, интервал 90 дней),
 установка — `scripts/install-stratum-token-rotation.sh` (`--apply`/`--remove`, проверяет,
 что мост уже 0.2.0). Версия моста поднята до **0.2.0** (в проде пока 0.1.0). Политика и шаги
-владельца — [stratum-mcp-tokens.md](../stratum-mcp-tokens.md), реестр `TM-05`, документ `DC-33`.
+владельца — `docs/stratum-mcp-tokens.md` (едет в PR #250), реестр `TM-05`, документ `DC-33`.
 
 ### P2-3. Бэкап аудита и research-заметок (PR #251)
 
