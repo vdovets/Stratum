@@ -61,7 +61,7 @@
 
 - **Telegram:** тема «GitHub» — ежедневный аудит и алерты.
 - **Почта `github@stratum.is`:** `[GH]` — отчёт, `[GH-IDEA]` — предложения.
-- **Портал:** `/github.html` (эта страница), `/sessions.html`, `/backlog.html`.
+- **Портал:** `/github.html` (эта страница), `/improvements.html` (реестр улучшений), `/sessions.html`, `/backlog.html`.
 - **GitHub:** Actions, PR Checks, Settings → Rules (`main`), Settings → General.
 
 ## Откат правила
