@@ -73,6 +73,7 @@ async function api(path, init = {}) {
   if (!ownerRepo) throw new Error('origin не GitHub — API недоступен')
   const res = await fetch(API + path, {
     ...init,
+    signal: init.signal || AbortSignal.timeout(15000),
     headers: {
       Authorization: 'Bearer ' + token,
       Accept: 'application/vnd.github+json',
@@ -97,9 +98,13 @@ function findOpenPr() {
     .then((res) => (Array.isArray(res.json) ? res.json[0] || null : null))
 }
 
-/** Открытый PR или null; ошибка API не валит --update — решаем по ancestry. */
+/** Открытый PR или признак ошибки API: ошибка не валит --update. */
 async function findOpenPrSafe() {
-  try { return await findOpenPr() } catch { return null }
+  try {
+    const res = await api(`/repos/${owner}/${repo}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`)
+    if (res.status >= 400) throw new Error('HTTP ' + res.status)
+    return { ok: true, pr: Array.isArray(res.json) ? res.json[0] || null : null }
+  } catch (error) { return { ok: false, error } }
 }
 
 async function findClosedPr() {
@@ -170,10 +175,14 @@ function rebaseOnBase(prState = null) {
   } catch {
     fail('git fetch origin не удался — проверьте сеть/ключ')
   }
-  // Состояние PR знает GitHub (`mergeable_state: behind`); ancestry — запасной
-  // путь, когда API недоступен или PR ещё не открыт.
-  const known = prState && prState !== 'unknown'
-  if (prState) console.log('   mergeable_state: ' + prState)
+  // Состояние PR знает GitHub (`mergeable_state: behind` — база ушла вперёд,
+  // `clean`/`unstable` — база на месте); для остальных состояний (dirty,
+  // draft, blocked, unknown) решаем по ancestry, как без API.
+  const fresh = { clean: true, unstable: true }
+  const known = prState === 'behind' || Boolean(fresh[prState])
+  if (prState) {
+    console.log('   mergeable_state: ' + prState + (known ? '' : ' — решаю по ancestry'))
+  }
   const behind = known ? prState === 'behind' : !isAncestor('origin/' + base, 'HEAD')
   if (!behind) {
     console.log('   база свежая — rebase не нужен')
@@ -223,7 +232,8 @@ function isAncestor(ref, head) {
 async function waitChecks(sha) {
   const limit = Number(opt('--timeout', '1200')) // секунды
   // Интервал опроса: в фикстурах — миллисекунды, иначе 15 с.
-  const step = Number(process.env.GH_PR_POLL_MS) || 15000
+  const poll = Number(process.env.GH_PR_POLL_MS)
+  const step = Number.isFinite(poll) && poll > 0 ? poll : 15000
   const started = Date.now()
   let last = ''
   while (Date.now() - started < limit * 1000) {
@@ -256,12 +266,16 @@ async function updateFlow() {
   if (!remoteSha) fail('ветка не запушена: git push -u origin ' + branch)
   if (remoteSha !== localShaBefore) fail('origin/' + branch + ' не совпадает с локальным HEAD — сначала push')
   // Состояние PR читаем до rebase: по нему и решаем, нужен ли он.
-  const pr = token && ownerRepo ? await findOpenPrSafe() : null
+  const lookedUp = token && ownerRepo ? await findOpenPrSafe() : null
+  const pr = lookedUp && lookedUp.ok ? lookedUp.pr : null
   rebaseOnBase(pr ? pr.mergeable_state : null)
   if (!ownerRepo) {
     console.log('origin не GitHub: rebase и push сделаны, авто-мерж не трогал')
   } else if (!token) {
     console.log('токена нет: авто-мерж не включён — проверьте PR вручную')
+  } else if (lookedUp && !lookedUp.ok) {
+    console.log('не смог прочитать открытый PR (API): ' + lookedUp.error.message +
+      ' — авто-мерж не включён, проверьте вручную')
   } else if (!pr) {
     console.log('открытого PR на ветке нет — сначала node scripts/gh-pr.mjs')
   } else {

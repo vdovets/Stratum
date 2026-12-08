@@ -192,6 +192,7 @@ async function withPrApi(t, options = {}) {
     }
     if (req.url.startsWith('/repos/test/stratum/pulls?state=open')) {
       calls.push('open')
+      if (options.failPulls) return json(500, { message: 'boom' })
       return json(200, [{
         number: 11,
         html_url: 'https://github.com/test/stratum/pull/11',
@@ -275,4 +276,32 @@ test('--wait: красная проверка — код 1', async (t) => {
   const { code, err } = await runAsync(work, ['--update', '--wait', '--no-auto'], updateEnv(api))
   assert.equal(code, 1)
   assert.match(err, /проверки красные/)
+})
+
+test('--update: mergeable_state=dirty — решение по ancestry, а не «свежая»', async (t) => {
+  const { bare, work, other } = setup(t)
+  commit(other, 'main.txt', 'main moved\n', 'main: move')
+  sh(other, 'push', '-q', 'origin', 'main')
+  token(work)
+  const { api } = await withPrApi(t, { mergeable_state: 'dirty' })
+
+  const { code, out } = await runAsync(work, ['--update', '--no-auto'], updateEnv(api))
+  assert.equal(code, 0, out)
+  assert.match(out, /mergeable_state: dirty — решаю по ancestry/)
+  assert.match(out, /rebase прошёл/)
+  assert.equal(sh(bare, 'rev-parse', 'feat/x'), sh(work, 'rev-parse', 'HEAD'))
+})
+
+test('--update: ошибка API не выдаёт себя за «PR нет»', async (t) => {
+  const { work, other } = setup(t)
+  commit(other, 'main.txt', 'main moved\n', 'main: move')
+  sh(other, 'push', '-q', 'origin', 'main')
+  token(work)
+  const { api } = await withPrApi(t, { failPulls: true })
+
+  const { code, out } = await runAsync(work, ['--update', '--no-auto'], updateEnv(api))
+  assert.equal(code, 0, out)
+  assert.match(out, /не смог прочитать открытый PR \(API\)/)
+  assert.match(out, /rebase прошёл/, 'ancestry остаётся запасным путём')
+  assert.doesNotMatch(out, /открытого PR на ветке нет/)
 })

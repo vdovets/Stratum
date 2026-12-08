@@ -159,9 +159,14 @@ node scripts/gh-pr.mjs --no-auto  # оставить мерж владельцу
 (`mergeable_state=behind`), ветку не пересоздают и PR не закрывают:
 
 ```sh
-node scripts/gh-pr.mjs --update          # fetch + rebase origin/main + push --force-with-lease + авто-мерж заново
+node scripts/gh-pr.mjs --update          # fetch + решение по mergeable_state + rebase/push --force-with-lease + авто-мерж
 node scripts/gh-pr.mjs --update --wait   # то же и ждать проверки (итог в коде возврата)
 ```
+
+- Решение — по `mergeable_state` открытого PR: `behind` — rebase и push;
+  `clean`/`unstable` — база на месте, push не делается; `dirty`/`draft`/`blocked`/
+  `unknown` или API недоступен — проверка по ancestry, как без токена.
+  Если rebase не изменил голову, push пропускается.
 
 - Конфликт — остановка с кодом 1 и списком файлов; **ни пуша, ни мержа**,
   rebase отменяется (`--abort`) — дерево остаётся чистым.
