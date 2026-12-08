@@ -28,6 +28,8 @@ jobs:
         run: node --test infra/dsh-tags/test/*.test.mjs
       - name: Тесты вопросов в Telegram (маршрут ответчика)
         run: node --test infra/questions-plugin/test/*.test.mjs
+      - name: Тесты приёмника вебхуков Plane (подпись, тексты, дедуп)
+        run: node --test infra/plane/hook/test/*.test.mjs
       - name: Тесты нагрузочного теста моста (процентили, бюджет клиента, валидаторы тела)
         run: node --test scripts/mcp-loadtest.test.mjs
       - name: Тест отката установщика ротации (--remove не ставит таймер обратно)

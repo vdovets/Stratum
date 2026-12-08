@@ -1,0 +1,45 @@
+# Стек `plane-hook` — приёмник вебхуков Plane CE → тема Telegram.
+#
+# Зачем отдельный стек: Plane не умеет Telegram «из коробки», а его вебхук должен
+# отвечать 2xx быстро (после 5 неудачных доставок Plane отключает вебхук сам).
+# Служба живёт в сети `plane_default`, поэтому Plane обращается к ней по имени
+# `plane-hook` — без DNS и без публичного адреса. В стеке `plane` для этого
+# включён список исключений SSRF: `WEBHOOK_ALLOWED_HOSTS=plane-hook`.
+#
+# Код: infra/plane/hook/hook.js (деплой — scripts/deploy-plane-hook.sh).
+# Секреты: /opt/stacks/plane-hook/secrets/hook.env (600, не в git).
+services:
+  plane-hook:
+    image: node:22-alpine
+    container_name: plane-hook
+    restart: unless-stopped
+    command: ["node", "/app/hook.js"]
+    working_dir: /app
+    environment:
+      PORT: 8080
+      CONFIG_FILE: /app/notify.json
+      HOOK_SECRET_FILE: /run/secrets/hook.env
+      BRIDGE_ENV_FILE: /run/secrets-tg/tgbridge.env
+    volumes:
+      - /opt/stacks/plane-hook/app:/app:ro
+      - /opt/stacks/plane-hook/secrets:/run/secrets:ro
+      - /opt/stacks/dsh/secrets/tgbridge.env:/run/secrets-tg/tgbridge.env:ro
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - plane_default
+
+networks:
+  # Сеть стека `plane`: имя задаёт сам стек, поэтому объявляем как external.
+  plane_default:
+    external: true
