@@ -205,3 +205,49 @@ test('токен-скрипт требует явный --allow', () => {
   }
   assert.equal(failed, true, 'без --allow скрипт отказывает');
 });
+
+test('app: токены читаются из хранилища на каждый запрос — ротация без перезапуска', async () => {
+  const { createTokenStore } = await import('../src/tokens-store.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stratum-rotate-'));
+  const tokensFile = path.join(dir, 'tokens.json');
+  const write = (entries) =>
+    fs.writeFileSync(tokensFile, JSON.stringify({ clients: entries }), 'utf8');
+
+  write({ dsh: { hash: hashToken('old-token').toString('hex'), allow: ['*'] } });
+  const store = createTokenStore(tokensFile);
+  const audit = createAudit({ file: path.join(dir, 'audit.jsonl') });
+  const source = { signals: async () => ({ items: [], count: 0 }), snapshot: async () => ({}) };
+  const registry = createRegistry({ modules: ['btc'], btcDashboard: source });
+  const rpc = createRpcHandler({ registry, audit });
+  const app = createApp({
+    tokens: () => store.get(),
+    limiter: createRateLimiter({ limit: 100, windowMs: 60_000 }),
+    audit,
+    rpc,
+  });
+  await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${app.address().port}`;
+  const call = (token) =>
+    fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    }).then((response) => response.status);
+
+  try {
+    assert.equal(await call('old-token'), 200);
+    assert.equal(await call('new-token'), 403, 'до ротации нового токена нет');
+
+    // Ротация: новый хеш + prev. Файл меняется на диске, сервис не перезапускается.
+    write({ dsh: { hash: hashToken('new-token').toString('hex'), prev: hashToken('old-token').toString('hex'), allow: ['*'] } });
+    assert.equal(await call('new-token'), 200, 'новый токен заработал без перезапуска');
+    assert.equal(await call('old-token'), 200, 'старый ещё жив — окно ротации');
+
+    // confirm: prev убран, старый токен отозван.
+    write({ dsh: { hash: hashToken('new-token').toString('hex'), allow: ['*'] } });
+    assert.equal(await call('new-token'), 200);
+    assert.equal(await call('old-token'), 403, 'после confirm старый токен мёртв');
+  } finally {
+    await new Promise((resolve) => app.close(resolve));
+  }
+});

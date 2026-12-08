@@ -12,7 +12,7 @@ function num(name, fallback, { min = -Infinity, max = Infinity } = {}) {
 
 export const config = {
   name: 'stratum-mcp',
-  version: '0.1.0',
+  version: '0.2.0',
   port: num('PORT', 8090, { min: 1, max: 65535 }),
   btcDashboardUrl: String(env.BTC_DASHBOARD_URL ?? 'http://btc-dashboard:8099').replace(/\/+$/, ''),
   tokensFile: path.resolve(env.TOKENS_FILE || '/run/secrets/tokens.json'),

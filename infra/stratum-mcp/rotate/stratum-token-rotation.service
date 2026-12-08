@@ -1,0 +1,12 @@
+[Unit]
+Description=Stratum: rotate stratum-mcp client tokens when due (grace window)
+Documentation=file:///srv/stratum/volume/infra/stratum-mcp/rotate/README.md
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/stratum-token-rotation
+# Один клиент — один запуск docker (образ уже локальный): 3 минуты с запасом.
+TimeoutStartSec=180
+Nice=10

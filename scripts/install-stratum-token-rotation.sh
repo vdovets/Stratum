@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Ротация токенов stratum-mcp по расписанию: скрипт + systemd-таймер на хосте.
+#
+# Что ставит (при --apply):
+#   /usr/local/sbin/stratum-token-rotation                 (root:root 755)
+#   /etc/systemd/system/stratum-token-rotation.service
+#   /etc/systemd/system/stratum-token-rotation.timer       (ежедневно 04:20 CET)
+#   /opt/stacks/stratum-mcp/secrets/rotation.json          (интервал 90 дней, даты последней ротации)
+#
+# Использование:
+#   scripts/install-stratum-token-rotation.sh           # только проверки и план
+#   scripts/install-stratum-token-rotation.sh --apply   # установить и включить таймер
+#   scripts/install-stratum-token-rotation.sh --remove  # выключить и убрать (таймер + скрипт)
+#
+# Плейнтекстов токенов здесь нет: скрипт ротации сам пишет их в secrets/ на хосте.
+# «--apply» и «--remove» меняют сервер — только после «да» владельца (AGENTS.md).
+# Порядок, ротация вручную и откат — infra/stratum-mcp/rotate/README.md.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+GIT_COMMON="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)"
+MAIN_ROOT="$(dirname "$GIT_COMMON")"
+KEY="${KEY:-$MAIN_ROOT/ops/ssh/id_ed25519_stratum}"
+KNOWN="${KNOWN:-$MAIN_ROOT/ops/ssh/known_hosts}"
+HOST="${HOST:-agent@82.23.177.216}"
+PORT="${PORT:-2222}"
+SRC="$ROOT/infra/stratum-mcp/rotate"
+SECRETS="/opt/stacks/stratum-mcp/secrets"
+INTERVAL_DAYS="${INTERVAL_DAYS:-90}"
+CLIENTS="${CLIENTS:-perplexity dsh}"
+
+MODE=plan
+for arg in "$@"; do
+  case "$arg" in
+    --apply) MODE=apply ;;
+    --remove) MODE=remove ;;
+    *) echo "неизвестный аргумент: $arg" >&2; exit 2 ;;
+  esac
+done
+
+for f in rotate-tokens.sh stratum-token-rotation.service stratum-token-rotation.timer; do
+  [ -f "$SRC/$f" ] || { echo "нет $SRC/$f" >&2; exit 1; }
+done
+
+ssh_run() {
+  ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o StrictHostKeyChecking=accept-new -o BatchMode=yes "$HOST" "$@"
+}
+
+echo "== текущее состояние"
+ssh_run 'test -f /usr/local/sbin/stratum-token-rotation && echo "скрипт: есть" || echo "скрипт: нет"'
+ssh_run 'systemctl is-enabled stratum-token-rotation.timer 2>/dev/null || echo "таймер: не включён"'
+ssh_run "test -f $SECRETS/rotation.json && echo 'rotation.json: есть' || echo 'rotation.json: нет'"
+ssh_run "test -f $SECRETS/tokens.json && echo 'tokens.json: есть' || echo 'tokens.json: нет'"
+ssh_run 'sudo docker image inspect node:24-alpine >/dev/null 2>&1 && echo "образ node:24-alpine: есть" || echo "образ node:24-alpine: нет"'
+
+if [ "$MODE" = remove ]; then
+  echo "== удаление"
+  ssh_run 'sudo systemctl disable --now stratum-token-rotation.timer 2>/dev/null || true'
+  ssh_run 'sudo rm -f /etc/systemd/system/stratum-token-rotation.service /etc/systemd/system/stratum-token-rotation.timer /usr/local/sbin/stratum-token-rotation'
+  ssh_run 'sudo systemctl daemon-reload'
+  echo "снято. rotation.json и rotation.log оставлены (история); открытое окно закрывается tokens.mjs confirm"
+  exit 0
+fi
+
+if [ "$MODE" = plan ]; then
+  cat <<EOF
+== план (ничего не изменено)
+   1. /usr/local/sbin/stratum-token-rotation из infra/stratum-mcp/rotate/rotate-tokens.sh
+   2. юниты stratum-token-rotation.{service,timer} в /etc/systemd/system
+   3. $SECRETS/rotation.json — интервал ${INTERVAL_DAYS} дн., клиенты: ${CLIENTS}
+      (если файла нет: даты последней ротации = сегодня, чтобы не ротировать сразу)
+   4. systemctl daemon-reload && enable --now stratum-token-rotation.timer
+   5. пробный запуск в режиме --dry-run: печатает, что созрело, ничего не меняя
+   Запуск: scripts/install-stratum-token-rotation.sh --apply
+   Откат:  scripts/install-stratum-token-rotation.sh --remove
+EOF
+  exit 0
+fi
+
+echo "== установка файлов"
+ssh_run 'sudo install -d -m 755 /usr/local/sbin /etc/systemd/system'
+ssh_run 'sudo install -d -m 755 -o root -g root /opt/stacks/stratum-mcp 2>/dev/null || true'
+ssh_run "sudo install -d -m 700 -o root -g root $SECRETS 2>/dev/null || true"
+ssh_run 'sudo sh -c "cat > /usr/local/sbin/stratum-token-rotation && chown root:root /usr/local/sbin/stratum-token-rotation && chmod 755 /usr/local/sbin/stratum-token-rotation"' < "$SRC/rotate-tokens.sh"
+ssh_run 'sudo sh -c "cat > /etc/systemd/system/stratum-token-rotation.service && chown root:root /etc/systemd/system/stratum-token-rotation.service && chmod 644 /etc/systemd/system/stratum-token-rotation.service"' < "$SRC/stratum-token-rotation.service"
+ssh_run 'sudo sh -c "cat > /etc/systemd/system/stratum-token-rotation.timer && chown root:root /etc/systemd/system/stratum-token-rotation.timer && chmod 644 /etc/systemd/system/stratum-token-rotation.timer"' < "$SRC/stratum-token-rotation.timer"
+
+echo "== состояние ротации"
+if ssh_run "test -f $SECRETS/rotation.json"; then
+  echo "rotation.json уже есть — не трогаю (даты и интервал остаются как были)"
+else
+  TODAY=$(date +%F)
+  # JSON собираем node в контейнере агента (python3 тут нет), на хост уходит готовый файл.
+  STATE_JSON=$(node -e '
+    const [interval, today, clients] = process.argv.slice(1);
+    const list = clients.split(/\s+/).filter(Boolean);
+    const lastRotated = Object.fromEntries(list.map((client) => [client, today]));
+    process.stdout.write(JSON.stringify({
+      intervalDays: Number(interval),
+      clients: list,
+      lastRotated,
+      note: "ротация по календарю: infra/stratum-mcp/rotate/, политика — docs/stratum-mcp-tokens.md",
+    }, null, 2) + "\n");
+  ' "$INTERVAL_DAYS" "$TODAY" "$CLIENTS")
+  printf '%s' "$STATE_JSON" | ssh_run "sudo sh -c 'umask 077; cat > $SECRETS/rotation.json && chown root:root $SECRETS/rotation.json && chmod 600 $SECRETS/rotation.json'"
+  echo "rotation.json создан: интервал ${INTERVAL_DAYS} дн., даты последней ротации = ${TODAY}"
+fi
+
+echo "== включение таймера"
+ssh_run 'sudo systemctl daemon-reload && sudo systemctl enable --now stratum-token-rotation.timer'
+ssh_run 'systemctl list-timers stratum-token-rotation.timer --no-pager | head -3'
+
+echo "== пробный запуск (dry-run, ничего не меняет)"
+ssh_run 'sudo /usr/local/sbin/stratum-token-rotation --dry-run' || echo "dry-run вернул ошибку — см. journalctl -u stratum-token-rotation"
+
+echo "== дальше"
+echo "   смотреть: sudo journalctl -u stratum-token-rotation -n 20 --no-pager"
+echo "   журнал ротаций: sudo tail -n 5 /opt/stacks/stratum-mcp/data/rotation.log"
+echo "   политика и шаги владельца: docs/stratum-mcp-tokens.md"
+echo "   откат: scripts/install-stratum-token-rotation.sh --remove"
