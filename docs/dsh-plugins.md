@@ -642,3 +642,23 @@ service worker в Safari снимается там же; записи `stratum-p
 
 Откат: `plugin_manager remove_bundle dsh-diff-approval` (и/или `dsh-trust-check`),
 затем перезапуск DSH.
+
+## Установлено 2026-12-08: `dsh-fast` (0.2.33)
+
+Решение владельца 2026-12-08: «да» на `dsh-fast` и `dsh-find-plugin`;
+`dsh-context` и `dsh-codex-port` — «пока нет», безопасность приоритетнее.
+
+**`dsh-fast` установлен** штатным установщиком: `plugin_manager install_bundle dsh-fast@0.2.33`
+→ `stage: enable`, `application: applied`; в профиле `include:dsh-fast`, инструмент
+`fast_report` и команда `/fast` доступны без перезапуска контейнера (client-половины у
+пакета нет). Проверка после установки: бот `/health` — `ok`, версия 1.16.1; веб открывается.
+Откат — `plugin_manager remove_bundle dsh-fast`.
+
+**`dsh-find-plugin` 0.4.0 — установка отклонена самим DSH:** peer-требование
+`@deepseek-ai/dsh-tools` 0.1.x несовместимо с рантаймом 0.2.2-rc.5 (`incompatible-version`).
+Exemption не выдавал — это отдельное решение владельца с риском падений, а его
+правило «безопасность приоритетнее функциональности». Более новой версии пакета нет;
+вернуться, когда автор выпустит сборку под 0.2.x.
+
+Итог: установлен один пакет (`dsh-fast` 0.2.33); `dsh-find-plugin` не ставится из-за
+несовместимости; `dsh-context` и `dsh-codex-port` — не ставим по решению владельца.

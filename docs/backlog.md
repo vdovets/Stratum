@@ -214,17 +214,17 @@
   быстрые коды `#СИГНАЛЫ`/`#СНИМОК`/`#ИТОГ`, границы (только чтение; без raw_text/docs/сессий),
   как проверить (`/healthz`, аудит, Kuma 21), откат. Источник — [stratum-mcp.md](stratum-mcp.md);
   сборка — `docs/portal/build.py`, выкладка — `scripts/deploy-tgbridge.sh --portal-only`,
-  ревью — скилл `ui-review`.
+  ревью — скилл `ui-review`. **«да» владельца 2026-12-08 — делать.**
 - [ ] **stratum-mcp: нагрузочный тест (P2).** Скрипт в `scripts/` (не `infra/`): `GET /healthz` и
   `POST /mcp` с `tools/list`, замер p50/p95 до лимита 60/мин на клиента. Прогон в прод — в окне
-  и с «да» владельца; результат — в `docs/stratum-mcp.md`.
+  и с «да» владельца; результат — в `docs/stratum-mcp.md`. **«да» владельца 2026-12-08 — делать.**
 - [ ] **stratum-mcp: ротация токенов по расписанию (P2).** Инструменты есть
   (`infra/stratum-mcp/scripts/tokens.mjs issue|revoke`, плейнтекст в `/opt/stacks/stratum-mcp/secrets/`);
-  расписание — таймер/календарь на хосте, это `infra/`, поэтому только после «да» владельца.
+  расписание — таймер/календарь на хосте, это `infra/`. **«да» владельца 2026-12-08 — делать.**
 - [ ] **stratum-mcp: бэкап аудита и research-заметок (P2).** Включить в политику restic
   `/opt/stacks/stratum-mcp/data/audit.jsonl` (без содержимого запросов) и
   `projects/crypto/data/research/` (JSON-заметки, gitignored); проверить восстановление, как в
-  [backup-checks.md](backup-checks.md). Правка политики — `infra/`, после «да».
+  [backup-checks.md](backup-checks.md). Правка политики — `infra/`. **«да» владельца 2026-12-08 — делать.**
 - [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
   токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
 - [x] **1С-ERP MCP → DSH — снято владельцем 2026-12-07.** Это его собственный MCP-сервер,
