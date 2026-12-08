@@ -5,8 +5,8 @@
  * @exports SECTION_ORDER, PER_PAGE, topicUrl, shortTitle, plural, isService, classify,
  *          countsOf, areaOf, areasOf, selectTopics, menuText, menuKeyboard, listText,
  *          listKeyboard, areasText, areasKeyboard, findView, menuView, listView,
- *          areasView, areaView, searchView, parseArg, parseCallback, cbList, cbArea
- * @uses lib/topics, lib/areas, config
+ *          areasView, areaView, searchView, parseArg, parseCallback, cbList, cbArea, cbHere
+ * @uses lib/topics, lib/areas, config, features/groups
  * @invariants Только чтение: state не меняется, сети и Telegram нет. Счётчики меню и
  *             списки считаются из одного набора записей. Ни одна кнопка не создаёт
  *             и не удаляет тему — каталог ничего не ломает.
@@ -15,6 +15,7 @@
 const { isProtectedRecord } = require('../lib/topics');
 const { areaLabel } = require('../lib/areas');
 const { WORKDIR } = require('../config');
+const { GROUPS, MAIN_LABEL, groupsLine } = require('./groups');
 
 const SECTION_ORDER = Object.freeze(['active', 'archive', 'service']);
 const PER_PAGE = 20;
@@ -83,7 +84,8 @@ function compareTitle(a, b) {
 /**
  * Отобрать темы раздела с поиском и страницами.
  * @param {Array<object>} recs записи привязок (bindings.list())
- * @param {{section?:string, area?:string, query?:string, page?:number, pageSize?:number}} options
+ * @param {{section?:string, area?:string, query?:string, page?:number, pageSize?:number,
+ *          hereChatId?:number}} options
  * @returns {{items:Array<object>, total:number, page:number, pages:number,
  *            section:string, area:string, query:string}}
  */
@@ -102,6 +104,9 @@ function selectTopics(recs, options = {}) {
       : [];
   } else if (section === 'projects') {
     pool = all.filter((rec) => classify(rec) !== 'service' && areaOf(rec) === area);
+  } else if (section === 'here') {
+    // «Эта группа»: темы только того чата, где нажали, включая General и служебные.
+    pool = all.filter((rec) => Number(rec.chatId) === Number(options.hereChatId));
   } else {
     pool = all.filter((rec) => classify(rec) === section);
   }
@@ -154,6 +159,10 @@ function cbArea(index, page = 1) {
   return `tp:area:${Math.max(0, Number(index) || 0)}:${Math.max(1, Number(page) || 1)}`;
 }
 
+function cbHere(page = 1) {
+  return `tp:here:${Math.max(1, Number(page) || 1)}`;
+}
+
 function sectionLine(counts) {
   return [
     `${counts.active} ${plural(counts.active, ['активная', 'активные', 'активных'])}`,
@@ -168,18 +177,22 @@ function serviceLine(counts) {
 /** Главное меню каталога (текст как в макете docs/images/topics-mockup.png). */
 function menuText(recs) {
   const counts = countsOf(recs);
+  const groups = groupsLine(recs);
   return [
     '🗂 Папки тем',
     sectionLine(counts),
     serviceLine(counts),
+    ...(groups ? [groups] : []),
     '',
     'Выберите раздел — открою список тем одним сообщением.',
   ].join('\n');
 }
 
-function menuKeyboard(recs) {
+function menuKeyboard(recs, chatId = 0) {
   const counts = countsOf(recs);
-  return { inline_keyboard: [
+  const here = Number(chatId)
+    ? recs.filter((rec) => Number(rec.chatId) === Number(chatId)).length : 0;
+  const rows = [
     [
       { text: `Активные · ${counts.active}`, callback_data: cbList('active', 1) },
       { text: `Архив · ${counts.archive}`, callback_data: cbList('archive', 1) },
@@ -192,10 +205,11 @@ function menuKeyboard(recs) {
       { text: '🏷 Теги', callback_data: 'tp:tags' },
       { text: 'Найти тему', callback_data: 'tp:find' },
     ],
-    [
-      { text: 'Обновить', callback_data: 'tp:menu' },
-    ],
-  ] };
+  ];
+  // Метка «эта группа» нужна только когда групп несколько (GROUPS в конфиге).
+  if (GROUPS.length > 1 && here) rows.push([{ text: `🗂 Эта группа · ${here}`, callback_data: cbHere(1) }]);
+  rows.push([{ text: 'Обновить', callback_data: 'tp:menu' }]);
+  return { inline_keyboard: rows };
 }
 
 function listHeader(view) {
@@ -204,6 +218,7 @@ function listHeader(view) {
   if (section === 'projects') return `📁 Проекты · ${shortTitle(area, 32)} · ${total}`;
   if (section === 'archive') return `🗂 Архив · ${total}`;
   if (section === 'service') return `🗂 Служебные · ${total}`;
+  if (section === 'here') return `🗂 Эта группа · ${total}`;
   return `🗂 Активные · ${total}`;
 }
 
@@ -213,6 +228,7 @@ function listHint(view) {
   if (section === 'projects') return 'Темы этой области.';
   if (section === 'archive') return 'Сессии в архиве веба. Темы закрыты; отсюда можно открыть любую.';
   if (section === 'service') return 'General и защищённые темы — только ссылки.';
+  if (section === 'here') return 'Темы этой группы; другие группы — в общем каталоге.';
   return 'Темы, в которых идёт работа.';
 }
 
@@ -230,9 +246,11 @@ function listText(view) {
   return lines.join('\n');
 }
 
-function topicButton(rec, chatId) {
-  const text = shortTitle(titleOf(rec));
-  const url = topicUrl(chatId, rec.threadId);
+function topicButton(rec) {
+  // Метка группы — только у остальных групп: у основной она очевидна, а место в кнопке дорогое.
+  const label = rec && rec.groupLabel && rec.groupLabel !== MAIN_LABEL ? `[${rec.groupLabel}] ` : '';
+  const text = shortTitle(label + titleOf(rec));
+  const url = topicUrl(rec && rec.chatId, rec && rec.threadId);
   return url ? { text, url } : { text, callback_data: 'tp:nolink' };
 }
 
@@ -253,11 +271,13 @@ function pageNav(view, navCb) {
 function listKeyboard(view, chatId) {
   const rows = [];
   for (let i = 0; i < view.items.length; i += 2) {
-    rows.push(view.items.slice(i, i + 2).map((rec) => topicButton(rec, chatId)));
+    rows.push(view.items.slice(i, i + 2).map((rec) => topicButton(rec)));
   }
   const navCb = view.section === 'projects'
     ? (page) => cbArea(Number(view.areaIndex) || 0, page)
-    : (page) => cbList(view.section, page);
+    : view.section === 'here'
+      ? (page) => cbHere(page)
+      : (page) => cbList(view.section, page);
   rows.push(pageNav(view, navCb));
   return { inline_keyboard: rows };
 }
@@ -299,8 +319,11 @@ function findView() {
   };
 }
 
-function menuView(recs) {
-  return { kind: 'menu', text: menuText(recs), keyboard: menuKeyboard(recs) };
+function menuView(recs, options = {}) {
+  return {
+    kind: 'menu', text: menuText(recs),
+    keyboard: menuKeyboard(recs, options.chatId),
+  };
 }
 
 function listView(recs, options = {}) {
@@ -355,8 +378,11 @@ function parseArg(arg) {
     archive: 'archive', 'архив': 'archive', 'архивные': 'archive',
     service: 'service', 'служебные': 'service', 'служебная': 'service', 'служебное': 'service',
     projects: 'projects', project: 'projects', 'проекты': 'projects', 'проект': 'projects',
+    projects: 'projects', project: 'projects', 'проекты': 'projects', 'проект': 'projects',
+    here: 'here', 'эта': 'here', 'эта группа': 'here', 'эту группу': 'here', 'группа': 'here',
   };
   if (aliases[low] === 'projects') return { kind: 'projects' };
+  if (aliases[low] === 'here') return { kind: 'here' };
   if (aliases[low]) return { kind: 'section', section: aliases[low] };
   return { kind: 'search', query: q };
 }
@@ -381,6 +407,8 @@ function parseCallback(data) {
       return { kind: 'nolink' };
     case 'page':
       return { kind: 'page' };
+    case 'here':
+      return { kind: 'here', page: Math.max(1, Number(parts[2]) || 1) };
     case 'list': {
       const section = parts[2];
       if (!SECTION_ORDER.includes(section)) return { kind: 'stale' };
@@ -401,5 +429,5 @@ module.exports = {
   topicUrl, shortTitle, plural, isService, classify, countsOf, areaOf, areasOf, selectTopics,
   menuText, menuKeyboard, listText, listKeyboard, areasText, areasKeyboard,
   findView, menuView, listView, areasView, areaView, searchView,
-  parseArg, parseCallback, cbList, cbArea, titleOf,
+  parseArg, parseCallback, cbList, cbArea, cbHere, titleOf,
 };

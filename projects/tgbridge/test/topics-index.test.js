@@ -189,7 +189,9 @@ test('listKeyboard: тема — URL-кнопкой, General — на групп
 });
 
 test('listKeyboard: публичная группа — кнопка без url, но с подсказкой callback', () => {
-  const recs = [rec({ threadId: 7, title: 'Тема' })];
+  // Ссылка строится по chatId самой привязки (тема может быть из другой группы);
+  // публичная группа не имеет числовой ссылки — кнопка без url, но не мёртвая.
+  const recs = [rec({ chatId: 42, threadId: 7, title: 'Тема' })];
   const view = index.listView(recs, { section: 'active', page: 1, chatId: 42 });
   const btn = view.keyboard.inline_keyboard.flat().find((b) => b.text === 'Тема');
   assert.equal(btn.url, undefined);

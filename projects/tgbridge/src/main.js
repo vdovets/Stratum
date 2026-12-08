@@ -19,6 +19,7 @@ const { startWatchers } = require('./features/watchers');
 const bindingModel = require('./features/bindings');
 const { reconcileOnce, startReconcileLoop } = require('./features/reconcile');
 const { ensureGeneralBinding } = require('./features/general');
+const groups = require('./features/groups');
 const { defaultDashboard: dashboard } = require('./features/dashboard');
 const { startAlertServer } = require('./features/approvals');
 const { getApi } = require('./dsh/client');
@@ -64,6 +65,10 @@ const NO_START = process.env.BRIDGE_NO_START === '1';
 // Миграция state.threads → state.bindings до первого чтения привязок.
 const moved = bindingModel.migrate();
 if (moved) console.log('bindings: миграция со старых threads, записей:', moved);
+
+// Проекция групп (GROUPS): источник истины — конфиг, state нужен отладке и порталу.
+const groupRows = groups.syncGroupsState();
+if (groupRows) console.log('groups: в конфиге', groups.GROUPS.length, 'групп(ы), записей в state —', groupRows);
 
 setBotCommands();
 startReminderLoop();

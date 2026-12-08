@@ -5,7 +5,7 @@
  * @uses commands, tasks, approvals, ops, media, sessions, telegram, roles, store, bindings, watchers, transport-api
  * @invariants Чужой user id не получает ничего; ответ на вопрос не превращается в новую задачу.
  */
-const { handleCommand, openSessionById, showTopics, topicsViewFor, topicsRecords } = require('./commands');
+const { handleCommand, openSessionById, showTopics, topicsViewFor, topicsRecords, allTopicsRecords } = require('./commands');
 const { schedule, stopTurn } = require('./tasks');
 const { send, sendWith, tg, openFile } = require('./lib/telegram');
 const { state, save } = require('./store');
@@ -14,7 +14,8 @@ const watchers = require('./features/watchers');
 const { ALLOWED, WORKDIR } = require('./config');
 const { roleOf } = require('./roles');
 const { getApi } = require('./dsh/client');
-const { unmappedSessions } = require('./features/sessions');
+const { unmappedSessions, createTopicForSession } = require('./features/sessions');
+const { groupLabelOfChat } = require('./features/groups');
 const { reconcileOnce, summaryText } = require('./features/reconcile');
 const { ensureGeneralBinding } = require('./features/general');
 const { topicName } = require('./lib/areas');
@@ -117,7 +118,7 @@ async function handleTopicsCallback(cb, chatId, threadId, role) {
     return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Ссылка недоступна — откройте группу в Telegram' });
   }
   if (parsed.kind === 'page') return tg('answerCallbackQuery', { callback_query_id: cb.id });
-  const view = topicsViewFor(topicsRecords(chatId), parsed, chatId);
+  const view = topicsViewFor(allTopicsRecords(), parsed, chatId);
   if (view.kind === 'stale') return stale();
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
   // Каталог живёт одним сообщением: сначала закреплённое меню General, иначе то,
@@ -273,25 +274,24 @@ async function handleCallback(cb) {
     try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
     if (String(cb.data) === 'sync:cancel') return send(chatId, threadId, 'Отменил.', true);
     if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
-    const rows = await unmappedSessions(chatId, 5);
+    // Сессия получает тему в группе своей области (T-215), а не в том чате,
+    // где нажали кнопку: иначе crypto-сессия попала бы в основную группу.
+    const rows = await unmappedSessions(null, 5);
     if (!rows.length) return send(chatId, threadId, 'Нечего создавать.', true);
-    let made = 0;
+    const made = [];
     for (const r of rows) {
-      const name = topicName(r.cwd, r.title);
-      if (isProtectedTopicName(name)) continue;
-      const topic = await tg('createForumTopic', { chat_id: chatId, name });
-      if (!topic.ok || !topic.result) { console.error('sync topic:', topic.description); continue; }
-      const tid = topic.result.message_thread_id;
-      const bound = bindingModel.bind({
-        chatId: Number(chatId), threadId: tid, sessionId: r.sessionId,
-        title: r.title, area: r.cwd, topicName: name,
-      });
-      if (!bound.ok) { console.error('sync bind:', bound.error, r.sessionId); continue; }
-      await send(chatId, tid, `🔗 Тема привязана к сессии «${name}».\nЭто тот же разговор, что в вебе — пишите здесь или там.`, false);
-      made++;
+      const res = await createTopicForSession(r);
+      if (res.ok) made.push(res);
     }
-    if (made) watchers.sync();
-    return send(chatId, threadId, made ? `📂 Создал тем: ${made}` : 'Не получилось создать темы.', true);
+    if (made.length) watchers.sync();
+    if (!made.length) return send(chatId, threadId, 'Не получилось создать темы — проверьте права бота в целевой группе.', true);
+    const byGroup = new Map();
+    for (const res of made) {
+      const label = groupLabelOfChat(res.chatId) || String(res.chatId);
+      byGroup.set(label, (byGroup.get(label) || 0) + 1);
+    }
+    const where = [...byGroup.entries()].map(([label, n]) => `${label}: ${n}`).join(', ');
+    return send(chatId, threadId, `📂 Создал тем: ${made.length} (${where})`, true);
   }
   if (String(cb.data || '').startsWith('pick:')) {
     const sessionId = String(cb.data).slice(5);

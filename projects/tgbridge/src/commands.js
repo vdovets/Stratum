@@ -19,6 +19,7 @@ const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE } = 
 const { helpText, menuKeyboard, helpKeyboard } = require('./ui');
 const { allSessions, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce } = require('./features/sessions');
 const bindingModel = require('./features/bindings');
+const { groupLabelOfChat } = require('./features/groups');
 const { bindBackupTopic, clearBackupTopic } = require('./features/backup');
 const watchers = require('./features/watchers');
 const { reconcileOnce, summaryText } = require('./features/reconcile');
@@ -157,12 +158,24 @@ function topicsRecords(chatId) {
   return bindingModel.list().filter((b) => b.chatId === Number(chatId));
 }
 
+/**
+ * Привязки всех групп с меткой группы: каталог /topics показывает темы всех
+ * чатов (задание 4), а теги и дашборд остаются в своём чате (topicsRecords).
+ */
+function allTopicsRecords() {
+  return bindingModel.list().map((rec) => ({
+    ...rec,
+    groupLabel: groupLabelOfChat(rec.chatId),
+  }));
+}
+
 /** Экран каталога по разобранному аргументу или callback — один рендер для команды и кнопок. */
 function topicsViewFor(recs, parsed, chatId) {
-  if (parsed.kind === 'menu' || parsed.kind === 'refresh') return topicsIndex.menuView(recs);
+  if (parsed.kind === 'menu' || parsed.kind === 'refresh') return topicsIndex.menuView(recs, { chatId });
   if (parsed.kind === 'areas') return topicsIndex.areasView(recs);
   if (parsed.kind === 'find') return topicsIndex.findView();
   if (parsed.kind === 'area') return topicsIndex.areaView(recs, { index: parsed.index, page: parsed.page, chatId });
+  if (parsed.kind === 'here') return topicsIndex.listView(recs, { section: 'here', page: parsed.page, hereChatId: chatId, chatId });
   if (parsed.kind === 'section') return topicsIndex.listView(recs, { section: parsed.section, page: parsed.page, chatId });
   if (parsed.kind === 'search') return topicsIndex.searchView(recs, { query: parsed.query, chatId });
   return { kind: 'stale' };
@@ -369,7 +382,8 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
   if (cmd === '/menu') return sendWith(chatId, threadId, '📚 Выберите раздел:', menuKeyboard());
   if (cmd === '/topics') {
     // Каталог тем — только чтение: state не меняется, темы не закрываются и не создаются.
-    const recs = topicsRecords(chatId);
+    // Каталог показывает темы всех групп: одна кнопка на тему (T-216).
+    const recs = allTopicsRecords();
     const parsed = topicsIndex.parseArg(arg);
     const view = parsed.kind === 'projects' ? topicsIndex.areasView(recs) : topicsViewFor(recs, parsed, chatId);
     return answerTopics(chatId, threadId, view, { role });
@@ -889,7 +903,9 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     // Сверка перед /sync: stale не должен выглядеть привязанным (B6).
     try { await reconcileOnce(); } catch (e) { console.error('reconcile перед /sync:', e.message); }
     let rows = [];
-    try { rows = await unmappedSessions(chatId, 8); }
+    // Проверяем по всем группам: сессия с темой в другой группе — не потеря
+    // и не повод создавать дубль (T-215).
+    try { rows = await unmappedSessions(null, 8); }
     catch (e) { return send(chatId, threadId, 'Не смог получить сессии: ' + e.message, true); }
     const stale = bindingModel.list().filter((b) => b.chatId === Number(chatId) && b.status === 'stale');
     const staleNote = stale.length
@@ -900,7 +916,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     }
     const list0 = rows.map((r, i) => `${i + 1}. ${r.title.slice(0, 60)}`).join('\n');
     return sendWith(chatId, threadId,
-      `Нашёл сессии без темы (${rows.length}):\n\n${list0}\n\nСоздать для них темы в группе?${staleNote}`,
+      `Нашёл сессии без темы (${rows.length}):\n\n${list0}\n\nСоздать темы в группах их областей?${staleNote}`,
       { inline_keyboard: [[
         { text: '📂 Создать темы', callback_data: 'sync:go' },
         { text: 'Отмена', callback_data: 'sync:cancel' },
@@ -964,5 +980,5 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
 
 module.exports = {
   handleCommand, handleTagCommand, resolveSession, bindSessionToTopic, openSessionById, sessionView,
-  showTopics, topicsViewFor, topicsRecords,
+  showTopics, topicsViewFor, topicsRecords, allTopicsRecords,
 };
