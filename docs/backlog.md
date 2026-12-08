@@ -251,12 +251,13 @@
   последний beat `status 1`, ping 30 мс (`/api/status-page/heartbeat/stratum`).
 - [x] **stratum-mcp: коннектор Perplexity** — сделан: в аудите сервера строка
   `2026-12-07T00:21:30Z perplexity market_snapshot ok`; коннектор работает через custom connector.
-- [ ] **stratum-mcp: страница портала про сам мост (P2).** В реестре — `PR-` (номер в PR, где
-  страница появится). Состав: зачем мост, два инструмента (`recent_signals`, `market_snapshot`),
-  быстрые коды `#СИГНАЛЫ`/`#СНИМОК`/`#ИТОГ`, границы (только чтение; без raw_text/docs/сессий),
-  как проверить (`/healthz`, аудит, Kuma 21), откат. Источник — [stratum-mcp.md](stratum-mcp.md);
-  сборка — `docs/portal/build.py`, выкладка — `scripts/deploy-tgbridge.sh --portal-only`,
-  ревью — скилл `ui-review`. **«да» владельца 2026-12-08 — делать.**
+- [x] **stratum-mcp: страница портала про сам мост (P2) — собрана 2026-12-08**
+  («да» владельца 2026-12-08). Страница `/mcp.html` (`PR-35`), источник — `docs/portal/mcp.md`:
+  зачем мост, два инструмента, быстрые коды `#СИГНАЛЫ`/`#СНИМОК`/`#ИТОГ`, границы (только
+  чтение), как проверить (`/healthz`, Kuma 21, аудит, замер задержек), ротация и откат.
+  Сборка — `docs/portal/build.py` (страниц стало 35), меню и карта — из `PAGES`.
+  **Выкладка** `scripts/deploy-tgbridge.sh --portal-only` — после мержа: сборка идёт из
+  `main`-дерева на хосте. Ревью интерфейса — скилл `ui-review`.
 - [x] **stratum-mcp: нагрузочный тест (P2) — сделан 2026-12-08** («да» владельца 2026-12-08).
   Скрипт [`scripts/mcp-loadtest.mjs`](../scripts/mcp-loadtest.mjs): `GET /healthz` и
   `POST /mcp tools/list`, последовательный и параллельный режимы, темп от лимита,
@@ -285,8 +286,7 @@
   восстановлен — 19 строк, все JSONL с `ts/client/status`; живой аудит после снапшота вырос до 30 строк
   (норма). research-заметок ещё нет: их восстановление **не проверялось**, пока проверяется только
   широкий путь — с первой заметкой проверка включится сама. Запись — [backup-checks.md](backup-checks.md),
-  реестр `DT-06`/`DT-07`.
-- [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
+  реестр `DT-06`/`DT-07`.- [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
   токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
 - [x] **1С-ERP MCP → DSH — снято владельцем 2026-12-07.** Это его собственный MCP-сервер,
   подключённый к Perplexity Pro; в DSH его не подключаем, транспорт/авторизацию не выясняем.

@@ -36,6 +36,7 @@ RECIPES = os.path.join(REPO, 'docs', 'recipes.json')
 DSH_DOC = os.path.join(ROOT, 'dsh.md')
 MODELS_DOC = os.path.join(ROOT, 'models.md')
 CRYPTO_DOC = os.path.join(ROOT, 'crypto.md')
+MCP_DOC = os.path.join(ROOT, 'mcp.md')
 JOURNAL_DOC = os.path.join(ROOT, 'journal.md')
 SECURITY = os.path.join(REPO, 'docs', 'security.md')
 BACKLOG = os.path.join(REPO, 'docs', 'backlog.md')
@@ -105,6 +106,7 @@ PAGES = [
     ('polygon.html', 'полигон', 'Бот', 'docs/polygon.md', '2026-12-06'),
     ('dsh.html', 'возможности агента', 'DSH', 'docs/portal/dsh.md', '2026-12-04'),
     ('second-opinion.html', 'второе мнение', 'DSH', 'docs/portal/second-opinion.md', '2026-12-07'),
+    ('mcp.html', 'мост Stratum', 'DSH', 'docs/portal/mcp.md', '2026-12-08'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
     ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
     ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
@@ -644,6 +646,12 @@ def page_crypto():
                    '<code>docs/portal/crypto.md</code>.')
 
 
+def page_mcp():
+    return page_md(MCP_DOC, 'Мост Stratum', 'MCP · данные проекта для Perplexity и агента', 'mcp.html',
+                   'Как внешние ИИ-клиенты читают журнал сигналов и снимок рынка: адрес, два инструмента,'
+                   ' быстрые коды, границы и проверка. Источник — <code>docs/portal/mcp.md</code>.')
+
+
 def page_journal():
     return page_md(JOURNAL_DOC, 'Журнал', 'offlinenet.tech · двуязычный, деплой', 'journal.html',
                    'Публичный бортжурнал проекта: страницы, сборка, деплой и правила. Источник — '
@@ -1118,6 +1126,7 @@ def main():
     open(os.path.join(OUT, 'security.html'), 'w', encoding='utf-8').write(page_security())
     open(os.path.join(OUT, 'polygon.html'), 'w', encoding='utf-8').write(page_polygon())
     open(os.path.join(OUT, 'crypto.html'), 'w', encoding='utf-8').write(page_crypto())
+    open(os.path.join(OUT, 'mcp.html'), 'w', encoding='utf-8').write(page_mcp())
     open(os.path.join(OUT, 'journal.html'), 'w', encoding='utf-8').write(page_journal())
     open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
     open(os.path.join(OUT, 'models.html'), 'w', encoding='utf-8').write(page_models())
