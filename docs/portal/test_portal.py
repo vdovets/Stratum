@@ -11,6 +11,7 @@
 Запуск: python3 docs/portal/test_portal.py [каталог сборки]
 Без аргумента проверяется docs/portal/html (то, что лежит рядом с build.py).
 """
+import html
 import os
 import re
 import sys
@@ -135,6 +136,22 @@ def main(out=None):
         text = open(mon, encoding='utf-8').read()
         if 'снимок' not in text:
             errors.append('monitoring.html: нет блока снимка Kuma')
+
+    # Сессии и претензии: страница обязана показать числа из claim.mjs (или честно
+    # сказать, что данных нет) и строки из sessions-index.mjs.
+    claims = os.path.join(out, 'claims.html')
+    if os.path.exists(claims):
+        text = open(claims, encoding='utf-8').read()
+        if 'претендуют' not in text:
+            errors.append('claims.html: нет вводного блока о претензиях')
+        if 'свободна' not in text and 'не получены при сборке' not in text:
+            errors.append('claims.html: нет ни таблицы версий, ни честной пометки')
+        index = build.node_json('sessions-index.mjs', ['--json']) or {}
+        for row in index.get('rows') or []:
+            if html.escape(str(row.get('topic') or '')) not in text:
+                errors.append('claims.html: нет строки сессии — ' + str(row.get('topic')))
+    else:
+        errors.append('нет claims.html')
     if errors:
         for message in errors:
             print('ОШИБКА:', message)
