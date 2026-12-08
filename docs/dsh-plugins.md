@@ -338,7 +338,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) с 08.12 (`docs/brand.md`) |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
 | `@stratum/question-telegram` | `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | установлен 0.1.0 (07.12): ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); сеть только на `tgbridge:8098/question` |
-| `@stratum/tags` | `@stratum/tags` → `link:/workspace/.agents/worktrees/tgbridge-tags-window-1/infra/dsh-tags` | установлен 0.1.0 (08.12), `application: applied`: слот `conversation.session.header.actions`, `id: stratum-tags`, `order: 30`; профиль ссылается на worktree — после мержа переустановить из `/workspace/infra/dsh-tags` (`docs/tags.md` §8) |
+| `@stratum/tags` | `@stratum/tags` → `link:/workspace/infra/dsh-tags` | установлен 0.1.0 (08.12), после мержа PR #270 переустановлен из `main`-дерева: слот `conversation.session.header.actions`, `id: stratum-tags`, `order: 30` (`docs/tags.md` §8) |
 
 Проверка профиля: `cat /root/.dsh/profiles/web/package.json` → `dependencies` и
 `dsh.profile.bundles`. Если в таблице выше и в профиле расхождение — правим таблицу,

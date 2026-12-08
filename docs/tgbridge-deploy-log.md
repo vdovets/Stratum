@@ -58,6 +58,8 @@
     `agents.offlinenet.io` → 401;
   - плагин: `GET /api/stratum-tags/state` (с кукой владельца) → 200, `proxy.readOnly:false`,
     битый POST → 400 `bad-target`; в `web.log` нет строк «Failed to load plugins».
+- PR #270 влит владельцем 2026-12-09 (squash); плагин переустановлен из
+  `/workspace/infra/dsh-tags`. Запись разбора — `docs/history/tags-window-1.18-2026-12-09.md`.
 - Откат: вернуть `app.bak-20261208-211829` → Restart `tgbridge`; вернуть
   `/opt/stacks/portal/nginx.conf.bak-20261208-211826` и пересоздать контейнер
   `portal`; `plugin_manager remove_bundle @stratum/tags`. Данные (`data.bak-20261208-211826`)
