@@ -212,3 +212,14 @@ test('T-218: viewer видит темы только своего чата, вл
   const owner = visibleTopicsRecords(Number(MAIN), 'owner');
   assert.equal(owner.length, 2, 'владелец видит каталог всех групп');
 });
+
+test('T-224: служебную тему «Кросс-тест» маршрутизация групп не создаёт', async () => {
+  state.bindings = {};
+  calls.length = 0;
+  const { createTopicForSession: create } = require('../src/features/sessions');
+  const res = await create({ sessionId: 'session-x', title: 'Кросс-тест', cwd: CRYPTO_AREA });
+  assert.equal(res.ok, false);
+  assert.equal(res.error, 'protected');
+  assert.equal(calls.filter((c) => c.method === 'createForumTopic').length, 0,
+    'защищённая тема не создаётся даже в группе области');
+});
