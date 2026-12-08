@@ -214,26 +214,35 @@ node scripts/domain-scan.mjs --domains my.txt   # свой список, по о
 и [прайс](https://www.reg.ru/company/prices/domain): 647 зон, цены с НДС 22%,
 регистрация на первый год. Занятость самих имён — по реестру (RDAP, 05:03): все свободны.
 
-| Домен | reg.ru, ₽ | Примечание |
-|---|---|---|
-| `stratum.art` | 299 | |
-| `stratum.today` | 409 | самая дешёвая из пяти |
-| `stratum.world` | 499 | акция −90%, обычная ≈4 990 ₽ |
-| `stratum.click` | 2 302 | |
-| `stratum.estate` | 5 233 | |
-| `stratum.trade` | 5 371 | |
-| `stratum.careers` | 9 595 | |
-| `stratum.fan` | 11 098 | |
-| `stratum.global` | 13 084 | |
-| `stratum.jobs` | 21 106 | |
-| `stratum.fm` | 21 872 | |
-| `stratum.ac` | 22 562 | |
-| `stratum.link` | — | зоны нет в прайсе reg.ru |
-| `stratum.holding` | — | нет; у reg.ru только `.holdings` (8 723 ₽) — другое имя |
-| `stratum.labs` | — | зоны нет в прайсе reg.ru |
+Все 77 свободных имён по прайсу reg.ru (цена зоны — за первый год, с НДС; имена внутри
+зоны стоят одинаково, если не premium — premium виден в момент добавления в корзину).
+Занятость перепроверена повторным прогоном скана: все 77 снова свободны.
 
-Зоны для составных имён: `.com` 1 905, `.io` 5 099, `.dev` 3 366, `.app` 3 929,
-`.ai` 23 548 ₽.
+| Зона | reg.ru, ₽ | Имена |
+|---|---|---|
+| `.art` | 299 | `stratum.art` |
+| `.today` | 409 | `stratum.today` |
+| `.world` | 499 (−90%) | `stratum.world` |
+| `.com` | 1 905 | `ourstratum.com` |
+| `.click` | 2 302 | `stratum.click` |
+| `.dev` | 3 366 | `joinstratum.dev`, `mystratum.dev`, `ourstratum.dev`, `stratumapp.dev`, `stratumcore.dev`, `stratumdesk.dev`, `stratumdev.dev`, `stratumglobal.dev`, `stratumgroup.dev`, `stratumhq.dev`, `stratumlabs.dev`, `stratumnet.dev`, `stratumnetwork.dev`, `stratumone.dev`, `stratumops.dev`, `stratumpool.dev`, `stratumworks.dev`, `stratumx.dev`, `trystratum.dev` |
+| `.app` | 3 929 | `mystratum.app`, `ourstratum.app`, `stratumapp.app`, `stratumdev.app`, `stratumglobal.app`, `stratumgroup.app`, `stratumnet.app`, `stratumnetwork.app`, `stratumone.app`, `stratumops.app`, `stratumpool.app`, `stratumworks.app`, `stratumx.app`, `trystratum.app` |
+| `.io` | 5 099 | `joinstratum.io`, `mystratum.io`, `ourstratum.io`, `stratumai.io`, `stratumapp.io`, `stratumdesk.io`, `stratumdev.io`, `stratumglobal.io`, `stratumhq.io`, `stratumlabs.io`, `stratumnet.io`, `stratumnetwork.io`, `stratumpool.io`, `stratumworks.io` |
+| `.estate` | 5 233 | `stratum.estate` |
+| `.trade` | 5 371 | `stratum.trade` |
+| `.careers` | 9 595 | `stratum.careers` |
+| `.fan` | 11 098 | `stratum.fan` |
+| `.global` | 13 084 | `stratum.global` |
+| `.jobs` | 21 106 | `stratum.jobs` |
+| `.fm` | 21 872 | `stratum.fm` |
+| `.ac` | 22 562 | `stratum.ac` |
+| `.ai` | 23 548 | `joinstratum.ai`, `mystratum.ai`, `ourstratum.ai`, `stratumcore.ai`, `stratumdesk.ai`, `stratumdev.ai`, `stratumglobal.ai`, `stratumnet.ai`, `stratumnetwork.ai`, `stratumone.ai`, `stratumops.ai`, `stratumpool.ai`, `stratumworks.ai`, `trystratum.ai` |
+| `.holding` | не продаёт | `stratum.holding` (есть только `.holdings` за 8 723 ₽ — другое имя) |
+| `.labs` | не продаёт | `stratum.labs` |
+| `.link` | не продаёт | `stratum.link` |
+
+Итого: **74 из 77 можно взять в reg.ru**, три имени (`.holding`, `.labs`, `.link`) —
+только у другого регистратора.
 
 **По пяти из вопроса:** `.today` 409 ₽, `.click` 2 302 ₽, `.estate` 5 233 ₽ —
 берутся в reg.ru сразу. `.holding` и `.link` reg.ru не продаёт — только у другого
