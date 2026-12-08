@@ -161,6 +161,7 @@
 | `/backup.html` | `docs/backup-checks.md` + таймеры из инвентаря |
 | `/sessions.html` | `docs/sessions/active.md` + `docs/sessions/*.md` |
 | `/claims.html` | сессии — `docs/sessions/active.md`; версии/T-ID — снимок `docs/portal/claims.json` (`node scripts/portal-claims.mjs`) |
+| `/github.html` | `docs/github/portal.md` + таблица правил из `docs/rules/registry.json` |
 | `/documents.html` | обход `docs/`, ADR, истории, отчётов, сессий, сверки, аудита, крипто-документов |
 | `/monitoring.html` | раздел «Мониторинг» в `docs/inventory.md` + снимок публичной страницы Kuma при сборке |
 | `/crypto.html` | `docs/portal/crypto.md` |

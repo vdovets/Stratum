@@ -47,10 +47,12 @@ PARALLEL = os.path.join(REPO, 'docs', 'parallel-sessions.md')
 SESSION_ARCHIVE = os.path.join(REPO, 'docs', 'session-archive.md')
 SESSIONS_DIR = os.path.join(REPO, 'docs', 'sessions')
 CLAIMS_JSON = os.path.join(REPO, 'docs', 'portal', 'claims.json')
+GITHUB_PORTAL = os.path.join(REPO, 'docs', 'github', 'portal.md')
+RULES_REGISTRY = os.path.join(REPO, 'docs', 'rules', 'registry.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.6.2'
+VERSION = '1.7.0'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -101,6 +103,7 @@ PAGES = [
     ('control.html', 'контроль', 'Контроль', 'docs/control-and-safety.md', '2026-12-05'),
     ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
     ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
+    ('github.html', 'правила и цикл', 'GitHub', 'docs/github/portal.md', '2026-12-09'),
     ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-06'),
     ('tags.html', 'теги', 'Бот', 'docs/tags.md', '2026-12-08'),
     ('guide.html', 'инструкция бота', 'Бот', 'docs/portal/guide.md', '2026-12-03'),
@@ -915,6 +918,29 @@ def session_title(text, name):
     return name
 
 
+def page_github():
+    """GitHub-контур: правила из реестра, сценарии и действия владельца."""
+    try:
+        data = json.loads(open(RULES_REGISTRY, encoding='utf-8').read())
+    except Exception:
+        data = {}
+    rule_rows = []
+    for item in (data.get('rules') if isinstance(data, dict) else None) or []:
+        check = item.get('check') or '—'
+        label = 'вручную' if item.get('kind') == 'manual' else check
+        rule_rows.append(f'| {item.get("id")} | {item.get("rule")} | `{label}` |')
+    table = '\n'.join(['| ID | Правило | Проверка |', '|---|---|---|'] + rule_rows) \
+        if rule_rows else 'реестр не прочитан'
+    text = open(GITHUB_PORTAL, encoding='utf-8').read().replace('<!-- rules:table -->', table)
+    body_html, _ = md.render(text)
+    body = ('<p class=lead>GitHub-контур целиком: что происходит само, правила и их проверка, '
+            'сценарии и что в каждом из них делаете вы.</p>'
+            + meta('docs/github/portal.md')
+            + '<div class=guide>' + body_html + '</div>')
+    return shell('GitHub: правила и цикл', 'правила · сценарии · действия владельца',
+                 body, 'github.html')
+
+
 def page_sessions():
     active_rows = sessions_rows(active_sessions())
     files = []
@@ -1328,6 +1354,7 @@ def main():
     open(os.path.join(OUT, 'backlog.html'), 'w', encoding='utf-8').write(page_backlog())
     open(os.path.join(OUT, 'sessions.html'), 'w', encoding='utf-8').write(page_sessions())
     open(os.path.join(OUT, 'claims.html'), 'w', encoding='utf-8').write(page_claims())
+    open(os.path.join(OUT, 'github.html'), 'w', encoding='utf-8').write(page_github())
     open(os.path.join(OUT, 'documents.html'), 'w', encoding='utf-8').write(page_documents())
     open(os.path.join(OUT, 'security.html'), 'w', encoding='utf-8').write(page_security())
     open(os.path.join(OUT, 'polygon.html'), 'w', encoding='utf-8').write(page_polygon())
