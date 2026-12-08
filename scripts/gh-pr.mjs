@@ -20,6 +20,8 @@
  *   node scripts/gh-pr.mjs --title "feat: ..." --body "..."
  *   node scripts/gh-pr.mjs --update        # PR отстал: rebase, force-with-lease, авто-мерж
  *   node scripts/gh-pr.mjs --update --wait # + ждать проверки (итог в коде возврата)
+ *   node scripts/gh-pr.mjs --recreate      # осознанно пересоздать PR (был закрытый на ветке)
+ *   node scripts/gh-pr.mjs --update --timeout 900   # лимит ожидания проверок, секунды
  *
  * Код возврата: 0 — ок; 1 — ошибка/конфликт/красные проверки; 2 — не git/аргументы.
  */
@@ -97,7 +99,8 @@ function findOpenPr() {
 
 async function findClosedPr() {
   const res = await api(`/repos/${owner}/${repo}/pulls?state=closed&head=${owner}:${encodeURIComponent(branch)}&per_page=10`)
-  return Array.isArray(res.json) ? res.json[0] || null : null
+  const list = Array.isArray(res.json) ? res.json.filter((pr) => !pr.merged_at) : []
+  return list[0] || null
 }
 
 /** Если на ветке уже был закрытый PR — не пересоздаём молча (правило комментариев). */
@@ -218,9 +221,7 @@ async function waitChecks(sha) {
       ? `${runs.length - pending.length}/${runs.length} проверок готово`
       : 'проверок пока нет'
     if (line !== last) { console.log('   ' + line); last = line }
-    if (!runs.length) {
-      // CI ещё не успел зарегистрировать проверки — ждём.
-    } else if (!pending.length) {
+    if (runs.length && !pending.length) {
       if (bad.length) {
         console.error('проверки красные: ' + bad.map((run) => run.name + ' (' + run.conclusion + ')').join(', '))
         return 1
