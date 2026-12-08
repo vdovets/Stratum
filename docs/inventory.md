@@ -138,6 +138,7 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | `btc-db-dump.timer` | ежедневно 03:10 | `pg_dump -Fc` базы BTC |
 | `geoip-update.timer` | 1-го числа месяца | GeoIP DB-IP для `counter`, затем его перезапуск |
 | `stratum-antivirus-reminder.timer` | ежедневно 09:00 CET (10:00 МСК) | пинг монитора Kuma id 20: отметка старше 7 дней → `DOWN` + алерт «пора проверить антивирус»; `docs/kuma-antivirus.md` |
+| `stratum-token-rotation.timer` | ежедневно 04:20 CET (05:20 МСК) | ротация токенов моста с окном; на любом исходе пинг push-монитора Kuma «Ротация токенов stratum» → Telegram «Алерты»; `docs/stratum-mcp-tokens.md`, `docs/kuma-rotation.md` |
 
 Ручной запуск GeoIP и проверка — `docs/runbook.md`.
 

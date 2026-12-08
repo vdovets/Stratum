@@ -130,8 +130,10 @@ systemctl list-timers stratum-token-rotation.timer --no-pager | head -3
 ## Границы
 
 - Ротация не трогает права клиента (`allow`) — они переносятся из текущей записи.
-- Уведомления о ротации пока нет: факт виден в `rotation.log`, `journalctl -u stratum-token-rotation`
-  и строкой `окно ротации` в `tokens.mjs list`. Push-монитор Kuma на ротацию — отдельная
-  строка в [backlog](backlog.md) (P3), чтобы не заводить новый объект в этом PR.
+- Уведомление есть: скрипт ротации на любом исходе пингует push-монитор Kuma «Ротация токенов
+  stratum» (`up` — `rotated-N`, `down` — `failed-rc-N`), алерт — в Telegram, тема «Алерты».
+  Монитор, секрет и порядок выката — [kuma-rotation.md](kuma-rotation.md). Журнал `rotation.log`
+  и `journalctl -u stratum-token-rotation` остаются подробным следом, `tokens.mjs list`
+  по-прежнему показывает открытое окно строкой `окно ротации`.
 - Автоматически ничего не отзывается: `confirm` — шаг человека. Так окно не может «закрыться
   само» с ещё не заменённым у клиента токеном.

@@ -7,7 +7,9 @@
 #      (окно ротации: в tokens.json появляется prev);
 #   3. плейнтекст пишет в secrets/<client>.token (600) — его забирают в коннектор/профиль,
 #      после замены окно закрывают `tokens.mjs confirm <client>`;
-#   4. отмечает дату ротации и пишет строку в data/rotation.log.
+#   4. отмечает дату ротации и пишет строку в data/rotation.log;
+#   5. пишет отметку в Kuma (монитор «Ротация токенов stratum»): up на успех, down на провал,
+#      чтобы поломка была видна без чтения журнала. Файла push-URL нет — только журнал.
 #
 # Почему через docker, а не напрямую: на хосте нет node, а образ node:24-alpine уже есть
 # (из него собран сам стек). Сеть контейнеру не нужна — только локальные файлы.
@@ -29,6 +31,10 @@ LOG="$DATA/rotation.log"
 DRY=0
 FORCE=""
 WANT_NEXT=0
+# Push-URL монитора Kuma «Ротация токенов stratum» (600 root). Файла нет — просто
+# нет уведомлений: ротация от этого не зависит.
+KUMA_PUSH_FILE=${KUMA_PUSH_FILE:-/etc/stratum/kuma-rotation-push}
+done_count=0
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -44,6 +50,25 @@ done
 mkdir -p "$DATA"
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" | tee -a "$LOG"; }
 
+# Отметка в Kuma на ЛЮБОМ исходе (как в stratum-backup.sh): монитор получает пинг
+# каждый запуск, значит его DOWN означает «таймер не работает или ротация падает»,
+# а не «владелец забыл посмотреть». Без флага curl не валит под trap.
+push_kuma() {
+  [ "$DRY" = 1 ] && return 0
+  [ -s "$KUMA_PUSH_FILE" ] || return 0
+  curl -fsS -m 15 "$(cat "$KUMA_PUSH_FILE")?status=$1&msg=$2" >/dev/null 2>&1 || true
+}
+
+finish() {
+  rc=$?
+  if [ "$rc" -eq 0 ]; then
+    push_kuma up "rotated-$done_count"
+  else
+    push_kuma down "failed-rc-$rc"
+  fi
+  exit "$rc"
+}
+trap finish EXIT
 if [ ! -f "$STATE" ]; then
   log "нет $STATE: сначала установка (scripts/install-stratum-token-rotation.sh --apply)"
   exit 1
@@ -104,7 +129,6 @@ if [ "$DRY" = 1 ]; then
   exit 0
 fi
 
-done_count=0
 failed=0
 for client in $DUE; do
   if out=$(in_node node /app/scripts/tokens.mjs rotate "$client" 2>&1); then
