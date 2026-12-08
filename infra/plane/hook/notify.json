@@ -3,5 +3,5 @@
   "thread": null,
   "planeUrl": "https://plane.offlinenet.io",
   "workspaceSlug": "stratum",
-  "note": "chat — группа Stratum (та же, что у docs/recon/notify.json). thread — id темы «Дела»: создать темой через Bot API (createForumTopic) и вписать сюда; без него сообщения уходят в General. planeUrl и workspaceSlug нужны для ссылок на задачи."
+  "note": "chat — группа Stratum (та же, что у docs/recon/notify.json). thread — id темы «Дела»: создать темой через Bot API (createForumTopic) и вписать сюда; без thread приёмник не отправляет ничего (чтобы не шуметь в общем чате) и пишет в лог «тема не выбрана». planeUrl и workspaceSlug нужны для ссылок на задачи."
 }

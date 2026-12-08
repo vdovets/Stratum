@@ -33,6 +33,8 @@ Plane не принимает `localhost`/`127.0.0.1`, но остальное �
 1. **Стек `plane`** → Environment: добавить `WEBHOOK_ALLOWED_HOSTS=plane-hook`,
    обновить стек (Update the stack). Без этого Plane ответит `webhook: private ip`.
 2. **Тема в Telegram** — «Дела»; её `thread_id` вписать в `notify.json` (`thread`).
+   Пока `thread` пуст, приёмник ничего не отправляет (только пишет в лог
+   «тема не выбрана») — так вебхуки не падают в общий чат.
 3. **Деплой службы:** `bash scripts/deploy-plane-hook.sh --no-stack`
    (кладёт `hook.js` и `notify.json` в `/opt/stacks/plane-hook/app`).
 4. **Секрет вебхука:** Plane → Workspace settings → Webhooks → создать вебхук,

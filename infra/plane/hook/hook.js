@@ -262,6 +262,8 @@ function isDuplicate(key) {
 
 async function telegramSend(text, attempt = 1) {
   if (!BOT_TOKEN || !CHAT) throw new Error('нет BOT_TOKEN или chat в настройке');
+  // Без темы не отправляем: иначе вебхуки падают в General и шумят в общий чат.
+  if (!THREAD) throw new Error('в notify.json не заполнен thread — тема не выбрана');
   const body = {
     chat_id: CHAT,
     text: text.slice(0, TEXT_LIMIT),
