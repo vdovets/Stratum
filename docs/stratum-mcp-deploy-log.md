@@ -59,3 +59,34 @@ host 15 и сертификат 17; данные и аудит в `/opt/stacks/s
 Откат: портал — `sudo cp -a /opt/stacks/portal/html.bak-20261208-203855/* /opt/stacks/portal/html/`;
 мост — предыдущая версия кода в том же дереве (`git revert` merge-коммитов #249/#250
 и перезапуск контейнера); таймер — `scripts/install-stratum-token-rotation.sh --remove`.
+
+### Дополнение 2026-12-09: монитор ротации в Kuma, портал 1.5.1
+
+Выложено по «да» владельца 2026-12-08 (сессия «Perplexity MCP 4 — хвосты моста»),
+после мержа PR #267 (рендер портала), #268 (push-монитор ротации), #269 (правило
+английских коммитов).
+
+1. **Монитор «Ротация токенов stratum»** — Kuma id 22, type `push`, интервал
+   93 600 с (26 ч), канал «Telegram · тема Алерты». Создан агентом через socket.io
+   после 6-значного кода 2FA владельца (код не покидал файл `/tmp/dsh-secrets/kuma-totp`,
+   удалён); push-URL положен в `/tmp/dsh-secrets/kuma-rotation-push` и ни разу не выведен.
+2. **Секрет и скрипт на хосте** — `bash scripts/install-stratum-token-rotation.sh --apply`
+   (из `main`): `/etc/stratum/kuma-rotation-push` (600 root:root) по stdin, локальный
+   временный файл удалён; `/usr/local/sbin/stratum-token-rotation` обновлён (в нём
+   `kuma_push`), `rotation.json` не тронут, таймер `enabled`, NEXT 2026-12-09 04:23 CET,
+   `--dry-run` — «ротировать нечего».
+3. **Проверка пинга** — ручной `status=up&msg=install-check` с хоста → HTTP 200
+   (на вымышленный токен Kuma отвечает 404, то есть 200 — принятая отметка монитора 22).
+   Первый пинг от самого таймера — ночной запуск 09.12.
+4. **Портал 1.5.1** — `bash scripts/deploy-tgbridge.sh --portal-only`: 35 страниц,
+   `v1.5.1`, коммит в подвале `c19c6f1`, бэкап статики `html.bak-20261208-212150`.
+   Проверено в `/opt/stacks/portal/html`: `mcp.html` 13 622 байта, три таблицы с
+   `<thead>/scope`, схема с `class="block lang-text"`; `sitemap.html` — `v1.5.1`,
+   строка `/mcp.html` на месте; `documents.html`/`backlog.html`/`sessions.html` знают
+   новый документ и записи сессии; `https://core.offlinenet.io/sitemap.html` → 401
+   (Access List, страница на месте).
+
+Откат: монитор — Kuma → Edit → Danger Zone → Delete (или Active: off); секрет —
+`sudo rm -f /etc/stratum/kuma-rotation-push`; скрипт и таймер —
+`scripts/install-stratum-token-rotation.sh --remove`; портал —
+`sudo cp -a /opt/stacks/portal/html.bak-20261208-212150/* /opt/stacks/portal/html/`.

@@ -96,7 +96,7 @@
 | Stub | `stratum.is` | заглушка основного домена |
 
 
-Uptime Kuma, 18 мониторов (2026-12-06), у всех есть владелец: NPM, Portainer,
+Uptime Kuma, 19 мониторов (2026-12-09), у всех есть владелец: NPM, Portainer,
 Kuma, Dozzle, SSH (порт 2222), DSH (ждёт 401), Beszel, Portal (ждёт 401), Logs,
 Stub `stratum.is`, SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
 Бэкап restic (push), BTC dashboard, BTC collector, Counter, Telegram-бот
