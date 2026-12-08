@@ -27,9 +27,9 @@ or make this repository public». Владелец вернул **public**; пр
   До этого PR вливались с красным `links` (#170, #183).
 - Head-ветка удаляется после мержа автоматически; дерево и локальную ветку
   убирает сессия.
-- PR открывает агент (`node scripts/gh-pr.mjs`), авто-мерж включается для
-  `docs/`, `chore/` и `journal/`; `feat/`, `fix/`, `infra/`, `.github/`, `AGENTS.md`
-  мержит владелец.
+- PR открывает агент (`node scripts/gh-pr.mjs`), авто-мерж включается по умолчанию
+  для всех веток, кроме «опасных» путей: `.github/`, `infra/`, `AGENTS.md`,
+  `scripts/deploy-*`, `secrets/` — их мержит владелец (решение 09.12).
 
 ## Настройки репозитория
 
@@ -153,8 +153,8 @@ Telegram — тема «GitHub» (конфиг `docs/github/notify.json`), а п
 
 ```sh
 git push -u origin <ветка>
-node scripts/gh-pr.mjs            # PR; для docs/chore/journal сразу включает авто-мерж
-node scripts/gh-pr.mjs --auto     # явно включить авто-мерж (feat/fix — по решению)
+node scripts/gh-pr.mjs            # PR; авто-мерж, если нет опасных путей
+node scripts/gh-pr.mjs --auto     # авто-мерж даже для опасных путей (осознанно)
 node scripts/gh-pr.mjs --no-auto  # оставить мерж владельцу
 ```
 
@@ -189,9 +189,8 @@ PR тогда открывает владелец.
 
 | Что | Кто мержит |
 |---|---|
-| `docs/`, `chore/`, `journal/` | авто-мерж после зелёного |
-| `feat/`, `fix/` | владелец (или `--auto` по его решению) |
-| `infra/`, `.github/`, `AGENTS.md`, `scripts/deploy-*` | всегда владелец |
+| `docs/`, `chore/`, `journal/`, `feat/`, `fix/` без опасных путей | авто-мерж после зелёного; «behind» догоняет `pr-update-all` |
+| `.github/`, `infra/`, `AGENTS.md`, `scripts/deploy-*`, `secrets/` | всегда владелец |
 
 ### Обсуждения PR не теряются
 

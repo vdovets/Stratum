@@ -9,12 +9,14 @@
  * Токен: <основное дерево>/secrets/gh-token (gitignored, 600). Значение никогда
  * не печатается. Если токена нет — печатается ссылка compare, PR открывает владелец.
  *
- * Никогда не мержит сам: squash-мерж `feat`/`fix` — только владелец; `docs`/`chore`/
- * `journal` получают авто-мерж после зелёных проверок.
+ * Никогда не мержит сам: авто-мерж только после зелёных проверок и «ветка впереди
+ * main». По умолчанию авто-мерж включается для всех веток, КРОМЕ «опасных»
+ * путей (`.github/`, `infra/`, `AGENTS.md`, `scripts/deploy-*`, `secrets/`) — их
+ * всегда мержит владелец. Явные `--auto` / `--no-auto` переопределяют.
  *
  * Использование:
- *   node scripts/gh-pr.mjs                 # docs/chore/journal — сразу авто-мерж
- *   node scripts/gh-pr.mjs --auto          # авто-мерж для feat/fix тоже
+ *   node scripts/gh-pr.mjs                 # авто-мерж, если нет опасных путей
+ *   node scripts/gh-pr.mjs --auto          # авто-мерж даже для опасных путей
  *   node scripts/gh-pr.mjs --no-auto       # оставить мерж владельцу
  *   node scripts/gh-pr.mjs --draft         # черновик
  *   node scripts/gh-pr.mjs --title "feat: ..." --body "..."
@@ -28,6 +30,8 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { shouldAutoMerge } from './lib/gh-policy.mjs'
 
 const argv = process.argv.slice(2)
 const has = (flag) => argv.includes(flag)
@@ -52,6 +56,17 @@ try {
 }
 const mainTree = dirname(common)
 const branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+
+// Опасные пути и решение об авто-мерже — в lib/gh-policy.mjs (тесты там же).
+
+function changedFiles() {
+  for (const base of ['origin/main', 'main']) {
+    try {
+      return git('diff', '--name-only', `${base}...HEAD`).split('\n').filter(Boolean)
+    } catch { /* нет такой базы — пробуем следующую */ }
+  }
+  return null
+}
 
 if (branch === 'main') fail('ветка main: PR делается из feat|fix|chore|docs/…')
 
@@ -134,9 +149,14 @@ async function guardClosedPr() {
 }
 
 async function enableAutoMerge(pr) {
-  const auto = !has('--no-auto') && (has('--auto') || /^(docs|chore|journal)\//.test(branch))
-  if (!auto) {
-    console.log('авто-мерж не включал: мерж за владельцем (--auto, если решено иначе)')
+  const decision = shouldAutoMerge({
+    explicitAuto: has('--auto'),
+    noAuto: has('--no-auto'),
+    files: has('--auto') || has('--no-auto') ? [] : changedFiles(),
+  })
+  if (!decision.auto) {
+    console.log('авто-мерж не включал: ' + decision.reason +
+      ' — мерж за владельцем (--auto, если решено иначе)')
     return
   }
   const query = 'mutation($id:ID!,$m:PullRequestMergeMethod!){' +
@@ -326,5 +346,7 @@ async function createFlow() {
   return 0
 }
 
-const code = has('--update') ? await updateFlow() : await createFlow()
-process.exit(code)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const code = has('--update') ? await updateFlow() : await createFlow()
+  process.exit(code)
+}
