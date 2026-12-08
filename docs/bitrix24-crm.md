@@ -23,8 +23,8 @@
    увеличивает подписка. Задачу он не берёт и статус не двигает — исполнителем
    остаюсь я, снаружи, через MCP/REST.
 4. **Если не Битрикс — мой кандидат Vikunja** (0 ₽/мес, наш сервер): проекты,
-   задачи, доска/Гант/таблица, бот-пользователь для меня, официальное мобильное
-   приложение и PWA; чат — только комментарии к задаче.
+   задачи, доска/Гант/таблица, бот-пользователь для меня, мобильное приложение и PWA;
+   чат — только комментарии к задаче.
 5. **Сильный второй кандидат — Plane CE**: бесплатный self-hosted, официальный
    MCP-сервер (30 инструментов, работает как вошедший пользователь), доски,
    циклы, модули, wiki, мобильные приложения iOS/Android, PWA. Тоже без CRM и
@@ -203,7 +203,7 @@
 | **Planka** | 0 ₽ | 4/5 | 2 | REST + вебхуки | PWA | source-available, для себя бесплатно |
 
 Источники: [Vikunja](https://vikunja.io/) (+ [API](https://vikunja.io/docs/api-documentation),
-[bot users](https://vikunja.io/docs/bot-users), [официальное мобильное приложение](https://community.vikunja.io/t/viku-a-focused-ios-client-for-vikunja/5101));
+[bot users](https://vikunja.io/docs/bot-users), [мобильное приложение и PWA](https://selfhostingsh.hashnode.dev/vikunja-vs-planka-self-hosted-task-management));
 [Plane MCP](https://developers.plane.so/dev-tools/mcp-server),
 [plane-mcp-server](https://github.com/makeplane/plane-mcp-server),
 [мобильные приложения Plane](https://docs.plane.so/devices/mobile);
@@ -252,7 +252,7 @@
 **Vikunja** — если приоритет «наше, бесплатно, агент-исполнитель»:
 
 - bot users + вебхуки + API — «исполнитель-агент» предусмотрен;
-- список/канбан/Гант/таблица, официальное мобильное приложение и PWA;
+- список/канбан/Гант/таблица, мобильное приложение и PWA;
 - AGPLv3, стек в Portainer, данные на stratum, 0 ₽/мес;
 - Telegram — наш мост; чат задачи = комментарии (живой чат — в Telegram).
 
