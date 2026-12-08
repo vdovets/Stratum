@@ -11,8 +11,12 @@
 Запуск: python3 docs/portal/test_portal.py [каталог сборки]
 Без аргумента проверяется docs/portal/html (то, что лежит рядом с build.py).
 """
+import html
+import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -135,6 +139,32 @@ def main(out=None):
         text = open(mon, encoding='utf-8').read()
         if 'снимок' not in text:
             errors.append('monitoring.html: нет блока снимка Kuma')
+
+    # Сессии и претензии: сессии страница берёт из active.md (он актуален в любой
+    # сборке), числа — из снимка docs/portal/claims.json (на хосте нет node).
+    # Проверяем, что строки сессий попали в HTML, а снимок не разошёлся с версиями.
+    claims = os.path.join(out, 'claims.html')
+    snapshot = os.path.join(build.REPO, 'docs', 'portal', 'claims.json')
+    if os.path.exists(claims):
+        text = open(claims, encoding='utf-8').read()
+        if 'претендуют' not in text:
+            errors.append('claims.html: нет вводного блока о претензиях')
+        if 'свободна' not in text and 'снимок чисел не найден' not in text:
+            errors.append('claims.html: нет ни таблицы версий, ни честной пометки')
+        for cells in build.active_sessions():
+            if html.escape(cells[0]) not in text:
+                errors.append('claims.html: нет строки сессии — ' + cells[0])
+        if not os.path.exists(snapshot):
+            errors.append('docs/portal/claims.json: нет снимка — node scripts/portal-claims.mjs')
+        elif shutil.which('node'):
+            result = subprocess.run(
+                ['node', os.path.join(build.REPO, 'scripts', 'portal-claims.mjs'), '--check'],
+                capture_output=True, text=True)
+            if result.returncode != 0:
+                errors.append('claims.json расходится с версиями — пересоберите: '
+                              + (result.stderr or result.stdout).strip()[:200])
+    else:
+        errors.append('нет claims.html')
     if errors:
         for message in errors:
             print('ОШИБКА:', message)

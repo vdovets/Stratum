@@ -45,10 +45,11 @@ BACKUP_CHECKS = os.path.join(REPO, 'docs', 'backup-checks.md')
 PARALLEL = os.path.join(REPO, 'docs', 'parallel-sessions.md')
 SESSION_ARCHIVE = os.path.join(REPO, 'docs', 'session-archive.md')
 SESSIONS_DIR = os.path.join(REPO, 'docs', 'sessions')
+CLAIMS_JSON = os.path.join(REPO, 'docs', 'portal', 'claims.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.5.1'
+VERSION = '1.6.0'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -123,6 +124,7 @@ PAGES = [
     ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-06'),
     ('backlog.html', 'бэклог', 'Проект', 'docs/backlog.md', '2026-12-06'),
     ('sessions.html', 'сессии', 'Проект', 'docs/sessions/', '2026-12-06'),
+    ('claims.html', 'сессии и претензии', 'Проект', 'docs/portal/claims.json', '2026-12-08'),
     ('repositories.html', 'репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
     ('payments.html', 'оплаты', 'Проект', 'docs/payments.json', '2026-12-03'),
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
@@ -778,24 +780,37 @@ def page_backup(tables):
     return shell('Бэкапы', 'restic · офсайт · проверки', body, 'backup.html')
 
 
-def page_sessions():
-    active = []
+def active_sessions():
+    """Строки «Сейчас в работе» из docs/sessions/active.md (он генерируется из шапок)."""
+    rows = []
     try:
         text = open(os.path.join(SESSIONS_DIR, 'active.md'), encoding='utf-8').read()
     except OSError:
-        text = ''
+        return rows
     for line in text.splitlines():
         line = line.strip()
         if not line.startswith('|') or set(line) <= set('|-: '):
             continue
         cells = [c.strip() for c in line.strip('|').split('|')]
-        if cells and cells[0] not in ('Тема',):
-            active.append(cells)
-    active_rows = ''.join(
+        if cells and cells[0] not in ('Тема',) and len(cells) > 4:
+            rows.append(cells)
+    return rows
+
+
+def sessions_rows(rows):
+    """Шестиколоночная таблица сессий — одна для /sessions.html и /claims.html."""
+    if not rows:
+        return ('<tr><td colspan=6 class=d>активных сессий нет — '
+                'все строки сняты как «влито»</td></tr>')
+    return ''.join(
         f'<tr><td>{html.escape(c[0])}</td><td class=d><code>{html.escape(c[1].strip("`"))}</code></td>'
         f'<td class=d>{html.escape(c[2].strip("`"))}</td><td class=d>{html.escape(c[3])}</td>'
         f'<td class=d>{html.escape(c[4])}</td><td class=d>{html.escape(c[5]) if len(c) > 5 else ""}</td></tr>'
-        for c in active if len(c) > 4)
+        for c in rows)
+
+
+def page_sessions():
+    active_rows = sessions_rows(active_sessions())
     files = []
     try:
         for name in sorted(os.listdir(SESSIONS_DIR), reverse=True):
@@ -829,6 +844,72 @@ def page_sessions():
 <h2>Журнал сессий</h2>
 <table><tr><th>дата</th><th>тема</th><th>файл</th></tr>{file_rows}</table>"""
     return shell('Сессии', 'параллельная работа · активные · журнал', body, 'sessions.html')
+
+
+def _owner(value):
+    return html.escape(str(value or '').replace('`', ''))
+
+
+def page_claims():
+    """Сессии и претензии из снимка docs/portal/claims.json (его делает node-скрипт)."""
+    try:
+        data = json.loads(open(CLAIMS_JSON, encoding='utf-8').read())
+    except Exception:
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+
+    session_rows = sessions_rows(active_sessions())
+
+    version_rows = ''
+    for item in (data.get('versions') or []):
+        near = ' · '.join(
+            f'{html.escape(str(x.get("version") or ""))} — {_owner(x.get("owner"))}'
+            for x in (item.get('near') or [])) or 'никто'
+        version_rows += (
+            f'<tr><td><code>{html.escape(str(item.get("project") or ""))}</code></td>'
+            f'<td class=d>{html.escape(str(item.get("base") or "—"))}</td>'
+            f'<td class=d>{near}</td>'
+            f'<td class=d><b>{html.escape(str(item.get("next") or "—"))}</b></td></tr>')
+
+    ids = data.get('testIds') or {}
+    ids_near = ' · '.join(
+        f'T-{html.escape(str(x.get("max") or ""))} — {_owner(x.get("owner"))}'
+        for x in (ids.get('near') or [])) or 'никто'
+
+    if version_rows:
+        versions_html = ('<table><tr><th>проект</th><th>в main</th><th>заняли другие</th>'
+                         '<th>свободна</th></tr>' + version_rows + '</table>')
+    else:
+        versions_html = ('<p class=meta>снимок чисел не найден — проверьте '
+                         '<code>docs/portal/claims.json</code></p>')
+
+    if ids.get('range'):
+        ids_html = ('<table><tr><th>занято до</th><th>свободно</th><th>рядом</th></tr>'
+                    f'<tr><td class=d>T-{html.escape(str(ids.get("max") or "—"))}</td>'
+                    f'<td class=d><b>{html.escape(str(ids.get("range")))}</b></td>'
+                    f'<td class=d>{ids_near}</td></tr></table>')
+    else:
+        ids_html = ('<p class=meta>снимок T-ID не найден — проверьте '
+                    '<code>docs/portal/claims.json</code></p>')
+
+    stamp = str(data.get('generatedAt') or '')
+    stamp = (stamp.replace('T', ' ')[:16] + ' UTC') if stamp else 'снимок не найден'
+    base = html.escape(str(data.get('base') or '—'))
+
+    body = f"""<p class=lead>Кто что занял на момент снимка: активные сессии и числа, на которые
+они претендуют. Это снимок, а не живой запрос: его готовит
+<code>node scripts/portal-claims.mjs</code> теми же расчётами, что <code>claim.mjs</code> и
+<code>sessions-index.mjs</code>, и CI сверяет сессии через <code>--check</code>. История активных
+сессий — <a href="sessions.html">страница «Сессии»</a>.</p>
+<p class=meta>{stamp} · база <code>{base}</code> · источник: <code>docs/portal/claims.json</code></p>
+<h2>Версии</h2>{versions_html}
+<h2>T-ID</h2>{ids_html}
+<h2>Сессии</h2>
+<table><tr><th>тема</th><th>ветка</th><th>дерево</th><th>PR</th><th>статус</th><th>обновлено</th></tr>{session_rows}</table>
+<p class=meta>Обновить снимок: <code>node scripts/portal-claims.mjs</code>;
+правки страницы руками не нужны. Правила чисел — <code>docs/branch-guard.md</code>.</p>"""
+    return shell('Сессии и претензии', 'кто что занял · версии · T-ID', body, 'claims.html')
 
 
 def page_documents():
@@ -1126,6 +1207,7 @@ def main():
     open(os.path.join(OUT, 'recipes.html'), 'w', encoding='utf-8').write(page_recipes())
     open(os.path.join(OUT, 'backlog.html'), 'w', encoding='utf-8').write(page_backlog())
     open(os.path.join(OUT, 'sessions.html'), 'w', encoding='utf-8').write(page_sessions())
+    open(os.path.join(OUT, 'claims.html'), 'w', encoding='utf-8').write(page_claims())
     open(os.path.join(OUT, 'documents.html'), 'w', encoding='utf-8').write(page_documents())
     open(os.path.join(OUT, 'security.html'), 'w', encoding='utf-8').write(page_security())
     open(os.path.join(OUT, 'polygon.html'), 'w', encoding='utf-8').write(page_polygon())

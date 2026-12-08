@@ -97,6 +97,7 @@
 | `/backup.html` | бэкапы: расписание таймеров и регламент проверок (из `docs/inventory.md` и `docs/backup-checks.md`) |
 | `/backlog.html` | бэклог: что ждёт владельца и что в работе (из `docs/backlog.md`) |
 | `/sessions.html` | параллельные сессии: активные, правила, журнал сессий (из `docs/sessions/`) |
+| `/claims.html` | сессии и претензии: кто в работе (из `docs/sessions/active.md`), занятые версии и T-ID (снимок `docs/portal/claims.json`, делает `node scripts/portal-claims.mjs`) |
 | `/crypto.html` | BTC-проект: что работает, документы, что дальше (из `docs/portal/crypto.md`) |
 | `/journal.html` | журнал `offlinenet.tech`: страницы, сборка, деплой (из `docs/portal/journal.md`) |
 | `/sitemap.html` | карта портала: страницы, источники, свежесть, версия |
