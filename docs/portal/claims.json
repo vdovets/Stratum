@@ -1,8 +1,16 @@
 {
-  "generatedAt": "2026-12-08T21:17:05.320Z",
+  "generatedAt": "2026-12-08T21:20:01.545Z",
   "base": "origin/main",
   "branch": "feat/parallel-sessions-4",
   "sessions": [
+    {
+      "topic": "Perplexity MCP 4 — хвосты моста",
+      "branch": "fix/mcp4-render-1, feat/mcp4-kuma-2, docs/mcp4-commits-3",
+      "worktree": ".agents/worktrees/mcp4-render-1, .agents/worktrees/mcp4-kuma-2, .agents/worktrees/mcp4-commits-3",
+      "pr": "#—",
+      "status": "в работе",
+      "date": "2026-12-08"
+    },
     {
       "topic": "Параллельные сессии 3 — претензии, мерж, уборка",
       "branch": "feat/parallel-sessions-3",
@@ -71,28 +79,23 @@
       },
       {
         "max": 202,
-        "owner": "ветка `chore/ps4-gh10`",
-        "ref": "chore/ps4-gh10"
-      },
-      {
-        "max": 202,
         "owner": "ветка `docs/mcp4-commits-3`",
         "ref": "docs/mcp4-commits-3"
       },
       {
         "max": 202,
-        "owner": "ветка `docs/ps4-history`",
-        "ref": "docs/ps4-history"
-      },
-      {
-        "max": 202,
-        "owner": "ветка `docs/ps4-metrics`",
-        "ref": "docs/ps4-metrics"
-      },
-      {
-        "max": 202,
         "owner": "ветка `feat/mcp4-kuma-2`",
         "ref": "feat/mcp4-kuma-2"
+      },
+      {
+        "max": 202,
+        "owner": "ветка `fix/mcp4-render-1`",
+        "ref": "fix/mcp4-render-1"
+      },
+      {
+        "max": 202,
+        "owner": "ветка `journal/2026-12-09-00`",
+        "ref": "journal/2026-12-09-00"
       }
     ]
   }
