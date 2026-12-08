@@ -21,6 +21,7 @@
     { "id": "R-17", "rule": "портал собирается: меню/карта/версия, без JS", "doc": "docs/portal/README.md", "check": "docs/portal/test_portal.py", "kind": "script" },
     { "id": "R-18", "rule": "авто-мерж не включается для опасных путей", "doc": "docs/github-rules.md", "check": "scripts/gh-policy.test.mjs", "kind": "test" },
     { "id": "R-19", "rule": "отставшие PR догоняются через update-branch, без мержа", "doc": "docs/github-rules.md", "check": "scripts/pr-update-all.mjs", "kind": "script" },
-    { "id": "R-20", "rule": "треды PR не теряются: та же ветка, тот же PR", "doc": "docs/parallel-sessions.md", "check": null, "kind": "manual", "status": "manual" }
+    { "id": "R-20", "rule": "треды PR не теряются: та же ветка, тот же PR", "doc": "docs/parallel-sessions.md", "check": null, "kind": "manual", "status": "manual" },
+    { "id": "R-21", "rule": "behind > 1 ч и PR без движения > 24 ч видны отдельным предупреждением", "doc": "docs/github-rules.md", "check": "GH-11", "kind": "gh" }
   ]
 }

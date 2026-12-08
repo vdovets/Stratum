@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REGISTRY = join(ROOT, 'docs', 'rules', 'registry.json')
 const GITHUB_DOC = join(ROOT, 'docs', 'github-rules.md')
-const GH_IDS = Array.from({ length: 10 }, (_, i) => 'GH-' + String(i + 1).padStart(2, '0'))
+const GH_IDS = Array.from({ length: 11 }, (_, i) => 'GH-' + String(i + 1).padStart(2, '0'))
 const KINDS = new Set(['gh', 'script', 'test', 'manual'])
 
 /**
