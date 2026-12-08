@@ -85,13 +85,27 @@ STYLE = """
     .tags-page .tw-stamp { margin-left:0; flex-basis:100%; }
     .tags-page .tw-row { grid-template-columns:1fr; }
   }
-  @media (prefers-color-scheme:dark) {
-    .tags-page { --tw-line:#3a3f47; --tw-soft:#22262c; --tw-chip:#242a31; --tw-ink:#e6e3da; color-scheme:dark; }
-    .tags-page .tw-bar, .tags-page .tw-cloud, .tags-page .tw-bar input[type=search],
-    .tags-page .tw-bar select, .tags-page .chip { background:#1b1f25; color:#e6e3da; }
-    .tags-page .tw-bar button { background:#8fb0d4; border-color:#8fb0d4; color:#14171b; }
-    .tags-page .tw-noscript { background:#2a1a1a; color:#f0c0c0; border-color:#a33; }
-  }
+  /* Тёмная тема — весь экран, включая каркас портала: класс ставит JS (по ОС
+     или кнопкой). Так тема проверяется одним кликом, без DevTools. */
+  html.tags-dark { color-scheme:dark; }
+  html.tags-dark body { background:#14181d; color:#e6e3da; }
+  html.tags-dark header, html.tags-dark footer { border-color:#3a3f47; }
+  html.tags-dark .sub, html.tags-dark footer, html.tags-dark .lead,
+  html.tags-dark .meta, html.tags-dark .navtitle, html.tags-dark .sidenav summary { color:#9aa3ad; }
+  html.tags-dark a { color:#8fb0d4; }
+  html.tags-dark .sidenav { border-color:#3a3f47; }
+  html.tags-dark .sidenav li.active a { color:#e6e3da; }
+  html.tags-dark td, html.tags-dark th, html.tags-dark .tw-bar,
+  html.tags-dark .tw-cloud, html.tags-dark .tw-row, html.tags-dark .tw-msg { border-color:#3a3f47; }
+  html.tags-dark code { background:#242a31; color:#e6e3da; }
+  html.tags-dark .tags-page { --tw-line:#3a3f47; --tw-soft:#22262c; --tw-chip:#242a31; --tw-ink:#e6e3da; }
+  html.tags-dark .tags-page .tw-bar, html.tags-dark .tags-page .tw-cloud,
+  html.tags-dark .tags-page .tw-bar input[type=search],
+  html.tags-dark .tags-page .tw-bar select, html.tags-dark .tags-page .chip { background:#1b1f25; color:#e6e3da; }
+  html.tags-dark .tags-page .tw-bar button { background:#8fb0d4; border-color:#8fb0d4; color:#14171b; }
+  html.tags-dark .tags-page .tw-noscript { background:#2a1a1a; color:#f0c0c0; border-color:#a33; }
+  html.tags-dark .tags-page .chip[aria-pressed=true] { background:#8fb0d4; border-color:#8fb0d4; color:#14171b; }
+  html.tags-dark .tags-page .tw-soft { background:#1b1f25; }
 </style>
 """
 
@@ -110,6 +124,7 @@ SCRIPT = """
   var cloud = document.getElementById('tw-cloud');
   var main = document.getElementById('tw-main');
   var refreshBtn = document.getElementById('tw-refresh');
+  var themeBtn = document.getElementById('tw-theme');
   var data = null;
   var selected = '';
   var loadedAt = 0;
@@ -251,7 +266,7 @@ SCRIPT = """
     var line = el('div', 'tw-tagline');
     line.textContent = '🏷 ' + tagText + ' · ' + list.length + ' ' + plural(list.length, 'тема', 'темы', 'тем')
       + ' · ' + msgs.length + ' ' + plural(msgs.length, 'сообщение', 'сообщения', 'сообщений')
-      + (data.totals ? ' · всего в магазине: ' + data.totals.manual + ' ручных меток, ' + data.totals.messages + ' сообщений' : '');
+      + (data.totals ? ' · всего в магазине: ' + data.totals.manual + ' ' + plural(data.totals.manual, 'ручная метка', 'ручных метки', 'ручных меток') + ', ' + data.totals.messages + ' ' + plural(data.totals.messages, 'сообщение', 'сообщения', 'сообщений') : '');
     main.appendChild(line);
 
     if (!list.length && type !== 'messages') {
@@ -363,6 +378,24 @@ SCRIPT = """
       });
   }
 
+  // Тема: сохранённый выбор → иначе системная. Класс на <html> красит весь экран.
+  function applyTheme(mode) {
+    var dark = mode === 'dark';
+    document.documentElement.classList.toggle('tags-dark', dark);
+    themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    themeBtn.textContent = dark ? 'светлее' : 'темнее';
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('tags-theme'); } catch (e) { saved = null; }
+  var systemDark = false;
+  try { systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { systemDark = false; }
+  applyTheme(saved || (systemDark ? 'dark' : 'light'));
+  themeBtn.addEventListener('click', function () {
+    var dark = document.documentElement.classList.contains('tags-dark');
+    try { localStorage.setItem('tags-theme', dark ? 'light' : 'dark'); } catch (e) { /* без памяти */ }
+    applyTheme(dark ? 'light' : 'dark');
+  });
+
   q.addEventListener('input', render);
   areaSel.addEventListener('change', render);
   statusSel.addEventListener('change', render);
@@ -391,6 +424,7 @@ BODY = """
     <label for="tw-type">тип</label>
     <select id="tw-type"><option value="">всё</option><option value="topics">темы</option><option value="messages">сообщения</option></select>
     <button id="tw-refresh" type="button">Обновить</button>
+    <button id="tw-theme" type="button" aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема">темнее</button>
     <span id="tw-stamp" class="tw-stamp" role="status" aria-live="polite">загрузка…</span>
   </div>
   <div class="tw-grid">
