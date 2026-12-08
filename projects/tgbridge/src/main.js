@@ -66,6 +66,10 @@ const NO_START = process.env.BRIDGE_NO_START === '1';
 const moved = bindingModel.migrate();
 if (moved) console.log('bindings: миграция со старых threads, записей:', moved);
 
+// Чаты из GROUPS допускаются до старта поллера (один разбор — в groups.js).
+const groupChats = groups.applyGroupsToAllowed();
+if (groupChats) console.log('groups: допущено чатов —', groupChats);
+
 // Проекция групп (GROUPS): источник истины — конфиг, state нужен отладке и порталу.
 const groupRows = groups.syncGroupsState();
 if (groupRows) console.log('groups: в конфиге', groups.GROUPS.length, 'групп(ы), записей в state —', groupRows);

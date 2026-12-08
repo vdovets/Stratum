@@ -5,7 +5,7 @@
  * @uses commands, tasks, approvals, ops, media, sessions, telegram, roles, store, bindings, watchers, transport-api
  * @invariants Чужой user id не получает ничего; ответ на вопрос не превращается в новую задачу.
  */
-const { handleCommand, openSessionById, showTopics, topicsViewFor, topicsRecords, allTopicsRecords } = require('./commands');
+const { handleCommand, openSessionById, showTopics, topicsViewFor, topicsRecords, visibleTopicsRecords } = require('./commands');
 const { schedule, stopTurn } = require('./tasks');
 const { send, sendWith, tg, openFile } = require('./lib/telegram');
 const { state, save } = require('./store');
@@ -118,7 +118,7 @@ async function handleTopicsCallback(cb, chatId, threadId, role) {
     return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Ссылка недоступна — откройте группу в Telegram' });
   }
   if (parsed.kind === 'page') return tg('answerCallbackQuery', { callback_query_id: cb.id });
-  const view = topicsViewFor(allTopicsRecords(), parsed, chatId);
+  const view = topicsViewFor(visibleTopicsRecords(chatId, roleOf(cb.from && cb.from.id) || 'viewer'), parsed, chatId);
   if (view.kind === 'stale') return stale();
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
   // Каталог живёт одним сообщением: сначала закреплённое меню General, иначе то,

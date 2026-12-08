@@ -99,6 +99,7 @@ test('T-214: без GROUPS поведение прежнее — одна осн
 });
 
 test('T-214: чат из GROUPS допущен, даже если его нет в ALLOWED_CHATS', () => {
+  groups.applyGroupsToAllowed();
   assert.ok(ALLOWED.includes(CRYPTO), 'чат группы проходит проверку ALLOWED');
   assert.ok(ALLOWED.includes(MAIN));
 });
@@ -197,4 +198,17 @@ test('T-219: существующие темы не переносятся и н
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'features', 'sessions.js'), 'utf8');
   assert.ok(!/deleteForumTopic|editForumTopic|closeForumTopic/.test(src),
     'маршрутизация групп не трогает чужие темы');
+});
+
+test('T-218: viewer видит темы только своего чата, владелец — всех групп', () => {
+  state.bindings = {
+    [`${MAIN}:5`]: { sessionId: 's-main', title: 'Портал', status: 'active', area: WORK, tags: [] },
+    [`${CRYPTO}:6`]: { sessionId: 's-crypto', title: 'Смета', status: 'active', area: CRYPTO_AREA, tags: [] },
+  };
+  const { visibleTopicsRecords } = require('../src/commands');
+  const viewer = visibleTopicsRecords(Number(MAIN), 'viewer');
+  assert.equal(viewer.length, 1, 'viewer не видит чужую группу');
+  assert.equal(viewer[0].chatId, Number(MAIN));
+  const owner = visibleTopicsRecords(Number(MAIN), 'owner');
+  assert.equal(owner.length, 2, 'владелец видит каталог всех групп');
 });

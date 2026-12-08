@@ -80,16 +80,10 @@ const PORTAINER_TOKEN_FILE = '/run/secrets-deepseek/portainer-token';
 const API_TURN_TIMEOUT_MS = Number(process.env.API_TURN_TIMEOUT_MS || cfgBridge.API_TURN_TIMEOUT_MS || 30 * 60 * 1000);
 const STT_URL = process.env.STT_URL || cfgBridge.STT_URL || 'http://stt:9000';
 const GROUP_ID = ALLOWED.find(id => id.startsWith('-')) || '';
-// Группы по областям (задание 4 плана тем/тегов): "crypto=-100123:/workspace/projects/crypto".
-// Сырьё парсится в features/groups.js; здесь — только допуск чатов: сообщения из
-// новой группы не должны отбрасываться проверкой ALLOWED до загрузки модулей.
+// Группы по областям (задание 4): "crypto=-100123:/workspace/projects/crypto".
+// Здесь только сырьё; разбор и допуск чатов — features/groups.js (один источник,
+// чтобы невалидная запись не попадала в ALLOWED).
 const GROUPS_RAW = String(process.env.GROUPS || cfgBridge.GROUPS || '');
-for (const chunk of GROUPS_RAW.split(';')) {
-  const eq = chunk.indexOf('=');
-  if (eq < 0) continue;
-  const chat = chunk.slice(eq + 1).trim().split(':')[0].trim();
-  if (/^-\d{5,}$/.test(chat) && !ALLOWED.includes(chat)) ALLOWED.push(chat);
-}
 
 const PORTAINER = 'https://infra.offlinenet.io';
 const PT_ENDPOINT = '3';

@@ -169,6 +169,16 @@ function allTopicsRecords() {
   }));
 }
 
+/**
+ * Что человек вправе видеть в каталоге (T-209): владелец — темы всех групп,
+ * viewer — только своего чата. Права на запись это не расширяет.
+ * @param {number} chatId
+ * @param {'owner'|'viewer'} role
+ */
+function visibleTopicsRecords(chatId, role) {
+  return role === 'owner' ? allTopicsRecords() : topicsRecords(chatId);
+}
+
 /** Экран каталога по разобранному аргументу или callback — один рендер для команды и кнопок. */
 function topicsViewFor(recs, parsed, chatId) {
   if (parsed.kind === 'menu' || parsed.kind === 'refresh') return topicsIndex.menuView(recs, { chatId });
@@ -382,8 +392,8 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
   if (cmd === '/menu') return sendWith(chatId, threadId, '📚 Выберите раздел:', menuKeyboard());
   if (cmd === '/topics') {
     // Каталог тем — только чтение: state не меняется, темы не закрываются и не создаются.
-    // Каталог показывает темы всех групп: одна кнопка на тему (T-216).
-    const recs = allTopicsRecords();
+    // Владельцу — темы всех групп (T-216), viewer — только своего чата (T-209).
+    const recs = visibleTopicsRecords(chatId, role);
     const parsed = topicsIndex.parseArg(arg);
     const view = parsed.kind === 'projects' ? topicsIndex.areasView(recs) : topicsViewFor(recs, parsed, chatId);
     return answerTopics(chatId, threadId, view, { role });
@@ -546,7 +556,10 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     for (const b of bindingModel.list()) {
       if (!b.sessionId) continue;
       const where = b.threadId ? `#${b.threadId}` : 'General';
-      const suffix = b.status === 'active' ? where : `${where}, ${bindingModel.STATUS_LABEL[b.status] || b.status}`;
+      // Метка группы: по /sessions видно, в какой группе тема (T-216).
+      const group = groupLabelOfChat(b.chatId);
+      const place = group && group !== 'основная' ? `${where} [${group}]` : where;
+      const suffix = b.status === 'active' ? place : `${place}, ${bindingModel.STATUS_LABEL[b.status] || b.status}`;
       topics.set(b.sessionId, suffix);
     }
     const all = allSessions();
@@ -980,5 +993,5 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
 
 module.exports = {
   handleCommand, handleTagCommand, resolveSession, bindSessionToTopic, openSessionById, sessionView,
-  showTopics, topicsViewFor, topicsRecords, allTopicsRecords,
+  showTopics, topicsViewFor, topicsRecords, allTopicsRecords, visibleTopicsRecords,
 };

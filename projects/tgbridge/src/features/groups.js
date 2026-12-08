@@ -11,7 +11,7 @@
  */
 'use strict';
 const path = require('node:path');
-const { WORKDIR, GROUP_ID, GROUPS_RAW } = require('../config');
+const { ALLOWED, WORKDIR, GROUP_ID, GROUPS_RAW } = require('../config');
 const { state, save } = require('../store');
 const { areaMatches } = require('../lib/areas');
 
@@ -120,9 +120,18 @@ function groupLabelOfChat(chatId) {
   return '';
 }
 
-/** Групповой чат — отрицательный id; личка группой не считается. */
-function isGroupChat(chatId) {
-  return Number(chatId) < 0;
+/**
+ * Допустить чаты групп к работе: сообщения из GROUPS проходят проверку ALLOWED.
+ * Валидирует тот же parseGroups — невалидная запись не превращается в «чат без имени».
+ * @returns {number} сколько чатов добавлено
+ */
+function applyGroupsToAllowed() {
+  let added = 0;
+  for (const group of GROUPS) {
+    const id = String(group.chatId);
+    if (!ALLOWED.includes(id)) { ALLOWED.push(id); added += 1; }
+  }
+  return added;
 }
 
 /**
@@ -178,5 +187,5 @@ function syncGroupsState() {
 
 module.exports = {
   parseGroups, GROUPS, MAIN_LABEL, primaryChatId, primaryGroup, groupForArea, groupOfChat,
-  groupLabelOfChat, isGroupChat, groupsLine, syncGroupsState,
+  groupLabelOfChat, groupsLine, syncGroupsState, applyGroupsToAllowed,
 };
