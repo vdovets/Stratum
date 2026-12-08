@@ -13,6 +13,7 @@ import code_page
 import map_page
 import md
 import journal_tests
+import loop_page
 import control_page
 import plugins_page
 import tags_page
@@ -53,7 +54,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.8.0'
+VERSION = '1.9.0'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -130,6 +131,7 @@ PAGES = [
     ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-06'),
     ('backlog.html', 'бэклог', 'Проект', 'docs/backlog.md', '2026-12-06'),
     ('improvements.html', 'улучшения', 'Проект', 'docs/improvements.json', '2026-12-09'),
+    ('portal-loop.html', 'портал-цикл', 'Проект', 'docs/recon/loop/state.json', '2026-12-09'),
     ('sessions.html', 'сессии', 'Проект', 'docs/sessions/', '2026-12-06'),
     ('claims.html', 'сессии и претензии', 'Проект', 'docs/portal/claims.json', '2026-12-08'),
     ('repositories.html', 'репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
@@ -1398,6 +1400,8 @@ def main():
     open(os.path.join(OUT, 'claims.html'), 'w', encoding='utf-8').write(page_claims())
     open(os.path.join(OUT, 'github.html'), 'w', encoding='utf-8').write(page_github())
     open(os.path.join(OUT, 'improvements.html'), 'w', encoding='utf-8').write(page_improvements())
+    open(os.path.join(OUT, 'portal-loop.html'), 'w', encoding='utf-8').write(
+        loop_page.page(shell, meta, REPO, IMPROVEMENTS_JSON, VERSION, len(PAGES)))
     open(os.path.join(OUT, 'documents.html'), 'w', encoding='utf-8').write(page_documents())
     open(os.path.join(OUT, 'security.html'), 'w', encoding='utf-8').write(page_security())
     open(os.path.join(OUT, 'polygon.html'), 'w', encoding='utf-8').write(page_polygon())
