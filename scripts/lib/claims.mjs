@@ -56,7 +56,28 @@ export function parseVersion(value) {
   const nums = core.split('.').map(Number)
   return { nums, prerelease: prerelease || '' }
 }
-
+/** Сравнение prerelease по semver: rc.9 < rc.10, alpha < alpha.1, числа — числом. */
+function comparePrerelease(a, b) {
+  const left = String(a).split('.')
+  const right = String(b).split('.')
+  for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
+    const x = left[i]
+    const y = right[i]
+    if (x === undefined) return -1
+    if (y === undefined) return 1
+    const nx = /^\d+$/.test(x)
+    const ny = /^\d+$/.test(y)
+    if (nx && ny) {
+      const delta = Number(x) - Number(y)
+      if (delta !== 0) return delta < 0 ? -1 : 1
+      continue
+    }
+    if (nx) return -1
+    if (ny) return 1
+    if (x !== y) return x < y ? -1 : 1
+  }
+  return 0
+}
 export function semverCompare(a, b) {
   const pa = parseVersion(a)
   const pb = parseVersion(b)
@@ -69,7 +90,7 @@ export function semverCompare(a, b) {
   if (pa.prerelease === pb.prerelease) return 0
   if (!pa.prerelease) return 1
   if (!pb.prerelease) return -1
-  return pa.prerelease < pb.prerelease ? -1 : 1
+  return comparePrerelease(pa.prerelease, pb.prerelease)
 }
 
 export function nextPatch(version) {

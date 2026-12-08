@@ -97,6 +97,11 @@ function findOpenPr() {
     .then((res) => (Array.isArray(res.json) ? res.json[0] || null : null))
 }
 
+/** Открытый PR или null; ошибка API не валит --update — решаем по ancestry. */
+async function findOpenPrSafe() {
+  try { return await findOpenPr() } catch { return null }
+}
+
 async function findClosedPr() {
   const res = await api(`/repos/${owner}/${repo}/pulls?state=closed&head=${owner}:${encodeURIComponent(branch)}&per_page=10`)
   const list = Array.isArray(res.json) ? res.json.filter((pr) => !pr.merged_at) : []
@@ -158,18 +163,23 @@ function conflictedFiles() {
   }
 }
 
-function rebaseOnBase() {
+function rebaseOnBase(prState = null) {
   console.log('== update: ' + branch + ' на ' + base)
   try {
     gitRaw('fetch', '--quiet', 'origin')
   } catch {
     fail('git fetch origin не удался — проверьте сеть/ключ')
   }
-  const behind = !isAncestor('origin/' + base, 'HEAD')
+  // Состояние PR знает GitHub (`mergeable_state: behind`); ancestry — запасной
+  // путь, когда API недоступен или PR ещё не открыт.
+  const known = prState && prState !== 'unknown'
+  if (prState) console.log('   mergeable_state: ' + prState)
+  const behind = known ? prState === 'behind' : !isAncestor('origin/' + base, 'HEAD')
   if (!behind) {
     console.log('   база свежая — rebase не нужен')
     return false
   }
+  const headBefore = git('rev-parse', 'HEAD')
   let output = ''
   try {
     output = gitRaw('rebase', 'origin/' + base)
@@ -184,6 +194,10 @@ function rebaseOnBase() {
     }
     if (detail.trim()) console.error(detail.trim().split('\n').slice(-8).join('\n'))
     process.exit(1)
+  }
+  if (git('rev-parse', 'HEAD') === headBefore) {
+    console.log('   rebase не изменил голову — push не нужен')
+    return false
   }
   try {
     gitRaw('push', '--force-with-lease', 'origin', branch)
@@ -208,7 +222,8 @@ function isAncestor(ref, head) {
 
 async function waitChecks(sha) {
   const limit = Number(opt('--timeout', '1200')) // секунды
-  const step = 15000
+  // Интервал опроса: в фикстурах — миллисекунды, иначе 15 с.
+  const step = Number(process.env.GH_PR_POLL_MS) || 15000
   const started = Date.now()
   let last = ''
   while (Date.now() - started < limit * 1000) {
@@ -240,12 +255,9 @@ async function updateFlow() {
   const remoteSha = (gitRaw('ls-remote', 'origin', 'refs/heads/' + branch).toString().split('\t')[0] || '').trim()
   if (!remoteSha) fail('ветка не запушена: git push -u origin ' + branch)
   if (remoteSha !== localShaBefore) fail('origin/' + branch + ' не совпадает с локальным HEAD — сначала push')
-
-  rebaseOnBase()
-
-  // Авто-мерж не включался после force-push: включаем заново (если есть токен).
-  let pr = null
-  if (token && ownerRepo) pr = await findOpenPr()
+  // Состояние PR читаем до rebase: по нему и решаем, нужен ли он.
+  const pr = token && ownerRepo ? await findOpenPrSafe() : null
+  rebaseOnBase(pr ? pr.mergeable_state : null)
   if (!ownerRepo) {
     console.log('origin не GitHub: rebase и push сделаны, авто-мерж не трогал')
   } else if (!token) {

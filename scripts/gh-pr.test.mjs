@@ -176,3 +176,103 @@ test('--recreate: пересоздаёт осознанно и предупре�
   assert.match(out, /PR #10/)
   assert.deepEqual(calls, ['closed', 'create'])
 })
+
+// --- --update: решение по mergeable_state и --wait ---------------------------
+
+/** API с открытым PR, авто-мержем и check-runs; состояния задаёт options. */
+async function withPrApi(t, options = {}) {
+  const http = await import('node:http')
+  const calls = []
+  let checks = 0
+  const server = http.createServer((req, res) => {
+    const json = (code, body) => {
+      res.statusCode = code
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify(body))
+    }
+    if (req.url.startsWith('/repos/test/stratum/pulls?state=open')) {
+      calls.push('open')
+      return json(200, [{
+        number: 11,
+        html_url: 'https://github.com/test/stratum/pull/11',
+        node_id: 'node-11',
+        mergeable_state: options.mergeable_state || 'clean',
+      }])
+    }
+    if (req.url === '/graphql') {
+      calls.push('auto')
+      return json(200, { data: { enablePullRequestAutoMerge: { pullRequest: { number: 11, url: 'x' } } } })
+    }
+    if (req.url.includes('/check-runs')) {
+      checks += 1
+      calls.push('checks')
+      const pending = options.pendingOnce && checks === 1
+      return json(200, {
+        check_runs: [{
+          name: 'verify',
+          status: pending ? 'in_progress' : 'completed',
+          conclusion: pending ? null : (options.checks === 'red' ? 'failure' : 'success'),
+        }],
+      })
+    }
+    res.statusCode = 404
+    res.end('')
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  return { api: 'http://127.0.0.1:' + server.address().port, calls }
+}
+
+function updateEnv(api) {
+  return { GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api, GH_PR_POLL_MS: '20' }
+}
+
+test('--update: mergeable_state=clean — rebase не делается, push нет', async (t) => {
+  const { bare, work, other } = setup(t)
+  commit(other, 'main.txt', 'main moved\n', 'main: move')
+  sh(other, 'push', '-q', 'origin', 'main')
+  const head = sh(bare, 'rev-parse', 'feat/x')
+  token(work)
+  const { api } = await withPrApi(t, { mergeable_state: 'clean' })
+
+  const { code, out } = await runAsync(work, ['--update', '--no-auto'], updateEnv(api))
+  assert.equal(code, 0, out)
+  assert.match(out, /mergeable_state: clean/)
+  assert.match(out, /база свежая — rebase не нужен/)
+  assert.equal(sh(bare, 'rev-parse', 'feat/x'), head, 'origin не тронут')
+})
+
+test('--update: mergeable_state=behind — rebase и force-with-lease', async (t) => {
+  const { bare, work, other } = setup(t)
+  commit(other, 'main.txt', 'main moved\n', 'main: move')
+  sh(other, 'push', '-q', 'origin', 'main')
+  token(work)
+  const { api } = await withPrApi(t, { mergeable_state: 'behind' })
+
+  const { code, out } = await runAsync(work, ['--update', '--no-auto'], updateEnv(api))
+  assert.equal(code, 0, out)
+  assert.match(out, /mergeable_state: behind/)
+  assert.match(out, /rebase прошёл/)
+  assert.equal(sh(bare, 'rev-parse', 'feat/x'), sh(work, 'rev-parse', 'HEAD'))
+})
+
+test('--wait: ждёт проверки и возвращает 0, когда они зелёные', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  const { api, calls } = await withPrApi(t, { pendingOnce: true })
+
+  const { code, out } = await runAsync(work, ['--update', '--wait', '--no-auto'], updateEnv(api))
+  assert.equal(code, 0, out)
+  assert.match(out, /проверки зелёные/)
+  assert.equal(calls.filter((call) => call === 'checks').length >= 2, true, 'опрос повторился')
+})
+
+test('--wait: красная проверка — код 1', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  const { api } = await withPrApi(t, { checks: 'red' })
+
+  const { code, err } = await runAsync(work, ['--update', '--wait', '--no-auto'], updateEnv(api))
+  assert.equal(code, 1)
+  assert.match(err, /проверки красные/)
+})

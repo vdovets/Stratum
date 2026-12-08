@@ -163,6 +163,12 @@ test('semver: сравнение и следующий патч', () => {
   assert.equal(semverCompare('1.13.0', '1.13.0'), 0)
   assert.equal(semverCompare('1.14.0', '1.13.0'), 1)
   assert.equal(semverCompare('1.13.0', '1.13.0-rc.1'), 1)
+  // Долг 2026-12-08: prerelease — числами, а не лексикографически (rc.10 > rc.9).
+  assert.equal(semverCompare('1.13.0-rc.9', '1.13.0-rc.10'), -1)
+  assert.equal(semverCompare('1.13.0-rc.10', '1.13.0-rc.9'), 1)
+  assert.equal(semverCompare('1.13.0-alpha', '1.13.0-alpha.1'), -1)
+  assert.equal(semverCompare('1.13.0-alpha.1', '1.13.0-alpha.beta'), -1)
+  assert.equal(semverCompare('1.13.0-beta.11', '1.13.0-rc.1'), -1)
   assert.equal(nextPatch('1.13.0'), '1.13.1')
 })
 
