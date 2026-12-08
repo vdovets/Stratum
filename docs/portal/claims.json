@@ -1,16 +1,8 @@
 {
-  "generatedAt": "2026-12-08T21:03:57.300Z",
+  "generatedAt": "2026-12-08T21:06:36.523Z",
   "base": "origin/main",
   "branch": "feat/parallel-sessions-4",
   "sessions": [
-    {
-      "topic": "Долги регламента — scripts 2 (8.12)",
-      "branch": "fix/debts-2",
-      "worktree": ".worktrees/debts-2",
-      "pr": "#264",
-      "status": "в работе",
-      "date": "2026-12-08"
-    },
     {
       "topic": "Параллельные сессии 3 — претензии, мерж, уборка",
       "branch": "feat/parallel-sessions-3",
@@ -76,6 +68,11 @@
         "max": 213,
         "owner": "ветка `feat/tgbridge-tags-window-1`",
         "ref": "feat/tgbridge-tags-window-1"
+      },
+      {
+        "max": 202,
+        "owner": "ветка `chore/ps4-gh10`",
+        "ref": "chore/ps4-gh10"
       },
       {
         "max": 202,
