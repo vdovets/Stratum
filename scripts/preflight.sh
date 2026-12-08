@@ -135,6 +135,21 @@ else
   say "   проверки: пропущены — нет node или scripts/check-branch.mjs (docs/branch-guard.md)"
 fi
 
+# 3f. Реестр правил: у каждого правила есть документ и проверка, GH-покрытие
+# сходится с docs/github-rules.md. Правило, как добавить — docs/rules/README.md.
+if [ -f "$ROOT/scripts/rules-check.mjs" ] && command -v node >/dev/null 2>&1; then
+  RULES_OUT="$(node "$ROOT/scripts/rules-check.mjs" 2>&1)"
+  RULES_RC=$?
+  if [ "$RULES_RC" != 0 ]; then
+    bad "реестр правил: см. ниже и docs/rules/README.md"
+    printf '%s\n' "$RULES_OUT" | sed 's/^/     /' >&2
+  elif [ "$QUIET" = 0 ]; then
+    say "   $RULES_OUT"
+  fi
+else
+  say "   правила: пропущено — нет node или scripts/rules-check.mjs"
+fi
+
 
 # 4. Прод: версия и ключевые числа (если мост доступен из этого контейнера).
 if command -v curl >/dev/null 2>&1; then
