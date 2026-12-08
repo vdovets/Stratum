@@ -93,7 +93,7 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 выкладка в git + `journal-deploy.sh`; BTC — `docker tag stratum/btc-dashboard:0.2.1-bak-20261207 stratum/btc-dashboard:0.2.1`
 и повторный `compose up`; DSH — `plugin_manager remove_bundle @stratum/pwa-brand`.
 
-Осталось владельцу: аватары Telegram и GitHub (ниже).
+Ручные площадки закрыты 08.12: Kuma, Portainer (URL), Telegram (бот, тестовый бот, канал), GitHub (аватар, соц-превью).
 
 ## Выложено 2026-12-08
 
