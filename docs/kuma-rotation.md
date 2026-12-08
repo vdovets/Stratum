@@ -127,6 +127,7 @@ bash scripts/install-stratum-token-rotation.sh --remove
 | Скрипт | `/usr/local/sbin/stratum-token-rotation` обновлён вместе с секретом (`--apply`) |
 | Таймер | `stratum-token-rotation.timer` — `enabled`, NEXT 2026-12-09 04:23 CET |
 | Проверка пинга | ручной `status=up` → HTTP 200; на вымышленный токен Kuma отвечает 404 — значит 200 означает принятую отметку монитора 22 |
+| Публикация | 09.12 по решению владельца — в группе «Сервисы» страницы `status.offlinenet.io/status/stratum` (20 мониторов), строка видна и на `/monitoring.html` |
 | Первый плановый пинг | ночной запуск 09.12 04:23 CET (в UI Kuma — статус и сообщение `rotated-N`) |
 
 Откат уведомлений: `sudo rm -f /etc/stratum/kuma-rotation-push` (ротация продолжит

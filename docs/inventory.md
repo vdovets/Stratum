@@ -103,7 +103,7 @@ Stub `stratum.is`, SearXNG (`https://searxng.offlinenet.io`, ждёт 401),
 (`http://tgbridge:8098/health`) и тестовый мост `Telegram bot (test)`
 (`http://tgbridge-test:8098/health`, в публичную статус-страницу не входит) и
 push-монитор «Антивирус сайтов (неделя)» (id 20).
-Дубль «Telegram bot» (id 12) удалён 2026-12-03; на публичной странице 16 строк.
+Дубль «Telegram bot» (id 12) удалён 2026-12-03; на публичной странице 20 строк (09.12 добавлен монитор «Ротация токенов stratum», id 22).
 
 У всех HTTP-мониторов включено «Certificate Expiry Notification = 21 день» (2026-11-30):
 алерт уходит за три недели до окончания сертификата в Telegram (личка и тема «Алерты») и на email.
