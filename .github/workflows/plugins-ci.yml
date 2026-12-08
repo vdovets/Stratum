@@ -26,6 +26,8 @@ jobs:
         run: node --test infra/dsh-push/test/*.test.mjs
       - name: Тесты вопросов в Telegram (маршрут ответчика)
         run: node --test infra/questions-plugin/test/*.test.mjs
+      - name: Тесты нагрузочного теста моста (процентили, бюджет клиента, валидаторы тела)
+        run: node --test scripts/mcp-loadtest.test.mjs
 
   links:
     runs-on: ubuntu-latest

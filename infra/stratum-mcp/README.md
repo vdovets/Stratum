@@ -124,8 +124,9 @@ curl -s -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
 
 ```bash
 node scripts/mcp-loadtest.mjs --health-only --health-requests 120
-MCP_TOKEN_FILE=/tmp/mcp-token node scripts/mcp-loadtest.mjs --mcp-requests 55
-node --test scripts/mcp-loadtest.test.mjs    # тесты самого скрипта (10)
+node scripts/mcp-loadtest.mjs --token-file /tmp/dsh-secrets/stratum-mcp-token --mcp-requests 10 --mcp-concurrency 5
+node scripts/mcp-loadtest.mjs --token-file /tmp/dsh-secrets/stratum-mcp-token --mcp-requests 55 --mcp-interval-ms 1100
+node --test scripts/mcp-loadtest.test.mjs    # тесты самого скрипта (13)
 ```
 
 Цифры последнего прогона и ограничения замера — [docs/stratum-mcp.md](../../docs/stratum-mcp.md) §9.
