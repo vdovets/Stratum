@@ -23,6 +23,7 @@
 | ST-14 `tgbridge-test` | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ | ➖ | стенд |
 | ST-15 `portainer` | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ | ➖ | |
 | ST-16 `stratum-mcp` | ✅ | ➖ | ➖ | ✅ | ✅ | ✅ | ➖ | стек 15, healthz 200, 2026-12-07 |
+| ST-18 `plane` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | стек 17, web healthy, 2026-12-08 |
 
 ## Домены
 
@@ -43,6 +44,7 @@
 | DM-13 `stratumuniverse.com` | ✅ | ✅ | ✅ | ✅ | ✅ | HTTPS, `npm-15` |
 | DM-14 `stratumworld.com` | ✅ | ✅ | ✅ | ✅ | ✅ | HTTPS, `npm-16` |
 | DM-15 `mcp.offlinenet.io` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM host 15, cert 17 |
+| DM-16 `plane` | ❌ | ➖ | ➖ | ✅ | ✅ | NPM host 17, DNS ждёт |
 
 ## Сертификаты
 
