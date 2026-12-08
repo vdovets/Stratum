@@ -352,3 +352,5 @@
 - После выбора — запись в [docs/backlog.md](backlog.md) или решение в
   `docs/decisions/`, строка в `docs/recon/registry.md` (внешний сервис `EX-…`)
   и в `docs/sessions/`.
+- Open-source отбор под эти требования — [opensource-task-system.md](opensource-task-system.md)
+  (Plane CE, Vikunja, Taiga, Nextcloud, Odoo; стенд из двух кандидатов).
