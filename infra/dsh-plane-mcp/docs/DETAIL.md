@@ -42,6 +42,11 @@ PLANE_API_KEY=<PAT из Workspace settings → API tokens>
    данными Plane (идентификатор, название, доска).
 3. В Plane → Workspace settings → API tokens видно, что токен используется.
 
+До подключения к DSH проверено отдельно: та же команда из `args` в оболочке даёт
+ответ на `initialize` и список из **33 инструментов** (`customer`, `cycle`,
+`initiative`, `intake`, `label`, `member`, `milestone`, `module`, `page`, `project`,
+`workitem` и т. д.), то есть запуск и протокол рабочие — ждёт только настоящий PAT.
+
 ## Откат
 
 `plugin_manager remove_bundle @stratum/dsh-plane-mcp` и перезапуск DSH.
