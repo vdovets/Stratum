@@ -14,7 +14,8 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { extractIds, semverCompare } from './lib/claims.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ARGS = new Set(process.argv.slice(2))
@@ -35,6 +36,70 @@ const MAX_TREES = 6
 // docs, chore и journal — ветки, которые мержатся без владельца.
 const AUTO_TYPES = /^(docs|chore|journal)\//
 
+
+// --- чистые правила GH-10 (тесты — scripts/github-audit.test.mjs) --------------
+
+/** Версия релиза из CHANGELOG: первая строка `## [x.y.z]` или `## x.y.z`. */
+export function parseChangelogVersion(text) {
+  const match = /^##\s*\[?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]?/m.exec(String(text || ''))
+  return match ? match[1] : null
+}
+
+/**
+ * Дубли чисел среди открытых PR: одна версия у двух PR или один новый T-ID.
+ * `pulls`: [{ number, version?, ids? }]. Отдаёт готовые строки для отчёта.
+ */
+export function duplicateClaims({ mainVersion = null, mainIds = [], pulls = [] } = {}) {
+  const versions = new Map()
+  const ids = new Map()
+  const base = new Set(mainIds)
+  for (const pull of pulls) {
+    if (pull.version && (!mainVersion || semverCompare(pull.version, mainVersion) > 0)) {
+      const list = versions.get(String(pull.version)) || []
+      list.push(`#${pull.number}`)
+      versions.set(String(pull.version), list)
+    }
+    for (const id of pull.ids || []) {
+      if (base.has(id)) continue
+      const list = ids.get(id) || []
+      list.push(`#${pull.number}`)
+      ids.set(id, list)
+    }
+  }
+  const problems = []
+  for (const [version, list] of [...versions].sort()) {
+    if (list.length > 1) problems.push(`версия ${version} у ${list.join(', ')}`)
+  }
+  for (const [id, list] of [...ids].sort()) {
+    if (list.length > 1) problems.push(`${id} у ${list.join(', ')}`)
+  }
+  return problems
+}
+
+/** Открытые PR без движения дольше `hours` — готовые строки для отчёта. */
+export function stalePullRequests(pulls = [], nowMs = Date.now(), hours = STALE_PR_HOURS) {
+  const problems = []
+  for (const pull of pulls) {
+    const when = pull.updated_at || pull.created_at
+    if (!when) continue
+    const age = (nowMs - new Date(when).getTime()) / 3600000
+    if (age > hours) problems.push(`#${pull.number} (${Math.floor(age)} ч)`)
+  }
+  return problems
+}
+
+/** Версии, для которых нет тега `tgbridge-vX.Y.Z`: [{version, source}]. */
+export function releaseTagProblems({ packageVersion = null, changelogVersion = null, tags = [] } = {}) {
+  const problems = []
+  const seen = new Set()
+  for (const [source, version] of [['package.json', packageVersion], ['CHANGELOG', changelogVersion]]) {
+    if (!version || seen.has(version)) continue
+    seen.add(version)
+    const tag = `tgbridge-v${version}`
+    if (!tags.includes(tag)) problems.push({ version, source, tag })
+  }
+  return problems
+}
 // Токен ищется в основном дереве: в worktree каталога secrets нет.
 function mainTree() {
   try {
@@ -170,14 +235,10 @@ async function checkBranches(openPrs) {
     const age = when ? (Date.now() - new Date(when).getTime()) / 3600000 : 0
     if (age > STALE_HOURS) stale.push(`${b.name} (${Math.floor(age / 24)} дн)`)
   }
-  const stalePrs = openPrs
-    .map((p) => ({ number: p.number, when: p.updated_at || p.created_at }))
-    .filter((p) => p.when && (Date.now() - new Date(p.when).getTime()) / 3600000 > STALE_PR_HOURS)
-    .map((p) => `#${p.number} (${Math.floor((Date.now() - new Date(p.when).getTime()) / 86400000)} дн)`)
-  const problems = [...stale, ...stalePrs]
+  const problems = stale
   record('GH-06', problems.length === 0, problems.length
-    ? `без движения > ${STALE_HOURS} ч: ${problems.join(', ')}`
-    : `ветки: ${total} рабочих, без PR старше ${STALE_HOURS} ч нет; висящих PR > ${STALE_PR_HOURS} ч нет`, 'warn')
+    ? `без PR старше ${STALE_HOURS} ч: ${problems.join(', ')}`
+    : `ветки: ${total} рабочих, без PR старше ${STALE_HOURS} ч нет`, 'warn')
 }
 
 async function checkLocal() {
@@ -215,19 +276,58 @@ function checkSecrets() {
   record('GH-09', ok, ok ? 'секреты: чисто (check-secrets --all)' : `секреты: ${out}`)
 }
 
-async function checkReleaseTag() {
-  let version = null
+async function checkRelease(openPrs) {
+  let packageVersion = null
+  let changelogVersion = null
   try {
-    version = JSON.parse(readFileSync(join(MAIN, 'projects', 'tgbridge', 'package.json'), 'utf8')).version
-  } catch { /* проекта нет — пропускаем */ }
-  if (!version) {
-    record('GH-10', true, 'tag: версия tgbridge не читается — пропущено', 'warn')
+    packageVersion = JSON.parse(readFileSync(join(MAIN, 'projects', 'tgbridge', 'package.json'), 'utf8')).version
+  } catch { /* проекта нет — версия из CHANGELOG */ }
+  try {
+    changelogVersion = parseChangelogVersion(readFileSync(join(MAIN, 'projects', 'tgbridge', 'CHANGELOG.md'), 'utf8'))
+  } catch { /* CHANGELOG нет — только package.json */ }
+  if (!packageVersion && !changelogVersion) {
+    record('GH-10', true, 'версия tgbridge не читается — пропущено', 'warn')
     return
   }
-  const tag = `tgbridge-v${version}`
-  const { status } = await api(`/git/ref/tags/${tag}`)
-  const ok = status === 200
-  record('GH-10', ok, ok ? `тег ${tag} на месте` : `нет тега ${tag} для ${version} из package.json — создать при релизе`, 'warn')
+
+  const tags = []
+  for (const version of new Set([packageVersion, changelogVersion].filter(Boolean))) {
+    const tag = `tgbridge-v${version}`
+    const { status } = await api(`/git/ref/tags/${tag}`)
+    if (status === 200) tags.push(tag)
+  }
+  const problems = releaseTagProblems({ packageVersion, changelogVersion, tags })
+    .map((item) => `нет тега ${item.tag} для ${item.version} из ${item.source}`)
+
+  let mainIds = []
+  try {
+    mainIds = extractIds(readFileSync(join(MAIN, 'journal', 'test-plan.json'), 'utf8'))
+  } catch { /* плана нет — сравнивать не с чем */ }
+  const pulls = []
+  for (const pr of openPrs) {
+    const sha = pr && pr.head ? pr.head.sha : null
+    if (!sha) continue
+    const row = { number: pr.number }
+    try {
+      const { status, body } = await api(`/contents/projects/tgbridge/package.json?ref=${sha}`)
+      if (status === 200 && body && body.content) {
+        row.version = String(JSON.parse(Buffer.from(body.content, 'base64').toString()).version)
+      }
+    } catch { /* нет файла в PR — не претензия */ }
+    try {
+      const { status, body } = await api(`/contents/journal/test-plan.json?ref=${sha}`)
+      if (status === 200 && body && body.content) {
+        row.ids = extractIds(Buffer.from(body.content, 'base64').toString())
+      }
+    } catch { /* нет плана в PR — не претензия */ }
+    if (row.version || row.ids) pulls.push(row)
+  }
+  problems.push(...duplicateClaims({ mainVersion: packageVersion, mainIds, pulls }))
+  problems.push(...stalePullRequests(openPrs).map((item) => `PR ${item} без движения`))
+
+  record('GH-10', problems.length === 0, problems.length
+    ? `теги/претензии: ${problems.join('; ')}`
+    : `тег ${packageVersion ? 'tgbridge-v' + packageVersion : '—'} на месте; дублей версий/T-ID и висящих PR нет`, 'warn')
 }
 
 async function tgSend(thread, text) {
@@ -262,7 +362,7 @@ async function main() {
   await checkBranches(openPrs)
   await checkLocal()
   checkSecrets()
-  await checkReleaseTag()
+  await checkRelease(openPrs)
 
   const errors = checks.filter((c) => !c.ok && c.level !== 'warn')
   const warns = checks.filter((c) => !c.ok && c.level === 'warn')
@@ -287,7 +387,9 @@ async function main() {
   process.exit(errors.length ? 2 : 0)
 }
 
-main().catch((e) => {
-  console.error('аудит упал:', e && e.message ? e.message : e)
-  process.exit(1)
-})
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((e) => {
+    console.error('аудит упал:', e && e.message ? e.message : e)
+    process.exit(1)
+  })
+}
