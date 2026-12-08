@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 
 import { checkRegistry } from './rules-check.mjs'
 
-const ghRules = Array.from({ length: 10 }, (_, i) => ({
+const ghRules = Array.from({ length: 11 }, (_, i) => ({
   id: 'R-' + String(i + 1).padStart(2, '0'),
   rule: 'правило ' + (i + 1),
   doc: 'docs/github-rules.md',
@@ -16,24 +16,24 @@ const ghRules = Array.from({ length: 10 }, (_, i) => ({
 }))
 
 const doc = ['| ID | Что |', '|---|---|',
-  ...Array.from({ length: 10 }, (_, i) => `| GH-${String(i + 1).padStart(2, '0')} | x |`)].join('\n')
+  ...Array.from({ length: 11 }, (_, i) => `| GH-${String(i + 1).padStart(2, '0')} | x |`)].join('\n')
 
 const ok = (extra = []) => ({ rules: [...ghRules, ...extra] })
 
 test('checkRegistry: полный реестр GH + script + manual — без ошибок', () => {
   const result = checkRegistry(ok([
-    { id: 'R-11', rule: 'версия выше main', doc: 'docs/branch-guard.md', check: 'scripts/check-branch.mjs', kind: 'script' },
-    { id: 'R-12', rule: 'треды не теряются', doc: 'docs/parallel-sessions.md', check: null, kind: 'manual' },
+    { id: 'R-12', rule: 'версия выше main', doc: 'docs/branch-guard.md', check: 'scripts/check-branch.mjs', kind: 'script' },
+    { id: 'R-13', rule: 'треды не теряются', doc: 'docs/parallel-sessions.md', check: null, kind: 'manual' },
   ]), { fileExists: () => true, githubDoc: doc })
   assert.deepEqual(result.errors, [])
-  assert.equal(result.counts.total, 12)
-  assert.deepEqual(result.manual, ['R-12'])
+  assert.equal(result.counts.total, 13)
+  assert.deepEqual(result.manual, ['R-13'])
 })
 
-test('checkRegistry: нет правила для GH-10 и строки в доке', () => {
-  const data = { rules: ghRules.slice(0, 9) }
+test('checkRegistry: нет правила для GH-11 и строки в доке', () => {
+  const data = { rules: ghRules.slice(0, 10) }
   const result = checkRegistry(data, { fileExists: () => true, githubDoc: doc })
-  assert.ok(result.errors.some((e) => e.includes('GH-10')))
+  assert.ok(result.errors.some((e) => e.includes('GH-11')))
 })
 
 test('checkRegistry: нет документа или проверки', () => {

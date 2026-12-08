@@ -76,16 +76,42 @@ export function duplicateClaims({ mainVersion = null, mainIds = [], pulls = [] }
   return problems
 }
 
-/** Открытые PR без движения дольше `hours` — готовые строки для отчёта. */
-export function stalePullRequests(pulls = [], nowMs = Date.now(), hours = STALE_PR_HOURS) {
+/** GH-11: behind дольше 1 ч и PR без движения дольше 24 ч — строки для отчёта. */
+export function movementProblems(pulls = [], nowMs = Date.now(),
+  { behindHours = 1, staleHours = 24 } = {}) {
   const problems = []
   for (const pull of pulls) {
     const when = pull.updated_at || pull.created_at
     if (!when) continue
     const age = (nowMs - new Date(when).getTime()) / 3600000
-    if (age > hours) problems.push(`#${pull.number} (${Math.floor(age)} ч)`)
+    if (pull.auto_merge && pull.mergeable_state === 'behind' && age > behindHours) {
+      problems.push(`#${pull.number} behind ${Math.floor(age)} ч`)
+    } else if (age > staleHours) {
+      problems.push(`#${pull.number} без движения ${Math.floor(age / 24)} дн`)
+    }
   }
   return problems
+}
+
+/** GH-08: зелёные проверки, ожидание в пределах grace или настоящая проблема. */
+export function checksVerdict(runs = [], missing = [], ageMinutes = 0, grace = 15) {
+  if (!runs.length) return { ok: false, text: 'проверки main не читаются (нет токена?)' }
+  const failed = runs.filter((run) => run.status === 'completed'
+    && !['success', 'skipped', 'neutral'].includes(run.conclusion))
+  if (failed.length) {
+    return { ok: false, text: 'main: ' + failed.map((run) => run.name + ':' + run.conclusion).join(', ') }
+  }
+  const pending = runs.filter((run) => run.status !== 'completed')
+  if (pending.length) {
+    if (ageMinutes <= grace) {
+      return { ok: true, text: `проверки идут: ${pending.length} в работе, ` +
+        `${Math.round(ageMinutes)} мин после коммита` }
+    }
+    return { ok: false, text: `проверки висят > ${grace} мин: ` +
+      pending.map((run) => run.name).join(', ') }
+  }
+  if (missing.length) return { ok: false, text: 'main: нет проверок ' + missing.join(', ') }
+  return { ok: true, text: 'main: все проверки зелёные' }
 }
 
 /** Версии, для которых нет тега `tgbridge-vX.Y.Z`: [{version, source}]. */
@@ -254,14 +280,12 @@ async function checkLocal() {
 
   const { body: runs } = await api(`/commits/${PRIMARY}/check-runs`)
   const list = (runs && runs.check_runs) || []
-  // job title запускается только на PR и на push в main даёт skipped — это норма.
-  const failed = list.filter((r) => r.status !== 'completed' || !['success', 'skipped', 'neutral'].includes(r.conclusion))
   const missing = REQUIRED.filter((c) => !list.some((r) => r.name === c))
-  const ok = list.length > 0 && failed.length === 0 && missing.length === 0
-  record('GH-08', ok, !list.length
-    ? 'проверки main не читаются (нет токена?)'
-    : ok ? `main ${list[0].head_sha ? list[0].head_sha.slice(0, 7) : ''}: ${REQUIRED.length}/${REQUIRED.length} зелёные`
-      : `main: ${failed.map((r) => r.name + ':' + (r.conclusion || r.status)).join(', ')}${missing.length ? '; нет ' + missing.join(', ') : ''}`)
+  // Мягкий режим G-06: пока проверки идут (≤ 15 мин после коммита), это не ошибка.
+  const headSeconds = Number(git('show', '-s', '--format=%ct', 'HEAD')) || 0
+  const ageMinutes = headSeconds ? (Date.now() - headSeconds * 1000) / 60000 : 0
+  const verdict = checksVerdict(list, missing, ageMinutes)
+  record('GH-08', verdict.ok, verdict.text)
 }
 
 function checkSecrets() {
@@ -323,11 +347,10 @@ async function checkRelease(openPrs) {
     if (row.version || row.ids) pulls.push(row)
   }
   problems.push(...duplicateClaims({ mainVersion: packageVersion, mainIds, pulls }))
-  problems.push(...stalePullRequests(openPrs).map((item) => `PR ${item} без движения`))
 
   record('GH-10', problems.length === 0, problems.length
     ? `теги/претензии: ${problems.join('; ')}`
-    : `тег ${packageVersion ? 'tgbridge-v' + packageVersion : '—'} на месте; дублей версий/T-ID и висящих PR нет`, 'warn')
+    : `тег ${packageVersion ? 'tgbridge-v' + packageVersion : '—'} на месте; дублей версий/T-ID нет`, 'warn')
 }
 
 async function tgSend(thread, text) {
@@ -350,6 +373,12 @@ async function tgSend(thread, text) {
   })
   return res.ok ? 'ok' : `Telegram ответил ${res.status}`
 }
+function checkMovement(openPrs) {
+  const problems = movementProblems(openPrs)
+  record('GH-11', problems.length === 0, problems.length
+    ? `движение: ${problems.join('; ')}`
+    : 'behind > 1 ч и PR без движения > 24 ч нет', 'warn')
+}
 
 async function main() {
   await checkRepo()
@@ -363,7 +392,7 @@ async function main() {
   await checkLocal()
   checkSecrets()
   await checkRelease(openPrs)
-
+  checkMovement(openPrs)
   const errors = checks.filter((c) => !c.ok && c.level !== 'warn')
   const warns = checks.filter((c) => !c.ok && c.level === 'warn')
   const head = errors.length

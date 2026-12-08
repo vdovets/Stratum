@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
-  duplicateClaims, parseChangelogVersion, releaseTagProblems, stalePullRequests,
+  checksVerdict, duplicateClaims, movementProblems, parseChangelogVersion, releaseTagProblems,
 } from './github-audit.mjs'
 
 test('parseChangelogVersion: [x.y.z], без скобок и prerelease', () => {
@@ -59,12 +59,26 @@ test('duplicateClaims: версия из main и T-ID одного PR не сч�
   assert.deepEqual(problems, [])
 })
 
-test('stalePullRequests: > 36 ч без движения', () => {
-  const now = Date.parse('2026-12-09T00:00:00Z')
-  const problems = stalePullRequests([
-    { number: 1, updated_at: '2026-12-07T00:00:00Z' },
-    { number: 2, updated_at: '2026-12-08T12:00:00Z' },
-    { number: 3 },
-  ], now, 36)
-  assert.deepEqual(problems, ['#1 (48 ч)'])
+test('movementProblems: behind > 1 ч и без движения > 24 ч', () => {
+  const now = Date.parse('2026-12-09T12:00:00Z')
+  const problems = movementProblems([
+    { number: 1, auto_merge: {}, mergeable_state: 'behind', updated_at: '2026-12-09T09:00:00Z' },
+    { number: 2, auto_merge: {}, mergeable_state: 'clean', updated_at: '2026-12-09T11:00:00Z' },
+    { number: 3, updated_at: '2026-12-08T00:00:00Z' },
+    { number: 4, updated_at: '2026-12-09T11:00:00Z' },
+  ], now)
+  assert.deepEqual(problems, ['#1 behind 3 ч', '#3 без движения 1 дн'])
+})
+
+test('checksVerdict: идут в пределах grace — не ошибка, висят — ошибка', () => {
+  const runs = [
+    { name: 'verify', status: 'completed', conclusion: 'success' },
+    { name: 'build', status: 'in_progress', conclusion: null },
+  ]
+  assert.equal(checksVerdict(runs, [], 2).ok, true)
+  assert.equal(checksVerdict(runs, [], 30).ok, false)
+  assert.equal(checksVerdict([], [], 0).ok, false)
+  assert.equal(checksVerdict([
+    { name: 'verify', status: 'completed', conclusion: 'failure' },
+  ], [], 0).ok, false)
 })
