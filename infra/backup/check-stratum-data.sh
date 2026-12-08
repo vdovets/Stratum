@@ -15,7 +15,7 @@
 # Выход: 0 — аудит проверен восстановлением (и заметки, если они есть), 1 — проблема.
 set -eu
 
-RESTIC=${RESTIC:-/usr/bin/restic}
+RESTIC=${RESTIC:-$(command -v restic || echo /usr/bin/restic)}
 export RESTIC_REPOSITORY=${RESTIC_REPOSITORY:-/opt/backups/restic}
 export RESTIC_PASSWORD_FILE=${RESTIC_PASSWORD_FILE:-/root/.restic-pass}
 
@@ -37,10 +37,16 @@ trap cleanup EXIT
 
 fail=0
 problem() { echo "ПРОБЛЕМА: $*"; fail=1; }
+# Любая ошибка restic — это провал проверки, а не «тихий» код возврата чужой команды.
+die() {
+  echo "ПРОБЛЕМА: $*"
+  echo "ИТОГ: есть проблемы (команда restic не выполнилась)"
+  exit 1
+}
 
 echo "== снапшот"
 # Список снапшотов — в файл, а не по конвейеру: heredoc ниже занимает stdin питону.
-"$RESTIC" snapshots --json --no-lock > "$TARGET/snapshots.json"
+"$RESTIC" snapshots --json --no-lock > "$TARGET/snapshots.json" || die "restic snapshots"
 if python3 - "$TARGET/snapshots.json" "$MAX_AGE_HOURS" <<'PY'
 import datetime, json, sys
 with open(sys.argv[1], 'r', encoding='utf-8') as fh:
@@ -50,7 +56,8 @@ if not snapshots:
     print('ПРОБЛЕМА: снапшотов нет')
     sys.exit(1)
 latest = max(snapshots, key=lambda s: s.get('time', ''))
-stamp = latest.get('time', '').replace('Z', '+00:00')
+import re
+stamp = re.sub(r'(\.\d{6})\d+', r'\1', latest.get('time', '').replace('Z', '+00:00'))
 when = datetime.datetime.fromisoformat(stamp)
 now = datetime.datetime.now(datetime.timezone.utc)
 age = (now - when).total_seconds() / 3600
@@ -62,7 +69,7 @@ PY
 then :; else fail=1; fi
 
 echo "== покрытие: широкие пути в снапшоте"
-LIST=$("$RESTIC" ls latest --no-lock)
+LIST=$("$RESTIC" ls latest --no-lock) || die "restic ls latest"
 for path in $WIDE_PATHS; do
   if printf '%s\n' "$LIST" | grep -qx "$path"; then
     echo "  $path: на месте"
@@ -77,11 +84,15 @@ if printf '%s\n' "$LIST" | grep -qx "$AUDIT"; then
 else
   problem "в снапшоте нет $AUDIT"
 fi
-"$RESTIC" restore latest --target "$TARGET" --include "$AUDIT" --no-lock
+# Восстанавливаем весь каталог data: в нём же ротации audit.jsonl.1….5 (см. src/audit.js),
+# иначе проверялся бы только «живой» файл, а история — нет.
+"$RESTIC" restore latest --target "$TARGET" --include "$(dirname "$AUDIT")" --no-lock \
+  || die "restic restore каталога аудита"
 RESTORED="$TARGET$AUDIT"
 if [ -f "$RESTORED" ]; then
   LINES=$(wc -l < "$RESTORED" | tr -d ' ')
-  echo "  восстановлен: $RESTORED ($LINES строк)"
+  ROTATED=$(find "$(dirname "$RESTORED")" -maxdepth 1 -name 'audit.jsonl.*' | wc -l | tr -d ' ')
+  echo "  восстановлен: $RESTORED ($LINES строк; ротаций рядом: $ROTATED)"
   [ "$LINES" -gt 0 ] || problem "восстановленный аудит пуст"
   if python3 - "$RESTORED" "$AUDIT_FIELDS" <<'PY'
 import json, sys
@@ -121,14 +132,14 @@ echo "== research-заметки"
 if printf '%s\n' "$LIST" | grep -q "^$RESEARCH/.*\.json$"; then
   NOTES=$(printf '%s\n' "$LIST" | grep -c "^$RESEARCH/.*\.json$")
   echo "  в снапшоте $NOTES заметок — восстанавливаю"
-  "$RESTIC" restore latest --target "$TARGET" --include "$RESEARCH" --no-lock
+  "$RESTIC" restore latest --target "$TARGET" --include "$RESEARCH" --no-lock || die "restic restore research"
   RESTORED_NOTES=$(find "$TARGET$RESEARCH" -name '*.json' 2>/dev/null | wc -l | tr -d ' ')
   echo "  восстановлено $RESTORED_NOTES заметок"
   [ "$RESTORED_NOTES" -gt 0 ] || problem "research-заметки не восстановились"
   if python3 - "$TARGET$RESEARCH" <<'PY'
 import glob, json, os, sys
 bad = 0
-for path in sorted(glob.glob(os.path.join(sys.argv[1], '*.json'))):
+for path in sorted(glob.glob(os.path.join(sys.argv[1], '**', '*.json'), recursive=True)):
     name = os.path.basename(path)
     try:
         with open(path, 'r', encoding='utf-8') as fh:
