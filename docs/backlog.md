@@ -283,7 +283,8 @@
   появилась своя проверка: `infra/backup/check-stratum-data.sh` (только чтение, восстановление
   в `/tmp`, удаляет свой каталог). Прогон: снапшот `70b35f24` (08.12 03:30 CET), `audit.jsonl`
   восстановлен — 19 строк, все JSONL с `ts/client/status`; живой аудит после снапшота вырос до 30 строк
-  (норма); research-заметок пока нет, путь покрыт. Запись — [backup-checks.md](backup-checks.md),
+  (норма). research-заметок ещё нет: их восстановление **не проверялось**, пока проверяется только
+  широкий путь — с первой заметкой проверка включится сама. Запись — [backup-checks.md](backup-checks.md),
   реестр `DT-06`/`DT-07`.
 - [x] **[DSH]** **Perplexity как MCP-клиент** (не парсинг): свой read-only `stratum-mcp` + custom connector,
   токен `perplexity`; сервер развёрнут 2026-12-07 (стек 15, NPM 15), бандл DSH активирован — [stratum-mcp.md](stratum-mcp.md).
