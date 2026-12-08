@@ -229,6 +229,16 @@ def main(out=None):
                 errors.append(f'github.html: нет блока — {label}')
     else:
         errors.append('нет github.html')
+    # Улучшения: реестр, ожидание решения и хотя бы одна запись — иначе страница пуста.
+    improvements = os.path.join(out, 'improvements.html')
+    if os.path.exists(improvements):
+        text_imp = open(improvements, encoding='utf-8').read()
+        for needle, label in (('Реестр улучшений', 'сводка'), ('Ждут вашего решения', 'ожидание решения'),
+                              ('G-01', 'запись реестра')):
+            if needle not in text_imp:
+                errors.append(f'improvements.html: нет блока — {label}')
+    else:
+        errors.append('нет improvements.html')
     # Тема сессии: файл с шапкой front matter не должен терять название —
     # на /sessions.html раньше в колонке «тема» стояло имя файла.
     sessions_dir = os.path.join(build.REPO, 'docs', 'sessions')

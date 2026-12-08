@@ -49,10 +49,11 @@ SESSIONS_DIR = os.path.join(REPO, 'docs', 'sessions')
 CLAIMS_JSON = os.path.join(REPO, 'docs', 'portal', 'claims.json')
 GITHUB_PORTAL = os.path.join(REPO, 'docs', 'github', 'portal.md')
 RULES_REGISTRY = os.path.join(REPO, 'docs', 'rules', 'registry.json')
+IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.7.0'
+VERSION = '1.8.0'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -128,6 +129,7 @@ PAGES = [
     ('recovery.html', 'восстановление', 'Сервер', 'docs/recovery.md', '2026-12-03'),
     ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-06'),
     ('backlog.html', 'бэклог', 'Проект', 'docs/backlog.md', '2026-12-06'),
+    ('improvements.html', 'улучшения', 'Проект', 'docs/improvements.json', '2026-12-09'),
     ('sessions.html', 'сессии', 'Проект', 'docs/sessions/', '2026-12-06'),
     ('claims.html', 'сессии и претензии', 'Проект', 'docs/portal/claims.json', '2026-12-08'),
     ('repositories.html', 'репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
@@ -918,6 +920,46 @@ def session_title(text, name):
     return name
 
 
+def page_improvements():
+    """Реестр улучшений docs/improvements.json: что ждёт решения и история."""
+    try:
+        data = json.loads(open(IMPROVEMENTS_JSON, encoding='utf-8').read())
+    except Exception:
+        data = {}
+    items = data.get('items') if isinstance(data, dict) else None
+    items = [item for item in (items or []) if isinstance(item, dict)]
+    labels = {'new': 'ждёт решения', 'accepted': 'принято', 'done': 'сделано',
+              'rejected': 'отклонено', 'later': 'позже'}
+
+    def row(item):
+        status = labels.get(item.get('status'), item.get('status') or '—')
+        return (f'<tr><td class=d>{html.escape(str(item.get("date") or ""))}</td>'
+                f'<td class=d><code>{html.escape(str(item.get("id") or ""))}</code></td>'
+                f'<td class=d>{html.escape(str(item.get("area") or ""))}</td>'
+                f'<td>{html.escape(str(item.get("title") or ""))}</td>'
+                f'<td class=d>{html.escape(status)}</td>'
+                f'<td class=d>{html.escape(str(item.get("note") or ""))}</td></tr>')
+
+    ordered = sorted(items, key=lambda item: (str(item.get('at') or item.get('date') or ''),
+                                              str(item.get('id') or '')), reverse=True)
+    pending = [item for item in ordered if item.get('status') == 'new']
+    history = [item for item in ordered if item.get('status') != 'new']
+    header = ('<tr><th>дата</th><th>ID</th><th>область</th><th>что</th><th>статус</th>'
+              '<th>где видно</th></tr>')
+    pending_html = ('<table>' + header + ''.join(row(item) for item in pending) + '</table>'
+                    if pending else '<p class=meta>нет предложений, ждущих решения</p>')
+    history_html = ('<table>' + header + ''.join(row(item) for item in history) + '</table>'
+                    if history else '<p class=meta>история пуста</p>')
+    counts = {key: sum(1 for item in items if item.get('status') == key) for key in labels}
+    body = (f'<p class=lead>Реестр улучшений: идеи и уже сделанное — от последних к старым. '
+            f'Всего {len(items)}: новых {counts["new"]}, принято {counts["accepted"]}, '
+            f'сделано {counts["done"]}, позже {counts["later"]}, отклонено {counts["rejected"]}.</p>'
+            + meta('docs/improvements.json')
+            + '<h2>Ждут вашего решения</h2>' + pending_html
+            + '<h2>Реестр</h2>' + history_html)
+    return shell('Улучшения', 'идеи · решения · эффект', body, 'improvements.html')
+
+
 def page_github():
     """GitHub-контур: правила из реестра, сценарии и действия владельца."""
     try:
@@ -1355,6 +1397,7 @@ def main():
     open(os.path.join(OUT, 'sessions.html'), 'w', encoding='utf-8').write(page_sessions())
     open(os.path.join(OUT, 'claims.html'), 'w', encoding='utf-8').write(page_claims())
     open(os.path.join(OUT, 'github.html'), 'w', encoding='utf-8').write(page_github())
+    open(os.path.join(OUT, 'improvements.html'), 'w', encoding='utf-8').write(page_improvements())
     open(os.path.join(OUT, 'documents.html'), 'w', encoding='utf-8').write(page_documents())
     open(os.path.join(OUT, 'security.html'), 'w', encoding='utf-8').write(page_security())
     open(os.path.join(OUT, 'polygon.html'), 'w', encoding='utf-8').write(page_polygon())
