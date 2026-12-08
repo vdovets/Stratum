@@ -4,7 +4,7 @@
   "charter": "docs/recon/loop/CHARTER.md",
   "prompt": "docs/recon/loop/PROMPT.md",
   "model": "docs/recon/loop/model.md",
-  "last_run": null,
+  "last_run": "2026-12-09T02:55:00+03:00",
   "next_run": "2026-12-13T10:00:00+03:00",
   "cadence": "weekly",
   "decisions": {
@@ -26,9 +26,35 @@
     "build_seconds": 1.3,
     "deploy_log_lag": "1.4.0 в журнале против 1.8.0 в проде"
   },
-  "metrics_history": [],
-  "runs": [],
-  "hypotheses": [],
+  "metrics_history": [
+    {
+      "date": "2026-12-09",
+      "registry": 189,
+      "live_checks": 67,
+      "gaps": 14,
+      "pages": 39,
+      "links": 0,
+      "monitors": 20,
+      "containers": 33,
+      "stacks": 16,
+      "bot": "1.18.0"
+    }
+  ],
+  "runs": [
+    {
+      "at": "2026-12-09T02:55:00+03:00",
+      "summary": "прогон 1 (ручной): 14 расхождений — Plane (тома, сеть, 2 сертификата); портал 39 стр., ссылки чисто",
+      "result": "отчёт записан, изменений нет"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H-01",
+      "text": "Частичная регистрация Plane — следствие отсутствия чек-листа нового стека",
+      "status": "proposed",
+      "ref": "P-02"
+    }
+  ],
   "do_not_touch": [
     "AGENTS.md",
     ".github/",
