@@ -66,14 +66,13 @@ or make this repository public». Владелец вернул **public**; пр
 | — Require review from Code Owners | ❌ (см. ниже) |
 | — Require conversation resolution | ✅ |
 | Require status checks to pass | ✅ |
-| — Checks | `verify`, `plugins`, `static`, `secrets`, `title` |
+| — Checks | `verify`, `plugins`, `static`, `secrets`, `title`, `links`, `build`, `versions` |
 | — Require branches to be up to date | ✅ |
 | Require linear history | ✅ |
 
-Проверки `secrets` и `title` появятся в списке только после первого PR с новыми
-job'ами (`.github/workflows/plugins-ci.yml`). До этого ruleset требует три
-существующие: `verify`, `plugins`, `static`; два новых добавьте сразу после
-первого зелёного PR.
+С 2026-12-08 ruleset требует все восемь проверок (в том числе `links`, `build`,
+`versions`) — это зафиксировано в настройках и здесь; обновлено после PR #170,
+который влился с красным `links`.
 
 Почему ruleset, а не classic branch protection: у ruleset'а один явный список
 обхода на все правила, а classic по умолчанию не применяется к админам — именно
@@ -81,9 +80,13 @@ job'ами (`.github/workflows/plugins-ci.yml`). До этого ruleset тре�
 ruleset'а classic-правило для `main` (если оно есть) удалить, чтобы не было двух
 источников сообщений.
 
-Почему approvals = 0 и Code Owners не обязательны: в репозитории один человек,
-сам себя одобрить он не может — обязательное ревью заблокирует все PR навсегда.
-`CODEOWNERS` остаётся картой хозяев и адресатом уведомлений, а не блокировкой.
+Решение владельца (2026-12-08): **approvals = 0**, Code Owners не обязательны.
+В репозитории один человек, сам себя одобрить он не может — обязательное ревью
+заблокировало бы все PR. Ревью остаётся процессом (`code-review` скиллом), а не
+кнопкой; `CODEOWNERS` — карта хозяев и адресат уведомлений.
+
+Порог деревьев в аудите GH-07 — **6** (`MAX_TREES` в `scripts/github-audit.mjs`,
+предупреждение, не блокировка): 3–4 сессии + журнал + запас.
 
 ## Как включить (UI, один раз)
 
