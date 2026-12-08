@@ -118,9 +118,26 @@ def render(text):
         if re.match(r'^(-|\d+\.)\s+', stripped):
             ordered = bool(re.match(r'^\d+\.\s+', stripped))
             items = []
-            while i < len(lines) and re.match(r'^(-|\d+\.)\s+', lines[i].strip()):
-                items.append(re.sub(r'^(-|\d+\.)\s+', '', lines[i].strip()))
-                i += 1
+            while i < len(lines):
+                cur = lines[i]
+                item = re.match(r'^(-|\d+\.)\s+', cur.strip())
+                if item:
+                    items.append(cur.strip()[item.end():])
+                    i += 1
+                    continue
+                # Продолжение пункта: отступ 2–3 пробела (или таб) без своего
+                # маркера. 4+ пробела — это код внутри пункта, а таблица, код,
+                # цитата и разделитель список обрывают. Раньше любая строка с
+                # отступом обрывала список и уходила отдельным абзацем, поэтому
+                # пункты писали одной длинной строкой (ui-review 08.12).
+                indent = len(cur) - len(cur.lstrip(' '))
+                continuation = (2 <= indent <= 3) or cur.startswith('\t')
+                if (items and continuation and cur.strip()
+                        and not re.match(r'^(-|\d+\.)\s|```|> |-{3,}$|\|', cur.strip())):
+                    items[-1] = (items[-1] + ' ' + cur.strip()).strip()
+                    i += 1
+                    continue
+                break
             tag = 'ol' if ordered else 'ul'
             out.append('<%s>%s</%s>' % (tag, ''.join('<li>%s</li>' % _inline(x) for x in items), tag))
             continue

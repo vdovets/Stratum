@@ -50,7 +50,7 @@ CLAIMS_JSON = os.path.join(REPO, 'docs', 'portal', 'claims.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.6.1'
+VERSION = '1.6.2'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -152,6 +152,10 @@ h2 { font-size:11px; font-weight:normal; text-transform:uppercase; letter-spacin
   color:var(--muted); margin:18px 0 6px; font-family:ui-monospace,Consolas,monospace; }
 table { width:100%; border-collapse:collapse; }
 td, th { border-top:1px solid var(--line); padding:7px 8px; vertical-align:top; text-align:left; }
+/* th scope=row — заголовок строки в таблицах «ключ–значение»: семантика для
+   читалки, вид — как у обычной ячейки (иначе первая колонка станет КАПСОМ). */
+th[scope=row] { font:inherit; color:inherit; text-transform:none; letter-spacing:normal;
+  border-top:1px solid var(--line); }
 th { font:10.5px/1.4 ui-monospace,Consolas,monospace; color:var(--muted);
   text-transform:uppercase; letter-spacing:1px; border-top:none; }
 td code { font:12.5px ui-monospace,Consolas,monospace; background:#f1efe9; padding:1px 4px; }
@@ -811,6 +815,89 @@ def sessions_rows(rows):
         for c in rows)
 
 
+TABLE_BLOCK = re.compile(r'<table\b[^>]*>.*?</table>', re.S)
+CODE_TABLE = re.compile(r'<table\b[^>]*class=["\']?code')
+OPEN_TABLE = re.compile(r'<table\b[^>]*>')
+ROW = re.compile(r'<tr\b[^>]*>.*?</tr>', re.S)
+TH = re.compile(r'<th\b[^>]*>')
+
+
+def _scope(match):
+    """Добавить scope="col" в th, если его ещё нет (атрибуты сохраняются)."""
+    tag = match.group(0)
+    if 'scope=' in tag:
+        return tag
+    return re.sub(r'^<th', '<th scope="col"', tag)
+
+
+def semantic_tables(text):
+    """Довести таблицы с шапкой до семантики: <thead> и scope="col".
+
+    Зачем: страницы собираются шаблонами, и каждая таблица писалась как
+    <table><tr><th>… — читалка и скринридер не отличают заголовки от данных
+    (находка ui-review 2026-12-08, закрыта сплошным проходом 09.12). Правим
+    готовый HTML в одном месте, а не сотни литералов в пяти сборщиках.
+    Таблицы без <th> в первой строке и таблицы кода (class=code) не трогаем:
+    заголовков в них нет, там работают другие правила (row scope — ниже).
+    """
+    def fix(match):
+        table = match.group(0)
+        # Фрагмент с вложенной таблицей не правим: закрывающий </table> был бы
+        # не тем, и разметка поехала бы (сейчас таких таблиц в портале нет).
+        if table.lower().count('<table') > 1:
+            return table
+        open_tag = OPEN_TABLE.match(table).group(0)
+        first = ROW.search(table)
+        if not first:
+            return table
+        has_thead = '<thead>' in table
+        if has_thead:
+            # Шапка уже есть — дозаполняем scope у th (иначе регрессия пройдёт CI).
+            return open_tag + TH.sub(_scope, table[len(open_tag):])
+        if '<th' not in first.group(0):
+            return table
+        header = TH.sub(_scope, first.group(0))
+        body = table[first.end():]
+        if body.endswith('</table>'):
+            body = body[:-len('</table>')]
+        return f'{open_tag}<thead>{header}</thead><tbody>{body}</tbody></table>'
+
+    return TABLE_BLOCK.sub(fix, text)
+
+
+def kv_scope_rows(text):
+    """Таблицы «ключ–значение»: первая ячейка строки — заголовок строки.
+
+    У таких таблиц нет шапки, зато каждый ряд — пара «что / что это»; для читалки
+    первая ячейка и есть заголовок строки (scope="row"). Оформление не меняется:
+    CSS даёт th[scope=row] те же шрифт и цвет, что td. Таблицы кода
+    (class=code, номера строк) не трогаем — заголовков там нет.
+    """
+    def fix(match):
+        table = match.group(0)
+        if table.lower().count('<table') > 1:
+            return table
+        if '<thead>' in table or '<th' in table or CODE_TABLE.match(table):
+            return table
+        return re.sub(r'(<tr\b[^>]*>\s*)<td(\s[^>]*)?>', r'\1<th scope="row"\2>', table)
+
+    return TABLE_BLOCK.sub(fix, text)
+
+
+def apply_semantic_tables():
+    """Проход по собранным страницам: семантика таблиц после всей сборки."""
+    for name in sorted(os.listdir(OUT)):
+        if not name.endswith('.html'):
+            continue
+        path = os.path.join(OUT, name)
+        with open(path, encoding='utf-8') as fh:
+            src = fh.read()
+        fixed = kv_scope_rows(semantic_tables(src))
+        if fixed != src:
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(fixed)
+
+
 def session_title(text, name):
     """Тема сессии: `topic:` из front matter, иначе первый `# …`, иначе имя файла."""
     body = text
@@ -959,9 +1046,17 @@ def page_documents():
                 continue
             rel = os.path.relpath(path, REPO)
             lines = text.splitlines()
-            head = next((re.sub(r'^#\s+', '', l).strip() for l in lines if l.startswith('# ')), name)
+            # Файлы с шапкой `---` (front matter): и заголовок, и «первую строку»
+            # берём из тела, иначе в индексе видно «topic: …».
+            body = lines
+            if lines and lines[0].strip() == '---':
+                for idx, line in enumerate(lines[1:], start=1):
+                    if line.strip() == '---':
+                        body = lines[idx + 1:]
+                        break
+            head = next((re.sub(r'^#\s+', '', l).strip() for l in body if l.startswith('# ')), name)
             summary = ''
-            for line in lines[1:]:
+            for line in body[1:]:
                 line = line.strip()
                 if not line or line.startswith(('#', '>', '|', '-', '*', '```', '!')):
                     continue
@@ -1262,6 +1357,7 @@ def main():
                    - {p[0] for p in PAGES})
     if stray:
         raise SystemExit('страницы собраны, но их нет в PAGES: ' + ', '.join(stray))
+    apply_semantic_tables()
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
           f'{len(tables.get("domains", []))} domains, {len(tables.get("stacks", []))} stacks, '
           f'{len(PAGES)} pages, v{BUILD["version"]} {BUILD["commit"]}, '
