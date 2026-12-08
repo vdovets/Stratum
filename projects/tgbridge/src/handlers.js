@@ -186,8 +186,12 @@ async function handleTagCallback(cb, chatId, threadId, role) {
     if (!resolved || resolved.ambiguous) {
       return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Теги обновились — откройте /tags' });
     }
+    // Фильтр из callback: область важнее статуса, но оба едут в ссылке страницы.
+    const callbackFilter = parsed.area
+      ? tagsView.parseFilter(parsed.area)
+      : tagsView.parseFilter(parsed.status);
     const page = tagsView.tagPageView(topicsRecords(chatId), resolved.tag, {
-      chatId, page: parsed.page, filter: tagsView.parseFilter(parsed.status),
+      chatId, page: parsed.page, filter: callbackFilter,
     });
     await tg('answerCallbackQuery', { callback_query_id: cb.id });
     return edit(page.text, page.keyboard || { inline_keyboard: [] });

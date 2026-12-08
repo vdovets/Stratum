@@ -164,7 +164,7 @@ curl -H "Authorization: Bearer $TAGS_API_TOKEN" -H 'content-type: application/js
 | Экран | Что видно | Запись | Обновление |
 |---|---|---|---|
 | Telegram | `/tags` (облако в General, теги темы), `/tags <тег> [фильтр]` — страница тега, `/find` | `/tag`, `/untag`, кнопки, `tag_grant` | сразу |
-| Портал `core.offlinenet.io/tags.html` | облако, фильтры, темы с чипами, сниппеты, аудит; тёмная и мобильная тема | нет (read-only) | ≤ 60 с (`src/features/tags-view.js` + `/tags/export`) |
+| Портал `core.offlinenet.io/tags.html` | облако, фильтры, темы с чипами, сниппеты, аудит; тёмная и мобильная тема | нет (read-only) | ≤ 60 с (`docs/portal/tags_page.py` + `/tags/export`) |
 | Веб/PWA `agents.offlinenet.io` | кнопка **🏷 Теги** в шапке: облако, фильтры, поиск, темы, страница тега, аудит | да, если на сервере есть токен | ≤ 60 с (опрос) |
 
 - **Страница тега (Telegram).** Группировка «активные»/«архив», счётчики тем и сообщений,

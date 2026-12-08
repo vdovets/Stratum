@@ -396,10 +396,13 @@ test('T-210: GET /tags/export без токена отдаёт снимок, н�
 test('T-210: экспорт не отдаёт чужие чаты и поддерживает только GET', async () => {
   bindingModel.bind({ chatId: -100999, threadId: 1, sessionId: 'session-x', title: 'Чужой', area: '/workspace' });
   tags.addTags(-100999, 1, ['секрет']);
+  // Индекс общий: сообщение из чужого чата не должно попасть в экспорт.
+  index.record({ chatId: -100999, threadId: 1, messageId: 1, text: 'чужое #секрет', ts: Date.now(), source: 'tg' });
   bind(5);
   const body = (await call(makeApi(), { url: '/tags/export' })).json();
   assert.equal(body.totals.topics, 1);
   assert.equal(body.tags.find((t) => t.tag === 'секрет'), undefined);
+  assert.equal(body.messages.length, 0, 'сообщения чужих чатов не отдаются');
 
   const post = await call(makeApi(), { method: 'POST', url: '/tags/export', body: {} });
   assert.equal(post.status, 405);

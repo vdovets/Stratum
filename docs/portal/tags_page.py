@@ -26,7 +26,8 @@ LEAD = ('<p class=lead>Теги агента в одном месте: обла�
 
 STYLE = """
 <style>
-  .tags-page { --tw-line: var(--line); --tw-soft: #f4f2ec; --tw-chip: #fff; --tw-ink: var(--ink); }
+  .tags-page { --tw-line: var(--line); --tw-soft: #f4f2ec; --tw-chip: #fff; --tw-ink: var(--ink);
+    color-scheme: light dark; }
   .tags-page .tw-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center;
     border:1px solid var(--tw-line); background:#fff; padding:10px 12px; margin:0 0 14px; }
   .tags-page .tw-bar label { font:10.5px/1.4 ui-monospace,Consolas,monospace; color:var(--muted);
@@ -48,7 +49,7 @@ STYLE = """
   .tags-page .tw-cloud h2 { margin:0 0 8px; }
   .tags-page .chip { display:inline-flex; gap:5px; align-items:baseline; font:11px/1.6 ui-monospace,Consolas,monospace;
     border:1px solid var(--tw-line); background:var(--tw-chip); color:var(--tw-ink); padding:1px 7px;
-    margin:0 4px 4px 0; cursor:pointer; }
+    margin:0 4px 4px 0; cursor:pointer; touch-action:manipulation; }
   .tags-page .chip .n { color:var(--muted); }
   .tags-page .chip[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#fff; }
   .tags-page .chip[aria-pressed=true] .n { color:#dbe4ef; }
@@ -78,11 +79,14 @@ STYLE = """
   @media (max-width:720px) {
     .tags-page .tw-bar { gap:6px; padding:8px 10px; }
     .tags-page .tw-bar input[type=search] { flex-basis:100%; }
+    /* На телефоне цель нажатия — не меньше 44 px: чип был 20 px. */
+    .tags-page .chip { padding:8px 11px; font-size:12.5px; margin:0 6px 6px 0; }
+    .tags-page .tw-row .t, .tags-page .tw-msg .snip { overflow-wrap:anywhere; }
     .tags-page .tw-stamp { margin-left:0; flex-basis:100%; }
     .tags-page .tw-row { grid-template-columns:1fr; }
   }
   @media (prefers-color-scheme:dark) {
-    .tags-page { --tw-line:#3a3f47; --tw-soft:#22262c; --tw-chip:#242a31; --tw-ink:#e6e3da; }
+    .tags-page { --tw-line:#3a3f47; --tw-soft:#22262c; --tw-chip:#242a31; --tw-ink:#e6e3da; color-scheme:dark; }
     .tags-page .tw-bar, .tags-page .tw-cloud, .tags-page .tw-bar input[type=search],
     .tags-page .tw-bar select, .tags-page .chip { background:#1b1f25; color:#e6e3da; }
     .tags-page .tw-bar button { background:#8fb0d4; border-color:#8fb0d4; color:#14171b; }
@@ -101,6 +105,7 @@ SCRIPT = """
   var q = document.getElementById('tw-q');
   var areaSel = document.getElementById('tw-area');
   var statusSel = document.getElementById('tw-status');
+  var typeSel = document.getElementById('tw-type');
   var stamp = document.getElementById('tw-stamp');
   var cloud = document.getElementById('tw-cloud');
   var main = document.getElementById('tw-main');
@@ -239,8 +244,9 @@ SCRIPT = """
   function render() {
     if (!data) return;
     var tagText = selected ? '#' + selected : 'все теги';
-    var list = topicsView();
-    var msgs = messagesOf(selected);
+    var type = typeSel.value;
+    var list = type === 'messages' ? [] : topicsView();
+    var msgs = type === 'topics' ? [] : messagesOf(selected);
     main.textContent = '';
     var line = el('div', 'tw-tagline');
     line.textContent = '🏷 ' + tagText + ' · ' + list.length + ' ' + plural(list.length, 'тема', 'темы', 'тем')
@@ -248,7 +254,7 @@ SCRIPT = """
       + (data.totals ? ' · всего в магазине: ' + data.totals.manual + ' ручных меток, ' + data.totals.messages + ' сообщений' : '');
     main.appendChild(line);
 
-    if (!list.length) {
+    if (!list.length && type !== 'messages') {
       main.appendChild(el('div', 'empty', selected
         ? 'С этим тегом пока нет тем. Тег мог быть снят или тема переименована — обновите страницу.'
         : 'Тем с тегами пока нет. Поставьте тег в теме: /tag <тег> в Telegram.'));
@@ -360,6 +366,7 @@ SCRIPT = """
   q.addEventListener('input', render);
   areaSel.addEventListener('change', render);
   statusSel.addEventListener('change', render);
+  typeSel.addEventListener('change', render);
   refreshBtn.addEventListener('click', function () { load(); });
   window.addEventListener('hashchange', function () { select(fromHash(), false); });
 
@@ -381,6 +388,8 @@ BODY = """
     <select id="tw-area"><option value="">все</option></select>
     <label for="tw-status">статус</label>
     <select id="tw-status"><option value="">все</option><option value="active">активные</option><option value="archive">архив</option></select>
+    <label for="tw-type">тип</label>
+    <select id="tw-type"><option value="">всё</option><option value="topics">темы</option><option value="messages">сообщения</option></select>
     <button id="tw-refresh" type="button">Обновить</button>
     <span id="tw-stamp" class="tw-stamp" role="status" aria-live="polite">загрузка…</span>
   </div>

@@ -21,10 +21,13 @@ window.__ModuleLoader__.load({
       createPortal = undefined
     }
 
-    /** Слот шапки сессии: list-слот, id свой, порядок после встроенных. */
+    /**
+     * Слот шапки сессии: list-слот, id свой, порядок после встроенных
+     * (`agent-preset` −10, `subagent-catalog` 10, `job-list` 20).
+     */
     const SLOT = 'conversation.session.header.actions'
     const SLOT_ID = 'stratum-tags'
-    const SLOT_ORDER = 12
+    const SLOT_ORDER = 30
     /** Наш серверный прокси; пути точные и объявлены хост-половиной. */
     const API = '/api/stratum-tags'
     /** Требование задания: изменение тега видно не позже минуты. */
@@ -45,6 +48,7 @@ window.__ModuleLoader__.load({
         fontSize: '12px',
         lineHeight: '18px',
         cursor: 'pointer',
+        touchAction: 'manipulation',
         fontFamily: 'inherit',
       },
       panel: {
@@ -66,6 +70,10 @@ window.__ModuleLoader__.load({
         fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
         fontSize: '12.5px',
         lineHeight: '18px',
+        // Длинные названия и сниппеты не должны ломать вёрстку; прокрутка панели
+        // не тянет за собой страницу.
+        wordBreak: 'break-word',
+        overscrollBehavior: 'contain',
       },
       head: { display: 'flex', gap: '8px', alignItems: 'baseline', justifyContent: 'space-between' },
       title: { fontWeight: 600, fontSize: '13px' },
@@ -110,6 +118,7 @@ window.__ModuleLoader__.load({
         font: 'inherit',
         fontSize: '11.5px',
         cursor: 'pointer',
+        touchAction: 'manipulation',
       },
       chipActive: {
         padding: '1px 6px',

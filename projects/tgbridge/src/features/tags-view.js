@@ -197,13 +197,19 @@ function parseTagArg(arg) {
 
 // --- кнопки и callback -------------------------------------------------------
 
-/** Кнопка «открыть тег»: `tag:h:<ключ>[:<страница>[:<статус>]]` (≤ 64 байт). */
-function cbTagView(tag, page = 1, filter = '') {
+/**
+ * Кнопка «открыть тег»: `tag:h:<ключ>[:<страница>[:<статус>[:<область>]]]`.
+ * Фильтр едет вместе с номером страницы — иначе ➡️ терял бы область.
+ * Худший случай: 6+1+6+1+4+1+1+1+32 = 53 байт — влезает в лимит 64.
+ * @param {{status?:string, area?:string}} [filter]
+ */
+function cbTagView(tag, page = 1, filter = {}) {
   const key = tagKey(tag);
   const p = Math.max(1, Number(page) || 1);
-  const status = filter === 'active' ? 'a' : filter === 'archive' ? 'r' : '';
-  if (status) return `tag:h:${key}:${p}:${status}`;
-  return p > 1 ? `tag:h:${key}:${p}` : `tag:h:${key}`;
+  const status = filter.status === 'active' ? 'a' : filter.status === 'archive' ? 'r' : '';
+  const area = filter.area ? String(filter.area) : '';
+  if (!status && !area) return p > 1 ? `tag:h:${key}:${p}` : `tag:h:${key}`;
+  return `tag:h:${key}:${p}:${status || '-'}:${area}`;
 }
 
 function cbTagPage(tag, page, filter) {
@@ -216,7 +222,7 @@ function cbTagCloud() {
 
 /**
  * Разобрать callback окна тегов.
- * @returns {{kind:string, key?:string, page?:number, status?:string}}
+ * @returns {{kind:string, key?:string, page?:number, status?:string, area?:string}}
  */
 function parseTagCallback(data) {
   const parts = String(data || '').split(':');
@@ -231,7 +237,8 @@ function parseTagCallback(data) {
     case 'h': {
       const page = Math.max(1, Number(parts[3]) || 1);
       const status = parts[4] === 'a' ? 'active' : parts[4] === 'r' ? 'archive' : '';
-      return { kind: 'view', key: String(parts[2] || ''), page, status };
+      const area = parts[5] && parts[5] !== '-' ? String(parts[5]) : '';
+      return { kind: 'view', key: String(parts[2] || ''), page, status, area };
     }
     default:
       return { kind: 'unknown' };
@@ -302,14 +309,14 @@ function tagPageView(recs, rawTag, options = {}) {
 
   const lines = [
     `🏷 #${tag} · ${all.length} ${topicsIndex.plural(all.length, ['тема', 'темы', 'тем'])}`
-      + ` · ${messages.length} ${topicsIndex.plural(messages.length, ['сообщение', 'сообщения', 'сообщений'])}`,
+      + ` · ${indexMessagesList.length} ${topicsIndex.plural(indexMessagesList.length, ['сообщение', 'сообщения', 'сообщений'])}`,
     `Активные: ${groups.active || 0} · Архив: ${groups.archive || 0}`,
   ];
   if (tags.isReserved(tag) && !manual.length) {
     lines.push('Авто-тег: ставит бот по области, статусу или событиям — вручную не ставится.');
   }
   if (filter.kind) {
-    lines.push(`Фильтр: ${filterLabel(filter)} — показано ${filtered.length} из ${all.length}; /tags ${tag} — сбросить.`);
+    lines.push(`Фильтр: ${filterLabel(filter)} — показано ${filtered.length} из ${all.length} тем, ${messages.length} из ${indexMessagesList.length} сообщений; /tags ${tag} — сбросить.`);
   }
   lines.push('', 'Открыть тему — кнопкой ниже.');
   if (pages > 1) lines.push(`Страница ${page} из ${pages}.`);
@@ -368,21 +375,26 @@ function tagPageKeyboard(items, options = {}) {
   }
 
   const groups = options.groups || {};
+  // Текущий фильтр: статус и область едут вместе — иначе ➡️ терял бы область.
+  const activeStatus = filter.kind === 'status' ? filter.value : '';
+  const activeArea = filter.kind === 'area' ? filter.value : '';
+  const keep = { area: activeArea };
   const filters = [];
   if (groups.active) {
-    filters.push({ text: `Активные · ${groups.active}`, callback_data: cbTagView(tag, 1, 'active') });
+    filters.push({ text: `Активные · ${groups.active}`, callback_data: cbTagView(tag, 1, { ...keep, status: 'active' }) });
   }
   if (groups.archive) {
-    filters.push({ text: `Архив · ${groups.archive}`, callback_data: cbTagView(tag, 1, 'archive') });
+    filters.push({ text: `Архив · ${groups.archive}`, callback_data: cbTagView(tag, 1, { ...keep, status: 'archive' }) });
   }
-  if (filter.kind) filters.push({ text: 'Все', callback_data: cbTagView(tag, 1) });
+  if (filter.kind) filters.push({ text: 'Все', callback_data: cbTagView(tag, 1, {}) });
   if (filters.length) rows.push(filters.slice(0, 3));
 
   if (pages > 1) {
     const nav = [];
-    if (page > 1) nav.push({ text: '⬅️', callback_data: cbTagPage(tag, page - 1, filter.kind === 'status' ? filter.value : '') });
+    const navFilter = { status: activeStatus, area: activeArea };
+    if (page > 1) nav.push({ text: '⬅️', callback_data: cbTagPage(tag, page - 1, navFilter) });
     nav.push({ text: `${page}/${pages}`, callback_data: 'tag:page' });
-    if (page < pages) nav.push({ text: '➡️', callback_data: cbTagPage(tag, page + 1, filter.kind === 'status' ? filter.value : '') });
+    if (page < pages) nav.push({ text: '➡️', callback_data: cbTagPage(tag, page + 1, navFilter) });
     rows.push(nav);
   }
 
@@ -489,7 +501,7 @@ function sortedCounts(counts) {
 
 /**
  * Облако тегов в General: counts, топ, авто-сводка и кнопки на страницы тегов.
- * Текст собирает `tags.cloudText` (один источник с `/tag list`), кнопки — здесь.
+ * Текст — здесь, кнопки — `cloudKeyboard`; реестр (`/tag list`) остаётся в `tags.js`.
  */
 function cloudView(recs, options = {}) {
   const index = options.index || require('./tag-index');
@@ -513,6 +525,9 @@ function cloudView(recs, options = {}) {
     '/find <текст> — поиск по темам и сообщениям · /tag list — реестр.',
     'Ставят владелец и те, кому выдано право в теме: /tag_grant <id>.',
   ];
+  // Кнопок не больше 18: об остальных честно говорим, а не молчим.
+  const hiddenManual = sortedCounts(counts).length - MAX_CLOUD_TAGS;
+  if (hiddenManual > 0) lines.splice(4, 0, `и ещё ${hiddenManual} — /tag list или /find <текст>.`);
   return { kind: 'cloud', text: lines.join('\n'), keyboard: cloudKeyboard(recs, options), counts, auto, messageTotal };
 }
 

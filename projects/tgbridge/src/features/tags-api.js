@@ -309,6 +309,9 @@ function createTagsApi(options = {}) {
     const auto = tags.autoCounts(recs, sourceOf);
     const byKey = new Map(recs.map((rec) => [`${Number(rec.chatId)}:${Number(rec.threadId) || 0}`, rec]));
     const allowed = allowedChats();
+    // Один проход по индексу на весь экспорт: без этого `autoTagsFor` перечитывал
+    // бы индекс на каждую тему (до 400 × 2000 записей на каждый запрос раз в минуту).
+    const lastSourceByKey = typeof index.lastSources === 'function' ? index.lastSources() : new Map();
 
     const topicItems = recs.slice()
       .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ru'))
@@ -321,14 +324,20 @@ function createTagsApi(options = {}) {
         status: statusBucket(rec),
         sessionId: String(rec.sessionId || ''),
         tags: tags.manualTags(rec),
-        auto: autoFor(rec, []).map((item) => item.tag),
+        auto: tags.autoTagsFor(rec, {
+          lastSource: lastSourceByKey.get(`${Number(rec.chatId)}:${Number(rec.threadId) || 0}`) || '',
+          events: [],
+        }).map((item) => item.tag),
         boundAt: Number(rec.boundAt) || 0,
         checkedAt: Number(rec.checkedAt) || 0,
         topicUrl: topicUrlOf(rec),
         sessionUrl: sessionUrlOf(rec.sessionId),
       }));
 
-    const messages = index.list({ pageSize: EXPORT_MESSAGES }).items.map((entry) => {
+    // Чужие чаты не отдаём и в сообщениях: индекс общий, а фильтр — по ALLOWED_CHATS.
+    const messages = index.list({ pageSize: EXPORT_MESSAGES }).items
+      .filter((entry) => !allowed.size || allowed.has(String(entry.chatId)))
+      .map((entry) => {
       const rec = byKey.get(`${Number(entry.chatId)}:${Number(entry.threadId) || 0}`);
       return {
         tag: entry.tag,

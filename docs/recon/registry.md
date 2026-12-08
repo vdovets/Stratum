@@ -162,7 +162,7 @@
 | DC-02 | `architecture-map.md` | карта | ✅ переписана 2026-12-03 |
 | DC-03 | `handover.md` | передача | ✅ 14 стеков |
 | DC-04 | `portal-map.md` | правила портала | ✅ 24 страницы из 24 |
-| DC-05 | `telegram-bridge.md` | мост | ✅ 66 команд совпадают с кодом |
+| DC-05 | `telegram-bridge.md` | мост | ✅ 67 команд совпадают с кодом |
 | DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ✅ |
 | DC-07 | `decisions/0001–0017` | ADR | ✅ 0017 — модель тегов tgbridge |
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |

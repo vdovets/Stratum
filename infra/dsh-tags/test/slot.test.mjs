@@ -11,8 +11,14 @@ import assert from 'node:assert/strict'
 
 const SLOT = 'conversation.session.header.actions'
 const OWN_ID = 'stratum-tags'
-/** Id, которые занимают встроенные пакеты DSH (по их client.js). */
-const SHIPPED_IDS = ['subagent-catalog', 'agent-terminals']
+/** Id и порядки, которые занимают встроенные пакеты DSH (по их client.js). */
+const SHIPPED = {
+  'agent-preset': -10,
+  'subagent-catalog': 10,
+  'job-list': 20,
+  'agent-terminals': 0,
+}
+const SHIPPED_IDS = Object.keys(SHIPPED)
 
 let loadSeq = 0
 
@@ -67,6 +73,8 @@ test('id свой и не крадёт чужую ячейку; порядок �
   assert.ok(!SHIPPED_IDS.includes(options.id), 'id занят встроенным пакетом: ' + options.id)
   assert.equal(typeof options.order, 'number', 'order обязан быть числом')
   assert.ok(Number.isFinite(options.order))
+  // «После встроенных» — не на словах: порядок больше самого правого (job-list, 20).
+  assert.ok(options.order > SHIPPED['job-list'], 'order ' + options.order + ' должен быть после job-list')
 })
 
 test('каждая регистрация уникальна по паре слот+id', async () => {

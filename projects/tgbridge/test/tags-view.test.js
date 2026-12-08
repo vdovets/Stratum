@@ -196,6 +196,19 @@ test('T-208: фильтр по области выбирает тему по are
   assert.match(filtered.text, /Фильтр: область crypto/);
   assert.match(filtered.text, /Крипто/);
   assert.doesNotMatch(filtered.text, /Рабочая/);
+  // Навигация сохраняет область: на странице 2 фильтр тот же.
+  for (let i = 8; i <= 20; i += 1) {
+    bind(i, { title: `Крипто ${i}`, area: '/workspace/projects/crypto' });
+    tags.addTags(CHAT, i, ['проект']);
+  }
+  const page2 = view.tagPageView(recs(), 'проект', { chatId: CHAT, filter: view.parseFilter('crypto'), page: 2 });
+  assert.equal(page2.shown, 14, 'фильтр области сохраняется на второй странице');
+  const nav = page2.keyboard.inline_keyboard.find((row) => row.some((b) => b.text === '⬅️'));
+  assert.ok(nav, 'есть кнопка назад');
+  const back = nav.find((b) => b.text === '⬅️');
+  const backParsed = view.parseTagCallback(back.callback_data);
+  assert.equal(backParsed.area, 'crypto', '⬅️ несёт область');
+  assert.equal(backParsed.page, 1);
 });
 
 test('T-208: parseTagArg понимает «тег фильтр» и не путает тег с мусором', () => {
@@ -247,10 +260,18 @@ test('T-209: callback с тегом ≤ 64 байт и переживает 32-�
   assert.deepEqual(resolved, { tag: long });
   assert.equal(view.resolveTagKey(recs(), 'zzzzzz'), null, 'устаревший ключ — null, а не догадка');
 
-  const parsed = view.parseTagCallback(view.cbTagView('проект', 3, 'archive'));
+  const parsed = view.parseTagCallback(view.cbTagView('проект', 3, { status: 'archive' }));
   assert.equal(parsed.kind, 'view');
   assert.equal(parsed.page, 3);
   assert.equal(parsed.status, 'archive');
+  assert.equal(parsed.area, '');
+  // Область едет в ссылке вместе со страницей — иначе ➡️ потерял бы фильтр.
+  const areaCb = view.cbTagView('проект', 2, { area: 'crypto' });
+  assert.ok(Buffer.byteLength(areaCb, 'utf8') <= 64, areaCb);
+  const areaParsed = view.parseTagCallback(areaCb);
+  assert.equal(areaParsed.page, 2);
+  assert.equal(areaParsed.area, 'crypto');
+  assert.equal(areaParsed.status, '');
   assert.equal(view.parseTagCallback('tag:page').kind, 'page');
   assert.equal(view.parseTagCallback('tag:cloud').kind, 'cloud');
   assert.equal(view.parseTagCallback('tag:unknown').kind, 'unknown');

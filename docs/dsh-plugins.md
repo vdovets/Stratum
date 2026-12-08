@@ -674,13 +674,17 @@ Exemption не выдавал — это отдельное решение вл�
 | `@stratum/tags` | 0.1.0 | ✅ наш код | клиентская половина: только `React.createElement` и стили, единственный сетевой вызов — свой `/api/stratum-tags/*`, нет `eval`, `child_process`, записи на диск; host-половина читает один файл секрета и ходит только на `tgbridge:8098`, ставит два точных маршрута под `/api`, токен в логи и в ответ не попадает |
 
 - **Слот:** `conversation.session.header.actions` (list), `id: stratum-tags`,
-  `order: 12`; id не совпадает с встроенными (`subagent-catalog`, `agent-terminals`),
-  иначе заняли бы чужую ячейку. Тест слота — `infra/dsh-tags/test/slot.test.mjs`
-  (в CI `plugins` шаг «Тесты окна тегов»).
+  `order: 30` — после встроенных (`agent-preset` −10, `subagent-catalog` 10,
+  `job-list` 20) и не в их ячейке; тест слота проверяет и id, и порядок
+  (`infra/dsh-tags/test/slot.test.mjs`, в CI `plugins` шаг «Тесты окна тегов»).
 - **Сеть и секреты:** браузер видит только `GET /api/stratum-tags/state` и
   `POST /api/stratum-tags/tag`; Bearer-токен моста добавляет хост-половина из
-  `/run/secrets/tags-token`. Без файла токена чтение отвечает 503, запись — 503,
-  окно работает read-only. Значение токена не пишется ни в логи, ни в ответы.
+  `/run/secrets/tags-token` (маршруты — `ctx.connection.fetch.register`, точные
+  `/api/…`: только владелец с DSH-кукой, не сеть). Без файла токена чтение идёт
+  через открытый `/tags/export` (данные видны), запись отвечает 503 — окно только
+  читает. Запись идёт от имени владельца (в вебе ролей нет), поэтому в аудите
+  `source: 'api'` без `by`; роли и `grant` действуют для пользователей Telegram.
+  Значение токена не пишется ни в логи, ни в ответы.
 - **Установка (при деплое 1.18.0):** `bash scripts/install-tags-token.sh` (копия
   секрета в `/opt/stacks/dsh/secrets/tags-token`, 600), затем
   `plugin_manager install_bundle /workspace/infra/dsh-tags` → проверить:

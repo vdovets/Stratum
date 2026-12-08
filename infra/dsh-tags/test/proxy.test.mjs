@@ -25,9 +25,12 @@ function fakeCtx() {
       return () => {}
     },
     connection: {
-      registerFetchRoute(owner, route) {
-        routes.push(route)
-        return () => {}
+      // Публичный API DSH: ctx.connection.fetch.register(route) → disposer.
+      fetch: {
+        register(route) {
+          routes.push(route)
+          return async () => {}
+        },
       },
     },
   }
@@ -78,7 +81,6 @@ test('маршруты точные, под /api и с нужными метод
   const state = routeByName(routes, 'state')
   const tag = routeByName(routes, 'tag')
   assert.ok(state && tag, 'оба маршрута зарегистрированы')
-  assert.equal(state.kind, 'exact')
   assert.deepEqual(state.methods, ['GET'])
   assert.deepEqual(tag.methods, ['POST'])
   for (const route of routes) {
@@ -106,15 +108,19 @@ test('чтение: Bearer добавляет сервер, токен не ух
   assert.match(String(calls[0].headers.Authorization), new RegExp('^Bearer ' + TOKEN + '$'))
 })
 
-test('без токена чтение отвечает 503 и панель знает, что запись выключена', async () => {
+test('без токена чтение идёт через открытый экспорт, запись выключена', async () => {
   const { apply } = await loadPlugin()
   const { ctx, routes } = fakeCtx()
-  fakeUpstream(() => ({ payload: BODY }))
+  const calls = fakeUpstream(() => ({ payload: BODY }))
   apply(ctx, { token: '', tokenFile: '/nonexistent/tags-token' })
   const state = routeByName(routes, 'state')
   const res = await state.fetch(new Request('http://localhost/api/stratum-tags/state'))
-  assert.equal(res.status, 503)
-  assert.equal((await res.json()).error, 'no-token')
+  assert.equal(res.status, 200)
+  const body = await res.json()
+  assert.equal(body.ok, true)
+  assert.equal(body.proxy.readOnly, true, 'панель обязана знать, что запись выключена')
+  assert.equal(calls[0].url, 'http://tgbridge:8098/tags/export')
+  assert.equal(calls[0].headers.Authorization, undefined, 'без токена запрос идёт без Authorization')
 
   const tag = routeByName(routes, 'tag')
   const write = await tag.fetch(new Request('http://localhost/api/stratum-tags/tag', {

@@ -5,9 +5,10 @@
  *       возвращает ответ — токен в страницу не попадает никогда.
  * @exports name, inject, apply
  * @uses config (endpoint, tokenFile), fetch, node:fs
- * @invariants Токен читается только на сервере и не логируется; запись выключена,
- *             если токена нет; маршруты — точные `/api/…` на connection, поэтому
- *             их видят только аутентифицированные владельцы (DSH-куки), а не сеть.
+ * @invariants Токен читается только на сервере и не логируется; без токена чтение
+ *             идёт через открытый `/tags/export` (read-only), а запись выключена;
+ *             маршруты — точные `/api/…` на `ctx.connection.fetch`, поэтому их
+ *             видят только аутентифицированные владельцы (DSH-куки), не сеть.
  */
 import fs from 'node:fs'
 
@@ -37,19 +38,21 @@ function json(body, status = 200) {
   })
 }
 
-/** Прокси: один запрос к мосту с токеном; ответ как есть (JSON). */
+/**
+ * Прокси: один запрос к мосту.
+ * Пустой `token` — запрос без Authorization: так читается открытый `/tags/export`,
+ * когда файла секрета нет (окно остаётся работоспособным, но только на чтение).
+ */
 async function upstream(endpoint, path, token, { method = 'GET', body } = {}) {
-  const init = {
+  const headers = { accept: 'application/json' }
+  if (token !== '') headers.Authorization = `Bearer ${token}`
+  if (body !== undefined) headers['content-type'] = 'application/json'
+  const res = await fetch(`${endpoint}${path}`, {
     method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      accept: 'application/json',
-      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
-    },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(5000),
-  }
-  const res = await fetch(`${endpoint}${path}`, init)
+  })
   const text = await res.text()
   let payload
   try {
@@ -73,16 +76,13 @@ export function apply(ctx, config = {}) {
 
   /** GET /api/stratum-tags/state — снимок для панели (тот же /tags/export). */
   const stateRoute = {
-    kind: 'exact',
     path: `${ROUTES}/state`,
     methods: ['GET'],
     requestBody: 'buffered',
     async fetch() {
-      if (token === '') {
-        return json({ ok: false, error: 'no-token', message: 'На сервере нет токена тегов — окно читает только Telegram.' }, 503)
-      }
       try {
-        const { status, payload } = await upstream(endpoint, '/tags/export', token)
+        // Без токена — открытый экспорт моста: панель показывает данные read-only.
+        const { status, payload } = await upstream(endpoint, '/tags/export', readOnly ? '' : token)
         if (status !== 200 || !payload || payload.ok !== true) {
           return json({ ok: false, error: 'upstream', status, message: 'мост тегов не ответил' }, 502)
         }
@@ -95,7 +95,6 @@ export function apply(ctx, config = {}) {
 
   /** POST /api/stratum-tags/tag — ручной тег через мост (запись только с токеном). */
   const writeRoute = {
-    kind: 'exact',
     path: `${ROUTES}/tag`,
     methods: ['POST'],
     requestBody: 'buffered',
@@ -128,12 +127,14 @@ export function apply(ctx, config = {}) {
     },
   }
 
-  const disposeState = ctx.connection.registerFetchRoute(ctx, stateRoute)
-  const disposeWrite = ctx.connection.registerFetchRoute(ctx, writeRoute)
-  ctx.effect?.(() => () => {
-    disposeState?.()
-    disposeWrite?.()
-  }, '@stratum/tags: маршруты тегов')
+  // Публичный API DSH: ctx.connection.fetch.register(route) — точный маршрут под /api.
+  // Старая сборка DSH могла не иметь этого реестра: тогда плагин молчит, а не падает.
+  if (typeof ctx.connection?.fetch?.register !== 'function') {
+    log?.warn?.('@stratum/tags: в этой сборке DSH нет ctx.connection.fetch — маршруты не зарегистрированы')
+    return
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(stateRoute), '@stratum/tags: чтение')
+  ctx.effect?.(() => ctx.connection.fetch.register(writeRoute), '@stratum/tags: запись')
 
   log?.info?.(`@stratum/tags: маршруты ${ROUTES}/state и ${ROUTES}/tag (${readOnly ? 'только чтение' : 'чтение и запись'})`)
 }
