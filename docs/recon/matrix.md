@@ -190,11 +190,12 @@ BT-07 — HTTP-приёмник `:8098`: 10 маршрутов (5 старых +
 | DC-29 `prompts/parallel-sessions-hardening.md` | ✅ | ТЗ: аллокация, мерж, уборка, генерация `active.md` |
 | DC-21 `prompts/portal-ui-sweep.md` | ✅ | порог P1/P2/P3, деление на две сессии |
 | DC-22 `triplex.md` | ✅ | утверждено 07.12; этапы 0–1 выложены |
-| DC-20 `skills.md` | ✅ | 8 скиллов: goal-plan, preflight, plugin-audit, recon, deploy-check, code-review, second-opinion, ui-review |
+| DC-20 `skills.md` | ✅ | 9 скиллов: goal-plan, preflight, plugin-audit, recon, deploy-check, code-review, second-opinion, ui-review, tags |
 | DC-25 `brand.md` | ✅ | 07.12 выложено: заглушка, портал, журнал, BTC, DSH 0.2.0; ручные шаги TG/GitHub — в документе |
 | DC-30 `plan-and-goal.md` | ✅ | правило в `AGENTS.md`, скилл `goal-plan`, 4 задачи `new_once`, свод долгов вс 20:00, 2026-12-07 |
 | DC-31 `alice-yandex360.md` | ✅ | 2026-12-08: тарифы 360 для бизнеса, лимиты «Задач», плагины, промты, сценарии; проверено MCP и справкой Яндекса |
 | DC-32 `n8n.md` | ✅ | 2026-12-08: карта применения (вход событий), цена, триггеры, пилот; не включено |
+| DC-33 `tags.md` | ✅ | 2026-12-08: теги tgbridge — модель, права, авто-теги, аудит, индекс, API, лимиты, откат; 1.17.0 |
 
 ## Внешние сервисы
 
