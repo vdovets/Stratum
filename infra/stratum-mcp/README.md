@@ -120,7 +120,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' https://mcp.offlinenet.io/mcp
 ```
 
-Живые задержки и лимит (из корня репозитория, только чтение):
+Живые задержки и лимит (из корня репозитория; данные сервиса не меняются, аудит пишет только отказы 429):
 
 ```bash
 node scripts/mcp-loadtest.mjs --health-only --health-requests 120
