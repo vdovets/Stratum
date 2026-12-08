@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Проверка собранного портала: одно меню, карта без потерь, живые ссылки, без JS.
+"""Проверка сборки портала: меню, карта, ссылки, без JS, разметка рендера.
 
 Зачем: 06.12.2026 выяснилось, что меню и карта портала собирались из двух разных
 списков — три страницы были в меню, но выпали из карты (21 строка при 24 живых).
 Теперь список один (`PAGES`), а этот тест ловит недопустимые состояния сборки:
 страница без строки, строка без страницы, ссылка в никуда, появление JS.
+С 08.12 проверяет и разметку markdown-рендера: `<thead>`/`scope` у таблиц и один
+атрибут `class` у блоков кода (и на синтетическом примере, и на исходниках страниц).
 
 Запуск: python3 docs/portal/test_portal.py [каталог сборки]
 Без аргумента проверяется docs/portal/html (то, что лежит рядом с build.py).
@@ -15,6 +17,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402  (PAGES и nav_tree должны быть в одном месте)
+import md  # noqa: E402  (рендер markdown: заголовки таблиц и блоки кода)
 
 
 def fail(message):
@@ -22,10 +25,55 @@ def fail(message):
     return 1
 
 
+def check_render(errors):
+    """Рендер markdown: у таблиц есть <thead> и scope, у блока кода один `class`.
+
+    Зачем: 2026-12-08 находили два дефекта разметки — таблица собиралась как
+    `<table><tr><th>…`, без `<thead>` и `scope` (читалка не отличает заголовки
+    от данных), а блок кода — как `<pre class=block class="lang-sh">`, то есть
+    два атрибута `class` в одном теге: браузер берёт первый и язык пропадает.
+    """
+    body, _ = md.render(
+        '## Таблица\n\n'
+        '| a | b |\n'
+        '|---|---|\n'
+        '| 1 | 2 |\n\n'
+        '```sh\necho ok\n```\n\n'
+        '```\nбез языка\n```\n')
+    for needle, problem in (
+            ('<table><thead><tr><th scope="col">a</th><th scope="col">b</th></tr></thead><tbody>',
+             'в таблице нет <thead>/scope — заголовки не отличить от данных'),
+            ('</tbody></table>', 'у таблицы нет <tbody>'),
+            ('<pre class="block lang-sh">', 'блок кода с языком собран не как «block lang-…»'),
+            ('<pre class="block">', 'блок кода без языка потерял class')):
+        if needle not in body:
+            errors.append('md.render: ' + problem)
+    for tag in re.findall(r'<pre\b[^>]*>', body):
+        if tag.count('class=') > 1:
+            errors.append('md.render: в теге два атрибута class — ' + tag)
+
+    # Те же два правила на реальных страницах: синтетический пример ловит регрессию
+    # рендера, а исходники — страницу, которая ещё не пересобрана.
+    for name in sorted(os.listdir(os.path.dirname(os.path.abspath(__file__)))):
+        if not name.endswith('.md'):
+            continue
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+        page, _ = md.render(open(path, encoding='utf-8').read())
+        for table in re.findall(r'<table\b.*?</table>', page, re.S):
+            if '<thead>' not in table or 'scope="col"' not in table:
+                errors.append(f'{name}: таблица без <thead>/scope — {table[:60]}')
+        for tag in re.findall(r'<pre\b[^>]*>', page):
+            if tag.count('class=') > 1:
+                errors.append(f'{name}: в теге два атрибута class — {tag}')
+
+
 def main(out=None):
     out = out or build.OUT
     errors = []
     pages = {p[0]: p for p in build.PAGES}
+
+    # Рендер markdown проверяем до сборки: ошибка тут объясняет все страницы сразу.
+    check_render(errors)
 
     if not os.path.isdir(out):
         return fail(f'нет каталога сборки: {out}')
@@ -62,6 +110,11 @@ def main(out=None):
     # Каждая страница: без JS, все внутренние ссылки ведут на собранный файл.
     for name in sorted(built):
         text = open(os.path.join(out, name), encoding='utf-8').read()
+        # Дубль атрибута в одном теге — невидимая поломка: браузер берёт первый,
+        # второй теряется без ошибки. Так вышел `class` у блоков кода.
+        for tag in re.findall(r'<[a-z]+\b[^>]*>', text):
+            if tag.count(' class=') > 1:
+                errors.append(f'{name}: дубль атрибута class — {tag[:70]}')
         if '<script' in text:
             errors.append(f'{name}: в портале не должно быть JS')
         if f'v{build.VERSION}' not in text:

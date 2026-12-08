@@ -48,7 +48,7 @@ SESSIONS_DIR = os.path.join(REPO, 'docs', 'sessions')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.5.0'
+VERSION = '1.5.1'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
