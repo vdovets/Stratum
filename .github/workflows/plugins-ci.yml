@@ -71,6 +71,8 @@ jobs:
         run: node --test scripts/check-branch.test.mjs
       - name: Тесты уборки деревьев (worktree-gc)
         run: node --test scripts/worktree-gc.test.mjs
+      - name: Тесты претензии на число (claim)
+        run: node --test scripts/claim.test.mjs
       - name: Версии, T-ID и числа
         env:
           GH_TOKEN: ${{ github.token }}

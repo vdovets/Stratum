@@ -224,3 +224,21 @@
 Полная картина 3–4 сессий (ежедневный аудит GitHub, инциденты, открытые PR,
 деревья и ветки) — [reports/2026-12-07-parallel-sessions-picture.md](reports/2026-12-07-parallel-sessions-picture.md);
 следующий шаг — ТЗ [prompts/parallel-sessions-hardening.md](prompts/parallel-sessions-hardening.md).
+
+## Дополнение 2026-12-08 — число берётся до работы, а не после PR
+
+Проверка `check-branch.mjs` ловила коллизию уже в ветке. Теперь число спрашивают
+до первой строки кода:
+
+```bash
+node scripts/claim.mjs next-version tgbridge     # 1.17.0 — свободна
+node scripts/claim.mjs next-test-ids --count 6   # T-184…T-189
+node scripts/claim.mjs --check 1.17.0 tgbridge   # занята/свободна, код 0/1
+```
+
+18. **Число — до работы.** Версия и T-ID берутся из `claim.mjs` (main + локальные
+    ветки + открытые PR), ответ ставится в первой строке PR; `check-branch.mjs`
+    до PR проверяет его тем же расчётом. Скрипт ничего не «занимает»: занято то,
+    что уже в открытом PR.
+
+Разбор и «что делать при срабатывании» — [branch-guard.md](branch-guard.md).

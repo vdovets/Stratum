@@ -25,20 +25,24 @@
  * Код возврата: 0 — чисто (возможны предупреждения), 1 — есть ошибки,
  * 2 — не репозиторий или неверные аргументы.
  */
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import {
+  collectClaims, extractIds, formatRange, makeGit, nextPatch, parseRemote, resolveToken, semverCompare,
+} from './lib/claims.mjs'
+
+export { extractIds, nextPatch, semverCompare }
+
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_REPO = resolve(HERE, '..')
-const DEFAULT_API = 'https://api.github.com'
 const TEST_PLAN = 'docs/tgbridge-test-plan.md'
 const REGISTRY = 'docs/recon/registry.md'
 const MATRIX = 'docs/recon/matrix.md'
 const BRIDGE_DOC = 'docs/telegram-bridge.md'
-const GITHUB_DATE = '2022-11-28'
 
 // Документы проекта не поставляются в образ: их правка версию не требует.
 const DOC_NAMES = new Set([
@@ -80,21 +84,6 @@ export function parseArgs(argv) {
   return opts
 }
 
-function makeGit(repo) {
-  return {
-    run(...args) {
-      return execFileSync('git', args, {
-        cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim()
-    },
-    try(...args) {
-      try { return this.run(...args) } catch { return null }
-    },
-    ok(...args) {
-      try { this.run(...args); return true } catch { return false }
-    },
-  }
-}
 
 function makeContext(opts) {
   const git = makeGit(opts.repo)
@@ -144,31 +133,7 @@ function makeReport() {
 
 // --- общие помощники -------------------------------------------------------
 
-function parseVersion(value) {
-  const [core, prerelease] = String(value).split('-', 2)
-  const nums = core.split('.').map(Number)
-  return { nums, prerelease: prerelease || '' }
-}
-
-export function semverCompare(a, b) {
-  const pa = parseVersion(a)
-  const pb = parseVersion(b)
-  for (let i = 0; i < 3; i += 1) {
-    const x = Number.isFinite(pa.nums[i]) ? pa.nums[i] : 0
-    const y = Number.isFinite(pb.nums[i]) ? pb.nums[i] : 0
-    if (x !== y) return x < y ? -1 : 1
-  }
-  // По semver релиз выше своего prerelease: 1.13.0 > 1.13.0-rc.1.
-  if (pa.prerelease === pb.prerelease) return 0
-  if (!pa.prerelease) return 1
-  if (!pb.prerelease) return -1
-  return pa.prerelease < pb.prerelease ? -1 : 1
-}
-
-export function nextPatch(version) {
-  const [major, minor, patch] = String(version).split('-')[0].split('.').map(Number)
-  return `${major}.${minor}.${(Number.isFinite(patch) ? patch : 0) + 1}`
-}
+// Разбор версий и semver — в scripts/lib/claims.mjs (общий с claim.mjs).
 
 function readText(path) {
   try { return readFileSync(path, 'utf8') } catch { return null }
@@ -275,139 +240,56 @@ export function checkVersions(ctx, report) {
   return claimed
 }
 
-function resolveToken(ctx) {
-  if (process.env.GH_TOKEN && process.env.GH_TOKEN.trim()) return process.env.GH_TOKEN.trim()
-  if (process.env.GITHUB_TOKEN && process.env.GITHUB_TOKEN.trim()) return process.env.GITHUB_TOKEN.trim()
-  const common = ctx.git.try('rev-parse', '--path-format=absolute', '--git-common-dir')
-  if (!common) return null
-  const file = join(dirname(common), 'secrets', 'gh-token')
-  const token = readText(file)
-  return token && token.trim() ? token.trim() : null
-}
-
-function parseRemote(remote) {
-  const match = /github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?$/.exec(remote || '')
-  return match ? { owner: match[1], repo: match[2] } : null
-}
-
-async function ghApi(ctx, path, token, accept = 'application/vnd.github+json') {
-  const api = (process.env.GITHUB_API_URL || DEFAULT_API).replace(/\/$/, '')
-  const res = await fetch(api + path, {
-    headers: {
-      Authorization: 'Bearer ' + token,
-      Accept: accept,
-      'X-GitHub-Api-Version': GITHUB_DATE,
-      'User-Agent': 'stratum-branch-guard',
-    },
-    signal: AbortSignal.timeout(8000),
-  })
-  if (!res.ok) throw new Error('HTTP ' + res.status)
-  return accept.includes('raw') ? res.text() : res.json()
-}
 
 export async function checkDuplicateVersions(ctx, report, claimed) {
   if (!claimed.length) {
     report.fact('занятость', 'новых версий нет — дубли не искались')
     return
   }
-  const branches = (ctx.git.try('for-each-ref', '--format=%(refname:short)', 'refs/heads') || '')
-    .split('\n').filter(Boolean)
-  const localChecked = branches.filter((branch) => branch !== ctx.branch).length
-  const taken = new Map() // version -> [владельцы]
-  for (const item of claimed) {
-    const owners = taken.get(item.version) || []
-    for (const branch of branches) {
-      if (branch === ctx.branch) continue
-      if (ctx.git.ok('merge-base', '--is-ancestor', branch, ctx.base)) continue
-      const json = readJsonGit(ctx.git, branch, `projects/${item.project}/package.json`)
-      if (json && json.version === item.version) owners.push(`ветка \`${branch}\``)
-    }
-    taken.set(item.version, owners)
-  }
+  // Тот же расчёт, что у scripts/claim.mjs: main, локальные ветки, открытые PR.
+  const claims = await collectClaims({
+    git: ctx.git,
+    repo: ctx.repo,
+    base: ctx.base,
+    branch: ctx.branch,
+    projects: claimed.map((item) => item.project),
+    network: ctx.opts.network,
+    token: ctx.opts.network ? resolveToken(ctx.git) : null,
+    ownerRepo: ctx.opts.network ? parseRemote(ctx.git.try('remote', 'get-url', 'origin')) : null,
+  })
+  for (const warning of claims.warnings) report.warn(warning)
 
-  let networkNote = 'открытые PR не проверены (--network)'
-  if (ctx.opts.network) {
-    const remote = ctx.git.try('remote', 'get-url', 'origin')
-    const parsed = parseRemote(remote)
-    const token = resolveToken(ctx)
-    if (!parsed) {
-      report.warn('не разобрал origin — открытые PR не проверены')
-    } else if (!token) {
-      report.warn('токен GitHub не найден — открытые PR не проверены (локальный режим)')
-    } else {
-      try {
-        const pulls = await ghApi(ctx, `/repos/${parsed.owner}/${parsed.repo}/pulls?state=open&per_page=100`, token)
-        let seen = 0
-        for (const pr of Array.isArray(pulls) ? pulls : []) {
-          const ref = pr && pr.head ? pr.head.ref : null
-          const sha = pr && pr.head ? pr.head.sha : null
-          if (!ref || ref === ctx.branch) continue
-          for (const item of claimed) {
-            const raw = await ghApi(
-              ctx,
-              `/repos/${parsed.owner}/${parsed.repo}/contents/projects/${item.project}/package.json?ref=${sha}`,
-              token,
-              'application/vnd.github.raw',
-            )
-            let json = null
-            try { json = JSON.parse(raw) } catch { json = null }
-            if (json && json.version === item.version) {
-              const owners = taken.get(item.version) || []
-              if (!owners.some((owner) => owner.includes('#' + pr.number))) {
-                owners.push(`PR #${pr.number} (\`${ref}\`)`)
-              }
-              taken.set(item.version, owners)
-            }
-            seen += 1
-          }
-        }
-        networkNote = `проверено PR: ${seen}`
-      } catch (error) {
-        report.warn('GitHub API недоступен — открытые PR не проверены: ' + error.message)
-      }
-    }
-  }
-
+  const free = []
   for (const item of claimed) {
-    const owners = taken.get(item.version) || []
+    const info = claims.projects[item.project] || { occupied: [] }
+    const owners = info.occupied
+      .filter((owner) => semverCompare(owner.version, item.version) === 0)
+      .map((owner) => owner.owner)
     if (owners.length) {
       report.error(
         `версия ${item.project} ${item.version} уже занята: ${owners.join(', ')} — ` +
         'выберите другую; если та ветка уже не нужна, удалите её',
       )
+    } else {
+      free.push(item)
     }
   }
-  const free = claimed.filter((item) => !(taken.get(item.version) || []).length)
   if (free.length) {
     report.fact(
       'занятость',
       `${free.map((item) => item.version).join(', ')} свободны; ` +
-      `ветки: ${localChecked}, ${networkNote}`,
+      `ветки: ${claims.counts.branches}, ${claims.networkNote}`,
     )
   }
 }
 
 // --- проверка 3: T-ID ------------------------------------------------------
 
-export function extractIds(text) {
-  const ids = []
-  // Строки тестов — три колонки (`| ID | Шаги | Ожидаемо |`). Двухколоночные
-  // таблицы-справочники («Опасные тесты») перечисляют уже занятые ID: это ссылки,
-  // и они не должны ни дублировать ID, ни скрывать разделы, идущие ниже.
-  for (const line of String(text).split('\n')) {
-    const match = /^\|\s*(T-\d+(?:\.\d+)?)\s*\|[^|]*\|[^|]*\|/.exec(line)
-    if (match) ids.push(match[1])
-  }
-  return ids
-}
 
 function majorOf(id) {
   return Number.parseInt(String(id).slice(2).split('.')[0], 10)
 }
 
-function formatRange(start, count) {
-  return `T-${start}…T-${start + count - 1}`
-}
 
 export function checkTestIds(ctx, report) {
   const headText = readText(join(ctx.repo, TEST_PLAN))
