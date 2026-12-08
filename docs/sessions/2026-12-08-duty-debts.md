@@ -1,3 +1,12 @@
+---
+topic: Долги регламента — scripts (8.12)
+branch: fix/duty-debts-1
+worktree: .worktrees/duty-debts-1
+pr: '#258'
+status: влито
+date: 2026-12-08
+---
+
 # Сессия: долги регламента — scripts (2026-12-08)
 
 | | |
