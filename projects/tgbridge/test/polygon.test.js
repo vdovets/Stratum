@@ -244,6 +244,12 @@ const EXPECTATIONS = {
   unbind: { expect: /Привязка снята/ },
   bindings: { expect: /Привязки этого чата/ },
   topics: { expect: /Папки тем/, note: 'каталог разделов' },
+  tag: { arg: 'проект', expect: /🏷 Добавил: #проект/, note: 'ручной тег темы' },
+  untag: { arg: 'проект', expect: /и так не стоит/, note: 'повторный /untag — no-op' },
+  tags: { expect: /🏷 Теги темы/, note: 'теги темы; в General — облако' },
+  tag_grant: { arg: '43', expect: /Право ставить и снимать теги/, note: 'owner выдаёт право' },
+  tag_revoke: { arg: '43', expect: /нет права в этой теме/, note: 'снятие права' },
+  tag_access: { expect: /Право ставить теги/, note: 'кому выдано' },
   dashboard: { expect: /Дашборд создан и закреплён/, thread: 0, anyThread: true, note: 'сообщение в General + подтверждение в тему' },
   title: { arg: 'Новое имя', expect: /Тема и сессия: «Новое имя»/ },
   retitle: { expect: /Обновил заголовков/ },
@@ -323,6 +329,8 @@ function baseState() {
     roles: {},
     reminders: [],
     autoSync: [],
+    tagRegistry: {},
+    tagAccess: {},
   };
 }
 
@@ -485,6 +493,24 @@ for (const [name, spec] of Object.entries(EXPECTATIONS)) {
     }
   });
 }
+
+test('T-194: право в теме пускает viewer к /tag и /untag, в другой теме — нет', async () => {
+  await handleCommand('/tag_grant', '43', 42, 321, 'owner', '42');
+  assert.deepEqual(state.tagAccess['42:321']['43'], ['tag', 'untag']);
+
+  await handleCommand('/tag', 'проект', 42, 321, 'viewer', '43');
+  assert.match(messageTexts().at(-1), /Добавил: #проект/);
+  assert.deepEqual(state.bindings['42:321'].tags, ['проект']);
+
+  await handleCommand('/untag', 'проект', 42, 321, 'viewer', '43');
+  assert.match(messageTexts().at(-1), /Снял #проект/);
+  assert.deepEqual(state.bindings['42:321'].tags, []);
+
+  state.bindings['42:400'] = { ...structuredClone(BASE_BINDING), sessionId: '', status: 'pending', tags: [] };
+  await handleCommand('/tag', 'todo', 42, 400, 'viewer', '43');
+  assert.match(messageTexts().at(-1), /Ставить теги может владелец/);
+  assert.deepEqual(state.bindings['42:400'].tags, []);
+});
 
 test('полигон: отчёт «команда → статус»', (t) => {
   const rows = BOT_COMMANDS.map(([name]) => {

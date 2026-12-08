@@ -284,9 +284,9 @@ test('/dashboard без права закрепить: честный ответ
   assert.ok(state.dashboard && state.dashboard.messageId, 'дашборд создан');
 });
 
-test('кнопки дашборда: теги — «этап 2», неизвестное действие — честный ответ', async () => {
+test('кнопки дашборда: теги — реестр, неизвестное действие — честный ответ', async () => {
   await handleCallback(callback('dash:tags'));
-  assert.match(lastText(), /появятся на этапе 2/);
+  assert.match(lastText(), /🏷 Реестр тегов/);
   await handleCallback(callback('dash:unknown'));
   assert.match(lastText(), /Не знаю такое действие/);
 });
