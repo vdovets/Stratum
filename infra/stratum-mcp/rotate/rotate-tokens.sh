@@ -14,7 +14,8 @@
 #
 # Ручной запуск:
 #   sudo /usr/local/sbin/stratum-token-rotation --dry-run   # показать, что созрело
-#   sudo /usr/local/sbin/stratum-token-rotation --now dsh   # ротировать клиента сейчас
+#   sudo /usr/local/sbin/stratum-token-rotation --now       # ротировать самого просроченного
+#   sudo /usr/local/sbin/stratum-token-rotation --now dsh   # ротировать конкретного клиента
 #
 # Откат: scripts/install-stratum-token-rotation.sh --remove (см. README в этом каталоге).
 set -eu
@@ -27,14 +28,14 @@ STATE="$SECRETS/rotation.json"
 LOG="$DATA/rotation.log"
 DRY=0
 FORCE=""
+WANT_NEXT=0
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1; shift ;;
     --now)
       shift
-      # Имя клиента необязательно: без него берём первого созревшего (см. plan.mjs).
-      if [ "$#" -gt 0 ] && [ "${1#--}" = "$1" ]; then FORCE="$1"; shift; else FORCE="__next__"; fi
+      if [ "$#" -gt 0 ] && [ "${1#--}" = "$1" ]; then FORCE="$1"; shift; else WANT_NEXT=1; fi
       ;;
     *) printf 'неизвестный аргумент: %s\n' "$1" >&2; exit 2 ;;
   esac
@@ -60,43 +61,71 @@ in_node() {
     -e TOKENS_DIR=/secrets \
     -e TOKENS_FILE=/secrets/tokens.json \
     -e STATE=/secrets/rotation.json \
-    -e FORCE="$FORCE" \
     "$IMAGE" "$@"
 }
 
-if [ "$FORCE" = "__next__" ]; then
-  # --now без имени: dry-run списка, берём первую строку.
-  FORCE=$(in_node node /app/rotate/plan.mjs | head -n 1)
+# Ошибка плана (битый rotation.json, нет клиентов) должна попасть в журнал, а не
+# в стектрейс systemd: поэтому захватываем и вывод, и код возврата.
+plan_out=$(in_node node /app/rotate/plan.mjs 2>&1) || {
+  log "план ротации не построен: $plan_out"
+  exit 1
+}
+
+if [ "$WANT_NEXT" = 1 ]; then
+  FORCE=$(in_node node /app/rotate/plan.mjs --next 2>/dev/null || true)
   if [ -z "$FORCE" ]; then
     log "ротировать нечего: все клиенты внутри интервала"
     exit 0
   fi
 fi
 
-DUE=$(in_node node /app/rotate/plan.mjs)
+if [ -n "$FORCE" ]; then
+  DUE=$(in_node node /app/rotate/plan.mjs 2>&1) || true
+  case " $(printf '%s' "$DUE") " in
+    *" $FORCE "*) ;;
+    *) DUE="$FORCE" ;;
+  esac
+else
+  DUE="$plan_out"
+fi
+
 if [ -z "$DUE" ]; then
   if [ "$DRY" = 1 ]; then
-    log "dry-run: ротировать нечего; $(in_node node /app/rotate/plan.mjs --show)"
+    log "dry-run: ротировать нечего ($(in_node node /app/rotate/plan.mjs --show 2>&1))"
   fi
   exit 0
 fi
 
-status=0
-for client in $DUE; do
-  if [ "$DRY" = 1 ]; then
+if [ "$DRY" = 1 ]; then
+  for client in $DUE; do
     log "dry-run: созрел клиент $client (ротация не выполнялась)"
-    continue
-  fi
+  done
+  log "dry-run: итог — ничего не менялось"
+  exit 0
+fi
+
+done_count=0
+failed=0
+for client in $DUE; do
   if out=$(in_node node /app/scripts/tokens.mjs rotate "$client" 2>&1); then
     printf '%s\n' "$out" >> "$LOG"
-    in_node node /app/rotate/plan.mjs --mark "$client" >> "$LOG"
-    log "клиент $client: новый токен выдан, старый работает до confirm; плейнтекст в $SECRETS/$client.token"
+    if in_node node /app/rotate/plan.mjs --mark "$client" >> "$LOG" 2>&1; then
+      done_count=$((done_count + 1))
+      log "клиент $client: новый токен выдан, старый работает до confirm; плейнтекст в $SECRETS/$client.token"
+    else
+      failed=$((failed + 1))
+      log "клиент $client: токен выдан, но дата ротации не записана — проверьте $STATE"
+    fi
   else
     printf '%s\n' "$out" >> "$LOG"
+    failed=$((failed + 1))
     log "клиент $client: ротация не выполнена (см. строки выше; вероятно, окно уже открыто)"
-    status=1
   fi
 done
 
-log "итог: окно ротации открыто; закрывается командой tokens.mjs confirm <client> после замены у клиента"
-exit "$status"
+if [ "$failed" -gt 0 ]; then
+  log "итог: ротировано $done_count, ошибок $failed; незакрытые окна закрываются tokens.mjs confirm <client>"
+  exit 1
+fi
+log "итог: ротировано $done_count клиент(ов), окно закрывается tokens.mjs confirm <client> после замены у клиента"
+exit 0

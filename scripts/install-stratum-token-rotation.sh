@@ -11,6 +11,8 @@
 #   scripts/install-stratum-token-rotation.sh           # только проверки и план
 #   scripts/install-stratum-token-rotation.sh --apply   # установить и включить таймер
 #   scripts/install-stratum-token-rotation.sh --remove  # выключить и убрать (таймер + скрипт)
+#   --force-old-code — поставить таймер, даже если мост ещё не 0.2.0 (опасно: старый код
+#                      не читает окно ротации и отключит клиента при первом рестарте)
 #
 # Плейнтекстов токенов здесь нет: скрипт ротации сам пишет их в secrets/ на хосте.
 #
@@ -34,9 +36,11 @@ INTERVAL_DAYS="${INTERVAL_DAYS:-90}"
 CLIENTS="${CLIENTS:-perplexity dsh}"
 
 MODE=plan
+FORCE_OLD=0
 for arg in "$@"; do
   case "$arg" in
     --apply) MODE=apply ;;
+    --force-old-code) FORCE_OLD=1 ;;
     --remove) MODE=remove ;;
     *) echo "неизвестный аргумент: $arg" >&2; exit 2 ;;
   esac
@@ -81,6 +85,22 @@ EOF
   exit 0
 fi
 
+echo "== проверка версии моста"
+HEALTH=$(ssh_run 'curl -s -m 10 https://mcp.offlinenet.io/healthz' || true)
+case "$HEALTH" in
+  *'"version":"0.2.0"'*) echo "мост отвечает 0.2.0 — окно ротации поддерживается" ;;
+  *)
+    if [ "$FORCE_OLD" = 1 ]; then
+      echo "ВНИМАНИЕ: мост не 0.2.0, таймер ставится по --force-old-code (окно ротации работать не будет)"
+    else
+      echo "стек ещё не 0.2.0: сначала выкладка кода (рестарт стека stratum-mcp)." >&2
+      echo "Порядок: docs/stratum-mcp-tokens.md, раздел «Порядок применения»." >&2
+      echo "Осознанное исключение: --force-old-code" >&2
+      exit 1
+    fi
+    ;;
+esac
+
 echo "== установка файлов"
 ssh_run 'sudo install -d -m 755 /usr/local/sbin /etc/systemd/system'
 ssh_run 'sudo install -d -m 755 -o root -g root /opt/stacks/stratum-mcp 2>/dev/null || true'
@@ -115,7 +135,11 @@ ssh_run 'sudo systemctl daemon-reload && sudo systemctl enable --now stratum-tok
 ssh_run 'systemctl list-timers stratum-token-rotation.timer --no-pager | head -3'
 
 echo "== пробный запуск (dry-run, ничего не меняет)"
-ssh_run 'sudo /usr/local/sbin/stratum-token-rotation --dry-run' || echo "dry-run вернул ошибку — см. journalctl -u stratum-token-rotation"
+if ! ssh_run 'sudo /usr/local/sbin/stratum-token-rotation --dry-run'; then
+  echo "dry-run вернул ошибку: таймер включён, но расписание не работает — см. journalctl -u stratum-token-rotation" >&2
+  echo "и /opt/stacks/stratum-mcp/data/rotation.log" >&2
+  exit 1
+fi
 
 echo "== дальше"
 echo "   смотреть: sudo journalctl -u stratum-token-rotation -n 20 --no-pager"

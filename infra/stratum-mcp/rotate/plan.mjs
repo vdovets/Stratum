@@ -5,6 +5,7 @@
 //   node plan.mjs                      — напечатать клиентов, у которых срок подошёл
 //   node plan.mjs --mark <client>      — записать сегодняшнюю дату как дату ротации
 //   node plan.mjs --show               — напечатать состояние одной строкой (для лога)
+//   node plan.mjs --next               — напечатать самого просроченного клиента (для --now)
 //
 // Состояние — /opt/stacks/stratum-mcp/secrets/rotation.json (секретов внутри нет):
 //   { "intervalDays": 90, "clients": ["perplexity","dsh"], "lastRotated": {"dsh": "2026-12-08"} }
@@ -36,7 +37,12 @@ export function load() {
 }
 
 export function save(state) {
-  fs.writeFileSync(statePath(), `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+  // Атомарно: пишем во временный файл и переименовываем. Иначе оборванная запись
+  // оставляет битый rotation.json, и следующий запуск таймера упадёт на нём же.
+  const target = statePath();
+  const temp = `${target}.tmp-${process.pid}`;
+  fs.writeFileSync(temp, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+  fs.renameSync(temp, target);
 }
 
 /** Клиенты, у которых с последней ротации прошло не меньше intervalDays. */
@@ -65,6 +71,15 @@ export function main(argv) {
     }
     save({ ...state, lastRotated: { ...state.lastRotated, [client]: today() } });
     console.log(`plan: ${client} отмечен как ротированный ${today()}`);
+    return 0;
+  }
+  if (argv[0] === '--next') {
+    const state = load();
+    const due = dueClients(state, today());
+    if (due.length === 0) return 0;
+    // Самый просроченный: у кого дата ротации самая старая (клиенты без даты — первыми).
+    due.sort((a, b) => String(state.lastRotated[a] ?? '').localeCompare(String(state.lastRotated[b] ?? '')));
+    console.log(due[0]);
     return 0;
   }
   if (argv[0] === '--show') {

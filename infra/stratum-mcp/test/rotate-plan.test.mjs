@@ -103,3 +103,46 @@ test('save: пишет читаемый JSON с завершающим пере�
     else process.env.STATE = previous;
   }
 });
+
+test('main: --next отдаёт самого просроченного клиента', () => {
+  const file = stateFile({
+    clients: ['dsh', 'perplexity'],
+    lastRotated: { dsh: '2026-11-01', perplexity: '2026-05-01' },
+    intervalDays: 30,
+  });
+  const previous = { STATE: process.env.STATE, TODAY: process.env.TODAY, FORCE: process.env.FORCE };
+  process.env.STATE = file;
+  process.env.TODAY = '2026-12-08';
+  delete process.env.FORCE;
+  const chunks = [];
+  const write = process.stdout.write.bind(process.stdout);
+  process.stdout.write = (chunk) => {
+    chunks.push(String(chunk));
+    return true;
+  };
+  try {
+    assert.equal(main(['--next']), 0);
+  } finally {
+    process.stdout.write = write;
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+  assert.equal(chunks.join('').trim(), 'perplexity', 'самая старая дата — первой');
+});
+
+test('save: запись атомарная — нет временного файла рядом после записи', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stratum-save-atomic-'));
+  const file = path.join(dir, 'rotation.json');
+  const previous = process.env.STATE;
+  process.env.STATE = file;
+  try {
+    save({ clients: ['dsh'], lastRotated: {}, intervalDays: 30 });
+    const leftovers = fs.readdirSync(dir).filter((name) => name.includes('.tmp-'));
+    assert.deepEqual(leftovers, [], 'временных файлов остаться не должно');
+  } finally {
+    if (previous === undefined) delete process.env.STATE;
+    else process.env.STATE = previous;
+  }
+});
