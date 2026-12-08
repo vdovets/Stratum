@@ -50,7 +50,7 @@ CLAIMS_JSON = os.path.join(REPO, 'docs', 'portal', 'claims.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.6.0'
+VERSION = '1.6.1'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -811,6 +811,23 @@ def sessions_rows(rows):
         for c in rows)
 
 
+def session_title(text, name):
+    """Тема сессии: `topic:` из front matter, иначе первый `# …`, иначе имя файла."""
+    body = text
+    if body.startswith('---\n'):
+        end = body.find('\n---', 4)
+        if end >= 0:
+            for line in body[4:end].split('\n'):
+                match = re.match(r'\s*topic:\s*(.+)$', line)
+                if match:
+                    return match.group(1).strip().strip("'\"")
+            body = body[end + 4:]
+    for line in body.split('\n'):
+        if line.startswith('# '):
+            return line[2:].strip()
+    return name
+
+
 def page_sessions():
     active_rows = sessions_rows(active_sessions())
     files = []
@@ -820,10 +837,10 @@ def page_sessions():
                 continue
             path = os.path.join(SESSIONS_DIR, name)
             try:
-                head = open(path, encoding='utf-8').readline().strip()
+                text = open(path, encoding='utf-8').read()
             except OSError:
-                head = ''
-            title = head[2:].strip() if head.startswith('# ') else name
+                text = ''
+            title = session_title(text, name)
             files.append((name, title))
     except OSError:
         pass
