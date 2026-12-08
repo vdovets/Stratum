@@ -109,13 +109,22 @@ export async function resolveProject(config, wanted) {
     throw new Error(`проектов несколько — укажите --project: ${names}`);
   }
   const needle = String(wanted).toLowerCase();
-  const found = projects.find((p) =>
+  // Сначала точное совпадение (id, имя, идентификатор), затем подстрока.
+  // Подстрока без проверки на несколько совпадений уводила бы задачи в чужой проект.
+  const exact = projects.filter((p) =>
     p.id === wanted
     || String(p.name || '').toLowerCase() === needle
-    || String(p.identifier || '').toLowerCase() === needle
-    || String(p.name || '').toLowerCase().includes(needle));
-  if (!found) throw new Error(`проект «${wanted}» не найден; есть: ${projects.map((p) => p.name).join(', ')}`);
-  return found;
+    || String(p.identifier || '').toLowerCase() === needle);
+  if (exact.length === 1) return exact[0];
+  const partial = projects.filter((p) => String(p.name || '').toLowerCase().includes(needle));
+  if (partial.length === 1) return partial[0];
+  if (partial.length > 1) {
+    throw new Error(
+      `под «${wanted}» подходит ${partial.length} проекта — уточните: `
+      + partial.map((p) => `${p.name} (${p.identifier}, ${p.id})`).join('; '),
+    );
+  }
+  throw new Error(`проект «${wanted}» не найден; есть: ${projects.map((p) => p.name).join(', ')}`);
 }
 
 /** Состояния проекта по имени. */

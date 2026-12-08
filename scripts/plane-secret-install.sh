@@ -38,7 +38,7 @@ fi
 
 echo "== проверка PAT до записи"
 # Запрос делает node, а не curl: ключ не попадает в список процессов и в историю.
-CHECK="$(CODE=0 PLANE_SECRET_FILE="$SECRET_FILE" PLANE_BASE_URL="$BASE_URL" PLANE_WORKSPACE_SLUG="$SLUG" node --input-type=module -e '
+CHECK="$(PLANE_SECRET_FILE="$SECRET_FILE" PLANE_BASE_URL="$BASE_URL" PLANE_WORKSPACE_SLUG="$SLUG" node --input-type=module -e '
 import { readFileSync } from "node:fs";
 const pat = readFileSync(process.env.PLANE_SECRET_FILE, "utf8").trim();
 const url = `${process.env.PLANE_BASE_URL}/api/v1/workspaces/${process.env.PLANE_WORKSPACE_SLUG}/projects/`;
@@ -68,6 +68,5 @@ EOF
 ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
   "sudo chmod 600 '$TARGET'; sudo stat -c '%a %s %n' '$TARGET'"
 
-rm -f /tmp/plane-pat-check.json
 echo "готово: MCP и скрипты читают PAT из /run/secrets/plane.env внутри dsh"
 echo "проверка скрипта: node scripts/plane-task.mjs projects"

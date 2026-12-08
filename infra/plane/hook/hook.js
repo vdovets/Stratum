@@ -138,9 +138,6 @@ function verifySignature(rawBody, header, secret) {
   return { ok: false, variant: null };
 }
 
-function signatureMatches(rawBody, header) {
-  return verifySignature(rawBody, header, SECRET);
-}
 /* ---------- текст сообщения ---------- */
 
 const STATE_EMOJI = {
@@ -213,18 +210,34 @@ function formatIssueEvent(payload) {
   return null; // прочие правки не шумим в тему
 }
 
+/** HTML из Plane → читаемый текст: убираем теги и раскодируем частые сущности. */
+function htmlToText(html) {
+  return String(html)
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/(p|li|div|h[1-6])>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;|&#x27;/gi, "'")
+    .replace(/&amp;/gi, '&');
+}
+
 function formatCommentEvent(payload) {
   const data = payload.data || {};
   const activity = payload.activity || {};
   const actor = (activity.actor && (activity.actor.display_name || activity.actor.email))
     || (data.actor && (data.actor.display_name || data.actor.email))
     || 'кто-то';
+  // `comment_stripped` в вебхуке нет: у сериализатора комментария он исключён,
+  // поэтому текст берём из HTML и раскодируем сущности сами.
   const body = data.comment_stripped || data.comment_html || '';
   const workitem = data.issue || data.work_item || data.issue_id || '';
   const link = workitem && PLANE_URL && WORKSPACE
     ? `${PLANE_URL}/${WORKSPACE}/projects/${data.project || ''}/issues/${workitem}`
     : '';
-  const text = `💬 Plane · ${actor}: ${cut(String(body).replace(/<[^>]+>/g, ' '), 500)}`;
+  const text = `💬 Plane · ${actor}: ${cut(htmlToText(body), 500)}`;
   return `${text}${link ? `\n${link}` : ''}`;
 }
 
@@ -356,7 +369,7 @@ const server = createServer(async (req, res) => {
   }
   counters.received += 1;
 
-  const check = signatureMatches(raw, req.headers['x-plane-signature']);
+  const check = verifySignature(raw, req.headers['x-plane-signature'], SECRET);
   if (!check.ok) {
     counters.rejected += 1;
     log('rejected: подпись не совпала · event', req.headers['x-plane-event'] || '?',

@@ -35,15 +35,18 @@ Plane не принимает `localhost`/`127.0.0.1`, но остальное �
 2. **Тема в Telegram** — «Дела»; её `thread_id` вписать в `notify.json` (`thread`).
    Пока `thread` пуст, приёмник ничего не отправляет (только пишет в лог
    «тема не выбрана») — так вебхуки не падают в общий чат.
-3. **Деплой службы:** `bash scripts/deploy-plane-hook.sh --no-stack`
-   (кладёт `hook.js` и `notify.json` в `/opt/stacks/plane-hook/app`).
+3. **Деплой файлов службы:** `bash scripts/deploy-plane-hook.sh`
+   (кладёт `hook.js` и `notify.json` в `/opt/stacks/plane-hook/app`; стек при этом
+   не трогается — контейнер поднимается отдельным шагом ниже).
 4. **Секрет вебхука:** Plane → Workspace settings → Webhooks → создать вебхук,
    скопировать секрет из CSV. Дальше:
    `bash scripts/ask-secret.sh plane-webhook` (одна строка в терминале, значения
    нет ни в чате, ни в git), затем
-   `bash scripts/deploy-plane-hook.sh --secret --no-stack --allow-dirty`.
-5. **Стек `plane-hook`:** `node scripts/portainer-stack.mjs deploy plane-hook infra/plane/hook/docker-compose.yml`
-   (или Portainer → Stacks → Add stack → Web editor, тот же файл).
+   `bash scripts/deploy-plane-hook.sh --secret --allow-dirty`.
+5. **Стек `plane-hook`:** `bash scripts/deploy-plane-hook.sh --stack`
+   (то же, что `node scripts/portainer-stack.mjs deploy plane-hook
+   infra/plane/hook/docker-compose.yml`, или Portainer → Stacks → Add stack →
+   Web editor с тем же файлом).
 6. **Сам вебхук в Plane:** URL `http://plane-hook:8080/plane`, события —
    Work Item (created/updated), Work Item Comment. Сохранить.
 

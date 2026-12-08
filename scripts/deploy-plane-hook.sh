@@ -2,9 +2,12 @@
 # Деплой приёмника вебхуков Plane: infra/plane/hook → /opt/stacks/plane-hook/app.
 #
 # Использование:
-#   bash scripts/deploy-plane-hook.sh                # тесты → файлы → стек → health
-#   bash scripts/deploy-plane-hook.sh --no-stack     # только файлы (без Portainer)
-#   bash scripts/deploy-plane-hook.sh --secret       # вписать секрет вебхука из /tmp/dsh-secrets/plane-webhook
+#   bash scripts/deploy-plane-hook.sh                 # тесты → файлы → health (без стека)
+#   bash scripts/deploy-plane-hook.sh --stack         # ещё и поднять/обновить стек в Portainer
+#   bash scripts/deploy-plane-hook.sh --secret        # вписать секрет вебхука из /tmp/dsh-secrets/plane-webhook
+#
+# Стек по умолчанию НЕ трогается: запуск контейнера на сервере требует «да» владельца.
+# Файлы и тесты — безопасная часть, её можно делать всегда.
 #
 # Нужен SSH-ключ агента (ops/ssh/id_ed25519_stratum) и токен Portainer в /run/secrets.
 # Откат: /opt/stacks/plane-hook/app.bak-<штамп> → app, затем Portainer → Restart.
@@ -23,12 +26,13 @@ STAGE="/opt/stacks/plane-hook/app.new"
 SECRETS="/opt/stacks/plane-hook/secrets"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 SECRET_FILE="${SECRET_FILE:-/tmp/dsh-secrets/plane-webhook}"
-NO_STACK=0
+STACK=0
 WITH_SECRET=0
 ALLOW_DIRTY=0
 for arg in "$@"; do
   case "$arg" in
-    --no-stack) NO_STACK=1 ;;
+    --stack) STACK=1 ;;
+    --no-stack) STACK=0 ;;   # оставлено для совместимости: это поведение по умолчанию
     --secret) WITH_SECRET=1 ;;
     --allow-dirty) ALLOW_DIRTY=1 ;;
     *) echo "неизвестный аргумент: $arg" >&2; exit 2 ;;
@@ -69,8 +73,9 @@ fi
 echo "== подмена каталога"
 ssh_run "sudo rm -rf '$DST.bak-$STAMP'; if [ -d '$DST' ]; then sudo mv '$DST' '$DST.bak-$STAMP'; fi; sudo mv '$STAGE' '$DST'"
 
-if [ "$NO_STACK" = 0 ]; then
-  echo "== стек plane-hook (Portainer)"
+if [ "$STACK" = 1 ]; then
+  # Стек поднимается только по явному --stack: запуск контейнера на сервере
+  # требует «да» владельца (`AGENTS.md` — «Границы и подтверждения»).
   node "$ROOT/scripts/portainer-stack.mjs" deploy plane-hook "$SRC/docker-compose.yml"
 fi
 

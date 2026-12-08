@@ -65,6 +65,8 @@
 | CR-12 | `npm-14` | counter | ✅ |
 | CR-13 | `npm-15` | stratumuniverse.com, www | ✅ |
 | CR-14 | `npm-16` | stratumworld.com, www | ✅ |
+| CR-15 | `npm-17` | mcp.offlinenet.io | ✅ до 2027-03-06 |
+| CR-16 | `npm-18` | plane.offlinenet.io | ✅ до 2027-03-08, выпущен 08.12 |
 
 Пропущены номера 7 и 11 — удалённые сертификаты, в живых каталогах отсутствуют.
 

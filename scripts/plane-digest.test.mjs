@@ -28,6 +28,8 @@ const issues = [
   { id: 'i3', sequence_id: 3, name: 'Срок сегодня', state_id: 's-backlog', priority: 'none', target_date: today, completed_at: null, assignees: [], project: 'p1' },
   { id: 'i4', sequence_id: 4, name: 'Закрыта сегодня', state_id: 's-done', priority: 'none', target_date: null, completed_at: `${today}T10:00:00Z`, assignees: [], project: 'p1' },
   { id: 'i5', sequence_id: 5, name: 'Ждёт ответа', state_id: 's-wait', priority: 'none', target_date: null, completed_at: null, assignees: [], project: 'p1' },
+  // Закрыта в 00:30 МСК — по UTC это ещё вчера, но для владельца это «сегодня».
+  { id: 'i6', sequence_id: 6, name: 'Закрыта ночью', state_id: 's-done', priority: 'none', target_date: null, completed_at: new Date(`${today}T00:30:00+03:00`).toISOString(), assignees: [], project: 'p1' },
 ];
 
 function stub() {
@@ -85,8 +87,9 @@ test('вечерний дайджест: закрыто сегодня и ост
   try {
     const { stdout } = await run(['evening', '--dry-run'], port);
     assert.match(stdout, /Plane, вечер · Наши дела/);
-    assert.match(stdout, /Закрыто сегодня: 1 задача/);
+    assert.match(stdout, /Закрыто сегодня: 2 задачи/);
     assert.match(stdout, /#4 Закрыта сегодня/);
+    assert.match(stdout, /#6 Закрыта ночью/);
     assert.match(stdout, /Осталось открытых: 4 задачи/);
   } finally {
     server.close();
@@ -103,7 +106,7 @@ test('машинный формат: номера задач по группам
     assert.deepEqual(data.inWork, [1, 2, 5]);
     assert.deepEqual(data.overdue, [2]);
     assert.deepEqual(data.dueToday, [3]);
-    assert.deepEqual(data.closedToday, [4]);
+    assert.deepEqual(data.closedToday, [4, 6], 'ночная задача — тоже сегодня по МСК');
     assert.equal(data.open, 4);
   } finally {
     server.close();

@@ -20,6 +20,12 @@ import { join } from 'node:path';
 import { planeConfig, planeListAll, resolveProject, issueUrl, mainRoot } from './lib/plane-api.mjs';
 
 const argv = process.argv.slice(2);
+const ALLOWED = new Set(['morning', 'evening', '--dry-run', '--json']);
+const unknown = argv.filter((a) => !ALLOWED.has(a));
+if (unknown.length) {
+  console.error(`plane-digest: неизвестный аргумент: ${unknown.join(' ')}; допустимо: morning | evening | --dry-run | --json`);
+  process.exit(2);
+}
 const has = (flag) => argv.includes(flag);
 const mode = argv.find((a) => a === 'evening' || a === 'morning') || 'morning';
 const DRY = has('--dry-run');
@@ -40,6 +46,16 @@ function today() {
     .format(new Date());
 }
 
+/** Дата в московском поясе из ISO-времени: `completed_at` приходит в UTC. */
+function moscowDay(value) {
+  if (!value) return '';
+  const when = new Date(value);
+  if (Number.isNaN(when.getTime())) return String(value).slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' })
+    .format(when);
+}
+
+/** Дата из поля вида `2026-12-09` — уже без времени, пересчёт пояса не нужен. */
 function dayOf(value) {
   return value ? String(value).slice(0, 10) : '';
 }
@@ -73,7 +89,7 @@ async function main() {
     state: stateOf(issue).name || '—',
     group: groupOf(issue),
     due: dayOf(issue.target_date),
-    completedAt: dayOf(issue.completed_at),
+    completedAt: moscowDay(issue.completed_at),
     assignees: (issue.assignees || []).map((a) => a.display_name).filter(Boolean),
     url: issueUrl(config, issue),
   }));

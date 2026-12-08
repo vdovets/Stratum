@@ -87,14 +87,22 @@ test('правка срока — понятная строка', () => {
   assert.match(text, /срок: 2026-12-15/);
 });
 
-test('комментарий — автор и текст без html', () => {
+test('комментарий — автор, html без тегов и сущностей', () => {
+  // В вебхуке приходит только comment_html (строки comment_stripped там нет).
   const text = composeMessage({
     event: 'issue_comment',
     action: 'created',
-    data: { id: 'c-1', comment_stripped: '<p>Готово, проверь</p>', issue: 'issue-1', project: 'p-1' },
+    data: {
+      id: 'c-1',
+      comment_html: '<p>Готово &amp; проверено: 5 &lt; 7 &#39;ок&#39;</p><p>Второй абзац<br>с переносом</p>',
+      issue: 'issue-1',
+      project: 'p-1',
+    },
     activity: { actor: { display_name: 'Владелец' } },
   });
-  assert.match(text, /^💬 Plane · Владелец: Готово, проверь/);
+  assert.match(text, /^💬 Plane · Владелец: Готово & проверено: 5 < 7 'ок'/);
+  assert.match(text, /Второй абзац с переносом/);
+  assert.ok(!/&amp;|&lt;|&gt;|&#39;|<p>/.test(text), 'без html-сущностей и тегов');
 });
 
 test('прочие события не шумят в тему', () => {

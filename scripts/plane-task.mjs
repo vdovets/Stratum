@@ -34,6 +34,12 @@ const opt = (name, def = '') => {
 const positional = argv.slice(1).filter((a, i, all) => !a.startsWith('--') && !(i > 0 && all[i - 1].startsWith('--')));
 const PRIORITIES = new Set(['urgent', 'high', 'medium', 'low', 'none']);
 
+/** Приоритет — одно из известных значений; иначе останавливаемся понятным текстом. */
+function checkedPriority(value) {
+  if (!PRIORITIES.has(value)) die(`приоритет: ${[...PRIORITIES].join('|')}`);
+  return value;
+}
+
 function die(message) {
   console.error('plane-task:', message);
   process.exit(1);
@@ -74,6 +80,24 @@ function fmtDate(value) {
   return value ? String(value).slice(0, 10) : '';
 }
 
+/**
+ * Исполнитель новой задачи. Сказанный явно — обязателен (ошибка, если его нет),
+ * иначе подставляется «DSH Агент»: сценарий «со слов» — это всегда про агента.
+ * Если такого участника в проекте пока нет — создаём без исполнителя и говорим об этом.
+ */
+async function assigneeFor(config, projectId) {
+  const wanted = opt('assignee');
+  if (wanted) return resolveMember(config, projectId, wanted);
+  const fallback = process.env.PLANE_ASSIGNEE || 'DSH Агент';
+  try {
+    return await resolveMember(config, projectId, fallback);
+  } catch {
+    console.error(`plane-task: исполнитель «${fallback}» в проекте не найден — задача без исполнителя`);
+    return null;
+  }
+}
+
+
 async function main() {
   const config = planeConfig();
 
@@ -87,7 +111,7 @@ async function main() {
     return;
   }
 
-  const project = ['projects'].includes(cmd) ? null : await resolveProject(config, opt('project', process.env.PLANE_PROJECT || ''));
+  const project = await resolveProject(config, opt('project', process.env.PLANE_PROJECT || ''));
 
   if (cmd === 'states') {
     for (const s of (await statesOf(config, project.id)).values()) console.log(`${s.name}\t${s.group}\t${s.id}`);
@@ -144,9 +168,8 @@ async function main() {
     const title = opt('title');
     if (!title) die('нужен --title');
     const state = opt('state') ? await resolveState(config, project.id, opt('state')) : null;
-    const member = opt('assignee') ? await resolveMember(config, project.id, opt('assignee')) : null;
-    const priority = opt('priority', 'none');
-    if (!PRIORITIES.has(priority)) die(`приоритет: ${[...PRIORITIES].join('|')}`);
+    const member = await assigneeFor(config, project.id);
+    const priority = checkedPriority(opt('priority', 'none'));
     const checklist = opt('checklist') ? opt('checklist').split(';') : [];
     const body = {
       name: title,
@@ -182,8 +205,7 @@ async function main() {
     if (opt('title')) body.name = opt('title');
     if (opt('due')) body.target_date = opt('due');
     if (opt('priority')) {
-      if (!PRIORITIES.has(opt('priority'))) die(`приоритет: ${[...PRIORITIES].join('|')}`);
-      body.priority = opt('priority');
+      body.priority = checkedPriority(opt('priority'));
     }
     if (opt('state')) {
       const st = await resolveState(config, project.id, opt('state'));
