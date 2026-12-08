@@ -47,6 +47,29 @@ node scripts/check-branch.mjs --repo . --base origin/main --branch feat/x
 Без токена — локальный режим: ветки видны, открытые PR — нет. Недоступный GitHub API —
 предупреждение, а не блокировка.
 
+## Претензия до работы — `scripts/claim.mjs`
+
+Проверка выше отвечает «занято ли моё число» **после** того, как оно выбрано.
+Соседний скрипт отвечает на вопрос раньше: какое число свободно **сейчас**.
+
+```bash
+node scripts/claim.mjs next-version tgbridge     # следующая свободная версия
+node scripts/claim.mjs next-version              # по всем проектам
+node scripts/claim.mjs next-test-ids --count 6   # свободный диапазон T-ID
+node scripts/claim.mjs --check 1.17.0 tgbridge   # 0 — свободна, 1 — занята/регресс
+node scripts/claim.mjs next-version --json       # для ботов и портала
+node scripts/claim.mjs next-version --network    # + открытые PR (токен)
+```
+
+Источники — те же три, что у проверки: `origin/main`, локальные незалитые ветки
+и открытые PR (по `--network`). Расчёт общий: обе команды берут его из
+[`scripts/lib/claims.mjs`](../scripts/lib/claims.mjs), поэтому ответы не расходятся.
+Что скрипт **не** делает: ничего не пишет и ничего не «занимает» — претензия это
+открытый PR с этим числом; число из ответа ставится в первой строке PR.
+
+Порядок в сессии: `claim` → работа → `check-branch` → PR. Если `--check` говорит
+«занята», берут следующее число, а не спорят с соседней сессией.
+
 ## Где встроено
 
 - **`scripts/preflight.sh`, пункт `3e`** — каждый раз в начале сессии; без сети
@@ -116,8 +139,14 @@ cd projects/tgbridge && npm run verify
 ## Тесты и фикстура
 
 ```bash
+node --test scripts/claim.test.mjs
 node --test scripts/check-branch.test.mjs
 ```
+
+Фикстуры `claim.test.mjs`: три сессии одновременно получают разные версии
+(1.14.0 → 1.15.0 → 1.16.0), случай 07.12 (1.13.0 в main и PR, ветка 1.12.0 →
+претензия 1.14.0, а не 1.12.0), `--check` (занята / свободна / регресс), T-ID,
+`--json` и `--network` с подменённым GitHub API.
 
 Тест собирает временный git-репозиторий: `main` — «сегодняшнее» состояние
 (1.13.0, занятые T-128…T-143, 58 команд), ветка — «как было» (1.12.0, T-130…T-135,
