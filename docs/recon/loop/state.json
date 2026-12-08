@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "updated": "2026-12-09",
+  "charter": "docs/recon/loop/CHARTER.md",
+  "prompt": "docs/recon/loop/PROMPT.md",
+  "model": "docs/recon/loop/model.md",
+  "last_run": null,
+  "next_run": "2026-12-13T10:00:00+03:00",
+  "cadence": "weekly",
+  "decisions": {
+    "mailbox": null,
+    "autonomy": null,
+    "cadence": null,
+    "page": null,
+    "deploy": null,
+    "watchdog": null
+  },
+  "baseline": {
+    "date": "2026-12-09",
+    "portal_version": "1.8.0",
+    "pages": 39,
+    "registry_objects": 189,
+    "open_gaps": 0,
+    "broken_links": 0,
+    "prod_commit": "0e49465",
+    "build_seconds": 1.3,
+    "deploy_log_lag": "1.4.0 в журнале против 1.8.0 в проде"
+  },
+  "metrics_history": [],
+  "runs": [],
+  "hypotheses": [],
+  "do_not_touch": [
+    "AGENTS.md",
+    ".github/",
+    "infra/",
+    "secrets/",
+    "scripts/deploy-*",
+    "профиль DSH",
+    "DNS",
+    "Kuma-мониторы"
+  ]
+}
