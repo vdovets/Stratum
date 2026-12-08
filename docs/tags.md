@@ -1,9 +1,10 @@
 # Теги: модель, права, аудит, индекс и API
 
-Статус: **1.17.0 влито и выложено 2026-12-08**, задание 2 плана тем/тегов
-([docs/prompts/tgbridge-topics-tags-plan.md](prompts/tgbridge-topics-tags-plan.md),
-[задание](prompts/tgbridge-2-tags-core.md)). Код — `projects/tgbridge/src/features/`.
-Что осталось на задание 3: окно тегов в web/PWA, полный `/find`, страница портала.
+Статус: **1.18.0 в проде с 2026-12-08 21:19 UTC** (ветка `feat/tgbridge-tags-window-1`, PR #270 ждёт мержа) — задание 3
+плана тем/тегов ([docs/prompts/tgbridge-topics-tags-plan.md](prompts/tgbridge-topics-tags-plan.md),
+[задание](prompts/tgbridge-3-tags-window.md)). Ядро — 1.17.0 в `main` и в проде.
+Код — `projects/tgbridge/src/features/` (`tags.js`, `tag-index.js`, `tags-api.js`,
+`tags-view.js`), окно веба/PWA — `infra/dsh-tags/`.
 
 ## 1. Зачем
 
@@ -25,6 +26,7 @@
 | Ручные теги темы | `state.bindings['chat:thread'].tags` | 10 на тему | бот, API |
 | Реестр имён | `state.tagRegistry[tag] = {createdAt, by, color, description}` | — | бот при первом использовании |
 | Право на тему | `state.tagAccess['chat:thread'][userId] = ['tag','untag']` | — | только владелец |
+| Имена для «кому выдано» | `state.tagNames[userId] = 'Имя'` | — | бот при `tag_grant` (один getChat) |
 | Индекс сообщений | `data/tag-index.json` (рядом со `state.json`) | 2000 записей | бот, увидев сообщение |
 | Аудит | `data/tag-events.json` | 5000 событий | бот, API |
 
@@ -49,12 +51,13 @@
 | `/tag <тег> [тег…]` | поставить теги этой теме | owner или право в теме |
 | `/tag` без аргумента | теги темы + кнопки «Снять» и «Все теги» | все, кому доступен бот |
 | `/untag <тег>` | снять тег (повтор — no-op) | owner или право в теме |
-| `/tags` | в теме — теги темы; в General — облако с counts | viewer тоже (чтение) |
-| `/tags <тег>` | темы, где стоит тег (базовый список) | viewer тоже |
+| `/tags` | в теме — теги темы; в General — облако с counts и кнопками | viewer тоже (чтение) |
+| `/tags <тег> [область\|статус]` | страница тега: активные/архив/сообщения, счётчики, последние сниппеты, страницы | viewer тоже |
+| `/find <текст>` | поиск по названиям тем и сниппетам индекса (до 20); `/find #тег` — страница тега | viewer тоже |
 | `/tag list` | реестр тегов с counts и авто-сводкой | viewer тоже |
 | `/tag_grant <id>` | выдать право ставить/снимать теги **в этой теме** | только owner |
 | `/tag_revoke <id>` | снять право в этой теме | только owner |
-| `/tag_access` | кому и где выдано право | только owner |
+| `/tag_access` | кому и где выдано право: имя (если известно) и id | только owner |
 
 Кнопки: `tag:rm:<index>:<hash>` — «Снять #тег» (ссылка короткая, ≤ 64 байт
 callback_data, с контрольными символами: если теги успели измениться, кнопка
@@ -129,6 +132,7 @@ callback_data, с контрольными символами: если теги
 | `GET /tags/events?tag=&sessionId=&action=&limit=` | аудит, новые сверху, ≤ 200 |
 | `GET /tags/health` | версия, размеры и cap индекса/аудита, лимит и CORS; без путей и секретов |
 | `POST /tags` | `{action:'add'|'remove', tag, chatId, threadId, by?}` — ручной тег |
+| `GET /tags/export` | read-only снимок для портала и окна веба: темы, сообщения, аудит, счётчики и `updatedAt`; **без Bearer**, но только изнутри `proxy_net`; POST → `405` |
 
 ```bash
 curl -H "Authorization: Bearer $TAGS_API_TOKEN" http://127.0.0.1:8098/tags
@@ -149,9 +153,42 @@ curl -H "Authorization: Bearer $TAGS_API_TOKEN" -H 'content-type: application/js
 - API отдаёт только чаты из `ALLOWED_CHATS` — и в `/tags`, и в `/tags/events`;
   не отдаёт секреты, пути вне
   `/workspace` и полные тексты сообщений (только сниппеты; полный текст — в сессии).
-- Публичный маршрут в NPM **не открыт** — это отдельный PR после проверки (задание 3).
+- `/tags/export` сознательно без Bearer: он read-only, отдаёт только `ALLOWED_CHATS`
+  и доступен лишь изнутри `proxy_net` (порт :8098 наружу не опубликован).
+  Страница портала и плагин веба ходят к нему через свой `nginx`/DSH.
 
-## 8. CLI агента
+## 8. Окно тегов: Telegram, портал, веб/PWA
+
+Один магазин и три вида; запись всегда одна — через мост.
+
+| Экран | Что видно | Запись | Обновление |
+|---|---|---|---|
+| Telegram | `/tags` (облако в General, теги темы), `/tags <тег> [фильтр]` — страница тега, `/find` | `/tag`, `/untag`, кнопки, `tag_grant` | сразу |
+| Портал `core.offlinenet.io/tags.html` | облако, фильтры, темы с чипами, сниппеты, аудит; тёмная и мобильная тема | нет (read-only) | ≤ 60 с (`docs/portal/tags_page.py` + `/tags/export`) |
+| Веб/PWA `agents.offlinenet.io` | кнопка **🏷 Теги** в шапке: облако, фильтры, поиск, темы, страница тега, аудит | да, если на сервере есть токен | ≤ 60 с (опрос) |
+
+- **Страница тега (Telegram).** Группировка «активные»/«архив», счётчики тем и сообщений,
+  последние 5 сниппетов индекса, кнопки на темы (URL `t.me`), фильтр статуса,
+  пагинация по 8 тем и кнопка «Открыть в вебе» → `/tags.html#tag=<тег>`.
+  Ссылка запускает данные в реальном времени, поэтому страница открывается сразу стабильной.
+- **Пагинация.** Callback несёт не имя тега (русский тег — до 64 байт), а короткий
+  ключ `tag:h:<hash6>[:<страница>[:<a|r>]]`; устаревший ключ — ответ «Теги обновились»,
+  а не угадывание. `/tags <тег> архив` и `... актив` — фильтр; область — словом области.
+- **Где что в коде.** `src/features/tags-view.js` — `/find`, страница тега, облако
+  (только чтение); `commands.js`/`handlers.js` — ответы и кнопки; `tags-api.js` —
+  `GET /tags/export`; `docs/portal/tags_page.py` — страница портала;
+  `infra/dsh-tags/` — плагин веба/PWA (хост-прокси + клиентская панель).
+- **Окно веба/PWA.** Браузер ходит на `GET /api/stratum-tags/state` и
+  `POST /api/stratum-tags/tag`; Bearer-токен добавляет хост-половина плагина из
+  файла секрета, в страницу он не попадает. Нет токена — окно только читает.
+  Слот `conversation.session.header.actions`, `id: stratum-tags`, `order: 12`;
+  тест слота — `infra/dsh-tags/test/slot.test.mjs`.
+- **Ссылки.** Сессия — `/?session=<id>`, тема и сообщение — `t.me/c/…`; адреса
+  строит мост (`sessionUrl`, `topicUrl`) и отдаёт в JSON — страницы их не собирают.
+- **Нет связи.** Портал и панель показывают «нет связи · данные от HH:MM» и не
+  стирают уже показанное; теги в Telegram при этом работают как обычно.
+
+## 9. CLI агента
 
 ```bash
 node scripts/tags.mjs list
@@ -166,13 +203,16 @@ node scripts/tags.mjs events --tag проект
 - Токен не печатается; ошибки — без значения секрета. Скилл для агента —
   `.agents/skills/tags/SKILL.md`.
 
-## 9. Тесты и приёмка
+## 10. Тесты и приёмка
 
 Автотесты: `test/tags.test.js`, `test/tag-index.test.js`, `test/tags-api.test.js`,
-`test/tags-cli.test.js`, полигон команд (`test/polygon.test.js`). Ручной прогон —
-T-190…T-202 в [docs/tgbridge-test-plan.md](tgbridge-test-plan.md).
+`test/tags-cli.test.js`, `test/tags-view.test.js` (окно: `/find`, страница тега,
+фильтр, пагинация, облако), проводка команд — `test/topics-command.test.js` и
+полигон `test/polygon.test.js`; плагин — `infra/dsh-tags/test/`; портал —
+`docs/portal/test_portal.py`. Ручной прогон — T-190…T-202 (ядро) и T-203…T-213
+(окно) в [docs/tgbridge-test-plan.md](tgbridge-test-plan.md).
 
-## 10. Деплой и откат
+## 11. Деплой и откат
 
 Деплой — **только после «да» владельца** и по [deploy-log](tgbridge-deploy-log.md):
 
@@ -181,17 +221,21 @@ T-190…T-202 в [docs/tgbridge-test-plan.md](tgbridge-test-plan.md).
 2. Секрет `tags-token` в стеке (Portainer → `dsh`/`tgbridge` → secrets) —
    файл `/run/secrets/tags-token` в контейнере; без него API отвечает `401`.
 3. `bash scripts/deploy-tgbridge.sh` (образ, 3 бэкапа, смоук).
-4. Проверка: `/health` → `version 1.17.0`; `/tag`, `/tags` в теме; `GET /tags/health`
-   с токеном изнутри контейнера; `scripts/tags.mjs list`.
-
+4. Проверка: `/health` → `version 1.18.0`; `/tag`, `/tags`, `/find` в теме;
+   `GET /tags/health` и `GET /tags/export` изнутри контейнера; `scripts/tags.mjs list`.
+5. Портал: `infra/portal/nginx.conf` на хост + `deploy-tgbridge.sh --portal-only`;
+   `/tags.html` отдаёт данные, тёмная тема и телефон — глазами.
+6. Окно веба/PWA: `bash scripts/install-tags-token.sh` (токен из стека моста → в секреты
+   DSH), установить бандл `infra/dsh-tags` через `plugin_manager`, перезагрузить страницу;
+   кнопка **🏷 Теги** в шапке, чтение и запись.
 Откат: вернуть предыдущий образ (фича аддитивная). `state.json` получит только
 `tags`, `tagRegistry`, `tagAccess` — старый код их игнорирует. Файлы
 `data/tag-index.json` и `data/tag-events.json` можно удалить: пересоздадутся.
 Токен-файл оставить — он ничего не ломает.
 
-## 11. Что не делали
+## 12. Что не делали
 
-- Окно тегов в web/PWA, `/find` по всем полям и страница портала — задание 3.
-- Алиасы тегов (`#проект` = `#project`), цвета и описания в UI — позже, по запросу.
+- Mini App внутри Telegram (теги в WebApp), алиасы тегов (`#проект` = `#project`),
+  цвета и описания в UI — позже, по запросу.
 - Чтение истории чатов и чужих чатов; открытие API в интернет без токена.
 - Удаление тем и изменение привязок — теги этого не касаются.

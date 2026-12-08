@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Теги">
+  <rect width="64" height="64" rx="12" fill="#0d1631"/>
+  <path d="M15 24.5V15a3 3 0 0 1 3-3h9.5a4 4 0 0 1 2.83 1.17l18 18a4 4 0 0 1 0 5.66l-9.5 9.5a4 4 0 0 1-5.66 0l-18-18A4 4 0 0 1 15 24.5Z"
+        fill="none" stroke="#cfe0f4" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="23.5" cy="23.5" r="2.6" fill="#cfe0f4"/>
+  <path d="M29 28.5h7M29 34h7M29 39.5h7M32.5 26v16" stroke="#7ea6d6" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

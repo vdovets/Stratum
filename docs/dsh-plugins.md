@@ -338,6 +338,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) с 08.12 (`docs/brand.md`) |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
 | `@stratum/question-telegram` | `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | установлен 0.1.0 (07.12): ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); сеть только на `tgbridge:8098/question` |
+| `@stratum/tags` | `@stratum/tags` → `link:/workspace/.agents/worktrees/tgbridge-tags-window-1/infra/dsh-tags` | установлен 0.1.0 (08.12), `application: applied`: слот `conversation.session.header.actions`, `id: stratum-tags`, `order: 30`; профиль ссылается на worktree — после мержа переустановить из `/workspace/infra/dsh-tags` (`docs/tags.md` §8) |
 
 Проверка профиля: `cat /root/.dsh/profiles/web/package.json` → `dependencies` и
 `dsh.profile.bundles`. Если в таблице выше и в профиле расхождение — правим таблицу,
@@ -662,3 +663,35 @@ Exemption не выдавал — это отдельное решение вл�
 
 Итог: установлен один пакет (`dsh-fast` 0.2.33); `dsh-find-plugin` не ставится из-за
 несовместимости; `dsh-context` и `dsh-codex-port` — не ставим по решению владельца.
+
+## Готово к установке 2026-12-08: `@stratum/tags` (0.1.0)
+
+Окно тегов в вебе/PWA (задание 3 плана тем/тегов). Свой пакет: код в этом
+репозитории, читается целиком, аудит по правилу выше.
+
+| Пакет | Версия | Вердикт | Что проверили |
+|---|---|---|---|
+| `@stratum/tags` | 0.1.0 | ✅ наш код | клиентская половина: только `React.createElement` и стили, единственный сетевой вызов — свой `/api/stratum-tags/*`, нет `eval`, `child_process`, записи на диск; host-половина читает один файл секрета и ходит только на `tgbridge:8098`, ставит два точных маршрута под `/api`, токен в логи и в ответ не попадает |
+
+- **Слот:** `conversation.session.header.actions` (list), `id: stratum-tags`,
+  `order: 30` — после встроенных (`agent-preset` −10, `subagent-catalog` 10,
+  `job-list` 20) и не в их ячейке; тест слота проверяет и id, и порядок
+  (`infra/dsh-tags/test/slot.test.mjs`, в CI `plugins` шаг «Тесты окна тегов»).
+- **Сеть и секреты:** браузер видит только `GET /api/stratum-tags/state` и
+  `POST /api/stratum-tags/tag`; Bearer-токен моста добавляет хост-половина из
+  `/run/secrets/tags-token` (маршруты — `ctx.connection.fetch.register`, точные
+  `/api/…`: только владелец с DSH-кукой, не сеть). Без файла токена чтение идёт
+  через открытый `/tags/export` (данные видны), запись отвечает 503 — окно только
+  читает. Запись идёт от имени владельца (в вебе ролей нет), поэтому в аудите
+  `source: 'api'` без `by`; роли и `grant` действуют для пользователей Telegram.
+  Значение токена не пишется ни в логи, ни в ответы.
+- **Установлено 2026-12-08:** `bash scripts/install-tags-token.sh` (копия секрета в
+  `/opt/stacks/dsh/secrets/tags-token`, 600 — в контейнере файл есть), затем
+  `plugin_manager install_bundle <путь>/infra/dsh-tags` → `application: applied`.
+  Проверено: `GET /api/stratum-tags/state` с кукой владельца → 200,
+  `proxy.readOnly: false`, битый `POST` → 400 `bad-target`; токена в ответе нет.
+  Кнопка **🏷 Теги** появляется после перезагрузки страницы; после мержа PR
+  переустановить пакет из `/workspace/infra/dsh-tags`, чтобы профиль не смотрел
+  в рабочее дерево.
+- **Откат:** `plugin_manager remove_bundle @stratum/tags` и перезагрузка страницы;
+  маршруты и кнопка исчезнут, магазин тегов и токен остаются нетронутыми.

@@ -178,6 +178,23 @@ function lastSource(chatId, threadId) {
   return last ? last.source : '';
 }
 
+/**
+ * Последние источники всех тем одним проходом: `chat:thread → web|tg`.
+ * Нужен экспорту на сотни тем — иначе `lastSource` перебирал бы индекс на каждую
+ * (N+1 на каждый `GET /tags/export`, а его опрашивают раз в минуту).
+ */
+function lastSources() {
+  const newest = new Map();
+  for (const entry of load().entries) {
+    const key = `${Number(entry.chatId)}:${Number(entry.threadId) || 0}`;
+    const prev = newest.get(key);
+    if (!prev || entry.ts >= prev.ts) newest.set(key, entry);
+  }
+  const out = new Map();
+  for (const [key, entry] of newest) out.set(key, entry.source);
+  return out;
+}
+
 /** Сколько записей по каждому тегу. */
 function counts() {
   const out = {};
@@ -187,4 +204,4 @@ function counts() {
 
 function size() { return load().entries.length; }
 
-module.exports = { CAP, SNIPPET, filePath, cleanText, extractTags, normalizeId, record, list, lastSource, counts, size, reset };
+module.exports = { CAP, SNIPPET, filePath, cleanText, extractTags, normalizeId, record, list, lastSource, lastSources, counts, size, reset };

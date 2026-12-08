@@ -29,6 +29,7 @@ const questions = require('./features/questions');
 const topicsIndex = require('./features/topics-index');
 const { defaultDashboard: dashboard } = require('./features/dashboard');
 const tagsModel = require('./features/tags');
+const tagsView = require('./features/tags-view');
 const tagIndex = require('./features/tag-index');
 
 /** Путь файла в рабочем пространстве (для кликабельной ссылки в вебе и в теме). */
@@ -133,7 +134,7 @@ async function handleTopicsCallback(cb, chatId, threadId, role) {
 /** Кнопки General-дашборда: сам дашборд не перерисовываем, работаем в теме нажатия. */
 async function handleDashboardCallback(cb, chatId, threadId, role) {
   const action = String(cb.data || '').slice(5);
-  if (action === 'tags') return handleCommand('/tag', 'list', chatId, threadId, role);
+  if (action === 'tags') return handleCommand('/tags', '', chatId, threadId, role);
   if (action === 'sessions') return handleCommand('/sessions', '', chatId, threadId, role);
   if (action === 'health') return handleCommand('/health', '', chatId, threadId, role);
   if (action === 'logs') return handleCommand('/logs', 'tgbridge 10', chatId, threadId, role);
@@ -170,6 +171,30 @@ async function handleTagCallback(cb, chatId, threadId, role) {
     const rec = bindingModel.get(chatId, threadId);
     if (!rec) return edit('Это не тема бота — сначала /open.', { inline_keyboard: [] });
     return edit(tagsModel.topicTagsText(rec), tagsModel.topicTagsKeyboard(chatId, threadId, rec));
+  }
+  if (data === 'tag:page') return tg('answerCallbackQuery', { callback_query_id: cb.id });
+  if (data === 'tag:cloud') {
+    // Облако General: правим сообщение, где нажали — counts и кнопки свежие.
+    await tg('answerCallbackQuery', { callback_query_id: cb.id });
+    const cloud = tagsView.cloudView(topicsRecords(chatId), { chatId });
+    return edit(cloud.text, cloud.keyboard);
+  }
+  if (data.startsWith('tag:h:')) {
+    // Страница тега по короткому ключу: ключ не сошёлся — говорим «обновились».
+    const parsed = tagsView.parseTagCallback(data);
+    const resolved = tagsView.resolveTagKey(topicsRecords(chatId), parsed.key);
+    if (!resolved || resolved.ambiguous) {
+      return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Теги обновились — откройте /tags' });
+    }
+    // Фильтр из callback: область важнее статуса, но оба едут в ссылке страницы.
+    const callbackFilter = parsed.area
+      ? tagsView.parseFilter(parsed.area)
+      : tagsView.parseFilter(parsed.status);
+    const page = tagsView.tagPageView(topicsRecords(chatId), resolved.tag, {
+      chatId, page: parsed.page, filter: callbackFilter,
+    });
+    await tg('answerCallbackQuery', { callback_query_id: cb.id });
+    return edit(page.text, page.keyboard || { inline_keyboard: [] });
   }
   if (data.startsWith('tag:rm:')) {
     const rec = bindingModel.get(chatId, threadId);

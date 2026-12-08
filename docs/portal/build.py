@@ -15,6 +15,7 @@ import md
 import journal_tests
 import control_page
 import plugins_page
+import tags_page
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
@@ -101,6 +102,7 @@ PAGES = [
     ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
     ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
     ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-06'),
+    ('tags.html', 'теги', 'Бот', 'docs/tags.md', '2026-12-08'),
     ('guide.html', 'инструкция бота', 'Бот', 'docs/portal/guide.md', '2026-12-03'),
     ('code.html', 'код бота', 'Бот', 'projects/tgbridge/src/', '2026-12-06'),
     ('mobile.html', 'с телефона', 'Бот', 'docs/portal/mobile.md', '2026-12-06'),
@@ -1177,6 +1179,12 @@ def main():
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page_index(cmds))
     open(os.path.join(OUT, 'style.css'), 'w', encoding='utf-8').write(CSS)
     open(os.path.join(OUT, 'bot.html'), 'w', encoding='utf-8').write(page_bot(cmds))
+    # Страница тегов — единственная с JS: данные из /tags/export обновляются
+    # раз в минуту (право на исключение — docs/portal/README.md, test_portal.py).
+    try:
+        open(os.path.join(OUT, 'tags.html'), 'w', encoding='utf-8').write(tags_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('tags.html: сборка не удалась —', exc)
     open(os.path.join(OUT, 'guide.html'), 'w', encoding='utf-8').write(page_guide())
     open(os.path.join(OUT, 'mobile.html'), 'w', encoding='utf-8').write(page_mobile())
     open(os.path.join(OUT, 'second-opinion.html'), 'w', encoding='utf-8').write(page_second_opinion())

@@ -247,6 +247,7 @@ const EXPECTATIONS = {
   tag: { arg: 'проект', expect: /🏷 Добавил: #проект/, note: 'ручной тег темы' },
   untag: { arg: 'проект', expect: /и так не стоит/, note: 'повторный /untag — no-op' },
   tags: { expect: /🏷 Теги темы/, note: 'теги темы; в General — облако' },
+  find: { arg: 'Полигон', expect: /🔎 «Полигон»/, note: 'поиск по темам и сниппетам' },
   tag_grant: { arg: '43', expect: /Право ставить и снимать теги/, note: 'owner выдаёт право' },
   tag_revoke: { arg: '43', expect: /нет права в этой теме/, note: 'снятие права' },
   tag_access: { expect: /Право ставить теги/, note: 'кому выдано' },

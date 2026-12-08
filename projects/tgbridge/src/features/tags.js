@@ -300,6 +300,11 @@ function grant(chatId, threadId, userId, meta = {}) {
   const key = keyOf(chatId, threadId);
   model[key] = model[key] || {};
   model[key][id] = ['tag', 'untag'];
+  // Имя — необязательное украшение: право действует и без него (P2 из бэклога).
+  if (meta.name) {
+    state.tagNames = state.tagNames && typeof state.tagNames === 'object' ? state.tagNames : {};
+    state.tagNames[id] = String(meta.name).slice(0, 64);
+  }
   save();
   recordAudit({
     action: 'grant', tag: '', target: 'topic', chatId: Number(chatId), threadId: Number(threadId) || 0,
@@ -345,10 +350,35 @@ function hasGrant(chatId, threadId, userId, action) {
   const actions = users && users[id];
   return Array.isArray(actions) && actions.includes(action);
 }
-
 /** Может ли пользователь ставить теги в этой теме (viewer без права — нет). */
 function canTag(chatId, threadId, userId) { return hasGrant(chatId, threadId, userId, 'tag'); }
 function canUntag(chatId, threadId, userId) { return hasGrant(chatId, threadId, userId, 'untag'); }
+
+/** Имя из state.tagNames для «кому выдано»: «Анна (60148637)» или просто id. */
+function userLabel(userId) {
+  const id = String(userId || '').trim();
+  const names = state.tagNames && typeof state.tagNames === 'object' ? state.tagNames : {};
+  const name = String(names[id] || '').trim();
+  return name ? `${name} (${id})` : id;
+}
+
+/**
+ * Имя сотрудника для /tag_access: один getChat в момент выдачи права.
+ * Пустая строка — Telegram такого id не знает; выдача права от этого не страдает.
+ * Транспорт подключается лениво: модель тегов не тянет сеть при обычной работе.
+ */
+async function lookupName(userId) {
+  const id = String(userId || '').trim();
+  if (!/^\d+$/.test(id)) return '';
+  try {
+    const { tg } = require('../lib/telegram');
+    const res = await tg('getChat', { chat_id: Number(id) });
+    if (!res || !res.ok || !res.result) return '';
+    const full = [res.result.first_name, res.result.last_name].filter(Boolean).join(' ').trim();
+    if (full) return full.slice(0, 64);
+    return res.result.username ? '@' + String(res.result.username).slice(0, 60) : '';
+  } catch { return ''; }
+}
 
 // --- выборки и тексты -------------------------------------------------------
 
@@ -478,7 +508,7 @@ module.exports = {
   MAX_MANUAL, MAX_LEN, RESERVED,
   normalize, isReserved, manualTags, allManualTags, tagCounts,
   autoCounts, areaTagOf, statusTagOf, eventTags, autoTagsFor, EVENT_TAG_RULES,
-  addTags, removeTag, grant, revoke, grants, canTag, canUntag,
+  addTags, removeTag, grant, revoke, grants, canTag, canUntag, userLabel, lookupName,
   topicsWithTag, registryText, cloudText, topicTagsText, topicTagsKeyboard,
   registryKeyboard, tagRef, resolveTagRef, lastSourceOf, noteSource,
 };
