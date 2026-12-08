@@ -112,6 +112,8 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 Для ручной загрузки на заглушке лежат: `telegram-avatar-512.png`,
 `github-avatar-512.png`, `github-social-preview-1280x640.png`, `portainer-logo.png`
 (и `portainer-logo@2x.png`) — скачать по `https://stratum.is/icons/<файл>`.
+Заглушка перевыложена 08.12 (бэкап `html.bak-20261208-001311`), все пять файлов
+проверены: 200 `image/png`. Для Portainer в поле URL — `https://stratum.is/icons/portainer-logo.png`.
 
 ## Что ещё можно поставить (и как)
 
