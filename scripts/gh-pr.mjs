@@ -73,6 +73,7 @@ async function api(path, init = {}) {
   if (!ownerRepo) throw new Error('origin не GitHub — API недоступен')
   const res = await fetch(API + path, {
     ...init,
+    signal: init.signal || AbortSignal.timeout(15000),
     headers: {
       Authorization: 'Bearer ' + token,
       Accept: 'application/vnd.github+json',
@@ -95,6 +96,15 @@ const title = opt('--title', git('log', '-1', '--format=%s'))
 function findOpenPr() {
   return api(`/repos/${owner}/${repo}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`)
     .then((res) => (Array.isArray(res.json) ? res.json[0] || null : null))
+}
+
+/** Открытый PR или признак ошибки API: ошибка не валит --update. */
+async function findOpenPrSafe() {
+  try {
+    const res = await api(`/repos/${owner}/${repo}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`)
+    if (res.status >= 400) throw new Error('HTTP ' + res.status)
+    return { ok: true, pr: Array.isArray(res.json) ? res.json[0] || null : null }
+  } catch (error) { return { ok: false, error } }
 }
 
 async function findClosedPr() {
@@ -158,18 +168,27 @@ function conflictedFiles() {
   }
 }
 
-function rebaseOnBase() {
+function rebaseOnBase(prState = null) {
   console.log('== update: ' + branch + ' на ' + base)
   try {
     gitRaw('fetch', '--quiet', 'origin')
   } catch {
     fail('git fetch origin не удался — проверьте сеть/ключ')
   }
-  const behind = !isAncestor('origin/' + base, 'HEAD')
+  // Состояние PR знает GitHub (`mergeable_state: behind` — база ушла вперёд,
+  // `clean`/`unstable` — база на месте); для остальных состояний (dirty,
+  // draft, blocked, unknown) решаем по ancestry, как без API.
+  const fresh = { clean: true, unstable: true }
+  const known = prState === 'behind' || Boolean(fresh[prState])
+  if (prState) {
+    console.log('   mergeable_state: ' + prState + (known ? '' : ' — решаю по ancestry'))
+  }
+  const behind = known ? prState === 'behind' : !isAncestor('origin/' + base, 'HEAD')
   if (!behind) {
     console.log('   база свежая — rebase не нужен')
     return false
   }
+  const headBefore = git('rev-parse', 'HEAD')
   let output = ''
   try {
     output = gitRaw('rebase', 'origin/' + base)
@@ -184,6 +203,10 @@ function rebaseOnBase() {
     }
     if (detail.trim()) console.error(detail.trim().split('\n').slice(-8).join('\n'))
     process.exit(1)
+  }
+  if (git('rev-parse', 'HEAD') === headBefore) {
+    console.log('   rebase не изменил голову — push не нужен')
+    return false
   }
   try {
     gitRaw('push', '--force-with-lease', 'origin', branch)
@@ -208,7 +231,9 @@ function isAncestor(ref, head) {
 
 async function waitChecks(sha) {
   const limit = Number(opt('--timeout', '1200')) // секунды
-  const step = 15000
+  // Интервал опроса: в фикстурах — миллисекунды, иначе 15 с.
+  const poll = Number(process.env.GH_PR_POLL_MS)
+  const step = Number.isFinite(poll) && poll > 0 ? poll : 15000
   const started = Date.now()
   let last = ''
   while (Date.now() - started < limit * 1000) {
@@ -240,16 +265,17 @@ async function updateFlow() {
   const remoteSha = (gitRaw('ls-remote', 'origin', 'refs/heads/' + branch).toString().split('\t')[0] || '').trim()
   if (!remoteSha) fail('ветка не запушена: git push -u origin ' + branch)
   if (remoteSha !== localShaBefore) fail('origin/' + branch + ' не совпадает с локальным HEAD — сначала push')
-
-  rebaseOnBase()
-
-  // Авто-мерж не включался после force-push: включаем заново (если есть токен).
-  let pr = null
-  if (token && ownerRepo) pr = await findOpenPr()
+  // Состояние PR читаем до rebase: по нему и решаем, нужен ли он.
+  const lookedUp = token && ownerRepo ? await findOpenPrSafe() : null
+  const pr = lookedUp && lookedUp.ok ? lookedUp.pr : null
+  rebaseOnBase(pr ? pr.mergeable_state : null)
   if (!ownerRepo) {
     console.log('origin не GitHub: rebase и push сделаны, авто-мерж не трогал')
   } else if (!token) {
     console.log('токена нет: авто-мерж не включён — проверьте PR вручную')
+  } else if (lookedUp && !lookedUp.ok) {
+    console.log('не смог прочитать открытый PR (API): ' + lookedUp.error.message +
+      ' — авто-мерж не включён, проверьте вручную')
   } else if (!pr) {
     console.log('открытого PR на ветке нет — сначала node scripts/gh-pr.mjs')
   } else {
