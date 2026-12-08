@@ -133,7 +133,7 @@ CI для плагинов — `.github/workflows/plugins-ci.yml`.
 | `dsh-find-plugin` | 0.4.0 | ✅ LOW — кандидат | Один инструмент `find_dsh_plugin`, маршрутов нет. Сеть только по назначению: `awesome-dsh-plugin.com/plugins.json` (курируемый список, ~3400 записей) и поиск GitHub по теме `dsh-plugin`. Токен GitHub — `GITHUB_TOKEN` из credential-хранилища DSH (`ctx.get('credentials')`), не из `.env` и не из файлов; без токена — анонимный поиск. Кэш — `$DSH_HOME/cache/dsh-find-plugin/registry.json`. Нет `child_process`, `eval`/`new Function`, WebSocket, записи вне `$DSH_HOME`; зависимостей нет. Рекомендация: ставить без GitHub-токена, если не нужен лимит 30 запросов/мин |
 | `dsh-context` | 0.91.0 | ⚠️ REVIEW — пауза до решения | Читает проекции **всех** сессий (история контекста, файлы, команды) и отдаёт их в веб: 9 POST-маршрутов `/api/dsh-context/*` через `connection` (в DSH маршруты `connection` — только для владельца; проверка транспорта на Host/Origin и аутентификацию браузера). Клиентская половина — 1,06 МБ минифицированного бандла, клиентские `fetch` — только same-origin `/api/dsh-context/*`. Сеть: `models.dev/api.json` (цены моделей), `raw.githubusercontent.com` + зеркало `gh-proxy.org` (список рекомендаций автора), `registry.npmjs.org` (проверка своей версии), `cdn.simpleicons.org` (иконки). Данные сессий наружу не уходят, но это пять сторонних хостов (плюс `cdn.simpleicons.org` за иконками из браузера) и удалённый контент в интерфейсе; в системный промпт вставляются секции из конфига (по умолчанию пустые). `child_process`/`eval`/WebSocket нет. Решение — за владельцем: плагин удобный, но получает полный обзор истории |
 | `dsh-fast` | 0.2.33 | ✅ LOW — кандидат | Чистый: ни `fetch`, ни `child_process`, ни `eval`, ни WebSocket, ни записи файлов. Один инструмент `fast_report` и команда `/fast`; читает проекции сессии (`sessionQuery`, `sessions`), сэмплы складывает в `storage-domain` (своя таблица истории, до 20 сэмплов на сессию). `privacy.includeCwd` по умолчанию `false`. Маршрутов нет. Заявленные возможности: расход контекста, кэш LLM, компакции, спаллы |
-| `dsh-codex-port` | 0.4.25 | ⚠️ REVIEW — не ставить без «да» | Четыре инструмента: `codex_list`/`codex_port`/`codex_status`/`codex_health`. Читает `~/.codex` (или `CODEX_HOME`) **вне workspace**, пишет скиллы в `$DSH_HOME/skills` (тоже вне workspace), у инструмента `codex_port` есть параметр `targetDir` — по сути запись туда, куда укажет модель. Зависимость `@stardustlc/dsh-updates` 0.2.11 — встроенный апдейтер: раз в 6 ч проверяет npm/GitHub для списка пакетов автора, может устанавливать обновления через штатный `pluginManager` (автоустановка по умолчанию **выключена**, маршрут `/api/stardustlc/plugin-updates` — owner-only, `child_process` нет). `writeFileSync` — только порт скиллов. Плюс — реальная польза (перенос Codex-скиллов), минус — доступ к домашним каталогам и фоновые проверки обновлений сторонней серии пакетов |
+| `dsh-codex-port` | 0.4.25 | ⚠️ REVIEW — не ставить без «да» | Четыре инструмента: `codex_list`/`codex_port`/`codex_status`/`codex_health`. Читает `~/.codex` (или `CODEX_HOME`) **вне workspace**, пишет скиллы в `$DSH_HOME/skills` (тоже вне workspace), у инструмента `codex_port` есть параметр `targetDir` — по сути запись туда, куда укажет модель. Зависимость `@stardustlc/dsh-updates` 0.2.11 — встроенный апдейтер: раз в 6 ч проверяет npm/GitHub для списка пакетов автора, может устанавливать обновления через штатный `pluginManager` (автоустановка по умолчанию **выключена**, маршрут `/api/stardustlc/plugin-updates` — owner-only, `child_process` нет). `writeFileSync` — только порт скиллов. Плюс — реальная польза (перенос Codex-скиллов), минус — доступ к домашним каталогам и фоновые проверки обновлений сторонней серии пакетов. **Владелец 2026-12-08: слишком много свободы — не ставим; идея своего плагина — [backlog](backlog.md) (P3, перенос скиллов без targetDir и апдейтера).** |
 
 Итог: в установку без отдельного «да» не идёт ничего. `dsh-fast` и
 `dsh-find-plugin` — кандидаты первой очереди (после «да» и по одному пакету);
@@ -642,3 +642,23 @@ service worker в Safari снимается там же; записи `stratum-p
 
 Откат: `plugin_manager remove_bundle dsh-diff-approval` (и/или `dsh-trust-check`),
 затем перезапуск DSH.
+
+## Установлено 2026-12-08: `dsh-fast` (0.2.33)
+
+Решение владельца 2026-12-08: «да» на `dsh-fast` и `dsh-find-plugin`;
+`dsh-context` и `dsh-codex-port` — «пока нет», безопасность приоритетнее.
+
+**`dsh-fast` установлен** штатным установщиком: `plugin_manager install_bundle dsh-fast@0.2.33`
+→ `stage: enable`, `application: applied`; в профиле `include:dsh-fast`, инструмент
+`fast_report` и команда `/fast` доступны без перезапуска контейнера (client-половины у
+пакета нет). Проверка после установки: бот `/health` — `ok`, версия 1.16.1; веб открывается.
+Откат — `plugin_manager remove_bundle dsh-fast`.
+
+**`dsh-find-plugin` 0.4.0 — установка отклонена самим DSH:** peer-требование
+`@deepseek-ai/dsh-tools` 0.1.x несовместимо с рантаймом 0.2.2-rc.5 (`incompatible-version`).
+Exemption не выдавал — это отдельное решение владельца с риском падений, а его
+правило «безопасность приоритетнее функциональности». Более новой версии пакета нет;
+вернуться, когда автор выпустит сборку под 0.2.x.
+
+Итог: установлен один пакет (`dsh-fast` 0.2.33); `dsh-find-plugin` не ставится из-за
+несовместимости; `dsh-context` и `dsh-codex-port` — не ставим по решению владельца.
