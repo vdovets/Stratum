@@ -56,16 +56,20 @@ if (branch === 'main') fail('ветка main: PR делается из feat|fix|
 const remote = git('remote', 'get-url', 'origin')
 const m = remote.match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?$/)
 // GitHub нужен только для PR и авто-мержа; rebase+push работают и без него (фикстуры).
-const ownerRepo = m ? { owner: m[1], repo: m[2] } : null
+const slug = process.env.GH_PR_SLUG && /^[^/]+\/[^/]+$/.test(process.env.GH_PR_SLUG)
+  ? process.env.GH_PR_SLUG.split('/') : null
+const ownerRepo = m ? { owner: m[1], repo: m[2] } : (slug ? { owner: slug[0], repo: slug[1] } : null)
 const owner = ownerRepo ? ownerRepo.owner : null
 const repo = ownerRepo ? ownerRepo.repo : null
 
 const tokenFile = join(mainTree, 'secrets', 'gh-token')
 const token = existsSync(tokenFile) ? readFileSync(tokenFile, 'utf8').trim() : ''
 
+const API = (process.env.GITHUB_API_URL || 'https://api.github.com').replace(/\/$/, '')
+
 async function api(path, init = {}) {
   if (!ownerRepo) throw new Error('origin не GitHub — API недоступен')
-  const res = await fetch('https://api.github.com' + path, {
+  const res = await fetch(API + path, {
     ...init,
     headers: {
       Authorization: 'Bearer ' + token,
@@ -91,6 +95,31 @@ function findOpenPr() {
     .then((res) => (Array.isArray(res.json) ? res.json[0] || null : null))
 }
 
+async function findClosedPr() {
+  const res = await api(`/repos/${owner}/${repo}/pulls?state=closed&head=${owner}:${encodeURIComponent(branch)}&per_page=10`)
+  return Array.isArray(res.json) ? res.json[0] || null : null
+}
+
+/** Если на ветке уже был закрытый PR — не пересоздаём молча (правило комментариев). */
+async function guardClosedPr() {
+  if (!token || !ownerRepo) return true
+  let closed = null
+  try { closed = await findClosedPr() } catch { return true }
+  if (!closed) return true
+  if (has('--recreate')) {
+    console.log('внимание: на ветке уже был закрытый PR #' + closed.number +
+      ' — пересоздаю по --recreate; ссылку на старый PR и перенос тредов внесите в тело')
+    return true
+  }
+  console.error('ошибка: на ветке ' + branch + ' уже был закрытый PR #' + closed.number +
+    ' (' + closed.html_url + ')')
+  console.error('обсуждения не теряются: ту же правку обновляйте в старом PR — ' +
+    'node scripts/gh-pr.mjs --update')
+  console.error('если PR пересоздаётся осознанно (не та база, потерянный тред) — ' +
+    'с --recreate и ссылкой на старый PR в теле')
+  return false
+}
+
 async function enableAutoMerge(pr) {
   const auto = !has('--no-auto') && (has('--auto') || /^(docs|chore|journal)\//.test(branch))
   if (!auto) {
@@ -100,7 +129,7 @@ async function enableAutoMerge(pr) {
   const query = 'mutation($id:ID!,$m:PullRequestMergeMethod!){' +
     'enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:$m})' +
     '{pullRequest{number url autoMergeRequest{enabledAt}}}}'
-  const res = await fetch('https://api.github.com/graphql', {
+  const res = await fetch(API + '/graphql', {
     method: 'POST',
     headers: {
       Authorization: 'Bearer ' + token,
@@ -236,6 +265,7 @@ async function updateFlow() {
 
 async function createFlow() {
   if (!ownerRepo) fail('не разобрал origin: ' + remote)
+  if (!(await guardClosedPr())) process.exit(1)
   if (!token) {
     console.log('токена нет: ' + tokenFile)
     console.log('ссылка для PR: https://github.com/' + owner + '/' + repo +

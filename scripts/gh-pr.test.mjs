@@ -9,7 +9,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -34,11 +34,25 @@ function clone(cwd, from, name) {
   return dir
 }
 
-function run(cwd, args = []) {
+function run(cwd, args = [], env = {}) {
   const result = spawnSync(process.execPath, [SCRIPT, ...args], {
-    cwd, encoding: 'utf8', env: { ...process.env, GH_TOKEN: '', GITHUB_TOKEN: '' },
+    cwd, encoding: 'utf8',
+    env: { ...process.env, GH_TOKEN: '', GITHUB_TOKEN: '', ...env },
   })
   return { code: result.status, out: result.stdout || '', err: result.stderr || '' }
+}
+
+async function runAsync(cwd, args = [], env = {}) {
+  const { execFile } = await import('node:child_process')
+  const res = await new Promise((resolve) => {
+    execFile(process.execPath, [SCRIPT, ...args], {
+      cwd, encoding: 'utf8',
+      env: { ...process.env, GH_TOKEN: '', GITHUB_TOKEN: '', ...env },
+    }, (error, stdout, stderr) => resolve({
+      code: error ? (error.code ?? 1) : 0, out: stdout || '', err: stderr || '',
+    }))
+  })
+  return res
 }
 
 function setup(t) {
@@ -102,4 +116,63 @@ test('--update: конфликт — код 1, список файлов, origin
   // Ни пуша, ни мержа: origin на прежнем коммите, дерево чистое (rebase отменён).
   assert.equal(sh(bare, 'rev-parse', 'feat/x'), before)
   assert.equal(sh(work, 'status', '--porcelain'), '')
+})
+
+// --- обсуждения PR не теряются ---------------------------------------------
+
+async function withApi(t, calls) {
+  const http = await import('node:http')
+  const server = http.createServer((req, res) => {
+    if (req.url.startsWith('/repos/test/stratum/pulls?state=closed')) {
+      calls.push('closed')
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify([{ number: 9, html_url: 'https://github.com/test/stratum/pull/9' }]))
+      return
+    }
+    if (req.url === '/repos/test/stratum/pulls' && req.method === 'POST') {
+      calls.push('create')
+      res.statusCode = 201
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify({ number: 10, html_url: 'https://github.com/test/stratum/pull/10', node_id: 'x' }))
+      return
+    }
+    res.statusCode = 404
+    res.end('')
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  return 'http://127.0.0.1:' + server.address().port
+}
+
+function token(work) {
+  mkdirSync(join(work, 'secrets'), { recursive: true })
+  writeFileSync(join(work, 'secrets', 'gh-token'), 'test-token\n')
+}
+
+test('закрытый PR на ветке: не пересоздаётся без --recreate', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, out, err } = await runAsync(work, ['--no-auto'], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(code, 1, out + err)
+  assert.match(err, /закрытый PR #9/)
+  assert.match(err, /не теряются/)
+  assert.deepEqual(calls, ['closed'], 'PR не создаётся')
+})
+
+test('--recreate: пересоздаёт осознанно и предупреждает о старом PR', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, out } = await runAsync(work, ['--no-auto', '--recreate'], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(code, 0, out)
+  assert.match(out, /закрытый PR #9/)
+  assert.match(out, /PR #10/)
+  assert.deepEqual(calls, ['closed', 'create'])
 })
