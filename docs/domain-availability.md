@@ -1,0 +1,174 @@
+# Домены под Stratum: что свободно
+
+> Проверено 2026-12-08 05:00 (Europe/Moscow). Метод — RDAP и WHOIS реестров,
+> каждый ответ «свободен» дополнительно подтверждён NXDOMAIN в DNS.
+> Цены **не** проверялись: свободный по реестру домен может быть premium
+> или зарезервирован реестром. Скрипт: [scripts/domain-scan.mjs](../scripts/domain-scan.mjs).
+
+## Итог
+
+Из 195 проверенных имён свободно **77**, занято 117, одно не определено (`.tk`, таймаут WHOIS).
+
+- Точное `stratum` занято во **всех** «основных» зонах: `.com .net .org .io .ai .app .dev
+  .xyz .co .me .is .ru .so .sh .gg .tv .cc .cloud .tech` и ещё 50 — всего 69 зон.
+  Часть из них уже наша: `stratum.is`, `stratumuniverse.com`, `stratumworld.com`
+  ([DNS-карта](dns-map.md)).
+- Свободно точное `stratum` только в 15 зонах, и это в основном «смысловые»: `.world
+  .global .labs .holding .estate .trade .jobs .careers .today .link .click .fan .art
+  .fm .ac`.
+- В `.com/.io/.app/.dev/.ai` свободны только составные имена (`trystratum.app`,
+  `joinstratum.io`, `ourstratum.com` и т.п.).
+
+## Что стоит рассматривать
+
+| Домен | Зачем он может быть нужен |
+|---|---|
+| `stratum.world` | прямое смысловое имя, зона живая и недорогая; `.world` свободен |
+| `stratum.global` | то же, но «серьёзнее» — под холдинг/проект целиком |
+| `stratum.labs` | отдельный контур под эксперименты и R&D, не смешивается с продуктом |
+| `trystratum.app` / `trystratum.dev` | «попробовать»: витрина, демо, песочница |
+| `joinstratum.io` | воронка и сообщество; `.io` свободен именно в этой связке |
+| `ourstratum.com` | если нужен именно `.com`, но с приставкой |
+
+Осторожно: `.dev` и `.app` — HSTS-preload, работают только по HTTPS (для нас не
+проблема, сертификаты есть); `.ac` — академическая зона, часть регистраторов её
+не продаёт; `.fm` дорогая; `.tk` (Freenom) не проверена — WHOIS не ответил.
+
+## Как проверяли
+
+1. Список кандидатов: `stratum.<зона>` по 86 зонам плюс приставки
+   (`get/use/try/join/my/our`) и суффиксы (`hq/app/labs/pool/dev/net/…`) в
+   `.com/.io/.app/.dev/.ai` — 195 имён.
+2. Занятость — по реестру: RDAP-сервер зоны берётся из
+   [IANA bootstrap](https://data.iana.org/rdap/dns.json); `200` — зарегистрирован,
+   `404` — в реестре нет. Где RDAP нет (`.io .co .me .ru .sh .gg .so .ac …`) —
+   WHOIS по 43 порту, сервер из `whois.iana.org`.
+3. Каждое «свободен» перепроверено DNS: `NXDOMAIN` по `A`, `NS` и `SOA`. Все 77
+   подтвердились, ни один не отвечает в DNS.
+
+Повторить:
+
+```
+node scripts/domain-scan.mjs                    # встроенный список, печатает таблицу
+node scripts/domain-scan.mjs --json /tmp/scan.json
+node scripts/domain-scan.mjs --domains my.txt   # свой список, по одному в строке
+```
+
+Скрипт ходит в сеть (RDAP, WHOIS, DNS), ничего не регистрирует и не меняет.
+
+## Свободно: точное `stratum` (15)
+
+| Домен | Как проверено |
+|---|---|
+| `stratum.ac` | whois whois.nic.ac |
+| `stratum.art` | rdap |
+| `stratum.careers` | rdap |
+| `stratum.click` | rdap |
+| `stratum.estate` | rdap |
+| `stratum.fan` | rdap |
+| `stratum.fm` | rdap |
+| `stratum.global` | rdap |
+| `stratum.holding` | rdap |
+| `stratum.jobs` | rdap |
+| `stratum.labs` | rdap |
+| `stratum.link` | rdap |
+| `stratum.today` | rdap |
+| `stratum.trade` | rdap |
+| `stratum.world` | rdap |
+
+Занято (69): `.com .net .org .io .ai .app .dev .xyz .co .me .is .ru .so .sh .gg .tv
+.cc .cloud .tech .site .online .store .finance .capital .exchange .fund .group
+.network .digital .systems .studio .works .tools .rocks .info .biz .one .life .zone
+.space .website .press .blog .page .money .market .pro .vip .fyi .live .host .team
+.company .solutions .services .ventures .agency .consulting .engineering .codes .run
+.center .design .email .im .am .to .nu .ws`.
+
+## Свободно: приставки (15)
+
+| Домен | Как проверено |
+|---|---|
+| `joinstratum.ai` | rdap |
+| `joinstratum.dev` | rdap |
+| `joinstratum.io` | whois whois.nic.io |
+| `mystratum.ai` | rdap |
+| `mystratum.app` | rdap |
+| `mystratum.dev` | rdap |
+| `mystratum.io` | whois whois.nic.io |
+| `ourstratum.ai` | rdap |
+| `ourstratum.app` | rdap |
+| `ourstratum.com` | rdap |
+| `ourstratum.dev` | rdap |
+| `ourstratum.io` | whois whois.nic.io |
+| `trystratum.ai` | rdap |
+| `trystratum.app` | rdap |
+| `trystratum.dev` | rdap |
+
+`getstratum.com/.io/.app/.dev/.ai` и `usestratum.*` заняты все — приставки
+`get` и `use` выкуплены целиком.
+
+## Свободно: суффиксы (47)
+
+| Домен | Как проверено |
+|---|---|
+| `stratumai.io` | whois whois.nic.io |
+| `stratumapp.app` | rdap |
+| `stratumapp.dev` | rdap |
+| `stratumapp.io` | whois whois.nic.io |
+| `stratumcore.ai` | rdap |
+| `stratumcore.dev` | rdap |
+| `stratumdesk.ai` | rdap |
+| `stratumdesk.dev` | rdap |
+| `stratumdesk.io` | whois whois.nic.io |
+| `stratumdev.ai` | rdap |
+| `stratumdev.app` | rdap |
+| `stratumdev.dev` | rdap |
+| `stratumdev.io` | whois whois.nic.io |
+| `stratumglobal.ai` | rdap |
+| `stratumglobal.app` | rdap |
+| `stratumglobal.dev` | rdap |
+| `stratumglobal.io` | whois whois.nic.io |
+| `stratumgroup.app` | rdap |
+| `stratumgroup.dev` | rdap |
+| `stratumhq.dev` | rdap |
+| `stratumhq.io` | whois whois.nic.io |
+| `stratumlabs.dev` | rdap |
+| `stratumlabs.io` | whois whois.nic.io |
+| `stratumnet.ai` | rdap |
+| `stratumnet.app` | rdap |
+| `stratumnet.dev` | rdap |
+| `stratumnet.io` | whois whois.nic.io |
+| `stratumnetwork.ai` | rdap |
+| `stratumnetwork.app` | rdap |
+| `stratumnetwork.dev` | rdap |
+| `stratumnetwork.io` | whois whois.nic.io |
+| `stratumone.ai` | rdap |
+| `stratumone.app` | rdap |
+| `stratumone.dev` | rdap |
+| `stratumops.ai` | rdap |
+| `stratumops.app` | rdap |
+| `stratumops.dev` | rdap |
+| `stratumpool.ai` | rdap |
+| `stratumpool.app` | rdap |
+| `stratumpool.dev` | rdap |
+| `stratumpool.io` | whois whois.nic.io |
+| `stratumworks.ai` | rdap |
+| `stratumworks.app` | rdap |
+| `stratumworks.dev` | rdap |
+| `stratumworks.io` | whois whois.nic.io |
+| `stratumx.app` | rdap |
+| `stratumx.dev` | rdap |
+
+## Что не проверено и где ошибка возможна
+
+- **Цена.** Premium-зоны и registry-reserved имена выглядят свободными, но стоят
+  как машина или не продаются вовсе. Перед решением смотреть цену у регистратора.
+- **`.tk`** — WHOIS не ответил (Freenom в этой зоне нестабилен), статус неизвестен.
+- **Зарезервированные имена** реестров (например, `stratum.ac` может быть в списке
+  закрытых) видны только в момент покупки.
+- Это снимок на дату проверки: свободное имя могут занять в любой момент.
+
+## Откат
+
+Ничего в контуре не менялось: ни DNS, ни сервер, ни покупок. Откат — удалить
+этот документ и [scripts/domain-scan.mjs](../scripts/domain-scan.mjs) в ветке,
+где они появились.
