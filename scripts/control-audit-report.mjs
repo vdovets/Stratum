@@ -46,7 +46,7 @@ if (!fs.existsSync(dir)) {
 }
 
 /** @type {Array<Record<string, unknown>>} */
-const events = []
+const allEvents = []
 for (const name of fs.readdirSync(dir)) {
   if (!name.endsWith('.jsonl')) continue
   const text = fs.readFileSync(path.join(dir, name), 'utf8')
@@ -54,12 +54,17 @@ for (const name of fs.readdirSync(dir)) {
     if (line.trim().length === 0) continue
     try {
       const event = JSON.parse(line)
-      if (typeof event.ts === 'string' && Date.parse(event.ts) >= since) events.push(event)
+      if (typeof event.ts === 'string') allEvents.push(event)
     } catch {
       // skip malformed lines
     }
   }
 }
+
+// Окно отчёта. `plugin-ready` пишется только при монтировании плагина, поэтому
+// журнал читаем целиком: иначе суточная сводка ложно решает, что host-часть
+// не отметилась, хотя аудит пишется (долг 2026-12-08).
+const events = allEvents.filter((event) => Date.parse(event.ts) >= since)
 
 const countBy = (key) => {
   const map = new Map()
@@ -86,7 +91,9 @@ function digest() {
     return lines.join('\n')
   }
 
-  const ready = events.filter((event) => event.kind === 'plugin-ready').pop()
+  const ready = allEvents
+    .filter((event) => event.kind === 'plugin-ready')
+    .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts))[0]
   lines.push(
     `Всего: ${events.length} · подтверждений ${kindCount('approval-asked')} · отказов ${denials.length}` +
       ` · субагентов ${kindCount('subagent-start')} · фоновых ${kindCount('job/registered')}`,
@@ -126,9 +133,12 @@ function digest() {
 
   lines.push('')
   if (ready === undefined) {
-    lines.push('⚠ host-часть плагина не отметилась (`plugin-ready` нет) — аудит мог не писаться.')
+    lines.push('Плагин: `plugin-ready` в журнале нет — версия неизвестна, но аудит пишется.')
   } else {
-    lines.push(`Плагин на связи: v${ready.version ?? '?'}, каталог ${ready.dir ?? '—'}`)
+    lines.push(
+      `Плагин на связи: v${ready.version ?? '?'}, каталог ${ready.dir ?? '—'}` +
+        ` (отметка ${String(ready.ts).slice(0, 10)})`,
+    )
   }
   lines.push(`Файлы: ${[...new Set(events.map((event) => String(event.ts).slice(0, 7)))].map((m) => `${m}.jsonl`).join(', ')}`)
   return lines.join('\n')
