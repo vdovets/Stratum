@@ -12,14 +12,19 @@
 // Снимок обновляется в PR, который поднимает версию проекта: иначе `--check`
 // (CI, test_portal.py) падает и напоминает.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   collectClaims, formatRange, makeGit, nextFreeVersion, semverCompare,
 } from './lib/claims.mjs'
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = join(ROOT, 'docs', 'portal', 'claims.json')
+const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+/** Значение флага `--имя` из argv (как в остальных scripts): без него — def. */
+function opt(argv, name, def) {
+  const i = argv.indexOf(name)
+  return i >= 0 && argv[i + 1] ? argv[i + 1] : def
+}
 const COUNT = 6
 
 function baseRef(git) {
@@ -33,16 +38,20 @@ function versionsBlock(claims) {
   const versions = []
   for (const project of Object.keys(claims.projects).sort()) {
     const info = claims.projects[project]
-    if (info.baseVersion === null) continue
+    // База снимка — версия из этого коммита (HEAD), а не из origin/main.
+    // После мержа PR она станет версией main; сравнение с базой давало
+    // «зелёный PR — красный main» (инцидент 2026-12-09).
+    const baseVersion = info.headVersion ?? info.baseVersion
+    if (baseVersion === null || baseVersion === undefined) continue
     const near = info.occupied
-      .filter((item) => semverCompare(item.version, info.baseVersion) > 0)
+      .filter((item) => semverCompare(item.version, baseVersion) > 0)
       .sort((a, b) => semverCompare(b.version, a.version))
       .map((item) => ({ version: item.version, owner: item.owner, ref: item.ref }))
     versions.push({
       project,
-      base: info.baseVersion,
+      base: baseVersion,
       next: nextFreeVersion({
-        baseVersion: info.baseVersion,
+        baseVersion,
         occupied: [info.ownVersion, ...info.occupied.map((item) => item.version)],
       }),
       near,
@@ -72,7 +81,7 @@ function testIdsBlock(claims) {
   }
 }
 
-export async function snapshot(repo = ROOT) {
+export async function snapshot(repo = DEFAULT_ROOT) {
   const git = makeGit(repo)
   const base = baseRef(git)
   const branch = git.try('rev-parse', '--abbrev-ref', 'HEAD') || null
@@ -95,25 +104,29 @@ function comparable(data) {
 
 async function main(argv) {
   const check = argv.includes('--check')
+  // --repo: проверить/собрать снимок другого репозитория (тесты, фикстуры).
+  const repo = resolve(opt(argv, '--repo', DEFAULT_ROOT))
+  const out = join(repo, 'docs', 'portal', 'claims.json')
+  const rel = repo === DEFAULT_ROOT ? '.' : repo
   if (check) {
     let current
     try {
-      current = JSON.parse(readFileSync(OUT, 'utf8'))
+      current = JSON.parse(readFileSync(out, 'utf8'))
     } catch {
-      console.error('нет docs/portal/claims.json — соберите: node scripts/portal-claims.mjs')
+      console.error(`нет ${rel}/docs/portal/claims.json — соберите: node scripts/portal-claims.mjs`)
       return 1
     }
-    const fresh = await snapshot()
+    const fresh = await snapshot(repo)
     if (comparable(current) !== comparable(fresh)) {
-      console.error('docs/portal/claims.json расходится с версиями в репозитории — '
+      console.error(`docs/portal/claims.json расходится с версиями в репозитории — `
         + 'пересоберите: node scripts/portal-claims.mjs')
       return 1
     }
     console.log(`снимок претензий: совпадает (${fresh.versions.length} проектов)`)
     return 0
   }
-  const data = await snapshot()
-  writeFileSync(OUT, JSON.stringify(data, null, 2) + '\n')
+  const data = await snapshot(repo)
+  writeFileSync(out, JSON.stringify(data, null, 2) + '\n')
   console.log(`docs/portal/claims.json: ${data.versions.length} проектов, `
     + `T-ID ${data.testIds.range || '—'}`)
   return 0

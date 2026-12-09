@@ -168,6 +168,14 @@
 | `/crypto.html` | `docs/portal/crypto.md` |
 | `/journal.html` | `docs/portal/journal.md` |
 
+**Снимок претензий и версия — в одном PR (с 2026-12-09).** База снимка считается из
+самого коммита (`HEAD`), поэтому PR, который поднимает версию проекта, обязан
+пересобрать `docs/portal/claims.json` — иначе проверка `build` красная ещё до
+мержа. Локально: `node scripts/portal-claims.mjs --check` (регресс-тесты —
+`scripts/portal-claims.test.mjs`). До исправления проверка сверяла снимок с
+`origin/main`: PR проходил зелёным, а `main` краснел сразу после мержа
+([`docs/incidents.md`](../incidents.md), запись 2026-12-09).
+
 Новая страница = строка в `PAGES` + `PR-…` в `docs/recon/registry.md` + строка
 в `docs/portal-map.md` в том же PR.
 

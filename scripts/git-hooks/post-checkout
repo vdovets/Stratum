@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Предупреждение в момент ошибки: сборочное дерево /workspace — не рабочая ветка.
+#
+# Повод — инцидент 2026-12-09: две сессии переключали ветки прямо в /workspace;
+# одно дерево осталось на смерженной ветке (следующая `git pull --ff-only` упала),
+# в другом после переключения остался staged-откат уже влитого файла.
+#
+# Правило — docs/parallel-sessions.md п. 2: работа только в `.worktrees/<задача>`.
+# Хук ничего не блокирует и не меняет: печатает предупреждение и оставляет строку
+# в журнале внутри git-каталога (он не попадает в `git status`), чтобы случай был
+# виден и после закрытия терминала.
+set -uo pipefail
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+COMMON="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || exit 0
+MAIN_TREE="$(dirname "$COMMON")"
+
+# Работа в own-дереве — это норма; хук говорит только про сборочное дерево.
+[ "$ROOT" = "$MAIN_TREE" ] || exit 0
+
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
+DIRTY="$(git status --porcelain 2>/dev/null | head -3)"
+[ "$BRANCH" = "main" ] && [ -z "$DIRTY" ] && exit 0
+
+{
+  echo "ВНИМАНИЕ: $ROOT — сборочное дерево, а не рабочая копия (ветка: $BRANCH)."
+  [ "$BRANCH" != "main" ] && echo "  оно должно стоять на main: git -C $ROOT checkout main"
+  [ -n "$DIRTY" ] && echo "  в нём незакоммиченные файлы — перенесите их в .worktrees/<задача>"
+  echo "  работайте так: git worktree add .worktrees/<задача> -b <feat|fix|docs/…> origin/main"
+  echo "  правило: docs/parallel-sessions.md п. 2; проверка: bash scripts/preflight.sh"
+} >&2
+
+JOURNAL="$COMMON/checkout-warnings.log"
+printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$BRANCH" "$ROOT" >> "$JOURNAL" 2>/dev/null || true
+exit 0

@@ -305,3 +305,22 @@ test('--update: ошибка API не выдаёт себя за «PR нет»',
   assert.match(out, /rebase прошёл/, 'ancestry остаётся запасным путём')
   assert.doesNotMatch(out, /открытого PR на ветке нет/)
 })
+
+// --- аргументы: неизвестный флаг не должен открывать PR (инцидент 09.12) ---
+
+test('--help печатает подсказку и ничего не делает', async (t) => {
+  const { work } = setup(t)
+  const { code, out, err } = await runAsync(work, ['--help'])
+  assert.equal(code, 0, err)
+  assert.match(out, /использование: node scripts\/gh-pr\.mjs/)
+  assert.match(out, /--update \[--wait\]/)
+  assert.doesNotMatch(out, /PR #/, 'никакого PR по --help')
+})
+
+test('неизвестный флаг — код 2 и подсказка, PR не открывается', async (t) => {
+  const { work } = setup(t)
+  const { code, err } = await runAsync(work, ['--status'])
+  assert.equal(code, 2)
+  assert.match(err, /неизвестный аргумент: --status/)
+  assert.match(err, /использование: node scripts\/gh-pr\.mjs/)
+})

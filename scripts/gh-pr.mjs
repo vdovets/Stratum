@@ -44,6 +44,35 @@ const fail = (msg, code = 1) => {
   process.exit(code)
 }
 
+// Строгая разборка аргументов: неизвестный флаг раньше молча игнорировался,
+// и `--help`/`--status` открывали PR вместо подсказки (инцидент 09.12).
+const USAGE = [
+  'использование: node scripts/gh-pr.mjs [флаги]',
+  '  (без флагов)          открыть PR для текущей ветки и включить авто-мерж',
+  '  --auto | --no-auto    включить/не включать авто-мерж (опасные пути — см. ниже)',
+  '  --draft               открыть черновиком',
+  '  --title "..."        заголовок PR (по умолчанию — subject коммита)',
+  '  --body "..."         тело PR (по умолчанию — короткая заготовка)',
+  '  --base main           база PR',
+  '  --update [--wait]     PR отстал: rebase на origin/main, push --force-with-lease',
+  '  --timeout 900         лимит ожидания проверок в --wait, секунды',
+  '  --recreate            пересоздать PR (на ветке был закрытый PR)',
+  '  --help, -h            эта подсказка',
+].join('\n')
+const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base'])
+const BOOL_FLAGS = new Set([
+  '--auto', '--no-auto', '--draft', '--update', '--wait', '--recreate', '--help', '-h',
+])
+for (let i = 0; i < argv.length; i += 1) {
+  const arg = argv[i]
+  if (VALUE_FLAGS.has(arg)) { i += 1; continue }
+  if (!BOOL_FLAGS.has(arg)) fail(`неизвестный аргумент: ${arg}\n${USAGE}`, 2)
+}
+if (has('--help') || has('-h')) {
+  console.log(USAGE)
+  process.exit(0)
+}
+
 const gitRaw = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 const git = (...a) => gitRaw(...a).trim()
 
