@@ -2,26 +2,160 @@
   "version": 1,
   "note": "Реестр правил: что действует, чем проверяется, где описано. Правило без проверки — status manual и видно в отчёте rules-check. Добавляя правило — добавь строку и проверку в том же PR.",
   "rules": [
-    { "id": "R-01", "rule": "репозиторий public, default main", "doc": "docs/github-rules.md", "check": "GH-01", "kind": "gh" },
-    { "id": "R-02", "rule": "ветка main защищена", "doc": "docs/github-rules.md", "check": "GH-02", "kind": "gh" },
-    { "id": "R-03", "rule": "ruleset: active, без обхода, squash, linear, 8 проверок, strict up-to-date", "doc": "docs/github-rules.md", "check": "GH-03", "kind": "gh" },
-    { "id": "R-04", "rule": "мерж только squash, авто-мерж и автоудаление head включены", "doc": "docs/github-rules.md", "check": "GH-04", "kind": "gh" },
-    { "id": "R-05", "rule": "открытые PR: заголовок Conventional Commit, нет конфликтов", "doc": "docs/github-rules.md", "check": "GH-05", "kind": "gh" },
-    { "id": "R-06", "rule": "нет брошенных веток без PR старше 48 ч", "doc": "docs/github-rules.md", "check": "GH-06", "kind": "gh" },
-    { "id": "R-07", "rule": "/workspace на main, чисто, 0/0, деревьев ≤ 6", "doc": "docs/github-rules.md", "check": "GH-07", "kind": "gh" },
-    { "id": "R-08", "rule": "последний коммит main — все проверки зелёные", "doc": "docs/github-rules.md", "check": "GH-08", "kind": "gh" },
-    { "id": "R-09", "rule": "в репозитории нет секретов", "doc": "docs/github-rules.md", "check": "GH-09", "kind": "gh" },
-    { "id": "R-10", "rule": "тег релиза есть; нет дублей версий/T-ID; нет висящих PR", "doc": "docs/github-rules.md", "check": "GH-10", "kind": "gh" },
-    { "id": "R-11", "rule": "версия проекта строго выше origin/main", "doc": "docs/branch-guard.md", "check": "scripts/check-branch.mjs", "kind": "script" },
-    { "id": "R-12", "rule": "новые T-ID выше максимума в main, без дублей", "doc": "docs/branch-guard.md", "check": "scripts/check-branch.mjs", "kind": "script" },
-    { "id": "R-13", "rule": "число команд бота считается из BOT_COMMANDS", "doc": "docs/branch-guard.md", "check": "scripts/check-branch.mjs", "kind": "script" },
-    { "id": "R-14", "rule": "active.md генерируется из файлов сессий", "doc": "docs/parallel-sessions.md", "check": "scripts/sessions-index.mjs", "kind": "script" },
-    { "id": "R-15", "rule": "снимок претензий сходится с версиями репозитория", "doc": "docs/github/loop.md", "check": "scripts/portal-claims.mjs", "kind": "script" },
-    { "id": "R-16", "rule": "в документах нет мёртвых ссылок", "doc": "docs/github-rules.md", "check": "scripts/links-check.mjs", "kind": "script" },
-    { "id": "R-17", "rule": "портал собирается: меню/карта/версия, без JS", "doc": "docs/portal/README.md", "check": "docs/portal/test_portal.py", "kind": "script" },
-    { "id": "R-18", "rule": "авто-мерж не включается для опасных путей", "doc": "docs/github-rules.md", "check": "scripts/gh-policy.test.mjs", "kind": "test" },
-    { "id": "R-19", "rule": "отставшие PR догоняются через update-branch, без мержа", "doc": "docs/github-rules.md", "check": "scripts/pr-update-all.mjs", "kind": "script" },
-    { "id": "R-20", "rule": "треды PR не теряются: та же ветка, тот же PR", "doc": "docs/parallel-sessions.md", "check": null, "kind": "manual", "status": "manual" },
-    { "id": "R-21", "rule": "behind > 1 ч и PR без движения > 24 ч видны отдельным предупреждением", "doc": "docs/github-rules.md", "check": "GH-11", "kind": "gh" }
+    {
+      "id": "R-01",
+      "rule": "репозиторий public, default main",
+      "doc": "docs/github-rules.md",
+      "check": "GH-01",
+      "kind": "gh"
+    },
+    {
+      "id": "R-02",
+      "rule": "ветка main защищена",
+      "doc": "docs/github-rules.md",
+      "check": "GH-02",
+      "kind": "gh"
+    },
+    {
+      "id": "R-03",
+      "rule": "ruleset: active, без обхода, squash, linear, 8 проверок, strict up-to-date",
+      "doc": "docs/github-rules.md",
+      "check": "GH-03",
+      "kind": "gh"
+    },
+    {
+      "id": "R-04",
+      "rule": "мерж только squash, авто-мерж и автоудаление head включены",
+      "doc": "docs/github-rules.md",
+      "check": "GH-04",
+      "kind": "gh"
+    },
+    {
+      "id": "R-05",
+      "rule": "открытые PR: заголовок Conventional Commit, нет конфликтов",
+      "doc": "docs/github-rules.md",
+      "check": "GH-05",
+      "kind": "gh"
+    },
+    {
+      "id": "R-06",
+      "rule": "нет брошенных веток без PR старше 48 ч",
+      "doc": "docs/github-rules.md",
+      "check": "GH-06",
+      "kind": "gh"
+    },
+    {
+      "id": "R-07",
+      "rule": "/workspace на main, чисто, 0/0, деревьев ≤ 6",
+      "doc": "docs/github-rules.md",
+      "check": "GH-07",
+      "kind": "gh"
+    },
+    {
+      "id": "R-08",
+      "rule": "последний коммит main — все проверки зелёные",
+      "doc": "docs/github-rules.md",
+      "check": "GH-08",
+      "kind": "gh"
+    },
+    {
+      "id": "R-09",
+      "rule": "в репозитории нет секретов",
+      "doc": "docs/github-rules.md",
+      "check": "GH-09",
+      "kind": "gh"
+    },
+    {
+      "id": "R-10",
+      "rule": "тег релиза есть; нет дублей версий/T-ID; нет висящих PR",
+      "doc": "docs/github-rules.md",
+      "check": "GH-10",
+      "kind": "gh"
+    },
+    {
+      "id": "R-11",
+      "rule": "версия проекта строго выше origin/main",
+      "doc": "docs/branch-guard.md",
+      "check": "scripts/check-branch.mjs",
+      "kind": "script"
+    },
+    {
+      "id": "R-12",
+      "rule": "новые T-ID выше максимума в main, без дублей",
+      "doc": "docs/branch-guard.md",
+      "check": "scripts/check-branch.mjs",
+      "kind": "script"
+    },
+    {
+      "id": "R-13",
+      "rule": "число команд бота считается из BOT_COMMANDS",
+      "doc": "docs/branch-guard.md",
+      "check": "scripts/check-branch.mjs",
+      "kind": "script"
+    },
+    {
+      "id": "R-14",
+      "rule": "active.md генерируется из файлов сессий",
+      "doc": "docs/parallel-sessions.md",
+      "check": "scripts/sessions-index.mjs",
+      "kind": "script"
+    },
+    {
+      "id": "R-15",
+      "rule": "снимок претензий сходится с версией коммита (HEAD), а не с origin/main",
+      "doc": "docs/github/loop.md",
+      "check": "scripts/portal-claims.mjs",
+      "kind": "script"
+    },
+    {
+      "id": "R-16",
+      "rule": "в документах нет мёртвых ссылок",
+      "doc": "docs/github-rules.md",
+      "check": "scripts/links-check.mjs",
+      "kind": "script"
+    },
+    {
+      "id": "R-17",
+      "rule": "портал собирается: меню/карта/версия, без JS",
+      "doc": "docs/portal/README.md",
+      "check": "docs/portal/test_portal.py",
+      "kind": "script"
+    },
+    {
+      "id": "R-18",
+      "rule": "авто-мерж не включается для опасных путей",
+      "doc": "docs/github-rules.md",
+      "check": "scripts/gh-policy.test.mjs",
+      "kind": "test"
+    },
+    {
+      "id": "R-19",
+      "rule": "отставшие PR догоняются через update-branch, без мержа",
+      "doc": "docs/github-rules.md",
+      "check": "scripts/pr-update-all.mjs",
+      "kind": "script"
+    },
+    {
+      "id": "R-20",
+      "rule": "треды PR не теряются: та же ветка, тот же PR",
+      "doc": "docs/parallel-sessions.md",
+      "check": null,
+      "kind": "manual",
+      "status": "manual"
+    },
+    {
+      "id": "R-21",
+      "rule": "behind > 1 ч и PR без движения > 24 ч видны отдельным предупреждением",
+      "doc": "docs/github-rules.md",
+      "check": "GH-11",
+      "kind": "gh"
+    },
+    {
+      "id": "R-22",
+      "rule": "сборочное дерево /workspace проверяется и из worktree (main, чисто), ошибка хозяина видна другим",
+      "doc": "docs/parallel-sessions.md",
+      "check": "scripts/preflight.sh",
+      "kind": "script"
+    }
   ]
 }
