@@ -1,19 +1,13 @@
 {
-  "generatedAt": "2026-12-09T01:48:58.980Z",
+  "generatedAt": "2026-12-09T01:49:11.655Z",
   "base": "origin/main",
-  "branch": null,
+  "branch": "fix/tgbridge-group-filter-1",
   "versions": [
     {
       "project": "tgbridge",
       "base": "1.20.0",
       "next": "1.21.0",
-      "near": [
-        {
-          "version": "1.20.1",
-          "owner": "ветка `fix/tgbridge-group-filter-1`",
-          "ref": "fix/tgbridge-group-filter-1"
-        }
-      ]
+      "near": []
     }
   ],
   "testIds": {
@@ -49,8 +43,8 @@
       },
       {
         "max": 213,
-        "owner": "ветка `fix/tgbridge-group-filter-1`",
-        "ref": "fix/tgbridge-group-filter-1"
+        "owner": "ветка `journal/2026-12-09-01`",
+        "ref": "journal/2026-12-09-01"
       }
     ]
   }
