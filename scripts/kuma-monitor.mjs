@@ -34,6 +34,9 @@ import fs from 'node:fs';
 
 const KUMA_BASE = process.env.KUMA_URL || 'https://status.offlinenet.io';
 const CRED_FILE = process.env.KUMA_CREDENTIALS_FILE || '/run/secrets/kuma-credentials';
+// JWT Kuma после удачного входа: сохраняется и переиспользуется (600).
+// Зачем: коды 2FA живут 30 секунд, а на один прогон их нужно ровно один.
+const JWT_FILE = process.env.KUMA_JWT_FILE || '/tmp/dsh-secrets/kuma-jwt';
 const TEST_NAME = 'Telegram bot (test)';
 const TEST_URL = 'http://tgbridge-test:8098/health';
 const PUSH_URL_PREFIX = `${KUMA_BASE}/api/push/`;
@@ -231,6 +234,13 @@ class KumaSocket {
 
   close() { try { this.ws && this.ws.close(); } catch {} }
 
+  /** Вход по сохранённому JWT Kuma: без пароля и без кода 2FA (ключ живёт до смены пароля). */
+  async loginByToken(jwt) {
+    const res = await this.emit('loginByToken', jwt);
+    if (!res || !res.ok) throw new Error(`логин по токену не удался: ${(res && res.msg) || 'без ответа'}`);
+    return res;
+  }
+
   async login(username, password, token = '') {
     const res = await this.emit('login', { username, password, token });
     if (res && res.tokenRequired) {
@@ -246,7 +256,9 @@ class KumaSocket {
   notificationList() {
     if (this.notifications) return Promise.resolve(this.notifications);
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Kuma не прислала notificationList')), 15000);
+      // 45 с вместо 15: после входа Kuma шлёт heartbeat'ы по всем мониторам,
+      // и список каналов приходит последним — на стенде это дольше 15 с.
+      const timer = setTimeout(() => reject(new Error('Kuma не прислала notificationList')), 45000);
       this.notificationWaiters.push((payload) => { clearTimeout(timer); resolve(payload); });
     });
   }
@@ -255,7 +267,7 @@ class KumaSocket {
   monitorList() {
     if (this.list) return Promise.resolve(this.list);
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Kuma не прислала monitorList')), 15000);
+      const timer = setTimeout(() => reject(new Error('Kuma не прислала monitorList')), 45000);
       this.listWaiters.push((payload) => { clearTimeout(timer); resolve(payload); });
     });
   }
@@ -290,7 +302,27 @@ const socket = new KumaSocket(KUMA_BASE);
 
 try {
   await socket.connect();
-  await socket.login(kv.username, kv.password, readTotp());
+  // Сначала пробуем сохранённый токен: тогда код 2FA вообще не нужен.
+  let loggedInByToken = false;
+  if (fs.existsSync(JWT_FILE)) {
+    const saved = fs.readFileSync(JWT_FILE, 'utf8').trim();
+    if (saved) {
+      try {
+        await socket.loginByToken(saved);
+        loggedInByToken = true;
+      } catch (e) {
+        console.error(`kuma: сохранённый токен не подошёл (${e.message}) — вхожу по паролю`);
+      }
+    }
+  }
+  if (!loggedInByToken) {
+    const res = await socket.login(kv.username, kv.password, readTotp());
+    if (res && res.token) {
+      fs.mkdirSync(JWT_FILE.slice(0, JWT_FILE.lastIndexOf('/')) || '/tmp', { recursive: true, mode: 0o700 });
+      fs.writeFileSync(JWT_FILE, res.token, { mode: 0o600 });
+      console.log(`токен Kuma сохранён в ${JWT_FILE} (600): следующие прогоны без 2FA`);
+    }
+  }
   if (cmd === 'list') {
     const list = await socket.monitorList();
     const rows = Object.values(list).sort((a, b) => a.id - b.id);
@@ -310,6 +342,134 @@ try {
     const res = await socket.emit('add', monitorPayload(template, { name, url }));
     if (!res || !res.ok) throw new Error(`add: ${(res && res.msg) || 'без ответа'}`);
     console.log(`монитор «${name}» создан: id ${res.monitorID}, ${url}`);
+  } else if (cmd === 'setup-plane') {
+    // Один вход = один код 2FA: канал, монитор и тестовое уведомление за раз.
+    // Повторный запуск идемпотентен — уже созданное пропускается.
+    const channelName = arg('channel', 'Plane-hook · тема Дела');
+    const hookUrl = arg('url', 'http://plane-hook:8080/kuma');
+    const tokenFile = arg('token-file', '/tmp/dsh-secrets/plane-kuma-token');
+    const monitorName = arg('monitor', 'Plane CE (plane.offlinenet.io)');
+    const monitorUrl = arg('monitor-url', 'https://plane.offlinenet.io');
+    const interval = Number(arg('interval', '120'));
+
+    let channels = Object.values(await socket.notificationList());
+    let channel = channels.find((n) => n.name === channelName);
+    if (channel) {
+      console.log(`канал уже есть: «${channelName}» (id ${channel.id})`);
+    } else {
+      const template = channels.find((n) => /Алерты/.test(String(n.name))) || channels[0];
+      if (!template) throw new Error('в Kuma нет ни одного канала — создай первый в UI');
+      const token = fs.readFileSync(tokenFile, 'utf8').trim();
+      if (!token) throw new Error(`пустой токен в ${tokenFile}`);
+      const cfg = decodeNotificationConfig(template);
+      // Второй аргумент обязателен: Kuma ждёт (notification, notificationID, callback).
+      // С одним аргументом socket.io подставляет ack на место notificationID — Kuma
+      // уходит в поиск по функции вместо создания и не отвечает вовсе.
+      const res = await socket.emitArgs('addNotification', [{
+        ...cfg, type: 'webhook', name: channelName, active: true, isDefault: false,
+        webhookURL: hookUrl, webhookContentType: 'json',
+        webhookAdditionalHeaders: JSON.stringify({ 'X-Kuma-Token': token }),
+      }, null]);
+      if (!res || !res.ok) throw new Error(`addNotification: ${(res && res.msg) || 'без ответа'}`);
+      socket.notifications = null;
+      channels = Object.values(await socket.notificationList());
+      channel = channels.find((n) => n.name === channelName);
+      if (!channel) throw new Error('канал создан, но не виден в списке — обнови Kuma');
+      console.log(`канал создан: «${channelName}» (id ${channel.id}) → ${hookUrl}`);
+    }
+
+    const monitors = await socket.monitorList();
+    const existing = Object.values(monitors).find((m) => m.name === monitorName);
+    if (existing) {
+      console.log(`монитор уже есть: «${monitorName}» (id ${existing.id})`);
+    } else {
+      const template = Object.values(monitors).find((m) => m.type === 'http' && m.active);
+      if (!template) throw new Error('не нашёл активный HTTP-монитор как образец');
+      const payload = monitorPayload(template, { name: monitorName, url: monitorUrl });
+      Object.assign(payload, {
+        type: 'http', method: 'GET', interval, retryInterval: 60, maxretries: 0,
+        description: 'Plane CE: код 200 и срок сертификата (docs/plane-telegram.md)',
+        notificationIDList: { [channel.id]: true },
+      });
+      const res = await socket.emit('add', payload);
+      if (!res || !res.ok) throw new Error(`add (http): ${(res && res.msg) || 'без ответа'}`);
+      const check = await socket.emit('getMonitor', res.monitorID);
+      const bound = check && check.ok && Object.keys(check.monitor.notificationIDList || {}).includes(String(channel.id));
+      console.log(`монитор создан: «${monitorName}» (id ${res.monitorID}, ${interval} с), канал ${bound ? 'привязан' : 'НЕ привязан'}`);
+      if (!bound) throw new Error('канал не привязался к монитору');
+    }
+
+    const testRaw = findNotification(await socket.notificationList(), channelName);
+    const testCfg = decodeNotificationConfig(testRaw);
+    normalizeHeaders(testCfg);
+    const test = await socket.emit('testNotification', { ...testCfg, id: testRaw.id, name: testRaw.name, active: testRaw.active });
+    if (!test || !test.ok) throw new Error(`testNotification: ${(test && test.msg) || 'без ответа'}`);
+    console.log('тестовое уведомление отправлено — проверь тему «Дела»');
+  } else if (cmd === 'add-webhook') {
+    // Канал-вебхук на наш приёмник (plane-hook): токен читается из файла и в вывод не попадает.
+    const name = arg('name', 'Plane-hook · тема Дела');
+    const url = arg('url', 'http://plane-hook:8080/kuma');
+    const tokenFile = arg('token-file', '/tmp/dsh-secrets/plane-kuma-token');
+    const headerName = arg('header', 'X-Kuma-Token');
+    const channels = Object.values(await socket.notificationList());
+    const exists = channels.find((n) => n.name === name);
+    if (exists) {
+      console.log(`канал «${name}» уже есть: id ${exists.id}`);
+      process.exit(0);
+    }
+    const template = channels.find((n) => /Алерты/.test(String(n.name))) || channels[0];
+    if (!template) throw new Error('в Kuma нет ни одного канала — создай первый в UI');
+    const token = fs.readFileSync(tokenFile, 'utf8').trim();
+    if (!token) throw new Error(`пустой токен в ${tokenFile}`);
+    const cfg = decodeNotificationConfig(template);
+    const payload = {
+      ...cfg,
+      type: 'webhook',
+      name,
+      active: true,
+      isDefault: false,
+      webhookURL: url,
+      webhookContentType: 'json',
+      webhookAdditionalHeaders: JSON.stringify({ [headerName]: token }),
+    };
+    // (notification, notificationID, callback) — без второго аргумента Kuma не отвечает.
+    const res = await socket.emitArgs('addNotification', [payload, null]);
+    if (!res || !res.ok) throw new Error(`addNotification: ${(res && res.msg) || 'без ответа'}`);
+    socket.notifications = null;
+    const after = Object.values(await socket.notificationList()).find((n) => n.name === name);
+    console.log(`канал «${name}» создан: id ${after ? after.id : '?'} → ${url} (заголовок ${headerName})`);
+  } else if (cmd === 'add-http') {
+    // HTTP-монитор по образцу рабочего: интервал и коды берём из шаблона, канал — по имени.
+    const name = arg('name', 'Plane CE (plane.offlinenet.io)');
+    const url = arg('url', 'https://plane.offlinenet.io');
+    const interval = Number(arg('interval', '120'));
+    const notify = arg('notify', 'Plane-hook');
+    const list = await socket.monitorList();
+    const exists = Object.values(list).find((m) => m.name === name);
+    if (exists) {
+      console.log(`монитор «${name}» уже есть: id ${exists.id}, ${exists.url || exists.type}`);
+      process.exit(0);
+    }
+    const template = Object.values(list).find((m) => m.type === 'http' && m.active);
+    if (!template) throw new Error('не нашёл активный HTTP-монитор как образец');
+    const channel = Object.values(await socket.notificationList()).find((n) => String(n.name).includes(notify));
+    if (!channel) throw new Error(`канал уведомлений «${notify}» не найден`);
+    const payload = monitorPayload(template, { name, url });
+    Object.assign(payload, {
+      type: 'http',
+      method: 'GET',
+      interval,
+      retryInterval: 60,
+      maxretries: 0,
+      description: 'Plane CE: код 200 и срок сертификата (docs/plane-telegram.md)',
+      notificationIDList: { [channel.id]: true },
+    });
+    const res = await socket.emit('add', payload);
+    if (!res || !res.ok) throw new Error(`add (http): ${(res && res.msg) || 'без ответа'}`);
+    const check = await socket.emit('getMonitor', res.monitorID);
+    if (!check || !check.ok) throw new Error(`getMonitor: ${(check && check.msg) || 'без ответа'}`);
+    const bound = Object.keys(check.monitor.notificationIDList || {}).includes(String(channel.id));
+    console.log(`монитор «${name}» создан: id ${res.monitorID}, интервал ${interval} с, канал «${channel.name}» ${bound ? 'привязан' : 'НЕ привязан'}`);
   } else if (cmd === 'add-push') {
     // Push-монитор: тип `push`, интервал задаётся в секундах, токен генерирует клиент
     // (так же делает UI Kuma), URL пинга — `${KUMA_BASE}/api/push/<токен>`.
@@ -369,6 +529,23 @@ try {
     fs.mkdirSync(out.slice(0, out.lastIndexOf('/')) || '/tmp', { recursive: true, mode: 0o700 });
     fs.writeFileSync(out, `${url}\n`, { mode: 0o600 });
     console.log(`push-URL монитора ${found.id} записан в ${out} (600, длина ${url.length})`);
+  } else if (cmd === 'status') {
+    // Состояние монитора и последний heartbeat — без UI: то же, что видно в карточке Kuma.
+    const target = args[0];
+    if (!target) throw new Error('usage: status <id|имя>');
+    const list = await socket.monitorList();
+    const found = Object.values(list).find((m) => String(m.id) === String(target) || m.name === target);
+    if (!found) throw new Error(`монитор «${target}» не найден`);
+    const mon = await socket.emit('getMonitor', found.id);
+    if (!mon || !mon.ok) throw new Error(`getMonitor: ${(mon && mon.msg) || 'без ответа'}`);
+    const beats = await socket.emitArgs('monitorImportantHeartbeatListPaged', [found.id, 0, 1]);
+    // Ответ приходит объектом {ok, data:[…]}, а не массивом — проверено на живом мониторе.
+    const last = Array.isArray(beats) ? beats[0] : ((beats && beats.data) || [])[0] || null;
+    const state = !last ? 'нет heartbeat' : (Number(last.status) === 1 ? 'UP' : 'DOWN');
+    console.log(`монитор ${found.id}: «${mon.monitor.name}» ${state}`);
+    console.log(`URL: ${mon.monitor.url || mon.monitor.type} · интервал ${mon.monitor.interval} с · активен: ${mon.monitor.active ? 'да' : 'нет'}`);
+    console.log(`каналы: ${Object.keys(mon.monitor.notificationIDList || {}).join(', ') || 'нет'}`);
+    if (last) console.log(`последняя проверка: ${last.time} · код ${last.status} · ${(last.msg || '').slice(0, 80)}`);
   } else if (cmd === 'test-notification') {
     const target = args[0];
     if (!target) throw new Error('usage: test-notification <id|имя>');

@@ -38,8 +38,13 @@ services:
         max-file: "3"
     networks:
       - plane_default
+      # Вторая сеть — чтобы Kuma (monitor, proxy_net) могла прислать сюда алерт.
+      - proxy_net
 
 networks:
   # Сеть стека `plane`: имя задаёт сам стек, поэтому объявляем как external.
   plane_default:
+    external: true
+  # Сеть мониторинга: в ней живёт Kuma; имя сети задаёт стек `monitor`.
+  proxy_net:
     external: true

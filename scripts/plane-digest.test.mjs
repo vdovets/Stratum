@@ -39,6 +39,14 @@ function stub() {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(payload));
     };
+    // Комментарии: у задачи i5 в работе вопрос без ответа, у остальных — ответ или пусто.
+    if (url.includes('/comments/')) {
+      const id = (url.match(/issues\/([^/]+)\/comments/) || [])[1] || '';
+      const list = id === 'i5'
+        ? [{ id: 'c1', comment_stripped: 'Сколько это стоит?', actor_name: 'Владелец' }]
+        : (id === 'i1' ? [{ id: 'c2', comment_stripped: 'Готово, проверь' }] : []);
+      return json({ results: list, next_cursor: null });
+    }
     if (url.includes('/projects/') && url.includes('/issues/')) return json({ results: issues, next_cursor: null });
     if (url.includes('/projects/') && url.includes('/states/')) return json({ results: states, next_cursor: null });
     if (url.includes('/projects/')) return json({ results: [{ id: 'p1', name: 'Наши дела', identifier: 'ND' }], next_cursor: null });
@@ -74,7 +82,7 @@ test('утренний дайджест: в работе, просрочено, 
     assert.match(stdout, /Просрочено: 1 задача/);
     assert.match(stdout, /#2 Просроченная/);
     assert.match(stdout, /Сегодня срок: #3/);
-    assert.match(stdout, /Ждёт меня: #5/);
+    assert.match(stdout, /Ждёт меня \(статус\): #5/);
   } finally {
     server.close();
   }
@@ -135,5 +143,20 @@ test('поиск notify.json: main → рабочее дерево, override г�
     assert.equal(findNotifyFile(root, '/tmp/edge.json'), '/tmp/edge.json');
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('«Ждёт меня» по комментарию-вопросу: вопрос в теме и ответ не считается', async () => {
+  const server = stub();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const { stdout } = await run(['--dry-run'], port);
+    assert.match(stdout, /❓ Вопрос без ответа: #5/);
+    assert.match(stdout, /#5 Ждёт ответа — Владелец: Сколько это стоит\?/);
+    // у задачи i1 последний комментарий — утверждение, в список ждущих не попадает
+    assert.ok(!/Вопрос без ответа: [^\n]*#1(?![\d])/.test(stdout), 'ответ не делает задачу ждущей');
+  } finally {
+    server.close();
   }
 });

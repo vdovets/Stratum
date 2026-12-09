@@ -66,6 +66,8 @@ const config = readJson(CONFIG_FILE);
 const hookEnv = readEnvFile(HOOK_SECRET_FILE);
 const bridgeEnv = readEnvFile(BRIDGE_ENV_FILE);
 const SECRET = hookEnv.WEBHOOK_SECRET || process.env.WEBHOOK_SECRET || '';
+// Токен приёмника алертов Kuma: без него /kuma отвечает 503, чтобы адрес не стал открытой точкой входа.
+const KUMA_TOKEN = hookEnv.KUMA_TOKEN || process.env.KUMA_TOKEN || '';
 const BOT_TOKEN = bridgeEnv.BOT_TOKEN || process.env.BOT_TOKEN || '';
 const CHAT = String(config.chat || '');
 const THREAD = config.thread === undefined ? '' : String(config.thread);
@@ -251,6 +253,27 @@ function composeMessage(payload) {
   return null; // проекты/циклы/модули — не в тему
 }
 
+/**
+ * Алерт Kuma → одна строка в тему.
+ *
+ * Kuma шлёт `heartbeat` либо объектом (JSON-канал), либо строкой (старый формат),
+ * поэтому статус берём из обоих вариантов, а текст — из `msg` (он уже человеческий).
+ */
+function composeKumaMessage(payload) {
+  const monitor = payload.monitor || {};
+  let heartbeat = payload.heartbeat;
+  if (typeof heartbeat === 'string') {
+    try { heartbeat = JSON.parse(heartbeat); } catch { heartbeat = null; }
+  }
+  const status = heartbeat && Number(heartbeat.status);
+  const emoji = status === 1 ? '✅' : status === 0 ? '🚨' : '🔔';
+  const word = status === 1 ? 'поднялся' : status === 0 ? 'упал' : 'событие';
+  const name = monitor.name || payload.title || 'монитор';
+  const msg = cut(String(payload.msg || '').replace(/[*_`]/g, ''), 300);
+  const link = monitor.url ? `\n${monitor.url}` : '';
+  return `${emoji} Kuma · ${name}: ${word}${msg ? `\n${msg}` : ''}${link}`;
+}
+
 /* ---------- Telegram ---------- */
 
 const seen = new Map();
@@ -356,6 +379,39 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  // Алерты Kuma: отдельный адрес с токеном из hook.env (Kuma шлёт сюда через proxy_net).
+  if (url.pathname === '/kuma') {
+    if (req.method !== 'POST') {
+      json(res, 405, { ok: false, error: 'only POST' });
+      return;
+    }
+    if (!KUMA_TOKEN) {
+      json(res, 503, { ok: false, error: 'KUMA_TOKEN не настроен' });
+      return;
+    }
+    if (String(req.headers['x-kuma-token'] || '') !== KUMA_TOKEN) {
+      counters.rejected += 1;
+      json(res, 401, { ok: false, error: 'bad token' });
+      return;
+    }
+    const kumaRaw = await readBody(req);
+    let kumaPayload = null;
+    try { kumaPayload = kumaRaw ? JSON.parse(kumaRaw) : null; } catch { kumaPayload = null; }
+    if (!kumaPayload) {
+      counters.rejected += 1;
+      json(res, 400, { ok: false, error: 'bad json' });
+      return;
+    }
+    counters.received += 1;
+    counters.accepted += 1;
+    lastEvent = { at: new Date().toISOString(), event: 'kuma', action: 'alert', sig: 'token' };
+    json(res, 200, { ok: true });
+    const text = composeKumaMessage(kumaPayload);
+    const key = `kuma:${(kumaPayload.monitor || {}).id || '?'}:${(kumaPayload.heartbeat || {}).time || ''}:${text.length}`;
+    void deliver(text, key);
+    return;
+  }
+
   if (url.pathname !== '/plane') {
     json(res, 404, { ok: false, error: 'not found' });
     return;
@@ -416,4 +472,4 @@ function startServer() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) startServer();
 
-export { pyDumps, candidates, verifySignature, composeMessage, dedupeKey, startServer, server };
+export { pyDumps, candidates, verifySignature, composeMessage, composeKumaMessage, dedupeKey, startServer, server };

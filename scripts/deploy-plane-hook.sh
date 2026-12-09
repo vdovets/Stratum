@@ -26,6 +26,7 @@ STAGE="/opt/stacks/plane-hook/app.new"
 SECRETS="/opt/stacks/plane-hook/secrets"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 SECRET_FILE="${SECRET_FILE:-/tmp/dsh-secrets/plane-webhook}"
+KUMA_TOKEN_FILE="${KUMA_TOKEN_FILE:-/tmp/dsh-secrets/plane-kuma-token}"
 STACK=0
 WITH_SECRET=0
 ALLOW_DIRTY=0
@@ -66,8 +67,15 @@ if [ "$WITH_SECRET" = 1 ]; then
     exit 4
   fi
   # Значение не печатается: передаём потоком и сразу закрываем права.
-  ssh_run "sudo sh -c 'umask 077; cat > \"$SECRETS/hook.env\"'" < <(printf 'WEBHOOK_SECRET=%s\n' "$(tr -d '\r\n' < "$SECRET_FILE")")
-  echo "секрет вебхука записан в $SECRETS/hook.env (600)"
+  # Значение не печатается: передаём потоком и сразу закрываем права.
+  # KUMA_TOKEN — отдельный файл: без него /kuma отвечает 503, но вебхук Plane продолжает работать.
+  if [ -s "$KUMA_TOKEN_FILE" ]; then
+    ssh_run "sudo sh -c 'umask 077; cat > \"$SECRETS/hook.env\"'" < <(printf 'WEBHOOK_SECRET=%s\nKUMA_TOKEN=%s\n' "$(tr -d '\r\n' < "$SECRET_FILE")" "$(tr -d '\r\n' < "$KUMA_TOKEN_FILE")")
+    echo "секреты вебхука и Kuma записаны в $SECRETS/hook.env (600)"
+  else
+    ssh_run "sudo sh -c 'umask 077; cat > \"$SECRETS/hook.env\"'" < <(printf 'WEBHOOK_SECRET=%s\n' "$(tr -d '\r\n' < "$SECRET_FILE")")
+    echo "секрет вебхука записан в $SECRETS/hook.env (600); KUMA_TOKEN не задан — /kuma вернёт 503"
+  fi
 fi
 
 echo "== подмена каталога"
