@@ -88,6 +88,54 @@ function countLabel(n, one, few, many) {
   return `${n} ${many}`;
 }
 
+/** HTML комментария → читаемый текст (в вебхуке `comment_stripped` нет, в API бывает). */
+function plainComment(text) {
+  return String(text || '')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"').replace(/&#0?39;|&apos;|&#x27;/gi, "'")
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Задачи, где последнее слово — вопрос и ответа нет.
+ *
+ * Зачем не по статусу: сценарий C — «комментарий-вопрос в задаче → ждёт меня»;
+ * статус при этом может остаться «В работе». Поэтому смотрим последний комментарий
+ * и считаем задачу ждущей, если он заканчивается знаком вопроса.
+ * Ограничения: не больше `limit` задач (лимит API — 60 запросов в минуту) и
+ * только открытые задачи, обновлённые за последние `days` дней.
+ */
+async function findWaitingComments(config, projectId, openRows, { limit = 12, days = 14 } = {}) {
+  const since = new Date(Date.now() - days * 24 * 3600 * 1000);
+  const candidates = openRows
+    .filter((r) => {
+      const at = r.issue.updated_at ? new Date(r.issue.updated_at) : null;
+      return !at || Number.isNaN(at.getTime()) || at >= since;
+    })
+    .sort((a, b) => String(b.issue.updated_at || '').localeCompare(String(a.issue.updated_at || '')))
+    .slice(0, limit);
+  const waiting = [];
+  for (const row of candidates) {
+    try {
+      const comments = await planeListAll(config, `/projects/${projectId}/issues/${row.issue.id}/comments/`);
+      const last = comments[comments.length - 1];
+      if (!last) continue;
+      const text = plainComment(last.comment_stripped || last.comment_html || last.comment || '');
+      if (!/\?\s*$/.test(text)) continue;
+      const author = last.actor_detail?.display_name || last.actor_name || '';
+      waiting.push({ seq: row.seq, name: row.name, author, text: text.slice(0, 120) });
+    } catch {
+      // один недоступный комментарий не должен ломать весь дайджест
+    }
+  }
+  return waiting;
+}
+
 async function main() {
   const config = planeConfig();
   const project = await resolveProject(config, process.env.PLANE_PROJECT || '');
@@ -117,6 +165,8 @@ async function main() {
   const overdue = rows.filter((r) => open(r.issue) && r.due && r.due < day);
   const dueToday = rows.filter((r) => open(r.issue) && r.due === day);
   const waiting = rows.filter((r) => /ждёт|wait/i.test(r.state));
+  // «Ждёт ответа» — не только по названию статуса, но и по последнему комментарию-вопросу.
+  const waitingByComment = await findWaitingComments(config, project.id, rows.filter((r) => open(r.issue)));
   const closedToday = rows.filter((r) => r.completedAt === day);
   const restOpen = rows.filter((r) => open(r.issue));
 
@@ -139,7 +189,14 @@ async function main() {
     lines.push(dueToday.length ? `📅 Сегодня срок: ${dueToday.map((r) => `#${r.seq}`).join(', ')}` : 'На сегодня сроков нет');
     if (waiting.length) {
       lines.push('');
-      lines.push(`⏳ Ждёт меня: ${waiting.map((r) => `#${r.seq}`).join(', ')}`);
+      lines.push(`⏳ Ждёт меня (статус): ${waiting.map((r) => `#${r.seq}`).join(', ')}`);
+    }
+    if (waitingByComment.length) {
+      lines.push('');
+      lines.push(`❓ Вопрос без ответа: ${waitingByComment.map((w) => `#${w.seq}`).join(', ')}`);
+      for (const w of waitingByComment.slice(0, LIMIT)) {
+        lines.push(`• #${w.seq} ${w.name}${w.author ? ` — ${w.author}` : ''}: ${w.text}`);
+      }
     }
   } else {
     lines.push('');
