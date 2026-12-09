@@ -60,6 +60,8 @@
 | DM-29 `docs.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 19, серт 19, HTTPS 200 |
 | DM-30 `api.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 21, `/healthz` 200 |
 | DM-31 `ai.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 20, серт 19, HTTPS 200 |
+| DM-32 `spiral.stratum.is` | ✅ | ➖ | ➖ | ➖ | ⏳ | A есть; HTTPS/страница после NPM |
+| DM-33 `bot.spiral.stratum.is` | ✅ | ➖ | ➖ | ➖ | ⏳ | запись `bot.spiral` есть; маршрут и серт позже |
 
 ## Сертификаты
 
@@ -180,7 +182,9 @@ Telegram, 39 страниц портала).
 | PR-37 `/tags.html` | ✅ | ✅ | ✅ | 1.18.0 выложена 2026-12-08 21:19 UTC: единственная страница с JS, данные `/tags/export` раз в минуту |
 | PR-38 `/github.html` | ✅ | ✅ | ✅ | выложено 2026-12-09 02:16 МСК, 38 страниц, v1.7.0 |
 | PR-39 `/improvements.html` | ✅ | ✅ | ✅ | выложено 2026-12-09 02:29 МСК, 39 страниц, v1.8.0 |
-| PR-40 `/portal-loop.html` | ❌ | ✅ | ❌ | собрана 2026-12-09, 1.9.0; ждёт деплоя |
+| PR-40 `/portal-loop.html` | ❌ | ✅ | ❌ | собрана 2026-12-09, 1.11.0; ждёт деплоя |
+| PR-41 `/spiral.html` | ❌ | ✅ | ❌ | собрана 2026-12-09, 1.11.0; ждёт деплоя |
+| PR-42 `/agent.html` | ❌ | ✅ | ❌ | собрана 2026-12-09, 1.11.0; ждёт деплоя |
 
 ## Плагины DSH (ST-04)
 
@@ -234,7 +238,7 @@ Telegram, 39 страниц портала).
 | DC-29 `prompts/parallel-sessions-hardening.md` | ✅ | ТЗ: аллокация, мерж, уборка, генерация `active.md` |
 | DC-21 `prompts/portal-ui-sweep.md` | ✅ | порог P1/P2/P3, деление на две сессии |
 | DC-22 `triplex.md` | ✅ | утверждено 07.12; этапы 0–1 выложены |
-| DC-20 `skills.md` | ✅ | 9 скиллов: goal-plan, preflight, plugin-audit, recon, deploy-check, code-review, second-opinion, ui-review, tags |
+| DC-20 `skills.md` | ✅ | 10 скиллов: goal-plan, spiral, preflight, plugin-audit, recon, deploy-check, code-review, second-opinion, ui-review, tags |
 | DC-25 `brand.md` | ✅ | 07.12 выложено: заглушка, портал, журнал, BTC, DSH 0.2.0; ручные шаги TG/GitHub — в документе |
 | DC-30 `plan-and-goal.md` | ✅ | правило в `AGENTS.md`, скилл `goal-plan`, 4 задачи `new_once`, свод долгов вс 20:00, 2026-12-07 |
 | DC-31 `alice-yandex360.md` | ✅ | 2026-12-08: тарифы 360 для бизнеса, лимиты «Задач», плагины, промты, сценарии; проверено MCP и справкой Яндекса |
@@ -263,6 +267,10 @@ Telegram, 39 страниц портала).
 | DC-54 `planedhs.md` | ➖ | ✅ | концепция: проверка — согласование roadmap и первых двух фаз |
 | DC-55 `reconnect.md` | 📝 | 2026-12-09: сторож связи и чип, 13 тестов; живой прогон после рестарта `dsh` |
 | DC-56 `prompts/bot-split-2.md` | ➖ | ✅ | промпт: проверка — сессия открыта по нему |
+| DC-57 `spiral/README.md` + charter + protocol | ➖ | ✅ | P0: контур, три стража, протокол и устав; страница собрана |
+| DC-58 `spiral/prompt.md` + state.json | ➖ | ✅ | Виток поставлен на 13.12 19:00 (калибровка), пульс — нет; `next.loop` в state |
+| DC-59 `spiral/incidents/` + toolbox.md | ➖ | ✅ | журнал: схема, 4 карточки; toolbox: 11 строк |
+| DC-60 `spiral-stratum.md` | ➖ | ✅ | Plane-пульт: проект SPIRAL, контракт, AI, имена; страница /agent.html |
 
 ## Внешние сервисы
 

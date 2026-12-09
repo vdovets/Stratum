@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "stage": "S0",
+  "updated": "2026-12-09",
+  "charter": "docs/spiral/charter.md",
+  "note": "Память Спирали: стадия, решения владельца, метрики по прогонам. Пишет Виток; вручную правят только дату и решения.",
+  "decisions": {
+    "cadence": null,
+    "mailbox": null,
+    "autonomy": null,
+    "calibration": null,
+    "page": null,
+    "deploy": null,
+    "plugin": null
+  },
+  "metrics": {
+    "sessions": null,
+    "framed": null,
+    "guarded": null,
+    "incidents_total": 4,
+    "incidents_new": 1,
+    "repeat_rate": null,
+    "median_close_days": null,
+    "wasted_calls": null,
+    "cost_tokens": null
+  },
+  "baseline": {
+    "at": "2026-12-09",
+    "source": "первый снимок: журнал заведён, заданий ещё нет",
+    "rules": 23,
+    "skills": 10,
+    "improvements": 19
+  },
+  "runs": [],
+  "next": {
+    "pulse": null,
+    "loop": "2026-12-13T19:00:00+03:00",
+    "big_loop": "2027-01-03T19:00:00+03:00"
+  },
+  "schedule": {
+    "loop": {
+      "task": "schedule-41a3909e-f605-4d2a-a9a2-1fda8b19402f",
+      "title": "Виток Спирали: недельный прогон",
+      "mode": "calibration",
+      "first": "2026-12-13T19:00:00+03:00"
+    },
+    "pulse": null
+  }
+}
