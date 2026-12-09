@@ -1,78 +1,26 @@
 {
-  "ranAt": "2026-12-08T23:50:21.565Z",
-  "registryObjects": 189,
+  "ranAt": "2026-12-09T06:40:42.363Z",
+  "registryObjects": 207,
   "live": {
-    "stacks": 16,
-    "containers": 33,
+    "stacks": 17,
+    "containers": 34,
     "domains": 16,
     "certs": 16,
     "timers": 0,
-    "volumes": 13,
+    "volumes": 14,
     "networks": 6,
-    "botVersion": "1.18.0",
+    "botVersion": "1.21.0",
     "kuma": {
-      "monitors": 20,
+      "monitors": 22,
       "source": "db"
     }
   },
   "gaps": [
     {
-      "kind": "сертификат",
-      "name": "npm-17"
-    },
-    {
-      "kind": "сертификат",
-      "name": "npm-18"
-    },
-    {
       "kind": "том",
-      "name": "plane_logs_api"
-    },
-    {
-      "kind": "том",
-      "name": "plane_logs_beat-worker"
-    },
-    {
-      "kind": "том",
-      "name": "plane_logs_migrator"
-    },
-    {
-      "kind": "том",
-      "name": "plane_logs_worker"
-    },
-    {
-      "kind": "том",
-      "name": "plane_pgdata"
-    },
-    {
-      "kind": "том",
-      "name": "plane_proxy_config"
-    },
-    {
-      "kind": "том",
-      "name": "plane_proxy_data"
-    },
-    {
-      "kind": "том",
-      "name": "plane_rabbitmq_data"
-    },
-    {
-      "kind": "том",
-      "name": "plane_redisdata"
-    },
-    {
-      "kind": "том",
-      "name": "plane_uploads"
-    },
-    {
-      "kind": "сеть",
-      "name": "plane_default"
-    },
-    {
-      "kind": "том",
-      "name": "1 безымянных"
+      "name": "2 безымянных"
     }
   ],
   "ghosts": [],
-  "total": 67
+  "total": 69
 }

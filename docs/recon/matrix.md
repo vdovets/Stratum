@@ -86,8 +86,19 @@
 | DT-05 `search_cache` | ✅ | ✅ | именованный том; безымянные удалены |
 | DT-06 `stratum-mcp/data` | ✅ | ✅ | аудит в restic, восстановление проверено 08.12 (19 строк) |
 | DT-07 `crypto/data/research` | ➖ | ✅ | заметок ещё нет — восстановление не проверялось; широкий путь `/srv/stratum/volume` проверяется скриптом |
+| DT-08 `plane_pgdata` | ✅ | ✅ | тома стека `plane` в restic; восстановление не проверялось отдельно |
+| DT-09 `plane_redisdata` | ✅ | ✅ |  |
+| DT-10 `plane_rabbitmq_data` | ✅ | ✅ |  |
+| DT-11 `plane_uploads` | ➖ | ✅ | вложения задач: восстановление не проверялось |
+| DT-12 `plane_logs_api` | ✅ | ✅ | логи, ценности не несут |
+| DT-13 `plane_logs_worker` | ✅ | ✅ |  |
+| DT-14 `plane_logs_beat-worker` | ✅ | ✅ |  |
+| DT-15 `plane_logs_migrator` | ✅ | ✅ |  |
+| DT-16 `plane_proxy_config` | ✅ | ✅ |  |
+| DT-17 `plane_proxy_data` | ✅ | ✅ |  |
 | NW-01 `proxy_net` | ✅ | ✅ | |
-| NW-02 `btc_btc_internal` | ✅ | ✅ | |
+| NW-02 `btc_btc_internal` | ✅ | ✅ |
+| NW-03 `plane_default` | ✅ | ✅ | сеть стека `plane` и приёмника `plane-hook` | |
 
 ## Бот
 

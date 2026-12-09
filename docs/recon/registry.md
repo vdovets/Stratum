@@ -91,6 +91,16 @@
 | DT-05 | `search_cache` | кеш SearXNG | ✅ именованный том; безымянные удалены |
 | DT-06 | `/opt/stacks/stratum-mcp/data/audit.jsonl` | журнал аудита моста (без содержимого запросов) | ✅ в restic; 08.12 восстановлен, контракт полей сверен |
 | DT-07 | `/srv/stratum/volume/projects/crypto/data/research` | research-заметки (`/inbox`), в git не попадают | ➖ заметок ещё нет: проверять нечего; широкий путь в снапшоте проверяется скриптом |
+| DT-08 | `plane_pgdata` | Postgres Plane (задачи, проекты) (стек `plane`, ST-18) | ✅ в restic-снапшоте |
+| DT-09 | `plane_redisdata` | Redis Plane (кеш, очереди) (стек `plane`, ST-18) | ✅ в restic-снапшоте |
+| DT-10 | `plane_rabbitmq_data` | RabbitMQ Plane (очереди воркеров) (стек `plane`, ST-18) | ✅ в restic-снапшоте |
+| DT-11 | `plane_uploads` | вложения задач Plane (стек `plane`, ST-18) | ✅ в restic-снапшоте |
+| DT-12 | `plane_logs_api` | логи api (стек `plane`, ST-18) | ✅ в restic-снапшоте |
+| DT-13 | `plane_logs_worker` | логи worker (стек `plane`, ST-18) | ✅ в restic-снапшоте |
+| DT-14 | `plane_logs_beat-worker` | логи beat-worker (стек `plane`, ST-18) | ✅ в restic-снапшоте |
+| DT-15 | `plane_logs_migrator` | логи migrator (стек `plane`, ST-18) | ✅ в restic-снапшоте |
+| DT-16 | `plane_proxy_config` | конфиги прокси Plane (стек `plane`, ST-18) | ✅ в restic-снапшоте |
+| DT-17 | `plane_proxy_data` | данные прокси Plane (сертификаты внутри стека) (стек `plane`, ST-18) | ✅ в restic-снапшоте |
 
 ## Сети
 
@@ -98,6 +108,7 @@
 |---|---|---|
 | NW-01 | `proxy_net` | ✅ |
 | NW-02 | `btc_btc_internal` | ✅ |
+| NW-03 | `plane_default` | ✅ сеть стека `plane` (ST-18) и `plane-hook` (ST-19) |
 
 ## Бот
 

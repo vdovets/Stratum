@@ -529,6 +529,93 @@ try {
     fs.mkdirSync(out.slice(0, out.lastIndexOf('/')) || '/tmp', { recursive: true, mode: 0o700 });
     fs.writeFileSync(out, `${url}\n`, { mode: 0o600 });
     console.log(`push-URL монитора ${found.id} записан в ${out} (600, длина ${url.length})`);
+  } else if (cmd === 'add-email-alert') {
+    // Канал-почта для напоминаний (сертификаты и прочие сроки): тема письма
+    // помечается тегом [ALERT], чтобы фильтры работали без разбора тела.
+    const name = arg('name', 'Почта alert@ (ALERT)');
+    const host = arg('host', 'smtp.yandex.ru');
+    const port = Number(arg('port', '465'));
+    const user = arg('user', 'stratum@stratum.is');
+    const to = arg('to', 'alert@stratum.is');
+    const passFile = arg('pass-file', '/run/secrets/yandex-smtp');
+    const subject = arg('subject', '[ALERT][kuma] {{ monitorJSON.name }} — {{ msg }}');
+    const attachTo = (arg('monitors', '') || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+    // Файл секрета бывает двух видов: голый пароль или key=value (yandex-smtp).
+    const raw = fs.existsSync(passFile) ? fs.readFileSync(passFile, "utf8") : "";
+    const kv = Object.fromEntries(raw.split("\n").filter(Boolean).map((line) => {
+      const i = line.indexOf("=");
+      return i > 0 ? [line.slice(0, i).trim(), line.slice(i + 1).trim()] : ["", ""];
+    }).filter(([k]) => k));
+    const password = kv.password || (raw && !raw.includes("=") ? raw.trim() : "");
+    if (!password) throw new Error(`нет пароля приложения в ${passFile}`);
+    const smtpHost = kv.host || host;
+    const smtpPort = Number(kv.port || port);
+    const smtpUser = kv.user || user;
+    const smtpFrom = kv.from || smtpUser;
+
+    let channels = Object.values(await socket.notificationList());
+    let channel = channels.find((n) => n.name === name);
+    if (!channel) {
+      const payload = {
+        type: 'smtp', name, active: true, isDefault: false,
+        smtpHost: smtpHost, smtpPort: smtpPort, smtpSecure: true, smtpIgnoreTLSError: false,
+        smtpUsername: smtpUser, smtpPassword: password, smtpFrom: smtpFrom, smtpTo: to,
+        smtpCC: '', smtpBCC: '',
+        customSubject: subject, customBody: '', htmlBody: false,
+      };
+      const res = await socket.emitArgs('addNotification', [payload, null]);
+      if (!res || !res.ok) throw new Error(`addNotification (smtp): ${(res && res.msg) || 'без ответа'}`);
+      socket.notifications = null;
+      channels = Object.values(await socket.notificationList());
+      channel = channels.find((n) => n.name === name);
+      if (!channel) throw new Error('канал создан, но не виден в списке');
+      console.log(`канал «${name}» создан: id ${channel.id} → ${to}, тема «${subject}»`);
+    } else {
+      // Пароль и адреса могли поменяться — обновляем существующий канал.
+      const cfg = decodeNotificationConfig(channel);
+      const updated = {
+        ...cfg, type: "smtp", name, active: true, isDefault: false,
+        smtpHost: smtpHost, smtpPort: smtpPort, smtpSecure: true, smtpIgnoreTLSError: false,
+        smtpUsername: smtpUser, smtpPassword: password, smtpFrom: smtpFrom, smtpTo: to,
+        customSubject: subject, customBody: "", htmlBody: false,
+      };
+      const res = await socket.emitArgs("addNotification", [updated, channel.id]);
+      if (!res || !res.ok) throw new Error(`addNotification (smtp, update): ${(res && res.msg) || "без ответа"}`);
+      socket.notifications = null;
+      console.log(`канал «${name}» обновлён: id ${channel.id}`);
+    }
+
+    if (attachTo.length) {
+      const monitors = Object.values(await socket.monitorList());
+      for (const target of attachTo) {
+        const mon = monitors.find((m) => String(m.id) === target || m.name === target);
+        if (!mon) { console.log(`монитор «${target}» не найден — пропускаю`); continue; }
+        const full = await socket.emit('getMonitor', mon.id);
+        if (!full || !full.ok) { console.log(`getMonitor ${mon.id}: без ответа`); continue; }
+        const bean = full.monitor;
+        bean.notificationIDList = { ...(bean.notificationIDList || {}), [channel.id]: true };
+        const saved = await socket.emit('editMonitor', bean);
+        console.log(`монитор ${mon.id} «${mon.name}»: канал ${saved && saved.ok ? 'привязан' : 'НЕ привязан'}`);
+      }
+    }
+  } else if (cmd === "attach") {
+    // Привязать канал к монитору по именам (или id) — без UI.
+    const target = args[0];
+    const channelName = arg("channel", "");
+    if (!target || !channelName) throw new Error("usage: attach <монитор> --channel <имя канала>");
+    const list = await socket.monitorList();
+    const mon = Object.values(list).find((m) => String(m.id) === target || m.name === target);
+    if (!mon) throw new Error(`монитор «${target}» не найден`);
+    const channel = Object.values(await socket.notificationList()).find((n) => String(n.id) === channelName || n.name === channelName);
+    if (!channel) throw new Error(`канал «${channelName}» не найден`);
+    const full = await socket.emit("getMonitor", mon.id);
+    if (!full || !full.ok) throw new Error(`getMonitor: ${(full && full.msg) || "без ответа"}`);
+    const bean = full.monitor;
+    bean.notificationIDList = { ...(bean.notificationIDList || {}), [channel.id]: true };
+    const saved = await socket.emit("editMonitor", bean);
+    if (!saved || !saved.ok) throw new Error(`editMonitor: ${(saved && saved.msg) || "без ответа"}`);
+    console.log(`монитор ${mon.id} «${mon.name}»: канал «${channel.name}» привязан`);
   } else if (cmd === 'status') {
     // Состояние монитора и последний heartbeat — без UI: то же, что видно в карточке Kuma.
     const target = args[0];

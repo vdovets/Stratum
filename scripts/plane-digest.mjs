@@ -110,7 +110,17 @@ function plainComment(text) {
  * Ограничения: не больше `limit` задач (лимит API — 60 запросов в минуту) и
  * только открытые задачи, обновлённые за последние `days` дней.
  */
-async function findWaitingComments(config, projectId, openRows, { limit = 12, days = 14 } = {}) {
+async function findWaitingComments(config, projectId, openRows, options = {}) {
+  // Ноль — законное значение (не проверять комментарии вовсе), поэтому не `|| 12`.
+  const envLimit = process.env.PLANE_DIGEST_COMMENT_LIMIT;
+  const envDays = process.env.PLANE_DIGEST_COMMENT_DAYS;
+  const pick = (value, envValue, fallback) => {
+    if (value !== undefined && value !== null) return Number(value);
+    if (envValue !== undefined && envValue !== "") return Number(envValue);
+    return fallback;
+  };
+  const limit = pick(options.limit, envLimit, 12);
+  const days = pick(options.days, envDays, 14);
   const since = new Date(Date.now() - days * 24 * 3600 * 1000);
   const candidates = openRows
     .filter((r) => {
