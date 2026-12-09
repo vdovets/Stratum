@@ -115,6 +115,22 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 Заглушка перевыложена 08.12 (бэкап `html.bak-20261208-001311`), все пять файлов
 проверены: 200 `image/png`. Для Portainer в поле URL — `https://stratum.is/icons/portainer-logo.png`.
 
+## Выложено 2026-12-09: знак агента и бренд вкладки Plane
+
+| Что | Где | Чем сделано |
+|---|---|---|
+| Знак агента: та же планета, но по кольцу летит ракета с пунктирным следом | `infra/pwa/stratum-agent-icon.svg` → аватар `telegram-avatar-agent-512.png` | `scripts/build-brand-icons.mjs` (три новых файла в мастер-наборе) |
+| Обе обложки 1280×640 без текста: планета справа, звёзды слева | `infra/pwa/assets/cover-owner-1280x640.png`, `cover-agent-1280x640.png` | тот же генератор, функция `planetCover()` |
+| Пиктограмма вкладки и заголовок `plane.offlinenet.io` | «Стратум · Планер», свой `favicon.svg` 200 `image/svg+xml` | `scripts/npm-brand-plane.cjs` через NPM, не внутри Plane |
+
+Проверено живыми запросами: `curl -s https://plane.offlinenet.io/ | grep -o '<title>[^<]*</title>'`
+даёт «Стратум · Планер», `/favicon.svg` и `/favicon-32.png` отдаются 200,
+`/apple-touch-icon.png` — 26 995 Б. Подробности и откат — `infra/plane/brand-npm.md`.
+
+Аватар агента в Telegram меняет только владелец: `@BotFather` → `/setuserpic` →
+`@stratumagent_bot` → файл `infra/pwa/assets/telegram-avatar-agent-512.png`
+(скачать: `https://stratum.is/icons/telegram-avatar-agent-512.png` после выкладки).
+
 ## Что ещё можно поставить (и как)
 
 ### Telegram

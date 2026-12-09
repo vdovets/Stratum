@@ -30,6 +30,8 @@ const { Resvg } = loadResvg();
 const ROOT = path.resolve(import.meta.dirname, '..');
 const FULL_SVG = path.join(ROOT, 'infra/pwa/stratum-icon.svg');
 const MARK_SVG = path.join(ROOT, 'infra/pwa/stratum-mark.svg');
+// Вариант для агента: та же планета, но по кольцу летит ракета (просьба владельца 09.12).
+const AGENT_SVG = path.join(ROOT, 'infra/pwa/stratum-agent-icon.svg');
 const MASTER = path.join(ROOT, 'infra/pwa/assets');
 const PLUGIN = path.join(ROOT, 'infra/dsh-pwa/assets');
 const BTC = path.join(ROOT, 'projects/crypto/btc-dashboard/public/icons');
@@ -225,6 +227,42 @@ function ogCard(width, height) {
 }
 
 /**
+ * Обложка 1280×640 без текста: звёздное поле слева, планета справа.
+ *
+ * Почему без надписи: resvg не рисует кириллицу без подстановки шрифтов,
+ * а обложка нужна одинаково на любом устройстве (как apple-splash).
+ * Звёзды считаются быстрым ГПСЧ с фиксированным зерном — сборка воспроизводима.
+ * @param svg — исходник знака (обычный или с ракетой)
+ */
+function planetCover(svg, width, height) {
+  const unit = height / 640;
+  const scale = 1.05 * unit;
+  const cx = width * 0.7;
+  const cy = height / 2;
+  let seed = 20261209;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const stars = Array.from({ length: 64 }, () => {
+    const x = Math.round(24 + rnd() * (width * 0.52));
+    const y = Math.round(24 + rnd() * (height - 48));
+    const r = (0.6 + rnd() * 1.6).toFixed(1);
+    const o = (0.15 + rnd() * 0.6).toFixed(2);
+    return `<circle cx="${x}" cy="${y}" r="${r}" opacity="${o}"/>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+  <defs>
+    <radialGradient id="coverSky" cx="30%" cy="20%" r="90%">
+      <stop offset="0%" stop-color="#16224a"/>
+      <stop offset="55%" stop-color="#0a1124"/>
+      <stop offset="100%" stop-color="#04070e"/>
+    </radialGradient>
+  </defs>
+  <rect width="${width}" height="${height}" fill="url(#coverSky)"/>
+  <g fill="#eef3ff">${stars}</g>
+  ${embed(svg, { x: cx - 256 * scale, y: cy - 268 * scale, size: 512 * scale })}
+</svg>`;
+}
+
+/**
  * Экран запуска iOS: тёмное небо и знак по центру. Без текста — iOS рисует его
  * до загрузки приложения, шрифты не нужны. Размеры — точные пиксели экрана.
  */
@@ -259,6 +297,7 @@ function splashCard(w, h) {
 
 const fullSvg = fs.readFileSync(FULL_SVG, 'utf8');
 const markSvg = fs.readFileSync(MARK_SVG, 'utf8');
+const agentSvg = fs.readFileSync(AGENT_SVG, 'utf8');
 
 const outputs = new Map();
 const add = (dir, file, content) => outputs.set(path.join(dir, file), content);
@@ -285,6 +324,11 @@ add(MASTER, 'og-image.png', renderPng(ogCard(1200, 630), 1200));
 add(MASTER, 'github-social-preview-1280x640.png', renderPng(ogCard(1280, 640), 1280));
 add(MASTER, 'github-avatar-512.png', renderPng(flat(fullSvg, 0.82), 512));
 add(MASTER, 'telegram-avatar-512.png', renderPng(flat(fullSvg, 0.74), 512));
+// Аватар агента: та же планета с ракетой по кольцу — для бота @stratumagent_bot.
+add(MASTER, 'telegram-avatar-agent-512.png', renderPng(flat(agentSvg, 0.74), 512));
+// Обложки 1280×640 без текста: планета справа, звёзды слева (кириллица не рисуется).
+add(MASTER, 'cover-owner-1280x640.png', renderPng(planetCover(fullSvg, 1280, 640), 1280));
+add(MASTER, 'cover-agent-1280x640.png', renderPng(planetCover(agentSvg, 1280, 640), 1280));
 add(MASTER, 'manifest.portal.json', siteManifest({
   name: 'Стратум · портал', short: 'Стратум', description: 'Внутренняя панель проекта Stratum',
 }));
