@@ -96,6 +96,7 @@
 | DT-15 `plane_logs_migrator` | ✅ | ✅ |  |
 | DT-16 `plane_proxy_config` | ✅ | ✅ |  |
 | DT-17 `plane_proxy_data` | ✅ | ✅ |  |
+| DT-18 MinIO стека `plane` | ➖ | ✅ | имя задаёт Docker; том держит вложения и используется контейнером |
 | NW-01 `proxy_net` | ✅ | ✅ | |
 | NW-02 `btc_btc_internal` | ✅ | ✅ |
 | NW-03 `plane_default` | ✅ | ✅ | сеть стека `plane` и приёмника `plane-hook` | |
@@ -240,6 +241,9 @@ Telegram, 39 страниц портала).
 | DC-48 `reports/portal-loop/2026-12-09-run-1.md` | ✅ | 2026-12-09: 14 расхождений Plane, P-02 |
 | DC-49 `groups.md` | ✅ | 2026-12-09: `GROUPS`, тема в группе области, `/topics` по всем группам, Community руками; 1.19.0→1.20.1 в проде |
 | DC-50 `telegram-tools.md` | ✅ | 2026-12-09: ephemeral с fallback, реакции 👀/👍/🤔/👎 (набор Bot API), цвета тем, инлайн, меню-флаг, Mini App «позже»; 1.20.1 в проде |
+| DC-51 `plane-sessions.md` | ➖ | ✅ | ТЗ, черновик: проверка — согласование владельцем |
+| DC-52 `portal-pulse.md` | ➖ | ✅ | правило: проверка — наличие счётчика на `pulse.html` после выката |
+| DC-53 `mail-routes.md` | ➖ | ✅ | справочник: тег `[ALERT][kuma]` подтверждён письмом 09.12 |
 
 ## Внешние сервисы
 
