@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-09T00:27:37.919Z",
+  "generatedAt": "2026-12-09T01:24:21.519Z",
   "base": "origin/main",
-  "branch": "feat/portal-loop-page-1",
+  "branch": null,
   "versions": [
     {
       "project": "tgbridge",
@@ -23,8 +23,8 @@
       },
       {
         "max": 213,
-        "owner": "ветка `docs/portal-loop-run-1`",
-        "ref": "docs/portal-loop-run-1"
+        "owner": "ветка `docs/portal-loop-deploy-1`",
+        "ref": "docs/portal-loop-deploy-1"
       },
       {
         "max": 213,
