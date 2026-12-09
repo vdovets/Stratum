@@ -415,3 +415,15 @@ test('уведомления: 429 на всех попытках — прова�
   const retry = await notifications.notify({ sessionId: 'session-a', text: 'важное', dedupeKey: 'r:2', delay: async () => {} });
   assert.deepEqual(retry, { ok: true }, 'ключ снят — повтор уходит');
 });
+
+test('«Алерты»: отказ запасного пути — это провал доставки, а не «доставлено»', async () => {
+  const before = notifications.stats().failed;
+  const saved = alertsModule.postAlert;
+  alertsModule.postAlert = async () => ({ ok: false, error: 'Too Many Requests: retry after 40' });
+  try {
+    const res = fakeResponse();
+    await notifications.handleNotifyRequest(fakeRequest({ sessionId: 'session-нет-темы', text: 'алерт' }), res);
+    assert.deepEqual(JSON.parse(res.state.body), { ok: false, skipped: false, fallback: true });
+    assert.equal(notifications.stats().failed, before + 1, 'счётчик честный: доставки не было');
+  } finally { alertsModule.postAlert = saved; }
+});

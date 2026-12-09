@@ -12,6 +12,45 @@
 /** Не повторять одну и ту же строку чаще, чем раз в 30 минут. */
 const RESTORE_REPEAT_MS = 30 * 60 * 1000;
 
+/** Сколько последних сообщений журнала смотреть при сверке исхода. */
+const JOURNAL_WINDOW = 200;
+
+/**
+ * Что журнал говорит об исходе ждущего ввода — по паре событий.
+ * `session/state.pendingInput` — живое состояние, но на гонке «ответили в вебе
+ * сразу после старта» оно может отстать; журнал — уже свершившийся факт.
+ * @param {Array<object>} events записи журнала (любой порядок)
+ * @returns {{approvalDecided:boolean, questionAnswered:boolean}}
+ */
+function journalOutcome(events) {
+  const list = (events || []).filter((ev) => ev && Number.isFinite(Number(ev.seq)))
+    .sort((a, b) => Number(a.seq) - Number(b.seq));
+  const lastAsk = [...list].reverse().find((ev) => ev.type === 'approval/asked' && ev.data && ev.data.id);
+  const approvalDecided = !!lastAsk && list.some((ev) => ev.type === 'approval/decided'
+    && ev.data && ev.data.id === lastAsk.data.id && Number(ev.seq) > Number(lastAsk.seq));
+  const lastQuestion = [...list].reverse().find((ev) => ev.type === 'tool/call'
+    && ev.data && ev.data.name === 'ask_user_question' && ev.data.callId);
+  const questionAnswered = !!lastQuestion && list.some((ev) => ev.type === 'tool/result'
+    && ev.data && ev.data.toolCallId === lastQuestion.data.callId
+    && Number(ev.seq) > Number(lastQuestion.seq));
+  return { approvalDecided, questionAnswered };
+}
+
+/** Прочитать журнал сессии и свернуть исход; без клиента/сбоя — пустой итог. */
+async function readJournalOutcome(api, sessionId, log) {
+  if (!api || typeof api.call !== 'function' || typeof api.address !== 'function') return {};
+  try {
+    const page = await api.call('session/page', {
+      request: { address: api.address(sessionId), maxMessages: JOURNAL_WINDOW },
+    });
+    const events = ((page && page.records) || []).map((record) => record && record.event).filter(Boolean);
+    return journalOutcome(events);
+  } catch (e) {
+    log.error('restore: журнал', String(sessionId).slice(0, 16), e.message);
+    return {};
+  }
+}
+
 /** Что именно ждёт человек — по списку `pendingInput` из `session/state`. */
 function restoreText(kinds) {
   const list = Array.isArray(kinds) ? kinds : [];
@@ -52,12 +91,21 @@ async function restorePendingInputs({ api, list, send, log = console } = {}) {
     catch (e) { log.error('restore: состояние', String(sessionId).slice(0, 16), e.message); continue; }
     const kinds = state && Array.isArray(state.pendingInput) ? state.pendingInput : [];
     if (!kinds.length) continue;
+    // Сверка с журналом (долг этапа 5): ответ могли дать в вебе между стартом
+    // моста и этой строкой — `pendingInput` тогда устарел, и «ждёт» было бы ложью.
+    const outcome = await readJournalOutcome(api, sessionId, log);
+    const left = kinds.filter((kind) => !(kind === 'approval' && outcome.approvalDecided)
+      && !(kind === 'question' && outcome.questionAnswered));
+    if (!left.length) {
+      log.log('restore: решение уже принято в вебе', String(sessionId).slice(0, 16));
+      continue;
+    }
     waiting += 1;
     // N рестартов подряд не должны повторять одну и ту же строку: помним, что сказали.
-    const signature = kinds.slice().sort().join(',');
+    const signature = left.slice().sort().join(',');
     const said = bridgeState.restore[sessionId];
     if (said && said.kinds === signature && Date.now() - said.at < RESTORE_REPEAT_MS) continue;
-    const text = restoreText(kinds);
+    const text = restoreText(left);
     let saidForSession = false;
     for (const b of rows.filter((r) => r.sessionId === sessionId)) {
       try {
@@ -78,4 +126,4 @@ async function restorePendingInputs({ api, list, send, log = console } = {}) {
   return { checked: sessions.length, told, waiting };
 }
 
-module.exports = { restorePendingInputs, restoreText };
+module.exports = { restorePendingInputs, restoreText, journalOutcome };

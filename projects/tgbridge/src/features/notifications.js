@@ -65,8 +65,15 @@ function topicOf(sessionId) {
 /** Кому слать, если темы нет: тема «Алерты» (отдельный модуль — без цикла require). */
 async function postFallback(text) {
   const { postAlert } = require('./alerts');
-  try { await postAlert(text); return { ok: true, fallback: true }; }
-  catch (e) { return { ok: false, error: e.message, fallback: true }; }
+  try {
+    // postAlert отдаёт результат: отказ в «Алертах» — это отказ доставки,
+    // а не тихое «доставлено» (долг этапа 4 — иначе `notifications.failed` врёт).
+    const result = await postAlert(text);
+    if (result && result.ok === false) {
+      return { ok: false, error: result.error || 'alert failed', fallback: true };
+    }
+    return { ok: true, fallback: true };
+  } catch (e) { return { ok: false, error: e.message, fallback: true }; }
 }
 
 /**
