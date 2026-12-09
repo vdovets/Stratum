@@ -361,6 +361,7 @@ settings → снять галочки.
     (системные push по алертам). Не замена «Развитие DSH 6», а дополнение.
 11. [x] **Ruleset `main`: `links` обязательной проверкой** — сделано (проверено 2026-12-09): `links` в `required_status_checks` ruleset `main`, вместе с `build` и `versions`; политика `strict_required_status_checks_policy: true`. История — PR #170 влился с мёртвыми ссылками до правки (починено в #171).
 12. [x] **Ruleset `main`: `versions` обязательной проверкой** — тоже сделано (проверено 2026-12-09 тем же `GET /rulesets/28834692`).
+13. **Спираль: мерж PR #344 → выкладка `/spiral.html`** (страница собрана в `/tmp`, 1.10.0). После мержа — `bash scripts/deploy-tgbridge.sh --portal-only` и проверка `core.offlinenet.io/spiral.html`; отдельно решить, нужен ли ежедневный пульс 21:30 (еженедельный Виток уже поставлен в калибровке). Как откатить — `docs/spiral/README.md` §14.
 
 ## Безопасность (владелец)
 

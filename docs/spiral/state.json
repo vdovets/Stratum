@@ -34,7 +34,16 @@
   "runs": [],
   "next": {
     "pulse": null,
-    "loop": null,
-    "big_loop": null
+    "loop": "2026-12-13T19:00:00+03:00",
+    "big_loop": "2027-01-03T19:00:00+03:00"
+  },
+  "schedule": {
+    "loop": {
+      "task": "schedule-41a3909e-f605-4d2a-a9a2-1fda8b19402f",
+      "title": "Виток Спирали: недельный прогон",
+      "mode": "calibration",
+      "first": "2026-12-13T19:00:00+03:00"
+    },
+    "pulse": null
   }
 }

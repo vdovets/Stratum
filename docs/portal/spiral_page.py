@@ -82,7 +82,10 @@ def _incidents():
 def _figure():
     try:
         with open(os.path.join(ROOT, 'spiral.svg'), encoding='utf-8') as fh:
-            return f'<div class=figure>{fh.read()}</div>'
+            # На телефоне схема не сжимается до нечитаемого: min-width даёт
+            # горизонтальную прокрутку вместо масштабирования текста в 4 px.
+            return ('<div class=figure style="overflow-x:auto">'
+                    f'<div style="min-width:760px">{fh.read()}</div></div>')
     except OSError:
         return ''
 
@@ -167,9 +170,11 @@ def page(shell):
     body_html, toc = md.render(text)
 
     body = (
-        '<p class=lead>Стражи каждой сессии, журнал инцидентов и недельный Виток: '
-        'цель и план задают рамку, три субагента проверяют логику, направление и '
-        'процесс, а уроки становятся правилами и проверками. Стадию двигает владелец.</p>'
+        '<p class=lead>Система, в которой сессия заканчивается не только отчётом, '
+        'но и уроком: цель и план задают рамку, три стража проверяют логику, '
+        'направление и процесс, а недельный Виток превращает инциденты в правила, '
+        'проверки и скиллы. Круг замыкается: следующая сессия начинает с того, '
+        'чему научилась предыдущая. Стадию двигает владелец.</p>'
         + f'<div class=note><b>Стадия:</b> {html.escape(stage)} — {html.escape(stage_label)}'
           f' · <b>последний Виток:</b> {html.escape(last_at)}'
           f' · <b>следующий:</b> {html.escape(next_at)}'
