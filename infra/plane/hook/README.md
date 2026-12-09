@@ -28,6 +28,34 @@ Plane не принимает `localhost`/`127.0.0.1`, но остальное �
 Публичный вариант (NPM + сертификат + DNS) остаётся запасным: он нужен, только
 если когда-нибудь появится второй инстанс Plane вне этой сети.
 
+## Алерты Kuma (вторая роль службы)
+
+Кроме вебхуков Plane служба принимает алерты мониторинга по адресу `POST /kuma`:
+Kuma умеет слать webhook только в фиксированную тему через мост («Алерты»), а нам
+нужна тема «Дела». Поэтому приёмник сам переводит алерт в строку и кладёт её в тему
+из `notify.json`.
+
+| Что | Значение |
+|---|---|
+| Адрес | `http://plane-hook:8080/kuma` (внутри `proxy_net` — там же, где Kuma) |
+| Защита | заголовок `X-Kuma-Token`, значение — `KUMA_TOKEN` из `hook.env` |
+| Формат | Kuma, тип содержимого JSON: `{monitor, heartbeat, msg}` |
+| Без токена | `503`; токен не совпал — `401`; тело не JSON — `400` |
+| Сеть | стек подключён к `plane_default` (Plane) и `proxy_net` (Kuma) |
+
+Создать канал и монитор можно из терминала (нужен код 2FA для входа в Kuma):
+
+```bash
+bash scripts/ask-secret.sh kuma-totp --pattern '^[0-9]{6}$'
+node scripts/kuma-monitor.mjs add-webhook --name "Plane-hook · тема Дела" --url http://plane-hook:8080/kuma --token-file /tmp/dsh-secrets/plane-kuma-token
+node scripts/kuma-monitor.mjs add-http --name "Plane CE (plane.offlinenet.io)" --url https://plane.offlinenet.io --interval 120 --notify "Plane-hook"
+node scripts/kuma-monitor.mjs test-notification "Plane-hook · тема Дела"
+```
+
+Токен приёмника — файл `/tmp/dsh-secrets/plane-kuma-token` (съедает его
+`scripts/deploy-plane-hook.sh --secret` в `hook.env`, 600). Новый токен =
+повторный `deploy-plane-hook.sh --secret` + правка заголовка в канале Kuma.
+
 ## Настройка (в порядке шагов)
 
 1. **Стек `plane`** → Environment: добавить `WEBHOOK_ALLOWED_HOSTS=plane-hook`,
