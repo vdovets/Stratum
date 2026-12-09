@@ -1,6 +1,6 @@
 # Страж «Портал-цикл» (Kuma)
 
-Статус: **монитор ещё не создан** — ждёт TOTP владельца (2026-12-09).
+Статус: **создан 2026-12-09**: id 23, интервал 8 дней, пинг проверен — `{"ok":true}`.
 Зачем: письмо-сердцебиение уходит всегда, но если само задание не запустилось,
 тишина неотличима от «всё хорошо». Push-монитор ловит именно это.
 
@@ -15,7 +15,7 @@
 | Что делает прогон | пингует URL после успешного отчёта |
 | Если пинга нет | Kuma шлёт алерт в «Алерты» |
 
-## Создание (нужен TOTP)
+## Создание (выполнено 09.12, нужен был TOTP)
 
 Одна строка, код вводит владелец в терминале (не в чат):
 
@@ -29,7 +29,7 @@ bash scripts/ask-secret.sh KUMA_TOTP --pattern '^[0-9]{6}$'
 KUMA_TOTP_FILE=/tmp/dsh-secrets/KUMA_TOTP node scripts/kuma-monitor.mjs add-push --name "Портал-цикл" --interval 691200 --notify "Алерты"
 ```
 
-Проверить в UI: `status.offlinenet.io` → монитор `Портал-цикл`, статус «В ожидании».
+Создан: id 23, канал «Telegram · тема Алерты». TOTP-файл после создания удалён.
 
 ## Push-URL и секрет
 
@@ -37,8 +37,8 @@ KUMA_TOTP_FILE=/tmp/dsh-secrets/KUMA_TOTP node scripts/kuma-monitor.mjs add-push
 node scripts/kuma-monitor.mjs push-url "Портал-цикл" --out /tmp/dsh-secrets/kuma-core-push
 ```
 
-Файл — 600, значение не печатать. Задание читает его как
-`/run/secrets/kuma-core-push` и делает `curl -fsS "$(cat ...)"` в конце прогона.
+Push-URL установлен в `/opt/stacks/dsh/secrets/kuma-core-push` (600) и виден
+как `/run/secrets/kuma-core-push`; задание делает `curl -fsS "$(cat ...)"`.
 Если файла нет — прогон пишет в отчёте «страж не настроен», но не падает.
 
 ## Проверка
