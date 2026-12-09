@@ -126,6 +126,10 @@ test('сторож будит на пробуждении вкладки и на
     win.fire('pageshow', { persisted: true })
     assert.equal(reconnectCalls, 2)
 
+    // Обычная загрузка страницы — не пробуждение: генерацию не трогаем.
+    win.fire('pageshow', {})
+    assert.equal(reconnectCalls, 2, 'первая загрузка не форсирует генерацию')
+
     // Отписка снимает и таймер, и слушателей: повторный просмотр ничего не будит.
     stop()
     win.fire('pageshow', { persisted: true })

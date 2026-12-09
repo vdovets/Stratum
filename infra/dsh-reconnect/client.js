@@ -155,9 +155,10 @@
       )
     }
     function onPageShow(event) {
-      // Возврат из bfcache: сокета почти наверняка уже нет.
-      if (event !== undefined && event.persisted === true) { consider('restored from bfcache', true); return }
-      consider('page shown again', true)
+      // Пробуждение — только возврат из bfcache; обычная загрузка страницы им не считается,
+      // иначе каждая загрузка форсировала бы новую генерацию.
+      const restored = event !== undefined && event.persisted === true
+      consider(restored ? 'restored from bfcache' : 'page shown again', restored)
     }
     function onOnline() {
       onlineTimer = setTimeout(() => {

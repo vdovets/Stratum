@@ -186,6 +186,7 @@ Telegram, 39 страниц портала).
 | PL-13 `@stratum/push` | 0.1.0 | ✅ | push на телефон: `/sw.js`, VAPID, 32 теста |
 | PL-14 `@stratum/question-telegram` | 0.1.0 | ✅ | вопросы в тему и в браузер, выложено 07.12 |
 | PL-15 `@stratum/tags` | 0.1.0 | ✅ | окно тегов: слот `conversation.session.header.actions`, id `stratum-tags`, прокси без токена в браузере; установка ждёт деплоя |
+| PL-16 `@stratum/reconnect` | 0.1.0 | 📝 | сторож связи: сон вкладки/bfcache/залипший повтор, чип в шапке; 13 тестов; живой прогон после рестарта `dsh` |
 
 ## Документы
 
