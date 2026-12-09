@@ -16,6 +16,7 @@ const { roleOf } = require('./roles');
 const { getApi } = require('./dsh/client');
 const { unmappedSessions, createTopicForSession } = require('./features/sessions');
 const { groupLabelOfChat } = require('./features/groups');
+const { sendEphemeral } = require('./features/telegram-tools');
 const { reconcileOnce, summaryText } = require('./features/reconcile');
 const { ensureGeneralBinding } = require('./features/general');
 const { topicName } = require('./lib/areas');
@@ -220,7 +221,8 @@ async function handleCallback(cb) {
   const cbUser = cb.from && cb.from.id ? String(cb.from.id) : '';
   if (!roleOf(cbUser)) {
     console.error(`отказ: user ${cbUser} нажал кнопку в чате ${chatId}`);
-    return;
+    // Кнопку нажал человек не из списка доступа: ответ видит только он.
+    return sendEphemeral({ chatId, threadId, userId: cbUser, text: 'Нет доступа: вас нет в списке ALLOWED_USERS.', reason: 'no-access-callback' });
   }
   const threadId = cb.message.message_thread_id || 0;
   // Каталог тем отвечает сам: у устаревшего callback должен быть текст, а второй
@@ -230,7 +232,7 @@ async function handleCallback(cb) {
     await tg('answerCallbackQuery', { callback_query_id: cb.id });
   }
   if (String(cb.data || '').startsWith('file:')) {
-    if (roleOf(cbUser) !== 'owner') return send(chatId, threadId, 'Файлы — только владельцу.', false);
+    if (roleOf(cbUser) !== 'owner') return sendEphemeral({ chatId, threadId, userId: cbUser, text: 'Файлы — только владельцу.', reason: 'file-owner-only' });
     const err = await openFile(chatId, threadId, String(cb.data).slice(5));
     if (err) return send(chatId, threadId, err, false);
     return;
@@ -448,7 +450,9 @@ async function handleMessage(msg) {
   const userId = msg.from && msg.from.id ? String(msg.from.id) : '';
   if (!roleOf(userId)) {
     console.error(`отказ: user ${userId}${msg.from && msg.from.username ? ' (@' + msg.from.username + ')' : ''} пишет в разрешённый чат ${chatId}`);
+    // В группе отвечаем только этому человеку: чужие не должны видеть и нашу реакцию.
     if (chatId > 0) send(chatId, 0, 'Нет доступа.');
+    else sendEphemeral({ chatId, threadId: msg.message_thread_id || 0, userId, text: 'Нет доступа: вас нет в списке ALLOWED_USERS. Пришлите владельцу свой /id.', reason: 'no-access' });
     return;
   }
   const threadId = msg.message_thread_id || 0;
@@ -457,12 +461,13 @@ async function handleMessage(msg) {
   // (T-127). Команды проходят — /open и /archive_sync должны работать и в закрытой теме.
   const rawTaskText = (msg.text || msg.caption || '').trim();
   if (!rawTaskText.startsWith('/') && archiveSync.isClosedRecord(bindingModel.get(chatId, threadId))) {
-    return send(chatId, threadId, archiveSync.CLOSED_TOPIC_TEXT, false);
+    // Подсказка автору, а не в тему: в архиве она не должна висеть для всех.
+    return sendEphemeral({ chatId, threadId, userId, text: archiveSync.CLOSED_TOPIC_TEXT, reason: 'closed-topic' });
   }
 
   if (msg.voice && msg.voice.file_id) {
     if ((roleOf(msg.from && msg.from.id) || 'owner') !== 'owner') {
-      return send(chatId, threadId, 'Ваша роль — только чтение.', true);
+      return sendEphemeral({ chatId, threadId, userId, text: 'Ваша роль — только чтение.', reason: 'viewer-voice' });
     }
     let text = '';
     try { text = await transcribeVoice(msg.voice.file_id); }

@@ -21,6 +21,7 @@ const queue = require('./features/queue');
 const metrics = require('./features/metrics');
 const runtime = require('./runtime');
 const { MAX_PARALLEL, TRANSPORT, WORKDIR } = require('./config');
+const { setTaskReaction } = require('./features/telegram-tools');
 
 
 // Тестовый шов: подмена транспорта без сети. В бою не задаётся.
@@ -33,25 +34,30 @@ function setTurnRunner(fn) { turnRunner = typeof fn === 'function' ? fn : null; 
  */
 async function schedule(chatId, threadId, text, msg) {
   const key = queue.keyOf(chatId, threadId);
+  const msgId = msg && msg.message_id ? Number(msg.message_id) : 0;
   if (queue.busy(key)) {
-    const entry = queue.enqueue({ chatId, threadId, text });
+    const entry = queue.enqueue({ chatId, threadId, text, msgId });
     metrics.queueEnqueued();
+    void setTaskReaction(chatId, msgId, 'queued');
     return send(chatId, threadId, queue.enqueuedText(queue.positionOf(entry), { topicBusy: true }), true);
   }
   if (runtime.counters.active >= MAX_PARALLEL) {
-    const entry = queue.enqueue({ chatId, threadId, text });
+    const entry = queue.enqueue({ chatId, threadId, text, msgId });
     metrics.queueEnqueued();
+    void setTaskReaction(chatId, msgId, 'queued');
     return send(chatId, threadId, queue.enqueuedText(queue.positionOf(entry)), true);
   }
-  return execute(chatId, threadId, text);
+  return execute(chatId, threadId, text, { msgId });
 }
 
 /**
  * Выполнить ход. Занятость темы отмечается синхронно, до первого await:
  * иначе два сообщения одной темы успели бы стартовать вместе.
  */
-async function execute(chatId, threadId, text, { fromQueue = false } = {}) {
+async function execute(chatId, threadId, text, { fromQueue = false, msgId = 0 } = {}) {
   const key = queue.keyOf(chatId, threadId);
+  // 👀 — «взято»: автор видит, что сообщение не потеряно (реакция не ошибка).
+  void setTaskReaction(chatId, msgId, 'started');
   const started = Date.now();
   runtime.counters.active += 1;
   queue.beginTurn(key, { chatId, threadId, text });
@@ -207,9 +213,11 @@ async function execute(chatId, threadId, text, { fromQueue = false } = {}) {
     for (const part of parts.slice(1)) await send(chatId, threadId, part);
     // «Ещё что-нибудь?» + кнопка «Открыть в вебе» на ту же сессию (паритет ссылок).
     await tg('sendMessage', { chat_id: chatId, message_thread_id: threadId || undefined, text: 'Ещё что-нибудь?', reply_markup: keyboard(chatId, res.sid || (known && known.sessionId)) });
+    void setTaskReaction(chatId, msgId, res.error ? 'failed' : 'done');
   } catch (e) {
     metrics.turnFailed();
     console.error('execute:', e.message);
+    void setTaskReaction(chatId, msgId, 'failed');
   } finally {
     // Ход закончился в любом случае: тема свободна, слот освобождён, очередь двигается.
     if (state.inflight && state.inflight[key]) { delete state.inflight[key]; save(); }
@@ -229,7 +237,7 @@ function drain() {
   while (runtime.counters.active < MAX_PARALLEL) {
     const next = queue.takeNext();
     if (!next) break;
-    started.push(execute(next.chatId, next.threadId, next.text, { fromQueue: true }));
+    started.push(execute(next.chatId, next.threadId, next.text, { fromQueue: true, msgId: next.msgId }));
   }
   return started;
 }

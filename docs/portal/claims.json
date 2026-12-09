@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-08T22:02:48.219Z",
+  "generatedAt": "2026-12-09T00:09:55.964Z",
   "base": "origin/main",
-  "branch": "docs/ps4-title",
+  "branch": "feat/tgbridge-telegram-tools-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.18.0",
-      "next": "1.19.0",
+      "base": "1.19.0",
+      "next": "1.21.0",
       "near": []
     }
   ],
@@ -18,8 +18,28 @@
     "near": [
       {
         "max": 213,
-        "owner": "ветка `feat/tgbridge-tags-window-1`",
-        "ref": "feat/tgbridge-tags-window-1"
+        "owner": "ветка `docs/portal-loop-2`",
+        "ref": "docs/portal-loop-2"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `docs/portal-loop-run-1`",
+        "ref": "docs/portal-loop-run-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `feat/plane-integration-2`",
+        "ref": "feat/plane-integration-2"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `feat/portal-loop-page-1`",
+        "ref": "feat/portal-loop-page-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `feat/tgbridge-groups-1`",
+        "ref": "feat/tgbridge-groups-1"
       },
       {
         "max": 213,

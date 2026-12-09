@@ -2,13 +2,14 @@
  * @file src/poll.js
  * @role Долгий опрос getUpdates и регистрация меню команд в Telegram.
  * @exports poll, setBotCommands
- * @uses telegram, store, handlers, ui, log-throttle
+ * @uses telegram, store, handlers, features/inline, ui, log-throttle
  * @invariants Один поллер на процесс; offset сохраняется после пачки;
  *             транспортный сбой пишется одной строкой на окно, а не на каждую попытку.
  */
 const { tg } = require('./lib/telegram');
 const { state, save } = require('./store');
 const { handleMessage, handleCallback, handleChatMember } = require('./handlers');
+const { handleInlineQuery } = require('./features/inline');
 const { BOT_COMMANDS } = require('./ui');
 const { createNoiseGate } = require('./lib/log-throttle');
 
@@ -36,7 +37,7 @@ async function poll(options = {}) {
     try {
       const r = await tgCall(
         'getUpdates',
-        { offset: state.offset, timeout: 30, allowed_updates: ['message', 'callback_query', 'my_chat_member'] },
+        { offset: state.offset, timeout: 30, allowed_updates: ['message', 'callback_query', 'my_chat_member', 'inline_query'] },
         { quietTransport: true },
       );
 
@@ -57,6 +58,8 @@ async function poll(options = {}) {
         if (u.callback_query) { handleCallback(u.callback_query).catch(e => console.error('cb:', e.message)); continue; }
         // Вход в группу: если темы включены, #General сразу получает постоянную сессию.
         if (u.my_chat_member) { handleChatMember(u.my_chat_member).catch(e => console.error('chat_member:', e.message)); continue; }
+        // Инлайн `@bot <текст>`: поиск тем и сессий, только для своих (задание 5).
+        if (u.inline_query) { handleInlineQuery(u.inline_query).catch(e => console.error('inline:', e.message)); continue; }
         const msg = u.message;
         if (!msg || (msg.from && msg.from.is_bot)) continue;
         handleMessage(msg).catch(e => console.error('handle:', e.message));
