@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Plane">
+  <rect width="64" height="64" rx="14" fill="#f6f3ea"/>
+  <path d="M16 44 L30 20 L34 30 L48 22 L34 46 L30 35 Z" fill="none" stroke="#1f3a54" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="44" cy="44" r="4" fill="#c1553b"/>
+</svg>

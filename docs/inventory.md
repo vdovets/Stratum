@@ -35,6 +35,7 @@
 | `stratum.is` | Orangewebsite (A → 82.23.177.216 с 2026-11-30) | парадный домен: заглушка на сервере, HTTPS; почта и сервисы — Яндекс 360 (`Stratum@stratum.is`) |
 | `stratumuniverse.com` | Orangewebsite, NS icedns | заглушка, HTTPS (сертификат 15) |
 | `stratumworld.com` | Orangewebsite, NS icedns | заглушка, HTTPS (сертификат 16) |
+| `plane.offlinenet.io` | reg.ru (A → 82.23.177.216) | Plane CE — система задач, HTTPS; вход только участникам workspace |
 
 Полная зона с резервными именами и странностями — `docs/dns-map.md`.
 
@@ -138,6 +139,8 @@ Nginx Proxy Manager, Let's Encrypt, автопродление включено.
 | 14 | counter.offlinenet.io | 2027-03-02 |
 | 15 | stratumuniverse.com, www | 2027-03-03 |
 | 16 | stratumworld.com, www | 2027-03-03 |
+| 17 | mcp.offlinenet.io | 2027-03-06 |
+| 18 | plane.offlinenet.io (выпущен 2026-12-08, хост 17) | 2027-03-08 |
 
 ## Таймеры
 

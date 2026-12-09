@@ -1,0 +1,106 @@
+# Приёмник вебхуков Plane CE → Telegram
+
+Служба `plane-hook`: Plane отправляет сюда вебхук о задаче или комментарии, а
+тема Telegram получает короткую строку со ссылкой. Стек — `plane-hook` в Portainer
+(один контейнер `node:22-alpine`), код — `hook.js`.
+
+Поток:
+
+```
+Plane (api/worker) ──POST http://plane-hook:8080/plane──► hook.js
+      X-Plane-Signature (HMAC-SHA256)                        │ проверка подписи, ответ 200 сразу
+                                                             ▼
+                                              Bot API → тема «Дела» в группе
+```
+
+## Почему внутренний адрес, а не публичный домен
+
+Plane не принимает `localhost`/`127.0.0.1`, но остальное зависит от списка
+исключений SSRF: с версии 1.5.x он блокирует приватные адреса, если хост не в
+`WEBHOOK_ALLOWED_HOSTS`. Контейнеры Plane и `plane-hook` живут в одной сети
+`plane_default`, поэтому:
+
+- вебхук идёт по имени `plane-hook` — без DNS, без сертификата, без публичной
+  точки входа, и не зависит от внешнего интернета;
+- единственная настройка в стеке `plane` — `WEBHOOK_ALLOWED_HOSTS=plane-hook`
+  (переменная уже проброшена в compose как `WEBHOOK_ALLOWED_HOSTS: ${…}`).
+
+Публичный вариант (NPM + сертификат + DNS) остаётся запасным: он нужен, только
+если когда-нибудь появится второй инстанс Plane вне этой сети.
+
+## Настройка (в порядке шагов)
+
+1. **Стек `plane`** → Environment: добавить `WEBHOOK_ALLOWED_HOSTS=plane-hook`,
+   обновить стек (Update the stack). Без этого Plane ответит `webhook: private ip`.
+2. **Тема в Telegram** — «Дела»; её `thread_id` вписать в `notify.json` (`thread`).
+   Пока `thread` пуст, приёмник ничего не отправляет (только пишет в лог
+   «тема не выбрана») — так вебхуки не падают в общий чат.
+3. **Деплой файлов службы:** `bash scripts/deploy-plane-hook.sh`
+   (кладёт `hook.js` и `notify.json` в `/opt/stacks/plane-hook/app`; стек при этом
+   не трогается — контейнер поднимается отдельным шагом ниже).
+4. **Секрет вебхука:** Plane → Workspace settings → Webhooks → создать вебхук,
+   скопировать секрет из CSV. Дальше:
+   `bash scripts/ask-secret.sh plane-webhook` (одна строка в терминале, значения
+   нет ни в чате, ни в git), затем
+   `bash scripts/deploy-plane-hook.sh --secret --allow-dirty`.
+5. **Стек `plane-hook`:** `bash scripts/deploy-plane-hook.sh --stack`
+   (то же, что `node scripts/portainer-stack.mjs deploy plane-hook
+   infra/plane/hook/docker-compose.yml`, или Portainer → Stacks → Add stack →
+   Web editor с тем же файлом).
+6. **Сам вебхук в Plane:** URL `http://plane-hook:8080/plane`, события —
+   Work Item (created/updated), Work Item Comment. Сохранить.
+
+## Проверка
+
+```bash
+# health из контейнера Plane (сеть plane_default)
+node scripts/ct-exec.mjs plane-api-1 6000 <<'SH'
+wget -qO- http://plane-hook:8080/health
+SH
+```
+
+В ответе `{ok, counters, lastEvent, config}`. Дальше — живая проверка: сменить
+статус задачи в Plane → в теме «Дела» появляется строка «🔄 … → Готово» со
+ссылкой. В логе контейнера — `sent <ключ> · message <id>`; повтор того же события
+даёт `dupe` (дедуп 10 минут).
+
+### Проверка без Plane (HTTP-слой)
+
+Подпись и ответы проверяются локально, без Plane и без Telegram:
+
+1. Собрать тело события и подпись питоновским дампом (пробелы после разделителей,
+   `sort_order` как `65535.0`), затем отправить:
+   `curl -s -w ' %{http_code}' -X POST -H "X-Plane-Signature: $SIG" --data-binary @body.json http://127.0.0.1:8099/plane`.
+2. Ожидаемый результат (проверено 09.12): без заголовка — `401`;
+   с верной подписью — `{"ok":true} 200`, в `/health` —
+   `lastEvent.sig: "py+sort_order:float"`, то есть совпал именно питоновский вариант
+   канонизации; в логе — одна строка `rejected` и ошибка отправки, если в тестовом
+   окружении нет `BOT_TOKEN` (тогда `counters.failed` растёт).
+
+Журнал доставок самого Plane: Workspace settings → Webhooks → у вебхука видны
+последние попытки и коды ответа (200 — принято, 401 — подпись не совпала).
+
+## Подпись: почему проверяются варианты канонизации
+
+Plane считает HMAC-SHA256 по строке `json.dumps(payload)` (Python: `", "`, `": "`,
+не-ASCII как `\uXXXX`), а в теле отправляет компактный JSON. Поэтому `hook.js`
+принимает подпись, если она совпала с одним из вариантов: raw-тело, компактный
+JSON, питоновский дамп, он же с `sort_order`/`estimate_point` в виде float.
+Тесты — `infra/plane/hook/test/hook.test.mjs`, вариант, который совпал, виден
+в `/health` (`lastEvent.sig`).
+
+## Ограничения
+
+- Очередь доставки — в памяти: после рестарта контейнера повторы событий снова
+  уйдут в тему (Telegram-дедуп не хранится на диске). Это осознанно: событий мало,
+  а диск в контейнере не нужен.
+- Сообщения длиннее 3500 символов обрезаются; комментарий — 500 символов.
+- Правки полей, которых нет в `FIELD_LABEL` (`hook.js`), в тему не идут — иначе
+  тема превращается в эхо истории задачи.
+
+## Откат
+
+- Вебхук в Plane — удалить или снять галочку Active.
+- Стек — Portainer → Stacks → `plane-hook` → Delete.
+- `WEBHOOK_ALLOWED_HOSTS` из стека `plane` убрать, стек обновить.
+- Каталоги `/opt/stacks/plane-hook/app.bak-<штамп>` хранят предыдущие версии.

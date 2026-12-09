@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plane over MCP",
+    "description": "Connect to self-hosted Plane CE over MCP: projects, work items, cycles, comments — as the agent's own user.",
+    "detail": "docs/DETAIL.md"
+  }
+}

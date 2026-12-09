@@ -23,7 +23,8 @@
 | ST-14 `tgbridge-test` | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ | ➖ | стенд |
 | ST-15 `portainer` | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ | ➖ | |
 | ST-16 `stratum-mcp` | ✅ | ➖ | ➖ | ✅ | ✅ | ✅ | ➖ | стек 15, healthz 200, 2026-12-07 |
-| ST-18 `plane` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | стек 17, web healthy, 2026-12-08 |
+| ST-18 `plane` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | стек 17, HTTPS 200, 2026-12-08 |
+| ST-19 `plane-hook` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | стек 18, health 200, доставка в тему идёт |
 
 ## Домены
 
@@ -44,7 +45,7 @@
 | DM-13 `stratumuniverse.com` | ✅ | ✅ | ✅ | ✅ | ✅ | HTTPS, `npm-15` |
 | DM-14 `stratumworld.com` | ✅ | ✅ | ✅ | ✅ | ✅ | HTTPS, `npm-16` |
 | DM-15 `mcp.offlinenet.io` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM host 15, cert 17 |
-| DM-16 `plane` | ❌ | ➖ | ➖ | ✅ | ✅ | NPM host 17, DNS ждёт |
+| DM-16 `plane` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM host 17, серт 18, HTTPS 200 |
 
 ## Сертификаты
 
@@ -64,6 +65,8 @@
 | CR-12 `npm-14` | ✅ | ✅ | counter · до 2027-03-02 |
 | CR-13 `npm-15` | ✅ | ✅ | universe · до 2027-03-03 |
 | CR-14 `npm-16` | ✅ | ✅ | world · до 2027-03-03 |
+| CR-15 `npm-17` | ✅ | ✅ | mcp · до 2027-03-06 |
+| CR-16 `npm-18` | ✅ | ✅ | plane · до 2027-03-08 |
 
 Автопродление Let's Encrypt включено; Kuma предупреждает за 21 день.
 

@@ -1,0 +1,27 @@
+# plane-mcp: официальный MCP-сервер Plane (33 инструмента) в профиле DSH.
+#
+# Токен в конфиг не попадает. `sh` читает его из файла секрета /run/secrets/plane.env
+# (права 600, вне git, лежит рядом с другими секретами стека `dsh`) и передаёт в
+# окружение процесса сервера. Поэтому ключ не попадает ни в профиль, ни в чат, а
+# ротация — это правка одного файла: конфигурацию менять не нужно.
+#
+# Сервер запускается через `uvx` (изолированное окружение uv, версия закреплена).
+# Первый запуск скачивает зависимости в UV_CACHE_DIR, поэтому startupTimeoutMs
+# щедрый: иначе холодный старт может выглядеть как ошибка подключения.
+- insert:
+    - id: plane-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: plane
+        transport: stdio
+        command: sh
+        args:
+          - -c
+          - 'set -a; . /run/secrets/plane.env; set +a; exec /root/.local/bin/uvx --from plane-mcp-server==0.3.7 plane-mcp-server stdio'
+        env:
+          PLANE_BASE_URL: https://plane.offlinenet.io
+          PLANE_WORKSPACE_SLUG: stratum
+          UV_CACHE_DIR: /root/.cache/uv
+        startupTimeoutMs: 180000
+        toolCallTimeoutMs: 60000
+        failOnStartupError: true
