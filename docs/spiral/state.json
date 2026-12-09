@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "stage": "S0",
+  "updated": "2026-12-09",
+  "charter": "docs/spiral/charter.md",
+  "note": "Память Спирали: стадия, решения владельца, метрики по прогонам. Пишет Виток; вручную правят только дату и решения.",
+  "decisions": {
+    "cadence": null,
+    "mailbox": null,
+    "autonomy": null,
+    "calibration": null,
+    "page": null,
+    "deploy": null,
+    "plugin": null
+  },
+  "metrics": {
+    "sessions": null,
+    "framed": null,
+    "guarded": null,
+    "incidents_total": 2,
+    "incidents_new": 2,
+    "repeat_rate": null,
+    "median_close_days": null,
+    "wasted_calls": null,
+    "cost_tokens": null
+  },
+  "baseline": {
+    "at": "2026-12-09",
+    "source": "первый снимок: журнал заведён, заданий ещё нет",
+    "rules": 23,
+    "skills": 10,
+    "improvements": 19
+  },
+  "runs": [],
+  "next": {
+    "pulse": null,
+    "loop": null,
+    "big_loop": null
+  }
+}

@@ -156,6 +156,14 @@
       "doc": "docs/parallel-sessions.md",
       "check": "scripts/preflight.sh",
       "kind": "script"
+    },
+    {
+      "id": "R-23",
+      "rule": "каждая сессия закрывается тремя стражами и строкой «стражи: …» в отчёте",
+      "doc": "docs/spiral/protocol.md",
+      "check": null,
+      "kind": "manual",
+      "status": "manual"
     }
   ]
 }

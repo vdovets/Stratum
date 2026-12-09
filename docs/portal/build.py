@@ -15,6 +15,7 @@ import md
 import journal_tests
 import loop_page
 import control_page
+import spiral_page
 import plugins_page
 import tags_page
 
@@ -54,7 +55,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.9.0'
+VERSION = '1.10.0'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -103,6 +104,7 @@ PAGES = [
     ('sitemap.html', 'карта портала', 'Панель', 'docs/portal/build.py', '2026-12-06'),
     ('documents.html', 'документы', 'Панель', 'docs/', '2026-12-06'),
     ('control.html', 'контроль', 'Контроль', 'docs/control-and-safety.md', '2026-12-05'),
+    ('spiral.html', 'спираль', 'Контроль', 'docs/spiral/README.md', '2026-12-09'),
     ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
     ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
     ('github.html', 'правила и цикл', 'GitHub', 'docs/github/portal.md', '2026-12-09'),
@@ -1374,6 +1376,10 @@ def main():
         open(os.path.join(OUT, 'control.html'), 'w', encoding='utf-8').write(control_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('control.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'spiral.html'), 'w', encoding='utf-8').write(spiral_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('spiral.html: сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'plugins.html'), 'w', encoding='utf-8').write(plugins_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
