@@ -56,6 +56,10 @@
 | DM-24 `onestratum.space` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.space`, HTTPS после маршрута |
 | DM-26 `stratumtasks.com` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts stratumtasks.com`, HTTPS после маршрута |
 | DM-27 `stratumtasks.ru` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts stratumtasks.ru`, HTTPS после маршрута |
+| DM-28 `one.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 18, серт 19, HTTPS 200 |
+| DM-29 `docs.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 19, серт 19, HTTPS 200 |
+| DM-30 `api.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 21, `/healthz` 200 |
+| DM-31 `ai.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 20, серт 19, HTTPS 200 |
 
 ## Сертификаты
 
@@ -77,6 +81,7 @@
 | CR-14 `npm-16` | ✅ | ✅ | world · до 2027-03-03 |
 | CR-15 `npm-17` | ✅ | ✅ | mcp · до 2027-03-06 |
 | CR-16 `npm-18` | ✅ | ✅ | plane · до 2027-03-08 |
+| CR-17 `npm-19` | ✅ | ✅ | четыре имени | выпущен 09.12, до 2027-03-09 |
 
 Автопродление Let's Encrypt включено; Kuma предупреждает за 21 день.
 
@@ -257,6 +262,7 @@ Telegram, 39 страниц портала).
 | DC-53 `mail-routes.md` | ➖ | ✅ | справочник: тег `[ALERT][kuma]` подтверждён письмом 09.12 |
 | DC-54 `planedhs.md` | ➖ | ✅ | концепция: проверка — согласование roadmap и первых двух фаз |
 | DC-55 `reconnect.md` | 📝 | 2026-12-09: сторож связи и чип, 13 тестов; живой прогон после рестарта `dsh` |
+| DC-55 `prompts/bot-split-2.md` | ➖ | ✅ | промпт: проверка — сессия открыта по нему |
 
 ## Внешние сервисы
 

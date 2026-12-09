@@ -49,8 +49,18 @@
 | `onestratum.pro`, `.net`, `.org`, `.io`, `.space` | A → 95.163.244.138 | защита марки и запасные |
 | `stratumtasks.com` / `.ru` | A/AAAA на хостинге reg.ru / без записи | второе написание, защита |
 
-Рабочие адреса — поддомены уже нашего `stratum.is`: `one.stratum.is` (вход),
-`ai.stratum.is` (ИИ — бесплатная замена несозданной зоны `.ai`), `docs.stratum.is`, `api.stratum.is`. Маршруты в NPM ещё не заведены.
+Рабочие адреса — поддомены `stratum.is` (все живы с 09.12):
+
+| Поддомен | Что | Чем |
+|---|---|---|
+| `one.stratum.is` | вход Stratum One | NPM host 18 → `stub:80`, серт 19, 200 |
+| `docs.stratum.is` | документация | NPM host 19 → `portal:80`, серт 19, 200 |
+| `api.stratum.is` | MCP-мост | NPM host 21 → `stratum-mcp:8090`, `/healthz` 200 (0.2.0) |
+| `ai.stratum.is` | ИИ-сервисы | NPM host 20 → `stub:80`, серт 19, 200 |
+
+Сертификат один на четыре имени — `CR-17` (`npm-19`, до 2027-03-09).
+Записи DNS добавлял владелец в Orangewebsite (A → 82.23.177.216); кроме четырёх
+рабочих, в зоне есть `bot`, `spiral`, `bot.spiral` — пока без маршрутов.
 
 ### Telegram · Stratum One (создано 09.12)
 
@@ -64,8 +74,6 @@
 
 Подключение ботов — отдельная фаза: второй инстанс моста и отдельные темы
 (иначе два бота пишут в одну тему и путают сессии).
-
-
 
 Не трогаем: MX, SPF, DKIM, DMARC, `mail`, `smtp`, `pop`, корень и `www`.
 
@@ -132,7 +140,6 @@
 | Portal | `core.offlinenet.io` | панель со ссылками (Access List) |
 | Dozzle | `logs.offlinenet.io` | логи контейнеров (Access List) |
 | Stub | `stratum.is` | заглушка основного домена |
-
 
 Uptime Kuma, 19 мониторов (2026-12-09), у всех есть владелец: NPM, Portainer,
 Kuma, Dozzle, SSH (порт 2222), DSH (ждёт 401), Beszel, Portal (ждёт 401), Logs,
