@@ -63,7 +63,7 @@ sub_filter '<link rel="icon" type="image/png" sizes="16x16" href="/assets/favico
 # Plane — SPA: заголовок вкладки ставит скрипт после загрузки, поэтому одной
 # подмены <title> в HTML мало. Вставляем маленький фикс: он держит префикс «Стратум · »
 # при каждой смене заголовка роутером.
-sub_filter '</head>' '<script>;(function(){var P="Стратум · ",T="Планер";function fix(){var el=document.querySelector("title");var cur=el?el.textContent:document.title;if(!cur||cur.indexOf("Стратум")===0)return;var name=cur.replace(/\s*[-|·]\s*Plane.*/i,"").trim();document.title=P+(name||T);}try{new MutationObserver(fix).observe(document.head,{childList:true,subtree:true,characterData:true});}catch(e){}document.addEventListener("DOMContentLoaded",fix);window.addEventListener("load",fix);setTimeout(fix,400);})();</script></head>';
+sub_filter '</head>' '<script>;(function(){var P="Стратум · ",T="Планер";function icon(){var l=document.querySelector("link[rel=\"icon\"]");if(!l){l=document.createElement("link");l.rel="icon";document.head.appendChild(l);}if(l.getAttribute("href")!=="/favicon.svg"){l.setAttribute("href","/favicon.svg");l.setAttribute("type","image/svg+xml");}}function fix(){icon();var el=document.querySelector("title");var cur=el?el.textContent:document.title;if(!cur||cur.indexOf("Стратум")===0)return;var name=cur.replace(/\s*[-|·]\s*Plane.*/i,"").trim();document.title=P+(name||T);}try{new MutationObserver(fix).observe(document.head,{childList:true,subtree:true,characterData:true});}catch(e){}document.addEventListener("DOMContentLoaded",fix);window.addEventListener("load",fix);setTimeout(fix,400);})();</script></head>';
 sub_filter_once off;
 
 # Наш знак вместо файлов Plane: alias на каталог внутри контейнера npm.

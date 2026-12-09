@@ -54,7 +54,7 @@ function stub() {
   });
 }
 
-function run(args, port) {
+function run(args, port, extraEnv = {}) {
   return new Promise((resolve) => {
     execFile(process.execPath, [SCRIPT, ...args], {
       env: {
@@ -63,6 +63,7 @@ function run(args, port) {
         PLANE_WORKSPACE_SLUG: 'test',
         PLANE_API_KEY: 'plane_api_test',
         PLANE_ENV_FILE: '/nonexistent',
+        ...extraEnv,
       },
       timeout: 20000,
     }, (error, stdout, stderr) => resolve({ code: error ? error.code || 1 : 0, stdout, stderr }));
@@ -156,6 +157,20 @@ test('«Ждёт меня» по комментарию-вопросу: вопр
     assert.match(stdout, /#5 Ждёт ответа — Владелец: Сколько это стоит\?/);
     // у задачи i1 последний комментарий — утверждение, в список ждущих не попадает
     assert.ok(!/Вопрос без ответа: [^\n]*#1(?![\d])/.test(stdout), 'ответ не делает задачу ждущей');
+  } finally {
+    server.close();
+  }
+});
+
+test('лимит проверки комментариев задаётся настройкой', async () => {
+  const server = stub();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    // 0 задач в проверке — блок «Вопрос без ответа» пуст, но дайджест собирается
+    const { stdout } = await run(['--dry-run'], port, { PLANE_DIGEST_COMMENT_LIMIT: '0' });
+    assert.ok(stdout.includes('Plane, утро'), 'дайджест собрался');
+    assert.ok(!stdout.includes('Вопрос без ответа'), 'при лимите 0 вопросов не ищем');
   } finally {
     server.close();
   }
