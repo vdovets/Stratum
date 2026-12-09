@@ -258,7 +258,9 @@ function planetCover(svg, width, height) {
   </defs>
   <rect width="${width}" height="${height}" fill="url(#coverSky)"/>
   <g fill="#eef3ff">${stars}</g>
-  ${embed(svg, { x: cx - 256 * scale, y: cy - 268 * scale, size: 512 * scale })}
+  <!-- art(), а не embed(): на обложке нужен рисунок без скруглённой подложки иконки,
+       иначе поверх неба видна светлая плашка -->
+  <g transform="translate(${cx} ${cy}) scale(${scale}) translate(-256 -268)">${art(svg)}</g>
 </svg>`;
 }
 
@@ -329,6 +331,10 @@ add(MASTER, 'telegram-avatar-agent-512.png', renderPng(flat(agentSvg, 0.74), 512
 // Обложки 1280×640 без текста: планета справа, звёзды слева (кириллица не рисуется).
 add(MASTER, 'cover-owner-1280x640.png', renderPng(planetCover(fullSvg, 1280, 640), 1280));
 add(MASTER, 'cover-agent-1280x640.png', renderPng(planetCover(agentSvg, 1280, 640), 1280));
+// Обложка профиля Plane: там широкая полоса под фото (по макету ~4:1), а не карточка.
+// Формат URL-поля `cover_image` — ссылка, поэтому файлы лежат на заглушке stratum.is.
+add(MASTER, 'cover-plane-owner-1600x400.png', renderPng(planetCover(fullSvg, 1600, 400), 1600));
+add(MASTER, 'cover-plane-agent-1600x400.png', renderPng(planetCover(agentSvg, 1600, 400), 1600));
 add(MASTER, 'manifest.portal.json', siteManifest({
   name: 'Стратум · портал', short: 'Стратум', description: 'Внутренняя панель проекта Stratum',
 }));
