@@ -330,11 +330,14 @@ try {
       const token = fs.readFileSync(tokenFile, 'utf8').trim();
       if (!token) throw new Error(`пустой токен в ${tokenFile}`);
       const cfg = decodeNotificationConfig(template);
-      const res = await socket.emit('addNotification', {
+      // Второй аргумент обязателен: Kuma ждёт (notification, notificationID, callback).
+      // С одним аргументом socket.io подставляет ack на место notificationID — Kuma
+      // уходит в поиск по функции вместо создания и не отвечает вовсе.
+      const res = await socket.emitArgs('addNotification', [{
         ...cfg, type: 'webhook', name: channelName, active: true, isDefault: false,
         webhookURL: hookUrl, webhookContentType: 'json',
         webhookAdditionalHeaders: JSON.stringify({ 'X-Kuma-Token': token }),
-      });
+      }, null]);
       if (!res || !res.ok) throw new Error(`addNotification: ${(res && res.msg) || 'без ответа'}`);
       socket.notifications = null;
       channels = Object.values(await socket.notificationList());
@@ -397,7 +400,8 @@ try {
       webhookContentType: 'json',
       webhookAdditionalHeaders: JSON.stringify({ [headerName]: token }),
     };
-    const res = await socket.emit('addNotification', payload);
+    // (notification, notificationID, callback) — без второго аргумента Kuma не отвечает.
+    const res = await socket.emitArgs('addNotification', [payload, null]);
     if (!res || !res.ok) throw new Error(`addNotification: ${(res && res.msg) || 'без ответа'}`);
     socket.notifications = null;
     const after = Object.values(await socket.notificationList()).find((n) => n.name === name);
