@@ -158,6 +158,17 @@ node scripts/plane-bootstrap.mjs            # создать «Наши дела
 запросом и запись файла (значение не печатается). Переменные окружения с теми же
 именами главнее файла.
 
+## Где живёт PAT и почему в двух местах
+
+Секрет — `/opt/stacks/dsh/secrets/plane.env` (600), внутри контейнера `dsh` виден как
+`/run/secrets/plane.env`: его читают CLI и MCP-процесс. Но сценарий «со слов» идёт
+из **бота**: tgbridge монтирует в `/run/secrets` свой каталог
+`/opt/stacks/tgbridge/secrets`, а не каталог `dsh`. Поэтому тот же файл положен
+и туда (`install -m 600`), иначе бот-сессия видит инструменты MCP, но не может
+прочитать токен и получает 401 — это проверено вызовом из контейнера `tgbridge`
+(`/projects/` → 200). Обновлять оба файла — одна команда:
+`sudo install -m 600 /opt/stacks/dsh/secrets/plane.env /opt/stacks/tgbridge/secrets/plane.env`.
+
 ## Приглашение агента без SMTP
 
 На стенде нет SMTP: письма Plane пишет в лог контейнера `plane-api`
