@@ -248,27 +248,33 @@ Plane наружу как сервис, изменения должны быть
 
 Каналы Telegram: `@stratumone`, `@stratum_one`, `@planedhs`, `@stratumtasks` — свободны.
 
-### Что берём (решение владельца 09.12)
+### Что берём — серия `onestratum` (проверено 09.12)
+
+Владелец предложил `onestratum.com`; проверил всю серию — **свободно всё**, включая `.com`
+(в отличие от `stratumone.com`, который занят):
 
 | Домен | Роль | Статус |
 |---|---|---|
-| `stratumone.space` | **главный сайт** (дешевле `.io`, на 2 года) | свободен |
-| `stratumone.ru` | RU-витрина и документация | свободен |
-| `stratumone.tech` | журнал/бортжурнал проекта | свободен |
-| `stratumone.ai` | продукт с ИИ | свободен (дорогая зона) |
-| `planedhs.ru`, `planedhs.com`, `planedhs.io`, `planedhs.tech` | внутренние/зеркала | свободны |
-| `stratumtasks.com`, `stratumtasks.ru` | запасные | взял владелец |
-| `stratumone.io` | **не берём** — дорого; заменяется поддоменом | свободен |
+| **`onestratum.com`** | главный сайт и витрина | свободен |
+| `onestratum.ru` | RU-витрина и документация | свободен |
+| `onestratum.tech` | журнал/бортжурнал проекта | свободен |
+| `onestratum.ai` | продукт с ИИ (или бесплатный `ai.onestratum.com`) | свободен |
+| `onestratum.space`, `.app`, `.net`, `.org`, `.io` | запасные/защита марки | свободны |
+| `stratumone.ru`, `stratumone.tech`, `stratumone.ai` | уже решили взять (защита второго написания) | свободны |
+| `planedhs.*`, `stratumtasks.*` | внутренние и запасные | свободны/взяты |
+| `stratumone.com`, `stratum.one` | заняты — потому и серия `onestratum` | заняты |
 
-Проверены и свободны также: `stratumone.site`, `stratumone.website`, `stratumone.online`,
-`stratumone.one`, `stratumone.app`, `stratumone.dev`. `stratum.one` и `stratumone.com` — заняты.
+Каналы Telegram свободны: `@onestratum`, `@one_stratum`, `@stratumone`.
 
-**Бесплатная замена `.io`:** у нас уже есть `stratum.is` — короткие адреса делаем
-поддоменами: `one.stratum.is` (главный вход), `docs.stratum.is`, `api.stratum.is`.
-Домен нужен для витрины и почты, а рабочие адреса уже наши.
+**Бренд и домен — два написания одного:** вывеска «Stratum One», адрес `onestratum.com`.
+Это читается естественно по-английски и снимает проблему занятого `stratumone.com`.
 
-**Про срок:** `.ru` и `.space/.tech` дешевеют на 2 года (регистратор даёт скидку), `.ai`
-и `.io` — нет, поэтому `.io` и отпал.
+**Бесплатные рабочие адреса:** у нас уже есть `stratum.is` — делаем поддомены
+`one.stratum.is` (вход), `ai.stratum.is` (ИИ-сервисы), `docs.stratum.is` (документация),
+`api.stratum.is` (API). Домены покупаем для витрины и почты, а служебные адреса уже наши.
+
+**Про срок:** `.com/.ru/.tech` дешевеют при оплате на 2 года — берём на 2; `.ai` — нет.
+`.io` не берём.
 
 ### Проект в Plane (создан)
 
