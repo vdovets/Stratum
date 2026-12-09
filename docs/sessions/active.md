@@ -24,8 +24,8 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `.worktrees/parallel-sessions-3` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
-| tgbridge — группы по проектам (задание 4) | `feat/tgbridge-groups-1` | `.agents/worktrees/tgbridge-groups-1` | #307 (groups), #309 (telegram-tools, база — ветка групп) | ждёт ревью | 2026-12-09 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `.worktrees/bitrix24-crm-1` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `.worktrees/inbox-2 + .worktrees/mcp-2-docs` | #168, #170 | ждёт ревью | 2026-12-07 |
+| tgbridge — группы по проектам (задание 4) | `feat/tgbridge-groups-1` | `.agents/worktrees/tgbridge-groups-1` | #307 (groups), #309 (tools) — влиты squash 2026-12-09 | влито и выложено (1.20.0) | 2026-12-09 |
 | Триплекс — этап 6 (живой прогон S1–S11) | `docs/triplex-6-close` | `.worktrees/triplex-6-close` | #194, #195, #197, #198, #200, #201, #202, #203, #212 — влиты | прогон проведён (10 PASS), хвост в очереди | 2026-12-08 |
 <!-- sessions:end -->
