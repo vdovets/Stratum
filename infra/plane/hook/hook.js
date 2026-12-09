@@ -196,7 +196,10 @@ function formatIssueEvent(payload) {
   if (payload.action === 'deleted') {
     return `🗑 Plane: ${title} — удалена`;
   }
-  const field = activity.field;
+  // Plane шлёт имя поля сериализатора: у статуса это `state`, у исполнителей — `assignees`.
+  // Без нормализации смена статуса молча уходила в «нет текста для темы» (проверено 09.12).
+  const rawField = activity.field;
+  const field = rawField === 'state' ? 'state_id' : rawField;
   if (field === 'state_id') {
     return `${emoji} Plane: ${title} → ${stateName || 'статус изменён'}${tail}`;
   }

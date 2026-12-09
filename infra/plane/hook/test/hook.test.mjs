@@ -79,6 +79,13 @@ test('смена статуса — стрелка и название стат�
   assert.match(text, /^✅ Plane: #12 Перевести стенд на HTTPS → Готово/);
 });
 
+test('смена статуса приходит как поле state, а не state_id', () => {
+  // Именно так Plane сериализует изменение статуса; раньше это молча отбрасывалось.
+  const text = composeMessage({ ...payload, activity: { ...payload.activity, field: 'state' } });
+  assert.ok(text, 'событие с field=state не должно теряться');
+  assert.match(text, /^✅ Plane: #12 Перевести стенд на HTTPS → Готово/);
+});
+
 test('правка срока — понятная строка', () => {
   const text = composeMessage({
     ...payload,
