@@ -115,8 +115,7 @@ def _decisions(state):
     rows = []
     for key, label in DECISIONS:
         value = decisions.get(key)
-        shown = (str(value).split(':')[0] if isinstance(value, str) and ':' in str(value)
-                 else str(value)) if value else ''
+        shown = str(value) if value else ''
         cell = html.escape(shown) if shown else '<span class=chip>ждёт решения</span>'
         rows.append(f'<tr><th scope="row">{label}</th><td class=d>{cell}</td></tr>')
     return f'<table>{"".join(rows)}</table>'
