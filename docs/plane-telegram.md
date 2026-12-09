@@ -43,28 +43,39 @@ Plane не умеет Telegram «из коробки» (в CE нет конне�
 | Общий клиент API | `scripts/lib/plane-api.mjs` | используют CLI и дайджест |
 | Приёмник вебхуков | `infra/plane/hook/` (код, стек, тесты, README) | Portainer → стек `plane-hook` после деплоя |
 | Дайджест | `scripts/plane-digest.mjs` (утро/вечер, `--dry-run`) | сообщение в тему |
+| Воркспейс | `stratum` (владелец — админ), почта Plane работает | `https://plane.offlinenet.io/stratum` |
+| Проект и доска | «Наши дела» (`ND`, id `afecae1e-6732-4548-a689-8695c8dd92f0`): Бэклог / В работе / Ждёт меня / Готово | Project → Board |
+| Агент | учётная запись `agent@stratum.is` — «DSH Агент», админ воркспейса и проекта | Workspace members, Project → Members |
+| PAT | в `/run/secrets/plane.env` (600), проверен живым запросом | `node scripts/plane-task.mjs projects` |
+| Задачи «со слов» | #1 (закрыта), #2 (в работе), #3 (ждёт меня) — все с исполнителем «DSH Агент» | Project → Board |
+| Вебхук | Plane → `http://plane-hook:8080/plane`, стек `plane-hook` (id 18) | counters: received=accepted=delivered>0 |
+| Дайджесты в теме | утренний и вечерний отправлены в тему «Дела» (thread 5198) | Telegram, тема «Дела» |
+| Расписание | 08:00 и 20:00 МСК ежедневно (две задачи `schedule_create`) | `/schedule` в боте, панель DSH |
 
 ## Шаги внедрения
 
 0. **DNS + TLS** — ✅ 08.12: A-запись на месте, сертификат выпущен, `ssl_forced`.
-1. **Первый вход владельца** — `https://plane.offlinenet.io/god-mode/` (админ
-   инстанса), затем workspace в приложении: он становится админом workspace.
-   Проект «Наши дела», доска `Бэклог / В работе / Ждёт меня / Готово`.
-2. **Пригласить агента** — участник workspace с правами админа проекта
-   (отдельный аккаунт «DSH Агент»: так в задачах видно исполнителя).
-3. **PAT** — Workspace settings → API tokens; токен кладётся в `secrets/plane.env`
-   основного дерева (в git не попадает) через `scripts/ask-secret.sh`.
+1. **Первый вход владельца** — ✅ 09.12: админ инстанса через `/god-mode/`,
+   workspace `stratum` создан, владелец — админ воркспейса.
+2. **Агент** — ✅ 09.12: учётка `agent@stratum.is` («DSH Агент»), админ
+   воркспейса и проекта. Приглашение из v1-API пришло с пустым `token`, а `join`
+   требует и токен, и `accepted: true`, — без SMTP-письма другого пути нет: токен
+   заполнен в базе, роль 20 выдана воркспейсу и проекту.
+3. **PAT** — ✅ 09.12: проверен живым запросом (`/projects/` → 200), лежит в
+   `/run/secrets/plane.env` (600); тот же файл читают скрипты и MCP.
 4. **MCP** — бандл `infra/dsh-plane-mcp` (`plane-mcp-server`, 33 инструмента,
    stdio через `uvx`, версия закреплена). Токен в конфиг не попадает: процесс
    читает `/run/secrets/plane.env`. Установка — `plugin_manager install_bundle
    /workspace/infra/dsh-plane-mcp`; проверка — запрос «покажи проект».
-5. **«Со слов»** — сообщение в тему → work item (название, описание, срок,
-   чек-лист) → ответ ссылкой. Реализация: `scripts/plane-task.mjs create`.
-6. **Webhook** — Workspace settings → Webhooks: URL `http://plane-hook:8080/plane`,
-   события Work Item (created/updated) и Work Item Comment; секрет — из CSV
-   в `/opt/stacks/plane-hook/secrets/hook.env`.
-7. **Дайджест** — утром «в работе / просрочено / сегодня», вечером «закрыто /
-   осталось»; расписание — `schedule_create` (08:00 и 20:00).
+5. **«Со слов»** — ✅ 09.12: три задачи созданы CLI и видны на доске с
+   исполнителем «DSH Агент»; из Telegram это тот же вызов из сессии.
+6. **Webhook** — ✅ 09.12: стек `plane-hook` (id 18) поднят, вебхук создан в
+   базе (app API требует сессию, PAT там не работает), подпись сходится
+   (вариант `raw`), доставка в тему идёт: `received`, `accepted` и `delivered`
+   растут в `/health`, дубли отсекаются (`skipped`).
+7. **Дайджест** — ✅ 09.12: оба текста отправлены в тему (сообщения 5204 и 5205);
+   расписание заведено двумя задачами `schedule_create`, target `new_once` —
+   08:00 и 20:00 МСК ежедневно (`schedule-4a77a33c…` и `schedule-e4ad2e29…`).
 
 ## Приёмник вебхуков
 

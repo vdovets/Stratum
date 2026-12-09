@@ -24,7 +24,7 @@
 | ST-15 | `portainer` | Portainer CE (вне стеков) | ✅ |
 | ST-16 | `stratum-mcp` | read-only MCP данных Stratum (perplexity, dsh) | ✅ стек 15, 2026-12-07 |
 | ST-18 | `plane` | стенд задач: Plane CE (web/api/MCP) | ✅ стек 17, HTTPS 2026-12-08 |
-| ST-19 | `plane-hook` | приёмник вебхуков Plane → тема Telegram | 📝 код готов, ждёт деплоя |
+| ST-19 | `plane-hook` | приёмник вебхуков Plane → тема Telegram | ✅ стек 18, 2026-12-09 |
 
 ## Домены и маршруты
 
