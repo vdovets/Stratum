@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { pyDumps, candidates, verifySignature, composeMessage, dedupeKey } from '../hook.js';
+import { pyDumps, candidates, verifySignature, composeMessage, composeKumaMessage, dedupeKey } from '../hook.js';
 
 const payload = {
   event: 'issue',
@@ -122,4 +122,34 @@ test('ключ дедупа различает поля и совпадает н
   const b = dedupeKey({ ...payload, activity: { ...payload.activity, field: 'target_date' } });
   assert.equal(a, dedupeKey(payload));
   assert.notEqual(a, b);
+});
+
+test('алерт Kuma: упал/поднялся, имя монитора и ссылка', () => {
+  const down = composeKumaMessage({
+    monitor: { id: 30, name: 'Plane CE', url: 'https://plane.offlinenet.io' },
+    heartbeat: { status: 0, time: '2026-12-09 05:00:00' },
+    msg: '🔴 Host is DOWN',
+  });
+  assert.match(down, /^🚨 Kuma · Plane CE: упал/);
+  assert.match(down, /Host is DOWN/);
+  assert.match(down, /https:\/\/plane\.offlinenet\.io/);
+
+  const up = composeKumaMessage({
+    monitor: { id: 30, name: 'Plane CE', url: 'https://plane.offlinenet.io' },
+    heartbeat: { status: 1 },
+    msg: '🟢 Host is UP',
+  });
+  assert.match(up, /^✅ Kuma · Plane CE: поднялся/);
+});
+
+test('алерт Kuma: heartbeat строкой и тестовое уведомление без полей', () => {
+  const asString = composeKumaMessage({
+    monitor: { name: 'Plane CE' },
+    heartbeat: JSON.stringify({ status: 0 }),
+    msg: 'down',
+  });
+  assert.match(asString, /упал/);
+  const test = composeKumaMessage({ msg: 'Это тестовое уведомление' });
+  assert.match(test, /^🔔 Kuma · монитор: событие/);
+  assert.match(test, /тестовое уведомление/);
 });
