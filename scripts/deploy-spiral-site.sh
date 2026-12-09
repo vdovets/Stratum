@@ -33,7 +33,7 @@ if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
 fi
 
 echo "== статика"
-ssh_run "mkdir -p /opt/stacks/spiral-site"
+ssh_run "sudo mkdir -p /opt/stacks/spiral-site && sudo chown -R agent:agent /opt/stacks/spiral-site"
 tar -C "$SRC" -czf - . | ssh_run "rm -rf '$DST.new' && mkdir -p '$DST.new' && tar -C '$DST.new' -xzf -"
 ssh_run "if [ -d '$DST' ]; then rm -rf '$DST.bak-$STAMP'; mv '$DST' '$DST.bak-$STAMP'; fi; mv '$DST.new' '$DST'"
 echo "   /opt/stacks/spiral-site/html обновлён"
