@@ -53,7 +53,7 @@ fi
 
 echo "== сертификат $DOMAIN"
 scp_file "$ROOT/scripts/npm-cert.mjs"
-ssh_run "sudo docker cp /home/agent/npm-cert.mjs npm:/tmp/npm-cert.mjs >/dev/null && sudo docker exec npm node /tmp/npm-cert.mjs --domains '$DOMAIN' --host-id '$HOST_ID'"
+ssh_run "sudo docker cp /home/agent/npm-cert.mjs npm:/tmp/npm-cert.cjs >/dev/null && sudo docker exec npm node /tmp/npm-cert.cjs --domains '$DOMAIN' --host-id '$HOST_ID'"
 
 echo "== проверка"
 for i in 1 2 3 4 5; do
