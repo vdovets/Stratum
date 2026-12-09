@@ -90,3 +90,6 @@ journal/kuma.json
 # Staging-прогон полигона (не прод)
 journal/test-status-stage.json
 journal/test-findings-stage.json
+
+# Локальные рабочие файлы сессий (cookie для проверок, снимки) — не в git
+.tmp/
