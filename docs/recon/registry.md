@@ -46,6 +46,17 @@
 | DM-14 | `stratumworld.com` | заглушка, HTTPS | ✅ |
 | DM-15 | `mcp.offlinenet.io` | stratum-mcp (MCP-коннектор) | ✅ NPM host 15, сертификат 17 |
 | DM-16 | `plane.offlinenet.io` | Plane CE (стенд) | ✅ NPM host 17, серт 18 до 2027-03-08 |
+| DM-17 | `onestratum.com` | главный домен проекта Stratum One | ➖ куплен 09.12; A → 95.163.244.138 (хостинг reg.ru), маршрут не настроен |
+| DM-18 | `onestratum.ru` | RU-витрина | ➖ куплен 09.12; DNS пока не отвечает (куплен 09.12) — маршрут позже |
+| DM-19 | `onestratum.tech` | журнал/бортжурнал | ➖ куплен 09.12; A → 95.163.244.138, маршрут не настроен |
+| DM-20 | `onestratum.pro` | защита марки | ➖ куплен 09.12; A → 95.163.244.138 |
+| DM-21 | `onestratum.net` | защита марки | ➖ куплен 09.12; A → 95.163.244.138 |
+| DM-22 | `onestratum.org` | защита марки | ➖ куплен 09.12; A → 95.163.244.138 |
+| DM-23 | `onestratum.io` | защита марки | ➖ куплен 09.12; A → 95.163.244.138 |
+| DM-24 | `onestratum.space` | запасной публичный | ➖ куплен 09.12; A → 95.163.244.138 |
+| DM-25 | `onestratum.ai` | продукт с ИИ (план) | ➖ куплен 09.12; куплен, A-записи нет |
+| DM-26 | `stratumtasks.com` | второе написание, защита | ➖ куплен 09.12; A/AAAA → хостинг reg.ru |
+| DM-27 | `stratumtasks.ru` | второе написание, защита | ➖ куплен 09.12; DNS не отвечает |
 
 ## Сертификаты
 
@@ -245,6 +256,7 @@
 | EX-07 | Orangewebsite | домены `stratum.is`, `stratumuniverse/world` | ✅ DNS и HTTPS |
 | EX-08 | Google AI Studio | ключ Gemini для агента и бота | ✅ `access.md`, env стеков `dsh` и `tgbridge` |
 | EX-09 | Telegram | бот `@stratumagent_bot`, группа-форум, канал `@stratum_ai` | ✅ токен в `bridge.env`, темы = сессии |
+| EX-10 | Telegram · Stratum One | канал `@mystratum`, группа `@onestratum` (публичные), боты `@onestratum_bot`, `@onestratum_alert_bot`, `@onestratum_agent_bot` | ➖ созданы 09.12 владельцем; боты не подключены к мосту (токены не заведены) |
 
 ## Плагины DSH (в составе ST-04)
 

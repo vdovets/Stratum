@@ -46,6 +46,17 @@
 | DM-14 `stratumworld.com` | ✅ | ✅ | ✅ | ✅ | ✅ | HTTPS, `npm-16` |
 | DM-15 `mcp.offlinenet.io` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM host 15, cert 17 |
 | DM-16 `plane` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM host 17, серт 18, HTTPS 200 |
+| DM-17 `onestratum.com` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.com`, HTTPS после маршрута |
+| DM-18 `onestratum.ru` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.ru`, HTTPS после маршрута |
+| DM-19 `onestratum.tech` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.tech`, HTTPS после маршрута |
+| DM-20 `onestratum.pro` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.pro`, HTTPS после маршрута |
+| DM-21 `onestratum.net` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.net`, HTTPS после маршрута |
+| DM-22 `onestratum.org` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.org`, HTTPS после маршрута |
+| DM-23 `onestratum.io` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.io`, HTTPS после маршрута |
+| DM-24 `onestratum.space` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.space`, HTTPS после маршрута |
+| DM-25 `onestratum.ai` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.ai`, HTTPS после маршрута |
+| DM-26 `stratumtasks.com` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts stratumtasks.com`, HTTPS после маршрута |
+| DM-27 `stratumtasks.ru` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts stratumtasks.ru`, HTTPS после маршрута |
 
 ## Сертификаты
 
@@ -261,6 +272,7 @@ Telegram, 39 страниц портала).
 | EX-07 Orangewebsite | ✅ | ✅ | ❓ | три домена |
 | EX-08 Google AI Studio | ✅ | ✅ | ❓ | ключ Gemini |
 | EX-09 Telegram | ✅ | ✅ | ❓ | бот, группа, канал |
+| EX-10 Telegram · Stratum One | ✅ | ➖ | ➖ | ➖ | ✅ | канал и группа публичные; боты созданы, к мосту не подключены |
 
 S7 — ручной вход в кабинет: раз в месяц, 9 сервисов, отметка здесь.
 
