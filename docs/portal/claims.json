@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T01:24:21.519Z",
+  "generatedAt": "2026-12-09T01:48:58.980Z",
   "base": "origin/main",
   "branch": null,
   "versions": [
@@ -7,7 +7,13 @@
       "project": "tgbridge",
       "base": "1.20.0",
       "next": "1.21.0",
-      "near": []
+      "near": [
+        {
+          "version": "1.20.1",
+          "owner": "ветка `fix/tgbridge-group-filter-1`",
+          "ref": "fix/tgbridge-group-filter-1"
+        }
+      ]
     }
   ],
   "testIds": {
@@ -33,13 +39,18 @@
       },
       {
         "max": 213,
+        "owner": "ветка `docs/tgbridge-triplex-7`",
+        "ref": "docs/tgbridge-triplex-7"
+      },
+      {
+        "max": 213,
         "owner": "ветка `feat/plane-integration-2`",
         "ref": "feat/plane-integration-2"
       },
       {
         "max": 213,
-        "owner": "ветка `journal/2026-12-09-01`",
-        "ref": "journal/2026-12-09-01"
+        "owner": "ветка `fix/tgbridge-group-filter-1`",
+        "ref": "fix/tgbridge-group-filter-1"
       }
     ]
   }

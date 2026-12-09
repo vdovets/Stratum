@@ -39,7 +39,17 @@ const AREA_ICONS = Object.freeze({
 });
 const DEFAULT_COLOR = ICON_COLORS.blue;
 
-/** Статусы задач; эмодзи задаются конфигом REACTION_* (по умолчанию 👀/✅/⏳/❌). */
+/**
+ * Набор, который принимает Bot API (setMessageReaction → REACTION_INVALID иначе).
+ * ✅/⏳/❌ в него НЕ входят — статусы «готово/ждёт/ошибка» ближе всего к 👍/🤔/👎.
+ */
+const ALLOWED_REACTIONS = Object.freeze(new Set([
+  '👍', '👎', '❤', '🔥', '🥰', '👏', '😁', '🤔', '🤨', '😱', '🎉', '🤩', '😍',
+  '🐳', '🌭', '💯', '🤣', '⚡', '🍾', '💋', '😈', '😴', '😭', '😢', '💔',
+  '🕊', '🗿', '👀',
+]));
+
+/** Статусы задач; эмодзи задаются конфигом REACTION_* и проверяются по набору Telegram. */
 const REACTIONS = Object.freeze({ ...REACTION_EMOJI });
 
 /** Цвет темы по области: неизвестная область получает цвет основной. */
@@ -169,6 +179,13 @@ async function setTaskReaction(chatId, messageId, stage) {
   if (!TELEGRAM_REACTIONS) return { ok: false, skipped: true };
   const emoji = reactionFor(stage);
   if (!emoji || !messageId || !chatId) return { ok: false, skipped: true };
+  if (!ALLOWED_REACTIONS.has(emoji)) {
+    if (!debugLogged.has('invalid')) {
+      debugLogged.add('invalid');
+      console.log('reaction:', stage, 'эмодзи', emoji, 'не из списка Telegram — пропускаю');
+    }
+    return { ok: false, skipped: true, emoji };
+  }
   const res = await tg('setMessageReaction', {
     chat_id: chatId,
     message_id: Number(messageId),
@@ -201,7 +218,7 @@ async function ensureMenuButton() {
 }
 
 module.exports = {
-  ICON_COLORS, AREA_ICONS, REACTIONS,
+  ICON_COLORS, AREA_ICONS, REACTIONS, ALLOWED_REACTIONS,
   colorForArea, reactionFor, createTopic, sendEphemeral,
   setTaskReaction, ensureMenuButton, telegramToolFlags, resetEphemeralCapability,
 };

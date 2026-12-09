@@ -84,12 +84,17 @@ test('T-221: после первой неудачи ephemeral больше не 
 
 test('T-222: реакции — 👀 взято, ✅ готово, ⏳ ждёт, ❌ ошибка', async () => {
   reset('ok');
-  for (const [stage, emoji] of [['started', '👀'], ['done', '✅'], ['queued', '⏳'], ['failed', '❌']]) {
+  for (const [stage, emoji] of [['started', '👀'], ['done', '👍'], ['queued', '🤔'], ['failed', '👎']]) {
     const res = await tools.setTaskReaction(-1001234567890, 77, stage);
     assert.equal(res.ok, true);
     const call = calls.filter((c) => c.method === 'setMessageReaction').pop();
     assert.deepEqual(call.body.reaction, [{ type: 'emoji', emoji }]);
   }
+});
+
+test('T-222: ✅/⏳/❌ не из списка Telegram — набор проверяется до вызова', () => {
+  for (const emoji of ['✅', '⏳', '❌']) assert.equal(tools.ALLOWED_REACTIONS.has(emoji), false, emoji);
+  for (const emoji of ['👀', '👍', '🤔', '👎']) assert.equal(tools.ALLOWED_REACTIONS.has(emoji), true, emoji);
 });
 
 test('T-222: неудача реакции не ломает ход', async () => {

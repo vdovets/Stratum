@@ -104,10 +104,10 @@ const EPHEMERAL_TTL_MS = Number(process.env.EPHEMERAL_TTL_MS || 60000);
 // Реакции-статусы: список эмодзи в конфиге (спец. задания 5). Значение — один
 // эмодзи; пустое — стадия не ставит реакцию вовсе.
 const REACTION_EMOJI = {
-  queued: process.env.REACTION_QUEUED || cfgBridge.REACTION_QUEUED || '⏳',
+  queued: process.env.REACTION_QUEUED || cfgBridge.REACTION_QUEUED || '🤔',
   started: process.env.REACTION_STARTED || cfgBridge.REACTION_STARTED || '👀',
-  done: process.env.REACTION_DONE || cfgBridge.REACTION_DONE || '✅',
-  failed: process.env.REACTION_FAILED || cfgBridge.REACTION_FAILED || '❌',
+  done: process.env.REACTION_DONE || cfgBridge.REACTION_DONE || '👍',
+  failed: process.env.REACTION_FAILED || cfgBridge.REACTION_FAILED || '👎',
 };
 
 const PORTAINER = 'https://infra.offlinenet.io';
