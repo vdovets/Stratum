@@ -24,7 +24,7 @@ ssh_run() {
   ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
 }
 scp_file() {
-  scp -P "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$1" "$HOST:/tmp/$(basename "$1")"
+  scp -P "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$1" "$HOST:/home/agent/$(basename "$1")"
 }
 
 if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
@@ -43,7 +43,7 @@ node "$ROOT/scripts/portainer-stack.mjs" deploy spiral-site "$COMPOSE"
 
 echo "== proxy-host $DOMAIN"
 scp_file "$ROOT/scripts/npm-host.cjs"
-OUT="$(ssh_run "sudo docker cp /tmp/npm-host.cjs npm:/tmp/npm-host.cjs >/dev/null && sudo docker exec npm node /tmp/npm-host.cjs --domains '$DOMAIN' --forward-host spiral-site --forward-port 80")"
+OUT="$(ssh_run "sudo docker cp /home/agent/npm-host.cjs npm:/tmp/npm-host.cjs >/dev/null && sudo docker exec npm node /tmp/npm-host.cjs --domains '$DOMAIN' --forward-host spiral-site --forward-port 80")"
 echo "$OUT"
 HOST_ID="$(echo "$OUT" | grep -o 'id [0-9]*' | head -1 | awk '{print $2}')"
 if [ -z "$HOST_ID" ]; then
@@ -53,7 +53,7 @@ fi
 
 echo "== сертификат $DOMAIN"
 scp_file "$ROOT/scripts/npm-cert.mjs"
-ssh_run "sudo docker cp /tmp/npm-cert.mjs npm:/tmp/npm-cert.mjs >/dev/null && sudo docker exec npm node /tmp/npm-cert.mjs --domains '$DOMAIN' --host-id '$HOST_ID'"
+ssh_run "sudo docker cp /home/agent/npm-cert.mjs npm:/tmp/npm-cert.mjs >/dev/null && sudo docker exec npm node /tmp/npm-cert.mjs --domains '$DOMAIN' --host-id '$HOST_ID'"
 
 echo "== проверка"
 for i in 1 2 3 4 5; do
