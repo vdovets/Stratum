@@ -117,8 +117,12 @@ def _decisions(state):
         value = decisions.get(key)
         shown = str(value) if value else ''
         cell = html.escape(shown) if shown else '<span class=chip>ждёт решения</span>'
-        rows.append(f'<tr><th scope="row">{label}</th><td class=d>{cell}</td></tr>')
-    return f'<table>{"".join(rows)}</table>'
+        rows.append(f'<tr><td>{label}</td><td class=d>{cell}</td></tr>')
+    # Шапка настоящая (thead), иначе build.semantic_tables примет первую строку
+    # «ключ–значение» за заголовок и нарисует «Ритм» шапкой таблицы.
+    return ('<table><thead><tr><th scope="col">решение</th>'
+            '<th scope="col">статус</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>')
 
 
 def _incidents_table(items):

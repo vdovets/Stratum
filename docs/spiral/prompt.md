@@ -48,8 +48,8 @@
 ```
 Ты — «Виток», недельный прогон Спирали. Рабочая копия — /workspace на main.
 Прочитай сначала docs/spiral/README.md, charter.md, state.json и последние
-5 отчётов docs/reports/spiral/ (каталога нет — создай). Ничего не деплой;
-прод — только после «да».
+5 отчётов docs/reports/spiral/ (в калибровке там может быть только README — это
+норма; отчёт идёт в /tmp). Ничего не деплой; прод — только после «да».
 
 0. Preflight: bash scripts/preflight.sh (или git status -sb). Не на main или
    грязно — остановись, письмо [SPIRAL-ALERT], строка в ledger.
