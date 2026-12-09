@@ -26,22 +26,25 @@
   страницы API отдаёт 404 — проверить в UI.
 - Имена: GitHub `vdovets/spiral_stratum`; Telegram username `@spiral_stratum`,
   канал `@spiral_stratum_one`, группа `@spiral_stratum_my`, бот
-  `@spiral_stratum_bot`; DNS `spiral.stratum.is` и `bot.spiralstratum.is` →
-  82.23.177.216. `bot.stratum.is` **зарезервирован** под другой проект — не занимать.
+  `@spiral_stratum_bot`; DNS `spiral.stratum.is` → 82.23.177.216 (HTTPS и страница
+  ещё не сделаны). `bot.spiral.stratum.is` — **не резолвится**: запись сделана как
+  `bot.spiralstratum.is`, нужно исправить NAME на `bot.spiral` (владелец).
+  `bot.stratum.is` **зарезервирован** под другой проект — не занимать.
 - Виток стоит в расписании: вс 19:00, первый прогон 13.12, калибровка (чтение+письмо).
 - Долги: Plane AI (цены/лицензия PI), Telegram Premium для
   `@spiral_stratum_agent`/`@spiral_stratum_alert`, страница бота
-  `bot.spiralstratum.is`, решение про ежедневный пульс.
+  `bot.spiral.stratum.is` (после исправления DNS), решение про ежедневный пульс.
 
 ## Что сделать первым (по порядку)
 
-1. **Мерж #344** (владелец) → `git pull --ff-only` в `/workspace` → деплой портала:
+1. **Мерж #344** (владелец) → `git pull --ff-only` → после «да» на деплой:
    `bash scripts/deploy-tgbridge.sh --portal-only`; проверить
    `core.offlinenet.io/agent.html` и `/spiral.html` (200, схема, таблицы).
-2. **Plane:** включить Modules и Cycles в настройках проекта; создать модули
-   «Рамка», «Стражи», «Журнал», «Виток», «Портал» и цикл «Калибровка 13.12»;
-   проверить эмодзи/обложку в UI. Заполнить страницу «Контур» (или ссылку на
-   `/agent.html`), если страницы заработают.
+   Затем **сайт** `spiral.stratum.is`: маршрут в NPM + сертификат + страница (после «да»).
+2. **Plane:** Modules и Cycles **включает владелец в UI**; сессия проверяет
+   `project get_features` и только после этого создаёт модули «Рамка», «Стражи»,
+   «Журнал», «Виток», «Портал» и цикл «Калибровка 13.12»; проверяет эмодзи/обложку.
+   Страница Plane «Контур» — если API страниц оживёт, иначе ссылка на `/agent.html`.
 3. **P1 — живая связь сессия ↔ задача:** сессия стартует по `SPIRAL-N`
    (имя `Plane:(SPIRAL-12) …`), пишет `[шаг]`/`[итог]` в задачу, статус
    «В работе»/«Готово» из PR; идемпотентность по `external_source: spiral` +
@@ -61,7 +64,7 @@
 - Не трогать `bot.stratum.is`, существующие DNS-записи, секреты, профиль DSH.
 - Ничего не деплоить и не менять в Plane сверх перечисленного без «да».
 - В конце — три стража, строка `стражи: …`, запись в `docs/sessions/` и
-  `inbox/duty/ledger.md`; новая сессия нумеруется «Spiral Stratum 3».
+  `inbox/duty/ledger.md`. Эта сессия — «Spiral Stratum 2»; следующая — «Spiral Stratum 3».
 
 ---
 

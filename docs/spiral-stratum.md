@@ -186,8 +186,14 @@ feature включён (`page_view: true`), но API создания/списк
 
 ## 10. Что решить владельцу
 
-1. **Подтвердить роль Plane:** пульт и карта (рекомендую) или всё-таки мотор.
-2. **Занять имена:** GitHub `spiral-stratum`, Telegram `@spiral_stratum`,
-   поддомены `spiral.stratum.is` и `bot.stratum.is` — по одному «да».
-3. **Plane AI:** отложить до отдельного решения (лицензия + стек) или пилотировать.
-4. **Модули и циклы:** включить в настройках проекта (я не смог через API этого билда).
+1. **Роль Plane — решено 09.12:** пульт и карта, не мотор. Изменение роли — отдельное решение.
+2. **Имена — заняты 09.12:** GitHub `vdovets/spiral_stratum`, Telegram `@spiral_stratum`,
+   канал `@spiral_stratum_one`, группа `@spiral_stratum_my`, бот `@spiral_stratum_bot`
+   (Premium-имена `@spiral_stratum_agent`/`@spiral_stratum_alert` — в долгах).
+3. **DNS:** `spiral.stratum.is` — A есть, HTTPS и страница ждут NPM и «да»;
+   `bot.spiral.stratum.is` — запись сделана как `bot.spiralstratum.is` и не резолвится;
+   исправить NAME на `bot.spiral` (владелец). `bot.stratum.is` не занимать.
+4. **Plane AI:** цены и лицензия PI — в долгах, решение владельца после изучения.
+5. **Модули и циклы:** включает владелец в настройках проекта; сессия создаёт
+   модули/цикл только после этого (`project get_features`).
+6. **Сайт бота:** страница на `bot.spiral.stratum.is` — после исправления DNS и «да».
