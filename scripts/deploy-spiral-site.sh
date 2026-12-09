@@ -34,13 +34,13 @@ fi
 
 echo "== статика"
 chmod 644 "$SRC"/*
-ssh_run "sudo mkdir -p /opt/stacks/spiral-site && sudo chown -R agent:agent /opt/stacks/spiral-site"
-tar -C "$SRC" -czf - . | ssh_run "rm -rf '$DST.new' && mkdir -p '$DST.new' && tar -C '$DST.new' -xzf -"
-ssh_run "if [ -d '$DST' ]; then rm -rf '$DST.bak-$STAMP'; mv '$DST' '$DST.bak-$STAMP'; fi; mv '$DST.new' '$DST'"
+ssh_run "sudo mkdir -p '$DST' && sudo chown -R agent:agent '$DST'"
+tar -C "$SRC" -czf - . | ssh_run "tar -C '$DST' -xzf - && chmod 644 '$DST'/*"
 echo "   /opt/stacks/spiral-site/html обновлён"
 
 echo "== стек spiral-site"
 node "$ROOT/scripts/portainer-stack.mjs" deploy spiral-site "$COMPOSE"
+ssh_run "sudo docker restart spiral-site >/dev/null"
 
 echo "== proxy-host $DOMAIN"
 scp_file "$ROOT/scripts/npm-host.cjs"
