@@ -54,7 +54,6 @@
 | DM-22 `onestratum.org` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.org`, HTTPS после маршрута |
 | DM-23 `onestratum.io` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.io`, HTTPS после маршрута |
 | DM-24 `onestratum.space` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.space`, HTTPS после маршрута |
-| DM-25 `onestratum.ai` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts onestratum.ai`, HTTPS после маршрута |
 | DM-26 `stratumtasks.com` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts stratumtasks.com`, HTTPS после маршрута |
 | DM-27 `stratumtasks.ru` | ✅ | ➖ | ➖ | ➖ | ✅ | домен куплен; проверка — `getent hosts stratumtasks.ru`, HTTPS после маршрута |
 
