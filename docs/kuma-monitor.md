@@ -134,6 +134,12 @@ JSON-строкой) и шлёт `testNotification`. Сообщение реал
   `delete <id> --yes`, `test-notification <id|имя>`;
   вход по логину/паролю (2FA: код из `KUMA_TOTP_FILE`, его кладёт `scripts/ask-secret.sh`),
   создаёт и удаляет мониторы тем же путём, что UI.
+- `scripts/kuma-monitor.mjs setup-plane` (2026-12-09) — одна команда делает все три
+  шага для Plane: канал-вебхук `Plane-hook · тема Дела` (заголовок `X-Kuma-Token`
+  из `/tmp/dsh-secrets/plane-kuma-token`), HTTP-монитор `Plane CE` (код 200,
+  интервал 120 с) и тестовое уведомление. Один вход = один код 2FA: раньше на три
+  шага требовалось три кода, и каждый успевал истечь. Повтор безопасен — уже
+  созданное пропускается. Куда именно приходит алерт — `infra/plane/hook/README.md`.
 - Push-монитор и таймер напоминания об антивирусе — `docs/kuma-antivirus.md`.
 - `scripts/kuma-fix-legacy.sh` — показать сирот (`user_id IS NULL`) и
   с `--apply` сделать бэкап базы и присвоить владельца.
