@@ -47,11 +47,10 @@
 | `onestratum.ru` | пока без A-записи | RU-витрина |
 | `onestratum.tech` | A → 95.163.244.138 | журнал/бортжурнал |
 | `onestratum.pro`, `.net`, `.org`, `.io`, `.space` | A → 95.163.244.138 | защита марки и запасные |
-| `onestratum.ai` | без A-записи | продукт с ИИ (план) |
 | `stratumtasks.com` / `.ru` | A/AAAA на хостинге reg.ru / без записи | второе написание, защита |
 
 Рабочие адреса — поддомены уже нашего `stratum.is`: `one.stratum.is` (вход),
-`ai.stratum.is` (ИИ), `docs.stratum.is`, `api.stratum.is`. Маршруты в NPM ещё не заведены.
+`ai.stratum.is` (ИИ — бесплатная замена несозданной зоны `.ai`), `docs.stratum.is`, `api.stratum.is`. Маршруты в NPM ещё не заведены.
 
 ### Telegram · Stratum One (создано 09.12)
 
