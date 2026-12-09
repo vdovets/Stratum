@@ -23,7 +23,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 
+// Обмен launch-токена на cookie — общий код бота, а не своя копия протокола.
+const require = createRequire(import.meta.url);
+const { authenticate } = require('../projects/tgbridge/src/dsh/api.js');
 const DEFAULT_BASE = process.env.DSH_WEB_URL || 'https://agents.offlinenet.io';
 const COOKIE_FILE = '/workspace/.tmp/dsh-cookie';
 const TOKEN_FILE = process.env.DSH_WEB_TOKEN_FILE || '';
@@ -72,16 +76,13 @@ async function resolveToken() {
 /** Обменять launch-токен на cookie и сохранить в файл 600. */
 async function save(opts) {
   const { token, source } = await resolveToken();
-  const url = new URL(opts.base);
-  url.searchParams.set('token', token);
-  const res = await fetch(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(opts.timeoutMs) });
-  const raw = res.headers.getSetCookie ? res.headers.getSetCookie().join('; ') : res.headers.get('set-cookie');
-  const cookie = raw ? String(raw).split(';')[0].trim() : '';
-  if (!cookie) throw new Error(`токен не принят: HTTP ${res.status}, Set-Cookie отсутствует`);
+  // Тот же обмен, что у моста (`authenticate`): форма Set-Cookie в одном месте.
+  const cookie = await authenticate({ baseUrl: opts.base, token });
+  if (!cookie) throw new Error('токен не принят: Set-Cookie отсутствует');
   fs.mkdirSync(path.dirname(COOKIE_FILE), { recursive: true, mode: 0o700 });
   fs.writeFileSync(COOKIE_FILE, `${cookie}\n`, { mode: 0o600 });
   const name = cookie.slice(0, cookie.indexOf('='));
-  console.log(JSON.stringify({ step: 'save', tokenSource: source, indexStatus: res.status, cookieName: name, cookieLength: cookie.length, saved: COOKIE_FILE }));
+  console.log(JSON.stringify({ step: 'save', tokenSource: source, cookieName: name, cookieLength: cookie.length, saved: COOKIE_FILE }));
 }
 
 /**

@@ -67,6 +67,14 @@ test('застрявший повтор будится не раньше 45 с �
   assert.equal(decideRecovery({ state: 'connecting', now: down + 80000, downSince: down, hiddenFor: null, lastForced: down + 40000, online: true }), 'reconnect')
 })
 
+test('пробуждение тоже уважает «не чаще раза в 30 с» и офлайн', async () => {
+  const { decideRecovery } = await loadPolicy()
+  const now = 1000000
+  assert.equal(decideRecovery({ state: 'connected', now, downSince: null, hiddenFor: null, lastForced: null, online: true, wake: true }), 'reconnect')
+  assert.equal(decideRecovery({ state: 'connected', now, downSince: null, hiddenFor: null, lastForced: now - 5000, online: true, wake: true }), 'wait', 'только что форсировали — ждём')
+  assert.equal(decideRecovery({ state: 'connected', now, downSince: null, hiddenFor: null, lastForced: null, online: false, wake: true }), 'wait', 'офлайн — не будим')
+})
+
 test('нет исхода состояния — ждём, а не будим', async () => {
   const { decideRecovery } = await loadPolicy()
   assert.equal(decideRecovery({ state: undefined, now: 5, downSince: null, hiddenFor: null, lastForced: null, online: true }), 'wait')
@@ -113,7 +121,8 @@ test('сторож будит на пробуждении вкладки и на
     doc.fire('visibilitychange')
     assert.equal(reconnectCalls, 1, 'короткий уход из вкладки не будит')
 
-    // bfcache: сокета почти наверняка уже нет.
+    // bfcache: сокета почти наверняка уже нет (и порог «не чаще 30 с» уже прошёл).
+    clock += 31000
     win.fire('pageshow', { persisted: true })
     assert.equal(reconnectCalls, 2)
 
@@ -128,6 +137,7 @@ test('сторож будит на пробуждении вкладки и на
 
 test('плагин не перезагружает страницу: восстановление — новая генерация', async () => {
   const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
-  assert.equal(source.includes('location.reload'), false, 'перезагрузка страницы запрещена: владелец просил без неё')
-  assert.equal(source.includes('document.location'), false)
+  // Не только reload: любой переход по location — это та же перезагрузка страницы.
+  const navigation = /\b(?:window|document|globalThis)?\s*\.?\s*location\s*(?:\.\s*(?:reload|replace|assign|href|hash|search|pathname)\b|\.\s*href\s*=)/
+  assert.equal(navigation.test(source), false, 'навигация и перезагрузка страницы запрещены: владелец просил без неё')
 })

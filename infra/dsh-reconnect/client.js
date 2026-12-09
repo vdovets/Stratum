@@ -39,18 +39,18 @@
    * Решение сторожа: будить ли соединение прямо сейчас.
    * Чистая функция — правило «когда» проверяется тестом без браузера.
    * @param {{state?:string, now:number, downSince:number|null, hiddenFor:number|null,
-   *   lastForced:number|null, online:boolean, cfg?:object}} input
+   *   lastForced:number|null, online:boolean, wake?:boolean}} input
    * @returns {'reconnect'|'wait'}
    */
   function decideRecovery(input) {
-    const cfg = { stuckMs: STUCK_MS, forceEveryMs: FORCE_EVERY_MS, wakeMs: WAKE_MS, ...(input.cfg || {}) }
     if (!input.online) return 'wait'
-    // Свежий взгляд после сна: даже «connected» не доказывает, что сокет жив.
-    if (input.hiddenFor !== null && input.hiddenFor >= cfg.wakeMs) return 'reconnect'
-    if (input.state === 'connected') return 'wait'
-    if (input.downSince === null) return 'wait'
-    if (input.now - input.downSince < cfg.stuckMs) return 'wait'
-    if (input.lastForced !== null && input.now - input.lastForced < cfg.forceEveryMs) return 'wait'
+    // Один и тот же потолок для всех путей: сторож не спорит сам с собой.
+    if (input.lastForced !== null && input.now - input.lastForced < FORCE_EVERY_MS) return 'wait'
+    // Свежий взгляд после сна или bfcache: даже «connected» не доказывает, что сокет жив.
+    if (input.wake === true) return 'reconnect'
+    if (input.hiddenFor !== null && input.hiddenFor >= WAKE_MS) return 'reconnect'
+    if (input.state === 'connected' || input.downSince === null) return 'wait'
+    if (input.now - input.downSince < STUCK_MS) return 'wait'
     return 'reconnect'
   }
 
@@ -94,6 +94,7 @@
     let hiddenAt = null
     let hiddenFor = null
     let clearedHiddenAt = null
+    let onlineTimer = null
 
     const readState = () => connection.state.getSnapshot()
     const readOnline = () => win.navigator === undefined || win.navigator.onLine !== false
@@ -104,22 +105,26 @@
 
     function force(reason) {
       lastForced = now()
-      console.info('[reconnect] форсирую новую генерацию: ' + reason)
-      try { connection.reconnect() } catch (error) { console.warn('[reconnect] reconnect failed:', error) }
+      console.info('[reconnect] forcing a new generation: ' + reason)
+      try { connection.reconnect() } catch (error) { console.warn('[reconnect] reconnect call failed:', error) }
     }
 
-    function consider(hidden) {
+    /**
+     * Один шаг сторожа: решает и будит.
+     * @param {string} reason - что скажем в консоли, если придётся будить
+     * @param {boolean} wake - событие значит «мы только что проснулись»
+     */
+    function consider(reason, wake) {
       const decision = decideRecovery({
         state: readState(),
         now: now(),
         downSince,
-        hiddenFor: hidden,
+        hiddenFor,
         lastForced,
         online: readOnline(),
+        wake: wake === true,
       })
-      if (decision === 'reconnect') {
-        force(hidden !== null ? 'вкладка вернулась из сна' : 'повтор длится дольше ' + String(STUCK_MS / 1000) + ' с')
-      }
+      if (decision === 'reconnect') force(reason)
       hiddenFor = null
       publish()
     }
@@ -144,16 +149,24 @@
         clearedHiddenAt = hiddenAt
         hiddenAt = null
       }
-      consider(hiddenFor)
+      consider(
+        hiddenFor !== null && hiddenFor >= WAKE_MS ? 'tab woke after a long sleep' : 'retry stuck for ' + String(STUCK_MS / 1000) + ' s',
+        false,
+      )
     }
     function onPageShow(event) {
       // Возврат из bfcache: сокета почти наверняка уже нет.
-      if (event !== undefined && event.persisted === true) { force('возврат из bfcache'); return }
-      consider(hiddenFor)
+      if (event !== undefined && event.persisted === true) { consider('restored from bfcache', true); return }
+      consider('page shown again', true)
     }
-    function onOnline() { setTimeout(() => consider(null), 1500) }
+    function onOnline() {
+      onlineTimer = setTimeout(() => {
+        onlineTimer = null
+        consider('browser reported online again', false)
+      }, 1500)
+    }
 
-    const timer = setInterval(() => consider(hiddenFor), TICK_MS)
+    const timer = setInterval(() => consider('retry stuck for ' + String(STUCK_MS / 1000) + ' s', false), TICK_MS)
     doc.addEventListener('visibilitychange', onVisibility)
     win.addEventListener('pageshow', onPageShow)
     win.addEventListener('online', onOnline)
@@ -161,6 +174,7 @@
 
     return () => {
       clearInterval(timer)
+      if (onlineTimer !== null) clearTimeout(onlineTimer)
       unsubscribe()
       doc.removeEventListener('visibilitychange', onVisibility)
       win.removeEventListener('pageshow', onPageShow)
@@ -250,7 +264,6 @@
           ReconnectChip,
         ))
       },
-      policy: { decideRecovery, phaseOf, SLOT, SLOT_ID, SLOT_ORDER },
     }
   }
 

@@ -19,6 +19,7 @@ const SHIPPED = {
   'agent-preset': -10,
   'subagent-catalog': 10,
   'job-list': 20,
+  'control-dispatcher': 30,
   'stratum-tags': 30,
 }
 
