@@ -82,7 +82,8 @@ test('T-225: чужой человек не получает данные', asyn
 test('T-225: свой человек получает результаты, ответ один', async () => {
   const sent = [];
   const tg = async (method, payload) => { sent.push({ method, payload }); return { ok: true, result: true }; };
-  await inline.handleInlineQuery({ id: 'q2', from: { id: 42 }, query: 'Портал' }, { tg });
+  // Записи и сессии передаём явно: тест не должен зависеть от state.json и хоста.
+  await inline.handleInlineQuery({ id: 'q2', from: { id: 42 }, query: 'Портал' }, { tg, records, sessions });
   assert.equal(sent.length, 1);
   assert.equal(sent[0].method, 'answerInlineQuery');
   assert.ok(sent[0].payload.results.length >= 1);

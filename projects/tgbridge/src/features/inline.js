@@ -92,7 +92,9 @@ function inlineResults(records, sessions, query) {
  * Обработать inline_query: проверка доступа, поиск, один answerInlineQuery.
  * Не бросает: ошибка — результат пустой и строка в лог.
  * @param {object} iq update.inline_query
- * @param {{tg?:Function, log?:object}} [deps]
+ * @param {{tg?:Function, log?:object, records?:Array, sessions?:Array}} [deps]
+ *   records/sessions — тестовый шов и явная зависимость: без них чтение идёт
+ *   из привязок и каталога сессий хоста.
  */
 async function handleInlineQuery(iq, deps = {}) {
   // deps.enabled — тестовый шов: проверить поведение при выключенном флаге.
@@ -110,8 +112,11 @@ async function handleInlineQuery(iq, deps = {}) {
   if (!allowInlineUser(userId)) return empty(`user ${userId} не в списке доступа`);
   let results = [];
   try {
-    const sessions = allSessions().map((s) => ({ id: s.id, title: s.title }));
-    results = inlineResults(bindingModel.list(), sessions, iq.query);
+    const records = Array.isArray(deps.records) ? deps.records : bindingModel.list();
+    const sessions = Array.isArray(deps.sessions)
+      ? deps.sessions
+      : allSessions().map((s) => ({ id: s.id, title: s.title }));
+    results = inlineResults(records, sessions, iq.query);
   } catch (e) {
     log.error('inline: поиск:', e.message);
     return empty();
