@@ -28,6 +28,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `.worktrees/bitrix24-crm-1` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `.worktrees/inbox-2 + .worktrees/mcp-2-docs` | #168, #170 | ждёт ревью | 2026-12-07 |
 | tgbridge — группы по проектам (задание 4) | `feat/tgbridge-groups-1` | `.agents/worktrees/tgbridge-groups-1` | #307 (groups), #309 (tools) — влиты squash 2026-12-09 | влито и выложено (1.20.0) | 2026-12-09 |
-| Триплекс 8 — авто-реконнект веб/PWA после рестарта dsh | `feat/tgbridge-reconnect-8` | `.worktrees/triplex-8` | #343 (черновик) | плагин установлен, ждёт живого прогона с рестартом dsh | 2026-12-09 |
+| Триплекс 8 — авто-реконнект веб/PWA после рестарта dsh | `feat/tgbridge-reconnect-8` | `.worktrees/triplex-8` | #343 — влит squash 3dee3f4 | влито и выложено — плагин в профиле, живой прогон записан | 2026-12-09 |
 | Триплекс — этап 6 (живой прогон S1–S11) | `docs/triplex-6-close` | `.worktrees/triplex-6-close` | #194, #195, #197, #198, #200, #201, #202, #203, #212 — влиты | прогон закрыт 09.12 (хвост проверен в сессии «Триплекс 7») | 2026-12-08 |
 <!-- sessions:end -->
