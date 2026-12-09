@@ -59,7 +59,12 @@ export function planeConfig() {
 }
 
 /** Один запрос к API Plane. Кидает Error с кодом и телом при ошибке. */
-export async function planeFetch(config, path, { method = 'GET', body } = {}) {
+/** Один запрос к API Plane. Кидает Error с кодом и телом при ошибке.
+ *
+ * 429 — лимит 60 запросов в минуту на токен: не ошибка контура, а пауза.
+ * Ждём и повторяем, иначе первый же полный список валит скрипт.
+ */
+export async function planeFetch(config, path, { method = 'GET', body, retries = 2 } = {}) {
   const url = `${config.baseUrl}/api/v1/workspaces/${encodeURIComponent(config.slug)}${path}`;
   const res = await fetch(url, {
     method,
@@ -77,6 +82,12 @@ export async function planeFetch(config, path, { method = 'GET', body } = {}) {
   } catch {
     data = text;
   }
+  if (res.status === 429 && retries > 0) {
+    const after = Number(res.headers.get('retry-after') || 0);
+    const waitMs = Math.min(Math.max(after * 1000, 3000), 65000);
+    await new Promise((r) => setTimeout(r, waitMs));
+    return planeFetch(config, path, { method, body, retries: retries - 1 });
+  }
   if (!res.ok) {
     const detail = typeof data === 'string' ? data : JSON.stringify(data);
     throw new Error(`${method} ${path} → ${res.status}: ${String(detail).slice(0, 400)}`);
@@ -92,8 +103,11 @@ export async function planeListAll(config, path) {
     const sep = path.includes('?') ? '&' : '?';
     const data = await planeFetch(config, `${path}${sep}per_page=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
     if (Array.isArray(data)) return out.concat(data);
-    out.push(...(data.results || []));
-    if (!data.next_cursor) break;
+    const page = data.results || [];
+    out.push(...page);
+    // Пустая страница — конец списка, даже если API отдал next_cursor:
+    // иначе цикл ходит по кругу и упирается в лимит 60 запросов в минуту.
+    if (!data.next_cursor || page.length === 0) break;
     cursor = data.next_cursor;
   }
   return out;

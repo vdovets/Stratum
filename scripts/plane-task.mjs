@@ -68,6 +68,23 @@ function escapeHtml(s) {
 }
 
 const stateName = new Map();
+const memberName = new Map();
+
+/** id участника → имя: в списках API отдаёт только id, а человеку нужно имя. */
+async function membersOf(config) {
+  if (!memberName.size) {
+    const members = await planeListAll(config, '/members/');
+    for (const m of members) memberName.set(m.id, m.display_name || m.email || m.id);
+  }
+  return memberName;
+}
+
+/** Имена исполнителей: принимает и объекты (expand), и голые id. */
+function assigneeNames(issue, members) {
+  return (issue.assignees || [])
+    .map((a) => (typeof a === 'string' ? members.get(a) || a.slice(0, 8) : a.display_name))
+    .filter(Boolean);
+}
 async function statesOf(config, projectId) {
   if (!stateName.has(projectId)) {
     const states = await planeListAll(config, `/projects/${projectId}/states/`);
@@ -128,6 +145,7 @@ async function main() {
     const issues = await planeListAll(config, `/projects/${project.id}/issues/`);
     const states = await statesOf(config, project.id);
     const wantState = opt('state');
+    const members = await membersOf(config);
     const wantAssignee = opt('assignee');
     const rows = [];
     for (const issue of issues) {
@@ -144,7 +162,7 @@ async function main() {
         id: issue.id, seq: issue.sequence_id, name: issue.name,
         state: st && st.name, group: st && st.group,
         due: fmtDate(issue.target_date),
-        assignees: (issue.assignees || []).map((a) => a.display_name),
+        assignees: assigneeNames(issue, members),
         url: issueUrl(config, issue),
       })), null, 2));
       return;
@@ -195,7 +213,7 @@ async function main() {
     console.log(`#${full.sequence_id} ${full.name}`);
     console.log(`статус: ${(st && st.name) || '—'}${st ? ` (${st.group})` : ''}`);
     console.log(`срок: ${fmtDate(full.target_date) || '—'} · приоритет: ${full.priority || 'none'}`);
-    console.log(`исполнители: ${(full.assignees || []).map((a) => a.display_name).join(', ') || '—'}`);
+    console.log(`исполнители: ${assigneeNames(full, await membersOf(config)).join(', ') || '—'}`);
     console.log(issueUrl(config, full));
     return;
   }
