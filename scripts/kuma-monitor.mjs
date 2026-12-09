@@ -529,6 +529,23 @@ try {
     fs.mkdirSync(out.slice(0, out.lastIndexOf('/')) || '/tmp', { recursive: true, mode: 0o700 });
     fs.writeFileSync(out, `${url}\n`, { mode: 0o600 });
     console.log(`push-URL монитора ${found.id} записан в ${out} (600, длина ${url.length})`);
+  } else if (cmd === 'status') {
+    // Состояние монитора и последний heartbeat — без UI: то же, что видно в карточке Kuma.
+    const target = args[0];
+    if (!target) throw new Error('usage: status <id|имя>');
+    const list = await socket.monitorList();
+    const found = Object.values(list).find((m) => String(m.id) === String(target) || m.name === target);
+    if (!found) throw new Error(`монитор «${target}» не найден`);
+    const mon = await socket.emit('getMonitor', found.id);
+    if (!mon || !mon.ok) throw new Error(`getMonitor: ${(mon && mon.msg) || 'без ответа'}`);
+    const beats = await socket.emitArgs('monitorImportantHeartbeatListPaged', [found.id, 0, 1]);
+    // Ответ приходит объектом {ok, data:[…]}, а не массивом — проверено на живом мониторе.
+    const last = Array.isArray(beats) ? beats[0] : ((beats && beats.data) || [])[0] || null;
+    const state = !last ? 'нет heartbeat' : (Number(last.status) === 1 ? 'UP' : 'DOWN');
+    console.log(`монитор ${found.id}: «${mon.monitor.name}» ${state}`);
+    console.log(`URL: ${mon.monitor.url || mon.monitor.type} · интервал ${mon.monitor.interval} с · активен: ${mon.monitor.active ? 'да' : 'нет'}`);
+    console.log(`каналы: ${Object.keys(mon.monitor.notificationIDList || {}).join(', ') || 'нет'}`);
+    if (last) console.log(`последняя проверка: ${last.time} · код ${last.status} · ${(last.msg || '').slice(0, 80)}`);
   } else if (cmd === 'test-notification') {
     const target = args[0];
     if (!target) throw new Error('usage: test-notification <id|имя>');
