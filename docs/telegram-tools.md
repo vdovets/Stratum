@@ -1,9 +1,9 @@
 # Инструменты Telegram — ephemeral, реакции, цвета тем, инлайн
 
-Задание 5 плана тем/тегов. Версия моста — **1.20.0**, ветка
-`feat/tgbridge-telegram-tools-1`. Код: `projects/tgbridge/src/features/telegram-tools.js`,
-инлайн — `src/features/inline.js`; тесты — `test/telegram-tools.test.js`,
-`test/inline.test.js` (T-220…T-228).
+Задание 5 плана тем/тегов. Версия моста — **1.20.0** в проде с 2026-12-09 00:14 UTC
+(PR #309, вместе с группами из #307). Код:
+`projects/tgbridge/src/features/telegram-tools.js`, инлайн — `src/features/inline.js`;
+тесты — `test/telegram-tools.test.js`, `test/inline.test.js` (T-220…T-228).
 
 Правило этого блока: **каждый API проверяется на доступность, недоступный —
 честный fallback и строка в документе**, а не тихая деградация. Всё включается

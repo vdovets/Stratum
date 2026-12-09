@@ -2,8 +2,8 @@
 topic: tgbridge — группы по проектам (задание 4)
 branch: feat/tgbridge-groups-1
 worktree: .agents/worktrees/tgbridge-groups-1
-pr: #307 (groups), #309 (telegram-tools, база — ветка групп)
-status: ждёт ревью
+pr: #307 (groups), #309 (tools) — влиты squash 2026-12-09
+status: влито и выложено (1.20.0)
 date: 2026-12-09
 ---
 # Сессия 2026-12-09 — «tgbridge: группы, Community и Telegram-инструменты»
