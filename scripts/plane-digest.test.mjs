@@ -112,3 +112,28 @@ test('машинный формат: номера задач по группам
     server.close();
   }
 });
+
+test('поиск notify.json: main → рабочее дерево, override главнее', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { findNotifyFile } = await import('./plane-digest.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'digest-'));
+  try {
+    // 1) файла нет нигде — возвращается основной путь, а не пустая строка
+    assert.equal(findNotifyFile(root, ''), join(root, 'infra', 'plane', 'hook', 'notify.json'));
+    // 2) файл только в рабочем дереве (случай «PR ещё не влит»)
+    const wt = join(root, '.worktrees', 'plane-2', 'infra', 'plane', 'hook');
+    mkdirSync(wt, { recursive: true });
+    writeFileSync(join(wt, 'notify.json'), '{"chat":"-1","thread":5198}');
+    assert.equal(findNotifyFile(root, ''), join(wt, 'notify.json'));
+    // 3) main появился после мержа — приоритет у него
+    const mainPath = join(root, 'infra', 'plane', 'hook');
+    mkdirSync(mainPath, { recursive: true });
+    writeFileSync(join(mainPath, 'notify.json'), '{"chat":"-1","thread":5198}');
+    assert.equal(findNotifyFile(root, ''), join(mainPath, 'notify.json'));
+    // 4) явный PLANE_NOTIFY_FILE главнее всего
+    assert.equal(findNotifyFile(root, '/tmp/edge.json'), '/tmp/edge.json');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

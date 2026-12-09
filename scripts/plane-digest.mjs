@@ -15,8 +15,9 @@
  * Тема — infra/plane/hook/notify.json (`chat`, `thread`); токен бота —
  * /run/secrets/tgbridge.env. Расписание — schedule_create в DSH (08:00 и 20:00).
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { planeConfig, planeListAll, resolveProject, issueUrl, mainRoot } from './lib/plane-api.mjs';
 
 const argv = process.argv.slice(2);
@@ -32,7 +33,25 @@ const DRY = has('--dry-run');
 const JSON_OUT = has('--json');
 
 const TZ = 'Europe/Moscow';
-const NOTIFY_FILE = process.env.PLANE_NOTIFY_FILE || join(mainRoot(), 'infra', 'plane', 'hook', 'notify.json');
+/**
+ * Где лежит notify.json. Основной путь — main-дерево; пока PR не влит, файл есть
+ * только в рабочем дереве, а расписание ходит из /workspace — поэтому ищем и там.
+ * Экспортируется ради теста: путь без файла = беззвучный провал в 08:00.
+ */
+export function findNotifyFile(root = '/workspace', override = process.env.PLANE_NOTIFY_FILE) {
+  if (override) return override;
+  const candidates = [join(root, 'infra', 'plane', 'hook', 'notify.json')];
+  try {
+    for (const name of readdirSync(join(root, '.worktrees'))) {
+      candidates.push(join(root, '.worktrees', name, 'infra', 'plane', 'hook', 'notify.json'));
+    }
+  } catch {
+    // .worktrees нет — это нормально для чистого дерева
+  }
+  return candidates.find((p) => existsSync(p)) || candidates[0];
+}
+
+const NOTIFY_FILE = findNotifyFile();
 const BRIDGE_ENV = process.env.BRIDGE_ENV_FILE || '/run/secrets/tgbridge.env';
 const LIMIT = 8;
 
@@ -191,7 +210,10 @@ async function main() {
   console.log(`${mode}: отправлено в тему ${notify.thread} · message ${json.result.message_id}`);
 }
 
-main().catch((e) => {
-  log(e.message);
-  process.exit(1);
-});
+// Запуск — только когда файл исполняют: импорт ради findNotifyFile не должен слать дайджест.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((e) => {
+    log(e.message);
+    process.exit(1);
+  });
+}
