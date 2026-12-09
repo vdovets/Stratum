@@ -131,6 +131,32 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://stratum.is/icon
 `@stratumagent_bot` → файл `infra/pwa/assets/telegram-avatar-agent-512.png`
 (скачать: `https://stratum.is/icons/telegram-avatar-agent-512.png` после выкладки).
 
+## Обложка профиля в Plane (09.12)
+
+У профиля Plane есть поле `cover_image` — это **URLField** (проверено моделью:
+`User._meta.get_field('cover_image')` → `URLField`, `max_length=800`), а не загрузка
+в хранилище Plane. Поэтому картинки лежат в мастер-наборе, а профиль ссылается на них.
+
+| Что | Значение |
+|---|---|
+| Размер | **1600×400** (4:1): в интерфейсе это широкая полоса над профилем, а не карточка |
+| Файлы | `cover-plane-owner-1600x400.png`, `cover-plane-agent-1600x400.png` (+ обложки 1280×640 для карточек) |
+| Где лежит | `https://stratum.is/icons/<файл>` — отдаёт заглушка, выкладка `scripts/deploy-stub.sh` |
+| Кто | владелец — своя, агент — та же планета с ракетой |
+
+Проставить или сменить — одним вызовом (внутри контейнера `plane-api-1`):
+
+```bash
+cd /code && DJANGO_SETTINGS_MODULE=plane.settings.production python3 -c "import django; django.setup(); from plane.db.models import User; u=User.objects.get(email='agent@stratum.is'); u.cover_image='https://stratum.is/icons/cover-plane-agent-1600x400.png'; u.save(update_fields=['cover_image'])"
+```
+
+Почему так: штатный путь — загрузка через веб-сессию (`/api/assets/…`), а у агента
+сессии в браузере нет. Запись в поле — одноразовая операция, видна в интерфейсе как
+обычная обложка профиля и меняется кнопкой «Change cover».
+
+Откат: то же поле в `None` (`u.cover_image = None; u.save(...)`) — вернётся градиентная
+заглушка Plane.
+
 ## Что ещё можно поставить (и как)
 
 ### Telegram
