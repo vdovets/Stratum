@@ -7,6 +7,7 @@ import os
 import re
 import json
 import html
+from datetime import datetime, timezone
 
 STATUS = {
     'new': 'ждёт решения',
@@ -45,6 +46,36 @@ def _short(ts):
     return text.strip() or '—'
 
 
+def _dt(value):
+    try:
+        return datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    except (TypeError, ValueError):
+        return None
+
+
+def _ring(state):
+    """Кольцо пульса: сколько прошло от прошлого прогона до следующего."""
+    last = _dt(state.get('last_run'))
+    nxt = _dt(state.get('next_run'))
+    pct = 0
+    if last and nxt and nxt > last:
+        now = datetime.now(timezone.utc)
+        pct = (now - last).total_seconds() / (nxt - last).total_seconds() * 100
+        pct = max(0, min(100, pct))
+    color = '#2f6b3a' if pct < 85 else ('#c08a1e' if pct < 100 else '#a33')
+    dash = round(188.5 * pct / 100, 1)
+    return (f'<div class=note style="display:flex;gap:18px;align-items:center">'
+            f'<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">'
+            f'<circle cx="38" cy="38" r="30" fill="none" stroke="#e6e2d8" stroke-width="8"/>'
+            f'<circle cx="38" cy="38" r="30" fill="none" stroke="{color}" stroke-width="8" '
+            f'stroke-linecap="round" stroke-dasharray="{dash} 188.5" '
+            f'transform="rotate(-90 38 38)"/>'
+            f'<text x="38" y="43" text-anchor="middle" font-size="13" fill="#1c1c1c">'
+            f'{int(pct)}%</text></svg>'
+            f'<div><b>Пульс недели</b><br><span class=meta>'
+            f'от прогона к прогону; кольцо заполняется по времени</span></div></div>')
+
+
 def page(shell, meta, repo, improvements_path, version, pages):
     loop_dir = os.path.join(repo, 'docs', 'recon', 'loop')
     state = _load(os.path.join(loop_dir, 'state.json'), {})
@@ -68,7 +99,9 @@ def page(shell, meta, repo, improvements_path, version, pages):
     decision_rows = []
     for key, label in DECISIONS:
         value = (state.get('decisions') or {}).get(key)
-        cell = html.escape(str(value)) if value else '<span class=chip>ждёт решения</span>'
+        shown = {"additive": "аддитивные доки/проверки", "weekly+daily": "недельный + ежедневный",
+                 "yes": "да"}.get(str(value), str(value)) if value else ''
+        cell = html.escape(shown) if shown else '<span class=chip>ждёт решения</span>'
         decision_rows.append(f'<tr><td>{label}</td><td class=d>{cell}</td></tr>')
 
     metrics = [
@@ -120,6 +153,7 @@ def page(shell, meta, repo, improvements_path, version, pages):
 <div class=note><b>Последний прогон:</b> {html.escape(last)} ·
 <b>следующий:</b> {html.escape(nxt)} ·
 <b>ритм:</b> {html.escape({'weekly': 'недельный', 'daily': 'ежедневный'}.get(state.get('cadence'), 'недельный'))}</div>
+{_ring(state)}
 <h2>Метрики</h2><table><tr><th>метрика</th><th>значение</th></tr>{metric_rows}</table>
 <h2>Решения владельца</h2><table><tr><th>решение</th><th>статус</th></tr>{''.join(decision_rows)}</table>
 <h2>Улучшения портала</h2>{imp_html}

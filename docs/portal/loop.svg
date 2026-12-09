@@ -36,7 +36,7 @@
   <path class="ln" d="M500 209 L560 209"/>
   <rect x="560" y="180" width="170" height="70" class="box"/>
   <text x="574" y="204" class="lbl">Отчёт</text>
-  <text x="574" y="222" class="small">[PORTAL] · страница</text>
+  <text x="574" y="222" class="small">[CORE] · страница</text>
   <text x="574" y="238" class="small">Telegram</text>
 
   <path class="ln" d="M560 250 L200 250"/>
