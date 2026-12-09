@@ -44,6 +44,49 @@ function isFollowTimeout(err) {
 
 function shortId(id) { return String(id || '').slice(0, 16); }
 
+/** Сколько страниц журнала максимум листаем при догоне (≈ 200 сообщений каждая). */
+const CATCHUP_MAX_PAGES = 25;
+
+/**
+ * Страницы журнала от `to` назад до `from`: `session/page` отдаёт окно и `hasMore`.
+ * Без этого простой длиннее одного окна ({@link CATCHUP_MAX_PAGES} × 200) терялся бы молча.
+ * @param {object} api клиент DSH
+ * @param {string} sessionId
+ * @param {number} from сохранённый курсор (не включается)
+ * @param {number} to текущий курсор сессии (включается)
+ * @returns {Promise<Array<object>>} события по возрастанию seq, без дублей
+ */
+async function collectGap(api, sessionId, from, to) {
+  const seen = new Map();
+  let through = to;
+  for (let page = 0; page < CATCHUP_MAX_PAGES; page += 1) {
+    const res = await api.call('session/page', {
+      request: { address: api.address(sessionId), throughSeq: through, maxMessages: 200 },
+    });
+    const records = (res && res.records) || [];
+    let oldest = null;
+    for (const record of records) {
+      const ev = record && record.event;
+      if (!ev || !Number.isFinite(Number(ev.seq))) continue;
+      const seq = Number(ev.seq);
+      if (seq <= from || seq > to) continue;
+      if (!seen.has(seq)) seen.set(seq, ev);
+      if (oldest === null || seq < oldest) oldest = seq;
+    }
+    if (!res || !res.hasMore) break;
+    if (oldest === null) {
+      // Записей в окне нет, а страницы есть — шагаем по курсору вниз, чтобы не встать.
+      const next = Number(res.cursor) - 1;
+      if (!Number.isFinite(next) || next <= from) break;
+      through = next;
+      continue;
+    }
+    if (oldest <= from + 1) break;
+    through = oldest - 1;
+  }
+  return [...seen.values()].sort((a, b) => Number(a.seq) - Number(b.seq));
+}
+
 /**
  * Создать менеджер watcher'ов. Зависимости инжектируются — тесты работают без сети.
  * @param {{getApi?:Function, send?:Function, delay?:Function, log?:object, backoff?:number[],
@@ -254,15 +297,10 @@ function createWatchers(options = {}) {
   async function catchUp(st, api, from, to) {
     counters.gaps += 1;
     try {
-      const page = await api.call('session/page', {
-        request: { address: api.address(st.sessionId), throughSeq: to, maxMessages: 200 },
-      });
-      // Догоняем не только сообщения: план/модель/цель тоже живут в журнале,
-      // иначе после обрыва тема отстаёт от веба по этим строкам (этап 5).
-      const all = ((page && page.records) || [])
-        .map((r) => r && r.event).filter(Boolean)
-        .filter((ev) => Number(ev.seq) > from && Number(ev.seq) <= to)
-        .sort((a, b) => Number(a.seq) - Number(b.seq));
+      // `session/page` отдаёт окно назад от `throughSeq` и говорит `hasMore`,
+      // если старше есть ещё. Раньше был один запрос на 200 сообщений, и простой
+      // дольше окна терялся молча (долг этапа 5). Теперь идём страницами до `from`.
+      const all = await collectGap(api, st.sessionId, from, to);
       const messages = all.filter((ev) => ev.type === 'user/message' || ev.type === 'assistant/message');
       for (const ev of messages) await mirror(st, ev, ev.type === 'assistant/message' ? 'assistant' : 'user');
       // Из событий-новостей берём только последнее по каждому виду: промежуточные
@@ -686,4 +724,4 @@ function createWatchers(options = {}) {
 
 const manager = createWatchers();
 
-module.exports = { ...manager, createWatchers, retryAfterSeconds, deliverWithRetry };
+module.exports = { ...manager, createWatchers, retryAfterSeconds, deliverWithRetry, collectGap };

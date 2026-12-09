@@ -296,3 +296,68 @@ test('restore: ссылка на веб в кнопке и защита от п�
   assert.equal(second.told, 0, 'N рестартов подряд не спамят');
   assert.equal(sent.length, 1);
 });
+
+// --- P2: исход из журнала, постраничный догон ---------------------------------
+
+test('journalOutcome: approval/asked с approval/decided того же id — решено в вебе', () => {
+  const viaWeb = [
+    { type: 'approval/asked', seq: 453, data: { id: 'a1', toolName: 'bash' } },
+    { type: 'approval/decided', seq: 456, data: { id: 'a1', outcome: 'allowed-once' } },
+  ];
+  assert.deepEqual(restore.journalOutcome(viaWeb), { approvalDecided: true, questionAnswered: false });
+  assert.equal(restore.journalOutcome([viaWeb[0]]).approvalDecided, false, 'без decided — ждёт');
+  const stale = [viaWeb[0], viaWeb[1], { type: 'approval/asked', seq: 500, data: { id: 'a2' } }];
+  assert.equal(restore.journalOutcome(stale).approvalDecided, false, 'новый вопрос после решения — ждёт');
+});
+
+test('journalOutcome: вопрос отвечен, если у tool/call есть tool/result с тем же callId', () => {
+  const events = [
+    { type: 'tool/call', seq: 10, data: { callId: 'c1', name: 'ask_user_question' } },
+    { type: 'tool/result', seq: 12, data: { toolCallId: 'c1' } },
+  ];
+  assert.equal(restore.journalOutcome(events).questionAnswered, true);
+  assert.equal(restore.journalOutcome([events[0]]).questionAnswered, false);
+});
+
+test('restore: pendingInput устарел, решение в журнале — строки «ждёт» нет', async () => {
+  const rows = [{ chatId: 42, threadId: 7, sessionId: 'session-web', status: 'active' }];
+  const sent = [];
+  const logged = [];
+  const api = {
+    state: async () => ({ pendingInput: ['approval'] }),
+    address: (sessionId) => ({ kind: 'session', sessionId }),
+    call: async () => ({
+      records: [
+        { event: { type: 'approval/asked', seq: 453, data: { id: 'a1' } } },
+        { event: { type: 'approval/decided', seq: 456, data: { id: 'a1', outcome: 'rejected' } } },
+      ],
+    }),
+  };
+  const result = await restore.restorePendingInputs({
+    api, list: () => rows, send: async () => { sent.push(1); }, log: { error() {}, log: (...a) => logged.push(a.join(' ')) },
+  });
+  assert.deepEqual(result, { checked: 1, told: 0, waiting: 0 });
+  assert.equal(sent.length, 0, 'ложной строки нет');
+  assert.ok(logged.some((line) => /решение уже принято/.test(line)));
+});
+
+test('collectGap: простой дольше одного окна читается страницами, по порядку, без дублей', async () => {
+  const { collectGap } = require('../src/features/watchers');
+  const pages = {
+    400: { hasMore: true, cursor: 400, records: [{ event: { seq: 390 } }, { event: { seq: 400 } }] },
+    389: { hasMore: true, cursor: 389, records: [{ event: { seq: 300 } }, { event: { seq: 389 } }] },
+    299: { hasMore: false, cursor: 299, records: [{ event: { seq: 101 } }, { event: { seq: 299 } }] },
+  };
+  const asked = [];
+  const api = {
+    address: () => ({}),
+    call: async (method, { request }) => {
+      assert.equal(method, 'session/page');
+      asked.push(request.throughSeq);
+      return pages[request.throughSeq] || { hasMore: false, cursor: 0, records: [] };
+    },
+  };
+  const events = await collectGap(api, 'session-gap', 100, 400);
+  assert.deepEqual(events.map((ev) => ev.seq), [101, 299, 300, 389, 390, 400], 'по возрастанию, без дублей');
+  assert.deepEqual(asked, [400, 389, 299], 'страницы идут вниз до сохранённого курсора');
+});

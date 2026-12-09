@@ -26,10 +26,25 @@ async function ensureAlertsTopic() {
   return null;
 }
 
+/**
+ * Отправить строку в тему «Алерты» и вернуть результат доставки.
+ * Раньше возврата не было и отказ терялся молча: счётчики шины считали
+ * доставленным даже когда Telegram ответил 429 или ошибкой (долг этапа 4).
+ * Повтор 429 — общий слой `deliverWithRetry` (он ждёт столько, сколько просит Telegram).
+ * @param {string} text
+ * @returns {Promise<{ok:boolean, error?:string, fallback?:boolean}>}
+ */
 async function postAlert(text) {
   const threadId = await ensureAlertsTopic();
-  if (!threadId) return;
-  await send(GROUP_ID, threadId, '🔔 ' + String(text).trim());
+  if (!threadId) return { ok: false, error: 'тема «Алерты» недоступна' };
+  const { deliverWithRetry } = require('../lib/deliver');
+  const result = await deliverWithRetry({
+    send, chatId: GROUP_ID, threadId, text: '🔔 ' + String(text).trim(), label: 'alert',
+  });
+  if (result && result.ok === false) {
+    return { ok: false, error: result.error || result.description || 'send failed' };
+  }
+  return { ok: true };
 }
 
 module.exports = { ensureAlertsTopic, postAlert };

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-09T02:06:46.972Z",
+  "generatedAt": "2026-12-09T05:54:27.353Z",
   "base": "origin/main",
-  "branch": "docs/tgbridge-live-confirm-1",
+  "branch": "feat/tgbridge-p2-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.20.1",
-      "next": "1.21.0",
+      "base": "1.21.0",
+      "next": "1.22.0",
       "near": []
     }
   ],
@@ -16,6 +16,11 @@
     "count": 6,
     "range": "T-214…T-219",
     "near": [
+      {
+        "max": 213,
+        "owner": "ветка `chore/stub-covers-1`",
+        "ref": "chore/stub-covers-1"
+      },
       {
         "max": 213,
         "owner": "ветка `docs/portal-loop-2`",
@@ -33,8 +38,13 @@
       },
       {
         "max": 213,
-        "owner": "ветка `journal/2026-12-09-01`",
-        "ref": "journal/2026-12-09-01"
+        "owner": "ветка `feat/agent-icon-1`",
+        "ref": "feat/agent-icon-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `feat/plane-2-tail`",
+        "ref": "feat/plane-2-tail"
       }
     ]
   }
