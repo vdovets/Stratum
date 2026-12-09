@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-09T01:55:26.620Z",
+  "generatedAt": "2026-12-09T02:06:46.972Z",
   "base": "origin/main",
-  "branch": "main",
+  "branch": "docs/tgbridge-live-confirm-1",
   "versions": [
     {
       "project": "tgbridge",
@@ -33,18 +33,8 @@
       },
       {
         "max": 213,
-        "owner": "ветка `docs/triplex-7-results`",
-        "ref": "docs/triplex-7-results"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `feat/plane-integration-2`",
-        "ref": "feat/plane-integration-2"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `fix/tgbridge-group-filter-1`",
-        "ref": "fix/tgbridge-group-filter-1"
+        "owner": "ветка `journal/2026-12-09-01`",
+        "ref": "journal/2026-12-09-01"
       }
     ]
   }
