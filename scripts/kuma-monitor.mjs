@@ -34,6 +34,9 @@ import fs from 'node:fs';
 
 const KUMA_BASE = process.env.KUMA_URL || 'https://status.offlinenet.io';
 const CRED_FILE = process.env.KUMA_CREDENTIALS_FILE || '/run/secrets/kuma-credentials';
+// JWT Kuma после удачного входа: сохраняется и переиспользуется (600).
+// Зачем: коды 2FA живут 30 секунд, а на один прогон их нужно ровно один.
+const JWT_FILE = process.env.KUMA_JWT_FILE || '/tmp/dsh-secrets/kuma-jwt';
 const TEST_NAME = 'Telegram bot (test)';
 const TEST_URL = 'http://tgbridge-test:8098/health';
 const PUSH_URL_PREFIX = `${KUMA_BASE}/api/push/`;
@@ -231,6 +234,13 @@ class KumaSocket {
 
   close() { try { this.ws && this.ws.close(); } catch {} }
 
+  /** Вход по сохранённому JWT Kuma: без пароля и без кода 2FA (ключ живёт до смены пароля). */
+  async loginByToken(jwt) {
+    const res = await this.emit('loginByToken', jwt);
+    if (!res || !res.ok) throw new Error(`логин по токену не удался: ${(res && res.msg) || 'без ответа'}`);
+    return res;
+  }
+
   async login(username, password, token = '') {
     const res = await this.emit('login', { username, password, token });
     if (res && res.tokenRequired) {
@@ -246,7 +256,9 @@ class KumaSocket {
   notificationList() {
     if (this.notifications) return Promise.resolve(this.notifications);
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Kuma не прислала notificationList')), 15000);
+      // 45 с вместо 15: после входа Kuma шлёт heartbeat'ы по всем мониторам,
+      // и список каналов приходит последним — на стенде это дольше 15 с.
+      const timer = setTimeout(() => reject(new Error('Kuma не прислала notificationList')), 45000);
       this.notificationWaiters.push((payload) => { clearTimeout(timer); resolve(payload); });
     });
   }
@@ -255,7 +267,7 @@ class KumaSocket {
   monitorList() {
     if (this.list) return Promise.resolve(this.list);
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Kuma не прислала monitorList')), 15000);
+      const timer = setTimeout(() => reject(new Error('Kuma не прислала monitorList')), 45000);
       this.listWaiters.push((payload) => { clearTimeout(timer); resolve(payload); });
     });
   }
@@ -290,7 +302,27 @@ const socket = new KumaSocket(KUMA_BASE);
 
 try {
   await socket.connect();
-  await socket.login(kv.username, kv.password, readTotp());
+  // Сначала пробуем сохранённый токен: тогда код 2FA вообще не нужен.
+  let loggedInByToken = false;
+  if (fs.existsSync(JWT_FILE)) {
+    const saved = fs.readFileSync(JWT_FILE, 'utf8').trim();
+    if (saved) {
+      try {
+        await socket.loginByToken(saved);
+        loggedInByToken = true;
+      } catch (e) {
+        console.error(`kuma: сохранённый токен не подошёл (${e.message}) — вхожу по паролю`);
+      }
+    }
+  }
+  if (!loggedInByToken) {
+    const res = await socket.login(kv.username, kv.password, readTotp());
+    if (res && res.token) {
+      fs.mkdirSync(JWT_FILE.slice(0, JWT_FILE.lastIndexOf('/')) || '/tmp', { recursive: true, mode: 0o700 });
+      fs.writeFileSync(JWT_FILE, res.token, { mode: 0o600 });
+      console.log(`токен Kuma сохранён в ${JWT_FILE} (600): следующие прогоны без 2FA`);
+    }
+  }
   if (cmd === 'list') {
     const list = await socket.monitorList();
     const rows = Object.values(list).sort((a, b) => a.id - b.id);
