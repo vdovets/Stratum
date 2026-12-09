@@ -1,13 +1,13 @@
 {
-  "ranAt": "2026-12-09T06:40:42.363Z",
-  "registryObjects": 207,
+  "ranAt": "2026-12-09T07:13:31.286Z",
+  "registryObjects": 208,
   "live": {
     "stacks": 17,
     "containers": 34,
     "domains": 16,
     "certs": 16,
     "timers": 0,
-    "volumes": 14,
+    "volumes": 13,
     "networks": 6,
     "botVersion": "1.21.0",
     "kuma": {
@@ -15,12 +15,7 @@
       "source": "db"
     }
   },
-  "gaps": [
-    {
-      "kind": "том",
-      "name": "2 безымянных"
-    }
-  ],
+  "gaps": [],
   "ghosts": [],
-  "total": 69
+  "total": 68
 }
