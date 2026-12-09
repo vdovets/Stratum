@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09T00:09:55.964Z",
+  "generatedAt": "2026-12-09T00:27:37.919Z",
   "base": "origin/main",
-  "branch": "feat/tgbridge-telegram-tools-1",
+  "branch": "feat/portal-loop-page-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.19.0",
+      "base": "1.20.0",
       "next": "1.21.0",
       "near": []
     }
@@ -28,18 +28,13 @@
       },
       {
         "max": 213,
+        "owner": "ветка `docs/tgbridge-1.20-deploy-1`",
+        "ref": "docs/tgbridge-1.20-deploy-1"
+      },
+      {
+        "max": 213,
         "owner": "ветка `feat/plane-integration-2`",
         "ref": "feat/plane-integration-2"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `feat/portal-loop-page-1`",
-        "ref": "feat/portal-loop-page-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `feat/tgbridge-groups-1`",
-        "ref": "feat/tgbridge-groups-1"
       },
       {
         "max": 213,
