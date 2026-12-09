@@ -149,8 +149,8 @@ feature включён (`page_view: true`), но API создания/списк
 |---|---|---|
 | Проект Plane | `Spiral Stratum` (`SPIRAL`) | ✅ создан, эмодзи 🪐 и обложка заданы |
 | Репозиторий GitHub | `vdovets/spiral_stratum` | ✅ создан владельцем |
-| Сайт | `spiral.stratum.is` | ✅ DNS → 82.23.177.216, страница ждёт деплоя |
-| Бот (Spiral) | `bot.spiralstratum.is` | ✅ DNS → сервер, страница позже |
+| Сайт | `spiral.stratum.is` | ✅ A → 82.23.177.216; HTTPS и страница ждут NPM и «да» |
+| Бот (Spiral) | `bot.spiral.stratum.is` | ⏳ запись сделана как `bot.spiralstratum.is` → NXDOMAIN; исправить NAME `bot.spiral` |
 | Основной бот | `bot.stratum.is` | ⏸ зарезервирован под другой проект |
 | Telegram username | `@spiral_stratum` | ✅ занят |
 | Telegram-канал | `@spiral_stratum_one` | ✅ создан |
@@ -159,7 +159,7 @@ feature включён (`page_view: true`), но API создания/списк
 | `@spiral_stratum_agent`, `@spiral_stratum_alert` | нужен Premium | ⏳ в долгах |
 | Портал | `core.offlinenet.io/agent.html` + `/spiral.html` | ⏳ PR #344, ждёт мержа и деплоя |
 
-Правила имён: в доменах — без подчёркиваний (`bot.spiralstratum.is`), в GitHub —
+Правила имён: в доменах — без подчёркиваний (`bot.spiral.stratum.is`), в GitHub —
 `spiral_stratum` (URL к регистру не чувствителен), в Plane — «Spiral Stratum»,
 `SPIRAL`. Один объект — одно имя: в документах пишем `spiral_stratum`, не смешивая
 `Spiral_Stratum` и `spiral-stratum`.
