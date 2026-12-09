@@ -80,6 +80,10 @@ const PORTAINER_TOKEN_FILE = '/run/secrets-deepseek/portainer-token';
 const API_TURN_TIMEOUT_MS = Number(process.env.API_TURN_TIMEOUT_MS || cfgBridge.API_TURN_TIMEOUT_MS || 30 * 60 * 1000);
 const STT_URL = process.env.STT_URL || cfgBridge.STT_URL || 'http://stt:9000';
 const GROUP_ID = ALLOWED.find(id => id.startsWith('-')) || '';
+// Группы по областям (задание 4): "crypto=-100123:/workspace/projects/crypto".
+// Здесь только сырьё; разбор и допуск чатов — features/groups.js (один источник,
+// чтобы невалидная запись не попадала в ALLOWED).
+const GROUPS_RAW = String(process.env.GROUPS || cfgBridge.GROUPS || '');
 
 const PORTAINER = 'https://infra.offlinenet.io';
 const PT_ENDPOINT = '3';
@@ -89,4 +93,4 @@ const TLS_HOSTS = [
   'beszel.offlinenet.io', 'logs.offlinenet.io', 'stratum.is',
 ];
 
-module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, PORTAL_URL, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, TAGS_DATA_DIR, TAGS_API_TOKEN, TAGS_CORS_ORIGINS, TAGS_RATE_LIMIT, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, PORTAINER, PT_ENDPOINT, TLS_HOSTS };
+module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, PORTAL_URL, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, TAGS_DATA_DIR, TAGS_API_TOKEN, TAGS_CORS_ORIGINS, TAGS_RATE_LIMIT, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, GROUPS_RAW, PORTAINER, PT_ENDPOINT, TLS_HOSTS };

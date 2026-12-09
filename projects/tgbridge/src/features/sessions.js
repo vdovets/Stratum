@@ -15,7 +15,8 @@ const bindingModel = require('./bindings');
 const watchers = require('./watchers');
 const { topicName, areaMatches } = require('../lib/areas');
 const { isProtectedTopicName } = require('../lib/topics');
-const { GROUP_ID, WORKDIR, AUTO_SYNC_AREAS } = require('../config');
+const { WORKDIR, AUTO_SYNC_AREAS } = require('../config');
+const { groupForArea, primaryChatId, groupLabelOfChat } = require('./groups');
 
 
 // Название сессии DSH лежит в её журнале событием session/title
@@ -96,11 +97,13 @@ async function archivedSessionIds() {
 // Чистая часть /sync: какие живые сессии ещё не привязаны к темам этого чата.
 // Привязанными считаются только active/pending; orphan (мёртвая тема) и stale — нет (B6).
 // Сессию со stale-записью не предлагаем как новую тему: сначала /rebind (иначе дубли).
+// `chatId == null` — проверять по всем группам: старая тема в другой группе
+// считается привязкой, второй темы для той же сессии не создаём (T-215).
 function unmappedReport({ items, bindingRows, archived, chatId, limit = 10 }) {
   const bound = new Set();
   const stale = [];
   for (const b of bindingRows || []) {
-    if (String(b.chatId) !== String(chatId)) continue;
+    if (chatId != null && String(b.chatId) !== String(chatId)) continue;
     if (b.status === 'active' || b.status === 'pending') {
       if (b.sessionId) bound.add(b.sessionId);
     } else if (b.status === 'stale') {
@@ -162,30 +165,67 @@ async function autoSyncCatalog() {
   return [...new Set(cwds)].sort();
 }
 
+/**
+ * Создать тему для сессии в целевой группе её области (T-214…T-216).
+ * Группа выбирается по области (`groupForArea`), а не по чату команды: сессия
+ * crypto не должна получать тему в основной группе. Ошибка прав (бот не админ)
+ * возвращается причиной — уведомление шлёт вызывающий, повторно одна строка.
+ * @param {{sessionId:string, title:string, cwd:string}} session
+ * @returns {Promise<{ok:boolean, chatId?:number, threadId?:number, name?:string, error?:string}>}
+ */
+async function createTopicForSession(session) {
+  const name = topicName(session.cwd, session.title);
+  if (isProtectedTopicName(name)) return { ok: false, error: 'protected' };
+  const group = groupForArea(session.cwd);
+  const chatId = Number(group.chatId) || primaryChatId();
+  if (!chatId) return { ok: false, error: 'no-group' };
+  const topic = await tg('createForumTopic', { chat_id: chatId, name });
+  if (!topic.ok || !topic.result) {
+    console.error('topic:', group.name, topic.description);
+    return { ok: false, chatId, name, error: String(topic.description || 'create failed') };
+  }
+  const threadId = topic.result.message_thread_id;
+  const bound = bindingModel.bind({
+    chatId, threadId, sessionId: session.sessionId,
+    title: session.title, area: session.cwd, topicName: name,
+  });
+  if (!bound.ok) return { ok: false, chatId, threadId, name, error: bound.error };
+  await send(chatId, threadId, `🔗 Тема создана для сессии «${name}».
+Это тот же разговор, что в вебе.`, false);
+  return { ok: true, chatId, threadId, name };
+}
+
+// Об одной и той же группе без прав говорим один раз за жизнь процесса:
+// авто-синхронизация ходит каждые 2 минуты, и строка на каждую попытку был бы шум.
+const warnedGroups = new Set();
+
+function warnGroupOnce(chatId, text) {
+  const key = String(chatId);
+  if (warnedGroups.has(key)) return;
+  warnedGroups.add(key);
+  send(primaryChatId(), 0, text, false).catch(() => {});
+}
+
 async function autoSyncOnce({ announce = false } = {}) {
   const areas = autoAreas();
-  if (!areas.length || !GROUP_ID) return 0;
+  if (!areas.length || !primaryChatId()) return 0;
   let rows = [];
-  try { rows = await unmappedSessions(GROUP_ID, 20); } catch (e) { console.error('autosync:', e.message); return 0; }
+  try { rows = await unmappedSessions(null, 20); } catch (e) { console.error('autosync:', e.message); return 0; }
   const wanted = rows.filter((r) => areas.some((a) => areaMatches(r.cwd, a)));
-  let made = 0;
+  const made = [];
   for (const r of wanted) {
-    const name = topicName(r.cwd, r.title);
-    if (isProtectedTopicName(name)) continue;
-    const topic = await tg('createForumTopic', { chat_id: GROUP_ID, name });
-    if (!topic.ok || !topic.result) { console.error('autosync topic:', topic.description); continue; }
-    const tid = topic.result.message_thread_id;
-    const bound = bindingModel.bind({
-      chatId: Number(GROUP_ID), threadId: tid, sessionId: r.sessionId,
-      title: r.title, area: r.cwd, topicName: name,
-    });
-    if (!bound.ok) { console.error('autosync bind:', bound.error, r.sessionId); continue; }
-    await send(GROUP_ID, tid, `🔗 Тема создана автоматически для сессии «${name}».\nЭто тот же разговор, что в вебе.`, false);
-    made++;
+    const res = await createTopicForSession(r);
+    if (!res.ok) {
+      if (res.chatId && res.error && /right|админ|not enough|CHAT_ADMIN/i.test(res.error)) {
+        warnGroupOnce(res.chatId, `⚠️ Не могу создавать темы в группе ${groupLabelOfChat(res.chatId) || res.chatId}: бот не админ или нет права «Управление темами». Темы туда пока не создаются.`);
+      }
+      continue;
+    }
+    made.push(res);
   }
-  if (made) watchers.sync();
-  if (announce && made === 0) console.log('autosync: новых сессий нет');
-  return made;
+  if (made.length) watchers.sync();
+  if (announce && !made.length) console.log('autosync: новых сессий нет');
+  return made.length;
 }
 
 // Области из конфига стека (AUTO_SYNC_AREAS) включаем один раз при старте:
@@ -207,4 +247,4 @@ function startAutoSync() {
   setInterval(() => { autoSyncOnce().catch((e) => console.error('autosync:', e.message)); }, 120000);
 }
 
-module.exports = { sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce, applyConfiguredAreas, startAutoSync };
+module.exports = { sessionTitle, allSessions, archivedSessionIds, unmappedReport, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce, createTopicForSession, applyConfiguredAreas, startAutoSync };
