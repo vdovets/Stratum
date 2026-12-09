@@ -224,8 +224,8 @@ Telegram, 39 страниц портала).
 | DC-46 `recon/loop/state.json` | ✅ | 2026-12-09: база, решения null, запреты |
 | DC-47 `reports/portal-loop/2026-12-09-baseline.md` | ✅ | 2026-12-09: находка P-01, метрики |
 | DC-48 `reports/portal-loop/2026-12-09-run-1.md` | ✅ | 2026-12-09: 14 расхождений Plane, P-02 |
-| DC-49 `groups.md` | ✅ | 2026-12-09: `GROUPS`, тема в группе области, `/topics` по всем группам, Community руками; 1.19.0→1.20.0 в проде |
-| DC-50 `telegram-tools.md` | ✅ | 2026-12-09: ephemeral с fallback, реакции ⏳/👀/✅/❌, цвета тем, инлайн, меню-флаг, Mini App «позже»; 1.20.0 в проде |
+| DC-49 `groups.md` | ✅ | 2026-12-09: `GROUPS`, тема в группе области, `/topics` по всем группам, Community руками; 1.19.0→1.20.1 в проде |
+| DC-50 `telegram-tools.md` | ✅ | 2026-12-09: ephemeral с fallback, реакции 👀/👍/🤔/👎 (набор Bot API), цвета тем, инлайн, меню-флаг, Mini App «позже»; 1.20.1 |
 
 ## Внешние сервисы
 

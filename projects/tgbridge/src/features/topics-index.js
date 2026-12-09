@@ -15,7 +15,7 @@
 const { isProtectedRecord } = require('../lib/topics');
 const { areaLabel } = require('../lib/areas');
 const { WORKDIR } = require('../config');
-const { GROUPS, MAIN_LABEL, groupsLine } = require('./groups');
+const { GROUPS, MAIN_LABEL, groupsLine, groupCount } = require('./groups');
 
 const SECTION_ORDER = Object.freeze(['active', 'archive', 'service']);
 const PER_PAGE = 20;
@@ -206,8 +206,9 @@ function menuKeyboard(recs, chatId = 0) {
       { text: 'Найти тему', callback_data: 'tp:find' },
     ],
   ];
-  // Метка «эта группа» нужна только когда групп несколько (GROUPS в конфиге).
-  if (GROUPS.length > 1 && here) rows.push([{ text: `🗂 Эта группа · ${here}`, callback_data: cbHere(1) }]);
+  // «Эта группа» нужна, когда групп больше одной: явные из GROUPS + неявная
+  // основная. С одной crypto-группой из конфига групп уже две (T-216).
+  if (groupCount() > 1 && here) rows.push([{ text: `🗂 Эта группа · ${here}`, callback_data: cbHere(1) }]);
   rows.push([{ text: 'Обновить', callback_data: 'tp:menu' }]);
   return { inline_keyboard: rows };
 }

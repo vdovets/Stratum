@@ -156,7 +156,7 @@ General создавали сессию без привязки: ответы и
 | Инструмент | Где в коде | Откат |
 |---|---|---|
 | ephemeral-ответы (ошибки видит только автор) | `features/telegram-tools.js` → `sendEphemeral`, вызовы в `handlers.js` | `TELEGRAM_EPHEMERAL=0` |
-| реакции-статусы ⏳/👀/✅/❌ на сообщении-задаче | `setTaskReaction` из `tasks.js` | `TELEGRAM_REACTIONS=0` |
+| реакции-статусы 👀/👍/🤔/👎 на сообщении-задаче (набор Bot API) | `setTaskReaction` из `tasks.js` | `TELEGRAM_REACTIONS=0` |
 | цвет темы по области при создании | `createTopic` (icon_color) в `sessions.js` и `/new` | `TELEGRAM_TOPIC_ICONS=0` |
 | инлайн `@bot <текст>`: темы и сессии ссылками | `features/inline.js`, диспетчер — `poll.js` | `TELEGRAM_INLINE=0` |
 | меню-кнопка → Mini App | `ensureMenuButton` на старте | `TELEGRAM_MENU_BUTTON=0` (по умолчанию выкл) |

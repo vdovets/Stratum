@@ -200,6 +200,18 @@ test('T-219: существующие темы не переносятся и н
     'маршрутизация групп не трогает чужие темы');
 });
 
+test('T-216: «Эта группа» появляется и с одной явной группой (неявная основная)', () => {
+  const cryptoOnly = [
+    { name: 'crypto', chatId: Number(CRYPTO), areas: [CRYPTO_AREA], primary: false },
+  ];
+  assert.equal(groups.groupCount(cryptoOnly), 2, 'crypto + неявная основная');
+  assert.equal(groups.groupCount([]), 1, 'без GROUPS — одна группа');
+  assert.equal(groups.groupCount([
+    { name: 'workspace', chatId: Number(MAIN), areas: [WORK], primary: true },
+    { name: 'crypto', chatId: Number(CRYPTO), areas: [CRYPTO_AREA], primary: false },
+  ]), 2);
+});
+
 test('T-218: viewer видит темы только своего чата, владелец — всех групп', () => {
   state.bindings = {
     [`${MAIN}:5`]: { sessionId: 's-main', title: 'Портал', status: 'active', area: WORK, tags: [] },
