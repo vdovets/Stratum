@@ -363,6 +363,7 @@ settings → снять галочки.
 12. [x] **Ruleset `main`: `versions` обязательной проверкой** — тоже сделано (проверено 2026-12-09 тем же `GET /rulesets/28834692`).
 13. **Спираль: мерж PR #344 → выкладка `/spiral.html` и `/agent.html`** (портал 1.11.0). После мержа — `bash scripts/deploy-tgbridge.sh --portal-only` и проверка обеих страниц; отдельно решить, нужен ли ежедневный пульс 21:30. Как откатить — `docs/spiral/README.md` §14.
 14. **Spiral Stratum: имена, DNS и сайт (09.12).** Готово: GitHub `vdovets/spiral_stratum`, TG `@spiral_stratum`/`@spiral_stratum_one`/`@spiral_stratum_my`/`@spiral_stratum_bot`, проект `SPIRAL` (эмодзи 🪐 и обложка во всех трёх проектах), задачи AI/Premium. Ждёт: **исправить DNS** `bot.spiral.stratum.is` — запись сделана как `bot.spiralstratum.is` и даёт NXDOMAIN (нужен NAME `bot.spiral`); **сайт** `spiral.stratum.is` — маршрут NPM + сертификат + страница (после «да»); страница бота; Premium-имена; Modules/Cycles в UI; цены Plane AI. `bot.stratum.is` не занимать.
+15. **P3. Инструментировать счёт вызовов и сборок** (wasted_calls, прогоны CI) — без трейса Виток не измерит экономию; сейчас оценка процессных находок Методиста — гипотеза.
 
 ## Безопасность (владелец)
 
