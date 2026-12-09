@@ -69,5 +69,12 @@
     "last": "2026-12-09T03:00:00+03:00",
     "next": "2026-12-10T09:45:00+03:00",
     "interval_hours": 24
+  },
+  "guard": {
+    "monitor": "Портал-цикл",
+    "id": 23,
+    "status": "created",
+    "secret": "/run/secrets/kuma-core-push",
+    "ping": "ok"
   }
 }

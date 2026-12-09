@@ -67,12 +67,13 @@
 |---|---|---|---|
 | `stratum@stratum.is` | ящик | Яндекс 360 | основной, отправка через smtp.yandex.ru:465 |
 | `core@stratum.is` | адрес-алиас | Яндекс 360 | портал-цикл, тег `[CORE]` (создан 09.12) |
+| `agent@stratum.is` | алиас | Яндекс 360 | агент: уведомления и переписка |
 | `info@stratum.is` | алиас | Яндекс 360 | сайт и журнал |
 | `alert@stratum.is` | алиас | Яндекс 360 | алерты, тег `[CORE-ALERT]` |
 | `github@stratum.is` | алиас | Яндекс 360 | GitHub-цикл, тег `[GH]` |
 | `offlinenet_io@stratum.is` | алиас | Яндекс 360 | обратный адрес домена |
 | `alert@offlinenet.io` | ящик | reg.ru | приём писем с сайтов, сборщик Яндекса |
-| `security@offlinenet.io` | ❓ ящик или алиас | reg.ru | служебный адрес с сайта; уточнить в панели |
+| `security@offlinenet.io` | алиас | reg.ru | служебный адрес с сайта |
 
 Все адреса и алиасы `@stratum.is` смотрят в основной ящик `stratum@stratum.is`.
 Ящики `@offlinenet.io` живут на reg.ru и забираются сборщиком. Теги в темах —
