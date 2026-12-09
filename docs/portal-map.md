@@ -90,6 +90,7 @@
 | `/repositories.html` | наши репозитории: рабочий `Stratum` и зарезервированные имена, как есть (из `docs/repositories.md`) |
 | `/control.html` | контроль и аудит DSH: плагины, страж, история (из `docs/control-and-safety.md`) |
 | `/spiral.html` | спираль: стадия, три стража, журнал инцидентов, Виток, решения владельца (из `docs/spiral/README.md` и `docs/portal/spiral.md`) |
+| `/agent.html` | агент: как устроен контур — Plane-пульт, git-ДНК, DSH-руки, Спираль, портал; контракт полей, AI, имена (из `docs/spiral-stratum.md`) |
 | `/plugins.html` | наши плагины: версии, слоты, откат (из `docs/dsh-plugins.md`) |
 | `/mobile.html` | с телефона: вход, iPhone, PWA (из `docs/portal/mobile.md`) |
 | `/polygon.html` | полигон tgbridge: тестовый стенд, отдельный бот и состояние (из `docs/polygon.md`) |
