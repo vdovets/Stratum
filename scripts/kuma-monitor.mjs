@@ -310,6 +310,66 @@ try {
     const res = await socket.emit('add', monitorPayload(template, { name, url }));
     if (!res || !res.ok) throw new Error(`add: ${(res && res.msg) || 'без ответа'}`);
     console.log(`монитор «${name}» создан: id ${res.monitorID}, ${url}`);
+  } else if (cmd === 'setup-plane') {
+    // Один вход = один код 2FA: канал, монитор и тестовое уведомление за раз.
+    // Повторный запуск идемпотентен — уже созданное пропускается.
+    const channelName = arg('channel', 'Plane-hook · тема Дела');
+    const hookUrl = arg('url', 'http://plane-hook:8080/kuma');
+    const tokenFile = arg('token-file', '/tmp/dsh-secrets/plane-kuma-token');
+    const monitorName = arg('monitor', 'Plane CE (plane.offlinenet.io)');
+    const monitorUrl = arg('monitor-url', 'https://plane.offlinenet.io');
+    const interval = Number(arg('interval', '120'));
+
+    let channels = Object.values(await socket.notificationList());
+    let channel = channels.find((n) => n.name === channelName);
+    if (channel) {
+      console.log(`канал уже есть: «${channelName}» (id ${channel.id})`);
+    } else {
+      const template = channels.find((n) => /Алерты/.test(String(n.name))) || channels[0];
+      if (!template) throw new Error('в Kuma нет ни одного канала — создай первый в UI');
+      const token = fs.readFileSync(tokenFile, 'utf8').trim();
+      if (!token) throw new Error(`пустой токен в ${tokenFile}`);
+      const cfg = decodeNotificationConfig(template);
+      const res = await socket.emit('addNotification', {
+        ...cfg, type: 'webhook', name: channelName, active: true, isDefault: false,
+        webhookURL: hookUrl, webhookContentType: 'json',
+        webhookAdditionalHeaders: JSON.stringify({ 'X-Kuma-Token': token }),
+      });
+      if (!res || !res.ok) throw new Error(`addNotification: ${(res && res.msg) || 'без ответа'}`);
+      socket.notifications = null;
+      channels = Object.values(await socket.notificationList());
+      channel = channels.find((n) => n.name === channelName);
+      if (!channel) throw new Error('канал создан, но не виден в списке — обнови Kuma');
+      console.log(`канал создан: «${channelName}» (id ${channel.id}) → ${hookUrl}`);
+    }
+
+    const monitors = await socket.monitorList();
+    const existing = Object.values(monitors).find((m) => m.name === monitorName);
+    if (existing) {
+      console.log(`монитор уже есть: «${monitorName}» (id ${existing.id})`);
+    } else {
+      const template = Object.values(monitors).find((m) => m.type === 'http' && m.active);
+      if (!template) throw new Error('не нашёл активный HTTP-монитор как образец');
+      const payload = monitorPayload(template, { name: monitorName, url: monitorUrl });
+      Object.assign(payload, {
+        type: 'http', method: 'GET', interval, retryInterval: 60, maxretries: 0,
+        description: 'Plane CE: код 200 и срок сертификата (docs/plane-telegram.md)',
+        notificationIDList: { [channel.id]: true },
+      });
+      const res = await socket.emit('add', payload);
+      if (!res || !res.ok) throw new Error(`add (http): ${(res && res.msg) || 'без ответа'}`);
+      const check = await socket.emit('getMonitor', res.monitorID);
+      const bound = check && check.ok && Object.keys(check.monitor.notificationIDList || {}).includes(String(channel.id));
+      console.log(`монитор создан: «${monitorName}» (id ${res.monitorID}, ${interval} с), канал ${bound ? 'привязан' : 'НЕ привязан'}`);
+      if (!bound) throw new Error('канал не привязался к монитору');
+    }
+
+    const testRaw = findNotification(await socket.notificationList(), channelName);
+    const testCfg = decodeNotificationConfig(testRaw);
+    normalizeHeaders(testCfg);
+    const test = await socket.emit('testNotification', { ...testCfg, id: testRaw.id, name: testRaw.name, active: testRaw.active });
+    if (!test || !test.ok) throw new Error(`testNotification: ${(test && test.msg) || 'без ответа'}`);
+    console.log('тестовое уведомление отправлено — проверь тему «Дела»');
   } else if (cmd === 'add-webhook') {
     // Канал-вебхук на наш приёмник (plane-hook): токен читается из файла и в вывод не попадает.
     const name = arg('name', 'Plane-hook · тема Дела');
