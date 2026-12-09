@@ -2,8 +2,8 @@
  * @file src/features/groups.js
  * @role Группы чатов по областям: парсинг GROUPS, выбор целевой группы для новой темы,
  *       метка группы для каталога /topics и проекция `state.groups`.
- * @exports parseGroups, GROUPS, primaryChatId, primaryGroup, groupForArea, groupOfChat,
- *          groupLabelOfChat, isGroupChat, groupsLine, syncGroupsState
+ * @exports parseGroups, GROUPS, primaryChatId, primaryGroup, groupCount, groupForArea, groupOfChat,
+ *          groupLabelOfChat, groupsLine, syncGroupsState, applyGroupsToAllowed
  * @uses config, store, lib/areas
  * @invariants Без GROUPS поведение прежнее: одна основная группа (GROUP_ID). Область →
  *             группа выбирается самым длинным совпавшим путём; иначе — основная.
@@ -75,6 +75,16 @@ function primaryChatId() {
 }
 
 /** Основная группа как запись — даже если GROUPS не задан. */
+/**
+ * Сколько групп у бота: явные из GROUPS плюс неявная основная, если её нет в конфиге.
+ * Нужно каталогу: кнопка «Эта группа» имеет смысл, когда групп больше одной.
+ * @param {Array<object>} [groups]
+ */
+function groupCount(groups = GROUPS) {
+  const list = Array.isArray(groups) ? groups : [];
+  return list.length + (list.some((g) => g && g.primary) ? 0 : 1);
+}
+
 function primaryGroup() {
   const main = GROUPS.find((g) => g.primary);
   if (main) return { ...main, areas: main.areas.slice() };
@@ -186,6 +196,6 @@ function syncGroupsState() {
 }
 
 module.exports = {
-  parseGroups, GROUPS, MAIN_LABEL, primaryChatId, primaryGroup, groupForArea, groupOfChat,
+  parseGroups, GROUPS, MAIN_LABEL, primaryChatId, primaryGroup, groupCount, groupForArea, groupOfChat,
   groupLabelOfChat, groupsLine, syncGroupsState, applyGroupsToAllowed,
 };
