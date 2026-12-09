@@ -37,7 +37,13 @@ scripts/deploy-tgbridge-test.sh --apply --prepare-only  # файлы без ст
 ```
 
 Скрипт сам проверяет через Telegram API, что бот состоит в чате, чат — форум, а у бота
-есть право «Manage topics». Токен читается из `/workspace/secrets/testbot.env` и в вывод
+есть право «Manage topics».
+
+**Если после `--apply` `/health` показывает старую версию или `/app` пуст:** каталог
+`app` пересоздан, а bind-mount живого контейнера остался на старом inode. Перезапустить
+контейнер: Portainer → Containers → `tgbridge-test` → Restart (или
+`POST /api/endpoints/3/docker/containers/tgbridge-test/restart`). Проверка —
+`docker exec tgbridge-test ls /app` и `/health` с новой версией. Токен читается из `/workspace/secrets/testbot.env` и в вывод
 не попадает.
 
 ## Проверки после старта
