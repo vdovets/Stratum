@@ -69,8 +69,8 @@ Plane — отличный state engine: он держит состояние р
 - описание: «Git — ДНК, Plane — пульт, DSH — руки, портал — витрина»;
 - статусы на русском: Бэклог · Готово к работе · В работе · Ждёт меня · Готово · Отменено;
 - метки-разделы: Рамка · Стражи · Журнал · Виток · Портал · Бренд;
-- четыре первые задачи: P0 контур и страница, P1 Виток 13.12, P1 контракт
-  синхронизации, P0 бренд и домены.
+- задачи: P0 контур и страница, P1 Виток 13.12, P1 контракт синхронизации,
+  P0 бренд и домены, P2 Plane AI, P2 Telegram Premium.
 
 Ограничение билда: чтение модулей и циклов через MCP отдаёт 200 и пустой
 список (feature выключен у проекта), а создание — 400 «not enabled»; страницы:
@@ -142,21 +142,27 @@ feature включён (`page_view: true`), но API создания/списк
 
 ## 7. Имена: Spiral Stratum
 
+Решение владельца 09.12: в GitHub — подчёркивание, как во всех его репозиториях;
+в доменах — только дефис/точка, подчёркивание в имени хоста ломает TLS.
+
 | Объект | Имя | Статус 09.12 |
 |---|---|---|
-| Проект Plane | `Spiral Stratum` (`SPIRAL`) | ✅ создан |
-| Репозиторий GitHub | `spiral-stratum` (отдельный) | ⏳ имя свободно, ждёт создания |
-| Сайт | `spiral.stratum.is` | ⏳ DNS-записи нет, ждёт «да» |
-| Бот | `bot.stratum.is` | ⏳ DNS-записи нет, ждёт «да» |
-| Telegram-канал | `@spiral_stratum` | ⏳ проверить и занять (t.me отдаёт «Contact», 100% не подтверждено) |
-| Telegram-бот | `@spiral_stratum_bot` | ⏳ то же |
-| Портал | `core.offlinenet.io/agent.html` + `/spiral.html` | ⏳ в этом PR |
+| Проект Plane | `Spiral Stratum` (`SPIRAL`) | ✅ создан, эмодзи 🪐 и обложка заданы |
+| Репозиторий GitHub | `vdovets/spiral_stratum` | ✅ создан владельцем |
+| Сайт | `spiral.stratum.is` | ✅ DNS → 82.23.177.216, страница ждёт деплоя |
+| Бот (Spiral) | `bot.spiralstratum.is` | ✅ DNS → сервер, страница позже |
+| Основной бот | `bot.stratum.is` | ⏸ зарезервирован под другой проект |
+| Telegram username | `@spiral_stratum` | ✅ занят |
+| Telegram-канал | `@spiral_stratum_one` | ✅ создан |
+| Telegram-группа | `@spiral_stratum_my` | ✅ создана |
+| Telegram-бот | `@spiral_stratum_bot` | ✅ создан |
+| `@spiral_stratum_agent`, `@spiral_stratum_alert` | нужен Premium | ⏳ в долгах |
+| Портал | `core.offlinenet.io/agent.html` + `/spiral.html` | ⏳ PR #344, ждёт мержа и деплоя |
 
-Правила имён: без подчёркиваний в доменах (`bot.stratum.is`, не
-`stratum_bot.stratum.is` — подчёркивание ломает TLS и часть проверок); в GitHub —
-дефис (`spiral-stratum`), потому что репозиторий читается в URL; отображаемое имя —
-«Spiral Stratum». Один объект — одно имя: не смешивать `Spiral_Stratum`,
-`spiralstratum` и `SpiralStratum` в разных местах.
+Правила имён: в доменах — без подчёркиваний (`bot.spiralstratum.is`), в GitHub —
+`spiral_stratum` (URL к регистру не чувствителен), в Plane — «Spiral Stratum»,
+`SPIRAL`. Один объект — одно имя: в документах пишем `spiral_stratum`, не смешивая
+`Spiral_Stratum` и `spiral-stratum`.
 
 ## 8. Дорога
 

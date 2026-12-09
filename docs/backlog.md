@@ -361,7 +361,8 @@ settings → снять галочки.
     (системные push по алертам). Не замена «Развитие DSH 6», а дополнение.
 11. [x] **Ruleset `main`: `links` обязательной проверкой** — сделано (проверено 2026-12-09): `links` в `required_status_checks` ruleset `main`, вместе с `build` и `versions`; политика `strict_required_status_checks_policy: true`. История — PR #170 влился с мёртвыми ссылками до правки (починено в #171).
 12. [x] **Ruleset `main`: `versions` обязательной проверкой** — тоже сделано (проверено 2026-12-09 тем же `GET /rulesets/28834692`).
-13. **Спираль: мерж PR #344 → выкладка `/spiral.html`** (страница собрана в `/tmp`, 1.10.0). После мержа — `bash scripts/deploy-tgbridge.sh --portal-only` и проверка `core.offlinenet.io/spiral.html`; отдельно решить, нужен ли ежедневный пульс 21:30 (еженедельный Виток уже поставлен в калибровке). Как откатить — `docs/spiral/README.md` §14.
+13. **Спираль: мерж PR #344 → выкладка `/spiral.html` и `/agent.html`** (портал 1.11.0). После мержа — `bash scripts/deploy-tgbridge.sh --portal-only` и проверка обеих страниц; отдельно решить, нужен ли ежедневный пульс 21:30. Как откатить — `docs/spiral/README.md` §14.
+14. **Spiral Stratum: имена и Plane (09.12).** Готово: GitHub `vdovets/spiral_stratum`, TG `@spiral_stratum`/`@spiral_stratum_one`/`@spiral_stratum_my`/`@spiral_stratum_bot`, DNS `spiral.stratum.is` и `bot.spiralstratum.is`, проект `SPIRAL` с эмодзи 🪐 и обложкой. Ждёт: включить Modules/Cycles в настройках проекта; страница бота на `bot.spiralstratum.is`; Premium для `@spiral_stratum_agent`/`@spiral_stratum_alert`; цены/лицензия Plane AI. `bot.stratum.is` — не занимать.
 
 ## Безопасность (владелец)
 
