@@ -54,6 +54,22 @@ else
   say "   origin недоступен — свежесть не проверена"
 fi
 
+# 1b. Сборочное дерево — со стороны. Из worktree видно чужую грязь раньше, чем
+# сломается `git pull --ff-only` или следующий PR (инцидент 09.12: дерево осталось
+# на смерженной ветке, потом в нём же — staged-откат уже влитого файла).
+if [ "$ROOT" != "$MAIN_TREE" ]; then
+  MAIN_BRANCH="$(git -C "$MAIN_TREE" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
+  MAIN_DIRTY="$(git -C "$MAIN_TREE" status --porcelain 2>/dev/null | head -10)"
+  if [ "$MAIN_BRANCH" != "main" ]; then
+    bad "сборочное дерево $MAIN_TREE на ветке $MAIN_BRANCH — верните main: git -C $MAIN_TREE checkout main"
+  elif [ -n "$MAIN_DIRTY" ]; then
+    bad "в сборочном дереве $MAIN_TREE есть незакоммиченные файлы — перенесите их в worktree:"
+    printf '%s\n' "$MAIN_DIRTY" | sed 's/^/     /' >&2
+  else
+    say "   сборочное дерево: $MAIN_TREE — main, чисто"
+  fi
+fi
+
 # 2. Чистота. В сборочном дереве незакоммиченных файлов быть не должно.
 DIRTY="$(git status --porcelain | head -20)"
 if [ -n "$DIRTY" ]; then

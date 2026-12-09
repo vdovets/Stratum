@@ -16,9 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # База для снимка претензий (docs/portal/claims.json): без origin/main
-      # baseRef() упадёт на локальный `main` = голова PR, и `--check` в test_portal
-      # увидит «базу» уже с версией из PR — ложное расхождение.
+      # База для снимка претензий (docs/portal/claims.json) — сам коммит (HEAD),
+      # а не origin/main: иначе PR с поднятой версией проходит зелёным, а main
+      # краснеет сразу после squash-мержа (инцидент 2026-12-09, docs/incidents.md).
+      # Fetch остаётся ради `near`/`next` (занято PR) в самом снимке.
       - name: База сравнения — origin/main
         run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
       - uses: actions/setup-python@v5

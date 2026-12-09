@@ -245,6 +245,10 @@ export async function collectClaims({
   for (const project of list) {
     result.projects[project] = {
       baseVersion: readProjectVersion(git, base, project),
+      // Версия в этом коммите (HEAD): после мержа станет версией main. Снимок
+      // портала сверяется с ней, а не с базой — иначе PR с поднятой версией
+      // проходит проверку, а main краснеет после мержа (инцидент 2026-12-09).
+      headVersion: readProjectVersion(git, 'HEAD', project),
       ownVersion: branch ? readProjectVersion(git, branch, project) : null,
       occupied: [],
     }

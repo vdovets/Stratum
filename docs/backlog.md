@@ -80,23 +80,19 @@
   `getForumTopicIconStickers` и отдельное решение владельца (документ —
   [telegram-tools.md](telegram-tools.md) §3).
 
-### Ruleset `main`: инструкция владельцу (шаг только в settings)
+### Ruleset `main`: обязательные проверки — сделано (проверено 2026-12-09)
 
-Сделать `links` и `versions` обязательными проверками (сейчас обязательны
-`verify`, `plugins`, `static`, `secrets`, `title`). Точный путь:
+В ruleset `main` обязательны **все восемь** проверок: `verify`, `plugins`, `static`,
+`secrets`, `title`, `links`, `build`, `versions` (`strict_required_status_checks_policy:
+true`). Проверка 2026-12-09: `GET /repos/vdovets/Stratum/rulesets/28834692` — список
+`required_status_checks` содержит их все; то есть шаг из старой инструкции
+(добавить `links` и `versions`) уже выполнен владельцем.
 
-1. Открыть <https://github.com/vdovets/Stratum/settings/rules> → ruleset `main`
-   (или создать новый).
-2. `Targets` → `Add target` → `Branches` → `main`; `Enforcement status` —
-   `Active`.
-3. Включить `Require status checks to pass` → `Add checks` → выбрать `links`
-   (workflow `plugins-ci.yml`, job `links`) и `versions` (job `versions`). Если job
-   не в списке — он ещё ни разу не запускался на `main`: открыть любой PR и
-   дождаться зелёного прогона.
-4. `Save changes`. Проверка: PR с заведомо мёртвой ссылкой — кнопка мержа
-   заблокирована проверкой `links`; ссылка починена — проверка зелёная.
-5. Откат: тот же экран → снять галочки `links`/`versions` (или `Disable` у
-   ruleset). Запись о результате — в [github/loop.md](github/loop.md) или здесь.
+Зависимость, которую видно только по цепочке: раз `build` теперь обязательная,
+любая ложь в проверке портала блокирует **все** PR (случилось 09.12 — см.
+[incidents.md](incidents.md), запись «`build` на `main` краснеет после мержа»).
+Запись о закрытии — в [github/loop.md](github/loop.md); откат — тот же экран
+settings → снять галочки.
 
 ## Долги триплекса (2026-12-07)
 
@@ -331,13 +327,8 @@
 10. **Push на телефон одним размером (запасной путь)** — если Web Push в агенте окажется
     тяжёлым: включить Web Push в самой Kuma и подписать `status.offlinenet.io` на iPhone
     (системные push по алертам). Не замена «Развитие DSH 6», а дополнение.
-11. **Ruleset `main`: сделать `links` обязательной проверкой** — сейчас в required только
-    `verify`, `plugins`, `static`, `secrets`, `title`; job `links` есть (`plugins-ci.yml`),
-    но не блокирует мерж. Из-за этого PR #170 влился авто-мержем с 5 мёртвыми ссылками
-    (починено в #171). Правка — settings/ruleset, только владелец.
-12. **Ruleset `main`: сделать `versions` обязательной проверкой** — job появился
-    2026-12-07 (`plugins-ci.yml`: версии, T-ID, числа, свежесть базы), но в required
-    его нет; до правки ruleset он только информирует. Заодно п. 11 (`links`).
+11. [x] **Ruleset `main`: `links` обязательной проверкой** — сделано (проверено 2026-12-09): `links` в `required_status_checks` ruleset `main`, вместе с `build` и `versions`; политика `strict_required_status_checks_policy: true`. История — PR #170 влился с мёртвыми ссылками до правки (починено в #171).
+12. [x] **Ruleset `main`: `versions` обязательной проверкой** — тоже сделано (проверено 2026-12-09 тем же `GET /rulesets/28834692`).
 
 ## Безопасность (владелец)
 
