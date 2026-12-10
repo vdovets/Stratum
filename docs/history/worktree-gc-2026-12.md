@@ -27,3 +27,6 @@
 | 2026-12-08 | `/workspace/.worktrees/plane-2` | `feat/plane-integration-2` | оставлено | ветка ни разу не пушена — незавершённая работа |
 | 2026-12-08 | `/workspace/.worktrees/ps3-sessions-index` | `—` | оставлено | detached HEAD — чья-то проверка |
 | 2026-12-08 | `/workspace/.worktrees/tags-core-1` | `feat/tgbridge-tags-core-1` | оставлено | ветка ещё на origin — открытый PR или чужая работа |
+| 2026-12-11 | `/workspace/.worktrees/one-portal-1` | `feat/one-portal-1` | удалено | PR #377 merged (портал 1.13.0, раздел «Stratum One») |
+| 2026-12-11 | `/workspace/.worktrees/one-portal-deploy-1` | `docs/one-portal-deploy-1` | удалено | PR #385 merged (журнал выкладок 1.13.0) |
+| 2026-12-11 | `/workspace/.worktrees/planedhs-next-2` | `docs/planedhs-next-2` | удалено | PR #386 merged (промпт «Планер: Stratum One 4») |
