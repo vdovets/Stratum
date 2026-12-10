@@ -14,7 +14,6 @@ import test, { afterEach } from 'node:test'
 
 const SLOT = 'conversation.session.header.actions'
 const OWN_ID = 'stratum-reconnect'
-/** Id и порядки встроенных пакетов DSH и наших соседей в этом слоте. */
 /** Id и порядки встроенных пакетов DSH и наших соседей в этом слоте.
  *  Неполная карта — это дыра в тесте, а не мелочь: ячейка без `order`
  *  встаёт по умолчанию (0), и новый сосед может перекрыть нашу. */
@@ -121,6 +120,8 @@ test('id свой и не крадёт чужую ячейку; порядок �
   assert.equal(typeof options.order, 'number')
   assert.ok(options.order > SHIPPED['job-list'], 'order должен быть после job-list')
   assert.ok(options.order > SHIPPED['stratum-tags'], 'order должен быть после «Тегов»')
+  // Ячейка без `order` встаёт по умолчанию (0), поэтому карта задаёт потолок слота.
+  assert.ok(options.order > Math.max(...Object.values(SHIPPED)), 'order должен быть после всех известных соседей')
 })
 
 test('каждая регистрация уникальна по паре слот+id', async () => {

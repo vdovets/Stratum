@@ -119,7 +119,9 @@
       if (session === undefined || session === null) continue
       const state = typeof session.getSnapshot === 'function' ? session.getSnapshot() : undefined
       if (!needsResync(state)) {
-        attempts.delete(id)
+        // Снимаем счётчик только когда журнал действительно открыт: иначе медленный
+        // resync (openState: loading) обнулял бы лимит на каждом тике.
+        if (state !== undefined && state !== null && state.openState === 'open') attempts.delete(id)
         continue
       }
       const used = attempts.get(id) ?? 0

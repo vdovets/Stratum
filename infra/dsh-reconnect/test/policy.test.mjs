@@ -212,6 +212,28 @@ test('healJournals переоткрывает сломанные журналы 
   assert.equal(broken, 2)
 })
 
+test('лимит попыток не сбрасывается, пока журнал не открылся', async () => {
+  const { healJournals } = await loadPolicy()
+  const attempts = new Map()
+  let calls = 0
+  const state = { openState: 'error' }
+  const sessions = fakeSessions([{ id: 's1', session: { getSnapshot: () => state, resync: () => { calls += 1 } } }])
+  const report = () => {}
+
+  assert.equal(healJournals({ sessions, attempts, report }), 1)
+  assert.equal(healJournals({ sessions, attempts, report }), 1)
+  // Медленный resync (loading) не должен обнулять лимит: иначе каждый тик зовёт его снова.
+  state.openState = 'loading'
+  assert.equal(healJournals({ sessions, attempts, report }), 0)
+  assert.equal(calls, 2)
+  // Журнал действительно открылся — счётчик снят, следующая поломка снова лечится.
+  state.openState = 'open'
+  healJournals({ sessions, attempts, report })
+  state.openState = 'error'
+  assert.equal(healJournals({ sessions, attempts, report }), 1)
+  assert.equal(calls, 3)
+})
+
 test('healJournals молчит без сервиса сессий и после выздоровления считает заново', async () => {
   const { healJournals } = await loadPolicy()
   const report = () => {}
