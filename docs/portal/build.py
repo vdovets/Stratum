@@ -1438,11 +1438,11 @@ def main():
     open(os.path.join(OUT, 'journal.html'), 'w', encoding='utf-8').write(page_journal())
     open(os.path.join(OUT, 'manifest.html'), 'w', encoding='utf-8').write(page_manifest())
     open(os.path.join(OUT, 'one.html'), 'w', encoding='utf-8').write(
-        one_page.page_map(shell))
+        one_page.page_map(shell, meta))
     open(os.path.join(OUT, 'one-engine.html'), 'w', encoding='utf-8').write(
-        one_page.page_engine(shell))
+        one_page.page_engine(shell, meta))
     open(os.path.join(OUT, 'one-road.html'), 'w', encoding='utf-8').write(
-        one_page.page_road(shell))
+        one_page.page_road(shell, meta))
     open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
     open(os.path.join(OUT, 'models.html'), 'w', encoding='utf-8').write(page_models())
     open(os.path.join(OUT, 'sitemap.html'), 'w', encoding='utf-8').write(page_sitemap())

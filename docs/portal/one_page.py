@@ -6,6 +6,9 @@
 поэтому правило из документа не может разойтись со страницей. Схема —
 docs/portal/one.svg. Живых данных нет: страница объясняет устройство проекта,
 а состояние — в Plane и в отчётах сессий.
+
+Дату сверки и штамп сборки даёт `build.meta()` — здесь они не пишутся руками
+(их источник — строка `PAGES` и время сборки).
 """
 import os
 import re
@@ -37,28 +40,25 @@ MAP_TAIL = """
 | Что | Где смотреть |
 |---|---|
 | Задачи, доски, статусы | Plane, проект «Stratum One» (`SO`) — состояния Бэклог, В работе, Ждёт меня, Готово, Отменено |
-| Сессии агента | DSH, рабочее пространство; имя пространства совпадает с именем в Plane |
-| Темы и пульт | Telegram-группа рабочего пространства, тема — одна сессия |
+| Сессии агента | DSH. По решению §2 имя рабочего пространства совпадает с именем в Plane; приведение имён (DSH ↔ Plane) — ещё не сделано |
+| Темы и пульт | Telegram-группа рабочего пространства, тема — одна сессия; привязка темы к пространству — задача в Plane |
 | Правила синхронизации | страница «Движок» этого раздела и `docs/planedhs.md` §3 |
 | Порядок работ | страница «Дорога» этого раздела |
 | Зачем это всё | страница «Манифест» этого раздела и `docs/manifest.md` |
 | Расхождения «сессия ↔ задача» | пока вручную — фаза 5 «Дороги» и задачи проекта `SO` |
 """
 
-MAP_META = ('<p class=meta>источник: <code>docs/planedhs.md</code> · схема: '
-            '<code>docs/portal/one.svg</code> · сверено 2026-12-10 · дальше: '
-            '<a href="one-engine.html">движок</a>, <a href="one-road.html">дорога</a>, '
-            '<a href="manifest.html">манифест</a></p>')
+MAP_LINKS = ('схема: <code>docs/portal/one.svg</code> · рядом: '
+             '<a href="one-engine.html">движок</a>, <a href="one-road.html">дорога</a>, '
+             '<a href="manifest.html">манифест</a>')
 
-ENGINE_META = ('<p class=meta>источник: <code>docs/planedhs.md</code> §3, §9, §10 · '
-               'сверено 2026-12-10 · рядом: <a href="one.html">карта</a>, '
-               '<a href="one-road.html">дорога</a> · состояние сторон проверяется '
-               'живыми вызовами и записывается в отчётах сессий</p>')
+ENGINE_LINKS = ('рядом: <a href="one.html">карта</a>, '
+                '<a href="one-road.html">дорога</a> · состояние сторон проверяется '
+                'живыми вызовами и записывается в отчётах сессий')
 
-ROAD_META = ('<p class=meta>источник: <code>docs/planedhs.md</code> §6–7 · сверено '
-             '2026-12-10 · рядом: <a href="one.html">карта</a>, '
-             '<a href="one-engine.html">движок</a> · задачи фаз — в '
-             f'<a href="{PROJECT}">Plane «Stratum One»</a></p>')
+ROAD_LINKS = ('рядом: <a href="one.html">карта</a>, '
+              '<a href="one-engine.html">движок</a> · задачи фаз — в '
+              f'<a href="{PROJECT}">Plane «Stratum One»</a>')
 
 
 def sections():
@@ -94,19 +94,24 @@ def _block(*numbers, extra=''):
     return toc + '<div class=guide>' + body_html + '</div>'
 
 
-def page_map(shell):
-    body = (MAP_LEAD + _figure() + _block(1, 2, extra=MAP_TAIL) + MAP_META)
+def _meta(meta, links):
+    """Строка источника от `build.meta` + ссылки этого раздела в том же абзаце."""
+    return meta('docs/planedhs.md').replace('</p>', f' · {links}</p>')
+
+
+def page_map(shell, meta):
+    body = MAP_LEAD + _figure() + _block(1, 2, extra=MAP_TAIL) + _meta(meta, MAP_LINKS)
     return shell('Карта Stratum One', 'проект · пространства · где что видно',
                  body, 'one.html')
 
 
-def page_engine(shell):
-    body = ENGINE_LEAD + _block(3, 9, 10) + ENGINE_META
+def page_engine(shell, meta):
+    body = ENGINE_LEAD + _block(3, 9, 10) + _meta(meta, ENGINE_LINKS)
     return shell('Движок Stratum One', 'правила · три стороны · одно состояние',
                  body, 'one-engine.html')
 
 
-def page_road(shell):
-    body = ROAD_LEAD + _block(6, 7) + ROAD_META
+def page_road(shell, meta):
+    body = ROAD_LEAD + _block(6, 7) + _meta(meta, ROAD_LINKS)
     return shell('Дорога Stratum One', 'фазы 0–6 · что решено, что ждёт',
                  body, 'one-road.html')
