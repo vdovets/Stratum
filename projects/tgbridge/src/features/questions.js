@@ -12,6 +12,9 @@
  */
 const { tg } = require('../lib/telegram');
 const bindingModel = require('./bindings');
+const { clip } = require('../lib/text');
+const { readJson } = require('../lib/http-json');
+const topicNotice = require('./topic-notice');
 
 /** Сколько ждём ответа, прежде чем сказать агенту «не дождались». Час. */
 const MAX_WAIT_MS = 60 * 60 * 1000;
@@ -27,10 +30,6 @@ function topicKey(chatId, threadId) {
   return `${Number(chatId)}:${Number(threadId) || 0}`;
 }
 
-function clip(text, limit) {
-  const value = String(text === undefined || text === null ? '' : text);
-  return value.length > limit ? value.slice(0, limit - 1) + '…' : value;
-}
 
 function optionsOf(question) {
   return question && Array.isArray(question.options) ? question.options.filter((o) => o && typeof o === 'object') : [];
@@ -146,6 +145,14 @@ async function showStep(question) {
   }
   const sent = await tg('sendMessage', payload);
   question.msgId = sent.ok && sent.result ? sent.result.message_id : null;
+  if (question.msgId && !question.notified) {
+    question.notified = true;
+    topicNotice.postCardNotice({
+      chatId: question.chatId, threadId: question.threadId,
+      text: `🔔 Вопрос ждёт ответа в теме «${question.title || '#' + question.threadId}».`,
+      messageId: question.msgId,
+    }).catch((e) => console.error('question notice:', e.message));
+  }
 }
 
 function record(question, item) {
@@ -216,6 +223,8 @@ function startQuestion(payload, binding) {
     index: 0,
     selected: new Set(),
     msgId: null,
+    notified: false,
+    title: binding.title,
     lastText: '',
     finished: false,
     resolve,
@@ -235,21 +244,6 @@ function bindingBySession(sessionId) {
   return bindingModel.list().find((entry) => entry.sessionId === sessionId && entry.status === 'active') || null;
 }
 
-function readJson(req, limit = MAX_BODY_BYTES) {
-  return new Promise((resolve, reject) => {
-    let body = '';
-    let size = 0;
-    req.on('data', (chunk) => {
-      size += chunk.length;
-      if (size > limit) { reject(new Error('body too large')); req.destroy(); return; }
-      body += chunk;
-    });
-    req.on('end', () => {
-      try { resolve(body ? JSON.parse(body) : {}); } catch (error) { reject(error); }
-    });
-    req.on('error', reject);
-  });
-}
 
 function reply(res, status, body) {
   if (res.writableEnded) return;
@@ -264,7 +258,7 @@ function reply(res, status, body) {
 async function handleQuestionRequest(req, res) {
   let payload;
   try {
-    payload = await readJson(req);
+    payload = await readJson(req, MAX_BODY_BYTES);
   } catch (error) {
     return reply(res, 400, { error: error.message || 'bad json' });
   }

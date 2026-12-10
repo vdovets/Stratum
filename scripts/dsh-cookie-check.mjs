@@ -25,9 +25,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
-// Обмен launch-токена на cookie — общий код бота, а не своя копия протокола.
+// Обмен launch-токена на cookie и конверт unary — общий код бота, а не своя копия протокола.
 const require = createRequire(import.meta.url);
-const { authenticate } = require('../projects/tgbridge/src/dsh/api.js');
+const { authenticate, unary, sessionItems } = require('../projects/tgbridge/src/dsh/api.js');
 const DEFAULT_BASE = process.env.DSH_WEB_URL || 'https://agents.offlinenet.io';
 const COOKIE_FILE = '/workspace/.tmp/dsh-cookie';
 const TOKEN_FILE = process.env.DSH_WEB_TOKEN_FILE || '';
@@ -87,27 +87,16 @@ async function save(opts) {
 
 /**
  * Проверить сохранённое cookie одним unary-вызовом API.
+ * Конверт `session/list` собирает `unary` из `api.js` (один на весь репозиторий):
+ * `call()` моста бросает на не-2xx и прячет номер, а здесь статус — сам ответ.
  * @param {{base:string, cookie:string, timeoutMs:number}} input
  * @returns {Promise<{status:number, ok:boolean, sessions?:number, body?:string}>}
  */
 export async function verifyCookie({ base, cookie, timeoutMs }) {
-  const url = `${base.replace(/\/+$/, '')}/api/session/list`;
-  const body = JSON.stringify({ type: 'client-request', rpcId: 'cookie-check-1', method: 'session/list', payload: { args: { _request: {} } } });
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie },
-    body,
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  const text = await res.text();
-  if (res.status !== 200) return { status: res.status, ok: false, body: text.slice(0, 120) };
-  let sessions;
-  try {
-    const parsed = JSON.parse(text);
-    const items = parsed?.result?.value?.items || parsed?.result?.items || [];
-    sessions = Array.isArray(items) ? items.length : undefined;
-  } catch { sessions = undefined; }
-  return { status: 200, ok: true, sessions };
+  const res = await unary({ baseUrl: base, cookie, endpoint: 'session/list', args: { _request: {} }, timeoutMs });
+  if (res.status !== 200) return { status: res.status, ok: false, body: String(res.text || '').slice(0, 120) };
+  // Старый хост отдавал items прямо в result, без value — считаем оба вида.
+  return { status: 200, ok: true, sessions: sessionItems(res.value || res.result).length };
 }
 
 async function verify(opts) {

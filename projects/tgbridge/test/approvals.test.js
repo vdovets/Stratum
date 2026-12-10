@@ -29,7 +29,9 @@ function bind(chatId, threadId, sessionId) {
   bindings.set(`${chatId}:${threadId}`, { chatId, threadId, sessionId, status: 'active' });
 }
 
-const sent = () => calls.filter((c) => c.method === 'sendMessage').map((c) => c.body);
+// Карточки — сообщения в тему; строка в General идёт без message_thread_id.
+const sent = () => calls.filter((c) => c.method === 'sendMessage' && c.body && c.body.message_thread_id).map((c) => c.body);
+const notices = () => calls.filter((c) => c.method === 'sendMessage' && c.body && !c.body.message_thread_id).map((c) => c.body);
 const edits = () => calls.filter((c) => c.method === 'editMessageText').map((c) => c.body);
 
 /** id подтверждения из клавиатуры карточки. */

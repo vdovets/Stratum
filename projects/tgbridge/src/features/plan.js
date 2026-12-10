@@ -15,10 +15,13 @@
 
 'use strict';
 
+const { oneLine } = require('../lib/text');
 const STATUS_MARK = { completed: '✅', in_progress: '▶️', pending: '⬜' };
 const PHASE_TEXT = { active: 'в работе', paused: 'на паузе', blocked: 'заблокирована', complete: 'достигнута' };
-// Сколько пунктов плана показывать целиком: остальное — счётчиком.
+// Сколько пунктов показывать в авто-посте: остальное — счётчиком.
 const LIST_LIMIT = 20;
+// Сколько в /plan: сам ответ человеку, длинный список режется на сообщения `send`.
+const PLAN_LIST_LIMIT = 50;
 
 /** Русское склонение после числа: 1 пункт, 2–4 пункта, 5+ пунктов. */
 function plural(n, one, few, many) {
@@ -37,8 +40,7 @@ function statusMark(status) {
 
 /** Однострочный текст для темы: пробелы схлопнуты, длинное обрезано. */
 function shortText(text, max = 90) {
-  const clean = String(text || '').replace(/\s+/g, ' ').trim();
-  return clean.length > max ? clean.slice(0, max - 1) + '…' : clean;
+  return oneLine(text, max);
 }
 
 /** Сколько пунктов в каждом статусе. */
@@ -148,7 +150,7 @@ function goalLine(change) {
 function planCommandText(snapshot = {}) {
   const { todos, plan, goal, model } = snapshot;
   const lines = ['📋 План сессии'];
-  const list = todoListLines(todos);
+  const list = todoListLines(todos, PLAN_LIST_LIMIT);
   if (list.length) {
     const counts = todoCounts(todos);
     lines.push(`Пунктов: ${counts.total}, сделано ${counts.completed}, осталось ${counts.total - counts.completed}.`, '');

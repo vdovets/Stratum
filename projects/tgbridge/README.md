@@ -19,6 +19,8 @@
 | `src/lib/areas.js` | рабочие области и имена тем |
 | `src/lib/mirror.js` | защита от эха «веб → Telegram» |
 | `src/lib/media.js` | фото в inbox, голос → текст (whisper) |
+| `src/lib/flags.js` | флаги `/open` и `/rebind`: тире и неразрывный пробел, неизвестный флаг |
+| `src/lib/http-json.js` | JSON-тело в приёмниках `:8098`: лимит и отказ |
 | `src/dsh/api.js` | низкоуровневый клиент API dsh web |
 | `src/dsh/client.js` | токен, cookie, адрес, готовый клиент |
 | `src/dsh/transport-api.js` | ход через API (основной) |
@@ -28,7 +30,9 @@
 | `src/features/sessions.js` | список сессий, архив, непривязанные, авто-темы |
 | `src/features/watchers.js` | слушатели привязанных сессий: цели, backoff, догон, зеркало ответов из веба, строки плана/модели/цели |
 | `src/features/plan.js` | план, модель и цель сессии: тексты `/plan` и авто-строки в тему |
+| `src/features/plan-source.js` | снимок проекций для `/plan`: `session/projections`, иначе `session/list` |
 | `src/features/notifications.js` | шина уведомлений А+Б: события журнала и `POST /notify` в тему с дедупом |
+| `src/features/topic-notice.js` | строка в General о карточке, которая ждёт ответа в другой теме |
 | `src/features/reminders.js` | напоминания |
 | `src/features/ops.js` | сервер, логи, сертификаты, Portainer, бэкап |
 | `src/features/approvals.js` | подтверждения в Telegram, тема «Алерты», HTTP-приёмник |

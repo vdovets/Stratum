@@ -109,7 +109,7 @@ require.cache[clientPath] = {
   id: clientPath, filename: clientPath, loaded: true,
   exports: { getApi: async () => apiImpl, apiBase: () => null },
 };
-const ops = require('../src/features/ops');
+const planSource = require('../src/features/plan-source');
 
 const TODOS = [
   { content: 'Снять контракт API', status: 'completed' },
@@ -133,7 +133,7 @@ test('/plan: точный снимок проекций (todos, plan, goal, mode
     },
     listSessions: async () => { throw new Error('session/list не должен вызываться'); },
   };
-  const text = await ops.planText('session-a');
+  const text = await planSource.planText('session-a');
   assert.match(text, /✅ 1\. Снять контракт API/);
   assert.match(text, /▶️ 2\. Переписать транспорт/);
   assert.match(text, /переключение ждёт решения/);
@@ -149,13 +149,13 @@ test('/plan: хост без session/projections — запасной путь �
       projections: { values: { plan: { active: true, pending: false }, goal: { goal: { id: 'g', revision: 1, objective: 'Цель из списка', phase: 'active' } } } },
     }] }),
   };
-  const text = await ops.planText('session-b');
+  const text = await planSource.planText('session-b');
   assert.match(text, /Режим плана: включён/);
   assert.match(text, /🎯 Цель: Цель из списка/);
 });
 
 test('/plan без сессии в теме не падает', async () => {
   apiImpl = { call: async () => ({}), listSessions: async () => ({ items: [] }) };
-  const text = await ops.planText('');
+  const text = await planSource.planText('');
   assert.match(text, /нет сессии/);
 });

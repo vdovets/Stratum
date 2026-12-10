@@ -116,37 +116,6 @@ async function goalText(sessionId) {
   return [`🎯 Цель сессии`, g.objective, `состояние: ${g.phase || 'active'}`].join('\n');
 }
 
-/**
- * Снимок проекций сессии для /plan: точный `session/projections`, а если хост
- * такой метод не знает — значения из `session/list` (там есть plan, goal, modelSelection).
- * @param {string} sessionId
- * @returns {Promise<{todos?:Array|null, plan?:object|null, goal?:object|null, model?:object|null}>}
- */
-async function planSnapshot(sessionId) {
-  const api = await getApi();
-  try {
-    const exact = await api.call('session/projections', { request: { sessionId } });
-    const values = (exact && exact.values) || {};
-    return { todos: values.todos || null, plan: values.plan || null, goal: values.goal || null,
-      model: values.modelSelection || null, todosKnown: true };
-  } catch (e) {
-    // Старый хост: `session/projections` нет. В `session/list` нет `todos` (у проекции
-    // `summary: false`), поэтому план здесь — «неизвестен», а не «пуст».
-    console.error('plan: session/projections недоступен, читаю список:', e.message);
-    const list = await api.listSessions();
-    const s = (list.items || []).find((x) => x.sessionId === sessionId);
-    const v = (s && s.projections && s.projections.values) || {};
-    return { todos: null, plan: v.plan || null, goal: v.goal || null,
-      model: v.modelSelection || null, todosKnown: false };
-  }
-}
-
-async function planText(sessionId) {
-  if (!sessionId) return 'В этой теме ещё нет сессии. /plan показывает план привязанной сессии.';
-  const snapshot = await planSnapshot(sessionId);
-  return plan.planCommandText(snapshot);
-}
-
 async function modelText(sessionId) {
   const api = await getApi();
   const cat = await api.modelCatalog();
@@ -155,7 +124,8 @@ async function modelText(sessionId) {
   const sel = s && s.projections && s.projections.values && s.projections.values.modelSelection;
   const cur = sel && (sel.next || sel.lastUsed);
   const def = cat.default || {};
-  const lines = [`🧠 Модель: ${cur ? cur.provider + '/' + cur.model : `по умолчанию (${def.provider}/${def.model})`}`];
+  const head = plan.modelLine(sel) || `🧠 Модель: по умолчанию (${def.provider}/${def.model})`;
+  const lines = [head];
   for (const g of cat.groups || []) {
     lines.push('', `${g.name}: ` + g.models.map((m) => m.id).join(', '));
   }
@@ -330,4 +300,4 @@ async function updateStack(name) {
   return `📦 Стек ${name} обновлён (образ перечитан).`;
 }
 
-module.exports = { uptimeText, opsRun, statusText, serverText, usageText, goalText, planText, planSnapshot, modelText, setModelText, pluginsText, repoText, logsText, certsText, searchesText, alertsText, agentState, exportSession, restartContainer, updateStack };
+module.exports = { uptimeText, opsRun, statusText, serverText, usageText, goalText, modelText, setModelText, pluginsText, repoText, logsText, certsText, searchesText, alertsText, agentState, exportSession, restartContainer, updateStack };

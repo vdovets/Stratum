@@ -10,6 +10,7 @@ const path = require('path');
 const { getApi } = require('./dsh/client');
 const { send, sendWith, tg, sendFile, openFile } = require('./lib/telegram');
 const { messageText } = require('./lib/text');
+const { parseFlags, KNOWN_FLAGS } = require('./lib/flags');
 const { skipMirror } = require('./lib/mirror');
 const { topicName } = require('./lib/areas');
 const { sessionsKeyboard } = require('./lib/deeplink');
@@ -25,9 +26,10 @@ const { bindBackupTopic, clearBackupTopic } = require('./features/backup');
 const watchers = require('./features/watchers');
 const { reconcileOnce, summaryText } = require('./features/reconcile');
 const { addReminder, listReminders } = require('./features/reminders');
-const { statusText, serverText, usageText, modelText, setModelText, goalText, planText, logsText,
+const { statusText, serverText, usageText, modelText, setModelText, goalText, logsText,
   alertsText, certsText, agentState, exportSession, restartContainer, updateStack, searchesText,
   pluginsText, repoText, opsRun } = require('./features/ops');
+const { planText } = require('./features/plan-source');
 const tasks = require('./tasks');
 const queue = require('./features/queue');
 const metrics = require('./features/metrics');
@@ -477,9 +479,12 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
   }
   if (cmd === '/open' || cmd === '/rebind') {
     const raw = (arg || '').trim();
-    const alias = /(^|\s)--alias\b/.test(raw);
-    const forcedMove = /(^|\s)--move\b/.test(raw);
-    const needle = raw.replace(/(^|\s)--(alias|move)\b/g, ' ').trim();
+    const { alias, move: forcedMove, unknown, needle } = parseFlags(raw);
+    if (unknown.length) {
+      // Раньше неизвестный флаг тихо шёл в поиск и бот отвечал «Не нашёл».
+      return send(chatId, threadId,
+        `Флаг ${unknown[0]} не распознан. Есть: ${KNOWN_FLAGS.join(', ')}.`, true);
+    }
     if (!needle) {
       return send(chatId, threadId, cmd === '/rebind'
         ? 'Формат: /rebind <id|название> — перепривязать эту тему к другой сессии.'

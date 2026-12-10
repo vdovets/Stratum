@@ -1,0 +1,39 @@
+diff --git a/src/client/contract/session.ts b/src/client/contract/session.ts
+index ce060ec..e35ea93 100644
+--- a/src/client/contract/session.ts
++++ b/src/client/contract/session.ts
+@@ -157,6 +157,20 @@ export interface ISession {
+    * @returns completion once covered, exhausted, superseded, or failed soft.
+    */
+   loadThrough(seq: SessionSeq): Promise<void>
++  /**
++   * Rebuild this session's opened history source: drop the current event
++   * stream (and any in-flight page) and reopen it from a fresh baseline.
++   * Projections and the independently reconnecting control stream are
++   * untouched, and a session that was never opened stays cold.
++   *
++   * This is the recovery path a feature needs after a terminal history-stream
++   * failure (`snapshot.openState === 'error'`): forcing a new connection
++   * generation does not heal such a stream, because it is no longer a live
++   * subscription. Widening ISession here is the explicit alternative to
++   * feature code reaching into the concrete Session class.
++   * @returns completion once the reopened window is loaded.
++   */
++  resync(): Promise<void>
+   /**
+    * Execute one slash-command line against this session's agent — pure
+    * admission semantics (the host executor durably logs the lifecycle).
+diff --git a/src/client/sessions/session.ts b/src/client/sessions/session.ts
+index 60194de..330564a 100644
+--- a/src/client/sessions/session.ts
++++ b/src/client/sessions/session.ts
+@@ -581,7 +581,8 @@ export class Session implements SessionFace {
+ 
+   /** Rebuild an opened history source after address replacement.
+    *  Invalidates any in-flight open first; projection state belongs to the independently
+-   *  reconnecting control stream and remains untouched. */
++   *  reconnecting control stream and remains untouched.
++   *  @inheritdoc */
+   async resync(): Promise<void> {
+     if (this.openState === 'cold') return // never opened: no window to rebuild (doOpen flips to 'loading' synchronously, so cold implies no in-flight open)
+     this.openGeneration++
