@@ -33,3 +33,5 @@
 | 2026-12-11 | `/workspace/.worktrees/guards-11` | `docs/guards-11` | удалено | PR #388 merged (стражи блока 2, карточки S-0014…0016) |
 | 2026-12-11 | `/workspace/.worktrees/worktree-gc-11` | `docs/worktree-gc-11` | удалено | PR #387 merged (запись уборки) |
 | 2026-12-11 | `/workspace/.worktrees/identities-1` | `docs/identities-1` | удалено | PR #390 merged (plane@, язык темы, участники) |
+| 2026-12-11 | `/workspace/.worktrees/guards-11b` | `docs/guards-11` | удалено | PR #388 merged (стражи блока 2/3, карточки S-0020…S-0022) |
+| 2026-12-11 | `/workspace/.worktrees/gc-12` | `docs/gc-12` | удалено | PR #391 merged (запись уборки №2) |
