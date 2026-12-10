@@ -67,7 +67,6 @@ BUILD_AT_TOKEN = '__build_at__'
 VERSIONS_PAGE = 'versions.html'
 PAGE_HASH_META = re.compile(r'<meta name=page-hash content="([0-9a-f]{8})">')
 PAGE_HASH_FOOT = re.compile(r'<span id="page-hash">([0-9a-f]{8})</span>')
-BUILD_META = re.compile(r'(<meta name=build-(?:version|commit) content=")[^"]*(")')
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
 ICON_FILES = (
@@ -382,28 +381,29 @@ def shell(title, subtitle, body, active):
 </div></div></body></html>"""
 
 
-def canonical_page(text):
-    """HTML с пустым полем хеша и без времени сборки — вход для расчёта и проверки.
+def canonical_page(text, meta=None):
+    """HTML без собственных метаданных сборки — вход для расчёта и проверки.
 
-    Время сборки меняется при каждом прогоне, поэтому из хеша исключено: иначе
-    хеш менялся бы при каждой сборке — вопреки правилу §13.
+    Из хеша исключены поля хеша, версия, коммит и время сборки: иначе он менялся бы
+    на каждой сборке и каждом коммите, вопреки правилу §13. meta — версия и коммит
+    именно этой страницы (по умолчанию — текущая сборка).
     """
+    meta = meta or BUILD
     text = PAGE_HASH_META.sub(
         '<meta name=page-hash content="' + PAGE_HASH_TOKEN + '">', text)
     text = PAGE_HASH_FOOT.sub(
         '<span id="page-hash">' + PAGE_HASH_TOKEN + '</span>', text)
-    text = BUILD_META.sub(lambda m: m.group(1) + PAGE_HASH_TOKEN + m.group(2), text)
-    text = re.sub(r'((?:<footer>| · )v)[^ ]+( · )[^ ]+( · хеш )',
-                  r'\1' + PAGE_HASH_TOKEN + r'\2' + PAGE_HASH_TOKEN + r'\3', text)
-    text = re.sub(r'(<b>v)[^<]+(</b> · коммит )[^ ]+',
-                  r'\1' + PAGE_HASH_TOKEN + r'\2' + PAGE_HASH_TOKEN, text)
-    return re.sub(r'(собрано )[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} MSK',
-                  r'\1' + BUILD_AT_TOKEN, text)
+    text = text.replace('v' + meta['version'], PAGE_HASH_TOKEN)
+    if re.fullmatch(r'[0-9a-f]{7,40}', meta['commit']):
+        text = re.sub(r'(?<![0-9a-f])' + re.escape(meta['commit']) + r'(?![0-9a-f])',
+                      PAGE_HASH_TOKEN, text)
+    text = re.sub(r'(коммит )[0-9a-f]{7,40}', r'\1' + PAGE_HASH_TOKEN, text)
+    return re.sub(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:MSK|МСК)', BUILD_AT_TOKEN, text)
 
 
-def page_hash(text):
-    """Хеш страницы: sha256 от HTML с пустым полем хеша, 8 символов."""
-    return hashlib.sha256(canonical_page(text).encode('utf-8')).hexdigest()[:8]
+def page_hash(text, meta=None):
+    """Хеш страницы: sha256 от HTML с пустыми метаданными сборки, 8 символов."""
+    return hashlib.sha256(canonical_page(text, meta).encode('utf-8')).hexdigest()[:8]
 
 
 def finalize_page(path):
