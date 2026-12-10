@@ -23,13 +23,13 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Сессия ↔ задача Spiral: CLI старта и итога | `feat/spiral-task-1` | `.worktrees/spiral-task-1` | — | в работе | 2026-12-11 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `.worktrees/agent-icon-1` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `.worktrees/parallel-sessions-3` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `.worktrees/bitrix24-crm-1` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `.worktrees/inbox-2 + .worktrees/mcp-2-docs` | #168, #170 | ждёт ревью | 2026-12-07 |
 | Spiral Stratum 2 — версии страниц, цели задач и модули | `feat/spiral-stratum-2` | `.worktrees/spiral-stratum-2` | #389 | ждёт мержа | 2026-12-11 |
 | Версии всех сайтов в /versions.html | `feat/versions-all-1` | `.worktrees/versions-all-1` | #392 | ждёт мержа | 2026-12-11 |
+| Сессия ↔ задача Spiral: CLI старта и итога | `feat/spiral-task-1` | `.worktrees/spiral-task-1` | #394 | ждёт мержа | 2026-12-11 |
 | Планер: Stratum One 3 — раздел «Stratum One» на портале | `feat/one-portal-1` | `.worktrees/one-portal-1` | #377 — влит squash c7bedf3 | выложено — портал 1.15.0 в проде, 48 страниц (+versions), «Мысли» удалены | 2026-12-10 |
 | Триплекс 10 — хвосты после авто-реконнекта и долг DSH | `feat/triplex-10` | `— (удалено после мержа)` | #374 — влит squash e42f743 | влито и выложено — мост 1.21.1 в проде, артефакт DSH ждёт отправки | 2026-12-10 |
 | Триплекс 9 — тесты и долги после авто-реконнекта | `feat/triplex-9` | `— (удалено после мержа)` | #360 — влит squash f34a1e8 | влито и выложено — 0.1.1 в графе, PWA-прогон записан | 2026-12-10 |
