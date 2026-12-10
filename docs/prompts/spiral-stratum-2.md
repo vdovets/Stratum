@@ -37,9 +37,9 @@
 
 ## Что сделать первым (по порядку)
 
-1. **Мерж #344** (владелец) → `git pull --ff-only` → после «да» на деплой:
-   `bash scripts/deploy-tgbridge.sh --portal-only`; проверить
-   `core.offlinenet.io/agent.html` и `/spiral.html` (200, схема, таблицы).
+1. **Мерж #359** (сайт: infra + документы) → `git pull --ff-only` → портал
+   пересобрать и выложить: `bash scripts/deploy-tgbridge.sh --portal-only`;
+   проверить `core.offlinenet.io/agent.html` и `/spiral.html` (401 без сессии — норма).
    Сайт `spiral.stratum.is` уже живёт (стек `spiral-site`, NPM 22, серт 20) —
    проверить 200 и не пересоздавать.
 2. **Plane:** модули и цикл уже созданы; разложить задачи по модулям и проверить
