@@ -30,3 +30,6 @@
 | 2026-12-11 | `/workspace/.worktrees/one-portal-1` | `feat/one-portal-1` | удалено | PR #377 merged (портал 1.13.0, раздел «Stratum One») |
 | 2026-12-11 | `/workspace/.worktrees/one-portal-deploy-1` | `docs/one-portal-deploy-1` | удалено | PR #385 merged (журнал выкладок 1.13.0) |
 | 2026-12-11 | `/workspace/.worktrees/planedhs-next-2` | `docs/planedhs-next-2` | удалено | PR #386 merged (промпт «Планер: Stratum One 4») |
+| 2026-12-11 | `/workspace/.worktrees/guards-11` | `docs/guards-11` | удалено | PR #388 merged (стражи блока 2, карточки S-0014…0016) |
+| 2026-12-11 | `/workspace/.worktrees/worktree-gc-11` | `docs/worktree-gc-11` | удалено | PR #387 merged (запись уборки) |
+| 2026-12-11 | `/workspace/.worktrees/identities-1` | `docs/identities-1` | удалено | PR #390 merged (plane@, язык темы, участники) |
