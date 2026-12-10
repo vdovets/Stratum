@@ -102,14 +102,15 @@ def check_render(errors):
 
 
 def check_page_hash(errors):
-    """Хеш зависит от содержимого, но не от времени сборки."""
+    """Хеш зависит от содержимого, но не от версии, коммита и времени сборки."""
     a = ('<footer>v1.14.0 · abc1234 · хеш <span id="page-hash">deadbeef</span>'
-         ' · собрано 2026-12-11 01:00 MSK</footer>')
-    b = a.replace('2026-12-11 01:00', '2026-12-12 23:59')
+         ' · собрано 2026-12-11 01:00 MSK</footer><p>тело</p>')
+    b = (a.replace('2026-12-11 01:00', '2026-12-12 23:59')
+         .replace('v1.14.0', 'v1.15.0').replace('abc1234', 'def5678'))
     if build.page_hash(a) != build.page_hash(b):
-        errors.append('page-hash: время сборки попало в хеш страницы')
-    if build.page_hash(a) == build.page_hash(a.replace('v1.14.0', 'v1.14.1')):
-        errors.append('page-hash: версия страницы не влияет на хеш')
+        errors.append('page-hash: версия, коммит или время сборки попали в хеш')
+    if build.page_hash(a) == build.page_hash(a.replace('<p>тело</p>', '<p>другое</p>')):
+        errors.append('page-hash: правка содержимого не меняет хеш')
 
 
 def main(out=None):
@@ -193,10 +194,17 @@ def main(out=None):
     # <meta> и в подвале, он пересчитывается из содержимого; /versions.html
     # перечисляет все страницы PAGES с той же версией, коммитом и хешем.
     page_hashes = {}
+    page_builds = {}
     for name in sorted(built):
         text = open(os.path.join(out, name), encoding='utf-8').read()
-        metas = re.findall(r'<meta name=page-hash content="([0-9a-f]{8})">', text)
-        foots = re.findall(r'<span id="page-hash">([0-9a-f]{8})</span>', text)
+        version = re.search(r'<meta name=build-version content="([^\"]+)">', text)
+        commit = re.search(r'<meta name=build-commit content="([^\"]+)">', text)
+        if not version or not commit:
+            errors.append(f'{name}: нет meta версии/коммита сборки')
+        else:
+            page_builds[name] = (version.group(1), commit.group(1))
+        metas = build.PAGE_HASH_META.findall(text)
+        foots = build.PAGE_HASH_FOOT.findall(text)
         if len(metas) != 1 or len(foots) != 1:
             errors.append(f'{name}: нет одного хеша в meta и подвале')
             continue
@@ -212,6 +220,12 @@ def main(out=None):
         errors.append('нет versions.html — индекса версий страниц')
     else:
         text = open(versions_html, encoding='utf-8').read()
+        rows = re.findall(r'<tr><td><a href="([^"]+)">', text)
+        for href in rows:
+            if href not in pages:
+                errors.append(f'versions.html: лишняя строка — {href}')
+        if len(rows) != len(pages):
+            errors.append(f'versions.html: строк {len(rows)}, а страниц PAGES {len(pages)}')
         for href, title, _group, _source, _checked in build.PAGES:
             row = re.search(
                 rf'<tr><td><a href="{re.escape(href)}">.*?</tr>', text)
@@ -222,9 +236,9 @@ def main(out=None):
             if len(cells) != 5:
                 errors.append(f'versions.html: у {href} не пять колонок')
                 continue
-            if f'v{build.VERSION}' not in cells[1]:
+            if page_builds.get(href, ('', ''))[0] not in cells[1]:
                 errors.append(f'versions.html: у {href} не версия сборки')
-            if build.BUILD['commit'] not in cells[2]:
+            if page_builds.get(href, ('', ''))[1] not in cells[2]:
                 errors.append(f'versions.html: у {href} не коммит сборки')
             if page_hashes.get(href) and page_hashes[href] not in cells[3]:
                 errors.append(f'versions.html: у {href} хеш не совпадает со страницей')

@@ -59,13 +59,15 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 VERSION = '1.14.0'
 
-# Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поле хеша
-# пустое. Так значение не зависит от самого себя, а проверка повторяет тот же
-# расчёт. Версии блоков намеренно нет.
+# Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
+# пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
+# от содержимого, а проверка повторяет тот же расчёт. Версий блоков намеренно нет.
 PAGE_HASH_TOKEN = '__page_hash__'
+BUILD_AT_TOKEN = '__build_at__'
 VERSIONS_PAGE = 'versions.html'
-PAGE_HASH_META = re.compile(r'(<meta name=page-hash content=")[0-9a-f]{8}(")')
-PAGE_HASH_FOOT = re.compile(r'(<span id="page-hash">)[0-9a-f]{8}(</span>)')
+PAGE_HASH_META = re.compile(r'<meta name=page-hash content="([0-9a-f]{8})">')
+PAGE_HASH_FOOT = re.compile(r'<span id="page-hash">([0-9a-f]{8})</span>')
+BUILD_META = re.compile(r'(<meta name=build-(?:version|commit) content=")[^"]*(")')
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
 ICON_FILES = (
@@ -386,10 +388,17 @@ def canonical_page(text):
     Время сборки меняется при каждом прогоне, поэтому из хеша исключено: иначе
     хеш менялся бы при каждой сборке — вопреки правилу §13.
     """
-    text = PAGE_HASH_META.sub(lambda m: m.group(1) + PAGE_HASH_TOKEN + m.group(2), text)
-    text = PAGE_HASH_FOOT.sub(lambda m: m.group(1) + PAGE_HASH_TOKEN + m.group(2), text)
+    text = PAGE_HASH_META.sub(
+        '<meta name=page-hash content="' + PAGE_HASH_TOKEN + '">', text)
+    text = PAGE_HASH_FOOT.sub(
+        '<span id="page-hash">' + PAGE_HASH_TOKEN + '</span>', text)
+    text = BUILD_META.sub(lambda m: m.group(1) + PAGE_HASH_TOKEN + m.group(2), text)
+    text = re.sub(r'((?:<footer>| · )v)[^ ]+( · )[^ ]+( · хеш )',
+                  r'\1' + PAGE_HASH_TOKEN + r'\2' + PAGE_HASH_TOKEN + r'\3', text)
+    text = re.sub(r'(<b>v)[^<]+(</b> · коммит )[^ ]+',
+                  r'\1' + PAGE_HASH_TOKEN + r'\2' + PAGE_HASH_TOKEN, text)
     return re.sub(r'(собрано )[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} MSK',
-                  r'\1' + PAGE_HASH_TOKEN, text)
+                  r'\1' + BUILD_AT_TOKEN, text)
 
 
 def page_hash(text):
@@ -397,20 +406,24 @@ def page_hash(text):
     return hashlib.sha256(canonical_page(text).encode('utf-8')).hexdigest()[:8]
 
 
+def finalize_page(path):
+    """Подставить хеш в мета и подвал одной страницы; вернуть хеш."""
+    name = os.path.basename(path)
+    with open(path, encoding='utf-8') as fh:
+        text = fh.read()
+    if PAGE_HASH_TOKEN not in text:
+        raise SystemExit(f'{name}: нет поля page-hash — страница собрана без shell')
+    digest = page_hash(text)
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(text.replace(PAGE_HASH_TOKEN, digest))
+    return digest
+
+
 def finalize_pages(out):
-    """Подставить хеш в мета и подвал каждой собранной страницы."""
-    hashes = {}
-    for name in sorted(f for f in os.listdir(out) if f.endswith('.html')):
-        path = os.path.join(out, name)
-        with open(path, encoding='utf-8') as fh:
-            text = fh.read()
-        if PAGE_HASH_TOKEN not in text:
-            raise SystemExit(f'{name}: нет поля page-hash — страница собрана без shell')
-        digest = page_hash(text)
-        hashes[name] = digest
-        with open(path, 'w', encoding='utf-8') as fh:
-            fh.write(text.replace(PAGE_HASH_TOKEN, digest))
-    return hashes
+    """Подставить хеш во все страницы, кроме индекса версий (он пишется после)."""
+    return {name: finalize_page(os.path.join(out, name))
+            for name in sorted(f for f in os.listdir(out) if f.endswith('.html'))
+            if name != VERSIONS_PAGE}
 
 
 def page_versions(hashes):
@@ -1539,9 +1552,8 @@ def main():
     # Хеш ставится последним: после него страницу уже никто не правит, иначе он врёт.
     hashes = finalize_pages(OUT)
     versions = page_versions(hashes)
-    versions_hash = page_hash(versions)
-    open(os.path.join(OUT, VERSIONS_PAGE), 'w', encoding='utf-8').write(
-        versions.replace(PAGE_HASH_TOKEN, versions_hash))
+    open(os.path.join(OUT, VERSIONS_PAGE), 'w', encoding='utf-8').write(versions)
+    finalize_page(os.path.join(OUT, VERSIONS_PAGE))
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
           f'{len(tables.get("domains", []))} domains, {len(tables.get("stacks", []))} stacks, '
           f'{len(PAGES)} pages, v{BUILD["version"]} {BUILD["commit"]}, '
