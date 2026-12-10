@@ -56,7 +56,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.11.0'
+VERSION = '1.12.0'
 
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
@@ -143,6 +143,8 @@ PAGES = [
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
     ('crypto.html', 'крипто', 'Проект', 'docs/portal/crypto.md', '2026-12-06'),
     ('journal.html', 'журнал', 'Проект', 'docs/portal/journal.md', '2026-12-06'),
+    ('manifest.html', 'манифест', 'Манифест', 'docs/manifest.md', '2026-12-09'),
+    ('mysli.html', 'мысли', 'Мысли', 'docs/mysli.md', '2026-12-09'),
 ]
 
 CSS = """
@@ -673,6 +675,22 @@ def page_mcp():
     return page_md(MCP_DOC, 'Мост Stratum', 'MCP · данные проекта для Perplexity и агента', 'mcp.html',
                    'Как внешние ИИ-клиенты читают журнал сигналов и снимок рынка: адрес, два инструмента,'
                    ' быстрые коды, границы и проверка.')
+
+
+MANIFEST_DOC = os.path.join(REPO, "docs", "manifest.md")
+MYSLI_DOC = os.path.join(REPO, "docs", "mysli.md")
+
+
+def page_manifest():
+    return page_md(MANIFEST_DOC, "Манифест", "зачем · человек нового типа · принципы", "manifest.html",
+                   "Манифест Stratum One: зачем мы это строим, каким видим человека и какие "
+                   "правила нельзя нарушать ради удобства. Источник — <code>docs/manifest.md</code>.")
+
+
+def page_mysli():
+    return page_md(MYSLI_DOC, "Мысли", "владелец · человек в эпоху агентов", "mysli.html",
+                   "Раздел владельца: заметки о месте человека во времена ИИ-агентов. "
+                   "Источник — <code>docs/mysli.md</code>, записи добавляются со временем.")
 
 
 def page_journal():
@@ -1420,6 +1438,8 @@ def main():
     open(os.path.join(OUT, 'crypto.html'), 'w', encoding='utf-8').write(page_crypto())
     open(os.path.join(OUT, 'mcp.html'), 'w', encoding='utf-8').write(page_mcp())
     open(os.path.join(OUT, 'journal.html'), 'w', encoding='utf-8').write(page_journal())
+    open(os.path.join(OUT, 'manifest.html'), 'w', encoding='utf-8').write(page_manifest())
+    open(os.path.join(OUT, 'mysli.html'), 'w', encoding='utf-8').write(page_mysli())
     open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
     open(os.path.join(OUT, 'models.html'), 'w', encoding='utf-8').write(page_models())
     open(os.path.join(OUT, 'sitemap.html'), 'w', encoding='utf-8').write(page_sitemap())
