@@ -1,4 +1,6 @@
-<svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,Consolas,monospace">
+<svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Схема Stratum One: человек входит через веб, Telegram и телефон; одно пространство фактов — сессии DSH, задачи Plane и темы Telegram; снаружи видны портал, журнал, алерты и отчёты; ниже — правила движка, дорога фаз и манифест"
+     font-family="ui-monospace,Consolas,monospace">
   <defs><marker id="one-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
     <path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/></marker></defs>
   <style>
