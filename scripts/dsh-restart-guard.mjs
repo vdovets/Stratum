@@ -38,6 +38,16 @@ const PORTAINER_RESTART = 'https://infra.offlinenet.io/api/endpoints/3/docker/co
 export function checkRestart(input) {
   const reasons = []
   const warnings = []
+  // Пропущенная проверка — не «чисто»: без cookie или без /health мы не знаем,
+  // что в контуре идут ходы. Инцидент 10.12 показал цену такого «зелёного».
+  if (input.healthUnknown) {
+    if (input.allowBlind) warnings.push('мост недоступен: active/queued не проверены (--allow-blind)')
+    else reasons.push('мост недоступен: active/queued не проверены (нужен --allow-blind, если это осознанно)')
+  }
+  if (input.sessionsUnknown) {
+    if (input.allowBlind) warnings.push('сессии не проверены: нет cookie или API ответил не 200 (--allow-blind)')
+    else reasons.push('сессии не проверены: нет cookie или API ответил не 200 (нужен --allow-blind, если это осознанно)')
+  }
   if (input.active > 0) reasons.push(`мост: active ${input.active} — идёт чужой ход`)
   if (input.queued > 0) reasons.push(`мост: queued ${input.queued} — есть очередь`)
   if (input.runningOthers.length > 0) reasons.push(`идут ходы в других сессиях: ${input.runningOthers.join(', ')}`)
@@ -93,13 +103,22 @@ function restartContainer() {
 async function main(argv) {
   const apply = argv.includes('--apply')
   const allowOwnSession = argv.includes('--own-session')
+  const allowBlind = argv.includes('--allow-blind')
   const selfId = process.env.DSH_SESSION_ID
   const health = await readHealth()
   const sessions = await readSessions()
   const { runningOthers, runningOwn } = splitRunning(sessions.items, selfId)
-  const verdict = checkRestart({ ...health, runningOthers, runningOwn, allowOwnSession })
+  const verdict = checkRestart({
+    ...health,
+    healthUnknown: health.unavailable === true,
+    sessionsUnknown: sessions.skipped !== undefined,
+    runningOthers,
+    runningOwn,
+    allowOwnSession,
+    allowBlind,
+  })
 
-  console.log(`мост: active ${health.active ?? 0}, queued ${health.queued ?? 0}${health.unavailable ? ' (недоступен — считаю 0)' : ''}`)
+  console.log(`мост: active ${health.active ?? 0}, queued ${health.queued ?? 0}${health.unavailable ? ' (недоступен — проверка НЕ выполнена)' : ''}`)
   console.log(`сессии с ходом: ${sessions.items.filter(item => item?.running === true).length}${sessions.skipped ? ` (проверка пропущена: ${sessions.skipped})` : ''}`)
   for (const reason of verdict.reasons) console.log(`ОТКАЗ: ${reason}`)
   for (const warning of verdict.warnings) console.log(`ВНИМАНИЕ: ${warning}`)

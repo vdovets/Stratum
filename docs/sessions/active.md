@@ -27,7 +27,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `.worktrees/parallel-sessions-3` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `.worktrees/bitrix24-crm-1` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `.worktrees/inbox-2 + .worktrees/mcp-2-docs` | #168, #170 | ждёт ревью | 2026-12-07 |
-| Триплекс 9 — тесты и долги после авто-реконнекта | `feat/triplex-9` | `.worktrees/triplex-9` | #360 — влит squash f34a1e8 | влито и выложено — 0.1.1 в графе, PWA-прогон записан | 2026-12-10 |
+| Триплекс 9 — тесты и долги после авто-реконнекта | `feat/triplex-9` | `— (удалено после мержа)` | #360 — влит squash f34a1e8 | влито и выложено — 0.1.1 в графе, PWA-прогон записан | 2026-12-10 |
 | Spiral Stratum: стражи, Plane-пульт и страница агента | `docs/spiral-1` | `.worktrees/spiral-1` | #344 | ждёт мержа | 2026-12-09 |
 | tgbridge — группы по проектам (задание 4) | `feat/tgbridge-groups-1` | `.agents/worktrees/tgbridge-groups-1` | #307 (groups), #309 (tools) — влиты squash 2026-12-09 | влито и выложено (1.20.0) | 2026-12-09 |
 | Триплекс 8 — авто-реконнект веб/PWA после рестарта dsh | `feat/tgbridge-reconnect-8` | `.worktrees/triplex-8` | #343 — влит squash 3dee3f4 | влито и выложено — плагин в профиле, живой прогон записан | 2026-12-09 |
