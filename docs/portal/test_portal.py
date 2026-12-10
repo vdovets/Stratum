@@ -101,6 +101,17 @@ def check_render(errors):
                 errors.append(f'{name}: в теге два атрибута class — {tag}')
 
 
+def check_page_hash(errors):
+    """Хеш зависит от содержимого, но не от времени сборки."""
+    a = ('<footer>v1.14.0 · abc1234 · хеш <span id="page-hash">deadbeef</span>'
+         ' · собрано 2026-12-11 01:00 MSK</footer>')
+    b = a.replace('2026-12-11 01:00', '2026-12-12 23:59')
+    if build.page_hash(a) != build.page_hash(b):
+        errors.append('page-hash: время сборки попало в хеш страницы')
+    if build.page_hash(a) == build.page_hash(a.replace('v1.14.0', 'v1.14.1')):
+        errors.append('page-hash: версия страницы не влияет на хеш')
+
+
 def main(out=None):
     out = out or build.OUT
     errors = []
@@ -108,12 +119,13 @@ def main(out=None):
 
     # Рендер markdown проверяем до сборки: ошибка тут объясняет все страницы сразу.
     check_render(errors)
+    check_page_hash(errors)
 
     if not os.path.isdir(out):
         return fail(f'нет каталога сборки: {out}')
 
     built = {f for f in os.listdir(out) if f.endswith('.html')}
-    for name in sorted(built - set(pages)):
+    for name in sorted(built - set(pages) - {build.VERSIONS_PAGE}):
         errors.append(f'страница собрана, но её нет в PAGES: {name}')
     for name in sorted(set(pages) - built):
         errors.append(f'страница есть в PAGES, но не собрана: {name}')
@@ -176,6 +188,46 @@ def main(out=None):
             # Иконки и манифест: сборка обязана положить их в html/icons.
             if href.startswith('icons/') and not os.path.exists(os.path.join(out, href)):
                 errors.append(f'{name}: нет файла бренда — {href}')
+
+    # Версии и хеши страниц (docs/spiral-stratum.md §13): у каждой страницы хеш в
+    # <meta> и в подвале, он пересчитывается из содержимого; /versions.html
+    # перечисляет все страницы PAGES с той же версией, коммитом и хешем.
+    page_hashes = {}
+    for name in sorted(built):
+        text = open(os.path.join(out, name), encoding='utf-8').read()
+        metas = re.findall(r'<meta name=page-hash content="([0-9a-f]{8})">', text)
+        foots = re.findall(r'<span id="page-hash">([0-9a-f]{8})</span>', text)
+        if len(metas) != 1 or len(foots) != 1:
+            errors.append(f'{name}: нет одного хеша в meta и подвале')
+            continue
+        if metas[0] != foots[0]:
+            errors.append(f'{name}: хеш в meta и подвале разный')
+        elif build.page_hash(text) != metas[0]:
+            errors.append(f'{name}: хеш не совпадает с содержимым — страницу правили после сборки')
+        else:
+            page_hashes[name] = metas[0]
+
+    versions_html = os.path.join(out, build.VERSIONS_PAGE)
+    if not os.path.exists(versions_html):
+        errors.append('нет versions.html — индекса версий страниц')
+    else:
+        text = open(versions_html, encoding='utf-8').read()
+        for href, title, _group, _source, _checked in build.PAGES:
+            row = re.search(
+                rf'<tr><td><a href="{re.escape(href)}">.*?</tr>', text)
+            if not row:
+                errors.append(f'versions.html: нет строки для {href}')
+                continue
+            cells = re.findall(r'<td[^>]*>(.*?)</td>', row.group(0), re.S)
+            if len(cells) != 5:
+                errors.append(f'versions.html: у {href} не пять колонок')
+                continue
+            if f'v{build.VERSION}' not in cells[1]:
+                errors.append(f'versions.html: у {href} не версия сборки')
+            if build.BUILD['commit'] not in cells[2]:
+                errors.append(f'versions.html: у {href} не коммит сборки')
+            if page_hashes.get(href) and page_hashes[href] not in cells[3]:
+                errors.append(f'versions.html: у {href} хеш не совпадает со страницей')
     # Страница тегов: данные живые, поэтому проверяем источник и порог обновления.
     tags_html = os.path.join(out, 'tags.html')
     if os.path.exists(tags_html):

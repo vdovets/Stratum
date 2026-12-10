@@ -5,7 +5,7 @@
 кабинеты из docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
 Правила разделения сайтов — docs/portal-map.md.
 """
-import os, re, html, json, shutil, subprocess, urllib.request, urllib.error
+import os, re, html, json, shutil, subprocess, urllib.request, urllib.error, hashlib
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 import checks_page
@@ -57,8 +57,15 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.13.0'
+VERSION = '1.14.0'
 
+# Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поле хеша
+# пустое. Так значение не зависит от самого себя, а проверка повторяет тот же
+# расчёт. Версии блоков намеренно нет.
+PAGE_HASH_TOKEN = '__page_hash__'
+VERSIONS_PAGE = 'versions.html'
+PAGE_HASH_META = re.compile(r'(<meta name=page-hash content=")[0-9a-f]{8}(")')
+PAGE_HASH_FOOT = re.compile(r'(<span id="page-hash">)[0-9a-f]{8}(</span>)')
 
 ICONS = os.path.join(REPO, 'infra', 'pwa', 'assets')
 ICON_FILES = (
@@ -355,6 +362,9 @@ def shell(title, subtitle, body, active):
 <meta property=og:description content="{html.escape(subtitle)}">
 <meta property=og:image content="https://stratum.is/icons/og-image.png">
 <meta name=twitter:card content=summary_large_image>
+<meta name=build-version content="{BUILD['version']}">
+<meta name=build-commit content="{BUILD['commit']}">
+<meta name=page-hash content="{PAGE_HASH_TOKEN}">
 </head>
 <body><div class=wrap><div class=shell>
 {nav(active)}
@@ -364,9 +374,68 @@ def shell(title, subtitle, body, active):
 {body}
 <footer>внутренняя панель · доступ по списку · <a href="https://offlinenet.tech">журнал</a>
  · <a href=sitemap.html>карта портала</a>
- · v{BUILD['version']} · {BUILD['commit']} · собрано {BUILD['at']}</footer>
+ · v{BUILD['version']} · {BUILD['commit']} · хеш <span id="page-hash">{PAGE_HASH_TOKEN}</span>
+ · собрано {BUILD['at']} · <a href=versions.html>версии</a></footer>
 </main>
 </div></div></body></html>"""
+
+
+def canonical_page(text):
+    """HTML с пустым полем хеша и без времени сборки — вход для расчёта и проверки.
+
+    Время сборки меняется при каждом прогоне, поэтому из хеша исключено: иначе
+    хеш менялся бы при каждой сборке — вопреки правилу §13.
+    """
+    text = PAGE_HASH_META.sub(lambda m: m.group(1) + PAGE_HASH_TOKEN + m.group(2), text)
+    text = PAGE_HASH_FOOT.sub(lambda m: m.group(1) + PAGE_HASH_TOKEN + m.group(2), text)
+    return re.sub(r'(собрано )[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} MSK',
+                  r'\1' + PAGE_HASH_TOKEN, text)
+
+
+def page_hash(text):
+    """Хеш страницы: sha256 от HTML с пустым полем хеша, 8 символов."""
+    return hashlib.sha256(canonical_page(text).encode('utf-8')).hexdigest()[:8]
+
+
+def finalize_pages(out):
+    """Подставить хеш в мета и подвал каждой собранной страницы."""
+    hashes = {}
+    for name in sorted(f for f in os.listdir(out) if f.endswith('.html')):
+        path = os.path.join(out, name)
+        with open(path, encoding='utf-8') as fh:
+            text = fh.read()
+        if PAGE_HASH_TOKEN not in text:
+            raise SystemExit(f'{name}: нет поля page-hash — страница собрана без shell')
+        digest = page_hash(text)
+        hashes[name] = digest
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write(text.replace(PAGE_HASH_TOKEN, digest))
+    return hashes
+
+
+def page_versions(hashes):
+    """Индекс версий: страница · версия · коммит · хеш · источник."""
+    rows = []
+    for href, title, _group, source, _checked in PAGES:
+        digest = hashes.get(href, '—')
+        rows.append(
+            f'<tr><td><a href="{href}">{html.escape(title)}</a></td>'
+            f'<td class=d>v{BUILD["version"]}</td>'
+            f'<td class=d><code>{BUILD["commit"]}</code></td>'
+            f'<td class=d><code>{digest}</code></td>'
+            f'<td class=d><code>{html.escape(source)}</code></td></tr>')
+    body = f"""<p class=lead>Страница, версия сборки, коммит, хеш HTML и источник.
+Хеш — sha256 от собранной страницы (8 символов): меняется только при изменении
+содержимого, а не при каждой сборке. Список строится из <code>PAGES</code> и
+сверяется тестом сборки; руками не правится.</p>
+<div class=note><b>v{BUILD['version']}</b> · коммит {BUILD['commit']} · собрано {BUILD['at']}
+ · {len(PAGES)} страниц</div>
+<table><thead><tr><th scope="col">страница</th><th scope="col">версия</th>
+<th scope="col">коммит</th><th scope="col">хеш</th><th scope="col">источник</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table>
+<p class=meta>Хеш страницы дополняет номера объектов реестра (<code>docs/recon/</code>),
+а не заменяет их: у объектов свои номера и версии. Версий блоков нет намеренно.</p>"""
+    return shell('Версии', 'страницы · версия · коммит · хеш · источник', body, VERSIONS_PAGE)
 
 
 def plural(n, one, few, many):
@@ -1463,10 +1532,16 @@ def main():
     # Обратная проверка: собранная страница без строки в PAGES не попадёт ни в меню,
     # ни в карту портала. Это дефект сборки, а не косметика.
     stray = sorted(set(f for f in os.listdir(OUT) if f.endswith('.html'))
-                   - {p[0] for p in PAGES})
+                   - {p[0] for p in PAGES} - {VERSIONS_PAGE})
     if stray:
         raise SystemExit('страницы собраны, но их нет в PAGES: ' + ', '.join(stray))
     apply_semantic_tables()
+    # Хеш ставится последним: после него страницу уже никто не правит, иначе он врёт.
+    hashes = finalize_pages(OUT)
+    versions = page_versions(hashes)
+    versions_hash = page_hash(versions)
+    open(os.path.join(OUT, VERSIONS_PAGE), 'w', encoding='utf-8').write(
+        versions.replace(PAGE_HASH_TOKEN, versions_hash))
     print(f'portal built: {sum(len(v) for v in cmds.values())} commands, '
           f'{len(tables.get("domains", []))} domains, {len(tables.get("stacks", []))} stacks, '
           f'{len(PAGES)} pages, v{BUILD["version"]} {BUILD["commit"]}, '
