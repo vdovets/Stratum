@@ -165,6 +165,19 @@ settings → снять галочки.
   пишет `client-hmr: plugins/events closed; client graph changes stop until the page
   reloads`. HMR после этого мёртв до перезагрузки, но работа приложения и сессии не
   страдает.
+- [x] **P2. PWA отдельным прогоном (09.12 → 10.12).** Проведён 10.12: PWA
+  (Chrome-приложение на Windows) открыт до рестарта, контейнер `dsh` перезапущен
+  в 13:23:27 МСК через API Portainer; страницу не перезагружали — после разворота
+  окна чип показал «⟳ связь потеряна, переподключаюсь…» и ушёл в «✓ связь
+  восстановлена» за 1–2 с, переписка вернулась сама. Cookie, сохранённый до
+  рестарта, после него даёт HTTP 200 (170 сессий). Запись, консоль и скриншот —
+  `docs/reconnect.md`.
+- [x] **P3. Пример реального вывода консоли для `reconnect.md` (10.12).** Снят в
+  PWA-прогоне: `[reconnect] forcing a new generation: tab woke after a long sleep`
+  (две) и `retry stuck for 45 s`, плюс шесть `WebSocket connection to
+  wss://…/api/remote.mux failed`. Вставлен в документ, скриншот —
+  `docs/images/reconnect-pwa-console-2026-12-10.png`.
+
 - **P3. `scripts/dsh-cookie-check.mjs`: конверт `session/list` собран руками (10.12).**
   Остаток ревью PR #343: проверка собирает unary-вызов сама, потому что нужен точный
   HTTP-статус `--verify` (библиотечный `authenticate` моста его прячет). Кандидат —
