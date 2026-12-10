@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+/**
+ * @file scripts/dsh-restart-guard.mjs
+ * @role Страж рестарта `dsh`: проверяет, что рестарт никого не убьёт, и только
+ *       потом (с `--apply`) перезапускает контейнер через API Portainer.
+ * @exports checkRestart, restartCommand
+ *
+ * Зачем: 10.12.2026 рестарт из той самой сессии, в которой шла работа, уничтожил
+ * ход агента и обещанное письмо со ссылкой не ушло; соседние сессии тоже могли
+ * потерять ходы. Правило — в AGENTS.md, раздел «Рестарт DSH».
+ *
+ * Проверки:
+ *  1. мост `/health`: `active` и `queued` — не должно быть чужой работы;
+ *  2. `/api/session/list`: сессии с `running: true`. Чужая работа — отказ;
+ *     своя собственная (DSH_SESSION_ID) — только с `--own-session`.
+ *
+ * Ничего не печатает из секретов: только имена, счётчики и идентификаторы сессий.
+ *
+ * Использование:
+ *   node scripts/dsh-restart-guard.mjs            # проверка
+ *   node scripts/dsh-restart-guard.mjs --own-session   # проверка, своя сессия допустима
+ *   node scripts/dsh-restart-guard.mjs --apply [--own-session]
+ */
+import fs from 'node:fs'
+import { execFileSync } from 'node:child_process'
+
+const HEALTH = process.env.TGBRIDGE_HEALTH || 'http://tgbridge:8098/health'
+const SESSION_LIST = `${(process.env.DSH_WEB_URL || 'https://agents.offlinenet.io').replace(/\/+$/, '')}/api/session/list`
+const COOKIE_FILE = process.env.DSH_COOKIE_FILE || '/workspace/.tmp/dsh-cookie'
+const PORTAINER_TOKEN = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token'
+const PORTAINER_RESTART = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/restart'
+
+/**
+ * Решение по собранным фактам: можно ли рестартить.
+ * @param {{active:number, queued:number, runningOthers:string[], runningOwn:boolean, allowOwnSession:boolean}} input
+ * @returns {{ok:boolean, reasons:string[], warnings:string[]}}
+ */
+export function checkRestart(input) {
+  const reasons = []
+  const warnings = []
+  if (input.active > 0) reasons.push(`мост: active ${input.active} — идёт чужой ход`)
+  if (input.queued > 0) reasons.push(`мост: queued ${input.queued} — есть очередь`)
+  if (input.runningOthers.length > 0) reasons.push(`идут ходы в других сессиях: ${input.runningOthers.join(', ')}`)
+  if (input.runningOwn) {
+    if (input.allowOwnSession) warnings.push('рестарт из сессии, в которой идёт работа: текущий ход погибнет')
+    else reasons.push('рестарт из сессии, в которой идёт работа (нужен --own-session, если так и задумано)')
+  }
+  return { ok: reasons.length === 0, reasons, warnings }
+}
+
+/** Сколько сессий с running:true, кроме своей, и есть ли своя. */
+function splitRunning(items, selfId) {
+  const running = items.filter(item => item?.running === true)
+  const others = running.filter(item => item.sessionId !== selfId).map(item => item.sessionId)
+  return { runningOthers: others, runningOwn: running.some(item => item.sessionId === selfId) }
+}
+
+async function readHealth() {
+  try {
+    const res = await fetch(HEALTH, { signal: AbortSignal.timeout(4000) })
+    const body = await res.json()
+    return { active: Number(body.active ?? 0), queued: Number(body.queued ?? 0) }
+  } catch {
+    return { active: 0, queued: 0, unavailable: true }
+  }
+}
+
+async function readSessions() {
+  if (!fs.existsSync(COOKIE_FILE)) return { items: [], skipped: `нет cookie ${COOKIE_FILE}` }
+  const cookie = fs.readFileSync(COOKIE_FILE, 'utf8').trim()
+  const body = JSON.stringify({ type: 'client-request', rpcId: 'restart-guard', method: 'session/list', payload: { args: { _request: {} } } })
+  const res = await fetch(SESSION_LIST, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie },
+    body,
+    signal: AbortSignal.timeout(8000),
+  })
+  const text = await res.text()
+  if (res.status !== 200) return { items: [], skipped: `session/list ответил ${res.status}` }
+  const parsed = JSON.parse(text)
+  const items = parsed?.result?.value?.items || parsed?.result?.items || []
+  return { items }
+}
+
+function restartContainer() {
+  const key = fs.readFileSync(PORTAINER_TOKEN, 'utf8').trim()
+  execFileSync('curl', [
+    '-s', '-o', '/dev/null', '-w', '%{http_code}',
+    '-X', 'POST', '-H', `X-API-Key: ${key}`, PORTAINER_RESTART,
+  ], { encoding: 'utf8' })
+}
+
+async function main(argv) {
+  const apply = argv.includes('--apply')
+  const allowOwnSession = argv.includes('--own-session')
+  const selfId = process.env.DSH_SESSION_ID
+  const health = await readHealth()
+  const sessions = await readSessions()
+  const { runningOthers, runningOwn } = splitRunning(sessions.items, selfId)
+  const verdict = checkRestart({ ...health, runningOthers, runningOwn, allowOwnSession })
+
+  console.log(`мост: active ${health.active ?? 0}, queued ${health.queued ?? 0}${health.unavailable ? ' (недоступен — считаю 0)' : ''}`)
+  console.log(`сессии с ходом: ${sessions.items.filter(item => item?.running === true).length}${sessions.skipped ? ` (проверка пропущена: ${sessions.skipped})` : ''}`)
+  for (const reason of verdict.reasons) console.log(`ОТКАЗ: ${reason}`)
+  for (const warning of verdict.warnings) console.log(`ВНИМАНИЕ: ${warning}`)
+  if (!verdict.ok) {
+    console.log('рестарт не выполняется: дождитесь тишины или делайте его из отдельной сессии/Portainer')
+    return 1
+  }
+  if (!apply) {
+    console.log('проверки пройдены; с --apply контейнер будет перезапущен')
+    return 0
+  }
+  restartContainer()
+  console.log('перезапуск отправлен: дальше новая сессия (или владелец) проверяет вход и граф')
+  return 0
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) process.exitCode = await main(process.argv.slice(2))

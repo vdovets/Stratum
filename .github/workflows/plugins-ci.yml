@@ -44,6 +44,8 @@ jobs:
         run: node --test scripts/secret-shape.test.mjs
       - name: Тесты нагрузочного теста моста (процентили, бюджет клиента, валидаторы тела)
         run: node --test scripts/mcp-loadtest.test.mjs
+      - name: Тесты стража рестарта dsh (чужая работа и своя сессия)
+        run: node --test scripts/dsh-restart-guard.test.mjs
       - name: Тест отката установщика ротации (--remove не ставит таймер обратно)
         run: node --test scripts/install-stratum-token-rotation.test.mjs
 
