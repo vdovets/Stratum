@@ -37,6 +37,10 @@
 ссылка на текущую страницу подсвечена. Меню и карта портала собираются из одного
 списка `PAGES`: страница без строки в нём не попадёт ни в меню, ни в карту,
 а строка без собранного файла роняет сборку.
+Индекс версий — `/versions.html`: версия, коммит, хеш содержимого и источник каждой
+страницы; хеш есть в `<meta name=page-hash>` и в подвале. Индекс и хеши собираются
+автоматически (правило — `docs/spiral-stratum.md` §13). Это служебный индекс,
+в `PAGES` он не входит; ссылка на него — в подвале каждой страницы.
 Руками страницы не правят: источники — `index_body.html`, `projects/tgbridge/src/ui.js`,
 `docs/inventory.md`, `infra.svg`, `docs/portal/guide.md`, `docs/tgbridge-test-plan.md`, `docs/server-test-plan.md`, `docs/security-test-plan.md`
 и `projects/tgbridge/src/`.

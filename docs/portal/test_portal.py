@@ -101,6 +101,42 @@ def check_render(errors):
                 errors.append(f'{name}: в теге два атрибута class — {tag}')
 
 
+def check_page_hash(errors):
+    """Хеш зависит от содержимого, но не от версии, коммита и времени сборки."""
+    a = ('<footer>v1.14.0 · abc1234 · хеш <span id="page-hash">deadbeef</span>'
+         ' · собрано 2026-12-11 01:00 MSK</footer>'
+         '<p class=meta>6 файлов · коммит abc1234 · собрано 2026-12-11 01:00 МСК</p>'
+         '<p>тело</p>')
+    b = (a.replace('2026-12-11 01:00', '2026-12-12 23:59')
+         .replace('v1.14.0', 'v1.15.0').replace('abc1234', 'def5678'))
+    if (build.page_hash(a, {'version': '1.14.0', 'commit': 'abc1234'})
+            != build.page_hash(b, {'version': '1.15.0', 'commit': 'def5678'})):
+        errors.append('page-hash: версия, коммит или время сборки попали в хеш')
+    if build.page_hash(a, {'version': '1.14.0', 'commit': 'abc1234'}) == build.page_hash(
+            a.replace('<p>тело</p>', '<p>другое</p>'),
+            {'version': '1.14.0', 'commit': 'abc1234'}):
+        errors.append('page-hash: правка содержимого не меняет хеш')
+
+
+def check_rebuild(errors):
+    """Повторная сборка в тот же каталог: старый versions.html не роняет финализацию."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        with open(os.path.join(tmp, build.VERSIONS_PAGE), 'w', encoding='utf-8') as fh:
+            fh.write('<html>старый индекс без токена</html>')
+        with open(os.path.join(tmp, 'page.html'), 'w', encoding='utf-8') as fh:
+            fh.write('<meta name=page-hash content="' + build.PAGE_HASH_TOKEN + '">')
+        try:
+            hashes = build.finalize_pages(tmp)
+        except SystemExit as exc:
+            errors.append('повторная сборка падает на старом versions.html: ' + str(exc))
+            return
+        if build.VERSIONS_PAGE in hashes:
+            errors.append('повторная сборка: versions.html не пропущен при финализации')
+        if not hashes.get('page.html'):
+            errors.append('повторная сборка: обычная страница не получила хеш')
+
+
 def main(out=None):
     out = out or build.OUT
     errors = []
@@ -108,12 +144,14 @@ def main(out=None):
 
     # Рендер markdown проверяем до сборки: ошибка тут объясняет все страницы сразу.
     check_render(errors)
+    check_page_hash(errors)
+    check_rebuild(errors)
 
     if not os.path.isdir(out):
         return fail(f'нет каталога сборки: {out}')
 
     built = {f for f in os.listdir(out) if f.endswith('.html')}
-    for name in sorted(built - set(pages)):
+    for name in sorted(built - set(pages) - {build.VERSIONS_PAGE}):
         errors.append(f'страница собрана, но её нет в PAGES: {name}')
     for name in sorted(set(pages) - built):
         errors.append(f'страница есть в PAGES, но не собрана: {name}')
@@ -176,6 +214,71 @@ def main(out=None):
             # Иконки и манифест: сборка обязана положить их в html/icons.
             if href.startswith('icons/') and not os.path.exists(os.path.join(out, href)):
                 errors.append(f'{name}: нет файла бренда — {href}')
+
+    # Версии и хеши страниц (docs/spiral-stratum.md §13): у каждой страницы хеш в
+    # <meta> и в подвале, он пересчитывается из содержимого; /versions.html
+    # перечисляет все страницы PAGES с той же версией, коммитом и хешем.
+    page_hashes = {}
+    page_builds = {}
+    for name in sorted(built):
+        text = open(os.path.join(out, name), encoding='utf-8').read()
+        version = re.search(r'<meta name=build-version content="([^\"]+)">', text)
+        commit = re.search(r'<meta name=build-commit content="([^\"]+)">', text)
+        meta = None
+        if not version or not commit:
+            errors.append(f'{name}: нет meta версии/коммита сборки')
+        else:
+            meta = {'version': version.group(1), 'commit': commit.group(1)}
+            page_builds[name] = (meta['version'], meta['commit'])
+        metas = build.PAGE_HASH_META.findall(text)
+        foots = build.PAGE_HASH_FOOT.findall(text)
+        if len(metas) != 1 or len(foots) != 1:
+            errors.append(f'{name}: нет одного хеша в meta и подвале')
+            continue
+        if metas[0] != foots[0]:
+            errors.append(f'{name}: хеш в meta и подвале разный')
+        elif build.page_hash(text, meta) != metas[0]:
+            errors.append(f'{name}: хеш не совпадает с содержимым — страницу правили после сборки')
+        else:
+            page_hashes[name] = metas[0]
+
+    # Реальная страница с метаданными сборки: смена коммита/времени хеш не меняет.
+    code_html = os.path.join(out, 'code.html')
+    if os.path.exists(code_html):
+        text = open(code_html, encoding='utf-8').read()
+        changed = re.sub(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:MSK|МСК)',
+                         '2020-01-01 00:00 МСК', text)
+        changed = re.sub(r'(коммит )[0-9a-f]{7,40}', r'\1deadbee', changed)
+        if build.page_hash(text) != build.page_hash(changed):
+            errors.append('code.html: хеш зависит от коммита или времени сборки')
+
+    versions_html = os.path.join(out, build.VERSIONS_PAGE)
+    if not os.path.exists(versions_html):
+        errors.append('нет versions.html — индекса версий страниц')
+    else:
+        text = open(versions_html, encoding='utf-8').read()
+        rows = re.findall(r'<tr><td><a href="([^"]+)">', text)
+        for href in rows:
+            if href not in pages:
+                errors.append(f'versions.html: лишняя строка — {href}')
+        if len(rows) != len(pages):
+            errors.append(f'versions.html: строк {len(rows)}, а страниц PAGES {len(pages)}')
+        for href, title, _group, _source, _checked in build.PAGES:
+            row = re.search(
+                rf'<tr><td><a href="{re.escape(href)}">.*?</tr>', text)
+            if not row:
+                errors.append(f'versions.html: нет строки для {href}')
+                continue
+            cells = re.findall(r'<td[^>]*>(.*?)</td>', row.group(0), re.S)
+            if len(cells) != 5:
+                errors.append(f'versions.html: у {href} не пять колонок')
+                continue
+            if page_builds.get(href, ('', ''))[0] not in cells[1]:
+                errors.append(f'versions.html: у {href} не версия сборки')
+            if page_builds.get(href, ('', ''))[1] not in cells[2]:
+                errors.append(f'versions.html: у {href} не коммит сборки')
+            if page_hashes.get(href) and page_hashes[href] not in cells[3]:
+                errors.append(f'versions.html: у {href} хеш не совпадает со страницей')
     # Страница тегов: данные живые, поэтому проверяем источник и порог обновления.
     tags_html = os.path.join(out, 'tags.html')
     if os.path.exists(tags_html):
