@@ -271,6 +271,7 @@ Telegram, 39 страниц портала).
 | DC-58 `spiral/prompt.md` + state.json | ➖ | ✅ | Виток поставлен на 13.12 19:00 (калибровка), пульс — нет; `next.loop` в state |
 | DC-59 `spiral/incidents/` + toolbox.md | ➖ | ✅ | журнал: схема, 4 карточки; toolbox: 11 строк |
 | DC-60 `spiral-stratum.md` | ➖ | ✅ | Plane-пульт: проект SPIRAL, контракт, AI, имена; страница /agent.html |
+| DC-61 `manifest.md` | ➖ | ✅ | манифест: проверка — согласование текста владельцем |
 
 ## Внешние сервисы
 
