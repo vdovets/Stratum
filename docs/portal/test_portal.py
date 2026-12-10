@@ -268,6 +268,8 @@ def main(out=None):
             errors.append(f'versions.html: строк {len(rows)}, а ожидается {expected}'
                           f' ({len(pages)} портал + {len(external)} другие сайты)')
         for row in external:
+            if row['site'] == 'Журнал' and not row['href'].startswith('https://offlinenet.tech/'):
+                errors.append(f'versions.html: у журнала чужой домен — {row["href"]}')
             found = re.search(
                 rf'<tr><td><a href="{re.escape(row["href"])}">.*?</tr>', text)
             if not found:

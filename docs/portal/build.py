@@ -70,7 +70,7 @@ VERSIONS_PAGE = 'versions.html'
 # Сканируются локальные артефакты сборки; на CI журнала может не быть — тогда таблица
 # сайта просто не появляется, ошибки нет.
 SITE_SCAN = (
-    ('Журнал', 'https://offlinen.net.tech/',
+    ('Журнал', 'https://offlinenet.tech/',
      os.path.join(REPO, 'journal', 'dist'), 'journal/dist'),
     ('Сайт Spiral', 'https://spiral.stratum.is/',
      os.path.join(REPO, 'infra', 'spiral-site', 'html'), 'infra/spiral-site/html'),
