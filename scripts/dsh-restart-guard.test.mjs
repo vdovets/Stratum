@@ -36,3 +36,23 @@ test('своя сессия не отменяет запрет из-за чуж�
   const verdict = checkRestart({ active: 1, queued: 0, runningOthers: ['abc'], runningOwn: true, allowOwnSession: true })
   assert.equal(verdict.ok, false, 'флаг про свою сессию не разрешает убить чужой ход')
 })
+
+test('пропущенная проверка — отказ, а не зелёный свет', () => {
+  const blindHealth = checkRestart({ ...base, healthUnknown: true })
+  assert.equal(blindHealth.ok, false, 'без /health не знаем про чужие ходы')
+  assert.match(blindHealth.reasons.join(' '), /--allow-blind/)
+
+  const blindSessions = checkRestart({ ...base, sessionsUnknown: true })
+  assert.equal(blindSessions.ok, false, 'без cookie не знаем про running-сессии')
+})
+
+test('--allow-blind снимает отказ, но оставляет предупреждение', () => {
+  const verdict = checkRestart({ ...base, healthUnknown: true, sessionsUnknown: true, allowBlind: true })
+  assert.equal(verdict.ok, true)
+  assert.equal(verdict.warnings.length, 2)
+})
+
+test('слепая проверка не отменяет известную чужую работу', () => {
+  const verdict = checkRestart({ ...base, healthUnknown: true, allowBlind: true, active: 1 })
+  assert.equal(verdict.ok, false, 'известный ход в мосте важнее слепоты и флага')
+})
