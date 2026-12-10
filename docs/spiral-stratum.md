@@ -151,7 +151,7 @@ feature включён (`page_view: true`), но API создания/списк
 |---|---|---|
 | Проект Plane | `Spiral Stratum` (`SPIRAL`) | ✅ создан, эмодзи 🪐 и обложка заданы |
 | Репозиторий GitHub | `vdovets/spiral_stratum` | ✅ создан владельцем |
-| Сайт | `spiral.stratum.is` | ✅ A → 82.23.177.216; HTTPS и страница ждут NPM и «да» |
+| Сайт | `spiral.stratum.is` | ✅ живёт: стек 19, NPM 22, серт 20, HTTPS 200 |
 | Бот (Spiral) | `bot.spiral.stratum.is` | ⏳ запись `bot.spiral` есть; маршрут и сертификат позже |
 | Основной бот | `bot.stratum.is` | ⏸ зарезервирован под другой проект |
 | Telegram username | `@spiral_stratum` | ✅ занят |
@@ -199,6 +199,8 @@ feature включён (`page_view: true`), но API создания/списк
 5. **Модули и циклы — сделано 09.12:** включены владельцем, созданы 5 модулей
    и цикл «Калибровка 13.12»; осталось разложить задачи по модулям.
 6. **Сайт бота:** страница на `bot.spiral.stratum.is` — после маршрута и сертификата.
+   Идея владельца: бот — мобильный трекер задач и ИИ-компонент, мобильный центр
+   Spiral Stratum; админка — позже.
 
 ## 11. Сайт `spiral.stratum.is`
 
@@ -216,9 +218,10 @@ feature включён (`page_view: true`), но API создания/списк
   `t.me/spiral_stratum_bot`, портал `core.offlinenet.io/spiral.html`;
 - футер: Stratum, год, «сделано агентом».
 
-Инфраструктура (после «да»): отдельный стек `spiral-site` (`nginx:alpine`) со
-статикой в томе; NPM host `spiral.stratum.is` → `spiral-site:80`, Let's Encrypt,
-проверка 200. DNS-запись уже есть. Страница бота — тот же стек на
+Сделано 09.12: стек `spiral-site` (nginx:alpine, id 19), статика в
+`/opt/stacks/spiral-site/html`, NPM host 22 → `spiral-site:80`, серт 20,
+`https://spiral.stratum.is/` → 200. Деплой — `scripts/deploy-spiral-site.sh`
+(идемпотентный: статика, стек, host, серт). Страница бота — тот же стек на
 `bot.spiral.stratum.is` позже.
 
 Границы: только публичные факты; никаких внутренних адресов, токенов и списков

@@ -26,9 +26,9 @@
   «Калибровка 13.12»; страницы API отдаёт 404 — проверить в UI.
 - Имена: GitHub `vdovets/spiral_stratum`; Telegram username `@spiral_stratum`,
   канал `@spiral_stratum_one`, группа `@spiral_stratum_my`, бот
-  `@spiral_stratum_bot`; DNS `spiral.stratum.is` → 82.23.177.216 (HTTPS и страница
-  ещё не сделаны). `bot.spiral.stratum.is` — запись `bot.spiral` добавлена 09.12,
-  ждём распространения; маршрута и сертификата пока нет. `bot.stratum.is`
+  `@spiral_stratum_bot`; DNS `spiral.stratum.is` — сайт живёт (HTTPS 200, стек 19).
+  `bot.spiral.stratum.is` — запись `bot.spiral` добавлена 09.12; маршрута и
+  сертификата пока нет. `bot.stratum.is`
   **зарезервирован** под другой проект — не занимать.
 - Виток стоит в расписании: вс 19:00, первый прогон 13.12, калибровка (чтение+письмо).
 - Долги: Plane AI (цены/лицензия PI), Telegram Premium для
@@ -40,7 +40,8 @@
 1. **Мерж #344** (владелец) → `git pull --ff-only` → после «да» на деплой:
    `bash scripts/deploy-tgbridge.sh --portal-only`; проверить
    `core.offlinenet.io/agent.html` и `/spiral.html` (200, схема, таблицы).
-   Затем **сайт** `spiral.stratum.is`: маршрут в NPM + сертификат + страница (после «да»).
+   Сайт `spiral.stratum.is` уже живёт (стек `spiral-site`, NPM 22, серт 20) —
+   проверить 200 и не пересоздавать.
 2. **Plane:** модули и цикл уже созданы; разложить задачи по модулям и проверить
    эмодзи/обложку. Страница Plane «Контур» — если API страниц оживёт, иначе ссылка
    на `/agent.html`.
