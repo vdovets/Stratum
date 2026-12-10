@@ -43,9 +43,9 @@ Plane не умеет Telegram «из коробки» (в CE нет конне�
 | Общий клиент API | `scripts/lib/plane-api.mjs` | используют CLI и дайджест |
 | Приёмник вебхуков | `infra/plane/hook/` (код, стек, тесты, README) | Portainer → стек `plane-hook` после деплоя |
 | Дайджест | `scripts/plane-digest.mjs` (утро/вечер, `--dry-run`) | сообщение в тему |
-| Воркспейс | `stratum` (владелец — админ), почта Plane работает | `https://plane.offlinenet.io/stratum` |
+| Воркспейс | три пространства (11.12): `stratum`, `workspace`, `Crypto project` (slug `crypto-project`); в каждом по проекту, обложки и эмодзи 🪐 — наши | `https://plane.offlinenet.io/<slug>` |
 | Проект и доска | «Наши дела» (`ND`, id `afecae1e-6732-4548-a689-8695c8dd92f0`): Бэклог / В работе / Ждёт меня / Готово | Project → Board |
-| Агент | учётная запись `agent@stratum.is` — «DSH Агент», админ воркспейса и проекта | Workspace members, Project → Members |
+| Агент | `agent@stratum.is` — «DSH Агент», админ в `stratum`; в `workspace` и `Crypto project` — приглашения (роль 20), `accepted: false`: агент станет участником после входа своим аккаунтом (письмо не пришло — SMTP-приглашения молчат 11.12) | Workspace members → участники |
 | PAT | в `/run/secrets/plane.env` (600), проверен живым запросом | `node scripts/plane-task.mjs projects` |
 | Задачи «со слов» | #1 (закрыта), #2 (в работе), #3 (ждёт меня) — все с исполнителем «DSH Агент» | Project → Board |
 | Вебхук | Plane → `http://plane-hook:8080/plane`, стек `plane-hook` (id 18) | живые доставки 09.12: created, assignees, state, comment |
@@ -61,6 +61,12 @@ Plane не умеет Telegram «из коробки» (в CE нет конне�
    воркспейса и проекта. Приглашение из v1-API пришло с пустым `token`, а `join`
    требует и токен, и `accepted: true`, — без SMTP-письма другого пути нет: токен
    заполнен в базе, роль 20 выдана воркспейсу и проекту.
+2a. **Пространства 11.12** — ✅ созданы `workspace` и `Crypto project`; обложка и
+   эмодзи проектам выставлены через PATCH `/projects/{id}/`. Приглашения агенту
+   созданы v1-API (`POST /invitations/`, роль 20) — `accepted: false`, участником
+   не стал: письмо не пришло, `PATCH`/`join` приглашение не принимают. Путь тот же,
+   что в п.2 (вход агентом или пометка в базе) — задача в `SO` и в промпте
+   `docs/prompts/planedhs-next-2.md`.
 3. **PAT** — ✅ 09.12: проверен живым запросом (`/projects/` → 200), лежит в
    `/run/secrets/plane.env` (600); тот же файл читают скрипты и MCP.
 4. **MCP** — бандл `infra/dsh-plane-mcp` (`plane-mcp-server`, 33 инструмента,
