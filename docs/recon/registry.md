@@ -280,6 +280,7 @@
 | EX-08 | Google AI Studio | ключ Gemini для агента и бота | ✅ `access.md`, env стеков `dsh` и `tgbridge` |
 | EX-09 | Telegram | бот `@stratumagent_bot`, группа-форум, канал `@stratum_ai` | ✅ токен в `bridge.env`, темы = сессии |
 | EX-10 | Telegram · Stratum One | канал `@mystratum`, группа `@onestratum` (публичные), боты `@onestratum_bot`, `@onestratum_alert_bot`, `@onestratum_agent_bot` | ➖ созданы 09.12 владельцем; боты не подключены к мосту (токены не заведены) |
+| EX-11 | Telegram · Spiral | username `@spiral_stratum`, канал `@spiral_stratum_one`, группа `@spiral_stratum_my`; боты `@Spiral_stratum_bot`, `@Spiral_agent_bot`, `@Spiral_alert_bot` | ✅ имена заняты 10.12 без Premium; боты не подключены |
 
 ## Плагины DSH (в составе ST-04)
 
