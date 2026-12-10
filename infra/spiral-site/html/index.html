@@ -9,6 +9,8 @@
 <meta property="og:description" content="Контур, который учится на каждой сессии: рамка, три стража, журнал, Виток.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="ru" href="https://spiral.stratum.is/">
+<link rel="alternate" hreflang="en" href="https://spiral.stratum.is/en/">
 <style>
   :root {
     --bg: #0b1020;
@@ -39,7 +41,11 @@
   header { padding: 22px 0; }
   .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: .2px; }
-  .brand .dot { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(140deg, var(--accent), var(--accent-2)); box-shadow: 0 0 0 4px rgba(122,162,255,.12); }
+  .brand img { width: 34px; height: 34px; }
+  .lang { border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 13px; color: var(--text) !important; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 260px; gap: 30px; align-items: center; }
+  .hero-grid .planet { width: 100%; max-width: 260px; height: auto; filter: drop-shadow(0 20px 45px rgba(122,162,255,.25)); }
+  @media (max-width: 760px) { .hero-grid { grid-template-columns: 1fr; } .hero-grid .planet { display: none; } }
   .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
   .nav-links a { color: var(--muted); font-size: 14px; }
   .hero { padding: 64px 0 40px; }
@@ -82,23 +88,29 @@
 <div class="wrap">
   <header>
     <div class="nav">
-      <div class="brand"><span class="dot" aria-hidden="true"></span> Spiral Stratum</div>
+      <div class="brand"><img src="logo.svg" alt="" width="34" height="34"> Spiral Stratum</div>
       <nav class="nav-links" aria-label="Основное">
         <a href="#how">Как работает</a>
         <a href="#guardians">Стражи</a>
         <a href="#links">Ссылки</a>
+        <a class="lang" href="en/" hreflang="en" lang="en">EN</a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <div class="kicker">контур, который учится</div>
-      <h1>Агент, который планирует,<br>проверяет себя и учится</h1>
-      <p class="lead">Spiral Stratum — рабочая система вокруг агента: рамка цели и плана, три стража в конце каждой сессии, журнал инцидентов и недельный Виток. Не «умный чат», а контур, который становится точнее от сессии к сессии.</p>
-      <div class="buttons">
-        <a class="btn primary" href="#how">Как это работает</a>
-        <a class="btn" href="https://github.com/vdovets/spiral_stratum">GitHub</a>
+      <div class="hero-grid">
+        <div>
+          <div class="kicker">контур, который учится</div>
+          <h1>Агент, который планирует,<br>проверяет себя и учится</h1>
+          <p class="lead">Spiral Stratum — рабочая система вокруг агента: рамка цели и плана, три стража в конце каждой сессии, журнал инцидентов и недельный Виток. Не «умный чат», а контур, который становится точнее от сессии к сессии.</p>
+          <div class="buttons">
+            <a class="btn primary" href="#how">Как это работает</a>
+            <a class="btn" href="https://github.com/vdovets/spiral_stratum">GitHub</a>
+          </div>
+        </div>
+        <img class="planet" src="logo.svg" alt="Планета Spiral Stratum">
       </div>
     </section>
 
@@ -147,7 +159,7 @@
       <div class="links">
         <a class="link-card" href="https://github.com/vdovets/spiral_stratum"><b>GitHub · spiral_stratum</b><span>устав, протокол, скиллы, журнал</span></a>
         <a class="link-card" href="https://t.me/spiral_stratum_one"><b>Telegram · канал</b><span>новости и заметки контура</span></a>
-        <a class="link-card" href="https://t.me/spiral_stratum_bot"><b>Telegram · бот</b><span>агент в телефоне</span></a>
+        <a class="link-card" href="https://t.me/Spiral_stratum_bot"><b>Telegram · боты</b><span>центр, исполнитель, алерты</span></a>
         <a class="link-card" href="https://core.offlinenet.io/spiral.html"><b>Портал</b><span>страница Спирали (вход для владельца)</span></a>
       </div>
     </section>

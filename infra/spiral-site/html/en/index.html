@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiral Stratum — a loop that learns</title>
+<meta name="description" content="Spiral Stratum is a system where the agent plans, checks itself with three guardians and learns every session.">
+<meta property="og:title" content="Spiral Stratum">
+<meta property="og:description" content="A loop that learns every session: frame, three guardians, journal, weekly Loop.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="ru" href="https://spiral.stratum.is/">
+<link rel="alternate" hreflang="en" href="https://spiral.stratum.is/en/">
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a2f;
+    --panel-2: #17213a;
+    --line: #243252;
+    --text: #e8edf8;
+    --muted: #9aa8c4;
+    --accent: #7aa2ff;
+    --accent-2: #9b8cff;
+    --good: #6ee7b7;
+    --max: 1060px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(122,162,255,.22), transparent 60%),
+      radial-gradient(700px 400px at -10% 20%, rgba(155,140,255,.16), transparent 55%),
+      var(--bg);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+  header { padding: 22px 0; }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: .2px; }
+  .brand img { width: 34px; height: 34px; }
+  .lang { border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 13px; color: var(--text) !important; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 260px; gap: 30px; align-items: center; }
+  .hero-grid .planet { width: 100%; max-width: 260px; height: auto; filter: drop-shadow(0 20px 45px rgba(122,162,255,.25)); }
+  @media (max-width: 760px) { .hero-grid { grid-template-columns: 1fr; } .hero-grid .planet { display: none; } }
+  .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .nav-links a { color: var(--muted); font-size: 14px; }
+  .hero { padding: 64px 0 40px; }
+  .kicker { color: var(--good); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { font-size: clamp(30px, 5.2vw, 52px); line-height: 1.1; margin: 14px 0 16px; letter-spacing: -.02em; }
+  .lead { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); max-width: 720px; }
+  .buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--line); color: var(--text); font-weight: 600; font-size: 14px; }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #081024; }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  section { padding: 34px 0; }
+  h2 { font-size: clamp(22px, 3.2vw, 30px); margin: 0 0 8px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 22px; max-width: 760px; }
+  .grid { display: grid; gap: 14px; }
+  .grid.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .card .tag { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--good); margin-bottom: 10px; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .role { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: rgba(18,26,47,.6); }
+  .role b { display: block; font-size: 14px; }
+  .role span { color: var(--muted); font-size: 13px; }
+  .figure { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; overflow: auto; }
+  .figure img { display: block; width: 100%; min-width: 560px; height: auto; }
+  .steps { counter-reset: step; display: grid; gap: 12px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
+  .step::before { counter-increment: step; content: counter(step); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(122,162,255,.15); color: var(--accent); font-weight: 700; font-size: 13px; }
+  .step b { display: block; }
+  .step span { color: var(--muted); font-size: 14.5px; }
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .link-card { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: rgba(18,26,47,.7); }
+  .link-card b { display: block; margin-bottom: 4px; }
+  .link-card span { color: var(--muted); font-size: 13.5px; }
+  footer { margin-top: 40px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  @media (max-width: 640px) { .hero { padding-top: 40px; } .nav-links { display: none; } footer { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="nav">
+      <div class="brand"><img src="../logo.svg" alt="" width="34" height="34"> Spiral Stratum</div>
+      <nav class="nav-links" aria-label="Основное">
+        <a href="#how">How it works</a>
+        <a href="#guardians">Guardians</a>
+        <a href="#links">Links</a>
+        <a class="lang" href="../" hreflang="ru" lang="ru">RU</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="kicker">a loop that learns</div>
+          <h1>An agent that plans,<br>checks itself and learns</h1>
+          <p class="lead">Spiral Stratum is a working system around the agent: a goal-and-plan frame, three guardians at the end of every session, an incident journal and a weekly Loop. Not a "smart chat" — a loop that gets sharper session after session.</p>
+          <div class="buttons">
+            <a class="btn primary" href="#how">How it works</a>
+            <a class="btn" href="https://github.com/vdovets/spiral_stratum">GitHub</a>
+          </div>
+        </div>
+        <img class="planet" src="logo.svg" alt="Spiral Stratum planet">
+      </div>
+    </section>
+
+    <section id="roles">
+      <h2>Five roles, one loop</h2>
+      <p class="sub">Each part has its job; together they give what a chat cannot: visibility, verification and memory.</p>
+      <div class="roles">
+        <div class="role"><b>Plane — control panel</b><span>tasks, states, decisions and the map</span></div>
+        <div class="role"><b>Git — DNA</b><span>rules, code, docs, history</span></div>
+        <div class="role"><b>DSH — hands</b><span>sessions, tools, actions</span></div>
+        <div class="role"><b>Spiral — immunity</b><span>guardians, incidents, lessons</span></div>
+        <div class="role"><b>Portal — window</b><span>what was done and how to see it</span></div>
+      </div>
+    </section>
+
+    <section id="guardians">
+      <h2>Three guardians of the session</h2>
+      <p class="sub">At the end of every session three reviews look at facts, not promises.</p>
+      <div class="grid three">
+        <article class="card"><div class="tag">logic</div><h3>Logician</h3><p>Compares the session card with what was actually done: goal, diff, checks, contradictions.</p></article>
+        <article class="card"><div class="tag">direction</div><h3>Navigator</h3><p>Checks whether the work leads to what the owner asked, and what the report is missing.</p></article>
+        <article class="card"><div class="tag">process</div><h3>Methodologist</h3><p>Judges order and cost: extra steps, repeated mistakes, which lesson goes into the journal.</p></article>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>How a session runs</h2>
+      <p class="sub">Four steps that repeat every time — that is why the system learns.</p>
+      <div class="steps">
+        <div class="step"><div><b>Frame</b><span>A one-line goal and a plan of checkable steps — before the first edit.</span></div></div>
+        <div class="step"><div><b>Work</b><span>The agent acts in UIs and code, ending every block with a plain-language line.</span></div></div>
+        <div class="step"><div><b>Guardians</b><span>Three reviews find mistakes and repeats; P1 is fixed immediately.</span></div></div>
+        <div class="step"><div><b>Loop</b><span>Weekly: diagnosis, at most three changes, an effect test and memory — rules, skills, playbooks.</span></div></div>
+      </div>
+    </section>
+
+    <section id="contour">
+      <h2>The whole loop</h2>
+      <p class="sub">Owner, control panel, hands, DNA, immunity and window — one diagram.</p>
+      <div class="figure"><img src="../spiral.svg" alt="Spiral Stratum loop: owner, Plane, DSH, git, Spiral and portal"></div>
+    </section>
+
+    <section id="links">
+      <h2>Where to look</h2>
+      <p class="sub">Code and rules are open; the working portal is for the owner.</p>
+      <div class="links">
+        <a class="link-card" href="https://github.com/vdovets/spiral_stratum"><b>GitHub · spiral_stratum</b><span>charter, protocol, skills, journal</span></a>
+        <a class="link-card" href="https://t.me/spiral_stratum_one"><b>Telegram · channel</b><span>news and notes</span></a>
+        <a class="link-card" href="https://t.me/Spiral_stratum_bot"><b>Telegram · bots</b><span>center, worker, alerts</span></a>
+        <a class="link-card" href="https://core.offlinenet.io/spiral.html"><b>Portal</b><span>the Spiral page (owner sign-in)</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Spiral Stratum · Stratum · 2026</span>
+    <span>built by the agent, checked by guardians</span>
+  </footer>
+</div>
+</body>
+</html>
