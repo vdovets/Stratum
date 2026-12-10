@@ -25,6 +25,7 @@
 | ST-16 | `stratum-mcp` | read-only MCP данных Stratum (perplexity, dsh) | ✅ стек 15, 2026-12-07 |
 | ST-18 | `plane` | стенд задач: Plane CE (web/api/MCP) | ✅ стек 17, HTTPS 2026-12-08 |
 | ST-19 | `plane-hook` | приёмник вебхуков Plane → тема Telegram | ✅ стек 18, 2026-12-09 |
+| ST-20 | `spiral-site` | публичная витрина Spiral Stratum | ✅ стек 19, HTTPS 200, 2026-12-09 |
 
 ## Домены и маршруты
 
@@ -60,7 +61,7 @@
 | DM-29 | `docs.stratum.is` | документация (портал) | ✅ NPM host 19, серт 19, HTTPS 200 |
 | DM-30 | `api.stratum.is` | MCP-мост stratum-mcp | ✅ NPM host 21, серт 19, `/healthz` 200 (0.2.0) |
 | DM-31 | `ai.stratum.is` | ИИ-сервисы (заглушка до появления) | ✅ NPM host 20, серт 19, HTTPS 200 |
-| DM-32 | `spiral.stratum.is` | сайт Spiral Stratum | ⏳ A → 82.23.177.216; HTTPS и страница ждут NPM и «да» |
+| DM-32 | `spiral.stratum.is` | сайт Spiral Stratum | ✅ NPM host 22 → spiral-site:80, серт 20, HTTPS 200 |
 | DM-33 | `bot.spiral.stratum.is` | бот Spiral | ⏳ запись `bot.spiral` есть; маршрута и сертификата пока нет |
 
 ## Сертификаты
@@ -84,6 +85,7 @@
 | CR-15 | `npm-17` | mcp.offlinenet.io | ✅ до 2027-03-06 |
 | CR-16 | `npm-18` | plane.offlinenet.io | ✅ до 2027-03-08, выпущен 08.12 |
 | CR-17 | `npm-19` | one/docs/api/ai.stratum.is | ✅ до 2027-03-09, выпущен 09.12 |
+| CR-18 | `npm-20` | spiral.stratum.is | ✅ до 2027-03-09, выпущен 09.12 |
 
 Пропущены номера 7 и 11 — удалённые сертификаты, в живых каталогах отсутствуют.
 
@@ -278,6 +280,7 @@
 | EX-08 | Google AI Studio | ключ Gemini для агента и бота | ✅ `access.md`, env стеков `dsh` и `tgbridge` |
 | EX-09 | Telegram | бот `@stratumagent_bot`, группа-форум, канал `@stratum_ai` | ✅ токен в `bridge.env`, темы = сессии |
 | EX-10 | Telegram · Stratum One | канал `@mystratum`, группа `@onestratum` (публичные), боты `@onestratum_bot`, `@onestratum_alert_bot`, `@onestratum_agent_bot` | ➖ созданы 09.12 владельцем; боты не подключены к мосту (токены не заведены) |
+| EX-11 | Telegram · Spiral | username `@spiral_stratum`, канал `@spiral_stratum_one`, группа `@spiral_stratum_my`; боты `@Spiral_stratum_bot`, `@Spiral_agent_bot`, `@Spiral_alert_bot`, `@Spiral_mini_bot` | ✅ все имена заняты 10–11.12 без Premium; боты не подключены, к Spiral — пауза |
 
 ## Плагины DSH (в составе ST-04)
 

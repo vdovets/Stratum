@@ -57,10 +57,11 @@
 | `docs.stratum.is` | документация | NPM host 19 → `portal:80`, серт 19, 200 |
 | `api.stratum.is` | MCP-мост | NPM host 21 → `stratum-mcp:8090`, `/healthz` 200 (0.2.0) |
 | `ai.stratum.is` | ИИ-сервисы | NPM host 20 → `stub:80`, серт 19, 200 |
+| `spiral.stratum.is` | витрина Spiral Stratum | NPM host 22 → `spiral-site:80`, серт 20, 200 |
 
-Сертификат один на четыре имени — `CR-17` (`npm-19`, до 2027-03-09).
-Записи DNS добавлял владелец в Orangewebsite (A → 82.23.177.216); кроме четырёх
-рабочих, в зоне есть `bot`, `spiral`, `bot.spiral` — пока без маршрутов.
+Сертификаты: `CR-17` (`npm-19`) — четыре имени, до 2027-03-09; `CR-18` (`npm-20`) —
+`spiral.stratum.is`, до 2027-03-09. Записи DNS добавлял владелец в Orangewebsite
+(A → 82.23.177.216); `bot.spiral` есть, маршрута пока нет.
 
 ### Telegram · Stratum One (создано 09.12)
 
@@ -72,6 +73,19 @@
 | бот-алерты | `@onestratum_alert_bot` | создан, к Kuma не подключён |
 | бот-агент | `@onestratum_agent_bot` | создан, второй инстанс моста не поднят |
 
+### Telegram · Spiral (создано 09–10.12)
+
+| Объект | Имя | Состояние |
+|---|---|---|
+| username | `@spiral_stratum` | занят |
+| канал | `@spiral_stratum_one` | публичный |
+| группа | `@spiral_stratum_my` | публичная; боты пока не добавлены |
+| бот-центр | `@Spiral_stratum_bot` | создан, к мосту не подключён |
+| бот-агент | `@Spiral_agent_bot` | создан, к мосту не подключён |
+| бот-алерты | `@Spiral_alert_bot` | создан, к Kuma не подключён |
+| запас | `@Spiral_mini_bot` | занят 11.12; пауза (промо/план-режим позже) |
+
+Premium для этих имён не понадобился; подключение ботов — отдельная фаза.
 Подключение ботов — отдельная фаза: второй инстанс моста и отдельные темы
 (иначе два бота пишут в одну тему и путают сессии).
 
@@ -92,6 +106,7 @@
 | `search-mcp` | search-mcp | node:22-alpine | `/opt/stacks/search-mcp/data` |
 | `beszel` | beszel, beszel-agent | beszel:0.21.2 | — |
 | `portal` | portal | nginx:1.27-alpine | `/opt/stacks/portal/html` |
+| `spiral-site` | spiral-site | nginx:1.27-alpine | `/opt/stacks/spiral-site/html` |
 | `stub` | stub | nginx:1.27-alpine | — |
 | `counter` | counter | python:3.13-slim | `/opt/stacks/counter/{app,data}` |
 | `btc` | btc-dashboard, btc-db, btc-collector | stratum/btc-dashboard:0.2.1, timescale/timescaledb:2.31.2-pg17, stratum/btc-collector:0.1.2 | `/opt/stacks/btc/{data,pgdata}` |

@@ -1,0 +1,25 @@
+# Стек spiral-site — публичная витрина Spiral Stratum.
+#
+# Источник: infra/spiral-site/html (index.html, spiral.svg, favicon.svg).
+# Деплой: scripts/deploy-spiral-site.sh — копирует статику в /opt/stacks/spiral-site/html,
+# обновляет стек в Portainer, создаёт proxy-host в NPM и выпускает сертификат.
+services:
+  spiral-site:
+    image: nginx:1.27-alpine
+    container_name: spiral-site
+    restart: unless-stopped
+    volumes:
+      - /opt/stacks/spiral-site/html:/usr/share/nginx/html:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true

@@ -55,18 +55,29 @@ async function call(method, path, body) {
 }
 
 (async () => {
-  const cert = await call('POST', '/certificates', {
-    provider: 'letsencrypt',
-    nice_name: niceName,
-    domain_names: domains,
-    meta: { dns_challenge: false },
-  });
-  if (cert.status >= 400) fail(`certificate: ${cert.status} ${JSON.stringify(cert.data).slice(0, 500)}`);
-  console.log(`certificate ${cert.data.id}: ${domains.join(', ')}; expires ${cert.data.expires_on}`);
+  // Идемпотентность: если сертификат на эти имена уже есть, не выпускаем второй.
+  let cert = null;
+  const list = await call('GET', '/certificates');
+  if (list.status === 200 && Array.isArray(list.data)) {
+    cert = list.data.find((c) => c.provider === 'letsencrypt' &&
+      domains.every((d) => (c.domain_names || []).includes(d))) || null;
+    if (cert) console.log(`certificate ${cert.id}: уже есть (${domains.join(', ')}), expires ${cert.expires_on}`);
+  }
+  if (!cert) {
+    const created = await call('POST', '/certificates', {
+      provider: 'letsencrypt',
+      nice_name: niceName,
+      domain_names: domains,
+      meta: { dns_challenge: false },
+    });
+    if (created.status >= 400) fail(`certificate: ${created.status} ${JSON.stringify(created.data).slice(0, 500)}`);
+    cert = created.data;
+    console.log(`certificate ${cert.id}: ${domains.join(', ')}; expires ${cert.expires_on}`);
+  }
 
   if (!hostId) return;
   const host = await call('PUT', `/proxy-hosts/${hostId}`, {
-    certificate_id: cert.data.id,
+    certificate_id: cert.id,
     ssl_forced: true,
     http2_support: true,
   });
