@@ -15,8 +15,12 @@ import test, { afterEach } from 'node:test'
 const SLOT = 'conversation.session.header.actions'
 const OWN_ID = 'stratum-reconnect'
 /** Id и порядки встроенных пакетов DSH и наших соседей в этом слоте. */
+/** Id и порядки встроенных пакетов DSH и наших соседей в этом слоте.
+ *  Неполная карта — это дыра в тесте, а не мелочь: ячейка без `order`
+ *  встаёт по умолчанию (0), и новый сосед может перекрыть нашу. */
 const SHIPPED = {
   'agent-preset': -10,
+  'agent-terminals': 0,
   'subagent-catalog': 10,
   'job-list': 20,
   'control-dispatcher': 30,
@@ -144,7 +148,8 @@ test('компоненту отдан источник состояния чер
 
 test('apply подписывается на соединение и умеет отписаться', async () => {
   const { plugin, stateSubscriptions, disposers, doc, win } = await loadPlugin()
-  assert.deepEqual(plugin.inject, ['slots', 'connection'])
+  // `sessions` нужен сторожу, чтобы переоткрывать мёртвый журнал (Session.resync())
+  assert.deepEqual(plugin.inject, ['slots', 'connection', 'sessions'])
   assert.equal(stateSubscriptions, 1, 'сторож должен слушать состояние соединения')
   assert.equal(doc.count('visibilitychange'), 1)
   assert.equal(win.count('pageshow'), 1)

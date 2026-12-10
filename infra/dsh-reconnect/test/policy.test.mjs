@@ -139,6 +139,133 @@ test('сторож будит на пробуждении вкладки и на
   }
 })
 
+/** Фейковый сервис сессий: только то, что нужно сторожу (`list`, `binding`). */
+function fakeSessions(entries) {
+  return {
+    // Как настоящий сервис: `ids` (порядок Host) и `byId`, а не `items`.
+    list: {
+      getSnapshot: () => ({
+        ids: entries.map(entry => entry.id),
+        byId: Object.fromEntries(entries.map(entry => [entry.id, { sessionId: entry.id }])),
+      }),
+    },
+    binding(id) {
+      return entries.find(entry => entry.id === id)
+    },
+  }
+}
+
+function fakeSession(openState, resync) {
+  return { getSnapshot: () => ({ openState }), ...(resync === undefined ? {} : { resync }) }
+}
+
+/** Фейковое соединение: состояние меняется вручную, подписчики получают событие. */
+function fakeConnection(initial) {
+  let state = initial
+  const listeners = new Set()
+  return {
+    state: {
+      getSnapshot: () => state,
+      subscribe(listener) {
+        listeners.add(listener)
+        return () => listeners.delete(listener)
+      },
+    },
+    reconnect() {},
+    set(next) {
+      state = next
+      for (const listener of [...listeners]) listener()
+    },
+  }
+}
+
+test('журнал чинится только при openState: error', async () => {
+  const { needsResync } = await loadPolicy()
+  assert.equal(needsResync({ openState: 'error' }), true, 'поток истории умер терминально')
+  assert.equal(needsResync({ openState: 'open' }), false, 'живой журнал не трогаем')
+  assert.equal(needsResync({ openState: 'cold' }), false, 'неоткрытый журнал открывать нечем')
+  assert.equal(needsResync(undefined), false, 'без снимка — молчим')
+})
+
+test('healJournals переоткрывает сломанные журналы и не зацикливается', async () => {
+  const { healJournals } = await loadPolicy()
+  const reports = []
+  const attempts = new Map()
+  let broken = 0
+  let healthy = 0
+  const sessions = fakeSessions([
+    { id: 'broken', session: fakeSession('error', () => { broken += 1 }) },
+    { id: 'healthy', session: fakeSession('open', () => { healthy += 1 }) },
+    { id: 'norsync', session: fakeSession('error', undefined) },
+  ])
+  const report = message => reports.push(message)
+
+  assert.equal(healJournals({ sessions, attempts, report }), 1, 'только сломанный журнал')
+  assert.equal(broken, 1)
+  assert.equal(healthy, 0, 'живой журнал не переоткрывается')
+  assert.ok(reports.some(line => line.includes('reopening the session journal: broken')))
+  assert.ok(reports.some(line => line.includes('exposes no resync: norsync')), 'старый DSH — не падаем, пишем в консоль')
+
+  // Вторая попытка разрешена, третья — уже нет: сторож не спорит с мёртвым сервером.
+  assert.equal(healJournals({ sessions, attempts, report }), 1)
+  assert.equal(healJournals({ sessions, attempts, report }), 0)
+  assert.equal(broken, 2)
+})
+
+test('healJournals молчит без сервиса сессий и после выздоровления считает заново', async () => {
+  const { healJournals } = await loadPolicy()
+  const report = () => {}
+  assert.equal(healJournals({ sessions: undefined, attempts: new Map(), report }), 0)
+
+  const attempts = new Map()
+  let calls = 0
+  const state = { openState: 'error' }
+  const sessions = fakeSessions([{ id: 's1', session: { getSnapshot: () => state, resync: () => { calls += 1 } } }])
+  assert.equal(healJournals({ sessions, attempts, report }), 1)
+  // Сессия ожила: счётчик снят, следующая поломка снова лечится.
+  state.openState = 'open'
+  assert.equal(healJournals({ sessions, attempts, report }), 0)
+  state.openState = 'error'
+  assert.equal(healJournals({ sessions, attempts, report }), 1)
+  assert.equal(calls, 2)
+})
+
+test('падающий resync не роняет сторож', async () => {
+  const { healJournals } = await loadPolicy()
+  const reports = []
+  const sessions = fakeSessions([
+    { id: 'throws', session: { getSnapshot: () => ({ openState: 'error' }), resync: () => { throw new Error('boom') } } },
+    { id: 'rejects', session: { getSnapshot: () => ({ openState: 'error' }), resync: () => Promise.reject(new Error('later')) } },
+  ])
+  assert.equal(healJournals({ sessions, attempts: new Map(), report: message => reports.push(message) }), 2)
+  await new Promise(resolve => setTimeout(resolve, 10))
+  assert.ok(reports.some(line => line.includes('journal reopen threw: Error: boom')))
+  assert.ok(reports.some(line => line.includes('journal reopen failed: Error: later')))
+})
+
+test('сторож переоткрывает мёртвый журнал на возврате связи', async () => {
+  const { startWatch, createStore } = await loadPolicy()
+  let resyncs = 0
+  const sessions = fakeSessions([
+    { id: 's1', session: { getSnapshot: () => ({ openState: 'error' }), resync: () => { resyncs += 1 } } },
+  ])
+  const connection = fakeConnection('disconnected')
+  const doc = fakeTarget({ hidden: false })
+  const win = fakeTarget({ navigator: { onLine: true } })
+  const infos = []
+  const realInfo = console.info
+  console.info = (...args) => infos.push(args.join(' '))
+  const stop = startWatch({ connection, sessions, store: createStore(), doc, win })
+  try {
+    connection.set('connected')
+    assert.equal(resyncs, 1, 'связь вернулась — ходим за сломанным журналом')
+    assert.ok(infos.some(line => line.includes('reopening the session journal: s1')))
+  } finally {
+    stop()
+    console.info = realInfo
+  }
+})
+
 test('плагин не перезагружает страницу: восстановление — новая генерация', async () => {
   const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
   // Не только reload: любой переход по location — это та же перезагрузка страницы.

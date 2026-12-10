@@ -2,18 +2,23 @@
  * @file client.js
  * @role Клиент-половина `@stratum/reconnect`: сторож связи в вебе и PWA.
  *   Сам DSH подключается заново (экспоненциальный backoff в
- *   `ConnectionController`), но три сценария он не закрывает: (1) вкладка/PWA
+ *   `ConnectionController`), но четыре сценария он не закрывает: (1) вкладка/PWA
  *   была усыплена, сокет умер без события `close` — реакция на `online/offline`
  *   есть, на `visibilitychange`/`pageshow` нет; (2) retry-цикл «прилип» и
  *   продолжается дольше, чем человек готов ждать; (3) после рестарта `dsh`
- *   подписка может закрыться — тогда спасает только свежая генерация.
- *   Здесь: сторож и человеческий индикатор; страницу плагин не перезагружает.
+ *   подписка может закрыться — тогда спасает только свежая генерация;
+ *   (4) журнал сессии умер терминально (`openState: 'error'`) — новая генерация
+ *   его не открывает, и без перезагрузки страницы переписка остаётся пустой.
+ *   Здесь: сторож, человеческий индикатор и починка журнала; страницу плагин
+ *   не перезагружает.
  * @exports window.__ModuleLoader__ registration (`policy` — для тестов)
- * @uses React (слот `conversation.session.header.actions`), сервис `connection`
+ * @uses React (слот `conversation.session.header.actions`), сервисы `connection` и `sessions`
  * @invariants
  * - `reconnect()` вызывается только когда человек онлайн и не чаще
  *   `FORCE_EVERY_MS`: сторож не спорит с backoff контроллера, а будит его.
  * - Плагин не перезагружает страницу: восстановление — это новая генерация.
+ * - Журнал переоткрывается только при `openState: 'error'` и не больше
+ *   `HEAL_ATTEMPTS` раз на одну поломку: иначе сторож зациклится на мёртвом сервере.
  * - Снимок стора меняется только на переходах: `useSyncExternalStore` не любит
  *   новые объекты на каждый тик.
  * - Всё живёт внутри IIFE: топ-уровневые имена в combo-скрипте общие для всех
@@ -30,6 +35,8 @@
   const RESTORED_MS = 8000
   /** Период проверки сторожа и обновления счётчика на чипе. */
   const TICK_MS = 5000
+  /** Сколько раз переоткрываем журнал на одну поломку: сервер может быть ещё не готов. */
+  const HEAL_ATTEMPTS = 2
 
   const SLOT = 'conversation.session.header.actions'
   const SLOT_ID = 'stratum-reconnect'
@@ -68,6 +75,75 @@
     return input.state === undefined ? 'quiet' : 'reconnecting'
   }
 
+  /**
+   * Правило починки журнала: переоткрывать только реально сломанное.
+   * Клиент сам ставит `openState: 'error'`, когда поток истории закрылся
+   * терминально; `cold` и `open` трогать нельзя — там открывать нечего.
+   * @param {{openState?: string}|undefined} snapshot - снимок сессии
+   * @returns {boolean} true — журнал надо переоткрыть
+   */
+  function needsResync(snapshot) {
+    return snapshot !== undefined && snapshot !== null && snapshot.openState === 'error'
+  }
+
+  /**
+   * Переоткрыть журналы сессий, у которых поток истории умер терминально.
+   * `Session.resync()` в публичное лицо (`ISession`) не входит, поэтому зовём
+   * его по факту наличия: если DSH переименует метод, сторож промолчит, а не
+   * сломается. Счётчик попыток не даёт зациклиться на недоступном сервере.
+   * @param {{sessions?: object, attempts: Map<string, number>, report: (message: string) => void}} input
+   * @returns {number} сколько журналов отправлено на переоткрытие
+   */
+  function healJournals(input) {
+    const { sessions, attempts, report } = input
+    if (sessions === undefined || sessions === null) return 0
+    const read = sessions.list
+    const snapshot = read !== undefined && typeof read.getSnapshot === 'function' ? read.getSnapshot() : undefined
+    // Публичный список — это `ids` и `byId` (а не `items` из снимка менеджера).
+    const ids = snapshot !== undefined && snapshot !== null && Array.isArray(snapshot.ids)
+      ? snapshot.ids
+      : (snapshot !== undefined && snapshot !== null && typeof snapshot.byId === 'object' && snapshot.byId !== null
+        ? Object.keys(snapshot.byId)
+        : [])
+    let healed = 0
+    for (const id of ids) {
+      if (typeof id !== 'string') continue
+      let binding
+      try {
+        binding = sessions.binding(id)
+      } catch (error) {
+        report('session lookup failed: ' + String(error))
+        continue
+      }
+      const session = binding === undefined || binding === null ? undefined : binding.session
+      if (session === undefined || session === null) continue
+      const state = typeof session.getSnapshot === 'function' ? session.getSnapshot() : undefined
+      if (!needsResync(state)) {
+        attempts.delete(id)
+        continue
+      }
+      const used = attempts.get(id) ?? 0
+      if (used >= HEAL_ATTEMPTS) continue
+      if (typeof session.resync !== 'function') {
+        attempts.set(id, HEAL_ATTEMPTS)
+        report('journal is broken but this DSH exposes no resync: ' + id)
+        continue
+      }
+      attempts.set(id, used + 1)
+      healed += 1
+      report('reopening the session journal: ' + id)
+      try {
+        const pending = session.resync()
+        if (pending !== undefined && pending !== null && typeof pending.catch === 'function') {
+          pending.catch(error => report('journal reopen failed: ' + String(error)))
+        }
+      } catch (error) {
+        report('journal reopen threw: ' + String(error))
+      }
+    }
+    return healed
+  }
+
   /** Стор: снимок меняется только на переходах. */
   function createStore() {
     let snapshot = { phase: 'quiet', since: null }
@@ -86,8 +162,8 @@
     }
   }
 
-  /** Сторож: состояние соединения, пробуждение вкладки и застрявший повтор. */
-  function startWatch({ connection, store, doc, win, now = () => Date.now() }) {
+  /** Сторож: состояние соединения, пробуждение вкладки, застрявший повтор и мёртвый журнал. */
+  function startWatch({ connection, sessions, store, doc, win, now = () => Date.now() }) {
     let downSince = null
     let recoveredAt = null
     let lastForced = null
@@ -95,6 +171,9 @@
     let hiddenFor = null
     let clearedHiddenAt = null
     let onlineTimer = null
+    /** Сколько раз уже пробовали переоткрыть журнал этой сессии на текущую поломку. */
+    const healAttempts = new Map()
+    const report = message => console.info('[reconnect] ' + message)
 
     const readState = () => connection.state.getSnapshot()
     const readOnline = () => win.navigator === undefined || win.navigator.onLine !== false
@@ -109,8 +188,14 @@
       try { connection.reconnect() } catch (error) { console.warn('[reconnect] reconnect call failed:', error) }
     }
 
+    /** Починка журнала: только когда транспорт жив, иначе переоткрытие упадёт. */
+    function heal() {
+      if (readState() !== 'connected' || !readOnline()) return 0
+      return healJournals({ sessions, attempts: healAttempts, report })
+    }
+
     /**
-     * Один шаг сторожа: решает и будит.
+     * Один шаг сторожа: решает, будит и чинит.
      * @param {string} reason - что скажем в консоли, если придётся будить
      * @param {boolean} wake - событие значит «мы только что проснулись»
      */
@@ -126,6 +211,7 @@
       })
       if (decision === 'reconnect') force(reason)
       hiddenFor = null
+      heal()
       publish()
     }
 
@@ -134,6 +220,8 @@
       if (state === 'connected') {
         if (downSince !== null) recoveredAt = now()
         downSince = null
+        // Журнал мог умереть вместе с носителем: лечим на переходе, не дожидаясь тика.
+        heal()
       } else if (state === undefined) {
         downSince = null
       } else if (downSince === null) {
@@ -246,12 +334,13 @@
     }
 
     return {
-      inject: ['slots', 'connection'],
+      inject: ['slots', 'connection', 'sessions'],
       apply(ctx) {
         const connection = ctx.get('connection')
+        const sessions = ctx.get('sessions')
         const store = createStore()
         if (connection !== undefined && typeof window !== 'undefined') {
-          const stop = startWatch({ connection, store, doc: document, win: window })
+          const stop = startWatch({ connection, sessions, store, doc: document, win: window })
           ctx.effect(() => stop)
         }
         ctx.slots.inject(SLOT, () => ctx.slots.register(
@@ -272,7 +361,7 @@
     id: '@stratum/reconnect',
     // Загрузчик читает только `id` и `factory`; `policy` — чтобы чистые правила
     // проверялись `node --test` без браузера (см. test/policy.test.mjs).
-    policy: { decideRecovery, phaseOf, startWatch, createStore },
+    policy: { decideRecovery, phaseOf, needsResync, healJournals, startWatch, createStore },
     factory: createPlugin,
   })
 })()

@@ -1,10 +1,10 @@
 {
   "name": "@stratum/reconnect",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Auto-recovery for the DSH web/PWA client: status chip and forced reconnect after dsh restarts, tab wake or a stuck retry loop",
+  "description": "Auto-recovery for the DSH web/PWA client: status chip, forced reconnect after dsh restarts, tab wake or a stuck retry loop, and reopened session journals",
   "author": "Stratum",
   "scripts": {
     "test": "node --test test/*.test.mjs"
