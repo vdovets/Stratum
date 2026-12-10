@@ -2,8 +2,8 @@
 topic: Версии всех сайтов в /versions.html
 branch: feat/versions-all-1
 worktree: .worktrees/versions-all-1
-pr: "—"
-status: в работе
+pr: "#392"
+status: ждёт мержа
 date: 2026-12-11
 ---
 # Сессия 2026-12-11 — версии всех сайтов
