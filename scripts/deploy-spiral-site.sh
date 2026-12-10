@@ -33,9 +33,10 @@ if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
 fi
 
 echo "== статика"
-chmod 644 "$SRC"/*
+find "$SRC" -type d -exec chmod 755 {} +
+find "$SRC" -type f -exec chmod 644 {} +
 ssh_run "sudo mkdir -p '$DST' && sudo chown -R agent:agent '$DST'"
-tar -C "$SRC" -czf - . | ssh_run "tar -C '$DST' -xzf - && chmod 644 '$DST'/*"
+tar -C "$SRC" -czf - . | ssh_run "tar -C '$DST' -xzf - && find '$DST' -type d -exec chmod 755 {} + && find '$DST' -type f -exec chmod 644 {} +"
 echo "   /opt/stacks/spiral-site/html обновлён"
 
 echo "== стек spiral-site"
