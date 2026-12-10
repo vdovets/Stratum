@@ -274,6 +274,7 @@ Telegram, 39 страниц портала).
 | DC-59 `spiral/incidents/` + toolbox.md | ➖ | ✅ | журнал: схема, 4 карточки; toolbox: 11 строк |
 | DC-60 `spiral-stratum.md` | ➖ | ✅ | Plane-пульт: проект SPIRAL, контракт, AI, имена; страница /agent.html |
 | DC-61 `manifest.md` | ➖ | ✅ | манифест: проверка — согласование текста владельцем |
+| DC-62 `prompts/bot-workspaces-1.md` | ➖ | ✅ | промпт: проверка — сессия открыта по нему |
 
 ## Внешние сервисы
 
