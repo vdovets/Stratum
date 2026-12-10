@@ -145,7 +145,8 @@ async function showStep(question) {
   }
   const sent = await tg('sendMessage', payload);
   question.msgId = sent.ok && sent.result ? sent.result.message_id : null;
-  if (question.msgId) {
+  if (question.msgId && !question.notified) {
+    question.notified = true;
     topicNotice.postCardNotice({
       chatId: question.chatId, threadId: question.threadId,
       text: `🔔 Вопрос ждёт ответа в теме «${question.title || '#' + question.threadId}».`,
@@ -222,6 +223,7 @@ function startQuestion(payload, binding) {
     index: 0,
     selected: new Set(),
     msgId: null,
+    notified: false,
     title: binding.title,
     lastText: '',
     finished: false,

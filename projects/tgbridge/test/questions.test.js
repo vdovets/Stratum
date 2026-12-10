@@ -53,8 +53,13 @@ function fakeResponse() {
   return emitter;
 }
 
+// Карточки — сообщения в тему; строка в General идёт без message_thread_id.
 function sent() {
-  return calls.filter((call) => call.method === 'sendMessage').map((call) => call.body);
+  return calls.filter((call) => call.method === 'sendMessage' && call.body && call.body.message_thread_id).map((call) => call.body);
+}
+
+function notices() {
+  return calls.filter((call) => call.method === 'sendMessage' && call.body && !call.body.message_thread_id).map((call) => call.body);
 }
 
 function callbacks() {
@@ -129,6 +134,8 @@ test('шаги 1-2-3: второй шаг приходит после ответ
   await tick();
   const third = sent().pop();
   assert.match(third.text, /Шаг 3 из 3/);
+  // Строка в General — одна на вопрос, а не на каждый шаг.
+  assert.equal(notices().length, 1);
   assert.equal(questions.takeQuestionText(42, 8, 'да'), true);
   const answer = await pending;
   assert.deepEqual(JSON.parse(res.state.body), {

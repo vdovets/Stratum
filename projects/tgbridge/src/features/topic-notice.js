@@ -1,35 +1,28 @@
 /**
  * @file src/features/topic-notice.js
  * @role Короткая строка в General о карточке, которая ждёт ответа в другой теме.
- * @exports postCardNotice, messageLink, generalBinding
- * @uses lib/telegram, features/bindings, features/topics-index
- * @invariants Только при существующем General (threadId 0) и только для другой темы;
- *   ошибка доставки уведомления не влияет на саму карточку.
+ * @exports postCardNotice, messageLink
+ * @uses lib/telegram, features/topics-index
+ * @invariants Только для темы с номером (threadId ≠ 0): в чате без тем карточка
+ *   и так одна. Ошибка доставки строки не влияет на саму карточку.
  *
  * Зачем: карточка вопроса/подтверждения живёт только в теме своей сессии. Если
  * человек смотрит другую тему, карточку можно не заметить (долг P2, 2026-12-10).
- * General уже есть у каждой группы с темами — туда уходит одна строка со ссылкой.
+ * General есть у каждой группы с темами — по правилам Telegram он существует,
+ * пока включены темы, и привязка General для этого не нужна (её снимает `/unbind`).
  */
 'use strict';
 
 const { tg } = require('../lib/telegram');
-const bindingModel = require('./bindings');
 const { topicUrl } = require('./topics-index');
 
 /**
- * Привязка General (threadId 0) в этом чате, если тема General заведена.
- * Статус не важен: тема живёт в Telegram, пока её не удалили руками.
+ * Ссылка на сообщение внутри темы: `t.me/c/<чат>/<тема>/<сообщение>`.
+ * Такую же форму Telegram даёт при «копировать ссылку» на сообщение в теме.
+ * Для General (threadId 0) — `t.me/c/<чат>/<сообщение>`; иначе `null`.
  */
-function generalBinding(chatId) {
-  return bindingModel.get(chatId, 0);
-}
-
-/**
- * Ссылка на сообщение: база темы General (та же `t.me/c`, что у `/topics`)
- * плюс id сообщения — в супергруппе id сообщений сквозные по чату.
- */
-function messageLink(chatId, messageId) {
-  const base = topicUrl(chatId, 0);
+function messageLink(chatId, threadId, messageId) {
+  const base = topicUrl(chatId, threadId);
   return base && messageId ? `${base}/${Number(messageId)}` : '';
 }
 
@@ -42,8 +35,7 @@ async function postCardNotice({ chatId, threadId, text, messageId }) {
   if (!chatId) return { ok: false, reason: 'no-chat' };
   // Карточка уже в General — уведомлять некуда.
   if (!Number(threadId)) return { ok: false, reason: 'same-topic' };
-  if (!generalBinding(chatId)) return { ok: false, reason: 'no-general' };
-  const link = messageLink(chatId, messageId);
+  const link = messageLink(chatId, threadId, messageId);
   const sent = await tg('sendMessage', {
     chat_id: chatId,
     text: link ? `${text}\n\nОткрыть: ${link}` : text,
@@ -53,4 +45,4 @@ async function postCardNotice({ chatId, threadId, text, messageId }) {
   return sent && sent.ok ? { ok: true } : { ok: false, reason: (sent && sent.description) || 'send-failed' };
 }
 
-module.exports = { postCardNotice, messageLink, generalBinding };
+module.exports = { postCardNotice, messageLink };
