@@ -2,7 +2,7 @@
  * @file src/features/topic-notice.js
  * @role Короткая строка в General о карточке, которая ждёт ответа в другой теме.
  * @exports postCardNotice, messageLink, generalBinding
- * @uses lib/telegram, features/bindings
+ * @uses lib/telegram, features/bindings, features/topics-index
  * @invariants Только при существующем General (threadId 0) и только для другой темы;
  *   ошибка доставки уведомления не влияет на саму карточку.
  *
@@ -14,29 +14,31 @@
 
 const { tg } = require('../lib/telegram');
 const bindingModel = require('./bindings');
+const { topicUrl } = require('./topics-index');
 
-/** Привязка General (threadId 0) в этом чате, если тема General заведена. */
+/**
+ * Привязка General (threadId 0) в этом чате, если тема General заведена.
+ * Статус не важен: тема живёт в Telegram, пока её не удалили руками.
+ */
 function generalBinding(chatId) {
-  return bindingModel.list().find((entry) => Number(entry.chatId) === Number(chatId)
-    && !Number(entry.threadId) && entry.status !== 'archived') || null;
+  return bindingModel.get(chatId, 0);
 }
 
 /**
- * Ссылка на сообщение в супергруппе: `https://t.me/c/<внутренний id>/<message_id>`.
- * Внутренний id — это chatId без префикса `-100`. Для прочих чатов ссылки нет.
+ * Ссылка на сообщение: база темы General (та же `t.me/c`, что у `/topics`)
+ * плюс id сообщения — в супергруппе id сообщений сквозные по чату.
  */
 function messageLink(chatId, messageId) {
-  const id = String(chatId);
-  if (!messageId || !id.startsWith('-100')) return '';
-  return `https://t.me/c/${id.slice(4)}/${messageId}`;
+  const base = topicUrl(chatId, 0);
+  return base && messageId ? `${base}/${Number(messageId)}` : '';
 }
 
 /**
  * Одна строка в General: «ждёт ответа в теме X» и кнопка на карточку.
- * @param {{chatId:number, threadId:number, title?:string, text:string, messageId?:number}} input
+ * @param {{chatId:number, threadId:number, text:string, messageId?:number}} input
  * @returns {Promise<{ok:boolean, reason?:string}>}
  */
-async function postCardNotice({ chatId, threadId, title, text, messageId }) {
+async function postCardNotice({ chatId, threadId, text, messageId }) {
   if (!chatId) return { ok: false, reason: 'no-chat' };
   // Карточка уже в General — уведомлять некуда.
   if (!Number(threadId)) return { ok: false, reason: 'same-topic' };

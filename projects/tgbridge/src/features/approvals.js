@@ -59,7 +59,7 @@ async function askApprovalViaTelegram(reqBody, options = {}) {
   const msgId = sent.ok && sent.result ? sent.result.message_id : null;
   if (msgId) {
     topicNotice.postCardNotice({
-      chatId, threadId, title: entry.title,
+      chatId, threadId,
       text: `🔔 Подтверждение ждёт ответа в теме «${entry.title || '#' + threadId}».`,
       messageId: msgId,
     }).catch((e) => console.error('approval notice:', e.message));

@@ -124,7 +124,7 @@ async function modelText(sessionId) {
   const sel = s && s.projections && s.projections.values && s.projections.values.modelSelection;
   const cur = sel && (sel.next || sel.lastUsed);
   const def = cat.default || {};
-  const head = cur ? plan.modelLine({ next: cur }) : `🧠 Модель: по умолчанию (${def.provider}/${def.model})`;
+  const head = plan.modelLine(sel) || `🧠 Модель: по умолчанию (${def.provider}/${def.model})`;
   const lines = [head];
   for (const g of cat.groups || []) {
     lines.push('', `${g.name}: ` + g.models.map((m) => m.id).join(', '));

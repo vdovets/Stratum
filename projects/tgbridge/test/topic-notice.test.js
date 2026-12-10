@@ -23,6 +23,9 @@ const { postCardNotice, messageLink } = require('../src/features/topic-notice');
 
 const bindings = [];
 bindingModel.list = () => bindings;
+// General ищем через модель привязок (get), как в бою.
+bindingModel.get = (chatId, threadId) => bindings.find((b) => Number(b.chatId) === Number(chatId)
+  && (Number(b.threadId) || 0) === (Number(threadId) || 0)) || null;
 
 test('ссылка на карточку: внутренний id супергруппы', () => {
   assert.equal(messageLink(-1001234567890, 55), 'https://t.me/c/1234567890/55');

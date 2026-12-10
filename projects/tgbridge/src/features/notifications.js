@@ -16,7 +16,6 @@
  */
 
 'use strict';
-'use strict';
 
 const { readJson } = require('../lib/http-json');
 const DEDUPE_TTL_MS = 10 * 60 * 1000;

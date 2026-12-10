@@ -10,7 +10,7 @@ const path = require('path');
 const { getApi } = require('./dsh/client');
 const { send, sendWith, tg, sendFile, openFile } = require('./lib/telegram');
 const { messageText } = require('./lib/text');
-const { parseFlags } = require('./lib/flags');
+const { parseFlags, KNOWN_FLAGS } = require('./lib/flags');
 const { skipMirror } = require('./lib/mirror');
 const { topicName } = require('./lib/areas');
 const { sessionsKeyboard } = require('./lib/deeplink');
@@ -483,7 +483,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     if (unknown.length) {
       // Раньше неизвестный флаг тихо шёл в поиск и бот отвечал «Не нашёл».
       return send(chatId, threadId,
-        `Флаг ${unknown[0]} не распознан. Есть: --alias (вторая тема), --move (перенести сюда).`, true);
+        `Флаг ${unknown[0]} не распознан. Есть: ${KNOWN_FLAGS.join(', ')}.`, true);
     }
     if (!needle) {
       return send(chatId, threadId, cmd === '/rebind'

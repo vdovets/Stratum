@@ -39,8 +39,10 @@ test('unary: один конверт client-request на вызов, база б
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://agents.example/api/session/list');
   assert.equal(calls[0].opts.headers.cookie, 'dsh-auth=x=1');
-  assert.deepEqual(JSON.parse(calls[0].opts.body), {
-    type: 'client-request', rpcId: 'unary', method: 'session/list', payload: { args: { _request: {} } },
+  const sent = JSON.parse(calls[0].opts.body);
+  assert.match(sent.rpcId, /^u\d+$/, 'rpcId уникален на вызов');
+  assert.deepEqual({ ...sent, rpcId: undefined }, {
+    type: 'client-request', rpcId: undefined, method: 'session/list', payload: { args: { _request: {} } },
   });
 });
 
@@ -87,4 +89,11 @@ test('call(): бизнес-ошибка несёт код и details', async () 
     assert.match(error.message, /E_NO_SESSION — нет такой/);
     return true;
   });
+});
+
+test('unary: старый хост отдаёт items прямо в result — сессии не теряются', async () => {
+  const { impl } = fakeFetch({ body: { type: 'server-response', result: { ok: true, items: [{ sessionId: 'a' }, { sessionId: 'b' }] } } });
+  const res = await unary({ baseUrl: 'https://x', cookie: 'c=1', endpoint: 'session/list', fetchImpl: impl });
+  assert.equal(res.value, undefined);
+  assert.equal(sessionItems(res.value || res.result).length, 2);
 });

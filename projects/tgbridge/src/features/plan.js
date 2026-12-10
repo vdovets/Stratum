@@ -14,7 +14,6 @@
  */
 
 'use strict';
-'use strict';
 
 const { oneLine } = require('../lib/text');
 const STATUS_MARK = { completed: '✅', in_progress: '▶️', pending: '⬜' };

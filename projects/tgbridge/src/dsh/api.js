@@ -50,14 +50,16 @@ function muxUrl(baseUrl) {
  * статус — сам ответ (cookie до/после рестарта `dsh`: 200 жив, 401 нет).
  * `call()` строится на нём, чтобы конверт собирался в одном месте.
  * @param {{baseUrl:string, cookie:string, endpoint:string, args?:object, timeoutMs?:number, fetchImpl?:Function}} options
- * @returns {Promise<{status:number, ok:boolean, type?:string, value?:any, error?:object, text?:string}>}
+ * @returns {Promise<{status:number, ok:boolean, type?:string, value?:any, result?:object, error?:object, text?:string}>}
  */
+let unarySeq = 0;
+
 async function unary({ baseUrl, cookie, endpoint, args = {}, timeoutMs = DEFAULT_TIMEOUT, fetchImpl = fetch }) {
   const base = String(baseUrl).replace(/\/+$/, '');
   const res = await fetchImpl(`${base}${CHANNEL}/${endpoint}`, {
     method: 'POST',
     headers: jsonHeaders(cookie),
-    body: JSON.stringify({ type: 'client-request', rpcId: 'unary', method: endpoint, payload: { args } }),
+    body: JSON.stringify({ type: 'client-request', rpcId: `u${++unarySeq}`, method: endpoint, payload: { args } }),
     signal: AbortSignal.timeout(timeoutMs),
   });
   const text = await res.text().catch(() => '');
@@ -67,9 +69,9 @@ async function unary({ baseUrl, cookie, endpoint, args = {}, timeoutMs = DEFAULT
   const type = body && body.type;
   const result = (body && body.result) || {};
   if (type !== 'server-response' || result.ok === false) {
-    return { status: res.status, ok: false, type, error: result.error, text };
+    return { status: res.status, ok: false, type, error: result.error, text, result };
   }
-  return { status: res.status, ok: true, type, value: result.value };
+  return { status: res.status, ok: true, type, value: result.value, result };
 }
 
 /** Список сессий из значения `session/list`; форма чужая — пустой список, а не падение. */

@@ -147,7 +147,7 @@ async function showStep(question) {
   question.msgId = sent.ok && sent.result ? sent.result.message_id : null;
   if (question.msgId) {
     topicNotice.postCardNotice({
-      chatId: question.chatId, threadId: question.threadId, title: question.title,
+      chatId: question.chatId, threadId: question.threadId,
       text: `🔔 Вопрос ждёт ответа в теме «${question.title || '#' + question.threadId}».`,
       messageId: question.msgId,
     }).catch((e) => console.error('question notice:', e.message));

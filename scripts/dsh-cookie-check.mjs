@@ -95,7 +95,8 @@ async function save(opts) {
 export async function verifyCookie({ base, cookie, timeoutMs }) {
   const res = await unary({ baseUrl: base, cookie, endpoint: 'session/list', args: { _request: {} }, timeoutMs });
   if (res.status !== 200) return { status: res.status, ok: false, body: String(res.text || '').slice(0, 120) };
-  return { status: 200, ok: true, sessions: sessionItems(res.value).length };
+  // Старый хост отдавал items прямо в result, без value — считаем оба вида.
+  return { status: 200, ok: true, sessions: sessionItems(res.value || res.result).length };
 }
 
 async function verify(opts) {
