@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09T05:54:27.353Z",
+  "generatedAt": "2026-12-10T19:18:47.765Z",
   "base": "origin/main",
-  "branch": "feat/tgbridge-p2-1",
+  "branch": "feat/triplex-10",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.21.0",
+      "base": "1.21.1",
       "next": "1.22.0",
       "near": []
     }
@@ -18,8 +18,8 @@
     "near": [
       {
         "max": 213,
-        "owner": "ветка `chore/stub-covers-1`",
-        "ref": "chore/stub-covers-1"
+        "owner": "ветка `chore/dsh-cookie-rotation-1`",
+        "ref": "chore/dsh-cookie-rotation-1"
       },
       {
         "max": 213,
@@ -33,18 +33,18 @@
       },
       {
         "max": 213,
+        "owner": "ветка `docs/spiral-1`",
+        "ref": "docs/spiral-1"
+      },
+      {
+        "max": 213,
         "owner": "ветка `docs/tgbridge-1.20-deploy-1`",
         "ref": "docs/tgbridge-1.20-deploy-1"
       },
       {
         "max": 213,
-        "owner": "ветка `feat/agent-icon-1`",
-        "ref": "feat/agent-icon-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `feat/plane-2-tail`",
-        "ref": "feat/plane-2-tail"
+        "owner": "ветка `feat/spiral-site-1`",
+        "ref": "feat/spiral-site-1"
       }
     ]
   }
