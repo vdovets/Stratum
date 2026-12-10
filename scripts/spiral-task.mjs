@@ -46,7 +46,6 @@ function splitRef(ref) {
   if (match) return { project: match[1], issue: `#${match[2]}` };
   if (/^#\d+$/.test(full)) return { project: opt('project'), issue: full };
   die(`ссылка на задачу: SPIRAL-7 или #7 (для #7 нужен --project)`);
-  return null;
 }
 
 async function openTask() {
@@ -97,9 +96,8 @@ function summary(issue) {
 
 async function start() {
   const { config, project, issue } = await openTask();
-  const description = issue.description_html || '';
-  const missing = ['Цель', 'Готово, когда'].filter((part) =>
-    !new RegExp(`<h2[^>]*>\\s*${part}\\s*</h2>`, 'i').test(description));
+  const description = (issue.description_html || '').replace(/<[^>]+>/g, ' ');
+  const missing = ['Цель', 'Готово, когда'].filter((part) => !description.includes(part));
   if (missing.length) {
     die(`${summary(issue)}: нет «${missing.join('», «')}» — в работу не берём (§12)`);
   }
@@ -119,6 +117,9 @@ async function start() {
 async function finish(withComment) {
   const { config, project, issue } = await openTask();
   const pr = await pullState(opt('pr'));
+  if (opt('pr') && !pr) {
+    console.error(`ВНИМАНИЕ: PR #${opt('pr')} не прочитан (нет токена, сети или доступ) — статус «Ждёт меня»`);
+  }
   const requested = opt('state');
   const target = requested || (pr ? (pr.merged ? 'Готово' : 'Ждёт меня') : 'Ждёт меня');
   if (dry) {
