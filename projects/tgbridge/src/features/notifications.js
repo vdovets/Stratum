@@ -16,7 +16,9 @@
  */
 
 'use strict';
+'use strict';
 
+const { readJson } = require('../lib/http-json');
 const DEDUPE_TTL_MS = 10 * 60 * 1000;
 const MAX_KEYS = 2000;
 const MAX_TEXT = 3000;
@@ -192,28 +194,6 @@ async function notifyEvent({ sessionId, ev, turn, options = {} } = {}) {
   return null;
 }
 
-/** Прочитать JSON из запроса (как в questions.js). */
-function readJson(req, limit = 64 * 1024) {
-  return new Promise((resolve, reject) => {
-    let body = '';
-    let tooBig = false;
-    req.on('data', (chunk) => {
-      if (tooBig) return;
-      body += chunk;
-      if (body.length > limit) {
-        // Не копим дальше: лишнее тело — не повод занимать память моста.
-        tooBig = true;
-        body = '';
-        if (typeof req.destroy === 'function') req.destroy();
-      }
-    });
-    req.on('end', () => {
-      if (tooBig) return reject(new Error('тело запроса больше ' + limit + ' байт'));
-      try { resolve(body ? JSON.parse(body) : {}); } catch (error) { reject(error); }
-    });
-    req.on('error', reject);
-  });
-}
 
 /**
  * POST /notify — приёмник для плагинов и скриптов: `{sessionId?, kind?, text, dedupeKey?}`.

@@ -1,7 +1,7 @@
 /**
  * @file src/dsh/api.js
  * @role Низкоуровневый клиент внутреннего API dsh web: unary-вызовы и потоковый мультиплексер.
- * @exports createDshApi, authenticate, muxUrl, cookieFromSetCookie
+ * @exports createDshApi, authenticate, unary, sessionItems, muxUrl, cookieFromSetCookie
  * @uses —
  * @invariants Не знает про Telegram и состояние бота; токен живёт только в памяти.
  */
@@ -45,6 +45,39 @@ function muxUrl(baseUrl) {
 }
 
 /**
+ * Один unary-вызов конверта dsh: `{ type:'client-request', rpcId, method, payload:{ args } }`.
+ * Возвращает HTTP-статус как есть и НЕ бросает на не-2xx: бывают проверки, где
+ * статус — сам ответ (cookie до/после рестарта `dsh`: 200 жив, 401 нет).
+ * `call()` строится на нём, чтобы конверт собирался в одном месте.
+ * @param {{baseUrl:string, cookie:string, endpoint:string, args?:object, timeoutMs?:number, fetchImpl?:Function}} options
+ * @returns {Promise<{status:number, ok:boolean, type?:string, value?:any, error?:object, text?:string}>}
+ */
+async function unary({ baseUrl, cookie, endpoint, args = {}, timeoutMs = DEFAULT_TIMEOUT, fetchImpl = fetch }) {
+  const base = String(baseUrl).replace(/\/+$/, '');
+  const res = await fetchImpl(`${base}${CHANNEL}/${endpoint}`, {
+    method: 'POST',
+    headers: jsonHeaders(cookie),
+    body: JSON.stringify({ type: 'client-request', rpcId: 'unary', method: endpoint, payload: { args } }),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const text = await res.text().catch(() => '');
+  if (!res.ok) return { status: res.status, ok: false, text };
+  let body;
+  try { body = JSON.parse(text); } catch { return { status: res.status, ok: false, text }; }
+  const type = body && body.type;
+  const result = (body && body.result) || {};
+  if (type !== 'server-response' || result.ok === false) {
+    return { status: res.status, ok: false, type, error: result.error, text };
+  }
+  return { status: res.status, ok: true, type, value: result.value };
+}
+
+/** Список сессий из значения `session/list`; форма чужая — пустой список, а не падение. */
+function sessionItems(value) {
+  return value && Array.isArray(value.items) ? value.items : [];
+}
+
+/**
  * Обменять launch-токен на cookie.
  * @param {{baseUrl:string, token:string, fetchImpl?:Function}} options
  * @returns {Promise<string>} cookie
@@ -71,27 +104,18 @@ function createDshApi({ baseUrl, cookie, timeoutMs = DEFAULT_TIMEOUT }) {
 
   /** Один unary-вызов; возвращает value или бросает ошибку бизнес-уровня. */
   async function call(endpoint, args = {}) {
-    const rpcId = `c${++rpcSeq}`;
-    const res = await fetch(`${base}${CHANNEL}/${endpoint}`, {
-      method: 'POST',
-      headers: jsonHeaders(cookie),
-      body: JSON.stringify({ type: 'client-request', rpcId, method: endpoint, payload: { args } }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!res.ok) throw new Error(`${endpoint}: HTTP ${res.status} ${await res.text().catch(() => '')}`.trim());
-    const body = await res.json();
-    if (body.type !== 'server-response') throw new Error(`${endpoint}: неожиданный ответ ${body.type}`);
-    const result = body.result || {};
-    if (!result.ok) {
-      const err = result.error || {};
+    const res = await unary({ baseUrl: base, cookie, endpoint, args, timeoutMs });
+    if (res.status !== 200) throw new Error(`${endpoint}: HTTP ${res.status} ${res.text || ''}`.trim());
+    if (res.type !== 'server-response') throw new Error(`${endpoint}: неожиданный ответ ${res.type}`);
+    if (res.error) {
+      const err = res.error;
       const e = new Error(`${endpoint}: ${err.code || 'error'} — ${err.message || 'без текста'}`);
       e.code = err.code;
       e.details = err.details;
       throw e;
     }
-    return result.value;
+    return res.value;
   }
-
   /**
    * Потоковый вызов. onFrame получает каждый кадр 'item'.
    * Возвращает promис, который завершается на 'end' или бросает на 'error'.
@@ -183,4 +207,4 @@ function createDshApi({ baseUrl, cookie, timeoutMs = DEFAULT_TIMEOUT }) {
   };
 }
 
-module.exports = { createDshApi, authenticate, muxUrl, cookieFromSetCookie };
+module.exports = { createDshApi, authenticate, unary, sessionItems, muxUrl, cookieFromSetCookie };

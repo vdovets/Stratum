@@ -9,7 +9,7 @@
  */
 const runtime = require('../runtime');
 const { MAX_PARALLEL } = require('../config');
-const { human } = require('../lib/text');
+const { human, oneLine } = require('../lib/text');
 
 
 /** Ключ темы: чат и ветка; General — threadId 0. */
@@ -84,9 +84,7 @@ function activeCount() { return runtime.counters.active; }
 
 /** Короткая выжимка задачи для статуса. */
 function preview(text, limit = 80) {
-  const one = String(text || '').replace(/\s+/g, ' ').trim();
-  if (one.length <= limit) return one;
-  return one.slice(0, Math.max(1, limit - 1)) + '…';
+  return oneLine(text, limit);
 }
 
 /** Ответ на постановку в очередь: позиция и почему ждём. */

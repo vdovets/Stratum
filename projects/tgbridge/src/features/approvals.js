@@ -18,6 +18,8 @@ const questions = require('./questions');
 const notifications = require('./notifications');
 // Тема «Алерты» живёт в своём модуле: её же зовут уведомления, а цикла быть не должно.
 const { ensureAlertsTopic, postAlert } = require('./alerts');
+// Карточка живёт в теме сессии; о ней же говорит одна строка в General.
+const topicNotice = require('./topic-notice');
 
 // Подтверждения DSH, пересланные плагином в бот.
 const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId, msgId }
@@ -55,6 +57,13 @@ async function askApprovalViaTelegram(reqBody, options = {}) {
     disable_web_page_preview: true,
   });
   const msgId = sent.ok && sent.result ? sent.result.message_id : null;
+  if (msgId) {
+    topicNotice.postCardNotice({
+      chatId, threadId, title: entry.title,
+      text: `🔔 Подтверждение ждёт ответа в теме «${entry.title || '#' + threadId}».`,
+      messageId: msgId,
+    }).catch((e) => console.error('approval notice:', e.message));
+  }
   return await new Promise((resolve) => {
     const signal = options.signal;
     const edit = (label) => {

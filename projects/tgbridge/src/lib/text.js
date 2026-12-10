@@ -1,7 +1,7 @@
 /**
  * @file src/lib/text.js
  * @role Чистые преобразования текста: нарезка под лимит Telegram, markdown → HTML, текст события.
- * @exports chunks, mdToHtml, chunkText, messageText, human, repoFileLinks, fileButtons
+ * @exports chunks, mdToHtml, chunkText, messageText, human, repoFileLinks, fileButtons, clip, oneLine
  * @uses —
  * @invariants Без сети и состояния. mdToHtml экранирует HTML из ответа агента
  *   и превращает относительные ссылки на файлы репозитория в GitHub-ссылки:
@@ -100,4 +100,15 @@ function fileButtons(files) {
   return rows;
 }
 
-module.exports = { chunks, mdToHtml, chunkText, messageText, human, repoFileLinks, fileButtons };
+/** Обрезать текст под лимит с «…» на конце; переводы строк не трогает. */
+function clip(text, max = 90) {
+  const value = String(text === undefined || text === null ? '' : text);
+  return value.length > max ? value.slice(0, Math.max(1, max - 1)) + '…' : value;
+}
+
+/** Одна строка: пробелы схлопнуты, длинное обрезано (сводки и заголовки). */
+function oneLine(text, max = 90) {
+  return clip(String(text === undefined || text === null ? '' : text).replace(/\s+/g, ' ').trim(), max);
+}
+
+module.exports = { chunks, mdToHtml, chunkText, messageText, human, repoFileLinks, fileButtons, clip, oneLine };
