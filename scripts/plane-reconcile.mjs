@@ -170,16 +170,12 @@ async function loadTasks(config) {
   const inWorkNames = new Set(['в работе', 'in progress', 'in-progress']);
   for (const ws of WORKSPACES) {
     const cfg = { ...config, slug: ws.slug };
-    let projects = [];
-    try {
-      projects = await planeListAll(cfg, '/projects/');
-    } catch (e) {
-      tasks.push({ id: `${ws.slug}:?`, name: `проекты недоступны: ${String(e.message).slice(0, 120)}`, state: '', inWork: false });
-      continue;
-    }
+    // Ошибка чтения проекта не проглатывается: слепой прогон сказал бы «чисто».
+    // Такой же fail-closed, как у сторожа рестарта (docs/control-and-safety.md).
+    const projects = await planeListAll(cfg, '/projects/');
     for (const project of projects) {
       const issues = await planeListAll(cfg, `/projects/${project.id}/issues/`);
-      const states = await planeListAll(cfg, `/projects/${project.id}/states/`).catch(() => []);
+      const states = await planeListAll(cfg, `/projects/${project.id}/states/`);
       const byId = new Map(states.map((s) => [s.id, s]));
       for (const issue of issues) {
         const state = byId.get(issue.state);

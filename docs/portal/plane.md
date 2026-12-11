@@ -158,7 +158,7 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 |---|---|
 | Пространства и проекты | `GET /api/v1/workspaces/{slug}/projects/` (PAT) |
 | Участники | `GET /api/v1/workspaces/{slug}/members/` |
-| Приглашения | `GET /api/v1/workspaces/{slug}/invitations/` — `accepted` должен быть `true` после входа |
+| Приглашения | `GET /api/users/me/workspaces/invitations/` до приёма; после приёма строки удаляются — проверять по `GET /api/workspaces/{slug}/members/` (`agent@stratum.is`, role=20) |
 | Функции проекта | `GET /api/v1/workspaces/{slug}/projects/{id}/` — `cycle_view`, `module_view` |
 | Задачи | `node scripts/plane-task.mjs list --project SO` |
 | Расхождения Plane ↔ DSH | `node scripts/plane-reconcile.mjs --dry-run` |
