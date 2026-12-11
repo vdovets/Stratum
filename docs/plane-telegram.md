@@ -119,7 +119,15 @@ Plane ходит к нему по имени `plane-hook`, без DNS и сер�
 node scripts/plane-digest.mjs --dry-run            # утренний, только напечатать
 node scripts/plane-digest.mjs evening --dry-run    # вечерний
 node scripts/plane-digest.mjs                      # отправить в тему «Дела»
+node scripts/plane-digest.mjs --project SPIRAL     # другой проект воркспейса
 ```
+
+Проект берётся по цепочке: `--project <имя|id>` → `PLANE_PROJECT` →
+`project` из `infra/plane/hook/notify.json`. Это нужно с 11.12: в воркспейсе три
+проекта, и без проекта дайджест падает («проектов несколько») — намеренно, чтобы
+новость не приходила из чужого проекта. Расписание (08:00 и 20:00) работает без
+флагов — проект у него из `notify.json`.
+
 
 Тема берётся из `infra/plane/hook/notify.json` (`chat`, `thread`), токен бота —
 `/run/secrets/tgbridge.env`. Источник правды — файл в репозитории: его правит агент

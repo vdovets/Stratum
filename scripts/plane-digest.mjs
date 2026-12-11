@@ -11,7 +11,10 @@
  *   node scripts/plane-digest.mjs evening    # вечерний
  *   node scripts/plane-digest.mjs --dry-run  # напечатать текст, в Telegram не отправлять
  *   node scripts/plane-digest.mjs --json     # машинный формат (без отправки)
+ *   node scripts/plane-digest.mjs --project ND  # проект, когда в воркспейсе их несколько
  *
+ * Проект — первый из: `--project <имя|id>` (argv), `PLANE_PROJECT`, `project` из
+ * notify.json. Без проекта и при нескольких проектах — ошибка, а не догадка.
  * Тема — infra/plane/hook/notify.json (`chat`, `thread`); токен бота —
  * /run/secrets/tgbridge.env. Расписание — schedule_create в DSH (08:00 и 20:00).
  */
@@ -21,12 +24,37 @@ import { pathToFileURL } from 'node:url';
 import { planeConfig, planeListAll, resolveProject, issueUrl, mainRoot } from './lib/plane-api.mjs';
 
 const argv = process.argv.slice(2);
-const ALLOWED = new Set(['morning', 'evening', '--dry-run', '--json']);
-const unknown = argv.filter((a) => !ALLOWED.has(a));
+const ALLOWED = new Set(['morning', 'evening', '--dry-run', '--json', '--project']);
+// `--project <имя>` и `--project=<имя>` — argv главнее переменной окружения.
+const unknown = argv.filter((a, i) => !ALLOWED.has(a)
+  && !a.startsWith('--project=')
+  && argv[i - 1] !== '--project');
 if (unknown.length) {
-  console.error(`plane-digest: неизвестный аргумент: ${unknown.join(' ')}; допустимо: morning | evening | --dry-run | --json`);
+  console.error(`plane-digest: неизвестный аргумент: ${unknown.join(' ')}; допустимо: morning | evening | --dry-run | --json | --project <имя>`);
   process.exit(2);
 }
+
+function projectArg() {
+  const eq = argv.find((a) => a.startsWith('--project='));
+  if (eq) return eq.slice('--project='.length);
+  const i = argv.indexOf('--project');
+  return i >= 0 ? argv[i + 1] || '' : '';
+}
+if (argv.includes('--project') && !projectArg()) {
+  console.error('plane-digest: --project без имени; допустимо: --project <имя|id>');
+  process.exit(2);
+}
+
+/** Проект по умолчанию из notify.json (`project`) — чтобы расписание не падало на нескольких проектах. */
+function projectFromNotify() {
+  try {
+    const notify = JSON.parse(readFileSync(NOTIFY_FILE, 'utf8'));
+    return String(notify.project || '');
+  } catch {
+    return '';
+  }
+}
+
 const has = (flag) => argv.includes(flag);
 const mode = argv.find((a) => a === 'evening' || a === 'morning') || 'morning';
 const DRY = has('--dry-run');
@@ -148,7 +176,8 @@ async function findWaitingComments(config, projectId, openRows, options = {}) {
 
 async function main() {
   const config = planeConfig();
-  const project = await resolveProject(config, process.env.PLANE_PROJECT || '');
+  const wanted = projectArg() || process.env.PLANE_PROJECT || projectFromNotify();
+  const project = await resolveProject(config, wanted);
   const [issues, states] = await Promise.all([
     planeListAll(config, `/projects/${project.id}/issues/`),
     planeListAll(config, `/projects/${project.id}/states/`),
