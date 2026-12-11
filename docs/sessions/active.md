@@ -27,6 +27,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `.worktrees/parallel-sessions-3` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `.worktrees/bitrix24-crm-1` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `.worktrees/inbox-2 + .worktrees/mcp-2-docs` | #168, #170 | ждёт ревью | 2026-12-07 |
+| Снижение расхода токенов | `docs/token-economy-1` | `.worktrees/token-economy-1` | #417 | ждёт мержа | 2026-12-12 |
 | Spiral Stratum 2 — версии страниц, цели задач и модули | `feat/spiral-stratum-2` | `.worktrees/spiral-stratum-2` | #389 | ждёт мержа | 2026-12-11 |
 | Версии всех сайтов в /versions.html | `feat/versions-all-1` | `.worktrees/versions-all-1` | #392 | влито и выложено | 2026-12-11 |
 | Планер: Stratum One 3 — раздел «Stratum One» на портале | `feat/one-portal-1` | `.worktrees/one-portal-1` | #377 — влит squash c7bedf3 | выложено — портал 1.15.0 в проде, 48 страниц (+versions), «Мысли» удалены | 2026-12-10 |
