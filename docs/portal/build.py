@@ -57,7 +57,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.15.0'
+VERSION = '1.16.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -65,6 +65,18 @@ VERSION = '1.15.0'
 PAGE_HASH_TOKEN = '__page_hash__'
 BUILD_AT_TOKEN = '__build_at__'
 VERSIONS_PAGE = 'versions.html'
+
+# Сайты, страницы которых собираются вне портала, но входят в общий индекс версий.
+# Сканируются локальные артефакты сборки; на CI журнала может не быть — тогда таблица
+# сайта просто не появляется, ошибки нет.
+SITE_SCAN = (
+    ('Журнал', 'https://offlinenet.tech/',
+     os.path.join(REPO, 'journal', 'dist'), 'journal/dist'),
+    ('Сайт Spiral', 'https://spiral.stratum.is/',
+     os.path.join(REPO, 'infra', 'spiral-site', 'html'), 'infra/spiral-site/html'),
+)
+META_VERSION = re.compile(r'<meta name=build-version content="([^"]+)">')
+META_COMMIT = re.compile(r'<meta name=build-commit content="([^"]+)">')
 PAGE_HASH_META = re.compile(r'<meta name=page-hash content="([0-9a-f]{8})">')
 PAGE_HASH_FOOT = re.compile(r'<span id="page-hash">([0-9a-f]{8})</span>')
 
@@ -428,29 +440,78 @@ def finalize_pages(out):
             if name != VERSIONS_PAGE}
 
 
-def page_versions(hashes):
-    """Индекс версий: страница · версия · коммит · хеш · источник."""
+def scan_site_pages():
+    """Страницы других наших сайтов: локальные артефакты сборки и их хеши."""
     rows = []
+    for site, base, directory, source_root in SITE_SCAN:
+        if not os.path.isdir(directory):
+            continue
+        files = []
+        for root, _dirs, names in os.walk(directory):
+            files.extend(os.path.join(root, name) for name in names if name.endswith('.html'))
+        for path in sorted(files):
+            rel = os.path.relpath(path, directory).replace(os.sep, '/')
+            with open(path, encoding='utf-8') as fh:
+                text = fh.read()
+            found = PAGE_HASH_META.search(text)
+            version = META_VERSION.search(text)
+            commit = META_COMMIT.search(text)
+            digest = found.group(1) if found else hashlib.sha256(
+                text.encode('utf-8')).hexdigest()[:8]
+            if rel == 'index.html':
+                href = base
+            elif rel == 'en/index.html':
+                href = base + 'en/'
+            else:
+                href = base + rel
+            rows.append({
+                'site': site, 'title': rel, 'href': href,
+                'version': ('v' + version.group(1)) if version else '—',
+                'commit': commit.group(1) if commit else '—',
+                'hash': digest, 'source': source_root + '/' + rel,
+            })
+    return rows
+
+
+def versions_table(rows):
+    trs = ''.join(
+        f'<tr><td><a href="{html.escape(row["href"])}">{html.escape(row["title"])}</a></td>'
+        f'<td class=d>{html.escape(row["version"])}</td>'
+        f'<td class=d><code>{html.escape(row["commit"])}</code></td>'
+        f'<td class=d><code>{html.escape(row["hash"])}</code></td>'
+        f'<td class=d><code>{html.escape(row["source"])}</code></td></tr>'
+        for row in rows)
+    return ('<table><thead><tr><th scope="col">страница</th><th scope="col">версия</th>'
+            '<th scope="col">коммит</th><th scope="col">хеш</th><th scope="col">источник</th>'
+            '</tr></thead><tbody>' + trs + '</tbody></table>')
+
+
+def page_versions(hashes):
+    """Индекс версий всех сайтов: страница · версия · коммит · хеш · источник."""
+    portal = []
     for href, title, _group, source, _checked in PAGES:
-        digest = hashes.get(href, '—')
-        rows.append(
-            f'<tr><td><a href="{href}">{html.escape(title)}</a></td>'
-            f'<td class=d>v{BUILD["version"]}</td>'
-            f'<td class=d><code>{BUILD["commit"]}</code></td>'
-            f'<td class=d><code>{digest}</code></td>'
-            f'<td class=d><code>{html.escape(source)}</code></td></tr>')
-    body = f"""<p class=lead>Страница, версия сборки, коммит, хеш HTML и источник.
-Хеш — sha256 от собранной страницы (8 символов): меняется только при изменении
-содержимого, а не при каждой сборке. Список строится из <code>PAGES</code> и
-сверяется тестом сборки; руками не правится.</p>
+        portal.append({'title': title, 'href': href, 'version': 'v' + BUILD['version'],
+                       'commit': BUILD['commit'], 'hash': hashes.get(href, '—'),
+                       'source': source})
+    external = scan_site_pages()
+    sections = ['<h2>Портал</h2>' + versions_table(portal)]
+    for site, _base, _directory, _source in SITE_SCAN:
+        rows = [row for row in external if row['site'] == site]
+        if rows:
+            sections.append(f'<h2>{html.escape(site)}</h2>' + versions_table(rows))
+    total = len(portal) + len(external)
+    sites = 1 + len({row['site'] for row in external})
+    body = f"""<p class=lead>Страницы всех сайтов, которые мы собираем: портал, журнал и сайт
+Spiral. Хеш — sha256 от HTML (8 символов); у страниц без своего <code>meta page-hash</code>
+он считается от отданного файла. Список строится сборкой из <code>PAGES</code> и локальных
+артефактов сайтов; руками не правится.</p>
 <div class=note><b>v{BUILD['version']}</b> · коммит {BUILD['commit']} · собрано {BUILD['at']}
- · {len(PAGES)} страниц</div>
-<table><thead><tr><th scope="col">страница</th><th scope="col">версия</th>
-<th scope="col">коммит</th><th scope="col">хеш</th><th scope="col">источник</th></tr></thead>
-<tbody>{''.join(rows)}</tbody></table>
+ · {sites} сайта · {total} страниц</div>
+{''.join(sections)}
 <p class=meta>Хеш страницы дополняет номера объектов реестра (<code>docs/recon/</code>),
 а не заменяет их: у объектов свои номера и версии. Версий блоков нет намеренно.</p>"""
-    return shell('Версии', 'страницы · версия · коммит · хеш · источник', body, VERSIONS_PAGE)
+    return shell('Версии', 'все сайты · страница · версия · коммит · хеш · источник',
+                 body, VERSIONS_PAGE)
 
 
 def plural(n, one, few, many):

@@ -258,11 +258,28 @@ def main(out=None):
     else:
         text = open(versions_html, encoding='utf-8').read()
         rows = re.findall(r'<tr><td><a href="([^"]+)">', text)
+        external = build.scan_site_pages()
+        allowed = {row['href'] for row in external}
         for href in rows:
-            if href not in pages:
+            if href not in pages and href not in allowed:
                 errors.append(f'versions.html: лишняя строка — {href}')
-        if len(rows) != len(pages):
-            errors.append(f'versions.html: строк {len(rows)}, а страниц PAGES {len(pages)}')
+        expected = len(pages) + len(external)
+        if len(rows) != expected:
+            errors.append(f'versions.html: строк {len(rows)}, а ожидается {expected}'
+                          f' ({len(pages)} портал + {len(external)} другие сайты)')
+        for row in external:
+            if row['site'] == 'Журнал' and not row['href'].startswith('https://offlinenet.tech/'):
+                errors.append(f'versions.html: у журнала чужой домен — {row["href"]}')
+            found = re.search(
+                rf'<tr><td><a href="{re.escape(row["href"])}">.*?</tr>', text)
+            if not found:
+                errors.append(f'versions.html: нет строки для {row["href"]}')
+                continue
+            cells = re.findall(r'<td[^>]*>(.*?)</td>', found.group(0), re.S)
+            if len(cells) != 5:
+                errors.append(f'versions.html: у {row["href"]} не пять колонок')
+            elif row['hash'] not in cells[3]:
+                errors.append(f'versions.html: у {row["href"]} хеш не совпадает')
         for href, title, _group, _source, _checked in build.PAGES:
             row = re.search(
                 rf'<tr><td><a href="{re.escape(href)}">.*?</tr>', text)
