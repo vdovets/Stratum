@@ -37,3 +37,4 @@
 | 2026-12-11 | `/workspace/.worktrees/gc-12` | `docs/gc-12` | удалено | PR #391 merged (запись уборки №2) |
 | 2026-12-11 | `/workspace/.worktrees/docs-2` | `docs/docs-2` | удалено | PR #400 merged (почта и планер на портале) |
 | 2026-12-11 | `/workspace/.worktrees/deploy-4` | `docs/deploy-4` | удалено | PR #401 merged (запись выкладки 1.15.0) |
+| 2026-12-11 | `/workspace/.worktrees/guards-4` | `docs/guards-4` | удалено | PR #402 merged (починка журнала инцидентов, карточка блока 4) |
