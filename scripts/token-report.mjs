@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+// token-report — сколько токенов жгут сессии DSH и на что они уходят.
+//
+// Зачем: «система жжёт токены» — это ощущение, пока нет чисел. Считаем по
+// журналам сессий (`$DSH_HOME/sessions/*/session-*/session.v4.jsonl.zstd`):
+// запросы, вход без кэша, кэш-чтение, выход, средний промпт, топ сессий
+// и размер схемы инструментов (сколько из каждого запроса — это описание
+// инструментов, а не работа).
+//
+//   node scripts/token-report.mjs                 # 7 дней, топ-10
+//   node scripts/token-report.mjs --days 14 --top 15
+//   node scripts/token-report.mjs --json          # машиночитаемо
+//   node scripts/token-report.mjs --schema        # только схема инструментов
+//
+// Только чтение: скрипт ничего не пишет и не отправляет.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
+import path from 'node:path'
+import { zstdDecompressSync } from 'node:zlib'
+
+const args = process.argv.slice(2)
+const flag = (name) => args.includes(`--${name}`)
+const opt = (name, fallback) => {
+  const i = args.indexOf(`--${name}`)
+  return i >= 0 && args[i + 1] ? args[i + 1] : fallback
+}
+
+const days = Number(opt('days', 7))
+const top = Number(opt('top', 10))
+const asJson = flag('json')
+const schemaOnly = flag('schema')
+const root = opt('sessions-dir', process.env.DSH_SESSIONS_DIR || path.join(homedir(), '.dsh', 'sessions'))
+
+if (!existsSync(root)) {
+  console.error(`нет каталога сессий: ${root} (укажите --sessions-dir или DSH_SESSIONS_DIR)`)
+  process.exit(2)
+}
+
+const since = Date.now() - days * 864e5
+
+/** Один журнал сессии → сводка по запросам. */
+function readSession(file) {
+  let text
+  try {
+    text = zstdDecompressSync(readFileSync(file)).toString('utf8')
+  } catch {
+    return null
+  }
+  const result = {
+    title: '',
+    preset: '',
+    cwd: '',
+    start: 0,
+    end: 0,
+    requests: 0,
+    input: 0,
+    cacheRead: 0,
+    cacheWrite: 0,
+    output: 0,
+    prompts: [],
+    header: null,
+  }
+  for (const line of text.split('\n')) {
+    if (!line) continue
+    let event
+    try {
+      event = JSON.parse(line)
+    } catch {
+      continue
+    }
+    const time = Number(event.time) || 0
+    if (time) {
+      if (!result.start || time < result.start) result.start = time
+      if (time > result.end) result.end = time
+    }
+    if (event.type === 'session/title' && event.data?.title) result.title = event.data.title
+    if (event.type === 'session' && event.data) {
+      result.preset = event.data.agentPreset || result.preset
+      result.cwd = event.data.cwd || result.cwd
+    }
+    if (event.type === 'request/header' && event.data?.header && !result.header) result.header = event.data.header
+    if (event.type === 'assistant/message' && event.data?.usage) {
+      const u = event.data.usage
+      const prompt = (u.inputTokens || 0) + (u.cacheReadTokens || 0) + (u.cacheWriteTokens || 0)
+      result.requests += 1
+      result.input += u.inputTokens || 0
+      result.cacheRead += u.cacheReadTokens || 0
+      result.cacheWrite += u.cacheWriteTokens || 0
+      result.output += u.outputTokens || 0
+      result.prompts.push(prompt)
+    }
+  }
+  result.total = result.input + result.cacheRead + result.cacheWrite + result.output
+  return result
+}
+
+/** Схема инструментов одного запроса → токены по серверам (оценка: 4 символа ≈ 1 токен). */
+function schemaByServer(header) {
+  const groups = new Map()
+  for (const tool of header?.tools || []) {
+    const m = /^mcp__(.+?)__/.exec(tool.name)
+    const key = m ? `mcp:${m[1]}` : `core:${tool.name}`
+    const entry = groups.get(key) || { count: 0, chars: 0 }
+    entry.count += 1
+    entry.chars += JSON.stringify(tool).length
+    groups.set(key, entry)
+  }
+  return [...groups]
+    .map(([name, v]) => ({ name, count: v.count, tokens: Math.round(v.chars / 4) }))
+    .sort((a, b) => b.tokens - a.tokens)
+}
+
+const sessions = []
+for (const workspace of readdirSync(root)) {
+  const dir = path.join(root, workspace)
+  let entries
+  try {
+    if (!statSync(dir).isDirectory()) continue
+    entries = readdirSync(dir)
+  } catch {
+    continue
+  }
+  for (const entry of entries) {
+    if (!entry.startsWith('session-')) continue
+    const file = path.join(dir, entry, 'session.v4.jsonl.zstd')
+    if (!existsSync(file)) continue
+    const s = readSession(file)
+    if (!s || !s.requests) continue
+    if (s.end < since) continue
+    s.id = entry.replace('session-', '')
+    sessions.push(s)
+  }
+}
+
+if (!sessions.length) {
+  console.log(`сессий с запросами за ${days} дн. нет в ${root}`)
+  process.exit(0)
+}
+
+const sorted = [...sessions].sort((a, b) => b.total - a.total)
+const newestHeader = [...sessions]
+  .filter((s) => s.header)
+  .sort((a, b) => b.end - a.end)[0]?.header
+const schema = newestHeader ? schemaByServer(newestHeader) : []
+const schemaTotal = schema.reduce((n, s) => n + s.tokens, 0)
+
+const sum = (key) => sessions.reduce((n, s) => n + s[key], 0)
+const totals = {
+  sessions: sessions.length,
+  requests: sessions.reduce((n, s) => n + s.requests, 0),
+  input: sum('input'),
+  cacheRead: sum('cacheRead'),
+  cacheWrite: sum('cacheWrite'),
+  output: sum('output'),
+  total: sum('total'),
+}
+const prompts = sessions.flatMap((s) => s.prompts)
+totals.avgPrompt = Math.round(prompts.reduce((a, b) => a + b, 0) / prompts.length)
+totals.maxPrompt = Math.max(...prompts)
+
+const byDay = new Map()
+for (const s of sessions) {
+  const day = new Date(s.end).toISOString().slice(0, 10)
+  const d = byDay.get(day) || { sessions: 0, requests: 0, cacheRead: 0, output: 0, total: 0 }
+  d.sessions += 1
+  d.requests += s.requests
+  d.cacheRead += s.cacheRead
+  d.output += s.output
+  d.total += s.total
+  byDay.set(day, d)
+}
+
+const M = (n) => `${(n / 1e6).toFixed(1)}M`
+const K = (n) => `${(n / 1e3).toFixed(1)}k`
+
+if (asJson) {
+  console.log(
+    JSON.stringify(
+      {
+        windowDays: days,
+        root,
+        totals,
+        days: [...byDay].sort().map(([day, d]) => ({ day, ...d })),
+        sessions: sorted.slice(0, top).map((s) => ({
+          id: s.id,
+          title: s.title,
+          preset: s.preset,
+          requests: s.requests,
+          avgPrompt: Math.round(s.prompts.reduce((a, b) => a + b, 0) / s.requests),
+          total: s.total,
+          output: s.output,
+        })),
+        schema: { total: schemaTotal, servers: schema.slice(0, 12) },
+      },
+      null,
+      2,
+    ),
+  )
+  process.exit(0)
+}
+
+if (schemaOnly) {
+  console.log(`Схема инструментов: ~${K(schemaTotal)} токенов, ${newestHeader.tools.length} инструментов`)
+  for (const s of schema.slice(0, 20)) console.log(`  ${s.name.padEnd(28)} ${K(s.tokens).padStart(7)}  n=${s.count}`)
+  process.exit(0)
+}
+
+console.log(`Период: последние ${days} дн., каталог ${root}`)
+console.log(
+  `Сессий: ${totals.sessions}  запросов: ${totals.requests}  ` +
+    `вход: ${M(totals.input)}  кэш-чтение: ${M(totals.cacheRead)}  ` +
+    `кэш-запись: ${M(totals.cacheWrite)}  выход: ${M(totals.output)}  всего: ${M(totals.total)}`,
+)
+console.log(
+  `Промпт на запрос: средний ${K(totals.avgPrompt)}, максимум ${K(totals.maxPrompt)}; ` +
+    `схема инструментов в нём: ~${K(schemaTotal)} (${Math.round((schemaTotal / totals.avgPrompt) * 100)}% от среднего)`,
+)
+console.log('\nПо дням:')
+for (const [day, d] of [...byDay].sort()) {
+  console.log(`  ${day}  сессий ${String(d.sessions).padStart(2)}  запросов ${String(d.requests).padStart(5)}  кэш ${M(d.cacheRead).padStart(7)}  выход ${M(d.output).padStart(6)}  всего ${M(d.total)}`)
+}
+console.log(`\nТоп-${Math.min(top, sorted.length)} сессий:`)
+for (const s of sorted.slice(0, top)) {
+  const avg = Math.round(s.prompts.reduce((a, b) => a + b, 0) / s.requests)
+  console.log(`  ${M(s.total).padStart(7)}  запр. ${String(s.requests).padStart(4)}  ср.промпт ${K(avg).padStart(6)}  ${s.title || '(без темы)'}`)
+}
+console.log('\nСхема инструментов (из самого свежего запроса):')
+for (const s of schema.slice(0, 12)) console.log(`  ${s.name.padEnd(28)} ${K(s.tokens).padStart(7)}  n=${s.count}`)
