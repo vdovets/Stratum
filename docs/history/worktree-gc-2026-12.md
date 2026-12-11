@@ -39,3 +39,6 @@
 | 2026-12-11 | `/workspace/.worktrees/deploy-4` | `docs/deploy-4` | удалено | PR #401 merged (запись выкладки 1.15.0) |
 | 2026-12-11 | `/workspace/.worktrees/guards-4` | `docs/guards-4` | удалено | PR #402 merged (починка журнала инцидентов, карточка блока 4) |
 | 2026-12-11 | `/workspace/.worktrees/block5` | `docs/block5` | удалено | PR #405 merged (страница «планер»: приглашения, Pages, пиктограммы) |
+| 2026-12-11 | `/workspace/.worktrees/versions-all-1` | `feat/versions-all-1` | удалено | PR #392 merged (все сайты в `/versions.html`, портал 1.16.0 выложен) |
+| 2026-12-11 | `/workspace/.worktrees/spiral-task-1` | `feat/spiral-task-1` | удалено | PR #394 merged (`spiral-task.mjs`) |
+| 2026-12-11 | `/workspace/.worktrees/deploy-1-16` | `docs/deploy-1-16` | удалено | PR #404 merged (запись выкладки 1.16.0) |
