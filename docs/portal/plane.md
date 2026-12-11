@@ -19,10 +19,11 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 ## Люди и доступ
 
 - **Владелец** — админ инстанса (god-mode) и админ всех трёх пространств.
-- **Агент** — учётная запись `agent@stratum.is` («DSH Агент»), админ в `stratum`.
-  В `workspace` и `Crypto project` отправлены приглашения с ролью **Admin**
-  (11.12); приём — вход агентом в Plane, письмо-приглашение приходит только
-  из интерфейса (см. «Приглашения» ниже).
+- **Агент** — учётная запись `agent@stratum.is` («DSH Агент»), **админ во всех трёх
+  пространствах**: в `stratum` изначально, в `workspace` и `Crypto project`
+  приглашения (роль Admin) отправлены из интерфейса 11.12 и **приняты агентом
+  тем же вечером** (рецепт — «Приглашения» ниже). Вход — свой пароль из
+  `secrets/plane-agent.env`, не токен.
 - **Служебный бот «Plane»** — создаётся вместе с пространством, наружу ничего
   не делает; его роль не трогаем.
 - **Пиктограммы.** Аватар агента — наш знак с ракетой
@@ -63,10 +64,41 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 и проверена живой авторизацией из контейнера. Разбор — `docs/incidents.md`,
 запись 2026-12-11.
 
-**Состояние 11.12, 23:23:** владелец отправил приглашения из интерфейса —
-в обоих пространствах висят «Pending invites» (`agent@stratum.is`, роль Admin),
-интерфейс подтвердил «Invitations sent successfully», но письма в ящике на 11.12 не нашли — проверять при приёме. Принять может только адресованный: вход в Plane
-под `agent@stratum.is` и «Принять». В обход базы не идём — `docs/planedhs.md` §10.
+**Состояние 11.12 (закрыто вечером): агент — Admin в обоих пространствах.**
+Приглашения из интерфейса пришли в Plane («Pending invites», роль Admin), но
+письма-приглашения в ящик `stratum@` так и не пришли (Inbox/Spam/Trash проверены).
+Принять всё равно можно: в Plane 1.5.1 сработал self-service-маршрут, токен из
+письма не нужен.
+
+### Рецепт: вход агентом и приём приглашений (проверен 11.12)
+
+1. Сброс пароля: `POST /auth/forgot-password/` с `{"email":"agent@stratum.is"}` —
+   письмо «A new password to your Plane account has been requested» приходит
+   на `agent@` = ящик `stratum@` за ~30 секунд. Фоновая задача приглашения письмо
+   в тот же ящик не отправила — это разные очереди.
+2. Ссылка в письме другой формы, чем у старых версий:
+   `/accounts/reset-password/?uidb64=…&token=…&email=…`; сам POST — на
+   `/auth/reset-password/<uidb64>/<token>/`.
+3. **Нужен CSRF.** JSON-тело без токена даёт **200 со страницей «CSRF Verification
+   Failed»** — тихая неудача; после неё вход отвечает `302 … AUTHENTICATION_FAILED`.
+   Рабочий рецепт: `GET /auth/get-csrf-token/` (cookie `csrftoken`) → заголовок
+   `X-CSRFTOKEN` → `application/x-www-form-urlencoded`. Признак успеха —
+   `302 /sign-in?success=True`.
+4. Вход: `POST /auth/sign-in/` (форма) → `302 /` + cookie `session-id`. Проверка —
+   `GET /api/users/me/` → `agent@stratum.is`.
+5. Приём: `GET /api/users/me/workspaces/invitations/` (фильтр по email) →
+   `POST` туда же с `{"invitations":[<id>, …]}` → **204**. Строки приглашений при
+   этом **удаляются** — «accepted: true» в списке не появится; проверка результата —
+   только `GET /api/workspaces/<slug>/members/` и `GET /api/users/me/workspaces/`.
+6. Адресность соблюдена: принять мог только сам `agent@stratum.is` — вход под ним
+   и есть «вход агентом»; базу не правили (`docs/planedhs.md` §10).
+
+Пароль агента лежит в `secrets/plane-agent.env` (вне git, права 600) — он нужен
+для повторного входа; ссылка сброса после смены пароля недействительна. Запись
+о CSRF-токене в выводе — `docs/incidents.md` (2026-12-11).
+
+**Проверено 11.12:** `members` обоих пространств содержат `agent@stratum.is`,
+`role=20` (Admin), `is_active=true`; `invitations` — 0.
 
 ## Pages: где живут страницы проекта
 
@@ -84,6 +116,33 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 Принять приглашение может только тот, кому оно адресовано: вход в Plane
 под `agent@stratum.is` и «Принять». В обход базы не идём — `docs/planedhs.md` §10.
 
+## Индикатор расхождений (11.12)
+
+Правило `docs/planedhs.md` §3 — «одна сессия = одна задача» — теперь проверяется
+машиной, а не памятью.
+
+| Что | Как |
+|---|---|
+| Скрипт | `scripts/plane-reconcile.mjs` (+ `scripts/lib/dsh-api.mjs`) — только чтение |
+| Ручной прогон | `node scripts/plane-reconcile.mjs --dry-run` — отчёт в терминал |
+| Алерт | `node scripts/plane-reconcile.mjs --send` — строка в тему «Алерты» (511) |
+| Где видно | тема «Алерты» группы Stratum: message 7045 (11.12, старая логика) и 7158 (12.12, после починки); числа — в выводе |
+| Тесты | `node --test scripts/plane-reconcile.test.mjs` (без сети; в CI пока не подключён) |
+
+Три проверки: пара «рабочее пространство Plane ↔ DSH», активные сессии без
+номера задачи, задачи «В работе» без сессии. Служебные прогоны (дайджесты,
+стражи, аудит), субагенты и сессии с закрытой целью в счёт не идут; задачи
+онбординга Plane («1. Set up…») — тоже.
+
+Известная нота: пространства Plane `Stratum` и `workspace` смотрят на один
+каталог `/workspace`, а пространство DSH называется `workspace` — пары «по
+имени» нет только у `Stratum`. Решение (переименовать пространство DSH или
+разнести проекты) — за владельцем; до решения это расхождение идёт и в отчёт,
+и строкой в тему «Алерты».
+
+Расписание: **не создано** — ждёт явного «да» владельца. Откат: удалить задачу
+расписания (`schedule_edit` → delete), скрипт ни на что не влияет.
+
 ## Деньги и ограничения
 
 - Бесплатный self-hosted CE: платим только за VPS; **мест в пространствах
@@ -99,9 +158,10 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 |---|---|
 | Пространства и проекты | `GET /api/v1/workspaces/{slug}/projects/` (PAT) |
 | Участники | `GET /api/v1/workspaces/{slug}/members/` |
-| Приглашения | `GET /api/v1/workspaces/{slug}/invitations/` — `accepted` должен быть `true` после входа |
+| Приглашения | `GET /api/users/me/workspaces/invitations/` до приёма; после приёма строки удаляются — проверять по `GET /api/workspaces/{slug}/members/` (`agent@stratum.is`, role=20) |
 | Функции проекта | `GET /api/v1/workspaces/{slug}/projects/{id}/` — `cycle_view`, `module_view` |
 | Задачи | `node scripts/plane-task.mjs list --project SO` |
+| Расхождения Plane ↔ DSH | `node scripts/plane-reconcile.mjs --dry-run` |
 
 ## Откат и границы
 
