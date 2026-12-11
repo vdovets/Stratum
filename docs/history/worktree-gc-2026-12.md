@@ -35,3 +35,5 @@
 | 2026-12-11 | `/workspace/.worktrees/identities-1` | `docs/identities-1` | удалено | PR #390 merged (plane@, язык темы, участники) |
 | 2026-12-11 | `/workspace/.worktrees/guards-11b` | `docs/guards-11` | удалено | PR #388 merged (стражи блока 2/3, карточки S-0020…S-0022) |
 | 2026-12-11 | `/workspace/.worktrees/gc-12` | `docs/gc-12` | удалено | PR #391 merged (запись уборки №2) |
+| 2026-12-11 | `/workspace/.worktrees/docs-2` | `docs/docs-2` | удалено | PR #400 merged (почта и планер на портале) |
+| 2026-12-11 | `/workspace/.worktrees/deploy-4` | `docs/deploy-4` | удалено | PR #401 merged (запись выкладки 1.15.0) |
