@@ -126,8 +126,8 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 | Скрипт | `scripts/plane-reconcile.mjs` (+ `scripts/lib/dsh-api.mjs`) — только чтение |
 | Ручной прогон | `node scripts/plane-reconcile.mjs --dry-run` — отчёт в терминал |
 | Алерт | `node scripts/plane-reconcile.mjs --send` — строка в тему «Алерты» (511) |
-| Где видно | тема «Алерты» группы Stratum, `message 7045` (11.12); числа — в выводе |
-| Тесты | `node --test scripts/plane-reconcile.test.mjs` (6 тестов, без сети) |
+| Где видно | тема «Алерты» группы Stratum: message 7045 (11.12, старая логика) и 7158 (12.12, после починки); числа — в выводе |
+| Тесты | `node --test scripts/plane-reconcile.test.mjs` (без сети; в CI пока не подключён) |
 
 Три проверки: пара «рабочее пространство Plane ↔ DSH», активные сессии без
 номера задачи, задачи «В работе» без сессии. Служебные прогоны (дайджесты,
