@@ -210,11 +210,18 @@ for (const s of sessions) {
 const M = (n) => `${(n / 1e6).toFixed(1)}M`
 const K = (n) => `${(n / 1e3).toFixed(1)}k`
 
+// Медиана и порог — чтобы алерт этапа 0 не считался руками.
+const dayTotals = [...byDay.values()].map((d) => d.total).sort((a, b) => a - b)
+const medianDay = dayTotals.length ? dayTotals[Math.floor(dayTotals.length / 2)] : 0
+
 if (asJson) {
   console.log(
     JSON.stringify(
       {
         windowDays: days,
+        windowSince: new Date(since).toISOString(),
+        medianDay,
+        alertThreshold: Math.round(medianDay * 2),
         root,
         totals,
         days: [...byDay].sort().map(([day, d]) => ({ day, ...d })),
