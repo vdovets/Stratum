@@ -1,8 +1,8 @@
 ---
 topic: Снижение расхода токенов
-branch: docs/token-economy-1
+branch: docs/token-economy-2
 worktree: .worktrees/token-economy-1
-pr: "#417"
+pr: "#419"
 status: ждёт мержа
 date: 2026-12-12
 ---
