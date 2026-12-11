@@ -84,6 +84,32 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 Принять приглашение может только тот, кому оно адресовано: вход в Plane
 под `agent@stratum.is` и «Принять». В обход базы не идём — `docs/planedhs.md` §10.
 
+## Индикатор расхождений (11.12)
+
+Правило `docs/planedhs.md` §3 — «одна сессия = одна задача» — теперь проверяется
+машиной, а не памятью.
+
+| Что | Как |
+|---|---|
+| Скрипт | `scripts/plane-reconcile.mjs` (+ `scripts/lib/dsh-api.mjs`) — только чтение |
+| Ручной прогон | `node scripts/plane-reconcile.mjs --dry-run` — отчёт в терминал |
+| Алерт | `node scripts/plane-reconcile.mjs --send` — строка в тему «Алерты» (511) |
+| Где видно | тема «Алерты» группы Stratum, `message 7045` (11.12); числа — в выводе |
+| Тесты | `node --test scripts/plane-reconcile.test.mjs` (6 тестов, без сети) |
+
+Три проверки: пара «рабочее пространство Plane ↔ DSH», активные сессии без
+номера задачи, задачи «В работе» без сессии. Служебные прогоны (дайджесты,
+стражи, аудит), субагенты и сессии с закрытой целью в счёт не идут; задачи
+онбординга Plane («1. Set up…») — тоже.
+
+Известная нота: пространства Plane `Stratum` и `workspace` смотрят на один
+каталог `/workspace`, а пространство DSH называется `workspace` — пары «по
+имени» нет только у `Stratum`. Решение (переименовать пространство DSH или
+разнести проекты) — за владельцем, поэтому сейчас это нота отчёта, а не алерт.
+
+Расписание: **не создано** — ждёт явного «да» владельца. Откат: удалить задачу
+расписания (`schedule_edit` → delete), скрипт ни на что не влияет.
+
 ## Деньги и ограничения
 
 - Бесплатный self-hosted CE: платим только за VPS; **мест в пространствах
@@ -102,6 +128,7 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 | Приглашения | `GET /api/v1/workspaces/{slug}/invitations/` — `accepted` должен быть `true` после входа |
 | Функции проекта | `GET /api/v1/workspaces/{slug}/projects/{id}/` — `cycle_view`, `module_view` |
 | Задачи | `node scripts/plane-task.mjs list --project SO` |
+| Расхождения Plane ↔ DSH | `node scripts/plane-reconcile.mjs --dry-run` |
 
 ## Откат и границы
 
