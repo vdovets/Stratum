@@ -29,7 +29,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `.worktrees/inbox-2 + .worktrees/mcp-2-docs` | #168, #170 | ждёт ревью | 2026-12-07 |
 | Spiral Stratum 2 — версии страниц, цели задач и модули | `feat/spiral-stratum-2` | `.worktrees/spiral-stratum-2` | #389 | ждёт мержа | 2026-12-11 |
 | Версии всех сайтов в /versions.html | `feat/versions-all-1` | `.worktrees/versions-all-1` | #392 | влито и выложено | 2026-12-11 |
-| Планер: Stratum One 4 — движок, сверка, приглашения | `feat/plane-reconcile-1` | `.worktrees/plane-reconcile-1` | #411 | в работе (авто-мерж снят — мержит владелец) | 2026-12-11 |
+| Планер: Stratum One 4 — движок, сверка, приглашения | `feat/plane-reconcile-1` | `.worktrees/plane-reconcile-1` | #411 | ждёт мержа (владелец; авто-мерж снят) | 2026-12-11 |
 | Планер: Stratum One 3 — раздел «Stratum One» на портале | `feat/one-portal-1` | `.worktrees/one-portal-1` | #377 — влит squash c7bedf3 | выложено — портал 1.15.0 в проде, 48 страниц (+versions), «Мысли» удалены | 2026-12-10 |
 | Триплекс 10 — хвосты после авто-реконнекта и долг DSH | `feat/triplex-10` | `— (удалено после мержа)` | #374 — влит squash e42f743 | влито и выложено — мост 1.21.1 в проде, артефакт DSH ждёт отправки | 2026-12-10 |
 | Триплекс 9 — тесты и долги после авто-реконнекта | `feat/triplex-9` | `— (удалено после мержа)` | #360 — влит squash f34a1e8 | влито и выложено — 0.1.1 в графе, PWA-прогон записан | 2026-12-10 |
