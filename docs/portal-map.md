@@ -85,12 +85,14 @@
 | `/incidents.html` | журнал инцидентов, счётчики, правила разбора (из `docs/incidents.md`) |
 | `/recon.html` | сверка контура: реестр, матрица, пробелы (из `docs/recon/`) |
 | `/dns.html` | DNS-зона: записи, резерв, странности (из `docs/dns-map.md`) |
+| `/mail.html` | почта и темы: адреса, алиасы, язык темы (`[ALERT]`, `[GH]`, `[CORE]`, `[PLANE]`), правила сортировки, маршруты (из `docs/mail-routes.md`) |
 | `/payments.html` | продления и напоминания (из `docs/payments.json`) |
 | `/recovery.html` | восстановление сервера и бэкапов (из `docs/recovery.md`) |
 | `/recipes.html` | рецепты частых задач для `/ask` (из `docs/recipes.json`) |
 | `/dsh.html` | возможности агента: инструменты, плагины, «что попробовать» (из `docs/portal/dsh.md`) |
 | `/models.html` | ИИ-модели: под задачу, формулировки, контекст (из `docs/portal/models.md`) |
 | `/mcp.html` | мост Stratum: данные проекта по MCP, два инструмента, быстрые коды, границы (из `docs/portal/mcp.md`) |
+| `/plane.html` | планер: три пространства, участники и роли, что включено в проектах, обложки, как устроены приглашения (из `docs/portal/plane.md`) |
 | `/repositories.html` | наши репозитории: рабочий `Stratum` и зарезервированные имена, как есть (из `docs/repositories.md`) |
 | `/control.html` | контроль и аудит DSH: плагины, страж, история (из `docs/control-and-safety.md`) |
 | `/spiral.html` | спираль: стадия, три стража, журнал инцидентов, Виток, решения владельца (из `docs/spiral/README.md` и `docs/portal/spiral.md`) |
