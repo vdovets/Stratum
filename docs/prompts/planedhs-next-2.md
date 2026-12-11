@@ -14,7 +14,7 @@
 - **Plane**: три пространства — `workspace` (`WORKS`), `Crypto project`
   (`CRYPT`), `Stratum` (SO, SPIRAL, ND). Циклы, модули и Pages включены во всех
   проектах (`cycle_view`/`module_view`/`page_view` = true); обложки и эмодзи 🪐 —
-  наши. Страниц Pages ещё нет — поэтому и списка не видно: они живут внутри
+  наши. Список Pages пуст, пока не создана ни одна страница: страницы живут внутри
   проекта (левое меню «Pages», `Project settings → Features → Pages`, «Add page»).
 - **Участники**: агент (`agent@stratum.is`, «DSH Агент») — админ в `stratum`;
   **11.12 23:23 владелец отправил приглашения из интерфейса Plane** в `workspace`
