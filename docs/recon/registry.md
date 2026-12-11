@@ -211,7 +211,7 @@
 | DC-04 | `portal-map.md` | правила портала | ✅ 24 страницы из 24 |
 | DC-05 | `telegram-bridge.md` | мост | ✅ 67 команд совпадают с кодом |
 | DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ✅ |
-| DC-07 | `decisions/0001–0017` | ADR | ✅ 0017 — модель тегов tgbridge |
+| DC-07 | `decisions/0001–0019` | ADR | ✅ 0019 — экономия токенов (предложено) |
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |
 | DC-09 | `docs/agent-bots-research.md` | обзор ботов для агентов | ✅ 2026-12-04 |
 | DC-10 | `docs/reports/2026-12-05-plugin-vet-notezh.md` | отчёт автору `dsh-plugin-vetting` | ✅ отправлен 05.12, комментарий к PR #8 |
