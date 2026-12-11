@@ -42,3 +42,4 @@
 | 2026-12-11 | `/workspace/.worktrees/versions-all-1` | `feat/versions-all-1` | удалено | PR #392 merged (все сайты в `/versions.html`, портал 1.16.0 выложен) |
 | 2026-12-11 | `/workspace/.worktrees/spiral-task-1` | `feat/spiral-task-1` | удалено | PR #394 merged (`spiral-task.mjs`) |
 | 2026-12-11 | `/workspace/.worktrees/deploy-1-16` | `docs/deploy-1-16` | удалено | PR #404 merged (запись выкладки 1.16.0) |
+| 2026-12-12 | `/workspace/.worktrees/plane-reconcile-1` | `feat/plane-reconcile-1` | удалено | PR #411 merged `2b735c6` (индикатор сверки Plane ↔ DSH, приём приглашений, карточки S-0040…S-0044) |
