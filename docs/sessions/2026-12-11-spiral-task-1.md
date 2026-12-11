@@ -3,7 +3,7 @@ topic: Сессия ↔ задача Spiral: CLI старта и итога
 branch: feat/spiral-task-1
 worktree: .worktrees/spiral-task-1
 pr: "#394"
-status: ждёт мержа
+status: влито
 date: 2026-12-11
 ---
 # Сессия 2026-12-11 — связка сессии и задачи
