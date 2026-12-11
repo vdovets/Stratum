@@ -57,7 +57,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.14.0'
+VERSION = '1.15.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -134,6 +134,7 @@ PAGES = [
     ('agent.html', 'агент', 'DSH', 'docs/spiral-stratum.md', '2026-12-09'),
     ('second-opinion.html', 'второе мнение', 'DSH', 'docs/portal/second-opinion.md', '2026-12-07'),
     ('mcp.html', 'мост Stratum', 'DSH', 'docs/portal/mcp.md', '2026-12-08'),
+    ('plane.html', 'планер', 'DSH', 'docs/portal/plane.md', '2026-12-11'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
     ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
     ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
@@ -145,6 +146,7 @@ PAGES = [
     ('monitoring.html', 'мониторинг', 'Сервер', 'docs/inventory.md', '2026-12-06'),
     ('backup.html', 'бэкапы', 'Сервер', 'docs/backup-checks.md', '2026-12-06'),
     ('dns.html', 'DNS', 'Сервер', 'docs/dns-map.md', '2026-12-03'),
+    ('mail.html', 'почта и темы', 'Сервер', 'docs/mail-routes.md', '2026-12-11'),
     ('infra.html', 'инфраструктура', 'Сервер', 'docs/portal/infra.svg', '2026-12-06'),
     ('recovery.html', 'восстановление', 'Сервер', 'docs/recovery.md', '2026-12-03'),
     ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-06'),
@@ -765,12 +767,28 @@ def page_mcp():
 
 
 MANIFEST_DOC = os.path.join(REPO, "docs", "manifest.md")
+MAIL_DOC = os.path.join(REPO, "docs", "mail-routes.md")
+PLANE_DOC = os.path.join(ROOT, "plane.md")
 
 
 def page_manifest():
     return page_md(MANIFEST_DOC, "Манифест", "зачем · человек нового типа · принципы", "manifest.html",
                    "Манифест Stratum One: зачем мы это строим, каким видим человека и какие "
                    "правила нельзя нарушать ради удобства. Источник — <code>docs/manifest.md</code>.")
+
+
+def page_mail():
+    return page_md(MAIL_DOC, 'Почта и темы', 'адреса · алиасы · теги в теме · маршруты', 'mail.html',
+                   'Кто пишет, на какой адрес и с каким тегом в теме: алиасы ящика, языки темы '
+                   '[ALERT]/[GH]/[CORE]/[PLANE], правила сортировки и маршруты «откуда → куда». '
+                   'Источник — <code>docs/mail-routes.md</code>.')
+
+
+def page_plane():
+    return page_md(PLANE_DOC, 'Планер', 'пространства · люди · что включено', 'plane.html',
+                   'Plane: три пространства, кто в них участник, что включено в проектах и как '
+                   'устроены приглашения. Источник — <code>docs/portal/plane.md</code>.')
+
 
 
 def page_journal():
@@ -1519,6 +1537,8 @@ def main():
     open(os.path.join(OUT, 'mcp.html'), 'w', encoding='utf-8').write(page_mcp())
     open(os.path.join(OUT, 'journal.html'), 'w', encoding='utf-8').write(page_journal())
     open(os.path.join(OUT, 'manifest.html'), 'w', encoding='utf-8').write(page_manifest())
+    open(os.path.join(OUT, 'mail.html'), 'w', encoding='utf-8').write(page_mail())
+    open(os.path.join(OUT, 'plane.html'), 'w', encoding='utf-8').write(page_plane())
     open(os.path.join(OUT, 'one.html'), 'w', encoding='utf-8').write(
         one_page.page_map(shell, meta))
     open(os.path.join(OUT, 'one-engine.html'), 'w', encoding='utf-8').write(
