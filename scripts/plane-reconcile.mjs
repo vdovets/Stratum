@@ -21,7 +21,7 @@
  *
  * Использование:
  *   node scripts/plane-reconcile.mjs [--dry-run] [--json]
- *   node scripts/plane-reconcile.mjs --send [--topic 2]   # строка в тему «Алерты» (511)
+ *   node scripts/plane-reconcile.mjs --send [--topic 511]  # строка в тему «Алерты»
  *   node scripts/plane-reconcile.mjs --days 3             # окно «активной сессии»
  *
  * Коды выхода: 0 — прогон состоялся (даже если есть расхождения), 1 — ошибка,
@@ -33,7 +33,6 @@ import { planeConfig, planeListAll } from './lib/plane-api.mjs';
 import { dshClient, dshSnapshot } from './lib/dsh-api.mjs';
 
 /**
-/**
  * Карта пространств: слаг Plane и ожидаемое имя. Пара ищется по имени
  * (`docs/planedhs.md` §2: DSH WorkSpace == Plane WorkSpace); задачи берём
  * из всех проектов этих пространств.
@@ -44,9 +43,10 @@ export const WORKSPACES = [
   { slug: 'crypto-project', name: 'Crypto project' },
 ];
 
-/** Названия сессий, которые задачу не получают: служебные прогоны и чужие промпты. */
-/** Названия сессий, которые задачу не получают: служебные прогоны и чужие промпты. */
-const SERVICE_TITLE = /^(ты\s*—|ежедневн|еженедельн|пульс|утренний|вечерний|догон|ревью|аудит|крос-?тест|test$|·$|workspace · general)/i;
+/** Названия сессий, которые задачу не получают: служебные прогоны и промпты роли.
+ *  «Ты — Логик…» — бриф страж-субагента; главная сессия с таким именем — редкость,
+ *  и её переименовывают по §3.2 (11.12: «Ты — „Spiral Stratum 3“» → `SPIRAL-8`). */
+const SERVICE_TITLE = /^(ежедневн|еженедельн|пульс|утренний|вечерний|догон|ревью|аудит|крос-?тест|test$|·$|workspace · general)/i;
 
 /** Задачи, которые Plane предлагает новому проекту («1. Set up…») — не наши дела. */
 const ONBOARDING_TASK = /^\d+\.\s/;
@@ -101,22 +101,26 @@ export function pairNotes({ dshWorkspaces, planeNames }) {
 /**
  * Расхождения по сессиям и задачам.
  * @param {object} input
- * @param {Array<object>} input.sessions активные сессии
- * @param {Array<{identifier: string, name: string, state: string, identifierOfProject: string}>} input.tasks
+ * @param {Array<object>} input.sessions активные главные сессии (без субагентов)
+ * @param {Array<object>} [input.linked] все живые сессии (с субагентами) — по ним видно, что задача уже имеет сессию
+ * @param {Array<object>} input.tasks задачи всех проектов
  * @returns {{sessionsWithoutTask: Array<object>, tasksWithoutSession: Array<object>}}
  */
-export function findings({ sessions, tasks }) {
+export function findings({ sessions, tasks, linked = [] }) {
   const known = new Map(tasks.map((t) => [t.id, t]));
   const mentioned = new Set();
+  const idsOf = (s) => [...parseIdentifiers(`${s.title} ${s.goal}`)];
+  // Задача «имеет сессию», если её номер есть в любой живой сессии, включая
+  // субагентскую: привязка есть, просто не в главной. Так ND-5 не висит сиротой
+  // из-за того, что разговор шёл в форке.
+  for (const s of linked.length ? linked : sessions) {
+    for (const id of idsOf(s)) if (known.has(id)) mentioned.add(id);
+  }
   const sessionsWithoutTask = [];
   for (const s of sessions) {
     if (isServiceTitle(s.title)) continue;
-    const ids = [...parseIdentifiers(`${s.title} ${s.goal}`)];
-    const hit = ids.find((id) => known.has(id));
-    if (hit) {
-      mentioned.add(hit);
-      continue;
-    }
+    const ids = idsOf(s);
+    if (ids.some((id) => known.has(id))) continue;
     sessionsWithoutTask.push({ ...s, ids });
   }
   const tasksWithoutSession = tasks
@@ -126,7 +130,7 @@ export function findings({ sessions, tasks }) {
 }
 
 /** Текст для темы «Алерты»: только то, что требует действия. */
-export function alertText({ sessionsWithoutTask, tasksWithoutSession }, { day } = {}) {
+export function alertText({ sessionsWithoutTask, tasksWithoutSession, notes = [] }, { day } = {}) {
   const lines = [`⚠️ Сверка Plane ↔ DSH ${day || ''}`.trim()];
   if (sessionsWithoutTask.length) {
     lines.push(`Сессии без задачи (${sessionsWithoutTask.length}):`);
@@ -135,6 +139,10 @@ export function alertText({ sessionsWithoutTask, tasksWithoutSession }, { day } 
   if (tasksWithoutSession.length) {
     lines.push(`Задачи «В работе» без сессии (${tasksWithoutSession.length}):`);
     for (const t of tasksWithoutSession.slice(0, 8)) lines.push(`· ${t.id} ${t.name}`);
+  }
+  if (notes.length) {
+    lines.push(`Пространства без пары (${notes.length}):`);
+    for (const n of notes.slice(0, 4)) lines.push(`· ${n}`);
   }
   lines.push('Правило: одна сессия = одна задача, имя — `<WorkSpace> · <задача>` (`docs/planedhs.md` §3).');
   return lines.join('\n');
@@ -230,7 +238,9 @@ async function main() {
 
   const { pairs, notes } = pairNotes({ dshWorkspaces: snapshot.workspaces, planeNames: WORKSPACES.map((w) => w.name) });
   const sessions = activeSessions(snapshot, { days });
-  const found = findings({ sessions, tasks });
+  // Все живые сессии, включая субагентские: по ним видно, что у задачи есть привязка.
+  const linked = snapshot.sessions.filter((s) => !snapshot.archived.has(s.id) && s.goalPhase !== 'complete');
+  const found = findings({ sessions, tasks, linked });
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow' }).format(new Date());
   const result = {
     day,
@@ -248,7 +258,7 @@ async function main() {
   }
 
   console.log(reportText(result));
-  const dirty = result.sessionsWithoutTask.length + result.tasksWithoutSession.length > 0;
+  const dirty = result.sessionsWithoutTask.length + result.tasksWithoutSession.length + result.notes.length > 0;
 
   if (has('--send')) {
     if (!dirty) {
