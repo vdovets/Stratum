@@ -697,3 +697,26 @@ Exemption не выдавал — это отдельное решение вл�
   в рабочее дерево.
 - **Откат:** `plugin_manager remove_bundle @stratum/tags` и перезагрузка страницы;
   маршруты и кнопка исчезнут, магазин тегов и токен остаются нетронутыми.
+
+## Установлено 2026-12-12: `dsh-manage-session` 2.1.4 (консоль сессий)
+
+**Зачем.** У нас 166+ сессий: архив, удаление в корзину с восстановлением, поиск
+по пространствам, периодическое сжатие архива и «проверка здоровья» — всё то,
+чего нет в штатном DSH (он умеет архивировать, но не удалять).
+
+| Поле | Значение |
+|---|---|
+| Пакет | `dsh-manage-session@2.1.4` (npm, MIT, `drscrewdriver`, опубликован 2026-12-10) |
+| Совместимость | `engines.dsh >=0.1.0-rc.2 <0.3.0-0`; peer `@deepseek-ai/dsh-session`/`dsh-client-*` включает **0.2.2-rc.5** — наша версия |
+| Зависимостей | нет; `postinstall` нет (скрипты только для сборки/публикации) |
+| Вердикт | **LOW** (скан `scripts/plugin-audit.mjs`: HIGH 7 — разобрано ниже) |
+| Что проверили | `cordis.patch.yml` — один `insert` строки плагина; маршрут `/manage-session/api/*` регистрируется на `ctx.webServer` **с той же host-проверкой, что и нативное `/api`**: loopback или `trustedHosts`, `Sec-Fetch-Site: cross-site` → 403, чужой `Origin` → 403, только `POST`; `node:http` — это он; `homedir()`/`DSH_HOME` — поиск каталога сессий; `mkdirSync`/`rename` — перенос сессий и корзина `~/.dsh/.session-trash/`; `child_process` — только в отдельном CLI `scripts/session-purge.mjs`, в рантайм не импортируется; `eval`/`new Function` нет; исходящих запросов нет (только `fetch('/manage-session/api/…')` из клиента) |
+| Удаление | по умолчанию `directDelete: false` — сначала корзина, жёсткое удаление отдельной настройкой и вторым кликом |
+| Установка | `plugin_manager install_bundle dsh-manage-session@2.1.4` → `application: applied` |
+| Проверено живьём | `POST /manage-session/api/session-catalog` с `Host: agents.offlinenet.io` → **200**, 48 КБ каталога; без Host → **403**; неизвестный метод → `ok:false` |
+| Где видно | вкладка **Plugins → Manage session** в вебе (страница-консоль сессий) |
+| Откат | `plugin_manager remove_bundle dsh-manage-session`; данные сессий не трогаются |
+
+**Риск и границы.** Плагин умеет удалять сессии — по умолчанию в корзину
+(`~/.dsh/.session-trash/`), откуда восстанавливается. Массовое удаление
+и `directDelete` включаем только по «да» владельца.
