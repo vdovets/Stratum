@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "charter": "docs/recon/loop/CHARTER.md",
   "prompt": "docs/recon/loop/PROMPT.md",
   "model": "docs/recon/loop/model.md",
@@ -66,8 +66,8 @@
     "Kuma-мониторы"
   ],
   "pulse": {
-    "last": "2026-12-10T09:45:00+03:00",
-    "next": "2026-12-11T09:45:00+03:00",
+    "last": "2026-12-11T09:45:00+03:00",
+    "next": "2026-12-12T09:45:00+03:00",
     "interval_hours": 24
   }
 }
