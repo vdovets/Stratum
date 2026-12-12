@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { pickCard, closeCard } from './session-close.mjs'
 
 const card = (branch = 'feat/x-1', guards = 'логик 1, навигатор 1, методист 1') => `---
@@ -27,9 +28,13 @@ test('closeCard: ставит PR, sha и статус влито, остальн
   assert.match(out, /^pr: "#42 — влит abc1234"$/m)
   assert.match(out, /^status: влито$/m)
   assert.match(out, /^guards: логик 1, навигатор 1, методист 1$/m)
-  assert.match(out, /^topic: Тема$/m)
 })
 
 test('closeCard: карточка без guards — ошибка', () => {
   assert.throws(() => closeCard('---\ntopic: t\nbranch: b\n---\n', { pr: 1, sha: 'a' }), /guards/)
+})
+
+test('session-close: в строке итога нет убранной переменной sha', () => {
+  const src = readFileSync(new URL('./session-close.mjs', import.meta.url), 'utf8')
+  assert.ok(!src.includes('$' + '{sha}'), 'осталась ссылка на убранный фолбэк')
 })

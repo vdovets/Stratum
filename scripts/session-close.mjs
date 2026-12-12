@@ -95,7 +95,7 @@ function main() {
     writeFileSync(join(ROOT, card.path), closed)
     execFileSync('node', ['scripts/sessions-index.mjs'], { cwd: ROOT, stdio: 'inherit' })
   }
-  console.log(`${dryRun ? 'будет закрыта' : 'закрыта'}: ${card.path} (${sha})`)
+  console.log(`${dryRun ? 'будет закрыта' : 'закрыта'}: ${card.path} (${info.sha})`)
   return 0
 }
 
