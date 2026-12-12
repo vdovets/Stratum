@@ -90,6 +90,15 @@ test('checkCard: без строки приёмки — ошибка', () => {
   assert.ok(errors.some((e) => e.includes('приёмка')))
 })
 
+test('checkCard: бюджет витка обязателен для новых карточек', () => {
+  const future = ok.replace('date: 2026-12-12', 'date: 2026-12-20')
+  const errors = checkCard(future)
+  assert.ok(errors.some((e) => /долгов заведено/.test(e)), errors.join(' | '))
+  const withBudget = future.replace('Простыми словами: готово.', '- долгов заведено: 2 / 1\nПростыми словами: готово.')
+  assert.deepEqual(checkCard(withBudget), [])
+  assert.deepEqual(checkCard(ok), [], 'карточка до 14.12 без строки не краснеет')
+})
+
 test('checkCard: legacy с архивом проходит длинный текст, без архива — отказ', () => {
   const long = 'x\n'.repeat(200)
   const withArchive = ok.replace('guards: pending', 'guards: pending\nlegacy: true') + '\n## Архив (до скелета)\n' + long

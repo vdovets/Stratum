@@ -24,6 +24,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Бюджет витка и метрика круга — решение 0021 | `fix/circle-1` | `.worktrees/circle-1` | — | в работе | 2026-12-13 |
 | Свежесть бэкапа в Kuma | `chore/backup-freshness-1` | `.worktrees/backup-freshness-1` | — | в работе | 2026-12-13 |
 | Аналитика портала: восемь графиков из настоящих данных | `feat/analytics-30` | `.worktrees/analytics-30` | — | в работе | 2026-12-12 |
 | Все карточки сессий приведены к скелету | `docs/cards-skeleton-33` | `.worktrees/cards-skeleton-33` | — | в работе | 2026-12-12 |

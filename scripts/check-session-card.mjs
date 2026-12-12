@@ -24,6 +24,11 @@ const MARKERS = [
   [/^[-*]?\s*приёмка:\s*\S+/im, 'строка «приёмка: N вопросов, до/после»'],
 ]
 
+/** Бюджет витка (решение 0021) обязателен для карточек, заведённых с этой даты:
+ *  шаблон получил строку 13.12, поэтому карточки того дня ещё не краснеют. */
+const BUDGET_SINCE = '2026-12-14'
+const BUDGET = [/^[-*]?\s*долгов заведено:\s*\S+/im, 'строка «долгов заведено: N / в очередь: M»']
+
 const CARDS_DIR = join('docs', 'sessions')
 /** Пропускаем ровно эти имена файлов: «-session-active.md» карточкой быть не перестаёт. */
 const SKIP_NAMES = new Set(['_template.md', 'active.md'])
@@ -45,6 +50,12 @@ export function checkCard(text, name = 'карточка') {
   }
   for (const [re, label] of MARKERS) {
     if (!re.test(text)) errors.push(`${name}: нет ${label}`)
+  }
+  // Бюджет витка — только для новых карточек: старые («legacy» и до 13.12) его не знают.
+  const day = /^date:\s*(\d{4}-\d{2}-\d{2})/m.exec(head[1])
+  const legacyCard = /^legacy:\s*true$/m.test(head[1])
+  if (!legacyCard && day && day[1] >= BUDGET_SINCE && !BUDGET[0].test(text)) {
+    errors.push(`${name}: нет ${BUDGET[1]} — бюджет витка обязателен с ${BUDGET_SINCE} (решение 0021)`)
   }
   const pub = /^##\s+Публикация[^\n]*\n+([^\n]*)/im.exec(text)
   // Только sha или «нет»: «—» и номер PR — не публикация. Иначе мина в
