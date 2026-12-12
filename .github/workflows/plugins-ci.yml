@@ -65,8 +65,8 @@ jobs:
         run: node --test scripts/check-session-card.test.mjs
       - name: База main для сравнения
         run: git fetch origin +refs/heads/main:refs/remotes/origin/main
-      - name: Новые карточки сессий по скелету
-        run: git diff --name-only --diff-filter=A origin/main...HEAD -- 'docs/sessions/2*.md' | xargs -r node scripts/check-session-card.mjs
+      - name: Карточки сессий по скелету (все, включая legacy)
+        run: node scripts/check-session-card.mjs $(git ls-files 'docs/sessions/*.md' | grep -v -e _template.md -e active.md | tr '\n' ' ')
       - name: Тесты каталога портала (вид, slug, источник, дубли)
         run: node --test scripts/catalog-check.test.mjs
       - name: Каталог портала совпадает с файлами
