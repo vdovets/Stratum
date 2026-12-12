@@ -27,6 +27,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | <тема одной строкой> | `<type/тема-номер>` | `.worktrees/<тема>` | — | в работе | <YYYY-MM-DD> |
 | Аналитика портала: восемь графиков из настоящих данных | `feat/analytics-30` | `.worktrees/analytics-30` | — | в работе | 2026-12-12 |
 | Выжимка истории, приёмка до кода, карта в preflight | `feat/recall-and-gates-1` | `.worktrees/recall-and-gates-1` | #494 | в работе | 2026-12-12 |
+| Долги сессии аналитики и расписание обновления снимка | `docs/session-debts-31` | `.worktrees/session-debts-31` | — | в работе | 2026-12-12 |
 | Журнал выкладки портала и правило «хвастаться» | `docs/history-catalog-21` | `.worktrees/history-catalog-21` | — | в работе | 2026-12-12 |
 | Каталог плагинов, скиллов и промтов на портале | `docs/catalog-20` | `.worktrees/catalog-20` | — | в работе | 2026-12-12 |
 | Мост: адресат уведомления по имени темы | `feat/notify-target-1` | `—` | — | в работе | 2026-12-12 |
