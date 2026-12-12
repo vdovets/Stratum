@@ -17,6 +17,8 @@ const MARKERS = [
   [/контракт/i, 'слово «контракт»'],
   [/^##\s+Проверки/im, 'раздел «Проверки»'],
   [/^##\s+Дифф/im, 'раздел «Дифф»'],
+  [/^##\s+Сомнения/im, 'раздел «Сомнения»'],
+  [/^##\s+Публикация/im, 'раздел «Публикация»'],
   [/^Простыми словами:/im, 'строка «Простыми словами»'],
 ]
 
@@ -30,6 +32,7 @@ export function checkCard(text, name = 'карточка') {
   for (const [re, label] of MARKERS) {
     if (!re.test(text)) errors.push(`${name}: нет ${label}`)
   }
+  if (text.split('\n').length > 41) errors.push(`${name}: больше 40 строк (устав §3)`)
   return errors
 }
 

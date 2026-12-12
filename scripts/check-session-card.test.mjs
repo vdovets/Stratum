@@ -18,6 +18,14 @@ guards: pending
 
 - ok
 
+## Сомнения
+
+- нет
+
+## Публикация
+
+abcdef0
+
 ## Дифф
 
 - a.md
@@ -34,6 +42,13 @@ test('checkCard: нет шапки, поля и разделов — ошибк�
   const broken = ok.replace('branch: docs/x-1\n', '').replace('## Проверки', '## Итог')
   const errors = checkCard(broken)
   assert.ok(errors.length >= 2, errors.join(" | "))
+})
+
+test('checkCard: без «Сомнений», «Публикации» или при >40 строках — ошибка', () => {
+  const missing = ok.replace('## Сомнения', '## Итоги').replace('## Публикация', '## Итог')
+  assert.ok(checkCard(missing).some((e) => /Сомнения|Публикация/.test(e)))
+  const long = ok + '\n' + 'x'.repeat(10) + '\n'.repeat(50)
+  assert.ok(checkCard(long).some((e) => /40 строк/.test(e)))
 })
 
 test('checkCard: без строки «Простыми словами» — ошибка', () => {
