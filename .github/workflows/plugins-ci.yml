@@ -77,6 +77,8 @@ jobs:
         run: node --test scripts/gh-guards.test.mjs
       - name: Тесты правила «продукт → страница портала»
         run: node --test scripts/portal-sync.test.mjs
+      - name: Тесты закрытия сессии (проверка портала по диффу)
+        run: node --test scripts/session-close.test.mjs
       - name: Тесты карты знаний (покрытие, разбор строк, вычитка переживает --write)
         run: node --test scripts/knowledge-map.test.mjs
       - name: Тесты выжимки истории (реплики, секреты, IDF, сниппет)
