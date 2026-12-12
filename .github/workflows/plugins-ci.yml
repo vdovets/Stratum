@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -52,6 +54,12 @@ jobs:
         run: node --test scripts/install-stratum-token-rotation.test.mjs
       - name: Тесты проверки имён плагинов (скоупы, заглушки, вердикты, таблица)
         run: node --test scripts/plugin-verify.test.mjs
+      - name: Тесты карточки сессии (шапка, разделы, «Простыми словами»)
+        run: node --test scripts/check-session-card.test.mjs
+      - name: База main для сравнения
+        run: git fetch origin +refs/heads/main:refs/remotes/origin/main
+      - name: Новые карточки сессий по скелету
+        run: git diff --name-only --diff-filter=A origin/main...HEAD -- 'docs/sessions/2*.md' | xargs -r node scripts/check-session-card.mjs
       - name: Тесты каталога портала (вид, slug, источник, дубли)
         run: node --test scripts/catalog-check.test.mjs
       - name: Каталог портала совпадает с файлами
