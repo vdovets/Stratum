@@ -27,7 +27,7 @@ function commit(cwd, file, content, message) {
   sh(cwd, 'commit', '-qm', message)
 }
 
-const CARD_X = '---\ntopic: t\nbranch: feat/x\npr: —\nstatus: в работе\ndate: 2026-01-01\nguards: логик 1, навигатор 1, методист 1\n---\n# x\n## Цель и контракт\nЦель: t. Контракт: готово.\n## Проверки\n- ok\n## Сомнения\n- нет\n## Публикация\nabc1234\n## Дифф\n- a.txt\n- приёмка: 2 вопроса, написаны до кода.\nПростыми словами: готово.'
+const CARD_X = '---\ntopic: t\nbranch: feat/x\nworktree: .worktrees/x\npr: —\nstatus: в работе\ndate: 2026-01-01\nguards: логик 1, навигатор 1, методист 1\n---\n# x\n## Цель и контракт\nЦель: t. Контракт: готово.\n## Проверки\n- ok\n## Сомнения\n- нет\n## Публикация\nabc1234\n## Дифф\n- a.txt\n- приёмка: 2 вопроса, написаны до кода.\nПростыми словами: готово.'
 
 function clone(cwd, from, name) {
   sh(cwd, 'clone', '-q', from, name)
@@ -352,7 +352,7 @@ test('guards: ветка отстала от main — PR не создаётся
 test('guards: карточка без скелета — PR не создаётся', async (t) => {
   const { work, bare } = setup(t)
   token(work)
-  writeFileSync(join(work, 'docs/sessions/2026-01-01-x.md'), '---\ntopic: t\nbranch: feat/x\ndate: 2026-01-01\nguards: логик 1, навигатор 1, методист 1\n---\n# x\n')
+  writeFileSync(join(work, 'docs/sessions/2026-01-01-x.md'), '---\ntopic: t\nbranch: feat/x\nworktree: .worktrees/x\ndate: 2026-01-01\nguards: логик 1, навигатор 1, методист 1\n---\n# x\n')
   sh(work, 'commit', '-qam', 'docs: bare card')
   const calls = []
   const api = await withApi(t, calls)
