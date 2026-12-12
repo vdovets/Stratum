@@ -26,6 +26,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | <тема одной строкой> | `<type/тема-номер>` | `.worktrees/<тема>` | — | в работе | <YYYY-MM-DD> |
 | Журнал выкладки портала и правило «хвастаться» | `docs/history-catalog-21` | `.worktrees/history-catalog-21` | — | в работе | 2026-12-12 |
 | Каталог плагинов, скиллов и промтов на портале | `docs/catalog-20` | `.worktrees/catalog-20` | — | в работе | 2026-12-12 |
+| Мост: адресат уведомления по имени темы | `feat/notify-target-1` | `—` | — | в работе | 2026-12-12 |
 | Почта: DMARC включён, контроль и длина ключа | `docs/mail-dkim-1` | `.agents/worktrees/mail-dkim-1` | #483 | в работе | 2026-12-12 |
 | Пояснения на странице «Команды» | `docs/commands-notes-19` | `.worktrees/commands-notes-19` | — | в работе | 2026-12-12 |
 | Протокол §7 и страница «Замок публикации» про форму карточки | `docs/protocol-card-gate-24` | `.worktrees/protocol-card-gate-24` | — | в работе | 2026-12-12 |
@@ -41,7 +42,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Видео про плагины DSH — сверка отчёта Perplexity | `docs/plugins-video-13 → docs/plugins-video-13b` | `.worktrees/plugins-video-13b` | #446 влит, исправления после стражей — этот PR | разбор в docs, ничего не установлено | 2026-12-12 |
 | Вход внешних событий — проект решения (Б-1) | `docs/ingress-1` | `.worktrees/ingress-1` | #— (открывается этим PR) | проект решения, код не начат | 2026-12-12 |
 | Вход внешних событий — промт сессии «События: приёмник 1» | `docs/ingress-plan-1` | `.worktrees/ingress-plan-1` | #— (открывается этим PR) | промт готов к передаче | 2026-12-12 |
-| Мост: адресат уведомления по имени темы | `feat/notify-target-1` | `.worktrees/notify-target-1` | #— (открывается этим PR) | код готов, 602 теста зелёные, ждёт мержа | 2026-12-12 |
 | Плагины для DSH — разбор совета Яндекс Нейро | `docs/plugins-advice-12, docs/plugins-advice-12b, docs/plugins-advice-12c` | `.worktrees/plugins-advice-12` | #443, #444 влиты; карточки стражей — #445 | разбор в main, находки стражей записаны, ничего не установлено | 2026-12-12 |
 | Проверка имён плагинов — scripts/plugin-verify.mjs | `feat/plugin-verify-14` | `.worktrees/plugin-verify-14` | — | скрипт и тесты готовы, ждёт мержа владельцем (.github) | 2026-12-12 |
 | Снижение расхода токенов | `docs/token-economy-2` | `.worktrees/token-economy-1` | #419 | ждёт мержа | 2026-12-12 |
