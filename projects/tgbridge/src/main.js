@@ -67,6 +67,14 @@ const NO_START = process.env.BRIDGE_NO_START === '1';
 const moved = bindingModel.migrate();
 if (moved) console.log('bindings: миграция со старых threads, записей:', moved);
 
+// Пустой TOPIC_ALIASES — не мелочь: защита «Входящих» и адресация target по имени
+// тогда выключены целиком (12.12 ключ потерялся в /run/secrets/bridge.env молча,
+// и служебная тема снова стала сессией). Говорим громко и на каждой старте.
+if (!TOPIC_ALIASES || TOPIC_ALIASES.size === 0) {
+  console.warn('TOPIC_ALIASES пуст: защита служебных тем по потоку-адресату ВЫКЛЮЧЕНА,'
+    + ' адресация target по имени не работает. Ключ живёт в /run/secrets/bridge.env.');
+}
+
 // Алиас адресата, указывающий на поток живой темы, отнял бы у неё ход: такие
 // сообщения считаются служебными (1.23.2). Ошибка в конфиге должна быть видна сразу.
 for (const [name, target] of TOPIC_ALIASES || []) {

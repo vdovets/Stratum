@@ -10,7 +10,7 @@ const { tg, send } = require('../lib/telegram');
 const { state, save } = require('../store');
 const bindingModel = require('./bindings');
 const { apiBase } = require('../dsh/client');
-const { ALERT_TOKEN, TRANSPORT, MAX_PARALLEL } = require('../config');
+const { ALERT_TOKEN, TRANSPORT, MAX_PARALLEL, TOPIC_ALIASES } = require('../config');
 const { counters, queue: botQueue } = require('../runtime');
 const metrics = require('./metrics');
 const { version } = require('../../package.json');
@@ -125,6 +125,10 @@ function health() {
     // Догон и курсор (этап 5): по каждому активному теме видно, на каком seq она стоит.
     // Если у двух тем один sessionId (алиас), курсор один и тот же.
     sync: syncState(),
+    // Служебные темы (1.23.3): сколько адресатов из TOPIC_ALIASES видит мост.
+    // Пусто — защита по потоку выключена; 12.12 ключ потерялся в конфиге молча,
+    // и «Входящие» снова стала сессией. Теперь это видно без чтения логов.
+    serviceTopics: { aliases: TOPIC_ALIASES ? TOPIC_ALIASES.size : 0 },
   };
 }
 
