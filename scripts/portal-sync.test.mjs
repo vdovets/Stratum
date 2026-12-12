@@ -20,13 +20,10 @@ test('код бота без страницы — отказ с подсказк
   assert.match(res.areas[0].hint, /Бот/)
 })
 
-test('код бота проходит только со своей страницей, не с любым текстом', () => {
-  for (const page of ['docs/portal/bot-features.md', 'docs/portal/bot-flow.svg']) {
-    const res = checkPortal({ files: ['projects/tgbridge/src/tasks.js', page] })
-    assert.equal(res.ok, true, page)
-  }
-  // «Обновил одной строкой в чужом тексте» — не обновление страницы бота.
-  for (const page of ['docs/portal/guide.md', 'docs/portal/commands.md']) {
+test('код бота требует текста «что умеет», а не любой страницы или схемы', () => {
+  assert.equal(checkPortal({ files: ['projects/tgbridge/src/tasks.js', 'docs/portal/bot-features.md'] }).ok, true)
+  // Схема дополняет страницу, но сама её не заменяет (строже с 12.12).
+  for (const page of ['docs/portal/bot-flow.svg', 'docs/portal/guide.md', 'docs/portal/commands.md']) {
     assert.equal(checkPortal({ files: ['projects/tgbridge/src/tasks.js', page] }).ok, false, page)
   }
 })

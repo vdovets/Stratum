@@ -21,8 +21,9 @@ export const AREAS = [
     name: 'бот',
     // Только код бота: бамп версии и CHANGELOG страницу не требуют.
     paths: ['projects/tgbridge/src/'],
-    pages: ['docs/portal/bot-features.md', 'docs/portal/bot-flow.svg'],
-    hint: 'страница «Бот» — docs/portal/bot-features.md (что умеет) и/или bot-flow.svg (схема)',
+    // Строже с 12.12: схема одна страницу не заменяет — нужен текст «что умеет».
+    pages: ['docs/portal/bot-features.md'],
+    hint: 'страница «Бот» — docs/portal/bot-features.md (что умеет); схема bot-flow.svg дополняет, но одна не считается',
   },
   {
     name: 'приёмник и плагины',
