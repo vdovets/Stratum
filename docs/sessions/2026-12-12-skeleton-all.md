@@ -5,7 +5,7 @@ worktree: .worktrees/cards-skeleton-33
 pr: —
 status: в работе
 date: 2026-12-12
-guards: pending
+guards: логик 1, навигатор 1, методист 2
 ---
 # Сессия 2026-12-12 — единый скелет для 94 карточек
 ## Цель и контракт
@@ -21,7 +21,7 @@ guards: pending
 - `check-session-card.mjs`: лимит 40 строк не применяется к `legacy: true`.
 - CI: проверка по всем карточкам, не только новым; протокол §3 и шаблон объясняют `legacy`.
 ## Проверки
-- Все 94 карточки проходят `node scripts/check-session-card.mjs` (плохих 0).
+- Все 95 карточек (включая эту) проходят `node scripts/check-session-card.mjs` — плохих 0.
 - `sessions-index --check` — совпадает (78 строк); links — чисто (497).
 ## Открыто
 - Перенос разово: если появится карточка старого формата, скрипт запускается снова.
@@ -33,5 +33,5 @@ guards: pending
 ## Дифф
 - `scripts/cards-skeleton.mjs`, `scripts/check-session-card.mjs`, `docs/sessions/*.md` (82),
   `docs/spiral/protocol.md`, `docs/sessions/_template.md`, `.github/workflows/plugins-ci.yml`,
-  `docs/backlog.md`, этот файл, `active.md`.
+  этот файл, `active.md`.
 Простыми словами: все старые карточки теперь одного вида, а их исходный текст сохранён внутри как архив.

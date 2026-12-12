@@ -68,3 +68,11 @@ test('checkCard: без строки приёмки — ошибка', () => {
   const errors = checkCard(without)
   assert.ok(errors.some((e) => e.includes('приёмка')))
 })
+
+test('checkCard: legacy с архивом проходит длинный текст, без архива — отказ', () => {
+  const long = 'x\n'.repeat(200)
+  const withArchive = ok.replace('guards: pending', 'guards: pending\nlegacy: true') + '\n## Архив (до скелета)\n' + long
+  assert.deepEqual(checkCard(withArchive), [])
+  const without = ok.replace('guards: pending', 'guards: pending\nlegacy: true') + '\n' + long
+  assert.ok(checkCard(without).some((e) => /Архив/.test(e)))
+})
