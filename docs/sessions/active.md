@@ -41,6 +41,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Видео про плагины DSH — сверка отчёта Perplexity | `docs/plugins-video-13 → docs/plugins-video-13b` | `.worktrees/plugins-video-13b` | #446 влит, исправления после стражей — этот PR | разбор в docs, ничего не установлено | 2026-12-12 |
 | Вход внешних событий — проект решения (Б-1) | `docs/ingress-1` | `.worktrees/ingress-1` | #— (открывается этим PR) | проект решения, код не начат | 2026-12-12 |
 | Вход внешних событий — промт сессии «События: приёмник 1» | `docs/ingress-plan-1` | `.worktrees/ingress-plan-1` | #— (открывается этим PR) | промт готов к передаче | 2026-12-12 |
+| Мост: адресат уведомления по имени темы | `feat/notify-target-1` | `.worktrees/notify-target-1` | #— (открывается этим PR) | код готов, 602 теста зелёные, ждёт мержа | 2026-12-12 |
 | Плагины для DSH — разбор совета Яндекс Нейро | `docs/plugins-advice-12, docs/plugins-advice-12b, docs/plugins-advice-12c` | `.worktrees/plugins-advice-12` | #443, #444 влиты; карточки стражей — #445 | разбор в main, находки стражей записаны, ничего не установлено | 2026-12-12 |
 | Проверка имён плагинов — scripts/plugin-verify.mjs | `feat/plugin-verify-14` | `.worktrees/plugin-verify-14` | — | скрипт и тесты готовы, ждёт мержа владельцем (.github) | 2026-12-12 |
 | Снижение расхода токенов | `docs/token-economy-2` | `.worktrees/token-economy-1` | #419 | ждёт мержа | 2026-12-12 |

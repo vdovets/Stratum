@@ -19,6 +19,8 @@
 
 const { readJson } = require('../lib/http-json');
 const DEDUPE_TTL_MS = 10 * 60 * 1000;
+const { resolveTarget } = require('../lib/topic-address');
+const { TOPIC_ALIASES } = require('../config');
 const MAX_KEYS = 2000;
 const MAX_TEXT = 3000;
 const JOB_LABEL_LIMIT = 100;
@@ -79,10 +81,19 @@ async function postFallback(text) {
 
 /**
  * Отправить уведомление.
- * @param {{sessionId?:string, kind?:string, text:string, dedupeKey?:string}} input
+ * @param {{sessionId?:string, kind?:string, text:string, dedupeKey?:string,
+ *          target?(string|{chatId:string|number, threadId?:number})}} input
+ *          `target` — адресат по имени темы (`TOPIC_ALIASES`) или явный чат/тема;
+ *          приоритет: target → привязка sessionId → «Алерты».
  * @returns {Promise<{ok:boolean, skipped?:boolean, fallback?:boolean, error?:string}>}
  */
 async function notify(input = {}) {
+  // Адресат разрешаем ДО дедупа: неизвестная тема — ошибка, а не съеденный ключ.
+  const resolved = resolveTarget(input.target, TOPIC_ALIASES);
+  if (!resolved.ok) {
+    counters.failed += 1;
+    return { ok: false, error: resolved.error };
+  }
   const text = String(input.text || '').trim();
   if (!text) return { ok: false, skipped: true, error: 'пустой текст' };
   const body = text.length > MAX_TEXT ? text.slice(0, MAX_TEXT - 1) + '…' : text;
@@ -93,7 +104,16 @@ async function notify(input = {}) {
     counters.skipped += 1;
     return { ok: true, skipped: true };
   }
-  const topic = topicOf(input.sessionId);
+  const topic = resolved.topic || topicOf(input.sessionId);
+  // Явный адресат обязан быть в белом списке чатов: /notify без токена, граница — контур.
+  if (topic && resolved.topic) {
+    const allowed = (require('../config').ALLOWED || []).map((id) => String(id));
+    // Пустой список = в конфиге нет белого списка (тесты); в проде он всегда задан.
+    if (allowed.length && !allowed.includes(String(topic.chatId))) {
+      counters.failed += 1;
+      return { ok: false, error: 'чат не разрешён: ' + topic.chatId };
+    }
+  }
   if (!topic) {
     const result = await postFallback(body);
     if (result.ok) counters.delivered += 1;
@@ -217,11 +237,17 @@ async function handleNotifyRequest(req, res) {
     kind: payload.kind || 'notify',
     text,
     dedupeKey: payload.dedupeKey,
+    target: payload.target,
   });
-  console.log('notify:', String(payload.sessionId || '').slice(0, 16), payload.kind || 'notify',
+  const where = result.ok ? (payload.target ? '→' + JSON.stringify(payload.target) : '') : '';
+  console.log('notify:', String(payload.sessionId || '').slice(0, 16), payload.kind || 'notify', where,
     result.skipped ? 'дубль' : result.ok ? 'доставлено' : 'ошибка');
   res.writeHead(200, { 'content-type': 'application/json' });
-  res.end(JSON.stringify({ ok: Boolean(result.ok), skipped: Boolean(result.skipped), fallback: Boolean(result.fallback) }));
+  res.end(JSON.stringify({
+    ok: Boolean(result.ok), skipped: Boolean(result.skipped), fallback: Boolean(result.fallback),
+    // Причину отказа отдаём клиенту: приёмник различит «дубль» и «неизвестная тема».
+    ...(result.ok ? {} : { error: result.error || 'notify failed' }),
+  }));
 }
 
 /** Счётчики для /health и /metrics. */

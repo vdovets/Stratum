@@ -85,6 +85,13 @@ const GROUP_ID = ALLOWED.find(id => id.startsWith('-')) || '';
 // чтобы невалидная запись не попадала в ALLOWED).
 const GROUPS_RAW = String(process.env.GROUPS || cfgBridge.GROUPS || '');
 
+// Имена тем для адресата уведомления: "inbox=-100123:77, alerts=-100123:0".
+// Нужно приёмнику событий (карточка в «Входящие» при отсутствии привязки
+// sessionId). Разбор — lib/topic-address.js; здесь только сырьё и результат.
+const TOPIC_ALIASES_RAW = String(process.env.TOPIC_ALIASES || cfgBridge.TOPIC_ALIASES || '');
+const { map: TOPIC_ALIASES, skipped: TOPIC_ALIASES_SKIPPED } = require('./lib/topic-address').parseTopicAliases(TOPIC_ALIASES_RAW);
+if (TOPIC_ALIASES_SKIPPED.length) console.warn('TOPIC_ALIASES: пропущены битые записи:', TOPIC_ALIASES_SKIPPED.join(', '));
+
 // Инструменты Telegram (задание 5): всё включается флагами, откат — флаг или
 // рестарт; значение по умолчанию — включено, кроме меню-кнопки (сейчас там
 // меню команд, и менять его без просьбы нельзя).
@@ -118,4 +125,4 @@ const TLS_HOSTS = [
   'beszel.offlinenet.io', 'logs.offlinenet.io', 'stratum.is',
 ];
 
-module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, PORTAL_URL, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, TAGS_DATA_DIR, TAGS_API_TOKEN, TAGS_CORS_ORIGINS, TAGS_RATE_LIMIT, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, GROUPS_RAW, TELEGRAM_EPHEMERAL, TELEGRAM_REACTIONS, TELEGRAM_TOPIC_ICONS, TELEGRAM_INLINE, TELEGRAM_MENU_BUTTON, EPHEMERAL_TTL_MS, REACTION_EMOJI, PORTAINER, PT_ENDPOINT, TLS_HOSTS };
+module.exports = { cfgBridge, cfgDeepseek, TOKEN, ALLOWED, USER_ROLES, RAW_USERS, ALLOWED_USERS, VIEWER_COMMANDS, MINIAPP, PORTAL_URL, REPO_WEB, DEEPSEEK_API_KEY, OPS_URL, OPS_TOKEN, STATE_FILE, WORKDIR, TAGS_DATA_DIR, TAGS_API_TOKEN, TAGS_CORS_ORIGINS, TAGS_RATE_LIMIT, API, MAX_PARALLEL, ALERT_TOKEN, AUTO_SYNC_AREAS, TRANSPORT, DSH_API_BASE, DSH_WEB_TOKEN_FILE, PORTAINER_TOKEN_FILE, API_TURN_TIMEOUT_MS, STT_URL, GROUP_ID, GROUPS_RAW, TOPIC_ALIASES, TOPIC_ALIASES_SKIPPED, TELEGRAM_EPHEMERAL, TELEGRAM_REACTIONS, TELEGRAM_TOPIC_ICONS, TELEGRAM_INLINE, TELEGRAM_MENU_BUTTON, EPHEMERAL_TTL_MS, REACTION_EMOJI, PORTAINER, PT_ENDPOINT, TLS_HOSTS };
