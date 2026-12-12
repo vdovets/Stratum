@@ -57,7 +57,9 @@ export function notifyDefaults(file = NOTIFY_FILE) {
       project: String(notify.project || ''),
       slug: String(notify.workspaceSlug || ''),
     };
-  } catch {
+  } catch (e) {
+    // Файл есть, но битый — молчать нельзя: дайджест уйдёт на старый slug из секрета.
+    log(`notify.json не прочитан (${file}): ${e.message}`);
     return { project: '', slug: '' };
   }
 }
