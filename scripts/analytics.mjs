@@ -7,6 +7,7 @@
  * @exports collect
  */
 import { execFileSync } from 'node:child_process'
+import { parseLine, readLog, summarize } from './portal-traffic.mjs'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -83,28 +84,18 @@ export function collectDebts() {
 /** Трафик портала: визиты и просмотры по дням и топ страниц. */
 export function collectTraffic({ days = 7 } = {}) {
   try {
-    const out = execFileSync('ssh', ['-p', '2222', '-i', join(MAIN, 'ops', 'ssh', 'id_ed25519_stratum'),
-      '-o', 'UserKnownHostsFile=' + join(MAIN, 'ops', 'ssh', 'known_hosts'), '-o', 'BatchMode=yes',
-      'agent@82.23.177.216', `sudo -n docker logs --since ${days * 24 + 24}h portal 2>&1`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-    const rows = []
-    const pages = new Map()
-    for (const line of out.split('\n')) {
-      const m = /^(\S+) - - \[(\d{2})\/(\w{3})\/(\d{4}):[^\]]+\] "GET (\S+)[^"]*" (\d{3}) /.exec(line)
-      if (!m) continue
-      const [, ip, , , , rawPath, status] = m
-      const path = rawPath.split('?')[0]
-      rows.push({ date: m[2] + '/' + m[3], ip, path, status: Number(status) })
-      if (Number(status) < 300 && (path === '/' || /\.html$/.test(path))) pages.set(path, (pages.get(path) || 0) + 1)
+    const lines = readLog(days)
+    const top = new Map()
+    for (const line of lines) {
+      const row = parseLine(line)
+      if (!row) continue
+      const page = row.path.split('?')[0]
+      if (row.status < 300 && (page === '/' || /\.html$/.test(page))) top.set(page, (top.get(page) || 0) + 1)
     }
-    const perDay = new Map()
-    for (const row of rows) {
-      const bucket = perDay.get(row.date) || { date: row.date, visits: new Set(), views: 0 }
-      bucket.visits.add(row.ip)
-      if (row.status < 300 && (row.path === '/' || /\.html$/.test(row.path))) bucket.views += 1
-      perDay.set(row.date, bucket)
+    return {
+      days: summarize(lines, { days }),
+      top: [...top.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([path, views]) => ({ path, views })),
     }
-    const top = [...pages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([path, views]) => ({ path, views }))
-    return { days: [...perDay.values()].map((d) => ({ date: d.date, visits: d.visits.size, views: d.views })), top }
   } catch (error) {
     return { days: [], top: [], error: String(error.message).split('\n')[0] }
   }

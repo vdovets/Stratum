@@ -55,7 +55,7 @@ export function summarize(lines, { days = 7, today = '' } = {}) {
   return picked.map((d) => ({ date: d.date, visits: d.visits.size, views: d.views }))
 }
 
-function readLog(days) {
+export function readLog(days) {
   const fileIdx = process.argv.indexOf('--file')
   const file = fileIdx >= 0 ? process.argv[fileIdx + 1] : ''
   if (file) return readFileSync(file, 'utf8').split('\n')
