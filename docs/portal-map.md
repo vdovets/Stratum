@@ -72,6 +72,7 @@
 |---|---|
 | `/catalog.html` | «каталог»: плагины, скиллы и промты — по странице на запись (из `docs/portal/catalog.json`, `catalog_page.py`) |
 | `/analytics.html` | «аналитика»: обзор и восемь графиков — спираль, долги, трафик, живость, код, кросс-тест, PR, проверки (из `docs/portal/analytics.json`, `analytics_page.py`) |
+| `/knowledge.html` | «карта знаний»: одна строка на документ — о чём он, раздел, ключевые слова (из `docs/knowledge-map.md`, `knowledge_page.py`) |
 | `/` | панель: все сервисы по разделам, быстрые ссылки (содержимое — `docs/portal/index_body.html`) |
 | `/one.html` | раздел «Stratum One», «карта»: схема проекта, пространства DSH=Plane, «где что видно» (из `docs/planedhs.md` §1–2, `one_page.py`, схема `one.svg`) |
 | `/one-engine.html` | «движок»: три стороны, имена тем, архив с окном 5 минут, шина событий (из `docs/planedhs.md` §3, §9, §10) |
@@ -94,11 +95,15 @@
 | `/recovery.html` | восстановление сервера и бэкапов (из `docs/recovery.md`) |
 | `/recipes.html` | рецепты частых задач для `/ask` (из `docs/recipes.json`) |
 | `/dsh.html` | возможности агента: инструменты, плагины, «что попробовать» (из `docs/portal/dsh.md`) |
+| `/second-opinion.html` | второе мнение: сценарии, отправка, разбор ответа, границы (из `docs/portal/second-opinion.md`) |
+| `/perplexity.html` | Perplexity: второй агент и наш мост — сценарии с телефона, кредиты тарифа, границы (из `docs/portal/perplexity.md`) |
 | `/models.html` | ИИ-модели: под задачу, формулировки, контекст (из `docs/portal/models.md`) |
 | `/mcp.html` | мост Stratum: данные проекта по MCP, два инструмента, быстрые коды, границы (из `docs/portal/mcp.md`) |
 | `/plane.html` | планер: три пространства, участники и роли, что включено в проектах, обложки, как устроены приглашения (из `docs/portal/plane.md`) |
 | `/repositories.html` | наши репозитории: рабочий `Stratum` и зарезервированные имена, как есть (из `docs/repositories.md`) |
 | `/control.html` | контроль и аудит DSH: плагины, страж, история (из `docs/control-and-safety.md`) |
+| `/tasks.html` | задачи DSH: реестр, статус, исполнитель, срок (из `docs/tasks/registry.json` и `docs/tasks/status.json`, `tasks_page.py`) |
+| `/commands.html` | готовые фразы для агента в чате (из `docs/portal/commands.md`, `commands_page.py`) |
 | `/spiral.html` | спираль: стадия, три стража, журнал инцидентов, Виток, решения владельца (из `docs/spiral/README.md` и `docs/portal/spiral.md`) |
 | `/agent.html` | агент: как устроен контур — Plane-пульт, git-ДНК, DSH-руки, Спираль, портал; контракт полей, AI, имена (из `docs/spiral-stratum.md`) |
 | `/plugins.html` | наши плагины: версии, слоты, откат (из `docs/dsh-plugins.md`) |
