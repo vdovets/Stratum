@@ -731,8 +731,9 @@ Exemption не выдавал — это отдельное решение вл�
 
 Как проверяли: каждое имя — в реестр npm (`registry.npmjs.org/<имя>`), автор
 и репозиторий — через GitHub API, популярность — `api.npmjs.org/downloads`,
-плюс сверка с живым профилем (`plugin_manager list_plugins`) и с аудитом выше.
-Реестр и GitHub отвечали 200 в момент проверки.
+плюс сверка с живым профилем (`plugin_manager list_plugins`), с аудитом выше и с
+каталогом Discover — индексом сообщества `dsh-plugin-catalog/index.json` (формат 1,
+8 154 записи; проверка по полю `name`). Реестр, GitHub и каталог отвечали 200.
 
 Итог в одну строку: из ~35 названий существуют 20, но **не дублируют штатное
 и стоят внимания — три**; остальное — выдуманные имена, заглушки-пустышки или
@@ -760,6 +761,10 @@ Exemption не выдавал — это отдельное решение вл�
 | `dshmarket` | 1.88.1 | 165 636 | витрина плагинов, репозиторий `dsh-market/dsh-market`, 14 548★ | Discover уже стоит, не нужно |
 
 ### Выдумано (в реестре нет)
+В каталоге сообщества (8 154 записи) этих имён тоже нет — проверено по полю `name`.
+Там же есть только `dsh-auto-memory`, `dsh-prompt-setting`, `dsh-recall`,
+`dsh-prompt-manager`, `dsh-pocket`, `dsh-remote`, `dsh-better-reasoning-effort`
+и `dshmarket` — то есть каталог и реестр согласны друг с другом.
 
 `dsh-market` (есть только `dshmarket`) · `dsh-plugin-orchestra` ·
 `dsh-skills-manager-plugin` · `dsh-plugin-dev-skill` · `dsh-capability-nudge` ·
