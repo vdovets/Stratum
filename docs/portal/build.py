@@ -43,6 +43,7 @@ DSH_DOC = os.path.join(ROOT, 'dsh.md')
 MODELS_DOC = os.path.join(ROOT, 'models.md')
 CRYPTO_DOC = os.path.join(ROOT, 'crypto.md')
 MCP_DOC = os.path.join(ROOT, 'mcp.md')
+PERPLEXITY_DOC = os.path.join(ROOT, 'perplexity.md')
 JOURNAL_DOC = os.path.join(ROOT, 'journal.md')
 SECURITY = os.path.join(REPO, 'docs', 'security.md')
 BACKLOG = os.path.join(REPO, 'docs', 'backlog.md')
@@ -58,7 +59,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.16.0'
+VERSION = '1.17.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -148,6 +149,7 @@ PAGES = [
     ('agent.html', 'агент', 'DSH', 'docs/spiral-stratum.md', '2026-12-09'),
     ('second-opinion.html', 'второе мнение', 'DSH', 'docs/portal/second-opinion.md', '2026-12-07'),
     ('mcp.html', 'мост Stratum', 'DSH', 'docs/portal/mcp.md', '2026-12-08'),
+    ('perplexity.html', 'Perplexity', 'DSH', 'docs/portal/perplexity.md', '2026-12-12'),
     ('plane.html', 'планер', 'DSH', 'docs/portal/plane.md', '2026-12-11'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
     ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
@@ -827,6 +829,12 @@ def page_mcp():
     return page_md(MCP_DOC, 'Мост Stratum', 'MCP · данные проекта для Perplexity и агента', 'mcp.html',
                    'Как внешние ИИ-клиенты читают журнал сигналов и снимок рынка: адрес, два инструмента,'
                    ' быстрые коды, границы и проверка.')
+
+
+def page_perplexity():
+    return page_md(PERPLEXITY_DOC, 'Perplexity', 'второй агент · кредиты тарифа · границы', 'perplexity.html',
+                   'Второй агент внутри подписки: что уже работает с телефона, почему из агента нельзя,'
+                   ' сценарии и правила безопасности.')
 
 
 MANIFEST_DOC = os.path.join(REPO, "docs", "manifest.md")
@@ -1602,6 +1610,7 @@ def main():
     open(os.path.join(OUT, 'polygon.html'), 'w', encoding='utf-8').write(page_polygon())
     open(os.path.join(OUT, 'crypto.html'), 'w', encoding='utf-8').write(page_crypto())
     open(os.path.join(OUT, 'mcp.html'), 'w', encoding='utf-8').write(page_mcp())
+    open(os.path.join(OUT, 'perplexity.html'), 'w', encoding='utf-8').write(page_perplexity())
     open(os.path.join(OUT, 'journal.html'), 'w', encoding='utf-8').write(page_journal())
     open(os.path.join(OUT, 'manifest.html'), 'w', encoding='utf-8').write(page_manifest())
     open(os.path.join(OUT, 'mail.html'), 'w', encoding='utf-8').write(page_mail())
