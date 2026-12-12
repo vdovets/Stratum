@@ -14,9 +14,9 @@ const { parseFlags, KNOWN_FLAGS } = require('./lib/flags');
 const { skipMirror } = require('./lib/mirror');
 const { topicName } = require('./lib/areas');
 const { sessionsKeyboard } = require('./lib/deeplink');
-const { isProtectedTopicName, isProtectedRecord } = require('./lib/topics');
+const { isProtectedTopicName, isProtectedRecord, isProtectedThread, SERVICE_TOPIC_BIND_HINT } = require('./lib/topics');
 const { state, save } = require('./store');
-const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE } = require('./config');
+const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE, TOPIC_ALIASES } = require('./config');
 const { helpText, menuKeyboard, helpKeyboard } = require('./ui');
 const { allSessions, unmappedSessions, autoAreas, autoSyncView, autoSyncCatalog, autoSyncOnce } = require('./features/sessions');
 const bindingModel = require('./features/bindings');
@@ -82,6 +82,11 @@ function resolveSession(items, needle) {
 async function bindSessionToTopic(chatId, threadId, session, { alias = false, move = true } = {}) {
   const key = bindingModel.keyOf(chatId, threadId);
   const before = bindingModel.getByKey(key);
+  // Служебная тема («Входящие», адресат из TOPIC_ALIASES) не становится темой сессии:
+  // отказ — единая точка для /open, /rebind и кнопок выбора (P2, 12.12).
+  if (isProtectedRecord(before, TOPIC_ALIASES) || isProtectedThread(chatId, threadId, TOPIC_ALIASES)) {
+    return { ok: false, error: 'protected', message: SERVICE_TOPIC_BIND_HINT };
+  }
   const result = bindingModel.bind({
     chatId, threadId, sessionId: session.id,
     title: session.title || '', area: session.cwd || (before && before.area) || '',
@@ -478,6 +483,11 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     return send(chatId, threadId, res.text, true);
   }
   if (cmd === '/open' || cmd === '/rebind') {
+    // Отвечаем до поиска сессии: человек должен понять отказ, а не ждать сеть.
+    const here = bindingModel.get(chatId, threadId);
+    if (isProtectedRecord(here, TOPIC_ALIASES) || isProtectedThread(chatId, threadId, TOPIC_ALIASES)) {
+      return send(chatId, threadId, SERVICE_TOPIC_BIND_HINT, true);
+    }
     const raw = (arg || '').trim();
     const { alias, move: forcedMove, unknown, needle } = parseFlags(raw);
     if (unknown.length) {
@@ -772,7 +782,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     let changed = 0, skipped = 0;
     for (const rec of bindingModel.list()) {
       if (!rec.threadId || !rec.sessionId || rec.chatId !== Number(chatId)) continue;
-      if (isProtectedRecord(rec)) { skipped++; continue; }
+      if (isProtectedRecord(rec, TOPIC_ALIASES) || isProtectedThread(rec.chatId, rec.threadId, TOPIC_ALIASES)) { skipped++; continue; }
       const s = byId.get(rec.sessionId);
       const cwd = (s && s.cwd) || rec.area || WORKDIR;
       const title = (s && s.projections && s.projections.values && s.projections.values.title) || rec.title || 'Сессия';

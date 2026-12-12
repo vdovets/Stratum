@@ -22,7 +22,7 @@ const { reconcileOnce, summaryText } = require('./features/reconcile');
 const { ensureGeneralBinding } = require('./features/general');
 const { topicName } = require('./lib/areas');
 const archiveSync = require('./features/archive-sync');
-const { isProtectedTopicName, isProtectedRecord } = require('./lib/topics');
+const { isProtectedTopicName, isProtectedRecord, SERVICE_TOPIC_BIND_HINT } = require('./lib/topics');
 const { restartContainer, updateStack, statusText } = require('./features/ops');
 const { downloadPhoto, downloadDocument, transcribeVoice } = require('./lib/media');
 const { menuGroupText } = require('./ui');
@@ -324,6 +324,7 @@ async function handleCallback(cb) {
     if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
     const res = await openSessionById(chatId, threadId, sessionId, { move: true });
     if (!res.ok) {
+      if (res.error === 'protected') return send(chatId, threadId, SERVICE_TOPIC_BIND_HINT, true);
       if (res.error === 'already-bound') return send(chatId, threadId, 'Эта сессия уже привязана к другой теме. Используйте /rebind.', true);
       return send(chatId, threadId, 'Не смог привязать выбранную сессию: ' + (res.message || res.error), true);
     }
@@ -418,7 +419,10 @@ async function handleCallback(cb) {
     }
     if (action.startsWith('to:')) {
       const res = await openSessionById(chatId, threadId, action.slice(3), { move: true });
-      if (!res.ok) return send(chatId, threadId, 'Не смог привязать: ' + (res.error || res.message || 'ошибка'), true);
+      if (!res.ok) {
+        if (res.error === 'protected') return send(chatId, threadId, SERVICE_TOPIC_BIND_HINT, true);
+        return send(chatId, threadId, 'Не смог привязать: ' + (res.message || res.error || 'ошибка'), true);
+      }
       return send(chatId, threadId, `🔗 Тема привязана к сессии «${res.topicName}».`, true);
     }
     return send(chatId, threadId, 'Не знаю такое действие.', true);

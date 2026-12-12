@@ -10,8 +10,9 @@
 'use strict';
 const bindings = require('./bindings');
 const { parseKey } = require('./bindings');
-const { isProtectedRecord } = require('../lib/topics');
+const { isProtectedRecord, isProtectedThread } = require('../lib/topics');
 const archiveSync = require('./archive-sync');
+const { TOPIC_ALIASES } = require('../config');
 
 const RECONCILE_INTERVAL_MS = 5 * 60 * 1000;
 // Живость темы проверяется тем же editForumTopic, но не на каждой сверке:
@@ -356,7 +357,7 @@ function createReconciler(options = {}) {
       if (metaChanged) bindings.touch(b.key, { title, area });
 
       let topicSynced = false;
-      if (b.threadId && title && !isProtectedRecord(b)) {
+      if (b.threadId && title && !isProtectedRecord(b, TOPIC_ALIASES) && !isProtectedThread(b.chatId, b.threadId, TOPIC_ALIASES)) {
         const want = topicNameOf(area, title);
         // Имена сверяем на каждой сверке; живость темы (тот же editForumTopic)
         // проверяем реже — раз в TOPIC_LIVENESS_MS, если имя не менялось.

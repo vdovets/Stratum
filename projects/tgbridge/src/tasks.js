@@ -11,7 +11,7 @@ const { runAgent } = require('./dsh/transport-headless');
 const { sessionTitle } = require('./features/sessions');
 const questions = require('./features/questions');
 const { topicName } = require('./lib/areas');
-const { freeName, isProtectedRecord } = require('./lib/topics');
+const { freeName, isProtectedRecord, isProtectedThread, SERVICE_TOPIC_HINT } = require('./lib/topics');
 const { chunks, mdToHtml, human } = require('./lib/text');
 const { send, tg, keyboard } = require('./lib/telegram');
 const { state, save } = require('./store');
@@ -21,7 +21,7 @@ const queue = require('./features/queue');
 const metrics = require('./features/metrics');
 const runtime = require('./runtime');
 const { MAX_PARALLEL, TOPIC_ALIASES, TRANSPORT, WORKDIR } = require('./config');
-const { setTaskReaction } = require('./features/telegram-tools');
+const { setTaskReaction, sendEphemeral } = require('./features/telegram-tools');
 
 
 // Тестовый шов: подмена транспорта без сети. В бою не задаётся.
@@ -33,6 +33,17 @@ function setTurnRunner(fn) { turnRunner = typeof fn === 'function' ? fn : null; 
  * иначе ставим в очередь и говорим позицию. Один ход на тему — всегда.
  */
 async function schedule(chatId, threadId, text, msg) {
+  // Служебная тема («Входящие», адресат из TOPIC_ALIASES) — не тема сессии:
+  // задача в ней не заводит сессию и не привязывает её (P2, 12.12). Сюда же
+  // приходят /mail, /calendar и прочие команды, которые запускают ход.
+  const here = bindingModel.get(chatId, threadId);
+  if (isProtectedRecord(here, TOPIC_ALIASES) || isProtectedThread(chatId, threadId, TOPIC_ALIASES)) {
+    const userId = msg && msg.from && msg.from.id ? String(msg.from.id) : '';
+    if (userId) {
+      return sendEphemeral({ chatId, threadId, userId, text: SERVICE_TOPIC_HINT, reason: 'service-topic' });
+    }
+    return send(chatId, threadId, SERVICE_TOPIC_HINT, true);
+  }
   const key = queue.keyOf(chatId, threadId);
   const msgId = msg && msg.message_id ? Number(msg.message_id) : 0;
   if (queue.busy(key)) {
