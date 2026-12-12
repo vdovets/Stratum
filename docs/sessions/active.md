@@ -29,7 +29,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Каталог плагинов, скиллов и промтов на портале | `docs/catalog-20` | `.worktrees/catalog-20` | — | в работе | 2026-12-12 |
 | Мост: адресат уведомления по имени темы | `feat/notify-target-1` | `—` | — | в работе | 2026-12-12 |
 | Первый настоящий прогон session-close на PR #487 | `fix/session-close-run-26` | `.worktrees/session-close-run-26` | — | в работе | 2026-12-12 |
-| Почта: DMARC включён, контроль и длина ключа | `docs/mail-dkim-1` | `.agents/worktrees/mail-dkim-1` | #483 | в работе | 2026-12-12 |
 | Пояснения на странице «Команды» | `docs/commands-notes-19` | `.worktrees/commands-notes-19` | — | в работе | 2026-12-12 |
 | Протокол §7 и страница «Замок публикации» про форму карточки | `docs/protocol-card-gate-24` | `.worktrees/protocol-card-gate-24` | — | в работе | 2026-12-12 |
 | Страница Spiral — блок «Замок публикации» | `docs/spiral-gate-16` | `.worktrees/spiral-gate-16` | — | в работе | 2026-12-12 |
