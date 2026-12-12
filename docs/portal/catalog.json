@@ -270,6 +270,13 @@
       "title": "Промпт: tgbridge-topics-tags-plan",
       "summary": "Задание сессии — текст в источнике.",
       "doc": "docs/prompts/tgbridge-topics-tags-plan.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "ingress-receiver-1",
+      "title": "Промпт: приёмник входящих",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/ingress-receiver-1.md"
     }
   ]
 }
