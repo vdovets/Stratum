@@ -42,7 +42,8 @@ export function summarize(lines, { days = 7, today = '' } = {}) {
     if (!row) continue
     const day = perDay.get(row.date) || { date: row.date, visits: new Set(), views: 0 }
     day.visits.add(row.ip)
-    const isPage = row.path === '/' || /\.html$/.test(row.path)
+    const page = row.path.split('?')[0]
+    const isPage = page === '/' || /\.html$/.test(page)
     if (isPage && row.status >= 200 && row.status < 300) day.views += 1
     perDay.set(row.date, day)
   }

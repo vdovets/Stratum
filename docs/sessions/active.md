@@ -30,6 +30,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Каталог плагинов, скиллов и промтов на портале | `docs/catalog-20` | `.worktrees/catalog-20` | — | в работе | 2026-12-12 |
 | Мост: адресат уведомления по имени темы | `feat/notify-target-1` | `—` | — | в работе | 2026-12-12 |
 | Мост: кнопки «Разобрать/Отклонить» и решение по событию | `feat/notify-buttons-1` | `—` | — | в работе | 2026-12-12 |
+| Настоящий трафик портала вместо демо-данных | `feat/portal-traffic-29` | `.worktrees/portal-traffic-29` | — | в работе | 2026-12-12 |
 | Обход гейта в CI с причиной в теле PR | `fix/ci-guards-bypass-28` | `.worktrees/ci-guards-bypass-28` | — | в работе | 2026-12-12 |
 | Пояснения на странице «Команды» | `docs/commands-notes-19` | `.worktrees/commands-notes-19` | — | в работе | 2026-12-12 |
 | Протокол §7 и страница «Замок публикации» про форму карточки | `docs/protocol-card-gate-24` | `.worktrees/protocol-card-gate-24` | — | в работе | 2026-12-12 |

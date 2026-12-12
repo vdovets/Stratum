@@ -218,6 +218,9 @@ async function guardSessionGuards() {
     console.log('внимание: отставание от main обойдено (' + behind + ') — ' + bypassBehind)
   }
   const cards = readHeadCards()
+  // Индекс сессий собирается до PR: CI сверяет active.md с файлами (job versions).
+  try { git('ls-files', '--error-unmatch', 'docs/sessions/active.md') } catch { /* индекса нет — пропускаем */ }
+  try { execFileSync('node', ['scripts/sessions-index.mjs'], { cwd: process.cwd(), stdio: 'ignore' }) } catch { /* не критично */ }
   const check = checkGuards({ branch, files: cards })
   const isNewCard = (path) => {
     try { return git('ls-tree', '--name-only', 'origin/main', path).trim() === '' } catch { return true }
