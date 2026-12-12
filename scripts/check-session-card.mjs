@@ -32,6 +32,8 @@ export function checkCard(text, name = 'карточка') {
   for (const [re, label] of MARKERS) {
     if (!re.test(text)) errors.push(`${name}: нет ${label}`)
   }
+  const pub = /^##\s+Публикация[^\n]*\n+([^\n]*)/im.exec(text)
+  if (pub && !/^([0-9a-f]{7,40}|нет|—)$/i.test(pub[1].trim())) errors.push(`${name}: в «Публикации» нужен sha или «нет», а не «${pub[1].trim()}»`)
   if (text.split('\n').length > 41) errors.push(`${name}: больше 40 строк (устав §3)`)
   return errors
 }

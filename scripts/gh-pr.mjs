@@ -70,7 +70,7 @@ const USAGE = [
   '  --update [--wait]     PR отстал: rebase на origin/main, push --force-with-lease',
   '  --timeout 900         лимит ожидания проверок в --wait, секунды',
   '  --recreate            пересоздать PR (на ветке был закрытый PR)',
-  '  --allow-no-guards="причина"  открыть PR без стражей; причина обязана быть в теле PR',
+  '  --allow-no-guards="причина"  обойти стражи и форму карточки; причина обязана быть в теле PR',
   '  --help, -h            эта подсказка',
 ].join('\n')
 const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards'])
@@ -207,8 +207,11 @@ function readHeadCards() {
 async function guardSessionGuards() {
   const cards = readHeadCards()
   const check = checkGuards({ branch, files: cards })
+  const isNewCard = (path) => {
+    try { return git('ls-tree', '--name-only', 'origin/main', path).trim() === '' } catch { return true }
+  }
   const cardErrors = check.ok
-    ? cards.filter((c) => c.path.includes('/' + (check.card || '').split('/').pop())).flatMap((c) => checkCard(c.text, c.path))
+    ? cards.filter((c) => c.path === check.card && isNewCard(c.path)).flatMap((c) => checkCard(c.text, c.path))
     : []
 
   if (check.ok && cardErrors.length === 0) {
