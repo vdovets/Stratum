@@ -186,6 +186,19 @@ if command -v curl >/dev/null 2>&1; then
   fi
 fi
 
+say "== карта знаний"
+if [ -f docs/knowledge-map.md ]; then
+  if KM="$(node scripts/knowledge-map.mjs --check 2>&1)"; then
+    say "   $KM"
+  else
+    say "   НАРУШЕНО: карта знаний разошлась — $KM"
+    say "   починить: node scripts/knowledge-map.mjs --write (дописывает новые документы)"
+    fail=1
+  fi
+else
+  say "   карты нет — пропускаю"
+fi
+
 say "== итог"
 if [ "$fail" = 1 ]; then
   say "   есть нарушения — исправьте их до работы/PR"
