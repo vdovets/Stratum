@@ -11,7 +11,7 @@ const { runAgent } = require('./dsh/transport-headless');
 const { sessionTitle } = require('./features/sessions');
 const questions = require('./features/questions');
 const { topicName } = require('./lib/areas');
-const { isProtectedRecord } = require('./lib/topics');
+const { freeName, isProtectedRecord } = require('./lib/topics');
 const { chunks, mdToHtml, human } = require('./lib/text');
 const { send, tg, keyboard } = require('./lib/telegram');
 const { state, save } = require('./store');
@@ -20,7 +20,7 @@ const watchers = require('./features/watchers');
 const queue = require('./features/queue');
 const metrics = require('./features/metrics');
 const runtime = require('./runtime');
-const { MAX_PARALLEL, TRANSPORT, WORKDIR } = require('./config');
+const { MAX_PARALLEL, TOPIC_ALIASES, TRANSPORT, WORKDIR } = require('./config');
 const { setTaskReaction } = require('./features/telegram-tools');
 
 
@@ -183,9 +183,14 @@ async function execute(chatId, threadId, text, { fromQueue = false, msgId = 0 } 
 
     // Тема в Telegram называется как сессия в DSH: сначала по первой фразе,
     // после первого ответа — по настоящему названию сессии из её журнала.
-    if (threadId && !isProtectedRecord(rec)) {
+    // Переименование темы по названию сессии — только по разрешению владельца:
+    // TOPIC_AUTORENAME=1. По умолчанию имя темы задаёт человек, бот его не трогает
+    // (инцидент 12.12: служебная тема «Входящие» стала «workspace · Greeting»).
+    const autoRename = String(process.env.TOPIC_AUTORENAME || '0') === '1';
+    if (threadId && autoRename && !isProtectedRecord(rec, TOPIC_ALIASES)) {
       const raw = (title || text.split('\n')[0]).trim().replace(/\s+/g, ' ').slice(0, 100);
-      const name = raw.length > 3 ? topicName(rec.area || WORKDIR, raw) : rec.topicName;
+      const wanted = raw.length > 3 ? topicName(rec.area || WORKDIR, raw) : rec.topicName;
+      const name = wanted ? freeName(bindingModel.list(), Number(chatId), wanted, key) : wanted;
       if (name && name !== rec.topicName) {
         const rr = await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
         if (rr.ok) bindingModel.touch(key, { topicName: name });
