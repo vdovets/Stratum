@@ -2,8 +2,10 @@
 /**
  * @file scripts/cards-skeleton.mjs
  * @role Приводит старые карточки сессий к скелету устава, сохраняя исходный текст как архив.
- * @usage node scripts/cards-skeleton.mjs [--write] [--quiet]
+ * @usage node scripts/cards-skeleton.mjs [--write] [--quiet] [--dir <каталог>]
  * @invariants Без --write ничего не меняет; факты не выдумывает — чего нет, помечает явно.
+ *             Повторный --write не наращивает «Архив»: карточка по скелету уже не переносится.
+ *             «Публикация» — sha или «нет», но не номер PR: номер PR живёт в поле pr:.
  * @exports migrateCard
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -16,6 +18,23 @@ const DIR = join(ROOT, 'docs', 'sessions')
 const SKIP = new Set(['_template.md', 'active.md'])
 
 const NOT_KNOWN = 'в архиве не зафиксировано'
+const SHA = /^[0-9a-f]{7,40}$/i
+
+/**
+ * Значение для раздела «Публикация»: только sha или «нет».
+ *
+ * Раньше сюда подставлялось значение поля pr: — карточка с «#512» снова не проходила
+ * проверку, и следующий --write дописывал второй «Архив» (файл рос на каждой прогоне).
+ * Берём sha из старого раздела «Публикация» или из шапки; номер PR — никогда.
+ */
+export function publication(fields, body) {
+  const fromBody = /^##\s+Публикация[^\n]*\n+\s*([^\n]*)/im.exec(body || '')
+  for (const value of [fromBody && fromBody[1], fields.publication, fields.pr]) {
+    const token = (value || '').trim()
+    if (SHA.test(token)) return token
+  }
+  return 'нет'
+}
 
 /** Разбор шапки и заголовка: только то, что действительно написано. */
 function parse(text, name) {
@@ -33,8 +52,11 @@ function parse(text, name) {
   return { fields, body: body.trim(), title: title ? title[1].trim() : name.replace(/\.md$/, ''), date: date ? date[1] : NOT_KNOWN }
 }
 
-/** Карточка по скелету: шапка + разделы, исходный текст — в «Архив». */
+/** Карточка по скелету: шапка + разделы, исходный текст — в «Архив».
+ *  Карточка, которая уже проходит проверку формы, возвращается без изменений: так
+ *  повторный перенос не может вложить архив в архив. */
 export function migrateCard(text, name) {
+  if (checkCard(text, name).length === 0) return { text, legacy: /^legacy:\s*true$/m.test(text) }
   const { fields, body, title, date } = parse(text, name)
   const guards = fields.guards && !/^pending$/i.test(fields.guards) ? fields.guards : 'не прогонялись'
   const lines = [
@@ -56,7 +78,7 @@ export function migrateCard(text, name) {
     '## Сомнения',
     'нет',
     '## Публикация',
-    fields.pr && /^\d+$/.test(fields.pr.replace(/[^0-9]/g, '').slice(0, 4)) ? fields.pr : 'нет',
+    publication(fields, body),
     '## Дифф',
     'см. архив ниже',
     'приёмка: не проводилась (карточка до скелета)',
@@ -71,17 +93,22 @@ export function migrateCard(text, name) {
 function main() {
   const write = process.argv.includes('--write')
   const quiet = process.argv.includes('--quiet')
-  const names = readdirSync(DIR).filter((n) => n.endsWith('.md') && !SKIP.has(n)).sort()
+  const dirAt = process.argv.indexOf('--dir')
+  const dir = dirAt >= 0 && process.argv[dirAt + 1] ? process.argv[dirAt + 1] : DIR
+  const names = readdirSync(dir).filter((n) => n.endsWith('.md') && !SKIP.has(n)).sort()
   const report = { total: names.length, changed: 0, already: 0 }
   for (const name of names) {
-    const path = join(DIR, name)
+    const path = join(dir, name)
     const text = readFileSync(path, 'utf8')
     if (checkCard(text, name).length === 0) { report.already += 1; continue }
     const migrated = migrateCard(text, name)
     if (write) writeFileSync(path, migrated.text)
     report.changed += 1
   }
-  if (!quiet) console.log((write ? 'перенесено' : 'будет перенесено') + ': ' + report.changed + ' из ' + report.total + ' (уже по скелету: ' + report.already + ')')
+  if (!quiet) {
+    if (dir !== DIR) console.log('каталог: ' + dir)
+    console.log((write ? 'перенесено' : 'будет перенесено') + ': ' + report.changed + ' из ' + report.total + ' (уже по скелету: ' + report.already + ')')
+  }
   return 0
 }
 

@@ -83,6 +83,8 @@ jobs:
         run: node --test scripts/recall.test.mjs
       - name: Тесты шага «карта знаний» в preflight (красный и зелёный)
         run: node --test scripts/preflight-map.test.mjs
+      - name: Тесты переноса карточек в скелет (публикация, идемпотентность)
+        run: node --test scripts/cards-skeleton.test.mjs
 
   links:
     runs-on: ubuntu-latest
