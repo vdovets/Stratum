@@ -46,3 +46,5 @@
 | 2026-12-12 | `/workspace/.worktrees/plane-dec-1` | `docs/plane-decisions-1` | удалено | PR #422 merged (решение: канон Plane workspace, находка по плагину папок) |
 | 2026-12-12 | `/workspace/.worktrees/plugins-doc-1` | `docs/plugins-manage-session-1` | удалено | PR #423 merged (аудит и установка `dsh-manage-session` 2.1.4) |
 | 2026-12-12 | `/workspace/.worktrees/themes-doc-1` | `docs/plane-themes-1` | удалено | PR #424 merged (§3.7 темы/имена, миграция 16 задач, `plane-migrate.mjs`) |
+| 2026-12-12 | `/workspace/.worktrees/plane-alerts-1` | `chore/plane-alerts-topic-1` | удалено | PR #426 merged (своя тема «Планер · алерты» 7450, карта номеров, снимок Stratum, запись выкладки) |
+| 2026-12-12 | `/workspace/.worktrees/plane-postdel-1` | `fix/plane-post-delete-1` | удалено | PR #430 merged (сверка переживает удаление Stratum) |
