@@ -46,10 +46,10 @@ export function fileRefs(cells) {
   const refs = new Set()
   for (const cell of cells) {
     for (const match of cell.matchAll(/`([^`]+)`/g)) {
-      const token = match[1].trim()
+      const raw = match[1].trim()
+      if (raw.startsWith('--')) continue
+      const token = raw.split(/\s+/)[0]
       if (!token.includes('/')) continue
-      if (token.startsWith('--')) continue
-      if (token.includes(' ')) continue
       refs.add(token.replace(/[.,]$/, ''))
     }
   }

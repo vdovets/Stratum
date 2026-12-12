@@ -36,6 +36,16 @@ test('checkMechanisms: пропавший механизм и несуществ
   assert.ok(missingFile.errors.some((e) => /файла docs\/x\.md нет/.test(e)))
 })
 
+test('checkMechanisms: файл с аргументами в кавычках проверяется', () => {
+  const rows = REQUIRED.map((title) => `${title} | \`docs/x.md\` | \`scripts/sessions-index.mjs --check\` | —`)
+  const seen = []
+  const { errors } = checkMechanisms(page(rows), {
+    fileExists: (file) => { seen.push(file); return true },
+  })
+  assert.deepEqual(errors, [])
+  assert.ok(seen.some((file) => file.endsWith('scripts/sessions-index.mjs')), seen.join(','))
+})
+
 test('checkMechanisms: страница без раздела — всё отсутствует', () => {
   const { errors, rows } = checkMechanisms('# нет таблицы', { fileExists: () => true })
   assert.equal(rows, 0)

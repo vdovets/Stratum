@@ -5,7 +5,7 @@ worktree: .worktrees/spiral-mechanisms-17
 pr: —
 status: в работе
 date: 2026-12-12
-guards: pending
+guards: логик 3, навигатор 3, методист 2
 ---
 # Сессия 2026-12-12 — реестр механизмов на странице Spiral
 
@@ -32,3 +32,5 @@ guards: pending
 - `docs/portal/spiral.md`, `scripts/spiral-mechanisms.mjs`,
   `scripts/spiral-mechanisms.test.mjs`, `.github/workflows/plugins-ci.yml`,
   этот файл, `active.md`.
+
+Простыми словами: на странице Spiral теперь есть честный список того, что у нас уже работает как механизм, и его не дадут расхваливать впустую.
