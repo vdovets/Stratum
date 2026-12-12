@@ -31,12 +31,13 @@ build() {
   else
     rm -rf "$dest"
   fi
-  mkdir -p "$dest/docs"
+  mkdir -p "$dest/docs" "$dest/assets"
   cp "$ROOT/docs/public/README.md" "$dest/README.md"
   cp "$ROOT/docs/public/LICENSE" "$dest/LICENSE"
   cp "$ROOT/docs/public/charter.md" "$ROOT/docs/public/protocol.md" \
      "$ROOT/docs/public/skills.md" "$ROOT/docs/public/versions.md" \
      "$ROOT/docs/public/versions.en.md" "$dest/docs/"
+  cp "$ROOT/docs/public/assets/logo.svg" "$ROOT/docs/public/assets/social-preview.png" "$dest/assets/"
   # Страж публикации: адрес или внутренний путь в зеркале — ошибка сборки, а не «поправим потом».
   if grep -rInE '(/opt/|[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})' "$dest" >/dev/null; then
     echo "mirror-public: в зеркале найден адрес или внутренний путь — публикация остановлена" >&2
