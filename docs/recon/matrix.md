@@ -307,6 +307,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-79 `recall.md` | ➖ | ✅ | 2026-12-12: выжимка истории сессий; проверка — `node scripts/recall.mjs --build && --stats` и `node --test scripts/recall.test.mjs` |
 | DC-80 `plane-engine.md` | ➖ | ✅ | 2026-12-12: движок статусов и зеркала; проверка — `node --test scripts/plane-engine.test.mjs` (21) и живой прогон `--apply --task SES-15` |
 | DC-81 `reports/2026-12-12-plane-logic-audit.md` | ➖ | ✅ | 2026-12-12: сквозная проверка связки; проверка — `plane-reconcile.mjs --dry-run`, `health` приёмника и логи контейнера |
+| DC-82 `plane-contour.md` | ➖ | ✅ | 2026-12-12: контур движка словами и схемами; проверка — §6 сценарии против правил `docs/plane-engine.md` и §9 разрывы |
 
 ## Внешние сервисы
 
