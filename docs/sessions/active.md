@@ -24,6 +24,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Гейт стражей до публикации PR | `feat/guards-gate-15` | `.worktrees/guards-gate-15` | — | в работе | 2026-12-12 |
+| Пояснения на странице «Команды» | `docs/commands-notes-19` | `.worktrees/commands-notes-19` | — | в работе | 2026-12-12 |
 | Страница Spiral — блок «Замок публикации» | `docs/spiral-gate-16` | `.worktrees/spiral-gate-16` | — | в работе | 2026-12-12 |
 | Страница «Команды» на портале | `docs/commands-page-18` | `.worktrees/commands-page-18` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `.worktrees/agent-icon-1` | в работе | в работе | 2026-12-09 |
