@@ -2,8 +2,8 @@
 topic: Долги сессий и аналитика 2 — пять проверок и карта портала
 branch: fix/cards-publish-1 + fix/ci-cards-list-1 + fix/cards-worktree-field-1 + fix/ci-main-base-step-1 + fix/analytics-fresh-1 + docs/portal-map-knowledge-1
 worktree: .worktrees/{cards-publish-1,ci-cards-list-1,cards-worktree-1,ci-main-step-1,analytics-fresh-1,portal-map-km-1}
-pr: —
-status: в работе
+pr: "#516, #517, #518, #519, #520, #521 — влиты (последний 2ac8f6f)"
+status: влито
 date: 2026-12-12
 guards: логик 5, навигатор 5, методист 5
 ---
@@ -25,8 +25,8 @@ guards: логик 5, навигатор 5, методист 5
 - `node --test scripts/analytics-fresh.test.mjs` — 7/7; `node scripts/links-check.mjs` — чисто.
 - Прогон всех шести веток вместе: мерж чистый, `check-session-card --all`, `sessions-index --check`, `links-check` — зелёные.
 ## Открыто
-- PR шести веток открываются после стражей; номера PR и sha мержа ставит `session-close.mjs` после мержа, руками шапку не правим.
-- Мерж: три правки в `.github/` — владелец, остальные три — авто-мержем.
+- Все шесть PR влиты: #516, #517, #518, #519, #520, #521; шапку ставит `session-close.mjs`.
+- Отдельный батч находок стражей идёт PR #532 (ветка `fix/gates-1`, своя карточка).
 ## Сомнения
 - Шесть веток на одну сессию — отступление от AGENTS п.11 по прямой просьбе владельца; отказ `gh-guards` при нескольких ветках в `branch:` — предложение стража, в бэклоге.
 - Три чужие карточки дополнены `worktree:`, поэтому строки их сессий в `active.md` сменили «—» на «не зафиксировано» — это генератор, а не правка чужих строк.
