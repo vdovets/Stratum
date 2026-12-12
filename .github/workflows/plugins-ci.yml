@@ -72,6 +72,8 @@ jobs:
         run: node --test scripts/knowledge-map.test.mjs
       - name: Тесты выжимки истории (реплики, секреты, IDF, сниппет)
         run: node --test scripts/recall.test.mjs
+      - name: Тесты шага «карта знаний» в preflight (красный и зелёный)
+        run: node --test scripts/preflight-map.test.mjs
 
   links:
     runs-on: ubuntu-latest
