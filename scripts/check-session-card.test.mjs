@@ -30,6 +30,8 @@ abcdef0
 
 - a.md
 
+- приёмка: 3 вопроса, написаны до кода.
+
 Простыми словами: готово.
 `
 
@@ -59,4 +61,10 @@ test('checkCard: «Публикация» с pending — ошибка', () => {
 test('checkCard: без строки «Простыми словами» — ошибка', () => {
   const without = ok.replace('Простыми словами: готово.\n', '')
   assert.ok(checkCard(without).some((e) => /Простыми словами/.test(e)))
+})
+
+test('checkCard: без строки приёмки — ошибка', () => {
+  const without = ok.replace('- приёмка: 3 вопроса, написаны до кода.\n', '')
+  const errors = checkCard(without)
+  assert.ok(errors.some((e) => e.includes('приёмка')))
 })
