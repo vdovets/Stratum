@@ -20,6 +20,7 @@
  */
 import fs from 'node:fs';
 import { join } from 'node:path';
+import { maskYaml } from './lib/secret-mask.mjs';
 
 const PORTAINER = process.env.PORTAINER_URL || 'https://infra.offlinenet.io';
 const ENDPOINT = String(process.env.PORTAINER_ENDPOINT || '3');
@@ -106,6 +107,19 @@ async function exportStack(name, dir) {
  * на хосте (каталог app), но bind-mount держит старый inode — код обновится
  * только после перезапуска контейнера. Цена: несколько секунд без службы.
  */
+/**
+ * Показать файл стека с масками. Сырой файл печатать нельзя: в нём пароль БД
+ * и ключи (инцидент 13.12). Значения → «***» + длина, адреса и имена остаются.
+ */
+async function stackFile(name) {
+  const stack = (await stacks()).find((s) => s.Name === name && Number(s.EndpointId) === Number(ENDPOINT));
+  if (!stack) throw new Error(`стек ${name} не найден`);
+  const res = await fetch(`${PORTAINER}/api/stacks/${stack.Id}/file`, { headers: HEADERS, signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`file ${name} -> ${res.status}`);
+  const data = await res.json();
+  console.log(maskYaml(data.StackFileContent || ''));
+}
+
 async function restart(name) {
   const list = await (await fetch(`${PORTAINER}/api/endpoints/${ENDPOINT}/docker/containers/json`, { headers: HEADERS })).json();
   const found = list.find((c) => (c.Names || []).some((n) => n.includes(`/${name}`)));
@@ -153,6 +167,9 @@ try {
     await call(`/api/stacks/${s.Id}?endpointId=${ENDPOINT}`, { method: 'DELETE' });
     if (await findStack(name)) throw new Error(`стек ${name} всё ещё существует после удаления`);
     console.log(`стек ${name}: удалён (id ${s.Id}); бэкап — ${dir}`);
+  } else if (cmd === 'file') {
+    if (!args[0]) throw new Error('usage: file <stack>');
+    await stackFile(args[0]);
   } else if (cmd === 'restart') {
     if (!args[0]) throw new Error('usage: restart <container>');
     await restart(args[0]);
@@ -160,7 +177,7 @@ try {
     if (!args[0]) throw new Error('usage: logs <container> [tail]');
     await logs(args[0], Number(args[1] || 40));
   } else {
-    throw new Error('usage: node scripts/portainer-stack.mjs list|deploy|export|delete|status|restart|logs');
+    throw new Error('usage: node scripts/portainer-stack.mjs list|deploy|export|delete|status|file|restart|logs');
   }
 } catch (e) {
   console.error('portainer:', e.message);

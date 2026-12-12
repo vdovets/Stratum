@@ -199,6 +199,14 @@
       "doc": "docs/expert-gate.md",
       "check": "scripts/idea-gate.test.mjs",
       "kind": "test"
+    },
+    {
+      "id": "R-29",
+      "rule": "ответы API с секретами (файл стека, Config.Env, JSON сервиса) печатаются только через маску `scripts/lib/secret-mask.mjs` или `node scripts/portainer-stack.mjs file <стек>`",
+      "doc": "docs/control-and-safety.md",
+      "check": "scripts/secret-mask.test.mjs",
+      "kind": "test",
+      "status": "enforced"
     }
   ]
 }
