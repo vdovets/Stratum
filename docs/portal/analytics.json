@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-12T15:49:23Z",
+  "generatedAt": "2026-12-12T15:57:23Z",
   "spiral": {
     "weeks": [
       {
         "week": "2026-12-07",
-        "total": 58,
+        "total": 59,
         "tooling": 12,
         "process": 32,
         "safety": 2,
-        "doc": 6,
+        "doc": 7,
         "economy": 1,
         "logic": 1,
         "security": 2,
@@ -25,10 +25,10 @@
       "security",
       "tooling"
     ],
-    "total": 58,
-    "repeats": 22,
+    "total": 59,
+    "repeats": 23,
     "severities": {
-      "P2": 44,
+      "P2": 45,
       "P3": 13,
       "P1": 1
     }
@@ -36,13 +36,13 @@
   "debts": {
     "open": {
       "P1": 5,
-      "P2": 38,
-      "P3": 81
+      "P2": 37,
+      "P3": 79
     },
     "done": {
       "P1": 0,
-      "P2": 15,
-      "P3": 14
+      "P2": 16,
+      "P3": 16
     },
     "total": 153
   },
@@ -156,11 +156,11 @@
       {
         "month": "2026-12",
         "dirs": {
-          "docs": 55710,
-          "scripts": 19901,
+          "docs": 55945,
+          ".github": 553,
+          "scripts": 20062,
           "journal": 12446,
           "projects": 25886,
-          ".github": 547,
           "infra": 20393,
           ".agents": 664,
           "(корень)": 422,
@@ -170,55 +170,111 @@
     ]
   },
   "recon": {
-    "ok": 608,
+    "ok": 610,
     "mismatch": 1,
     "missing": 1,
     "unknown": 10,
-    "total": 620
+    "total": 622
   },
   "prs": {
     "days": [
       {
+        "date": "2026-12-01",
+        "opened": 7,
+        "merged": 7
+      },
+      {
+        "date": "2026-12-02",
+        "opened": 34,
+        "merged": 34
+      },
+      {
+        "date": "2026-12-03",
+        "opened": 6,
+        "merged": 6
+      },
+      {
+        "date": "2026-12-04",
+        "opened": 19,
+        "merged": 19
+      },
+      {
+        "date": "2026-12-05",
+        "opened": 36,
+        "merged": 36
+      },
+      {
+        "date": "2026-12-06",
+        "opened": 46,
+        "merged": 42
+      },
+      {
+        "date": "2026-12-07",
+        "opened": 47,
+        "merged": 46
+      },
+      {
+        "date": "2026-12-08",
+        "opened": 112,
+        "merged": 109
+      },
+      {
+        "date": "2026-12-09",
+        "opened": 45,
+        "merged": 44
+      },
+      {
+        "date": "2026-12-10",
+        "opened": 36,
+        "merged": 35
+      },
+      {
         "date": "2026-12-11",
-        "opened": 18,
-        "merged": 18
+        "opened": 29,
+        "merged": 28
       },
       {
         "date": "2026-12-12",
-        "opened": 82,
-        "merged": 77
+        "opened": 83,
+        "merged": 79
       }
     ],
     "medianHours": 0,
-    "sample": 100
+    "sample": 485
   },
   "ci": {
     "workflows": [
       {
+        "name": ".github/workflows/plugins-ci.yml",
+        "total": 7,
+        "failed": 7,
+        "rate": 100
+      },
+      {
         "name": "plugins",
-        "total": 25,
-        "failed": 4,
-        "rate": 16
+        "total": 118,
+        "failed": 33,
+        "rate": 28
       },
       {
         "name": "portal",
-        "total": 25,
-        "failed": 2,
-        "rate": 8
+        "total": 125,
+        "failed": 9,
+        "rate": 7
       },
       {
-        "name": "tgbridge",
-        "total": 25,
+        "name": "recon",
+        "total": 125,
         "failed": 0,
         "rate": 0
       },
       {
-        "name": "recon",
-        "total": 25,
+        "name": "tgbridge",
+        "total": 125,
         "failed": 0,
         "rate": 0
       }
     ],
-    "sample": 100
+    "sample": 500
   }
 }
