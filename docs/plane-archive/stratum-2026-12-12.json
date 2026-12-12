@@ -1,0 +1,362 @@
+{
+ "exported_at": "2026-12-12T00:24:44.912Z",
+ "workspace": "stratum",
+ "projects": [
+  {
+   "identifier": "ND",
+   "name": "Наши дела",
+   "description": "",
+   "issues": [
+    {
+     "ref": "ND-5",
+     "name": "Письма Muun на agent@stratum.is: откуда подписка и что делать",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<p class=\"editor-paragraph-block\" data-id=\"b9afd546-2d4f-44a9-8e62-9184472ec324\">Сессия «Регистрация в криптокошельке на мой адрес» (DSH). Цель сессии: выяснить, откуда на agent@stratum.is пришли письма Muun и не действовать до выяснения. Задача заведена сверкой Plane ↔ DSH 11.12, чтобы у активной сессии была пара.</p>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-1 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "ND-4",
+     "name": "Позвонить в банк",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<div><p>Из Telegram, со слов: «Позвонить в банк до пятницы» (сообщение пришло в теме «Планер: интеграция 2» 09.12).</p><ul><li data-checked=\"false\">☐ уточнить тариф</li><li data-checked=\"false\">☐ оплатить</li></ul></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-2 (12.12). История остаётся здесь.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>Какой тариф выбираем — базовый или с обслуживанием?</p>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identifier": "SPIRAL",
+   "name": "Spiral Stratum",
+   "description": "Контур Спирали: рамка (цель/план), три стража, журнал инцидентов, Виток. Git — ДНК и источник правды, Plane — пульт и карта, DSH — руки, портал — витрина. GitHub: github.com/vdovets/spiral_stratum · канал: t.me/spiral_stratum_one · сайт: spiral.stratum.is · бот: bot.spiral.stratum.is. Модули: Рамка, Стражи, Журнал, Виток, Портал и бренд; цикл «Калибровка 13.12».",
+   "issues": [
+    {
+     "ref": "SPIRAL-8",
+     "name": "P2 · Plane Pages: проверка UI и зеркало законов",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<div><h2>Цель</h2><p>Проверить, работают ли Pages в нашем Plane, и если да — собрать зеркало законов (AGENTS.md, устав, протокол) со ссылкой «менять в git».</p><h2>Готово, когда</h2><ul><li>в UI Plane открывается раздел Pages проекта SPIRAL;</li><li>создана хотя бы одна страница «Законы» с заголовками, хешем коммита и ссылкой на git;</li><li>API-статус зафиксирован: работает или 404 — с датой и версией.</li></ul><h2>План (кратко)</h2><ol><li>владелец открывает Pages в UI;</li><li>если работает — API и страница-зеркало;</li><li>если 404 — запись в бэклоге и ждём обновления Plane.</li></ol><h2>Итог</h2><p>(заполняется при закрытии)</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-3 (12.12). История остаётся здесь.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>[шаг] Spiral Stratum 3: задача взята в работу. Цель и приёмка на месте.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>Ссылка на Pages проекта SPIRAL: <a href=\"https://plane.offlinenet.io/stratum/projects/df746ce7-3752-4292-9735-088f3fbaea15/pages/\">plane.offlinenet.io/stratum/projects/df746ce7…/pages/</a>. API v1 отдаёт 404; проверка в UI за владельцем.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SPIRAL-7",
+     "name": "P1 · Версии страниц: хеш, коммит и /versions.html",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<div><h2>Цель</h2><p>У каждой страницы портала есть версия сборки, коммит и хеш содержимого, а <code>/versions.html</code> показывает их одним списком — чтобы видеть, какая версия страницы живёт в проде, и замечать правки после сборки.</p><h2>Готово, когда</h2><ul><li>в HTML каждой страницы есть <code>&lt;meta name=page-hash&gt;</code> и хеш в подвале (sha256, 8 символов);</li><li><code>/versions.html</code> перечисляет все страницы из <code>PAGES</code>: страница · версия · коммит · хеш · источник;</li><li><code>test_portal.py</code> падает, если у страницы нет хеша или он не совпадает с содержимым;</li><li>портал версии 1.14.0 собирается и выложен, хеши стабильны между сборками без правок.</li></ul><h2>План (кратко)</h2><ol><li>добавить поле хеша в <code>shell()</code> и расчёт после сборки;</li><li>сгенерировать <code>/versions.html</code> из <code>PAGES</code>;</li><li>тест на полноту и совпадение хешей;</li><li>CHANGELOG, реестр, отчёт и выкладка.</li></ol><h2>Итог</h2><p>(заполняется при закрытии: ссылка на PR и страницу)</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>[итог] Spiral Stratum 2: задача закрыта или передана. PR https://github.com/vdovets/Stratum/pull/392 (влит) Все сайты в /versions.html; выложено 1.16.0.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>[шаг] Все сайты: <a href=\"https://github.com/vdovets/Stratum/pull/392\">PR #392</a> — `/versions.html` показывает портал (46), журнал (140) и сайт Spiral (2), 188 строк; обновляется сборкой портала. Ждёт мержа и выкладки 1.15.0.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>[шаг] Работа сделана: <a href=\"https://github.com/vdovets/Stratum/pull/389\">PR #389</a> открыт, портал 1.14.0 собран и проверен; выкладка — после мержа и «да». Статус задачи — «Ждёт меня».</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>[шаг] Сессия «Spiral Stratum 2» (11.12): цель и приёмка задачи приняты, работа начата. Ветка <code>feat/spiral-stratum-2</code>, дерево <code>.worktrees/spiral-stratum-2</code>. Первый шаг — page-hash и /versions.html в сборке портала.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SPIRAL-6",
+     "name": "P2 · Telegram: три имени ботов заняты (без Premium)",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<div><h2>Цель</h2><p>Занять три имени ботов Spiral, не покупая Premium, и не строить ботов, пока нет продукта.</p><h2>Готово, когда</h2><ul><li><code>@Spiral_stratum_bot</code>, <code>@Spiral_agent_bot</code>, <code>@Spiral_alert_bot</code> заняты;</li><li>решение о паузе записано в задаче P0 «Бренд» и бэклоге.</li></ul><h2>План (кратко)</h2><ol><li>проверить занятость;</li><li>занять имена;</li><li>закрыть долг Premium.</li></ol><h2>Итог</h2><p>Готово 10.12: имена <a href=\"https://t.me/Spiral_stratum_bot\" rel=\"noopener noreferrer\">@Spiral_stratum_bot</a>, <a href=\"https://t.me/Spiral_agent_bot\" rel=\"noopener noreferrer\">@Spiral_agent_bot</a>, <a href=\"https://t.me/Spiral_alert_bot\" rel=\"noopener noreferrer\">@Spiral_alert_bot</a> заняты без Premium; <a href=\"https://t.me/Spiral_mini_bot\" rel=\"noopener noreferrer\">@Spiral_mini_bot</a> — запас. Решение 11.12: ботов к Spiral пока не строим, имена — резерв.</p></div>",
+     "parent_ref": null,
+     "comments": []
+    },
+    {
+     "ref": "SPIRAL-5",
+     "name": "P2 · Plane AI: цены, лицензия, пилот DeepSeek",
+     "state": "Готово",
+     "priority": "low",
+     "description_html": "<div><h2>Цель</h2><p>Понять цену и лицензию Plane AI и решить, нужен ли пилот с DeepSeek — прежде чем включать в контур второй AI.</p><h2>Готово, когда</h2><ul><li>цена PI и требования (отдельная БД, OpenSearch, провайдер) записаны в документ;</li><li>записано сравнение с сегодняшним вариантом «AI — это DSH»;</li><li>решение владельца: пилот (только чтение) или отложить.</li></ul><h2>План (кратко)</h2><ol><li>собрать цены и условия лицензии;</li><li>оценить стек и стоимость;</li><li>предложить пилот с правом только читать;</li><li>решение владельца.</li></ol><h2>Итог</h2><p>(заполняется при закрытии: решение и ссылка на документ)</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-4 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SPIRAL-4",
+     "name": "P0 · Бренд Spiral Stratum: имена и домены",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<div><h2>Цель</h2><p>Занять публичное имя Spiral Stratum: GitHub, Telegram и домен — одним реестром, без покупки Premium и без второго имени для того же объекта.</p><h2>Готово, когда</h2><ul><li>GitHub <code>vdovets/spiral_stratum</code> и Telegram-имена заняты владельцем;</li><li><code>spiral.stratum.is</code> отдаёт 200 по HTTPS (RU и EN);</li><li>боты — решение о паузе записано, имена зарезервированы;</li><li><code>bot.stratum.is</code> не занят.</li></ul><h2>План (кратко)</h2><ol><li>проверить и занять имена;</li><li>поднять сайт: стек, NPM, сертификат;</li><li>лого и RU/EN;</li><li>бот — отдельное решение.</li></ol><h2>Итог</h2><p>Имена заняты без Premium; сайт <a href=\"https://spiral.stratum.is/\" rel=\"noopener noreferrer\">spiral.stratum.is</a> живёт (стек 19, NPM 22, серт 20, RU/EN 200). Репозиторий — <a href=\"https://github.com/vdovets/spiral_stratum\" rel=\"noopener noreferrer\">github.com/vdovets/spiral_stratum</a>. Боты — пауза решением 11.12, <code>bot.spiral.stratum.is</code> — позже. <code>bot.stratum.is</code> не занимаем.</p></div>",
+     "parent_ref": null,
+     "comments": []
+    },
+    {
+     "ref": "SPIRAL-3",
+     "name": "P1 · Plane-пульт: контракт синхронизации",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<div><h2>Цель</h2><p>Описать контракт «сессия ↔ задача»: кто владеет каким полем, как задача начинается по <code>SPIRAL-N</code> и закрывается итогом, — чтобы Plane был пультом, а git оставался источником правды.</p><h2>Готово, когда</h2><ul><li>в <code>docs/spiral-stratum.md</code> §4 зафиксированы владельцы полей, <code>external_source: spiral</code> и <code>external_id</code>;</li><li>задача стартует по номеру и получает комментарии <code>[шаг]</code>/<code>[итог]</code>;</li><li>статус меняется из PR (мерж → «Готово»), без ручных двойных записей;</li><li>сверка «задача без сессии» / «сессия без задачи» описана и проверяема.</li></ul><h2>План (кратко)</h2><ol><li>контракт полей и идемпотентность — в документе;</li><li>старт сессии по <code>SPIRAL-N</code> и шаблон комментариев;</li><li>статус из PR и сверка;</li><li>пилот на одной задаче, затем правило.</li></ol><h2>Текущее состояние</h2><p>Контракт и §4 документа есть; задачи носят цель и модули. Автоматический статус из PR и сверка — в работе, строка в <code>docs/backlog.md</code> № 16. Задача не закрыта, итог будет при закрытии.</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-5 (12.12). История остаётся здесь.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>[шаг] CLI сессии влит (PR #394): start/finish/sync/status, гейт цели и статус из PR. Осталось: ежедневная сверка «задача без сессии / сессия без задачи» и автозапуск sync.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>[шаг] Взято в работу 11.12. Первый контур: старт сессии по `SPIRAL-N`, комментарии `[шаг]`/`[итог]`, фиксация ссылки на PR. Автоматический статус из PR и сверка «сессия ↔ задача» — следом; страницы Plane сейчас отдают API 404, проверка в UI за владельцем.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SPIRAL-2",
+     "name": "P1 · Виток 13.12: калибровка",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<div><h2>Цель</h2><p>Провести первый прогон Витока в режиме калибровки: прочитать контур и метрики, ничего не меняя в правилах, — чтобы к следующей неделе знать, где система шумит и чего не хватает.</p><h2>Готово, когда</h2><ul><li>задание <code>schedule-41a3909e</code> отработало в вс 19:00 МСК;</li><li>отчёт записан в <code>inbox/spiral/runs.jsonl</code> и отправлен письмом <code>[SPIRAL]</code>;</li><li>в отчёте есть метрики: покрытие сессий стражами, число карточек, повторы;</li><li>предложений по правкам — 0–3, без применения.</li></ul><h2>План (кратко)</h2><ol><li>проверить доступность журнала, аудита и отчётов сессий;</li><li>собрать метрики за неделю;</li><li>написать письмо и записать прогон;</li><li>решение владельцу: что менять на следующем витке.</li></ol><h2>Итог</h2><p>(заполняется после прогона 13.12: ссылка на отчёт и письмо)</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-6 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SPIRAL-1",
+     "name": "P0 · Спираль: контур, три стража и страница /spiral.html",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<div><h2>Цель</h2><p>Собрать контур Спирали — рамку, трёх стражей, журнал инцидентов и страницу <code>/spiral.html</code>, — чтобы урок из каждой сессии становился правилом, а не терялся в чате.</p><h2>Готово, когда</h2><ul><li>документы контура, протокол, журнал, скилл и правило в <code>AGENTS.md</code> влиты в <code>main</code>;</li><li><code>core.offlinenet.io/spiral.html</code> открывается после авторизации (401 без сессии — норма);</li><li>сборка портала, <code>test_portal</code> и <code>links-check</code> зелёные.</li></ul><h2>План (кратко)</h2><ol><li>документы контура и журнал карточек;</li><li>страница портала и схема;</li><li>правило в <code>AGENTS.md</code>;</li><li>PR и выкладка.</li></ol><h2>Итог</h2><p>PR <a href=\"https://github.com/vdovets/Stratum/pull/344\" rel=\"noopener noreferrer\">#344</a> влит squash-мержем (<code>de762ed</code>), портал 1.11.0 выложен; <code>/spiral.html</code> и <code>/agent.html</code> за авторизацией. Правило — <code>AGENTS.md</code> § «Спираль». Проверка: <a href=\"https://core.offlinenet.io/spiral.html\" rel=\"noopener noreferrer\">core.offlinenet.io/spiral.html</a>.</p></div>",
+     "parent_ref": null,
+     "comments": []
+    }
+   ]
+  },
+  {
+   "identifier": "SO",
+   "name": "Stratum One",
+   "description": "Единая система: Plane + DSH + Telegram. Проект ведёт агент; правила и дорожная карта — docs/planedhs.md.",
+   "issues": [
+    {
+     "ref": "SO-12",
+     "name": "Плагин папок dsh-session-folders: совместимость и аудит",
+     "state": "Готово",
+     "priority": "low",
+     "description_html": "<div><p>Найден плагин <a href=\"https://github.com/Harzva/dsh-session-folders\" rel=\"noopener noreferrer\">Harzva/dsh-session-folders</a> (v0.1.0, MIT, сентябрь 2026): реестр «сессия → папка», автораскладка по cwd, страница настроек и действие «Move to folder…».</p><p>Почему не ставим сейчас: 1) нет версии в npm (только GitHub), а правило требует npm-пакет; 2) peerDependencies <code>&lt;0.2.0</code>, у нас DSH 0.2.2-rc.5 — несовместимо; 3) бокового дерева в сайдбаре не даёт (README: нужен патч ядра).</p><p>Следить за обновлением; при поддержке 0.2.x — полный аудит по скиллу <code>plugin-audit</code> и решение владельца.</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-7 (12.12). История остаётся здесь.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>Третий поиск 12.12: ещё кандидаты — EugeneVl/dsh-session-folders (npm v0.4.3, 21.08.2026; peer @deepseek-ai/dsh-workspace и dsh-storage-domain требуют &lt;0.2.0, у нас 0.2.2-rc.5 → несовместим); @umialpha/dsh-session-groups (npm v0.1.0, требует ровно DSH 0.2.1-alpha.2 → несовместим, и это группы в Pinned, не папки); guiyidu-ui/dsh-plugin-session-group, pipipigu/dsh-workspace-tree, cannebergeee/dsh-session-folder, hkkz9522/dsh-session-manager — в npm нет. Вывод тот же: экосистема отстаёт от нашей версии DSH (плагины целятся в ≤0.2.1), ставим свой слой тем. Отдельно на будущее: dsh-manage-session (npm v2.1.4, 10.12.2026) — консоль сессий (архив, поиск по пространствам, корзина) — кандидат на аудит для уборки 166 сессий.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>Дополнение 12.12 (второй поиск владельца): проверены ещё три кандидата. (1) Larrtroffen/dsh-workspace-folders v1.4.12 — ровно нужное: папки для рабочих пространств + вложенные папки сессий внутри пространства, display-only, MIT; но в npm под этим именем лежит ДРУГОЙ пакет (jkm6221/dsh-workspace-folders 0.3.2 — «дополнительные каталоги для инструментов», другая функция), т.е. поставить по правилу «только npm-пакет» нельзя. (2) guiyidu-ui/dsh-plugin-session-group v1.3.0 — чистый клиент, группирует сессии в сайдбаре по cwd (наш случай даст две группы: workspace и Crypto project); в npm нет. (3) Harzva/dsh-session-folders — несовместим (&lt;0.2.0). Вывод: функция существует, но ни один вариант не проходит правило «npm-версия + аудит»; альтернатива — свой мини-плагин тем (client-only), решение за владельцем.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SO-11",
+     "name": "Зеркало плана и цели сессии в задачу Plane",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<div><p>Владелец хочет видеть в основной задаче сессии её план и цель — без переключения в DSH.</p><p>Что делать: движок при каждом изменении плана/цели обновляет описание задачи (блок «Цель», блок «План» с чек-листом ☐/☑) и пишет комментарий при завершении блока. Источник — <code>session/projections</code> (goal, todos), ключ дедупликации — sessionId + seq.</p><p>Готово, когда: поменяли план в сессии — через ход это видно в задаче Plane.</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-8 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SO-10",
+     "name": "Миграция открытых задач в Plane workspace (проект-список «Сессии»)",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<div><p>Решение владельца 12.12: канон — пространство Plane <code>workspace</code>; пока один проект-список (имя выбрать), задача = сессия.</p><p>Шаги: 1) создать проект в <code>workspace</code> с состояниями Бэклог/В работе/Ждёт меня/Готово; 2) перенести 12 открытых задач из <code>stratum</code> (SO-1,4,5,6,7,8 · SPIRAL-2,3,5,8 · ND-4,5) — пересоздать с описанием, подзадачами, приоритетом, ссылкой на исходную; 3) в исходных «Готово» + комментарий «перенесено в …»; 4) убрать демо-задачи WORKS-2…7, CRYPT-2…7; 5) сверка: <code>Stratum</code> → архив (не алертит).</p><p>Сначала <code>--dry-run</code> с таблицей «что станет чем», потом по «да» владельца.</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-9 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SO-9",
+     "name": "Папки-темы: метка темы в Plane и реестр тем (без плагина)",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<div><p>Цель: в Plane видно, к какой теме относится сессия, ещё до того, как в DSH появятся «папки 2 уровня».</p><p>Что делать: у проекта «Сессии» в Plane <code>workspace</code> завести метки-темы (Бот ТГ, Портал, Спираль, Планер, Почта, Крипта, Инфра…); сверка и движок ставят метку на задачу по правилу (сначала — по префиксу в имени сессии, потом — из реестра тем). Метки заменяют проекты, пока их нет.</p><p>Готово, когда: у задачи по сессии видна метка темы, а на портале есть дерево «тема → сессии» (страница собирается из реестра).</p><p>Основание: обсуждение 12.12 — у DSH и Telegram нет второго уровня, у Plane есть проект; плагин папок не подходит (см. SO-12).</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-10 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SO-8",
+     "name": "Бот: /ws и /ws_new — привязка темы к рабочему пространству",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<div><p>Из <code>docs/prompts/bot-workspaces-1.md</code>: явной команды «привязать тему к рабочему пространству» нет — связь неявная через <code>GROUPS</code> (имя группы = чат + каталог).</p><p>Нужно: <code>/ws</code> — показать пространство текущей темы, <code>/ws &lt;имя&gt;</code> — привязать и переименовать тему в <code>&lt;WorkSpace&gt; · &lt;задача&gt;</code>; <code>/ws_new &lt;имя&gt;</code> — создать пространство (DSH и Plane при включённой синхронизации) и первую сессию. Права: создаёт только владелец.</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-11 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SO-7",
+     "name": "Статус задачи по старту и финишу сессии: «В работе» и «Готово»",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<div><p><code>docs/planedhs.md</code> §3.5: «сессия → Plane: задача создаётся, но статус не переключается автоматически». Сейчас переход в «В работе» делает человек или агент руками (<code>plane-task.mjs update</code> — проверено 11.12).</p><p>Нужно: первый ход сессии с идентификатором задачи в названии → «В работе» (один раз, идемпотентно); завершение сессии по правилу архива (§3.4) → «Готово». Ключ — sessionId + номер задачи, чтобы повторный старт не дёргал статус.</p></div>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-12 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SO-6",
+     "name": "Архив сессии закрывает задачу Plane с окном склейки 5 минут",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<p class=\"editor-paragraph-block\" data-id=\"4eb06306-8dfd-4795-879a-b66e036ba87c\">Правило <code class=\"rounded-sm bg-layer-3 px-[6px] py-[1.5px] font-code font-medium text-(--extended-color-orange-600) border-[0.5px] border-subtle\" spellcheck=\"false\">docs/planedhs.md</code> §3.4 и §9: сессия ушла в архив — связанная задача переходит в «Готово», вернулась — открывается заново; между событием и действием окно склейки 5 минут (защита от дребезга).</p><p class=\"editor-paragraph-block\" data-id=\"9a41bd7e-b1a5-417b-accf-78ca782cee86\">Сейчас в боте есть только закрытие <em>темы</em> (<code class=\"rounded-sm bg-layer-3 px-[6px] py-[1.5px] font-code font-medium text-(--extended-color-orange-600) border-[0.5px] border-subtle\" spellcheck=\"false\">projects/tgbridge/src/features/archive-sync.js</code>, <code class=\"rounded-sm bg-layer-3 px-[6px] py-[1.5px] font-code font-medium text-(--extended-color-orange-600) border-[0.5px] border-subtle\" spellcheck=\"false\">ARCHIVE_GRACE_MS = 5 мин</code>), Plane не трогается. Живая проверка 11.12: архив DSH отдаёт 82 id (<code class=\"rounded-sm bg-layer-3 px-[6px] py-[1.5px] font-code font-medium text-(--extended-color-orange-600) border-[0.5px] border-subtle\" spellcheck=\"false\">workspace/follow</code> → baseline), но задача по ним не закрывается.</p><p class=\"editor-paragraph-block\" data-id=\"c391de7f-625e-4d3e-b7b4-c308bb150a5f\">Нужно: при переходе сессии в архив — <code class=\"rounded-sm bg-layer-3 px-[6px] py-[1.5px] font-code font-medium text-(--extended-color-orange-600) border-[0.5px] border-subtle\" spellcheck=\"false\">PATCH</code> задачи в «Готово» тем же окном 5 минут; ключ дедупликации — sessionId + taskId. Проверка: архив сессии → задача в «Готово» через ≤5 мин; снять архив → «В работе».</p>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-13 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SO-5",
+     "name": "Индикатор расхождений: сверка WorkSpace DSH ↔ Plane",
+     "state": "Готово",
+     "priority": "medium",
+     "description_html": "<p>Раз в день сверять рабочие пространства в DSH и Plane: пространство без пары, задача без сессии, сессия без задачи. Расхождение — строка в тему «Алерты» (id 2) и запись в отчёте.<br><br>Опора: MCP Plane (projects list) и список пространств DSH; портал/дайджест как примеры регламентных прогонов. Нужен скрипт + расписание (создание расписания — решение владельца).</p>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-14 (12.12). История остаётся здесь.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>Уточнение 12.12: тема «Алерты» в Telegram — id 511 (`docs/recon/notify.json`), дефолт скрипта 511. «id 2» — канал уведомлений Kuma, не тема: `sendMessage` с ним отвечает «message thread not found» (проверено 11.12). Описание задачи с «id 2» оставлено как история — читать эту строку.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>Сверка сделана: scripts/plane-reconcile.mjs (+ scripts/lib/dsh-api.mjs), ручной прогон --dry-run 11.12: 2 сессии без задачи, 1 задача «В работе» без сессии, нота «Plane Stratum без пары DSH». Сессия сверки: session-7cefbdfe-e862-4f70-a1e6-7078d7d9809c («workspace · SO-5 …»). Расписание — после «да» владельца.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SO-4",
+     "name": "Движок: одна сессия = одна задача, имя темы, архив с окном 5 минут",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<p>Проверка движка (§3 docs/planedhs.md): одна сессия = одна задача; имя темы «&lt;WorkSpace&gt; · &lt;задача&gt;»; архив сессии закрывает задачу с окном склейки 5 минут.<br><br>Состояние: сессия → Plane работает частично (задача создаётся, статус не переключается), привязки темы к пространству нет, окна 5 минут нет. Работа по боту — промпт docs/prompts/bot-workspaces-1.md (отдельная сессия). Итог: либо реализовано, либо записано подзадачами этого проекта.</p>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-15 (12.12). История остаётся здесь.</p>"
+      },
+      {
+       "author": "",
+       "html": "<p>Живые проверки 11.12 (сессия «workspace · SO-5 …», session-7cefbdfe-e862-4f70-a1e6-7078d7d9809c): (1) создание задачи со слов сессии работает — ND-5 заведена по цели сессии «Регистрация в криптокошельке»; (2) задача → «В работе» руками работает (plane-task update #5, #4); (3) архив DSH читается (workspace/follow → 82 archivedSessionId), но задача по архиву не закрывается — подзадача SO-6; (4) имя сессии переименовано в `&lt;WorkSpace&gt; · &lt;задача&gt;` через session/rename (две сессии: SO-5, ND-5). Автопереключение статуса — SO-7, тема↔пространство в боте — SO-8. Скрипт сверки — SO-5.</p>"
+      }
+     ]
+    },
+    {
+     "ref": "SO-3",
+     "name": "Пространства Plane: «Crypto project» и «workspace»",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<p class=\"editor-paragraph-block\" data-id=\"1e52c436-1aa0-4077-b9d4-43c2181b06bf\">Пространства Plane «Crypto project», «workspace» и «Stratum» созданы владельцем 11.12 (проверено API: три workspace, в каждом по проекту).</p><p class=\"editor-paragraph-block\" data-id=\"e7bf06e9-98e6-4aab-adde-310c51929c00\">11.12 агентом: проектам обоих новых пространств поставлены наш эмодзи 🪐 и обложка <code class=\"rounded-sm bg-layer-3 px-[6px] py-[1.5px] font-code font-medium text-(--extended-color-orange-600) border-[0.5px] border-subtle\" spellcheck=\"false\">stratum.is/icons/og-image.png</code>; циклы и модули в проектах уже включены (<code class=\"rounded-sm bg-layer-3 px-[6px] py-[1.5px] font-code font-medium text-(--extended-color-orange-600) border-[0.5px] border-subtle\" spellcheck=\"false\">cycle_view</code>/<code class=\"rounded-sm bg-layer-3 px-[6px] py-[1.5px] font-code font-medium text-(--extended-color-orange-600) border-[0.5px] border-subtle\" spellcheck=\"false\">module_view</code> = true). Логотип самого пространства (кружок в переключателе) в этом сборке Plane — только через интерфейс: Workspace settings → загрузить логотип.</p><p class=\"editor-paragraph-block\" data-id=\"95c0da43-5505-4251-afc2-e78d8feec55e\">Осталось: связать активные сессии с задачами по правилам §3, начав с активных; проверить имена тем «&lt;WorkSpace&gt; · &lt;задача&gt;».</p>",
+     "parent_ref": null,
+     "comments": []
+    },
+    {
+     "ref": "SO-2",
+     "name": "Планер 3: раздел «Stratum One» на портале",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<div><p>Меню «Stratum One» на core.offlinenet.io: «карта» (визуальная схема проекта), «движок» (правила синхронизации §3), «дорога» (фазы 0–6), манифест перенесён в раздел; «Мысли» сняты с портала (уезжают в Журнал).</p><p>Сделано: PR #377 влит squash c7bedf3, портал 1.13.0 выложен 2026-12-11 01:30 МСК (46 страниц), <code>mysli.html</code> удалён из прода. Записи — docs/portal/README.md (журнал выкладок), docs/sessions/2026-12-10-one-portal-1.md.</p></div>",
+     "parent_ref": null,
+     "comments": []
+    },
+    {
+     "ref": "SO-1",
+     "name": "Фаза 0: пространство PlaneDHS и проекты PD/PI/PX",
+     "state": "Готово",
+     "priority": "high",
+     "description_html": "<p class=\"editor-paragraph-block\" data-id=\"68486cb7-548e-4f0e-abfe-47b2b26f5613\">Первый шаг дорожной карты (docs/planedhs.md, §6). Готово, когда: пространство PlaneDHS создано, в нём проекты «Сессии» (PD), «Инфра» (PI), «Идеи» (PX); первая сессия ведётся по номеру Plane:(PD-1).</p><ul class=\"list-disc pl-7 space-y-(--list-spacing-y) tight\" data-id=\"de5598bd-dadd-4609-b884-12509b375563\" data-tight=\"true\"><li class=\"not-prose space-y-2\" data-id=\"0aff9bef-f6ba-49d3-bbb4-9b2e596d3351\"><p class=\"editor-paragraph-block\" data-id=\"e23d182f-7bfc-4f08-b292-7e6a2fd3edfb\">☐ завести пространство PlaneDHS</p></li><li class=\"not-prose space-y-2\" data-id=\"7b12c8d7-1380-4d52-b5a8-994d1d0ca41f\"><p class=\"editor-paragraph-block\" data-id=\"03e8ff95-9a2d-48e6-8273-77abe4010127\">☐ проекты PD/PI/PX</p></li><li class=\"not-prose space-y-2\" data-id=\"605ac97c-d5fa-4c63-ae69-0bf17a42dd8c\"><p class=\"editor-paragraph-block\" data-id=\"b62abe7b-760c-4497-885f-a0fa00079795\">☐ перенести правила из ТЗ</p></li><li class=\"not-prose space-y-2\" data-id=\"ef6c3030-8e6e-4b97-b349-0078be2aae2a\"><p class=\"editor-paragraph-block\" data-id=\"bb0000f7-1bb1-4dbc-acf0-8dec25d09540\">☐ проверить сессию по PD-1</p></li></ul>",
+     "parent_ref": null,
+     "comments": [
+      {
+       "author": "",
+       "html": "<p>Перенесено в workspace/Сессии: SES-16 (12.12). История остаётся здесь.</p>"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
