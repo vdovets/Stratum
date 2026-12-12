@@ -5,7 +5,7 @@ worktree: .worktrees/secrets-read-guard-1
 pr: "#456"
 status: сделано, ждёт мержа владельца
 date: 2026-12-12
-guards: pending
+guards: логик 7, навигатор 8, методист 6
 ---
 # Сессия 2026-12-12 — Linux и настройка серверов
 ## Цель и контракт
