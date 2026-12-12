@@ -5,7 +5,7 @@
  * @usage node scripts/gh-guards-check.mjs --branch <head-ветка>
  * @invariants Только читает docs/sessions/*.md рабочего дерева; ничего не пишет.
  */
-import { checkGuards, readCards } from './lib/gh-guards.mjs'
+import { checkGuards, readCards, readBypass } from './lib/gh-guards.mjs'
 import { pathToFileURL } from 'node:url'
 
 export function run({ branch, files, bypass = '', body = '' }) {
@@ -14,14 +14,16 @@ export function run({ branch, files, bypass = '', body = '' }) {
     console.log('стражи: ' + check.reason)
     return 0
   }
-  const traced = bypass && body.toLowerCase().includes(bypass.toLowerCase())
+  // Причина обхода: явный флаг (локальный прогон) или маркер `guards-bypass:` в теле PR
+  // (так его видит CI — флаг в workflow не передаётся, читается только PR_BODY).
+  const reason = readBypass({ body, bypass })
+  const traced = reason && body.toLowerCase().includes(reason.toLowerCase())
   if (traced) {
-    console.log('внимание: гейт стражей обойдён в CI — ' + bypass)
+    console.log('внимание: гейт стражей обойдён — ' + reason)
     console.log('причина найдена в теле PR')
     return 0
   }
-  if (bypass) console.error('ошибка: причина обхода «' + bypass + '» не найдена в теле PR')
-  console.error('ошибка: гейт стражей — ' + check.reason)
+  if (reason) console.error('ошибка: причина обхода «' + reason + '» не найдена в теле PR')
   console.error('в шапке карточки сессии нужно: guards: логик N, навигатор M, методист K')
   console.error('и branch: с именем ветки (docs/spiral/protocol.md §7)')
   return 1

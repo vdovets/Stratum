@@ -1,9 +1,9 @@
 ---
 topic: Мост: служебная тема не превращается в сессию
-branch: fix/service-topics-1 → fix/alias-visibility-1 → docs/deploy-log-1-23-3
-worktree: .worktrees/alias-visibility-1
-pr: "#512 (влито), #513–#514 (журналы), #523 (влито)"
-status: выложено 1.23.3, живая проверка пройдена
+branch: fix/service-topics-1 → fix/alias-visibility-1 → fix/service-threads-1
+worktree: .worktrees/service-threads-1
+pr: "#512, #513–#514, #523, #524 (влито); 1.23.4 — этот PR"
+status: выложено 1.23.3, 1.23.4 в PR
 date: 2026-12-12
 guards: логик 4, навигатор 5, методист 5
 ---

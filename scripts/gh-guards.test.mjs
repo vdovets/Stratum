@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { cardBranch, guardsState, cardsForBranch, checkGuards } from './lib/gh-guards.mjs'
+import { cardBranch, guardsState, cardsForBranch, checkGuards, readBypass, withBypassMarker } from './lib/gh-guards.mjs'
 
 const card = (branch, guards = null) => `---
 topic: Пример
@@ -76,4 +76,18 @@ test('checkGuards: pending останавливает, done пропускает
   const noCard = checkGuards({ branch: 'chore/no-card-1', files: [] })
   assert.equal(noCard.ok, false)
   assert.match(noCard.reason, /карточки сессии для ветки нет/)
+})
+
+test('readBypass: флаг важнее маркера, маркер читается из тела', () => {
+  const body = 'текст PR\n\nguards-bypass: правка журнала деплоя\n'
+  assert.equal(readBypass({ body }), 'правка журнала деплоя')
+  assert.equal(readBypass({ body, bypass: 'явный флаг' }), 'явный флаг')
+  assert.equal(readBypass({ body: 'без маркера' }), '')
+})
+
+test('withBypassMarker: добавляет строку один раз и не плодит дубли', () => {
+  const once = withBypassMarker('тело', 'правка журнала')
+  assert.match(once, /guards-bypass: правка журнала/)
+  assert.equal(withBypassMarker(once, 'другая причина'), once, 'второй маркер не добавляем')
+  assert.equal(withBypassMarker('', 'x'), 'guards-bypass: x\n')
 })

@@ -105,7 +105,19 @@ function isServiceTopic(record, chatId, threadId, aliases) {
   return isProtectedThread(cid, tid, aliases);
 }
 
+/**
+ * Служебная тема, созданная самим ботом («Алерты»): её id лежит в состоянии, значит
+ * защищать можно по потоку, а не по имени — имя человек вправе сменить (долг P2 12.12).
+ * @returns {boolean} добавлен ли адресат в карту алиасов
+ */
+function registerServiceThread(aliases, name, chatId, threadId) {
+  if (!aliases || !name || !threadId || !chatId) return false;
+  if (aliases.has(name)) return false;
+  aliases.set(name, { chatId: String(chatId), threadId: Number(threadId) });
+  return true;
+}
 module.exports = {
   aliasThreads, freeName, PROTECTED_NAMES, SERVICE_TOPIC_HINT, SERVICE_TOPIC_BIND_HINT,
   isProtectedTopicName, isProtectedRecord, isProtectedThread, isServiceTopic,
+  registerServiceThread,
 };

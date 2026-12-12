@@ -27,3 +27,10 @@ test('run: обход с причиной в теле PR проходит, бе�
   assert.equal(run({ branch: 'docs/none-1', files, bypass: reason, body: 'текст PR: ' + reason }), 0)
   assert.equal(run({ branch: 'docs/none-1', files, bypass: reason, body: 'без причины' }), 1)
 })
+
+test('run: CI узнаёт причину из маркера в теле, без флага', () => {
+  const body = 'текст PR\n\nguards-bypass: правка журнала деплоя\n'
+  assert.equal(run({ branch: 'docs/none-1', files, body }), 0, 'маркер — единственный путь для CI')
+  assert.equal(run({ branch: 'docs/none-1', files, body: 'текст без маркера' }), 1)
+  assert.equal(run({ branch: 'docs/none-1', files, body: 'guards-bypass: причина\n' }), 0)
+})
