@@ -201,3 +201,30 @@ DMARC её не видит.
 
 Проверка после добавления: `dns.google /resolve?name=_dmarc.stratum.is&type=TXT`
 отдаёт `v=DMARC1…`; письмо с алиаса в Gmail — `dmarc=pass`.
+
+**Включено 12.12.2026, проверено.** Владелец добавил запись в панели
+Orangewebsite (`TXT _dmarc`, TTL 14400); снаружи она видна сразу:
+`v=DMARC1; p=none; rua=mailto:stratum@stratum.is; sp=none`
+(`dns.google /resolve?name=_dmarc.stratum.is&type=TXT`).
+
+Живая проверка отправки — письмо с алиаса `agent@stratum.is` на внешний
+проверяльщик `check-auth@verifier.port25.com` (12.12 17:02 МСК):
+
+| Проверка | Результат |
+|---|---|
+| SPF | `pass` (`smtp.mailfrom=agent@stratum.is`) |
+| iprev (PTR) | `pass`, `forward104a.mail.yandex.net` |
+| DKIM | `pass`, `header.d=stratum.is`, `s=mail`, совпадает с `From: agent@stratum.is` |
+
+То есть отправка с любого алиаса не сломалась, а DKIM-домен выровнен с `From` —
+значит письма проходят DMARC. Отдельной строки `dmarc=` проверяльщик не печатает
+(он старой школы — SPF/DKIM), но при выровненных SPF и DKIM результат однозначен.
+
+Замечание: наш DKIM-ключ `mail._domainkey` — 1024 бита (так отдаёт Яндекс 360,
+`t=s` — только для домена). Почтовые гиганты требуют 1024 минимум, но 2048 безопаснее;
+кандидат в улучшения — перегенерировать ключ в админке Яндекс 360, если она
+даст 2048.
+
+Контрольная точка: 26.12.2026 — задача расписания «Проверить DMARC-отчёты stratum.is»
+(конец тестового периода: разобрать агрегированные отчёты на `stratum@` и решить
+про `p=quarantine`).

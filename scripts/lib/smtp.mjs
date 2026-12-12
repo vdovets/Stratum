@@ -17,8 +17,9 @@ export function readConfig(path = process.env.MAIL_SECRET || '/run/secrets/yande
 
 const b64 = (value) => Buffer.from(String(value), 'utf8').toString('base64')
 
-export async function sendMail({ to, subject, text, config = readConfig(), timeout = 25000 }) {
-  const { host, port = 465, user, password, from } = config
+export async function sendMail({ to, subject, text, from: fromOverride, config = readConfig(), timeout = 25000 }) {
+  const { host, port = 465, user, password, from: configFrom } = config
+  const from = fromOverride || configFrom
   if (!host || !user || !password || !from) throw new Error('нет host/user/password/from в SMTP-секрете')
   if (!to || !subject) throw new Error('нужны to и subject')
 

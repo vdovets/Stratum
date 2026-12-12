@@ -940,13 +940,14 @@ settings → снять галочки.
 
 ## Почта: DMARC для stratum.is (2026-12-12)
 
-- **P2. Ждёт владельца: добавить `_dmarc` для `stratum.is`.** Сейчас записи нет
-  (`_dmarc.stratum.is` → NXDOMAIN), SPF заканчивается `~all` — поддельное письмо
-  от нашего имени получатель может пропустить. Запись: `TXT _dmarc` =
-  `v=DMARC1; p=none; rua=mailto:stratum@stratum.is; sp=none`; через 1–2 недели
-  отчётов — `p=quarantine`. Ссылки на справку Яндекса и почему алиасы не ломаются —
-  в [mail-routes.md](mail-routes.md#dmarc-что-говорит-яндекс-360-и-что-ставим).
-  Проверка: `dns.google/resolve?name=_dmarc.stratum.is&type=TXT`.
+- **P2. Включено 12.12.2026: `_dmarc` для `stratum.is`; наблюдение до 26.12.**
+  Запись `v=DMARC1; p=none; rua=mailto:stratum@stratum.is; sp=none` добавлена
+  в панели; проверено снаружи (DNS отдаёт запись) и живой отправкой с алиаса:
+  SPF `pass`, DKIM `pass` (d=stratum.is, From=agent@stratum.is). Что смотреть
+  и когда: 26.12 — задача расписания «Проверить DMARC-отчёты stratum.is»
+  (агрегированные отчёты на `stratum@`, решение по `p=quarantine`). Справка
+  Яндекса и проверки — [mail-routes.md](mail-routes.md#dmarc-что-говорит-яндекс-360-и-что-ставим).
+  Следствие: наш DKIM-ключ 1024 бита — кандидат в улучшение (2048, если админка даст).
 ## Экономия токенов (2026-12-12)
 
 - [x] Замер и решение: `scripts/token-report.mjs`, [0019](decisions/0019-token-economy.md),
