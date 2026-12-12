@@ -1,7 +1,7 @@
 /**
  * @file scripts/gh-guards.test.mjs
- * @role Гейт «стражи до публикации»: pending и отсутствие поля останавливают PR,
- *       а ветка без карточки сессии проходит с предупреждением.
+ * @role Гейт «стражи до публикации»: pending, отсутствие поля и отсутствие карточки
+ *       останавливают PR; поле читается только из шапки.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

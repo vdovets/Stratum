@@ -37,10 +37,16 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
-import { checkGuards, readCards } from './lib/gh-guards.mjs'
+import { checkGuards } from './lib/gh-guards.mjs'
 
 const argv = process.argv.slice(2)
 const has = (flag) => argv.includes(flag)
+const flagValue = (name) => {
+  const eq = argv.find((arg) => arg.startsWith(name + '='))
+  if (eq) return eq.slice(name.length + 1)
+  const i = argv.indexOf(name)
+  return i >= 0 && argv[i + 1] ? argv[i + 1] : ''
+}
 const opt = (name, def) => {
   const i = argv.indexOf(name)
   return i >= 0 && argv[i + 1] ? argv[i + 1] : def
@@ -66,13 +72,14 @@ const USAGE = [
   '  --allow-no-guards="причина"  открыть PR без стражей; причина обязана быть в теле PR',
   '  --help, -h            эта подсказка',
 ].join('\n')
-const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base'])
+const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards'])
 const BOOL_FLAGS = new Set([
   '--auto', '--no-auto', '--draft', '--update', '--wait', '--recreate', '--help', '-h',
 ])
 for (let i = 0; i < argv.length; i += 1) {
   const arg = argv[i]
   if (VALUE_FLAGS.has(arg)) { i += 1; continue }
+  if ([...VALUE_FLAGS].some((flag) => arg.startsWith(flag + '='))) continue
   if (!BOOL_FLAGS.has(arg)) fail(`неизвестный аргумент: ${arg}\n${USAGE}`, 2)
 }
 if (has('--help') || has('-h')) {
@@ -184,14 +191,25 @@ async function guardClosedPr() {
   return false
 }
 
-/** Стражи до публикации: pending или нет поля в карточке — PR не открываем. */
+/** Карточки сессий из запушенного HEAD: рабочее дерево может врать. */
+function readHeadCards() {
+  try {
+    const list = git('ls-tree', '-r', '--name-only', 'HEAD', 'docs/sessions')
+      .split('\n').map((item) => item.trim()).filter((item) => item.endsWith('.md'))
+    return list.map((path) => ({ path, text: git('show', 'HEAD:' + path) }))
+  } catch {
+    return []
+  }
+}
+
+/** Стражи до публикации: pending, нет поля или карточки — PR не открываем. */
 async function guardSessionGuards() {
-  const check = checkGuards({ branch, files: readCards(process.cwd()) })
+  const check = checkGuards({ branch, files: readHeadCards() })
   if (check.ok) {
     console.log('стражи: ' + check.reason)
     return true
   }
-  const bypass = opt('--allow-no-guards', '')
+  const bypass = flagValue('--allow-no-guards')
   if (bypass) {
     const body = opt('--body', '')
     if (!body.toLowerCase().includes(bypass.toLowerCase())) {

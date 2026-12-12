@@ -21,10 +21,13 @@ function sh(cwd, ...args) {
 }
 
 function commit(cwd, file, content, message) {
+  mkdirSync(dirname(join(cwd, file)), { recursive: true })
   writeFileSync(join(cwd, file), content)
   sh(cwd, 'add', '-A')
   sh(cwd, 'commit', '-qm', message)
 }
+
+const CARD_X = ['---','topic: t','branch: feat/x','pr: —','status: в работе','date: 2026-01-01','guards: логик 1, навигатор 1, методист 1','---','# x',''].join('\n')
 
 function clone(cwd, from, name) {
   sh(cwd, 'clone', '-q', from, name)
@@ -70,6 +73,7 @@ function setup(t) {
   sh(work, 'checkout', '-q', '-B', 'main', 'origin/main')
   sh(work, 'checkout', '-q', '-b', 'feat/x')
   commit(work, 'feat.txt', 'feature\n', 'feat: work')
+  commit(work, 'docs/sessions/2026-01-01-x.md', CARD_X, 'docs: session card')
   sh(work, 'push', '-q', '-u', 'origin', 'feat/x')
 
   const other = clone(root, bare, 'other')

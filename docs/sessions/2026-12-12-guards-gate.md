@@ -26,7 +26,8 @@ guards: pending
 
 ## Проверки
 
-- `node --test scripts/gh-guards.test.mjs` — 4/4.
+- `node --test scripts/gh-guards.test.mjs scripts/gh-pr.test.mjs` — 17/17
+  (гейт + существующие тесты gh-pr: фикстура получила карточку с `guards:`).
 - Живой прогон: PR с `guards: pending` в карточке командой `gh-pr.mjs` отказан.
 - links-check, check-secrets — см. ниже по ходу.
 
@@ -37,4 +38,5 @@ guards: pending
 ## Дифф
 
 - `scripts/lib/gh-guards.mjs`, `scripts/gh-guards.test.mjs`, `scripts/gh-pr.mjs`,
-  `docs/spiral/protocol.md`, этот файл, `active.md`.
+  `scripts/gh-pr.test.mjs` (фикстура карточки), `docs/spiral/protocol.md`,
+  `.github/workflows/plugins-ci.yml` (+2), этот файл, `active.md`.

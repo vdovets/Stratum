@@ -53,14 +53,14 @@ export function guardsState(text) {
 export function cardsForBranch(branch, files) {
   return files.filter((file) => {
     if (!file.path.startsWith(CARDS_DIR + '/') || !file.path.endsWith('.md')) return false
-    const tokens = cardBranch(file.text).split(/[→,]/).map((item) => item.trim()).filter(Boolean)
+    const tokens = cardBranch(file.text).split(/[→,+]|\s\+\s/).map((item) => item.trim()).filter(Boolean)
     return tokens.includes(branch)
   })
 }
 
 /**
- * Решение гейта. Нет карточки — пропускаем: не каждая ветка из сессии.
- * Карточка есть — нужны все три стража.
+ * Решение гейта. Карточки для ветки нет — отказ (fail-closed): иначе сессия без
+ * поля branch: тихо проходит мимо стражей. Обход — флаг с причиной в gh-pr.mjs.
  */
 export function checkGuards({ branch, files }) {
   const cards = cardsForBranch(branch, files)
