@@ -20,6 +20,7 @@ import spiral_page
 import tasks_page
 import agent_page
 import plugins_page
+import commands_page
 import tags_page
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -59,7 +60,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.18.1'
+VERSION = '1.19.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -137,6 +138,7 @@ PAGES = [
     ('tasks.html', 'задачи', 'Контроль', 'docs/tasks/registry.json', '2026-12-12'),
     ('spiral.html', 'спираль', 'Контроль', 'docs/spiral/README.md', '2026-12-09'),
     ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
+    ('commands.html', 'команды', 'Контроль', 'docs/portal/commands.md', '2026-12-12'),
     ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
     ('github.html', 'правила и цикл', 'GitHub', 'docs/github/portal.md', '2026-12-09'),
     ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-06'),
@@ -1573,6 +1575,10 @@ def main():
         open(os.path.join(OUT, 'spiral.html'), 'w', encoding='utf-8').write(spiral_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('spiral.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'commands.html'), 'w', encoding='utf-8').write(commands_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('commands.html: сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'agent.html'), 'w', encoding='utf-8').write(agent_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
