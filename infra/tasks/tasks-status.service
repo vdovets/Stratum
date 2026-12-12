@@ -4,7 +4,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
+# Root нужен только для записи host-status.json в рабочее дерево; скрипт
+# читает systemctl и пишет один файл.
 ExecStart=/usr/bin/python3 /srv/stratum/volume/infra/tasks/tasks-status.py
-User=agent
-Group=agent
 Nice=10
