@@ -58,11 +58,11 @@ printf '%s' "$ENTRY" > "$TMP"
 # Каталог — 0750, файл — 0640 (данные прогона, не секрет, но и не публичный).
 # flock держит и ротацию, и дописывание: две одновременные выкладки не порвут строку.
 ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
-  "sudo mkdir -p '$JOURNAL_DIR' && sudo chmod 0750 '$JOURNAL_DIR' && \
+  "sudo mkdir -p '$JOURNAL_DIR' && sudo chmod 0750 '$JOURNAL_DIR' && sudo chgrp agent '$JOURNAL_DIR' && \
    sudo flock -x '$JOURNAL_DIR/.lock' sh -c '\
      f=\"$JOURNAL_DIR/deploys.jsonl\"; \
      if [ -f \"\$f\" ] && [ \"\$(stat -c%s \"\$f\")\" -gt 1048576 ]; then mv -f \"\$f\" \"\$f.1\"; fi; \
-     cat >> "\$f"; printf \"\\n\" >> "\$f"; \
-     chmod 0640 \"\$f\"'" < "$TMP"
+     cat >> \"\$f\"; printf \"\\n\" >> \"\$f\"; \
+     chmod 0640 \"\$f\"; chgrp agent \"\$f\"'" < "$TMP"
 
 echo "журнал: $JOURNAL_DIR/deploys.jsonl ← $TARGET $VERSION $RESULT"

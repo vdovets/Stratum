@@ -93,3 +93,7 @@ journal/test-findings-stage.json
 
 # Локальные рабочие файлы сессий (cookie для проверок, снимки) — не в git
 .tmp/
+
+# Страницы истории — генерируются scripts/release-history.mjs при сборке сайта.
+infra/spiral-site/html/history.html
+infra/spiral-site/html/en/history.html

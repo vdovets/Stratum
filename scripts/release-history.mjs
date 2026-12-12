@@ -133,31 +133,45 @@ footer { border-top:1px solid var(--line); margin-top:34px; padding:20px 0 40px;
   tbody td:first-child { padding-top:12px; } tbody td:nth-child(2) { white-space:normal; } }
 `
 
-/** Остаток markdown после таблицы: h2, списки, абзацы. */
+/** Остаток markdown после таблицы: h2, списки, абзацы. Строки-переносы склеиваются. */
 function renderAfter(lines) {
   const out = []
+  let para = []
+  let item = null
   let list = false
-  const close = () => { if (list) { out.push('</ul>'); list = false } }
+  const flushPara = () => {
+    if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = [] }
+  }
+  const flushItem = () => {
+    if (item !== null) { out.push(`<li>${inline(item)}</li>`); item = null }
+  }
+  const closeList = () => { flushItem(); if (list) { out.push('</ul>'); list = false } }
   for (const raw of lines) {
     const line = raw.trim()
-    if (!line) { close(); continue }
-    if (line.startsWith('## ')) { close(); out.push(`<h2>${inline(line.slice(3))}</h2>`); continue }
-    if (line.startsWith('- ')) {
-      if (!list) { out.push('<ul>'); list = true }
-      out.push(`<li>${inline(line.slice(2))}</li>`)
+    if (!line) { flushPara(); closeList(); continue }
+    if (line.startsWith('## ')) {
+      flushPara(); closeList()
+      out.push(`<h2>${inline(line.slice(3))}</h2>`)
       continue
     }
-    close()
-    out.push(`<p>${inline(line)}</p>`)
+    if (line.startsWith('- ')) {
+      flushPara(); flushItem()
+      if (!list) { out.push('<ul>'); list = true }
+      item = line.slice(2)
+      continue
+    }
+    // Продолжение абзаца или пункта списка — одна мысль может занимать несколько строк.
+    if (item !== null) item += ' ' + line
+    else para.push(line)
   }
-  close()
+  flushPara(); closeList()
   return out.join('\n')
 }
 
 function render(doc, lang) {
   const label = LABELS[lang]
   const base = lang === 'en' ? 'https://spiral.stratum.is/en/' : 'https://spiral.stratum.is/'
-  const otherHref = lang === 'en' ? '../' : 'en/history.html'
+  const otherHref = lang === 'en' ? '../history.html' : 'en/history.html'
   const head = doc.head.map((cell) => `<th scope="col">${inline(cell, { link: false })}</th>`).join('')
   const body = doc.body.map((row) => '<tr>' + row.map((cell, idx) => {
     const tag = idx === 1 ? 'th scope="row"' : 'td'
@@ -190,7 +204,7 @@ function render(doc, lang) {
   <main>
     <div class="kicker">${label.title}</div>
     <h1>${esc(doc.title)}</h1>
-    ${doc.before.map((line) => `<p class="lead">${inline(line)}</p>`).join('\n    ')}
+    <p class="lead">${inline(doc.before.join(' '))}</p>
     <h2>${label.title}</h2>
     <table>
       <thead><tr>${head}</tr></thead>
