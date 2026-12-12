@@ -99,6 +99,7 @@
 | TM-03 | `geoip-update.timer` | 1-е число месяца | ✅ inventory + runbook |
 | TM-04 | `stratum-antivirus-reminder.timer` | ежедневно 09:00 CET (10:00 МСК), пинг Kuma id 20 | ✅ 06.12, `docs/kuma-antivirus.md` |
 | TM-05 | `stratum-token-rotation.timer` | ежедневно 04:20 CET (05:20 МСК), ротация токенов моста с окном; пинг Kuma id 22 на любом исходе | ✅ 08.12: таймер `enabled/active`, dry-run чистый; 09.12: монитор 22 и секрет на хосте, ручной пинг 200; `docs/stratum-mcp-tokens.md`, `docs/kuma-rotation.md` |
+| TM-06 | `plane-engine.timer` | каждые 5 минут, `docker exec dsh node scripts/plane-engine.mjs --apply --alert-on-error`, лог `/var/log/plane-engine.log`, ошибка → тема 7450 | 🕓 13.12: файлы `infra/plane/engine/`, установка ждёт «да» (SES-5) |
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ |
 
 ## Данные и тома

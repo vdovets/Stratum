@@ -9,6 +9,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ARCHIVE_GRACE_MS, WORK_STATE, DONE_STATE, MIRROR_START, MIRROR_TAIL,
+  TOPIC_LABELS, THEME_TO_LABEL, MAX_CREATE_DEFAULT, themeOfTitle, labelForTitle,
+  shortNameOfTitle, composeSessionTitle, planCreate, CREATE_WINDOW_MS,
   resolveTaskId, planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, narrowState,
 } from './lib/plane-engine-core.mjs';
 
@@ -231,4 +233,175 @@ test('--task сужает состояние: чужие записи не пе�
   const narrowed = narrowState(prev, next, 'SES-15');
   assert.equal(narrowed.sessions.a.archivedAt, 1, 'чужая запись (SES-1) осталась как была');
   assert.equal(narrowed.sessions.b.taskId, 'SES-15');
+});
+
+/* ---------- сессия без номера: задача заводится сама (SES-5, 13.12) ---------- */
+
+const fresh = (over = {}) => ({ id: 'session-n', title: 'Почта · разбор писем', goal: '', updatedAt: now - MIN, ...over });
+
+test('живая сессия без номера: задача заводится, имя и метка из префикса', () => {
+  const { actions } = planActions({ sessions: [fresh()], tasks: tasks([]), now });
+  assert.equal(actions.length, 1);
+  assert.equal(actions[0].kind, 'create');
+  assert.equal(actions[0].name, 'разбор писем');
+  assert.equal(actions[0].theme, 'Почта');
+  assert.equal(actions[0].label, 'Почта');
+  assert.equal(actions[0].archived, false);
+});
+
+test('архивная сессия без номера: задача тоже заводится, но помечена как архивная', () => {
+  const { actions } = planActions({ sessions: [fresh({ id: 'session-a' })], archived: new Set(['session-a']), tasks: tasks([]), now });
+  assert.equal(actions.length, 1);
+  assert.equal(actions[0].kind, 'create');
+  assert.equal(actions[0].archived, true);
+  assert.equal(actions[0].sessionId, 'session-a');
+});
+
+test('вчерашняя работа задачу получает, позавчерашняя — нет (окно создания 24 ч)', () => {
+  const yesterday = fresh({ updatedAt: now - 20 * 60 * MIN });
+  const before = fresh({ id: 'session-b', updatedAt: now - 30 * 60 * MIN });
+  const { actions } = planActions({ sessions: [yesterday, before], tasks: tasks([]), now });
+  assert.deepEqual(actions.map((a) => a.sessionId), ['session-n']);
+  assert.ok(CREATE_WINDOW_MS <= 24 * 60 * MIN);
+});
+
+test('старая сессия без номера задачу не получает: свежесть — по окну догона', () => {
+  const old = fresh({ updatedAt: now - 4 * 24 * 60 * MIN });
+  const { actions } = planActions({ sessions: [old], tasks: tasks([]), now });
+  assert.equal(actions.length, 0);
+});
+
+test('сессия без времени активности задачу не получает (не угадываем)', () => {
+  const noStamp = fresh({ updatedAt: 0 });
+  assert.equal(planActions({ sessions: [noStamp], tasks: tasks([]), now }).actions.length, 0);
+});
+
+test('создание задач ограничено за прогон, лишние ждут и это видно в отчёте', () => {
+  const many = [1, 2, 3, 4, 5].map((i) => fresh({ id: `s-${i}`, title: `Журнал · тема ${i}` }));
+  const { actions, notes } = planActions({ sessions: many, tasks: tasks([]), now, maxCreate: 2 });
+  assert.equal(actions.filter((a) => a.kind === 'create').length, 2);
+  assert.ok(notes.some((n) => n.includes('лимит создания задач')));
+});
+
+test('задача с тем же именем не дублируется', () => {
+  const existing = { id: 'SES-40', name: 'разбор писем', state: WORK_STATE, stateGroup: 'started', labels: [] };
+  const { actions, notes } = planActions({ sessions: [fresh()], tasks: tasks([existing]), now });
+  assert.equal(actions.filter((a) => a.kind === 'create').length, 0);
+  assert.ok(notes.some((n) => n.includes('SES-40')));
+});
+
+test('задача заведена движком, имя без номера → повторное переименование, а не вторая задача', () => {
+  const state = { sessions: { 'session-n': { taskId: 'SES-41', createdTaskId: 'SES-41', createdAt: now - MIN } } };
+  const created = { id: 'SES-41', name: 'разбор писем', state: WORK_STATE, stateGroup: 'started', labels: [] };
+  const { actions } = planActions({ sessions: [fresh()], tasks: tasks([created]), now, state });
+  assert.equal(actions.filter((a) => a.kind === 'create').length, 0);
+  const rename = actions.find((a) => a.kind === 'rename');
+  assert.ok(rename, 'ожидали действие переименования');
+  assert.equal(rename.title, 'Почта · SES-41 разбор писем');
+});
+
+test('архивная задача, заведённая движком, закрывается тем же окном 5 минут', () => {
+  const state = { sessions: { 'session-a': { taskId: 'SES-42', createdTaskId: 'SES-42', archivedAt: now - 6 * MIN } } };
+  const made = { id: 'SES-42', name: 'разбор писем', state: WORK_STATE, stateGroup: 'started' };
+  const { actions } = planActions({ sessions: [fresh({ id: 'session-a' })], archived: new Set(['session-a']), tasks: tasks([made]), now, state });
+  const done = actions.find((a) => a.kind === 'done');
+  assert.ok(done, 'ожидали закрытие');
+  assert.equal(done.taskId, 'SES-42');
+});
+
+/* ---------- метки тем ---------- */
+
+test('список меток фиксирован: 8–10 штук, без выдуманных', () => {
+  assert.ok(TOPIC_LABELS.length >= 8 && TOPIC_LABELS.length <= 10);
+  for (const label of TOPIC_LABELS) assert.equal(typeof label, 'string');
+  for (const label of Object.values(THEME_TO_LABEL)) assert.ok(TOPIC_LABELS.includes(label), `${label} вне списка`);
+});
+
+test('метка берётся по префиксу имени и только из списка', () => {
+  assert.equal(labelForTitle('Планер · SES-5 Пульт'), 'Планер');
+  assert.equal(labelForTitle('Долги · очередь'), 'Планер');
+  assert.equal(labelForTitle('Разное · что-то'), null);
+  assert.equal(labelForTitle('Без разделителя'), null);
+  assert.equal(themeOfTitle('Сервер · хост'), 'Сервер');
+});
+
+test('живая сессия с номером получает метку, повторно — нет', () => {
+  const bare = { id: 'SES-15', name: 'Движок', state: WORK_STATE, stateGroup: 'started', labels: [] };
+  const first = planActions({ sessions: [session()], tasks: tasks([bare]), now });
+  const label = first.actions.find((a) => a.kind === 'label');
+  assert.ok(label);
+  assert.equal(label.label, 'Планер');
+
+  const tagged = { ...bare, labels: ['Планер'] };
+  const second = planActions({ sessions: [session()], tasks: tasks([tagged]), now });
+  assert.equal(second.actions.filter((a) => a.kind === 'label').length, 0);
+});
+
+/* ---------- имя при переименовании ---------- */
+
+test('имя сессии после создания задачи не выходит за границы правила', () => {
+  const long = 'Журнал · ' + 'очень длинное название темы сессии '.repeat(3);
+  const title = composeSessionTitle({ theme: 'Журнал', code: 'SES-77', name: shortNameOfTitle(long) });
+  assert.ok(title.length <= 60, `${title.length} символов`);
+  assert.ok(title.startsWith('Журнал · SES-77 '));
+});
+
+test('без префикса темы задача создаётся, но сессия не переименовывается', () => {
+  const plain = fresh({ title: '# Витрина Spiral Stratum 2' });
+  const { actions } = planActions({ sessions: [plain], tasks: tasks([]), now });
+  assert.equal(actions[0].kind, 'create');
+  assert.equal(actions[0].name, 'Витрина Spiral Stratum 2');
+  assert.equal(actions[0].rename, false);
+  assert.equal(actions[0].label, null);
+});
+
+test('создание не срабатывает для служебной сессии и для имени короче трёх символов', () => {
+  assert.equal(planCreate({ session: fresh({ title: 'ежедневный дайджест' }), prev: {}, isArchived: false, now, lookbackMs: 3 * 24 * 60 * MIN, tasks: tasks([]), notes: [], plannedNames: new Set(), createCount: 0, maxCreate: MAX_CREATE_DEFAULT }), null);
+  assert.equal(planCreate({ session: fresh({ title: 'Ок' }), prev: {}, isArchived: false, now, lookbackMs: 3 * 24 * 60 * MIN, tasks: tasks([]), notes: [], plannedNames: new Set(), createCount: 0, maxCreate: MAX_CREATE_DEFAULT }), null);
+});
+
+test('состояние помнит созданную задачу: createdAt не даёт записи исчезнуть', () => {
+  const state = { sessions: { gone: { taskId: 'SES-50', createdTaskId: 'SES-50', createdAt: now - MIN } } };
+  const pruned = pruneState(state, { sessions: [], now, maxAgeMs: 3 * 24 * 60 * MIN });
+  assert.ok(pruned.sessions.gone, 'запись о только что созданной задаче должна остаться');
+});
+
+/* ---------- находки стража Логика 13.12 ---------- */
+
+test('лимит создания отдаётся живым сессиям, а не архивным', () => {
+  const liveOne = fresh({ id: 'live-1', title: 'Почта · живая работа' });
+  const archived = [1, 2, 3].map((i) => fresh({ id: `arc-${i}`, title: `Журнал · архив ${i}` }));
+  const { actions } = planActions({
+    sessions: [liveOne, ...archived],
+    archived: new Set(archived.map((s) => s.id)),
+    tasks: tasks([]),
+    now,
+    maxCreate: 1,
+  });
+  const created = actions.filter((a) => a.kind === 'create');
+  assert.equal(created.length, 1);
+  assert.equal(created[0].sessionId, 'live-1');
+});
+
+test('окно в одной сессии не даёт закрыть задачу по другой сессии той же задачи', () => {
+  const state = {
+    sessions: {
+      'arc-a': { taskId: 'SES-60', archivedAt: now - 2 * MIN },
+      'arc-b': { taskId: 'SES-60', archivedAt: now - 9 * MIN },
+    },
+  };
+  const task = { id: 'SES-60', name: 'Общая', state: WORK_STATE, stateGroup: 'started' };
+  const { actions, notes } = planActions({
+    sessions: [
+      fresh({ id: 'arc-a', title: 'Планер · SES-60 общая' }),
+      fresh({ id: 'arc-b', title: 'Планер · SES-60 общая' }),
+    ],
+    archived: new Set(['arc-a', 'arc-b']),
+    tasks: tasks([task]),
+    state,
+    now,
+  });
+  assert.equal(actions.filter((a) => a.kind === 'done').length, 0);
+  assert.ok(actions.some((a) => a.kind === 'pending'));
+  assert.ok(notes.some((n) => n.includes('ещё ждёт окна')));
 });

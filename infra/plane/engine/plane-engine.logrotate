@@ -1,0 +1,8 @@
+/var/log/plane-engine.log {
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+    copytruncate
+}

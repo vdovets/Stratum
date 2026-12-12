@@ -71,6 +71,9 @@ const KUMA_TOKEN = hookEnv.KUMA_TOKEN || process.env.KUMA_TOKEN || '';
 const BOT_TOKEN = bridgeEnv.BOT_TOKEN || process.env.BOT_TOKEN || '';
 const CHAT = String(config.chat || '');
 const THREAD = config.thread === undefined ? '' : String(config.thread);
+// Карта «проект → чат и тема» (решение 12.12 §13.2): один приёмник, разные области.
+// Ключ — UUID проекта из события Plane или его короткий идентификатор (SES).
+const ROUTES = Array.isArray(config.routes) ? config.routes.filter((r) => r && (r.chat || r.thread !== undefined)) : [];
 const PLANE_URL = String(config.planeUrl || '').replace(/\/+$/, '');
 const WORKSPACE = String(config.workspaceSlug || '');
 
@@ -299,16 +302,37 @@ function isDuplicate(key) {
   return false;
 }
 
-async function telegramSend(text, attempt = 1) {
-  if (!BOT_TOKEN || !CHAT) throw new Error('нет BOT_TOKEN или chat в настройке');
+/**
+ * Куда слать событие задачи: по проекту из карты, иначе — тема по умолчанию.
+ * Чистая функция (карта приходит аргументом) — проверяется тестами.
+ * @param {{project?: string, routes?: Array<object>, chat?: string, thread?: string}} input
+ * @returns {{chat: string, thread: string, area: string}}
+ */
+function resolveTarget({ project = '', routes = ROUTES, chat = CHAT, thread = THREAD } = {}) {
+  const key = String(project || '');
+  const route = key
+    ? routes.find((r) => String(r.projectId || '') === key || String(r.project || '') === key)
+    : null;
+  if (!route) return { chat: String(chat || ''), thread: String(thread || ''), area: 'default' };
+  return {
+    chat: String(route.chat || chat || ''),
+    thread: route.thread === undefined ? String(thread || '') : String(route.thread),
+    area: String(route.area || route.project || 'route'),
+  };
+}
+
+async function telegramSend(text, target = { chat: CHAT, thread: THREAD, area: 'default' }, attempt = 1) {
+  const CHAT_ID = String(target.chat || '');
+  const THREAD_ID = String(target.thread === undefined ? '' : target.thread);
+  if (!BOT_TOKEN || !CHAT_ID) throw new Error('нет BOT_TOKEN или chat в настройке');
   // Без темы не отправляем: иначе вебхуки падают в General и шумят в общий чат.
-  if (!THREAD) throw new Error('в notify.json не заполнен thread — тема не выбрана');
+  if (!THREAD_ID) throw new Error('в notify.json не заполнен thread — тема не выбрана');
   const body = {
-    chat_id: CHAT,
+    chat_id: CHAT_ID,
     text: text.slice(0, TEXT_LIMIT),
     disable_web_page_preview: true,
   };
-  if (THREAD) body.message_thread_id = Number(THREAD);
+  if (THREAD_ID) body.message_thread_id = Number(THREAD_ID);
   const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -320,21 +344,21 @@ async function telegramSend(text, attempt = 1) {
   const retryAfter = json && json.parameters && json.parameters.retry_after;
   if (res.status === 429 && attempt < 3 && retryAfter) {
     await new Promise((r) => setTimeout(r, Math.min(Number(retryAfter), 30) * 1000));
-    return telegramSend(text, attempt + 1);
+    return telegramSend(text, target, attempt + 1);
   }
   throw new Error((json && json.description) || `HTTP ${res.status}`);
 }
 
-async function deliver(text, key) {
+async function deliver(text, key, target = { chat: CHAT, thread: THREAD, area: 'default' }) {
   if (isDuplicate(key)) {
     counters.skipped += 1;
     log('dupe', key);
     return;
   }
   try {
-    const result = await telegramSend(text);
+    const result = await telegramSend(text, target);
     counters.delivered += 1;
-    log('sent', key, '· message', result && result.message_id);
+    log('sent', key, '· area', target.area, '· message', result && result.message_id);
   } catch (e) {
     counters.failed += 1;
     seen.delete(key);
@@ -375,6 +399,7 @@ const server = createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname === '/health') {
     json(res, 200, { ok: true, counters, lastEvent, config: {
       secret: Boolean(SECRET), bot: Boolean(BOT_TOKEN), chat: Boolean(CHAT), thread: THREAD || '0',
+      routes: ROUTES.length,
     } });
     return;
   }
@@ -455,7 +480,9 @@ const server = createServer(async (req, res) => {
     log('skip', payload.event, payload.action, '· нет текста для темы');
     return;
   }
-  void deliver(text, dedupeKey(payload));
+  const data = payload.data || {};
+  const target = resolveTarget({ project: data.project || data.project_id || '' });
+  void deliver(text, dedupeKey(payload), target);
 });
 
 /** Запуск службы — только когда файл исполняют, а не импортируют в тесте. */
@@ -472,4 +499,4 @@ function startServer() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) startServer();
 
-export { pyDumps, candidates, verifySignature, composeMessage, composeKumaMessage, dedupeKey, startServer, server };
+export { pyDumps, candidates, verifySignature, composeMessage, composeKumaMessage, dedupeKey, resolveTarget, startServer, server };

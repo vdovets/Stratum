@@ -3,8 +3,10 @@
  * @role Чистое ядро движка «сессия DSH ↔ задача Plane»: какие переходы статусов
  *       и зеркала плана/цели нужны сейчас. Без сети, без файлов, без времени извне.
  * @exports ARCHIVE_GRACE_MS, WORK_STATE, DONE_STATE, MIRROR_START, MIRROR_TAIL,
+ *          TOPIC_LABELS, THEME_TO_LABEL, MAX_CREATE_DEFAULT, themeOfTitle, labelForTitle,
+ *          shortNameOfTitle, composeSessionTitle, findTaskByName, planCreate,
  *          resolveTaskId, planActions, mirrorHtml, applyMirrorSection, sectionOf,
- *          pruneState
+ *          pruneState, narrowState
  * @uses —
  * @invariants Одна функция — одна причина; время и состояние приходят аргументами.
  *             Правила живут здесь, а не в CLI: их проверяет `plane-engine.test.mjs`.
@@ -15,7 +17,10 @@
  *   - сессия вернулась из архива до окна → ничего не меняем (защита от дребезга);
  *   - сессия вернулась после окна → задача открывается заново;
  *   - цель и план сессии — зеркалом в описание задачи, между маркерами;
- *   - служебные сессии, субагенты и сессии без номера — не трогаем.
+ *   - служебные сессии, субагенты — не трогаем;
+ *   - сессия без номера → задача заводится сама (живая — с переименованием,
+ *     архивная — закрывается тем же окном 5 минут);
+ *   - метка темы ставится по префиксу имени из фиксированного списка.
  */
 
 /** Окно склейки: между событием и действием проходит не меньше пяти минут. */
@@ -34,8 +39,138 @@ export const MIRROR_TAIL = 'Зеркало DSH · ';
 
 /** Служебные сессии задачу не получают (`docs/planedhs.md` §3.6). */
 const SERVICE_TITLE = /^(ежедневн|еженедельн|пульс|утренний|вечерний|догон|ревью|аудит|крос-?тест|сверк|регламент|test$|·$|workspace · general)/i;
-
 const ALIAS_FILE = new URL('../plane-aliases.json', import.meta.url);
+
+/**
+ * Метки тем: фиксированный список (решение 12.12 — 8–10 меток, руками новые не
+ * выдумываем). Метка ставится по префиксу имени сессии: `Планер · SES-5 …` → «Планер».
+ * Ядро только решает, какую метку поставить; сами метки в Plane создаёт
+ * `scripts/plane-labels.mjs` (идемпотентно).
+ */
+export const TOPIC_LABELS = ['Планер', 'Спираль', 'Бот', 'Портал', 'Журнал', 'Почта', 'Сервер', 'Память', 'Плагины', 'GitHub'];
+
+/** Тема имени → метка из фиксированного списка (близкие темы сведены, а не выдуманы). */
+export const THEME_TO_LABEL = {
+  'Планер': 'Планер',
+  'Долги': 'Планер',
+  'Спираль': 'Спираль',
+  'Бот': 'Бот',
+  'Портал': 'Портал',
+  'Аналитика': 'Портал',
+  'Журнал': 'Журнал',
+  'Почта': 'Почта',
+  'Сервер': 'Сервер',
+  'Память': 'Память',
+  'Экономия': 'Память',
+  'Плагины': 'Плагины',
+  'GitHub': 'GitHub',
+};
+
+/**
+ * Свежесть для создания задачи: только сессия, которая работала последние сутки.
+ * Окно догона (3 дня) — про закрытие архива; заводить задачи всему старому
+ * архиву сразу нельзя — SES утонет в исторических задачах.
+ */
+export const CREATE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** Сколько задач за один прогон движок заводит сам (защита от массового создания). */
+export const MAX_CREATE_DEFAULT = 3;
+
+/** Префикс темы в имени: `Планер · SES-5 …` → «Планер»; без разделителя — пусто. */
+export function themeOfTitle(title) {
+  const m = String(title || '').match(/^\s*([^·|—–]{2,30}?)\s*(?:·|\||—|–)/);
+  return m ? m[1].trim() : '';
+}
+
+/** Метка для имени сессии: по префиксу, только из фиксированного списка (иначе null). */
+export function labelForTitle(title) {
+  const theme = themeOfTitle(title);
+  if (!theme) return null;
+  const label = THEME_TO_LABEL[theme] || (TOPIC_LABELS.includes(theme) ? theme : '');
+  return label || null;
+}
+
+/** Короткое имя задачи из имени сессии: без темы, номеров и служебных фигур, ≤ 40. */
+export function shortNameOfTitle(title, max = 40) {
+  let text = String(title || '')
+    .replace(/^\s*#+\s*/, '')
+    .replace(/^\s*Тема\s*[::]\s*/i, '')
+    .replace(/^\s*[«"']+|[»"',;:.!?]+\s*$/g, '')
+    .replace(/^\s*[^·|—–]{2,30}\s*[·|—–]\s*/, ' ')
+    .replace(/\b[A-Z][A-Z0-9]{1,5}-\d+\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!text) return '';
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const space = cut.lastIndexOf(' ');
+  return (space > max * 0.5 ? cut.slice(0, space) : cut).trim();
+}
+
+/** Итоговое имя сессии при переименовании: `<Тема> · <код> <имя>` в границах правила. */
+export function composeSessionTitle({ theme = '', code = '', name = '' } = {}) {
+  const room = Math.max(12, 60 - String(theme).length - String(code).length - 5);
+  const short = shortNameOfTitle(name, Math.min(40, room));
+  const head = [theme, code].filter(Boolean).join(' · ');
+  return head ? `${head} ${short}`.trim() : short;
+}
+
+/** Задача с таким же именем уже есть (чтобы не заводить дубль вручную). */
+export function findTaskByName(tasks, name) {
+  const wanted = String(name || '').trim().toLowerCase();
+  if (!wanted) return null;
+  for (const task of tasks.values()) {
+    if (String(task && task.name || '').trim().toLowerCase() === wanted) return task;
+  }
+  return null;
+}
+/**
+ * Задача для сессии без номера: заводим сами (живая — и переименуем; архивная —
+ * закроется тем же окном 5 минут). Защиты от массового создания:
+ *   - только свежая активность (окно догона), иначе первый прогон завёл бы задачи
+ *     всем старым живым сессиям;
+ *   - не больше `maxCreate` за прогон;
+ *   - не дублируем задачу с тем же именем.
+ * @returns {{action: object, name: string}|null}
+ */
+export function planCreate({ session, prev, isArchived, now, lookbackMs, createWindowMs = CREATE_WINDOW_MS, tasks, notes, plannedNames, createCount, maxCreate }) {
+  const title = String((session && session.title) || '').trim();
+  if (!title || session.archivedOnly) return null;
+  // Служебные сессии (дайджест, страж, сверка) задач не получают.
+  if (isServiceTitle(title)) return null;
+  const name = shortNameOfTitle(title);
+  if (name.length < 3) return null;
+  const touched = Number(session.updatedAt) || 0;
+  const windowMs = Math.min(lookbackMs, createWindowMs);
+  if (!touched || now - touched > windowMs) return null;
+  if (plannedNames.has(name.toLowerCase())) return null;
+  const same = findTaskByName(tasks, name);
+  if (same) {
+    notes.push(`${session.id}: задача «${name}» уже есть (${same.id}) — новую не завожу`);
+    return null;
+  }
+  if (createCount >= maxCreate) {
+    const limitNote = `лимит создания задач за прогон (${maxCreate}) — остальные сессии без номера ждут`;
+    if (!notes.includes(limitNote)) notes.push(limitNote);
+    return null;
+  }
+  return {
+    name,
+    action: {
+      kind: 'create',
+      sessionId: session.id,
+      title,
+      name,
+      theme: themeOfTitle(title),
+      label: labelForTitle(title),
+      archived: Boolean(isArchived),
+      // Без префикса темы имя по правилу не собрать — задачу заводим, имя не меняем.
+      rename: Boolean(themeOfTitle(title)) && !isArchived,
+      to: WORK_STATE,
+      createdAt: now,
+    },
+  };
+}
 
 /** Служебная ли сессия: дайджест, страж, аудит, сверка. */
 export function isServiceTitle(title) {
@@ -106,17 +241,20 @@ function isCancelled(task) {
  * @param {number} [input.graceMs]
  * @param {number} [input.lookbackMs]
  * @param {Map<string,string>|object} [input.aliases]
+ * @param {number} [input.maxCreate] сколько задач заводить самому за прогон
  * @returns {{actions: Array<object>, notes: string[], nextState: object}}
  */
 export function planActions({
   sessions = [], archived = new Set(), tasks = new Map(), state = {},
   now = Date.now(), graceMs = ARCHIVE_GRACE_MS, lookbackMs = DEFAULT_LOOKBACK_MS,
-  aliases = null,
+  aliases = null, maxCreate = MAX_CREATE_DEFAULT, createWindowMs = CREATE_WINDOW_MS,
 } = {}) {
   const actions = [];
   const notes = [];
   const prev = (state && state.sessions) || {};
   const next = JSON.parse(JSON.stringify(prev));
+  const plannedNames = new Set();
+  let createCount = 0;
 
   // Задачи, которые продолжает живая сессия: архив старой сессии их не закрывает
   // (переход «старая в архив — новая работает дальше» — норма, не завершение).
@@ -132,7 +270,9 @@ export function planActions({
     }
   }
 
-  const all = [...sessions];
+  // Живые сессии — первыми: лимит создания задач должен доставаться им, а не
+  // старым архивным записям, которые просто ещё в окне догона.
+  const all = [...sessions].sort((a, b) => Number(archived.has(a.id)) - Number(archived.has(b.id)));
   // Архивные сессии не обязаны быть в списке живых — добираем из состояния:
   // прогон мог не застать момент архивации, но запись `archivedAt` осталась.
   for (const id of Object.keys(prev)) {
@@ -141,22 +281,54 @@ export function planActions({
     }
   }
 
+  // Задачи, у которых хоть одна архивная сессия ещё в окне: закрывать такую
+  // задачу по другой сессии нельзя — окно ещё не истекло (находка Логика 13.12).
+  const waiting = new Set();
+  for (const s of all) {
+    if (!s || !s.id || s.archivedOnly || !archived.has(s.id)) continue;
+    const rec = prev[s.id] || {};
+    // Сессию могли впервые увидеть в архиве именно сейчас — тогда окно
+    // начинается в этом прогоне, и закрывать задачу по другой сессии нельзя.
+    const windowStart = rec.archivedAt || now;
+    if (now - windowStart >= graceMs) continue;
+    const touched = Number(s.updatedAt) || 0;
+    if (touched && now - touched > lookbackMs) continue;
+    const waitingId = rec.taskId || resolveTaskId(s, aliases).id;
+    if (waitingId) waiting.add(waitingId);
+  }
+
   for (const session of all) {
     if (!session || !session.id) continue;
     if (session.subagent) { delete next[session.id]; continue; }
     // Служебные сессии (дайджест, страж, сверка, регламент) статусов не двигают:
     // иначе их номер в заголовке перекрашивал бы чужую задачу.
     if (!session.archivedOnly && isServiceTitle(session.title)) { delete next[session.id]; continue; }
+    // Запись прошлых прогонов сильнее имени: задачу мог создать сам движок
+    // (сессия без номера), и тогда имя меняется только после успешного переименования.
+    const remembered = prev[session.id] && prev[session.id].taskId ? prev[session.id].taskId : null;
     const resolved = session.archivedOnly && prev[session.id]
       ? { id: prev[session.id].taskId || null, extra: [] }
       : resolveTaskId(session, aliases);
-    const { id: taskId, extra } = resolved;
+    let { id: taskId, extra } = resolved;
+    // Имя без номера, но задачу уже завёл движок — держимся за запись (идемпотентность).
+    if (!taskId && remembered && !session.archivedOnly) { taskId = remembered; extra = []; }
+    const label = session.archivedOnly ? null : labelForTitle(session.title);
+    // Сессия без номера: движок сам заводит задачу (контракт контура §13.4).
+    if (!taskId) {
+      const created = planCreate({ session, prev, isArchived: archived.has(session.id), now, lookbackMs, createWindowMs, tasks, notes, plannedNames, createCount, maxCreate });
+      if (created) {
+        actions.push(created.action);
+        plannedNames.add(created.name.toLowerCase());
+        createCount += 1;
+      }
+      continue;
+    }
     const known = taskId ? tasks.get(taskId) : null;
-    if (!taskId || !known) {
-      // Номер не назван или задача не найдена: запись прошлых прогонов убираем,
+    if (!known) {
+      // Задача исчезла или номер чужой: запись прошлых прогонов убираем,
       // чтобы не тянуть закрытие по исчезнувшей задаче.
       if (prev[session.id]) delete next[session.id];
-      if (taskId && !known && !session.archivedOnly) notes.push(`${session.id}: задачи ${taskId} нет в Plane — пропуск`);
+      if (!session.archivedOnly) notes.push(`${session.id}: задачи ${taskId} нет в Plane — пропуск`);
       continue;
     }
     // Второй номер из цели — норма (задача упомянута); в имени должен быть один.
@@ -176,6 +348,22 @@ export function planActions({
       } else if (!isStarted(known) && !isDone(known) && !isCancelled(known)) {
         delete entry.closedAt;
         actions.push({ kind: 'start', sessionId: session.id, taskId, from: known.state, to: WORK_STATE });
+      }
+      // Метка темы по префиксу имени: только из фиксированного списка, только
+      // добавление — чужие метки человека не снимаются (§13, 12.12).
+      if (label && Array.isArray(known.labels) && !known.labels.includes(label)) {
+        actions.push({ kind: 'label', sessionId: session.id, taskId, label });
+      }
+      // Задачу завёл движок, а переименовать сессию не успел (сбой DSH API между
+      // шагами): повторяем переименование, пока в имени нет номера.
+      if (prev[session.id] && prev[session.id].createdTaskId && themeOfTitle(session.title)
+        && !parseIdentifiers(session.title).includes(taskId)) {
+        actions.push({
+          kind: 'rename',
+          sessionId: session.id,
+          taskId,
+          title: composeSessionTitle({ theme: themeOfTitle(session.title), code: taskId, name: shortNameOfTitle(session.title) }),
+        });
       }
       next[session.id] = entry;
       continue;
@@ -208,6 +396,11 @@ export function planActions({
     }
     if (isCancelled(known)) { next[session.id] = entry; continue; }
     if (isDone(known)) { entry.closedAt = entry.closedAt || now; next[session.id] = entry; continue; }
+    if (waiting.has(taskId)) {
+      notes.push(`${session.id}: задача ${taskId} ещё ждёт окна в другой сессии — не закрываем`);
+      next[session.id] = entry;
+      continue;
+    }
     if (liveTasks.has(taskId) && liveTasks.get(taskId) !== session.id) {
       // Задача продолжается в другой живой сессии — это не завершение.
       notes.push(`${session.id}: задача ${taskId} продолжается в живой сессии ${liveTasks.get(taskId)} — не закрываем`);
@@ -311,7 +504,9 @@ export function pruneState(state, { sessions = [], now = Date.now(), maxAgeMs = 
   const live = new Set(sessions.map((s) => s && s.id).filter(Boolean));
   for (const [id, entry] of Object.entries(next)) {
     if (live.has(id)) continue;
-    const stamp = (entry && (entry.closedAt || entry.archivedAt)) || 0;
+    // createdAt держит запись о только что созданной задаче: иначе полное имя
+    // (задача + переименование) терялось бы между прогонами.
+    const stamp = (entry && (entry.closedAt || entry.archivedAt || entry.createdAt)) || 0;
     if (!stamp || now - stamp > maxAgeMs) delete next[id];
   }
   return { version: 1, sessions: next };

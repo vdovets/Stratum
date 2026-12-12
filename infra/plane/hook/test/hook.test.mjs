@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { pyDumps, candidates, verifySignature, composeMessage, composeKumaMessage, dedupeKey } from '../hook.js';
+import { pyDumps, candidates, verifySignature, composeMessage, composeKumaMessage, dedupeKey, resolveTarget } from '../hook.js';
 
 const payload = {
   event: 'issue',
@@ -152,4 +152,34 @@ test('алерт Kuma: heartbeat строкой и тестовое уведом
   const test = composeKumaMessage({ msg: 'Это тестовое уведомление' });
   assert.match(test, /^🔔 Kuma · монитор: событие/);
   assert.match(test, /тестовое уведомление/);
+});
+
+/* ---------- карта «проект → чат и тема» (решение 12.12 §13.2) ---------- */
+
+const routes = [
+  { project: 'SES', projectId: '31f67cdb-b140-4217-87e4-de29fa3bee28', chat: '-1003959616343', thread: 5198, area: 'workspace' },
+  { project: 'CRYPT', projectId: 'crypto-uuid', chat: '-1003959616344', thread: 12, area: 'crypto' },
+];
+
+test('маршрут по UUID проекта из события', () => {
+  const target = resolveTarget({ project: '31f67cdb-b140-4217-87e4-de29fa3bee28', routes, chat: 'default-chat', thread: '1' });
+  assert.deepEqual(target, { chat: '-1003959616343', thread: '5198', area: 'workspace' });
+});
+
+test('маршрут по короткому идентификатору проекта', () => {
+  const target = resolveTarget({ project: 'CRYPT', routes, chat: 'default-chat', thread: '1' });
+  assert.equal(target.chat, '-1003959616344');
+  assert.equal(target.area, 'crypto');
+});
+
+test('нет проекта в карте — тема по умолчанию, а не молчание', () => {
+  const target = resolveTarget({ project: 'unknown-uuid', routes, chat: 'default-chat', thread: '7' });
+  assert.deepEqual(target, { chat: 'default-chat', thread: '7', area: 'default' });
+});
+
+test('маршрут без thread берёт тему по умолчанию (карта не обязана повторять её)', () => {
+  const target = resolveTarget({ project: 'SES', routes: [{ project: 'SES', chat: '-100' }], chat: 'default-chat', thread: '9' });
+  assert.equal(target.thread, '9');
+  assert.equal(target.chat, '-100');
+  assert.equal(target.area, 'SES');
 });
