@@ -51,6 +51,11 @@ test('checkCard: без «Сомнений», «Публикации» или п
   assert.ok(checkCard(long).some((e) => /40 строк/.test(e)))
 })
 
+test('checkCard: «Публикация» с pending — ошибка', () => {
+  const bad = ok.replace('abcdef0', 'pending')
+  assert.ok(checkCard(bad).some((e) => /Публикации/.test(e)))
+})
+
 test('checkCard: без строки «Простыми словами» — ошибка', () => {
   const without = ok.replace('Простыми словами: готово.\n', '')
   assert.ok(checkCard(without).some((e) => /Простыми словами/.test(e)))

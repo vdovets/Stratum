@@ -38,6 +38,7 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
 import { checkGuards } from './lib/gh-guards.mjs'
+import { checkCard } from './check-session-card.mjs'
 
 const argv = process.argv.slice(2)
 const has = (flag) => argv.includes(flag)
@@ -69,7 +70,7 @@ const USAGE = [
   '  --update [--wait]     PR отстал: rebase на origin/main, push --force-with-lease',
   '  --timeout 900         лимит ожидания проверок в --wait, секунды',
   '  --recreate            пересоздать PR (на ветке был закрытый PR)',
-  '  --allow-no-guards="причина"  открыть PR без стражей; причина обязана быть в теле PR',
+  '  --allow-no-guards="причина"  обойти стражи и форму карточки; причина обязана быть в теле PR',
   '  --help, -h            эта подсказка',
 ].join('\n')
 const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards'])
@@ -204,11 +205,20 @@ function readHeadCards() {
 
 /** Стражи до публикации: pending, нет поля или карточки — PR не открываем. */
 async function guardSessionGuards() {
-  const check = checkGuards({ branch, files: readHeadCards() })
-  if (check.ok) {
+  const cards = readHeadCards()
+  const check = checkGuards({ branch, files: cards })
+  const isNewCard = (path) => {
+    try { return git('ls-tree', '--name-only', 'origin/main', path).trim() === '' } catch { return true }
+  }
+  const cardErrors = check.ok
+    ? cards.filter((c) => c.path === check.card && isNewCard(c.path)).flatMap((c) => checkCard(c.text, c.path))
+    : []
+
+  if (check.ok && cardErrors.length === 0) {
     console.log('стражи: ' + check.reason)
     return true
   }
+  const problems = check.ok ? cardErrors : [check.reason]
   const bypass = flagValue('--allow-no-guards')
   if (bypass) {
     const body = opt('--body', '')
@@ -217,11 +227,11 @@ async function guardSessionGuards() {
       console.error('допишите причину в --body, чтобы она осталась в истории PR')
       return false
     }
-    console.log('внимание: гейт стражей обойдён — ' + check.reason)
+    console.log('внимание: гейт стражей обойдён — ' + problems.join('; '))
     console.log('причина (в теле PR): ' + bypass)
     return true
   }
-  console.error('ошибка: PR рано — ' + check.reason)
+  for (const problem of problems) console.error('ошибка: PR рано — ' + problem)
   console.error('порядок: стражи → в шапке карточки «guards: логик N, навигатор M, методист K» → PR (protocol §7)')
   console.error('осознанный обход — с --allow-no-guards="причина" и той же причиной в теле PR')
   return false

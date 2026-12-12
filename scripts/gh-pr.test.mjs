@@ -27,7 +27,7 @@ function commit(cwd, file, content, message) {
   sh(cwd, 'commit', '-qm', message)
 }
 
-const CARD_X = ['---','topic: t','branch: feat/x','pr: —','status: в работе','date: 2026-01-01','guards: логик 1, навигатор 1, методист 1','---','# x',''].join('\n')
+const CARD_X = '---\ntopic: t\nbranch: feat/x\npr: —\nstatus: в работе\ndate: 2026-01-01\nguards: логик 1, навигатор 1, методист 1\n---\n# x\n## Цель и контракт\nЦель: t. Контракт: готово.\n## Проверки\n- ok\n## Сомнения\n- нет\n## Публикация\nabc1234\n## Дифф\n- a.txt\nПростыми словами: готово.'
 
 function clone(cwd, from, name) {
   sh(cwd, 'clone', '-q', from, name)
@@ -334,6 +334,18 @@ test('неизвестный флаг — код 2 и подсказка, PR н�
   assert.equal(code, 2)
   assert.match(err, /неизвестный аргумент: --status/)
   assert.match(err, /использование: node scripts\/gh-pr\.mjs/)
+})
+
+test('guards: карточка без скелета — PR не создаётся', async (t) => {
+  const { work, bare } = setup(t)
+  token(work)
+  writeFileSync(join(work, 'docs/sessions/2026-01-01-x.md'), '---\ntopic: t\nbranch: feat/x\ndate: 2026-01-01\nguards: логик 1, навигатор 1, методист 1\n---\n# x\n')
+  sh(work, 'commit', '-qam', 'docs: bare card')
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, err } = await runAsync(work, ['--no-auto', '--recreate'], { GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api })
+  assert.equal(code, 1, err)
+  assert.match(err, /нет раздела|Сомнения|Проверки/)
 })
 
 test('guards: pending в карточке — PR не создаётся', async (t) => {
