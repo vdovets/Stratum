@@ -1,0 +1,17 @@
+[Unit]
+Description=ops-runner (read-only host status for the Telegram bridge)
+After=docker.service network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/ops-runner/runner.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

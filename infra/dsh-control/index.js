@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.5.0'
+const VERSION = '0.6.0'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -67,6 +67,44 @@ const PROTECTED = [
   [/(?:^|\/)\.github\/workflows\//, 'правка CI', false],
   [/(?:^|\/)\.git\/config$/, 'правка git config', false],
 ]
+
+/**
+ * Чтение файлов, где живут живые токены и ключи (`docs/control-and-safety.md` §27).
+ *
+ * Повод 2026-12-12: вторая часть присланного PDF советует «заблокировать доступ
+ * к системным каталогам ядра и хранилищам ключей», а у нас эта граница держалась
+ * только правилом в `AGENTS.md`: `read`/`grep`/`glob` кладут содержимое прямо
+ * в контекст и в журнал сессии, и никакой песочницы на чтение нет
+ * (`dsh-fs-sandbox` ограничивает только правки). Поэтому путь проверяется
+ * до вызова в ЛЮБОМ режиме: чтение токена опасно и в `workspace-write`.
+ *
+ * Сознательно узко: профиль DSH с токенами, журналы сессий, каталоги секретов,
+ * `.env`, SSH-ключи и файлы с учётными данными. Вложения и рабочие файлы
+ * (`/root/.dsh/attachments`, `/workspace/docs`) в список не входят — их читают
+ * каждый день.
+ */
+const PROTECTED_READ = [
+  [/(?:^|\/)\.dsh\/profiles(?:\/|$)/, 'чтение профиля DSH с токенами'],
+  [/(?:^|\/)\.dsh\/(?:sessions|storages)(?:\/|$)/, 'чтение журналов сессий'],
+  [/(?:^|\/)\.dsh\/web-token\b/, 'чтение токена входа в веб'],
+  [/(?:^|\/)secrets(?:\/|$)/, 'чтение каталога секретов'],
+  [/(?:^|\/)\.env(?!\.example\b)/, 'чтение файла с секретами'],
+  [/(?:^|\/)\.ssh(?:\/|$)|(?:^|\/)ops\/ssh(?:\/|$)|id_(?:rsa|ed25519|ecdsa)\b/, 'чтение SSH-ключей'],
+  [/(?:^|\/)\.netrc\b|(?:^|\/)\.config\/gh\/hosts\.yml\b|(?:^|\/)\.aws\/credentials\b/, 'чтение учётных данных'],
+]
+
+/** Инструменты, чей единственный смысл — вернуть содержимое файла в контекст. */
+const READ_TOOLS = new Set(['read', 'grep', 'glob'])
+
+/** Путь, который прочитает инструмент, из его аргументов. */
+function readTarget(args) {
+  if (args === null || typeof args !== 'object') return undefined
+  for (const key of ['path', 'file', 'file_path', 'pattern']) {
+    const value = args[key]
+    if (typeof value === 'string' && value.length > 0) return value
+  }
+  return undefined
+}
 
 /**
  * Append one JSON line; never throws into the caller.
@@ -314,6 +352,29 @@ export function apply(ctx, config = {}) {
               return { kind: 'deny', reason: `protected path refused: ${hit[1]}` }
             }
             record({ kind: 'protected-allowed', session: sessionOf(exec.agent), path: clean(target, 160) })
+          }
+        }
+      }
+
+      // Чтение файлов с токенами: `read`/`grep`/`glob` кладут содержимое прямо
+      // в контекст и в журнал сессии, а песочница чтение не ограничивает.
+      if (READ_TOOLS.has(toolName)) {
+        const target = readTarget(exec?.arguments)
+        if (target !== undefined) {
+          const hit = PROTECTED_READ.find(([pattern]) => pattern.test(target))
+          if (hit !== undefined) {
+            const verdict = await ctx.approval.request({
+              agent: exec.agent,
+              toolName,
+              callId: exec.callId,
+              signal: exec.signal,
+              reason: `protected read: ${hit[1]} — ${clean(target, 160)}`,
+            })
+            if (verdict !== 'allowed-once') {
+              record({ kind: 'protected-read-denied', session: sessionOf(exec.agent), tool: toolName, path: clean(target, 160) })
+              return { kind: 'deny', reason: `protected read refused: ${hit[1]}` }
+            }
+            record({ kind: 'protected-read-allowed', session: sessionOf(exec.agent), tool: toolName, path: clean(target, 160) })
           }
         }
       }

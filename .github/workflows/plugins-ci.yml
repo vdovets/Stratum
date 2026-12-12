@@ -121,6 +121,8 @@ jobs:
         run: node --test scripts/gh-pr.test.mjs
       - name: Тесты индекса сессий
         run: node --test scripts/sessions-index.test.mjs
+      - name: Тесты ночного отчёта (host-pulse)
+        run: node --test scripts/host-pulse.test.mjs
       - name: active.md не разошёлся с файлами сессий
         run: node scripts/sessions-index.mjs --check
       - name: Версии, T-ID и числа
