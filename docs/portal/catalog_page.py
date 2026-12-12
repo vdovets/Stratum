@@ -34,9 +34,9 @@ def _index(entries):
         if not group:
             continue
         rows.append('<h2>' + html.escape(title) + '</h2>')
-        rows.append('<table><tr><th>Запись</th><th>Что даёт</th><th>Появилась</th></tr>')
+        rows.append('<table><tr><th scope="col">Запись</th><th scope="col">Что даёт</th><th scope="col">Появилась</th></tr>')
         for entry in group:
-            link = '/' + entry['kind'] + '-' + entry['slug'] + '.html'
+            link = entry['kind'] + '-' + entry['slug'] + '.html'
             version = ' <code>' + html.escape(entry['version']) + '</code>' if entry.get('version') else ''
             rows.append(
                 '<tr><td><a href="' + link + '">' + html.escape(entry['title']) + '</a>' + version +
@@ -49,15 +49,15 @@ def _index(entries):
 def _entry(entry):
     body = ['<p class="lead">' + html.escape(entry['summary']) + '</p>', '<div class="guide">']
     body.append('<table>')
-    body.append('<tr><th>Тип</th><td>' + html.escape(entry['kind']) + '</td></tr>')
+    body.append('<tr><th scope="row">Тип</th><td>' + html.escape(entry['kind']) + '</td></tr>')
     if entry.get('version'):
-        body.append('<tr><th>Версия</th><td><code>' + html.escape(entry['version']) + '</code></td></tr>')
+        body.append('<tr><th scope="row">Версия</th><td><code>' + html.escape(entry['version']) + '</code></td></tr>')
     if entry.get('since'):
-        body.append('<tr><th>Появилась</th><td>' + html.escape(entry['since']) + '</td></tr>')
-    body.append('<tr><th>Источник</th><td><a href="' + GITHUB + entry['doc'] + '">' +
+        body.append('<tr><th scope="row">Появилась</th><td>' + html.escape(entry['since']) + '</td></tr>')
+    body.append('<tr><th scope="row">Источник</th><td><a href="' + GITHUB + entry['doc'] + '">' +
                 html.escape(entry['doc']) + '</a></td></tr>')
     body.append('</table>')
-    body.append('<p><a href="/catalog.html">← весь каталог</a></p>')
+    body.append('<p><a href="catalog.html">← весь каталог</a></p>')
     body.append('</div>')
     return ''.join(body)
 
