@@ -55,7 +55,8 @@ while :; do
     continue
   fi
   if [ -n "$PATTERN" ] && ! printf '%s' "$VALUE" | grep -Eq -- "$PATTERN"; then
-    echo "не похоже на ожидаемое значение (длина ${#VALUE}) — ещё раз" >&2
+    echo "не похоже на ожидаемое значение (длина ${#VALUE}) — ещё раз"
+    echo "подсказка: токен Диска начинается с y0_ и обычно длиннее 60 символов; вставляйте Ctrl+Shift+V, а не Ctrl+V" >&2 >&2
     VALUE=""
     continue
   fi
