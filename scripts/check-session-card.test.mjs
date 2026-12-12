@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { checkCard } from './check-session-card.mjs'
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { checkCard, cardFiles } from './check-session-card.mjs'
+
+const SELF = new URL('./check-session-card.mjs', import.meta.url).pathname
 
 const ok = `---
 topic: t
@@ -83,4 +89,47 @@ test('checkCard: legacy с архивом проходит длинный тек
   assert.deepEqual(checkCard(withArchive), [])
   const without = ok.replace('guards: pending', 'guards: pending\nlegacy: true') + '\n' + long
   assert.ok(checkCard(without).some((e) => /Архив/.test(e)))
+})
+
+/** Временный «checkout»: копия скрипта и каталог карточек с заданными файлами. */
+function fakeRepo(files) {
+  const dir = mkdtempSync(join(tmpdir(), 'cards-'))
+  mkdirSync(join(dir, 'scripts'))
+  copyFileSync(SELF, join(dir, 'scripts', 'check-session-card.mjs'))
+  if (files) {
+    mkdirSync(join(dir, 'docs', 'sessions'), { recursive: true })
+    for (const name of files) writeFileSync(join(dir, 'docs', 'sessions', name), '')
+  }
+  return dir
+}
+
+test('cardFiles: карточка *-session-active.md не выпадает как active.md', () => {
+  assert.deepEqual(cardFiles(fakeRepo(['_template.md', 'active.md', 'x-session-active.md', '2026-12-12-ok.md', 'notes.txt'])), [
+    '2026-12-12-ok.md',
+    'x-session-active.md',
+  ])
+})
+
+test('cardFiles: каталога нет — null, только шаблон и active.md — пусто', () => {
+  assert.equal(cardFiles(fakeRepo(null)), null)
+  assert.deepEqual(cardFiles(fakeRepo(['_template.md', 'active.md'])), [])
+})
+
+test('CLI --all: нечего проверять — код 0, без падения на grep', () => {
+  const dir = fakeRepo(['_template.md', 'active.md'])
+  try {
+    const out = execFileSync(process.execPath, [join(dir, 'scripts', 'check-session-card.mjs'), '--all'], { encoding: 'utf8' })
+    assert.match(out, /нечего проверять/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('CLI --all: сломанный checkout (нет docs/sessions) — явная ошибка', () => {
+  const dir = fakeRepo(null)
+  try {
+    assert.throws(() => execFileSync(process.execPath, [join(dir, 'scripts', 'check-session-card.mjs'), '--all'], { stdio: 'pipe' }), /Command failed/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
