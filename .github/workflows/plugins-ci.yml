@@ -123,5 +123,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Гейт стражей (поле guards: в карточке сессии)
+      - name: Гейт стражей — поле guards в карточке сессии
         run: node scripts/gh-guards-check.mjs --branch "$GITHUB_HEAD_REF"
