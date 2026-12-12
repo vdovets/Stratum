@@ -2,7 +2,7 @@
   "chat": "-1003959616343",
   "thread": 5198,
   "planeUrl": "https://plane.offlinenet.io",
-  "workspaceSlug": "stratum",
-  "project": "Наши дела",
-  "note": "chat — группа Stratum (та же, что у docs/recon/notify.json). thread — id темы «Дела»: создать темой через Bot API (createForumTopic) и вписать сюда; без thread приёмник не отправляет ничего (чтобы не шуметь в общем чате) и пишет в лог «тема не выбрана». planeUrl и workspaceSlug нужны для ссылок на задачи. project — проект по умолчанию для дайджеста, когда в воркспейсе их несколько: argv `--project` главнее, затем PLANE_PROJECT, затем это поле."
+  "workspaceSlug": "workspace",
+  "project": "Сессии",
+  "note": "chat — группа Stratum (та же, что у docs/recon/notify.json). thread — id темы «Дела»: создать темой через Bot API (createForumTopic) и вписать сюда; без thread приёмник не отправляет ничего (чтобы не шуметь в общем чате) и пишет в лог «тема не выбрана». planeUrl и workspaceSlug нужны для ссылок на задачи; workspaceSlug читает и дайджест — поэтому после миграции 12.12 здесь `workspace`, а не удалённый `stratum`. project — проект по умолчанию для дайджеста, когда в воркспейсе их несколько: argv `--project` главнее, затем PLANE_PROJECT, затем это поле."
 }

@@ -45,13 +45,20 @@ if (argv.includes('--project') && !projectArg()) {
   process.exit(2);
 }
 
-/** Проект по умолчанию из notify.json (`project`) — чтобы расписание не падало на нескольких проектах. */
-function projectFromNotify() {
+/**
+ * Значения по умолчанию из notify.json: проект дайджеста и slug воркспейса.
+ * Нужны расписанию, у которого нет ни флагов, ни переменных окружения:
+ * slug живёт в репозитории, а не в секретном файле, и правится видимым диффом.
+ */
+export function notifyDefaults(file = NOTIFY_FILE) {
   try {
-    const notify = JSON.parse(readFileSync(NOTIFY_FILE, 'utf8'));
-    return String(notify.project || '');
+    const notify = JSON.parse(readFileSync(file, 'utf8'));
+    return {
+      project: String(notify.project || ''),
+      slug: String(notify.workspaceSlug || ''),
+    };
   } catch {
-    return '';
+    return { project: '', slug: '' };
   }
 }
 
@@ -175,8 +182,12 @@ async function findWaitingComments(config, projectId, openRows, options = {}) {
 }
 
 async function main() {
-  const config = planeConfig();
-  const wanted = projectArg() || process.env.PLANE_PROJECT || projectFromNotify();
+  const defaults = notifyDefaults();
+  // Slug воркспейса из notify.json главнее файла секретов: после миграции 12.12
+  // пространство `stratum` удалено, а файл секретов ещё может помнить старое имя.
+  const base = planeConfig();
+  const config = { ...base, slug: defaults.slug || base.slug };
+  const wanted = projectArg() || process.env.PLANE_PROJECT || defaults.project;
   const project = await resolveProject(config, wanted);
   const [issues, states] = await Promise.all([
     planeListAll(config, `/projects/${project.id}/issues/`),
