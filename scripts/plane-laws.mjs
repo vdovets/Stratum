@@ -12,7 +12,7 @@
  * правил в ней отражена, и после правки документов пересобирается.
  *
  * Использование:
- *   node scripts/plane-laws.mjs                    # все страницы, с разделителями
+ *   node scripts/plane-laws.mjs                    # страница «Законы» (одна)
  *   node scripts/plane-laws.mjs --project SES      # одна страница
  *   node scripts/plane-laws.mjs --out /tmp/laws    # WORKS.txt, SES.txt, …
  */
@@ -32,73 +32,36 @@ const opt = (name, def = '') => {
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : def;
 };
 
-/** Проекты Plane, в которых живёт страница «Законы». */
+/** Проект Plane, в котором живёт страница «Законы». Один: канон 12.12 — */
+/** пространство workspace и проект-список «Сессии»; задачи = сессии DSH. */
 const PROJECTS = [
-  {
-    id: 'WORKS',
-    space: 'workspace',
-    projectId: 'ac7e4132-cd94-4e8d-b18c-86674a738306',
-    name: 'workspace',
-    files: ['docs/spiral-stratum.md'],
-    links: [['Менять в git', `${GIT_BLOB}/docs/spiral-stratum.md`]],
-    body: [
-      'Правило: один факт — одно место; дублирование допустимо только как представление.',
-      'Кто чем владеет:',
-      '— заголовок, приоритет, срок, решение: владелец, в Plane;',
-      '— статус работы: сессия, через DSH;',
-      '— комментарии [шаг] и [итог]: сессия;',
-      '— правила, код и документы: репозиторий, через PR и ревью;',
-      '— журнал инцидентов: репозиторий, пишет Методист;',
-      '— отчёт сессии: репозиторий;',
-      '— ссылка на PR и CI: GitHub, затем в задачу Plane.',
-      'Соглашения:',
-      '— идемпотентность: external_source «spiral» и external_id;',
-      '— имя сессии: Plane:(SPIRAL-12);',
-      '— старт и финиш: scripts/spiral-task.mjs start/finish, --dry-run без записи;',
-      '— события: только через вебхук Plane и приёмник plane-hook;',
-      '— сверка раз в сутки: задача без сессии, сессия без задачи, разошедшийся статус;',
-      '— Plane недоступен: сессия работает, статус догоняется очередью.',
-    ],
-  },
   {
     id: 'SES',
     space: 'workspace',
     projectId: '31f67cdb-b140-4217-87e4-de29fa3bee28',
     name: 'Сессии',
-    files: ['docs/planedhs.md', 'docs/plane-sessions.md'],
+    files: ['AGENTS.md', 'docs/spiral/protocol.md', 'docs/planedhs.md', 'docs/plane-sessions.md', 'docs/plane-engine.md'],
     links: [
-      ['Менять в git', `${GIT_BLOB}/docs/planedhs.md`],
+      ['Менять в git', `${GIT_BLOB}/AGENTS.md`],
+      ['Протокол сессии', `${GIT_BLOB}/docs/spiral/protocol.md`],
+      ['Движок сессий', `${GIT_BLOB}/docs/planedhs.md`],
       ['Контракт сессии', `${GIT_BLOB}/docs/plane-sessions.md`],
     ],
     body: [
-      'Канон: пространство Plane — workspace; проект-список — «Сессии» (SES), пока в DSH нет папки второго уровня.',
+      'Git — источник правды, Plane — зеркало: правила, код и документы живут в репозитории; правка в Plane без git остаётся пометкой.',
+      'Рамка: сессия начинается с цели и плана; каждый блок кончается строкой «Простыми словами».',
       'Одна сессия = одна задача: в имени один номер (SES-12); второй номер — в описании и комментарии, не в имени.',
       'Имя сессии: «<Тема> · <код задачи> <короткое имя>»; имя ≤ 40 символов, вся строка ≤ 60.',
       'Тема — метка (Labels) в задаче Plane, не текст описания; DSH хранит тему префиксом в имени.',
       'Статусы: Входящие → Бэклог → В работе → Ждёт меня → Готово; старт сессии — «В работе», финиш — «Готово».',
       'Архив закрывает задачу с окном склейки 5 минут.',
+      'Три стража: Логик и Навигатор параллельно, Методист форком; отчёт кончается строкой «стражи: логик N, навигатор M, методист K».',
+      'Журнал: инциденты — docs/spiral/incidents/, уроки и плейбуки — docs/spiral/, прогоны — docs/reports/spiral/.',
       'Сверка: node scripts/plane-reconcile.mjs --dry-run — «задача без сессии», «сессия без задачи», пара WorkSpace.',
-      'Границы: git — источник правды; Plane — зеркало; правка в Plane без git остаётся пометкой.',
-    ],
-  },
-  {
-    id: 'CRYPT',
-    space: 'crypto-project',
-    projectId: 'c2a17b49-a3c1-4a07-9a77-321f722c3451',
-    name: 'Crypto project',
-    files: ['projects/crypto/docs/README.md'],
-    links: [
-      ['Менять в git', `${GIT_BLOB}/projects/crypto/docs/README.md`],
-      ['Дорожная карта', `${GIT_BLOB}/projects/crypto/docs/roadmap.md`],
-    ],
-    body: [
-      'Что это: сбор рыночных данных по BTC — минутные свечи, деривативы, ончейн и текст; дашборд. Не торговый робот: решение принимает владелец.',
-      'Документы по порядку: review-gemini, research, roadmap, architecture, crypto-map, product-plan — projects/crypto/docs/README.md.',
-      'Границы: git — источник правды, Plane — зеркало; каждая фаза — отдельная сессия и отдельное «да».',
+      'Границы: удаление, прод, DNS, сертификаты и платные ресурсы — только с «да» владельца.',
     ],
   },
 ];
-
 /** Последний коммит файла: `{ sha, date }`. Нет файла — ошибка, а не молчание. */
 function lastCommit(file) {
   const out = execFileSync('git', ['-C', ROOT, 'log', '-1', '--format=%h|%ad|%ct', '--date=short', '--', file], {
