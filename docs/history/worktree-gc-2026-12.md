@@ -43,3 +43,6 @@
 | 2026-12-11 | `/workspace/.worktrees/spiral-task-1` | `feat/spiral-task-1` | удалено | PR #394 merged (`spiral-task.mjs`) |
 | 2026-12-11 | `/workspace/.worktrees/deploy-1-16` | `docs/deploy-1-16` | удалено | PR #404 merged (запись выкладки 1.16.0) |
 | 2026-12-12 | `/workspace/.worktrees/plane-reconcile-1` | `feat/plane-reconcile-1` | удалено | PR #411 merged `2b735c6` (индикатор сверки Plane ↔ DSH, приём приглашений, карточки S-0040…S-0044) |
+| 2026-12-12 | `/workspace/.worktrees/plane-dec-1` | `docs/plane-decisions-1` | удалено | PR #422 merged (решение: канон Plane workspace, находка по плагину папок) |
+| 2026-12-12 | `/workspace/.worktrees/plugins-doc-1` | `docs/plugins-manage-session-1` | удалено | PR #423 merged (аудит и установка `dsh-manage-session` 2.1.4) |
+| 2026-12-12 | `/workspace/.worktrees/themes-doc-1` | `docs/plane-themes-1` | удалено | PR #424 merged (§3.7 темы/имена, миграция 16 задач, `plane-migrate.mjs`) |
