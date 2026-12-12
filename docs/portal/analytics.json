@@ -1,0 +1,224 @@
+{
+  "generatedAt": "2026-12-12T15:39:37Z",
+  "spiral": {
+    "weeks": [
+      {
+        "week": "2026-12-07",
+        "total": 58,
+        "tooling": 12,
+        "process": 32,
+        "safety": 2,
+        "doc": 6,
+        "economy": 1,
+        "logic": 1,
+        "security": 2,
+        "docs": 2
+      }
+    ],
+    "classes": [
+      "doc",
+      "docs",
+      "economy",
+      "logic",
+      "process",
+      "safety",
+      "security",
+      "tooling"
+    ],
+    "total": 58,
+    "repeats": 22,
+    "severities": {
+      "P2": 44,
+      "P3": 13,
+      "P1": 1
+    }
+  },
+  "debts": {
+    "open": {
+      "P1": 5,
+      "P2": 37,
+      "P3": 79
+    },
+    "done": {
+      "P1": 0,
+      "P2": 15,
+      "P3": 13
+    },
+    "total": 149
+  },
+  "traffic": {
+    "days": [
+      {
+        "date": "08/Dec",
+        "visits": 2,
+        "views": 13
+      },
+      {
+        "date": "09/Dec",
+        "visits": 2,
+        "views": 113
+      },
+      {
+        "date": "10/Dec",
+        "visits": 2,
+        "views": 111
+      },
+      {
+        "date": "11/Dec",
+        "visits": 1,
+        "views": 21
+      },
+      {
+        "date": "12/Dec",
+        "visits": 2,
+        "views": 26
+      }
+    ],
+    "top": [
+      {
+        "path": "/",
+        "views": 104
+      },
+      {
+        "path": "/tags.html",
+        "views": 14
+      },
+      {
+        "path": "/sessions.html",
+        "views": 6
+      },
+      {
+        "path": "/portal-loop.html",
+        "views": 6
+      },
+      {
+        "path": "/index.html",
+        "views": 6
+      },
+      {
+        "path": "/backlog.html",
+        "views": 5
+      },
+      {
+        "path": "/sitemap.html",
+        "views": 5
+      },
+      {
+        "path": "/plugins.html",
+        "views": 5
+      },
+      {
+        "path": "/polygon.html",
+        "views": 5
+      },
+      {
+        "path": "/control.html",
+        "views": 4
+      }
+    ]
+  },
+  "uptime": {
+    "ok": 2,
+    "fail": 1,
+    "unknown": 0,
+    "items": [
+      {
+        "name": "btc-db-dump.timer",
+        "status": "ok",
+        "lastRun": "2026-12-11T02:10:22Z"
+      },
+      {
+        "name": "geoip-update.timer",
+        "status": "ok",
+        "lastRun": null
+      },
+      {
+        "name": "stratum-backup.timer",
+        "status": "fail",
+        "lastRun": "2026-12-11T02:30:10Z"
+      }
+    ]
+  },
+  "code": {
+    "months": [
+      {
+        "month": "2026-11",
+        "dirs": {
+          "docs": 7809,
+          "infra": 3921,
+          "journal": 1418,
+          "projects": 12985,
+          "(корень)": 176,
+          "scripts": 350,
+          "ops": 96
+        }
+      },
+      {
+        "month": "2026-12",
+        "dirs": {
+          "docs": 55678,
+          "scripts": 19896,
+          "journal": 12446,
+          "projects": 25886,
+          ".github": 547,
+          "infra": 20393,
+          ".agents": 664,
+          "(корень)": 422,
+          "ops": 21
+        }
+      }
+    ]
+  },
+  "recon": {
+    "ok": 608,
+    "mismatch": 1,
+    "missing": 1,
+    "unknown": 10,
+    "total": 620
+  },
+  "prs": {
+    "days": [
+      {
+        "date": "2026-12-11",
+        "opened": 20,
+        "merged": 20
+      },
+      {
+        "date": "2026-12-12",
+        "opened": 80,
+        "merged": 75
+      }
+    ],
+    "medianHours": 0,
+    "sample": 100
+  },
+  "ci": {
+    "workflows": [
+      {
+        "name": "plugins",
+        "total": 25,
+        "failed": 6,
+        "rate": 24
+      },
+      {
+        "name": "portal",
+        "total": 25,
+        "failed": 2,
+        "rate": 8
+      },
+      {
+        "name": "tgbridge",
+        "total": 25,
+        "failed": 0,
+        "rate": 0
+      },
+      {
+        "name": "recon",
+        "total": 25,
+        "failed": 0,
+        "rate": 0
+      }
+    ],
+    "sample": 100
+  }
+}

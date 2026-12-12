@@ -23,6 +23,7 @@ import plugins_page
 import commands_page
 import knowledge_page
 import catalog_page
+import analytics_page
 import tags_page
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -62,7 +63,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.21.0'
+VERSION = '1.22.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -182,6 +183,7 @@ PAGES = [
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
     ('crypto.html', 'крипто', 'Проект', 'docs/portal/crypto.md', '2026-12-06'),
     ('journal.html', 'журнал', 'Проект', 'docs/portal/journal.md', '2026-12-06'),
+    ('analytics.html', 'аналитика', 'Аналитика', 'docs/portal/analytics.json', '2026-12-12'),
 ]
 
 CSS = """
@@ -1600,6 +1602,11 @@ def main():
             open(os.path.join(OUT, name), 'w', encoding='utf-8').write(html_text)
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('catalog: сборка не удалась —', exc)
+    try:
+        for name, html_text in analytics_page.pages(shell):
+            open(os.path.join(OUT, name), 'w', encoding='utf-8').write(html_text)
+    except Exception as exc:  # страницы аналитики не должны ронять сборку
+        print('analytics: сборка не удалась —', exc)
     map_html = map_page.page(cmds, shell)
     open(os.path.join(OUT, 'map.html'), 'w', encoding='utf-8').write(map_html)
     server_html = checks_page.server_page(shell)
@@ -1659,7 +1666,7 @@ def main():
         raise SystemExit('нет страниц из PAGES: ' + ', '.join(missing))
     # Обратная проверка: собранная страница без строки в PAGES не попадёт ни в меню,
     # ни в карту портала. Это дефект сборки, а не косметика.
-    generated = set(catalog_page.page_names())
+    generated = set(catalog_page.page_names()) | set(analytics_page.page_names())
     stray = sorted(set(f for f in os.listdir(OUT) if f.endswith('.html'))
                    - {p[0] for p in PAGES} - {VERSIONS_PAGE} - generated)
     if stray:
