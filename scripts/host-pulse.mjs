@@ -143,7 +143,7 @@ export function problems(d) {
 export function formatReport(d, date = new Date()) {
   const day = date.toISOString().slice(0, 10);
   const bad = problems(d);
-  const disk = d.ops?.diskPercent != null ? `${d.ops.diskUsed}/${d.ops.diskTotal} ГБ (${d.ops.diskPercent}%)` : 'нет данных';
+  const disk = d.ops?.diskPercent != null ? `${d.ops.diskUsed} из ${d.ops.diskTotal} (${d.ops.diskPercent}%)` : 'нет данных';
   if (bad.length === 0) {
     return `✅ Хост в норме · ${day} · диск ${d.ops?.diskPercent ?? '—'}% · контейнеры ${d.docker.running}/${d.docker.containers} · Kuma ${d.kuma.total - d.kuma.red.length}/${d.kuma.total}`;
   }
