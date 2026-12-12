@@ -9,7 +9,7 @@ import os
 import md
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(ROOT)
+REPO = os.path.dirname(os.path.dirname(ROOT))  # portal/ → docs/ → корень репозитория
 SOURCE = os.path.join(REPO, 'docs', 'knowledge-map.md')
 LEAD = ('<p class="lead">Одна строка на документ: о чём он, ключевые слова и разделы. '
         'Ищется командой <code>node scripts/knowledge-map.mjs --query "вопрос"</code>.</p>')
