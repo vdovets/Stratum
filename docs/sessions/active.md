@@ -29,6 +29,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Все карточки сессий приведены к скелету | `docs/cards-skeleton-33` | `.worktrees/cards-skeleton-33` | — | в работе | 2026-12-12 |
 | Выжимка истории, приёмка до кода, карта в preflight | `feat/recall-and-gates-1` | `.worktrees/recall-and-gates-1` | #494 | в работе | 2026-12-12 |
 | Долги сессии аналитики и расписание обновления снимка | `docs/session-debts-31` | `.worktrees/session-debts-31` | — | в работе | 2026-12-12 |
+| Долги сессий и аналитика 2 — пять проверок и карта портала | `fix/cards-publish-1 + fix/ci-cards-list-1 + fix/cards-worktree-field-1 + fix/ci-main-base-step-1 + fix/analytics-fresh-1 + docs/portal-map-knowledge-1` | `.worktrees/{cards-publish-1,ci-cards-list-1,cards-worktree-1,ci-main-step-1,analytics-fresh-1,portal-map-km-1}` | — | в работе | 2026-12-12 |
 | Журнал выкладки портала и правило «хвастаться» | `docs/history-catalog-21` | `не зафиксировано` | — | в работе | 2026-12-12 |
 | Закрытие долгов аналитики: реестр, карта, пагинация, свежесть | `docs/close-debts-32` | `.worktrees/close-debts-32` | — | в работе | 2026-12-12 |
 | Каталог плагинов, скиллов и промтов на портале | `docs/catalog-20` | `не зафиксировано` | — | в работе | 2026-12-12 |
