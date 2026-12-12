@@ -5,7 +5,7 @@ worktree: .worktrees/analytics-30
 pr: —
 status: в работе
 date: 2026-12-12
-guards: pending
+guards: логик 1, навигатор 2, методист 1
 ---
 # Сессия 2026-12-12 — восемь страниц аналитики
 ## Цель и контракт
@@ -30,7 +30,7 @@ guards: pending
 ## Сомнения
 - Страница PR читает последние 100 PR: на больших числах медиана будет по срезу, не по всей истории.
 ## Публикация
-нет
+8e0ad7d
 ## Дифф
 - `scripts/analytics.mjs`, `docs/portal/analytics.json`, `docs/portal/analytics_page.py`,
   `docs/portal/build.py`, `docs/portal/test_portal.py`, `docs/portal/CHANGELOG.md`,
