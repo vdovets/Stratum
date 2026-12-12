@@ -1,9 +1,9 @@
 ---
 topic: Мост: служебная тема не превращается в сессию
-branch: fix/service-topics-1
+branch: fix/service-topics-1 → docs/deploy-log-1-23-2
 worktree: .worktrees/service-topics-1
-pr: '#512'
-status: ждёт ревью
+pr: "#512 (влито), журнал деплоя — #513"
+status: влито, выложено 1.23.2
 date: 2026-12-12
 guards: логик 4, навигатор 5, методист 5
 ---
