@@ -126,6 +126,13 @@
     },
     {
       "kind": "skill",
+      "slug": "knowledge-map",
+      "title": "Скилл knowledge-map — карта знаний",
+      "summary": "Сначала карта, потом чтение: поиск по 206 документам и строка для каждого нового.",
+      "doc": "docs/knowledge-map.md"
+    },
+    {
+      "kind": "skill",
       "slug": "deploy-check",
       "title": "Скилл deploy-check — чек-лист деплоя",
       "summary": "Бэкап, стенд, «да» владельца, журнал, проверка после.",

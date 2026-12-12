@@ -72,6 +72,14 @@ node scripts/knowledge-map.mjs --query "куда идут бэкапы restic"
 node --test scripts/knowledge-map.test.mjs  # 8 тестов
 ```
 
+## Дальше
+
+- Скилл `.agents/skills/knowledge-map/SKILL.md` — правило «сначала карта, потом чтение»
+  для каждой сессии этого рабочего пространства; запись в каталоге портала
+  (`docs/portal/catalog.json`) даёт ссылку на карту со страницы каталога.
+- Перенос скилла в профиль DSH (глобально, а не только в папку) — вне песочницы,
+  только с участием владельца; долг в [backlog.md](../backlog.md) §«Память проекта».
+
 ## Откат
 
 Удалить `docs/knowledge-map.md`, `scripts/knowledge-map.mjs`,
