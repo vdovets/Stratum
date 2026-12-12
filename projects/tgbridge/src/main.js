@@ -9,7 +9,7 @@
  * Поток запуска: config → store → telegram → фоновые циклы → поллер.
  * Остановка: контейнер получает SIGTERM, state уже сохранён после каждой пачки апдейтов.
  */
-const { TOKEN, ALLOWED, ALLOWED_USERS, MAX_PARALLEL, TRANSPORT } = require('./config');
+const { TOKEN, ALLOWED, ALLOWED_USERS, MAX_PARALLEL, TRANSPORT, TOPIC_ALIASES } = require('./config');
 const { state, save } = require('./store');
 const { send } = require('./lib/telegram');
 const { startReminderLoop } = require('./features/reminders');
@@ -66,6 +66,16 @@ const NO_START = process.env.BRIDGE_NO_START === '1';
 // Миграция state.threads → state.bindings до первого чтения привязок.
 const moved = bindingModel.migrate();
 if (moved) console.log('bindings: миграция со старых threads, записей:', moved);
+
+// Алиас адресата, указывающий на поток живой темы, отнял бы у неё ход: такие
+// сообщения считаются служебными (1.23.2). Ошибка в конфиге должна быть видна сразу.
+for (const [name, target] of TOPIC_ALIASES || []) {
+  const rec = bindingModel.get(target.chatId, target.threadId);
+  if (rec && rec.sessionId) {
+    console.warn(`TOPIC_ALIASES: «${name}» указывает на поток ${target.threadId}, привязанный к сессии`
+      + ` «${rec.title || rec.sessionId}» — сообщения в нём будут считаться служебными`);
+  }
+}
 
 // Чаты из GROUPS допускаются до старта поллера (один разбор — в groups.js).
 const groupChats = groups.applyGroupsToAllowed();

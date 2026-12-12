@@ -1,7 +1,8 @@
 /**
  * @file src/lib/topics.js
  * @role Защита служебных тем («Алерты», «Кросс-тест отчёт») от переименования, привязки и закрытия.
- * @exports PROTECTED_NAMES, isProtectedTopicName, isProtectedRecord
+ * @exports PROTECTED_NAMES, SERVICE_TOPIC_HINT, SERVICE_TOPIC_BIND_HINT,
+ *          isProtectedTopicName, isProtectedRecord, isProtectedThread
  * @invariants Служебная тема — это точное имя (с меткой области или без). Вхождение
  *             слова «кросс» в название темы сессии её не защищает.
  */
@@ -10,11 +11,14 @@ const PROTECTED_NAMES = ['алерты', 'кросс-тест', 'кросс-те
 /**
  * Потоки, занятые алиасом адресата (TOPIC_ALIASES): тема-адресат — служебная,
  * её имя задаёт человек, бот её не переименовывает.
+ * В конфиге `TOPIC_ALIASES` — `Map`, в тестах бывает и обычный объект:
+ * `Object.values(Map)` всегда пуст, из-за этого защита по алиасу молча не работала (12.12).
  */
 function aliasThreads(chatId, aliases) {
   const set = new Set();
-  const map = aliases && typeof aliases === 'object' ? aliases : {};
-  for (const value of Object.values(map)) {
+  const values = aliases instanceof Map ? [...aliases.values()]
+    : aliases && typeof aliases === 'object' ? Object.values(aliases) : [];
+  for (const value of values) {
     if (!value) continue;
     const cid = String(value.chatId == null ? '' : value.chatId);
     const tid = Number(value.threadId == null ? 0 : value.threadId);
@@ -72,4 +76,36 @@ function isProtectedRecord(rec, aliases) {
   return aliasThreads(rec.chatId, aliases).has(Number(rec.threadId));
 }
 
-module.exports = { aliasThreads, freeName, PROTECTED_NAMES, isProtectedTopicName, isProtectedRecord };
+/** Ответ на задачу в служебной теме: сессию здесь не заводим. */
+const SERVICE_TOPIC_HINT = 'Это служебная тема: здесь уведомления, а не задачи. '
+  + 'Сессию в ней не завожу. Для работы создайте обычную тему — /new.';
+
+/** Отказ привязке: служебная тема не становится темой сессии. */
+const SERVICE_TOPIC_BIND_HINT = 'Это служебная тема: здесь уведомления, к сессии её не привязываю. '
+  + 'Создайте обычную тему — /new.';
+
+/**
+ * Поток служебной темы — по id, когда записи привязки ещё нет и имя неизвестно:
+ * адресат «Входящие» задан в `TOPIC_ALIASES`, имя ему дал человек.
+ */
+function isProtectedThread(chatId, threadId, aliases) {
+  if (!threadId) return false;
+  return aliasThreads(chatId, aliases).has(Number(threadId));
+}
+
+/**
+ * Служебная тема целиком — по имени в записи или по потоку-адресату. Одна проверка
+ * на все входы (задача, привязка, переименование), чтобы копии условий не расходились:
+ * 12.12 копия в `/title` отстала от остальных и пускала правку в поток-адресат.
+ */
+function isServiceTopic(record, chatId, threadId, aliases) {
+  if (isProtectedRecord(record, aliases)) return true;
+  const cid = chatId != null ? chatId : record && record.chatId;
+  const tid = threadId != null ? threadId : record && record.threadId;
+  return isProtectedThread(cid, tid, aliases);
+}
+
+module.exports = {
+  aliasThreads, freeName, PROTECTED_NAMES, SERVICE_TOPIC_HINT, SERVICE_TOPIC_BIND_HINT,
+  isProtectedTopicName, isProtectedRecord, isProtectedThread, isServiceTopic,
+};

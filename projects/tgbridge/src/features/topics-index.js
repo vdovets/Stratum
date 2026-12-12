@@ -12,9 +12,9 @@
  *             и не удаляет тему — каталог ничего не ломает.
  */
 'use strict';
-const { isProtectedRecord } = require('../lib/topics');
+const { isServiceTopic } = require('../lib/topics');
 const { areaLabel } = require('../lib/areas');
-const { WORKDIR } = require('../config');
+const { WORKDIR, TOPIC_ALIASES } = require('../config');
 const { GROUPS, MAIN_LABEL, groupsLine, groupCount } = require('./groups');
 
 const SECTION_ORDER = Object.freeze(['active', 'archive', 'service']);
@@ -26,7 +26,7 @@ const NO_AREA = 'без области';
 function isService(rec) {
   if (!rec) return false;
   if (Number(rec.threadId) === 0) return true;
-  return isProtectedRecord(rec);
+  return isServiceTopic(rec, null, null, TOPIC_ALIASES);
 }
 
 /**

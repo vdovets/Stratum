@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-12T15:23:32.064Z",
+  "generatedAt": "2026-12-12T16:14:26.997Z",
   "base": "origin/main",
-  "branch": "fix/topic-guard-1",
+  "branch": "fix/service-topics-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.23.1",
+      "base": "1.23.2",
       "next": "1.24.0",
       "near": []
     }
@@ -20,6 +20,11 @@
         "max": 213,
         "owner": "ветка `chore/dsh-cookie-rotation-1`",
         "ref": "chore/dsh-cookie-rotation-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `docs/cards-skeleton-33`",
+        "ref": "docs/cards-skeleton-33"
       },
       {
         "max": 213,
@@ -40,11 +45,6 @@
         "max": 213,
         "owner": "ветка `docs/local-ai-laptop-1`",
         "ref": "docs/local-ai-laptop-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/plane-close-1`",
-        "ref": "docs/plane-close-1"
       }
     ]
   }
