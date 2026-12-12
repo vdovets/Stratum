@@ -111,29 +111,35 @@ if [ "$PORTAL_ONLY" = 0 ]; then
 fi
 
 if [ "$NO_PORTAL" = 0 ]; then
-  echo "== страница кода на портале"
-  # build.py живёт на хосте (в контейнере агента нет python); дерево то же —
-  # /workspace в контейнере смонтирован как /srv/stratum/volume.
-  # Новые файлы агент создаёт с umask 077, и хостовый python их не читает —
-  # это уже роняло сборку портала на 1.3.0 и снова на 1.4.0.
-  chmod -R a+rX "$SRC" "$ROOT/docs" 2>/dev/null || true
-  # Путь на хосте: /workspace в контейнере смонтирован как /srv/stratum/volume.
-  HOST_ROOT="${ROOT/#\/workspace//srv/stratum/volume}"
-  # Коммит берём из дерева, из которого деплоим: worktree на хосте git не видит
-  # (его .git указывает в контейнер), и в подвале стояло «—».
-  PORTAL_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '')"
-  if ssh_run "cd '$HOST_ROOT' && rm -rf /tmp/portal-out && PORTAL_COMMIT='$PORTAL_COMMIT' PORTAL_OUT=/tmp/portal-out python3 docs/portal/build.py && \
-      sudo cp -a /opt/stacks/portal/html '/opt/stacks/portal/html.bak-$STAMP' && \
-      sudo install -m 644 /tmp/portal-out/*.html /tmp/portal-out/style.css /opt/stacks/portal/html/ && \
-      sudo mkdir -p /opt/stacks/portal/html/icons && \
-      sudo install -m 644 /tmp/portal-out/icons/* /opt/stacks/portal/html/icons/ && \
+  echo "== страница кода на портале (сборка из origin/main)"
+  # build.py живёт на хосте (в контейнере агента нет python), поэтому дерево
+  # origin/main уезжает туда целиком: сборка не читает рабочее дерево и не тащит
+  # незакоммиченный снимок чужой сессии (случай 13.12).
+  mapfile -t PINFO < <(bash "$ROOT/scripts/build-from-main.sh" "$ROOT")
+  PBUILD="${PINFO[0]}"
+  PCOMMIT="${PINFO[1]}"
+  PSHORT="$(git -C "$ROOT" rev-parse --short "$PCOMMIT")"
+  PORTAL_VERSION="$(sed -n "s/^VERSION = '\([^']*\)'.*/\1/p" "$PBUILD/docs/portal/build.py" | head -1)"
+  PORTAL_BACKUP="/opt/stacks/portal/html.bak-$STAMP"
+  HBUILD="/tmp/build-$STAMP"
+  HOUT="/tmp/portal-out-$STAMP"
+  tar -C "$PBUILD" -czf - . | ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
+      "sudo rm -rf '$HBUILD' '$HOUT' && sudo mkdir -p '$HBUILD' && sudo tar -xzf - -C '$HBUILD' && sudo chown -R agent:agent '$HBUILD'"
+  if ssh_run "cd '$HBUILD' && PORTAL_COMMIT='$PSHORT' PORTAL_OUT='$HOUT' python3 docs/portal/build.py && \
+      chmod -R a+rX '$HOUT' && \
+      sudo rm -rf '$PORTAL_BACKUP' && sudo cp -a /opt/stacks/portal/html '$PORTAL_BACKUP' && \
+      ( command -v rsync >/dev/null 2>&1 && sudo rsync -a --delete '$HOUT/' /opt/stacks/portal/html/ || \
+        ( sudo find /opt/stacks/portal/html -mindepth 1 -delete && sudo cp -a '$HOUT/.' /opt/stacks/portal/html/ ) ) && \
       ls -dt /opt/stacks/portal/html.bak-* | tail -n +4 | xargs -r sudo rm -rf && \
-      echo -n '   страниц: ' && ls /opt/stacks/portal/html/*.html | wc -l && \
-      rm -rf /tmp/portal-out"; then
-      echo "   портал обновлён"
+      echo -n '   файлов: ' && sudo find /opt/stacks/portal/html -type f | wc -l && \
+      rm -rf '$HBUILD' '$HOUT'"; then
+    echo "   портал обновлён"
+    PORTAL_FILES="$(ssh_run "sudo find /opt/stacks/portal/html -type f | wc -l" | tr -d ' ')"
   else
-      echo "   ВНИМАНИЕ: портал не обновлён (бот задеплоен), повторите: scripts/deploy-tgbridge.sh --no-restart" >&2
+    echo "   ВНИМАНИЕ: портал не обновлён (бот задеплоен), повторите: scripts/deploy-tgbridge.sh --no-restart" >&2
+    PORTAL_FILES=0
   fi
+  rm -rf "$PBUILD"
 fi
 
 # Запись в журнал деплоя: версия, коммит, бэкап, время и /health известны скрипту,
@@ -156,4 +162,21 @@ if [ "$PORTAL_ONLY" = 0 ] && [ -f "$LOG" ]; then
   else
     echo "ВНИМАНИЕ: не удалось дописать журнал деплоя — допишите запись вручную." >&2
   fi
+fi
+
+# JSONL-реестр выкладок (вне git, /opt/stacks/journal): одна строка на компонент.
+# Старый markdown-журнал выше остаётся документом для людей; он не источник данных.
+J_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')"
+if [ "$PORTAL_ONLY" = 0 ]; then
+  BOT_VERSION="$(node -e "process.stdout.write(require('$SRC/package.json').version)" 2>/dev/null || echo '?')"
+  BOT_FILES="$(ssh_run "sudo find '$DST/src' -name '*.js' | wc -l" 2>/dev/null | tr -d ' ')"
+  bash "$ROOT/scripts/deploy-journal.sh" tgbridge "$J_COMMIT" "$BOT_VERSION" \
+    "${BOT_FILES:-0}" "$DST.bak-$STAMP" ok \
+    || echo "ВНИМАНИЕ: реестр выкладок не записан" >&2
+fi
+if [ "$PORTAL_ONLY" = 1 ]; then
+  bash "$ROOT/scripts/deploy-journal.sh" portal "${PSHORT:-$J_COMMIT}" "${PORTAL_VERSION:-?}" \
+    "${PORTAL_FILES:-0}" "${PORTAL_BACKUP:-}" \
+    "$([ "${PORTAL_FILES:-0}" -gt 0 ] && echo ok || echo failed)" \
+    || echo "ВНИМАНИЕ: реестр выкладок не записан" >&2
 fi

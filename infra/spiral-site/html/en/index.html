@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spiral Stratum — a loop that learns</title>
-<meta name="description" content="Spiral Stratum is a system where the agent plans, checks itself with three guardians and learns every session.">
+<title>Spiral Stratum — one contour: sessions, tasks, memory</title>
+<meta name="description" content="Spiral Stratum is a working system where the agent runs in sessions, tasks live in one planner, and memory holds rules, history and decisions.">
 <meta property="og:title" content="Spiral Stratum">
-<meta property="og:description" content="A loop that learns every session: frame, three guardians, journal, weekly Loop.">
+<meta property="og:description" content="One contour: agent sessions, Plane with the Sessions project, git, three guards and memory.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="ru" href="https://spiral.stratum.is/">
@@ -22,6 +22,7 @@
     --accent: #7aa2ff;
     --accent-2: #9b8cff;
     --good: #6ee7b7;
+    --warn: #f0c674;
     --max: 1060px;
   }
   * { box-sizing: border-box; }
@@ -51,7 +52,7 @@
   .hero { padding: 64px 0 40px; }
   .kicker { color: var(--good); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
   h1 { font-size: clamp(30px, 5.2vw, 52px); line-height: 1.1; margin: 14px 0 16px; letter-spacing: -.02em; }
-  .lead { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); max-width: 720px; }
+  .lead { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); max-width: 760px; }
   .buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--line); color: var(--text); font-weight: 600; font-size: 14px; }
   .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #081024; }
@@ -61,16 +62,18 @@
   .sub { color: var(--muted); margin: 0 0 22px; max-width: 760px; }
   .grid { display: grid; gap: 14px; }
   .grid.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
   .card { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
   .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
   .card .tag { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--good); margin-bottom: 10px; }
+  .card.plan .tag { color: var(--warn); }
   .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
   .role { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: rgba(18,26,47,.6); }
   .role b { display: block; font-size: 14px; }
   .role span { color: var(--muted); font-size: 13px; }
   .figure { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; overflow: auto; }
-  .figure img { display: block; width: 100%; min-width: 560px; height: auto; }
+  .figure img { display: block; width: 100%; min-width: 640px; height: auto; }
   .steps { counter-reset: step; display: grid; gap: 12px; }
   .step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
   .step::before { counter-increment: step; content: counter(step); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(122,162,255,.15); color: var(--accent); font-weight: 700; font-size: 13px; }
@@ -80,6 +83,7 @@
   .link-card { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: rgba(18,26,47,.7); }
   .link-card b { display: block; margin-bottom: 4px; }
   .link-card span { color: var(--muted); font-size: 13.5px; }
+  .note { border-left: 3px solid var(--warn); padding: 4px 0 4px 14px; color: var(--muted); margin: 18px 0 0; font-size: 14.5px; }
   footer { margin-top: 40px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   @media (max-width: 640px) { .hero { padding-top: 40px; } .nav-links { display: none; } footer { flex-direction: column; } }
 </style>
@@ -89,10 +93,12 @@
   <header>
     <div class="nav">
       <div class="brand"><img src="../logo.svg" alt="" width="34" height="34"> Spiral Stratum</div>
-      <nav class="nav-links" aria-label="Основное">
-        <a href="#how">How it works</a>
-        <a href="#guardians">Guardians</a>
-        <a href="#links">Links</a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#contour">Contour</a>
+        <a href="#session">Session</a>
+        <a href="#memory">Memory</a>
+        <a href="#plan">Plan</a>
+        <a href="history.html">History</a>
         <a class="lang" href="../" hreflang="ru" lang="ru">RU</a>
       </nav>
     </div>
@@ -102,11 +108,12 @@
     <section class="hero">
       <div class="hero-grid">
         <div>
-          <div class="kicker">a loop that learns</div>
-          <h1>An agent that plans,<br>checks itself and learns</h1>
-          <p class="lead">Spiral Stratum is a working system around the agent: a goal-and-plan frame, three guardians at the end of every session, an incident journal and a weekly Loop. Not a "smart chat" — a loop that gets sharper session after session.</p>
+          <div class="kicker">a contour that learns</div>
+          <h1>The agent works in sessions.<br>Tasks, code and memory in one contour</h1>
+          <p class="lead">Spiral Stratum is a working system around the agent: one session is one task, rules and decisions live in git, memory lives in documents and history, and every session is closed by three guards. It is not a "smart chat" — it is a contour that gets more precise session after session.</p>
           <div class="buttons">
-            <a class="btn primary" href="#how">How it works</a>
+            <a class="btn primary" href="#contour">How it works</a>
+            <a class="btn" href="history.html">Version history</a>
             <a class="btn" href="https://github.com/vdovets/spiral_stratum">GitHub</a>
           </div>
         </div>
@@ -114,60 +121,68 @@
       </div>
     </section>
 
-    <section id="roles">
-      <h2>Five roles, one loop</h2>
-      <p class="sub">Each part has its job; together they give what a chat cannot: visibility, verification and memory.</p>
-      <div class="roles">
-        <div class="role"><b>Plane — control panel</b><span>tasks, states, decisions and the map</span></div>
-        <div class="role"><b>Git — DNA</b><span>rules, code, docs, history</span></div>
-        <div class="role"><b>DSH — hands</b><span>sessions, tools, actions</span></div>
-        <div class="role"><b>Spiral — immunity</b><span>guardians, incidents, lessons</span></div>
-        <div class="role"><b>Portal — window</b><span>what was done and how to see it</span></div>
-      </div>
-    </section>
-
-    <section id="guardians">
-      <h2>Three guardians of the session</h2>
-      <p class="sub">At the end of every session three reviews look at facts, not promises.</p>
-      <div class="grid three">
-        <article class="card"><div class="tag">logic</div><h3>Logician</h3><p>Compares the session card with what was actually done: goal, diff, checks, contradictions.</p></article>
-        <article class="card"><div class="tag">direction</div><h3>Navigator</h3><p>Checks whether the work leads to what the owner asked, and what the report is missing.</p></article>
-        <article class="card"><div class="tag">process</div><h3>Methodologist</h3><p>Judges order and cost: extra steps, repeated mistakes, which lesson goes into the journal.</p></article>
-      </div>
-    </section>
-
-    <section id="how">
-      <h2>How a session runs</h2>
-      <p class="sub">Four steps that repeat every time — that is why the system learns.</p>
-      <div class="steps">
-        <div class="step"><div><b>Frame</b><span>A one-line goal and a plan of checkable steps — before the first edit.</span></div></div>
-        <div class="step"><div><b>Work</b><span>The agent acts in UIs and code, ending every block with a plain-language line.</span></div></div>
-        <div class="step"><div><b>Guardians</b><span>Three reviews find mistakes and repeats; P1 is fixed immediately.</span></div></div>
-        <div class="step"><div><b>Loop</b><span>Weekly: diagnosis, at most three changes, an effect test and memory — rules, skills, playbooks.</span></div></div>
-      </div>
-    </section>
-
     <section id="contour">
-      <h2>The whole loop</h2>
-      <p class="sub">Owner, control panel, hands, DNA, immunity and window — one diagram.</p>
-      <div class="figure"><img src="../spiral-en.svg" alt="Spiral Stratum loop: owner, Plane, DSH, git, Spiral and portal"></div>
+      <h2>One contour</h2>
+      <p class="sub">Six parts, each with its own job. Together they give what a chat does not: visibility, verification and memory.</p>
+      <div class="roles">
+        <div class="role"><b>Owner</b><span>task, priority and "yes" for anything irreversible</span></div>
+        <div class="role"><b>Portal</b><span>the showcase: what works and what is planned</span></div>
+        <div class="role"><b>Plane</b><span>one workspace, project "Sessions", one task per session</span></div>
+        <div class="role"><b>DSH</b><span>hands: sessions, tools, sandbox</span></div>
+        <div class="role"><b>Git</b><span>code, documents, rules, history</span></div>
+        <div class="role"><b>Spiral</b><span>guards, journal, weekly loop</span></div>
+      </div>
+      <div class="figure" style="margin-top:16px"><img src="spiral-en.svg" alt="Spiral Stratum contour: owner, portal, Plane, DSH, engine, git, Spiral, memory and the plan"></div>
+      <p class="note">Dotted means it does not work yet. We never present a plan as working: every item below says which stage it is at.</p>
+    </section>
+
+    <section id="session">
+      <h2>How a session runs</h2>
+      <p class="sub">One session is one task. The same rule applies to the web, Telegram and Plane.</p>
+      <div class="steps">
+        <div class="step"><div><b>Frame</b><span>A one-line goal, a plan of verifiable steps, and a contract: what counts as done, what we do not touch, where the risk is.</span></div></div>
+        <div class="step"><div><b>Work</b><span>The agent acts in interfaces and code. Every block ends with a plain-words line — for a human, not for the log.</span></div></div>
+        <div class="step"><div><b>Guards</b><span>Logic, Navigation and Method review facts, direction and process. Anything that breaks the user is fixed right away.</span></div></div>
+        <div class="step"><div><b>Memory</b><span>A session card, a lesson in the journal and a commit in git. The next session starts from rules, not from a blank page.</span></div></div>
+      </div>
+    </section>
+
+    <section id="memory">
+      <h2>Memory</h2>
+      <p class="sub">Documents answer "where do we have X", history answers "what did we say". Semantic search is still a spec, and we do not pretend otherwise.</p>
+      <div class="grid three">
+        <article class="card"><div class="tag">works</div><h3>Knowledge map</h3><p>One line per document: what it is about, keywords, sections. Searching the map takes seconds and costs less than reading the whole repository.</p></article>
+        <article class="card"><div class="tag">works</div><h3>History digest</h3><p>Lines from past sessions are collected into a digest: "where did we discuss this". Secrets are masked, the file lives only in a temporary directory.</p></article>
+        <article class="card plan"><div class="tag">spec</div><h3>Semantic search</h3><p>Embeddings and a local model on the second node are a specification. Until it exists, the honest answer is "not working", not "almost".</p></article>
+      </div>
+    </section>
+
+    <section id="plan">
+      <h2>What is planned — and what we do not promise</h2>
+      <p class="sub">Three things are described and wait for the owner's decision; one door is written but not deployed yet.</p>
+      <div class="grid two">
+        <article class="card plan"><div class="tag">proposed · 0018</div><h3>Second node</h3><p>A staging, DR host and a place for local models. Not a second DSH: one repository and one context. Waits for the owner's choice.</p></article>
+        <article class="card plan"><div class="tag">proposed · 0019</div><h3>Token economy</h3><p>Cut the context, not the model: almost all spend is re-reading the same text. Stages do not start without a "yes".</p></article>
+        <article class="card plan"><div class="tag">code written · not deployed</div><h3>Event door</h3><p>One receiver, a key per source, quarantine. Written and covered by tests, but not exposed to the internet yet.</p></article>
+        <article class="card plan"><div class="tag">spec</div><h3>Memory by meaning</h3><p>Local embeddings instead of reading every document. Without a working node the script is not imitated — "no answer" beats a made-up one.</p></article>
+      </div>
     </section>
 
     <section id="links">
       <h2>Where to look</h2>
       <p class="sub">Code and rules are open; the working portal is for the owner.</p>
       <div class="links">
-        <a class="link-card" href="https://github.com/vdovets/spiral_stratum"><b>GitHub · spiral_stratum</b><span>charter, protocol, skills, journal</span></a>
-        <a class="link-card" href="https://t.me/spiral_stratum_one"><b>Telegram · channel</b><span>news and notes</span></a>
-        <a class="link-card" href="https://t.me/Spiral_stratum_bot"><b>Telegram · bots</b><span>center, worker, alerts</span></a>
-        <a class="link-card" href="https://core.offlinenet.io/spiral.html"><b>Portal</b><span>the Spiral page (owner sign-in)</span></a>
+        <a class="link-card" href="history.html"><b>Version history</b><span>what appeared and when, component versions</span></a>
+        <a class="link-card" href="https://github.com/vdovets/spiral_stratum"><b>GitHub · spiral_stratum</b><span>charter, protocol, skills, public documents</span></a>
+        <a class="link-card" href="https://t.me/spiral_stratum_one"><b>Telegram · channel</b><span>news and notes from the contour</span></a>
+        <a class="link-card" href="https://t.me/Spiral_stratum_bot"><b>Telegram · bots</b><span>centre, executor, alerts</span></a>
       </div>
     </section>
   </main>
 
   <footer>
     <span>Spiral Stratum · Stratum · 2026</span>
-    <span>built by the agent, checked by guardians</span>
+    <span>made by the agent, checked by guards · <a href="history.html">history</a></span>
   </footer>
 </div>
 </body>

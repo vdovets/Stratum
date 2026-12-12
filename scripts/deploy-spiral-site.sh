@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# Деплой публичной витрины Spiral Stratum: infra/spiral-site → /opt/stacks/spiral-site/html.
+# Деплой публичной витрины Spiral Stratum: origin/main → /opt/stacks/spiral-site/html.
 #
 # Использование:  scripts/deploy-spiral-site.sh
 # Нужны: SSH-ключ агента (ops/ssh/id_ed25519_stratum), токен Portainer (/run/secrets),
-# контейнер `npm` на хосте. Повторный запуск идемпотентен: статика заменяется,
+# контейнер `npm` на хосте. Повторный запуск идемпотентен: статика заменяется целиком,
 # стек обновляется, proxy-host ищется по домену, сертификат выпускается один раз.
+#
+# Сборка — только из коммита: `git archive origin/main` в /tmp/build-XXXX, страницы
+# истории генерируются там же. Рабочее дерево не читается, поэтому грязное дерево
+# (чужая сессия) не попадает на сайт. Перед заменой — бэкап каталога; после —
+# запись в /opt/stacks/journal/deploys.jsonl.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,11 +19,10 @@ GIT_COMMON="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)"
 MAIN_ROOT="$(dirname "$GIT_COMMON")"
 KEY="${KEY:-$MAIN_ROOT/ops/ssh/id_ed25519_stratum}"
 KNOWN="${KNOWN:-$MAIN_ROOT/ops/ssh/known_hosts}"
-SRC="$ROOT/infra/spiral-site/html"
-COMPOSE="$ROOT/infra/spiral-site/docker-compose.yml"
 DST="/opt/stacks/spiral-site/html"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 DOMAIN="spiral.stratum.is"
+VERSION="$(cat "$ROOT/infra/spiral-site/VERSION" 2>/dev/null || echo '?')"
 
 ssh_run() {
   ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
@@ -27,20 +31,65 @@ scp_file() {
   scp -P "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$1" "$HOST:/home/agent/$(basename "$1")"
 }
 
-if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
-  echo "ВНИМАНИЕ: в дереве есть незакоммиченные изменения; деплой невоспроизводим." >&2
-  exit 3
-fi
+mapfile -t INFO < <(bash "$ROOT/scripts/build-from-main.sh" "$ROOT")
+BUILD="${INFO[0]}"
+COMMIT="${INFO[1]}"
+SHORT="$(git -C "$ROOT" rev-parse --short "$COMMIT")"
+SRC="$BUILD/infra/spiral-site/html"
+BACKUP="$DST.bak-$STAMP"
+FILES=0
+RESULT=ok
 
-echo "== статика"
+cleanup() {
+  rm -rf "$BUILD"
+  rm -f "/tmp/spiral-site-$STAMP.tgz"
+}
+journal() {
+  bash "$ROOT/scripts/deploy-journal.sh" spiral-site "$SHORT" "$VERSION" "$FILES" \
+    "$BACKUP" "$1" 2>/dev/null || echo "ВНИМАНИЕ: журнал выкладки не записан" >&2
+}
+on_exit() {
+  local rc=$?
+  cleanup
+  if [ "$RESULT" != ok ] || [ "$rc" -ne 0 ]; then
+    journal failed
+    echo "Деплой сайта остановлен (код $rc). Бэкап: $BACKUP" >&2
+  fi
+}
+trap on_exit EXIT
+
+echo "== сборка из origin/main $SHORT"
+node "$ROOT/scripts/release-history.mjs" --out "$SRC"
+FILES="$(find "$SRC" -type f | wc -l)"
+PAGES="$(find "$SRC" -type f -name '*.html' | wc -l)"
+echo "   $FILES файлов, из них $PAGES HTML"
+
+echo "== статика → $HOST:$DST"
 find "$SRC" -type d -exec chmod 755 {} +
 find "$SRC" -type f -exec chmod 644 {} +
+tar -C "$SRC" -czf "/tmp/spiral-site-$STAMP.tgz" .
+scp_file "/tmp/spiral-site-$STAMP.tgz"
 ssh_run "sudo mkdir -p '$DST' && sudo chown -R agent:agent '$DST'"
-tar -C "$SRC" -czf - . | ssh_run "tar -C '$DST' -xzf - && find '$DST' -type d -exec chmod 755 {} + && find '$DST' -type f -exec chmod 644 {} +"
-echo "   /opt/stacks/spiral-site/html обновлён"
+ssh_run "sudo rm -rf '$BACKUP' && sudo cp -a '$DST' '$BACKUP'"
+# Зеркало: всё, чего нет в сборке, из каталога уходит — иначе старые страницы живут
+# годами (случай mysli.html). rsync на хосте нет, поэтому prune + копирование;
+# если rsync появится, ветка с --delete предпочтительнее.
+if ssh_run "command -v rsync >/dev/null 2>&1"; then
+  ssh_run "sudo rm -rf '$DST.new' && sudo mkdir -p '$DST.new' && \
+    sudo tar -xzf '/home/agent/spiral-site-$STAMP.tgz' -C '$DST.new' && \
+    sudo rsync -a --delete '$DST.new/' '$DST/' && sudo rm -rf '$DST.new'"
+else
+  ssh_run "sudo rm -rf '$DST.new' && sudo mkdir -p '$DST.new' && \
+    sudo tar -xzf '/home/agent/spiral-site-$STAMP.tgz' -C '$DST.new' && \
+    sudo find '$DST' -mindepth 1 -delete && sudo cp -a '$DST.new/.' '$DST/' && \
+    sudo rm -rf '$DST.new'"
+fi
+ssh_run "sudo find '$DST' -type d -exec chmod 755 {} + && sudo find '$DST' -type f -exec chmod 644 {} + && \
+  ls -dt '$DST'.bak-* | tail -n +4 | xargs -r sudo rm -rf && \
+  echo '   файлов после выкладки:' \$(sudo find '$DST' -type f | wc -l)"
 
 echo "== стек spiral-site"
-node "$ROOT/scripts/portainer-stack.mjs" deploy spiral-site "$COMPOSE"
+node "$ROOT/scripts/portainer-stack.mjs" deploy spiral-site "$ROOT/infra/spiral-site/docker-compose.yml"
 ssh_run "sudo docker restart spiral-site >/dev/null"
 
 echo "== proxy-host $DOMAIN"
@@ -58,10 +107,19 @@ scp_file "$ROOT/scripts/npm-cert.mjs"
 ssh_run "sudo docker cp /home/agent/npm-cert.mjs npm:/tmp/npm-cert.cjs >/dev/null && sudo docker exec npm node /tmp/npm-cert.cjs --domains '$DOMAIN' --host-id '$HOST_ID'"
 
 echo "== проверка"
-for i in 1 2 3 4 5; do
-  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://$DOMAIN/" || true)"
-  [ "$code" = "200" ] && break
-  sleep 3
+CODE=""
+for path in / /en/ /history.html /en/history.html; do
+  for _ in 1 2 3 4 5; do
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://$DOMAIN$path" || true)"
+    [ "$code" = "200" ] && break
+    sleep 3
+  done
+  echo "https://$DOMAIN$path -> ${code:-?}"
+  [ "$code" = "200" ] || { echo "сайт не отдаёт 200: $path" >&2; exit 5; }
 done
-echo "https://$DOMAIN/ -> ${code:-?}"
-[ "$code" = "200" ] || { echo "сайт не отдаёт 200" >&2; exit 5; }
+
+RESULT=ok
+journal ok
+trap - EXIT
+cleanup
+echo "готово: $DOMAIN · v$VERSION · $SHORT · $FILES файлов"
