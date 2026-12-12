@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-12T14:07:50.280Z",
+  "generatedAt": "2026-12-12T14:31:04.122Z",
   "base": "origin/main",
-  "branch": "feat/notify-target-1",
+  "branch": "fix/bridge-question-binding-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.22.0",
+      "base": "1.22.1",
       "next": "1.23.0",
       "near": []
     }
