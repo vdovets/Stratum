@@ -1,7 +1,7 @@
 # Пульт Планера: метки, задачи и первый живой прогон — 2026-12-13
 
 Запись о выкладке: что сделано, что стало видно, грабли, как проверить, как откатить.
-Ветка — `feat/plane-pult-5`, PR #551; таймер и приёмник **ещё не выложены** (ждут «да»).
+Ветка — `feat/plane-pult-5`, слияние squash `96d0a21` (#551). Владелец 13.12 дал «да» на всё: таймер установлен, приёмник с картой выложен, `SECRET_KEY` ротирован.
 
 ## Что влито (ветка)
 
@@ -60,3 +60,32 @@ node --test scripts/plane-engine.test.mjs scripts/plane-labels.test.mjs \
 
 Простыми словами: метки тем и первая задача, заведённая движком сама, уже видны
 в Plane — осталось включить таймер и развести вебхук, и оба ждут одного «да».
+
+## Что выложено после «да» (13.12, 00:05–01:10 МСК = 22:45–23:10 CET)
+
+| Что | Факт |
+|---|---|
+| PR #551 | squash-мерж `96d0a21`, проверки 9/9 зелёные до и после |
+| Таймер `plane-engine.timer` | установлен `install.sh`; прогоны 23:45, 23:50, 23:55 — `exit=0`, шаг 5 минут, `NEXT` виден в `list-timers` |
+| Задачи движка | таймер сам завёл SES-21…SES-26 для сессий без номера (по 3 за прогон); SES-15 закрыта, когда окно истекло у всех её сессий |
+| Приёмник | `deploy-plane-hook.sh --stack`: стек 18 обновлён, `/health` → `routes: 1, thread 5198`; живая проверка: комментарий SES-5 → `received 1 / accepted 1 / delivered 1` |
+| `SECRET_KEY` + `LIVE_SERVER_SECRET_KEY` | ротированы в compose Portainer (новые 64-символьные, значения не печатались), бэкап `/opt/stacks/plane/backups/compose-before-rotation-20261212-234721.yml`; вход агента `agent@stratum.is` → `302 /` + `session-id`, `/api/users/me/` → 200; MCP видит проект `SES` |
+
+## Грабли этого выклада
+
+1. **Пересоздание стека в обход Portainer** дало 8 минут простоя Plane: `docker compose up`
+   без `--env-file` подставил пустой `POSTGRES_PASSWORD`. Инцидент записан,
+   правило: пересоздавать только через Portainer или с env-файлом из `Env` стека.
+2. **Псевдоним `plane-hook.local` потерялся** при пересоздании — вебхуки падали 400.
+   Вернули `docker network connect --alias plane-hook.local`; в compose его нет — долг.
+3. **Ключ API Plane попал в чат** из журнала прокси (`X-Api-Key` в заголовках).
+   Значение не повторяем; ротация ждёт владельца, потому что ключ прописан в MCP-профиле.
+
+## Как проверить сейчас
+
+```
+systemctl list-timers plane-engine.timer        # на хосте: NEXT каждые 5 минут
+sudo grep "exit=" /var/log/plane-engine.log | tail -3
+node scripts/plane-task.mjs list --project SES | head -6
+node scripts/plane-labels.mjs --dry-run         # «есть 10, создать 0»
+```
