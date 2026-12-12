@@ -67,8 +67,6 @@ jobs:
         run: node --test scripts/portal-traffic.test.mjs
       - name: Тесты карточки сессии (шапка, разделы, «Простыми словами»)
         run: node --test scripts/check-session-card.test.mjs
-      - name: База main для сравнения
-        run: git fetch origin +refs/heads/main:refs/remotes/origin/main
       - name: Карточки сессий по скелету (все, включая legacy)
         run: node scripts/check-session-card.mjs --all
       - name: Тесты каталога портала (вид, slug, источник, дубли)
