@@ -5,14 +5,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import {
+  applyFallbackPatch,
   applyTranslations,
   findRussianBlocks,
+  hasFallbackPatch,
   missingTranslations,
 } from './i18n-manage-session-ru.mjs'
 
 const SELF = new URL('./i18n-manage-session-ru.mjs', import.meta.url).pathname
 
-/** Мини-бандл с двумя блоками `ru`: базовый (a, b) и словарь консоли (c, d). */
+/**
+ * Мини-бандл: два блока `ru` (базовый и словарь консоли) и оба места перевода,
+ * которые патч фолбэка переписывает.
+ */
 const FIXTURE = [
   'window.__ModuleLoader__.load({',
   '\tid: "dsh-manage-session",',
@@ -32,6 +37,13 @@ const FIXTURE = [
   '\t\t\t\t"d": "Г",',
   '\t\t\t},',
   '\t\t};',
+  '\t\tfunction translate(t, key, params) {',
+  '\t\t\treturn format(zh$1[key] ?? key, params);',
+  '\t\t}',
+  '\t\tfunction translate$1(locale, key, params) {',
+  '\t\t\tconst template = dictionaries.zh[key] ?? key;',
+  '\t\t\treturn format(template, params);',
+  '\t\t}',
   '\t\treturn module.exports',
   '\t}',
   '});',
@@ -87,7 +99,26 @@ test('applyTranslations: дописывает запятую, если слов�
   assert.doesNotThrow(() => new Function('window', text), 'результат должен быть синтаксически валидным JS')
 })
 
-test('CLI: --check на неполном словаре даёт код 1, после --apply — код 0', () => {
+test('applyFallbackPatch: ставит выбор словаря по языку страницы в оба места перевода', () => {
+  assert.equal(hasFallbackPatch(FIXTURE), false)
+  const { text, changed } = applyFallbackPatch(FIXTURE)
+  assert.equal(changed, true)
+  assert.equal(hasFallbackPatch(text), true)
+  assert.match(text, /function dshLangDict\(dicts\) \{/u)
+  assert.match(text, /const dict = dshLangDict\(dictionaries\$1\);/u)
+  assert.match(text, /const dict = dshLangDict\(dictionaries\);/u)
+  assert.doesNotMatch(text, /return format\(zh\$1\[key\] \?\? key, params\);/u, 'старый фолбэк убран')
+  assert.doesNotThrow(() => new Function('window', text), 'результат должен быть синтаксически валидным JS')
+})
+
+test('applyFallbackPatch: повторный прогон не меняет текст', () => {
+  const once = applyFallbackPatch(FIXTURE)
+  const twice = applyFallbackPatch(once.text)
+  assert.equal(twice.changed, false)
+  assert.equal(twice.text, once.text)
+})
+
+test('CLI: --check на неполном бандле даёт код 1, после --apply — код 0', () => {
   const dir = mkdtempSync(join(tmpdir(), 'manage-session-i18n-'))
   try {
     const bundle = join(dir, 'client.js')
@@ -98,16 +129,34 @@ test('CLI: --check на неполном словаре даёт код 1, по�
     const checkIncomplete = run([SELF, '--bundle', bundle, '--translations', translations, '--check'])
     assert.equal(checkIncomplete.status, 1)
     assert.match(checkIncomplete.stdout, /не хватало: 2/u)
+    assert.match(checkIncomplete.stdout, /фолбэк перевода по языку страницы: нет/u)
 
     const apply = run([SELF, '--bundle', bundle, '--translations', translations, '--apply'])
     assert.equal(apply.status, 0)
     assert.match(apply.stdout, /дописано: 3/u)
+    assert.match(apply.stdout, /фолбэк перевода по языку страницы: добавлен/u)
     assert.match(apply.stdout, /\/plugins\/events/u)
 
     const checkComplete = run([SELF, '--bundle', bundle, '--translations', translations, '--check'])
     assert.equal(checkComplete.status, 0)
     assert.match(checkComplete.stdout, /не хватало: 0/u)
-    assert.ok(readFileSync(bundle, 'utf8').includes('"e": "Е"'))
+    assert.ok(readFileSync(bundle, 'utf8').includes('dshLangDict'))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('CLI: --no-fallback не трогает переводчик', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'manage-session-i18n-'))
+  try {
+    const bundle = join(dir, 'client.js')
+    const translations = join(dir, 'ru.json')
+    writeFileSync(bundle, FIXTURE)
+    writeFileSync(translations, JSON.stringify(TRANSLATIONS))
+    const apply = run([SELF, '--bundle', bundle, '--translations', translations, '--apply', '--no-fallback'])
+    assert.equal(apply.status, 0)
+    assert.match(apply.stdout, /фолбэк перевода по языку страницы: нет/u)
+    assert.doesNotMatch(readFileSync(bundle, 'utf8'), /dshLangDict/u)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

@@ -1,38 +1,44 @@
 #!/usr/bin/env node
 /**
- * Русский словарь для стороннего плагина `dsh-manage-session` (консоль сессий).
+ * Русский язык для стороннего плагина `dsh-manage-session` (консоль сессий).
  *
- * Зачем. Плагин держит собственные словари и регистрирует их в сервисе локали
- * DSH под пространством имён `dsh-manage-session`. Китайский и английский
- * заполнены целиком, а русский — частично: при установке 2.1.4 не хватало 63
- * строк из 194, и ровно они падали обратно в китайский (вкладки «管理/清理»,
- * «全部», «收藏», «全部收拢», «搜索会话…», подсказки, вся зона очистки и команды
- * скрипта). Этот инструмент дописывает недостающие строки в собранный бандл
- * `lib/client.js` установленного пакета — то есть в тот файл, который отдаётся
+ * Зачем. Плагин держит собственные словари и рисует текст по двум путям:
+ *  - через сервис локали DSH (пространство имён `dsh-manage-session`);
+ *  - напрямую из словаря, а при промахе — из встроенного китайского.
+ *
+ * Две беды 2.1.4, из-за которых страница оставалась китайской:
+ *  1. В русском словаре не хватало 63 строк из 194 (вкладки, фильтры, поиск,
+ *     подсказки, зона очистки) — они падали в китайский.
+ *  2. Словарь консоли вызывается как `translate(void 0, key)`, то есть перевод
+ *     хоста не запрашивается вообще, и любой промах уходит во встроенный
+ *     китайский. Русские строки в пакете есть, но до экрана не доходили.
+ *
+ * Что делает инструмент:
+ *  - дописывает недостающие русские строки во все блоки `ru` бандла;
+ *  - ставит вспомогательную `dshLangDict()` и переключает оба пути перевода на
+ *    словарь языка страницы (`document.documentElement.lang`), а китайский
+ *    оставляет последним запасным.
+ *
+ * Почему патч бандла, а не исходников. В пакете есть `src/`, но нет сборочного
+ * тулчейна (tsdown/tsc в профиле отсутствуют) — правка `src/*.ts` в рантайм не
+ * попадёт. Патчим `lib/client.js`, то есть ровно тот файл, который отдаётся
  * браузеру как `plugins/dsh-manage-session/client.js`.
  *
- * Почему не патч исходников. В пакете лежит только собранный `lib/`, без
- * сборочного тулчейна (tsdown/tsc нет в профиле), поэтому правка `src/*.ts`
- * не попадёт в рантайм. Патчим бандл и проверяем результат тестом.
- *
  * Границы.
- *  - По умолчанию — только доклад (`--check`/без флагов): файл не меняется.
+ *  - По умолчанию — только доклад: файл не меняется.
  *  - `--apply` пишет атомарно (временный файл + rename): у пакета в профиле
- *    жёсткие ссылки из pnpm-store, правка на месте испортила бы стор, а rename
- *    подменяет inode и оставляет стор целым.
+ *    жёсткие ссылки из pnpm-store, правка на месте испортила бы стор.
  *  - После `--apply` хост сам замечает правку: `@deepseek-ai/dsh-client-hmr`
- *    сравнивает mtime/ctime/size бандла, пересчитывает `rev` и отдаёт его в
- *    поток `/plugins/events`; открытая вкладка подхватывает бандл сама, а если
- *    нет — достаточно `F5`. Перезапуск DSH нужен только если правка не видна
- *    после перезагрузки страницы.
-
- *  - Обновление пакета вернёт исходный словарь — инструмент запускают снова
- *    и сверяют цифры (`--check`).
+ *    сравнивает mtime/ctime/size, пересчитывает `rev` и отдаёт его в поток
+ *    `/plugins/events`; открытая вкладка подхватывает бандл сама, иначе — `F5`.
+ *  - Обновление пакета вернёт исходный файл — прогнать `--check` и повторить
+ *    `--apply`.
  *
  * Использование:
  *   node scripts/i18n-manage-session-ru.mjs                 # доклад по установленному профилю
- *   node scripts/i18n-manage-session-ru.mjs --check         # то же, код 1 если строк не хватает
- *   node scripts/i18n-manage-session-ru.mjs --apply         # дописать словарь (вкладка подхватит сама, иначе F5)
+ *   node scripts/i18n-manage-session-ru.mjs --check         # то же, код 1 если чего-то не хватает
+ *   node scripts/i18n-manage-session-ru.mjs --apply         # словарь + фолбэк по языку страницы
+ *   node scripts/i18n-manage-session-ru.mjs --apply --no-fallback   # только словарь
  *   node scripts/i18n-manage-session-ru.mjs --bundle /tmp/client.js --apply   # на копии
  *   node scripts/i18n-manage-session-ru.mjs --profile web --json
  */
@@ -45,7 +51,7 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 /** Файл с недостающими русскими строками (ключ → текст). */
 export const DEFAULT_TRANSLATIONS_PATH = join(SCRIPT_DIR, 'i18n', 'dsh-manage-session.ru.json')
 
-/** Профиль DSH по умолчанию и корень установки. */
+/** Профиль DSH по умолчанию. */
 const DEFAULT_PROFILE = 'web'
 
 /** Строка, с которой начинается словарь `ru` в собранном бандле. */
@@ -53,6 +59,18 @@ const RU_BLOCK_START = /^(\s*)ru: \{$/
 
 /** Строка-ключ словаря: `"key": "значение",`. */
 const ENTRY_KEY = /^\s*"((?:[^"\\]|\\.)*)":/
+
+/** Имя вспомогательной функции — одновременно маркер того, что патч фолбэка стоит. */
+const FALLBACK_HELPER = 'dshLangDict'
+
+/** Блок, на который опирается патч фолбэка: `translate` (оболочка панели). */
+const FALLBACK_ANCHOR_FUNCTION = '\t\tfunction translate(t, key, params) {'
+
+/** Строка фолбэка в `translate` — падение в китайский словарь базы. */
+const FALLBACK_ANCHOR_BASE = '\t\t\treturn format(zh$1[key] ?? key, params);'
+
+/** Строка фолбэка в `translate$1` — падение в китайский словарь консоли. */
+const FALLBACK_ANCHOR_MANAGE = '\t\t\tconst template = dictionaries.zh[key] ?? key;'
 
 /**
  * Найти все блоки `ru: { ... }` в бандле.
@@ -147,6 +165,66 @@ export function missingTranslations(text, translations) {
   }
 }
 
+/**
+ * Стоит ли уже патч фолбэка.
+ * @param {string} text - Собранный бандл.
+ * @returns {boolean} true, если вспомогательная функция уже вставлена.
+ */
+export function hasFallbackPatch(text) {
+  return text.includes(`function ${FALLBACK_HELPER}(`)
+}
+
+/**
+ * Переключить оба пути перевода на словарь языка страницы.
+ *
+ * `translate` (оболочка) при промахе хоста уходил в `zh$1`, `translate$1`
+ * (консоль) вообще не спрашивает хост — `void 0` на месте переводчика — и уходил
+ * в `dictionaries.zh`. Обе строки меняем на выбор словаря по
+ * `document.documentElement.lang`; китайский остаётся последним запасным.
+ * @param {string} text - Исходный бандл.
+ * @returns {{ text: string, changed: boolean }} Патченный текст и признак правки.
+ */
+export function applyFallbackPatch(text) {
+  if (hasFallbackPatch(text)) return { text, changed: false }
+  const lines = text.split('\n')
+  const helperAt = lines.indexOf(FALLBACK_ANCHOR_FUNCTION)
+  const baseAt = lines.indexOf(FALLBACK_ANCHOR_BASE)
+  const manageAt = lines.indexOf(FALLBACK_ANCHOR_MANAGE)
+  if (helperAt === -1 || baseAt === -1 || manageAt === -1) {
+    throw new Error('не нашёл места перевода в бандле — версия плагина не та?')
+  }
+
+  const helper = [
+    `\t\t/** Выбор словаря по языку страницы: ru/en/…, китайский — последний запасной. */`,
+    `\t\tfunction ${FALLBACK_HELPER}(dicts) {`,
+    '\t\t\tconst lang = typeof document !== "undefined" && document.documentElement && document.documentElement.lang ? String(document.documentElement.lang).toLowerCase() : "";',
+    '\t\t\tconst primary = lang.split("-")[0];',
+    '\t\t\tfor (const candidate of [lang, primary, "en", "zh"]) {',
+    '\t\t\t\tif (candidate !== "" && dicts[candidate] !== void 0) return dicts[candidate];',
+    '\t\t\t}',
+    '\t\t\treturn dicts.zh;',
+    '\t\t}',
+  ]
+
+  const patched = []
+  for (let index = 0; index < lines.length; index += 1) {
+    if (index === helperAt) patched.push(...helper)
+    if (index === baseAt) {
+      patched.push(`\t\t\tconst dict = ${FALLBACK_HELPER}(dictionaries$1);`)
+      patched.push('\t\t\treturn format(dict[key] ?? zh$1[key] ?? key, params);')
+      continue
+    }
+    if (index === manageAt) {
+      patched.push(`\t\t\tconst dict = ${FALLBACK_HELPER}(dictionaries);`)
+      patched.push('\t\t\tconst template = dict[key] ?? dictionaries.zh[key] ?? key;')
+      continue
+    }
+    patched.push(lines[index])
+  }
+
+  return { text: patched.join('\n'), changed: true }
+}
+
 /** Путь к бандлу установленного плагина в профиле DSH. */
 export function defaultBundlePath({ dshHome = process.env.DSH_HOME ?? '/root/.dsh', profile = DEFAULT_PROFILE } = {}) {
   return join(dshHome, 'profiles', profile, 'node_modules', 'dsh-manage-session', 'lib', 'client.js')
@@ -154,11 +232,12 @@ export function defaultBundlePath({ dshHome = process.env.DSH_HOME ?? '/root/.ds
 
 /** Разбор аргументов командной строки. */
 function parseArgs(argv) {
-  const options = { check: false, apply: false, json: false, bundle: undefined, profile: DEFAULT_PROFILE, dshHome: undefined, translations: DEFAULT_TRANSLATIONS_PATH }
+  const options = { check: false, apply: false, fallback: true, json: false, bundle: undefined, profile: DEFAULT_PROFILE, dshHome: undefined, translations: DEFAULT_TRANSLATIONS_PATH }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--check') options.check = true
     else if (arg === '--apply') options.apply = true
+    else if (arg === '--no-fallback') options.fallback = false
     else if (arg === '--json') options.json = true
     else if (arg === '--bundle') options.bundle = argv[++index]
     else if (arg === '--profile') options.profile = argv[++index]
@@ -173,13 +252,14 @@ function parseArgs(argv) {
 /** Напечатать справку. */
 function printHelp() {
   process.stdout.write([
-    'Использование: node scripts/i18n-manage-session-ru.mjs [--check|--apply] [--bundle <файл>] [--profile <имя>] [--json]',
+    'Использование: node scripts/i18n-manage-session-ru.mjs [--check|--apply] [--no-fallback] [--bundle <файл>] [--profile <имя>] [--json]',
     '',
-    '  --check     ничего не писать; код 1, если строк не хватает',
-    '  --apply     дописать недостающие строки в бандл плагина',
-    '  --bundle    явный путь к lib/client.js (например, копия для проверки)',
-    '  --profile   профиль DSH (по умолчанию web)',
-    '  --dsh-home  корень DSH (по умолчанию $DSH_HOME или /root/.dsh)',
+    '  --check        ничего не писать; код 1, если чего-то не хватает',
+    '  --apply        словарь и (по умолчанию) фолбэк перевода по языку страницы',
+    '  --no-fallback  не трогать переводчик, только дополнить словарь',
+    '  --bundle       явный путь к lib/client.js (например, копия для проверки)',
+    '  --profile      профиль DSH (по умолчанию web)',
+    '  --dsh-home     корень DSH (по умолчанию $DSH_HOME или /root/.dsh)',
     '',
   ].join('\n'))
 }
@@ -203,19 +283,33 @@ function main() {
     process.exit(2)
   }
   const translations = JSON.parse(readFileSync(resolve(options.translations), 'utf8'))
-  const text = readFileSync(bundlePath, 'utf8')
-  const before = missingTranslations(text, translations)
+  const original = readFileSync(bundlePath, 'utf8')
+  const before = missingTranslations(original, translations)
+  const fallbackBefore = hasFallbackPatch(original)
 
   let inserted = []
-  if (options.apply && before.missing.length > 0) {
-    const patched = applyTranslations(text, translations)
-    const temporary = `${bundlePath}.i18n-${process.pid}.tmp`
-    writeFileSync(temporary, patched.text, 'utf8')
-    renameSync(temporary, bundlePath)
-    inserted = patched.inserted
+  let fallbackAdded = false
+  if (options.apply) {
+    let text = original
+    if (before.missing.length > 0) {
+      const patched = applyTranslations(text, translations)
+      text = patched.text
+      inserted = patched.inserted
+    }
+    if (options.fallback && !fallbackBefore) {
+      const patched = applyFallbackPatch(text)
+      text = patched.text
+      fallbackAdded = patched.changed
+    }
+    if (text !== original) {
+      const temporary = `${bundlePath}.i18n-${process.pid}.tmp`
+      writeFileSync(temporary, text, 'utf8')
+      renameSync(temporary, bundlePath)
+    }
   }
 
   const after = missingTranslations(readFileSync(bundlePath, 'utf8'), translations)
+  const fallbackAfter = hasFallbackPatch(readFileSync(bundlePath, 'utf8'))
   const report = {
     bundle: bundlePath,
     translations: resolve(options.translations),
@@ -224,6 +318,9 @@ function main() {
     missingBefore: before.missing,
     inserted,
     missingAfter: after.missing,
+    fallbackBefore,
+    fallbackAdded,
+    fallbackAfter,
   }
 
   if (options.json) {
@@ -233,18 +330,19 @@ function main() {
     process.stdout.write(`строк в русском словаре: ${report.total}\n`)
     process.stdout.write(`уже было: ${report.presentBefore}\n`)
     process.stdout.write(`не хватало: ${report.missingBefore.length}${report.missingBefore.length === 0 ? '' : ` (${report.missingBefore.join(', ')})`}\n`)
-    if (inserted.length > 0) {
-      process.stdout.write(`дописано: ${inserted.length}\n`)
-      process.stdout.write('хост пересчитает rev и отдаст его через /plugins/events: вкладка подхватит сама, иначе F5\n')
-    } else if (options.apply) {
-      process.stdout.write('дописывать нечего: словарь уже полный\n')
+    if (inserted.length > 0) process.stdout.write(`дописано: ${inserted.length}\n`)
+    process.stdout.write(`фолбэк перевода по языку страницы: ${fallbackAfter ? (fallbackAdded ? 'добавлен' : 'уже был') : 'нет'}\n`)
+    if (inserted.length === 0 && !fallbackAdded) {
+      if (!options.apply) process.stdout.write('режим доклада: файл не изменён (для правки — --apply)\n')
+      else if (fallbackAfter) process.stdout.write('правки не нужны: словарь полный, фолбэк на месте\n')
     } else {
-      process.stdout.write('режим доклада: файл не изменён (для правки — --apply)\n')
+      process.stdout.write('хост пересчитает rev и отдаст его через /plugins/events: вкладка подхватит сама, иначе F5\n')
     }
-    if (report.missingAfter.length > 0 && options.apply) process.stdout.write(`осталось не восполнено: ${report.missingAfter.join(', ')}\n`)
+    if (after.missing.length > 0 && options.apply) process.stdout.write(`осталось не восполнено: ${after.missing.join(', ')}\n`)
   }
 
-  if (after.missing.length > 0 && (options.check || options.apply)) process.exit(1)
+  const incomplete = after.missing.length > 0 || (options.fallback && !fallbackAfter)
+  if (incomplete && (options.check || options.apply)) process.exit(1)
 }
 
 // CLI запускается только при прямом вызове: тесты импортируют чистые функции.
