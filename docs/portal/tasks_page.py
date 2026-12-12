@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
 REGISTRY = os.path.join(REPO, 'docs/tasks/registry.json')
 STATUS = os.path.join(REPO, 'docs/tasks/status.json')
+HOST_STATUS = os.path.join(REPO, 'docs/tasks/host-status.json')
 
 ICON = {'ok': '✅', 'fail': '❌', 'unknown': '○'}
 LEAD = ('<p class=lead>Реестр фоновых задач контура: что запускается, по какому '
@@ -38,11 +39,14 @@ def _when(iso):
 def page(shell):
     registry = _load(REGISTRY, {'tasks': []})
     status = _load(STATUS, {'tasks': []})
+    host = _load(HOST_STATUS, {})
     by_id = {row.get('id'): row for row in status.get('tasks', [])}
 
     rows = []
     for task in registry.get('tasks', []):
-        live = by_id.get(task.get('id'), {})
+        live = dict(by_id.get(task.get('id'), {}))
+        if task.get('kind') == 'host' and task.get('unit') in host:
+            live.update(host[task['unit']])
         state = live.get('status', 'unknown')
         requests = live.get('requests')
         req = f' · {requests} запр.' if requests else ''
