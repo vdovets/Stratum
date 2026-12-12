@@ -147,6 +147,12 @@
 пора перепроверить). Сборка падает, если страница из `PAGES` не создана, — список
 не может разойтись с реальностью.
 
+Сверка с документами — `node scripts/portal-map-check.mjs`: каждая страница из `PAGES`
+(и отдельная `VERSIONS_PAGE`) обязана иметь строку в `docs/portal-map.md` и номер
+`PR-…` в `docs/recon/registry.md`. Шаг стоит в CI (job `plugins`), тесты —
+`scripts/portal-map-check.test.mjs`. Откат — убрать шаг и скрипт вместе: без них
+таблица страниц снова отстанет молча.
+
 ## Проверка сборки (`test_portal.py`)
 
 `python3 docs/portal/test_portal.py [каталог]` проверяет то, что не видно из кода:

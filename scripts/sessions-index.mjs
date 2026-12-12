@@ -39,6 +39,8 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_REPO = resolve(HERE, '..')
 const SESSIONS_DIR = 'docs/sessions'
 const INDEX = 'docs/sessions/active.md'
+/** Файлы в каталоге сессий, которые индексом не являются: сам индекс и шаблон карточки. */
+const SKIP_NAMES = new Set(['active.md', '_template.md'])
 const START = '<!-- sessions:start -->'
 const END = '<!-- sessions:end -->'
 
@@ -102,7 +104,8 @@ export function collectSessions(dir) {
   const skipped = []
   if (!existsSync(dir)) return { rows, skipped }
   for (const name of readdirSync(dir).sort()) {
-    if (!name.endsWith('.md') || name === 'active.md') continue
+    // Шаблон — не сессия: у него есть topic и date, и он иначе попадает в индекс строкой-образцом.
+    if (!name.endsWith('.md') || SKIP_NAMES.has(name)) continue
     const file = join(dir, name)
     const data = parseFrontMatter(readFileSync(file, 'utf8'))
     if (!data) {
