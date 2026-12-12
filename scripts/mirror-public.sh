@@ -24,7 +24,13 @@ done
 
 build() {
   local dest="$1"
-  rm -rf "$dest"
+  # В режиме --push dest — уже клонированный репозиторий: удалять его целиком
+  # нельзя, иначе пропадает .git и git config падает с exit 128 (так и было).
+  if [ -d "$dest/.git" ]; then
+    find "$dest" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+  else
+    rm -rf "$dest"
+  fi
   mkdir -p "$dest/docs"
   cp "$ROOT/docs/public/README.md" "$dest/README.md"
   cp "$ROOT/docs/public/LICENSE" "$dest/LICENSE"
@@ -37,7 +43,7 @@ build() {
     grep -rInE '(/opt/|[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})' "$dest" >&2 || true
     exit 3
   fi
-  echo "зеркало собрано: $dest ($(find "$dest" -type f | wc -l) файлов)"
+  echo "зеркало собрано: $dest ($(find "$dest" -path "$dest/.git" -prune -o -type f -print | wc -l) файлов)"
 }
 
 if [ "$PUSH" = 0 ]; then
@@ -46,7 +52,7 @@ if [ "$PUSH" = 0 ]; then
   exit 0
 fi
 
-TOKEN="${PUBLIC_MIRROR_TOKEN:-}"
+TOKEN="$(printf '%s' "${PUBLIC_MIRROR_TOKEN:-}" | tr -d '\r\n')"
 if [ -z "$TOKEN" ]; then
   echo "mirror-public: PUBLIC_MIRROR_TOKEN не задан — публикация не выполнена" >&2
   exit 4
@@ -54,8 +60,15 @@ fi
 
 TMP="$(mktemp -d /tmp/mirror-public.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
-git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/vdovets/spiral_stratum.git" "$TMP/repo" 2>/dev/null \
-  || { mkdir -p "$TMP/repo" && git -C "$TMP/repo" init --quiet; }
+GIT_TERMINAL_PROMPT=0
+# Клон без токена в выводе ошибок: URL с токеном попадает в stderr git, поэтому
+# stderr сохраняется и маскируется. Если клон не удался — падаем сразу, а не
+# создаём пустой репозиторий без origin (тогда ошибка была бы «exit 128» без причины).
+if ! git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/vdovets/spiral_stratum.git" "$TMP/repo" 2>"$TMP/clone.err"; then
+  sed "s|${TOKEN}|***|g" "$TMP/clone.err" >&2 || true
+  echo "mirror-public: клон не удался. Проверьте: токен выдан на vdovets/spiral_stratum, Contents = Read and write, в секрете нет перевода строки." >&2
+  exit 5
+fi
 find "$TMP/repo" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 build "$TMP/repo"
 git -C "$TMP/repo" config user.name "stratum-agent"
@@ -65,7 +78,11 @@ if git -C "$TMP/repo" diff --cached --quiet; then
   echo "зеркало без изменений"
 else
   git -C "$TMP/repo" commit --quiet -m "docs: sync public mirror"
-  git -C "$TMP/repo" push --quiet origin HEAD:main
+  if ! git -C "$TMP/repo" push origin HEAD:main 2>"$TMP/push.err"; then
+    sed "s|${TOKEN}|***|g" "$TMP/push.err" >&2 || true
+    echo "mirror-public: push отклонён." >&2
+    exit 6
+  fi
   echo "зеркало обновлено: $PUBLIC_REPO"
 fi
 # Теги в зеркале не переносятся из приватного репозитория: тег указывает на коммит
