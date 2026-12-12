@@ -21,6 +21,7 @@ import tasks_page
 import agent_page
 import plugins_page
 import commands_page
+import knowledge_page
 import catalog_page
 import tags_page
 
@@ -141,6 +142,7 @@ PAGES = [
     ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
     ('commands.html', 'команды', 'Контроль', 'docs/portal/commands.md', '2026-12-12'),
     ('catalog.html', 'каталог', 'Контроль', 'docs/portal/catalog.json', '2026-12-12'),
+    ('knowledge.html', 'карта знаний', 'Контроль', 'docs/knowledge-map.md', '2026-12-12'),
     ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
     ('github.html', 'правила и цикл', 'GitHub', 'docs/github/portal.md', '2026-12-09'),
     ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-06'),
@@ -1581,6 +1583,10 @@ def main():
         open(os.path.join(OUT, 'commands.html'), 'w', encoding='utf-8').write(commands_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('commands.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'knowledge.html'), 'w', encoding='utf-8').write(knowledge_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('knowledge.html: сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'agent.html'), 'w', encoding='utf-8').write(agent_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал

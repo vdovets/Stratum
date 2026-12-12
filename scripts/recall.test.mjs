@@ -78,3 +78,18 @@ test('redact: кириллица, DSN и присваивание не утек�
   assert.ok(!kept.some((k) => k.text.includes('user:secret@')), 'DSN замаскирован')
   assert.ok(kept.some((k) => k.text.includes('ротацию')), 'тема не потеряна')
 })
+
+test('buildCorpus: слово за 1200-м символом находится', () => {
+  const home = mkdtempSync(join(tmpdir(), 'recall-long-'))
+  const dir = join(home, 'sessions', 'w', 'session-long')
+  mkdirSync(dir, { recursive: true })
+  const filler = 'слово '.repeat(300)
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), journal([
+    { type: 'assistant/message', time: Date.UTC(2026, 11, 12), data: { content: [{ type: 'text', text: filler + 'уникальныйтермин в конце' }] } },
+  ]))
+  const out = join(home, 'corpus.tsv')
+  buildCorpus({ home, out })
+  const rows = loadCorpus(out)
+  assert.ok(rows[0].text.includes('уникальныйтермин'))
+  assert.equal(queryCorpus(rows, 'уникальныйтермин', { limit: 1 }).length, 1)
+})
