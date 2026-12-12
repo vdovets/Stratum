@@ -3,6 +3,23 @@
 Короткие записи: что задеплоено, где бэкап/откат, чем проверить. Правила —
 [journal.md](journal.md).
 
+## 2026-12-12 15:25 — ops-runner: исходник в git и действие backup_log
+
+- **Что.** На хост выложен `infra/ops-runner/runner.py` из ветки
+  `feat/secrets-read-guard-1` (PR #456, ещё не влит — так было велено пунктом
+  «действие backup_log в ops-runner» из чата владельца 12.12). Служба
+  `ops-runner` перезапущена, `systemctl is-active` → `active`; токен скопирован
+  агенту: `/opt/stacks/dsh/secrets/ops-token` (600).
+- **Чем проверить.** `curl -s http://172.20.0.1:8099/health` → 200;
+  `curl -s -X POST -H "Authorization: Bearer $(cat /run/secrets/ops-token)"
+  http://172.20.0.1:8099/run/backup_log` → хвост журнала бэкапа; в нём первый же
+  разбор показал `HTTP 401: UNAUTHORIZED` от Яндекс Диска.
+- **Откат.** `sudo install -m 755` прежней версии из истории git +
+  `sudo systemctl restart ops-runner`; токен агенту снять
+  (`sudo rm /opt/stacks/dsh/secrets/ops-token`).
+- **Долг.** Выложено до мержа: после мержа сверить `/opt/ops-runner/runner.py`
+  с `main` (`cmp` или `sha256sum`) и записать результат сюда.
+
 ## 2026-12-06 02:45 — счётчик: города включены
 
 - **Что.** Стек `counter` (Portainer id 13) обновлён из `infra/counter/docker-compose.yml`:

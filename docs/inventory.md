@@ -241,3 +241,23 @@ Portainer: снимок тома `/data` — `scripts/portainer-backup.mjs`,
 |---|---|---|---|
 | Антивирусная проверка сайтов | Рег.ру → Хостинг → Антивирус (`u3518569`) | автоматически ежедневно + ручной запуск; **напоминание: таймер `stratum-antivirus-reminder.timer` + push-монитор Kuma id 20 «Антивирус сайтов (неделя)» → Telegram «Алерты»** (`docs/kuma-antivirus.md`; выкачено 06.12) | 2026-12-05 22:50 — «Вирусов нет» (отметка `/var/lib/stratum/antivirus-check`: `scripts/antivirus-check-mark.sh --status`) |
 | Резервные копии хостинга | Рег.ру → Бэкапы (`backup213.hosting.reg.ru`) | ежедневно 00:00–02:00 МСК | 2026-12-05 — есть снимки аккаунта, файлов и БД |
+
+## Хост: только с сервера (снято 2026-12-12)
+
+Эти факты не видны через Portainer, Kuma и `ops-runner` — их снимали по SSH
+(`agent@stratum`, порт 2222) в рамках [ревизии хоста](host-review-2026-12-12.md).
+Перепроверять при каждой ревизии: то, что не проверено, считается неизвестным.
+
+| Что | Значение 2026-12-12 | Как смотреть с хоста |
+|---|---|---|
+| ОС и ядро | Ubuntu 26.04.1 LTS, `7.0.0-44-generic` | `lsb_release -ds` |
+| UFW (файрвол) | `active` | `sudo ufw status` |
+| fail2ban | `active` | `systemctl is-active fail2ban` |
+| Автообновления безопасности | `unattended-upgrades` `active` | `systemctl is-active unattended-upgrades` |
+| Перезагрузка требуется | нет (файла `/var/run/reboot-required` нет) | `cat /var/run/reboot-required` |
+| Ожидают обновления | 7 пакетов | `apt-get -s upgrade \| grep -c ^Inst` |
+| Нагрузка и память | load 1.14 / 1.62 / 1.65 на 6 ядрах; память 6.5 из 11.1 ГБ (59%) | `ops-runner` → `resources` |
+| Аптайм | 14 дней 16 часов | `uptime` |
+
+Ночная проверка этих же цифр (диск, контейнеры, Kuma, код бэкапа) — регламент
+«Хост», [docs/host/README.md](host/README.md).
