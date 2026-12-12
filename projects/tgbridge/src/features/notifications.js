@@ -82,7 +82,8 @@ async function postFallback(text) {
 /**
  * Отправить уведомление.
  * @param {{sessionId?:string, kind?:string, text:string, dedupeKey?:string,
- *          target?(string|{chatId:string|number, threadId?:number})}} input
+ *          target?(string|{chatId:string|number, threadId?:number}),
+ *          buttons?(Array<{text:string,data:string}>|Array<Array<{text:string,data:string}>>)}} input
  *          `target` — адресат по имени темы (`TOPIC_ALIASES`) или явный чат/тема;
  *          приоритет: target → привязка sessionId → «Алерты».
  * @returns {Promise<{ok:boolean, skipped?:boolean, fallback?:boolean, error?:string}>}
@@ -120,14 +121,22 @@ async function notify(input = {}) {
     else { counters.failed += 1; if (key) seen.delete(key); }
     return result;
   }
+  const inline = normalizeButtons(input.buttons);
   try {
-    const { send } = require('../lib/telegram');
+    const { send, sendWith } = require('../lib/telegram');
     // Телеграм может ответить 429 — ждём столько, сколько он просит, и повторяем:
     // уведомление класса А терять нельзя (зеркало так уже делает).
-    const result = await require('../lib/deliver').deliverWithRetry({
-      send, chatId: topic.chatId, threadId: topic.threadId, text: body,
-      delay: input.delay, log: input.log || console, label: 'notify',
-    });
+    const deliver = require('../lib/deliver');
+    const result = inline
+      ? await deliver.retryCall({
+          label: 'notify', delay: input.delay, log: input.log || console,
+          request: () => sendWith(topic.chatId, topic.threadId, body,
+            { inline_keyboard: inline }, { retry: false }),
+        })
+      : await deliver.deliverWithRetry({
+          send, chatId: topic.chatId, threadId: topic.threadId, text: body,
+          delay: input.delay, log: input.log || console, label: 'notify',
+        });
     if (result && result.ok === false) {
       counters.failed += 1;
       // Ключ не закрепляем: следующий повтор (догон, повторный вызов) должен уйти.
@@ -141,6 +150,24 @@ async function notify(input = {}) {
     if (key) seen.delete(key);
     return { ok: false, error: e.message };
   }
+}
+
+/**
+ * Кнопки уведомления → inline_keyboard. Плоский список — одна строка на кнопку;
+ * массив массивов — как передали. Кнопка: {text, data} (data → callback_data).
+ */
+function normalizeButtons(input) {
+  if (!Array.isArray(input) || input.length === 0) return null;
+  const toBtn = (b) => {
+    if (!b || !b.text) return null;
+    const data = String(b.data || b.callbackData || '');
+    if (!data || data.length > 64) return null;
+    return { text: String(b.text).slice(0, 40), callback_data: data };
+  };
+  const rows = input.map((row) => (Array.isArray(row) ? row.map(toBtn).filter(Boolean) : [toBtn(row)].filter(Boolean)))
+    .filter((row) => row.length > 0);
+  if (rows.length === 0) return null;
+  return rows.slice(0, 8);
 }
 
 /** Конец хода: ошибка/отмена — класс А, завершение веб-хода — класс Б с превью. */
@@ -238,6 +265,7 @@ async function handleNotifyRequest(req, res) {
     text,
     dedupeKey: payload.dedupeKey,
     target: payload.target,
+    buttons: payload.buttons,
   });
   const where = result.ok ? (payload.target ? '→' + JSON.stringify(payload.target) : '') : '';
   console.log('notify:', String(payload.sessionId || '').slice(0, 16), payload.kind || 'notify', where,

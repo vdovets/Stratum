@@ -3,6 +3,15 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/). Даты в UTC.
 
+## [1.23.0] — 2026-12-12
+
+### Added
+
+- **Кнопки в уведомлении и решение по событию.** POST /notify принимает `buttons`
+  (список {text, data} или строки списков) — уходит как inline_keyboard. Нажатие
+  `ev:<id>:take|drop` пишет решение файлом `<WORKDIR>/inbox/decisions/<id>.json`,
+  убирает клавиатуру и отвечает в чат. Нужно карточкам приёмника событий.
+
 ## [1.22.1] — 2026-12-12
 
 ### Fixed
