@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spiral Stratum — контур, который учится</title>
-<meta name="description" content="Spiral Stratum — система, в которой агент планирует, проверяет себя тремя стражами и учится на каждой сессии.">
+<title>Spiral Stratum — контур: сессии, задачи, память</title>
+<meta name="description" content="Spiral Stratum — система, в которой агент работает сессиями, задачи живут в одном планере, а память хранит правила, историю и решения.">
 <meta property="og:title" content="Spiral Stratum">
-<meta property="og:description" content="Контур, который учится на каждой сессии: рамка, три стража, журнал, Виток.">
+<meta property="og:description" content="Один контур: сессии агента, Plane с проектом «Сессии», git, три стража и память.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="ru" href="https://spiral.stratum.is/">
@@ -22,6 +22,7 @@
     --accent: #7aa2ff;
     --accent-2: #9b8cff;
     --good: #6ee7b7;
+    --warn: #f0c674;
     --max: 1060px;
   }
   * { box-sizing: border-box; }
@@ -51,7 +52,7 @@
   .hero { padding: 64px 0 40px; }
   .kicker { color: var(--good); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
   h1 { font-size: clamp(30px, 5.2vw, 52px); line-height: 1.1; margin: 14px 0 16px; letter-spacing: -.02em; }
-  .lead { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); max-width: 720px; }
+  .lead { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); max-width: 760px; }
   .buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--line); color: var(--text); font-weight: 600; font-size: 14px; }
   .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #081024; }
@@ -61,16 +62,18 @@
   .sub { color: var(--muted); margin: 0 0 22px; max-width: 760px; }
   .grid { display: grid; gap: 14px; }
   .grid.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
   .card { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
   .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
   .card .tag { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--good); margin-bottom: 10px; }
+  .card.plan .tag { color: var(--warn); }
   .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
   .role { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: rgba(18,26,47,.6); }
   .role b { display: block; font-size: 14px; }
   .role span { color: var(--muted); font-size: 13px; }
   .figure { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; overflow: auto; }
-  .figure img { display: block; width: 100%; min-width: 560px; height: auto; }
+  .figure img { display: block; width: 100%; min-width: 640px; height: auto; }
   .steps { counter-reset: step; display: grid; gap: 12px; }
   .step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
   .step::before { counter-increment: step; content: counter(step); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(122,162,255,.15); color: var(--accent); font-weight: 700; font-size: 13px; }
@@ -80,6 +83,7 @@
   .link-card { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: rgba(18,26,47,.7); }
   .link-card b { display: block; margin-bottom: 4px; }
   .link-card span { color: var(--muted); font-size: 13.5px; }
+  .note { border-left: 3px solid var(--warn); padding: 4px 0 4px 14px; color: var(--muted); margin: 18px 0 0; font-size: 14.5px; }
   footer { margin-top: 40px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   @media (max-width: 640px) { .hero { padding-top: 40px; } .nav-links { display: none; } footer { flex-direction: column; } }
 </style>
@@ -90,9 +94,11 @@
     <div class="nav">
       <div class="brand"><img src="logo.svg" alt="" width="34" height="34"> Spiral Stratum</div>
       <nav class="nav-links" aria-label="Основное">
-        <a href="#how">Как работает</a>
-        <a href="#guardians">Стражи</a>
-        <a href="#links">Ссылки</a>
+        <a href="#contour">Контур</a>
+        <a href="#session">Сессия</a>
+        <a href="#memory">Память</a>
+        <a href="#plan">План</a>
+        <a href="history.html">История</a>
         <a class="lang" href="en/" hreflang="en" lang="en">EN</a>
       </nav>
     </div>
@@ -103,10 +109,11 @@
       <div class="hero-grid">
         <div>
           <div class="kicker">контур, который учится</div>
-          <h1>Агент, который планирует,<br>проверяет себя и учится</h1>
-          <p class="lead">Spiral Stratum — рабочая система вокруг агента: рамка цели и плана, три стража в конце каждой сессии, журнал инцидентов и недельный Виток. Не «умный чат», а контур, который становится точнее от сессии к сессии.</p>
+          <h1>Агент работает сессиями.<br>Задачи, код и память — в одном контуре</h1>
+          <p class="lead">Spiral Stratum — рабочая система вокруг агента: одна сессия — одна задача, правила и решения живут в git, память — в документах и истории, а каждую сессию закрывают три стража. Это не «умный чат», а контур, который становится точнее от сессии к сессии.</p>
           <div class="buttons">
-            <a class="btn primary" href="#how">Как это работает</a>
+            <a class="btn primary" href="#contour">Как устроено</a>
+            <a class="btn" href="history.html">История версий</a>
             <a class="btn" href="https://github.com/vdovets/spiral_stratum">GitHub</a>
           </div>
         </div>
@@ -114,60 +121,68 @@
       </div>
     </section>
 
-    <section id="roles">
-      <h2>Пять ролей, один контур</h2>
-      <p class="sub">У каждой части своя работа; вместе они дают то, чего нет у чата: видимость, проверку и память.</p>
-      <div class="roles">
-        <div class="role"><b>Plane — пульт</b><span>задачи, статусы, решения и карта работы</span></div>
-        <div class="role"><b>Git — ДНК</b><span>правила, код, документы, история</span></div>
-        <div class="role"><b>DSH — руки</b><span>сессии, инструменты, действия</span></div>
-        <div class="role"><b>Спираль — иммунитет</b><span>стражи, инциденты, уроки</span></div>
-        <div class="role"><b>Портал — витрина</b><span>что сделано и как это видно</span></div>
-      </div>
-    </section>
-
-    <section id="guardians">
-      <h2>Три стража сессии</h2>
-      <p class="sub">В конце каждой сессии работу смотрят трое — по фактам, а не по обещаниям.</p>
-      <div class="grid three">
-        <article class="card"><div class="tag">логика</div><h3>Логик</h3><p>Сверяет карточку сессии с тем, что реально сделано: цель, дифф, проверки, противоречия.</p></article>
-        <article class="card"><div class="tag">направление</div><h3>Навигатор</h3><p>Смотрит, ведёт ли работа к тому, что просил владелец, и чего в отчёте не хватает.</p></article>
-        <article class="card"><div class="tag">процесс</div><h3>Методист</h3><p>Судит порядок и цену: где лишние шаги, что повторяется, какой урок записать в журнал.</p></article>
-      </div>
-    </section>
-
-    <section id="how">
-      <h2>Как проходит сессия</h2>
-      <p class="sub">Четыре шага, которые повторяются каждый раз — поэтому система и учится.</p>
-      <div class="steps">
-        <div class="step"><div><b>Рамка</b><span>Цель одной фразой и план из проверяемых пунктов — до первой правки.</span></div></div>
-        <div class="step"><div><b>Работа</b><span>Агент делает шаги в интерфейсах и коде, каждый блок заканчивает строкой «простыми словами».</span></div></div>
-        <div class="step"><div><b>Стражи</b><span>Три проверки находят ошибки и повторяющиеся проблемы; P1 чинится сразу.</span></div></div>
-        <div class="step"><div><b>Виток</b><span>Раз в неделю — диагноз, не больше трёх изменений, проверка эффекта и память: правила, навыки, playbook.</span></div></div>
-      </div>
-    </section>
-
     <section id="contour">
-      <h2>Контур целиком</h2>
-      <p class="sub">Владелец, пульт, руки, ДНК, иммунитет и витрина — одна схема.</p>
-      <div class="figure"><img src="spiral.svg" alt="Схема контура Spiral Stratum: владелец, Plane, DSH, git, Спираль и портал"></div>
+      <h2>Один контур</h2>
+      <p class="sub">Шесть частей, у каждой своя работа. Вместе они дают то, чего нет у чата: видимость, проверку и память.</p>
+      <div class="roles">
+        <div class="role"><b>Владелец</b><span>задача, приоритет и «да» на необратимое</span></div>
+        <div class="role"><b>Портал</b><span>витрина: что работает и что в плане</span></div>
+        <div class="role"><b>Plane</b><span>одно пространство, проект «Сессии», задача = сессия</span></div>
+        <div class="role"><b>DSH</b><span>руки: сессии, инструменты, песочница</span></div>
+        <div class="role"><b>Git</b><span>код, документы, правила, история</span></div>
+        <div class="role"><b>Спираль</b><span>стражи, журнал, недельный Виток</span></div>
+      </div>
+      <div class="figure" style="margin-top:16px"><img src="spiral.svg" alt="Схема контура Spiral Stratum: владелец, портал, Plane, DSH, движок, git, Спираль, память и план"></div>
+      <p class="note">Пунктиром — то, что ещё не работает. План не выдаём за работающее: у каждого пункта внизу сказано, на какой он стадии.</p>
+    </section>
+
+    <section id="session">
+      <h2>Как идёт сессия</h2>
+      <p class="sub">Одна сессия — одна задача. Это правило одинаково для веба, Telegram и Plane.</p>
+      <div class="steps">
+        <div class="step"><div><b>Рамка</b><span>Цель одной фразой, план из проверяемых пунктов и контракт: что считаем готовым, что не трогаем, где риск.</span></div></div>
+        <div class="step"><div><b>Работа</b><span>Агент делает шаги в интерфейсах и коде. Каждый блок заканчивается строкой «простыми словами» — для человека, а не для лога.</span></div></div>
+        <div class="step"><div><b>Стражи</b><span>Логик, Навигатор и Методист смотрят факты, направление и процесс. Что ломает пользователя — чинится сразу.</span></div></div>
+        <div class="step"><div><b>Память</b><span>Карточка сессии, урок в журнале и запись в git. Следующая сессия начинает с правил, а не с чистого листа.</span></div></div>
+      </div>
+    </section>
+
+    <section id="memory">
+      <h2>Память</h2>
+      <p class="sub">Документы отвечают «где у нас про X», история — «что мы говорили». Поиск по смыслу — ещё спека, и мы не делаем вид, что он работает.</p>
+      <div class="grid three">
+        <article class="card"><div class="tag">работает</div><h3>Карта знаний</h3><p>Одна строка на документ: о чём он, ключевые слова, разделы. Поиск по карте занимает секунды и стоит дешевле чтения всего репозитория.</p></article>
+        <article class="card"><div class="tag">работает</div><h3>Выжимка истории</h3><p>Реплики прошлых сессий собираются в выжимку: «где мы это обсуждали». Секреты маскируются, файл живёт только во временном каталоге.</p></article>
+        <article class="card plan"><div class="tag">спека</div><h3>Поиск по смыслу</h3><p>Эмбеддинги и локальная модель на втором узле — спецификация. Пока её нет, честный ответ — «не работает», а не «почти».</p></article>
+      </div>
+    </section>
+
+    <section id="plan">
+      <h2>Что в плане и чего не обещаем</h2>
+      <p class="sub">Три вещи описаны и ждут решения владельца; одна дверь написана, но ещё не выложена.</p>
+      <div class="grid two">
+        <article class="card plan"><div class="tag">предложено · 0018</div><h3>Второй узел</h3><p>Стенд, DR-хост и площадка для локальных моделей. Не второй DSH: один репозиторий и один контекст. Ждёт выбора владельца.</p></article>
+        <article class="card plan"><div class="tag">предложено · 0019</div><h3>Экономия токенов</h3><p>Резать контекст, а не менять модель: почти весь расход — перечитывание одного и того же. Этапы не начаты без «да».</p></article>
+        <article class="card plan"><div class="tag">код есть · не выложено</div><h3>Дверь событий</h3><p>Один приёмник, ключ на источник, карантин. Написана и проверена тестами, но в интернет ещё не выставлена.</p></article>
+        <article class="card plan"><div class="tag">спека</div><h3>Память по смыслу</h3><p>Локальные эмбеддинги вместо чтения всех документов. Без работающего узла скрипт не имитируется — «нет ответа» лучше выдумки.</p></article>
+      </div>
     </section>
 
     <section id="links">
       <h2>Где смотреть</h2>
       <p class="sub">Код и правила открыты; вход в рабочий портал — для владельца.</p>
       <div class="links">
-        <a class="link-card" href="https://github.com/vdovets/spiral_stratum"><b>GitHub · spiral_stratum</b><span>устав, протокол, скиллы, журнал</span></a>
+        <a class="link-card" href="history.html"><b>История версий</b><span>что и когда появилось, версии компонентов</span></a>
+        <a class="link-card" href="https://github.com/vdovets/spiral_stratum"><b>GitHub · spiral_stratum</b><span>устав, протокол, скиллы, публичные документы</span></a>
         <a class="link-card" href="https://t.me/spiral_stratum_one"><b>Telegram · канал</b><span>новости и заметки контура</span></a>
         <a class="link-card" href="https://t.me/Spiral_stratum_bot"><b>Telegram · боты</b><span>центр, исполнитель, алерты</span></a>
-        <a class="link-card" href="https://core.offlinenet.io/spiral.html"><b>Портал</b><span>страница Спирали (вход для владельца)</span></a>
       </div>
     </section>
   </main>
 
   <footer>
     <span>Spiral Stratum · Stratum · 2026</span>
-    <span>сделано агентом, проверено стражами</span>
+    <span>сделано агентом, проверено стражами · <a href="history.html">история</a></span>
   </footer>
 </div>
 </body>

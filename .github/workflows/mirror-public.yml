@@ -1,0 +1,37 @@
+name: mirror-public
+
+# Публичное зеркало vdovets/spiral_stratum. Список файлов — docs/public/mirror.md.
+# Без секрета PUBLIC_MIRROR_TOKEN job не падает: notice и успешный выход,
+# чтобы main не краснел из-за отсутствия PAT. Значение токена не печатается.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/public/**
+      - scripts/mirror-public.sh
+      - .github/workflows/mirror-public.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Проверить, что сборка зеркала безопасна
+        run: bash scripts/mirror-public.sh --out /tmp/public
+      - name: Опубликовать
+        env:
+          PUBLIC_MIRROR_TOKEN: ${{ secrets.PUBLIC_MIRROR_TOKEN }}
+        run: |
+          if [ -z "$PUBLIC_MIRROR_TOKEN" ]; then
+            echo "::notice title=mirror-public::PUBLIC_MIRROR_TOKEN не задан — зеркало не обновлялось"
+            exit 0
+          fi
+          bash scripts/mirror-public.sh --push

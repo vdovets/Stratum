@@ -1,71 +1,119 @@
-<svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,Consolas,monospace" role="img" aria-label="Контур Spiral Stratum: владелец, Plane-пульт, DSH-руки, git-ДНК, Спираль и портал">
+<svg viewBox="0 0 980 640" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,Consolas,monospace" role="img" aria-label="Текущий контур Spiral Stratum: владелец, портал, Plane с проектом Сессии, сессия DSH, движок, git, Спираль, память, связи и план">
   <defs>
-    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7aa2ff"/>
+    </marker>
+    <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9b8cff"/>
     </marker>
   </defs>
   <style>
-    .b { fill:#fff; stroke:#c9c4b8; stroke-width:1.2; }
-    .d { fill:#fff; stroke:#b9b3a5; stroke-width:1.2; stroke-dasharray:5 4; }
-    .l { font-size:13px; fill:#1c1c1c; letter-spacing:.02em; }
-    .s { font-size:10.5px; fill:#6b6b6b; }
-    .t { font-size:10px; fill:#8b8677; letter-spacing:.14em; }
-    .n { stroke:#6b6b6b; stroke-width:1.2; fill:none; marker-end:url(#a2); }
-    .nd { stroke:#8b8677; stroke-width:1.2; fill:none; stroke-dasharray:5 4; marker-end:url(#a2); }
+    .b { fill:#121a2f; stroke:#243252; stroke-width:1.2; }
+    .d { fill:#121a2f; stroke:#9b8cff; stroke-width:1.2; stroke-dasharray:5 4; }
+    .l { font-size:13px; fill:#e8edf8; letter-spacing:.02em; }
+    .s { font-size:10.5px; fill:#9aa8c4; }
+    .t { font-size:10px; fill:#6ee7b7; letter-spacing:.14em; }
+    .w { font-size:10px; fill:#f0c674; letter-spacing:.14em; }
+    .n { stroke:#7aa2ff; stroke-width:1.2; fill:none; marker-end:url(#a); }
+    .nd { stroke:#9b8cff; stroke-width:1.2; fill:none; stroke-dasharray:5 4; marker-end:url(#ad); }
+    .nb { stroke:#7aa2ff; stroke-width:1.2; fill:none; }
+    .ndb { stroke:#9b8cff; stroke-width:1.2; fill:none; stroke-dasharray:5 4; }
   </style>
 
-  <text x="20" y="16" class="t">SPIRAL STRATUM · ПУЛЬТ · ДНК · РУКИ · ВИТРИНА</text>
+  <text x="20" y="24" class="t">SPIRAL STRATUM · ТЕКУЩИЙ КОНТУР · 13.12.2026</text>
 
-  <rect x="20" y="26" width="160" height="70" rx="8" class="b"/>
-  <text x="34" y="50" class="l">ВЛАДЕЛЕЦ</text>
-  <text x="34" y="70" class="s">задача · приоритет</text>
-  <text x="34" y="86" class="s">решение · «да»</text>
+  <!-- владелец и портал -->
+  <rect x="20" y="40" width="260" height="64" rx="8" class="b"/>
+  <text x="34" y="62" class="l">ВЛАДЕЛЕЦ</text>
+  <text x="34" y="80" class="s">задача · приоритет · решения</text>
+  <text x="34" y="94" class="s">«да» на необратимое</text>
+  <path class="n" d="M150 104 L150 124"/>
 
-  <path class="n" d="M180 61 L220 61"/>
+  <rect x="20" y="124" width="260" height="64" rx="8" class="b"/>
+  <text x="34" y="146" class="l">ПОРТАЛ · ВИТРИНА</text>
+  <text x="34" y="164" class="s">что работает и что в плане</text>
+  <text x="34" y="178" class="s">история версий · вход</text>
+  <path class="n" d="M150 188 L150 208"/>
 
-  <rect x="220" y="26" width="300" height="70" rx="8" class="b"/>
-  <text x="234" y="50" class="l">PLANE · ПУЛЬТ</text>
-  <text x="234" y="70" class="s">задачи · статусы · решения</text>
-  <text x="234" y="86" class="s">карта работ · вебхуки · Telegram</text>
+  <rect x="20" y="208" width="260" height="108" rx="8" class="b"/>
+  <text x="34" y="230" class="l">PLANE · ОДНО ПРОСТРАНСТВО</text>
+  <text x="34" y="248" class="s">проект «Сессии»</text>
+  <text x="34" y="263" class="s">задача = сессия</text>
+  <text x="34" y="278" class="s">статус · архив · комментарии</text>
+  <text x="34" y="297" class="s">одна страница «Законы»</text>
 
-  <path class="n" d="M330 96 L330 140"/>
-  <text x="338" y="122" class="s">наряд</text>
-  <path class="nd" d="M410 140 L410 100"/>
-  <text x="418" y="122" class="s">статус</text>
+  <!-- сессия, движок, git -->
+  <rect x="310" y="40" width="350" height="104" rx="8" class="b"/>
+  <text x="324" y="62" class="l">СЕССИЯ DSH</text>
+  <text x="324" y="80" class="s">рамка: цель · план · контракт</text>
+  <text x="324" y="95" class="s">инструменты · песочница · PR</text>
+  <text x="324" y="110" class="s">каждый блок — «простыми словами»</text>
 
-  <rect x="220" y="140" width="300" height="70" rx="8" class="b"/>
-  <text x="234" y="164" class="l">DSH · РУКИ</text>
-  <text x="234" y="184" class="s">сессия · инструменты · песочница</text>
-  <text x="234" y="200" class="s">подтверждения · PR</text>
+  <rect x="310" y="164" width="350" height="104" rx="8" class="b"/>
+  <text x="324" y="186" class="l">ДВИЖОК СЕССИЙ</text>
+  <text x="324" y="204" class="s">старт → «В работе»</text>
+  <text x="324" y="219" class="s">архив ≥ 5 мин → «Готово»</text>
+  <text x="324" y="234" class="s">зеркало цели и плана в задаче</text>
+  <text x="324" y="253" class="s">одна сессия = одна задача</text>
 
-  <path class="n" d="M330 210 L330 254"/>
-  <text x="338" y="236" class="s">git push</text>
-  <path class="nd" d="M410 254 L410 214"/>
-  <text x="418" y="236" class="s">rebase</text>
+  <rect x="310" y="288" width="350" height="104" rx="8" class="b"/>
+  <text x="324" y="310" class="l">GIT</text>
+  <text x="324" y="328" class="s">код · документы · правила</text>
+  <text x="324" y="343" class="s">история · ревью · откат</text>
+  <text x="324" y="358" class="s">источник правды, а не копия</text>
 
-  <rect x="220" y="254" width="300" height="70" rx="8" class="b"/>
-  <text x="234" y="278" class="l">GIT · ДНК</text>
-  <text x="234" y="298" class="s">правила · код · документы</text>
-  <text x="234" y="314" class="s">журнал · история · откат</text>
+  <!-- стрелки центр -->
+  <path class="n" d="M280 248 L310 216"/>
+  <text x="284" y="238" class="s">наряд</text>
+  <path class="nd" d="M310 250 L280 272"/>
+  <text x="284" y="270" class="s">статус</text>
 
-  <path class="n" d="M330 324 L330 368"/>
-  <text x="338" y="350" class="s">витрина</text>
+  <path class="n" d="M470 144 L470 164"/>
+  <text x="478" y="158" class="s">шаг</text>
+  <path class="nd" d="M500 164 L500 144"/>
+  <text x="508" y="158" class="s">событие</text>
 
-  <rect x="220" y="368" width="300" height="46" rx="8" class="b"/>
-  <text x="234" y="390" class="l">ПОРТАЛ</text>
-  <text x="234" y="406" class="s">core.offlinenet.io · обзор и входы</text>
+  <path class="n" d="M470 268 L470 288"/>
+  <text x="478" y="282" class="s">коммит</text>
+  <path class="nd" d="M500 288 L500 268"/>
+  <text x="508" y="282" class="s">правила</text>
 
-  <rect x="560" y="26" width="320" height="120" rx="8" class="b"/>
-  <text x="574" y="50" class="l">СПИРАЛЬ · ИММУНИТЕТ</text>
-  <text x="574" y="70" class="s">рамка · Логик · Навигатор · Методист</text>
-  <text x="574" y="88" class="s">журнал инцидентов · Виток</text>
-  <text x="574" y="106" class="s">урок → правило → проверка</text>
-  <text x="574" y="124" class="s">тишина при норме · письмо по аномалии</text>
+  <!-- спираль, память, связи -->
+  <rect x="690" y="40" width="270" height="136" rx="8" class="b"/>
+  <text x="704" y="62" class="l">СПИРАЛЬ · РАМКА</text>
+  <text x="704" y="80" class="s">Логик · Навигатор · Методист</text>
+  <text x="704" y="95" class="s">журнал инцидентов</text>
+  <text x="704" y="110" class="s">Виток: вс 19:00</text>
+  <text x="704" y="125" class="s">урок → правило или проверка</text>
 
-  <path class="n" d="M520 160 L560 120"/>
-  <text x="520" y="140" class="s">карточки</text>
-  <path class="nd" d="M560 100 L520 176"/>
-  <text x="524" y="188" class="s">правила</text>
+  <rect x="690" y="196" width="270" height="120" rx="8" class="b"/>
+  <text x="704" y="218" class="l">ПАМЯТЬ</text>
+  <text x="704" y="236" class="s">карта знаний — работает</text>
+  <text x="704" y="251" class="s">recall — работает</text>
+  <text x="704" y="266" class="s">memory-search — спека</text>
+  <text x="704" y="281" class="s">правила · карточки · история</text>
 
-  <text x="580" y="200" class="s">Plane хранит состояние, git — правду</text>
+  <rect x="690" y="336" width="270" height="120" rx="8" class="b"/>
+  <text x="704" y="358" class="l">СВЯЗИ</text>
+  <text x="704" y="376" class="s">мост Telegram 1.23.2</text>
+  <text x="704" y="391" class="s">почта: адреса, теги, маршруты</text>
+  <text x="704" y="406" class="s">аналитика — из данных</text>
+  <text x="704" y="421" class="s">каждая тема = сессия</text>
+
+  <path class="n" d="M660 92 L690 92"/>
+  <text x="664" y="84" class="s">стражи</text>
+  <path class="n" d="M825 176 L825 196"/>
+  <text x="833" y="190" class="s">уроки</text>
+  <path class="nd" d="M690 240 C668 240 668 120 660 104"/>
+  <path class="n" d="M660 340 L690 376"/>
+  <path class="nd" d="M690 396 L660 360"/>
+
+  <!-- план -->
+  <rect x="310" y="480" width="650" height="136" rx="8" class="d"/>
+  <text x="324" y="502" class="w">В ПЛАНЕ · НЕ ОБЕЩАЕМ</text>
+  <text x="324" y="522" class="s">ingress-дверь: код есть, в интернет не выложена</text>
+  <text x="324" y="540" class="s">второй узел (0018): предложено, ждёт «да»</text>
+  <text x="324" y="558" class="s">клерк и эмбеддинги, Ollama (0019): предложено</text>
+  <text x="324" y="576" class="s">память по смыслу (memory-search): спека, кода нет</text>
+  <text x="324" y="598" class="s">пунктир = не работает; сплошная линия = работает сегодня</text>
 </svg>

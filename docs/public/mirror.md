@@ -1,0 +1,56 @@
+# Публичное зеркало: что уезжает наружу
+
+Зеркало — витрина, а не резервная копия. Список **явный**: файл, которого здесь
+нет, не публикуется, даже если он лежит в `docs/public/`. Собирает
+`scripts/mirror-public.sh`, публикует GitHub Action по push в `main`.
+
+## Разрешённый список
+
+| В зеркале | Источник | Зачем |
+|---|---|---|
+| `README.md` | `docs/public/README.md` | что это и что внутри |
+| `LICENSE` | `docs/public/LICENSE` | MIT для файлов зеркала |
+| `docs/charter.md` | `docs/public/charter.md` | публичная копия устава |
+| `docs/protocol.md` | `docs/public/protocol.md` | публичная копия протокола |
+| `docs/skills.md` | `docs/public/skills.md` | каталог навыков |
+| `docs/versions.md` | `docs/public/versions.md` | история версий (RU) |
+| `docs/versions.en.md` | `docs/public/versions.en.md` | история версий (EN) |
+
+## Что не уезжает никогда
+
+- `AGENTS.md`, `docs/**` вне `docs/public/`, `docs/sessions/`, `docs/audit/`,
+  `docs/history/`, `docs/incidents.md`;
+- `.agents/skills/**` целиком (в зеркале только каталог `skills.md`);
+- `infra/`, `scripts/`, `projects/`, `journal/`, `inbox/`, `ops/`, `secrets/`;
+- всё, что похоже на адрес, ключ или токен. Скрипт перед публикацией ищет IP и
+  `/opt/` в собранном дереве и падает, если нашёл.
+
+## Как обновить
+
+```bash
+bash scripts/mirror-public.sh --out /tmp/public   # собрать дерево и посмотреть глазами
+bash scripts/mirror-public.sh --push              # опубликовать (нужен PAT в окружении)
+```
+
+`--push` берёт токен только из `PUBLIC_MIRROR_TOKEN` (секрет репозитория или
+`scripts/ask-secret.sh`). Токен не печатается и в файлы не попадает.
+
+**Теги.** Тег приватного репозитория в зеркало не переносится: он указывает на
+коммит и тянет за собой всю историю (AGENTS.md, сессии, инфраструктуру). Тег
+релиза ставится на коммит зеркала вручную — тогда наружу уходит только allowlist.
+
+## Как проверить
+
+```bash
+bash scripts/mirror-public.sh --out /tmp/public \
+  && find /tmp/public -type f | sort \
+  && git ls-remote https://github.com/vdovets/spiral_stratum | head
+```
+
+Если секрет не задан, workflow не падает: он пишет notice «зеркало не обновлялось»
+и завершается успешно. Так `main` не краснеет из-за отсутствия PAT.
+
+## Откат
+
+Зеркало — производное: удалить коммит в публичном репозитории (или вернуть файл
+из предыдущего) и поправить список здесь. Приватный репозиторий не меняется.
