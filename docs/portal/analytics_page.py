@@ -136,8 +136,10 @@ def _block(page, data, snapshot):
                              part.get('severities', {}).get('P2', 0),
                              part.get('severities', {}).get('P3', 0)]]))
     elif page == 'debts' and part:
-        body.append(bars([{'label': 'открыто P2', 'value': part['open'].get('P2', 0)},
+        body.append(bars([{'label': 'открыто P1', 'value': part['open'].get('P1', 0)},
+                          {'label': 'открыто P2', 'value': part['open'].get('P2', 0)},
                           {'label': 'открыто P3', 'value': part['open'].get('P3', 0)},
+                          {'label': 'закрыто P1', 'value': part['done'].get('P1', 0)},
                           {'label': 'закрыто P2', 'value': part['done'].get('P2', 0)},
                           {'label': 'закрыто P3', 'value': part['done'].get('P3', 0)}]))
     elif page == 'traffic' and part:

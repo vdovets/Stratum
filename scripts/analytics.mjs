@@ -68,10 +68,15 @@ export function collectSpiral() {
 /** Долги: сколько открыто по приоритету, сколько закрыто. */
 export function collectDebts() {
   const text = existsSync(join(ROOT, 'docs', 'backlog.md')) ? read('docs/backlog.md') : ''
-  const lines = text.split('\n')
-  const count = (mark, pr) => lines.filter((l) => new RegExp('^\\s*- \\[' + mark + '\\].*\\*\\*' + pr).test(l)).length
-  const open = { P1: count(' ', 'P1'), P2: count(' ', 'P2'), P3: count(' ', 'P3') }
-  const done = { P1: count('x', 'P1'), P2: count('x', 'P2'), P3: count('x', 'P3') }
+  const open = { P1: 0, P2: 0, P3: 0 }
+  const done = { P1: 0, P2: 0, P3: 0 }
+  for (const line of text.split('\n')) {
+    // Пункт долга: список, необязательный чекбокс, необязательные звёздочки, приоритет.
+    const m = /^\s*- (?:(\[[ x]\]) )?\*{0,2}(P[123])\b/.exec(line)
+    if (!m) continue
+    const closed = m[1] === '[x]'
+    ;(closed ? done : open)[m[2]] += 1
+  }
   return { open, done, total: open.P1 + open.P2 + open.P3 + done.P1 + done.P2 + done.P3 }
 }
 
@@ -144,7 +149,7 @@ export function collectRecon() {
   if (!existsSync(file)) return { ok: 0, mismatch: 0, missing: 0, unknown: 0, total: 0 }
   const counts = { '✅': 0, '⚠️': 0, '❌': 0, '❓': 0 }
   for (const line of read('docs/recon/matrix.md').split('\n')) {
-    if (!line.startsWith('|') || !/^(ST|DM|BT|PR|DC|EX)-/.test(line.replace(/^\|\s*/, ''))) continue
+    if (!line.startsWith('|') || !/^[A-Z]{2}-\d+/.test(line.replace(/^\|\s*/, ''))) continue
     for (const mark of Object.keys(counts)) {
       const hits = line.split(mark).length - 1
       counts[mark] += hits

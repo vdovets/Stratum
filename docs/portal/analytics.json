@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T15:35:46Z",
+  "generatedAt": "2026-12-12T15:39:37Z",
   "spiral": {
     "weeks": [
       {
@@ -35,16 +35,16 @@
   },
   "debts": {
     "open": {
-      "P1": 1,
-      "P2": 23,
-      "P3": 17
+      "P1": 5,
+      "P2": 37,
+      "P3": 79
     },
     "done": {
       "P1": 0,
-      "P2": 13,
-      "P3": 11
+      "P2": 15,
+      "P3": 13
     },
-    "total": 65
+    "total": 149
   },
   "traffic": {
     "days": [
@@ -156,9 +156,9 @@
       {
         "month": "2026-12",
         "dirs": {
-          "docs": 55152,
+          "docs": 55678,
+          "scripts": 19896,
           "journal": 12446,
-          "scripts": 19663,
           "projects": 25886,
           ".github": 547,
           "infra": 20393,
@@ -170,22 +170,22 @@
     ]
   },
   "recon": {
-    "ok": 477,
-    "mismatch": 0,
+    "ok": 608,
+    "mismatch": 1,
     "missing": 1,
     "unknown": 10,
-    "total": 488
+    "total": 620
   },
   "prs": {
     "days": [
       {
         "date": "2026-12-11",
-        "opened": 21,
-        "merged": 21
+        "opened": 20,
+        "merged": 20
       },
       {
         "date": "2026-12-12",
-        "opened": 79,
+        "opened": 80,
         "merged": 75
       }
     ],
@@ -197,14 +197,14 @@
       {
         "name": "plugins",
         "total": 25,
-        "failed": 7,
-        "rate": 28
+        "failed": 6,
+        "rate": 24
       },
       {
         "name": "portal",
         "total": 25,
-        "failed": 1,
-        "rate": 4
+        "failed": 2,
+        "rate": 8
       },
       {
         "name": "tgbridge",

@@ -143,7 +143,6 @@ PAGES = [
     ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
     ('commands.html', 'команды', 'Контроль', 'docs/portal/commands.md', '2026-12-12'),
     ('catalog.html', 'каталог', 'Контроль', 'docs/portal/catalog.json', '2026-12-12'),
-    ('analytics.html', 'аналитика', 'Аналитика', 'docs/portal/analytics.json', '2026-12-12'),
     ('knowledge.html', 'карта знаний', 'Контроль', 'docs/knowledge-map.md', '2026-12-12'),
     ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
     ('github.html', 'правила и цикл', 'GitHub', 'docs/github/portal.md', '2026-12-09'),
@@ -184,6 +183,7 @@ PAGES = [
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
     ('crypto.html', 'крипто', 'Проект', 'docs/portal/crypto.md', '2026-12-06'),
     ('journal.html', 'журнал', 'Проект', 'docs/portal/journal.md', '2026-12-06'),
+    ('analytics.html', 'аналитика', 'Аналитика', 'docs/portal/analytics.json', '2026-12-12'),
 ]
 
 CSS = """
