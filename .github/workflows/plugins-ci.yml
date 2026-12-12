@@ -75,6 +75,8 @@ jobs:
         run: node scripts/catalog-check.mjs --quiet
       - name: Тесты гейта стражей (pending, нет поля, токен ветки, без карточки)
         run: node --test scripts/gh-guards.test.mjs
+      - name: Тесты правила «продукт → страница портала»
+        run: node --test scripts/portal-sync.test.mjs
       - name: Тесты карты знаний (покрытие, разбор строк, вычитка переживает --write)
         run: node --test scripts/knowledge-map.test.mjs
       - name: Тесты выжимки истории (реплики, секреты, IDF, сниппет)
@@ -156,3 +158,20 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/gh-guards-check.mjs --branch "$GITHUB_HEAD_REF"
+
+  portal:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Правило «продукт меняется — страница портала тоже»
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          node scripts/portal-sync.mjs --check --base "origin/${{ github.base_ref }}"

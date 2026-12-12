@@ -63,7 +63,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.22.0'
+VERSION = '1.23.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -146,7 +146,7 @@ PAGES = [
     ('knowledge.html', 'карта знаний', 'Контроль', 'docs/knowledge-map.md', '2026-12-12'),
     ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
     ('github.html', 'правила и цикл', 'GitHub', 'docs/github/portal.md', '2026-12-09'),
-    ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-06'),
+    ('bot.html', 'бот: что умеет и команды', 'Бот', 'docs/portal/bot-features.md', '2026-12-12'),
     ('tags.html', 'теги', 'Бот', 'docs/tags.md', '2026-12-08'),
     ('guide.html', 'инструкция бота', 'Бот', 'docs/portal/guide.md', '2026-12-03'),
     ('code.html', 'код бота', 'Бот', 'projects/tgbridge/src/', '2026-12-06'),
@@ -614,10 +614,32 @@ def page_bot(commands):
         body = ''.join(f'<tr><td><code>/{c}</code></td><td class=d>{html.escape(t)}</td></tr>'
                        for c, t in rows)
         sections.append(f'<h2>{html.escape(group)}</h2><table>{body}</table>')
+    # Что умеет бот и как идёт сообщение — отдельным источником (bot-features.md
+    # и bot-flow.svg): текст читается в GitHub, а страница собирается из него же.
+    features = ''
+    try:
+        with open(os.path.join(ROOT, 'bot-features.md'), encoding='utf-8') as handle:
+            features, _toc = md.render(handle.read())
+            features = '<div class=guide>' + features + '</div>'
+    except OSError:
+        features = ''
+    figure = ''
+    try:
+        with open(os.path.join(ROOT, 'bot-flow.svg'), encoding='utf-8') as handle:
+            cap = ('<p class=figure-cap>Путь сообщения: тема → приём → очередь → '
+                   'агент → ответ в тему и в веб. Красный пунктир — служебная тема, '
+                   'где ход не запускается.</p>')
+            figure = '<div class=figure>' + handle.read() + cap + '</div>'
+    except OSError:
+        figure = ''
     body = f"""<p class=lead>Бот — тонкое окно к тому же агенту, что и веб: тема в Telegram
-и вкладка в браузере смотрят в один разговор. Ниже {count} команд; список собирается
-из кода бота при сборке портала. Подробный разбор со сценариями, кнопками и глоссарием —
+и вкладка в браузере смотрят в один разговор. Ниже — что бот умеет, схема пути
+сообщения и все {count} команд; список команд собирается из кода бота при сборке
+портала. Подробный разбор со сценариями, кнопками и глоссарием —
 <a href="guide.html">инструкция</a>.</p>
+{figure}{features}<h2>Все команды · {count}</h2>
+<div class=lead>По группам, как в меню бота. Описание — из того же списка, что
+показывает Telegram.</div>
 {''.join(sections)}"""
     return shell('Бот', f'Telegram-бот · {count} команд', body, 'bot.html')
 

@@ -38,6 +38,7 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
 import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
+import { checkPortal, changedFiles as portalChangedFiles } from './portal-sync.mjs'
 import { checkCard } from './check-session-card.mjs'
 
 const argv = process.argv.slice(2)
@@ -71,9 +72,10 @@ const USAGE = [
   '  --timeout 900         лимит ожидания проверок в --wait, секунды',
   '  --recreate            пересоздать PR (на ветке был закрытый PR)',
   '  --allow-no-guards="причина"  обойти стражи и форму карточки; причина обязана быть в теле PR',
+  '  --allow-no-portal="причина"  обойти правило «продукт меняется — страница тоже»',
   '  --help, -h            эта подсказка',
 ].join('\n')
-const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards'])
+const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--allow-no-portal'])
 const BOOL_FLAGS = new Set([
   '--auto', '--no-auto', '--draft', '--update', '--wait', '--recreate', '--help', '-h',
 ])
@@ -193,6 +195,23 @@ async function guardClosedPr() {
 }
 
 /** Карточки сессий из запушенного HEAD: рабочее дерево может врать. */
+/**
+ * Правило «продукт меняется — страница портала меняется в том же PR»:
+ * локальная проверка перед PR; в CI то же самое делает job portal.
+ */
+function guardPortal() {
+  const files = (() => { try { return changedFiles() || [] } catch { return [] } })()
+  const result = checkPortal({ files, body: opt('--body', ''), bypass: flagValue('--allow-no-portal') })
+  if (result.ok) {
+    console.log('портал: ' + result.reason)
+    return true
+  }
+  console.error('ошибка: ' + result.reason)
+  for (const area of result.areas) console.error('  ' + area.name + ' → обновите: ' + area.hint)
+  console.error('обоснованный обход: --allow-no-portal="причина" и portal-bypass: причина в теле PR')
+  return false
+}
+
 function readHeadCards() {
   try {
     const list = git('ls-tree', '-r', '--name-only', 'HEAD', 'docs/sessions')
@@ -418,6 +437,7 @@ async function createFlow() {
   if (!ownerRepo) fail('не разобрал origin: ' + remote)
   if (!(await guardClosedPr())) process.exit(1)
   if (!(await guardSessionGuards())) process.exit(1)
+  if (!guardPortal()) process.exit(1)
   if (!token) {
     console.log('токена нет: ' + tokenFile)
     console.log('ссылка для PR: https://github.com/' + owner + '/' + repo +
@@ -435,6 +455,9 @@ async function createFlow() {
   let body = opt('--body',
     'Refs #\n\nСоздано `scripts/gh-pr.mjs`. Проверки — в CI; откат — revert squash-коммита.')
   if (flagValue('--allow-no-guards')) body = withBypassMarker(body, flagValue('--allow-no-guards'))
+  if (flagValue('--allow-no-portal') && !/^\s*portal-bypass:/mi.test(body)) {
+    body = body.replace(/\s+$/, '') + '\n\nportal-bypass: ' + flagValue('--allow-no-portal') + '\n'
+  }
 
   let pr = null
   const created = await api(`/repos/${owner}/${repo}/pulls`, {
