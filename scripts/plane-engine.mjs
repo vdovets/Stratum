@@ -15,18 +15,22 @@
  *   node scripts/plane-engine.mjs --dry-run              # что сделал бы (по умолчанию)
  *   node scripts/plane-engine.mjs --apply                # применить и записать состояние
  *   node scripts/plane-engine.mjs --apply --no-mirror     # не трогать описания задач
+ *   node scripts/plane-engine.mjs --apply --no-create     # не заводить задачи сессиям без номера
+ *   node scripts/plane-engine.mjs --apply --no-labels     # не ставить метки тем
+ *   node scripts/plane-engine.mjs --apply --max-create 1  # не больше одной новой задачи за прогон
  *   node scripts/plane-engine.mjs --json --dry-run        # машинный отчёт
  *   node scripts/plane-engine.mjs --grace-min 5 --lookback-days 3
  *
  * Коды выхода: 0 — прогон состоялся, 1 — ошибка, 2 — некорректные аргументы.
  */
-import { mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { planeConfig, planeListAll, planeFetch, mainRoot } from './lib/plane-api.mjs';
 import { dshClient, dshSnapshot, dshProjections } from './lib/dsh-api.mjs';
 import {
-  planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, narrowState, MIRROR_START,
+  planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, narrowState,
+  composeSessionTitle, MAX_CREATE_DEFAULT, CREATE_WINDOW_MS, WORK_STATE, MIRROR_START,
 } from './lib/plane-engine-core.mjs';
 import { loadAliases } from './plane-reconcile.mjs';
 
@@ -43,8 +47,9 @@ const opt = (name, def = '') => {
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : def;
 };
 
-const ALLOWED = new Set(['--dry-run', '--apply', '--json', '--no-mirror', '--help',
-  '--grace-min', '--lookback-days', '--state', '--task']);
+const ALLOWED = new Set(['--dry-run', '--apply', '--json', '--no-mirror', '--no-labels', '--no-create',
+  '--help', '--grace-min', '--lookback-days', '--state', '--task', '--max-create', '--create-window-hours',
+  '--alert-on-error', '--alert-topic', '--alert-state']);
 for (const a of argv) {
   if (a.startsWith('--') && !ALLOWED.has(a)) {
     console.error(`plane-engine: неизвестный аргумент: ${a}; допустимо: ${[...ALLOWED].join(' ')}`);
@@ -54,11 +59,23 @@ for (const a of argv) {
 
 const APPLY = has('--apply') && !has('--dry-run');
 const MIRROR = !has('--no-mirror');
+/** Метки тем и создание задач — отдельными выключателями (ручной догон, диагностика). */
+const LABELS = !has('--no-labels');
+const CREATE = !has('--no-create');
+const maxCreate = Number(opt('max-create', String(MAX_CREATE_DEFAULT))) || MAX_CREATE_DEFAULT;
+/** Окно «сессия работала только что»: задачи старым архивным сессиям пачкой не заводим. */
+const createWindowMs = Number(opt('create-window-hours', String(CREATE_WINDOW_MS / 3600000))) * 3600000 || CREATE_WINDOW_MS;
 const graceMs = Number(opt('grace-min', '5')) * 60 * 1000;
 const lookbackMs = Number(opt('lookback-days', '3')) * 24 * 60 * 60 * 1000;
 /** Ограничение одним номером задачи: нужен для проверки и ручного догона. */
 const onlyTask = opt('task', '').toUpperCase();
 const stateFile = opt('state', join(mainRoot(), 'inbox', 'planner', 'engine-state.json'));
+/** Ошибка прогона → тема «Планер · алерты» (7450), иначе таймер молчит при поломке. */
+const ALERT_ON_ERROR = has('--alert-on-error');
+const alertTopic = opt('alert-topic', '7450');
+const alertStateFile = opt('alert-state', join(mainRoot(), 'inbox', 'planner', 'engine-alert.json'));
+const BRIDGE_ENV = process.env.BRIDGE_ENV_FILE || '/run/secrets/tgbridge.env';
+const NOTIFY_FILE = process.env.PLANE_NOTIFY_FILE || join(mainRoot(), 'infra', 'plane', 'hook', 'notify.json');
 
 /** Слаг пространства по названию DSH: «Crypto project» → `crypto-project`. */
 function slugOf(title) {
@@ -85,7 +102,7 @@ function saveState(state) {
 }
 
 /** Задачи пространства: номер (`SES-15`) → статус, группа, проект, описание. */
-async function loadTasks(base, slug, notes) {
+async function loadTasks(base, slug, notes, ctx) {
   const cfg = { ...base, slug };
   const index = new Map();
   let projects;
@@ -98,18 +115,26 @@ async function loadTasks(base, slug, notes) {
   for (const project of projects) {
     let issues;
     let states;
+    let labels;
     try {
-      [issues, states] = await Promise.all([
+      [issues, states, labels] = await Promise.all([
         planeListAll(cfg, `/projects/${project.id}/issues/`),
         planeListAll(cfg, `/projects/${project.id}/states/`),
+        planeListAll(cfg, `/projects/${project.id}/labels/`),
       ]);
     } catch (e) {
       notes.push(`проект ${project.identifier} не прочитан: ${String(e.message).slice(0, 100)}`);
       continue;
     }
     const byId = new Map(states.map((s) => [s.id, s]));
+    const labelName = new Map(labels.map((l) => [l.id, l.name]));
+    // Для создания задач и меток: где проект, какие в нём метки и статусы.
+    ctx.projects.set(`${slug}:${project.identifier}`, { id: project.id, identifier: project.identifier, slug });
+    ctx.labels.set(project.id, new Map(labels.map((l) => [l.name, l.id])));
+    ctx.states.set(project.id, states);
     for (const issue of issues) {
       const state = byId.get(issue.state);
+      const labelIds = Array.isArray(issue.labels) ? issue.labels : [];
       index.set(`${project.identifier}-${issue.sequence_id}`, {
         id: `${project.identifier}-${issue.sequence_id}`,
         name: issue.name || '',
@@ -119,6 +144,8 @@ async function loadTasks(base, slug, notes) {
         project: project.identifier,
         issueId: issue.id,
         description: issue.description_html || '',
+        labels: labelIds.map((id) => labelName.get(id)).filter(Boolean),
+        labelIds: [...labelIds],
         slug,
       });
     }
@@ -168,12 +195,100 @@ async function mirrorSession(api, base, session, task) {
 
 /** Короткая запись действия для отчёта. */
 function describe(action) {
-  const label = { start: '→ «В работе»', done: '→ «Готово»', reopen: '→ заново «В работе»' }[action.kind];
+  if (action.kind === 'create') {
+    const what = action.archived
+      ? 'архивная: закроется тем же окном 5 мин'
+      : action.rename === false ? 'живая: имя без темы — не переименовываю' : 'живая: задача и переименование сессии';
+    return `✚ «${action.name}» → новая задача (${what})${action.label ? ` · метка «${action.label}»` : ''}`;
+  }
+  if (action.kind === 'rename') return `✎ ${action.taskId}: имя сессии → «${action.title}»`;
+  if (action.kind === 'label') return `🏷 ${action.taskId} + метка «${action.label}»`;
   if (action.kind === 'pending') {
     const left = Math.max(0, Math.ceil(action.remainsMs / 60000));
     return `· ждём окно: ${action.taskId} ещё ${left} мин (архив)`;
   }
+  const label = { start: '→ «В работе»', done: '→ «Готово»', reopen: '→ заново «В работе»' }[action.kind];
   return `✔ ${action.taskId} ${action.from ? `«${action.from}» ` : ''}${label}`;
+}
+
+/** Создать задачу сессии без номера и (для живой) переименовать сессию. */
+async function createTask(api, base, action, ctx) {
+  const project = ctx.projects.get('workspace:SES');
+  if (!project) throw new Error('проект SES не найден в пространстве workspace');
+  const cfg = { ...base, slug: project.slug };
+  const states = ctx.states.get(project.id) || [];
+  const state = states.find((s) => String(s.name || '').toLowerCase() === WORK_STATE.toLowerCase());
+  const labels = ctx.labels.get(project.id) || new Map();
+  const body = { name: action.name };
+  if (state) body.state = state.id;
+  if (action.label && labels.has(action.label)) body.labels = [labels.get(action.label)];
+  const created = await planeFetch(cfg, `/projects/${project.id}/issues/`, { method: 'POST', body });
+  const code = `${project.identifier}-${created.sequence_id}`;
+  const result = { code, issueId: created.id, renamed: false };
+  if (!action.archived && action.rename !== false) {
+    try {
+      const title = composeSessionTitle({ theme: action.theme, code, name: action.name });
+      await api.call('session/rename', { request: { sessionId: action.sessionId, title } });
+      result.renamed = true;
+      result.title = title;
+    } catch (e) {
+      // Задача уже есть: сессию переименует следующий прогон (действие «rename»).
+      result.renameError = String(e.message).slice(0, 120);
+    }
+  }
+  return result;
+}
+
+/** Переименовать сессию по записи прошлых прогонов. */
+async function renameSession(api, action) {
+  await api.call('session/rename', { request: { sessionId: action.sessionId, title: action.title } });
+}
+
+/** Добавить метку темы — только добавление, чужие метки не снимаются. */
+async function applyLabel(base, action, tasks, ctx) {
+  const task = tasks.get(action.taskId);
+  if (!task) throw new Error(`задачи ${action.taskId} нет в индексе`);
+  const labels = ctx.labels.get(task.projectId) || new Map();
+  const labelId = labels.get(action.label);
+  if (!labelId) throw new Error(`метки «${action.label}» нет в проекте ${task.project}`);
+  const next = [...new Set([...(task.labelIds || []), labelId])];
+  await planeFetch({ ...base, slug: task.slug }, `/projects/${task.projectId}/issues/${task.issueId}/`, {
+    method: 'PATCH',
+    body: { labels: next },
+  });
+  task.labels = [...(task.labels || []), action.label];
+  task.labelIds = next;
+}
+
+
+/** Один и тот же сбой не чаще раза в час: таймер не должен заливать тему. */
+function alertAllowed(signature, now = Date.now(), ttlMs = 60 * 60 * 1000) {
+  try {
+    const prev = JSON.parse(readFileSync(alertStateFile, 'utf8'));
+    if (prev && prev.signature === signature && now - Number(prev.at || 0) < ttlMs) return false;
+  } catch { /* нет файла — можно отправлять */ }
+  try {
+    mkdirSync(dirname(alertStateFile), { recursive: true });
+    writeFileSync(alertStateFile, JSON.stringify({ signature, at: now }));
+  } catch { /* не смогли запомнить — отправим, но не упадём */ }
+  return true;
+}
+
+/** Строка об ошибке в тему: chat из notify.json, токен бота из bridge.env. */
+async function sendAlert(text, topic = alertTopic) {
+  if (!existsSync(NOTIFY_FILE)) throw new Error(`нет ${NOTIFY_FILE}`);
+  if (!existsSync(BRIDGE_ENV)) throw new Error(`нет ${BRIDGE_ENV}`);
+  const notify = JSON.parse(readFileSync(NOTIFY_FILE, 'utf8'));
+  const token = (readFileSync(BRIDGE_ENV, 'utf8').match(/^BOT_TOKEN=(.+)$/m) || [])[1];
+  if (!notify.chat || !token) throw new Error('нет chat или BOT_TOKEN');
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: notify.chat, message_thread_id: Number(topic), text: text.slice(0, 900), disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!json.ok) throw new Error(`Telegram: ${json.description || res.status}`);
 }
 
 async function main() {
@@ -190,39 +305,78 @@ async function main() {
   // «живыми» считаются только неархивные.
   const mainSessions = snap.sessions.filter((s) => !s.subagent);
   const live = mainSessions.filter((s) => !snap.archived.has(s.id));
+  const ctx = { projects: new Map(), labels: new Map(), states: new Map() };
   const tasks = new Map();
   for (const ws of WORKSPACES) {
-    const index = await loadTasks(base, ws.slug, notes);
+    const index = await loadTasks(base, ws.slug, notes, ctx);
     for (const [id, task] of index) tasks.set(id, task);
   }
   const aliases = loadAliases();
+  const prevState = loadState();
 
-  const { actions, notes: planNotes, nextState } = planActions({
+  const planned = planActions({
     sessions: mainSessions,
     archived: snap.archived,
     tasks,
-    state: loadState(),
+    state: prevState,
     now: Date.now(),
     graceMs,
     lookbackMs,
     aliases,
+    maxCreate,
+    createWindowMs,
   });
-  notes.push(...planNotes);
+  notes.push(...planned.notes);
+  const nextState = planned.nextState;
+  let actions = planned.actions;
 
-  // Ограничение одним номером (`--task SES-15`): ручная проверка и догон одной задачи.
+  // Выключатели — отдельно от планирования, чтобы dry-run показывал только то,
+  // что прогон правда сделает.
+  if (!CREATE) {
+    const skipped = actions.filter((a) => a.kind === 'create').length;
+    actions = actions.filter((a) => a.kind !== 'create');
+    if (skipped) notes.push(`--no-create: создание задач выключено, пропущено ${skipped}`);
+  }
+  if (!LABELS) {
+    const skipped = actions.filter((a) => a.kind === 'label').length;
+    actions = actions.filter((a) => a.kind !== 'label');
+    if (skipped) notes.push(`--no-labels: метки выключены, пропущено ${skipped}`);
+  }
+
+  // Ограничение одним номером (--task SES-15): ручная проверка и догон одной задачи.
   const scoped = onlyTask ? actions.filter((a) => a.taskId === onlyTask) : actions;
   if (onlyTask && !scoped.length) notes.push(`действий по ${onlyTask} нет`);
 
+  // Порядок: сначала задача и имя, потом метка, потом статус (закрытие — последним).
+  const order = { create: 0, rename: 1, label: 2, start: 3, reopen: 3, done: 3 };
+  const ordered = [...scoped].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9));
+
   const applied = [];
   if (APPLY) {
-    for (const action of scoped) {
-      if (action.kind === 'pending') continue;
-      if (action.kind !== 'start' && action.kind !== 'done' && action.kind !== 'reopen') continue;
+    for (const action of ordered) {
       try {
-        await applyAction(base, action, tasks);
-        applied.push(action);
+        if (action.kind === 'pending') continue;
+        if (action.kind === 'create') {
+          const made = await createTask(api, base, action, ctx);
+          const stamp = action.createdAt || Date.now();
+          nextState.sessions[action.sessionId] = {
+            taskId: made.code,
+            createdTaskId: made.code,
+            createdAt: stamp,
+            ...(action.archived ? { archivedAt: stamp } : {}),
+          };
+          applied.push({ ...action, taskId: made.code });
+          if (made.renameError) notes.push(`${made.code}: сессия не переименована — повторю следующим прогоном (${made.renameError})`);
+          continue;
+        }
+        if (action.kind === 'rename') { await renameSession(api, action); applied.push(action); continue; }
+        if (action.kind === 'label') { await applyLabel(base, action, tasks, ctx); applied.push(action); continue; }
+        if (action.kind === 'start' || action.kind === 'done' || action.kind === 'reopen') {
+          await applyAction(base, action, tasks);
+          applied.push(action);
+        }
       } catch (e) {
-        notes.push(`не применилось: ${action.taskId} ${action.kind} — ${String(e.message).slice(0, 120)}`);
+        notes.push(`не применилось: ${action.taskId || action.sessionId} ${action.kind} — ${String(e.message).slice(0, 120)}`);
       }
     }
   }
@@ -253,7 +407,7 @@ async function main() {
 
   if (APPLY) {
     // --task сужает не только Plane, но и состояние: чужие записи не перезаписываются.
-    const baseState = onlyTask ? narrowState(loadState(), nextState, onlyTask) : nextState;
+    const baseState = onlyTask ? narrowState(prevState, nextState, onlyTask) : nextState;
     const pruned = pruneState(baseState, { sessions: live, now: Date.now() });
     saveState({ ...pruned, updatedAt: new Date().toISOString() });
   }
@@ -264,8 +418,14 @@ async function main() {
     apply: APPLY,
     sessions: live.length,
     tasks: tasks.size,
-    actions: actions.map((a) => ({ kind: a.kind, sessionId: a.sessionId, taskId: a.taskId, from: a.from || null, to: a.to || null, remainsMs: a.remainsMs || 0 })),
+    actions: actions.map((a) => ({
+      kind: a.kind, sessionId: a.sessionId, taskId: a.taskId || null,
+      label: a.label || null, name: a.name || null,
+      from: a.from || null, to: a.to || null, remainsMs: a.remainsMs || 0,
+    })),
     applied: applied.length,
+    created: applied.filter((a) => a.kind === 'create').length,
+    labelsAdded: applied.filter((a) => a.kind === 'label').length,
     mirrorChanged: mirrors.filter((m) => m.changed).length,
     mirrorChecked: mirrors.length,
     notes,
@@ -288,8 +448,13 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((e) => {
+  main().catch(async (e) => {
     console.error('plane-engine:', e.message);
+    if (ALERT_ON_ERROR && alertAllowed(String(e.message).slice(0, 120))) {
+      try { await sendAlert(`🚨 Движок Plane упал: ${String(e.message).slice(0, 400)}`); } catch (alertError) {
+        console.error('plane-engine: алерт не ушёл:', alertError.message);
+      }
+    }
     process.exit(1);
   });
 }
