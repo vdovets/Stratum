@@ -70,7 +70,7 @@ jobs:
       - name: База main для сравнения
         run: git fetch origin +refs/heads/main:refs/remotes/origin/main
       - name: Карточки сессий по скелету (все, включая legacy)
-        run: node scripts/check-session-card.mjs $(git ls-files 'docs/sessions/*.md' | grep -v -e _template.md -e active.md | tr '\n' ' ')
+        run: node scripts/check-session-card.mjs --all
       - name: Тесты каталога портала (вид, slug, источник, дубли)
         run: node --test scripts/catalog-check.test.mjs
       - name: Каталог портала совпадает с файлами
