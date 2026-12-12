@@ -31,7 +31,7 @@ guards: логик 7, навигатор 8, методист 6
 ## Сомнения
 - `bash` границей не закрыт (при выключенных подтверждениях — отказ); долг в `backlog.md`.
 ## Публикация
-2ee0388
+8bd0c99
 ## Дифф
 - `infra/dsh-control`, `infra/ops-runner`, `scripts/host-pulse*`, `docs/host*`, `docs/inventory.md`,
   `docs/backup-checks.md`, `docs/ops-runner.md`, `docs/journal-deploy-log.md`, `docs/backlog.md`, CI, `active.md`.
