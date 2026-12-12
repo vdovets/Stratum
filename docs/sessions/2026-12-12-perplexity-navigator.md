@@ -1,5 +1,5 @@
 ---
-branch: docs/perplexity-portal-4, docs/perplexity-portal-5, docs/perplexity-practice-1
+branch: docs/perplexity-portal-4, docs/perplexity-portal-5, docs/perplexity-practice-1, docs/perplexity-practice-2
 guards: логик 5, навигатор 5, методист 2
 ---
 
