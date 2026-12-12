@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { checkCard } from './check-session-card.mjs'
+
+const ok = `---
+topic: t
+branch: docs/x-1
+date: 2026-12-12
+guards: pending
+---
+# Сессия
+
+## Цель и контракт
+
+Цель: сделать. Контракт: готово, когда тест зелёный.
+
+## Проверки
+
+- ok
+
+## Дифф
+
+- a.md
+
+Простыми словами: готово.
+`
+
+test('checkCard: полная карточка проходит', () => {
+  assert.deepEqual(checkCard(ok), [])
+})
+
+test('checkCard: нет шапки, поля и разделов — ошибки', () => {
+  assert.match(checkCard('# без шапки')[0], /нет шапки/)
+  const broken = ok.replace('branch: docs/x-1\n', '').replace('## Проверки', '## Итог')
+  const errors = checkCard(broken)
+  assert.ok(errors.length >= 2, errors.join(" | "))
+})
+
+test('checkCard: без строки «Простыми словами» — ошибка', () => {
+  const without = ok.replace('Простыми словами: готово.\n', '')
+  assert.ok(checkCard(without).some((e) => /Простыми словами/.test(e)))
+})
