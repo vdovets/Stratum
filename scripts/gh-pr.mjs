@@ -14,6 +14,11 @@
  * путей (`.github/`, `infra/`, `AGENTS.md`, `scripts/deploy-*`, `secrets/`) — их
  * всегда мержит владелец. Явные `--auto` / `--no-auto` переопределяют.
  *
+ * Стражи: если для ветки есть карточка сессии, в ней должно быть поле
+ * `guards: логик N, навигатор M, методист K`; `pending` и отсутствие поля —
+ * отказ. Обход — `--allow-no-guards="причина"`, и та же причина должна быть в теле PR;
+ * без карточки сессии (нет карточки с полем `branch:`) — тоже отказ.
+ *
  * Использование:
  *   node scripts/gh-pr.mjs                 # авто-мерж, если нет опасных путей
  *   node scripts/gh-pr.mjs --auto          # авто-мерж даже для опасных путей
@@ -32,9 +37,16 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
+import { checkGuards } from './lib/gh-guards.mjs'
 
 const argv = process.argv.slice(2)
 const has = (flag) => argv.includes(flag)
+const flagValue = (name) => {
+  const eq = argv.find((arg) => arg.startsWith(name + '='))
+  if (eq) return eq.slice(name.length + 1)
+  const i = argv.indexOf(name)
+  return i >= 0 && argv[i + 1] ? argv[i + 1] : ''
+}
 const opt = (name, def) => {
   const i = argv.indexOf(name)
   return i >= 0 && argv[i + 1] ? argv[i + 1] : def
@@ -57,15 +69,17 @@ const USAGE = [
   '  --update [--wait]     PR отстал: rebase на origin/main, push --force-with-lease',
   '  --timeout 900         лимит ожидания проверок в --wait, секунды',
   '  --recreate            пересоздать PR (на ветке был закрытый PR)',
+  '  --allow-no-guards="причина"  открыть PR без стражей; причина обязана быть в теле PR',
   '  --help, -h            эта подсказка',
 ].join('\n')
-const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base'])
+const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards'])
 const BOOL_FLAGS = new Set([
   '--auto', '--no-auto', '--draft', '--update', '--wait', '--recreate', '--help', '-h',
 ])
 for (let i = 0; i < argv.length; i += 1) {
   const arg = argv[i]
   if (VALUE_FLAGS.has(arg)) { i += 1; continue }
+  if ([...VALUE_FLAGS].some((flag) => arg.startsWith(flag + '='))) continue
   if (!BOOL_FLAGS.has(arg)) fail(`неизвестный аргумент: ${arg}\n${USAGE}`, 2)
 }
 if (has('--help') || has('-h')) {
@@ -174,6 +188,42 @@ async function guardClosedPr() {
     'node scripts/gh-pr.mjs --update')
   console.error('если PR пересоздаётся осознанно (не та база, потерянный тред) — ' +
     'с --recreate и ссылкой на старый PR в теле')
+  return false
+}
+
+/** Карточки сессий из запушенного HEAD: рабочее дерево может врать. */
+function readHeadCards() {
+  try {
+    const list = git('ls-tree', '-r', '--name-only', 'HEAD', 'docs/sessions')
+      .split('\n').map((item) => item.trim()).filter((item) => item.endsWith('.md'))
+    return list.map((path) => ({ path, text: git('show', 'HEAD:' + path) }))
+  } catch {
+    return []
+  }
+}
+
+/** Стражи до публикации: pending, нет поля или карточки — PR не открываем. */
+async function guardSessionGuards() {
+  const check = checkGuards({ branch, files: readHeadCards() })
+  if (check.ok) {
+    console.log('стражи: ' + check.reason)
+    return true
+  }
+  const bypass = flagValue('--allow-no-guards')
+  if (bypass) {
+    const body = opt('--body', '')
+    if (!body.toLowerCase().includes(bypass.toLowerCase())) {
+      console.error('ошибка: обход гейта без следа — причина «' + bypass + '» не найдена в теле PR')
+      console.error('допишите причину в --body, чтобы она осталась в истории PR')
+      return false
+    }
+    console.log('внимание: гейт стражей обойдён — ' + check.reason)
+    console.log('причина (в теле PR): ' + bypass)
+    return true
+  }
+  console.error('ошибка: PR рано — ' + check.reason)
+  console.error('порядок: стражи → в шапке карточки «guards: логик N, навигатор M, методист K» → PR (protocol §7)')
+  console.error('осознанный обход — с --allow-no-guards="причина" и той же причиной в теле PR')
   return false
 }
 
@@ -342,6 +392,7 @@ async function updateFlow() {
 async function createFlow() {
   if (!ownerRepo) fail('не разобрал origin: ' + remote)
   if (!(await guardClosedPr())) process.exit(1)
+  if (!(await guardSessionGuards())) process.exit(1)
   if (!token) {
     console.log('токена нет: ' + tokenFile)
     console.log('ссылка для PR: https://github.com/' + owner + '/' + repo +

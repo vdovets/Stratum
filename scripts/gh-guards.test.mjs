@@ -1,0 +1,79 @@
+/**
+ * @file scripts/gh-guards.test.mjs
+ * @role Гейт «стражи до публикации»: pending, отсутствие поля и отсутствие карточки
+ *       останавливают PR; поле читается только из шапки.
+ */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+import { cardBranch, guardsState, cardsForBranch, checkGuards } from './lib/gh-guards.mjs'
+
+const card = (branch, guards = null) => `---
+topic: Пример
+branch: ${branch}
+pr: —
+status: в работе
+date: 2026-12-12
+${guards === null ? '' : `${guards}\n`}---
+# Карточка
+
+## Сделано
+`
+
+test('cardBranch: ветка из шапки, пустая строка без поля', () => {
+  assert.equal(cardBranch(card('feat/x-1')), 'feat/x-1')
+  assert.equal(cardBranch('# без шапки\nbranch: feat/y\n'), '')
+})
+
+test('guardsState: нет поля и pending — pending; числа — done', () => {
+  assert.equal(guardsState(card('feat/x-1')).state, 'pending')
+  assert.equal(guardsState(card('feat/x-1', 'guards: pending')).state, 'pending')
+  assert.equal(guardsState(card('feat/x-1', 'guards: логик 3')).state, 'pending')
+  const done = guardsState(card('feat/x-1', 'guards: логик 3, навигатор 2, методист 1'))
+  assert.equal(done.state, 'done')
+  assert.deepEqual([done.logic, done.navigator, done.methodist], [3, 2, 1])
+})
+
+test('cardsForBranch: совпадение по токену, а не по подстроке', () => {
+  const files = [
+    { path: 'docs/sessions/a.md', text: card('feat/x-1') },
+    { path: 'docs/sessions/b.md', text: card('feat/x-1 → feat/x-2') },
+    { path: 'docs/sessions/c.md', text: card('feat/x-10') },
+    { path: 'docs/other.md', text: card('feat/x-1') },
+  ]
+  assert.deepEqual(cardsForBranch('feat/x-2', files).map((f) => f.path), ['docs/sessions/b.md'])
+  assert.deepEqual(cardsForBranch('feat/x-1', files).map((f) => f.path), ['docs/sessions/a.md', 'docs/sessions/b.md'])
+  assert.deepEqual(cardsForBranch('feat/x-10', files).map((f) => f.path), ['docs/sessions/c.md'])
+})
+
+test('checkGuards: pending останавливает, done пропускает, без карточки — отказ', () => {
+  const pending = checkGuards({
+    branch: 'feat/x-1',
+    files: [{ path: 'docs/sessions/a.md', text: card('feat/x-1', 'guards: pending') }],
+  })
+  assert.equal(pending.ok, false)
+  assert.match(pending.reason, /guards: pending/)
+
+  const missing = checkGuards({
+    branch: 'feat/x-1',
+    files: [{ path: 'docs/sessions/a.md', text: card('feat/x-1') }],
+  })
+  assert.equal(missing.ok, false)
+
+  const done = checkGuards({
+    branch: 'feat/x-1',
+    files: [{ path: 'docs/sessions/a.md', text: card('feat/x-1', 'guards: логик 4, навигатор 10, методист 3') }],
+  })
+  assert.equal(done.ok, true)
+  assert.match(done.reason, /логик 4/)
+
+  const bodyOnly = checkGuards({
+    branch: 'feat/x-1',
+    files: [{ path: 'docs/sessions/a.md', text: `---\ntopic: t\nbranch: feat/x-1\n---\n# Карточка\nguards: логик 1, навигатор 1, методист 1\n` }],
+  })
+  assert.equal(bodyOnly.ok, false, 'поле в теле не считается — только шапка')
+
+  const noCard = checkGuards({ branch: 'chore/no-card-1', files: [] })
+  assert.equal(noCard.ok, false)
+  assert.match(noCard.reason, /карточки сессии для ветки нет/)
+})
