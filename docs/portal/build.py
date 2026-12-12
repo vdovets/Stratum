@@ -177,7 +177,6 @@ PAGES = [
     ('improvements.html', 'улучшения', 'Проект', 'docs/improvements.json', '2026-12-09'),
     ('portal-loop.html', 'портал-цикл', 'Проект', 'docs/recon/loop/state.json', '2026-12-09'),
     ('sessions.html', 'сессии', 'Проект', 'docs/sessions/', '2026-12-06'),
-    ('claims.html', 'сессии и претензии', 'Проект', 'docs/portal/claims.json', '2026-12-08'),
     ('repositories.html', 'репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
     ('payments.html', 'оплаты', 'Проект', 'docs/payments.json', '2026-12-03'),
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
@@ -1184,6 +1183,50 @@ def page_github():
                  body, 'github.html')
 
 
+def _claims_snapshot():
+    """Блоки «версии» и «T-ID» из снимка docs/portal/claims.json."""
+    try:
+        data = json.loads(open(CLAIMS_JSON, encoding='utf-8').read())
+    except Exception:
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    version_rows = ''
+    for item in (data.get('versions') or []):
+        near = ' · '.join(
+            f'{html.escape(str(x.get("version") or ""))} — {_owner(x.get("owner"))}'
+            for x in (item.get('near') or [])) or 'никто'
+        version_rows += (
+            f'<tr><td><code>{html.escape(str(item.get("project") or ""))}</code></td>'
+            f'<td class=d>{html.escape(str(item.get("base") or "—"))}</td>'
+            f'<td class=d>{near}</td>'
+            f'<td class=d><b>{html.escape(str(item.get("next") or "—"))}</b></td></tr>')
+    if version_rows:
+        versions_html = ('<table><tr><th>проект</th><th>в main</th><th>заняли другие</th>'
+                         '<th>свободна</th></tr>' + version_rows + '</table>')
+    else:
+        versions_html = ('<p class=meta>снимок чисел не найден — проверьте '
+                         '<code>docs/portal/claims.json</code></p>')
+    ids = data.get('testIds') or {}
+    ids_near = ' · '.join(
+        f'T-{html.escape(str(x.get("max") or ""))} — {_owner(x.get("owner"))}'
+        for x in (ids.get('near') or [])) or 'никто'
+    if ids.get('range'):
+        ids_html = ('<table><tr><th>занято до</th><th>свободно</th><th>рядом</th></tr>'
+                    f'<tr><td class=d>T-{html.escape(str(ids.get("max") or "—"))}</td>'
+                    f'<td class=d><b>{html.escape(str(ids.get("range")))}</b></td>'
+                    f'<td class=d>{ids_near}</td></tr></table>')
+    else:
+        ids_html = ('<p class=meta>снимок T-ID не найден — проверьте '
+                    '<code>docs/portal/claims.json</code></p>')
+    stamp = str(data.get('generatedAt') or '')
+    stamp = (stamp.replace('T', ' ')[:16] + ' UTC') if stamp else 'снимок не найден'
+    base = html.escape(str(data.get('base') or '—'))
+    return (f'<p class=meta>{stamp} · база <code>{base}</code> · источник: '
+            '<code>docs/portal/claims.json</code></p>'
+            f'<h3>Версии</h3>{versions_html}<h3>T-ID</h3>{ids_html}')
+
+
 def page_sessions():
     active_rows = sessions_rows(active_sessions())
     files = []
@@ -1206,9 +1249,14 @@ def page_sessions():
         for name, title in files)
     body = f"""<p class=lead>Одна тема — одна сессия, не больше двух сразу, каждая в своём дереве
 <code>.worktrees/&lt;тема&gt;</code> и на своей ветке. Правила целиком — <code>docs/parallel-sessions.md</code>,
-метка «(архив)» и выгрузка — <code>docs/session-archive.md</code>.</p>
+метка «(архив)» и выгрузка — <code>docs/session-archive.md</code>. Живая консоль — в DSH
+(Plugins → Manage session), здесь — журнал и правила.</p>
 <h2>Сейчас в работе</h2>
 <table><tr><th>тема</th><th>ветка</th><th>дерево</th><th>PR</th><th>статус</th><th>обновлено</th></tr>{active_rows}</table>
+<h2>Версии и T-ID</h2>
+<p class=meta>Снимок — <code>node scripts/portal-claims.mjs</code>; правки страницы руками не нужны.
+Правила чисел — <code>docs/branch-guard.md</code>.</p>
+{_claims_snapshot()}
 <h2>Короткие правила</h2>
 <table>
 <tr><td>Дерево</td><td class=d><code>/workspace</code> — только <code>main</code> без грязи; работа — <code>.worktrees/&lt;тема&gt;</code></td></tr>
@@ -1226,65 +1274,11 @@ def _owner(value):
 
 
 def page_claims():
-    """Сессии и претензии из снимка docs/portal/claims.json (его делает node-скрипт)."""
-    try:
-        data = json.loads(open(CLAIMS_JSON, encoding='utf-8').read())
-    except Exception:
-        data = {}
-    if not isinstance(data, dict):
-        data = {}
-
-    session_rows = sessions_rows(active_sessions())
-
-    version_rows = ''
-    for item in (data.get('versions') or []):
-        near = ' · '.join(
-            f'{html.escape(str(x.get("version") or ""))} — {_owner(x.get("owner"))}'
-            for x in (item.get('near') or [])) or 'никто'
-        version_rows += (
-            f'<tr><td><code>{html.escape(str(item.get("project") or ""))}</code></td>'
-            f'<td class=d>{html.escape(str(item.get("base") or "—"))}</td>'
-            f'<td class=d>{near}</td>'
-            f'<td class=d><b>{html.escape(str(item.get("next") or "—"))}</b></td></tr>')
-
-    ids = data.get('testIds') or {}
-    ids_near = ' · '.join(
-        f'T-{html.escape(str(x.get("max") or ""))} — {_owner(x.get("owner"))}'
-        for x in (ids.get('near') or [])) or 'никто'
-
-    if version_rows:
-        versions_html = ('<table><tr><th>проект</th><th>в main</th><th>заняли другие</th>'
-                         '<th>свободна</th></tr>' + version_rows + '</table>')
-    else:
-        versions_html = ('<p class=meta>снимок чисел не найден — проверьте '
-                         '<code>docs/portal/claims.json</code></p>')
-
-    if ids.get('range'):
-        ids_html = ('<table><tr><th>занято до</th><th>свободно</th><th>рядом</th></tr>'
-                    f'<tr><td class=d>T-{html.escape(str(ids.get("max") or "—"))}</td>'
-                    f'<td class=d><b>{html.escape(str(ids.get("range")))}</b></td>'
-                    f'<td class=d>{ids_near}</td></tr></table>')
-    else:
-        ids_html = ('<p class=meta>снимок T-ID не найден — проверьте '
-                    '<code>docs/portal/claims.json</code></p>')
-
-    stamp = str(data.get('generatedAt') or '')
-    stamp = (stamp.replace('T', ' ')[:16] + ' UTC') if stamp else 'снимок не найден'
-    base = html.escape(str(data.get('base') or '—'))
-
-    body = f"""<p class=lead>Кто что занял на момент снимка: активные сессии и числа, на которые
-они претендуют. Это снимок, а не живой запрос: его готовит
-<code>node scripts/portal-claims.mjs</code> теми же расчётами, что <code>claim.mjs</code> и
-<code>sessions-index.mjs</code>, и CI сверяет сессии через <code>--check</code>. История активных
-сессий — <a href="sessions.html">страница «Сессии»</a>.</p>
-<p class=meta>{stamp} · база <code>{base}</code> · источник: <code>docs/portal/claims.json</code></p>
-<h2>Версии</h2>{versions_html}
-<h2>T-ID</h2>{ids_html}
-<h2>Сессии</h2>
-<table><tr><th>тема</th><th>ветка</th><th>дерево</th><th>PR</th><th>статус</th><th>обновлено</th></tr>{session_rows}</table>
-<p class=meta>Обновить снимок: <code>node scripts/portal-claims.mjs</code>;
-правки страницы руками не нужны. Правила чисел — <code>docs/branch-guard.md</code>.</p>"""
-    return shell('Сессии и претензии', 'кто что занял · версии · T-ID', body, 'claims.html')
+    """Старый адрес: содержимое переехало в «Сессии»; оставляем переход."""
+    body = ('<p class=lead>Страница переехала: активные сессии, версии и T-ID теперь '
+            'на одной странице.</p><p><a href="sessions.html">Открыть «Сессии»</a></p>'
+            '<meta http-equiv="refresh" content="0; url=sessions.html">')
+    return shell('Сессии и претензии', 'страница переехала в «Сессии»', body, 'sessions.html')
 
 
 def page_documents():
@@ -1666,7 +1660,8 @@ def main():
         raise SystemExit('нет страниц из PAGES: ' + ', '.join(missing))
     # Обратная проверка: собранная страница без строки в PAGES не попадёт ни в меню,
     # ни в карту портала. Это дефект сборки, а не косметика.
-    generated = set(catalog_page.page_names()) | set(analytics_page.page_names())
+    # claims.html — переход для старых ссылок: собирается, но в меню и карту не входит.
+    generated = set(catalog_page.page_names()) | set(analytics_page.page_names()) | {'claims.html'}
     stray = sorted(set(f for f in os.listdir(OUT) if f.endswith('.html'))
                    - {p[0] for p in PAGES} - {VERSIONS_PAGE} - generated)
     if stray:

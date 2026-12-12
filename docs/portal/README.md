@@ -184,7 +184,7 @@
 | `/polygon.html` | `docs/polygon.md` |
 | `/backup.html` | `docs/backup-checks.md` + таймеры из инвентаря |
 | `/sessions.html` | `docs/sessions/active.md` + `docs/sessions/*.md` |
-| `/claims.html` | сессии — `docs/sessions/active.md`; версии/T-ID — снимок `docs/portal/claims.json` (`node scripts/portal-claims.mjs`) |
+| `/sessions.html` | сессии и журнал карточек; версии/T-ID — снимок `docs/portal/claims.json` (`node scripts/portal-claims.mjs`); `/claims.html` — переход |
 | `/github.html` | `docs/github/portal.md` + таблица правил из `docs/rules/registry.json` |
 | `/improvements.html` | `docs/improvements.json` — реестр улучшений и предложений |
 | `/documents.html` | обход `docs/`, ADR, истории, отчётов, сессий, сверки, аудита, крипто-документов |
