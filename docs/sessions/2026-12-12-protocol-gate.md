@@ -5,7 +5,7 @@ worktree: .worktrees/protocol-card-gate-24
 pr: —
 status: в работе
 date: 2026-12-12
-guards: pending
+guards: логик 2, навигатор 2, методист 1
 ---
 # Сессия 2026-12-12 — долги гейта: протокол и портал
 ## Цель и контракт
@@ -16,11 +16,11 @@ guards: pending
 1. Абзац §7 в протоколе — done. 2. Портал 1.21.0 — done. 3. Круг проверок — done. 4. PR.
 ## Сделано
 - `docs/spiral/protocol.md` §7 п.7: форма карточки, где проверяется, что снимает обход.
-- `docs/portal/spiral.md`: строка про форму в таблице «Замка», «пять раз» → четыре
-  случая с номерами карточек; портал 1.21.0 и запись в CHANGELOG.
+- `docs/portal/spiral.md`: строка про форму в таблице «Замка», случаи перечислены
+  номерами карточек (0003, 0031, 0034, 0045, 0050); портал 1.21.0 и запись в CHANGELOG.
 ## Проверки
-- links-check — чисто (470); check-secrets --all — чисто; catalog — 38/38.
-- sessions-index --check — совпадает (32); тесты guards/catalog/card — зелёные.
+- links-check — чисто (471); check-secrets --all — чисто; catalog — 38/38.
+- sessions-index --check — совпадает (29); тесты guards/catalog/card — зелёные.
 - Портал соберётся в CI-job portal (python3 в контейнере нет).
 ## Открыто
 - Старые карточки без скелета — по вашему решению не трогаем.
@@ -28,7 +28,7 @@ guards: pending
 ## Сомнения
 - «Четыре случая» взято из журнала; если найдётся пятый вне карточек — цифру придётся поправить.
 ## Публикация
-нет
+9ad00f6
 ## Дифф
 - `docs/spiral/protocol.md`, `docs/portal/spiral.md`, `docs/portal/build.py`,
   `docs/portal/CHANGELOG.md`, этот файл, `active.md`.
