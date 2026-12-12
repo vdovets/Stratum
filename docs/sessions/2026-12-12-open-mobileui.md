@@ -40,6 +40,20 @@ date: 2026-12-12
 - `scripts/preflight.sh` краснеет на чужом `docs/tasks/host-status.json` в `/workspace`
   (его пишет таймер хоста) — в свою ветку не тащили, долг записан в бэклог.
 
+## Поиск альтернатив (2026-12-12)
+
+По просьбе владельца искали клиенты к Open WebUI лучше, чем Open MobileUI.
+Смотрели: PWA (официальный путь), Conduit (`cogwheel0/conduit`, Flutter, iOS+Android+десктоп,
+2606★, GPL-3.0, `flutter_secure_storage`, встроенный Tailscale, пуш опционален и E2E),
+Open Relay (`Ichigo3766/Open-Relay`, SwiftUI, iPhone+iPad+Watch, 331★, офлайн TTS/STT,
+терминал для ИИ), Open WebUI Desktop (AGPL, только десктоп). Свои клоны обоих —
+`/tmp/conduit`, `/tmp/openrelay`; в Conduit не нашлось SDK аналитики, у Open Relay
+внешних хостов, кроме конфигурируемых провайдеров, нет.
+
+Результат: [webui-clients.md](../webui-clients.md), выбор — Conduit; ключевой аргумент —
+он умеет ходить в OpenAI-совместимый API напрямую, значит «модель в кармане» возможна
+без сервера Open WebUI вообще. Строка в backlog, номер DC-72.
+
 ## Стражи (2026-12-12)
 
 - Логик: 9 замечаний (P2 — 3). Верно поймал: «демо-сервер в поле адреса» — ложь
