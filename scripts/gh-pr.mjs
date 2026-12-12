@@ -233,19 +233,26 @@ async function guardSessionGuards() {
   // Приёмка: класс S-2026-12-0053 повторялся трижды — проверяем носитель, а не слово «до».
   const firstCommitMs = (() => {
     try {
-      const ts = git('log', '--reverse', '--format=%ct', 'origin/main..HEAD').split('\n').filter(Boolean)[0]
+      // Первый коммит, который трогает код, а не документы: карточку пишут и после правок.
+      const code = git('log', '--reverse', '--format=%ct', 'origin/main..HEAD', '--', '.', ':(exclude)docs/sessions').split('\n').filter(Boolean)[0]
+      const any = git('log', '--reverse', '--format=%ct', 'origin/main..HEAD').split('\n').filter(Boolean)[0]
+      const ts = code || any
       return ts ? Number(ts) * 1000 : null
     } catch { return null }
   })()
   const cardText = check.ok && isNewCard(check.card)
     ? (cards.find((c) => c.path === check.card) || {}).text || ''
     : ''
+  const repoRoot = (() => {
+    try { return join(git('rev-parse', '--path-format=absolute', '--git-common-dir'), '..') } catch { return process.cwd() }
+  })()
   const acceptance = cardText
-    ? checkAcceptance({ cardText, stat: (file) => { try { return statSync(file).mtimeMs } catch { return null } }, firstCommitMs })
+    ? checkAcceptance({ cardText, root: repoRoot, stat: (file) => { try { return statSync(file).mtimeMs } catch { return null } }, firstCommitMs })
     : { errors: [], warnings: [] }
   for (const warning of acceptance.warnings) console.log('внимание: приёмка — ' + warning)
 
-  if (check.ok && cardErrors.length === 0) {
+  // Приёмка — часть гейта: пустой список ошибок карточки не значит «можно».
+  if (check.ok && cardErrors.length === 0 && acceptance.errors.length === 0) {
     console.log('стражи: ' + check.reason)
     return true
   }
