@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-12T15:20:58.648Z",
+  "generatedAt": "2026-12-12T15:23:32.064Z",
   "base": "origin/main",
   "branch": "fix/topic-guard-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.23.0",
+      "base": "1.23.1",
       "next": "1.24.0",
       "near": []
     }
