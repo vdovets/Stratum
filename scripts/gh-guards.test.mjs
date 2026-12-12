@@ -104,7 +104,12 @@ test('checkGuards: карточка на несколько веток — от�
     files: [{ path: 'docs/sessions/a.md', text: card('feat/a-1 + feat/b-2', 'guards: логик 1, навигатор 1, методист 1') }],
   })
   assert.equal(multi.ok, false)
-  assert.match(multi.reason, /называет 2 веток/)
+  assert.match(multi.reason, /называет 2 ветки/)
   assert.match(multi.reason, /одна на сессию/)
+  const closed = checkGuards({
+    branch: 'feat/a-1',
+    files: [{ path: 'docs/sessions/a.md', text: card('feat/a-1 + feat/b-2', 'guards: логик 1, навигатор 1, методист 1').replace('status: в работе', 'status: влито') }],
+  })
+  assert.equal(closed.ok, true, 'история: карточка «влито» может называть несколько веток')
 })
 

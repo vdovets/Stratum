@@ -9,6 +9,9 @@
 // Формат поля: `guards: логик 3, навигатор 2, методист 1`. До прогона —
 // `guards: pending`. Нет поля — считаем pending.
 //
+// Карточка со статусом «влито» или «архив» — история: она может называть много
+// веток, гейт её не судит (PR по таким веткам больше не открывают).
+//
 // Второе условие: карточка называет одну ветку. Запись «a + b» — это несколько
 // PR на одну сессию; гейт их пропускал по очереди, а проверки гоняли вручную
 // (повтор S-2026-12-0057). Обход — `--allow-no-guards="причина"` с той же
@@ -28,6 +31,22 @@ export function frontMatter(text) {
 export function cardBranch(text) {
   const line = frontMatter(text).split(/\r?\n/).find((item) => item.startsWith('branch:'))
   return line ? line.slice('branch:'.length).trim() : ''
+}
+
+/** Значение `status:` из шапки карточки: «в работе» — по умолчанию, если поля нет. */
+export function cardStatus(text) {
+  const line = frontMatter(text).split(/\r?\n/).find((item) => item.startsWith('status:'))
+  return line ? line.slice('status:'.length).trim() : 'в работе'
+}
+
+/** Русская форма числа: 1 ветку, 2 ветки, 5 веток. */
+export function plural(n, one, few, many) {
+  const tail = n % 100
+  if (tail >= 11 && tail <= 14) return `${n} ${many}`
+  const last = n % 10
+  if (last === 1) return `${n} ${one}`
+  if (last >= 2 && last <= 4) return `${n} ${few}`
+  return `${n} ${many}`
 }
 
 /**
@@ -82,12 +101,13 @@ export function checkGuards({ branch, files }) {
     return { ok: false, reason: `${card.path}: ${state.reason}`, card: card.path, state }
   }
   const branches = branchTokens(card.text)
-  if (branches.length > 1) {
+  const closed = /^(влито|архив)$/i.test(cardStatus(card.text))
+  if (branches.length > 1 && !closed) {
     // AGENTS §Параллельные сессии п.11: ветка — одна на сессию; иначе гейт «стражи до
     // публикации» пропускает каждую ветку по очереди, а проверки гоняют вручную.
     return {
       ok: false,
-      reason: `${card.path}: карточка называет ${branches.length} веток (${branches.slice(0, 3).join(', ')}${branches.length > 3 ? ', …' : ''}) — ветка одна на сессию (AGENTS п.11)`,
+      reason: `${card.path}: карточка называет ${plural(branches.length, 'ветку', 'ветки', 'веток')} (${branches.slice(0, 3).join(', ')}${branches.length > 3 ? ', …' : ''}) — ветка одна на сессию (AGENTS п.11)`,
       card: card.path,
       state,
     }
