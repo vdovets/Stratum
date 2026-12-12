@@ -2,8 +2,8 @@
 topic: Шаблон карточки сессии и проверка в CI
 branch: docs/session-card-check-22
 worktree: .worktrees/session-card-check-22
-pr: —
-status: в работе
+pr: "#476 — влит 49ae404"
+status: влито
 date: 2026-12-12
 guards: логик 2, навигатор 2, методист 1
 ---

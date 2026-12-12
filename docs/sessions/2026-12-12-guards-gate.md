@@ -2,8 +2,8 @@
 topic: Гейт стражей до публикации PR
 branch: feat/guards-gate-15
 worktree: .worktrees/guards-gate-15
-pr: —
-status: в работе
+pr: "#457 — влит 6b744f8"
+status: влито
 date: 2026-12-12
 guards: логик 10, навигатор 6, методист 3
 ---
