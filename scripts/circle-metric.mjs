@@ -8,7 +8,7 @@
  *             а не «круг» (слепой страж не должен пугать). Без --strict код всегда 0.
  * @exports measure, verdict, readIncidents, countLines
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -105,11 +105,64 @@ export function readIncidents(root = ROOT) {
   return items
 }
 
-function main() {
+/** Короткая сводка для Telegram: цифры и вердикт, без ссылок и разметки. */
+export function telegramText(result, decision) {
+  const pct = Math.round(result.incidents.share * 100)
+  const classes = Object.entries(result.incidents.classes).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([k, v]) => `${k} ${v}`).join(', ')
+  const lines = [
+    `Круг за ${result.days} дн.: закрыто ${result.window.closed} / заведено ${result.window.opened}, бэклог ${result.total.closed}/${result.total.open}`,
+    `инцидентов ${result.incidents.total}, повторов ${result.incidents.repeats} (${pct} %)${classes ? ' — ' + classes : ''}`,
+  ]
+  if (decision.circle === 'yes') {
+    lines.push('вердикт: круг — ' + decision.reasons.join('; '))
+    lines.push('следующий виток: только гейты (0021)')
+  } else if (decision.circle === 'unknown') {
+    lines.push('вердикт: не хватает данных')
+  } else {
+    lines.push('вердикт: не круг — закрыто больше, чем заведено')
+  }
+  return lines.join('\n')
+}
+
+/** Отправка в тему: конфиг docs/spiral/notify.json, токен — /run/secrets/tgbridge.env. */
+async function sendTelegram(text, configPath) {
+  if (!existsSync(configPath)) {
+    console.error('нет конфига отправки: ' + configPath)
+    return 2
+  }
+  const conf = JSON.parse(readFileSync(configPath, 'utf8'))
+  const token = (readFileSync('/run/secrets/tgbridge.env', 'utf8').match(/^BOT_TOKEN=(.+)$/m) || [])[1]
+  if (!conf.chat || !token) {
+    console.error('нет чата в конфиге или BOT_TOKEN в /run/secrets/tgbridge.env')
+    return 2
+  }
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: conf.chat, message_thread_id: conf.thread, text: text.slice(0, 4000), disable_web_page_preview: true }),
+  })
+  const json = await res.json()
+  if (!json.ok) {
+    console.error('Telegram отказал: ' + json.description)
+    return 1
+  }
+  console.log(`отправлено в тему ${conf.thread} · message ${json.result.message_id}`)
+  return 0
+}
+
+async function main() {
   const args = process.argv.slice(2)
   const value = (name, fallback) => {
     const i = args.indexOf(name)
     return i >= 0 && args[i + 1] ? args[i + 1] : fallback
+  }
+  // Незнакомый флаг — отказ: молча проигнорированный --tg давал код 0 без отправки.
+  const KNOWN = new Set(['--days', '--strict', '--json', '--quiet', '--tg', '--dry', '--config'])
+  const unknown = args.filter((arg) => arg.startsWith('--') && !KNOWN.has(arg))
+  if (unknown.length) {
+    console.error('ошибка: неизвестный флаг ' + unknown.join(', ') + ' — известные: ' + [...KNOWN].join(', '))
+    return 2
   }
   const days = Number(value('--days', 7))
   if (!Number.isFinite(days) || days <= 0) {
@@ -135,6 +188,14 @@ function main() {
   if (decision.gate && !quiet) {
     console.log(`по 0021: класс ${decision.gate.cls} повторён ${decision.gate.count} раз — нужен гейт, а не заметка`)
   }
+  if (args.includes('--tg')) {
+    const text = telegramText(result, decision)
+    if (args.includes('--dry')) {
+      console.log('[dry] — сообщение в Telegram —\n' + text)
+      return 0
+    }
+    return await sendTelegram(text, value('--config', join(ROOT, 'docs', 'spiral', 'notify.json')))
+  }
   if (decision.circle === 'yes') {
     console.log('вердикт: круг — ' + decision.reasons.join('; '))
     console.log('по решению 0021 следующий виток — только гейты, без новой функциональности')
@@ -147,5 +208,4 @@ function main() {
   if (!quiet) console.log('вердикт: не круг — закрыто больше, чем заведено, повторов в норме')
   return 0
 }
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exit(main())
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exit(await main())
