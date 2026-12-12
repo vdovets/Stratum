@@ -158,7 +158,7 @@ export function buildCorpus({ home = DEFAULT_HOME, out = DEFAULT_OUT, days = 0, 
     const session = basename(dirname(file))
     const { kept, dropped: d } = extractReplies(lines.join('\n'), { session, since })
     dropped.tools += d.tools; dropped.seeds += d.seeds; dropped.secrets += d.secrets
-    for (const r of kept) rows.push(`${r.date}\t${r.session}\t${r.role}\t${r.text.slice(0, 1200)}`)
+    for (const r of kept) rows.push(`${r.date}\t${r.session}\t${r.role}\t${r.text.slice(0, 8000)}`)
   }
   const body = rows.join('\n')
   mkdirSync(dirname(out), { recursive: true, mode: 0o700 })
