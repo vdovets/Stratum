@@ -6,7 +6,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { isProtectedTopicName, isProtectedRecord, isProtectedThread } = require('../src/lib/topics');
+const { isProtectedTopicName, isProtectedRecord, isProtectedThread, registerServiceThread, isServiceTopic } = require('../src/lib/topics');
 
 test('служебные темы защищены по точному имени', () => {
   assert.equal(isProtectedTopicName('Алерты'), true);
@@ -63,3 +63,14 @@ test('алиасы из конфига приходят как Map и всё р�
   assert.equal(isProtectedThread(-100, 50, map), false);
   assert.equal(isProtectedRecord({ chatId: -100, threadId: 7877, topicName: 'чужое' }, map), true);
 });
+
+test('тема «Алерты», созданная ботом, защищена по id из состояния', () => {
+  // Долг P2 12.12: имя человек может сменить, а id темы бот создаёт сам и помнит.
+  const aliases = new Map();
+  assert.equal(registerServiceThread(aliases, 'alerts', '-100', 511), true);
+  assert.equal(isServiceTopic(null, -100, 511, aliases), true, 'по потоку, даже с чужим именем');
+  assert.equal(isServiceTopic(null, -100, 512, aliases), false, 'соседняя тема обычная');
+  assert.equal(registerServiceThread(aliases, 'alerts', '-100', 999), false, 'дважды не перетираем');
+  assert.equal(aliases.get('alerts').threadId, 511);
+  assert.equal(registerServiceThread(aliases, 'x', '-100', 0), false, 'без id — отказ');
+})

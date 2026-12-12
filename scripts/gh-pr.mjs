@@ -37,7 +37,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
-import { checkGuards } from './lib/gh-guards.mjs'
+import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
 import { checkCard } from './check-session-card.mjs'
 
 const argv = process.argv.slice(2)
@@ -430,8 +430,11 @@ async function createFlow() {
   if (!remoteSha) fail('ветка не запушена: git push -u origin ' + branch)
   if (remoteSha !== localSha) fail('origin/' + branch + ' не совпадает с локальным HEAD — сначала push')
 
-  const body = opt('--body',
+  // Обход гейта стражей — одной строкой-маркером в теле: CI читает только тело PR
+  // и флаг в workflow не получает (долг 12.12). Причина при этом остаётся видимой.
+  let body = opt('--body',
     'Refs #\n\nСоздано `scripts/gh-pr.mjs`. Проверки — в CI; откат — revert squash-коммита.')
+  if (flagValue('--allow-no-guards')) body = withBypassMarker(body, flagValue('--allow-no-guards'))
 
   let pr = null
   const created = await api(`/repos/${owner}/${repo}/pulls`, {

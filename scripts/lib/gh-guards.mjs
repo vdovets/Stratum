@@ -75,6 +75,31 @@ export function checkGuards({ branch, files }) {
   return { ok: true, reason: `${card.path}: логик ${state.logic}, навигатор ${state.navigator}, методист ${state.methodist}`, card: card.path, state }
 }
 
+/**
+ * Маркер обхода в теле PR — единственное место, откуда CI узнаёт причину:
+ * локальный `--allow-no-guards` в workflow не передаётся, а job читает только тело.
+ * Пример строки: `guards-bypass: правка журнала деплоя`.
+ */
+export function bypassMarker(reason) {
+  return 'guards-bypass: ' + String(reason || '').trim()
+}
+
+/** Причина обхода из тела PR: явный флаг важнее маркера. */
+export function readBypass({ body = '', bypass = '' } = {}) {
+  if (bypass) return String(bypass).trim()
+  const match = /^\s*guards-bypass:\s*(.+)$/mi.exec(String(body || ''))
+  return match ? match[1].trim() : ''
+}
+
+/** Добавить маркер в тело, если его там нет (идемпотентно). */
+export function withBypassMarker(body, reason) {
+  const text = String(body || '')
+  const reasonText = String(reason || '').trim()
+  if (!reasonText) return text
+  if (/^\s*guards-bypass:/mi.test(text)) return text
+  return (text ? text.replace(/\s+$/, '') + '\n\n' : '') + bypassMarker(reasonText) + '\n'
+}
+
 /** Читает карточки сессий из рабочего дерева (без сети и без git). */
 export function readCards(root = process.cwd()) {
   const dir = join(root, CARDS_DIR)

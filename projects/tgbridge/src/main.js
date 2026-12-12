@@ -9,9 +9,10 @@
  * Поток запуска: config → store → telegram → фоновые циклы → поллер.
  * Остановка: контейнер получает SIGTERM, state уже сохранён после каждой пачки апдейтов.
  */
-const { TOKEN, ALLOWED, ALLOWED_USERS, MAX_PARALLEL, TRANSPORT, TOPIC_ALIASES } = require('./config');
+const { TOKEN, ALLOWED, ALLOWED_USERS, MAX_PARALLEL, TRANSPORT, TOPIC_ALIASES, GROUP_ID } = require('./config');
 const { state, save } = require('./store');
 const { send } = require('./lib/telegram');
+const { registerServiceThread } = require('./lib/topics');
 const { startReminderLoop } = require('./features/reminders');
 const { startBackupReports } = require('./features/backup');
 const { startAutoSync } = require('./features/sessions');
@@ -73,6 +74,13 @@ if (moved) console.log('bindings: миграция со старых threads, з
 if (!TOPIC_ALIASES || TOPIC_ALIASES.size === 0) {
   console.warn('TOPIC_ALIASES пуст: защита служебных тем по потоку-адресату ВЫКЛЮЧЕНА,'
     + ' адресация target по имени не работает. Ключ живёт в /run/secrets/bridge.env.');
+}
+
+// Тема «Алерты» создана самим ботом и её id лежит в состоянии: защищаем по потоку,
+// а не по имени — имя человек вправе сменить, и тогда имя-защита пропадёт
+// (долг P2 12.12).
+if (state.alertsThread && registerServiceThread(TOPIC_ALIASES, 'alerts', GROUP_ID, state.alertsThread)) {
+  console.log('alerts: поток', state.alertsThread, 'защищён как служебная тема');
 }
 
 // Алиас адресата, указывающий на поток живой темы, отнял бы у неё ход: такие
