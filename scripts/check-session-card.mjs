@@ -13,6 +13,17 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const HEAD_FIELDS = ['topic', 'branch', 'worktree', 'date', 'guards']
+const MARKERS = [
+  [/^##\s+Цель/im, 'раздел «Цель»'],
+  [/контракт/i, 'слово «контракт»'],
+  [/^##\s+Проверки/im, 'раздел «Проверки»'],
+  [/^##\s+Дифф/im, 'раздел «Дифф»'],
+  [/^##\s+Сомнения/im, 'раздел «Сомнения»'],
+  [/^##\s+Публикация/im, 'раздел «Публикация»'],
+  [/^Простыми словами:/im, 'строка «Простыми словами»'],
+  [/^[-*]?\s*приёмка:\s*\S+/im, 'строка «приёмка: N вопросов, до/после»'],
+]
+
 const CARDS_DIR = join('docs', 'sessions')
 /** Пропускаем ровно эти имена файлов: «-session-active.md» карточкой быть не перестаёт. */
 const SKIP_NAMES = new Set(['_template.md', 'active.md'])
@@ -24,16 +35,6 @@ export function cardFiles(root = ROOT) {
   try { names = readdirSync(join(root, CARDS_DIR)) } catch { return null }
   return names.filter((name) => name.endsWith('.md') && !SKIP_NAMES.has(name)).sort()
 }
-const MARKERS = [
-  [/^##\s+Цель/im, 'раздел «Цель»'],
-  [/контракт/i, 'слово «контракт»'],
-  [/^##\s+Проверки/im, 'раздел «Проверки»'],
-  [/^##\s+Дифф/im, 'раздел «Дифф»'],
-  [/^##\s+Сомнения/im, 'раздел «Сомнения»'],
-  [/^##\s+Публикация/im, 'раздел «Публикация»'],
-  [/^Простыми словами:/im, 'строка «Простыми словами»'],
-  [/^[-*]?\s*приёмка:\s*\S+/im, 'строка «приёмка: N вопросов, до/после»'],
-]
 
 export function checkCard(text, name = 'карточка') {
   const errors = []
