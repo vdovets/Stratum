@@ -1088,9 +1088,9 @@ reverse-proxy через Bot API, rsync-флот через TG, ботнет д�
   Уже описано в отчёте [reports/github-loop/2026-12-12.md](reports/github-loop/2026-12-12.md);
   проверка — `git status` в `/workspace` после запуска таймера.
 - [x] **P3. Страница портала «Второе мнение»: фраза про API MCP — закрыто 12.12.**
-  Сделано шире: отдельная страница [portal/perplexity.md](portal/perplexity.md) (`/perplexity.html`,
-  PR-51) с двумя направлениями, сценариями и границами; там же сказано, что API MCP —
-  платный и отклонён. Разбор — [perplexity-computer.md](perplexity-computer.md).
+  Фраза добавлена на саму страницу (`/second-opinion.html`, портал 1.17.1) со ссылкой на
+  `/perplexity.html`; там — два направления, сценарии и границы. Разбор —
+  [perplexity-computer.md](perplexity-computer.md), страница — [portal/perplexity.md](portal/perplexity.md).
 
 ## Computer MCP по тарифу (2026-12-12)
 
