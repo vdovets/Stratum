@@ -233,6 +233,7 @@ Portainer: снимок тома `/data` — `scripts/portainer-backup.mjs`,
 |---|---|---|
 | Веб-агент | `agents.offlinenet.io` | токен-ссылка из `dsh web` / бота `/link`, дальше cookie |
 | Portainer | `infra.offlinenet.io` | пароль; 2FA — Authelia (готово в репо: `docs/authelia.md`) |
+| Nginx Proxy Manager | `nginx.offlinenet.io` | пароль + **TOTP-2FA включена 2026-12-13** владельцем; резервные коды — в менеджере паролей. Потеря второго фактора = потеря доступа к маршрутам, восстановление — руками на сервере |
 | С телефона (iOS) | там же | PWA: «Стратум» со своей иконкой (плагин `@stratum/pwa-brand`, 06.12) — «Поделиться → На экран Домой» после входа в Safari, `docs/pwa-ios.md` |
 
 ## Проверки хостинга
