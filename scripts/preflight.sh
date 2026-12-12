@@ -187,7 +187,9 @@ if command -v curl >/dev/null 2>&1; then
 fi
 
 say "== карта знаний"
-if [ -f docs/knowledge-map.md ]; then
+if ! command -v node >/dev/null 2>&1; then
+  say "   node не найден — пропускаю"
+elif [ -f docs/knowledge-map.md ]; then
   if KM="$(node scripts/knowledge-map.mjs --check 2>&1)"; then
     say "   $KM"
   else

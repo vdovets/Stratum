@@ -35,8 +35,10 @@ test('extractReplies: только реплики, без инструменто
     line({ type: 'user/message', data: { content: [{ type: 'text', text: '# AGENTS.md\nправила' }] } }),
   ].join('\n')
   const { kept, dropped } = extractReplies(raw, { session: 's' })
-  assert.equal(kept.length, 2)
-  assert.deepEqual(kept.map((k) => k.role), ['Q', 'A'])
+  assert.equal(kept.length, 3, 'секретная реплика остаётся, но со скрытым значением')
+  assert.deepEqual(kept.map((k) => k.role), ['Q', 'A', 'Q'])
+  assert.ok(kept[2].text.includes('«скрыто»'))
+  assert.ok(!kept[2].text.includes('abcdef'))
   assert.equal(dropped.tools, 1)
   assert.equal(dropped.secrets, 1)
   assert.equal(dropped.seeds, 1)
@@ -46,7 +48,7 @@ test('buildCorpus: файл вне репозитория, права 600, це�
   const home = fixtureHome()
   const out = join(home, 'corpus.tsv')
   const res = buildCorpus({ home, out })
-  assert.equal(res.replies, 3, 'вопрос, ответ и обычная реплика; инструмент и секрет — нет')
+  assert.equal(res.replies, 4, 'все реплики, кроме инструмента; секрет замаскирован')
   const rows = loadCorpus(out)
   assert.ok(rows.some((r) => r.text.includes('restic')))
   assert.ok(!rows.some((r) => r.text.includes('hunter2')), 'секрет не попал в выжимку')
@@ -62,4 +64,17 @@ test('queryCorpus: редкое слово выше общего, сниппет
   assert.equal(best.session, 'b')
   assert.match(snippet(best), /restic/)
   assert.deepEqual(tokenize('куда мы девали'), ['девали'])
+})
+
+test('redact: кириллица, DSN и присваивание не утекают', () => {
+  const raw = [
+    line({ type: 'user/message', data: { content: [{ type: 'text', text: 'пароль приложения qwerty123 лежит здесь' }] } }),
+    line({ type: 'user/message', data: { content: [{ type: 'text', text: 'строка postgres://user:secret@db:5432/x не для чата' }] } }),
+    line({ type: 'user/message', data: { content: [{ type: 'text', text: 'обсудим политику secret и ротацию' }] } }),
+  ].join('\n')
+  const { kept } = extractReplies(raw, { session: 's' })
+  assert.equal(kept.length, 3)
+  assert.ok(!kept.some((k) => k.text.includes('qwerty123')), 'кириллический маркер замаскирован')
+  assert.ok(!kept.some((k) => k.text.includes('user:secret@')), 'DSN замаскирован')
+  assert.ok(kept.some((k) => k.text.includes('ротацию')), 'тема не потеряна')
 })

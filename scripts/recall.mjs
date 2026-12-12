@@ -9,8 +9,8 @@
  *          loadCorpus, queryCorpus, tokenize, scrub
  *
  * Зачем: штатный поиск по сессиям на нашем объёме не укладывается в 30 секунд,
- * а 757 МБ истории сжимаются до 3,3 МБ текста за 15 секунд. Решение и замер —
- * docs/decisions/0020-project-memory.md.
+ * а 798 МБ распакованной истории сжимаются до 4,2 МБ текста за ~19 секунд.
+ * Замер и решение — docs/recall.md, docs/decisions/0020-project-memory.md.
  *
  * Приватность: выжимка — копия разговоров, поэтому она живёт только в /tmp
  * (права 600), в репозиторий не пишется. Реплики с маркерами секретов
@@ -36,7 +36,11 @@ const DEFAULT_HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
 const DEFAULT_OUT = '/tmp/recall/corpus.tsv'
 
 const STOP = new Set(`как что где почему кто куда когда зачем для про или это есть мы нас нам его ее их так уже было будет чтобы если но не на по в с к о у за из от до же ли бы тоже ещё еще надо можно нужно свой своя свои всё все чем чему через после при между которых который которые было была были`.split(/\s+/))
-const SECRET_MARK = /(password|passwd|api[_-]?key|secret|bearer|authorization|cookie\s*[:=]|token\s*[:=])/i
+const SECRET_MARK = /(password|passwd|api[_-]?key|secret|bearer|authorization|cookie|token|пароль|токен|секрет|ключ)/i
+// Маски секретов: не выбрасываем реплику целиком (иначе пропадает тема), а прячем
+// значение — присваивания, DSN с учётными данными, длинные непрерывные строки.
+const ASSIGN = /((?:password|passwd|пароль|token|токен|secret|секрет|api[_-]?key|ключ)(?:\s+(?:приложения|доступа))?\s*[:=]?\s+)([^\s,;]{4,})/gi
+const DSN = /[a-z][a-z0-9+.-]*:\/\/[^\s/@]+@/gi
 const LONG_BLOB = /[A-Za-z0-9+/=_-]{28,}/g
 
 export function parseArgs(argv) {
@@ -61,6 +65,19 @@ export function parseArgs(argv) {
 /** Один абзац в строку. */
 export function scrub(text) {
   return String(text || '').replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Маскирование секретов: значение после маркера, DSN с учётными данными,
+ * длинные непрерывные строки. Возвращает текст и признак, что что-то скрыли.
+ */
+export function redact(text) {
+  let out = String(text || '')
+  let redacted = false
+  out = out.replace(DSN, () => { redacted = true; return '<dsn>@' })
+  out = out.replace(ASSIGN, (m, head) => { redacted = true; return head + '«скрыто»' })
+  out = out.replace(LONG_BLOB, (m) => { redacted = true; return '«…»' })
+  return { text: out, redacted }
 }
 
 /** Все журналы сессий под ~/.dsh/sessions. */
@@ -116,11 +133,12 @@ export function extractReplies(rawText, { session = '', since = 0 } = {}) {
     const one = scrub(text)
     if (!one) continue
     if (isSeed(one)) { dropped.seeds++; continue }
-    if (SECRET_MARK.test(one)) { dropped.secrets++; continue }
+    const masked = redact(one)
+    if (masked.redacted) dropped.secrets++
     const time = Number(ev.time || data.time || 0)
     const date = time ? new Date(time).toISOString().slice(0, 10) : ''
     if (since && date && date < since) continue
-    kept.push({ date, session, role: ev.type === 'user/message' ? 'Q' : 'A', text: one.replace(LONG_BLOB, '«…»') })
+    kept.push({ date, session, role: ev.type === 'user/message' ? 'Q' : 'A', text: masked.text })
   }
   return { kept, dropped }
 }
@@ -146,6 +164,17 @@ export function buildCorpus({ home = DEFAULT_HOME, out = DEFAULT_OUT, days = 0, 
   mkdirSync(dirname(out), { recursive: true, mode: 0o700 })
   writeFileSync(out, body, { mode: 0o600 })
   return { out, sessions: sessions.length, replies: rows.length, rawBytes: raw, bytes: Buffer.byteLength(body), dropped }
+}
+
+/**
+ * Выжимка не должна протухать: если файла нет или он старше суток, собираем сами.
+ * Так «одна команда» остаётся одной командой и после рестарта контейнера.
+ */
+export function ensureCorpus({ home = DEFAULT_HOME, out = DEFAULT_OUT, maxAgeHours = 24 } = {}) {
+  const fresh = existsSync(out) && (Date.now() - statSync(out).mtimeMs) < maxAgeHours * 3600 * 1000
+  if (fresh) return { built: false }
+  const res = buildCorpus({ home, out })
+  return { built: true, ...res }
 }
 
 export function loadCorpus(out = DEFAULT_OUT) {
@@ -181,7 +210,10 @@ export function queryCorpus(rows, phrase, { limit = 5 } = {}) {
       hits++
       score += weight(term) * (1 + Math.min(2, low.split(term).length - 2))
     }
-    if (score > 0) scored.push({ ...row, score, hits, at: low.indexOf(terms[0]) })
+    if (score > 0) {
+      const at = terms.map((t) => low.indexOf(t)).filter((i) => i >= 0).sort((a, b) => a - b)[0] ?? 0
+      scored.push({ ...row, score, hits, at })
+    }
   }
   return scored.sort((a, b) => b.score - a.score).slice(0, limit)
 }
@@ -209,6 +241,10 @@ export function main(argv = process.argv.slice(2)) {
     return 0
   }
 
+  if (!opts.build) {
+    const fresh = ensureCorpus({ home: opts.home, out: opts.out })
+    if (fresh.built) print(`выжимка обновлена: ${fresh.replies} реплик из ${fresh.sessions} журналов (${(fresh.bytes / 1048576).toFixed(1)} МБ)`)
+  }
   const rows = loadCorpus(opts.out)
   if (!rows) { print(`нет выжимки: ${opts.out} (соберите --build)`); return 1 }
 
