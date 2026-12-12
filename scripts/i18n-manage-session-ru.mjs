@@ -20,16 +20,19 @@
  *  - `--apply` пишет атомарно (временный файл + rename): у пакета в профиле
  *    жёсткие ссылки из pnpm-store, правка на месте испортила бы стор, а rename
  *    подменяет inode и оставляет стор целым.
- *  - После `--apply` нужен перезапуск DSH: браузер получает бандл по
- *    `?rev=<хеш>`, и хеш считается при старте хоста, поэтому старая вкладка
- *    (и старый `rev`) продолжит отдавать прежний файл.
+ *  - После `--apply` хост сам замечает правку: `@deepseek-ai/dsh-client-hmr`
+ *    сравнивает mtime/ctime/size бандла, пересчитывает `rev` и отдаёт его в
+ *    поток `/plugins/events`; открытая вкладка подхватывает бандл сама, а если
+ *    нет — достаточно `F5`. Перезапуск DSH нужен только если правка не видна
+ *    после перезагрузки страницы.
+
  *  - Обновление пакета вернёт исходный словарь — инструмент запускают снова
  *    и сверяют цифры (`--check`).
  *
  * Использование:
  *   node scripts/i18n-manage-session-ru.mjs                 # доклад по установленному профилю
  *   node scripts/i18n-manage-session-ru.mjs --check         # то же, код 1 если строк не хватает
- *   node scripts/i18n-manage-session-ru.mjs --apply         # дописать словарь (нужен перезапуск DSH)
+ *   node scripts/i18n-manage-session-ru.mjs --apply         # дописать словарь (вкладка подхватит сама, иначе F5)
  *   node scripts/i18n-manage-session-ru.mjs --bundle /tmp/client.js --apply   # на копии
  *   node scripts/i18n-manage-session-ru.mjs --profile web --json
  */
@@ -232,7 +235,7 @@ function main() {
     process.stdout.write(`не хватало: ${report.missingBefore.length}${report.missingBefore.length === 0 ? '' : ` (${report.missingBefore.join(', ')})`}\n`)
     if (inserted.length > 0) {
       process.stdout.write(`дописано: ${inserted.length}\n`)
-      process.stdout.write('для применения нужен перезапуск DSH: браузер берёт бандл по ?rev=<хеш>, хеш считается при старте хоста\n')
+      process.stdout.write('хост пересчитает rev и отдаст его через /plugins/events: вкладка подхватит сама, иначе F5\n')
     } else if (options.apply) {
       process.stdout.write('дописывать нечего: словарь уже полный\n')
     } else {

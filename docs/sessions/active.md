@@ -60,7 +60,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Мост: служебная тема не превращается в сессию | `fix/service-topics-1 → fix/alias-visibility-1 → fix/service-threads-1` | `.worktrees/service-threads-1` | #512, #513–#514, #523, #524 (влито); 1.23.4 — этот PR | выложено 1.23.3, 1.23.4 в PR | 2026-12-12 |
 | Плагины для DSH — разбор совета Яндекс Нейро | `docs/plugins-advice-12, docs/plugins-advice-12b, docs/plugins-advice-12c` | `не зафиксировано` | #443, #444 влиты; карточки стражей — #445 | разбор в main, находки стражей записаны, ничего не установлено | 2026-12-12 |
 | Проверка имён плагинов — scripts/plugin-verify.mjs | `feat/plugin-verify-14` | `не зафиксировано` | — | скрипт и тесты готовы, ждёт мержа владельцем (.github) | 2026-12-12 |
-| Русский словарь консоли сессий (dsh-manage-session) | `feat/manage-session-ru-1` | `.agents/worktrees/manage-session-ru-1` | — | инструмент и словарь готовы, применение ждёт «да» владельца | 2026-12-12 |
+| Русский словарь консоли сессий (dsh-manage-session) | `feat/manage-session-ru-1` | `.agents/worktrees/manage-session-ru-1` | — | применено на живом профиле, ждёт взгляда владельца | 2026-12-12 |
 | Сессия 2026-12-12: Навигатор по Perplexity | `docs/perplexity-portal-4, docs/perplexity-portal-5, docs/perplexity-practice-1, docs/perplexity-practice-2` | `не зафиксировано` | — | архив | 2026-12-12 |
 | Снижение расхода токенов | `docs/token-economy-2` | `не зафиксировано` | #419 | ждёт мержа | 2026-12-12 |
 | Spiral Stratum 2 — версии страниц, цели задач и модули | `feat/spiral-stratum-2` | `не зафиксировано` | #389 | ждёт мержа | 2026-12-11 |
