@@ -2,8 +2,8 @@
 topic: Гейт приёмки — носитель, /tmp и честность «до кода»
 branch: fix/acceptance-1
 worktree: .worktrees/acceptance-1
-pr: —
-status: в работе
+pr: "#556 — влит 6f73377"
+status: влито
 date: 2026-12-13
 guards: логик 6, навигатор 5, методист 8
 ---
