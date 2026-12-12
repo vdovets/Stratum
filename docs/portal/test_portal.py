@@ -151,7 +151,7 @@ def main(out=None):
         return fail(f'нет каталога сборки: {out}')
 
     built = {f for f in os.listdir(out) if f.endswith('.html')}
-    catalog_pages = set(build.catalog_page.page_names())
+    catalog_pages = set(build.catalog_page.page_names()) | set(build.analytics_page.page_names())
     for name in sorted(built - set(pages) - {build.VERSIONS_PAGE} - catalog_pages):
         errors.append(f'страница собрана, но её нет в PAGES: {name}')
     for name in sorted(set(pages) - built):
