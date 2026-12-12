@@ -14,9 +14,9 @@ branch: ${branch}
 pr: —
 status: в работе
 date: 2026-12-12
----
+${guards === null ? '' : `${guards}\n`}---
 # Карточка
-${guards === null ? '' : `\n${guards}\n`}
+
 ## Сделано
 `
 
@@ -46,7 +46,7 @@ test('cardsForBranch: совпадение по токену, а не по по�
   assert.deepEqual(cardsForBranch('feat/x-10', files).map((f) => f.path), ['docs/sessions/c.md'])
 })
 
-test('checkGuards: pending останавливает, done пропускает, без карточки — пропуск', () => {
+test('checkGuards: pending останавливает, done пропускает, без карточки — отказ', () => {
   const pending = checkGuards({
     branch: 'feat/x-1',
     files: [{ path: 'docs/sessions/a.md', text: card('feat/x-1', 'guards: pending') }],
@@ -67,7 +67,13 @@ test('checkGuards: pending останавливает, done пропускает
   assert.equal(done.ok, true)
   assert.match(done.reason, /логик 4/)
 
+  const bodyOnly = checkGuards({
+    branch: 'feat/x-1',
+    files: [{ path: 'docs/sessions/a.md', text: `---\ntopic: t\nbranch: feat/x-1\n---\n# Карточка\nguards: логик 1, навигатор 1, методист 1\n` }],
+  })
+  assert.equal(bodyOnly.ok, false, 'поле в теле не считается — только шапка')
+
   const noCard = checkGuards({ branch: 'chore/no-card-1', files: [] })
-  assert.equal(noCard.ok, true)
-  assert.match(noCard.reason, /гейт пропущен/)
+  assert.equal(noCard.ok, false)
+  assert.match(noCard.reason, /карточки сессии для ветки нет/)
 })

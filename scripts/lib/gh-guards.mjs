@@ -30,8 +30,10 @@ export function cardBranch(text) {
  * pending — поля нет, оно пустое или содержит `pending`.
  */
 export function guardsState(text) {
-  const line = /^guards:\s*(.*)$/m.exec(text)
-  if (!line) return { state: 'pending', reason: 'в карточке нет поля guards' }
+  const head = frontMatter(text)
+  if (!head) return { state: 'pending', reason: 'в карточке нет шапки ---' }
+  const line = /^guards:\s*(.*)$/m.exec(head)
+  if (!line) return { state: 'pending', reason: 'в шапке карточки нет поля guards' }
   const value = line[1].trim()
   if (!value || /^pending\b/i.test(value)) return { state: 'pending', reason: 'guards: pending' }
   const num = (re) => {
@@ -63,7 +65,7 @@ export function cardsForBranch(branch, files) {
 export function checkGuards({ branch, files }) {
   const cards = cardsForBranch(branch, files)
   if (cards.length === 0) {
-    return { ok: true, reason: 'карточки сессии для ветки нет — гейт пропущен', card: null }
+    return { ok: false, reason: 'карточки сессии для ветки нет (поле branch: в шапке)', card: null }
   }
   const card = cards[0]
   const state = guardsState(card.text)

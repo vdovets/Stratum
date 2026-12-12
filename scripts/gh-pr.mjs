@@ -16,7 +16,8 @@
  *
  * Стражи: если для ветки есть карточка сессии, в ней должно быть поле
  * `guards: логик N, навигатор M, методист K`; `pending` и отсутствие поля —
- * отказ. Обход — флаг `--allow-no-guards` с причиной в теле PR.
+ * отказ. Обход — `--allow-no-guards="причина"`, и та же причина должна быть в теле PR;
+ * без карточки сессии (нет карточки с полем `branch:`) — тоже отказ.
  *
  * Использование:
  *   node scripts/gh-pr.mjs                 # авто-мерж, если нет опасных путей
@@ -62,7 +63,7 @@ const USAGE = [
   '  --update [--wait]     PR отстал: rebase на origin/main, push --force-with-lease',
   '  --timeout 900         лимит ожидания проверок в --wait, секунды',
   '  --recreate            пересоздать PR (на ветке был закрытый PR)',
-  '  --allow-no-guards     открыть PR без стражей в карточке (осознанно, с причиной)',
+  '  --allow-no-guards="причина"  открыть PR без стражей; причина обязана быть в теле PR',
   '  --help, -h            эта подсказка',
 ].join('\n')
 const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base'])
@@ -190,14 +191,21 @@ async function guardSessionGuards() {
     console.log('стражи: ' + check.reason)
     return true
   }
-  if (has('--allow-no-guards')) {
+  const bypass = opt('--allow-no-guards', '')
+  if (bypass) {
+    const body = opt('--body', '')
+    if (!body.toLowerCase().includes(bypass.toLowerCase())) {
+      console.error('ошибка: обход гейта без следа — причина «' + bypass + '» не найдена в теле PR')
+      console.error('допишите причину в --body, чтобы она осталась в истории PR')
+      return false
+    }
     console.log('внимание: гейт стражей обойдён — ' + check.reason)
-    console.log('причина обхода должна быть в теле PR')
+    console.log('причина (в теле PR): ' + bypass)
     return true
   }
   console.error('ошибка: PR рано — ' + check.reason)
-  console.error('порядок: стражи → в карточке «guards: логик N, навигатор M, методист K» → PR (protocol §7)')
-  console.error('осознанный обход — с --allow-no-guards и причиной в теле')
+  console.error('порядок: стражи → в шапке карточки «guards: логик N, навигатор M, методист K» → PR (protocol §7)')
+  console.error('осознанный обход — с --allow-no-guards="причина" и той же причиной в теле PR')
   return false
 }
 
