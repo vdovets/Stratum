@@ -40,6 +40,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Приёмник внешних событий: дверь, ключи, карантин | `feat/ingress-receiver-1` | `—` | — | в работе | 2026-12-12 |
 | Приёмник: границы двери (внутри сети, предел, карантин) | `feat/ingress-guard-1` | `—` | — | в работе | 2026-12-12 |
 | Протокол §7 и страница «Замок публикации» про форму карточки | `docs/protocol-card-gate-24` | `.worktrees/protocol-card-gate-24` | — | в работе | 2026-12-12 |
+| Скилл карты — только в проекте | `docs/km-scope-1` | `.worktrees/km-scope-1` | — | в работе | 2026-12-12 |
 | Страница Spiral — блок «Замок публикации» | `docs/spiral-gate-16` | `.worktrees/spiral-gate-16` | — | в работе | 2026-12-12 |
 | Страница «Команды» на портале | `docs/commands-page-18` | `.worktrees/commands-page-18` | — | в работе | 2026-12-12 |
 | Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
