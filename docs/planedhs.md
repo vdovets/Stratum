@@ -153,7 +153,7 @@ node scripts/plane-reconcile.mjs --send             # строка в тему �
 node scripts/plane-reconcile.mjs --json --days 3    # машинный отчёт, окно сессий
 ```
 
-Где видно: тема «Алерты» группы Stratum (id 511, `docs/recon/notify.json`);
+Где видно: тема «Планер · алерты» группы Stratum (id 7450, создана 12.12);
 числа и списки — в выводе скрипта. Не путать с «id 2» — это канал
 уведомлений Kuma, а не тема Telegram: с ним `sendMessage` отвечает
 `message thread not found` (проверено 11.12).

@@ -54,6 +54,21 @@ const CHAT_NOTIFY = process.env.PLANE_NOTIFY_FILE || '/workspace/infra/plane/hoo
 const BRIDGE_ENV = process.env.BRIDGE_ENV_FILE || '/run/secrets/tgbridge.env';
 
 /** Идентификаторы задач в тексте: `SO-4`, `ND-12`, `PR-3`. */
+const ALIAS_FILE = new URL('./plane-aliases.json', import.meta.url);
+
+/** Переходные номера: старый номер из имени сессии указывает на новый (12.12). */
+export function loadAliases() {
+  try {
+    const data = JSON.parse(readFileSync(ALIAS_FILE, 'utf8'));
+    return new Map(Object.entries(data.map || {}));
+  } catch { return new Map(); }
+}
+
+/** С учётом карты: старый номер → новый, если задача перенесена. */
+export function resolveAlias(id, aliases) {
+  return (aliases && aliases.get(id)) || id;
+}
+
 export function parseIdentifiers(text) {
   const out = new Set();
   for (const m of String(text || '').matchAll(/\b([A-Z][A-Z0-9]{1,5})-(\d+)\b/g)) out.add(`${m[1]}-${m[2]}`);
@@ -105,10 +120,10 @@ export function pairNotes({ dshWorkspaces, planeNames }) {
  * @param {Array<object>} input.tasks задачи всех проектов
  * @returns {{sessionsWithoutTask: Array<object>, tasksWithoutSession: Array<object>}}
  */
-export function findings({ sessions, tasks, linked = [] }) {
+export function findings({ sessions, tasks, linked = [], aliases = new Map() }) {
   const known = new Map(tasks.map((t) => [t.id, t]));
   const mentioned = new Set();
-  const idsOf = (s) => [...parseIdentifiers(`${s.title} ${s.goal}`)];
+  const idsOf = (s) => [...parseIdentifiers(`${s.title} ${s.goal}`)].map((id) => resolveAlias(id, aliases));
   // Задача «имеет сессию», если её номер есть в любой живой сессии, включая
   // субагентскую: привязка есть, просто не в главной. Так ND-5 не висит сиротой
   // из-за того, что разговор шёл в форке.
@@ -230,10 +245,9 @@ async function sendAlert(text, topic) {
 
 async function main() {
   const days = Number(opt('days', '2'));
-  // Тема «Алерты» в группе Stratum — 511 (docs/recon/notify.json). Частая путаница:
-  // «id 2» — это канал уведомлений Kuma, а не тема Telegram; с ним sendMessage
-  // отвечает «message thread not found» (проверено 11.12).
-  const topic = opt('topic', '511');
+  // Тема «Планер · алерты» в группе Stratum (создана 12.12, id 7450). Раньше писали
+  // в общую «Алерты» (511), где живут Kuma и кросс-тест — наши строки там терялись.
+  const topic = opt('topic', '7450');
   const config = planeConfig();
 
   const { api } = await dshClient();
@@ -245,7 +259,7 @@ async function main() {
   const sessions = activeSessions(snapshot, { days });
   // Все живые сессии, включая субагентские: по ним видно, что у задачи есть привязка.
   const linked = snapshot.sessions.filter((s) => !snapshot.archived.has(s.id) && s.goalPhase !== 'complete');
-  const found = findings({ sessions, tasks, linked });
+  const found = findings({ sessions, tasks, linked, aliases: loadAliases() });
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow' }).format(new Date());
   const result = {
     day,
