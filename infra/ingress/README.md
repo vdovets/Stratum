@@ -48,3 +48,26 @@ Idempotency-Key: <уникальный на событие>
 ```bash
 node --test test/*.test.js   # 14 тестов: ключ, подпись, дубль, размер, карантин
 ```
+
+## Стек
+
+`docker-compose.yml` собирает образ `stratum/ingress:0.1.0` и монтирует:
+
+- `/opt/stacks/ingress/secrets` → `/run/secrets` (там `ingress-keys`);
+- `/srv/stratum/volume` → `/workspace` (карантин `inbox/events` виден агенту).
+
+Порт наружу не публикуется: в интернет дверь выходит только через NPM
+(`hooks.offlinenet.io`). Монитор Kuma смотрит `/health`.
+
+**Порядок первого запуска.** Сначала ключи, потом стек — иначе контейнер
+не поднимется (fail-closed) и будет перезапускаться:
+
+```bash
+mkdir -p /opt/stacks/ingress/secrets && chmod 700 /opt/stacks/ingress/secrets
+# по строке на источник: kuma:<keyId>:<secret>
+```
+
+## Чего ещё нет
+
+- предел частоты (`429`) — счётчик в памяти с окном на источник;
+- уборка карантина по сроку (30 дней) и квоте (200 МБ).
