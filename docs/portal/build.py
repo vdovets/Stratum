@@ -21,6 +21,7 @@ import tasks_page
 import agent_page
 import plugins_page
 import commands_page
+import catalog_page
 import tags_page
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -60,7 +61,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.19.0'
+VERSION = '1.20.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -139,6 +140,7 @@ PAGES = [
     ('spiral.html', 'спираль', 'Контроль', 'docs/spiral/README.md', '2026-12-09'),
     ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
     ('commands.html', 'команды', 'Контроль', 'docs/portal/commands.md', '2026-12-12'),
+    ('catalog.html', 'каталог', 'Контроль', 'docs/portal/catalog.json', '2026-12-12'),
     ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
     ('github.html', 'правила и цикл', 'GitHub', 'docs/github/portal.md', '2026-12-09'),
     ('bot.html', 'команды бота', 'Бот', 'projects/tgbridge/src/ui.js', '2026-12-06'),
@@ -1587,6 +1589,11 @@ def main():
         open(os.path.join(OUT, 'plugins.html'), 'w', encoding='utf-8').write(plugins_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('plugins.html: сборка не удалась —', exc)
+    try:
+        for name, html_text in catalog_page.pages(shell):
+            open(os.path.join(OUT, name), 'w', encoding='utf-8').write(html_text)
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('catalog: сборка не удалась —', exc)
     map_html = map_page.page(cmds, shell)
     open(os.path.join(OUT, 'map.html'), 'w', encoding='utf-8').write(map_html)
     server_html = checks_page.server_page(shell)
@@ -1646,8 +1653,9 @@ def main():
         raise SystemExit('нет страниц из PAGES: ' + ', '.join(missing))
     # Обратная проверка: собранная страница без строки в PAGES не попадёт ни в меню,
     # ни в карту портала. Это дефект сборки, а не косметика.
+    generated = set(catalog_page.page_names())
     stray = sorted(set(f for f in os.listdir(OUT) if f.endswith('.html'))
-                   - {p[0] for p in PAGES} - {VERSIONS_PAGE})
+                   - {p[0] for p in PAGES} - {VERSIONS_PAGE} - generated)
     if stray:
         raise SystemExit('страницы собраны, но их нет в PAGES: ' + ', '.join(stray))
     apply_semantic_tables()
