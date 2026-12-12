@@ -14,7 +14,7 @@ DNS, профиль, расписания и страницы портала н�
 
 ## Сделано
 - Offsite: части по 250 МБ + манифест последним, ротация комплектами; прогон 13.12:
-  5 частей, 1104 МБ, `--verify` сошёлся, старый однофайловый архив удалён.
+  5 частей, 1131 МБ (таймерный прогон), `--verify` сошёлся.
 - Свежесть: `backup-freshness.sh` — `max()` по снимкам, юнит → `/usr/local/bin`,
   установщик `scripts/install-backup-freshness.sh`, 10 тестов.
 - Память: `memory-search.mjs` — индекс «голова документа» (заголовок + разделы) по `docs/` и карточкам
@@ -24,7 +24,7 @@ DNS, профиль, расписания и страницы портала н�
 ## Проверки
 `test_offsite.py` 16/16; `test_freshness.py` 10/10; `memory-search.test.mjs` 9/9; `kuma-monitor-core.test.mjs` 6/6; `--verify` — 13 снимков;
 `--bench` 4/5: корпус 3,84 МБ ≈ 1,54 млн ток. против 1,9 тыс. в топ-5 (в ~795 раз меньше);
-Kuma `status 14` и `status 28` — UP; `links-check` (514 файлов), `check-branch`, `check-session-card`.
+Kuma `status 14` и `status 28` — UP; `links-check` (533 файла), `check-branch`, `check-session-card`.
 ## Дифф
 `infra/backup/{stratum-offsite.py,test_offsite.py,backup-freshness.sh,.service,test_freshness.py}`,
 `scripts/{memory-search.mjs,memory-search.test.mjs,install-backup-freshness.sh,kuma-monitor.mjs,
