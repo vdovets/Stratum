@@ -38,6 +38,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Протокол §7 и страница «Замок публикации» про форму карточки | `docs/protocol-card-gate-24` | `.worktrees/protocol-card-gate-24` | — | в работе | 2026-12-12 |
 | Страница Spiral — блок «Замок публикации» | `docs/spiral-gate-16` | `.worktrees/spiral-gate-16` | — | в работе | 2026-12-12 |
 | Страница «Команды» на портале | `docs/commands-page-18` | `.worktrees/commands-page-18` | — | в работе | 2026-12-12 |
+| Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `.worktrees/agent-icon-1` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `.worktrees/parallel-sessions-3` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
 | Долги сессии: страница портала и носитель приёмки | `feat/memory-followups-1` | `.worktrees/memory-followups-1` | #500 | ждёт ревью | 2026-12-12 |
