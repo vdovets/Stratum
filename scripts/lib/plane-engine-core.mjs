@@ -120,11 +120,16 @@ export function planActions({
 
   // Задачи, которые продолжает живая сессия: архив старой сессии их не закрывает
   // (переход «старая в архив — новая работает дальше» — норма, не завершение).
+  // Учитываются ВСЕ номера сессии, не только первый: второй номер в цели — тоже
+  // привязка (иначе живая задача закрывалась бы по архивной сессии, страж-Логик 12.12).
   const liveTasks = new Map();
   for (const s of sessions) {
     if (!s || !s.id || s.subagent || archived.has(s.id)) continue;
-    const { id } = resolveTaskId(s, aliases);
-    if (id) liveTasks.set(id, s.id);
+    if (s.title && isServiceTitle(s.title)) continue;
+    for (const id of [...new Set([...parseIdentifiers(s.title), ...parseIdentifiers(s.goal)]
+      .map((x) => resolveAlias(x, aliases)))]) {
+      if (!liveTasks.has(id)) liveTasks.set(id, s.id);
+    }
   }
 
   const all = [...sessions];
@@ -139,6 +144,9 @@ export function planActions({
   for (const session of all) {
     if (!session || !session.id) continue;
     if (session.subagent) { delete next[session.id]; continue; }
+    // Служебные сессии (дайджест, страж, сверка, регламент) статусов не двигают:
+    // иначе их номер в заголовке перекрашивал бы чужую задачу.
+    if (!session.archivedOnly && isServiceTitle(session.title)) { delete next[session.id]; continue; }
     const resolved = session.archivedOnly && prev[session.id]
       ? { id: prev[session.id].taskId || null, extra: [] }
       : resolveTaskId(session, aliases);
@@ -174,6 +182,14 @@ export function planActions({
     }
     // Сессия в архиве.
     if (!entry.archivedAt) {
+      // Догон ограничен: старый архив (последняя активность раньше окна) не
+      // «начинает отсчёт сейчас» — иначе первый прогон закрывал бы всё разом.
+      const touched = Number(session.updatedAt) || 0;
+      if (touched && now - touched > lookbackMs) {
+        notes.push(`${session.id}: архив старше окна ${Math.round(lookbackMs / 3600000)} ч — задачу ${taskId} не закрываем`);
+        delete next[session.id];
+        continue;
+      }
       entry.archivedAt = now;
       next[session.id] = entry;
       actions.push({ kind: 'pending', sessionId: session.id, taskId, since: now, remainsMs: graceMs });
@@ -277,7 +293,13 @@ export function sectionOf(description) {
 export function applyMirrorSection(description, section) {
   const text = String(description || '');
   const current = sectionOf(text);
-  if (current === null) return text ? `${text}\n${section}` : section;
+  if (current === null) {
+    // Заголовок зеркала есть, а хвоста нет: секцию испортил человек (или старая
+    // версия). Дописывать в конец нельзя — следующий прогон срезал бы текст между
+    // заголовком и новым хвостом. Поэтому описание не трогаем вовсе.
+    if (text.includes(MIRROR_START)) return text;
+    return text ? `${text}\n${section}` : section;
+  }
   const start = text.indexOf(MIRROR_START);
   const end = start + current.length;
   return `${text.slice(0, start)}${section}${text.slice(end)}`;

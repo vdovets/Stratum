@@ -186,3 +186,41 @@ test('состояние не растёт: старые записи вычищ
   assert.equal(pruned.sessions.old, undefined);
   assert.ok(pruned.sessions.live);
 });
+
+test('второй номер в цели тоже защищает задачу от закрытия (находка Логика)', () => {
+  const state = { sessions: { old: { taskId: 'SES-15', archivedAt: now - 30 * MIN } } };
+  const old = session({ id: 'old' });
+  const other = { id: 'new', title: 'Планер · SES-16 Другое', goal: 'попутно SES-15', goalPhase: 'active' };
+  const tasksMap = tasks([inWork, { id: 'SES-16', state: 'Бэклог', stateGroup: 'backlog' }]);
+  const { actions, notes } = planActions({ sessions: [old, other], archived: new Set(['old']), tasks: tasksMap, now, state });
+  assert.equal(actions.find((a) => a.kind === 'done'), undefined);
+  assert.match(notes.join(' '), /продолжается в живой сессии/);
+});
+
+test('служебная сессия с номером в заголовке не двигает статус (находка Логика)', () => {
+  const service = { id: 'srv', title: 'Сверка Plane ↔ DSH · SES-15', goal: '' };
+  const live = planActions({ sessions: [service], tasks: tasks([backlog]), now });
+  assert.equal(live.actions.length, 0);
+  const state = { sessions: { srv: { taskId: 'SES-15', archivedAt: now - 30 * MIN } } };
+  const arch = planActions({ sessions: [service], archived: new Set(['srv']), tasks: tasks([inWork]), now, state });
+  assert.equal(arch.actions.length, 0);
+});
+
+test('старый архив не закрывает задачу: lookback считается по последней активности (находка Логика)', () => {
+  const stale = session({ id: 'old', updatedAt: now - 10 * 24 * 60 * MIN });
+  const { actions, notes } = planActions({ sessions: [stale], archived: new Set(['old']), tasks: tasks([inWork]), now, state: { sessions: {} } });
+  assert.equal(actions.length, 0);
+  assert.match(notes.join(' '), /архив старше/);
+});
+
+test('свежий архив всё-таки начинает отсчёт', () => {
+  const fresh = session({ id: 'old', updatedAt: now - 10 * MIN });
+  const { actions } = planActions({ sessions: [fresh], archived: new Set(['old']), tasks: tasks([inWork]), now, state: { sessions: {} } });
+  assert.equal(actions[0].kind, 'pending');
+});
+
+test('повреждённая секция зеркала не дописывается заново (находка Логика)', () => {
+  const section = mirrorHtml({ goal: 'X', todos: [{ content: 'a', status: 'pending' }], day: '2026-12-12' });
+  const broken = `${MIRROR_START}<p>человек всё сломал</p>`;
+  assert.equal(applyMirrorSection(broken, section), broken);
+});

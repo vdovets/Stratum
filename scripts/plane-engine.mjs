@@ -26,7 +26,7 @@ import { pathToFileURL } from 'node:url';
 import { planeConfig, planeListAll, planeFetch, mainRoot } from './lib/plane-api.mjs';
 import { dshClient, dshSnapshot, dshProjections } from './lib/dsh-api.mjs';
 import {
-  planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId,
+  planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, MIRROR_START,
 } from './lib/plane-engine-core.mjs';
 import { loadAliases } from './plane-reconcile.mjs';
 
@@ -152,6 +152,9 @@ async function mirrorSession(api, base, session, task) {
     sessionId: session.id,
   });
   if (sectionOf(task.description) === section) return { changed: false, taskId: task.id };
+  if (String(task.description || '').includes(MIRROR_START) && sectionOf(task.description) === null) {
+    return { changed: false, taskId: task.id, broken: true };
+  }
   const description = applyMirrorSection(task.description, section);
   if (APPLY) {
     const cfg = { ...base, slug: task.slug };
@@ -227,12 +230,21 @@ async function main() {
   // Зеркало — только для живых сессий с известной задачей.
   const mirrors = [];
   if (MIRROR) {
+    // Две живые сессии на одну задачу — редкость; берём меньший id, чтобы хвост
+    // секции (id сессии) не чередовался и не рождал PATCH каждый прогон.
+    const byTask = new Map();
     for (const session of live) {
       const { id: taskId } = resolveTaskId(session, aliases);
       if (!taskId || !tasks.has(taskId)) continue;
       if (onlyTask && taskId !== onlyTask) continue;
+      const kept = byTask.get(taskId);
+      if (!kept || session.id < kept.id) byTask.set(taskId, session);
+    }
+    for (const [taskId, session] of byTask) {
       try {
-        mirrors.push(await mirrorSession(api, base, session, tasks.get(taskId)));
+        const result = await mirrorSession(api, base, session, tasks.get(taskId));
+        if (result.broken) notes.push(`зеркало ${taskId}: секция «Зеркало DSH» повреждена — описание не трогаю`);
+        mirrors.push(result);
       } catch (e) {
         notes.push(`зеркало ${taskId}: ${String(e.message).slice(0, 120)}`);
       }
