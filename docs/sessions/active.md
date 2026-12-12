@@ -39,6 +39,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Карта знаний — строка на документ | `docs/knowledge-map-1` | `.worktrees/knowledge-map-1` | #477 | ждёт ревью | 2026-12-12 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `.worktrees/bitrix24-crm-1` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `.worktrees/inbox-2 + .worktrees/mcp-2-docs` | #168, #170 | ждёт ревью | 2026-12-07 |
+| Open MobileUI — оценка клиента и выбор альтернативы | `docs/open-mobileui-fix-1` | `—` | — | ждёт мержа | 2026-12-12 |
 | dsh-genui — аудит и установка карточек в чате | `docs/genui-1` | `.worktrees/genui-1` | — | установлено, ждёт мержа записи | 2026-12-12 |
 | Бот как мини-компьютер — разбор исследования | `docs/bot-minicomputer-1 → docs/bot-minicomputer-2` | `.worktrees/bot-minicomputer-1 (убрано), .worktrees/bot-minicomputer-3 (убирается после мержа)` | #432 влит, #433 — карточка и правки после стражей (влит) | влито, стражи пройдены | 2026-12-12 |
 | Видео про плагины DSH — сверка отчёта Perplexity | `docs/plugins-video-13 → docs/plugins-video-13b` | `.worktrees/plugins-video-13b` | #446 влит, исправления после стражей — этот PR | разбор в docs, ничего не установлено | 2026-12-12 |
