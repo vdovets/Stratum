@@ -20,11 +20,25 @@ test('код бота без страницы — отказ с подсказк
   assert.match(res.areas[0].hint, /Бот/)
 })
 
-test('код бота и любая из его страниц — проходит', () => {
-  for (const page of ['docs/portal/bot-features.md', 'docs/portal/bot-flow.svg', 'docs/portal/guide.md', 'docs/portal/commands.md']) {
+test('код бота проходит только со своей страницей, не с любым текстом', () => {
+  for (const page of ['docs/portal/bot-features.md', 'docs/portal/bot-flow.svg']) {
     const res = checkPortal({ files: ['projects/tgbridge/src/tasks.js', page] })
     assert.equal(res.ok, true, page)
   }
+  // «Обновил одной строкой в чужом тексте» — не обновление страницы бота.
+  for (const page of ['docs/portal/guide.md', 'docs/portal/commands.md']) {
+    assert.equal(checkPortal({ files: ['projects/tgbridge/src/tasks.js', page] }).ok, false, page)
+  }
+})
+
+test('бамп версии и CHANGELOG страницу не требуют', () => {
+  assert.equal(checkPortal({ files: ['projects/tgbridge/package.json', 'projects/tgbridge/CHANGELOG.md'] }).ok, true)
+})
+
+test('нет списка файлов — отказ, а не «чисто»', () => {
+  const res = checkPortal({ files: null })
+  assert.equal(res.ok, false)
+  assert.match(res.reason, /diff|список/)
 })
 
 test('чужой файл портала не заменяет страницу области', () => {
@@ -59,4 +73,14 @@ test('области описаны один раз — у каждой есть
     assert.ok(area.pages.length > 0, area.name)
     assert.match(area.hint, /\S/, area.name)
   }
+})
+
+test('у каждого проекта в projects/ есть область в AREAS', async () => {
+  // Урок Методиста 12.12: гейт, который знает не все проекты, пропускает их молча.
+  const { readdirSync } = await import('node:fs')
+  const dirs = readdirSync(new URL('../projects', import.meta.url), { withFileTypes: true })
+    .filter((e) => e.isDirectory()).map((e) => e.name)
+  const covered = (name) => AREAS.some((a) => a.paths.some((p) => p.startsWith('projects/' + name + '/')))
+  const missing = dirs.filter((name) => !covered(name))
+  assert.deepEqual(missing, [], 'проекты без области: ' + missing.join(', '))
 })

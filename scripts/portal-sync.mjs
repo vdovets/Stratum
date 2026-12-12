@@ -19,20 +19,22 @@ import { pathToFileURL } from 'node:url'
 export const AREAS = [
   {
     name: 'бот',
-    paths: ['projects/tgbridge/src/', 'projects/tgbridge/CHANGELOG.md', 'projects/tgbridge/package.json'],
-    pages: [
-      'docs/portal/bot-features.md',
-      'docs/portal/bot-flow.svg',
-      'docs/portal/guide.md',
-      'docs/portal/commands.md',
-    ],
-    hint: 'страница «Бот» (bot-features.md / bot-flow.svg), «Инструкция» (guide.md) или «Команды» (commands.md)',
+    // Только код бота: бамп версии и CHANGELOG страницу не требуют.
+    paths: ['projects/tgbridge/src/'],
+    pages: ['docs/portal/bot-features.md', 'docs/portal/bot-flow.svg'],
+    hint: 'страница «Бот» — docs/portal/bot-features.md (что умеет) и/или bot-flow.svg (схема)',
   },
   {
     name: 'приёмник и плагины',
-    paths: ['infra/', 'docs/questions.md', 'docs/ingress.md'],
-    pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md', 'docs/portal/bot-features.md'],
-    hint: 'страница «Плагины», «MCP», «Второе мнение» или раздел бота',
+    paths: ['infra/'],
+    pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md'],
+    hint: 'страница «Плагины», «MCP» или «Второе мнение»',
+  },
+  {
+    name: 'крипто',
+    paths: ['projects/crypto/'],
+    pages: ['docs/portal/crypto.md'],
+    hint: 'страница «Крипта» — docs/portal/crypto.md (что собираем, где смотреть, что дальше)',
   },
   {
     name: 'портал',
@@ -42,14 +44,14 @@ export const AREAS = [
   },
 ]
 
+/**
+ * Изменённые файлы от базы. Ошибка git — исключение, а не пустой список:
+ * слепой гейт говорит «можно» (урок 10.12), поэтому вызывающий обязан упасть.
+ */
 export function changedFiles({ base = 'origin/main', files = null, git = defaultGit } = {}) {
   if (files) return files.filter(Boolean)
-  try {
-    const list = git(['diff', '--name-only', `--merge-base`, base, 'HEAD'])
-    return String(list).split('\n').filter(Boolean)
-  } catch (e) {
-    return []
-  }
+  const list = git(['diff', '--name-only', '--merge-base', base, 'HEAD'])
+  return String(list).split('\n').filter(Boolean)
 }
 
 export function defaultGit(args) {
@@ -69,6 +71,9 @@ export function readBypass({ body = '', bypass = '' } = {}) {
  *           reason: string, bypassed?: string}}
  */
 export function checkPortal({ files = [], body = '', bypass = '' } = {}) {
+  if (!Array.isArray(files)) {
+    return { ok: false, areas: [], reason: 'не удалось получить список изменённых файлов (проверьте --base)' }
+  }
   const touched = AREAS.filter((area) => files.some((file) => area.paths.some((p) => file.startsWith(p))))
   const product = touched.filter((area) => area.name !== 'портал')
   if (product.length === 0) {
@@ -110,10 +115,20 @@ function main(argv = process.argv.slice(2)) {
   }
 
   const files = opt('--files') ? opt('--files').split(',').map((s) => s.trim()).filter(Boolean) : null
+  const flagName = '--allow-no-portal'
+  const bypass = flag(flagName) || (argv.includes(flagName) ? opt(flagName, '') : '')
+  let changed = null
+  try {
+    changed = changedFiles({ base: opt('--base', 'origin/main'), files })
+  } catch (e) {
+    // Fail-closed: без диффа проверять нечего, а «чисто» было бы враньём.
+    console.error('портал: не смог получить дифф (' + (e.message.split('\n')[0]) + ') — проверьте --base')
+    return 2
+  }
   const result = checkPortal({
-    files: changedFiles({ base: opt('--base', 'origin/main'), files }),
+    files: changed,
     body: process.env.PR_BODY || opt('--body'),
-    bypass: flag('--allow-no-portal'),
+    bypass,
   })
   if (result.ok) {
     console.log('портал: ' + result.reason)
