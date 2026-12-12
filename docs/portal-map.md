@@ -115,7 +115,7 @@
 | `/backup.html` | бэкапы: расписание таймеров и регламент проверок (из `docs/inventory.md` и `docs/backup-checks.md`) |
 | `/backlog.html` | бэклог: что ждёт владельца и что в работе (из `docs/backlog.md`) |
 | `/sessions.html` | параллельные сессии: активные, правила, журнал сессий (из `docs/sessions/`) |
-| `/claims.html` | сессии и претензии: кто в работе (из `docs/sessions/active.md`), занятые версии и T-ID (снимок `docs/portal/claims.json`, делает `node scripts/portal-claims.mjs`) |
+| `/sessions.html` | сессии: кто в работе (`docs/sessions/active.md`), журнал карточек, занятые версии и T-ID (снимок `docs/portal/claims.json`). Старый `/claims.html` — переход сюда |
 | `/github.html` | GitHub-цикл: что происходит само, правила и проверки, сценарии и действия владельца (из `docs/github/portal.md` и `docs/rules/registry.json`) |
 | `/portal-loop.html` | портал-цикл: состояние, шесть решений, улучшения `P-…`, модель (SVG), прогоны (из `docs/recon/loop/state.json`) |
 | `/improvements.html` | улучшения: что ждёт решения, что сделано, статусы и где видно (из `docs/improvements.json`) |
