@@ -50,6 +50,8 @@ jobs:
         run: node --test scripts/dsh-restart-guard.test.mjs
       - name: Тест отката установщика ротации (--remove не ставит таймер обратно)
         run: node --test scripts/install-stratum-token-rotation.test.mjs
+      - name: Тесты проверки имён плагинов (скоупы, заглушки, вердикты, таблица)
+        run: node --test scripts/plugin-verify.test.mjs
 
   links:
     runs-on: ubuntu-latest
