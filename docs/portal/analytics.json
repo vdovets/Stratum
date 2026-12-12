@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T15:39:37Z",
+  "generatedAt": "2026-12-12T15:49:23Z",
   "spiral": {
     "weeks": [
       {
@@ -36,42 +36,42 @@
   "debts": {
     "open": {
       "P1": 5,
-      "P2": 37,
-      "P3": 79
+      "P2": 38,
+      "P3": 81
     },
     "done": {
       "P1": 0,
       "P2": 15,
-      "P3": 13
+      "P3": 14
     },
-    "total": 149
+    "total": 153
   },
   "traffic": {
     "days": [
       {
-        "date": "08/Dec",
-        "visits": 2,
+        "date": "2026-12-08",
+        "visits": 3,
         "views": 13
       },
       {
-        "date": "09/Dec",
-        "visits": 2,
+        "date": "2026-12-09",
+        "visits": 45,
         "views": 113
       },
       {
-        "date": "10/Dec",
-        "visits": 2,
+        "date": "2026-12-10",
+        "visits": 35,
         "views": 111
       },
       {
-        "date": "11/Dec",
-        "visits": 1,
+        "date": "2026-12-11",
+        "visits": 27,
         "views": 21
       },
       {
-        "date": "12/Dec",
-        "visits": 2,
-        "views": 26
+        "date": "2026-12-12",
+        "visits": 11,
+        "views": 28
       }
     ],
     "top": [
@@ -156,8 +156,8 @@
       {
         "month": "2026-12",
         "dirs": {
-          "docs": 55678,
-          "scripts": 19896,
+          "docs": 55710,
+          "scripts": 19901,
           "journal": 12446,
           "projects": 25886,
           ".github": 547,
@@ -180,13 +180,13 @@
     "days": [
       {
         "date": "2026-12-11",
-        "opened": 20,
-        "merged": 20
+        "opened": 18,
+        "merged": 18
       },
       {
         "date": "2026-12-12",
-        "opened": 80,
-        "merged": 75
+        "opened": 82,
+        "merged": 77
       }
     ],
     "medianHours": 0,
@@ -197,8 +197,8 @@
       {
         "name": "plugins",
         "total": 25,
-        "failed": 6,
-        "rate": 24
+        "failed": 4,
+        "rate": 16
       },
       {
         "name": "portal",
