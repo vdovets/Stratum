@@ -375,6 +375,47 @@ test('guards: pending в карточке — PR не создаётся', async
   assert.deepEqual(calls, ['closed'], 'POST /pulls не выполняется')
 })
 
+/** Карточка с путём к носителю приёмки: `carrier` — путь, `line` — остальное. */
+function setAcceptance(cwd, carrier) {
+  const file = join(cwd, 'docs/sessions/2026-01-01-x.md')
+  const text = readFileSync(file, 'utf8').replace(
+    /^- приёмка:.*$/m,
+    `- приёмка: 2 вопроса, носитель — \`${carrier}\`, написаны после кода.`,
+  )
+  writeFileSync(file, text)
+  sh(cwd, 'commit', '-qam', 'docs: acceptance carrier')
+  sh(cwd, 'push', '-qf', 'origin', 'feat/x')
+}
+
+test('приёмка: названный носитель отсутствует — PR не создаётся', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  setAcceptance(work, 'inbox/acceptance/2026-01-01-gone.md')
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, err } = await runAsync(work, ['--no-auto', '--recreate'], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(code, 1, err)
+  assert.match(err, /носитель приёмки не найден/)
+  assert.deepEqual(calls, ['closed'], 'PR не создаётся')
+})
+
+test('приёмка: носитель есть — PR создаётся', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  mkdirSync(join(work, 'inbox', 'acceptance'), { recursive: true })
+  writeFileSync(join(work, 'inbox', 'acceptance', '2026-01-01-ok.md'), '# приёмка\n')
+  setAcceptance(work, 'inbox/acceptance/2026-01-01-ok.md')
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, out } = await runAsync(work, ['--no-auto', '--recreate'], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(code, 0, out)
+  assert.match(out, /PR #10/)
+})
+
 test('guards: обход без причины в теле PR — отказ', async (t) => {
   const { work } = setup(t)
   token(work)

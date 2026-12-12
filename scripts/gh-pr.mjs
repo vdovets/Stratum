@@ -33,12 +33,13 @@
  * Код возврата: 0 — ок; 1 — ошибка/конфликт/красные проверки; 2 — не git/аргументы.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
 import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
 import { checkCard } from './check-session-card.mjs'
+import { checkAcceptance } from './lib/acceptance.mjs'
 
 const argv = process.argv.slice(2)
 const has = (flag) => argv.includes(flag)
@@ -229,12 +230,33 @@ async function guardSessionGuards() {
   const cardErrors = check.ok
     ? cards.filter((c) => c.path === check.card && isNewCard(c.path)).flatMap((c) => checkCard(c.text, c.path))
     : []
+  // Приёмка: класс S-2026-12-0053 повторялся трижды — проверяем носитель, а не слово «до».
+  const firstCommitMs = (() => {
+    try {
+      // Первый коммит, который трогает код, а не документы: карточку пишут и после правок.
+      const code = git('log', '--reverse', '--format=%ct', 'origin/main..HEAD', '--', '.', ':(exclude)docs/sessions').split('\n').filter(Boolean)[0]
+      const any = git('log', '--reverse', '--format=%ct', 'origin/main..HEAD').split('\n').filter(Boolean)[0]
+      const ts = code || any
+      return ts ? Number(ts) * 1000 : null
+    } catch { return null }
+  })()
+  const cardText = check.ok && isNewCard(check.card)
+    ? (cards.find((c) => c.path === check.card) || {}).text || ''
+    : ''
+  const repoRoot = (() => {
+    try { return join(git('rev-parse', '--path-format=absolute', '--git-common-dir'), '..') } catch { return process.cwd() }
+  })()
+  const acceptance = cardText
+    ? checkAcceptance({ cardText, root: repoRoot, stat: (file) => { try { return statSync(file).mtimeMs } catch { return null } }, firstCommitMs })
+    : { errors: [], warnings: [] }
+  for (const warning of acceptance.warnings) console.log('внимание: приёмка — ' + warning)
 
-  if (check.ok && cardErrors.length === 0) {
+  // Приёмка — часть гейта: пустой список ошибок карточки не значит «можно».
+  if (check.ok && cardErrors.length === 0 && acceptance.errors.length === 0) {
     console.log('стражи: ' + check.reason)
     return true
   }
-  const problems = check.ok ? cardErrors : [check.reason]
+  const problems = check.ok ? [...cardErrors, ...acceptance.errors] : [check.reason]
   const bypass = flagValue('--allow-no-guards') || flagValue('--multi-branch')
   if (bypass) {
     const body = opt('--body', '')
