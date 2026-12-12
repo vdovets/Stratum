@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CARDS = join(ROOT, 'docs', 'sessions')
-const TOKEN_FILE = join(ROOT, 'secrets', 'gh-token')
+const TOKEN_FILE = join(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', cwd: ROOT }).trim(), '..', 'secrets', 'gh-token')
 const SLUG = 'vdovets/Stratum'
 
 const git = (args) => execFileSync('git', args, { encoding: 'utf8', cwd: ROOT }).trim()
@@ -83,11 +83,14 @@ function main() {
     info = api(branch)
     branch = info.branch
   }
+  if (!/^\d+$/.test(args[0])) {
+    console.error('нужен номер PR: без него в карточке нечем доказать «влит» (фолбэк по ветке убран)')
+    return 2
+  }
   const card = pickCard(readCards(), branch)
   if (!card) { console.error('карточка для ветки не найдена: ' + branch); return 1 }
   const text = readFileSync(join(ROOT, card.path), 'utf8')
-  const sha = info ? info.sha : git(['log', '--oneline', '-1', 'origin/main']).split(' ')[0]
-  const closed = closeCard(text, { pr: info ? info.number : '?', sha, topic: card.title })
+  const closed = closeCard(text, { pr: info.number, sha: info.sha, topic: card.title })
   if (!dryRun) {
     writeFileSync(join(ROOT, card.path), closed)
     execFileSync('node', ['scripts/sessions-index.mjs'], { cwd: ROOT, stdio: 'inherit' })
