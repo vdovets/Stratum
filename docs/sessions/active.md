@@ -31,6 +31,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Бот как мини-компьютер — разбор исследования | `docs/bot-minicomputer-1 → docs/bot-minicomputer-2` | `.worktrees/bot-minicomputer-1 (убрано), .worktrees/bot-minicomputer-3 (убирается после мержа)` | #432 влит, #433 — карточка и правки после стражей | PR #433 открыт, стражи пройдены | 2026-12-12 |
 | Видео про плагины DSH — сверка отчёта Perplexity | `docs/plugins-video-13 → docs/plugins-video-13b` | `.worktrees/plugins-video-13b` | #446 влит, исправления после стражей — этот PR | разбор в docs, ничего не установлено | 2026-12-12 |
 | Плагины для DSH — разбор совета Яндекс Нейро | `docs/plugins-advice-12, docs/plugins-advice-12b, docs/plugins-advice-12c` | `.worktrees/plugins-advice-12` | #443, #444 влиты; карточки стражей — #445 | разбор в main, находки стражей записаны, ничего не установлено | 2026-12-12 |
+| Проверка имён плагинов — scripts/plugin-verify.mjs | `feat/plugin-verify-14` | `.worktrees/plugin-verify-14` | — | скрипт и тесты готовы, ждёт мержа владельцем (.github) | 2026-12-12 |
 | Снижение расхода токенов | `docs/token-economy-2` | `.worktrees/token-economy-1` | #419 | ждёт мержа | 2026-12-12 |
 | Spiral Stratum 2 — версии страниц, цели задач и модули | `feat/spiral-stratum-2` | `.worktrees/spiral-stratum-2` | #389 | ждёт мержа | 2026-12-11 |
 | Версии всех сайтов в /versions.html | `feat/versions-all-1` | `.worktrees/versions-all-1` | #392 | влито и выложено | 2026-12-11 |
