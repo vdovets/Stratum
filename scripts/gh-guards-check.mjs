@@ -8,12 +8,19 @@
 import { checkGuards, readCards } from './lib/gh-guards.mjs'
 import { pathToFileURL } from 'node:url'
 
-export function run({ branch, files }) {
+export function run({ branch, files, bypass = '', body = '' }) {
   const check = checkGuards({ branch, files })
   if (check.ok) {
     console.log('стражи: ' + check.reason)
     return 0
   }
+  const traced = bypass && body.toLowerCase().includes(bypass.toLowerCase())
+  if (traced) {
+    console.log('внимание: гейт стражей обойдён в CI — ' + bypass)
+    console.log('причина найдена в теле PR')
+    return 0
+  }
+  if (bypass) console.error('ошибка: причина обхода «' + bypass + '» не найдена в теле PR')
   console.error('ошибка: гейт стражей — ' + check.reason)
   console.error('в шапке карточки сессии нужно: guards: логик N, навигатор M, методист K')
   console.error('и branch: с именем ветки (docs/spiral/protocol.md §7)')
@@ -28,7 +35,9 @@ function main() {
     console.error('использование: node scripts/gh-guards-check.mjs --branch <ветка>')
     return 2
   }
-  return run({ branch, files: readCards(process.cwd()) })
+  const flag = argv.find((item) => item.startsWith('--allow-no-guards='))
+  const bypass = flag ? flag.slice('--allow-no-guards='.length).replace(/^"|"$/g, '') : ''
+  return run({ branch, files: readCards(process.cwd()), bypass, body: process.env.PR_BODY || '' })
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

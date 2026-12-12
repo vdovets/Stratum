@@ -138,4 +138,6 @@ jobs:
         with:
           node-version: '22'
       - name: Гейт стражей — поле guards в карточке сессии
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/gh-guards-check.mjs --branch "$GITHUB_HEAD_REF"
