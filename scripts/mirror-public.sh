@@ -68,10 +68,6 @@ else
   git -C "$TMP/repo" push --quiet origin HEAD:main
   echo "зеркало обновлено: $PUBLIC_REPO"
 fi
-# Теги релизов: веха — тег, таблица versions.md — её расшифровка.
-for tag in $(git -C "$ROOT" tag -l 'v*'); do
-  if ! git -C "$TMP/repo" ls-remote --tags origin "refs/tags/$tag" | grep -q "$tag"; then
-    git -C "$ROOT" push --quiet "https://x-access-token:${TOKEN}@github.com/vdovets/spiral_stratum.git" "refs/tags/$tag" \
-      || echo "тег $tag не отправлен (возможно, уже есть)" >&2
-  fi
-done
+# Теги в зеркале не переносятся из приватного репозитория: тег указывает на коммит
+# и тянет за собой всю историю (AGENTS.md, sessions, infra). Тег ставится на
+# коммит зеркала вручную — тогда наружу уезжает только то, что в allowlist.

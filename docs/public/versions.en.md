@@ -6,7 +6,7 @@ secrets — only public facts and component versions.
 
 | Date | Milestone | What appeared | Versions |
 |---|---|---|---|
-| 2026-12-13 | **Portal 1.22.0** | One planner: a single `workspace`, project "Sessions", one task per session. Pages for analytics, ready-made commands, a plugin catalog and the knowledge map. A deploy registry, and builds taken only from a commit. | portal 1.22.0 · bridge 1.23.2 · DSH 0.2.2-rc.5 · Plane 1.5.1 |
+| 2026-12-13 | **Portal 1.23.0** | One planner: a single `workspace`, project "Sessions", one task per session. Pages for analytics, ready-made commands, a catalog and the knowledge map. A deploy registry, builds taken only from a commit, and version history. | portal 1.23.0 · site 1.1.0 · bridge 1.23.2 · DSH 0.2.2-rc.5 · Plane 1.5.1 |
 | 2026-12-12 | **Guards and memory** | Three session guards, an incident journal and the weekly loop. A knowledge map over documents, a history digest of sessions, and the "session ↔ task" engine with the goal and plan mirror. The bridge stopped turning a service topic into a session. | bridge 1.23.2 · DSH 0.2.2-rc.5 |
 | 2026-12-11 | **Portal 1.16** | "Mail and topics" and "planner" pages; a version index of every site with each page's commit and hash. | portal 1.16.0 |
 | 2026-12-10 | **The showcase** | The public site `spiral.stratum.is` in Russian and English: what the contour is, how a session runs, where to look. | site 1.0 |

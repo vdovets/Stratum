@@ -41,16 +41,6 @@ ssh_run() {
 }
 
 if [ "$PORTAL_ONLY" = 0 ]; then
-  # Код тоже берём из origin/main: рабочее дерево может содержать чужие правки,
-  # а прод должен совпадать с тем, что влито в main.
-  mapfile -t BINFO < <(bash "$ROOT/scripts/build-from-main.sh" "$ROOT")
-  BOT_TREE="${BINFO[0]}"
-  BOT_COMMIT="${BINFO[1]}"
-  SRC="$BOT_TREE/projects/tgbridge"
-  trap 'rm -rf "$BOT_TREE"' EXIT
-fi
-
-if [ "$PORTAL_ONLY" = 0 ]; then
   echo "== проверка кода (версия $(node -e "process.stdout.write(require('$SRC/package.json').version)" 2>/dev/null || echo '?'), ветка $(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?'))"
   if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
     # Правило 2026-12-05: деплой из грязного дерева не воспроизводим — останавливаемся.
@@ -176,8 +166,7 @@ fi
 
 # JSONL-реестр выкладок (вне git, /opt/stacks/journal): одна строка на компонент.
 # Старый markdown-журнал выше остаётся документом для людей; он не источник данных.
-J_COMMIT="${BOT_COMMIT:-$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')}"
-J_COMMIT="${J_COMMIT:0:7}"
+J_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')"
 if [ "$PORTAL_ONLY" = 0 ]; then
   BOT_VERSION="$(node -e "process.stdout.write(require('$SRC/package.json').version)" 2>/dev/null || echo '?')"
   BOT_FILES="$(ssh_run "sudo find '$DST/src' -name '*.js' | wc -l" 2>/dev/null | tr -d ' ')"
