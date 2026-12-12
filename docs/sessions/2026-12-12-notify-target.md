@@ -29,7 +29,10 @@ guards: логик 6, навигатор 7, методист 6
 Регистр имён — нижний. Сверка с `ALLOWED` не работает при пустом списке (в тестах); в проде задан. Кнопок нет — это сессия A2.
 ## Публикация
 
-PR #478, мерж за владельцем. Дальше: `TOPIC_ALIASES` в стеке моста, затем сессия B. Инцидент: `write` в занятый `src/lib/topics.js` — восстановлен из git.
+621ae1b
+
+PR #478 (мерж за владельцем). Дальше: `TOPIC_ALIASES` в стеке моста, затем сессия B. Инцидент: `write` в занятый `src/lib/topics.js` — восстановлен из git.
+
 ## Дифф
 
 `topic-address.js` (новый), `config.js`, `notifications.js`, `test/topic-target.test.js` (новый), `package.json`, `CHANGELOG.md`, `telegram-bridge.md`, промт приёмника.
