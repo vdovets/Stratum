@@ -15,7 +15,7 @@ guards: логик 1, навигатор 2, методист 3
 - Носитель вопросов приёмки — `inbox/acceptance/README.md` (вне git) и путь в `docs/spiral/protocol.md` §3.
 - Страница портала: `docs/portal/knowledge_page.py`, `knowledge.html` в PAGES, реестр PR-52 и строка матрицы.
 - recall: реплика хранится до 8 000 символов, тест на слово в конце длинной реплики.
-- Карточка перво�� сессии переведена в «влито», строка ушла из `active.md`.
+- Карточка первой сессии переведена в «влито», строка ушла из `active.md`.
 - Скилл в профиль DSH — вне песочницы агента, в бэклоге «за владельцем/оператором».
 ## Проверки
 - `node --test scripts/recall.test.mjs scripts/knowledge-map.test.mjs scripts/check-session-card.test.mjs` — 19/19.
