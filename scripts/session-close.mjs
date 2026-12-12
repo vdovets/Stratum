@@ -61,6 +61,19 @@ function readCards() {
     .map((name) => ({ path: 'docs/sessions/' + name, text: readFileSync(join(CARDS, name), 'utf8') }))
 }
 
+/**
+ * Проверка правила «продукт → страница» по диффу сессии; отказ проверки не роняет
+ * закрытие карточки. `run` подменяется в тесте — результат стабилен без git и сети.
+ */
+export function runPortalCheck({ base = 'origin/main', run = execFileSync, root = ROOT } = {}) {
+  try {
+    run('node', ['scripts/portal-sync.mjs', '--check', '--base', base], { cwd: root, stdio: 'inherit' })
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: e.status || 1 }
+  }
+}
+
 function main() {
   const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
   const dryRun = process.argv.includes('--dry-run')
@@ -96,6 +109,14 @@ function main() {
     execFileSync('node', ['scripts/sessions-index.mjs'], { cwd: ROOT, stdio: 'inherit' })
   }
   console.log(`${dryRun ? 'будет закрыта' : 'закрыта'}: ${card.path} (${info.sha})`)
+  // Правило портала: закрытие сессии — последний момент, когда видно, обновилась ли
+  // книга. Зовём настоящую проверку по диффу ветки (база — origin/main: squash-мерж
+  // не делает коммиты ветки предками main, поэтому дифф остаётся диффом сессии).
+  const portal = runPortalCheck()
+  if (!portal.ok) {
+    console.error('портал: страница не обновлена — обновите источники и выложите: ' +
+      'scripts/deploy-tgbridge.sh --portal-only')
+  }
   return 0
 }
 

@@ -29,3 +29,11 @@ jobs:
         run: |
           PORTAL_OUT=/tmp/portal python3 docs/portal/build.py
           python3 docs/portal/test_portal.py /tmp/portal
+      - name: Страница бота — книга, а не только список команд
+        # Правило «продукт → страница» проверяет наличие файла в диффе; здесь —
+        # что сборка действительно положила книгу на страницу (P3 Методиста 12.12).
+        run: |
+          test -s /tmp/portal/bot.html
+          grep -q 'Что умеет' /tmp/portal/bot.html
+          grep -q 'Все команды' /tmp/portal/bot.html
+          grep -q '<svg' /tmp/portal/bot.html

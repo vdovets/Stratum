@@ -40,3 +40,15 @@ test('session-close: в строке итога нет убранной пере
   const log = src.split('\n').find((line) => line.includes('будет закрыта'))
   assert.ok(log.includes('info.sha'), 'в итоге нужен настоящий sha из PR')
 })
+
+test('session-close зовёт проверку портала и не падает от её отказа', async () => {
+  const { runPortalCheck } = await import('./session-close.mjs')
+  const calls = []
+  const ok = runPortalCheck({ run: (...args) => { calls.push(args); return '' } })
+  assert.deepEqual(calls[0][1], ['scripts/portal-sync.mjs', '--check', '--base', 'origin/main'])
+  assert.equal(ok.ok, true)
+
+  const fail = () => { const e = new Error('fail'); e.status = 1; throw e }
+  const bad = runPortalCheck({ run: fail })
+  assert.equal(bad.ok, false)
+})
