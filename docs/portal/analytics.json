@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-12T15:53:08Z",
+  "generatedAt": "2026-12-12T15:57:23Z",
   "spiral": {
     "weeks": [
       {
         "week": "2026-12-07",
-        "total": 58,
+        "total": 59,
         "tooling": 12,
         "process": 32,
         "safety": 2,
-        "doc": 6,
+        "doc": 7,
         "economy": 1,
         "logic": 1,
         "security": 2,
@@ -25,10 +25,10 @@
       "security",
       "tooling"
     ],
-    "total": 58,
-    "repeats": 22,
+    "total": 59,
+    "repeats": 23,
     "severities": {
-      "P2": 44,
+      "P2": 45,
       "P3": 13,
       "P1": 1
     }
@@ -37,12 +37,12 @@
     "open": {
       "P1": 5,
       "P2": 37,
-      "P3": 80
+      "P3": 79
     },
     "done": {
       "P1": 0,
       "P2": 16,
-      "P3": 15
+      "P3": 16
     },
     "total": 153
   },
@@ -156,9 +156,9 @@
       {
         "month": "2026-12",
         "dirs": {
-          "docs": 55785,
-          "scripts": 19989,
-          ".github": 549,
+          "docs": 55945,
+          ".github": 553,
+          "scripts": 20062,
           "journal": 12446,
           "projects": 25886,
           "infra": 20393,
@@ -236,11 +236,11 @@
       {
         "date": "2026-12-12",
         "opened": 83,
-        "merged": 78
+        "merged": 79
       }
     ],
     "medianHours": 0,
-    "sample": 500
+    "sample": 485
   },
   "ci": {
     "workflows": [
@@ -253,23 +253,23 @@
       {
         "name": "plugins",
         "total": 118,
-        "failed": 34,
-        "rate": 29
+        "failed": 33,
+        "rate": 28
       },
       {
         "name": "portal",
         "total": 125,
-        "failed": 11,
-        "rate": 9
+        "failed": 9,
+        "rate": 7
       },
       {
-        "name": "tgbridge",
+        "name": "recon",
         "total": 125,
         "failed": 0,
         "rate": 0
       },
       {
-        "name": "recon",
+        "name": "tgbridge",
         "total": 125,
         "failed": 0,
         "rate": 0

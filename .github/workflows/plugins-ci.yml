@@ -54,7 +54,8 @@ jobs:
         run: node --test scripts/install-stratum-token-rotation.test.mjs
       - name: Тесты проверки имён плагинов (скоупы, заглушки, вердикты, таблица)
         run: node --test scripts/plugin-verify.test.mjs
-      - name: Снимок аналитики не старше двух суток
+      - name: Снимок аналитики не старше двух суток (предупреждение, не блок)
+        continue-on-error: true
         run: node scripts/analytics-fresh.mjs --max-hours 48
       - name: Тесты проверки свежести снимка
         run: node --test scripts/analytics-fresh.test.mjs

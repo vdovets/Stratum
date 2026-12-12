@@ -177,7 +177,7 @@ export function collectPullRequests() {
     return {
       days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-14),
       medianHours: median === null ? null : Math.round(median * 10) / 10,
-      sample: pulls.length,
+      sample: mergeHours.length,
     }
   } catch (error) {
     return { days: [], medianHours: null, error: String(error.message).split('\n')[0] }
