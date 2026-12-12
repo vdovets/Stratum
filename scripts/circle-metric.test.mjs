@@ -90,6 +90,12 @@ test('telegramText: цифры и вердикт одной сводкой', () 
   assert.match(telegramText(result, { circle: 'unknown', reasons: [] }), /не хватает данных/)
 })
 
+test('CLI: неизвестный флаг — отказ, а не тихий код 0', () => {
+  const r = spawnSync(process.execPath, [SCRIPT, '--nope'], { encoding: 'utf8' })
+  assert.equal(r.status, 2)
+  assert.match(r.stderr, /неизвестный флаг/)
+})
+
 test('readIncidents: журнал читается, битая строка не роняет', () => {
   const items = readIncidents()
   assert.ok(Array.isArray(items))

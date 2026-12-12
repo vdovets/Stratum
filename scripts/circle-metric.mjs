@@ -157,6 +157,13 @@ async function main() {
     const i = args.indexOf(name)
     return i >= 0 && args[i + 1] ? args[i + 1] : fallback
   }
+  // Незнакомый флаг — отказ: молча проигнорированный --tg давал код 0 без отправки.
+  const KNOWN = new Set(['--days', '--strict', '--json', '--quiet', '--tg', '--dry', '--config'])
+  const unknown = args.filter((arg) => arg.startsWith('--') && !KNOWN.has(arg))
+  if (unknown.length) {
+    console.error('ошибка: неизвестный флаг ' + unknown.join(', ') + ' — известные: ' + [...KNOWN].join(', '))
+    return 2
+  }
   const days = Number(value('--days', 7))
   if (!Number.isFinite(days) || days <= 0) {
     console.error('ошибка: --days — положительное число дней')
