@@ -117,6 +117,17 @@ function candidates(rawBody) {
   }
   out.push({ name: 'compact', text: JSON.stringify(parsed) });
   out.push({ name: 'py', text: pyDumps(parsed) });
+  // Старые сборки Plane подписывали json.dumps(..., sort_keys=True): ключи по алфавиту.
+  const sortDeep = (v) => {
+    if (Array.isArray(v)) return v.map(sortDeep);
+    if (v && typeof v === 'object') {
+      const out2 = {};
+      for (const k of Object.keys(v).sort()) out2[k] = sortDeep(v[k]);
+      return out2;
+    }
+    return v;
+  };
+  out.push({ name: 'py+sorted', text: pyDumps(sortDeep(parsed)) });
   // sort_order и estimate_point в модели Plane — float: Python печатает `65535.0`,
   // а в JSON-теле приходит `65535`. Проверяем и такой вариант.
   for (const key of ['sort_order', 'estimate_point']) {

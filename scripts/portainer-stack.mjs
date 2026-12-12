@@ -101,6 +101,20 @@ async function exportStack(name, dir) {
   return { id: s.Id, composePath, envPath };
 }
 
+/**
+ * Перезапустить контейнер стека по имени. Зачем: файлы приложения подменяются
+ * на хосте (каталог app), но bind-mount держит старый inode — код обновится
+ * только после перезапуска контейнера. Цена: несколько секунд без службы.
+ */
+async function restart(name) {
+  const list = await (await fetch(`${PORTAINER}/api/endpoints/${ENDPOINT}/docker/containers/json`, { headers: HEADERS })).json();
+  const found = list.find((c) => (c.Names || []).some((n) => n.includes(`/${name}`)));
+  if (!found) throw new Error(`контейнер ${name} не найден`);
+  const res = await fetch(`${PORTAINER}/api/endpoints/${ENDPOINT}/docker/containers/${found.Id}/restart`, { method: 'POST', headers: HEADERS, signal: AbortSignal.timeout(40000) });
+  if (!res.ok) throw new Error(`restart ${name} -> ${res.status}`);
+  console.log(`контейнер ${name}: перезапущен (${found.Id.slice(0, 12)})`);
+}
+
 async function logs(container, tail = 40) {
   const res = await fetch(
     `${PORTAINER}/api/endpoints/${ENDPOINT}/docker/containers/${container}/logs?stdout=1&stderr=1&tail=${tail}`,
@@ -139,11 +153,14 @@ try {
     await call(`/api/stacks/${s.Id}?endpointId=${ENDPOINT}`, { method: 'DELETE' });
     if (await findStack(name)) throw new Error(`стек ${name} всё ещё существует после удаления`);
     console.log(`стек ${name}: удалён (id ${s.Id}); бэкап — ${dir}`);
+  } else if (cmd === 'restart') {
+    if (!args[0]) throw new Error('usage: restart <container>');
+    await restart(args[0]);
   } else if (cmd === 'logs') {
     if (!args[0]) throw new Error('usage: logs <container> [tail]');
     await logs(args[0], Number(args[1] || 40));
   } else {
-    throw new Error('usage: node scripts/portainer-stack.mjs list|deploy|export|delete|status|logs');
+    throw new Error('usage: node scripts/portainer-stack.mjs list|deploy|export|delete|status|restart|logs');
   }
 } catch (e) {
   console.error('portainer:', e.message);

@@ -48,7 +48,7 @@ Plane не умеет Telegram «из коробки» (в CE нет конне�
 | Агент | `agent@stratum.is` — «DSH Агент», Admin в обоих пространствах (принято 11.12); пароль в `secrets/plane-agent.env` **не принимается** 12.12 — вход агентом нужно пересбросить | Workspace members → участники |
 | PAT | в `/run/secrets/plane.env` (600), но **slug внутри старый** (`stratum`): `plane-task` и MCP отвечают 403, сверка и дайджест обходят это кодом | `node scripts/plane-task.mjs projects` → 403 |
 | Задачи «со слов» | `SES-N` в проекте «Сессии», исполнитель «DSH Агент» | Project → Board |
-| Вебхук | Plane → `http://plane-hook:8080/plane`, стек `plane-hook`; ссылки в сообщениях с 12.12 — `workspace` (`infra/plane/hook/notify.json`, выкладка ждёт «да») | живые доставки до 11.12 23:54 UTC; **после — тишина**, проверить подписку в Workspace settings → Webhooks |
+| Вебхук | Plane → `http://plane-hook.local:8080/plane`, стек `plane-hook`; ссылки в сообщениях — `workspace`; подписка создана 13.12 00:13 (все события задач и комментариев) | живые доставки 13.12 00:18: `received 1 / accepted 1 / delivered 1`, сообщение пришло в тему «Дела» |
 | Дайджесты в теме | тема «Дела» (thread 5198); утренний 08:00 и вечерний 20:00 МСК — `schedule-4a77a33c` и `schedule-e4ad2e29` | Telegram, сообщения 5204 и 5205 |
 | Расписание | 08:00 и 20:00 МСК ежедневно + сверка 09:10 (`schedule-252fc5ae`, тема 7450) | `/schedule` в боте, панель DSH |
 | Движок статусов | `scripts/plane-engine.mjs`: «В работе» по старту, «Готово» по архиву (окно 5 мин), зеркало цели и плана | `docs/plane-engine.md` |
@@ -204,10 +204,18 @@ node scripts/plane-bootstrap.mjs            # создать «Наши дела
 
 ## Ограничения, которые надо знать
 
-- **Вебхук — внутренний адрес.** Plane не принимает `localhost`/`127.0.0.1`, а
-  приватные адреса пропускает только при `WEBHOOK_ALLOWED_HOSTS`; поэтому
-  `http://plane-hook:8080/plane`, а не публичный домен. Публичный вариант
-  (NPM + серт) остаётся запасным для случая «Plane вне этой сети».
+- **Вебхук — внутренний адрес, и имя обязано быть с точкой.** Django-поле URL в Plane
+  не принимает имя без TLD (`plane-hook` → «Enter a valid URL»), поэтому у приёмника
+  есть псевдоним `plane-hook.local` в сети `plane_default`
+  (`infra/plane/hook/docker-compose.yml`), а в стеке `plane` —
+  `WEBHOOK_ALLOWED_HOSTS=plane-hook.local,plane-hook` (Portainer → Stacks → plane →
+  Environment variables). Адрес вебхука: `http://plane-hook.local:8080/plane`.
+  Публичный вариант (NPM + серт) остаётся запасным для случая «Plane вне этой сети».
+- **Подмена кода требует перезапуска.** Каталог `app` примонтирован в контейнер:
+  после `deploy-plane-hook.sh` каталог на хосте новый, а контейнер держит старый inode
+  и продолжает работать старым кодом (инцидент 13.12: подпись вебхука не сходилась).
+  Поэтому деплой-скрипт теперь сам перезапускает контейнер
+  (`node scripts/portainer-stack.mjs restart plane-hook`).
 - После **5 неудачных доставок** Plane сам отключает вебхук и пишет создателю;
   поэтому приёмник отвечает 2xx сразу, а в Telegram отправляет уже после ответа.
 - Секрет вебхука показывается **один раз** (CSV при создании) — сохранить сразу.
