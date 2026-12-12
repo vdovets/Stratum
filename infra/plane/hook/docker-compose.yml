@@ -37,9 +37,16 @@ services:
         max-size: "10m"
         max-file: "3"
     networks:
-      - plane_default
+      # Псевдоним plane-hook.local — не украшение: Django (поле URL вебхука) не
+      # принимает имя хоста без точки, поэтому Plane ходит сюда как на домен.
+      # Раньше псевдоним ставили руками (docker network connect --alias) и он
+      # терялся при пересоздании сети — теперь он часть стека.
+      plane_default:
+        aliases:
+          - plane-hook
+          - plane-hook.local
       # Вторая сеть — чтобы Kuma (monitor, proxy_net) могла прислать сюда алерт.
-      - proxy_net
+      proxy_net: {}
 
 networks:
   # Сеть стека `plane`: имя задаёт сам стек, поэтому объявляем как external.

@@ -284,6 +284,9 @@ export function planActions({
   // Задачи, у которых хоть одна архивная сессия ещё в окне: закрывать такую
   // задачу по другой сессии нельзя — окно ещё не истекло (находка Логика 13.12).
   const waiting = new Set();
+  // Задачу в одном прогоне закрываем один раз: две архивные сессии одной задачи
+  // давали два PATCH «Готово» (находка 13.12 по логу таймера).
+  const closingTasks = new Set();
   for (const s of all) {
     if (!s || !s.id || s.archivedOnly || !archived.has(s.id)) continue;
     const rec = prev[s.id] || {};
@@ -414,6 +417,13 @@ export function planActions({
       next[session.id] = entry;
       continue;
     }
+    if (closingTasks.has(taskId)) {
+      notes.push(`${session.id}: задачу ${taskId} уже закрываем в этом прогоне — второй раз не трогаю`);
+      entry.closedAt = entry.closedAt || now;
+      next[session.id] = entry;
+      continue;
+    }
+    closingTasks.add(taskId);
     actions.push({ kind: 'done', sessionId: session.id, taskId, from: known.state, to: DONE_STATE, since: entry.archivedAt });
     entry.closedAt = now;
     next[session.id] = entry;
