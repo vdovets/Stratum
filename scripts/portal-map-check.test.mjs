@@ -40,6 +40,12 @@ test('checkPages: всё на месте — пусто', () => {
   assert.deepEqual(checkPages({ pages: ['tasks.html', 'versions.html'], inMap: both, inRegistry: both }), [])
 })
 
+test('checkPages: строка карты без страницы в PAGES — ошибка', () => {
+  const errors = checkPages({ pages: ['tasks.html'], inMap: new Set(['tasks.html', 'mysli.html']), inRegistry: new Set(['tasks.html']) })
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /mysli\.html: строка в карте, а страницы в PAGES нет/)
+})
+
 test('readSources: берёт три файла из корня', () => {
   const root = mkdtempSync(join(tmpdir(), 'portal-map-'))
   try {

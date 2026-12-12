@@ -43,6 +43,11 @@ export function checkPages({ pages, inMap, inRegistry }) {
     if (!inMap.has(page)) errors.push(`${page}: нет строки в docs/portal-map.md`)
     if (!inRegistry.has(page)) errors.push(`${page}: нет номера PR-… в docs/recon/registry.md`)
   }
+  // Обратное направление — только карта: в реестре снятые страницы остаются историей,
+  // а строка карты без страницы в PAGES — просто устаревшая документация.
+  for (const page of inMap) {
+    if (!pages.includes(page)) errors.push(`${page}: строка в карте, а страницы в PAGES нет`)
+  }
   return errors
 }
 
