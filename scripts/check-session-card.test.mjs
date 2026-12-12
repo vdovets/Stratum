@@ -72,6 +72,13 @@ test('checkCard: «Публикация» с pending — ошибка', () => {
   assert.ok(checkCard(bad).some((e) => /Публикации/.test(e)))
 })
 
+test('checkCard: «Публикация» с «—» или номером PR — ошибка', () => {
+  for (const bad of ['—', '#512', '512']) {
+    const errors = checkCard(ok.replace('abcdef0', bad))
+    assert.ok(errors.some((e) => /Публикации/.test(e)), 'значение: ' + bad)
+  }
+})
+
 test('checkCard: без строки «Простыми словами» — ошибка', () => {
   const without = ok.replace('Простыми словами: готово.\n', '')
   assert.ok(checkCard(without).some((e) => /Простыми словами/.test(e)))

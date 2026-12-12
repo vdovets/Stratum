@@ -47,7 +47,9 @@ export function checkCard(text, name = 'карточка') {
     if (!re.test(text)) errors.push(`${name}: нет ${label}`)
   }
   const pub = /^##\s+Публикация[^\n]*\n+([^\n]*)/im.exec(text)
-  if (pub && !/^([0-9a-f]{7,40}|нет|—)$/i.test(pub[1].trim())) errors.push(`${name}: в «Публикации» нужен sha или «нет», а не «${pub[1].trim()}»`)
+  // Только sha или «нет»: «—» и номер PR — не публикация. Иначе мина в
+  // scripts/cards-skeleton.mjs остаётся: карточка с «—» проходит проверку и не переносится.
+  if (pub && !/^([0-9a-f]{7,40}|нет)$/i.test(pub[1].trim())) errors.push(`${name}: в «Публикации» нужен sha или «нет», а не «${pub[1].trim()}»`)
   // legacy-карточки хранят полный исходный текст в архиве: лимит строк к ним не применяем.
   // legacy — только в шапке и только вместе с архивом: иначе маркер отключает лимит молча.
   const legacyFlag = /^legacy:\s*true$/m.test(head[1])
