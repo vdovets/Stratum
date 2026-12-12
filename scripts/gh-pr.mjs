@@ -70,10 +70,11 @@ const USAGE = [
   '  --update [--wait]     PR отстал: rebase на origin/main, push --force-with-lease',
   '  --timeout 900         лимит ожидания проверок в --wait, секунды',
   '  --recreate            пересоздать PR (на ветке был закрытый PR)',
-  '  --allow-no-guards="причина"  обойти стражи и форму карточки; причина обязана быть в теле PR',
+  '  --allow-no-guards="причина"  обойти стражи, форму карточки и правило «одна ветка»; причина обязана быть в теле PR',
+  '  --multi-branch="причина"     то же самое, когда карточка называет несколько веток (S-2026-12-0057)',
   '  --help, -h            эта подсказка',
 ].join('\n')
-const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards'])
+const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--multi-branch'])
 const BOOL_FLAGS = new Set([
   '--auto', '--no-auto', '--draft', '--update', '--wait', '--recreate', '--help', '-h',
 ])
@@ -234,7 +235,7 @@ async function guardSessionGuards() {
     return true
   }
   const problems = check.ok ? cardErrors : [check.reason]
-  const bypass = flagValue('--allow-no-guards')
+  const bypass = flagValue('--allow-no-guards') || flagValue('--multi-branch')
   if (bypass) {
     const body = opt('--body', '')
     if (!body.toLowerCase().includes(bypass.toLowerCase())) {
@@ -248,7 +249,7 @@ async function guardSessionGuards() {
   }
   for (const problem of problems) console.error('ошибка: PR рано — ' + problem)
   console.error('порядок: стражи → в шапке карточки «guards: логик N, навигатор M, методист K» → PR (protocol §7)')
-  console.error('осознанный обход — с --allow-no-guards="причина" и той же причиной в теле PR')
+  console.error('осознанный обход — с --allow-no-guards="причина" (или --multi-branch="причина") и той же причиной в теле PR')
   return false
 }
 
@@ -434,7 +435,8 @@ async function createFlow() {
   // и флаг в workflow не получает (долг 12.12). Причина при этом остаётся видимой.
   let body = opt('--body',
     'Refs #\n\nСоздано `scripts/gh-pr.mjs`. Проверки — в CI; откат — revert squash-коммита.')
-  if (flagValue('--allow-no-guards')) body = withBypassMarker(body, flagValue('--allow-no-guards'))
+  const bypassReason = flagValue('--allow-no-guards') || flagValue('--multi-branch')
+  if (bypassReason) body = withBypassMarker(body, bypassReason)
 
   let pr = null
   const created = await api(`/repos/${owner}/${repo}/pulls`, {

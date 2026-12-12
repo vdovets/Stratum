@@ -408,12 +408,12 @@ test('guards: две ветки в карточке — отказ, с прич�
     GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
   })
   assert.equal(blocked.code, 1, blocked.err)
-  assert.match(blocked.err, /называет 2 веток/)
+  assert.match(blocked.err, /называет 2 ветки/)
   assert.match(blocked.err, /одна на сессию/)
   const reason = 'шесть PR одной сессии по просьбе владельца'
-  const passed = await runAsync(work, ['--no-auto', '--recreate', `--allow-no-guards=${reason}`, '--body', `работа: ${reason}`], {
+  const passed = await runAsync(work, ['--no-auto', '--recreate', `--multi-branch=${reason}`, '--body', `работа: ${reason}`], {
     GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
   })
   assert.equal(passed.code, 0, passed.out + passed.err)
-  assert.match(passed.out, /называет 2 веток/)
+  assert.match(passed.out, /называет 2 ветки/)
 })
