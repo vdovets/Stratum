@@ -1093,3 +1093,8 @@ reverse-proxy через Bot API, rsync-флот через TG, ботнет д�
   отклонён ([portal/second-opinion.md](portal/second-opinion.md), источник —
   [perplexity-navigator.md](perplexity-navigator.md) §2.2). Правка мелкая, но требует
   пересборки и выкладки портала — отдельным решением.
+- [ ] **P2. Стражи до публикации — проверка в `gh-pr.mjs`.** Шестой случай класса
+  `S-2026-12-0053` (PR до стражей): правило в `docs/spiral/protocol.md` §7 есть, но текст
+  не перехватывает. Дешёвая мера: `scripts/gh-pr.mjs` при создании PR печатает одну строку
+  порядка «карточка → Логик/Навигатор → PR» и дублирует её в тело PR (5 строк и тест).
+  Проверка — по доле `repeat_of` в `docs/spiral/incidents/*.jsonl` до и после.
