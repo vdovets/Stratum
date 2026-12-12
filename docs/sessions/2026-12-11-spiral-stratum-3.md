@@ -2,8 +2,8 @@
 topic: Spiral Stratum 3 — Plane Pages и зеркала законов
 branch: docs/spiral-stratum-3
 worktree: .worktrees/spiral-stratum-3
-pr: —
-status: в работе
+pr: "#528 — влит b40a4ac"
+status: влито
 date: 2026-12-11
 guards: логик 5, навигатор 5, методист 3
 ---
