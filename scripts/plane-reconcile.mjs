@@ -38,7 +38,6 @@ import { dshClient, dshSnapshot } from './lib/dsh-api.mjs';
  * из всех проектов этих пространств.
  */
 export const WORKSPACES = [
-  { slug: 'stratum', name: 'Stratum' },
   { slug: 'workspace', name: 'workspace' },
   { slug: 'crypto-project', name: 'Crypto project' },
 ];
@@ -167,12 +166,21 @@ export function reportText(result) {
 /** Задачи всех проектов из карты: `{id, name, state, inWork, project}`. */
 async function loadTasks(config) {
   const tasks = [];
+  const notes = [];
   const inWorkNames = new Set(['в работе', 'in progress', 'in-progress']);
   for (const ws of WORKSPACES) {
     const cfg = { ...config, slug: ws.slug };
     // Ошибка чтения проекта не проглатывается: слепой прогон сказал бы «чисто».
     // Такой же fail-closed, как у сторожа рестарта (docs/control-and-safety.md).
-    const projects = await planeListAll(cfg, '/projects/');
+    let projects;
+    try {
+      projects = await planeListAll(cfg, '/projects/');
+    } catch (e) {
+      // Пространство могло быть удалено владельцем (Stratum, 12.12) — это не повод
+      // падать каждый день: пишем нотой, остальные пространства проверяем.
+      notes.push(`пространство ${ws.slug} недоступно: ${String(e.message).slice(0, 80)}`);
+      continue;
+    }
     for (const project of projects) {
       const issues = await planeListAll(cfg, `/projects/${project.id}/issues/`);
       const states = await planeListAll(cfg, `/projects/${project.id}/states/`);
@@ -192,7 +200,7 @@ async function loadTasks(config) {
       }
     }
   }
-  return tasks;
+  return { tasks, notes };
 }
 
 const has = (flag) => process.argv.includes(flag);
@@ -230,7 +238,8 @@ async function main() {
 
   const { api } = await dshClient();
   const snapshot = await dshSnapshot(api);
-  const tasks = await loadTasks(config);
+  const loaded = await loadTasks(config);
+  const tasks = loaded.tasks;
 
   const { pairs, notes } = pairNotes({ dshWorkspaces: snapshot.workspaces, planeNames: WORKSPACES.map((w) => w.name) });
   const sessions = activeSessions(snapshot, { days });
@@ -242,7 +251,7 @@ async function main() {
     day,
     days,
     pairs,
-    notes,
+    notes: [...notes, ...loaded.notes],
     activeCount: sessions.length,
     inWorkCount: tasks.filter((t) => t.inWork).length,
     ...found,
