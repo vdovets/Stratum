@@ -25,6 +25,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 |---|---|---|---|---|---|
 | <тема одной строкой> | `<type/тема-номер>` | `.worktrees/<тема>` | — | в работе | <YYYY-MM-DD> |
 | Журнал выкладки портала и правило «хвастаться» | `docs/history-catalog-21` | `.worktrees/history-catalog-21` | — | в работе | 2026-12-12 |
+| Карта знаний — строка на документ | `docs/knowledge-map-1` | `.worktrees/knowledge-map-1` | — | в работе | 2026-12-12 |
 | Каталог плагинов, скиллов и промтов на портале | `docs/catalog-20` | `.worktrees/catalog-20` | — | в работе | 2026-12-12 |
 | Пояснения на странице «Команды» | `docs/commands-notes-19` | `.worktrees/commands-notes-19` | — | в работе | 2026-12-12 |
 | Протокол §7 и страница «Замок публикации» про форму карточки | `docs/protocol-card-gate-24` | `.worktrees/protocol-card-gate-24` | — | в работе | 2026-12-12 |
