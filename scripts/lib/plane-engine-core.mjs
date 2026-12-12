@@ -318,3 +318,22 @@ export function pruneState(state, { sessions = [], now = Date.now(), maxAgeMs = 
 }
 
 export { ALIAS_FILE };
+
+/**
+ * Сужение состояния при `--task`: меняются только записи этой задачи, чужие
+ * остаются как были (иначе `--task` перезаписывал бы состояние всех сессий).
+ * @param {object} prev состояние прошлых прогонов
+ * @param {object} next результат `planActions`
+ * @param {string} taskId номер задачи
+ * @returns {object}
+ */
+export function narrowState(prev, next, taskId) {
+  const out = JSON.parse(JSON.stringify((prev && prev.sessions) || {}));
+  for (const [id, entry] of Object.entries((next && next.sessions) || {})) {
+    if (entry && entry.taskId === taskId) out[id] = entry;
+  }
+  for (const [id, entry] of Object.entries((prev && prev.sessions) || {})) {
+    if (entry && entry.taskId === taskId && !((next && next.sessions) || {})[id]) delete out[id];
+  }
+  return { version: 1, sessions: out };
+}

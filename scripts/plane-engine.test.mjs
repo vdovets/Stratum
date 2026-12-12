@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ARCHIVE_GRACE_MS, WORK_STATE, DONE_STATE, MIRROR_START, MIRROR_TAIL,
-  resolveTaskId, planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState,
+  resolveTaskId, planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, narrowState,
 } from './lib/plane-engine-core.mjs';
 
 const now = Date.parse('2026-12-12T17:00:00Z');
@@ -223,4 +223,12 @@ test('повреждённая секция зеркала не дописыва
   const section = mirrorHtml({ goal: 'X', todos: [{ content: 'a', status: 'pending' }], day: '2026-12-12' });
   const broken = `${MIRROR_START}<p>человек всё сломал</p>`;
   assert.equal(applyMirrorSection(broken, section), broken);
+});
+
+test('--task сужает состояние: чужие записи не перезаписываются (находка Методиста)', () => {
+  const prev = { sessions: { a: { taskId: 'SES-1', archivedAt: 1 }, b: { taskId: 'SES-15' } } };
+  const next = { sessions: { a: { taskId: 'SES-1', archivedAt: now }, b: { taskId: 'SES-15' } } };
+  const narrowed = narrowState(prev, next, 'SES-15');
+  assert.equal(narrowed.sessions.a.archivedAt, 1, 'чужая запись (SES-1) осталась как была');
+  assert.equal(narrowed.sessions.b.taskId, 'SES-15');
 });

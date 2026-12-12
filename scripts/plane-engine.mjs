@@ -26,7 +26,7 @@ import { pathToFileURL } from 'node:url';
 import { planeConfig, planeListAll, planeFetch, mainRoot } from './lib/plane-api.mjs';
 import { dshClient, dshSnapshot, dshProjections } from './lib/dsh-api.mjs';
 import {
-  planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, MIRROR_START,
+  planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, narrowState, MIRROR_START,
 } from './lib/plane-engine-core.mjs';
 import { loadAliases } from './plane-reconcile.mjs';
 
@@ -252,7 +252,9 @@ async function main() {
   }
 
   if (APPLY) {
-    const pruned = pruneState(nextState, { sessions: live, now: Date.now() });
+    // --task сужает не только Plane, но и состояние: чужие записи не перезаписываются.
+    const baseState = onlyTask ? narrowState(loadState(), nextState, onlyTask) : nextState;
+    const pruned = pruneState(baseState, { sessions: live, now: Date.now() });
     saveState({ ...pruned, updatedAt: new Date().toISOString() });
   }
 
