@@ -274,3 +274,23 @@ test('после миграции 12.12: slug и проект берутся и�
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('битый notify.json: дайджест называет файл, а не молчит', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'digest-broken-'));
+  const notify = join(dir, 'notify.json');
+  writeFileSync(notify, '{ "chat": "-1", ');
+  const server = stub();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const { code, stderr } = await run(['--dry-run'], port, { PLANE_NOTIFY_FILE: notify });
+    assert.equal(code, 0, 'дайджест собирается, а не падает');
+    assert.match(stderr, /notify\.json не прочитан/);
+    assert.ok(stderr.includes(notify), 'в сообщении есть путь файла');
+  } finally {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
