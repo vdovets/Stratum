@@ -292,6 +292,13 @@
       "title": "Промпт: приёмник входящих",
       "summary": "Задание сессии — текст в источнике.",
       "doc": "docs/prompts/ingress-receiver-1.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "spiral-index-1",
+      "title": "Промпт: Спираль 2 и индекс сессий",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/spiral-index-1.md"
     }
   ]
 }
