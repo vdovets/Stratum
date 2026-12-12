@@ -9,11 +9,13 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 
 | Пространство | Slug | Проект | Кто участник | Зачем |
 |---|---|---|---|---|
-| workspace | `workspace` | Сессии (`SES`, 18 задач — канон 12.12), workspace (`WORKS`, онбординг-демо) | владелец (Admin), агент (Admin) | рабочие дела: каждая сессия DSH — задача |
-| Crypto project | `crypto-project` | Crypto project (`CRYPT`, демо) | владелец (Admin), агент (Admin) | BTC-проект |
+| workspace | `workspace` | Сессии (`SES`, 18 задач — канон 12.12) | владелец (Admin), агент (Admin) | каждая сессия DSH = задача |
+| Crypto project | `crypto-project` | проектов нет — пространство пустое (BTC вернётся отдельным решением) | владелец (Admin), агент (Admin) | BTC-проект |
 
 Пространство `stratum` (`SO`/`SPIRAL`/`ND`) **удалено владельцем 12.12** после снимка
 (`docs/plane-archive/stratum-2026-12-12.json`); задачи пересозданы в `workspace/Сессии`.
+Проекты `WORKS` (демо-«workspace») и `CRYPT` **удалены владельцем 12.12–13.12**
+вместе со страницами; в `crypto-project` проектов теперь нет.
 
 Правило: **имя рабочего пространства DSH = имя пространства Plane**
 (`docs/planedhs.md` §2). Проект в каждом пространстве — «папка» под задачи.
@@ -25,8 +27,9 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
   и `Crypto project`** (приглашения приняты 11.12, рецепт — «Приглашения» ниже).
   Вход — свой пароль из `secrets/plane-agent.env`, не токен. **12.12 вход восстановлен:**
   пароль пересброшен по рецепту ниже и проверен (`/api/users/me/` → `agent@stratum.is`);
-  агент дополнительно добавлен **Admin в проекты** `WORKS`, `SES`, `CRYPT` — без
-  проектного членства интерфейс отвечает `409 You are not a member of this project`.
+  агент добавлен **Admin в проект «Сессии»** — без проектного членства интерфейс
+  отвечает `409 You are not a member of this project`; членство в удалённых проектах
+  ушло вместе с ними.
 - **Служебный бот «Plane»** — создаётся вместе с пространством, наружу ничего
   не делает; его роль не трогаем.
 - **Пиктограммы.** Аватар агента — наш знак с ракетой
@@ -49,8 +52,7 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 |---|---|---|
 | Проекты | Циклы | Модули | Pages | Где смотреть |
 |---|---|---|---|---|
-| `WORKS`, `CRYPT` | включены | включены | включены | `Project settings → Features`, меню проекта |
-| `SES` | выключены | выключены | включены | там же (проект-список сессий) |
+| `SES` | выключены | выключены | включены | `Project settings → Features`, меню проекта |
 
 Обложки и пиктограммы: у проектов в новых пространствах стоят наш эмодзи 🪐
 и обложка `stratum.is/icons/og-image.png`; логотип пространства (кружок
@@ -106,14 +108,18 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 
 ## Pages: страницы проекта и «Законы»
 
-`Pages` — функция проекта, а не пространства: «папка» — проект, «лист» — страница
-внутри него. Включена во всех трёх проектах (`page_view: true`, проверено 12.12).
+`Pages` — функция проекта: «папка» — проект, «лист» — страница внутри
+него. Проект теперь один — `Сессии` (`SES`), и все сессии DSH живут задачами в нём;
+потому одна страница «Законы» — общая для всех сессий. Когда появятся папки-проекты,
+страницы размножатся по ним без переделки данных.
 
-| Пространство | Проект | Что в разделе на 12.12 | Ссылка |
+| Пространство | Проект | Что в разделе на 13.12 | Ссылка |
 |---|---|---|---|
-| `workspace` | `WORKS` | [«Законы»](https://plane.offlinenet.io/workspace/projects/ac7e4132-cd94-4e8d-b18c-86674a738306/pages/e0182fa4-9656-42a0-abf9-601153e49f75) (12.12) + «Project Design Spec» (10.12, авто) | [Pages](https://plane.offlinenet.io/workspace/projects/ac7e4132-cd94-4e8d-b18c-86674a738306/pages/) |
-| `workspace` | `SES` | [«Законы»](https://plane.offlinenet.io/workspace/projects/31f67cdb-b140-4217-87e4-de29fa3bee28/pages/dc0aee49-1fc4-4200-8c8d-f519399258e9) (12.12) | [Pages](https://plane.offlinenet.io/workspace/projects/31f67cdb-b140-4217-87e4-de29fa3bee28/pages/) |
-| `crypto-project` | `CRYPT` | [«Законы»](https://plane.offlinenet.io/crypto-project/projects/c2a17b49-a3c1-4a07-9a77-321f722c3451/pages/dbadd5c6-40bb-4175-ae7d-51ffbff615df) (12.12) + «Project Design Spec» (10.12, авто) | [Pages](https://plane.offlinenet.io/crypto-project/projects/c2a17b49-a3c1-4a07-9a77-321f722c3451/pages/) |
+| `workspace` | `SES` | [«Законы»](https://plane.offlinenet.io/workspace/projects/31f67cdb-b140-4217-87e4-de29fa3bee28/pages/dc0aee49-1fc4-4200-8c8d-f519399258e9) — общие правила всех сессий | [Pages](https://plane.offlinenet.io/workspace/projects/31f67cdb-b140-4217-87e4-de29fa3bee28/pages/) |
+
+Страниц у пространства нет: в этой сборке `GET /api/workspaces/<slug>/pages/` — 404.
+Старые проекты `WORKS`, `CRYPT` и пространство `Stratum` удалены — их страницы,
+строки 11–12.12, ушли вместе с ними; те тексты не вставлять.
 
 Правило: **git — источник правды, Plane — зеркало** (`docs/spiral-stratum.md` §5).
 На странице «Законы» — заголовки, дата, хеш коммита и ссылка «менять в git»;
@@ -122,11 +128,11 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 
 ### Как создаётся страница
 
-В этой сборке Plane страницы есть только в интерфейсе:
+В этой сборке Plane страница есть только в интерфейсе:
 
 | Запрос | Ответ | Что значит |
 |---|---|---|
-| `GET /api/v1/workspaces/<slug>/projects/<id>/pages/` | **404** | в API v1 страниц нет — во всех трёх проектах |
+| `GET /api/v1/workspaces/<slug>/projects/<id>/pages/` | **404** | в API v1 страниц нет |
 | `GET /api/v1/workspaces/<slug>/pages/` | **404** | страниц уровня пространства нет |
 | MCP `page list` | **403** | MCP смотрит на удалённое `stratum` |
 | `GET`/`POST /api/workspaces/<slug>/projects/<id>/pages/` | **401** | маршрут интерфейса есть, нужна сессия браузера |
@@ -136,10 +142,9 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 — список, `.../pages/[pageId]/` — сама страница. API-404 не обходим ни базой,
 ни `manage.py shell`.
 
-**Страницы «Законы» заведены 12.12 по этому же маршруту**, только запрос шёл из
-сессии агента: `POST /api/workspaces/<slug>/projects/<id>/pages/` с `{name, access: 0}`,
-затем `PATCH …/pages/<id>/` с `{description_html}` — те же два вызова, что у кнопки
-«+ Add page» и редактора.
+**Страница «Законы» обновлена 13.12 по этому же маршруту** из сессии агента:
+`PATCH /api/workspaces/<slug>/projects/<id>/pages/<id>/` с `{description_html}` —
+тот же вызов, что у редактора страницы (кнопка «+ Add page» делает `POST`).
 
 Принять приглашение может только тот, кому оно адресовано: вход в Plane
 под `agent@stratum.is` и «Принять». В обход базы не идём — `docs/planedhs.md` §10.
