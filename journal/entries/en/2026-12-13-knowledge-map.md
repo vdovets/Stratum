@@ -28,7 +28,8 @@ single line saying what a document is about and which words to search it by.
 ## What we did
 
 A map: one line per document — what it covers, key words, sections. Two hundred and
-sixteen lines, including rules and skills.
+sixteen lines now, including rules and skills; at decision time there were two hundred
+and five — the map grows together with the documents.
 
 The map is **derived**: the truth stays in the documents, the map is only navigation. It
 can be rebuilt, and a disputed answer is always checked against the source. The script
@@ -48,8 +49,8 @@ search over it takes milliseconds. A database is justified for accounting, not f
 search.
 
 **Vectors.** They cure a vocabulary miss — "plugins" versus "audit" — not a lack of
-content. After the map such misses dropped to one in twenty, and paying for that with a
-model, a version and semantic drift makes no sense.
+content. After the map, by the decision measurement, such misses dropped to one in twenty, and
+paying for that with a model, a version and semantic drift makes no sense.
 
 **Obsidian.** It is an editor over markdown with backlinks — that is, the idea of the
 map, but inside someone else's application. And a second place to write outside the
