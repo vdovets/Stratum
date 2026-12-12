@@ -1,6 +1,7 @@
 ---
 topic: Perplexity MCP 3 — стартовый промт (хвосты темы)
 branch: не зафиксирована
+worktree: не зафиксировано
 pr: —
 status: архив
 date: 2026-12-08

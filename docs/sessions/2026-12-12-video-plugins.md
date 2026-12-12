@@ -1,6 +1,7 @@
 ---
 topic: Видео про плагины DSH — сверка отчёта Perplexity
 branch: docs/plugins-video-13 → docs/plugins-video-13b
+worktree: не зафиксировано
 pr: "#446 влит, исправления после стражей — этот PR"
 status: разбор в docs, ничего не установлено
 date: 2026-12-12

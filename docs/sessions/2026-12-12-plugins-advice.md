@@ -1,6 +1,7 @@
 ---
 topic: Плагины для DSH — разбор совета Яндекс Нейро
 branch: docs/plugins-advice-12, docs/plugins-advice-12b, docs/plugins-advice-12c
+worktree: не зафиксировано
 pr: "#443, #444 влиты; карточки стражей — #445"
 status: разбор в main, находки стражей записаны, ничего не установлено
 date: 2026-12-12

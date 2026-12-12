@@ -1,6 +1,7 @@
 ---
 topic: tgbridge — группы по проектам (задание 4)
 branch: feat/tgbridge-groups-1
+worktree: не зафиксировано
 pr: #307 (groups), #309 (tools) — влиты squash 2026-12-09
 status: влито и выложено (1.20.0)
 date: 2026-12-09

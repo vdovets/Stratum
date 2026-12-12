@@ -1,6 +1,7 @@
 ---
 topic: Сессия ↔ задача Spiral: CLI старта и итога
 branch: feat/spiral-task-1
+worktree: не зафиксировано
 pr: "#394"
 status: влито
 date: 2026-12-11

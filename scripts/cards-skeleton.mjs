@@ -41,6 +41,7 @@ export function migrateCard(text, name) {
     '---',
     'topic: ' + (fields.topic || title),
     'branch: ' + (fields.branch && fields.branch !== '—' ? fields.branch : 'не зафиксирована'),
+    'worktree: ' + (fields.worktree || 'не зафиксировано'),
     'pr: ' + (fields.pr && fields.pr !== '—' ? fields.pr : '—'),
     'status: ' + (fields.status || 'архив'),
     'date: ' + (/^\d{4}-\d{2}-\d{2}$/.test(fields.date || '') ? fields.date : date),

@@ -1,6 +1,7 @@
 ---
 topic: Карта знаний — строка на документ
 branch: docs/knowledge-map-1
+worktree: не зафиксировано
 pr: '#477'
 status: влито
 date: 2026-12-12

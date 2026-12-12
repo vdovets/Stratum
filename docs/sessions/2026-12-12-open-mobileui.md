@@ -1,6 +1,7 @@
 ---
 topic: Open MobileUI — оценка клиента и выбор альтернативы
 branch: docs/open-mobileui-fix-1
+worktree: не зафиксировано
 pr: —
 status: ждёт мержа
 date: 2026-12-12

@@ -1,6 +1,7 @@
 ---
 topic: Шаблон карточки сессии и проверка в CI
 branch: docs/session-card-check-22
+worktree: не зафиксировано
 pr: "#476 — влит 49ae404"
 status: влито
 date: 2026-12-12

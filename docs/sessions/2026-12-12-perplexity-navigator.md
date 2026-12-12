@@ -1,6 +1,7 @@
 ---
 topic: Сессия 2026-12-12: Навигатор по Perplexity
 branch: docs/perplexity-portal-4, docs/perplexity-portal-5, docs/perplexity-practice-1, docs/perplexity-practice-2
+worktree: не зафиксировано
 pr: —
 status: архив
 date: 2026-12-12

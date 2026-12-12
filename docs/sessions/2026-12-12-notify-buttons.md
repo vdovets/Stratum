@@ -1,6 +1,7 @@
 ---
 topic: Мост: кнопки «Разобрать/Отклонить» и решение по событию
 branch: feat/notify-buttons-1
+worktree: не зафиксировано
 pr: —
 status: архив
 date: 2026-12-12

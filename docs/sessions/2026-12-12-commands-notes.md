@@ -1,6 +1,7 @@
 ---
 topic: Пояснения на странице «Команды»
 branch: docs/commands-notes-19
+worktree: не зафиксировано
 pr: —
 status: в работе
 date: 2026-12-12

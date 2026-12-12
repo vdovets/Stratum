@@ -1,6 +1,7 @@
 ---
 topic: Долги регламента — scripts (8.12)
 branch: fix/duty-debts-1
+worktree: не зафиксировано
 pr: '#258'
 status: влито
 date: 2026-12-08

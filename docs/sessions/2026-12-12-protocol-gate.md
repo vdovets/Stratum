@@ -1,6 +1,7 @@
 ---
 topic: Протокол §7 и страница «Замок публикации» про форму карточки
 branch: docs/protocol-card-gate-24
+worktree: не зафиксировано
 pr: —
 status: в работе
 date: 2026-12-12

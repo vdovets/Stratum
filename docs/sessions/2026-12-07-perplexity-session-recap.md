@@ -1,6 +1,7 @@
 ---
 topic: Perplexity Pro + Comet: итог сессии и что взяли в разработку
 branch: не зафиксирована
+worktree: не зафиксировано
 pr: —
 status: архив
 date: 2026-12-07

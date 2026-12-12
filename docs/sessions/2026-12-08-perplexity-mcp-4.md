@@ -1,6 +1,7 @@
 ---
 topic: Perplexity MCP 4 — хвосты моста
 branch: fix/mcp4-render-1, feat/mcp4-kuma-2, docs/mcp4-commits-3
+worktree: не зафиксировано
 pr: '#267, #268, #269'
 status: влито
 date: 2026-12-08

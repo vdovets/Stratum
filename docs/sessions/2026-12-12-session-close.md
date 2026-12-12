@@ -1,6 +1,7 @@
 ---
 topic: Гейт на отставание от main и закрытие сессии после мержа
 branch: feat/session-close-25
+worktree: не зафиксировано
 pr: "#487 — влит b162298"
 status: влито
 date: 2026-12-12

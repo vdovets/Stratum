@@ -1,6 +1,7 @@
 ---
 topic: Мост: адресат уведомления по имени темы
 branch: feat/notify-target-1
+worktree: не зафиксировано
 pr: —
 status: архив
 date: 2026-12-12

@@ -1,6 +1,7 @@
 ---
 topic: Perplexity MCP 2 — мост Stratum
 branch: feat/inbox-slice-2-1 + docs/mcp-2-1
+worktree: не зафиксировано
 pr: '#168, #170'
 status: ждёт ревью
 date: 2026-12-07

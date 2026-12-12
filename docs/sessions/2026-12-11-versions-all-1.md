@@ -1,6 +1,7 @@
 ---
 topic: Версии всех сайтов в /versions.html
 branch: feat/versions-all-1
+worktree: не зафиксировано
 pr: "#392"
 status: влито и выложено
 date: 2026-12-11

@@ -1,6 +1,7 @@
 ---
 topic: Развитие DSH 7 — MCP-мост: Perplexity/Comet ↔ DSH
 branch: не зафиксирована
+worktree: не зафиксировано
 pr: —
 status: архив
 date: 2026-12-06

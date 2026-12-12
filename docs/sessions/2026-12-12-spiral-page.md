@@ -1,6 +1,7 @@
 ---
 topic: Страница Spiral — блок «Замок публикации»
 branch: docs/spiral-gate-16
+worktree: не зафиксировано
 pr: —
 status: в работе
 date: 2026-12-12

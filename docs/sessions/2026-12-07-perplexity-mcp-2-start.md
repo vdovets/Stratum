@@ -1,6 +1,7 @@
 ---
 topic: Perplexity MCP 2 — стартовый промт
 branch: не зафиксирована
+worktree: не зафиксировано
 pr: —
 status: архив
 date: 2026-12-07

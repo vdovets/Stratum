@@ -1,6 +1,7 @@
 ---
 topic: «Пиктограмма Stratum везде» — favicon и бренд-набор
 branch: не зафиксирована
+worktree: не зафиксировано
 pr: —
 status: архив
 date: 2026-12-07

@@ -1,6 +1,7 @@
 ---
 topic: Снижение расхода токенов
 branch: docs/token-economy-2
+worktree: не зафиксировано
 pr: "#419"
 status: ждёт мержа
 date: 2026-12-12

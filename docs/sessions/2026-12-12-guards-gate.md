@@ -1,6 +1,7 @@
 ---
 topic: Гейт стражей до публикации PR
 branch: feat/guards-gate-15
+worktree: не зафиксировано
 pr: "#457 — влит 6b744f8"
 status: влито
 date: 2026-12-12
