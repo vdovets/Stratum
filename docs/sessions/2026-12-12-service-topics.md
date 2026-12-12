@@ -1,6 +1,9 @@
 ---
 topic: Мост: служебная тема не превращается в сессию
 branch: fix/service-topics-1
+worktree: .worktrees/service-topics-1
+pr: '#512'
+status: ждёт ревью
 date: 2026-12-12
 guards: логик 4, навигатор 5, методист 5
 ---
