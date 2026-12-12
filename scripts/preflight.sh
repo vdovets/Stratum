@@ -201,6 +201,15 @@ else
   say "   карты нет — пропускаю"
 fi
 
+say "== круг"
+if command -v node >/dev/null 2>&1 && [ -f scripts/circle-metric.mjs ]; then
+  # Совет, а не гейт: решение 0021. Круг решает, чем заняться, а не краснит preflight.
+  CIRCLE="$(node scripts/circle-metric.mjs 2>&1 || true)"
+  printf '%s\n' "$CIRCLE" | sed 's/^/   /'
+else
+  say "   метрики круга нет — пропускаю"
+fi
+
 say "== итог"
 if [ "$fail" = 1 ]; then
   say "   есть нарушения — исправьте их до работы/PR"
