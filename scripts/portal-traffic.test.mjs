@@ -26,3 +26,8 @@ test('summarize: берёт последние N дней', () => {
   ]
   assert.deepEqual(summarize(more, { days: 1 }), [{ date: '2026-12-12', visits: 1, views: 1 }])
 })
+
+test('parseLine: из цепочки X-Forwarded-For берётся последний адрес (его дописал прокси)', () => {
+  const line = '172.20.0.4 - - [12/Dec/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 1 "-" "UA" "1.1.1.1, 203.0.113.9"'
+  assert.equal(parseLine(line).ip, '203.0.113.9')
+})

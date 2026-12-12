@@ -30,7 +30,9 @@ export function parseLine(line) {
   if (!m) return null
   const [, remote, day, mon, year, , path, status, xff] = m
   if (!MONTHS[mon]) return null
-  const ip = (xff || '').split(',')[0].trim() || remote
+  const chain = (xff || '').split(',').map((part) => part.trim()).filter((part) => part && part !== '-')
+  const ip = chain.length ? chain[chain.length - 1] : remote
+  // Берём последний адрес цепочки: его дописывает прокси; левые клиент может подделать.
   return { date: year + '-' + MONTHS[mon] + '-' + day, ip, path, status: Number(status) }
 }
 
