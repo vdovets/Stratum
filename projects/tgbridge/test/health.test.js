@@ -24,3 +24,11 @@ test('/health собирается и отдаёт ожидаемые поля',
   assert.ok('apiBase' in payload);
   assert.equal(payload.parallelLimit, 2);
 });
+
+test('/health говорит, сколько служебных адресатов видит мост', () => {
+  // 12.12: ключ TOPIC_ALIASES потерялся в конфиге, защита «Входящих» выключилась
+  // молча — по /health это должно быть видно без чтения логов.
+  const payload = health();
+  assert.equal(typeof payload.serviceTopics.aliases, 'number');
+  assert.ok(payload.serviceTopics.aliases >= 0);
+});
