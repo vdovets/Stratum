@@ -205,6 +205,18 @@ function readHeadCards() {
 
 /** Стражи до публикации: pending, нет поля или карточки — PR не открываем. */
 async function guardSessionGuards() {
+  const behind = Number((() => { try { return git('rev-list', '--count', 'HEAD..origin/main') } catch { return '0' } })().trim()) || 0
+  if (behind > 0) {
+    const bypassBehind = flagValue('--allow-no-guards')
+    const bodyBehind = opt('--body', '')
+    const traced = bypassBehind && bodyBehind.toLowerCase().includes(bypassBehind.toLowerCase())
+    if (!traced) {
+      console.error('ошибка: PR рано — ветка отстала от origin/main на ' + behind + ' коммит(ов)')
+      console.error('порядок: git fetch && git rebase origin/main → стражи → PR (protocol §7 п.2)')
+      return false
+    }
+    console.log('внимание: отставание от main обойдено (' + behind + ') — ' + bypassBehind)
+  }
   const cards = readHeadCards()
   const check = checkGuards({ branch, files: cards })
   const isNewCard = (path) => {

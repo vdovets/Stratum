@@ -336,6 +336,19 @@ test('неизвестный флаг — код 2 и подсказка, PR н�
   assert.match(err, /использование: node scripts\/gh-pr\.mjs/)
 })
 
+test('guards: ветка отстала от main — PR не создаётся', async (t) => {
+  const { work, other } = setup(t)
+  token(work)
+  commit(other, 'main.txt', 'x\n', 'main: move')
+  sh(other, 'push', '-q', 'origin', 'main')
+  sh(work, 'fetch', '-q', 'origin')
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, err } = await runAsync(work, ['--no-auto', '--recreate'], { GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api })
+  assert.equal(code, 1, err)
+  assert.match(err, /отстала от origin\/main/)
+})
+
 test('guards: карточка без скелета — PR не создаётся', async (t) => {
   const { work, bare } = setup(t)
   token(work)

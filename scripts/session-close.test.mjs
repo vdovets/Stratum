@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { pickCard, closeCard } from './session-close.mjs'
+
+const card = (branch = 'feat/x-1', guards = 'логик 1, навигатор 1, методист 1') => `---
+topic: Тема
+branch: ${branch}
+pr: —
+status: в работе
+date: 2026-01-01
+guards: ${guards}
+---
+# Карточка
+`
+
+test('pickCard: находит карточку по токену ветки', () => {
+  const files = [
+    { path: 'docs/sessions/a.md', text: card('docs/a-1 → docs/a-2') },
+    { path: 'docs/sessions/b.md', text: card('docs/b-10') },
+  ]
+  assert.equal(pickCard(files, 'docs/a-2').path, 'docs/sessions/a.md')
+  assert.equal(pickCard(files, 'docs/b-1'), null, 'подстрока не считается')
+})
+
+test('closeCard: ставит PR, sha и статус влито, остальное не трогает', () => {
+  const out = closeCard(card(), { pr: 42, sha: 'abc1234' })
+  assert.match(out, /^pr: "#42 — влит abc1234"$/m)
+  assert.match(out, /^status: влито$/m)
+  assert.match(out, /^guards: логик 1, навигатор 1, методист 1$/m)
+  assert.match(out, /^topic: Тема$/m)
+})
+
+test('closeCard: карточка без guards — ошибка', () => {
+  assert.throws(() => closeCard('---\ntopic: t\nbranch: b\n---\n', { pr: 1, sha: 'a' }), /guards/)
+})
