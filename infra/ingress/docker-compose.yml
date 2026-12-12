@@ -1,0 +1,24 @@
+# Стек ingress — одна дверь для внешних событий.
+# Публикуется только через NPM (hooks.offlinenet.io); порт наружу не открываем.
+# Ключи — файлом в /run/secrets/ingress-keys (без ключей контейнер не стартует).
+services:
+  ingress:
+    build: .
+    image: stratum/ingress:0.1.0
+    container_name: ingress
+    restart: unless-stopped
+    environment:
+      INGRESS_PORT: "8099"
+      INGRESS_KEYS_FILE: /run/secrets/ingress-keys
+      INGRESS_INBOX: /workspace/inbox
+    volumes:
+      - /opt/stacks/ingress/secrets:/run/secrets:ro
+      - /srv/stratum/volume:/workspace
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true
