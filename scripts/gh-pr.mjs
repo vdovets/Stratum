@@ -33,12 +33,13 @@
  * Код возврата: 0 — ок; 1 — ошибка/конфликт/красные проверки; 2 — не git/аргументы.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
 import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
 import { checkCard } from './check-session-card.mjs'
+import { checkAcceptance } from './lib/acceptance.mjs'
 
 const argv = process.argv.slice(2)
 const has = (flag) => argv.includes(flag)
@@ -229,12 +230,26 @@ async function guardSessionGuards() {
   const cardErrors = check.ok
     ? cards.filter((c) => c.path === check.card && isNewCard(c.path)).flatMap((c) => checkCard(c.text, c.path))
     : []
+  // Приёмка: класс S-2026-12-0053 повторялся трижды — проверяем носитель, а не слово «до».
+  const firstCommitMs = (() => {
+    try {
+      const ts = git('log', '--reverse', '--format=%ct', 'origin/main..HEAD').split('\n').filter(Boolean)[0]
+      return ts ? Number(ts) * 1000 : null
+    } catch { return null }
+  })()
+  const cardText = check.ok && isNewCard(check.card)
+    ? (cards.find((c) => c.path === check.card) || {}).text || ''
+    : ''
+  const acceptance = cardText
+    ? checkAcceptance({ cardText, stat: (file) => { try { return statSync(file).mtimeMs } catch { return null } }, firstCommitMs })
+    : { errors: [], warnings: [] }
+  for (const warning of acceptance.warnings) console.log('внимание: приёмка — ' + warning)
 
   if (check.ok && cardErrors.length === 0) {
     console.log('стражи: ' + check.reason)
     return true
   }
-  const problems = check.ok ? cardErrors : [check.reason]
+  const problems = check.ok ? [...cardErrors, ...acceptance.errors] : [check.reason]
   const bypass = flagValue('--allow-no-guards') || flagValue('--multi-branch')
   if (bypass) {
     const body = opt('--body', '')

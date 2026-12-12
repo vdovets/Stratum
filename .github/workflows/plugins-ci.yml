@@ -95,6 +95,8 @@ jobs:
         run: node --test scripts/preflight-map.test.mjs
       - name: Тесты метрики круга (окно, повторы, вердикт, код возврата)
         run: node --test scripts/circle-metric.test.mjs
+      - name: Тесты проверки приёмки (носитель, /tmp, «до кода»)
+        run: node --test scripts/acceptance.test.mjs
       - name: Тесты переноса карточек в скелет (публикация, идемпотентность)
         run: node --test scripts/cards-skeleton.test.mjs
 
