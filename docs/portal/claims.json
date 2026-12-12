@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-12T14:31:04.122Z",
+  "generatedAt": "2026-12-12T14:54:22.892Z",
   "base": "origin/main",
-  "branch": "fix/bridge-question-binding-1",
+  "branch": "feat/notify-buttons-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.22.1",
-      "next": "1.23.0",
+      "base": "1.23.0",
+      "next": "1.24.0",
       "near": []
     }
   ],
@@ -43,8 +43,8 @@
       },
       {
         "max": 213,
-        "owner": "ветка `docs/open-mobileui-fix-1`",
-        "ref": "docs/open-mobileui-fix-1"
+        "owner": "ветка `docs/local-ai-laptop-1`",
+        "ref": "docs/local-ai-laptop-1"
       }
     ]
   }

@@ -25,12 +25,11 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | <тема одной строкой> | `<type/тема-номер>` | `.worktrees/<тема>` | — | в работе | <YYYY-MM-DD> |
-| Гейт на отставание от main и закрытие сессии после мержа | `feat/session-close-25` | `.worktrees/session-close-25` | — | в работе | 2026-12-12 |
 | Журнал выкладки портала и правило «хвастаться» | `docs/history-catalog-21` | `.worktrees/history-catalog-21` | — | в работе | 2026-12-12 |
 | Каталог плагинов, скиллов и промтов на портале | `docs/catalog-20` | `.worktrees/catalog-20` | — | в работе | 2026-12-12 |
 | Мост: адресат уведомления по имени темы | `feat/notify-target-1` | `—` | — | в работе | 2026-12-12 |
+| Мост: кнопки «Разобрать/Отклонить» и решение по событию | `feat/notify-buttons-1` | `—` | — | в работе | 2026-12-12 |
 | Обход гейта в CI с причиной в теле PR | `fix/ci-guards-bypass-28` | `.worktrees/ci-guards-bypass-28` | — | в работе | 2026-12-12 |
-| Первый настоящий прогон session-close на PR #487 | `fix/session-close-run-26` | `.worktrees/session-close-run-26` | — | в работе | 2026-12-12 |
 | Пояснения на странице «Команды» | `docs/commands-notes-19` | `.worktrees/commands-notes-19` | — | в работе | 2026-12-12 |
 | Протокол §7 и страница «Замок публикации» про форму карточки | `docs/protocol-card-gate-24` | `.worktrees/protocol-card-gate-24` | — | в работе | 2026-12-12 |
 | Страница Spiral — блок «Замок публикации» | `docs/spiral-gate-16` | `.worktrees/spiral-gate-16` | — | в работе | 2026-12-12 |

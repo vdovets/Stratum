@@ -2,8 +2,8 @@
 topic: Первый настоящий прогон session-close на PR #487
 branch: fix/session-close-run-26
 worktree: .worktrees/session-close-run-26
-pr: —
-status: в работе
+pr: "#491 — влит 4216b70"
+status: влито
 date: 2026-12-12
 guards: логик 1, навигатор 2, методист 1
 ---

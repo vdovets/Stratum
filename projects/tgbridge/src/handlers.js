@@ -12,6 +12,7 @@ const { state, save } = require('./store');
 const bindingModel = require('./features/bindings');
 const watchers = require('./features/watchers');
 const { ALLOWED, WORKDIR } = require('./config');
+const { applyEventDecision } = require('./lib/decisions');
 const { roleOf } = require('./roles');
 const { getApi } = require('./dsh/client');
 const { unmappedSessions, createTopicForSession } = require('./features/sessions');
@@ -228,7 +229,7 @@ async function handleCallback(cb) {
   // Каталог тем отвечает сам: у устаревшего callback должен быть текст, а второй
   // answerCallbackQuery Telegram уже не покажет.
   // Каталог и теги отвечают сами: им нужен свой текст в answerCallbackQuery.
-  if (!/^(tp|tag):/.test(String(cb.data || ''))) {
+  if (!/^(tp|tag|ev):/.test(String(cb.data || ''))) {
     await tg('answerCallbackQuery', { callback_query_id: cb.id });
   }
   if (String(cb.data || '').startsWith('file:')) {
@@ -244,6 +245,28 @@ async function handleCallback(cb) {
     if (verdict === 'allow') pend.resolve('allowed-once', '✅ Разрешено вами в Telegram');
     else pend.resolve('rejected', '⛔ Отклонено вами в Telegram');
     return;
+  }
+  if (String(cb.data || '').startsWith('ev:')) {
+    // Карточка события из приёмника: «Разобрать» / «Отклонить».
+    // Решение пишется файлом рядом с карантином — его читает агент и приёмник.
+    if (roleOf(cbUser) !== 'owner') {
+      return sendEphemeral({ chatId, threadId, userId: cbUser, text: 'Решение по событию принимает владелец.', reason: 'ev-owner-only' });
+    }
+    const [, id, action] = String(cb.data).split(':');
+    if (!id || (action !== 'take' && action !== 'drop')) {
+      return send(chatId, threadId, 'Кнопка устарела: решения нет.', false);
+    }
+    const saved = applyEventDecision({ workdir: WORKDIR, id, action, by: cbUser, text: cb.message && cb.message.text });
+    if (!saved.ok && saved.reason === 'already') {
+      const was = saved.decided && saved.decided.action === 'take' ? 'взято' : 'отклонено';
+      return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Решение уже принято: ' + was }).catch(() => {});
+    }
+    if (!saved.ok) return send(chatId, threadId, 'Не удалось записать решение: ' + (saved.error || saved.reason), false);
+    // Кнопки больше не нужны: убираем клавиатуру, чтобы второй раз не нажимали.
+    await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } })
+      .catch(() => {});
+    await tg('answerCallbackQuery', { callback_query_id: cb.id, text: action === 'take' ? '▶️ Взято' : '⏹ Отклонено' }).catch(() => {});
+    return send(chatId, threadId, (action === 'take' ? '▶️ Событие взято: ' : '⏹ Событие отклонено: ') + id, false);
   }
   if (String(cb.data || '').startsWith('menu:')) {
     const g = String(cb.data).slice(5);
