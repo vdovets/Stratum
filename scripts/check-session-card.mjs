@@ -11,7 +11,7 @@ import { dirname, join, basename } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const HEAD_FIELDS = ['topic', 'branch', 'date', 'guards']
+const HEAD_FIELDS = ['topic', 'branch', 'worktree', 'date', 'guards']
 const MARKERS = [
   [/^##\s+Цель/im, 'раздел «Цель»'],
   [/контракт/i, 'слово «контракт»'],

@@ -1,6 +1,7 @@
 ---
 topic: Мост: темы не переименовываются без владельца
 branch: fix/topic-guard-1
+worktree: не зафиксировано
 date: 2026-12-12
 guards: pending
 ---

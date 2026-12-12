@@ -5,6 +5,7 @@ import { checkCard } from './check-session-card.mjs'
 const ok = `---
 topic: t
 branch: docs/x-1
+worktree: .worktrees/x-1
 date: 2026-12-12
 guards: pending
 ---
@@ -44,6 +45,13 @@ test('checkCard: нет шапки, поля и разделов — ошибк�
   const broken = ok.replace('branch: docs/x-1\n', '').replace('## Проверки', '## Итог')
   const errors = checkCard(broken)
   assert.ok(errors.length >= 2, errors.join(" | "))
+})
+
+test('checkCard: потеря worktree — ошибка, как и потеря branch', () => {
+  const without = ok.replace('worktree: .worktrees/x-1\n', '')
+  assert.ok(checkCard(without).some((e) => /нет поля worktree/.test(e)), checkCard(without).join(' | '))
+  // «не зафиксировано» — законное значение: старые карточки его и пишут
+  assert.deepEqual(checkCard(ok.replace('.worktrees/x-1', 'не зафиксировано')), [])
 })
 
 test('checkCard: без «Сомнений», «Публикации» или при >40 строках — ошибка', () => {

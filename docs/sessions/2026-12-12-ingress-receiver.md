@@ -1,6 +1,7 @@
 ---
 topic: Приёмник внешних событий: дверь, ключи, карантин
 branch: feat/ingress-receiver-1
+worktree: не зафиксировано
 date: 2026-12-12
 guards: pending
 ---
