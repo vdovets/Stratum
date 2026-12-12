@@ -11,7 +11,7 @@ const { runAgent } = require('./dsh/transport-headless');
 const { sessionTitle } = require('./features/sessions');
 const questions = require('./features/questions');
 const { topicName } = require('./lib/areas');
-const { freeName, isProtectedRecord, isProtectedThread, SERVICE_TOPIC_HINT } = require('./lib/topics');
+const { freeName, isServiceTopic, SERVICE_TOPIC_HINT } = require('./lib/topics');
 const { chunks, mdToHtml, human } = require('./lib/text');
 const { send, tg, keyboard } = require('./lib/telegram');
 const { state, save } = require('./store');
@@ -21,7 +21,7 @@ const queue = require('./features/queue');
 const metrics = require('./features/metrics');
 const runtime = require('./runtime');
 const { MAX_PARALLEL, TOPIC_ALIASES, TRANSPORT, WORKDIR } = require('./config');
-const { setTaskReaction, sendEphemeral } = require('./features/telegram-tools');
+const { setTaskReaction } = require('./features/telegram-tools');
 
 
 // Тестовый шов: подмена транспорта без сети. В бою не задаётся.
@@ -33,15 +33,11 @@ function setTurnRunner(fn) { turnRunner = typeof fn === 'function' ? fn : null; 
  * иначе ставим в очередь и говорим позицию. Один ход на тему — всегда.
  */
 async function schedule(chatId, threadId, text, msg) {
-  // Служебная тема («Входящие», адресат из TOPIC_ALIASES) — не тема сессии:
+  // Служебная тема («Входящие», любой поток из TOPIC_ALIASES) — не тема сессии:
   // задача в ней не заводит сессию и не привязывает её (P2, 12.12). Сюда же
   // приходят /mail, /calendar и прочие команды, которые запускают ход.
-  const here = bindingModel.get(chatId, threadId);
-  if (isProtectedRecord(here, TOPIC_ALIASES) || isProtectedThread(chatId, threadId, TOPIC_ALIASES)) {
-    const userId = msg && msg.from && msg.from.id ? String(msg.from.id) : '';
-    if (userId) {
-      return sendEphemeral({ chatId, threadId, userId, text: SERVICE_TOPIC_HINT, reason: 'service-topic' });
-    }
+  // Повторно — в `execute`: очередь не должна обходить страж.
+  if (isServiceTopic(bindingModel.get(chatId, threadId), chatId, threadId, TOPIC_ALIASES)) {
     return send(chatId, threadId, SERVICE_TOPIC_HINT, true);
   }
   const key = queue.keyOf(chatId, threadId);
@@ -67,6 +63,11 @@ async function schedule(chatId, threadId, text, msg) {
  */
 async function execute(chatId, threadId, text, { fromQueue = false, msgId = 0 } = {}) {
   const key = queue.keyOf(chatId, threadId);
+  // Последний рубеж: служебная тема не заводит сессию ни из очереди, ни из
+  // восстановленных входов (main.js зовёт execute напрямую).
+  if (isServiceTopic(bindingModel.get(chatId, threadId), chatId, threadId, TOPIC_ALIASES)) {
+    return send(chatId, threadId, SERVICE_TOPIC_HINT, true);
+  }
   // 👀 — «взято»: автор видит, что сообщение не потеряно (реакция не ошибка).
   void setTaskReaction(chatId, msgId, 'started');
   const started = Date.now();
@@ -198,7 +199,7 @@ async function execute(chatId, threadId, text, { fromQueue = false, msgId = 0 } 
     // TOPIC_AUTORENAME=1. По умолчанию имя темы задаёт человек, бот его не трогает
     // (инцидент 12.12: служебная тема «Входящие» стала «workspace · Greeting»).
     const autoRename = String(process.env.TOPIC_AUTORENAME || '0') === '1';
-    if (threadId && autoRename && !isProtectedRecord(rec, TOPIC_ALIASES)) {
+    if (threadId && autoRename && !isServiceTopic(rec, chatId, threadId, TOPIC_ALIASES)) {
       const raw = (title || text.split('\n')[0]).trim().replace(/\s+/g, ' ').slice(0, 100);
       const wanted = raw.length > 3 ? topicName(rec.area || WORKDIR, raw) : rec.topicName;
       const name = wanted ? freeName(bindingModel.list(), Number(chatId), wanted, key) : wanted;

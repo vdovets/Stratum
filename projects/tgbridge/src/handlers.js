@@ -11,7 +11,7 @@ const { send, sendWith, tg, openFile } = require('./lib/telegram');
 const { state, save } = require('./store');
 const bindingModel = require('./features/bindings');
 const watchers = require('./features/watchers');
-const { ALLOWED, WORKDIR } = require('./config');
+const { ALLOWED, WORKDIR, TOPIC_ALIASES } = require('./config');
 const { applyEventDecision } = require('./lib/decisions');
 const { roleOf } = require('./roles');
 const { getApi } = require('./dsh/client');
@@ -22,7 +22,7 @@ const { reconcileOnce, summaryText } = require('./features/reconcile');
 const { ensureGeneralBinding } = require('./features/general');
 const { topicName } = require('./lib/areas');
 const archiveSync = require('./features/archive-sync');
-const { isProtectedTopicName, isProtectedRecord, SERVICE_TOPIC_BIND_HINT } = require('./lib/topics');
+const { isProtectedTopicName, isServiceTopic, SERVICE_TOPIC_HINT, SERVICE_TOPIC_BIND_HINT } = require('./lib/topics');
 const { restartContainer, updateStack, statusText } = require('./features/ops');
 const { downloadPhoto, downloadDocument, transcribeVoice } = require('./lib/media');
 const { menuGroupText } = require('./ui');
@@ -400,7 +400,7 @@ async function handleCallback(cb) {
     if (action === 'alias') {
       const cur = bindingModel.get(chatId, threadId);
       if (!cur || !cur.sessionId) return send(chatId, threadId, 'В этой теме нет сессии — напишите задачу или /open.', true);
-      if (isProtectedRecord(cur)) return send(chatId, threadId, 'Служебную тему не трогаю.', true);
+      if (isServiceTopic(cur, chatId, threadId, TOPIC_ALIASES)) return send(chatId, threadId, 'Служебную тему не трогаю.', true);
       const name = `${(cur.topicName || topicName(cur.area || WORKDIR, cur.title || 'сессия')).slice(0, 100)} · alias`;
       const created = await tg('createForumTopic', { chat_id: chatId, name: name.slice(0, 128) });
       if (!created.ok || !created.result) return send(chatId, threadId, 'Не смог создать тему: ' + (created.description || 'нет прав'), true);
@@ -418,6 +418,9 @@ async function handleCallback(cb) {
       return send(chatId, threadId, '🔗 Создал тему-алиас.', true);
     }
     if (action.startsWith('to:')) {
+      if (isServiceTopic(bindingModel.get(chatId, threadId), chatId, threadId, TOPIC_ALIASES)) {
+        return send(chatId, threadId, SERVICE_TOPIC_BIND_HINT, true);
+      }
       const res = await openSessionById(chatId, threadId, action.slice(3), { move: true });
       if (!res.ok) {
         if (res.error === 'protected') return send(chatId, threadId, SERVICE_TOPIC_BIND_HINT, true);
@@ -490,6 +493,13 @@ async function handleMessage(msg) {
   if (!rawTaskText.startsWith('/') && archiveSync.isClosedRecord(bindingModel.get(chatId, threadId))) {
     // Подсказка автору, а не в тему: в архиве она не должна висеть для всех.
     return sendEphemeral({ chatId, threadId, userId, text: archiveSync.CLOSED_TOPIC_TEXT, reason: 'closed-topic' });
+  }
+
+  // Служебная тема (Входящие, поток-адресат из TOPIC_ALIASES) — не место для задач:
+  // отвечаем автору до STT и скачивания вложений, сессию не заводим (P2, 12.12).
+  // Команды проходят: /new, /alerts, /open и остальные должны работать и здесь.
+  if (!rawTaskText.startsWith('/') && isServiceTopic(bindingModel.get(chatId, threadId), chatId, threadId, TOPIC_ALIASES)) {
+    return sendEphemeral({ chatId, threadId, userId, text: SERVICE_TOPIC_HINT, reason: 'service-topic' });
   }
 
   if (msg.voice && msg.voice.file_id) {

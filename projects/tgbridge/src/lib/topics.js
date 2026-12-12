@@ -93,7 +93,19 @@ function isProtectedThread(chatId, threadId, aliases) {
   return aliasThreads(chatId, aliases).has(Number(threadId));
 }
 
+/**
+ * Служебная тема целиком — по имени в записи или по потоку-адресату. Одна проверка
+ * на все входы (задача, привязка, переименование), чтобы копии условий не расходились:
+ * 12.12 копия в `/title` отстала от остальных и пускала правку в поток-адресат.
+ */
+function isServiceTopic(record, chatId, threadId, aliases) {
+  if (isProtectedRecord(record, aliases)) return true;
+  const cid = chatId != null ? chatId : record && record.chatId;
+  const tid = threadId != null ? threadId : record && record.threadId;
+  return isProtectedThread(cid, tid, aliases);
+}
+
 module.exports = {
   aliasThreads, freeName, PROTECTED_NAMES, SERVICE_TOPIC_HINT, SERVICE_TOPIC_BIND_HINT,
-  isProtectedTopicName, isProtectedRecord, isProtectedThread,
+  isProtectedTopicName, isProtectedRecord, isProtectedThread, isServiceTopic,
 };

@@ -9,35 +9,41 @@ guards: pending
 Служебную тему (в первую очередь «Входящие») нельзя превратить в сессию и переименовать;
 обычные темы по-прежнему заводят сессию с первого сообщения.
 **Контракт:** служебная тема — точное имя из `PROTECTED_NAMES` или поток из `TOPIC_ALIASES`;
-задача в ней не начинает ход, `/open`/`/rebind` отказывают; версия 1.23.2.
+задача в ней не начинает ход, `/open`/`/rebind`/`/title`/`/area` отказывают; версия 1.23.2.
 ## Приёмка
 
-приёмка: 4 вопроса, до кода (вне репозитория, `/tmp/tgbridge-acceptance/service-topics-2026-12-12.md`):
-«Hi» в «Входящие» → подсказка без сессии; обычная тема → сессия; `/open` в «Входящие» → отказ;
-после деплоя `/health` 1.22.x+ и тема цела. В коде — `test/service-topic.test.js`, `test/topics.test.js`.
+приёмка: 4 вопроса, записаны до кода (первым действием сессии, 18:53); файл в `/tmp` очищен
+средой — текст ниже и есть та запись: «Hi» в «Входящие» → подсказка без сессии; обычная тема →
+сессия; `/open` в «Входящие» → отказ; после деплоя `/health` 1.23.2 и тема цела.
 ## Что было не так
-1.23.1 защищала только переименование: сообщение в служебную тему начинало ход в `tasks.execute`
-и привязывало тему к новой сессии. Вторая, невидимая причина — `aliasThreads` разбирал
-`TOPIC_ALIASES` через `Object.values`, а конфиг отдаёт `Map`: защита по адресату в бою не
-срабатывала вовсе, её подтверждали только тесты с обычным объектом.
+1.23.1 защищала только переименование: сообщение в служебную тему начинало ход и привязывало
+тему к новой сессии. Вторая, невидимая причина — `aliasThreads` разбирал `TOPIC_ALIASES` через
+`Object.values`, а конфиг отдаёт `Map`: защита по адресату в бою не срабатывала вовсе, её
+подтверждали только тесты с обычным объектом.
 ## Сделано
-- `lib/topics.js` — `aliasThreads` понимает `Map`; `isProtectedThread`; тексты подсказок.
-- `tasks.js` — `schedule` в служебной теме не начинает ход: подсказка `SERVICE_TOPIC_HINT`.
-- `commands.js` — `bindSessionToTopic` и ветка `/open`/`/rebind` отказывают; `/retitle` и
-  `reconcile.js` проверяют и `TOPIC_ALIASES`.
-- `handlers.js` — кнопки `pick:`/`to:` отвечают отказом, а не «ошибкой привязки».
-- `test/service-topic.test.js` (новый, 7 тестов), `test/topics.test.js` (+3).
+- `lib/topics.js` — `aliasThreads` понимает `Map`; одна проверка `isServiceTopic`; тексты подсказок.
+- `tasks.js` — страж в `schedule` (человеку — подсказка) и в `execute` (последний рубеж: очередь
+  и восстановленные входы); автопереименование тоже спрашивает `isServiceTopic`.
+- `handlers.js` — ранний отказ до STT и скачивания вложений; `pick:`/`to:`/«тема-алиас» отказывают.
+- `commands.js` — `bindSessionToTopic`, `/open`, `/rebind`, `/title`, `/area` отказывают; `/retitle`
+  пропускает поток-адресат; `/new` объясняет, какие имена служебные.
+- `reconcile.js`, `topics-index.js` — та же проверка; `main.js` предупреждает в лог, если
+  `TOPIC_ALIASES` указывает на поток живой темы.
+- `test/service-topic.test.js` (новый, 8 тестов), `test/topics.test.js` (+3).
 ## Проверки
-`npm run verify` в `projects/tgbridge` — **627 pass, 0 fail** (было 617); `check` чистый.
+`npm run verify` в `projects/tgbridge` — **628 pass, 0 fail** (база 617 + 11 новых); `check` чистый.
+## Находки ревью и стражей
+P1: `drain()` звал `execute` мимо стража — исправлено (страж в `execute`, тест). P1: ветка
+отставала от `origin/main` — rebase перед PR. P2: `/title` и каталог без `TOPIC_ALIASES`, блок
+1.23.2 в доке рвал список, `ephemeral` с id бота ломал бы подсказки, алиас мог отнять ход у живой
+темы — исправлено или закрыто предупреждением. P3: тексты подсказок, лишний churn `claims.json` —
+в бэклог.
 ## Открыто
-Выкладка 1.23.2 — после «да» владельца (`scripts/deploy-tgbridge.sh`, бэкап, `/health`).
-## Сомнения
-Ход, уже стоящий в очереди, после обновления доработает в служебной теме: очередь читается
-снимком, а не заново. Гонка возможна только на границе выкладки.
+Выкладка 1.23.2 — после «да» владельца (`scripts/deploy-tgbridge.sh`, бэкап, `/health`, «Hi» в «Входящие»).
 ## Публикация
 PR `fix/service-topics-1`, мерж за владельцем.
 ## Дифф
-`lib/topics.js`, `tasks.js`, `commands.js`, `handlers.js`, `features/reconcile.js`,
-`test/service-topic.test.js` (новый), `test/topics.test.js`, `package.json`, `CHANGELOG.md`,
-`docs/telegram-bridge.md`, `docs/backlog.md`, `docs/portal/claims.json`.
+`lib/topics.js`, `tasks.js`, `commands.js`, `handlers.js`, `main.js`, `features/reconcile.js`,
+`features/topics-index.js`, `test/service-topic.test.js` (новый), `test/topics.test.js`, `package.json`,
+`CHANGELOG.md`, `docs/telegram-bridge.md`, `docs/backlog.md`, `docs/portal/claims.json`.
 Простыми словами: в служебной теме больше нельзя случайно завести сессию — бот объясняет, что тема служебная, и предлагает создать обычную.

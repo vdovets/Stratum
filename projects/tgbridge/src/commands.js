@@ -14,7 +14,7 @@ const { parseFlags, KNOWN_FLAGS } = require('./lib/flags');
 const { skipMirror } = require('./lib/mirror');
 const { topicName } = require('./lib/areas');
 const { sessionsKeyboard } = require('./lib/deeplink');
-const { isProtectedTopicName, isProtectedRecord, isProtectedThread, SERVICE_TOPIC_BIND_HINT } = require('./lib/topics');
+const { isProtectedTopicName, isServiceTopic, SERVICE_TOPIC_BIND_HINT } = require('./lib/topics');
 const { state, save } = require('./store');
 const { USER_ROLES, VIEWER_COMMANDS, MINIAPP, WORKDIR, PORTAINER_TOKEN_FILE, TOPIC_ALIASES } = require('./config');
 const { helpText, menuKeyboard, helpKeyboard } = require('./ui');
@@ -84,7 +84,7 @@ async function bindSessionToTopic(chatId, threadId, session, { alias = false, mo
   const before = bindingModel.getByKey(key);
   // Служебная тема («Входящие», адресат из TOPIC_ALIASES) не становится темой сессии:
   // отказ — единая точка для /open, /rebind и кнопок выбора (P2, 12.12).
-  if (isProtectedRecord(before, TOPIC_ALIASES) || isProtectedThread(chatId, threadId, TOPIC_ALIASES)) {
+  if (isServiceTopic(before, chatId, threadId, TOPIC_ALIASES)) {
     return { ok: false, error: 'protected', message: SERVICE_TOPIC_BIND_HINT };
   }
   const result = bindingModel.bind({
@@ -96,7 +96,7 @@ async function bindSessionToTopic(chatId, threadId, session, { alias = false, mo
   watchers.sync();
   const area = session.cwd || (before && before.area) || WORKDIR;
   const name = topicName(area, session.title || (before && before.title) || 'сессия');
-  const protectedTopic = isProtectedRecord(before) || isProtectedTopicName(name);
+  const protectedTopic = isServiceTopic(before, chatId, threadId, TOPIC_ALIASES) || isProtectedTopicName(name);
   if (threadId && !protectedTopic) {
     const renamed = await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
     if (renamed.ok) bindingModel.touch(key, { topicName: name });
@@ -485,7 +485,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
   if (cmd === '/open' || cmd === '/rebind') {
     // Отвечаем до поиска сессии: человек должен понять отказ, а не ждать сеть.
     const here = bindingModel.get(chatId, threadId);
-    if (isProtectedRecord(here, TOPIC_ALIASES) || isProtectedThread(chatId, threadId, TOPIC_ALIASES)) {
+    if (isServiceTopic(here, chatId, threadId, TOPIC_ALIASES)) {
       return send(chatId, threadId, SERVICE_TOPIC_BIND_HINT, true);
     }
     const raw = (arg || '').trim();
@@ -782,7 +782,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     let changed = 0, skipped = 0;
     for (const rec of bindingModel.list()) {
       if (!rec.threadId || !rec.sessionId || rec.chatId !== Number(chatId)) continue;
-      if (isProtectedRecord(rec, TOPIC_ALIASES) || isProtectedThread(rec.chatId, rec.threadId, TOPIC_ALIASES)) { skipped++; continue; }
+      if (isServiceTopic(rec, null, null, TOPIC_ALIASES)) { skipped++; continue; }
       const s = byId.get(rec.sessionId);
       const cwd = (s && s.cwd) || rec.area || WORKDIR;
       const title = (s && s.projections && s.projections.values && s.projections.values.title) || rec.title || 'Сессия';
@@ -953,6 +953,10 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
   }
   if (cmd === '/area') {
     const rec = bindingModel.get(chatId, threadId);
+    // Область — заготовка под сессию; в служебной теме сессии не будет.
+    if (isServiceTopic(rec, chatId, threadId, TOPIC_ALIASES)) {
+      return send(chatId, threadId, SERVICE_TOPIC_BIND_HINT, true);
+    }
     const raw = (arg || '').trim();
     if (!raw) {
       const cur = (rec && rec.area) || WORKDIR;
@@ -975,8 +979,8 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     const rec = bindingModel.get(chatId, threadId);
     if (!name) return send(chatId, threadId, 'Формат: /title <новое название>', true);
     if (!rec || !rec.sessionId) return send(chatId, threadId, 'В теме ещё нет сессии — напишите задачу.', true);
-    if (isProtectedRecord(rec) || isProtectedTopicName(topicName(rec.area || WORKDIR, name))) {
-      return send(chatId, threadId, 'Служебные темы «Алерты» и «Кросс-тест» не переименовываю.', true);
+    if (isServiceTopic(rec, chatId, threadId, TOPIC_ALIASES) || isProtectedTopicName(topicName(rec.area || WORKDIR, name))) {
+      return send(chatId, threadId, 'Служебную тему не переименовываю: имя ей задаёт человек.', true);
     }
     try {
       await getApi().then((api) => api.rename(rec.sessionId, name));
@@ -988,7 +992,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
   }
   if (cmd === '/new') {
     const name = (arg || '').trim() || `Сессия ${new Date().toLocaleString('ru-RU')}`;
-    if (isProtectedTopicName(name)) return send(chatId, threadId, 'Служебные темы «Алерты» и «Кросс-тест» не создаю.', true);
+    if (isProtectedTopicName(name)) return send(chatId, threadId, 'Такое имя — служебное («Алерты», «Кросс-тест отчёт», «Входящие»): такую тему не создаю. Выберите другое.', true);
     const rec = bindingModel.get(chatId, threadId);
     const r = await telegramTools.createTopic(chatId, name, { area: (rec && rec.area) || WORKDIR });
     if (r.ok) await send(chatId, r.result.message_thread_id, 'Тема создана. Пиши задачу — это отдельная сессия агента.', true);

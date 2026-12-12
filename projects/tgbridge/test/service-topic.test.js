@@ -129,6 +129,16 @@ test('bindSessionToTopic не привязывает служебную тему
   assert.equal(bindingModel.get(CHAT, 9).sessionId, '');
 });
 
+test('execute в служебной теме — последний рубеж: очередь и восстановленные входы не обходят', async () => {
+  let ran = 0;
+  tasks.setTurnRunner(async () => { ran++; return { text: 'ок' }; });
+
+  await tasks.execute(CHAT, INBOX, 'Hi', { msgId: 0 });
+
+  assert.equal(ran, 0, 'даже прямой вызов execute не начинает ход в служебной теме');
+  assert.match(lastText(), /служебная тема/i);
+});
+
 test('обычную тему привязка по-прежнему принимает', async () => {
   const res = await bindSessionToTopic(CHAT, NORMAL, { id: 'session-ok', title: 'Greeting', cwd: '/workspace' }, {});
   assert.equal(res.ok, true);

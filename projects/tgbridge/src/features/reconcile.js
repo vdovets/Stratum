@@ -10,7 +10,7 @@
 'use strict';
 const bindings = require('./bindings');
 const { parseKey } = require('./bindings');
-const { isProtectedRecord, isProtectedThread } = require('../lib/topics');
+const { isServiceTopic } = require('../lib/topics');
 const archiveSync = require('./archive-sync');
 const { TOPIC_ALIASES } = require('../config');
 
@@ -273,7 +273,7 @@ function createReconciler(options = {}) {
         // Закрываем тему только при включённой автоматике: General (threadId 0) и
         // служебные темы не трогаем — у них нет своего закрытого состояния.
         const mayClose = isArchived && archiveSync.enabled()
-          && Boolean(b.threadId) && !isProtectedRecord(b);
+          && Boolean(b.threadId) && !isServiceTopic(b, null, null, TOPIC_ALIASES);
         if (mayClose && rec.topicClosed !== true) {
           // Пакет: за одну сверку не больше TOPIC_BATCH_LIMIT тем — остальное самим
           // следующим проходом (без ошибок и без 429).
@@ -316,7 +316,7 @@ function createReconciler(options = {}) {
         // иначе быстрый «посмотрел и вернул» мигал бы темой (T-125, T-126).
         const wasArchived = b.lastError === 'archived';
         const mayReopen = wasArchived && archiveSync.enabled()
-          && Boolean(b.threadId) && !isProtectedRecord(b) && b.topicClosed === true;
+          && Boolean(b.threadId) && !isServiceTopic(b, null, null, TOPIC_ALIASES) && b.topicClosed === true;
         if (mayReopen) {
           const cameBackAt = Number(b.cameBackAt) || 0;
           if (!cameBackAt) {
@@ -357,7 +357,7 @@ function createReconciler(options = {}) {
       if (metaChanged) bindings.touch(b.key, { title, area });
 
       let topicSynced = false;
-      if (b.threadId && title && !isProtectedRecord(b, TOPIC_ALIASES) && !isProtectedThread(b.chatId, b.threadId, TOPIC_ALIASES)) {
+      if (b.threadId && title && !isServiceTopic(b, null, null, TOPIC_ALIASES)) {
         const want = topicNameOf(area, title);
         // Имена сверяем на каждой сверке; живость темы (тот же editForumTopic)
         // проверяем реже — раз в TOPIC_LIVENESS_MS, если имя не менялось.
