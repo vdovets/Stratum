@@ -388,3 +388,32 @@ test('guards: обход без причины в теле PR — отказ', a
   assert.match(err, /не найдена в теле PR/)
   assert.deepEqual(calls, ['closed'], 'PR не создаётся')
 })
+
+/** Меняет поле branch в фикстурной карточке и коммиттит. */
+function setBranch(cwd, value) {
+  const file = join(cwd, 'docs/sessions/2026-01-01-x.md')
+  const text = readFileSync(file, 'utf8').replace(/^branch:.*$/m, 'branch: ' + value)
+  writeFileSync(file, text)
+  sh(cwd, 'commit', '-qam', 'docs: branch ' + value)
+  sh(cwd, 'push', '-qf', 'origin', 'feat/x')
+}
+
+test('guards: две ветки в карточке — отказ, с причиной в теле PR — пропуск', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  setBranch(work, 'feat/x + feat/y')
+  const calls = []
+  const api = await withApi(t, calls)
+  const blocked = await runAsync(work, ['--no-auto', '--recreate'], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(blocked.code, 1, blocked.err)
+  assert.match(blocked.err, /называет 2 веток/)
+  assert.match(blocked.err, /одна на сессию/)
+  const reason = 'шесть PR одной сессии по просьбе владельца'
+  const passed = await runAsync(work, ['--no-auto', '--recreate', `--allow-no-guards=${reason}`, '--body', `работа: ${reason}`], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(passed.code, 0, passed.out + passed.err)
+  assert.match(passed.out, /называет 2 веток/)
+})

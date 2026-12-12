@@ -8,6 +8,11 @@
 //
 // Формат поля: `guards: логик 3, навигатор 2, методист 1`. До прогона —
 // `guards: pending`. Нет поля — считаем pending.
+//
+// Второе условие: карточка называет одну ветку. Запись «a + b» — это несколько
+// PR на одну сессию; гейт их пропускал по очереди, а проверки гоняли вручную
+// (повтор S-2026-12-0057). Обход — `--allow-no-guards="причина"` с той же
+// причиной в теле PR, как и у pending.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -53,9 +58,13 @@ export function guardsState(text) {
 export function cardsForBranch(branch, files) {
   return files.filter((file) => {
     if (!file.path.startsWith(CARDS_DIR + '/') || !file.path.endsWith('.md')) return false
-    const tokens = cardBranch(file.text).split(/[→,+]|\s\+\s/).map((item) => item.trim()).filter(Boolean)
-    return tokens.includes(branch)
+    return branchTokens(file.text).includes(branch)
   })
+}
+
+/** Ветки, которые называет шапка карточки: `a + b`, `a, b` и `a → b` — одна сессия. */
+export function branchTokens(text) {
+  return cardBranch(text).split(/[→,+]|\s\+\s/).map((item) => item.trim()).filter(Boolean)
 }
 
 /**
@@ -71,6 +80,17 @@ export function checkGuards({ branch, files }) {
   const state = guardsState(card.text)
   if (state.state === 'pending') {
     return { ok: false, reason: `${card.path}: ${state.reason}`, card: card.path, state }
+  }
+  const branches = branchTokens(card.text)
+  if (branches.length > 1) {
+    // AGENTS §Параллельные сессии п.11: ветка — одна на сессию; иначе гейт «стражи до
+    // публикации» пропускает каждую ветку по очереди, а проверки гоняют вручную.
+    return {
+      ok: false,
+      reason: `${card.path}: карточка называет ${branches.length} веток (${branches.slice(0, 3).join(', ')}${branches.length > 3 ? ', …' : ''}) — ветка одна на сессию (AGENTS п.11)`,
+      card: card.path,
+      state,
+    }
   }
   return { ok: true, reason: `${card.path}: логик ${state.logic}, навигатор ${state.navigator}, методист ${state.methodist}`, card: card.path, state }
 }

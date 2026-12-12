@@ -75,6 +75,10 @@ jobs:
         run: node --test scripts/catalog-check.test.mjs
       - name: Каталог портала совпадает с файлами
         run: node scripts/catalog-check.mjs --quiet
+      - name: Тесты сверки страниц портала (PAGES, карта, реестр)
+        run: node --test scripts/portal-map-check.test.mjs
+      - name: Страницы портала видны в карте и имеют номер в реестре
+        run: node scripts/portal-map-check.mjs --quiet
       - name: Тесты гейта стражей (pending, нет поля, токен ветки, без карточки)
         run: node --test scripts/gh-guards.test.mjs
       - name: Тесты карты знаний (покрытие, разбор строк, вычитка переживает --write)
