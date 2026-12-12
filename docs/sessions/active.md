@@ -38,6 +38,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Обход гейта в CI с причиной в теле PR | `fix/ci-guards-bypass-28` | `.worktrees/ci-guards-bypass-28` | — | в работе | 2026-12-12 |
 | Пояснения на странице «Команды» | `docs/commands-notes-19` | `.worktrees/commands-notes-19` | — | в работе | 2026-12-12 |
 | Приёмник внешних событий: дверь, ключи, карантин | `feat/ingress-receiver-1` | `—` | — | в работе | 2026-12-12 |
+| Приёмник: границы двери (внутри сети, предел, карантин) | `feat/ingress-guard-1` | `—` | — | в работе | 2026-12-12 |
 | Протокол §7 и страница «Замок публикации» про форму карточки | `docs/protocol-card-gate-24` | `.worktrees/protocol-card-gate-24` | — | в работе | 2026-12-12 |
 | Страница Spiral — блок «Замок публикации» | `docs/spiral-gate-16` | `.worktrees/spiral-gate-16` | — | в работе | 2026-12-12 |
 | Страница «Команды» на портале | `docs/commands-page-18` | `.worktrees/commands-page-18` | — | в работе | 2026-12-12 |

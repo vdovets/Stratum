@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { findKey, verifySignature } = require('./keys');
+const { isInternalAddress } = require('./guard');
 
 const MAX_BODY = 256 * 1024;
 
@@ -58,12 +59,25 @@ function handleEvent(req, opts = {}) {
   const signature = String(headers['x-signature'] || '').trim();
   const idem = String(headers['idempotency-key'] || '').trim();
 
-  if (!source || !keyId || !signature || !idem) {
-    return { status: 400, body: { error: 'нужны X-Source, X-Key-Id, X-Signature, Idempotency-Key' } };
+  if (!source || !idem) {
+    return { status: 400, body: { error: 'нужны X-Source и Idempotency-Key' } };
   }
-  const key = findKey(keys, keyId, source);
-  if (!key) return { status: 401, body: { error: 'неизвестный ключ или источник' } };
-  if (!verifySignature(key.secret, raw, signature)) return { status: 401, body: { error: 'подпись не сходится' } };
+  // Дверь внутри сети принимает внутренние источники без подписи: Kuma и Plane
+  // подписывать не умеют, а наружу они не выходят вовсе. Решает адрес, не имя.
+  const ip = String(opts.ip || req.ip || '').replace(/^::ffff:/, '');
+  const internalSource = (opts.internalSources || []).includes(source);
+  const fromInside = internalSource && isInternalAddress(ip, opts.internalCidrs);
+  if (!fromInside) {
+    const key = findKey(keys, keyId, source);
+    if (!key) return { status: 401, body: { error: 'неизвестный ключ или источник' } };
+    if (!verifySignature(key.secret, raw, signature)) return { status: 401, body: { error: 'подпись не сходится' } };
+  } else if (!keyId) {
+    return { status: 400, body: { error: 'нужен X-Key-Id' } };
+  }
+
+  if (opts.limiter && !opts.limiter.allow(source)) {
+    return { status: 429, body: { error: 'слишком часто: превышен предел источника' } };
+  }
 
   let payload;
   try {
@@ -123,7 +137,7 @@ function makeReceiver(opts = {}) {
       chunks.push(chunk);
     }
     const raw = Buffer.concat(chunks);
-    const out = handleEvent({ headers: req.headers, raw }, opts);
+    const out = handleEvent({ headers: req.headers, raw, ip: req.ip || (req.socket && req.socket.remoteAddress) || "" }, opts);
     res.writeHead(out.status, { 'content-type': 'application/json' });
     res.end(JSON.stringify(out.body));
   };
