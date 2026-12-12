@@ -36,5 +36,6 @@ test('closeCard: карточка без guards — ошибка', () => {
 
 test('session-close: в строке итога нет убранной переменной sha', () => {
   const src = readFileSync(new URL('./session-close.mjs', import.meta.url), 'utf8')
-  assert.ok(!src.includes('$' + '{sha}'), 'осталась ссылка на убранный фолбэк')
+  const log = src.split('\n').find((line) => line.includes('будет закрыта'))
+  assert.ok(log.includes('info.sha'), 'в итоге нужен настоящий sha из PR')
 })
