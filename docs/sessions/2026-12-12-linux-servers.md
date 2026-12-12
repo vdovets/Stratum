@@ -21,6 +21,7 @@ guards: логик 7, навигатор 8, методист 6
 - (сверх заказа) `scripts/host-pulse.mjs` — регламент «Хост» 07:30 в тему Telegram; 5 тестов, CI.
 - (сверх заказа) `infra/ops-runner/` в git + `backup_log` — им найден `HTTP 401` от Диска.
 ## Проверки
+- приёмка: 0 вопросов до кода (не писались), 6 после — в чате владельцу.
 - Локально: `dsh-control` 53/53, `host-pulse` 5/5, `links`/`secrets`/`check-branch` — чисто.
 - CI было красным: карточка >40 строк, поле `guards`, разошедшийся `active.md` — исправлено.
 - `ops-runner` перезапущен: `/run/backup_log` и `/run/resources` — 200.
