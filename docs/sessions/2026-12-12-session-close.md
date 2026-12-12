@@ -5,7 +5,7 @@ worktree: .worktrees/session-close-25
 pr: —
 status: в работе
 date: 2026-12-12
-guards: pending
+guards: логик 2, навигатор 2, методист 1
 ---
 # Сессия 2026-12-12 — два хвоста из бэклога
 ## Цель и контракт
@@ -22,13 +22,13 @@ guards: pending
 ## Проверки
 - `node --test scripts/gh-pr.test.mjs scripts/session-close.test.mjs` — 20/20.
 - `node scripts/session-close.mjs 1 --dry-run` без токена — отказ с подсказкой (номер PR обязателен).
-- links-check и check-secrets — по итогу правок.
+- links-check — чисто (478 файлов); check-secrets — чисто.
 ## Открыто
 - Следующая тема: источник настоящих цифр для графиков (демо-данные честно помечены).
 ## Сомнения
 - Номер PR обязателен: без него нечем доказать «влит», фолбэк по ветке убран.
 ## Публикация
-нет
+e82446e
 ## Дифф
 - `scripts/gh-pr.mjs`, `scripts/gh-pr.test.mjs`, `scripts/session-close.mjs`,
   `scripts/session-close.test.mjs`, `docs/spiral/protocol.md`, `docs/backlog.md`,
