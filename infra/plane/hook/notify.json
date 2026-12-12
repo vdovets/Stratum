@@ -2,6 +2,6 @@
   "chat": "-1003959616343",
   "thread": 5198,
   "planeUrl": "https://plane.offlinenet.io",
-  "workspaceSlug": "stratum",
-  "note": "chat — группа Stratum (та же, что у docs/recon/notify.json). thread — id темы «Дела»: создать темой через Bot API (createForumTopic) и вписать сюда; без thread приёмник не отправляет ничего (чтобы не шуметь в общем чате) и пишет в лог «тема не выбрана». planeUrl и workspaceSlug нужны для ссылок на задачи."
+  "workspaceSlug": "workspace",
+  "note": "chat — группа Stratum (та же, что у docs/recon/notify.json). thread — id темы «Дела»: без thread приёмник не отправляет ничего (чтобы не шуметь в общем чате) и пишет в лог «тема не выбрана». planeUrl и workspaceSlug нужны для ссылок на задачи: 12.12 пространство stratum удалено, канон — workspace (иначе ссылки из Telegram вели в никуда). Выкладка — scripts/deploy-plane-hook.sh после «да» владельца."
 }

@@ -114,3 +114,31 @@ export async function dshSnapshot(api) {
     pinned: new Set(baseline.pinnedSessionIds || []),
   };
 }
+
+/**
+ * Проекции одной сессии: план (`todos`), режим плана, цель, модель.
+ * Точный метод `session/projections`; если хост его не знает — значения из
+ * `session/list`, и тогда `todos: null` (неизвестен), а не пустой список.
+ * @param {object} api клиент из `dshClient()`
+ * @param {string} sessionId
+ * @returns {Promise<{todos: Array<object>|null, plan: object|null, goal: object|null, model: object|null, todosKnown: boolean}>}
+ */
+export async function dshProjections(api, sessionId) {
+  try {
+    const exact = await callRequest(api, 'session/projections', { sessionId });
+    const values = (exact && exact.values) || {};
+    return {
+      todos: values.todos || null,
+      plan: values.plan || null,
+      goal: values.goal || null,
+      model: values.modelSelection || null,
+      todosKnown: true,
+    };
+  } catch (e) {
+    if (!/unknown|not found|arguments-invalid|method/i.test(String(e.message))) throw e;
+    const list = await callRequest(api, 'session/list', {});
+    const s = (list.items || []).find((x) => x.sessionId === sessionId);
+    const v = (s && s.projections && s.projections.values) || {};
+    return { todos: null, plan: v.plan || null, goal: v.goal || null, model: v.modelSelection || null, todosKnown: false };
+  }
+}

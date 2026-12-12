@@ -133,6 +133,14 @@
     },
     {
       "kind": "skill",
+      "slug": "session-name",
+      "title": "Скилл session-name — имя сессии",
+      "since": "2026-12-12",
+      "summary": "Правило «Тема · код задачи имя», окно с предложенной строкой на первом ходе, задача в Plane.",
+      "doc": ".agents/skills/session-name/SKILL.md"
+    },
+    {
+      "kind": "skill",
       "slug": "deploy-check",
       "title": "Скилл deploy-check — чек-лист деплоя",
       "summary": "Бэкап, стенд, «да» владельца, журнал, проверка после.",

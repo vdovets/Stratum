@@ -43,14 +43,15 @@ Plane не умеет Telegram «из коробки» (в CE нет конне�
 | Общий клиент API | `scripts/lib/plane-api.mjs` | используют CLI и дайджест |
 | Приёмник вебхуков | `infra/plane/hook/` (код, стек, тесты, README) | Portainer → стек `plane-hook` после деплоя |
 | Дайджест | `scripts/plane-digest.mjs` (утро/вечер, `--dry-run`) | сообщение в тему |
-| Воркспейс | три пространства (11.12): `stratum`, `workspace`, `Crypto project` (slug `crypto-project`); в каждом по проекту, обложки и эмодзи 🪐 — наши | `https://plane.offlinenet.io/<slug>` |
-| Проект и доска | «Наши дела» (`ND`, id `afecae1e-6732-4548-a689-8695c8dd92f0`): Бэклог / В работе / Ждёт меня / Готово | Project → Board |
-| Агент | `agent@stratum.is` — «DSH Агент», админ в `stratum`; в `workspace` и `Crypto project` — приглашения (роль 20), `accepted: false`: агент станет участником после входа своим аккаунтом (письмо не пришло — SMTP-приглашения молчат 11.12) | Workspace members → участники |
-| PAT | в `/run/secrets/plane.env` (600), проверен живым запросом | `node scripts/plane-task.mjs projects` |
-| Задачи «со слов» | #1 (закрыта), #2 (в работе), #3 (ждёт меня) — все с исполнителем «DSH Агент» | Project → Board |
-| Вебхук | Plane → `http://plane-hook:8080/plane`, стек `plane-hook` (id 18) | живые доставки 09.12: created, assignees, state, comment |
-| Дайджесты в теме | утренний и вечерний отправлены в тему «Дела» (thread 5198) | Telegram, сообщения 5204 и 5205 |
-| Расписание | 08:00 и 20:00 МСК ежедневно (две задачи `schedule_create`) | `/schedule` в боте, панель DSH |
+| Воркспейс | **два** пространства (12.12): `workspace` (проекты `WORKS` и `SES` — 18 задач) и `Crypto project` (`CRYPT`); `stratum` удалён владельцем 12.12 | `https://plane.offlinenet.io/<slug>` |
+| Проект и доска | канон — `Сессии` (`SES`, id `31f67cdb-b140-4217-87e4-de29fa3bee28`): Входящие / Бэклог / В работе / Ждёт меня / Готово | Project → Board |
+| Агент | `agent@stratum.is` — «DSH Агент», Admin в обоих пространствах (принято 11.12); пароль в `secrets/plane-agent.env` **не принимается** 12.12 — вход агентом нужно пересбросить | Workspace members → участники |
+| PAT | в `/run/secrets/plane.env` (600), но **slug внутри старый** (`stratum`): `plane-task` и MCP отвечают 403, сверка и дайджест обходят это кодом | `node scripts/plane-task.mjs projects` → 403 |
+| Задачи «со слов» | `SES-N` в проекте «Сессии», исполнитель «DSH Агент» | Project → Board |
+| Вебхук | Plane → `http://plane-hook:8080/plane`, стек `plane-hook`; ссылки в сообщениях с 12.12 — `workspace` (`infra/plane/hook/notify.json`, выкладка ждёт «да») | живые доставки до 11.12 23:54 UTC; **после — тишина**, проверить подписку в Workspace settings → Webhooks |
+| Дайджесты в теме | тема «Дела» (thread 5198); утренний 08:00 и вечерний 20:00 МСК — `schedule-4a77a33c` и `schedule-e4ad2e29` | Telegram, сообщения 5204 и 5205 |
+| Расписание | 08:00 и 20:00 МСК ежедневно + сверка 09:10 (`schedule-252fc5ae`, тема 7450) | `/schedule` в боте, панель DSH |
+| Движок статусов | `scripts/plane-engine.mjs`: «В работе» по старту, «Готово» по архиву (окно 5 мин), зеркало цели и плана | `docs/plane-engine.md` |
 
 ## Шаги внедрения
 

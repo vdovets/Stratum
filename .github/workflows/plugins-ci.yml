@@ -48,6 +48,10 @@ jobs:
         run: node --test scripts/mcp-loadtest.test.mjs
       - name: Тесты сверки Plane ↔ DSH (номера задач, служебные сессии, окно, пары)
         run: node --test scripts/plane-reconcile.test.mjs
+      - name: Тесты движка Plane ↔ DSH (статусы, окно 5 минут, зеркало плана)
+        run: node --test scripts/plane-engine.test.mjs
+      - name: Тесты имени сессии (тема, границы, один номер задачи)
+        run: node --test scripts/session-name.test.mjs
       - name: Тесты стража рестарта dsh (чужая работа и своя сессия)
         run: node --test scripts/dsh-restart-guard.test.mjs
       - name: Тест отката установщика ротации (--remove не ставит таймер обратно)
