@@ -205,6 +205,8 @@
 | PR-53 | `/analytics.html` | «Аналитика»: восемь графиков из настоящих данных (спираль, долги, трафик, живость, код, кросс-тест, PR, проверки) и восемь подстраниц; источник `docs/portal/analytics.json`, сборка `docs/portal/analytics_page.py` | ✅ 2026-12-12: страницы в PAGES, проверка — CI job `portal` |
 | PR-52 | `/knowledge.html` | «Карта знаний»: одна строка на документ — о чём, ключевые слова, разделы; источник `docs/knowledge-map.md`, сборка `docs/portal/knowledge_page.py` | ✅ 2026-12-12: страница в PAGES, проверка — CI job `portal` |
 | PR-51 | `/perplexity.html` | «Perplexity: второй агент и наш мост»: сценарии с телефона через наш мост, почему агент не зовёт Computer без OAuth-моста, безопасность; источник `docs/portal/perplexity.md` | ✅ 2026-12-12: портал 1.17.0, выложено (51 страница, бэкап `html.bak-20261212-122851`) |
+| PR-55 | `/tasks.html` | «Задачи» DSH: реестр, статус, исполнитель, срок; источник `docs/tasks/registry.json` и `docs/tasks/status.json`, сборка `docs/portal/tasks_page.py` | ✅ 2026-12-12: страница в PAGES, номер закрыл сверку `node scripts/portal-map-check.mjs` |
+| PR-56 | `/commands.html` | «Команды»: готовые фразы для агента в чате; источник `docs/portal/commands.md`, сборка `docs/portal/commands_page.py` | ✅ 2026-12-12: страница в PAGES, номер закрыл сверку `node scripts/portal-map-check.mjs` |
 
 ## Документы
 

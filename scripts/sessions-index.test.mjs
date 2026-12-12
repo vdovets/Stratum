@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-import { parseFrontMatter, renderBlock } from './sessions-index.mjs'
+import { collectSessions, parseFrontMatter, renderBlock } from './sessions-index.mjs'
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'sessions-index.mjs')
 
@@ -107,3 +107,12 @@ test('--json отдаёт строки и блок для портала', (t) =
   assert.equal(data.rows[0].topic, 'Новая сессия')
   assert.match(data.block, /sessions:start/)
 })
+
+test('collectSessions: шаблон _template.md не становится строкой индекса', (t) => {
+  const { dir } = setup(t)
+  writeFileSync(join(dir, '_template.md'), session({ topic: '<тема одной строкой>', branch: '<type/тема-номер>', date: '<YYYY-MM-DD>', status: 'в работе' }))
+  const { rows, skipped } = collectSessions(dir)
+  assert.equal(rows.some((row) => row.topic.includes('тема одной строкой')), false)
+  assert.equal(skipped.includes('_template.md'), false)
+})
+
