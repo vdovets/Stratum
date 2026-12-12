@@ -45,6 +45,21 @@ Cloudflare, не обходим. Ниже — из API-документации 
 [Agent API: Connectors](https://docs.perplexity.ai/docs/agent-api/tools/connectors) ·
 [обзор MCP Tower](https://mcptower.com/blog/perplexity-connectors-growth-channel).
 
+### Два MCP-сервера у самого Perplexity (на 12.12.2026)
+
+По «Навигатору по Perplexity» (12.12.2026; разбор — [perplexity-navigator.md](perplexity-navigator.md) §2.2):
+
+- **Computer MCP** — `call_perplexity_computer` (запуск Computer из своего клиента, `incognito: true`
+  делает запуск приватным) и `usage_get` (остаток использования; задач не запускает). Расход —
+  кредиты вашего тарифа.
+- **API MCP** — `https://api.perplexity.ai/mcp`; инструменты `perplexity_ask`, `perplexity_reason`,
+  `perplexity_research`, `perplexity_context`; транспорт Streamable HTTP, вход по OAuth или API-ключу.
+  **Тарифом не покрыт**: оплата по API-тарифам, при OAuth выбирается организация.
+
+Наше направление — обратное: наш сервер подключён к Perplexity как custom connector (Perplexity
+читает наши данные). Решение 05.12 «отдельный API-ключ не берём» не меняется: если понадобится
+спрашивать Perplexity из DSH, это отдельное платное подключение и отдельное «да» владельца.
+
 ## 2. Сценарии (что открывается)
 
 | Сценарий | Как | Статус |
@@ -129,7 +144,9 @@ Perplexity ограничиваем минимумом (`recent_signals`), DSH �
 ограничения, что проверить, формат ответа. Секреты вычищаются по шаблонам (ключи, заголовки,
 kv-пары) с пометкой «вычищено N». Отправку делает владелец; ответ возвращается экспортом в
 `/workspace/inbox`, агент помечает `source: perplexity`, `verified: false` и сравнивает.
-Автоматической отправки нет.
+Автоматической отправки нет. Официальный автоматический путь существует — API MCP Perplexity
+(`https://api.perplexity.ai/mcp`), но он платный сверх тарифа, поэтому по умолчанию не включён;
+автоматизация Comet по-прежнему не используется ([perplexity-navigator.md](perplexity-navigator.md) §2.2).
 
 Проверка: `node --test scripts/second-opinion.test.mjs` — 4 теста.
 
