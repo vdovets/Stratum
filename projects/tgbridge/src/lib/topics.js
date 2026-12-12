@@ -5,7 +5,43 @@
  * @invariants Служебная тема — это точное имя (с меткой области или без). Вхождение
  *             слова «кросс» в название темы сессии её не защищает.
  */
-const PROTECTED_NAMES = ['алерты', 'кросс-тест', 'кросс-тест отчёт'];
+const PROTECTED_NAMES = ['алерты', 'кросс-тест', 'кросс-тест отчёт', 'входящие'];
+
+/**
+ * Потоки, занятые алиасом адресата (TOPIC_ALIASES): тема-адресат — служебная,
+ * её имя задаёт человек, бот её не переименовывает.
+ */
+function aliasThreads(chatId, aliases) {
+  const set = new Set();
+  const map = aliases && typeof aliases === 'object' ? aliases : {};
+  for (const value of Object.values(map)) {
+    if (!value) continue;
+    const cid = String(value.chatId == null ? '' : value.chatId);
+    const tid = Number(value.threadId == null ? 0 : value.threadId);
+    if (!tid) continue;
+    if (chatId != null && cid && cid !== String(chatId)) continue;
+    set.add(tid);
+  }
+  return set;
+}
+
+/** Имя занято другой темой этого чата? Возвращает свободное (… · 2, · 3). */
+function freeName(records, chatId, wanted, ownKey) {
+  const norm2 = (x) => norm(x);
+  const used = new Set();
+  for (const rec of records || []) {
+    if (!rec || rec.chatId !== chatId) continue;
+    if (ownKey && rec.key === ownKey) continue;
+    if (rec.topicName) used.add(norm2(rec.topicName));
+  }
+  const base = String(wanted || '').trim();
+  if (!used.has(norm2(base))) return base;
+  for (let i = 2; i < 100; i += 1) {
+    const candidate = base + ' · ' + i;
+    if (!used.has(norm2(candidate))) return candidate;
+  }
+  return base + ' · ' + Date.now();
+}
 
 function norm(name) {
   return String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -29,8 +65,11 @@ function isProtectedTopicName(name) {
   return PROTECTED_NAMES.includes(n) || PROTECTED_NAMES.includes(bare);
 }
 
-function isProtectedRecord(rec) {
-  return !!(rec && isProtectedTopicName(rec.topicName));
+function isProtectedRecord(rec, aliases) {
+  if (!rec) return false;
+  if (isProtectedTopicName(rec.topicName)) return true;
+  if (!rec.threadId) return false;
+  return aliasThreads(rec.chatId, aliases).has(Number(rec.threadId));
 }
 
-module.exports = { PROTECTED_NAMES, isProtectedTopicName, isProtectedRecord };
+module.exports = { aliasThreads, freeName, PROTECTED_NAMES, isProtectedTopicName, isProtectedRecord };

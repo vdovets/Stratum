@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-12T14:54:22.892Z",
+  "generatedAt": "2026-12-12T15:20:58.648Z",
   "base": "origin/main",
-  "branch": "feat/notify-buttons-1",
+  "branch": "fix/topic-guard-1",
   "versions": [
     {
       "project": "tgbridge",
@@ -38,13 +38,13 @@
       },
       {
         "max": 213,
-        "owner": "ветка `docs/knowledge-map-1`",
-        "ref": "docs/knowledge-map-1"
+        "owner": "ветка `docs/local-ai-laptop-1`",
+        "ref": "docs/local-ai-laptop-1"
       },
       {
         "max": 213,
-        "owner": "ветка `docs/local-ai-laptop-1`",
-        "ref": "docs/local-ai-laptop-1"
+        "owner": "ветка `docs/plane-close-1`",
+        "ref": "docs/plane-close-1"
       }
     ]
   }
