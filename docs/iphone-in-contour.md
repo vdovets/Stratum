@@ -4,7 +4,8 @@
 - Статус: **решение владельца — пока только документ.** На телефоне ничего не
   настраиваем, на сервере ничего не меняем.
 - Связано: [pwa-ios.md](pwa-ios.md), [push.md](push.md), [share-sheet-ios.md](share-sheet-ios.md),
-  [triplex.md](triplex.md), [kuma-monitor.md](kuma-monitor.md), [backlog.md](backlog.md).
+  [triplex.md](triplex.md), [kuma-monitor.md](kuma-monitor.md), [backlog.md](backlog.md),
+  [open-mobileui.md](open-mobileui.md) (оценка стороннего клиента Open WebUI — можно ли ставить).
 
 ## Коротко
 
