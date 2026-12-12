@@ -1,0 +1,14 @@
+{
+  "btc-db-dump.timer": {
+    "lastRun": "2026-12-11T02:10:22Z",
+    "status": "ok"
+  },
+  "geoip-update.timer": {
+    "lastRun": null,
+    "status": "ok"
+  },
+  "stratum-backup.timer": {
+    "lastRun": "2026-12-11T02:30:10Z",
+    "status": "fail"
+  }
+}

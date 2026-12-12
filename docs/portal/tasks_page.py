@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Страница «Задачи» портала core.offlinenet.io.
+
+Источник состава — docs/tasks/registry.json (правит человек), статусы —
+docs/tasks/status.json (пишет scripts/tasks-report.mjs --write). Страница
+статическая: если status.json ещё нет, честно показывает «нет данных».
+"""
+import html
+import json
+import os
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(ROOT))
+REGISTRY = os.path.join(REPO, 'docs/tasks/registry.json')
+STATUS = os.path.join(REPO, 'docs/tasks/status.json')
+
+ICON = {'ok': '✅', 'fail': '❌', 'unknown': '○'}
+LEAD = ('<p class=lead>Реестр фоновых задач контура: что запускается, по какому '
+        'расписанию, когда бежало в последний раз и чем кончилось. Одна таблица '
+        'для systemd-таймеров и расписаний DSH; состав — <code>docs/tasks/registry.json</code>, '
+        'статусы — <code>scripts/tasks-report.mjs --write</code>.</p>')
+
+
+def _load(path, fallback):
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return json.load(fh)
+    except Exception:
+        return fallback
+
+
+def _when(iso):
+    if not iso:
+        return '—'
+    return html.escape(str(iso).replace('T', ' ')[:16])
+
+
+def page(shell):
+    registry = _load(REGISTRY, {'tasks': []})
+    status = _load(STATUS, {'tasks': []})
+    by_id = {row.get('id'): row for row in status.get('tasks', [])}
+
+    rows = []
+    for task in registry.get('tasks', []):
+        live = by_id.get(task.get('id'), {})
+        state = live.get('status', 'unknown')
+        requests = live.get('requests')
+        req = f' · {requests} запр.' if requests else ''
+        rows.append(
+            '<tr>'
+            f'<td>{ICON.get(state, "○")}</td>'
+            f'<td>{html.escape(str(task.get("title", "")))}</td>'
+            f'<td>{html.escape(str(task.get("schedule", "")))}</td>'
+            f'<td>{_when(live.get("lastRun"))}{req}</td>'
+            f'<td><code>{html.escape(str(task.get("command", "")))}</code></td>'
+            f'<td>{html.escape(str(task.get("note", "")))}</td>'
+            '</tr>'
+        )
+
+    generated = status.get('generatedAt')
+    stamp = (f'<p class=hint>Статусы собраны {_when(generated)}. '
+             'Нет данных — таймер на хосте ещё не стоит или задача не запускалась.</p>')
+    table = (
+        '<table class=tests><thead><tr><th></th><th>Задача</th><th>Расписание</th>'
+        '<th>Последний запуск</th><th>Команда</th><th>Примечание</th></tr></thead>'
+        '<tbody>' + ''.join(rows) + '</tbody></table>'
+    )
+    body = LEAD + stamp + table
+    return shell('Задачи', 'что запускается, когда и чем кончилось', body, 'tasks.html')

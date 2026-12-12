@@ -1,0 +1,150 @@
+{
+  "updatedAt": "2026-12-12",
+  "note": "Реестр фоновых задач контура: одна строка на задачу. Статусы — в status.json (его пишет scripts/tasks-report.mjs --write). Правка состава — только здесь.",
+  "tasks": [
+    {
+      "id": "backup",
+      "title": "Бэкап restic",
+      "kind": "host",
+      "unit": "stratum-backup.timer",
+      "schedule": "ежедневно 03:30",
+      "command": "systemd: stratum-backup.service",
+      "note": "restic → Яндекс Диск; проверка — docs/backup-checks.md"
+    },
+    {
+      "id": "btc-dump",
+      "title": "Дамп БД крипто",
+      "kind": "host",
+      "unit": "btc-db-dump.timer",
+      "schedule": "ежедневно 03:10",
+      "command": "systemd: btc-db-dump.service",
+      "note": "TimescaleDB → дамп перед бэкапом"
+    },
+    {
+      "id": "geoip",
+      "title": "GeoIP update",
+      "kind": "host",
+      "unit": "geoip-update.timer",
+      "schedule": "1-го числа",
+      "command": "systemd: geoip-update.service",
+      "note": "база для счётчика"
+    },
+    {
+      "id": "pr-behind",
+      "title": "Догон behind PR",
+      "kind": "dsh",
+      "sessionTitle": "Догон behind PR с авто-мержем",
+      "schedule": "ежечасно",
+      "command": "node scripts/pr-update-all.mjs --apply",
+      "note": "этап 1: уходит на systemd, из расписания DSH снимается"
+    },
+    {
+      "id": "plane-am",
+      "title": "Дайджест Plane (утро)",
+      "kind": "dsh",
+      "sessionTitle": "Утренний дайджест Plane",
+      "schedule": "ежедневно 08:00",
+      "command": "node scripts/plane-digest.mjs",
+      "note": "этап 1: systemd"
+    },
+    {
+      "id": "plane-pm",
+      "title": "Дайджест Plane (вечер)",
+      "kind": "dsh",
+      "sessionTitle": "Вечерний дайджест Plane",
+      "schedule": "ежедневно 20:00",
+      "command": "node scripts/plane-digest.mjs evening",
+      "note": "этап 1: systemd"
+    },
+    {
+      "id": "audit",
+      "title": "Сводка аудита DSH",
+      "kind": "dsh",
+      "sessionTitle": "Ежедневная сводка аудита DSH в Telegram",
+      "schedule": "ежедневно 09:00",
+      "command": "node scripts/control-audit-report.mjs --days 1 --tg",
+      "note": "этап 1: systemd"
+    },
+    {
+      "id": "github-loop",
+      "title": "GitHub-цикл",
+      "kind": "dsh",
+      "sessionTitle": "Ежедневный аудит порядка в GitHub",
+      "schedule": "ежедневно 09:30",
+      "command": "scripts/github-audit.mjs + collab-metrics + отчёт",
+      "note": "остаётся за ИИ: формулировки предложений"
+    },
+    {
+      "id": "pulse",
+      "title": "Пульс портала",
+      "kind": "dsh",
+      "sessionTitle": "Пульс портала: ежедневная проверка",
+      "schedule": "ежедневно 09:45",
+      "command": "docs/recon/loop/PROMPT.md §9",
+      "note": "этап 1: пороги по коду возврата"
+    },
+    {
+      "id": "journal-release",
+      "title": "Выпуск журнала",
+      "kind": "dsh",
+      "sessionTitle": "Дневной и ночной выпуск журнала",
+      "schedule": "ежедневно 00:00 и 12:00",
+      "command": "scripts/journal-deploy.sh + publish",
+      "note": "остаётся за ИИ: текст"
+    },
+    {
+      "id": "journal-tests",
+      "title": "Полигон журнала",
+      "kind": "dsh",
+      "sessionTitle": "Полигон журнала: автотесты",
+      "schedule": "ежедневно 01:00 и 13:00",
+      "command": "scripts/journal-test.sh",
+      "note": "этап 1: systemd + portal-only deploy"
+    },
+    {
+      "id": "audit-snapshot",
+      "title": "Снимок аудита",
+      "kind": "dsh",
+      "sessionTitle": "Снимок аудита за прошлый месяц",
+      "schedule": "1-го числа 10:00",
+      "command": "bash scripts/audit-snapshot.sh",
+      "note": "этап 1: systemd"
+    },
+    {
+      "id": "debt-sweep",
+      "title": "Свод долгов",
+      "kind": "dsh",
+      "sessionTitle": "Свод долгов регламента",
+      "schedule": "воскресенье 20:00",
+      "command": "группировка inbox/duty/ledger.md",
+      "note": "этап 1: регулярка, не модель"
+    },
+    {
+      "id": "portal-loop",
+      "title": "Портал-цикл",
+      "kind": "dsh",
+      "sessionTitle": "Портал-цикл: недельный прогон",
+      "schedule": "воскресенье 10:00",
+      "command": "docs/recon/loop/PROMPT.md",
+      "note": "остаётся за ИИ: диагноз причины"
+    },
+    {
+      "id": "spiral",
+      "title": "Виток Спирали",
+      "kind": "dsh",
+      "sessionTitle": "Виток Спирали: недельный прогон",
+      "schedule": "воскресенье 19:00",
+      "command": "docs/spiral/prompt.md §2",
+      "note": "остаётся за ИИ"
+    },
+    {
+      "id": "cross-test",
+      "title": "Кросс-тест",
+      "kind": "dsh",
+      "sessionTitle": "Еженедельный кросс-тест контура",
+      "schedule": "воскресенье, 10:00",
+      "command": "docs/recon/PLAN.md",
+      "note": "остаётся за ИИ: диагноз"
+    }
+  ]
+}
