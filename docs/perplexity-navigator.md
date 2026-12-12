@@ -44,7 +44,8 @@ Project хранит пять слоёв (стр. 4–5): **Instructions** (до
 
 ### 2.2 Два MCP-сервера у самого Perplexity
 
-Навигатор (стр. 8–9) делит MCP на два разных сервиса, и это главное уточнение для нас:
+Навигатор (стр. 8–9) делит MCP на два разных сервиса, и это главное уточнение для нас;
+официальные страницы обоих — в §6, обе проверены 12.12.2026:
 
 | Сервер | Что даёт | Как оплачивается |
 |---|---|---|
@@ -135,7 +136,11 @@ Project хранит пять слоёв (стр. 4–5): **Instructions** (до
 - Projects: [help-center/en/articles/10352961-what-are-projects](https://www.perplexity.ai/help-center/en/articles/10352961-what-are-projects)
 - Компьютер, скиллы, коннекторы: [perplexity.ai/computer/skills](https://www.perplexity.ai/computer/skills),
   [perplexity.ai/computer/connectors](https://www.perplexity.ai/computer/connectors), [perplexity.ai/plugins](https://www.perplexity.ai/plugins)
-- Agent API и MCP: [docs.perplexity.ai/docs/agent-api/tools/mcp](https://docs.perplexity.ai/docs/agent-api/tools/mcp),
+- Два MCP-сервера Perplexity (проверены 12.12.2026, обе страницы отвечают 200):
+  [Perplexity API MCP](https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server) —
+  `https://api.perplexity.ai/mcp`; [Perplexity Computer MCP](https://docs.perplexity.ai/docs/getting-started/integrations/computer-mcp-server) —
+  `call_perplexity_computer`, `usage_get`.
+- Agent API и changelog: [docs.perplexity.ai/docs/agent-api/tools/mcp](https://docs.perplexity.ai/docs/agent-api/tools/mcp),
   [docs.perplexity.ai/docs/resources/changelog](https://docs.perplexity.ai/docs/resources/changelog)
 - Кредиты: [help-center/en/articles/13838041-how-credits-work-on-perplexity](https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity)
 - Тарифы: [perplexity.ai/hub/pricing](https://www.perplexity.ai/hub/pricing)
