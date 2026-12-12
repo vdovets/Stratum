@@ -1,20 +1,23 @@
 #!/usr/bin/env node
 /**
  * @file scripts/knowledge-map.mjs
- * @role Карта знаний: одна строка на документ — «на какой вопрос отвечает»,
- *       ключевые слова и разделы. Черновик собирается из документа, дальше
- *       карту правят руками. `--check` ловит документ без строки и строку без
- *       документа, `--query` ищет по карте, `--accept` прогоняет приёмку.
- * @exports main, parseArgs, parseDoc, buildRows, render, emptyMap, parseMap,
- *          checkMap, queryMap, acceptance, tokenize, keywords, collapse, collectDocs
+ * @role Карта знаний: одна строка на документ — о чём он, ключевые слова и
+ *       разделы. `--write` дописывает только новые документы и не трогает
+ *       вычитанные строки (`--force` — полная пересборка). `--check` ловит
+ *       документ без строки и строку без документа, `--query` ищет по карте,
+ *       `--accept` гоняет приёмку на 20 живых вопросах.
+ * @exports main, parseArgs, parseDoc, buildRows, mergeRows, render, emptyMap,
+ *          parseMap, checkMap, queryMap, acceptance, ACCEPTANCE, tokenize,
+ *          keywords, norm, collapse, collectDocs, SECTION_ORDER
  *
  * Зачем: поиск по 3 МБ документов промахивался (3 из 8 попаданий в первые три):
- * grep листает по алфавиту, а не по смыслу. Карта — это содержание: ~190 строк,
+ * grep листает по алфавиту, а не по смыслу. Карта — это содержание: ~200 строк,
  * которые читаются целиком и дают словарь документа, а не его тело. Истина
  * остаётся в документах: карта производная, её можно пересобрать.
  *
  * Использование:
- *   node scripts/knowledge-map.mjs --write          # собрать черновик карты
+ *   node scripts/knowledge-map.mjs --write          # дописать новые документы
+ *   node scripts/knowledge-map.mjs --write --force  # пересобрать с нуля
  *   node scripts/knowledge-map.mjs --check          # 0 — полное покрытие, 1 — расхождение
  *   node scripts/knowledge-map.mjs --query "вопрос" # 5 лучших строк
  *   node scripts/knowledge-map.mjs --accept         # приёмка на 20 вопросах
@@ -26,22 +29,29 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+// print() в пайпе (| head) не должен ронять прогон: EPIPE — это конец вывода.
+process.stdout.on('error', (err) => { if (err.code === 'EPIPE') process.exit(0) })
+
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_REPO = resolve(HERE, '..')
 const MAP_PATH = 'docs/knowledge-map.md'
 // Состояние и история — не темы знаний: их ведут active.md, карточки и docs/history.
 const SKIP_DIRS = ['docs/sessions', 'docs/history', 'docs/audit', 'docs/spiral/incidents', 'docs/decisions/archive']
+// Правила и скиллы — тоже знания: на вопрос «как устроены стражи» отвечает SKILL.md.
+const EXTRA_FILES = ['AGENTS.md', 'README.md']
+const SKILL_GLOB = '.agents/skills'
 
 const START = '<!-- map:start -->'
 const END = '<!-- map:end -->'
 
 export function parseArgs(argv) {
   const opts = {
-    write: false, check: false, accept: false, stats: false, query: null, repo: DEFAULT_REPO, help: false,
+    write: false, force: false, check: false, accept: false, stats: false, query: null, repo: DEFAULT_REPO, help: false,
   }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--write') opts.write = true
+    else if (a === '--force') opts.force = true
     else if (a === '--check') opts.check = true
     else if (a === '--accept') opts.accept = true
     else if (a === '--stats') opts.stats = true
@@ -51,6 +61,7 @@ export function parseArgs(argv) {
     else return { error: `неизвестный аргумент: ${a}` }
   }
   if (opts.query === '') return { error: '--query требует текст вопроса' }
+  if (opts.force && !opts.write) return { error: '--force работает только вместе с --write' }
   return opts
 }
 
@@ -93,7 +104,7 @@ function parseSections(lines) {
     const h2 = /^#{2,3}\s+(.*)$/.exec(line)
     if (h2) { flush(); sections.push({ heading: collapse(h2[1]), paragraphs: [] }); continue }
     if (!line.trim()) { flush(); continue }
-    // Списки, цитаты, таблицы, метаданные — не «вопрос документа».
+    // Списки, цитаты, таблицы, метаданные — не «о чём документ».
     if (/^\s*([-*+]|\d+[.)])\s/.test(line) || /^\s*>/.test(line) || /^\s*\|/.test(line) || META.test(line.replace(/^\s*/, ''))) {
       flush()
       continue
@@ -105,11 +116,13 @@ function parseSections(lines) {
 }
 
 /**
- * Разбор одного документа: заголовок, «вопрос» (раздел Вопрос/Зачем/Коротко),
+ * Разбор одного документа: заголовок, «о чём» (раздел Вопрос/Зачем/Коротко),
  * разделы и абзацы. Возвращает то, что попадает в строку карты.
  */
 export function parseDoc(text) {
-  const lines = String(text || '').split('\n')
+  let lines = String(text || '').split('\n')
+  // Шапка скиллов — YAML front-matter: в «о чём» она не нужна.
+  if (lines[0]?.trim() === '---') { const close = lines.indexOf('---', 1); if (close > 0) lines = lines.slice(close + 1) }
   const body = []
   let title = ''
   for (const line of lines) {
@@ -156,31 +169,39 @@ export function collectDocs(root) {
     }
   }
   walk(join(root, 'docs'))
+  for (const extra of EXTRA_FILES) {
+    if (existsSync(join(root, extra))) docs.push(extra)
+  }
+  const skills = join(root, SKILL_GLOB)
+  if (existsSync(skills)) {
+    for (const name of readdirSync(skills)) {
+      const file = join(skills, name, 'SKILL.md')
+      if (existsSync(file)) docs.push(relative(root, file))
+    }
+  }
   return docs.sort()
 }
 
 const STOP = new Set(`как что где почему кто куда когда зачем для про или это есть мы нас нам его ее их так уже было будет чтобы если но не на по в с к о у за из от до же ли бы тоже ещё еще надо можно нужно свой своя свои всё все чем чему эти этот эта таким также либо ведь лишь идут идти какие какой какая каким которых который которые было была были через после при между наших наша наш наши своих своей`.split(/\s+/))
 
-/** Слова документа без усечения: для ключевых слов. */
-function words(text) {
+/** Один нормализатор для слов и запросов: регистр, пунктуация, стоп-слова. */
+export function norm(text, { min = 4, truncate = false } = {}) {
   return String(text || '')
     .toLowerCase()
     .replace(/[^а-яёa-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 4 && !STOP.has(w) && !/^\d+$/.test(w))
+    .filter((w) => w.length >= min && !STOP.has(w) && !/^\d+$/.test(w))
+    .map((w) => (truncate && w.length > 6 ? w.slice(0, Math.max(5, w.length - 2)) : w))
 }
 
 /**
- * Ключевые слова: частые в документе и редкие в корпусе (tf·idf).
- * Так в строку карты попадает словарь документа — «restic», «kuma», «автолея» —
+ * Ключевые слова: частые в документе x редкие в корпусе (tf·idf).
+ * Так в строку карты попадает словарь документа — «restic», «kuma», «plane» —
  * без переписывания всего тела.
  */
 export function keywords(text, df, total, { max = 8 } = {}) {
   const tf = new Map()
-  for (const w of words(text)) tf.set(w, (tf.get(w) ?? 0) + 1)
-  // Частота в документе x редкость в корпусе. Жёсткий отсев по редкости вреден:
-  // «plane» частотно в документе, но встречается во многих — и выпадало бы,
-  // хотя именно оно и есть тема документа.
+  for (const w of norm(text)) tf.set(w, (tf.get(w) ?? 0) + 1)
   return [...tf]
     .filter(([, c]) => c >= 2)
     .map(([w, c]) => [w, c * Math.log(total / (1 + (df.get(w) ?? 1)))])
@@ -194,13 +215,19 @@ export function buildRows(root, docs = collectDocs(root)) {
   const items = docs.map((file) => ({ file, text: readFileSync(join(root, file), 'utf8') }))
   const df = new Map()
   for (const item of items) {
-    for (const w of new Set(words(item.text))) df.set(w, (df.get(w) ?? 0) + 1)
+    for (const w of new Set(norm(item.text))) df.set(w, (df.get(w) ?? 0) + 1)
   }
-  return items.map((item) => ({
-    file: item.file,
-    ...parseDoc(item.text),
-    keywords: keywords(item.text, df, items.length),
-  }))
+  return items.map((item) => ({ file: item.file, ...parseDoc(item.text), keywords: keywords(item.text, df, items.length) }))
+}
+
+/**
+ * Соединение старой карты с пересобранными строками: строка, уже бывшая в карте,
+ * остаётся как есть (её могли вычитать руками), новые документы получают черновик.
+ * Живёт отдельно, чтобы `--write` не стирал правки — это был P1 из ревью.
+ */
+export function mergeRows(existing, fresh) {
+  const byFile = new Map(existing.map((row) => [row.file, row]))
+  return fresh.map((row) => byFile.get(row.file) ?? row)
 }
 
 const SECTIONS = {
@@ -214,16 +241,19 @@ const SECTIONS = {
   'dsh-upstream': 'DSH upstream',
   rules: 'Правила',
   tasks: 'Задачи',
-  images: 'Изображения',
+  'skills': 'Скиллы',
 }
 
 function sectionOf(file) {
-  const rest = file.replace(/^docs\//, '')
-  const top = rest.includes('/') ? rest.split('/')[0] : 'основное'
+  if (file.startsWith('.agents/skills/')) return 'Скиллы'
+  if (!file.includes('/')) return 'Правила'
+  const top = file.replace(/^docs\//, '').split('/')[0]
   return SECTIONS[top] || 'Основное'
 }
 
 const cell = (text) => collapse(text).replace(/\|/g, '·') || '—'
+
+export const SECTION_ORDER = ['Правила', 'Основное', 'Решения', 'Кросс-тест', 'Спираль', 'Портал', 'Задачи', 'Отчёты', 'Задания сессий', 'Скиллы', 'GitHub', 'DSH upstream']
 
 export function render(rows) {
   const groups = new Map()
@@ -232,18 +262,17 @@ export function render(rows) {
     if (!groups.has(g)) groups.set(g, [])
     groups.get(g).push(row)
   }
-  const order = ['Основное', 'Решения', 'Правила', 'Кросс-тест', 'Спираль', 'Портал', 'Задачи', 'Отчёты', 'Задания сессий', 'GitHub', 'DSH upstream']
   const keys = [...groups.keys()].sort((a, b) => {
-    const ia = order.indexOf(a); const ib = order.indexOf(b)
+    const ia = SECTION_ORDER.indexOf(a); const ib = SECTION_ORDER.indexOf(b)
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, 'ru')
   })
   const out = []
   for (const key of keys) {
-    out.push('', `### ${key}`, '', '| Документ | На какой вопрос отвечает | Ключевые слова | Разделы |', '|---|---|---|---|')
+    out.push('', `### ${key}`, '', '| Документ | О чём | Ключевые слова | Разделы |', '|---|---|---|---|')
     for (const r of groups.get(key).sort((a, b) => a.file.localeCompare(b.file, 'ru'))) {
-      const name = r.file.replace(/^docs\//, '')
-      const kws = (r.keywords || []).join(', ') || '—'
-      const sections = r.sections.slice(0, 5).map(cell).join(' · ') || '—'
+      const name = r.file
+      const kws = Array.isArray(r.keywords) ? (r.keywords.join(', ') || '—') : (r.keywords || '—')
+      const sections = Array.isArray(r.sections) ? (r.sections.slice(0, 5).map(cell).join(' · ') || '—') : (r.sections || '—')
       out.push(`| \`${name}\` | ${cell(r.theme || r.title)} | ${cell(kws)} | ${sections} |`)
     }
   }
@@ -253,18 +282,19 @@ export function render(rows) {
 export function emptyMap(rows) {
   return `# Карта знаний
 
-Содержание проекта: одна строка на документ — вопрос, на который он отвечает,
-ключевые слова и разделы. Карта производная: истина остаётся в документах,
-здесь только навигация.
+Содержание проекта: одна строка на документ — о чём он, ключевые слова и разделы.
+Карта производная: истина остаётся в документах, здесь только навигация.
 
-- Строк: **${rows.length}**. Собирается \`node scripts/knowledge-map.mjs --write\`,
-  покрытие проверяет \`--check\`, поиск — \`--query "вопрос"\`, приёмка — \`--accept\`.
-- В карту не входят состояние и история: карточки сессий (\`docs/sessions/\`),
-  журнал выкладки (\`docs/history/\`), аудит (\`docs/audit/\`), карточки инцидентов
-  Спирали. Их ведут свои индексы.
-- «Ключевые слова» — словарь документа: частые в нём и редкие в корпусе.
-  «Разделы» — заголовки второго и третьего уровня.
-- Правки руками разрешены: \`--write\` перезаписывает карту, \`--check\` только сверяет.
+- Строк: **${rows.length}**. \`--write\` дописывает только новые документы, правки
+  руками он не трогает; \`--write --force\` пересобирает с нуля (и стирает вычитку).
+  Покрытие сверяет \`--check\`, поиск — \`--query "вопрос"\`, приёмка — \`--accept\`.
+- В карту входят правила (\`AGENTS.md\`, \`README.md\`), скиллы и документы \`docs/\`.
+  Не входят состояние и история: карточки сессий (\`docs/sessions/\`), журнал
+  выкладки (\`docs/history/\`), аудит (\`docs/audit/\`), карточки инцидентов Спирали.
+- Колонка «О чём» — тема документа, а не обязательно вопрос: у вычитанных строк
+  это вопрос владельца, у остальных — первые слова раздела «Зачем/Вопрос».
+  Поиск опирается на ключевые слова и разделы, поэтому точные имена
+  («restic», «kuma», «21258») находятся надёжнее формулировки темы.
 
 ${START}${render(rows)}${END}
 `
@@ -277,13 +307,13 @@ export function parseMap(text) {
   if (start < 0 || end < 0) return []
   const rows = []
   for (const line of text.slice(start + START.length, end).split('\n')) {
-    // Делим по |, а не регуляркой: в строке четыре колонки и жадно склеить их легко.
+    // Делим по |, а не регуляркой: в строке четыре колонки, жадно склеить их легко.
     const parts = line.split('|').map((s) => s.trim())
     if (parts.length < 6) continue
     const file = /^`([^`]+)`$/.exec(parts[1])
     if (!file) continue
     if (/^[-:\s]+$/.test(parts[2])) continue
-    rows.push({ file: `docs/${file[1]}`, question: parts[2], keywords: parts[3], sections: parts[4] })
+    rows.push({ file: file[1], theme: parts[2], keywords: parts[3], sections: parts[4] })
   }
   return rows
 }
@@ -302,31 +332,26 @@ export function checkMap(root, text, docs = collectDocs(root)) {
   return { ok: problems.length === 0, problems, rows: rows.length, docs: docs.length }
 }
 
-/** Термы запроса: без стоп-слов, длина ≥ 4, грубое усечение окончаний. */
+/** Файл карты всегда 'docs/...': правила и скиллы тоже выражаются через docs/. */
+/** Термы запроса: без стоп-слов, с грубым усечением окончаний. */
 export function tokenize(text) {
-  return String(text || '')
-    .toLowerCase()
-    .replace(/[^а-яёa-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter((w) => w.length >= 4 && !STOP.has(w))
-    .map((w) => (w.length > 6 ? w.slice(0, Math.max(5, w.length - 2)) : w))
+  return norm(text, { truncate: true })
 }
 
 /**
- * Поиск по карте: слово в теме весомее, чем в ключевых, чем в разделе;
- * имя файла — отдельный вес. Возвращает до `limit` строк по убыванию счёта.
+ * Поиск по карте: слово в ключевых весомее, чем в теме, чем в разделе;
+ * имя файла — отдельный вес. IDF по строкам карты: редкое слово весит больше.
+ * Возвращает до `limit` строк по убыванию счёта.
  */
 export function queryMap(rows, question, limit = 3) {
   const q = tokenize(question)
   if (!q.length) return []
   const fields = rows.map((row) => ({
-    theme: ` ${row.question.toLowerCase()} `,
+    theme: ` ${(row.theme || '').toLowerCase()} `,
     kws: ` ${(row.keywords || '').toLowerCase()} `,
     sections: ` ${(row.sections || '').toLowerCase()} `,
     name: ` ${row.file.replace(/[\/_.\-]+/g, ' ').toLowerCase()} `,
   }))
-  // IDF по строкам карты: общее слово («план», «журнал») весит меньше редкого
-  // («restic», «21258»). Без этого выигрывали строки, где просто много общих слов.
   const df = new Map()
   for (const term of q) {
     df.set(term, fields.reduce((n, f) => n + ((f.theme + f.kws + f.sections + f.name).includes(` ${term}`) ? 1 : 0), 0))
@@ -376,13 +401,19 @@ export const ACCEPTANCE = [
   ['plane миграция дайджест', ['docs/plane-telegram.md', 'docs/plane-sessions.md']],
 ]
 
+/**
+ * Приёмка честно считает две метрики: попадание в первые три (порог) и строго
+ * первое место. Вторая — то, что увидит человек, задав вопрос поиску.
+ */
 export function acceptance(rows, threshold = 15) {
   const results = ACCEPTANCE.map(([question, expected]) => {
     const got = queryMap(rows, question, 3).map((r) => r.file)
-    return { question, expected, got, ok: got.some((f) => expected.includes(f)) }
+    const top = got[0]
+    return { question, expected, got, ok: got.some((f) => expected.includes(f)), first: expected.includes(top) }
   })
   const passed = results.filter((r) => r.ok).length
-  return { results, passed, total: results.length, threshold, ok: passed >= threshold }
+  const first = results.filter((r) => r.first).length
+  return { results, passed, first, total: results.length, threshold, ok: passed >= threshold }
 }
 
 function print(text) { process.stdout.write(`${text}\n`) }
@@ -390,15 +421,20 @@ function print(text) { process.stdout.write(`${text}\n`) }
 export function main(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv)
   if (opts.error) { print(`ошибка: ${opts.error}`); return 2 }
-  if (opts.help) { print('см. шапку scripts/knowledge-map.mjs: --write, --check, --query, --accept, --stats'); return 0 }
+  if (opts.help) {
+    print('см. шапку scripts/knowledge-map.mjs: --write [--force], --check, --query, --accept, --stats')
+    return 0
+  }
 
   const mapFile = join(opts.repo, MAP_PATH)
   const docs = collectDocs(opts.repo)
 
   if (opts.write) {
-    const rows = buildRows(opts.repo, docs)
-    writeFileSync(mapFile, emptyMap(rows))
-    print(`карта собрана: ${rows.length} строк, ${docs.length} документов → ${MAP_PATH}`)
+    const fresh = buildRows(opts.repo, docs)
+    const existing = existsSync(mapFile) && !opts.force ? parseMap(readFileSync(mapFile, 'utf8')) : []
+    const merged = mergeRows(existing, fresh)
+    writeFileSync(mapFile, emptyMap(merged))
+    print(`карта собрана: ${merged.length} строк (${existing.length} сохранено, ${merged.length - existing.length} новых) → ${MAP_PATH}`)
     return 0
   }
 
@@ -421,17 +457,18 @@ export function main(argv = process.argv.slice(2)) {
   if (opts.query != null) {
     const hits = queryMap(rows, opts.query, 5)
     if (!hits.length) { print('по карте ничего не нашлось'); return 1 }
-    for (const h of hits) print(`${h.file}\n  ${h.question}\n  (совпало термов: ${h.hits})`)
+    for (const h of hits) print(`${h.file}\n  ${h.theme}\n  (совпало термов: ${h.hits})`)
     return 0
   }
 
   if (opts.accept) {
     const res = acceptance(rows)
     for (const r of res.results) {
-      const mark = r.ok ? '✓' : '✗'
+      const mark = r.ok ? (r.first ? '✓' : '~') : '✗'
       print(`${mark} ${r.question}${r.ok ? '' : `  → ${r.got.slice(0, 2).join(', ') || 'пусто'}`}`)
     }
-    print(`\nприёмка: ${res.passed}/${res.total} (порог ${res.threshold})`)
+    print(`\nприёмка: первые три ${res.passed}/${res.total} (порог ${res.threshold}), строго первое ${res.first}/${res.total}`)
+    print('~ — верный документ найден, но не первым')
     return res.ok ? 0 : 1
   }
 

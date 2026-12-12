@@ -65,7 +65,10 @@ jobs:
       - name: Каталог портала совпадает с файлами
         run: node scripts/catalog-check.mjs --quiet
       - name: Тесты гейта стражей (pending, нет поля, токен ветки, без карточки)
+      - name: Тесты гейта стражей (pending, нет поля, токен ветки, без карточки)
         run: node --test scripts/gh-guards.test.mjs
+      - name: Тесты карты знаний (покрытие, разбор строк, вычитка переживает --write)
+        run: node --test scripts/knowledge-map.test.mjs
 
   links:
     runs-on: ubuntu-latest
