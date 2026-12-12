@@ -67,5 +67,7 @@ test('нет данных ops-runner — отчёт строится, диск �
   d.kuma.red = [{ id: '14', name: 'Бэкап restic', status: 0, time: null }];
   const text = formatReport(d, new Date('2026-12-13T07:30:00Z'));
   assert.match(text, /Диск: нет данных/);
+  const ok = formatReport({ ...healthy(), kuma: { total: 1, red: [{ id: '1', name: 'X', status: 0, time: null }] } });
+  assert.match(ok, /Диск: 39G из 151G \(28%\)/);
   assert.match(text, /снапшотов —/);
 });
