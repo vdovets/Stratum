@@ -161,3 +161,43 @@ node -e 'console.log("см. MCP yandex_admin: мигрант-список")'
   коммитов в публичном репозитории; плюс угадываемые имена (`info@`, `admin@`,
   `agent@`), PDF-файлы, подписи в переписке и старые утечки баз. Достаточно одного
   открытого места: адрес попадает в списки, и дальше его пробуют на сервисах.
+
+### DMARC: что говорит Яндекс 360 и что ставим
+
+Отдельной статьи про DMARC у Яндекс 360 для бизнеса нет — есть
+[SPF-запись](https://yandex.ru/support/yandex-360/business/admin/ru/domains/dns/spf)
+и [DKIM-подпись](https://yandex.ru/support/yandex-360/business/admin/ru/domains/dns/dkim)
+(у нас всё это уже есть: SPF с `include:_spf.yandex.net`, селектор `mail._domainkey`).
+Про DMARC Яндекс говорит прямо здесь:
+
+- [«Отправить много писем»](https://yandex.ru/support/yandex-360/customers/mail/ru/web/letter/create/send-many-letters):
+  «Рекомендуется настроить DMARC для домена. Это дополнительная мера, с помощью
+  которой проверяется, что DKIM и SPF принадлежат отправителю, а также формируются
+  отчёты о попытках подделки отправителя».
+- [Яндекс KIT: «Настройка DKIM, SPF и DMARC»](https://yandex.ru/support/kit/ru/settings/dkim):
+  запись `TXT _dmarc` = `v=DMARC1; p=none`; `p=none` — «проверка без принудительного
+  отклонения писем».
+- [Yandex Cloud Postbox: «Настройка DMARC-политики»](https://yandex.cloud/ru/docs/postbox/operations/setup-dmarc):
+  тоже `p=none` как стартовое значение и контроль отчётов.
+
+**Алиасы DMARC не закрывает.** Он сверяет домен в `From:` с подписью DKIM и с SPF,
+а не имя ящика: письма с `agent@`, `info@`, `plane@` уходят через `smtp.yandex.ru`
+(`scripts/lib/smtp.mjs`, `scripts/recon-mail.mjs`), подписаны DKIM `d=stratum.is`
+и попадают в SPF `include:_spf.yandex.net`. Алиас — маршрутизация внутри Яндекса,
+DMARC её не видит.
+
+Запись для владельца (панель Orangewebsite, зона `stratum.is`, TTL как у соседних —
+14400):
+
+```
+имя:      _dmarc
+тип:      TXT
+значение: v=DMARC1; p=none; rua=mailto:stratum@stratum.is; sp=none
+```
+
+Через 1–2 недели отчётов на `stratum@` (в них видно, кто и откуда шлёт от нашего
+имени) — переключить на `p=quarantine` (можно шагом `pct=25`), позже `p=reject`.
+Откат — вернуть `p=none` или удалить запись.
+
+Проверка после добавления: `dns.google /resolve?name=_dmarc.stratum.is&type=TXT`
+отдаёт `v=DMARC1…`; письмо с алиаса в Gmail — `dmarc=pass`.
