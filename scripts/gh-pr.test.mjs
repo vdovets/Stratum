@@ -9,7 +9,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -43,6 +43,13 @@ function run(cwd, args = [], env = {}) {
     env: { ...process.env, GH_TOKEN: '', GITHUB_TOKEN: '', ...env },
   })
   return { code: result.status, out: result.stdout || '', err: result.stderr || '' }
+}
+
+function setGuards(cwd, value) {
+  const file = join(cwd, 'docs/sessions/2026-01-01-x.md')
+  const text = readFileSync(file, 'utf8').replace(/^guards:.*$/m, 'guards: ' + value)
+  writeFileSync(file, text)
+  sh(cwd, 'commit', '-qam', 'docs: guards ' + value)
 }
 
 async function runAsync(cwd, args = [], env = {}) {
@@ -327,4 +334,32 @@ test('неизвестный флаг — код 2 и подсказка, PR н�
   assert.equal(code, 2)
   assert.match(err, /неизвестный аргумент: --status/)
   assert.match(err, /использование: node scripts\/gh-pr\.mjs/)
+})
+
+test('guards: pending в карточке — PR не создаётся', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  setGuards(work, 'pending')
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, err } = await runAsync(work, ['--no-auto', '--recreate'], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(code, 1, err)
+  assert.match(err, /guards: pending/)
+  assert.deepEqual(calls, ['closed'], 'POST /pulls не выполняется')
+})
+
+test('guards: обход без причины в теле PR — отказ', async (t) => {
+  const { work } = setup(t)
+  token(work)
+  setGuards(work, 'pending')
+  const calls = []
+  const api = await withApi(t, calls)
+  const { code, err } = await runAsync(work, ['--no-auto', '--recreate', '--allow-no-guards=проверка парсера'], {
+    GH_PR_SLUG: 'test/stratum', GITHUB_API_URL: api,
+  })
+  assert.equal(code, 1, err)
+  assert.match(err, /не найдена в теле PR/)
+  assert.deepEqual(calls, ['closed'], 'PR не создаётся')
 })

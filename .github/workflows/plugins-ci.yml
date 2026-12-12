@@ -114,3 +114,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_HEAD_REF: ${{ github.head_ref }}
         run: node scripts/check-branch.mjs --quiet --network
+
+  guards:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Гейт стражей (поле guards: в карточке сессии)
+        run: node scripts/gh-guards-check.mjs --branch "$GITHUB_HEAD_REF"
