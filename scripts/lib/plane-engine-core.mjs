@@ -151,7 +151,9 @@ export function planActions({
       if (taskId && !known && !session.archivedOnly) notes.push(`${session.id}: задачи ${taskId} нет в Plane — пропуск`);
       continue;
     }
-    if (extra.length) notes.push(`${session.id}: в сессии ${extra.length + 1} номера (${[taskId, ...extra].join(', ')}) — в имени должен быть один (§3.7)`);
+    // Второй номер из цели — норма (задача упомянута); в имени должен быть один.
+    const titleIds = session.archivedOnly ? [] : [...new Set(parseIdentifiers(session.title).map((id) => resolveAlias(id, aliases)))];
+    if (titleIds.length > 1) notes.push(`${session.id}: в имени ${titleIds.length} номера (${titleIds.join(', ')}) — должен быть один (§3.7)`);
 
     const entry = next[session.id] || { taskId };
     entry.taskId = taskId;
