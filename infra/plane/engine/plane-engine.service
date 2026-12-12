@@ -1,0 +1,10 @@
+[Unit]
+Description=Plane engine: session statuses, archive window, labels, tasks
+Documentation=https://github.com/vdovets/Stratum/blob/main/docs/plane-engine.md
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/plane-engine-run
+Nice=10
+TimeoutStartSec=240
