@@ -14,6 +14,10 @@
  * путей (`.github/`, `infra/`, `AGENTS.md`, `scripts/deploy-*`, `secrets/`) — их
  * всегда мержит владелец. Явные `--auto` / `--no-auto` переопределяют.
  *
+ * Стражи: если для ветки есть карточка сессии, в ней должно быть поле
+ * `guards: логик N, навигатор M, методист K`; `pending` и отсутствие поля —
+ * отказ. Обход — флаг `--allow-no-guards` с причиной в теле PR.
+ *
  * Использование:
  *   node scripts/gh-pr.mjs                 # авто-мерж, если нет опасных путей
  *   node scripts/gh-pr.mjs --auto          # авто-мерж даже для опасных путей
@@ -32,6 +36,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
+import { checkGuards, readCards } from './lib/gh-guards.mjs'
 
 const argv = process.argv.slice(2)
 const has = (flag) => argv.includes(flag)
@@ -57,6 +62,7 @@ const USAGE = [
   '  --update [--wait]     PR отстал: rebase на origin/main, push --force-with-lease',
   '  --timeout 900         лимит ожидания проверок в --wait, секунды',
   '  --recreate            пересоздать PR (на ветке был закрытый PR)',
+  '  --allow-no-guards     открыть PR без стражей в карточке (осознанно, с причиной)',
   '  --help, -h            эта подсказка',
 ].join('\n')
 const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base'])
@@ -174,6 +180,24 @@ async function guardClosedPr() {
     'node scripts/gh-pr.mjs --update')
   console.error('если PR пересоздаётся осознанно (не та база, потерянный тред) — ' +
     'с --recreate и ссылкой на старый PR в теле')
+  return false
+}
+
+/** Стражи до публикации: pending или нет поля в карточке — PR не открываем. */
+async function guardSessionGuards() {
+  const check = checkGuards({ branch, files: readCards(process.cwd()) })
+  if (check.ok) {
+    console.log('стражи: ' + check.reason)
+    return true
+  }
+  if (has('--allow-no-guards')) {
+    console.log('внимание: гейт стражей обойдён — ' + check.reason)
+    console.log('причина обхода должна быть в теле PR')
+    return true
+  }
+  console.error('ошибка: PR рано — ' + check.reason)
+  console.error('порядок: стражи → в карточке «guards: логик N, навигатор M, методист K» → PR (protocol §7)')
+  console.error('осознанный обход — с --allow-no-guards и причиной в теле')
   return false
 }
 
@@ -342,6 +366,7 @@ async function updateFlow() {
 async function createFlow() {
   if (!ownerRepo) fail('не разобрал origin: ' + remote)
   if (!(await guardClosedPr())) process.exit(1)
+  if (!(await guardSessionGuards())) process.exit(1)
   if (!token) {
     console.log('токена нет: ' + tokenFile)
     console.log('ссылка для PR: https://github.com/' + owner + '/' + repo +

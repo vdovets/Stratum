@@ -52,6 +52,8 @@ jobs:
         run: node --test scripts/install-stratum-token-rotation.test.mjs
       - name: Тесты проверки имён плагинов (скоупы, заглушки, вердикты, таблица)
         run: node --test scripts/plugin-verify.test.mjs
+      - name: Тесты гейта стражей (pending, нет поля, токен ветки, без карточки)
+        run: node --test scripts/gh-guards.test.mjs
 
   links:
     runs-on: ubuntu-latest
