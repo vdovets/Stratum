@@ -96,6 +96,10 @@ function main() {
     execFileSync('node', ['scripts/sessions-index.mjs'], { cwd: ROOT, stdio: 'inherit' })
   }
   console.log(`${dryRun ? 'будет закрыта' : 'закрыта'}: ${card.path} (${info.sha})`)
+  // Правило портала: закрытие сессии — последний момент, когда видно, обновилась ли книга.
+  try {
+    execFileSync('node', ['scripts/portal-sync.mjs', '--hint'], { cwd: ROOT, stdio: 'inherit' })
+  } catch { /* подсказка не критична */ }
   return 0
 }
 
