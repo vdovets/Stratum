@@ -115,18 +115,24 @@ iOS не даёт фоновых процессов (приложение зас
 ### 5.1. Локальная модель на телефоне (12.12)
 
 Вопрос владельца — можно ли поставить модель на iPhone 15 Pro Max и «не отдавать
-наружу». Проверено по документации приложений и замерам.
+наружу». Проверено по документации приложений; цифры скорости — внешний замер,
+ссылки ниже.
 
 - **Можно.** A17 Pro, 8 ГБ ОЗУ, приложению достаётся 4–5 ГБ; 3B–4B в Q4 (2–2,6 ГБ)
-  комфортно, 7B — впритык. **PocketPal AI** (MIT, есть в RU App Store, бесплатно)
+  комфортно, 7B — впритык. **PocketPal AI** (MIT, есть в [RU App Store](https://apps.apple.com/ru/app/pocketpal-ai/id6502579498),
+  бесплатно)
   грузит любой GGUF с Hugging Face: Qwen2.5 3B 4bit — 23,5 ток/с, первый токен
-  216 мс (замер на 15 Pro Max, MLX; в PocketPal через llama.cpp чуть ниже).
+  216 мс — [замер PulzeMark](https://pulzemark.com/run/K7JR-X457-NBN2) на 15 Pro Max
+  (MLX; в PocketPal через llama.cpp чуть ниже). Сайт — [pocketpal.dev](https://pocketpal.dev/).
 - **Мини-сервером телефон не станет.** iOS усыпит приложение при блокировке экрана;
   входящих соединений нет (только Tailscale или обратный SSH); 3B не тянет
   агентские сценарии — инструменты, длинный контекст, сессии на сотни сообщений.
-- **Local LLM Server Pro (349 ₽)** — не модель, а HTTP-мост к Apple Intelligence:
+- **Local LLM Server Pro (349 ₽)** — не модель, а HTTP-мост к Apple Intelligence
+  ([маркетинг](https://kevintang.xyz/apps/Local-LLM-Server-Pro/marketing.html),
+  [App Store](https://apps.apple.com/ru/app/id6758336829)):
   `/v1/chat/completions`, embeddings, Ollama-подмножество. Условия: iOS 26+ и
-  включённый Apple Intelligence с поддерживаемым языком и регионом (русского нет);
+  включённый Apple Intelligence с поддерживаемым языком и регионом (русского нет;
+  [языки Apple Intelligence](https://support.apple.com/en-us/121115));
   сервер живёт, только пока приложение на экране. По логам push от 06.12 телефон
   на iOS 18.7 — нужен апдейт системы.
 - **Вывод:** личный офлайн-ассистент — да, один вечер и ноль риска для контура;
