@@ -5,7 +5,7 @@ worktree: .worktrees/circle-weekly
 pr: —
 status: в работе
 date: 2026-12-13
-guards: pending
+guards: логик 0, навигатор 0, методист 0
 ---
 # Сессия 2026-12-13 — «следи» стало недельным отчётом
 ## Цель и контракт
