@@ -208,7 +208,16 @@ function warnGroupOnce(chatId, text) {
   send(primaryChatId(), 0, text, false).catch(() => {});
 }
 
-async function autoSyncOnce({ announce = false } = {}) {
+let autoSyncInFlight = null;
+
+/** Один прогон за раз: таймер и вопрос агента не создают тему дважды. */
+async function autoSyncOnce(options = {}) {
+  if (autoSyncInFlight) return autoSyncInFlight;
+  autoSyncInFlight = runAutoSync(options).finally(() => { autoSyncInFlight = null; });
+  return autoSyncInFlight;
+}
+
+async function runAutoSync({ announce = false } = {}) {
   const areas = autoAreas();
   if (!areas.length || !primaryChatId()) return 0;
   let rows = [];

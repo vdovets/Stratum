@@ -263,7 +263,18 @@ async function handleQuestionRequest(req, res) {
     return reply(res, 400, { error: error.message || 'bad json' });
   }
   const questions = payload && Array.isArray(payload.questions) ? payload.questions : [];
-  const binding = questions.length ? bindingBySession(payload.sessionId) : null;
+  let binding = questions.length ? bindingBySession(payload.sessionId) : null;
+  if (!binding && questions.length) {
+    // Сессия могла стартовать только что: авто-привязка идёт раз в 2 минуты, и вопрос
+    // успевает прийти раньше темы. Создаём её сейчас, а не отвечаем «unavailable».
+    try {
+      const { autoSyncOnce } = require('./sessions');
+      await autoSyncOnce();
+    } catch (error) {
+      console.error('question-binding:', error.message);
+    }
+    binding = bindingBySession(payload.sessionId);
+  }
   if (!binding) {
     console.log('question-request: тема не привязана', String(payload && payload.sessionId).slice(0, 16));
     return reply(res, 200, { unavailable: true });

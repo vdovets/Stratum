@@ -81,6 +81,32 @@ function questionIdFrom(body) {
   return row.callback_data.split(':')[1];
 }
 
+test('вопрос до привязки: мост сам создаёт тему и карточка не теряется', async () => {
+  calls.length = 0;
+  const sessions = require('../src/features/sessions');
+  const original = sessions.autoSyncOnce;
+  sessions.autoSyncOnce = async () => { bind(42, 11, 'session-early'); return 1; };
+  try {
+    const res = fakeResponse();
+    const pending = questions.handleQuestionRequest(fakeRequest({
+      sessionId: 'session-early',
+      questions: [{ id: 'q1', question: 'Тема ещё не создана?', options: [{ label: 'да' }, { label: 'нет' }] }],
+    }), res);
+    await tick();
+    const card = sent()[0];
+    assert.match(card.text, /Тема ещё не создана\?/);
+    const id = questionIdFrom(card);
+    await questions.handleQuestionCallback({
+      id: 'cb-early', data: `q:${id}:0:1`, message: { chat: { id: 42 }, message_thread_id: 11 },
+    });
+    const answer = await pending;
+    assert.equal(res.state.status, 200);
+    assert.deepEqual(JSON.parse(res.state.body).answers, [{ id: 'q1', selected: ['нет'] }]);
+  } finally {
+    sessions.autoSyncOnce = original;
+  }
+});
+
 test('один вопрос: кнопка варианта возвращает ответ в DSH', async () => {
   calls.length = 0;
   bind(42, 7, 'session-one');
