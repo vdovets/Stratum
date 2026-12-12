@@ -153,7 +153,12 @@ export function collectRecon() {
 export function collectPullRequests() {
   if (!token()) return { days: [], medianHours: null, error: 'нет токена' }
   try {
-    const pulls = api('/repos/vdovets/Stratum/pulls?state=all&per_page=100&sort=created&direction=desc')
+    const pulls = []
+    for (let page = 1; page <= 5; page += 1) {
+      const batch = api('/repos/vdovets/Stratum/pulls?state=all&per_page=100&sort=created&direction=desc&page=' + page)
+      pulls.push(...batch)
+      if (batch.length < 100) break
+    }
     const days = new Map()
     const mergeHours = []
     for (const pr of pulls) {
@@ -183,7 +188,12 @@ export function collectPullRequests() {
 export function collectCi() {
   if (!token()) return { workflows: [], error: 'нет токена' }
   try {
-    const runs = api('/repos/vdovets/Stratum/actions/runs?per_page=100').workflow_runs || []
+    const runs = []
+    for (let page = 1; page <= 5; page += 1) {
+      const batch = api('/repos/vdovets/Stratum/actions/runs?per_page=100&page=' + page).workflow_runs || []
+      runs.push(...batch)
+      if (batch.length < 100) break
+    }
     const byWorkflow = new Map()
     for (const run of runs) {
       if (!run.conclusion) continue
