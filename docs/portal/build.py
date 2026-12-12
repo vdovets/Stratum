@@ -1653,8 +1653,9 @@ def main():
         raise SystemExit('нет страниц из PAGES: ' + ', '.join(missing))
     # Обратная проверка: собранная страница без строки в PAGES не попадёт ни в меню,
     # ни в карту портала. Это дефект сборки, а не косметика.
+    generated = set(catalog_page.page_names())
     stray = sorted(set(f for f in os.listdir(OUT) if f.endswith('.html'))
-                   - {p[0] for p in PAGES} - {VERSIONS_PAGE})
+                   - {p[0] for p in PAGES} - {VERSIONS_PAGE} - generated)
     if stray:
         raise SystemExit('страницы собраны, но их нет в PAGES: ' + ', '.join(stray))
     apply_semantic_tables()

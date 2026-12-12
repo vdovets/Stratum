@@ -6,7 +6,7 @@
  * @invariants Только читает docs/portal/catalog.json и файловую систему.
  * @exports validate, KIND_SET
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -15,7 +15,7 @@ const SOURCE = 'docs/portal/catalog.json'
 export const KIND_SET = new Set(['plugin', 'skill', 'prompt'])
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
-export function validate(entries, { fileExists = existsSync, root = ROOT } = {}) {
+export function validate(entries, { fileExists = existsSync, root = ROOT, skills = null, prompts = null } = {}) {
   const errors = []
   if (!Array.isArray(entries)) return ['каталог: entries должен быть массивом']
   const seen = new Set()
@@ -33,6 +33,9 @@ export function validate(entries, { fileExists = existsSync, root = ROOT } = {})
     seen.add(key)
     if (entry.doc && !fileExists(join(root, entry.doc))) errors.push(`${name}: источника ${entry.doc} нет`)
   }
+  const present = new Set(entries.filter((e) => e && typeof e === 'object').map((e) => `${e.kind}/${e.slug}`))
+  if (skills) for (const slug of skills) if (!present.has('skill/' + slug)) errors.push(`не хватает скилла ${slug}`)
+  if (prompts) for (const slug of prompts) if (!present.has('prompt/' + slug)) errors.push(`не хватает промпта ${slug}`)
   return errors
 }
 
@@ -40,7 +43,9 @@ function main() {
   const quiet = process.argv.includes('--quiet')
   const data = JSON.parse(readFileSync(join(ROOT, SOURCE), 'utf8'))
   const entries = data.entries
-  const errors = validate(entries)
+  const skills = readdirSync(join(ROOT, '.agents', 'skills')).filter((name) => existsSync(join(ROOT, '.agents', 'skills', name, 'SKILL.md')))
+  const prompts = readdirSync(join(ROOT, 'docs', 'prompts')).filter((name) => name.endsWith('.md')).map((name) => name.replace(/\.md$/, ''))
+  const errors = validate(entries, { skills, prompts })
   if (errors.length) {
     for (const error of errors) console.error('ошибка: ' + error)
     console.error(`записей: ${entries.length}; ошибок: ${errors.length}`)

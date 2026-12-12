@@ -62,6 +62,11 @@ def _entry(entry):
     return ''.join(body)
 
 
+def page_names():
+    """Имена страниц записей: они не в меню, но обязаны быть в сборке."""
+    return [entry['kind'] + '-' + entry['slug'] + '.html' for entry in load()]
+
+
 def pages(shell):
     """Список (имя файла, html): индекс каталога и страница на каждую запись."""
     entries = load()

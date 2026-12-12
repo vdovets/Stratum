@@ -30,3 +30,10 @@ test('validate: дубль вида и slug ловится', () => {
 test('validate: entries не массив — ошибка', () => {
   assert.deepEqual(validate(null), ['каталог: entries должен быть массивом'])
 })
+
+test('validate: полнота сверяется со скиллами и промптами', () => {
+  const errors = validate([ok()], { fileExists: () => true, skills: ['spiral'], prompts: ['portal-ui-sweep'] })
+  assert.equal(errors.length, 2)
+  assert.ok(errors.some((e) => /не хватает скилла spiral/.test(e)))
+  assert.ok(errors.some((e) => /не хватает промпта portal-ui-sweep/.test(e)))
+})

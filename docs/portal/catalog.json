@@ -1,25 +1,275 @@
 {
   "entries": [
-    {"kind": "plugin", "slug": "dsh-genui", "title": "dsh-genui — карточки в чате", "version": "0.3.5", "since": "2026-12-12", "summary": "Графики, формы и калькуляторы прямо в ответе; нажатия возвращаются в диалог.", "doc": "docs/dsh-plugins.md"},
-    {"kind": "plugin", "slug": "dsh-manage-session", "title": "dsh-manage-session — консоль сессий", "version": "2.1.4", "since": "2026-12-12", "summary": "Архив, корзина с восстановлением и поиск по 166+ сессиям.", "doc": "docs/dsh-plugins.md"},
-    {"kind": "plugin", "slug": "dsh-trust-check", "title": "dsh-trust-check — раскрытие возможностей", "since": "2026-12-06", "summary": "Показывает, что плагин умеет, до установки.", "doc": "docs/dsh-plugins.md"},
-    {"kind": "plugin", "slug": "dsh-diff-approval", "title": "dsh-diff-approval — ревью правок", "since": "2026-12-06", "summary": "Просмотр правок агента до принятия.", "doc": "docs/dsh-plugins.md"},
-    {"kind": "plugin", "slug": "dsh-fast", "title": "dsh-fast — отчёт о расходе", "since": "2026-12-08", "summary": "Контекст, кэш, компакции — одной командой.", "doc": "docs/dsh-plugins.md"},
-    {"kind": "plugin", "slug": "dsh-deeplink", "title": "dsh-deeplink — ссылки на сессию", "since": "2026-12-03", "summary": "Постоянная ссылка вида ?session=<id>.", "doc": "docs/dsh-plugins.md"},
-    {"kind": "plugin", "slug": "stratum-control", "title": "@stratum/control — подтверждения и бюджет", "since": "2026-12-05", "summary": "Страж опасных команд и расходов; пишет аудит.", "doc": "docs/control-and-safety.md"},
-    {"kind": "plugin", "slug": "stratum-tags", "title": "@stratum/tags — теги тем", "since": "2026-12-08", "summary": "Теги тем в Telegram и портал тегов.", "doc": "docs/tags.md"},
-    {"kind": "plugin", "slug": "stratum-push", "title": "@stratum/push — уведомления", "since": "2026-12-06", "summary": "Web Push в PWA и браузер.", "doc": "docs/dsh-plugins.md"},
-    {"kind": "plugin", "slug": "stratum-reconnect", "title": "@stratum/reconnect — связь веба/PWA", "since": "2026-12-09", "summary": "Переподключение после рестарта dsh без перезагрузки.", "doc": "docs/reconnect.md"},
-    {"kind": "skill", "slug": "spiral", "title": "Скилл spiral — стражи сессии", "summary": "Три стража в конце сессии, карточки инцидентов, урок.", "doc": ".agents/skills/spiral/SKILL.md"},
-    {"kind": "skill", "slug": "goal-plan", "title": "Скилл goal-plan — цель и план", "summary": "Рамка сессии: цель, план, строка «простыми словами».", "doc": ".agents/skills/goal-plan/SKILL.md"},
-    {"kind": "skill", "slug": "code-review", "title": "Скилл code-review — ревью ветки", "summary": "Два субагента по диффу: правила проекта и задача.", "doc": ".agents/skills/code-review/SKILL.md"},
-    {"kind": "skill", "slug": "plugin-audit", "title": "Скилл plugin-audit — проверка плагина", "summary": "Статический скан, чтение исходников, вердикт и строка в аудите.", "doc": ".agents/skills/plugin-audit/SKILL.md"},
-    {"kind": "skill", "slug": "preflight", "title": "Скилл preflight — состояние перед работой", "summary": "Ветка, деревья, прод — одним прогоном.", "doc": ".agents/skills/preflight/SKILL.md"},
-    {"kind": "skill", "slug": "ui-review", "title": "Скилл ui-review — аудит интерфейса", "summary": "Чек-лист доступности, фокуса, состояний, мобильных.", "doc": ".agents/skills/ui-review/SKILL.md"},
-    {"kind": "skill", "slug": "deploy-check", "title": "Скилл deploy-check — чек-лист деплоя", "summary": "Бэкап, стенд, «да» владельца, журнал, проверка после.", "doc": ".agents/skills/deploy-check/SKILL.md"},
-    {"kind": "prompt", "slug": "portal-ui-sweep", "title": "Промпт: срез интерфейса портала", "summary": "Сплошной аудит страниц: порог, пакеты, формат находок.", "doc": "docs/prompts/portal-ui-sweep.md"},
-    {"kind": "prompt", "slug": "plane-integration", "title": "Промпт: интеграция Plane", "summary": "Задание на связку Plane ↔ DSH.", "doc": "docs/prompts/plane-integration.md"},
-    {"kind": "prompt", "slug": "parallel-sessions-hardening", "title": "Промпт: параллельные сессии", "summary": "Правила и проверки для двух сессий одновременно.", "doc": "docs/prompts/parallel-sessions-hardening.md"},
-    {"kind": "prompt", "slug": "branch-version-guard", "title": "Промпт: версии и T-ID", "summary": "Проверка версии и номеров перед PR.", "doc": "docs/prompts/branch-version-guard.md"}
+    {
+      "kind": "plugin",
+      "slug": "dsh-genui",
+      "title": "dsh-genui — карточки в чате",
+      "version": "0.3.5",
+      "since": "2026-12-12",
+      "summary": "Графики, формы и калькуляторы прямо в ответе; нажатия возвращаются в диалог.",
+      "doc": "docs/dsh-plugins.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "dsh-manage-session",
+      "title": "dsh-manage-session — консоль сессий",
+      "version": "2.1.4",
+      "since": "2026-12-12",
+      "summary": "Архив, корзина с восстановлением и поиск по 166+ сессиям.",
+      "doc": "docs/dsh-plugins.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "dsh-trust-check",
+      "title": "dsh-trust-check — раскрытие возможностей",
+      "since": "2026-12-06",
+      "summary": "Показывает, что плагин умеет, до установки.",
+      "doc": "docs/dsh-plugins.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "dsh-diff-approval",
+      "title": "dsh-diff-approval — ревью правок",
+      "since": "2026-12-06",
+      "summary": "Просмотр правок агента до принятия.",
+      "doc": "docs/dsh-plugins.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "dsh-fast",
+      "title": "dsh-fast — отчёт о расходе",
+      "since": "2026-12-08",
+      "summary": "Контекст, кэш, компакции — одной командой.",
+      "doc": "docs/dsh-plugins.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "dsh-deeplink",
+      "title": "dsh-deeplink — ссылки на сессию",
+      "since": "2026-12-03",
+      "summary": "Постоянная ссылка вида ?session=<id>.",
+      "doc": "docs/dsh-plugins.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "stratum-control",
+      "title": "@stratum/control — подтверждения и бюджет",
+      "since": "2026-12-05",
+      "summary": "Страж опасных команд и расходов; пишет аудит.",
+      "doc": "docs/control-and-safety.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "stratum-tags",
+      "title": "@stratum/tags — теги тем",
+      "since": "2026-12-08",
+      "summary": "Теги тем в Telegram и портал тегов.",
+      "doc": "docs/tags.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "stratum-push",
+      "title": "@stratum/push — уведомления",
+      "since": "2026-12-06",
+      "summary": "Web Push в PWA и браузер.",
+      "doc": "docs/dsh-plugins.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "stratum-reconnect",
+      "title": "@stratum/reconnect — связь веба/PWA",
+      "since": "2026-12-09",
+      "summary": "Переподключение после рестарта dsh без перезагрузки.",
+      "doc": "docs/reconnect.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "spiral",
+      "title": "Скилл spiral — стражи сессии",
+      "summary": "Три стража в конце сессии, карточки инцидентов, урок.",
+      "doc": ".agents/skills/spiral/SKILL.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "goal-plan",
+      "title": "Скилл goal-plan — цель и план",
+      "summary": "Рамка сессии: цель, план, строка «простыми словами».",
+      "doc": ".agents/skills/goal-plan/SKILL.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "code-review",
+      "title": "Скилл code-review — ревью ветки",
+      "summary": "Два субагента по диффу: правила проекта и задача.",
+      "doc": ".agents/skills/code-review/SKILL.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "plugin-audit",
+      "title": "Скилл plugin-audit — проверка плагина",
+      "summary": "Статический скан, чтение исходников, вердикт и строка в аудите.",
+      "doc": ".agents/skills/plugin-audit/SKILL.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "preflight",
+      "title": "Скилл preflight — состояние перед работой",
+      "summary": "Ветка, деревья, прод — одним прогоном.",
+      "doc": ".agents/skills/preflight/SKILL.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "ui-review",
+      "title": "Скилл ui-review — аудит интерфейса",
+      "summary": "Чек-лист доступности, фокуса, состояний, мобильных.",
+      "doc": ".agents/skills/ui-review/SKILL.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "deploy-check",
+      "title": "Скилл deploy-check — чек-лист деплоя",
+      "summary": "Бэкап, стенд, «да» владельца, журнал, проверка после.",
+      "doc": ".agents/skills/deploy-check/SKILL.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "portal-ui-sweep",
+      "title": "Промпт: срез интерфейса портала",
+      "summary": "Сплошной аудит страниц: порог, пакеты, формат находок.",
+      "doc": "docs/prompts/portal-ui-sweep.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "plane-integration",
+      "title": "Промпт: интеграция Plane",
+      "summary": "Задание на связку Plane ↔ DSH.",
+      "doc": "docs/prompts/plane-integration.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "parallel-sessions-hardening",
+      "title": "Промпт: параллельные сессии",
+      "summary": "Правила и проверки для двух сессий одновременно.",
+      "doc": "docs/prompts/parallel-sessions-hardening.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "branch-version-guard",
+      "title": "Промпт: версии и T-ID",
+      "summary": "Проверка версии и номеров перед PR.",
+      "doc": "docs/prompts/branch-version-guard.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "recon",
+      "title": "Скилл recon",
+      "summary": "Кросс-тест контура: реестр, матрица, недельный прогон.",
+      "doc": ".agents/skills/recon/SKILL.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "second-opinion",
+      "title": "Скилл second-opinion",
+      "summary": "Второе мнение через Perplexity: sanitized-контекст и разбор ответа.",
+      "doc": ".agents/skills/second-opinion/SKILL.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "tags",
+      "title": "Скилл tags",
+      "summary": "Теги тем через CLI tgbridge: поставить, снять, найти; аудит.",
+      "doc": ".agents/skills/tags/SKILL.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "bot-split-2",
+      "title": "Промпт: bot-split-2",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/bot-split-2.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "bot-workspaces-1",
+      "title": "Промпт: bot-workspaces-1",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/bot-workspaces-1.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "index",
+      "title": "Промпт: index",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/index.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "journal-mysli-1",
+      "title": "Промпт: journal-mysli-1",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/journal-mysli-1.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "planedhs-next-1",
+      "title": "Промпт: planedhs-next-1",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/planedhs-next-1.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "planedhs-next-2",
+      "title": "Промпт: planedhs-next-2",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/planedhs-next-2.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "spiral-stratum-2",
+      "title": "Промпт: spiral-stratum-2",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/spiral-stratum-2.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "tgbridge-1-topics-dashboard",
+      "title": "Промпт: tgbridge-1-topics-dashboard",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/tgbridge-1-topics-dashboard.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "tgbridge-2-tags-core",
+      "title": "Промпт: tgbridge-2-tags-core",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/tgbridge-2-tags-core.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "tgbridge-3-tags-window",
+      "title": "Промпт: tgbridge-3-tags-window",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/tgbridge-3-tags-window.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "tgbridge-4-groups-communities",
+      "title": "Промпт: tgbridge-4-groups-communities",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/tgbridge-4-groups-communities.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "tgbridge-5-telegram-tools",
+      "title": "Промпт: tgbridge-5-telegram-tools",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/tgbridge-5-telegram-tools.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "tgbridge-topics-tags-plan",
+      "title": "Промпт: tgbridge-topics-tags-plan",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/tgbridge-topics-tags-plan.md"
+    }
   ]
 }
