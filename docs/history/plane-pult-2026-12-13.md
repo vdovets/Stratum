@@ -89,3 +89,15 @@ sudo grep "exit=" /var/log/plane-engine.log | tail -3
 node scripts/plane-task.mjs list --project SES | head -6
 node scripts/plane-labels.mjs --dry-run         # «есть 10, создать 0»
 ```
+
+## Догон 00:20–00:35 МСК (после «делаем»)
+
+| Что | Факт |
+|---|---|
+| Псевдоним `plane-hook.local` | перенесён в `infra/plane/hook/docker-compose.yml` (`networks.plane_default.aliases`), стек 18 перевыложен; `docker inspect plane-hook` → `["plane-hook","plane-hook","plane-hook","plane-hook.local"]`, DNS из `plane-api-1` → `172.20.2.6:8080` |
+| Ключ API Plane | новый PAT (`rotated-2026-12-13`) в базе Plane, `/opt/stacks/dsh/secrets/plane.env` обновлён (бэкап `plane.env.bak-20261213-002044`), старый `Stratum_mcp_plane` отозван; старый ключ → 403, новый → 200; `plane-task` и `plane-engine --dry-run` работают |
+| Дедупликация закрытий | движок больше не закрывает одну задачу дважды за прогон (`closingTasks`), 46 тестов зелёные |
+
+**Что осталось человеку.** Рестарт `dsh`: MCP-процесс держит старый ключ в памяти и до
+рестарта отвечает 403 (проверено вызовом MCP после отзыва). Файл секрета уже новый —
+после рестарта MCP подхватит его сам.
