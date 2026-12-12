@@ -3,7 +3,7 @@ topic: Бот как мини-компьютер — разбор исследо
 branch: docs/bot-minicomputer-1 → docs/bot-minicomputer-2
 worktree: .worktrees/bot-minicomputer-1 (убрано), .worktrees/bot-minicomputer-3 (убирается после мержа)
 pr: "#432 влит, #433 — карточка и правки после стражей"
-status: влито, стражи пройдены
+status: PR #433 открыт, стражи пройдены
 date: 2026-12-12
 ---
 # Сессия 2026-12-12 — разбор исследования «бот как мини-компьютер»
