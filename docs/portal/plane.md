@@ -23,8 +23,10 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 - **Владелец** — админ инстанса (god-mode) и админ обоих пространств.
 - **Агент** — учётная запись `agent@stratum.is` («DSH Агент»), **Admin в `workspace`
   и `Crypto project`** (приглашения приняты 11.12, рецепт — «Приглашения» ниже).
-  Вход — свой пароль из `secrets/plane-agent.env`, не токен. **12.12 пароль не
-  принимается** (`AUTHENTICATION_FAILED_SIGN_IN`) — вход нужно пересбросить.
+  Вход — свой пароль из `secrets/plane-agent.env`, не токен. **12.12 вход восстановлен:**
+  пароль пересброшен по рецепту ниже и проверен (`/api/users/me/` → `agent@stratum.is`);
+  агент дополнительно добавлен **Admin в проекты** `WORKS`, `SES`, `CRYPT` — без
+  проектного членства интерфейс отвечает `409 You are not a member of this project`.
 - **Служебный бот «Plane»** — создаётся вместе с пространством, наружу ничего
   не делает; его роль не трогаем.
 - **Пиктограммы.** Аватар агента — наш знак с ракетой
@@ -45,9 +47,10 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 
 | Функция | Состояние 11.12 | Где смотреть |
 |---|---|---|
-| Циклы (Cycles) | включены | `Project settings → Features → Cycles`, меню проекта |
-| Модули (Modules) | включены | `Project settings → Features → Modules` |
-| Views, Pages, Intake | включены по умолчанию | там же |
+| Проекты | Циклы | Модули | Pages | Где смотреть |
+|---|---|---|---|---|
+| `WORKS`, `CRYPT` | включены | включены | включены | `Project settings → Features`, меню проекта |
+| `SES` | выключены | выключены | включены | там же (проект-список сессий) |
 
 Обложки и пиктограммы: у проектов в новых пространствах стоят наш эмодзи 🪐
 и обложка `stratum.is/icons/og-image.png`; логотип пространства (кружок
@@ -101,18 +104,42 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 **Проверено 11.12:** `members` обоих пространств содержат `agent@stratum.is`,
 `role=20` (Admin), `is_active=true`; `invitations` — 0.
 
-## Pages: где живут страницы проекта
+## Pages: страницы проекта и «Законы»
 
-`Pages` — функция проекта, а не пространства. В обоих новых проектах она включена
-(`page_view: true`); самих страниц пока нет, поэтому и списка не видно.
+`Pages` — функция проекта, а не пространства: «папка» — проект, «лист» — страница
+внутри него. Включена во всех трёх проектах (`page_view: true`, проверено 12.12).
 
-| Где | Что делать |
-|---|---|
-| Проект → левое меню «Pages» | список страниц проекта; пусто, пока нет ни одной |
-| `Project settings → Features → Pages` | включить/выключить функцию (сейчас включена) |
-| Кнопка «Add page» в разделе Pages | создать страницу проекта |
+| Пространство | Проект | Что в разделе на 12.12 | Ссылка |
+|---|---|---|---|
+| `workspace` | `WORKS` | [«Законы»](https://plane.offlinenet.io/workspace/projects/ac7e4132-cd94-4e8d-b18c-86674a738306/pages/e0182fa4-9656-42a0-abf9-601153e49f75) (12.12) + «Project Design Spec» (10.12, авто) | [Pages](https://plane.offlinenet.io/workspace/projects/ac7e4132-cd94-4e8d-b18c-86674a738306/pages/) |
+| `workspace` | `SES` | [«Законы»](https://plane.offlinenet.io/workspace/projects/31f67cdb-b140-4217-87e4-de29fa3bee28/pages/dc0aee49-1fc4-4200-8c8d-f519399258e9) (12.12) | [Pages](https://plane.offlinenet.io/workspace/projects/31f67cdb-b140-4217-87e4-de29fa3bee28/pages/) |
+| `crypto-project` | `CRYPT` | [«Законы»](https://plane.offlinenet.io/crypto-project/projects/c2a17b49-a3c1-4a07-9a77-321f722c3451/pages/dbadd5c6-40bb-4175-ae7d-51ffbff615df) (12.12) + «Project Design Spec» (10.12, авто) | [Pages](https://plane.offlinenet.io/crypto-project/projects/c2a17b49-a3c1-4a07-9a77-321f722c3451/pages/) |
 
-Страниц у пространства нет: «папка» — это проект, «лист» — страница внутри него.
+Правило: **git — источник правды, Plane — зеркало** (`docs/spiral-stratum.md` §5).
+На странице «Законы» — заголовки, дата, хеш коммита и ссылка «менять в git»;
+полного текста нет. Текст собирает `scripts/plane-laws.mjs`, порядок обновления и
+границы — [Законы в Plane](../plane-laws.md).
+
+### Как создаётся страница
+
+В этой сборке Plane страницы есть только в интерфейсе:
+
+| Запрос | Ответ | Что значит |
+|---|---|---|
+| `GET /api/v1/workspaces/<slug>/projects/<id>/pages/` | **404** | в API v1 страниц нет — во всех трёх проектах |
+| `GET /api/v1/workspaces/<slug>/pages/` | **404** | страниц уровня пространства нет |
+| MCP `page list` | **403** | MCP смотрит на удалённое `stratum` |
+| `GET`/`POST /api/workspaces/<slug>/projects/<id>/pages/` | **401** | маршрут интерфейса есть, нужна сессия браузера |
+| то же с `X-API-Key` (PAT) | **401** | токен там не принимается |
+
+Маршруты сборки (из `assets/` самого Plane): `/[workspaceSlug]/projects/[projectId]/pages/`
+— список, `.../pages/[pageId]/` — сама страница. API-404 не обходим ни базой,
+ни `manage.py shell`.
+
+**Страницы «Законы» заведены 12.12 по этому же маршруту**, только запрос шёл из
+сессии агента: `POST /api/workspaces/<slug>/projects/<id>/pages/` с `{name, access: 0}`,
+затем `PATCH …/pages/<id>/` с `{description_html}` — те же два вызова, что у кнопки
+«+ Add page» и редактора.
 
 Принять приглашение может только тот, кому оно адресовано: вход в Plane
 под `agent@stratum.is` и «Принять». В обход базы не идём — `docs/planedhs.md` §10.
@@ -163,7 +190,8 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
 | Участники | `GET /api/v1/workspaces/{slug}/members/` |
 | Приглашения | `GET /api/users/me/workspaces/invitations/` до приёма; после приёма строки удаляются — проверять по `GET /api/workspaces/{slug}/members/` (`agent@stratum.is`, role=20) |
 | Функции проекта | `GET /api/v1/workspaces/{slug}/projects/{id}/` — `cycle_view`, `module_view` |
-| Задачи | `node scripts/plane-task.mjs list --project SO` |
+| Задачи | `PLANE_WORKSPACE_SLUG=workspace node scripts/plane-task.mjs list --project SES` |
+| Pages | только интерфейс; API v1 — 404 (раздел «Pages» выше) |
 | Расхождения Plane ↔ DSH | `node scripts/plane-reconcile.mjs --dry-run` |
 
 ## Откат и границы
