@@ -175,3 +175,20 @@ jobs:
         run: |
           git fetch --no-tags origin "${{ github.base_ref }}"
           node scripts/portal-sync.mjs --check --base "origin/${{ github.base_ref }}"
+
+  portal-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Сборка портала — страница бота целиком
+        # Сборка идёт python3 на раннере: правка build.py проверяется до выкладки,
+        # а не только SSH-циклом на сервере (урок Методиста 12.12).
+        run: |
+          PORTAL_OUT=/tmp/portal python3 docs/portal/build.py
+          test -f /tmp/portal/bot.html
+          grep -q 'Все команды' /tmp/portal/bot.html
+          grep -q 'Что умеет' /tmp/portal/bot.html
+          grep -q '<svg' /tmp/portal/bot.html

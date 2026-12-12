@@ -78,7 +78,7 @@
 | `/one-engine.html` | «движок»: три стороны, имена тем, архив с окном 5 минут, шина событий (из `docs/planedhs.md` §3, §9, §10) |
 | `/one-road.html` | «дорога»: фазы 0–6 и вопросы владельцу (из `docs/planedhs.md` §6–7) |
 | `/manifest.html` | манифест Stratum One в группе «Stratum One» (из `docs/manifest.md`) |
-| `/bot.html` | все команды бота по группам (генерируется из `src/ui.js`) |
+| `/bot.html` | бот целиком: схема пути сообщения, «что умеет» простым языком и все команды по группам (команды — из `src/ui.js`, текст и схема — `bot-features.md` / `bot-flow.svg`) |
 | `/tags.html` | теги: облако с counts, фильтры, темы и сниппеты, аудит — живые данные `/tags/export` раз в минуту; единственная страница с JS |
 | `/map.html` | карта бота: блок-схема пути сообщения, подсистемы, прогресс прогона тестов (генерируется из `docs/tgbridge-test-plan.md` и `docs/portal/test-status.json`) |
 | `/server-tests.html` | тесты сервера: чек-лист L5, прогресс (из `docs/server-test-plan.md` и `docs/portal/server-status.json`) |

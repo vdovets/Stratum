@@ -24,7 +24,7 @@
 
   <rect class="box" x="200" y="70" width="160" height="72"/>
   <text class="t" x="214" y="94">Приём и доступ</text>
-  <text class="s" x="214" y="112">handlers: кто, куда,</text>
+  <text class="s" x="214" y="112">кто пишет и куда,</text>
   <text class="s" x="214" y="128">команда или задача</text>
 
   <rect class="box" x="390" y="70" width="160" height="72"/>
@@ -56,7 +56,7 @@
   <text class="t" x="214" y="266">Служебная тема: «Алерты», «Входящие», «Кросс-тест отчёт»</text>
   <text class="s" x="214" y="282">задача не запускается — бот отвечает подсказкой</text>
   <line class="line-dash" x1="280" y1="142" x2="280" y2="242"/>
-  <text class="cap" x="290" y="176" fill="#b0392e">проверка в tasks.schedule и tasks.execute</text>
+  <text class="cap" x="290" y="176" fill="#b0392e">бот проверяет это до запуска задачи</text>
 
   <!-- очередь и вопросы -->
   <text class="cap" x="580" y="160">вопросы и подтверждения — карточкой в тему</text>

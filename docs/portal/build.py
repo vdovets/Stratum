@@ -237,6 +237,7 @@ footer { margin-top:18px; border-top:1px solid var(--line); padding-top:8px;
   font:11px/1.5 ui-monospace,Consolas,monospace; color:var(--muted); }
 .figure { border:1px solid var(--line); background:#fff; padding:16px; margin:14px 0 22px; overflow:auto; }
 .figure svg { display:block; width:100%; height:auto; }
+.figure .figure-cap { margin:10px 0 0; font-size:12px; line-height:1.5; color:var(--muted); }
 .lead { color:var(--muted); margin:0 0 18px; }
 .meta { font:11px/1.5 ui-monospace,Consolas,monospace; color:var(--muted); margin:0 0 20px; }
 details.file { border:1px solid var(--line); background:#fff; margin:0 0 10px; }
@@ -616,22 +617,16 @@ def page_bot(commands):
         sections.append(f'<h2>{html.escape(group)}</h2><table>{body}</table>')
     # Что умеет бот и как идёт сообщение — отдельным источником (bot-features.md
     # и bot-flow.svg): текст читается в GitHub, а страница собирается из него же.
-    features = ''
-    try:
-        with open(os.path.join(ROOT, 'bot-features.md'), encoding='utf-8') as handle:
-            features, _toc = md.render(handle.read())
-            features = '<div class=guide>' + features + '</div>'
-    except OSError:
-        features = ''
-    figure = ''
-    try:
-        with open(os.path.join(ROOT, 'bot-flow.svg'), encoding='utf-8') as handle:
-            cap = ('<p class=figure-cap>Путь сообщения: тема → приём → очередь → '
-                   'агент → ответ в тему и в веб. Красный пунктир — служебная тема, '
-                   'где ход не запускается.</p>')
-            figure = '<div class=figure>' + handle.read() + cap + '</div>'
-    except OSError:
-        figure = ''
+    # Источник страницы — обязателен: пропал файл, сборка падает, а не отдаёт
+    # «страницу без книги» (гейт portal ищет ровно этот файл в диффе).
+    with open(os.path.join(ROOT, 'bot-features.md'), encoding='utf-8') as handle:
+        features, _toc = md.render(handle.read())
+    features = '<div class=guide>' + features + '</div>'
+    with open(os.path.join(ROOT, 'bot-flow.svg'), encoding='utf-8') as handle:
+        cap = ('<p class=figure-cap>Путь сообщения: тема → приём → очередь → '
+               'агент → ответ в тему и в веб. Красный пунктир — служебная тема, '
+               'где задача не запускается.</p>')
+        figure = '<div class=figure>' + handle.read() + cap + '</div>'
     body = f"""<p class=lead>Бот — тонкое окно к тому же агенту, что и веб: тема в Telegram
 и вкладка в браузере смотрят в один разговор. Ниже — что бот умеет, схема пути
 сообщения и все {count} команд; список команд собирается из кода бота при сборке

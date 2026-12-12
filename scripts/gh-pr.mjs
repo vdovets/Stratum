@@ -38,7 +38,7 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
 import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
-import { checkPortal, changedFiles as portalChangedFiles } from './portal-sync.mjs'
+import { checkPortal } from './portal-sync.mjs'
 import { checkCard } from './check-session-card.mjs'
 
 const argv = process.argv.slice(2)
@@ -194,13 +194,18 @@ async function guardClosedPr() {
   return false
 }
 
-/** Карточки сессий из запушенного HEAD: рабочее дерево может врать. */
 /**
  * Правило «продукт меняется — страница портала меняется в том же PR»:
  * локальная проверка перед PR; в CI то же самое делает job portal.
+ * Дифф не получен — это отказ, а не «можно» (fail-closed, урок 10.12).
  */
 function guardPortal() {
-  const files = (() => { try { return changedFiles() || [] } catch { return [] } })()
+  let files = null
+  try { files = changedFiles() } catch { files = null }
+  if (!files) {
+    console.error('ошибка: не смог получить дифф от origin/main — проверьте базу (git fetch)')
+    return false
+  }
   const result = checkPortal({ files, body: opt('--body', ''), bypass: flagValue('--allow-no-portal') })
   if (result.ok) {
     console.log('портал: ' + result.reason)
@@ -212,6 +217,7 @@ function guardPortal() {
   return false
 }
 
+/** Карточки сессий из запушенного HEAD: рабочее дерево может врать. */
 function readHeadCards() {
   try {
     const list = git('ls-tree', '-r', '--name-only', 'HEAD', 'docs/sessions')
