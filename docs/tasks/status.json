@@ -1,0 +1,182 @@
+{
+  "generatedAt": "2026-12-12T00:12:56.971Z",
+  "note": "Сгенерировано scripts/tasks-report.mjs. Правьте registry.json, а не этот файл.",
+  "tasks": [
+    {
+      "id": "backup",
+      "title": "Бэкап restic",
+      "kind": "host",
+      "schedule": "ежедневно 03:30",
+      "command": "systemd: stratum-backup.service",
+      "note": "restic → Яндекс Диск; проверка — docs/backup-checks.md",
+      "lastRun": "2026-12-11T02:30:10Z",
+      "status": "fail",
+      "requests": null
+    },
+    {
+      "id": "btc-dump",
+      "title": "Дамп БД крипто",
+      "kind": "host",
+      "schedule": "ежедневно 03:10",
+      "command": "systemd: btc-db-dump.service",
+      "note": "TimescaleDB → дамп перед бэкапом",
+      "lastRun": "2026-12-11T02:10:22Z",
+      "status": "ok",
+      "requests": null
+    },
+    {
+      "id": "geoip",
+      "title": "GeoIP update",
+      "kind": "host",
+      "schedule": "1-го числа",
+      "command": "systemd: geoip-update.service",
+      "note": "база для счётчика",
+      "lastRun": null,
+      "status": "ok",
+      "requests": null
+    },
+    {
+      "id": "pr-behind",
+      "title": "Догон behind PR",
+      "kind": "dsh",
+      "schedule": "ежечасно",
+      "command": "node scripts/pr-update-all.mjs --apply",
+      "note": "этап 1: уходит на systemd, из расписания DSH снимается",
+      "lastRun": "2026-12-11T23:15:04.169Z",
+      "status": "ok",
+      "requests": 146
+    },
+    {
+      "id": "plane-am",
+      "title": "Дайджест Plane (утро)",
+      "kind": "dsh",
+      "schedule": "ежедневно 08:00",
+      "command": "node scripts/plane-digest.mjs",
+      "note": "этап 1: systemd",
+      "lastRun": "2026-12-11T05:06:21.245Z",
+      "status": "ok",
+      "requests": 77
+    },
+    {
+      "id": "plane-pm",
+      "title": "Дайджест Plane (вечер)",
+      "kind": "dsh",
+      "schedule": "ежедневно 20:00",
+      "command": "node scripts/plane-digest.mjs evening",
+      "note": "этап 1: systemd",
+      "lastRun": "2026-12-11T17:03:34.687Z",
+      "status": "ok",
+      "requests": 49
+    },
+    {
+      "id": "audit",
+      "title": "Сводка аудита DSH",
+      "kind": "dsh",
+      "schedule": "ежедневно 09:00",
+      "command": "node scripts/control-audit-report.mjs --days 1 --tg",
+      "note": "этап 1: systemd",
+      "lastRun": "2026-12-11T06:00:24.783Z",
+      "status": "ok",
+      "requests": 41
+    },
+    {
+      "id": "github-loop",
+      "title": "GitHub-цикл",
+      "kind": "dsh",
+      "schedule": "ежедневно 09:30",
+      "command": "scripts/github-audit.mjs + collab-metrics + отчёт",
+      "note": "остаётся за ИИ: формулировки предложений",
+      "lastRun": "2026-12-11T06:37:58.214Z",
+      "status": "ok",
+      "requests": 161
+    },
+    {
+      "id": "pulse",
+      "title": "Пульс портала",
+      "kind": "dsh",
+      "schedule": "ежедневно 09:45",
+      "command": "docs/recon/loop/PROMPT.md §9",
+      "note": "этап 1: пороги по коду возврата",
+      "lastRun": "2026-12-11T06:48:09.193Z",
+      "status": "ok",
+      "requests": 54
+    },
+    {
+      "id": "journal-release",
+      "title": "Выпуск журнала",
+      "kind": "dsh",
+      "schedule": "ежедневно 00:00 и 12:00",
+      "command": "scripts/journal-deploy.sh + publish",
+      "note": "остаётся за ИИ: текст",
+      "lastRun": "2026-12-11T21:03:34.463Z",
+      "status": "ok",
+      "requests": 449
+    },
+    {
+      "id": "journal-tests",
+      "title": "Полигон журнала",
+      "kind": "dsh",
+      "schedule": "ежедневно 01:00 и 13:00",
+      "command": "scripts/journal-test.sh",
+      "note": "этап 1: systemd + portal-only deploy",
+      "lastRun": "2026-12-11T22:04:35.502Z",
+      "status": "ok",
+      "requests": 309
+    },
+    {
+      "id": "audit-snapshot",
+      "title": "Снимок аудита",
+      "kind": "dsh",
+      "schedule": "1-го числа 10:00",
+      "command": "bash scripts/audit-snapshot.sh",
+      "note": "этап 1: systemd",
+      "lastRun": null,
+      "status": "unknown",
+      "requests": null
+    },
+    {
+      "id": "debt-sweep",
+      "title": "Свод долгов",
+      "kind": "dsh",
+      "schedule": "воскресенье 20:00",
+      "command": "группировка inbox/duty/ledger.md",
+      "note": "этап 1: регулярка, не модель",
+      "lastRun": null,
+      "status": "unknown",
+      "requests": null
+    },
+    {
+      "id": "portal-loop",
+      "title": "Портал-цикл",
+      "kind": "dsh",
+      "schedule": "воскресенье 10:00",
+      "command": "docs/recon/loop/PROMPT.md",
+      "note": "остаётся за ИИ: диагноз причины",
+      "lastRun": null,
+      "status": "unknown",
+      "requests": null
+    },
+    {
+      "id": "spiral",
+      "title": "Виток Спирали",
+      "kind": "dsh",
+      "schedule": "воскресенье 19:00",
+      "command": "docs/spiral/prompt.md §2",
+      "note": "остаётся за ИИ",
+      "lastRun": null,
+      "status": "unknown",
+      "requests": null
+    },
+    {
+      "id": "cross-test",
+      "title": "Кросс-тест",
+      "kind": "dsh",
+      "schedule": "воскресенье, 10:00",
+      "command": "docs/recon/PLAN.md",
+      "note": "остаётся за ИИ: диагноз",
+      "lastRun": "2026-12-06T21:48:39.992Z",
+      "status": "ok",
+      "requests": 63
+    }
+  ]
+}

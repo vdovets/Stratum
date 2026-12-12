@@ -227,7 +227,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-04 `portal-map.md` | ✅ | 24 страницы из 24 |
 | DC-05 `telegram-bridge.md` | ✅ | 60 команд совпадают с кодом |
 | DC-06 runbook / access / security | ✅ | |
-| DC-07 ADR 0001–0016 | ✅ | |
+| DC-07 ADR 0001–0019 | ✅ | |
 | DC-08 server.md / ops-runner.md | ✅ | дата 2026-12-03 |
 | DC-09 agent-bots-research.md | ✅ | обзор рынка и паттернов, 2026-12-04 |
 | DC-10 2026-12-05-plugin-vet-notezh.md | ✅ | отчёт автору, комментарий к PR #8 |

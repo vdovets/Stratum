@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Stratum task statuses every 10 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=10min
+Unit=tasks-status.service
+
+[Install]
+WantedBy=timers.target

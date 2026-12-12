@@ -1,0 +1,10 @@
+[Unit]
+Description=Stratum task status for the portal (systemd timers → host-status.json)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /srv/stratum/volume/infra/tasks/tasks-status.py
+User=agent
+Group=agent
+Nice=10

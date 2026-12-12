@@ -29,7 +29,11 @@ const days = Number(opt('days', 7))
 const top = Number(opt('top', 10))
 const asJson = flag('json')
 const schemaOnly = flag('schema')
-const root = opt('sessions-dir', process.env.DSH_SESSIONS_DIR || path.join(homedir(), '.dsh', 'sessions'))
+const root = opt(
+  'sessions-dir',
+  process.env.DSH_SESSIONS_DIR ||
+    path.join(process.env.DSH_HOME || path.join(homedir(), '.dsh'), 'sessions'),
+)
 
 if (!existsSync(root)) {
   console.error(`нет каталога сессий: ${root} (укажите --sessions-dir или DSH_SESSIONS_DIR)`)
@@ -58,6 +62,7 @@ function readSession(file) {
     cacheWrite: 0,
     output: 0,
     prompts: [],
+    byDay: new Map(),
     header: null,
   }
   for (const line of text.split('\n')) {
@@ -74,12 +79,14 @@ function readSession(file) {
       if (time > result.end) result.end = time
     }
     if (event.type === 'session/title' && event.data?.title) result.title = event.data.title
-    if (event.type === 'session' && event.data) {
-      result.preset = event.data.agentPreset || result.preset
-      result.cwd = event.data.cwd || result.cwd
+    if (event.type === 'session') {
+      result.preset = event.agentPreset || result.preset
+      result.cwd = event.cwd || result.cwd
     }
     if (event.type === 'request/header' && event.data?.header && !result.header) result.header = event.data.header
-    if (event.type === 'assistant/message' && event.data?.usage) {
+    // В сумму попадают только запросы окна: иначе --days 1 показывал
+    // итог всей многосуточной сессии, а дни — только её хвост.
+    if (event.type === 'assistant/message' && event.data?.usage && (!time || time >= since)) {
       const u = event.data.usage
       const prompt = (u.inputTokens || 0) + (u.cacheReadTokens || 0) + (u.cacheWriteTokens || 0)
       result.requests += 1
@@ -88,6 +95,18 @@ function readSession(file) {
       result.cacheWrite += u.cacheWriteTokens || 0
       result.output += u.outputTokens || 0
       result.prompts.push(prompt)
+      // День считаем по времени запроса, а не по концу сессии:
+      // многосуточная сессия иначе целиком падает на день закрытия.
+      // В окно --days попадают только запросы окна; итоги по сессиям — все.
+      if (!time || time >= since) {
+        const day = new Date(time || result.end || Date.now()).toISOString().slice(0, 10)
+        const bucket = result.byDay.get(day) || { requests: 0, cacheRead: 0, output: 0, total: 0 }
+        bucket.requests += 1
+        bucket.cacheRead += u.cacheReadTokens || 0
+        bucket.output += u.outputTokens || 0
+        bucket.total += prompt + (u.outputTokens || 0)
+        result.byDay.set(day, bucket)
+      }
     }
   }
   result.total = result.input + result.cacheRead + result.cacheWrite + result.output
@@ -158,26 +177,51 @@ const prompts = sessions.flatMap((s) => s.prompts)
 totals.avgPrompt = Math.round(prompts.reduce((a, b) => a + b, 0) / prompts.length)
 totals.maxPrompt = Math.max(...prompts)
 
+// Доля регламента: сессии, чья тема — из списка задач расписания (schedule_list
+// на 12.12). Список живёт здесь, чтобы цифру можно было воспроизвести, а не
+// вспоминать, какие сессии попадали в «регламент».
+if (flag('scheduled')) {
+  const scheduled =
+    /дайджест Plane|сводка аудита DSH|Догон behind|выпуск журнала|Полигон журнала|Пульс портала|Ежедневный аудит порядка|Кросс-тест|Виток Спирали|Свод долгов|Снимок аудита|Портал-цикл/
+  const inside = sessions.filter((s) => scheduled.test(s.title))
+  const outside = sessions.filter((s) => !scheduled.test(s.title))
+  const insideTotal = inside.reduce((n, s) => n + s.total, 0)
+  const outsideTotal = outside.reduce((n, s) => n + s.total, 0)
+  console.log(
+    `Регламент: ${inside.length} сессий, ${(insideTotal / 1e6).toFixed(1)}M (${((insideTotal / (insideTotal + outsideTotal)) * 100).toFixed(1)} %); ` +
+      `остальные: ${outside.length} сессий, ${(outsideTotal / 1e6).toFixed(1)}M`,
+  )
+  process.exit(0)
+}
+
 const byDay = new Map()
 for (const s of sessions) {
-  const day = new Date(s.end).toISOString().slice(0, 10)
-  const d = byDay.get(day) || { sessions: 0, requests: 0, cacheRead: 0, output: 0, total: 0 }
-  d.sessions += 1
-  d.requests += s.requests
-  d.cacheRead += s.cacheRead
-  d.output += s.output
-  d.total += s.total
-  byDay.set(day, d)
+  for (const [day, b] of s.byDay) {
+    const d = byDay.get(day) || { sessions: 0, requests: 0, cacheRead: 0, output: 0, total: 0 }
+    d.sessions += 1
+    d.requests += b.requests
+    d.cacheRead += b.cacheRead
+    d.output += b.output
+    d.total += b.total
+    byDay.set(day, d)
+  }
 }
 
 const M = (n) => `${(n / 1e6).toFixed(1)}M`
 const K = (n) => `${(n / 1e3).toFixed(1)}k`
+
+// Медиана и порог — чтобы алерт этапа 0 не считался руками.
+const dayTotals = [...byDay.values()].map((d) => d.total).sort((a, b) => a - b)
+const medianDay = dayTotals.length ? dayTotals[Math.floor(dayTotals.length / 2)] : 0
 
 if (asJson) {
   console.log(
     JSON.stringify(
       {
         windowDays: days,
+        windowSince: new Date(since).toISOString(),
+        medianDay,
+        alertThreshold: Math.round(medianDay * 2),
         root,
         totals,
         days: [...byDay].sort().map(([day, d]) => ({ day, ...d })),
@@ -200,6 +244,10 @@ if (asJson) {
 }
 
 if (schemaOnly) {
+  if (!newestHeader) {
+    console.error('в осмотренных журналах нет ни одного request/header — схему инструментов не из чего взять')
+    process.exit(2)
+  }
   console.log(`Схема инструментов: ~${K(schemaTotal)} токенов, ${newestHeader.tools.length} инструментов`)
   for (const s of schema.slice(0, 20)) console.log(`  ${s.name.padEnd(28)} ${K(s.tokens).padStart(7)}  n=${s.count}`)
   process.exit(0)
