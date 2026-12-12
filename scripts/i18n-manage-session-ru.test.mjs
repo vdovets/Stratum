@@ -102,7 +102,7 @@ test('CLI: --check на неполном словаре даёт код 1, по�
     const apply = run([SELF, '--bundle', bundle, '--translations', translations, '--apply'])
     assert.equal(apply.status, 0)
     assert.match(apply.stdout, /дописано: 3/u)
-    assert.match(apply.stdout, /перезапуск DSH/u)
+    assert.match(apply.stdout, /\/plugins\/events/u)
 
     const checkComplete = run([SELF, '--bundle', bundle, '--translations', translations, '--check'])
     assert.equal(checkComplete.status, 0)
