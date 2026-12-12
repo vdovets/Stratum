@@ -28,6 +28,7 @@ test('closeCard: ставит PR, sha и статус влито, остальн
   assert.match(out, /^pr: "#42 — влит abc1234"$/m)
   assert.match(out, /^status: влито$/m)
   assert.match(out, /^guards: логик 1, навигатор 1, методист 1$/m)
+  assert.match(out, /^topic: Тема$/m)
 })
 
 test('closeCard: карточка без guards — ошибка', () => {
