@@ -32,9 +32,10 @@ const issues = [
   { id: 'i6', sequence_id: 6, name: 'Закрыта ночью', state_id: 's-done', priority: 'none', target_date: null, completed_at: new Date(`${today}T00:30:00+03:00`).toISOString(), assignees: [], project: 'p1' },
 ];
 
-function stub() {
+function stub(projects = [{ id: 'p1', name: 'Наши дела', identifier: 'ND' }], onRequest = () => {}) {
   return createServer((req, res) => {
     const url = req.url || '';
+    onRequest(url);
     const json = (payload) => {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(payload));
@@ -49,10 +50,17 @@ function stub() {
     }
     if (url.includes('/projects/') && url.includes('/issues/')) return json({ results: issues, next_cursor: null });
     if (url.includes('/projects/') && url.includes('/states/')) return json({ results: states, next_cursor: null });
-    if (url.includes('/projects/')) return json({ results: [{ id: 'p1', name: 'Наши дела', identifier: 'ND' }], next_cursor: null });
+    if (url.includes('/projects/')) return json({ results: projects, next_cursor: null });
     res.writeHead(404).end('{}');
   });
 }
+
+
+/** Два проекта — рабочий случай 11.12: в воркспейсе их стало три, дайджесту нужен проект явно. */
+const twoProjects = [
+  { id: 'p1', name: 'Наши дела', identifier: 'ND' },
+  { id: 'p2', name: 'Spiral Stratum', identifier: 'SPIRAL' },
+];
 
 function run(args, port, extraEnv = {}) {
   return new Promise((resolve) => {
@@ -173,5 +181,116 @@ test('лимит проверки комментариев задаётся на
     assert.ok(!stdout.includes('Вопрос без ответа'), 'при лимите 0 вопросов не ищем');
   } finally {
     server.close();
+  }
+});
+
+test('несколько проектов: --project выбирает один, работает и равенство', async () => {
+  const server = stub(twoProjects);
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const bySpace = await run(['--project', 'SPIRAL', '--dry-run'], port);
+    assert.equal(bySpace.code, 0);
+    assert.match(bySpace.stdout, /Plane, утро · Spiral Stratum/);
+    const byEquals = await run(['--project=ND', '--dry-run'], port);
+    assert.equal(byEquals.code, 0);
+    assert.match(byEquals.stdout, /Plane, утро · Наши дела/);
+  } finally {
+    server.close();
+  }
+});
+
+test('несколько проектов без указания — ошибка, а не догадка', async () => {
+  const server = stub(twoProjects);
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const { code, stderr } = await run(['--dry-run'], port);
+    assert.equal(code, 1);
+    assert.match(stderr, /проектов несколько/);
+  } finally {
+    server.close();
+  }
+});
+
+test('расписание: проект по умолчанию из notify.json (`project`)', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'digest-project-'));
+  const notify = join(dir, 'notify.json');
+  writeFileSync(notify, JSON.stringify({ chat: '-1', thread: 5198, project: 'Наши дела' }));
+  const server = stub(twoProjects);
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    // Ровно тот вызов, что делает расписание в 08:00, — без --project и без PLANE_PROJECT.
+    const { code, stdout } = await run(['--dry-run'], port, { PLANE_NOTIFY_FILE: notify });
+    assert.equal(code, 0);
+    assert.match(stdout, /Plane, утро · Наши дела/);
+  } finally {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('notifyDefaults: проект и slug воркспейса из notify.json', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'digest-defaults-'));
+  const notify = join(dir, 'notify.json');
+  try {
+    const { notifyDefaults } = await import('./plane-digest.mjs');
+    // файла ещё нет — пустые значения, и ошибки нет
+    assert.deepEqual(notifyDefaults(notify), { project: '', slug: '' });
+    writeFileSync(notify, JSON.stringify({ project: 'Сессии', workspaceSlug: 'workspace' }));
+    assert.deepEqual(notifyDefaults(notify), { project: 'Сессии', slug: 'workspace' });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('после миграции 12.12: slug и проект берутся из notify.json, а не из секрета', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'digest-migrated-'));
+  const notify = join(dir, 'notify.json');
+  writeFileSync(notify, JSON.stringify({ chat: '-1', thread: 5198, workspaceSlug: 'workspace', project: 'Сессии' }));
+  const urls = [];
+  const server = stub(
+    [{ id: 'p1', name: 'workspace', identifier: 'WORKS' }, { id: 'p3', name: 'Сессии', identifier: 'SES' }],
+    (url) => urls.push(url),
+  );
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const { code, stdout } = await run(['--dry-run'], port, { PLANE_NOTIFY_FILE: notify });
+    assert.equal(code, 0);
+    assert.match(stdout, /Plane, утро · Сессии/);
+    // секрет всё ещë говорит «stratum», а запросы должны идти в найденный воркспейс
+    assert.ok(urls.length > 0, 'были запросы к API');
+    assert.ok(urls.every((u) => u.includes('/workspaces/workspace/')), `пути без нового slug: ${urls.join(' ')}`);
+  } finally {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('битый notify.json: дайджест называет файл, а не молчит', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'digest-broken-'));
+  const notify = join(dir, 'notify.json');
+  writeFileSync(notify, '{ "chat": "-1", ');
+  const server = stub();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const { code, stderr } = await run(['--dry-run'], port, { PLANE_NOTIFY_FILE: notify });
+    assert.equal(code, 0, 'дайджест собирается, а не падает');
+    assert.match(stderr, /notify\.json не прочитан/);
+    assert.ok(stderr.includes(notify), 'в сообщении есть путь файла');
+  } finally {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
   }
 });
