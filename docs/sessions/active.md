@@ -8,7 +8,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | tgbridge: группы и инструменты Telegram | `feat/tgbridge-groups-1` + `feat/tgbridge-telegram-tools-1` | `.agents/worktrees/tgbridge-groups-1`, `.agents/worktrees/feat/tgbridge-telegram-tools-1` | #307, #309 | ждёт ревью | 2026-12-09 |
-| Linux и настройка серверов — 2-я часть PDF | `feat/secrets-read-guard-1` | `.worktrees/secrets-read-guard-1` | — | в работе: граница на чтение секретов (0.6.0), дальше ревизия хоста | 2026-12-12 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1` (слайс 2) + `docs/mcp-2-1` (аудиты, Share Sheet) | `.worktrees/inbox-2`, `.worktrees/mcp-2-docs` | #168 (слайс 2, ждёт владельца), #169 влит, #170 (аудиты, Share Sheet) | P0 закрыт фактами (стек 15, NPM 15, серт 17, health 200, аудит client=perplexity, Kuma 21); слайс 2 в PR #168, 1С снята; аудиты 4 плагинов и Share Sheet в #170; дальше P2 (портал, нагрузка, ротация, бэкап) и деплой бота 1.15.0 после «да» | 2026-12-07 |
 | Open MobileUI — оценка мобильного клиента Open WebUI | `docs/open-mobileui-fix-1` (вторая версия после стражей; `docs/open-mobileui-1` влита) | `.agents/worktrees/docs/open-mobileui-fix-1` | #440 влит | вердикт «ставить можно при трёх условиях», документ исправлен после стражей; ничего не установлено | 2026-12-12 |
 
@@ -53,6 +52,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
+| Linux и настройка серверов — 2-я часть PDF про хост | `feat/secrets-read-guard-1` | `.worktrees/secrets-read-guard-1` | #456 | сделано, ждёт мержа владельца | 2026-12-12 |
 | Open MobileUI — оценка клиента и выбор альтернативы | `docs/open-mobileui-fix-1` | `не зафиксировано` | — | ждёт мержа | 2026-12-12 |
 | dsh-genui — аудит и установка карточек в чате | `docs/genui-1` | `не зафиксировано` | — | установлено, ждёт мержа записи | 2026-12-12 |
 | Бот как мини-компьютер — разбор исследования | `docs/bot-minicomputer-1 → docs/bot-minicomputer-2` | `не зафиксировано` | #432 влит, #433 — карточка и правки после стражей (влит) | влито, стражи пройдены | 2026-12-12 |
