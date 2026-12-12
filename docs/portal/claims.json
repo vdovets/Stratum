@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-10T19:18:47.765Z",
+  "generatedAt": "2026-12-12T14:07:50.280Z",
   "base": "origin/main",
-  "branch": "feat/triplex-10",
+  "branch": "feat/notify-target-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.21.1",
-      "next": "1.22.0",
+      "base": "1.22.0",
+      "next": "1.23.0",
       "near": []
     }
   ],
@@ -23,28 +23,28 @@
       },
       {
         "max": 213,
-        "owner": "ветка `docs/portal-loop-2`",
-        "ref": "docs/portal-loop-2"
+        "owner": "ветка `docs/gc-13`",
+        "ref": "docs/gc-13"
       },
       {
         "max": 213,
-        "owner": "ветка `docs/portal-loop-deploy-1`",
-        "ref": "docs/portal-loop-deploy-1"
+        "owner": "ветка `docs/gc-final-1`",
+        "ref": "docs/gc-final-1"
       },
       {
         "max": 213,
-        "owner": "ветка `docs/spiral-1`",
-        "ref": "docs/spiral-1"
+        "owner": "ветка `docs/gc-plane-1`",
+        "ref": "docs/gc-plane-1"
       },
       {
         "max": 213,
-        "owner": "ветка `docs/tgbridge-1.20-deploy-1`",
-        "ref": "docs/tgbridge-1.20-deploy-1"
+        "owner": "ветка `docs/knowledge-map-1`",
+        "ref": "docs/knowledge-map-1"
       },
       {
         "max": 213,
-        "owner": "ветка `feat/spiral-site-1`",
-        "ref": "feat/spiral-site-1"
+        "owner": "ветка `docs/open-mobileui-fix-1`",
+        "ref": "docs/open-mobileui-fix-1"
       }
     ]
   }

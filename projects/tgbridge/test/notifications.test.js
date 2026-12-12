@@ -423,7 +423,12 @@ test('«Алерты»: отказ запасного пути — это про
   try {
     const res = fakeResponse();
     await notifications.handleNotifyRequest(fakeRequest({ sessionId: 'session-нет-темы', text: 'алерт' }), res);
-    assert.deepEqual(JSON.parse(res.state.body), { ok: false, skipped: false, fallback: true });
+    // С 1.22.0 тело отказа несёт причину — проверяем поля, а не точное совпадение.
+    const body = JSON.parse(res.state.body);
+    assert.equal(body.ok, false);
+    assert.equal(body.skipped, false);
+    assert.equal(body.fallback, true);
+    assert.match(body.error, /Too Many Requests/);
     assert.equal(notifications.stats().failed, before + 1, 'счётчик честный: доставки не было');
   } finally { alertsModule.postAlert = saved; }
 });
