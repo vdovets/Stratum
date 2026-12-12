@@ -7,7 +7,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Навигатор по Perplexity — разбор и уточнение MCP-заметок | `docs/perplexity-navigator-1` | `.worktrees/perplexity-navigator-1` | — (открывается) | документ `docs/perplexity-navigator.md` + §1 состав stratum-mcp и скилл second-opinion; ждёт проверок | 2026-12-12 |
+| Навигатор по Perplexity — разбор и уточнение MCP-заметок | `docs/perplexity-navigator-1` | `.worktrees/perplexity-navigator-1` | #450 | документ `docs/perplexity-navigator.md` + §1 состав stratum-mcp и скилл second-opinion; ждёт проверок, авто-мерж включён | 2026-12-12 |
 | tgbridge: группы и инструменты Telegram | `feat/tgbridge-groups-1` + `feat/tgbridge-telegram-tools-1` | `.agents/worktrees/tgbridge-groups-1`, `.agents/worktrees/feat/tgbridge-telegram-tools-1` | #307, #309 | ждёт ревью | 2026-12-09 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1` (слайс 2) + `docs/mcp-2-1` (аудиты, Share Sheet) | `.worktrees/inbox-2`, `.worktrees/mcp-2-docs` | #168 (слайс 2, ждёт владельца), #169 влит, #170 (аудиты, Share Sheet) | P0 закрыт фактами (стек 15, NPM 15, серт 17, health 200, аудит client=perplexity, Kuma 21); слайс 2 в PR #168, 1С снята; аудиты 4 плагинов и Share Sheet в #170; дальше P2 (портал, нагрузка, ротация, бэкап) и деплой бота 1.15.0 после «да» | 2026-12-07 |
 
