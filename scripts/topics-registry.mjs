@@ -18,7 +18,9 @@
  *   node scripts/topics-registry.mjs --area crypto
  */
 import { pathToFileURL } from 'node:url';
-import { planeConfig, planeListAll } from './lib/plane-api.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { planeConfig, planeListAll, mainRoot } from './lib/plane-api.mjs';
 import { dshClient, dshSnapshot } from './lib/dsh-api.mjs';
 import { parseIdentifiers, resolveAlias, isServiceTitle } from './lib/plane-engine-core.mjs';
 import { loadAliases } from './plane-reconcile.mjs';
@@ -55,7 +57,8 @@ function themeOf(title) {
  * @param {object} input
  * @returns {Array<object>}
  */
-export function registryRows({ sessions = [], archived = new Set(), tasks = new Map(), aliases = null } = {}) {
+export function registryRows({ sessions = [], archived = new Set(), tasks = new Map(), aliases = null, state = {} } = {}) {
+  const boundState = (state && state.sessions) || {};
   const rows = [];
   const bound = new Set();
   for (const session of sessions) {
@@ -63,10 +66,14 @@ export function registryRows({ sessions = [], archived = new Set(), tasks = new 
     if (isServiceTitle(session.title)) continue;
     const ids = [...new Set([...parseIdentifiers(session.title), ...parseIdentifiers(session.goal)]
       .map((id) => resolveAlias(id, aliases)))];
-    const id = ids[0] || null;
+    // Задачу мог завести движок (сессия без префикса темы — номер в имя не попал):
+    // тогда номер берём из состояния, иначе реестр разойдётся с Plane.
+    const remembered = (!ids[0] && boundState[session.id] && boundState[session.id].taskId) || null;
+    const id = ids[0] || remembered;
     const task = id ? tasks.get(id) : null;
     if (id) bound.add(id);
     const flags = [];
+    if (!ids[0] && remembered) flags.push('номер из состояния');
     if (!id) flags.push('нет номера');
     else if (!task) flags.push('нет задачи в Plane');
     const isArchived = archived.has(session.id);
@@ -155,7 +162,12 @@ async function main() {
     }
   }
   const area = opt('area', '');
-  const rows = registryRows({ sessions: snap.sessions, archived: snap.archived, tasks, aliases: loadAliases() })
+  // Состояние движка — чтобы видеть задачи, заведённые движком без переименования.
+  let engineState = {};
+  try {
+    engineState = JSON.parse(readFileSync(join(mainRoot(), 'inbox', 'planner', 'engine-state.json'), 'utf8'));
+  } catch { /* нет файла — реестр работает без него */ }
+  const rows = registryRows({ sessions: snap.sessions, archived: snap.archived, tasks, aliases: loadAliases(), state: engineState })
     .filter((row) => !area || row.area === area);
 
   if (has('--json')) {

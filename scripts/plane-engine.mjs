@@ -62,7 +62,8 @@ const MIRROR = !has('--no-mirror');
 /** Метки тем и создание задач — отдельными выключателями (ручной догон, диагностика). */
 const LABELS = !has('--no-labels');
 const CREATE = !has('--no-create');
-const maxCreate = Number(opt('max-create', String(MAX_CREATE_DEFAULT))) || MAX_CREATE_DEFAULT;
+const maxCreateRaw = Number(opt('max-create', String(MAX_CREATE_DEFAULT)));
+const maxCreate = Number.isFinite(maxCreateRaw) && maxCreateRaw >= 0 ? Math.floor(maxCreateRaw) : MAX_CREATE_DEFAULT;
 /** Окно «сессия работала только что»: задачи старым архивным сессиям пачкой не заводим. */
 const createWindowMs = Number(opt('create-window-hours', String(CREATE_WINDOW_MS / 3600000))) * 3600000 || CREATE_WINDOW_MS;
 const graceMs = Number(opt('grace-min', '5')) * 60 * 1000;
@@ -339,8 +340,11 @@ async function main() {
   }
   if (!LABELS) {
     const skipped = actions.filter((a) => a.kind === 'label').length;
-    actions = actions.filter((a) => a.kind !== 'label');
-    if (skipped) notes.push(`--no-labels: метки выключены, пропущено ${skipped}`);
+    const withLabel = actions.filter((a) => a.kind === 'create' && a.label).length;
+    actions = actions
+      .filter((a) => a.kind !== 'label')
+      .map((a) => (a.kind === 'create' && a.label ? { ...a, label: null } : a));
+    if (skipped || withLabel) notes.push(`--no-labels: метки выключены, пропущено ${skipped + withLabel}`);
   }
 
   // Ограничение одним номером (--task SES-15): ручная проверка и догон одной задачи.

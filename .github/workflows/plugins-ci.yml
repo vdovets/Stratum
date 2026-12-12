@@ -52,6 +52,14 @@ jobs:
         run: node --test scripts/plane-engine.test.mjs
       - name: Тесты имени сессии (тема, границы, один номер задачи)
         run: node --test scripts/session-name.test.mjs
+      - name: Тесты меток тем (фиксированный список, идемпотентный план)
+        run: node --test scripts/plane-labels.test.mjs
+      - name: Тесты реестра тем (папка, тема, номер, сессия, расхождения)
+        run: node --test scripts/topics-registry.test.mjs
+      - name: Тесты приёмника вебхуков Plane (подпись и маршрут по проекту)
+        run: node --test infra/plane/hook/test/hook.test.mjs
+      - name: Тесты файлов таймера движка (5 минут, путь, алерт)
+        run: node --test scripts/plane-engine-timer.test.mjs
       - name: Тесты стража рестарта dsh (чужая работа и своя сессия)
         run: node --test scripts/dsh-restart-guard.test.mjs
       - name: Тест отката установщика ротации (--remove не ставит таймер обратно)

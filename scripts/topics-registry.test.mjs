@@ -84,3 +84,14 @@ test('второй номер в цели привязывает строку к
   assert.equal(rows[0].id, 'SES-5');
   assert.equal(rows[0].flags.length, 0);
 });
+
+test('задача, заведённая движком без переименования, берётся из состояния', () => {
+  const rows = registryRows({
+    sessions: [session({ id: 's-x', title: 'Без префикса темы' })],
+    tasks: tasks([{ id: 'SES-55', name: 'Без префикса темы', state: 'В работе', stateGroup: 'started', labels: [] }]),
+    state: { sessions: { 's-x': { taskId: 'SES-55', createdTaskId: 'SES-55' } } },
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].id, 'SES-55');
+  assert.deepEqual(rows[0].flags, ['номер из состояния']);
+});

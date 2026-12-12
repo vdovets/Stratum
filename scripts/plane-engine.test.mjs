@@ -365,3 +365,43 @@ test('состояние помнит созданную задачу: createdAt
   const pruned = pruneState(state, { sessions: [], now, maxAgeMs: 3 * 24 * 60 * MIN });
   assert.ok(pruned.sessions.gone, 'запись о только что созданной задаче должна остаться');
 });
+
+/* ---------- находки стража Логика 13.12 ---------- */
+
+test('лимит создания отдаётся живым сессиям, а не архивным', () => {
+  const liveOne = fresh({ id: 'live-1', title: 'Почта · живая работа' });
+  const archived = [1, 2, 3].map((i) => fresh({ id: `arc-${i}`, title: `Журнал · архив ${i}` }));
+  const { actions } = planActions({
+    sessions: [liveOne, ...archived],
+    archived: new Set(archived.map((s) => s.id)),
+    tasks: tasks([]),
+    now,
+    maxCreate: 1,
+  });
+  const created = actions.filter((a) => a.kind === 'create');
+  assert.equal(created.length, 1);
+  assert.equal(created[0].sessionId, 'live-1');
+});
+
+test('окно в одной сессии не даёт закрыть задачу по другой сессии той же задачи', () => {
+  const state = {
+    sessions: {
+      'arc-a': { taskId: 'SES-60', archivedAt: now - 2 * MIN },
+      'arc-b': { taskId: 'SES-60', archivedAt: now - 9 * MIN },
+    },
+  };
+  const task = { id: 'SES-60', name: 'Общая', state: WORK_STATE, stateGroup: 'started' };
+  const { actions, notes } = planActions({
+    sessions: [
+      fresh({ id: 'arc-a', title: 'Планер · SES-60 общая' }),
+      fresh({ id: 'arc-b', title: 'Планер · SES-60 общая' }),
+    ],
+    archived: new Set(['arc-a', 'arc-b']),
+    tasks: tasks([task]),
+    state,
+    now,
+  });
+  assert.equal(actions.filter((a) => a.kind === 'done').length, 0);
+  assert.ok(actions.some((a) => a.kind === 'pending'));
+  assert.ok(notes.some((n) => n.includes('ещё ждёт окна')));
+});

@@ -270,13 +270,31 @@ export function planActions({
     }
   }
 
-  const all = [...sessions];
+  // Живые сессии — первыми: лимит создания задач должен доставаться им, а не
+  // старым архивным записям, которые просто ещё в окне догона.
+  const all = [...sessions].sort((a, b) => Number(archived.has(a.id)) - Number(archived.has(b.id)));
   // Архивные сессии не обязаны быть в списке живых — добираем из состояния:
   // прогон мог не застать момент архивации, но запись `archivedAt` осталась.
   for (const id of Object.keys(prev)) {
     if (!all.some((s) => s.id === id) && prev[id] && prev[id].taskId) {
       all.push({ id, title: '', goal: '', archivedOnly: true });
     }
+  }
+
+  // Задачи, у которых хоть одна архивная сессия ещё в окне: закрывать такую
+  // задачу по другой сессии нельзя — окно ещё не истекло (находка Логика 13.12).
+  const waiting = new Set();
+  for (const s of all) {
+    if (!s || !s.id || s.archivedOnly || !archived.has(s.id)) continue;
+    const rec = prev[s.id] || {};
+    // Сессию могли впервые увидеть в архиве именно сейчас — тогда окно
+    // начинается в этом прогоне, и закрывать задачу по другой сессии нельзя.
+    const windowStart = rec.archivedAt || now;
+    if (now - windowStart >= graceMs) continue;
+    const touched = Number(s.updatedAt) || 0;
+    if (touched && now - touched > lookbackMs) continue;
+    const waitingId = rec.taskId || resolveTaskId(s, aliases).id;
+    if (waitingId) waiting.add(waitingId);
   }
 
   for (const session of all) {
@@ -378,6 +396,11 @@ export function planActions({
     }
     if (isCancelled(known)) { next[session.id] = entry; continue; }
     if (isDone(known)) { entry.closedAt = entry.closedAt || now; next[session.id] = entry; continue; }
+    if (waiting.has(taskId)) {
+      notes.push(`${session.id}: задача ${taskId} ещё ждёт окна в другой сессии — не закрываем`);
+      next[session.id] = entry;
+      continue;
+    }
     if (liveTasks.has(taskId) && liveTasks.get(taskId) !== session.id) {
       // Задача продолжается в другой живой сессии — это не завершение.
       notes.push(`${session.id}: задача ${taskId} продолжается в живой сессии ${liveTasks.get(taskId)} — не закрываем`);
