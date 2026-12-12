@@ -19,7 +19,7 @@ guards: логик 9, навигатор 6, методист 5
 - `bot-flow.svg` — схема Telegram → приём → очередь → агент → ответ; ветка служебных тем.
 - `build.py` — `page_bot` собирает схему и текст, источник обязателен (нет файла — сборка падает); VERSION 1.23.0; `.figure-cap` в CSS.
 - `scripts/portal-sync.mjs` — карта областей (`AREAS`: бот, крипто, плагины, портал), `--check`, `--hint`, обход `--allow-no-portal` с маркером `portal-bypass:`; fail-closed: нет диффа — отказ, не «чисто».
-- Гейты: `gh-pr.mjs` до создания PR, CI job `portal` (проверка) и `portal-build` (сборка в ubuntu + python3), `session-close.mjs` печатает карту.
+- Гейты: `gh-pr.mjs` до создания PR, CI job `portal` (проверка) и `portal-ci` (сборка python3 + проверка, что на странице книга), `session-close.mjs` печатает карту.
 - Доки: `docs/portal/README.md` §Правило, `docs/spiral/protocol.md` §7 п.7, `portal-map.md`, `docs/recon/registry.md` PR-02, `CHANGELOG` портала 1.23.0.
 ## Проверки
 `node --test scripts/portal-sync.test.mjs` — 11 pass (включая «у каждого `projects/*/` есть область»); сборка на сервере из `/tmp` — `v1.23.0`, в `bot.html` схема, «Что умеет», 67 команд; удаление `bot-features.md` роняет сборку (проверено); `links-check`, `check-secrets` — чисто.
