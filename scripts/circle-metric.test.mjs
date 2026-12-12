@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { countLines, measure, readIncidents, verdict } from './circle-metric.mjs'
+import { countLines, measure, readIncidents, telegramText, verdict } from './circle-metric.mjs'
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'circle-metric.mjs')
 const now = new Date('2026-12-13T00:00:00Z')
@@ -78,6 +78,16 @@ test('CLI: --days без числа — отказ с кодом 2; --strict к�
   assert.equal(run(['--days', '0']).status, 2)
   const strict = run(['--strict', '--quiet'])
   assert.ok([0, 1].includes(strict.status), 'код 0 или 1 по вердикту')
+})
+
+test('telegramText: цифры и вердикт одной сводкой', () => {
+  const result = { days: 7, total: { closed: 10, open: 4 }, window: { closed: 3, opened: 1, sample: 4 }, incidents: { total: 5, repeats: 2, share: 0.4, classes: { process: 2 } } }
+  const text = telegramText(result, { circle: 'yes', reasons: ['повторов 40 %'] })
+  assert.match(text, /Круг за 7 дн.: закрыто 3 \/ заведено 1, бэклог 10\/4/)
+  assert.match(text, /повторов 2 \(40 %\) — process 2/)
+  assert.match(text, /вердикт: круг/)
+  assert.match(telegramText(result, { circle: 'no', reasons: [] }), /не круг/)
+  assert.match(telegramText(result, { circle: 'unknown', reasons: [] }), /не хватает данных/)
 })
 
 test('readIncidents: журнал читается, битая строка не роняет', () => {
