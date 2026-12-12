@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { pickCard, closeCard } from './session-close.mjs'
 
 const card = (branch = 'feat/x-1', guards = 'логик 1, навигатор 1, методист 1') => `---
@@ -32,4 +33,10 @@ test('closeCard: ставит PR, sha и статус влито, остальн
 
 test('closeCard: карточка без guards — ошибка', () => {
   assert.throws(() => closeCard('---\ntopic: t\nbranch: b\n---\n', { pr: 1, sha: 'a' }), /guards/)
+})
+
+test('session-close: в строке итога нет убранной переменной sha', () => {
+  const src = readFileSync(new URL('./session-close.mjs', import.meta.url), 'utf8')
+  const log = src.split('\n').find((line) => line.includes('будет закрыта'))
+  assert.ok(log.includes('info.sha'), 'в итоге нужен настоящий sha из PR')
 })
