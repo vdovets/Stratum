@@ -2,7 +2,7 @@
 topic: Карта знаний — строка на документ
 branch: docs/knowledge-map-1
 worktree: .worktrees/knowledge-map-1
-pr: '—'
+pr: '#477'
 status: в работе
 date: 2026-12-12
 guards: логик 2, навигатор 1, методист 4
