@@ -3,7 +3,7 @@ topic: Бэкап, память по смыслу, свежесть и Kuma
 branch: fix/backup-memory-1
 worktree: .worktrees/backup-memory-1
 date: 2026-12-13
-guards: прогон в конце сессии
+guards: логик 5, навигатор 5, методист 4
 ---
 # Сессия 2026-12-13 — бэкап на Диск, память по смыслу
 ## Цель и контракт
@@ -24,7 +24,7 @@ DNS, профиль, расписания и страницы портала н�
 ## Проверки
 `test_offsite.py` 16/16; `test_freshness.py` 10/10; `memory-search.test.mjs` 9/9; `kuma-monitor-core.test.mjs` 6/6; `--verify` — 13 снимков;
 `--bench` 4/5: корпус 3,84 МБ ≈ 1,54 млн ток. против 1,9 тыс. в топ-5 (в ~795 раз меньше);
-Kuma `status 14` и `status 28` — UP; `links-check` (533 файла), `check-branch`, `check-session-card`.
+Kuma `status 14` и `status 28` — UP; `links-check` — чисто, `check-branch`, `check-session-card`.
 ## Дифф
 `infra/backup/{stratum-offsite.py,test_offsite.py,backup-freshness.sh,.service,test_freshness.py}`,
 `scripts/{memory-search.mjs,memory-search.test.mjs,install-backup-freshness.sh,kuma-monitor.mjs,
