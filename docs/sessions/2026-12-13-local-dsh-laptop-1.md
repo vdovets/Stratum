@@ -27,7 +27,7 @@ guards: логик 10, навигатор 10, методист 6
 - WSL2 вместо native Windows — цена (адрес Ollama, второй слой ОС); обратный путь — P3.
 - `stratum-mcp` без токена шумит при подключении, старт не валит (`failOnStartupError: false`).
 ## Публикация
-9dc4025
+c8c998c
 ## Дифф
 - `infra/dsh-laptop/**`, `scripts/portal-sync.mjs`, `docs/local-dsh-laptop.md`, `docs/portal/plugins.md`,
   `docs/recon/registry.md`, `docs/recon/matrix.md`, `docs/knowledge-map.md`, `docs/backlog.md`,
