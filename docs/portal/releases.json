@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "tgbridge",
+      "version": "1.29.2",
+      "tag": "tgbridge-v1.29.2",
+      "date": "2026-12-13",
+      "commit": "05eb682",
+      "summary": "Тишина, пока вкладка веб/PWA видима (ТЗ §5.8). Клиент @stratum/push шлёт"
+    },
+    {
+      "project": "tgbridge",
       "version": "1.21.1",
       "tag": "tgbridge-v1.21.1",
       "date": "2026-12-10",

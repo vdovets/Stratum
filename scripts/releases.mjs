@@ -77,7 +77,9 @@ export function buildReleases({ repo = ROOT, git = null } = {}) {
     if (existsSync(path)) changelog = readFileSync(path, 'utf8')
     for (const { tag, version } of tagEntries(run, project)) {
       const date = run(['log', '-1', '--format=%cI', tag]).trim().slice(0, 10)
-      const commit = run(['rev-parse', '--short', tag]).trim()
+      // Фиксированная длина: `--short` без числа зависит от размера репозитория
+      // (локально 7, в CI 8) и делал снимок недетерминированным.
+      const commit = run(['rev-parse', '--short=7', tag]).trim()
       releases.push({ project, version, tag, date, commit, summary: summaryOf(changelog, version) })
     }
   }
