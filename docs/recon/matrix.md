@@ -210,11 +210,11 @@ Telegram, 46 страниц портала — 1.13.0).
 | PR-57 `/deploy.html` | ✅ | ✅ | 2026-12-13: страница в PAGES, данные — журнал `/opt/stacks/journal/deploys.jsonl`; проверка — сборка портала в CI |
 | PR-58 `/memory.html` | ➖ | ➖ | ➖ | ✅ | ✅ | 13.12: страница памяти — слои, таймер, качество; сборка портала проверена |
 | PR-60 `/coordination.html` | ✅ | ✅ | 2026-12-13: страница «сессии без помех» в PAGES, схема coordination.svg; проверка — `portal-map-check` и сборка портала в CI |
-| PR-61 `/program-about.html` | ✅ | ✅ | 2026-12-14: описание из `docs/program/about.md`; проверка — `portal-map-check` и сборка портала |
-| PR-62 `/program.html` | ✅ | ✅ | 2026-12-14: план из `plan.json`; проверка — `program-check`, `portal-map-check`, сборка |
-| PR-63 `/program-map.html` | ✅ | ✅ | 2026-12-14: карта из `flow`; проверка — `portal-map-check`, сборка |
-| PR-64 `/program-log.html` | ✅ | ✅ | 2026-12-14: журнал из `log.jsonl`; проверка — `program-check`, сборка |
-| PR-65 `/program-school.html` | ✅ | ✅ | 2026-12-14: школа из `school.md`; проверка — `portal-map-check`, сборка |
+| PR-61 `/program-about.html` | ❌ | ✅ | ❌ |
+| PR-62 `/program.html` | ❌ | ✅ | ❌ |
+| PR-63 `/program-map.html` | ❌ | ✅ | ❌ |
+| PR-64 `/program-log.html` | ❌ | ✅ | ❌ |
+| PR-65 `/program-school.html` | ❌ | ✅ | ❌ |
 | PR-59 `/releases.html` | ✅ | ✅ | 2026-12-13: страница в PAGES, снимок из git-тегов и CHANGELOG; проверка — шаг CI «Релизы — снимок совпадает с тегами» и сборка портала |
 
 ## Плагины DSH (ST-04)

@@ -8,7 +8,7 @@
     "now": "E0 · Шина: код и панель есть, события на проде не видны",
     "next": "E0.5 · DSH-спайк: проверить контракт плагинов до E1",
     "last_full_run": "2026-12-13",
-    "note": "1.27.0 выложен; лента событий пуста из-за прав var/spiral; 1.28.0 закрывает E0"
+    "note": "1.27.0 выложен; лента событий пуста из-за прав `.cache/spiral`; 1.28.0 закрывает E0"
   },
   "stages": [
     {
@@ -613,7 +613,7 @@
     {
       "id": "D-11",
       "date": "2026-12-14",
-      "text": "Журнал переезжает из var/spiral в var/spiral с миграцией.",
+      "text": "Журнал переезжает из `.cache/spiral` в `var/spiral` с миграцией.",
       "status": "accepted"
     },
     {
@@ -692,7 +692,7 @@
     {
       "id": "cache-feed",
       "severity": "P2",
-      "text": "1.27.0 не скопировал var/spiral из-за прав; лента на /spiral.html пуста. Fix — sudo test -d + var/spiral.",
+      "text": "1.27.0 не скопировал `.cache/spiral` из-за прав; лента на /spiral.html пуста. Fix — sudo test -d + var/spiral.",
       "status": "open",
       "link": "inbox/duty/ledger.md"
     },
@@ -714,7 +714,7 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "Собрать 1.28.0: var/spiral, пять страниц, program-check, тест события на странице."
+      "text": "Выложить 1.28.0: var/spiral, пять страниц, program-check, тест события на странице."
     },
     {
       "who": "owner",

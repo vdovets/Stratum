@@ -8,6 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import program_page  # noqa: E402
+import spiral_page  # noqa: E402
 
 
 class ProgramPageTest(unittest.TestCase):
@@ -44,6 +45,27 @@ class ProgramPageTest(unittest.TestCase):
                 program_page.EVENTS, program_page.LEGACY_EVENTS = old_events, old_legacy
         self.assertIn('session.start', table)
         self.assertIn('проверка страницы', table)
+
+    def test_spiral_page_shows_event(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'events.jsonl')
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(json.dumps({
+                    'schema_version': 1,
+                    'ts': '2026-12-14T00:00:00Z',
+                    'type': 'session.start',
+                    'module': 'session',
+                    'session': 's1',
+                    'data': {'topic': 'событие на /spiral.html', 'paths': ['docs/']},
+                }) + '\n')
+            old_events, old_legacy = spiral_page.EVENTS, spiral_page.LEGACY_EVENTS
+            spiral_page.EVENTS = path
+            spiral_page.LEGACY_EVENTS = path
+            try:
+                body = spiral_page.page(lambda title, subtitle, text, active: text)
+            finally:
+                spiral_page.EVENTS, spiral_page.LEGACY_EVENTS = old_events, old_legacy
+        self.assertIn('событие на /spiral.html', body)
 
     def test_page_has_plan_and_waiting(self):
         body = program_page.page(lambda title, subtitle, text, active: text)
