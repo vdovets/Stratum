@@ -127,7 +127,7 @@ if [ "$NO_PORTAL" = 0 ]; then
       "sudo rm -rf '$HBUILD' '$HOUT' && sudo mkdir -p '$HBUILD' && sudo tar -xzf - -C '$HBUILD' && sudo chown -R agent:agent '$HBUILD' && \
          sudo mkdir -p '$HBUILD/.cache' && \
          if sudo test -f /srv/stratum/volume/.cache/host-status.json; then \
-           sudo install -m 644 /srv/stratum/volume/.cache/host-status.json '$HBUILD/.cache/host-status.json'; \
+           sudo install -o agent -g agent -m 644 /srv/stratum/volume/.cache/host-status.json '$HBUILD/.cache/host-status.json'; \
            echo '   снимок задач: host-status.json из .cache'; \
          else \
            echo '   снимок задач: .cache/host-status.json нет — страница задач будет без статусов'; \
