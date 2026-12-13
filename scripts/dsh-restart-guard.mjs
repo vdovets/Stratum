@@ -23,9 +23,15 @@
  */
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+
+// Конверт unary и разбор `session/list` — общий код бота: своя сборка конверта
+// в скриптах осталась последней (проверка cookie переведена 10.12).
+const require = createRequire(import.meta.url)
+const { unary, sessionItems } = require('../projects/tgbridge/src/dsh/api.js')
 
 const HEALTH = process.env.TGBRIDGE_HEALTH || 'http://tgbridge:8098/health'
-const SESSION_LIST = `${(process.env.DSH_WEB_URL || 'https://agents.offlinenet.io').replace(/\/+$/, '')}/api/session/list`
+const BASE_URL = (process.env.DSH_WEB_URL || 'https://agents.offlinenet.io').replace(/\/+$/, '')
 const COOKIE_FILE = process.env.DSH_COOKIE_FILE || '/workspace/.tmp/dsh-cookie'
 const PORTAINER_TOKEN = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token'
 const PORTAINER_RESTART = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/restart'
@@ -78,18 +84,12 @@ async function readHealth() {
 async function readSessions() {
   if (!fs.existsSync(COOKIE_FILE)) return { items: [], skipped: `нет cookie ${COOKIE_FILE}` }
   const cookie = fs.readFileSync(COOKIE_FILE, 'utf8').trim()
-  const body = JSON.stringify({ type: 'client-request', rpcId: 'restart-guard', method: 'session/list', payload: { args: { _request: {} } } })
-  const res = await fetch(SESSION_LIST, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie },
-    body,
-    signal: AbortSignal.timeout(8000),
+  // Конверт собирает `unary` из api.js — одна копия протокола на репозиторий.
+  const res = await unary({
+    baseUrl: BASE_URL, cookie, endpoint: 'session/list', args: { _request: {} }, timeoutMs: 8000,
   })
-  const text = await res.text()
-  if (res.status !== 200) return { items: [], skipped: `session/list ответил ${res.status}` }
-  const parsed = JSON.parse(text)
-  const items = parsed?.result?.value?.items || parsed?.result?.items || []
-  return { items }
+  if (!res.ok) return { items: [], skipped: `session/list ответил ${res.status}` }
+  return { items: sessionItems(res.value) }
 }
 
 function restartContainer() {
