@@ -32,7 +32,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Граница чтения — шелл (профиль DSH и приватные ключи) | `feat/control-bash-guard-1` | `.worktrees/control-bash-guard-1` | — | в работе | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 (влит), #553 (запись) | в работе | 2026-12-13 |
 | Пульс портала 13.12 — четыре проверки и окно pulse | `chore/pulse-20261213` | `.worktrees/pulse-20261213` | — | в работе | 2026-12-13 |
-| Реестр тем: связь с темами Telegram | `feat/registry-topics-1` | `—` | — | в работе | 2026-12-13 |
+| Реестр тем: связь с темами Telegram | `feat/registry-topics-1` | `.worktrees/registry-topics-1` | — | в работе | 2026-12-13 |
 | Свежесть бэкапа в Kuma | `chore/backup-freshness-1` | `.worktrees/backup-freshness-1` | — | в работе | 2026-12-13 |
 | Страница памяти и замер качества поиска | `docs/memory-portal-1` | `.worktrees/memory-portal` | — | в работе | 2026-12-13 |
 | журнал — воскресный выпуск 2026-12-13 | `journal/2026-12-13-12` | `.worktrees/journal-2026-12-13-12` | — | в работе | 2026-12-13 |

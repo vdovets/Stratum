@@ -3,7 +3,7 @@ topic: Реестр тем: связь с темами Telegram
 branch: feat/registry-topics-1
 date: 2026-12-13
 worktree: .worktrees/registry-topics-1
-guards: pending
+guards: логик 9, навигатор 6, методист 4
 ---
 # Сессия 2026-12-13 — реестр тем знает Telegram
 ## Цель
@@ -15,10 +15,17 @@ guards: pending
 - `topicsFromBridge(state)` — связи «сессия → поток, имя темы, чат» из состояния моста.
 - `topicTheme(name)` — тема из имени Telegram-темы (после последней «·»).
 - `registryRows` принимает `topics`; в строке `topic` и `thread`; текст показывает `#поток`.
-- `--state` в CLI и переменная окружения; нет файла — тихая деградация.
+- `--state` в CLI и переменная окружения; `scripts/fetch-bridge-state.sh` кладёт копию состояния в `inbox/bridge/`, реестр берёт её по умолчанию.
 - `scripts/topics-registry.test.mjs` — 11 тестов (было 7).
+## План
+
+- [x] тема и поток в строке
+- [x] привязка живой темы важнее stale (находка Логика)
+- [x] копия состояния моста и путь по умолчанию
+- [ ] автообновление таймером и витрины (бот, портал, PWA) — следующая сессия
+
 ## Проверки
-`node --test scripts/topics-registry.test.mjs` — **11 pass, 0 fail**; `links-check` чисто; `portal-sync` — «продуктовых правок нет».
+`node --test scripts/topics-registry.test.mjs` — **13 pass, 0 fail**; `links-check` чисто; `portal-sync` — «продуктовых правок нет».
 ## Сомнения
 Реестр не ходит в мост сам: `--state` — путь к копии `state.json`. Автообновление (таймер + копия состояния) и витрины (бот, портал, PWA) — следующая сессия, они же закроют остаток.
 ## Публикация

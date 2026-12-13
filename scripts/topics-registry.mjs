@@ -55,15 +55,26 @@ export function areaOf(cwd = '') {
  */
 export function topicsFromBridge(state = {}) {
   const out = new Map();
+  const rankOf = (rec) => {
+    const status = String(rec.status || 'active');
+    const statusRank = status === 'active' ? 2 : status === 'pending' ? 1 : 0; // stale, orphan — 0
+    return (rec.primary ? 2 : 0) + statusRank;
+  };
   const bindings = (state && state.bindings) || {};
-  for (const rec of Object.values(bindings)) {
+  for (const key of Object.keys(bindings)) {
+    const rec = bindings[key];
     if (!rec || !rec.sessionId) continue;
-    if (out.has(rec.sessionId)) continue;
+    const prev = out.get(rec.sessionId);
+    // Живая primary-привязка побеждает устаревшую: иначе витрина покажет мёртвый поток.
+    if (prev && prev.rank >= rankOf(rec)) continue;
+    const [chatId, threadId] = String(key).split(':');
     out.set(rec.sessionId, {
-      chatId: Number(rec.chatId),
-      threadId: Number(rec.threadId) || 0,
+      chatId: Number(rec.chatId != null ? rec.chatId : chatId),
+      threadId: Number(rec.threadId != null ? rec.threadId : threadId) || 0,
       topicName: String(rec.topicName || ''),
       title: String(rec.title || ''),
+      rank: rankOf(rec),
+      status: String(rec.status || 'active'),
     });
   }
   return out;
@@ -73,8 +84,10 @@ export function topicsFromBridge(state = {}) {
 export function topicTheme(topicName) {
   const raw = String(topicName || '').trim();
   if (!raw) return '';
+  // Мост собирает имя как «область · имя сессии»: метку области отбрасываем,
+  // остальное — это и есть имя темы, которое видит человек.
   const parts = raw.split('·');
-  const tail = (parts.length > 1 ? parts[parts.length - 1] : parts[0]).trim();
+  const tail = (parts.length > 1 ? parts.slice(1).join('·') : parts[0]).trim();
   return tail.length > 30 ? tail.slice(0, 30) : tail;
 }
 
@@ -132,6 +145,8 @@ export function registryRows({ sessions = [], archived = new Set(), tasks = new 
     rows.push({
       area: 'workspace',
       theme: themeOf(task.name),
+      topic: '',
+      thread: null,
       id,
       session: '',
       title: task.name || '',
@@ -148,7 +163,7 @@ export function registryRows({ sessions = [], archived = new Set(), tasks = new 
 export function registryLine(row) {
   const cell = (v, w) => String(v == null ? '' : v).padEnd(w).slice(0, w);
   const flags = row.flags.length ? ` ⚠ ${row.flags.join(', ')}` : '';
-  const tg = row.topic ? ` #${row.thread || '?'}` : '';
+  const tg = row.topic ? ` #${row.thread == null ? '?' : row.thread}` : '';
   return `${cell(row.area, 9)} ${cell(row.theme || '—', 10)} ${cell(row.id || '—', 8)} ${cell(row.status, 7)} ${cell(AREA_GROUPS[row.area] || '—', 16)} ${row.title.slice(0, 40)}${tg}${flags}`;
 }
 
@@ -207,12 +222,14 @@ async function main() {
   // Состояние моста: связи сессий с темами Telegram. Файла может не быть — реестр
   // тогда работает как раньше, без колонки темы.
   let bridgeState = {};
-  const statePath = opt('state', process.env.TOPICS_REGISTRY_BRIDGE_STATE || '');
+  const explicitState = opt('state', process.env.TOPICS_REGISTRY_BRIDGE_STATE || '');
+  const statePath = explicitState || join(mainRoot(), 'inbox', 'bridge', 'state.json');
   if (statePath) {
     try {
       bridgeState = JSON.parse(readFileSync(statePath, 'utf8'));
     } catch (e) {
-      console.error('мост: состояние не прочитано —', e.code || e.message);
+      // Явно заданный файл — повод сказать; путь по умолчанию может отсутствовать.
+      if (explicitState) console.error('мост: состояние не прочитано —', e.code || e.message);
     }
   }
   const rows = registryRows({ sessions: snap.sessions, archived: snap.archived, tasks, aliases: loadAliases(), state: engineState, topics: topicsFromBridge(bridgeState) })

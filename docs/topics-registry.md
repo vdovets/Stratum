@@ -18,11 +18,13 @@
 node scripts/topics-registry.mjs                 # таблица для человека
 node scripts/topics-registry.mjs --json          # для витрин (TG, веб, PWA)
 node scripts/topics-registry.mjs --area crypto   # только одна папка
-node scripts/topics-registry.mjs --state <state.json>   # + темы Telegram (поток и имя)
+bash scripts/fetch-bridge-state.sh                      # копия состояния моста в inbox/bridge/
+node scripts/topics-registry.mjs                        # подхватит её сам
+node scripts/topics-registry.mjs --state <state.json>   # или явно указать файл
 ```
 
 Только чтение: ни DSH, ни Plane скрипт не меняет. Тесты —
-`node --test scripts/topics-registry.test.mjs` (6 штук, без сети).
+`node --test scripts/topics-registry.test.mjs` (13 штук, без сети).
 
 ## Что означает строка
 
