@@ -312,6 +312,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-77 `decisions/0020-project-memory.md` | ➖ | ✅ | 2026-12-12: решение «память — карта, а не база» с замерами и откатом; проверка — §«Как проверить» и §«Откат» |
 | DC-78 `webui-clients.md` | ✅ | 2026-12-12: сравнение 5 клиентов; проверка — раздел «Как проверить самому» и threat model пуша Conduit |
 | DC-83 `prompts/spiral-index-1.md` | ✅ | ✅ | 2026-12-13: `memory-search.mjs` — индекс и топ-5 через серверный Ollama; проверка — `--bench` и 9 тестов |
+| DC-85 `history/backup-memory-2026-12-13.md` | ➖ | ✅ | 2026-12-13: итог выкладки и уборка; проверка — файл есть, ссылки живые |
 | DC-84 `terminal-paste.md` | ➖ | ✅ | 2026-12-12: вставка в терминал; проверка — `bind -v` и `ask-secret` на коротком значении |
 | DC-79 `recall.md` | ➖ | ✅ | 2026-12-12: выжимка истории сессий; проверка — `node scripts/recall.mjs --build && --stats` и `node --test scripts/recall.test.mjs` |
 | DC-80 `plane-engine.md` | ➖ | ✅ | 2026-12-12: движок статусов и зеркала; проверка — `node --test scripts/plane-engine.test.mjs` (21) и живой прогон `--apply --task SES-15` |
