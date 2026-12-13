@@ -43,11 +43,16 @@
 
 Две строки, каждая своей вставкой (многострочные блоки в терминал запрещены —
 AGENTS.md § Терминал):
+Порядок: сначала сенсор, потом туннель — `ExitOnForwardFailure=yes` не даст туннелю подняться в пустоту.
 
-1. `sudo apt-get install -y openssh-server >/dev/null 2>&1; sudo service ssh restart >/dev/null` — sshd для обратного доступа (идемпотентно).
-2. `bash infra/laptop-bridge/laptop/tunnel.sh --run` — печатает и запускает одну
-   строку `ssh -N -R …`. Без репозитория на ноутбуке: `bash infra/laptop-bridge/laptop/tunnel.sh`
-   печатает ту же строку для вставки.
+1. `uv tool install perplexity-web-mcp-cli` (или `pipx install perplexity-web-mcp-cli`) — один раз; Python 3.10–3.13.
+2. `pwm login` — вход в Perplexity Pro по email и коду из письма (TOTP — если включён). Токен остаётся на ноутбуке и никуда не копируется.
+3. `PWM_CONNECTORS_ENABLED=0 pwm serve-mcp --transport streamable-http` — HTTP-демон MCP на `127.0.0.1` (по умолчанию `:8000`; если есть `--port`, поставить `8410` — иначе оставить `8000` и поменять `LOCAL_MCP_PORT` в `tunnel.sh`).
+4. `sudo apt-get install -y openssh-server >/dev/null 2>&1; sudo service ssh restart >/dev/null` — sshd для обратного доступа.
+5. `bash infra/laptop-bridge/laptop/tunnel.sh --run` — печатает и запускает одну строку `ssh -N -R …`. Без репозитория на ноутбуке `bash infra/laptop-bridge/laptop/tunnel.sh` печатает ту же строку для вставки.
+
+`PWM_CONNECTORS_ENABLED=0` — не мелочь: без него любой локальный агент видит
+корпоративные коннекторы аккаунта (так пишет документация проекта).
 
 `tunnel.sh --check` заранее говорит, чего не хватает (ключ, ssh, локальный MCP,
 sshd). Если `autossh` стоит — используется он, обрыв переживается сам.
