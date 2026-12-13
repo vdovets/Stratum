@@ -2,8 +2,8 @@
 topic: Недельный отчёт «Круг» — тема в Telegram и расписание
 branch: feat/circle-weekly-1
 worktree: .worktrees/circle-weekly
-pr: —
-status: в работе
+pr: "#558 — влит 8747699"
+status: влито
 date: 2026-12-13
 guards: логик 4, навигатор 3, методист 9
 ---
