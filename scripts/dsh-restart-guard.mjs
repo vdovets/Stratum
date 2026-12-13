@@ -21,7 +21,7 @@
  *   node scripts/dsh-restart-guard.mjs --own-session   # проверка, своя сессия допустима
  *   node scripts/dsh-restart-guard.mjs --apply [--own-session]
  */
-import fs, { statSync } from 'node:fs'
+import fs, { readdirSync, readlinkSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -36,6 +36,7 @@ const BASE_URL = (process.env.DSH_WEB_URL || 'https://agents.offlinenet.io').rep
 const COOKIE_FILE = process.env.DSH_COOKIE_FILE || '/workspace/.tmp/dsh-cookie'
 // Сборка индекса памяти считается идущей, если partial обновлялся в эти секунды.
 const BUILD_FRESH_SEC = 900
+const MEMORY_LOCK = process.env.MEMORY_LOCK_FILE || '/tmp/memory-search.lock'
 const PORTAINER_TOKEN = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token'
 const PORTAINER_RESTART = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/restart'
 
@@ -81,14 +82,36 @@ export function checkRestart(input) {
  * @param {number} [now]
  * @returns {{building:boolean, ageSec:number|null}}
  */
-export function memoryIndexState(file, now = Date.now()) {
+export function memoryIndexState(file, now = Date.now(), { lock = MEMORY_LOCK, procDir = '/proc' } = {}) {
+  let fresh = false
+  let ageSec = null
   try {
     const { mtimeMs } = statSync(file)
-    const ageSec = Math.max(0, Math.round((now - mtimeMs) / 1000))
-    return { building: ageSec <= BUILD_FRESH_SEC, ageSec }
-  } catch {
-    return { building: false, ageSec: null }
+    ageSec = Math.max(0, Math.round((now - mtimeMs) / 1000))
+    fresh = ageSec <= BUILD_FRESH_SEC
+  } catch { /* partial нет — возможно, сборка только началась */ }
+  // Между контрольными точками partial не обновляется, а сборка идёт: смотрим,
+  // держит ли кто-то замок сборки (flock держит файл открытым).
+  if (fresh) return { building: true, ageSec }
+  const held = lockHolder(lock, procDir)
+  return { building: held, ageSec }
+}
+
+/** Держит ли кто-то замок сборки памяти: ищем файл замка среди fd процессов. */
+export function lockHolder(lock, procDir = '/proc') {
+  let pids = []
+  try { pids = readdirSync(procDir).filter((name) => /^\d+$/.test(name)) } catch { return false }
+  for (const pid of pids) {
+    const fdDir = join(procDir, pid, 'fd')
+    let fds = []
+    try { fds = readdirSync(fdDir) } catch { continue }
+    for (const fd of fds) {
+      try {
+        if (readlinkSync(join(fdDir, fd)) === lock) return true
+      } catch { /* процесс исчез — нормально */ }
+    }
   }
+  return false
 }
 
 /** Сколько сессий с running:true, кроме своей, и есть ли своя. */
