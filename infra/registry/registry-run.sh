@@ -5,8 +5,9 @@
 # живут только там. На хосте их нет, и копировать секреты на хост — лишняя
 # точка утечки (тот же довод, что у plane-engine-run.sh).
 #
-# Что делает: один прогон `topics-registry.mjs --json`, атомарная запись в
-# /workspace/inbox/registry/registry.json — файл видят бот, портал и PWA.
+# Важно: путь снимка — это путь ВНУТРИ контейнера (`/workspace` = том
+# `/srv/stratum/volume`). Писать снаружи нельзя: на хосте каталога `/workspace`
+# нет, и запись молча создавала файл в несуществующем месте.
 #
 # Переменные (для отладки): DSH_CONTAINER, REGISTRY_SCRIPT, REGISTRY_OUT.
 set -u
@@ -23,17 +24,11 @@ if ! flock -n 9; then
   exit 0
 fi
 
-mkdir -p "$(dirname "$OUT")"
-TMP="$OUT.tmp"
-
-if ! docker exec "$CONTAINER" sh -c "cd /workspace && node $SCRIPT --json" > "$TMP" 2>/tmp/registry.err; then
-  echo "$(date -Is) ошибка прогона реестра:" >> /tmp/registry.err
-  cat /tmp/registry.err >&2
-  # Старый снимок не трогаем: пусть витрины показывают прошлый факт, а не пустоту.
-  rm -f "$TMP"
+# Кавычки одинарные: аргументы раскрывает уже контейнер, а не хост.
+if ! docker exec "$CONTAINER" sh -c 'mkdir -p "$(dirname "$0")" && cd /workspace && node "$1" --json > "$0.tmp" && mv "$0.tmp" "$0"' "$OUT" "$SCRIPT"; then
+  echo "$(date -Is) ошибка прогона реестра" >&2
   exit 1
 fi
 
-mv "$TMP" "$OUT"
-chmod 644 "$OUT"
-echo "$(date -Is) реестр: $(wc -c < "$OUT") байт → $OUT"
+SIZE=$(docker exec "$CONTAINER" sh -c 'wc -c < "$0"' "$OUT" | tr -d ' ')
+echo "$(date -Is) реестр: ${SIZE} байт → ${OUT} (внутри ${CONTAINER})"
