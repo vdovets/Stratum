@@ -1,0 +1,71 @@
+/**
+ * @file scripts/release-tag.test.mjs
+ * @role Тег релиза: сравнение версий, отчёт «тега нет», --check кодом 1, --apply ставит один раз.
+ * @uses scripts/release-tag.mjs
+ */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { compareVersions, makeGit, releaseStatus, main, tagName } from './release-tag.mjs'
+
+/** Временный git-репозиторий с одним проектом. */
+function tempRepo(version = '1.2.3') {
+  const dir = mkdtempSync(join(tmpdir(), 'release-tag-'))
+  const git = (args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim()
+  git(['init', '-q'])
+  git(['config', 'user.email', 'test@example.com'])
+  git(['config', 'user.name', 'test'])
+  mkdirSync(join(dir, 'projects', 'demo'), { recursive: true })
+  writeFileSync(join(dir, 'projects', 'demo', 'package.json'), JSON.stringify({ name: 'demo', version }))
+  git(['add', '-A'])
+  git(['commit', '-qm', 'init'])
+  return { dir, git }
+}
+
+test('сравнение версий: числа, а не строки; пре-релиз меньше релиза', () => {
+  assert.equal(compareVersions('1.10.0', '1.9.9'), 1)
+  assert.equal(compareVersions('2.0.0-rc.1', '2.0.0'), -1)
+  assert.equal(compareVersions('v1.2.3', '1.2.3'), 0)
+  assert.equal(compareVersions('1.2.3', '1.2.4'), -1)
+  assert.equal(tagName('tgbridge', '1.23.4'), 'tgbridge-v1.23.4')
+})
+
+test('тега нет: отчёт говорит прямо, --check возвращает 1', () => {
+  const { dir } = tempRepo('1.2.3')
+  const status = releaseStatus(makeGit(dir), dir, 'demo')
+  assert.deepEqual(
+    { version: status.version, tag: status.tag, exists: status.exists, latest: status.latest, behind: status.behind },
+    { version: '1.2.3', tag: 'demo-v1.2.3', exists: false, latest: null, behind: true },
+  )
+  assert.equal(main(['--project', 'demo', '--repo', dir, '--check']), 1)
+})
+
+test('--apply ставит тег один раз, повторный запуск — no-op', () => {
+  const { dir, git } = tempRepo('1.2.3')
+  assert.equal(main(['--project', 'demo', '--repo', dir, '--apply']), 0)
+  assert.equal(git(['tag', '-l', 'demo-v1.2.3']), 'demo-v1.2.3')
+  const again = main(['--project', 'demo', '--repo', dir, '--apply', '--json'])
+  assert.equal(again, 0)
+  assert.equal(git(['tag', '-l']).split('\n').filter(Boolean).length, 1, 'второй тег не появился')
+  assert.equal(main(['--project', 'demo', '--repo', dir, '--check']), 0)
+})
+
+test('версия выше последнего тега — это и есть разрыв, который ловим', () => {
+  const { dir, git } = tempRepo('1.2.3')
+  main(['--project', 'demo', '--repo', dir, '--apply'])
+  writeFileSync(join(dir, 'projects', 'demo', 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.4' }))
+  git(['add', '-A'])
+  git(['commit', '-qm', 'bump'])
+  const status = releaseStatus(makeGit(dir), dir, 'demo')
+  assert.equal(status.exists, false)
+  assert.equal(status.latest, '1.2.3')
+  assert.equal(main(['--project', 'demo', '--repo', dir, '--check']), 1)
+})
+
+test('без --project — код 2 и подсказка, а не молчание', () => {
+  assert.equal(main([]), 2)
+})

@@ -5,7 +5,7 @@
  *       команды и тесты сходятся с доками, база не отстала.
  * @exports main, parseArgs, runChecks, semverCompare, nextPatch, extractIds,
  *          countDocCommands, checkFreshness, checkVersions, checkDuplicateVersions,
- *          checkTestIds, checkNumbers, checkTestCounts
+ *          checkTestIds, checkNumbers, checkTestCounts, checkReleaseTags
  *
  * Зачем: 2026-12-07 три параллельные сессии дали три коллизии за день —
  * регресс версии (ветка 1.12.0 против main 1.13.0), занятые T-ID (задание
@@ -28,6 +28,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { compareVersions, projectVersion, tagName } from './release-tag.mjs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -283,6 +284,37 @@ export async function checkDuplicateVersions(ctx, report, claimed) {
   }
 }
 
+// --- проверка 2b: теги релизов ---------------------------------------------
+
+/** Последний тег проекта и тег для текущей версии. */
+function tagFacts(repo, project, version) {
+  const res = spawnSync('git', ['tag', '-l', `${project}-v*`], { cwd: repo, encoding: 'utf8' })
+  if (res.status !== 0) return null
+  const versions = res.stdout.split('\n').map((line) => line.trim()).filter(Boolean)
+    .map((tag) => tag.slice(`${project}-v`.length))
+    .sort((a, b) => compareVersions(b, a))
+  return { tag: tagName(project, version), exists: versions.includes(version), latest: versions[0] || null }
+}
+
+/**
+ * Тег релиза: без него релиз не считается выложенным (правило владельца 13.12).
+ * Не ошибка, а предупреждение: тег ставит деплой, до выкладки его законно нет.
+ */
+export function checkReleaseTags(ctx, report) {
+  for (const project of projectDirs(ctx.repo)) {
+    let version
+    try { version = projectVersion(ctx.repo, project) } catch { continue }
+    const facts = tagFacts(ctx.repo, project, version)
+    if (!facts) continue
+    if (facts.exists) {
+      report.fact('теги', `${project} ${version} = ${facts.tag}`)
+      continue
+    }
+    const latest = facts.latest ? ` (последний — ${project}-v${facts.latest})` : ' (тегов проекта нет)'
+    report.warn(`теги: ${project} ${version} без тега ${facts.tag}${latest} — тег ставит деплой после зелёного /health; без тега релиз не считается выложенным`)
+  }
+}
+
 // --- проверка 3: T-ID ------------------------------------------------------
 
 
@@ -466,6 +498,7 @@ export async function runChecks(opts) {
   const report = makeReport()
   checkFreshness(ctx, report)
   const claimed = checkVersions(ctx, report)
+  checkReleaseTags(ctx, report)
   await checkDuplicateVersions(ctx, report, claimed)
   checkTestIds(ctx, report)
   checkNumbers(ctx, report)

@@ -46,6 +46,14 @@
 | `src/handlers.js` | сообщения, кнопки, ответы на вопрос агента |
 | `src/poll.js` | `getUpdates` и регистрация меню |
 
+## Релиз и тег
+
+Версия в `package.json` и тег `tgbridge-v<версия>` — одна пара (правило
+`AGENTS.md` §«Теги релизов»). Тег ставит деплой после зелёного `/health`:
+`node scripts/release-tag.mjs --project tgbridge --apply --push`. Без тега релиз
+не считается выложенным; разрыв показывает `--check` (код 1), `preflight.sh`
+и `check-branch.mjs`.
+
 ## Проверки
 
 ```bash
