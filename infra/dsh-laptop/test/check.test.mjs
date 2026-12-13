@@ -49,6 +49,12 @@ test('Ollama: bge-m3 и 4B-клерк — достаточно', () => {
   assert.deepEqual(state.clerk, ['qwen3:4b'])
 })
 
+test('Ollama: 14B не выдаёт себя за 4B-клерка', () => {
+  const state = ollamaFromTags({ models: [{ name: 'qwen2.5:14b' }, { name: 'bge-m3' }] })
+  assert.equal(state.ok, false)
+  assert.deepEqual(state.clerk, [])
+})
+
 test('Ollama: только bge-m3 — не хватает клерка', () => {
   const state = ollamaFromTags({ models: [{ name: 'bge-m3:latest' }] })
   assert.equal(state.ok, false)

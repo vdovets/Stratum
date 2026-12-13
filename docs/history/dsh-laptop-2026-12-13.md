@@ -5,8 +5,8 @@
 Ветка `feat/dsh-laptop-1` — комплект для локального DSH на T490 и шаблон второго контура:
 профиль `laptop` из штатного `web`, семь плагинов ссылками на `infra/dsh-*`, слой с
 домашними путями вместо `/run/secrets`, короткие правила агента, локальный портал
-с `/health` и проверки (`check.mjs`, 25 тестов). Страница портала — «Плагины»,
-раздел «Полигон на ноутбуке»; книга — `docs/local-dsh-laptop.md`; реестр — DC-88 (DC-87 заняла шина Спирали).
+с `/health` и проверки (`check.mjs`, 26 тестов). Страница портала — «Плагины»,
+раздел «Полигон на ноутбуке»; книга — `docs/local-dsh-laptop.md`; реестр — DC-90 (DC-87 заняла шина Спирали, DC-88–89 — ветка `feat/laptop-bridge-1`).
 
 ## Что стало видно
 
@@ -32,7 +32,7 @@
 ## Как проверить
 
 ```bash
-node --test infra/dsh-laptop/test/*.test.mjs        # 25 тестов
+node --test infra/dsh-laptop/test/*.test.mjs        # 26 тестов
 bash infra/dsh-laptop/setup.sh --verify             # установка + проверки
 node infra/dsh-laptop/check.mjs --run-preflight     # 6 фактов и один прогон preflight
 bash infra/dsh-laptop/portal/start.sh               # /health на 127.0.0.1:8790

@@ -43,8 +43,8 @@
 
 # plane-mcp: бандл установлен, строка выключена. Официальный MCP-сервер Plane
 # требует PAT и `uvx`; пока их нет, поднимать процесс незачем — пустые ошибки в логе.
-# Включить: положить PAT в `__HOME__/.dsh/secrets/plane.env`, поставить `uvx`
-# (uv) и поменять `disabled: true` на `false` в профиле полигона.
+# Включить: PAT в `__HOME__/dsh/secrets/plane.env` (каталог создаёт setup.sh), `uvx` в PATH,
+# затем здесь `disabled: false` и повторный `setup.sh` — профиль генерируется из этого файла.
 - id: plane-mcp
   name: '@deepseek-ai/dsh-mcp-client'
   disabled: true
@@ -54,6 +54,6 @@
     command: sh
     args:
       - -c
-      - 'set -a; [ -f "$HOME/.dsh/secrets/plane.env" ] && . "$HOME/.dsh/secrets/plane.env"; set +a; exec uvx --from plane-mcp-server==0.3.7 plane-mcp-server stdio'
+      - 'set -a; [ -f "$HOME/dsh/secrets/plane.env" ] && . "$HOME/dsh/secrets/plane.env"; set +a; exec uvx --from plane-mcp-server==0.3.7 plane-mcp-server stdio'
     startupTimeoutMs: 180000
     failOnStartupError: false

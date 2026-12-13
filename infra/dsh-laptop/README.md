@@ -48,9 +48,12 @@ node infra/dsh-laptop/check.mjs --run-preflight
 Если клон лежит не в `~/dsh/repo`, путь передаётся явно: `--repo <путь>` у `check.mjs`
 (иначе preflight скажет, что не нашёл `scripts/preflight.sh`).
 
-Ollama живёт на Windows, поэтому раздаётся в сеть: `OLLAMA_HOST=0.0.0.0` + перезапуск
-Ollama; модели — `bge-m3` и 4B-клерк. Из WSL2 адрес проверяется как
-`http://127.0.0.1:11434` (mirrored networking) или `OLLAMA_URL=http://<IP Windows>:11434`.
+Ollama живёт на Windows и в LAN не выставляется. Из WSL2 она достижима по IP vEthernet (WSL):
+в переменных Windows `OLLAMA_HOST=<IP vEthernet (WSL)>:11434` (адрес — `ipconfig`), затем перезапуск
+Ollama. Если без `0.0.0.0` не выходит — `0.0.0.0` плюс правило брандмауэра только на подсеть WSL2
+(`New-NetFirewallRule … -RemoteAddress <подсеть WSL2>`); в домашней/чужой сети без правила порт открыт всем.
+Модели — `bge-m3` и 4B-клерк; адрес для проверок — `OLLAMA_URL=http://<IP Windows>:11434`
+(при mirrored networking — `127.0.0.1`).
 
 ## Проверки и порог
 
@@ -64,7 +67,7 @@ Ollama; модели — `bge-m3` и 4B-клерк. Из WSL2 адрес про�
 | Ollama | отвечает `/api/tags`, есть `bge-m3` и 4B-модель |
 | Теги | плагин в профиле (окно открывается; запись — только с мостом и токеном) |
 | Подтверждения | в `~/dsh/audit/*.jsonl` есть `plugin-ready` от `@stratum/control` |
-| Preflight | последний прогон `scripts/preflight.sh` без нарушений |
+| Preflight | последний прогон `check.mjs --run-preflight` без нарушений (лог `~/dsh/preflight.log`) |
 
 ## Ограничения полигона
 
@@ -75,6 +78,9 @@ Ollama; модели — `bge-m3` и 4B-клерк. Из WSL2 адрес про�
   появится `STRATUM_MCP_TOKEN`; `plane-mcp` выключен в слое полигона до появления PAT
   и `uvx` (включение — `docs/DETAIL.md`).
 - **Прод не трогаем.** Ни `ufw`, ни DNS, ни серверные секреты; полигон живёт на loopback.
+- **Не путать с `infra/dsh-laptop-mcp`** — это мост-сенсор (вторая роль ноутбука), а не полигон.
+- **Автозапуска нет:** после перезагрузки WSL портал надо поднять снова (`portal/start.sh`), иначе
+  `/health` не отвечает — единственный «прибор» молчит.
 - **Native Windows не поддерживается.** Скрипты и профиль рассчитаны на Linux (WSL2):
   иначе пути, `sh` и `bash` в MCP-строках расходятся.
 
@@ -91,7 +97,7 @@ dsh plugin --profile laptop remove @stratum/control   # и так для каж�
 ## Проверки комплекта в репозитории
 
 ```bash
-node --test infra/dsh-laptop/test/*.test.mjs   # 25 тестов: проверки, слияние слоя, страница
+node --test infra/dsh-laptop/test/*.test.mjs   # 26 тестов: проверки, слияние слоя, страница
 bash -n infra/dsh-laptop/setup.sh              # синтаксис установщика
 ```
 

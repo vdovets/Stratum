@@ -95,7 +95,7 @@ export function ollamaFromTags(payload) {
     .map((m) => String(m?.name || m?.model || ''))
     .filter(Boolean)
   const hasBge = models.some((name) => /bge[-_:]?m3/i.test(name))
-  const clerk = models.filter((name) => /(\d+(\.\d+)?b\b)/i.test(name) && !/bge|embed/i.test(name))
+  const clerk = models.filter((name) => /\b[1-4]b\b/i.test(name) && !/bge|embed/i.test(name))
   return {
     ok: hasBge && clerk.length > 0,
     hasBge,
@@ -201,7 +201,7 @@ export async function collect(opts) {
 
   const tags = await probe(`${opts.ollama.replace(/\/+$/, '')}/api/tags`, opts.timeoutMs)
   if (tags.error) {
-    checks.push({ id: 'ollama', title: 'Ollama', ok: false, detail: `нет ответа: ${opts.ollama} (${tags.error})`, hint: 'Windows: OLLAMA_HOST=0.0.0.0 и перезапуск Ollama' })
+    checks.push({ id: 'ollama', title: 'Ollama', ok: false, detail: `нет ответа: ${opts.ollama} (${tags.error})`, hint: 'Windows: OLLAMA_HOST=<IP vEthernet (WSL)>:11434, не 0.0.0.0 в LAN' })
   } else {
     let payload = null
     try {

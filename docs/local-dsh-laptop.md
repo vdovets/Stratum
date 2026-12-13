@@ -7,6 +7,14 @@
 Роль ноутбука зафиксирована в [0018](decisions/0018-second-node-role.md):
 клерк и измерительная станция; прод и его секреты сюда не переезжают.
 
+Это отдельный контур в WSL2: он **не трогает** приложение dgs (десктопный DSH), если то стоит
+на Windows — другая установка, другой `DSH_HOME`, и версия ядра намеренно та же, что у сервера
+(`0.2.2-rc.5`; при бампе сервера правится `EXPECTED_DSH` в `setup.sh`). Скиллы сервера не
+копируются: полигон — про плагины, профиль и проверки, а не слепок агента.
+
+Вторая роль того же ноутбука — MCP-мост-сенсор (`docs/laptop-bridge.md`, ветка
+`feat/laptop-bridge-1`): не путать с комплектом `infra/dsh-laptop`.
+
 ## Что сделано
 
 | Что | Где | Проверено |
@@ -14,9 +22,9 @@
 | Профиль `laptop` из штатного шаблона `web` | `~/.dsh/profiles/laptop` | `--from-default-profile web` отрабатывает, `--dump-config` собирается |
 | Семь плагинов ссылками | `link:` на `infra/dsh-control`, `dsh-tags`, `dsh-push`, `dsh-pwa`, `dsh-reconnect`, `dsh-stratum-mcp`, `dsh-plane-mcp` | `dump-config` — 7 строк; веб отдаёт `/manifest.webmanifest`, `/sw.js`, `/favicon.svg` |
 | Слой полигона | `infra/dsh-laptop/cordis.patch.yml` → профиль | аудит пишется в `~/dsh/audit`, `plugin-ready 0.7.1` |
-| Короткие правила | `infra/dsh-laptop/AGENTS.laptop.md` → `~/dsh/workspace/AGENTS.md` | 66 строк вместо 451 в корневом |
+| Короткие правила | `infra/dsh-laptop/AGENTS.laptop.md` → `~/dsh/workspace/AGENTS.md` | 67 строк вместо 451 в корневом |
 | Локальный портал | `/health` + страница на `127.0.0.1:8790` | 200 на `/`, JSON `{ok:false,…}` с двумя красными (Ollama нет в песочнице) |
-| Проверки | `infra/dsh-laptop/check.mjs` | 6 проверок, `--run-preflight`, 25 тестов |
+| Проверки | `infra/dsh-laptop/check.mjs` | 6 проверок, `--run-preflight`, 26 тестов |
 
 Механика и грабли — [infra/dsh-laptop/docs/DETAIL.md](../infra/dsh-laptop/docs/DETAIL.md);
 установка — [infra/dsh-laptop/README.md](../infra/dsh-laptop/README.md).
@@ -31,8 +39,8 @@
 bash infra/dsh-laptop/setup.sh --verify
 ```
 
-4. Ollama на Windows: `OLLAMA_HOST=0.0.0.0` (переменная среды + перезапуск), модели
-   `bge-m3` и 4B.
+4. Ollama на Windows: `OLLAMA_HOST=<IP vEthernet (WSL)>:11434` + перезапуск (модели `bge-m3`
+   и 4B); в LAN порт не открываем — при `0.0.0.0` обязательно правило брандмауэра на подсеть WSL2.
 5. `cd ~/dsh/workspace && dsh --profile laptop` — веб на `http://127.0.0.1:3080`
    (AGENTS.md читается из каталога запуска, поэтому именно workspace, а не клон);
    `bash infra/dsh-laptop/portal/start.sh` — портал на `http://127.0.0.1:8790/`.
@@ -58,7 +66,8 @@ bash infra/dsh-laptop/setup.sh --verify
 ## Границы
 
 - Прод, `ufw`, DNS и серверные секреты не трогаются: полигон живёт на loopback,
-  а профиль `web` сервера не менялся.
+  а профиль `web` сервера не менялся. Исключение одно — порт 11434 (Ollama) для WSL2;
+  в LAN он не открывается.
 - Мост `tgbridge` один — на сервере; на ноутбуке окно тегов без туннеля показывает ошибку
   связи и писать не может, push никуда не доставляется, подтверждения отвечаются в вебе.
 - MCP-строки без токенов: `stratum-mcp` ждёт `STRATUM_MCP_TOKEN`, `plane-mcp` выключен

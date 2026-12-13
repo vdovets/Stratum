@@ -133,5 +133,11 @@ say "  node $KIT/check.mjs --run-preflight   # проверки и один пр
 if [ "$VERIFY" = 1 ]; then
   say ""
   say "== проверки"
-  node "$KIT/check.mjs" --repo "$REPO_ROOT" || true
+  # Красная проверка — код 1: установка на месте, но полигон ещё не готов.
+  # Так `--verify` не врёт «всё хорошо» (находка логика 14.12).
+  if ! node "$KIT/check.mjs" --repo "$REPO_ROOT"; then
+    say ""
+    say "проверки красные — установка на месте, но полигон не готов (см. «далее» выше)"
+    exit 1
+  fi
 fi

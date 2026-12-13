@@ -55,8 +55,10 @@ export function renderPage(state) {
   }).join('\n')
 
   const pass = checks.filter((c) => c.ok).length
+  // «Готов» — слово человека, а не страницы: порог готовности шире шести проверок
+  // (окно тегов и карточка подтверждения — в приёмке), поэтому здесь только факт.
   const summary = ok
-    ? `Полигон готов: ${pass} из ${checks.length}`
+    ? `Проверки зелёные: ${pass} из ${checks.length}`
     : `${pass} из ${checks.length} зелёных — есть что починить`
 
   return `<!doctype html>

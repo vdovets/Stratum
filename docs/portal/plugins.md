@@ -108,13 +108,15 @@ plugin_manager remove_bundle @stratum/approval-telegram
 
 Подтверждения останутся только в вебе.
 
-## Полигон на ноутбуке (2026-12-13)
+# 3. Полигон на ноутбуке (2026-12-13)
 
 Тот же набор из семи пакетов ставится на ноутбук владельца как полигон и шаблон
 второго контура: `infra/dsh-laptop` — установщик (`setup.sh`), слой профиля `laptop`
 с абсолютными путями вместо `/run/secrets`, короткие правила (`AGENTS.laptop.md`)
 и локальный портал со страницей и `/health`.
 
+- Семь пакетов: `@stratum/control`, `@stratum/tags`, `@stratum/push`, `@stratum/pwa-brand`,
+  `@stratum/reconnect`, `@stratum/dsh-stratum-mcp`, `@stratum/dsh-plane-mcp`.
 - Профиль создаётся из шаблона `web` (`--from-default-profile`), пакеты встают
   ссылками `link:` на `infra/dsh-*` — семь строк в `dsh.profile.bundles`.
 - Портал: `bash infra/dsh-laptop/portal/start.sh` → `http://127.0.0.1:8790/` и `/health`
