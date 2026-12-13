@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
@@ -88,5 +88,18 @@ test('the installer leaves the server-only plugins out on purpose', async () => 
   ]
   for (const name of serverOnly) {
     assert.ok(!names.includes(name), `${name} не должен ставиться на ноутбук`)
+  }
+})
+
+test('PowerShell scripts start with a UTF-8 BOM', () => {
+  // PowerShell 5.1 читает файл без BOM как ANSI: русский текст превращается в
+  // мусор, и парсер падает на первом же литерале (поймано на живом прогоне 14.12).
+  const files = ['scripts/windows-plugins.ps1', 'infra/laptop-bridge/laptop/bridge.ps1']
+  for (const rel of files) {
+    const buf = readFileSync(path.join(repo, rel))
+    assert.ok(
+      buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf,
+      rel + ' без BOM — PowerShell 5.1 его не прочитает',
+    )
   }
 })

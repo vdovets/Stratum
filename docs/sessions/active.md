@@ -16,6 +16,8 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Реестр тем: витрина /registry в боте | `feat/registry-showcase-1` | `.worktrees/registry-showcase-1` | — | в работе: код и тесты зелёные, ждёт PR | 2026-12-13 |
 | Триплекс 12 — память после выноса и долги очереди | `docs/memory-move-state-1` | `.worktrees/memory-move-state-1` | — | в работе: вынос памяти не применён (стек в Portainer без `memory-index`), факт записан в доки | 2026-12-14 |
 
+| Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `feat/laptop-bridge-1` | `.worktrees/laptop-bridge-1` | — | в работе: мост работает и проверен (вызов агентом 0,8–1,8 с), 11 тестов; осталось поставить плагины на переустановленный dgs и решить по Gemini | 2026-12-14 |
+
 ## Как заполнять
 
 - Ветка — та, что создана этой сессией (`feat|fix|chore|docs/…`), не чужая.

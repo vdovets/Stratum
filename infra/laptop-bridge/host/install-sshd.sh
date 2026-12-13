@@ -27,8 +27,12 @@ rollback() {
   echo "rollback: drop-in restored" >&2
 }
 
-printf '# managed by infra/laptop-bridge/host/install-sshd.sh\n%s\n' "$WANT" > "$DROPIN"
-chmod 644 "$DROPIN"
+# Пишем во временный файл и переименовываем атомарно: живой drop-in не должен
+# остаться обрезанным, если запись упадёт посередине (`set -e` вышел бы без отката).
+tmp=$(mktemp "${DROPIN}.XXXXXX")
+printf '# managed by infra/laptop-bridge/host/install-sshd.sh\n%s\n' "$WANT" > "$tmp"
+chmod 644 "$tmp"
+mv -f "$tmp" "$DROPIN"
 
 if ! sshd -t; then
   echo "sshd -t rejected the drop-in" >&2

@@ -45,13 +45,19 @@ export const AREAS = [
       'infra/approval-explain/', 'infra/approvals-plugin/', 'infra/dsh/', 'infra/dsh-control/',
       'infra/dsh-laptop/',
       'infra/dsh-plane-mcp/', 'infra/dsh-push/', 'infra/dsh-pwa/', 'infra/dsh-reconnect/',
+
+      'infra/dsh-laptop-mcp/', 'infra/dsh-plane-mcp/', 'infra/dsh-push/', 'infra/dsh-pwa/',
+      'infra/dsh-reconnect/', 'infra/laptop-bridge/',
       'infra/dsh-stratum-mcp/', 'infra/dsh-tags/', 'infra/ingress/', 'infra/pwa/',
       'infra/questions-plugin/', 'infra/search/', 'infra/search-mcp/', 'infra/stratum-mcp/',
       'infra/stt/',
     ],
-    pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md'],
+    pages: [
+      'docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md',
+      'docs/portal/perplexity.md',
+    ],
     minLines: 3,
-    hint: 'страница «Плагины», «MCP» или «Второе мнение», минимум 3 строки',
+    hint: 'страница «Плагины», «MCP», «Второе мнение» или «Perplexity», минимум 3 строки',
   },
   {
     // Таймеры, бэкапы, панели и прочая инфраструктура без отдельного продукта:

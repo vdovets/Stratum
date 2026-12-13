@@ -30,8 +30,10 @@ guards: pending
 ## Сделано
 
 - Хост: sshd drop-in `GatewayPorts clientspecified` + ufw `8410/8411` — применено скриптами.
-- Ноутбук (Windows): OpenSSH-сервер, PATH для `uv`-инструментов, `pwm login`,
-  демон `pwm serve-mcp --transport streamable-http`, обратный туннель двумя форвардами.
+- Ноутбук (Windows): PATH для `uv`-инструментов, `pwm login`, демон
+  `pwm serve-mcp --transport streamable-http`, обратный туннель двумя форвардами.
+  OpenSSH-сервер поставить **не удалось** (`Add-WindowsCapability` без Windows Update),
+  поэтому форвард 8411 слушает, но sshd за ним нет.
 - Профиль: `pnpm` поставлен в контейнер (его не было), бандл `@stratum/dsh-laptop-mcp`
   установлен — `application: applied`, 34 инструмента `mcp__laptop__*`.
 - Записи: `docs/laptop-bridge.md`, решение 0022, реестр DC-88/DC-89/PL-17,
