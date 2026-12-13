@@ -24,10 +24,11 @@ guards: логик 7, навигатор 8, методист 6
 ## Открыто
 - Перезапуск DSH для применения 0.7.0 (владелец/оператор).
 - `secrets/` и `.env` из шелла остаются открытыми осознанно — P3 в бэклоге.
+- Нужен перезапуск и для 0.7.0: до него в памяти 0.6.0 (шелл не спрашивает).
 ## Сомнения
 - Числа стражей взяты из прогона 13.12 по карточке `2026-12-12-linux-servers.md`: повтор в той же сессии судится карточкой (protocol §7).
 ## Публикация
 нет
 ## Дифф
-- `infra/dsh-control/index.js`, `package.json`, `CHANGELOG.md`, `README.md`, `test/read-guard.test.mjs`, `docs/control-and-safety.md`, `docs/backlog.md`.
+- `infra/dsh-control/*`, `docs/control-and-safety.md`, `docs/backlog.md`, `docs/portal/{control,plugins}.md`, `docs/host/README.md`.
 Простыми словами: теперь и команда в терминале, читающая файл с токенами, спрашивает разрешения — а не только «показать файл» через инструмент.
