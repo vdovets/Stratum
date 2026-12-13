@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-13T22:09:44.948Z",
+  "updated": "2026-12-13T23:23:43.361Z",
   "owner": "владелец",
-  "current": "E0",
-  "next": "E0.5",
+  "current": "E0.5",
+  "next": "E1",
   "pulse": {
-    "now": "E0 · Шина: код и панель есть, события на проде не видны",
+    "now": "E0 закрыт · 1.28.0 выложена: журнал var/spiral, пять страниц, deploy.ok f429128",
     "next": "E0.5 · DSH-спайк: проверить контракт плагинов до E1",
-    "last_full_run": "2026-12-13",
-    "note": "1.27.0 выложен; лента событий пуста из-за прав `.cache/spiral`; 1.28.0 закрывает E0"
+    "last_full_run": "2026-12-14",
+    "note": "1.28.0 выложена 14.12; E0 закрыт; впереди DSH-спайк и E1"
   },
   "stages": [
     {
       "id": "E0",
       "title": "Шина событий",
-      "status": "blocked",
+      "status": "done",
       "gate": "На /spiral.html в проде видно хотя бы одно живое событие из журнала; 5 типов, запись из 4 мест, тест.",
       "summary": "Один append-only журнал фактов и панель, которая его показывает.",
       "why": "Без общей памяти сессии, стражи, заявки и выкладки живут в разных местах; шина делает факты видимыми.",
@@ -86,13 +86,13 @@
         {
           "id": "E0.4",
           "title": "Панель модулей",
-          "status": "blocked",
+          "status": "done",
           "gate": "На /spiral.html видны модули и последние события.",
           "summary": "Модули и события из одного журнала; 5 страниц программы — в 1.28.0.",
           "why": "Владелец видит, какие части живы, без терминала.",
           "evidence": [
             "docs/portal/spiral_page.py",
-            "docs/portal/spiral.md"
+            "docs/spiral/events.md"
           ],
           "check": "полная сборка портала + grep 'Модули шины'",
           "flow": [
@@ -102,7 +102,7 @@
             "владелец"
           ],
           "owner": "agent",
-          "updated": "2026-12-14"
+          "updated": "2026-12-13T23:23:34.654Z"
         },
         {
           "id": "E0.7",
@@ -128,13 +128,13 @@
         {
           "id": "E0.6",
           "title": "1.28.0: журнал в var/spiral и видимая лента",
-          "status": "doing",
+          "status": "done",
           "gate": "sudo test -d для var/spiral и session-claims; миграция; schema_version; событие видно на /spiral.html.",
           "summary": "Убрать .cache из аудита, починить копирование при деплое, добавить тест «событие → страница».",
           "why": "Кэш уже подвёл; страница должна показывать факты, а не пустоту.",
           "evidence": [
-            "docs/spiral/events.md",
-            "docs/portal/spiral_page.py"
+            "docs/portal/spiral_page.py",
+            "docs/spiral/events.md"
           ],
           "check": "node --test scripts/spiral-events.test.mjs && node scripts/program-check.mjs",
           "flow": [
@@ -144,9 +144,14 @@
             "прод"
           ],
           "owner": "agent",
-          "updated": "2026-12-13T22:09:44.948Z"
+          "updated": "2026-12-13T23:23:34.507Z"
         }
-      ]
+      ],
+      "evidence": [
+        "docs/portal/spiral_page.py",
+        "docs/spiral/events.md"
+      ],
+      "updated": "2026-12-13T23:23:37.206Z"
     },
     {
       "id": "E0.5",
@@ -692,8 +697,8 @@
     {
       "id": "cache-feed",
       "severity": "P2",
-      "text": "1.27.0 не скопировал `.cache/spiral` из-за прав; лента на /spiral.html пуста. Fix — sudo test -d + var/spiral.",
-      "status": "open",
+      "text": "Закрыто 1.28.0: sudo test -d + var/spiral; deploy.ok f429128, файлов 129.",
+      "status": "done",
       "link": "inbox/duty/ledger.md"
     },
     {
@@ -714,11 +719,11 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "Выложить 1.28.0: var/spiral, пять страниц, program-check, тест события на странице."
+      "text": "E0.5: DSH-спайк — контракт плагинов, события, approvals, секреты, hot reload, выгрузка."
     },
     {
       "who": "owner",
-      "text": "После PR: мерж и «да» на выкладку 1.28.0."
+      "text": "Подтвердить переход к E1 после отчёта спайка."
     },
     {
       "who": "neighbor",

@@ -4,7 +4,7 @@ branch: feat/spiral-program-1
 worktree: .worktrees/spiral-program-1
 date: 2026-12-14
 guards: логик 10, навигатор 9, методист 5
-status: в работе
+status: выложено 1.28.0
 ---
 ## Цель
 1.28.0: журнал в `var/spiral`, пять страниц программы из `plan.json`, события
@@ -16,7 +16,7 @@ status: в работе
 Не трогаем `docs/backlog.md` (хозяин — соседняя сессия), E1+, деплой без «да».
 ## План
 1) план и текст — done; 2) `var/spiral` и деплой — done; 3) `program.mjs` —
-done; 4) пять страниц — done; 5) `session-note` — done; 6) проверки/PR — в работе.
+done; 4) пять страниц — done; 5) `session-note` — done; 6) проверки/PR — done; выложено 1.28.0.
 ## Сделано
 - `plan.json` (7 этапов, 6 контуров, 12 решений, 22 пункта), log, README, about, school.
 - `var/spiral` + миграция, `schema_version`; деплой: `sudo test -d` и перенос старого.
@@ -33,7 +33,7 @@ PR; выкладка 1.28.0 после «да»; миграция на хост�
 приёмка: 5 вопросов, до/после — inbox/acceptance/2026-12-14-spiral-program.md
 долгов заведено: 3 / в очередь: 1
 ## Публикация
-1bd53c0
+f429128
 ## Дифф
 `scripts/lib/spiral-events.mjs`, `scripts/program*.mjs`, `scripts/session-note.mjs`,
 `docs/program/*`, `docs/portal/program_page.py`, CI, карта/реестр.
