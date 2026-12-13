@@ -31,7 +31,8 @@ export function rowDate(line) {
 }
 
 /** Раздел, строки которого перенесены из очереди, а не заведены в окне. */
-export const IMPORTED_SECTION = /^##\s*(из регламента|свод долгов регламента|свод очереди)/im
+/** Раздел свода: любое «## Свод…» и «## Из регламента» — строки оттуда пришли из очереди. */
+export const IMPORTED_SECTION = /^##\s*(из регламента|свод)/im
 
 export function countLines(text, since) {
   const total = { closed: [], open: [] }
@@ -52,7 +53,9 @@ export function countLines(text, since) {
     // Строка из недельного свода — это долг, найденный раньше и только теперь
     // записанный в бэклог. Она остаётся в окне (иначе рост долгов прячется), но
     // помечается перенесённой: вердикт по скорости считает только новые.
-    const moved = !isClosed && (IMPORTED_SECTION.test(section) || /перенесен/i.test(line))
+    // Только по разделу: слово «перенесено» в тексте строки встречается и у настоящих
+    // долгов («перенесено на вечер»), и такая эвристика прятала бы рост.
+    const moved = !isClosed && IMPORTED_SECTION.test(section)
     if (moved) imported += 1
     ;(isClosed ? window.closed : window.opened).push({ ...row, day: date, moved })
   }

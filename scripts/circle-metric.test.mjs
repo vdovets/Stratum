@@ -124,6 +124,14 @@ test('verdict: сводка очереди сама по себе не даёт 
   assert.equal(verdict(result).circle, 'no', 'переносить очередь — не круг')
 })
 
+test('countLines: слово «перенесено» в строке не прячет настоящий долг', () => {
+  const text = ['## Долги сессии', '- [ ] P3. снимок Hostkey перенесено на вечер — (2026-12-09, своя строка)'].join('\n')
+  const r = countLines(text, '2026-12-06')
+  assert.equal(r.imported, 0, 'строка не из раздела свода — она новая')
+  assert.equal(r.window.opened.length, 1)
+  assert.equal(r.window.opened[0].moved, false)
+})
+
 test('countLines: свод под именем задачи тоже узнаётся', () => {
   const text = ['## Свод долгов регламента', '- [ ] **P2. из очереди** — (2026-12-12)'].join('\n')
   assert.equal(countLines(text, '2026-12-06').imported, 1)
