@@ -7,6 +7,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Локальный DSH на ноутбуке T490 — полигон | `feat/dsh-laptop-1` | `.agents/worktrees/dsh-laptop-1` | #655 | ждёт владельца: комплект и проверки готовы, мерж за владельцем (infra); живой прогон на T490 — за ним | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 | ждёт ревью: движок/метки/реестр/таймер и маршруты вебхука; установка, метки в Plane и выкладка ждут «да» | 2026-12-13 |
 | Витрина Spiral Stratum 2 — контур, история, реестр, зеркало | `feat/spiral-showcase-2` | `.worktrees/vitrina-2` | — | в работе: стражи пройдены, ждёт PR; деплой после «да» | 2026-12-13 |
 | tgbridge: группы и инструменты Telegram | `feat/tgbridge-groups-1` + `feat/tgbridge-telegram-tools-1` | `.agents/worktrees/tgbridge-groups-1`, `.agents/worktrees/feat/tgbridge-telegram-tools-1` | #307, #309 | ждёт ревью | 2026-12-09 |
