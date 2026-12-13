@@ -33,11 +33,35 @@ export const AREAS = [
     hint: 'страница «Бэкапы» — docs/backup-checks.md (что уходит, куда, сколько комплектов, как проверить)',
   },
   {
-    name: 'приёмник и плагины',
-    paths: ['infra/'],
+    // Плагины DSH, приёмник, MCP — всё, что ставится как отдельный процесс или
+    // расширение. Каталоги перечислены явно: новый каталог обязан появиться здесь,
+    // иначе тест покрытия скажет, что он ничей (урок 13.12).
+    name: 'плагины и приёмник',
+    paths: [
+      'infra/approval-explain/', 'infra/approvals-plugin/', 'infra/dsh/', 'infra/dsh-control/',
+      'infra/dsh-plane-mcp/', 'infra/dsh-push/', 'infra/dsh-pwa/', 'infra/dsh-reconnect/',
+      'infra/dsh-stratum-mcp/', 'infra/dsh-tags/', 'infra/ingress/', 'infra/pwa/',
+      'infra/questions-plugin/', 'infra/search/', 'infra/search-mcp/', 'infra/stratum-mcp/',
+      'infra/stt/',
+    ],
     pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md'],
     minLines: 3,
     hint: 'страница «Плагины», «MCP» или «Второе мнение», минимум 3 строки',
+  },
+  {
+    // Таймеры, бэкапы, панели и прочая инфраструктура без отдельного продукта:
+    // страница — README раздела задач или сам портал.
+    name: 'таймеры и панели',
+    paths: [
+      'infra/auth/', 'infra/btc/', 'infra/counter/', 'infra/journal-tests/',
+      'infra/kuma/', 'infra/memory-search/', 'infra/ollama/', 'infra/ops-runner/', 'infra/plane/',
+      'infra/portal/', 'infra/registry/', 'infra/spiral-site/',
+      'infra/tasks/',
+      'infra/tgbridge/', 'infra/tgbridge-test/',
+    ],
+    pages: ['docs/tasks/README.md', 'docs/portal/README.md', 'docs/portal/memory.md', 'docs/portal/plugins.md'],
+    minLines: 1,
+    hint: 'README раздела (docs/tasks/README.md) или страница портала',
   },
   {
     name: 'крипто',
@@ -102,19 +126,7 @@ export function checkPortal({ files = [], stats = null, body = '', bypass = '' }
   if (!Array.isArray(files)) {
     return { ok: false, areas: [], reason: 'не удалось получить список изменённых файлов (проверьте --base)' }
   }
-  // Каждый файл относим к САМОЙ конкретной области (самый длинный префикс):
-  // infra/backup/ важнее общего infra/, иначе бэкап требовал бы страницу плагинов.
-  const touchedNames = new Set()
-  for (const file of files) {
-    let best = null
-    for (const area of AREAS) {
-      for (const prefix of area.paths) {
-        if (file.startsWith(prefix) && (!best || prefix.length > best.length)) best = { name: area.name, length: prefix.length }
-      }
-    }
-    if (best) touchedNames.add(best.name)
-  }
-  const touched = AREAS.filter((area) => touchedNames.has(area.name))
+  const touched = AREAS.filter((area) => files.some((file) => area.paths.some((p) => file.startsWith(p))))
   const product = touched.filter((area) => area.name !== 'портал')
   if (product.length === 0) {
     return { ok: true, areas: [], reason: 'продуктовых правок нет — страница не нужна' }
