@@ -38,9 +38,11 @@ sudo bash /srv/stratum/volume/scripts/install-memory-search-timer.sh
 sudo bash /srv/stratum/volume/scripts/install-memory-search-timer.sh --apply
 ```
 
-До мержа PR #552 `refresh.sh` честно пишет «нет скрипта — пропуск» и выходит
-с кодом 0: таймер можно ставить заранее, он сам начнёт работать в ту же ночь
-после мержа.
+До мержа #552 установка невозможна не из вредности: unit ведёт на
+`/srv/stratum/volume/infra/memory-search/refresh.sh`, а этого файла в `main` ещё нет.
+После мержа — одна строка, таймер сам отработает в ту же ночь.
+
+Сам `refresh.sh` до мержа безопасен: пишет «нет скрипта — пропуск» и выходит с кодом 0.
 
 ## Проверка
 

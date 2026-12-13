@@ -5,7 +5,7 @@ worktree: .worktrees/feat-ollama-limits-memory-timer
 pr: "—"
 status: в работе
 date: 2026-12-13
-guards: не прогонялись
+guards: логик 5, навигатор 5, методист 5
 ---
 # Сессия 2026-12-13 — Ollama перестаёт брать все ядра, индекс догоняет сам
 ## Цель
@@ -15,7 +15,7 @@ guards: не прогонялись
 ## Сделано
 - `infra/ollama/`: `docker-compose.yml` (источник правды стека, том `ollama-models`, порт на мосту, `cpus: 4`, `mem_limit`=`memswap_limit`=3 ГБ, `OLLAMA_NUM_PARALLEL=1`, `MAX_LOADED_MODELS=1`, `KEEP_ALIVE=10m`), `apply-limits.sh` (те же лимиты через `docker update`), README.
 - `infra/memory-search/`: `.service`, `.timer` (04:20 + разброс, `Persistent=true`), `refresh.sh` (lock, `docker exec dsh … --build`, лог `/var/log/memory-search-refresh.log`), README.
-- `scripts/install-memory-search-timer.sh` — план → `--apply`; `docs/recon/`: ST-21 `ollama`, TM-07 `memory-search.timer`.
+- `scripts/install-memory-search-timer.sh` — план → `--apply`; `docs/recon/`: ST-21 `ollama`, TM-08 `memory-search.timer` (TM-07 занят PR #552); `docs/history/2026-12-13-ollama-limits.md` — что выкачено, грабли, откат и «да» владельца.
 ## Проверки
 - `bash -n`/`sh -n` на трёх скриптах — чисто; `links-check` — 542 файла; `knowledge-map --check` — 231/231; `portal-sync --check` — продуктовых правок нет.
 - стек пересоздан из файла: `cpus=4000000000`, `mem`=`swap`=3 ГБ, env `OLLAMA_*` на месте, том `ollama-models` сохранён, имя контейнера `ollama`; load 8,2 → 1,5, `bge-m3` импульс: холодный старт 6,5 с, тёплый запрос 0,63 с.
@@ -26,8 +26,10 @@ guards: не прогонялись
 ## Сомнения
 - Таймер не поставлен до мержа #552: unit ведёт на `/srv/stratum/volume/infra/memory-search/refresh.sh`, а в `main` его нет; ставить скриптом после мержа — одна строка.
 - 4 ядра из 6 длиннее сборку примерно в 1,5 раза — цена названа осознанно; если помешает, `CPUS=3`.
+- Стек пересоздан из несмёрженной ветки (в `main` `infra/ollama/` ещё нет): до мержа деплой из `main` снимет лимиты — мерж в тот же день.
+- «На лету» закрыто наполовину: ночной догон есть, предупреждения о устаревшем индексе при `--query` нет — четыре P2-строки в `docs/backlog.md`.
 - Код-правки индекса (свежесть при `--query`, сверка `model`/`chunkChars`, покрытие) не сделаны: файл в PR #552, чужая ветка.
 ## Публикация
 нет
 Простыми словами: модель для поиска больше не съедает все ядра, а индекс памяти сам догоняет документы раз в сутки, без вечерних «а не пора ли пересобрать».
-приёмка: 3 вопроса, до/после — до: без лимитов load 8,2 и Dozzle 92 %; после: `cpus=4`, своп 0; до: индекс обновлялся только вручную; после: таймер 04:20 + `Persistent`; до: установка = память агента; после: одна строка установщика и лог.
+приёмка: 3 вопроса, до/после — ⓐ лимиты: до load 8,2 и 92 % CPU у `ollama`; после `cpus=4`, своп 0, load 1,5; ⓑ догон индекса: до только вручную; после unit+timer 04:20 `Persistent`, установщик одной строкой; ⓒ запрос: до 9–11 с в очереди; после 0,63 с на тёплой модели. Не проверено: полная сборка под 3 ГБ без свопа (лимит памяти — прежний).
