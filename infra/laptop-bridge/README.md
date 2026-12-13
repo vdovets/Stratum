@@ -71,7 +71,16 @@ AGENTS.md § Терминал).
 3. `pwm login` — вход в Perplexity Pro по email и коду из письма. Токен остаётся
    на ноутбуке и никуда не копируется.
 4. `$env:PWM_CONNECTORS_ENABLED=0; pwm serve-mcp --transport streamable-http` —
-   демон MCP на `127.0.0.1:8000`.
+   демон MCP на `127.0.0.1:8000`, путь `/mcp`.
+
+   **Если `pwm` не найден, а `uv tool install` говорит «уже установлен»** — пакет стоит,
+   но каталог инструментов uv не в `PATH`. Одна строка на сеанс:
+   `$bin = uv tool dir --bin; $env:Path = "$bin;$env:Path"; pwm --version`.
+   Чтобы не повторять: `[Environment]::SetEnvironmentVariable('Path', "$bin;" + [Environment]::GetEnvironmentVariable('Path','User'), 'User')`.
+
+   Проверено 14.12 в контейнере: `pwm serve-mcp --transport streamable-http` отдаёт
+   рукопожатие на `/mcp` (`serverInfo: perplexity-web-mcp 2.14.7`, протокол `2025-06-18`),
+   а `infra/laptop-bridge/probe.mjs --initialize` его читает.
 5. В PowerShell (не в cmd):
 
    ```powershell

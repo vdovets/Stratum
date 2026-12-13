@@ -41,6 +41,7 @@ Perplexity Pro с IP дата-центра получает **403 (Cloudflare)**
 | Падение сенсора | `failOnStartupError: false`: выключенный ноутбук не мешает профилю загружаться |
 | Что именно стоит на ноутбуке | `pwm-mcp` = `perplexity-web-mcp-cli` (PyPI, Python 3.10–3.13): CLI `pwm`, MCP-сервер и HTTP-демон `pwm serve-mcp --transport streamable-http` (по умолчанию `127.0.0.1:8000/mcp`) |
 | 22 инструмента `pplx_*` | в DSH видны как `mcp__laptop__*`; их схема — цена в каждом запросе (0019), мерить `token-report --schema` |
+| Проверено локально 14.12 | `pwm serve-mcp --transport streamable-http` отдаёт MCP на `/mcp`; рукопожатие — `perplexity-web-mcp 2.14.7`, протокол `2025-06-18`; `probe --initialize` его читает |
 | Коннекторы аккаунта | выключаются на ноутбуке: `PWM_CONNECTORS_ENABLED=0` — иначе локальный агент видит данные корпоративных коннекторов |
 
 ## Почему так, а не иначе
