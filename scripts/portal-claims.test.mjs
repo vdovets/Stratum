@@ -101,6 +101,20 @@ test('пересборка в той же ветке делает базой в�
   } finally { rmSync(repo, { recursive: true, force: true }) }
 })
 
+test('незакоммиченный бамп версии виден снимку: рабочее дерево важнее HEAD', () => {
+  const repo = fixture()
+  try {
+    sh(repo, 'checkout', '-q', '-b', 'feat/demo-2')
+    // Версия поднята в файле, коммита ещё нет — снимок собирают именно так.
+    write(repo, 'projects/demo/package.json', pkg('1.1.0'))
+    const built = run(repo)
+    assert.equal(built.code, 0, built.err)
+    assert.equal(snapshotBase(repo), '1.1.0', 'база — версия из рабочего дерева, а не из старого HEAD')
+    const checked = run(repo, ['--check'])
+    assert.equal(checked.code, 0, checked.err)
+  } finally { rmSync(repo, { recursive: true, force: true }) }
+})
+
 test('после мержа в main снимок остаётся зелёным', () => {
   const repo = fixture()
   try {

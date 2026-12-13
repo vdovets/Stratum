@@ -186,6 +186,17 @@ export async function ghApi(path, token, accept = 'application/vnd.github+json')
 
 // --- чтение из git ---------------------------------------------------------
 
+/** Версия из рабочего дерева: снимок собирают до коммита, HEAD ещё старый. */
+function readWorkingVersion(repo, project) {
+  try {
+    const raw = readFileSync(join(repo, 'projects', project, PROJECT_FILE), 'utf8')
+    const version = JSON.parse(raw).version
+    return version ? String(version) : null
+  } catch {
+    return null
+  }
+}
+
 function readProjectVersion(git, ref, project) {
   const raw = git.try('show', `${ref}:projects/${project}/${PROJECT_FILE}`)
   if (!raw) return null
@@ -248,7 +259,9 @@ export async function collectClaims({
       // Версия в этом коммите (HEAD): после мержа станет версией main. Снимок
       // портала сверяется с ней, а не с базой — иначе PR с поднятой версией
       // проходит проверку, а main краснеет после мержа (инцидент 2026-12-09).
-      headVersion: readProjectVersion(git, 'HEAD', project),
+      // Рабочее дерево важнее HEAD: снимок собирают до коммита, и старая база в нём
+      // давала два красных прогона CI даром (падение 13.12). В CI дерево = коммит.
+      headVersion: readWorkingVersion(repo, project) ?? readProjectVersion(git, 'HEAD', project),
       ownVersion: branch ? readProjectVersion(git, branch, project) : null,
       occupied: [],
     }
