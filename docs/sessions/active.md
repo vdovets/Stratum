@@ -32,6 +32,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Бэкап, память по смыслу, свежесть и Kuma | `fix/backup-memory-1` | `.worktrees/backup-memory-1` | — | в работе | 2026-12-13 |
 | Витрина Spiral Stratum 2 — контур, история, реестр, зеркало | `feat/spiral-showcase-2` | `.worktrees/vitrina-2` | — | в работе | 2026-12-13 |
 | Граница чтения — шелл (профиль DSH и приватные ключи) | `feat/control-bash-guard-1` | `.worktrees/control-bash-guard-1` | — | в работе | 2026-12-13 |
+| Замок сборки индекса внутри скрипта | `fix/memory-lock-1` | `.worktrees/memory-lock-1` | — | в работе | 2026-12-13 |
 | Индекс памяти — чекпоинт в partial, тревога и таймаут | `fix/memory-index-1` | `.worktrees/memory-index-1` | — | в работе | 2026-12-13 |
 | Интервал монитора бэкапа и правка Kuma без UI | `fix/kuma-interval-1` | `.worktrees/kuma-interval-1` | — | в работе | 2026-12-13 |
 | Метрика круга: недельный свод не должен выглядеть ростом долгов | `fix/circle-import-1` | `.worktrees/circle-import` | — | в работе | 2026-12-13 |
