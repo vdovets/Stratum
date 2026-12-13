@@ -189,6 +189,9 @@
   дописывает маркер `portal-bypass: …`, который читает CI — как у гейта стражей.
 - В CI это job `portal` (job `plugins-ci.yml`); в `gh-pr.mjs` — тот же гейт до создания PR.
 - Локально без python: `node scripts/portal-lint.mjs` — источники на месте, разделы и схема целы.
+- Смысл: `node scripts/portal-meaning.mjs --page docs/portal/<страница>.md` — советчик
+  на локальной Ollama (bge-m3): ближайшие фрагменты портала к диффу и вердикт
+  «ложится / GAP». Не гейт: в CI Ollama нет, вызов пропускается.
 - Каждая выкладка портала ставит тег `portal-v<версия>` на коммит сборки
   (`scripts/release-tag.mjs --project portal`); `preflight.sh` показывает разрыв,
   как для бота.

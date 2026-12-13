@@ -5,7 +5,7 @@
 кабинеты из docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
 Правила разделения сайтов — docs/portal-map.md.
 """
-import os, re, html, json, shutil, subprocess, urllib.request, urllib.error, hashlib
+import os, re, html, json, time, shutil, subprocess, urllib.request, urllib.error, hashlib
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 import checks_page
@@ -66,7 +66,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.24.0'
+VERSION = '1.25.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -1260,6 +1260,48 @@ def _claims_snapshot():
             f'<h3>Версии</h3>{versions_html}<h3>T-ID</h3>{ids_html}')
 
 
+CLAIMS_DIR = os.path.join(REPO, '.cache', 'session-claims')
+
+
+def live_claims(now=None):
+    """Живые заявки сессий: кто что трогает (scripts/session-claim.mjs).
+
+    Читает общий том .cache — его копирует в дерево сборки deploy-tgbridge.sh;
+    в CI каталога нет, и раздел честно says «карта пуста».
+    """
+    now = now or time.time()
+    rows = []
+    try:
+        names = [n for n in os.listdir(CLAIMS_DIR) if n.endswith('.json')]
+    except OSError:
+        return rows
+    for name in names:
+        try:
+            claim = json.load(open(os.path.join(CLAIMS_DIR, name), encoding='utf-8'))
+            age = now - float(claim.get('ts', 0)) / 1000
+            if age > float(claim.get('ttl', 90)) * 60:
+                continue
+            rows.append((claim.get('topic') or 'без темы', claim.get('paths') or [],
+                         int(age // 60), name[:-5]))
+        except Exception:
+            continue
+    return sorted(rows, key=lambda r: r[2])
+
+
+def claims_block():
+    rows = live_claims()
+    if not rows:
+        return ('<p class=hint>Карта заявок пуста: никто ничего не заявил '
+                '(или заявки истекли). Механизм — <code>scripts/session-claim.mjs</code>, '
+                'описание — <code>docs/session-coordination.md</code>.</p>')
+    body = ''.join(
+        f'<tr><td>{html.escape(topic)}</td><td class=d><code>{html.escape(", ".join(paths))}</code></td>'
+        f'<td class=d>{age} мин</td><td class=d>{html.escape(cid)}</td></tr>'
+        for topic, paths, age, cid in rows)
+    return ('<table><tr><th>тема</th><th>пути</th><th>держится</th><th>сессия</th></tr>'
+            + body + '</table>')
+
+
 def page_sessions():
     active_rows = sessions_rows(active_sessions())
     files = []
@@ -1286,6 +1328,11 @@ def page_sessions():
 (Plugins → Manage session), здесь — журнал и правила.</p>
 <h2>Сейчас в работе</h2>
 <table><tr><th>тема</th><th>ветка</th><th>дерево</th><th>PR</th><th>статус</th><th>обновлено</th></tr>{active_rows}</table>
+<h2>Кто что трогает сейчас</h2>
+<p class=meta>Заявки <code>scripts/session-claim.mjs</code>: путь и тема на 90 минут. Путь в чужой
+заявке — повод договориться, а не запрет; <code>preflight.sh</code> печатает ту же карту,
+а <code>gh-pr.mjs</code> предупреждает, если дифф задевает чужое.</p>
+{claims_block()}
 <h2>Версии и T-ID</h2>
 <p class=meta>Снимок — <code>node scripts/portal-claims.mjs</code>; правки страницы руками не нужны.
 Правила чисел — <code>docs/branch-guard.md</code>.</p>

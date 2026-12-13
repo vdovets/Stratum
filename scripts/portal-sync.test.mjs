@@ -20,6 +20,14 @@ test('код бота без страницы — отказ с подсказк
   assert.match(res.areas[0].hint, /Бот/)
 })
 
+test('страница без нужных разделов не считается обновлением', () => {
+  const files = ['projects/tgbridge/src/ui.js', 'docs/portal/bot-features.md']
+  const empty = { 'docs/portal/bot-features.md': '## Что умеет\n' + '\n'.repeat(10) }
+  assert.equal(checkPortal({ files, contents: empty }).ok, false, 'пустые строки — не смысл')
+  const full = { 'docs/portal/bot-features.md': '## Что умеет\nтекст\n## Как это работает\nтекст' }
+  assert.equal(checkPortal({ files, contents: full }).ok, true)
+})
+
 test('страница обновилась на 1 строку — это ещё не обновление', () => {
   const files = ['projects/tgbridge/src/ui.js', 'docs/portal/bot-features.md']
   assert.equal(checkPortal({ files, stats: { 'docs/portal/bot-features.md': { added: 1 } } }).ok, false)
