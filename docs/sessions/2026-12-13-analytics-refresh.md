@@ -2,8 +2,8 @@
 topic: Аналитика портала: суточный снимок
 branch: docs/analytics-refresh-1
 worktree: .worktrees/analytics-refresh
-pr: —
-status: в работе
+pr: "#576 — влит d4c24d4"
+status: влито
 date: 2026-12-13
 guards: логик 5, навигатор 5, методист 5
 ---
@@ -19,16 +19,17 @@ guards: логик 5, навигатор 5, методист 5
 - PR 12.12 — 139 открыто / 128 влито (было 83/79), медиана до мержа 0 ч, выборка 477; проверки: `portal` 9 → 1 красный из 123 (7 % → 1 %), `plugins` 33 → 14 (28 % → 11 %), `recon` и `tgbridge` — 0, впервые в списке `mirror-public` — 2 из 9 (22 %).
 ## Проверки
 - Проверено: `analytics.mjs` — 8 блоков без ошибок, `analytics-fresh.mjs` — снимок свежий (0 ч); `sessions-index.mjs`, `links-check.mjs` (552 файла), `check-session-card.mjs`, `knowledge-map.mjs --check` (233/233) — чисто; `portal-sync.mjs --check --base origin/main` — продуктовых правок нет (docs-only); `check-secrets.sh` — чисто.
-- После мержа (не проверено): `bash scripts/deploy-tgbridge.sh --portal-only` — сборка из `origin/main` через `build-from-main.sh`, не из этого дерева; затем на хосте `grep -o 'снимок [^<]*' /opt/stacks/portal/html/analytics.html` — дата `2026-12-13`, версия 1.24.0 и новый commit в подвале.
+- После мержа: `bash scripts/deploy-tgbridge.sh --portal-only` — «портал обновлён», 122 файла, `portal built … v1.24.0 d4c24d4`; на хосте страница отдаёт `Снимок: 2026-12-13T06:00:30Z`, подвал `v1.24.0 · d4c24d4 · хеш`; `curl https://core.offlinenet.io/analytics.html` — 401 (Access List, страница жива).
 ## Открыто
-- «Живость» показывает `stratum-backup.timer` = fail (11.12): сборщик читает **закоммиченный** `docs/tasks/host-status.json`, а хост-таймер пишет свежий (13.12, ok) только в `/workspace`; долг в бэклоге (P2/P3) без этого последствия — строкой в `inbox/duty/ledger.md` (к записи в конце сессии, ещё не записано).
+- «Живость» показывает `stratum-backup.timer` = fail (11.12): сборщик читает **закоммиченный** `docs/tasks/host-status.json`, а хост-таймер пишет свежий (13.12, ok) только в `/workspace`; записано в `inbox/duty/ledger.md` (P3, с ссылкой на страницу) — как и отсутствие проверки живой страницы командой (P2).
 ## Сомнения
 - приёмка: 4 вопроса, до прогона — дата снимка = сегодня; числа страницы = снимок; версия и commit в подвале; ссылка открывается; носитель — задание расписания, файла `inbox/acceptance/…` нет.
 - Окно PR — выборка 477, медиана по срезу, а не по всей истории (известно с 12.12); «за сутки» у разных блоков — разные окна (трафик 6 дней, код за месяц).
 - `VERSION` не поднимается: правка только данных, новая выкладка видна по commit и времени сборки в подвале.
 ## Публикация
-нет
+d4c24d4
 ## Дифф
-- `docs/portal/analytics.json`, эта карточка, `docs/sessions/active.md` (генерируется).
+- `docs/portal/analytics.json`, эта карточка, `docs/sessions/active.md` (генерируется);
+  дерево `.worktrees/analytics-refresh` и ветку `docs/analytics-refresh-1` убрать после этого PR.
 
 Простыми словами: цифры на странице аналитики снова про сегодняшний день, а не про вчерашний.
