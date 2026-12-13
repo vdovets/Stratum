@@ -59,7 +59,7 @@ on_exit() {
 trap on_exit EXIT
 
 echo "== сборка из origin/main $SHORT"
-node "$ROOT/scripts/release-history.mjs" --out "$SRC"
+node "$BUILD/scripts/release-history.mjs" --out "$SRC"  # источники — из сборки, не из рабочего дерева
 FILES="$(find "$SRC" -type f | wc -l)"
 PAGES="$(find "$SRC" -type f -name '*.html' | wc -l)"
 echo "   $FILES файлов, из них $PAGES HTML"
