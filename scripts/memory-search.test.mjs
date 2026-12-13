@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+/**
+ * @file scripts/memory-search.test.mjs
+ * @role Тесты memory-search без сети и без Ollama: нарезка, векторы, инкрементальная
+ *       сборка и поиск проверяются на подменённом эмбеддере.
+ *
+ *   node --test scripts/memory-search.test.mjs
+ */
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+
+import {
+  buildIndex,
+  chunkText,
+  cosine,
+  decodeVector,
+  encodeVector,
+  estimateTokens,
+  loadIndex,
+  saveIndex,
+  searchIndex,
+  topK,
+  CHUNK_CHARS,
+} from './memory-search.mjs'
+
+/** Детерминированный «эмбеддер»: три темы вместо 1024 измерений. */
+function fakeEmbed(calls = { count: 0 }) {
+  const fn = async (texts) => {
+    calls.count += texts.length
+    return texts.map((text) => {
+      if (/alpha/.test(text)) return [1, 0, 0]
+      if (/beta/.test(text)) return [0, 1, 0]
+      return [0, 0, 1]
+    })
+  }
+  fn.calls = calls
+  return fn
+}
+
+function tempRepo(files) {
+  const repo = mkdtempSync(join(tmpdir(), 'memory-search-'))
+  for (const [rel, text] of Object.entries(files)) {
+    const full = join(repo, rel)
+    mkdirSync(join(full, '..'), { recursive: true })
+    writeFileSync(full, text)
+  }
+  return repo
+}
+
+test('фрагменты: шапка карточки пропускается, строка начала верная', () => {
+  const text = ['---', 'topic: Бэкапы', '---', '# Про бэкапы', '', 'Внешние копии уходят на Диск частями.', '', '## Схема', 'таймер 03:30'].join('\n')
+  const chunks = chunkText(text, { maxChars: 10000, minChars: 10 })
+  assert.equal(chunks.length, 1)
+  assert.equal(chunks[0].line, 4, 'первая строка после шапки — четвёртая')
+  assert.ok(chunks[0].text.includes('Внешние копии'), chunks[0].text)
+  assert.ok(!chunks[0].text.includes('topic: Бэкапы'), 'шапка в фрагмент не идёт')
+})
+
+test('фрагменты: длинный текст режется и каждая часть помнит строку', () => {
+  const paragraph = 'Слово '.repeat(120)
+  const text = Array.from({ length: 8 }, (_, i) => `## Раздел ${i}\n\n${paragraph}`).join('\n\n')
+  const chunks = chunkText(text, { maxChars: 1500, minChars: 50 })
+  assert.ok(chunks.length >= 3, 'документ должен разрезаться')
+  let previous = 0
+  for (const chunk of chunks) {
+    assert.ok(chunk.text.length <= 1500 + 800, String(chunk.text.length))
+    assert.ok(chunk.line >= 1 && chunk.line > previous - 1)
+    previous = chunk.line
+  }
+  assert.deepEqual(chunkText('   ', {}), [])
+})
+
+test('вектор переживает base64-кодирование', () => {
+  const values = Array.from({ length: 1024 }, (_, i) => i / 3)
+  const decoded = decodeVector(encodeVector(values))
+  assert.equal(decoded.length, values.length)
+  assert.ok(Math.abs(decoded[10] - values[10]) < 1e-6)
+})
+
+test('косинус и топ-k', () => {
+  assert.ok(Math.abs(cosine([1, 0, 0], [1, 0, 0]) - 1) < 1e-6)
+  assert.ok(Math.abs(cosine([1, 0, 0], [0, 1, 0])) < 1e-6)
+  const top = topK(
+    [
+      { name: 'c', score: 0.1 },
+      { name: 'a', score: 0.9 },
+      { name: 'b', score: 0.5 },
+    ],
+    2,
+  )
+  assert.deepEqual(top.map((x) => x.name), ['a', 'b'])
+})
+
+test('инкрементальная сборка: без изменений эмбеддер не зовётся', async () => {
+  const repo = tempRepo({
+    'docs/a.md': '# Alpha\n\n' + 'alpha '.repeat(300),
+    'docs/sessions/card.md': '# Beta\n\n' + 'beta '.repeat(300),
+  })
+  try {
+    const calls = { count: 0 }
+    const embed = fakeEmbed(calls)
+    const first = await buildIndex({ repo, embed, indexPath: '.cache/index.json' })
+    saveIndex(first.index, repo, '.cache/index.json')
+    const chunksFirst = Object.values(first.index.files).reduce((s, f) => s + f.chunks.length, 0)
+    assert.ok(chunksFirst >= 2)
+    assert.ok(calls.count >= 2)
+
+    const before = calls.count
+    const second = await buildIndex({ repo, embed, indexPath: '.cache/index.json' })
+    assert.equal(second.reused, 2, 'оба файла должны переиспользоваться')
+    assert.equal(calls.count, before, 'эмбеддер не должен вызываться повторно')
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('изменённый файл пересчитывается, остальные переиспользуются', async () => {
+  const repo = tempRepo({ 'docs/a.md': 'alpha '.repeat(200), 'docs/b.md': 'beta '.repeat(200) })
+  try {
+    const calls = { count: 0 }
+    const embed = fakeEmbed(calls)
+    const first = await buildIndex({ repo, embed, indexPath: 'index.json' })
+    saveIndex(first.index, repo, 'index.json')
+    const before = calls.count
+    writeFileSync(join(repo, 'docs/a.md'), 'alpha изменённый '.repeat(200))
+    const again = await buildIndex({ repo, embed, indexPath: 'index.json' })
+    assert.equal(again.reused, 1)
+    assert.ok(calls.count > before)
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('поиск возвращает документ, а не случайный фрагмент', async () => {
+  const repo = tempRepo({
+    'docs/alpha.md': '# Alpha\n\n' + 'alpha внешние копии бэкапа '.repeat(80),
+    'docs/beta.md': '# Beta\n\n' + 'beta про задачи и планер '.repeat(80),
+  })
+  try {
+    const embed = fakeEmbed()
+    const { index } = await buildIndex({ repo, embed, indexPath: 'index.json' })
+    const results = await searchIndex('alpha', { index, top: 2, embed })
+    assert.equal(results[0].path, 'docs/alpha.md')
+    assert.ok(results[0].score > 0.99)
+    assert.ok(results[0].text.includes('alpha'))
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('индекс читается с диска и не принимает чужую модель', async () => {
+  const repo = tempRepo({ 'docs/a.md': 'alpha '.repeat(200) })
+  try {
+    const { index } = await buildIndex({ repo, embed: fakeEmbed(), indexPath: 'state/index.json' })
+    const file = saveIndex(index, repo, 'state/index.json')
+    const loaded = loadIndex(repo, 'state/index.json')
+    assert.deepEqual(Object.keys(loaded.files), ['docs/a.md'])
+    assert.ok(Math.abs(decodeVector(loaded.files['docs/a.md'].chunks[0].vec)[0] - 1) < 1e-6)
+    assert.ok(file.startsWith(repo))
+    const foreign = { ...loaded, model: 'nomic-embed-text' }
+    writeFileSync(join(repo, 'state/index.json'), JSON.stringify(foreign))
+    assert.equal(loadIndex(repo, 'state/index.json'), null, 'чужая модель — индекс не наш')
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('оценка токенов по символам согласована с 0020', () => {
+  assert.equal(estimateTokens(2500), 1000)
+  assert.equal(estimateTokens(0), 0)
+})

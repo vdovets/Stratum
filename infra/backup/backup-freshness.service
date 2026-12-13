@@ -3,5 +3,5 @@ Description=Check the latest restic snapshot and push freshness to Kuma
 
 [Service]
 Type=oneshot
-ExecStart=/srv/stratum/volume/infra/backup/backup-freshness.sh
+ExecStart=/usr/local/bin/backup-freshness.sh
 Nice=10

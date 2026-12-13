@@ -6,7 +6,7 @@
  *       инструментов и служебного контекста — и кладёт во временный файл вне
  *       репозитория. `--query` ищет по выжимке с IDF, `--stats` показывает объём.
  * @exports main, parseArgs, collectSessionFiles, extractReplies, buildCorpus,
- *          loadCorpus, queryCorpus, tokenize, scrub
+ *          loadCorpus, queryCorpus, tokenize, scrub, countBlocks, blocksReport
  *
  * Зачем: штатный поиск по сессиям на нашем объёме не укладывается в 30 секунд,
  * а 798 МБ распакованной истории сжимаются до 4,2 МБ текста за ~19 секунд.
@@ -21,6 +21,7 @@
  *   node scripts/recall.mjs --build [--out /tmp/recall/corpus.tsv] [--days N]
  *   node scripts/recall.mjs --query "куда мы девали restic"
  *   node scripts/recall.mjs --stats
+ *   node scripts/recall.mjs --blocks [--session <часть id>]  # шаги и «Простыми словами»
  *
  * Код возврата: 0 — ок, 1 — нет выжимки/ничего не нашлось, 2 — аргументы.
  */
@@ -49,6 +50,8 @@ export function parseArgs(argv) {
     const a = argv[i]
     if (a === '--build') opts.build = true
     else if (a === '--stats') opts.stats = true
+    else if (a === '--blocks') opts.blocks = true
+    else if (a === '--session') { opts.session = argv[++i] ?? '' }
     else if (a === '--query') { opts.query = argv[i + 1] ?? ''; i++ }
     else if (a === '--home') opts.home = argv[++i] ?? opts.home
     else if (a === '--out') opts.out = argv[++i] ?? opts.out
@@ -57,7 +60,7 @@ export function parseArgs(argv) {
     else if (a === '--help' || a === '-h') opts.help = true
     else return { error: `неизвестный аргумент: ${a}` }
   }
-  if (!opts.build && !opts.stats && opts.query == null) return { error: 'нужен режим: --build, --query или --stats' }
+  if (!opts.build && !opts.stats && !opts.blocks && opts.query == null) return { error: 'нужен режим: --build, --query, --stats или --blocks' }
   if (opts.query === '') return { error: '--query требует текст' }
   return opts
 }
@@ -141,6 +144,43 @@ export function extractReplies(rawText, { session = '', since = 0 } = {}) {
     kept.push({ date, session, role: ev.type === 'user/message' ? 'Q' : 'A', text: masked.text })
   }
   return { kept, dropped }
+}
+
+/**
+ * Метрики одной сессии по журналу: шаги, реплики человека и строки
+ * «Простыми словами» в ответах агента.
+ *
+ * Зачем: класс «длинная сессия без строки для владельца» повторялся 13 раз
+ * (S-2026-12-0004…0073), правило есть, а проверки нет. Карточку пишут руками,
+ * журнал — нет: считаем по нему.
+ */
+export function countBlocks(rawText) {
+  let steps = 0
+  let replies = 0
+  let blocks = 0
+  for (const line of String(rawText).split('\n')) {
+    if (!line) continue
+    let ev
+    try { ev = JSON.parse(line) } catch { continue }
+    if (ev.type === 'step/start') { steps++; continue }
+    if (ev.type !== 'user/message' && ev.type !== 'assistant/message') continue
+    const text = replyText(ev.data || {})
+    if (!text.trim()) continue
+    if (ev.type === 'user/message') { replies++; continue }
+    blocks += (text.match(/^Простыми словами:/gm) ?? []).length
+  }
+  return { steps, replies, blocks }
+}
+
+/** Метрики по журналу сессии: указанной частью id или последней по времени. */
+export function blocksReport({ home = DEFAULT_HOME, session = '', files = null } = {}) {
+  const all = files ?? collectSessionFiles(home)
+  const pick = session
+    ? all.find((file) => file.includes(session))
+    : [...all].sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]
+  if (!pick) return null
+  const journal = readJournal(pick)
+  return { file: pick, ...countBlocks(journal.lines.join('\n')) }
 }
 
 /** Сборка выжимки: журналы → TSV вне репозитория (600). */
@@ -232,12 +272,27 @@ function print(text) { process.stdout.write(`${text}\n`) }
 export function main(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv)
   if (opts.error) { print(`ошибка: ${opts.error}`); return 2 }
-  if (opts.help) { print('см. шапку scripts/recall.mjs: --build, --query, --stats'); return 0 }
+  if (opts.help) { print('см. шапку scripts/recall.mjs: --build, --query, --stats, --blocks'); return 0 }
 
   if (opts.build) {
     const res = buildCorpus({ home: opts.home, out: opts.out, days: opts.days })
     print(`выжимка: ${res.replies} реплик из ${res.sessions} журналов · ${(res.bytes / 1048576).toFixed(1)} МБ из ${(res.rawBytes / 1048576).toFixed(0)} МБ · скрыто: секретов ${res.dropped.secrets}, служебного ${res.dropped.seeds}, инструментов ${res.dropped.tools}`)
     print(`файл: ${res.out} (права 600, вне репозитория)`)
+    return 0
+  }
+
+  if (opts.blocks) {
+    const report = blocksReport({ home: opts.home, session: opts.session })
+    if (!report) { print('журналов сессий нет'); return 1 }
+    print(`сессия ${basename(dirname(report.file))}: шагов ${report.steps}, реплик ${report.replies}, строк «Простыми словами» ${report.blocks}`)
+    if (report.steps > 40 && report.blocks === 0) {
+      print('нарушение: длинная сессия без строки «Простыми словами» (AGENTS §План и цель)')
+      return 1
+    }
+    if (report.steps > 40 && report.blocks * 40 < report.steps) {
+      // Одна строка на 400 шагов формально «есть», а правила «в каждом блоке» не выполняет.
+      print('предупреждение: строк «Простыми словами» меньше, чем раз в 40 шагов — правило про каждый блок не выполняется')
+    }
     return 0
   }
 

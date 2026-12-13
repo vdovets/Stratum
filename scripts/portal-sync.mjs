@@ -26,6 +26,12 @@ export const AREAS = [
     hint: 'страница «Бот» — docs/portal/bot-features.md (что умеет); схема bot-flow.svg дополняет, но одна не считается',
   },
   {
+    name: 'бэкап',
+    paths: ['infra/backup/', 'scripts/install-backup-freshness.sh'],
+    pages: ['docs/backup-checks.md'],
+    hint: 'страница «Бэкапы» — docs/backup-checks.md (что уходит, куда, сколько комплектов, как проверить)',
+  },
+  {
     name: 'приёмник и плагины',
     paths: ['infra/'],
     pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md'],
@@ -75,7 +81,19 @@ export function checkPortal({ files = [], body = '', bypass = '' } = {}) {
   if (!Array.isArray(files)) {
     return { ok: false, areas: [], reason: 'не удалось получить список изменённых файлов (проверьте --base)' }
   }
-  const touched = AREAS.filter((area) => files.some((file) => area.paths.some((p) => file.startsWith(p))))
+  // Каждый файл относим к САМОЙ конкретной области (самый длинный префикс):
+  // infra/backup/ важнее общего infra/, иначе бэкап требовал бы страницу плагинов.
+  const touchedNames = new Set()
+  for (const file of files) {
+    let best = null
+    for (const area of AREAS) {
+      for (const prefix of area.paths) {
+        if (file.startsWith(prefix) && (!best || prefix.length > best.length)) best = { name: area.name, length: prefix.length }
+      }
+    }
+    if (best) touchedNames.add(best.name)
+  }
+  const touched = AREAS.filter((area) => touchedNames.has(area.name))
   const product = touched.filter((area) => area.name !== 'портал')
   if (product.length === 0) {
     return { ok: true, areas: [], reason: 'продуктовых правок нет — страница не нужна' }
