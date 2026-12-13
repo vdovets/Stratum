@@ -1,0 +1,12 @@
+{
+  "name": "@stratum/dsh-laptop-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Config-only bundle: connects the DSH agent to the MCP sensor running on the owner's laptop through a reverse SSH tunnel",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import net from 'node:net'
+import { parseArgs, explain, tcpCheck } from '../probe.mjs'
+
+const opts = { host: '172.20.0.1', port: 8410, timeout: 200 }
+
+test('explain names the cause for each socket code', () => {
+  assert.match(explain('ECONNREFUSED', opts), /туннель не поднят/)
+  assert.match(explain('ETIMEDOUT', opts), /нет ответа/)
+  assert.match(explain('ENETUNREACH', opts), /docker-мост/)
+  assert.match(explain('WEIRD', opts), /ошибка WEIRD/)
+})
+
+test('parseArgs keeps defaults and reads numbers', () => {
+  const parsed = parseArgs(['--port', '9000', '--timeout', '10', '--json', '--initialize'])
+  assert.equal(parsed.port, 9000)
+  assert.equal(parsed.timeout, 10)
+  assert.equal(parsed.json, true)
+  assert.equal(parsed.initialize, true)
+  assert.equal(parseArgs([]).host, '172.20.0.1')
+})
+
+test('tcpCheck refuses a closed port instead of hanging', async () => {
+  const server = net.createServer()
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const { port } = server.address()
+  await new Promise((resolve) => server.close(resolve))
+
+  const started = Date.now()
+  const result = await tcpCheck({ host: '127.0.0.1', port, timeout: 2000 })
+  assert.equal(result.ok, false)
+  assert.ok(['ECONNREFUSED', 'PROBE_TIMEOUT'].includes(result.code))
+  assert.match(result.reason, /мост|туннель|нет ответа|отклонено/)
+  assert.ok(Date.now() - started < 2000, 'probe must not wait for the full timeout on refusal')
+})
+
+test('tcpCheck sees an open port and reports milliseconds', async () => {
+  const server = net.createServer((socket) => socket.end())
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const { port } = server.address()
+  const result = await tcpCheck({ host: '127.0.0.1', port, timeout: 2000 })
+  await new Promise((resolve) => server.close(resolve))
+  assert.equal(result.ok, true)
+  assert.equal(typeof result.ms, 'number')
+})
