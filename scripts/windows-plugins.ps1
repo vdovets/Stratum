@@ -66,7 +66,13 @@ foreach ($p in $Plugins) {
   $localPath = (Join-Path $Repo $p.Path) -replace '\\', '/'
   $spec = if ($p.Kind -eq 'link') { "link:$localPath" } else { "$($p.Name)@$($p.Version)" }
 
-  if ($installed -and $installed -match [regex]::Escape($p.Name)) {
+  # Пропускаем только когда стоит именно эта версия: по одному имени можно
+  # замолчатно оставить старую версию, хотя пин говорит другую.
+  $pinnedPattern = '' + [regex]::Escape($p.Name) + '[@\s]+' + [regex]::Escape([string]$p.Version)
+  $already = $p.Kind -eq 'link'
+    ? ($installed -match [regex]::Escape($p.Name))
+    : ($installed -match $pinnedPattern)
+  if ($installed -and $already) {
     Write-Host "= $($p.Name) — уже стоит, пропускаю" -ForegroundColor DarkGray
     continue
   }
