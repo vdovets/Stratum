@@ -4,6 +4,8 @@
 Источник — журнал на хосте `/opt/stacks/journal/deploys.jsonl`, вне git: строки
 пишут только деплой-скрипты (`scripts/deploy-journal.sh`), по строке на выкладку.
 Страница статическая и честная: нет файла — пишет «журнал пуст», а не рисует ноль.
+С 13.12 журнал разрезан по целям (портал, сайт, мост), чтобы при росте не листать
+общую простыню.
 """
 import html
 import json
@@ -14,7 +16,12 @@ JOURNAL = os.environ.get('DEPLOY_JOURNAL', '/opt/stacks/journal/deploys.jsonl')
 MSK = timezone(timedelta(hours=3))
 LIMIT = 50
 
-TARGET = {'portal': 'портал', 'spiral-site': 'сайт Spiral', 'tgbridge': 'мост Telegram'}
+TARGETS = (
+    ('portal', 'Портал'),
+    ('spiral-site', 'Сайт Spiral'),
+    ('tgbridge', 'Мост Telegram'),
+)
+TARGET = dict(TARGETS)
 ICON = {'ok': '✅', 'failed': '❌'}
 
 LEAD = ('<p class=lead>Реестр выкладок контура: что выложено, из какого коммита, что '
@@ -52,6 +59,31 @@ def _when(iso):
         return html.escape(str(iso).replace('T', ' ')[:16])
 
 
+def _table(rows):
+    body = []
+    for row in reversed(rows):
+        result = str(row.get('result', ''))
+        files = row.get('files')
+        backup = row.get('backup') or '—'
+        session = row.get('session') or '—'
+        body.append(
+            '<tr>'
+            f'<td class=d>{_when(row.get("ts"))}</td>'
+            f'<td>{html.escape(str(row.get("version", "—")))}</td>'
+            f'<td><code>{html.escape(str(row.get("commit", "—")))}</code></td>'
+            f'<td class=d>{html.escape(str(files)) if files is not None else "—"}</td>'
+            f'<td>{ICON.get(result, "○")} {html.escape(result)}</td>'
+            f'<td class=d><code>{html.escape(str(backup))}</code></td>'
+            f'<td class=d><code>{html.escape(str(session))}</code></td>'
+            '</tr>')
+    return (
+        '<table class=tests><thead><tr><th scope="col">Когда (МСК)</th>'
+        '<th scope="col">Версия</th><th scope="col">Коммит</th>'
+        '<th scope="col">Файлов</th><th scope="col">Итог</th><th scope="col">Бэкап</th>'
+        '<th scope="col">Сессия</th></tr></thead><tbody>'
+        + ''.join(body) + '</tbody></table>')
+
+
 def page(shell):
     rows = _rows()
     if rows is None:
@@ -65,32 +97,22 @@ def page(shell):
         body = LEAD + note
         return shell('Выкладки', 'что выложено и чем кончилось', body, 'deploy.html')
 
-    body_rows = []
-    for row in reversed(rows[-LIMIT:]):
-        result = str(row.get('result', ''))
-        files = row.get('files')
-        backup = row.get('backup') or '—'
-        session = row.get('session') or '—'
-        body_rows.append(
-            '<tr>'
-            f'<td class=d>{_when(row.get("ts"))}</td>'
-            f'<td>{html.escape(TARGET.get(str(row.get("target")), str(row.get("target", "—"))))}</td>'
-            f'<td>{html.escape(str(row.get("version", "—")))}</td>'
-            f'<td><code>{html.escape(str(row.get("commit", "—")))}</code></td>'
-            f'<td class=d>{html.escape(str(files)) if files is not None else "—"}</td>'
-            f'<td>{ICON.get(result, "○")} {html.escape(result)}</td>'
-            f'<td class=d><code>{html.escape(str(backup))}</code></td>'
-            f'<td class=d><code>{html.escape(str(session))}</code></td>'
-            '</tr>')
+    tail = rows[-LIMIT:]
+    sections = []
+    known = set()
+    for target, label in TARGETS:
+        part = [row for row in tail if str(row.get('target')) == target]
+        known.add(target)
+        if not part:
+            continue
+        sections.append(f'<h2>{label}</h2>' + _table(part))
+    other = [row for row in tail if str(row.get('target')) not in known]
+    if other:
+        sections.append('<h2>Другое</h2>' + _table(other))
 
-    table = (
-        '<table class=tests><thead><tr><th scope="col">Когда (МСК)</th>'
-        '<th scope="col">Что</th><th scope="col">Версия</th><th scope="col">Коммит</th>'
-        '<th scope="col">Файлов</th><th scope="col">Итог</th><th scope="col">Бэкап</th>'
-        '<th scope="col">Сессия</th></tr></thead><tbody>'
-        + ''.join(body_rows) + '</tbody></table>')
-    hint = ('<p class=hint>Показаны последние %d из %d записей. «Файлов» — файлы, '
-            'которые деплой посчитал в каталоге после выкладки; это счёт по файлам, '
-            'а не число страниц <code>PAGES</code>.</p>' % (min(LIMIT, len(rows)), len(rows)))
-    body = LEAD + hint + table
+    hint = ('<p class=hint>Показаны последние %d из %d записей, по разделам: '
+            'портал, сайт, мост. «Файлов» — файлы, которые деплой посчитал в каталоге '
+            'после выкладки; это счёт по файлам, а не число страниц <code>PAGES</code>.</p>'
+            % (len(tail), len(rows)))
+    body = LEAD + hint + ''.join(sections)
     return shell('Выкладки', 'что выложено и чем кончилось', body, 'deploy.html')
