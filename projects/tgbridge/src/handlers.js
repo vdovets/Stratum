@@ -98,7 +98,6 @@ async function answerPendingQuestion(key, chatId, threadId, answer) {
   }
 }
 
-/** Кнопки каталога тем: правим то же сообщение; устаревший callback — подсказка. */
 /** General — тема threadId 0: только в ней каталог живёт закреплённым сообщением. */
 function isGeneralThread(threadId) {
   return Number(threadId) === 0;
