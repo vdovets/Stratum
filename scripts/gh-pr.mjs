@@ -115,17 +115,18 @@ function warnClaims() {
     const changed = execFileSync('git', ['diff', '--name-only', 'origin/main...HEAD'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean)
     if (!changed.length) return
+    const session = process.env.DSH_SESSION_ID || branch
     recordEvent({
       type: 'diff.touched',
-      session: process.env.DSH_SESSION_ID || branch,
+      session,
       data: { branch, files: changed, count: changed.length },
     })
-    for (const hit of claimOverlap(changed, liveClaims())) {
+    for (const hit of claimOverlap(changed, liveClaims(), { session })) {
       console.log('   соседняя сессия: ' + hit.claim.topic + ' (' + hit.claim.id + ') держит ' +
         hit.paths.join(', ') + ' — договоритесь, если правите то же')
       recordEvent({
         type: 'claim.overlap',
-        session: process.env.DSH_SESSION_ID || branch,
+        session,
         data: {
           stage: 'pr',
           paths: hit.paths,
