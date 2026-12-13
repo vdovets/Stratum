@@ -15,7 +15,7 @@ const MONITOR = {
   id: 14,
   name: 'Бэкап restic',
   type: 'push',
-  interval: 90000,
+  interval: 93600,
   maxretries: 3,
   resendInterval: 0,
   notificationIDList: { 2: true },
@@ -61,4 +61,13 @@ test('url и name меняются вместе с resend', () => {
   assert.deepEqual(changed.sort(), ['name', 'resendInterval', 'url'])
   assert.equal(next.url, 'https://x')
   assert.equal(next.name, 'N')
+})
+
+test('interval: секунды проверки, не меньше минуты', () => {
+  const { next, changed } = applyMonitorEdits(MONITOR, { interval: 93600 })
+  assert.deepEqual(changed, ['interval'])
+  assert.equal(next.interval, 93600)
+  assert.equal(next.resendInterval, 0, 'resend не трогаем')
+  assert.throws(() => applyMonitorEdits(MONITOR, { interval: 30 }), /--interval/)
+  assert.throws(() => applyMonitorEdits(MONITOR, { interval: '1.5' }), /--interval/)
 })

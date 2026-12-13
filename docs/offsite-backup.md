@@ -181,6 +181,10 @@ tar.gz открылся, выборочно распакованы config/keys/s
   `up: последний снимок N ч назад (лимит 36 ч)`; в Kuma «Свежесть бэкапа» — зелёный.
 - Тест: `python3 infra/backup/test_freshness.py` — 10 проверок, без сети
   (фальшивые restic и curl подставляются через `RESTIC_BIN`/`CURL_BIN`).
+- Интервал монитора «Бэкап restic» — 108000 с (30 ч), а не 86400: пуш приходит
+  раз в сутки, при ровно суточном окне Kuma успевала объявить down до следующего,
+  а длинный прогон с повторами съедал бы запас. `edit 14 --interval 108000` —
+  см. [kuma-monitor.md](kuma-monitor.md).
 - Resend у «Бэкап restic» включён: `node scripts/kuma-monitor.mjs edit 14 --resend 1`
   (код 2FA — через `scripts/ask-secret.sh`, не в чат). Без Resend уведомление
   о падении приходит один раз и теряется.
