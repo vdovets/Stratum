@@ -82,6 +82,8 @@ Windows-ные. Полигон `infra/dsh-laptop` рассчитан на WSL2 �
 
 Девять из двенадцати пакетов ставятся из реестра и **не требуют клона** — если репозитория нет, `windows-plugins.ps1` сам пропустит три локальных с предупреждением.
 
+Все грабли Windows (BOM, отсутствие CLI, SID в `icacls`) собраны в [windows-desktop.md](windows-desktop.md).
+
 **У настольной сборки нет консольного `dsh` в PATH — это зафиксировано 14.12.**
 Приложение живёт в `C:\Users\<вы>\AppData\Local\Programs\DeepSeek Harness` и
 команду `dsh` в PATH не кладёт: `Get-Command dsh` не находит её, хотя `npm`-каталог пуст,

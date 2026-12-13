@@ -3,7 +3,7 @@ topic: Мост «ноутбук → сервер»: Perplexity Pro как се�
 branch: feat/laptop-bridge-1
 worktree: .worktrees/laptop-bridge-1
 date: 2026-12-14
-guards: pending
+guards: логик 12, навигатор 7, методист 9
 ---
 
 # Сессия: мост «ноутбук → сервер» и чистая переустановка dgs
