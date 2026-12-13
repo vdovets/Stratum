@@ -2,7 +2,7 @@
 topic: Лимиты Ollama и автоматическая догонка индекса памяти
 branch: feat/ollama-limits-memory-timer
 worktree: .worktrees/feat-ollama-limits-memory-timer
-pr: "—"
+pr: "#572"
 status: в работе
 date: 2026-12-13
 guards: логик 5, навигатор 5, методист 5
