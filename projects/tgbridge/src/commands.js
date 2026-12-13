@@ -39,6 +39,7 @@ const { defaultDashboard: dashboard } = require('./features/dashboard');
 const { handleInbox } = require('./features/inbox');
 const tagsModel = require('./features/tags');
 const tagsView = require('./features/tags-view');
+const registryIndex = require('./features/registry-index');
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
 
@@ -405,6 +406,15 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     const parsed = topicsIndex.parseArg(arg);
     const view = parsed.kind === 'projects' ? topicsIndex.areasView(recs) : topicsViewFor(recs, parsed, chatId);
     return answerTopics(chatId, threadId, view, { role });
+  }
+  if (cmd === '/registry') {
+    // Витрина реестра — отдельной командой: каталог /topics остаётся каталогом тем.
+    // Источник — снимок таймера (inbox/registry/registry.json): живых запросов
+    // в DSH и Plane нет, state и темы не меняются.
+    const snap = registryIndex.readSnapshot();
+    const view = registryIndex.viewFor(snap, registryIndex.parseArg(arg));
+    // parseArg не рождает незнакомых папок: stale здесь не появится, лишняя ветка не нужна.
+    return sendWith(chatId, threadId, view.text, view.keyboard);
   }
   if (cmd === '/dashboard') {
     // Дашборд живёт в General (threadId 0): одно закреплённое сообщение на чат.

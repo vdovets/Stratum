@@ -23,6 +23,17 @@ const STATE_FILE = path.join(WORK, 'state.json');
 const PORT_FILE = path.join(WORK, 'portainer-token');
 fs.writeFileSync(path.join(WORK, 'hello.txt'), 'polygon fixture\n');
 fs.writeFileSync(PORT_FILE, 'polygon-portainer-token\n');
+// /registry читает снимок таймера: одна строка с флагом — витрина идёт по данным.
+fs.mkdirSync(path.join(WORK, 'inbox', 'registry'), { recursive: true });
+fs.writeFileSync(path.join(WORK, 'inbox', 'registry', 'registry.json'), JSON.stringify({
+  day: '2026-12-13',
+  areas: { workspace: 'Stratum chat ai' },
+  rows: [{
+    area: 'workspace', theme: 'Полигон', topic: 'workspace · Полигон', thread: 321,
+    id: null, session: 'session-polygon-0001', title: 'Полигон', status: 'живая',
+    task: '', labels: [], flags: ['нет номера'],
+  }],
+}));
 // /files смотрит git-состояние WORKDIR: пустой репозиторий убирает шум git,
 // но не подключает тест к настоящему /workspace.
 try {
@@ -244,6 +255,7 @@ const EXPECTATIONS = {
   unbind: { expect: /Привязка снята/ },
   bindings: { expect: /Привязки этого чата/ },
   topics: { expect: /Папки тем/, note: 'каталог разделов' },
+  registry: { expect: /Реестр тем/, note: 'витрина из снимка; /topics остаётся каталогом' },
   tag: { arg: 'проект', expect: /🏷 Добавил: #проект/, note: 'ручной тег темы' },
   untag: { arg: 'проект', expect: /и так не стоит/, note: 'повторный /untag — no-op' },
   tags: { expect: /🏷 Теги темы/, note: 'теги темы; в General — облако' },

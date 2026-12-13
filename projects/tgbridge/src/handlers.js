@@ -33,6 +33,7 @@ const topicsIndex = require('./features/topics-index');
 const { defaultDashboard: dashboard } = require('./features/dashboard');
 const tagsModel = require('./features/tags');
 const tagsView = require('./features/tags-view');
+const registryIndex = require('./features/registry-index');
 const tagIndex = require('./features/tag-index');
 
 /** Путь файла в рабочем пространстве (для кликабельной ссылки в вебе и в теме). */
@@ -114,6 +115,15 @@ async function handleTopicsCallback(cb, chatId, threadId, role) {
       disable_web_page_preview: true,
     });
   }
+  // Кнопка «📋 Реестр» в каталоге: отдельная витрина в том же сообщении.
+  if (String(cb.data) === 'tp:registry') {
+    await tg('answerCallbackQuery', { callback_query_id: cb.id });
+    const view = registryIndex.menuView(registryIndex.readSnapshot());
+    return tg('editMessageText', {
+      chat_id: chatId, message_id: cb.message.message_id,
+      text: view.text, reply_markup: view.keyboard, disable_web_page_preview: true,
+    });
+  }
   const parsed = topicsIndex.parseCallback(cb.data);
   if (parsed.kind === 'stale' || parsed.kind === 'not-topics') return stale();
   if (parsed.kind === 'nolink') {
@@ -132,6 +142,28 @@ async function handleTopicsCallback(cb, chatId, threadId, role) {
   const pressedId = Number(cb.message.message_id) || 0;
   const messageId = pressedId === dashboardId ? 0 : (pinId || pressedId);
   return showTopics(chatId, threadId, view, { messageId, pin: role === 'owner' });
+}
+
+/**
+ * Кнопки витрины реестра: правим то же сообщение (снимок перечитывается на каждом
+ * нажатии), устаревший callback — подсказка, а не молчание.
+ * @param {object} cb callback_query Telegram
+ * @param {number} chatId
+ */
+async function handleRegistryCallback(cb, chatId) {
+  const parsed = registryIndex.parseCallback(cb.data);
+  if (parsed.kind === 'page') return tg('answerCallbackQuery', { callback_query_id: cb.id });
+  const view = parsed.kind === 'stale' || parsed.kind === 'not-registry'
+    ? { kind: 'stale' }
+    : registryIndex.viewFor(registryIndex.readSnapshot(), parsed);
+  if (view.kind === 'stale') {
+    return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Список устарел — /registry' });
+  }
+  await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  return tg('editMessageText', {
+    chat_id: chatId, message_id: cb.message.message_id,
+    text: view.text, reply_markup: view.keyboard, disable_web_page_preview: true,
+  });
 }
 
 /** Кнопки General-дашборда: сам дашборд не перерисовываем, работаем в теме нажатия. */
@@ -454,6 +486,9 @@ async function handleCallback(cb) {
   }
   if (String(cb.data || '').startsWith('tag:')) {
     return handleTagCallback(cb, chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
+  }
+  if (String(cb.data || '').startsWith('rg:')) {
+    return handleRegistryCallback(cb, chatId);
   }
   if (String(cb.data || '').startsWith('tp:')) {
     return handleTopicsCallback(cb, chatId, threadId, roleOf(cb.from && cb.from.id) || 'owner');
