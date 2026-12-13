@@ -67,6 +67,9 @@ node scripts/session-claim.mjs --release              # снял за собой
 - **Портал** показывает живые заявки на `/sessions.html` (раздел «Кто что трогает
   сейчас»); деплой копирует `.cache/session-claims` в дерево сборки, поэтому карта
   видна человеку без терминала.
+- **События.** Заявка пишет `session.start`, пересечение — `claim.overlap` в
+  `.cache/spiral/events.jsonl`; `/spiral.html` показывает их в панели модулей, а
+  `preflight` — строку за сутки. Контракт — `docs/spiral/events.md`.
 - **Память** (Ollama + `memory-search`) — вторая половина: `scripts/portal-meaning.mjs`
   по эмбеддингам bge-m3 показывает, какой фрагмент портала ближе к диффу кода;
   индекс обновляет таймер `memory-search` (04:20), так что советчик видит свежие
@@ -98,6 +101,7 @@ node --test scripts/session-claim.test.mjs      # 4 теста: пересече
 node scripts/session-claim.mjs --claim "docs/" --topic тест && \
   node scripts/session-claim.mjs --check docs/portal/ ; echo "код 1 = занято"
 node scripts/session-claim.mjs --release
+node scripts/spiral-event.mjs stats --since-hours 24   # события шины
 ```
 
 ## Как откатить

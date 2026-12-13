@@ -10,9 +10,22 @@
 [задание](prompt.md) · [журнал инцидентов](incidents/README.md) ·
 [состояние](state.json) · [самосовершенствование правил](../self-improvement.md) ·
 [контроль и безопасность](../control-and-safety.md) ·
-[реестр правил](../rules/README.md) · [портал](../portal-map.md).
+[реестр правил](../rules/README.md) · [портал](../portal-map.md) ·
+[события](events.md).
 
 Страница на портале: `/spiral.html` (`docs/portal/spiral.md`).
+
+## Шина событий (2026-12-13)
+
+Сессия пишет факты в один append-only журнал `.cache/spiral/events.jsonl`:
+`session.start` (заявка), `diff.touched` (PR), `guard.finding` (после стража),
+`claim.overlap` (чужая заявка), `deploy.ok` (выкладка). Панель `/spiral.html`
+и строка preflight читают тот же файл. Контракт, поля, примеры и откат —
+[events.md](events.md).
+
+Что это даёт: стражи судят по фактам, а не по пересказу; владелец видит, какие
+модули живы; следующая сессия не начинает с нуля. Пока не подключены `memory`,
+`ai-proxy` и `plugins` — это этапы 2–3 [видения](../visions/spiral-os.md).
 
 ## 1. Что есть на самом деле
 

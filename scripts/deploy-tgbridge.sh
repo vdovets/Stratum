@@ -43,6 +43,14 @@ ssh_run() {
   ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
 }
 
+# Событие шины Спирали: факт для панели, а не условие выкладки. Журнал лежит
+# в общем томе (--root), поэтому панель видит выкладку из любого дерева.
+spiral_event() {
+  node "$ROOT/scripts/spiral-event.mjs" emit "$1" --root "$MAIN_ROOT" \
+    --session "${DSH_SESSION_ID:-deploy}" "${@:2}" \
+    || echo "ВНИМАНИЕ: событие $1 не записано — панель останется без него" >&2
+}
+
 if [ "$PORTAL_ONLY" = 0 ]; then
   echo "== проверка кода (версия $(node -e "process.stdout.write(require('$SRC/package.json').version)" 2>/dev/null || echo '?'), ветка $(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?'))"
   if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
@@ -165,6 +173,13 @@ if [ "$NO_PORTAL" = 0 ]; then
            sudo cp -a /srv/stratum/volume/.cache/session-claims '$HBUILD/.cache/session-claims' && \
            sudo chown -R agent:agent '$HBUILD/.cache/session-claims' && \
            echo '   карта сессий: заявки из .cache'; \
+         fi && \
+         if [ -d /srv/stratum/volume/.cache/spiral ]; then \
+           sudo cp -a /srv/stratum/volume/.cache/spiral '$HBUILD/.cache/spiral' && \
+           sudo chown -R agent:agent '$HBUILD/.cache/spiral' && \
+           echo '   события Спирали: журнал из .cache'; \
+         else \
+           echo '   события Спирали: .cache/spiral нет — панель будет без событий'; \
          fi"
   if ssh_run "cd '$HBUILD' && PORTAL_COMMIT='$PSHORT' PORTAL_OUT='$HOUT' python3 docs/portal/build.py && \
       chmod -R a+rX '$HOUT' && \
@@ -176,7 +191,13 @@ if [ "$NO_PORTAL" = 0 ]; then
       rm -rf '$HBUILD' '$HOUT'"; then
     echo "   портал обновлён"
     PORTAL_FILES="$(ssh_run "sudo find /opt/stacks/portal/html -type f | wc -l" | tr -d ' ')"
-    # Тег портала — по версии из build.py на том коммите, с которого собрали.
+    spiral_event deploy.ok \
+      --field target=portal \
+      --field version="${PORTAL_VERSION:-?}" \
+      --field commit="$PSHORT" \
+      --field backup="$PORTAL_BACKUP" \
+      --field files="${PORTAL_FILES:-0}" \
+      --field result=ok
     if node "$ROOT/scripts/release-tag.mjs" --project portal --commit "$PCOMMIT" --check >/dev/null 2>&1; then
       :
     else
@@ -228,6 +249,17 @@ if [ "$PORTAL_ONLY" = 0 ]; then
   bash "$ROOT/scripts/deploy-journal.sh" tgbridge "$J_COMMIT" "$BOT_VERSION" \
     "${BOT_FILES:-0}" "$DST.bak-$STAMP" ok \
     || echo "ВНИМАНИЕ: реестр выкладок не записан" >&2
+  if [ "$NO_RESTART" = 0 ]; then
+    spiral_event deploy.ok \
+      --field target=tgbridge \
+      --field version="${BOT_VERSION:-?}" \
+      --field commit="$J_COMMIT" \
+      --field backup="$DST.bak-$STAMP" \
+      --field files="${BOT_FILES:-0}" \
+      --field result=ok
+  else
+    echo "   событие deploy.ok не пишу: --no-restart, /health не проверен" >&2
+  fi
 fi
 if [ "$PORTAL_ONLY" = 1 ]; then
   bash "$ROOT/scripts/deploy-journal.sh" portal "${PSHORT:-$J_COMMIT}" "${PORTAL_VERSION:-?}" \
