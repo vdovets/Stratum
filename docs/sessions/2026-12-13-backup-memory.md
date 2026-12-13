@@ -3,7 +3,7 @@ topic: Бэкап, память по смыслу, свежесть и Kuma
 branch: fix/backup-memory-1
 worktree: .worktrees/backup-memory-1
 date: 2026-12-13
-guards: логик 5, навигатор 5, методист 4
+guards: логик 5, навигатор 3, методист 6
 ---
 # Сессия 2026-12-13 — бэкап на Диск, память по смыслу
 ## Цель и контракт
@@ -11,6 +11,7 @@ guards: логик 5, навигатор 5, методист 4
 Контракт: `infra/backup` + `scripts/memory-search.mjs`; секреты только через `ask-secret`;
 DNS, профиль, расписания и страницы портала не трогаем; портал — обход с причиной.
 приёмка: 5 вопросов, до/после — `inbox/acceptance/2026-12-13-backup-memory.md`.
+план: offsite → память → свежесть → Kuma → фрагменты → место → blocks → портал; всё done.
 
 ## Сделано
 - Offsite: части 250 МБ + манифест последним, ротация комплектами; прогон 5 частей, 1131 МБ,
@@ -26,7 +27,6 @@ DNS, профиль, расписания и страницы портала н�
 
 ## Открыто
 PR #552 ждёт мержа владельца (ветка трогает `infra/`); после мержа — уборка дерева и ветки.
-
 ## Дифф
 `infra/backup/{stratum-offsite.py,test_offsite.py,backup-freshness.sh,.service,test_freshness.py}`,
 `scripts/{memory-search.mjs,memory-search.test.mjs,install-backup-freshness.sh,kuma-monitor.mjs,

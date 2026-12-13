@@ -81,3 +81,18 @@ test('у каждого проекта в projects/ есть область в A
   const missing = dirs.filter((name) => !covered(name))
   assert.deepEqual(missing, [], 'проекты без области: ' + missing.join(', '))
 })
+
+test('бэкап: infra/backup требует страницу «Бэкапы», а не «Плагины»', () => {
+  const without = checkPortal({ files: ['infra/backup/stratum-offsite.py'] })
+  assert.equal(without.ok, false)
+  assert.deepEqual(without.areas.map((a) => a.name), ['бэкап'])
+  assert.match(without.areas[0].hint, /backup-checks\.md/)
+  const withPage = checkPortal({ files: ['infra/backup/stratum-offsite.py', 'docs/backup-checks.md'] })
+  assert.equal(withPage.ok, true)
+})
+
+test('плагины: infra/<проект> по-прежнему требует страницу плагинов', () => {
+  const r = checkPortal({ files: ['infra/questions-plugin/src/x.mjs'] })
+  assert.equal(r.ok, false)
+  assert.deepEqual(r.areas.map((a) => a.name), ['приёмник и плагины'])
+})

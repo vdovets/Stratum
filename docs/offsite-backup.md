@@ -174,7 +174,9 @@ tar.gz открылся, выборочно распакованы config/keys/s
   (каждый час, через 10 минут после загрузки).
 - Время снимка — `max()` по всем снимкам restic, а не первый элемент списка.
 - Push-URL монитора — `/root/.kuma-freshness-push` (600), в git не попадает.
-- Установка (идемпотентна): `sudo bash scripts/install-backup-freshness.sh`.
+- Установка (идемпотентна): `sudo bash scripts/install-backup-freshness.sh` — ставит скрипт
+  и юнит, но **не перезаписывает и не включает таймер**: на новом хосте после неё
+  `sudo systemctl enable --now backup-freshness.timer`.
 - Проверка: `sudo systemctl start backup-freshness.service` →
   `up: последний снимок N ч назад (лимит 36 ч)`; в Kuma «Свежесть бэкапа» — зелёный.
 - Тест: `python3 infra/backup/test_freshness.py` — 10 проверок, без сети
