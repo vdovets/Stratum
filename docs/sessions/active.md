@@ -42,7 +42,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Реестр: таймер берёт темы с моста | `chore/registry-run-bridge-1` | `.worktrees/registry-live-bridge-1` | — | в работе | 2026-12-13 |
 | Свежесть бэкапа в Kuma | `chore/backup-freshness-1` | `.worktrees/backup-freshness-1` | — | в работе | 2026-12-13 |
 | Страница памяти и замер качества поиска | `docs/memory-portal-1` | `.worktrees/memory-portal` | — | в работе | 2026-12-13 |
-| Триплекс 11 — долги «Триплекс 10»: журнал в индексе, теги релизов, маяк | `docs/portal-journal-hash` | `.worktrees/triplex-11-hash` | — | в работе | 2026-12-13 |
+| Триплекс 11 — долги «Триплекс 10»: журнал в индексе, теги релизов, маяк | `feat/release-tags` | `.worktrees/triplex-11-tags` | — | в работе | 2026-12-13 |
 | журнал — воскресный выпуск 2026-12-13 | `journal/2026-12-13-12` | `.worktrees/journal-2026-12-13-12` | — | в работе | 2026-12-13 |
 | Аналитика портала: восемь графиков из настоящих данных | `feat/analytics-30` | `.worktrees/analytics-30` | — | в работе | 2026-12-12 |
 | Все карточки сессий приведены к скелету | `docs/cards-skeleton-33` | `.worktrees/cards-skeleton-33` | — | в работе | 2026-12-12 |
