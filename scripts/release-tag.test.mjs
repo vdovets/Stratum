@@ -89,6 +89,7 @@ test('тег на другом коммите — предупреждение �
   const status = releaseStatus(git, dir, 'demo', 'HEAD')
   assert.equal(status.exists, true)
   assert.equal(status.elsewhere, true, 'тег стоит на прошлом коммите, а не на выложенном')
+  assert.match(status.tagCommit, /^[0-9a-f]{7,}$/)
   const same = releaseStatus(git, dir, 'demo', 'HEAD~1')
   assert.equal(same.elsewhere, false, 'на коммите, где тег стоит, — не расходятся')
 })

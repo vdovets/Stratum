@@ -91,14 +91,15 @@ export function releaseStatus(git, repo, project, commit = 'HEAD') {
   // Один номер — один тег: если он уже стоит на ДРУГОМ коммите, версию надо поднять,
   // иначе непонятно, что именно выложено (случай portal-v1.25.0 на 048ca6f и 9d7055c).
   let elsewhere = false
+  let tagCommit = null
   if (exists) {
     try {
-      const tagCommit = git(['rev-list', '-n', '1', tag])
+      tagCommit = git(['rev-list', '-n', '1', tag])
       const wantCommit = git(['rev-parse', commit])
       elsewhere = tagCommit !== wantCommit
     } catch { elsewhere = false }
   }
-  return { project, version, tag, exists, latest, elsewhere, behind: !exists }
+  return { project, version, tag, exists, latest, elsewhere, tagCommit, behind: !exists }
 }
 
 /** Git в каталоге репозитория; ошибка git — исключение, а не «чисто». */
@@ -144,9 +145,12 @@ export function main(argv = process.argv.slice(2)) {
   }
 
   if (status.exists && status.elsewhere) {
-    console.error(`${project}: тег ${status.tag} уже стоит на другом коммите — поднимите версию`)
+    // Не ошибка: после выкладки main уходит вперёд, и тег законно стоит на
+    // собранном коммите. Это предупреждение для человека, а не отказ --check:
+    // иначе preflight сообщал бы «тега нет» при живом теге.
+    console.log(`${project}: тег ${status.tag} стоит на ${status.tagCommit?.slice(0, 7) || 'другом коммите'} (не на HEAD) — это нормально после выкладки`)
   }
-  if (argv.includes('--check') && (!status.exists || status.elsewhere)) return 1
+  if (argv.includes('--check') && !status.exists) return 1
   return 0
 }
 
