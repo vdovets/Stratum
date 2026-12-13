@@ -221,14 +221,16 @@
 | Корзина | Документы | Куда |
 |---|---|---|
 | Нужна своя страница | `architecture-map`, `topics-registry`, `plan-and-goal`, `yandex360`, `triplex` | пять страниц или разделы верхнего уровня |
-| Раздел существующей | `secrets-contour`, `offsite-backup`, `portainer-2fa` / `authelia`, `github-rules`, `editorial`, `plane-sessions` / `plane-telegram` / `task-stand`, `dsh-web` / `terminal-paste` / `agents-parity`, `kuma-antivirus` / `kuma-rotation`, `host-review`, `tz-general-topic` / `telegram-bridge-rebind`, `share-sheet-ios` / `iphone-in-contour`, `stratum-mcp-deploy-log`, `crypto-collector`, `testing-platform` / `l4-*` / прогоны `tgbridge-*` / `triplex-live-run`, `questions` | по месту, без новых пунктов меню |
-| Исследования и идеи | `n8n`, `yandex-boards` / `forms` / `wiki`, `alice-yandex360`, `bitrix24-crm`, `opensource-task-system`, `open-mobileui` / `webui-clients`, `perplexity-navigator`, `agent-bots-research`, `domain-availability`, `self-improvement`, `bot-as-mini-computer` / `task-bot-ideas` / `archive-sync` | строка в `docs/improvements.json` со ссылкой на документ, видно на «Улучшениях» |
+| Раздел существующей | `secrets-contour`, `offsite-backup`, `portainer-2fa` / `authelia`, `github-rules`, `editorial`, `plane-sessions` / `plane-telegram` / `task-stand`, `dsh-web` / `terminal-paste` / `agents-parity`, `kuma-antivirus` / `kuma-rotation`, `host-review-2026-12-12`, `tz-general-topic` / `telegram-bridge-rebind`, `share-sheet-ios` / `iphone-in-contour`, `stratum-mcp-deploy-log`, `crypto-collector`, `testing-platform` / `l4-*` / прогоны `tgbridge-*` / `triplex-live-run-2026-12-08`, `questions` | по месту, без новых пунктов меню |
+| Исследования и идеи | `n8n`, `yandex-boards` / `yandex-forms` / `yandex-wiki`, `alice-yandex360`, `bitrix24-crm`, `opensource-task-system`, `open-mobileui` / `webui-clients`, `perplexity-navigator`, `agent-bots-research`, `domain-availability`, `self-improvement`, `bot-as-mini-computer` / `task-bot-ideas` / `archive-sync` | строка в `docs/improvements.json` со ссылкой на документ, видно на «Улучшениях» |
 | Не нужна страница | `handover*`, `night-report-*`, `testing-handoff`, `l4-start`, `dsh-portal` (устаревшее предложение) | остаются файлами и в `/documents.html` |
 
 Правило разбора: документ либо привязан к странице, либо лежит в реестре идей,
 либо старое и остаётся архивом — но «нигде» не остаётся ни одного документа.
 Счёт по корзинам: 5 своих страниц, 29 разделов, 16 идей, 8 архивных, 1 — сам этот план;
 `portal-pulse` отдельной строкой не значится: его текст становится началом страницы «Пульс».
+Сверено 13.12 разовым скриптом: в таблице названы 58 из 60 документов, и два вне её —
+именно эти (план и правило пульса); ни один документ не остался без адреса.
 
 ## 8. Ф5 — Контрольная прогонка
 
