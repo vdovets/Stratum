@@ -14,7 +14,7 @@ from datetime import datetime, timezone, timedelta
 
 JOURNAL = os.environ.get('DEPLOY_JOURNAL', '/opt/stacks/journal/deploys.jsonl')
 MSK = timezone(timedelta(hours=3))
-LIMIT = 50
+LIMIT = 20  # на раздел, не на всю страницу
 
 TARGETS = (
     ('portal', 'Портал'),
@@ -97,9 +97,16 @@ def page(shell):
         body = LEAD + note
         return shell('Выкладки', 'что выложено и чем кончилось', body, 'deploy.html')
 
-    tail = rows[-LIMIT:]
-    sections = []
+    # Не «последние 50 всего»: при потоке выкладок моста портал выпадал бы из
+    # среза. Берём до 20 последних на каждый раздел.
     known = set()
+    tail = []
+    for target, _label in TARGETS:
+        known.add(target)
+        tail.extend([row for row in rows if str(row.get('target')) == target][-LIMIT:])
+    tail.extend([row for row in rows if str(row.get('target')) not in known][-LIMIT:])
+    sections = []
+    # known уже собран выше (цели разделов + прочие).
     for target, label in TARGETS:
         part = [row for row in tail if str(row.get('target')) == target]
         known.add(target)
@@ -110,9 +117,9 @@ def page(shell):
     if other:
         sections.append('<h2>Другое</h2>' + _table(other))
 
-    hint = ('<p class=hint>Показаны последние %d из %d записей, по разделам: '
+    hint = ('<p class=hint>Показаны последние до %d записей на раздел (всего %d): '
             'портал, сайт, мост. «Файлов» — файлы, которые деплой посчитал в каталоге '
             'после выкладки; это счёт по файлам, а не число страниц <code>PAGES</code>.</p>'
-            % (len(tail), len(rows)))
+            % (LIMIT, len(rows)))
     body = LEAD + hint + ''.join(sections)
     return shell('Выкладки', 'что выложено и чем кончилось', body, 'deploy.html')
