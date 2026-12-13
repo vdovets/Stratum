@@ -48,6 +48,13 @@ export function explain(code, opts) {
       return `${where} — нет ответа за ${opts.timeout} мс: порт слушается, но приложение на ноутбуке молчит`
     case 'ENOTFOUND':
       return `${where} — имя не разрешается`
+    // Порт туннеля открыт (sshd сервера слушает), но за ним никто не отвечает:
+    // на ноутбуке не запущен демон MCP. Это типичная ошибка порядка шагов.
+    case 'ECONNRESET':
+    case 'EPIPE':
+    case 'UND_ERR_SOCKET':
+    case 'HTTP_REFUSED':
+      return `${where} — туннель есть, но MCP-демон на ноутбуке не запущен (pwm serve-mcp)`
     default:
       return `${where} — ошибка ${code}`
   }
@@ -110,7 +117,13 @@ async function initialize(opts) {
       protocol: payload?.result?.protocolVersion,
     }
   } catch (err) {
-    const code = err.name === 'AbortError' ? 'PROBE_TIMEOUT' : err.code || 'ERROR'
+    // undici прячет сетевую причину в err.cause: без этого пользователь увидит
+    // бесполезное «ошибка ERROR» вместо «демон не запущен».
+    const cause = err.cause?.code || err.cause?.cause?.code
+    const raw = cause || err.code || 'ERROR'
+    const code = err.name === 'AbortError'
+      ? 'PROBE_TIMEOUT'
+      : (raw === 'ECONNREFUSED' ? 'HTTP_REFUSED' : raw)
     return { ok: false, code, reason: explain(code, opts) }
   } finally {
     clearTimeout(timer)

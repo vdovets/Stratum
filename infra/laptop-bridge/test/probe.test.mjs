@@ -10,6 +10,9 @@ test('explain names the cause for each socket code', () => {
   assert.match(explain('ETIMEDOUT', opts), /нет ответа/)
   assert.match(explain('ENETUNREACH', opts), /docker-мост/)
   assert.match(explain('WEIRD', opts), /ошибка WEIRD/)
+  assert.match(explain('ECONNRESET', opts), /MCP-демон на ноутбуке не запущен/)
+  assert.match(explain('UND_ERR_SOCKET', opts), /MCP-демон/)
+  assert.match(explain('HTTP_REFUSED', opts), /MCP-демон/)
 })
 
 test('parseArgs keeps defaults and reads numbers', () => {
