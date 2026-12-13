@@ -62,7 +62,9 @@ try {
 $failed = @()
 foreach ($p in $Plugins) {
   if ($Only.Count -gt 0 -and $Only -notcontains $p.Name) { continue }
-  $spec = if ($p.Kind -eq 'link') { 'link:' + (Join-Path $Repo $p.Path) } else { "$($p.Name)@$($p.Version)" }
+  # pnpm лучше понимает ссылки с прямыми слэшами; обратные на Windows всё ещё опасны.
+  $localPath = (Join-Path $Repo $p.Path) -replace '\\', '/'
+  $spec = if ($p.Kind -eq 'link') { "link:$localPath" } else { "$($p.Name)@$($p.Version)" }
 
   if ($installed -and $installed -match [regex]::Escape($p.Name)) {
     Write-Host "= $($p.Name) — уже стоит, пропускаю" -ForegroundColor DarkGray
