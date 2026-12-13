@@ -22,16 +22,37 @@ KUMA_TOKEN_FILE=/root/.kuma-push-token
 
 kuma_push() {
   if [ -s "$KUMA_TOKEN_FILE" ]; then
-    curl -fsS -m 15 \
-      "https://status.offlinenet.io/api/push/$(cat "$KUMA_TOKEN_FILE")?status=$1&msg=$2" \
+    url="https://status.offlinenet.io/api/push/$(cat "$KUMA_TOKEN_FILE")"
+    # -G + --data-urlencode: сообщение с пробелами («restic-… · 1239 MB») иначе
+    # ломает URL и пуш молча не доходит.
+    curl -fsS -m 15 -G "$url" \
+      --data-urlencode "status=$1" --data-urlencode "msg=$2" \
       >/dev/null 2>&1 || true
+  fi
+}
+
+# Имя и размер последнего комплекта — из файла состояния stratum-offsite.py.
+# Нет файла — остаётся прежнее «backup-ok», монитор не падает.
+last_set() {
+  [ -s /var/lib/stratum/offsite-last ] || return 1
+  name=$(sed -n 's/.*"set"[^"]*"\([^"]*\)".*/\1/p' /var/lib/stratum/offsite-last)
+  bytes=$(sed -n 's/.*"bytes"[^0-9]*\([0-9]*\).*/\1/p' /var/lib/stratum/offsite-last)
+  [ -n "$name" ] || return 1
+  if [ -z "$bytes" ]; then
+    printf '%s' "$name"
+  else
+    printf '%s · %s MB' "$name" "$(( bytes / 1000000 ))"
   fi
 }
 
 finish() {
   rc=$?
   if [ "$rc" -eq 0 ]; then
-    kuma_push up backup-ok
+    if msg=$(last_set); then
+      kuma_push up "backup-ok · $msg"
+    else
+      kuma_push up backup-ok
+    fi
   else
     kuma_push down backup-failed
   fi

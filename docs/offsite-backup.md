@@ -106,11 +106,32 @@ sudo install -o root -g root -m 755 infra/backup/stratum-offsite.py /usr/local/b
 регрессию закрыли тестом `infra/backup/test_offsite.py`:
 
 ```bash
-python3 infra/backup/test_offsite.py     # 20 проверок: части, манифест, ротация, место
+python3 infra/backup/test_offsite.py     # 23 проверки: части, манифест, ротация, место
 python3 infra/backup/test_freshness.py   # 10 проверок: max(), порог 36 ч, push
 ```
 
 Откат: `/root/stratum-offsite.py.bak-20261202` — прежняя версия.
+
+## Проверка установленного и квартальный `--verify`
+
+Установленные в `/usr/local/bin` скрипты — копии, и они умеют отставать: 13.12
+ночной прогон шёл старым `stratum-offsite.py` без `check_space()`, потому что
+репозиторий обновили, а хост — нет. Ошибка молчит: бэкап «работает», просто
+другой версией.
+
+- `infra/backup/check-installed.sh` — сверяет `cmp` три пары
+  (`stratum-offsite.py`, `backup-freshness.sh`, `stratum-backup.sh`) с репозиторием
+  и смотрит возраст отметки `/var/lib/stratum/offsite-verify-at` (пишет сам
+  `--verify`, лимит 120 дней).
+- Таймер `backup-drift.timer` — ежедневно 05:20 CET (06:20 МСК); установка
+  `sudo bash /srv/stratum/volume/scripts/install-backup-drift.sh --apply`.
+- Монитор Kuma **«Скрипты бэкапа» (id 30)** — push раз в сутки:
+  `up installed-ok · verify-Nd` или `down drift` / `down verify-due-…`.
+  URL — `/etc/stratum/kuma-backup-scripts.push` (600).
+
+Push ночного бэкапа теперь говорит, какой комплект уехал: `stratum-backup.sh`
+читает `/var/lib/stratum/offsite-last` (его пишет `stratum-offsite.py` после
+манифеста) и шлёт `backup-ok · restic-YYYYMMDD-HHMM · NNNN MB`.
 
 ## Проверка
 

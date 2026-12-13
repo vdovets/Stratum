@@ -6,6 +6,7 @@
 Сеть и токен не нужны: проверяются чистые функции и срезы файла по манифесту.
 """
 import hashlib
+import json
 import importlib.util
 import os
 import sys
@@ -141,6 +142,24 @@ check('места не хватает — отказ с понятным тек�
 
 check('запас 100 МБ учитывается', mod.check_space(1.2 * GB, 1.1 * GB) is None)
 check('неизвестный объём (0) не блокирует выгрузку', mod.check_space(0, 5 * GB) is None)
+
+# --- состояние последнего комплекта ---------------------------------------
+state_path = os.path.join(tempfile.mkdtemp(), "offsite-last")
+mod.write_state(state_path, {"set": "restic-20261213-0330", "parts": 5, "bytes": 1239})
+with open(state_path, encoding="utf-8") as fh:
+    state = json.load(fh)
+check('состояние последнего комплекта пишется атомарно',
+      state["set"] == "restic-20261213-0330" and state["parts"] == 5
+      and not os.path.exists(state_path + ".tmp"))
+
+mod.write_state(state_path, {"set": "restic-20261213-0500", "parts": 5, "bytes": 1240})
+with open(state_path, encoding="utf-8") as fh:
+    state = json.load(fh)
+check('повторная запись состояния перезаписывает его',
+      state["set"] == "restic-20261213-0500")
+
+mod.write_state("/proc/nonexistent/state", {"set": "x"})
+check('недоступный путь состояния не роняет бэкап', True)
 
 failed = results.count(False)
 print(f"offsite: pass {len(results) - failed}, fail {failed} из {len(results)}")
