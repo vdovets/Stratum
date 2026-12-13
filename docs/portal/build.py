@@ -16,6 +16,7 @@ import journal_tests
 import loop_page
 import one_page
 import control_page
+import secrets_page
 import spiral_page
 import tasks_page
 import deploy_page
@@ -140,6 +141,7 @@ PAGES = [
     ('one-road.html', 'дорога', 'Stratum One', 'docs/planedhs.md', '2026-12-10'),
     ('manifest.html', 'манифест', 'Stratum One', 'docs/manifest.md', '2026-12-09'),
     ('control.html', 'контроль', 'Контроль', 'docs/control-and-safety.md', '2026-12-05'),
+    ('secrets.html', 'секреты', 'Контроль', 'docs/secrets-contour.md', '2026-12-13'),
     ('tasks.html', 'задачи', 'Контроль', 'docs/tasks/registry.json', '2026-12-12'),
     ('deploy.html', 'выкладки', 'Контроль', '/opt/stacks/journal/deploys.jsonl', '2026-12-13'),
     ('spiral.html', 'спираль', 'Контроль', 'docs/spiral/README.md', '2026-12-09'),
@@ -1594,6 +1596,10 @@ def main():
         open(os.path.join(OUT, 'control.html'), 'w', encoding='utf-8').write(control_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('control.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'secrets.html'), 'w', encoding='utf-8').write(secrets_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('secrets.html: сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'tasks.html'), 'w', encoding='utf-8').write(tasks_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
