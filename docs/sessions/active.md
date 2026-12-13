@@ -50,7 +50,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Сверка бэклога с очередью — что уже закрыто | `docs/debts-refresh-1` | `.worktrees/debts-refresh` | — | в работе | 2026-12-13 |
 | Служебные темы: закрытую тоже открываем | `feat/topic-reopen-1` | `.worktrees/topic-reopen-1` | — | в работе | 2026-12-13 |
 | Служебные темы: проверка живости и авто-восстановление | `feat/topic-health-1` | `.worktrees/topic-health-1` | — | в работе | 2026-12-13 |
-| Спираль: события — контракт и шина | `feat/spiral-events-1` | `.worktrees/spiral-events-1` | — | в работе | 2026-12-13 |
 | Статус сессии после суток: регистр правил без «manual» | `docs/session-status-1` | `.worktrees/status-1` | — | в работе | 2026-12-13 |
 | Страница памяти и замер качества поиска | `docs/memory-portal-1` | `.worktrees/memory-portal` | — | в работе | 2026-12-13 |
 | Триплекс 11 — долги «Триплекс 10»: журнал в индексе, теги релизов, маяк | `docs/triplex-11-close` | `.worktrees/triplex-11-close` | — | в работе | 2026-12-13 |
@@ -78,6 +77,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `не зафиксировано` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
+| Спираль: события — контракт и шина | `feat/spiral-events-1` | `.worktrees/spiral-events-1` | — | ждёт ревью | 2026-12-13 |
 | Долги сессии: страница портала и носитель приёмки | `feat/memory-followups-1` | `.worktrees/memory-followups-1` | #500 | ждёт ревью | 2026-12-12 |
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
