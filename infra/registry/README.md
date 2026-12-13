@@ -4,7 +4,7 @@
 в DSH и Plane из каждой витрины нельзя — секреты и доступ живут только в `dsh`.
 
 Схема: `registry.timer` → `registry.service` → `/usr/local/sbin/registry-run` →
-`docker exec dsh node /workspace/scripts/topics-registry.mjs --json` →
+`docker exec dsh node /workspace/scripts/topics-registry.mjs --bridge http://tgbridge:8098 --json` →
 `/workspace/inbox/registry/registry.json`.
 
 - **Раз в 5 минут**, окно как у движка Plane (`infra/plane/engine/`).

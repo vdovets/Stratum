@@ -15,6 +15,7 @@ set -u
 CONTAINER="${DSH_CONTAINER:-dsh}"
 SCRIPT="${REGISTRY_SCRIPT:-/workspace/scripts/topics-registry.mjs}"
 OUT="${REGISTRY_OUT:-/workspace/inbox/registry/registry.json}"
+BRIDGE="${REGISTRY_BRIDGE:-http://tgbridge:8098}"   # живой источник тем
 LOCK=/run/registry.lock
 
 # Перекрытие прогонов: один прогон за раз, иначе два писателя на один файл.
@@ -25,7 +26,7 @@ if ! flock -n 9; then
 fi
 
 # Кавычки одинарные: аргументы раскрывает уже контейнер, а не хост.
-if ! docker exec "$CONTAINER" sh -c 'mkdir -p "$(dirname "$0")" && cd /workspace && node "$1" --json > "$0.tmp" && mv "$0.tmp" "$0"' "$OUT" "$SCRIPT"; then
+if ! docker exec "$CONTAINER" sh -c 'mkdir -p "$(dirname "$0")" && cd /workspace && node "$1" --bridge "$2" --json > "$0.tmp" && mv "$0.tmp" "$0"' "$OUT" "$SCRIPT" "$BRIDGE"; then
   echo "$(date -Is) ошибка прогона реестра" >&2
   exit 1
 fi
