@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import zlib from 'node:zlib'
-import { buildCorpus, extractReplies, loadCorpus, queryCorpus, tokenize, snippet } from './recall.mjs'
+import { main, buildCorpus, countBlocks, extractReplies, loadCorpus, queryCorpus, tokenize, snippet } from './recall.mjs'
 
 const line = (obj) => JSON.stringify(obj)
 
@@ -92,4 +92,33 @@ test('buildCorpus: слово за 1200-м символом находится',
   const rows = loadCorpus(out)
   assert.ok(rows[0].text.includes('уникальныйтермин'))
   assert.equal(queryCorpus(rows, 'уникальныйтермин', { limit: 1 }).length, 1)
+})
+
+test('countBlocks: шаги, реплики и строка «Простыми словами»', () => {
+  const events = [
+    ...Array.from({ length: 45 }, () => ({ type: 'step/start', time: Date.UTC(2026, 11, 13) })),
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'Привет, сделай бэкап' }] } },
+    { type: 'user/message', data: { content: [{ type: 'tool_result', text: 'служебное' }] } },
+    { type: 'assistant/message', data: { content: [{ type: 'text', text: 'Готово.\nПростыми словами: бэкап уехал.\nПростыми словами: и ещё раз.' }] } },
+    { type: 'assistant/message', data: { content: [{ type: 'text', text: 'Шаги без строки.' }] } },
+  ].map(line).join('\n')
+  assert.deepEqual(countBlocks(events), { steps: 45, replies: 1, blocks: 2 })
+})
+
+test('main --blocks: длинная сессия без строки даёт код 1, со строкой — 0', () => {
+  const home = mkdtempSync(join(tmpdir(), 'recall-blocks-'))
+  const dir = join(home, 'sessions', 'w', 'session-blocks')
+  mkdirSync(dir, { recursive: true })
+  const steps = Array.from({ length: 45 }, () => ({ type: 'step/start', time: Date.UTC(2026, 11, 13) }))
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), journal([
+    ...steps,
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'вопрос' }] } },
+    { type: 'assistant/message', data: { content: [{ type: 'text', text: 'ответ без строки' }] } },
+  ]))
+  assert.equal(main(['--blocks', '--home', home]), 1)
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), journal([
+    ...steps,
+    { type: 'assistant/message', data: { content: [{ type: 'text', text: 'Простыми словами: коротко.' }] } },
+  ]))
+  assert.equal(main(['--blocks', '--home', home]), 0)
 })

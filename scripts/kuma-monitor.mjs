@@ -31,6 +31,7 @@
  *   password=…
  */
 import fs from 'node:fs';
+import { applyMonitorEdits } from './lib/kuma-monitor-core.mjs';
 
 const KUMA_BASE = process.env.KUMA_URL || 'https://status.offlinenet.io';
 const CRED_FILE = process.env.KUMA_CREDENTIALS_FILE || '/run/secrets/kuma-credentials';
@@ -630,7 +631,8 @@ try {
     const last = Array.isArray(beats) ? beats[0] : ((beats && beats.data) || [])[0] || null;
     const state = !last ? 'нет heartbeat' : (Number(last.status) === 1 ? 'UP' : 'DOWN');
     console.log(`монитор ${found.id}: «${mon.monitor.name}» ${state}`);
-    console.log(`URL: ${mon.monitor.url || mon.monitor.type} · интервал ${mon.monitor.interval} с · активен: ${mon.monitor.active ? 'да' : 'нет'}`);
+    const resend = Number(mon.monitor.resendInterval || 0);
+    console.log(`URL: ${mon.monitor.url || mon.monitor.type} · интервал ${mon.monitor.interval} с · активен: ${mon.monitor.active ? 'да' : 'нет'} · resend: ${resend || 'выкл'}`);
     console.log(`каналы: ${Object.keys(mon.monitor.notificationIDList || {}).join(', ') || 'нет'}`);
     if (last) console.log(`последняя проверка: ${last.time} · код ${last.status} · ${(last.msg || '').slice(0, 80)}`);
   } else if (cmd === 'test-notification') {
@@ -673,18 +675,21 @@ try {
       console.log(`  канал ${item.id}: «${item.name}» (${item.active ? 'on' : 'off'}), headers: ${kind}`);
     }
   } else if (cmd === 'edit') {
+    // Правка идёт по полной карточке getMonitor: editMonitor сохраняет объект целиком,
+    // а сокращённая запись из monitorList теряет поля и может обнулить retries/resend.
     const id = Number(args[0]);
-    if (!Number.isInteger(id)) throw new Error('usage: edit <id> [--url URL] [--name NAME]');
-    const list = await socket.monitorList();
-    const current = Object.values(list).find((m) => Number(m.id) === id);
-    if (!current) throw new Error(`монитор ${id} не найден`);
-    const next = { ...current };
-    if (arg('url')) next.url = arg('url');
-    if (arg('name')) next.name = arg('name');
-    if (!arg('url') && !arg('name')) throw new Error('нечего менять: укажи --url или --name');
+    if (!Number.isInteger(id)) throw new Error('usage: edit <id> [--url URL] [--name NAME] [--resend N]');
+    const full = await socket.emit('getMonitor', id);
+    if (!full || !full.ok) throw new Error(`getMonitor: ${(full && full.msg) || 'без ответа'}`);
+    const { next, changed } = applyMonitorEdits(full.monitor, {
+      url: arg('url', ''),
+      name: arg('name', ''),
+      resend: arg('resend', null),
+    });
     const res = await socket.emit('editMonitor', next);
     if (!res || !res.ok) throw new Error(`editMonitor: ${(res && res.msg) || 'без ответа'}`);
-    console.log(`монитор ${id} обновлён: ${next.name} ${next.url || next.type}`);
+    const extra = changed.includes('resendInterval') ? ` → ${next.resendInterval}` : '';
+    console.log(`монитор ${id} «${next.name}» обновлён: ${changed.join(', ')}${extra}`);
   } else if (cmd === 'delete') {
     const id = Number(args[0]);
     if (!Number.isInteger(id)) throw new Error('usage: delete <id> --yes');

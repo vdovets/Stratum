@@ -101,8 +101,9 @@
 | TM-04 `stratum-antivirus-reminder` | ✅ | ✅ | ежедневно 09:00 CET, пинг Kuma id 20 |
 | TM-05 `stratum-token-rotation` | ✅ | ✅ | 08.12: таймер `enabled/active`, dry-run чистый; 09.12: монитор Kuma id 22 и секрет на хосте, ручной пинг 200 (`docs/kuma-rotation.md`) |
 | TM-06 `plane-engine` | ❌ | ✅ | 13.12: файлы готовы (`infra/plane/engine/`), таймер ждёт «да» владельца (SES-5) |
-| TM-08 `memory-search` | ❓ | ✅ | 13.12: файлы и установщик готовы (`infra/memory-search/`), скрипт сборки придёт с мержем #552 |
-| BK-01 офсайт на Диск | ✅ | ✅ | после restic, 7 архивов |
+| BK-01 офсайт на Диск | ✅ | ✅ | 13.12: частями по 250 МБ + манифест, 7 комплектов; проверка `--verify` |
+| TM-07 `backup-freshness` | ✅ | ✅ | 13.12: `max()` по снимкам, порог 36 ч, push в Kuma «Свежесть бэкапа», 10 тестов |
+| TM-08 `memory-search` | ❓ | ✅ | 13.12: файлы и установщик готовы (`infra/memory-search/`), установка одной строкой |
 | DT-01 `btc-db` | ✅ | ✅ | описана в карте |
 | DT-02 `counter.db` | ✅ | ✅ | restore проверен 2026-12-03 |
 | DT-04 `portainer_data` | ✅ | ✅ | |
@@ -310,7 +311,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-76 `knowledge-map.md` | ➖ | ✅ | 2026-12-12: карта знаний на 205 документов; проверка — `--check` 205/205 и `--accept` 20/20 в первые три, 11/20 первым |
 | DC-77 `decisions/0020-project-memory.md` | ➖ | ✅ | 2026-12-12: решение «память — карта, а не база» с замерами и откатом; проверка — §«Как проверить» и §«Откат» |
 | DC-78 `webui-clients.md` | ✅ | 2026-12-12: сравнение 5 клиентов; проверка — раздел «Как проверить самому» и threat model пуша Conduit |
-| DC-83 `prompts/spiral-index-1.md` | ➖ | ✅ | 2026-12-12: промт Спирали, спека memory-search, триггеры второго мнения; проверка — разделы цели и плана |
+| DC-83 `prompts/spiral-index-1.md` | ✅ | ✅ | 2026-12-13: `memory-search.mjs` — индекс и топ-5 через серверный Ollama; проверка — `--bench` и 9 тестов |
 | DC-84 `terminal-paste.md` | ➖ | ✅ | 2026-12-12: вставка в терминал; проверка — `bind -v` и `ask-secret` на коротком значении |
 | DC-79 `recall.md` | ➖ | ✅ | 2026-12-12: выжимка истории сессий; проверка — `node scripts/recall.mjs --build && --stats` и `node --test scripts/recall.test.mjs` |
 | DC-80 `plane-engine.md` | ➖ | ✅ | 2026-12-12: движок статусов и зеркала; проверка — `node --test scripts/plane-engine.test.mjs` (21) и живой прогон `--apply --task SES-15` |
