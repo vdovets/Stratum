@@ -34,6 +34,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Мост: живой /topics.json для реестра | `feat/bridge-topics-endpoint-1` | `.worktrees/bridge-topics-1` | — | в работе | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 (влит), #553 (запись) | в работе | 2026-12-13 |
 | Пульс портала 13.12 — четыре проверки и окно pulse | `chore/pulse-20261213` | `.worktrees/pulse-20261213` | — | в работе | 2026-12-13 |
+| Реестр тем: витрина /registry в боте | `feat/registry-showcase-1` | `.worktrees/registry-showcase-1` | — | в работе | 2026-12-13 |
 | Реестр тем: живой источник с моста | `feat/registry-bridge-1` | `.worktrees/registry-bridge-1` | — | в работе | 2026-12-13 |
 | Реестр тем: связь с темами Telegram | `feat/registry-topics-1` | `.worktrees/registry-topics-1` | — | в работе | 2026-12-13 |
 | Реестр тем: снимок по таймеру и метки | `feat/registry-live-1` | `.worktrees/registry-live-1` | — | в работе | 2026-12-13 |
