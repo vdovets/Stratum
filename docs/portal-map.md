@@ -98,6 +98,7 @@
 | `/second-opinion.html` | второе мнение: сценарии, отправка, разбор ответа, границы (из `docs/portal/second-opinion.md`) |
 | `/perplexity.html` | Perplexity: второй агент и наш мост — сценарии с телефона, кредиты тарифа, границы (из `docs/portal/perplexity.md`) |
 | `/models.html` | ИИ-модели: под задачу, формулировки, контекст (из `docs/portal/models.md`) |
+| `/memory.html` | Память агента: слои, ночная сборка индекса, качество поиска Hit@1/Hit@5/MRR и история прогонов (из `docs/portal/memory.md`) |
 | `/mcp.html` | мост Stratum: данные проекта по MCP, два инструмента, быстрые коды, границы (из `docs/portal/mcp.md`) |
 | `/plane.html` | планер: три пространства, участники и роли, что включено в проектах, обложки, как устроены приглашения (из `docs/portal/plane.md`) |
 | `/repositories.html` | наши репозитории: рабочий `Stratum` и зарезервированные имена, как есть (из `docs/repositories.md`) |
