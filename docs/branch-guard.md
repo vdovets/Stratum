@@ -14,6 +14,19 @@
 Правила — [parallel-sessions.md](parallel-sessions.md), промт сессии —
 [prompts/branch-version-guard.md](prompts/branch-version-guard.md).
 
+## Предполётный прогон перед PR (13.12)
+
+Перед `node scripts/gh-pr.mjs` — одна команда, которая повторяет локальные гейты:
+
+```
+node scripts/pr-ready.mjs            # снимок претензий, индекс сессий, снимок релизов, карточки, ссылки
+node scripts/pr-ready.mjs --network  # плюс версии, занятость версий и T-ID
+```
+
+Зачем: 13.12 девять красных прогонов CI были на проверках, воспроизводимых локально
+за полминуты (`claims.json` читался из `HEAD`, `active.md` расходился с карточкой,
+`releases.json` зависел от длины сокращённого SHA). Каждый красный прогон — ~10 минут
+ожидания и круг перебазирования. Тест — `node --test scripts/pr-ready.test.mjs`.
 ## Что проверяет
 
 | Проверка | Что ловит | Код |
