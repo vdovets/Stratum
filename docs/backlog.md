@@ -208,8 +208,10 @@ settings → снять галочки.
   внутреннего API. Артефакт для upstream собран и проверен наложением на исходники
   0.2.2-rc.5: [`dsh-upstream/README.md`](dsh-upstream/README.md) — текст issue и патч
   `resync()` в `ISession`. Канал проверен 13.12: у `deepseek-ai/deepseek-harness`
-  Issues выключены (`has_issues: false`), отчёты идут в GitHub Discussions. Осталось
-  действие владельца: отправить текст в Discussions.
+  Issues выключены (`has_issues: false`), отчёты идут в GitHub Discussions.
+  **Решение владельца 13.12: не отправляем сейчас**; текст и патч готовы и лежат.
+  Триггер отправки: обновление DSH или первая поломка `resync()` (в консоли
+  `journal is broken but this DSH exposes no resync`). Тогда — сразу в Discussions.
   Пока upstream не влит, обход в плагине работает и покрыт тестами
   (`infra/dsh-reconnect/test/policy.test.mjs`).
 - [x] **P2. Консольные `404 /api/changes.summary` и `ERR_HTTP_PROTOCOL_ERROR` на SSE (09.12 → 10.12).**
