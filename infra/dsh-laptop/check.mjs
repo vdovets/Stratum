@@ -224,7 +224,7 @@ export async function collect(opts) {
     id: 'tags',
     title: 'Теги',
     ok: Boolean(hasTags),
-    detail: hasTags ? 'плагин в профиле; окно читает, запись выключена без моста' : 'плагина нет в профиле',
+    detail: hasTags ? 'плагин в профиле; без моста окно покажет ошибку связи, запись выключена' : 'плагина нет в профиле',
     hint: 'в вебе: кнопка 🏷 в шапке сессии',
   })
 
@@ -275,6 +275,12 @@ export function formatReport(checks) {
 export function runPreflight(opts) {
   const dir = path.dirname(opts.log)
   fs.mkdirSync(dir, { recursive: true })
+  // Не «есть нарушения», а честная причина: иначе красный preflight врёт без строки.
+  if (!fs.existsSync(path.join(opts.repo, 'scripts', 'preflight.sh'))) {
+    const text = `$ bash scripts/preflight.sh\nнет scripts/preflight.sh в ${opts.repo} — укажите --repo <путь к клону>\nитог: есть нарушения`
+    fs.writeFileSync(opts.log, text)
+    return { code: 1, ok: false, reason: `нет клона: ${opts.repo}` }
+  }
   // Без `--quiet`: в лог попадёт причина нарушения, а не только код.
   const res = spawnSync('bash', ['scripts/preflight.sh'], {
     cwd: opts.repo,

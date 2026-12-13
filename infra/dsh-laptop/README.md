@@ -27,7 +27,7 @@
 
 1. В PowerShell один раз: `wsl --install -d Ubuntu` (если WSL2 ещё нет), перезагрузка.
 2. В Ubuntu: Node.js 22+, git, `npm i -g @deepseek-ai/dsh@0.2.2-rc.5`.
-3. Клон репозитория и одна строка:
+3. Клон репозитория (например, `~/dsh/repo`) и одна строка:
 
 ```bash
 bash infra/dsh-laptop/setup.sh
@@ -40,10 +40,13 @@ bash infra/dsh-laptop/setup.sh
 После установки:
 
 ```bash
-dsh --profile laptop                  # веб на http://127.0.0.1:3080
+cd ~/dsh/workspace && dsh --profile laptop   # веб на http://127.0.0.1:3080; AGENTS.md — из workspace
 bash infra/dsh-laptop/portal/start.sh # портал: http://127.0.0.1:8790/
 node infra/dsh-laptop/check.mjs --run-preflight
 ```
+
+Если клон лежит не в `~/dsh/repo`, путь передаётся явно: `--repo <путь>` у `check.mjs`
+(иначе preflight скажет, что не нашёл `scripts/preflight.sh`).
 
 Ollama живёт на Windows, поэтому раздаётся в сеть: `OLLAMA_HOST=0.0.0.0` + перезапуск
 Ollama; модели — `bge-m3` и 4B-клерк. Из WSL2 адрес проверяется как
@@ -65,8 +68,9 @@ Ollama; модели — `bge-m3` и 4B-клерк. Из WSL2 адрес про�
 
 ## Ограничения полигона
 
-- **Моста нет.** `tgbridge` живёт на сервере, поэтому окно тегов работает только на чтение,
-  push-уведомления некуда доставлять, подтверждения отвечаются в вебе.
+- **Моста нет.** `tgbridge` живёт на сервере, поэтому окно тегов открывается, но без моста
+  показывает ошибку связи (502) и писать не может; push никуда не доставляется,
+  подтверждения отвечаются в вебе.
 - **MCP без токенов.** `stratum-mcp` включается, когда в `~/.dsh/.credentials.yaml`
   появится `STRATUM_MCP_TOKEN`; `plane-mcp` выключен в слое полигона до появления PAT
   и `uvx` (включение — `docs/DETAIL.md`).
