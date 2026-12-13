@@ -206,6 +206,13 @@ def main(out=None):
             errors.append(f'{name}: в портале не должно быть JS (исключение — {sorted(JS_PAGES)})')
         if name in JS_PAGES and '<script' not in text:
             errors.append(f'{name}: исключение без JS — страница не получит данные')
+        if name == 'registry.html':
+            # Реестр: в CI снимка нет — допустима только честная заглушка;
+            # при данных — таблица с заголовками (это ловит цикл выше).
+            if 'Реестр тем' not in text:
+                errors.append('registry.html: нет заголовка «Реестр тем»')
+            if 'Снимка реестра нет' not in text and '<table' not in text:
+                errors.append('registry.html: ни снимка, ни заглушки — нечего показывать')
         if f'v{build.VERSION}' not in text:
             errors.append(f'{name}: в подвале нет версии v{build.VERSION}')
         for href in re.findall(r'href="?([^"> ]+)', text):

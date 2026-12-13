@@ -109,6 +109,7 @@
 | `/repositories.html` | наши репозитории: рабочий `Stratum` и зарезервированные имена, как есть (из `docs/repositories.md`) |
 | `/control.html` | контроль и аудит DSH: плагины, страж, история (из `docs/control-and-safety.md`) |
 | `/tasks.html` | задачи DSH: реестр, статус, исполнитель, срок (из `docs/tasks/registry.json` и `docs/tasks/status.json`, `tasks_page.py`) |
+| `/registry.html` | реестр тем: папка → тема → задача → сессия, флаги расхождений по снимку таймера `inbox/registry/registry.json` (вне git; `registry_page.py`) |
 | `/deploy.html` | выкладки: реестр деплоев — время, что, версия, коммит, файлы, итог, бэкап, сессия (из `/opt/stacks/journal/deploys.jsonl`, `deploy_page.py`) |
 | `/commands.html` | готовые фразы для агента в чате (из `docs/portal/commands.md`, `commands_page.py`) |
 | `/spiral.html` | спираль: стадия, три стража, панель модулей и последние события шины, журнал инцидентов, Виток, решения владельца (из `docs/spiral/README.md`, `docs/portal/spiral.md` и `var/spiral/events.jsonl`) |
