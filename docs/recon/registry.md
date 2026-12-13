@@ -103,7 +103,7 @@
 | TM-06 | `plane-engine.timer` | каждые 5 минут, `docker exec dsh node scripts/plane-engine.mjs --apply --alert-on-error`, лог `/var/log/plane-engine.log`, ошибка → тема 7450 | 🕓 13.12: файлы `infra/plane/engine/`, установка ждёт «да» (SES-5) |
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ 13.12: частями по 250 МБ + манифест, 7 комплектов, проверка `--verify` |
 | TM-07 | `backup-freshness.timer` | каждый час: `max()` времени снимков restic, старше 36 ч → down в Kuma «Свежесть бэкапа» | ✅ 13.12: скрипт из репозитория в `/usr/local/bin`, 10 тестов, ручной прогон up |
-| TM-08 | `memory-search.timer` | ежедневно 04:20 + разброс 15 мин, `docker exec dsh node scripts/memory-search.mjs --build`, push в Kuma «Индекс памяти» (id 29), лог `/var/log/memory-search-refresh.log` | ✅ 13.12: установлен, ночь отработала (04:27, 739 с, код 0); чекпоинт в `*.partial`, живой индекс подменяется в конце, таймаут 6 ч, монитор 29 |
+| TM-08 | `memory-search.timer` | ежедневно 04:20 + разброс 15 мин, `docker exec dsh node scripts/memory-search.mjs --build`, push в Kuma «Индекс памяти» (id 29), лог `/var/log/memory-search-refresh.log` | ✅ 13.12: установлен, ночь отработала (04:27, 739 с, код 0); чекпоинт в `*.partial` и монитор 29 — в PR `fix/memory-index-1`, таймаут 6 ч применяется установщиком после мержа |
 
 ## Данные и тома
 

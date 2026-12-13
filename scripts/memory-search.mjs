@@ -181,7 +181,7 @@ function loadIndex(repo = DEFAULT_REPO, indexPath = INDEX_PATH) {
   if (!existsSync(file)) return null
   try {
     const data = JSON.parse(readFileSync(file, 'utf8'))
-    if (data.version !== INDEX_VERSION || data.model !== MODEL) return null
+    if (data.version !== INDEX_VERSION || data.model !== MODEL || data.chunkChars !== CHUNK_CHARS) return null
     return data
   } catch {
     return null
@@ -227,7 +227,13 @@ async function buildIndex({
   // Продолжение — из partial, если есть: оборванная сборка не начинается заново.
   const partialIndexPath = partialPath(indexPath)
   if (force) rmSync(resolve(repo, partialIndexPath), { force: true })
-  const previous = force ? null : (loadIndex(repo, partialIndexPath) || loadIndex(repo, indexPath))
+  // База — живой индекс, поверх него partial: иначе продолжение теряет
+  // переиспользование файлов, которые в partial ещё не попали.
+  const live = force ? null : loadIndex(repo, indexPath)
+  const part = force ? null : loadIndex(repo, partialIndexPath)
+  const previous = live || part
+    ? { ...(live || emptyIndex()), files: { ...((live && live.files) || {}), ...((part && part.files) || {}) } }
+    : null
   const index = emptyIndex()
   const files = collectFiles(repo)
   let reused = 0

@@ -93,7 +93,7 @@ node --test scripts/memory-search.test.mjs        # 11 тестов, без се
 изменённое, а push-монитор Kuma **«Индекс памяти» (id 29)** показывает, чем
 кончилась ночь: `up` с числом файлов и расхождений (`files-420-drift-0`) или
 `down` с причиной. Раньше «тихая зелёная ночь» и «сборка упала» выглядели
-одинаково. Пуск с хоста: `refresh.sh`, URL — `/root/.kuma-memory-push` (600).
+одинаково. Пуск с хоста: `refresh.sh`, URL — `/etc/stratum/kuma-memory.push` (600).
 
 ## Почему серверный Ollama, а не T490
 

@@ -20,7 +20,7 @@ guards: не прогонялись
 - Таймаут `memory-search.service` 4 → 6 ч; `refresh.sh` сам держит хвост лога.
 - `refresh.sh`: push `up files-N-drift-M` / `down no-container|build-failed-rcN`.
 - Kuma push-монитор **id 29 «Индекс памяти»** (50 ч, тема Алерты, resend 1),
-  URL — `/root/.kuma-memory-push` (600), в git не идёт.
+  URL — `/etc/stratum/kuma-memory.push` (600), в git не идёт.
 ## Проверки
 `node --test scripts/memory-search.test.mjs` — 11/11 (partial при обрыве, живой
 индекс не тронут); DOWN-пуш проверен прогоном `CONTAINER=no-such-container`

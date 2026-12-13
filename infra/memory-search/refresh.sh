@@ -13,7 +13,7 @@
 # на хосте после kill -9 (OOM, TimeoutStartSec) остался бы навсегда и молча
 # блокировал бы все следующие ночи, а orphan-процесс внутри контейнера — нет.
 #
-# Тревога: push-монитор Kuma «Индекс памяти» (URL в /root/.kuma-memory-push, 600).
+# Тревога: push-монитор Kuma «Индекс памяти» (URL в /etc/stratum/kuma-memory.push, 600).
 # up — сборка прошла (в сообщении число файлов и расхождений), down — сломалась
 # инфраструктура или сборка упала. Без URL работа идёт как раньше, без пуша.
 #
@@ -26,7 +26,7 @@ CONTAINER=${CONTAINER:-dsh}
 SCRIPT=/workspace/scripts/memory-search.mjs
 LOCK=/tmp/memory-search.lock
 LOG=${LOG:-/var/log/memory-search-refresh.log}
-KUMA_FILE=${KUMA_PUSH_FILE:-/root/.kuma-memory-push}
+KUMA_FILE=${KUMA_PUSH_FILE:-/etc/stratum/kuma-memory.push}
 LOG_KEEP=${LOG_KEEP:-2000}
 
 log() { echo "$(date -Is) $*" | tee -a "$LOG"; }
@@ -35,8 +35,19 @@ kuma_push() {
   # $1 — status (up/down), $2 — короткий код без пробелов: сообщение уходит в query.
   [ -s "$KUMA_FILE" ] || return 0
   url=$(cat "$KUMA_FILE")
-  curl -fsS -m 15 -G "$url" --data-urlencode "status=$1" --data-urlencode "msg=$2" >/dev/null 2>&1 || true
+  if ! curl -fsS -m 15 -G "$url" --data-urlencode "status=$1" --data-urlencode "msg=$2" >/dev/null 2>&1; then
+    log "push в Kuma не дошёл ($1/$2) — монитор может остаться в прежнем состоянии"
+  fi
 }
+
+# systemd убивает oneshot по таймауту (SIGTERM) — без trap монитор об этом
+# не узнает, а интервал 50 ч заметит только через двое суток.
+on_term() {
+  log "остановлен сигналом (таймаут/OOM?) — сборка не завершена"
+  kuma_push down killed-timeout
+  exit 1
+}
+trap on_term TERM INT
 
 fail() {
   # Первый аргумент — русский текст для лога, второй — код для монитора.
@@ -62,7 +73,7 @@ running=$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null) \
 # 2. Скрипта ещё нет в main — честный пропуск, не ошибка.
 if ! docker exec "$CONTAINER" test -f "$SCRIPT" 2>/dev/null; then
   log "нет $SCRIPT в $CONTAINER — пропуск (ждёт мержа PR #552)"
-  kuma_push up skip-no-script
+  kuma_push down no-script
   trim_log
   exit 0
 fi
@@ -74,6 +85,7 @@ docker exec "$CONTAINER" test -x /usr/bin/flock 2>/dev/null \
 # 4. Замок: пробный захват, чтобы отличить «уже идёт» от падения сборки.
 if ! docker exec "$CONTAINER" flock -n "$LOCK" true 2>/dev/null; then
   log "внутри $CONTAINER уже идёт сборка (замок $LOCK занят) — выходим"
+  kuma_push up lock-busy
   trim_log
   exit 0
 fi
@@ -97,6 +109,11 @@ check=$(docker exec -w /workspace "$CONTAINER" node scripts/memory-search.mjs --
 drift=$(printf '%s' "$check" | sed -n 's/.*расхождений \([0-9][0-9]*\).*/\1/p')
 files=$(printf '%s' "$check" | sed -n 's/.*индекс: \([0-9][0-9]*\) документов.*/\1/p')
 log "memory-search --build: код 0, ${dur}s; $check"
-kuma_push up "files-${files:-?}-drift-${drift:-?}"
+if [ -z "$files" ] || [ -z "$drift" ]; then
+  # Проверка не дала чисел (индекса нет, node/docker упал) — это не успех.
+  kuma_push down check-failed
+else
+  kuma_push up "files-$files-drift-$drift"
+fi
 trim_log
 exit 0

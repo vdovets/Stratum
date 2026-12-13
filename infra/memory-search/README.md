@@ -38,12 +38,12 @@
 - `refresh.sh` после успешной сборки пушит `up` с числом файлов и расхождений
   (`files-420-drift-0`), при падении — `down build-failed-rcN` или
   `down container-...`;
-- URL пинга лежит на хосте в `/root/.kuma-memory-push` (600); значение не печатается
-  и в git не попадает;
+- URL пинга лежит на хосте в `/etc/stratum/kuma-memory.push` (600, как у остальных
+  push-URL); значение не печатается и в git не попадает;
 - нет файла — работа идёт как раньше, без пуша (тихий режим для стенда).
 
 Проверка: `node scripts/kuma-monitor.mjs status 29` — UP и последнее сообщение;
-ручной пуш с хоста: `sudo sh -c 'curl -fsS "$(cat /root/.kuma-memory-push)?status=up&msg=manual" >/dev/null'`.
+ручной пуш с хоста: `sudo sh -c 'curl -fsS -G "$(cat /etc/stratum/kuma-memory.push)" --data-urlencode status=up --data-urlencode msg=manual >/dev/null'`.
 
 ## Незавершённая сборка
 
@@ -80,6 +80,14 @@ docker exec -w /workspace dsh node scripts/memory-search.mjs --stats
 с 13.12), дальше секунды. `код 0` в логе — успех.
 
 ## Откат
+
+Монитор и секрет откатываются отдельно от юнитов:
+
+```bash
+sudo rm -f /etc/stratum/kuma-memory.push      # тихий режим: пушей не будет
+node scripts/kuma-monitor.mjs list | grep "Индекс памяти"   # id 29
+# удаление — кнопкой в Kuma (или через API add-push не умеет delete)
+```
 
 ```bash
 sudo systemctl disable --now memory-search.timer
