@@ -132,24 +132,37 @@ node scripts/memory-search.mjs --bench     # попадания и токены
 `scripts/memory-search.test.mjs` и эту запись: документы не менялись, индекс
 производный.
 
-## Сборка вынесена из `dsh` (13.12)
+## Сборка вынесена из `dsh` (13.12): сервис описан, стек не обновлён (14.12)
 
 Раньше таймер хоста запускал `docker exec dsh node scripts/memory-search.mjs --build`:
 рестарт агентского контейнера убивал сборку (индекс не портился — запись атомарная,
 замок умирал вместе с процессом, — но следующий прогон начинался заново).
 
-Теперь в стеке `dsh` (`infra/dsh/docker-compose.yml`) есть сервис **`memory-index`**:
-тот же образ, `command: sleep infinity`, монтирует `/srv/stratum/volume` в `/workspace`,
-сеть `proxy_net` (Ollama по `172.20.0.1:11434`). Работу присылает таймер:
-`sudo /srv/stratum/volume/infra/memory-search/refresh.sh` → `docker exec memory-index …`.
-Переменная `CONTAINER` оставлена: `CONTAINER=dsh` — прежний путь на время перехода.
+В репозитории и в `/srv/stratum/volume/infra/dsh/docker-compose.yml` описан сервис
+**`memory-index`**: тот же образ, `command: sleep infinity`, монтирует
+`/srv/stratum/volume` в `/workspace`, сеть `proxy_net` (Ollama по `172.20.0.1:11434`).
+Работу присылает таймер: `sudo /srv/stratum/volume/infra/memory-search/refresh.sh` →
+`docker exec memory-index …`. Переменная `CONTAINER` оставлена: `CONTAINER=dsh` —
+прежний путь на время перехода.
 
-Что это даёт: рестарт `dsh` больше не влияет на сборку; индекс, замок и чекпоинты
-те же (общий volume), поэтому поиск и страницы не меняются.
+Что это даст, когда стек обновят: рестарт `dsh` больше не влияет на сборку;
+индекс, замок и чекпоинты те же (общий volume), поэтому поиск и страницы не меняются.
 
 Как проверить: `sudo /srv/stratum/volume/infra/memory-search/refresh.sh` пишет
 в `/var/log/memory-search-refresh.log`; `node scripts/bridge-health.mjs` к памяти
 отношения не имеет — состояние сборки видно по `.cache/memory-index.json` (`builtAt`).
 
-Применение требует redeploy стека `dsh` (`docker compose up -d` в Portainer) —
-это перезапускает и агентский контейнер, поэтому делать в тишину.
+**Факт 14.12: перенос не применён.** Стек `dsh` в Portainer (id 4) хранит свою
+копию compose — 38 строк против 62 в репозитории, и всё отличие в блоке
+`memory-index`. Контейнера `memory-index` нет вовсе (`docker ps -a`), а
+`refresh.sh` по умолчанию выходит кодом 1 и пишет в лог
+`no-container: нет контейнера memory-index — проверьте docker`. То есть таймер
+04:20 сейчас падает, и индекс догоняется только вручную через `CONTAINER=dsh` —
+ровно тем путём, который хотели убрать: рестарт `dsh` его по-прежнему убивает.
+
+Применить (изменение стека — нужно «да» владельца, кто-то из тихого окна):
+обновить стек `dsh` в Portainer копией compose из репозитория — добавляется один
+спящий сервис, конфигурация `dsh` не меняется. Проверка после:
+`sudo docker ps | grep memory-index`, затем `refresh.sh` → в логе `код 0` и строка
+`индекс: N документов, расхождений M`, а `builtAt` в `.cache/memory-index.json`
+сдвинулся на текущее время.

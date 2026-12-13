@@ -13,6 +13,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1` (слайс 2) + `docs/mcp-2-1` (аудиты, Share Sheet) | `.worktrees/inbox-2`, `.worktrees/mcp-2-docs` | #168 (слайс 2, ждёт владельца), #169 влит, #170 (аудиты, Share Sheet) | P0 закрыт фактами (стек 15, NPM 15, серт 17, health 200, аудит client=perplexity, Kuma 21); слайс 2 в PR #168, 1С снята; аудиты 4 плагинов и Share Sheet в #170; дальше P2 (портал, нагрузка, ротация, бэкап) и деплой бота 1.15.0 после «да» | 2026-12-07 |
 | Open MobileUI — оценка мобильного клиента Open WebUI | `docs/open-mobileui-fix-1` (вторая версия после стражей; `docs/open-mobileui-1` влита) | `.agents/worktrees/docs/open-mobileui-fix-1` | #440 влит | вердикт «ставить можно при трёх условиях», документ исправлен после стражей; ничего не установлено | 2026-12-12 |
 | Реестр тем: витрина /registry в боте | `feat/registry-showcase-1` | `.worktrees/registry-showcase-1` | — | в работе: код и тесты зелёные, ждёт PR | 2026-12-13 |
+| Триплекс 12 — память после выноса и долги очереди | `docs/memory-move-state-1` | `.worktrees/memory-move-state-1` | — | в работе: вынос памяти не применён (стек в Portainer без `memory-index`), факт записан в доки | 2026-12-14 |
 
 ## Как заполнять
 
