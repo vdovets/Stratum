@@ -13,6 +13,9 @@ HOST="${HOST:-agent@82.23.177.216}"
 PORT="${PORT:-2222}"
 # В worktree нет ops/ssh (ключи не версионируются) — берём их из основного дерева.
 GIT_COMMON="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)"
+# Коммит, с которого собран мост: тег обязан лечь именно на него, а не на HEAD
+# в момент тега — за время деплоя main успевает уйти вперёд (случай 13.12).
+BUILD_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
 MAIN_ROOT="$(dirname "$GIT_COMMON")"
 KEY="${KEY:-$MAIN_ROOT/ops/ssh/id_ed25519_stratum}"
 KNOWN="${KNOWN:-$MAIN_ROOT/ops/ssh/known_hosts}"
@@ -114,10 +117,10 @@ fi
 # Ставим только если коммит уже в origin/main — иначе тег лёг бы на невлитый код.
 if [ "$PORTAL_ONLY" = 0 ]; then
   echo "== тег релиза"
-  if node "$ROOT/scripts/release-tag.mjs" --project tgbridge --check >/dev/null 2>&1; then
-    node "$ROOT/scripts/release-tag.mjs" --project tgbridge
-  elif git -C "$ROOT" merge-base --is-ancestor "$(git -C "$ROOT" rev-parse HEAD)" origin/main 2>/dev/null; then
-    node "$ROOT/scripts/release-tag.mjs" --project tgbridge --apply --push \
+  if node "$ROOT/scripts/release-tag.mjs" --project tgbridge --commit "$BUILD_COMMIT" --check >/dev/null 2>&1; then
+    node "$ROOT/scripts/release-tag.mjs" --project tgbridge --commit "$BUILD_COMMIT"
+  elif git -C "$ROOT" merge-base --is-ancestor "$BUILD_COMMIT" origin/main 2>/dev/null; then
+    node "$ROOT/scripts/release-tag.mjs" --project tgbridge --commit "$BUILD_COMMIT" --apply --push \
       || echo "   ВНИМАНИЕ: тег не поставлен — поставьте вручную: scripts/release-tag.mjs --project tgbridge --apply --push" >&2
   else
     echo "   тег не ставлю: HEAD не в origin/main (сначала мерж и выкладка с main)" >&2
