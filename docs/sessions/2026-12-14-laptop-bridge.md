@@ -43,7 +43,8 @@ guards: pending
 - Агент вызвал `mcp__laptop__pplx_usage` → Pro ($20/mo), 193 Pro-поиска, 20 Research, 25 Labs.
 - Латентность вызова: 0,8–1,8 с (три замера); стенд без ноутбука — 7,5 мс.
 - Отказ без зависания: 82 мс с названной причиной.
-- `node --test infra/laptop-bridge/test/*.test.mjs` — 7 из 7; `links-check`, `check-secrets`, `knowledge-map --check` — чисто.
+- Цена схемы: `probe --tools` считает её сам — 34 инструмента, 27 377 символов, ~6,8k токенов (база 62,7k → ≈69,5k).
+- `node --test infra/laptop-bridge/test/*.test.mjs` — 8 из 8; `links-check`, `check-secrets`, `knowledge-map --check` — чисто.
 
 ## Открыто
 
@@ -51,8 +52,7 @@ guards: pending
   (`Add-WindowsCapability` без Windows Update падает; ZIP-строка ждёт запуска).
 - Ссылка бандла в профиле пока на дерево ветки — переставить после мержа.
 - `pnpm` в контейнере поставлен разово — долг «в образ».
-- Цена схемы после установки (34 инструмента) ещё не измерена: `token-report --schema`
-  берёт последний запрос, он будет после этого хода.
+
 
 ## Сомнения
 

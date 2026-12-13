@@ -146,11 +146,18 @@ export async function handshake(opts) {
   }
 }
 
+// Возвращает сами описания инструментов: по ним считается цена схемы тем же
+// способом, что и в `token-report --schema` (JSON-длина / 4).
 export async function listTools(opts, session) {
   const { payload } = await rpc(opts, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, session)
-  return (payload?.result?.tools ?? []).map((t) => t.name)
+  return payload?.result?.tools ?? []
 }
 
+// Цена схемы инструментов в токенах: та же оценка, что у token-report.
+export function schemaCost(tools) {
+  const chars = tools.reduce((sum, tool) => sum + JSON.stringify(tool).length, 0)
+  return { tools: tools.length, chars, tokens: Math.round(chars / 4) }
+}
 export async function callTool(opts, session, name, args = {}) {
   const { payload } = await rpc(opts, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name, arguments: args } }, session)
   if (payload?.error) return { ok: false, error: payload.error.message }
@@ -174,8 +181,13 @@ async function main() {
     result.mcp = hs
     ok = hs.ok
     if (hs.ok && (opts.tools || opts.call)) {
-      result.tools = await listTools(opts, hs.session)
-      if (opts.tools) ok = result.tools.length > 0
+      const tools = await listTools(opts, hs.session)
+      result.toolCount = tools.length
+      result.schema = schemaCost(tools)
+      if (opts.tools) {
+        result.tools = tools.map((t) => t.name)
+        ok = result.tools.length > 0
+      }
     }
     if (hs.ok && opts.call) {
       result.call = await callTool(opts, hs.session, opts.call, opts.args ? JSON.parse(opts.args) : {})
@@ -189,6 +201,9 @@ async function main() {
     console.log(`ok: мост отвечает (${result.target}, ${tcp.ms} мс)`)
     if (result.mcp) console.log(`mcp: ${result.mcp.server}, протокол ${result.mcp.protocol}`)
     if (result.tools) console.log(`инструментов: ${result.tools.length} — ${result.tools.join(', ')}`)
+    if (result.schema) {
+      console.log(`цена схемы: ~${(result.schema.tokens / 1000).toFixed(1)}k токенов (${result.schema.chars} символов, оценка JSON/4)`)
+    }
     if (result.call) console.log(`вызов ${opts.call}: ${result.call.text.slice(0, 800)}`)
   } else if (result.call && !result.call.ok) {
     console.error(`вызов ${opts.call} не удался: ${result.call.error ?? result.call.text}`)

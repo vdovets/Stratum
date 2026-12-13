@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import net from 'node:net'
-import { parseArgs, explain, tcpCheck } from '../probe.mjs'
+import { parseArgs, explain, tcpCheck, schemaCost } from '../probe.mjs'
 
 const opts = { host: '172.20.0.1', port: 8410, timeout: 200 }
 
@@ -46,4 +46,13 @@ test('tcpCheck sees an open port and reports milliseconds', async () => {
   await new Promise((resolve) => server.close(resolve))
   assert.equal(result.ok, true)
   assert.equal(typeof result.ms, 'number')
+})
+
+test('schemaCost counts the same way as token-report', () => {
+  const tools = [{ name: 'a', description: 'bb' }, { name: 'c' }]
+  const cost = schemaCost(tools)
+  const chars = tools.reduce((sum, t) => sum + JSON.stringify(t).length, 0)
+  assert.equal(cost.tools, 2)
+  assert.equal(cost.chars, chars)
+  assert.equal(cost.tokens, Math.round(chars / 4))
 })
