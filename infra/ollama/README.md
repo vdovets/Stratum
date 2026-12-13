@@ -12,7 +12,7 @@
 |---|---|
 | load average | 7,6–8,2 при 6 ядрах |
 | CPU хоста | 99 % busy, в контейнере `dsh` — 0,08 ядра |
-| Dozzle | `ollama` 92 % CPU, 44 % памяти (≈5 ГБ), `dsh` 2 % |
+| Dozzle | `ollama` 92 % CPU; MEM-бар 44 % (с page cache; лимит контейнера был 3 ГБ), `dsh` 2 % |
 | PSI cpu / memory / io | 19 % / 0 / 0 |
 | своп | 8 ГБ занято на 2,8, оборот pswpin+pswpout = 0 |
 

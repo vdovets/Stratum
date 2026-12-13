@@ -11,7 +11,7 @@ guards: не прогонялись
 ## Цель
 Контракт: у контейнера `ollama` лимит ядер и запрещённый своп, а индекс памяти обновляется ночью таймером, который ставится одной строкой и не стоит токенов агента.
 ## Чем читать «кто жжёт»
-Сборка индекса заняла все 6 vCPU (load 7,6–8,2, хост 99 % busy, `ollama` 92 % CPU и 44 % RAM, в `dsh` 0,08 ядра). Dozzle показывает **где** считается, `ps` — **кто заказал**. Подкачка не лечит CPU: PSI memory 0, оборот свопа 0, PSI cpu 19 %.
+Сборка индекса заняла все 6 vCPU (load 7,6–8,2, хост 99 % busy, `ollama` 92 % CPU, MEM-бар 44 % с page cache при лимите 3 ГБ, в `dsh` 0,08 ядра). Dozzle показывает **где** считается, `ps` — **кто заказал**. Подкачка не лечит CPU: PSI memory 0, оборот свопа 0, PSI cpu 19 %.
 ## Сделано
 - `infra/ollama/`: `docker-compose.yml` (источник правды стека, том `ollama-models`, порт на мосту, `cpus: 4`, `mem_limit`=`memswap_limit`=3 ГБ, `OLLAMA_NUM_PARALLEL=1`, `MAX_LOADED_MODELS=1`, `KEEP_ALIVE=10m`), `apply-limits.sh` (те же лимиты через `docker update`), README.
 - `infra/memory-search/`: `.service`, `.timer` (04:20 + разброс, `Persistent=true`), `refresh.sh` (lock, `docker exec dsh … --build`, лог `/var/log/memory-search-refresh.log`), README.

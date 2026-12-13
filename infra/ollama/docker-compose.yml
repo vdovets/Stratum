@@ -34,3 +34,6 @@ services:
 
 volumes:
   ollama-models:
+    # Имя задано явно: без него Portainer префиксует его именем проекта, и
+    # переименование стека молча дало бы новый пустой том вместо моделей.
+    name: ollama_ollama-models

@@ -40,7 +40,9 @@ if [ "$APPLY" -eq 0 ]; then
   exit 0
 fi
 
-install -m 0755 "$SRC/refresh.sh" "$SRC/refresh.sh"
+# refresh.sh уже с правами 0755 в git — копировать его самого на себя нельзя
+# (`install` отвечает "are the same file" и обрывает установку до копирования юнитов).
+chmod 0755 "$SRC/refresh.sh"
 install -m 0644 "$SRC/memory-search.service" "$UNIT_DIR/memory-search.service"
 install -m 0644 "$SRC/memory-search.timer" "$UNIT_DIR/memory-search.timer"
 systemctl daemon-reload
