@@ -6,14 +6,14 @@
 
 | Пакет | Версия | Что делает | Строка в профиле |
 |---|---|---|---|
-| `@stratum/control` | 0.2.0 | разбор подтверждений, плашка режима, аудит, необратимые команды, автовозврат, бюджеты | `stratum-control` |
+| `@stratum/control` | 0.7.0 | разбор подтверждений, плашка режима, аудит, необратимые команды, автовозврат, бюджеты, **граница на чтение секретов** (инструменты и шелл) | `stratum-control` |
 | `@stratum/approval-telegram` | 0.2.0 | подтверждения в вебе, бот как запасной канал | `approval-telegram` |
 
 Общие команды (выполнять в `/workspace`):
 
 ```
 plugin_manager list_plugins                       # есть ли строка и активна ли она
-cd infra/dsh-control && npm test                  # 8 тестов
+cd infra/dsh-control && npm test                  # 56 тестов
 cd infra/approvals-plugin && npm test             # 3 теста
 node scripts/control-audit-report.mjs --days 1    # что записал аудит
 tail -5 /tmp/approval-plugin.log                  # куда уходили подтверждения
