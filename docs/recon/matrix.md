@@ -101,7 +101,7 @@
 | TM-04 `stratum-antivirus-reminder` | ✅ | ✅ | ежедневно 09:00 CET, пинг Kuma id 20 |
 | TM-05 `stratum-token-rotation` | ✅ | ✅ | 08.12: таймер `enabled/active`, dry-run чистый; 09.12: монитор Kuma id 22 и секрет на хосте, ручной пинг 200 (`docs/kuma-rotation.md`) |
 | TM-06 `plane-engine` | ❌ | ✅ | 13.12: файлы готовы (`infra/plane/engine/`), таймер ждёт «да» владельца (SES-5) |
-| TM-07 `memory-search` | ❔ | ✅ | 13.12: файлы и установщик готовы (`infra/memory-search/`), скрипт сборки придёт с мержем #552 |
+| TM-08 `memory-search` | ❓ | ✅ | 13.12: файлы и установщик готовы (`infra/memory-search/`), скрипт сборки придёт с мержем #552 |
 | BK-01 офсайт на Диск | ✅ | ✅ | после restic, 7 архивов |
 | DT-01 `btc-db` | ✅ | ✅ | описана в карте |
 | DT-02 `counter.db` | ✅ | ✅ | restore проверен 2026-12-03 |

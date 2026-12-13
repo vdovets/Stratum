@@ -36,7 +36,11 @@ if ! docker exec "$CONTAINER" test -f "$SCRIPT" 2>/dev/null; then
   exit 0
 fi
 
-# 3. Замок: пробный захват, чтобы отличить «уже идёт» от падения сборки.
+# 3. flock нужен для замка; нет его — это поломка образа, а не «уже идёт».
+docker exec "$CONTAINER" test -x /usr/bin/flock 2>/dev/null \
+  || fail "в $CONTAINER нет /usr/bin/flock — замок невозможен, образ изменился"
+
+# 4. Замок: пробный захват, чтобы отличить «уже идёт» от падения сборки.
 if ! docker exec "$CONTAINER" flock -n "$LOCK" true 2>/dev/null; then
   log "внутри $CONTAINER уже идёт сборка (замок $LOCK занят) — выходим"
   exit 0
