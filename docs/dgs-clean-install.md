@@ -68,8 +68,12 @@ Windows-ные. Полигон `infra/dsh-laptop` рассчитан на WSL2 �
 каждого, как требует `docs/dsh-plugins.md` § «Политика установки».
 
 Сначала — репозиторий на ноутбуке (разреженно, без специфики и истории):
-`git clone --filter=blob:none --sparse https://github.com/vdovets/Stratum.git $env:USERPROFILE\dsh\repo`,
-затем `git -C $env:USERPROFILE\dsh\repo sparse-checkout set infra`.
+`git clone -b feat/laptop-bridge-1 --filter=blob:none --sparse https://github.com/vdovets/Stratum.git $env:USERPROFILE\dsh\repo` — **именно ветка**: установщик `scripts/windows-plugins.ps1` живёт в ней, в `main` его ещё нет (PR не влит),
+затем `git -C $env:USERPROFILE\dsh\repo sparse-checkout set infra scripts`.
+
+Если клон уже сделан с `main` — переключить: `git -C $env:USERPROFILE\dsh\repo fetch origin feat/laptop-bridge-1` и `git -C $env:USERPROFILE\dsh\repo checkout feat/laptop-bridge-1`.
+
+Девять из двенадцати пакетов ставятся из реестра и **не требуют клона** — если репозитория нет, `windows-plugins.ps1` сам пропустит три локальных с предупреждением.
 
 **Переносимые (ставятся на ноутбуке, сервер не нужен):**
 
