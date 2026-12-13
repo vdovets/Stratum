@@ -18,17 +18,21 @@
 node scripts/topics-registry.mjs                 # таблица для человека
 node scripts/topics-registry.mjs --json          # для витрин (TG, веб, PWA)
 node scripts/topics-registry.mjs --area crypto   # только одна папка
+bash scripts/fetch-bridge-state.sh                      # копия состояния моста в inbox/bridge/
+node scripts/topics-registry.mjs                        # подхватит её сам
+node scripts/topics-registry.mjs --state <state.json>   # или явно указать файл
 ```
 
 Только чтение: ни DSH, ни Plane скрипт не меняет. Тесты —
-`node --test scripts/topics-registry.test.mjs` (6 штук, без сети).
+`node --test scripts/topics-registry.test.mjs` (13 штук, без сети).
 
 ## Что означает строка
 
 | Поле | Откуда | Правило |
 |---|---|---|
 | папка | `cwd` сессии | самый длинный совпавший путь: `projects/crypto` → `crypto`, `projects/journal` → `journal`, иначе `workspace` (`docs/groups.md`) |
-| тема | префикс имени сессии | `Планер · SES-5 …` → «Планер»; метка Plane ставится по тому же префиксу (`docs/plane-engine.md`) |
+| тема | префикс имени сессии, затем имя темы Telegram | `Планер · SES-5 …` → «Планер»; если префикса нет — часть после последней «·» в имени темы моста (`workspace · Крипта` → «Крипта») |
+| тема TG / поток | состояние моста (`--state`) | `topic` — имя темы как в Telegram, `thread` — номер потока; в тексте строка кончается на `#77` |
 | номер | имя, потом цель сессии | первый номер; переходы старых номеров — `scripts/plane-aliases.json` |
 | сессия | DSH | имя сессии, `живая` или `архив` |
 | группа | раскладка `GROUPS` | `workspace` → «Stratum chat ai», `crypto` → `crypto`, `journal` → `journal` |
@@ -43,6 +47,7 @@ node scripts/topics-registry.mjs --area crypto   # только одна пап�
 | Часть | Состояние |
 |---|---|
 | Сбор строки (`--json`) | ✅ 13.12, тесты |
+| Связь с темами Telegram (`--state`) | ✅ 13.12, 11 тестов: тема из имени темы, поток в строке |
 | Расхождения флагами | ✅ 13.12 (нет номера, нет задачи, архив при «В работе», задача без сессии) |
 | Бот: команда/раздел реестра | ⬜ следующий шаг — читать `--json` и показывать таблицей в `/topics` |
 | Портал: страница (сборка на хосте, `python3` в `dsh` нет) | ⬜ следующий шаг — `docs/portal/build.py` + выкладка |

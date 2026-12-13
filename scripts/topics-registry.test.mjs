@@ -7,7 +7,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { areaOf, registryRows, registryLine } from './topics-registry.mjs';
+import { areaOf, registryRows, registryLine, topicTheme, topicsFromBridge } from './topics-registry.mjs';
 
 const tasks = (list) => new Map(list.map((t) => [t.id, t]));
 const session = (over = {}) => ({
@@ -94,4 +94,62 @@ test('задача, заведённая движком без переимен�
   assert.equal(rows.length, 1);
   assert.equal(rows[0].id, 'SES-55');
   assert.deepEqual(rows[0].flags, ['номер из состояния']);
+});
+
+test('тема из имени Telegram-темы: часть после последней «·»', () => {
+  assert.equal(topicTheme('workspace · Крипта'), 'Крипта');
+  assert.equal(topicTheme('Алёрты'), 'Алёрты');
+  assert.equal(topicTheme('crypto · journal · Газета'), 'journal · Газета');
+  assert.equal(topicTheme(''), '');
+});
+
+test('связи сессий с темами берутся из состояния моста', () => {
+  const map = topicsFromBridge({
+    bindings: {
+      '-100:77': { chatId: -100, threadId: 77, sessionId: 's1', topicName: 'workspace · Крипта' },
+      '-100:78': { chatId: -100, threadId: 78, sessionId: 's2', topicName: 'workspace · Планер' },
+      '-100:79': { chatId: -100, threadId: 79 },
+    },
+  });
+  assert.equal(map.size, 2);
+  assert.equal(map.get('s1').threadId, 77);
+  assert.equal(map.get('s2').topicName, 'workspace · Планер');
+});
+
+test('пустое имя сессии — тема берётся из темы Telegram', () => {
+  const rows = registryRows({
+    sessions: [session({ id: 's1', title: 'Без префикса', cwd: '/workspace/projects/crypto' })],
+    topics: topicsFromBridge({ bindings: { '-100:77': { chatId: -100, threadId: 77, sessionId: 's1', topicName: 'crypto · Крипта' } } }),
+  });
+  assert.equal(rows[0].theme, 'Крипта');
+  assert.equal(rows[0].thread, 77);
+  assert.match(registryLine(rows[0]), /#77/);
+});
+
+test('префикс имени сессии сильнее темы Telegram', () => {
+  const rows = registryRows({
+    sessions: [session({ id: 's1', title: 'Планер · SES-5 Пульт' })],
+    topics: topicsFromBridge({ bindings: { '-100:77': { chatId: -100, threadId: 77, sessionId: 's1', topicName: 'workspace · Крипта' } } }),
+  });
+  assert.equal(rows[0].theme, 'Планер');
+});
+
+test('устаревшая привязка не заслоняет живую (P1 стража)', () => {
+  const map = topicsFromBridge({
+    bindings: {
+      '-100:10': { chatId: -100, threadId: 10, sessionId: 's1', topicName: 'workspace · Старый', status: 'stale' },
+      '-100:11': { chatId: -100, threadId: 11, sessionId: 's1', topicName: 'workspace · Живой', status: 'active', primary: true },
+    },
+  });
+  assert.equal(map.get('s1').threadId, 11);
+  assert.equal(map.get('s1').topicName, 'workspace · Живой');
+});
+
+test('General-тема: поток 0 показывается числом, а не «?»', () => {
+  const rows = registryRows({
+    sessions: [session({ id: 's0' })],
+    topics: topicsFromBridge({ bindings: { '-100:0': { chatId: -100, threadId: 0, sessionId: 's0', topicName: 'workspace · Главная' } } }),
+  });
+  assert.equal(rows[0].thread, 0);
+  assert.match(registryLine(rows[0]), /#0/);
 });
