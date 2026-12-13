@@ -7,7 +7,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Паритет: десктопный DSH (dgs) — карта разрыва, скелет и специфика | `docs/agents-parity-2` | `.agents/worktrees/agents-parity-2` | #662 | в работе: документ и карточка готовы, ждут мержа | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 | ждёт ревью: движок/метки/реестр/таймер и маршруты вебхука; установка, метки в Plane и выкладка ждут «да» | 2026-12-13 |
 | Витрина Spiral Stratum 2 — контур, история, реестр, зеркало | `feat/spiral-showcase-2` | `.worktrees/vitrina-2` | — | в работе: стражи пройдены, ждёт PR; деплой после «да» | 2026-12-13 |
 | tgbridge: группы и инструменты Telegram | `feat/tgbridge-groups-1` + `feat/tgbridge-telegram-tools-1` | `.agents/worktrees/tgbridge-groups-1`, `.agents/worktrees/feat/tgbridge-telegram-tools-1` | #307, #309 | ждёт ревью | 2026-12-09 |
@@ -40,7 +39,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Метрика круга: недельный свод не должен выглядеть ростом долгов | `fix/circle-import-1` | `.worktrees/circle-import` | — | в работе | 2026-12-13 |
 | Мост: живой /topics.json для реестра | `feat/bridge-topics-endpoint-1` | `.worktrees/bridge-topics-1` | — | в работе | 2026-12-13 |
 | Очередь долгов — статус монитора, push с комплектом, дрейф и --verify | `fix/ops-debts-1` | `.worktrees/ops-debts-1` | — | в работе | 2026-12-13 |
-| Паритет: десктопный DSH (dgs) — карта разрыва, скелет и специфика | `docs/agents-parity-2` | `.agents/worktrees/agents-parity-2` | #662 | в работе | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 (влит), #553 (запись) | в работе | 2026-12-13 |
 | Подтверждения: токен моста и гибридный адресат | `feat/approval-bridge-1` | `.worktrees/approval-bridge-1` | — | в работе | 2026-12-13 |
 | Приёмка после кода — ошибка, а не предупреждение | `fix/acceptance-gate-1` | `.worktrees/acceptance-gate-1` | — | в работе | 2026-12-13 |
