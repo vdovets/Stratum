@@ -2,7 +2,7 @@
 /**
  * @file scripts/releases.mjs
  * @role Релизы проекта для страницы «Релизы»: тег, версия, дата, коммит, что в релизе.
- * @exports projectDirs, tagEntries, summaryOf, buildReleases, main
+ * @exports projectDirs, SITES, tagEntries, summaryOf, buildReleases, main
  *
  * Зачем: тег релиза обязателен (AGENTS.md §«Теги релизов»), но человеку нужен
  * список: что вышло, когда и из какого коммита. Источник правды — git-теги и
@@ -24,6 +24,15 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SNAPSHOT = join(ROOT, 'docs', 'portal', 'releases.json')
+
+/**
+ * Сайты без package.json: версия живёт в исходнике сборки, теги — `<проект>-v*`.
+ * Без них страница «Релизы» отвечала бы только «что вышло у моста», а вопрос
+ * владельца — «что выложено вообще» (находка стража Навигатор 13.12).
+ */
+export const SITES = [
+  { project: 'portal', tagPrefix: 'portal-v', versionFile: 'docs/portal/build.py', versionPattern: /^VERSION = '([^']+)'/m },
+]
 
 /** Проекты с версией в package.json: имя папки = префикс тега. */
 export function projectDirs(repo) {
@@ -68,6 +77,16 @@ export function summaryOf(changelog, version) {
  * @param {{repo?:string, git?:Function}} [options]
  * @returns {{source:string, releases:Array<{project:string, version:string, tag:string, date:string, commit:string, summary:string}>}}
  */
+export function siteVersion(repo, site) {
+  try {
+    const text = readFileSync(join(repo, site.versionFile), 'utf8')
+    const found = site.versionPattern.exec(text)
+    return found ? found[1] : null
+  } catch {
+    return null
+  }
+}
+
 export function buildReleases({ repo = ROOT, git = null } = {}) {
   const run = git || ((args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }))
   const releases = []
@@ -81,6 +100,18 @@ export function buildReleases({ repo = ROOT, git = null } = {}) {
       // (локально 7, в CI 8) и делал снимок недетерминированным.
       const commit = run(['rev-parse', '--short=7', tag]).trim()
       releases.push({ project, version, tag, date, commit, summary: summaryOf(changelog, version) })
+    }
+  }
+  for (const site of SITES) {
+    const version = siteVersion(repo, site)
+    if (!version) continue
+    for (const tag of run(['tag', '-l', `${site.tagPrefix}*`]).split('\n').map((t) => t.trim()).filter(Boolean)) {
+      const date = run(['log', '-1', '--format=%cI', tag]).trim().slice(0, 10)
+      const commit = run(['rev-parse', '--short=7', tag]).trim()
+      // У сайтов нет CHANGELOG: составом служит заголовок коммита, на который лёг тег.
+      const subject = run(['log', '-1', '--format=%s', tag]).trim()
+      const summary = subject.length > 180 ? subject.slice(0, 179) + '…' : subject
+      releases.push({ project: site.project, version, tag, date, commit, summary })
     }
   }
   // Новые сверху: по дате коммита, при равенстве — по версии.

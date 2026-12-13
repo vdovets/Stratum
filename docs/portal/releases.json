@@ -10,6 +10,14 @@
       "summary": "Тишина, пока вкладка веб/PWA видима (ТЗ §5.8). Клиент @stratum/push шлёт"
     },
     {
+      "project": "portal",
+      "version": "1.24.0",
+      "tag": "portal-v1.24.0",
+      "date": "2026-12-13",
+      "commit": "048ca6f",
+      "summary": "docs(session): bring the session's paperwork in line with the facts (#620)"
+    },
+    {
       "project": "tgbridge",
       "version": "1.21.1",
       "tag": "tgbridge-v1.21.1",

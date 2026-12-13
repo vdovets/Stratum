@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { buildReleases, projectDirs, summaryOf, tagEntries } from './releases.mjs'
+import { buildReleases, projectDirs, siteVersion, summaryOf, tagEntries } from './releases.mjs'
 
 function git(cwd, ...args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
@@ -62,6 +62,27 @@ test('теги проекта и строки релизов: версия, да
   assert.match(first.date, /^\d{4}-\d{2}-\d{2}$/)
   assert.equal(first.summary, 'Второй релиз. Появилась страница релизов.')
   assert.equal(snapshot.releases[1].summary, 'Первый релиз. Начало.')
+})
+
+test('сайт без package.json: версия из build.py, состав — заголовок коммита тега', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'releases-site-'))
+  git(dir, 'init', '-q', '-b', 'main')
+  git(dir, 'config', 'user.email', 'test@example.com')
+  git(dir, 'config', 'user.name', 'test')
+  mkdirSync(join(dir, 'docs', 'portal'), { recursive: true })
+  writeFileSync(join(dir, 'docs', 'portal', 'build.py'), "VERSION = '1.24.0'\n")
+  git(dir, 'add', '-A')
+  git(dir, 'commit', '-qm', 'feat(portal): ship the releases page')
+  git(dir, 'tag', 'portal-v1.24.0')
+
+  assert.equal(siteVersion(dir, { project: 'portal', versionFile: 'docs/portal/build.py', versionPattern: /^VERSION = '([^']+)'/m }), '1.24.0')
+  const snapshot = buildReleases({ repo: dir })
+  assert.equal(snapshot.releases.length, 1)
+  const [row] = snapshot.releases
+  assert.equal(row.project, 'portal')
+  assert.equal(row.version, '1.24.0')
+  assert.equal(row.tag, 'portal-v1.24.0')
+  assert.match(row.summary, /releases page/)
 })
 
 test('репозиторий без тегов — пустой список, а не ошибка', () => {
