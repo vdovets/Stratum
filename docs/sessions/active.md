@@ -33,6 +33,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Пульс портала 13.12 — четыре проверки и окно pulse | `chore/pulse-20261213` | `.worktrees/pulse-20261213` | — | в работе | 2026-12-13 |
 | Свежесть бэкапа в Kuma | `chore/backup-freshness-1` | `.worktrees/backup-freshness-1` | — | в работе | 2026-12-13 |
 | Страница памяти и замер качества поиска | `docs/memory-portal-1` | `.worktrees/memory-portal` | — | в работе | 2026-12-13 |
+| журнал — воскресный выпуск 2026-12-13 | `journal/2026-12-13-12` | `.worktrees/journal-2026-12-13-12` | — | в работе | 2026-12-13 |
 | Аналитика портала: восемь графиков из настоящих данных | `feat/analytics-30` | `.worktrees/analytics-30` | — | в работе | 2026-12-12 |
 | Все карточки сессий приведены к скелету | `docs/cards-skeleton-33` | `.worktrees/cards-skeleton-33` | — | в работе | 2026-12-12 |
 | Выжимка истории, приёмка до кода, карта в preflight | `feat/recall-and-gates-1` | `.worktrees/recall-and-gates-1` | #494 | в работе | 2026-12-12 |
