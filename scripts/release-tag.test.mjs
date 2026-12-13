@@ -81,3 +81,14 @@ test('портал берёт версию из build.py, а не из package.j
   assert.equal(projectVersion(repo, 'portal'), '1.24.0')
   assert.equal(tagName('portal', '1.24.0'), 'portal-v1.24.0')
 })
+
+test('тег на другом коммите — предупреждение и код 1 при --check', () => {
+  const { dir, git } = tempRepo('1.2.0')
+  git(['tag', 'demo-v1.2.0'])
+  git(['commit', '-q', '--allow-empty', '-m', 'другой коммит'])
+  const status = releaseStatus(git, dir, 'demo', 'HEAD')
+  assert.equal(status.exists, true)
+  assert.equal(status.elsewhere, true, 'тег стоит на прошлом коммите, а не на выложенном')
+  const same = releaseStatus(git, dir, 'demo', 'HEAD~1')
+  assert.equal(same.elsewhere, false, 'на коммите, где тег стоит, — не расходятся')
+})

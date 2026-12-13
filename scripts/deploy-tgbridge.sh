@@ -139,11 +139,17 @@ if [ "$NO_PORTAL" = 0 ]; then
   PORTAL_VERSION="$(sed -n "s/^VERSION = '\([^']*\)'.*/\1/p" "$PBUILD/docs/portal/build.py" | head -1)"
   # Версия портала — та же пара с выкладкой: если тег этой версии уже есть,
   # второй раз под тем же номером выкладывать нельзя (иначе непонятно, что живое).
+  PORTAL_SKIP=0
   if git -C "$ROOT" rev-parse -q --verify "refs/tags/portal-v$PORTAL_VERSION" >/dev/null 2>&1; then
-    echo "ОШИБКА: portal-v$PORTAL_VERSION уже выложен — поднимите VERSION в docs/portal/build.py" >&2
-    exit 1
+    # Не exit: выкладка моста к этому моменту уже случилась и должна попасть
+    # в журнал (13.12 поздний exit съел запись моста в реестре выкладок).
+    echo "ВНИМАНИЕ: portal-v$PORTAL_VERSION уже выложен — поднимите VERSION в docs/portal/build.py; портал не трогаю" >&2
+    PORTAL_SKIP=1
   fi
   PORTAL_BACKUP="/opt/stacks/portal/html.bak-$STAMP"
+  if [ "$PORTAL_SKIP" = 1 ]; then
+    PORTAL_FILES=0
+  else
   HBUILD="/tmp/build-$STAMP"
   HOUT="/tmp/portal-out-$STAMP"
   tar -C "$PBUILD" -czf - . | ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
@@ -182,6 +188,7 @@ if [ "$NO_PORTAL" = 0 ]; then
     PORTAL_FILES=0
   fi
   rm -rf "$PBUILD"
+  fi
 fi
 
 # Запись в журнал деплоя: версия, коммит, бэкап, время и /health известны скрипту,
