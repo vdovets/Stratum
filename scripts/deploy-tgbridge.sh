@@ -39,6 +39,17 @@ for arg in "$@"; do
   esac
 done
 
+# Код бота — из origin/main, как сайт и портал: рабочее дерево может содержать
+# чужие правки, а прод должен совпадать с влитым коммитом. Скрипт, тесты и tar
+# берутся из архива; BUILD_COMMIT — коммит архива, на него ляжет тег релиза.
+if [ "$PORTAL_ONLY" = 0 ]; then
+  mapfile -t BINFO < <(bash "$ROOT/scripts/build-from-main.sh" "$ROOT")
+  BOT_TREE="${BINFO[0]}"
+  BUILD_COMMIT="${BINFO[1]}"
+  SRC="$BOT_TREE/projects/tgbridge"
+  trap 'rm -rf "$BOT_TREE"' EXIT
+fi
+
 ssh_run() {
   ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
 }
@@ -253,7 +264,7 @@ fi
 
 # JSONL-реестр выкладок (вне git, /opt/stacks/journal): одна строка на компонент.
 # Старый markdown-журнал выше остаётся документом для людей; он не источник данных.
-J_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')"
+J_COMMIT="${BUILD_COMMIT:0:7}"
 if [ "$PORTAL_ONLY" = 0 ]; then
   BOT_VERSION="$(node -e "process.stdout.write(require('$SRC/package.json').version)" 2>/dev/null || echo '?')"
   BOT_FILES="$(ssh_run "sudo find '$DST/src' -name '*.js' | wc -l" 2>/dev/null | tr -d ' ')"
