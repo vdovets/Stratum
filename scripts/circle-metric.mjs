@@ -31,7 +31,7 @@ export function rowDate(line) {
 }
 
 /** Раздел, строки которого перенесены из очереди, а не заведены в окне. */
-export const IMPORTED_SECTION = /^##\s*(из регламента|свод очереди)/im
+export const IMPORTED_SECTION = /^##\s*(из регламента|свод долгов регламента|свод очереди)/im
 
 export function countLines(text, since) {
   const total = { closed: [], open: [] }
@@ -49,11 +49,12 @@ export function countLines(text, since) {
     const date = rowDate(line)
     if (!date) { undated += 1; continue }
     if (date < since) continue
-    // Недельный свод переносит очередь в бэклог, сохраняя дату находки: такие строки
-    // не «заведены» в окне — иначе каждый понедельник метрика кричала бы «круг»
-    // из-за воскресной сводки, а не из-за поведения.
-    if (!isClosed && IMPORTED_SECTION.test(section)) { imported += 1; continue }
-    ;(isClosed ? window.closed : window.opened).push({ ...row, day: date })
+    // Строка из недельного свода — это долг, найденный раньше и только теперь
+    // записанный в бэклог. Она остаётся в окне (иначе рост долгов прячется), но
+    // помечается перенесённой: вердикт по скорости считает только новые.
+    const moved = !isClosed && (IMPORTED_SECTION.test(section) || /перенесен/i.test(line))
+    if (moved) imported += 1
+    ;(isClosed ? window.closed : window.opened).push({ ...row, day: date, moved })
   }
   return { total, window, undated, imported }
 }
@@ -70,11 +71,12 @@ export function measure({ backlog = '', incidents = [], days = 7, now = new Date
     classes[key] = (classes[key] || 0) + 1
   }
   const sample = window.closed.length + window.opened.length
+  const fresh = window.opened.filter((row) => !row.moved).length
   return {
     since,
     days,
     total: { closed: total.closed.length, open: total.open.length },
-    window: { closed: window.closed.length, opened: window.opened.length, sample },
+    window: { closed: window.closed.length, opened: window.opened.length, fresh, sample },
     undated,
     imported,
     incidents: {
@@ -102,7 +104,8 @@ export function verdict(result) {
   }
   if ((window.sample || 0) >= MIN_ROW_SAMPLE) {
     known = true
-    if ((window.opened || 0) >= (window.closed || 0)) reasons.push(`в окно заведено ${window.opened} ≥ закрыто ${window.closed}`)
+    const fresh = window.fresh === undefined ? window.opened || 0 : window.fresh
+    if (fresh >= (window.closed || 0)) reasons.push(`в окно заведено ${fresh} ≥ закрыто ${window.closed} (перенесённые не в счёт)`)
   }
   // Правило 0021 §3: класс, повторённый третий раз, — уже не заметка, а гейт.
   const worst = Object.entries(incidents.classes || {}).sort((a, b) => b[1] - a[1])[0]
@@ -131,8 +134,9 @@ export function telegramText(result, decision) {
   const classes = Object.entries(result.incidents.classes).sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([k, v]) => `${k} ${v}`).join(', ')
   const lines = [
-    `Круг за ${result.days} дн.: закрыто ${result.window.closed} / заведено ${result.window.opened}, бэклог ${result.total.closed}/${result.total.open}` +
-      (result.imported ? ` (перенесено из очереди ${result.imported})` : ''),
+    `Круг за ${result.days} дн.: закрыто ${result.window.closed} / заведено ${result.window.opened}` +
+      (result.imported ? ` (из них перенесено ${result.imported})` : '') +
+      `, новых ${result.window.fresh}; бэклог ${result.total.closed}/${result.total.open}`,
     `инцидентов ${result.incidents.total}, повторов ${result.incidents.repeats} (${pct} %)${classes ? ' — ' + classes : ''}`,
   ]
   if (decision.circle === 'yes') {
@@ -202,8 +206,9 @@ async function main() {
   }
   if (!quiet) {
     console.log(`бэклог: закрыто ${result.total.closed}, открыто ${result.total.open} (без даты ${result.undated})`)
-    console.log(`окно ${result.days} дн. с ${result.since}: закрыто ${result.window.closed}, заведено ${result.window.opened}, строк с датой ${result.window.sample}` +
-      (result.imported ? `, перенесено из очереди ${result.imported} (не считается заведённым)` : ''))
+    console.log(`окно ${result.days} дн. с ${result.since}: закрыто ${result.window.closed}, заведено ${result.window.opened}` +
+      (result.imported ? ` (из них перенесено из очереди ${result.imported})` : '') +
+      `, новых ${result.window.fresh}, строк с датой ${result.window.sample}`)
     console.log(`инцидентов ${result.incidents.total}, повторов ${result.incidents.repeats} (${Math.round(result.incidents.share * 100)} %)` +
       (Object.keys(result.incidents.classes).length ? ' — по классам: ' + Object.entries(result.incidents.classes).map(([k, v]) => `${k} ${v}`).join(', ') : ''))
   }
