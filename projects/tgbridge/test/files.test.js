@@ -16,29 +16,16 @@ process.env.MINIAPP_URL = 'https://example.test/';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { waitFor } = require('./helpers');
+const { waitFor, makeSessionApi } = require('./helpers');
 const bindings = require('../src/features/bindings');
 const { createWatchers } = require('../src/features/watchers');
 
 function makeApi(overrides = {}) {
-  const api = {
-    handler: null,
-    calls: [],
-    address: (sessionId) => ({ kind: 'session', sessionId }),
-    follow: (address, onFrame, options) => {
-      api.handler = onFrame;
-      onFrame({ type: 'snapshot', cursor: 10 });
-      return new Promise((resolve, reject) => {
-        if (options.signal.aborted) return reject(new Error('aborted'));
-        options.signal.addEventListener('abort', () => reject(new Error('aborted')));
-      });
-    },
-    call: async (endpoint, args) => {
-      api.calls.push({ endpoint, args });
-      return { data: 'aGVsbG8=', attachment: { mediaType: 'image/png' } };
-    },
+  const api = makeSessionApi({
+    calls: 'list',
+    call: async () => ({ data: 'aGVsbG8=', attachment: { mediaType: 'image/png' } }),
     ...overrides,
-  };
+  });
   return api;
 }
 
