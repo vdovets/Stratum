@@ -31,6 +31,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Бэкап, память по смыслу, свежесть и Kuma | `fix/backup-memory-1` | `.worktrees/backup-memory-1` | — | в работе | 2026-12-13 |
 | Витрина Spiral Stratum 2 — контур, история, реестр, зеркало | `feat/spiral-showcase-2` | `.worktrees/vitrina-2` | — | в работе | 2026-12-13 |
 | Граница чтения — шелл (профиль DSH и приватные ключи) | `feat/control-bash-guard-1` | `.worktrees/control-bash-guard-1` | — | в работе | 2026-12-13 |
+| Индекс памяти — чекпоинт в partial, тревога и таймаут | `fix/memory-index-1` | `.worktrees/memory-index-1` | — | в работе | 2026-12-13 |
 | Интервал монитора бэкапа и правка Kuma без UI | `fix/kuma-interval-1` | `.worktrees/kuma-interval-1` | — | в работе | 2026-12-13 |
 | Мост: живой /topics.json для реестра | `feat/bridge-topics-endpoint-1` | `.worktrees/bridge-topics-1` | — | в работе | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 (влит), #553 (запись) | в работе | 2026-12-13 |
