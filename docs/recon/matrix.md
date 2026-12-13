@@ -334,9 +334,8 @@ Telegram, 46 страниц портала — 1.13.0).
 
 | DC-88 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост «ноутбук → сервер»; проверка — `node infra/laptop-bridge/probe.mjs` и `node --test infra/laptop-bridge/test/*.test.mjs` (7) |
 
-| DC-87 `spiral/events.md` | ➖ | ✅ | 2026-12-13: контракт 5 событий, журнал `.cache/spiral/events.jsonl`, тест; панель — в 1.27.0, выкладка ждёт «да»; проверка — `node --test scripts/spiral-events.test.mjs` и `node scripts/spiral-event.mjs stats` |
-| DC-88 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост «ноутбук → сервер»; проверка — `node infra/laptop-bridge/probe.mjs` и `node --test infra/laptop-bridge/test/*.test.mjs scripts/windows-plugins.test.mjs` (11) |
-| DC-89 `dgs-clean-install.md` | ➖ | ✅ | 2026-12-14: план переустановки dgs; проверка — шаги и откат в самом документе |
+| DC-88 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост работает (живой вызов агентом 0,8–1,8 с, отказ 82 мс); проверка — `node infra/laptop-bridge/probe.mjs --tools` и 12 тестов |
+| DC-89 `dgs-clean-install.md` | ➖ | ✅ | 2026-12-14: dgs переустановлен, три плагина поставлены приложением; Gemini — отказ владельца; проверка — строки установки в самом документе |
 
 ## Внешние сервисы
 
