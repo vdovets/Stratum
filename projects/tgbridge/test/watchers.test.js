@@ -15,7 +15,7 @@ process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { waitFor } = require('./helpers');
+const { waitFor, makeSessionApi } = require('./helpers');
 const bindings = require('../src/features/bindings');
 const { createWatchers } = require('../src/features/watchers');
 const { notePrompt } = require('../src/lib/mirror');
@@ -45,23 +45,7 @@ function userEvent(seq, text) {
 }
 
 function makeApi(overrides = {}) {
-  const api = {
-    handler: null,
-    calls: 0,
-    address: (sessionId) => ({ kind: 'session', sessionId }),
-    follow: (address, onFrame, options) => {
-      api.calls += 1;
-      api.handler = onFrame;
-      onFrame({ type: 'snapshot', cursor: 10 });
-      return new Promise((resolve, reject) => {
-        if (options.signal.aborted) return reject(new Error('aborted'));
-        options.signal.addEventListener('abort', () => reject(new Error('aborted')));
-      });
-    },
-    call: async () => ({ records: [] }),
-    ...overrides,
-  };
-  return api;
+  return makeSessionApi({ calls: 'count', ...overrides });
 }
 
 function makeWatchers(api, options = {}) {

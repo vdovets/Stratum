@@ -16,7 +16,7 @@ process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { waitFor } = require('./helpers');
+const { waitFor, makeSessionApi } = require('./helpers');
 const bindings = require('../src/features/bindings');
 const { createWatchers } = require('../src/features/watchers');
 
@@ -26,22 +26,7 @@ function event(seq, type, data) {
   return { type: 'event', event: { type, seq, data } };
 }
 
-function makeApi() {
-  const api = {
-    handler: null,
-    address: (sessionId) => ({ kind: 'session', sessionId }),
-    follow: (address, onFrame, options) => {
-      api.handler = onFrame;
-      onFrame({ type: 'snapshot', cursor: 10 });
-      return new Promise((resolve, reject) => {
-        if (options.signal.aborted) return reject(new Error('aborted'));
-        options.signal.addEventListener('abort', () => reject(new Error('aborted')));
-      });
-    },
-    call: async () => ({ records: [] }),
-  };
-  return api;
-}
+const makeApi = () => makeSessionApi();
 
 // Часы и планировщик под контролем теста: склейка проверяется без ожидания.
 function makeHarness(options = {}) {
