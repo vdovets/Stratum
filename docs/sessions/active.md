@@ -36,6 +36,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Замок сборки индекса внутри скрипта | `fix/memory-lock-1` | `.worktrees/memory-lock-1` | — | в работе | 2026-12-13 |
 | Индекс памяти — чекпоинт в partial, тревога и таймаут | `fix/memory-index-1` | `.worktrees/memory-index-1` | — | в работе | 2026-12-13 |
 | Интервал монитора бэкапа и правка Kuma без UI | `fix/kuma-interval-1` | `.worktrees/kuma-interval-1` | — | в работе | 2026-12-13 |
+| Локальный DSH на ноутбуке T490 — полигон и шаблон второго контура | `feat/dsh-laptop-1` | `.agents/worktrees/dsh-laptop-1` | — | в работе | 2026-12-13 |
 | Метрика круга: недельный свод не должен выглядеть ростом долгов | `fix/circle-import-1` | `.worktrees/circle-import` | — | в работе | 2026-12-13 |
 | Мост: живой /topics.json для реестра | `feat/bridge-topics-endpoint-1` | `.worktrees/bridge-topics-1` | — | в работе | 2026-12-13 |
 | Очередь долгов — статус монитора, push с комплектом, дрейф и --verify | `fix/ops-debts-1` | `.worktrees/ops-debts-1` | — | в работе | 2026-12-13 |
