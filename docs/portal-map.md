@@ -124,6 +124,7 @@
 | `/crypto.html` | BTC-проект: что работает, документы, что дальше (из `docs/portal/crypto.md`) |
 | `/journal.html` | журнал `offlinenet.tech`: страницы, сборка, деплой (из `docs/portal/journal.md`) |
 | `/sitemap.html` | карта портала: страницы, источники, свежесть, версия |
+| `/releases.html` | релизы: тег \<проект\>-v\<версия\>, версия, дата, коммит и первая строка CHANGELOG (снимок `docs/portal/releases.json`, `releases_page.py`, PR-59) |
 | `/versions.html` | версии всех сайтов: портал, журнал, сайт Spiral — страница · версия · коммит · хеш (собирается сборкой из Git, в меню не стоит — ссылка из подвала) |
 | `/journal-tests.html` | полигон журнала: план J-01…, прогресс, браузерные проверки (из `journal/test-plan.json` и `journal/test-status.json`) |
 | `/journal-findings.html` | что нашли и исправили (из `journal/test-findings.json`) |

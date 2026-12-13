@@ -1,0 +1,165 @@
+{
+  "source": "git tags + projects/*/CHANGELOG.md",
+  "releases": [
+    {
+      "project": "tgbridge",
+      "version": "1.21.1",
+      "tag": "tgbridge-v1.21.1",
+      "date": "2026-12-10",
+      "commit": "e42f743",
+      "summary": "Строка в General о карточке, ждущей ответа (P2). Вопрос агента или"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.16.1",
+      "tag": "tgbridge-v1.16.1",
+      "date": "2026-12-08",
+      "commit": "ae42af4",
+      "summary": "/topics в General снова отвечает видимым сообщением. После 1.14.0 повторная"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.16.0",
+      "tag": "tgbridge-v1.16.0",
+      "date": "2026-12-08",
+      "commit": "83f40b7",
+      "summary": "Надёжность — этап 5 триплекса. Три вещи, которые закрывают S10:"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.15.0",
+      "tag": "tgbridge-v1.15.0",
+      "date": "2026-12-08",
+      "commit": "c5a68be",
+      "summary": "Research inbox /inbox <url>. Ссылка из чата превращается в заметку research"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.9.0",
+      "tag": "tgbridge-v1.9.0",
+      "date": "2026-12-07",
+      "commit": "b434c60",
+      "summary": "Вопросы агента приходят и в тему, и в браузер — «где нажал, там и ответилось»."
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.14.0",
+      "tag": "tgbridge-v1.14.0",
+      "date": "2026-12-07",
+      "commit": "3d95ce4",
+      "summary": "Каталог тем /topics и General-дашборд. 45 тем (14 активных, 31 архивная)"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.13.1",
+      "tag": "tgbridge-v1.13.1",
+      "date": "2026-12-07",
+      "commit": "d9957a0",
+      "summary": "Уведомления переживают лимит Telegram (429). При выкладке 1.13.0 мост получил"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.13.0",
+      "tag": "tgbridge-v1.13.0",
+      "date": "2026-12-07",
+      "commit": "570ac1c",
+      "summary": "Уведомления А+Б в теме — этап 4 триплекса. Мост сам распознаёт события журнала"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.12.0",
+      "tag": "tgbridge-v1.12.0",
+      "date": "2026-12-07",
+      "commit": "b54ffd2",
+      "summary": "План, модель и цель в теме — этап 3 триплекса. Проекции сессии читаются мостом"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.11.0",
+      "tag": "tgbridge-v1.11.0",
+      "date": "2026-12-07",
+      "commit": "2009311",
+      "summary": "Файлы и ссылки — в обе стороны (этап 2 триплекса). Скриншоты и фото, отправленные"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.10.0",
+      "tag": "tgbridge-v1.10.0",
+      "date": "2026-12-07",
+      "commit": "f66d4d0",
+      "summary": "Подтверждения — в теме и в браузере одновременно. Плагин"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.8.0",
+      "tag": "tgbridge-v1.8.0",
+      "date": "2026-12-05",
+      "commit": "d62968e",
+      "summary": "#General получает собственную сессию. threadId=0 (нефорумная тема #General) имел"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.7.3",
+      "tag": "tgbridge-v1.7.3",
+      "date": "2026-12-05",
+      "commit": "f3a9d48",
+      "summary": "Обрывы подписки больше не заливают лог и не раздувают «реконнекты»: каждая"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.7.1",
+      "tag": "tgbridge-v1.7.1",
+      "date": "2026-12-04",
+      "commit": "d09c6ce",
+      "summary": "/vet <пакет> — проверить плагин перед установкой: бот ставит агенту задачу прогнать plugin_vet (только чтение) и присылает вердикт: риск, [REVIEW], что проверить руками. Мусор в и…"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.7.0",
+      "tag": "tgbridge-v1.7.0",
+      "date": "2026-12-04",
+      "commit": "87c47b3",
+      "summary": "/sessions: кнопки «🔗 N» открывают сессию в веб-интерфейсе"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.6.5",
+      "tag": "tgbridge-v1.6.5",
+      "date": "2026-12-03",
+      "commit": "85d797d",
+      "summary": "/reconcile — ручная сверка привязок с отчётом «проверено / активных / stale /"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.6.1",
+      "tag": "tgbridge-v1.6.1",
+      "date": "2026-12-01",
+      "commit": "bf0bd84",
+      "summary": "Подсказка в /sessions и документация больше не утверждают, что веб-сессию нельзя"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.6.0",
+      "tag": "tgbridge-v1.6.0",
+      "date": "2026-12-01",
+      "commit": "c96cb12",
+      "summary": "/bindings с действиями кнопками: «Сверить» (reconcile()), «Отвязать эту тему»,"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.5.0",
+      "tag": "tgbridge-v1.5.0",
+      "date": "2026-12-01",
+      "commit": "c23498e",
+      "summary": "/metrics — экран метрик моста: доставка и задержка зеркала, реконнекты watcher'ов,"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.4.0",
+      "tag": "tgbridge-v1.4.0",
+      "date": "2026-12-01",
+      "commit": "c8c3a87",
+      "summary": "Очередь и занятость агента: 🕒 В очереди: N с позицией при постановке,"
+    }
+  ]
+}
