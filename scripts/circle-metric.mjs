@@ -21,6 +21,15 @@ const REPEAT_LIMIT = 0.4
 const MIN_ROW_SAMPLE = 5
 
 /** Строки бэклога: всего и отдельно те, где дата попадает в окно. */
+/** Первая настоящая дата строки: идентификаторы вида S-2026-12-0045 дают «2026-12-00». */
+export function rowDate(line) {
+  for (const match of String(line).matchAll(/(\d{4})-(\d{2})-(\d{2})/g)) {
+    const [all, y, m, d] = match
+    if (Number(m) >= 1 && Number(m) <= 12 && Number(d) >= 1 && Number(d) <= 31) return all
+  }
+  return null
+}
+
 /** Раздел, строки которого перенесены из очереди, а не заведены в окне. */
 export const IMPORTED_SECTION = /^##\s*(из регламента|свод очереди)/im
 
@@ -37,14 +46,14 @@ export function countLines(text, since) {
     const isClosed = mark[1].toLowerCase() === 'x'
     const row = { line: line.trim().slice(0, 90) }
     ;(isClosed ? total.closed : total.open).push(row)
-    const date = /(\d{4}-\d{2}-\d{2})/.exec(line)
+    const date = rowDate(line)
     if (!date) { undated += 1; continue }
-    if (date[1] < since) continue
+    if (date < since) continue
     // Недельный свод переносит очередь в бэклог, сохраняя дату находки: такие строки
     // не «заведены» в окне — иначе каждый понедельник метрика кричала бы «круг»
     // из-за воскресной сводки, а не из-за поведения.
     if (!isClosed && IMPORTED_SECTION.test(section)) { imported += 1; continue }
-    ;(isClosed ? window.closed : window.opened).push({ ...row, day: date[1] })
+    ;(isClosed ? window.closed : window.opened).push({ ...row, day: date })
   }
   return { total, window, undated, imported }
 }

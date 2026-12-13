@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { countLines, measure, readIncidents, telegramText, verdict } from './circle-metric.mjs'
+import { countLines, measure, readIncidents, rowDate, telegramText, verdict } from './circle-metric.mjs'
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'circle-metric.mjs')
 const now = new Date('2026-12-13T00:00:00Z')
@@ -125,6 +125,12 @@ test('measure: сводка очереди не делает вердикт «к
   assert.equal(result.imported, 2)
   assert.equal(result.window.opened, 0)
   assert.equal(verdict(result).circle, 'no', 'одно перенесённое не повод кричать «круг»')
+})
+
+test('rowDate: идентификатор инцидента не превращается в дату', () => {
+  assert.equal(rowDate('**P2. Карточки Методиста S-2026-12-0045…0047** (2026-12-12, свод)'), '2026-12-12')
+  assert.equal(rowDate('карточка S-2026-12-0045 без даты'), null)
+  assert.equal(rowDate('2026-13-01 мусор'), null)
 })
 
 test('readIncidents: журнал читается, битая строка не роняет', () => {
