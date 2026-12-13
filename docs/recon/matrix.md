@@ -329,7 +329,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-82 `plane-laws.md` | ➖ | ✅ | 2026-12-13: одна страница «Законы» в SES (общие правила сессий); проверка — GET pages 200 с сессией агента и `node scripts/plane-laws.mjs` |
 | DC-86 `memory-quality.md` | ➖ | ✅ | 13.12: метрики Hit@1/Hit@5/MRR и порог; прогон `node scripts/memory-quality.mjs` |
 | DC-87 `spiral/events.md` | ➖ | ✅ | 2026-12-13: контракт 5 событий, журнал `var/spiral/events.jsonl`, тест; панель — в 1.27.0, выкладка ждёт «да»; проверка — `node --test scripts/spiral-events.test.mjs` и `node scripts/spiral-event.mjs stats` |
-| DC-90 `local-dsh-laptop.md` | ➖ | ✅ | 2026-12-13: комплект полигона на T490 (профиль `laptop`, семь `link:`, портал `/health`); проверка — изолированный `DSH_HOME`, `node --test infra/dsh-laptop/test/*.test.mjs` (26), живой прогон на ноутбуке за владельцем |
+| DC-90 `local-dsh-laptop.md` | ➖ | ✅ | 2026-12-14: влит PR #655 (`aeb42d1`); проверка — CI (10/10) и `node --test infra/dsh-laptop/test/*.test.mjs` (26/26), изолированный `DSH_HOME`; живой прогон на T490 за владельцем |
 
 ## Внешние сервисы
 

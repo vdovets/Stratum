@@ -3,6 +3,8 @@ topic: Локальный DSH на ноутбуке T490 — полигон и �
 branch: feat/dsh-laptop-1
 worktree: .agents/worktrees/dsh-laptop-1
 date: 2026-12-13
+status: влито
+pr: "#655"
 guards: логик 10, навигатор 10, методист 6
 ---
 # Сессия 2026-12-13 — полигон на ноутбуке
@@ -27,7 +29,7 @@ guards: логик 10, навигатор 10, методист 6
 - WSL2 вместо native Windows — цена (адрес Ollama, второй слой ОС); обратный путь — P3.
 - `stratum-mcp` без токена шумит при подключении, старт не валит (`failOnStartupError: false`).
 ## Публикация
-нет
+aeb42d1
 ## Дифф
 - `infra/dsh-laptop/**`, `scripts/portal-sync.mjs`, `docs/local-dsh-laptop.md`, `docs/portal/plugins.md`,
   `docs/recon/registry.md`, `docs/recon/matrix.md`, `docs/knowledge-map.md`, `docs/backlog.md`,
