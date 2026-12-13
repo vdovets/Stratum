@@ -94,6 +94,29 @@ async function askApprovalViaTelegram(reqBody, options = {}) {
 }
 
 /** Состояние моста для /health и монитора Kuma. */
+/**
+ * Привязки «тема ↔ сессия» для реестра: только факты, без секретов.
+ * stale и orphan тоже отдаём — с полем status, пусть решает потребитель.
+ */
+function topicsList() {
+  const bindings = require('./bindings');
+  const rows = bindings.list ? bindings.list() : [];
+  return {
+    ok: true,
+    version,
+    count: rows.length,
+    topics: rows.map((rec) => ({
+      chatId: Number(rec.chatId),
+      threadId: Number(rec.threadId) || 0,
+      sessionId: rec.sessionId || '',
+      topicName: rec.topicName || '',
+      title: rec.title || '',
+      status: rec.status || 'active',
+      primary: !!rec.primary,
+    })),
+  };
+}
+
 function health() {
   const m = metrics.snapshot();
   return {
@@ -163,6 +186,18 @@ function routeRequest(req, res) {
     require('./tags-api').handle(req, res);
     return;
   }
+  if (req.method === 'GET' && req.url.startsWith('/topics.json')) {
+    // Живой источник для реестра тем: привязки лежат в памяти моста, поэтому
+    // ответ всегда «сейчас», без копий состояния и без ssh.
+    try {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(topicsList()));
+    } catch (e) {
+      res.writeHead(500, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
   if (req.method === 'GET' && req.url.startsWith('/health')) {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(health()));
@@ -223,4 +258,4 @@ function startAlertServer() {
   server.listen(8098, '0.0.0.0', () => console.log('alerts endpoint on :8098'));
 }
 
-module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health, syncState };
+module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health, syncState, topicsList };
