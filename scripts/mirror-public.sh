@@ -86,6 +86,19 @@ else
   fi
   echo "зеркало обновлено: $PUBLIC_REPO"
 fi
-# Теги в зеркале не переносятся из приватного репозитория: тег указывает на коммит
-# и тянет за собой всю историю (AGENTS.md, sessions, infra). Тег ставится на
-# коммит зеркала вручную — тогда наружу уезжает только то, что в allowlist.
+# Тег релиза ставится на коммит зеркала — из приватного репозитория тег не переносится:
+# он указывает на коммит и тянет всю историю (AGENTS.md, sessions, infra).
+VER="$(sed -n 's/^| [0-9-]\{10\} | \*\*[^0-9]*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' "$ROOT/docs/public/versions.md" | head -1)"
+if [ -n "$VER" ]; then
+  if git -C "$TMP/repo" ls-remote --tags origin "refs/tags/v$VER" | grep -q "refs/tags/v$VER$"; then
+    echo "тег v$VER уже есть в зеркале"
+  else
+    git -C "$TMP/repo" tag -a "v$VER" -m "Release v$VER (public mirror)"
+    if ! git -C "$TMP/repo" push origin "refs/tags/v$VER" 2>"$TMP/tag.err"; then
+      sed "s|${TOKEN}|***|g" "$TMP/tag.err" >&2 || true
+      echo "mirror-public: тег v$VER не отправлен." >&2
+    else
+      echo "тег v$VER поставлен на коммит зеркала"
+    fi
+  fi
+fi
