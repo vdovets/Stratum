@@ -61,7 +61,7 @@ guards: pending
 
 ## Дифф
 
-`infra/laptop-bridge/*` (host, laptop, mcp-bundle, probe, tests),
+`infra/laptop-bridge/*` (host, laptop, probe, tests), `infra/dsh-laptop-mcp/*`,
 `docs/laptop-bridge.md`, `docs/decisions/0022-laptop-mcp-bridge.md`,
 `.github/workflows/plugins-ci.yml`, реестр/матрица/карта/бэклог.
 

@@ -6,7 +6,7 @@ import path from 'node:path'
 import { parseArgs } from '../probe.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const bundleDir = path.join(here, '..', 'mcp-bundle')
+const bundleDir = path.join(here, '..', '..', 'dsh-laptop-mcp')
 
 test('bundle manifest points at its patch', async () => {
   const manifest = JSON.parse(await readFile(path.join(bundleDir, 'package.json'), 'utf8'))
