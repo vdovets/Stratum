@@ -1,6 +1,7 @@
 # Issue (ready to send): expose session history resync on ISession
 
-Status: **not sent yet** — the owner sends it (external tracker). Prepared
+Status: **not sent yet** — post it in GitHub Discussions of
+`deepseek-ai/deepseek-harness` (their Issues are disabled). Prepared
 2026-12-10 against `@deepseek-ai/dsh` 0.2.2-rc.5, package
 `@deepseek-ai/dsh-api-session-controller`. Patch:
 [`0001-expose-session-resync.patch`](0001-expose-session-resync.patch).
