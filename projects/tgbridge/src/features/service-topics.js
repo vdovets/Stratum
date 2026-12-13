@@ -27,13 +27,21 @@ const CARDS = {
 function serviceTopicItems({ state, aliases }) {
   const items = [];
   const alertsThread = Number(state.alertsThread || 0);
-  if (alertsThread) items.push({ key: 'alerts', name: 'Алерт · мониторинг', threadId: alertsThread, keep: 'alerts' });
+  if (alertsThread) items.push({ key: 'alerts', name: 'Алерт · мониторинг', renameTo: 'Алерт · мониторинг', threadId: alertsThread, keep: 'alerts' });
   const backup = String(state.backupTopic || '');
   const backupThread = Number(backup.split(':')[1] || 0);
-  if (backupThread) items.push({ key: 'backup', name: 'Алерт · бэкап', threadId: backupThread, keep: 'backup' });
+  if (backupThread) items.push({ key: 'backup', name: 'Алерт · бэкап', renameTo: 'Алерт · бэкап', threadId: backupThread, keep: 'backup' });
   for (const [key, value] of aliases || []) {
     if (!value || !value.threadId) continue;
-    items.push({ key: 'alias:' + key, name: String(value.name || key), threadId: Number(value.threadId), keep: 'alias' });
+    // Имени адресата в конфиге нет: ключ («inbox») — это не имя темы, а её роль.
+    // Переименовывать по нему нельзя — тему называет человек (1.23.1).
+    items.push({
+      key: 'alias:' + key,
+      name: 'адресат «' + key + '»',
+      renameTo: null,
+      threadId: Number(value.threadId),
+      keep: 'alias',
+    });
   }
   return items;
 }
@@ -47,7 +55,9 @@ async function checkServiceTopics({ chatId, items, tg, state, save, now = () => 
   const out = { checked: 0, alive: 0, restored: [], missing: [], rateLimited: false };
   for (const item of items) {
     out.checked += 1;
-    const probe = await tg('editForumTopic', { chat_id: chatId, message_thread_id: item.threadId, name: item.name });
+    const probe = item.renameTo
+      ? await tg('editForumTopic', { chat_id: chatId, message_thread_id: item.threadId, name: item.renameTo })
+      : await tg('reopenForumTopic', { chat_id: chatId, message_thread_id: item.threadId });
     // 429 — Telegram просит подождать: не долбим остальные темы, говорим причиной.
     if (probe && Number(probe.error_code) === 429) {
       out.missing.push({ ...item, reason: '429 Too Many Requests' });
@@ -72,6 +82,12 @@ async function checkServiceTopics({ chatId, items, tg, state, save, now = () => 
     }
     if (!GONE.test(String((probe && probe.description) || ''))) {
       out.missing.push({ ...item, reason: (probe && (probe.description || probe.error)) || 'нет ответа' });
+      continue;
+    }
+    // Адресат из конфига бот не восстанавливает: id живёт в bridge.env на хосте.
+    // Создавать дубль нельзя — иначе каждые сутки новая тема и новый алерт.
+    if (item.keep === 'alias') {
+      out.missing.push({ ...item, reason: 'адресат задан конфигом на хосте — обновите TOPIC_ALIASES' });
       continue;
     }
     // Тему удалили: создаём заново и запоминаем id — иначе писать некуда.
