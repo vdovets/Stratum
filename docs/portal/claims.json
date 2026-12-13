@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-13T14:40:27.895Z",
+  "generatedAt": "2026-12-13T14:58:53.447Z",
   "base": "origin/main",
-  "branch": "feat/registry-showcase-1",
+  "branch": "feat/approval-bridge-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.26.0",
-      "next": "1.27.0",
+      "base": "1.27.0",
+      "next": "1.28.0",
       "near": []
     }
   ],

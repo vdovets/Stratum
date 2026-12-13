@@ -9,16 +9,18 @@
  */
 const { tg, send } = require('../lib/telegram');
 const { state, save } = require('../store');
-const { GROUP_ID } = require('../config');
+const config = require('../config');
+// GROUP_ID читается в момент вызова: тесты меняют его без перезагрузки модулей.
+const groupId = () => config.GROUP_ID;
 
 async function ensureAlertsTopic() {
   if (state.alertsThread) return state.alertsThread;
-  if (!GROUP_ID) return null;
-  const r = await tg('createForumTopic', { chat_id: GROUP_ID, name: 'Алерты' });
+  if (!groupId()) return null;
+  const r = await tg('createForumTopic', { chat_id: groupId(), name: 'Алерты' });
   if (r.ok) {
     state.alertsThread = r.result.message_thread_id;
     save();
-    await tg('sendMessage', { chat_id: GROUP_ID, message_thread_id: state.alertsThread,
+    await tg('sendMessage', { chat_id: groupId(), message_thread_id: state.alertsThread,
       text: 'Сюда падают алерты мониторинга.' });
     return state.alertsThread;
   }
@@ -39,7 +41,7 @@ async function postAlert(text) {
   if (!threadId) return { ok: false, error: 'тема «Алерты» недоступна' };
   const { deliverWithRetry } = require('../lib/deliver');
   const result = await deliverWithRetry({
-    send, chatId: GROUP_ID, threadId, text: '🔔 ' + String(text).trim(), label: 'alert',
+    send, chatId: groupId(), threadId, text: '🔔 ' + String(text).trim(), label: 'alert',
   });
   if (result && result.ok === false) {
     return { ok: false, error: result.error || result.description || 'send failed' };

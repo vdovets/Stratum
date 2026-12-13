@@ -17,7 +17,11 @@ let messageId = 500;
 global.fetch = async (url, opts) => {
   const method = String(url).split('/').pop();
   calls.push({ method, body: opts && opts.body ? JSON.parse(opts.body) : null });
-  return { ok: true, json: async () => ({ ok: true, result: { message_id: ++messageId } }) };
+  // createForumTopic возвращает message_thread_id — тема, а не сообщение.
+  const result = method === 'createForumTopic'
+    ? { message_id: ++messageId, message_thread_id: 777 }
+    : { message_id: ++messageId };
+  return { ok: true, json: async () => ({ ok: true, result }) };
 };
 
 const bindingModel = require('../src/features/bindings');
@@ -86,4 +90,24 @@ test('тема без привязки — unavailable и ни одного со
   const outcome = await askApprovalViaTelegram({ sessionId: 'session-unknown', toolName: 'bash' });
   assert.equal(outcome, 'unavailable');
   assert.equal(sent().length, 0);
+});
+
+test('без привязки — карточка в служебной теме с меткой сессии (гибрид 13.12)', async () => {
+  calls.length = 0;
+  const config = require('../src/config');
+  const fresh = require('../src/features/approvals');
+  const before = config.GROUP_ID;
+  config.GROUP_ID = '-100777';
+  const pending = fresh.askApprovalViaTelegram({ sessionId: 'session-web-only', toolName: 'read' });
+  await new Promise((r) => setImmediate(r));
+  // Первое сообщение в новой теме — её заставка; карточка — та, что с кнопками.
+  const card = sent().find((body) => body.reply_markup);
+  assert.ok(card, 'карточка должна уйти в служебную тему');
+  assert.equal(card.chat_id, '-100777');
+  assert.match(card.text, /Сессия: session-web-only/);
+  assert.match(card.text, /у сессии нет темы/);
+  const id = approvalId(card);
+  fresh.pendingApprovals.get(id).resolve('rejected', '⛔ Отклонено вами в Telegram');
+  assert.equal(await pending, 'rejected');
+  config.GROUP_ID = before;
 });

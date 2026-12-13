@@ -10,7 +10,8 @@ const { tg, send } = require('../lib/telegram');
 const { state, save } = require('../store');
 const bindingModel = require('./bindings');
 const { apiBase } = require('../dsh/client');
-const { ALERT_TOKEN, TRANSPORT, MAX_PARALLEL, TOPIC_ALIASES } = require('../config');
+const config = require('../config');
+const { ALERT_TOKEN, TRANSPORT, MAX_PARALLEL, TOPIC_ALIASES } = config;
 const { counters, queue: botQueue } = require('../runtime');
 const metrics = require('./metrics');
 const { version } = require('../../package.json');
@@ -33,14 +34,26 @@ const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId,
  */
 async function askApprovalViaTelegram(reqBody, options = {}) {
   const { sessionId, toolName, reason } = reqBody || {};
-  // Подтверждение уходит в активную тему этой сессии; stale/orphan не считаются.
+  // Адресат — решение владельца 13.12: сначала активная тема этой сессии
+  // (вопрос рядом с разговором), иначе — служебная тема «Алерты» с явной
+  // меткой сессии: без запасного пути веб-сессия не смогла бы разрешить ничего.
   const entry = bindingModel.list().find((b) => b.sessionId === sessionId && b.status === 'active');
-  if (!entry) return 'unavailable';
-  const { chatId, threadId } = entry;
-  if (!chatId) return 'unavailable';
+  let chatId = entry && entry.chatId ? entry.chatId : null;
+  let threadId = entry && entry.threadId ? entry.threadId : null;
+  let bound = Boolean(chatId);
+  if (!chatId) {
+    const fallback = await ensureAlertsTopic();
+    if (!fallback || !config.GROUP_ID) return 'unavailable';
+    chatId = config.GROUP_ID;
+    threadId = fallback;
+    bound = false;
+  }
   const id = Math.random().toString(36).slice(2, 10);
   const text = [
     '🔐 Агент просит разрешение',
+    // В служебной теме без метки непонятно, кто спрашивает: сессия названа явно.
+    bound ? '' : 'Сессия: ' + String(sessionId || '?').slice(0, 40) + (entry && entry.title ? ' · ' + entry.title : ''),
+    bound ? '' : '(у сессии нет темы — ответьте здесь, решение применится к ней)',
     toolName ? 'Инструмент: ' + toolName : '',
     reason ? 'Причина: ' + String(reason).slice(0, 500) : '',
     '',
@@ -60,7 +73,7 @@ async function askApprovalViaTelegram(reqBody, options = {}) {
   if (msgId) {
     topicNotice.postCardNotice({
       chatId, threadId,
-      text: `🔔 Подтверждение ждёт ответа в теме «${entry.title || '#' + threadId}».`,
+      text: `🔔 Подтверждение ждёт ответа в теме «${(entry && entry.title) || (bound ? '#' + threadId : 'Алерты')}».`,
       messageId: msgId,
     }).catch((e) => console.error('approval notice:', e.message));
   }
@@ -221,6 +234,8 @@ function routeRequest(req, res) {
       return;
     }
     if (req.method === 'POST' && req.url.startsWith('/approval')) {
+      // Токен обязателен, когда задан: иначе любой из 172.20.0.0/16 дёргает человека.
+      if (config.APPROVAL_TOKEN && req.headers['x-approval-token'] !== config.APPROVAL_TOKEN) { res.writeHead(403); return res.end(); }
       let body = '';
       req.on('data', (c) => { body += c; });
       req.on('end', async () => {
