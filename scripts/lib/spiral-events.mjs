@@ -97,6 +97,27 @@ function trimList(data, key) {
   data.truncated = true
 }
 
+/**
+ * Уложить строку в 16 КБ: списки режутся вдвое, пока событие не влезет.
+ * Иначе длинный дифф молча терялся бы в gh-pr, а панель показывала «нет событий».
+ */
+function fitLine(record) {
+  let line = JSON.stringify(record)
+  while (Buffer.byteLength(line) > MAX_LINE_BYTES) {
+    let changed = false
+    for (const key of ['files', 'paths']) {
+      const list = record.data[key]
+      if (!Array.isArray(list) || list.length <= 1) continue
+      record.data[key] = list.slice(0, Math.max(1, Math.ceil(list.length / 2)))
+      record.data.truncated = true
+      changed = true
+    }
+    if (!changed) break
+    line = JSON.stringify(record)
+  }
+  return line
+}
+
 function validateData(type, data) {
   if (type === 'session.start') {
     if (typeof data.topic !== 'string' || !data.topic.trim()) throw new Error('session.start: пустая тема')
@@ -158,7 +179,7 @@ export function emit({ type, data = {}, session = '', root = repoRoot(), now = n
   trimList(record.data, 'files')
   assertNoSecrets(record.data)
 
-  const line = JSON.stringify(record)
+  const line = fitLine(record)
   if (Buffer.byteLength(line) > MAX_LINE_BYTES) {
     throw new Error(`событие ${type} больше ${MAX_LINE_BYTES} байт — сократите список путей`)
   }

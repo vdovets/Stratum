@@ -45,7 +45,7 @@
 | `diff.touched` | `diff` | `scripts/gh-pr.mjs` (перед PR, по диффу ветки) | `/spiral.html`, будущий виток | `branch`, `files`, `count` |
 | `guard.finding` | `guards` | сессия после каждого стража: `scripts/spiral-event.mjs guard …` | `/spiral.html`, виток, Навигатор | `guard`, `findings`, `p1` |
 | `claim.overlap` | `claims` | `scripts/session-claim.mjs` (отказ заявки или `--check`), `scripts/gh-pr.mjs` (чужой путь в диффе) | `/spiral.html`, preflight, стражи | `stage`, `paths` |
-| `deploy.ok` | `deploy` | `scripts/deploy-tgbridge.sh` (после успешной выкладки) | `/spiral.html`, история, preflight | `target`, `version`, `commit` |
+| `deploy.ok` | `deploy` | `scripts/deploy-tgbridge.sh` (после зелёного `/health` или обновления портала; без `--no-restart`) | `/spiral.html`, preflight; отдельный журнал выкладок — `/deploy.html` | `target`, `version`, `commit` |
 
 ### `session.start`
 
@@ -84,8 +84,9 @@
 ### `claim.overlap`
 
 Когда: пути пересеклись с живой чужой заявкой. `stage`: `claim` — заявка не
-записана, `check` — ручная проверка, `pr` — дифф PR задел чужое. `paths` — какие
-именно пути пересеклись; `heldBy`/`heldTopic` — чья заявка.
+записана, `check` — ручная проверка, `pr` — дифф PR задел чужое. `paths` — пути
+из чужой заявки, которые пересеклись; `heldBy`/`heldTopic` — чья заявка,
+`heldPaths` — все пути чужой заявки.
 
 ```json
 {"v":1,"ts":"2026-12-13T23:10:00.000Z","type":"claim.overlap","module":"claims",

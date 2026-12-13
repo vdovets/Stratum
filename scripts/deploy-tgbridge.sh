@@ -249,13 +249,17 @@ if [ "$PORTAL_ONLY" = 0 ]; then
   bash "$ROOT/scripts/deploy-journal.sh" tgbridge "$J_COMMIT" "$BOT_VERSION" \
     "${BOT_FILES:-0}" "$DST.bak-$STAMP" ok \
     || echo "ВНИМАНИЕ: реестр выкладок не записан" >&2
-  spiral_event deploy.ok \
-    --field target=tgbridge \
-    --field version="${BOT_VERSION:-?}" \
-    --field commit="$J_COMMIT" \
-    --field backup="$DST.bak-$STAMP" \
-    --field files="${BOT_FILES:-0}" \
-    --field result=ok
+  if [ "$NO_RESTART" = 0 ]; then
+    spiral_event deploy.ok \
+      --field target=tgbridge \
+      --field version="${BOT_VERSION:-?}" \
+      --field commit="$J_COMMIT" \
+      --field backup="$DST.bak-$STAMP" \
+      --field files="${BOT_FILES:-0}" \
+      --field result=ok
+  else
+    echo "   событие deploy.ok не пишу: --no-restart, /health не проверен" >&2
+  fi
 fi
 if [ "$PORTAL_ONLY" = 1 ]; then
   bash "$ROOT/scripts/deploy-journal.sh" portal "${PSHORT:-$J_COMMIT}" "${PORTAL_VERSION:-?}" \

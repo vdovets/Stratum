@@ -98,6 +98,17 @@ test('секретные поля и длинные списки путей не
   assert.equal(row.data.truncated, true)
 })
 
+test('длинный список режется по байтам: событие не теряется', () => {
+  const dir = root()
+  const files = Array.from({ length: 600 }, (_, index) =>
+    `docs/${String(index).padStart(3, '0')}-${'x'.repeat(80)}.md`)
+  emit({ type: 'diff.touched', data: { branch: 'feat/x', files, count: files.length }, root: dir })
+  const row = read({ root: dir, type: 'diff.touched' })[0]
+  assert.ok(row.data.files.length < 500)
+  assert.equal(row.data.truncated, true)
+  assert.ok(Buffer.byteLength(JSON.stringify(row)) <= 16384)
+})
+
 test('stats считает окно, модули и последнее событие', () => {
   const dir = root()
   emit({ type: 'session.start', data: session, session: 's1', root: dir, now: at('2026-12-13T22:00:00Z') })
@@ -160,7 +171,26 @@ test('пересечение заявок пишет claim.overlap, а не то
     assert.equal(row.type, 'claim.overlap')
     assert.equal(row.data.stage, 'check')
     assert.equal(row.data.heldBy, 'other')
-    assert.deepEqual(row.data.paths, ['projects/tgbridge/src/ui.js'])
+    assert.deepEqual(row.data.paths, ['projects/tgbridge/src/'])
+  } finally {
+    delete process.env.SPIRAL_EVENTS_ROOT
+  }
+})
+
+test('claim.overlap пишет только пересекшиеся пути, а не весь запрос', () => {
+  const dir = root()
+  mkdirSync(join(dir, '.cache', 'session-claims'), { recursive: true })
+  writeFileSync(join(dir, '.cache', 'session-claims', 'other.json'), JSON.stringify({
+    session: 'other', topic: 'бот', paths: ['projects/tgbridge/src/'], ttl: 60, ts: Date.now(),
+  }))
+  process.env.SPIRAL_EVENTS_ROOT = dir
+  try {
+    const code = claimMain(['--claim', 'projects/tgbridge/src/,docs/other/', '--topic', 't', '--root', dir, '--session', 's2'])
+    assert.equal(code, 1)
+    const row = read({ root: dir })[0]
+    assert.equal(row.type, 'claim.overlap')
+    assert.equal(row.data.stage, 'claim')
+    assert.deepEqual(row.data.paths, ['projects/tgbridge/src/'])
   } finally {
     delete process.env.SPIRAL_EVENTS_ROOT
   }

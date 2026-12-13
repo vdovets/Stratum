@@ -147,10 +147,10 @@ export function main(argv = process.argv.slice(2)) {
       console.log(`занято: ${hit.paths.join(', ')} — ${hit.claim.topic} (${hit.claim.id})`)
       record('claim.overlap', sessionId(opts), {
         stage: 'check',
-        paths: opts.paths,
+        paths: hit.paths,
         heldBy: hit.claim.id,
         heldTopic: hit.claim.topic || 'без темы',
-        heldPaths: hit.paths,
+        heldPaths: hit.claim.paths || [],
       })
     }
     return 1
@@ -167,10 +167,10 @@ export function main(argv = process.argv.slice(2)) {
         console.log(`уже занято: ${hit.paths.join(', ')} — ${hit.claim.topic} (${hit.claim.id})`)
         record('claim.overlap', id, {
           stage: 'claim',
-          paths: opts.paths,
+          paths: hit.paths,
           heldBy: hit.claim.id,
           heldTopic: hit.claim.topic || 'без темы',
-          heldPaths: hit.paths,
+          heldPaths: hit.claim.paths || [],
         })
       }
       console.log('заявка не записана: сначала договоритесь или сузьте пути')
