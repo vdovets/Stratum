@@ -44,7 +44,7 @@ guards: pending
 - Латентность вызова: 0,8–1,8 с (три замера); стенд без ноутбука — 7,5 мс.
 - Отказ без зависания: 82 мс с названной причиной.
 - Цена схемы: `probe --tools` считает её сам — 34 инструмента, 27 377 символов, ~6,8k токенов (база 62,7k → ≈69,5k).
-- `node --test infra/laptop-bridge/test/*.test.mjs` — 8 из 8; `links-check`, `check-secrets`, `knowledge-map --check` — чисто.
+- `node --test infra/laptop-bridge/test/*.test.mjs scripts/windows-plugins.test.mjs` — 11 из 11; `links-check`, `check-secrets`, `knowledge-map --check` — чисто.
 
 ## Открыто
 
