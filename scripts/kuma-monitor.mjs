@@ -678,18 +678,21 @@ try {
     // Правка идёт по полной карточке getMonitor: editMonitor сохраняет объект целиком,
     // а сокращённая запись из monitorList теряет поля и может обнулить retries/resend.
     const id = Number(args[0]);
-    if (!Number.isInteger(id)) throw new Error('usage: edit <id> [--url URL] [--name NAME] [--resend N]');
+    if (!Number.isInteger(id)) throw new Error('usage: edit <id> [--url URL] [--name NAME] [--resend N] [--interval SEC]');
     const full = await socket.emit('getMonitor', id);
     if (!full || !full.ok) throw new Error(`getMonitor: ${(full && full.msg) || 'без ответа'}`);
     const { next, changed } = applyMonitorEdits(full.monitor, {
       url: arg('url', ''),
       name: arg('name', ''),
       resend: arg('resend', null),
+      interval: arg('interval', null),
     });
     const res = await socket.emit('editMonitor', next);
     if (!res || !res.ok) throw new Error(`editMonitor: ${(res && res.msg) || 'без ответа'}`);
-    const extra = changed.includes('resendInterval') ? ` → ${next.resendInterval}` : '';
-    console.log(`монитор ${id} «${next.name}» обновлён: ${changed.join(', ')}${extra}`);
+    const detail = changed
+      .map((field) => (field === 'interval' ? `interval → ${next.interval} с` : field === 'resendInterval' ? `resend → ${next.resendInterval}` : field))
+      .join(', ');
+    console.log(`монитор ${id} «${next.name}» обновлён: ${detail}`);
   } else if (cmd === 'delete') {
     const id = Number(args[0]);
     if (!Number.isInteger(id)) throw new Error('usage: delete <id> --yes');
