@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -90,6 +90,9 @@ test('секретные поля и длинные списки путей не
     data: { stage: 'pr', paths: ['a'], heldBy: 'b', heldTopic: 't', nested: { password: 'x' } },
     root: dir,
   }), /секретное поле/)
+  assert.throws(() => emit({
+    type: 'session.start', data: { topic: 'ghp_' + 'a'.repeat(30), paths: ['docs/'] }, root: dir,
+  }), /секрет в значении/)
 
   const files = Array.from({ length: 501 }, (_, index) => `docs/${index}.md`)
   emit({ type: 'diff.touched', data: { branch: 'feat/x', files, count: files.length }, root: dir })
@@ -139,6 +142,18 @@ test('CLI guard пишет guard.finding, stats читает его', () => {
     cli, 'stats', '--root', dir, '--since-hours', '24',
   ], { encoding: 'utf8' })
   assert.match(statsOut, /события Спирали: 1 за 24 ч/)
+})
+
+test('CLI не превращает короткий коммит из цифр в число', () => {
+  const dir = root()
+  const cli = join(process.cwd(), 'scripts', 'spiral-event.mjs')
+  const out = execFileSync(process.execPath, [
+    cli, 'emit', 'deploy.ok', '--field', 'target=tgbridge', '--field', 'version=1.0.0',
+    '--field', 'commit=1234567', '--root', dir, '--session', 's1',
+  ], { encoding: 'utf8' })
+  assert.match(out, /записано: deploy\.ok/)
+  const row = read({ root: dir })[0]
+  assert.equal(row.data.commit, '1234567')
 })
 
 test('заявка пишет session.start в общий журнал', () => {
@@ -191,6 +206,20 @@ test('claim.overlap пишет только пересекшиеся пути, �
     assert.equal(row.type, 'claim.overlap')
     assert.equal(row.data.stage, 'claim')
     assert.deepEqual(row.data.paths, ['projects/tgbridge/src/'])
+  } finally {
+    delete process.env.SPIRAL_EVENTS_ROOT
+  }
+})
+
+test('ошибка журнала не ломает заявку', () => {
+  const claimsRoot = root()
+  const eventsRoot = root()
+  writeFileSync(join(eventsRoot, '.cache'), 'not a dir')
+  process.env.SPIRAL_EVENTS_ROOT = eventsRoot
+  try {
+    const code = claimMain(['--claim', 'docs/', '--topic', 'т', '--root', claimsRoot, '--session', 's1'])
+    assert.equal(code, 0)
+    assert.ok(existsSync(join(claimsRoot, '.cache', 'session-claims', 's1.json')))
   } finally {
     delete process.env.SPIRAL_EVENTS_ROOT
   }

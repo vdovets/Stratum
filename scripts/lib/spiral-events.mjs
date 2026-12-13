@@ -40,6 +40,7 @@ const GUARDS = new Set(['logic', 'navigator', 'methodist'])
 const STAGES = new Set(['claim', 'check', 'pr'])
 const TARGETS = new Set(['tgbridge', 'portal'])
 const SECRET_KEY = /^(token|secret|password|passwd|key|cookie|authorization|bearer|api[_-]?key|private[_-]?key)$/i
+const SECRET_VALUE = /(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]+PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,})/
 const MAX_LINE_BYTES = 16384
 const MAX_LIST = 500
 
@@ -80,6 +81,10 @@ function toTime(value) {
 }
 
 function assertNoSecrets(value, path = 'data') {
+  if (typeof value === 'string') {
+    if (SECRET_VALUE.test(value)) throw new Error(`секрет в значении ${path} — в журнал только факты`)
+    return
+  }
   if (Array.isArray(value)) {
     value.forEach((item, index) => assertNoSecrets(item, `${path}[${index}]`))
     return
@@ -178,6 +183,7 @@ export function emit({ type, data = {}, session = '', root = repoRoot(), now = n
   trimList(record.data, 'paths')
   trimList(record.data, 'files')
   assertNoSecrets(record.data)
+  assertNoSecrets(record.session, 'session')
 
   const line = fitLine(record)
   if (Buffer.byteLength(line) > MAX_LINE_BYTES) {

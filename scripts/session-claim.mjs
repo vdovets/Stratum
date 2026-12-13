@@ -22,14 +22,13 @@
  * Коды: 0 — свободно/сделано; 1 — путь занят живой сессией; 2 — аргументы/файлы.
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-import { emit } from './lib/spiral-events.mjs'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { emit, repoRoot } from './lib/spiral-events.mjs'
 
-const HERE = dirname(fileURLToPath(import.meta.url))
-const DEFAULT_ROOT = resolve(HERE, '..')
+// Общий корень, как у журнала: заявка из worktree видна соседям, а не только себе.
+const DEFAULT_ROOT = repoRoot()
 const DEFAULT_TTL = 90
-
 /** Каталог карты; `--root` нужен тестам. */
 export function claimsDir(root = DEFAULT_ROOT) {
   return join(root, '.cache', 'session-claims')

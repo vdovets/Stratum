@@ -38,7 +38,14 @@ function valueAt(index, flag) {
   return value
 }
 
-function coerce(value) {
+// Поля-факты остаются строками: короткий коммит из одних цифр — не число.
+const STRING_FIELDS = new Set([
+  'commit', 'version', 'target', 'branch', 'guard', 'stage', 'topic', 'note',
+  'result', 'session', 'backup',
+])
+
+function coerce(key, value) {
+  if (STRING_FIELDS.has(key)) return value
   if (value === 'true') return true
   if (value === 'false') return false
   if (value === 'null') return null
@@ -75,7 +82,8 @@ function emitMode() {
       const pair = valueAt(i + 1, arg)
       const eq = pair.indexOf('=')
       if (eq < 1) fail('--field: нужен вид k=v')
-      data[pair.slice(0, eq)] = coerce(pair.slice(eq + 1))
+      const key = pair.slice(0, eq)
+      data[key] = coerce(key, pair.slice(eq + 1))
       i += 1
       continue
     }

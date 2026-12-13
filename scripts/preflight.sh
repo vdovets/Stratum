@@ -166,7 +166,7 @@ if [ -f "$ROOT/scripts/session-claim.mjs" ] && command -v node >/dev/null 2>&1; 
   fi
 fi
 
-# 3e-ter. События Спирали за сутки: журнал .cache/spiral/events.jsonl.
+# 3e-2. События Спирали за сутки: журнал .cache/spiral/events.jsonl.
 # Видно, что шина жива и какие модули писали, ещё до первого вопроса.
 if [ -f "$ROOT/scripts/spiral-event.mjs" ] && command -v node >/dev/null 2>&1; then
   EVENTS_LINE="$(node "$ROOT/scripts/spiral-event.mjs" stats --since-hours 24 2>/dev/null | head -1)"

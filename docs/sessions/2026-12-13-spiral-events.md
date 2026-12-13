@@ -15,14 +15,14 @@ status: в работе
 `gh-pr`, стражей и деплоя, тест шины зелёный. Не трогаем: AI-прокси,
 плагин-обёртку, блокировку записи (этапы 3–5). Риск: шумный журнал — фильтры.
 ## План
-1) контракт — done; 2) журнал и тест — done; 3) интеграции — done; 4) проверки и PR — in-progress; 5) стражи — pending; 6) портал — выкладка после «да».
+1) контракт — done; 2) журнал и тест — done; 3) интеграции — done; 4) проверки и PR — in-progress; 5) стражи — done; 6) портал — выкладка после «да».
 ## Сделано
 - `docs/spiral/events.md`, `scripts/lib/spiral-events.mjs`, `scripts/spiral-event.mjs`,
   `scripts/spiral-events.test.mjs`.
 - `session-claim` → `session.start`/`claim.overlap`, `gh-pr` → `diff.touched`/
   `claim.overlap`, деплой → `deploy.ok`; `/spiral.html` — модули и события.
 ## Проверки
-`node --test scripts/*.test.mjs` — 397/397; `scripts/spiral-events.test.mjs` — 11/11;
+`node --test scripts/*.test.mjs` — 399/399; `scripts/spiral-events.test.mjs` — 13/13;
 `portal-lint` — чисто; `links-check` — 590 файлов; `check-branch` — 0/0; `check-secrets` — чисто;
 полная сборка портала на хосте — 57 страниц, v1.27.0, в `spiral.html` есть «Модули шины».
 ## Открыто
@@ -33,8 +33,8 @@ status: в работе
 ## Публикация
 нет
 ## Дифф
-`git diff --stat origin/main` — 25 файлов (20 правок, 5 новых); полный дифф в ветке.
+`git diff --stat origin/main` — 26 файлов (21 правка, 5 новых); полный дифф в ветке.
 приёмка: 8 вопросов, написаны до кода — `inbox/acceptance/2026-12-13-spiral-events.md`
-долгов заведено: 0 / в очередь: 0
+долгов заведено: 3 / в очередь: 3
 Простыми словами: у сессии появился общий журнал фактов, и человек видит на
 портале, какие части Спирали живут, а какие ещё ждут подключения.
