@@ -56,6 +56,17 @@ AGENTS.md § Терминал).
 
    Правило Windows-файрвола для 22/tcp **не включается**: туннель идёт изнутри
    наружу, входящий доступ не нужен.
+
+   **Если `Add-WindowsCapability` говорит `The source files could not be found`** —
+   это недоступный Windows Update, а не ошибка команды. Тогда — из ZIP-релиза
+   Microsoft, без Windows Update:
+
+   ```powershell
+   $ErrorActionPreference='Stop'; Invoke-WebRequest 'https://github.com/PowerShell/Win32-OpenSSH/releases/latest/download/OpenSSH-Win64.zip' -OutFile "$env:TEMP\ossh.zip"; Expand-Archive "$env:TEMP\ossh.zip" -DestinationPath 'C:\Program Files\' -Force; & 'C:\Program Files\OpenSSH-Win64\install-sshd.ps1'; Set-Service sshd -StartupType Automatic; Start-Service sshd; $f="$env:ProgramData\ssh\administrators_authorized_keys"; Add-Content -Path $f -Value 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGCM+H+YwM98Qve287kdto04GaoB2MWeKgay6xjIvCH4 dsh-agent@stratum'; icacls $f /inheritance:r /grant '*S-1-5-32-544:F' /grant '*S-1-5-18:F'; Get-Service sshd | Select-Object Status,StartType
+   ```
+
+   Группы в `icacls` заданы **SID-ами**: на русской Windows имени `Administrators`
+   нет, и текстовый вариант падает с `No mapping between account names and security IDs`.
 2. `uv tool install perplexity-web-mcp-cli` (Python 3.10–3.13) — сенсор.
 3. `pwm login` — вход в Perplexity Pro по email и коду из письма. Токен остаётся
    на ноутбуке и никуда не копируется.
