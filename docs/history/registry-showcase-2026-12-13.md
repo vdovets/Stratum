@@ -47,3 +47,9 @@ cd projects/tgbridge && node --test test/registry.test.js
 
 Скопировать `app.bak-<штамп>` обратно в `/opt/stacks/tgbridge/app` и перезапустить
 контейнер; данные не мигрируют, откат затрагивает только код моста.
+
+## Уборка
+
+Деревья `.worktrees/registry-showcase-1` и `.worktrees/deploy-log-1-26-0` удалены,
+ветки `feat/registry-showcase-1` и `docs/deploy-log-1.26.0` удалены локально и в origin;
+в `/workspace` остаётся только автогенерируемый `docs/tasks/host-status.json` (таймер).
