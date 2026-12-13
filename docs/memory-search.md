@@ -131,3 +131,25 @@ node scripts/memory-search.mjs --bench     # попадания и токены
 Удалить `.cache/memory-index.json`, `scripts/memory-search.mjs`,
 `scripts/memory-search.test.mjs` и эту запись: документы не менялись, индекс
 производный.
+
+## Сборка вынесена из `dsh` (13.12)
+
+Раньше таймер хоста запускал `docker exec dsh node scripts/memory-search.mjs --build`:
+рестарт агентского контейнера убивал сборку (индекс не портился — запись атомарная,
+замок умирал вместе с процессом, — но следующий прогон начинался заново).
+
+Теперь в стеке `dsh` (`infra/dsh/docker-compose.yml`) есть сервис **`memory-index`**:
+тот же образ, `command: sleep infinity`, монтирует `/srv/stratum/volume` в `/workspace`,
+сеть `proxy_net` (Ollama по `172.20.0.1:11434`). Работу присылает таймер:
+`sudo /srv/stratum/volume/infra/memory-search/refresh.sh` → `docker exec memory-index …`.
+Переменная `CONTAINER` оставлена: `CONTAINER=dsh` — прежний путь на время перехода.
+
+Что это даёт: рестарт `dsh` больше не влияет на сборку; индекс, замок и чекпоинты
+те же (общий volume), поэтому поиск и страницы не меняются.
+
+Как проверить: `sudo /srv/stratum/volume/infra/memory-search/refresh.sh` пишет
+в `/var/log/memory-search-refresh.log`; `node scripts/bridge-health.mjs` к памяти
+отношения не имеет — состояние сборки видно по `.cache/memory-index.json` (`builtAt`).
+
+Применение требует redeploy стека `dsh` (`docker compose up -d` в Portainer) —
+это перезапускает и агентский контейнер, поэтому делать в тишину.

@@ -3,6 +3,30 @@
 # в /root/.dsh/web-token для тонкого клиента-бота. Применять осознанно:
 # пересоздание этого контейнера обрывает текущую сессию агента.
 services:
+  # Сборщик индекса памяти: тот же образ, но отдельная жизнь (13.12).
+  # Сборка запускается таймером хоста (infra/memory-search/memory-search.timer)
+  # и раньше шла через `docker exec dsh` — рестарт агентского контейнера её убивал.
+  # Здесь она переживает рестарт dsh: сервис только спит, работа приходит извне.
+  # Сеть та же (proxy_net) — Ollama виден по 172.20.0.1:11434, как и из dsh.
+  memory-index:
+    image: stratum/dsh:0.2.2-rc.5-pwm
+    container_name: memory-index
+    restart: unless-stopped
+    command: ["sleep", "infinity"]
+    volumes:
+      # Тот же volume, что у dsh: скрипт и .cache/memory-index.json общие.
+      - /srv/stratum/volume:/workspace
+    working_dir: /workspace
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
   dsh:
     image: stratum/dsh:0.2.2-rc.5-pwm
     container_name: dsh

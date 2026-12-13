@@ -1,8 +1,10 @@
 #!/bin/sh
-# Догонка индекса памяти: memory-search --build в контейнере dsh.
+# Догонка индекса памяти: memory-search --build в контейнере memory-index.
 #
 # Почему в контейнере: node, скрипт и /workspace живут там; Ollama — на хосте,
 # но мост виден из контейнера (172.20.0.1:11434), поэтому сеть есть.
+# Почему не dsh (13.12): рестарт агентского контейнера убивал сборку. Сервис
+# memory-index — тот же образ стека dsh, только спит; замок и чекпоинты те же.
 #
 # Инкрементальность — внутри скрипта: файл с тем же sha1 не пересчитывается,
 # поэтому ежедневный прогон стоит секунды. Чекпоинт каждые 20 файлов идёт в
@@ -22,7 +24,8 @@
 # Ручной прогон: sudo /srv/stratum/volume/infra/memory-search/refresh.sh
 set -u
 
-CONTAINER=${CONTAINER:-dsh}
+# memory-index после выноса (13.12); dsh — запасной путь на время перехода.
+CONTAINER=${CONTAINER:-memory-index}
 SCRIPT=/workspace/scripts/memory-search.mjs
 LOCK=/tmp/memory-search.lock
 LOG=${LOG:-/var/log/memory-search-refresh.log}
