@@ -21,7 +21,8 @@
  *   node scripts/dsh-restart-guard.mjs --own-session   # проверка, своя сессия допустима
  *   node scripts/dsh-restart-guard.mjs --apply [--own-session]
  */
-import fs from 'node:fs'
+import fs, { statSync } from 'node:fs'
+import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 
@@ -33,12 +34,15 @@ const { unary, sessionItems } = require('../projects/tgbridge/src/dsh/api.js')
 const HEALTH = process.env.TGBRIDGE_HEALTH || 'http://tgbridge:8098/health'
 const BASE_URL = (process.env.DSH_WEB_URL || 'https://agents.offlinenet.io').replace(/\/+$/, '')
 const COOKIE_FILE = process.env.DSH_COOKIE_FILE || '/workspace/.tmp/dsh-cookie'
+// Сборка индекса памяти считается идущей, если partial обновлялся в эти секунды.
+const BUILD_FRESH_SEC = 900
 const PORTAINER_TOKEN = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token'
 const PORTAINER_RESTART = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/restart'
 
 /**
  * Решение по собранным фактам: можно ли рестартить.
- * @param {{active:number, queued:number, runningOthers:string[], runningOwn:boolean, allowOwnSession:boolean}} input
+ * @param {{active:number, queued:number, runningOthers:string[], runningOwn:boolean, allowOwnSession:boolean,
+ *   memoryIndexBuilding?:boolean, memoryPartialAgeSec?:number}} input
  * @returns {{ok:boolean, reasons:string[], warnings:string[]}}
  */
 export function checkRestart(input) {
@@ -57,11 +61,34 @@ export function checkRestart(input) {
   if (input.active > 0) reasons.push(`мост: active ${input.active} — идёт чужой ход`)
   if (input.queued > 0) reasons.push(`мост: queued ${input.queued} — есть очередь`)
   if (input.runningOthers.length > 0) reasons.push(`идут ходы в других сессиях: ${input.runningOthers.join(', ')}`)
+  // Индексация памяти идёт ВНУТРИ контейнера dsh: рестарт убьёт сборку. Индекс при
+  // этом не портится (атомарная запись и partial), но следующий таймер начнёт заново.
+  if (input.memoryIndexBuilding) {
+    const age = Number.isFinite(input.memoryPartialAgeSec) ? `, файл обновлялся ${input.memoryPartialAgeSec} с назад` : ''
+    warnings.push(`идёт сборка индекса памяти (.cache/memory-index.json.partial${age}) — рестарт её прервёт`)
+  }
   if (input.runningOwn) {
     if (input.allowOwnSession) warnings.push('рестарт из сессии, в которой идёт работа: текущий ход погибнет')
     else reasons.push('рестарт из сессии, в которой идёт работа (нужен --own-session, если так и задумано)')
   }
   return { ok: reasons.length === 0, reasons, warnings }
+}
+
+/**
+ * Идёт ли сборка индекса памяти: partial-файл есть и обновлялся недавно.
+ * Свежесть нужна, чтобы давний partial после упавшей сборки не блокировал вечно.
+ * @param {string} file
+ * @param {number} [now]
+ * @returns {{building:boolean, ageSec:number|null}}
+ */
+export function memoryIndexState(file, now = Date.now()) {
+  try {
+    const { mtimeMs } = statSync(file)
+    const ageSec = Math.max(0, Math.round((now - mtimeMs) / 1000))
+    return { building: ageSec <= BUILD_FRESH_SEC, ageSec }
+  } catch {
+    return { building: false, ageSec: null }
+  }
 }
 
 /** Сколько сессий с running:true, кроме своей, и есть ли своя. */
@@ -108,8 +135,13 @@ async function main(argv) {
   const health = await readHealth()
   const sessions = await readSessions()
   const { runningOthers, runningOwn } = splitRunning(sessions.items, selfId)
+  // Сборка индекса памяти: partial-файл обновляется, пока идёт сборка.
+  const partial = join(process.env.MEMORY_CACHE_DIR || '/workspace/.cache', 'memory-index.json.partial')
+  const memoryPartial = memoryIndexState(partial)
   const verdict = checkRestart({
     ...health,
+    memoryIndexBuilding: memoryPartial.building,
+    memoryPartialAgeSec: memoryPartial.ageSec,
     healthUnknown: health.unavailable === true,
     sessionsUnknown: sessions.skipped !== undefined,
     runningOthers,
@@ -119,6 +151,9 @@ async function main(argv) {
   })
 
   console.log(`мост: active ${health.active ?? 0}, queued ${health.queued ?? 0}${health.unavailable ? ' (недоступен — проверка НЕ выполнена)' : ''}`)
+  if (memoryPartial.building) {
+    console.log(`индекс памяти: идёт сборка (partial обновлялся ${memoryPartial.ageSec} с назад)`)
+  }
   console.log(`сессии с ходом: ${sessions.items.filter(item => item?.running === true).length}${sessions.skipped ? ` (проверка пропущена: ${sessions.skipped})` : ''}`)
   for (const reason of verdict.reasons) console.log(`ОТКАЗ: ${reason}`)
   for (const warning of verdict.warnings) console.log(`ВНИМАНИЕ: ${warning}`)
