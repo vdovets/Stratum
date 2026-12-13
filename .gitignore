@@ -1,6 +1,7 @@
 # Локальные снимки данных (Portainer и пр.) — не в git; уходят в офсайт через restic
 # Индекс памяти (scripts/memory-search.mjs): производный, пересобирается
 .cache/
+var/
 backups/
 
 # Secrets — never commit

@@ -11,17 +11,17 @@
 
 ## Где и в каком виде
 
-- Файл: `<общий корень>/.cache/spiral/events.jsonl` — общий том, **вне git** (как
+- Файл: `<общий корень>/var/spiral/events.jsonl` — общий том, **вне git** (как
   `.cache/session-claims` и `.cache/host-status.json`). Общий корень находится по
   `git rev-parse --git-common-dir`, поэтому событие из worktree попадает в тот же
   журнал, что и из сборочного дерева.
 - Формат: одна строка — один JSON. Журнал **append-only**: строки не переписываются
-  и не удаляются. Читатель обязан пропускать битые строки, а не падать.
-- Строка (схема `v: 1`):
+  и не удаляются. Читатель обязан пропускать битые строки, а не падать. Старый `.cache/spiral/events.jsonl` один раз переносится в `var/spiral`.
+- Строка (схема `schema_version: 1`):
 
 ```json
 {
-  "v": 1,
+  "schema_version": 1,
   "ts": "2026-12-13T22:40:00.000Z",
   "type": "session.start",
   "module": "session",
@@ -53,7 +53,7 @@
 новый факт.
 
 ```json
-{"v":1,"ts":"2026-12-13T22:40:00.000Z","type":"session.start","module":"session",
+{"schema_version":1,"ts":"2026-12-13T22:40:00.000Z","type":"session.start","module":"session",
  "session":"session-a4cc7fa6","data":{"topic":"спираль: события",
  "paths":["docs/spiral/","scripts/lib/spiral-events.mjs"],"ttl":240}}
 ```
@@ -64,7 +64,7 @@
 число изменённых файлов; `files` может быть обрезан (`truncated: true`).
 
 ```json
-{"v":1,"ts":"2026-12-13T23:05:00.000Z","type":"diff.touched","module":"diff",
+{"schema_version":1,"ts":"2026-12-13T23:05:00.000Z","type":"diff.touched","module":"diff",
  "session":"session-a4cc7fa6","data":{"branch":"feat/spiral-events-1",
  "files":["scripts/lib/spiral-events.mjs","docs/spiral/events.md"],"count":2}}
 ```
@@ -76,7 +76,7 @@
 необязательная короткая строка (без секретов).
 
 ```json
-{"v":1,"ts":"2026-12-13T23:30:00.000Z","type":"guard.finding","module":"guards",
+{"schema_version":1,"ts":"2026-12-13T23:30:00.000Z","type":"guard.finding","module":"guards",
  "session":"session-a4cc7fa6","data":{"guard":"logic","findings":2,"p1":0,
  "note":"портал обновлён, проверки зелёные"}}
 ```
@@ -89,7 +89,7 @@
 `heldPaths` — все пути чужой заявки.
 
 ```json
-{"v":1,"ts":"2026-12-13T23:10:00.000Z","type":"claim.overlap","module":"claims",
+{"schema_version":1,"ts":"2026-12-13T23:10:00.000Z","type":"claim.overlap","module":"claims",
  "session":"session-a4cc7fa6","data":{"stage":"pr","paths":["docs/portal/"],
  "heldBy":"session-b1…","heldTopic":"портал: страница бота","heldPaths":["docs/portal/"]}}
 ```
@@ -101,7 +101,7 @@
 короткий коммит; `backup` — каталог бэкапа; `files` — сколько файлов выложено.
 
 ```json
-{"v":1,"ts":"2026-12-14T00:10:00.000Z","type":"deploy.ok","module":"deploy",
+{"schema_version":1,"ts":"2026-12-14T00:10:00.000Z","type":"deploy.ok","module":"deploy",
  "session":"session-a4cc7fa6","data":{"target":"portal","version":"1.27.0",
  "commit":"a1b2c3d","backup":"/opt/stacks/portal/html.bak-20261213-231000","files":122}}
 ```
@@ -170,7 +170,7 @@ node --test scripts/spiral-events.test.mjs
 node scripts/spiral-event.mjs stats --since-hours 24
 ```
 
-Откат: удалить `.cache/spiral/events.jsonl` (журнал — не git-история), снять
+Откат: удалить `var/spiral/events.jsonl` (журнал — не git-история), снять
 строку preflight, панель и интеграции тем же PR. Сами скрипты ничего не
 переписывают в репозитории, поэтому откат не трогает чужие файлы.
 

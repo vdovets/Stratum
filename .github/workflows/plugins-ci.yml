@@ -54,6 +54,12 @@ jobs:
         run: node --test scripts/session-name.test.mjs
       - name: Тесты шины событий Спирали (запись, фильтры, секреты, заявки)
         run: node --test scripts/spiral-events.test.mjs
+      - name: Тесты карты программы (схема, доказательства, журнал)
+        run: node --test scripts/program-check.test.mjs
+      - name: Карта программы сходится
+        run: node scripts/program-check.mjs --quiet
+      - name: Тесты заметок между сессиями (адресность, ack, секреты, TTL)
+        run: node --test scripts/session-note.test.mjs
       - name: Тесты меток тем (фиксированный список, идемпотентный план)
         run: node --test scripts/plane-labels.test.mjs
       - name: Тесты реестра тем (папка, тема, номер, сессия, расхождения)

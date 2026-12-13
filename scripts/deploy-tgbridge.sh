@@ -169,17 +169,28 @@ if [ "$NO_PORTAL" = 0 ]; then
          else \
            echo '   снимок задач: .cache/host-status.json нет — страница задач будет без статусов'; \
          fi && \
-         if [ -d /srv/stratum/volume/.cache/session-claims ]; then \
+         if sudo test -d /srv/stratum/volume/.cache/session-claims; then \
            sudo cp -a /srv/stratum/volume/.cache/session-claims '$HBUILD/.cache/session-claims' && \
            sudo chown -R agent:agent '$HBUILD/.cache/session-claims' && \
            echo '   карта сессий: заявки из .cache'; \
          fi && \
-         if [ -d /srv/stratum/volume/.cache/spiral ]; then \
+         if ! sudo test -f /srv/stratum/volume/var/spiral/events.jsonl && sudo test -f /srv/stratum/volume/.cache/spiral/events.jsonl; then \
+           sudo mkdir -p /srv/stratum/volume/var/spiral && \
+           sudo cp -a /srv/stratum/volume/.cache/spiral/events.jsonl /srv/stratum/volume/var/spiral/events.jsonl && \
+           sudo chown -R agent:agent /srv/stratum/volume/var/spiral && \
+           echo '   события Спирали: старый журнал перенесён в var/spiral'; \
+         fi && \
+         if sudo test -d /srv/stratum/volume/var/spiral; then \
+           sudo mkdir -p '$HBUILD/var' && \
+           sudo cp -a /srv/stratum/volume/var/spiral '$HBUILD/var/spiral' && \
+           sudo chown -R agent:agent '$HBUILD/var' && \
+           echo '   события Спирали: журнал из var/spiral'; \
+         elif sudo test -d /srv/stratum/volume/.cache/spiral; then \
            sudo cp -a /srv/stratum/volume/.cache/spiral '$HBUILD/.cache/spiral' && \
            sudo chown -R agent:agent '$HBUILD/.cache/spiral' && \
-           echo '   события Спирали: журнал из .cache'; \
+           echo '   события Спирали: старый .cache/spiral (миграция в var)'; \
          else \
-           echo '   события Спирали: .cache/spiral нет — панель будет без событий'; \
+           echo '   события Спирали: журнала нет — панель будет без событий'; \
          fi"
   if ssh_run "cd '$HBUILD' && PORTAL_COMMIT='$PSHORT' PORTAL_OUT='$HOUT' python3 docs/portal/build.py && \
       chmod -R a+rX '$HOUT' && \

@@ -20,7 +20,8 @@ SOURCE = os.path.join(ROOT, 'spiral.md')
 STATE = os.path.join(REPO, 'docs', 'spiral', 'state.json')
 INCIDENTS = os.path.join(REPO, 'docs', 'spiral', 'incidents')
 IMPROVEMENTS = os.path.join(REPO, 'docs', 'improvements.json')
-EVENTS = os.path.join(REPO, '.cache', 'spiral', 'events.jsonl')
+EVENTS = os.path.join(REPO, 'var', 'spiral', 'events.jsonl')
+LEGACY_EVENTS = os.path.join(REPO, '.cache', 'spiral', 'events.jsonl')
 
 # Модули шины: подпись и статус — презентация; статус считается только из журнала.
 MODULES = [
@@ -177,7 +178,8 @@ def _events():
     """Журнал шины: битые строки пропускаем, новые сверху."""
     rows = []
     try:
-        with open(EVENTS, encoding='utf-8') as fh:
+        path = EVENTS if os.path.exists(EVENTS) else LEGACY_EVENTS
+        with open(path, encoding='utf-8') as fh:
             for line in fh:
                 line = line.strip()
                 if not line:
@@ -283,7 +285,7 @@ def _modules_table(events):
 
 def _events_table(events, limit=12):
     if not events:
-        return ('<p class=hint>Журнал событий пуст: <code>.cache/spiral/events.jsonl</code> '
+        return ('<p class=hint>Журнал событий пуст: <code>var/spiral/events.jsonl</code> '
                 'ещё не создан (в CI его нет). Контракт — '
                 '<a href="https://github.com/vdovets/Stratum/blob/main/docs/spiral/events.md">events.md</a>.</p>')
     rows = []
@@ -329,7 +331,7 @@ def page(shell):
           f' · <b>карточек:</b> {len(incidents)}</div>'
         + _figure()
         + '<h2>Модули шины</h2>'
-        + '<p class=meta>Источник — <code>.cache/spiral/events.jsonl</code>: '
+        + '<p class=meta>Источник — <code>var/spiral/events.jsonl</code>: '
           '«виден» — событие за последние 24 часа, «молчит» — старее, '
           '«ждёт подключения» — модуль ещё не пишет в шину. '
           '<a href="https://github.com/vdovets/Stratum/blob/main/docs/spiral/events.md">Контракт</a>.</p>'

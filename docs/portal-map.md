@@ -71,6 +71,11 @@
 | Страница | Содержимое |
 |---|---|
 | `/catalog.html` | «каталог»: плагины, скиллы и промты — по странице на запись (из `docs/portal/catalog.json`, `catalog_page.py`) |
+| `/program-about.html` | «о программе»: короткое описание Spiral, чем не является, как читать карту (из `docs/program/about.md`) |
+| `/program.html` | «план»: пульт, общая схема, этапы/контуры, `<details>` по пунктам, «Ждёт тебя», рецензии, долги (из `docs/program/plan.json`, `program_page.py`) |
+| `/program-map.html` | «карта программы»: общая схема и мини-схемы «вход → работа → проверка → следующий шаг» (из `flow` в `plan.json`) |
+| `/program-log.html` | «журнал программы»: переходы статусов, долги, решения, рецензии (из `docs/program/log.jsonl`) |
+| `/program-school.html` | «школа»: четыре правила, DSH-политика, классы действий (из `docs/program/school.md`) |
 | `/analytics.html` | «аналитика»: обзор и восемь графиков — спираль, долги, трафик, живость, код, кросс-тест, PR, проверки (из `docs/portal/analytics.json`, `analytics_page.py`) |
 | `/knowledge.html` | «карта знаний»: одна строка на документ — о чём он, раздел, ключевые слова (из `docs/knowledge-map.md`, `knowledge_page.py`) |
 | `/` | панель: все сервисы по разделам, быстрые ссылки (содержимое — `docs/portal/index_body.html`) |
@@ -106,7 +111,7 @@
 | `/tasks.html` | задачи DSH: реестр, статус, исполнитель, срок (из `docs/tasks/registry.json` и `docs/tasks/status.json`, `tasks_page.py`) |
 | `/deploy.html` | выкладки: реестр деплоев — время, что, версия, коммит, файлы, итог, бэкап, сессия (из `/opt/stacks/journal/deploys.jsonl`, `deploy_page.py`) |
 | `/commands.html` | готовые фразы для агента в чате (из `docs/portal/commands.md`, `commands_page.py`) |
-| `/spiral.html` | спираль: стадия, три стража, панель модулей и последние события шины, журнал инцидентов, Виток, решения владельца (из `docs/spiral/README.md`, `docs/portal/spiral.md` и `.cache/spiral/events.jsonl`) |
+| `/spiral.html` | спираль: стадия, три стража, панель модулей и последние события шины, журнал инцидентов, Виток, решения владельца (из `docs/spiral/README.md`, `docs/portal/spiral.md` и `var/spiral/events.jsonl`) |
 | `/agent.html` | агент: как устроен контур — Plane-пульт, git-ДНК, DSH-руки, Спираль, портал; контракт полей, AI, имена (из `docs/spiral-stratum.md`) |
 | `/plugins.html` | наши плагины: версии, слоты, откат (из `docs/dsh-plugins.md`) |
 | `/mobile.html` | с телефона: вход, iPhone, PWA (из `docs/portal/mobile.md`) |

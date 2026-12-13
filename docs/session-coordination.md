@@ -68,7 +68,7 @@ node scripts/session-claim.mjs --release              # снял за собой
   сейчас»); деплой копирует `.cache/session-claims` в дерево сборки, поэтому карта
   видна человеку без терминала.
 - **События.** Заявка пишет `session.start`, пересечение — `claim.overlap` в
-  `.cache/spiral/events.jsonl`; `/spiral.html` показывает их в панели модулей, а
+  `var/spiral/events.jsonl`; `/spiral.html` показывает их в панели модулей, а
   `preflight` — строку за сутки. Контракт — `docs/spiral/events.md`.
 - **Память** (Ollama + `memory-search`) — вторая половина: `scripts/portal-meaning.mjs`
   по эмбеддингам bge-m3 показывает, какой фрагмент портала ближе к диффу кода;
@@ -94,10 +94,26 @@ node scripts/session-claim.mjs --release              # снял за собой
 - **Плагин-страж**: когда появится плагин DSH, `PreToolUse`-хук может блокировать
   запись в чужой claim — так делает `agent-lease-mcp`.
 
+## Заметки между сессиями
+
+Заявка отвечает «кто держит путь»; заметка — «что я узнал и что тебе учесть».
+
+```sh
+node scripts/session-note.mjs write --to all --topic "1.28.0" --text "…"
+node scripts/session-note.mjs read --to "$DSH_SESSION_ID"
+node scripts/session-note.mjs read --to "$DSH_SESSION_ID" --ack
+```
+
+- Заметка — факт, не команда; получатель решает сам.
+- Адресно (`--to <id>`) или широковещательно (`--to all`, тема).
+- TTL 7 дней, секретов нет, авто-исполнения нет; preflight показывает непрочитанное.
+- Файлы — `.cache/session-notes/*.json`, вне git; карта заявок — рядом.
+
 ## Как проверить
 
 ```sh
 node --test scripts/session-claim.test.mjs      # 4 теста: пересечение, TTL, чужая, битый
+node --test scripts/session-note.test.mjs       # 5 тестов: адресность, ack, секрет, TTL
 node scripts/session-claim.mjs --claim "docs/" --topic тест && \
   node scripts/session-claim.mjs --check docs/portal/ ; echo "код 1 = занято"
 node scripts/session-claim.mjs --release
