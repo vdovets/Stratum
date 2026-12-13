@@ -32,6 +32,9 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Триплекс 12 — память после выноса и долги очереди | `docs/memory-move-state-1` | `.worktrees/memory-move-state-1` | — | в работе | 2026-12-14 |
+
+| Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `feat/laptop-bridge-1` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
+| Спираль: программа 1.28.0 — карта и пять страниц | `feat/spiral-program-1` | `.worktrees/spiral-program-1` | — | в работе | 2026-12-14 |
 | журнал — ночной выпуск 2026-12-14 | `journal/2026-12-14-00` | `.worktrees/journal-2026-12-14-00` | — | в работе | 2026-12-14 |
 | GitHub-цикл 13.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-13` | `.worktrees/github-loop-2026-12-13` | — | в работе | 2026-12-13 |
 | Бэкап, память по смыслу, свежесть и Kuma | `fix/backup-memory-1` | `.worktrees/backup-memory-1` | — | в работе | 2026-12-13 |
