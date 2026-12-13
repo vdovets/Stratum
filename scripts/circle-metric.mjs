@@ -21,28 +21,51 @@ const REPEAT_LIMIT = 0.4
 const MIN_ROW_SAMPLE = 5
 
 /** Строки бэклога: всего и отдельно те, где дата попадает в окно. */
+/** Первая настоящая дата строки: идентификаторы вида S-2026-12-0045 дают «2026-12-00». */
+export function rowDate(line) {
+  for (const match of String(line).matchAll(/(\d{4})-(\d{2})-(\d{2})/g)) {
+    const [all, y, m, d] = match
+    if (Number(m) >= 1 && Number(m) <= 12 && Number(d) >= 1 && Number(d) <= 31) return all
+  }
+  return null
+}
+
+/** Раздел, строки которого перенесены из очереди, а не заведены в окне. */
+/** Раздел свода: любое «## Свод…» и «## Из регламента» — строки оттуда пришли из очереди. */
+export const IMPORTED_SECTION = /^##\s*(из регламента|свод)/im
+
 export function countLines(text, since) {
   const total = { closed: [], open: [] }
   const window = { closed: [], opened: [] }
   let undated = 0
+  let imported = 0
+  let section = ''
   for (const line of text.split(/\r?\n/)) {
+    if (/^##\s/.test(line)) { section = line; continue }
     const mark = /^\s*[-*]\s*(?:\*\*)?\[( |x)\]/i.exec(line)
     if (!mark) continue
     const isClosed = mark[1].toLowerCase() === 'x'
     const row = { line: line.trim().slice(0, 90) }
     ;(isClosed ? total.closed : total.open).push(row)
-    const date = /(\d{4}-\d{2}-\d{2})/.exec(line)
+    const date = rowDate(line)
     if (!date) { undated += 1; continue }
-    if (date[1] < since) continue
-    ;(isClosed ? window.closed : window.opened).push({ ...row, day: date[1] })
+    if (date < since) continue
+    // Строка из недельного свода — это долг, найденный раньше и только теперь
+    // записанный в бэклог. Она остаётся в окне (иначе рост долгов прячется), но
+    // помечается перенесённой: вердикт по скорости считает только новые.
+    // Только по разделу: слово «перенесено» в тексте строки встречается и у настоящих
+    // долгов («перенесено на вечер»), и такая эвристика прятала бы рост.
+    const moved = !isClosed && IMPORTED_SECTION.test(section)
+    if (moved) imported += 1
+    ;(isClosed ? window.closed : window.opened).push({ ...row, day: date, moved })
   }
-  return { total, window, undated }
+  return { total, window, undated, imported }
 }
 
 /** Замер: состояние бэклога, скорость окна и повторы инцидентов в окне. */
 export function measure({ backlog = '', incidents = [], days = 7, now = new Date() } = {}) {
   const since = new Date(now.getTime() - days * 864e5).toISOString().slice(0, 10)
-  const { total, window, undated } = countLines(backlog, since)
+  const { total, window, undated, imported } = countLines(backlog, since)
   const recent = incidents.filter((item) => String(item.at || '').slice(0, 10) >= since)
   const repeats = recent.filter((item) => item.repeat_of)
   const classes = {}
@@ -51,12 +74,14 @@ export function measure({ backlog = '', incidents = [], days = 7, now = new Date
     classes[key] = (classes[key] || 0) + 1
   }
   const sample = window.closed.length + window.opened.length
+  const fresh = window.opened.filter((row) => !row.moved).length
   return {
     since,
     days,
     total: { closed: total.closed.length, open: total.open.length },
-    window: { closed: window.closed.length, opened: window.opened.length, sample },
+    window: { closed: window.closed.length, opened: window.opened.length, fresh, sample },
     undated,
+    imported,
     incidents: {
       total: recent.length,
       repeats: repeats.length,
@@ -82,7 +107,8 @@ export function verdict(result) {
   }
   if ((window.sample || 0) >= MIN_ROW_SAMPLE) {
     known = true
-    if ((window.opened || 0) >= (window.closed || 0)) reasons.push(`в окно заведено ${window.opened} ≥ закрыто ${window.closed}`)
+    const fresh = window.fresh === undefined ? window.opened || 0 : window.fresh
+    if (fresh >= (window.closed || 0)) reasons.push(`в окно заведено ${fresh} ≥ закрыто ${window.closed} (перенесённые не в счёт)`)
   }
   // Правило 0021 §3: класс, повторённый третий раз, — уже не заметка, а гейт.
   const worst = Object.entries(incidents.classes || {}).sort((a, b) => b[1] - a[1])[0]
@@ -111,7 +137,9 @@ export function telegramText(result, decision) {
   const classes = Object.entries(result.incidents.classes).sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([k, v]) => `${k} ${v}`).join(', ')
   const lines = [
-    `Круг за ${result.days} дн.: закрыто ${result.window.closed} / заведено ${result.window.opened}, бэклог ${result.total.closed}/${result.total.open}`,
+    `Круг за ${result.days} дн.: закрыто ${result.window.closed} / заведено ${result.window.opened}` +
+      (result.imported ? ` (из них перенесено ${result.imported})` : '') +
+      `, новых ${result.window.fresh}; бэклог ${result.total.closed}/${result.total.open}`,
     `инцидентов ${result.incidents.total}, повторов ${result.incidents.repeats} (${pct} %)${classes ? ' — ' + classes : ''}`,
   ]
   if (decision.circle === 'yes') {
@@ -181,7 +209,9 @@ async function main() {
   }
   if (!quiet) {
     console.log(`бэклог: закрыто ${result.total.closed}, открыто ${result.total.open} (без даты ${result.undated})`)
-    console.log(`окно ${result.days} дн. с ${result.since}: закрыто ${result.window.closed}, заведено ${result.window.opened}, строк с датой ${result.window.sample}`)
+    console.log(`окно ${result.days} дн. с ${result.since}: закрыто ${result.window.closed}, заведено ${result.window.opened}` +
+      (result.imported ? ` (из них перенесено из очереди ${result.imported})` : '') +
+      `, новых ${result.window.fresh}, строк с датой ${result.window.sample}`)
     console.log(`инцидентов ${result.incidents.total}, повторов ${result.incidents.repeats} (${Math.round(result.incidents.share * 100)} %)` +
       (Object.keys(result.incidents.classes).length ? ' — по классам: ' + Object.entries(result.incidents.classes).map(([k, v]) => `${k} ${v}`).join(', ') : ''))
   }
