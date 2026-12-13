@@ -104,6 +104,7 @@
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ 13.12: частями по 250 МБ + манифест, 7 комплектов, проверка `--verify` |
 | TM-07 | `backup-freshness.timer` | каждый час: `max()` времени снимков restic, старше 36 ч → down в Kuma «Свежесть бэкапа» | ✅ 13.12: скрипт из репозитория в `/usr/local/bin`, 10 тестов, ручной прогон up |
 | TM-08 | `memory-search.timer` | ежедневно 04:20 + разброс 15 мин, `docker exec dsh node scripts/memory-search.mjs --build`, push в Kuma «Индекс памяти» (id 29), лог `/var/log/memory-search-refresh.log` | ✅ 13.12: установлен, ночь отработала (04:27, 739 с, код 0); чекпоинт в `*.partial` и монитор 29 — в PR `fix/memory-index-1`, таймаут 6 ч применяется установщиком после мержа |
+| TM-09 | `backup-drift.timer` | ежедневно 05:20 CET: `check-installed.sh` сверяет `/usr/local/bin` с репозиторием и возраст `--verify` (120 дней) → push в Kuma «Скрипты бэкапа» (id 30) | 🕓 13.12: скрипт проверен на хосте (`installed-ok · verify-0d`); таймер и копия в `/usr/local/bin` — установщиком после мержа |
 
 ## Данные и тома
 

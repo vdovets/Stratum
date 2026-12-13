@@ -1,0 +1,12 @@
+[Unit]
+Description=Check installed backup scripts against the repo and remind about --verify
+Documentation=https://github.com/vdovets/Stratum/blob/main/docs/offsite-backup.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/check-installed.sh
+Nice=10
+# Сверка и один curl — секунды; таймаут только чтобы не висеть на мёртвой сети.
+TimeoutStartSec=120

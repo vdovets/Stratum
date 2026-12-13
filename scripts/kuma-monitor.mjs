@@ -626,15 +626,18 @@ try {
     if (!found) throw new Error(`монитор «${target}» не найден`);
     const mon = await socket.emit('getMonitor', found.id);
     if (!mon || !mon.ok) throw new Error(`getMonitor: ${(mon && mon.msg) || 'без ответа'}`);
+    // В этой Kuma (1.x) списки `monitorHeartbeatList*` не отвечают: ack-таймаут
+    // 20 с на событие, то есть `status` стал бы 40-секундной командой. Поэтому
+    // берём только важные heartbeat'ы (смену состояния) и называем их честно:
+    // «последняя проверка (важная)». Задача «показать последний пуш» — в бэклоге.
     const beats = await socket.emitArgs('monitorImportantHeartbeatListPaged', [found.id, 0, 1]);
-    // Ответ приходит объектом {ok, data:[…]}, а не массивом — проверено на живом мониторе.
     const last = Array.isArray(beats) ? beats[0] : ((beats && beats.data) || [])[0] || null;
     const state = !last ? 'нет heartbeat' : (Number(last.status) === 1 ? 'UP' : 'DOWN');
     console.log(`монитор ${found.id}: «${mon.monitor.name}» ${state}`);
     const resend = Number(mon.monitor.resendInterval || 0);
     console.log(`URL: ${mon.monitor.url || mon.monitor.type} · интервал ${mon.monitor.interval} с · активен: ${mon.monitor.active ? 'да' : 'нет'} · resend: ${resend || 'выкл'}`);
     console.log(`каналы: ${Object.keys(mon.monitor.notificationIDList || {}).join(', ') || 'нет'}`);
-    if (last) console.log(`последняя проверка: ${last.time} · код ${last.status} · ${(last.msg || '').slice(0, 80)}`);
+    if (last) console.log(`последняя проверка (важная): ${last.time} · код ${last.status} · ${(last.msg || '').slice(0, 80)}`);
   } else if (cmd === 'test-notification') {
     const target = args[0];
     if (!target) throw new Error('usage: test-notification <id|имя>');

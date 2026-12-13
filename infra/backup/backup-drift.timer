@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily check: installed backup scripts match the repo; --verify is not stale
+
+[Timer]
+# 05:20 — после ночного бэкапа (03:30) и до рабочих часов.
+OnCalendar=*-*-* 05:20:00
+RandomizedDelaySec=10m
+# Пропуск из-за выключенной машины — догнать при старте.
+Persistent=true
+Unit=backup-drift.service
+
+[Install]
+WantedBy=timers.target

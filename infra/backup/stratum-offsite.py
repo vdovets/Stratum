@@ -235,6 +235,26 @@ def upload_part(path, offset, size, name):
     return {'name': name, 'size': size}
 
 
+STATE_FILE = os.environ.get("OFFSITE_STATE", "/var/lib/stratum/offsite-last")
+VERIFY_FILE = os.environ.get("OFFSITE_VERIFY_STATE", "/var/lib/stratum/offsite-verify-at")
+
+
+def write_state(path, payload):
+    """Атомарно записать маленький JSON состояния: его читает stratum-backup.sh.
+
+    Без файла состояния ночной push бэкапа говорит только «backup-ok», и в мониторе
+    не видно, какой комплект уехал и сколько он весит.
+    """
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = f"{path}.tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False)
+        os.replace(tmp, path)
+    except OSError as exc:
+        print(f"состояние не записано ({path}): {exc}", file=sys.stderr)
+
+
 def upload_manifest(manifest):
     """Манифест пишется последним: пока его нет, комплект не считается целым."""
     name = manifest['manifest']
@@ -291,6 +311,12 @@ def upload_set():
         }
         upload_manifest(manifest)
         manifest_done = True
+        write_state(STATE_FILE, {
+            "set": f"restic-{stamp}",
+            "parts": len(parts),
+            "bytes": size,
+            "at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
+        })
         space = disk_space()
         print(f'uploaded {manifest_name} ({len(parts)} частей, {size / 1e6:.0f} MB)')
         print(f"Диск: занято {space['used'] / 1e9:.2f} из {space['total'] / 1e9:.1f} ГБ, "
@@ -429,6 +455,10 @@ def main():
         idx = args.index('--verify')
         stamp = args[idx + 1] if len(args) > idx + 1 and not args[idx + 1].startswith('-') else None
         verify(stamp)
+        write_state(VERIFY_FILE, {
+            "at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
+            "stamp": stamp,
+        })
         return
     if '--dry-run' in args:
         rotate(dry=True)
