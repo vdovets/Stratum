@@ -150,6 +150,8 @@ if [ -f "$ROOT/scripts/check-branch.mjs" ] && command -v node >/dev/null 2>&1; t
   if command -v node >/dev/null 2>&1 && [ -f "$ROOT/scripts/release-tag.mjs" ]; then
     tag_line="$(node "$ROOT/scripts/release-tag.mjs" --project tgbridge 2>/dev/null | tail -1)"
     if [ -n "$tag_line" ]; then say "   тег: $tag_line"; fi
+    portal_tag="$(node "$ROOT/scripts/release-tag.mjs" --project portal 2>/dev/null | tail -1)"
+    if [ -n "$portal_tag" ]; then say "   тег портала: $portal_tag"; fi
   fi
 else
   say "   проверки: пропущены — нет node или scripts/check-branch.mjs (docs/branch-guard.md)"

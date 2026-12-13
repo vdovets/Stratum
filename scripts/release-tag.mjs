@@ -26,8 +26,19 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-/** Версия проекта из `projects/<project>/package.json`. */
+/**
+ * Версия проекта. Два источника: `package.json` у сервиса и `VERSION` в
+ * `docs/portal/build.py` у самого портала — страницы уезжают в прод без пакета,
+ * но выложенная версия у них есть, и тег `portal-v*` должен её повторять.
+ */
 export function projectVersion(repo, project) {
+  if (project === 'portal') {
+    const path = join(repo, 'docs', 'portal', 'build.py')
+    const text = readFileSync(path, 'utf8')
+    const match = text.match(/^VERSION = '([^']+)'/m)
+    if (!match) throw new Error(`${path}: нет строки VERSION`)
+    return match[1]
+  }
   const path = join(repo, 'projects', project, 'package.json')
   const pkg = JSON.parse(readFileSync(path, 'utf8'))
   if (!pkg.version) throw new Error(`${path}: нет поля version`)
