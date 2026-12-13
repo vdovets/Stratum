@@ -14,6 +14,11 @@
 const GONE = /TOPIC_ID_INVALID|message thread not found/i;
 const SAME = /TOPIC_NOT_MODIFIED|not modified/i;
 
+const CARDS = {
+  alerts: '📌 Служебная тема «Алерт · мониторинг»\n\nСюда пишут: бот, ночной пульс хоста, сверка Plane, восстановление тем.\nПроверка: бот сам следит за темой и откроет её, если закроют.',
+  backup: '📌 Служебная тема «Алерт · бэкап»\n\nСюда пишут: регламент бэкапа и ночной пульс.\nЧто идёт: статус restic, отчёт «Диск», сбои выкладки.',
+};
+
 /**
  * Список служебных тем из состояния и конфига.
  * @param {{state: object, aliases: Map<string, {chatId: string, threadId: number}>}} deps
@@ -83,6 +88,15 @@ async function checkServiceTopics({ chatId, items, tg, state, save, now = () => 
       state.serviceTopicOverrides = { ...(state.serviceTopicOverrides || {}), [item.key]: freshId };
     }
     if (typeof save === 'function') save();
+    // Карточка и её закреп переезжают вместе с темой: у новой темы иначе
+    // ни описания, ни закрепа — а закреп это единственный способ увидеть
+    // «что здесь», не читая код.
+    const card = CARDS[item.keep];
+    if (card) {
+      const msg = await tg('sendMessage', { chat_id: chatId, message_thread_id: freshId, text: card, disable_notification: true });
+      const cardId = msg && msg.ok && msg.result ? msg.result.message_id : 0;
+      if (cardId) await tg('pinChatMessage', { chat_id: chatId, message_id: cardId, disable_notification: true });
+    }
     state.serviceTopicsCheckedAt = now();
     out.restored.push({ ...item, threadId: freshId });
   }

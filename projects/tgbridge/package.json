@@ -1,6 +1,10 @@
 {
   "name": "@stratum/tgbridge",
+<<<<<<< HEAD
   "version": "1.32.0",
+=======
+  "version": "1.30.0",
+>>>>>>> 3331110 (feat(bridge): restore the card and its pin with the topic)
   "private": true,
   "description": "Telegram-мост к живому агенту DSH: тема = сессия, дуплекс с веб-интерфейсом",
   "main": "src/main.js",
