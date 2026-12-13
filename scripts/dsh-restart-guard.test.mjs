@@ -2,7 +2,10 @@
 // Проверяется чистая функция — без сети, без контейнера.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { checkRestart } from './dsh-restart-guard.mjs'
+import { checkRestart, lockHolder, memoryIndexState } from './dsh-restart-guard.mjs'
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync as writeFile } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const base = { active: 0, queued: 0, runningOthers: [], runningOwn: false, allowOwnSession: false }
 
@@ -62,4 +65,20 @@ test('сборка индекса памяти не отменяет реста�
   assert.equal(verdict.ok, true)
   assert.match(verdict.warnings.join(' '), /сборка индекса памяти/)
   assert.match(verdict.warnings.join(' '), /42/)
+})
+
+test('замок сборки памяти: занят — значит сборка идёт, даже если partial не трогали', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'guard-lock-'))
+  const lock = join(dir, 'memory-search.lock')
+  writeFile(lock, '')
+  const partial = join(dir, 'memory-index.json.partial')
+  // partial старый: сборка давно не делала контрольную точку
+  writeFile(partial, '{}')
+  const fakeProc = join(dir, 'proc')
+  mkdirSync(join(fakeProc, '123', 'fd'), { recursive: true })
+  symlinkSync(lock, join(fakeProc, '123', 'fd', '3'))
+  const state = memoryIndexState(partial, Date.now() + 3_600_000, { lock, procDir: fakeProc })
+  assert.equal(state.building, true, 'замок держат — сборка идёт')
+  assert.equal(lockHolder(lock, fakeProc), true)
+  assert.equal(lockHolder(join(dir, 'нет-такого'), fakeProc), false)
 })
