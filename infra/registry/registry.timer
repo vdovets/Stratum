@@ -1,0 +1,12 @@
+[Unit]
+Description=Registry snapshot every 5 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+AccuracySec=30s
+RandomizedDelaySec=15
+Unit=registry.service
+
+[Install]
+WantedBy=timers.target
