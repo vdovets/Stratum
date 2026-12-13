@@ -320,6 +320,7 @@
 | EX-09 | Telegram | бот `@stratumagent_bot`, группа-форум, канал `@stratum_ai` | ✅ токен в `bridge.env`, темы = сессии |
 | EX-10 | Telegram · Stratum One | канал `@mystratum`, группа `@onestratum` (публичные), боты `@onestratum_bot`, `@onestratum_alert_bot`, `@onestratum_agent_bot` | ➖ созданы 09.12 владельцем; боты не подключены к мосту (токены не заведены) |
 | EX-11 | Telegram · Spiral | username `@spiral_stratum`, канал `@spiral_stratum_one`, группа `@spiral_stratum_my`; боты `@Spiral_stratum_bot`, `@Spiral_agent_bot`, `@Spiral_alert_bot`, `@Spiral_mini_bot` | ✅ все имена заняты 10–11.12 без Premium; боты не подключены, к Spiral — пауза |
+| EX-12 | Hostkey NL · узел `21258` | `vm.v3-heavy`: 8 ядер / 32 ГБ / 240 ГБ NVMe, отдельный IP; оплачен 12.12 | ⏸ заказан, не введён: этап B (база, Portainer, restic) отложен — [0018](../decisions/0018-second-node-role.md), задание в [backlog](../backlog.md) |
 
 ## Плагины DSH (в составе ST-04)
 
