@@ -49,6 +49,29 @@ node infra/laptop-bridge/probe.mjs --initialize  # MCP initialize + serverInfo
 | Проверить | сервер | `node infra/laptop-bridge/probe.mjs` |
 | Выключить | ноутбук | `Ctrl-C` в окне туннеля |
 
+## Подключение в профиль сервера
+
+Бандл `@stratum/dsh-laptop-mcp` — без кода, только запись MCP-клиента на
+`http://172.20.0.1:8410/mcp`. Ставится штатным установщиком (как `planes` и
+`reconnect`), путь — `link:` на дерево репозитория:
+
+```text
+plugin_manager install_bundle /workspace/infra/dsh-laptop-mcp
+```
+
+После установки инструменты видны как `mcp__laptop__*`. Проверка — тот же
+`probe --initialize` и один живой вызов.
+
+| Шаг | Ожидание |
+|---|---|
+| установка | `application: applied`, строка в профиле |
+| рукопожатие | `probe --initialize` → `perplexity-web-mcp …` |
+| вызов | агент зовёт `mcp__laptop__pplx_usage` — видит лимиты аккаунта |
+| откат | `plugin_manager` remove `@stratum/dsh-laptop-mcp` |
+
+Снятие бандла безопасно для сенсора: он живёт на ноутбуке, сервер лишь
+перестаёт его видеть.
+
 ## Границы
 
 - Ноутбук ничего не решает: логика, память и правила остаются на сервере.
