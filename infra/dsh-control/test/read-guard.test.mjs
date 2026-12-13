@@ -180,3 +180,16 @@ test('шелл: отказ останавливает команду и пише
   const denied = records(dir).filter((line) => line.kind === 'protected-read-denied' && line.tool === 'bash')
   assert.equal(denied.length, 1)
 })
+
+test('аудит маскирует секрет в тексте команды', async () => {
+  const token = 'sk-' + 'a'.repeat(30)
+  const { dir } = await run({
+    name: 'bash',
+    args: { command: `cat /root/.dsh/profiles/web/cordis.patch.yml # ${token}` },
+    answer: 'allowed-once',
+  })
+  const all = records(dir)
+  const text = JSON.stringify(all)
+  assert.ok(!text.includes(token), 'токен попал в аудит открытым текстом')
+  assert.ok(all.some((line) => typeof line.masked === 'number' && line.masked > 0), 'нет отметки masked')
+})

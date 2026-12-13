@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.7.0'
+const VERSION = '0.7.1'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -243,7 +243,20 @@ export function apply(ctx, config = {}) {
     ctx.logger?.warn?.(`audit write failed (${dir}): ${error?.message ?? error}`)
   }
   /** Append through the shared failure reporter. */
-  const record = (line) => append(dir, line, onWriteError)
+  /**
+   * Append through the shared failure reporter, masking known secret shapes.
+   * Аудит лежит в git и в бэкапе, а в `command`/`path` попадает текст команды:
+   * `curl -H "Authorization: Bearer …"` без маски оставил бы токен в репозитории
+   * (найдено 13.12 в записи от 06.12 — `sk-…` в открытом виде).
+   */
+  const record = (line) => {
+    const hits = []
+    const masked = { ...line }
+    for (const field of ['command', 'path', 'reason']) {
+      if (typeof masked[field] === 'string') masked[field] = redactText(masked[field], hits)
+    }
+    return append(dir, hits.length > 0 ? { ...masked, masked: hits.length } : masked, onWriteError)
+  }
 
   /** @type {Map<string, number>} live children per parent session */
   const live = new Map()
