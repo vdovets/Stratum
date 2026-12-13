@@ -380,7 +380,7 @@ function setAcceptance(cwd, carrier) {
   const file = join(cwd, 'docs/sessions/2026-01-01-x.md')
   const text = readFileSync(file, 'utf8').replace(
     /^- приёмка:.*$/m,
-    `- приёмка: 2 вопроса, носитель — \`${carrier}\`, написаны после кода.`,
+    `- приёмка: 2 вопроса, носитель — \`${carrier}\`, написаны до кода.`,
   )
   writeFileSync(file, text)
   sh(cwd, 'commit', '-qam', 'docs: acceptance carrier')

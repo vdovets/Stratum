@@ -42,6 +42,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Паритет: десктопный DSH (dgs) — карта разрыва, скелет и специфика | `docs/agents-parity-2` | `.agents/worktrees/agents-parity-2` | #662 | в работе | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 (влит), #553 (запись) | в работе | 2026-12-13 |
 | Подтверждения: токен моста и гибридный адресат | `feat/approval-bridge-1` | `.worktrees/approval-bridge-1` | — | в работе | 2026-12-13 |
+| Приёмка после кода — ошибка, а не предупреждение | `fix/acceptance-gate-1` | `.worktrees/acceptance-gate-1` | — | в работе | 2026-12-13 |
 | Пульс портала 13.12 — четыре проверки и окно pulse | `chore/pulse-20261213` | `.worktrees/pulse-20261213` | — | в работе | 2026-12-13 |
 | Реестр тем: живой источник с моста | `feat/registry-bridge-1` | `.worktrees/registry-bridge-1` | — | в работе | 2026-12-13 |
 | Реестр тем: связь с темами Telegram | `feat/registry-topics-1` | `.worktrees/registry-topics-1` | — | в работе | 2026-12-13 |

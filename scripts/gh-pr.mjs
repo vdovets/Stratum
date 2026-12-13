@@ -41,7 +41,7 @@ import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
 import { checkPortal } from './portal-sync.mjs'
 import { liveClaims, overlap as claimOverlap } from './session-claim.mjs'
 import { checkCard } from './check-session-card.mjs'
-import { checkAcceptance } from './lib/acceptance.mjs'
+import { checkAcceptance, dropLateAcceptance } from './lib/acceptance.mjs'
 import { emit } from './lib/spiral-events.mjs'
 
 const argv = process.argv.slice(2)
@@ -75,11 +75,12 @@ const USAGE = [
   '  --timeout 900         лимит ожидания проверок в --wait, секунды',
   '  --recreate            пересоздать PR (на ветке был закрытый PR)',
   '  --allow-no-guards="причина"  обойти стражи, форму карточки и правило «одна ветка»; причина обязана быть в теле PR',
+  '  --allow-late-acceptance="причина"  принять приёмку, написанную после кода; причина — в теле PR',
   '  --multi-branch="причина"     то же самое, когда карточка называет несколько веток (S-2026-12-0057)',
   '  --help, -h            эта подсказка',
   '  --allow-no-portal="причина"  обойти правило «продукт меняется — страница тоже»',
 ].join('\n')
-const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--multi-branch', '--allow-no-portal'])
+const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--multi-branch', '--allow-no-portal', '--allow-late-acceptance'])
 const BOOL_FLAGS = new Set([
   '--auto', '--no-auto', '--draft', '--update', '--wait', '--recreate', '--help', '-h',
 ])
@@ -319,6 +320,19 @@ async function guardSessionGuards() {
   const acceptance = cardText
     ? checkAcceptance({ cardText, root: repoRoot, stat: (file) => { try { return statSync(file).mtimeMs } catch { return null } }, firstCommitMs })
     : { errors: [], warnings: [] }
+  // Приёмка «после кода» — ошибка. Осознанный обход: --allow-late-acceptance с
+  // причиной в теле PR, иначе история снова теряет, почему приёмка опоздала.
+  const lateReason = flagValue('--allow-late-acceptance')
+  const late = dropLateAcceptance(acceptance.errors, lateReason)
+  if (late.bypassed) {
+    const body = opt('--body', '')
+    if (!body.toLowerCase().includes(lateReason.toLowerCase())) {
+      console.error('ошибка: обход приёмки без следа — причина «' + lateReason + '» не найдена в теле PR')
+      return false
+    }
+    console.log('внимание: приёмка после кода принята по причине: ' + lateReason)
+  }
+  acceptance.errors = late.errors
   for (const warning of acceptance.warnings) console.log('внимание: приёмка — ' + warning)
 
   // Приёмка — часть гейта: пустой список ошибок карточки не значит «можно».
