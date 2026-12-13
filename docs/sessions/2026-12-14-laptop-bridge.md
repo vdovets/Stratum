@@ -31,8 +31,9 @@ PR #…; выкладка образа с `pnpm` и обновление ядр�
 ## Сомнения
 Стражи нашли P1, которых не видел CI (дубли номеров, занятый PR-61) — теперь ловит `scripts/recon-ids.test.mjs`; «Простыми словами» пропускался в коротких статусах (process P3).
 ## Публикация
-PR `feat/laptop-bridge-1`; выкладка портала 1.28.0, образа с `pnpm` и обновление
-ядра до 0.3.x — отдельными шагами после «да».
+нет (PR готовится; портал 1.28.0, образ с `pnpm` и ядро 0.3.x — после «да»)
+## Дифф
+`infra/laptop-bridge/*`, `infra/dsh-laptop-mcp/*`, `infra/dsh/Dockerfile`, `scripts/windows-plugins.ps1`, `scripts/dgs-snapshot.sh`, `scripts/recon-ids.test.mjs`, `scripts/rebase-union.mjs`, `docs/portal/tools.md`, документы и записи.
 ## Приёмка
 приёмка: 5 вопросов, до/после — inbox/acceptance/2026-12-14-laptop-bridge.md
 долгов заведено: 5 / в очередь: 2
