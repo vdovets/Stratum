@@ -82,13 +82,23 @@ export function listTags(git, project) {
  * Состояние тега для версии из package.json.
  * @returns {{project:string, version:string, tag:string, exists:boolean, latest:string|null, behind:boolean}}
  */
-export function releaseStatus(git, repo, project) {
+export function releaseStatus(git, repo, project, commit = 'HEAD') {
   const version = projectVersion(repo, project)
   const tag = tagName(project, version)
   const tags = listTags(git, project)
   const exists = tags.some((item) => item.tag === tag)
   const latest = tags.length ? tags[0].version : null
-  return { project, version, tag, exists, latest, behind: !exists }
+  // Один номер — один тег: если он уже стоит на ДРУГОМ коммите, версию надо поднять,
+  // иначе непонятно, что именно выложено (случай portal-v1.25.0 на 048ca6f и 9d7055c).
+  let elsewhere = false
+  if (exists) {
+    try {
+      const tagCommit = git(['rev-list', '-n', '1', tag])
+      const wantCommit = git(['rev-parse', commit])
+      elsewhere = tagCommit !== wantCommit
+    } catch { elsewhere = false }
+  }
+  return { project, version, tag, exists, latest, elsewhere, behind: !exists }
 }
 
 /** Git в каталоге репозитория; ошибка git — исключение, а не «чисто». */
@@ -110,8 +120,8 @@ export function main(argv = process.argv.slice(2)) {
   const repo = resolve(opt(argv, '--repo', process.cwd()))
   const json = argv.includes('--json')
   const git = makeGit(repo)
-  const status = releaseStatus(git, repo, project)
   const commit = opt(argv, '--commit', 'HEAD')
+  const status = releaseStatus(git, repo, project, commit)
 
   if (argv.includes('--apply') && !status.exists) {
     git(['tag', status.tag, commit])
@@ -133,7 +143,10 @@ export function main(argv = process.argv.slice(2)) {
       (status.latest ? ` (последний — ${project}-v${status.latest})` : ' (тегов проекта нет)'))
   }
 
-  if (argv.includes('--check') && !status.exists) return 1
+  if (status.exists && status.elsewhere) {
+    console.error(`${project}: тег ${status.tag} уже стоит на другом коммите — поднимите версию`)
+  }
+  if (argv.includes('--check') && (!status.exists || status.elsewhere)) return 1
   return 0
 }
 
