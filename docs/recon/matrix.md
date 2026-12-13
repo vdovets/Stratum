@@ -237,7 +237,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-14 `@stratum/question-telegram` | 0.1.0 | ✅ | вопросы в тему и в браузер, выложено 07.12 |
 | PL-15 `@stratum/tags` | 0.1.0 | ✅ | окно тегов: слот `conversation.session.header.actions`, id `stratum-tags`, прокси без токена в браузере; установка ждёт деплоя |
 | PL-16 `@stratum/reconnect` | 0.1.1 | ✅ | сторож связи: сон вкладки/bfcache/залипший повтор, чип в шапке, починка мёртвого журнала; 19 тестов; в графе `rev def2d3761392` с `healJournals`; PWA-прогон 10.12 шёл на 0.1.0 (связь, не журнал) |
-| PL-17 `@stratum/dsh-laptop-mcp` | 0.1.0 | 🕓 | сенсор Perplexity с ноутбука: MCP-клиент без кода на `http://172.20.0.1:8410/mcp`, `failOnStartupError: false`; установка — после живого прогона туннеля |
+| PL-17 `@stratum/dsh-laptop-mcp` | 0.1.0 | ✅ | сенсор Perplexity с ноутбука на `http://172.20.0.1:8410/mcp`, `failOnStartupError: false`; установлен 14.12, 34 инструмента, живой вызов агентом (`pplx_usage`) |
 
 ## Документы
 
