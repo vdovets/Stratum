@@ -18,6 +18,7 @@ function fakeTg(responses) {
   const tg = async (method, body) => {
     calls.push({ method, body });
     if (method === 'createForumTopic') return { ok: true, result: { message_thread_id: 999 } };
+    if (method === 'reopenForumTopic') return { ok: true, result: true };
     return responses[i++] || SAME;
   };
   return { tg, calls };
@@ -81,4 +82,30 @@ test('429 от Telegram: проверка останавливается, при
   assert.equal(r.rateLimited, true);
   assert.equal(calls.length, 1, 'после 429 остальные темы не трогаем');
   assert.match(r.missing[0].reason, /429/);
+});
+
+test('живая, но закрытая тема: бот просит открыть её (алерты не теряются)', async () => {
+  const state = { alertsThread: 511 };
+  const { tg, calls } = fakeTg([SAME]);
+  const items = serviceTopicItems({ state, aliases: new Map() });
+  const r = await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  assert.equal(r.alive, 1);
+  const reopen = calls.find((c) => c.method === 'reopenForumTopic');
+  assert.ok(reopen, 'должен позвать reopenForumTopic');
+  assert.equal(reopen.body.message_thread_id, 511);
+  assert.deepEqual(r.missing, []);
+});
+
+test('reopen не удался: тема попадает в missing с причиной', async () => {
+  const state = { alertsThread: 511 };
+  const responses = [SAME];
+  const tg = async (method, body) => {
+    if (method === 'editForumTopic') return SAME;
+    if (method === 'reopenForumTopic') return { ok: false, description: 'Bad Request: not enough rights' };
+    return { ok: true, result: {} };
+  };
+  const items = serviceTopicItems({ state, aliases: new Map() });
+  const r = await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  assert.equal(r.missing.length, 1);
+  assert.match(r.missing[0].reason, /not enough rights/);
 });
