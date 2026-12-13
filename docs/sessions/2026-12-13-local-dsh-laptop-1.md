@@ -14,7 +14,7 @@ guards: логик 10, навигатор 10, методист 6
 1) каркас; 2) установщик, проверки, портал; 3) прогон в изолированном `DSH_HOME`; 4) документы и страница портала; 5) проверки и PR — done, кроме PR.
 ## Сделано
 - `infra/dsh-laptop`: `setup.sh`, `cordis.patch.yml`, `patch-merge.mjs`, `check.mjs`, `portal/` (страница, `/health`, start/stop), `AGENTS.laptop.md` (66 строк), README, DETAIL; 25 тестов.
-- `docs/local-dsh-laptop.md`, раздел «Полигон на ноутбуке» в `docs/portal/plugins.md`, область `infra/dsh-laptop/` в `portal-sync.mjs`, DC-87, журнал выкладки, бэклог.
+- `docs/local-dsh-laptop.md`, раздел «Полигон на ноутбуке» в `docs/portal/plugins.md`, область `infra/dsh-laptop/` в `portal-sync.mjs`, DC-88, журнал выкладки, бэклог.
 ## Проверки
 - `setup.sh` в изолированном `DSH_HOME`: 7 `link:`, слой записан, 7 строк полигона в `--dump-config`, повтор идемпотентен.
 - `dsh --profile laptop` на `127.0.0.1:3999` (`--dsh http://127.0.0.1:3999`, не 3080): `/` 401; manifest, `sw.js`, favicon, icon-192 — 200; `plugin-ready 0.7.1` в аудите.
