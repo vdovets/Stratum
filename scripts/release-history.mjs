@@ -215,7 +215,7 @@ ${body}
     ${renderAfter(doc.after)}
     <p class="lead">${label.source}</p>
   </main>
-  <footer><span>${label.foot}</span><span>${new Date().toISOString().slice(0, 10)}</span></footer>
+  <footer><span>${label.foot}</span></footer>
 </div>
 </body>
 </html>

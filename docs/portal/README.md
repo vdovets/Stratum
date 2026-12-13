@@ -42,7 +42,12 @@
 `<meta name=page-hash>` и в подвале; у остальных он считается от отданного HTML.
 Индекс собирается автоматически (правило — `docs/spiral-stratum.md` §13) из
 локальных артефактов `journal/dist` и `infra/spiral-site/html`; если сайт не
-собран, его раздела нет. Это служебный индекс, в `PAGES` он не входит; ссылка —
+собран, его раздела нет. Страницы истории версий сайта Spiral
+(`history.html`, `en/history.html`) генерирует `scripts/release-history.mjs` и они
+лежат в git: без этого сборка портала (в CI и на хосте, где нет node) не видела
+журнал и строка без хеша оставалась навсегда. Дата сборки в подвал намеренно не
+ставится — иначе хеш менялся бы каждый день; расхождение источника и страниц
+ловит шаг `portal` в CI. Это служебный индекс, в `PAGES` он не входит; ссылка —
 в подвале каждой страницы.
 Руками страницы не правят: источники — `index_body.html`, `projects/tgbridge/src/ui.js`,
 `docs/inventory.md`, `infra.svg`, `docs/portal/guide.md`, `docs/tgbridge-test-plan.md`, `docs/server-test-plan.md`, `docs/security-test-plan.md`
