@@ -33,7 +33,7 @@ PR; выкладка 1.28.0 после «да»; миграция на хост�
 приёмка: 5 вопросов, до/после — inbox/acceptance/2026-12-14-spiral-program.md
 долгов заведено: 3 / в очередь: 1
 ## Публикация
-нет
+#668
 ## Дифф
 `scripts/lib/spiral-events.mjs`, `scripts/program*.mjs`, `scripts/session-note.mjs`,
 `docs/program/*`, `docs/portal/program_page.py`, CI, карта/реестр.
