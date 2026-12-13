@@ -9,6 +9,46 @@
 import { statSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
 
+/**
+ * Маркер ошибки «приёмка после кода». Строкой, а не кодом: ошибки приёмки —
+ * человекочитаемые строки, а gh-pr должен отличать одну от остальных.
+ */
+export const LATE_ACCEPTANCE_MARKER = 'приёмка написана после кода'
+
+/**
+ * Снять ошибку «после кода» по осознанному обходу.
+ * @param errors — список ошибок приёмки
+ * @param reason — причина из --allow-late-acceptance (пустая — обхода нет)
+ * @returns { errors, bypassed } — без снятой ошибки и признак, что обход сработал
+ */
+export function dropLateAcceptance(errors, reason) {
+  if (!reason) return { errors, bypassed: false }
+  const kept = errors.filter((item) => !String(item).includes(LATE_ACCEPTANCE_MARKER))
+  return { errors: kept, bypassed: kept.length !== errors.length }
+}
+
+/**
+ * Строка «приёмка:» карточки (первая). Проверки «до/после» судят её, а не весь текст:
+ * иначе честная карточка со словом «после» в другом разделе получает ложный блок,
+ * а «до/после — тестами» — это замер, а не время написания вопросов.
+ */
+export function acceptanceLine(cardText) {
+  const line = /^[-*]?\s*приёмка:\s*(.+)$/im.exec(String(cardText || ''))
+  return line ? line[1] : ''
+}
+
+/**
+ * Приёмка написана после кода? Признак — только явная формулировка в строке:
+ * «после кода»/«после правки». Пара «до/после» и «до — …; после — …» — замер
+ * результата, а не время вопросов (AGENTS.md сам предписывает такую запись).
+ */
+export function lateAcceptance(cardText) {
+  const line = acceptanceLine(cardText)
+  if (!line) return false
+  if (/до\s*\/\s*после/iu.test(line)) return false
+  return /после\s+(кода|правки|изменений)/iu.test(line)
+}
+
 /** Путь к носителю приёмки из строки карточки; null — пути нет. */
 export function acceptancePath(cardText) {
   const line = /^[-*]?\s*приёмка:\s*(.+)$/im.exec(String(cardText || ''))
@@ -32,6 +72,11 @@ export function checkAcceptance({ cardText = '', stat = () => null, firstCommitM
   const errors = []
   const warnings = []
   const path = acceptancePath(cardText)
+  // «после кода» проверяем и без пути к носителю: карточка без носителя тоже
+  // может объявить приёмку постфактум (15 из 136 карточек в декабре без пути).
+  if (lateAcceptance(cardText)) {
+    errors.push(LATE_ACCEPTANCE_MARKER + ' — приёмка не проверяет то, что ею оправдывают (S-2026-12-0060)')
+  }
   if (!path) {
     warnings.push('в строке «приёмка:» нет пути к носителю — вопросы нечем проверить (protocol §3)')
     return { path: null, errors, warnings }
@@ -46,10 +91,7 @@ export function checkAcceptance({ cardText = '', stat = () => null, firstCommitM
   if (path.startsWith('/tmp') || path.includes('/tmp/')) {
     errors.push(`носитель приёмки во временном каталоге (${path}) — /tmp исчезает, перенесите в inbox/acceptance/`)
   }
-  // «после кода» — честная, но нарушающая правило строка: показываем, не блокируем.
-  if (!claimsBefore(cardText) && /после/iu.test(cardText)) {
-    warnings.push('карточка говорит «после кода» — приёмка не проверяет то, что ею оправдывают (S-2026-12-0060)')
-  }
+
   if (claimsBefore(cardText) && firstCommitMs && mtime > firstCommitMs) {
     warnings.push('карточка говорит «написаны до кода», а файл новее первого коммита ветки — проверьте честность строки (S-2026-12-0074)')
   }

@@ -4,7 +4,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { acceptancePath, checkAcceptance, claimsBefore } from './lib/acceptance.mjs'
+import { acceptancePath, checkAcceptance, claimsBefore, dropLateAcceptance } from './lib/acceptance.mjs'
 
 const card = (line) => `---\ntopic: t\nbranch: fix/x-1\nworktree: .worktrees/x\ndate: 2026-12-13\nguards: логик 1, навигатор 1, методист 1\n---\n# x\n${line}\n`
 
@@ -63,4 +63,32 @@ test('checkAcceptance: пути нет — предупреждение, но н
   const result = checkAcceptance({ cardText: card('- приёмка: 2 вопроса, до кода.') })
   assert.deepEqual(result.errors, [])
   assert.match(result.warnings.join(' '), /нет пути к носителю/)
+})
+
+test('приёмка после кода — ошибка, не предупреждение', () => {
+  const card = 'приёмка: 2 вопроса, написаны после кода — inbox/acceptance/x.md'
+  const res = checkAcceptance({ cardText: card, stat: () => 1, root: '/tmp' })
+  assert.ok(res.errors.some((e) => e.includes('после кода')), 'должна быть ошибка')
+  assert.equal(res.warnings.some((w) => w.includes('после кода')), false, 'предупреждения больше нет')
+})
+
+test('dropLateAcceptance снимает только свою ошибку и только с причиной', () => {
+  const errors = ['приёмка написана после кода — ...', 'носитель приёмки не найден: x.md']
+  assert.deepEqual(dropLateAcceptance(errors, '').errors, errors, 'без причины не снимаем')
+  const res = dropLateAcceptance(errors, 'причина из чата')
+  assert.deepEqual(res.errors, ['носитель приёмки не найден: x.md'])
+  assert.equal(res.bypassed, true)
+  assert.equal(dropLateAcceptance(['другая ошибка'], 'причина').bypassed, false)
+})
+
+test('«после» судится по строке приёмки, а не по всему тексту', () => {
+  const honest = card('- приёмка: 3 вопроса, до/после — inbox/acceptance/x.md\n## Открыто\nпосле мержа — уборка.')
+  const res = checkAcceptance({ cardText: honest, stat: () => 1, root: '/tmp' })
+  assert.equal(res.errors.some((e) => e.includes('после кода')), false, 'честная «до/после» не блокируется')
+
+  const late = card('- приёмка: 3 вопроса, написаны после кода — inbox/acceptance/x.md')
+  assert.ok(checkAcceptance({ cardText: late, stat: () => 1, root: '/tmp' }).errors.some((e) => e.includes('после кода')))
+
+  const noPath = card('- приёмка: 3 вопроса, написаны после кода.')
+  assert.ok(checkAcceptance({ cardText: noPath, stat: () => 1, root: '/tmp' }).errors.some((e) => e.includes('после кода')), 'и без пути к носителю')
 })
