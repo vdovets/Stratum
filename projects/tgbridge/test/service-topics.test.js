@@ -71,3 +71,14 @@ test('недоступная тема (не удалена, но и не отв�
   assert.equal(r.missing.length, 1);
   assert.equal(calls.filter((c) => c.method === 'createForumTopic').length, 0);
 });
+
+test('429 от Telegram: проверка останавливается, причина видна', async () => {
+  const state = { alertsThread: 511, backupTopic: '-100:224' };
+  const items = serviceTopicItems({ state, aliases: new Map() });
+  const calls = [];
+  const tg = async (method, body) => { calls.push(method); return { ok: false, error_code: 429, description: 'Too Many Requests: retry after 30' }; };
+  const r = await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  assert.equal(r.rateLimited, true);
+  assert.equal(calls.length, 1, 'после 429 остальные темы не трогаем');
+  assert.match(r.missing[0].reason, /429/);
+});

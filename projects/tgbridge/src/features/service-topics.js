@@ -39,10 +39,16 @@ function serviceTopicItems({ state, aliases }) {
  * @returns {Promise<{checked:number, alive:number, restored:Array<object>, missing:Array<object>}>}
  */
 async function checkServiceTopics({ chatId, items, tg, state, save, now = () => Date.now() }) {
-  const out = { checked: 0, alive: 0, restored: [], missing: [] };
+  const out = { checked: 0, alive: 0, restored: [], missing: [], rateLimited: false };
   for (const item of items) {
     out.checked += 1;
     const probe = await tg('editForumTopic', { chat_id: chatId, message_thread_id: item.threadId, name: item.name });
+    // 429 — Telegram просит подождать: не долбим остальные темы, говорим причиной.
+    if (probe && Number(probe.error_code) === 429) {
+      out.missing.push({ ...item, reason: '429 Too Many Requests' });
+      out.rateLimited = true;
+      break;
+    }
     const alive = Boolean(probe && probe.ok) || SAME.test(String((probe && probe.description) || ''));
     if (alive) {
       out.alive += 1;
