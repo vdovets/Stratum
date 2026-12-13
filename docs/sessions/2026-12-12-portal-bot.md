@@ -2,7 +2,7 @@
 topic: Портал: страница бота как книга и правило синхронизации
 branch: feat/portal-bot-1 → fix/portal-rule-1 → fix/session-debts-2 → fix/portal-tasks-snapshot → #617/#618/#619
 worktree: .worktrees/portal-bot-1
-pr: '#536, #561, #566, #569, #612, #617, #618, #619 (влито)'
+pr: '#536, #561, #566, #569, #612, #617–#619, #623, #629, #631, #632, #639, #646, #648 (влито)'
 status: влито
 date: 2026-12-12
 guards: логик 9, навигатор 6, методист 5
