@@ -109,6 +109,18 @@ function auth(extra = {}) {
 
 test.beforeEach(() => clean());
 
+test('тело больше лимита — 400 bad-json, общий разбор не копит байты', async () => {
+  const api = makeApi();
+  bind(11);
+  const big = 'x'.repeat(70 * 1024); // лимит 64 КБ
+  const res = await call(api, {
+    method: 'POST', url: '/tags', headers: auth({ origin: 'https://agents.offlinenet.io' }), body: big,
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.json().error, 'bad-json');
+  assert.match(res.json().message, /больше 65536/);
+});
+
 test('tokenOk и originsAllowed: строгий Bearer и только свои Origin', () => {
   assert.equal(tagsApiModule.tokenOk('Bearer abc', 'abc'), true);
   assert.equal(tagsApiModule.tokenOk('bearer abc', 'abc'), true);

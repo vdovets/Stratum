@@ -13,6 +13,8 @@
 'use strict';
 const crypto = require('crypto');
 const { version } = require('../../package.json');
+// Общий разбор JSON-тела (лимит — параметром): своя копия была последней в мосте.
+const { readJson } = require('../lib/http-json');
 
 const RATE_LIMIT = 30;
 const RATE_WINDOW_MS = 60 * 1000;
@@ -24,27 +26,6 @@ const MAX_PAGE = 200;
 const EXPORT_TOPICS = 400;
 const EXPORT_MESSAGES = 200;
 const EXPORT_EVENTS = 50;
-
-function readJson(req, limit = BODY_LIMIT) {
-  return new Promise((resolve, reject) => {
-    let body = '';
-    let tooBig = false;
-    req.on('data', (chunk) => {
-      if (tooBig) return;
-      body += chunk;
-      if (body.length > limit) {
-        tooBig = true;
-        body = '';
-        if (typeof req.destroy === 'function') req.destroy();
-      }
-    });
-    req.on('end', () => {
-      if (tooBig) return reject(new Error('тело запроса больше ' + limit + ' байт'));
-      try { resolve(body ? JSON.parse(body) : {}); } catch (error) { reject(error); }
-    });
-    req.on('error', reject);
-  });
-}
 
 /** Сравнение токена постоянным временем; длина токена секретом не является. */
 function tokenOk(header, token) {
@@ -413,7 +394,7 @@ function createTagsApi(options = {}) {
    */
   async function writeBody(req) {
     let payload;
-    try { payload = await readJson(req); } catch (error) {
+    try { payload = await readJson(req, BODY_LIMIT); } catch (error) {
       return { status: 400, body: { ok: false, error: 'bad-json', message: error.message } };
     }
     const action = String((payload && payload.action) || '').toLowerCase();
