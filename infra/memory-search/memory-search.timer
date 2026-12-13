@@ -1,0 +1,13 @@
+[Unit]
+Description=Ежедневная догонка индекса памяти (memory-search)
+
+[Timer]
+# 04:20 — после ночных бэкапов (03:30) и до рабочих часов.
+OnCalendar=*-*-* 04:20:00
+RandomizedDelaySec=15m
+# Пропуск из-за выключенной машины — догнать при старте, а не потерять.
+Persistent=true
+Unit=memory-search.service
+
+[Install]
+WantedBy=timers.target

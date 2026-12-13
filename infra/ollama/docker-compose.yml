@@ -1,0 +1,39 @@
+# Ollama на stratum: эмбеддинги для memory-search (bge-m3), без GPU.
+#
+# Почему лимиты: 13.12 сборка индекса заняла все 6 vCPU (load 8.0, PSI cpu 19 %),
+# а агенту и Telegram-боту в том же контейнере dsh ядра тоже нужны. Отсюда:
+#   cpus: 4            — 0,5 машины остаётся живым сервисам;
+#   memswap_limit == mem_limit — своп контейнеру запрещён: если модель не влезает
+#                                 в 3 ГБ, пусть падает честно, а не молотит диск;
+#   OLLAMA_NUM_PARALLEL=1 — параллельные запросы делят одни ядра и множат KV-кэш.
+#
+# Порт слушает адрес моста (172.20.0.1), а не 0.0.0.0: снаружи машины Ollama
+# недоступна, из контейнеров docker — доступна.
+#
+# Применение: node scripts/portainer-stack.mjs deploy ollama infra/ollama/docker-compose.yml
+# Пересоздание контейнера обрывает текущий запрос — применять, когда сборки не идёт.
+# Без пересоздания лимиты ядер ставит infra/ollama/apply-limits.sh (docker update).
+services:
+  ollama:
+    image: ollama/ollama:latest
+    # Имя контейнера фиксировано: по нему смотрят Dozzle, apply-limits.sh и документация.
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "172.20.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: 10m
+    cpus: 4
+    mem_limit: 3g
+    memswap_limit: 3g
+
+volumes:
+  ollama-models:
+    # Имя задано явно: без него Portainer префиксует его именем проекта, и
+    # переименование стека молча дало бы новый пустой том вместо моделей.
+    name: ollama_ollama-models

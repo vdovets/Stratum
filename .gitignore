@@ -99,3 +99,6 @@ journal/test-findings-stage.json
 # Страницы истории — генерируются scripts/release-history.mjs при сборке сайта.
 infra/spiral-site/html/history.html
 infra/spiral-site/html/en/history.html
+
+# кэш памяти (memory-search): индекс 16 МБ, в git не идёт
+.cache/

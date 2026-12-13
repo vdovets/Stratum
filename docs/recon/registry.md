@@ -26,6 +26,7 @@
 | ST-18 | `plane` | стенд задач: Plane CE (web/api/MCP) | ✅ стек 17, HTTPS 2026-12-08 |
 | ST-19 | `plane-hook` | приёмник вебхуков Plane → тема Telegram | ✅ стек 18, 2026-12-09 |
 | ST-20 | `spiral-site` | публичная витрина Spiral Stratum | ✅ стек 19, HTTPS 200, 2026-12-09 |
+| ST-21 | `ollama` | локальные эмбеддинги `bge-m3` для `memory-search` (порт 172.20.0.1:11434) | ✅ стек 21, модель `bge-m3` загружена; 13.12 лимиты `cpus: 4` + запрет свопа, `infra/ollama/README.md` |
 
 ## Домены и маршруты
 
@@ -102,6 +103,7 @@
 | TM-06 | `plane-engine.timer` | каждые 5 минут, `docker exec dsh node scripts/plane-engine.mjs --apply --alert-on-error`, лог `/var/log/plane-engine.log`, ошибка → тема 7450 | 🕓 13.12: файлы `infra/plane/engine/`, установка ждёт «да» (SES-5) |
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ 13.12: частями по 250 МБ + манифест, 7 комплектов, проверка `--verify` |
 | TM-07 | `backup-freshness.timer` | каждый час: `max()` времени снимков restic, старше 36 ч → down в Kuma «Свежесть бэкапа» | ✅ 13.12: скрипт из репозитория в `/usr/local/bin`, 10 тестов, ручной прогон up |
+| TM-08 | `memory-search.timer` | ежедневно 04:20 + разброс 15 мин, `docker exec dsh node scripts/memory-search.mjs --build`, лог `/var/log/memory-search-refresh.log` | 🕓 13.12: файлы `infra/memory-search/`; установка — после мержа #552 (unit ведёт на `refresh.sh` из `main`) |
 
 ## Данные и тома
 
