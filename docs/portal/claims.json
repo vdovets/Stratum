@@ -1,13 +1,19 @@
 {
-  "generatedAt": "2026-12-13T14:58:53.447Z",
+  "generatedAt": "2026-12-13T15:08:28.215Z",
   "base": "origin/main",
-  "branch": "feat/approval-bridge-1",
+  "branch": "feat/topic-health-1",
   "versions": [
     {
       "project": "tgbridge",
       "base": "1.27.0",
       "next": "1.28.0",
-      "near": []
+      "near": [
+        {
+          "version": "1.27.1",
+          "owner": "ветка `feat/visibility-beacon`",
+          "ref": "feat/visibility-beacon"
+        }
+      ]
     }
   ],
   "testIds": {

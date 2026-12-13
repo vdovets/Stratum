@@ -145,4 +145,20 @@ if (process.env.BRIDGE_NO_START === '1') {
 } else {
   startAlertServer();
   poll();
+  // Служебные темы проверяем при старте и раз в сутки: удалённая тема алертов
+  // иначе пропадает молча — бот пишет в никуда, а /health остаётся зелёным.
+  const { checkServiceTopics, serviceTopicItems } = require('./features/service-topics');
+  const { tg } = require('./lib/telegram');
+  const checkTopics = () => checkServiceTopics({
+    chatId: require('./config').GROUP_ID,
+    items: serviceTopicItems({ state, aliases: require('./config').TOPIC_ALIASES }),
+    tg,
+    state,
+    save,
+  }).then((r) => {
+    if (r.restored.length) console.log('service-topics: восстановлены', r.restored.map((x) => x.key + '→' + x.threadId).join(', '));
+    if (r.missing.length) console.error('service-topics: проблемы', JSON.stringify(r.missing));
+  }).catch((e) => console.error('service-topics:', e.message));
+  setTimeout(checkTopics, 60 * 1000);
+  setInterval(checkTopics, 24 * 60 * 60 * 1000).unref();
 }
