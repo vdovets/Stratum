@@ -31,7 +31,7 @@ const SNAPSHOT = join(ROOT, 'docs', 'portal', 'releases.json')
  * владельца — «что выложено вообще» (находка стража Навигатор 13.12).
  */
 export const SITES = [
-  { project: 'portal', tagPrefix: 'portal-v', versionFile: 'docs/portal/build.py', versionPattern: /^VERSION = '([^']+)'/m },
+  { project: 'portal', tagPrefix: 'portal-v' },
 ]
 
 /** Проекты с версией в package.json: имя папки = префикс тега. */
@@ -103,9 +103,11 @@ export function buildReleases({ repo = ROOT, git = null } = {}) {
     }
   }
   for (const site of SITES) {
-    const version = siteVersion(repo, site)
-    if (!version) continue
+    // Версия сайта — в самом теге (`portal-v1.25.0`), а не в файле сборки: файл
+    // описывает «сейчас», а история должна показать каждый выложенный тег. Ошибка
+    // 13.12: все теги портала получали текущую версию и выглядели дублями.
     for (const tag of run(['tag', '-l', `${site.tagPrefix}*`]).split('\n').map((t) => t.trim()).filter(Boolean)) {
+      const version = tag.slice(site.tagPrefix.length)
       const date = run(['log', '-1', '--format=%cI', tag]).trim().slice(0, 10)
       const commit = run(['rev-parse', '--short=7', tag]).trim()
       // У сайтов нет CHANGELOG: составом служит заголовок коммита, на который лёг тег.

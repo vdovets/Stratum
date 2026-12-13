@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { buildReleases, projectDirs, siteVersion, summaryOf, tagEntries } from './releases.mjs'
+import { buildReleases, projectDirs, summaryOf, tagEntries } from './releases.mjs'
 
 function git(cwd, ...args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
@@ -75,14 +75,14 @@ test('сайт без package.json: версия из build.py, состав —
   git(dir, 'commit', '-qm', 'feat(portal): ship the releases page')
   git(dir, 'tag', 'portal-v1.24.0')
 
-  assert.equal(siteVersion(dir, { project: 'portal', versionFile: 'docs/portal/build.py', versionPattern: /^VERSION = '([^']+)'/m }), '1.24.0')
+  git(dir, 'commit', '-q', '--allow-empty', '-m', 'second portal release')
+  git(dir, 'tag', 'portal-v1.25.0')
   const snapshot = buildReleases({ repo: dir })
-  assert.equal(snapshot.releases.length, 1)
-  const [row] = snapshot.releases
-  assert.equal(row.project, 'portal')
-  assert.equal(row.version, '1.24.0')
-  assert.equal(row.tag, 'portal-v1.24.0')
-  assert.match(row.summary, /releases page/)
+  assert.equal(snapshot.releases.length, 2, 'каждый тег — своя строка, версия из тега')
+  const versions = snapshot.releases.map((r) => r.version).sort()
+  assert.deepEqual(versions, ['1.24.0', '1.25.0'])
+  assert.equal(snapshot.releases[0].project, 'portal')
+  assert.match(snapshot.releases.map((r) => r.summary).join(' '), /releases page|second portal release/)
 })
 
 test('репозиторий без тегов — пустой список, а не ошибка', () => {
