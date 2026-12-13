@@ -238,8 +238,10 @@
 пара; без тега нельзя ответить «что и когда выложено» и откат держится на бэкапе.
 
 - **Ставит деплой, а не память.** `scripts/deploy-tgbridge.sh` после зелёного
-  `/health` зовёт `node scripts/release-tag.mjs --project tgbridge --apply --push`.
-  Тег лёгкий, как 19 прежних `tgbridge-v*`; пре-релиз — `-rc.N` внутри версии.
+  `/health` зовёт `node scripts/release-tag.mjs --project tgbridge --apply --push`,
+  а после выкладки портала — то же для `--project portal` (версия из
+  `docs/portal/build.py`, тег `portal-v*` на коммите сборки). Тег лёгкий, как
+  19 прежних `tgbridge-v*`; пре-релиз — `-rc.N` внутри версии.
 - **Только с main.** Если `HEAD` не в `origin/main`, деплой тег не ставит
   (иначе тег на невлитом коде) и говорит это вслух.
 - **Разрыв виден без вопроса.** `node scripts/release-tag.mjs --project tgbridge

@@ -69,3 +69,15 @@ test('версия выше последнего тега — это и есть
 test('без --project — код 2 и подсказка, а не молчание', () => {
   assert.equal(main([]), 2)
 })
+
+test('портал берёт версию из build.py, а не из package.json', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const { tmpdir } = await import('node:os')
+  const repo = mkdtempSync(join(tmpdir(), 'rel-portal-'))
+  mkdirSync(join(repo, 'docs', 'portal'), { recursive: true })
+  writeFileSync(join(repo, 'docs', 'portal', 'build.py'), "VERSION = '1.24.0'\n")
+  const { projectVersion, tagName } = await import('./release-tag.mjs')
+  assert.equal(projectVersion(repo, 'portal'), '1.24.0')
+  assert.equal(tagName('portal', '1.24.0'), 'portal-v1.24.0')
+})

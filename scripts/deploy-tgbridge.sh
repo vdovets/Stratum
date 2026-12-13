@@ -156,6 +156,13 @@ if [ "$NO_PORTAL" = 0 ]; then
       rm -rf '$HBUILD' '$HOUT'"; then
     echo "   портал обновлён"
     PORTAL_FILES="$(ssh_run "sudo find /opt/stacks/portal/html -type f | wc -l" | tr -d ' ')"
+    # Тег портала — по версии из build.py на том коммите, с которого собрали.
+    if node "$ROOT/scripts/release-tag.mjs" --project portal --commit "$PCOMMIT" --check >/dev/null 2>&1; then
+      :
+    else
+      node "$ROOT/scripts/release-tag.mjs" --project portal --commit "$PCOMMIT" --apply --push \
+        || echo "   ВНИМАНИЕ: тег портала не поставлен — scripts/release-tag.mjs --project portal --apply --push" >&2
+    fi
   else
     echo "   ВНИМАНИЕ: портал не обновлён (бот задеплоен), повторите: scripts/deploy-tgbridge.sh --no-restart" >&2
     PORTAL_FILES=0
