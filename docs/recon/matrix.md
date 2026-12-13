@@ -208,6 +208,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PR-56 `/commands.html` | ✅ | ✅ | 2026-12-12: страница команд в PAGES, номер и сверка — `node scripts/portal-map-check.mjs` |
 | PR-57 `/deploy.html` | ✅ | ✅ | 2026-12-13: страница в PAGES, данные — журнал `/opt/stacks/journal/deploys.jsonl`; проверка — сборка портала в CI |
 | PR-58 `/memory.html` | ➖ | ➖ | ➖ | ✅ | ✅ | 13.12: страница памяти — слои, таймер, качество; сборка портала проверена |
+| PR-60 `/coordination.html` | ✅ | ✅ | 2026-12-13: страница «сессии без помех» в PAGES, схема coordination.svg; проверка — `portal-map-check` и сборка портала в CI |
 | PR-59 `/releases.html` | ✅ | ✅ | 2026-12-13: страница в PAGES, снимок из git-тегов и CHANGELOG; проверка — шаг CI «Релизы — снимок совпадает с тегами» и сборка портала |
 
 ## Плагины DSH (ST-04)
