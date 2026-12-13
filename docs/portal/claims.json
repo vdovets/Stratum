@@ -1,19 +1,13 @@
 {
-  "generatedAt": "2026-12-13T15:08:28.215Z",
+  "generatedAt": "2026-12-13T15:13:05.210Z",
   "base": "origin/main",
   "branch": "feat/topic-health-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.27.0",
-      "next": "1.28.0",
-      "near": [
-        {
-          "version": "1.27.1",
-          "owner": "ветка `feat/visibility-beacon`",
-          "ref": "feat/visibility-beacon"
-        }
-      ]
+      "base": "1.28.0",
+      "next": "1.29.0",
+      "near": []
     }
   ],
   "testIds": {
