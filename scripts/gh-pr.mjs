@@ -39,6 +39,7 @@ import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
 import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
 import { checkPortal } from './portal-sync.mjs'
+import { liveClaims, overlap as claimOverlap } from './session-claim.mjs'
 import { checkCard } from './check-session-card.mjs'
 import { checkAcceptance } from './lib/acceptance.mjs'
 
@@ -93,6 +94,23 @@ if (has('--help') || has('-h')) {
 }
 
 const gitRaw = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+
+/**
+ * Предупреждение о чужих заявках: если дифф ветки задевает путь, который держит
+ * соседняя живая сессия (scripts/session-claim.mjs), говорим об этом до PR.
+ * Это сигнал договориться, а не запрет: PR не блокируется.
+ */
+function warnClaims() {
+  try {
+    const changed = execFileSync('git', ['diff', '--name-only', 'origin/main...HEAD'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean)
+    if (!changed.length) return
+    for (const hit of claimOverlap(changed, liveClaims())) {
+      console.log('   соседняя сессия: ' + hit.claim.topic + ' (' + hit.claim.id + ') держит ' +
+        hit.paths.join(', ') + ' — договоритесь, если правите то же')
+    }
+  } catch { /* карты нет — не повод останавливать PR */ }
+}
 const git = (...a) => gitRaw(...a).trim()
 
 let root, common
@@ -513,6 +531,9 @@ async function createFlow() {
   if (!ownerRepo) fail('не разобрал origin: ' + remote)
   if (!(await guardClosedPr())) process.exit(1)
   if (!(await guardSessionGuards())) process.exit(1)
+  // Заявки соседей — сигнал, а не запрет: сессия видит, что трогает чужое,
+  // и решает договориться или сузить дифф (docs/session-coordination.md).
+  warnClaims()
   if (!guardPortal()) process.exit(1)
   if (!token) {
     console.log('токена нет: ' + tokenFile)

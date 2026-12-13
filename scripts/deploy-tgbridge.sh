@@ -137,6 +137,12 @@ if [ "$NO_PORTAL" = 0 ]; then
   PCOMMIT="${PINFO[1]}"
   PSHORT="$(git -C "$ROOT" rev-parse --short "$PCOMMIT")"
   PORTAL_VERSION="$(sed -n "s/^VERSION = '\([^']*\)'.*/\1/p" "$PBUILD/docs/portal/build.py" | head -1)"
+  # Версия портала — та же пара с выкладкой: если тег этой версии уже есть,
+  # второй раз под тем же номером выкладывать нельзя (иначе непонятно, что живое).
+  if git -C "$ROOT" rev-parse -q --verify "refs/tags/portal-v$PORTAL_VERSION" >/dev/null 2>&1; then
+    echo "ОШИБКА: portal-v$PORTAL_VERSION уже выложен — поднимите VERSION в docs/portal/build.py" >&2
+    exit 1
+  fi
   PORTAL_BACKUP="/opt/stacks/portal/html.bak-$STAMP"
   HBUILD="/tmp/build-$STAMP"
   HOUT="/tmp/portal-out-$STAMP"
@@ -148,6 +154,11 @@ if [ "$NO_PORTAL" = 0 ]; then
            echo '   снимок задач: host-status.json из .cache'; \
          else \
            echo '   снимок задач: .cache/host-status.json нет — страница задач будет без статусов'; \
+         fi && \
+         if [ -d /srv/stratum/volume/.cache/session-claims ]; then \
+           sudo cp -a /srv/stratum/volume/.cache/session-claims '$HBUILD/.cache/session-claims' && \
+           sudo chown -R agent:agent '$HBUILD/.cache/session-claims' && \
+           echo '   карта сессий: заявки из .cache'; \
          fi"
   if ssh_run "cd '$HBUILD' && PORTAL_COMMIT='$PSHORT' PORTAL_OUT='$HOUT' python3 docs/portal/build.py && \
       chmod -R a+rX '$HOUT' && \
@@ -175,8 +186,14 @@ fi
 
 # Запись в журнал деплоя: версия, коммит, бэкап, время и /health известны скрипту,
 # переносить их руками больше не нужно. DEPLOY_LOG — для проверки самого скрипта.
-LOG="${DEPLOY_LOG:-$ROOT/docs/tgbridge-deploy-log.md}"
-if [ "$PORTAL_ONLY" = 0 ] && [ -f "$LOG" ]; then
+# С 13.12 запись идёт в .cache: файл в дереве оставлял /workspace грязным
+# после каждой выкладки (тот же класс, что host-status.json).
+LOG="${DEPLOY_LOG:-$ROOT/.cache/tgbridge-deploy-log.md}"
+mkdir -p "$(dirname "$LOG")"
+if [ "$PORTAL_ONLY" = 0 ]; then
+  [ -f "$LOG" ] || printf "# Журнал выкладок моста (в git не хранится; историю переносим PR-ом)
+
+" > "$LOG"
   ENTRY_VERSION="$(node -e "process.stdout.write(require('$SRC/package.json').version)" 2>/dev/null || echo '?')"
   ENTRY_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')"
   ENTRY_BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"

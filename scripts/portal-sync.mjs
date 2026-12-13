@@ -10,6 +10,7 @@
  *             `portal-bypass:`), потому что флаг в workflow не передаётся.
  */
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 /**
@@ -23,6 +24,9 @@ export const AREAS = [
     paths: ['projects/tgbridge/src/'],
     // Строже с 12.12: схема одна страницу не заменяет — нужен текст «что умеет».
     pages: ['docs/portal/bot-features.md'],
+    // С 13.12 гейт смотрит не только на строки, но и на смысл: у страницы
+    // должны быть названные разделы. Пустые строки зелёного не дают.
+    sections: ['## Что умеет', '## Как это работает'],
     minLines: 5,
     hint: 'страница «Бот» — docs/portal/bot-features.md (что умеет), минимум 5 строк; схема bot-flow.svg дополняет, но одна не считается',
   },
@@ -122,7 +126,7 @@ export function readBypass({ body = '', bypass = '' } = {}) {
  * @returns {{ok: boolean, areas: Array<{name:string, pages:string[], hint:string}>,
  *           reason: string, bypassed?: string}}
  */
-export function checkPortal({ files = [], stats = null, body = '', bypass = '' } = {}) {
+export function checkPortal({ files = [], stats = null, contents = null, body = '', bypass = '' } = {}) {
   if (!Array.isArray(files)) {
     return { ok: false, areas: [], reason: 'не удалось получить список изменённых файлов (проверьте --base)' }
   }
@@ -136,16 +140,40 @@ export function checkPortal({ files = [], stats = null, body = '', bypass = '' }
   const covered = (area) => {
     const pages = files.filter((file) => area.pages.some((p) => file.startsWith(p)))
     if (!pages.length) return false
+    // Смысл: у страницы должны быть названные разделы (строки сами по себе
+    // зелёного не дают — можно набить пустыми).
+    if (area.sections && area.sections.length && contents) {
+      const text = pages.map((file) => contents[file] || '').join('\n')
+      const missingSections = area.sections.filter((section) => !text.includes(section))
+      if (missingSections.length) return false
+    }
     if (!stats) return true
     const added = pages.reduce((n, file) => n + (Number(stats[file] && stats[file].added) || 0), 0)
     return added >= (area.minLines || 0)
   }
   const missing = product.filter((area) => !covered(area))
+  const shallow = missing.filter((area) => {
+    const pages = files.filter((file) => area.pages.some((p) => file.startsWith(p)))
+    if (!pages.length) return false
+    if (area.sections && area.sections.length && contents) {
+      const text = pages.map((file) => contents[file] || '').join('\n')
+      if (area.sections.some((section) => !text.includes(section))) return true
+    }
+    return false
+  })
   if (missing.length === 0) {
     return { ok: true, areas: product, reason: 'страницы обновлены: ' + product.map((a) => a.name).join(', ') }
   }
   const reason = readBypass({ body, bypass })
   if (reason) return { ok: true, areas: missing, reason: 'обход: ' + reason, bypassed: reason }
+  if (shallow.length) {
+    return {
+      ok: false,
+      areas: shallow,
+      reason: 'страница есть, но без нужных разделов: ' +
+        shallow.map((area) => area.name + ' — ' + area.sections.join(', ')).join('; '),
+    }
+  }
   return {
     ok: false,
     areas: missing,
@@ -179,9 +207,21 @@ function main(argv = process.argv.slice(2)) {
   const bypass = flag(flagName) || (argv.includes(flagName) ? opt(flagName, '') : '')
   let changed = null
   let stats = null
+  let contents = null
   try {
     changed = changedFiles({ base: opt('--base', 'origin/main'), files })
     stats = files ? null : changedLineStats({ base: opt('--base', 'origin/main') })
+    // Смысл проверяем по тексту страниц: собираем содержимое тех, что в диффе.
+    contents = {}
+    if (changed) {
+      for (const area of AREAS) {
+        for (const page of area.pages) {
+          if (!page.endsWith('.md') && !page.endsWith('.svg')) continue
+          if (!changed.some((file) => file.startsWith(page))) continue
+          try { contents[page] = readFileSync(page, 'utf8') } catch { /* файла нет — sections не пройдут */ }
+        }
+      }
+    }
   } catch (e) {
     // Fail-closed: без диффа проверять нечего, а «чисто» было бы враньём.
     console.error('портал: не смог получить дифф (' + (e.message.split('\n')[0]) + ') — проверьте --base')
@@ -190,6 +230,7 @@ function main(argv = process.argv.slice(2)) {
   const result = checkPortal({
     files: changed,
     stats,
+    contents,
     body: process.env.PR_BODY || opt('--body'),
     bypass,
   })
