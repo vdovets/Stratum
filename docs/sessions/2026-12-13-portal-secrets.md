@@ -27,5 +27,5 @@ guards: логик 7, навигатор 8, методист 6
 ## Публикация
 нет
 ## Дифф
-- `docs/portal/secrets.md`, `docs/portal/secrets_page.py`, `docs/portal/build.py`, эта карточка.
+- `docs/portal/secrets.md`, `docs/portal/secrets_page.py`, `docs/portal/build.py`, `docs/control-and-safety.md` §27 (находка про авто-разрешение), `docs/backlog.md`, эта карточка.
 Простыми словами: правила секретов теперь одной картинкой на портале, а не одиннадцатью инцидентами.
