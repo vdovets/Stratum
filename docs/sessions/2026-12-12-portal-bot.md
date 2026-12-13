@@ -1,9 +1,9 @@
 ---
 topic: Портал: страница бота как книга и правило синхронизации
-branch: feat/portal-bot-1 → fix/portal-rule-1 → docs/session-debts-portal
+branch: feat/portal-bot-1 → fix/portal-rule-1 → fix/session-debts-2
 worktree: .worktrees/portal-bot-1
 pr: '#536, #561 (влито); портал 1.24.0 выложен'
-status: влито, выложено 1.24.0
+status: влито, 1.24.0 выложено; долги закрываются в fix/session-debts-2
 date: 2026-12-12
 guards: логик 9, навигатор 6, методист 5
 ---

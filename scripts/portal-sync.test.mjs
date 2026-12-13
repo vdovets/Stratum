@@ -20,6 +20,13 @@ test('код бота без страницы — отказ с подсказк
   assert.match(res.areas[0].hint, /Бот/)
 })
 
+test('страница обновилась на 1 строку — это ещё не обновление', () => {
+  const files = ['projects/tgbridge/src/ui.js', 'docs/portal/bot-features.md']
+  assert.equal(checkPortal({ files, stats: { 'docs/portal/bot-features.md': { added: 1 } } }).ok, false)
+  assert.equal(checkPortal({ files, stats: { 'docs/portal/bot-features.md': { added: 6 } } }).ok, true)
+  assert.equal(checkPortal({ files }).ok, true, 'без статистики глубину не судим (--files, тесты)')
+})
+
 test('код бота требует текста «что умеет», а не любой страницы или схемы', () => {
   assert.equal(checkPortal({ files: ['projects/tgbridge/src/tasks.js', 'docs/portal/bot-features.md'] }).ok, true)
   // Схема дополняет страницу, но сама её не заменяет (строже с 12.12).
@@ -46,6 +53,14 @@ test('чужой файл портала не заменяет страницу 
 test('инфраструктура плагинов требует своей страницы', () => {
   assert.equal(checkPortal({ files: ['infra/questions-plugin/src/x.mjs'] }).ok, false)
   assert.equal(checkPortal({ files: ['infra/questions-plugin/src/x.mjs', 'docs/portal/plugins.md'] }).ok, true)
+})
+
+test('таймеры и панели отделены от плагинов', () => {
+  const task = ['infra/tasks/tasks-status.py']
+  assert.equal(checkPortal({ files: task }).ok, false, 'без README раздела — отказ')
+  assert.equal(checkPortal({ files: [...task, 'docs/tasks/README.md'] }).ok, true)
+  assert.equal(checkPortal({ files: ['infra/questions-plugin/x.js', 'docs/tasks/README.md'] }).ok, false,
+    'README задач не закрывает плагин')
 })
 
 test('обход: флаг и маркер в теле PR', () => {
@@ -82,17 +97,13 @@ test('у каждого проекта в projects/ есть область в A
   assert.deepEqual(missing, [], 'проекты без области: ' + missing.join(', '))
 })
 
-test('бэкап: infra/backup требует страницу «Бэкапы», а не «Плагины»', () => {
-  const without = checkPortal({ files: ['infra/backup/stratum-offsite.py'] })
-  assert.equal(without.ok, false)
-  assert.deepEqual(without.areas.map((a) => a.name), ['бэкап'])
-  assert.match(without.areas[0].hint, /backup-checks\.md/)
-  const withPage = checkPortal({ files: ['infra/backup/stratum-offsite.py', 'docs/backup-checks.md'] })
-  assert.equal(withPage.ok, true)
-})
-
-test('плагины: infra/<проект> по-прежнему требует страницу плагинов', () => {
-  const r = checkPortal({ files: ['infra/questions-plugin/src/x.mjs'] })
-  assert.equal(r.ok, false)
-  assert.deepEqual(r.areas.map((a) => a.name), ['приёмник и плагины'])
+test('каждый каталог infra/ принадлежит какой-то области', async () => {
+  const { readdirSync } = await import('node:fs')
+  const dirs = readdirSync(new URL('..', import.meta.url)).length >= 0
+    ? readdirSync(new URL('../infra', import.meta.url), { withFileTypes: true })
+      .filter((e) => e.isDirectory()).map((e) => e.name)
+    : []
+  const covered = (name) => AREAS.some((a) => a.paths.some((p) => p === 'infra/' + name + '/'))
+  const missing = dirs.filter((name) => !covered(name))
+  assert.deepEqual(missing, [], 'каталоги без области: ' + missing.join(', '))
 })

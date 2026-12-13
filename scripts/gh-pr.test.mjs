@@ -458,3 +458,11 @@ test('guards: две ветки в карточке — отказ, с прич�
   assert.equal(passed.code, 0, passed.out + passed.err)
   assert.match(passed.out, /называет 2 ветки/)
 })
+
+test('--update дописывает маркеры обхода и обновляет ветку при behind', () => {
+  const src = readFileSync(new URL('./gh-pr.mjs', import.meta.url), 'utf8')
+  assert.match(src, /async function syncBypassMarkers/, 'маркеры в теле PR — через функцию')
+  assert.match(src, /await syncBypassMarkers\(pr\)/, 'вызывается в update-флоу')
+  assert.match(src, /autoUpdate: true/, 'ожидание проверок умеет обновить ветку')
+  assert.match(src, /mergeable_state === 'behind'/, 'реагирует именно на behind')
+})

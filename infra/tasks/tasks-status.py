@@ -15,7 +15,9 @@ import sys
 from datetime import datetime, timezone
 
 REGISTRY = os.environ.get('TASKS_REGISTRY', '/srv/stratum/volume/docs/tasks/registry.json')
-OUT = os.environ.get('TASKS_HOST_STATUS', '/srv/stratum/volume/docs/tasks/host-status.json')
+# С 13.12 путь — .cache: файл пишет хост-таймер, а git его не видит, и /workspace
+# больше не грязный из-за снимка (долг P2 12.12).
+OUT = os.environ.get('TASKS_HOST_STATUS', '/srv/stratum/volume/.cache/host-status.json')
 
 
 def run(args):

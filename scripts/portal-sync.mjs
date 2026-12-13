@@ -23,7 +23,8 @@ export const AREAS = [
     paths: ['projects/tgbridge/src/'],
     // Строже с 12.12: схема одна страницу не заменяет — нужен текст «что умеет».
     pages: ['docs/portal/bot-features.md'],
-    hint: 'страница «Бот» — docs/portal/bot-features.md (что умеет); схема bot-flow.svg дополняет, но одна не считается',
+    minLines: 5,
+    hint: 'страница «Бот» — docs/portal/bot-features.md (что умеет), минимум 5 строк; схема bot-flow.svg дополняет, но одна не считается',
   },
   {
     name: 'бэкап',
@@ -32,21 +33,48 @@ export const AREAS = [
     hint: 'страница «Бэкапы» — docs/backup-checks.md (что уходит, куда, сколько комплектов, как проверить)',
   },
   {
-    name: 'приёмник и плагины',
-    paths: ['infra/'],
+    // Плагины DSH, приёмник, MCP — всё, что ставится как отдельный процесс или
+    // расширение. Каталоги перечислены явно: новый каталог обязан появиться здесь,
+    // иначе тест покрытия скажет, что он ничей (урок 13.12).
+    name: 'плагины и приёмник',
+    paths: [
+      'infra/approval-explain/', 'infra/approvals-plugin/', 'infra/dsh/', 'infra/dsh-control/',
+      'infra/dsh-plane-mcp/', 'infra/dsh-push/', 'infra/dsh-pwa/', 'infra/dsh-reconnect/',
+      'infra/dsh-stratum-mcp/', 'infra/dsh-tags/', 'infra/ingress/', 'infra/pwa/',
+      'infra/questions-plugin/', 'infra/search/', 'infra/search-mcp/', 'infra/stratum-mcp/',
+      'infra/stt/',
+    ],
     pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md'],
-    hint: 'страница «Плагины», «MCP» или «Второе мнение»',
+    minLines: 3,
+    hint: 'страница «Плагины», «MCP» или «Второе мнение», минимум 3 строки',
+  },
+  {
+    // Таймеры, бэкапы, панели и прочая инфраструктура без отдельного продукта:
+    // страница — README раздела задач или сам портал.
+    name: 'таймеры и панели',
+    paths: [
+      'infra/auth/', 'infra/btc/', 'infra/counter/', 'infra/journal-tests/',
+      'infra/kuma/', 'infra/memory-search/', 'infra/ollama/', 'infra/ops-runner/', 'infra/plane/',
+      'infra/portal/', 'infra/registry/', 'infra/spiral-site/',
+      'infra/tasks/',
+      'infra/tgbridge/', 'infra/tgbridge-test/',
+    ],
+    pages: ['docs/tasks/README.md', 'docs/portal/README.md', 'docs/portal/memory.md', 'docs/portal/plugins.md'],
+    minLines: 1,
+    hint: 'README раздела (docs/tasks/README.md) или страница портала',
   },
   {
     name: 'крипто',
     paths: ['projects/crypto/'],
     pages: ['docs/portal/crypto.md'],
-    hint: 'страница «Крипта» — docs/portal/crypto.md (что собираем, где смотреть, что дальше)',
+    minLines: 3,
+    hint: 'страница «Крипта» — docs/portal/crypto.md (что собираем, где смотреть, что дальше), минимум 3 строки',
   },
   {
     name: 'портал',
     paths: ['docs/portal/', 'docs/recon/', 'docs/security.md', 'docs/inventory.md'],
     pages: ['docs/portal/', 'docs/recon/', 'docs/security.md', 'docs/inventory.md'],
+    minLines: 1,
     hint: 'источники портала меняются самим PR — отдельная страница не нужна',
   },
 ]
@@ -65,6 +93,23 @@ export function defaultGit(args) {
   return execFileSync('git', args, { encoding: 'utf8' })
 }
 
+/**
+ * Сколько строк добавлено по каждому файлу (для проверки глубины страницы).
+ * Бинарные файлы отдают «-» — считаем ноль.
+ */
+export function changedLineStats({ base = 'origin/main', git = defaultGit } = {}) {
+  const out = {}
+  const raw = git(['diff', '--numstat', '--merge-base', base, 'HEAD'])
+  for (const line of String(raw).split('\n')) {
+    if (!line.trim()) continue
+    const [added, , ...rest] = line.split('\t')
+    const file = rest.join('\t')
+    if (!file) continue
+    out[file] = { added: added === '-' ? 0 : Number(added) || 0 }
+  }
+  return out
+}
+
 /** Причина обхода: явный флаг важнее маркера в теле PR. */
 export function readBypass({ body = '', bypass = '' } = {}) {
   if (bypass) return String(bypass).trim()
@@ -77,29 +122,25 @@ export function readBypass({ body = '', bypass = '' } = {}) {
  * @returns {{ok: boolean, areas: Array<{name:string, pages:string[], hint:string}>,
  *           reason: string, bypassed?: string}}
  */
-export function checkPortal({ files = [], body = '', bypass = '' } = {}) {
+export function checkPortal({ files = [], stats = null, body = '', bypass = '' } = {}) {
   if (!Array.isArray(files)) {
     return { ok: false, areas: [], reason: 'не удалось получить список изменённых файлов (проверьте --base)' }
   }
-  // Каждый файл относим к САМОЙ конкретной области (самый длинный префикс):
-  // infra/backup/ важнее общего infra/, иначе бэкап требовал бы страницу плагинов.
-  const touchedNames = new Set()
-  for (const file of files) {
-    let best = null
-    for (const area of AREAS) {
-      for (const prefix of area.paths) {
-        if (file.startsWith(prefix) && (!best || prefix.length > best.length)) best = { name: area.name, length: prefix.length }
-      }
-    }
-    if (best) touchedNames.add(best.name)
-  }
-  const touched = AREAS.filter((area) => touchedNames.has(area.name))
+  const touched = AREAS.filter((area) => files.some((file) => area.paths.some((p) => file.startsWith(p))))
   const product = touched.filter((area) => area.name !== 'портал')
   if (product.length === 0) {
     return { ok: true, areas: [], reason: 'продуктовых правок нет — страница не нужна' }
   }
-  const missing = product.filter((area) =>
-    !files.some((file) => area.pages.some((p) => file.startsWith(p))))
+  // Глубина: страница должна не просто появиться в диффе, а измениться на
+  // minLines строк (без статистики глубину не судим — так работают тесты и --files).
+  const covered = (area) => {
+    const pages = files.filter((file) => area.pages.some((p) => file.startsWith(p)))
+    if (!pages.length) return false
+    if (!stats) return true
+    const added = pages.reduce((n, file) => n + (Number(stats[file] && stats[file].added) || 0), 0)
+    return added >= (area.minLines || 0)
+  }
+  const missing = product.filter((area) => !covered(area))
   if (missing.length === 0) {
     return { ok: true, areas: product, reason: 'страницы обновлены: ' + product.map((a) => a.name).join(', ') }
   }
@@ -137,8 +178,10 @@ function main(argv = process.argv.slice(2)) {
   const flagName = '--allow-no-portal'
   const bypass = flag(flagName) || (argv.includes(flagName) ? opt(flagName, '') : '')
   let changed = null
+  let stats = null
   try {
     changed = changedFiles({ base: opt('--base', 'origin/main'), files })
+    stats = files ? null : changedLineStats({ base: opt('--base', 'origin/main') })
   } catch (e) {
     // Fail-closed: без диффа проверять нечего, а «чисто» было бы враньём.
     console.error('портал: не смог получить дифф (' + (e.message.split('\n')[0]) + ') — проверьте --base')
@@ -146,6 +189,7 @@ function main(argv = process.argv.slice(2)) {
   }
   const result = checkPortal({
     files: changed,
+    stats,
     body: process.env.PR_BODY || opt('--body'),
     bypass,
   })

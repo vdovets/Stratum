@@ -7,7 +7,7 @@
 //   node scripts/tasks-report.mjs --json     # машиночитаемо
 //
 // Состав задач — docs/tasks/registry.json. Статусы systemd пишет хост-таймер
-// (infra/tasks/tasks-status.sh) в docs/tasks/host-status.json; статусы задач
+// (infra/tasks/tasks-status.py) в .cache/host-status.json; статусы задач
 // DSH берутся из журналов сессий по теме.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -17,7 +17,7 @@ import { zstdDecompressSync } from 'node:zlib'
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const REGISTRY = path.join(ROOT, 'docs/tasks/registry.json')
 const STATUS = path.join(ROOT, 'docs/tasks/status.json')
-const HOST_STATUS = path.join(ROOT, 'docs/tasks/host-status.json')
+const HOST_STATUS = path.join(ROOT, '.cache', 'host-status.json')
 const SESSIONS = path.join(process.env.DSH_HOME || path.join(homedir(), '.dsh'), 'sessions')
 
 const args = process.argv.slice(2)

@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
 REGISTRY = os.path.join(REPO, 'docs/tasks/registry.json')
 STATUS = os.path.join(REPO, 'docs/tasks/status.json')
-HOST_STATUS = os.path.join(REPO, 'docs/tasks/host-status.json')
+HOST_STATUS = os.path.join(REPO, '.cache', 'host-status.json')
 
 ICON = {'ok': '✅', 'fail': '❌', 'unknown': '○'}
 LEAD = ('<p class=lead>Реестр фоновых задач контура: что запускается, по какому '
