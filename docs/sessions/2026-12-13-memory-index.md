@@ -3,7 +3,7 @@ topic: Индекс памяти — чекпоинт в partial, тревога
 branch: fix/memory-index-1
 worktree: .worktrees/memory-index-1
 date: 2026-12-13
-guards: не прогонялись
+guards: логик 18, навигатор 11, методист 5
 ---
 # Сессия 2026-12-13 — индекс памяти: partial, монитор, 6 ч
 ## Цель и контракт
@@ -22,15 +22,15 @@ guards: не прогонялись
 - Kuma push-монитор **id 29 «Индекс памяти»** (50 ч, тема Алерты, resend 1),
   URL — `/etc/stratum/kuma-memory.push` (600), в git не идёт.
 ## Проверки
-`node --test scripts/memory-search.test.mjs` — 11/11 (partial при обрыве, живой
-индекс не тронут); DOWN-пуш проверен прогоном `CONTAINER=no-such-container`
-(status 29, msg `no-container`); `links-check` — чисто; `portal-sync` — правок нет.
+`node --test scripts/memory-search.test.mjs` — 12/12 (partial при обрыве, живой
+индекс не тронут, partial не съедает переиспользование); DOWN-пуш проверен прогоном `CONTAINER=no-such-container`
+(status 29, msg `no-container`); `links-check` — чисто; `portal-sync` — «страницы обновлены: таймеры и панели».
 Прогон `--bench` 13.12 вечером: 420 док. / 2413 фрагм., 5/5, ×482.
 ## Открыто
 PR; после мержа — `--apply` нового таймаута, уборка; ночью убедиться, что 29 `up`.
 ## Дифф
 `scripts/memory-search.mjs` (+тест), `infra/memory-search/{refresh.sh,memory-search.service,README.md}`,
-`docs/memory-search.md`, `docs/recon/{registry,matrix}.md`, `docs/backlog.md`, эта карточка.
+`docs/memory-search.md`, `docs/portal/memory.md`, `docs/recon/{registry,matrix}.md`, `docs/backlog.md`, `docs/sessions/active.md`, эта карточка.
 ## Сомнения
 Пуш из `refresh.sh`: нет файла URL — тихий стенд, без тревоги.
 ## Публикация
