@@ -3,14 +3,14 @@ topic: Спираль: программа 1.28.0 — карта и пять ст
 branch: feat/spiral-program-1
 worktree: .worktrees/spiral-program-1
 date: 2026-12-14
-guards: не запускались
+guards: логик 10, навигатор 9, методист 5
 status: в работе
 ---
 ## Цель
 1.28.0: журнал в `var/spiral`, пять страниц программы из `plan.json`, события
 локально видны; в проде — после «да»; готово, когда сборка, тесты и тест события зелёные.
 ## Контракт
-Этап 0 из 5; ворота — `docs/visions/spiral-program.md`. Вне этапа — E1+.
+Этап E0 из E0–E5; ворота — `docs/visions/spiral-program.md`. Вне этапа — E1+.
 Готово, когда: пять страниц в PAGES; `program-check` ловит done без доказательства;
 `var/spiral` + миграция; тест「событие → страница」; `session-note`.
 Не трогаем `docs/backlog.md` (хозяин — соседняя сессия), E1+, деплой без «да».
@@ -21,7 +21,7 @@ done; 4) пять страниц — done; 5) `session-note` — done; 6) про
 - `plan.json` (7 этапов, 6 контуров, 12 решений, 22 пункта), log, README, about, school.
 - `var/spiral` + миграция, `schema_version`; деплой: `sudo test -d` и перенос старого.
 - `program.mjs`/`program-check` + тесты; `program_page.py` — пять страниц и SVG.
-- `session-note` + preflight; соседней сессии отправлена заметка про память/маяк.
+- `session-note` + preflight; широковещательная заметка про память/маяк отправлена.
 ## Проверки
 `node --test scripts/*.test.mjs` — 421/421; `program-check` — чисто; `session-note` — 5/5;
 `portal-map-check` — 62; `links-check` — 604; сборка — 62 страницы, v1.28.0; событие видно локально.

@@ -16,7 +16,7 @@ import { repoRoot } from './lib/spiral-events.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const TTL_HOURS = 168
-const SECRET_SHAPE = /(token|password|secret|cookie|api[_-]?key)\s*[:=]\s*\S+/i
+const SECRET_SHAPE = /(token|password|secret|cookie|api[_-]?key)\s*[:=]\s*\S+|\b(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b/i
 
 function notesDir(root) {
   return join(root, '.cache', 'session-notes')

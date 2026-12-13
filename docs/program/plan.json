@@ -722,7 +722,7 @@
     },
     {
       "who": "neighbor",
-      "text": "Строка про var/spiral в docs/backlog.md остаётся за соседней сессией; не трогаем."
+      "text": "Долг .cache/spiral — в ledger; в backlog его ведёт соседняя сессия; не трогаем."
     }
   ],
   "not_doing": [

@@ -50,3 +50,10 @@ test('истёкшая заметка не видна', () => {
   run(['write', '--to', 's1', '--text', 'старое', '--ttl-hours', '-1', '--root', root])
   assert.equal(run(['read', '--to', 's1', '--quiet', '--root', root]), '')
 })
+
+test('токен GitHub не пишется', () => {
+  const root = mkdtempSync(join(tmpdir(), 'notes-'))
+  const result = spawnSync(process.execPath, [CLI, 'write', '--to', 's1', '--text', 'ghp_' + 'A'.repeat(24), '--root', root], { encoding: 'utf8' })
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /секрет/)
+})
