@@ -1,21 +1,83 @@
 {
-  "ranAt": "2026-12-09T07:13:31.286Z",
-  "registryObjects": 208,
+  "ranAt": "2026-12-13T07:00:49.970Z",
+  "registryObjects": 289,
   "live": {
-    "stacks": 17,
-    "containers": 34,
-    "domains": 16,
-    "certs": 16,
+    "stacks": 20,
+    "containers": 37,
+    "domains": 22,
+    "certs": 19,
     "timers": 0,
-    "volumes": 13,
-    "networks": 6,
-    "botVersion": "1.21.0",
+    "volumes": 15,
+    "networks": 7,
+    "botVersion": "1.23.4",
     "kuma": {
-      "monitors": 22,
+      "monitors": 26,
       "source": "db"
     }
   },
-  "gaps": [],
-  "ghosts": [],
-  "total": 68
+  "gaps": [
+    {
+      "kind": "стек",
+      "name": "ingress"
+    },
+    {
+      "kind": "сертификат",
+      "name": "npm-22"
+    },
+    {
+      "kind": "том",
+      "name": "ollama_ollama-models"
+    },
+    {
+      "kind": "сеть",
+      "name": "ollama_default"
+    }
+  ],
+  "ghosts": [
+    {
+      "id": "DM-17",
+      "name": "onestratum.com"
+    },
+    {
+      "id": "DM-18",
+      "name": "onestratum.ru"
+    },
+    {
+      "id": "DM-19",
+      "name": "onestratum.tech"
+    },
+    {
+      "id": "DM-20",
+      "name": "onestratum.pro"
+    },
+    {
+      "id": "DM-21",
+      "name": "onestratum.net"
+    },
+    {
+      "id": "DM-22",
+      "name": "onestratum.org"
+    },
+    {
+      "id": "DM-23",
+      "name": "onestratum.io"
+    },
+    {
+      "id": "DM-24",
+      "name": "onestratum.space"
+    },
+    {
+      "id": "DM-26",
+      "name": "stratumtasks.com"
+    },
+    {
+      "id": "DM-27",
+      "name": "stratumtasks.ru"
+    },
+    {
+      "id": "DM-33",
+      "name": "bot.spiral.stratum.is"
+    }
+  ],
+  "total": 83
 }
