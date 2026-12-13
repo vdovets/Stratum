@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  parseDoc, parseMap, checkMap, queryMap, keywords, mergeRows, render, emptyMap, norm,
+  parseDoc, parseMap, checkMap, queryMap, keywords, mergeRows, render, emptyMap, norm, collapse,
 } from './knowledge-map.mjs'
 
 const doc = `# Мост Telegram
@@ -83,4 +83,13 @@ test('queryMap: редкое слово важнее общего, имя фай
   ]
   assert.equal(queryMap(rows, 'restic', 1)[0].file, 'docs/restic.md')
   assert.equal(queryMap(rows, 'план работ', 1)[0].file, 'docs/plan.md')
+})
+
+test('collapse keeps underscores inside file names', () => {
+  // Регрессия 14.12: подчёркивания вырезались как markdown, и spiral_page.py
+  // превращался в spiralpage.py — карта начинала врать о путях.
+  assert.equal(collapse('Панель: /spiral.html (docs/portal/spiral_page.py).'), 'Панель: /spiral.html (docs/portal/spiral_page.py).')
+  assert.equal(collapse('файл a_b_c.py'), 'файл a_b_c.py')
+  assert.equal(collapse('это _курсив_'), 'это курсив')
+  assert.equal(collapse('код `x_y`'), 'код x_y')
 })
