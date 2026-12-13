@@ -67,6 +67,10 @@ AGENTS.md § Терминал).
    ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 172.20.0.1:8410:127.0.0.1:8000 -R 172.20.0.1:8411:127.0.0.1:22 -i "$env:USERPROFILE\.ssh\id_ed25519_hostkey_de" -p 2222 agent@82.23.177.216
    ```
 
+Шаги 2–5 одним файлом: `infra/laptop-bridge/laptop/bridge.ps1 -Status` — что
+поднято и чего не хватает; `-All` — сенсор в отдельном окне и туннель в текущем;
+`-InstallTask` — автозапуск при входе в систему (задача `dsh-laptop-bridge`).
+
 ### WSL2 (полигон, не dgs)
 
 1. `uv tool install perplexity-web-mcp-cli` — один раз; Python 3.10–3.13.
