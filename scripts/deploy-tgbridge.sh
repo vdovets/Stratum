@@ -126,7 +126,7 @@ if [ "$NO_PORTAL" = 0 ]; then
   tar -C "$PBUILD" -czf - . | ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
       "sudo rm -rf '$HBUILD' '$HOUT' && sudo mkdir -p '$HBUILD' && sudo tar -xzf - -C '$HBUILD' && sudo chown -R agent:agent '$HBUILD' && \
          sudo mkdir -p '$HBUILD/.cache' && \
-         if [ -f /srv/stratum/volume/.cache/host-status.json ]; then \
+         if sudo test -f /srv/stratum/volume/.cache/host-status.json; then \
            sudo install -m 644 /srv/stratum/volume/.cache/host-status.json '$HBUILD/.cache/host-status.json'; \
            echo '   снимок задач: host-status.json из .cache'; \
          else \
