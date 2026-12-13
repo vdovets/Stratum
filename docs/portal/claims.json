@@ -1,13 +1,19 @@
 {
-  "generatedAt": "2026-12-13T15:38:12.054Z",
+  "generatedAt": "2026-12-13T16:23:39.059Z",
   "base": "origin/main",
-  "branch": "feat/topic-reopen-1",
+  "branch": "fix/alias-refusal",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.29.0",
-      "next": "1.30.0",
-      "near": []
+      "base": "1.29.1",
+      "next": "1.31.0",
+      "near": [
+        {
+          "version": "1.30.0",
+          "owner": "ветка `feat/topic-pin-1`",
+          "ref": "feat/topic-pin-1"
+        }
+      ]
     }
   ],
   "testIds": {
@@ -33,6 +39,11 @@
       },
       {
         "max": 213,
+        "owner": "ветка `chore/portainer-stack-1`",
+        "ref": "chore/portainer-stack-1"
+      },
+      {
+        "max": 213,
         "owner": "ветка `chore/restart-guard-envelope`",
         "ref": "chore/restart-guard-envelope"
       },
@@ -40,11 +51,6 @@
         "max": 213,
         "owner": "ветка `chore/tags-api-readjson`",
         "ref": "chore/tags-api-readjson"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/cards-skeleton-33`",
-        "ref": "docs/cards-skeleton-33"
       }
     ]
   }
