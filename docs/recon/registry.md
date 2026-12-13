@@ -213,6 +213,7 @@
 | PR-55 | `/tasks.html` | «Задачи» DSH: реестр, статус, исполнитель, срок; источник `docs/tasks/registry.json` и `docs/tasks/status.json`, сборка `docs/portal/tasks_page.py` | ✅ 2026-12-12: страница в PAGES, номер закрыл сверку `node scripts/portal-map-check.mjs` |
 | PR-56 | `/commands.html` | «Команды»: готовые фразы для агента в чате; источник `docs/portal/commands.md`, сборка `docs/portal/commands_page.py` | ✅ 2026-12-12: страница в PAGES, номер закрыл сверку `node scripts/portal-map-check.mjs` |
 | PR-58 | `/memory.html` | память агента: слои, сборка индекса, качество (Hit@1/Hit@5/MRR) и история прогонов | 🕓 13.12: страница `docs/portal/memory.md`, сборка проверена |
+| PR-60 | `/coordination.html` | сессии без помех: карта заявок `scripts/session-claim.mjs`, читатели (preflight, `gh-pr`, портал, стражи) и смысловая сверка локальной Ollama | 🕓 2026-12-13: страница в PAGES, схема `coordination.svg` |
 | PR-59 | `/releases.html` | «Релизы»: тег `<проект>-v<версия>`, версия, дата, коммит и первая строка CHANGELOG; снимок `docs/portal/releases.json` собирает `scripts/releases.mjs`, CI ловит расхождение с тегами | 🕓 2026-12-13: страница в PAGES, проверка — CI job `portal` |
 
 ## Документы
