@@ -7,12 +7,14 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Паритет: десктопный DSH (dgs) — карта разрыва, скелет и специфика | `docs/agents-parity-2` | `.agents/worktrees/agents-parity-2` | #662 | в работе: документ и карточка готовы, ждут мержа | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 | ждёт ревью: движок/метки/реестр/таймер и маршруты вебхука; установка, метки в Plane и выкладка ждут «да» | 2026-12-13 |
 | Витрина Spiral Stratum 2 — контур, история, реестр, зеркало | `feat/spiral-showcase-2` | `.worktrees/vitrina-2` | — | в работе: стражи пройдены, ждёт PR; деплой после «да» | 2026-12-13 |
 | tgbridge: группы и инструменты Telegram | `feat/tgbridge-groups-1` + `feat/tgbridge-telegram-tools-1` | `.agents/worktrees/tgbridge-groups-1`, `.agents/worktrees/feat/tgbridge-telegram-tools-1` | #307, #309 | ждёт ревью | 2026-12-09 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1` (слайс 2) + `docs/mcp-2-1` (аудиты, Share Sheet) | `.worktrees/inbox-2`, `.worktrees/mcp-2-docs` | #168 (слайс 2, ждёт владельца), #169 влит, #170 (аудиты, Share Sheet) | P0 закрыт фактами (стек 15, NPM 15, серт 17, health 200, аудит client=perplexity, Kuma 21); слайс 2 в PR #168, 1С снята; аудиты 4 плагинов и Share Sheet в #170; дальше P2 (портал, нагрузка, ротация, бэкап) и деплой бота 1.15.0 после «да» | 2026-12-07 |
 | Open MobileUI — оценка мобильного клиента Open WebUI | `docs/open-mobileui-fix-1` (вторая версия после стражей; `docs/open-mobileui-1` влита) | `.agents/worktrees/docs/open-mobileui-fix-1` | #440 влит | вердикт «ставить можно при трёх условиях», документ исправлен после стражей; ничего не установлено | 2026-12-12 |
 | Реестр тем: витрина /registry в боте | `feat/registry-showcase-1` | `.worktrees/registry-showcase-1` | — | в работе: код и тесты зелёные, ждёт PR | 2026-12-13 |
+| Триплекс 12 — память после выноса и долги очереди | `docs/memory-move-state-1` | `.worktrees/memory-move-state-1` | — | в работе: вынос памяти не применён (стек в Portainer без `memory-index`), факт записан в доки | 2026-12-14 |
 
 ## Как заполнять
 
@@ -27,6 +29,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Триплекс 12 — память после выноса и долги очереди | `docs/memory-move-state-1` | `.worktrees/memory-move-state-1` | — | в работе | 2026-12-14 |
 | журнал — ночной выпуск 2026-12-14 | `journal/2026-12-14-00` | `.worktrees/journal-2026-12-14-00` | — | в работе | 2026-12-14 |
 | GitHub-цикл 13.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-13` | `.worktrees/github-loop-2026-12-13` | — | в работе | 2026-12-13 |
 | Бэкап, память по смыслу, свежесть и Kuma | `fix/backup-memory-1` | `.worktrees/backup-memory-1` | — | в работе | 2026-12-13 |
