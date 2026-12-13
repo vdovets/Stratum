@@ -1,45 +1,13 @@
 {
-<<<<<<< HEAD
-  "generatedAt": "2026-12-13T15:31:56.461Z",
-  "base": "origin/main",
-  "branch": "chore/bridge-test-harness",
-  "versions": [
-    {
-      "project": "tgbridge",
-      "base": "1.28.4",
-      "next": "1.30.0",
-      "near": [
-        {
-          "version": "1.29.0",
-          "owner": "ветка `feat/topic-reopen-1`",
-          "ref": "feat/topic-reopen-1"
-=======
-  "generatedAt": "2026-12-13T15:22:16.675Z",
+  "generatedAt": "2026-12-13T15:38:12.054Z",
   "base": "origin/main",
   "branch": "feat/topic-reopen-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.28.0",
-      "next": "1.29.0",
-      "near": [
-        {
-          "version": "1.28.3",
-          "owner": "ветка `chore/bridge-test-harness`",
-          "ref": "chore/bridge-test-harness"
-        },
-        {
-          "version": "1.28.2",
-          "owner": "ветка `fix/alias-refusal`",
-          "ref": "fix/alias-refusal"
-        },
-        {
-          "version": "1.28.1",
-          "owner": "ветка `chore/tags-api-readjson`",
-          "ref": "chore/tags-api-readjson"
->>>>>>> 0ad2730 (fix(bridge): reopen closed service topics)
-        }
-      ]
+      "base": "1.29.0",
+      "next": "1.30.0",
+      "near": []
     }
   ],
   "testIds": {
@@ -52,6 +20,11 @@
         "max": 213,
         "owner": "ветка `chore/backup-freshness-1`",
         "ref": "chore/backup-freshness-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `chore/bridge-test-harness`",
+        "ref": "chore/bridge-test-harness"
       },
       {
         "max": 213,
@@ -72,11 +45,6 @@
         "max": 213,
         "owner": "ветка `docs/cards-skeleton-33`",
         "ref": "docs/cards-skeleton-33"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/deploy-1-27-0`",
-        "ref": "docs/deploy-1-27-0"
       }
     ]
   }
