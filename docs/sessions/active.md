@@ -41,6 +41,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Реестр: исправление пути снимка | `fix/registry-run-path-1` | `.worktrees/registry-fix-1` | — | в работе | 2026-12-13 |
 | Реестр: таймер берёт темы с моста | `chore/registry-run-bridge-1` | `.worktrees/registry-live-bridge-1` | — | в работе | 2026-12-13 |
 | Свежесть бэкапа в Kuma | `chore/backup-freshness-1` | `.worktrees/backup-freshness-1` | — | в работе | 2026-12-13 |
+| Служебные темы: проверка живости и авто-восстановление | `feat/topic-health-1` | `.worktrees/topic-health-1` | — | в работе | 2026-12-13 |
 | Страница памяти и замер качества поиска | `docs/memory-portal-1` | `.worktrees/memory-portal` | — | в работе | 2026-12-13 |
 | Триплекс 11 — долги «Триплекс 10»: журнал в индексе, теги релизов, маяк | `feat/release-tags` | `.worktrees/triplex-11-tags` | — | в работе | 2026-12-13 |
 | журнал — воскресный выпуск 2026-12-13 | `journal/2026-12-13-12` | `.worktrees/journal-2026-12-13-12` | — | в работе | 2026-12-13 |

@@ -1,0 +1,84 @@
+/**
+ * @file test/service-topics.test.js
+ * @role Служебные темы: живая, удалённая (восстанавливаем и запоминаем id),
+ *   недоступная (попадает в missing), алиас с конфига перезаписывает override.
+ * @uses src/features/service-topics
+ */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { checkServiceTopics, serviceTopicItems } = require('../src/features/service-topics');
+
+const SAME = { ok: false, description: 'Bad Request: TOPIC_NOT_MODIFIED' };
+const GONE = { ok: false, description: 'Bad Request: TOPIC_ID_INVALID' };
+
+function fakeTg(responses) {
+  const calls = [];
+  let i = 0;
+  const tg = async (method, body) => {
+    calls.push({ method, body });
+    if (method === 'createForumTopic') return { ok: true, result: { message_thread_id: 999 } };
+    return responses[i++] || SAME;
+  };
+  return { tg, calls };
+}
+
+test('живая тема: TOPIC_NOT_MODIFIED считается «жива», ничего не создаём', async () => {
+  const state = { alertsThread: 511 };
+  const { tg, calls } = fakeTg([SAME]);
+  const items = serviceTopicItems({ state, aliases: new Map() });
+  const r = await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  assert.equal(r.checked, 1);
+  assert.equal(r.alive, 1);
+  assert.equal(calls.filter((c) => c.method === 'createForumTopic').length, 0);
+});
+
+test('удалённая тема алертов: создаём заново и запоминаем новый id', async () => {
+  const state = { alertsThread: 511 };
+  let saved = 0;
+  const { tg, calls } = fakeTg([GONE]);
+  const items = serviceTopicItems({ state, aliases: new Map() });
+  const r = await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => { saved += 1; } });
+  assert.deepEqual(r.restored.map((x) => x.key), ['alerts']);
+  assert.equal(state.alertsThread, 999);
+  assert.equal(saved > 0, true);
+  const create = calls.find((c) => c.method === 'createForumTopic');
+  assert.match(create.body.name, /Алерт · мониторинг/);
+});
+
+test('тема бэкапа: id пишется в state.backupTopic вместе с чатом', async () => {
+  const state = { backupTopic: '-100:224' };
+  const { tg } = fakeTg([GONE]);
+  const items = serviceTopicItems({ state, aliases: new Map() });
+  await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  assert.equal(state.backupTopic, '-100:999');
+});
+
+test('алиас из конфига: id запоминается в override, конфиг не меняем', async () => {
+  const state = {};
+  const aliases = new Map([['inbox', { chatId: '-100', threadId: 7877, name: 'Входящие' }]]);
+  const { tg } = fakeTg([GONE]);
+  const items = serviceTopicItems({ state, aliases });
+  await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  assert.equal(state.serviceTopicOverrides['alias:inbox'], 999);
+});
+
+test('недоступная тема (не удалена, но и не отвечает) — в missing, без создания', async () => {
+  const state = { alertsThread: 511 };
+  const { tg, calls } = fakeTg([{ ok: false, description: 'Bad Request: chat not found' }]);
+  const items = serviceTopicItems({ state, aliases: new Map() });
+  const r = await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  assert.equal(r.missing.length, 1);
+  assert.equal(calls.filter((c) => c.method === 'createForumTopic').length, 0);
+});
+
+test('429 от Telegram: проверка останавливается, причина видна', async () => {
+  const state = { alertsThread: 511, backupTopic: '-100:224' };
+  const items = serviceTopicItems({ state, aliases: new Map() });
+  const calls = [];
+  const tg = async (method, body) => { calls.push(method); return { ok: false, error_code: 429, description: 'Too Many Requests: retry after 30' }; };
+  const r = await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  assert.equal(r.rateLimited, true);
+  assert.equal(calls.length, 1, 'после 429 остальные темы не трогаем');
+  assert.match(r.missing[0].reason, /429/);
+});

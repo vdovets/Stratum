@@ -145,4 +145,27 @@ if (process.env.BRIDGE_NO_START === '1') {
 } else {
   startAlertServer();
   poll();
+  // Служебные темы проверяем при старте и раз в сутки: удалённая тема алертов
+  // иначе пропадает молча — бот пишет в никуда, а /health остаётся зелёным.
+  const { checkServiceTopics, serviceTopicItems } = require('./features/service-topics');
+  const { tg } = require('./lib/telegram');
+  const checkTopics = () => checkServiceTopics({
+    chatId: require('./config').GROUP_ID,
+    items: serviceTopicItems({ state, aliases: require('./config').TOPIC_ALIASES }),
+    tg,
+    state,
+    save,
+  }).then(async (r) => {
+    if (r.restored.length) {
+      const list = r.restored.map((x) => x.name + ' (#' + x.threadId + ')').join(', ');
+      console.log('service-topics: восстановлены', list);
+      // Человек должен узнать, что тема пропадала: пишем в алерты.
+      try { await require('./features/alerts').postAlert('🛠 Служебная тема была удалена и создана заново: ' + list); }
+      catch (e) { console.error('service-topics: уведомление:', e.message); }
+    }
+    if (r.missing.length) console.error('service-topics: проблемы', JSON.stringify(r.missing));
+    if (r.rateLimited) console.error('service-topics: Telegram ответил 429 — проверка остановлена');
+  }).catch((e) => console.error('service-topics:', e.message));
+  setTimeout(checkTopics, 60 * 1000);
+  setInterval(checkTopics, 24 * 60 * 60 * 1000).unref();
 }
