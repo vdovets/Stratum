@@ -41,15 +41,39 @@
 
 ## Ноутбук
 
-Две строки, каждая своей вставкой (многострочные блоки в терминал запрещены —
-AGENTS.md § Терминал):
-Порядок: сначала сенсор, потом туннель — `ExitOnForwardFailure=yes` не даст туннелю подняться в пустоту.
+Где живёт dgs, оттуда и сенсор: **dgs — приложение Windows**, поэтому основной путь —
+Windows. Каждая строка — своя вставка (многострочные блоки в терминал запрещены,
+AGENTS.md § Терминал).
 
-1. `uv tool install perplexity-web-mcp-cli` (или `pipx install perplexity-web-mcp-cli`) — один раз; Python 3.10–3.13.
-2. `pwm login` — вход в Perplexity Pro по email и коду из письма (TOTP — если включён). Токен остаётся на ноутбуке и никуда не копируется.
-3. `PWM_CONNECTORS_ENABLED=0 pwm serve-mcp --transport streamable-http` — HTTP-демон MCP на `127.0.0.1` (по умолчанию `:8000`; если есть `--port`, поставить `8410` — иначе оставить `8000` и поменять `LOCAL_MCP_PORT` в `tunnel.sh`).
-4. `sudo apt-get install -y openssh-server >/dev/null 2>&1; sudo service ssh restart >/dev/null` — sshd для обратного доступа.
-5. `bash infra/laptop-bridge/laptop/tunnel.sh --run` — печатает и запускает одну строку `ssh -N -R …`. Без репозитория на ноутбуке `bash infra/laptop-bridge/laptop/tunnel.sh` печатает ту же строку для вставки.
+### Windows (dgs — приложение Windows)
+
+1. **PowerShell от администратора**, одна строка — ставит OpenSSH-сервер, включает
+   автозапуск, задаёт оболочку и кладёт публичный ключ агента:
+
+   ```powershell
+   Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0; Set-Service sshd -StartupType Automatic; Start-Service sshd; New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -PropertyType String -Force | Out-Null; $f="$env:ProgramData\ssh\administrators_authorized_keys"; Add-Content -Path $f -Value 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGCM+H+YwM98Qve287kdto04GaoB2MWeKgay6xjIvCH4 dsh-agent@stratum'; icacls $f /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F" | Out-Null; Get-Service sshd | Select-Object Status,StartType
+   ```
+
+   Правило Windows-файрвола для 22/tcp **не включается**: туннель идёт изнутри
+   наружу, входящий доступ не нужен.
+2. `uv tool install perplexity-web-mcp-cli` (Python 3.10–3.13) — сенсор.
+3. `pwm login` — вход в Perplexity Pro по email и коду из письма. Токен остаётся
+   на ноутбуке и никуда не копируется.
+4. `$env:PWM_CONNECTORS_ENABLED=0; pwm serve-mcp --transport streamable-http` —
+   демон MCP на `127.0.0.1:8000`.
+5. В PowerShell (не в cmd):
+
+   ```powershell
+   ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 172.20.0.1:8410:127.0.0.1:8000 -R 172.20.0.1:8411:127.0.0.1:22 -i "$env:USERPROFILE\.ssh\id_ed25519_hostkey_de" -p 2222 agent@82.23.177.216
+   ```
+
+### WSL2 (полигон, не dgs)
+
+1. `uv tool install perplexity-web-mcp-cli` — один раз; Python 3.10–3.13.
+2. `pwm login` — то же самое, но внутри WSL.
+3. `PWM_CONNECTORS_ENABLED=0 pwm serve-mcp --transport streamable-http`.
+4. `sudo apt-get install -y openssh-server >/dev/null 2>&1; sudo service ssh restart >/dev/null`.
+5. `bash infra/laptop-bridge/laptop/tunnel.sh --run` — печатает и запускает ту же строку `ssh -N -R …`.
 
 `PWM_CONNECTORS_ENABLED=0` — не мелочь: без него любой локальный агент видит
 корпоративные коннекторы аккаунта (так пишет документация проекта).
