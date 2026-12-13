@@ -166,12 +166,21 @@ if [ -f "$ROOT/scripts/session-claim.mjs" ] && command -v node >/dev/null 2>&1; 
   fi
 fi
 
-# 3e-2. События Спирали за сутки: журнал .cache/spiral/events.jsonl.
+# 3e-2. События Спирали за сутки: журнал var/spiral/events.jsonl.
 # Видно, что шина жива и какие модули писали, ещё до первого вопроса.
 if [ -f "$ROOT/scripts/spiral-event.mjs" ] && command -v node >/dev/null 2>&1; then
   EVENTS_LINE="$(node "$ROOT/scripts/spiral-event.mjs" stats --since-hours 24 2>/dev/null | head -1)"
   if [ -n "$EVENTS_LINE" ] && [ "$QUIET" = 0 ]; then
     say "   $EVENTS_LINE"
+  fi
+fi
+
+# 3e-3. Заметки между сессиями: что учесть, не разыскивая автора.
+if [ -n "${DSH_SESSION_ID:-}" ] && [ -f "$ROOT/scripts/session-note.mjs" ] && command -v node >/dev/null 2>&1; then
+  NOTES="$(node "$ROOT/scripts/session-note.mjs" read --to "$DSH_SESSION_ID" --quiet --limit 5 2>/dev/null)"
+  if [ -n "$NOTES" ] && [ "$QUIET" = 0 ]; then
+    say "   заметки сессий:"
+    printf '%s\n' "$NOTES" | sed 's/^/     /'
   fi
 fi
 

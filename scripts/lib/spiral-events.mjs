@@ -17,7 +17,7 @@
 // секреты. Ключи вида token/password/secret/key/cookie запрещены: ошибка записи
 // лучше утечки. Размер строки ограничен, длинные списки путей обрезаются.
 
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -62,14 +62,33 @@ export function repoRoot() {
   return resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 }
 
-/** Каталог журнала: `.cache/spiral`. */
+/** Каталог состояния: `var/spiral` (постоянный, вне git). */
 export function eventsDir(root = repoRoot()) {
-  return join(root, '.cache', 'spiral')
+  return join(root, 'var', 'spiral')
 }
 
-/** Файл журнала: `.cache/spiral/events.jsonl`. */
+/** Файл журнала: `var/spiral/events.jsonl`. */
 export function eventsPath(root = repoRoot()) {
   return join(eventsDir(root), 'events.jsonl')
+}
+
+/** Старый путь до 1.28.0: читаем и переносим один раз. */
+export function legacyEventsPath(root = repoRoot()) {
+  return join(root, '.cache', 'spiral', 'events.jsonl')
+}
+
+/**
+ * Один раз переносит старый журнал из `.cache/spiral` в `var/spiral`.
+ * Возвращает true, если копирование случилось.
+ */
+export function migrateState(root = repoRoot()) {
+  const target = eventsPath(root)
+  if (existsSync(target)) return false
+  const legacy = legacyEventsPath(root)
+  if (!existsSync(legacy)) return false
+  mkdirSync(eventsDir(root), { recursive: true })
+  copyFileSync(legacy, target)
+  return true
 }
 
 /** Время в миллисекундах из Date, числа или ISO-строки; NaN — если не разобрать. */
@@ -167,7 +186,7 @@ export function emit({ type, data = {}, session = '', root = repoRoot(), now = n
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('data должен быть объектом')
 
   const record = {
-    v: SCHEMA_VERSION,
+    schema_version: SCHEMA_VERSION,
     ts: new Date(now).toISOString(),
     type,
     module: spec.module,
@@ -189,6 +208,7 @@ export function emit({ type, data = {}, session = '', root = repoRoot(), now = n
   if (Buffer.byteLength(line) > MAX_LINE_BYTES) {
     throw new Error(`событие ${type} больше ${MAX_LINE_BYTES} байт — сократите список путей`)
   }
+  migrateState(root)
   mkdirSync(eventsDir(root), { recursive: true })
   // O_APPEND: несколько сессий дописывают строки, не переписывая чужие.
   appendFileSync(eventsPath(root), line + '\n', { encoding: 'utf8', mode: 0o644 })
@@ -208,6 +228,7 @@ export function emit({ type, data = {}, session = '', root = repoRoot(), now = n
  * @param {'asc'|'desc'} [options.order]
  */
 export function read({ root = repoRoot(), limit = 0, type = '', module = '', since = null, order = 'desc' } = {}) {
+  try { migrateState(root) } catch { /* чтение не должно падать из-за миграции */ }
   let raw = ''
   try {
     raw = readFileSync(eventsPath(root), 'utf8')

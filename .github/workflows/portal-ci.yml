@@ -45,6 +45,7 @@ jobs:
         run: |
           PORTAL_OUT=/tmp/portal python3 docs/portal/build.py
           python3 docs/portal/test_portal.py /tmp/portal
+          python3 -m unittest docs/portal/test_program_page.py
       - name: Страница «Спираль» — панель модулей и события
         run: |
           test -s /tmp/portal/spiral.html

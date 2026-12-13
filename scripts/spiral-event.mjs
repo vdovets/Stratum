@@ -7,7 +7,7 @@
  *   node scripts/spiral-event.mjs guard logic --findings 2 --p1 0
  *   node scripts/spiral-event.mjs read --limit 10
  *   node scripts/spiral-event.mjs stats --since-hours 24
- * @invariants Журнал один — `.cache/spiral/events.jsonl` (контракт `docs/spiral/events.md`).
+ * @invariants Журнал один — `var/spiral/events.jsonl` (контракт `docs/spiral/events.md`).
  *             Значения `--field` — факты, не секреты; ключи token/password/secret запрещены.
  */
 import { emit, read, stats, summarize, eventsPath, repoRoot } from './lib/spiral-events.mjs'

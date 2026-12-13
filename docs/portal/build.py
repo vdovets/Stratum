@@ -17,6 +17,7 @@ import loop_page
 import one_page
 import control_page
 import spiral_page
+import program_page
 import tasks_page
 import deploy_page
 import releases_page
@@ -66,7 +67,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.27.0'
+VERSION = '1.28.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -152,6 +153,11 @@ PAGES = [
     ('catalog.html', 'каталог', 'Контроль', 'docs/portal/catalog.json', '2026-12-12'),
     ('knowledge.html', 'карта знаний', 'Контроль', 'docs/knowledge-map.md', '2026-12-12'),
     ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
+    ('program-about.html', 'о программе', 'Программа', 'docs/program/about.md', '2026-12-14'),
+    ('program.html', 'план', 'Программа', 'docs/program/plan.json', '2026-12-14'),
+    ('program-map.html', 'карта программы', 'Программа', 'docs/program/plan.json', '2026-12-14'),
+    ('program-log.html', 'журнал программы', 'Программа', 'docs/program/log.jsonl', '2026-12-14'),
+    ('program-school.html', 'школа', 'Программа', 'docs/program/school.md', '2026-12-14'),
     ('github.html', 'правила и цикл', 'GitHub', 'docs/github/portal.md', '2026-12-09'),
     ('bot.html', 'бот: что умеет и команды', 'Бот', 'docs/portal/bot-features.md', '2026-12-12'),
     ('tags.html', 'теги', 'Бот', 'docs/tags.md', '2026-12-08'),
@@ -332,6 +338,14 @@ main { grid-column:2; grid-row:1; min-width:0; }
   table.tests td { font-size:12px; padding:6px 6px; }
   table.tests td:first-child { padding-right:0; }
 }
+
+.program-svg { display:block; width:100%; height:auto; margin:8px 0 16px; border:1px solid var(--line); background:#fff; }
+.program-flow { display:block; width:100%; max-width:680px; height:auto; margin:8px 0; }
+details.plan-item { border:1px solid var(--line); background:#fff; margin:0 0 8px; }
+details.plan-item summary { cursor:pointer; padding:8px 10px; font:13px/1.45 ui-monospace,Consolas,monospace; }
+details.plan-item[open] summary { border-bottom:1px solid var(--line); }
+details.plan-item p { margin:8px 10px; }
+.program-stage { margin:18px 0; }
 """
 
 # Внешние ссылки меню — единственное, что не является страницей портала.
@@ -1674,6 +1688,17 @@ def main():
         open(os.path.join(OUT, 'spiral.html'), 'w', encoding='utf-8').write(spiral_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('spiral.html: сборка не удалась —', exc)
+    for name, builder in [
+        ('program-about.html', program_page.page_about),
+        ('program.html', program_page.page),
+        ('program-map.html', program_page.page_map),
+        ('program-log.html', program_page.page_log),
+        ('program-school.html', program_page.page_school),
+    ]:
+        try:
+            open(os.path.join(OUT, name), 'w', encoding='utf-8').write(builder(shell))
+        except Exception as exc:  # одна страница не должна ронять остальной портал
+            print(name + ': сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'commands.html'), 'w', encoding='utf-8').write(commands_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал

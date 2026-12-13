@@ -17,7 +17,7 @@
 
 ## Шина событий (2026-12-13)
 
-Сессия пишет факты в один append-only журнал `.cache/spiral/events.jsonl`:
+Сессия пишет факты в один append-only журнал `var/spiral/events.jsonl`:
 `session.start` (заявка), `diff.touched` (PR), `guard.finding` (после стража),
 `claim.overlap` (чужая заявка), `deploy.ok` (выкладка). Панель `/spiral.html`
 и строка preflight читают тот же файл. Контракт, поля, примеры и откат —

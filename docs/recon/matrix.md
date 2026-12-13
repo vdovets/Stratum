@@ -210,6 +210,11 @@ Telegram, 46 страниц портала — 1.13.0).
 | PR-57 `/deploy.html` | ✅ | ✅ | 2026-12-13: страница в PAGES, данные — журнал `/opt/stacks/journal/deploys.jsonl`; проверка — сборка портала в CI |
 | PR-58 `/memory.html` | ➖ | ➖ | ➖ | ✅ | ✅ | 13.12: страница памяти — слои, таймер, качество; сборка портала проверена |
 | PR-60 `/coordination.html` | ✅ | ✅ | 2026-12-13: страница «сессии без помех» в PAGES, схема coordination.svg; проверка — `portal-map-check` и сборка портала в CI |
+| PR-61 `/program-about.html` | ❌ | ✅ | ❌ |
+| PR-62 `/program.html` | ❌ | ✅ | ❌ |
+| PR-63 `/program-map.html` | ❌ | ✅ | ❌ |
+| PR-64 `/program-log.html` | ❌ | ✅ | ❌ |
+| PR-65 `/program-school.html` | ❌ | ✅ | ❌ |
 | PR-59 `/releases.html` | ✅ | ✅ | 2026-12-13: страница в PAGES, снимок из git-тегов и CHANGELOG; проверка — шаг CI «Релизы — снимок совпадает с тегами» и сборка портала |
 
 ## Плагины DSH (ST-04)
@@ -323,7 +328,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-81 `reports/2026-12-12-plane-logic-audit.md` | ➖ | ✅ | 2026-12-12: сквозная проверка связки; проверка — `plane-reconcile.mjs --dry-run`, `health` приёмника и логи контейнера |
 | DC-82 `plane-laws.md` | ➖ | ✅ | 2026-12-13: одна страница «Законы» в SES (общие правила сессий); проверка — GET pages 200 с сессией агента и `node scripts/plane-laws.mjs` |
 | DC-86 `memory-quality.md` | ➖ | ✅ | 13.12: метрики Hit@1/Hit@5/MRR и порог; прогон `node scripts/memory-quality.mjs` |
-| DC-87 `spiral/events.md` | ➖ | ✅ | 2026-12-13: контракт 5 событий, журнал `.cache/spiral/events.jsonl`, тест; панель — в 1.27.0, выкладка ждёт «да»; проверка — `node --test scripts/spiral-events.test.mjs` и `node scripts/spiral-event.mjs stats` |
+| DC-87 `spiral/events.md` | ➖ | ✅ | 2026-12-13: контракт 5 событий, журнал `var/spiral/events.jsonl`, тест; панель — в 1.27.0, выкладка ждёт «да»; проверка — `node --test scripts/spiral-events.test.mjs` и `node scripts/spiral-event.mjs stats` |
 
 ## Внешние сервисы
 

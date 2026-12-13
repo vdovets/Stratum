@@ -24,7 +24,7 @@ test('событие пишется одной строкой с контрак�
   const record = emit({
     type: 'session.start', data: session, session: 's1', root: dir, now: at('2026-12-13T22:00:00Z'),
   })
-  assert.equal(record.v, 1)
+  assert.equal(record.schema_version, 1)
   assert.equal(record.type, 'session.start')
   assert.equal(record.module, 'session')
   assert.equal(record.session, 's1')
@@ -223,4 +223,15 @@ test('ошибка журнала не ломает заявку', () => {
   } finally {
     delete process.env.SPIRAL_EVENTS_ROOT
   }
+})
+
+test('старый журнал из .cache переносится в var/spiral', () => {
+  const dir = root()
+  mkdirSync(join(dir, '.cache', 'spiral'), { recursive: true })
+  writeFileSync(join(dir, '.cache', 'spiral', 'events.jsonl'),
+    '{"v":1,"ts":"2026-12-13T22:00:00.000Z","type":"session.start","module":"session","session":"s1","data":{"topic":"t","paths":["docs/"]}}\n')
+  const rows = read({ root: dir })
+  assert.equal(rows.length, 1)
+  assert.ok(existsSync(join(dir, 'var', 'spiral', 'events.jsonl')))
+  assert.equal(rows[0].type, 'session.start')
 })
