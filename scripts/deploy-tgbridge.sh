@@ -210,7 +210,7 @@ if [ "$NO_PORTAL" = 0 ]; then
         ( sudo find /opt/stacks/portal/html -mindepth 1 -delete && sudo cp -a '$HOUT/.' /opt/stacks/portal/html/ ) ) && \
       ls -dt /opt/stacks/portal/html.bak-* | tail -n +4 | xargs -r sudo rm -rf && \
       echo -n '   файлов: ' && sudo find /opt/stacks/portal/html -type f | wc -l && \
-      rm -rf '$HBUILD' '$HOUT'"; then
+      sudo rm -rf '$HBUILD' '$HOUT'"; then
     echo "   портал обновлён"
     PORTAL_FILES="$(ssh_run "sudo find /opt/stacks/portal/html -type f | wc -l" | tr -d ' ')"
     spiral_event deploy.ok \
@@ -288,4 +288,8 @@ if [ "$PORTAL_ONLY" = 1 ]; then
     "${PORTAL_FILES:-0}" "${PORTAL_BACKUP:-}" \
     "$([ "${PORTAL_FILES:-0}" -gt 0 ] && echo ok || echo failed)" \
     || echo "ВНИМАНИЕ: реестр выкладок не записан" >&2
+fi
+if [ "$PORTAL_ONLY" = 1 ] && [ "${PORTAL_FILES:-0}" = 0 ]; then
+  echo "Деплой портала не удался — код 1" >&2
+  exit 1
 fi
