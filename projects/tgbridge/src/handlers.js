@@ -13,6 +13,7 @@ const bindingModel = require('./features/bindings');
 const watchers = require('./features/watchers');
 const { ALLOWED, WORKDIR, TOPIC_ALIASES } = require('./config');
 const { applyEventDecision } = require('./lib/decisions');
+const { mdToHtml } = require('./lib/text');
 const { roleOf } = require('./roles');
 const { getApi } = require('./dsh/client');
 const { unmappedSessions, createTopicForSession } = require('./features/sessions');
@@ -119,10 +120,7 @@ async function handleTopicsCallback(cb, chatId, threadId, role) {
   if (String(cb.data) === 'tp:registry') {
     await tg('answerCallbackQuery', { callback_query_id: cb.id });
     const view = registryIndex.menuView(registryIndex.readSnapshot());
-    return tg('editMessageText', {
-      chat_id: chatId, message_id: cb.message.message_id,
-      text: view.text, reply_markup: view.keyboard, disable_web_page_preview: true,
-    });
+    return editRegistryView(chatId, cb.message.message_id, view);
   }
   const parsed = topicsIndex.parseCallback(cb.data);
   if (parsed.kind === 'stale' || parsed.kind === 'not-topics') return stale();
@@ -160,8 +158,22 @@ async function handleRegistryCallback(cb, chatId) {
     return tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Список устарел — /registry' });
   }
   await tg('answerCallbackQuery', { callback_query_id: cb.id });
+  return editRegistryView(chatId, cb.message.message_id, view);
+}
+
+/**
+ * Правка сообщения витрины: markdown → HTML, при отказе Telegram — простым текстом.
+ * Ссылки темы живут в markdown, поэтому HTML — основной путь, а не украшение.
+ */
+async function editRegistryView(chatId, messageId, view) {
+  const rich = await tg('editMessageText', {
+    chat_id: chatId, message_id: messageId,
+    text: mdToHtml(view.text), parse_mode: 'HTML',
+    reply_markup: view.keyboard, disable_web_page_preview: true,
+  });
+  if (rich.ok || /message is not modified/i.test(String(rich.description || ''))) return rich;
   return tg('editMessageText', {
-    chat_id: chatId, message_id: cb.message.message_id,
+    chat_id: chatId, message_id: messageId,
     text: view.text, reply_markup: view.keyboard, disable_web_page_preview: true,
   });
 }
