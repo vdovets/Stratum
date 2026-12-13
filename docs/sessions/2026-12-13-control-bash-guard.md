@@ -20,6 +20,7 @@ guards: логик 7, навигатор 8, методист 6
 - Долг в `backlog.md` понижен с P2 до P3 и переформулирован.
 - 0.7.1: `record()` маскирует `command`/`path`/`reason` — аудит перестал хранить токены; локальная запись от 06.12 обезврежена.
 - `docs/secrets-contour.md` — карта всех слоёв контура секретов и найденных дыр.
+- Долг P3 закрыт: `scripts/pdf-text.mjs` + 5 тестов — разбор PDF без внешних утилит (проверено на присланном PDF: 12 страниц, 19 670 знаков, кириллица 0.82).
 ## Проверки
 - приёмка: 3 вопроса (спрашивает / молчит / отказ) — до кода, в тестах.
 - `npm test` в `dsh-control` — 56/56; `portal-sync --check` — «продуктовых правок нет»; `links-check` — чисто.
@@ -32,5 +33,5 @@ guards: логик 7, навигатор 8, методист 6
 ## Публикация
 нет
 ## Дифф
-- `infra/dsh-control/*` (0.7.1: маска аудита), `docs/control-and-safety.md`, `docs/secrets-contour.md`, `docs/backlog.md`, `docs/portal/{control,plugins}.md`, `docs/host/README.md`.
+- `infra/dsh-control/*` (0.7.1), `scripts/pdf-text.mjs` + тест, `docs/secrets-contour.md`, `docs/control-and-safety.md`, `docs/backlog.md`, `docs/portal/{control,plugins}.md`, `docs/host/README.md`.
 Простыми словами: теперь и команда в терминале, читающая файл с токенами, спрашивает разрешения — а не только «показать файл» через инструмент.
