@@ -1,0 +1,34 @@
+# Portainer как стек, а не ручной `docker run`.
+#
+# Панель ставится раньше стека — это единственное исключение из правила «только
+# стеки». Но жить дальше она должна так же, как остальные стеки: конфиг в git,
+# тег фиксирован, обновление = «поменять тег и redeploy», откат = вернуть тег.
+#
+# Том `portainer_data` создаётся снаружи (external) — данные панели при
+# пересоздании контейнера не трогаются.
+services:
+  portainer:
+    image: portainer/portainer-ce:2.45.5
+    container_name: portainer
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - proxy_net
+    # Панель обязана отвечать: без healthcheck авто-обновление невозможно —
+    # нечем заметить, что новая версия не поднялась.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9000/api/system/status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+networks:
+  proxy_net:
+    external: true
+
+volumes:
+  portainer_data:
+    external: true

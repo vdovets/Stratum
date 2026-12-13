@@ -28,6 +28,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | GitHub-цикл 13.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-13` | `.worktrees/github-loop-2026-12-13` | — | в работе | 2026-12-13 |
+| Portainer как стек: воспроизводимое обновление | `chore/portainer-stack-1` | `.worktrees/portainer-stack-1` | — | в работе | 2026-12-13 |
 | Бэкап, память по смыслу, свежесть и Kuma | `fix/backup-memory-1` | `.worktrees/backup-memory-1` | — | в работе | 2026-12-13 |
 | Витрина Spiral Stratum 2 — контур, история, реестр, зеркало | `feat/spiral-showcase-2` | `.worktrees/vitrina-2` | — | в работе | 2026-12-13 |
 | Граница чтения — шелл (профиль DSH и приватные ключи) | `feat/control-bash-guard-1` | `.worktrees/control-bash-guard-1` | — | в работе | 2026-12-13 |
