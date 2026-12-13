@@ -70,6 +70,23 @@ def json_call(url, timeout=120):
     return json.loads(call('GET', url, timeout=timeout))
 
 
+def disk_space():
+    """Сколько места на Диске: total_space/used_space из /v1/disk (байты)."""
+    data = json_call(f'{API}/')
+    total = int(data.get('total_space') or 0)
+    used = int(data.get('used_space') or 0)
+    return {'total': total, 'used': used, 'free': max(0, total - used)}
+
+
+def check_space(free, need, margin=100 * 1024 * 1024):
+    """Не начинать выгрузку, если на Диске не хватает места: 2026-12-13 архив
+    вырос до 1,1 ГБ, а предел хранилища — 112,7 ГБ на семь комплектов."""
+    if free and free < need + margin:
+        raise RuntimeError(
+            f'на Диске мало места: свободно {free / 1e9:.1f} ГБ, '
+            f'нужно {need / 1e9:.1f} ГБ + {margin / 1e9:.1f} ГБ запаса')
+
+
 def remote_path(name):
     return f'disk:/{FOLDER}/{name}'
 
@@ -249,6 +266,7 @@ def upload_set():
     manifest_done = False
     try:
         size, digest = make_archive(local)
+        check_space(disk_space()['free'], size)
         total_parts = max(1, -(-size // part_bytes))
         parts = []
         for index in range(total_parts):
@@ -273,7 +291,10 @@ def upload_set():
         }
         upload_manifest(manifest)
         manifest_done = True
+        space = disk_space()
         print(f'uploaded {manifest_name} ({len(parts)} частей, {size / 1e6:.0f} MB)')
+        print(f"Диск: занято {space['used'] / 1e9:.2f} из {space['total'] / 1e9:.1f} ГБ, "
+              f"свободно {space['free'] / 1e9:.1f} ГБ")
     except Exception:
         if not manifest_done:
             for name in uploaded:
@@ -400,6 +421,9 @@ def main():
     if '--list' in args:
         for item in sorted(list_items(), key=lambda i: str(i.get('name'))):
             print(item.get('type'), item.get('name'), item.get('size'))
+        space = disk_space()
+        print(f"Диск: занято {space['used'] / 1e9:.2f} из {space['total'] / 1e9:.1f} ГБ, "
+              f"свободно {space['free'] / 1e9:.1f} ГБ")
         return
     if '--verify' in args:
         idx = args.index('--verify')

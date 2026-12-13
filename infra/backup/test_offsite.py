@@ -123,6 +123,25 @@ with tempfile.TemporaryDirectory() as tmp:
           mod._part_sha256(path, 100, 300) == hashlib.sha256(payload[100:400]).hexdigest())
     check('sha256 файла целиком', mod.sha256_file(path) == hashlib.sha256(payload).hexdigest())
 
+# --- место на Диске ---------------------------------------------------------
+GB = 1024 ** 3
+ok_space = True
+try:
+    mod.check_space(10 * GB, 1.1 * GB)
+except Exception:
+    ok_space = False
+check('места хватает — проверка проходит', ok_space)
+
+raised = False
+try:
+    mod.check_space(1.0 * GB, 1.1 * GB)
+except RuntimeError as exc:
+    raised = 'мало места' in str(exc)
+check('места не хватает — отказ с понятным текстом', raised)
+
+check('запас 100 МБ учитывается', mod.check_space(1.2 * GB, 1.1 * GB) is None)
+check('неизвестный объём (0) не блокирует выгрузку', mod.check_space(0, 5 * GB) is None)
+
 failed = results.count(False)
 print(f"offsite: pass {len(results) - failed}, fail {failed} из {len(results)}")
 sys.exit(1 if failed else 0)

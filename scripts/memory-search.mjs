@@ -5,7 +5,7 @@
  *       `docs/sessions/` через серверный Ollama (bge-m3), запрос — косинусная
  *       близость, ответ — топ-5 фрагментов с путями и строками. Модель не
  *       вызывается: это поиск, а не генерация.
- * @exports main, parseArgs, collectFiles, docProfile, embedTexts, buildIndex,
+ * @exports main, parseArgs, collectFiles, chunkText, embedTexts, buildIndex,
  *          searchIndex, cosine, topK, encodeVector, decodeVector, saveIndex,
  *          loadIndex, estimateTokens, QUESTIONS, bench
  *
@@ -31,7 +31,7 @@
  * Код возврата: 0 — ок, 1 — расхождение или провал приёмки, 2 — аргументы/Ollama.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -42,8 +42,8 @@ const DEFAULT_REPO = resolve(HERE, '..')
 const INDEX_PATH = '.cache/memory-index.json'
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://172.20.0.1:11434'
 const MODEL = process.env.MEMORY_SEARCH_MODEL || 'bge-m3'
-const INDEX_VERSION = 2
-const PROFILE_CHARS = 1200
+const INDEX_VERSION = 3
+const CHUNK_CHARS = 1500
 const EMBED_BATCH = 8
 // Русский markdown: примерно 2,5 символа на токен (docs/decisions/0020: 3 МБ ≈ 1,2–1,5 млн).
 const CHARS_PER_TOKEN = 2.5
@@ -79,55 +79,41 @@ function collectFiles(repo = DEFAULT_REPO) {
 }
 
 /**
- * «Голова документа»: заголовок, начало и список разделов — один вектор на файл.
+ * Фрагменты документа: абзацами, до CHUNK_CHARS символов, со строкой начала.
  *
- * Почему не режем на фрагменты по 3000 символов: корпус — 3,8 МБ, а bge-m3 на
- * 6 vCore даёт ~450 символов в секунду, то есть фрагментный индекс — часы.
- * Голова даёт полное покрытие за минуты и отвечает на вопрос «где это», а не
- * «в какой строке»; строка в ответе — 1, точное место человек открывает сам.
- * Фрагментный режим — отдельный долг в docs/backlog.md.
- *
- * Возвращает [{ line, text }] — тот же контракт, что был у chunkText.
+ * Почему так, а не «голова документа»: голова отвечает «где», но не «в какой
+ * строке». Полный фрагментный индекс дороже (корпус 3,8 МБ против ~0,45 МБ
+ * голов), но точнее; 13.12 решено строить его, а голову оставить в истории.
+ * Шапка карточек (`--- … ---`) в фрагменты не идёт: это служебные поля.
  */
-function docProfile(text, { maxChars = PROFILE_CHARS } = {}) {
+function chunkText(text, { maxChars = CHUNK_CHARS, minChars = 120 } = {}) {
   let clean = String(text).replace(/\r\n/g, '\n').trim()
   if (!clean) return []
-  // Шапка карточек (--- key: value ---) — служебная: в текст профиля не идёт.
   const front = /^---\n[\s\S]*?\n---\n/.exec(clean)
-  if (front) clean = clean.slice(front[0].length).trim()
+  let offset = 0
+  if (front) { offset = front[0].split('\n').length - 1; clean = clean.slice(front[0].length).trim() }
   const lines = clean.split('\n')
-  const titleLine = lines.find((line) => /^#\s+\S/.test(line)) || ''
-  const title = (titleLine || lines[0] || '').replace(/^#\s+/, '').trim()
-
-  const intro = []
-  for (const line of lines) {
-    if (line === titleLine) continue
-    if (/^#{1,4}\s/.test(line)) break
-    if (line.trim()) intro.push(line.trim())
-    if (intro.join(' ').length >= 320) break
+  const chunks = []
+  let buf = []
+  let chars = 0
+  let start = 0
+  const flush = () => {
+    const body = buf.join('\n').trim()
+    if (body.length >= minChars) chunks.push({ line: offset + start + 1, text: body })
+    buf = []
+    chars = 0
   }
+  lines.forEach((line, index) => {
+    if (!buf.length) start = index
+    buf.push(line)
+    chars += line.length + 1
+    if (chars >= maxChars || (line.trim() === '' && chars >= maxChars * 0.6)) flush()
+  })
+  flush()
+  return chunks
+}
 
-  // Разделы важнее «ещё немного вступления»: на вопрос «как проверяют карточку»
-  // отвечает заголовок раздела и его первая строка, а не первый абзац документа.
-  const sections = []
-  let current = null
-  for (const line of lines) {
-    const head = /^#{2,4}\s+(\S.*)$/.exec(line)
-    if (head) {
-      current = { title: head[1].trim(), text: '' }
-      sections.push(current)
-      continue
-    }
-    if (current && !current.text && line.trim() && !line.startsWith('|')) current.text = line.trim()
-  }
-
-  const parts = [title, intro.join(' ').slice(0, 320)]
-  for (const section of sections.slice(0, 14)) {
-    parts.push(section.text ? `• ${section.title}: ${section.text}` : `• ${section.title}`)
-  }
-  const out = parts.filter(Boolean).join('\n').replace(/\n{3,}/g, '\n\n').trim()
-  return [{ line: 1, text: out.slice(0, maxChars + 500) }]
-}/** Вектор в base64 float32: 1024 числа — 5,5 КБ строки вместо 20 КБ JSON-массива. */
+/** Вектор в base64 float32: 1024 числа — 5,5 КБ строки вместо 20 КБ JSON-массива. */
 function encodeVector(values) {
   const vec = Float32Array.from(values)
   return Buffer.from(vec.buffer, vec.byteOffset, vec.byteLength).toString('base64')
@@ -187,7 +173,7 @@ async function embedTexts(texts, { url = OLLAMA_URL, model = MODEL, fetchImpl = 
 }
 
 function emptyIndex() {
-  return { version: INDEX_VERSION, model: MODEL, profileChars: PROFILE_CHARS, builtAt: null, files: {} }
+  return { version: INDEX_VERSION, model: MODEL, chunkChars: CHUNK_CHARS, builtAt: null, files: {} }
 }
 
 function loadIndex(repo = DEFAULT_REPO, indexPath = INDEX_PATH) {
@@ -245,7 +231,7 @@ async function buildIndex({
       checkpoint()
       continue
     }
-    const chunks = docProfile(text)
+    const chunks = chunkText(text)
     const vectors = await embed(chunks.map((c) => c.text))
     index.files[rel] = {
       sha: digest,
@@ -290,8 +276,9 @@ const QUESTIONS = [
     expect: 'docs/offsite-backup.md',
   },
   {
+    // Ответ живёт в двух документах: разбор кандидатов и сравнение с Битрикс24.
     q: 'почему для задач выбрали Plane, а не Битрикс24',
-    expect: 'docs/opensource-task-system.md',
+    expect: ['docs/opensource-task-system.md', 'docs/bitrix24-crm.md'],
   },
   {
     q: 'почему не завели базу и вектора для памяти проекта',
@@ -312,12 +299,15 @@ async function bench({ repo = DEFAULT_REPO, indexPath = INDEX_PATH, log = () => 
   const index = loadIndex(repo, indexPath)
   if (!index) throw new Error('индекса нет — сначала --build')
   const files = collectFiles(repo)
-  const corpusChars = files.reduce((sum, rel) => sum + statSync(resolve(repo, rel)).size, 0)
+  // Считаем символы, а не байты: кириллица — два байта, и «3,8 МБ» дало бы
+  // завышенную оценку токенов почти в полтора раза.
+  const corpusChars = files.reduce((sum, rel) => sum + readFileSync(resolve(repo, rel), 'utf8').length, 0)
   const rows = []
   for (const item of QUESTIONS) {
     const started = Date.now()
     const results = await searchIndex(item.q, { index, top: 5 })
-    const rank = results.findIndex((r) => r.path === item.expect)
+    const expects = Array.isArray(item.expect) ? item.expect : [item.expect]
+    const rank = results.findIndex((r) => expects.includes(r.path))
     const chars = results.reduce((sum, r) => sum + r.text.length, 0)
     rows.push({
       question: item.q,
@@ -453,7 +443,7 @@ export {
   main,
   parseArgs,
   collectFiles,
-  docProfile,
+  chunkText,
   embedTexts,
   buildIndex,
   searchIndex,
@@ -468,5 +458,5 @@ export {
   bench,
   INDEX_PATH,
   MODEL,
-  PROFILE_CHARS,
+  CHUNK_CHARS,
 }

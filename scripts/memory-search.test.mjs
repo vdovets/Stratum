@@ -14,7 +14,7 @@ import test from 'node:test'
 
 import {
   buildIndex,
-  docProfile,
+  chunkText,
   cosine,
   decodeVector,
   encodeVector,
@@ -23,7 +23,7 @@ import {
   saveIndex,
   searchIndex,
   topK,
-  PROFILE_CHARS,
+  CHUNK_CHARS,
 } from './memory-search.mjs'
 
 /** Детерминированный «эмбеддер»: три темы вместо 1024 измерений. */
@@ -50,25 +50,27 @@ function tempRepo(files) {
   return repo
 }
 
-test('голова документа: заголовок, начало и разделы с первой строкой', () => {
-  const text = ['---', 'topic: Бэкапы', '---', '# Про бэкапы', '', 'Внешние копии уходят на Диск частями.', '', '## Схема', 'таймер 03:30', '', '## Проверка', 'команда'].join('\n')
-  const chunks = docProfile(text)
+test('фрагменты: шапка карточки пропускается, строка начала верная', () => {
+  const text = ['---', 'topic: Бэкапы', '---', '# Про бэкапы', '', 'Внешние копии уходят на Диск частями.', '', '## Схема', 'таймер 03:30'].join('\n')
+  const chunks = chunkText(text, { maxChars: 10000, minChars: 10 })
   assert.equal(chunks.length, 1)
-  assert.equal(chunks[0].line, 1)
-  assert.ok(chunks[0].text.startsWith('Про бэкапы'), chunks[0].text)
-  assert.ok(chunks[0].text.includes('Внешние копии уходят на Диск частями.'), chunks[0].text)
-  assert.ok(chunks[0].text.includes('• Схема: таймер 03:30'), chunks[0].text)
-  assert.ok(chunks[0].text.includes('• Проверка: команда'), chunks[0].text)
-  assert.ok(!chunks[0].text.includes('topic: Бэкапы'), 'шапка карточки в профиль не идёт')
-  assert.ok(chunks[0].text.length <= PROFILE_CHARS + 500)
+  assert.equal(chunks[0].line, 4, 'первая строка после шапки — четвёртая')
+  assert.ok(chunks[0].text.includes('Внешние копии'), chunks[0].text)
+  assert.ok(!chunks[0].text.includes('topic: Бэкапы'), 'шапка в фрагмент не идёт')
 })
 
-test('голова документа: длинный текст обрезается, пустой пропускается', () => {
-  const long = '# Тема\n\n' + 'текст '.repeat(2000)
-  const chunks = docProfile(long)
-  assert.equal(chunks.length, 1)
-  assert.ok(chunks[0].text.length <= PROFILE_CHARS + 400, String(chunks[0].text.length))
-  assert.deepEqual(docProfile('   '), [])
+test('фрагменты: длинный текст режется и каждая часть помнит строку', () => {
+  const paragraph = 'Слово '.repeat(120)
+  const text = Array.from({ length: 8 }, (_, i) => `## Раздел ${i}\n\n${paragraph}`).join('\n\n')
+  const chunks = chunkText(text, { maxChars: 1500, minChars: 50 })
+  assert.ok(chunks.length >= 3, 'документ должен разрезаться')
+  let previous = 0
+  for (const chunk of chunks) {
+    assert.ok(chunk.text.length <= 1500 + 800, String(chunk.text.length))
+    assert.ok(chunk.line >= 1 && chunk.line > previous - 1)
+    previous = chunk.line
+  }
+  assert.deepEqual(chunkText('   ', {}), [])
 })
 
 test('вектор переживает base64-кодирование', () => {
