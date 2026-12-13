@@ -73,6 +73,13 @@ Windows-ные. Полигон `infra/dsh-laptop` рассчитан на WSL2 �
 
 Если клон уже сделан с `main` — переключить: `git -C $env:USERPROFILE\dsh\repo fetch origin feat/laptop-bridge-1` и `git -C $env:USERPROFILE\dsh\repo checkout feat/laptop-bridge-1`.
 
+Ещё проще — без переключения ветки: скачать установщик по прямой ссылке
+(репозиторий публичный) и запустить с уже сделанным клоном:
+
+`Invoke-WebRequest https://raw.githubusercontent.com/vdovets/Stratum/feat/laptop-bridge-1/scripts/windows-plugins.ps1 -OutFile $env:USERPROFILE\dsh\windows-plugins.ps1`
+
+затем `powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\dsh\windows-plugins.ps1 -DryRun`.
+
 Девять из двенадцати пакетов ставятся из реестра и **не требуют клона** — если репозитория нет, `windows-plugins.ps1` сам пропустит три локальных с предупреждением.
 
 **Переносимые (ставятся на ноутбуке, сервер не нужен):**
