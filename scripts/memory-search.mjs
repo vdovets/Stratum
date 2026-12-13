@@ -31,7 +31,7 @@
  * Код возврата: 0 — ок, 1 — расхождение или провал приёмки, 2 — аргументы/Ollama.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -188,11 +188,27 @@ function loadIndex(repo = DEFAULT_REPO, indexPath = INDEX_PATH) {
   }
 }
 
-function saveIndex(index, repo = DEFAULT_REPO, indexPath = INDEX_PATH) {
+/** Незавершённая сборка живёт отдельно: живой индекс не должен «усыхать» на время прогона. */
+function partialPath(indexPath = INDEX_PATH) {
+  return `${indexPath}.partial`
+}
+
+/**
+ * Записать индекс. `atomic` — через временный файл и rename: читатель видит либо
+ * старую версию целиком, либо новую, но не полуфайл.
+ */
+function saveIndex(index, repo = DEFAULT_REPO, indexPath = INDEX_PATH, { atomic = false } = {}) {
   const file = resolve(repo, indexPath)
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
   index.builtAt = new Date().toISOString()
-  writeFileSync(file, JSON.stringify(index), { mode: 0o600 })
+  const body = JSON.stringify(index)
+  if (atomic) {
+    const tmp = `${file}.tmp-${process.pid}`
+    writeFileSync(tmp, body, { mode: 0o600 })
+    renameSync(tmp, file)
+  } else {
+    writeFileSync(file, body, { mode: 0o600 })
+  }
   return file
 }
 
@@ -208,7 +224,10 @@ async function buildIndex({
   embed = (texts) => embedTexts(texts),
   log = () => {},
 } = {}) {
-  const previous = force ? null : loadIndex(repo, indexPath)
+  // Продолжение — из partial, если есть: оборванная сборка не начинается заново.
+  const partialIndexPath = partialPath(indexPath)
+  if (force) rmSync(resolve(repo, partialIndexPath), { force: true })
+  const previous = force ? null : (loadIndex(repo, partialIndexPath) || loadIndex(repo, indexPath))
   const index = emptyIndex()
   const files = collectFiles(repo)
   let reused = 0
@@ -216,8 +235,10 @@ async function buildIndex({
   let done = 0
   // Чекпоинт: первый прогон по 368 документам идёт часами, и терять его
   // из-за обрыва нельзя — сохраняем каждые 20 файлов; продолжение допишет остальное.
-  const checkpoint = (forceSave = false) => {
-    if (forceSave || done % 20 === 0) saveIndex(index, repo, indexPath)
+  // Чекпоинт пишется в *.partial, а не в живой индекс: иначе на время пересборки
+  // покрытие падает (13.12 видели 140 файлов из 420) и поиск отвечает по обрезку.
+  const checkpoint = () => {
+    if (done % 20 === 0) saveIndex(index, repo, partialIndexPath)
   }
 
   for (const rel of files) {
@@ -242,7 +263,9 @@ async function buildIndex({
     checkpoint()
     log(`  ${rel}: ${chunks.length} фрагментов`)
   }
-  checkpoint(true)
+  // Готовый индекс подменяет живой одним rename, затем partial убирается.
+  saveIndex(index, repo, indexPath, { atomic: true })
+  rmSync(resolve(repo, partialIndexPath), { force: true })
   index.builtAt = new Date().toISOString()
   return { index, files: files.length, reused, embedded }
 }
@@ -362,7 +385,7 @@ async function main(argv = process.argv.slice(2)) {
 
   if (args.build) {
     const { index, files, reused, embedded } = await buildIndex({ repo, indexPath, force: args.force, log })
-    const file = saveIndex(index, repo, indexPath)
+    const file = resolve(repo, indexPath)
     const chunks = Object.values(index.files).reduce((s, f) => s + f.chunks.length, 0)
     console.log(`индекс: ${files} файлов, ${chunks} фрагментов (новых ${embedded}, переиспользовано ${reused} файлов)`)
     console.log(`файл: ${file}`)
@@ -383,6 +406,9 @@ async function main(argv = process.argv.slice(2)) {
     for (const rel of stale) console.log(`устарел: ${rel}`)
     for (const rel of extra) console.log(`лишний: ${rel}`)
     const bad = missing.length + stale.length + extra.length
+    if (existsSync(resolve(repo, partialPath(indexPath)))) {
+      console.log(`незавершённая сборка: ${partialPath(indexPath)} — живой индекс не тронут`)
+    }
     console.log(`индекс: ${files.length} документов, расхождений ${bad}`)
     return bad ? 1 : 0
   }
@@ -398,6 +424,7 @@ async function main(argv = process.argv.slice(2)) {
     console.log(`модель: ${index.model} · файлов: ${Object.keys(index.files).length} · фрагментов: ${chunks}`)
     console.log(`объём фрагментов: ${(chars / 1e6).toFixed(2)} МБ ≈ ${estimateTokens(chars)} токенов`)
     console.log(`собран: ${index.builtAt} · файл: ${resolve(repo, indexPath)}`)
+    if (existsSync(resolve(repo, partialPath(indexPath)))) console.log(`незавершённая сборка: ${partialPath(indexPath)}`)
     return 0
   }
 
@@ -440,6 +467,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
 }
 
 export {
+  partialPath,
   main,
   parseArgs,
   collectFiles,

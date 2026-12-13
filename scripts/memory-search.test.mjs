@@ -7,7 +7,7 @@
  *   node --test scripts/memory-search.test.mjs
  */
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -171,4 +171,61 @@ test('индекс читается с диска и не принимает ч�
 test('оценка токенов по символам согласована с 0020', () => {
   assert.equal(estimateTokens(2500), 1000)
   assert.equal(estimateTokens(0), 0)
+})
+
+test('сборка не трогает живой индекс: чекпоинт в *.partial, подмена в конце', async () => {
+  const repo = tempRepo({ 'docs/a.md': 'alpha '.repeat(60) })
+  try {
+    const embed = fakeEmbed()
+    await buildIndex({ repo, embed, indexPath: 'state/index.json' })
+    const liveBefore = JSON.parse(readFileSync(join(repo, 'state/index.json'), 'utf8'))
+    const seen = []
+    const inspecting = async (texts) => {
+      if (!seen.length) {
+        seen.push(
+          existsSync(join(repo, 'state/index.json.partial')),
+          Object.keys(JSON.parse(readFileSync(join(repo, 'state/index.json'), 'utf8')).files),
+        )
+      }
+      return texts.map(() => [1, 0, 0])
+    }
+    writeFileSync(join(repo, 'docs/b.md'), 'alpha второй '.repeat(60))
+    await buildIndex({ repo, embed: inspecting, indexPath: 'state/index.json' })
+    assert.equal(seen[1] !== undefined, true)
+    assert.deepEqual(seen[1], ['docs/a.md'], 'во время сборки живой индекс остаётся прежним')
+    const liveAfter = JSON.parse(readFileSync(join(repo, 'state/index.json'), 'utf8'))
+    assert.deepEqual(Object.keys(liveAfter.files).sort(), ['docs/a.md', 'docs/b.md'])
+    assert.equal(existsSync(join(repo, 'state/index.json.partial')), false, 'partial убран после подмены')
+    assert.deepEqual(Object.keys(liveBefore.files), ['docs/a.md'])
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('оборванная сборка оставляет *.partial и продолжается с него', async () => {
+  const files = {}
+  for (let i = 0; i < 21; i++) files[`docs/f${i}.md`] = `alpha ${i} `.repeat(40)
+  const repo = tempRepo(files)
+  try {
+    let calls = 0
+    const failing = async (texts) => {
+      calls += texts.length
+      if (calls > 20) throw new Error('обрыв')
+      return texts.map(() => [1, 0, 0])
+    }
+    await assert.rejects(() => buildIndex({ repo, embed: failing, indexPath: 'state/index.json' }))
+    assert.equal(existsSync(join(repo, 'state/index.json.partial')), true, 'чекпоинт сохранён в partial')
+    assert.equal(existsSync(join(repo, 'state/index.json')), false, 'живой индекс не создан')
+
+    const reuse = { count: 0 }
+    const embed2 = async (texts) => { reuse.count += texts.length; return texts.map(() => [1, 0, 0]) }
+    const done = await buildIndex({ repo, embed: embed2, indexPath: 'state/index.json' })
+    assert.equal(reuse.count, 1, 'переиспользовано 20 файлов, досчитан один')
+    const live = JSON.parse(readFileSync(join(repo, 'state/index.json'), 'utf8'))
+    assert.equal(Object.keys(live.files).length, 21)
+    assert.equal(existsSync(join(repo, 'state/index.json.partial')), false)
+    assert.equal(done.reused, 20)
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
 })

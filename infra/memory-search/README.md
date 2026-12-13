@@ -20,14 +20,37 @@
 
 | Файл | Что делает |
 |---|---|
-| `memory-search.service` | one-shot: `refresh.sh`, `Nice=10`, таймаут 4 ч |
+| `memory-search.service` | one-shot: `refresh.sh`, `Nice=10`, таймаут 6 ч |
 | `memory-search.timer` | ежедневно 04:20 + разброс до 15 мин, `Persistent=true` |
-| `refresh.sh` | lock от двойного прогона, `docker exec dsh node scripts/memory-search.mjs --build`, лог в `/var/log/memory-search-refresh.log` |
+| `refresh.sh` | lock от двойного прогона, `docker exec dsh node scripts/memory-search.mjs --build`, сверка `--check`, push в Kuma, лог в `/var/log/memory-search-refresh.log` |
 | `scripts/install-memory-search-timer.sh` | установка: проверка → `--apply` |
 
 Почему `docker exec`, а не запуск на хосте: node, скрипт и `/workspace` живут
 в контейнере `dsh`; на хосте нет ни того же node, ни того же пути. Ollama при этом
 на хосте — из контейнера она видна по адресу моста `172.20.0.1:11434`.
+
+## Тревога: монитор «Индекс памяти»
+
+Сборка раньше была видна только в логе: «тихая зелёная ночь» и «сломалось»
+выглядели одинаково. Теперь есть push-монитор Kuma **id 29 «Индекс памяти»**
+(интервал 180000 с ≈ 50 ч, канал «Telegram · тема Алерты»):
+
+- `refresh.sh` после успешной сборки пушит `up` с числом файлов и расхождений
+  (`files-420-drift-0`), при падении — `down build-failed-rcN` или
+  `down container-...`;
+- URL пинга лежит на хосте в `/root/.kuma-memory-push` (600); значение не печатается
+  и в git не попадает;
+- нет файла — работа идёт как раньше, без пуша (тихий режим для стенда).
+
+Проверка: `node scripts/kuma-monitor.mjs status 29` — UP и последнее сообщение;
+ручной пуш с хоста: `sudo sh -c 'curl -fsS "$(cat /root/.kuma-memory-push)?status=up&msg=manual" >/dev/null'`.
+
+## Незавершённая сборка
+
+Чекпоинт каждые 20 файлов пишется в `.cache/memory-index.json.partial`, живой
+индекс подменяется одним `rename` только по завершении. Поэтому во время
+пересборки (раньше — 140 файлов из 420 в моменте) поиск отвечает по полному
+индексу, а `--check` и `--stats` показывают «незавершённая сборка».
 
 ## Применение
 

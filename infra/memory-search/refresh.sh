@@ -5,12 +5,17 @@
 # но мост виден из контейнера (172.20.0.1:11434), поэтому сеть есть.
 #
 # Инкрементальность — внутри скрипта: файл с тем же sha1 не пересчитывается,
-# поэтому ежедневный прогон стоит секунды. Чекпоинт каждые 20 файлов: оборванный
-# прогон продолжается, а не начинается заново.
+# поэтому ежедневный прогон стоит секунды. Чекпоинт каждые 20 файлов идёт в
+# `.cache/memory-index.json.partial`, а живой индекс подменяется одним rename
+# только по завершении: поиск во время сборки не отвечает по обрезку.
 #
 # Замок — flock ВНУТРИ контейнера: он живёт, пока жив процесс сборки. `mkdir`-замок
 # на хосте после kill -9 (OOM, TimeoutStartSec) остался бы навсегда и молча
 # блокировал бы все следующие ночи, а orphan-процесс внутри контейнера — нет.
+#
+# Тревога: push-монитор Kuma «Индекс памяти» (URL в /root/.kuma-memory-push, 600).
+# up — сборка прошла (в сообщении число файлов и расхождений), down — сломалась
+# инфраструктура или сборка упала. Без URL работа идёт как раньше, без пуша.
 #
 # Коды: 0 — собрано или нечего собирать; 1 — поломка инфраструктуры (нет контейнера).
 # Запуск: systemd-таймер infra/memory-search/memory-search.timer (04:20 + разброс).
@@ -21,28 +26,55 @@ CONTAINER=${CONTAINER:-dsh}
 SCRIPT=/workspace/scripts/memory-search.mjs
 LOCK=/tmp/memory-search.lock
 LOG=${LOG:-/var/log/memory-search-refresh.log}
+KUMA_FILE=${KUMA_PUSH_FILE:-/root/.kuma-memory-push}
+LOG_KEEP=${LOG_KEEP:-2000}
 
 log() { echo "$(date -Is) $*" | tee -a "$LOG"; }
-fail() { log "$*"; exit 1; }
+
+kuma_push() {
+  # $1 — status (up/down), $2 — короткий код без пробелов: сообщение уходит в query.
+  [ -s "$KUMA_FILE" ] || return 0
+  url=$(cat "$KUMA_FILE")
+  curl -fsS -m 15 -G "$url" --data-urlencode "status=$1" --data-urlencode "msg=$2" >/dev/null 2>&1 || true
+}
+
+fail() {
+  # Первый аргумент — русский текст для лога, второй — код для монитора.
+  log "$2: $1"
+  kuma_push down "$2"
+  exit 1
+}
+
+# Лог растёт по строке на файл: держим хвост, чтобы не заводить logrotate.
+trim_log() {
+  [ -f "$LOG" ] || return 0
+  lines=$(wc -l < "$LOG" 2>/dev/null || echo 0)
+  if [ "$lines" -gt "$LOG_KEEP" ]; then
+    tail -n "$LOG_KEEP" "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+  fi
+}
 
 # 1. Контейнер должен быть жив: это ошибка инфраструктуры, а не «ещё не смёржено».
 running=$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null) \
-  || fail "нет контейнера $CONTAINER — проверьте docker"
-[ "$running" = "true" ] || fail "контейнер $CONTAINER не запущен (running=$running)"
+  || fail "нет контейнера $CONTAINER — проверьте docker" no-container
+[ "$running" = "true" ] || fail "контейнер $CONTAINER не запущен (running=$running)" container-stopped
 
-# 2. Скрипта ещё нет в main (до мержа PR #552) — честный пропуск, не ошибка.
+# 2. Скрипта ещё нет в main — честный пропуск, не ошибка.
 if ! docker exec "$CONTAINER" test -f "$SCRIPT" 2>/dev/null; then
   log "нет $SCRIPT в $CONTAINER — пропуск (ждёт мержа PR #552)"
+  kuma_push up skip-no-script
+  trim_log
   exit 0
 fi
 
 # 3. flock нужен для замка; нет его — это поломка образа, а не «уже идёт».
 docker exec "$CONTAINER" test -x /usr/bin/flock 2>/dev/null \
-  || fail "в $CONTAINER нет /usr/bin/flock — замок невозможен, образ изменился"
+  || fail "в $CONTAINER нет /usr/bin/flock — замок невозможен, образ изменился" no-flock
 
 # 4. Замок: пробный захват, чтобы отличить «уже идёт» от падения сборки.
 if ! docker exec "$CONTAINER" flock -n "$LOCK" true 2>/dev/null; then
   log "внутри $CONTAINER уже идёт сборка (замок $LOCK занят) — выходим"
+  trim_log
   exit 0
 fi
 
@@ -51,5 +83,20 @@ docker exec -w /workspace "$CONTAINER" flock -n "$LOCK" \
   node scripts/memory-search.mjs --build >>"$LOG" 2>&1
 rc=$?
 dur=$(( $(date +%s) - start ))
-log "memory-search --build: код $rc, ${dur}s"
-exit "$rc"
+
+if [ "$rc" -ne 0 ]; then
+  log "memory-search --build: код $rc, ${dur}s"
+  kuma_push down "build-failed-rc$rc"
+  trim_log
+  exit "$rc"
+fi
+
+# 5. Сверка: индекс мог не догнать правки, сделанные во время сборки. Это не
+# поломка, но число расхождений полезно видеть в сообщении монитора.
+check=$(docker exec -w /workspace "$CONTAINER" node scripts/memory-search.mjs --check 2>&1 | tail -1)
+drift=$(printf '%s' "$check" | sed -n 's/.*расхождений \([0-9][0-9]*\).*/\1/p')
+files=$(printf '%s' "$check" | sed -n 's/.*индекс: \([0-9][0-9]*\) документов.*/\1/p')
+log "memory-search --build: код 0, ${dur}s; $check"
+kuma_push up "files-${files:-?}-drift-${drift:-?}"
+trim_log
+exit 0
