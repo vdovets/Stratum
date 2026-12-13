@@ -36,6 +36,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Реестр тем: живой источник с моста | `feat/registry-bridge-1` | `.worktrees/registry-bridge-1` | — | в работе | 2026-12-13 |
 | Реестр тем: связь с темами Telegram | `feat/registry-topics-1` | `.worktrees/registry-topics-1` | — | в работе | 2026-12-13 |
 | Реестр тем: снимок по таймеру и метки | `feat/registry-live-1` | `.worktrees/registry-live-1` | — | в работе | 2026-12-13 |
+| Реестр: исправление пути снимка | `fix/registry-run-path-1` | `.worktrees/registry-fix-1` | — | в работе | 2026-12-13 |
 | Свежесть бэкапа в Kuma | `chore/backup-freshness-1` | `.worktrees/backup-freshness-1` | — | в работе | 2026-12-13 |
 | Страница памяти и замер качества поиска | `docs/memory-portal-1` | `.worktrees/memory-portal` | — | в работе | 2026-12-13 |
 | Триплекс 11 — долги «Триплекс 10»: журнал в индексе, теги релизов, маяк | `docs/portal-journal-hash` | `.worktrees/triplex-11-hash` | — | в работе | 2026-12-13 |
