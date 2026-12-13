@@ -9,7 +9,7 @@ services:
   # Здесь она переживает рестарт dsh: сервис только спит, работа приходит извне.
   # Сеть та же (proxy_net) — Ollama виден по 172.20.0.1:11434, как и из dsh.
   memory-index:
-    image: stratum/dsh:0.2.2-rc.5-pwm
+    image: stratum/dsh:0.2.2-rc.5-pwm2
     container_name: memory-index
     restart: unless-stopped
     # Образ агентский: его entrypoint — `dsh`, поэтому `command: sleep infinity`
@@ -31,7 +31,7 @@ services:
       - proxy_net
 
   dsh:
-    image: stratum/dsh:0.2.2-rc.5-pwm
+    image: stratum/dsh:0.2.2-rc.5-pwm2
     container_name: dsh
     restart: unless-stopped
     # DSH не принимает 0.0.0.0: слушает только конкретный адрес интерфейса,
