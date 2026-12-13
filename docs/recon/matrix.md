@@ -26,6 +26,7 @@
 | ST-18 `plane` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | стек 17, HTTPS 200, 2026-12-08 |
 | ST-19 `plane-hook` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | стек 18, health 200, доставка в тему идёт |
 | ST-20 `spiral-site` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | стек 19, HTTPS 200, 2026-12-09 |
+| ST-21 `ollama` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | стек 21, `bge-m3`; 13.12 лимиты `cpus: 4` и запрет свопа (`infra/ollama/README.md`) |
 
 ## Домены
 
@@ -100,8 +101,9 @@
 | TM-04 `stratum-antivirus-reminder` | ✅ | ✅ | ежедневно 09:00 CET, пинг Kuma id 20 |
 | TM-05 `stratum-token-rotation` | ✅ | ✅ | 08.12: таймер `enabled/active`, dry-run чистый; 09.12: монитор Kuma id 22 и секрет на хосте, ручной пинг 200 (`docs/kuma-rotation.md`) |
 | TM-06 `plane-engine` | ❌ | ✅ | 13.12: файлы готовы (`infra/plane/engine/`), таймер ждёт «да» владельца (SES-5) |
+| TM-07 `memory-search` | ❔ | ✅ | 13.12: файлы и установщик готовы (`infra/memory-search/`), скрипт сборки придёт с мержем #552 |
 | BK-01 офсайт на Диск | ✅ | ✅ | после restic, 7 архивов |
-| DT-01 `btc-db` | ✅ | ✅ | описана в карте |
+
 | DT-02 `counter.db` | ✅ | ✅ | restore проверен 2026-12-03 |
 | DT-04 `portainer_data` | ✅ | ✅ | |
 | DT-05 `search_cache` | ✅ | ✅ | именованный том; безымянные удалены |

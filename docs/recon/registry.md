@@ -26,6 +26,7 @@
 | ST-18 | `plane` | стенд задач: Plane CE (web/api/MCP) | ✅ стек 17, HTTPS 2026-12-08 |
 | ST-19 | `plane-hook` | приёмник вебхуков Plane → тема Telegram | ✅ стек 18, 2026-12-09 |
 | ST-20 | `spiral-site` | публичная витрина Spiral Stratum | ✅ стек 19, HTTPS 200, 2026-12-09 |
+| ST-21 | `ollama` | локальные эмбеддинги `bge-m3` для `memory-search` (порт 172.20.0.1:11434) | ✅ стек 21, модель `bge-m3` загружена; 13.12 лимиты `cpus: 4` + запрет свопа, `infra/ollama/README.md` |
 
 ## Домены и маршруты
 
@@ -100,6 +101,7 @@
 | TM-04 | `stratum-antivirus-reminder.timer` | ежедневно 09:00 CET (10:00 МСК), пинг Kuma id 20 | ✅ 06.12, `docs/kuma-antivirus.md` |
 | TM-05 | `stratum-token-rotation.timer` | ежедневно 04:20 CET (05:20 МСК), ротация токенов моста с окном; пинг Kuma id 22 на любом исходе | ✅ 08.12: таймер `enabled/active`, dry-run чистый; 09.12: монитор 22 и секрет на хосте, ручной пинг 200; `docs/stratum-mcp-tokens.md`, `docs/kuma-rotation.md` |
 | TM-06 | `plane-engine.timer` | каждые 5 минут, `docker exec dsh node scripts/plane-engine.mjs --apply --alert-on-error`, лог `/var/log/plane-engine.log`, ошибка → тема 7450 | 🕓 13.12: файлы `infra/plane/engine/`, установка ждёт «да» (SES-5) |
+| TM-07 | `memory-search.timer` | ежедневно 04:20 + разброс 15 мин, `docker exec dsh node scripts/memory-search.mjs --build`, лог `/var/log/memory-search-refresh.log` | 🕓 13.12: файлы `infra/memory-search/`, установка до мержа #552 безопасна (без скрипта — пропуск) |
 | BK-01 | офсайт на Яндекс Диск | после restic | ✅ |
 
 ## Данные и тома
