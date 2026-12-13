@@ -23,7 +23,8 @@ export const AREAS = [
     paths: ['projects/tgbridge/src/'],
     // Строже с 12.12: схема одна страницу не заменяет — нужен текст «что умеет».
     pages: ['docs/portal/bot-features.md'],
-    hint: 'страница «Бот» — docs/portal/bot-features.md (что умеет); схема bot-flow.svg дополняет, но одна не считается',
+    minLines: 5,
+    hint: 'страница «Бот» — docs/portal/bot-features.md (что умеет), минимум 5 строк; схема bot-flow.svg дополняет, но одна не считается',
   },
   {
     name: 'бэкап',
@@ -35,18 +36,21 @@ export const AREAS = [
     name: 'приёмник и плагины',
     paths: ['infra/'],
     pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md'],
-    hint: 'страница «Плагины», «MCP» или «Второе мнение»',
+    minLines: 3,
+    hint: 'страница «Плагины», «MCP» или «Второе мнение», минимум 3 строки',
   },
   {
     name: 'крипто',
     paths: ['projects/crypto/'],
     pages: ['docs/portal/crypto.md'],
-    hint: 'страница «Крипта» — docs/portal/crypto.md (что собираем, где смотреть, что дальше)',
+    minLines: 3,
+    hint: 'страница «Крипта» — docs/portal/crypto.md (что собираем, где смотреть, что дальше), минимум 3 строки',
   },
   {
     name: 'портал',
     paths: ['docs/portal/', 'docs/recon/', 'docs/security.md', 'docs/inventory.md'],
     pages: ['docs/portal/', 'docs/recon/', 'docs/security.md', 'docs/inventory.md'],
+    minLines: 1,
     hint: 'источники портала меняются самим PR — отдельная страница не нужна',
   },
 ]
@@ -65,6 +69,23 @@ export function defaultGit(args) {
   return execFileSync('git', args, { encoding: 'utf8' })
 }
 
+/**
+ * Сколько строк добавлено по каждому файлу (для проверки глубины страницы).
+ * Бинарные файлы отдают «-» — считаем ноль.
+ */
+export function changedLineStats({ base = 'origin/main', git = defaultGit } = {}) {
+  const out = {}
+  const raw = git(['diff', '--numstat', '--merge-base', base, 'HEAD'])
+  for (const line of String(raw).split('\n')) {
+    if (!line.trim()) continue
+    const [added, , ...rest] = line.split('\t')
+    const file = rest.join('\t')
+    if (!file) continue
+    out[file] = { added: added === '-' ? 0 : Number(added) || 0 }
+  }
+  return out
+}
+
 /** Причина обхода: явный флаг важнее маркера в теле PR. */
 export function readBypass({ body = '', bypass = '' } = {}) {
   if (bypass) return String(bypass).trim()
@@ -77,7 +98,7 @@ export function readBypass({ body = '', bypass = '' } = {}) {
  * @returns {{ok: boolean, areas: Array<{name:string, pages:string[], hint:string}>,
  *           reason: string, bypassed?: string}}
  */
-export function checkPortal({ files = [], body = '', bypass = '' } = {}) {
+export function checkPortal({ files = [], stats = null, body = '', bypass = '' } = {}) {
   if (!Array.isArray(files)) {
     return { ok: false, areas: [], reason: 'не удалось получить список изменённых файлов (проверьте --base)' }
   }
@@ -98,8 +119,16 @@ export function checkPortal({ files = [], body = '', bypass = '' } = {}) {
   if (product.length === 0) {
     return { ok: true, areas: [], reason: 'продуктовых правок нет — страница не нужна' }
   }
-  const missing = product.filter((area) =>
-    !files.some((file) => area.pages.some((p) => file.startsWith(p))))
+  // Глубина: страница должна не просто появиться в диффе, а измениться на
+  // minLines строк (без статистики глубину не судим — так работают тесты и --files).
+  const covered = (area) => {
+    const pages = files.filter((file) => area.pages.some((p) => file.startsWith(p)))
+    if (!pages.length) return false
+    if (!stats) return true
+    const added = pages.reduce((n, file) => n + (Number(stats[file] && stats[file].added) || 0), 0)
+    return added >= (area.minLines || 0)
+  }
+  const missing = product.filter((area) => !covered(area))
   if (missing.length === 0) {
     return { ok: true, areas: product, reason: 'страницы обновлены: ' + product.map((a) => a.name).join(', ') }
   }
@@ -137,8 +166,10 @@ function main(argv = process.argv.slice(2)) {
   const flagName = '--allow-no-portal'
   const bypass = flag(flagName) || (argv.includes(flagName) ? opt(flagName, '') : '')
   let changed = null
+  let stats = null
   try {
     changed = changedFiles({ base: opt('--base', 'origin/main'), files })
+    stats = files ? null : changedLineStats({ base: opt('--base', 'origin/main') })
   } catch (e) {
     // Fail-closed: без диффа проверять нечего, а «чисто» было бы враньём.
     console.error('портал: не смог получить дифф (' + (e.message.split('\n')[0]) + ') — проверьте --base')
@@ -146,6 +177,7 @@ function main(argv = process.argv.slice(2)) {
   }
   const result = checkPortal({
     files: changed,
+    stats,
     body: process.env.PR_BODY || opt('--body'),
     bypass,
   })

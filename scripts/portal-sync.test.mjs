@@ -20,6 +20,13 @@ test('код бота без страницы — отказ с подсказк
   assert.match(res.areas[0].hint, /Бот/)
 })
 
+test('страница обновилась на 1 строку — это ещё не обновление', () => {
+  const files = ['projects/tgbridge/src/ui.js', 'docs/portal/bot-features.md']
+  assert.equal(checkPortal({ files, stats: { 'docs/portal/bot-features.md': { added: 1 } } }).ok, false)
+  assert.equal(checkPortal({ files, stats: { 'docs/portal/bot-features.md': { added: 6 } } }).ok, true)
+  assert.equal(checkPortal({ files }).ok, true, 'без статистики глубину не судим (--files, тесты)')
+})
+
 test('код бота требует текста «что умеет», а не любой страницы или схемы', () => {
   assert.equal(checkPortal({ files: ['projects/tgbridge/src/tasks.js', 'docs/portal/bot-features.md'] }).ok, true)
   // Схема дополняет страницу, но сама её не заменяет (строже с 12.12).

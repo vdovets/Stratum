@@ -300,6 +300,31 @@ async function guardSessionGuards() {
   return false
 }
 
+/**
+ * Маркеры обхода живут в теле PR, а `--update` его не переписывает: без этого
+ * шага CI не видел причину обхода после обновления ветки (долг 13.12).
+ */
+async function syncBypassMarkers(pr) {
+  if (!pr || !token) return
+  const pairs = []
+  const guardsReason = flagValue('--allow-no-guards') || flagValue('--multi-branch')
+  if (guardsReason) pairs.push(['guards-bypass', guardsReason])
+  if (flagValue('--allow-no-portal')) pairs.push(['portal-bypass', flagValue('--allow-no-portal')])
+  if (!pairs.length) return
+  const current = String(pr.body || '')
+  let body = current
+  for (const [key, reason] of pairs) {
+    if (new RegExp('^\\s*' + key + ':', 'mi').test(body)) continue
+    body = body.replace(/\s+$/, '') + '\n\n' + key + ': ' + reason + '\n'
+  }
+  if (body === current) return
+  const res = await api('/repos/' + owner + '/' + repo + '/pulls/' + pr.number, {
+    method: 'PATCH',
+    body: JSON.stringify({ body }),
+  })
+  console.log(res.ok ? 'тело PR: маркеры обхода дописаны' : 'тело PR не обновилось: ' + res.text)
+}
+
 async function enableAutoMerge(pr) {
   const decision = shouldAutoMerge({
     explicitAuto: has('--auto'),
@@ -401,13 +426,14 @@ function isAncestor(ref, head) {
   }
 }
 
-async function waitChecks(sha) {
+async function waitChecks(sha, { autoUpdate = false } = {}) {
   const limit = Number(opt('--timeout', '1200')) // секунды
   // Интервал опроса: в фикстурах — миллисекунды, иначе 15 с.
   const poll = Number(process.env.GH_PR_POLL_MS)
   const step = Number.isFinite(poll) && poll > 0 ? poll : 15000
   const started = Date.now()
   let last = ''
+  let rebaseTried = false
   while (Date.now() - started < limit * 1000) {
     const res = await api(`/repos/${owner}/${repo}/commits/${sha}/check-runs?per_page=100`)
     const runs = res.json && Array.isArray(res.json.check_runs) ? res.json.check_runs : []
@@ -418,6 +444,26 @@ async function waitChecks(sha) {
       ? `${runs.length - pending.length}/${runs.length} проверок готово`
       : 'проверок пока нет'
     if (line !== last) { console.log('   ' + line); last = line }
+    // Авто-мерж не обновляет ветку сам: при `behind` делаем rebase+push один раз
+    // и продолжаем ждать (долг 13.12).
+    if (autoUpdate && !rebaseTried && ownerRepo && token) {
+      rebaseTried = true
+      try {
+        const list = await api(`/repos/${owner}/${repo}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`)
+        const pr = Array.isArray(list.json) ? list.json[0] : null
+        if (pr && pr.mergeable_state === 'behind') {
+          const moved = rebaseOnBase('behind')
+          if (moved) {
+            sha = git('rev-parse', 'HEAD')
+            console.log('   ветка обновлена, жду проверки нового коммита')
+            await new Promise((resolve) => setTimeout(resolve, step))
+            continue
+          }
+        }
+      } catch (e) {
+        console.log('   обновление ветки: ' + e.message)
+      }
+    }
     if (runs.length && !pending.length) {
       if (bad.length) {
         console.error('проверки красные: ' + bad.map((run) => run.name + ' (' + run.conclusion + ')').join(', '))
@@ -452,12 +498,13 @@ async function updateFlow() {
     console.log('открытого PR на ветке нет — сначала node scripts/gh-pr.mjs')
   } else {
     console.log('PR #' + pr.number + ': ' + pr.html_url)
+    await syncBypassMarkers(pr)
     await enableAutoMerge(pr)
   }
 
   if (!has('--wait')) return 0
   const head = git('rev-parse', 'HEAD')
-  return waitChecks(head)
+  return waitChecks(head, { autoUpdate: true })
 }
 
 // --- обычный путь: создать PR ---------------------------------------------

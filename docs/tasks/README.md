@@ -6,7 +6,7 @@
 |---|---|---|
 | `registry.json` | человек (агент) | состав: id, тема, расписание, команда, примечание |
 | `status.json` | `scripts/tasks-report.mjs --write` | последний запуск и статус каждой задачи |
-| `host-status.json` | `infra/tasks/tasks-status.py` (таймер на хосте) | статусы systemd-таймеров |
+| `.cache/host-status.json` | `infra/tasks/tasks-status.py` (таймер на хосте) | статусы systemd-таймеров; в git не хранится, чтобы `/workspace` не был грязным |
 
 `registry.json` — единственный источник состава: страница и отчёт читают его,
 а не список в коде. Новая задача = строка здесь, в том же PR.
@@ -25,7 +25,7 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 
 На хосте таймер `tasks-status.timer` раз в 10 минут запускает
 `infra/tasks/tasks-status.py`: читает `systemctl list-timers --output=json`
-и `systemctl is-failed` для сервисов из реестра, пишет `host-status.json`.
+и `systemctl is-failed` для сервисов из реестра, пишет `.cache/host-status.json` (с 13.12 — вне git).
 Без этого файла страница честно показывает «нет данных» — пустой статус
 не выдаётся за «всё хорошо».
 

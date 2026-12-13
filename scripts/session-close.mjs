@@ -77,6 +77,8 @@ export function runPortalCheck({ base = 'origin/main', run = execFileSync, root 
 function main() {
   const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
   const dryRun = process.argv.includes('--dry-run')
+  // --commit: карточку и active.md сразу в коммит, а не в «закоммитьте потом».
+  const commit = process.argv.includes('--commit')
   if (!args.length) {
     console.error('использование: node scripts/session-close.mjs <номер PR | ветка> [--dry-run]')
     return 2
@@ -107,6 +109,18 @@ function main() {
   if (!dryRun) {
     writeFileSync(join(ROOT, card.path), closed)
     execFileSync('node', ['scripts/sessions-index.mjs'], { cwd: ROOT, stdio: 'inherit' })
+    if (commit) {
+      try {
+        execFileSync('git', ['add', card.path, 'docs/sessions/active.md'], { cwd: ROOT })
+        execFileSync('git', ['commit', '-q', '-m', 'docs(sessions): close the ' + (card.title || 'session') + ' card'],
+          { cwd: ROOT })
+        console.log('карточка в коммите — запушьте и откройте docs-PR')
+      } catch (e) {
+        console.error('не смог закоммитить карточку: ' + (e.message || e))
+      }
+    } else {
+      console.log('карточка изменена — закоммитьте её (или повторите с --commit)')
+    }
   }
   console.log(`${dryRun ? 'будет закрыта' : 'закрыта'}: ${card.path} (${info.sha})`)
   // Правило портала: закрытие сессии — последний момент, когда видно, обновилась ли
