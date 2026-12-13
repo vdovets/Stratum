@@ -1,9 +1,9 @@
 ---
 topic: Паритет: десктопный DSH (dgs) — карта разрыва, скелет и специфика
-branch: docs/agents-parity-2
-worktree: .agents/worktrees/agents-parity-2
+branch: docs/agents-parity-2, docs/parity-close-1
+worktree: .agents/worktrees/agents-parity-2, .agents/worktrees/docs/parity-close-1
 pr: #662
-status: в работе
+status: влито
 date: 2026-12-13
 guards: логик 8, навигатор 8, методист 6
 ---
@@ -18,9 +18,10 @@ guards: логик 8, навигатор 8, методист 6
 ## Сделано
 - `docs/agents-parity.md` переписан: §0 слепок, §1 семь осей, §2 скелет/специфика и «скилл — мини-код», §3 задачи со сценариями, §4 границы, приложение 29.11.
 - `docs/knowledge-map.md` — строка обновлена; `docs/sessions/active.md` — строка сессии; факты: ядро 0.2.2-rc.5, 42 бандла (наших 9, сторонних 9), 12 скиллов, 135 карточек, 430 md.
+- 14.12 — §5 «Статус на 14.12» в документе: версии ядра разошлись (0.2.2-rc.5 / 0.3.0-rc.1), плагинов 3 из 12, сценариев 0 из 7; долги темы — 8 строк в `inbox/duty/ledger.md`.
 
 ## Проверки
-- `links-check` — 591 чисто; `knowledge-map --check` — 239/239; `portal-sync --check` — «правок нет»; `check-secrets --all` — чисто; `check-session-card --all` — в бюджете.
+- `links-check` — 605 чисто; `knowledge-map --check` — 244/244; `portal-sync --check` — «правок нет»; `check-secrets --all` — чисто; `check-session-card --all` — в бюджете.
 
 ## Открыто
 - Слепок (S1) — за владельцем; мерж #655 и установка — после «да» (`infra/` — владелец); `docs/portal/plugins.md` отстаёт от профиля (3 против 9) — отдельная задача.
@@ -29,7 +30,7 @@ guards: логик 8, навигатор 8, методист 6
 - Колонка «dgs» — слова владельца плюс серверный профиль, не проверка его машины.
 
 ## Публикация
-нет
+6a5508e
 
 ## Дифф
 - `docs/agents-parity.md`, `docs/knowledge-map.md`, карточка, `docs/sessions/active.md`.
