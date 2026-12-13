@@ -40,6 +40,10 @@ jobs:
         run: node --test infra/dsh-plane-mcp/test/bundle.test.mjs
       - name: Тесты моста ноутбука (probe, отказ без зависания, порт бандла)
         run: node --test infra/laptop-bridge/test/*.test.mjs
+      - name: Тесты сборки конфликтов объединением (реестр, матрица, карта)
+        run: node --test scripts/rebase-union.test.mjs
+      - name: Тесты номеров реестра и матрицы (уникальность ID)
+        run: node --test scripts/recon-ids.test.mjs
       - name: Тесты образа dsh (версия ядра закреплена, pnpm в образе, сенсор на месте)
         run: node --test infra/dsh/test/*.test.mjs
       - name: Тесты установщика плагинов для Windows (версии по аудиту, только переносимые)
