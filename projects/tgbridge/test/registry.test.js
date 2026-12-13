@@ -85,6 +85,13 @@ test('summarize: строки, темы, живые/архив и флаги п�
   assert.equal(areas[0].total, 2);
 });
 
+test('summarize: строка с действием и неполным флагом — в обеих осях, без расхождения счётчика', () => {
+  const { counts } = index.summarize([row({ id: null, flags: ['номер из состояния', 'нет задачи в Plane'] })]);
+  assert.equal(counts.problems, 1);
+  assert.equal(counts.actionable, 1);
+  assert.equal(counts.incomplete, 1);
+});
+
 test('rowLine: тема — номер · поток · сессия, флаги в конце', () => {
   const line = index.rowLine(row({ theme: 'Сверка', id: 'SES-28', thread: 39, status: 'живая', flags: ['нет номера'] }));
   assert.match(line, /\[Сверка\]\(https:\/\/t\.me\/c\/1234567890\/39\) — SES-28 · #39 · живая \(a\) ⚠ нет номера/);

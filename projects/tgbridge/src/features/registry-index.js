@@ -22,7 +22,6 @@ const MAX_AGE_MS = 15 * 60 * 1000;
 const AREA_ORDER = ['workspace', 'crypto', 'journal'];
 const AREA_LABELS = { workspace: 'Stratum chat ai', crypto: 'crypto', journal: 'journal' };
 /** Порядок флагов в сводке: от частого к редкому, как в docs/topics-registry.md. */
-/** Порядок флагов в сводке: от частого к редкому, как в docs/topics-registry.md. */
 const FLAG_ORDER = ['нет номера', 'номер из состояния', 'нет задачи в Plane', 'архив, задача «В работе»', 'задача без сессии'];
 /** Флаги, где нужно действие человека; остальные — неполные данные (номер/связь). */
 const ACTION_FLAGS = ['задача без сессии', 'архив, задача «В работе»', 'нет задачи в Plane'];
@@ -103,8 +102,9 @@ function summarize(rows, areas = {}) {
       counts.problems += 1;
       box.problems += 1;
       // «Требует действия» и «неполные данные» — разный вес: владелец читает первое.
+      // Строка может быть и «действием», и «неполной»: счётчики — две оси, не доли.
       if (flags.some((flag) => ACTION_FLAGS.includes(flag))) counts.actionable += 1;
-      else counts.incomplete += 1;
+      if (flags.some((flag) => !ACTION_FLAGS.includes(flag))) counts.incomplete += 1;
     }
     for (const flag of flags) counts.flags[flag] = (counts.flags[flag] || 0) + 1;
   }
