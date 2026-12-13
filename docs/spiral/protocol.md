@@ -141,6 +141,11 @@
    `docs/backlog.md`.
 5. Методист дописывает карточки в `docs/spiral/incidents/<YYYY-MM>.jsonl`
    (append, одна строка — один JSON) и при необходимости `state.json`.
+
+**Событие стража.** После каждого прогона — факт в шину, а не только в чат:
+`node scripts/spiral-event.mjs guard <logic|navigator|methodist> --findings N --p1 M`.
+Журнал `.cache/spiral/events.jsonl`, контракт — `docs/spiral/events.md`, панель —
+`/spiral.html`. Ошибка записи не отменяет стража.
 6. В отчёте сессии — строка ровно `стражи: логик N, навигатор M, методист K`;
    модель Методиста (форк/карточка) — отдельной строкой примечания.
 

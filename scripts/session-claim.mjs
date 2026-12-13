@@ -24,6 +24,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { emit } from './lib/spiral-events.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_ROOT = resolve(HERE, '..')
@@ -106,6 +107,14 @@ function sessionId(opts) {
   return 'pid-' + process.pid
 }
 
+/** Событие — факт для панели, а не условие заявки: ошибка записи не ломает claim. */
+function record(type, session, data) {
+  try {
+    emit({ type, session, data })
+  } catch (error) {
+    if (process.env.SPIRAL_EVENTS_DEBUG) console.error('событие ' + type + ': ' + error.message)
+  }
+}
 export function main(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv)
   if (opts.error) {
@@ -136,6 +145,13 @@ export function main(argv = process.argv.slice(2)) {
     }
     for (const hit of hits) {
       console.log(`занято: ${hit.paths.join(', ')} — ${hit.claim.topic} (${hit.claim.id})`)
+      record('claim.overlap', sessionId(opts), {
+        stage: 'check',
+        paths: opts.paths,
+        heldBy: hit.claim.id,
+        heldTopic: hit.claim.topic || 'без темы',
+        heldPaths: hit.paths,
+      })
     }
     return 1
   }
@@ -147,7 +163,16 @@ export function main(argv = process.argv.slice(2)) {
     const id = sessionId(opts)
     const hits = overlap(opts.paths, liveClaims(opts), { session: id })
     if (hits.length) {
-      for (const hit of hits) console.log(`уже занято: ${hit.paths.join(', ')} — ${hit.claim.topic} (${hit.claim.id})`)
+      for (const hit of hits) {
+        console.log(`уже занято: ${hit.paths.join(', ')} — ${hit.claim.topic} (${hit.claim.id})`)
+        record('claim.overlap', id, {
+          stage: 'claim',
+          paths: opts.paths,
+          heldBy: hit.claim.id,
+          heldTopic: hit.claim.topic || 'без темы',
+          heldPaths: hit.paths,
+        })
+      }
       console.log('заявка не записана: сначала договоритесь или сузьте пути')
       return 1
     }
@@ -157,6 +182,7 @@ export function main(argv = process.argv.slice(2)) {
       session: id, topic: opts.topic, paths: opts.paths, ttl: opts.ttl, ts: opts.now,
     }
     writeFileSync(join(dir, id + '.json'), JSON.stringify(claim, null, 2) + '\n')
+    record('session.start', id, { topic: opts.topic || 'без темы', paths: opts.paths, ttl: opts.ttl })
     console.log(`заявлено: ${opts.paths.join(', ')} (${id}, ${opts.ttl} мин)`)
     return 0
   }

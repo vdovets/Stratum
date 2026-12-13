@@ -52,6 +52,8 @@ jobs:
         run: node --test scripts/plane-engine.test.mjs
       - name: Тесты имени сессии (тема, границы, один номер задачи)
         run: node --test scripts/session-name.test.mjs
+      - name: Тесты шины событий Спирали (запись, фильтры, секреты, заявки)
+        run: node --test scripts/spiral-events.test.mjs
       - name: Тесты меток тем (фиксированный список, идемпотентный план)
         run: node --test scripts/plane-labels.test.mjs
       - name: Тесты реестра тем (папка, тема, номер, сессия, расхождения)

@@ -42,6 +42,7 @@ import { checkPortal } from './portal-sync.mjs'
 import { liveClaims, overlap as claimOverlap } from './session-claim.mjs'
 import { checkCard } from './check-session-card.mjs'
 import { checkAcceptance } from './lib/acceptance.mjs'
+import { emit } from './lib/spiral-events.mjs'
 
 const argv = process.argv.slice(2)
 const has = (flag) => argv.includes(flag)
@@ -95,6 +96,15 @@ if (has('--help') || has('-h')) {
 
 const gitRaw = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 
+/** Событие шины — факт для панели, а не условие PR: журнал недоступен — не падаем. */
+function recordEvent(payload) {
+  try {
+    emit(payload)
+  } catch (error) {
+    if (process.env.SPIRAL_EVENTS_DEBUG) console.log('   событие: ' + error.message)
+  }
+}
+
 /**
  * Предупреждение о чужих заявках: если дифф ветки задевает путь, который держит
  * соседняя живая сессия (scripts/session-claim.mjs), говорим об этом до PR.
@@ -105,9 +115,25 @@ function warnClaims() {
     const changed = execFileSync('git', ['diff', '--name-only', 'origin/main...HEAD'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean)
     if (!changed.length) return
+    recordEvent({
+      type: 'diff.touched',
+      session: process.env.DSH_SESSION_ID || branch,
+      data: { branch, files: changed, count: changed.length },
+    })
     for (const hit of claimOverlap(changed, liveClaims())) {
       console.log('   соседняя сессия: ' + hit.claim.topic + ' (' + hit.claim.id + ') держит ' +
         hit.paths.join(', ') + ' — договоритесь, если правите то же')
+      recordEvent({
+        type: 'claim.overlap',
+        session: process.env.DSH_SESSION_ID || branch,
+        data: {
+          stage: 'pr',
+          paths: hit.paths,
+          heldBy: hit.claim.id,
+          heldTopic: hit.claim.topic || 'без темы',
+          heldPaths: hit.claim.paths || [],
+        },
+      })
     }
   } catch { /* карты нет — не повод останавливать PR */ }
 }

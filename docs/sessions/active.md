@@ -50,6 +50,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Сверка бэклога с очередью — что уже закрыто | `docs/debts-refresh-1` | `.worktrees/debts-refresh` | — | в работе | 2026-12-13 |
 | Служебные темы: закрытую тоже открываем | `feat/topic-reopen-1` | `.worktrees/topic-reopen-1` | — | в работе | 2026-12-13 |
 | Служебные темы: проверка живости и авто-восстановление | `feat/topic-health-1` | `.worktrees/topic-health-1` | — | в работе | 2026-12-13 |
+| Спираль: события — контракт и шина | `feat/spiral-events-1` | `.worktrees/spiral-events-1` | — | в работе | 2026-12-13 |
 | Статус сессии после суток: регистр правил без «manual» | `docs/session-status-1` | `.worktrees/status-1` | — | в работе | 2026-12-13 |
 | Страница памяти и замер качества поиска | `docs/memory-portal-1` | `.worktrees/memory-portal` | — | в работе | 2026-12-13 |
 | Триплекс 11 — долги «Триплекс 10»: журнал в индексе, теги релизов, маяк | `docs/triplex-11-close` | `.worktrees/triplex-11-close` | — | в работе | 2026-12-13 |

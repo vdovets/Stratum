@@ -9,6 +9,8 @@ import os
 import re
 import json
 import html
+import datetime as dt
+import time
 
 import md
 
@@ -18,6 +20,19 @@ SOURCE = os.path.join(ROOT, 'spiral.md')
 STATE = os.path.join(REPO, 'docs', 'spiral', 'state.json')
 INCIDENTS = os.path.join(REPO, 'docs', 'spiral', 'incidents')
 IMPROVEMENTS = os.path.join(REPO, 'docs', 'improvements.json')
+EVENTS = os.path.join(REPO, '.cache', 'spiral', 'events.jsonl')
+
+# Модули шины: подпись и статус — презентация; статус считается только из журнала.
+MODULES = [
+    ('session', 'сессии', 'старт сессии и заявка путей', True),
+    ('claims', 'заявки', 'пересечение с чужой заявкой', True),
+    ('diff', 'диффы', 'пути ветки перед PR', True),
+    ('guards', 'стражи', 'находки Логика, Навигатора, Методиста', True),
+    ('deploy', 'выкладки', 'успешная выкладка бота и портала', True),
+    ('memory', 'память', 'индекс и эмбеддинги bge-m3', False),
+    ('ai-proxy', 'AI-прокси', 'учёт токенов и политика наружу', False),
+    ('plugins', 'плагины', 'DSH-плагины и MCP', False),
+]
 
 STAGES = {
     'S0': 'запись', 'S1': 'покрытие', 'S2': 'уроки',
@@ -158,10 +173,140 @@ def _improvements(items):
             + lines + '</tbody></table>')
 
 
+def _events():
+    """Журнал шины: битые строки пропускаем, новые сверху."""
+    rows = []
+    try:
+        with open(EVENTS, encoding='utf-8') as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(row, dict) and row.get('type') and row.get('ts'):
+                    rows.append(row)
+    except OSError:
+        return []
+    rows.sort(key=lambda row: str(row.get('ts') or ''), reverse=True)
+    return rows
+
+
+def _event_when(value):
+    text = str(value or '')
+    match = re.match(r'(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})', text)
+    if not match:
+        return _short(value)
+    return f'{match.group(3)}.{match.group(2)} {match.group(4)}:{match.group(5)}'
+
+
+def _age_hours(value):
+    text = str(value or '').replace('Z', '+00:00')
+    try:
+        moment = dt.datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=dt.timezone.utc)
+    return (time.time() - moment.timestamp()) / 3600
+
+
+def _event_summary(row):
+    data = row.get('data') or {}
+    kind = row.get('type')
+    if kind == 'session.start':
+        return str(data.get('topic') or '')
+    if kind == 'diff.touched':
+        return f"{data.get('count', '?')} файлов · {data.get('branch', '')}"
+    if kind == 'guard.finding':
+        return f"{data.get('guard', '?')}: находок {data.get('findings', '?')}, P1 {data.get('p1', '?')}"
+    if kind == 'claim.overlap':
+        return f"{data.get('stage', '?')} · {data.get('heldTopic', '')}"
+    if kind == 'deploy.ok':
+        return f"{data.get('target', '?')} {data.get('version', '?')} · {data.get('commit', '?')}"
+    return ''
+
+
+def _modules_table(events):
+    seen = {}
+    for row in events:
+        name = str(row.get('module') or '—')
+        item = seen.setdefault(name, {'count': 0, 'last': row})
+        item['count'] += 1
+        if str(row.get('ts') or '') > str(item['last'].get('ts') or ''):
+            item['last'] = row
+
+    rows = []
+    known = set()
+    for name, title, what, wired in MODULES:
+        known.add(name)
+        item = seen.get(name)
+        if not wired:
+            status = '<span class=chip>ждёт подключения</span>'
+        elif not item:
+            status = '<span class=chip>нет событий</span>'
+        else:
+            age = _age_hours(item['last'].get('ts'))
+            status = 'виден' if age is not None and age <= 24 else 'молчит'
+        count = item['count'] if item else 0
+        last = '—'
+        if item:
+            last = f"{_event_when(item['last'].get('ts'))} · {item['last'].get('type')}"
+        rows.append(
+            f'<tr><td><code>{html.escape(name)}</code></td>'
+            f'<td>{html.escape(title)}</td>'
+            f'<td class=d>{html.escape(what)}</td>'
+            f'<td class=d>{count}</td>'
+            f'<td class=d>{html.escape(last)}</td>'
+            f'<td class=d>{status}</td></tr>')
+
+    for name, item in sorted(seen.items()):
+        if name in known:
+            continue
+        age = _age_hours(item['last'].get('ts'))
+        status = 'виден' if age is not None and age <= 24 else 'молчит'
+        rows.append(
+            f'<tr><td><code>{html.escape(name)}</code></td>'
+            f'<td>—</td><td class=d>событие вне контракта</td>'
+            f'<td class=d>{item["count"]}</td>'
+            f'<td class=d>{html.escape(_event_when(item["last"].get("ts")))} · '
+            f'{html.escape(str(item["last"].get("type") or ""))}</td>'
+            f'<td class=d>{status}</td></tr>')
+
+    return ('<table><thead><tr><th scope="col">модуль</th><th scope="col">что</th>'
+            '<th scope="col">описание</th><th scope="col">событий</th>'
+            '<th scope="col">последнее (UTC)</th><th scope="col">статус</th></tr></thead>'
+            '<tbody>' + ''.join(rows) + '</tbody></table>')
+
+
+def _events_table(events, limit=12):
+    if not events:
+        return ('<p class=hint>Журнал событий пуст: <code>.cache/spiral/events.jsonl</code> '
+                'ещё не создан (в CI его нет). Контракт — '
+                '<a href="https://github.com/vdovets/Stratum/blob/main/docs/spiral/events.md">events.md</a>.</p>')
+    rows = []
+    for row in events[:limit]:
+        session = str(row.get('session') or '')
+        shown = session[-8:] if len(session) > 8 else session
+        rows.append(
+            f'<tr><td class=d>{html.escape(_event_when(row.get("ts")))}</td>'
+            f'<td><code>{html.escape(str(row.get("type") or ""))}</code></td>'
+            f'<td class=d>{html.escape(str(row.get("module") or ""))}</td>'
+            f'<td class=d>{html.escape(shown)}</td>'
+            f'<td>{html.escape(_event_summary(row))}</td></tr>')
+    return ('<table><thead><tr><th scope="col">время (UTC)</th><th scope="col">событие</th>'
+            '<th scope="col">модуль</th><th scope="col">сессия</th>'
+            '<th scope="col">что</th></tr></thead><tbody>'
+            + ''.join(rows) + '</tbody></table>')
+
+
 def page(shell):
     state = _load(STATE, {})
     registry = _load(IMPROVEMENTS, {'items': []})
     incidents = _incidents()
+    events = _events()
     stage = state.get('stage', 'S0')
     stage_label = STAGES.get(stage, '—')
     next_run = state.get('next') or {}
@@ -183,6 +328,14 @@ def page(shell):
           f' · <b>следующий:</b> {html.escape(next_at)}'
           f' · <b>карточек:</b> {len(incidents)}</div>'
         + _figure()
+        + '<h2>Модули шины</h2>'
+        + '<p class=meta>Источник — <code>.cache/spiral/events.jsonl</code>: '
+          '«виден» — событие за последние 24 часа, «молчит» — старее, '
+          '«ждёт подключения» — модуль ещё не пишет в шину. '
+          '<a href="https://github.com/vdovets/Stratum/blob/main/docs/spiral/events.md">Контракт</a>.</p>'
+        + _modules_table(events)
+        + '<h2>Последние события</h2>'
+        + _events_table(events)
         + toc
         + '<div class=guide>' + body_html + '</div>'
         + '<h2>Метрики</h2>' + _metrics(state)
