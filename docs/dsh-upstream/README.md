@@ -49,7 +49,11 @@
 
 ## Что сделать владельцу (одно действие)
 
-Отправить [`session-resync-issue.md`](session-resync-issue.md) в обсуждение DSH.
+**Решение владельца 13.12: сейчас не отправляем.** Текст
+[`session-resync-issue.md`](session-resync-issue.md) и патч лежат готовыми; канал —
+обсуждение DSH (Issues у них выключены). Триггер отправки: обновление DSH или первая
+поломка `resync()` — в консоли браузера `journal is broken but this DSH exposes no
+resync`. Тогда отправляем сразу, без повторного разбора.
 
 **Канал проверен 13.12 по GitHub API:** репозиторий
 [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness) —
@@ -58,6 +62,7 @@
 Discussions». Поэтому трекера-issue у DSH нет — есть Discussions.
 
 Отправка — действие владельца (внешняя переписка); доступ к ней у агента не запрошен.
+Пока триггер не сработал, статус — «готово, не отправлено».
 
 ## Когда патч вольётся
 

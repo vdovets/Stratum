@@ -1,7 +1,8 @@
 # Issue (ready to send): expose session history resync on ISession
 
-Status: **not sent yet** — post it in GitHub Discussions of
-`deepseek-ai/deepseek-harness` (their Issues are disabled). Prepared
+Status: **ready, not sent** — owner decision 2026-12-13: post it in GitHub
+Discussions of `deepseek-ai/deepseek-harness` only when the trigger fires (a DSH
+upgrade or the first broken `resync`); their Issues are disabled. Prepared
 2026-12-10 against `@deepseek-ai/dsh` 0.2.2-rc.5, package
 `@deepseek-ai/dsh-api-session-controller`. Patch:
 [`0001-expose-session-resync.patch`](0001-expose-session-resync.patch).
