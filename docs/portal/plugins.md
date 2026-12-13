@@ -108,6 +108,26 @@ plugin_manager remove_bundle @stratum/approval-telegram
 
 Подтверждения останутся только в вебе.
 
+# 3. Полигон на ноутбуке (2026-12-13)
+
+Тот же набор из семи пакетов ставится на ноутбук владельца как полигон и шаблон
+второго контура: `infra/dsh-laptop` — установщик (`setup.sh`), слой профиля `laptop`
+с абсолютными путями вместо `/run/secrets`, короткие правила (`AGENTS.laptop.md`)
+и локальный портал со страницей и `/health`.
+
+- Семь пакетов: `@stratum/control`, `@stratum/tags`, `@stratum/push`, `@stratum/pwa-brand`,
+  `@stratum/reconnect`, `@stratum/dsh-stratum-mcp`, `@stratum/dsh-plane-mcp`.
+- Профиль создаётся из шаблона `web` (`--from-default-profile`), пакеты встают
+  ссылками `link:` на `infra/dsh-*` — семь строк в `dsh.profile.bundles`.
+- Портал: `bash infra/dsh-laptop/portal/start.sh` → `http://127.0.0.1:8790/` и `/health`
+  (200 — всё зелёное, 503 — причина в JSON).
+- Проверки: `node infra/dsh-laptop/check.mjs --run-preflight` — DSH, профиль,
+  Ollama, теги, подтверждения, preflight; те же данные рисует страница.
+- Границы: без моста теги читаются только, `plane-mcp` выключен до PAT и `uvx`,
+  `stratum-mcp` ждёт `STRATUM_MCP_TOKEN`; прод, `ufw` и серверные секреты не трогаются.
+
+Механика и грабли — [docs/local-dsh-laptop.md](../local-dsh-laptop.md).
+
 # Правила для обоих
 
 - Пакет живёт в `infra/<имя>`, версия — semver, изменения — в `CHANGELOG.md`.

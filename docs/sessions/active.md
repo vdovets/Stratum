@@ -7,6 +7,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Локальный DSH на ноутбуке T490 — полигон | `feat/dsh-laptop-1` | `.agents/worktrees/dsh-laptop-1` | #655 | ждёт владельца: комплект и проверки готовы, мерж за владельцем (infra); живой прогон на T490 — за ним | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 | ждёт ревью: движок/метки/реестр/таймер и маршруты вебхука; установка, метки в Plane и выкладка ждут «да» | 2026-12-13 |
 | Витрина Spiral Stratum 2 — контур, история, реестр, зеркало | `feat/spiral-showcase-2` | `.worktrees/vitrina-2` | — | в работе: стражи пройдены, ждёт PR; деплой после «да» | 2026-12-13 |
 | tgbridge: группы и инструменты Telegram | `feat/tgbridge-groups-1` + `feat/tgbridge-telegram-tools-1` | `.agents/worktrees/tgbridge-groups-1`, `.agents/worktrees/feat/tgbridge-telegram-tools-1` | #307, #309 | ждёт ревью | 2026-12-09 |
@@ -35,6 +36,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Замок сборки индекса внутри скрипта | `fix/memory-lock-1` | `.worktrees/memory-lock-1` | — | в работе | 2026-12-13 |
 | Индекс памяти — чекпоинт в partial, тревога и таймаут | `fix/memory-index-1` | `.worktrees/memory-index-1` | — | в работе | 2026-12-13 |
 | Интервал монитора бэкапа и правка Kuma без UI | `fix/kuma-interval-1` | `.worktrees/kuma-interval-1` | — | в работе | 2026-12-13 |
+| Локальный DSH на ноутбуке T490 — полигон и шаблон второго контура | `feat/dsh-laptop-1` | `.agents/worktrees/dsh-laptop-1` | — | в работе | 2026-12-13 |
 | Метрика круга: недельный свод не должен выглядеть ростом долгов | `fix/circle-import-1` | `.worktrees/circle-import` | — | в работе | 2026-12-13 |
 | Мост: живой /topics.json для реестра | `feat/bridge-topics-endpoint-1` | `.worktrees/bridge-topics-1` | — | в работе | 2026-12-13 |
 | Очередь долгов — статус монитора, push с комплектом, дрейф и --verify | `fix/ops-debts-1` | `.worktrees/ops-debts-1` | — | в работе | 2026-12-13 |

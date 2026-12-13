@@ -1,0 +1,59 @@
+# Слой профиля `laptop`: то, что на сервере берётся из /run/secrets и proxy_net,
+# на полигоне берётся из домашнего каталога и loopback.
+#
+# Это шаблон, а не готовый файл: `__HOME__` и `__REPO__` подставляет
+# `infra/dsh-laptop/setup.sh`, когда дописывает блок в профиль. Руками не править —
+# правка живёт в репозитории, иначе следующая установка её перезапишет.
+#
+# Порядок важен: строки идут после бандлов (`dsh plugin add`), поэтому этот слой
+# выигрывает по `id` и заменяет конфиг строки целиком (см. docs/DETAIL.md).
+
+# Аудит подтверждений и субагентов — в домашнем каталоге полигона, а не в клоне
+# репозитория: иначе каждая сессия пачкает git.
+- id: stratum-control
+  name: '@stratum/control'
+  config:
+    dir: __HOME__/dsh/audit
+
+# Теги: моста на ноутбуке нет, поэтому окно только читает. Когда появится туннель
+# до `tgbridge` или локальный мост — сюда кладётся `tags-token`, и запись включается
+# правкой `allowWrite` в этом файле.
+- id: stratum-tags
+  name: '@stratum/tags'
+  config:
+    endpoint: http://127.0.0.1:8098
+    tokenFile: __HOME__/dsh/secrets/tags-token
+    allowWrite: false
+
+# stratum-mcp: read-only данные Stratum. Токен — ссылкой на credential-провайдер
+# (`__HOME__/.dsh/.credentials.yaml`, вне git), в конфиг значение не попадает.
+# Без токена полигон грузится: строка не валит старт, инструменты просто не отвечают.
+- id: stratum-mcp
+  name: '@deepseek-ai/dsh-mcp-client'
+  inject: [credentials]
+  config:
+    serverName: stratum
+    transport: streamable-http
+    url: https://mcp.offlinenet.io/mcp
+    headers:
+      Authorization: 'Bearer ${credential:STRATUM_MCP_TOKEN}'
+    expandTemplates: true
+    failOnStartupError: false
+    toolCallTimeoutMs: 30000
+
+# plane-mcp: бандл установлен, строка выключена. Официальный MCP-сервер Plane
+# требует PAT и `uvx`; пока их нет, поднимать процесс незачем — пустые ошибки в логе.
+# Включить: PAT в `__HOME__/dsh/secrets/plane.env` (каталог создаёт setup.sh), `uvx` в PATH,
+# затем здесь `disabled: false` и повторный `setup.sh` — профиль генерируется из этого файла.
+- id: plane-mcp
+  name: '@deepseek-ai/dsh-mcp-client'
+  disabled: true
+  config:
+    serverName: plane
+    transport: stdio
+    command: sh
+    args:
+      - -c
+      - 'set -a; [ -f "$HOME/dsh/secrets/plane.env" ] && . "$HOME/dsh/secrets/plane.env"; set +a; exec uvx --from plane-mcp-server==0.3.7 plane-mcp-server stdio'
+    startupTimeoutMs: 180000
+    failOnStartupError: false

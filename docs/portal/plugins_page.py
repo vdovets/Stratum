@@ -10,10 +10,11 @@ import md
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(ROOT, 'plugins.md')
 
-LEAD = ('<p class=lead>Два наших плагина к DSH: что делают, какими командами управляются, '
-        'как проверить и как откатить. Код — <code>infra/dsh-control</code> и '
-        '<code>infra/approvals-plugin</code>, документация пакетов — в их README, DETAIL и '
-        'CHANGELOG.</p>')
+LEAD = ('<p class=lead>Наши плагины к DSH: что делают, какими командами управляются, '
+        'как проверить и как откатить. Код — в <code>infra/dsh-control</code>, '
+        '<code>infra/approvals-plugin</code> и других <code>infra/dsh-*</code>, включая полигон '
+        'на ноутбуке (<code>infra/dsh-laptop</code>); документация пакетов — в их README, '
+        'DETAIL и CHANGELOG.</p>')
 
 
 def page(shell):
