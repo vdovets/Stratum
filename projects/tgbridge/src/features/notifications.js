@@ -21,12 +21,14 @@ const { readJson } = require('../lib/http-json');
 const DEDUPE_TTL_MS = 10 * 60 * 1000;
 const { resolveTarget } = require('../lib/topic-address');
 const { TOPIC_ALIASES } = require('../config');
+// «Человек здесь»: пока вкладка видима, уведомление в тему — шум (ТЗ §5.8).
+const presence = require('./presence');
 const MAX_KEYS = 2000;
 const MAX_TEXT = 3000;
 const JOB_LABEL_LIMIT = 100;
 
 const seen = new Map();   // key -> время доставки
-const counters = { delivered: 0, skipped: 0, failed: 0, fromEvents: 0, fromRequest: 0 };
+const counters = { delivered: 0, skipped: 0, skippedVisible: 0, failed: 0, fromEvents: 0, fromRequest: 0 };
 
 /** Правила классов уведомлений: А — ошибки и отмена хода; Б — фон и конец веб-хода. */
 function rules(cfg) {
@@ -114,6 +116,12 @@ async function notify(input = {}) {
       counters.failed += 1;
       return { ok: false, error: 'чат не разрешён: ' + topic.chatId };
     }
+  }
+  // Тишина, пока вкладка видима: человек и так видит тост в вебе (ТЗ §5.8).
+  // Карточки вопросов и подтверждений идут своими маршрутами — их не гасим.
+  if (presence.quiet() && !input.force) {
+    counters.skippedVisible += 1;
+    return { ok: true, skipped: true, reason: 'visible' };
   }
   if (!topic) {
     const result = await postFallback(body);
@@ -280,8 +288,8 @@ async function handleNotifyRequest(req, res) {
 
 /** Счётчики для /health и /metrics. */
 function stats() {
-  return { delivered: counters.delivered, skipped: counters.skipped, failed: counters.failed,
-    fromEvents: counters.fromEvents, fromRequest: counters.fromRequest, keys: seen.size };
+  return { delivered: counters.delivered, skipped: counters.skipped, skippedVisible: counters.skippedVisible,
+    failed: counters.failed, fromEvents: counters.fromEvents, fromRequest: counters.fromRequest, keys: seen.size };
 }
 
 /** Сброс состояния (тесты). */

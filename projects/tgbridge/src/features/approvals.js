@@ -19,6 +19,8 @@ const questions = require('./questions');
 const notifications = require('./notifications');
 // Тема «Алерты» живёт в своём модуле: её же зовут уведомления, а цикла быть не должно.
 const { ensureAlertsTopic, postAlert } = require('./alerts');
+// «Человек здесь»: отметку шлёт хост-плагин push, мост только помнит её.
+const presence = require('./presence');
 // Карточка живёт в теме сессии; о ней же говорит одна строка в General.
 const topicNotice = require('./topic-notice');
 
@@ -158,6 +160,8 @@ function health() {
     questions: questions.questionStats(),
     // Уведомления шины (этап 4): доставлено, пропущено дублей, ошибок доставки.
     notifications: notifications.stats(),
+    // Видима ли вкладка сейчас: пока да, уведомления в тему молчат (ТЗ §5.8).
+    visibility: presence.status(),
     // Догон и курсор (этап 5): по каждому активному теме видно, на каком seq она стоит.
     // Если у двух тем один sessionId (алиас), курсор один и тот же.
     sync: syncState(),
@@ -220,6 +224,22 @@ function routeRequest(req, res) {
       // Вопрос ask_user_question от плагина @stratum/question-telegram: соединение
       // висит, пока человек не ответит в теме (или пока не ответит веб).
       questions.handleQuestionRequest(req, res);
+      return;
+    }
+    if (req.method === 'POST' && req.url.startsWith('/visibility')) {
+      // Видимость вкладки от @stratum/push: {visible: true|false}. Короткий ответ,
+      // никакого ожидания: клиент шлёт удар heartbeat раз в 30 с.
+      require('../lib/http-json').readJson(req).then((payload) => {
+        if (payload && payload.visible === false) presence.hidden();
+        else presence.seen();
+        const state = presence.status();
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, quiet: state.visible, windowSec: state.windowSec }));
+      }).catch((error) => {
+        if (res.writableEnded) return;
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: error.message || 'bad json' }));
+      });
       return;
     }
     if (req.method === 'POST' && req.url.startsWith('/notify')) {

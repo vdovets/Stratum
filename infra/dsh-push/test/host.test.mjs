@@ -84,7 +84,14 @@ function boot(options = {}) {
   const listeners = new Map()
   const credentials = fakeCredentials()
   const calls = []
+  // Отметки видимости для моста — отдельный список: остальные тесты считают
+  // только обращения к push-сервису.
+  const visibilityCalls = []
   const fetchImpl = options.fetchImpl ?? (async (url, init) => {
+    if (String(url).includes('/visibility')) {
+      visibilityCalls.push({ url, init })
+      return new Response(null, { status: 200 })
+    }
     calls.push({ url, init })
     return new Response(null, { status: 201 })
   })
@@ -113,7 +120,7 @@ function boot(options = {}) {
   apply(ctx, { fetchImpl })
   const token = /content="([^"]+)"/.exec(taps[0]('<html><head></head></html>'))?.[1]
   assert.ok(token, 'токен не попал в index.html')
-  return { routes, listeners, credentials, calls, token }
+  return { routes, listeners, credentials, calls, visibilityCalls, token }
 }
 
 test('мета-тег токена вставляется и заменяется, а не дублируется', () => {
@@ -123,6 +130,20 @@ test('мета-тег токена вставляется и заменяетс�
   assert.match(second, /content="bbb"/)
   assert.equal(second.match(/stratum-push/g).length, 1)
   assert.match(second, /<title>x<\/title>/)
+})
+
+test('видимость вкладки пересылается мосту: {visible} на /push/hello', async () => {
+  const { routes, visibilityCalls, token } = boot()
+  const headers = { [PUSH_TOKEN_HEADER]: token }
+  await routes.get('/push/hello').handler(fakeRequest('POST', headers, { visible: true }), fakeResponse())
+  const seenBeat = visibilityCalls[0]
+  assert.ok(seenBeat, 'мост должен получить отметку видимости')
+  assert.equal(seenBeat.init.method, 'POST')
+  assert.deepEqual(JSON.parse(seenBeat.init.body), { visible: true })
+
+  await routes.get('/push/hello').handler(fakeRequest('POST', headers, { visible: false }), fakeResponse())
+  const hiddenBeat = visibilityCalls[visibilityCalls.length - 1]
+  assert.deepEqual(JSON.parse(hiddenBeat.init.body), { visible: false })
 })
 
 test('плагин занимает ровно свои точные маршруты и /sw.js', () => {
@@ -195,7 +216,7 @@ test('статус показывает подписанные устройст�
   await routes.get('/push/status').handler(fakeRequest('GET', headers), status)
   assert.equal(status.status, 200)
   const body = JSON.parse(status.text)
-  assert.equal(body.version, '0.1.0')
+  assert.equal(body.version, '0.1.1')
   assert.equal(body.devices.length, 1)
   assert.equal(body.rules.toolError, false)
   assert.equal(body.quiet, false)

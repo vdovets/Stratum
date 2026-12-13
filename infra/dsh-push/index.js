@@ -35,7 +35,7 @@ export const name = 'stratum-push'
 export const inject = ['webServer', 'credentials']
 
 /** Версия бандла: попадает в ответ `/push/status`, чтобы проверка не гадала. */
-export const VERSION = '0.1.0'
+export const VERSION = '0.1.1'
 /** Заголовок, которым клиент подтверждает, что он — вошедшая страница. */
 export const PUSH_TOKEN_HEADER = 'x-stratum-push'
 /** Имя мета-тега с одноразовым токеном в index.html. */
@@ -153,6 +153,22 @@ export function apply(ctx, config = {}) {
   const ttlSeconds = config.ttlSeconds ?? DEFAULT_TTL_SECONDS
   const throttle = messages.createThrottle({ windowMs: config.throttleMs ?? DEFAULT_THROTTLE_MS })
   const presence = messages.createPresence({ quietMs: config.quietMs ?? DEFAULT_QUIET_MS })
+  // Мост должен знать, что человек смотрит вкладку: иначе он не может молчать
+  // (ТЗ §5.8). Отметка — один короткий POST; недоступный мост не ломает канал.
+  const visibilityUrl = config.bridgeVisibilityUrl ?? 'http://tgbridge:8098/visibility'
+  const forwardVisibility = async (visible) => {
+    try {
+      await (config.fetchImpl ?? fetch)(visibilityUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ visible }),
+        signal: AbortSignal.timeout(2000),
+      })
+    } catch {
+      // Мост лежит или ещё не поднялся — push продолжает работать, это не ошибка.
+    }
+  };
+
   const token = randomBytes(32).toString('base64url')
   const swBytes = readFileSync(path.join(import.meta.dirname, 'sw.js'))
   /** @type {Map<string, string>} sessionId → превью последнего ответа */
@@ -357,6 +373,7 @@ export function apply(ctx, config = {}) {
       }
       if (body?.visible === false) presence.hidden()
       else presence.seen()
+      void forwardVisibility(body?.visible !== false)
       sendJson(res, 200, { ok: true })
     },
   }))
