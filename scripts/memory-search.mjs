@@ -31,7 +31,7 @@
  * Код возврата: 0 — ок, 1 — расхождение или провал приёмки, 2 — аргументы/Ollama.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -217,7 +217,130 @@ function saveIndex(index, repo = DEFAULT_REPO, indexPath = INDEX_PATH, { atomic 
  * Файл без изменений (тот же sha1) не пересчитывается: индекс собирается
  * инкрементально, поэтому ежедневный прогон стоит секунды, а не минуты.
  */
+/** Замок сборки: один писатель индекса — один lock-файл рядом с индексом. */
+function lockPath(indexPath = INDEX_PATH) {
+  return `${indexPath}.lock`
+}
+
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (err) {
+    // EPERM — процесс жив, просто чужой.
+    return err && err.code === 'EPERM'
+  }
+}
+
+/** Сколько живёт замок без обновления: дольше любой сборки (TimeoutStartSec=6h). */
+const LOCK_TTL_MS = Number(process.env.MEMORY_LOCK_TTL_MS || 8 * 60 * 60 * 1000)
+/** Пауза, чтобы создатель успел записать pid в только что созданный файл. */
+const LOCK_GRACE_MS = 200
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+function readLock(file) {
+  try {
+    const holder = JSON.parse(readFileSync(file, 'utf8'))
+    return holder && typeof holder === 'object' ? holder : null
+  } catch {
+    return null
+  }
+}
+
+function writeLock(file) {
+  const fd = openSync(file, 'wx', 0o600)
+  try {
+    writeFileSync(fd, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }))
+  } finally {
+    // fd не должен жить всю сборку.
+    closeSync(fd)
+  }
+}
+
+/** Снять замок принудительно — только для подтверждённо мёртвого/просроченного. */
+function forceRemoveLock(file) {
+  try {
+    unlinkSync(file)
+  } catch {
+    // уже снят
+  }
+}
+
+/** Снять замок, только если он наш: чужой не трогаем. */
+function releaseLock(file) {
+  const holder = readLock(file)
+  if (holder && Number(holder.pid) !== process.pid) return
+  try {
+    unlinkSync(file)
+  } catch {
+    // уже снят — не мешает
+  }
+}
+
+/**
+ * Взять замок или отказать. Свой pid и время — в файле, чтобы после kill -9
+ * следующий прогон понял, что замок мёртвый, и снял его.
+ * Замок старше TTL считается мёртвым даже при живом pid: в контейнере pid
+ * переиспользуется после рестарта, и «залипший» замок дал бы зелёный монитор
+ * при стареющем индексе.
+ */
+async function acquireLock(file, log = () => {}) {
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
+  try {
+    writeLock(file)
+    return () => releaseLock(file)
+  } catch (err) {
+    if (!err || err.code !== 'EEXIST') throw err
+  }
+  await sleep(LOCK_GRACE_MS)
+  let holder = readLock(file)
+  if (!holder) {
+    holder = readLock(file)
+  }
+  const alive = holder ? pidAlive(Number(holder.pid)) : false
+  const born = holder && holder.at ? Date.parse(holder.at) : 0
+  const expired = !alive || !born || Date.now() - born > LOCK_TTL_MS
+  if (!expired) {
+    throw new Error(`уже идёт сборка индекса (pid ${holder.pid}, с ${holder.at || '?'}) — дождитесь её или снимите ${file}, если процесс точно убит`)
+  }
+  log(`замок ${file} был мёртв (pid ${holder ? holder.pid : '?'}) — снимаем и продолжаем`)
+  forceRemoveLock(file)
+  writeLock(file)
+  return () => releaseLock(file)
+}
+
+/** Одна строка о замке для `--check` и `--stats`. */
+function lockNotice(repo, indexPath) {
+  const lockFile = resolve(repo, lockPath(indexPath))
+  if (!existsSync(lockFile)) return null
+  const holder = readLock(lockFile)
+  if (holder && pidAlive(Number(holder.pid))) {
+    return `сейчас идёт сборка: ${lockPath(indexPath)} (pid ${holder.pid}) — числа ниже по прошлому индексу`
+  }
+  return `в замке нет живого писателя: ${lockPath(indexPath)} — снимет --build`
+}
+
 async function buildIndex({
+  repo = DEFAULT_REPO,
+  indexPath = INDEX_PATH,
+  force = false,
+  embed = (texts) => embedTexts(texts),
+  log = () => {},
+} = {}) {
+  // Замок внутри скрипта: таймер, ручной запуск и будущие обёртки идут через один
+  // вход. Внешний flock в refresh.sh остаётся, но он не защищает ручной `--build`.
+  const lockFile = resolve(repo, lockPath(indexPath))
+  const release = await acquireLock(lockFile, log)
+  try {
+    return await buildIndexLocked({ repo, indexPath, force, embed, log })
+  } finally {
+    release()
+  }
+}
+
+async function buildIndexLocked({
   repo = DEFAULT_REPO,
   indexPath = INDEX_PATH,
   force = false,
@@ -415,6 +538,8 @@ async function main(argv = process.argv.slice(2)) {
     if (existsSync(resolve(repo, partialPath(indexPath)))) {
       console.log(`незавершённая сборка: ${partialPath(indexPath)} — живой индекс не тронут`)
     }
+    const lockLine = lockNotice(repo, indexPath)
+    if (lockLine) console.log(lockLine)
     console.log(`индекс: ${files.length} документов, расхождений ${bad}`)
     return bad ? 1 : 0
   }
@@ -429,6 +554,8 @@ async function main(argv = process.argv.slice(2)) {
     const chars = Object.values(index.files).reduce((s, f) => s + f.chunks.reduce((c, ch) => c + ch.text.length, 0), 0)
     console.log(`модель: ${index.model} · файлов: ${Object.keys(index.files).length} · фрагментов: ${chunks}`)
     console.log(`объём фрагментов: ${(chars / 1e6).toFixed(2)} МБ ≈ ${estimateTokens(chars)} токенов`)
+    const lockLine = lockNotice(repo, indexPath)
+    if (lockLine) console.log(lockLine)
     console.log(`собран: ${index.builtAt} · файл: ${resolve(repo, indexPath)}`)
     if (existsSync(resolve(repo, partialPath(indexPath)))) console.log(`незавершённая сборка: ${partialPath(indexPath)}`)
     return 0
@@ -468,11 +595,14 @@ async function main(argv = process.argv.slice(2)) {
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   main().then((code) => process.exit(code)).catch((err) => {
     console.error('memory-search:', err.message)
-    process.exit(2)
+    // Код 3 — «уже идёт сборка»: таймеру это не сбой, а нормальный случай.
+    process.exit(String(err.message).includes('уже идёт сборка') ? 3 : 2)
   })
 }
 
 export {
+  acquireLock,
+  lockPath,
   partialPath,
   main,
   parseArgs,

@@ -247,3 +247,29 @@ test('оборванная сборка оставляет *.partial и прод
     rmSync(repo, { recursive: true, force: true })
   }
 })
+
+test('замок сборки: живой pid — отказ, мёртвый — снимается', async () => {
+  const repo = tempRepo({ 'docs/a.md': 'alpha '.repeat(40) })
+  try {
+    const lock = join(repo, 'state/index.json.lock')
+    mkdirSync(join(repo, 'state'), { recursive: true })
+    writeFileSync(lock, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }))
+    await assert.rejects(
+      () => buildIndex({ repo, embed: fakeEmbed(), indexPath: 'state/index.json' }),
+      /уже идёт сборка индекса/,
+      'второй запуск при живом писателе должен отказать',
+    )
+    // Живой pid, но замок старше TTL — тоже снимается (pid переиспользуется).
+    writeFileSync(lock, JSON.stringify({ pid: process.pid, at: '2026-12-13T00:00:00Z' }))
+    const taken = await buildIndex({ repo, embed: fakeEmbed(), indexPath: 'state/index.json' })
+    assert.equal(taken.files, 1, 'просроченный замок снимается')
+
+    // Мёртвый замок (процесса 999999 нет) — снимается, сборка идёт.
+    writeFileSync(lock, JSON.stringify({ pid: 999999, at: new Date().toISOString() }))
+    const done = await buildIndex({ repo, embed: fakeEmbed(), indexPath: 'state/index.json' })
+    assert.equal(done.files, 1)
+    assert.equal(existsSync(lock), false, 'замок снят после сборки')
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})

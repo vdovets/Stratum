@@ -96,6 +96,14 @@ docker exec -w /workspace "$CONTAINER" flock -n "$LOCK" \
 rc=$?
 dur=$(( $(date +%s) - start ))
 
+if [ "$rc" -eq 3 ]; then
+  # Скрипт сам держит замок: «уже идёт сборка» — не сбой, а нормальный случай
+  # (например, ручная сборка в то же время). Монитор не должен падать.
+  log "memory-search --build: идёт другая сборка (код 3) — не мешаем"
+  kuma_push up lock-busy
+  trim_log
+  exit 0
+fi
 if [ "$rc" -ne 0 ]; then
   log "memory-search --build: код $rc, ${dur}s"
   kuma_push down "build-failed-rc$rc"

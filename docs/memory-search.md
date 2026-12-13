@@ -20,7 +20,9 @@
 2. Запрос: текст вопроса → вектор → косинусная близость → топ-5 документов.
 3. Ответ: `node scripts/memory-search.mjs --query "..."` печатает путь, строку,
    оценку и первые слова головы документа. Модель **не** генерирует текст: это поиск.
-4. Индекс лежит в `.cache/memory-index.json` (в git не идёт). Сборка
+4. Индекс лежит в `.cache/memory-index.json` (в git не идёт). Сборка берёт замок
+   `.cache/memory-index.json.lock` (pid + время): второй `--build` — и таймер, и рука —
+   отказывает «уже идёт сборка», мёртвый замок после kill -9 снимается сам. Сборка
    инкрементальная: файл с тем же sha1 не пересчитывается. Чекпоинт каждые
    20 файлов идёт в `memory-index.json.partial`, а живой индекс подменяется одним
    `rename` в конце: во время пересборки поиск отвечает по полному прошлому
@@ -52,7 +54,7 @@ node scripts/memory-search.mjs --query "..." --json           # то же маш
 node scripts/memory-search.mjs --stats            # объём индекса
 node scripts/memory-search.mjs --check            # индекс разошёлся с docs/?
 node scripts/memory-search.mjs --bench            # 5 вопросов: попадания и токены
-node --test scripts/memory-search.test.mjs        # 12 тестов, без сети
+node --test scripts/memory-search.test.mjs        # 13 тестов, без сети
 ```
 
 `--repo` и `--index` переопределяют корень и файл индекса (нужно, когда скрипт
@@ -122,6 +124,9 @@ node scripts/memory-search.mjs --bench     # попадания и токены
 ```
 
 ## Откат
+
+Замок — производный файл: после kill -9 удалить и его:
+`rm -f .cache/memory-index.json.lock` (живой замок `--build` не тронет).
 
 Удалить `.cache/memory-index.json`, `scripts/memory-search.mjs`,
 `scripts/memory-search.test.mjs` и эту запись: документы не менялись, индекс
