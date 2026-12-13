@@ -59,7 +59,7 @@ export const AREAS = [
     paths: [
       'infra/auth/', 'infra/btc/', 'infra/counter/', 'infra/journal-tests/',
       'infra/kuma/', 'infra/memory-search/', 'infra/ollama/', 'infra/ops-runner/', 'infra/plane/',
-      'infra/portal/', 'infra/registry/', 'infra/spiral-site/',
+      'infra/portal/', 'infra/registry/',
       'infra/tasks/',
       'infra/tgbridge/', 'infra/tgbridge-test/',
     ],
@@ -76,7 +76,9 @@ export const AREAS = [
   },
   {
     name: 'портал',
-    paths: ['docs/portal/', 'docs/recon/', 'docs/security.md', 'docs/inventory.md'],
+    // Сайт Спирали — тоже витрина, а не «продукт с таймером»: страница ему не нужна,
+    // он сам страница (infra/spiral-site).
+    paths: ['docs/portal/', 'docs/recon/', 'docs/security.md', 'docs/inventory.md', 'infra/spiral-site/'],
     pages: ['docs/portal/', 'docs/recon/', 'docs/security.md', 'docs/inventory.md'],
     minLines: 1,
     hint: 'источники портала меняются самим PR — отдельная страница не нужна',

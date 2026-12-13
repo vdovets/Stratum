@@ -66,7 +66,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.25.0'
+VERSION = '1.26.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -185,6 +185,7 @@ PAGES = [
     ('improvements.html', 'улучшения', 'Проект', 'docs/improvements.json', '2026-12-09'),
     ('portal-loop.html', 'портал-цикл', 'Проект', 'docs/recon/loop/state.json', '2026-12-09'),
     ('sessions.html', 'сессии', 'Проект', 'docs/sessions/', '2026-12-06'),
+    ('coordination.html', 'сессии без помех', 'Проект', 'docs/portal/coordination.md', '2026-12-13'),
     ('repositories.html', 'репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
     ('payments.html', 'оплаты', 'Проект', 'docs/payments.json', '2026-12-03'),
     ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
@@ -1302,6 +1303,16 @@ def claims_block():
             + body + '</table>')
 
 
+def page_coordination():
+    """Страница «сессии без помех»: текст из coordination.md, схема — coordination.svg."""
+    with open(os.path.join(ROOT, 'coordination.md'), encoding='utf-8') as handle:
+        body, _toc = md.render(handle.read())
+    with open(os.path.join(ROOT, 'coordination.svg'), encoding='utf-8') as handle:
+        figure = handle.read()
+    body = body.replace('{{coordination-svg}}', figure)
+    return shell('Сессии без помех', 'карта заявок · гейты · память', body, 'coordination.html')
+
+
 def page_sessions():
     active_rows = sessions_rows(active_sessions())
     files = []
@@ -1708,6 +1719,7 @@ def main():
     open(os.path.join(OUT, 'recipes.html'), 'w', encoding='utf-8').write(page_recipes())
     open(os.path.join(OUT, 'backlog.html'), 'w', encoding='utf-8').write(page_backlog())
     open(os.path.join(OUT, 'sessions.html'), 'w', encoding='utf-8').write(page_sessions())
+    open(os.path.join(OUT, 'coordination.html'), 'w', encoding='utf-8').write(page_coordination())
     open(os.path.join(OUT, 'claims.html'), 'w', encoding='utf-8').write(page_claims())
     open(os.path.join(OUT, 'github.html'), 'w', encoding='utf-8').write(page_github())
     open(os.path.join(OUT, 'improvements.html'), 'w', encoding='utf-8').write(page_improvements())

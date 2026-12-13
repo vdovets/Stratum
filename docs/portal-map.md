@@ -116,7 +116,8 @@
 | `/monitoring.html` | мониторинг: снимок публичной страницы Kuma с состоянием и uptime, каналы алертов, антивирусное напоминание, Beszel, Dozzle (из инвентаря и Kuma) |
 | `/backup.html` | бэкапы: расписание таймеров и регламент проверок (из `docs/inventory.md` и `docs/backup-checks.md`) |
 | `/backlog.html` | бэклог: что ждёт владельца и что в работе (из `docs/backlog.md`) |
-| `/sessions.html` | параллельные сессии: активные, правила, журнал сессий (из `docs/sessions/`) |
+| `/sessions.html` | параллельные сессии: активные, правила, журнал сессий (из `docs/sessions/`), живые заявки «кто что трогает» |
+| `/coordination.html` | сессии без помех: карта заявок, кто её читает (preflight, PR, портал, стражи), смысловая сверка, пример «два изменения в один день» (источник `docs/portal/coordination.md`, схема `coordination.svg`) |
 | `/sessions.html` | сессии: кто в работе (`docs/sessions/active.md`), журнал карточек, занятые версии и T-ID (снимок `docs/portal/claims.json`). Старый `/claims.html` — переход сюда |
 | `/github.html` | GitHub-цикл: что происходит само, правила и проверки, сценарии и действия владельца (из `docs/github/portal.md` и `docs/rules/registry.json`) |
 | `/portal-loop.html` | портал-цикл: состояние, шесть решений, улучшения `P-…`, модель (SVG), прогоны (из `docs/recon/loop/state.json`) |
