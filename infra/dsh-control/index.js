@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.6.0'
+const VERSION = '0.7.0'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -91,6 +91,18 @@ const PROTECTED_READ = [
   [/(?:^|\/)\.env(?!\.example\b)/, 'чтение файла с секретами'],
   [/(?:^|\/)\.ssh(?:\/|$)|(?:^|\/)ops\/ssh(?:\/|$)|id_(?:rsa|ed25519|ecdsa)\b/, 'чтение SSH-ключей'],
   [/(?:^|\/)\.netrc\b|(?:^|\/)\.config\/gh\/hosts\.yml\b|(?:^|\/)\.aws\/credentials\b/, 'чтение учётных данных'],
+]
+
+/**
+ * Чтение через шелл — то, что не закрывает путь в аргументе инструмента.
+ * Спрашиваем в любом режиме, но список нарочно узкий: только профиль DSH
+ * и приватные ключи. Каталоги секретов и `.env` сюда НЕ входят: ночные
+ * регламенты читают `$(cat /run/secrets/…)` внутрь `curl`, и вопрос,
+ * который некому нажать, сломал бы их (`docs/control-and-safety.md` §27).
+ */
+const BASH_SECRET_READS = [
+  [/\b(?:cat|less|more|head|tail|strings|xxd|od|base64|cp|scp|grep|awk|sed|cut|tr|python3?|node)\b[^\n]*\.dsh\/profiles/i, 'чтение профиля DSH с токенами из шелла'],
+  [/\b(?:cat|head|tail|strings|xxd|od|base64|cp|scp)\b[^\n]*(?:\/\.ssh\/|ops\/ssh\/|id_(?:rsa|ed25519|ecdsa))/i, 'чтение файла с секретами: приватный ключ из шелла'],
 ]
 
 /** Инструменты, чей единственный смысл — вернуть содержимое файла в контекст. */
@@ -385,11 +397,31 @@ export function apply(ctx, config = {}) {
       const command = typeof args.command === 'string' ? args.command : ''
       if (command.length === 0) return next()
 
+      // Шелл поверх пути инструмента: профиль и приватные ключи — в любом режиме.
+      const shellHit = BASH_SECRET_READS.find(([pattern]) => pattern.test(command))
+      if (shellHit !== undefined) {
+        const verdict = await ctx.approval.request({
+          agent: exec.agent,
+          toolName: name,
+          callId: exec.callId,
+          signal: exec.signal,
+          reason: `protected read: ${shellHit[1]} — ${clean(command, 160)}`,
+        })
+        if (verdict !== 'allowed-once') {
+          record({ kind: 'protected-read-denied', session: sessionOf(exec.agent), tool: 'bash', path: clean(command, 160) })
+          return { kind: 'deny', reason: `protected read refused: ${shellHit[1]}` }
+        }
+        record({ kind: 'protected-read-allowed', session: sessionOf(exec.agent), tool: 'bash', path: clean(command, 160) })
+      }
+
       const session = exec.agent?.session
       const preset = presetOf(session)
       if (preset === undefined || !FULL_ACCESS.has(preset)) return next()
 
-      const hit = IRREVERSIBLE.find(([pattern]) => pattern.test(command))
+      // Уже спросили шелл-правилом выше — второй карточки за ту же команду не надо.
+      const hit = IRREVERSIBLE.find(
+        ([pattern, reason]) => pattern.test(command) && !(shellHit !== undefined && reason.startsWith('чтение файла с секретами')),
+      )
       if (hit === undefined) return next()
 
       const outcome = await ctx.approval.request({

@@ -141,3 +141,42 @@ test('разрешённое чтение тоже оставляет след',
   assert.equal(allowed.length, 1)
   assert.equal(allowed[0].path, '/workspace/secrets/gh-token')
 })
+
+test('шелл: чтение профиля и ключей спрашивает даже в рабочей области', async () => {
+  const cases = [
+    ['cat /root/.dsh/profiles/web/cordis.patch.yml', /профиля DSH/],
+    ['sudo grep -c token /root/.dsh/profiles/web/cordis.patch.yml', /профиля DSH/],
+    ['base64 -w0 ~/.ssh/id_ed25519', /приватный ключ/],
+    ['cp /workspace/ops/ssh/id_ed25519 /tmp/x', /приватный ключ/],
+  ]
+  for (const [command, reason] of cases) {
+    const { asked } = await run({ name: 'bash', args: { command } })
+    assert.equal(asked.length, 1, `не спросили про: ${command}`)
+    assert.match(asked[0], reason)
+  }
+})
+
+test('шелл: ночные регламенты не ломаются — /run/secrets и .env не спрашивают', async () => {
+  const quiet = [
+    'curl -fsS -H "Authorization: Bearer $(cat /run/secrets/ops-token)" http://172.20.0.1:8099/run/resources',
+    'cat /workspace/infra/dsh/.env.example',
+    'ls -la /root/.dsh/profiles/web',
+    'node scripts/host-pulse.mjs --tg',
+  ]
+  for (const command of quiet) {
+    const { asked } = await run({ name: 'bash', args: { command } })
+    assert.equal(asked.length, 0, `лишний вопрос: ${command}`)
+  }
+})
+
+test('шелл: отказ останавливает команду и пишется в аудит', async () => {
+  const { decision, dir, asked } = await run({
+    name: 'bash',
+    args: { command: 'cat /root/.dsh/profiles/web/cordis.patch.yml' },
+    answer: 'rejected',
+  })
+  assert.equal(asked.length, 1)
+  assert.equal(decision.kind, 'deny')
+  const denied = records(dir).filter((line) => line.kind === 'protected-read-denied' && line.tool === 'bash')
+  assert.equal(denied.length, 1)
+})

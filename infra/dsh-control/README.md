@@ -21,6 +21,7 @@
 | Вопрос на исполняемый чужой код: `curl\|sh`, `npm install`, правка `.git/hooks/`, `secrets/`, `.env`, CI | карточка `protected path`, события `irreversible-*` и `protected-*` |
 | Вопрос на необратимую команду даже в полном доступе | карточка, `irreversible-*` в аудите |
 | Вопрос на **чтение** профиля DSH, `secrets/`, `.env`, SSH-ключей и файлов с учётными данными — в любом режиме | карточка `protected read`, события `protected-read-*` в аудите |
+| Вопрос на чтение профиля DSH и приватных ключей **из шелла** (`cat`, `grep`, `base64`), в любом режиме | та же карточка `protected read`, событие `protected-read-*` с `tool: bash` |
 | Возврат в `workspace-write` после 10 минут простоя | плашка исчезает, `idle-revert` в аудите |
 | Вопрос на пакет субагентов сверх `subagentFree` | карточка `subagent budget: N live` |
 | Живые субагенты и фоновые задания, с «стоп» на каждой живой строке | кнопка `в фоне: N` в шапке, слот `conversation.session.header.actions` |
