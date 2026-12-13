@@ -203,13 +203,17 @@ function menuKeyboard(recs, chatId = 0) {
     ],
     [
       { text: '🏷 Теги', callback_data: 'tp:tags' },
+      { text: '📋 Реестр', callback_data: 'tp:registry' },
+    ],
+    [
       { text: 'Найти тему', callback_data: 'tp:find' },
+      { text: 'Обновить', callback_data: 'tp:menu' },
     ],
   ];
   // «Эта группа» нужна, когда групп больше одной: явные из GROUPS + неявная
   // основная. С одной crypto-группой из конфига групп уже две (T-216).
   if (groupCount() > 1 && here) rows.push([{ text: `🗂 Эта группа · ${here}`, callback_data: cbHere(1) }]);
-  rows.push([{ text: 'Обновить', callback_data: 'tp:menu' }]);
+  // «Обновить» уже стоит в ряду с поиском — отдельная строка не нужна.
   return { inline_keyboard: rows };
 }
 

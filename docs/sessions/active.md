@@ -12,6 +12,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | tgbridge: группы и инструменты Telegram | `feat/tgbridge-groups-1` + `feat/tgbridge-telegram-tools-1` | `.agents/worktrees/tgbridge-groups-1`, `.agents/worktrees/feat/tgbridge-telegram-tools-1` | #307, #309 | ждёт ревью | 2026-12-09 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1` (слайс 2) + `docs/mcp-2-1` (аудиты, Share Sheet) | `.worktrees/inbox-2`, `.worktrees/mcp-2-docs` | #168 (слайс 2, ждёт владельца), #169 влит, #170 (аудиты, Share Sheet) | P0 закрыт фактами (стек 15, NPM 15, серт 17, health 200, аудит client=perplexity, Kuma 21); слайс 2 в PR #168, 1С снята; аудиты 4 плагинов и Share Sheet в #170; дальше P2 (портал, нагрузка, ротация, бэкап) и деплой бота 1.15.0 после «да» | 2026-12-07 |
 | Open MobileUI — оценка мобильного клиента Open WebUI | `docs/open-mobileui-fix-1` (вторая версия после стражей; `docs/open-mobileui-1` влита) | `.agents/worktrees/docs/open-mobileui-fix-1` | #440 влит | вердикт «ставить можно при трёх условиях», документ исправлен после стражей; ничего не установлено | 2026-12-12 |
+| Реестр тем: витрина /registry в боте | `feat/registry-showcase-1` | `.worktrees/registry-showcase-1` | — | в работе: код и тесты зелёные, ждёт PR | 2026-12-13 |
 
 ## Как заполнять
 
@@ -33,6 +34,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Мост: живой /topics.json для реестра | `feat/bridge-topics-endpoint-1` | `.worktrees/bridge-topics-1` | — | в работе | 2026-12-13 |
 | Планер · SES-5 Пульт: контракт синхронизации | `feat/plane-pult-5` | `.agents/worktrees/feat/plane-pult-5` | #551 (влит), #553 (запись) | в работе | 2026-12-13 |
 | Пульс портала 13.12 — четыре проверки и окно pulse | `chore/pulse-20261213` | `.worktrees/pulse-20261213` | — | в работе | 2026-12-13 |
+| Реестр тем: витрина /registry в боте | `feat/registry-showcase-1` | `.worktrees/registry-showcase-1` | — | в работе | 2026-12-13 |
 | Реестр тем: живой источник с моста | `feat/registry-bridge-1` | `.worktrees/registry-bridge-1` | — | в работе | 2026-12-13 |
 | Реестр тем: связь с темами Telegram | `feat/registry-topics-1` | `.worktrees/registry-topics-1` | — | в работе | 2026-12-13 |
 | Реестр тем: снимок по таймеру и метки | `feat/registry-live-1` | `.worktrees/registry-live-1` | — | в работе | 2026-12-13 |

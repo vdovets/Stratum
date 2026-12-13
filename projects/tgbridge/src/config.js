@@ -36,7 +36,7 @@ const ALLOWED_USERS = [...USER_ROLES.keys()];
 const VIEWER_COMMANDS = new Set([
   'help', 'start', 'status', 'server', 'health', 'containers', 'certs', 'queue',
   'sessions', 'logs', 'plugins', 'files', 'backup', 'link', 'usage', 'plan', 'goal', 'deploy', 'metrics',
-  'topics', 'tags', 'tag', 'untag', 'find',   // теги: чтение; ставить может owner или grant (решает canModifyTags)
+  'topics', 'registry', 'tags', 'tag', 'untag', 'find',   // теги: чтение; ставить может owner или grant (решает canModifyTags)
 ]);
 const MINIAPP = cfgBridge.MINIAPP_URL || 'https://agents.offlinenet.io/';
 // Портал (core.offlinenet.io) — вторая точка «триплекса»: страница тегов и её
