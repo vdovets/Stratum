@@ -43,6 +43,17 @@ const registryIndex = require('./features/registry-index');
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
 
+/**
+ * Конфликт алиаса: тема уже привязана к другой сессии.
+ * Автопривязка группы проекта заводит сессию в новой теме, поэтому `/open X --alias`
+ * там молча перепривязывал тему (прогон Т-149). Возвращает запись темы или null.
+ */
+function aliasConflict(current, session) {
+  if (!current || !current.sessionId || !session || !session.id) return null;
+  if (String(current.sessionId) === String(session.id)) return null;
+  return { sessionId: current.sessionId, title: current.title || shortSessionId(current.sessionId) };
+}
+
 /** Представление сессии из session/list: id, название, рабочая папка. */
 function sessionView(session) {
   const pv = (session && session.projections && session.projections.values) || {};
@@ -522,6 +533,14 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
       return sendWith(chatId, threadId,
         `Нашёл несколько сессий по «${needle.slice(0, 40)}» — выберите нужную:`,
         ambiguousKeyboard(found.candidates));
+    }
+    if (alias) {
+      const conflict = aliasConflict(current, found.session);
+      if (conflict) {
+        return send(chatId, threadId,
+          `Эта тема уже привязана к сессии «${conflict.title}».\nАлиас — вторая тема к той же сессии, поэтому здесь он не сработает.\n`
+          + `• Перенести сюда: /rebind ${needle}\n• Или /open ${needle} --alias в теме без привязки (например, в General-группе).`, true);
+      }
     }
     const res = await bindSessionToTopic(chatId, threadId, found.session, {
       alias, move: cmd === '/rebind' ? true : forcedMove,
@@ -1023,6 +1042,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
 }
 
 module.exports = {
+  aliasConflict,
   handleCommand, handleTagCommand, resolveSession, bindSessionToTopic, openSessionById, sessionView,
   showTopics, topicsViewFor, topicsRecords, allTopicsRecords, visibleTopicsRecords,
 };

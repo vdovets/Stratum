@@ -63,6 +63,15 @@ test('B9: точный id и название находятся, неодноз
   assert.equal(resolveSession(items, '   ').status, 'empty');
 });
 
+test('алиас в занятой теме — явный отказ, а не перепривязка (Т-149)', () => {
+  const { aliasConflict } = require('../src/commands');
+  const other = { id: 'session-bbb' };
+  assert.equal(aliasConflict(null, other), null, 'тема без привязки — алиас можно');
+  assert.equal(aliasConflict({ sessionId: 'session-aaa', title: 'A' }, other).title, 'A');
+  assert.equal(aliasConflict({ sessionId: 'session-bbb' }, other), null, 'та же сессия — не конфликт');
+  assert.equal(aliasConflict({ sessionId: 'session-aaa' }, null), null);
+});
+
 test('B6: orphan/stale не считаются mapped, /sync видит сессию без темы', () => {
   const items = [
     { sessionId: 'session-a', projections: { values: { title: 'A' } } },
