@@ -12,7 +12,8 @@
         ▼
    editForumTopic(тема, её имя)          ← тот же приём, что для тем сессий
         │
-        ├── ok / TOPIC_NOT_MODIFIED ──► жива, ничего не делаем
+        ├── ok / TOPIC_NOT_MODIFIED ──► жива → просим reopenForumTopic
+        │                                 (закрытая тема алертов невидима!)
         │
         ├── TOPIC_ID_INVALID ─────────► создаём заново
         │                                 ├─ алерты  → state.alertsThread

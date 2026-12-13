@@ -52,6 +52,17 @@ async function checkServiceTopics({ chatId, items, tg, state, save, now = () => 
     const alive = Boolean(probe && probe.ok) || SAME.test(String((probe && probe.description) || ''));
     if (alive) {
       out.alive += 1;
+      // Закрытая тема не удалена — Telegram её не отличит от живой, но алерты в
+      // закрытой теме человек не видит. Служебная тема обязана быть открытой:
+      // reopen для уже открытой — no-op.
+      try {
+        const reopened = await tg('reopenForumTopic', { chat_id: chatId, message_thread_id: item.threadId });
+        if (reopened && reopened.ok === false && !SAME.test(String(reopened.description || ''))) {
+          out.missing.push({ ...item, reason: 'не удалось открыть: ' + (reopened.description || reopened.error || 'нет ответа') });
+        }
+      } catch (e) {
+        out.missing.push({ ...item, reason: 'открытие: ' + e.message });
+      }
       continue;
     }
     if (!GONE.test(String((probe && probe.description) || ''))) {

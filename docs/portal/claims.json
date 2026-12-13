@@ -1,19 +1,13 @@
 {
-  "generatedAt": "2026-12-13T15:31:56.461Z",
+  "generatedAt": "2026-12-13T15:38:12.054Z",
   "base": "origin/main",
-  "branch": "chore/bridge-test-harness",
+  "branch": "feat/topic-reopen-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.28.4",
+      "base": "1.29.0",
       "next": "1.30.0",
-      "near": [
-        {
-          "version": "1.29.0",
-          "owner": "ветка `feat/topic-reopen-1`",
-          "ref": "feat/topic-reopen-1"
-        }
-      ]
+      "near": []
     }
   ],
   "testIds": {
@@ -26,6 +20,11 @@
         "max": 213,
         "owner": "ветка `chore/backup-freshness-1`",
         "ref": "chore/backup-freshness-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `chore/bridge-test-harness`",
+        "ref": "chore/bridge-test-harness"
       },
       {
         "max": 213,
@@ -46,11 +45,6 @@
         "max": 213,
         "owner": "ветка `docs/cards-skeleton-33`",
         "ref": "docs/cards-skeleton-33"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/deploy-1-27-0`",
-        "ref": "docs/deploy-1-27-0"
       }
     ]
   }
