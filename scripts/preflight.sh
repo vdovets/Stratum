@@ -157,6 +157,15 @@ else
   say "   проверки: пропущены — нет node или scripts/check-branch.mjs (docs/branch-guard.md)"
 fi
 
+# 3e-bis. Карта сессий: кто что трогает сейчас (docs/session-coordination.md).
+if [ -f "$ROOT/scripts/session-claim.mjs" ] && command -v node >/dev/null 2>&1; then
+  claims="$(node "$ROOT/scripts/session-claim.mjs" --list 2>/dev/null | head -5)"
+  if [ -n "$claims" ] && [ "$QUIET" = 0 ]; then
+    say "   карта сессий:"
+    printf '%s\n' "$claims" | sed 's/^/     /'
+  fi
+fi
+
 # 3f. Реестр правил: у каждого правила есть документ и проверка, GH-покрытие
 # сходится с docs/github-rules.md. Правило, как добавить — docs/rules/README.md.
 if [ -f "$ROOT/scripts/rules-check.mjs" ] && command -v node >/dev/null 2>&1; then
