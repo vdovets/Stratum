@@ -2,7 +2,7 @@
 topic: Паритет: десктопный DSH (dgs) — карта разрыва, скелет и специфика
 branch: docs/agents-parity-2
 worktree: .agents/worktrees/agents-parity-2
-pr: —
+pr: #662
 status: в работе
 date: 2026-12-13
 guards: логик 8, навигатор 8, методист 6
