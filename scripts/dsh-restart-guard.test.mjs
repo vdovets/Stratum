@@ -56,3 +56,10 @@ test('слепая проверка не отменяет известную ч�
   const verdict = checkRestart({ ...base, healthUnknown: true, allowBlind: true, active: 1 })
   assert.equal(verdict.ok, false, 'известный ход в мосте важнее слепоты и флага')
 })
+
+test('сборка индекса памяти не отменяет рестарт, но предупреждает', () => {
+  const verdict = checkRestart({ ...base, memoryIndexBuilding: true, memoryPartialAgeSec: 42 })
+  assert.equal(verdict.ok, true)
+  assert.match(verdict.warnings.join(' '), /сборка индекса памяти/)
+  assert.match(verdict.warnings.join(' '), /42/)
+})
