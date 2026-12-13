@@ -18,6 +18,7 @@ process.env.ALLOWED_CHATS = '42';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { waitFor } = require('./helpers');
 
 // Telegram подменён: каждая отправка попадает в журнал с методом и телом.
 // Тело у sendPhoto — multipart (FormData), у остальных — JSON: разбираем только JSON.
@@ -37,20 +38,6 @@ const notifications = require('../src/features/notifications');
 const { createWatchers } = require('../src/features/watchers');
 
 const tick = (ms = 10) => new Promise((resolve) => { setTimeout(resolve, ms); });
-
-function waitFor(check, timeoutMs = 1200) {
-  const started = Date.now();
-  return new Promise((resolve, reject) => {
-    const step = () => {
-      let value;
-      try { value = check(); } catch (e) { return reject(e); }
-      if (value) return resolve(value);
-      if (Date.now() - started > timeoutMs) return reject(new Error('waitFor: таймаут'));
-      setTimeout(step, 5);
-    };
-    step();
-  });
-}
 
 function messages() {
   return calls.filter((c) => c.method === 'sendMessage').map((c) => c.body.text || '');

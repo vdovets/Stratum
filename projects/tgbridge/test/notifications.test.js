@@ -18,6 +18,7 @@ process.env.ALLOWED_CHATS = '42';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { waitFor } = require('./helpers');
 const { EventEmitter } = require('node:events');
 
 // Telegram подменён: видим, что именно ушло в тему. `telegramBroken` — сбой доставки,
@@ -272,20 +273,6 @@ function makeApi() {
     call: async () => ({ records: [] }),
   };
   return api;
-}
-
-function waitFor(check, timeoutMs = 800) {
-  const started = Date.now();
-  return new Promise((resolve, reject) => {
-    const step = () => {
-      let value;
-      try { value = check(); } catch (e) { return reject(e); }
-      if (value) return resolve(value);
-      if (Date.now() - started > timeoutMs) return reject(new Error('waitFor: таймаут'));
-      setTimeout(step, 5);
-    };
-    step();
-  });
 }
 
 async function setup(t) {

@@ -19,6 +19,7 @@ process.env.WORKDIR = dir;
 
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
+const { waitFor } = require('./helpers');
 
 const calls = [];
 global.fetch = async (url) => {
@@ -49,14 +50,6 @@ beforeEach(() => {
   tasks.setTurnRunner(null);
   queue.endTurn('42:0');
 });
-
-async function waitFor(check, ms = 2000) {
-  const end = Date.now() + ms;
-  while (!check()) {
-    if (Date.now() > end) throw new Error('waitFor: не дождались');
-    await new Promise((r) => setTimeout(r, 5));
-  }
-}
 
 test('документы: тип и размер проверяются до скачивания', () => {
   assert.equal(media.documentRejection({ file_id: 'f', file_name: 'отчёт.pdf', file_size: 1024 }), null);
