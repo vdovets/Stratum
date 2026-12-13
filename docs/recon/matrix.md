@@ -237,6 +237,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-14 `@stratum/question-telegram` | 0.1.0 | ✅ | вопросы в тему и в браузер, выложено 07.12 |
 | PL-15 `@stratum/tags` | 0.1.0 | ✅ | окно тегов: слот `conversation.session.header.actions`, id `stratum-tags`, прокси без токена в браузере; установка ждёт деплоя |
 | PL-16 `@stratum/reconnect` | 0.1.1 | ✅ | сторож связи: сон вкладки/bfcache/залипший повтор, чип в шапке, починка мёртвого журнала; 19 тестов; в графе `rev def2d3761392` с `healJournals`; PWA-прогон 10.12 шёл на 0.1.0 (связь, не журнал) |
+| PL-17 `@stratum/dsh-laptop-mcp` | 0.1.0 | 🕓 | сенсор Perplexity с ноутбука: MCP-клиент без кода на `http://172.20.0.1:8410/mcp`, `failOnStartupError: false`; установка — после живого прогона туннеля |
 
 ## Документы
 
@@ -330,6 +331,8 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-86 `memory-quality.md` | ➖ | ✅ | 13.12: метрики Hit@1/Hit@5/MRR и порог; прогон `node scripts/memory-quality.mjs` |
 | DC-87 `spiral/events.md` | ➖ | ✅ | 2026-12-13: контракт 5 событий, журнал `var/spiral/events.jsonl`, тест; панель — в 1.27.0, выкладка ждёт «да»; проверка — `node --test scripts/spiral-events.test.mjs` и `node scripts/spiral-event.mjs stats` |
 | DC-90 `local-dsh-laptop.md` | ➖ | ✅ | 2026-12-14: влит PR #655 (`aeb42d1`); проверка — CI (10/10) и `node --test infra/dsh-laptop/test/*.test.mjs` (26/26), изолированный `DSH_HOME`; живой прогон на T490 за владельцем |
+
+| DC-88 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост «ноутбук → сервер»; проверка — `node infra/laptop-bridge/probe.mjs` и `node --test infra/laptop-bridge/test/*.test.mjs` (7) |
 
 ## Внешние сервисы
 
