@@ -138,7 +138,7 @@ if (asJson) {
     console.log(`${icon[r.status] || '○'} ${r.id.padEnd(15)} ${r.schedule.padEnd(22)} ${when(r.lastRun)}${req}  ${r.title}`)
   }
   if (!hostStatus || Object.keys(hostStatus).length === 0) {
-    console.log('\nsystemd-статусов нет: docs/tasks/host-status.json не создан (таймер на хосте ещё не стоит).')
+    console.log('\nsystemd-статусов нет: .cache/host-status.json не создан (таймер на хосте ещё не стоит).')
   }
 }
 
