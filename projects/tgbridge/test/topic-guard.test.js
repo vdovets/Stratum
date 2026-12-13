@@ -46,3 +46,11 @@ test('своё имя не считается занятым', () => {
 test('алиасы другого чата не мешают', () => {
   assert.equal(aliasThreads(-200, aliases).size, 0);
 });
+
+test('имена со префиксом «Алерт · » — служебные (соглашение 13.12)', () => {
+  const { isProtectedTopicName } = require('../src/lib/topics');
+  assert.equal(isProtectedTopicName('Алерт · мониторинг'), true);
+  assert.equal(isProtectedTopicName('Алерт · бэкап'), true);
+  assert.equal(isProtectedTopicName('Алерт · мониторинг канала'), false);
+  assert.equal(isProtectedTopicName('Алерты'), true);
+});
