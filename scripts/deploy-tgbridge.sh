@@ -124,7 +124,14 @@ if [ "$NO_PORTAL" = 0 ]; then
   HBUILD="/tmp/build-$STAMP"
   HOUT="/tmp/portal-out-$STAMP"
   tar -C "$PBUILD" -czf - . | ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" \
-      "sudo rm -rf '$HBUILD' '$HOUT' && sudo mkdir -p '$HBUILD' && sudo tar -xzf - -C '$HBUILD' && sudo chown -R agent:agent '$HBUILD'"
+      "sudo rm -rf '$HBUILD' '$HOUT' && sudo mkdir -p '$HBUILD' && sudo tar -xzf - -C '$HBUILD' && sudo chown -R agent:agent '$HBUILD' && \
+         sudo mkdir -p '$HBUILD/.cache' && \
+         if [ -f /srv/stratum/volume/.cache/host-status.json ]; then \
+           sudo install -m 644 /srv/stratum/volume/.cache/host-status.json '$HBUILD/.cache/host-status.json'; \
+           echo '   снимок задач: host-status.json из .cache'; \
+         else \
+           echo '   снимок задач: .cache/host-status.json нет — страница задач будет без статусов'; \
+         fi"
   if ssh_run "cd '$HBUILD' && PORTAL_COMMIT='$PSHORT' PORTAL_OUT='$HOUT' python3 docs/portal/build.py && \
       chmod -R a+rX '$HOUT' && \
       sudo rm -rf '$PORTAL_BACKUP' && sudo cp -a /opt/stacks/portal/html '$PORTAL_BACKUP' && \

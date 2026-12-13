@@ -6,7 +6,7 @@
 |---|---|---|
 | `registry.json` | человек (агент) | состав: id, тема, расписание, команда, примечание |
 | `status.json` | `scripts/tasks-report.mjs --write` | последний запуск и статус каждой задачи |
-| `.cache/host-status.json` | `infra/tasks/tasks-status.py` (таймер на хосте) | статусы systemd-таймеров; в git не хранится, чтобы `/workspace` не был грязным |
+| `.cache/host-status.json` | `infra/tasks/tasks-status.py` (таймер на хосте) | статусы systemd-таймеров; в git не хранится, чтобы `/workspace` не был грязным. Деплой портала копирует снимок в дерево сборки (`scripts/deploy-tgbridge.sh`), иначе страница задач покажет «нет данных» |
 
 `registry.json` — единственный источник состава: страница и отчёт читают его,
 а не список в коде. Новая задача = строка здесь, в том же PR.
