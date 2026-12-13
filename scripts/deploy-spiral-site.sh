@@ -59,7 +59,16 @@ on_exit() {
 trap on_exit EXIT
 
 echo "== сборка из origin/main $SHORT"
-node "$BUILD/scripts/release-history.mjs" --out "$SRC"  # источники — из сборки, не из рабочего дерева
+node "$BUILD/scripts/release-history.mjs" --out "$SRC"
+
+# Версия и коммит — внутрь страницы: владелец должен видеть, что именно выложено,
+# а не догадываться по дате. Токены __version__ / __commit__ / __built__ в index.html.
+BUILT="$(date -u +%Y-%m-%dT%H:%MZ)"
+for f in "$SRC/index.html" "$SRC/en/index.html"; do
+  [ -f "$f" ] || continue
+  sed -i "s|__version__|$VERSION|g; s|__commit__|$SHORT|g; s|__built__|$BUILT|g" "$f"
+done
+echo "   версия в странице: v$VERSION · $SHORT · $BUILT"  # источники — из сборки, не из рабочего дерева
 FILES="$(find "$SRC" -type f | wc -l)"
 PAGES="$(find "$SRC" -type f -name '*.html' | wc -l)"
 echo "   $FILES файлов, из них $PAGES HTML"

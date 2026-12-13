@@ -46,6 +46,7 @@ REPOSITORIES = os.path.join(REPO, 'docs', 'repositories.md')
 RECIPES = os.path.join(REPO, 'docs', 'recipes.json')
 DSH_DOC = os.path.join(ROOT, 'dsh.md')
 MODELS_DOC = os.path.join(ROOT, 'models.md')
+MEMORY_DOC = os.path.join(ROOT, 'memory.md')
 CRYPTO_DOC = os.path.join(ROOT, 'crypto.md')
 MCP_DOC = os.path.join(ROOT, 'mcp.md')
 PERPLEXITY_DOC = os.path.join(ROOT, 'perplexity.md')
@@ -161,6 +162,7 @@ PAGES = [
     ('perplexity.html', 'Perplexity', 'DSH', 'docs/portal/perplexity.md', '2026-12-12'),
     ('plane.html', 'планер', 'DSH', 'docs/portal/plane.md', '2026-12-11'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
+    ('memory.html', 'память', 'DSH', 'docs/portal/memory.md', '2026-12-13'),
     ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
     ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
     ('server-tests.html', 'тесты сервера', 'Тесты', 'docs/server-test-plan.md', '2026-12-03'),
@@ -820,6 +822,12 @@ def page_md(path, title, subtitle, active, lead):
 def page_dsh():
     return page_md(DSH_DOC, 'DSH', 'агент · инструменты, плагины, сценарии', 'dsh.html',
                    'Что умеет агент, что можно попросить и где границы. Проверено на 0.2.2-rc.5.')
+
+
+def page_memory():
+    return page_md(MEMORY_DOC, 'Память', 'память · слои · качество поиска', 'memory.html',
+                   'Что лежит в памяти, как она обновляется и стало ли от неё лучше: '
+                   'Hit@1, Hit@5, MRR и цена ответа в токенах.')
 
 
 def page_models():
@@ -1666,6 +1674,7 @@ def main():
         one_page.page_road(shell, meta))
     open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
     open(os.path.join(OUT, 'models.html'), 'w', encoding='utf-8').write(page_models())
+    open(os.path.join(OUT, 'memory.html'), 'w', encoding='utf-8').write(page_memory())
     open(os.path.join(OUT, 'sitemap.html'), 'w', encoding='utf-8').write(page_sitemap())
     open(os.path.join(OUT, 'incidents.html'), 'w', encoding='utf-8').write(page_incidents())
     plan = journal_tests.read_json(journal_tests.PLAN, {'groups': []})
