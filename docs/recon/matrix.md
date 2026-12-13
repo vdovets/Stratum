@@ -333,6 +333,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-90 `local-dsh-laptop.md` | ➖ | ✅ | 2026-12-14: влит PR #655 (`aeb42d1`); проверка — CI (10/10) и `node --test infra/dsh-laptop/test/*.test.mjs` (26/26), изолированный `DSH_HOME`; живой прогон на T490 за владельцем |
 
 | DC-88 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост «ноутбук → сервер»; проверка — `node infra/laptop-bridge/probe.mjs` и `node --test infra/laptop-bridge/test/*.test.mjs` (7) |
+| DC-89 `dgs-clean-install.md` | ➖ | ✅ | 2026-12-14: план переустановки dgs; проверка — шаги и откат в самом документе |
 
 ## Внешние сервисы
 
