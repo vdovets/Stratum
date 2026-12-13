@@ -96,6 +96,37 @@ test('CLI: неизвестный флаг — отказ, а не тихий к
   assert.match(r.stderr, /неизвестный флаг/)
 })
 
+test('countLines: перенесённое из очереди не считается заведённым в окне', () => {
+  const text = [
+    '## Из регламента',
+    '',
+    '- [ ] **P1. old thing** — где видно (2026-12-10, свод)',
+    '- [ ] **P2. older thing** — где видно (2026-12-05, свод)',
+    '',
+    '## Долги сессии',
+    '',
+    '- [ ] P2. настоящий новый долг — (2026-12-12)',
+  ].join('\n')
+  const r = countLines(text, '2026-12-06')
+  assert.equal(r.imported, 1, 'в окне только одна перенесённая строка')
+  assert.equal(r.window.opened.length, 1, 'заведённым считается только настоящий долг')
+  assert.equal(r.total.open.length, 3, 'в общем итоге все открытые')
+})
+
+test('measure: сводка очереди не делает вердикт «круг» сама по себе', () => {
+  const backlog = [
+    '## Из регламента',
+    '- [ ] **P2. перенесено** — (2026-12-12, свод)',
+    '- [ ] **P2. перенесено** — (2026-12-12, свод)',
+    '## Долги сессии',
+    '- [x] P2. закрыто — (2026-12-12)',
+  ].join('\n')
+  const result = measure({ backlog, incidents: [{ at: '2026-12-12', id: 'S-1' }], days: 7, now: new Date('2026-12-13T12:00:00Z') })
+  assert.equal(result.imported, 2)
+  assert.equal(result.window.opened, 0)
+  assert.equal(verdict(result).circle, 'no', 'одно перенесённое не повод кричать «круг»')
+})
+
 test('readIncidents: журнал читается, битая строка не роняет', () => {
   const items = readIncidents()
   assert.ok(Array.isArray(items))

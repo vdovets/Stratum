@@ -21,11 +21,17 @@ const REPEAT_LIMIT = 0.4
 const MIN_ROW_SAMPLE = 5
 
 /** Строки бэклога: всего и отдельно те, где дата попадает в окно. */
+/** Раздел, строки которого перенесены из очереди, а не заведены в окне. */
+export const IMPORTED_SECTION = /^##\s*(из регламента|свод очереди)/im
+
 export function countLines(text, since) {
   const total = { closed: [], open: [] }
   const window = { closed: [], opened: [] }
   let undated = 0
+  let imported = 0
+  let section = ''
   for (const line of text.split(/\r?\n/)) {
+    if (/^##\s/.test(line)) { section = line; continue }
     const mark = /^\s*[-*]\s*(?:\*\*)?\[( |x)\]/i.exec(line)
     if (!mark) continue
     const isClosed = mark[1].toLowerCase() === 'x'
@@ -34,15 +40,19 @@ export function countLines(text, since) {
     const date = /(\d{4}-\d{2}-\d{2})/.exec(line)
     if (!date) { undated += 1; continue }
     if (date[1] < since) continue
+    // Недельный свод переносит очередь в бэклог, сохраняя дату находки: такие строки
+    // не «заведены» в окне — иначе каждый понедельник метрика кричала бы «круг»
+    // из-за воскресной сводки, а не из-за поведения.
+    if (!isClosed && IMPORTED_SECTION.test(section)) { imported += 1; continue }
     ;(isClosed ? window.closed : window.opened).push({ ...row, day: date[1] })
   }
-  return { total, window, undated }
+  return { total, window, undated, imported }
 }
 
 /** Замер: состояние бэклога, скорость окна и повторы инцидентов в окне. */
 export function measure({ backlog = '', incidents = [], days = 7, now = new Date() } = {}) {
   const since = new Date(now.getTime() - days * 864e5).toISOString().slice(0, 10)
-  const { total, window, undated } = countLines(backlog, since)
+  const { total, window, undated, imported } = countLines(backlog, since)
   const recent = incidents.filter((item) => String(item.at || '').slice(0, 10) >= since)
   const repeats = recent.filter((item) => item.repeat_of)
   const classes = {}
@@ -57,6 +67,7 @@ export function measure({ backlog = '', incidents = [], days = 7, now = new Date
     total: { closed: total.closed.length, open: total.open.length },
     window: { closed: window.closed.length, opened: window.opened.length, sample },
     undated,
+    imported,
     incidents: {
       total: recent.length,
       repeats: repeats.length,
@@ -111,7 +122,8 @@ export function telegramText(result, decision) {
   const classes = Object.entries(result.incidents.classes).sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([k, v]) => `${k} ${v}`).join(', ')
   const lines = [
-    `Круг за ${result.days} дн.: закрыто ${result.window.closed} / заведено ${result.window.opened}, бэклог ${result.total.closed}/${result.total.open}`,
+    `Круг за ${result.days} дн.: закрыто ${result.window.closed} / заведено ${result.window.opened}, бэклог ${result.total.closed}/${result.total.open}` +
+      (result.imported ? ` (перенесено из очереди ${result.imported})` : ''),
     `инцидентов ${result.incidents.total}, повторов ${result.incidents.repeats} (${pct} %)${classes ? ' — ' + classes : ''}`,
   ]
   if (decision.circle === 'yes') {
@@ -181,7 +193,8 @@ async function main() {
   }
   if (!quiet) {
     console.log(`бэклог: закрыто ${result.total.closed}, открыто ${result.total.open} (без даты ${result.undated})`)
-    console.log(`окно ${result.days} дн. с ${result.since}: закрыто ${result.window.closed}, заведено ${result.window.opened}, строк с датой ${result.window.sample}`)
+    console.log(`окно ${result.days} дн. с ${result.since}: закрыто ${result.window.closed}, заведено ${result.window.opened}, строк с датой ${result.window.sample}` +
+      (result.imported ? `, перенесено из очереди ${result.imported} (не считается заведённым)` : ''))
     console.log(`инцидентов ${result.incidents.total}, повторов ${result.incidents.repeats} (${Math.round(result.incidents.share * 100)} %)` +
       (Object.keys(result.incidents.classes).length ? ' — по классам: ' + Object.entries(result.incidents.classes).map(([k, v]) => `${k} ${v}`).join(', ') : ''))
   }
