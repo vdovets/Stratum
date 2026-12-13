@@ -19,6 +19,7 @@ import control_page
 import spiral_page
 import tasks_page
 import deploy_page
+import releases_page
 import agent_page
 import plugins_page
 import commands_page
@@ -142,6 +143,9 @@ PAGES = [
     ('control.html', 'контроль', 'Контроль', 'docs/control-and-safety.md', '2026-12-05'),
     ('tasks.html', 'задачи', 'Контроль', 'docs/tasks/registry.json', '2026-12-12'),
     ('deploy.html', 'выкладки', 'Контроль', '/opt/stacks/journal/deploys.jsonl', '2026-12-13'),
+    # Релизы: теги <проект>-v<версия> + состав из CHANGELOG; снимок собирает
+    # scripts/releases.mjs, сборка читает releases.json (git на хосте нет).
+    ('releases.html', 'релизы', 'Контроль', 'docs/portal/releases.json', '2026-12-13'),
     ('spiral.html', 'спираль', 'Контроль', 'docs/spiral/README.md', '2026-12-09'),
     ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
     ('commands.html', 'команды', 'Контроль', 'docs/portal/commands.md', '2026-12-12'),
@@ -1604,6 +1608,10 @@ def main():
         open(os.path.join(OUT, 'deploy.html'), 'w', encoding='utf-8').write(deploy_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('deploy.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'releases.html'), 'w', encoding='utf-8').write(releases_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('releases.html: сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'spiral.html'), 'w', encoding='utf-8').write(spiral_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал

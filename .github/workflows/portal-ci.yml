@@ -31,6 +31,16 @@ jobs:
         run: |
           node scripts/release-history.mjs --out infra/spiral-site/html
           git diff --exit-code -- infra/spiral-site/html
+      - name: Релизы — снимок совпадает с тегами
+        # Страница «Релизы» читает docs/portal/releases.json: сборка на хосте git не
+        # видит. Шаг ловит расхождение: поставили тег или правили CHANGELOG —
+        # пересоберите: node scripts/releases.mjs --write
+        run: |
+          # Клон мелкий и без тегов (`--no-tags` выше), а снимок строится из тегов:
+          # подтягиваем их отдельно.
+          git fetch --tags --force origin '+refs/tags/*:refs/tags/*'
+          node scripts/releases.mjs --write
+          git diff --exit-code -- docs/portal/releases.json
       - name: Сборка в /tmp и проверка
         run: |
           PORTAL_OUT=/tmp/portal python3 docs/portal/build.py
