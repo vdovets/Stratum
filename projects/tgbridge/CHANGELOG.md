@@ -3,6 +3,14 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/). Даты в UTC.
 
+## [1.24.0] — 2026-12-13
+
+### Added
+
+- **GET /topics.json** — живой источник для реестра тем: привязки «тема ↔ сессия»
+  (chatId, threadId, sessionId, topicName, status, primary) без секретов и без копий
+  состояния. Отдаёт и stale/orphan — с полем status, решает потребитель.
+
 ## [1.23.4] — 2026-12-12
 
 ### Fixed
