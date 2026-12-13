@@ -14,6 +14,7 @@ process.env.BRIDGE_STATE_FILE = path.join(os.tmpdir(), `tgbridge-queue-${process
 
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
+const { waitFor } = require('./helpers');
 
 const calls = [];
 global.fetch = async (url, opts) => {
@@ -38,14 +39,6 @@ const sent = () => calls.filter((c) => c.url.includes('/sendMessage'));
 const texts = () => sent().map((c) => c.body.text);
 const lastText = () => { const t = texts(); return t.length ? t[t.length - 1] : ''; };
 const msg = (text, threadId) => ({ chat: { id: 42 }, from: { id: 42 }, message_thread_id: threadId, text });
-
-async function waitFor(check, ms = 2000) {
-  const end = Date.now() + ms;
-  while (!check()) {
-    if (Date.now() > end) throw new Error('waitFor: не дождались условия');
-    await new Promise((r) => setTimeout(r, 5));
-  }
-}
 
 beforeEach(() => {
   runtime.turns.clear();

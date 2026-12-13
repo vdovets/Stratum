@@ -16,22 +16,9 @@ process.env.MINIAPP_URL = 'https://example.test/';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { waitFor } = require('./helpers');
 const bindings = require('../src/features/bindings');
 const { createWatchers } = require('../src/features/watchers');
-
-function waitFor(check, timeoutMs = 800) {
-  const started = Date.now();
-  return new Promise((resolve, reject) => {
-    const step = () => {
-      let value;
-      try { value = check(); } catch (e) { return reject(e); }
-      if (value) return resolve(value);
-      if (Date.now() - started > timeoutMs) return reject(new Error('waitFor: таймаут'));
-      setTimeout(step, 5);
-    };
-    step();
-  });
-}
 
 function makeApi(overrides = {}) {
   const api = {

@@ -1,27 +1,17 @@
 {
-  "generatedAt": "2026-12-13T15:27:01.840Z",
+  "generatedAt": "2026-12-13T15:31:56.461Z",
   "base": "origin/main",
-  "branch": "chore/tags-api-readjson",
+  "branch": "chore/bridge-test-harness",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.28.1",
+      "base": "1.28.4",
       "next": "1.30.0",
       "near": [
         {
           "version": "1.29.0",
           "owner": "ветка `feat/topic-reopen-1`",
           "ref": "feat/topic-reopen-1"
-        },
-        {
-          "version": "1.28.3",
-          "owner": "ветка `chore/bridge-test-harness`",
-          "ref": "chore/bridge-test-harness"
-        },
-        {
-          "version": "1.28.2",
-          "owner": "ветка `fix/alias-refusal`",
-          "ref": "fix/alias-refusal"
         }
       ]
     }
@@ -39,11 +29,6 @@
       },
       {
         "max": 213,
-        "owner": "ветка `chore/bridge-test-harness`",
-        "ref": "chore/bridge-test-harness"
-      },
-      {
-        "max": 213,
         "owner": "ветка `chore/dsh-cookie-rotation-1`",
         "ref": "chore/dsh-cookie-rotation-1"
       },
@@ -51,6 +36,11 @@
         "max": 213,
         "owner": "ветка `chore/restart-guard-envelope`",
         "ref": "chore/restart-guard-envelope"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `chore/tags-api-readjson`",
+        "ref": "chore/tags-api-readjson"
       },
       {
         "max": 213,

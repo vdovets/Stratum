@@ -15,24 +15,11 @@ process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { waitFor } = require('./helpers');
 const bindings = require('../src/features/bindings');
 const { createWatchers } = require('../src/features/watchers');
 
 const tick = (ms = 10) => new Promise((resolve) => { setTimeout(resolve, ms); });
-
-function waitFor(check, timeoutMs = 1000) {
-  const started = Date.now();
-  return new Promise((resolve, reject) => {
-    const step = () => {
-      let value;
-      try { value = check(); } catch (e) { return reject(e); }
-      if (value) return resolve(value);
-      if (Date.now() - started > timeoutMs) return reject(new Error('waitFor: таймаут'));
-      setTimeout(step, 5);
-    };
-    step();
-  });
-}
 
 /** Привязки изолированы: каждый тест начинает с чистого листа. */
 function resetBindings() {

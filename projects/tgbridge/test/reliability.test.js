@@ -17,6 +17,7 @@ process.env.ALLOWED_CHATS = '42';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { waitFor } = require('./helpers');
 
 global.fetch = async () => ({ ok: true, json: async () => ({ ok: true, result: { message_id: 1 } }) });
 
@@ -25,20 +26,6 @@ const { createWatchers } = require('../src/features/watchers');
 const restore = require('../src/features/restore');
 
 const tick = (ms = 5) => new Promise((resolve) => { setTimeout(resolve, ms); });
-
-function waitFor(check, timeoutMs = 800) {
-  const started = Date.now();
-  return new Promise((resolve, reject) => {
-    const step = () => {
-      let value;
-      try { value = check(); } catch (e) { return reject(e); }
-      if (value) return resolve(value);
-      if (Date.now() - started > timeoutMs) return reject(new Error('waitFor: таймаут'));
-      setTimeout(step, 5);
-    };
-    step();
-  });
-}
 
 function resetBindings() {
   for (const b of bindingModel.list()) bindingModel.unbind(b.chatId, b.threadId);
