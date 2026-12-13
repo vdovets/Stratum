@@ -18,7 +18,8 @@
 node scripts/topics-registry.mjs                 # таблица для человека
 node scripts/topics-registry.mjs --json          # для витрин (TG, веб, PWA)
 node scripts/topics-registry.mjs --area crypto   # только одна папка
-bash scripts/fetch-bridge-state.sh                      # копия состояния моста в inbox/bridge/
+node scripts/topics-registry.mjs --bridge http://tgbridge:8098   # темы живьём (мост 1.24.0)
+bash scripts/fetch-bridge-state.sh                      # или копия состояния моста в inbox/bridge/
 node scripts/topics-registry.mjs                        # подхватит её сам
 node scripts/topics-registry.mjs --state <state.json>   # или явно указать файл
 ```
@@ -32,7 +33,7 @@ node scripts/topics-registry.mjs --state <state.json>   # или явно ука
 |---|---|---|
 | папка | `cwd` сессии | самый длинный совпавший путь: `projects/crypto` → `crypto`, `projects/journal` → `journal`, иначе `workspace` (`docs/groups.md`) |
 | тема | префикс имени сессии, затем имя темы Telegram | `Планер · SES-5 …` → «Планер»; если префикса нет — часть после последней «·» в имени темы моста (`workspace · Крипта` → «Крипта») |
-| тема TG / поток | состояние моста (`--state`) | `topic` — имя темы как в Telegram, `thread` — номер потока; в тексте строка кончается на `#77` |
+| тема TG / поток | `/topics.json` моста (`--bridge`), иначе состояние моста (`--state`) | `topic` — имя темы как в Telegram, `thread` — номер потока; в тексте строка кончается на `#77` |
 | номер | имя, потом цель сессии | первый номер; переходы старых номеров — `scripts/plane-aliases.json` |
 | сессия | DSH | имя сессии, `живая` или `архив` |
 | группа | раскладка `GROUPS` | `workspace` → «Stratum chat ai», `crypto` → `crypto`, `journal` → `journal` |
@@ -55,6 +56,7 @@ node scripts/topics-registry.mjs --state <state.json>   # или явно ука
 |---|---|
 | Сбор строки (`--json`) | ✅ 13.12, тесты |
 | Связь с темами Telegram (`--state`) | ✅ 13.12, 13 тестов: тема из имени темы, поток в строке |
+| Живой источник `--bridge` (мост 1.24.0) | ✅ 13.12: эндпоинт важнее копии файла, 16 тестов |
 | Снимок по таймеру для витрин | ✅ 13.12: `infra/registry/` (установка — владелец, root) |
 | Метки темы и группировка по папкам в выводе | ✅ 13.12 |
 | Расхождения флагами | ✅ 13.12 (нет номера, нет задачи, архив при «В работе», задача без сессии) |

@@ -16,7 +16,8 @@
  *   node scripts/topics-registry.mjs            # таблица
  *   node scripts/topics-registry.mjs --json     # машинный вид
  *   node scripts/topics-registry.mjs --area crypto
- *   node scripts/topics-registry.mjs --state /path/state.json   # + темы Telegram
+ *   node scripts/topics-registry.mjs --bridge http://tgbridge:8098  # темы живьём
+ *   node scripts/topics-registry.mjs --state /path/state.json       # или из копии файла
  */
 import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -78,6 +79,21 @@ export function topicsFromBridge(state = {}) {
     });
   }
   return out;
+}
+
+/**
+ * Ответ `/topics.json` моста → та же карта, что и из state.json.
+ * Живой путь: мост всегда знает текущие привязки, копия файла отстаёт.
+ * @param {object} payload ответ моста
+ */
+export function topicsFromEndpoint(payload = {}) {
+  const rows = Array.isArray(payload && payload.topics) ? payload.topics : [];
+  return topicsFromBridge({ bindings: rows.reduce((acc, row, i) => {
+    if (!row) return acc;
+    const key = `${row.chatId}:${row.threadId}`;
+    acc[key || 'row-' + i] = row;
+    return acc;
+  }, {}) });
 }
 
 /** Тема из имени Telegram-темы: часть после последней «·», иначе всё имя. */
@@ -223,9 +239,22 @@ async function main() {
   // Состояние моста: связи сессий с темами Telegram. Файла может не быть — реестр
   // тогда работает как раньше, без колонки темы.
   let bridgeState = {};
+  // Живой источник важнее копии: эндпоинт моста отдаёт текущие привязки.
+  const bridgeUrl = opt('bridge', process.env.TOPICS_REGISTRY_BRIDGE || '');
   const explicitState = opt('state', process.env.TOPICS_REGISTRY_BRIDGE_STATE || '');
   const statePath = explicitState || join(mainRoot(), 'inbox', 'bridge', 'state.json');
-  if (statePath) {
+  let bridgeTopics = new Map();
+  if (bridgeUrl) {
+    try {
+      const res = await fetch(bridgeUrl.replace(/\/$/, '') + '/topics.json', { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      bridgeTopics = topicsFromEndpoint(await res.json());
+      if (!has('--json')) console.error(`мост: живьём, тем ${bridgeTopics.size}`);
+    } catch (e) {
+      console.error('мост: эндпоинт недоступен —', e.message, '— беру файл');
+    }
+  }
+  if (bridgeTopics.size === 0 && statePath) {
     try {
       bridgeState = JSON.parse(readFileSync(statePath, 'utf8'));
     } catch (e) {
@@ -233,7 +262,8 @@ async function main() {
       if (explicitState) console.error('мост: состояние не прочитано —', e.code || e.message);
     }
   }
-  const rows = registryRows({ sessions: snap.sessions, archived: snap.archived, tasks, aliases: loadAliases(), state: engineState, topics: topicsFromBridge(bridgeState) })
+  const topics = bridgeTopics.size ? bridgeTopics : topicsFromBridge(bridgeState);
+  const rows = registryRows({ sessions: snap.sessions, archived: snap.archived, tasks, aliases: loadAliases(), state: engineState, topics })
     .filter((row) => !area || row.area === area);
 
   if (has('--json')) {

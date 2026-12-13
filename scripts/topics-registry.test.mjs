@@ -7,7 +7,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { areaOf, registryRows, registryLine, topicTheme, topicsFromBridge } from './topics-registry.mjs';
+import { areaOf, registryRows, registryLine, topicTheme, topicsFromBridge, topicsFromEndpoint } from './topics-registry.mjs';
 
 const tasks = (list) => new Map(list.map((t) => [t.id, t]));
 const session = (over = {}) => ({
@@ -152,4 +152,27 @@ test('General-тема: поток 0 показывается числом, а �
   });
   assert.equal(rows[0].thread, 0);
   assert.match(registryLine(rows[0]), /#0/);
+});
+
+test('ответ эндпоинта моста превращается в ту же карту', () => {
+  const map = topicsFromEndpoint({ ok: true, topics: [
+    { chatId: -100, threadId: 5, sessionId: 's5', topicName: 'workspace · Крипта', status: 'active', primary: true },
+    { chatId: -100, threadId: 6, sessionId: 's6', topicName: 'workspace · Планер', status: 'stale' },
+  ] });
+  assert.equal(map.size, 2);
+  assert.equal(map.get('s5').threadId, 5);
+  assert.equal(map.get('s6').status, 'stale');
+});
+
+test('живая привязка из эндпоинта важнее устаревшей', () => {
+  const map = topicsFromEndpoint({ topics: [
+    { chatId: -100, threadId: 5, sessionId: 's1', topicName: 'workspace · Старый', status: 'stale' },
+    { chatId: -100, threadId: 7, sessionId: 's1', topicName: 'workspace · Живой', status: 'active', primary: true },
+  ] });
+  assert.equal(map.get('s1').threadId, 7);
+});
+
+test('пустой ответ эндпоинта не ломает реестр', () => {
+  assert.equal(topicsFromEndpoint({}).size, 0);
+  assert.equal(topicsFromEndpoint({ topics: [] }).size, 0);
 });
