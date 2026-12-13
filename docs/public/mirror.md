@@ -15,6 +15,8 @@
 | `docs/skills.md` | `docs/public/skills.md` | каталог навыков |
 | `docs/versions.md` | `docs/public/versions.md` | история версий (RU) |
 | `docs/versions.en.md` | `docs/public/versions.en.md` | история версий (EN) |
+| `assets/logo.svg` | `docs/public/assets/logo.svg` | знак в шапке README |
+| `assets/social-preview.png` | `docs/public/assets/social-preview.png` | обложка репозитория (1200×630) |
 
 ## Что не уезжает никогда
 
