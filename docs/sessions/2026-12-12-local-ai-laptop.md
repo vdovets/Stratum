@@ -3,7 +3,7 @@ topic: Локальный ИИ на ноутбуке и полигон на вт
 branch: docs/local-ai-laptop-1
 worktree: .worktrees/local-ai-laptop-1
 date: 2026-12-12
-guards: логик 1, навигатор 8, методист 0
+guards: логик 1, навигатор 8, методист 7
 ---
 
 # Сессия: локальный ИИ, ноутбук и второй узел
