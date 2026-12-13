@@ -43,6 +43,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Свежесть бэкапа в Kuma | `chore/backup-freshness-1` | `.worktrees/backup-freshness-1` | — | в работе | 2026-12-13 |
 | Служебные темы: закрытую тоже открываем | `feat/topic-reopen-1` | `.worktrees/topic-reopen-1` | — | в работе | 2026-12-13 |
 | Служебные темы: проверка живости и авто-восстановление | `feat/topic-health-1` | `.worktrees/topic-health-1` | — | в работе | 2026-12-13 |
+| Статус сессии после суток: регистр правил без «manual» | `docs/session-status-1` | `.worktrees/status-1` | — | в работе | 2026-12-13 |
 | Страница памяти и замер качества поиска | `docs/memory-portal-1` | `.worktrees/memory-portal` | — | в работе | 2026-12-13 |
 | Триплекс 11 — долги «Триплекс 10»: журнал в индексе, теги релизов, маяк | `feat/release-tags` | `.worktrees/triplex-11-tags` | — | в работе | 2026-12-13 |
 | журнал — воскресный выпуск 2026-12-13 | `journal/2026-12-13-12` | `.worktrees/journal-2026-12-13-12` | — | в работе | 2026-12-13 |

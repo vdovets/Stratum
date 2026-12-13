@@ -139,9 +139,9 @@
       "id": "R-20",
       "rule": "треды PR не теряются: та же ветка, тот же PR",
       "doc": "docs/parallel-sessions.md",
-      "check": null,
-      "kind": "manual",
-      "status": "manual"
+      "check": "scripts/gh-pr.test.mjs",
+      "kind": "test",
+      "status": "check"
     },
     {
       "id": "R-21",
@@ -161,9 +161,9 @@
       "id": "R-23",
       "rule": "каждая сессия закрывается тремя стражами и строкой «стражи: …» в отчёте",
       "doc": "docs/spiral/protocol.md",
-      "check": null,
-      "kind": "manual",
-      "status": "manual"
+      "check": "scripts/gh-guards.test.mjs",
+      "kind": "test",
+      "status": "check"
     },
     {
       "id": "R-24",
