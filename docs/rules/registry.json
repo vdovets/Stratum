@@ -164,6 +164,13 @@
       "check": null,
       "kind": "manual",
       "status": "manual"
+    },
+    {
+      "id": "R-24",
+      "rule": "релиз без тега <проект>-v<версия> на коммите, с которого собран прод, не считается выложенным",
+      "doc": "AGENTS.md",
+      "check": "scripts/release-tag.test.mjs",
+      "kind": "test"
     }
   ]
 }

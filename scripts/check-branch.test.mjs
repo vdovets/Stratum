@@ -108,6 +108,9 @@ function initRepo(files) {
   writeFiles(dir, files)
   git(dir, 'add', '-A')
   git(dir, 'commit', '-qm', 'main')
+  // Тег релиза: без него checkReleaseTags предупреждает, и «чистая» ветка перестаёт быть чистой.
+  const pkg = JSON.parse(files['projects/tgbridge/package.json'] || '{}')
+  if (pkg.version) git(dir, 'tag', `tgbridge-v${pkg.version}`)
   return dir
 }
 

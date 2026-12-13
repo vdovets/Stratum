@@ -110,6 +110,20 @@ if [ "$PORTAL_ONLY" = 0 ]; then
   fi
 fi
 
+# Тег релиза: без него релиз не считается выложенным (правило владельца 13.12).
+# Ставим только если коммит уже в origin/main — иначе тег лёг бы на невлитый код.
+if [ "$PORTAL_ONLY" = 0 ]; then
+  echo "== тег релиза"
+  if node "$ROOT/scripts/release-tag.mjs" --project tgbridge --check >/dev/null 2>&1; then
+    node "$ROOT/scripts/release-tag.mjs" --project tgbridge
+  elif git -C "$ROOT" merge-base --is-ancestor "$(git -C "$ROOT" rev-parse HEAD)" origin/main 2>/dev/null; then
+    node "$ROOT/scripts/release-tag.mjs" --project tgbridge --apply --push \
+      || echo "   ВНИМАНИЕ: тег не поставлен — поставьте вручную: scripts/release-tag.mjs --project tgbridge --apply --push" >&2
+  else
+    echo "   тег не ставлю: HEAD не в origin/main (сначала мерж и выкладка с main)" >&2
+  fi
+fi
+
 if [ "$NO_PORTAL" = 0 ]; then
   echo "== страница кода на портале (сборка из origin/main)"
   # build.py живёт на хосте (в контейнере агента нет python), поэтому дерево
