@@ -49,9 +49,15 @@
 
 ## Что сделать владельцу (одно действие)
 
-Отправить [`session-resync-issue.md`](session-resync-issue.md) в трекер DSH
-(issue + вложение патча). Отправка — действие владельца: у агента нет доступа
-к трекеру продукта, и это внешняя переписка.
+Отправить [`session-resync-issue.md`](session-resync-issue.md) в обсуждение DSH.
+
+**Канал проверен 13.12 по GitHub API:** репозиторий
+[`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness) —
+публичный, но `has_issues: false` (Issues выключены) и `has_discussions: true`.
+Их `CONTRIBUTING.md` говорит прямо: «Identify and report issues or bugs in GitHub
+Discussions». Поэтому трекера-issue у DSH нет — есть Discussions.
+
+Отправка — действие владельца (внешняя переписка); доступ к ней у агента не запрошен.
 
 ## Когда патч вольётся
 
