@@ -25,6 +25,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: История версий сайта — страницы совпадают с источником
+        # Страницы журнала лежат в git (иначе их не видит сборка на хосте, где нет node).
+        # Этот шаг ловит расхождение: правили docs/public/versions.md — пересоберите.
+        run: |
+          node scripts/release-history.mjs --out infra/spiral-site/html
+          git diff --exit-code -- infra/spiral-site/html
       - name: Сборка в /tmp и проверка
         run: |
           PORTAL_OUT=/tmp/portal python3 docs/portal/build.py

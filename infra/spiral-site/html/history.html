@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>История версий Spiral Stratum — Spiral Stratum</title>
+<meta name="description" content="Что и когда появилось в контуре — от первого портала до текущей сборки.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="ru" href="https://spiral.stratum.is/history.html">
+<link rel="alternate" hreflang="en" href="https://spiral.stratum.is/en/history.html">
+<link rel="canonical" href="https://spiral.stratum.is/history.html">
+<style>
+:root { --bg:#0b1020; --panel:#121a2f; --line:#243252; --text:#e8edf8; --muted:#9aa8c4; --accent:#7aa2ff; --good:#6ee7b7; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--text);
+  background:radial-gradient(900px 500px at 80% -10%, rgba(122,162,255,.22), transparent 60%), var(--bg); }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+.wrap { max-width:1060px; margin:0 auto; padding:0 20px; }
+header { padding:22px 0; }
+.nav { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:650; }
+.brand img { width:34px; height:34px; }
+.back { color:var(--muted); font-size:14px; }
+.lang { border:1px solid var(--line); border-radius:8px; padding:4px 10px; font-size:13px; color:var(--text); }
+main { padding:34px 0 50px; }
+.kicker { color:var(--good); font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
+h1 { font-size:clamp(28px,4.6vw,44px); line-height:1.12; margin:12px 0 12px; letter-spacing:-.02em; }
+.lead { color:var(--muted); font-size:clamp(16px,2.2vw,19px); max-width:760px; margin:0 0 26px; }
+table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+thead th { text-align:left; font:11px/1.4 ui-monospace,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--muted); padding:12px 14px; border-bottom:1px solid var(--line); }
+tbody td { padding:14px; border-top:1px solid var(--line); vertical-align:top; }
+tbody td:first-child { white-space:nowrap; color:var(--good); font:13px/1.5 ui-monospace,Consolas,monospace; }
+tbody td:nth-child(2) { white-space:nowrap; }
+tbody td:last-child { color:var(--muted); font-size:13.5px; }
+tbody tr:first-child td { border-top:0; }
+code { font:13px ui-monospace,Consolas,monospace; background:#0d1426; border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+h2 { font-size:20px; margin:32px 0 10px; }
+p, li { max-width:80ch; }
+ul { color:var(--muted); padding-left:20px; }
+footer { border-top:1px solid var(--line); margin-top:34px; padding:20px 0 40px; color:var(--muted);
+  font:13px/1.5 ui-monospace,Consolas,monospace; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+@media (max-width:720px) { table, thead, tbody, tr, td, th { display:block; } thead { display:none; }
+  tbody tr { border-top:1px solid var(--line); padding:8px 0; } tbody td { border:0; padding:4px 14px; }
+  tbody td:first-child { padding-top:12px; } tbody td:nth-child(2) { white-space:normal; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="nav">
+      <div class="brand"><img src="logo.svg" alt="" width="34" height="34"> Spiral Stratum</div>
+      <nav aria-label="Navigation">
+        <a class="back" href="./">← На главную</a>
+        <a class="lang" href="en/history.html" hreflang="en" lang="en">EN</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="kicker">История версий</div>
+    <h1>История версий Spiral Stratum</h1>
+    <p class="lead">Что и когда появилось в контуре. Источник для страницы <code>/history.html</code>; страницу собирает <code>scripts/release-history.mjs</code>. Внутренних адресов, путей и секретов здесь нет — только публичные факты и версии компонентов.</p>
+    <h2>История версий</h2>
+    <table>
+      <thead><tr><th scope="col">Дата</th><th scope="col">Веха</th><th scope="col">Что появилось</th><th scope="col">Версии</th></tr></thead>
+      <tbody>
+<tr><td>2026-12-13</td><th scope="row"><strong>Портал 1.24.0</strong></th scope="row"><td>Страница «Бот» — книга о боте: схема пути сообщения, что умеет простым языком, служебные темы. Журнал выкладок — по разделам: портал, сайт, мост.</td><td>портал 1.24.0 · мост 1.23.2</td></tr>
+<tr><td>2026-12-13</td><th scope="row"><strong>Портал 1.23.0</strong></th scope="row"><td>Один планер: пространство <code>workspace</code>, проект «Сессии», задача = сессия. Страницы аналитики, готовых команд, каталога и карты знаний. Реестр выкладок и сборка только из коммита; история версий.</td><td>портал 1.23.0 · сайт 1.1.0 · мост 1.23.2 · DSH 0.2.2-rc.5 · Plane 1.5.1</td></tr>
+<tr><td>2026-12-12</td><th scope="row"><strong>Стражи и память</strong></th scope="row"><td>Три стража сессии, журнал инцидентов и Виток. Карта знаний по документам, выжимка истории сессий, движок «сессия ↔ задача» с зеркалом цели и плана. Мост перестал делать сессию из служебной темы.</td><td>мост 1.23.2 · DSH 0.2.2-rc.5</td></tr>
+<tr><td>2026-12-11</td><th scope="row"><strong>Портал 1.16</strong></th scope="row"><td>Страницы «почта и темы» и «планер», индекс версий всех сайтов с коммитом и хешем каждой страницы.</td><td>портал 1.16.0</td></tr>
+<tr><td>2026-12-10</td><th scope="row"><strong>Витрина</strong></th scope="row"><td>Публичный сайт <code>spiral.stratum.is</code> на русском и английском: что за контур, как идёт сессия, где смотреть.</td><td>сайт 1.0</td></tr>
+<tr><td>2026-12-09</td><th scope="row"><strong>Рамка</strong></th scope="row"><td>Устав и протокол Спирали: цель, план и контракт каждой сессии; три стража; недельный Виток. Plane и DSH связаны в один контур.</td><td>DSH 0.2.2-rc.5</td></tr>
+<tr><td>2026-12-03</td><th scope="row"><strong>Портал 1.0</strong></th scope="row"><td>Первые страницы портала: сервисы, DNS, оплаты, восстановление, карта тестов. Версия и коммит в подвале каждой страницы.</td><td>портал 1.0.0</td></tr>
+      </tbody>
+    </table>
+    <h2>Как читать</h2>
+<ul>
+<li><strong>Дата</strong> — день, когда изменение стало видно снаружи, а не день начала работы.</li>
+<li><strong>Веха</strong> — одна строка смысла; подробности — в публичных документах зеркала.</li>
+<li><strong>Версии</strong> — что было выложено в этот день. Компоненты живут отдельно: портал, мост Telegram, DSH и Plane обновляются своими релизами.</li>
+</ul>
+<p>Дальше источником станут теги <code>vX.Y.Z</code>: тег — это и есть веха, а таблица — расшифровка. Пока теги ставятся вручную, поэтому таблица первична.</p>
+    <p class="lead">Источник — <code>docs/public/versions.md</code>; страница собрана скриптом, руками не правится.</p>
+  </main>
+  <footer><span>Spiral Stratum · история версий</span></footer>
+</div>
+</body>
+</html>
