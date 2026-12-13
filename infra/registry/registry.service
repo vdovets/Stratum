@@ -1,0 +1,9 @@
+[Unit]
+Description=Registry snapshot: topics, tasks and divergences into one JSON
+Documentation=file:/srv/stratum/volume/docs/topics-registry.md
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/registry-run

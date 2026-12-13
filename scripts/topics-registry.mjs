@@ -164,7 +164,8 @@ export function registryLine(row) {
   const cell = (v, w) => String(v == null ? '' : v).padEnd(w).slice(0, w);
   const flags = row.flags.length ? ` ⚠ ${row.flags.join(', ')}` : '';
   const tg = row.topic ? ` #${row.thread == null ? '?' : row.thread}` : '';
-  return `${cell(row.area, 9)} ${cell(row.theme || '—', 10)} ${cell(row.id || '—', 8)} ${cell(row.status, 7)} ${cell(AREA_GROUPS[row.area] || '—', 16)} ${row.title.slice(0, 40)}${tg}${flags}`;
+  const mark = row.labels && row.labels.length ? ` [${row.labels.join(', ')}]` : '';
+  return `${cell(row.area, 9)} ${cell(row.theme || '—', 10)} ${cell(row.id || '—', 8)} ${cell(row.status, 7)} ${cell(AREA_GROUPS[row.area] || '—', 16)} ${row.title.slice(0, 40)}${tg}${mark}${flags}`;
 }
 
 const has = (flag) => process.argv.includes(flag);
@@ -240,8 +241,19 @@ async function main() {
     return;
   }
   console.log(`Реестр тем · ${new Date().toISOString().slice(0, 10)} · строк ${rows.length}`);
-  console.log('папка     тема       номер    статус  группа           сессия');
-  for (const row of rows) console.log(registryLine(row));
+  // Группировка по папкам: человек ищет строку «где это», а не «когда создано».
+  for (const area of Object.keys(AREA_GROUPS)) {
+    const inArea = rows.filter((r) => r.area === area);
+    if (!inArea.length) continue;
+    console.log(`\n== ${area} (${AREA_GROUPS[area]}) · ${inArea.length}`);
+    console.log('  тема       номер    статус  сессия');
+    for (const row of inArea) console.log('  ' + registryLine(row).trim().slice(0, 200));
+  }
+  const other = rows.filter((r) => !(r.area in AREA_GROUPS));
+  if (other.length) {
+    console.log(`\n== прочее · ${other.length}`);
+    for (const row of other) console.log('  ' + registryLine(row));
+  }
   const problems = rows.filter((r) => r.flags.length).length;
   console.log(`с расхождениями: ${problems}; источник строки — DSH + Plane (только чтение)`);
 }
