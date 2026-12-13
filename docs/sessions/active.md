@@ -45,6 +45,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Реестр: исправление пути снимка | `fix/registry-run-path-1` | `.worktrees/registry-fix-1` | — | в работе | 2026-12-13 |
 | Реестр: таймер берёт темы с моста | `chore/registry-run-bridge-1` | `.worktrees/registry-live-bridge-1` | — | в работе | 2026-12-13 |
 | Свежесть бэкапа в Kuma | `chore/backup-freshness-1` | `.worktrees/backup-freshness-1` | — | в работе | 2026-12-13 |
+| Сверка бэклога с очередью — что уже закрыто | `docs/debts-refresh-1` | `.worktrees/debts-refresh` | — | в работе | 2026-12-13 |
 | Служебные темы: закрытую тоже открываем | `feat/topic-reopen-1` | `.worktrees/topic-reopen-1` | — | в работе | 2026-12-13 |
 | Служебные темы: проверка живости и авто-восстановление | `feat/topic-health-1` | `.worktrees/topic-health-1` | — | в работе | 2026-12-13 |
 | Статус сессии после суток: регистр правил без «manual» | `docs/session-status-1` | `.worktrees/status-1` | — | в работе | 2026-12-13 |
