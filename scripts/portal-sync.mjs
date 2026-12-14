@@ -105,7 +105,9 @@ export const AREAS = [
 export function changedFiles({ base = 'origin/main', files = null, git = defaultGit } = {}) {
   if (files) return files.filter(Boolean)
   const list = git(['diff', '--name-only', '--merge-base', base, 'HEAD'])
-  return String(list).split('\n').filter(Boolean)
+  const all = new Set(String(list).split('\n').filter(Boolean))
+  for (const file of workingTreeFiles({ git })) all.add(file)
+  return [...all]
 }
 
 export function defaultGit(args) {
@@ -113,19 +115,43 @@ export function defaultGit(args) {
 }
 
 /**
+ * Файлы рабочего дерева: изменённые, staged и неотслеживаемые.
+ * Гейт обязан видеть их: иначе «продуктовых правок нет» на незакоммиченной
+ * правке — ложная зелень (S-2026-12-0109).
+ */
+export function workingTreeFiles({ git = defaultGit } = {}) {
+  const raw = git(['status', '--porcelain=v1', '--untracked-files=all'])
+  return String(raw).split('\n').filter(Boolean).flatMap((line) => {
+    const value = line.slice(3).trim()
+    const paths = value.includes(' -> ') ? value.split(' -> ') : [value]
+    return paths.map((path) => path.replace(/^"|"$/g, '')).filter(Boolean)
+  })
+}
+
+/** Незакоммиченные правки портала: их нельзя выдать за «продуктовых правок нет». */
+export function uncommittedPortalFiles({ git = defaultGit } = {}) {
+  return workingTreeFiles({ git }).filter((file) => file.startsWith('docs/portal/'))
+}
+
+/**
  * Сколько строк добавлено по каждому файлу (для проверки глубины страницы).
- * Бинарные файлы отдают «-» — считаем ноль.
+ * Бинарные файлы отдают «-» — считаем ноль. Учитываем и рабочее дерево:
+ * незакоммиченная страница должна закрывать правило до коммита.
  */
 export function changedLineStats({ base = 'origin/main', git = defaultGit } = {}) {
   const out = {}
-  const raw = git(['diff', '--numstat', '--merge-base', base, 'HEAD'])
-  for (const line of String(raw).split('\n')) {
-    if (!line.trim()) continue
-    const [added, , ...rest] = line.split('\t')
-    const file = rest.join('\t')
-    if (!file) continue
-    out[file] = { added: added === '-' ? 0 : Number(added) || 0 }
+  const add = (raw) => {
+    for (const line of String(raw).split('\n')) {
+      if (!line.trim()) continue
+      const [added, , ...rest] = line.split('\t')
+      const file = rest.join('\t')
+      if (!file) continue
+      out[file] = { added: (out[file]?.added || 0) + (added === '-' ? 0 : Number(added) || 0) }
+    }
   }
+  add(git(['diff', '--numstat', '--merge-base', base, 'HEAD']))
+  add(git(['diff', '--numstat']))
+  add(git(['diff', '--numstat', '--cached']))
   return out
 }
 
@@ -160,6 +186,9 @@ export function checkPortal({ files = [], stats = null, contents = null, body = 
     return { ok: true, areas: product, reason: 'страница названа явно: ' + marker }
   }
   if (product.length === 0) {
+    if (touched.some((area) => area.name === 'портал')) {
+      return { ok: true, areas: [], reason: 'источники портала меняются самим PR — отдельная страница не нужна' }
+    }
     return { ok: true, areas: [], reason: 'продуктовых правок нет — страница не нужна' }
   }
   // Глубина: страница должна не просто появиться в диффе, а измениться на
@@ -235,8 +264,10 @@ function main(argv = process.argv.slice(2)) {
   let changed = null
   let stats = null
   let contents = null
+  let portalWorking = []
   try {
     changed = changedFiles({ base: opt('--base', 'origin/main'), files })
+    portalWorking = files ? [] : uncommittedPortalFiles()
     stats = files ? null : changedLineStats({ base: opt('--base', 'origin/main') })
     // Смысл проверяем по тексту страниц: собираем содержимое тех, что в диффе.
     contents = {}
@@ -253,6 +284,10 @@ function main(argv = process.argv.slice(2)) {
     // Fail-closed: без диффа проверять нечего, а «чисто» было бы враньём.
     console.error('портал: не смог получить дифф (' + (e.message.split('\n')[0]) + ') — проверьте --base')
     return 2
+  }
+  if (portalWorking.length) {
+    console.error('портал: незакоммиченные правки docs/portal (' + portalWorking.join(', ') + ') — закоммитьте перед проверкой, иначе они не попадут в HEAD')
+    return 1
   }
   const result = checkPortal({
     files: changed,
