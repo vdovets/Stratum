@@ -89,7 +89,9 @@ export function checkRegistry(registry, { root = DEFAULT_ROOT, stat = existsSync
     }
   }
   const budget = Number(registry?.roots_budget)
-  if (budget && groups && groups.length > budget) {
+  if (!Number.isInteger(budget) || budget <= 0) {
+    errors.push('registry.json: нет бюджета корней (roots_budget) — нужно целое положительное')
+  } else if (groups && groups.length > budget) {
     warnings.push(`registry.json: корней ${groups.length} при бюджете ${budget} — свести к ${budget} ждёт решения владельца`)
   }
   return { errors, warnings }

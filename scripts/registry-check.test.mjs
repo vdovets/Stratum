@@ -15,7 +15,7 @@ function page(over = {}) {
 }
 
 const stat = () => true
-const check = (registry, opts = {}) => checkRegistry(registry, { root: '/tmp', stat, ...opts })
+const check = (registry, opts = {}) => checkRegistry({ roots_budget: 7, ...registry }, { root: '/tmp', stat, ...opts })
 
 test('реестр: годная строка проходит', () => {
   const res = check({ groups: ['Панель'], pages: [page()] })
@@ -46,6 +46,11 @@ test('реестр: checked не дата — ошибка', () => {
 test('реестр: источник не найден — ошибка', () => {
   const res = check({ groups: ['Панель'], pages: [page({ source: 'docs/missing.md' })] }, { stat: () => false })
   assert.ok(res.errors.some((e) => e.includes('источник не найден')))
+})
+
+test('реестр: нет бюджета корней — ошибка', () => {
+  const res = checkRegistry({ groups: ['Панель'], pages: [page()] }, { root: '/tmp', stat })
+  assert.ok(res.errors.some((e) => e.includes('roots_budget')))
 })
 
 test('реестр: бюджет корней — предупреждение, не ошибка', () => {
