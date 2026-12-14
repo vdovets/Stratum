@@ -109,6 +109,17 @@ SPIKE_APPROVAL_POLICY=never DSH_HOME=/tmp/dsh-spike-home dsh headless --patch do
 Это ограничение важно для адаптера: обработчик события не должен сам
 синхронно дописывать в сессию. Живой UI-диалог одобрения не проверялся.
 
+## Канарейка версии
+
+Пин: `0.2.2-rc.5`. Ручная канарейка:
+
+```sh
+node scripts/dsh-spike-canary.mjs
+# canary ok: DSH 0.2.2-rc.5; event probe loaded; session/created observed
+```
+
+Скрипт проверяет версию, поднимает изолированный `DSH_HOME`, загружает `event-probe.js` через `--patch` и требует `SPIKE_LOADED` + `session/created`; ожидаемый `MISSING_CREDENTIAL` не считается провалом. **Ночное расписание пока не настроено** — E0.5.4 остаётся `doing`; обновлять DSH только после зелёного прогона.
+
 ## Секреты: граница пробы
 
 В headless-профиле `credentials` не активируется: плагин с `inject: ["credentials"]` остаётся `pending`, а обращение к `ctx.credentials` без inject падает `cannot get property "credentials" without inject`. Поэтому подтверждён только отказ без ключа (`MISSING_CREDENTIAL`) и отсутствие значения в выводе; `describe`/resolve в веб-профиле не проверялись.
