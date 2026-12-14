@@ -13,6 +13,21 @@ export RESTIC_PASSWORD_FILE=/root/.restic-pass
 # Архив вырос до ~200 МБ; на медленном канале 30 минут мало.
 export OFFSITE_TIMEOUT=3600
 
+# Свой лог и состояние: юнит пишет только в журнал, а журнал root-юнита агенту
+# недоступен — причину падения 11–12.12 пришлось искать в памяти сессий
+# (offsite 401 UNAUTHORIZED). 14.12: лог копится здесь, причина — в backup-last-error.
+BACKUP_LOG_FILE=${BACKUP_LOG_FILE:-/var/log/stratum-backup.log}
+BACKUP_STATE_DIR=${BACKUP_STATE_DIR:-/var/lib/stratum}
+if [ "${STRATUM_BACKUP_TEE:-0}" = 0 ] \
+   && mkdir -p "$(dirname "$BACKUP_LOG_FILE")" 2>/dev/null \
+   && [ -w "$(dirname "$BACKUP_LOG_FILE")" ]; then
+  export STRATUM_BACKUP_TEE=1
+  set +e
+  sh "$0" "$@" 2>&1 | tee -a "$BACKUP_LOG_FILE"
+  rc=$(cat "$BACKUP_STATE_DIR/backup-last-rc" 2>/dev/null || echo 1)
+  exit "$rc"
+fi
+
 BACKUP_PATHS="/opt/stacks /srv/stratum/volume /opt/ops-runner /usr/local/bin /etc/systemd/system /root/.config/rclone"
 # GeoIP-файлы счётчика (страна + города + кеш) — это ~850 МБ скачиваемого заново
 # сырья: 2026-12-03 они раздули архив до 320 МБ и ночная выгрузка не уложилась в
@@ -47,14 +62,24 @@ last_set() {
 
 finish() {
   rc=$?
+  mkdir -p "$BACKUP_STATE_DIR" 2>/dev/null || true
+  printf '%s\n' "$rc" > "$BACKUP_STATE_DIR/backup-last-rc" 2>/dev/null || true
   if [ "$rc" -eq 0 ]; then
+    rm -f "$BACKUP_STATE_DIR/backup-last-error" 2>/dev/null || true
     if msg=$(last_set); then
       kuma_push up "backup-ok · $msg"
     else
       kuma_push up backup-ok
     fi
   else
-    kuma_push down backup-failed
+    last=$(tail -n 1 "$BACKUP_LOG_FILE" 2>/dev/null || true)
+    last=$(printf '%s' "$last" | cut -c1-200)
+    if [ -n "$last" ]; then
+      printf '%s\n' "$last" > "$BACKUP_STATE_DIR/backup-last-error" 2>/dev/null || true
+      kuma_push down "backup-failed · $last"
+    else
+      kuma_push down backup-failed
+    fi
   fi
   exit "$rc"
 }
