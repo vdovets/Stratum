@@ -80,9 +80,10 @@ const USAGE = [
   '  --allow-late-acceptance="причина"  принять приёмку, написанную после кода; причина — в теле PR',
   '  --multi-branch="причина"     то же самое, когда карточка называет несколько веток (S-2026-12-0057)',
   '  --help, -h            эта подсказка',
+  '  --allow-no-preflight="причина"  обойти красный свой слой предполётных шагов (причина — строкой preflight-bypass: в теле PR)',
   '  --allow-no-portal="причина"  обойти правило «продукт меняется — страница тоже»',
 ].join('\n')
-const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--multi-branch', '--allow-no-portal', '--allow-late-acceptance'])
+const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--multi-branch', '--allow-no-portal', '--allow-late-acceptance', '--allow-no-preflight'])
 const BOOL_FLAGS = new Set([
   '--auto', '--no-auto', '--draft', '--update', '--wait', '--recreate', '--help', '-h',
 ])
@@ -324,6 +325,7 @@ async function guardSessionGuards() {
   const behind = Number((() => { try { return git('rev-list', '--count', 'HEAD..origin/main') } catch { return '0' } })().trim()) || 0
   if (behind > 0) {
     const bypassBehind = flagValue('--allow-no-guards')
+    if (bypassBehind && bypassBehind.trim().length < 8) { console.error('ошибка: причина обхода короче 8 символов — так не считается'); return false }
     const bodyBehind = opt('--body', '')
     const traced = bypassBehind && bodyBehind.toLowerCase().includes(bypassBehind.toLowerCase())
     if (!traced) {
