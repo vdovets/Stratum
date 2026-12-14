@@ -24,6 +24,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
 | Контроль dgs на Windows: пути с \ больше не обходят границу чтения | `fix/control-windows-paths-14` | `.agents/worktrees/fix/control-windows-14` | #788 | в работе | 2026-12-14 |
+| Математика Spiral — отдельный раздел | `docs/spiral-math-1` | `.worktrees/spiral-math-1` | — | в работе | 2026-12-14 |
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `docs/bridge-debts` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
 | Мост ноутбук → сервер 2: проверка сенсора через прокси | `docs/laptop-sensor-ok-1` | `.agents/worktrees/docs/laptop-sensor-ok-1` | — | в работе | 2026-12-14 |
 | Паритет dgs: S4 — карточка и отказ работают, аудит только своих перехватов | `docs/dgs-s4-audit-14` | `.agents/worktrees/docs/dgs-s4-audit-14` | — | в работе | 2026-12-14 |
