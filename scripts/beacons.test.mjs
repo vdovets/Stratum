@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import {
   addBeacon, buildReport, listBeacons, readBeacons,
-  beaconsPath, wilsonLower, BeaconError, DICTIONARY,
+  beaconsPath, wilsonLower, BeaconError, DICTIONARY, betaPosterior, betaProbabilityAbove, cohensKappa,
 } from './lib/beacons.mjs'
 
 const root = () => mkdtempSync(join(tmpdir(), 'beacons-'))
@@ -173,4 +173,91 @@ test('словарь beacons.md совпадает с DICTIONARY по ключа
   const fromDoc = Object.fromEntries(rows.map(([, key, sign]) => [key, sign]))
   const fromCode = Object.fromEntries(Object.entries(DICTIONARY).map(([key, value]) => [key, value.sign]))
   assert.deepEqual(fromDoc, fromCode)
+})
+
+test('Beta(0.5,0.5): среднее 0.625 для 2 из 3 и 0.5 для 0 из 0, CI покрывает среднее', () => {
+  assert.equal(betaPosterior(2, 3).mean, 0.625)
+  assert.equal(betaPosterior(0, 0).mean, 0.5)
+  const b = betaPosterior(2, 3)
+  assert.ok(b.lower < b.mean && b.mean < b.upper)
+  assert.ok(b.lower > 0 && b.upper < 1)
+})
+
+test('Beta P(p > T): для Beta(1,1) вероятность выше 0.7 равна 0.3', () => {
+  assert.ok(Math.abs(betaProbabilityAbove(0.7, 1, 1) - 0.3) < 1e-6)
+  assert.equal(betaProbabilityAbove(0, 1, 1), 1)
+  assert.equal(betaProbabilityAbove(1, 1, 1), 0)
+})
+
+test('report: Beta, n_eff, цена ошибки и exposure до/после (не причинный вывод)', () => {
+  const r = root()
+  const common = { entity: 'page:main', cost: 2, answer_version: 'v1', status: 'confirmed' }
+  addBeacon(row({ ...common, ts: '2026-12-14T10:00:00Z', session: 's1', repeat: 'none' }), { root: r })
+  addBeacon(row({ ...common, ts: '2026-12-14T11:00:00Z', session: 's1', repeat: 'same-session', cost: 1 }), { root: r })
+  addBeacon(row({ ...common, ts: '2026-12-15T10:00:00Z', session: 's2', repeat: 'next-session', cost: 1 }), { root: r })
+  addBeacon(row({ ...common, ts: '2026-12-15T12:00:00Z', session: 's2', status: 'applied', applied_at: '2026-12-15T12:00:00Z' }), { root: r })
+  const [item] = buildReport(readBeacons({ root: r }), {
+    now: Date.parse('2026-12-15T13:00:00Z'), costs: { falsePositive: 1, falseNegative: 10 },
+  })
+  assert.equal(item.opportunities, 3)
+  assert.ok(Math.abs(item.costThreshold - 1 / 11) < 1e-12)
+  assert.ok(Math.abs(item.beta.same.mean - 0.375) < 1e-12)
+  assert.ok(item.beta.same.lower < item.beta.same.mean && item.beta.same.mean < item.beta.same.upper)
+  assert.ok(item.beta.same.pAboveThreshold >= 0 && item.beta.same.pAboveThreshold <= 1)
+  assert.ok(item.nEff > 2.99 && item.nEff <= item.opportunities)
+  assert.equal(item.costs.falseNegative, 10)
+  assert.equal(item.effect.opportunities.before, 3)
+  assert.equal(item.effect.opportunities.after, 0)
+  assert.match(item.effect.note, /не причинный/)
+})
+
+test('Cohen kappa: матрица 20/5/10/15 даёт 0.4; CLI печатает каппу', () => {
+  const a = [...Array(25).fill('yes'), ...Array(25).fill('no')]
+  const b = [...Array(20).fill('yes'), ...Array(5).fill('no'), ...Array(10).fill('yes'), ...Array(15).fill('no')]
+  const res = cohensKappa(a, b)
+  assert.ok(Math.abs(res.kappa - 0.4) < 1e-12)
+  assert.ok(Math.abs(res.po - 0.7) < 1e-12)
+  const cli = spawnSync(process.execPath, ['scripts/beacons.mjs', 'kappa', '--a', a.join(','), '--b', b.join(',')], { encoding: 'utf8' })
+  assert.equal(cli.status, 0, cli.stderr)
+  assert.match(cli.stdout, /каппа 0\.400/)
+})
+
+test('Beta quantile эталон: Beta(1.5,1.5) 2.5% ≈ 0.06083, 97.5% ≈ 0.93917', () => {
+  const b = betaPosterior(1, 2)
+  assert.ok(Math.abs(b.lower - 0.06083) < 1e-4, String(b.lower))
+  assert.ok(Math.abs(b.upper - 0.93917) < 1e-4, String(b.upper))
+})
+
+test('kappa: числовые и строковые метки не ломают маргиналы; pe=1 даёт 1', () => {
+  const mixed = cohensKappa([1, 1, 2, 2], ['1', '2', '2', '1'])
+  assert.ok(Math.abs(mixed.po - 0.5) < 1e-12)
+  assert.ok(Math.abs(mixed.pe - 0.5) < 1e-12)
+  assert.ok(Math.abs(mixed.kappa) < 1e-12)
+  assert.equal(cohensKappa(['a', 'a'], ['a', 'a']).kappa, 1)
+})
+
+test('CLI report: плохие цены ошибки дают код 2, а не T=NaN', () => {
+  const r = root()
+  for (const bad of ['abc', '-1', 'Infinity', '']) {
+    const res = spawnSync(process.execPath, ['scripts/beacons.mjs', 'report', '--root', r, '--cost-fp', bad], { encoding: 'utf8' })
+    assert.equal(res.status, 2, bad)
+    assert.match(res.stderr, /конечное число/)
+  }
+})
+
+test('кандидат зависит от цены ошибки: 19/20 при T=100/101 — не кандидат', () => {
+  const r = root()
+  for (let i = 0; i < 20; i += 1) {
+    addBeacon(row({
+      entity: 'page:main', status: 'confirmed', cost: 1, answer_version: 'v1',
+      repeat: i === 0 ? 'none' : 'same-session', session: ['s1', 's2', 's3'][i % 3],
+      ts: `${['2026-12-14', '2026-12-15'][i % 2]}T10:${String(i).padStart(2, '0')}:00Z`,
+    }), { root: r })
+  }
+  const rows = readBeacons({ root: r })
+  const [defaultItem] = buildReport(rows, { now: Date.parse('2026-12-15T10:00:00Z') })
+  assert.equal(defaultItem.candidate.same, true)
+  const [expensive] = buildReport(rows, { now: Date.parse('2026-12-15T10:00:00Z'), costs: { falsePositive: 100, falseNegative: 1 } })
+  assert.equal(expensive.candidate.same, false)
+  assert.ok(expensive.beta.same.mean < expensive.costThreshold)
 })

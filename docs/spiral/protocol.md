@@ -147,7 +147,7 @@
 Журнал `var/spiral/events.jsonl`, контракт — `docs/spiral/events.md`, панель —
 `/spiral.html`. Ошибка записи не отменяет стража.
 7. Маячки: при закрытии — до 3 строк в `var/spiral/beacons.jsonl` (не в git),
-   формат и оси — `docs/spiral/beacons.md`; строка пишется из артефактов, а не по памяти. Запись и отчёт — `node scripts/beacons.mjs add|list|report`.
+   формат и оси — `docs/spiral/beacons.md`; строка пишется из артефактов, а не по памяти. Запись и отчёт — `node scripts/beacons.mjs add|list|report`, калибровка — `kappa`.
 
 Журнал проверяется как данные: `node scripts/spiral-journal-check.mjs --check` (шаг
 «журнал инцидентов» в `pr-ready`). Без `status`, с id не по шаблону или с `repeat_of`

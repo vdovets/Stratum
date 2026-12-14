@@ -9,17 +9,18 @@
  *             только помечается «черновик L3», авто-действий нет.
  */
 import {
-  addBeacon, buildReport, listBeacons, beaconsPath, BeaconError, DICTIONARY,
+  addBeacon, buildReport, listBeacons, beaconsPath, BeaconError, DICTIONARY, cohensKappa,
 } from './lib/beacons.mjs'
 import { repoRoot } from './lib/spiral-events.mjs'
 
 const USAGE = [
-  'использование: node scripts/beacons.mjs <add|list|report> [флаги]',
+  'использование: node scripts/beacons.mjs <add|list|report|kappa> [флаги]',
   '  add --key K --entity E --sign S --cost N [--exposure 1|0] [--repeat same-session|next-session|none]',
   '      [--status observed|confirmed|dismissed|applied] [--reason ...] [--applied-at ISO]',
   '      [--severity P1] [--answer-version V] [--expires ISO] [--evidence ...] [--session ID] [--root DIR]',
   '  list [--key K] [--sign S] [--entity E] [--since ISO] [--json] [--root DIR]',
-  '  report [--since ISO] [--json] [--root DIR]',
+  '  report [--since ISO] [--cost-fp N] [--cost-fn N] [--json] [--root DIR]',
+  '  kappa --a cat1,cat2 --b cat1,cat2 [--json]',
   '',
   `ключи словаря: ${Object.keys(DICTIONARY).join(', ')}`,
 ].join('\n')
@@ -92,11 +93,23 @@ function listMode() {
 function percent(value) {
   return (value * 100).toFixed(1) + '%'
 }
+function costOption(value, flag) {
+  if (value === undefined) return 1
+  const text = String(value).trim()
+  if (!text) fail(`${flag}: нужно конечное число >= 0`)
+  const n = Number(text)
+  if (!Number.isFinite(n) || n < 0) fail(`${flag}: нужно конечное число >= 0`)
+  return n
+}
 
 function reportMode() {
-  const opts = parse(argv.slice(1), ['since', 'json', 'root'])
+  const opts = parse(argv.slice(1), ['since', 'json', 'root', 'cost-fp', 'cost-fn'])
   const rows = listBeacons({ root: opts.root || repoRoot(), filters: { since: opts.since } })
-  const result = buildReport(rows)
+  const costs = {
+    falsePositive: costOption(opts['cost-fp'], '--cost-fp'),
+    falseNegative: costOption(opts['cost-fn'], '--cost-fn'),
+  }
+  const result = buildReport(rows, { costs })
   if (opts.json) {
     console.log(JSON.stringify(result, null, 2))
     return
@@ -108,11 +121,27 @@ function reportMode() {
   for (const item of result) {
     const same = item.returns.same
     const next = item.returns.next
+    const betaSame = item.beta.same
+    const betaNext = item.beta.next
     const effect = item.effect
-      ? `; применено ${item.effect.since}: same до ${item.effect.same.before}/после ${item.effect.same.after}, next до ${item.effect.next.before}/после ${item.effect.next.after}`
+      ? `; применено ${item.effect.since}: exposure до ${item.effect.opportunities.before}/после ${item.effect.opportunities.after}, same до ${item.effect.same.before}/после ${item.effect.same.after}, next до ${item.effect.next.before}/после ${item.effect.next.after} (${item.effect.note})`
       : ''
-    console.log(`${item.key}: возможностей ${item.opportunities}; same-session ${same} (${percent(item.shares.same)}, Уилсон ${item.wilson.same.toFixed(3)}); next-session ${next} (${percent(item.shares.next)}, Уилсон ${item.wilson.next.toFixed(3)}); сессий ${item.sessions}, дней ${item.days}; observed ${item.observed}, confirmed ${item.confirmed}, dismissed ${item.dismissed} (${percent(item.dismissalShare)}), applied ${item.applied}${item.appliedAt?.length ? ' [' + item.appliedAt.join(', ') + ']' : ''}${effect}; цена ${item.costRaw}, взвеш. ${item.costWeighted.toFixed(2)}; кандидат same=${item.candidate.same ? 'да' : 'нет'}, next=${item.candidate.next ? 'да' : 'нет'} — черновик L3, авто-действий нет`)
+    console.log(`${item.key}: возможностей ${item.opportunities}; same-session ${same} (${percent(item.shares.same)}, Уилсон ${item.wilson.same.toFixed(3)}, Beta ${betaSame.mean.toFixed(3)} [${betaSame.lower.toFixed(3)}..${betaSame.upper.toFixed(3)}], P>T ${percent(betaSame.pAboveThreshold)}); next-session ${next} (${percent(item.shares.next)}, Уилсон ${item.wilson.next.toFixed(3)}, Beta ${betaNext.mean.toFixed(3)} [${betaNext.lower.toFixed(3)}..${betaNext.upper.toFixed(3)}], P>T ${percent(betaNext.pAboveThreshold)}); сессий ${item.sessions}, дней ${item.days}; observed ${item.observed}, confirmed ${item.confirmed}, dismissed ${item.dismissed} (${percent(item.dismissalShare)}), applied ${item.applied}${item.appliedAt?.length ? ' [' + item.appliedAt.join(', ') + ']' : ''}${effect}; цена ${item.costRaw}, взвеш. ${item.costWeighted.toFixed(2)}, n_eff ${item.nEff.toFixed(1)}; порог по цене ${item.costThreshold.toFixed(3)} (C_FP=${item.costs.falsePositive}, C_FN=${item.costs.falseNegative}); кандидат same=${item.candidate.same ? 'да' : 'нет'}, next=${item.candidate.next ? 'да' : 'нет'} — черновик L3, авто-действий нет`)
   }
+}
+
+function kappaMode() {
+  const opts = parse(argv.slice(1), ['a', 'b', 'json'])
+  if (!opts.a || !opts.b) fail('kappa: нужны --a и --b (категории через запятую)')
+  const a = opts.a.split(',').map((s) => s.trim()).filter(Boolean)
+  const b = opts.b.split(',').map((s) => s.trim()).filter(Boolean)
+  let result
+  try { result = cohensKappa(a, b) } catch (error) { fail(error.message) }
+  if (opts.json) {
+    console.log(JSON.stringify(result, null, 2))
+    return
+  }
+  console.log(`каппа ${result.kappa.toFixed(3)} (согласие ${percent(result.po)}, случайное ${percent(result.pe)}, n=${result.n})`)
 }
 
 try {
@@ -122,6 +151,7 @@ try {
   } else if (mode === 'add') addMode()
   else if (mode === 'list') listMode()
   else if (mode === 'report') reportMode()
+  else if (mode === 'kappa') kappaMode()
   else fail('неизвестная команда: ' + mode)
 } catch (error) {
   console.error('ошибка: ' + error.message)

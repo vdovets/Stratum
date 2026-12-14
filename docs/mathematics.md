@@ -141,6 +141,38 @@ https://datatracker.ietf.org/doc/html/rfc6962.
 
 Источник: Window-Limited CUSUM, https://arxiv.org/abs/2206.06777.
 
+### Копилка: математика «Маячков»
+
+Что уже внедрено в `scripts/lib/beacons.mjs`: Уилсон; Beta(0.5,0.5) mean,
+95%-й credible interval и `P(p > T)`; порог по цене ошибки
+`T = C_FP/(C_FP+C_FN)`; `n_eff = (Σw)²/Σw²`; exposure/возвраты до/после с пометкой
+«не причинный вывод»; Cohen κ. Подробности — в [beacons.md](spiral/beacons.md)
+и [beacons.md](spiral/beacons.md).
+
+Остальное — в копилке, брать по мере роста данных:
+
+| Метод | Как | Для чего | Когда брать |
+|---|---|---|---|
+| Иерархическая Beta-Binomial | `p_i ~ Beta(μν,(1−μ)ν)`, `k_i ~ Binomial(n_i,p_i)` | сжимать редкие ключи к общему среднему | ключей много, наблюдений мало |
+| Beta-Binomial / negative-binomial | учитывать перерассеяние (дисперсия > среднего) | честные интервалы, если повторы кластеризуются | повторы идут пачками |
+| SPRT (Wald) | `S_i = S_{i−1}+log Λ_i`, границы `a≈ln(β/(1−α))`, `b≈ln((1−β)/α)` | остановка без «посмотрел и остановился» | последовательная проверка гипотезы |
+| CUSUM | `S_t = max(0,S_{t−1}+x_t−ω)`, сигнал при `S_t>h` | онлайн-детектор сдвига | мониторинг после меры/смены правил |
+| BOCPD (Adams & MacKay) | байесовское обновление длины серии и hazard-модель | найти момент смены режима | нужен онлайн changepoint |
+| Benjamini–Hochberg (FDR) | сортировка p-значений; `p_(k) ≤ (k/m)q` | не плодить ложные правила | ключей десятки/сотни |
+| Empirical Bayes / local FDR | оценить общее распределение эффектов, сжать posterior | мягкая альтернатива BH | данных больше, ложные открытия дороги |
+| EVPI/EVSI | `EVSI = E[лучшее решение после наблюдения] − лучшее сейчас` | понять, ждать ли ещё данных | решение по малой выборке |
+| Power / размер выборки | `n ≈ p(1−p)(1.96/δ)²`; для сравнения долей — отдельный расчёт | планировать объём наблюдений | новый ключ/эксперимент |
+| Forgetting curve | `R=e^(−t/S)`, Эббингхаус, степенные модели | выбрать half-life не «на глаз» | накопилась история |
+| Survival / renewal / Poisson | Kaplan–Meier, Cox, negative-binomial, IRR | время до повтора, ставки на exposure | важна интенсивность/время |
+| Thompson sampling | сэмплировать `p` из Beta posterior и выбирать действие | экспериментировать, какую меру проверить | есть выбор действий и цена опыта |
+| BKT / HMM | BKT: `L0,T,G,S`; HMM: скрытые состояния | модель «правило выучено/нет» | нужна латентная модель |
+| Dirichlet-multinomial | обобщение Beta-Binomial на 3 оси | совместная модель осей | оси перестали быть независимыми |
+
+Чего избегать: не считать `k/n` истиной при малых n; не применять Уилсон к
+весам как к независимым испытаниям; не выдавать «до/после» за причинный эффект;
+не останавливаться на первом превышении порога без плана; не выбирать half-life
+и порог по одному графику. Источники: [SPRT](https://en.wikipedia.org/wiki/Sequential_probability_ratio_test), [CUSUM](https://en.wikipedia.org/wiki/CUSUM), [BOCPD](https://arxiv.org/abs/0710.3742), [Beta-binomial](https://en.wikipedia.org/wiki/Beta-binomial_distribution), [BH/FDR](https://en.wikipedia.org/wiki/False_discovery_rate), [Thompson](https://en.wikipedia.org/wiki/Thompson_sampling), [Forgetting curve](https://en.wikipedia.org/wiki/Forgetting_curve).
+
 ## 5. Бюджеты, экономия, очереди
 
 Стоимость — сумма:
