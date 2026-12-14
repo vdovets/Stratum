@@ -10,27 +10,30 @@ guards: логик 5, навигатор 8, методист 4
 ---
 # Сессия 2026-12-14 — папки сессий
 ## Цель и контракт
-Цель: сессии в складных папках сайдбара; папка DSH = проект Plane и общий реестр веб-ТГ-PWA; старый автонейминг отключён, имена возвращены; дальше — двусторонняя синхронизация.
-Контракт: cwd/логи сессий не меняются; штатный `dsh-manage-session` не трогаем; реестр — `$DSH_HOME/storages/session-folders.json`; свои папки вместо переноса.
+Цель: сессии в складных папках сайдбара; папка DSH = проект Plane, синхронизация в обе стороны; имя сессии = имя задачи; архив ↔ статус; без удалений; реестр веб-ТГ-PWA.
+Контракт: cwd/логи сессий не меняются; штатный `dsh-manage-session` не трогаем; реестр — `$DSH_HOME/storages/session-folders.json`; рабочие пространства только сверяются по имени.
 ## План
-1) диагноз `session-live` — done; 2) host-реестр и API — done; 3) клиент — done; 4) тесты/установка/GUI — done; 5) docs/портал — done; 6) PR #797 ждёт мержа; 7) кнопка и модули Plane — done.
+1) папки-проекты Plane — done; 2) обратная папка из проекта — done; 3) имя↔имя и архив↔статус — done; 4) задача Plane→сессия DSH — done; 5) кнопка «＋ Сессия» — done; 6) тема TG `workspace · папка · имя` — done; 7) мерж/деплой — ждёт владельца.
 ## Сделано
-- `infra/dsh-session-folders/`: `store.js`, `index.js`, `client.js`, 13 тестов; установлен 0.1.0; кнопка «＋ Папка» всегда видна.
-- Движок Plane: папка DSH → проект RS (`planFolderSync`, `folders` в состоянии); миграция 5 задач в RS-1…RS-5; модуль SES удалён; автонейминг отключён, 13 имён возвращены.
-- В `workspace` папка «Регламентные сессии» с сессией «Свод долгов регламента».
-- Доки: `docs/dsh-plugins.md`, `docs/portal/plugins.md`, `docs/plane-engine.md`, `docs/planedhs.md`, `docs/portal/plane.md`, `docs/history/session-folders-2026-12-14.md`.
-- Приёмка: 6 вопросов, до/после — `inbox/acceptance/2026-12-14-session-folders.md`.
+- `infra/dsh-session-folders/`: папки, «＋ Папка» всегда видна, «＋ Сессия» (pending-назначение после создания сессии); 13 тестов; обновлённый бандл установлен в профиль.
+- Движок: `planFolderSync` в обе стороны (проект без пары, кроме SES → папка DSH; переименование в обе стороны), `folders` и `taskSessions` в состоянии; атомарная запись реестра.
+- Задача Plane в проекте-папке без сессии → сессия в DSH (идемпотентно по имени/cwd), имя задачи = имя сессии, архив ↔ статус (`archivedByPlane`, окно 5 мин), статусы по группе (RU/EN).
+- Старый автонейминг отключён, 13 имён возвращены; старый модуль SES удалён.
+- Реестр группирует строки по виртуальной папке (`area`/`folder`); TG-тема получает папку из снимка реестра.
+- Доки: `docs/plane-engine.md`, `docs/planedhs.md`, `docs/portal/plane.md`, `docs/portal/bot-features.md`, `docs/history/session-folders-2026-12-14.md`.
+- Приёмка: 6 вопросов — `inbox/acceptance/2026-12-14-session-folders.md`.
 ## Проверки
-- `node --test infra/dsh-session-folders/test/*.test.mjs` → 13/13.
-- Playwright live: папка, сворачивание, «В папку», контекстное меню, диалог, кнопка «＋ Папка» (opacity=1), ошибок нет; без куки API 401, с кукой 200.
-- `node --test scripts/plane-engine.test.mjs` → 54/54; живой --apply: проект RS + 5 миграций; имена возвращены; портал/ссылки зелёные.
+- `node --test` движок/реестр/плагин/бот: 95/95; плагин 13/13; TG areas 5/5; reconcile/commands зелёные.
+- Живой прогон: папка↔RS, имена синхронизированы, RS-1…RS-5 → «В работе»; RS-6: задача → сессия → архив → возврат → «В работе» → снова архив.
+- Playwright: кнопка «＋ Сессия» видна; новая сессия назначена папке. DSH API create/rename/archive/unarchive проверены.
+- Старый таймер `plane-engine.timer` снят на хосте; ссылки и портал зелёные; `check-branch` 0 ошибок (тег поставит деплой).
 ## Открыто
-- PR #797 ждёт мержа владельца (`.github` в диффе); после мержа переустановить из `/workspace/infra/dsh-session-folders`.
+- PR #797 ждёт мержа владельца (`.github`/`infra` в диффе); после мержа переустановить плагин из `infra/dsh-session-folders`, выложить tgbridge 1.33.1 (после «да»), поставить таймер нового движка, проверить обратное создание папки и тему TG в проде.
 ## Сомнения
 - Клиент опирается на `data-row-key` сайдбара; после обновления DSH проверить.
 ## Публикация
 нет
 ## Дифф
-- `infra/dsh-session-folders/*`, `.github/workflows/plugins-ci.yml`, `scripts/plane-engine*.mjs`, `scripts/topics-registry.mjs`, docs.
+- `infra/dsh-session-folders/*`, `.github/workflows/plugins-ci.yml`, `scripts/plane-engine*.mjs`, `scripts/topics-registry.mjs`, `projects/tgbridge/src/*`, docs.
 долгов заведено: 0 / в очередь: 0
-Простыми словами: кнопка папки всегда на виду, а папки DSH теперь видны в Plane как модули.
+Простыми словами: папка DSH теперь равна проекту Plane, задача сама открывает сессию, имена и архив синхронизируются, а тема Telegram показывает папку.
