@@ -1,9 +1,10 @@
 ---
 topic: Портал — 15 мёртвых ссылок и реестр страниц вместо PAGES
-branch: docs/portal-deadlinks-1
-worktree: .agents/worktrees/portal-deadlinks-1
-pr: —
-status: в работе — стражи пройдены, PR открывается
+branch: feat/portal-registry-1
+worktree: .agents/worktrees/portal-registry-1
+pr: 740
+branches: [docs/portal-deadlinks-1]
+status: ждёт мержа владельца — PR #740 зелёный
 date: 2026-12-14
 guards: логик 6 / навигатор 8 / методист 9
 ---
@@ -13,17 +14,17 @@ guards: логик 6 / навигатор 8 / методист 9
 Контракт: `docs/norma/contract.md` 0.3.0 — N2 закончен, рецизия N3 не начата; готово, когда `norma.mjs` не находит P2-мёртвых и `registry-check`, `test_portal`, `portal-sync --check` зелёные.
 Не трогаем: `AGENTS.md` §12, `scripts/norma.mjs`, подблок «Норма», ветки соседних сессий, рецизию без явного «да» владельца.
 ## План
-1) 15 ссылок — PR `portal-deadlinks-1`; 2) реестр страниц единственным источником (ветка `feat/portal-registry-1`), версия 1.32.0; 3) `registry-check` + тест и CI, меню/карта/подвал из реестра;
+1) 15 ссылок — PR #739 (влит); 2) реестр страниц единственным источником (ветка `feat/portal-registry-1`), версия 1.32.0; 3) `registry-check` + тест и CI, меню/карта/подвал из реестра;
 4) дубли: решения в бэклоге (три слияния делаем, одно закрыто, хаб тестов — с деревом); 5) README, CHANGELOG, бэклог.
 ## Сделано
 Ссылки: P2-мёртвых 0 (было 15), 14 P3 — история, целостность 100. Реестр: 64 страницы, 12 групп; `PAGES = load_pages()`; `portal-lint`/`portal-map-check` читают реестр.
 ## Проверки
-`links-check` чисто (646), `norma.mjs` 21 находка (P1 0), `registry-check` цел (предупреждение «12 групп при бюджете 7»), node --test: 19/19, `check-branch` 0/0, `portal-sync --check` — «продуктовых правок нет».
+`links-check` чисто (646), `norma.mjs` 21 находка (P1 0), `registry-check` цел (предупреждение «12 групп при бюджете 7»), node --test: 19/19, `check-branch` 0/0, `portal-sync --check` — «продуктовых правок нет»; CI PR #740: 10/10 зелёные (portal: сборка + `test_portal.py`).
 числа: `node scripts/norma.mjs; node --test scripts/registry-check.test.mjs scripts/portal-map-check.test.mjs scripts/portal-lint.test.mjs` · срез 11:54 МСК
 ## Сомнения
 Заявку K7 на `build.py`/`CHANGELOG.md` взял только после «да» владельца; конфликт `VERSION` (1.31.0 соседа) разберу при мерже. `test_portal.py` — только CI: python в контейнере нет.
 ## Публикация
-нет
+06d0343
 ## Дифф
 PR 1: 15 файлов, +90/−37 (docs); PR 2: реестр + проверки + проводка `build.py`.
 долгов заведено: 1 / в очередь: 0

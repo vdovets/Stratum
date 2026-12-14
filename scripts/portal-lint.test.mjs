@@ -1,7 +1,7 @@
 /**
  * @file scripts/portal-lint.test.mjs
  * @role Локальный линт источников портала без python: ловит пропавшие файлы,
- *       пустые разделы страницы бота, битую схему и висячие источники PAGES.
+ *       пустые разделы страницы бота, битую схему и висячие источники реестра страниц.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -23,7 +23,7 @@ function fixture(overrides = {}) {
   const letters = 'abcdefghijklmnopqrstuvwxyz'
   const commands = Array.from({ length: 51 }, (_, i) => `  ['cmd${letters[i % 26]}${letters[Math.floor(i / 26)]}', 'Группа · текст'],`).join('\n')
   put('projects/tgbridge/src/ui.js', 'const BOT_COMMANDS = [\n' + commands + '\n]\n')
-  put('docs/portal/build.py', "PAGES = [\n    ('bot.html', 'x', 'Бот', 'docs/portal/bot-features.md', '2026-12-12'),\n]\n")
+  put('docs/portal/registry.json', JSON.stringify({ groups: ['Бот'], pages: [{ slug: 'bot.html', title: 'x', group: 'Бот', source: 'docs/portal/bot-features.md', checked: '2026-12-12' }] }))
   for (const [rel, text] of Object.entries(overrides)) put(rel, text)
   return root
 }
@@ -46,7 +46,7 @@ test('линт: битая схема и висячий источник — о�
   const res = lintPortal({
     root: fixture({
       'docs/portal/bot-flow.svg': '<svg>',
-      'docs/portal/build.py': "PAGES = [\n    ('x.html', 'x', 'Бот', 'docs/portal/missing.md', '2026-12-12'),\n]\n",
+      'docs/portal/registry.json': JSON.stringify({ groups: ['Бот'], pages: [{ slug: 'x.html', title: 'x', group: 'Бот', source: 'docs/portal/missing.md', checked: '2026-12-12' }] }),
     }),
   })
   assert.equal(res.ok, false)
