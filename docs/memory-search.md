@@ -51,10 +51,11 @@ node scripts/memory-search.mjs --build            # собрать/дополн�
 node scripts/memory-search.mjs --build --force    # пересобрать с нуля
 node scripts/memory-search.mjs --query "куда уходят бэкапы"   # топ-5
 node scripts/memory-search.mjs --query "..." --json           # то же машинно
+node scripts/memory-search.mjs --query "..." --allow-stale    # без кода 4 при отставании
 node scripts/memory-search.mjs --stats            # объём индекса
 node scripts/memory-search.mjs --check            # индекс разошёлся с docs/?
 node scripts/memory-search.mjs --bench            # 5 вопросов: попадания и токены
-node --test scripts/memory-search.test.mjs        # 13 тестов, без сети
+node --test scripts/memory-search.test.mjs        # 18 тестов, без сети
 ```
 
 `--repo` и `--index` переопределяют корень и файл индекса (нужно, когда скрипт
@@ -96,6 +97,22 @@ node --test scripts/memory-search.test.mjs        # 13 тестов, без се
 кончилась ночь: `up` с числом файлов и расхождений (`files-420-drift-0`) или
 `down` с причиной. Раньше «тихая зелёная ночь» и «сборка упала» выглядели
 одинаково. Пуск с хоста: `refresh.sh`, URL — `/etc/stratum/kuma-memory.push` (600).
+
+## Свежесть при запросе и вес источников (14.12)
+
+- `--query` перед поиском сверяет sha1 всех файлов (503 файла — примерно 174 мс):
+  если индекс отстал, печатает предупреждение в stderr, предлагает `--build` и
+  возвращает **код 4**. `--allow-stale` возвращает 0; `--json` кладёт в ответ
+  `stale: {files, missing, stale, extra, drift}`. Внутренний `memory-quality`
+  ходит с `--allow-stale`.
+- `--check` и `--stats` различают «индекса нет», «не читается» и «несовместим»
+  (version/model/chunkChars) — и говорят это словами, а не молчат.
+- У файла в индексе есть `model` и `chunkChars`; при несовпадении векторы не
+  переиспользуются — файл пересчитывается. Старый индекс без этих полей
+  переиспользуется, только если вершина индекса прошла ту же проверку.
+- `docs/history/` и `docs/archive/` получают вес 0.95 при поиске: при близких
+  оценках выигрывает канонический `docs/`. Это правило не лечит топ-1 (P3) —
+  только порядок источников.
 
 ## Почему серверный Ollama, а не T490
 

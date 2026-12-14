@@ -22,13 +22,15 @@
  * Использование:
  *   node scripts/memory-search.mjs --build            # собрать/дополнить индекс
  *   node scripts/memory-search.mjs --build --force    # пересобрать с нуля
- *   node scripts/memory-search.mjs --query "вопрос"   # топ-5 с путями
+ *   node scripts/memory-search.mjs --query "вопрос"   # топ-5 с путями (предупредит, если индекс отстал)
  *   node scripts/memory-search.mjs --query "..." --json
+ *   node scripts/memory-search.mjs --query "..." --allow-stale  # без кода 4 при отставании
  *   node scripts/memory-search.mjs --stats            # что в индексе
  *   node scripts/memory-search.mjs --check            # индекс разошёлся с docs/?
  *   node scripts/memory-search.mjs --bench            # 5 вопросов: попадания и токены
  *
- * Код возврата: 0 — ок, 1 — расхождение или провал приёмки, 2 — аргументы/Ollama.
+ * Код возврата: 0 — ок, 1 — расхождение или провал приёмки, 2 — аргументы/Ollama,
+ * 3 — уже идёт сборка, 4 — индекс отстал от docs/ (--query; --allow-stale снимает).
  */
 import { createHash } from 'node:crypto'
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -45,6 +47,8 @@ const MODEL = process.env.MEMORY_SEARCH_MODEL || 'bge-m3'
 const INDEX_VERSION = 3
 const CHUNK_CHARS = 1500
 const EMBED_BATCH = 8
+const HISTORY_WEIGHT = 0.95
+const EXIT_STALE = 4
 // Русский markdown: примерно 2,5 символа на токен (docs/decisions/0020: 3 МБ ≈ 1,2–1,5 млн).
 const CHARS_PER_TOKEN = 2.5
 
@@ -176,16 +180,58 @@ function emptyIndex() {
   return { version: INDEX_VERSION, model: MODEL, chunkChars: CHUNK_CHARS, builtAt: null, files: {} }
 }
 
-function loadIndex(repo = DEFAULT_REPO, indexPath = INDEX_PATH) {
+function indexProblem(data) {
+  if (!data || typeof data !== 'object') return 'файл не является JSON-объектом'
+  if (data.version !== INDEX_VERSION) return `версия ${data.version ?? '?'} ≠ ${INDEX_VERSION}`
+  if (data.model !== MODEL) return `модель ${data.model ?? '?'} ≠ ${MODEL}`
+  if (data.chunkChars !== CHUNK_CHARS) return `chunkChars ${data.chunkChars ?? '?'} ≠ ${CHUNK_CHARS}`
+  return null
+}
+
+/** Индекс и причина, почему он не подходит: missing, parse, incompatible. */
+function readIndex(repo = DEFAULT_REPO, indexPath = INDEX_PATH) {
   const file = resolve(repo, indexPath)
-  if (!existsSync(file)) return null
+  if (!existsSync(file)) return { index: null, reason: 'missing' }
   try {
     const data = JSON.parse(readFileSync(file, 'utf8'))
-    if (data.version !== INDEX_VERSION || data.model !== MODEL || data.chunkChars !== CHUNK_CHARS) return null
-    return data
-  } catch {
-    return null
+    const problem = indexProblem(data)
+    if (problem) return { index: null, reason: `incompatible: ${problem}` }
+    return { index: data, reason: null }
+  } catch (err) {
+    return { index: null, reason: `parse: ${err.message}` }
   }
+}
+
+function loadIndex(repo = DEFAULT_REPO, indexPath = INDEX_PATH) {
+  return readIndex(repo, indexPath).index
+}
+
+function indexMissingText(reason) {
+  if (reason === 'missing') return 'индекса нет — сначала node scripts/memory-search.mjs --build'
+  if (String(reason).startsWith('incompatible:')) {
+    return `индекс несовместим (${String(reason).slice('incompatible:'.length).trim()}) — пересоберите: node scripts/memory-search.mjs --build`
+  }
+  return `индекс не читается (${reason}) — пересоберите: node scripts/memory-search.mjs --build`
+}
+
+/** Быстрая сверка индекса с файлами на диске по sha1: что отстало. */
+function scanFreshness({ repo = DEFAULT_REPO, indexPath = INDEX_PATH, index = null } = {}) {
+  const data = index || loadIndex(repo, indexPath)
+  if (!data) return null
+  const files = collectFiles(repo)
+  const missing = []
+  const stale = []
+  for (const rel of files) {
+    const current = data.files[rel]
+    if (!current) {
+      missing.push(rel)
+      continue
+    }
+    if (current.sha !== sha1(readFileSync(resolve(repo, rel), 'utf8'))) stale.push(rel)
+  }
+  const present = new Set(files)
+  const extra = Object.keys(data.files).filter((rel) => !present.has(rel))
+  return { files: files.length, missing, stale, extra, drift: missing.length + stale.length + extra.length }
 }
 
 /** Незавершённая сборка живёт отдельно: живой индекс не должен «усыхать» на время прогона. */
@@ -374,8 +420,9 @@ async function buildIndexLocked({
     const text = readFileSync(resolve(repo, rel), 'utf8')
     const digest = sha1(text)
     const old = previous && previous.files[rel]
-    if (old && old.sha === digest) {
-      index.files[rel] = old
+    const sameChunking = old && (!old.model || old.model === MODEL) && (!old.chunkChars || old.chunkChars === CHUNK_CHARS)
+    if (old && old.sha === digest && sameChunking) {
+      index.files[rel] = { ...old, model: MODEL, chunkChars: CHUNK_CHARS }
       reused += 1
       done += 1
       checkpoint()
@@ -385,6 +432,8 @@ async function buildIndexLocked({
     const vectors = await embed(chunks.map((c) => c.text))
     index.files[rel] = {
       sha: digest,
+      model: MODEL,
+      chunkChars: CHUNK_CHARS,
       chunks: chunks.map((chunk, i) => ({ line: chunk.line, text: chunk.text, vec: encodeVector(vectors[i]) })),
     }
     embedded += chunks.length
@@ -399,6 +448,11 @@ async function buildIndexLocked({
   return { index, files: files.length, reused, embedded }
 }
 
+/** docs/history/ и docs/archive/ не выигрывают у канонических docs/ при близких оценках. */
+function pathWeight(path) {
+  return /^docs\/(?:history|archive)\//.test(String(path)) ? HISTORY_WEIGHT : 1
+}
+
 /** Поиск по готовому индексу; embed — тот же контракт, что у сборки. */
 async function searchIndex(query, {
   index,
@@ -410,7 +464,8 @@ async function searchIndex(query, {
   const scored = []
   for (const [path, file] of Object.entries(index.files)) {
     for (const chunk of file.chunks) {
-      scored.push({ path, line: chunk.line, text: chunk.text, score: cosine(vector, decodeVector(chunk.vec)) })
+      const raw = cosine(vector, decodeVector(chunk.vec))
+      scored.push({ path, line: chunk.line, text: chunk.text, score: raw * pathWeight(path), baseScore: raw })
     }
   }
   return topK(scored, top)
@@ -482,7 +537,7 @@ async function bench({ repo = DEFAULT_REPO, indexPath = INDEX_PATH, log = () => 
 }
 
 function parseArgs(argv) {
-  const out = { query: '', top: 5, json: false, build: false, force: false, stats: false, check: false, bench: false, quiet: false, repo: '', index: '' }
+  const out = { query: '', top: 5, json: false, build: false, force: false, stats: false, check: false, bench: false, quiet: false, allowStale: false, repo: '', index: '' }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--build') out.build = true
@@ -492,6 +547,7 @@ function parseArgs(argv) {
     else if (arg === '--bench') out.bench = true
     else if (arg === '--json') out.json = true
     else if (arg === '--quiet') out.quiet = true
+    else if (arg === '--allow-stale') out.allowStale = true
     else if (arg === '--repo') out.repo = argv[++i] ?? ''
     else if (arg === '--index') out.index = argv[++i] ?? ''
     else if (arg === '--query') out.query = argv[++i] ?? ''
@@ -522,32 +578,28 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   if (args.check) {
-    const index = loadIndex(repo, indexPath)
+    const { index, reason } = readIndex(repo, indexPath)
     if (!index) {
-      console.log('индекса нет — нужен --build')
+      console.log(indexMissingText(reason))
       return 1
     }
-    const files = collectFiles(repo)
-    const missing = files.filter((rel) => !index.files[rel])
-    const stale = files.filter((rel) => index.files[rel] && index.files[rel].sha !== sha1(readFileSync(resolve(repo, rel), 'utf8')))
-    const extra = Object.keys(index.files).filter((rel) => !files.includes(rel))
-    for (const rel of missing) console.log(`нет: ${rel}`)
-    for (const rel of stale) console.log(`устарел: ${rel}`)
-    for (const rel of extra) console.log(`лишний: ${rel}`)
-    const bad = missing.length + stale.length + extra.length
+    const scan = scanFreshness({ repo, indexPath, index })
+    for (const rel of scan.missing) console.log(`нет: ${rel}`)
+    for (const rel of scan.stale) console.log(`устарел: ${rel}`)
+    for (const rel of scan.extra) console.log(`лишний: ${rel}`)
     if (existsSync(resolve(repo, partialPath(indexPath)))) {
       console.log(`незавершённая сборка: ${partialPath(indexPath)} — живой индекс не тронут`)
     }
     const lockLine = lockNotice(repo, indexPath)
     if (lockLine) console.log(lockLine)
-    console.log(`индекс: ${files.length} документов, расхождений ${bad}`)
-    return bad ? 1 : 0
+    console.log(`индекс: ${scan.files} документов, расхождений ${scan.drift}`)
+    return scan.drift ? 1 : 0
   }
 
   if (args.stats) {
-    const index = loadIndex(repo, indexPath)
+    const { index, reason } = readIndex(repo, indexPath)
     if (!index) {
-      console.log('индекса нет — нужен --build')
+      console.log(indexMissingText(reason))
       return 1
     }
     const chunks = Object.values(index.files).reduce((s, f) => s + f.chunks.length, 0)
@@ -575,21 +627,35 @@ async function main(argv = process.argv.slice(2)) {
     return report.hits >= 4 ? 0 : 1
   }
 
-  const index = loadIndex(repo, indexPath)
+  const { index, reason } = readIndex(repo, indexPath)
   if (!index) {
-    console.error('индекса нет — сначала node scripts/memory-search.mjs --build')
+    console.error(indexMissingText(reason))
     return 2
   }
+  const scan = scanFreshness({ repo, indexPath, index })
+  const isStale = scan.drift > 0
+  if (isStale) {
+    const parts = []
+    if (scan.missing.length) parts.push(`нет ${scan.missing.length}`)
+    if (scan.stale.length) parts.push(`устарело ${scan.stale.length}`)
+    if (scan.extra.length) parts.push(`лишних ${scan.extra.length}`)
+    console.error(`предупреждение: индекс отстал от docs/ (${parts.join(', ')}) — пересоберите: node scripts/memory-search.mjs --build`)
+  }
   const results = await searchIndex(args.query, { index, top: args.top })
+  const exitCode = isStale && !args.allowStale ? EXIT_STALE : 0
   if (args.json) {
-    console.log(JSON.stringify({ query: args.query, results }, null, 2))
-    return 0
+    console.log(JSON.stringify({
+      query: args.query,
+      results,
+      stale: { files: scan.files, missing: scan.missing.length, stale: scan.stale.length, extra: scan.extra.length, drift: scan.drift },
+    }, null, 2))
+    return exitCode
   }
   results.forEach((r, i) => {
     console.log(`${i + 1}. ${r.path}:${r.line}  (${r.score.toFixed(3)})`)
     console.log(`   ${snippet(r.text)}`)
   })
-  return 0
+  return exitCode
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
@@ -617,10 +683,16 @@ export {
   decodeVector,
   saveIndex,
   loadIndex,
+  readIndex,
+  indexMissingText,
+  scanFreshness,
+  pathWeight,
   estimateTokens,
   QUESTIONS,
   bench,
   INDEX_PATH,
   MODEL,
   CHUNK_CHARS,
+  HISTORY_WEIGHT,
+  EXIT_STALE,
 }
