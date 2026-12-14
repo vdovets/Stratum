@@ -10,11 +10,13 @@
   },
   "exports": {
     ".": "./index.js",
-    "./action-gate": "./action-gate.js"
+    "./action-gate": "./action-gate.js",
+    "./ctx-host": "./ctx-host.js"
   },
   "files": [
     "index.js",
     "action-gate.js",
-    "README.md"
+    "README.md",
+    "ctx-host.js"
   ]
 }

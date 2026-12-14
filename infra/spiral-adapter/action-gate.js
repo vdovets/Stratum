@@ -5,6 +5,7 @@
  * credentials or render an approval UI.
  */
 import { authorizeAction, classifyAction } from '../dsh-tags/actions.js'
+import { appendJournal } from '../dsh-tags/journal.js'
 
 export async function runAction(adapter, id, options = {}) {
   const meta = classifyAction(id)
@@ -23,8 +24,6 @@ export async function runAction(adapter, id, options = {}) {
     }
   }
 
-  return authorizeAction(id, {
-    ownerApproved,
-    journal: options.journal,
-  })
+  const journal = options.journal ?? (options.journalFile ? (entry) => appendJournal(options.journalFile, entry) : undefined)
+  return authorizeAction(id, { ownerApproved, journal })
 }

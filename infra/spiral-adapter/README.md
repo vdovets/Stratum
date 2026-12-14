@@ -11,8 +11,9 @@ hot reload и headless. Нормализация `unsupported` и очередь
   `@stratum/tags/actions`: A/B не спрашивают «да» и пишут журнал через
   callback; C/D всегда идут в существующий `approvals.ask`; нет ответа/ошибка —
   отказ (fail-closed);
+- `createCtxHost(ctx, { agent, version })` — мост к реальному `ctx`: `approvals.ask` зовёт существующий `ctx.approval.request` с текущим агентом, без агента/сервиса — `unavailable`; `events` через `ctx.on`;
 - значения секретов не выходят: только `credentials.describe`.
 
-Проверка: `node --test infra/spiral-adapter/test/*.test.mjs` (8 тестов на fake host).
+Проверка: `node --test infra/spiral-adapter/test/*.test.mjs` (12 тестов на fake host и fake ctx).
 Живое подключение к `ctx.approval` и писателю журнала — отдельный шаг с «да»;
 здесь проверен контракт, а не живой профиль.
