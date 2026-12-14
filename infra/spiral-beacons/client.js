@@ -23,6 +23,7 @@ window.__ModuleLoader__.load({
       item: { borderTop: '1px solid var(--dsw-alias-border-l1)', paddingTop: '7px', display: 'grid', gap: '4px' },
       small: { color: 'var(--dsw-alias-label-tertiary)', fontSize: '11px' },
     }
+    function isLast(v) { return v && typeof v === 'object' && typeof v.messageId === 'string' && typeof v.label === 'string' && typeof v.offset === 'number' && Number.isFinite(v.offset) }
     function isBeacon(v) {
       return v && typeof v === 'object' && typeof v.id === 'string' && typeof v.label === 'string' &&
         typeof v.type === 'string' && TYPES.some(([t]) => t === v.type) && typeof v.createdAt === 'string' &&
@@ -71,8 +72,8 @@ window.__ModuleLoader__.load({
       const rootRef = useRef(null)
       const panelRef = useRef(null)
       const buttonRef = useRef(null)
-      const load = () => { const r = readBeacons(sessionId); setBeacons(r.beacons); setError(r.error); try { const raw = window.localStorage.getItem(LAST(sessionId)); setLast(raw ? JSON.parse(raw) : null) } catch { setLast(null) } }
-      useEffect(() => { setBeacons([]); setLabel(''); setError(''); load() }, [sessionId])
+      const load = () => { const r = readBeacons(sessionId); setBeacons(r.beacons); setError(r.error); try { const raw = window.localStorage.getItem(LAST(sessionId)); const parsed = raw ? JSON.parse(raw) : null; setLast(isLast(parsed) ? parsed : null) } catch { setLast(null) } }
+      useEffect(() => { setBeacons([]); setLabel(''); setError(''); setLast(null); load() }, [sessionId])
       useEffect(() => { if (open) load() }, [open, sessionId])
       const add = () => {
         const current = readBeacons(sessionId)
@@ -86,12 +87,16 @@ window.__ModuleLoader__.load({
       }
       const jump = (b) => {
         try {
-          try { window.localStorage.setItem(LAST(sessionId), JSON.stringify({ messageId: b.messageId, label: b.label, at: new Date().toISOString() })) } catch {}
-          const esc = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(b.messageId) : b.messageId.replace(/["\\]/g, '\\$&')
-          const el = b.messageId ? document.querySelector(`[data-message-id="${esc}"]`) : null
-          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          else if (typeof window.scrollTo === 'function') window.scrollTo({ top: b.offset, behavior: 'smooth' })
-        } catch {}
+          const id = String(b.messageId || '')
+          const esc = id ? ((typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(id) : id.replace(/[\"\\]/g, '\\$&')) : ''
+          const el = id ? document.querySelector(`[data-message-id="${esc}"]`) : null
+          if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.focus) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }) } }
+          else if (typeof b.offset === 'number' && Number.isFinite(b.offset) && typeof window.scrollTo === 'function') window.scrollTo({ top: b.offset, behavior: 'smooth' })
+          else { setError('Маяк не найден: сообщение недоступно.'); return }
+          const recent = { messageId: id, label: b.label || id, offset: b.offset, at: new Date().toISOString() }
+          try { window.localStorage.setItem(LAST(sessionId), JSON.stringify(recent)) } catch {}
+          setLast(recent)
+        } catch { setError('Не удалось перейти к маяку.') }
       }
       const orderOf = (b) => {
         try { const all = Array.from(document.querySelectorAll('[data-message-id]')); const i = all.findIndex((el) => el.getAttribute('data-message-id') === b.messageId); return i < 0 ? Number.POSITIVE_INFINITY : i } catch { return Number.POSITIVE_INFINITY }
@@ -124,7 +129,8 @@ window.__ModuleLoader__.load({
         if (panelRef.current) panelRef.current.focus()
         return () => document.removeEventListener('keydown', onKey)
       }, [open])
-      const resetStore = () => { try { window.localStorage.removeItem(KEY(sessionId)); setBeacons([]); setError('') } catch { setError('Не удалось сбросить локальное хранилище.') } }
+      const resetStore = () => { try { window.localStorage.removeItem(KEY(sessionId)); window.localStorage.removeItem(LAST(sessionId)); setBeacons([]); setLast(null); setError('') } catch { setError('Не удалось сбросить локальное хранилище.') } }
+      const filtered = beacons.filter((b) => (typeFilter === 'all' || b.type === typeFilter) && (!query.trim() || String(b.label || '').toLowerCase().includes(query.trim().toLowerCase())))
       return h('span', { ref: rootRef, style: { position: 'relative' } },
         h('button', { ref: buttonRef, type: 'button', style: S.trigger, title: 'Быстрые маяки', 'aria-label': 'Быстрые маяки', 'aria-expanded': open, 'aria-controls': PANEL_ID, onClick: () => { setOpen((v) => !v); setError('') } }, 'Маяки'),
         beacons.length ? h('div', { style: S.rail, role: 'navigation', 'aria-label': 'Хроношкала маяков' }, beacons.map((b) => h('button', { key: b.id, type: 'button', style: S.mark, title: `${ICON[b.type]} ${b.label}`, 'aria-label': `Перейти к маяку ${b.label}`, onClick: () => jump(b) }, ICON[b.type]))) : null,
@@ -141,7 +147,7 @@ window.__ModuleLoader__.load({
             h('div', { style: S.row }, h('span', {}, `${ICON[b.type]} ${b.label}`), h('span', { style: S.small }, new Date(b.createdAt).toLocaleString('ru-RU'))),
             h('input', { style: S.input, 'aria-label': `Переименовать ${b.label}`, defaultValue: b.label, onBlur: (e) => rename(b.id, e.target.value), onKeyDown: (e) => { if (e.key === 'Enter') e.currentTarget.blur() } }),
             h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, onClick: () => jump(b) }, 'Перейти'), h('button', { type: 'button', style: S.trigger, 'aria-label': `Удалить маяк ${b.label}`, onClick: () => remove(b.id) }, 'Удалить')),
-          )) : h('div', { style: S.small }, 'Маяков пока нет.'),
+          )) : h('div', { style: S.small, role: 'status' }, beacons.length ? 'Ничего не найдено.' : 'Маяков пока нет.'),
         ) : null,
       )
     }
