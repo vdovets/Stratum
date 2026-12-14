@@ -23,7 +23,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | P1: факты, память, портал, бэкап и правило дежурства | `fix/backup-log-2` | `.worktrees/backup-log-2` | #728, #734, #736, #738 влиты; этот PR — догонка (лог бэкапа + правило) | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `docs/bridge-debts` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
-| Мост ноутбук → сервер 2: проверка сенсора через прокси | `feat/laptop-powershell-history-1` | `.agents/worktrees/feat/laptop-powershell-history-1` | — | в работе | 2026-12-14 |
+| Мост ноутбук → сервер 2: проверка сенсора через прокси | `docs/laptop-sensor-ok-1` | `.agents/worktrees/docs/laptop-sensor-ok-1` | — | в работе | 2026-12-14 |
 | Пульс портала 14.12 — четыре проверки и окно pulse | `chore/pulse-20261214` | `.worktrees/pulse-20261214` | — | в работе | 2026-12-14 |
 | Реестр тем: витрина в вебе и PWA | `feat/registry-pwa-1` | `.worktrees/registry-pwa-1` | — | в работе | 2026-12-14 |
 | Реестр тем: ссылки, МСК и флаги | `feat/registry-showcase-2` | `.worktrees/registry-showcase-2` | — | в работе | 2026-12-14 |
