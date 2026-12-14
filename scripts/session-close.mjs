@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { blocksReport } from './recall.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CARDS = join(ROOT, 'docs', 'sessions')
@@ -74,6 +75,45 @@ export function runPortalCheck({ base = 'origin/main', run = execFileSync, root 
   }
 }
 
+/**
+ * Гейт «Простыми словами» на закрытии: итог сессии читают люди, а не лог шагов.
+ * Правило было без проверки — три повтора подряд (S-2026-12-0088, 0090).
+ * Счёт берётся из журнала сессии (`recall.mjs --blocks`), поэтому сессия без
+ * единой строки не закроется молча.
+ * @param {{steps?: number, blocks?: number}|null} report
+ * @returns {{ok: boolean, failed?: string, warnings: string[]}}
+ */
+export function checkBlocks(report, { minBlocks = 1, ratioSteps = 80 } = {}) {
+  if (!report) return { ok: true, warnings: ['журнал сессии не найден — проверка «Простыми словами» пропущена'] }
+  const steps = Number(report.steps) || 0
+  const blocks = Number(report.blocks) || 0
+  const warnings = []
+  if (steps >= ratioSteps && blocks < 2) {
+    warnings.push(`шагов ${steps}, строк «Простыми словами» ${blocks} — правило «одна на блок» под вопросом`)
+  }
+  if (blocks < minBlocks) {
+    return { ok: false, failed: `в сессии нет ни одной строки «Простыми словами» (шагов ${steps})`, warnings }
+  }
+  return { ok: true, warnings }
+}
+
+/** Причина обхода гейта «Простыми словами»: только с явным объяснением в выводе. */
+function blocksGate() {
+  const bypass = (process.argv.find((a) => a.startsWith('--allow-no-blocks=')) || '').split('=').slice(1).join('=').trim()
+  let report = null
+  try { report = blocksReport({ session: process.env.DSH_SESSION_ID || '' }) } catch { report = null }
+  const gate = checkBlocks(report)
+  for (const warning of gate.warnings) console.log('внимание: ' + warning)
+  if (gate.ok) return true
+  if (bypass) {
+    console.log('внимание: гейт «Простыми словами» обойдён — ' + bypass)
+    return true
+  }
+  console.error('ошибка: ' + gate.failed)
+  console.error('допишите строку «Простыми словами: …» в отчёт или обойдите: --allow-no-blocks="причина"')
+  return false
+}
+
 function main() {
   const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
   const dryRun = process.argv.includes('--dry-run')
@@ -83,6 +123,9 @@ function main() {
     console.error('использование: node scripts/session-close.mjs <номер PR | ветка> [--dry-run]')
     return 2
   }
+  // Гейт «Простыми словами» — до любых правок карточки: сессия без итоговой строки
+  // не считается закрытой (S-2026-12-0088, 0090).
+  if (!blocksGate()) return 1
   const token = existsSync(TOKEN_FILE) ? readFileSync(TOKEN_FILE, 'utf8').trim() : ''
   const api = (number) => {
     const out = execFileSync('curl', ['-fsSL', '-H', `Authorization: token ${token}`,

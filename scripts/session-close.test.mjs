@@ -52,3 +52,23 @@ test('session-close зовёт проверку портала и не пада�
   const bad = runPortalCheck({ run: fail })
   assert.equal(bad.ok, false)
 })
+
+test('session-close: гейт «Простыми словами» — отказ без единой строки', async () => {
+  const { checkBlocks } = await import('./session-close.mjs')
+  const bad = checkBlocks({ steps: 107, replies: 12, blocks: 0 })
+  assert.equal(bad.ok, false, 'ноль строк — отказ, а не предупреждение')
+  assert.match(bad.failed, /ни одной строки «Простыми словами»/)
+  assert.equal(bad.warnings.length, 1, 'долгая сессия получает и предупреждение о норме')
+
+  const good = checkBlocks({ steps: 107, replies: 12, blocks: 3 })
+  assert.equal(good.ok, true)
+  assert.deepEqual(good.warnings, [])
+
+  const short = checkBlocks({ steps: 12, blocks: 1 })
+  assert.equal(short.ok, true, 'короткая сессия — одна строка это норма')
+  assert.deepEqual(short.warnings, [])
+
+  const unknown = checkBlocks(null)
+  assert.equal(unknown.ok, true, 'нет журнала — не притворяемся, что проверили')
+  assert.match(unknown.warnings[0], /журнал сессии не найден/)
+})
