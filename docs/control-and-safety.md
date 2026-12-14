@@ -227,7 +227,7 @@
 
 ## 10. Источники
 
-- DSH: `docs/subsystems/approval.md`, `permission-presets.md`, `sandbox.md`,
+- DSH: `infra/approvals-plugin/README.md`, `permission-presets.md`, `sandbox.md`,
   `subagent.md`, `jobs.md`, `slots.md` (в установленном пакете `@deepseek-ai/dsh`).
 - [Human-in-the-Loop Agent Approvals — Obsidian Security](https://www.obsidiansecurity.com/academy/human-in-the-loop-agent-approvals)
 - [Human-in-the-Loop AI Agents: 2026 Guide — NeuralTrust](https://neuraltrust.ai/blog/human-in-the-loop-ai-agents)
