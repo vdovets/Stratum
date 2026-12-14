@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly memory index freshness push
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+Unit=memory-freshness.service
+
+[Install]
+WantedBy=timers.target

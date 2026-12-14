@@ -1,0 +1,7 @@
+[Unit]
+Description=Check memory index age and push freshness to Kuma
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/memory-freshness.sh
+Nice=10

@@ -24,6 +24,9 @@
 | `memory-search.timer` | ежедневно 04:20 + разброс до 15 мин, `Persistent=true` |
 | `refresh.sh` | lock от двойного прогона, `docker exec memory-index node scripts/memory-search.mjs --build`, сверка `--check`, push в Kuma, лог в `/var/log/memory-search-refresh.log` |
 | `scripts/install-memory-search-timer.sh` | установка: проверка → `--apply` |
+| `memory-freshness.sh` | возраст `builtAt` индекса; >36 ч → `down`, иначе `up` в Kuma «Свежесть памяти» |
+| `memory-freshness.service` / `.timer` | часовой oneshot: проверка свежести и push |
+| `scripts/install-memory-freshness.sh` | установка часового таймера: проверка → `--apply` |
 
 Почему `docker exec`, а не запуск на хосте: node, скрипт и `/workspace` живут
 в контейнере; на хосте нет ни того же node, ни того же пути. Ollama при этом
@@ -48,6 +51,24 @@
 
 Проверка: `node scripts/kuma-monitor.mjs status 29` — UP и последнее сообщение;
 ручной пуш с хоста: `sudo sh -c 'curl -fsS -G "$(cat /etc/stratum/kuma-memory.push)" --data-urlencode status=up --data-urlencode msg=manual >/dev/null'`.
+
+## Тревога: монитор «Свежесть памяти»
+
+Id 29 отвечает «сборка прошла?», но при мёртвом таймере молчит до 50 ч. Отдельный
+монитор **«Свежесть памяти»** ловит возраст самого индекса: часовой
+`memory-freshness.timer` запускает `memory-freshness.sh`, тот читает `builtAt`
+из `.cache/memory-index.json` и пушит `up age-Nh` (возраст ≤ 36 ч) или
+`down age-Nh` (старше 36 ч); нет индекса — `down no-index`, битый — `down parse-error`.
+Возраст считается по UTC `builtAt`, а не по mtime файла. Push-URL —
+`/etc/stratum/kuma-memory-fresh.push` (600, в git не попадает).
+
+Проверка: `node --test infra/memory-search/freshness.test.mjs` (8 тестов, без сети).
+Установка на хосте: `sudo bash scripts/install-memory-freshness.sh` (план),
+затем с `--apply`. Монитор в Kuma создаётся отдельно (UI или `kuma-monitor.mjs`
+с 2FA) с интервалом heartbeat 2–3 ч и каналом «Telegram · тема Алерты»; до
+создания монитора скрипт честно скажет, что push-URL нет.
+Ручной прогон: `sudo /usr/local/bin/memory-freshness.sh`; откат — удалить монитор
+и URL, выключить таймер (`systemctl disable --now memory-freshness.timer`).
 
 ## Незавершённая сборка
 
@@ -102,13 +123,12 @@ sudo systemctl daemon-reload
 Индекс и его файл не трогаются: после отката сборку запускают руками
 (`node scripts/memory-search.mjs --build`).
 
-## Что осталось за рамками (P2)
+## Что осталось за рамками (P2/P3)
 
-- **Проверка свежести при запросе** — сейчас `--query` не предупреждает, что
-  индекс отстал; нужен дешёвый скан `sha1` перед поиском. Код в `scripts/memory-search.mjs`,
-  поэтому отдельным PR после мержа #552.
-- **Сверка `model`/`chunkChars` при переиспользовании** — смена чанка или модели
-  не должна молча смешивать старые векторы с новыми.
 - **Покрытие**: `AGENTS.md`, `projects/*/docs`, `infra/*.md` в индекс не входят
   (+12 % корпуса, ~17 минут разово).
-- **Kuma-монитор** на свежесть индекса — сейчас видно только в журнале таймера.
+- **Кэш на уровне чанка**: правка одного абзаца пока пересчитывает весь файл.
+- **Качество (P3)**: Hit@1 4/12 при цели ≥ 8/12; гибрид BM25 + RRF, заголовки
+  разделов, набор 30–50 вопросов.
+- **Kuma-монитор свежести** добавлен в этом PR (`memory-freshness.*`), но применён
+  будет после мержа и создания монитора с 2FA.

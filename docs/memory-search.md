@@ -98,6 +98,15 @@ node --test scripts/memory-search.test.mjs        # 19 тестов, без се
 `down` с причиной. Раньше «тихая зелёная ночь» и «сборка упала» выглядели
 одинаково. Пуск с хоста: `refresh.sh`, URL — `/etc/stratum/kuma-memory.push` (600).
 
+Рядом второй монитор — **«Свежесть памяти»**: часовой таймер
+`infra/memory-search/memory-freshness.timer` запускает `memory-freshness.sh`,
+тот читает `builtAt` из индекса и пушит `up age-Nh` при возрасте ≤ 36 ч или
+`down age-Nh` старше 36 ч (нет индекса — `down no-index`, битый — `parse-error`).
+URL — `/etc/stratum/kuma-memory-fresh.push` (600), установка —
+`sudo bash scripts/install-memory-freshness.sh --apply`, тесты —
+`node --test infra/memory-search/freshness.test.mjs`. Скрипт ловит мёртвую ночную
+сборку раньше 50-часового heartbeat id 29.
+
 ## Свежесть при запросе и вес источников (14.12)
 
 - `--query` перед поиском сверяет sha1 всех файлов (сотни миллисекунд):
@@ -139,6 +148,8 @@ node scripts/memory-search.mjs --check     # 0 — расхождений нет
 node scripts/memory-search.mjs --stats     # файлы, фрагменты, модель
 node scripts/memory-search.mjs --query "почему не завели базу для памяти"
 node scripts/memory-search.mjs --bench     # попадания и токены
+node --test infra/memory-search/freshness.test.mjs  # свежесть индекса для Kuma
+systemctl list-timers memory-freshness.timer --no-pager  # на хосте
 ```
 
 ## Откат

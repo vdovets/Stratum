@@ -5,7 +5,7 @@
  *       ответа в токенах. Пишет прогон в journal/memory-runs.json и обновляет
  *       таблицу в docs/portal/memory.md, чтобы «стало лучше или хуже» было
  *       видно цифрой, а не на ощущение.
- * @exports QUESTIONS, cosRank, summarize, runOnce
+ * @exports QUESTIONS, cosRank, summarize, runOnce, memoryStateFromRuns, updateSpiralState
  *
  * Зачем именно так: retrieval-качество в RAG измеряют набором «вопрос → ожидаемый
  * документ» и метриками Hit@1, Hit@5, MRR — это стандарт (RAGAS/ARES-подход,
@@ -16,6 +16,7 @@
  *   node scripts/memory-quality.mjs                  # печать метрик, ничего не писать
  *   node scripts/memory-quality.mjs --write          # дописать прогон в историю
  *   node scripts/memory-quality.mjs --write --update-doc   # + таблица в портале
+ *   node scripts/memory-quality.mjs --write --update-doc --update-state  # + динамика в state.json
  *
  * Без сети не работает: эмбеддинг вопроса считает Ollama (172.20.0.1:11434).
  */
@@ -39,6 +40,7 @@ const INDEX_REPO = mainRepo()
 
 const RUNS = join(REPO, 'journal', 'memory-runs.json')
 const PAGE = join(REPO, 'docs', 'portal', 'memory.md')
+const STATE = join(REPO, 'docs', 'spiral', 'state.json')
 const CHARS_PER_TOKEN = 2.5
 
 /**
@@ -81,6 +83,54 @@ export function summarize(rows) {
     mrr: Number(mrr.toFixed(3)),
     tokens_per_query: tokens,
   }
+}
+
+/** Поля прогона, которые попадают в state.json (без строк по вопросам). */
+export function pickRun(run) {
+  return {
+    at: run.at,
+    questions: run.questions,
+    hit1: run.hit1,
+    hit5: run.hit5,
+    mrr: run.mrr,
+    tokens_per_query: run.tokens_per_query,
+  }
+}
+
+/** Раздел memory для docs/spiral/state.json: базовая линия, последний прогон и динамика. */
+export function memoryStateFromRuns(runs, { now = new Date().toISOString() } = {}) {
+  if (!Array.isArray(runs) || runs.length === 0) return null
+  const baseline = pickRun(runs[0])
+  const latest = pickRun(runs[runs.length - 1])
+  return {
+    updatedAt: now,
+    questions: baseline.questions,
+    baseline,
+    latest,
+    delta: {
+      hit1: latest.hit1 - baseline.hit1,
+      hit5: latest.hit5 - baseline.hit5,
+      mrr: Number((latest.mrr - baseline.mrr).toFixed(3)),
+      tokens_per_query: latest.tokens_per_query - baseline.tokens_per_query,
+    },
+    runs: runs.slice(-50).map(pickRun),
+  }
+}
+
+/** Обновить только раздел memory в state.json, сохранив остальные поля. */
+export function updateSpiralState(runs, { stateFile = STATE, now = new Date().toISOString() } = {}) {
+  const memory = memoryStateFromRuns(runs, { now })
+  if (!memory) return false
+  let state = {}
+  try {
+    state = JSON.parse(readFileSync(stateFile, 'utf8'))
+  } catch {
+    state = {}
+  }
+  state.memory = memory
+  mkdirSync(dirname(stateFile), { recursive: true })
+  writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n')
+  return true
 }
 
 function query(text) {
@@ -150,6 +200,7 @@ function updateDoc(runs) {
 function main(argv) {
   const write = argv.includes('--write')
   const doc = argv.includes('--update-doc')
+  const state = argv.includes('--update-state')
   const run = runOnce()
   console.log(`вопросов: ${run.questions}`)
   console.log(`Hit@1: ${run.hit1}   Hit@5: ${run.hit5}   MRR: ${run.mrr}   токенов: ~${run.tokens_per_query}`)
@@ -159,12 +210,17 @@ function main(argv) {
     console.log('промахи и места за топ-3:')
     for (const m of miss) console.log(`  rank=${m.rank} · ${m.q} → ждали ${m.expect} · топ: ${m.top.join(', ')}`)
   }
+  let data = null
   if (write) {
-    const data = readRuns()
+    data = readRuns()
     data.runs = (data.runs || []).concat(run).slice(-200)
     writeRuns(data)
     console.log(`прогон записан: ${RUNS}`)
     if (doc) console.log(updateDoc(data.runs) ? `таблица обновлена: ${PAGE}` : 'маркеры в странице не найдены')
+  }
+  if (state) {
+    const runs = (data || readRuns()).runs || []
+    console.log(updateSpiralState(runs) ? `состояние памяти обновлено: ${STATE}` : 'состояние памяти: прогонов нет')
   }
   // Порог: Hit@5 не ниже 10 из 12, иначе это деградация памяти, а не «шум».
   if (run.hit5 < Math.ceil(run.questions * 0.8)) {
