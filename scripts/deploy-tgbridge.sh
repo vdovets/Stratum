@@ -202,9 +202,16 @@ if [ "$NO_PORTAL" = 0 ]; then
            echo '   события Спирали: старый .cache/spiral (миграция в var)'; \
          else \
            echo '   события Спирали: журнала нет — панель будет без событий'; \
+         fi && \
+         if sudo test -d /srv/stratum/volume/var/norma; then \
+           sudo mkdir -p '$HBUILD/var' && \
+           sudo cp -a /srv/stratum/volume/var/norma '$HBUILD/var/norma' && \
+           sudo chown -R agent:agent '$HBUILD/var' && \
+           echo '   норма: замер из var/norma'; \
+         else \
+           echo '   норма: замеров нет — подблок скажет «замеров ещё не было»'; \
          fi"
-  if ssh_run "cd '$HBUILD' && (NORMA_NO_EVENT=1 node scripts/norma.mjs >/dev/null 2>&1 || echo '   норма: прогон не удался') && \
-      PORTAL_COMMIT='$PSHORT' PORTAL_OUT='$HOUT' python3 docs/portal/build.py && \
+  if ssh_run "cd '$HBUILD' && PORTAL_COMMIT='$PSHORT' PORTAL_OUT='$HOUT' python3 docs/portal/build.py && \
       chmod -R a+rX '$HOUT' && \
       sudo rm -rf '$PORTAL_BACKUP' && sudo cp -a /opt/stacks/portal/html '$PORTAL_BACKUP' && \
       ( command -v rsync >/dev/null 2>&1 && sudo rsync -a --delete '$HOUT/' /opt/stacks/portal/html/ || \
