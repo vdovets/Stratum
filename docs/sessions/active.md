@@ -31,7 +31,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Математика Spiral — правки по второму мнению | `docs/spiral-math-2` | `.worktrees/spiral-math-2` | — | в работе | 2026-12-14 |
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `docs/bridge-debts` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
 | Мост ноутбук → сервер 2: проверка сенсора через прокси | `docs/laptop-sensor-ok-1` | `.agents/worktrees/docs/laptop-sensor-ok-1` | — | в работе | 2026-12-14 |
-| Память Spiral — модуль: P3 качество | `feat/memory-p3-1` | `.worktrees/memory-p3-1` | — | в работе | 2026-12-14 |
 | Паритет dgs: S4 — карточка и отказ работают, аудит только своих перехватов | `docs/dgs-s4-audit-14` | `.agents/worktrees/docs/dgs-s4-audit-14` | — | в работе | 2026-12-14 |
 | Паритет dgs: слепок под Windows и честная страница плагинов | `docs/dgs-debts-14` | `.agents/worktrees/docs/dgs-debts-14` | — | в работе | 2026-12-14 |
 | Паритет dgs: слепок снят — факты десктопа занесены, S1 закрыт | `docs/dgs-snapshot-14` | `.agents/worktrees/docs/dgs-snapshot-14` | — | в работе | 2026-12-14 |
@@ -99,6 +98,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Виртуальные папки сессий в DSH (SES-65) | `feat/session-folders-65` | `.worktrees/session-folders-65` | — | готово | 2026-12-14 |
 | Норма — пакеты, проверки и срез долгов, этап N2 | `feat/norma-refs-1` | `.agents/worktrees/norma-refs-1` | 726 | N2 закрыт — 48 находок, живых мёртвых ссылок 15 (записаны), выложено v1.30.1 | 2026-12-14 |
 | Норма — сканер корпуса, этап N0 | `feat/norma-1` | `.agents/worktrees/norma-1` | — | N0 готов, ждёт стражей | 2026-12-14 |
+| Память Spiral — модуль: приёмка | `docs/memory-final-1` | `.worktrees/memory-final-1` | — | готово | 2026-12-14 |
 | Портал (реестр, дерево, слияния) + Норма N3 (рецизия) | `docs/portal-n3-debt-1` | `.agents/worktrees/portal-n3-debt-1` | — | всё влито; портал 1.37.1 выложен (тег portal-v1.37.1) | 2026-12-14 |
 | Спираль: программа 1.28.0 — карта и пять страниц | `feat/spiral-program-1` | `.worktrees/spiral-program-1` | — | выложено 1.28.0 | 2026-12-14 |
 | Планер · SES-5 Пульт: контракт синхронизации | `docs/plane-debts-14` | `.agents/worktrees/feat/plane-pult-5` | #554 (влит) | влито (#551, #553, #554); долги — ledger и docs/backlog.md | 2026-12-13 |
