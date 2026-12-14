@@ -3,6 +3,9 @@
 topic: <тема одной строкой>
 branch: <type/тема-номер>
 worktree: .worktrees/<тема>
+# session: <id сессии DSH> — идентичность карточки; ветка — расходник (14.12)
+# branches: [<влитые ветки>] — история, активная живёт в branch: (ровно одна)
+prs: []
 pr: —
 status: в работе
 date: <YYYY-MM-DD>
