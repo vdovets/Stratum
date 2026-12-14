@@ -405,3 +405,31 @@ test('окно в одной сессии не даёт закрыть зада�
   assert.ok(actions.some((a) => a.kind === 'pending'));
   assert.ok(notes.some((n) => n.includes('ещё ждёт окна')));
 });
+
+test('две архивные сессии одной задачи закрывают её один раз за прогон', () => {
+  const state = {
+    sessions: {
+      'arc-a': { taskId: 'SES-61', archivedAt: now - 9 * MIN },
+      'arc-b': { taskId: 'SES-61', archivedAt: now - 8 * MIN },
+    },
+  };
+  const task = { id: 'SES-61', name: 'Общая', state: WORK_STATE, stateGroup: 'started' };
+  const { actions, notes } = planActions({
+    sessions: [
+      fresh({ id: 'arc-a', title: 'Планер · SES-61 общая' }),
+      fresh({ id: 'arc-b', title: 'Планер · SES-61 общая' }),
+    ],
+    archived: new Set(['arc-a', 'arc-b']),
+    tasks: tasks([task]),
+    state,
+    now,
+  });
+  assert.equal(actions.filter((a) => a.kind === 'done').length, 1);
+  assert.ok(notes.some((n) => n.includes('уже закрываем в этом прогоне')));
+});
+
+test('ночной пульс хоста — служебная сессия: задачу не получает', () => {
+  const night = fresh({ id: 'night-pulse', title: 'Ночной пульс хоста в тему «Хост» · 2026-12-14' });
+  const { actions } = planActions({ sessions: [night], tasks: tasks([]), now });
+  assert.equal(actions.length, 0);
+});

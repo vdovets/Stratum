@@ -29,6 +29,14 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 Без этого файла страница честно показывает «нет данных» — пустой статус
 не выдаётся за «всё хорошо».
 
+## Таймеры движка и реестра тем
+
+На хосте ещё два самостоятельных таймера: `plane-engine.timer` (каждые 5 минут —
+`plane-engine.mjs --apply`, объект TM-06) и `registry.timer` (каждые 5 минут —
+снимок `inbox/registry/registry.json` для витрин реестра тем). Оба запускают
+прогон в контейнере `dsh` через `docker exec`; логи — `/var/log/plane-engine.log`
+и лог сервиса реестра. Проверка — `systemctl list-timers plane-engine.timer registry.timer`.
+
 ## Ограничение
 
 Страница статическая: `status.json` обновляется при сборке портала. Если нужен

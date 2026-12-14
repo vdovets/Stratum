@@ -89,3 +89,44 @@ sudo grep "exit=" /var/log/plane-engine.log | tail -3
 node scripts/plane-task.mjs list --project SES | head -6
 node scripts/plane-labels.mjs --dry-run         # «есть 10, создать 0»
 ```
+
+## Догон 00:20–00:35 МСК (после «делаем»)
+
+| Что | Факт |
+|---|---|
+| Псевдоним `plane-hook.local` | перенесён в `infra/plane/hook/docker-compose.yml` (`networks.plane_default.aliases`), стек 18 перевыложен; `docker inspect plane-hook` → `["plane-hook","plane-hook","plane-hook","plane-hook.local"]`, DNS из `plane-api-1` → `172.20.2.6:8080` |
+| Ключ API Plane | новый PAT (`rotated-2026-12-13`) в базе Plane, `/opt/stacks/dsh/secrets/plane.env` обновлён (бэкап `plane.env.bak-20261213-002044`), старый `Stratum_mcp_plane` отозван; старый ключ → 403, новый → 200; `plane-task` и `plane-engine --dry-run` работают |
+| Дедупликация закрытий | движок больше не закрывает одну задачу дважды за прогон (`closingTasks`), 46 тестов зелёные |
+
+**Что осталось человеку.** Рестарт `dsh`: MCP-процесс держит старый ключ в памяти и до
+рестарта отвечает 403 (проверено вызовом MCP после отзыва). Файл секрета уже новый —
+после рестарта MCP подхватит его сам.
+
+## Полный контроль над стеком plane в Portainer (00:35–00:40 МСК)
+
+**Зачем.** После первой ротации `SECRET_KEY` жил литералом в compose-файле стека —
+значит «Update the stack» из Portainer подставил бы файл из репозитория с `${SECRET_KEY}`
+и оставил значение пустым. Владелец попросил полный контроль в UI.
+
+**Что сделано.**
+- Секреты стека перенесены в `Env` Portainer: 14 переменных, в том числе `SECRET_KEY`
+  и `LIVE_SERVER_SECRET_KEY` (по 64 символа; значения не печатались).
+- В compose-файле стека (`/var/lib/docker/volumes/portainer_data/_data/compose/17/…`)
+  три строки заменены на ссылки `${SECRET_KEY}` / `${LIVE_SERVER_SECRET_KEY}` —
+  проверено: ровно 3 ссылки.
+- Стек обновлён через Portainer API (PUT, 200) — то есть теперь жизненным циклом
+  контейнеров владеет Portainer, а не ручной `docker compose`.
+
+**Проверки после обновления.** Контейнеры `api/worker/beat-worker/migrator` поднялись;
+API 200 (`plane-task projects` видит SES); вход агента `agent@stratum.is` → 302 + `session-id`;
+вебхук после перезапуска доставил проверочный комментарий (`received 2, accepted 2, delivered 1`,
+`lastEvent issue_comment`), псевдоним `plane-hook.local` цел; таймер движка отработал
+00:27:42 с `exit=0`.
+
+**Что это меняет для владельца.** Стек `plane` теперь можно обновлять штатной кнопкой
+в Portainer: секреты приходят из `Env`, файл — из репозитория/редактора. Откат:
+предыдущий env и файл — в бэкапах (`/opt/stacks/plane/backups/`,
+`plane.env.bak-*` для секрета dsh).
+
+**Осталось.** Рестарт `dsh`: MCP-процесс держит ключ, с которым стартовал, и до рестарта
+отвечает 403 — файл `/run/secrets/plane.env` уже с новым ключом.
