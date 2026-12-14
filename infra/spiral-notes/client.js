@@ -37,7 +37,7 @@ window.__ModuleLoader__.load({
         .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[email]')
     }
     function isNote(value) {
-      return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.createdAt === 'string'
+      return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.createdAt === 'string' && !Number.isNaN(new Date(value.createdAt).getTime())
     }
     function readNotes(sessionId) {
       try {
@@ -45,7 +45,9 @@ window.__ModuleLoader__.load({
         if (!raw) return { notes: [], error: '' }
         const parsed = JSON.parse(raw)
         if (!Array.isArray(parsed)) return { notes: [], error: 'Повреждённые заметки; не перезаписываю.' }
-        return { notes: parsed.filter(isNote), error: '' }
+        const valid = parsed.filter(isNote)
+        if (valid.length !== parsed.length) return { notes: valid, error: 'Некоторые заметки повреждены; не перезаписываю.' }
+        return { notes: valid, error: '' }
       } catch {
         return { notes: [], error: 'Повреждённые заметки; не перезаписываю.' }
       }
@@ -77,6 +79,8 @@ window.__ModuleLoader__.load({
       const [error, setError] = useState('')
       const [storeError, setStoreError] = useState('')
       const rootRef = useRef(null)
+      const panelRef = useRef(null)
+      const triggerRef = useRef(null)
       const load = () => {
         const result = readNotes(sessionId)
         setNotes(result.notes)
@@ -123,19 +127,24 @@ window.__ModuleLoader__.load({
       }
       useEffect(() => {
         if (!open) return undefined
-        const onKey = (event) => { if (event.key === 'Escape') setOpen(false) }
+        const onKey = (event) => { if (event.key === 'Escape') { setOpen(false); if (triggerRef.current) triggerRef.current.focus() } }
         document.addEventListener('keydown', onKey)
+        if (panelRef.current) panelRef.current.focus()
         return () => document.removeEventListener('keydown', onKey)
       }, [open])
+      const resetStore = () => {
+        try { window.localStorage.removeItem(KEY(sessionId)); setNotes([]); setStoreError(''); setError('') } catch { setError('Не удалось сбросить локальное хранилище.') }
+      }
       return h('span', { ref: rootRef, style: { position: 'relative' } },
-        h('button', { type: 'button', style: S.trigger, title: 'Заметки сессии (локально)', 'aria-label': 'Заметки сессии', 'aria-expanded': open, 'aria-controls': PANEL_ID, onMouseDown: (e) => { e.preventDefault(); rememberSelection() }, onClick: (e) => { if (e.detail === 0 || !selected) rememberSelection(); setOpen((v) => !v); setError('') } }, 'Заметки'),
-        open ? h('div', { id: PANEL_ID, style: S.panel, role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Заметки сессии' },
+        h('button', { ref: triggerRef, type: 'button', style: S.trigger, title: 'Заметки сессии (локально)', 'aria-label': 'Заметки сессии', 'aria-expanded': open, 'aria-controls': PANEL_ID, onMouseDown: (e) => { e.preventDefault(); rememberSelection() }, onClick: (e) => { if (e.detail === 0 || !selected) rememberSelection(); setOpen((v) => !v); setError('') } }, 'Заметки'),
+        open ? h('div', { ref: panelRef, tabIndex: -1, id: PANEL_ID, style: S.panel, role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Заметки сессии' },
           h('div', { style: S.head }, h('span', { style: S.title }, 'Заметки сессии'), h('span', { style: S.meta }, 'только локально')),
           selected ? h('blockquote', { style: S.quote }, redact(selected)) : h('div', { style: S.small }, 'Выдели текст в сообщении и нажми «Заметки» ещё раз — цитата подхватится.'),
           h('textarea', { style: S.input, rows: 2, placeholder: 'Комментарий', 'aria-label': 'Комментарий', value: comment, onChange: (e) => setComment(e.target.value) }),
           h('input', { style: S.input, placeholder: 'тег', 'aria-label': 'Тег', value: tag, onChange: (e) => setTag(e.target.value) }),
           h('div', { style: S.row }, h('button', { type: 'button', style: S.input, onClick: save }, 'Сохранить'), h('button', { type: 'button', style: S.input, onClick: () => { setSelected(''); setComment(''); setTag(''); setError('') } }, 'Очистить')),
           storeError || error ? h('div', { style: S.small, role: 'alert' }, storeError || error) : null,
+          storeError ? h('button', { type: 'button', style: S.input, onClick: resetStore }, 'Сбросить повреждённые заметки') : null,
           h('div', { style: S.small }, 'Часть шаблонов секретов редактируется перед сохранением; наружу ничего не уходит.'),
           notes.length ? notes.map((n) => h('div', { key: n.id, style: S.note },
             n.quote ? h('div', { style: S.quote }, n.quote) : null,
