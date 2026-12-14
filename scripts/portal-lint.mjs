@@ -60,12 +60,19 @@ export function lintPortal({ root = DEFAULT_ROOT } = {}) {
     }
   }
 
-  const build = must('docs/portal/build.py')
-  if (build) {
-    for (const match of build.matchAll(/\('([a-z0-9-]+\.html)', '[^']*', '[^']*', '([^']+)', '[^']*'\)/g)) {
-      const [, page, source] = match
-      if (/^(projects|infra|docs)\//.test(source) && !existsSync(join(root, source.replace(/\/$/, '')))) {
-        errors.push(`build.py: PAGES «${page}» ссылается на отсутствующий источник ${source}`)
+  const registry = must('docs/portal/registry.json')
+  if (registry) {
+    let pages = []
+    try {
+      const parsed = JSON.parse(registry)
+      pages = Array.isArray(parsed?.pages) ? parsed.pages : []
+    } catch (e) {
+      errors.push(`registry.json: не читается как JSON — ${e.message}`)
+    }
+    for (const page of pages) {
+      const source = page?.source
+      if (typeof source === 'string' && /^(projects|infra|docs)\//.test(source) && !existsSync(join(root, source.replace(/\/$/, '')))) {
+        errors.push(`registry.json: страница «${page.slug}» ссылается на отсутствующий источник ${source}`)
       }
     }
   }
