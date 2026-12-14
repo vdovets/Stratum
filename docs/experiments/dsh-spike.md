@@ -29,7 +29,7 @@
 | Плагины: снимок/rollback | в изолированном `DSH_HOME`: `dsh plugin add` → headless печатает `SPIKE_LOADED`; `dsh plugin remove` → пакета нет; `package.json`/`cordis` возвращены к хешам до пробы | ✅ изолированно; живой профиль не трогали | команды ниже |
 | События | Три домена DSH; в изолированном `DSH_HOME` получены `session/created` и `session/event`: `permission/preset`, `sandbox/mode`, `approval/policy`, `agent/inbox/spliced`, `turn/start`, `step/start` | ✅ в изолированном headless; живой `web` не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js` |
 | Approvals | `ask` без ответчика → `unavailable`; `never` → `rejected`; закрытый словарь `allowed-once/rejected/cancelled/unavailable` | ✅ в изолированном headless; живой UI-запрос не проверяли | `approval-probe.js` + DSH `docs/subsystems/approval.md` |
-| Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает | ✅ в части «не течёт»; полный credential-flow — 🟡 | `dsh headless` в temp-home; DSH `docs/subsystems/credentials.md` |
+| Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает; в headless сервис `credentials` не активируется (inject ждёт) | 🟡 docs + MISSING_CREDENTIAL; полный `describe`/resolve в web не проверяли | `dsh headless` в temp-home; DSH `docs/subsystems/credentials.md` |
 | Hot reload | В `base` включён config-only `dsh-hmr`; headless его отключает; в изолированном `web` правка `cordis.patch.yml` дала `SPIKE_LOADED` (0 → 1) | ✅ config-only в изолированном web; code-HMR и headless — не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js`; DSH `docs/architecture.md` |
 | Headless | `dsh --help` показывает `dsh headless "run the tests"`; temp-home стартует, но без ключа `MISSING_CREDENTIAL`; штатный профиль дал `EACCES` на `/root/.dsh/profiles/headless/cordis.yml` | 🟡 CLI есть; end-to-end прогон не подтверждён | команды в этом файле |
 | Десктоп | нет доступа из контейнера | ❌ не проверено | — |
@@ -108,6 +108,10 @@ SPIKE_APPROVAL_POLICY=never DSH_HOME=/tmp/dsh-spike-home dsh headless --patch do
 (`session append cannot reenter while another append is being published`).
 Это ограничение важно для адаптера: обработчик события не должен сам
 синхронно дописывать в сессию. Живой UI-диалог одобрения не проверялся.
+
+## Секреты: граница пробы
+
+В headless-профиле `credentials` не активируется: плагин с `inject: ["credentials"]` остаётся `pending`, а обращение к `ctx.credentials` без inject падает `cannot get property "credentials" without inject`. Поэтому подтверждён только отказ без ключа (`MISSING_CREDENTIAL`) и отсутствие значения в выводе; `describe`/resolve в веб-профиле не проверялись.
 
 ## Hot reload (изолированный web)
 
