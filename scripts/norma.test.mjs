@@ -1,0 +1,151 @@
+// Тесты «Нормы»: границы детекторов. Запуск: node --test scripts/norma.test.mjs
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import {
+  daysBetween,
+  findingId,
+  isCheckable,
+  normalizeRef,
+  parseMarkdownLinks,
+  parsePathRefs,
+  reviewFindings,
+  scanCorpus,
+  sectionsOf,
+  severityOf,
+  exitCodeFor,
+} from './norma.mjs'
+
+test('normalizeRef: якорь, ./ и хвостовая пунктуация не часть пути', () => {
+  assert.equal(normalizeRef('docs/x.md#L10'), 'docs/x.md')
+  assert.equal(normalizeRef('./scripts/foo.mjs'), 'scripts/foo.mjs')
+  assert.equal(normalizeRef('docs/x.md,'), 'docs/x.md')
+  assert.equal(normalizeRef('(docs/x.md)'), 'docs/x.md')
+  assert.equal(normalizeRef('infra/dsh-control/index.js:296'), 'infra/dsh-control/index.js')
+  assert.equal(normalizeRef('docs/x.md#L24-L30'), 'docs/x.md')
+})
+
+test('normalizeRef: внешнее и абсолютное — не наша ссылка', () => {
+  assert.equal(normalizeRef('https://example.com/x'), null)
+  assert.equal(normalizeRef('mailto:a@b.c'), null)
+  assert.equal(normalizeRef('/etc/passwd'), null)
+  assert.equal(normalizeRef(''), null)
+})
+
+test('isCheckable: только верхние каталоги и без плейсхолдеров', () => {
+  assert.equal(isCheckable('docs/norma/contract.md'), true)
+  assert.equal(isCheckable('docs/spiral/incidents/<месяц>.jsonl'), false)
+  assert.equal(isCheckable('docs/sessions/YYYY-MM-DD-тема.md'), false)
+  assert.equal(isCheckable('var/spiral/events.jsonl'), false)
+  assert.equal(isCheckable('docs/mcp-2-1'), false)
+  assert.equal(isCheckable('.agents/worktrees/stratum-mcp-7'), false)
+  assert.equal(isCheckable('docs/history/'), true)
+  assert.equal(isCheckable('docs/portal/html/index.html'), false)
+  assert.equal(isCheckable('node_modules/x/y'), false)
+  assert.equal(isCheckable('contract.md'), false)
+  assert.equal(isCheckable('docs/два слова.md'), false)
+})
+
+test('parseMarkdownLinks: строка считается по месту ссылки', () => {
+  const text = ['# заголовок', '', '[контракт](docs/norma/contract.md)', '[сайт](https://x.y)'].join('\n')
+  const refs = parseMarkdownLinks(text)
+  assert.equal(refs.length, 1)
+  assert.deepEqual(refs[0], { line: 3, ref: 'docs/norma/contract.md', key: 'docs/norma/contract.md' })
+})
+
+test('parsePathRefs: пути в обратных кавычках, шаблоны мимо', () => {
+  const text = ['см. `scripts/norma.mjs` и `docs/x.md`,', 'а также `docs/spiral/incidents/<месяц>.jsonl`'].join('\n')
+  const refs = parsePathRefs(text)
+  assert.deepEqual(refs.map((r) => r.key), ['scripts/norma.mjs', 'docs/x.md'])
+})
+
+test('severityOf: всегда-включённый файл — P1, свидетели прошлого — P3', () => {
+  assert.equal(severityOf('AGENTS.md'), 'P1')
+  assert.equal(severityOf('docs/sessions/2026-12-01-x.md'), 'P3')
+  assert.equal(severityOf('docs/history/y.md'), 'P3')
+  assert.equal(severityOf('docs/spiral/protocol.md'), 'P2')
+})
+
+test('findingId: стабилен и различает тип', () => {
+  const a = findingId('dangling', 'AGENTS.md', 'scripts/a.mjs')
+  assert.equal(a, findingId('dangling', 'AGENTS.md', 'scripts/a.mjs'))
+  assert.match(a, /^CL-[0-9a-f]{8}$/)
+  assert.notEqual(a, findingId('no-review', 'AGENTS.md', 'scripts/a.mjs'))
+})
+
+test('sectionsOf: единица — раздел ##, строка с него', () => {
+  const text = ['вступление', '## Первый', 'текст', '## Второй', 'ещё'].join('\n')
+  const sections = sectionsOf(text)
+  assert.deepEqual(sections.map((s) => [s.title, s.line]), [['Первый', 2], ['Второй', 4]])
+})
+
+test('daysBetween: целые сутки от даты', () => {
+  assert.equal(daysBetween('2026-12-14', new Date('2026-12-14T10:00:00Z')), 0)
+  assert.equal(daysBetween('2026-12-13', new Date('2026-12-14T10:00:00Z')), 1)
+})
+
+test('reviewFindings: без даты — no-review, старая дата — expired, свежая — чисто', () => {
+  const today = new Date('2026-12-14T00:00:00Z')
+  const text = [
+    '## Без даты',
+    'правило',
+    '## Старое (2026-01-01)',
+    'правило',
+    '## Свежее (2026-12-01)',
+    'правило',
+  ].join('\n')
+  const kinds = reviewFindings('AGENTS.md', text, { today }).map((f) => `${f.kind}:${f.ref}`)
+  assert.deepEqual(kinds, ['no-review:Без даты', 'expired:Старое (2026-01-01)'])
+})
+
+test('scanCorpus: находит висячую ссылку и не шумит на живой', () => {
+  const root = mkdtempSync(join(tmpdir(), 'norma-'))
+  try {
+    mkdirSync(join(root, 'docs'), { recursive: true })
+    mkdirSync(join(root, 'scripts'), { recursive: true })
+    writeFileSync(join(root, 'scripts', 'live.mjs'), '// живой\n')
+    writeFileSync(
+      join(root, 'docs', 'page.md'),
+      ['[живой](scripts/live.mjs)', '[мёртвый](scripts/gone.mjs)', '`docs/nope.md`'].join('\n'),
+    )
+    writeFileSync(join(root, 'AGENTS.md'), ['## Раздел без даты', 'см. `scripts/gone.mjs`'].join('\n'))
+
+    const { findings, counts } = scanCorpus({
+      root,
+      sources: [join(root, 'AGENTS.md'), join(root, 'docs', 'page.md')],
+      today: new Date('2026-12-14T00:00:00Z'),
+    })
+
+    const dangling = findings.filter((f) => f.kind === 'dangling')
+    // один и тот же путь в двух файлах — две находки: место важно
+    assert.deepEqual(dangling.map((f) => `${f.object.file}:${f.key}`).sort(), [
+      'AGENTS.md:scripts/gone.mjs',
+      'docs/page.md:docs/nope.md',
+      'docs/page.md:scripts/gone.mjs',
+    ])
+    const agents = dangling.find((f) => f.object.file === 'AGENTS.md')
+    assert.equal(agents.severity, 'P1')
+    assert.equal(dangling.find((f) => f.object.file === 'docs/page.md').severity, 'P2')
+    assert.equal(counts['no-review'], 1)
+    assert.equal(counts.P1, 1)
+
+    const ignored = scanCorpus({
+      root,
+      sources: [join(root, 'docs', 'page.md')],
+      resolveIgnored: () => ['scripts/gone.mjs'],
+      today: new Date('2026-12-14T00:00:00Z'),
+    })
+    assert.equal(ignored.findings.filter((f) => f.kind === 'dangling').length, 1)
+    assert.equal(ignored.stats.ignored, 1)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('exitCodeFor: слепой прогон — 2, P1 — 1, иначе 0', () => {
+  assert.equal(exitCodeFor({ counts: { P1: 0 }, stats: { files: 0 } }), 2)
+  assert.equal(exitCodeFor({ counts: { P1: 1 }, stats: { files: 5 } }), 1)
+  assert.equal(exitCodeFor({ counts: { P1: 0, P2: 9 }, stats: { files: 5 } }), 0)
+})

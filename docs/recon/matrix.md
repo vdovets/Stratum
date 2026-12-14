@@ -331,6 +331,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-86 `memory-quality.md` | ➖ | ✅ | 13.12: метрики Hit@1/Hit@5/MRR и порог; прогон `node scripts/memory-quality.mjs` |
 | DC-87 `spiral/events.md` | ➖ | ✅ | 2026-12-13: контракт 5 событий, журнал `var/spiral/events.jsonl`, тест; панель — в 1.27.0, выкладка ждёт «да»; проверка — `node --test scripts/spiral-events.test.mjs` и `node scripts/spiral-event.mjs stats` |
 | DC-90 `local-dsh-laptop.md` | ➖ | ✅ | 2026-12-14: влит PR #655 (`aeb42d1`); проверка — CI (10/10) и `node --test infra/dsh-laptop/test/*.test.mjs` (26/26), изолированный `DSH_HOME`; живой прогон на T490 за владельцем |
+| DC-91 `norma/contract.md` | ➖ | ✅ | 2026-12-14: контракт сканера корпуса (N0, только чтение); проверка — `node --test scripts/norma.test.mjs` (12/12) и `node scripts/norma.mjs --check` в `pr-ready` |
 
 ## Внешние сервисы
 

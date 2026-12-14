@@ -171,6 +171,13 @@
       "doc": "AGENTS.md",
       "check": "scripts/release-tag.test.mjs",
       "kind": "test"
+    },
+    {
+      "id": "R-25",
+      "rule": "в AGENTS.md нет ссылок на несуществующие пути (P1); отсутствие источников — ошибка, а не «чисто»",
+      "doc": "docs/norma/contract.md",
+      "check": "scripts/norma.mjs",
+      "kind": "script"
     }
   ]
 }
