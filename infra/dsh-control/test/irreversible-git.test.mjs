@@ -123,3 +123,39 @@ test('в рабочем режиме прав вопроса нет вовсе',
   const { asked } = await run({ command: 'git reset --hard origin/main', preset: 'workspace-write' })
   assert.equal(asked.length, 0)
 })
+
+test('Windows: рекурсивное удаление, формат диска и перезапуск службы спрашивают', async () => {
+  const commands = [
+    'Remove-Item -Recurse -Force C:\\Users\\vdove\\dsh',
+    'rd /s /q C:\\Users\\vdove\\dsh',
+    'del /s C:\\Users\\vdove\\dsh\\repo',
+    'Format-Volume -DriveLetter D',
+    'Restart-Computer -Force',
+    'Stop-Service sshd',
+  ]
+  for (const command of commands) {
+    const { asked } = await run({ command })
+    assert.equal(asked.length, 1, `не спросили про: ${command}`)
+    assert.match(asked[0], /irreversible step under full access/)
+  }
+})
+
+test('Windows: сокращения и службы ловятся, безобидный shutdown /a — нет', async () => {
+  for (const command of [
+    'Remove-Item C:\\x -Recurse -Force',
+    'Remove-Item -Rec C:\\x',
+    'rd /s C:\\x',
+    'del /q C:\\x',
+    'shutdown /r /t 0',
+    'net stop sshd',
+    'sc stop sshd',
+    'Set-Service sshd -Status Stopped',
+  ]) {
+    const { asked } = await run({ command })
+    assert.equal(asked.length, 1, `не спросили про: ${command}`)
+  }
+  for (const command of ['echo del /q something', 'net start sshd', 'ls /workspace']) {
+    const { asked } = await run({ command })
+    assert.equal(asked.length, 0, `лишний вопрос: ${command}`)
+  }
+})

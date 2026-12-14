@@ -2,6 +2,22 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — semver.
 
+## 0.7.3 — 2026-12-14
+
+### Исправлено
+
+- **Аудит core-подтверждений снова пишется.** Слушатель `approval/request` не
+  срабатывал: UI-ответчик забирает waterfall первым, а при `approval: never` его нет
+  вовсе. Теперь аудит читает `approval/asked` и `approval/decided` из `session/event`
+  (ядро пишет их в журнал сессии до решения) — проверить на сервере после деплоя.
+- **Windows-команды в узком списке.** В `BASH_SECRET_READS` добавлены `Import-Csv`,
+  `ipcsv`, `[System.IO.File]::ReadAllText/ReadAllLines/ReadAllBytes`; в `IRREVERSIBLE` —
+  `Remove-Item`/`del`/`rd` с `-Recurse`/`-Rec`/`/s`/`/q`/`/f`, `Format-Volume`, `Clear-Disk`,
+  `Restart-Computer`/`Stop-Computer`, `shutdown /r|/s`, `Stop-Service`/`Restart-Service`,
+  `net stop`/`sc stop`. В пресете `danger-full-access` политика ядра `never`:
+  необратимое не показывает карточку, а отклоняется (fail-closed) с записью `irreversible-denied`.
+  Тестов — 65.
+
 ## 0.7.2 — 2026-12-14
 
 ### Исправлено

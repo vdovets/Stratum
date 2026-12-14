@@ -233,3 +233,28 @@ test('VERSION в коде совпадает с package.json', async () => {
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assert.ok(src.includes(`const VERSION = '${pkg.version}'`), 'VERSION разошёлся с package.json')
 })
+
+test('Windows: PowerShell-чтение через Import-Csv и [IO.File] тоже спрашивает', async () => {
+  const cases = [
+    'Import-Csv C:\\Users\\vdove\\.dsh\\profiles\\desktop\\cordis.patch.yml',
+    "$x = [IO.File]::ReadAllText('C:\\Users\\vdove\\.dsh\\profiles\\desktop\\cordis.patch.yml')",
+  ]
+  for (const command of cases) {
+    const { asked } = await run({ name: 'bash', args: { command } })
+    assert.equal(asked.length, 1, `не спросили про: ${command}`)
+    assert.match(asked[0], /protected read/)
+  }
+})
+
+test('Windows: полное имя System.IO.File, ReadAllLines и алиас ipcsv тоже спрашивают', async () => {
+  for (const command of [
+    "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -Command \"[System.IO.File]::ReadAllText('C:/Users/vdove/.dsh/profiles/desktop/cordis.patch.yml')\"",
+    "[System.IO.File]::ReadAllLines('C:\\Users\\vdove\\.dsh\\profiles\\desktop\\cordis.patch.yml')",
+    "[IO.File] :: ReadAllBytes('C:\\Users\\vdove\\.dsh\\profiles\\desktop\\cordis.patch.yml')",
+    'ipcsv C:\\Users\\vdove\\.dsh\\profiles\\desktop\\cordis.patch.yml',
+  ]) {
+    const { asked } = await run({ name: 'bash', args: { command } })
+    assert.equal(asked.length, 1, `не спросили про: ${command}`)
+    assert.match(asked[0], /protected read/)
+  }
+})

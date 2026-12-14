@@ -18,10 +18,12 @@ const MODULE = new URL('../index.js', import.meta.url)
 /** Минимальный Cordis-контекст: только то, что трогает плагин. */
 function fakeCtx(overrides = {}) {
   const handlers = new Map()
+  const options = new Map()
   const warnings = []
   const ctx = {
-    on(event, handler) {
+    on(event, handler, opts) {
       handlers.set(event, handler)
+      options.set(event, opts)
     },
     logger: { warn: (message) => warnings.push(message) },
     setInterval: () => 1,
@@ -29,7 +31,7 @@ function fakeCtx(overrides = {}) {
     permissionPresets: { current: () => 'workspace-write', set: () => {} },
     ...overrides,
   }
-  return { ctx, handlers, warnings }
+  return { ctx, handlers, options, warnings }
 }
 
 /** Свежий каталог аудита на один тест. */
@@ -64,29 +66,34 @@ test('монтирование пишет plugin-ready — доказатель�
   assert.equal(first.subagentFree, 3)
 })
 
-test('подтверждение пишется с режимом прав и обрезанной причиной', async () => {
+test('подтверждение пишется из session/event с режимом прав и обрезанной причиной', async () => {
   const { apply } = await import(MODULE)
   const dir = tempDir()
   const { ctx, handlers } = fakeCtx()
   apply(ctx, { dir })
 
-  const outcome = await handlers.get('approval/request')(
-    {
-      agent: { session: { header: { id: 'session-1' } } },
-      callId: 'call-1',
-      toolName: 'bash',
-      reason: '  слишком\nдлинная   причина ',
-    },
-    async () => 'unavailable',
-  )
-
-  assert.equal(outcome, 'unavailable')
+  const handler = handlers.get('session/event')
+  assert.equal(typeof handler, 'function')
+  const session = { header: { id: 'session-1' } }
+  handler(session, {
+    type: 'approval/asked',
+    data: { id: 'approval-1', toolName: 'bash', callId: 'call-1', reason: '  слишком\nдлинная   причина ' },
+  })
   const asked = records(dir).find((record) => record.kind === 'approval-asked')
   assert.equal(asked.session, 'session-1')
   assert.equal(asked.tool, 'bash')
   assert.equal(asked.callId, 'call-1')
   assert.equal(asked.preset, 'workspace-write')
   assert.equal(asked.reason, 'слишком длинная причина')
+
+  handler(session, { type: 'approval/decided', data: { id: 'approval-1', outcome: 'rejected' } })
+  handler(session, { type: 'tool/call', data: {} })
+  const all = records(dir)
+  assert.equal(all.filter((record) => record.kind === 'approval-asked').length, 1)
+  const decided = all.filter((record) => record.kind === 'approval-decided')
+  assert.equal(decided.length, 1)
+  assert.equal(decided[0].outcome, 'rejected')
+  assert.equal(decided[0].id, 'approval-1')
 })
 
 test('фоновое задание и субагент попадают в аудит', async () => {
@@ -121,3 +128,4 @@ test('инжект содержит timer — иначе ctx.setInterval рон�
   assert.ok(mod.inject.includes('approval'))
   assert.ok(mod.inject.includes('permissionPresets'))
 })
+
