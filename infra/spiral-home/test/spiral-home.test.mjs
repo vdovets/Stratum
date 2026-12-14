@@ -53,3 +53,44 @@ test('client module is syntactically valid', () => {
   const result = spawnSync(process.execPath, ['--check', join(ROOT, 'client.js')], { encoding: 'utf8' })
   assert.equal(result.status, 0, result.stderr)
 })
+
+test('client factory registers real sidebar and main slots', async () => {
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (module) => { loaded = module } } }
+  try {
+    const url = new URL('../client.js', import.meta.url).href + '?t=' + Date.now()
+    await import(url)
+    assert.equal(loaded.id, '@stratum/spiral-home')
+    const React = {
+      createElement: () => null,
+      useEffect: () => {},
+      useRef: () => ({ current: null }),
+      useState: (value) => [value, () => {}],
+    }
+    const plugin = loaded.factory((name) => {
+      assert.equal(name, 'react')
+      return React
+    })
+    const calls = []
+    const ctx = {
+      slots: {
+        inject: (_name, callback) => callback(),
+        register: (options, component) => {
+          calls.push({ options, component })
+          return component
+        },
+      },
+    }
+    plugin.apply(ctx)
+    const sidebar = calls.find((call) => call.options.name === 'sidebar.panellist')
+    const main = calls.find((call) => call.options.name === 'main')
+    assert.equal(sidebar.options.id, 'spiral')
+    assert.equal(sidebar.options.order, -10)
+    assert.equal(sidebar.options.label, 'Spiral')
+    assert.equal(main.options.key, 'spiral')
+    assert.equal(typeof main.component, 'function')
+  } finally {
+    globalThis.window = previous
+  }
+})
