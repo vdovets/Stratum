@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T10:55:44.004Z",
+  "updated": "2026-12-14T11:19:46.125Z",
   "owner": "владелец",
-  "current": "E0.5",
-  "next": "E0.5.4",
+  "current": "E1",
+  "next": "E1.2",
   "pulse": {
-    "now": "E0.5 в работе: ручная канарейка зелёная, ночной workflow добавлен; первый ночной запуск после мержа",
-    "next": "E0.5.4 · первый зелёный ночной запуск канарейки",
+    "now": "E0.5 закрыт; E1.1 выбран dsh-tags; E1.2 — цикл на изолированном профиле",
+    "next": "E1.2 · install → disable → rollback → reset на изолированном web",
     "last_full_run": "2026-12-14",
-    "note": "DSH 0.2.2-rc.5; .github/workflows/dsh-canary.yml; headless-модель и десктоп остаются непроверенными"
+    "note": "DSH 0.2.2-rc.5; canary run 49273607765 success; E0.5 закрыт 14.12"
   },
   "stages": [
     {
@@ -156,7 +156,7 @@
     {
       "id": "E0.5",
       "title": "DSH-спайк",
-      "status": "doing",
+      "status": "done",
       "gate": "Таблица подтверждено/опровергнуто/неизвестно + контракт адаптера; без этого E1 не начинаем.",
       "summary": "Серверный профиль web: жизненный цикл плагина, headless-проба, таблица и контракт адаптера; события/approvals — по докам.",
       "why": "Иначе E1/E2 проектируются вслепую и закрепляют неверный контракт.",
@@ -226,11 +226,14 @@
         {
           "id": "E0.5.4",
           "title": "Канарейка и версия",
-          "status": "doing",
+          "status": "done",
           "gate": "Одна поддерживаемая версия DSH; ночная канарейка; обновление только после зелёной.",
           "summary": "Политика совместимости и тонкий адаптер.",
           "why": "DSH в developer preview; дрейф неизбежен.",
-          "evidence": [],
+          "evidence": [
+            "docs/experiments/dsh-spike.md",
+            ".github/workflows/dsh-canary.yml"
+          ],
           "check": "канарейка в CI/на стенде",
           "flow": [
             "пин",
@@ -239,10 +242,10 @@
             "обновление"
           ],
           "owner": "agent",
-          "updated": "2026-12-14T10:54:21.329Z"
+          "updated": "2026-12-14T11:18:43.801Z"
         }
       ],
-      "updated": "2026-12-14T10:49:06.450Z",
+      "updated": "2026-12-14T11:18:43.884Z",
       "evidence": [
         "docs/experiments/dsh-spike.md",
         "docs/dsh-adapter-contract.md"
@@ -251,7 +254,7 @@
     {
       "id": "E1",
       "title": "Первый модуль",
-      "status": "todo",
+      "status": "doing",
       "gate": "Один реальный модуль проходит install → disable → rollback → reset; состояние восстанавливается.",
       "summary": "Не универсальный реестр, а один пилот на существующем модуле (например, dsh-tags).",
       "why": "Проверить жизненный цикл на реальной части, а не на бумаге.",
@@ -259,13 +262,12 @@
         {
           "id": "E1.1",
           "title": "Пилотный модуль",
-          "status": "todo",
+          "status": "done",
           "gate": "dsh-tags (или другой маленький существующий) выбран и описан.",
           "summary": "Один модуль, один сценарий.",
           "why": "Меньше кода, больше доказательств.",
           "evidence": [
-            "infra/dsh-tags/",
-            "docs/dsh-plugins.md"
+            "docs/e1-pilot.md"
           ],
           "check": "node scripts/plugin-audit.mjs? (проверить инструмент)",
           "flow": [
@@ -275,7 +277,7 @@
             "проверка"
           ],
           "owner": "agent",
-          "updated": "2026-12-14"
+          "updated": "2026-12-14T11:18:43.974Z"
         },
         {
           "id": "E1.2",
@@ -313,7 +315,8 @@
           "owner": "agent",
           "updated": "2026-12-14"
         }
-      ]
+      ],
+      "updated": "2026-12-14T11:18:44.090Z"
     },
     {
       "id": "E2",
@@ -742,11 +745,11 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "После мержа PR #747 проверить первый ночной запуск dsh-canary и закрыть E0.5.4."
+      "text": "E1.2: install/disable/rollback/reset @stratum/tags в изолированном web; живой профиль не трогать."
     },
     {
       "who": "owner",
-      "text": "Подтвердить server-first пилот; desktop/headless-модель — отдельные ворота."
+      "text": "Дать «да» на каждый C-шаг живого профиля; E1.3 A–D — отдельно."
     },
     {
       "who": "neighbor",
