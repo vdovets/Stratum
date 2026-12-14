@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T14:08:28.642Z",
+  "updated": "2026-12-14T14:30:28.271Z",
   "owner": "владелец",
   "current": "E2.4.2",
   "next": "E2.4.2",
   "pulse": {
-    "now": "E2.4.1 закрыт: реальный DSH allow/reject/cancel/timeout/none; следующий E2.4.2",
-    "next": "E2.4.2 · граница действий и восстановление",
+    "now": "E2.4.2 в работе: boundary/WAL/23 теста; PR #804 draft",
+    "next": "E2.4.2 · после мержа PR #804",
     "last_full_run": "2026-12-14",
-    "note": "reload без дублей перенесён в E2.4.2; E2.4.4 — снять диспетчерскую, сохранить host-контроль."
+    "note": "Живой DSH reload/kill и защита журнала от root — отдельные проверки."
   },
   "stages": [
     {
@@ -461,11 +461,15 @@
         {
           "id": "E2.4.2",
           "title": "Граница действий и восстановление",
-          "status": "todo",
+          "status": "doing",
           "gate": "Таблица A–D; host проверяет права; approval привязан к модулю/цели/аргументам/версии; intent в журнал до изменения; unknown при сбое; fault injection. reload без дублей.",
           "summary": "Классы — исполняемая граница; intent/outcome/unknown и reload без дублей.",
           "why": "Иначе approval можно обойти или подменить после «да».",
-          "evidence": [],
+          "evidence": [
+            "docs/experiments/e2-boundary.md",
+            "infra/spiral-adapter/boundary.js",
+            "infra/spiral-adapter/test/boundary.test.mjs"
+          ],
           "check": "fault-injection и binding тесты",
           "flow": [
             "класс",

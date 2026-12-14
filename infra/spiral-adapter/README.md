@@ -18,3 +18,7 @@ hot reload и headless. `version()` возвращает `status: supported|unve
 Проверка: `node --test infra/spiral-adapter/test/*.test.mjs` (13 тестов на fake host и fake ctx).
 Живое подключение к `ctx.approval` и писателю журнала — отдельный шаг с «да»;
 здесь проверен контракт, а не живой профиль.
+
+## Граница действий E2.4.2
+
+`boundary.js`: `createActionBoundary({adapter, journalFile, moduleId, version, ttlMs})` — host-класс из манифеста, binding approval (канонический SHA-256), WAL intent → started → outcome, отказ без effect, `UNKNOWN` при сбое, recovery с игнорированием только обрезанного хвоста. Гарантия — at-most-once; exactly-once только если effect поддерживает идемпотентный ключ. Тесты: `test/boundary.test.mjs`.

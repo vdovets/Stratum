@@ -11,12 +11,14 @@
   "exports": {
     ".": "./index.js",
     "./action-gate": "./action-gate.js",
-    "./ctx-host": "./ctx-host.js"
+    "./ctx-host": "./ctx-host.js",
+    "./boundary": "./boundary.js"
   },
   "files": [
     "index.js",
     "action-gate.js",
     "README.md",
-    "ctx-host.js"
+    "ctx-host.js",
+    "boundary.js"
   ]
 }

@@ -28,7 +28,8 @@ test('ctx host calls the existing approval path with the current agent', async (
     const call = ctx.calls.find(([kind]) => kind === 'approval')[1]
     assert.equal(call.toolName, 'module.disable')
     assert.equal(call.agent.id, 'agent-1')
-    assert.equal(JSON.parse(readFileSync(join(dir, 'actions.jsonl'), 'utf8')).class, 'C')
+    const lines = readFileSync(join(dir, 'actions.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)
+    assert.equal(lines.find((l) => l.type === 'intent').class, 'C')
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
