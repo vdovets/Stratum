@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-14-e2-guards",
+  "date": "2026-12-14",
+  "session": "session-a4cc7fa6-a945-47b5-a369-00aceebcada3",
+  "branch": "feat/e2-guards-1",
+  "pr": 807,
+  "commit": "d868af7",
+  "summary": "E2.4.3: guards/control measurement on ten cards; benefit/false alarms and projections remain open",
+  "status": "doing",
+  "guards": { "logic": 0, "navigator": 0, "methodist": 0 },
+  "evidence": ["docs/experiments/e2-guards.md"],
+  "open": ["ten real sessions with usefulness/false-alarm marks", "canonical change record projections for card/plan/map/portal"]
+}

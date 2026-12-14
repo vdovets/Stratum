@@ -21,7 +21,7 @@
 
 ## Один change record
 
-Предлагаемый канон: одна JSON-запись на изменение (id, date, session, branch, pr, commit, summary, guards, evidence, open), из которой карточка, план, карта и портал делают проекции. Сейчас источники раздроблены: docs/sessions/*.md, docs/program/plan.json, docs/recon/*, docs/portal/*, docs/program/log.jsonl. Проекции и единый record ещё **не реализованы**; не выдаём их за готовые.
+Предлагаемый канон: одна JSON-запись на изменение (id, date, session, branch, pr, commit, summary, guards, evidence, open), из которой карточка, план, карта и портал делают проекции. Сейчас источники раздроблены: docs/sessions/*.md, docs/program/plan.json, docs/recon/*, docs/portal/*, docs/program/log.jsonl. Добавлен первый канонический файл `docs/changes/2026-12-14-e2-guards.json` и валидатор `scripts/change-record.mjs`; проекции в карточку/план/карту/портал ещё **не реализованы**; не выдаём их за готовые.
 
 ## Вывод
 
