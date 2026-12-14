@@ -1,11 +1,11 @@
 ---
 topic: P1: факты, память, портал, бэкап и правило дежурства
-branch: fix/backup-log-2
-branches: [fix/journal-check-stale-1, feat/journal-tests-stale-1, fix/backup-log-1, docs/p1-sweep-close-1]
-worktree: .worktrees/backup-log-2
-pr: "#728, #734, #736, #738 влиты; этот PR — догонка (лог бэкапа + правило)"
-prs: [728, 734, 736, 738]
-status: в работе
+branch: docs/session-close-p1-1
+branches: [fix/journal-check-stale-1, feat/journal-tests-stale-1, fix/backup-log-1, docs/p1-sweep-close-1, fix/backup-log-2]
+worktree: .worktrees/session-close-p1-1
+pr: "#728, #734, #736, #738, #755 влиты; этот PR — закрытие"
+prs: [728, 734, 736, 738, 755]
+status: влито
 date: 2026-12-14
 guards: логик 7, навигатор 13, методист 9
 ---
@@ -37,4 +37,4 @@ guards: логик 7, навигатор 13, методист 9
 ## Дифф
 - `infra/backup/stratum-backup.sh`, `AGENTS.md`, `docs/plan-and-goal.md`, `docs/backlog.md`, `docs/backup-checks.md`, `docs/history/p1-sweep-2026-12-14.md`, карточка, `active.md`.
 
-Простыми словами: причина падения бэкапа теперь точно сохраняется, а спорное правило про дежурство закрыто вашим решением.
+Простыми словами: причина падения бэкапа теперь точно сохраняется, спорное правило про дежурство закрыто, а открытым из семи P1 остался только Conduit на телефоне.
