@@ -31,3 +31,19 @@ test('checkStructure: незакрытый блок ```', () => {
   const errors = checkStructure(['# H', '', '```js', 'code'].join('\n')).errors
   assert.match(errors[0].message, /незакрытый блок/)
 })
+
+test('checkStructure: внутри ```-блока `#` не считается H1', () => {
+  const text = ['# Заголовок', '', '```bash', '# комментарий в сниппете', 'echo ok', '```'].join('\n')
+  assert.deepEqual(checkStructure(text).errors, [])
+})
+
+test('checkStructure: повтор строк кода в блоке — не «дубль абзаца»', () => {
+  const long = 'sed -n "1,40p" docs/incidents.md'
+  const text = ['# Заголовок', '', '```bash', long, long, '```'].join('\n')
+  assert.deepEqual(checkStructure(text).errors, [])
+})
+
+test('checkStructure: незакрытый блок указывает строку открытия', () => {
+  const errors = checkStructure(['# Заголовок', '', '```js', 'code'].join('\n')).errors
+  assert.deepEqual(errors, [{ line: 3, message: 'незакрытый блок ```' }])
+})

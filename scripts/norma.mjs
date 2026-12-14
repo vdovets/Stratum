@@ -381,7 +381,15 @@ function main(argv) {
     let findings = readFindings()
     if (findings.length === 0) {
       const fresh = scanCorpus({ resolveIgnored: gitIgnoredList })
-      saveRun(fresh, Date.now(), null)
+      let agentsText = ''
+      let registry = { rules: [] }
+      try {
+        agentsText = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8')
+      } catch { /* нет файла — норма веса 0 */ }
+      try {
+        registry = JSON.parse(readFileSync(join(ROOT, 'docs', 'rules', 'registry.json'), 'utf8'))
+      } catch { /* нет реестра — сцепление 0 */ }
+      saveRun(fresh, Date.now(), computeNorms({ agentsText, registry, scan: fresh }))
       findings = fresh.findings
     }
     const exclude = args.has('--live')

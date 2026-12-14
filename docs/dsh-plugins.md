@@ -392,7 +392,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | Пакет | Версия | Что добавилось | Тесты |
 |---|---|---|---|
 | `@stratum/control` | 0.2.0 | `plugin-ready` в аудите, видимый отказ записи, README по стандарту, `CHANGELOG.md`, `LICENSE` (MIT), `license`/`author`/`files` в `package.json` | 7 |
-| `@stratum/approval-telegram` | 0.2.0 | маршрут «сначала веб», `tracePath`, README, `docs/DETAIL.md`, `CHANGELOG.md`, `LICENSE`, `scripts.test` | 3 |
+| `@stratum/approval-telegram` | 0.2.0 | маршрут «сначала веб», `tracePath`, README, `DETAIL.md` в пакете, `CHANGELOG.md`, `LICENSE`, `scripts.test` | 3 |
 
 Что именно проверено перед версией: оба пакета — наш код из `infra/`, читаются целиком;
 сети, `eval`, `child_process` нет; `@stratum/control` пишет только в `docs/audit/`,

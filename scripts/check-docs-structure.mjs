@@ -4,6 +4,7 @@
 // Зачем: 13.12 в /incidents.html попали потерянный заголовок и дубль вступления,
 // и узнали об этом глазами. Здесь — три дешёвые проверки на то, что ломается тихо:
 // один H1 и он первый, нет двух одинаковых абзацев подряд, блоки ``` закрыты.
+// Внутрь ```-блоков проверки не заходят: сниппет с `#` — не заголовок.
 //
 //   node scripts/check-docs-structure.mjs [файлы…]   # по умолчанию docs/incidents.md
 //   node scripts/check-docs-structure.mjs --quiet    # только ошибки
@@ -23,11 +24,27 @@ const MIN_DUP = 40
 export function checkStructure(text = '') {
   const errors = []
   const lines = String(text).split('\n')
+  const inFence = new Array(lines.length).fill(false)
 
-  // 1. Один H1 и он первый среди непустых строк.
+  // 0. Разметить ```-блоки: внутри сниппета `#` — это комментарий, а не H1.
+  let openFence = 0
+  lines.forEach((line, i) => {
+    const isFence = line.trim().startsWith('```')
+    if (isFence) {
+      if (openFence === 0) openFence = i + 1
+      else openFence = 0
+      inFence[i] = true
+      return
+    }
+    inFence[i] = openFence !== 0
+  })
+  if (openFence) errors.push({ line: openFence, message: 'незакрытый блок ```' })
+
+  // 1. Один H1 и он первый среди непустых строк (вне блоков).
   const h1 = []
   let firstContent = null
   lines.forEach((line, i) => {
+    if (inFence[i]) return
     if (line.startsWith('# ')) h1.push(i + 1)
     if (firstContent === null && line.trim()) firstContent = i + 1
   })
@@ -39,6 +56,7 @@ export function checkStructure(text = '') {
   let prev = ''
   let prevLine = 0
   lines.forEach((line, i) => {
+    if (inFence[i]) return
     const t = line.trim()
     if (!t) return
     if (t === prev && t.length >= MIN_DUP) {
@@ -46,15 +64,6 @@ export function checkStructure(text = '') {
     }
     prev = t
     prevLine = i + 1
-  })
-
-  // 3. Блоки ``` закрыты.
-  let fences = 0
-  lines.forEach((line, i) => {
-    if (line.trim().startsWith('```')) fences += 1
-    if (fences % 2 === 1 && i === lines.length - 1) {
-      errors.push({ line: i + 1, message: 'незакрытый блок ```' })
-    }
   })
 
   return { errors }

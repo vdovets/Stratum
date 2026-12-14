@@ -119,7 +119,7 @@ cd infra/stratum-mcp && node --test        # 50 тестов
 токен — `${credential:STRATUM_MCP_TOKEN}` при `expandTemplates: true` (resolved-значения
 вычищаются из диагностики), `failOnStartupError: true`, `toolCallTimeoutMs: 30000`.
 Заголовки в Plugin Manager — `locale/en.json` / `ru.json`, страница сведений —
-`docs/DETAIL.md`, иконка `icon.svg`.
+`DETAIL.md` в пакете, иконка `icon.svg`.
 
 Проверка: `cd infra/dsh-stratum-mcp && node --test` — 5 тестов (манифест, патч без
 литерального токена, локали, иконка, описание). Установка после деплоя:
