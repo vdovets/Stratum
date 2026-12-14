@@ -62,11 +62,13 @@ export function checkRestart(input) {
   if (input.active > 0) reasons.push(`мост: active ${input.active} — идёт чужой ход`)
   if (input.queued > 0) reasons.push(`мост: queued ${input.queued} — есть очередь`)
   if (input.runningOthers.length > 0) reasons.push(`идут ходы в других сессиях: ${input.runningOthers.join(', ')}`)
-  // Индексация памяти идёт ВНУТРИ контейнера dsh: рестарт убьёт сборку. Индекс при
-  // этом не портится (атомарная запись и partial), но следующий таймер начнёт заново.
+  // С 14.12 сборка индекса идёт в отдельном сервисе memory-index и рестарт dsh её
+  // не рвёт — предупреждение оставлено сведениями (и точным для CONTAINER=dsh:
+  // аварийный путь по-прежнему живёт внутри агентского контейнера).
+  // Индекс при обрыве не портится (атомарная запись и partial), но таймер начнёт заново.
   if (input.memoryIndexBuilding) {
     const age = Number.isFinite(input.memoryPartialAgeSec) ? `, файл обновлялся ${input.memoryPartialAgeSec} с назад` : ''
-    warnings.push(`идёт сборка индекса памяти (.cache/memory-index.json.partial${age}) — рестарт её прервёт`)
+    warnings.push(`идёт сборка индекса памяти (.cache/memory-index.json.partial${age}) — рестарт dsh её не рвёт (сборка в memory-index), но при CONTAINER=dsh прервёт`)
   }
   if (input.runningOwn) {
     if (input.allowOwnSession) warnings.push('рестарт из сессии, в которой идёт работа: текущий ход погибнет')

@@ -12,7 +12,10 @@ services:
     image: stratum/dsh:0.2.2-rc.5-pwm
     container_name: memory-index
     restart: unless-stopped
-    command: ["sleep", "infinity"]
+    # Образ агентский: его entrypoint — `dsh`, поэтому `command: sleep infinity`
+    # превращается в `dsh sleep infinity` и контейнер падает с кодом 1
+    # (`profile "sleep" does not exist`). Спим самим entrypoint'ом — 14.12.
+    entrypoint: ["sleep", "infinity"]
     volumes:
       # Тот же volume, что у dsh: скрипт и .cache/memory-index.json общие.
       - /srv/stratum/volume:/workspace
