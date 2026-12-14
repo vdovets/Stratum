@@ -203,7 +203,8 @@ if [ "$NO_PORTAL" = 0 ]; then
          else \
            echo '   события Спирали: журнала нет — панель будет без событий'; \
          fi"
-  if ssh_run "cd '$HBUILD' && PORTAL_COMMIT='$PSHORT' PORTAL_OUT='$HOUT' python3 docs/portal/build.py && \
+  if ssh_run "cd '$HBUILD' && (NORMA_NO_EVENT=1 node scripts/norma.mjs >/dev/null 2>&1 || echo '   норма: прогон не удался') && \
+      PORTAL_COMMIT='$PSHORT' PORTAL_OUT='$HOUT' python3 docs/portal/build.py && \
       chmod -R a+rX '$HOUT' && \
       sudo rm -rf '$PORTAL_BACKUP' && sudo cp -a /opt/stacks/portal/html '$PORTAL_BACKUP' && \
       ( command -v rsync >/dev/null 2>&1 && sudo rsync -a --delete '$HOUT/' /opt/stacks/portal/html/ || \

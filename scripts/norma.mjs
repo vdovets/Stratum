@@ -13,6 +13,7 @@
 // Контракт: docs/norma/contract.md. Тест: scripts/norma.test.mjs.
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
+import { emit } from './lib/spiral-events.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -278,7 +279,31 @@ function printFindings(findings, limit = 15) {
   if (findings.length > limit) console.log(`… ещё ${findings.length - limit}`)
 }
 
-function saveRun(result, startedAt) {
+export const WEIGHT_BUDGET_LINES = 200
+
+/**
+ * Четыре нормы: каждая — 0..100, где 100 — здорово. Пульс — худшая, не среднее.
+ * Формулы — docs/norma/contract.md §«Четыре нормы».
+ */
+export function computeNorms({ agentsText = '', registry = { rules: [] }, scan = null } = {}) {
+  const lines = agentsText ? agentsText.split('\n').length : 0
+  const weight = lines ? Math.min(100, Math.round((WEIGHT_BUDGET_LINES / lines) * 100)) : 0
+  const refs = (scan && scan.stats && scan.stats.refs) || 0
+  const dangling = (scan && scan.counts && scan.counts.dangling) || 0
+  const integrity = refs ? Math.round((1 - dangling / refs) * 100) : 0
+  const rules = (registry && registry.rules) || []
+  const covered = rules.filter((r) => r && r.check && r.kind !== 'manual').length
+  const coupling = rules.length ? Math.round((covered / rules.length) * 100) : 0
+  const sections = (scan && scan.stats && scan.stats.sections) || 0
+  const stale =
+    ((scan && scan.counts && scan.counts['no-review']) || 0) +
+    ((scan && scan.counts && scan.counts.expired) || 0)
+  const freshness = sections ? Math.round(((sections - stale) / sections) * 100) : 0
+  const pulse = Math.min(weight, integrity, coupling, freshness)
+  return { weight, integrity, coupling, freshness, pulse }
+}
+
+function saveRun(result, startedAt, norms) {
   mkdirSync(RUNTIME_DIR, { recursive: true })
   const ts = new Date().toISOString()
   const lines = result.findings.map((f) => JSON.stringify({ schema_version: SCHEMA_VERSION, ...f, ts }))
@@ -292,6 +317,7 @@ function saveRun(result, startedAt) {
         findings: result.findings.length,
         counts: result.counts,
         stats: result.stats,
+        norms,
         duration_ms: Date.now() - startedAt,
       },
       null,
@@ -367,11 +393,26 @@ function main(argv) {
     console.error('norma: источников нет — прогон слепой, это не «чисто»')
     return 2
   }
-  saveRun(result, startedAt)
+  let agentsText = ''
+  let registry = { rules: [] }
+  try {
+    agentsText = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8')
+  } catch { /* нечего мерить — норма веса будет 0 */ }
+  try {
+    registry = JSON.parse(readFileSync(join(ROOT, 'docs', 'rules', 'registry.json'), 'utf8'))
+  } catch { /* нет реестра — сцепление 0 */ }
+  const norms = computeNorms({ agentsText, registry, scan: result })
+  saveRun(result, startedAt, norms)
   const dur = Date.now() - startedAt
+  try {
+    if (process.env.NORMA_NO_EVENT === '1') throw Object.assign(new Error('выключено NORMA_NO_EVENT'), { quiet: true })
+    emit({ type: 'norma.scan', data: { findings: result.findings.length, p1: result.counts.P1, norms, duration_ms: dur } })
+  } catch (error) {
+    if (!(error && error.quiet)) console.error('norma: событие шины не записано —', error && error.message)
+  }
 
   if (args.has('--json')) {
-    console.log(JSON.stringify({ ts: new Date().toISOString(), ...result, duration_ms: dur }, null, 2))
+    console.log(JSON.stringify({ ts: new Date().toISOString(), ...result, norms, duration_ms: dur }, null, 2))
   } else {
     if (!args.has('--check')) printFindings(result.findings)
     const { counts, stats } = result
@@ -379,6 +420,7 @@ function main(argv) {
       `\nфайлов ${stats.files} · проверяемых ссылок ${stats.refs} · разделов ${stats.sections}` +
         `\nнаходок ${result.findings.length}: P1 ${counts.P1}, P2 ${counts.P2}, P3 ${counts.P3}` +
         ` (dangling ${counts.dangling}, expired ${counts.expired}, no-review ${counts['no-review']})` +
+        `\nнормы: вес ${norms.weight} · целостность ${norms.integrity} · сцепление ${norms.coupling} · свежесть ${norms.freshness} · пульс ${norms.pulse}` +
         `\n${dur} мс · ${FINDINGS_FILE}`,
     )
   }
