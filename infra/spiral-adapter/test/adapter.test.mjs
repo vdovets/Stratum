@@ -71,3 +71,21 @@ test('credentials and headless pass through without reading values', async () =>
   assert.deepEqual(await a.credentials.describe('tags'), { configured: true, source: 'tags', writable: false })
   assert.deepEqual(await a.headless.run('task'), { ok: true, exitCode: 0, output: '' })
 })
+
+test('event disposer removes a handler; resubscribe keeps exactly one', async () => {
+  let handlers = []
+  const host = fakeHost({ events: { subscribe: (_name, handler) => { handlers.push(handler); return () => { handlers = handlers.filter((h) => h !== handler) } } } })
+  const a = createAdapter(host)
+  let count = 0
+  const dispose = a.events.subscribe('session/event', () => { count++ })
+  handlers[0]({})
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  assert.equal(count, 1)
+  dispose()
+  assert.equal(handlers.length, 0)
+  a.events.subscribe('session/event', () => { count++ })
+  assert.equal(handlers.length, 1)
+  handlers[0]({})
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  assert.equal(count, 2)
+})

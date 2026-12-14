@@ -3,7 +3,7 @@
 Содержание проекта: одна строка на документ — о чём он, ключевые слова и разделы.
 Карта производная: истина остаётся в документах, здесь только навигация.
 
-- Строк: **268**. `--write` дописывает только новые документы, правки
+- Строк: **269**. `--write` дописывает только новые документы, правки
   руками он не трогает; `--write --force` пересобирает с нуля (и стирает вычитку).
   Покрытие сверяет `--check`, поиск — `--query "вопрос"`, приёмка — `--accept`.
 - В карту входят правила (`AGENTS.md`, `README.md`), скиллы и документы `docs/`.
@@ -56,6 +56,7 @@
 | `docs/experiments/dsh-spike-probe/README.md` | Одноразовый host-only бандл для E0.5. Нужен, чтобы проверить жизненный цикл DSH-плагина наблюдаемо: installbundle → listplugins → disable → enable → remove. В профиле после пробы… | spike, test | — |
 | `docs/experiments/dsh-spike.md` | E0.5 закрыт: таблица, контракт, изолированные события/approvals/rollback/HMR и зелёная канарейка; E1.1 выбран dsh-tags. | headless, spike, credential, десктоп, fiberphase, remove, disable, eacces | Версии и контур · Таблица осей · Что именно запускалось · Что это значит для E1 · Откат спайка |
 | `docs/experiments/e1-tags-lifecycle.md` | Живой модуль проходит install → disable → rollback → reset в отдельном профиле; состояние S0 восстанавливается. E1.2 закрыт. E1.3 (A–D и журнал) и живой профиль — отдельные шаги и… | tags, patch, profile, cordis, allowwrite, config, home, package | S0 — чистая точка · S1 — install · S2 — disable · Rollback S2 → S1 · Reset S1 → S0 |
+| `docs/experiments/e2-boundary.md` | infra/spiral-adapter/test/boundary.test.mjs + adapter disposer test; всего 23/23. Живой профиль не тронут. | effect, unknown, outcome, started, boundary, adapter, approvalkey, disposer | Что сделано · Честная граница · Вывод |
 | `docs/experiments/e2-bundle-semver.md` | переписывать с нуля. Живой профиль web не менялся. | tags, semver, remove, home, существующего, адаптер, dependencies, exit | Что уже есть · Изолированный install/remove 0.1.1 · Semver и границы · Вывод |
 | `docs/experiments/e2-canary.md` | и docs/experiments/dsh-spike-probe/event-probe.js; новый скрипт только проверяет upstream-версию, установленную workflow. | upstream, canary, spike, probe, loaded, event, workflow, created | Что добавлено · Локальный прогон |
 | `docs/experiments/e2-control-disassembly.md` | (ветка infra/dsh-control, версия 0.7.2). Живой профиль не трогаем. | control, оставить, host, диспетчерской, dispatcher, test, audit, irreversible | Что такое «диспетчерская» · Что должно остаться (host-логика, не диспетчерская) · Что снять · Проверка без потерь · Связь с планом |
