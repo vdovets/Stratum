@@ -153,3 +153,11 @@ plugin_manager remove_bundle @stratum/approval-telegram
   в `docs/audit/`, `@stratum/approval-telegram` — только журнал и запрос в свой `tgbridge`.
 - Host-правка = перезапуск DSH; впредь проверять `dsh --dump-config` на копии профиля
   и тестовый запуск, иначе плагин может молча не смонтироваться.
+
+## Адаптер Spiral
+
+`@stratum/spiral-adapter` — тонкий слой контракта v1 между Spiral и DSH: версия, плагины, события, approvals, credentials, hot reload и headless.
+
+`createAdapter` и `createCtxHost` не читают секреты и не открывают сеть; `runAction` спрашивает существующий approval-путь для C/D и пишет journal-callback для A/B.
+
+Пакет пока проверен на fake host и fake ctx; живое подключение к плагину — отдельный шаг.
