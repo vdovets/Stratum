@@ -195,3 +195,22 @@ test("writePackage: файл пакета и одна строка журнал�
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('buildPackage: exclude убирает прошлое из живого пакета', () => {
+  const pkg = buildPackage(P_FINDINGS, {
+    kind: 'dangling',
+    limit: 10,
+    exclude: ['docs/b.md', 'docs/history/'],
+    now: new Date('2026-12-14T09:20:00Z'),
+  })
+  assert.deepEqual(pkg.findings.map((f) => f.id), ['CL-a2', 'CL-a3'])
+})
+
+test('buildPackage: per-file квота выравнивает пакет по файлам', () => {
+  const many = [
+    ...P_FINDINGS.filter((f) => f.kind === 'dangling'),
+    { id: 'CL-a4', kind: 'dangling', severity: 'P2', object: { file: 'docs/c.md', line: 11 }, ref: 'scripts/q.sh', evidence: 'нет' },
+  ]
+  const pkg = buildPackage(many, { kind: 'dangling', limit: 10, perFile: 1, now: new Date('2026-12-14T09:20:00Z') })
+  assert.deepEqual(pkg.findings.map((f) => f.file), ['AGENTS.md', 'docs/b.md', 'docs/c.md'])
+})

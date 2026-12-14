@@ -87,7 +87,7 @@
 ## Пакеты-примеры (N2)
 
 ```
-node scripts/norma.mjs package --limit 10 [--kind dangling|expired|no-review] [--json]
+node scripts/norma.mjs package --limit 10 [--kind …] [--live] [--per-file 2] [--json]
 ```
 
 Пакет — **черновик**: собирает до `limit` находок одного типа, по каждой даёт одно
@@ -95,6 +95,11 @@ node scripts/norma.mjs package --limit 10 [--kind dangling|expired|no-review] [-
 `var/norma/packages/<id>.json` плюс строку в `var/norma/ledger.jsonl` со статусом
 `draft` и `dry_run: true`. Ни один файл репозитория не меняется; правки и удаление —
 отдельный шаг только после «да» владельца.
+
+`--live` исключает прошлое (`docs/backlog.md`, `docs/history/`, `docs/sessions/`,
+`docs/reports/`): по backlog нужен третий глагол — «решить судьбу долга» (сделать /
+закрыть / перенести), это следующий срез. `--per-file N` не даёт одному файлу
+занять весь пакет (по умолчанию 2). Последний пакет виден в подблоке «Норма».
 
 ## Четыре нормы
 

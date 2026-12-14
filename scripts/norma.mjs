@@ -9,6 +9,8 @@
 //   node scripts/norma.mjs --json     # машиночитаемо
 //   node scripts/norma.mjs --check    # код 1, если есть находка P1
 //   node scripts/norma.mjs package --limit 10   # черновик правок (ничего не меняет)
+//   node scripts/norma.mjs package --live        # только живой корпус: без backlog/истории/сессий
+//   (--per-file N — не больше N находок из одного файла, по умолчанию 2)
 //   node scripts/norma.mjs list       # перечитать последний прогон
 //
 // Контракт: docs/norma/contract.md. Тест: scripts/norma.test.mjs.
@@ -382,7 +384,12 @@ function main(argv) {
       saveRun(fresh, Date.now(), null)
       findings = fresh.findings
     }
-    const pkg = buildPackage(findings, { kind, limit })
+    const exclude = args.has('--live')
+      ? ['docs/backlog.md', 'docs/history/', 'docs/sessions/', 'docs/reports/']
+      : []
+    const perFileAt = argv.indexOf('--per-file')
+    const perFile = perFileAt > -1 ? Number(argv[perFileAt + 1]) || 2 : 2
+    const pkg = buildPackage(findings, { kind, limit, exclude, perFile })
     if (pkg.items === 0) {
       console.error(`norma package: находок «${kind}» нет`)
       return 0

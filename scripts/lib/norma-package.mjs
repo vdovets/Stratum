@@ -25,12 +25,21 @@ export function packageId(now = new Date()) {
 /**
  * Собрать черновик пакета. Чистая функция: ничего не пишет.
  * @param {Array} findings находки последнего прогона
- * @param {{kind?: string, limit?: number, now?: Date}} [options]
+ * @param {{kind?: string, limit?: number, now?: Date, exclude?: string[]}} [options]
+ *   `exclude` — точные пути или префиксы: живой корпус без прошлого.
  */
-export function buildPackage(findings = [], { kind = 'dangling', limit = 10, now = new Date() } = {}) {
+export function buildPackage(findings = [], { kind = 'dangling', limit = 10, now = new Date(), exclude = [], perFile = 2 } = {}) {
+  const skipped = (file) => exclude.some((prefix) => file === prefix || file.startsWith(prefix))
+  const seenPerFile = new Map()
+  const withinQuota = (file) => {
+    const used = seenPerFile.get(file) || 0
+    if (used >= perFile) return false
+    seenPerFile.set(file, used + 1)
+    return true
+  }
   const proposal = PROPOSALS[kind] || ((f) => `рассмотреть ${f.id}: ${f.evidence}`)
   const items = findings
-    .filter((f) => f && f.kind === kind)
+    .filter((f) => f && f.kind === kind && !skipped(f.object.file) && withinQuota(f.object.file))
     .sort(
       (a, b) =>
         (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9) ||
