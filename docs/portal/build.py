@@ -177,8 +177,6 @@ PAGES = [
     ('second-opinion.html', 'второе мнение', 'DSH', 'docs/portal/second-opinion.md', '2026-12-07'),
     ('mcp.html', 'мост Stratum', 'DSH', 'docs/portal/mcp.md', '2026-12-08'),
     ('perplexity.html', 'Perplexity', 'DSH', 'docs/portal/perplexity.md', '2026-12-12'),
-    # Меню «Инструменты»: что агент может позвать, зачем, сколько стоит и с какого шага начать.
-    ('tools.html', 'инструменты', 'Инструменты', 'docs/portal/tools.md', '2026-12-14'),
     ('plane.html', 'планер', 'DSH', 'docs/portal/plane.md', '2026-12-11'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
     ('memory.html', 'память', 'DSH', 'docs/portal/memory.md', '2026-12-14'),
@@ -207,6 +205,8 @@ PAGES = [
     ('crypto.html', 'крипто', 'Проект', 'docs/portal/crypto.md', '2026-12-06'),
     ('journal.html', 'журнал', 'Проект', 'docs/portal/journal.md', '2026-12-06'),
     ('analytics.html', 'аналитика', 'Аналитика', 'docs/portal/analytics.json', '2026-12-12'),
+    # Отдельная группа меню: что агент может позвать, зачем, сколько стоит и с какого шага начать.
+    ('tools.html', 'инструменты', 'Инструменты', 'docs/portal/tools.md', '2026-12-14'),
 ]
 
 CSS = """
