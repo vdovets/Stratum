@@ -1378,7 +1378,8 @@ def live_notes(now=None, limit=20):
         return rows
     for name in names:
         try:
-            row = json.load(open(os.path.join(NOTES_DIR, name), encoding='utf-8'))
+            with open(os.path.join(NOTES_DIR, name), encoding='utf-8') as handle:
+                row = json.load(handle)
             if not row.get('id') or not row.get('to') or not row.get('text'):
                 continue
             exp = str(row.get('expires') or '')
@@ -1395,6 +1396,11 @@ def live_notes(now=None, limit=20):
     return rows[:limit]
 
 
+def _note_text(row):
+    text = str(row.get('text') or '')
+    return text[:120] + ('…' if len(text) > 120 else '')
+
+
 def notes_block():
     rows = live_notes()
     if not rows:
@@ -1405,7 +1411,7 @@ def notes_block():
         f'<td class=d>{html.escape(str(row.get("from") or "—"))}</td>'
         f'<td class=d>{html.escape("всем" if row.get("to") == "all" else str(row.get("to") or "—"))}</td>'
         f'<td class=d>{html.escape(str(row.get("topic") or "—"))}</td>'
-        f'<td>{html.escape(str(row.get("text") or "")[:120])}</td>'
+        f'<td>{html.escape(_note_text(row))}</td>'
         f'<td class=d>{"✓" if row.get("read") else "•"}</td></tr>'
         for row in rows)
     return ('<table><tr><th>когда (UTC)</th><th>от</th><th>кому</th><th>тема</th>'
