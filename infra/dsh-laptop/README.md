@@ -129,3 +129,17 @@ bash -n infra/dsh-laptop/setup.sh              # синтаксис устано
 
 Страница портала сервера, которая это описывает — [docs/portal/plugins.md](../../docs/portal/plugins.md),
 «Полигон на ноутбуке»; книга — [docs/local-dsh-laptop.md](../../docs/local-dsh-laptop.md).
+
+## Автозапуск и живой мост (14.12)
+
+После перезагрузки ноутбук поднимает полигон сам: в автозагрузке Windows лежит
+`dsh-laptop-autostart.vbs` (WSL keep-alive, обратный туннель 8410/8411, `pwm serve-mcp`),
+Ollama стартует своим треем (переменная пользователя `OLLAMA_HOST=0.0.0.0:11434`,
+правило брандмауэра только для 172.16.0.0/12). Внутри WSL службами systemd включены
+`dsh-laptop-web`, `dsh-laptop-portal`, `dsh-laptop-tags-tunnel`
+(`127.0.0.1:8098 → 172.20.0.9:8098`, сеть docker `proxy_net`).
+
+Проверка после входа: `http://127.0.0.1:8790/health` → 200 и 6/6; `node infra/laptop-bridge/probe.mjs` → ok.
+Секреты переносятся с сервера без печати значения: `tags-token` → `/root/dsh/secrets/tags-token`,
+`plane.env` → `/root/dsh/secrets/plane.env` (600). Включение тегов — `allowWrite: true`
+в слое профиля; `plane-mcp` — `disabled: false` (в шаблоне уже включён).

@@ -7,6 +7,7 @@ import {
   parseArgs,
   parsePreflightLog,
   profileFromManifest,
+  polygonRows,
   summarizeAudit,
   dshFromStatus,
   formatReport,
@@ -164,4 +165,12 @@ test('страница: состояние и подсказки попадаю�
 
 test('экранирование: кавычки и амперсанд', () => {
   assert.equal(escapeHtml('a&b"<c>'), 'a&amp;b&quot;&lt;c&gt;')
+})
+
+
+test('polygonRows: считает строки загружаемых плагинов полигона', () => {
+  const ids = ['stratum-control','stratum-tags','stratum-push','stratum-pwa-brand','stratum-reconnect','stratum-mcp','plane-mcp']
+  assert.equal(polygonRows(ids.map((id) => '- id: ' + id).join('\n')), REQUIRED.length)
+  assert.equal(polygonRows('- id: stratum-tags\n'), 1)
+  assert.equal(polygonRows(''), 0)
 })

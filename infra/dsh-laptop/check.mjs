@@ -76,6 +76,12 @@ export function parseArgs(argv = process.argv.slice(2)) {
 }
 
 /** Профиль: какие бандлы записаны и каких из семи нет. Чистая функция. */
+/** Число загружаемых строк полигона в выводе `dsh --profile … --dump-config`. */
+export function polygonRows(dump) {
+  const m = String(dump || '').match(/^- id: (?:stratum-(?:control|tags|push|pwa-brand|reconnect|mcp)|plane-mcp)\s*$/gm)
+  return m ? m.length : 0
+}
+
 export function profileFromManifest(manifest, required = REQUIRED) {
   const bundles = Array.isArray(manifest?.dsh?.profile?.bundles) ? manifest.dsh.profile.bundles : []
   const names = required.map(([, name]) => name)
@@ -191,11 +197,14 @@ export async function collect(opts) {
   const manifestFile = path.join(opts.home, 'profiles', opts.profile, 'package.json')
   const manifest = readJson(manifestFile)
   const profile = manifest ? profileFromManifest(manifest) : { ok: false, missing: REQUIRED.map(([, n]) => n), total: REQUIRED.length, bundles: [] }
+  const dump = spawnSync('dsh', ['--profile', opts.profile, '--dump-config'], { env: { ...process.env, DSH_HOME: opts.home }, encoding: 'utf8', timeout: 15000 })
+  const rows = dump.error || dump.status !== 0 ? null : polygonRows(dump.stdout)
+  const rowsOk = rows === null || rows === REQUIRED.length
   checks.push({
     id: 'profile',
     title: 'Профиль',
-    ok: profile.ok,
-    detail: manifest ? `${profile.total - profile.missing.length}/${profile.total} плагинов${profile.missing.length ? '; нет: ' + profile.missing.join(', ') : ''}` : `нет манифеста ${manifestFile}`,
+    ok: profile.ok && rowsOk,
+    detail: manifest ? `${profile.total - profile.missing.length}/${profile.total} плагинов${profile.missing.length ? '; нет: ' + profile.missing.join(', ') : ''}${rows === null ? '' : `; строк в --dump-config: ${rows}`}` : `нет манифеста ${manifestFile}`,
     hint: 'установка: bash infra/dsh-laptop/setup.sh',
   })
 
