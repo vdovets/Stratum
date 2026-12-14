@@ -46,9 +46,9 @@
 | `guard.finding` | `guards` | сессия после каждого стража: `scripts/spiral-event.mjs guard …` | `/spiral.html`, виток, Навигатор | `guard`, `findings`, `p1` |
 | `claim.overlap` | `claims` | `scripts/session-claim.mjs` (отказ заявки или `--check`), `scripts/gh-pr.mjs` (чужой путь в диффе) | `/spiral.html`, preflight, стражи | `stage`, `paths` |
 | `deploy.ok` | `deploy` | `scripts/deploy-tgbridge.sh` (после зелёного `/health` или обновления портала; без `--no-restart`) | `/spiral.html`, preflight; отдельный журнал выкладок — `/deploy.html` | `target`, `version`, `commit` |
-| `norma.scan` | `norma` | `scripts/norma.mjs` после каждого прогона | `/spiral.html` (подблок «Норма»), виток | `findings`, `p1`, `norms` |
+| `norma.scan` | `norma` | `scripts/norma.mjs` после каждого прогона | `/spiral.html` (подблок «Норма»), виток | `findings`, `p1`, `norms`, `duration_ms` |
 | `norma.finding` | `norma` | объявлен; эмиттер — N3 (сейчас находки живут в `var/norma/findings.jsonl`) | `/spiral.html`, будущая рецизия | `id`, `kind`, `severity`, `object` |
-| `norma.cut` | `norma` | рецизия (N2), только с «да» владельца | `/spiral.html`, журнал рецизий | `batch`, `ids`, `commit` |
+| `norma.cut` | `norma` | рецизия (N3), только с «да» владельца | `/spiral.html`, журнал рецизий | `batch`, `ids`, `commit` |
 
 ### `session.start`
 

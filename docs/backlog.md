@@ -1835,3 +1835,15 @@ Perplexity) в обе стороны. Что готово и чего не хв�
 - [x] **P3. Каталог аудита `@stratum/control` на Windows** — **закрыт 14.12**: в профиле
   `desktop` стоит `dir: C:\Users\vdove\dsh\audit`, плагин 0.7.1 отчитался в
   `2026-12.jsonl` полем `dir` (09:31 MSK). Перезапуск не понадобился — настройка подхвачена.
+
+- [ ] **P2. Оставшиеся мёртвые ссылки (15) — решения, а не механическая правка.**
+  Замер 14.12: 48 находок, живых мёртвых ссылок 15. Механические исправлены
+  (`registry.yml`→`.json`, `check-versions`→`check-branch`, `pr-merge`→`gh-pr`,
+  `DETAIL.md` — имя внутри пакета, а не путь репозитория). Осталось то, чего нет
+  и что можно только написать или снять ссылку: `docs/plane-contour.md`,
+  `docs/bot-contours.md`, `docs/tz-topics-tags.md`, `docs/portal-review.md`,
+  `docs/recon/loop/scenarios.md`, `docs/github/scenarios.md`, `docs/sessions/index.json`
+  (2 места), `docs/portal/tags.md` и `tags.html`, `docs/MIRRORING.md`,
+  `infra/tgbridge/bridge.js` (0005:59), `scripts/fixtures/`, `scripts/simulate.mjs`,
+  `scripts/spiral-report.mjs`. Глагол по каждой группе — «написать или снять» —
+  решает сессия портала: чтобы ничего не потерять (2026-12-14, «Норма»)
