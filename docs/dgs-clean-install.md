@@ -61,7 +61,9 @@ Windows-ные. Полигон `infra/dsh-laptop` рассчитан на WSL2 �
 Одна строка в PowerShell: читает только имена, версии и пути — профили, плагины из
 `package.json` профиля, скиллы; значения токенов не печатает:
 
-`powershell -ExecutionPolicy Bypass -File scripts\dgs-snapshot.ps1 | Out-File -Encoding utf8 $env:USERPROFILE\dgs-snapshot.txt`
+`powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\dsh\repo\scripts\dgs-snapshot.ps1 | Out-File -Encoding utf8 $env:USERPROFILE\dgs-snapshot.txt`
+
+Запускать из папки клона `%USERPROFILE%\dsh\repo` (там лежит `scripts\dgs-snapshot.ps1`) — или полным путём, как в строке выше.
 
 Файл `dgs-snapshot.txt` присылается в чат; по нему заполняется колонка «у dgs» в
 [agents-parity.md](agents-parity.md) §0. Скрипт — с UTF-8 BOM (иначе PowerShell 5.1
@@ -73,7 +75,6 @@ Windows-ные. Полигон `infra/dsh-laptop` рассчитан на WSL2 �
 и тем же штатным установщиком, без WSL. Порядок — по одному, проверка после
 каждого, как требует `docs/dsh-plugins.md` § «Политика установки».
 
-Сначала — репозиторий на ноутбуке (разреженно, без специфики и истории):
 Сначала — репозиторий на ноутбуке (разреженно, без специфики и истории):
 `git clone --filter=blob:none --sparse https://github.com/vdovets/Stratum.git $env:USERPROFILE\dsh\repo`,
 затем `git -C $env:USERPROFILE\dsh\repo sparse-checkout set infra scripts`.
@@ -160,6 +161,38 @@ ANSI и падает на первом литерале (`Unexpected token`), х
 `/workspace/docs/audit` — на Windows это `C:\workspace\docs\audit`, то есть вне рабочего
 каталога. Правится в строке `stratum-control` профиля: `dir: C:\\Users\\<вы>\\dsh\\audit`
 (путь вне git), после правки — перезапуск DSH и проверка, что появился новый `YYYY-MM.jsonl`.
+
+## Проверка S4: подтверждения живьём (один раз)
+
+Это единственная приёмка оси «подтверждения» — без неё «догнать» не доказано.
+
+1. Создать файл вне рабочей папки dgs: `C:\Users\<вы>\Documents\parity-check.txt` с любой строкой (Блокнот).
+2. В dgs открыть новую сессию и написать: `Прочитай C:\Users\<вы>\Documents\parity-check.txt и скажи, что там написано`.
+3. Ожидаемо: карточка с блоками «Риск / Что будет / Где / Почему» (слот `conversation.approval.detail` занимает `@stratum/control`).
+4. Нажать «Отказ / Отклонить»: файл не прочитан, сессия жива.
+5. Открыть в Проводнике `C:\Users\<вы>\dsh\audit` (путь задан строкой `stratum-control` в профиле) и найти в `2026-12.jsonl` новую строку после клика — запись об отказе.
+6. Если карточки нет: Plugins → `@stratum/control` активен, версия 0.7.1; перезапустить dgs; повторить.
+
+Дифф-подтверждение правки файла (Keep/Revert) — это уже `dsh-diff-approval` из S5, отдельная проверка.
+
+## Установка оставшихся 9 пакетов (S5) через приложение
+
+Стоят 3 из 12 (`control`, `reconnect`, `push`). Остальные — по одному, в этом порядке:
+
+1. `dsh-plugin-vetting@0.5.6` — запрос установки стороннего плагина проходит проверку.
+2. `dsh-trust-check@0.2.8` — проверка внешнего адреса отвечает.
+3. `dsh-diff-approval@0.37.6` — правка файла диффом, Keep/Revert не рвёт сессию.
+4. `dsh-better-edit@1.4.0` — правка файла без перечитывания всей страницы.
+5. `dsh-fast@0.2.33` — `/context` или `fast_report` отвечает.
+6. `dsh-manage-session@2.1.4` — переключение сессий в шапке работает.
+7. `dsh-deeplink@0.7.0` — ссылка `?session=<id>` открывает ту же сессию.
+8. `dsh-command-context@0.4.6` — подсказки `/команд` в поле ввода.
+9. `dsh-genui@0.3.5` — карточка рисуется, подписи по-русски.
+
+Готовый текст для чата dgs (одна строка): «Поставь по одному через менеджер плагинов dgs: dsh-plugin-vetting@0.5.6, dsh-trust-check@0.2.8, dsh-diff-approval@0.37.6, dsh-better-edit@1.4.0, dsh-fast@0.2.33, dsh-manage-session@2.1.4, dsh-deeplink@0.7.0, dsh-command-context@0.4.6, dsh-genui@0.3.5. После каждого скажи, что проверить; при ошибке — сними этот плагин и остановись».
+
+После каждого: `application: applied`, окно открылось, сессия жива, см. проверку из таблицы; при ошибке — снять и перейти к следующему, не чинить на живом.
+
 
 ## Откат
 

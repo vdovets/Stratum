@@ -15,7 +15,7 @@
 | `@stratum/reconnect` | 0.1.1 | чип статуса и переподключение веба/PWA после рестарта | `stratum-reconnect` |
 | `@stratum/dsh-stratum-mcp` | 0.1.0 | MCP-мост «Stratum»: только чтение журнала и снимка рынка | `stratum-mcp` |
 | `@stratum/dsh-plane-mcp` | 0.1.0 | MCP-мост Plane CE (наш Планер) | `plane-mcp` |
-| `@stratum/dsh-laptop-mcp` | 0.1.0 | MCP-мост к ноутбуку: сенсор Perplexity через прокси, 4 инструмента | `stratum-laptop-mcp` |
+| `@stratum/dsh-laptop-mcp` | 0.1.0 | MCP-мост к ноутбуку: сенсор Perplexity через прокси, 4 инструмента | `laptop-mcp` |
 | `@stratum/registry` | 0.1.0 | окно «Реестр тем» в шапке сессии: папки, флаги, ссылки в темы, счётчики «действия / неполные»; данные — `GET /registry.json` моста через серверный прокси `/api/stratum-registry/state`, без токена в браузере | `stratum-registry` |
 | `@stratum/spiral-home` | 0.2.0 | дом Спирали в вебе: план, заявки, заметки и события — живым снимком | `stratum-spiral-home` |
 
