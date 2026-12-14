@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T06:48:04.972Z",
+  "generatedAt": "2026-12-14T08:44:31.875Z",
   "base": "origin/main",
-  "branch": "feat/topic-pin-fix",
+  "branch": "feat/journal-tests-stale-1",
   "versions": [
     {
       "project": "tgbridge",
@@ -16,11 +16,6 @@
     "count": 6,
     "range": "T-214…T-219",
     "near": [
-      {
-        "max": 213,
-        "owner": "ветка `backup-damaged-0601`",
-        "ref": "backup-damaged-0601"
-      },
       {
         "max": 213,
         "owner": "ветка `chore/backup-freshness-1`",
@@ -40,6 +35,11 @@
         "max": 213,
         "owner": "ветка `chore/portainer-stack-1`",
         "ref": "chore/portainer-stack-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `chore/portal-version-1`",
+        "ref": "chore/portal-version-1"
       },
       {
         "max": 213,
