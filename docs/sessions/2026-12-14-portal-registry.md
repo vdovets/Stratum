@@ -2,9 +2,9 @@
 topic: Портал — 15 мёртвых ссылок и реестр страниц вместо PAGES
 branch: feat/portal-registry-1
 worktree: .agents/worktrees/portal-registry-1
-pr: —
+pr: 740
 branches: [docs/portal-deadlinks-1]
-status: в работе — PR1 влит (#739), PR2 открывается
+status: ждёт мержа владельца — PR #740 зелёный
 date: 2026-12-14
 guards: логик 6 / навигатор 8 / методист 9
 ---
@@ -19,7 +19,7 @@ guards: логик 6 / навигатор 8 / методист 9
 ## Сделано
 Ссылки: P2-мёртвых 0 (было 15), 14 P3 — история, целостность 100. Реестр: 64 страницы, 12 групп; `PAGES = load_pages()`; `portal-lint`/`portal-map-check` читают реестр.
 ## Проверки
-`links-check` чисто (646), `norma.mjs` 21 находка (P1 0), `registry-check` цел (предупреждение «12 групп при бюджете 7»), node --test: 19/19, `check-branch` 0/0, `portal-sync --check` — «продуктовых правок нет».
+`links-check` чисто (646), `norma.mjs` 21 находка (P1 0), `registry-check` цел (предупреждение «12 групп при бюджете 7»), node --test: 19/19, `check-branch` 0/0, `portal-sync --check` — «продуктовых правок нет»; CI PR #740: 10/10 зелёные (portal: сборка + `test_portal.py`).
 числа: `node scripts/norma.mjs; node --test scripts/registry-check.test.mjs scripts/portal-map-check.test.mjs scripts/portal-lint.test.mjs` · срез 11:54 МСК
 ## Сомнения
 Заявку K7 на `build.py`/`CHANGELOG.md` взял только после «да» владельца; конфликт `VERSION` (1.31.0 соседа) разберу при мерже. `test_portal.py` — только CI: python в контейнере нет.
