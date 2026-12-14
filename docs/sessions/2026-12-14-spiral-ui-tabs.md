@@ -15,11 +15,11 @@ status: в работе
 ## План
 1) вкладки/схема — done; 2) реестр: прогоны/честность — done; 3) портал: страница и portal-sync — done; 4) стражи/PR — в работе.
 ## Сделано
-client.js: вкладки и LiveMap; версия 0.2.1. `ingress`: 22 реальных теста (glob `.test.js`), ложный ✅ убран; `code-review-loop.mjs`: 0 тестов не зелёный, `--check` валидирует статусы/серии/сводку, `--review`/`--polygon` требуют `--status`, тесты 7/7 в CI; `memory-search` тест обновлён под `entrypoint`; `build.py` различает страницы в логе.
+client.js: вкладки и LiveMap; версия 0.2.1. `ingress`: 22 реальных теста (glob `.test.js`), ложный ✅ убран; `code-review-loop.mjs`: 0 тестов не зелёный, `--check` валидирует статусы/серии/сводку, `--review`/`--polygon` требуют `--status`, тесты 7/7 в CI; `memory-search` тест обновлён под `entrypoint`; `build.py` различает страницы в логе; реестр дополнен `dsh-session-folders` (13/13) и `plane-hook` (18/18).
 ## Проверки
-`node --test scripts/code-review-loop.test.mjs` — 7/7; `node --test infra/memory-search/service.test.mjs` — 2/2; `code-review-loop --all` дважды: 21 ✅, 0 ◐, 0 ❌; числа: `node scripts/code-review-loop.mjs --all` · срез 23:32 МСК; `pr-ready` — чисто; `portal-sync --check --base origin/main` — чисто.
+`node --test scripts/code-review-loop.test.mjs` — 7/7; `node --test infra/memory-search/service.test.mjs` — 2/2; `code-review-loop --all` дважды: 24 ✅, 0 ◐, 0 ❌; числа: `node scripts/code-review-loop.mjs --all` · срез 23:55 МСК; `pr-ready` — чисто; `portal-sync --check --base origin/main` — чисто.
 ## Открыто
-ревьюер: 2 findings (`spiral-adapter`, `spiral-notes`), 19 pending; полигон: 21 pending (T490 не запускался); находки стражей — 6 строк в `docs/backlog.md`, 4 исправлены, 2 в очереди; PR #814, ветка `feat/spiral-ui-tabs-1`; живой профиль и прод не трогались.
+ревьюер: 3 findings (`spiral-adapter`, `spiral-beacons`, `spiral-notes`), 21 pending; полигон: 24 pending (T490 не запускался); находки стражей — 6 строк в `docs/backlog.md`, 4 исправлены, 2 в очереди; PR #814, ветка `feat/spiral-ui-tabs-1`; живой профиль и прод не трогались.
 ## Сомнения
 Токенов пока нет в снимке — не показываем выдуманные цифры.
 ## Приёмка
