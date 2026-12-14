@@ -293,7 +293,22 @@ function guardPreflight(dirty) {
     console.error('закоммитьте или уберите правки, затем повторите (S-2026-12-0092)')
     return false
   }
-  const verdict = preflightVerdict(runPreflight())
+  // Гейт принадлежит этому рабочему пространству: в чужом клоне (фикстуры тестов,
+  // сторонний репозиторий) скриптов pr-ready нет — честно пропускаем, а не краснеем.
+  if (!existsSync(join(process.cwd(), 'scripts', 'pr-ready.mjs'))) {
+    console.log('предполётные шаги: репозиторий без pr-ready — пропущено')
+    return true
+  }
+  // Свой слой — правки этой ветки: он и блокирует PR (решение 14.12).
+  const verdict = preflightVerdict(runPreflight({ scope: 'own', files: changedFiles() || [] }))
+  // Витрина: состояние репозитория целиком. Чужая красная карточка или отставший
+  // снимок — не повод стоять этому PR, но и молчать нельзя: печатаем и пишем событие.
+  const repoPass = runPreflight({ scope: 'repo', soft: true })
+  const repoRed = (repoPass.steps || []).filter((step) => !step.ok)
+  if (repoRed.length) {
+    console.log('витрина (не блокирует PR): ' + repoRed.map((step) => step.name).join(', ') + ' — см. CI job versions')
+    recordEvent({ type: 'preflight.repo-red', session: process.env.DSH_SESSION_ID || branch, data: { steps: repoRed.map((step) => step.name), branch } })
+  }
   if (verdict.ok) return true
   const bypass = flagValue('--allow-no-preflight')
   const body = opt('--body', '')
