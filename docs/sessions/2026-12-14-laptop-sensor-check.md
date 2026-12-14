@@ -4,7 +4,7 @@ branch: feat/laptop-sensor-check-1
 worktree: .agents/worktrees/feat/laptop-sensor-check-1
 # session: b6ceb3e2-16a2-4d2d-b4dc-4f2d4517081d
 date: 2026-12-14
-guards: pending
+guards: логик 5, навигатор 3, методист 3
 ---
 # Сессия 2026-12-14 — сенсор через прокси
 ## Цель и контракт
@@ -15,12 +15,12 @@ guards: pending
 
 - прокси `laptop-proxy:8412` — 4 инструмента, 1 369 символов ≈ 342 токена; туннель `172.20.0.1:8410` — 34 инструмента, 27 412 ≈ 6 853; экономия 6 511 токенов на запрос.
 - `sensor_usage` через прокси — Pro Search 200, Deep Research 20, Files 25, Browser 0; Pro ($20/mo).
-- агент не видит: контейнер стартовал 10:16 MSK, адрес прокси влит в 11:21 (#723).
+- в сессии нет `sensor_*`/`pplx_*`: контейнер стартовал 10:16 MSK, адрес прокси влит в 11:21 (#723).
 - `docs/laptop-sensor-lazy.md`: `127.0.0.1:8412` → `laptop-proxy:8412` (loopback не слушается).
 ## Проверки
 
 - `probe.mjs` на оба адреса — 4 и 34 имени; `--call sensor_usage` — квота пришла.
-- `links-check.mjs` — чисто; `portal-sync --check` — продуктовых правок нет.
+- `check-secrets.sh`, `check-session-card.mjs`, `links-check.mjs`, `portal-sync --check` — зелено.
 ## Открыто
 
 - Рестарт `dsh` — за владельцем; `docs/backlog.md` (дубли про перезагрузку) не тронут: файл занят соседней сессией.
@@ -28,7 +28,7 @@ guards: pending
 ## Сомнения
 
 - Почему клиент не переподключился сам, когда туннель поднялся — не проверял.
-- приёмка: 4 вопроса, замер до/после.
+- приёмка: 4 вопроса, замер до/после — `inbox/acceptance/2026-12-14-laptop-sensor-check.md`.
 ## Публикация
 
 нет
