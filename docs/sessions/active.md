@@ -28,6 +28,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `feat/laptop-bridge-clean` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
+| Реестр тем: витрина в вебе и PWA | `feat/registry-pwa-1` | `.worktrees/registry-pwa-1` | — | в работе | 2026-12-14 |
 | Реестр тем: ссылки, МСК и флаги | `feat/registry-showcase-2` | `.worktrees/registry-showcase-2` | — | в работе | 2026-12-14 |
 | Реестр тем: страница на портале | `feat/registry-portal-1` | `.worktrees/registry-portal-1` | — | в работе | 2026-12-14 |
 | журнал — ночной выпуск 2026-12-14 | `journal/2026-12-14-00` | `.worktrees/journal-2026-12-14-00` | — | в работе | 2026-12-14 |

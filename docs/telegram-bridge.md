@@ -1087,6 +1087,22 @@ POST http://tgbridge:8098/notify
 - Приёмник живёт в той же сети `proxy_net`, что и плагины; токена нет,
   как у `/question` — граница доверия — контур.
 
+**GET /registry.json (1.32.0).** Снимок реестра тем для витрин вне Telegram:
+строки, флаги, счётчики и время снимка.
+
+```json
+{"ok":true,"day":"2026-12-14","updatedAt":"2026-12-14T01:10:15.000Z",
+ "ageSeconds":300,"stale":false,"counts":{"total":124,"withTopic":105,
+ "actionable":6,"incomplete":112},"rows":[{"area":"workspace","theme":"…",
+ "thread":3,"chatId":-1003959616343,"status":"живая","flags":[]}]}
+```
+
+- тот же файл `inbox/registry/registry.json`, что у `/registry` в боте: двух правд нет;
+- `stale` — снимок старше 15 минут (таймер молчит трижды), `cache-control: no-store`;
+- нет снимка — 503 с `ok:false` и причиной; пустую таблицу не рисуем;
+- окно «Реестр» в вебе/PWA — клиентский плагин `@stratum/registry`, браузер ходит
+  на `/api/stratum-registry/state` (серверный прокси), токена в странице нет.
+
 **Витрина реестра в боте (1.31.0).** `/registry` показывает снимок таймера
 (`inbox/registry/registry.json`), а не живые DSH и Plane; подробности, кнопки
 и откат — §«Каталог тем» выше.
