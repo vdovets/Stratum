@@ -75,8 +75,8 @@ type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 
 - headless CLI существует, но end-to-end не подтверждён (`MISSING_CREDENTIAL`,
   `EACCES` профиля);
 - desktop `0.3.0-rc.1` — `unverified`;
-- события/approvals/hot reload — по документации и исходникам, без живого
-  сценария (см. [спайк](experiments/dsh-spike.md)).
+- события подтверждены в изолированном headless (`session/created`, `session/event`); approvals и hot reload — по документации, без живого сценария (см. [спайк](experiments/dsh-spike.md)).
+- снимок/rollback профиля пока не проверен; откат не выдаётся за подтверждённый.
 
 ## Деградация
 

@@ -13,6 +13,8 @@
   },
   "files": [
     "index.js",
+    "event-probe.js",
+    "event-overlay.yml",
     "cordis.patch.yml",
     "README.md"
   ],

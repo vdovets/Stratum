@@ -25,7 +25,7 @@
 | Плагины: install | `install_bundle` из локального каталога → `application: applied`, запись `include:stratum-dsh-spike`, `enabled: true`, `fiberPhase: active` | ✅ | `plugin_manager` install + list |
 | Плагины: disable / enable | `set_plugin enabled:false` → `enabled: false`, `fiberPhase: null`; обратно → `active` | ✅ | `plugin_manager` set + list |
 | Плагины: remove / выгрузка | `remove_bundle` → `application: applied`; запись исчезла, `total` 242 → 241 | ✅ | `plugin_manager` remove + list |
-| События | Три домена: durable `session/event`, live `agent/*`, capability-события (`fs/*`, `tools/*`, `telemetry/*`); водопады требуют `next()` | 🟡 по докам/исходникам; живой событийный тест не делали | DSH `docs/architecture.md` §Events |
+| События | Три домена DSH; в изолированном `DSH_HOME` получены `session/created` и `session/event`: `permission/preset`, `sandbox/mode`, `approval/policy`, `agent/inbox/spliced`, `turn/start`, `step/start` | ✅ в изолированном headless; живой `web` не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js` |
 | Approvals | `approval/asked` и `approval/decided` — аудит-события; исходы `allowed-once`, `rejected`, `cancelled`, `unavailable`; headless — строгая позиция | 🟡 по докам/исходникам; живой запрос в спайке не поднимали | DSH `docs/subsystems/approval.md` |
 | Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает | ✅ в части «не течёт»; полный credential-flow — 🟡 | `dsh headless` в temp-home; DSH `docs/subsystems/credentials.md` |
 | Hot reload | В base включён `dsh-hmr`; headless его отключает; живой reload файла не наблюдали | 🟡 | DSH `docs/architecture.md`; `plugin_manager list` |
@@ -62,18 +62,36 @@ DSH_HOME=/tmp/dsh-spike-home dsh headless "Reply with exactly: ok"
 недоступна). Второй доказывает, что headless-профиль собирается, но без
 credential сервиса модель не вызывает. Секретов в выводе нет; значение не
 печаталось.
+## Живое событие (изолированный DSH_HOME)
+
+```sh
+DSH_HOME=/tmp/dsh-spike-home dsh headless --patch docs/experiments/dsh-spike-probe/event-overlay.yml "Reply with exactly: ok"
+# SPIKE_LOADED
+# SPIKE_EVENT session/created session-…
+# SPIKE_EVENT session/event permission/preset 0
+# SPIKE_EVENT session/event sandbox/mode 1
+# SPIKE_EVENT session/event approval/policy 2
+# SPIKE_EVENT session/event agent/inbox/spliced 3
+# SPIKE_EVENT session/event turn/start 4
+# SPIKE_EVENT session/event step/start 6
+# затем MISSING_CREDENTIAL
+```
+
+Плагин получил живое событие до попытки модельного вызова; живой профиль
+`web` не менялся. `session/event` приходит как `(session, event)`, а не одним
+аргументом. Ворота E0.5.2 ещё открыты: снимок/rollback профиля не проверены.
 
 ## Что это значит для E1
 
 **E0.5 не закрыт; E1 не начинаем.** Плагинный цикл install → enable → disable → remove на сервере подтверждён; этого достаточно для будущего server-first пилота, но ворота этапа ещё открыты. Пока нельзя:
 
 - desktop-ветка не проверена — E1 не должен обещать десктоп;
-- события, approvals и hot reload пока **не** подтверждены живым сценарием;
+- события подтверждены в изолированном headless; approvals и hot reload — пока нет;
 - headless не готов к автоматическому прогону без credential-политики;
 - профиль `headless` требует отдельного разбора `EACCES`, иначе CI/автозапуск
   останется «по докам».
 
-Ворота E1: адаптер v1, живое событие и отказ в доступе (E0.5.2/E0.5.3), затем пилот ставится/снимается на сервере; откат должен возвращать профиль в исходное состояние, и это должно быть проверено снимком. Десктоп и headless — отдельные ворота.
+Ворота E1: адаптер v1, снимок/rollback (E0.5.2) и отказ в доступе (E0.5.3), затем пилот ставится/снимается на сервере; откат должен возвращать профиль в исходное состояние, и это должно быть проверено снимком. Десктоп и headless — отдельные ворота.
 
 ## Откат спайка
 

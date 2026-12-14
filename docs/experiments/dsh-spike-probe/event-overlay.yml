@@ -1,0 +1,5 @@
+# E0.5 only: load the event probe into an isolated DSH_HOME with --patch.
+# Replace the absolute path with the checkout you are running from.
+- insert:
+    - id: stratum-dsh-spike-event
+      name: /workspace/.worktrees/dsh-spike-1/docs/experiments/dsh-spike-probe/event-probe.js
