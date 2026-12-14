@@ -3,6 +3,10 @@ topic: Мост «ноутбук → сервер»: Perplexity Pro как се�
 branch: docs/bridge-one-line
 branches: feat/laptop-bridge-clean (#692, влита), feat/laptop-proxy-1 (#711, влита), docs/core-wait-stable (#718, открыт)
 prs: #692 влит, #711 влит, #718 открыт; текущий — строка запуска моста
+
+branch: docs/core-wait-stable
+branches: feat/laptop-bridge-clean (#692, влита); feat/laptop-proxy-1 (#711, на ревью)
+prs: #692 влит; #711 сенсор-прокси; текущий — решение по ядру
 worktree: .worktrees/laptop-bridge-1
 date: 2026-12-14
 guards: логик 12, навигатор 7, методист 9
