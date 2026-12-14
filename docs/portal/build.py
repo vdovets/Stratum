@@ -69,10 +69,8 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.30.0'
-
-VERSION = '1.30.0'
-
+# Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
+# тега portal-v*: деплой не выпускает ту же версию дважды.
 VERSION = '1.30.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
