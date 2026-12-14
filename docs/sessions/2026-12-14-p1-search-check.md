@@ -19,6 +19,7 @@ guards: логик 7, навигатор 13, методист 9
 ## Сделано
 - #728 влит: `skip()` помечает `stale` + `skipNote`; браузер поставлен, прогон `--playwright` — `pass 74, fail 0, notRun 4`; J-52/J-53 зелёные (`journal/test-status.json`, срез 11:40 МСК); четыре P1 закрыты в бэклоге, один переведён в P2, два открыты (Conduit — телефон, спор правил — выбор владельца).
 - `docs/portal/journal_tests.py`: у непроверенной строки — «в этом прогоне не проверялось: <причина>», в строке прогона — «не проверялось сейчас: N»; `docs/portal/build.py` 1.30.1 → 1.30.2, `CHANGELOG.md`, `claims.json`.
+- `scripts/portal-sync.mjs`: область «проверки журнала» (правка `scripts/journal-check.mjs` требует обновить `docs/journal-tests.md` или сборщик страницы); тесты 16/16.
 - Уборка: дерево `.worktrees/journal-check-stale-1` и ветка удалены после мержа.
 
 ## Проверки
@@ -34,6 +35,6 @@ guards: логик 7, навигатор 13, методист 9
 нет
 
 ## Дифф
-- `docs/portal/journal_tests.py`, `docs/portal/build.py`, `docs/portal/CHANGELOG.md`, `docs/portal/claims.json`, карточка, `active.md`.
+- `docs/portal/journal_tests.py`, `docs/portal/build.py`, `docs/portal/CHANGELOG.md`, `docs/portal/claims.json`, `scripts/portal-sync.mjs`, карточка, `active.md`.
 
-Простыми словами: на странице проверок журнала теперь видно, что старая поломка давно не перепроверялась.
+Простыми словами: на странице проверок журнала теперь видно, что старая поломка давно не перепроверялась, а будущие правки скрипта проверок не пройдут мимо страницы.
