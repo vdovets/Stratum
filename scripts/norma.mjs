@@ -405,9 +405,10 @@ function main(argv) {
   saveRun(result, startedAt, norms)
   const dur = Date.now() - startedAt
   try {
+    if (process.env.NORMA_NO_EVENT === '1') throw Object.assign(new Error('выключено NORMA_NO_EVENT'), { quiet: true })
     emit({ type: 'norma.scan', data: { findings: result.findings.length, p1: result.counts.P1, norms, duration_ms: dur } })
   } catch (error) {
-    console.error('norma: событие шины не записано —', error && error.message)
+    if (!(error && error.quiet)) console.error('norma: событие шины не записано —', error && error.message)
   }
 
   if (args.has('--json')) {
