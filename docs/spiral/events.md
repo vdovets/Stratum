@@ -47,8 +47,8 @@
 | `claim.overlap` | `claims` | `scripts/session-claim.mjs` (отказ заявки или `--check`), `scripts/gh-pr.mjs` (чужой путь в диффе) | `/spiral.html`, preflight, стражи | `stage`, `paths` |
 | `deploy.ok` | `deploy` | `scripts/deploy-tgbridge.sh` (после зелёного `/health` или обновления портала; без `--no-restart`) | `/spiral.html`, preflight; отдельный журнал выкладок — `/deploy.html` | `target`, `version`, `commit` |
 | `norma.scan` | `norma` | `scripts/norma.mjs` после каждого прогона | `/spiral.html` (подблок «Норма»), виток | `findings`, `p1`, `norms`, `duration_ms` |
-| `norma.finding` | `norma` | объявлен; эмиттер — N3 (сейчас находки живут в `var/norma/findings.jsonl`) | `/spiral.html`, будущая рецизия | `id`, `kind`, `severity`, `object` |
-| `norma.cut` | `norma` | рецизия (N3), только с «да» владельца | `/spiral.html`, журнал рецизий | `batch`, `ids`, `commit` |
+| `norma.finding` | `norma` | `scripts/norma.mjs cut --apply` (N3): по каждой срезанной находке | `/spiral.html`, журнал рецизий | `id`, `kind`, `severity`, `object`, `norm` |
+| `norma.cut` | `norma` | `scripts/norma.mjs cut --apply` — рецизия (N3), только с «да» владельца | `/spiral.html`, журнал рецизий | `batch`, `ids`, `restored_from`, `commit` |
 | `note.sent` | `sessions` | `scripts/session-note.mjs write` | `/spiral.html` (таблица событий) | `id`, `to` (тема/ttl — необязательно) |
 | `note.read` | `sessions` | `scripts/session-note.mjs read --ack` / `ack` | `/spiral.html` (таблица событий) | `id`, `by` |
 

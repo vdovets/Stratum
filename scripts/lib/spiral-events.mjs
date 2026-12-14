@@ -36,7 +36,7 @@ export const EVENT_TYPES = {
   'deploy.ok': { module: 'deploy', required: ['target', 'version', 'commit'] },
   'norma.scan': { module: 'norma', required: ['findings', 'p1', 'norms'] },
   'norma.finding': { module: 'norma', required: ['id', 'kind', 'severity', 'object'] },
-  'norma.cut': { module: 'norma', required: ['batch', 'ids', 'commit'] },
+  'norma.cut': { module: 'norma', required: ['batch', 'ids', 'restored_from', 'commit'] },
   'note.sent': { module: 'sessions', required: ['id', 'to'] },
   'note.read': { module: 'sessions', required: ['id', 'by'] },
 }

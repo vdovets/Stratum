@@ -17,9 +17,9 @@ const PROPOSALS = {
 
 const SEVERITY_ORDER = { P1: 0, P2: 1, P3: 2 }
 
-/** Идентификатор пакета: дата-время UTC без двоеточий — сортируется строкой. */
+/** Идентификатор пакета: дата-время UTC до миллисекунд — сортируется строкой и не сливается в минуту. */
 export function packageId(now = new Date()) {
-  return 'CL-pkg-' + now.toISOString().replace(/[-:T]/g, '').slice(0, 12)
+  return 'CL-pkg-' + now.toISOString().replace(/[-:T.Z]/g, '').slice(0, 17)
 }
 
 /**

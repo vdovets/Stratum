@@ -15,7 +15,7 @@
 
 ## Источники
 
-- установленный пакет DSH `0.2.2-rc.5`: `docs/architecture.md` §Events, `docs/subsystems/approval.md`, `docs/subsystems/credentials.md`;
+- установленный пакет DSH `0.2.2-rc.5`: `architecture.md` §Events, `subsystems/approval.md`, `subsystems/credentials.md`;
 - официальный репозиторий `github.com/deepseek-ai/deepseek-harness` (ветка `master`), `AGENTS.md` и `README.md` прочитаны 14.12; `package.json` указывает этот репозиторий (`apps/cli`);
 - установленный официальный skill `dsh-doc` (база: `/usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc`) — правила плагинов/бандлов. Сторонние ссылки фактом не считались.
 
@@ -28,9 +28,9 @@
 | Плагины: remove / выгрузка | `remove_bundle` → `application: applied`; запись исчезла, `total` 242 → 241 | ✅ | `plugin_manager` remove + list |
 | Плагины: снимок/rollback | в изолированном `DSH_HOME`: `dsh plugin add` → headless печатает `SPIKE_LOADED`; `dsh plugin remove` → пакета нет; `package.json`/`cordis` возвращены к хешам до пробы | ✅ изолированно; живой профиль не трогали | команды ниже |
 | События | Три домена DSH; в изолированном `DSH_HOME` получены `session/created` и `session/event`: `permission/preset`, `sandbox/mode`, `approval/policy`, `agent/inbox/spliced`, `turn/start`, `step/start` | ✅ в изолированном headless; живой `web` не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js` |
-| Approvals | `ask` без ответчика → `unavailable`; `never` → `rejected`; закрытый словарь `allowed-once/rejected/cancelled/unavailable` | ✅ в изолированном headless; живой UI-запрос не проверяли | `approval-probe.js` + DSH `docs/subsystems/approval.md` |
-| Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает; в headless сервис `credentials` не активируется (inject ждёт) | 🟡 docs + MISSING_CREDENTIAL; полный `describe`/resolve в web не проверяли | `dsh headless` в temp-home; DSH `docs/subsystems/credentials.md` |
-| Hot reload | В `base` включён config-only `dsh-hmr`; headless его отключает; в изолированном `web` правка `cordis.patch.yml` дала `SPIKE_LOADED` (0 → 1) | ✅ config-only в изолированном web; code-HMR и headless — не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js`; DSH `docs/architecture.md` |
+| Approvals | `ask` без ответчика → `unavailable`; `never` → `rejected`; закрытый словарь `allowed-once/rejected/cancelled/unavailable` | ✅ в изолированном headless; живой UI-запрос не проверяли | `approval-probe.js` + DSH `subsystems/approval.md` |
+| Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает; в headless сервис `credentials` не активируется (inject ждёт) | 🟡 docs + MISSING_CREDENTIAL; полный `describe`/resolve в web не проверяли | `dsh headless` в temp-home; DSH `subsystems/credentials.md` |
+| Hot reload | В `base` включён config-only `dsh-hmr`; headless его отключает; в изолированном `web` правка `cordis.patch.yml` дала `SPIKE_LOADED` (0 → 1) | ✅ config-only в изолированном web; code-HMR и headless — не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js`; DSH `architecture.md` |
 | Headless | `dsh --help` показывает `dsh headless "run the tests"`; temp-home стартует, но без ключа `MISSING_CREDENTIAL`; штатный профиль дал `EACCES` на `/root/.dsh/profiles/headless/cordis.yml` | 🟡 CLI есть; end-to-end прогон не подтверждён | команды в этом файле |
 | Десктоп | нет доступа из контейнера | ❌ не проверено | — |
 

@@ -19,6 +19,7 @@ import {
   exitCodeFor,
 } from './norma.mjs'
 import { buildPackage, packageId, writePackage } from './lib/norma-package.mjs'
+import { buildCutPlan, cutBatchId, cutDanglingLine, cutReviewLine, findCutRow, restoreFromChanges, restorePlan, writeCutLedger } from './lib/norma-cut.mjs'
 
 test('normalizeRef: якорь, ./ и хвостовая пунктуация не часть пути', () => {
   assert.equal(normalizeRef('docs/x.md#L10'), 'docs/x.md')
@@ -171,13 +172,13 @@ test("buildPackage: только свой тип, порядок P1→P3, лим
   assert.equal(pkg.items, 2)
   assert.equal(pkg.status, "draft")
   assert.equal(pkg.dry_run, true)
-  assert.equal(pkg.id, "CL-pkg-202612140920")
+  assert.equal(pkg.id, "CL-pkg-20261214092000000")
   assert.deepEqual(pkg.findings.map((f) => f.id), ["CL-a2", "CL-a1"])
   assert.ok(pkg.findings[0].proposal.includes("docs/y.md"))
 })
 
-test("packageId: формат CL-pkg-ГГГГММДДЧЧММ", () => {
-  assert.equal(packageId(new Date("2026-12-14T09:20:00Z")), "CL-pkg-202612140920")
+test("packageId: формат CL-pkg-ГГГГММДДЧЧММССммм", () => {
+  assert.equal(packageId(new Date("2026-12-14T09:20:00.123Z")), "CL-pkg-20261214092000123")
 })
 
 test("writePackage: файл пакета и одна строка журнала, ничего вне каталога", () => {
@@ -185,7 +186,7 @@ test("writePackage: файл пакета и одна строка журнал�
   try {
     const pkg = buildPackage(P_FINDINGS, { limit: 1, now: new Date("2026-12-14T09:20:00Z") })
     const out = writePackage(dir, pkg)
-    assert.ok(out.file.endsWith("packages/CL-pkg-202612140920.json"))
+    assert.ok(out.file.endsWith("packages/CL-pkg-20261214092000000.json"))
     const saved = JSON.parse(readFileSync(out.file, "utf8"))
     assert.equal(saved.items, 1)
     const ledger = readFileSync(out.ledger, "utf8").trim().split("\n")
@@ -213,4 +214,111 @@ test('buildPackage: per-file квота выравнивает пакет по �
   ]
   const pkg = buildPackage(many, { kind: 'dangling', limit: 10, perFile: 1, now: new Date('2026-12-14T09:20:00Z') })
   assert.deepEqual(pkg.findings.map((f) => f.file), ['AGENTS.md', 'docs/b.md', 'docs/c.md'])
+})
+
+// ——— N3: рецизия (norma-cut) ———
+
+test('cutDanglingLine: markdown-ссылка оставляет текст, путь в кодах теряет верхний каталог', () => {
+  assert.equal(cutDanglingLine('см. [контракт](docs/norma/contract.md) тут', 'docs/norma/contract.md'), 'см. контракт тут')
+  assert.equal(cutDanglingLine('пакет: `docs/architecture.md` §Events', 'docs/architecture.md'), 'пакет: `architecture.md` §Events')
+  assert.equal(cutDanglingLine('путь `scripts/foo.mjs` тут', 'scripts/foo.mjs'), 'путь `foo.mjs` тут')
+  assert.equal(cutDanglingLine('нет здесь пути', 'docs/x.md'), 'нет здесь пути')
+  assert.equal(cutDanglingLine('`docs/` каталог', 'docs/'), '`docs/` каталог')
+})
+
+test('cutReviewLine: дата пересмотра в заголовке раздела', () => {
+  const day = new Date('2026-12-14T00:00:00Z')
+  assert.equal(cutReviewLine('## Границы и подтверждения', day), '## Границы и подтверждения (2026-12-14)')
+  assert.equal(cutReviewLine('## План (2026-12-07)', day), '## План (2026-12-14)')
+  assert.equal(cutReviewLine('не заголовок', day), 'не заголовок')
+})
+
+test('buildCutPlan: находки → правки строк, несколько в одной строке', () => {
+  const files = { 'docs/a.md': 'строка\n- пакет: `docs/architecture.md` §Events, `docs/subsystems/approval.md`;\n' }
+  const findings = [
+    { id: 'CL-1', kind: 'dangling', severity: 'P2', object: { file: 'docs/a.md', line: 2 }, ref: 'docs/architecture.md' },
+    { id: 'CL-2', kind: 'dangling', severity: 'P2', object: { file: 'docs/a.md', line: 2 }, ref: 'docs/subsystems/approval.md' },
+  ]
+  const plan = buildCutPlan(findings, { root: '/x', readFile: (p) => files[p.replace('/x/', '')] })
+  assert.equal(plan.items.length, 2)
+  assert.equal(plan.files[0].text.split('\n')[1], '- пакет: `architecture.md` §Events, `subsystems/approval.md`;')
+})
+
+test('buildCutPlan: пропуски честные — строка не изменилась', () => {
+  const plan = buildCutPlan(
+    [
+      { id: 'CL-1', kind: 'dangling', severity: 'P2', object: { file: 'docs/none.md', line: 1 }, ref: 'docs/x.md' },
+      { id: 'CL-2', kind: 'dangling', severity: 'P2', object: { file: 'docs/a.md', line: 99 }, ref: 'docs/x.md' },
+      { id: 'CL-3', kind: 'dangling', severity: 'P2', object: { file: 'docs/a.md', line: 1 }, ref: 'docs/x.md' },
+    ],
+    { root: '/x', readFile: () => 'без пути\n' },
+  )
+  assert.equal(plan.items.length, 0)
+  assert.equal(plan.skipped.length, 3)
+})
+
+test('cutBatchId: формат CL-cut-ГГГГММДДЧЧММССммм', () => {
+  assert.equal(cutBatchId(new Date('2026-12-14T11:22:33.456Z')), 'CL-cut-20261214112233456')
+})
+
+test('writeCutLedger: строка журнала среза в ledger.jsonl', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'norma-cut-'))
+  try {
+    const ledger = writeCutLedger(dir, { batch: 'CL-cut-1', ids: ['CL-1'], files: ['docs/a.md'], restored_from: 'abc' })
+    const row = JSON.parse(readFileSync(ledger, 'utf8').trim())
+    assert.equal(row.schema_version, 1)
+    assert.equal(row.batch, 'CL-cut-1')
+    assert.deepEqual(row.ids, ['CL-1'])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('buildCutPlan: висячая ссылка режется во всех строках файла', () => {
+  const files = { 'docs/a.md': '- `docs/x.md` тут\n' + 'ещё `docs/x.md` там\n' }
+  const plan = buildCutPlan(
+    [{ id: 'CL-1', kind: 'dangling', severity: 'P2', object: { file: 'docs/a.md', line: 1 }, ref: 'docs/x.md' }],
+    { root: '/x', readFile: (p) => files[p.replace('/x/', '')] },
+  )
+  assert.equal(plan.items.length, 1)
+  assert.equal(plan.items[0].changes.length, 2)
+  assert.equal(plan.files[0].text, '- `x.md` тут\nещё `x.md` там\n')
+})
+
+test('cutDanglingLine: ./ и хвост :line в markdown-ссылке', () => {
+  assert.equal(cutDanglingLine('см. [контракт](docs/x.md:10) тут', 'docs/x.md'), 'см. контракт тут')
+  assert.equal(cutDanglingLine('путь `./docs/x.md` тут', './docs/x.md'), 'путь `x.md` тут')
+  assert.equal(cutDanglingLine('путь `docs/x.md` тут', 'docs/x.md'), 'путь `x.md` тут')
+})
+
+test('findCutRow и restorePlan: только cut по batch, черновик и битые строки мимо', () => {
+  const ledger = [
+    JSON.stringify({ kind: 'dangling', package: 'CL-pkg-1' }),
+    'битая строка',
+    JSON.stringify({ kind: 'cut', batch: 'CL-cut-1', restored_from: 'abc', files: ['docs/a.md'], items: [] }),
+  ].join('\n')
+  const row = findCutRow(ledger, 'CL-cut-1')
+  assert.equal(row.batch, 'CL-cut-1')
+  assert.deepEqual(restorePlan(row), { restoredFrom: 'abc', files: ['docs/a.md'] })
+  assert.equal(findCutRow(ledger, 'CL-cut-2'), null)
+  assert.equal(restorePlan({ kind: 'cut', batch: 'x' }), null)
+})
+
+test('restoreFromChanges: строки after → before и честный счёт', () => {
+  const text = 'строка\n- путь `architecture.md` тут\n'
+  const res = restoreFromChanges(text, [{ line: 2, before: '- путь `docs/architecture.md` тут', after: '- путь `architecture.md` тут' }])
+  assert.equal(res.restored, 1)
+  assert.equal(res.text, 'строка\n- путь `docs/architecture.md` тут\n')
+  assert.equal(restoreFromChanges(text, [{ before: 'нет', after: 'тоже нет' }]).restored, 0)
+})
+
+test('buildCutPlan: файлы без правок в план не попадают', () => {
+  const files = { 'docs/a.md': 'без ссылки\n', 'docs/b.md': 'тут `docs/x.md`\n' }
+  const findings = [
+    { id: 'CL-1', kind: 'dangling', severity: 'P2', object: { file: 'docs/a.md', line: 1 }, ref: 'docs/x.md' },
+    { id: 'CL-2', kind: 'dangling', severity: 'P2', object: { file: 'docs/b.md', line: 1 }, ref: 'docs/x.md' },
+  ]
+  const plan = buildCutPlan(findings, { root: '/x', readFile: (p) => files[p.replace('/x/', '')] })
+  assert.equal(plan.items.length, 1)
+  assert.deepEqual(plan.files.map((f) => f.file), ['docs/b.md'])
 })
