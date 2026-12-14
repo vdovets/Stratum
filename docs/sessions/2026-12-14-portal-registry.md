@@ -4,7 +4,7 @@ branch: portal-deadlinks-1
 branches: [portal-registry-1]
 worktree: .agents/worktrees/portal-deadlinks-1
 pr: —
-status: в работе — оба PR готовы к открытию
+status: в работе — стражи идут, PR впереди
 date: 2026-12-14
 guards: —
 ---
@@ -14,7 +14,7 @@ guards: —
 Контракт: `docs/norma/contract.md` 0.3.0 — N2 закончен, рецизия N3 не начата; готово, когда `norma.mjs` не находит P2-мёртвых и `registry-check`, `test_portal`, `portal-sync --check` зелёные.
 Не трогаем: `AGENTS.md` §12, `scripts/norma.mjs`, подблок «Норма», ветки соседних сессий, рецизию без явного «да» владельца.
 ## План
-1) 15 ссылок — PR `portal-deadlinks-1`; 2) реестр `docs/portal/registry.json` единственным источником, версия 1.32.0 — PR `portal-registry-1`; 3) `registry-check` + тест и CI, меню/карта/подвал из реестра;
+1) 15 ссылок — PR `portal-deadlinks-1`; 2) реестр страниц единственным источником (ветка `portal-registry-1`), версия 1.32.0; 3) `registry-check` + тест и CI, меню/карта/подвал из реестра;
 4) дубли: решения в бэклоге (три слияния делаем, одно закрыто, хаб тестов — с деревом); 5) README, CHANGELOG, бэклог.
 ## Сделано
 Ссылки: P2-мёртвых 0 (было 15), 14 P3 — история, целостность 100. Реестр: 64 страницы, 12 групп; `PAGES = load_pages()`; `portal-lint`/`portal-map-check` читают реестр.
