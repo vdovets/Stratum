@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T11:19:46.125Z",
+  "updated": "2026-12-14T11:26:28.608Z",
   "owner": "владелец",
   "current": "E1",
-  "next": "E1.2",
+  "next": "E1.3",
   "pulse": {
-    "now": "E0.5 закрыт; E1.1 выбран dsh-tags; E1.2 — цикл на изолированном профиле",
-    "next": "E1.2 · install → disable → rollback → reset на изолированном web",
+    "now": "E1.2 закрыт: dsh-tags прошёл install → disable → rollback → reset в изолированном web",
+    "next": "E1.3 · права A–D и журнал; живой профиль — отдельное «да»",
     "last_full_run": "2026-12-14",
-    "note": "DSH 0.2.2-rc.5; canary run 49273607765 success; E0.5 закрыт 14.12"
+    "note": "DSH 0.2.2-rc.5; S0 восстановлен по хешам; @stratum/tags 13/13 тестов"
   },
   "stages": [
     {
@@ -282,11 +282,13 @@
         {
           "id": "E1.2",
           "title": "Цикл install/disable/rollback/reset",
-          "status": "todo",
+          "status": "done",
           "gate": "Все четыре шага проходят; после сбоя состояние восстанавливается.",
           "summary": "Снимок состояния и откат.",
           "why": "Откат версии не равен откату внешних эффектов.",
-          "evidence": [],
+          "evidence": [
+            "docs/experiments/e1-tags-lifecycle.md"
+          ],
           "check": "тест цикла на стенде",
           "flow": [
             "install",
@@ -295,7 +297,7 @@
             "reset"
           ],
           "owner": "agent",
-          "updated": "2026-12-14"
+          "updated": "2026-12-14T11:26:22.536Z"
         },
         {
           "id": "E1.3",
@@ -316,7 +318,7 @@
           "updated": "2026-12-14"
         }
       ],
-      "updated": "2026-12-14T11:18:44.090Z"
+      "updated": "2026-12-14T11:26:22.620Z"
     },
     {
       "id": "E2",
@@ -745,11 +747,11 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "E1.2: install/disable/rollback/reset @stratum/tags в изолированном web; живой профиль не трогать."
+      "text": "E1.3: объявить A–D и журнал для пилота; C/D — отдельное «да»."
     },
     {
       "who": "owner",
-      "text": "Дать «да» на каждый C-шаг живого профиля; E1.3 A–D — отдельно."
+      "text": "Дать «да» на C-шаг живого профиля (install/disable/rollback/reset)."
     },
     {
       "who": "neighbor",
