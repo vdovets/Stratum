@@ -38,6 +38,8 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
 import { preflightVerdict, guardPreflight as preflightDecision } from './lib/preflight-gate.mjs'
+import { appendBypass, readLog, summaryLine } from './lib/bypass-log.mjs'
+import { decideLimit, withSessionMarker, LIMIT as PR_LIMIT } from './lib/pr-limit.mjs'
 import { run as runPreflight } from './pr-ready.mjs'
 import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
 import { checkPortal } from './portal-sync.mjs'
@@ -80,10 +82,11 @@ const USAGE = [
   '  --allow-late-acceptance="причина"  принять приёмку, написанную после кода; причина — в теле PR',
   '  --multi-branch="причина"     то же самое, когда карточка называет несколько веток (S-2026-12-0057)',
   '  --help, -h            эта подсказка',
+  '  --allow-many-pr="причина"     обойти лимит двух открытых PR сессии (S-2026-12-0096)',
   '  --allow-no-preflight="причина"  обойти красный свой слой предполётных шагов (причина — строкой preflight-bypass: в теле PR)',
   '  --allow-no-portal="причина"  обойти правило «продукт меняется — страница тоже»',
 ].join('\n')
-const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--multi-branch', '--allow-no-portal', '--allow-late-acceptance', '--allow-no-preflight'])
+const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--multi-branch', '--allow-no-portal', '--allow-late-acceptance', '--allow-no-preflight', '--allow-many-pr'])
 const BOOL_FLAGS = new Set([
   '--auto', '--no-auto', '--draft', '--update', '--wait', '--recreate', '--help', '-h',
 ])
@@ -226,6 +229,54 @@ async function findClosedPr() {
 }
 
 /** Если на ветке уже был закрытый PR — не пересоздаём молча (правило комментариев). */
+const BYPASS_FILE = 'var/state/bypass.json'
+
+/** Записать обход в журнал. Журнал — наблюдаемость: ошибка записи не валит PR. */
+function noteBypass(type, reason, extra = {}) {
+  if (!reason) return
+  try {
+    appendBypass(BYPASS_FILE, { type, reason, branch, session: process.env.DSH_SESSION_ID || '', ...extra })
+  } catch { /* журнал не должен мешать PR */ }
+}
+
+/** Счёт обходов за неделю — одной строкой, чтобы «сколько раз мимо» знала команда. */
+function printBypassLine() {
+  try {
+    console.log(summaryLine(readLog(BYPASS_FILE).items, { days: 7 }))
+  } catch { /* нет журнала — нечего печатать */ }
+}
+
+/**
+ * Лимит двух открытых PR на сессию (правило 14.12). Считается по метке
+ * `session: <id>` в теле PR: у соседей свои метки, их это не касается.
+ * Без токена или без метки проверка не применяется — и говорит об этом.
+ */
+async function guardPrLimit() {
+  const session = (process.env.DSH_SESSION_ID || '').trim()
+  if (!session) {
+    console.log('лимит PR: метки сессии нет (DSH_SESSION_ID не задан) — не применяется')
+    return true
+  }
+  if (!token || !ownerRepo) return true
+  let open = []
+  try {
+    open = await api('/repos/' + owner + '/' + repo + '/pulls?state=open&per_page=100')
+  } catch {
+    console.log('лимит PR: список открытых PR не получен — проверка пропущена')
+    return true
+  }
+  const verdict = decideLimit({ openPrs: open, sessionId: session, bypass: flagValue('--allow-many-pr') })
+  if (verdict.ok) {
+    if (verdict.bypassed) noteBypass('limit', verdict.bypassed)
+    console.log('лимит PR: ' + verdict.reason)
+    return true
+  }
+  console.error('ошибка: ' + verdict.reason)
+  console.error('правило владельца 14.12: соседние сессии не ограничены, ограничена одна сессия')
+  console.error('обход — --allow-many-pr="причина" (причина попадёт в журнал обходов)')
+  return false
+}
+
 async function guardClosedPr() {
   if (!token || !ownerRepo) return true
   let closed = null
@@ -259,6 +310,7 @@ function guardPortal() {
   }
   const result = checkPortal({ files, body: opt('--body', ''), bypass: flagValue('--allow-no-portal') })
   if (result.ok) {
+    if (result.bypassed) noteBypass('portal', result.bypassed)
     console.log('портал: ' + result.reason)
     return true
   }
@@ -305,6 +357,7 @@ function guardPreflight(dirty) {
   }
   if (verdict.ok && verdict.kind === 'clean') return true
   if (verdict.ok) {
+    noteBypass('preflight', verdict.bypassed)
     console.log('внимание: предполётные шаги обойдены (' + verdict.failed.join(', ') + ') — ' + verdict.bypassed)
     return true
   }
@@ -333,6 +386,7 @@ async function guardSessionGuards() {
       console.error('порядок: git fetch && git rebase origin/main → стражи → PR (protocol §7 п.2)')
       return false
     }
+    noteBypass('branch', bypassBehind)
     console.log('внимание: отставание от main обойдено (' + behind + ') — ' + bypassBehind)
   }
   const cards = readHeadCards()
@@ -375,6 +429,7 @@ async function guardSessionGuards() {
       console.error('ошибка: обход приёмки без следа — причина «' + lateReason + '» не найдена в теле PR')
       return false
     }
+    noteBypass('acceptance', lateReason)
     console.log('внимание: приёмка после кода принята по причине: ' + lateReason)
   }
   acceptance.errors = late.errors
@@ -412,6 +467,7 @@ async function syncBypassMarkers(pr) {
   if (!pr || !token) return
   const pairs = []
   const guardsReason = flagValue('--allow-no-guards') || flagValue('--multi-branch')
+  if (guardsReason) noteBypass('guards', guardsReason)
   if (guardsReason) pairs.push(['guards-bypass', guardsReason])
   if (flagValue('--allow-no-portal')) pairs.push(['portal-bypass', flagValue('--allow-no-portal')])
   if (!pairs.length) return
@@ -620,6 +676,7 @@ async function createFlow() {
   const treeDirty = git('status', '--porcelain', '--untracked-files=no').trim()
   if (!(await guardClosedPr())) process.exit(1)
   if (!(await guardSessionGuards())) process.exit(1)
+  if (!(await guardPrLimit())) process.exit(1)
   // Индекс сессий уже пересобран выше — теперь пять шагов `pr-ready` (S-2026-12-0092).
   if (!guardPreflight(treeDirty)) process.exit(1)
   // Заявки соседей — сигнал, а не запрет: сессия видит, что трогает чужое,
@@ -644,6 +701,8 @@ async function createFlow() {
     'Refs #\n\nСоздано `scripts/gh-pr.mjs`. Проверки — в CI; откат — revert squash-коммита.')
   const bypassReason = flagValue('--allow-no-guards') || flagValue('--multi-branch')
   if (bypassReason) body = withBypassMarker(body, bypassReason)
+  // Метка сессии: по ней считается лимит двух открытых PR (S-2026-12-0096).
+  body = withSessionMarker(body, process.env.DSH_SESSION_ID || '')
   if (flagValue('--allow-no-portal') && !/^\s*portal-bypass:/mi.test(body)) {
     body = body.replace(/\s+$/, '') + '\n\nportal-bypass: ' + flagValue('--allow-no-portal') + '\n'
   }

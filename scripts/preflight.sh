@@ -243,6 +243,11 @@ else
   say "   метрики круга нет — пропускаю"
 fi
 
+# 3e-ter. Обходы гейтов за неделю: счёт, а не «сколько помним» (S-2026-12-0096).
+if command -v node >/dev/null 2>&1 && [ -f "$ROOT/scripts/bypass-report.mjs" ]; then
+  node "$ROOT/scripts/bypass-report.mjs" 2>/dev/null | sed 's/^/   /'
+fi
+
 say "== итог"
 if [ "$fail" = 1 ]; then
   say "   есть нарушения — исправьте их до работы/PR"
