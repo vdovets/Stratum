@@ -17,7 +17,8 @@ test('стек dsh содержит спящий сервис memory-index', () 
   const block = compose.split(/^  memory-index:/m)[1]
   assert.ok(block, 'сервис memory-index объявлен')
   const service = block.split(/^  dsh:/m)[0]
-  assert.match(service, /command: \["sleep", "infinity"\]/)
+  assert.match(service, /entrypoint: \["sleep", "infinity"\]/)
+  assert.doesNotMatch(service, /^\s*command:/m, 'command сломал бы entrypoint dsh')
   assert.match(service, /-\s+\/srv\/stratum\/volume:\/workspace/)
   assert.match(service, /-\s+proxy_net/, 'та же сеть, что у dsh: Ollama доступен по 172.20.0.1')
   assert.doesNotMatch(service, /ports:/, 'портов не публикует — это не сервис, а рабочая лошадка')
