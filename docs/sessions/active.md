@@ -85,6 +85,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
+| Норма — сканер корпуса, этап N0 | `feat/norma-1` | `.agents/worktrees/norma-1` | — | N0 готов, ждёт стражей | 2026-12-14 |
 | Спираль: программа 1.28.0 — карта и пять страниц | `feat/spiral-program-1` | `.worktrees/spiral-program-1` | — | выложено 1.28.0 | 2026-12-14 |
 | Linux и настройка серверов — 2-я часть PDF про хост | `feat/secrets-read-guard-1` | `.worktrees/secrets-read-guard-1` | #456 | сделано, ждёт мержа владельца | 2026-12-12 |
 | Open MobileUI — оценка клиента и выбор альтернативы | `docs/open-mobileui-fix-1` | `не зафиксировано` | — | ждёт мержа | 2026-12-12 |

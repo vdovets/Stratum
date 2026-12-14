@@ -24,6 +24,7 @@ export const STEPS = [
   { name: 'снимок релизов', script: 'scripts/releases.mjs', args: ['--check'] },
   { name: 'карточки сессий', script: 'scripts/check-session-card.mjs', args: ['--all'] },
   { name: 'живые ссылки', script: 'scripts/links-check.mjs', args: [] },
+  { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'] },
 ]
 
 /**
