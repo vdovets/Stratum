@@ -4,7 +4,7 @@ branch: feat/e1-pilot-tags-1
 worktree: .worktrees/e1-pilot-tags-1
 date: 2026-12-14
 guards: логик 7, навигатор 8, методист 5
-status: в работе
+status: влито
 ---
 ## Цель
 Выбрать и описать пилотный модуль для E1: dsh-tags; без установки в живой профиль.
@@ -20,13 +20,13 @@ E0.5.4 ждёт первый ночной canary; его не выдаём за 
 ## Проверки
 `node --test infra/dsh-tags/test/*.test.mjs` — 13/13; `knowledge-map`; `links-check`; `pr-ready`.
 ## Открыто
-E1.2 install/disable/rollback/reset — после E0.5.4; живой профиль не трогать; E1.1 остаётся todo до закрытия E0.5.
+закрыто: PR #753 влит 6d5022d; E1.1 остаётся todo в плане до E0.5.4; E1.2 не начат.
 ## Сомнения
 Пилот с токеном/мостом; запись только при токене; проверить read-only.
 ## Приёмка
 приёмка: 5 вопросов, до кода — inbox/acceptance/2026-12-14-e1-pilot-tags.md; после: 5/5 (docs-only)
 ## Публикация
-нет
+6d5022d
 долгов заведено: 0 / в очередь: 0
 ## Дифф
 `docs/e1-pilot.md`, `docs/recon/registry.md`, `docs/recon/matrix.md`, карточка/active.
