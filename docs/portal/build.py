@@ -2,7 +2,7 @@
 """Командный пункт владельца: внутренние страницы портала core.offlinenet.io.
 
 Собирает bot.html (команды из кода бота), resources.html (домены, стеки и внешние
-кабинеты из docs/inventory.md), infra.html (схема) и кладёт рядом с ручной панелью index.html.
+кабинеты из docs/inventory.md и схема) и кладёт рядом с ручной панелью index.html.
 Правила разделения сайтов — docs/portal-map.md.
 """
 import os, re, html, json, time, shutil, subprocess, urllib.request, urllib.error, hashlib
@@ -71,7 +71,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.34.0'
+VERSION = '1.35.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -747,17 +747,17 @@ def page_resources(tables):
 <tr><td><a href="documents.html">Документы</a></td><td class=d>все файлы docs/ с описанием</td></tr>
 <tr><td><a href="recon.html">Сверка</a></td><td class=d>реестр, матрица, пробелы</td></tr>
 </table></section>"""
-    return shell('Ресурсы', 'кабинеты, домены, стеки, почта и сертификаты', body, 'resources.html')
+    body = body.replace('</section>', '') + '<section>' + _infra_body(tables) + '</section>'
+    return shell('Сервер: ресурсы', 'кабинеты, домены, стеки, почта, сертификаты и схема', body, 'resources.html')
 
 
-def page_infra(tables):
+def _infra_body(tables):
     svg = open(os.path.join(ROOT, 'infra.svg'), encoding='utf-8').read()
     server = ''.join(
         f'<tr><td>{html.escape(i[0])}</td>'
         f'<td class=d>{html.escape(" · ".join(i[1:]).replace("`", ""))}</td></tr>'
         for i in tables.get('server', []) if len(i) > 1)
-    body = f"""<p class=lead>Как всё связано: один вход снаружи, внутри — стеки под
-Portainer, агент с веб-интерфейсом и Telegram-ботом, свои поиск и распознавание речи.</p>
+    return f"""<h2>Схема</h2>
 <div class=figure>{svg}</div>
 <h2>Железо и ОС</h2>
 <table>{server}</table>
@@ -769,8 +769,6 @@ Portainer, агент с веб-интерфейсом и Telegram-ботом, �
 <tr><td>Свои данные</td><td class=d>поиск и распознавание речи работают локально, без внешних API</td></tr>
 <tr><td>Всё видно</td><td class=d>маршруты — в NPM, стеки — в Portainer, мониторы — в Kuma, логи — в Dozzle</td></tr>
 </table>"""
-    return shell('Инфраструктура', 'железо, схема: интернет, сервисы, агент, данные', body, 'infra.html')
-
 
 def meta(source, checked=None):
     if checked is None:
@@ -1479,13 +1477,14 @@ def page_claims():
 # Значение — (новый адрес, заголовок, подзаголовок).
 RETIRED = {
     'deploy.html': ('releases.html', 'Выкладки', 'страница переехала в «Релизы и выкладки»'),
+    'infra.html': ('resources.html', 'Инфраструктура', 'страница переехала к ресурсам'),
 }
 
 
 def page_retired(target, title, subtitle):
     """Переход со старого адреса: meta refresh плюс ссылка, без меню-дубля."""
-    body = (f'<p class=lead>Страница переехала: {html.escape(title)} теперь на одной '
-            f'странице с релизами.</p><p><a href="{target}">Открыть страницу</a></p>'
+    body = (f'<p class=lead>Страница переехала: {html.escape(title)} теперь на другой '
+            f'странице.</p><p><a href="{target}">Открыть страницу</a></p>'
             f'<meta http-equiv="refresh" content="0; url={target}">')
     return shell(title, subtitle, body, target)
 
@@ -1844,7 +1843,6 @@ def main():
     tables = inventory_tables()
     open(os.path.join(OUT, 'resources.html'), 'w', encoding='utf-8').write(
         page_resources(tables))
-    open(os.path.join(OUT, 'infra.html'), 'w', encoding='utf-8').write(page_infra(tables))
     open(os.path.join(OUT, 'monitoring.html'), 'w', encoding='utf-8').write(page_monitoring(tables))
     open(os.path.join(OUT, 'backup.html'), 'w', encoding='utf-8').write(page_backup(tables))
     open(os.path.join(OUT, 'dns.html'), 'w', encoding='utf-8').write(page_dns())

@@ -147,7 +147,7 @@
     },
     {
       "slug": "resources.html",
-      "title": "ресурсы",
+      "title": "сервер: ресурсы",
       "group": "Инфраструктура",
       "source": "docs/inventory.md",
       "checked": "2026-12-06"
@@ -179,13 +179,6 @@
       "group": "Инфраструктура",
       "source": "docs/mail-routes.md",
       "checked": "2026-12-11"
-    },
-    {
-      "slug": "infra.html",
-      "title": "инфраструктура",
-      "group": "Инфраструктура",
-      "source": "docs/portal/infra.svg",
-      "checked": "2026-12-06"
     },
     {
       "slug": "recovery.html",
