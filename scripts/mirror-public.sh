@@ -104,25 +104,39 @@ if [ -n "$VER" ]; then
 fi
 
 # GitHub Release для тега: тег — веха, Release — её описание. Проверяем по тегу,
-# повторный вызов не ошибка; токен идёт в заголовке, не в URL.
-if [ -n "$VER" ]; then
-  API="https://api.github.com/repos/vdovets/spiral_stratum"
+# повторный вызов не ошибка; токен идёт в заголовке, не в URL. После релиза текущей
+# версии добираем все теги зеркала — так исторические разрывы (v1.24.0) закрываются
+# сами, без ручной работы.
+API="https://api.github.com/repos/vdovets/spiral_stratum"
+ensure_release() {
+  tag="$1"
   code="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
-    -H 'Accept: application/vnd.github+json' "$API/releases/tags/v$VER" || echo 000)"
+    -H 'Accept: application/vnd.github+json' "$API/releases/tags/$tag" || echo 000)"
   if [ "$code" = 200 ]; then
-    echo "релиз v$VER уже есть"
-  else
-    RELEASE_JSON="$(VER="$VER" node -e 'process.stdout.write(JSON.stringify({tag_name: "v" + process.env.VER, name: "v" + process.env.VER, body: "Публичное зеркало Spiral Stratum.\n\nИстория версий: https://spiral.stratum.is/history.html\nРелизы: https://github.com/vdovets/spiral_stratum/releases", draft: false, prerelease: false}))')"
-    code="$(curl -sS -o "$TMP/release.json" -w '%{http_code}' -X POST \
-      -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.github+json' \
-      --data "$RELEASE_JSON" "$API/releases" || echo 000)"
-    if [ "$code" = 201 ]; then
-      echo "релиз v$VER создан"
-    elif [ "$code" = 422 ] && grep -q 'already_exists' "$TMP/release.json"; then
-      echo "релиз v$VER уже есть"
-    else
-      sed "s|${TOKEN}|***|g" "$TMP/release.json" >&2 || true
-      echo "mirror-public: релиз v$VER не создан (HTTP $code)" >&2
-    fi
+    echo "релиз $tag уже есть"
+    return
   fi
+  RELEASE_JSON="$(TAG="$tag" node -e 'process.stdout.write(JSON.stringify({tag_name: process.env.TAG, name: process.env.TAG, body: "Публичное зеркало Spiral Stratum.\n\nИстория версий: https://spiral.stratum.is/history.html\nРелизы: https://github.com/vdovets/spiral_stratum/releases", draft: false, prerelease: false}))')"
+  code="$(curl -sS -o "$TMP/release.json" -w '%{http_code}' -X POST \
+    -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.github+json' \
+    --data "$RELEASE_JSON" "$API/releases" || echo 000)"
+  if [ "$code" = 201 ]; then
+    echo "релиз $tag создан"
+  elif [ "$code" = 422 ] && grep -q 'already_exists' "$TMP/release.json"; then
+    echo "релиз $tag уже есть"
+  else
+    sed "s|${TOKEN}|***|g" "$TMP/release.json" >&2 || true
+    echo "mirror-public: релиз $tag не создан (HTTP $code)" >&2
+  fi
+}
+
+if [ -n "$VER" ]; then
+  ensure_release "v$VER"
 fi
+# Все теги зеркала, включая те, что появились до автоматизации: только vX.Y.Z.
+while read -r tag; do
+  [ -n "$tag" ] || continue
+  [ "$tag" = "v$VER" ] && continue
+  ensure_release "$tag"
+done < <(git -C "$TMP/repo" ls-remote --tags origin \
+  | sed -n 's#.*refs/tags/\(v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$#\1#p' | sort -u)
