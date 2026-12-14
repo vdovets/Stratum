@@ -65,6 +65,33 @@ test('client state setters are declared and auto state exists', () => {
   }
 })
 
+test('component renders with minimal fake hooks', async () => {
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (m) => { loaded = m } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now())
+    const effects = []
+    const React = {
+      createElement: (type, props, ...children) => ({ type, props, children }),
+      useEffect: (fn) => { effects.push(fn) },
+      useRef: (init) => ({ current: init }),
+      useState: (init) => [init, () => {}],
+    }
+    const plugin = loaded.factory(() => React)
+    const calls = []
+    plugin.apply({ slots: { inject: (_n, cb) => cb(), register: (meta, component) => calls.push({ meta, component }) } })
+    const tree = calls[0].component({
+      sessionId: 's1',
+      useSession: (sel) => sel({ running: false }),
+      useProjection: () => undefined,
+    })
+    assert.ok(tree)
+    assert.equal(tree.type, 'span')
+    assert.ok(effects.length >= 3)
+  } finally { globalThis.window = previous }
+})
+
 test('client module is syntactically valid', () => {
   const r = spawnSync(process.execPath, ['--check', join(ROOT, 'client.js')], { encoding: 'utf8' })
   assert.equal(r.status, 0, r.stderr)

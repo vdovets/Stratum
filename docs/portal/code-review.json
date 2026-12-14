@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T21:48:15.601Z",
+  "updated": "2026-12-14T21:50:58.520Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -407,13 +407,13 @@
       "path": "infra/spiral-bookmarks",
       "test": "node --test infra/spiral-bookmarks/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T21:48:15.527Z",
-      "testsSummary": "pass 6, fail 0",
-      "testsStreak": 12,
+      "testsAt": "2026-12-14T21:50:58.449Z",
+      "testsSummary": "pass 7, fail 0",
+      "testsStreak": 14,
       "review": "pending",
-      "reviewNote": "стражи 15.12: исправлен P1 auto/setAuto, якорь flow-key (reasoning исключён); нужно повторное ревью",
+      "reviewNote": "стражи 15.12: P1 auto/setAuto исправлен, flow-key якорь, render smoke; нужно повторное ревью",
       "reviewStreak": 0,
-      "evidence": "inbox/second-opinion-code-spiral-bookmarks.md",
+      "evidence": "inbox/second-opinion-code-spiral-bookmarks-auto.md",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
