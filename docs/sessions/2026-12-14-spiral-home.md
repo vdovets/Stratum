@@ -3,7 +3,7 @@ topic: Spiral Home — дом проекта как панель DSH
 branch: feat/spiral-home-1
 worktree: .worktrees/spiral-home-1
 date: 2026-12-14
-guards: не запускались
+guards: логик 4, навигатор 8, методист 7
 status: в работе
 ---
 ## Цель
