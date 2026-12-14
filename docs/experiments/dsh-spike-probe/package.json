@@ -1,0 +1,28 @@
+{
+  "name": "@stratum/dsh-spike",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Disposable DSH lifecycle probe for E0.5; not a product plugin",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "event-probe.js",
+    "event-overlay.yml",
+    "approval-probe.js",
+    "approval-overlay.yml",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
