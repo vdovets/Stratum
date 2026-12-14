@@ -1,6 +1,6 @@
 // Тесты «Нормы»: границы детекторов. Запуск: node --test scripts/norma.test.mjs
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -18,6 +18,7 @@ import {
   computeNorms,
   exitCodeFor,
 } from './norma.mjs'
+import { buildPackage, packageId, writePackage } from './lib/norma-package.mjs'
 
 test('normalizeRef: якорь, ./ и хвостовая пунктуация не часть пути', () => {
   assert.equal(normalizeRef('docs/x.md#L10'), 'docs/x.md')
@@ -156,3 +157,41 @@ test("computeNorms: каждая норма 0..100, пульс — худшая"
   const n=computeNorms({agentsText:Array.from({length:400},()=>"x").join("\n"),registry:{rules:[{check:"a",kind:"script"},{check:"",kind:"manual"}]},scan});
   assert.deepEqual(n,{weight:50,integrity:95,coupling:50,freshness:70,pulse:50});
 });
+
+const P_FINDINGS = [
+  { id: "CL-a1", kind: "dangling", severity: "P2", object: { file: "docs/b.md", line: 5 }, ref: "scripts/x.sh", evidence: "нет пути" },
+  { id: "CL-a2", kind: "dangling", severity: "P1", object: { file: "AGENTS.md", line: 2 }, ref: "docs/y.md", evidence: "нет пути" },
+  { id: "CL-a3", kind: "dangling", severity: "P3", object: { file: "docs/c.md", line: 9 }, ref: "scripts/z.sh", evidence: "нет пути" },
+  { id: "CL-b1", kind: "no-review", severity: "P3", object: { file: "AGENTS.md", line: 30 }, ref: "Раздел", evidence: "нет даты" },
+]
+
+test("buildPackage: только свой тип, порядок P1→P3, лимит, черновик", () => {
+  const pkg = buildPackage(P_FINDINGS, { kind: "dangling", limit: 2, now: new Date("2026-12-14T09:20:00Z") })
+  assert.equal(pkg.kind, "dangling")
+  assert.equal(pkg.items, 2)
+  assert.equal(pkg.status, "draft")
+  assert.equal(pkg.dry_run, true)
+  assert.equal(pkg.id, "CL-pkg-202612140920")
+  assert.deepEqual(pkg.findings.map((f) => f.id), ["CL-a2", "CL-a1"])
+  assert.ok(pkg.findings[0].proposal.includes("docs/y.md"))
+})
+
+test("packageId: формат CL-pkg-ГГГГММДДЧЧММ", () => {
+  assert.equal(packageId(new Date("2026-12-14T09:20:00Z")), "CL-pkg-202612140920")
+})
+
+test("writePackage: файл пакета и одна строка журнала, ничего вне каталога", () => {
+  const dir = mkdtempSync(join(tmpdir(), "norma-pkg-"))
+  try {
+    const pkg = buildPackage(P_FINDINGS, { limit: 1, now: new Date("2026-12-14T09:20:00Z") })
+    const out = writePackage(dir, pkg)
+    assert.ok(out.file.endsWith("packages/CL-pkg-202612140920.json"))
+    const saved = JSON.parse(readFileSync(out.file, "utf8"))
+    assert.equal(saved.items, 1)
+    const ledger = readFileSync(out.ledger, "utf8").trim().split("\n")
+    assert.equal(ledger.length, 1)
+    assert.equal(JSON.parse(ledger[0]).status, "draft")
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
