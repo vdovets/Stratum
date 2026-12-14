@@ -17,13 +17,13 @@ status: в работе
 ## Сделано
 - `infra/memory-search/memory-freshness.sh`: `builtAt` по UTC, >36 ч → `down age-Nh`, свежий → `up`, нет индекса → `down no-index`, битый JSON → `down parse-error`; `.service`/`.timer` (часовой), `scripts/install-memory-freshness.sh`, `freshness.test.mjs` (8 тестов, без сети).
 - `scripts/memory-quality.mjs`: `--update-state` пишет раздел `memory` (baseline/latest/delta/runs) в `docs/spiral/state.json`; `memory-quality.test.mjs` (4 теста); 2-й прогон 4/12, 10/12, MRR 0.493, 2317 токенов, state/runs/portal обновлены.
-- `docs/kuma-monitor.md`, `memory-search.md`, `memory-quality.md`, `docs/portal/memory.md`, `infra/memory-search/README.md`, `docs/spiral/prompt.md` (шаг 6), registry TM-10 + matrix, CI-тесты памяти.
+- `docs/kuma-monitor.md`, `memory-search.md`, `memory-quality.md`, `docs/portal/memory.md`, `infra/memory-search/README.md`, `docs/spiral/prompt.md` (шаг 6), registry TM-10 + matrix.
 ## Проверки
 - `node --test scripts/memory-quality.test.mjs infra/memory-search/freshness.test.mjs` — 12/12.
 - `node scripts/memory-quality.mjs --write --update-doc --update-state` — код 0; предупреждение об отставшем индексе (78 нет / 71 устарело).
 - `links-check`, `knowledge-map --check`, `pr-ready`, `portal-sync --check` — прогнать до PR (в отчёте).
 ## Открыто
-- Приёмка: Q1 — done; Q2 — частично (топ-3 — P3); Q3 — 2 прогона есть, Hit@1 4/12 → P3; Q4 — правило в AGENTS, проверка после мержа; Q5 — файлы готовы, монитор/таймер ждут 2FA/доступа к хосту.
+- Статус приёмки: Q1 — done; Q2 — частично (топ-3 — P3); Q3 — 2 прогона есть, Hit@1 4/12 → P3; Q4 — правило в AGENTS, проверка после мержа; Q5 — файлы готовы, монитор/таймер ждут 2FA/доступа к хосту.
 - P2.3 покрытие, P2.4 кэш чанка, P3 качество (30+3), MCP-спайк; выкладка портала — после мержа, версия >1.38.2.
 - `docs/backlog.md` занят соседней сессией — строку о долгах обновить после освобождения.
 - долгов заведено: 4 / в очередь: 0.
