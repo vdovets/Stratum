@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T14:06:15.946Z",
+  "updated": "2026-12-14T14:08:28.642Z",
   "owner": "владелец",
-  "current": "E2.4",
-  "next": "E2.4.1",
+  "current": "E2.4.2",
+  "next": "E2.4.2",
   "pulse": {
-    "now": "E2.4.1 в работе: реальный DSH срез allow/reject/none прошёл; timeout/reload ещё нет",
-    "next": "E2.4.1 · реальный вертикальный срез на @stratum/tags",
+    "now": "E2.4.1 закрыт: реальный DSH allow/reject/cancel/timeout/none; следующий E2.4.2",
+    "next": "E2.4.2 · граница действий и восстановление",
     "last_full_run": "2026-12-14",
-    "note": "E2.4.1 merged (00badb6), reload ещё открыт; диспетчерская — E2.4.4: снять UI, сохранить host-контроль."
+    "note": "reload без дублей перенесён в E2.4.2; E2.4.4 — снять диспетчерскую, сохранить host-контроль."
   },
   "stages": [
     {
@@ -437,7 +437,7 @@
         {
           "id": "E2.4.1",
           "title": "Реальный вертикальный срез",
-          "status": "doing",
+          "status": "done",
           "gate": "В одноразовом DSH: @stratum/tags load→event→action→policy→approval→effect→journal; A/B, C/D approve/reject/timeout/headless; отказ без side effect; reload без дублей; живой профиль не тронут.",
           "summary": "Проверить один модуль на реальном DSH до новых слоёв.",
           "why": "Fake-тесты и event-probe не доказывают approvals/эффекты.",
@@ -456,14 +456,14 @@
             "journal"
           ],
           "owner": "agent",
-          "updated": "2026-12-14"
+          "updated": "2026-12-14T14:08:28.517Z"
         },
         {
           "id": "E2.4.2",
           "title": "Граница действий и восстановление",
           "status": "todo",
-          "gate": "Таблица A–D; host проверяет права; approval привязан к модулю/цели/аргументам/версии; intent в журнал до изменения; unknown при сбое; fault injection.",
-          "summary": "Классы — исполняемая граница, а не ярлык.",
+          "gate": "Таблица A–D; host проверяет права; approval привязан к модулю/цели/аргументам/версии; intent в журнал до изменения; unknown при сбое; fault injection. reload без дублей.",
+          "summary": "Классы — исполняемая граница; intent/outcome/unknown и reload без дублей.",
           "why": "Иначе approval можно обойти или подменить после «да».",
           "evidence": [],
           "check": "fault-injection и binding тесты",
