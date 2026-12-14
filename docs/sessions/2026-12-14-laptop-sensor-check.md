@@ -1,8 +1,8 @@
 ---
 topic: 'Мост ноутбук → сервер 2: проверка сенсора через прокси'
-branch: feat/laptop-powershell-history-1
-branches: [feat/laptop-sensor-check-1, feat/laptop-sensor-restart-1, feat/laptop-powershell-1]
-worktree: .agents/worktrees/feat/laptop-powershell-history-1
+branch: docs/laptop-sensor-ok-1
+branches: [feat/laptop-sensor-check-1, feat/laptop-sensor-restart-1, feat/laptop-powershell-1, feat/laptop-powershell-history-1]
+worktree: .agents/worktrees/docs/laptop-sensor-ok-1
 # session: b6ceb3e2-16a2-4d2d-b4dc-4f2d4517081d
 date: 2026-12-14
 guards: логик 5, навигатор 3, методист 3
@@ -22,7 +22,7 @@ guards: логик 5, навигатор 3, методист 3
 - `links-check.mjs`, `portal-sync.mjs --check`, `check-secrets.sh`, `check-session-card.mjs`, `registry-check.mjs`, `portal-map-check.mjs`, `portal-lint.mjs`, `sessions-index.mjs --check` — зелено.
 - `probe.mjs --host laptop-proxy --port 8412 --tools` — 4 имени; шапка `-Status` сверена с `bridge.ps1`.
 ## Открыто
-- Сенсор на ноутбуке снова не отвечает — перезапуск туннеля/MCP (владелец), строка P2 в `docs/backlog.md`.
+- Сенсор работает (проверено 14:32 MSK): 4 `mcp__laptop__sensor_*`, `sensor_usage` отвечает (Pro 200, Research 20), туннель 8410 — 34 инструмента; P2 закрыт, владелец перезапустил.
 - Портал выложен 14.12 14:18 MSK (v1.37.0, `7018afc`): `deploy-tgbridge.sh --portal-only` зелёный, тег `portal-v1.37.0`; на хосте `mcp.html` — `PowerShell на ноутбуке` есть.
 - долгов заведено: 0 / в очередь: 0.
 ## Сомнения
