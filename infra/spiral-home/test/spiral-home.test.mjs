@@ -96,3 +96,13 @@ test('client factory registers real sidebar and main slots', async () => {
     globalThis.window = previous
   }
 })
+
+test('Spiral Home has browser-like tabs and a live map from the snapshot', () => {
+  const client = read('client.js')
+  assert.ok(client.includes('Живая схема'))
+  assert.ok(client.includes("role: 'tablist'"))
+  assert.ok(client.includes('data-spiral-map'))
+  assert.ok(client.includes("setTab(item.id)"))
+  assert.ok(client.includes('stage.id === current'))
+  assert.ok(client.includes('snapshot.claims'))
+})
