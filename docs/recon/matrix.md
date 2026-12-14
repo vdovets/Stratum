@@ -390,3 +390,4 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 
 
 | DC-102 `decisions/0024-boundary-before-expansion.md` | ✅ | 2026-12-14: порядок после второго мнения: E2.4 границы, затем guards/E4/E3/E5 |
+| DC-103 `experiments/e2-slice.md` | 📝 | 2026-12-14: real DSH A/B journal, C/D approval; reject/none без effect; timeout/reload открыты |

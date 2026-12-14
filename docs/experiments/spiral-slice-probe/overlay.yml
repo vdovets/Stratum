@@ -1,0 +1,3 @@
+- insert:
+    - id: stratum-e2-slice-probe
+      name: /workspace/.worktrees/e2-slice-1/docs/experiments/spiral-slice-probe/slice-probe.js
