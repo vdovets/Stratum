@@ -29,3 +29,6 @@ audit/guards/budgets/subagent/idle/secret.
 ## Дифф
 `infra/dsh-control/client.js`, удалить panel test/добавить no-dispatcher test, docs/version.
 Простыми словами: убираем окно «в фоне», оставляя все защиты и бюджеты.
+
+## Дизайн C (14.12)
+Гибрид C и правила галок внесены в `docs/experiments/e2-control-disassembly.md`; большой перенос не начат до фиксации дизайна; PR #811 — draft.
