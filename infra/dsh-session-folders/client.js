@@ -309,23 +309,50 @@ window.__ModuleLoader__.load({
           void apiAction(body).catch(error => console.warn('[stratum-folders] assign failed:', String(error)))
         }
 
-        async function startSessionInFolder(folder) {
+        const PENDING_KEY = 'stratum-folders-pending-session'
+        function readPending() {
+          try { const parsed = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); return Array.isArray(parsed) ? parsed : [] } catch { return [] }
+        }
+        function writePending(list) {
+          try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)) } catch { /* хранилище недоступно */ }
+        }
+        function checkPendingSessions() {
+          const pending = readPending()
+          if (!pending.length) return
+          const ids = Object.keys(state.sessionsById || {})
+          const keep = []
+          let changed = false
+          for (const item of pending) {
+            if (!item || !item.folderId || Date.now() - Number(item.at || 0) > 30 * 60 * 1000) { changed = true; continue }
+            const seen = new Set(item.seen || [])
+            const fresh = ids.find(id => !seen.has(id) && (() => {
+              const owner = workspaceForSession(id)
+              return !owner || owner.workspaceId === item.workspaceId
+            })())
+            if (fresh) {
+              changed = true
+              void apiAction({ action: 'assign', sessionId: fresh, folderId: item.folderId })
+                .catch(error => console.warn('[stratum-folders] assign new session failed:', String(error)))
+            } else {
+              keep.push(item)
+            }
+          }
+          if (changed) writePending(keep)
+        }
+        function startSessionInFolder(folder) {
           const uiWorkspace = ctx.get('uiWorkspace')
           if (!uiWorkspace || typeof uiWorkspace.startSession !== 'function') return
-          const before = new Set(Object.keys(state.sessionsById || {}))
-          try { uiWorkspace.startSession(folder.workspaceId) } catch (error) { console.warn('[stratum-folders] startSession failed:', String(error)); return }
-          for (let i = 0; i < 20; i += 1) {
-            await new Promise(resolve => setTimeout(resolve, 500))
-            const fresh = Object.keys(state.sessionsById || {}).filter(id => !before.has(id))
-            const candidate = fresh.find(id => {
-              const owner = workspaceForSession(id)
-              return !owner || owner.workspaceId === folder.workspaceId
-            }) || fresh[0]
-            if (!candidate) continue
-            try {
-              await apiAction({ action: 'assign', sessionId: candidate, folderId: folder.id })
-            } catch (error) { console.warn('[stratum-folders] assign new session failed:', String(error)) }
+          const seen = Object.keys(state.sessionsById || {})
+          const pending = readPending()
+          pending.push({ folderId: folder.id, workspaceId: folder.workspaceId, seen, at: Date.now() })
+          writePending(pending)
+          try { uiWorkspace.startSession(folder.workspaceId) } catch (error) {
+            console.warn('[stratum-folders] startSession failed:', String(error))
+            writePending(pending.slice(0, -1))
             return
+          }
+          for (let i = 0; i < 20; i += 1) {
+            setTimeout(() => checkPendingSessions(), 500 * (i + 1))
           }
         }
 
@@ -672,6 +699,7 @@ window.__ModuleLoader__.load({
         })
 
         const refreshTimer = window.setInterval(refreshFromHost, REFRESH_MS)
+        const pendingTimer = window.setInterval(checkPendingSessions, 1000)
         const fallbackTimer = window.setInterval(() => {
           if (!disposed) applyDom()
         }, 1500)
