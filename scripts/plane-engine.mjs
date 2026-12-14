@@ -207,6 +207,10 @@ function describe(action) {
     return `✚ «${action.name}» → новая задача (${what})${action.label ? ` · метка «${action.label}»` : ''}`;
   }
   if (action.kind === 'rename') return `✎ ${action.taskId}: имя сессии → «${action.title}»`;
+  if (action.kind === 'rename-task') return `✎ ${action.taskId}: имя задачи → «${action.name}»`;
+  if (action.kind === 'rename-session') return `✎ ${action.sessionId}: имя сессии → «${action.title}»`;
+  if (action.kind === 'archive-session') return `🗄 ${action.sessionId}: сессия в архив (задача ${action.taskId} закрыта)`;
+  if (action.kind === 'unarchive-session') return `↩ ${action.sessionId}: сессия из архива (задача ${action.taskId} открыта)`;
   if (action.kind === 'label') return `🏷 ${action.taskId} + метка «${action.label}»`;
   if (action.kind === 'pending') {
     const left = Math.max(0, Math.ceil(action.remainsMs / 60000));
@@ -487,7 +491,7 @@ async function main() {
   if (onlyTask && !scoped.length) notes.push(`действий по ${onlyTask} нет`);
 
   // Порядок: сначала задача и имя, потом метка, потом статус (закрытие — последним).
-  const order = { create: 0, rename: 1, label: 2, start: 3, reopen: 3, done: 3 };
+  const order = { create: 0, rename: 1, 'rename-task': 1, 'rename-session': 1, label: 2, start: 3, reopen: 3, done: 3, 'archive-session': 4, 'unarchive-session': 4 };
   const ordered = [...scoped].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9));
 
   const applied = [];
@@ -514,6 +518,17 @@ async function main() {
           continue;
         }
         if (action.kind === 'rename') { await renameSession(api, action); applied.push(action); continue; }
+        if (action.kind === 'rename-session') { await renameSession(api, action); applied.push(action); continue; }
+        if (action.kind === 'rename-task') {
+          const task = tasks.get(action.taskId);
+          if (!task) throw new Error(`задачи ${action.taskId} нет`);
+          await planeFetch({ ...base, slug: task.slug }, `/projects/${task.projectId}/issues/${task.issueId}/`, { method: 'PATCH', body: { name: action.name } });
+          task.name = action.name;
+          applied.push(action);
+          continue;
+        }
+        if (action.kind === 'archive-session') { await api.call('workspace/archiveSession', { request: { sessionId: action.sessionId } }); applied.push(action); continue; }
+        if (action.kind === 'unarchive-session') { await api.call('workspace/unarchiveSession', { request: { sessionId: action.sessionId } }); applied.push(action); continue; }
         if (action.kind === 'label') { await applyLabel(base, action, tasks, ctx); applied.push(action); continue; }
         if (action.kind === 'start' || action.kind === 'done' || action.kind === 'reopen') {
           await applyAction(base, action, tasks);

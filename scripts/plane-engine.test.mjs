@@ -290,14 +290,14 @@ test('задача с тем же именем не дублируется', () 
   assert.ok(notes.some((n) => n.includes('SES-40')));
 });
 
-test('задача заведена движком, имя без номера → повторное переименование, а не вторая задача', () => {
+test('имя сессии = имя задачи: расхождение подтягивает имя сессии к задаче', () => {
   const state = { sessions: { 'session-n': { taskId: 'SES-41', createdTaskId: 'SES-41', createdAt: now - MIN } } };
   const created = { id: 'SES-41', name: 'разбор писем', state: WORK_STATE, stateGroup: 'started', labels: [] };
   const { actions } = planActions({ sessions: [fresh()], tasks: tasks([created]), now, state });
   assert.equal(actions.filter((a) => a.kind === 'create').length, 0);
-  const rename = actions.find((a) => a.kind === 'rename');
-  assert.ok(rename, 'ожидали действие переименования');
-  assert.equal(rename.title, 'Почта · SES-41 разбор писем');
+  const rename = actions.find((a) => a.kind === 'rename-session');
+  assert.ok(rename, 'ожидали синхронизацию имени сессии');
+  assert.equal(rename.title, 'разбор писем');
 });
 
 test('архивная задача, заведённая движком, закрывается тем же окном 5 минут', () => {
@@ -546,4 +546,32 @@ test('проект Plane переименован → переименовыва
   assert.equal(plan.actions[0].projectAction, 'exists');
   assert.deepEqual(plan.actions[0].folderRename, { folderId: 'f1', name: 'ТГ Бот 2', from: 'ТГ Бот' });
   assert.equal(plan.nextFolders.f1.name, 'ТГ Бот 2');
+});
+
+test('имя сессии изменили в DSH → меняем имя задачи', () => {
+  const state = { sessions: { 'session-1': { taskId: 'SES-15', syncedTitle: 'Старое имя' } } };
+  const task = { id: 'SES-15', name: 'Старое имя', state: WORK_STATE, stateGroup: 'started', labels: [] };
+  const { actions } = planActions({ sessions: [session({ title: 'Новое имя' })], tasks: tasks([task]), now, state });
+  const a = actions.find((x) => x.kind === 'rename-task');
+  assert.ok(a);
+  assert.equal(a.name, 'Новое имя');
+});
+test('имя задачи изменили в Plane → меняем имя сессии', () => {
+  const state = { sessions: { 'session-1': { taskId: 'SES-15', syncedTitle: 'Старое имя' } } };
+  const task = { id: 'SES-15', name: 'Задача из Plane', state: WORK_STATE, stateGroup: 'started', labels: [] };
+  const { actions } = planActions({ sessions: [session({ title: 'Старое имя' })], tasks: tasks([task]), now, state });
+  const a = actions.find((x) => x.kind === 'rename-session');
+  assert.ok(a);
+  assert.equal(a.title, 'Задача из Plane');
+});
+test('задача закрыта в Plane → сессия в архив DSH', () => {
+  const task = { id: 'SES-15', name: 'Задача', state: DONE_STATE, stateGroup: 'completed', labels: [] };
+  const { actions } = planActions({ sessions: [session({ title: 'Задача' })], tasks: tasks([task]), now, state: { sessions: { 'session-1': { taskId: 'SES-15', syncedTitle: 'Задача' } } } });
+  assert.ok(actions.find((x) => x.kind === 'archive-session'));
+});
+test('задача открыта в Plane, сессия была архивирована из Plane → вернуть из архива', () => {
+  const task = { id: 'SES-15', name: 'Задача', state: WORK_STATE, stateGroup: 'started', labels: [] };
+  const state = { sessions: { 'session-1': { taskId: 'SES-15', archivedByPlane: true, archivedAt: now - 30 * MIN } } };
+  const { actions } = planActions({ sessions: [session({ title: 'Задача' })], archived: new Set(['session-1']), tasks: tasks([task]), now, state });
+  assert.ok(actions.find((x) => x.kind === 'unarchive-session'));
 });

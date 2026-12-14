@@ -226,7 +226,7 @@ export function planCreate({ session, prev, isArchived, now, lookbackMs, createW
       label: labelForTitle(title),
       archived: Boolean(isArchived),
       // Без префикса темы имя по правилу не собрать — задачу заводим, имя не меняем.
-      rename: Boolean(themeOfTitle(title)) && !isArchived,
+      rename: false,
       to: WORK_STATE,
       createdAt: now,
     },
@@ -405,34 +405,49 @@ export function planActions({
 
     if (!isArchived) {
       delete entry.archivedAt;
-      // Вернулась из архива после окна — задача открывается заново (§3.4).
-      if (isDone(known) && prev[session.id] && prev[session.id].closedAt) {
+      const prevRec = prev[session.id] || {};
+      if (isDone(known) && (prevRec.closedAt || prevRec.archivedByPlane)) {
         actions.push({ kind: 'reopen', sessionId: session.id, taskId, from: known.state, to: WORK_STATE });
         delete entry.closedAt;
-      } else if (!isStarted(known) && !isDone(known) && !isCancelled(known)) {
+        delete entry.archivedByPlane;
+      } else if (isDone(known)) {
+        // Задачу закрыли в Plane — сессию в архив DSH (без удаления).
+        actions.push({ kind: 'archive-session', sessionId: session.id, taskId, from: known.state });
+        entry.archivedByPlane = true;
+      } else if (!isStarted(known) && !isCancelled(known)) {
         delete entry.closedAt;
+        delete entry.archivedByPlane;
         actions.push({ kind: 'start', sessionId: session.id, taskId, from: known.state, to: WORK_STATE });
       }
-      // Метка темы по префиксу имени: только из фиксированного списка, только
-      // добавление — чужие метки человека не снимаются (§13, 12.12).
       if (label && Array.isArray(known.labels) && !known.labels.includes(label)) {
         actions.push({ kind: 'label', sessionId: session.id, taskId, label });
       }
-      // Задачу завёл движок, а переименовать сессию не успел (сбой DSH API между
-      // шагами): повторяем переименование, пока в имени нет номера.
-      if (prev[session.id] && prev[session.id].createdTaskId && themeOfTitle(session.title)
-        && !parseIdentifiers(session.title).includes(taskId)) {
-        actions.push({
-          kind: 'rename',
-          sessionId: session.id,
-          taskId,
-          title: composeSessionTitle({ theme: themeOfTitle(session.title), code: taskId, name: shortNameOfTitle(session.title) }),
-        });
+      // Имя сессии = имя задачи, синхронизация в обе стороны (без «Тема · код»).
+      const liveTitle = String(session.title || '');
+      const taskTitle = String(known.name || '');
+      if (liveTitle && taskTitle && liveTitle !== taskTitle) {
+        const synced = prevRec.syncedTitle;
+        if (synced === taskTitle) {
+          actions.push({ kind: 'rename-task', sessionId: session.id, taskId, name: liveTitle });
+          entry.syncedTitle = liveTitle;
+        } else {
+          actions.push({ kind: 'rename-session', sessionId: session.id, taskId, title: taskTitle });
+          entry.syncedTitle = taskTitle;
+        }
+      } else if (liveTitle) {
+        entry.syncedTitle = liveTitle;
       }
       next[session.id] = entry;
       continue;
     }
     // Сессия в архиве.
+    if (entry.archivedByPlane && !isDone(known) && !isCancelled(known)) {
+      actions.push({ kind: 'unarchive-session', sessionId: session.id, taskId });
+      delete entry.archivedByPlane;
+      delete entry.archivedAt;
+      next[session.id] = entry;
+      continue;
+    }
     if (!entry.archivedAt) {
       // Догон ограничен: старый архив (последняя активность раньше окна) не
       // «начинает отсчёт сейчас» — иначе первый прогон закрывал бы всё разом.
