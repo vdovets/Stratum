@@ -15,7 +15,7 @@
 
 ## Источники
 
-- установленный пакет DSH `0.2.2-rc.5`: `docs/architecture.md` §Events, `docs/subsystems/approval.md`, `docs/subsystems/credentials.md`;
+- установленный пакет DSH `0.2.2-rc.5`: `architecture.md` §Events, `subsystems/approval.md`, `subsystems/credentials.md`;
 - официальный репозиторий `github.com/deepseek-ai/deepseek-harness` (ветка `master`), `AGENTS.md` и `README.md` прочитаны 14.12; `package.json` указывает этот репозиторий (`apps/cli`);
 - установленный официальный skill `dsh-doc` (база: `/usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc`) — правила плагинов/бандлов. Сторонние ссылки фактом не считались.
 
