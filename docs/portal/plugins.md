@@ -142,6 +142,8 @@ plugin_manager remove_bundle @stratum/approval-telegram
   (200 — всё зелёное, 503 — причина в JSON).
 - Проверки: `node infra/dsh-laptop/check.mjs --run-preflight` — DSH, профиль,
   Ollama, теги, подтверждения, preflight; те же данные рисует страница.
+- Управление с сервера: `infra/dsh-laptop/windows/control-bridge.bat` от администратора ставит
+  OpenSSH-сервер с ключом агента и только loopback — дальше установку ведёт агент через туннель 8411.
 - Границы: без моста теги читаются только, `plane-mcp` выключен до PAT и `uvx`,
   `stratum-mcp` ждёт `STRATUM_MCP_TOKEN`; прод, `ufw` и серверные секреты не трогаются.
 

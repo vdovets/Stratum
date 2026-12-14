@@ -69,6 +69,23 @@ Ollama. Если без `0.0.0.0` не выходит — `0.0.0.0` плюс п�
 | Подтверждения | в `~/dsh/audit/*.jsonl` есть `plugin-ready` от `@stratum/control` |
 | Preflight | последний прогон `check.mjs --run-preflight` без нарушений (лог `~/dsh/preflight.log`) |
 
+## Мост с управлением (SSH с сервера)
+
+Чтобы агент с сервера мог сам вести установку и проверки на ноутбуке, нужна одна дверь
+OpenSSH на Windows — она уже предусмотрена туннелем моста (порт `8411` → `127.0.0.1:22`
+ноутбука, см. `infra/laptop-bridge`). Один файл `windows/control-bridge.bat`, запущенный
+**от имени администратора**, ставит OpenSSH-сервер (ZIP Microsoft, без Windows Update),
+кладёт ключ агента `dsh-agent@stratum` и закрывает дверь: только ключ, только
+`127.0.0.1`, только текущий пользователь Windows. Скрипт идемпотентен.
+
+Запуск (PowerShell от администратора, одна строка):
+`irm https://raw.githubusercontent.com/vdovets/Stratum/main/infra/dsh-laptop/windows/control-bridge.bat -OutFile "$env:TEMP\control-bridge.bat"; Start-Process "$env:TEMP\control-bridge.bat" -Verb RunAs`
+
+Проверка с сервера (при поднятом туннеле):
+`ssh -p 8411 -i ops/ssh/id_ed25519_stratum vdove@172.20.0.1 echo ok` → `ok`.
+Наружу порт не открыт: sshd слушает только `127.0.0.1:22`, туннель идёт изнутри наружу,
+ufw пускает к 8411 только docker-подсеть. Деструктивные действия на ноутбуке — после «да» владельца.
+
 ## Ограничения полигона
 
 - **Моста нет.** `tgbridge` живёт на сервере, поэтому окно тегов открывается, но без моста
