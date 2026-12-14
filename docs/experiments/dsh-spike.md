@@ -118,7 +118,7 @@ node scripts/dsh-spike-canary.mjs
 # canary ok: DSH 0.2.2-rc.5; event probe loaded; session/created observed
 ```
 
-Скрипт проверяет версию, поднимает изолированный `DSH_HOME`, загружает `event-probe.js` через `--patch` и требует `SPIKE_LOADED` + `session/created`; ожидаемый `MISSING_CREDENTIAL` не считается провалом. **Ночное расписание пока не настроено** — E0.5.4 остаётся `doing`; обновлять DSH только после зелёного прогона.
+Скрипт проверяет версию, поднимает изолированный `DSH_HOME`, загружает `event-probe.js` через `--patch` и требует `SPIKE_LOADED` + `session/created`; ожидаемый `MISSING_CREDENTIAL` не считается провалом. Ночное расписание добавлено в `.github/workflows/dsh-canary.yml` (`cron: 30 2 * * *`, Node 24, пин `@deepseek-ai/dsh@0.2.2-rc.5`). Первый ночной запуск будет после мержа PR; до зелёного прогона E0.5.4 остаётся `doing`. Обновлять DSH только после зелёного прогона.
 
 ## Секреты: граница пробы
 
