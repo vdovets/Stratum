@@ -20,8 +20,8 @@
 
 | Файл | Что |
 |---|---|
-| `infra/tgbridge/dsh-api.js` | новый клиент API: unary через `POST /api/<ns>/<method>`, потоки через WS `remote.mux`, обмен токена на cookie |
-| `infra/tgbridge/bridge.js` | транспорт `api` по умолчанию, `/stop` через `session/cancel`, команда `/open`, откат на `headless`, живой прогресс из `assistant-stream` |
+| `projects/tgbridge/src/` — клиент API (тогда: «infra/tgbridge/dsh-api.js») | новый клиент API: unary через `POST /api/<ns>/<method>`, потоки через WS `remote.mux`, обмен токена на cookie |
+| `projects/tgbridge/src/` — транспорт моста (тогда: «infra/tgbridge/bridge.js») | транспорт `api` по умолчанию, `/stop` через `session/cancel`, команда `/open`, откат на `headless`, живой прогресс из `assistant-stream` |
 | `scripts/api-smoke.mjs` | smoke-тест API: токен → cookie → список → создание → prompt → поток → отмена |
 | `scripts/test-bridge-api.mjs` | тест транспорта моста без Telegram (перехват вызовов) |
 | `scripts/deploy-tgbridge.sh` | деплоит весь каталог `infra/tgbridge/*.js`, а не один файл |

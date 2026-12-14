@@ -121,7 +121,7 @@
 
 ## 7. Если включаем — порядок и пилот
 
-1. Стек в Portainer: compose в `infra/n8n/`, образ по digest, `proxy_net`,
+1. Стек в Portainer: compose в каталоге стека n8n (появится при внедрении), образ по digest, `proxy_net`,
    Postgres, том данных, ключ шифрования. Установка — только после «да» владельца.
 2. Вход: NPM `n8n.offlinenet.io` + сертификат + Access List. Имя в DNS уже
    зарезервировано ([gaps](recon/gaps.md)).

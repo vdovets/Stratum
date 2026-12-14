@@ -36,7 +36,7 @@
 https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
 ```
 
-Формат индекса и требования — `docs/user/guide/plugin-market.md` в установленном
+Формат индекса и требования — файл `plugin-market.md` в установленном
 пакете `@deepseek-ai/dsh` (или в репозитории DSH, тот же путь). Этот индекс
 рекомендует автор awesome-списка; `dshmarket` — самая скачиваемая альтернатива
 витрины.
@@ -97,7 +97,7 @@ worktree на сессию. Включены 2026-12-03 (см. «Установ�
 | Файл / свойство | Зачем |
 |---|---|
 | `README.md` | что делает, куда ставится, настройки, проверка, откат — без чтения кода |
-| `docs/DETAIL.md` | механика: схема, события, почему так, а не иначе |
+| `DETAIL.md` в пакете плагина | механика: схема, события, почему так, а не иначе |
 | `CHANGELOG.md` | Keep a Changelog + semver; версия в `package.json` совпадает с последним разделом |
 | `LICENSE` | MIT, как у `projects/tgbridge` |
 | `package.json` | `name`, `version`, `license`, `type: module`, `exports`, `files`, `scripts.test`, `dsh.bundle.patch` |
@@ -711,7 +711,7 @@ Exemption не выдавал — это отдельное решение вл�
 | Совместимость | `engines.dsh >=0.1.0-rc.2 <0.3.0-0`; peer `@deepseek-ai/dsh-session`/`dsh-client-*` включает **0.2.2-rc.5** — наша версия |
 | Зависимостей | нет; `postinstall` нет (скрипты только для сборки/публикации) |
 | Вердикт | **LOW** (скан `scripts/plugin-audit.mjs`: HIGH 7 — разобрано ниже) |
-| Что проверили | `cordis.patch.yml` — один `insert` строки плагина; маршрут `/manage-session/api/*` регистрируется на `ctx.webServer` **с той же host-проверкой, что и нативное `/api`**: loopback или `trustedHosts`, `Sec-Fetch-Site: cross-site` → 403, чужой `Origin` → 403, только `POST`; `node:http` — это он; `homedir()`/`DSH_HOME` — поиск каталога сессий; `mkdirSync`/`rename` — перенос сессий и корзина `~/.dsh/.session-trash/`; `child_process` — только в отдельном CLI `scripts/session-purge.mjs`, в рантайм не импортируется; `eval`/`new Function` нет; исходящих запросов нет (только `fetch('/manage-session/api/…')` из клиента) |
+| Что проверили | `cordis.patch.yml` — один `insert` строки плагина; маршрут `/manage-session/api/*` регистрируется на `ctx.webServer` **с той же host-проверкой, что и нативное `/api`**: loopback или `trustedHosts`, `Sec-Fetch-Site: cross-site` → 403, чужой `Origin` → 403, только `POST`; `node:http` — это он; `homedir()`/`DSH_HOME` — поиск каталога сессий; `mkdirSync`/`rename` — перенос сессий и корзина `~/.dsh/.session-trash/`; `child_process` — только в отдельном CLI `node_modules/dsh-manage-session/scripts/session-purge.mjs`, в рантайм не импортируется; `eval`/`new Function` нет; исходящих запросов нет (только `fetch('/manage-session/api/…')` из клиента) |
 | Удаление | по умолчанию `directDelete: false` — сначала корзина, жёсткое удаление отдельной настройкой и вторым кликом |
 | Установка | `plugin_manager install_bundle dsh-manage-session@2.1.4` → `application: applied` |
 | Проверено живьём | `POST /manage-session/api/session-catalog` с `Host: agents.offlinenet.io` → **200**, 48 КБ каталога; без Host → **403**; неизвестный метод → `ok:false` |

@@ -10,11 +10,11 @@
 |---|---|---|
 | `README.md` | `docs/public/README.md` | что это и что внутри |
 | `LICENSE` | `docs/public/LICENSE` | MIT для файлов зеркала |
-| `docs/charter.md` | `docs/public/charter.md` | публичная копия устава |
-| `docs/protocol.md` | `docs/public/protocol.md` | публичная копия протокола |
-| `docs/skills.md` | `docs/public/skills.md` | каталог навыков |
-| `docs/versions.md` | `docs/public/versions.md` | история версий (RU) |
-| `docs/versions.en.md` | `docs/public/versions.en.md` | история версий (EN) |
+| `charter.md` (внутренний) | `docs/public/charter.md` | публичная копия устава |
+| `protocol.md` (внутренний) | `docs/public/protocol.md` | публичная копия протокола |
+| `skills.md` (внутренний) | `docs/public/skills.md` | каталог навыков |
+| `versions.md` (внутренний) | `docs/public/versions.md` | история версий (RU) |
+| `versions.en.md` (внутренний) | `docs/public/versions.en.md` | история версий (EN) |
 | `assets/logo.svg` | `docs/public/assets/logo.svg` | знак в шапке README |
 | `assets/social-preview.png` | `docs/public/assets/social-preview.png` | обложка репозитория (1200×630) |
 

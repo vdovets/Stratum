@@ -1,3 +1,5 @@
+> **Архив.** Проект `crypto-collector` снят: каталоги «infra/crypto» и «projects/crypto-collector» удалены. Документ остаётся историей замысла — пути ниже описывают то, чего уже нет.
+
 # Коллектор рыночных данных (крипто): план
 
 - Статус: **частично реализовано**. Этап 1 (TimescaleDB + collector) развёрнут
@@ -254,7 +256,7 @@ projects/crypto-collector/
 
 ## 8. Размещение на сервере
 
-**Стек `crypto`** (Portainer, файлы в `infra/crypto/`, деплой — `scripts/deploy-crypto.sh`):
+**Стек `crypto`** (Portainer, файлы в «infra/crypto», деплой — «deploy-crypto.sh»):
 
 | Сервис | Образ | Память | Сеть | Том |
 |---|---|---|---|---|
@@ -269,12 +271,12 @@ projects/crypto-collector/
 - `autoheal=true` на коллекторе и Grafana (autoheal уже работает в стеке `infra`).
 - Параметры Postgres: `shared_buffers=512MB`, `effective_cache_size=3GB`,
   `work_mem=16MB`, `max_connections=50` — на 12 ГБ RAM с запасом.
-- Код коллектора: `projects/crypto-collector/`; на сервер попадает сборкой образа,
+- Код коллектора: «projects/crypto-collector»; на сервер попадает сборкой образа,
   не монтированием исходников.
-- Обновление: `scripts/deploy-crypto.sh` собирает образ с новым тегом, обновляет стек
+- Обновление: «deploy-crypto.sh» собирает образ с новым тегом, обновляет стек
   через API Portainer; откат — предыдущий тег в `.env` + обновление стека.
 
-**Конфиг** `infra/crypto/config.yml` — вселенная, каналы, пороги свежести. Меняется
+**Конфиг** «infra/crypto/config.yml» — вселенная, каналы, пороги свежести. Меняется
 без пересборки образа, монтируется в контейнер read-only.
 
 ## 9. Наблюдаемость
@@ -288,13 +290,13 @@ projects/crypto-collector/
   сохраняются в томе.
 - **Dozzle**: логи коллектора (JSON в stdout) — уже собираются.
 - **Beszel**: CPU/RAM/диск — уже есть.
-- **Проверка пропусков**: `scripts/crypto-check.mjs` сверяет `klines_1m` с REST за
+- **Проверка пропусков**: «crypto-check.mjs» сверяет `klines_1m` с REST за
   последние сутки и печатает пропуски; запускается вручную и после инцидентов.
 
 ## 10. Бэкапы и восстановление
 
 - `pg_dump -Fc` каждый день в 03:00 в `/opt/stacks/crypto/backup/` (хранится 7 дампов),
-  systemd-таймер `crypto-dump.timer`, скрипт версионируется в `infra/host/`.
+  systemd-таймер `crypto-dump.timer`, скрипт версионируется в «infra/host».
 - restic в 03:30 уже забирает `/opt/stacks` — дампы попадают и в локальный репозиторий,
   и на Яндекс Диск. Файлы БД (`/srv/crypto/pgdata`) в restic **не** входят: бэкапить
   живой Postgres нельзя, только дамп.
@@ -315,7 +317,7 @@ projects/crypto-collector/
 
 | Этап | Что делается | Результат | Проверка |
 |---|---|---|---|
-| **0. Каркас** | файлы в `infra/crypto/`, код коллектора, схема, Dockerfile, `.env.example`, деплой-скрипт | собирается локально, `docker compose config` валиден | сборка образа, миграции на пустой БД |
+| **0. Каркас** | файлы в «infra/crypto», код коллектора, схема, Dockerfile, `.env.example`, деплой-скрипт | собирается локально, `docker compose config` валиден | сборка образа, миграции на пустой БД |
 | **1. Живой сбор** | стек в Portainer (2 пары → 30), Kuma-монитор | данные идут, дашборд свежести | 24 ч без пропусков, рестарт без дублей, замер роста диска |
 | **2. История** | догон 2 лет из `data.binance.vision`, проверка пропусков | полные ряды с 2024-12 | `crypto-check.mjs` — 0 пропусков, объём в бюджете |
 | **3. Графики и доступ** | Grafana-дашборды, NPM-хост `crypto.offlinenet.io`, Access List, сертификат | владелец открывает графики | HTTPS, логин, дашборды видны в UI |
@@ -360,9 +362,9 @@ projects/crypto-collector/
 
 ## 15. Что будет дальше (после «поехали»)
 
-1. ADR `docs/decisions/0004-crypto-collector.md` — фиксирую выбор TimescaleDB,
+1. ADR «ADR 0004» (не создан) — фиксирую выбор TimescaleDB,
    Node и размещение (сейчас это ещё план, не решение).
-2. Каркас в `infra/crypto/` + `projects/crypto-collector/`, миграции, `.env.example`.
+2. Каркас в «infra/crypto» + «projects/crypto-collector», миграции, `.env.example`.
 3. Сборка образа, стек в Portainer, 2 пары, проверка часа.
 4. Расширение до 30 пар, Kuma, сутки наблюдения, приёмка.
 5. Догон истории, Grafana, NPM, запись в `docs/` и `backlog.md`.
