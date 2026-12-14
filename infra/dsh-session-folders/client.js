@@ -49,6 +49,8 @@ window.__ModuleLoader__.load({
 .ssf-empty{box-sizing:border-box;padding:4px 8px 6px 44px;font-size:11px;color:var(--dsw-alias-label-tertiary,#888)}
 .ssf-add{box-sizing:border-box;display:flex;align-items:center;gap:6px;min-height:28px;padding:3px 8px 3px 22px;border-radius:var(--dsw-radius-md,8px);color:var(--dsw-alias-label-secondary,#666);font:inherit;font-size:12px;line-height:20px;cursor:pointer;opacity:1}
 .ssf-add:hover{background-color:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.06));color:var(--dsw-alias-label-primary,#222)}
+.ssf-add-session{box-sizing:border-box;display:flex;align-items:center;gap:6px;min-height:26px;padding:2px 8px 2px 22px;border-radius:var(--dsw-radius-md,8px);color:var(--dsw-alias-label-secondary,#666);font:inherit;font-size:12px;line-height:20px;cursor:pointer}
+.ssf-add-session:hover{background-color:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.06));color:var(--dsw-alias-label-primary,#222)}
 .ssf-modal-mask{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28)}
 .ssf-modal{width:min(380px,94vw);padding:16px;border-radius:14px;background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#222);box-shadow:0 18px 48px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:10px}
 .ssf-modal-title{font-size:14px;font-weight:600;line-height:20px}
@@ -307,6 +309,26 @@ window.__ModuleLoader__.load({
           void apiAction(body).catch(error => console.warn('[stratum-folders] assign failed:', String(error)))
         }
 
+        async function startSessionInFolder(folder) {
+          const uiWorkspace = ctx.get('uiWorkspace')
+          if (!uiWorkspace || typeof uiWorkspace.startSession !== 'function') return
+          const before = new Set(Object.keys(state.sessionsById || {}))
+          try { uiWorkspace.startSession(folder.workspaceId) } catch (error) { console.warn('[stratum-folders] startSession failed:', String(error)); return }
+          for (let i = 0; i < 20; i += 1) {
+            await new Promise(resolve => setTimeout(resolve, 500))
+            const fresh = Object.keys(state.sessionsById || {}).filter(id => !before.has(id))
+            const candidate = fresh.find(id => {
+              const owner = workspaceForSession(id)
+              return !owner || owner.workspaceId === folder.workspaceId
+            }) || fresh[0]
+            if (!candidate) continue
+            try {
+              await apiAction({ action: 'assign', sessionId: candidate, folderId: folder.id })
+            } catch (error) { console.warn('[stratum-folders] assign new session failed:', String(error)) }
+            return
+          }
+        }
+
         function makeFolderRow(folder) {
           const collapsed = isCollapsed(folder.id)
           const row = document.createElement('div')
@@ -356,6 +378,21 @@ window.__ModuleLoader__.load({
           })
           const nodes = [row]
           if (!collapsed) {
+            const addSession = document.createElement('div')
+            addSession.className = 'ssf-add-session'
+            addSession.setAttribute('role', 'button')
+            addSession.tabIndex = 0
+            addSession.textContent = '＋ Сессия'
+            addSession.title = 'Новая сессия в этой папке'
+            const startIt = event => {
+              if (event) event.stopPropagation()
+              void startSessionInFolder(folder)
+            }
+            addSession.addEventListener('click', startIt)
+            addSession.addEventListener('keydown', event => {
+              if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); startIt(event) }
+            })
+            nodes.push(addSession)
             const sessions = sessionsInFolder(folder.id)
             if (sessions.length === 0) {
               const empty = document.createElement('div')

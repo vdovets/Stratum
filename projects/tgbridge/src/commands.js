@@ -107,7 +107,7 @@ async function bindSessionToTopic(chatId, threadId, session, { alias = false, mo
   if (!result.ok) return result;
   watchers.sync();
   const area = session.cwd || (before && before.area) || WORKDIR;
-  const name = topicName(area, session.title || (before && before.title) || 'сессия');
+  const name = topicName(area, session.title || (before && before.title) || 'сессия', session.id || (before && before.sessionId));
   const protectedTopic = isServiceTopic(before, chatId, threadId, TOPIC_ALIASES) || isProtectedTopicName(name);
   if (threadId && !protectedTopic) {
     const renamed = await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name });
@@ -815,7 +815,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
       const s = byId.get(rec.sessionId);
       const cwd = (s && s.cwd) || rec.area || WORKDIR;
       const title = (s && s.projections && s.projections.values && s.projections.values.title) || rec.title || 'Сессия';
-      const want = topicName(cwd, title);
+      const want = topicName(cwd, title, rec.sessionId || rec.key);
       if (isProtectedTopicName(want)) { skipped++; continue; }
       const r = await tg('editForumTopic', { chat_id: chatId, message_thread_id: rec.threadId, name: want });
       if (r.ok) { changed++; bindingModel.touch(rec.key, { title, area: cwd, topicName: want }); }
@@ -1008,13 +1008,13 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     const rec = bindingModel.get(chatId, threadId);
     if (!name) return send(chatId, threadId, 'Формат: /title <новое название>', true);
     if (!rec || !rec.sessionId) return send(chatId, threadId, 'В теме ещё нет сессии — напишите задачу.', true);
-    if (isServiceTopic(rec, chatId, threadId, TOPIC_ALIASES) || isProtectedTopicName(topicName(rec.area || WORKDIR, name))) {
+    if (isServiceTopic(rec, chatId, threadId, TOPIC_ALIASES) || isProtectedTopicName(topicName(rec.area || WORKDIR, name, rec.sessionId || rec.key))) {
       return send(chatId, threadId, 'Служебную тему не переименовываю: имя ей задаёт человек.', true);
     }
     try {
       await getApi().then((api) => api.rename(rec.sessionId, name));
     } catch (e) { return send(chatId, threadId, 'Не смог переименовать сессию: ' + e.message, true); }
-    const full = topicName(rec.area || WORKDIR, name);
+    const full = topicName(rec.area || WORKDIR, name, rec.sessionId || rec.key);
     bindingModel.touch(key, { title: name, topicName: full });
     if (threadId) await tg('editForumTopic', { chat_id: chatId, message_thread_id: threadId, name: full });
     return send(chatId, threadId, `✏️ Тема и сессия: «${name}»`, true);

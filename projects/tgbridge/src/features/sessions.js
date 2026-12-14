@@ -175,7 +175,7 @@ async function autoSyncCatalog() {
  * @returns {Promise<{ok:boolean, chatId?:number, threadId?:number, name?:string, error?:string}>}
  */
 async function createTopicForSession(session) {
-  const name = topicName(session.cwd, session.title);
+  const name = topicName(session.cwd, session.title, session.sessionId || session.id);
   if (isProtectedTopicName(name)) return { ok: false, error: 'protected' };
   const group = groupForArea(session.cwd);
   const chatId = Number(group.chatId) || primaryChatId();
