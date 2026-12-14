@@ -3,7 +3,7 @@ topic: E1.3 — классы действий dsh-tags
 branch: feat/e1-tags-actions-1
 worktree: .worktrees/e1-tags-actions-1
 date: 2026-12-14
-guards: логик 6, навигатор 8, методист 0
+guards: логик 6, навигатор 8, методист 4
 status: в работе
 ---
 ## Цель
