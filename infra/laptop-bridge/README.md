@@ -97,6 +97,22 @@ AGENTS.md § Терминал).
 `scripts/windows-plugins.ps1` — хранятся с UTF-8 BOM, и это сторожит тест
 `scripts/windows-plugins.test.mjs`.
 
+### Запуск одной строкой (Windows, без PATH и без папки скрипта)
+
+Две ошибки, которые ловит каждый, кто открывает PowerShell не в папке скрипта:
+`pwm` и `bridge` — не программы, а инструмент uv и наш `.ps1`. Поэтому полный путь:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Status
+```
+
+`-Status` показывает, что поднято; `-All` поднимает сенсор в отдельном окне и туннель
+в текущем. Если `pwm` ругается «не найден» внутри скрипта — это другой случай:
+каталог инструментов uv не в PATH, лечится строкой из шага 4.
+
+**Строки бывают «для сервера» и «для ноутбука».** Серверные (`sudo`, `/opt/…`) в
+PowerShell не работают и дают `Sudo is disabled on this machine` — это не поломка
+ноутбука, а строка не из того места.
 ### WSL2 (полигон, не dgs)
 
 1. `uv tool install perplexity-web-mcp-cli` — один раз; Python 3.10–3.13.
