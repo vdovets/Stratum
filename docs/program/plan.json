@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T14:29:52.449Z",
+  "updated": "2026-12-14T14:30:28.271Z",
   "owner": "владелец",
-  "current": "E2.4.3",
-  "next": "E2.4.3",
+  "current": "E2.4.2",
+  "next": "E2.4.2",
   "pulse": {
-    "now": "E2.4.2 закрыт: WAL/binding/unknown/recovery; следующий E2.4.3 guards",
-    "next": "E2.4.3 · guards вторым модулем",
+    "now": "E2.4.2 в работе: boundary/WAL/23 теста; PR #804 draft",
+    "next": "E2.4.2 · после мержа PR #804",
     "last_full_run": "2026-12-14",
     "note": "Живой DSH reload/kill и защита журнала от root — отдельные проверки."
   },
@@ -461,7 +461,7 @@
         {
           "id": "E2.4.2",
           "title": "Граница действий и восстановление",
-          "status": "done",
+          "status": "doing",
           "gate": "Таблица A–D; host проверяет права; approval привязан к модулю/цели/аргументам/версии; intent в журнал до изменения; unknown при сбое; fault injection. reload без дублей.",
           "summary": "Классы — исполняемая граница; intent/outcome/unknown и reload без дублей.",
           "why": "Иначе approval можно обойти или подменить после «да».",
