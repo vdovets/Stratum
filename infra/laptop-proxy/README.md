@@ -33,13 +33,16 @@ node infra/laptop-proxy/index.mjs --port 8412 --upstream http://172.20.0.1:8410/
 
 ## Как включить (после выкладки сервиса)
 
-1. Сервис в стеке `dsh`: блок в `infra/dsh/docker-compose.yml` (`laptop-proxy`,
-   порт только `127.0.0.1:8412`, образ `node:22-alpine`, файл монтируется из
-   `/opt/stacks/dsh/laptop-proxy/index.mjs`). Выкладка — Portainer, как обычный стек.
-2. В профиле заменить URL бандла: `http://172.20.0.1:8410/mcp` →
-   `http://127.0.0.1:8412/mcp` и перезагрузить DSH (делает владелец, не рабочая сессия).
-3. Проверка: `node infra/laptop-bridge/probe.mjs --host 127.0.0.1 --port 8412 --tools`
-   отвечает четырьмя именами; агент видит `sensor_*`.
+1. Положить файл на хост: `sudo install -D -m 644 infra/laptop-proxy/index.mjs /opt/stacks/dsh/laptop-proxy/index.mjs`.
+2. Выложить стек `dsh` из Portainer (сервис `laptop-proxy` уже в
+   `infra/dsh/docker-compose.yml`, сеть `proxy_net`, порт наружу не публикуется).
+3. В профиле заменить URL бандла: `http://172.20.0.1:8410/mcp` →
+   `http://laptop-proxy:8412/mcp` и перезагрузить DSH — делает владелец, не рабочая
+   сессия. Адрес именно по имени сервиса: `127.0.0.1` внутри контейнера `dsh` — это
+   его собственный loopback, а не прокси.
+4. Проверка: из контейнера `dsh`
+   `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --tools` отвечает
+   четырьмя именами; агент видит `sensor_*`.
 
 **Откат:** вернуть URL бандла на `172.20.0.1:8410/mcp`, перезагрузить DSH. Прокси
 можно оставить выключенным — он ничего не хранит.

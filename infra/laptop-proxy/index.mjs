@@ -16,7 +16,13 @@
 import http from 'node:http'
 
 const PROTOCOL = '2025-06-18'
-const DEFAULTS = { port: 8412, host: '127.0.0.1', upstream: 'http://172.20.0.1:8410/mcp', timeout: 5000 }
+const DEFAULTS = {
+  port: 8412,
+  host: '127.0.0.1',
+  upstream: 'http://172.20.0.1:8410/mcp',
+  timeout: 5000,      // служебные запросы: initialize, tools/list
+  callTimeout: 180000, // tools/call: Deep Research и модели отвечают минутами
+}
 
 export function parseArgs(argv) {
   const out = { ...DEFAULTS }
@@ -97,12 +103,12 @@ export function catalogue(upstreamTools) {
 
 // --- клиент к ноутбуку -----------------------------------------------------
 
-export function makeUpstream({ url, timeout }) {
+export function makeUpstream({ url, timeout = DEFAULTS.timeout, callTimeout = DEFAULTS.callTimeout }) {
   let session = null
 
-  async function rpc(body) {
+  async function rpc(body, limit = timeout) {
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeout)
+    const timer = setTimeout(() => controller.abort(), limit)
     try {
       const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }
       if (session) headers['mcp-session-id'] = session
@@ -110,6 +116,12 @@ export function makeUpstream({ url, timeout }) {
       const header = res.headers.get('mcp-session-id')
       if (header) session = header
       const text = await res.text()
+      if ((res.status === 404 || res.status === 410) && session) {
+        // Сессию на той стороне забыли (перезапуск моста или туннеля):
+        // сбрасываем и один раз повторяем — иначе сенсор мёртв до рестарта.
+        session = null
+        return { ok: false, status: res.status, payload: null, retry: true }
+      }
       return { ok: res.ok, status: res.status, payload: parsePayload(text) }
     } catch (err) {
       const code = err.name === 'AbortError' ? 'TIMEOUT' : err.cause?.code || err.code || 'ERROR'
@@ -120,6 +132,8 @@ export function makeUpstream({ url, timeout }) {
   }
 
   return {
+    timeout,
+    callTimeout,
     async ensureSession() {
       if (session) return { ok: true }
       const init = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'stratum-laptop-proxy', version: '0.1.0' } } })
@@ -136,12 +150,20 @@ export function makeUpstream({ url, timeout }) {
 
 export function parsePayload(text) {
   if (!text) return null
-  const line = text.split('\n').find((l) => l.startsWith('data:'))
-  try {
-    return JSON.parse((line ?? text).replace(/^data:\s*/, ''))
-  } catch {
-    return null
+  const lines = text.split('\n').filter((l) => l.startsWith('data:'))
+  const candidates = lines.length ? lines.map((l) => l.replace(/^data:\s*/, '')) : [text]
+  let last = null
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate)
+      // Прогресс и уведомления едут отдельными посылками: ждём ту, где есть ответ.
+      if (parsed && (parsed.result !== undefined || parsed.error !== undefined)) last = parsed
+      else if (!last) last = parsed
+    } catch {
+      // мусорная строка не должна ломать разбор
+    }
   }
+  return last
 }
 
 // --- ответы на MCP ---------------------------------------------------------
@@ -180,10 +202,17 @@ export async function handleToolCall(request, upstream) {
       ? { query: args.query, intent: args.mode === 'standard' ? 'standard' : 'quick' }
       : {}
 
-  const answer = await upstream.rpc({
+  const call = {
     jsonrpc: '2.0', id: 3, method: 'tools/call',
     params: { name: target, arguments: forwarded },
-  })
+  }
+  // Долгий таймаут: Deep Research и модели отвечают минутами. Если сессия на
+  // той стороне протухла (404/410) — повторяем один раз после нового initialize.
+  let answer = await upstream.rpc(call, upstream.callTimeout)
+  if (!answer.ok && answer.retry) {
+    const again = await upstream.ensureSession()
+    if (again.ok) answer = await upstream.rpc(call, upstream.callTimeout)
+  }
   if (!answer.ok) return refuse(request.id, explainUpstream(answer), -32000)
 
   const payload = answer.payload
@@ -258,7 +287,7 @@ if (invokedDirectly) {
     console.log('usage: node infra/laptop-proxy/index.mjs [--port 8412] [--host 127.0.0.1] [--upstream http://172.20.0.1:8410/mcp]')
     process.exit(0)
   }
-  const upstream = makeUpstream({ url: opts.upstream, timeout: opts.timeout })
+  const upstream = makeUpstream({ url: opts.upstream, timeout: opts.timeout, callTimeout: opts.callTimeout })
   createServer(upstream).listen(opts.port, opts.host, () => {
     console.log(`прокси сенсора: http://${opts.host}:${opts.port}/mcp → ${opts.upstream} (4 инструмента вместо 34)`)
   })

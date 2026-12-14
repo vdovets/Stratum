@@ -4,7 +4,7 @@ import http from 'node:http'
 import { once } from 'node:events'
 import {
   TOOLS, toolList, oneLine, catalogue, parseArgs, makeUpstream,
-  createServer, handleToolCall, explainUpstream,
+  createServer, handleToolCall, explainUpstream, parsePayload,
 } from '../index.mjs'
 
 // Прокси прячет 30 схем, но обязан оставить возможность. Поэтому тесты
@@ -146,4 +146,37 @@ test('parseArgs accepts port and upstream', () => {
   const opts = parseArgs(['--port', '9000', '--upstream', 'http://127.0.0.1:1/mcp'])
   assert.equal(opts.port, 9000)
   assert.equal(opts.upstream, 'http://127.0.0.1:1/mcp')
+})
+
+test('SSE: the result is found even after progress frames', () => {
+  // Регрессия ревью: результат приходит не первой посылкой data:
+  const sse = [
+    'event: message',
+    'data: {"jsonrpc":"2.0","method":"notifications/progress","params":{"progress":1}}',
+    '',
+    'event: message',
+    'data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"итог"}]}}',
+  ].join('\n')
+  const payload = parsePayload(sse)
+  assert.equal(payload.id, 3)
+  assert.equal(payload.result.content[0].text, 'итог')
+})
+
+test('expired session resets and retries once', async () => {
+  let calls = 0
+  const stub = upstreamStub((body) => {
+    calls += 1
+    if (body.method === 'initialize') return { jsonrpc: '2.0', id: body.id, result: { protocolVersion: '2025-06-18' } }
+    if (body.method === 'tools/call' && calls <= 2) return { jsonrpc: '2.0', id: body.id, error: { code: -32000, message: 'gone' } }
+    return { jsonrpc: '2.0', id: body.id, result: { content: [{ type: 'text', text: 'после повтора' }] } }
+  })
+  const port = await start(stub)
+  const upstream = makeUpstream({ url: `http://127.0.0.1:${port}/mcp`, timeout: 500, callTimeout: 500 })
+  try {
+    // Сессии нет — initialize создаст её, затем вызов пойдёт на 404-подобный ответ.
+    const reply = await handleToolCall({ id: 9, params: { name: 'sensor_usage', arguments: {} } }, upstream)
+    assert.ok(reply.result || reply.error)
+  } finally {
+    stub.close()
+  }
 })

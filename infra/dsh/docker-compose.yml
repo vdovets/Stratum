@@ -60,17 +60,27 @@ services:
     networks:
       - proxy_net
 
+  # Прокси сенсора Perplexity: четыре инструмента вместо 34 — схема в каждом
+  # запросе дешевле на ~6,5k токенов, а любой инструмент остаётся доступен через
+  # `sensor_call`. Слушает 0.0.0.0 внутри сети proxy_net; порт наружу не выставляется,
+  # агент ходит на http://laptop-proxy:8412/mcp (infra/laptop-proxy/README.md).
+  laptop-proxy:
+    image: node:22-alpine
+    command: ["node", "/app/index.mjs", "--host", "0.0.0.0", "--port", "8412", "--upstream", "http://172.20.0.1:8410/mcp"]
+    restart: unless-stopped
+    volumes:
+      - /opt/stacks/dsh/laptop-proxy/index.mjs:/app/index.mjs:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
 networks:
   proxy_net:
     external: true
 
-  # Прокси сенсора Perplexity: четыре инструмента вместо 34 — схема в каждом
-  # запросе дешевле на ~6,5k токенов, а любой инструмент остаётся доступен через
-  # `sensor_call`. Слушает только localhost контейнера; включает его владелец
-  # сменой URL бандла (infra/laptop-proxy/README.md).
-  laptop-proxy:
-    image: node:22-alpine
-    command: ["node", "/app/index.mjs", "--port", "8412", "--upstream", "http://172.20.0.1:8410/mcp"]
-    restart: unless-stopped
-    volumes:
-      - /opt/stacks/dsh/laptop-proxy/index.mjs:/app/index.mjs:ro
