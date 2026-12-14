@@ -131,7 +131,7 @@ test('CLI guard пишет guard.finding, stats читает его', () => {
   const dir = root()
   const cli = join(process.cwd(), 'scripts', 'spiral-event.mjs')
   const out = execFileSync(process.execPath, [
-    cli, 'guard', 'logic', '--findings', '2', '--p1', '0', '--root', dir, '--session', 's1',
+    cli, 'guard', 'logic', '--findings', '2', '--p1', '0', '--note', 'tooling: тест', '--root', dir, '--session', 's1',
   ], { encoding: 'utf8' })
   assert.match(out, /записано: guard\.finding · logic/)
   const row = read({ root: dir })[0]
