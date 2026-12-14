@@ -7,6 +7,7 @@
  * @exports pickCard, closeCard, findBranch
  */
 import { execFileSync } from 'node:child_process'
+import { expectedBlocks } from './lib/blocks-threshold.mjs'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -111,8 +112,9 @@ export function checkBlocks(report, { minBlocks = 1, ratioSteps = 40 } = {}) {
   const steps = Number(report.steps) || 0
   const blocks = Number(report.blocks) || 0
   const warnings = []
-  // Один порог с recall.mjs --blocks: норма — хотя бы строка на 40 шагов.
-  const expected = Math.max(1, Math.floor(steps / ratioSteps))
+  // Один порог с recall.mjs --blocks — из общей функции: две формулы
+  // расходились ровно на сессии 14.12 (482 шага, 12 строк).
+  const expected = expectedBlocks(steps, ratioSteps)
   if (blocks < expected) {
     warnings.push(`шагов ${steps}, строк «Простыми словами» ${blocks} — ожидалось не меньше ${expected} (одна на блок)`)
   }

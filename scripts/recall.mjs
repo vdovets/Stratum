@@ -25,6 +25,7 @@
  *
  * Код возврата: 0 — ок, 1 — нет выжимки/ничего не нашлось, 2 — аргументы.
  */
+import { expectedBlocks, RATIO_STEPS } from './lib/blocks-threshold.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, basename } from 'node:path'
 import { homedir } from 'node:os'
@@ -289,9 +290,12 @@ export function main(argv = process.argv.slice(2)) {
       print('нарушение: длинная сессия без строки «Простыми словами» (AGENTS §План и цель)')
       return 1
     }
-    if (report.steps > 40 && report.blocks * 40 < report.steps) {
-      // Одна строка на 400 шагов формально «есть», а правила «в каждом блоке» не выполняет.
-      print('предупреждение: строк «Простыми словами» меньше, чем раз в 40 шагов — правило про каждый блок не выполняется')
+    if (report.steps > RATIO_STEPS) {
+      // Тот же порог, что у session-close: одна функция, а не две формулы.
+      const need = expectedBlocks(report.steps)
+      if (report.blocks < need) {
+        print('предупреждение: строк «Простыми словами» ' + report.blocks + ', ожидалось не меньше ' + need + ' — правило про каждый блок не выполняется')
+      }
     }
     return 0
   }

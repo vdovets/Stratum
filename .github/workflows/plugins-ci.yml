@@ -121,6 +121,8 @@ jobs:
         run: node --test scripts/knowledge-map.test.mjs
       - name: Тесты выжимки истории (реплики, секреты, IDF, сниппет)
         run: node --test scripts/recall.test.mjs
+      - name: Тесты порога «Простыми словами» и журнала инцидентов
+        run: node --test scripts/lib/blocks-threshold.test.mjs scripts/spiral-journal-check.test.mjs
       - name: Тесты журнала обходов и лимита двух PR (S-2026-12-0096)
         run: node --test scripts/lib/bypass-log.test.mjs scripts/lib/pr-limit.test.mjs
       - name: Тесты состояния памяти (документы, фрагменты, свежесть, письмо var/state)

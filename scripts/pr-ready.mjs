@@ -32,6 +32,7 @@ export const STEPS = [
   { name: 'карточки сессий', script: 'scripts/check-session-card.mjs', args: ['--all'], scope: 'own', cardsFromDiff: true },
   { name: 'живые ссылки', script: 'scripts/links-check.mjs', args: [], scope: 'repo' },
   { name: 'структура документов', script: 'scripts/check-docs-structure.mjs', args: ['--quiet'], scope: 'repo' },
+  { name: 'журнал инцидентов', script: 'scripts/spiral-journal-check.mjs', args: ['--check'], scope: 'repo' },
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
 ]
 
