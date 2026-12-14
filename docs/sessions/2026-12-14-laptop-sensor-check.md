@@ -33,7 +33,7 @@ guards: логик 5, навигатор 3, методист 3
 - приёмка: 4 вопроса, замер до/после — `inbox/acceptance/2026-12-14-laptop-sensor-check.md`.
 ## Публикация
 
-нет
+44d9824
 ## Дифф
 
 - `docs/backlog.md`, `docs/laptop-sensor-lazy.md`, `docs/laptop-bridge.md`, `docs/sessions/2026-12-14-laptop-sensor-check.md`.
