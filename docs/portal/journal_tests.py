@@ -50,7 +50,16 @@ def tests_html(plan, statuses):
         rows = []
         for test in group.get('tests', []):
             st, note = status_of(statuses, test['id'])
-            note_html = f'<div class="note">{html.escape(note)}</div>' if note else ''
+            value = statuses.get(test['id']) or {}
+            stale = bool(value.get('stale'))
+            stale_note = ''
+            if stale:
+                reason = str(value.get('skipNote') or '')
+                stale_note = 'в этом прогоне не проверялось' + (': ' + reason if reason else '')
+            shown = note
+            if stale_note:
+                shown = (note + ' · ' + stale_note) if note else stale_note
+            note_html = f'<div class="note">{html.escape(shown)}</div>' if shown else ''
             mode = MODE.get(test.get('mode', 'auto'), test.get('mode', ''))
             rows.append(
                 f'<tr class="{st}"><td class="s">{ICON[st]}</td>'
@@ -74,9 +83,12 @@ def page(plan, status, findings, shell):
     pass_n = values.count('pass')
     fail_n = values.count('fail')
     todo_n = len(tests) - pass_n - fail_n
+    stale_n = sum(1 for t in tests
+                  if (status.get('tests', {}).get(t['id']) or {}).get('stale'))
     open_findings = [x for x in findings.get('items', []) if x.get('status') == 'open']
     meta = (f'прогон {status.get("run", "—")} · обновлено {status.get("updated", "—")} · '
-            f'открытых находок {len(open_findings)}')
+            f'открытых находок {len(open_findings)}'
+            + (f' · не проверялось сейчас: {stale_n}' if stale_n else ''))
     body = f"""
 <p class="lead">Полигон журнала: доступность, ссылки, двуязычие, счётчик,
 безопасность, мобильный вид и редакция. Автотесты — <code>scripts/journal-check.mjs</code>,
