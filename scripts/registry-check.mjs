@@ -2,10 +2,10 @@
 /**
  * @file scripts/registry-check.mjs
  * @role Проверка реестра страниц портала `docs/portal/registry.json`: строки целы,
- *       адреса не повторяются, группы идут подряд, источники на диске, бюджет корней.
+ *       адреса не повторяются, группы и папки идут подряд, источники на диске, бюджет корней.
  * @usage node scripts/registry-check.mjs [--root DIR] [--quiet]
- * @invariants Только читает; сборку и python не запускает. Бюджет корней — предупреждение,
- *             а не ошибка: сейчас групп 12 при бюджете 7, дерево ждёт решения владельца.
+ * @invariants Только читает; сборку и python не запускает. Бюджет корней — ошибка:
+ *             дерево из семи корней решено владельцем 14.12 (дальше — только внутрь).
  * @exports checkRegistry, readRegistry, REGISTRY_PATH
  */
 import { existsSync, readFileSync } from 'node:fs'
@@ -52,6 +52,8 @@ export function checkRegistry(registry, { root = DEFAULT_ROOT, stat = existsSync
   const closed = new Set()
   const seenGroups = []
   let lastGroup = null
+  let lastFolder = null
+  const seenFolders = new Set()
   pages.forEach((page, i) => {
     const where = `registry.json: строка ${i + 1}` + (page?.slug ? ` (${page.slug})` : '')
     for (const field of ['slug', 'title', 'group', 'source', 'checked']) {
@@ -72,6 +74,21 @@ export function checkRegistry(registry, { root = DEFAULT_ROOT, stat = existsSync
         closed.add(lastGroup)
         seenGroups.push(page.group)
         lastGroup = page.group
+        lastFolder = null
+        seenFolders.clear()
+      }
+      const folder = typeof page?.folder === 'string' ? page.folder.trim() : ''
+      if (page?.folder !== undefined && (typeof page.folder !== 'string' || !folder)) {
+        errors.push(`${where}: folder должен быть непустой строкой`)
+      }
+      if (folder) {
+        if (folder !== lastFolder) {
+          if (seenFolders.has(folder)) errors.push(`${where}: папка «${folder}» в группе «${page.group}» идёт не подряд`)
+          seenFolders.add(folder)
+          lastFolder = folder
+        }
+      } else {
+        lastFolder = null
       }
     }
     if (typeof page?.source === 'string' && LOCAL_SOURCE.test(page.source)) {
@@ -92,7 +109,7 @@ export function checkRegistry(registry, { root = DEFAULT_ROOT, stat = existsSync
   if (!Number.isInteger(budget) || budget <= 0) {
     errors.push('registry.json: нет бюджета корней (roots_budget) — нужно целое положительное')
   } else if (groups && groups.length > budget) {
-    warnings.push(`registry.json: корней ${groups.length} при бюджете ${budget} — свести к ${budget} ждёт решения владельца`)
+    errors.push(`registry.json: корней ${groups.length} при бюджете ${budget} — восьмой корень не заводится`)
   }
   return { errors, warnings }
 }

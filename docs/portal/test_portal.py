@@ -158,8 +158,16 @@ def main(out=None):
     for name in sorted(set(pages) - built):
         errors.append(f'страница есть в PAGES, но не собрана: {name}')
 
-    # Меню строится из PAGES; проверяем, что в нём ровно те же страницы.
-    nav_pages = [href for _group, items in build.nav_tree() for href, _label in items
+    # Меню строится из реестра; проверяем, что в нём ровно те же страницы.
+    # Папка меню — тройка ('folder', имя, [(href, label), …]) — разворачиваем.
+    def menu_pages(items):
+        for item in items:
+            if len(item) == 3 and item[0] == 'folder':
+                yield from item[2]
+            else:
+                yield item
+    nav_pages = [href for _group, items in build.nav_tree()
+                 for href, _label in menu_pages(items)
                  if not href.startswith('http')]
     if len(nav_pages) != len(set(nav_pages)):
         errors.append('в меню есть повторы: ' + ', '.join(

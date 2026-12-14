@@ -53,11 +53,25 @@ test('реестр: нет бюджета корней — ошибка', () => 
   assert.ok(res.errors.some((e) => e.includes('roots_budget')))
 })
 
-test('реестр: бюджет корней — предупреждение, не ошибка', () => {
+test('реестр: бюджет корней — ошибка (восьмой корень не заводится)', () => {
   const pages = [page({ slug: 'a.html', source: 'docs/portal/index_body.html' }), page({ slug: 'b.html', group: 'Бот', source: 'docs/portal/index_body.html' })]
   const res = check({ groups: ['Панель', 'Бот'], roots_budget: 1, pages })
-  assert.deepEqual(res.errors, [])
-  assert.ok(res.warnings.some((w) => w.includes('при бюджете 1')))
+  assert.ok(res.errors.some((e) => e.includes('при бюджете 1')))
+})
+
+test('реестр: папка идёт не подряд — ошибка', () => {
+  const pages = [
+    page({ slug: 'a.html', folder: 'Тесты' }),
+    page({ slug: 'b.html' }),
+    page({ slug: 'c.html', folder: 'Тесты' }),
+  ]
+  const res = check({ groups: ['Панель'], pages })
+  assert.ok(res.errors.some((e) => e.includes('папка «Тесты»') && e.includes('не подряд')))
+})
+
+test('реестр: папка — строка, а не пустота', () => {
+  const res = check({ groups: ['Панель'], pages: [page({ folder: '' })] })
+  assert.ok(res.errors.some((e) => e.includes('folder должен')))
 })
 
 test('реестр: группа объявлена, но пуста — ошибка', () => {
