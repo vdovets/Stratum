@@ -14,6 +14,24 @@ import { execSync } from 'node:child_process'
 
 const conflictBlock = /<<<<<<< HEAD\n([\s\S]*?)=======\n([\s\S]*?)>>>>>>> [^\n]*\n/g
 
+/** Убирает повторные строки таблиц с одним номером объекта (DC-88, PR-61 …).
+ * Из двух записей остаётся более информативная: с ✅ или просто более длинная. */
+export function dedupeIds(text) {
+  const rows = text.split('\n')
+  const seen = new Map()
+  const drop = new Set()
+  rows.forEach((line, index) => {
+    const m = line.match(/^\|\s*((?:ST|DM|CR|TM|DT|NW|BT|PR|DC|EX|PL|RC|BK)-\d+)(?=[\s`|])/)
+    if (!m) return
+    const id = m[1]
+    if (!seen.has(id)) { seen.set(id, index); return }
+    const previous = seen.get(id)
+    const score = (l) => (l.includes('✅') ? 2 : 0) + l.length / 1000
+    if (score(line) > score(rows[previous])) { drop.add(previous); seen.set(id, index) } else drop.add(index)
+  })
+  return rows.filter((_, index) => !drop.has(index)).join('\n')
+}
+
 /** Разрешает все конфликтные блоки в тексте. Чистая функция — её и тестируем. */
 export function resolveConflicts(text) {
   return text.replace(conflictBlock, (_m, ours, theirs) => {
@@ -46,7 +64,8 @@ if (invokedDirectly) {
   }
 
   for (const file of conflicted) {
-    writeFileSync(file, resolveConflicts(readFileSync(file, 'utf8')))
+    const applied = dedupeIds(resolveConflicts(readFileSync(file, 'utf8')))
+    writeFileSync(file, applied)
     execSync(`git add ${JSON.stringify(file)}`)
     console.log(`разрешён: ${file}`)
   }

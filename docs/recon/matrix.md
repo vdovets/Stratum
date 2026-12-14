@@ -334,7 +334,6 @@ Telegram, 46 страниц портала — 1.13.0).
 
 | DC-88 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост «ноутбук → сервер»; проверка — `node infra/laptop-bridge/probe.mjs` и `node --test infra/laptop-bridge/test/*.test.mjs` (7) |
 
-| DC-88 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост работает (живой вызов агентом 0,8–1,8 с, отказ 82 мс); проверка — `node infra/laptop-bridge/probe.mjs --tools` и 12 тестов |
 | DC-89 `dgs-clean-install.md` | ➖ | ✅ | 2026-12-14: dgs переустановлен, три плагина поставлены приложением; Gemini — отказ владельца; проверка — строки установки в самом документе |
 
 ## Внешние сервисы
