@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T12:44:10.920Z",
+  "updated": "2026-12-14T12:47:31.097Z",
   "owner": "владелец",
   "current": "E2",
   "next": "E2.3",
@@ -386,11 +386,15 @@
         {
           "id": "E2.3",
           "title": "Канарейка",
-          "status": "todo",
+          "status": "doing",
           "gate": "Ночная проверка против upstream; красная блокирует обновление, а не работу.",
           "summary": "Политика совместимости.",
           "why": "DSH меняется.",
-          "evidence": [],
+          "evidence": [
+            "docs/experiments/e2-canary.md",
+            "scripts/dsh-upstream-canary.mjs",
+            ".github/workflows/dsh-canary.yml"
+          ],
           "check": "канарейка зелёная/красная",
           "flow": [
             "upstream",
@@ -399,7 +403,7 @@
             "решение"
           ],
           "owner": "agent",
-          "updated": "2026-12-14"
+          "updated": "2026-12-14T12:47:31.096Z"
         }
       ],
       "updated": "2026-12-14T12:16:12.161Z"
