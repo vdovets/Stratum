@@ -24,6 +24,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Мост ноутбук → сервер 2: проверка сенсора через прокси | `docs/laptop-sensor-ok-1` | `.agents/worktrees/docs/laptop-sensor-ok-1` | — | в работе | 2026-12-14 |
 | Паритет dgs: слепок под Windows и честная страница плагинов | `docs/dgs-debts-14` | `.agents/worktrees/docs/dgs-debts-14` | — | в работе | 2026-12-14 |
 | Паритет dgs: слепок снят — факты десктопа занесены, S1 закрыт | `docs/dgs-snapshot-14` | `.agents/worktrees/docs/dgs-snapshot-14` | — | в работе | 2026-12-14 |
+| Паритет dgs: сценарий S4 исправлен — подтверждение на записи вне папки | `docs/dgs-s4-fix-14` | `.agents/worktrees/docs/dgs-s4-fix-14` | — | в работе | 2026-12-14 |
 | Пульс портала 14.12 — четыре проверки и окно pulse | `chore/pulse-20261214` | `.worktrees/pulse-20261214` | — | в работе | 2026-12-14 |
 | Реестр тем: витрина в вебе и PWA | `feat/registry-pwa-1` | `.worktrees/registry-pwa-1` | — | в работе | 2026-12-14 |
 | Реестр тем: ссылки, МСК и флаги | `feat/registry-showcase-2` | `.worktrees/registry-showcase-2` | — | в работе | 2026-12-14 |
