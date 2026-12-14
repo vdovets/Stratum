@@ -4,7 +4,7 @@ branch: feat/spiral-ui-tabs-1
 pr: '#814'
 worktree: .worktrees/spiral-ui-tabs-1
 date: 2026-12-14
-guards: логик 5, навигатор 4, методист 6
+guards: логик 5, навигатор 4, методист 4
 status: в работе
 ---
 ## Цель
@@ -31,4 +31,4 @@ status: в работе
 infra/spiral-notes/*, infra/spiral-bookmarks/*, infra/spiral-home; docs/portal/{plugins.md,code-review.json}, docs/dsh-plugins.md, docs/recon/{registry.md,matrix.md}, docs/program/plan.json, scripts/portal-sync.mjs, .github/workflows/plugins-ci.yml, docs/backlog.md, карточка.
 Второе мнение E6.9: запрос подготовлен `inbox/second-opinion-code-spiral-notes-memory.md`, сенсор ответил «демон Perplexity не запущен»; P2/P3 стражей — в бэклоге.
 Простыми словами: заметка может стать кандидатом в память, но сначала лежит в карантине и ждёт ручного «да» владельца.
-стражи: логик 5, навигатор 4, методист 6
+стражи: логик 5, навигатор 4, методист 4
