@@ -116,3 +116,22 @@ test('collectSessions: шаблон _template.md не становится ст�
   assert.equal(skipped.includes('_template.md'), false)
 })
 
+
+test('ручная таблица перед блоком вычищается, а не дублирует индекс', async () => {
+  const { stripManualTable } = await import('./sessions-index.mjs')
+  const text = [
+    '# Активные сессии',
+    '',
+    '| Тема | Ветка |',
+    '|---|---|',
+    '| Старая строка | `docs/old-1` |',
+    '',
+    '<!-- sessions:start -->',
+    '| Тема | Ветка |',
+    '<!-- sessions:end -->',
+  ].join('\n')
+  const clean = stripManualTable(text)
+  assert.equal(clean.includes('Старая строка'), false, 'ручной строки больше нет')
+  assert.equal(clean.includes('<!-- sessions:start -->'), true, 'сгенерированный блок на месте')
+  assert.match(clean, /^# Активные сессии/, 'шапка файла сохраняется')
+})

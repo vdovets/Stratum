@@ -119,6 +119,12 @@ export function changedLineStats({ base = 'origin/main', git = defaultGit } = {}
   return out
 }
 
+/** Явная страница из тела PR: `portal-page: docs/portal/memory.md`. */
+export function readPageMarker({ body = '' } = {}) {
+  const match = /^\s*portal-page:\s*(docs\/portal\/[\w./-]+\.md)\s*$/mi.exec(String(body || ''))
+  return match ? match[1] : ''
+}
+
 /** Причина обхода: явный флаг важнее маркера в теле PR. */
 export function readBypass({ body = '', bypass = '' } = {}) {
   if (bypass) return String(bypass).trim()
@@ -137,6 +143,12 @@ export function checkPortal({ files = [], stats = null, contents = null, body = 
   }
   const touched = AREAS.filter((area) => files.some((file) => area.paths.some((p) => file.startsWith(p))))
   const product = touched.filter((area) => area.name !== 'портал')
+  // Классификатор угадывает по пути и ошибается (infra/dsh → «плагины»). Если автор
+  // назвал страницу явно и она в диффе — не гадаем (решение 14.12).
+  const marker = readPageMarker({ body })
+  if (product.length && marker && files.includes(marker)) {
+    return { ok: true, areas: product, reason: 'страница названа явно: ' + marker }
+  }
   if (product.length === 0) {
     return { ok: true, areas: [], reason: 'продуктовых правок нет — страница не нужна' }
   }

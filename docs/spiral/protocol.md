@@ -146,6 +146,9 @@
 `node scripts/spiral-event.mjs guard <logic|navigator|methodist> --findings N --p1 M`.
 Журнал `var/spiral/events.jsonl`, контракт — `docs/spiral/events.md`, панель —
 `/spiral.html`. Ошибка записи не отменяет стража.
+
+Пометка обязательна: `node scripts/spiral-event.mjs guard logic --findings N --p1 M --note "класс: что нашли"`.
+Числа без пометки следующий прогон не прочитает — он увидит только «находок N».
 6. В отчёте сессии — строка ровно `стражи: логик N, навигатор M, методист K`;
    модель Методиста (форк/карточка) — отдельной строкой примечания.
 
