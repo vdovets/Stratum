@@ -68,18 +68,16 @@ credential сервиса модель не вызывает. Секретов �
 DSH_HOME=/tmp/dsh-spike-home dsh headless --patch docs/experiments/dsh-spike-probe/event-overlay.yml "Reply with exactly: ok"
 # SPIKE_LOADED
 # SPIKE_EVENT session/created session-…
-# SPIKE_EVENT session/event permission/preset 0
-# SPIKE_EVENT session/event sandbox/mode 1
-# SPIKE_EVENT session/event approval/policy 2
+# SPIKE_EVENT session/event permission/preset {"preset":"workspace-write"}
+# SPIKE_EVENT session/event sandbox/mode {"mode":"workspace-write"}
+# SPIKE_EVENT session/event approval/policy {"policy":"ask"}
 # SPIKE_EVENT session/event agent/inbox/spliced 3
 # SPIKE_EVENT session/event turn/start 4
 # SPIKE_EVENT session/event step/start 6
 # затем MISSING_CREDENTIAL
 ```
 
-Плагин получил живое событие до попытки модельного вызова; живой профиль
-`web` не менялся. `session/event` приходит как `(session, event)`, а не одним
-аргументом. Ворота E0.5.2 ещё открыты: снимок/rollback профиля не проверены.
+Плагин получил живое событие до попытки модельного вызова; живой профиль `web` не менялся. `session/event` приходит как `(session, event)`, а не одним аргументом. Headless в этом профиле оставил политику `ask`, а не `never`; ответчика не было, но сам отказ в доступе мы не запрашивали. Ворота E0.5.2 ещё открыты: снимок/rollback профиля не проверены.
 
 ## Что это значит для E1
 

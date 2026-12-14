@@ -7,5 +7,8 @@ export const name = 'stratum-dsh-spike-event'
 export function apply(ctx) {
   console.error('SPIKE_LOADED')
   ctx.on('session/created', (session) => console.error('SPIKE_EVENT session/created', session?.id))
-  ctx.on('session/event', (session, event) => console.error('SPIKE_EVENT session/event', event?.type, event?.seq))
+  ctx.on('session/event', (session, event) => {
+    const extra = ['approval/policy', 'permission/preset', 'sandbox/mode'].includes(event?.type) ? JSON.stringify(event.data) : event?.seq
+    console.error('SPIKE_EVENT session/event', event?.type, extra)
+  })
 }
