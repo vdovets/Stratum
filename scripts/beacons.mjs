@@ -37,7 +37,7 @@ function parse(rest, allowed) {
   const opts = {}
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i]
-    if (arg === '--json') { opts.json = true; continue }
+    if (arg === '--json') { if (!allowed.includes('json')) fail('неизвестный флаг ' + arg); opts.json = true; continue }
     if (!arg.startsWith('--')) fail('лишний аргумент: ' + arg)
     const name = arg.slice(2)
     if (!allowed.includes(name)) fail('неизвестный флаг ' + arg)
@@ -108,7 +108,10 @@ function reportMode() {
   for (const item of result) {
     const same = item.returns.same
     const next = item.returns.next
-    console.log(`${item.key}: возможностей ${item.opportunities}; same-session ${same} (${percent(item.shares.same)}, Уилсон ${item.wilson.same.toFixed(3)}); next-session ${next} (${percent(item.shares.next)}, Уилсон ${item.wilson.next.toFixed(3)}); сессий ${item.sessions}, дней ${item.days}; observed ${item.observed}, dismissed ${item.dismissed} (${percent(item.dismissalShare)}), applied ${item.applied}; цена ${item.costRaw}, взвеш. ${item.costWeighted.toFixed(2)}; кандидат same=${item.candidate.same ? 'да' : 'нет'}, next=${item.candidate.next ? 'да' : 'нет'} — черновик L3, авто-действий нет`)
+    const effect = item.effect
+      ? `; применено ${item.effect.since}: same до ${item.effect.same.before}/после ${item.effect.same.after}, next до ${item.effect.next.before}/после ${item.effect.next.after}`
+      : ''
+    console.log(`${item.key}: возможностей ${item.opportunities}; same-session ${same} (${percent(item.shares.same)}, Уилсон ${item.wilson.same.toFixed(3)}); next-session ${next} (${percent(item.shares.next)}, Уилсон ${item.wilson.next.toFixed(3)}); сессий ${item.sessions}, дней ${item.days}; observed ${item.observed}, confirmed ${item.confirmed}, dismissed ${item.dismissed} (${percent(item.dismissalShare)}), applied ${item.applied}${item.appliedAt?.length ? ' [' + item.appliedAt.join(', ') + ']' : ''}${effect}; цена ${item.costRaw}, взвеш. ${item.costWeighted.toFixed(2)}; кандидат same=${item.candidate.same ? 'да' : 'нет'}, next=${item.candidate.next ? 'да' : 'нет'} — черновик L3, авто-действий нет`)
   }
 }
 

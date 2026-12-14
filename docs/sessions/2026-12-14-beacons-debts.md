@@ -5,7 +5,7 @@ branches: [fix/beacons-debts-1, docs/beacons-visible-1, docs/beacons-mechanics-1
 worktree: .worktrees/beacons-cli-1
 session: session-3eb95055-dfdb-4463-ac32-03c0666e782b
 date: 2026-12-14
-guards: pending
+guards: логик 5, навигатор 5, методист 1
 prs: [792, 795, 796, 799, 802, 803, 810]
 pr: —
 status: в работе
@@ -22,11 +22,11 @@ status: в работе
 - живой прогон на временном журнале: add два раза (`none`, `same-session`), list показал 2 строки, report: возможностей 2, same-session 1 (50.0%, Уилсон 0.095), кандидат нет, черновик L3, авто-действий нет; `var/spiral` не тронут.
 - `scripts/portal-sync.mjs` + тест: рабочее дерево и rename, 19/19; PR #810 влит `050872a`; S-2026-12-0109 `fixed`.
 ## Проверки
-- `node --test scripts/beacons.test.mjs` — 9/9; `node --test scripts/portal-sync.test.mjs` — 19/19; `links-check` чисто (698), `knowledge-map --check` 270/270, `check-docs-structure` ок; `check-secrets --all` чисто; `portal-sync --check --base origin/main` — продуктовых правок нет; стражи — pending; числа: 18:05 МСК.
+- `node --test scripts/beacons.test.mjs` — 12/12; `node --test scripts/portal-sync.test.mjs` — 19/19; `links-check` чисто (698), `knowledge-map --check` 270/270, `check-docs-structure` ок; `check-secrets --all` чисто; `portal-sync --check --base origin/main` — продуктовых правок нет; стражи: логик 5, навигатор 5, методист 1; числа: 18:10 МСК.
 ## Открыто
-- долгов заведено: 0 / в очередь: 0; P3-замечания стражей (`--files`/untracked-stats/gh-pr) — в отчёте, лимит 3 карточки/сессию занят (0107–0109).
+- долгов заведено: 1 / в очередь: 1 — P3 portal-sync (`--files`/untracked-stats/gh-pr); лимит 3 карточки/сессию занят (0107–0109).
 ## Сомнения
-- порог и затухание цены (90 дней) — черновик L3; точные значения не захардкожены как закон.
+- порог и затухание цены — `DRAFT_THRESHOLDS` (переопределяются в `buildReport`), черновик L3; точные значения не захардкожены как закон.
 - приёмка: 8 вопросов, до кода — `inbox/acceptance/2026-12-14-beacons-cli.md`.
 ## Публикация
 нет

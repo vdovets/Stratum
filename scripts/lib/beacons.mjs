@@ -13,6 +13,10 @@ import { repoRoot } from './spiral-events.mjs'
 export const SCHEMA_VERSION = 1
 export const MAX_LINE_BYTES = 2048
 export const COST_HALF_LIFE_DAYS = 90
+export const DRAFT_THRESHOLDS = {
+  minOpportunities: 20, minSessions: 3, minDays: 2, minWilson: 0.7,
+  factMinRepeats: 2, costHalfLifeDays: COST_HALF_LIFE_DAYS,
+}
 export const SIGNS = ['fact', 'preference', 'friction']
 export const REPEATS = ['same-session', 'next-session', 'none']
 export const STATUSES = ['observed', 'confirmed', 'dismissed', 'applied']
@@ -176,6 +180,9 @@ export function readBeacons({ root = repoRoot() } = {}) {
     try { row = JSON.parse(line) } catch { continue }
     if (!row || typeof row !== 'object' || Array.isArray(row)) continue
     if (typeof row.key !== 'string' || typeof row.entity !== 'string' || !SIGNS.includes(row.sign)) continue
+    if (typeof row.ts !== 'string' || typeof row.cost !== 'number' || !Number.isInteger(row.cost) || ![0, 1].includes(Number(row.exposure))) continue
+    if (!REPEATS.includes(row.repeat || 'none') || !STATUSES.includes(row.status || 'observed')) continue
+    if (row.schema_version !== undefined && row.schema_version !== 1) continue
     rows.push(row)
   }
   return rows
@@ -205,8 +212,12 @@ export function wilsonLower(returns, n, z = 1.96) {
   return Math.max(0, (center - margin) / denom)
 }
 
-function costWeight(cost, ageDays) {
-  return cost * 0.5 ** (Math.max(0, ageDays) / COST_HALF_LIFE_DAYS)
+function costWeight(cost, ageDays, halfLife = COST_HALF_LIFE_DAYS) {
+  return cost * 0.5 ** (Math.max(0, ageDays) / halfLife)
+}
+
+function costWeightFactory(halfLife = COST_HALF_LIFE_DAYS) {
+  return (cost, ageDays) => costWeight(cost, ageDays, halfLife)
 }
 
 /**
@@ -214,7 +225,7 @@ function costWeight(cost, ageDays) {
  * и истёкшего expires; возврат засчитывается только при совпадении answer_version
  * с предыдущей строкой того же ключа/сущности. Никаких авто-действий.
  */
-export function buildReport(rows, { now = Date.now() } = {}) {
+export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHOLDS } = {}) {
   const ordered = [...rows].sort((a, b) => (Date.parse(a.ts) || 0) - (Date.parse(b.ts) || 0))
   const lastVersion = new Map()
   const groups = new Map()
@@ -224,6 +235,7 @@ export function buildReport(rows, { now = Date.now() } = {}) {
       groups.set(key, {
         key, opportunities: 0, returns: { same: 0, next: 0 }, observed: 0, confirmed: 0,
         dismissed: 0, applied: 0, costRaw: 0, costWeighted: 0,
+        appliedDates: [], returnTimes: { same: [], next: [] },
         sessions: new Set(), days: new Set(),
       })
     }
@@ -231,11 +243,11 @@ export function buildReport(rows, { now = Date.now() } = {}) {
     const status = STATUSES.includes(row.status) ? row.status : 'observed'
     const exposure = Number(row.exposure)
     const repeat = REPEATS.includes(row.repeat) ? row.repeat : 'none'
-    const expired = Boolean(row.expires) && Date.parse(row.expires) < Date.parse(row.ts)
+    const expired = Boolean(row.expires) && Date.parse(row.expires) < now
     const entityKey = `${key}\u0000${row.entity}`
     const previous = lastVersion.get(entityKey)
     const sameVersion = String(row.answer_version ?? '') === String(previous ?? '')
-    const matchesPrevious = previous !== undefined && sameVersion
+    const matchesPrevious = lastVersion.has(entityKey) && sameVersion
     const eligible = status === 'confirmed' && exposure === 1 && row.severity !== 'P1' && !expired
     if (eligible) {
       g.opportunities += 1
@@ -244,14 +256,14 @@ export function buildReport(rows, { now = Date.now() } = {}) {
       const cost = Number(row.cost) || 0
       const ageDays = Math.max(0, (now - (Date.parse(row.ts) || now)) / 86400000)
       g.costRaw += cost
-      g.costWeighted += costWeight(cost, ageDays)
-      if (matchesPrevious && repeat === 'same-session') g.returns.same += 1
-      if (matchesPrevious && repeat === 'next-session') g.returns.next += 1
+      g.costWeighted += costWeightFactory(thresholds.costHalfLifeDays)(cost, ageDays)
+      if (matchesPrevious && repeat === 'same-session') { g.returns.same += 1; g.returnTimes.same.push(row.ts) }
+      if (matchesPrevious && repeat === 'next-session') { g.returns.next += 1; g.returnTimes.next.push(row.ts) }
     }
     if (status === 'observed') g.observed += 1
     if (status === 'dismissed') g.dismissed += 1
     if (status === 'confirmed') g.confirmed += 1
-    if (status === 'applied') g.applied += 1
+    if (status === 'applied') { g.applied += 1; if (row.applied_at) g.appliedDates.push(row.applied_at) }
     if (status !== 'applied') lastVersion.set(entityKey, row.answer_version)
   }
   return [...groups.values()].sort((a, b) => a.key.localeCompare(b.key)).map((g) => {
@@ -259,20 +271,30 @@ export function buildReport(rows, { now = Date.now() } = {}) {
     const shareNext = g.opportunities ? g.returns.next / g.opportunities : 0
     const wilsonSame = wilsonLower(g.returns.same, g.opportunities)
     const wilsonNext = wilsonLower(g.returns.next, g.opportunities)
-    const base = g.opportunities >= 20 && g.sessions.size >= 3 && g.days.size >= 2
-    const factEnough = DICTIONARY[g.key]?.sign !== 'fact' || (g.returns.same + g.returns.next) >= 2
+    const base = g.opportunities >= thresholds.minOpportunities && g.sessions.size >= thresholds.minSessions && g.days.size >= thresholds.minDays
+    const factEnough = DICTIONARY[g.key]?.sign !== 'fact' || (g.returns.same + g.returns.next) >= thresholds.factMinRepeats
     const dismissalDenom = g.confirmed + g.dismissed
+    const appliedAt = [...g.appliedDates].sort()
+    const latestApplied = appliedAt.length ? appliedAt[appliedAt.length - 1] : null
+    const splitByDate = (times) => {
+      const before = times.filter((ts) => Date.parse(ts) <= Date.parse(latestApplied)).length
+      return { before, after: times.length - before }
+    }
+    const effect = latestApplied
+      ? { since: latestApplied, same: splitByDate(g.returnTimes.same), next: splitByDate(g.returnTimes.next) }
+      : null
     return {
       key: g.key, opportunities: g.opportunities,
       returns: g.returns, shares: { same: shareSame, next: shareNext },
       wilson: { same: wilsonSame, next: wilsonNext },
       sessions: g.sessions.size, days: g.days.size,
-      observed: g.observed, dismissed: g.dismissed, applied: g.applied,
+      observed: g.observed, confirmed: g.confirmed, dismissed: g.dismissed, applied: g.applied,
+      appliedAt, effect,
       dismissalShare: dismissalDenom ? g.dismissed / dismissalDenom : 0,
       costRaw: g.costRaw, costWeighted: g.costWeighted,
       candidate: {
-        same: base && factEnough && wilsonSame >= 0.7,
-        next: base && factEnough && wilsonNext >= 0.7,
+        same: base && factEnough && wilsonSame >= thresholds.minWilson,
+        next: base && factEnough && wilsonNext >= thresholds.minWilson,
       },
       draft: true,
     }

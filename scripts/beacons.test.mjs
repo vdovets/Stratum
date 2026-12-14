@@ -4,18 +4,18 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, statSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, statSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import {
   addBeacon, buildReport, listBeacons, readBeacons,
-  beaconsPath, wilsonLower, BeaconError,
+  beaconsPath, wilsonLower, BeaconError, DICTIONARY,
 } from './lib/beacons.mjs'
 
 const root = () => mkdtempSync(join(tmpdir(), 'beacons-'))
 const row = (over = {}) => ({
-  key: 'page.right-drawer', entity: 'page:main', sign: 'fact', cost: 1,
+  schema_version: 1, key: 'page.right-drawer', entity: 'page:main', sign: 'fact', cost: 1,
   repeat: 'none', exposure: 1, status: 'confirmed', session: 's1',
   ts: '2026-12-14T10:00:00Z', answer_version: '1', ...over,
 })
@@ -106,6 +106,11 @@ test('report: раздельные доли, выжившие, excluded, answer_
   assert.ok(item.costWeighted <= item.costRaw)
   assert.ok(item.wilson.same < 0.7)
   assert.equal(item.draft, true)
+  assert.equal(item.confirmed, 7)
+  assert.deepEqual(item.appliedAt, ['2026-12-15'])
+  assert.equal(item.effect.same.before, 1)
+  assert.equal(item.effect.next.before, 0)
+  assert.equal(item.effect.next.after, 1)
   assert.equal(item.candidate.same, false)
 })
 
@@ -142,4 +147,30 @@ test('CLI add/list/report: живой прогон на временном жу�
   assert.equal(report.status, 0, report.stderr)
   assert.match(report.stdout, /черновик L3/)
   assert.match(report.stdout, /авто-действий нет/)
+})
+
+test('expires: истёк между ts и now — вне возможностей', () => {
+  const r = root()
+  addBeacon(row({ ts: '2026-12-14T10:00:00Z', expires: '2026-12-15' }), { root: r })
+  const [alive] = buildReport(readBeacons({ root: r }), { now: Date.parse('2026-12-14T12:00:00Z') })
+  assert.equal(alive.opportunities, 1)
+  const [expired] = buildReport(readBeacons({ root: r }), { now: Date.parse('2026-12-20T00:00:00Z') })
+  assert.equal(expired.opportunities, 0)
+})
+
+test('без answer_version две пустые версии совпадают — повтор засчитывается', () => {
+  const r = root()
+  addBeacon(row({ ts: '2026-12-14T10:00:00Z', answer_version: undefined }), { root: r })
+  addBeacon(row({ ts: '2026-12-14T11:00:00Z', answer_version: undefined, repeat: 'same-session' }), { root: r })
+  const [item] = buildReport(readBeacons({ root: r }), { now: Date.parse('2026-12-14T12:00:00Z') })
+  assert.equal(item.returns.same, 1)
+})
+
+test('словарь beacons.md совпадает с DICTIONARY по ключам и осям', () => {
+  const md = readFileSync(new URL('../docs/spiral/beacons.md', import.meta.url), 'utf8')
+  const rows = [...md.matchAll(/^\| `([^`]+)` \| `(fact|preference|friction)` \| (.+) \|$/gm)]
+  assert.equal(rows.length, Object.keys(DICTIONARY).length)
+  const fromDoc = Object.fromEntries(rows.map(([, key, sign]) => [key, sign]))
+  const fromCode = Object.fromEntries(Object.entries(DICTIONARY).map(([key, value]) => [key, value.sign]))
+  assert.deepEqual(fromDoc, fromCode)
 })
