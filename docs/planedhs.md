@@ -235,6 +235,9 @@ node scripts/plane-reconcile.mjs --json --days 3    # машинный отчё�
   [модель `parent`](https://github.com/johnxie/awesome-code-docs/blob/5bda1be23c6806e003283a4fa27a754fff54c7af/tutorials/plane-tutorial/03-issue-tracking.md));
 - **модули** — плоские «папки-разделы» (вложенных модулей нет), их можно держать как
   тематические разделы внутри проекта;
+  **14.12:** `module_view` включён в проекте `SES`; движок сам заводит модули из
+  виртуальных папок DSH (`session-folders.json`) и кладёт туда задачи сессий —
+  модуль = папка, вложенности нет, как и у виртуальных папок.
 - **cycles** — время, **initiatives** — над проектами.
 
 Проверено на нашем стенде: `Issue.parent` — `ForeignKey(Issue)`, то есть дерево

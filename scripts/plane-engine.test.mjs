@@ -11,7 +11,7 @@ import {
   ARCHIVE_GRACE_MS, WORK_STATE, DONE_STATE, MIRROR_START, MIRROR_TAIL,
   TOPIC_LABELS, THEME_TO_LABEL, MAX_CREATE_DEFAULT, themeOfTitle, labelForTitle,
   shortNameOfTitle, composeSessionTitle, planCreate, CREATE_WINDOW_MS,
-  resolveTaskId, planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, narrowState,
+  resolveTaskId, planActions, planFolderSync, mirrorHtml, applyMirrorSection, sectionOf, pruneState, narrowState,
 } from './lib/plane-engine-core.mjs';
 
 const now = Date.parse('2026-12-12T17:00:00Z');
@@ -432,4 +432,75 @@ test('ночной пульс хоста — служебная сессия: з
   const night = fresh({ id: 'night-pulse', title: 'Ночной пульс хоста в тему «Хост» · 2026-12-14' });
   const { actions } = planActions({ sessions: [night], tasks: tasks([]), now });
   assert.equal(actions.length, 0);
+});
+
+/* ---------- виртуальные папки DSH → модули Plane ---------- */
+
+const folderTasks = new Map([
+  ['SES-49', { id: 'SES-49', taskId: 'SES-49', issueId: 'issue-49', projectId: 'proj-ses', project: 'SES', slug: 'workspace' }],
+  ['SES-50', { id: 'SES-50', taskId: 'SES-50', issueId: 'issue-50', projectId: 'proj-ses', project: 'SES', slug: 'workspace' }],
+]);
+const folderProjects = new Map([['workspace:SES', { id: 'proj-ses', identifier: 'SES', slug: 'workspace' }]]);
+const folderWorkspaces = new Map([['ws-dsh', 'workspace']]);
+const folder = (over = {}) => ({ id: 'f1', name: 'Регламентные сессии', workspaceId: 'ws-dsh', ...over });
+
+test('папка DSH без модуля: новый модуль и добавление задачи сессии', () => {
+  const plan = planFolderSync({
+    folders: [folder()], assignments: { s1: 'f1' }, workspaceSlugs: folderWorkspaces, projects: folderProjects,
+    tasks: folderTasks, sessionTaskIds: { s1: 'SES-49' }, modulesByProject: new Map([['proj-ses', []]]), prevFolders: {},
+  });
+  assert.equal(plan.actions.length, 1);
+  const action = plan.actions[0];
+  assert.equal(action.moduleAction, 'create');
+  assert.deepEqual(action.add.map((item) => item.taskId), ['SES-49']);
+  assert.deepEqual(plan.nextFolders.f1.managedIssueIds, ['issue-49']);
+});
+
+test('существующий модуль по имени: без создания и без повторного добавления', () => {
+  const plan = planFolderSync({
+    folders: [folder()], assignments: { s1: 'f1' }, workspaceSlugs: folderWorkspaces, projects: folderProjects,
+    tasks: folderTasks, sessionTaskIds: { s1: 'SES-49' },
+    modulesByProject: new Map([['proj-ses', [{ id: 'm1', name: 'Регламентные сессии', issueIds: ['issue-49'] }]]]),
+    prevFolders: {},
+  });
+  assert.equal(plan.actions[0].moduleAction, 'exists');
+  assert.equal(plan.actions[0].add.length, 0);
+  assert.equal(plan.nextFolders.f1.moduleId, 'm1');
+});
+
+test('переименование папки: модуль получает rename по своему id', () => {
+  const plan = planFolderSync({
+    folders: [folder({ name: 'Новое имя' })], assignments: {}, workspaceSlugs: folderWorkspaces, projects: folderProjects,
+    tasks: folderTasks, sessionTaskIds: {}, prevFolders: { f1: { moduleId: 'm1', name: 'Старое имя', managedIssueIds: [] } },
+    modulesByProject: new Map([['proj-ses', [{ id: 'm1', name: 'Старое имя', issueIds: [] }]]]),
+  });
+  assert.equal(plan.actions[0].moduleAction, 'rename');
+  assert.equal(plan.actions[0].renameFrom, 'Старое имя');
+  assert.equal(plan.nextFolders.f1.name, 'Новое имя');
+});
+
+test('сессия ушла из папки: снимается только задача, которую положил движок', () => {
+  const plan = planFolderSync({
+    folders: [folder()], assignments: {}, workspaceSlugs: folderWorkspaces, projects: folderProjects,
+    tasks: folderTasks, sessionTaskIds: {}, prevFolders: { f1: { moduleId: 'm1', name: 'Регламентные сессии', managedIssueIds: ['issue-49'] } },
+    modulesByProject: new Map([['proj-ses', [{ id: 'm1', name: 'Регламентные сессии', issueIds: ['issue-49', 'manual-issue'] }]]]),
+  });
+  assert.deepEqual(plan.actions[0].remove, ['issue-49']);
+  assert.deepEqual(plan.nextFolders.f1.managedIssueIds, []);
+});
+
+test('папка без проекта SES и задача из чужого проекта пропускаются с заметкой', () => {
+  const plan = planFolderSync({
+    folders: [folder({ workspaceId: 'ws-other' }), folder({ id: 'f2', name: 'Крипта', workspaceId: 'ws-dsh' })],
+    assignments: { s1: 'f2' }, workspaceSlugs: folderWorkspaces, projects: folderProjects,
+    tasks: new Map([['SES-50', { ...folderTasks.get('SES-50'), projectId: 'other' }]]),
+    sessionTaskIds: { s1: 'SES-50' }, modulesByProject: new Map([['proj-ses', []]]), prevFolders: {},
+  });
+  assert.match(plan.notes.join(' '), /рабочая область ws-other не найдена/);
+  assert.equal(plan.actions[0].add.length, 0);
+});
+
+test('pruneState и narrowState сохраняют реестр папок', () => {
+  assert.deepEqual(pruneState({ sessions: {}, folders: { f1: { moduleId: 'm1' } } }, { sessions: [] }).folders, { f1: { moduleId: 'm1' } });
+  assert.deepEqual(narrowState({ sessions: {}, folders: { f1: { moduleId: 'm1' } } }, { sessions: {} }, 'SES-1').folders, { f1: { moduleId: 'm1' } });
 });

@@ -508,6 +508,80 @@ export function applyMirrorSection(description, section) {
   return `${text.slice(0, start)}${section}${text.slice(end)}`;
 }
 
+/**
+ * План синхронизации виртуальных папок DSH (`session-folders.json`) в модули Plane
+ * проекта SES. Папка — это модуль; назначенные ей сессии кладут свои задачи в модуль.
+ * Снимаем только те задачи, которые движок сам туда положил (`managedIssueIds`),
+ * чужие задачи человека в модуле не трогаем.
+ * @param {object} input
+ * @param {Array<{id:string,name:string,workspaceId:string}>} [input.folders]
+ * @param {Object<string,string>} [input.assignments] sessionId → folderId
+ * @param {Map<string,string>} [input.workspaceSlugs] workspaceId → slug пространства Plane
+ * @param {Map<string,object>} [input.projects] `${slug}:SES` → проект
+ * @param {Map<string,object>} [input.tasks] taskId → задача с issueId/projectId
+ * @param {Object<string,string>} [input.sessionTaskIds] sessionId → taskId
+ * @param {Map<string,Array<{id:string,name:string,issueIds:string[]}>>} [input.modulesByProject]
+ * @param {object} [input.prevFolders] прошлое состояние `folders`
+ * @param {string[]} [input.notes]
+ * @returns {{actions: Array<object>, nextFolders: object, notes: string[]}}
+ */
+export function planFolderSync({
+  folders = [], assignments = {}, workspaceSlugs = new Map(), projects = new Map(),
+  tasks = new Map(), sessionTaskIds = {}, modulesByProject = new Map(), prevFolders = {}, notes = [],
+} = {}) {
+  const actions = [];
+  const nextFolders = JSON.parse(JSON.stringify(prevFolders || {}));
+  for (const folder of folders) {
+    if (!folder || !folder.id || !folder.name) continue;
+    const slug = workspaceSlugs.get(folder.workspaceId) || '';
+    if (!slug) {
+      notes.push(`папка «${folder.name}»: рабочая область ${folder.workspaceId || '?'} не найдена — пропуск`);
+      continue;
+    }
+    const project = projects.get(`${slug}:SES`);
+    if (!project) {
+      notes.push(`папка «${folder.name}»: нет проекта SES в пространстве ${slug} — пропуск`);
+      continue;
+    }
+    const modules = modulesByProject.get(project.id) || [];
+    const prev = (prevFolders && prevFolders[folder.id]) || {};
+    let module = modules.find((m) => m && m.id === prev.moduleId);
+    if (!module) {
+      module = modules.find((m) => m && String(m.name || '').trim().toLowerCase() === String(folder.name).trim().toLowerCase());
+    }
+    let moduleAction = 'exists';
+    if (!module) moduleAction = 'create';
+    else if (module.name !== folder.name) moduleAction = 'rename';
+
+    const desired = new Map();
+    for (const [sessionId, folderId] of Object.entries(assignments || {})) {
+      if (folderId !== folder.id) continue;
+      const taskId = sessionTaskIds[sessionId];
+      if (!taskId) continue;
+      const task = tasks.get(taskId);
+      if (!task || task.projectId !== project.id || !task.issueId) continue;
+      desired.set(task.issueId, { taskId, issueId: task.issueId });
+    }
+    const current = new Set((module && module.issueIds) || []);
+    const add = [...desired.values()].sort((a, b) => a.taskId.localeCompare(b.taskId)).filter((t) => !current.has(t.issueId));
+    const previousManaged = moduleAction === 'create' ? [] : (prev.managedIssueIds || []);
+    const remove = previousManaged.filter((issueId) => current.has(issueId) && !desired.has(issueId));
+    const nextManaged = new Set(previousManaged.filter((issueId) => current.has(issueId) && !remove.includes(issueId)));
+    for (const t of add) nextManaged.add(t.issueId);
+
+    actions.push({
+      kind: 'folder', folderId: folder.id, name: folder.name, workspaceId: folder.workspaceId,
+      slug, projectId: project.id, project: project.identifier, moduleId: module ? module.id : null,
+      moduleAction, renameFrom: module ? module.name : null, add, remove,
+    });
+    nextFolders[folder.id] = {
+      moduleId: module ? module.id : null, projectId: project.id, project: project.identifier, slug,
+      name: folder.name, managedIssueIds: [...nextManaged].sort(),
+    };
+  }
+  return { actions, nextFolders, notes };
+}
+
 /** Убрать записи о сессиях, которых давно нет: состояние не растёт бесконечно. */
 export function pruneState(state, { sessions = [], now = Date.now(), maxAgeMs = DEFAULT_LOOKBACK_MS } = {}) {
   const next = JSON.parse(JSON.stringify((state && state.sessions) || {}));
@@ -519,7 +593,9 @@ export function pruneState(state, { sessions = [], now = Date.now(), maxAgeMs = 
     const stamp = (entry && (entry.closedAt || entry.archivedAt || entry.createdAt)) || 0;
     if (!stamp || now - stamp > maxAgeMs) delete next[id];
   }
-  return { version: 1, sessions: next };
+  const result = { version: 1, sessions: next };
+  if (state && state.folders && typeof state.folders === 'object') result.folders = state.folders;
+  return result;
 }
 
 export { ALIAS_FILE };
@@ -540,5 +616,7 @@ export function narrowState(prev, next, taskId) {
   for (const [id, entry] of Object.entries((prev && prev.sessions) || {})) {
     if (entry && entry.taskId === taskId && !((next && next.sessions) || {})[id]) delete out[id];
   }
-  return { version: 1, sessions: out };
+  const result = { version: 1, sessions: out };
+  if (prev && prev.folders && typeof prev.folders === 'object') result.folders = prev.folders;
+  return result;
 }

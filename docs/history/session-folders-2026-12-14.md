@@ -35,3 +35,14 @@
   меню сессии → «В папку».
 - Откат: `plugin_manager remove_bundle @stratum/session-folders` и перезагрузка
   страницы; файл `~/.dsh/storages/session-folders.json` на сессии не влияет.
+
+## Продолжение 14.12: кнопка и модули Plane
+
+- Кнопка **«＋ Папка»** в сайдбаре теперь видна всегда (`opacity: 1`), а не только
+  при наведении; проверено Playwright (`opacity=1`, `264×28`).
+- На проекте `SES` в Plane включён `module_view`; движок `scripts/plane-engine.mjs`
+  читает `$DSH_HOME/storages/session-folders.json` и повторяет папки модулями SES
+  (папка → модуль, сессии → их задачи в `module-issues`). Состояние — `folders` в
+  `inbox/planner/engine-state.json`; флаг `--no-folders`, env `SESSION_FOLDERS_FILE`.
+- Живой прогон: модуль «Регламентные сессии» создан, в нём SES-49 и SES-56; повторный
+  dry-run — без действий (идемпотентно). Тесты движка 53/53.

@@ -29,7 +29,7 @@ import { pathToFileURL } from 'node:url';
 import { planeConfig, planeListAll, planeFetch, mainRoot } from './lib/plane-api.mjs';
 import { dshClient, dshSnapshot, dshProjections } from './lib/dsh-api.mjs';
 import {
-  planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, narrowState,
+  planActions, planFolderSync, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, narrowState,
   composeSessionTitle, MAX_CREATE_DEFAULT, CREATE_WINDOW_MS, WORK_STATE, MIRROR_START,
 } from './lib/plane-engine-core.mjs';
 import { loadAliases } from './plane-reconcile.mjs';
@@ -49,7 +49,7 @@ const opt = (name, def = '') => {
 
 const ALLOWED = new Set(['--dry-run', '--apply', '--json', '--no-mirror', '--no-labels', '--no-create',
   '--help', '--grace-min', '--lookback-days', '--state', '--task', '--max-create', '--create-window-hours',
-  '--alert-on-error', '--alert-topic', '--alert-state']);
+  '--alert-on-error', '--alert-topic', '--alert-state', '--no-folders']);
 for (const a of argv) {
   if (a.startsWith('--') && !ALLOWED.has(a)) {
     console.error(`plane-engine: неизвестный аргумент: ${a}; допустимо: ${[...ALLOWED].join(' ')}`);
@@ -62,6 +62,7 @@ const MIRROR = !has('--no-mirror');
 /** Метки тем и создание задач — отдельными выключателями (ручной догон, диагностика). */
 const LABELS = !has('--no-labels');
 const CREATE = !has('--no-create');
+const FOLDERS = !has('--no-folders');
 const maxCreateRaw = Number(opt('max-create', String(MAX_CREATE_DEFAULT)));
 const maxCreate = Number.isFinite(maxCreateRaw) && maxCreateRaw >= 0 ? Math.floor(maxCreateRaw) : MAX_CREATE_DEFAULT;
 /** Окно «сессия работала только что»: задачи старым архивным сессиям пачкой не заводим. */
@@ -71,6 +72,9 @@ const lookbackMs = Number(opt('lookback-days', '3')) * 24 * 60 * 60 * 1000;
 /** Ограничение одним номером задачи: нужен для проверки и ручного догона. */
 const onlyTask = opt('task', '').toUpperCase();
 const stateFile = opt('state', join(mainRoot(), 'inbox', 'planner', 'engine-state.json'));
+/** Реестр виртуальных папок DSH (пишет плагин @stratum/session-folders в контейнере). */
+const foldersFile = process.env.SESSION_FOLDERS_FILE
+  || join(process.env.DSH_HOME || join(process.env.HOME || '/root', '.dsh'), 'storages', 'session-folders.json');
 /** Ошибка прогона → тема «Планер · алерты» (7450), иначе таймер молчит при поломке. */
 const ALERT_ON_ERROR = has('--alert-on-error');
 const alertTopic = opt('alert-topic', '7450');
@@ -225,7 +229,7 @@ async function createTask(api, base, action, ctx) {
   if (action.label && labels.has(action.label)) body.labels = [labels.get(action.label)];
   const created = await planeFetch(cfg, `/projects/${project.id}/issues/`, { method: 'POST', body });
   const code = `${project.identifier}-${created.sequence_id}`;
-  const result = { code, issueId: created.id, renamed: false };
+  const result = { code, issueId: created.id, renamed: false, projectId: project.id, slug: project.slug, name: action.name };
   if (!action.archived && action.rename !== false) {
     try {
       const title = composeSessionTitle({ theme: action.theme, code, name: action.name });
@@ -290,6 +294,105 @@ async function sendAlert(text, topic = alertTopic) {
   });
   const json = await res.json().catch(() => ({}));
   if (!json.ok) throw new Error(`Telegram: ${json.description || res.status}`);
+}
+
+/** Прочитать реестр виртуальных папок DSH: отсутствие — пусто, битый — заметка. */
+function loadFolderState(notes) {
+  try {
+    const raw = JSON.parse(readFileSync(foldersFile, 'utf8'));
+    const folders = Array.isArray(raw.folders)
+      ? raw.folders.filter((f) => f && typeof f.id === 'string' && typeof f.name === 'string' && typeof f.workspaceId === 'string')
+      : [];
+    const assignments = raw.assignments && typeof raw.assignments === 'object' && !Array.isArray(raw.assignments) ? raw.assignments : {};
+    return { folders, assignments };
+  } catch (e) {
+    if (e.code !== 'ENOENT') notes.push(`папки DSH не прочитаны (${foldersFile}): ${String(e.message).slice(0, 100)}`);
+    return { folders: [], assignments: {} };
+  }
+}
+
+/** Модули Plane проекта SES и их задачи: projectId → [{id, name, issueIds}]. */
+async function loadModules(base, ctx, notes) {
+  const byProject = new Map();
+  for (const project of ctx.projects.values()) {
+    if (project.identifier !== 'SES') continue;
+    const cfg = { ...base, slug: project.slug };
+    let mods;
+    try {
+      mods = await planeListAll(cfg, `/projects/${project.id}/modules/`);
+    } catch (e) {
+      notes.push(`модули ${project.slug}/${project.identifier} не прочитаны: ${String(e.message).slice(0, 80)}`);
+      continue;
+    }
+    const out = [];
+    for (const mod of mods) {
+      let issues = [];
+      try {
+        issues = await planeListAll(cfg, `/projects/${project.id}/modules/${mod.id}/module-issues/`);
+      } catch (e) {
+        notes.push(`задачи модуля «${mod.name || mod.id}» не прочитаны: ${String(e.message).slice(0, 80)}`);
+      }
+      out.push({
+        id: mod.id,
+        name: mod.name || '',
+        issueIds: issues.map((i) => (i && (i.issue || i.id || i.issue_id)) || '').filter(Boolean),
+      });
+    }
+    byProject.set(project.id, out);
+  }
+  return byProject;
+}
+
+/** Применить план папок: создать/переименовать модули, добавить/снять задачи. */
+async function applyFolders(base, plan, notes) {
+  const applied = [];
+  for (const action of plan.actions) {
+    const cfg = { ...base, slug: action.slug };
+    const folder = plan.nextFolders[action.folderId] || {};
+    plan.nextFolders[action.folderId] = folder;
+    try {
+      let moduleId = action.moduleId;
+      if (action.moduleAction === 'create') {
+        const created = await planeFetch(cfg, `/projects/${action.projectId}/modules/`, {
+          method: 'POST',
+          body: { name: action.name, description: `Папка DSH «${action.name}»` },
+        });
+        moduleId = created && created.id ? created.id : '';
+        if (!moduleId) throw new Error('Plane не отдал id модуля');
+        folder.moduleId = moduleId;
+        applied.push({ ...action, op: 'create', moduleId });
+      } else if (action.moduleAction === 'rename') {
+        if (!moduleId) throw new Error('у модуля нет id');
+        await planeFetch(cfg, `/projects/${action.projectId}/modules/${moduleId}/`, {
+          method: 'PATCH',
+          body: { name: action.name },
+        });
+        applied.push({ ...action, op: 'rename' });
+      }
+      const managed = new Set(Array.isArray(folder.managedIssueIds) ? folder.managedIssueIds : []);
+      for (const item of action.add) {
+        if (!moduleId) throw new Error('у модуля нет id');
+        await planeFetch(cfg, `/projects/${action.projectId}/modules/${moduleId}/module-issues/`, {
+          method: 'POST',
+          body: { issues: [item.issueId] },
+        });
+        managed.add(item.issueId);
+        applied.push({ ...action, op: 'add', taskId: item.taskId, issueId: item.issueId });
+      }
+      for (const issueId of action.remove) {
+        if (!moduleId) throw new Error('у модуля нет id');
+        await planeFetch(cfg, `/projects/${action.projectId}/modules/${moduleId}/module-issues/${issueId}/`, {
+          method: 'DELETE',
+        });
+        managed.delete(issueId);
+        applied.push({ ...action, op: 'remove', issueId });
+      }
+      folder.managedIssueIds = [...managed].sort();
+    } catch (e) {
+      notes.push(`папка «${action.name}» не применена: ${String(e.message).slice(0, 120)}`);
+    }
+  }
+  return applied;
 }
 
 async function main() {
@@ -370,6 +473,11 @@ async function main() {
             ...(action.archived ? { archivedAt: stamp } : {}),
           };
           applied.push({ ...action, taskId: made.code });
+          tasks.set(made.code, {
+            id: made.code, taskId: made.code, name: action.name, state: WORK_STATE, stateGroup: 'started',
+            projectId: made.projectId, project: 'SES', issueId: made.issueId, description: '',
+            labels: [], labelIds: [], slug: made.slug,
+          });
           if (made.renameError) notes.push(`${made.code}: сессия не переименована — повторю следующим прогоном (${made.renameError})`);
           continue;
         }
@@ -409,6 +517,40 @@ async function main() {
     }
   }
 
+  // Виртуальные папки DSH → модули Plane проекта SES.
+  let folderActions = [];
+  let folderApplied = [];
+  if (FOLDERS && !onlyTask) {
+    const folderState = loadFolderState(notes);
+    const modulesByProject = await loadModules(base, ctx, notes);
+    const sessionTaskIds = {};
+    for (const session of mainSessions) {
+      const id = resolveTaskId(session, aliases).id;
+      if (id) sessionTaskIds[session.id] = id;
+    }
+    for (const [sessionId, rec] of Object.entries(nextState.sessions || {})) {
+      if (!sessionTaskIds[sessionId] && rec && rec.taskId) sessionTaskIds[sessionId] = rec.taskId;
+    }
+    const workspaceSlugs = new Map(snap.workspaces.map((w) => [w.workspaceId, slugOf(w.title)]));
+    const folderPlan = planFolderSync({
+      folders: folderState.folders,
+      assignments: folderState.assignments,
+      workspaceSlugs,
+      projects: ctx.projects,
+      tasks,
+      sessionTaskIds,
+      modulesByProject,
+      prevFolders: prevState.folders || {},
+      notes,
+    });
+    notes.push(...folderPlan.notes);
+    folderActions = folderPlan.actions;
+    nextState.folders = folderPlan.nextFolders;
+    if (APPLY) folderApplied = await applyFolders(base, folderPlan, notes);
+    nextState.folders = folderPlan.nextFolders;
+  } else if (!FOLDERS) notes.push('--no-folders: синхронизация папок выключена');
+  else if (onlyTask) notes.push(`--task: синхронизация папок пропущена (${onlyTask})`);
+
   if (APPLY) {
     // --task сужает не только Plane, но и состояние: чужие записи не перезаписываются.
     const baseState = onlyTask ? narrowState(prevState, nextState, onlyTask) : nextState;
@@ -432,6 +574,12 @@ async function main() {
     labelsAdded: applied.filter((a) => a.kind === 'label').length,
     mirrorChanged: mirrors.filter((m) => m.changed).length,
     mirrorChecked: mirrors.length,
+    folders: folderActions.map((f) => ({
+      folderId: f.folderId, name: f.name, slug: f.slug, projectId: f.projectId, project: f.project,
+      moduleAction: f.moduleAction, moduleId: f.moduleId,
+      add: f.add.map((a) => a.taskId), remove: f.remove,
+    })),
+    folderChanges: folderApplied.length,
     notes,
     stateFile,
   };
@@ -446,9 +594,19 @@ async function main() {
   if (!actions.length) console.log('действий нет');
   for (const action of actions) console.log(`  ${describe(action)}`);
   if (MIRROR) console.log(`Зеркало: проверено ${mirrors.length}, обновлено ${mirrors.filter((m) => m.changed).length}${APPLY ? '' : ' (не записано)'}`);
+  if (FOLDERS && !onlyTask) {
+    for (const f of folderActions) {
+      const ops = [];
+      if (f.moduleAction === 'create') ops.push('новый модуль');
+      if (f.moduleAction === 'rename') ops.push(`переименовать «${f.renameFrom}»`);
+      if (f.add.length) ops.push(`+${f.add.length} задач (${f.add.map((a) => a.taskId).join(', ')})`);
+      if (f.remove.length) ops.push(`-${f.remove.length} задач`);
+      if (ops.length) console.log(`  📁 «${f.name}» → ${f.slug}/${f.project}: ${ops.join(', ')}`);
+    }
+  }
   for (const note of notes) console.log(`  · ${note}`);
   if (!APPLY) console.log('dry-run: Plane не менялся; применить — флагом --apply');
-  else console.log(`применено: ${applied.length} из ${writable.length}; состояние: ${stateFile}`);
+  else console.log(`применено: ${applied.length} из ${writable.length}; папок/связей: ${folderApplied.length}; состояние: ${stateFile}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
