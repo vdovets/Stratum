@@ -41,3 +41,16 @@ export function decideAction(id, { ownerApproved = false } = {}) {
     allowed: !action.requiresApproval || ownerApproved === true,
   }
 }
+
+/**
+ * Authorize an action and require a journal callback for its declared entry.
+ * The callback is supplied by the adapter (E2.2); this module never writes a
+ * file or emits a side effect on its own.
+ */
+export function authorizeAction(id, { ownerApproved = false, journal } = {}) {
+  const decision = decideAction(id, { ownerApproved })
+  if (!decision.allowed || !decision.journal) return { ...decision, journaled: false }
+  if (typeof journal !== 'function') throw new Error(`journal callback required: ${id}`)
+  journal({ id: decision.id, class: decision.class, title: decision.title })
+  return { ...decision, journaled: true }
+}

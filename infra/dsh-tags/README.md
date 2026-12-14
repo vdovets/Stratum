@@ -44,8 +44,8 @@ node --test infra/dsh-tags/test/*.test.mjs
 ## Классы действий
 
 `actions.json` объявляет A–D для действий модуля; `actions.js` — чистая
-классификация и решение (`decideAction`). A/B разрешены без «да» и получают флаг `journal=true`; реальная запись —
-E2.2. C/D требуют `ownerApproved: true`. Это контракт; runtime-approval
+классификация и решение (`decideAction`). A/B разрешены без «да» и требуют journal-callback через `authorizeAction`;
+реальный писатель — E2.2. C/D требуют `ownerApproved: true` до журнала. Это контракт; runtime-approval
 живых действий подключает E2.2, здесь он не подменяется.
 
 | Действие | Класс |

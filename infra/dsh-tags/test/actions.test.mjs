@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { classifyAction, decideAction } from '../actions.js'
+import { authorizeAction, classifyAction, decideAction } from '../actions.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(readFileSync(join(ROOT, 'actions.json'), 'utf8'))
@@ -41,4 +41,17 @@ test('C/D require ownerApproved=true', () => {
 
 test('unknown action is rejected, not guessed', () => {
   assert.throws(() => classifyAction('tags.unknown'), /unknown action/)
+})
+
+test('A/B authorize only with a journal callback; C/D need owner approval first', () => {
+  const entries = []
+  const a = authorizeAction('tags.state', { journal: (entry) => entries.push(entry) })
+  assert.equal(a.journaled, true)
+  assert.equal(entries[0].class, 'A')
+  assert.throws(() => authorizeAction('tags.state'), /journal callback required/)
+  const d = authorizeAction('tags.tag', { ownerApproved: true, journal: (entry) => entries.push(entry) })
+  assert.equal(d.journaled, true)
+  assert.equal(entries[1].class, 'D')
+  assert.equal(authorizeAction('tags.tag', { journal: () => {} }).allowed, false)
+  assert.throws(() => authorizeAction('tags.tag', { ownerApproved: true }), /journal callback required/)
 })
