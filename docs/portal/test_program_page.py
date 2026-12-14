@@ -67,6 +67,28 @@ class ProgramPageTest(unittest.TestCase):
                 spiral_page.EVENTS, spiral_page.LEGACY_EVENTS = old_events, old_legacy
         self.assertIn('событие на /spiral.html', body)
 
+    def test_spiral_page_shows_beacon(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'beacons.jsonl')
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(json.dumps({
+                    'ts': '2026-12-14',
+                    'key': 'page.right-drawer',
+                    'entity': 'page:weather-clock',
+                    'sign': 'факт',
+                    'cost': '—',
+                }) + '\n')
+            old_beacons = spiral_page.BEACONS
+            spiral_page.BEACONS = path
+            try:
+                body = spiral_page.page(lambda title, subtitle, text, active: text)
+            finally:
+                spiral_page.BEACONS = old_beacons
+        self.assertIn('page.right-drawer', body)
+
+    def test_spiral_beacons_empty(self):
+        self.assertIn('Журнал маячков пуст', spiral_page._beacons_table([]))
+
     def test_page_has_plan_and_waiting(self):
         body = program_page.page(lambda title, subtitle, text, active: text)
         self.assertIn('E0', body)

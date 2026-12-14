@@ -21,6 +21,7 @@ STATE = os.path.join(REPO, 'docs', 'spiral', 'state.json')
 INCIDENTS = os.path.join(REPO, 'docs', 'spiral', 'incidents')
 IMPROVEMENTS = os.path.join(REPO, 'docs', 'improvements.json')
 EVENTS = os.path.join(REPO, 'var', 'spiral', 'events.jsonl')
+BEACONS = os.path.join(REPO, 'var', 'spiral', 'beacons.jsonl')
 NORMA_RUN = os.path.join(REPO, 'var', 'norma', 'last-run.json')
 NORMA_PACKAGES = os.path.join(REPO, 'var', 'norma', 'packages')
 LEGACY_EVENTS = os.path.join(REPO, '.cache', 'spiral', 'events.jsonl')
@@ -371,11 +372,53 @@ def _events_table(events, limit=12):
             + ''.join(rows) + '</tbody></table>')
 
 
+
+def _beacons():
+    """Журнал маячков: битые строки пропускаем, новые сверху."""
+    rows = []
+    try:
+        with open(BEACONS, encoding='utf-8') as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(row, dict):
+                    rows.append(row)
+    except OSError:
+        return []
+    rows.sort(key=lambda row: str(row.get('ts') or ''), reverse=True)
+    return rows
+
+
+def _beacons_table(rows, limit=8):
+    if not rows:
+        return ('<p class=meta>Журнал маячков пуст: <code>var/spiral/beacons.jsonl</code> '
+                'ещё не создан или в нём нет строк — CLI и первые записи в задаче '
+                '<a href="https://github.com/vdovets/Stratum/blob/main/docs/prompts/beacons-1.md">beacons-1</a>.</p>')
+    cells = []
+    for row in rows[:limit]:
+        cells.append(
+            f'<tr><td class=d>{html.escape(_event_when(row.get("ts")))}</td>'
+            f'<td><code>{html.escape(str(row.get("key") or "—"))}</code></td>'
+            f'<td>{html.escape(str(row.get("entity") or ""))}</td>'
+            f'<td class=d>{html.escape(str(row.get("sign") or ""))}</td>'
+            f'<td class=d>{html.escape(str(row.get("cost") or ""))}</td></tr>')
+    return ('<table><thead><tr><th scope="col">время (UTC)</th><th scope="col">ключ</th>'
+            '<th scope="col">сущность</th><th scope="col">знак</th>'
+            '<th scope="col">цена</th></tr></thead><tbody>'
+            + ''.join(cells) + '</tbody></table>')
+
+
 def page(shell):
     state = _load(STATE, {})
     registry = _load(IMPROVEMENTS, {'items': []})
     incidents = _incidents()
     events = _events()
+    beacons = _beacons()
     stage = state.get('stage', 'S0')
     stage_label = STAGES.get(stage, '—')
     next_run = state.get('next') or {}
@@ -405,6 +448,10 @@ def page(shell):
         + _modules_table(events)
         + '<h2>Последние события</h2>'
         + _events_table(events)
+        + '<h2>Журнал маячков</h2>'
+        + '<p class=meta>Источник — <code>var/spiral/beacons.jsonl</code> (общий том, вне git); '
+          'формат и оси — <a href="https://github.com/vdovets/Stratum/blob/main/docs/spiral/beacons.md">beacons.md</a>.</p>'
+        + _beacons_table(beacons)
         + _norma()
         + toc
         + '<div class=guide>' + body_html + '</div>'
