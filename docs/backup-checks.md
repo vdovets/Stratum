@@ -162,6 +162,11 @@ research-заметки восстанавливаются и проверяют
    Норма: `snapshot <id> saved`, предупреждений нет (или только ожидаемые).
    Плохо: `Fatal`, `error`, `wrong password`, `no space left`, `repository is already locked`.
 
+   Если журнал недоступен (root-юнит), причина с 14.12 лежит и в файлах:
+   `/var/lib/stratum/backup-last-error` — последняя строка сбоя,
+   `/var/log/stratum-backup.log` — весь вывод прогона; та же строка уходит
+   в Kuma сообщением `backup-failed · <строка>`.
+
 4. **Снапшот свежий.**
 
    ```sh
