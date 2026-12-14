@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.7.1'
+const VERSION = '0.7.2'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -60,12 +60,12 @@ const IRREVERSIBLE = [
  * удобства, а CI и `.git/config` в полном доступе опаснее, чем в рабочей области.
  */
 const PROTECTED = [
-  [/(?:^|\/)\.git\/hooks\//, 'подмена git-хука', true],
-  [/(?:^|\/)secrets\//, 'запись в каталог секретов', true],
-  [/(?:^|\/)\.env(?!\.example\b)/, 'запись в файл с секретами', true],
-  [/(?:^|\/)\.ssh\/|id_(?:rsa|ed25519|ecdsa)\b/, 'запись в SSH-ключи', true],
-  [/(?:^|\/)\.github\/workflows\//, 'правка CI', false],
-  [/(?:^|\/)\.git\/config$/, 'правка git config', false],
+  [/(?:^|\/)\.git\/hooks\//i, 'подмена git-хука', true],
+  [/(?:^|\/)secrets\//i, 'запись в каталог секретов', true],
+  [/(?:^|\/)\.env(?!\.example\b)/i, 'запись в файл с секретами', true],
+  [/(?:^|\/)\.ssh\/|id_(?:rsa|ed25519|ecdsa)\b/i, 'запись в SSH-ключи', true],
+  [/(?:^|\/)\.github\/workflows\//i, 'правка CI', false],
+  [/(?:^|\/)\.git\/config$/i, 'правка git config', false],
 ]
 
 /**
@@ -84,13 +84,13 @@ const PROTECTED = [
  * каждый день.
  */
 const PROTECTED_READ = [
-  [/(?:^|\/)\.dsh\/profiles(?:\/|$)/, 'чтение профиля DSH с токенами'],
-  [/(?:^|\/)\.dsh\/(?:sessions|storages)(?:\/|$)/, 'чтение журналов сессий'],
-  [/(?:^|\/)\.dsh\/web-token\b/, 'чтение токена входа в веб'],
-  [/(?:^|\/)secrets(?:\/|$)/, 'чтение каталога секретов'],
-  [/(?:^|\/)\.env(?!\.example\b)/, 'чтение файла с секретами'],
-  [/(?:^|\/)\.ssh(?:\/|$)|(?:^|\/)ops\/ssh(?:\/|$)|id_(?:rsa|ed25519|ecdsa)\b/, 'чтение SSH-ключей'],
-  [/(?:^|\/)\.netrc\b|(?:^|\/)\.config\/gh\/hosts\.yml\b|(?:^|\/)\.aws\/credentials\b/, 'чтение учётных данных'],
+  [/(?:^|\/)\.dsh\/profiles(?:\/|$)/i, 'чтение профиля DSH с токенами'],
+  [/(?:^|\/)\.dsh\/(?:sessions|storages)(?:\/|$)/i, 'чтение журналов сессий'],
+  [/(?:^|\/)\.dsh\/web-token\b/i, 'чтение токена входа в веб'],
+  [/(?:^|\/)secrets(?:\/|$)/i, 'чтение каталога секретов'],
+  [/(?:^|\/)\.env(?!\.example\b)/i, 'чтение файла с секретами'],
+  [/(?:^|\/)\.ssh(?:\/|$)|(?:^|\/)ops\/ssh(?:\/|$)|id_(?:rsa|ed25519|ecdsa)\b/i, 'чтение SSH-ключей'],
+  [/(?:^|\/)\.netrc\b|(?:^|\/)\.config\/gh\/hosts\.yml\b|(?:^|\/)\.aws\/credentials\b/i, 'чтение учётных данных'],
 ]
 
 /**
@@ -101,8 +101,8 @@ const PROTECTED_READ = [
  * который некому нажать, сломал бы их (`docs/control-and-safety.md` §27).
  */
 const BASH_SECRET_READS = [
-  [/\b(?:cat|less|more|head|tail|strings|xxd|od|base64|cp|scp|grep|awk|sed|cut|tr|python3?|node)\b[^\n]*\.dsh\/profiles/i, 'чтение профиля DSH с токенами из шелла'],
-  [/\b(?:cat|head|tail|strings|xxd|od|base64|cp|scp)\b[^\n]*(?:\/\.ssh\/|ops\/ssh\/|id_(?:rsa|ed25519|ecdsa))/i, 'чтение файла с секретами: приватный ключ из шелла'],
+  [/\b(?:cat|less|more|head|tail|strings|xxd|od|base64|cp|scp|grep|awk|sed|cut|tr|python3?|node|get-content|gc|type|findstr|select-string|sls)\b[^\n]*\.dsh\/profiles/i, 'чтение профиля DSH с токенами из шелла'],
+  [/\b(?:cat|head|tail|strings|xxd|od|base64|cp|scp|get-content|gc|type|findstr|select-string|sls)\b[^\n]*(?:\/\.ssh\/|ops\/ssh\/|id_(?:rsa|ed25519|ecdsa))/i, 'чтение файла с секретами: приватный ключ из шелла'],
 ]
 
 /** Инструменты, чей единственный смысл — вернуть содержимое файла в контекст. */
@@ -117,6 +117,9 @@ function readTarget(args) {
   }
   return undefined
 }
+
+/** Windows-пути приходят с обратными слэшами: все шаблоны выше — POSIX-формы. */
+const posixPath = (value) => (typeof value === 'string' ? value.replace(/\\+/g, '/').replace(/\/{2,}/g, '/') : value)
 
 /**
  * Append one JSON line; never throws into the caller.
@@ -362,7 +365,7 @@ export function apply(ctx, config = {}) {
         if (typeof target === 'string' && target.length > 0) {
           const presetNow = presetOf(exec.agent?.session)
           const hit = PROTECTED.find(
-            ([pattern, , always]) => pattern.test(target) && (always === true || FULL_ACCESS.has(presetNow)),
+            ([pattern, , always]) => pattern.test(posixPath(target)) && (always === true || FULL_ACCESS.has(presetNow)),
           )
           if (hit !== undefined) {
             const verdict = await ctx.approval.request({
@@ -386,7 +389,7 @@ export function apply(ctx, config = {}) {
       if (READ_TOOLS.has(toolName)) {
         const target = readTarget(exec?.arguments)
         if (target !== undefined) {
-          const hit = PROTECTED_READ.find(([pattern]) => pattern.test(target))
+          const hit = PROTECTED_READ.find(([pattern]) => pattern.test(posixPath(target)))
           if (hit !== undefined) {
             const verdict = await ctx.approval.request({
               agent: exec.agent,
@@ -411,7 +414,7 @@ export function apply(ctx, config = {}) {
       if (command.length === 0) return next()
 
       // Шелл поверх пути инструмента: профиль и приватные ключи — в любом режиме.
-      const shellHit = BASH_SECRET_READS.find(([pattern]) => pattern.test(command))
+      const shellHit = BASH_SECRET_READS.find(([pattern]) => pattern.test(posixPath(command)))
       if (shellHit !== undefined) {
         const verdict = await ctx.approval.request({
           agent: exec.agent,
@@ -433,7 +436,7 @@ export function apply(ctx, config = {}) {
 
       // Уже спросили шелл-правилом выше — второй карточки за ту же команду не надо.
       const hit = IRREVERSIBLE.find(
-        ([pattern, reason]) => pattern.test(command) && !(shellHit !== undefined && reason.startsWith('чтение файла с секретами')),
+        ([pattern, reason]) => pattern.test(posixPath(command)) && !(shellHit !== undefined && reason.startsWith('чтение файла с секретами')),
       )
       if (hit === undefined) return next()
 
