@@ -1,0 +1,4 @@
+# Client-only bundle: the host entry is empty; the client registers the notes action.
+- insert:
+    - id: stratum-spiral-notes
+      name: '@stratum/spiral-notes'
