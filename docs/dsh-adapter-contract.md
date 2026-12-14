@@ -19,16 +19,18 @@ interface SpiralDshAdapter {
     enable(entryId: string): Promise<StateResult>
     disable(entryId: string): Promise<StateResult>
     remove(entryId: string): Promise<RemoveResult>
+    snapshot(): Promise<ProfileSnapshot>
+    rollback(snapshot: ProfileSnapshot): Promise<StateResult>
     list(): Promise<PluginEntry[]>
   }
   events: {
     subscribe(name: string, handler: (event: unknown) => void): () => void
   }
   approvals: {
-    ask(request: ApprovalRequest): Promise<'allow-once' | 'deny'>
+    ask(request: ApprovalRequest): Promise<ApprovalOutcome>
   }
   credentials: {
-    resolve(ref: string): Promise<string | null>   // value only inside adapter
+    // value never leaves the adapter; modules only describe/reference it
     describe(ref: string): Promise<{ configured: boolean; source?: string; masked?: string }>
   }
   hotReload: { enabled: boolean }
@@ -38,18 +40,23 @@ interface SpiralDshAdapter {
 }
 ```
 
+type ApprovalOutcome = 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable'
+type ProfileSnapshot = { id: string; entries: unknown[] }
+type InstallResult = { entryId: string; version: string; applied: boolean; error?: string }
+type StateResult = { entryId: string; enabled: boolean; fiberPhase: string | null }
+type RemoveResult = { entryId: string; applied: boolean }
+type PluginEntry = { entryId: string; enabled: boolean; fiberPhase: string | null }
+type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 'credential' | 'profile' | 'timeout' | 'unsupported' }
+
 ## Инварианты
 
 1. **DSH не форкаем.** Адаптер — единственная точка импорта DSH; модули видят
    только этот контракт.
 2. **Версия видна.** `version()` возвращает CLI/профиль/канал; неподдерживаемая
    версия — `unsupported`, а не тихая деградация.
-3. **Плагин — транзакция.** `install` → `enable`/`disable` → `remove`; после
-   ошибки состояние перечитывается, откат — снятие пакета и повторный список.
-4. **Approvals fail-closed.** Нет ответа/ошибка — `deny`; `ask` не логирует
-   секреты и не подменяет ответ.
-5. **Секреты не выходят.** `resolve` отдаёт значение только вызывающему
-   адаптеру; наружу — `configured`/`source`/`masked`; в логи и события — ничего.
+3. **Плагин — транзакция.** `install` → `enable`/`disable` → `remove`; после ошибки состояние перечитывается; откат — `snapshot` → `rollback`, затем сверка `list`.
+4. **Approvals fail-closed.** Нет ответа/ошибка — `unavailable` или `rejected`; `ask` не логирует секреты и не подменяет ответ.
+5. **Секреты не выходят.** Значение не покидает адаптер; модулям доступны только `describe` (`configured`/`source`/`masked`), в логи и события — ничего.
 6. **События — факты.** `subscribe` возвращает disposer; ошибка одного
    слушателя не ломает остальные; водопады DSH адаптер не выдаёт за broadcast.
 7. **Hot reload — флаг, не обещание.** `enabled` отражает профиль; модуль не
@@ -74,22 +81,24 @@ interface SpiralDshAdapter {
 
 | Ситуация | Поведение |
 |---|---|
-| `version()` не 0.2.x | `unsupported`; модуль не стартует, панель показывает причину |
+| `version()` 0.2.x | supported |
+| `version()` 0.3.x | `unverified`; модуль стартует только с явным флагом |
+| `version()` иначе | `unsupported`; модуль не стартует, панель показывает причину |
 | плагин не ставится | `InstallResult.error`; профиль остаётся как был |
-| approvals недоступны | `deny` с причиной; действие не выполняется |
+| approvals недоступны | `unavailable`; действие не выполняется |
 | headless без credential | `HeadlessResult.error='credential'`; не ретраить молча |
 | desktop не проверен | `desktop: 'unverified'`; фича помечена server-only |
 | HMR выключен | модуль работает без перезагрузки; изменение — рестартом по «да» |
 
 ## Ворота E1
 
-E1 разрешён **server-first**, если:
+E1 не начинается, пока E0.5.2 (живое событие) и E0.5.3 (отказ в доступе) не закрыты. После этого E1 разрешён **server-first**, если:
 
 1. адаптер v1 реализован или есть тонкая заглушка, не импортирующая DSH в модуль;
 2. пилот (`dsh-tags`/`dsh-push`) ставится/снимается на сервере, профиль
    возвращается в исходное состояние;
 3. E1 не требует desktop/headless;
-4. откат описан и проверен: `remove_bundle` + `list_plugins`.
+4. откат описан и проверен снимком: `snapshot` → `rollback`, затем `list_plugins`.
 
 Если E1 требует desktop или headless — сначала отдельная проба этих каналов,
 не «заодно» с модулем.
