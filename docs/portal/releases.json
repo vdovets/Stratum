@@ -11,6 +11,14 @@
     },
     {
       "project": "portal",
+      "version": "1.29.2",
+      "tag": "portal-v1.29.2",
+      "date": "2026-12-14",
+      "commit": "bfffa7a",
+      "summary": "feat(gates): split preflight into own (blocking) and repo (visibility) (#695)"
+    },
+    {
+      "project": "portal",
       "version": "1.29.1",
       "tag": "portal-v1.29.1",
       "date": "2026-12-14",
