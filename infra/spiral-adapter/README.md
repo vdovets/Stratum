@@ -2,8 +2,9 @@
 
 Адаптер Spiral для DSH, **интерфейс контракта v1**. Единственный слой, через
 который модули видят DSH: версия, плагины, события, approvals, credentials,
-hot reload и headless. Нормализация `unsupported` и очередь `session/event` —
-следующий шаг; сейчас это интерфейс, а не полное покрытие всех инвариантов.
+hot reload и headless. `version()` возвращает `status: supported|unverified|unsupported`; `session/event`
+ставится в очередь (`queueMicrotask`), ошибка слушателя изолируется. Живое
+подключение к плагину — отдельный шаг.
 
 - `createAdapter(host)` — оборачивает DSH-хост; сам не запускает процессов,
   не читает секреты и не открывает сеть;
@@ -14,6 +15,6 @@ hot reload и headless. Нормализация `unsupported` и очередь
 - `createCtxHost(ctx, { agent, version })` — мост к реальному `ctx`: `approvals.ask` зовёт существующий `ctx.approval.request` с текущим агентом, без агента/сервиса — `unavailable`; `events` через `ctx.on`;
 - значения секретов не выходят: только `credentials.describe`.
 
-Проверка: `node --test infra/spiral-adapter/test/*.test.mjs` (12 тестов на fake host и fake ctx).
+Проверка: `node --test infra/spiral-adapter/test/*.test.mjs` (13 тестов на fake host и fake ctx).
 Живое подключение к `ctx.approval` и писателю журнала — отдельный шаг с «да»;
 здесь проверен контракт, а не живой профиль.

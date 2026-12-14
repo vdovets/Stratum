@@ -26,7 +26,9 @@ function fakeHost(overrides = {}) {
 test('version exposes cli/profile/channel and desktop defaults to unverified', async () => {
   const a = createAdapter(fakeHost())
   assert.equal(a.contractVersion, 1)
-  assert.deepEqual(await a.version(), { cli: '0.2.2-rc.5', profile: 'web', channel: 'web', desktop: 'unverified' })
+  assert.deepEqual(await a.version(), { cli: '0.2.2-rc.5', profile: 'web', channel: 'web', desktop: 'unverified', status: 'supported' })
+  const old = createAdapter(fakeHost({ version: async () => ({ cli: '0.3.0', profile: 'web', channel: 'web' }) }))
+  assert.equal((await old.version()).status, 'unverified')
   assert.equal(isSupportedDsh(SUPPORTED_DSH), true)
   assert.equal(isSupportedDsh('0.3.0'), false)
 })
@@ -50,6 +52,18 @@ test('events require a handler and return a disposer', () => {
   assert.equal(typeof a.approvals.ask, 'function')
   assert.equal(typeof a.credentials.describe, 'function')
   assert.equal(a.hotReload.enabled, false)
+})
+
+test('session/event handlers are queued and listener errors are isolated', async () => {
+  let wrapped
+  const host = fakeHost({ events: { subscribe: (_name, handler) => { wrapped = handler; return () => {} } } })
+  const a = createAdapter(host)
+  let ran = 0
+  a.events.subscribe('session/event', () => { ran++; throw new Error('boom') })
+  wrapped({ type: 'session/event' })
+  assert.equal(ran, 0)
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  assert.equal(ran, 1)
 })
 
 test('credentials and headless pass through without reading values', async () => {

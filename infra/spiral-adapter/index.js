@@ -41,6 +41,7 @@ export function createAdapter(host) {
         profile: v.profile,
         channel: v.channel,
         desktop: v.desktop ?? 'unverified',
+        status: isSupportedDsh(v.cli) ? 'supported' : (String(v.cli).startsWith('0.3.') ? 'unverified' : 'unsupported'),
       }
     },
     plugins: {
@@ -55,7 +56,11 @@ export function createAdapter(host) {
     events: {
       subscribe: (name, handler) => {
         if (typeof handler !== 'function') throw new Error('event handler required')
-        const dispose = call(host, 'events.subscribe', [name, handler])
+        // session/event listeners must not append or ask synchronously; queue them.
+        const wrapped = name === 'session/event'
+          ? (event) => { queueMicrotask(() => { try { handler(event) } catch { /* isolate one listener */ } }) }
+          : handler
+        const dispose = call(host, 'events.subscribe', [name, wrapped])
         if (typeof dispose !== 'function') throw new Error('event subscribe must return disposer')
         return dispose
       },
