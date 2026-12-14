@@ -22,6 +22,14 @@ jobs:
         run: node --test infra/dsh-control/test/*.test.mjs
       - name: Тесты комплекта полигона (проверки, слой, портал)
         run: node --test infra/dsh-laptop/test/*.test.mjs
+      - name: Тесты моста к ноутбуку (проба, бандл, честная ошибка без ноутбука)
+        run: node --test infra/laptop-bridge/test/*.test.mjs
+      - name: Тесты образа dsh (версия ядра закреплена, pnpm в образе, сенсор на месте)
+        run: node --test infra/dsh/test/*.test.mjs
+      - name: Тесты номеров реестра и матрицы (уникальность ID)
+        run: node --test scripts/recon-ids.test.mjs
+      - name: Тесты сборки конфликтов объединением (реестр, матрица, карта)
+        run: node --test scripts/rebase-union.test.mjs
       - name: Тесты брендинга PWA (манифест, иконки, метка)
         run: node --test infra/dsh-pwa/test/*.test.mjs
       - name: Тесты approval-explain (слот деталей)
