@@ -1,8 +1,8 @@
 ---
 topic: Мост «ноутбук → сервер»: Perplexity Pro как сенсор
-branch: docs/bridge-history
+branch: docs/bridge-debts
 branches: feat/laptop-bridge-clean (#692), feat/laptop-proxy-1 (#711), docs/bridge-one-line (#722), docs/core-wait-stable (#718) — влиты
-prs: #692, #711, #718, #722, #723 влиты; текущий — журнал выкладки
+prs: #692, #711, #718, #722, #723, #729 влиты; текущий — долги после выкладки
 worktree: .worktrees/laptop-bridge-1
 date: 2026-12-14
 guards: логик 12, навигатор 7, методист 9
