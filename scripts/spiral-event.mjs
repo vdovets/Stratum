@@ -115,8 +115,11 @@ function guardMode() {
     if (arg === '--root') { root = valueAt(i + 1, arg); i += 1; continue }
     fail('guard: неизвестный флаг ' + arg)
   }
-  const data = { guard, findings, p1 }
-  if (note) data.note = note
+  // Без пометки следующий прогон видит только числа (S-2026-12-0096, находка Логика 14.12).
+  if (!note || note.trim().length < 4) {
+    fail('guard: нужна пометка — --note "класс: что нашли" (иначе следующий прогон видит только число)')
+  }
+  const data = { guard, findings, p1, note: note.trim() }
   try {
     emit({ type: 'guard.finding', data, session, root })
   } catch (error) {

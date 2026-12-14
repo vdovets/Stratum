@@ -30,6 +30,7 @@ export const STEPS = [
   { name: 'индекс сессий', script: 'scripts/sessions-index.mjs', args: ['--check'], scope: 'repo' },
   { name: 'снимок релизов', script: 'scripts/releases.mjs', args: ['--check'], scope: 'repo' },
   { name: 'карточки сессий', script: 'scripts/check-session-card.mjs', args: ['--all'], scope: 'own', cardsFromDiff: true },
+  { name: 'доказательства утверждений', script: 'scripts/claim-evidence.mjs', args: [], scope: 'own', docsFromDiff: true },
   { name: 'живые ссылки', script: 'scripts/links-check.mjs', args: [], scope: 'repo' },
   { name: 'структура документов', script: 'scripts/check-docs-structure.mjs', args: ['--quiet'], scope: 'repo' },
   { name: 'журнал инцидентов', script: 'scripts/spiral-journal-check.mjs', args: ['--check'], scope: 'repo' },
@@ -55,6 +56,14 @@ export function run(options = {}) {
   const cards = files.filter((file) => /^docs\/sessions\/[^/]+\.md$/.test(file) && !/\/(active|_template)\.md$/.test(file))
   const results = []
   for (const step of steps) {
+    if (step.docsFromDiff && scope === 'own') {
+      // Утверждение о состоянии в изменённом документе требует строки «проверено:» (0023).
+      const docs = files.filter((file) => String(file).endsWith('.md'))
+      if (!docs.length) { results.push({ name: step.name, ok: true, out: 'документов в диффе нет — шаг пропущен' }); continue }
+      const { ok, out } = runner({ ...step, args: ['--files', docs.join(',')] })
+      results.push({ name: step.name, ok, out })
+      continue
+    }
     if (step.cardsFromDiff && scope === 'own') {
       if (!cards.length) { results.push({ name: step.name, ok: true, out: 'карточек сессий в диффе нет — шаг пропущен' }); continue }
       const { ok, out } = runner({ ...step, args: cards })
