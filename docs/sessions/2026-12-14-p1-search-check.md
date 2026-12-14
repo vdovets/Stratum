@@ -2,8 +2,8 @@
 topic: P1-5: проверка поиска перестаёт врать о свежести
 branch: fix/journal-check-stale-1
 worktree: .worktrees/journal-check-stale-1
-pr: "#— (открывается этим PR)"
-status: в работе
+pr: "#728 — открыт, ждёт «да» на мерж"
+status: ждёт мержа
 date: 2026-12-14
 guards: —
 ---
