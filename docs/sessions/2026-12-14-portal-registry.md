@@ -1,11 +1,11 @@
 ---
 topic: Портал — 15 мёртвых ссылок и реестр страниц вместо PAGES
-branch: feat/portal-merge-debts-1
-worktree: .agents/worktrees/portal-merge-3
+branch: docs/portal-history-1
+worktree: .agents/worktrees/portal-history-1
 pr: —
-prs: [739, 740, 749, 750, 751]
-branches: [docs/portal-deadlinks-1, feat/portal-registry-1, feat/portal-tree-1, feat/portal-merge-releases-1, feat/portal-merge-resources-1]
-status: в работе — слияние «Долги», PR открывается
+prs: [739, 740, 749, 750, 751, 752]
+branches: [docs/portal-deadlinks-1, feat/portal-registry-1, feat/portal-tree-1, feat/portal-merge-releases-1, feat/portal-merge-resources-1, feat/portal-merge-debts-1]
+status: выложено 1.36.0 — запись истории в PR
 date: 2026-12-14
 guards: логик 6 / навигатор 8 / методист 9
 ---
