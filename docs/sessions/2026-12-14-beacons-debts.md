@@ -22,7 +22,7 @@ status: в работе
 - `scripts/beacons.test.mjs`: 26/26 — кластеры/DEFF/bootstrap, сжатие иерархического prior, per-key T/expectedLoss/decision, DiD/CLI, version-фильтр, цены. По стражам: decision/dataQueue гейтятся порогами; DEFF с поправкой K/(K−1); DiD проверяет словарь/sign/cutoff; --costs-json проверяет форму по ключу.
 - `docs/spiral/beacons.md`, `docs/mathematics.md`, `docs/spiral/README.md`, `docs/spiral/protocol.md`: допущение линейных потерь, равнохвостый CI, смысл `n_eff`, правило двух знаков, пустой ключ, версия в знаменателе, новые поля/CLI; копилка обновлена.
 ## Проверки
-- `node --test scripts/beacons.test.mjs` — 26/26; `links-check` 706, `knowledge-map --check` 271/271, `check-docs-structure` ок, `check-secrets --all` чисто, `portal-sync` продуктовых правок нет; живой прогон report/did на временном журнале — в тестах; числа: 22:47 МСК; стражи: логик 6, навигатор 7, методист 3.
+- `node --test scripts/beacons.test.mjs` — 26/26; `links-check` 707, `knowledge-map --check` 271/271, `check-docs-structure` ок, `check-secrets --all` чисто, `portal-sync` продуктовых правок нет; живой прогон report/did на временном журнале — в тестах; числа: 22:50 МСК; стражи: логик 6, навигатор 7, методист 3.
 ## Открыто
 - долгов заведено: 1 / в очереди: 3 — P3 `recall --blocks` (новый), P3 portal-sync/устаревшая страница, P3 приёмка с ответами до кода (из прошлого витка).
 ## Сомнения
