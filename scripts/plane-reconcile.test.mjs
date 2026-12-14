@@ -25,6 +25,7 @@ test('isServiceTitle: дайджесты задачу не получают, а 
   assert.equal(isServiceTitle('Stratum · SO-5 Индикатор расхождений'), false);
   assert.equal(isServiceTitle('Сверка Plane ↔ DSH в тему «Планер · алерты»'), true, '12.12: собственный регламентный прогон — служебный, а не нарушитель');
   assert.equal(isServiceTitle('регламент: утренняя сводка'), true);
+  assert.equal(isServiceTitle('Ночной пульс хоста в тему «Хост» · 2026-12-14'), true, 'ночной пульс — служебный прогон, а не рабочая сессия');
 });
 
 test('activeSessions: архив, субагенты, закрытая цель и старое окно — мимо', () => {

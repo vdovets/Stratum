@@ -427,3 +427,9 @@ test('две архивные сессии одной задачи закрыв�
   assert.equal(actions.filter((a) => a.kind === 'done').length, 1);
   assert.ok(notes.some((n) => n.includes('уже закрываем в этом прогоне')));
 });
+
+test('ночной пульс хоста — служебная сессия: задачу не получает', () => {
+  const night = fresh({ id: 'night-pulse', title: 'Ночной пульс хоста в тему «Хост» · 2026-12-14' });
+  const { actions } = planActions({ sessions: [night], tasks: tasks([]), now });
+  assert.equal(actions.length, 0);
+});

@@ -38,7 +38,7 @@ export const MIRROR_START = '<h3>Зеркало DSH</h3>';
 export const MIRROR_TAIL = 'Зеркало DSH · ';
 
 /** Служебные сессии задачу не получают (`docs/planedhs.md` §3.6). */
-const SERVICE_TITLE = /^(ежедневн|еженедельн|пульс|утренний|вечерний|догон|ревью|аудит|крос-?тест|сверк|регламент|test$|·$|workspace · general)/i;
+const SERVICE_TITLE = /^(ежедневн|еженедельн|(?:ночн\S*\s+)?пульс|утренний|вечерний|догон|ревью|аудит|крос-?тест|сверк|регламент|test$|·$|workspace · general)/i;
 const ALIAS_FILE = new URL('../plane-aliases.json', import.meta.url);
 
 /**
