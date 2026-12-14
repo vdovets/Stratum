@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] — 2026-12-14
+
+### Added
+
+- Манифест классов действий `actions.json` (A–D) и чистая классификация `actions.js`:
+  A/B без «да» с журналом, C/D требуют `ownerApproved: true`; тест `actions.test.mjs`.
+
 ## [0.1.0] — 2026-12-08
 
 ### Added

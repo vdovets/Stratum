@@ -1,6 +1,6 @@
 {
   "name": "@stratum/tags",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -13,7 +13,9 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./actions": "./actions.js",
+    "./journal": "./journal.js"
   },
   "files": [
     "index.js",
@@ -24,7 +26,10 @@
     "icon.svg",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "actions.js",
+    "actions.json",
+    "journal.js"
   ],
   "dsh": {
     "bundle": {

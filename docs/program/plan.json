@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T11:26:28.608Z",
+  "updated": "2026-12-14T11:49:29.392Z",
   "owner": "владелец",
   "current": "E1",
   "next": "E1.3",
@@ -302,11 +302,15 @@
         {
           "id": "E1.3",
           "title": "Права и классы действий",
-          "status": "todo",
+          "status": "doing",
           "gate": "Модуль объявляет A–D; C/D требуют «да»; A/B пишут журнал.",
-          "summary": "Не очередь из шума.",
+          "summary": "Манифест и классификация A–D; реальный журнал и runtime-approval — E2.2.",
           "why": "Владелец — узкое место; approvals должны быть редкими.",
-          "evidence": [],
+          "evidence": [
+            "infra/dsh-tags/actions.json",
+            "infra/dsh-tags/actions.js",
+            "infra/dsh-tags/test/actions.test.mjs"
+          ],
           "check": "тест классификации",
           "flow": [
             "манифест",
@@ -315,10 +319,10 @@
             "журнал"
           ],
           "owner": "agent",
-          "updated": "2026-12-14"
+          "updated": "2026-12-14T11:47:50.041Z"
         }
       ],
-      "updated": "2026-12-14T11:26:22.620Z"
+      "updated": "2026-12-14T11:47:50.113Z"
     },
     {
       "id": "E2",
@@ -352,10 +356,13 @@
           "id": "E2.2",
           "title": "Адаптер",
           "status": "todo",
-          "gate": "Только адаптер импортирует DSH; контракт версионируется.",
-          "summary": "Тонкий слой событий, состояния, инструментов.",
+          "gate": "Адаптер v1; реальный журнал A/B и runtime-approval C/D через существующий approval-путь; классификатор actions.js подключён.",
+          "summary": "Тонкий слой событий, состояния и инструментов; журнал A/B и owner-approval C/D; не второй параллельный гейт.",
           "why": "Модули не должны зависеть от внутренностей DSH.",
-          "evidence": [],
+          "evidence": [
+            "docs/dsh-adapter-contract.md",
+            "infra/dsh-tags/actions.js"
+          ],
           "check": "contract-тесты адаптера",
           "flow": [
             "DSH",
@@ -747,7 +754,7 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "E1.3: объявить A–D и журнал для пилота; C/D — отдельное «да»."
+      "text": "E1.3 → E2.2: подключить actions.js к существующему approval-пути и реальному журналу; живой профиль — после отдельного «да»."
     },
     {
       "who": "owner",
