@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T12:09:56.651Z",
+  "updated": "2026-12-14T12:16:18.775Z",
   "owner": "владелец",
   "current": "E2",
-  "next": "E2.1",
+  "next": "E2.2",
   "pulse": {
-    "now": "E1 закрыт: dsh-tags lifecycle и A–D в main (PR #772); следующий E2.1",
-    "next": "E2.1 · бандл и semver обёртки",
+    "now": "E2.1 закрыт: существующий @stratum/tags 0.1.1 — бандл, add/remove изолированно; следующий E2.2",
+    "next": "E2.2 · адаптер v1",
     "last_full_run": "2026-12-14",
     "note": "@stratum/tags 0.1.1 в main; 20/20 тестов; live профиль линкует main"
   },
@@ -332,7 +332,7 @@
     {
       "id": "E2",
       "title": "DSH-обёртка",
-      "status": "todo",
+      "status": "doing",
       "gate": "Бандл ставится/снимается, событие доходит, выгрузка чистая; semver и адаптер.",
       "summary": "Упаковка Spiral как DSH-бандла (бывший E5).",
       "why": "Формат модуля должен быть подтверждён до карты и Commons.",
@@ -340,12 +340,14 @@
         {
           "id": "E2.1",
           "title": "Бандл и semver",
-          "status": "todo",
+          "status": "done",
           "gate": "package.json с dsh.bundle.patch, зависимости, версия.",
           "summary": "Один пакет, один контракт.",
           "why": "Совместимость с upstream должна быть явной.",
           "evidence": [
-            "infra/dsh-*"
+            "docs/experiments/e2-bundle-semver.md",
+            "infra/dsh-tags/package.json",
+            "docs/experiments/e1-tags-lifecycle.md"
           ],
           "check": "dsh plugin add/remove на стенде",
           "flow": [
@@ -355,7 +357,7 @@
             "снятие"
           ],
           "owner": "agent",
-          "updated": "2026-12-14"
+          "updated": "2026-12-14T12:16:12.012Z"
         },
         {
           "id": "E2.2",
@@ -396,7 +398,8 @@
           "owner": "agent",
           "updated": "2026-12-14"
         }
-      ]
+      ],
+      "updated": "2026-12-14T12:16:12.161Z"
     },
     {
       "id": "E3",

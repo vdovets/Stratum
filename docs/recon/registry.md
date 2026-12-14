@@ -325,6 +325,7 @@
 | DC-97 | `experiments/dsh-spike.md`, `dsh-adapter-contract.md`, `docs/experiments/dsh-spike-probe` | E0.5 DSH-спайк: версии, жизненный цикл плагина, headless, таблица осей и контракт адаптера v1 | ✅ 2026-12-14: lifecycle, session/event, approvals, снимок/rollback, config-HMR и канарейка 0.2.2-rc.5 подтверждены; контракт адаптера составлен; E0.5 закрыт |
 | DC-98 | `e1-pilot.md` | E1.1: пилотный модуль `@stratum/tags` выбран и описан; install/disable/rollback/reset — E1.2 | ✅ 2026-12-14: выбор и критерии; живой профиль не менялся; E0.5 закрыт |
 | DC-99 | `experiments/e1-tags-lifecycle.md` | E1.2: `@stratum/tags` install/disable/rollback/reset в изолированном web; S0 восстановлен | ✅ 2026-12-14: живой профиль не тронут; 13/13 тестов |
+| DC-100 | `experiments/e2-bundle-semver.md` | E2.1: существующий `@stratum/tags` — бандл с semver; install/remove 0.1.1 в изолированном профиле | ✅ 2026-12-14: живой профиль не тронут |
 
 ## Внешние сервисы
 

@@ -343,6 +343,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-97 `experiments/dsh-spike.md`, `dsh-adapter-contract.md`, `docs/experiments/dsh-spike-probe` | ✅ | 2026-12-14: DSH 0.2.2-rc.5; probe 2/2; lifecycle, session/event, approvals, снимок/rollback, config-HMR и канарейка; E0.5 закрыт |
 | DC-98 `e1-pilot.md` | ❓ | 2026-12-14: E1.1 выбран `@stratum/tags`; 13 тестов; E0.5 закрыт, E1.2 выполнен |
 | DC-99 `experiments/e1-tags-lifecycle.md` | ✅ | 2026-12-14: E1.2 lifecycle; S0 по хешам; живой профиль не тронут |
+| DC-100 `experiments/e2-bundle-semver.md` | ✅ | 2026-12-14: E2.1; 0.1.1 add/remove изолированно; живой профиль не тронут |
 
 ## Внешние сервисы
 
