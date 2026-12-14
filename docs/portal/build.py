@@ -71,7 +71,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.33.0'
+VERSION = '1.34.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -1475,6 +1475,21 @@ def page_claims():
     return shell('Сессии и претензии', 'страница переехала в «Сессии»', body, 'sessions.html')
 
 
+# Старые адреса сведённых страниц: файл-переход, в меню и карту не входит.
+# Значение — (новый адрес, заголовок, подзаголовок).
+RETIRED = {
+    'deploy.html': ('releases.html', 'Выкладки', 'страница переехала в «Релизы и выкладки»'),
+}
+
+
+def page_retired(target, title, subtitle):
+    """Переход со старого адреса: meta refresh плюс ссылка, без меню-дубля."""
+    body = (f'<p class=lead>Страница переехала: {html.escape(title)} теперь на одной '
+            f'странице с релизами.</p><p><a href="{target}">Открыть страницу</a></p>'
+            f'<meta http-equiv="refresh" content="0; url={target}">')
+    return shell(title, subtitle, body, target)
+
+
 def page_documents():
     """Индекс всех документов: заголовок, первая строка, дата, ссылка на GitHub."""
     groups = [
@@ -1769,10 +1784,12 @@ def main():
         open(os.path.join(OUT, 'registry.html'), 'w', encoding='utf-8').write(registry_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('registry.html: сборка не удалась —', exc)
-    try:
-        open(os.path.join(OUT, 'deploy.html'), 'w', encoding='utf-8').write(deploy_page.page(shell))
-    except Exception as exc:  # одна страница не должна ронять остальной портал
-        print('deploy.html: сборка не удалась —', exc)
+    for old, (target, title, subtitle) in RETIRED.items():
+        try:
+            open(os.path.join(OUT, old), 'w', encoding='utf-8').write(
+                page_retired(target, title, subtitle))
+        except Exception as exc:  # переход не должен ронять остальной портал
+            print(f'{old}: переход не удался —', exc)
     try:
         open(os.path.join(OUT, 'releases.html'), 'w', encoding='utf-8').write(releases_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
@@ -1881,7 +1898,7 @@ def main():
     # Обратная проверка: собранная страница без строки в PAGES не попадёт ни в меню,
     # ни в карту портала. Это дефект сборки, а не косметика.
     # claims.html — переход для старых ссылок: собирается, но в меню и карту не входит.
-    generated = set(catalog_page.page_names()) | set(analytics_page.page_names()) | {'claims.html'}
+    generated = set(catalog_page.page_names()) | set(analytics_page.page_names()) | {'claims.html'} | set(RETIRED)
     stray = sorted(set(f for f in os.listdir(OUT) if f.endswith('.html'))
                    - {p[0] for p in PAGES} - {VERSIONS_PAGE} - generated)
     if stray:

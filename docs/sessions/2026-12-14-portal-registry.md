@@ -1,11 +1,11 @@
 ---
 topic: Портал — 15 мёртвых ссылок и реестр страниц вместо PAGES
-branch: feat/portal-tree-1
-worktree: .agents/worktrees/portal-tree-1
+branch: feat/portal-merge-releases-1
+worktree: .agents/worktrees/portal-merge-1
 pr: —
-prs: [739, 740]
-branches: [docs/portal-deadlinks-1, feat/portal-registry-1]
-status: в работе — дерево 7 корней, PR открывается
+prs: [739, 740, 749]
+branches: [docs/portal-deadlinks-1, feat/portal-registry-1, feat/portal-tree-1]
+status: в работе — слияние «релизы и выкладки», PR открывается
 date: 2026-12-14
 guards: логик 6 / навигатор 8 / методист 9
 ---
