@@ -48,3 +48,5 @@
 | 2026-12-12 | `/workspace/.worktrees/themes-doc-1` | `docs/plane-themes-1` | удалено | PR #424 merged (§3.7 темы/имена, миграция 16 задач, `plane-migrate.mjs`) |
 | 2026-12-12 | `/workspace/.worktrees/plane-alerts-1` | `chore/plane-alerts-topic-1` | удалено | PR #426 merged (своя тема «Планер · алерты» 7450, карта номеров, снимок Stratum, запись выкладки) |
 | 2026-12-12 | `/workspace/.worktrees/plane-postdel-1` | `fix/plane-post-delete-1` | удалено | PR #430 merged (сверка переживает удаление Stratum) |
+| 2026-12-14 | `/workspace/.worktrees/gc-final-1` | `docs/gc-final-1` | удалено | ветки нет на origin, дерево чистое; цикл 14.12 |
+| 2026-12-14 | `/workspace/.worktrees/cards-skeleton-33` | `docs/cards-skeleton-33` | удалено | ветки нет на origin, дерево чистое; цикл 14.12 |
