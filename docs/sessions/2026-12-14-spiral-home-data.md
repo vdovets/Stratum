@@ -33,5 +33,5 @@ PR, стражи; установка 0.2.0 из main; веб-приёмка.
 нет
 долгов заведено: 0 / в очередь: 0
 ## Дифф
-`infra/spiral-home/index.js`, `client.js`, тесты, карточка, docs.
+`infra/spiral-home/*`, тесты, `docs/program/plan.json`, `docs/dsh-plugins.md`, `/tools.html`, `docs/recon/*`, карточка, `active.md`.
 Простыми словами: дом Spiral начнёт показывать живые план, заявки, заметки и события.

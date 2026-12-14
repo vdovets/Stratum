@@ -28,6 +28,9 @@ function fixture() {
   writeFileSync(join(root, '.cache', 'session-claims', 'old.json'), JSON.stringify({
     session: 's2', topic: 'старая', paths: ['docs/'], ts: NOW - 100 * 60_000, ttl: 90,
   }))
+  writeFileSync(join(root, '.cache', 'session-claims', 'bad.json'), JSON.stringify({
+    session: 's3', topic: 'битая', paths: ['docs/'], ts: 'nope', ttl: 90,
+  }))
   writeFileSync(join(root, '.cache', 'session-notes', 'live.json'), JSON.stringify({
     id: 'live', from: 's1', to: 'all', topic: 'K7', text: 'живая заметка',
     ts: new Date(NOW - 60_000).toISOString(), expires: '2099-01-01T00:00:00Z', read: true,
@@ -35,6 +38,10 @@ function fixture() {
   writeFileSync(join(root, '.cache', 'session-notes', 'old.json'), JSON.stringify({
     id: 'old', from: 's2', to: 'all', topic: 'old', text: 'старая',
     ts: new Date(NOW - 10 * 60_000).toISOString(), expires: '2000-01-01T00:00:00Z', read: false,
+  }))
+  writeFileSync(join(root, '.cache', 'session-notes', 'bad.json'), JSON.stringify({
+    id: 'bad', from: 's3', to: 'all', topic: 'bad', text: 'битая',
+    ts: new Date(NOW - 60_000).toISOString(), expires: 'not-a-date', read: false,
   }))
   writeFileSync(join(root, 'var', 'spiral', 'events.jsonl'), [
     JSON.stringify({ ts: '2026-12-14T11:00:00Z', type: 'session.start', module: 'session', data: {} }),

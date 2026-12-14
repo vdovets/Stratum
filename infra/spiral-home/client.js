@@ -231,13 +231,21 @@ window.__ModuleLoader__.load({
       const [loading, setLoading] = useState(false)
       const [error, setError] = useState('')
       const rootRef = useRef(null)
+      const inflight = useRef(false)
       const canFullscreen = typeof document !== 'undefined' &&
         Boolean(document.documentElement && document.documentElement.requestFullscreen)
 
       const load = async () => {
+        if (inflight.current) return
+        inflight.current = true
+        const controller = new AbortController()
+        const timeout = setTimeout(() => controller.abort(), 5000)
         setLoading(true)
         try {
-          const res = await fetch(API, { headers: { accept: 'application/json' } })
+          const res = await fetch(API, {
+            headers: { accept: 'application/json' },
+            signal: controller.signal,
+          })
           const payload = await res.json()
           if (!res.ok || payload.ok !== true) {
             throw new Error(payload && payload.message ? String(payload.message) : `хост ответил ${res.status}`)
@@ -247,6 +255,8 @@ window.__ModuleLoader__.load({
         } catch (err) {
           setError(err instanceof Error ? err.message : String(err))
         } finally {
+          clearTimeout(timeout)
+          inflight.current = false
           setLoading(false)
         }
       }
@@ -334,7 +344,7 @@ window.__ModuleLoader__.load({
             ? h('ul', { style: S.list }, claims.map((claim) => h('li', { key: claim.id, style: S.row },
               h('div', { style: S.rowTop },
                 h('b', {}, claim.topic || 'без темы'),
-                h('span', { style: S.meta }, `${claim.age_min} мин · TTL ${claim.ttl} мин`),
+                h('span', { style: S.meta }, `${claim.age_min} мин · осталось ${Math.max(0, claim.ttl - claim.age_min)} мин`),
               ),
               h('div', { style: S.meta }, claim.session || claim.id),
               h('div', { style: S.paths },
@@ -357,7 +367,7 @@ window.__ModuleLoader__.load({
             : h('p', { style: S.empty }, 'Живых заметок нет.'),
         ),
 
-        h(Section, { title: 'События', meta: events.length ? `${events.length} последних` : '' },
+        h(Section, { title: 'События', meta: events.length ? `${Math.min(8, events.length)} из ${events.length}` : '' },
           events.length
             ? h('ul', { style: S.list }, events.slice(0, 8).map((event, index) => h('li', {
               key: `${event.ts}-${event.type}-${index}`, style: S.row,

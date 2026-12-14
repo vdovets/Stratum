@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (name) => readFileSync(join(ROOT, name), 'utf8')
 
-test('manifest: client-only bundle with sidebar and layout injection', () => {
+test('manifest: host route, sidebar and layout injection', () => {
   const pkg = JSON.parse(read('package.json'))
   assert.equal(pkg.name, '@stratum/spiral-home')
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')

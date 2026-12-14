@@ -40,8 +40,10 @@ function liveClaims(root, now) {
   for (const name of readDir(dir)) {
     const row = readJson(join(dir, name))
     if (!row || !Array.isArray(row.paths)) continue
-    const age = now - Number(row.ts || 0)
+    const ts = Number(row.ts)
     const ttl = Number(row.ttl || 90)
+    if (!Number.isFinite(ts) || !Number.isFinite(ttl)) continue
+    const age = now - ts
     if (age > ttl * 60_000) continue
     rows.push({
       id: name.slice(0, -5),
@@ -62,7 +64,10 @@ function liveNotes(root, now) {
   for (const name of readDir(dir)) {
     const row = readJson(join(dir, name))
     if (!row || !row.id || !row.to || !row.text) continue
-    if (row.expires && Date.parse(row.expires) <= now) continue
+    if (row.expires) {
+      const expires = Date.parse(row.expires)
+      if (!Number.isFinite(expires) || expires <= now) continue
+    }
     rows.push({
       id: String(row.id),
       from: String(row.from || ''),
@@ -94,8 +99,6 @@ function recentEvents(root) {
         ts: String(row.ts || ''),
         type: row.type,
         module: String(row.module || ''),
-        session: String(row.session || ''),
-        data: row.data && typeof row.data === 'object' ? row.data : {},
       })
     } catch {
       // a broken line must not break the whole snapshot
@@ -107,7 +110,7 @@ function recentEvents(root) {
 function compactPlan(root) {
   const plan = readJson(join(root, 'docs', 'program', 'plan.json'))
   if (!plan || typeof plan !== 'object') return null
-  const pick = (rows) => (Array.isArray(rows) ? rows.map((row) => ({
+  const pick = (rows) => (Array.isArray(rows) ? rows.filter((row) => row && typeof row === 'object').map((row) => ({
     id: row.id,
     title: row.title,
     status: row.status,
@@ -120,7 +123,7 @@ function compactPlan(root) {
     stages: pick(plan.stages),
     contours: pick(plan.contours),
     principles: Array.isArray(plan.principles)
-      ? plan.principles.map((row) => ({ id: row.id, title: row.title }))
+      ? plan.principles.filter((row) => row && typeof row === 'object').map((row) => ({ id: row.id, title: row.title }))
       : [],
   }
 }
