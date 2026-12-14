@@ -8,6 +8,9 @@
   одна строка применения стека и проверка его безопасности.
 - PR [#680](https://github.com/vdovets/Stratum/pull/680) (`fix/dsh-stack-memory-1`) —
   рабочий `entrypoint` сервиса и все документы, которые врали про «сборка в `dsh`».
+- PR [#681](https://github.com/vdovets/Stratum/pull/681) (`fix/session-gates-1`) — гейты по находкам стражей.
+- Squash-коммиты: `d011897`, `5eee379`, `7fa3732` (#676), `a8abd32` (#678), `30dfbbf`,
+  `3afbf10` (#680), `6633093` (#681).
 - Карточка — [сессия «Триплекс 12»](../sessions/2026-12-14-triplex-12.md).
 
 ## Что стало видно
@@ -33,7 +36,15 @@
   «не применено» вместо «сделано».
 - **Сборка в контейнере кажется «висящей».** Лог пишется по файлу, а `docs/backlog.md`
   — это сотня фрагментов: 8–20 минут тишины. Занятость видна по `docker top <контейнер>`
-  и по задачам Ollama, а не по хвосту лога.
+  и по задачам Ollama, а не по хвосту лога. Цена: восемь опросов с `sleep 200–270 с`
+  (`docker top`, `tail`) плюс два `docker logs` в первый две минуты — один прогон-ожидание
+  под `timeout 1900` был бы дешевле.
+
+## Где видно в интерфейсе
+
+- Portainer → Stacks → `dsh` → сервис `memory-index` в списке контейнеров (статус `running`).
+- Kuma → монитор «Индекс памяти» (id 29): последнее сообщение `up files-447-drift-0`.
+- Портал, страница «Память» — после выкладки версии выше `portal-v1.28.1`.
 
 ## Как проверить
 
@@ -44,7 +55,10 @@
 
 ## Как откатить
 
-Убрать блок `memory-index` из `infra/dsh/docker-compose.yml` и повторить
+Если падает сам сервис — вернуть рабочий `entrypoint: ["sleep", "infinity"]`
+(агентский образ иначе запускает `dsh sleep infinity`) и повторить
+`node scripts/portainer-stack.mjs deploy dsh infra/dsh/docker-compose.yml`.
+Полный откат переезда: убрать блок `memory-index` из `infra/dsh/docker-compose.yml` и повторить
 `node scripts/portainer-stack.mjs deploy dsh infra/dsh/docker-compose.yml`; сборка
 вернётся в `CONTAINER=dsh` (`refresh.sh` берёт его переменной). Индекс — производный:
 удаление контейнера его не портит, замок и чекпоинты лежат на общем томе.

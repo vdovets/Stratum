@@ -176,7 +176,7 @@ PAGES = [
     ('perplexity.html', 'Perplexity', 'DSH', 'docs/portal/perplexity.md', '2026-12-12'),
     ('plane.html', 'планер', 'DSH', 'docs/portal/plane.md', '2026-12-11'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
-    ('memory.html', 'память', 'DSH', 'docs/portal/memory.md', '2026-12-13'),
+    ('memory.html', 'память', 'DSH', 'docs/portal/memory.md', '2026-12-14'),
     ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
     ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
     ('server-tests.html', 'тесты сервера', 'Тесты', 'docs/server-test-plan.md', '2026-12-03'),
