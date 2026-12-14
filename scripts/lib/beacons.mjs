@@ -16,6 +16,7 @@ export const COST_HALF_LIFE_DAYS = 90
 export const DRAFT_THRESHOLDS = {
   minOpportunities: 20, minSessions: 3, minDays: 2, minWilson: 0.7,
   factMinRepeats: 2, costHalfLifeDays: COST_HALF_LIFE_DAYS,
+  betaPriorAlpha: 0.5, betaPriorBeta: 0.5,
 }
 export const SIGNS = ['fact', 'preference', 'friction']
 export const REPEATS = ['same-session', 'next-session', 'none']
@@ -212,6 +213,113 @@ export function wilsonLower(returns, n, z = 1.96) {
   return Math.max(0, (center - margin) / denom)
 }
 
+function gammaLn(x) {
+  const cof = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+    -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]
+  let y = x
+  let tmp = x + 5.5
+  tmp -= (x + 0.5) * Math.log(tmp)
+  let ser = 1.000000000190015
+  for (let j = 0; j < 6; j += 1) ser += cof[j] / ++y
+  return -tmp + Math.log(2.5066282746310005 * ser / x)
+}
+
+function betacf(a, b, x) {
+  const MAXIT = 200
+  const EPS = 3e-7
+  const FPMIN = 1e-30
+  const qab = a + b
+  const qap = a + 1
+  const qam = a - 1
+  let c = 1
+  let d = 1 - (qab * x) / qap
+  if (Math.abs(d) < FPMIN) d = FPMIN
+  d = 1 / d
+  let h = d
+  for (let m = 1; m <= MAXIT; m += 1) {
+    const m2 = 2 * m
+    let aa = (m * (b - m) * x) / ((qam + m2) * (a + m2))
+    d = 1 + aa * d
+    if (Math.abs(d) < FPMIN) d = FPMIN
+    c = 1 + aa / c
+    if (Math.abs(c) < FPMIN) c = FPMIN
+    d = 1 / d
+    h *= d * c
+    aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2))
+    d = 1 + aa * d
+    if (Math.abs(d) < FPMIN) d = FPMIN
+    c = 1 + aa / c
+    if (Math.abs(c) < FPMIN) c = FPMIN
+    d = 1 / d
+    const del = d * c
+    h *= del
+    if (Math.abs(del - 1) < EPS) break
+  }
+  return h
+}
+
+/** Регуляризованная неполная бета-функция I_x(a,b). */
+export function betaCdf(x, a, b) {
+  if (x <= 0) return 0
+  if (x >= 1) return 1
+  const bt = Math.exp(gammaLn(a + b) - gammaLn(a) - gammaLn(b) + a * Math.log(x) + b * Math.log(1 - x))
+  if (x < (a + 1) / (a + b + 2)) return (bt * betacf(a, b, x)) / a
+  return 1 - (bt * betacf(b, a, 1 - x)) / b
+}
+
+export function betaQuantile(p, a, b) {
+  if (p <= 0) return 0
+  if (p >= 1) return 1
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 80; i += 1) {
+    const mid = (lo + hi) / 2
+    if (betaCdf(mid, a, b) < p) lo = mid
+    else hi = mid
+  }
+  return (lo + hi) / 2
+}
+
+/** Апостериорное Beta(α0+k, β0+n-k): mean + 95%-й credible interval. */
+export function betaPosterior(k, n, { alpha = 0.5, beta = 0.5 } = {}) {
+  if (!Number.isFinite(n) || n < 0 || !Number.isFinite(k) || k < 0 || k > n) {
+    throw new Error('betaPosterior: нужно 0 <= k <= n')
+  }
+  const a = alpha + k
+  const b = beta + n - k
+  return {
+    alpha: a, beta: b, mean: a / (a + b),
+    lower: betaQuantile(0.025, a, b), upper: betaQuantile(0.975, a, b),
+  }
+}
+
+export function betaProbabilityAbove(threshold, alpha, beta) {
+  if (threshold <= 0) return 1
+  if (threshold >= 1) return 0
+  return 1 - betaCdf(threshold, alpha, beta)
+}
+
+/** Cohen's kappa для двух списков категорий одинаковой длины. */
+export function cohensKappa(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || a.length === 0) {
+    throw new Error('cohensKappa: нужны два непустых списка одинаковой длины')
+  }
+  const n = a.length
+  const countsA = new Map()
+  const countsB = new Map()
+  let diagonal = 0
+  for (let i = 0; i < n; i += 1) {
+    if (String(a[i]) === String(b[i])) diagonal += 1
+    countsA.set(a[i], (countsA.get(a[i]) || 0) + 1)
+    countsB.set(b[i], (countsB.get(b[i]) || 0) + 1)
+  }
+  let pe = 0
+  for (const [category, count] of countsA) pe += (count * (countsB.get(category) || 0)) / (n * n)
+  const po = diagonal / n
+  const kappa = Math.abs(1 - pe) < 1e-12 ? (po === 1 ? 1 : 0) : (po - pe) / (1 - pe)
+  return { n, po, pe, kappa }
+}
+
 function costWeight(cost, ageDays, halfLife = COST_HALF_LIFE_DAYS) {
   return cost * 0.5 ** (Math.max(0, ageDays) / halfLife)
 }
@@ -219,13 +327,19 @@ function costWeight(cost, ageDays, halfLife = COST_HALF_LIFE_DAYS) {
 function costWeightFactory(halfLife = COST_HALF_LIFE_DAYS) {
   return (cost, ageDays) => costWeight(cost, ageDays, halfLife)
 }
+function withThreshold(stat, threshold) {
+  return { ...stat, pAboveThreshold: betaProbabilityAbove(threshold, stat.alpha, stat.beta) }
+}
 
 /**
  * Счёт по ключам. В долю порога входят только confirmed + exposure=1, без P1
  * и истёкшего expires; возврат засчитывается только при совпадении answer_version
  * с предыдущей строкой того же ключа/сущности. Никаких авто-действий.
  */
-export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHOLDS } = {}) {
+export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHOLDS, costs = {} } = {}) {
+  const cFP = Math.max(0, Number(costs.falsePositive ?? 1))
+  const cFN = Math.max(0, Number(costs.falseNegative ?? 1))
+  const costThreshold = cFP + cFN > 0 ? cFP / (cFP + cFN) : 0.5
   const ordered = [...rows].sort((a, b) => (Date.parse(a.ts) || 0) - (Date.parse(b.ts) || 0))
   const lastVersion = new Map()
   const groups = new Map()
@@ -236,6 +350,7 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
         key, opportunities: 0, returns: { same: 0, next: 0 }, observed: 0, confirmed: 0,
         dismissed: 0, applied: 0, costRaw: 0, costWeighted: 0,
         appliedDates: [], returnTimes: { same: [], next: [] },
+        eligibleTimes: [], weightSum: 0, weightSq: 0,
         sessions: new Set(), days: new Set(),
       })
     }
@@ -257,6 +372,10 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
       const ageDays = Math.max(0, (now - (Date.parse(row.ts) || now)) / 86400000)
       g.costRaw += cost
       g.costWeighted += costWeightFactory(thresholds.costHalfLifeDays)(cost, ageDays)
+      const ageWeight = 0.5 ** (ageDays / thresholds.costHalfLifeDays)
+      g.weightSum += ageWeight
+      g.weightSq += ageWeight * ageWeight
+      g.eligibleTimes.push(row.ts)
       if (matchesPrevious && repeat === 'same-session') { g.returns.same += 1; g.returnTimes.same.push(row.ts) }
       if (matchesPrevious && repeat === 'next-session') { g.returns.next += 1; g.returnTimes.next.push(row.ts) }
     }
@@ -281,12 +400,28 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
       return { before, after: times.length - before }
     }
     const effect = latestApplied
-      ? { since: latestApplied, same: splitByDate(g.returnTimes.same), next: splitByDate(g.returnTimes.next) }
+      ? {
+        since: latestApplied,
+        opportunities: splitByDate(g.eligibleTimes),
+        same: splitByDate(g.returnTimes.same),
+        next: splitByDate(g.returnTimes.next),
+        note: 'не причинный вывод: до/после',
+      }
       : null
     return {
       key: g.key, opportunities: g.opportunities,
       returns: g.returns, shares: { same: shareSame, next: shareNext },
       wilson: { same: wilsonSame, next: wilsonNext },
+      beta: {
+        same: withThreshold(betaPosterior(g.returns.same, g.opportunities, {
+          alpha: thresholds.betaPriorAlpha, beta: thresholds.betaPriorBeta,
+        }), costThreshold),
+        next: withThreshold(betaPosterior(g.returns.next, g.opportunities, {
+          alpha: thresholds.betaPriorAlpha, beta: thresholds.betaPriorBeta,
+        }), costThreshold),
+      },
+      costThreshold, costs: { falsePositive: cFP, falseNegative: cFN },
+      nEff: g.weightSq ? (g.weightSum * g.weightSum) / g.weightSq : 0,
       sessions: g.sessions.size, days: g.days.size,
       observed: g.observed, confirmed: g.confirmed, dismissed: g.dismissed, applied: g.applied,
       appliedAt, effect,
