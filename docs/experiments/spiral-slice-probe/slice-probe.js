@@ -22,6 +22,7 @@ export function apply(ctx) {
     if (mode === 'allow') return 'allowed-once'
     if (mode === 'reject') return 'rejected'
     if (mode === 'cancel') return 'cancelled'
+    if (mode === 'timeout') return new Promise(() => {})
     return next()
   })
   ctx.on('session/event', (session, event) => {
@@ -36,9 +37,12 @@ export function apply(ctx) {
         const b = await runAction(adapter, 'module.docs', { journalFile })
         console.error('SLICE A', a.allowed, a.journaled)
         console.error('SLICE B', b.allowed, b.journaled)
-        const c = await runAction(adapter, 'module.disable', { journalFile })
+        const ac = mode === 'timeout' ? new AbortController() : null
+        if (ac) setTimeout(() => ac.abort(), 500)
+        const req = ac ? { request: { signal: ac.signal } } : {}
+        const c = await runAction(adapter, 'module.disable', { journalFile, ...req })
         console.error('SLICE C', c.allowed, c.journaled, 'mode=' + mode)
-        const d = await runAction(adapter, 'tags.tag', { journalFile, request: { body: 'e2-slice' } })
+        const d = await runAction(adapter, 'tags.tag', { journalFile, ...req, request: { ...(req.request ?? {}), body: 'e2-slice' } })
         console.error('SLICE D', d.allowed, d.journaled, 'mode=' + mode)
         if (d.allowed) writeFileSync(effectFile, 'allowed-once effect\n')
         else console.error('SLICE NO_EFFECT')
