@@ -62,6 +62,146 @@ All — сенсор в отдельном окне и туннель в тек�
 а `172.20.0.1:8410` — это уже прямой туннель без прокси (34 схемы). Проверка одного
 вызова: `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --tools` —
 должно ответить четыре имени `sensor_*`.
+
+## PowerShell на ноутбуке: все команды простыми словами
+
+Сенсор — это две маленькие программы на ноутбуке: **демон сенсора** (`pwm serve-mcp`,
+слушает `127.0.0.1:8000`) и **обратный туннель** (`ssh`, отдаёт порт серверу как
+`172.20.0.1:8410`). Наш скрипт `bridge.ps1` — один выключатель для обеих.
+
+### Как открыть и где вводить
+
+PowerShell — окно с командной строкой. Открыть: меню «Пуск» → напечатать `PowerShell` →
+Enter. Для `-InstallTask` и установки sshd — правой кнопкой → «Запуск от имени администратора».
+Вставлять **одну строку за раз**, многострочные блоки терминал ломает.
+`$env:USERPROFILE` — это папка пользователя (например `C:\Users\vdove`).
+
+> Кто где: всё, что ниже в этом разделе, — **на ноутбуке в PowerShell**. Команды с
+> `node infra/...` и `sudo` — **серверные**, их делает агент в контейнере; в PowerShell
+> ноутбука они дают «Sudo is disabled on this machine» или «Cannot find module».
+
+### Самое главное: посмотреть, что работает
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Status
+```
+
+Печатает `== состояние` и четыре строки. Что искать в ответе:
+
+| Строка в ответе | Что значит | Что делать |
+|---|---|---|
+| `pwm: perplexity-web-mcp-cli 0.17.1` (номер версии свой) | сенсор установлен | ничего |
+| `pwm: нет (uv tool install …)` | сенсор не установлен | `uv tool install perplexity-web-mcp-cli` |
+| `MCP на :8000: слушает` | демон сенсора работает | можно проверять агентом |
+| `MCP на :8000: не слушает` | демон не запущен | запустить `-All` (или `-Sensor`) |
+| `ключ: есть` | ключ для туннеля на месте | ничего |
+| `ключ: нет (…)` | файла ключа нет | положить `id_ed25519_hostkey_de` в `$env:USERPROFILE\.ssh\` |
+| `sshd (обратный доступ): не установлен` | sshd не стоит | **нормально**, сенсору он не нужен |
+
+### Включить целиком, по частям и автозапуск
+
+```powershell
+# всё сразу: сенсор откроется в отдельном окне, туннель пойдёт в этом окне
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -All
+# только сенсор (порт 8000)
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Sensor
+# только туннель (сервер увидит сенсор)
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Tunnel
+# автозапуск сенсора и туннеля при входе в Windows
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -InstallTask
+```
+
+Что искать в ответе: `== сенсор: pwm serve-mcp на 127.0.0.1:8000` и
+`== туннель: 172.20.0.1:8410 -> 127.0.0.1:8000, 172.20.0.1:8411 -> 127.0.0.1:22`. Окна **не закрывать** —
+пока они открыты, сенсор работает. Пустое окно туннеля — это нормально (он молчит);
+`client_loop: send disconnect: Connection reset` — связь оборвалась, запусти `-All` заново.
+Выключить: `Ctrl+C` в окне сенсора и в окне туннеля. Убрать автозапуск:
+`Unregister-ScheduledTask -TaskName dsh-laptop-bridge`.
+
+### Поставить сенсор с нуля (один раз)
+
+```powershell
+uv tool install perplexity-web-mcp-cli
+pwm --version
+pwm login
+```
+
+`pwm login` — вход в Perplexity Pro по email и коду из письма; токен остаётся на ноутбуке.
+Если `pwm` не найден как команда — каталог инструментов uv не в PATH, это лечится одной
+строкой (на это окно):
+
+```powershell
+$bin = uv tool dir --bin; $env:Path = "$bin;$env:Path"; pwm --version
+```
+
+Чтобы не повторять: `[Environment]::SetEnvironmentVariable('Path', "$bin;" + [Environment]::GetEnvironmentVariable('Path','User'), 'User')`.
+
+### Ручные команды, если скрипт недоступен
+
+```powershell
+# демон сенсора вручную (окно держать открытым, Ctrl+C — стоп)
+$env:PWM_CONNECTORS_ENABLED=0; pwm serve-mcp --transport streamable-http
+# туннель вручную (окно держать открытым)
+ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 172.20.0.1:8410:127.0.0.1:8000 -R 172.20.0.1:8411:127.0.0.1:22 -i "$env:USERPROFILE\.ssh\id_ed25519_hostkey_de" -p 2222 agent@82.23.177.216
+```
+
+`PWM_CONNECTORS_ENABLED=0` — важно: без него локальный агент видит корпоративные
+коннекторы аккаунта.
+
+### Проверки по одной (что смотреть в ответе)
+
+| Что ввести | Что делает | Что искать в ответе |
+|---|---|---|
+| `Test-NetConnection 127.0.0.1 -Port 8000` | стучится в дверь сенсора | `TcpTestSucceeded : True` (иначе сенсор не запущен) |
+| `Get-NetTCPConnection -LocalPort 8000 -State Listen` | кто слушает порт 8000 | строка с `LocalPort 8000` и `State Listen` |
+| `Test-Path "$env:USERPROFILE\.ssh\id_ed25519_hostkey_de"` | есть ли ключ туннеля | `True` (иначе `False`) |
+| `ssh -V` | есть ли клиент ssh | `OpenSSH_for_Windows_…` |
+| `Get-Service sshd` | служба обратного входа (8411) | `Running`; ошибка `Cannot find any service with service name 'sshd'` — не установлен, сенсору не нужен |
+| `Get-ScheduledTask -TaskName dsh-laptop-bridge` | задан ли автозапуск | `State : Ready` / `Running` |
+| `pwm --version` | версия сенсора | строка с номером версии (`perplexity-web-mcp-cli …`) |
+
+### Если что-то написано так — что это значит
+
+- `The source files could not be found` (у `Add-WindowsCapability`) — Windows Update
+  недоступен; для sshd есть ZIP-вариант из README (необязательно: сенсору sshd не нужен).
+- `No mapping between account names and security IDs was done` — в `icacls` написано
+  `Administrators`, а на русской Windows нужно SID: `/grant '*S-1-5-32-544:F'` и
+  `/grant '*S-1-5-18:F'` (готовый вариант — в `infra/laptop-bridge/README.md`).
+- `Cannot find module 'C:\\WINDOWS\\system32\\infra\\laptop-bridge\\probe.mjs'` — ты
+  запустил серверную команду на ноутбуке и не из папки репозитория. `probe.mjs`
+  запускает агент в контейнере; в PowerShell он не нужен.
+- `Sudo is disabled on this machine` — это `sudo` (серверная команда) в PowerShell.
+- `Request timed out` у агента — сенсор не ответил: проверь `-Status` и запусти `-All`.
+
+### Обратный вход sshd (необязательно: сенсору не нужен)
+
+Это для входа агента **на ноутбук** (порт 8411). Сенсор работает и без sshd.
+В окне PowerShell **от имени администратора**, одна строка:
+
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0; Set-Service sshd -StartupType Automatic; Start-Service sshd; New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -PropertyType String -Force | Out-Null; $f="$env:ProgramData\ssh\administrators_authorized_keys"; Add-Content -Path $f -Value 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGCM+H+YwM98Qve287kdto04GaoB2MWeKgay6xjIvCH4 dsh-agent@stratum'; icacls $f /inheritance:r /grant "*S-1-5-32-544:F" /grant "*S-1-5-18:F" | Out-Null; Get-Service sshd | Select-Object Status,StartType
+```
+
+Если Windows Update недоступен и команда говорит `The source files could not be found` —
+ставить из ZIP-релиза Microsoft (тоже одна строка, от администратора):
+
+```powershell
+$ErrorActionPreference='Stop'; Invoke-WebRequest 'https://github.com/PowerShell/Win32-OpenSSH/releases/latest/download/OpenSSH-Win64.zip' -OutFile "$env:TEMP\ossh.zip"; Expand-Archive "$env:TEMP\ossh.zip" -DestinationPath 'C:\Program Files\' -Force; & 'C:\Program Files\OpenSSH-Win64\install-sshd.ps1'; Set-Service sshd -StartupType Automatic; Start-Service sshd; $f="$env:ProgramData\ssh\administrators_authorized_keys"; Add-Content -Path $f -Value 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGCM+H+YwM98Qve287kdto04GaoB2MWeKgay6xjIvCH4 dsh-agent@stratum'; icacls $f /inheritance:r /grant '*S-1-5-32-544:F' /grant '*S-1-5-18:F'; Get-Service sshd | Select-Object Status,StartType
+```
+
+В `icacls` группы — **SID-ами** `*S-1-5-32-544` и `*S-1-5-18`: на русской Windows
+имени `Administrators` нет, и текстовый вариант даёт `No mapping between account names
+and security IDs was done`. Проверка потом: `Get-Service sshd` — `Running` и
+`StartType : Automatic`.
+
+### Проверка со стороны сервера — это не PowerShell
+
+Попроси агента в чате: «сколько осталось квоты Perplexity» (он вызовет `sensor_usage`)
+или «проверь сенсор» (он запустит `node infra/laptop-bridge/probe.mjs --host laptop-proxy
+--port 8412 --tools`). Ожидаемо: `инструментов: 4 — sensor_usage, sensor_ask,
+sensor_tools, sensor_call`. Команды с `node` живут в контейнере агента, на ноутбуке их
+запускать не надо.
+
 ## Быстрые коды
 
 Короткие коды в вопросе — подсказка модели, какой инструмент звать. Доступ они не
