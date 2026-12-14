@@ -291,7 +291,7 @@ if [ "$PORTAL_ONLY" = 0 ]; then
     echo "   событие deploy.ok не пишу: --no-restart, /health не проверен" >&2
   fi
 fi
-if [ "$PORTAL_ONLY" = 1 ]; then
+if [ "$NO_PORTAL" = 0 ] && [ -n "${PORTAL_VERSION:-}" ]; then
   bash "$ROOT/scripts/deploy-journal.sh" portal "${PSHORT:-$J_COMMIT}" "${PORTAL_VERSION:-?}" \
     "${PORTAL_FILES:-0}" "${PORTAL_BACKUP:-}" \
     "$([ "${PORTAL_FILES:-0}" -gt 0 ] && echo ok || echo failed)" \
