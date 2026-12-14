@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T12:31:04.289Z",
+  "updated": "2026-12-14T12:44:10.920Z",
   "owner": "владелец",
   "current": "E2",
-  "next": "E2.2",
+  "next": "E2.3",
   "pulse": {
-    "now": "E2.1 закрыт: существующий @stratum/tags 0.1.1 — бандл, add/remove изолированно; следующий E2.2",
-    "next": "E2.2 · адаптер v1",
+    "now": "E2.2 закрыт: адаптер v1 и action-gate в main (PR #787); следующий E2.3",
+    "next": "E2.3 · канарейка совместимости",
     "last_full_run": "2026-12-14",
     "note": "@stratum/tags 0.1.1 в main; 20/20 тестов; live профиль линкует main"
   },
@@ -362,14 +362,16 @@
         {
           "id": "E2.2",
           "title": "Адаптер",
-          "status": "doing",
+          "status": "done",
           "gate": "Адаптер v1; реальный журнал A/B и runtime-approval C/D через существующий approval-путь; классификатор actions.js подключён.",
           "summary": "Тонкий слой событий, состояния и инструментов; журнал A/B и owner-approval C/D; не второй параллельный гейт.",
           "why": "Модули не должны зависеть от внутренностей DSH.",
           "evidence": [
             "infra/spiral-adapter/index.js",
             "infra/spiral-adapter/action-gate.js",
-            "infra/spiral-adapter/test/action-gate.test.mjs"
+            "infra/spiral-adapter/ctx-host.js",
+            "infra/spiral-adapter/test/action-gate.test.mjs",
+            "docs/dsh-adapter-contract.md"
           ],
           "check": "contract-тесты адаптера",
           "flow": [
@@ -379,7 +381,7 @@
             "модули"
           ],
           "owner": "agent",
-          "updated": "2026-12-14T12:31:04.289Z"
+          "updated": "2026-12-14T12:44:05.507Z"
         },
         {
           "id": "E2.3",
