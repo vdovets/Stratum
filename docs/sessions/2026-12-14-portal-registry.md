@@ -19,9 +19,9 @@ guards: логик 6 / навигатор 8 / методист 9
 Ссылки: P2-мёртвых 0 (было 15), 14 P3 — история, целостность 100. Реестр: 64 страницы, 12 групп; `PAGES = load_pages()`; `portal-lint`/`portal-map-check` читают реестр.
 ## Проверки
 `links-check` чисто (646), `norma.mjs` 21 находка (P1 0), `registry-check` цел (предупреждение «12 групп при бюджете 7»), node --test: 19/19, `check-branch` 0/0, `portal-sync --check` — «продуктовых правок нет».
-числа: `node scripts/norma.mjs; node --test scripts/registry-check.test.mjs scripts/portal-map-check.test.mjs scripts/portal-lint.test.mjs` · срез 12:03 МСК
+числа: `node scripts/norma.mjs; node --test scripts/registry-check.test.mjs scripts/portal-map-check.test.mjs scripts/portal-lint.test.mjs` · срез 11:54 МСК
 ## Сомнения
-Заявку K7 на `build.py`/`CHANGELOG.md` брал только после «да» владельца; конфликт `VERSION` (1.31.0 соседа) разберу при мерже. `test_portal.py` — только CI: python в контейнере нет.
+Заявку K7 на `build.py`/`CHANGELOG.md` взял только после «да» владельца; конфликт `VERSION` (1.31.0 соседа) разберу при мерже. `test_portal.py` — только CI: python в контейнере нет.
 ## Публикация
 нет
 ## Дифф
