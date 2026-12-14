@@ -1,11 +1,11 @@
 ---
 topic: Портал (реестр, дерево, слияния) + Норма N3 (рецизия)
-branch: fix/portal-norma-text-1
-branches: [docs/portal-deadlinks-1, feat/portal-registry-1, feat/portal-tree-1, feat/portal-merge-releases-1, feat/portal-merge-resources-1, feat/portal-merge-debts-1, docs/portal-history-1, docs/portal-close-1, feat/norma-n3-1]
-worktree: .agents/worktrees/portal-norma-text-1
+branch: docs/portal-n3-debt-1
+branches: [docs/portal-deadlinks-1, feat/portal-registry-1, feat/portal-tree-1, feat/portal-merge-releases-1, feat/portal-merge-resources-1, feat/portal-merge-debts-1, docs/portal-history-1, docs/portal-close-1, feat/norma-n3-1, fix/portal-norma-text-1]
+worktree: .agents/worktrees/portal-n3-debt-1
 pr: —
-prs: [739, 740, 749, 750, 751, 752, 757, 762, 768]
-status: N3 влит (#768); закрываю долг — подпись «Нормы» на /spiral.html, 1.37.1
+prs: [739, 740, 749, 750, 751, 752, 757, 762, 768, 773]
+status: всё влито; портал 1.37.1 выложен (тег portal-v1.37.1)
 date: 2026-12-14
 guards: логик 6 / навигатор 6 / методист 5 (раунд N3 14:38)
 ---
@@ -24,9 +24,9 @@ N3: `scripts/lib/norma-cut.mjs` (dangling → подпись без верхне
 ## Проверки
 `node scripts/norma.mjs` 14 находок (P1 0, P2 0, P3 14); тесты «Нормы» 28/28; `links-check` чисто; `check-branch` 0/0; `portal-sync --check` — «продуктовых правок нет»; репетиция `restore` (git и по журналу) — строки вернулись.
 ## Сомнения
-PR правит `AGENTS.md` (даты разделов) — опасный путь, авто-мерж выключается, мержит владелец. 14 P3 dangling не резались. `/spiral.html` ещё пишет «ничего не удаляется» (долг P2: подблок «Норма», нужен портал); бэклог занят соседом — долги в истории; приёмка N3 — после кода (долг).
+PR правит `AGENTS.md` — авто-мерж выключался, мерж был за владельцем. 14 P3 dangling не резались. Долг `/spiral.html` закрыт: 1.37.1 выложен; приёмка N3 после кода — строка P3 в бэклоге.
 ## Публикация
-нет
+fe2590e
 ## Дифф
 Код: `scripts/lib/norma-cut.mjs`, `scripts/norma.mjs`, тесты; доки: контракт 0.4.0, события, история `docs/history/norma-n3-2026-12-14.md`.
 долгов заведено: 1 / в очередь: 0
