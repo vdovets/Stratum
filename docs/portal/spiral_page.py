@@ -260,8 +260,10 @@ def _norma():
     when = html.escape(str(run.get('ts') or '—'))
     return ('<h2>Норма</h2>'
             f'<p class=lead>Пульс {pulse} — '
-            'худшая из четырёх норм, не среднее. Модуль только измеряет: '
-            'ничего не удаляется.</p>'
+            'худшая из четырёх норм, не среднее. Модуль измеряет корпус; срез висячих '
+            'ссылок и сроков (N3) — только по «да» владельца: '
+            '<code>cut --package &lt;id&gt; --apply</code>, откат '
+            '<code>restore --batch &lt;id&gt;</code>.</p>'
             '<table><tr><th>Норма</th><th>0–100</th><th>Как считается</th></tr>'
             + rows + '</table>'
             f'<p class=meta>Прогон {when} · находок {run.get("findings", 0)}'
@@ -289,7 +291,9 @@ def _norma_package():
     return ('<h3>Пакет-пример</h3>'
             f'<p class=meta>{html.escape(str(pkg.get("id", "")))} · '
             f'{html.escape(str(pkg.get("kind", "")))} · {pkg.get("items", 0)} находок · '
-            'черновик, ничего не изменено</p>'
+            'черновик, ничего не изменено — срез: '
+            '<code>node scripts/norma.mjs cut --package &lt;id&gt; --apply</code> '
+            '(только после «да» владельца)</p>'
             '<table><tr><th>P</th><th>Где</th><th>Ссылка</th><th>Предложение</th></tr>'
             + rows + '</table>')
 
