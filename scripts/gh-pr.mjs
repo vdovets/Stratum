@@ -37,6 +37,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
+import { preflightVerdict } from './lib/preflight-gate.mjs'
+import { run as runPreflight } from './pr-ready.mjs'
 import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
 import { checkPortal } from './portal-sync.mjs'
 import { liveClaims, overlap as claimOverlap } from './session-claim.mjs'
@@ -274,6 +276,26 @@ function readHeadCards() {
   } catch {
     return []
   }
+}
+
+/**
+ * Предполётные шаги (`pr-ready`) внутри `gh-pr`: карточка на 42 строки, ручной
+ * `active.md` и красный снимок релизов должны ловиться до PR, а не стражами потом.
+ * Итог — решение, отдельно от побочных эффектов (тест — `lib/preflight-gate.test.mjs`).
+ */
+function guardPreflight() {
+  const verdict = preflightVerdict(runPreflight())
+  if (verdict.ok) return true
+  const bypass = flagValue('--allow-no-preflight')
+  const body = opt('--body', '')
+  if (bypass && body.toLowerCase().includes(bypass.toLowerCase())) {
+    console.log('внимание: предполётные шаги обойдены (' + verdict.failed.join(', ') + ') — ' + bypass)
+    return true
+  }
+  console.error('ошибка: предполётные шаги красные: ' + verdict.failed.join(', '))
+  console.error('почему до PR, а не в CI: девять кругов 13.12 ждали те же гейты (S-2026-12-0086, 0092)')
+  console.error('обход — --allow-no-preflight="причина" и та же причина в --body')
+  return false
 }
 
 /** Стражи до публикации: pending, нет поля или карточки — PR не открываем. */
@@ -572,6 +594,8 @@ async function createFlow() {
   if (!ownerRepo) fail('не разобрал origin: ' + remote)
   if (!(await guardClosedPr())) process.exit(1)
   if (!(await guardSessionGuards())) process.exit(1)
+  // Индекс сессий уже пересобран выше — теперь пять шагов `pr-ready` (S-2026-12-0092).
+  if (!guardPreflight()) process.exit(1)
   // Заявки соседей — сигнал, а не запрет: сессия видит, что трогает чужое,
   // и решает договориться или сузить дифф (docs/session-coordination.md).
   warnClaims()

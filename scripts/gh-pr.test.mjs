@@ -466,3 +466,20 @@ test('--update дописывает маркеры обхода и обновл�
   assert.match(src, /autoUpdate: true/, 'ожидание проверок умеет обновить ветку')
   assert.match(src, /mergeable_state === 'behind'/, 'реагирует именно на behind')
 })
+
+test('gh-pr: предполётный гейт краснеет на упавшем шаге и обходится только с причиной', async () => {
+  const { preflightVerdict } = await import('./lib/preflight-gate.mjs')
+  const red = preflightVerdict({ ok: false, steps: [{ name: 'карточки сессий', ok: false }, { name: 'живые ссылки', ok: true }] })
+  assert.equal(red.ok, false)
+  assert.deepEqual(red.failed, ['карточки сессий'], 'в отказе — только упавший шаг')
+
+  assert.deepEqual(preflightVerdict({ ok: true, steps: [{ name: 'a', ok: true }] }), { ok: true, failed: [] })
+  assert.equal(preflightVerdict({ ok: true, steps: [] }).ok, false, 'пустой прогон — не «зелёный»')
+  assert.equal(preflightVerdict(null).ok, false)
+
+  const src = readFileSync(new URL('./gh-pr.mjs', import.meta.url), 'utf8')
+  assert.match(src, /function guardPreflight\(\)/, 'решение вынесено в функцию')
+  assert.match(src, /if \(!guardPreflight\(\)\) process\.exit\(1\)/, 'и вызывается в create-флоу')
+  assert.match(src, /--allow-no-preflight/, 'обход только явным флагом с причиной')
+  assert.match(src, /runPreflight\(\)/, 'прогон — настоящий pr-ready, а не копия шагов')
+})
