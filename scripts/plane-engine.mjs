@@ -644,10 +644,16 @@ async function main() {
         try {
           const folder = folderState.folders.find((f) => f && f.id === action.folderId);
           const cwd = (folder && wsPaths.get(folder.workspaceId)) || '/workspace';
-          const created = await api.call('session/create', { request: { cwd } });
-          const sessionId = created && (created.sessionId || created);
-          if (!sessionId) throw new Error('session/create не вернул sessionId');
-          await renameSession(api, { sessionId, title: action.name });
+          const existing = mainSessions.find((item) => !snap.archived.has(item.id) && item.title === action.name && item.cwd === cwd);
+          let sessionId;
+          if (existing) {
+            sessionId = existing.id;
+          } else {
+            const created = await api.call('session/create', { request: { cwd } });
+            sessionId = created && (created.sessionId || created);
+            if (!sessionId) throw new Error('session/create не вернул sessionId');
+            await renameSession(api, { sessionId, title: action.name });
+          }
           folderState.assignments[sessionId] = action.folderId;
           saveFolderState(folderState, foldersFile);
           nextState.sessions[sessionId] = { taskId: action.taskId, createdTaskId: action.taskId, syncedTitle: action.name };
