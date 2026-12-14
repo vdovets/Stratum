@@ -18,7 +18,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| E2.3 — канарейка совместимости | `feat/e2-canary-1` | `.worktrees/e2-canary-1` | — | в работе | 2026-12-14 |
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
 | Долги маячков — гейт приёмки по времени файла | `fix/beacons-debts-1` | `.worktrees/beacons-debts-1` | — | в работе | 2026-12-14 |
