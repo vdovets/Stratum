@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T11:49:29.392Z",
+  "updated": "2026-12-14T12:09:56.651Z",
   "owner": "владелец",
-  "current": "E1",
-  "next": "E1.3",
+  "current": "E2",
+  "next": "E2.1",
   "pulse": {
-    "now": "E1.2 закрыт: dsh-tags прошёл install → disable → rollback → reset в изолированном web",
-    "next": "E1.3 · права A–D и журнал; живой профиль — отдельное «да»",
+    "now": "E1 закрыт: dsh-tags lifecycle и A–D в main (PR #772); следующий E2.1",
+    "next": "E2.1 · бандл и semver обёртки",
     "last_full_run": "2026-12-14",
-    "note": "DSH 0.2.2-rc.5; S0 восстановлен по хешам; @stratum/tags 13/13 тестов"
+    "note": "@stratum/tags 0.1.1 в main; 20/20 тестов; live профиль линкует main"
   },
   "stages": [
     {
@@ -254,7 +254,7 @@
     {
       "id": "E1",
       "title": "Первый модуль",
-      "status": "doing",
+      "status": "done",
       "gate": "Один реальный модуль проходит install → disable → rollback → reset; состояние восстанавливается.",
       "summary": "Не универсальный реестр, а один пилот на существующем модуле (например, dsh-tags).",
       "why": "Проверить жизненный цикл на реальной части, а не на бумаге.",
@@ -302,13 +302,14 @@
         {
           "id": "E1.3",
           "title": "Права и классы действий",
-          "status": "doing",
+          "status": "done",
           "gate": "Модуль объявляет A–D; C/D требуют «да»; A/B пишут журнал.",
           "summary": "Манифест и классификация A–D; реальный журнал и runtime-approval — E2.2.",
           "why": "Владелец — узкое место; approvals должны быть редкими.",
           "evidence": [
             "infra/dsh-tags/actions.json",
             "infra/dsh-tags/actions.js",
+            "infra/dsh-tags/journal.js",
             "infra/dsh-tags/test/actions.test.mjs"
           ],
           "check": "тест классификации",
@@ -319,10 +320,14 @@
             "журнал"
           ],
           "owner": "agent",
-          "updated": "2026-12-14T11:47:50.041Z"
+          "updated": "2026-12-14T12:09:36.306Z"
         }
       ],
-      "updated": "2026-12-14T11:47:50.113Z"
+      "updated": "2026-12-14T12:09:36.441Z",
+      "evidence": [
+        "docs/experiments/e1-tags-lifecycle.md",
+        "infra/dsh-tags/actions.json"
+      ]
     },
     {
       "id": "E2",
@@ -754,11 +759,11 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "E1.3 → E2.2: подключить actions.js к существующему approval-пути и реальному журналу; живой профиль — после отдельного «да»."
+      "text": "E2.1: проверить существующий бандл/semver и не переписывать уже готовое; затем E2.2 — journal/approval в существующий путь."
     },
     {
       "who": "owner",
-      "text": "Дать «да» на C-шаг живого профиля (install/disable/rollback/reset)."
+      "text": "После мержа PR #772 live-процесс подхватит 0.1.1 при перезагрузке; проверка версии — отдельный шаг."
     },
     {
       "who": "neighbor",
