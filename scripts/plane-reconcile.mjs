@@ -145,21 +145,45 @@ export function findings({ sessions, tasks, linked = [], aliases = new Map() }) 
   return { sessionsWithoutTask, tasksWithoutSession };
 }
 
+/** Ключ названия для текстовой пары «сессия — задача»: без темы, кода, даты и пунктуации. */
+function titleKey(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/\b[a-z][a-z0-9]{1,5}-\d+\b/g, '')
+    .replace(/\s*·\s*\d{4}-\d{2}-\d{2}(?:\s+\d{1,2}:\d{2})?\s*$/, '')
+    .replace(/^\s*[^·]+·\s*/, '')
+    .replace(/[«»"']/g, '')
+    .replace(/[.,:;!?…]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Совпадает ли название сессии с названием задачи по тексту. */
+function sameTitle(sessionTitle, taskName) {
+  const a = titleKey(sessionTitle);
+  const b = titleKey(taskName);
+  return Boolean(a && b && a === b);
+}
+
+/** Строки списка с остатком «…и ещё N» после первых `limit` строк. */
+function appendList(lines, title, items, render, limit = 8) {
+  if (!items.length) return;
+  lines.push(`${title} (${items.length}):`);
+  for (const item of items.slice(0, limit)) lines.push(render(item));
+  const more = items.length - limit;
+  if (more > 0) lines.push(`…и ещё ${more}`);
+}
+
 /** Текст для темы «Алерты»: только то, что требует действия. */
 export function alertText({ sessionsWithoutTask, tasksWithoutSession, notes = [] }, { day } = {}) {
+  const paired = tasksWithoutSession.filter((t) =>
+    sessionsWithoutTask.some((s) => sameTitle(s.title, t.name))).length;
+  const total = sessionsWithoutTask.length + tasksWithoutSession.length - paired + notes.length;
   const lines = [`⚠️ Сверка Plane ↔ DSH ${day || ''}`.trim()];
-  if (sessionsWithoutTask.length) {
-    lines.push(`Сессии без задачи (${sessionsWithoutTask.length}):`);
-    for (const s of sessionsWithoutTask.slice(0, 8)) lines.push(`· «${s.title || 'без имени'}»`);
-  }
-  if (tasksWithoutSession.length) {
-    lines.push(`Задачи «В работе» без сессии (${tasksWithoutSession.length}):`);
-    for (const t of tasksWithoutSession.slice(0, 8)) lines.push(`· ${t.id} ${t.name}`);
-  }
-  if (notes.length) {
-    lines.push(`Пространства без пары (${notes.length}):`);
-    for (const n of notes.slice(0, 4)) lines.push(`· ${n}`);
-  }
+  lines.push(`Расхождений: ${total} (сессии без задачи ${sessionsWithoutTask.length} + задачи без сессии ${tasksWithoutSession.length} − совпали по названию ${paired}${notes.length ? ` + пространства без пары ${notes.length}` : ''})`);
+  appendList(lines, 'Сессии без задачи', sessionsWithoutTask, (s) => `· «${s.title || 'без имени'}»`);
+  appendList(lines, 'Задачи «В работе» без сессии', tasksWithoutSession, (t) => `· ${t.id} ${t.name}`);
+  appendList(lines, 'Пространства без пары', notes, (n) => `· ${n}`);
   lines.push('Правило: одна сессия = одна задача, имя — `<WorkSpace> · <задача>` (`docs/planedhs.md` §3).');
   return lines.join('\n');
 }

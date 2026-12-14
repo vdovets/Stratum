@@ -102,3 +102,27 @@ test('alertText: считает строки и называет правило'
   assert.match(text, /Пространства без пары \(1\)/);
   assert.match(text, /одна сессия = одна задача/);
 });
+
+test('alertText: пересечение по названию (с темой и датой) не удваивает число расхождений', () => {
+  const text = alertText({
+    sessionsWithoutTask: [
+      { title: 'Планер · Свободная сессия' },
+      { title: 'Ночной пульс хоста · 2026-12-14 07:30' },
+    ],
+    tasksWithoutSession: [
+      { id: 'SO-5', name: 'Свободная сессия' },
+      { id: 'SO-6', name: 'Ночной пульс хоста' },
+      { id: 'SO-7', name: 'Другая задача' },
+    ],
+  }, { day: '2026-12-14' });
+  assert.match(text, /Расхождений: 3 \(сессии без задачи 2 \+ задачи без сессии 3 − совпали по названию 2\)/);
+});
+
+test('alertText: после восьми строк печатает …и ещё N в обоих списках', () => {
+  const sessions = Array.from({ length: 10 }, (_, i) => ({ title: `Сессия ${i + 1}` }));
+  const tasks = Array.from({ length: 11 }, (_, i) => ({ id: `SO-${i + 1}`, name: `Задача ${i + 1}` }));
+  const text = alertText({ sessionsWithoutTask: sessions, tasksWithoutSession: tasks }, { day: '2026-12-14' });
+  assert.match(text, /…и ещё 2/);
+  assert.match(text, /…и ещё 3/);
+  assert.match(text, /Расхождений: 21 \(сессии без задачи 10 \+ задачи без сессии 11 − совпали по названию 0\)/);
+});
