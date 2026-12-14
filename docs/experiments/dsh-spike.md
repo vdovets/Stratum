@@ -26,7 +26,7 @@
 | Плагины: disable / enable | `set_plugin enabled:false` → `enabled: false`, `fiberPhase: null`; обратно → `active` | ✅ | `plugin_manager` set + list |
 | Плагины: remove / выгрузка | `remove_bundle` → `application: applied`; запись исчезла, `total` 242 → 241 | ✅ | `plugin_manager` remove + list |
 | События | Три домена DSH; в изолированном `DSH_HOME` получены `session/created` и `session/event`: `permission/preset`, `sandbox/mode`, `approval/policy`, `agent/inbox/spliced`, `turn/start`, `step/start` | ✅ в изолированном headless; живой `web` не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js` |
-| Approvals | `approval/asked` и `approval/decided` — аудит-события; исходы `allowed-once`, `rejected`, `cancelled`, `unavailable`; headless — строгая позиция | 🟡 по докам/исходникам; живой запрос в спайке не поднимали | DSH `docs/subsystems/approval.md` |
+| Approvals | `approval/asked` и `approval/decided` — аудит-события; исходы `allowed-once`, `rejected`, `cancelled`, `unavailable`; headless оставил политику `ask` | 🟡 по докам/исходникам; пробный `request` в изолированном headless не успел вернуть исход до `MISSING_CREDENTIAL` | DSH `docs/subsystems/approval.md` |
 | Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает | ✅ в части «не течёт»; полный credential-flow — 🟡 | `dsh headless` в temp-home; DSH `docs/subsystems/credentials.md` |
 | Hot reload | В base включён `dsh-hmr`; headless его отключает; живой reload файла не наблюдали | 🟡 | DSH `docs/architecture.md`; `plugin_manager list` |
 | Headless | `dsh --help` показывает `dsh headless "run the tests"`; temp-home стартует, но без ключа `MISSING_CREDENTIAL`; штатный профиль дал `EACCES` на `/root/.dsh/profiles/headless/cordis.yml` | 🟡 CLI есть; end-to-end прогон не подтверждён | команды в этом файле |
@@ -77,7 +77,7 @@ DSH_HOME=/tmp/dsh-spike-home dsh headless --patch docs/experiments/dsh-spike-pro
 # затем MISSING_CREDENTIAL
 ```
 
-Плагин получил живое событие до попытки модельного вызова; живой профиль `web` не менялся. `session/event` приходит как `(session, event)`, а не одним аргументом. Headless в этом профиле оставил политику `ask`, а не `never`; ответчика не было, но сам отказ в доступе мы не запрашивали. Ворота E0.5.2 ещё открыты: снимок/rollback профиля не проверены.
+Плагин получил живое событие до попытки модельного вызова; живой профиль `web` не менялся. `session/event` приходит как `(session, event)`, а не одним аргументом. Headless в этом профиле оставил политику `ask`, а не `never`; ответчика не было. Пробный `setPolicy(agent, "never")` + `approval.request` в `/tmp` не дал исхода до выхода headless на `MISSING_CREDENTIAL`, поэтому отказ в доступе остаётся непроверенным. Ворота E0.5.2 ещё открыты: снимок/rollback профиля не проверены.
 
 ## Что это значит для E1
 
