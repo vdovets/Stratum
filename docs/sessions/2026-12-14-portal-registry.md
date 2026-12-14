@@ -1,13 +1,13 @@
 ---
 topic: Портал (реестр, дерево, слияния) + Норма N3 (рецизия)
-branch: feat/norma-n3-1
-branches: [docs/portal-deadlinks-1, feat/portal-registry-1, feat/portal-tree-1, feat/portal-merge-releases-1, feat/portal-merge-resources-1, feat/portal-merge-debts-1, docs/portal-history-1, docs/portal-close-1]
-worktree: .agents/worktrees/norma-n3-1
+branch: fix/portal-norma-text-1
+branches: [docs/portal-deadlinks-1, feat/portal-registry-1, feat/portal-tree-1, feat/portal-merge-releases-1, feat/portal-merge-resources-1, feat/portal-merge-debts-1, docs/portal-history-1, docs/portal-close-1, feat/norma-n3-1]
+worktree: .agents/worktrees/portal-norma-text-1
 pr: —
-prs: [739, 740, 749, 750, 751, 752, 757, 762]
-status: портал 1.36.0 выложен; N3 рецизия сделана, PR готовится
+prs: [739, 740, 749, 750, 751, 752, 757, 762, 768]
+status: N3 влит (#768); закрываю долг — подпись «Нормы» на /spiral.html, 1.37.1
 date: 2026-12-14
-guards: логик 5 / навигатор 4 / методист 7 (раунд портала 14:25)
+guards: логик 6 / навигатор 6 / методист 5 (раунд N3 14:38)
 ---
 # Портал 14.12 + Норма N3: рецизия по «да» владельца
 ## Цель и контракт
@@ -18,6 +18,7 @@ guards: логик 5 / навигатор 4 / методист 7 (раунд п�
 ## План
 1) 15 ссылок — #739; 2) реестр страниц — #740; 3) дерево 7 корней — #749; 4) слияния — #750–752; 5) история 1.36.0 — #757; 6) закрытие карточки — #762; 7) N3 — этот PR.
 ## Сделано
+Долг закрыт: подблок «Норма» на `/spiral.html` — про N3 (`cut --package <id> --apply`, откат `restore --batch <id>`), версия портала 1.37.1; в бэклог — строка о приёмке N3 после кода (P3).
 N3: `scripts/lib/norma-cut.mjs` (dangling → подпись без верхнего каталога, все вхождения; no-review/expired → дата в заголовок); `cut --package <id> [--apply]` — файлы, коммит, ledger, события; `restore --batch <id>` — git checkout из restored_from.
 Срезы: 3 dangling P2 (`docs/experiments/dsh-spike.md`; батчи ...34042 и ...35069); 7 no-review (`AGENTS.md`; батч ...34353).
 ## Проверки
