@@ -1,40 +1,34 @@
 ---
 topic: 'Мост ноутбук → сервер 2: проверка сенсора через прокси'
-branch: feat/laptop-sensor-restart-1
-branches: [feat/laptop-sensor-check-1]
-worktree: .agents/worktrees/feat/laptop-sensor-restart-1
+branch: feat/laptop-powershell-1
+branches: [feat/laptop-sensor-check-1, feat/laptop-sensor-restart-1]
+worktree: .agents/worktrees/feat/laptop-powershell-1
 # session: b6ceb3e2-16a2-4d2d-b4dc-4f2d4517081d
 date: 2026-12-14
 guards: логик 5, навигатор 3, методист 3
 ---
-# Сессия 2026-12-14 — сенсор через прокси
 ## Цель и контракт
-
-Цель: проверить, подхватил ли агент прокси сенсора, и записать факты замера.
-Контракт: замер с обеих сторон, квота и факт «видит/не видит»; прод-стеки, ядро `0.3.x` и установщик Windows не трогаем.
+Цель: на портале раздел — все команды PowerShell ноутбука простыми словами, что делает каждая и что искать в ответе.
+Контракт: список сверен с README и `bridge.ps1`; прод-стеки, ядро `0.3.x` и установщик Windows не трогаем.
 ## Сделано
-
-- до рестарта (11:40): прокси `laptop-proxy:8412` — 4 инструмента, 1 369 символов ≈ 342 токена; туннель `172.20.0.1:8410` — 34 инструмента, 27 412 ≈ 6 853; экономия 6 511 токенов на запрос.
-- `sensor_usage` через прокси (11:40) — Pro Search 200, Deep Research 20, Files 25, Browser 0; Pro ($20/mo).
-- рестарт `dsh` владельцем 14.12 12:41 MSK: агент видит 4 `mcp__laptop__sensor_*`, `pplx_*` нет.
-- после рестарта (13:44): `sensor_usage` из агента — `Request timed out`; туннель `172.20.0.1:8410` слушает, `--initialize` за 15 с молчит.
-- `docs/laptop-sensor-lazy.md`, `docs/laptop-bridge.md` — факты после рестарта; `docs/backlog.md` — дубли сведены, P3 бандла закрыта, новый P2 про молчащий сенсор.
+- раньше в этой сессии: замеры прокси (342 против 6 853 токенов), рестарт DSH 12:41 MSK,
+  агент видит 4 `mcp__laptop__sensor_*`, `pplx_*` нет; сенсор на ноутбуке молчит (см. backlog P2).
+- `docs/portal/mcp.md` — раздел «PowerShell на ноутбуке: все команды простыми словами»: `bridge.ps1` ×5
+  (`-Status/-All/-Sensor/-Tunnel/-InstallTask`), установка `pwm`, ручные сенсор и туннель, 7 проверок,
+  разбор ошибок; серверные команды (`node`, `sudo`) помечены «не PowerShell».
+- `docs/portal/build.py` — VERSION 1.36.0, вводная `page_mcp`; `docs/portal/CHANGELOG.md` — запись 1.36.0.
 ## Проверки
-
-- `probe.mjs --host laptop-proxy --port 8412 --tools` — 4 имени, 1 364 символа ≈ 341 токен.
-- `check-secrets.sh`, `check-session-card.mjs`, `links-check.mjs`, `portal-sync --check` — зелено.
+- `links-check.mjs`, `portal-sync.mjs --check`, `check-secrets.sh`, `check-session-card.mjs` — зелено.
+- `probe.mjs --host laptop-proxy --port 8412 --tools` — 4 имени; шапка `-Status` сверена с `bridge.ps1`.
 ## Открыто
-
-- Сенсор на ноутбуке молчит — перезапустить туннель/MCP на ноутбуке (владелец).
-- долгов заведено: 1 / в очередь: 0.
+- Сенсор на ноутбуке снова не отвечает — перезапуск туннеля/MCP (владелец), строка P2 в `docs/backlog.md`.
+- Выкладка портала — `scripts/deploy-tgbridge.sh --portal-only` после мержа PR (владелец просил «выложи»).
+- долгов заведено: 0 / в очередь: 0.
 ## Сомнения
-
-- Причину молчания MCP на ноутбуке не проверял.
+- `build.py`/`test_portal.py` локально не прогнать (нет python) — проверку держит CI job `portal`.
 - приёмка: 4 вопроса, замер до/после — `inbox/acceptance/2026-12-14-laptop-sensor-check.md`.
 ## Публикация
-
-44d9824
+нет
 ## Дифф
-
-- `docs/backlog.md`, `docs/laptop-sensor-lazy.md`, `docs/laptop-bridge.md`, `docs/sessions/2026-12-14-laptop-sensor-check.md`.
-Простыми словами: после перезагрузки инструменты сенсора видны, но сам сенсор на ноутбуке сейчас не отвечает.
+- `docs/portal/mcp.md`, `docs/portal/build.py`, `docs/portal/CHANGELOG.md`, `docs/sessions/2026-12-14-laptop-sensor-check.md`.
+Простыми словами: на странице портала теперь по-простому расписано, какую команду запускать на ноутбуке, что она делает и что искать в ответе.
