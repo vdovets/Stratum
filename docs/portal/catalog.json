@@ -299,6 +299,20 @@
       "title": "Промпт: Спираль 2 и индекс сессий",
       "summary": "Задание сессии — текст в источнике.",
       "doc": "docs/prompts/spiral-index-1.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "beacons-1",
+      "title": "Промпт: Маячки 1",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/beacons-1.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "avatar-1",
+      "title": "Промпт: Аватар 1",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/avatar-1.md"
     }
   ]
 }
