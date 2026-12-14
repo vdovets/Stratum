@@ -71,7 +71,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.35.0'
+VERSION = '1.36.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -884,10 +884,20 @@ def page_models():
                    'Какая модель под какую задачу, как формулировать и где границы. Цены — только в панелях провайдеров.')
 
 
-def page_backlog():
-    return page_md(BACKLOG, 'Бэклог', 'долги · ждёт владельца · в работе', 'backlog.html',
-                   'Что осталось сделать и что без владельца не сделать. Источник — '
-                   '<code>docs/backlog.md</code>: страница читается, а работа идёт в PR.')
+def page_debts():
+    """«Долги» — три раздела на одной странице: очередь, улучшения, задачи."""
+    text = re.sub(r'^#\s+.*\n', '', open(BACKLOG, encoding='utf-8').read(), count=1)
+    if '<!-- state:memory -->' in text:
+        text = text.replace('<!-- state:memory -->', memory_state_md())
+    backlog_html, _ = md.render(text)
+    body = ('<p class=lead>Что осталось сделать, что ждёт решения и что запускается само: '
+            'очередь из <code>docs/backlog.md</code>, реестр улучшений '
+            '<code>docs/improvements.json</code> и задачи <code>docs/tasks/registry.json</code>.</p>'
+            '<h2>Очередь</h2>' + meta('docs/backlog.md')
+            + '<div class=guide>' + backlog_html + '</div>'
+            + '<h2>Улучшения</h2>' + _improvements_body()
+            + '<h2>Задачи</h2>' + tasks_page.body())
+    return shell('Долги', 'очередь · улучшения · задачи', body, 'backlog.html')
 
 
 def page_security():
@@ -1202,7 +1212,7 @@ def session_title(text, name):
     return name
 
 
-def page_improvements():
+def _improvements_body():
     """Реестр улучшений docs/improvements.json: что ждёт решения и история."""
     try:
         data = json.loads(open(IMPROVEMENTS_JSON, encoding='utf-8').read())
@@ -1239,7 +1249,7 @@ def page_improvements():
             + meta('docs/improvements.json')
             + '<h2>Ждут вашего решения</h2>' + pending_html
             + '<h2>Реестр</h2>' + history_html)
-    return shell('Улучшения', 'идеи · решения · эффект', body, 'improvements.html')
+    return body
 
 
 def page_github():
@@ -1478,6 +1488,8 @@ def page_claims():
 RETIRED = {
     'deploy.html': ('releases.html', 'Выкладки', 'страница переехала в «Релизы и выкладки»'),
     'infra.html': ('resources.html', 'Инфраструктура', 'страница переехала к ресурсам'),
+    'improvements.html': ('backlog.html', 'Улучшения', 'страница переехала в «Долги»'),
+    'tasks.html': ('backlog.html', 'Задачи', 'страница переехала в «Долги»'),
 }
 
 
@@ -1776,10 +1788,6 @@ def main():
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('control.html: сборка не удалась —', exc)
     try:
-        open(os.path.join(OUT, 'tasks.html'), 'w', encoding='utf-8').write(tasks_page.page(shell))
-    except Exception as exc:  # одна страница не должна ронять остальной портал
-        print('tasks.html: сборка не удалась —', exc)
-    try:
         open(os.path.join(OUT, 'registry.html'), 'w', encoding='utf-8').write(registry_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('registry.html: сборка не удалась —', exc)
@@ -1850,12 +1858,11 @@ def main():
     open(os.path.join(OUT, 'repositories.html'), 'w', encoding='utf-8').write(page_repositories())
     open(os.path.join(OUT, 'payments.html'), 'w', encoding='utf-8').write(page_payments())
     open(os.path.join(OUT, 'recipes.html'), 'w', encoding='utf-8').write(page_recipes())
-    open(os.path.join(OUT, 'backlog.html'), 'w', encoding='utf-8').write(page_backlog())
+    open(os.path.join(OUT, 'backlog.html'), 'w', encoding='utf-8').write(page_debts())
     open(os.path.join(OUT, 'sessions.html'), 'w', encoding='utf-8').write(page_sessions())
     open(os.path.join(OUT, 'coordination.html'), 'w', encoding='utf-8').write(page_coordination())
     open(os.path.join(OUT, 'claims.html'), 'w', encoding='utf-8').write(page_claims())
     open(os.path.join(OUT, 'github.html'), 'w', encoding='utf-8').write(page_github())
-    open(os.path.join(OUT, 'improvements.html'), 'w', encoding='utf-8').write(page_improvements())
     open(os.path.join(OUT, 'portal-loop.html'), 'w', encoding='utf-8').write(
         loop_page.page(shell, meta, REPO, IMPROVEMENTS_JSON, VERSION, len(PAGES)))
     open(os.path.join(OUT, 'documents.html'), 'w', encoding='utf-8').write(page_documents())

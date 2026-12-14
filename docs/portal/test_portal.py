@@ -380,16 +380,17 @@ def main(out=None):
                 errors.append(f'github.html: нет блока — {label}')
     else:
         errors.append('нет github.html')
-    # Улучшения: реестр, ожидание решения и хотя бы одна запись — иначе страница пуста.
-    improvements = os.path.join(out, 'improvements.html')
-    if os.path.exists(improvements):
-        text_imp = open(improvements, encoding='utf-8').read()
-        for needle, label in (('Реестр улучшений', 'сводка'), ('Ждут вашего решения', 'ожидание решения'),
-                              ('G-01', 'запись реестра')):
-            if needle not in text_imp:
-                errors.append(f'improvements.html: нет блока — {label}')
+    # «Долги» (бывшие improvements/tasks/backlog): разделы очереди, улучшений и задач.
+    debts = os.path.join(out, 'backlog.html')
+    if os.path.exists(debts):
+        text_debts = open(debts, encoding='utf-8').read()
+        for needle, label in (('Реестр улучшений', 'сводка улучшений'), ('Ждут вашего решения', 'ожидание решения'),
+                              ('G-01', 'запись реестра'), ('Реестр фоновых задач', 'раздел задач'),
+                              ('Очередь', 'раздел очереди')):
+            if needle not in text_debts:
+                errors.append(f'backlog.html: нет блока — {label}')
     else:
-        errors.append('нет improvements.html')
+        errors.append('нет backlog.html')
     # Тема сессии: файл с шапкой front matter не должен терять название —
     # на /sessions.html раньше в колонке «тема» стояло имя файла.
     sessions_dir = os.path.join(build.REPO, 'docs', 'sessions')

@@ -236,13 +236,12 @@
 | `/models.html` | `docs/portal/models.md` |
 | `/repositories.html` | `docs/repositories.md` |
 | `/security.html` | `docs/security.md` |
-| `/backlog.html` | `docs/backlog.md` |
+| `/backlog.html` | «Долги»: `docs/backlog.md` + `docs/improvements.json` + задачи (`docs/tasks/registry.json`); старые `/improvements.html` и `/tasks.html` — переходы |
 | `/polygon.html` | `docs/polygon.md` |
 | `/backup.html` | `docs/backup-checks.md` + таймеры из инвентаря |
 | `/sessions.html` | `docs/sessions/active.md` + `docs/sessions/*.md` |
 | `/sessions.html` | сессии и журнал карточек; версии/T-ID — снимок `docs/portal/claims.json` (`node scripts/portal-claims.mjs`); `/claims.html` — переход |
 | `/github.html` | `docs/github/portal.md` + таблица правил из `docs/rules/registry.json` |
-| `/improvements.html` | `docs/improvements.json` — реестр улучшений и предложений |
 | `/documents.html` | обход `docs/`, ADR, истории, отчётов, сессий, сверки, аудита, крипто-документов |
 | `/monitoring.html` | раздел «Мониторинг» в `docs/inventory.md` + снимок публичной страницы Kuma при сборке |
 | `/crypto.html` | `docs/portal/crypto.md` |

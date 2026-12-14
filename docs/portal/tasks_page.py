@@ -36,7 +36,7 @@ def _when(iso):
     return html.escape(str(iso).replace('T', ' ')[:16])
 
 
-def page(shell):
+def body():
     registry = _load(REGISTRY, {'tasks': []})
     status = _load(STATUS, {'tasks': []})
     host = _load(HOST_STATUS, {})
@@ -69,5 +69,8 @@ def page(shell):
         '<th>Последний запуск</th><th>Команда</th><th>Примечание</th></tr></thead>'
         '<tbody>' + ''.join(rows) + '</tbody></table>'
     )
-    body = LEAD + stamp + table
-    return shell('Задачи', 'что запускается, когда и чем кончилось', body, 'tasks.html')
+    return LEAD + stamp + table
+
+
+def page(shell):
+    return shell('Задачи', 'что запускается, когда и чем кончилось', body(), 'tasks.html')
