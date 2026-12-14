@@ -8,7 +8,7 @@
  */
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { readLog, bypassSummary, summaryLine } from './lib/bypass-log.mjs'
+import { readLog, bypassSummary, summaryLine, defaultLogFile } from './lib/bypass-log.mjs'
 
 const argv = process.argv.slice(2)
 const has = (name) => argv.includes(name)
@@ -17,7 +17,7 @@ const opt = (name, def = '') => {
   return i >= 0 && argv[i + 1] ? argv[i + 1] : def
 }
 
-const logFile = resolve(process.cwd(), opt('--file', 'var/state/bypass.json'))
+const logFile = opt('--file', '') ? resolve(process.cwd(), opt('--file', '')) : defaultLogFile()
 const days = Number(opt('--days', '7')) || 7
 const items = existsSync(logFile) ? readLog(logFile).items : []
 

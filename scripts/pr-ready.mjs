@@ -13,7 +13,7 @@
  * локально за полминуты (снимок претензий читал HEAD, index разошёлся с карточкой,
  * снимок релизов недетерминирован из-за `--short`). Стражи предложили один вход.
  */
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -101,10 +101,20 @@ export function main(argv = process.argv.slice(2)) {
     console.error('scope: all | own | repo (own — только правки этой ветки, repo — витрина)')
     return 2
   }
+  // Свой слой из CLI видит дифф ветки: без этого оба own-шага молчали «пропущен».
+  const filesArg = value('--files', '')
+  let files = filesArg ? filesArg.split(',').map((x) => x.trim()).filter(Boolean) : []
+  if (!files.length && scope !== 'repo') {
+    try {
+      files = execFileSync('git', ['diff', '--name-only', 'origin/main...HEAD'], { encoding: 'utf8', cwd: process.cwd() })
+        .split(String.fromCharCode(10)).filter(Boolean)
+    } catch { files = [] }
+  }
   const { ok } = run({
     json: argv.includes('--json'),
     network: argv.includes('--network'),
     scope,
+    files,
     soft: argv.includes('--soft'),
   })
   return ok ? 0 : 1
