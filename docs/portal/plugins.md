@@ -137,6 +137,12 @@ plugin_manager remove_bundle @stratum/approval-telegram
 с абсолютными путями вместо `/run/secrets`, короткие правила (`AGENTS.laptop.md`)
 и локальный портал со страницей и `/health`.
 
+- **Принят 14.12:** живой прогон T490 — 6/6 (браузер Playwright: портал, вход в DSH по DeepSeek-ключу, 🏷 с мостом отдаёт данные, карточка protected read + запись в аудит, preflight).
+- Запись тегов с ноутбука включена: `tags-token`, systemd-туннель `8098 → tgbridge`, `allowWrite: true`.
+- `plane-mcp` включён (PAT из `plane.env`, `uvx`), «покажи проект» отвечает проектами Plane.
+- Автозапуск после перезагрузки: systemd-службы DSH/портала/туннеля тегов в WSL + `dsh-laptop-autostart.vbs` в Windows; проверено перезагрузкой.
+- Портал `127.0.0.1:8790` — вне контура (loopback), в кросс-тесте не регистрируется.
+- Дверь управления: `control-bridge.bat` ставит OpenSSH-ключ и блок `Match Group administrators` из коробки.
 - Семь пакетов: `@stratum/control`, `@stratum/tags`, `@stratum/push`, `@stratum/pwa-brand`,
   `@stratum/reconnect`, `@stratum/dsh-stratum-mcp`, `@stratum/dsh-plane-mcp`.
 - Профиль создаётся из шаблона `web` (`--from-default-profile`), пакеты встают

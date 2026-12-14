@@ -6,6 +6,7 @@
 
 - Устройство и риски — [decisions/0022](decisions/0022-laptop-mcp-bridge.md)
 - Файлы, порты, откат — [infra/laptop-bridge/README.md](../infra/laptop-bridge/README.md)
+- Полигон на той же машине — [local-dsh-laptop.md](local-dsh-laptop.md): профиль `laptop`, портал `127.0.0.1:8790`, Ollama
 
 ## Проверено 14.12
 

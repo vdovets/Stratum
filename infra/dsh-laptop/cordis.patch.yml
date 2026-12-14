@@ -43,11 +43,11 @@
 
 # plane-mcp: бандл установлен, строка выключена. Официальный MCP-сервер Plane
 # требует PAT и `uvx`; пока их нет, поднимать процесс незачем — пустые ошибки в логе.
-# Включить: PAT в `__HOME__/dsh/secrets/plane.env` (каталог создаёт setup.sh), `uvx` в PATH,
+# Включён в шаблоне 14.12: нужен PAT в `__HOME__/dsh/secrets/plane.env` (каталог создаёт setup.sh) и `uvx` в PATH.
 # затем здесь `disabled: false` и повторный `setup.sh` — профиль генерируется из этого файла.
 - id: plane-mcp
   name: '@deepseek-ai/dsh-mcp-client'
-  disabled: true
+  disabled: false
   config:
     serverName: plane
     transport: stdio
