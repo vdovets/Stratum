@@ -22,6 +22,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `docs/bridge-debts` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
 | Мост ноутбук → сервер 2: проверка сенсора через прокси | `docs/laptop-sensor-ok-1` | `.agents/worktrees/docs/laptop-sensor-ok-1` | — | в работе | 2026-12-14 |
+| Паритет dgs: S4 — карточка и отказ работают, аудит только своих перехватов | `docs/dgs-s4-audit-14` | `.agents/worktrees/docs/dgs-s4-audit-14` | — | в работе | 2026-12-14 |
 | Паритет dgs: слепок под Windows и честная страница плагинов | `docs/dgs-debts-14` | `.agents/worktrees/docs/dgs-debts-14` | — | в работе | 2026-12-14 |
 | Паритет dgs: слепок снят — факты десктопа занесены, S1 закрыт | `docs/dgs-snapshot-14` | `.agents/worktrees/docs/dgs-snapshot-14` | — | в работе | 2026-12-14 |
 | Паритет dgs: сценарий S4 исправлен — подтверждение на записи вне папки | `docs/dgs-s4-fix-14` | `.agents/worktrees/docs/dgs-s4-fix-14` | — | в работе | 2026-12-14 |
