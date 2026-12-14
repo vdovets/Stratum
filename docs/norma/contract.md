@@ -119,22 +119,32 @@ node scripts/norma.mjs package --limit 10 [--kind …] [--live] [--per-file 2] [
 ```
 node scripts/norma.mjs cut --package <id> [--date YYYY-MM-DD] [--json]   # план среза, файлы не тронуты
 node scripts/norma.mjs cut --package <id> --apply                        # срез (только после «да» владельца)
-node scripts/norma.mjs restore --batch <id>                              # откат: git checkout из restored_from
+node scripts/norma.mjs restore --batch <id>                              # откат: git checkout из restored_from, иначе before/after журнала
 ```
 
 Срез — механическая часть решения человека из пакета (`proposal`):
 
 - `dangling`: markdown-ссылка `[текст](путь)` → `текст`; путь в кодах теряет верхний
-  каталог (`docs/...` → `...`) — становится подписью, а не ссылкой на репозиторий;
+  каталог (`docs/...` → `...`, `./` и хвост `:line`` тоже снимаются) — становится
+  подписью, а не ссылкой на репозиторий; режутся **все** вхождения ссылки в файле;
 - `no-review` / `expired`: дата пересмотра появляется/обновляется в заголовке раздела
   `## …` (сегодняшняя либо `--date`);
 - прочие типы не режутся.
 
-`cut --apply` пишет файлы, коммит `docs(norma): cut <batch>`, строку в
-`var/norma/ledger.jsonl` (`batch`, `package`, `ids`, `files`, `restored_from` — коммит до
-среза, `commit` — коммит среза, `before`/`after` по каждой правке) и события
-`norma.finding` + `norma.cut`. Откат — `restore --batch <id>`: `git checkout <restored_from> -- <files>`;
-затем коммит отката. Без `--apply` — только план (dry-run).
+`cut --apply` пишет файлы, коммит `docs(norma): cut <batch>` (только эти пути —
+`git commit -- <files>`), строку в `var/norma/ledger.jsonl` (`batch`, `package`, `ids`,
+`files`, `restored_from` — коммит до среза, `commit` — коммит среза, `before`/`after`
+и `changes` по каждой правке) и события `norma.finding` + `norma.cut`. Без `--apply` —
+только план (dry-run).
+
+`cutBatchId` и `packageId` — до миллисекунд (`CL-cut-…`, `CL-pkg-…`, 17 цифр UTC), чтобы
+два среза/пакета в одну минуту не сливались.
+
+Откат — `restore --batch <id>`: если `restored_from` есть в git — `git checkout <restored_from> -- <files>`;
+если коммит недоступен (rebase/squash) — строки `after` → `before` по журналу (тот же
+результат, переживает переписывание истории); затем коммит отката. Журнал `var/norma/`
+вне git и живёт в дереве, где срез делали: после вливания PR откат — `git revert` коммита
+PR, а батчи записаны в `docs/history/norma-n3-2026-12-14.md`.
 
 ## Четыре нормы
 

@@ -19,7 +19,7 @@ import {
   exitCodeFor,
 } from './norma.mjs'
 import { buildPackage, packageId, writePackage } from './lib/norma-package.mjs'
-import { buildCutPlan, cutBatchId, cutDanglingLine, cutReviewLine, writeCutLedger } from './lib/norma-cut.mjs'
+import { buildCutPlan, cutBatchId, cutDanglingLine, cutReviewLine, findCutRow, restoreFromChanges, restorePlan, writeCutLedger } from './lib/norma-cut.mjs'
 
 test('normalizeRef: якорь, ./ и хвостовая пунктуация не часть пути', () => {
   assert.equal(normalizeRef('docs/x.md#L10'), 'docs/x.md')
@@ -172,13 +172,13 @@ test("buildPackage: только свой тип, порядок P1→P3, лим
   assert.equal(pkg.items, 2)
   assert.equal(pkg.status, "draft")
   assert.equal(pkg.dry_run, true)
-  assert.equal(pkg.id, "CL-pkg-202612140920")
+  assert.equal(pkg.id, "CL-pkg-20261214092000000")
   assert.deepEqual(pkg.findings.map((f) => f.id), ["CL-a2", "CL-a1"])
   assert.ok(pkg.findings[0].proposal.includes("docs/y.md"))
 })
 
-test("packageId: формат CL-pkg-ГГГГММДДЧЧММ", () => {
-  assert.equal(packageId(new Date("2026-12-14T09:20:00Z")), "CL-pkg-202612140920")
+test("packageId: формат CL-pkg-ГГГГММДДЧЧММССммм", () => {
+  assert.equal(packageId(new Date("2026-12-14T09:20:00.123Z")), "CL-pkg-20261214092000123")
 })
 
 test("writePackage: файл пакета и одна строка журнала, ничего вне каталога", () => {
@@ -186,7 +186,7 @@ test("writePackage: файл пакета и одна строка журнал�
   try {
     const pkg = buildPackage(P_FINDINGS, { limit: 1, now: new Date("2026-12-14T09:20:00Z") })
     const out = writePackage(dir, pkg)
-    assert.ok(out.file.endsWith("packages/CL-pkg-202612140920.json"))
+    assert.ok(out.file.endsWith("packages/CL-pkg-20261214092000000.json"))
     const saved = JSON.parse(readFileSync(out.file, "utf8"))
     assert.equal(saved.items, 1)
     const ledger = readFileSync(out.ledger, "utf8").trim().split("\n")
@@ -283,4 +283,42 @@ test('buildCutPlan: висячая ссылка режется во всех с�
   assert.equal(plan.items.length, 1)
   assert.equal(plan.items[0].changes.length, 2)
   assert.equal(plan.files[0].text, '- `x.md` тут\nещё `x.md` там\n')
+})
+
+test('cutDanglingLine: ./ и хвост :line в markdown-ссылке', () => {
+  assert.equal(cutDanglingLine('см. [контракт](docs/x.md:10) тут', 'docs/x.md'), 'см. контракт тут')
+  assert.equal(cutDanglingLine('путь `./docs/x.md` тут', './docs/x.md'), 'путь `x.md` тут')
+  assert.equal(cutDanglingLine('путь `docs/x.md` тут', 'docs/x.md'), 'путь `x.md` тут')
+})
+
+test('findCutRow и restorePlan: только cut по batch, черновик и битые строки мимо', () => {
+  const ledger = [
+    JSON.stringify({ kind: 'dangling', package: 'CL-pkg-1' }),
+    'битая строка',
+    JSON.stringify({ kind: 'cut', batch: 'CL-cut-1', restored_from: 'abc', files: ['docs/a.md'], items: [] }),
+  ].join('\n')
+  const row = findCutRow(ledger, 'CL-cut-1')
+  assert.equal(row.batch, 'CL-cut-1')
+  assert.deepEqual(restorePlan(row), { restoredFrom: 'abc', files: ['docs/a.md'] })
+  assert.equal(findCutRow(ledger, 'CL-cut-2'), null)
+  assert.equal(restorePlan({ kind: 'cut', batch: 'x' }), null)
+})
+
+test('restoreFromChanges: строки after → before и честный счёт', () => {
+  const text = 'строка\n- путь `architecture.md` тут\n'
+  const res = restoreFromChanges(text, [{ line: 2, before: '- путь `docs/architecture.md` тут', after: '- путь `architecture.md` тут' }])
+  assert.equal(res.restored, 1)
+  assert.equal(res.text, 'строка\n- путь `docs/architecture.md` тут\n')
+  assert.equal(restoreFromChanges(text, [{ before: 'нет', after: 'тоже нет' }]).restored, 0)
+})
+
+test('buildCutPlan: файлы без правок в план не попадают', () => {
+  const files = { 'docs/a.md': 'без ссылки\n', 'docs/b.md': 'тут `docs/x.md`\n' }
+  const findings = [
+    { id: 'CL-1', kind: 'dangling', severity: 'P2', object: { file: 'docs/a.md', line: 1 }, ref: 'docs/x.md' },
+    { id: 'CL-2', kind: 'dangling', severity: 'P2', object: { file: 'docs/b.md', line: 1 }, ref: 'docs/x.md' },
+  ]
+  const plan = buildCutPlan(findings, { root: '/x', readFile: (p) => files[p.replace('/x/', '')] })
+  assert.equal(plan.items.length, 1)
+  assert.deepEqual(plan.files.map((f) => f.file), ['docs/b.md'])
 })

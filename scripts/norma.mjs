@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { emit } from './lib/spiral-events.mjs'
 import { buildPackage, printPackage, writePackage } from './lib/norma-package.mjs'
-import { buildCutPlan, cutBatchId, printCut, writeCutLedger } from './lib/norma-cut.mjs'
+import { buildCutPlan, cutBatchId, findCutRow, printCut, restorePlan, restoreFromChanges, writeCutLedger } from './lib/norma-cut.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -418,7 +418,7 @@ function main(argv) {
     let commit = ''
     try {
       git(['add', '--', ...files])
-      execFileSync('git', ['-C', ROOT, 'commit', '-m', 'docs(norma): cut ' + batch], { stdio: 'ignore' })
+      execFileSync('git', ['-C', ROOT, 'commit', '-m', 'docs(norma): cut ' + batch, '--', ...files], { stdio: 'ignore' })
       commit = git(['rev-parse', 'HEAD'])
     } catch (error) {
       console.error('norma cut: правки записаны, но коммит не сделан —', error && error.message)
@@ -462,25 +462,39 @@ function main(argv) {
       console.error('norma restore: нужен --batch <id>')
       return 2
     }
-    let row = null
+    let ledgerText = ''
     try {
-      for (const line of readFileSync(join(RUNTIME_DIR, 'ledger.jsonl'), 'utf8').split('\n')) {
-        if (!line.trim()) continue
-        const item = JSON.parse(line)
-        if (item.kind === 'cut' && item.batch === batch) row = item
-      }
+      ledgerText = readFileSync(join(RUNTIME_DIR, 'ledger.jsonl'), 'utf8')
     } catch { /* журнала нет */ }
-    if (!row || !row.restored_from) {
+    const row = findCutRow(ledgerText, batch)
+    const plan = restorePlan(row)
+    if (!plan) {
       console.error('norma restore: среза нет в журнале —', batch)
       return 2
     }
-    const files = row.files || []
-    if (!files.length) {
-      console.error('norma restore: в журнале нет файлов')
-      return 2
+    let viaGit = false
+    try {
+      execFileSync('git', ['-C', ROOT, 'rev-parse', '--verify', '--quiet', plan.restoredFrom + '^{commit}'], { stdio: 'ignore' })
+      execFileSync('git', ['-C', ROOT, 'checkout', plan.restoredFrom, '--', ...plan.files], { stdio: 'inherit' })
+      viaGit = true
+    } catch { /* restored_from недоступен (rebase/squash) — откат по before/after журнала */ }
+    if (viaGit) {
+      console.log(`откат ${batch}: ${plan.files.length} файлов возвращены из ${plan.restoredFrom} — коммит: git commit -m "revert(norma): restore ${batch}"`)
+    } else {
+      let total = 0
+      for (const file of plan.files) {
+        const full = join(ROOT, file)
+        const items = (row.items || []).filter((item) => item.file === file)
+        const changes = items.flatMap((item) => (Array.isArray(item.changes) ? item.changes : [{ line: item.line, before: item.before, after: item.after }]))
+        let text = ''
+        try { text = readFileSync(full, 'utf8') } catch { console.error('norma restore: файл не читается —', file); return 2 }
+        const res = restoreFromChanges(text, changes)
+        if (res.restored === 0) { console.error('norma restore: в', file, 'нечего возвращать (строки уже иные)'); continue }
+        writeFileSync(full, res.text, 'utf8')
+        total += res.restored
+      }
+      console.log(`откат ${batch}: ${plan.files.length} файлов, строк возвращено ${total} (restored_from недоступен — по before/after из ledger) — коммит: git commit -m "revert(norma): restore ${batch}"`)
     }
-    execFileSync('git', ['-C', ROOT, 'checkout', row.restored_from, '--', ...files], { stdio: 'inherit' })
-    console.log(`откат ${batch}: ${files.length} файлов возвращены из ${row.restored_from} — коммит: git commit -m "revert(norma): restore ${batch}"`)
     return 0
   }
   if (args.has('package')) {

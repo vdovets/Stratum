@@ -26,12 +26,17 @@ const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /** Висячая ссылка → строка без ссылки. Чистая функция: текст → текст. */
 export function cutDanglingLine(line, ref) {
-  const esc = escapeRe(ref)
-  const linked = line.replace(new RegExp(`\\[([^\\]]*)\\]\\(${esc}(?:#[^)]*)?\\)`, 'g'), '$1')
-  if (linked !== line) return linked
-  const rest = String(ref).split('/').slice(1).join('/')
+  const raw = String(ref)
+  const clean = raw.replace(/^\.\//, '')
+  for (const r of [raw, clean]) {
+    const esc = escapeRe(r)
+    const linked = line.replace(new RegExp('\\[([^\\]]*)\\]\\(\\s*' + esc + '(?:#[^)]*|:\\d+)?\\s*\\)', 'g'), '$1')
+    if (linked !== line) return linked
+  }
+  const rest = clean.split('/').slice(1).join('/')
   if (!rest) return line
-  return line.replace(new RegExp('`' + esc + '`', 'g'), '`' + rest + '`')
+  const esc = escapeRe(clean)
+  return line.replace(new RegExp('`(?:\\./)?' + esc + '`', 'g'), '`' + rest + '`')
 }
 
 /** Раздел без даты (или с датой): дата пересмотра в заголовке `## …`. */
@@ -57,7 +62,7 @@ export function buildCutPlan(
   for (const f of findings) {
     const file = (f && f.object && f.object.file) || (f && f.file)
     if (!f || !file) continue
-    if (!byFile.has(file)) byFile.set(file, { file, lines: null })
+    if (!byFile.has(file)) byFile.set(file, { file, lines: null, changed: false })
     const entry = byFile.get(file)
     if (entry.lines === null) {
       try {
@@ -74,9 +79,14 @@ export function buildCutPlan(
     const lineNo = Number((f.object && f.object.line) ?? f.line)
     const idx = lineNo - 1
     if (f.kind === 'dangling') {
+      const refs = [f.ref, f.key].filter((r, i, arr) => r && arr.indexOf(r) === i)
       const changes = []
       entry.lines.forEach((line, i) => {
-        const next = cutDanglingLine(line, f.ref)
+        let next = line
+        for (const r of refs) {
+          const candidate = cutDanglingLine(next, r)
+          if (candidate !== next) { next = candidate; break }
+        }
         if (next !== line) {
           changes.push({ line: i + 1, before: line, after: next })
           entry.lines[i] = next
@@ -86,6 +96,7 @@ export function buildCutPlan(
         skipped.push({ id: f.id, reason: 'нечего резать: текст не изменился' })
         continue
       }
+      entry.changed = true
       const first = changes.find((c) => c.line === lineNo) || changes[0]
       items.push({
         id: f.id, kind: f.kind, severity: f.severity, file, line: lineNo, ref: f.ref,
@@ -104,6 +115,7 @@ export function buildCutPlan(
       continue
     }
     entry.lines[idx] = after
+    entry.changed = true
     items.push({
       id: f.id, kind: f.kind, severity: f.severity, file, line: lineNo, ref: f.ref,
       before, after, changes: [{ line: lineNo, before, after }],
@@ -111,7 +123,7 @@ export function buildCutPlan(
   }
   const files = []
   for (const entry of byFile.values()) {
-    if (!Array.isArray(entry.lines)) continue
+    if (!Array.isArray(entry.lines) || !entry.changed) continue
     files.push({ file: entry.file, text: entry.lines.join('\n') })
   }
   return { items, skipped, files }
@@ -134,4 +146,46 @@ export function printCut(plan, log = console.log) {
     log(`   + ${item.after}`)
   }
   for (const entry of plan.skipped) log(`пропуск ${entry.id}: ${entry.reason}`)
+}
+
+/** Найти в журнале запись среза по batch (последняя выигрывает). */
+export function findCutRow(ledgerText, batch) {
+  let row = null
+  for (const line of String(ledgerText || '').split('\n')) {
+    if (!line.trim()) continue
+    let item
+    try {
+      item = JSON.parse(line)
+    } catch {
+      continue
+    }
+    if (item && item.kind === 'cut' && item.batch === batch) row = item
+  }
+  return row
+}
+
+/** План отката из строки журнала: restored_from + файлы; null — откатывать нечего. */
+export function restorePlan(row) {
+  if (!row || typeof row.restored_from !== 'string' || !row.restored_from) return null
+  if (!Array.isArray(row.files) || row.files.length === 0) return null
+  return { restoredFrom: row.restored_from, files: row.files }
+}
+
+/**
+ * Откат среза по содержимому (когда restored_from недоступен — rebase/squash):
+ * меняет обратно строки after → before из журнала.
+ * @returns {{text: string, restored: number}}
+ */
+export function restoreFromChanges(text, changes = []) {
+  let lines = String(text).split('\n')
+  let restored = 0
+  for (const ch of changes) {
+    if (!ch || typeof ch.before !== 'string' || typeof ch.after !== 'string') continue
+    const next = lines.map((line) => (line === ch.after ? ch.before : line))
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i] === ch.after && next[i] === ch.before) restored++
+    }
+    lines = next
+  }
+  return { text: lines.join('\n'), restored }
 }
