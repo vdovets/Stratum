@@ -15,20 +15,20 @@ status: в работе
 ## План
 1) вкладки/схема — done; 2) реестр: прогоны/честность — done; 3) портал: страница и portal-sync — done; 4) стражи/PR — в работе.
 ## Сделано
-client.js: вкладки и LiveMap; версия 0.2.1. `ingress`: 22 реальных теста (glob `.test.js`), ложный ✅ убран; `code-review-loop.mjs` не считает 0 тестов зелёным; карточка/бэклог/снимок обновлены.
+client.js: вкладки и LiveMap; версия 0.2.1. `ingress`: 22 реальных теста (glob `.test.js`), ложный ✅ убран; `code-review-loop.mjs`: 0 тестов не зелёный, `--check` валидирует статусы/серии/сводку, `--review`/`--polygon` требуют `--status`, тесты 7/7 в CI; `memory-search` тест обновлён под `entrypoint`; `build.py` различает страницы в логе.
 ## Проверки
-`node --test infra/spiral-home/test/*.test.mjs` — 11/11; `node --check infra/spiral-home/client.js` — ок; `code-review-loop --all` дважды: 19 ✅, 0 ◐, 1 ❌ (`memory-search`); числа: `node scripts/code-review-loop.mjs --all` · срез 23:06 МСК; `pr-ready` — чисто; `portal-sync --check --base origin/main` — чисто.
+`node --test scripts/code-review-loop.test.mjs` — 7/7; `node --test infra/memory-search/service.test.mjs` — 2/2; `code-review-loop --all` дважды: 21 ✅, 0 ◐, 0 ❌; числа: `node scripts/code-review-loop.mjs --all` · срез 23:32 МСК; `pr-ready` — чисто; `portal-sync --check --base origin/main` — чисто.
 ## Открыто
-`memory-search` ❌ — P2 в `docs/backlog.md` (тест ждёт `command`, стек перешёл на `entrypoint`); ревьюер: 1 findings (`spiral-adapter`), 19 pending; полигон: 20 pending (T490 не запускался); находки стражей — 6 строк в `docs/backlog.md`; PR #814, ветка `feat/spiral-ui-tabs-1`; живой профиль и прод не трогались.
+ревьюер: 2 findings (`spiral-adapter`, `spiral-notes`), 19 pending; полигон: 21 pending (T490 не запускался); находки стражей — 6 строк в `docs/backlog.md`, 4 исправлены, 2 в очереди; PR #814, ветка `feat/spiral-ui-tabs-1`; живой профиль и прод не трогались.
 ## Сомнения
 Токенов пока нет в снимке — не показываем выдуманные цифры.
 ## Приёмка
 приёмка: 5 вопросов, до кода (E6.1) — inbox/acceptance/2026-12-14-spiral-ui-tabs.md; E6.11 — вопросов нет (P2 в `docs/backlog.md`).
 ## Публикация
 нет
-долгов заведено: 6 / в очередь: 6
+долгов заведено: 6 / в очередь: 2
 ## Дифф
-client.js, test, version, docs, plan.json; `docs/portal/build.py`, `code_review_page.py`, `registry.json`, `plugins.md`; `scripts/code-review-loop.mjs`, `scripts/portal-sync.mjs`, `docs/portal/code-review.json`, `docs/portal-map.md`, `docs/recon/registry.md`, `docs/recon/matrix.md`, `docs/backlog.md`, карточка.
+client.js, test, version, docs, plan.json; `docs/portal/build.py`, `code_review_page.py`, `registry.json`, `plugins.md`; `scripts/code-review-loop.mjs`, `scripts/code-review-loop.test.mjs`, `.github/workflows/plugins-ci.yml`, `scripts/portal-sync.mjs`, `docs/portal/code-review.json`, `docs/portal-map.md`, `docs/recon/registry.md`, `docs/recon/matrix.md`, `infra/memory-search/service.test.mjs`, `docs/backlog.md`, карточка.
 Простыми словами: вкладки и схема готовы, а реестр тестов честно показывает, что проверено, а что нет.
 ## Полигон (14.12)
 В реестре кода третья галка «полигон»; статусы pending, пока нет прогона на T490; скрипт умеет `--polygon <id> --status pass|fail|pending`.

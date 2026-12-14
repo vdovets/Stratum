@@ -1786,9 +1786,12 @@ def main():
     open(os.path.join(OUT, 'second-opinion.html'), 'w', encoding='utf-8').write(page_second_opinion())
     try:
         open(os.path.join(OUT, 'control.html'), 'w', encoding='utf-8').write(control_page.page(shell))
-        open(os.path.join(OUT, 'code-review.html'), 'w', encoding='utf-8').write(code_review_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('control.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'code-review.html'), 'w', encoding='utf-8').write(code_review_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('code-review.html: сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'registry.html'), 'w', encoding='utf-8').write(registry_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
