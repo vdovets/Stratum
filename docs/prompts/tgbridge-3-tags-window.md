@@ -132,7 +132,7 @@ Unit: группировка, counts, фильтры, ссылки, пагина
 
 - `src/features/tags-view.js` — `/tags`, `/find`, группировка, рендер.
 - `src/commands.js`, `src/handlers.js`, `src/ui.js` — команды/callbacks/реестр.
-- `docs/portal/tags.html` (или генератор в `docs/portal/build.py`), `docs/portal/tags.md`.
+- Страница `/tags.html` — сборщик `docs/portal/tags_page.py`, текст и данные — `docs/tags.md`.
 - `infra/` — клиентский плагин тегов (web/PWA), `docs/dsh-plugins.md` — аудит.
 - `test/tags-view.test.js`, `test/polygon.test.js`, UI-тесты.
 - `docs/tags.md`, `docs/telegram-bridge.md`, CHANGELOG 1.14.0, портал.

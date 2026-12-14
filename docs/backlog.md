@@ -1849,15 +1849,34 @@ Perplexity) в обе стороны. Что готово и чего не хв�
   `desktop` стоит `dir: C:\Users\vdove\dsh\audit`, плагин 0.7.1 отчитался в
   `2026-12.jsonl` полем `dir` (09:31 MSK). Перезапуск не понадобился — настройка подхвачена.
 
-- [ ] **P2. Оставшиеся мёртвые ссылки (15) — решения, а не механическая правка.**
-  Замер 14.12: 48 находок, живых мёртвых ссылок 15. Механические исправлены
-  (`registry.yml`→`.json`, `check-versions`→`check-branch`, `pr-merge`→`gh-pr`,
-  `DETAIL.md` — имя внутри пакета, а не путь репозитория). Осталось то, чего нет
-  и что можно только написать или снять ссылку: `docs/plane-contour.md`,
-  `docs/bot-contours.md`, `docs/tz-topics-tags.md`, `docs/portal-review.md`,
-  `docs/recon/loop/scenarios.md`, `docs/github/scenarios.md`, `docs/sessions/index.json`
-  (2 места), `docs/portal/tags.md` и `tags.html`, `docs/MIRRORING.md`,
-  `infra/tgbridge/bridge.js` (0005:59), `scripts/fixtures/`, `scripts/simulate.mjs`,
-  `scripts/spiral-report.mjs`. Глагол по каждой группе — «написать или снять» —
-  решает сессия портала: чтобы ничего не потерять (2026-12-14, «Норма»)
+- [x] **P2. Оставшиеся мёртвые ссылки (15) — решения, а не механическая правка.**
+  **Закрыто 14.12** сессией портала (`docs/portal-deadlinks-1`). Глагол по каждой —
+  **снять**: файла не было ни в `main`, ни в PR-черновике, либо его заменил живой
+  документ. «Написать» не выбрано ни разу — почти всё это были обещания путей в
+  будущих заданиях, а придуманный файл-обещание — новый долг, не долг меньше.
+  Замер после PR: `node scripts/norma.mjs` — живых P2-мёртвых вне исторических
+  документов **0** (было 15), целостность 100; остались 14 P3 в `docs/sessions/`,
+  `docs/history/`, `docs/reports/` — по `severityOf` это свидетельства прошлого, их
+  не чиним.
+  Куда ушёл смысл по каждому (имя без каталога — чтобы запись не стала новой
+  мёртвой ссылкой):
+  - `plane-contour.md` (2 места) → решения живут в [plane-engine.md](plane-engine.md);
+    в тексте остался номер PR #525;
+  - `bot-contours.md` → карта контуров — новым разделом в `docs/telegram-bridge.md`
+    (в задании `bot-split-2`);
+  - `tz-topics-tags.md` → черновик жил в PR #134 и в `main` не попадал; задания —
+    в `tgbridge-topics-tags-plan.md`;
+  - `portal-review.md` (2 места) → таблица покрытия среза живёт в теле PR, а не в файле;
+  - `recon/loop/scenarios.md` → сценарии — таблица «отказ → знак → кто видит»
+    в `docs/recon/PORTAL-LOOP.md`; фикстуры придут вместе с автоматизацией;
+  - `github/scenarios.md`, `fixtures/`, `simulate.mjs` → работа не начата: в
+    `docs/self-improvement.md` осталась строка плана без обещания пути;
+  - `sessions/index.json` (2 места) → машинный индекс даёт
+    `node scripts/sessions-index.mjs --json` (проверено: ключ есть, работает);
+  - `portal/tags.md` и `tags.html` → страница собирается `docs/portal/tags_page.py`
+    из `docs/tags.md`;
+  - `MIRRORING.md` → раздел «Вложения» в `docs/telegram-bridge.md`;
+  - `bridge.js` в ADR 0005 → назван удалённый мост, путь к файлу не пишется;
+  - `spiral-report.mjs` → отчёт витка собирается из карточек (P2 в `docs/spiral/README.md`).
+  Проверки PR: `links-check`, `norma.mjs`, `test_portal` (в контейнере без python — CI job `portal`). (2026-12-14, портал)
 - [ ] **P2. Числа в карточке и строке бэклога без команды и времени среза (страж-методист 14.12).** За сессию дважды разошлись: «12 `irreversible-denied`» при 20 в `docs/audit/2026-12.jsonl` на момент проверки, путь к тесту назывался без `infra/dsh-control/`. Урок стража: каждое число в «Сделано»/«Проверки» сопровождается строкой «числа: `<команда>` · срез HH:MM МСК»; кандидат — гейт в `check-session-card.mjs` (2026-12-14, стражи сессии «P1: проверка по факту»)

@@ -85,6 +85,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
 | Норма — пакеты, проверки и срез долгов, этап N2 | `feat/norma-refs-1` | `.agents/worktrees/norma-refs-1` | 726 | N2 закрыт — 48 находок, живых мёртвых ссылок 15 (записаны), выложено v1.30.1 | 2026-12-14 |
 | Норма — сканер корпуса, этап N0 | `feat/norma-1` | `.agents/worktrees/norma-1` | — | N0 готов, ждёт стражей | 2026-12-14 |
+| Портал — 15 мёртвых ссылок и реестр страниц вместо PAGES | `docs/portal-deadlinks-1` | `.agents/worktrees/portal-deadlinks-1` | — | в работе — стражи пройдены, PR открывается | 2026-12-14 |
 | Спираль: программа 1.28.0 — карта и пять страниц | `feat/spiral-program-1` | `.worktrees/spiral-program-1` | — | выложено 1.28.0 | 2026-12-14 |
 | Linux и настройка серверов — 2-я часть PDF про хост | `feat/secrets-read-guard-1` | `.worktrees/secrets-read-guard-1` | #456 | сделано, ждёт мержа владельца | 2026-12-12 |
 | Open MobileUI — оценка клиента и выбор альтернативы | `docs/open-mobileui-fix-1` | `не зафиксировано` | — | ждёт мержа | 2026-12-12 |
