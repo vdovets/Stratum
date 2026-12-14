@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.7.2'
+const VERSION = '0.7.3'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -48,6 +48,10 @@ const IRREVERSIBLE = [
   [/\b(?:ba|z|da)?sh\s+<\(\s*(?:curl|wget)\b|\beval\s+["']?\$\(\s*(?:curl|wget)\b/i, 'запуск кода из интернета'],
   [/\b(?:npm|pnpm|yarn)\s+(?:i|install|ci|add|create|exec|dlx)\b|\bnpx\s+(?:-y\s+|--yes\s+)?[a-z@]/i, 'установка пакета: postinstall чужого кода'],
   [/\brm\s+-[a-z]*r[a-z]*\s+/i, 'рекурсивное удаление файлов'],
+  [/(?:^|[;&|]\s*)(?:remove-item|ri|del|erase|rd|rmdir)\b[^;|&\n]*(?:-recurse\b|-rec\b|\/s\b|\s-r\b|\/f\b|\/q\b)/i, 'рекурсивное удаление файлов в Windows'],
+  [/\b(?:format-volume|clear-disk|initialize-disk)\b/i, 'форматирование или очистка диска'],
+  [/(?:^|[;&|]\s*)(?:stop-computer|restart-computer)\b|(?:^|[;&|]\s*)shutdown(?:\.exe)?\b[^;|&\n]*(?:\/s\b|\/r\b|\/p\b|-s\b|-r\b|-p\b)/i, 'перезагрузка хоста'],
+  [/(?:^|[;&|]\s*)(?:stop-service|restart-service|net\s+stop|sc\s+stop)\b|(?:^|[;&|]\s*)set-service\b[^;|&\n]*-status\s+stopped/i, 'остановка или перезапуск службы'],
   [/\b(?:mkfs(?:\.\w+)?|wipefs)\b|\bdd\b[^\n]*\bof=\/dev\//i, 'форматирование или запись на диск'],
   [/\b(?:cat|less|more|head|tail|strings|xxd|od|base64|cp|scp)\b[^\n]*(?:\.env\b|(?:^|\s|\/)secrets\/|id_(?:rsa|ed25519|ecdsa)\b|\.aws\/credentials|\.config\/gh\/hosts\.yml|\.netrc\b)/i, 'чтение файла с секретами'],
   [/\b(?:echo|printf|cat|tee|sed\s+-i|perl\s+-i)[^\n]*(?:\.git\/hooks\/|\.github\/workflows\/)/i, 'подмена git-хука или CI из шелла'],
@@ -101,8 +105,8 @@ const PROTECTED_READ = [
  * который некому нажать, сломал бы их (`docs/control-and-safety.md` §27).
  */
 const BASH_SECRET_READS = [
-  [/\b(?:cat|less|more|head|tail|strings|xxd|od|base64|cp|scp|grep|awk|sed|cut|tr|python3?|node|get-content|gc|type|findstr|select-string|sls)\b[^\n]*\.dsh\/profiles/i, 'чтение профиля DSH с токенами из шелла'],
-  [/\b(?:cat|head|tail|strings|xxd|od|base64|cp|scp|get-content|gc|type|findstr|select-string|sls)\b[^\n]*(?:\/\.ssh\/|ops\/ssh\/|id_(?:rsa|ed25519|ecdsa))/i, 'чтение файла с секретами: приватный ключ из шелла'],
+  [/(?:\b(?:cat|less|more|head|tail|strings|xxd|od|base64|cp|scp|grep|awk|sed|cut|tr|python3?|node|get-content|gc|type|findstr|select-string|sls|import-csv|ipcsv)\b|\[(?:system\.)?io\.file\]\s*::\s*read(?:all)?(?:text|lines|bytes|allbase64string))[^\n]*\.dsh\/profiles/i, 'чтение профиля DSH с токенами из шелла'],
+  [/(?:\b(?:cat|head|tail|strings|xxd|od|base64|cp|scp|get-content|gc|type|findstr|select-string|sls|import-csv|ipcsv)\b|\[(?:system\.)?io\.file\]\s*::\s*read(?:all)?(?:text|lines|bytes|allbase64string))[^\n]*(?:\/\.ssh\/|ops\/ssh\/|id_(?:rsa|ed25519|ecdsa))/i, 'чтение файла с секретами: приватный ключ из шелла'],
 ]
 
 /** Инструменты, чей единственный смысл — вернуть содержимое файла в контекст. */
@@ -296,17 +300,31 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  ctx.on('approval/request', async (req, next) => {
-    const session = req?.agent?.session
-    record({
-      kind: 'approval-asked',
-      session: sessionOf(req?.agent),
-      callId: req?.callId,
-      tool: req?.toolName,
-      preset: presetOf(session),
-      reason: clean(req?.reason),
-    })
-    return next()
+  // Core approvals are appended to the session log before the answerer
+  // waterfall, including the `never` policy, so observe them on session/event.
+  // The `approval/request` hook misses `never` and requests claimed earlier.
+  ctx.on('session/event', (session, event) => {
+    try {
+      if (event?.type === 'approval/asked') {
+        record({
+          kind: 'approval-asked',
+          session: session?.header?.id,
+          callId: event.data?.callId,
+          tool: event.data?.toolName,
+          preset: presetOf(session),
+          reason: clean(event.data?.reason),
+        })
+      } else if (event?.type === 'approval/decided') {
+        record({
+          kind: 'approval-decided',
+          session: session?.header?.id,
+          id: event.data?.id,
+          outcome: event.data?.outcome,
+        })
+      }
+    } catch {
+      // ignore
+    }
   })
 
   ctx.on('tools/pre-execute', async (exec, next) => {
