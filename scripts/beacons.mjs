@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+/**
+ * @file scripts/beacons.mjs
+ * @role CLI «Маячков»: записать строку, прочитать журнал, показать счёт.
+ * @usage node scripts/beacons.mjs add --key K --entity E --sign S --cost N [флаги]
+ *        node scripts/beacons.mjs list [--key K] [--sign S] [--entity E] [--since ISO] [--json]
+ *        node scripts/beacons.mjs report [--since ISO] [--json]
+ * @invariants Журнал — `var/spiral/beacons.jsonl` (общий том, вне git); порог
+ *             только помечается «черновик L3», авто-действий нет.
+ */
+import {
+  addBeacon, buildReport, listBeacons, beaconsPath, BeaconError, DICTIONARY,
+} from './lib/beacons.mjs'
+import { repoRoot } from './lib/spiral-events.mjs'
+
+const USAGE = [
+  'использование: node scripts/beacons.mjs <add|list|report> [флаги]',
+  '  add --key K --entity E --sign S --cost N [--exposure 1|0] [--repeat same-session|next-session|none]',
+  '      [--status observed|confirmed|dismissed|applied] [--reason ...] [--applied-at ISO]',
+  '      [--severity P1] [--answer-version V] [--expires ISO] [--evidence ...] [--session ID] [--root DIR]',
+  '  list [--key K] [--sign S] [--entity E] [--since ISO] [--json] [--root DIR]',
+  '  report [--since ISO] [--json] [--root DIR]',
+  '',
+  `ключи словаря: ${Object.keys(DICTIONARY).join(', ')}`,
+].join('\n')
+
+const argv = process.argv.slice(2)
+const mode = argv[0] || 'help'
+
+function fail(message) {
+  console.error('ошибка: ' + message)
+  console.error(USAGE)
+  process.exit(2)
+}
+
+function parse(rest, allowed) {
+  const opts = {}
+  for (let i = 0; i < rest.length; i += 1) {
+    const arg = rest[i]
+    if (arg === '--json') { if (!allowed.includes('json')) fail('неизвестный флаг ' + arg); opts.json = true; continue }
+    if (!arg.startsWith('--')) fail('лишний аргумент: ' + arg)
+    const name = arg.slice(2)
+    if (!allowed.includes(name)) fail('неизвестный флаг ' + arg)
+    const value = rest[i + 1]
+    if (value === undefined || value.startsWith('--')) fail(`${arg}: нужно значение`)
+    opts[name] = value
+    i += 1
+  }
+  return opts
+}
+
+function addMode() {
+  const opts = parse(argv.slice(1), [
+    'key', 'entity', 'sign', 'cost', 'exposure', 'repeat', 'status', 'reason',
+    'applied-at', 'severity', 'answer-version', 'expires', 'evidence', 'session',
+    'root', 'ts',
+  ])
+  if (!opts.key) fail('add: нужен --key')
+  if (!opts.entity) fail('add: нужен --entity')
+  if (!opts.sign) fail('add: нужен --sign')
+  if (opts.cost === undefined) fail('add: нужен --cost')
+  const row = addBeacon({
+    key: opts.key, entity: opts.entity, sign: opts.sign, cost: Number(opts.cost),
+    exposure: opts.exposure === undefined ? undefined : Number(opts.exposure),
+    repeat: opts.repeat, status: opts.status, reason: opts.reason,
+    applied_at: opts['applied-at'], severity: opts.severity,
+    answer_version: opts['answer-version'], expires: opts.expires,
+    evidence: opts.evidence, session: opts.session, ts: opts.ts,
+  }, { root: opts.root || repoRoot() })
+  console.log(`записано: ${row.key} · ${row.sign} · ${row.repeat} · ${row.status}`)
+}
+
+function listMode() {
+  const opts = parse(argv.slice(1), ['key', 'sign', 'entity', 'since', 'json', 'root'])
+  const rows = listBeacons({
+    root: opts.root || repoRoot(),
+    filters: { key: opts.key, sign: opts.sign, entity: opts.entity, since: opts.since },
+  })
+  if (opts.json) {
+    console.log(JSON.stringify(rows, null, 2))
+    return
+  }
+  if (!rows.length) {
+    console.log('маячков нет')
+    return
+  }
+  for (const row of rows) {
+    console.log(`${row.ts} · ${row.key} · ${row.entity} · ${row.sign} · ${row.repeat || 'none'} · ${row.status || 'observed'} · cost=${row.cost ?? 0}`)
+  }
+}
+
+function percent(value) {
+  return (value * 100).toFixed(1) + '%'
+}
+
+function reportMode() {
+  const opts = parse(argv.slice(1), ['since', 'json', 'root'])
+  const rows = listBeacons({ root: opts.root || repoRoot(), filters: { since: opts.since } })
+  const result = buildReport(rows)
+  if (opts.json) {
+    console.log(JSON.stringify(result, null, 2))
+    return
+  }
+  if (!result.length) {
+    console.log('маячков нет')
+    return
+  }
+  for (const item of result) {
+    const same = item.returns.same
+    const next = item.returns.next
+    const effect = item.effect
+      ? `; применено ${item.effect.since}: same до ${item.effect.same.before}/после ${item.effect.same.after}, next до ${item.effect.next.before}/после ${item.effect.next.after}`
+      : ''
+    console.log(`${item.key}: возможностей ${item.opportunities}; same-session ${same} (${percent(item.shares.same)}, Уилсон ${item.wilson.same.toFixed(3)}); next-session ${next} (${percent(item.shares.next)}, Уилсон ${item.wilson.next.toFixed(3)}); сессий ${item.sessions}, дней ${item.days}; observed ${item.observed}, confirmed ${item.confirmed}, dismissed ${item.dismissed} (${percent(item.dismissalShare)}), applied ${item.applied}${item.appliedAt?.length ? ' [' + item.appliedAt.join(', ') + ']' : ''}${effect}; цена ${item.costRaw}, взвеш. ${item.costWeighted.toFixed(2)}; кандидат same=${item.candidate.same ? 'да' : 'нет'}, next=${item.candidate.next ? 'да' : 'нет'} — черновик L3, авто-действий нет`)
+  }
+}
+
+try {
+  if (mode === 'help' || mode === '--help' || mode === '-h') {
+    console.log(USAGE)
+    console.log('\nжурнал: ' + beaconsPath())
+  } else if (mode === 'add') addMode()
+  else if (mode === 'list') listMode()
+  else if (mode === 'report') reportMode()
+  else fail('неизвестная команда: ' + mode)
+} catch (error) {
+  console.error('ошибка: ' + error.message)
+  if (error instanceof BeaconError) console.error(USAGE)
+  process.exitCode = error instanceof BeaconError ? 2 : 1
+}

@@ -64,6 +64,25 @@
 
 Строка «возможность была, повтора нет» — это `exposure: 1`, `repeat: none`, `cost: 0`: она остаётся в журнале и входит в знаменатель доли.
 
+## Словарь
+
+Закрытый словарь: ключ → ось и пример. `sign` обязан совпадать с осью ключа; неизвестный ключ — отказ (код 2) с подсказкой ближайшего; новый ключ — только правкой этого словаря в PR, с примером.
+
+| Ключ | Ось | Пример |
+|---|---|---|
+| `page.right-drawer` | `fact` | меню справа |
+| `subject.weather` | `fact` | погода в Москве |
+| `subject.clock` | `fact` | время |
+| `ambiguity.drawer-trigger` | `friction` | непонятно, что открывает меню |
+| `input.terse` | `preference` | покороче |
+| `format.links` | `preference` | ссылки |
+| `format.images` | `preference` | картинки |
+| `format.short` | `preference` | кратко |
+| `repeat.same-session` | `friction` | опять то же в этой сессии |
+| `repeat.next-session` | `friction` | опять то же в следующей сессии |
+| `pref.no-questions` | `preference` | без вопросов |
+| `friction.contradiction` | `friction` | противоречие |
+
 ## Три оси: куда идёт
 
 | Ось | Пример | Куда |
