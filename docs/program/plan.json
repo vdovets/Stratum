@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T10:38:09.544Z",
+  "updated": "2026-12-14T10:43:50.434Z",
   "owner": "владелец",
   "current": "E0.5",
-  "next": "E0.5.3",
+  "next": "E0.5.2",
   "pulse": {
-    "now": "E0.5 в работе: событие в изолированном headless получено; approvals/отказ, hot reload, канарейка открыты",
-    "next": "E0.5.3 · границы прав и секретов: тест отказа в доступе",
+    "now": "E0.5 в работе: событие и approvals подтверждены; источники, снимок/rollback, hot reload, канарейка открыты",
+    "next": "E0.5.2 · снимок профиля и проверенный откат; затем E0.5.4",
     "last_full_run": "2026-12-14",
-    "note": "DSH 0.2.2-rc.5; lifecycle и session/event подтверждены; desktop и headless-модель не проверены"
+    "note": "DSH 0.2.2-rc.5: session/event и approval ask/never в изолированном headless; desktop/модель не проверены"
   },
   "stages": [
     {
@@ -203,11 +203,14 @@
         {
           "id": "E0.5.3",
           "title": "Границы прав и секретов",
-          "status": "doing",
+          "status": "done",
           "gate": "Понятно, что плагин видит, что может менять, где лежат ключи.",
           "summary": "approvals, sandbox, .credentials.yaml, изоляция профиля.",
           "why": "Не обещать блокировку, которой нет; не дублировать политику DSH.",
-          "evidence": [],
+          "evidence": [
+            "docs/experiments/dsh-spike.md",
+            "docs/dsh-adapter-contract.md"
+          ],
           "check": "таблица допущений + тест отказа в доступе",
           "flow": [
             "права",
@@ -216,7 +219,7 @@
             "вывод"
           ],
           "owner": "agent",
-          "updated": "2026-12-14T10:22:11.571Z"
+          "updated": "2026-12-14T10:43:47.236Z"
         },
         {
           "id": "E0.5.4",
@@ -237,7 +240,7 @@
           "updated": "2026-12-14T10:22:11.652Z"
         }
       ],
-      "updated": "2026-12-14T10:25:25.314Z",
+      "updated": "2026-12-14T10:43:47.315Z",
       "evidence": [
         "docs/experiments/dsh-spike.md",
         "docs/dsh-adapter-contract.md"
@@ -737,7 +740,11 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "E0.5.3: тест отказа в доступе и границы секретов; E0.5.2 — снимок/rollback."
+      "text": "E0.5.2: снимок профиля и проверенный rollback без остатков."
+    },
+    {
+      "who": "agent",
+      "text": "E0.5.4: канарейка/пин поддерживаемой версии DSH."
     },
     {
       "who": "owner",

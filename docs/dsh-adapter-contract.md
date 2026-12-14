@@ -58,8 +58,7 @@ type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 
 3. **Плагин — транзакция.** `install` → `enable`/`disable` → `remove`; после ошибки состояние перечитывается; откат — `snapshot` → `rollback`, затем сверка `list`.
 4. **Approvals fail-closed.** Нет ответа/ошибка — `unavailable` или `rejected`; `ask` не логирует секреты и не подменяет ответ.
 5. **Секреты не выходят.** Значение не покидает адаптер; модулям доступны только `describe` (`configured`/`source`/`masked`), в логи и события — ничего.
-6. **События — факты.** `subscribe` возвращает disposer; ошибка одного
-   слушателя не ломает остальные; водопады DSH адаптер не выдаёт за broadcast.
+6. **События — факты.** `subscribe` возвращает disposer; ошибка одного слушателя не ломает остальные; водопады DSH адаптер не выдаёт за broadcast. Обработчик `session/event` не вызывает append/approval синхронно: DSH запрещает повторный append, адаптер ставит задачу в очередь.
 7. **Hot reload — флаг, не обещание.** `enabled` отражает профиль; модуль не
    рассчитывает на reload, если флаг false.
 8. **Headless — отдельный канал.** `run` возвращает `ok/exitCode/output`,
@@ -75,7 +74,7 @@ type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 
 - headless CLI существует, но end-to-end не подтверждён (`MISSING_CREDENTIAL`,
   `EACCES` профиля);
 - desktop `0.3.0-rc.1` — `unverified`;
-- события подтверждены в изолированном headless (`session/created`, `session/event`); approvals и hot reload — по документации, без живого сценария (см. [спайк](experiments/dsh-spike.md)).
+- события подтверждены в изолированном headless (`session/created`, `session/event`); approvals — `ask` без ответчика → `unavailable`, `never` → `rejected` (см. [спайк](experiments/dsh-spike.md)); hot reload — по документации.
 - снимок/rollback профиля пока не проверен; откат не выдаётся за подтверждённый.
 
 ## Деградация

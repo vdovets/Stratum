@@ -23,3 +23,18 @@ DSH_HOME=/tmp/dsh-spike-home dsh headless --patch docs/experiments/dsh-spike-pro
 `session/event`: `permission/preset`, `sandbox/mode`, `approval/policy`,
 `agent/inbox/spliced`, `turn/start`, `step/start`. Модель без credential
 не вызывается — это ожидаемая граница пробы. Живой профиль `web` не трогаем.
+
+## Approval (изолированный headless)
+
+```sh
+DSH_HOME=/tmp/dsh-spike-home dsh headless --patch docs/experiments/dsh-spike-probe/approval-overlay.yml "Reply with exactly: ok"
+# SPIKE_APPROVAL outcome=unavailable
+
+SPIKE_APPROVAL_POLICY=never DSH_HOME=/tmp/dsh-spike-home dsh headless --patch docs/experiments/dsh-spike-probe/approval-overlay.yml "Reply with exactly: ok"
+# SPIKE_APPROVAL policy=never
+# SPIKE_APPROVAL outcome=rejected
+```
+
+`approval.request` вызывается из `setTimeout`, потому что синхронный вызов
+внутри слушателя `session/event` даёт `session append cannot reenter while
+another append is being published`.
