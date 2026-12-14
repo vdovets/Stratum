@@ -45,11 +45,13 @@ window.__ModuleLoader__.load({
     }
     function escapeExport(value) {
       return stripControl(clean(value, 2000))
+        .replace(/\r\n?|\n/g, '\\n')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/\[/g, '&#91;')
         .replace(/\]/g, '&#93;')
+        .replace(/`/g, '&#96;')
     }
     function newId() {
       return (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -59,7 +61,10 @@ window.__ModuleLoader__.load({
         typeof value.sessionId === 'string' && typeof value.quote === 'string' && typeof value.comment === 'string' &&
         typeof value.tag === 'string' && typeof value.anchor === 'string' &&
         ['quarantine', 'promoted', 'rejected'].includes(value.status) && typeof value.createdAt === 'string' &&
-        !Number.isNaN(new Date(value.createdAt).getTime()) && typeof value.promotedAt === 'string'
+        !Number.isNaN(new Date(value.createdAt).getTime()) && typeof value.promotedAt === 'string' &&
+        (value.status === 'promoted'
+          ? (value.promotedAt !== '' && !Number.isNaN(new Date(value.promotedAt).getTime()))
+          : value.promotedAt === '')
     }
     function readCandidates() {
       try {
@@ -228,6 +233,14 @@ window.__ModuleLoader__.load({
         const next = current.candidates.filter((c) => c.id !== id)
         try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось удалить кандидата.') }
       }
+      const resetCandidates = () => {
+        try {
+          const current = readCandidates()
+          if (current.candidates.length) window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(current.candidates))
+          else window.localStorage.removeItem(CANDIDATES_KEY)
+          setCandidates(current.candidates); setCandError(''); setExportText('')
+        } catch { setCandError('Не удалось сбросить повреждённых кандидатов.') }
+      }
       const downloadExport = () => {
         try {
           if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') { setError('Экспорт недоступен в этом окружении.'); return }
@@ -276,6 +289,7 @@ window.__ModuleLoader__.load({
             h('div', { style: S.head }, h('span', { style: S.title }, 'Кандидаты в память'), h('span', { style: S.meta }, 'карантин; повышает только владелец')),
             h('div', { style: S.small }, 'Кандидат не становится правилом сам: он в карантине и ждёт ручного «Повысить».'),
             candError ? h('div', { style: S.small, role: 'alert' }, candError) : null,
+            candError ? h('button', { type: 'button', style: S.trigger, onClick: resetCandidates }, 'Сбросить повреждённых кандидатов') : null,
             candidates.length ? candidates.map((c) => h('div', { key: c.id, style: S.note },
               h('div', { style: S.small }, `${c.status === 'quarantine' ? 'карантин' : c.status === 'promoted' ? 'повышено владельцем' : 'отклонено'}${c.promotedAt ? ' · ' + new Date(c.promotedAt).toLocaleString('ru-RU') : ''} · сессия ${c.sessionId}`),
               c.quote ? h('div', { style: S.quote }, c.quote) : null,

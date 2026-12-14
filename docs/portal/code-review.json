@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T22:11:43.219Z",
+  "updated": "2026-12-14T22:14:00.716Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -445,9 +445,9 @@
       "path": "infra/spiral-notes",
       "test": "node --test infra/spiral-notes/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T22:11:43.132Z",
+      "testsAt": "2026-12-14T22:14:00.710Z",
       "testsSummary": "pass 6, fail 0",
-      "testsStreak": 16,
+      "testsStreak": 18,
       "review": "pending",
       "reviewNote": "E6.9: второе мнение не получено (сенсор недоступен), запрос ждёт владельца; нужна проверка",
       "reviewStreak": 0,
