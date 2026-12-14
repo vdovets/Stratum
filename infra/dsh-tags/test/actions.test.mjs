@@ -55,3 +55,18 @@ test('A/B authorize only with a journal callback; C/D need owner approval first'
   assert.equal(authorizeAction('tags.tag', { journal: () => {} }).allowed, false)
   assert.throws(() => authorizeAction('tags.tag', { ownerApproved: true }), /journal callback required/)
 })
+
+test('appendJournal writes an A/D entry to the supplied file', async () => {
+  const { mkdtempSync, readFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { appendJournal } = await import('../journal.js')
+  const dir = mkdtempSync(join(tmpdir(), 'tags-journal-'))
+  try {
+    const file = join(dir, 'actions.jsonl')
+    authorizeAction('tags.state', { journal: (entry) => appendJournal(file, entry) })
+    const line = JSON.parse(readFileSync(file, 'utf8').trim())
+    assert.equal(line.id, 'tags.state')
+    assert.equal(line.class, 'A')
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})

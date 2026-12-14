@@ -14,7 +14,8 @@
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
-    "./actions": "./actions.js"
+    "./actions": "./actions.js",
+    "./journal": "./journal.js"
   },
   "files": [
     "index.js",
@@ -27,7 +28,8 @@
     "CHANGELOG.md",
     "LICENSE",
     "actions.js",
-    "actions.json"
+    "actions.json",
+    "journal.js"
   ],
   "dsh": {
     "bundle": {
