@@ -21,6 +21,7 @@ export function apply(ctx) {
   ctx.on('approval/request', async (request, next) => {
     if (mode === 'allow') return 'allowed-once'
     if (mode === 'reject') return 'rejected'
+    if (mode === 'cancel') return 'cancelled'
     return next()
   })
   ctx.on('session/event', (session, event) => {
