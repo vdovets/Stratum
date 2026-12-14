@@ -1,0 +1,280 @@
+// beacons — журнал «Маячков»: append-only строки наблюдений и счёт по ключам.
+//
+// Где живёт: `<общий корень>/var/spiral/beacons.jsonl` — общий том, вне git.
+// Формат и правила — `docs/spiral/beacons.md`. Журнал — источник правды,
+// отчёт — кэш; строки не переписываются. Центральная функция — `buildReport`.
+//
+// Безопасность: секреты в поля не попадают; строка ограничена 2 КБ; файл 600.
+
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { repoRoot } from './spiral-events.mjs'
+
+export const SCHEMA_VERSION = 1
+export const MAX_LINE_BYTES = 2048
+export const COST_HALF_LIFE_DAYS = 90
+export const SIGNS = ['fact', 'preference', 'friction']
+export const REPEATS = ['same-session', 'next-session', 'none']
+export const STATUSES = ['observed', 'confirmed', 'dismissed', 'applied']
+export const REASONS = ['not-repeat', 'wrong-axis', 'stale', 'duplicate', 'other']
+export const SEVERITIES = ['P1']
+
+/** Закрытый словарь: ключ → ось и пример. Новый ключ — правкой PR. */
+export const DICTIONARY = {
+  'page.right-drawer': { sign: 'fact', example: 'меню справа' },
+  'subject.weather': { sign: 'fact', example: 'погода в Москве' },
+  'subject.clock': { sign: 'fact', example: 'время' },
+  'ambiguity.drawer-trigger': { sign: 'friction', example: 'непонятно, что открывает меню' },
+  'input.terse': { sign: 'preference', example: 'покороче' },
+  'format.links': { sign: 'preference', example: 'ссылки' },
+  'format.images': { sign: 'preference', example: 'картинки' },
+  'format.short': { sign: 'preference', example: 'кратко' },
+  'repeat.same-session': { sign: 'friction', example: 'опять то же в этой сессии' },
+  'repeat.next-session': { sign: 'friction', example: 'опять то же в следующей сессии' },
+  'pref.no-questions': { sign: 'preference', example: 'без вопросов' },
+  'friction.contradiction': { sign: 'friction', example: 'противоречие' },
+}
+
+export class BeaconError extends Error {
+  constructor(message) {
+    super(message)
+    this.name = 'BeaconError'
+    this.exitCode = 2
+  }
+}
+
+function fail(message) {
+  throw new BeaconError(message)
+}
+
+function levenshtein(a, b) {
+  const m = String(a).length
+  const n = String(b).length
+  const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)])
+  for (let j = 1; j <= n; j += 1) d[0][j] = j
+  for (let i = 1; i <= m; i += 1) {
+    for (let j = 1; j <= n; j += 1) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1,
+        d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    }
+  }
+  return d[m][n]
+}
+
+export function nearestKey(key) {
+  let best = ''
+  let bestDistance = Infinity
+  for (const candidate of Object.keys(DICTIONARY)) {
+    const distance = levenshtein(String(key), candidate)
+    if (distance < bestDistance) { best = candidate; bestDistance = distance }
+  }
+  return best
+}
+
+export function beaconsDir(root = repoRoot()) {
+  return join(resolve(root), 'var', 'spiral')
+}
+
+export function beaconsPath(root = repoRoot()) {
+  return join(beaconsDir(root), 'beacons.jsonl')
+}
+
+function validDate(value, field) {
+  if (typeof value !== 'string' || !value.trim() || Number.isNaN(Date.parse(value))) {
+    fail(`${field}: нужна дата ISO`)
+  }
+  return value.trim()
+}
+
+const SECRET_VALUE = /(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]+PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,})/
+
+/** Проверка и сборка строки; ошибки — BeaconError (код 2). */
+export function validateBeacon(input = {}, { now = Date.now() } = {}) {
+  const key = String(input.key ?? '').trim()
+  if (!key) fail('add: нужен --key')
+  if (!DICTIONARY[key]) fail(`неизвестный ключ «${key}»; ближайший: ${nearestKey(key)} — новый ключ только через словарь в docs/spiral/beacons.md`)
+  const sign = String(input.sign ?? '').trim()
+  if (!SIGNS.includes(sign)) fail(`sign: нужен один из ${SIGNS.join(' | ')}`)
+  if (L_DICTIONARY_SIGN(key) !== sign) fail(`sign «${sign}» не совпадает с осью ключа «${key}» (${L_DICTIONARY_SIGN(key)})`)
+  const entity = String(input.entity ?? '').trim()
+  if (!entity) fail('add: нужен --entity')
+  if (entity.length > 200) fail('entity: слишком длинная (>200)')
+  const cost = Number(input.cost)
+  if (!Number.isInteger(cost) || cost < 0 || cost > 3) fail('cost: целое 0–3')
+  const exposure = input.exposure === undefined || input.exposure === ''
+    ? 1 : Number(input.exposure)
+  if (exposure !== 0 && exposure !== 1) fail('exposure: 0 или 1')
+  const repeat = String(input.repeat ?? 'none')
+  if (!REPEATS.includes(repeat)) fail(`repeat: нужен один из ${REPEATS.join(' | ')}`)
+  if (repeat !== 'none' && exposure !== 1) fail('repeat same-session/next-session требует exposure: 1')
+  if (exposure === 0 && repeat !== 'none') fail('exposure: 0 требует repeat: none')
+  const status = String(input.status ?? 'observed')
+  if (!STATUSES.includes(status)) fail(`status: нужен один из ${STATUSES.join(' | ')}`)
+  const reason = input.reason === undefined || input.reason === '' ? undefined : String(input.reason)
+  if (status === 'dismissed') {
+    if (!REASONS.includes(reason)) fail(`dismissed требует reason: ${REASONS.join(' | ')}`)
+  } else if (reason !== undefined) {
+    fail('reason допустим только при status: dismissed')
+  }
+  const appliedAt = input.applied_at === undefined || input.applied_at === '' ? undefined : String(input.applied_at)
+  if (status === 'applied') {
+    if (!appliedAt) fail('applied требует --applied-at')
+    validDate(appliedAt, 'applied_at')
+  } else if (appliedAt !== undefined) {
+    fail('applied_at допустим только при status: applied')
+  }
+  const severity = input.severity === undefined || input.severity === '' ? undefined : String(input.severity)
+  if (severity !== undefined && !SEVERITIES.includes(severity)) fail('severity: только P1')
+  const evidence = input.evidence === undefined || input.evidence === '' ? undefined : String(input.evidence)
+  if (evidence !== undefined) {
+    if (evidence.length > 500 || /[\r\n]/.test(evidence)) fail('evidence: одна строка до 500 символов')
+    if (SECRET_VALUE.test(evidence)) fail('evidence: похоже на секрет — в журнал только ссылки')
+  }
+  const answerVersion = input.answer_version === undefined || input.answer_version === ''
+    ? undefined : String(input.answer_version)
+  if (answerVersion !== undefined && answerVersion.length > 100) fail('answer_version: слишком длинная')
+  const expires = input.expires === undefined || input.expires === '' ? undefined : String(input.expires)
+  if (expires !== undefined) validDate(expires, 'expires')
+  const session = String(input.session || process.env.DSH_SESSION_ID || 'pid-' + process.pid).slice(0, 200)
+  const ts = input.ts ? validDate(String(input.ts), 'ts') : new Date(now).toISOString()
+  const row = {
+    schema_version: SCHEMA_VERSION, ts, session, key, entity, sign, exposure,
+    repeat, cost, status,
+    ...(reason ? { reason } : {}),
+    ...(appliedAt ? { applied_at: appliedAt } : {}),
+    ...(severity ? { severity } : {}),
+    ...(evidence ? { evidence } : {}),
+    ...(answerVersion ? { answer_version: answerVersion } : {}),
+    ...(expires ? { expires } : {}),
+  }
+  if (Buffer.byteLength(JSON.stringify(row), 'utf8') > MAX_LINE_BYTES) fail(`строка больше ${MAX_LINE_BYTES} байт`)
+  return row
+}
+
+function L_DICTIONARY_SIGN(key) {
+  return DICTIONARY[key].sign
+}
+
+export function addBeacon(input, { root = repoRoot(), now = Date.now() } = {}) {
+  const row = validateBeacon(input, { now })
+  const dir = beaconsDir(root)
+  mkdirSync(dir, { recursive: true })
+  const file = beaconsPath(root)
+  appendFileSync(file, JSON.stringify(row) + '\n', { encoding: 'utf8', mode: 0o600 })
+  try { chmodSync(file, 0o600) } catch { /* файл мог быть создан с 600 */ }
+  return row
+}
+
+/** Читает журнал: битые строки и чужие объекты пропускаются. */
+export function readBeacons({ root = repoRoot() } = {}) {
+  const file = beaconsPath(root)
+  if (!existsSync(file)) return []
+  const rows = []
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trim()) continue
+    let row
+    try { row = JSON.parse(line) } catch { continue }
+    if (!row || typeof row !== 'object' || Array.isArray(row)) continue
+    if (typeof row.key !== 'string' || typeof row.entity !== 'string' || !SIGNS.includes(row.sign)) continue
+    rows.push(row)
+  }
+  return rows
+}
+
+export function listBeacons({ root = repoRoot(), filters = {} } = {}) {
+  let since = null
+  if (filters.since) {
+    since = Date.parse(validDate(String(filters.since), 'since'))
+  }
+  return readBeacons({ root }).filter((row) => {
+    if (filters.key && row.key !== filters.key) return false
+    if (filters.sign && row.sign !== filters.sign) return false
+    if (filters.entity && row.entity !== filters.entity) return false
+    if (since !== null && Date.parse(row.ts) < since) return false
+    return true
+  })
+}
+
+/** Нижняя граница 95% интервала Уилсона (z=1.96). */
+export function wilsonLower(returns, n, z = 1.96) {
+  if (!n || n <= 0) return 0
+  const p = Math.min(1, Math.max(0, returns / n))
+  const denom = 1 + (z * z) / n
+  const center = p + (z * z) / (2 * n)
+  const margin = z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n)
+  return Math.max(0, (center - margin) / denom)
+}
+
+function costWeight(cost, ageDays) {
+  return cost * 0.5 ** (Math.max(0, ageDays) / COST_HALF_LIFE_DAYS)
+}
+
+/**
+ * Счёт по ключам. В долю порога входят только confirmed + exposure=1, без P1
+ * и истёкшего expires; возврат засчитывается только при совпадении answer_version
+ * с предыдущей строкой того же ключа/сущности. Никаких авто-действий.
+ */
+export function buildReport(rows, { now = Date.now() } = {}) {
+  const ordered = [...rows].sort((a, b) => (Date.parse(a.ts) || 0) - (Date.parse(b.ts) || 0))
+  const lastVersion = new Map()
+  const groups = new Map()
+  for (const row of ordered) {
+    const key = row.key
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key, opportunities: 0, returns: { same: 0, next: 0 }, observed: 0, confirmed: 0,
+        dismissed: 0, applied: 0, costRaw: 0, costWeighted: 0,
+        sessions: new Set(), days: new Set(),
+      })
+    }
+    const g = groups.get(key)
+    const status = STATUSES.includes(row.status) ? row.status : 'observed'
+    const exposure = Number(row.exposure)
+    const repeat = REPEATS.includes(row.repeat) ? row.repeat : 'none'
+    const expired = Boolean(row.expires) && Date.parse(row.expires) < Date.parse(row.ts)
+    const entityKey = `${key}\u0000${row.entity}`
+    const previous = lastVersion.get(entityKey)
+    const sameVersion = String(row.answer_version ?? '') === String(previous ?? '')
+    const matchesPrevious = previous !== undefined && sameVersion
+    const eligible = status === 'confirmed' && exposure === 1 && row.severity !== 'P1' && !expired
+    if (eligible) {
+      g.opportunities += 1
+      if (row.session) g.sessions.add(row.session)
+      if (row.ts) g.days.add(String(row.ts).slice(0, 10))
+      const cost = Number(row.cost) || 0
+      const ageDays = Math.max(0, (now - (Date.parse(row.ts) || now)) / 86400000)
+      g.costRaw += cost
+      g.costWeighted += costWeight(cost, ageDays)
+      if (matchesPrevious && repeat === 'same-session') g.returns.same += 1
+      if (matchesPrevious && repeat === 'next-session') g.returns.next += 1
+    }
+    if (status === 'observed') g.observed += 1
+    if (status === 'dismissed') g.dismissed += 1
+    if (status === 'confirmed') g.confirmed += 1
+    if (status === 'applied') g.applied += 1
+    if (status !== 'applied') lastVersion.set(entityKey, row.answer_version)
+  }
+  return [...groups.values()].sort((a, b) => a.key.localeCompare(b.key)).map((g) => {
+    const shareSame = g.opportunities ? g.returns.same / g.opportunities : 0
+    const shareNext = g.opportunities ? g.returns.next / g.opportunities : 0
+    const wilsonSame = wilsonLower(g.returns.same, g.opportunities)
+    const wilsonNext = wilsonLower(g.returns.next, g.opportunities)
+    const base = g.opportunities >= 20 && g.sessions.size >= 3 && g.days.size >= 2
+    const factEnough = DICTIONARY[g.key]?.sign !== 'fact' || (g.returns.same + g.returns.next) >= 2
+    const dismissalDenom = g.confirmed + g.dismissed
+    return {
+      key: g.key, opportunities: g.opportunities,
+      returns: g.returns, shares: { same: shareSame, next: shareNext },
+      wilson: { same: wilsonSame, next: wilsonNext },
+      sessions: g.sessions.size, days: g.days.size,
+      observed: g.observed, dismissed: g.dismissed, applied: g.applied,
+      dismissalShare: dismissalDenom ? g.dismissed / dismissalDenom : 0,
+      costRaw: g.costRaw, costWeighted: g.costWeighted,
+      candidate: {
+        same: base && factEnough && wilsonSame >= 0.7,
+        next: base && factEnough && wilsonNext >= 0.7,
+      },
+      draft: true,
+    }
+  })
+}
