@@ -599,6 +599,9 @@ export function planFolderSync({
     if (!usedBySlug.has(project.slug)) usedBySlug.set(project.slug, new Set());
     if (project.identifier) usedBySlug.get(project.slug).add(String(project.identifier).toUpperCase());
   }
+  const slugWorkspaces = new Map();
+  for (const [workspaceId, slug] of workspaceSlugs.entries()) slugWorkspaces.set(slug, workspaceId);
+  const matchedProjects = new Set();
   for (const folder of folders) {
     if (!folder || !folder.id || !folder.name) continue;
     const slug = workspaceSlugs.get(folder.workspaceId) || '';
@@ -612,8 +615,11 @@ export function planFolderSync({
     if (!project) {
       project = slugProjects.find((item) => String(item.name || '').trim().toLowerCase() === String(folder.name).trim().toLowerCase());
     }
+    if (project) matchedProjects.add(project.id);
     let projectAction = 'exists';
     let identifier = project ? project.identifier : '';
+    let effectiveName = folder.name;
+    let folderRename = null;
     if (!project) {
       projectAction = 'create';
       const used = usedBySlug.get(slug) || new Set();
@@ -621,7 +627,14 @@ export function planFolderSync({
       used.add(identifier);
       usedBySlug.set(slug, used);
     } else if (project.name !== folder.name) {
-      projectAction = 'rename';
+      // Кто менял имя: если изменился проект Plane, переименовываем папку DSH;
+      // если папка (или оба) — переименовываем проект.
+      if (prev.name && folder.name === prev.name && project.name !== prev.name) {
+        effectiveName = project.name;
+        folderRename = { folderId: folder.id, name: project.name, from: folder.name };
+      } else {
+        projectAction = 'rename';
+      }
     }
     const migrations = new Map();
     for (const [sessionId, folderId] of Object.entries(assignments || {})) {
@@ -640,14 +653,31 @@ export function planFolderSync({
       migrations.get(taskId).sessionIds.push(sessionId);
     }
     actions.push({
-      kind: 'folder', folderId: folder.id, name: folder.name, workspaceId: folder.workspaceId,
+      kind: 'folder', folderId: folder.id, name: effectiveName, workspaceId: folder.workspaceId,
       slug, projectId: project ? project.id : null, project: project ? project.identifier : identifier,
       projectIdentifier: identifier, projectAction, renameFrom: project ? project.name : null,
-      migrate: [...migrations.values()],
+      folderRename, migrate: [...migrations.values()],
     });
     nextFolders[folder.id] = {
-      projectId: project ? project.id : null, identifier, slug, name: folder.name,
+      projectId: project ? project.id : null, identifier, slug, name: effectiveName,
     };
+  }
+  // Обратная сторона: проект в Plane без пары в DSH → создать папку DSH
+  // (служебный проект SES — контейнер сессий без папки, его не зеркалим).
+  for (const project of allProjects) {
+    if (!project.slug || !project.name) continue;
+    if (String(project.identifier || '').toUpperCase() === 'SES') continue;
+    if (matchedProjects.has(project.id)) continue;
+    if (Object.values(prevFolders || {}).some((f) => f && f.projectId === project.id)) continue;
+    const workspaceId = slugWorkspaces.get(project.slug);
+    if (!workspaceId) continue;
+    const folderId = `f-plane-${project.id}`;
+    actions.push({
+      kind: 'folder', folderId, folderIdNew: folderId, name: project.name, workspaceId,
+      slug: project.slug, projectId: project.id, project: project.identifier, projectIdentifier: project.identifier,
+      projectAction: 'exists', folderCreate: true, renameFrom: null, folderRename: null, migrate: [],
+    });
+    nextFolders[folderId] = { projectId: project.id, identifier: project.identifier, slug: project.slug, name: project.name };
   }
   return { actions, nextFolders, notes };
 }

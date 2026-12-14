@@ -517,3 +517,33 @@ test('pruneState и narrowState сохраняют реестр папок', () 
   assert.deepEqual(pruneState({ sessions: {}, folders: { f1: { projectId: 'p1' } } }, { sessions: [] }).folders, { f1: { projectId: 'p1' } });
   assert.deepEqual(narrowState({ sessions: {}, folders: { f1: { projectId: 'p1' } } }, { sessions: {} }, 'SES-1').folders, { f1: { projectId: 'p1' } });
 });
+
+test('проект Plane без папки DSH → создать папку DSH (кроме SES)', () => {
+  const projects = new Map([
+    ['workspace:SES', { id: 'proj-ses', identifier: 'SES', slug: 'workspace', name: 'Сессии' }],
+    ['workspace:TGB', { id: 'proj-tgb', identifier: 'TGB', slug: 'workspace', name: 'ТГ Бот' }],
+  ]);
+  const plan = planFolderSync({
+    folders: [], assignments: {}, workspaceSlugs: folderWorkspaces, projects,
+    tasks: folderTasks, sessionTaskIds: {}, prevFolders: {},
+  });
+  assert.equal(plan.actions.length, 1);
+  assert.equal(plan.actions[0].folderCreate, true);
+  assert.equal(plan.actions[0].folderId, 'f-plane-proj-tgb');
+  assert.equal(plan.actions[0].name, 'ТГ Бот');
+  assert.equal(plan.nextFolders['f-plane-proj-tgb'].projectId, 'proj-tgb');
+});
+
+test('проект Plane переименован → переименовывается папка DSH', () => {
+  const projects = new Map([
+    ['workspace:TGB', { id: 'proj-tgb', identifier: 'TGB', slug: 'workspace', name: 'ТГ Бот 2' }],
+  ]);
+  const plan = planFolderSync({
+    folders: [folder({ id: 'f1', name: 'ТГ Бот' })], assignments: {}, workspaceSlugs: folderWorkspaces, projects,
+    tasks: folderTasks, sessionTaskIds: {},
+    prevFolders: { f1: { projectId: 'proj-tgb', identifier: 'TGB', slug: 'workspace', name: 'ТГ Бот' } },
+  });
+  assert.equal(plan.actions[0].projectAction, 'exists');
+  assert.deepEqual(plan.actions[0].folderRename, { folderId: 'f1', name: 'ТГ Бот 2', from: 'ТГ Бот' });
+  assert.equal(plan.nextFolders.f1.name, 'ТГ Бот 2');
+});

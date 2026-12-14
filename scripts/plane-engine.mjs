@@ -344,14 +344,32 @@ async function loadModules(base, ctx, notes) {
 }
 
 /** Применить план папок: создать/переименовать проекты и перенести задачи (копия + удаление старой). */
-async function applyFolders(api, base, plan, ctx, state, tasks, sessions, notes) {
+async function applyFolders(api, base, plan, ctx, state, tasks, sessions, notes, folderState, folderFile) {
   const applied = [];
+  let folderChanged = false;
   const sessionsById = new Map(sessions.map((session) => [session.id, session]));
   for (const action of plan.actions) {
     const cfg = { ...base, slug: action.slug };
     const folder = plan.nextFolders[action.folderId] || {};
     plan.nextFolders[action.folderId] = folder;
     try {
+      if (action.folderCreate) {
+        if (!folderState.folders.some((item) => item && item.id === action.folderId)) {
+          folderState.folders.push({ id: action.folderId, workspaceId: action.workspaceId, name: action.name, createdAt: Date.now() });
+          folderChanged = true;
+        }
+        applied.push({ ...action, op: 'folder-create' });
+        continue;
+      }
+      if (action.folderRename) {
+        const existing = folderState.folders.find((item) => item && item.id === action.folderRename.folderId);
+        if (existing && existing.name !== action.folderRename.name) {
+          existing.name = action.folderRename.name;
+          folderChanged = true;
+          applied.push({ ...action, op: 'folder-rename' });
+        }
+        continue;
+      }
       let projectId = action.projectId;
       let identifier = action.projectIdentifier;
       if (action.projectAction === 'create') {
@@ -558,7 +576,7 @@ async function main() {
     notes.push(...folderPlan.notes);
     folderActions = folderPlan.actions;
     nextState.folders = folderPlan.nextFolders;
-    if (APPLY) folderApplied = await applyFolders(api, base, folderPlan, ctx, nextState, tasks, mainSessions, notes);
+    if (APPLY) folderApplied = await applyFolders(api, base, folderPlan, ctx, nextState, tasks, mainSessions, notes, folderState, foldersFile);
     nextState.folders = folderPlan.nextFolders;
   } else if (!FOLDERS) notes.push('--no-folders: синхронизация папок выключена');
   else if (onlyTask) notes.push(`--task: синхронизация папок пропущена (${onlyTask})`);
@@ -589,6 +607,7 @@ async function main() {
     folders: folderActions.map((f) => ({
       folderId: f.folderId, name: f.name, slug: f.slug, projectId: f.projectId, project: f.project,
       projectAction: f.projectAction, projectId: f.projectId, project: f.project,
+      folderCreate: f.folderCreate === true, folderRename: f.folderRename || null,
       migrate: (f.migrate || []).map((m) => ({ taskId: m.taskId, sessions: m.sessionIds })),
     })),
     folderChanges: folderApplied.length,
@@ -609,6 +628,8 @@ async function main() {
   if (FOLDERS && !onlyTask) {
     for (const f of folderActions) {
       const ops = [];
+      if (f.folderCreate) ops.push('создать папку DSH');
+      if (f.folderRename) ops.push(`переименовать папку DSH «${f.folderRename.from}» → «${f.folderRename.name}»`);
       if (f.projectAction === 'create') ops.push(`новый проект ${f.projectIdentifier}`);
       if (f.projectAction === 'rename') ops.push(`переименовать проект «${f.renameFrom}»`);
       if ((f.migrate || []).length) ops.push(`перенести ${f.migrate.length} задач (${f.migrate.map((m) => m.taskId).join(', ')})`);
