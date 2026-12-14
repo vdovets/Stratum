@@ -206,6 +206,13 @@ def main(out=None):
             errors.append(f'{name}: в портале не должно быть JS (исключение — {sorted(JS_PAGES)})')
         if name in JS_PAGES and '<script' not in text:
             errors.append(f'{name}: исключение без JS — страница не получит данные')
+        if name == 'registry.html':
+            # Реестр: в CI снимка нет — допустима только честная заглушка;
+            # при данных — таблица с заголовками (это ловит цикл выше).
+            if 'Реестр тем' not in text:
+                errors.append('registry.html: нет заголовка «Реестр тем»')
+            if 'Снимка реестра нет' not in text and '<table' not in text:
+                errors.append('registry.html: ни снимка, ни заглушки — нечего показывать')
         if f'v{build.VERSION}' not in text:
             errors.append(f'{name}: в подвале нет версии v{build.VERSION}')
         for href in re.findall(r'href="?([^"> ]+)', text):
@@ -380,6 +387,23 @@ def main(out=None):
             elif html.escape(title) not in open(os.path.join(out, 'sessions.html'), encoding='utf-8').read():
                 errors.append(f'{sname}: тема «{title}» не попала в sessions.html')
 
+    # Реестр: ветка с данными — на фикстуре (в CI снимка нет, но функция обязана уметь).
+    try:
+        import registry_page
+        fixture = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testdata', 'registry.json')
+        previous = os.environ.get('PORTAL_REGISTRY')
+        os.environ['PORTAL_REGISTRY'] = fixture
+        html_reg = registry_page.page(lambda title, subtitle, body, active: body)
+        if previous is None:
+            os.environ.pop('PORTAL_REGISTRY', None)
+        else:
+            os.environ['PORTAL_REGISTRY'] = previous
+        if 'https://t.me/c/3959616343/3' not in html_reg:
+            errors.append('registry: нет ссылки t.me/c при chatId')
+        if 'Требуют действия: <b>0' not in html_reg:
+            errors.append('registry: счётчик действий не прочитан с фикстуры')
+    except Exception as exc:
+        errors.append(f'registry: фикстура не прошла — {exc}')
     docs_page = os.path.join(out, 'documents.html')
     if os.path.exists(docs_page):
         if 'topic:' in open(docs_page, encoding='utf-8').read():

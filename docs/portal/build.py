@@ -21,6 +21,7 @@ import program_page
 import tasks_page
 import deploy_page
 import releases_page
+import registry_page
 import agent_page
 import plugins_page
 import commands_page
@@ -67,7 +68,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.28.1'
+VERSION = '1.29.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -143,6 +144,9 @@ PAGES = [
     ('manifest.html', 'манифест', 'Stratum One', 'docs/manifest.md', '2026-12-09'),
     ('control.html', 'контроль', 'Контроль', 'docs/control-and-safety.md', '2026-12-05'),
     ('tasks.html', 'задачи', 'Контроль', 'docs/tasks/registry.json', '2026-12-12'),
+    # Витрина реестра тем: снимок таймера `inbox/registry/registry.json` (вне git),
+    # страница — registry_page.py; в CI снимка нет — честная заглушка.
+    ('registry.html', 'реестр тем', 'Контроль', 'inbox/registry/registry.json', '2026-12-14'),
     ('deploy.html', 'выкладки', 'Контроль', '/opt/stacks/journal/deploys.jsonl', '2026-12-13'),
     # Релизы: теги <проект>-v<версия> + состав из CHANGELOG; снимок собирает
     # scripts/releases.mjs, сборка читает releases.json (git на хосте нет).
@@ -1676,6 +1680,10 @@ def main():
         open(os.path.join(OUT, 'tasks.html'), 'w', encoding='utf-8').write(tasks_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('tasks.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'registry.html'), 'w', encoding='utf-8').write(registry_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('registry.html: сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'deploy.html'), 'w', encoding='utf-8').write(deploy_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
