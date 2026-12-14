@@ -193,3 +193,43 @@ test('аудит маскирует секрет в тексте команды'
   assert.ok(!text.includes(token), 'токен попал в аудит открытым текстом')
   assert.ok(all.some((line) => typeof line.masked === 'number' && line.masked > 0), 'нет отметки masked')
 })
+
+test('Windows: путь с обратными слэшами тоже спрашивает', async () => {
+  const cases = [
+    { name: 'read', args: { path: 'C:\\Users\\vdove\\.dsh\\profiles\\desktop\\cordis.patch.yml' } },
+    { name: 'grep', args: { pattern: 'token', path: 'C:\\Users\\vdove\\.dsh\\profiles\\desktop' } },
+    { name: 'bash', args: { command: 'Get-Content C:\\Users\\vdove\\.dsh\\profiles\\desktop\\cordis.patch.yml' } },
+    { name: 'bash', args: { command: 'type C:\\Users\\vdove\\.dsh\\profiles\\desktop\\cordis.patch.yml' } },
+  ]
+  for (const c of cases) {
+    const { asked } = await run(c)
+    assert.equal(asked.length, 1, `не спросили про: ${JSON.stringify(c)}`)
+    assert.match(asked[0], /protected read/)
+  }
+})
+
+test('Windows: запись в .ssh и .env спрашивает даже в рабочей области', async () => {
+  for (const target of ['C:\\Users\\vdove\\.ssh\\authorized_keys', 'C:\\work\\.env']) {
+    const { asked } = await run({ name: 'write', args: { file: target } })
+    assert.equal(asked.length, 1, `не спросили про: ${target}`)
+    assert.match(asked[0], /protected path/)
+  }
+})
+
+test('Windows: регистр пути и двойные слэши не обходят границу', async () => {
+  for (const target of [
+    'C:\\Users\\vdove\\.DSH\\Profiles\\desktop\\cordis.patch.yml',
+    'C:\\\\Users\\\\vdove\\\\.dsh\\\\profiles\\\\desktop\\\\cordis.patch.yml',
+  ]) {
+    const { asked } = await run({ name: 'read', args: { path: target } })
+    assert.equal(asked.length, 1, `не спросили про: ${target}`)
+  }
+  const shell = await run({ name: 'bash', args: { command: 'Select-String -Path C:\\Users\\vdove\\.dsh\\profiles\\desktop\\cordis.patch.yml -Pattern x' } })
+  assert.equal(shell.asked.length, 1)
+})
+
+test('VERSION в коде совпадает с package.json', async () => {
+  const src = fs.readFileSync(new URL('../index.js', import.meta.url), 'utf8')
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  assert.ok(src.includes(`const VERSION = '${pkg.version}'`), 'VERSION разошёлся с package.json')
+})
