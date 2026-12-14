@@ -13,9 +13,9 @@ export async function runAction(adapter, id, options = {}) {
   if (meta.requiresApproval) {
     try {
       const outcome = await adapter.approvals.ask({
+        ...(options.request ?? {}),
         title: meta.title,
         tool: id,
-        ...(options.request ?? {}),
       })
       ownerApproved = outcome === 'allowed-once'
     } catch {

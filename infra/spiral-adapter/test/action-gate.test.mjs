@@ -10,7 +10,7 @@ function adapter(ask) {
   return { approvals: { ask } }
 }
 
-test('A/B never ask and journal through appendJournal', async () => {
+test('A and B never ask and journal through appendJournal', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'spiral-gate-'))
   try {
     const file = join(dir, 'actions.jsonl')
@@ -21,6 +21,13 @@ test('A/B never ask and journal through appendJournal', async () => {
     assert.equal(result.allowed, true)
     assert.equal(asked, 0)
     assert.equal(JSON.parse(readFileSync(file, 'utf8').trim()).class, 'A')
+    const b = await runAction(adapter(async () => { asked++; return 'rejected' }), 'module.docs', {
+      journal: (entry) => appendJournal(file, entry),
+    })
+    assert.equal(b.allowed, true)
+    assert.equal(asked, 0)
+    const lines = readFileSync(file, 'utf8').trim().split('\n').map(JSON.parse)
+    assert.equal(lines[1].class, 'B')
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 

@@ -108,7 +108,7 @@ E1 не начинается, пока E0.5 не закрыт целиком (о
 
 ## Реализация E2.2
 
-`infra/spiral-adapter` (0.1.0): `createAdapter(host)` покрывает контракт v1;
+`infra/spiral-adapter` (0.1.0): `createAdapter(host)` реализует интерфейс контракта v1 (нормализация `unsupported` и очередь событий ещё нет);
 `runAction` подключает `actions.js` к `approvals.ask` (C/D) и journal-callback
 (A/B), fail-closed при отказе/ошибке. Тесты — 8 на fake host; живое
 подключение к `ctx.approval` и писателю журнала — отдельный шаг.
