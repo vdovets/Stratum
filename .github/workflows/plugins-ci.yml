@@ -46,6 +46,8 @@ jobs:
         run: node --test infra/dsh-registry/test/*.test.mjs
       - name: Тесты сторожа связи веба/PWA (правила, слот, без перезагрузки)
         run: node --test infra/dsh-reconnect/test/*.test.mjs
+      - name: Тесты виртуальных папок сессий (store, слот меню)
+        run: node --test infra/dsh-session-folders/test/*.test.mjs
       - name: Тесты вопросов в Telegram (маршрут ответчика)
         run: node --test infra/questions-plugin/test/*.test.mjs
       - name: Тесты приёмника вебхуков Plane (подпись, тексты, дедуп)

@@ -23,6 +23,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | E6 — портал и сайт Spiral: зафиксировать текущее | `docs/spiral-portal-site-1` | `.worktrees/spiral-portal-site-1` | — | в работе | 2026-12-14 |
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
+| Виртуальные папки сессий в DSH (SES-65) | `feat/session-folders-65` | `.worktrees/session-folders-65` | — | в работе | 2026-12-14 |
 | Контроль dgs на Windows: пути с \ больше не обходят границу чтения | `fix/control-windows-paths-14` | `.agents/worktrees/fix/control-windows-14` | #788 | в работе | 2026-12-14 |
 | Математика Spiral — отдельный раздел | `docs/spiral-math-1` | `.worktrees/spiral-math-1` | — | в работе | 2026-12-14 |
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `docs/bridge-debts` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
