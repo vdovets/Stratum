@@ -59,7 +59,7 @@ try {
 } catch {
   Copy-Item $bak $cfg -Force
   Start-Service sshd -ErrorAction SilentlyContinue
-  throw "sshd не принял конфиг — вернул прежний из $bak: $($_.Exception.Message)"
+  throw "sshd не принял конфиг — вернул прежний из ${bak}: $($_.Exception.Message)"
 }
 
 Write-Host '== проверка'
