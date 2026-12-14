@@ -483,7 +483,46 @@ test('gh-pr: предполётный гейт краснеет на упавш�
   assert.match(src, /--untracked-files=no/, 'снимок берётся до пересборки индекса и не гонится за мусором')
   assert.match(src, /preflight-bypass:/, 'обход — маркером строки, а не подстрокой')
   assert.match(src, /--allow-no-preflight/, 'обход только явным флагом с причиной')
-  assert.match(src, /runPreflight\(\{ scope: 'own'/, 'свой слой — настоящий pr-ready со скоупом own')
+  assert.match(src, /guardPreflight as preflightDecision/, 'решение берётся из lib, а не живёт в CLI')
+  assert.match(src, /preflightDecision\(\{ dirty, files, body, bypass, runPreflight \}\)/, 'свой слой прогоняется настоящим pr-ready со скоупом own (он внутри lib)')
   assert.match(src, /runPreflight\(\{ scope: 'repo'/, 'витрина — тот же pr-ready в мягком режиме')
   assert.match(src, /soft: true/, 'чужое не блокирует PR')
+})
+
+test('гейт перед PR: четыре исхода без git, сети и побочных эффектов', async () => {
+  const { guardPreflight } = await import('./lib/preflight-gate.mjs')
+  const red = guardPreflight({ runPreflight: () => ({ ok: false, steps: [{ name: 'карточки сессий', ok: false }] }) })
+  assert.deepEqual(red, { ok: false, kind: 'red', failed: ['карточки сессий'] }, 'красный свой слой')
+
+  const dirty = guardPreflight({ dirty: ' M docs/backlog.md\n?? x', runPreflight: () => { throw new Error('прогон не должен запускаться') } })
+  assert.equal(dirty.ok, false)
+  assert.equal(dirty.kind, 'dirty', 'грязное дерево судится раньше прогона')
+  assert.equal(dirty.lines.length, 2)
+
+  const clean = guardPreflight({ runPreflight: () => ({ ok: true, steps: [{ name: 'карточки сессий', ok: true }] }) })
+  assert.equal(clean.ok, true)
+  assert.equal(clean.kind, 'clean')
+
+  const marker = 'свой слой красный, чиним отдельно'
+  const bypassed = guardPreflight({
+    runPreflight: () => ({ ok: false, steps: [{ name: 'живые ссылки', ok: false }] }),
+    bypass: marker,
+    body: 'тело PR\npreflight-bypass: ' + marker,
+  })
+  assert.equal(bypassed.ok, true, 'обход с причиной в теле')
+  assert.equal(bypassed.kind, 'bypass')
+  assert.deepEqual(bypassed.failed, ['живые ссылки'], 'что именно обошли — видно')
+
+  const shortBypass = guardPreflight({
+    runPreflight: () => ({ ok: false, steps: [{ name: 'a', ok: false }] }),
+    bypass: 'ci',
+    body: 'preflight-bypass: ci',
+  })
+  assert.equal(shortBypass.ok, false, 'причина короче 8 символов не считается')
+  const untraced = guardPreflight({
+    runPreflight: () => ({ ok: false, steps: [{ name: 'a', ok: false }] }),
+    bypass: marker,
+    body: 'тело без маркера',
+  })
+  assert.equal(untraced.ok, false, 'обход без следа в теле не работает')
 })

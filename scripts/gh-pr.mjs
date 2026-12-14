@@ -37,7 +37,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
-import { preflightVerdict } from './lib/preflight-gate.mjs'
+import { preflightVerdict, guardPreflight as preflightDecision } from './lib/preflight-gate.mjs'
 import { run as runPreflight } from './pr-ready.mjs'
 import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
 import { checkPortal } from './portal-sync.mjs'
@@ -284,39 +284,34 @@ function readHeadCards() {
  * Итог — решение, отдельно от побочных эффектов (тест — `scripts/gh-pr.test.mjs`).
  */
 function guardPreflight(dirty) {
-  // Гейт судит HEAD, а не рабочее дерево (стражи читают HEAD): незакоммиченная правка
-  // могла сделать прогон зелёным при красном коммите — находка Логика 14.12.
-  // Снимок снимается до пересборки индекса, иначе active.md сам делает дерево грязным.
-  if (dirty) {
-    console.error('ошибка: рабочее дерево не пустое — прогон проверял бы не то, что уедет в PR')
-    for (const line of dirty.split('\n').slice(0, 5)) console.error('   ' + line)
-    console.error('закоммитьте или уберите правки, затем повторите (S-2026-12-0092)')
-    return false
-  }
   // Гейт принадлежит этому рабочему пространству: в чужом клоне (фикстуры тестов,
   // сторонний репозиторий) скриптов pr-ready нет — честно пропускаем, а не краснеем.
   if (!existsSync(join(process.cwd(), 'scripts', 'pr-ready.mjs'))) {
     console.log('предполётные шаги: репозиторий без pr-ready — пропущено')
     return true
   }
-  // Свой слой — правки этой ветки: он и блокирует PR (решение 14.12).
-  const verdict = preflightVerdict(runPreflight({ scope: 'own', files: changedFiles() || [] }))
-  // Витрина: состояние репозитория целиком. Чужая красная карточка или отставший
-  // снимок — не повод стоять этому PR, но и молчать нельзя: печатаем и пишем событие.
+  const files = changedFiles() || []
+  const bypass = flagValue('--allow-no-preflight')
+  const body = opt('--body', '')
+  const verdict = preflightDecision({ dirty, files, body, bypass, runPreflight })
+  // Витрина второго слоя: состояние репозитория целиком. Чужая красная карточка или
+  // отставший снимок — не повод стоять этому PR, но и молчать нельзя (решение 14.12).
   const repoPass = runPreflight({ scope: 'repo', soft: true })
   const repoRed = (repoPass.steps || []).filter((step) => !step.ok)
   if (repoRed.length) {
     console.log('витрина (не блокирует PR): ' + repoRed.map((step) => step.name).join(', ') + ' — см. CI job versions')
     recordEvent({ type: 'preflight.repo-red', session: process.env.DSH_SESSION_ID || branch, data: { steps: repoRed.map((step) => step.name), branch } })
   }
-  if (verdict.ok) return true
-  const bypass = flagValue('--allow-no-preflight')
-  const body = opt('--body', '')
-  // Маркер строкой: обход по подстроке проходил на дефолтном теле, где есть «CI».
-  const traced = bypass.length >= 8 && new RegExp('^preflight-bypass:\\s*' + bypass.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'mi').test(body)
-  if (traced) {
-    console.log('внимание: предполётные шаги обойдены (' + verdict.failed.join(', ') + ') — ' + bypass)
+  if (verdict.ok && verdict.kind === 'clean') return true
+  if (verdict.ok) {
+    console.log('внимание: предполётные шаги обойдены (' + verdict.failed.join(', ') + ') — ' + verdict.bypassed)
     return true
+  }
+  if (verdict.kind === 'dirty') {
+    console.error('ошибка: рабочее дерево не пустое — прогон проверял бы не то, что уедет в PR')
+    for (const line of verdict.lines || []) console.error('   ' + line)
+    console.error('закоммитьте или уберите правки, затем повторите (S-2026-12-0092)')
+    return false
   }
   console.error('ошибка: предполётные шаги красные: ' + verdict.failed.join(', '))
   console.error('почему до PR, а не в CI: девять кругов 13.12 ждали те же гейты (S-2026-12-0086, 0092)')
