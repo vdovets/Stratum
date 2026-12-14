@@ -208,5 +208,8 @@ id 20 — 691200 с (8 суток) при недельном цикле. У «Б
   для проверки `down` в тесте подменяют `builtAt` старше 36 ч.
 - Откат: удалить монитор и URL, `systemctl disable --now memory-freshness.timer`,
   `rm /etc/systemd/system/memory-freshness.{service,timer}`, `systemctl daemon-reload`.
-- Статус применения: <!-- memory-freshness-status --> ожидает создания монитора и
-  установки таймера на хосте (нужны 2FA/UI и доступ к systemd).
+- **Применено 15.12:** push-монитор **id 31** «Свежесть памяти» (интервал 7200 с,
+  канал «Telegram · тема Алерты»), таймер `memory-freshness.timer` на хосте
+  `enabled/active`, push-URL — `/etc/stratum/kuma-memory-fresh.push` (600).
+  Ручной прогон 2026-12-14 21:49 UTC: `up: индекс собран 17 ч назад`, Kuma —
+  UP (`msg=age-17h`); DOWN-ветка >36 ч проверена 8 тестами без сети.

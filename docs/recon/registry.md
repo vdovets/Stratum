@@ -105,7 +105,7 @@
 | TM-07 | `backup-freshness.timer` | каждый час: `max()` времени снимков restic, старше 36 ч → down в Kuma «Свежесть бэкапа» | ✅ 13.12: скрипт из репозитория в `/usr/local/bin`, 10 тестов, ручной прогон up |
 | TM-08 | `memory-search.timer` | ежедневно 04:20 + разброс 15 мин, `docker exec memory-index node scripts/memory-search.mjs --build`, push в Kuma «Индекс памяти» (id 29), лог `/var/log/memory-search-refresh.log` | ✅ 13.12: установлен, ночь отработала (04:27, 739 с, код 0). 14.12: сборка переехала в сервис `memory-index` — `refresh.sh` по умолчанию идёт туда, прогон из контейнера дал код 0; `command: sleep infinity` заменён на `entrypoint` (иначе образ запускал `dsh sleep infinity` и падал) |
 | TM-09 | `backup-drift.timer` | ежедневно 05:20 CET: `check-installed.sh` сверяет `/usr/local/bin` с репозиторием и возраст `--verify` (120 дней) → push в Kuma «Скрипты бэкапа» (id 30) | 🕓 13.12: скрипт проверен на хосте (`installed-ok · verify-0d`); таймер и копия в `/usr/local/bin` — установщиком после мержа |
-| TM-10 | `memory-freshness.timer` | каждый час: `memory-freshness.sh` читает `builtAt` индекса памяти; старше 36 ч → `down` в Kuma «Свежесть памяти», иначе `up`; push-URL `/etc/stratum/kuma-memory-fresh.push` | 🕓 15.12: скрипт/юнит/таймер/установщик и 8 тестов; монитор и установка на хосте — после 2FA/доступа к systemd |
+| TM-10 | `memory-freshness.timer` | каждый час: `memory-freshness.sh` читает `builtAt` индекса памяти; старше 36 ч → `down` в Kuma «Свежесть памяти» (id 31), иначе `up`; push-URL `/etc/stratum/kuma-memory-fresh.push` | ✅ 15.12: монитор id 31 (7200 с, тема Алерты), push-URL 600, таймер enabled/active, ручной прогон up age-17h; 8 тестов; PR #829 |
 
 ## Данные и тома
 
@@ -396,3 +396,4 @@
 | DC-107 | `changes/2026-12-14-e2-guards.json` | E2.4.3: канонический change record + валидатор; проекции и 10 оценок открыты | 📝 2026-12-14: не закрыто |
 | DC-108 | `mathematics.md` | Математика Spiral: карта применимости по всему стеку, понятная без подготовки; источники | 📝 2026-12-14: внешние источники; второе мнение позже |
 | DC-109 | `memory-contracts.md` | Контракты памяти Search/Embed/IndexSnapshot/Provider; локальный провайдер, внешние отложены | 🕓 2026-12-14: P1, контракт v1; проверка — `node --test scripts/memory-search.test.mjs` |
+| DC-110 | `history/memory-module-2026-12-15.md` | Память Spiral — модуль: P1–P3, Kuma «Свежесть памяти» id 31, покрытие/кэш, гибрид и набор B; итог, проверки и откат | ✅ 2026-12-15: #809/#829/#830/#832; monitor 31 UP, timer active; smoke Hit@1 8/12 |
