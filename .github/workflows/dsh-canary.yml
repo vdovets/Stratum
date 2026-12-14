@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -31,4 +33,12 @@ jobs:
       - name: Install upstream DSH
         run: npm install --global @deepseek-ai/dsh@latest
       - name: Run upstream DSH canary
-        run: node scripts/dsh-upstream-canary.mjs
+        run: |
+          set -o pipefail
+          node scripts/dsh-upstream-canary.mjs 2>&1 | tee upstream-canary.log
+      - name: Upload upstream canary report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-upstream-canary
+          path: upstream-canary.log
