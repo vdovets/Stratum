@@ -113,3 +113,7 @@ E1 не начинается, пока E0.5 не закрыт целиком (о
 `runAction` подключает `actions.js` к `approvals.ask` (C/D) и journal-callback
 (A/B), fail-closed при отказе/ошибке. Тесты — 8 на fake host; живое
 подключение к `ctx.approval` и писателю журнала — отдельный шаг.
+
+## E2.4.2 boundary
+
+`infra/spiral-adapter/boundary.js` — WAL `intent → started → outcome`, binding approval, single-use approvalKey, recovery, at-most-once + `unknown`. `runAction` делегирует в boundary; journalFile обязателен.

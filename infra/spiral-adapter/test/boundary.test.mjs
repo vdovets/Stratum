@@ -140,3 +140,67 @@ test('two actions sharing one approvalKey serialize to one effect', async () => 
     assert.equal(calls, 1)
   } finally { e.cleanup() }
 })
+
+test('idempotencyKey is bound to action/class/args; mismatch cannot replay another action', async () => {
+  const e = env()
+  try {
+    const a = adapter('allowed-once'); const b = createActionBoundary({ adapter: a, journalFile: e.file, moduleId: 'm' })
+    let calls = 0
+    assert.equal((await b.run('tags.state', { idempotencyKey: 'k', effect: () => calls++ })).allowed, true)
+    const r = await b.run('tags.tag', { idempotencyKey: 'k', effect: () => calls++ })
+    assert.equal(r.allowed, false); assert.equal(r.reason, 'idempotency-key-mismatch')
+    assert.equal(a.asks.length, 0); assert.equal(calls, 1)
+  } finally { e.cleanup() }
+})
+
+test('args are snapshotted before approval; later mutation cannot change the effect or binding', async () => {
+  const e = env()
+  try {
+    let seen
+    let release
+    const a = { approvals: { ask: async (req) => { release = req; await new Promise((r) => setTimeout(r, 10)); return 'allowed-once' } } }
+    const b = createActionBoundary({ adapter: a, journalFile: e.file, moduleId: 'm' })
+    const args = { value: 1 }
+    const p = b.run('tags.tag', { args, effect: ({ args: got }) => { seen = got } })
+    await new Promise((r) => setTimeout(r, 2))
+    args.value = 2
+    assert.equal((await p).allowed, true)
+    assert.equal(seen.value, 1)
+    assert.equal(release.title, 'Запись тега в мост')
+    assert.equal(typeof release.bindingHash, 'string')
+    assert.equal(typeof release.nonce, 'string')
+  } finally { e.cleanup() }
+})
+
+test('expired approval/TTL is denied without effect or journal', async () => {
+  const e = env()
+  try {
+    let t = 0
+    const a = { approvals: { ask: async () => { t = 2000; return 'allowed-once' } } }
+    const b = createActionBoundary({ adapter: a, journalFile: e.file, moduleId: 'm', ttlMs: 1000, now: () => t })
+    let calls = 0
+    const r = await b.run('tags.tag', { effect: () => calls++ })
+    assert.equal(r.allowed, false); assert.equal(r.reason, 'approval-expired'); assert.equal(calls, 0); assert.equal(existsSync(e.file), false)
+  } finally { e.cleanup() }
+})
+
+test('intent without started is recovered as aborted_no_effect', () => {
+  const e = env()
+  try {
+    writeFileSync(e.file, JSON.stringify({ type: 'intent', actionId: 'a1', at: 1 }) + '\n')
+    assert.equal(recoverJournal(e.file).states.get('a1'), 'aborted_no_effect')
+  } finally { e.cleanup() }
+})
+
+test('truncated tail is repaired before a new append', async () => {
+  const e = env()
+  try {
+    const a = adapter('allowed-once'); const b = createActionBoundary({ adapter: a, journalFile: e.file, moduleId: 'm' })
+    await b.run('tags.state', { effect: () => {} })
+    const good = readFileSync(e.file, 'utf8')
+    writeFileSync(e.file, good + '{"type":"intent"')
+    const b2 = createActionBoundary({ adapter: a, journalFile: e.file, moduleId: 'm' })
+    assert.equal((await b2.run('tags.state', { effect: () => {} })).allowed, true)
+    assert.equal(recoverJournal(e.file).states.size, 2)
+  } finally { e.cleanup() }
+})

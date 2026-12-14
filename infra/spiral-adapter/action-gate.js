@@ -1,29 +1,19 @@
 /**
- * Action gate: connects @stratum/tags action classes to the existing DSH
- * approval path and to a journal callback. C/D always ask; A/B never ask.
- * A missing answer is a denial (fail-closed). This module does not decide
- * credentials or render an approval UI.
+ * Legacy action-gate entry point, now a thin facade over the WAL boundary.
+ * There is one approval/journal path: boundary.js. Callers must supply a
+ * journalFile so the WAL guarantee (intent before effect) cannot be skipped.
  */
-import { authorizeAction, classifyAction } from '../dsh-tags/actions.js'
-import { appendJournal } from '../dsh-tags/journal.js'
+import { createActionBoundary } from './boundary.js'
 
 export async function runAction(adapter, id, options = {}) {
-  const meta = classifyAction(id)
-  let ownerApproved = false
-
-  if (meta.requiresApproval) {
-    try {
-      const outcome = await adapter.approvals.ask({
-        ...(options.request ?? {}),
-        title: meta.title,
-        tool: id,
-      })
-      ownerApproved = outcome === 'allowed-once'
-    } catch {
-      ownerApproved = false
-    }
-  }
-
-  const journal = options.journal ?? (options.journalFile ? (entry) => appendJournal(options.journalFile, entry) : undefined)
-  return authorizeAction(id, { ownerApproved, journal })
+  if (!options.journalFile) throw new Error('journalFile required (WAL boundary)')
+  const boundary = createActionBoundary({
+    adapter,
+    journalFile: options.journalFile,
+    moduleId: options.moduleId ?? 'spiral-adapter',
+    version: options.version ?? '0.1.0',
+    ttlMs: options.ttlMs,
+    now: options.now,
+  })
+  return boundary.run(id, options)
 }

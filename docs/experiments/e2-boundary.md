@@ -1,7 +1,7 @@
 # E2.4.2 — граница действий и восстановление
 
 Дата: 2026-12-14. Реализация: `infra/spiral-adapter/boundary.js`; тесты
-`infra/spiral-adapter/test/boundary.test.mjs` + adapter disposer test; всего 23/23.
+`infra/spiral-adapter/test/boundary.test.mjs` (15) + adapter/action-gate/ctx-host (13); пакет 28/28.
 Живой профиль не тронут.
 
 ## Что сделано
@@ -23,15 +23,19 @@
 
 ## Честная граница
 
-Exactly-once не обещается: без идемпотентного ключа/проверяемого состояния
-цели гарантия — at-most-once + `unknown`. Реальный DSH reload и физический
-kill процесса этим unit-набором не проверялись; это отдельная проверка на
-следующем уровне. Журнал — локальный JSONL, не защищён от root/процесса с
-правом записи; отдельный writer/HMAC — в следующих работах.
+Exactly-once не обещается: гарантия — at-most-once + `unknown`; `idempotencyKey`
+привязан к действию/классу/цели/аргументам и только отдаёт записанный успех.
+Одна граница: `runAction` теперь делегирует в `boundary` (WAL), старого пути без
+binding нет. DSH approval не возвращает bindingHash/nonce — binding проверяет
+host, а approval-запрос несёт его в reason/полях; это host-bound, не подпись
+владельца. Два экземпляра boundary на одном журнале не имеют файловой блокировки:
+single-use гарантирован в процессе/последовательном reload; конкурентные
+процессы — отдельная работа. Реальный DSH reload/kill и защита JSONL от root
+не проверялись; это отдельные проверки.
 
 ## Вывод
 
-E2.4.2 закрывает контрактную границу и восстановление на уровне тестов:
+E2.4.2 готов к PR, но не закрыт до мержа. Контрактная граница и восстановление на уровне тестов:
 C/D без owner approval не доходят до effect; A/B пишут журнал; сбой между
 started и outcome не превращается в успех/повтор. Второе мнение учтено:
 WAL, binding, single-use, unknown, truncation recovery, concurrency.

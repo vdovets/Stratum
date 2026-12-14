@@ -390,4 +390,4 @@
 | DC-102 | `decisions/0024-boundary-before-expansion.md` | Решение: сначала вертикальный срез и граница; guards → E4 → условный E3 → E5 | ✅ 2026-12-14: второе мнение; живой профиль не тронут |
 | DC-103 | `experiments/e2-slice.md` | E2.4.1: реальный vertical slice @stratum/tags в изолированном DSH; approval allow/reject/none, journal, нет side effect при отказе | 📝 2026-12-14: allow/reject/none; timeout/reload ещё нет |
 | DC-104 | `experiments/e2-control-disassembly.md` | Диспетчерская @stratum/control — только UI; host-контроль (audit/guards/budgets/secret) сохранить; снять панель | 📝 2026-12-14: инвентарь до удаления |
-| DC-105 | `experiments/e2-boundary.md` | E2.4.2: WAL intent/started/outcome, binding approval, single-use, unknown, recovery; 23 теста | ✅ 2026-12-14: unit/контракт; живой профиль не тронут |
+| DC-105 | `experiments/e2-boundary.md` | E2.4.2: WAL intent/started/outcome, binding approval, single-use, unknown, recovery; 28 тестов | 📝 2026-12-14: PR #804; живой профиль не тронут |
