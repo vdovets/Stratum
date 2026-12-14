@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "tgbridge",
+      "version": "1.33.0",
+      "tag": "tgbridge-v1.33.0",
+      "date": "2026-12-14",
+      "commit": "f449ac2",
+      "summary": "Проверка живости больше не переименовывает адресата. Проба шла"
+    },
+    {
+      "project": "tgbridge",
       "version": "1.32.0",
       "tag": "tgbridge-v1.32.0",
       "date": "2026-12-14",
