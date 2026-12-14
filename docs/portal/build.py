@@ -71,7 +71,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.31.1'
+VERSION = '1.32.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -133,81 +133,26 @@ def build_info():
 BUILD = build_info()
 
 # Страница → подпись в меню → группа → источник → дата проверки.
-# Один список на всё: меню (NAV_TREE больше нет), карта портала и подвал собираются
-# отсюда, поэтому страница не может выпасть из одного места и остаться в другом.
-PAGES = [
-    ('index.html', 'панель', 'Панель', 'docs/portal/index_body.html', '2026-12-06'),
-    ('sitemap.html', 'карта портала', 'Панель', 'docs/portal/build.py', '2026-12-06'),
-    ('documents.html', 'документы', 'Панель', 'docs/', '2026-12-06'),
-    # Раздел «Stratum One»: карта проекта, правила движка, дорожная карта и манифест.
-    # Текст не копируется — страницы читают разделы docs/planedhs.md (one_page.py).
-    ('one.html', 'карта', 'Stratum One', 'docs/planedhs.md', '2026-12-10'),
-    ('one-engine.html', 'движок', 'Stratum One', 'docs/planedhs.md', '2026-12-10'),
-    ('one-road.html', 'дорога', 'Stratum One', 'docs/planedhs.md', '2026-12-10'),
-    ('manifest.html', 'манифест', 'Stratum One', 'docs/manifest.md', '2026-12-09'),
-    ('control.html', 'контроль', 'Контроль', 'docs/control-and-safety.md', '2026-12-05'),
-    ('tasks.html', 'задачи', 'Контроль', 'docs/tasks/registry.json', '2026-12-12'),
-    # Витрина реестра тем: снимок таймера `inbox/registry/registry.json` (вне git),
-    # страница — registry_page.py; в CI снимка нет — честная заглушка.
-    ('registry.html', 'реестр тем', 'Контроль', 'inbox/registry/registry.json', '2026-12-14'),
-    ('deploy.html', 'выкладки', 'Контроль', '/opt/stacks/journal/deploys.jsonl', '2026-12-13'),
-    # Релизы: теги <проект>-v<версия> + состав из CHANGELOG; снимок собирает
-    # scripts/releases.mjs, сборка читает releases.json (git на хосте нет).
-    ('releases.html', 'релизы', 'Контроль', 'docs/portal/releases.json', '2026-12-13'),
-    ('spiral.html', 'спираль', 'Контроль', 'docs/spiral/README.md', '2026-12-09'),
-    ('plugins.html', 'наши плагины', 'Контроль', 'docs/dsh-plugins.md', '2026-12-05'),
-    ('commands.html', 'команды', 'Контроль', 'docs/portal/commands.md', '2026-12-12'),
-    ('catalog.html', 'каталог', 'Контроль', 'docs/portal/catalog.json', '2026-12-12'),
-    ('knowledge.html', 'карта знаний', 'Контроль', 'docs/knowledge-map.md', '2026-12-12'),
-    ('security.html', 'безопасность', 'Контроль', 'docs/security.md', '2026-12-06'),
-    ('program-about.html', 'о программе', 'Программа', 'docs/program/about.md', '2026-12-14'),
-    ('program.html', 'план', 'Программа', 'docs/program/plan.json', '2026-12-14'),
-    ('program-map.html', 'карта программы', 'Программа', 'docs/program/plan.json', '2026-12-14'),
-    ('program-log.html', 'журнал программы', 'Программа', 'docs/program/log.jsonl', '2026-12-14'),
-    ('program-school.html', 'школа', 'Программа', 'docs/program/school.md', '2026-12-14'),
-    ('github.html', 'правила и цикл', 'GitHub', 'docs/github/portal.md', '2026-12-09'),
-    ('bot.html', 'бот: что умеет и команды', 'Бот', 'docs/portal/bot-features.md', '2026-12-12'),
-    ('tags.html', 'теги', 'Бот', 'docs/tags.md', '2026-12-08'),
-    ('guide.html', 'инструкция бота', 'Бот', 'docs/portal/guide.md', '2026-12-03'),
-    ('code.html', 'код бота', 'Бот', 'projects/tgbridge/src/', '2026-12-06'),
-    ('mobile.html', 'с телефона', 'Бот', 'docs/portal/mobile.md', '2026-12-06'),
-    ('polygon.html', 'полигон', 'Бот', 'docs/polygon.md', '2026-12-06'),
-    ('dsh.html', 'возможности агента', 'DSH', 'docs/portal/dsh.md', '2026-12-04'),
-    ('agent.html', 'агент', 'DSH', 'docs/spiral-stratum.md', '2026-12-09'),
-    ('second-opinion.html', 'второе мнение', 'DSH', 'docs/portal/second-opinion.md', '2026-12-07'),
-    ('mcp.html', 'мост Stratum', 'DSH', 'docs/portal/mcp.md', '2026-12-08'),
-    ('perplexity.html', 'Perplexity', 'DSH', 'docs/portal/perplexity.md', '2026-12-12'),
-    ('plane.html', 'планер', 'DSH', 'docs/portal/plane.md', '2026-12-11'),
-    ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
-    ('memory.html', 'память', 'DSH', 'docs/portal/memory.md', '2026-12-14'),
-    ('recon.html', 'сверка', 'Тесты', 'docs/recon/', '2026-12-06'),
-    ('map.html', 'карта бота', 'Тесты', 'docs/tgbridge-test-plan.md', '2026-12-03'),
-    ('server-tests.html', 'тесты сервера', 'Тесты', 'docs/server-test-plan.md', '2026-12-03'),
-    ('security-tests.html', 'тесты безопасности', 'Тесты', 'docs/security-test-plan.md', '2026-12-03'),
-    ('journal-tests.html', 'тесты журнала', 'Тесты', 'journal/test-plan.json', '2026-12-03'),
-    ('journal-findings.html', 'находки', 'Тесты', 'journal/test-findings.json', '2026-12-03'),
-    ('resources.html', 'ресурсы', 'Сервер', 'docs/inventory.md', '2026-12-06'),
-    ('monitoring.html', 'мониторинг', 'Сервер', 'docs/inventory.md', '2026-12-06'),
-    ('backup.html', 'бэкапы', 'Сервер', 'docs/backup-checks.md', '2026-12-06'),
-    ('dns.html', 'DNS', 'Сервер', 'docs/dns-map.md', '2026-12-03'),
-    ('mail.html', 'почта и темы', 'Сервер', 'docs/mail-routes.md', '2026-12-11'),
-    ('infra.html', 'инфраструктура', 'Сервер', 'docs/portal/infra.svg', '2026-12-06'),
-    ('recovery.html', 'восстановление', 'Сервер', 'docs/recovery.md', '2026-12-03'),
-    ('incidents.html', 'инциденты', 'Проект', 'docs/incidents.md', '2026-12-06'),
-    ('backlog.html', 'бэклог', 'Проект', 'docs/backlog.md', '2026-12-06'),
-    ('improvements.html', 'улучшения', 'Проект', 'docs/improvements.json', '2026-12-09'),
-    ('portal-loop.html', 'портал-цикл', 'Проект', 'docs/recon/loop/state.json', '2026-12-09'),
-    ('sessions.html', 'сессии', 'Проект', 'docs/sessions/', '2026-12-06'),
-    ('coordination.html', 'сессии без помех', 'Проект', 'docs/portal/coordination.md', '2026-12-13'),
-    ('repositories.html', 'репозитории', 'Проект', 'docs/repositories.md', '2026-12-06'),
-    ('payments.html', 'оплаты', 'Проект', 'docs/payments.json', '2026-12-03'),
-    ('recipes.html', 'рецепты', 'Проект', 'docs/recipes.json', '2026-12-03'),
-    ('crypto.html', 'крипто', 'Проект', 'docs/portal/crypto.md', '2026-12-06'),
-    ('journal.html', 'журнал', 'Проект', 'docs/portal/journal.md', '2026-12-06'),
-    ('analytics.html', 'аналитика', 'Аналитика', 'docs/portal/analytics.json', '2026-12-12'),
-    # Отдельная группа меню: что агент может позвать, зачем, сколько стоит и с какого шага начать.
-    ('tools.html', 'инструменты', 'Инструменты', 'docs/portal/tools.md', '2026-12-14'),
-]
+# Единственный список — реестр docs/portal/registry.json: меню (NAV_TREE больше нет),
+# карта портала, подвал и проверки собираются из него, поэтому страница не может
+# выпасть из одного места и остаться в другом. PAGES ниже — вид реестра для читателей.
+REGISTRY_JSON = os.path.join(REPO, 'docs', 'portal', 'registry.json')
+
+
+def load_pages(path=REGISTRY_JSON):
+    """Страницы портала из реестра: строка реестра → кортеж PAGES."""
+    with open(path, encoding='utf-8') as handle:
+        registry = json.load(handle)
+    pages = [
+        (row['slug'], row['title'], row['group'], row['source'], row['checked'])
+        for row in registry.get('pages', [])
+    ]
+    if not pages:
+        raise SystemExit('registry.json: нет списка страниц')
+    return pages
+
+
+PAGES = load_pages()
 
 CSS = """
 :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
