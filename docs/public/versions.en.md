@@ -6,6 +6,11 @@ secrets — only public facts and component versions.
 
 | Date | Milestone | What appeared | Versions |
 |---|---|---|---|
+| 2026-12-14 | **Portal 1.29.0** | A new "Topics registry" page: folder → topic → task id → stream → session, with counters for "needs action" and links into the topic. | portal 1.29.0 · bridge 1.31.0 |
+| 2026-12-14 | **Portal 1.28.0** | The "Program" group: about, plan, dependency map, transition log and school — from one JSON; the Spiral journal moved to `var/spiral`. | portal 1.28.0 |
+| 2026-12-13 | **Portal 1.27.0** | The Spiral event bus and the module panel: session, diff, guard findings and deploy share one event journal. | portal 1.27.0 |
+| 2026-12-13 | **Portal 1.26.0** | The "Seamless sessions" page: the claim map, who touches what, and how meaning checking works. | portal 1.26.0 |
+| 2026-12-13 | **Portal 1.25.0** | Live session claims, a meaning-based page gate, a local-model adviser; a deploy cannot publish the same version twice. | portal 1.25.0 |
 | 2026-12-13 | **Portal 1.24.0** | The bot page became a book about the bot: message path, what it does in plain words, service topics. The deploy journal is split by target: portal, site, bridge. | portal 1.24.0 · bridge 1.23.2 |
 | 2026-12-13 | **Portal 1.23.0** | One planner: a single `workspace`, project "Sessions", one task per session. Pages for analytics, ready-made commands, a catalog and the knowledge map. A deploy registry, builds taken only from a commit, and version history. | portal 1.23.0 · site 1.1.0 · bridge 1.23.2 · DSH 0.2.2-rc.5 · Plane 1.5.1 |
 | 2026-12-12 | **Guards and memory** | Three session guards, an incident journal and the weekly loop. A knowledge map over documents, a history digest of sessions, and the "session ↔ task" engine with the goal and plan mirror. The bridge stopped turning a service topic into a session. | bridge 1.23.2 · DSH 0.2.2-rc.5 |
