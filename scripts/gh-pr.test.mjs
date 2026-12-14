@@ -483,5 +483,7 @@ test('gh-pr: предполётный гейт краснеет на упавш�
   assert.match(src, /--untracked-files=no/, 'снимок берётся до пересборки индекса и не гонится за мусором')
   assert.match(src, /preflight-bypass:/, 'обход — маркером строки, а не подстрокой')
   assert.match(src, /--allow-no-preflight/, 'обход только явным флагом с причиной')
-  assert.match(src, /runPreflight\(\)/, 'прогон — настоящий pr-ready, а не копия шагов')
+  assert.match(src, /runPreflight\(\{ scope: 'own'/, 'свой слой — настоящий pr-ready со скоупом own')
+  assert.match(src, /runPreflight\(\{ scope: 'repo'/, 'витрина — тот же pr-ready в мягком режиме')
+  assert.match(src, /soft: true/, 'чужое не блокирует PR')
 })
