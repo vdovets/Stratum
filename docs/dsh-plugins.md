@@ -1013,7 +1013,7 @@ Discover и 282 официальных пакета. Наше измерение
 |---|---|
 | Пакет | `@stratum/session-folders` 0.1.0 (наш код, `infra/dsh-session-folders`, MIT) |
 | Что проверили | host-половина пишет только `$DSH_HOME/storages/session-folders.json`, маршруты `/api/stratum-folders/state` и `/action` через `ctx.connection.fetch.register` (кука владельца); сети наружу, `eval`, `child_process` нет; клиент — только `React`/DOM, свой `/api`, читает `data-row-key` штатного сайдбара; тесты 13/13 |
-| Установка | `plugin_manager install_bundle /workspace/infra/dsh-session-folders` → `application: applied`; переустановка из `main` после мержа |
+| Установка | `plugin_manager install_bundle /workspace/.worktrees/session-folders-65/infra/dsh-session-folders` → `application: applied` (до мержа, из worktree); после мержа переустановить из `/workspace/infra/dsh-session-folders` |
 | Проверено живьём | папка «Регламентные сессии» под `workspace` с сессией «Свод долгов регламента»; сворачивание/разворачивание; меню «…» → «В папку» → «Регламентные сессии / Новая папка…»; контекстное меню на строке папки; диалог «Новая папка» открывается и закрывается; без куки API 401 |
 | Где видно | левый сайдбар под рабочей областью; меню сессии «…» → «В папку»; файл `~/.dsh/storages/session-folders.json` |
 | Откат | `plugin_manager remove_bundle @stratum/session-folders` и перезагрузка страницы; файл папок можно оставить |

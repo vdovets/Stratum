@@ -23,7 +23,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | E6 — портал и сайт Spiral: зафиксировать текущее | `docs/spiral-portal-site-1` | `.worktrees/spiral-portal-site-1` | — | в работе | 2026-12-14 |
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
-| Виртуальные папки сессий в DSH (SES-65) | `feat/session-folders-65` | `.worktrees/session-folders-65` | — | в работе | 2026-12-14 |
 | Контроль dgs на Windows: пути с \ больше не обходят границу чтения | `fix/control-windows-paths-14` | `.agents/worktrees/fix/control-windows-14` | #788 | в работе | 2026-12-14 |
 | Математика Spiral — отдельный раздел | `docs/spiral-math-1` | `.worktrees/spiral-math-1` | — | в работе | 2026-12-14 |
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `docs/bridge-debts` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
@@ -87,6 +86,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `не зафиксировано` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
+| Виртуальные папки сессий в DSH (SES-65) | `feat/session-folders-65` | `.worktrees/session-folders-65` | — | ждёт ревью | 2026-12-14 |
 | Спираль: события — контракт и шина | `feat/spiral-events-1` | `.worktrees/spiral-events-1` | — | ждёт ревью | 2026-12-13 |
 | Долги сессии: страница портала и носитель приёмки | `feat/memory-followups-1` | `.worktrees/memory-followups-1` | #500 | ждёт ревью | 2026-12-12 |
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |

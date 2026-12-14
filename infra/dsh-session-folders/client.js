@@ -113,6 +113,9 @@ window.__ModuleLoader__.load({
         const session = state.sessionsById[sessionId]
         if (!session) continue
         if (session.blank === true) continue
+        const folder = state.folders.find(item => item.id === folderId)
+        const owner = workspaceForSession(sessionId)
+        if (folder && owner && owner.workspaceId !== folder.workspaceId) continue
         if (state.archivedIds.has(sessionId)) continue
         result.push({ sessionId, session })
       }
@@ -425,7 +428,10 @@ window.__ModuleLoader__.load({
           }
           if (intact) {
             for (const [sessionId, folderId] of Object.entries(state.assignments)) {
-              if (!folderIds.has(folderId)) continue
+              const folder = state.folders.find(item => item.id === folderId)
+              if (folder === undefined) continue
+              const owner = workspaceForSession(sessionId)
+              if (owner && owner.workspaceId !== folder.workspaceId) continue
               const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(sessionId) : sessionId.replace(/"/g, '\\"')
               const native = listArea.querySelector(`[data-row-key="session:${escaped}"]`)
               if (native && !native.hasAttribute('data-ssf-hidden')) { intact = false; break }
@@ -475,7 +481,10 @@ window.__ModuleLoader__.load({
             }
             // Прячем штатные строки сессий, лежащих в существующих папках.
             for (const [sessionId, folderId] of Object.entries(state.assignments)) {
-              if (!folderIds.has(folderId)) continue
+              const folder = state.folders.find(item => item.id === folderId)
+              if (folder === undefined) continue
+              const owner = workspaceForSession(sessionId)
+              if (owner && owner.workspaceId !== folder.workspaceId) continue
               const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(sessionId) : sessionId.replace(/"/g, '\\"')
               const native = listArea.querySelector(`[data-row-key="session:${escaped}"]`)
               if (native) {
