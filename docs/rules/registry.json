@@ -171,6 +171,13 @@
       "doc": "AGENTS.md",
       "check": "scripts/release-tag.test.mjs",
       "kind": "test"
+    },
+    {
+      "id": "R-25",
+      "rule": "ссылка в живом документе ведёт на существующий путь; у раздела AGENTS.md есть дата пересмотра",
+      "doc": "docs/norma/contract.md",
+      "check": "scripts/norma.mjs",
+      "kind": "script"
     }
   ]
 }
