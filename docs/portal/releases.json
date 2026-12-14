@@ -51,6 +51,14 @@
     },
     {
       "project": "tgbridge",
+      "version": "1.33.1",
+      "tag": "tgbridge-v1.33.1",
+      "date": "2026-12-14",
+      "commit": "645282e",
+      "summary": "Имя темы Telegram показывает папку DSH. Если сессия лежит в виртуальной"
+    },
+    {
+      "project": "tgbridge",
       "version": "1.33.0",
       "tag": "tgbridge-v1.33.0",
       "date": "2026-12-14",

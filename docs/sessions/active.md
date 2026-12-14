@@ -26,6 +26,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Контроль dgs на Windows: пути с \ больше не обходят границу чтения | `fix/control-windows-paths-14` | `.agents/worktrees/fix/control-windows-14` | #788 | в работе | 2026-12-14 |
 | Математика Spiral — отдельный раздел | `docs/spiral-math-1` | `.worktrees/spiral-math-1` | — | в работе | 2026-12-14 |
 | Математика Spiral — правки по второму мнению | `docs/spiral-math-2` | `.worktrees/spiral-math-2` | — | в работе | 2026-12-14 |
+| Маячки — статистика по второму мнению | `feat/beacons-stats-1` | `.worktrees/beacons-stats-1` | — | в работе | 2026-12-14 |
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `docs/bridge-debts` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
 | Мост ноутбук → сервер 2: проверка сенсора через прокси | `docs/laptop-sensor-ok-1` | `.agents/worktrees/docs/laptop-sensor-ok-1` | — | в работе | 2026-12-14 |
 | Паритет dgs: S4 — карточка и отказ работают, аудит только своих перехватов | `docs/dgs-s4-audit-14` | `.agents/worktrees/docs/dgs-s4-audit-14` | — | в работе | 2026-12-14 |
