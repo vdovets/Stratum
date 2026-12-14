@@ -27,6 +27,14 @@
     },
     {
       "project": "portal",
+      "version": "1.30.1",
+      "tag": "portal-v1.30.1",
+      "date": "2026-12-14",
+      "commit": "299e883",
+      "summary": "chore(portal): bump to 1.30.1 for the package sub-block (#721)"
+    },
+    {
+      "project": "portal",
       "version": "1.30.0",
       "tag": "portal-v1.30.0",
       "date": "2026-12-14",
