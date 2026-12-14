@@ -34,7 +34,7 @@
   (или `pid-…`); `data` — только факты репозитория: пути, темы, числа, имена.
 - Потолок строки — 16 КБ, длинные списки `files`/`paths` обрезаются до 500
   элементов и получают `data.truncated: true`.
-- Ротации пока нет: пять событий на сессию — это единицы килобайт. Когда файл
+- Ротации пока нет: события на сессию — это единицы килобайт. Когда файл
   станет большим, это будет отдельное решение, а не тихая потеря старых строк.
 
 ## События
@@ -49,6 +49,8 @@
 | `norma.scan` | `norma` | `scripts/norma.mjs` после каждого прогона | `/spiral.html` (подблок «Норма»), виток | `findings`, `p1`, `norms`, `duration_ms` |
 | `norma.finding` | `norma` | объявлен; эмиттер — N3 (сейчас находки живут в `var/norma/findings.jsonl`) | `/spiral.html`, будущая рецизия | `id`, `kind`, `severity`, `object` |
 | `norma.cut` | `norma` | рецизия (N3), только с «да» владельца | `/spiral.html`, журнал рецизий | `batch`, `ids`, `commit` |
+| `note.sent` | `sessions` | `scripts/session-note.mjs write` | `/spiral.html`, `/coordination.html`, preflight | `id`, `to` (тема/ttl — необязательно) |
+| `note.read` | `sessions` | `scripts/session-note.mjs read --ack` / `ack` | `/spiral.html`, `/coordination.html` | `id`, `by` |
 
 ### `session.start`
 

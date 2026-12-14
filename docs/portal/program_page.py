@@ -207,6 +207,16 @@ def _waiting(plan):
     return '<ul>' + ''.join(f'<li>{html.escape(str(row.get("text") or ""))}</li>' for row in rows) + '</ul>'
 
 
+def _principles(plan):
+    rows = ''.join(
+        f'<tr><td class=d><b>{html.escape(str(row.get("id") or ""))}</b></td>'
+        f'<td>{html.escape(str(row.get("title") or ""))}</td>'
+        f'<td>{html.escape(str(row.get("text") or ""))}</td></tr>'
+        for row in (plan.get('principles') or []))
+    return ('<table><thead><tr><th scope="col">ID</th><th scope="col">принцип</th>'
+            '<th scope="col">что это значит</th></tr></thead><tbody>' + rows + '</tbody></table>')
+
+
 def _contours(plan):
     rows = ''.join(
         f'<tr><td><code>{html.escape(str(row.get("id") or ""))}</code></td>'
@@ -317,6 +327,7 @@ def _body_plan(plan):
         + '<h2>Общая схема</h2>' + _svg_overall(plan)
         + '<h2>Ждёт тебя</h2>' + _waiting(plan)
         + '<h2>Этапы</h2>' + stages
+        + '<h2>Принципы</h2>' + _principles(plan)
         + '<h2>Контуры</h2>' + _contours(plan)
         + '<h2>Решения владельца</h2>' + _decisions(plan)
         + '<h2>Второе мнение</h2>' + _reviews(plan)

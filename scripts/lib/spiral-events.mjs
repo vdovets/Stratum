@@ -37,6 +37,8 @@ export const EVENT_TYPES = {
   'norma.scan': { module: 'norma', required: ['findings', 'p1', 'norms'] },
   'norma.finding': { module: 'norma', required: ['id', 'kind', 'severity', 'object'] },
   'norma.cut': { module: 'norma', required: ['batch', 'ids', 'commit'] },
+  'note.sent': { module: 'sessions', required: ['id', 'to'] },
+  'note.read': { module: 'sessions', required: ['id', 'by'] },
 }
 
 const GUARDS = new Set(['logic', 'navigator', 'methodist'])
@@ -170,6 +172,14 @@ function validateData(type, data) {
     if (!TARGETS.has(data.target)) throw new Error('deploy.ok: target = tgbridge | portal')
     if (typeof data.version !== 'string' || !data.version.trim()) throw new Error('deploy.ok: пустая version')
     if (typeof data.commit !== 'string' || !data.commit.trim()) throw new Error('deploy.ok: пустой commit')
+  }
+  if (type === 'note.sent') {
+    if (typeof data.id !== 'string' || !data.id.trim()) throw new Error('note.sent: пустой id')
+    if (typeof data.to !== 'string' || !data.to.trim()) throw new Error('note.sent: пустой to')
+  }
+  if (type === 'note.read') {
+    if (typeof data.id !== 'string' || !data.id.trim()) throw new Error('note.read: пустой id')
+    if (typeof data.by !== 'string' || !data.by.trim()) throw new Error('note.read: пустой by')
   }
 }
 

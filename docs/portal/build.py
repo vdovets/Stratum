@@ -71,7 +71,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.30.2'
+VERSION = '1.31.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -1340,6 +1340,7 @@ def _claims_snapshot():
 
 
 CLAIMS_DIR = os.path.join(REPO, '.cache', 'session-claims')
+NOTES_DIR = os.path.join(REPO, '.cache', 'session-notes')
 
 
 def live_claims(now=None):
@@ -1367,6 +1368,45 @@ def live_claims(now=None):
     return sorted(rows, key=lambda r: r[2])
 
 
+def live_notes(now=None, limit=20):
+    """Живые заметки между сессиями: текст уже проверен при записи; здесь только экран."""
+    now = now or time.time()
+    rows = []
+    try:
+        names = [n for n in os.listdir(NOTES_DIR) if n.endswith('.json')]
+    except OSError:
+        return rows
+    for name in names:
+        try:
+            row = json.load(open(os.path.join(NOTES_DIR, name), encoding='utf-8'))
+            if not row.get('id') or not row.get('to') or not row.get('text'):
+                continue
+            if row.get('expires') and float(time.mktime(time.strptime(row['expires'][:19], '%Y-%m-%dT%H:%M:%S'))) <= now:
+                continue
+            rows.append(row)
+        except Exception:
+            continue
+    rows.sort(key=lambda row: str(row.get('ts') or ''), reverse=True)
+    return rows[:limit]
+
+
+def notes_block():
+    rows = live_notes()
+    if not rows:
+        return ('<p class=hint>Заметок нет: карта заявок есть, диалог ещё не начался. '
+                'Механизм — <code>scripts/session-note.mjs</code>.</p>')
+    body = ''.join(
+        f'<tr><td class=d>{html.escape(str(row.get("ts") or "")[:16].replace("T", " "))}</td>'
+        f'<td class=d>{html.escape(str(row.get("from") or "—"))}</td>'
+        f'<td class=d>{html.escape("всем" if row.get("to") == "all" else str(row.get("to") or "—"))}</td>'
+        f'<td class=d>{html.escape(str(row.get("topic") or "—"))}</td>'
+        f'<td>{html.escape(str(row.get("text") or "")[:120])}</td>'
+        f'<td class=d>{"✓" if row.get("read") else "•"}</td></tr>'
+        for row in rows)
+    return ('<table><tr><th>когда</th><th>от</th><th>кому</th><th>тема</th>'
+            '<th>заметка</th><th></th></tr>' + body + '</table>')
+
+
 def claims_block():
     rows = live_claims()
     if not rows:
@@ -1388,6 +1428,7 @@ def page_coordination():
     with open(os.path.join(ROOT, 'coordination.svg'), encoding='utf-8') as handle:
         figure = handle.read()
     body = body.replace('{{coordination-svg}}', figure)
+    body = body.replace('{{session-notes}}', notes_block())
     return shell('Сессии без помех', 'карта заявок · гейты · память', body, 'coordination.html')
 
 

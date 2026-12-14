@@ -185,6 +185,11 @@ if [ "$NO_PORTAL" = 0 ]; then
            sudo chown -R agent:agent '$HBUILD/.cache/session-claims' && \
            echo '   карта сессий: заявки из .cache'; \
          fi && \
+         if sudo test -d /srv/stratum/volume/.cache/session-notes; then \
+           sudo cp -a /srv/stratum/volume/.cache/session-notes '$HBUILD/.cache/session-notes' && \
+           sudo chown -R agent:agent '$HBUILD/.cache/session-notes' && \
+           echo '   диалог сессий: заметки из .cache'; \
+         fi && \
          if ! sudo test -f /srv/stratum/volume/var/spiral/events.jsonl && sudo test -f /srv/stratum/volume/.cache/spiral/events.jsonl; then \
            sudo mkdir -p /srv/stratum/volume/var/spiral && \
            sudo cp -a /srv/stratum/volume/.cache/spiral/events.jsonl /srv/stratum/volume/var/spiral/events.jsonl && \

@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { repoRoot } from './lib/spiral-events.mjs'
+import { emit, repoRoot } from './lib/spiral-events.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const TTL_HOURS = 168
@@ -108,6 +108,16 @@ function write(opts) {
   }
   mkdirSync(notesDir(opts.root), { recursive: true })
   writeFileSync(join(notesDir(opts.root), id + '.json'), JSON.stringify(row) + '\n')
+  try {
+    emit({
+      type: 'note.sent',
+      session: row.from,
+      root: opts.root,
+      data: { id: row.id, to: row.to, topic: row.topic, ttl_hours: opts.ttlHours },
+    })
+  } catch {
+    // заметка важнее события: ошибка журнала не отменяет доставку
+  }
   console.log(`заметка ${id} → ${row.to}${row.topic ? ' · ' + row.topic : ''}`)
   return 0
 }
@@ -130,6 +140,16 @@ function read(opts) {
     for (const row of rows) {
       row.read = true
       writeFileSync(join(notesDir(opts.root), row.id + '.json'), JSON.stringify(row) + '\n')
+      try {
+        emit({
+          type: 'note.read',
+          session: process.env.DSH_SESSION_ID || opts.from,
+          root: opts.root,
+          data: { id: row.id, by: process.env.DSH_SESSION_ID || opts.from },
+        })
+      } catch {
+        // прочтение не зависит от записи события
+      }
     }
   }
   if (opts.json) {
@@ -170,6 +190,16 @@ function ack(opts) {
   const row = JSON.parse(readFileSync(path, 'utf8'))
   row.read = true
   writeFileSync(path, JSON.stringify(row) + '\n')
+  try {
+    emit({
+      type: 'note.read',
+      session: process.env.DSH_SESSION_ID || opts.from,
+      root: opts.root,
+      data: { id: row.id, by: process.env.DSH_SESSION_ID || opts.from },
+    })
+  } catch {
+    // прочтение не зависит от записи события
+  }
   console.log('заметка прочитана: ' + opts.id)
   return 0
 }
