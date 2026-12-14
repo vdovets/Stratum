@@ -1,0 +1,4 @@
+# Disposable E0.5 probe: install, disable, enable and remove it; never ship it.
+- insert:
+    - id: stratum-dsh-spike
+      name: '@stratum/dsh-spike'

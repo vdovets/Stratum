@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T09:49:06.016Z",
+  "updated": "2026-12-14T10:18:36.488Z",
   "owner": "владелец",
-  "current": "E0.5",
-  "next": "E1",
+  "current": "E1",
+  "next": "E1.1",
   "pulse": {
-    "now": "E0 закрыт · K7 выложен в 1.31.0; E0.5 — следующий",
-    "next": "E0.5 · DSH-спайк: проверить контракт плагинов до E1",
+    "now": "E0.5 закрыт: плагины/выгрузка подтверждены; E1 — следующий",
+    "next": "E1.1 · пилот dsh-tags: install/enable/disable/remove на сервере",
     "last_full_run": "2026-12-14",
-    "note": "K7 1.31.0 выложена 14.12; E0 закрыт; впереди DSH-спайк и E1"
+    "note": "Сервер DSH 0.2.2-rc.5 проверен; desktop 0.3.0-rc.1 не проверен; headless без credential"
   },
   "stages": [
     {
@@ -156,7 +156,7 @@
     {
       "id": "E0.5",
       "title": "DSH-спайк",
-      "status": "todo",
+      "status": "done",
       "gate": "Таблица подтверждено/опровергнуто/неизвестно + контракт адаптера; без этого E1 не начинаем.",
       "summary": "Два дня в изолированном DSH_HOME: бандл, событие, approvals, секреты, hot reload, выгрузка, headless.",
       "why": "Иначе E1/E2 проектируются вслепую и закрепляют неверный контракт.",
@@ -236,6 +236,11 @@
           "owner": "agent",
           "updated": "2026-12-14"
         }
+      ],
+      "updated": "2026-12-14T10:18:22.712Z",
+      "evidence": [
+        "docs/experiments/dsh-spike.md",
+        "docs/dsh-adapter-contract.md"
       ]
     },
     {
@@ -732,11 +737,11 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "E0.5: DSH-спайк — контракт плагинов, события, approvals, секреты, hot reload, выгрузка."
+      "text": "E1.1: выбрать пилот dsh-tags и описать контракт установки/отката."
     },
     {
       "who": "owner",
-      "text": "Подтвердить переход к E0.5 после DSH-спайка."
+      "text": "Подтвердить server-first пилот; desktop/headless — отдельные ворота."
     },
     {
       "who": "neighbor",

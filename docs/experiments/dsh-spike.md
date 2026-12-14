@@ -1,0 +1,81 @@
+# E0.5 — DSH-спайк
+
+Дата: 2026-12-14. Контур: серверный DSH, профиль `web`; десктоп отдельно.
+Цель — не «поверить в DSH», а получить таблицу фактов до E1. Непроверенное
+здесь так и называется.
+
+## Версии и контур
+
+| Что | Факт | Статус |
+|---|---|---|
+| Серверный DSH CLI | `dsh --version` → `0.2.2-rc.5` | ✅ проверено |
+| Профиль | `DSH_PROFILE=web`; контейнер `dsh` | ✅ проверено |
+| Десктоп | заявлен `0.3.0-rc.1`; из этого контейнера не запускается | ❌ не проверено |
+| Пилотный пакет | `infra/dsh-spike` 0.0.1, host-only | ✅ установлен и снят |
+
+## Таблица осей
+
+| Ось | Что проверено | Вердикт | Где доказательство |
+|---|---|---|---|
+| Плагины: install | `install_bundle` из локального каталога → `application: applied`, запись `include:stratum-dsh-spike`, `enabled: true`, `fiberPhase: active` | ✅ | `plugin_manager` install + list |
+| Плагины: disable / enable | `set_plugin enabled:false` → `enabled: false`, `fiberPhase: null`; обратно → `active` | ✅ | `plugin_manager` set + list |
+| Плагины: remove / выгрузка | `remove_bundle` → `application: applied`; запись исчезла, `total` 242 → 241 | ✅ | `plugin_manager` remove + list |
+| События | Три домена: durable `session/event`, live `agent/*`, capability-события (`fs/*`, `tools/*`, `telemetry/*`); водопады требуют `next()` | 🟡 по докам/исходникам; живой событийный тест не делали | DSH `docs/architecture.md` §Events |
+| Approvals | `approval/asked` и `approval/decided` — аудит-события; ответ «allow once / deny»; headless — строгая позиция | 🟡 по докам/исходникам; живой запрос в спайке не поднимали | DSH `docs/subsystems/approval.md` |
+| Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает | ✅ в части «не течёт»; полный credential-flow — 🟡 | `dsh headless` в temp-home; DSH `docs/subsystems/credentials.md` |
+| Hot reload | В base включён `dsh-hmr`; headless его отключает; живой reload файла не наблюдали | 🟡 | DSH `docs/architecture.md`; `plugin_manager list` |
+| Headless | `dsh --help` показывает `dsh headless "run the tests"`; temp-home стартует, но без ключа `MISSING_CREDENTIAL`; штатный профиль дал `EACCES` на `/root/.dsh/profiles/headless/cordis.yml` | 🟡 CLI есть; end-to-end прогон не подтверждён | команды в этом файле |
+| Десктоп | нет доступа из контейнера | ❌ не проверено | — |
+
+## Что именно запускалось
+
+```sh
+dsh --version
+# 0.2.2-rc.5
+
+node --test infra/dsh-spike/test/*.test.mjs
+# 2/2
+
+# install → disable → enable → remove через plugin_manager
+# install: application applied, include:stratum-dsh-spike active
+# disable: enabled false, fiberPhase null
+# enable:  enabled true,  fiberPhase active
+# remove:  application applied, записи больше нет
+```
+
+Проверка headless:
+
+```sh
+dsh headless "Reply with exactly: ok"
+# EACCES: /root/.dsh/profiles/headless/cordis.yml
+
+DSH_HOME=/tmp/dsh-spike-home dsh headless "Reply with exactly: ok"
+# MISSING_CREDENTIAL: llm-deepseek: no API key for provider route "deepseek-official"
+```
+
+Первый запуск — операционный дефект профиля `headless` (запись в `/root/.dsh`
+недоступна). Второй доказывает, что headless-профиль собирается, но без
+credential сервиса модель не вызывает. Секретов в выводе нет; значение не
+печаталось.
+
+## Что это значит для E1
+
+**E1 можно начинать только server-first и только через контракт адаптера.**
+Плагинный цикл install → enable → disable → remove на сервере подтверждён;
+значит, `dsh-tags`/`dsh-push` можно ставить в пилот. Но:
+
+- desktop-ветка не проверена — E1 не должен обещать десктоп;
+- события, approvals и hot reload пока **не** подтверждены живым сценарием;
+- headless не готов к автоматическому прогону без credential-политики;
+- профиль `headless` требует отдельного разбора `EACCES`, иначе CI/автозапуск
+  останется «по докам».
+
+Ворота E1: адаптер v1 существует, E1 не импортирует DSH напрямую, пилот
+ставится/снимается на сервере, откат возвращает профиль в исходное состояние.
+Десктоп и headless — отдельные ворота, не «заодно».
+
+## Откат спайка
+
+Пробный бандл `@stratum/dsh-spike` снят из профиля; `plugin_manager` запись
+исчезла. В `infra/dsh-spike` он остаётся как воспроизводимый тест, не продукт.
+Удалить: `plugin_manager remove_bundle @stratum/dsh-spike` (если появится снова).

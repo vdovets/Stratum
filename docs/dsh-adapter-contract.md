@@ -1,0 +1,95 @@
+# DSH-адаптер: контракт v1
+
+Зачем: Spiral-модули не должны импортировать DSH напрямую. Один адаптер
+скрывает версию, плагины, события, approvals, секреты, hot reload и headless;
+при смене DSH меняется адаптер, а не E1/E2.
+
+Версия контракта: **1**. Владелец: Spiral. Реализация — E2, но E1 уже обязан
+говорить только через этот интерфейс.
+
+## Интерфейс
+
+```ts
+type DshVersion = { cli: string; profile: string; channel: 'web' | 'headless' | 'desktop' }
+
+interface SpiralDshAdapter {
+  version(): Promise<DshVersion>
+  plugins: {
+    install(spec: { path: string; version?: string }): Promise<InstallResult>
+    enable(entryId: string): Promise<StateResult>
+    disable(entryId: string): Promise<StateResult>
+    remove(entryId: string): Promise<RemoveResult>
+    list(): Promise<PluginEntry[]>
+  }
+  events: {
+    subscribe(name: string, handler: (event: unknown) => void): () => void
+  }
+  approvals: {
+    ask(request: ApprovalRequest): Promise<'allow-once' | 'deny'>
+  }
+  credentials: {
+    resolve(ref: string): Promise<string | null>   // value only inside adapter
+    describe(ref: string): Promise<{ configured: boolean; source?: string; masked?: string }>
+  }
+  hotReload: { enabled: boolean }
+  headless: {
+    run(task: string, options?: { timeoutMs?: number }): Promise<HeadlessResult>
+  }
+}
+```
+
+## Инварианты
+
+1. **DSH не форкаем.** Адаптер — единственная точка импорта DSH; модули видят
+   только этот контракт.
+2. **Версия видна.** `version()` возвращает CLI/профиль/канал; неподдерживаемая
+   версия — `unsupported`, а не тихая деградация.
+3. **Плагин — транзакция.** `install` → `enable`/`disable` → `remove`; после
+   ошибки состояние перечитывается, откат — снятие пакета и повторный список.
+4. **Approvals fail-closed.** Нет ответа/ошибка — `deny`; `ask` не логирует
+   секреты и не подменяет ответ.
+5. **Секреты не выходят.** `resolve` отдаёт значение только вызывающему
+   адаптеру; наружу — `configured`/`source`/`masked`; в логи и события — ничего.
+6. **События — факты.** `subscribe` возвращает disposer; ошибка одного
+   слушателя не ломает остальные; водопады DSH адаптер не выдаёт за broadcast.
+7. **Hot reload — флаг, не обещание.** `enabled` отражает профиль; модуль не
+   рассчитывает на reload, если флаг false.
+8. **Headless — отдельный канал.** `run` возвращает `ok/exitCode/output`,
+   ошибки credential/профиля — явные; не смешивается с web-сессией.
+9. **Десктоп — отдельный канал.** Пока не проверен, `desktop` возвращает
+   `unverified`, а E1 не обещает десктоп.
+
+## Что уже подтверждено (E0.5)
+
+- сервер `0.2.2-rc.5`, профиль `web`;
+- `install → enable → disable → remove` бандла на сервере: `application: applied`,
+  `fiberPhase` переходит `active → null → active`, запись после remove исчезает;
+- headless CLI существует, но end-to-end не подтверждён (`MISSING_CREDENTIAL`,
+  `EACCES` профиля);
+- desktop `0.3.0-rc.1` — `unverified`;
+- события/approvals/hot reload — по документации и исходникам, без живого
+  сценария (см. [спайк](experiments/dsh-spike.md)).
+
+## Деградация
+
+| Ситуация | Поведение |
+|---|---|
+| `version()` не 0.2.x | `unsupported`; модуль не стартует, панель показывает причину |
+| плагин не ставится | `InstallResult.error`; профиль остаётся как был |
+| approvals недоступны | `deny` с причиной; действие не выполняется |
+| headless без credential | `HeadlessResult.error='credential'`; не ретраить молча |
+| desktop не проверен | `desktop: 'unverified'`; фича помечена server-only |
+| HMR выключен | модуль работает без перезагрузки; изменение — рестартом по «да» |
+
+## Ворота E1
+
+E1 разрешён **server-first**, если:
+
+1. адаптер v1 реализован или есть тонкая заглушка, не импортирующая DSH в модуль;
+2. пилот (`dsh-tags`/`dsh-push`) ставится/снимается на сервере, профиль
+   возвращается в исходное состояние;
+3. E1 не требует desktop/headless;
+4. откат описан и проверен: `remove_bundle` + `list_plugins`.
+
+Если E1 требует desktop или headless — сначала отдельная проба этих каналов,
+не «заодно» с модулем.
