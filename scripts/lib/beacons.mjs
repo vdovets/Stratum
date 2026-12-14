@@ -14,7 +14,7 @@ export const SCHEMA_VERSION = 1
 export const MAX_LINE_BYTES = 2048
 export const COST_HALF_LIFE_DAYS = 90
 export const DRAFT_THRESHOLDS = {
-  minOpportunities: 20, minSessions: 3, minDays: 2, minWilson: 0.7,
+  minOpportunities: 20, minSessions: 3, minDays: 2,
   factMinRepeats: 2, costHalfLifeDays: COST_HALF_LIFE_DAYS,
   betaPriorAlpha: 0.5, betaPriorBeta: 0.5,
 }
@@ -309,9 +309,11 @@ export function cohensKappa(a, b) {
   const countsB = new Map()
   let diagonal = 0
   for (let i = 0; i < n; i += 1) {
-    if (String(a[i]) === String(b[i])) diagonal += 1
-    countsA.set(a[i], (countsA.get(a[i]) || 0) + 1)
-    countsB.set(b[i], (countsB.get(b[i]) || 0) + 1)
+    const ka = String(a[i])
+    const kb = String(b[i])
+    if (ka === kb) diagonal += 1
+    countsA.set(ka, (countsA.get(ka) || 0) + 1)
+    countsB.set(kb, (countsB.get(kb) || 0) + 1)
   }
   let pe = 0
   for (const [category, count] of countsA) pe += (count * (countsB.get(category) || 0)) / (n * n)
@@ -337,8 +339,13 @@ function withThreshold(stat, threshold) {
  * с предыдущей строкой того же ключа/сущности. Никаких авто-действий.
  */
 export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHOLDS, costs = {} } = {}) {
-  const cFP = Math.max(0, Number(costs.falsePositive ?? 1))
-  const cFN = Math.max(0, Number(costs.falseNegative ?? 1))
+  const costValue = (value, name) => {
+    const n = value === undefined ? 1 : Number(value)
+    if (!Number.isFinite(n) || n < 0) throw new Error(`buildReport: ${name} — конечное число >= 0`)
+    return n
+  }
+  const cFP = costValue(costs.falsePositive, 'falsePositive')
+  const cFN = costValue(costs.falseNegative, 'falseNegative')
   const costThreshold = cFP + cFN > 0 ? cFP / (cFP + cFN) : 0.5
   const ordered = [...rows].sort((a, b) => (Date.parse(a.ts) || 0) - (Date.parse(b.ts) || 0))
   const lastVersion = new Map()
@@ -408,18 +415,17 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
         note: 'не причинный вывод: до/после',
       }
       : null
+    const betaSame = withThreshold(betaPosterior(g.returns.same, g.opportunities, {
+      alpha: thresholds.betaPriorAlpha, beta: thresholds.betaPriorBeta,
+    }), costThreshold)
+    const betaNext = withThreshold(betaPosterior(g.returns.next, g.opportunities, {
+      alpha: thresholds.betaPriorAlpha, beta: thresholds.betaPriorBeta,
+    }), costThreshold)
     return {
       key: g.key, opportunities: g.opportunities,
       returns: g.returns, shares: { same: shareSame, next: shareNext },
       wilson: { same: wilsonSame, next: wilsonNext },
-      beta: {
-        same: withThreshold(betaPosterior(g.returns.same, g.opportunities, {
-          alpha: thresholds.betaPriorAlpha, beta: thresholds.betaPriorBeta,
-        }), costThreshold),
-        next: withThreshold(betaPosterior(g.returns.next, g.opportunities, {
-          alpha: thresholds.betaPriorAlpha, beta: thresholds.betaPriorBeta,
-        }), costThreshold),
-      },
+      beta: { same: betaSame, next: betaNext },
       costThreshold, costs: { falsePositive: cFP, falseNegative: cFN },
       nEff: g.weightSq ? (g.weightSum * g.weightSum) / g.weightSq : 0,
       sessions: g.sessions.size, days: g.days.size,
@@ -428,8 +434,8 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
       dismissalShare: dismissalDenom ? g.dismissed / dismissalDenom : 0,
       costRaw: g.costRaw, costWeighted: g.costWeighted,
       candidate: {
-        same: base && factEnough && wilsonSame >= thresholds.minWilson,
-        next: base && factEnough && wilsonNext >= thresholds.minWilson,
+        same: base && factEnough && betaSame.mean >= costThreshold,
+        next: base && factEnough && betaNext.mean >= costThreshold,
       },
       draft: true,
     }

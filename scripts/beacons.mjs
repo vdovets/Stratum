@@ -93,15 +93,22 @@ function listMode() {
 function percent(value) {
   return (value * 100).toFixed(1) + '%'
 }
+function costOption(value, flag) {
+  if (value === undefined) return 1
+  const text = String(value).trim()
+  if (!text) fail(`${flag}: нужно конечное число >= 0`)
+  const n = Number(text)
+  if (!Number.isFinite(n) || n < 0) fail(`${flag}: нужно конечное число >= 0`)
+  return n
+}
 
 function reportMode() {
   const opts = parse(argv.slice(1), ['since', 'json', 'root', 'cost-fp', 'cost-fn'])
   const rows = listBeacons({ root: opts.root || repoRoot(), filters: { since: opts.since } })
   const costs = {
-    falsePositive: opts['cost-fp'] === undefined ? 1 : Number(opts['cost-fp']),
-    falseNegative: opts['cost-fn'] === undefined ? 1 : Number(opts['cost-fn']),
+    falsePositive: costOption(opts['cost-fp'], '--cost-fp'),
+    falseNegative: costOption(opts['cost-fn'], '--cost-fn'),
   }
-  if (!(costs.falsePositive >= 0) || !(costs.falseNegative >= 0)) fail('report: цены ошибки должны быть >= 0')
   const result = buildReport(rows, { costs })
   if (opts.json) {
     console.log(JSON.stringify(result, null, 2))
