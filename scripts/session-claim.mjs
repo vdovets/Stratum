@@ -35,6 +35,33 @@ export function claimsDir(root = DEFAULT_ROOT) {
 }
 
 /**
+ * Сколько непрочитанных заметок адресовано сессии заявки (включая `all`).
+ * Текст не читаем — только счётчик: карта остаётся картой.
+ */
+export function notesForClaim(claim, { root = DEFAULT_ROOT, now = Date.now() } = {}) {
+  const session = claim.session || claim.id
+  let names = []
+  try {
+    names = readdirSync(join(root, '.cache', 'session-notes')).filter((name) => name.endsWith('.json'))
+  } catch {
+    return 0
+  }
+  let count = 0
+  for (const name of names) {
+    try {
+      const row = JSON.parse(readFileSync(join(root, '.cache', 'session-notes', name), 'utf8'))
+      if (!row || row.read) continue
+      if (row.to !== 'all' && row.to !== session) continue
+      if (row.expires && Date.parse(row.expires) <= now) continue
+      count += 1
+    } catch {
+      // битая заметка не считается
+    }
+  }
+  return count
+}
+
+/**
  * Живые заявки: читает JSON-файлы и отбрасывает истёкшие и битые.
  * @returns {Array<{id:string, session:string, topic:string, paths:string[], branch:string,
  *   ts:number, ttl:number, pid:number}>}
@@ -132,7 +159,8 @@ export function main(argv = process.argv.slice(2)) {
     }
     for (const claim of claims) {
       const age = Math.round((opts.now - claim.ts) / 60000)
-      console.log(`${claim.id} · ${claim.topic || 'без темы'} · ${claim.paths.join(', ')} · ${age} мин`)
+      const notes = notesForClaim(claim, { root: opts.root, now: opts.now })
+      console.log(`${claim.id} · ${claim.topic || 'без темы'} · ${claim.paths.join(', ')} · ${age} мин · заметок: ${notes}`)
     }
     return 0
   }

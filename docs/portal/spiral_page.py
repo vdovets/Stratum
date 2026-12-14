@@ -29,6 +29,7 @@ LEGACY_EVENTS = os.path.join(REPO, '.cache', 'spiral', 'events.jsonl')
 MODULES = [
     ('session', 'сессии', 'старт сессии и заявка путей', True),
     ('claims', 'заявки', 'пересечение с чужой заявкой', True),
+    ('sessions', 'диалог сессий', 'заметки note.sent/read', True),
     ('diff', 'диффы', 'пути ветки перед PR', True),
     ('guards', 'стражи', 'находки Логика, Навигатора, Методиста', True),
     ('deploy', 'выкладки', 'успешная выкладка бота и портала', True),

@@ -112,8 +112,8 @@ node scripts/session-note.mjs read --to "$DSH_SESSION_ID" --ack
 ## Как проверить
 
 ```sh
-node --test scripts/session-claim.test.mjs      # 4 теста: пересечение, TTL, чужая, битый
-node --test scripts/session-note.test.mjs       # 5 тестов: адресность, ack, секрет, TTL
+node --test scripts/session-claim.test.mjs      # 5 тестов: пересечение, TTL, чужая, битый, заметки
+node --test scripts/session-note.test.mjs       # 6 тестов: адресность, ack, секрет, TTL, события
 node scripts/session-claim.mjs --claim "docs/" --topic тест && \
   node scripts/session-claim.mjs --check docs/portal/ ; echo "код 1 = занято"
 node scripts/session-claim.mjs --release

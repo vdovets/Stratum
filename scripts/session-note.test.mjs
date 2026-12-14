@@ -4,6 +4,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,6 +21,9 @@ test('заметка адресована и читается только по�
   const out = run(['write', '--to', 's1', '--topic', '1.28.0', '--text', 'проверь события', '--root', root])
   assert.match(out, /s1/)
   assert.match(run(['read', '--to', 's1', '--root', root]), /проверь события/)
+  const events = readFileSync(join(root, 'var', 'spiral', 'events.jsonl'), 'utf8')
+  assert.match(events, /note\.sent/)
+  assert.equal(events.includes('проверь события'), false)
   assert.equal(run(['read', '--to', 's2', '--quiet', '--root', root]), '')
 })
 
@@ -35,6 +39,7 @@ test('ack скрывает заметку', () => {
   run(['write', '--to', 's1', '--topic', 't', '--text', 'прочитать', '--root', root])
   const first = run(['read', '--to', 's1', '--ack', '--root', root])
   assert.match(first, /прочитать/)
+  assert.match(readFileSync(join(root, 'var', 'spiral', 'events.jsonl'), 'utf8'), /note\.read/)
   assert.equal(run(['read', '--to', 's1', '--quiet', '--root', root]), '')
 })
 
