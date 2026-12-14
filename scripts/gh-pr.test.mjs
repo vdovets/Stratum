@@ -478,8 +478,10 @@ test('gh-pr: предполётный гейт краснеет на упавш�
   assert.equal(preflightVerdict(null).ok, false)
 
   const src = readFileSync(new URL('./gh-pr.mjs', import.meta.url), 'utf8')
-  assert.match(src, /function guardPreflight\(\)/, 'решение вынесено в функцию')
-  assert.match(src, /if \(!guardPreflight\(\)\) process\.exit\(1\)/, 'и вызывается в create-флоу')
+  assert.match(src, /function guardPreflight\(dirty\)/, 'решение вынесено в функцию и получает снимок дерева')
+  assert.match(src, /if \(!guardPreflight\(treeDirty\)\) process\.exit\(1\)/, 'и вызывается в create-флоу с снимком дерева')
+  assert.match(src, /--untracked-files=no/, 'снимок берётся до пересборки индекса и не гонится за мусором')
+  assert.match(src, /preflight-bypass:/, 'обход — маркером строки, а не подстрокой')
   assert.match(src, /--allow-no-preflight/, 'обход только явным флагом с причиной')
   assert.match(src, /runPreflight\(\)/, 'прогон — настоящий pr-ready, а не копия шагов')
 })

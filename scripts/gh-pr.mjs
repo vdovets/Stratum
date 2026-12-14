@@ -281,20 +281,31 @@ function readHeadCards() {
 /**
  * Предполётные шаги (`pr-ready`) внутри `gh-pr`: карточка на 42 строки, ручной
  * `active.md` и красный снимок релизов должны ловиться до PR, а не стражами потом.
- * Итог — решение, отдельно от побочных эффектов (тест — `lib/preflight-gate.test.mjs`).
+ * Итог — решение, отдельно от побочных эффектов (тест — `scripts/gh-pr.test.mjs`).
  */
-function guardPreflight() {
+function guardPreflight(dirty) {
+  // Гейт судит HEAD, а не рабочее дерево (стражи читают HEAD): незакоммиченная правка
+  // могла сделать прогон зелёным при красном коммите — находка Логика 14.12.
+  // Снимок снимается до пересборки индекса, иначе active.md сам делает дерево грязным.
+  if (dirty) {
+    console.error('ошибка: рабочее дерево не пустое — прогон проверял бы не то, что уедет в PR')
+    for (const line of dirty.split('\n').slice(0, 5)) console.error('   ' + line)
+    console.error('закоммитьте или уберите правки, затем повторите (S-2026-12-0092)')
+    return false
+  }
   const verdict = preflightVerdict(runPreflight())
   if (verdict.ok) return true
   const bypass = flagValue('--allow-no-preflight')
   const body = opt('--body', '')
-  if (bypass && body.toLowerCase().includes(bypass.toLowerCase())) {
+  // Маркер строкой: обход по подстроке проходил на дефолтном теле, где есть «CI».
+  const traced = bypass.length >= 8 && new RegExp('^preflight-bypass:\\s*' + bypass.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'mi').test(body)
+  if (traced) {
     console.log('внимание: предполётные шаги обойдены (' + verdict.failed.join(', ') + ') — ' + bypass)
     return true
   }
   console.error('ошибка: предполётные шаги красные: ' + verdict.failed.join(', '))
   console.error('почему до PR, а не в CI: девять кругов 13.12 ждали те же гейты (S-2026-12-0086, 0092)')
-  console.error('обход — --allow-no-preflight="причина" и та же причина в --body')
+  console.error('обход — --allow-no-preflight="причина" и строка preflight-bypass: та же причина в теле PR')
   return false
 }
 
@@ -592,10 +603,13 @@ async function updateFlow() {
 
 async function createFlow() {
   if (!ownerRepo) fail('не разобрал origin: ' + remote)
+  // Снимок грязного дерева — ДО пересборки индекса: иначе active.md, который gh-pr
+  // сам переписывает, делает дерево «грязным» и гейт краснел бы всегда.
+  const treeDirty = git('status', '--porcelain', '--untracked-files=no').trim()
   if (!(await guardClosedPr())) process.exit(1)
   if (!(await guardSessionGuards())) process.exit(1)
   // Индекс сессий уже пересобран выше — теперь пять шагов `pr-ready` (S-2026-12-0092).
-  if (!guardPreflight()) process.exit(1)
+  if (!guardPreflight(treeDirty)) process.exit(1)
   // Заявки соседей — сигнал, а не запрет: сессия видит, что трогает чужое,
   // и решает договориться или сузить дифф (docs/session-coordination.md).
   warnClaims()

@@ -83,13 +83,17 @@ export function runPortalCheck({ base = 'origin/main', run = execFileSync, root 
  * @param {{steps?: number, blocks?: number}|null} report
  * @returns {{ok: boolean, failed?: string, warnings: string[]}}
  */
-export function checkBlocks(report, { minBlocks = 1, ratioSteps = 80 } = {}) {
-  if (!report) return { ok: true, warnings: ['журнал сессии не найден — проверка «Простыми словами» пропущена'] }
+export function checkBlocks(report, { minBlocks = 1, ratioSteps = 40 } = {}) {
+  // Fail-closed: «журнала нет» — это отказ, а не «прошли»: слепой гейт уже стоил
+  // дороже (S-2026-12-0092, урок 10.12). Обход — только --allow-no-blocks с причиной.
+  if (!report) return { ok: false, failed: 'журнал сессии не найден — проверка «Простыми словами» невозможна', warnings: [] }
   const steps = Number(report.steps) || 0
   const blocks = Number(report.blocks) || 0
   const warnings = []
-  if (steps >= ratioSteps && blocks < 2) {
-    warnings.push(`шагов ${steps}, строк «Простыми словами» ${blocks} — правило «одна на блок» под вопросом`)
+  // Один порог с recall.mjs --blocks: норма — хотя бы строка на 40 шагов.
+  const expected = Math.max(1, Math.floor(steps / ratioSteps))
+  if (blocks < expected) {
+    warnings.push(`шагов ${steps}, строк «Простыми словами» ${blocks} — ожидалось не меньше ${expected} (одна на блок)`)
   }
   if (blocks < minBlocks) {
     return { ok: false, failed: `в сессии нет ни одной строки «Простыми словами» (шагов ${steps})`, warnings }
@@ -100,8 +104,12 @@ export function checkBlocks(report, { minBlocks = 1, ratioSteps = 80 } = {}) {
 /** Причина обхода гейта «Простыми словами»: только с явным объяснением в выводе. */
 function blocksGate() {
   const bypass = (process.argv.find((a) => a.startsWith('--allow-no-blocks=')) || '').split('=').slice(1).join('=').trim()
+  // Только журнал этой сессии: пустой id раньше означал «самый свежий журнал»,
+  // то есть страж мог судить соседнюю сессию (находка Навигатора 14.12).
+  const session = (process.env.DSH_SESSION_ID || '').trim()
   let report = null
-  try { report = blocksReport({ session: process.env.DSH_SESSION_ID || '' }) } catch { report = null }
+  if (session) { try { report = blocksReport({ session }) } catch { report = null } }
+  else console.log('внимание: DSH_SESSION_ID пуст — журнал этой сессии не определить')
   const gate = checkBlocks(report)
   for (const warning of gate.warnings) console.log('внимание: ' + warning)
   if (gate.ok) return true

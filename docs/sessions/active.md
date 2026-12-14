@@ -29,7 +29,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 |---|---|---|---|---|---|
 | Реестр тем: ссылки, МСК и флаги | `feat/registry-showcase-2` | `.worktrees/registry-showcase-2` | — | в работе | 2026-12-14 |
 | Реестр тем: страница на портале | `feat/registry-portal-1` | `.worktrees/registry-portal-1` | — | в работе | 2026-12-14 |
-| Триплекс 12 — память после выноса и долги очереди | `docs/memory-move-state-1 → fix/session-gates-1` | `.worktrees/memory-move-state-1, .worktrees/session-gates-1` | #676, #678, #680 — влиты | в работе | 2026-12-14 |
+| Триплекс 12 — память после выноса и долги очереди | `docs/memory-move-state-1 → fix/session-gates-1` | `— (деревья убраны после мержей)` | #676, #678, #680, #681 — влиты | в работе | 2026-12-14 |
 | журнал — ночной выпуск 2026-12-14 | `journal/2026-12-14-00` | `.worktrees/journal-2026-12-14-00` | — | в работе | 2026-12-14 |
 | GitHub-цикл 13.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-13` | `.worktrees/github-loop-2026-12-13` | — | в работе | 2026-12-13 |
 | Бэкап, память по смыслу, свежесть и Kuma | `fix/backup-memory-1` | `.worktrees/backup-memory-1` | — | в работе | 2026-12-13 |

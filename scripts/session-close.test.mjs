@@ -69,6 +69,10 @@ test('session-close: гейт «Простыми словами» — отказ
   assert.deepEqual(short.warnings, [])
 
   const unknown = checkBlocks(null)
-  assert.equal(unknown.ok, true, 'нет журнала — не притворяемся, что проверили')
-  assert.match(unknown.warnings[0], /журнал сессии не найден/)
+  assert.equal(unknown.ok, false, 'нет журнала — отказ: слепой гейт дороже (fail-closed)')
+  assert.match(unknown.failed, /журнал сессии не найден/)
+
+  const many = checkBlocks({ steps: 272, blocks: 6 })
+  assert.equal(many.ok, true, 'шесть строк при 272 шагах — норма одна на 40 шагов')
+  assert.deepEqual(many.warnings, [], 'предупреждения нет, если норма выполнена')
 })
