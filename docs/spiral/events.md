@@ -136,7 +136,7 @@ node scripts/spiral-event.mjs emit guard.finding \
   --field guard=logic --field findings=2 --field p1=0
 
 # короткая форма для стражей
-node scripts/spiral-event.mjs guard logic --findings 2 --p1 0
+node scripts/spiral-event.mjs guard logic --findings 2 --p1 0 --note "tooling: что нашли"
 
 # из кода
 node --input-type=module -e "import('./scripts/lib/spiral-events.mjs').then(m => m.emit({type:'deploy.ok', data:{target:'portal', version:'1.27.0', commit:'a1b2c3d'}}))"

@@ -86,6 +86,7 @@ async function fetchClosed(ownerRepo, token, pages) {
     const batch = parseClosedPrs(await res.json())
     prs.push(...batch)
     if (batch.length < 100) break
+    if (page === pages && pages < 20) console.error('merged-branches: страниц мало — часть старых PR не проверена')
   }
   return prs
 }
@@ -93,7 +94,7 @@ async function fetchClosed(ownerRepo, token, pages) {
 async function main(argv = process.argv.slice(2)) {
   const json = argv.includes('--json')
   const pagesIndex = argv.indexOf('--pages')
-  const pages = pagesIndex >= 0 && argv[pagesIndex + 1] ? Number(argv[pagesIndex + 1]) : 3
+  const pages = pagesIndex >= 0 && argv[pagesIndex + 1] ? Number(argv[pagesIndex + 1]) : 20
   const repoIndex = argv.indexOf('--repo')
   const ownerRepo = repoIndex >= 0 && argv[repoIndex + 1] ? argv[repoIndex + 1] : repoFromGit()
   const token = tokenFromFiles()

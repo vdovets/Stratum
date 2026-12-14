@@ -6,9 +6,25 @@
  *       git-истории о них не знал, и счётчик показывал ноль.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
 
 const TYPES = new Set(['preflight', 'guards', 'portal', 'branch', 'acceptance', 'limit'])
+
+/** Общий корень (главный чекаут): var/ живёт там, а не в дереве ветки. */
+export function mainRoot() {
+  try {
+    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim()
+    return resolve(common, '..')
+  } catch {
+    return process.cwd()
+  }
+}
+
+/** Путь журнала по умолчанию — от общего корня. */
+export function defaultLogFile(root = mainRoot()) {
+  return resolve(root, 'var', 'state', 'bypass.json')
+}
 
 /** Прочитать журнал; битый файл — пустой журнал, а не падение гейта. */
 export function readLog(file) {

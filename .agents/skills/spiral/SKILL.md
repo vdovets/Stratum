@@ -25,8 +25,8 @@ whenToUse: Закрытие любой сессии; «проверь сесси
    обычный `subagent` по карточке.
 4. **Находки и событие.** P1 — чинится сразу; P2/P3 — карточка в
    `docs/spiral/incidents/<YYYY-MM>.jsonl` и/или строка в `docs/backlog.md`.
-   После каждого стража — `node scripts/spiral-event.mjs guard <logic|navigator|methodist> --findings N --p1 M`
-   (журнал `.cache/spiral/events.jsonl`, контракт `docs/spiral/events.md`).
+   После каждого стража — `node scripts/spiral-event.mjs guard <logic|navigator|methodist> --findings N --p1 M --note "класс: что нашли"`
+   (журнал `var/spiral/events.jsonl`, контракт `docs/spiral/events.md`).
 5. **Отчёт.** Строка ровно `стражи: логик N, навигатор M, методист K`;
    модель Методиста (форк/карточка) — примечанием ниже.
 6. **Публикация.** После находок — `grep -rn` по имени/числу, исправить все

@@ -38,7 +38,7 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shouldAutoMerge } from './lib/gh-policy.mjs'
 import { preflightVerdict, guardPreflight as preflightDecision } from './lib/preflight-gate.mjs'
-import { appendBypass, readLog, summaryLine } from './lib/bypass-log.mjs'
+import { appendBypass, readLog, summaryLine, defaultLogFile, mainRoot } from './lib/bypass-log.mjs'
 import { decideLimit, withSessionMarker, LIMIT as PR_LIMIT } from './lib/pr-limit.mjs'
 import { run as runPreflight } from './pr-ready.mjs'
 import { checkGuards, withBypassMarker } from './lib/gh-guards.mjs'
@@ -229,7 +229,7 @@ async function findClosedPr() {
 }
 
 /** Если на ветке уже был закрытый PR — не пересоздаём молча (правило комментариев). */
-const BYPASS_FILE = 'var/state/bypass.json'
+const BYPASS_FILE = defaultLogFile(mainRoot())
 
 /** Записать обход в журнал. Журнал — наблюдаемость: ошибка записи не валит PR. */
 function noteBypass(type, reason, extra = {}) {
