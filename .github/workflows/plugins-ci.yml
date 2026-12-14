@@ -105,7 +105,7 @@ jobs:
         run: node --test scripts/catalog-check.test.mjs
       - name: Каталог портала совпадает с файлами
         run: node scripts/catalog-check.mjs --quiet
-      - name: Тесты сверки страниц портала (PAGES, карта, реестр)
+      - name: Тесты сверки страниц портала (реестр, карта, номер PR-…)
         run: node --test scripts/portal-map-check.test.mjs
       - name: Страницы портала видны в карте и имеют номер в реестре
         run: node scripts/portal-map-check.mjs --quiet
