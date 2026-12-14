@@ -27,7 +27,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Реестр тем: витрина в вебе и PWA | `feat/registry-pwa-1` | `.worktrees/registry-pwa-1` | — | в работе | 2026-12-14 |
 | Реестр тем: ссылки, МСК и флаги | `feat/registry-showcase-2` | `.worktrees/registry-showcase-2` | — | в работе | 2026-12-14 |
 | Реестр тем: страница на портале | `feat/registry-portal-1` | `.worktrees/registry-portal-1` | — | в работе | 2026-12-14 |
-| Триплекс 14 — после сверки очереди и журнала | `fix/triplex-14-1` | `.worktrees/triplex-14-1` | — | в работе | 2026-12-14 |
 | журнал — дневной выпуск 2026-12-14 | `journal/2026-12-14-12` | `.worktrees/journal-2026-12-14-12` | — | в работе | 2026-12-14 |
 | GitHub-цикл 13.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-13` | `.worktrees/github-loop-2026-12-13` | — | в работе | 2026-12-13 |
 | Бэкап, память по смыслу, свежесть и Kuma | `fix/backup-memory-1` | `.worktrees/backup-memory-1` | — | в работе | 2026-12-13 |
@@ -79,6 +78,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `не зафиксировано` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
+| Триплекс 14 — после сверки очереди и журнала | `fix/triplex-14-1` | `.worktrees/triplex-14-1` | #776 — открыт, ждёт проверок | ждёт ревью | 2026-12-14 |
 | Спираль: события — контракт и шина | `feat/spiral-events-1` | `.worktrees/spiral-events-1` | — | ждёт ревью | 2026-12-13 |
 | Долги сессии: страница портала и носитель приёмки | `feat/memory-followups-1` | `.worktrees/memory-followups-1` | #500 | ждёт ревью | 2026-12-12 |
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |
