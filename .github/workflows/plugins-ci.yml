@@ -121,6 +121,8 @@ jobs:
         run: node --test scripts/knowledge-map.test.mjs
       - name: Тесты выжимки истории (реплики, секреты, IDF, сниппет)
         run: node --test scripts/recall.test.mjs
+      - name: Тесты «влито по PR» (squash-мерж и деревья)
+        run: node --test scripts/merged-branches.test.mjs
       - name: Тесты порога «Простыми словами» и журнала инцидентов
         run: node --test scripts/lib/blocks-threshold.test.mjs scripts/spiral-journal-check.test.mjs
       - name: Тесты журнала обходов и лимита двух PR (S-2026-12-0096)

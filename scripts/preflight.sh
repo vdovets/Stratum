@@ -99,13 +99,23 @@ if [ "$HOOKS" != "scripts/git-hooks" ]; then
 fi
 
 # 3c. Деревья: показать, что уже влито и что можно убрать (не ошибка).
+# Влитость по PR, а не по предку: squash-мерж не делает ветку предком main,
+# и деревья копились (находка Навигатора 14.12). Сеть есть — спрашиваем GitHub;
+# нет — честно остаёмся при локальной проверке.
+MERGED_BRANCHES=""
+if command -v node >/dev/null 2>&1 && [ -f "$ROOT/scripts/merged-branches.mjs" ]; then
+  MERGED_BRANCHES="$(timeout 60 node "$ROOT/scripts/merged-branches.mjs" 2>/dev/null || true)"
+fi
+
 say "== деревья"
 while IFS= read -r wt; do
   [ -n "$wt" ] || continue
   [ "$wt" = "$ROOT" ] && continue
   wb="$(git -C "$wt" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
   wn="$(git -C "$wt" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
-  if git -C "$wt" merge-base --is-ancestor HEAD main 2>/dev/null; then
+  if printf '%s\n' "$MERGED_BRANCHES" | grep -Fxq "$wb"; then
+    wm="влита (PR влит) — можно удалить"
+  elif git -C "$wt" merge-base --is-ancestor HEAD main 2>/dev/null; then
     wm="влита — можно удалить"
   else
     wm="не влита"
