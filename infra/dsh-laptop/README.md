@@ -81,6 +81,15 @@ OpenSSH на Windows — она уже предусмотрена туннеле
 Запуск (PowerShell от администратора, одна строка):
 `irm https://raw.githubusercontent.com/vdovets/Stratum/main/infra/dsh-laptop/windows/control-bridge.bat -OutFile "$env:TEMP\control-bridge.bat"; Start-Process "$env:TEMP\control-bridge.bat" -Verb RunAs`
 
+Повторить запуск можно в любой момент — это же и «сброс»: скрипт идемпотентен,
+уже установленный sshd не качает заново, конфиг перед правкой сохраняется в
+`sshd_config.bak-dsh` и возвращается, если служба не приняла новый. Сценарии:
+туннель молчит — перезапустить мост (`bridge.ps1 -All`) и повторить bat; зависшая
+SSH-сессия с сервера — перезапустить sshd тем же bat или `Restart-Service sshd`;
+другой пользователь Windows — скрипт сам подставит его в `AllowUsers` и покажет имя
+для входа; нет интернета при уже установленном OpenSSH — скрипт всё равно нужен
+из main (bat качает PS-код с GitHub), поэтому сначала сеть.
+
 Проверка с сервера (при поднятом туннеле):
 `ssh -p 8411 -i ops/ssh/id_ed25519_stratum vdove@172.20.0.1 echo ok` → `ok`.
 Наружу порт не открыт: sshd слушает только `127.0.0.1:22`, туннель идёт изнутри наружу,

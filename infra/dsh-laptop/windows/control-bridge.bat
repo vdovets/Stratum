@@ -6,7 +6,6 @@ if errorlevel 1 (
   exit /b
 )
 echo Setting up the control bridge (admin)...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://raw.githubusercontent.com/vdovets/Stratum/main/infra/dsh-laptop/windows/control-bridge.ps1' -UseBasicParsing | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$u='https://raw.githubusercontent.com/vdovets/Stratum/main/infra/dsh-laptop/windows/control-bridge.ps1'; $s=$null; for($i=0;$i -lt 3 -and -not $s;$i++){ try { $s=(Invoke-WebRequest $u -UseBasicParsing -TimeoutSec 20).Content } catch { Start-Sleep -Seconds 3 } }; if(-not $s){ Write-Host 'No internet or GitHub unreachable: script not downloaded.'; exit 1 }; Invoke-Expression $s"
 echo.
-echo Done. Press any key to close.
-pause >nul
+pause
