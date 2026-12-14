@@ -34,7 +34,7 @@ window.__ModuleLoader__.load({
         if (!raw) return { beacons: [], error: '' }
         const parsed = JSON.parse(raw)
         if (!Array.isArray(parsed)) return { beacons: [], error: 'Повреждённые маяки; не перезаписываю.' }
-        const valid = parsed.filter(isBeacon)
+        const valid = parsed.filter((v) => isBeacon(v) && v.sessionId === sessionId)
         if (valid.length !== parsed.length) return { beacons: valid, error: 'Некоторые маяки повреждены; не перезаписываю.' }
         return { beacons: valid, error: '' }
       } catch { return { beacons: [], error: 'Повреждённые маяки; не перезаписываю.' } }
@@ -65,15 +65,19 @@ window.__ModuleLoader__.load({
       const [type, setType] = useState('checkpoint')
       const [error, setError] = useState('')
       const rootRef = useRef(null)
+      const panelRef = useRef(null)
+      const buttonRef = useRef(null)
       const load = () => { const r = readBeacons(sessionId); setBeacons(r.beacons); setError(r.error) }
-      useEffect(() => { setBeacons([]); setLabel(''); setError('') }, [sessionId])
+      useEffect(() => { setBeacons([]); setLabel(''); setError(''); load() }, [sessionId])
       useEffect(() => { if (open) load() }, [open, sessionId])
       const add = () => {
         const current = readBeacons(sessionId)
         if (current.error) { setError(current.error); return }
         const messageId = currentMessage()
+        if (!messageId) { setError('Не нашёл сообщение для маяка; выдели текст в сообщении или прокрути к сообщению.'); return }
+        if (current.beacons.length >= 200) { setError('Лимит: 200 маяков на сессию.'); return }
         const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-        const b = { id, sessionId, label: label.trim() || `Маяк ${current.beacons.length + 1}`, type, messageId, offset: window.scrollY || 0, createdAt: new Date().toISOString() }
+        const b = { id, sessionId, label: (label.trim() || `Маяк ${current.beacons.length + 1}`).slice(0, 80), type, messageId, offset: window.scrollY || 0, createdAt: new Date().toISOString() }
         try { const next = [b, ...current.beacons]; window.localStorage.setItem(KEY(sessionId), JSON.stringify(next)); setBeacons(next); setLabel(''); setError('') } catch { setError('Не удалось сохранить маяк локально.') }
       }
       const jump = (b) => {
@@ -84,12 +88,17 @@ window.__ModuleLoader__.load({
           else if (typeof window.scrollTo === 'function') window.scrollTo({ top: b.offset, behavior: 'smooth' })
         } catch {}
       }
+      const orderOf = (b) => {
+        try { const all = Array.from(document.querySelectorAll('[data-message-id]')); const i = all.findIndex((el) => el.getAttribute('data-message-id') === b.messageId); return i < 0 ? Number.POSITIVE_INFINITY : i } catch { return Number.POSITIVE_INFINITY }
+      }
       const step = (dir) => {
         if (!beacons.length) return
-        const sorted = [...beacons].sort((a, b) => (a.offset || 0) - (b.offset || 0))
-        const y = window.scrollY || 0
-        const next = dir > 0 ? sorted.find((b) => b.offset > y + 4) : [...sorted].reverse().find((b) => b.offset < y - 4)
-        if (next) jump(next)
+        const sorted = [...beacons].filter((b) => b.messageId).sort((a, b) => orderOf(a) - orderOf(b))
+        if (!sorted.length) return
+        const cur = sorted.findIndex((b) => b.messageId === currentMessage())
+        if (cur < 0) { jump(dir > 0 ? sorted[0] : sorted[sorted.length - 1]); return }
+        const next = sorted[cur + (dir > 0 ? 1 : -1)]
+        if (next) jump(next); else setError(dir > 0 ? 'Это последний маяк.' : 'Это первый маяк.')
       }
       const remove = (id) => {
         const current = readBeacons(sessionId)
@@ -105,18 +114,21 @@ window.__ModuleLoader__.load({
       }
       useEffect(() => {
         if (!open) return undefined
-        const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
+        const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); if (buttonRef.current) buttonRef.current.focus() } }
         document.addEventListener('keydown', onKey)
+        if (panelRef.current) panelRef.current.focus()
         return () => document.removeEventListener('keydown', onKey)
       }, [open])
+      const resetStore = () => { try { window.localStorage.removeItem(KEY(sessionId)); setBeacons([]); setError('') } catch { setError('Не удалось сбросить локальное хранилище.') } }
       return h('span', { ref: rootRef, style: { position: 'relative' } },
-        h('button', { type: 'button', style: S.trigger, title: 'Быстрые маяки', 'aria-label': 'Быстрые маяки', 'aria-expanded': open, 'aria-controls': PANEL_ID, onClick: () => { setOpen((v) => !v); setError('') } }, 'Маяки'),
+        h('button', { ref: buttonRef, type: 'button', style: S.trigger, title: 'Быстрые маяки', 'aria-label': 'Быстрые маяки', 'aria-expanded': open, 'aria-controls': PANEL_ID, onClick: () => { setOpen((v) => !v); setError('') } }, 'Маяки'),
         beacons.length ? h('div', { style: S.rail, role: 'navigation', 'aria-label': 'Хроношкала маяков' }, beacons.map((b) => h('button', { key: b.id, type: 'button', style: S.mark, title: `${ICON[b.type]} ${b.label}`, 'aria-label': `Перейти к маяку ${b.label}`, onClick: () => jump(b) }, ICON[b.type]))) : null,
-        open ? h('div', { id: PANEL_ID, style: S.panel, role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Быстрые маяки' },
+        open ? h('div', { ref: panelRef, tabIndex: -1, id: PANEL_ID, style: S.panel, role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Быстрые маяки' },
           h('div', { style: S.row }, h('strong', {}, 'Быстрые маяки'), h('span', { style: S.small }, 'только локально')),
-          h('div', { style: S.row }, h('input', { style: S.input, placeholder: 'название маяка', 'aria-label': 'Название маяка', value: label, onChange: (e) => setLabel(e.target.value) }), h('select', { style: S.input, 'aria-label': 'Тип маяка', value: type, onChange: (e) => setType(e.target.value) }, TYPES.map(([t, icon]) => h('option', { key: t, value: t }, `${icon} ${t}`))), h('button', { type: 'button', style: S.trigger, onClick: add }, 'Поставить здесь')),
+          h('div', { style: S.row }, h('input', { style: S.input, maxLength: 80, placeholder: 'название маяка', 'aria-label': 'Название маяка', value: label, onChange: (e) => setLabel(e.target.value) }), h('select', { style: S.input, 'aria-label': 'Тип маяка', value: type, onChange: (e) => setType(e.target.value) }, TYPES.map(([t, icon]) => h('option', { key: t, value: t }, `${icon} ${t}`))), h('button', { type: 'button', style: S.trigger, onClick: add }, 'Поставить здесь')),
           h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, onClick: () => step(-1) }, '← Предыдущий'), h('button', { type: 'button', style: S.trigger, onClick: () => step(1) }, 'Следующий →')),
           error ? h('div', { style: S.small, role: 'alert' }, error) : null,
+          error && /поврежд/i.test(error) ? h('button', { type: 'button', style: S.trigger, onClick: resetStore }, 'Сбросить повреждённые маяки') : null,
           beacons.length ? beacons.map((b) => h('div', { key: b.id, style: S.item },
             h('div', { style: S.row }, h('span', {}, `${ICON[b.type]} ${b.label}`), h('span', { style: S.small }, new Date(b.createdAt).toLocaleString('ru-RU'))),
             h('input', { style: S.input, 'aria-label': `Переименовать ${b.label}`, defaultValue: b.label, onBlur: (e) => rename(b.id, e.target.value), onKeyDown: (e) => { if (e.key === 'Enter') e.currentTarget.blur() } }),
