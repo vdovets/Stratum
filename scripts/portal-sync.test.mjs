@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { AREAS, checkPortal, readBypass } from './portal-sync.mjs'
+import { AREAS, changedFiles, checkPortal, readBypass, uncommittedPortalFiles, workingTreeFiles } from './portal-sync.mjs'
 
 test('продуктовых правок нет — проверка не мешает', () => {
   const res = checkPortal({ files: ['docs/sessions/a.md', 'docs/backlog.md', 'scripts/x.mjs'] })
@@ -125,4 +125,20 @@ test('portal-page: автор называет страницу явно — к�
 
   const markerNotInDiff = checkPortal({ files: ['infra/dsh/docker-compose.yml'], body: 'portal-page: docs/portal/memory.md' })
   assert.equal(markerNotInDiff.ok, false, 'маркер без страницы в диффе не спасает')
+})
+
+test('рабочее дерево: незакоммиченные и новые файлы docs/portal видны гейту', () => {
+  const status = ' M docs/portal/spiral.md\n?? docs/portal/new-page.md\n M scripts/portal-sync.mjs\n'
+  const git = (args) => args[0] === 'status' ? status : (args[1] === '--name-only' ? 'scripts/x.mjs\n' : '')
+  assert.deepEqual(workingTreeFiles({ git }), ['docs/portal/spiral.md', 'docs/portal/new-page.md', 'scripts/portal-sync.mjs'])
+  assert.deepEqual(uncommittedPortalFiles({ git }), ['docs/portal/spiral.md', 'docs/portal/new-page.md'])
+  const files = changedFiles({ base: 'origin/main', git })
+  assert.ok(files.includes('scripts/x.mjs'))
+  assert.ok(files.includes('docs/portal/new-page.md'))
+})
+
+test('только источники портала — отдельная причина, а не «продуктовых правок нет»', () => {
+  const res = checkPortal({ files: ['docs/portal/spiral.md'] })
+  assert.equal(res.ok, true)
+  assert.match(res.reason, /источники портала/)
 })
