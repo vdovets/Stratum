@@ -119,7 +119,7 @@ function themeOf(title) {
  * @param {object} input
  * @returns {Array<object>}
  */
-export function registryRows({ sessions = [], archived = new Set(), tasks = new Map(), aliases = null, state = {}, topics = new Map() } = {}) {
+export function registryRows({ sessions = [], archived = new Set(), tasks = new Map(), aliases = null, state = {}, topics = new Map(), folders = new Map() } = {}) {
   const boundState = (state && state.sessions) || {};
   const rows = [];
   const bound = new Set();
@@ -142,7 +142,8 @@ export function registryRows({ sessions = [], archived = new Set(), tasks = new 
     if (task && isArchived && String(task.state || '').toLowerCase() === 'в работе') flags.push('архив, задача «В работе»');
     const bound2 = topics.get(session.id) || null;
     rows.push({
-      area: areaOf(session.cwd),
+      area: folders.get(session.id) || areaOf(session.cwd),
+      folder: folders.get(session.id) || '',
       theme: themeOf(session.title) || (bound2 ? topicTheme(bound2.topicName) : ''),
       topic: bound2 ? bound2.topicName : '',
       thread: bound2 ? bound2.threadId : null,
@@ -265,7 +266,19 @@ async function main() {
     }
   }
   const topics = bridgeTopics.size ? bridgeTopics : topicsFromBridge(bridgeState);
-  const rows = registryRows({ sessions: snap.sessions, archived: snap.archived, tasks, aliases: loadAliases(), state: engineState, topics })
+  // Виртуальные папки DSH: папка становится верхней группой строки (видна в TG, на портале и в PWA).
+  const sessionFolders = new Map();
+  try {
+    const folderFile = process.env.SESSION_FOLDERS_FILE
+      || join(process.env.DSH_HOME || join(process.env.HOME || '/root', '.dsh'), 'storages', 'session-folders.json');
+    const folderState = JSON.parse(readFileSync(folderFile, 'utf8'));
+    const nameById = new Map((folderState.folders || []).map((f) => [f.id, f.name]));
+    for (const [sessionId, folderId] of Object.entries(folderState.assignments || {})) {
+      const name = nameById.get(folderId);
+      if (name) sessionFolders.set(sessionId, name);
+    }
+  } catch { /* нет реестра папок — работаем по cwd, как раньше */ }
+  const rows = registryRows({ sessions: snap.sessions, archived: snap.archived, tasks, aliases: loadAliases(), state: engineState, topics, folders: sessionFolders })
     .filter((row) => !area || row.area === area);
 
   if (has('--json')) {

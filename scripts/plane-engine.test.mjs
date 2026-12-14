@@ -11,7 +11,7 @@ import {
   ARCHIVE_GRACE_MS, WORK_STATE, DONE_STATE, MIRROR_START, MIRROR_TAIL,
   TOPIC_LABELS, THEME_TO_LABEL, MAX_CREATE_DEFAULT, themeOfTitle, labelForTitle,
   shortNameOfTitle, composeSessionTitle, planCreate, CREATE_WINDOW_MS,
-  resolveTaskId, planActions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, narrowState,
+  resolveTaskId, planActions, planFolderSync, planTaskSessions, folderIdentifier, themeForSession, mirrorHtml, applyMirrorSection, sectionOf, pruneState, narrowState,
 } from './lib/plane-engine-core.mjs';
 
 const now = Date.parse('2026-12-12T17:00:00Z');
@@ -290,14 +290,14 @@ test('задача с тем же именем не дублируется', () 
   assert.ok(notes.some((n) => n.includes('SES-40')));
 });
 
-test('задача заведена движком, имя без номера → повторное переименование, а не вторая задача', () => {
+test('имя сессии = имя задачи: расхождение подтягивает имя сессии к задаче', () => {
   const state = { sessions: { 'session-n': { taskId: 'SES-41', createdTaskId: 'SES-41', createdAt: now - MIN } } };
   const created = { id: 'SES-41', name: 'разбор писем', state: WORK_STATE, stateGroup: 'started', labels: [] };
   const { actions } = planActions({ sessions: [fresh()], tasks: tasks([created]), now, state });
   assert.equal(actions.filter((a) => a.kind === 'create').length, 0);
-  const rename = actions.find((a) => a.kind === 'rename');
-  assert.ok(rename, 'ожидали действие переименования');
-  assert.equal(rename.title, 'Почта · SES-41 разбор писем');
+  const rename = actions.find((a) => a.kind === 'rename-session');
+  assert.ok(rename, 'ожидали синхронизацию имени сессии');
+  assert.equal(rename.title, 'разбор писем');
 });
 
 test('архивная задача, заведённая движком, закрывается тем же окном 5 минут', () => {
@@ -347,12 +347,20 @@ test('имя сессии после создания задачи не выхо
 });
 
 test('без префикса темы задача создаётся, но сессия не переименовывается', () => {
+  const plain = fresh({ title: 'Проверить стабильность Portainer и удалить старьё' });
+  const { actions } = planActions({ sessions: [plain], tasks: tasks([]), now });
+  assert.equal(actions[0].kind, 'create');
+  assert.equal(actions[0].rename, false);
+  assert.equal(actions[0].label, null);
+});
+
+test('ключевые слова доступны помощнику, но движок старые имена не трогает', () => {
+  assert.equal(themeForSession('Свод долгов регламента'), 'Долги');
+  assert.equal(themeForSession('Совсем непонятная заметка'), 'Разное');
   const plain = fresh({ title: '# Витрина Spiral Stratum 2' });
   const { actions } = planActions({ sessions: [plain], tasks: tasks([]), now });
   assert.equal(actions[0].kind, 'create');
-  assert.equal(actions[0].name, 'Витрина Spiral Stratum 2');
   assert.equal(actions[0].rename, false);
-  assert.equal(actions[0].label, null);
 });
 
 test('создание не срабатывает для служебной сессии и для имени короче трёх символов', () => {
@@ -432,4 +440,153 @@ test('ночной пульс хоста — служебная сессия: з
   const night = fresh({ id: 'night-pulse', title: 'Ночной пульс хоста в тему «Хост» · 2026-12-14' });
   const { actions } = planActions({ sessions: [night], tasks: tasks([]), now });
   assert.equal(actions.length, 0);
+});
+
+/* ---------- виртуальные папки DSH → проекты Plane ---------- */
+
+const folderTasks = new Map([
+  ['SES-49', { id: 'SES-49', taskId: 'SES-49', issueId: 'issue-49', projectId: 'proj-ses', project: 'SES', slug: 'workspace', name: 'Свод долгов' }],
+  ['SES-50', { id: 'SES-50', taskId: 'SES-50', issueId: 'issue-50', projectId: 'proj-ses', project: 'SES', slug: 'workspace', name: 'Рука' }],
+]);
+const folderProjects = new Map([['workspace:SES', { id: 'proj-ses', identifier: 'SES', slug: 'workspace', name: 'Сессии' }]]);
+const folderWorkspaces = new Map([['ws-dsh', 'workspace']]);
+const folder = (over = {}) => ({ id: 'f1', name: 'Регламентные сессии', workspaceId: 'ws-dsh', ...over });
+
+test('папка DSH без проекта: новый проект и миграция задачи из SES', () => {
+  const plan = planFolderSync({
+    folders: [folder()], assignments: { s1: 'f1' }, workspaceSlugs: folderWorkspaces, projects: folderProjects,
+    tasks: folderTasks, sessionTaskIds: { s1: 'SES-49' }, prevFolders: {},
+  });
+  assert.equal(plan.actions.length, 1);
+  const action = plan.actions[0];
+  assert.equal(action.projectAction, 'create');
+  assert.equal(action.projectIdentifier, 'RS');
+  assert.deepEqual(action.migrate.map((m) => m.taskId), ['SES-49']);
+  assert.deepEqual(action.migrate[0].sessionIds, ['s1']);
+  assert.equal(plan.nextFolders.f1.identifier, 'RS');
+  assert.equal(plan.nextFolders.f1.projectId, null);
+});
+
+test('существующий проект папки: задача уже внутри — миграции нет', () => {
+  const projects = new Map([
+    ['workspace:SES', { id: 'proj-ses', identifier: 'SES', slug: 'workspace', name: 'Сессии' }],
+    ['workspace:RS', { id: 'proj-rs', identifier: 'RS', slug: 'workspace', name: 'Регламентные сессии' }],
+  ]);
+  const tasks = new Map([['RS-7', { id: 'RS-7', taskId: 'RS-7', issueId: 'issue-7', projectId: 'proj-rs', project: 'RS', slug: 'workspace' }]]);
+  const plan = planFolderSync({
+    folders: [folder()], assignments: { s1: 'f1' }, workspaceSlugs: folderWorkspaces, projects,
+    tasks, sessionTaskIds: { s1: 'RS-7' },
+    prevFolders: { f1: { projectId: 'proj-rs', identifier: 'RS', slug: 'workspace', name: 'Регламентные сессии' } },
+  });
+  assert.equal(plan.actions[0].projectAction, 'exists');
+  assert.equal(plan.actions[0].projectId, 'proj-rs');
+  assert.equal(plan.actions[0].migrate.length, 0);
+});
+
+test('переименование папки: проект переименовывается по своему id', () => {
+  const projects = new Map([
+    ['workspace:SES', { id: 'proj-ses', identifier: 'SES', slug: 'workspace', name: 'Сессии' }],
+    ['workspace:RS', { id: 'proj-rs', identifier: 'RS', slug: 'workspace', name: 'Старое имя' }],
+  ]);
+  const plan = planFolderSync({
+    folders: [folder({ name: 'Новое имя' })], assignments: {}, workspaceSlugs: folderWorkspaces, projects,
+    tasks: folderTasks, sessionTaskIds: {},
+    prevFolders: { f1: { projectId: 'proj-rs', identifier: 'RS', slug: 'workspace', name: 'Старое имя' } },
+  });
+  assert.equal(plan.actions[0].projectAction, 'rename');
+  assert.equal(plan.actions[0].renameFrom, 'Старое имя');
+  assert.equal(plan.nextFolders.f1.name, 'Новое имя');
+});
+
+test('идентификатор проекта папки уникален и переживает коллизию', () => {
+  assert.equal(folderIdentifier('Регламентные сессии', new Set()), 'RS');
+  assert.equal(folderIdentifier('Регламентные сессии', new Set(['RS'])), 'RS2');
+  assert.equal(folderIdentifier('Крипта', new Set()), 'KRIPT');
+});
+
+test('папка без рабочей области пропускается с заметкой', () => {
+  const plan = planFolderSync({
+    folders: [folder({ workspaceId: 'ws-other' })], assignments: {}, workspaceSlugs: folderWorkspaces,
+    projects: folderProjects, tasks: folderTasks, sessionTaskIds: {}, prevFolders: {},
+  });
+  assert.equal(plan.actions.length, 0);
+  assert.match(plan.notes.join(' '), /рабочая область ws-other не найдена/);
+});
+
+test('pruneState и narrowState сохраняют реестр папок', () => {
+  assert.deepEqual(pruneState({ sessions: {}, folders: { f1: { projectId: 'p1' } } }, { sessions: [] }).folders, { f1: { projectId: 'p1' } });
+  assert.deepEqual(narrowState({ sessions: {}, folders: { f1: { projectId: 'p1' } } }, { sessions: {} }, 'SES-1').folders, { f1: { projectId: 'p1' } });
+});
+
+test('проект Plane без папки DSH → создать папку DSH (кроме SES)', () => {
+  const projects = new Map([
+    ['workspace:SES', { id: 'proj-ses', identifier: 'SES', slug: 'workspace', name: 'Сессии' }],
+    ['workspace:TGB', { id: 'proj-tgb', identifier: 'TGB', slug: 'workspace', name: 'ТГ Бот' }],
+  ]);
+  const plan = planFolderSync({
+    folders: [], assignments: {}, workspaceSlugs: folderWorkspaces, projects,
+    tasks: folderTasks, sessionTaskIds: {}, prevFolders: {},
+  });
+  assert.equal(plan.actions.length, 1);
+  assert.equal(plan.actions[0].folderCreate, true);
+  assert.equal(plan.actions[0].folderId, 'f-plane-proj-tgb');
+  assert.equal(plan.actions[0].name, 'ТГ Бот');
+  assert.equal(plan.nextFolders['f-plane-proj-tgb'].projectId, 'proj-tgb');
+});
+
+test('проект Plane переименован → переименовывается папка DSH', () => {
+  const projects = new Map([
+    ['workspace:TGB', { id: 'proj-tgb', identifier: 'TGB', slug: 'workspace', name: 'ТГ Бот 2' }],
+  ]);
+  const plan = planFolderSync({
+    folders: [folder({ id: 'f1', name: 'ТГ Бот' })], assignments: {}, workspaceSlugs: folderWorkspaces, projects,
+    tasks: folderTasks, sessionTaskIds: {},
+    prevFolders: { f1: { projectId: 'proj-tgb', identifier: 'TGB', slug: 'workspace', name: 'ТГ Бот' } },
+  });
+  assert.equal(plan.actions[0].projectAction, 'exists');
+  assert.deepEqual(plan.actions[0].folderRename, { folderId: 'f1', name: 'ТГ Бот 2', from: 'ТГ Бот' });
+  assert.equal(plan.nextFolders.f1.name, 'ТГ Бот 2');
+});
+
+test('имя сессии изменили в DSH → меняем имя задачи', () => {
+  const state = { sessions: { 'session-1': { taskId: 'SES-15', syncedTitle: 'Старое имя' } } };
+  const task = { id: 'SES-15', name: 'Старое имя', state: WORK_STATE, stateGroup: 'started', labels: [] };
+  const { actions } = planActions({ sessions: [session({ title: 'Новое имя' })], tasks: tasks([task]), now, state });
+  const a = actions.find((x) => x.kind === 'rename-task');
+  assert.ok(a);
+  assert.equal(a.name, 'Новое имя');
+});
+test('имя задачи изменили в Plane → меняем имя сессии', () => {
+  const state = { sessions: { 'session-1': { taskId: 'SES-15', syncedTitle: 'Старое имя' } } };
+  const task = { id: 'SES-15', name: 'Задача из Plane', state: WORK_STATE, stateGroup: 'started', labels: [] };
+  const { actions } = planActions({ sessions: [session({ title: 'Старое имя' })], tasks: tasks([task]), now, state });
+  const a = actions.find((x) => x.kind === 'rename-session');
+  assert.ok(a);
+  assert.equal(a.title, 'Задача из Plane');
+});
+test('задача закрыта в Plane → сессия в архив DSH', () => {
+  const task = { id: 'SES-15', name: 'Задача', state: DONE_STATE, stateGroup: 'completed', labels: [] };
+  const { actions } = planActions({ sessions: [session({ title: 'Задача' })], tasks: tasks([task]), now, state: { sessions: { 'session-1': { taskId: 'SES-15', syncedTitle: 'Задача' } } } });
+  assert.ok(actions.find((x) => x.kind === 'archive-session'));
+});
+test('задача открыта в Plane, сессия была архивирована из Plane → вернуть из архива', () => {
+  const task = { id: 'SES-15', name: 'Задача', state: WORK_STATE, stateGroup: 'started', labels: [] };
+  const state = { sessions: { 'session-1': { taskId: 'SES-15', archivedByPlane: true, archivedAt: now - 30 * MIN } } };
+  const { actions } = planActions({ sessions: [session({ title: 'Задача' })], archived: new Set(['session-1']), tasks: tasks([task]), now, state });
+  assert.ok(actions.find((x) => x.kind === 'unarchive-session'));
+});
+
+test('задача в проекте-папке без сессии → создать сессию в DSH', () => {
+  const tasks = new Map([
+    ['RS-9', { id: 'RS-9', taskId: 'RS-9', issueId: 'i9', projectId: 'p-rs', project: 'RS', slug: 'workspace', name: 'Новая задача', stateGroup: 'started' }],
+    ['SES-9', { id: 'SES-9', taskId: 'SES-9', issueId: 'i10', projectId: 'p-ses', project: 'SES', slug: 'workspace', name: 'Без папки', stateGroup: 'started' }],
+    ['RS-10', { id: 'RS-10', taskId: 'RS-10', issueId: 'i11', projectId: 'p-rs', project: 'RS', slug: 'workspace', name: 'Готова', stateGroup: 'completed' }],
+  ]);
+  const { actions } = planTaskSessions({
+    tasks, boundTaskIds: new Set(), projectFolders: new Map([['p-rs', 'f1']]),
+    prevTaskSessions: {},
+  });
+  assert.equal(actions.length, 1);
+  assert.equal(actions[0].taskId, 'RS-9');
+  assert.equal(actions[0].folderId, 'f1');
 });

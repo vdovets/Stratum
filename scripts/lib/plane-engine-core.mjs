@@ -91,6 +91,67 @@ export function labelForTitle(title) {
 }
 
 /** Короткое имя задачи из имени сессии: без темы, номеров и служебных фигур, ≤ 40. */
+/** Ключевые слова темы для автонейминга (запасной путь, если префикса в имени нет). */
+export const THEME_KEYWORDS = {
+  'Планер': ['планер', 'plane', 'движок', 'сверк', 'сесси', 'задач'],
+  'Спираль': ['спирал', 'страж', 'виток', 'логик', 'методист', 'навигатор'],
+  'Бот': ['бот', 'tgbridge', 'telegram', 'телеграм', 'топик'],
+  'Портал': ['портал', 'core.', 'страниц', 'ui', 'интерфейс'],
+  'Журнал': ['журнал', 'journal', 'пост', 'editorial'],
+  'Почта': ['почт', 'mail', 'smtp', 'dkim', 'dmarc', 'письм'],
+  'Сервер': ['сервер', 'хост', 'host', 'portainer', 'docker', 'стек', 'nginx', 'kuma'],
+  'Экономия': ['токен', 'token', 'контекст', 'сжати', 'расход'],
+  'Память': ['памят', 'карта', 'knowledge', 'recall', 'истори', 'сессион'],
+  'Долги': ['долг', 'ledger', 'backlog', 'бэклог', 'очеред'],
+  'GitHub': ['github', 'pr ', 'pull request', 'ci ', 'actions'],
+  'Аналитика': ['аналитик', 'analytics', 'график', 'метрик'],
+  'Плагины': ['плагин', 'plugin', 'скилл', 'skill'],
+};
+
+/** Тема для автонейминга: префикс имени, затем ключевые слова, иначе «Разное». */
+export function themeForSession(title, goal = '') {
+  const prefix = themeOfTitle(title);
+  if (prefix) return prefix;
+  const text = `${title || ''} ${goal || ''}`.toLowerCase();
+  let best = '';
+  let bestHits = 0;
+  for (const [theme, words] of Object.entries(THEME_KEYWORDS)) {
+    const hits = words.filter((word) => text.includes(word)).length;
+    if (hits > bestHits) { bestHits = hits; best = theme; }
+  }
+  return best || 'Разное';
+}
+
+/** Метка по названию темы (таблица THEME_TO_LABEL + фиксированный список), иначе null. */
+export function labelForTheme(theme) {
+  const key = String(theme || '').trim();
+  if (!key) return null;
+  const label = THEME_TO_LABEL[key] || (TOPIC_LABELS.includes(key) ? key : '');
+  return label || null;
+}
+
+/** Идентификатор проекта Plane для папки: инициалы слов или первые буквы, 2–5 символов. */
+export function folderIdentifier(name, used = new Set()) {
+  const map = { а:'a', б:'b', в:'v', г:'g', д:'d', е:'e', ё:'e', ж:'zh', з:'z', и:'i', й:'y', к:'k', л:'l', м:'m', н:'n', о:'o', п:'p', р:'r', с:'s', т:'t', у:'u', ф:'f', х:'h', ц:'c', ч:'ch', ш:'sh', щ:'sh', ъ:'', ы:'y', ь:'', э:'e', ю:'yu', я:'ya' };
+  let latin = '';
+  for (const ch of String(name || '').toLowerCase()) {
+    if (map[ch] !== undefined) latin += map[ch];
+    else if (/[a-z0-9]/.test(ch)) latin += ch;
+    else if (/\s/.test(ch)) latin += ' ';
+  }
+  const words = latin.split(/\s+/).filter(Boolean);
+  let base = words.length > 1 ? words.map((w) => w[0]).join('') : (words[0] || '');
+  base = base.replace(/[^a-z0-9]/g, '').toUpperCase().slice(0, 5);
+  if (base.length < 2) base = (base + 'FLD').slice(0, 3);
+  let candidate = base;
+  let i = 2;
+  while (used && used.has(candidate)) {
+    const suffix = String(i++);
+    candidate = (base.slice(0, Math.max(1, 5 - suffix.length)) + suffix).toUpperCase();
+  }
+  return candidate;
+}
+
 export function shortNameOfTitle(title, max = 40) {
   let text = String(title || '')
     .replace(/^\s*#+\s*/, '')
@@ -165,7 +226,7 @@ export function planCreate({ session, prev, isArchived, now, lookbackMs, createW
       label: labelForTitle(title),
       archived: Boolean(isArchived),
       // Без префикса темы имя по правилу не собрать — задачу заводим, имя не меняем.
-      rename: Boolean(themeOfTitle(title)) && !isArchived,
+      rename: false,
       to: WORK_STATE,
       createdAt: now,
     },
@@ -344,34 +405,49 @@ export function planActions({
 
     if (!isArchived) {
       delete entry.archivedAt;
-      // Вернулась из архива после окна — задача открывается заново (§3.4).
-      if (isDone(known) && prev[session.id] && prev[session.id].closedAt) {
+      const prevRec = prev[session.id] || {};
+      if (isDone(known) && (prevRec.closedAt || prevRec.archivedByPlane)) {
         actions.push({ kind: 'reopen', sessionId: session.id, taskId, from: known.state, to: WORK_STATE });
         delete entry.closedAt;
-      } else if (!isStarted(known) && !isDone(known) && !isCancelled(known)) {
+        delete entry.archivedByPlane;
+      } else if (isDone(known)) {
+        // Задачу закрыли в Plane — сессию в архив DSH (без удаления).
+        actions.push({ kind: 'archive-session', sessionId: session.id, taskId, from: known.state });
+        entry.archivedByPlane = true;
+      } else if (!isStarted(known) && !isCancelled(known)) {
         delete entry.closedAt;
+        delete entry.archivedByPlane;
         actions.push({ kind: 'start', sessionId: session.id, taskId, from: known.state, to: WORK_STATE });
       }
-      // Метка темы по префиксу имени: только из фиксированного списка, только
-      // добавление — чужие метки человека не снимаются (§13, 12.12).
       if (label && Array.isArray(known.labels) && !known.labels.includes(label)) {
         actions.push({ kind: 'label', sessionId: session.id, taskId, label });
       }
-      // Задачу завёл движок, а переименовать сессию не успел (сбой DSH API между
-      // шагами): повторяем переименование, пока в имени нет номера.
-      if (prev[session.id] && prev[session.id].createdTaskId && themeOfTitle(session.title)
-        && !parseIdentifiers(session.title).includes(taskId)) {
-        actions.push({
-          kind: 'rename',
-          sessionId: session.id,
-          taskId,
-          title: composeSessionTitle({ theme: themeOfTitle(session.title), code: taskId, name: shortNameOfTitle(session.title) }),
-        });
+      // Имя сессии = имя задачи, синхронизация в обе стороны (без «Тема · код»).
+      const liveTitle = String(session.title || '');
+      const taskTitle = String(known.name || '');
+      if (liveTitle && taskTitle && liveTitle !== taskTitle) {
+        const synced = prevRec.syncedTitle;
+        if (synced === taskTitle) {
+          actions.push({ kind: 'rename-task', sessionId: session.id, taskId, name: liveTitle });
+          entry.syncedTitle = liveTitle;
+        } else {
+          actions.push({ kind: 'rename-session', sessionId: session.id, taskId, title: taskTitle });
+          entry.syncedTitle = taskTitle;
+        }
+      } else if (liveTitle) {
+        entry.syncedTitle = liveTitle;
       }
       next[session.id] = entry;
       continue;
     }
     // Сессия в архиве.
+    if (entry.archivedByPlane && !isDone(known) && !isCancelled(known)) {
+      actions.push({ kind: 'unarchive-session', sessionId: session.id, taskId });
+      delete entry.archivedByPlane;
+      delete entry.archivedAt;
+      next[session.id] = entry;
+      continue;
+    }
     if (!entry.archivedAt) {
       // Догон ограничен: старый архив (последняя активность раньше окна) не
       // «начинает отсчёт сейчас» — иначе первый прогон закрывал бы всё разом.
@@ -508,6 +584,137 @@ export function applyMirrorSection(description, section) {
   return `${text.slice(0, start)}${section}${text.slice(end)}`;
 }
 
+/**
+ * План синхронизации виртуальных папок DSH (`session-folders.json`) в модули Plane
+ * проекта SES. Папка — это модуль; назначенные ей сессии кладут свои задачи в модуль.
+ * Снимаем только те задачи, которые движок сам туда положил (`managedIssueIds`),
+ * чужие задачи человека в модуле не трогаем.
+ * @param {object} input
+ * @param {Array<{id:string,name:string,workspaceId:string}>} [input.folders]
+ * @param {Object<string,string>} [input.assignments] sessionId → folderId
+ * @param {Map<string,string>} [input.workspaceSlugs] workspaceId → slug пространства Plane
+ * @param {Map<string,object>} [input.projects] `${slug}:SES` → проект
+ * @param {Map<string,object>} [input.tasks] taskId → задача с issueId/projectId
+ * @param {Object<string,string>} [input.sessionTaskIds] sessionId → taskId
+ * @param {Map<string,Array<{id:string,name:string,issueIds:string[]}>>} [input.modulesByProject]
+ * @param {object} [input.prevFolders] прошлое состояние `folders`
+ * @param {string[]} [input.notes]
+ * @returns {{actions: Array<object>, nextFolders: object, notes: string[]}}
+ */
+export function planFolderSync({
+  folders = [], assignments = {}, workspaceSlugs = new Map(), projects = new Map(),
+  tasks = new Map(), sessionTaskIds = {}, prevFolders = {}, notes = [],
+} = {}) {
+  const actions = [];
+  const nextFolders = JSON.parse(JSON.stringify(prevFolders || {}));
+  const allProjects = [...projects.values()].filter(Boolean);
+  const usedBySlug = new Map();
+  for (const project of allProjects) {
+    if (!project.slug) continue;
+    if (!usedBySlug.has(project.slug)) usedBySlug.set(project.slug, new Set());
+    if (project.identifier) usedBySlug.get(project.slug).add(String(project.identifier).toUpperCase());
+  }
+  const slugWorkspaces = new Map();
+  for (const [workspaceId, slug] of workspaceSlugs.entries()) slugWorkspaces.set(slug, workspaceId);
+  const matchedProjects = new Set();
+  for (const folder of folders) {
+    if (!folder || !folder.id || !folder.name) continue;
+    const slug = workspaceSlugs.get(folder.workspaceId) || '';
+    if (!slug) {
+      notes.push(`папка «${folder.name}»: рабочая область ${folder.workspaceId || '?'} не найдена — пропуск`);
+      continue;
+    }
+    const slugProjects = allProjects.filter((project) => project.slug === slug);
+    const prev = (prevFolders && prevFolders[folder.id]) || {};
+    let project = slugProjects.find((item) => item.id === prev.projectId);
+    if (!project) {
+      project = slugProjects.find((item) => String(item.name || '').trim().toLowerCase() === String(folder.name).trim().toLowerCase());
+    }
+    if (project) matchedProjects.add(project.id);
+    let projectAction = 'exists';
+    let identifier = project ? project.identifier : '';
+    let effectiveName = folder.name;
+    let folderRename = null;
+    if (!project) {
+      projectAction = 'create';
+      const used = usedBySlug.get(slug) || new Set();
+      identifier = folderIdentifier(folder.name, used);
+      used.add(identifier);
+      usedBySlug.set(slug, used);
+    } else if (project.name !== folder.name) {
+      // Кто менял имя: если изменился проект Plane, переименовываем папку DSH;
+      // если папка (или оба) — переименовываем проект.
+      if (prev.name && folder.name === prev.name && project.name !== prev.name) {
+        effectiveName = project.name;
+        folderRename = { folderId: folder.id, name: project.name, from: folder.name };
+      } else {
+        projectAction = 'rename';
+      }
+    }
+    const migrations = new Map();
+    for (const [sessionId, folderId] of Object.entries(assignments || {})) {
+      if (folderId !== folder.id) continue;
+      const taskId = sessionTaskIds[sessionId];
+      if (!taskId) continue;
+      const task = tasks.get(taskId);
+      if (!task || !task.issueId) continue;
+      if (project && task.projectId === project.id) continue;
+      if (!migrations.has(taskId)) {
+        migrations.set(taskId, {
+          taskId, fromTaskId: taskId, fromProjectId: task.projectId, fromIssueId: task.issueId,
+          fromProject: task.project, fromSlug: task.slug, sessionIds: [],
+        });
+      }
+      migrations.get(taskId).sessionIds.push(sessionId);
+    }
+    actions.push({
+      kind: 'folder', folderId: folder.id, name: effectiveName, workspaceId: folder.workspaceId,
+      slug, projectId: project ? project.id : null, project: project ? project.identifier : identifier,
+      projectIdentifier: identifier, projectAction, renameFrom: project ? project.name : null,
+      folderRename, migrate: [...migrations.values()],
+    });
+    nextFolders[folder.id] = {
+      projectId: project ? project.id : null, identifier, slug, name: effectiveName,
+    };
+  }
+  // Обратная сторона: проект в Plane без пары в DSH → создать папку DSH
+  // (служебный проект SES — контейнер сессий без папки, его не зеркалим).
+  for (const project of allProjects) {
+    if (!project.slug || !project.name) continue;
+    if (String(project.identifier || '').toUpperCase() === 'SES') continue;
+    if (matchedProjects.has(project.id)) continue;
+    if (Object.values(prevFolders || {}).some((f) => f && f.projectId === project.id)) continue;
+    const workspaceId = slugWorkspaces.get(project.slug);
+    if (!workspaceId) continue;
+    const folderId = `f-plane-${project.id}`;
+    actions.push({
+      kind: 'folder', folderId, folderIdNew: folderId, name: project.name, workspaceId,
+      slug: project.slug, projectId: project.id, project: project.identifier, projectIdentifier: project.identifier,
+      projectAction: 'exists', folderCreate: true, renameFrom: null, folderRename: null, migrate: [],
+    });
+    nextFolders[folderId] = { projectId: project.id, identifier: project.identifier, slug: project.slug, name: project.name };
+  }
+  return { actions, nextFolders, notes };
+}
+
+/** Задачи в проектах-папках без сессии DSH → создать сессию и назначить папке. */
+export function planTaskSessions({ tasks = new Map(), boundTaskIds = new Set(), projectFolders = new Map(), prevTaskSessions = {}, notes = [] } = {}) {
+  const actions = [];
+  for (const [taskId, task] of tasks) {
+    if (!task || !task.issueId) continue;
+    if (boundTaskIds.has(taskId)) continue;
+    if (prevTaskSessions && prevTaskSessions[taskId]) continue;
+    const folderId = projectFolders.get(task.projectId);
+    if (!folderId) continue;
+    if (task.stateGroup === 'completed' || task.stateGroup === 'cancelled') continue;
+    actions.push({
+      kind: 'create-session', taskId, projectId: task.projectId, project: task.project,
+      slug: task.slug, name: task.name || taskId, folderId, issueId: task.issueId,
+    });
+  }
+  return { actions, notes };
+}
+
 /** Убрать записи о сессиях, которых давно нет: состояние не растёт бесконечно. */
 export function pruneState(state, { sessions = [], now = Date.now(), maxAgeMs = DEFAULT_LOOKBACK_MS } = {}) {
   const next = JSON.parse(JSON.stringify((state && state.sessions) || {}));
@@ -519,7 +726,10 @@ export function pruneState(state, { sessions = [], now = Date.now(), maxAgeMs = 
     const stamp = (entry && (entry.closedAt || entry.archivedAt || entry.createdAt)) || 0;
     if (!stamp || now - stamp > maxAgeMs) delete next[id];
   }
-  return { version: 1, sessions: next };
+  const result = { version: 1, sessions: next };
+  if (state && state.folders && typeof state.folders === 'object') result.folders = state.folders;
+  if (state && state.taskSessions && typeof state.taskSessions === 'object') result.taskSessions = state.taskSessions;
+  return result;
 }
 
 export { ALIAS_FILE };
@@ -540,5 +750,8 @@ export function narrowState(prev, next, taskId) {
   for (const [id, entry] of Object.entries((prev && prev.sessions) || {})) {
     if (entry && entry.taskId === taskId && !((next && next.sessions) || {})[id]) delete out[id];
   }
-  return { version: 1, sessions: out };
+  const result = { version: 1, sessions: out };
+  if (prev && prev.folders && typeof prev.folders === 'object') result.folders = prev.folders;
+  if (prev && prev.taskSessions && typeof prev.taskSessions === 'object') result.taskSessions = prev.taskSessions;
+  return result;
 }

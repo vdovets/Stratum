@@ -358,7 +358,7 @@ function createReconciler(options = {}) {
 
       let topicSynced = false;
       if (b.threadId && title && !isServiceTopic(b, null, null, TOPIC_ALIASES)) {
-        const want = topicNameOf(area, title);
+        const want = topicNameOf(area, title, b.sessionId || b.key);
         // Имена сверяем на каждой сверке; живость темы (тот же editForumTopic)
         // проверяем реже — раз в TOPIC_LIVENESS_MS, если имя не менялось.
         const mustRename = want !== b.topicName;

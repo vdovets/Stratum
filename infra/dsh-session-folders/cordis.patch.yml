@@ -1,0 +1,5 @@
+# Плагин виртуальных папок сессий: host-маршруты /api/stratum-folders/* и
+# клиентская половина (дерево папок в сайдбаре + пункт контекстного меню).
+- insert:
+    - id: stratum-session-folders
+      name: '@stratum/session-folders'

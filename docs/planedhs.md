@@ -233,8 +233,9 @@ node scripts/plane-reconcile.mjs --json --days 3    # машинный отчё�
   длины; интерфейс рисует иерархию, в старых версиях — до 5 уровней
   ([release notes](https://newreleases.io/project/github/makeplane/plane/release/v0.13-dev),
   [модель `parent`](https://github.com/johnxie/awesome-code-docs/blob/5bda1be23c6806e003283a4fa27a754fff54c7af/tutorials/plane-tutorial/03-issue-tracking.md));
-- **модули** — плоские «папки-разделы» (вложенных модулей нет), их можно держать как
-  тематические разделы внутри проекта;
+- **проекты** — папки верхнего уровня: папка DSH = проект Plane (`Регламентные
+  сессии` → `RS`), сессия = задача; вложенных папок нет. Движок сам заводит проект
+  папки и переносит туда задачи (`session-folders.json`, состояние — `folders`).
 - **cycles** — время, **initiatives** — над проектами.
 
 Проверено на нашем стенде: `Issue.parent` — `ForeignKey(Issue)`, то есть дерево

@@ -1000,3 +1000,20 @@ Discover и 282 официальных пакета. Наше измерение
 | Откат | `plugin_manager remove_bundle dsh-genui` + перезагрузка страницы |
 
 | `@stratum/dsh-laptop-mcp` | 0.1.0 | свой (link) | Мост к Perplexity на ноутбуке: `http://172.20.0.1:8410/mcp`, 34 инструмента `pplx_*`; `failOnStartupError: false` — выключенный ноутбук не валит старт |
+
+## Установлено 2026-12-14: `@stratum/session-folders` 0.1.0 (виртуальные папки сессий)
+
+**Зачем.** Штатный «перенос в рабочую область» (`dsh-manage-session`) отказывает
+открытым сессиям кодом `session-live`: сессия живёт в памяти хоста. Нужные
+сессии (регламент, текущая переписка) как раз открыты, а рабочую папку/cwd им
+менять нельзя. Виртуальная папка — метка интерфейса: сессия остаётся на месте,
+но в сайдбаре лежит в складной группе.
+
+| Поле | Значение |
+|---|---|
+| Пакет | `@stratum/session-folders` 0.1.0 (наш код, `infra/dsh-session-folders`, MIT) |
+| Что проверили | host-половина пишет только `$DSH_HOME/storages/session-folders.json`, маршруты `/api/stratum-folders/state` и `/action` через `ctx.connection.fetch.register` (кука владельца); сети наружу, `eval`, `child_process` нет; клиент — только `React`/DOM, свой `/api`, читает `data-row-key` штатного сайдбара; тесты 13/13 |
+| Установка | `plugin_manager install_bundle /workspace/.worktrees/session-folders-65/infra/dsh-session-folders` → `application: applied` (до мержа, из worktree); после мержа переустановить из `/workspace/infra/dsh-session-folders` |
+| Проверено живьём | папка «Регламентные сессии» под `workspace` с сессией «Свод долгов регламента»; сворачивание/разворачивание; меню «…» → «В папку» → «Регламентные сессии / Новая папка…»; контекстное меню на строке папки; диалог «Новая папка» открывается и закрывается; без куки API 401 |
+| Где видно | левый сайдбар под рабочей областью; меню сессии «…» → «В папку»; файл `~/.dsh/storages/session-folders.json` |
+| Откат | `plugin_manager remove_bundle @stratum/session-folders` и перезагрузка страницы; файл папок можно оставить |
