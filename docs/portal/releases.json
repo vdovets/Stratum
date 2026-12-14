@@ -10,6 +10,14 @@
       "summary": "Проверка живости больше не переименовывает адресата. Проба шла"
     },
     {
+      "project": "portal",
+      "version": "1.32.0",
+      "tag": "portal-v1.32.0",
+      "date": "2026-12-14",
+      "commit": "dac87c8",
+      "summary": "feat(portal): drive the site menu from a page registry (#740)"
+    },
+    {
       "project": "tgbridge",
       "version": "1.32.0",
       "tag": "tgbridge-v1.32.0",
