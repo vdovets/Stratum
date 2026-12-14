@@ -187,3 +187,26 @@ id 20 — 691200 с (8 суток) при недельном цикле. У «Б
 «последняя проверка (важная)». Полный список пушей эта Kuma не отдаёт: события
 `monitorHeartbeatList*` отвечают таймаутом 20 с, и команда стала бы 40-секундной.
 Задача «показать последний пуш» остаётся в бэклоге.
+
+## Память: «Свежесть памяти» (15.12)
+
+Отдельный push-монитор **«Свежесть памяти»**, не путать с id 29 «Индекс памяти»
+(тот отвечает, прошла ли ночная сборка; heartbeat 50 ч). Этот смотрит на возраст
+самого индекса: `infra/memory-search/memory-freshness.sh` читает `builtAt` из
+`.cache/memory-index.json`, старше **36 ч** → `down age-Nh`, свежее → `up age-Nh`,
+нет индекса → `down no-index`, битый JSON → `down parse-error`.
+
+- Запуск: `memory-freshness.timer` каждый час (`memory-freshness.service`,
+  oneshot); возраст по UTC `builtAt`, не по mtime.
+- Push-URL: `/etc/stratum/kuma-memory-fresh.push` (600, в git не попадает).
+- Установка на хосте: `sudo bash scripts/install-memory-freshness.sh` (план),
+  затем `--apply`; монитор создаётся в Kuma (UI или `kuma-monitor.mjs`
+  с `KUMA_TOTP_FILE`), канал «Telegram · тема Алерты», heartbeat 2–3 ч.
+- Тесты: `node --test infra/memory-search/freshness.test.mjs` (8 проверок без сети).
+- Проверка: `node scripts/kuma-monitor.mjs status <id>` — UP; ручной прогон
+  `sudo /usr/local/bin/memory-freshness.sh` печатает `up: индекс собран N ч назад`;
+  для проверки `down` в тесте подменяют `builtAt` старше 36 ч.
+- Откат: удалить монитор и URL, `systemctl disable --now memory-freshness.timer`,
+  `rm /etc/systemd/system/memory-freshness.{service,timer}`, `systemctl daemon-reload`.
+- Статус применения: <!-- memory-freshness-status --> ожидает создания монитора и
+  установки таймера на хосте (нужны 2FA/UI и доступ к systemd).

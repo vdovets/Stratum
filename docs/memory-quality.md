@@ -40,10 +40,27 @@
 node scripts/memory-quality.mjs                        # только метрики
 node scripts/memory-quality.mjs --write                # дописать в journal/memory-runs.json
 node scripts/memory-quality.mjs --write --update-doc   # + таблица на странице портала
+node scripts/memory-quality.mjs --write --update-doc --update-state  # + динамика в state.json
 ```
 
 Прогон идёт через `scripts/memory-search.mjs --query --json`: тот же путь, что у
 агента, поэтому метрика не расходится с реальностью.
+
+## Недельный Виток и `state.json`
+
+Раз в неделю Виток (шаг 6 `docs/spiral/prompt.md`) запускает
+`node scripts/memory-quality.mjs --write --update-doc --update-state`. Это даёт
+три следа: прогон в `journal/memory-runs.json`, таблицу на странице портала и
+раздел `memory` в `docs/spiral/state.json`:
+
+- `baseline` — первый прогон набора (13.12: Hit@1 4/12, Hit@5 10/12, ~2329 токенов);
+- `latest` — последний прогон;
+- `delta` — `latest - baseline` по Hit@1, Hit@5, MRR и токенам;
+- `runs` — последние 50 прогонов без построчных ответов (они остаются в журнале).
+
+Это и есть «эффект до/после» для памяти: цифры видны в `state.json` и на странице
+«Спираль», а не только в чате. Набор из 12 вопросов не меняется; расширенный
+набор 30–50 — отдельная базовая линия (P3).
 
 ## Как набор вопросов растёт
 
@@ -73,4 +90,7 @@ node scripts/memory-quality.mjs --write --update-doc   # + таблица на �
 ## Долги, которые уже названы
 
 - Покрытие: `AGENTS.md`, `projects/*/docs`, `infra/*.md` вне индекса (следующий этап).
-- Свежесть индекса не в Kuma отдельным монитором «Свежесть памяти» (следующий этап).
+- Качество P3: Hit@1 4/12 → цель ≥ 8/12; гибридный поиск и набор 30–50 вопросов.
+- Кэш на уровне чанка: правка одного абзаца пока пересчитывает весь файл.
+- Монитор «Свежесть памяти» описан и покрыт тестами; создание в Kuma и установка
+  таймера на хосте требуют 2FA/доступа к хосту.

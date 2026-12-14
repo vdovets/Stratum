@@ -81,6 +81,7 @@ node scripts/memory-state.mjs --check  # код 1, если индекса не�
 | когда (UTC) | вопросов | Hit@1 | Hit@5 | MRR | токенов в ответе | время |
 |---|---|---|---|---|---|---|
 | 2026-12-13 01:49 | 12 | 4 | 10 | 0.471 | ~2329 | 7.1 с |
+| 2026-12-14 21:25 | 12 | 4 | 10 | 0.493 | ~2317 | 11.1 с |
 <!-- runs:end -->
 
 **Базовая линия 13.12:** Hit@1 4 из 12, Hit@5 10 из 12, MRR 0,47. Цель выше
@@ -98,7 +99,7 @@ node scripts/memory-state.mjs --check  # код 1, если индекса не�
 
 ```bash
 node scripts/memory-quality.mjs                          # метрики, ничего не писать
-node scripts/memory-quality.mjs --write --update-doc     # прогон + таблица выше
+node scripts/memory-quality.mjs --write --update-doc --update-state  # + динамика в state.json
 node scripts/memory-search.mjs --query "куда уходят бэкапы"   # один вопрос глазами
 node scripts/memory-search.mjs --stats                   # объём и свежесть индекса
 ```
@@ -109,6 +110,10 @@ node scripts/memory-search.mjs --stats                   # объём и све�
   переиспользовании сверяются `sha1`, `model` и `chunkChars` — контракты в
   [memory-contracts.md](../memory-contracts.md).
 - В индекс не входят `AGENTS.md`, `projects/*/docs`, `infra/*.md` (+12 % корпуса).
-- Свежесть видна в Kuma только как push-статус сборки; отдельного монитора «Свежесть памяти» пока нет.
+- Свежесть в Kuma: id 29 «Индекс памяти» (итог ночной сборки) и отдельный
+  «Свежесть памяти»: индекс старше 36 ч → DOWN, часовой таймер `memory-freshness.timer`
+  (файлы в PR; создание монитора и установка на хосте — с 2FA/доступом к systemd).
+- Каждый недельный Виток пишет динамику в `docs/spiral/state.json` (раздел `memory`):
+  Hit@1/Hit@5/MRR/токены и дельта от базовой линии.
 
 Долги — [docs/backlog.md](../backlog.md), устройство индекса — [memory-search](../memory-search.md).

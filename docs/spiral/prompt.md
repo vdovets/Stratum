@@ -86,6 +86,10 @@
    (вне git) и отчёт в /tmp; state.json и docs/reports/spiral/ не трогай.
    После S1: state.json (stage, runs, metrics) и отчёт docs/reports/spiral/<дата>.md
    обновляются в том же PR; статусы карточек — только с доказательством закрытия.
+   Память проекта (каждую неделю): `node scripts/memory-quality.mjs --write --update-doc --update-state`
+   — прогон 12 вопросов, таблица на странице «Память» и раздел `memory` в state.json
+   (baseline, latest, delta Hit@1/токенов). Набор 12 вопросов не менять; расширенный
+   набор — отдельной базовой линией.
 7. Письмо всегда: node scripts/github-mail.mjs --to stratum@stratum.is
    --tag "[SPIRAL]" --subject "Спираль <дата>: <итог>" --file <отчёт>.
    Есть предложения — второе письмо с --tag "[SPIRAL-IDEA]".
