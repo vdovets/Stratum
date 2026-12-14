@@ -42,20 +42,38 @@ test('checkAcceptance: /tmp — ошибка, путь в inbox — ок', () =>
   assert.deepEqual(inbox.errors, [])
 })
 
-test('checkAcceptance: «до кода», а файл новее первого коммита — предупреждение', () => {
+test('checkAcceptance: носитель новее первого коммита — ошибка по времени файла, а не по словарю', () => {
   const file = process.cwd() + '/inbox/acceptance/2026-12-13-x.md'
   const result = checkAcceptance({
     cardText: card('- приёмка: 3 вопроса, написаны до кода, `inbox/acceptance/2026-12-13-x.md`'),
     stat: stat({ [file]: 2_000 }),
     firstCommitMs: 1_000,
   })
-  assert.deepEqual(result.errors, [])
-  assert.match(result.warnings.join(' '), /новее первого коммита/)
+  assert.match(result.errors.join(' '), /новее первого коммита/)
+  const evasive = checkAcceptance({
+    cardText: card('- приёмка: 3 вопроса, написаны после первого черновика, `inbox/acceptance/2026-12-13-x.md`'),
+    stat: stat({ [file]: 2_000 }),
+    firstCommitMs: 1_000,
+  })
+  assert.match(evasive.errors.join(' '), /новее первого коммита/)
+  const measured = checkAcceptance({
+    cardText: card('- приёмка: 3 вопроса, до/после — `inbox/acceptance/2026-12-13-x.md`'),
+    stat: stat({ [file]: 2_000 }),
+    firstCommitMs: 1_000,
+  })
+  assert.match(measured.errors.join(' '), /новее первого коммита/)
+  const explicit = checkAcceptance({
+    cardText: card('- приёмка: 3 вопроса, написаны после кода, `inbox/acceptance/2026-12-13-x.md`'),
+    stat: stat({ [file]: 2_000 }),
+    firstCommitMs: 1_000,
+  })
+  assert.match(explicit.errors.join(' '), /новее первого коммита/)
   const honest = checkAcceptance({
     cardText: card('- приёмка: 3 вопроса, написаны до кода, `inbox/acceptance/2026-12-13-x.md`'),
     stat: stat({ [file]: 500 }),
     firstCommitMs: 1_000,
   })
+  assert.deepEqual(honest.errors, [])
   assert.deepEqual(honest.warnings, [])
 })
 

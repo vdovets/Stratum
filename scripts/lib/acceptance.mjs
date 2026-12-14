@@ -92,9 +92,10 @@ export function checkAcceptance({ cardText = '', stat = () => null, firstCommitM
   if (path.startsWith('/tmp') || path.includes('/tmp/')) {
     errors.push(`носитель приёмки во временном каталоге (${path}) — /tmp исчезает, перенесите в inbox/acceptance/`)
   }
-
-  if (claimsBefore(cardText) && firstCommitMs && mtime > firstCommitMs) {
-    warnings.push('карточка говорит «написаны до кода», а файл новее первого коммита ветки — проверьте честность строки (S-2026-12-0074)')
+  // Время файла — факт, словарь формулировок — нет: носитель новее первого
+  // коммита ветки значит, что вопросы написали после кода, как бы это ни назвали.
+  if (firstCommitMs && mtime > firstCommitMs) {
+    errors.push(LATE_ACCEPTANCE_MARKER + ' — носитель приёмки новее первого коммита ветки (mtime > firstCommitMs): вопросы написаны после кода (S-2026-12-0094)')
   }
   return { path, errors, warnings }
 }
