@@ -4,7 +4,7 @@ branch: portal-deadlinks-1
 branches: [portal-registry-1]
 worktree: .agents/worktrees/portal-deadlinks-1
 pr: —
-status: в работе — PR1 открыт
+status: в работе — ждёт заявку на build.py
 date: 2026-12-14
 guards: —
 ---
