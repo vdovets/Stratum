@@ -2,10 +2,10 @@
 topic: Контроль dgs на Windows: пути с \ больше не обходят границу чтения
 branch: fix/control-windows-paths-14
 worktree: .agents/worktrees/fix/control-windows-14
-pr: —
+pr: #788
 status: в работе
 date: 2026-12-14
-guards: логик 6, навигатор 5, методист 1
+guards: логик 6, навигатор 5, методист 2
 ---
 ## Цель и контракт
 Цель: починить P1 — на Windows-пути `\` обходили `PROTECTED_READ`/`PROTECTED`/`BASH_SECRET_READS` (dgs прочитал профиль без карточки 15:35).
@@ -25,7 +25,7 @@ guards: логик 6, навигатор 5, методист 1
 
 ## Открыто
 - После мержа (infra мержит владелец): на ноутбуке `cd C:\Users\vdove\dsh\repo; git pull --ff-only`, перезапуск dgs (Plugins = 0.7.2), повторить `protected read`.
-- долгов заведено: 1 / в очередь: 0.
+- долгов заведено: 1 (P2: необратимые Windows-команды, `inbox/duty/ledger.md`) / в очередь: 0.
 
 ## Сомнения
 - Необратимые Windows-команды (`Remove-Item`, `del`, `rmdir`) и `Import-Csv`/`[IO.File]` в шелл-список не входят — в очереди P2; нормализация чинит чтение профиля.
