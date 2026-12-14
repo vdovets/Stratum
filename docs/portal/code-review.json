@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T20:59:15.321Z",
+  "updated": "2026-12-14T21:00:56.497Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -407,9 +407,9 @@
       "path": "infra/spiral-beacons",
       "test": "node --test infra/spiral-beacons/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:59:15.253Z",
+      "testsAt": "2026-12-14T21:00:56.497Z",
       "testsSummary": "pass 4, fail 0",
-      "testsStreak": 10,
+      "testsStreak": 2,
       "review": "findings",
       "reviewNote": "E6.8 ревью: last/jump/сброс исправлены; нужно повторное ревью",
       "reviewStreak": 0,

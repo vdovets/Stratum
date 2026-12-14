@@ -69,12 +69,15 @@ window.__ModuleLoader__.load({
       const [query, setQuery] = useState('')
       const [typeFilter, setTypeFilter] = useState('all')
       const [last, setLast] = useState(null)
+      const [view, setView] = useState('beacons')
+      const [sessions, setSessions] = useState([])
       const rootRef = useRef(null)
       const panelRef = useRef(null)
       const buttonRef = useRef(null)
+      const loadSessions = () => { try { const prefix = 'stratum-beacons:v1:'; const list = []; for (let i = 0; i < window.localStorage.length; i++) { const k = window.localStorage.key(i); if (!k || !k.startsWith(prefix)) continue; const sid = k.slice(prefix.length); let n = 0; try { const arr = JSON.parse(window.localStorage.getItem(k) || '[]'); n = Array.isArray(arr) ? arr.length : 0 } catch {} list.push({ id: sid, count: n, current: sid === (sessionId || 'local') }) } setSessions(list.sort((a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || a.id.localeCompare(b.id))) } catch { setSessions([]) } }
       const load = () => { const r = readBeacons(sessionId); setBeacons(r.beacons); setError(r.error); try { const raw = window.localStorage.getItem(LAST(sessionId)); const parsed = raw ? JSON.parse(raw) : null; setLast(isLast(parsed) ? parsed : null) } catch { setLast(null) } }
       useEffect(() => { setBeacons([]); setLabel(''); setError(''); setLast(null); load() }, [sessionId])
-      useEffect(() => { if (open) load() }, [open, sessionId])
+      useEffect(() => { if (open) { load(); loadSessions() } }, [open, sessionId, view])
       const add = () => {
         const current = readBeacons(sessionId)
         if (current.error) { setError(current.error); return }
@@ -136,11 +139,13 @@ window.__ModuleLoader__.load({
         beacons.length ? h('div', { style: S.rail, role: 'navigation', 'aria-label': 'Хроношкала маяков' }, beacons.map((b) => h('button', { key: b.id, type: 'button', style: S.mark, title: `${ICON[b.type]} ${b.label}`, 'aria-label': `Перейти к маяку ${b.label}`, onClick: () => jump(b) }, ICON[b.type]))) : null,
         open ? h('div', { ref: panelRef, tabIndex: -1, id: PANEL_ID, style: S.panel, role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Быстрые маяки' },
           h('div', { style: S.row }, h('strong', {}, 'Быстрые маяки'), h('span', { style: S.small }, 'только локально')),
+          h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, 'aria-pressed': view === 'beacons', onClick: () => setView('beacons') }, 'Маяки'), h('button', { type: 'button', style: S.trigger, 'aria-pressed': view === 'sessions', onClick: () => { setView('sessions'); loadSessions() } }, `Сессии (${sessions.length})`)),
+          view === 'sessions' ? (sessions.length ? sessions.map((x) => h('div', { key: x.id, style: S.item }, h('div', { style: S.row }, h('strong', {}, x.current ? `${x.id} (эта сессия)` : x.id), h('span', { style: S.small }, `${x.count} маяков`)))) : h('div', { style: S.small }, 'Сессий с маяками пока нет.')) : null,
           h('div', { style: S.row }, h('input', { style: S.input, maxLength: 80, placeholder: 'название маяка', 'aria-label': 'Название маяка', value: label, onChange: (e) => setLabel(e.target.value) }), h('select', { style: S.input, 'aria-label': 'Тип маяка', value: type, onChange: (e) => setType(e.target.value) }, TYPES.map(([t, icon]) => h('option', { key: t, value: t }, `${icon} ${t}`))), h('button', { type: 'button', style: S.trigger, onClick: add }, 'Поставить здесь')),
-          h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, onClick: () => step(-1) }, '← Предыдущий'), h('button', { type: 'button', style: S.trigger, onClick: () => step(1) }, 'Следующий →')),
+          view === 'beacons' ? h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, onClick: () => step(-1) }, '← Предыдущий'), h('button', { type: 'button', style: S.trigger, onClick: () => step(1) }, 'Следующий →')) : null,
           h('input', { style: S.input, placeholder: 'поиск по названию', 'aria-label': 'Поиск по маякам', value: query, onChange: (e) => setQuery(e.target.value) }),
           h('select', { style: S.input, 'aria-label': 'Фильтр по типу', value: typeFilter, onChange: (e) => setTypeFilter(e.target.value) }, h('option', { value: 'all' }, 'все типы'), TYPES.map(([t, icon]) => h('option', { key: t, value: t }, `${icon} ${t}`))),
-          last && last.messageId ? h('button', { type: 'button', style: S.trigger, onClick: () => jump(last) }, `Вернуться к последнему: ${last.label || last.messageId}`) : null,
+          last && last.messageId ? h('button', { type: 'button', style: S.trigger, onClick: () => jump(last) }, `Продолжить отсюда: ${last.label || last.messageId}`) : null,
           error ? h('div', { style: S.small, role: 'alert' }, error) : null,
           error && /поврежд/i.test(error) ? h('button', { type: 'button', style: S.trigger, onClick: resetStore }, 'Сбросить повреждённые маяки') : null,
           beacons.filter((b) => (typeFilter === 'all' || b.type === typeFilter) && (!query.trim() || b.label.toLowerCase().includes(query.trim().toLowerCase()))).length ? beacons.filter((b) => (typeFilter === 'all' || b.type === typeFilter) && (!query.trim() || b.label.toLowerCase().includes(query.trim().toLowerCase()))).map((b) => h('div', { key: b.id, style: S.item },

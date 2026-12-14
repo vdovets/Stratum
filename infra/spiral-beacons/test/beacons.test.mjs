@@ -16,7 +16,7 @@ test('client: local-only beacons, timeline, jump and types', () => {
   const c = read('client.js')
   assert.match(c, /conversation\.session\.header\.actions/)
   assert.match(c, /localStorage/)
-  for (const s of ['data-message-id', 'scrollIntoView', 'Предыдущий', 'Следующий', 'Переименовать', 'Удалить', 'Хроношкала', 'checkpoint', 'question', 'decision', 'error', 'resetStore', 'orderOf', 'maxLength', 'Не нашёл сообщение', 'Вернуться к последнему', 'typeFilter', 'stratum-beacons-last']) assert.ok(c.includes(s), s)
+  for (const s of ['data-message-id', 'scrollIntoView', 'Предыдущий', 'Следующий', 'Переименовать', 'Удалить', 'Хроношкала', 'checkpoint', 'question', 'decision', 'error', 'resetStore', 'orderOf', 'maxLength', 'Не нашёл сообщение', 'Продолжить отсюда', 'typeFilter', 'stratum-beacons-last', 'loadSessions', 'Сессии (', 'эта сессия']) assert.ok(c.includes(s), s)
   for (const b of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'eval(', 'new Function']) assert.ok(!c.includes(b), b)
 })
 test('client module is syntactically valid', () => {
