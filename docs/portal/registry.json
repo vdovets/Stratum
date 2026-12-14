@@ -1,20 +1,15 @@
 {
   "version": 1,
-  "note": "Единственный список страниц портала: меню, карта портала (/sitemap.html), подвал и проверки читают его. Порядок строк = порядок меню; группы идут подряд. Строка без собранной страницы роняет сборку, страница без строки — тоже. Новый файл — строкой сюда, а не правкой build.py.",
+  "note": "Единственный список страниц портала: меню, карта портала (/sitemap.html), подвал не входит и проверки читают его. Порядок строк = порядок меню; группы идут подряд; необязательное поле folder собирает страницы группы в папку (корень → папка → страница). Строка без собранной страницы роняет сборку, страница без строки — тоже. Новый файл — строкой сюда, а не правкой build.py.",
   "roots_budget": 7,
   "groups": [
     "Панель",
-    "Stratum One",
-    "Контроль",
-    "Программа",
-    "GitHub",
-    "Бот",
     "DSH",
-    "Тесты",
-    "Сервер",
+    "Бот",
+    "Инфраструктура",
+    "Контроль",
     "Проект",
-    "Аналитика",
-    "Инструменты"
+    "Stratum One"
   ],
   "pages": [
     {
@@ -39,32 +34,165 @@
       "checked": "2026-12-06"
     },
     {
-      "slug": "one.html",
-      "title": "карта",
-      "group": "Stratum One",
-      "source": "docs/planedhs.md",
-      "checked": "2026-12-10"
+      "slug": "analytics.html",
+      "title": "аналитика",
+      "group": "Панель",
+      "source": "docs/portal/analytics.json",
+      "checked": "2026-12-12"
     },
     {
-      "slug": "one-engine.html",
-      "title": "движок",
-      "group": "Stratum One",
-      "source": "docs/planedhs.md",
-      "checked": "2026-12-10"
+      "slug": "dsh.html",
+      "title": "возможности агента",
+      "group": "DSH",
+      "source": "docs/portal/dsh.md",
+      "checked": "2026-12-04"
     },
     {
-      "slug": "one-road.html",
-      "title": "дорога",
-      "group": "Stratum One",
-      "source": "docs/planedhs.md",
-      "checked": "2026-12-10"
-    },
-    {
-      "slug": "manifest.html",
-      "title": "манифест",
-      "group": "Stratum One",
-      "source": "docs/manifest.md",
+      "slug": "agent.html",
+      "title": "агент",
+      "group": "DSH",
+      "source": "docs/spiral-stratum.md",
       "checked": "2026-12-09"
+    },
+    {
+      "slug": "second-opinion.html",
+      "title": "второе мнение",
+      "group": "DSH",
+      "source": "docs/portal/second-opinion.md",
+      "checked": "2026-12-07"
+    },
+    {
+      "slug": "mcp.html",
+      "title": "мост Stratum",
+      "group": "DSH",
+      "source": "docs/portal/mcp.md",
+      "checked": "2026-12-08"
+    },
+    {
+      "slug": "perplexity.html",
+      "title": "Perplexity",
+      "group": "DSH",
+      "source": "docs/portal/perplexity.md",
+      "checked": "2026-12-12"
+    },
+    {
+      "slug": "plane.html",
+      "title": "планер",
+      "group": "DSH",
+      "source": "docs/portal/plane.md",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "models.html",
+      "title": "ИИ-модели",
+      "group": "DSH",
+      "source": "docs/portal/models.md",
+      "checked": "2026-12-04"
+    },
+    {
+      "slug": "memory.html",
+      "title": "память",
+      "group": "DSH",
+      "source": "docs/portal/memory.md",
+      "checked": "2026-12-14"
+    },
+    {
+      "slug": "tools.html",
+      "title": "инструменты",
+      "group": "DSH",
+      "source": "docs/portal/tools.md",
+      "checked": "2026-12-14"
+    },
+    {
+      "slug": "bot.html",
+      "title": "бот: что умеет и команды",
+      "group": "Бот",
+      "source": "docs/portal/bot-features.md",
+      "checked": "2026-12-12"
+    },
+    {
+      "slug": "tags.html",
+      "title": "теги",
+      "group": "Бот",
+      "source": "docs/tags.md",
+      "checked": "2026-12-08"
+    },
+    {
+      "slug": "guide.html",
+      "title": "инструкция бота",
+      "group": "Бот",
+      "source": "docs/portal/guide.md",
+      "checked": "2026-12-03"
+    },
+    {
+      "slug": "code.html",
+      "title": "код бота",
+      "group": "Бот",
+      "source": "projects/tgbridge/src/",
+      "checked": "2026-12-06"
+    },
+    {
+      "slug": "mobile.html",
+      "title": "с телефона",
+      "group": "Бот",
+      "source": "docs/portal/mobile.md",
+      "checked": "2026-12-06"
+    },
+    {
+      "slug": "polygon.html",
+      "title": "полигон",
+      "group": "Бот",
+      "source": "docs/polygon.md",
+      "checked": "2026-12-06"
+    },
+    {
+      "slug": "resources.html",
+      "title": "ресурсы",
+      "group": "Инфраструктура",
+      "source": "docs/inventory.md",
+      "checked": "2026-12-06"
+    },
+    {
+      "slug": "monitoring.html",
+      "title": "мониторинг",
+      "group": "Инфраструктура",
+      "source": "docs/inventory.md",
+      "checked": "2026-12-06"
+    },
+    {
+      "slug": "backup.html",
+      "title": "бэкапы",
+      "group": "Инфраструктура",
+      "source": "docs/backup-checks.md",
+      "checked": "2026-12-06"
+    },
+    {
+      "slug": "dns.html",
+      "title": "DNS",
+      "group": "Инфраструктура",
+      "source": "docs/dns-map.md",
+      "checked": "2026-12-03"
+    },
+    {
+      "slug": "mail.html",
+      "title": "почта и темы",
+      "group": "Инфраструктура",
+      "source": "docs/mail-routes.md",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "infra.html",
+      "title": "инфраструктура",
+      "group": "Инфраструктура",
+      "source": "docs/portal/infra.svg",
+      "checked": "2026-12-06"
+    },
+    {
+      "slug": "recovery.html",
+      "title": "восстановление",
+      "group": "Инфраструктура",
+      "source": "docs/recovery.md",
+      "checked": "2026-12-03"
     },
     {
       "slug": "control.html",
@@ -144,235 +272,59 @@
       "checked": "2026-12-06"
     },
     {
-      "slug": "program-about.html",
-      "title": "о программе",
-      "group": "Программа",
-      "source": "docs/program/about.md",
-      "checked": "2026-12-14"
-    },
-    {
-      "slug": "program.html",
-      "title": "план",
-      "group": "Программа",
-      "source": "docs/program/plan.json",
-      "checked": "2026-12-14"
-    },
-    {
-      "slug": "program-map.html",
-      "title": "карта программы",
-      "group": "Программа",
-      "source": "docs/program/plan.json",
-      "checked": "2026-12-14"
-    },
-    {
-      "slug": "program-log.html",
-      "title": "журнал программы",
-      "group": "Программа",
-      "source": "docs/program/log.jsonl",
-      "checked": "2026-12-14"
-    },
-    {
-      "slug": "program-school.html",
-      "title": "школа",
-      "group": "Программа",
-      "source": "docs/program/school.md",
-      "checked": "2026-12-14"
-    },
-    {
       "slug": "github.html",
       "title": "правила и цикл",
-      "group": "GitHub",
+      "group": "Контроль",
       "source": "docs/github/portal.md",
       "checked": "2026-12-09"
     },
     {
-      "slug": "bot.html",
-      "title": "бот: что умеет и команды",
-      "group": "Бот",
-      "source": "docs/portal/bot-features.md",
-      "checked": "2026-12-12"
-    },
-    {
-      "slug": "tags.html",
-      "title": "теги",
-      "group": "Бот",
-      "source": "docs/tags.md",
-      "checked": "2026-12-08"
-    },
-    {
-      "slug": "guide.html",
-      "title": "инструкция бота",
-      "group": "Бот",
-      "source": "docs/portal/guide.md",
-      "checked": "2026-12-03"
-    },
-    {
-      "slug": "code.html",
-      "title": "код бота",
-      "group": "Бот",
-      "source": "projects/tgbridge/src/",
-      "checked": "2026-12-06"
-    },
-    {
-      "slug": "mobile.html",
-      "title": "с телефона",
-      "group": "Бот",
-      "source": "docs/portal/mobile.md",
-      "checked": "2026-12-06"
-    },
-    {
-      "slug": "polygon.html",
-      "title": "полигон",
-      "group": "Бот",
-      "source": "docs/polygon.md",
-      "checked": "2026-12-06"
-    },
-    {
-      "slug": "dsh.html",
-      "title": "возможности агента",
-      "group": "DSH",
-      "source": "docs/portal/dsh.md",
-      "checked": "2026-12-04"
-    },
-    {
-      "slug": "agent.html",
-      "title": "агент",
-      "group": "DSH",
-      "source": "docs/spiral-stratum.md",
-      "checked": "2026-12-09"
-    },
-    {
-      "slug": "second-opinion.html",
-      "title": "второе мнение",
-      "group": "DSH",
-      "source": "docs/portal/second-opinion.md",
-      "checked": "2026-12-07"
-    },
-    {
-      "slug": "mcp.html",
-      "title": "мост Stratum",
-      "group": "DSH",
-      "source": "docs/portal/mcp.md",
-      "checked": "2026-12-08"
-    },
-    {
-      "slug": "perplexity.html",
-      "title": "Perplexity",
-      "group": "DSH",
-      "source": "docs/portal/perplexity.md",
-      "checked": "2026-12-12"
-    },
-    {
-      "slug": "plane.html",
-      "title": "планер",
-      "group": "DSH",
-      "source": "docs/portal/plane.md",
-      "checked": "2026-12-11"
-    },
-    {
-      "slug": "models.html",
-      "title": "ИИ-модели",
-      "group": "DSH",
-      "source": "docs/portal/models.md",
-      "checked": "2026-12-04"
-    },
-    {
-      "slug": "memory.html",
-      "title": "память",
-      "group": "DSH",
-      "source": "docs/portal/memory.md",
-      "checked": "2026-12-14"
-    },
-    {
       "slug": "recon.html",
       "title": "сверка",
-      "group": "Тесты",
+      "group": "Контроль",
       "source": "docs/recon/",
-      "checked": "2026-12-06"
+      "checked": "2026-12-06",
+      "folder": "Тесты"
     },
     {
       "slug": "map.html",
       "title": "карта бота",
-      "group": "Тесты",
+      "group": "Контроль",
       "source": "docs/tgbridge-test-plan.md",
-      "checked": "2026-12-03"
+      "checked": "2026-12-03",
+      "folder": "Тесты"
     },
     {
       "slug": "server-tests.html",
       "title": "тесты сервера",
-      "group": "Тесты",
+      "group": "Контроль",
       "source": "docs/server-test-plan.md",
-      "checked": "2026-12-03"
+      "checked": "2026-12-03",
+      "folder": "Тесты"
     },
     {
       "slug": "security-tests.html",
       "title": "тесты безопасности",
-      "group": "Тесты",
+      "group": "Контроль",
       "source": "docs/security-test-plan.md",
-      "checked": "2026-12-03"
+      "checked": "2026-12-03",
+      "folder": "Тесты"
     },
     {
       "slug": "journal-tests.html",
       "title": "тесты журнала",
-      "group": "Тесты",
+      "group": "Контроль",
       "source": "journal/test-plan.json",
-      "checked": "2026-12-03"
+      "checked": "2026-12-03",
+      "folder": "Тесты"
     },
     {
       "slug": "journal-findings.html",
       "title": "находки",
-      "group": "Тесты",
+      "group": "Контроль",
       "source": "journal/test-findings.json",
-      "checked": "2026-12-03"
-    },
-    {
-      "slug": "resources.html",
-      "title": "ресурсы",
-      "group": "Сервер",
-      "source": "docs/inventory.md",
-      "checked": "2026-12-06"
-    },
-    {
-      "slug": "monitoring.html",
-      "title": "мониторинг",
-      "group": "Сервер",
-      "source": "docs/inventory.md",
-      "checked": "2026-12-06"
-    },
-    {
-      "slug": "backup.html",
-      "title": "бэкапы",
-      "group": "Сервер",
-      "source": "docs/backup-checks.md",
-      "checked": "2026-12-06"
-    },
-    {
-      "slug": "dns.html",
-      "title": "DNS",
-      "group": "Сервер",
-      "source": "docs/dns-map.md",
-      "checked": "2026-12-03"
-    },
-    {
-      "slug": "mail.html",
-      "title": "почта и темы",
-      "group": "Сервер",
-      "source": "docs/mail-routes.md",
-      "checked": "2026-12-11"
-    },
-    {
-      "slug": "infra.html",
-      "title": "инфраструктура",
-      "group": "Сервер",
-      "source": "docs/portal/infra.svg",
-      "checked": "2026-12-06"
-    },
-    {
-      "slug": "recovery.html",
-      "title": "восстановление",
-      "group": "Сервер",
-      "source": "docs/recovery.md",
-      "checked": "2026-12-03"
+      "checked": "2026-12-03",
+      "folder": "Тесты"
     },
     {
       "slug": "incidents.html",
@@ -452,18 +404,72 @@
       "checked": "2026-12-06"
     },
     {
-      "slug": "analytics.html",
-      "title": "аналитика",
-      "group": "Аналитика",
-      "source": "docs/portal/analytics.json",
-      "checked": "2026-12-12"
+      "slug": "program-about.html",
+      "title": "о программе",
+      "group": "Проект",
+      "source": "docs/program/about.md",
+      "checked": "2026-12-14",
+      "folder": "Программа"
     },
     {
-      "slug": "tools.html",
-      "title": "инструменты",
-      "group": "Инструменты",
-      "source": "docs/portal/tools.md",
-      "checked": "2026-12-14"
+      "slug": "program.html",
+      "title": "план",
+      "group": "Проект",
+      "source": "docs/program/plan.json",
+      "checked": "2026-12-14",
+      "folder": "Программа"
+    },
+    {
+      "slug": "program-map.html",
+      "title": "карта программы",
+      "group": "Проект",
+      "source": "docs/program/plan.json",
+      "checked": "2026-12-14",
+      "folder": "Программа"
+    },
+    {
+      "slug": "program-log.html",
+      "title": "журнал программы",
+      "group": "Проект",
+      "source": "docs/program/log.jsonl",
+      "checked": "2026-12-14",
+      "folder": "Программа"
+    },
+    {
+      "slug": "program-school.html",
+      "title": "школа",
+      "group": "Проект",
+      "source": "docs/program/school.md",
+      "checked": "2026-12-14",
+      "folder": "Программа"
+    },
+    {
+      "slug": "one.html",
+      "title": "карта",
+      "group": "Stratum One",
+      "source": "docs/planedhs.md",
+      "checked": "2026-12-10"
+    },
+    {
+      "slug": "one-engine.html",
+      "title": "движок",
+      "group": "Stratum One",
+      "source": "docs/planedhs.md",
+      "checked": "2026-12-10"
+    },
+    {
+      "slug": "one-road.html",
+      "title": "дорога",
+      "group": "Stratum One",
+      "source": "docs/planedhs.md",
+      "checked": "2026-12-10"
+    },
+    {
+      "slug": "manifest.html",
+      "title": "манифест",
+      "group": "Stratum One",
+      "source": "docs/manifest.md",
+      "checked": "2026-12-09"
     }
   ]
 }

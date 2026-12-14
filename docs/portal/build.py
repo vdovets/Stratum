@@ -71,7 +71,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.32.0'
+VERSION = '1.33.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -134,25 +134,27 @@ BUILD = build_info()
 
 # Страница → подпись в меню → группа → источник → дата проверки.
 # Единственный список — реестр docs/portal/registry.json: меню (NAV_TREE больше нет),
-# карта портала, подвал и проверки собираются из него, поэтому страница не может
+# карта портала и проверки собираются из него, поэтому страница не может
 # выпасть из одного места и остаться в другом. PAGES ниже — вид реестра для читателей.
 REGISTRY_JSON = os.path.join(REPO, 'docs', 'portal', 'registry.json')
 
 
 def load_pages(path=REGISTRY_JSON):
-    """Страницы портала из реестра: строка реестра → кортеж PAGES."""
+    """Страницы портала из реестра: строка реестра → кортеж PAGES и папка меню."""
     with open(path, encoding='utf-8') as handle:
         registry = json.load(handle)
+    rows = registry.get('pages', [])
     pages = [
         (row['slug'], row['title'], row['group'], row['source'], row['checked'])
-        for row in registry.get('pages', [])
+        for row in rows
     ]
+    folders = {row['slug']: (row.get('folder') or '') for row in rows}
     if not pages:
         raise SystemExit('registry.json: нет списка страниц')
-    return pages
+    return pages, folders
 
 
-PAGES = load_pages()
+PAGES, PAGE_FOLDER = load_pages()
 
 CSS = """
 :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
@@ -305,7 +307,7 @@ details.plan-item p { margin:8px 10px; }
 # Внешние ссылки меню — единственное, что не является страницей портала.
 # Ставятся в конец своей группы.
 NAV_EXTERNAL = {
-    'Сервер': [('https://status.offlinenet.io', 'статус · Kuma'),
+    'Инфраструктура': [('https://status.offlinenet.io', 'статус · Kuma'),
                ('https://infra.offlinenet.io', 'стеки · Portainer'),
                ('https://logs.offlinenet.io', 'логи · Dozzle')],
     'Проект': [('https://offlinenet.tech', 'витрина · offlinenet.tech'),
@@ -314,20 +316,36 @@ NAV_EXTERNAL = {
 
 
 def nav_tree():
-    """Группы меню: страницы из PAGES в их порядке плюс внешние ссылки группы.
+    """Группы меню: страницы реестра в их порядке (с папками) плюс внешние ссылки.
 
     Отдельного списка меню нет намеренно: пока их было два (NAV_TREE и PAGES),
     три страницы (control, plugins, mobile) жили в меню, но выпали из карты
     портала — владелец видел 21 страницу при 24 живых. Теперь разойтись нечему.
+    Папка (поле `folder` в реестре) собирает подряд идущие страницы группы в
+    сворачиваемый подсписок — один уровень, корень → папка → страница.
     """
-    tree, seen = [], set()
+    tree, seen, seen_folders = [], set(), set()
     for href, label, group, _source, _checked in PAGES:
         if not tree or tree[-1][0] != group:
             if group in seen:
                 raise SystemExit(f'PAGES: группа «{group}» должна идти подряд')
             seen.add(group)
+            seen_folders = set()
             tree.append((group, []))
-        tree[-1][1].append((href, label))
+        folder = PAGE_FOLDER.get(href, '')
+        items = tree[-1][1]
+        last = items[-1] if items else None
+        last_folder = last[1] if isinstance(last, tuple) and len(last) == 3 and last[0] == 'folder' else None
+        if folder:
+            if last_folder == folder:
+                last[2].append((href, label))
+            else:
+                if folder in seen_folders:
+                    raise SystemExit(f'PAGES: папка «{folder}» в группе «{group}» должна идти подряд')
+                seen_folders.add(folder)
+                items.append(('folder', folder, [(href, label)]))
+        else:
+            items.append((href, label))
     external = {g: list(items) for g, items in NAV_EXTERNAL.items()}
     for _group, items in tree:
         items.extend(external.pop(_group, []))
@@ -336,13 +354,22 @@ def nav_tree():
     return tree
 
 
+def _nav_link(href, label, active):
+    return f'<li{" class=active" if href == active else ""}><a href="{href}">{label}</a></li>'
+
+
 def nav(active):
     parts = ['<aside class="sidenav"><div class="navtitle">навигатор</div>']
     for group, items in nav_tree():
-        links = ''.join(
-            f'<li{" class=active" if href == active else ""}><a href="{href}">{label}</a></li>'
-            for href, label in items)
-        parts.append(f'<details open><summary>{group}</summary><ul>{links}</ul></details>')
+        chunks = []
+        for item in items:
+            if isinstance(item, tuple) and len(item) == 3 and item[0] == 'folder':
+                sub = ''.join(_nav_link(href, label, active) for href, label in item[2])
+                chunks.append(f'<li><details open><summary>{item[1]}</summary><ul>{sub}</ul></details></li>')
+            else:
+                href, label = item
+                chunks.append(_nav_link(href, label, active))
+        parts.append(f'<details open><summary>{group}</summary><ul>{"".join(chunks)}</ul></details>')
     parts.append('</aside>')
     return ''.join(parts)
 
