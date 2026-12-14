@@ -22,6 +22,7 @@ INCIDENTS = os.path.join(REPO, 'docs', 'spiral', 'incidents')
 IMPROVEMENTS = os.path.join(REPO, 'docs', 'improvements.json')
 EVENTS = os.path.join(REPO, 'var', 'spiral', 'events.jsonl')
 NORMA_RUN = os.path.join(REPO, 'var', 'norma', 'last-run.json')
+NORMA_PACKAGES = os.path.join(REPO, 'var', 'norma', 'packages')
 LEGACY_EVENTS = os.path.join(REPO, '.cache', 'spiral', 'events.jsonl')
 
 # Модули шины: подпись и статус — презентация; статус считается только из журнала.
@@ -264,7 +265,32 @@ def _norma():
             + rows + '</table>'
             f'<p class=meta>Прогон {when} · находок {run.get("findings", 0)}'
             f' (P1 {counts.get("P1", 0)}, P2 {counts.get("P2", 0)}, P3 {counts.get("P3", 0)})'
-            ' · <a href="https://github.com/vdovets/Stratum/blob/main/docs/norma/contract.md">контракт</a></p>')
+            ' · <a href="https://github.com/vdovets/Stratum/blob/main/docs/norma/contract.md">контракт</a></p>'
+            + _norma_package())
+
+
+def _norma_package():
+    """Последний пакет-пример: черновик правок, ничего не изменено."""
+    try:
+        names = sorted(n for n in os.listdir(NORMA_PACKAGES) if n.endswith('.json'))
+    except OSError:
+        names = []
+    if not names:
+        return ('<p class=meta>Пакетов-примеров пока нет: '
+                '<code>node scripts/norma.mjs package --live</code>.</p>')
+    pkg = _load(os.path.join(NORMA_PACKAGES, names[-1]), {})
+    rows = ''.join(
+        f'<tr><td>{html.escape(str(i.get("severity", "")))}</td>'
+        f'<td>{html.escape(str(i.get("file", "")))}:{html.escape(str(i.get("line", "")))}</td>'
+        f'<td>{html.escape(str(i.get("ref", "")))}</td>'
+        f'<td class=meta>{html.escape(str(i.get("proposal", "")))}</td></tr>'
+        for i in (pkg.get('findings') or [])[:6])
+    return ('<h3>Пакет-пример</h3>'
+            f'<p class=meta>{html.escape(str(pkg.get("id", "")))} · '
+            f'{html.escape(str(pkg.get("kind", "")))} · {pkg.get("items", 0)} находок · '
+            'черновик, ничего не изменено</p>'
+            '<table><tr><th>P</th><th>Где</th><th>Ссылка</th><th>Предложение</th></tr>'
+            + rows + '</table>')
 
 
 def _modules_table(events):

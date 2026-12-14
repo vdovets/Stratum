@@ -8,12 +8,16 @@
 //   node scripts/norma.mjs            # прогон, запись var/norma, сводка
 //   node scripts/norma.mjs --json     # машиночитаемо
 //   node scripts/norma.mjs --check    # код 1, если есть находка P1
+//   node scripts/norma.mjs package --limit 10   # черновик правок (ничего не меняет)
+//   node scripts/norma.mjs package --live        # только живой корпус: без backlog/истории/сессий
+//   (--per-file N — не больше N находок из одного файла, по умолчанию 2)
 //   node scripts/norma.mjs list       # перечитать последний прогон
 //
 // Контракт: docs/norma/contract.md. Тест: scripts/norma.test.mjs.
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { emit } from './lib/spiral-events.mjs'
+import { buildPackage, printPackage, writePackage } from './lib/norma-package.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -369,6 +373,33 @@ export function exitCodeFor({ counts, stats }) {
 
 function main(argv) {
   const args = new Set(argv.slice(2))
+  if (args.has('package')) {
+    const limitAt = argv.indexOf('--limit')
+    const limit = limitAt > -1 ? Number(argv[limitAt + 1]) || 10 : 10
+    const kindAt = argv.indexOf('--kind')
+    const kind = kindAt > -1 ? argv[kindAt + 1] : 'dangling'
+    let findings = readFindings()
+    if (findings.length === 0) {
+      const fresh = scanCorpus({ resolveIgnored: gitIgnoredList })
+      saveRun(fresh, Date.now(), null)
+      findings = fresh.findings
+    }
+    const exclude = args.has('--live')
+      ? ['docs/backlog.md', 'docs/history/', 'docs/sessions/', 'docs/reports/']
+      : []
+    const perFileAt = argv.indexOf('--per-file')
+    const perFile = perFileAt > -1 ? Number(argv[perFileAt + 1]) || 2 : 2
+    const pkg = buildPackage(findings, { kind, limit, exclude, perFile })
+    if (pkg.items === 0) {
+      console.error(`norma package: находок «${kind}» нет`)
+      return 0
+    }
+    const paths = writePackage(RUNTIME_DIR, pkg)
+    if (args.has('--json')) console.log(JSON.stringify(pkg, null, 2))
+    else printPackage(pkg)
+    console.log(`\nчерновик: ${paths.file} · журнал: ${paths.ledger} · ничего не изменено`)
+    return 0
+  }
   if (args.has('list')) {
     const findings = readFindings()
     if (findings.length === 0) {
