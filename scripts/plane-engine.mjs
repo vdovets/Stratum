@@ -158,13 +158,30 @@ async function loadTasks(base, slug, notes, ctx) {
   return index;
 }
 
+/** Подобрать статус проекта по имени или смысловой группе (RU/EN названия). */
+function pickState(states, to) {
+  const list = Array.isArray(states) ? states : [];
+  const lower = String(to || '').trim().toLowerCase();
+  const exact = list.find((item) => String(item.name || '').trim().toLowerCase() === lower);
+  if (exact) return exact;
+  const group = lower === WORK_STATE.toLowerCase() || /progress|работа/i.test(lower)
+    ? 'started'
+    : /готов|done|complete/i.test(lower) ? 'completed'
+      : /backlog|бэклог/i.test(lower) ? 'backlog' : '';
+  if (group) {
+    const byGroup = list.find((item) => String(item.group || '').toLowerCase() === group);
+    if (byGroup) return byGroup;
+  }
+  return null;
+}
+
 /** Применить одно действие: PATCH статуса в Plane. */
 async function applyAction(base, action, tasks) {
   const task = tasks.get(action.taskId);
   if (!task) return;
   const cfg = { ...base, slug: task.slug };
   const states = await planeListAll(cfg, `/projects/${task.projectId}/states/`);
-  const wanted = states.find((s) => String(s.name || '').toLowerCase() === String(action.to).toLowerCase());
+  const wanted = pickState(states, action.to);
   if (!wanted) throw new Error(`статус «${action.to}» не найден в проекте ${task.project}`);
   await planeFetch(cfg, `/projects/${task.projectId}/issues/${task.issueId}/`, {
     method: 'PATCH',
@@ -226,7 +243,7 @@ async function createTask(api, base, action, ctx) {
   if (!project) throw new Error('проект SES не найден в пространстве workspace');
   const cfg = { ...base, slug: project.slug };
   const states = ctx.states.get(project.id) || [];
-  const state = states.find((s) => String(s.name || '').toLowerCase() === WORK_STATE.toLowerCase());
+  const state = pickState(states, WORK_STATE);
   const labels = ctx.labels.get(project.id) || new Map();
   const body = { name: action.name };
   if (state) body.state = state.id;
@@ -407,8 +424,8 @@ async function applyFolders(api, base, plan, ctx, state, tasks, sessions, notes,
         if (!projectId) throw new Error('нет проекта папки');
         const oldTask = tasks.get(mig.taskId) || { issueId: mig.fromIssueId, name: '', description: '', state: '' };
         const states = await planeListAll(cfg, `/projects/${projectId}/states/`);
-        const wanted = states.find((st) => String(st.name || '').toLowerCase() === String(oldTask.state || '').toLowerCase())
-          || states.find((st) => String(st.name || '').toLowerCase() === WORK_STATE.toLowerCase())
+        const wanted = pickState(states, oldTask.state)
+          || pickState(states, WORK_STATE)
           || states[0];
         const body = { name: oldTask.name || action.name || 'Сессия', description_html: oldTask.description || '' };
         if (wanted) body.state = wanted.id;
@@ -545,6 +562,10 @@ async function main() {
           applied.push(action);
         }
       } catch (e) {
+        if (action.kind === 'archive-session') {
+          const rec = nextState.sessions[action.sessionId];
+          if (rec) delete rec.archivedByPlane;
+        }
         notes.push(`не применилось: ${action.taskId || action.sessionId} ${action.kind} — ${String(e.message).slice(0, 120)}`);
       }
     }
