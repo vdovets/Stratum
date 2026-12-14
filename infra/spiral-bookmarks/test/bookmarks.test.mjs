@@ -30,9 +30,23 @@ test('client: local-only bookmarks, timeline, jump, types and resume context', (
     "useProjection('goal')", "useProjection('todos')", 'goalProjection.goal.objective',
     'cleanPlan(todoProjection)', 'cleanFiles(files)', 'quote', 'normalizeContext',
     'Цель:', 'План:', 'Файлы:', 'Цитата:', 'Контекст возврата', 'Закладок пока нет.',
+    'data-chat-node-key', 'data-chat-flow-kind', 'assistant-step', 'messageKeyOf', 'findMessage', 'messageQuote',
   ]) assert.ok(c.includes(s), s)
   assert.ok(!c.includes('Маяки'), 'UI text must use «Закладки», not «Маяки»')
   for (const b of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'eval(', 'new Function']) assert.ok(!c.includes(b), b)
+})
+test('auto-bookmark is opt-in and local only', () => {
+  const c = read('client.js')
+  for (const s of ['stratum-bookmarks-auto', 'useSession(', 'autoRunning', 'prevRunning', 'lastMessageElement', 'Авто-закладка после ответа', 'Авто-ответ', "=== '1'", 'toggleAuto']) assert.ok(c.includes(s), s)
+  assert.match(c, /useState\(false\)/)
+  assert.match(c, /prevRunning\.current/)
+  assert.ok(c.includes('if (!auto || !was || autoRunning) return undefined'))
+  assert.ok(c.includes("type: 'checkpoint'"))
+  assert.ok(c.includes('auto: true'))
+  assert.ok(c.includes('messageQuote(el)'))
+  assert.ok(c.includes('[data-chat-node-key][data-chat-flow-kind="assistant-step"]'))
+  assert.ok(c.includes('setTimeout('))
+  for (const b of ['fetch(', 'XMLHttpRequest', 'WebSocket']) assert.ok(!c.includes(b), b)
 })
 
 test('client module is syntactically valid', () => {

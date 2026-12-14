@@ -12,9 +12,11 @@ window.__ModuleLoader__.load({
     const PREFIX = 'stratum-bookmarks:v1:'
     const KEY = (sessionId) => `${PREFIX}${sessionId || 'local'}`
     const LAST = (sessionId) => `stratum-bookmarks-last:v1:${sessionId || 'local'}`
+    const AUTO = (sessionId) => `stratum-bookmarks-auto:v1:${sessionId || 'local'}`
     const TYPES = [['checkpoint', '📍'], ['question', '❓'], ['decision', '✅'], ['error', '⚠️']]
     const ICON = Object.fromEntries(TYPES)
     const PLAN_ICON = { pending: '○', in_progress: '◐', completed: '✓' }
+    const MESSAGE_SELECTOR = '[data-chat-node-key]:is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-chat-flow-kind="assistant-step"]), [data-message-id]'
     const S = {
       trigger: { display: 'inline-flex', alignItems: 'center', minHeight: '28px', padding: '3px 6px', border: 0, background: 'transparent', color: 'var(--dsw-alias-label-tertiary)', fontSize: '12px', cursor: 'pointer', fontFamily: 'inherit' },
       rail: { position: 'fixed', left: '8px', top: '120px', bottom: '20px', width: '24px', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '4px', zIndex: 80 },
@@ -106,29 +108,62 @@ window.__ModuleLoader__.load({
         return sel ? String(sel.toString() || '').trim() : ''
       } catch { return '' }
     }
+    function messageOf(el) {
+      try { return el && el.closest ? el.closest(MESSAGE_SELECTOR) : null } catch { return null }
+    }
+    function messageKeyOf(el) {
+      try {
+        if (!el) return ''
+        return el.getAttribute('data-chat-node-key') || el.getAttribute('data-message-id') || ''
+      } catch { return '' }
+    }
+    function messageElements() {
+      try { return Array.from(document.querySelectorAll(MESSAGE_SELECTOR)) } catch { return [] }
+    }
+    function findMessage(key) {
+      if (!key) return null
+      for (const el of messageElements()) if (messageKeyOf(el) === key) return el
+      return null
+    }
+    function messageQuote(el) {
+      try {
+        if (!el) return ''
+        const clone = el.cloneNode(true)
+        for (const node of clone.querySelectorAll('button, [aria-hidden="true"], script, style')) node.remove()
+        return clone.textContent || ''
+      } catch { return el ? String(el.textContent || '') : '' }
+    }
     function messageAtCenter() {
       try {
-        const all = Array.from(document.querySelectorAll('[data-message-id]'))
+        const all = messageElements()
         const mid = window.innerHeight / 2
         let best = null
         for (const node of all) {
           const r = node.getBoundingClientRect()
-          if (r.top <= mid && r.bottom >= mid) return node.getAttribute('data-message-id') || ''
+          if (r.top <= mid && r.bottom >= mid) return messageKeyOf(node)
           if (!best || Math.abs(r.top - mid) < Math.abs(best.getBoundingClientRect().top - mid)) best = node
         }
-        return best ? (best.getAttribute('data-message-id') || '') : ''
+        return best ? messageKeyOf(best) : ''
       } catch { return '' }
     }
     function currentMessage() {
       try {
         const sel = window.getSelection && window.getSelection()
         const node = sel && sel.anchorNode
-        const el = node && (node.nodeType === 1 ? node : node.parentElement)
-        const fromSel = el && el.closest && el.closest('[data-message-id]')
-        if (fromSel) return fromSel.getAttribute('data-message-id') || ''
+        const el = messageOf(node && (node.nodeType === 1 ? node : node.parentElement))
+        if (el) return messageKeyOf(el)
       } catch {}
       return messageAtCenter()
     }
+    function lastMessageElement() {
+      try {
+        const assistant = document.querySelectorAll('[data-chat-node-key][data-chat-flow-kind="assistant-step"], [data-chat-node-key][data-chat-flow-kind="assistant"]')
+        if (assistant.length) return assistant[assistant.length - 1]
+        const all = messageElements()
+        return all.length ? all[all.length - 1] : null
+      } catch { return null }
+    }
+    function selectRunning(snapshot) { return Boolean(snapshot && snapshot.running) }
     function BookmarkAction(props) {
       const sessionId = String(props.sessionId || '')
       const [open, setOpen] = useState(false)
@@ -145,9 +180,13 @@ window.__ModuleLoader__.load({
       const [sessions, setSessions] = useState([])
       const goalProjection = typeof props.useProjection === 'function' ? props.useProjection('goal') : null
       const todoProjection = typeof props.useProjection === 'function' ? props.useProjection('todos') : null
+      const autoRunning = typeof props.useSession === 'function' ? props.useSession(selectRunning) : undefined
       const rootRef = useRef(null)
       const panelRef = useRef(null)
       const buttonRef = useRef(null)
+      const prevRunning = useRef(false)
+      const projRef = useRef({ goal: null, todos: null })
+      projRef.current = { goal: goalProjection, todos: todoProjection }
       const loadSessions = () => {
         try {
           const list = []
@@ -166,14 +205,47 @@ window.__ModuleLoader__.load({
         const r = readBookmarks(sessionId)
         setBookmarks(r.bookmarks)
         setError(r.error)
+        try { setAuto(window.localStorage.getItem(AUTO(sessionId)) === '1') } catch { setAuto(false) }
         try {
           const raw = window.localStorage.getItem(LAST(sessionId))
           const parsed = raw ? JSON.parse(raw) : null
           setLast(isLast(parsed) ? { ...parsed, context: normalizeContext(parsed.context) } : null)
         } catch { setLast(null) }
       }
-      useEffect(() => { setBookmarks([]); setLabel(''); setFiles(''); setQuote(''); setQuery(''); setTypeFilter('all'); setView('bookmarks'); setSessions([]); setError(''); setLast(null); load() }, [sessionId])
+      useEffect(() => { setBookmarks([]); setLabel(''); setFiles(''); setQuote(''); setQuery(''); setTypeFilter('all'); setView('bookmarks'); setSessions([]); setAuto(false); setError(''); setLast(null); prevRunning.current = Boolean(autoRunning); load() }, [sessionId])
       useEffect(() => { if (open) { load(); loadSessions() } }, [open, sessionId, view])
+      useEffect(() => {
+        const was = prevRunning.current
+        prevRunning.current = Boolean(autoRunning)
+        if (!auto || !was || autoRunning) return undefined
+        let cancelled = false
+        const timer = setTimeout(() => {
+          if (cancelled) return
+          const current = readBookmarks(sessionId)
+          if (current.error) { setError(current.error); return }
+          if (current.bookmarks.length >= 200) { setError('Лимит: 200 закладок на сессию.'); return }
+          const el = lastMessageElement()
+          const messageId = messageKeyOf(el)
+          if (!messageId || current.bookmarks.some((b) => b.auto === true && b.messageId === messageId)) return
+          const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+          const { goal, todos } = projRef.current
+          const b = {
+            id, sessionId, auto: true,
+            label: `Авто-ответ ${current.bookmarks.length + 1}`,
+            type: 'checkpoint', messageId,
+            offset: window.scrollY || 0,
+            createdAt: new Date().toISOString(),
+            context: {
+              goal: clean(goal && goal.goal ? goal.goal.objective : '', 200),
+              plan: cleanPlan(todos),
+              files: [],
+              quote: clean(messageQuote(el), 400),
+            },
+          }
+          try { const next = [b, ...current.bookmarks]; window.localStorage.setItem(KEY(sessionId), JSON.stringify(next)); setBookmarks(next) } catch { setError('Не удалось сохранить авто-закладку локально.') }
+        }, 300)
+        return () => { cancelled = true; clearTimeout(timer) }
+      }, [autoRunning, auto, sessionId])
       const rememberSelection = () => {
         setQuote(selectionText())
       }
@@ -202,8 +274,7 @@ window.__ModuleLoader__.load({
       const jump = (b) => {
         try {
           const id = String(b.messageId || '')
-          const esc = id ? ((typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(id) : id.replace(/[\"\\]/g, '\\$&')) : ''
-          const el = id ? document.querySelector(`[data-message-id="${esc}"]`) : null
+          const el = findMessage(id)
           if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.focus) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }) } }
           else if (typeof b.offset === 'number' && Number.isFinite(b.offset) && typeof window.scrollTo === 'function') window.scrollTo({ top: b.offset, behavior: 'smooth' })
           else { setError('Закладка не найдена: сообщение недоступно.'); return }
@@ -213,7 +284,7 @@ window.__ModuleLoader__.load({
         } catch { setError('Не удалось перейти к закладке.') }
       }
       const orderOf = (b) => {
-        try { const all = Array.from(document.querySelectorAll('[data-message-id]')); const i = all.findIndex((el) => el.getAttribute('data-message-id') === b.messageId); return i < 0 ? Number.MAX_SAFE_INTEGER : i } catch { return Number.MAX_SAFE_INTEGER }
+        try { const all = messageElements(); const i = all.findIndex((el) => messageKeyOf(el) === b.messageId); return i < 0 ? Number.MAX_SAFE_INTEGER : i } catch { return Number.MAX_SAFE_INTEGER }
       }
       const step = (dir) => {
         if (!bookmarks.length) return
@@ -228,7 +299,7 @@ window.__ModuleLoader__.load({
         if (!sorted.length) return
         const curId = messageAtCenter()
         let curIdx = -1
-        try { curIdx = Array.from(document.querySelectorAll('[data-message-id]')).findIndex((el) => el.getAttribute('data-message-id') === curId) } catch { curIdx = -1 }
+        try { curIdx = messageElements().findIndex((el) => messageKeyOf(el) === curId) } catch { curIdx = -1 }
         if (curIdx < 0) { jump(dir > 0 ? sorted[0] : sorted[sorted.length - 1]); return }
         const at = sorted.findIndex((b) => orderOf(b) === curIdx)
         const next = at < 0
@@ -259,6 +330,11 @@ window.__ModuleLoader__.load({
         if (panelRef.current) panelRef.current.focus()
         return () => document.removeEventListener('keydown', onKey)
       }, [open])
+      const toggleAuto = () => {
+        const next = !auto
+        setAuto(next)
+        try { window.localStorage.setItem(AUTO(sessionId), next ? '1' : '0') } catch { setError('Не удалось сохранить настройку авто-закладки.') }
+      }
       const resetStore = () => {
         try {
           const current = readBookmarks(sessionId)
@@ -277,11 +353,12 @@ window.__ModuleLoader__.load({
       })
       const lastCtx = last && last.context ? last.context : emptyContext()
       return h('span', { ref: rootRef, style: { position: 'relative' } },
-        h('button', { ref: buttonRef, type: 'button', style: S.trigger, title: 'Быстрые закладки', 'aria-label': 'Быстрые закладки', 'aria-expanded': open, 'aria-controls': PANEL_ID, onClick: () => { setOpen((v) => !v); setError('') } }, 'Закладки'),
+        h('button', { ref: buttonRef, type: 'button', style: S.trigger, title: 'Быстрые закладки', 'aria-label': 'Быстрые закладки', 'aria-expanded': open, 'aria-controls': PANEL_ID, onMouseDown: (e) => { e.preventDefault(); rememberSelection() }, onClick: () => { setOpen((v) => !v); setError('') } }, 'Закладки'),
         bookmarks.length ? h('div', { style: S.rail, role: 'navigation', 'aria-label': 'Хроношкала закладок' }, bookmarks.map((b) => h('button', { key: b.id, type: 'button', style: S.mark, title: `${ICON[b.type]} ${b.label}`, 'aria-label': `Перейти к закладке ${b.label}`, onClick: () => jump(b) }, ICON[b.type]))) : null,
         open ? h('div', { ref: panelRef, tabIndex: -1, id: PANEL_ID, style: S.panel, role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Быстрые закладки' },
           h('div', { style: S.row }, h('strong', {}, 'Быстрые закладки'), h('span', { style: S.small }, 'только локально')),
           h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, 'aria-pressed': view === 'bookmarks', onClick: () => setView('bookmarks') }, 'Закладки'), h('button', { type: 'button', style: S.trigger, 'aria-pressed': view === 'sessions', onClick: () => { setView('sessions'); loadSessions() } }, `Сессии (${sessions.length})`)),
+          h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, 'aria-pressed': auto, onClick: toggleAuto }, `Авто-закладка после ответа: ${auto ? 'вкл' : 'выкл'}`), h('span', { style: S.small }, auto ? 'одна закладка на новый ответ' : 'по умолчанию выкл')),
           view === 'sessions' ? (sessions.length ? sessions.map((x) => h('div', { key: x.id, style: S.item }, h('div', { style: S.row }, h('strong', {}, x.current ? `${x.id} (эта сессия)` : x.id), h('span', { style: S.small }, `${x.count} закладок`)))) : h('div', { style: S.small }, 'Сессий с закладками пока нет.')) : null,
           h('div', { style: S.row }, h('input', { style: S.input, maxLength: 80, placeholder: 'название закладки', 'aria-label': 'Название закладки', value: label, onChange: (e) => setLabel(e.target.value) }), h('select', { style: S.input, 'aria-label': 'Тип закладки', value: type, onChange: (e) => setType(e.target.value) }, TYPES.map(([t, icon]) => h('option', { key: t, value: t }, `${icon} ${t}`)))),
           h('input', { style: S.input, maxLength: 400, placeholder: 'файлы для возврата (через запятую)', 'aria-label': 'Файлы для возврата', value: files, onChange: (e) => setFiles(e.target.value) }),

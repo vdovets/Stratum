@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-15
+
+- E6.7: opt-in auto-bookmark after a finished assistant answer; finds messages
+  by DSH's real `data-chat-node-key`/`data-chat-flow-kind` markers (with
+  `data-message-id` fallback); cleaned quote; dedupe only auto entries.
+
 ## 0.2.0 — 2026-12-15
 
 - Renamed the UI layer from beacons to bookmarks (`@stratum/spiral-bookmarks`);

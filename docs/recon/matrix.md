@@ -243,7 +243,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-18 `@stratum/spiral-home` | 0.2.0 | ✅ | дом проекта: `sidebar.panellist` id `spiral` order `-10`, `main` key `spiral`, Fullscreen, шесть ссылок; живой read-only снимок; 10 тестов; PR #745 влит 5d70d96, установлен из main |
 | PL-19 `@stratum/session-folders` | 0.1.0 | ✅ | виртуальные папки сессий в сайдбаре; кнопки «＋ Папка» и «＋ Сессия», меню «В папку»; живое назначение сессии папке проверено; PR #797 |
 | PL-20 `@stratum/spiral-notes` | 0.1.0 | ✅ | заметки из выделения: слот `conversation.session.header.actions`, id `stratum-spiral-notes`, локально; 4 теста; PR #814 (draft) |
-| PL-21 `@stratum/spiral-bookmarks` | 0.2.0 | ✅ | закладки и хроношкала: слот `conversation.session.header.actions`, id `stratum-spiral-bookmarks`, цель/план/файлы/цитата для возврата, локально; 4 теста; PR #814 (draft) |
+| PL-21 `@stratum/spiral-bookmarks` | 0.3.0 | ✅ | закладки и хроношкала: слот `conversation.session.header.actions`, id `stratum-spiral-bookmarks`, реальные якоря DSH `data-chat-node-key`/`data-chat-flow-kind`, цель/план/файлы/цитата для возврата, opt-in авто-закладка; 5 тестов; PR #814 (draft) |
 
 ## Документы
 
