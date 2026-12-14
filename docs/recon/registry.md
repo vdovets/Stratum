@@ -150,7 +150,7 @@
 | BT-06 | Прочее | 7 | ✅ |
 | BT-08 | Теги | 7 | ✅ 1.18.0: `/tag`, `/untag`, `/tags`, `/find`, `/tag_grant`, `/tag_revoke`, `/tag_access` |
 | BT-07 | HTTP-приёмник `:8098` | — (маршруты, не команды) | ✅ 12 маршрутов: старые `/health`, `/question`, `/approval`, `/notify`, `/alert`; с 1.17.0 — 5 `/tags*`; с 1.18.0 — `GET /tags/export` (read-only, без Bearer); с 1.32.0 — `GET /registry.json` (снимок реестра) |
-| **итого** | | **68 команд** | 1.32.0 выложен 14.12 (витрина PWA: `GET /registry.json`, окно `@stratum/registry` установлено); + 12 маршрутов BT-07 |
+| **итого** | | **68 команд** | 1.33.0 выложен 14.12 (карточка и закреп у восстановленной темы; 1.32.0 — витрина PWA, `GET /registry.json`, окно `@stratum/registry`); + 12 маршрутов BT-07 |
 
 ## Портал
 
