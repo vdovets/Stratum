@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T19:55:48.528Z",
+  "updated": "2026-12-14T20:00:26.865Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -16,7 +16,8 @@
       "pass": "тест на полигоне прошёл",
       "fail": "на полигоне падение",
       "pending": "на полигоне не проверялось"
-    }
+    },
+    "note": "✅ только после 2 подряд зелёных прогонов/ревью; ◐ — одна зелёная проверка, нужен повтор; ❌/⚠️ — замечания"
   },
   "modules": [
     {
@@ -26,14 +27,17 @@
       "path": "infra/approval-explain",
       "test": "node --test infra/approval-explain/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:30.958Z",
+      "testsAt": "2026-12-14T20:00:17.437Z",
       "testsSummary": "pass 3, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "approvals-plugin",
@@ -42,14 +46,17 @@
       "path": "infra/approvals-plugin",
       "test": "node --test infra/approvals-plugin/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:31.447Z",
+      "testsAt": "2026-12-14T20:00:17.820Z",
       "testsSummary": "pass 8, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh",
@@ -58,14 +65,17 @@
       "path": "infra/dsh",
       "test": "node --test infra/dsh/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:31.744Z",
+      "testsAt": "2026-12-14T20:00:18.090Z",
       "testsSummary": "pass 3, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh-control",
@@ -74,14 +84,17 @@
       "path": "infra/dsh-control",
       "test": "node --test infra/dsh-control/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:32.461Z",
+      "testsAt": "2026-12-14T20:00:18.653Z",
       "testsSummary": "pass 61, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh-laptop",
@@ -90,14 +103,17 @@
       "path": "infra/dsh-laptop",
       "test": "node --test infra/dsh-laptop/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:32.815Z",
+      "testsAt": "2026-12-14T20:00:19.021Z",
       "testsSummary": "pass 26, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh-plane-mcp",
@@ -106,14 +122,17 @@
       "path": "infra/dsh-plane-mcp",
       "test": "node --test infra/dsh-plane-mcp/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:33.093Z",
+      "testsAt": "2026-12-14T20:00:19.332Z",
       "testsSummary": "pass 5, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh-push",
@@ -122,14 +141,17 @@
       "path": "infra/dsh-push",
       "test": "node --test infra/dsh-push/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:33.647Z",
+      "testsAt": "2026-12-14T20:00:19.842Z",
       "testsSummary": "pass 35, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh-pwa",
@@ -138,14 +160,17 @@
       "path": "infra/dsh-pwa",
       "test": "node --test infra/dsh-pwa/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:34.002Z",
+      "testsAt": "2026-12-14T20:00:20.249Z",
       "testsSummary": "pass 10, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh-reconnect",
@@ -154,14 +179,17 @@
       "path": "infra/dsh-reconnect",
       "test": "node --test infra/dsh-reconnect/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:34.358Z",
+      "testsAt": "2026-12-14T20:00:20.559Z",
       "testsSummary": "pass 19, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh-registry",
@@ -170,14 +198,17 @@
       "path": "infra/dsh-registry",
       "test": "node --test infra/dsh-registry/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:34.726Z",
+      "testsAt": "2026-12-14T20:00:20.898Z",
       "testsSummary": "pass 7, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh-stratum-mcp",
@@ -186,14 +217,17 @@
       "path": "infra/dsh-stratum-mcp",
       "test": "node --test infra/dsh-stratum-mcp/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:35.026Z",
+      "testsAt": "2026-12-14T20:00:21.173Z",
       "testsSummary": "pass 5, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "dsh-tags",
@@ -202,14 +236,17 @@
       "path": "infra/dsh-tags",
       "test": "node --test infra/dsh-tags/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:35.459Z",
+      "testsAt": "2026-12-14T20:00:21.596Z",
       "testsSummary": "pass 20, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "ingress",
@@ -218,14 +255,17 @@
       "path": "infra/ingress",
       "test": "node --test infra/ingress/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:35.586Z",
+      "testsAt": "2026-12-14T20:00:21.724Z",
       "testsSummary": "pass 0, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "laptop-bridge",
@@ -234,14 +274,17 @@
       "path": "infra/laptop-bridge",
       "test": "node --test infra/laptop-bridge/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:35.900Z",
+      "testsAt": "2026-12-14T20:00:22.071Z",
       "testsSummary": "pass 8, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "laptop-proxy",
@@ -250,14 +293,17 @@
       "path": "infra/laptop-proxy",
       "test": "node --test infra/laptop-proxy/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:36.554Z",
+      "testsAt": "2026-12-14T20:00:22.835Z",
       "testsSummary": "pass 12, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "memory-search",
@@ -266,14 +312,17 @@
       "path": "infra/memory-search",
       "test": "node --test infra/memory-search/service.test.mjs",
       "tests": "fail",
-      "testsAt": "2026-12-14T19:54:36.841Z",
+      "testsAt": "2026-12-14T20:00:23.227Z",
       "testsSummary": "pass 1, fail 1",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 0,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "questions-plugin",
@@ -282,14 +331,17 @@
       "path": "infra/questions-plugin",
       "test": "node --test infra/questions-plugin/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:37.218Z",
+      "testsAt": "2026-12-14T20:00:23.544Z",
       "testsSummary": "pass 6, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "spiral-adapter",
@@ -298,14 +350,17 @@
       "path": "infra/spiral-adapter",
       "test": "node --test infra/spiral-adapter/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:37.723Z",
+      "testsAt": "2026-12-14T20:00:24.228Z",
       "testsSummary": "pass 28, fail 0",
       "review": "findings",
       "reviewNote": "Внешнее ревью boundary.js: найдены замечания (inbox/second-opinion-code-boundary-result.md)",
       "evidence": "inbox/second-opinion-code-boundary-result.md",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "spiral-home",
@@ -314,14 +369,17 @@
       "path": "infra/spiral-home",
       "test": "node --test infra/spiral-home/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:38.156Z",
+      "testsAt": "2026-12-14T20:00:24.643Z",
       "testsSummary": "pass 11, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
-      "polygonNote": "полигон: нужен прогон на T490"
+      "polygonNote": "полигон: нужен прогон на T490",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     },
     {
       "id": "stratum-mcp",
@@ -330,14 +388,17 @@
       "path": "infra/stratum-mcp",
       "test": "node --test infra/stratum-mcp/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T19:54:40.403Z",
+      "testsAt": "2026-12-14T20:00:26.865Z",
       "testsSummary": "pass 75, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
-      "polygonNote": ""
+      "polygonNote": "",
+      "testsStreak": 2,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     }
   ]
 }
