@@ -344,7 +344,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-98 `e1-pilot.md` | ❓ | 2026-12-14: E1.1 выбран `@stratum/tags`; 13 тестов; E0.5 закрыт, E1.2 выполнен |
 | DC-99 `experiments/e1-tags-lifecycle.md` | ✅ | 2026-12-14: E1.2 lifecycle; S0 по хешам; живой профиль не тронут |
 | DC-100 `experiments/e2-bundle-semver.md` | ✅ | 2026-12-14: E2.1; 0.1.1 add/remove изолированно; живой профиль не тронут |
-| DC-101 `experiments/e2-canary.md` | 📝 | 2026-12-14: E2.3; локальный прогон на pin 0.2.2-rc.5; upstream @latest — после мержа |
+| DC-101 `experiments/e2-canary.md` | ✅ | 2026-12-14: run 49297623777; upstream 0.3.0-rc.2 event green, adapter unverified; pin не меняли |
 
 ## Внешние сервисы
 
@@ -389,3 +389,4 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | RC-10 | ✅ | ✅ | ✅ | restic dump |
 
 
+| DC-102 `decisions/0024-boundary-before-expansion.md` | ✅ | 2026-12-14: порядок после второго мнения: E2.4 границы, затем guards/E4/E3/E5 |

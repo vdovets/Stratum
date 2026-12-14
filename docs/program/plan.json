@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T13:11:43.517Z",
+  "updated": "2026-12-14T13:37:50.804Z",
   "owner": "владелец",
-  "current": "E2",
-  "next": "E2.3",
+  "current": "E2.4",
+  "next": "E2.4.1",
   "pulse": {
-    "now": "E2.3 PR #790 влит (def4977); ждём первый ночной upstream-прогон",
-    "next": "E2.3 · канарейка совместимости",
+    "now": "E2 закрыт: E2.3 upstream 0.3.0-rc.2 green (unverified, pin 0.2.2-rc.5); следующий E2.4.1",
+    "next": "E2.4.1 · реальный вертикальный срез на @stratum/tags",
     "last_full_run": "2026-12-14",
-    "note": "@stratum/tags 0.1.1 в main; 20/20 тестов; live профиль линкует main"
+    "note": "Второе мнение: сначала доказать вертикальный срез и границу, затем guards, E4, условный E3, E5."
   },
   "stages": [
     {
@@ -332,7 +332,7 @@
     {
       "id": "E2",
       "title": "DSH-обёртка",
-      "status": "doing",
+      "status": "done",
       "gate": "Бандл ставится/снимается, событие доходит, выгрузка чистая; semver и адаптер.",
       "summary": "Упаковка Spiral как DSH-бандла (бывший E5).",
       "why": "Формат модуля должен быть подтверждён до карты и Commons.",
@@ -386,14 +386,14 @@
         {
           "id": "E2.3",
           "title": "Канарейка",
-          "status": "doing",
+          "status": "done",
           "gate": "Ночная проверка против upstream; красная блокирует обновление, а не работу.",
           "summary": "Политика совместимости.",
           "why": "DSH меняется.",
           "evidence": [
             "docs/experiments/e2-canary.md",
-            "scripts/dsh-upstream-canary.mjs",
-            ".github/workflows/dsh-canary.yml"
+            ".github/workflows/dsh-canary.yml",
+            "scripts/dsh-upstream-canary.mjs"
           ],
           "check": "канарейка зелёная/красная",
           "flow": [
@@ -403,10 +403,95 @@
             "решение"
           ],
           "owner": "agent",
-          "updated": "2026-12-14T12:47:31.096Z"
+          "updated": "2026-12-14T13:37:50.615Z"
         }
       ],
-      "updated": "2026-12-14T12:16:12.161Z"
+      "updated": "2026-12-14T13:37:50.725Z",
+      "evidence": [
+        "docs/experiments/e2-bundle-semver.md",
+        "docs/dsh-adapter-contract.md",
+        "docs/experiments/e2-canary.md"
+      ]
+    },
+    {
+      "id": "E2.4",
+      "title": "Вертикальный срез и граница",
+      "status": "doing",
+      "gate": "Реальный DSH: tags load→event→action→policy→approval→effect→journal; отказ без side effect; reload без дублей; A–D связан; guards вторым модулем.",
+      "summary": "Сначала доказать один полный путь в реальном DSH, потом расширять платформу.",
+      "why": "Второе мнение 14.12: границы недоказаны; интеграция опережает доказательства.",
+      "evidence": [
+        "docs/decisions/0024-boundary-before-expansion.md"
+      ],
+      "check": "real-host contract/vertical slice тесты",
+      "flow": [
+        "DSH",
+        "модуль",
+        "политика",
+        "approval",
+        "журнал"
+      ],
+      "owner": "agent",
+      "updated": "2026-12-14T13:37:50.804Z",
+      "items": [
+        {
+          "id": "E2.4.1",
+          "title": "Реальный вертикальный срез",
+          "status": "todo",
+          "gate": "В одноразовом DSH: @stratum/tags load→event→action→policy→approval→effect→journal; A/B, C/D approve/reject/timeout/headless; отказ без side effect; reload без дублей; живой профиль не тронут.",
+          "summary": "Проверить один модуль на реальном DSH до новых слоёв.",
+          "why": "Fake-тесты и event-probe не доказывают approvals/эффекты.",
+          "evidence": [],
+          "check": "real-host тесты",
+          "flow": [
+            "load",
+            "event",
+            "action",
+            "approval",
+            "effect",
+            "journal"
+          ],
+          "owner": "agent",
+          "updated": "2026-12-14"
+        },
+        {
+          "id": "E2.4.2",
+          "title": "Граница действий и восстановление",
+          "status": "todo",
+          "gate": "Таблица A–D; host проверяет права; approval привязан к модулю/цели/аргументам/версии; intent в журнал до изменения; unknown при сбое; fault injection.",
+          "summary": "Классы — исполняемая граница, а не ярлык.",
+          "why": "Иначе approval можно обойти или подменить после «да».",
+          "evidence": [],
+          "check": "fault-injection и binding тесты",
+          "flow": [
+            "класс",
+            "граница",
+            "привязка",
+            "журнал",
+            "восстановление"
+          ],
+          "owner": "agent",
+          "updated": "2026-12-14"
+        },
+        {
+          "id": "E2.4.3",
+          "title": "Второй модуль guards и один change record",
+          "status": "todo",
+          "gate": "Guards через тот же lifecycle без веток в ядре; 10 сессий: польза/ложные тревоги; один канонический change record для карточки/плана/карты/портала.",
+          "summary": "Проверить, что архитектура модулей окупается на втором модуле.",
+          "why": "Два разных потребителя лучше стабилизируют API, чем новые расширения.",
+          "evidence": [],
+          "check": "10 сессий + сверка записи",
+          "flow": [
+            "guards",
+            "lifecycle",
+            "замер",
+            "запись"
+          ],
+          "owner": "agent",
+          "updated": "2026-12-14"
+        }
+      ]
     },
     {
       "id": "E3",
@@ -769,15 +854,15 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "E2.1: проверить существующий бандл/semver и не переписывать уже готовое; затем E2.2 — journal/approval в существующий путь."
+      "text": "E2.4.1: реальный DSH в одноразовом профиле: tags load→event→action→approval→effect→journal; отказ без side effect."
     },
     {
       "who": "owner",
-      "text": "В Actions → dsh-canary → Run workflow (или дождаться 02:30 UTC); после зелёного upstream закрыть E2.3 и E2."
+      "text": "Отдельное «да» на live-подключение; pin DSH не обновлять без отдельного решения."
     },
     {
-      "who": "neighbor",
-      "text": "Долг .cache/spiral — в ledger; в backlog его ведёт соседняя сессия; не трогаем."
+      "who": "agent",
+      "text": "После E2.4: guards, затем E4 карта, E3 только time-boxed при подтверждённом перехвате, E5 последним."
     }
   ],
   "not_doing": [
