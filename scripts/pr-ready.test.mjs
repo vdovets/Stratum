@@ -8,8 +8,8 @@ import assert from 'node:assert/strict'
 
 import { STEPS, run } from './pr-ready.mjs'
 
-test('по умолчанию — шесть локальных гейтов, без сети', () => {
-  assert.deepEqual(STEPS.map((s) => s.name), ['снимок претензий', 'индекс сессий', 'снимок релизов', 'карточки сессий', 'живые ссылки', 'норма корпуса'])
+test('по умолчанию — семь локальных гейтов, без сети', () => {
+  assert.deepEqual(STEPS.map((s) => s.name), ['снимок претензий', 'индекс сессий', 'снимок релизов', 'карточки сессий', 'живые ссылки', 'структура документов', 'норма корпуса'])
   const seen = []
   const result = run({ run: (step) => { seen.push(step.name); return { ok: true, out: '' } } })
   assert.equal(result.ok, true)
@@ -34,7 +34,7 @@ test('скоупы: own — только свой дифф, repo — витри�
   assert.match(ownSkip.steps[0].out, /нет — шаг пропущен/, 'без карточек в диффе шаг пропускается')
 
   const repo = run({ scope: 'repo', soft: true, run: () => ({ ok: false, out: 'чужая карточка' }) })
-  assert.deepEqual(repo.steps.map((step) => step.name), ['снимок претензий', 'индекс сессий', 'снимок релизов', 'живые ссылки', 'норма корпуса'])
+  assert.deepEqual(repo.steps.map((step) => step.name), ['снимок претензий', 'индекс сессий', 'снимок релизов', 'живые ссылки', 'структура документов', 'норма корпуса'])
   assert.equal(repo.ok, true, 'мягкий режим не блокирует')
   assert.equal(repo.steps.every((step) => !step.ok), true, 'но замечания видит')
 })
