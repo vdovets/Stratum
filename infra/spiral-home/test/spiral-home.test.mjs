@@ -25,9 +25,8 @@ test('sidebar entry Spiral is above Plugins and Automation tasks', () => {
   const client = read('client.js')
   const order = Number(client.match(/const ORDER = (-?\d+)/)?.[1])
   assert.ok(Number.isInteger(order) && order < 0, 'Spiral must sort before Plugins (0)')
-  assert.match(client, /ctx\.slots\.inject\('sidebar\.panellist'/)
-  assert.match(client, /id: PANEL_ID/)
-  assert.match(client, /label: 'Spiral'/)
+  assert.match(client, /const PANEL_ID = 'spiral'/)
+  assert.match(client, /ctx\.slots\.inject\('sidebar\.panellist', \(\) => ctx\.slots\.register\(\{[\s\S]*?id: PANEL_ID,[\s\S]*?order: ORDER,[\s\S]*?label: 'Spiral'/)
 })
 
 test('main panel is keyed spiral and has a fullscreen control', () => {
@@ -45,8 +44,9 @@ test('home links to the six portal sections and stays read-only', () => {
     assert.ok(client.includes(`'${path}'`), path)
   }
   assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
-  assert.ok(!client.includes('child_process'))
-  assert.ok(!client.includes('eval('))
+  for (const banned of ['child_process', 'eval(', 'new Function', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'import(']) {
+    assert.ok(!client.includes(banned), banned)
+  }
 })
 
 test('client module is syntactically valid', () => {

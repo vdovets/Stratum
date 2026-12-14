@@ -154,15 +154,18 @@ window.__ModuleLoader__.load({
         Boolean(document.documentElement && document.documentElement.requestFullscreen)
 
       useEffect(() => {
-        const onChange = () => setFullscreen(Boolean(document.fullscreenElement))
+        const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current)
         document.addEventListener('fullscreenchange', onChange)
         return () => document.removeEventListener('fullscreenchange', onChange)
       }, [])
 
       const toggleFullscreen = async () => {
         try {
-          if (document.fullscreenElement) await document.exitFullscreen()
-          else await (rootRef.current || document.documentElement).requestFullscreen()
+          if (document.fullscreenElement === rootRef.current) await document.exitFullscreen()
+          else {
+            if (document.fullscreenElement) await document.exitFullscreen()
+            await (rootRef.current || document.documentElement).requestFullscreen()
+          }
         } catch {
           // Fullscreen may be refused by the host; the panel stays usable.
         }
