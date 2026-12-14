@@ -30,15 +30,35 @@ docker run -d --name portainer --restart unless-stopped \
 - `GET /api/system/status` → `{"Version":"2.45.5"}` (было 2.45.4);
 - вход `https://infra.offlinenet.io/` → 200;
 - endpoint 3 отвечает: `/api/endpoints/3/docker/containers/json?all=1` → 39 контейнеров;
-- старый контейнер сохранён остановленным: `portainer-bak-20261213-163714`.
+- старый контейнер сохранён остановленным: `portainer-bak-20261213-163714`
+  (**14.12 удалён** после «зелёного» периода — см.
+  [журнал выкладок](../journal-deploy-log.md), запись от 14.12).
 
 ## Как откатить
+
+До 14.12 (пока жил бэкап):
 
 ```
 docker rm -f portainer
 docker rename portainer-bak-20261213-163714 portainer
 docker start portainer
 ```
+
+С 14.12 бэкап-контейнера больше нет, поэтому откат — из реестра тем же
+пересозданием, но с образом `2.45.4`:
+
+```
+docker rm -f portainer
+docker run -d --name portainer --restart unless-stopped \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v portainer_data:/data \
+  --network proxy_net \
+  portainer/portainer-ce:2.45.4
+```
+
+Том `portainer_data` не удаляется, данные остаются на месте. Но сам даунгрейд
+2.45.5 → 2.45.4 на уже мигрированном томе не проверяли: рецепт выше сверен по
+конфигу и повторяет запуск 13.12, прогона не было.
 
 ## Что стало видно
 
