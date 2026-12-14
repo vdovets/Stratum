@@ -1,0 +1,130 @@
+/** E6.7 first slice: quick beacons + left timeline; localStorage only, no network. */
+window.__ModuleLoader__.load({
+  id: '@stratum/spiral-beacons',
+  factory(require) {
+    const React = require('react')
+    const h = React.createElement
+    const { useEffect, useRef, useState } = React
+    const SLOT = 'conversation.session.header.actions'
+    const ID = 'stratum-spiral-beacons'
+    const ORDER = 50
+    const PANEL_ID = 'stratum-spiral-beacons-panel'
+    const KEY = (sessionId) => `stratum-beacons:v1:${sessionId || 'local'}`
+    const TYPES = [['checkpoint', '📍'], ['question', '❓'], ['decision', '✅'], ['error', '⚠️']]
+    const ICON = Object.fromEntries(TYPES)
+    const S = {
+      trigger: { display: 'inline-flex', alignItems: 'center', minHeight: '28px', padding: '3px 6px', border: 0, background: 'transparent', color: 'var(--dsw-alias-label-tertiary)', fontSize: '12px', cursor: 'pointer', fontFamily: 'inherit' },
+      rail: { position: 'fixed', left: '8px', top: '120px', bottom: '20px', width: '24px', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '4px', zIndex: 80 },
+      mark: { width: '22px', height: '22px', flex: '0 0 22px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '50%', background: 'var(--dsw-alias-bg-primary, #fff)', color: 'inherit', cursor: 'pointer', fontSize: '11px', padding: 0 },
+      panel: { position: 'fixed', top: '56px', right: '16px', zIndex: 120, width: 'min(380px, calc(100vw - 24px))', maxHeight: 'min(72vh, 640px)', overflow: 'auto', display: 'grid', gap: '8px', padding: '12px', borderRadius: 'var(--dsw-radius-md)', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-primary, #fff)', color: 'var(--dsw-alias-label-primary)', fontSize: '12.5px', lineHeight: '18px' },
+      row: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' },
+      input: { width: '100%', boxSizing: 'border-box', minHeight: '30px', padding: '5px 7px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 'var(--dsw-radius-sm)', background: 'transparent', color: 'inherit', font: 'inherit' },
+      item: { borderTop: '1px solid var(--dsw-alias-border-l1)', paddingTop: '7px', display: 'grid', gap: '4px' },
+      small: { color: 'var(--dsw-alias-label-tertiary)', fontSize: '11px' },
+    }
+    function isBeacon(v) {
+      return v && typeof v === 'object' && typeof v.id === 'string' && typeof v.label === 'string' &&
+        typeof v.type === 'string' && TYPES.some(([t]) => t === v.type) && typeof v.createdAt === 'string' &&
+        !Number.isNaN(new Date(v.createdAt).getTime()) && typeof v.messageId === 'string' &&
+        typeof v.offset === 'number' && Number.isFinite(v.offset)
+    }
+    function readBeacons(sessionId) {
+      try {
+        const raw = window.localStorage.getItem(KEY(sessionId))
+        if (!raw) return { beacons: [], error: '' }
+        const parsed = JSON.parse(raw)
+        if (!Array.isArray(parsed)) return { beacons: [], error: 'Повреждённые маяки; не перезаписываю.' }
+        const valid = parsed.filter(isBeacon)
+        if (valid.length !== parsed.length) return { beacons: valid, error: 'Некоторые маяки повреждены; не перезаписываю.' }
+        return { beacons: valid, error: '' }
+      } catch { return { beacons: [], error: 'Повреждённые маяки; не перезаписываю.' } }
+    }
+    function currentMessage() {
+      try {
+        const sel = window.getSelection && window.getSelection()
+        const node = sel && sel.anchorNode
+        const el = node && (node.nodeType === 1 ? node : node.parentElement)
+        const fromSel = el && el.closest && el.closest('[data-message-id]')
+        if (fromSel) return fromSel.getAttribute('data-message-id') || ''
+        const all = Array.from(document.querySelectorAll('[data-message-id]'))
+        const mid = window.innerHeight / 2
+        let best = null
+        for (const node2 of all) {
+          const r = node2.getBoundingClientRect()
+          if (r.top <= mid && r.bottom >= mid) return node2.getAttribute('data-message-id') || ''
+          if (!best || Math.abs(r.top - mid) < Math.abs(best.getBoundingClientRect().top - mid)) best = node2
+        }
+        return best ? (best.getAttribute('data-message-id') || '') : ''
+      } catch { return '' }
+    }
+    function BeaconAction(props) {
+      const sessionId = String(props.sessionId || '')
+      const [open, setOpen] = useState(false)
+      const [beacons, setBeacons] = useState([])
+      const [label, setLabel] = useState('')
+      const [type, setType] = useState('checkpoint')
+      const [error, setError] = useState('')
+      const rootRef = useRef(null)
+      const load = () => { const r = readBeacons(sessionId); setBeacons(r.beacons); setError(r.error) }
+      useEffect(() => { setBeacons([]); setLabel(''); setError('') }, [sessionId])
+      useEffect(() => { if (open) load() }, [open, sessionId])
+      const add = () => {
+        const current = readBeacons(sessionId)
+        if (current.error) { setError(current.error); return }
+        const messageId = currentMessage()
+        const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+        const b = { id, sessionId, label: label.trim() || `Маяк ${current.beacons.length + 1}`, type, messageId, offset: window.scrollY || 0, createdAt: new Date().toISOString() }
+        try { const next = [b, ...current.beacons]; window.localStorage.setItem(KEY(sessionId), JSON.stringify(next)); setBeacons(next); setLabel(''); setError('') } catch { setError('Не удалось сохранить маяк локально.') }
+      }
+      const jump = (b) => {
+        try {
+          const esc = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(b.messageId) : b.messageId.replace(/["\\]/g, '\\$&')
+          const el = b.messageId ? document.querySelector(`[data-message-id="${esc}"]`) : null
+          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          else if (typeof window.scrollTo === 'function') window.scrollTo({ top: b.offset, behavior: 'smooth' })
+        } catch {}
+      }
+      const step = (dir) => {
+        if (!beacons.length) return
+        const sorted = [...beacons].sort((a, b) => (a.offset || 0) - (b.offset || 0))
+        const y = window.scrollY || 0
+        const next = dir > 0 ? sorted.find((b) => b.offset > y + 4) : [...sorted].reverse().find((b) => b.offset < y - 4)
+        if (next) jump(next)
+      }
+      const remove = (id) => {
+        const current = readBeacons(sessionId)
+        if (current.error) { setError(current.error); return }
+        const next = current.beacons.filter((b) => b.id !== id)
+        try { window.localStorage.setItem(KEY(sessionId), JSON.stringify(next)); setBeacons(next) } catch { setError('Не удалось удалить маяк.') }
+      }
+      const rename = (id, value) => {
+        const current = readBeacons(sessionId)
+        if (current.error) { setError(current.error); return }
+        const next = current.beacons.map((b) => b.id === id ? { ...b, label: value.trim() || b.label } : b)
+        try { window.localStorage.setItem(KEY(sessionId), JSON.stringify(next)); setBeacons(next) } catch { setError('Не удалось переименовать.') }
+      }
+      useEffect(() => {
+        if (!open) return undefined
+        const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [open])
+      return h('span', { ref: rootRef, style: { position: 'relative' } },
+        h('button', { type: 'button', style: S.trigger, title: 'Быстрые маяки', 'aria-label': 'Быстрые маяки', 'aria-expanded': open, 'aria-controls': PANEL_ID, onClick: () => { setOpen((v) => !v); setError('') } }, 'Маяки'),
+        beacons.length ? h('div', { style: S.rail, role: 'navigation', 'aria-label': 'Хроношкала маяков' }, beacons.map((b) => h('button', { key: b.id, type: 'button', style: S.mark, title: `${ICON[b.type]} ${b.label}`, 'aria-label': `Перейти к маяку ${b.label}`, onClick: () => jump(b) }, ICON[b.type]))) : null,
+        open ? h('div', { id: PANEL_ID, style: S.panel, role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Быстрые маяки' },
+          h('div', { style: S.row }, h('strong', {}, 'Быстрые маяки'), h('span', { style: S.small }, 'только локально')),
+          h('div', { style: S.row }, h('input', { style: S.input, placeholder: 'название маяка', 'aria-label': 'Название маяка', value: label, onChange: (e) => setLabel(e.target.value) }), h('select', { style: S.input, 'aria-label': 'Тип маяка', value: type, onChange: (e) => setType(e.target.value) }, TYPES.map(([t, icon]) => h('option', { key: t, value: t }, `${icon} ${t}`))), h('button', { type: 'button', style: S.trigger, onClick: add }, 'Поставить здесь')),
+          h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, onClick: () => step(-1) }, '← Предыдущий'), h('button', { type: 'button', style: S.trigger, onClick: () => step(1) }, 'Следующий →')),
+          error ? h('div', { style: S.small, role: 'alert' }, error) : null,
+          beacons.length ? beacons.map((b) => h('div', { key: b.id, style: S.item },
+            h('div', { style: S.row }, h('span', {}, `${ICON[b.type]} ${b.label}`), h('span', { style: S.small }, new Date(b.createdAt).toLocaleString('ru-RU'))),
+            h('input', { style: S.input, 'aria-label': `Переименовать ${b.label}`, defaultValue: b.label, onBlur: (e) => rename(b.id, e.target.value), onKeyDown: (e) => { if (e.key === 'Enter') e.currentTarget.blur() } }),
+            h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, onClick: () => jump(b) }, 'Перейти'), h('button', { type: 'button', style: S.trigger, 'aria-label': `Удалить маяк ${b.label}`, onClick: () => remove(b.id) }, 'Удалить')),
+          )) : h('div', { style: S.small }, 'Маяков пока нет.'),
+        ) : null,
+      )
+    }
+    return { inject: ['slots'], apply(ctx) { ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, id: ID, order: ORDER }, BeaconAction)) } }
+  },
+})

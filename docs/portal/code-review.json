@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T20:51:33.603Z",
+  "updated": "2026-12-14T20:52:53.801Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -360,6 +360,25 @@
       "polygonNote": "",
       "testsStreak": 12,
       "reviewStreak": 0,
+      "polygonStreak": 0
+    },
+    {
+      "id": "spiral-beacons",
+      "title": "@stratum/spiral-beacons",
+      "version": "0.1.0",
+      "path": "infra/spiral-beacons",
+      "test": "node --test infra/spiral-beacons/test/*.test.mjs",
+      "tests": "pass",
+      "testsAt": "2026-12-14T20:52:53.800Z",
+      "testsSummary": "pass 4, fail 0",
+      "testsStreak": 2,
+      "review": "pending",
+      "reviewNote": "",
+      "reviewStreak": 0,
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": "",
       "polygonStreak": 0
     },
     {

@@ -1019,3 +1019,5 @@ Discover и 282 официальных пакета. Наше измерение
 | Откат | `plugin_manager remove_bundle @stratum/session-folders` и перезагрузка страницы; файл папок можно оставить |
 
 | `@stratum/spiral-notes` | 0.1.0 | заметки из выделения: цитата/комментарий/тег/якорь, локально в браузере | `stratum-spiral-notes` |
+
+| `@stratum/spiral-beacons` | 0.1.0 | быстрые маяки и левая хроношкала; локально | `stratum-spiral-beacons` |
