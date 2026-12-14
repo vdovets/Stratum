@@ -21,6 +21,7 @@ STATE = os.path.join(REPO, 'docs', 'spiral', 'state.json')
 INCIDENTS = os.path.join(REPO, 'docs', 'spiral', 'incidents')
 IMPROVEMENTS = os.path.join(REPO, 'docs', 'improvements.json')
 EVENTS = os.path.join(REPO, 'var', 'spiral', 'events.jsonl')
+NORMA_RUN = os.path.join(REPO, 'var', 'norma', 'last-run.json')
 LEGACY_EVENTS = os.path.join(REPO, '.cache', 'spiral', 'events.jsonl')
 
 # Модули шины: подпись и статус — презентация; статус считается только из журнала.
@@ -30,6 +31,7 @@ MODULES = [
     ('diff', 'диффы', 'пути ветки перед PR', True),
     ('guards', 'стражи', 'находки Логика, Навигатора, Методиста', True),
     ('deploy', 'выкладки', 'успешная выкладка бота и портала', True),
+    ('norma', 'норма', 'нормы и находки корпуса правил', True),
     ('memory', 'память', 'индекс и эмбеддинги bge-m3', False),
     ('ai-proxy', 'AI-прокси', 'учёт токенов и политика наружу', False),
     ('plugins', 'плагины', 'DSH-плагины и MCP', False),
@@ -231,6 +233,40 @@ def _event_summary(row):
     return ''
 
 
+NORMA_ROWS = [
+    ('weight', 'Вес', 'строк always-on ÷ бюджет 200'),
+    ('integrity', 'Целостность', '1 − ссылки в никуда'),
+    ('coupling', 'Сцепление', 'правила с проверкой ÷ все'),
+    ('freshness', 'Свежесть', 'разделы со сроком пересмотра'),
+]
+
+
+def _norma():
+    """Подблок «Норма»: четыре числа из var/norma/last-run.json, без JS."""
+    run = _load(NORMA_RUN, {})
+    norms = run.get('norms') or {}
+    if not norms:
+        return ('<h2>Норма</h2><p class=meta>Замеров ещё не было: '
+                '<code>node scripts/norma.mjs</code>. Подблок появится после первого прогона.</p>')
+    pulse = norms.get('pulse', 0)
+    tone = 'ok' if pulse >= 70 else 'warn' if pulse >= 40 else 'bad'
+    rows = ''.join(
+        f'<tr><td>{html.escape(title)}</td><td><b>{norms.get(key, 0)}</b></td>'
+        f'<td class=meta>{html.escape(how)}</td></tr>'
+        for key, title, how in NORMA_ROWS)
+    counts = run.get('counts') or {}
+    when = html.escape(str(run.get('ts') or '—'))
+    return ('<h2>Норма</h2>'
+            f'<p class=lead>Пульс <span class=norma-{tone}>{pulse}</span> — '
+            'худшая из четырёх норм, не среднее. Модуль только измеряет: '
+            'ничего не удаляется.</p>'
+            '<table><tr><th>Норма</th><th>0–100</th><th>Как считается</th></tr>'
+            + rows + '</table>'
+            f'<p class=meta>Прогон {when} · находок {run.get("findings", 0)}'
+            f' (P1 {counts.get("P1", 0)}, P2 {counts.get("P2", 0)}, P3 {counts.get("P3", 0)})'
+            ' · <a href="https://github.com/vdovets/Stratum/blob/main/docs/norma/contract.md">контракт</a></p>')
+
+
 def _modules_table(events):
     seen = {}
     for row in events:
@@ -338,6 +374,7 @@ def page(shell):
         + _modules_table(events)
         + '<h2>Последние события</h2>'
         + _events_table(events)
+        + _norma()
         + toc
         + '<div class=guide>' + body_html + '</div>'
         + '<h2>Метрики</h2>' + _metrics(state)

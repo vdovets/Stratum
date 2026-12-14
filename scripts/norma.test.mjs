@@ -15,6 +15,7 @@ import {
   scanCorpus,
   sectionsOf,
   severityOf,
+  computeNorms,
   exitCodeFor,
 } from './norma.mjs'
 
@@ -149,3 +150,9 @@ test('exitCodeFor: слепой прогон — 2, P1 — 1, иначе 0', () 
   assert.equal(exitCodeFor({ counts: { P1: 1 }, stats: { files: 5 } }), 1)
   assert.equal(exitCodeFor({ counts: { P1: 0, P2: 9 }, stats: { files: 5 } }), 0)
 })
+
+test("computeNorms: каждая норма 0..100, пульс — худшая", () => {
+  const scan={stats:{refs:1000,sections:10},counts:{dangling:50,"no-review":2,expired:1}};
+  const n=computeNorms({agentsText:Array.from({length:400},()=>"x").join("\n"),registry:{rules:[{check:"a",kind:"script"},{check:"",kind:"manual"}]},scan});
+  assert.deepEqual(n,{weight:50,integrity:95,coupling:50,freshness:70,pulse:50});
+});

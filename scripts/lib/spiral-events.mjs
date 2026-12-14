@@ -34,6 +34,9 @@ export const EVENT_TYPES = {
   'guard.finding': { module: 'guards', required: ['guard', 'findings', 'p1'] },
   'claim.overlap': { module: 'claims', required: ['stage', 'paths'] },
   'deploy.ok': { module: 'deploy', required: ['target', 'version', 'commit'] },
+  'norma.scan': { module: 'norma', required: ['findings', 'p1', 'norms'] },
+  'norma.finding': { module: 'norma', required: ['id', 'kind', 'severity', 'object'] },
+  'norma.cut': { module: 'norma', required: ['batch', 'ids', 'commit'] },
 }
 
 const GUARDS = new Set(['logic', 'navigator', 'methodist'])
