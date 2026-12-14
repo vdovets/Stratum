@@ -4,25 +4,42 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const read = (n) => readFileSync(join(ROOT, n), 'utf8')
-test('manifest: client bundle', () => {
+const read = (name) => readFileSync(join(ROOT, name), 'utf8')
+
+test('manifest: bookmarks client bundle', () => {
   const pkg = JSON.parse(read('package.json'))
-  assert.equal(pkg.name, '@stratum/spiral-beacons')
+  assert.equal(pkg.name, '@stratum/spiral-bookmarks')
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
   assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-conversation'))
+  assert.match(read('cordis.patch.yml'), /stratum-spiral-bookmarks/)
+  assert.match(read('index.js'), /stratum-spiral-bookmarks/)
 })
-test('client: local-only beacons, timeline, jump and types', () => {
+
+test('client: local-only bookmarks, timeline, jump, types and resume context', () => {
   const c = read('client.js')
   assert.match(c, /conversation\.session\.header\.actions/)
   assert.match(c, /localStorage/)
-  for (const s of ['data-message-id', 'scrollIntoView', 'Предыдущий', 'Следующий', 'Переименовать', 'Удалить', 'Хроношкала', 'checkpoint', 'question', 'decision', 'error', 'resetStore', 'orderOf', 'maxLength', 'Не нашёл сообщение', 'Продолжить отсюда', 'typeFilter', 'stratum-beacons-last', 'loadSessions', 'Сессии (', 'эта сессия']) assert.ok(c.includes(s), s)
+  assert.match(c, /redact\(/)
+  for (const s of [
+    'data-message-id', 'scrollIntoView', 'Предыдущий', 'Следующий', 'Переименовать', 'Удалить',
+    'Хроношкала закладок', 'Закладки', 'checkpoint', 'question', 'decision', 'error',
+    'resetStore', 'orderOf', 'maxLength', 'Не нашёл сообщение', 'Продолжить отсюда',
+    'typeFilter', 'stratum-bookmarks-last', 'loadSessions', 'Сессии (', 'эта сессия',
+    "useProjection('goal')", "useProjection('todos')", 'goalProjection.goal.objective',
+    'cleanPlan(todoProjection)', 'cleanFiles(files)', 'quote', 'normalizeContext',
+    'Цель:', 'План:', 'Файлы:', 'Цитата:', 'Контекст возврата', 'Закладок пока нет.',
+  ]) assert.ok(c.includes(s), s)
+  assert.ok(!c.includes('Маяки'), 'UI text must use «Закладки», not «Маяки»')
   for (const b of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'eval(', 'new Function']) assert.ok(!c.includes(b), b)
 })
+
 test('client module is syntactically valid', () => {
   const r = spawnSync(process.execPath, ['--check', join(ROOT, 'client.js')], { encoding: 'utf8' })
   assert.equal(r.status, 0, r.stderr)
 })
+
 test('client factory registers header action', async () => {
   const previous = globalThis.window
   let loaded
@@ -34,7 +51,8 @@ test('client factory registers header action', async () => {
     const calls = []
     plugin.apply({ slots: { inject: (_n, cb) => cb(), register: (meta, component) => calls.push({ meta, component }) } })
     assert.equal(calls.length, 1)
-    assert.equal(calls[0].meta.id, 'stratum-spiral-beacons')
+    assert.equal(calls[0].meta.name, 'conversation.session.header.actions')
+    assert.equal(calls[0].meta.id, 'stratum-spiral-bookmarks')
     assert.equal(typeof calls[0].component, 'function')
   } finally { globalThis.window = previous }
 })

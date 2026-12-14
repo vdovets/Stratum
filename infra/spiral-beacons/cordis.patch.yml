@@ -1,4 +1,0 @@
-# Client-only bundle: the host entry is empty; the client registers beacons.
-- insert:
-    - id: stratum-spiral-beacons
-      name: '@stratum/spiral-beacons'

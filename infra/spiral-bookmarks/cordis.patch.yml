@@ -1,0 +1,4 @@
+# Client-only bundle: the host entry is empty; the client registers bookmarks.
+- insert:
+    - id: stratum-spiral-bookmarks
+      name: '@stratum/spiral-bookmarks'
