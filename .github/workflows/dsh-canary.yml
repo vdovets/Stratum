@@ -20,3 +20,15 @@ jobs:
         run: npm install --global @deepseek-ai/dsh@0.2.2-rc.5
       - name: Run DSH event canary
         run: node scripts/dsh-spike-canary.mjs
+
+  upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install upstream DSH
+        run: npm install --global @deepseek-ai/dsh@latest
+      - name: Run upstream DSH canary
+        run: node scripts/dsh-upstream-canary.mjs
