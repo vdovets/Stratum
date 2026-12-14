@@ -4,7 +4,7 @@ branch: docs/e2-bundle-semver-1
 worktree: .worktrees/e2-bundle-semver-1
 date: 2026-12-14
 guards: не запускались
-status: в работе
+status: влито
 ---
 ## Цель
 Подтвердить, что существующий @stratum/tags — бандл с semver и циклом install/remove;
@@ -25,7 +25,7 @@ E2.2 адаптер; живой профиль — отдельное «да».
 ## Приёмка
 приёмка: 5 вопросов, до кода — inbox/acceptance/2026-12-14-e2-bundle-semver.md; после: 5/5
 ## Публикация
-нет
+3e4ba1c
 ## Отчёт
 Стражи: по карточке (короткая docs-проверка, без кода).
 долгов заведено: 0 / в очередь: 0
