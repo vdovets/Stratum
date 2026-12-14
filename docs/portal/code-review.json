@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T20:55:39.788Z",
+  "updated": "2026-12-14T20:57:30.576Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -407,9 +407,9 @@
       "path": "infra/spiral-beacons",
       "test": "node --test infra/spiral-beacons/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:36.796Z",
+      "testsAt": "2026-12-14T20:57:30.576Z",
       "testsSummary": "pass 4, fail 0",
-      "testsStreak": 6,
+      "testsStreak": 8,
       "review": "findings",
       "reviewNote": "E6.7: ревью нашло потерю данных при смене сессии, пустой messageId, неверный next/prev; критичное исправлено, нужно повторное ревью",
       "reviewStreak": 0,
