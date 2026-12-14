@@ -393,3 +393,4 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-103 `experiments/e2-slice.md` | 📝 | 2026-12-14: real DSH A/B journal, C/D approval; reject/none без effect; timeout/reload открыты |
 | DC-104 `experiments/e2-control-disassembly.md` | 📝 | 2026-12-14: разбор диспетчерской; host-логика сохраняется; панель снимается отдельным шагом |
 | DC-105 `experiments/e2-boundary.md` | 📝 | 2026-12-14: E2.4.2 WAL/binding/unknown/recovery; 28 тестов; PR #804 draft |
+| DC-106 `experiments/e2-guards.md` | 📝 | 2026-12-14: замер 10 карточек только по числу находок; польза/ложные тревоги и change record открыты |
