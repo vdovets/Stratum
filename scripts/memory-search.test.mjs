@@ -8,6 +8,8 @@
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -20,10 +22,17 @@ import {
   encodeVector,
   estimateTokens,
   loadIndex,
+  readIndex,
+  scanFreshness,
+  pathWeight,
+  parseArgs,
   saveIndex,
   searchIndex,
   topK,
   CHUNK_CHARS,
+  HISTORY_WEIGHT,
+  EXIT_STALE,
+  MODEL,
 } from './memory-search.mjs'
 
 /** Детерминированный «эмбеддер»: три темы вместо 1024 измерений. */
@@ -272,4 +281,148 @@ test('замок сборки: живой pid — отказ, мёртвый —
   } finally {
     rmSync(repo, { recursive: true, force: true })
   }
+})
+
+
+test('свежесть: видит нет/устарел/лишний и считает расхождения', async () => {
+  const repo = tempRepo({ 'docs/a.md': 'alpha '.repeat(40), 'docs/b.md': 'beta '.repeat(40) })
+  try {
+    const { index } = await buildIndex({ repo, embed: fakeEmbed(), indexPath: 'index.json' })
+    const clean = scanFreshness({ repo, indexPath: 'index.json', index })
+    assert.equal(clean.drift, 0)
+    writeFileSync(join(repo, 'docs/a.md'), 'alpha изменён '.repeat(40))
+    writeFileSync(join(repo, 'docs/c.md'), 'gamma '.repeat(40))
+    const scan = scanFreshness({ repo, indexPath: 'index.json', index: JSON.parse(JSON.stringify(index)) })
+    assert.deepEqual(scan.stale, ['docs/a.md'])
+    assert.deepEqual(scan.missing, ['docs/c.md'])
+    assert.equal(scan.drift, 2)
+    assert.deepEqual(scan.extra, [])
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('readIndex называет причину: нет файла, битый JSON, чужая модель, чужой chunkChars', async () => {
+  const repo = tempRepo({ 'docs/a.md': 'alpha '.repeat(40) })
+  try {
+    assert.deepEqual(readIndex(repo, 'missing.json'), { index: null, reason: 'missing' })
+    const { index } = await buildIndex({ repo, embed: fakeEmbed(), indexPath: 'state/index.json' })
+    saveIndex(index, repo, 'state/index.json')
+    const file = join(repo, 'state/index.json')
+    const original = readFileSync(file, 'utf8')
+    writeFileSync(file, '{ broken')
+    assert.match(readIndex(repo, 'state/index.json').reason, /^parse:/)
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(original), model: 'nomic-embed-text' }))
+    assert.match(readIndex(repo, 'state/index.json').reason, /модель/)
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(original), chunkChars: 999 }))
+    assert.match(readIndex(repo, 'state/index.json').reason, /chunkChars/)
+    const withFileStamp = JSON.parse(original)
+    withFileStamp.files['docs/a.md'].chunkChars = 999
+    writeFileSync(file, JSON.stringify(withFileStamp))
+    assert.match(readIndex(repo, 'state/index.json').reason, /docs\/a\.md.*chunkChars/)
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('чужой chunkChars не переиспользует старые векторы, а пересобирает файл', async () => {
+  const repo = tempRepo({ 'docs/a.md': 'alpha '.repeat(80) })
+  try {
+    let calls = 0
+    const embed = async (texts) => { calls += texts.length; return texts.map(() => [1, 0, 0]) }
+    const first = await buildIndex({ repo, embed, indexPath: 'index.json' })
+    saveIndex(first.index, repo, 'index.json')
+    const before = calls
+    const data = JSON.parse(readFileSync(join(repo, 'index.json'), 'utf8'))
+    data.chunkChars = 999
+    writeFileSync(join(repo, 'index.json'), JSON.stringify(data))
+    assert.equal(loadIndex(repo, 'index.json'), null)
+    const again = await buildIndex({ repo, embed, indexPath: 'index.json' })
+    assert.ok(calls > before, 'файл пересчитан, а не смешан со старыми векторами')
+    assert.equal(again.reused, 0)
+    const saved = loadIndex(repo, 'index.json')
+    assert.equal(saved.chunkChars, CHUNK_CHARS)
+    assert.equal(saved.files['docs/a.md'].model, MODEL)
+    assert.equal(saved.files['docs/a.md'].chunkChars, CHUNK_CHARS)
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('канонический docs/ важнее history/archive при одинаковом тексте', async () => {
+  const repo = tempRepo({
+    'docs/canonical.md': 'alpha '.repeat(80),
+    'docs/history/copy.md': 'alpha '.repeat(80),
+    'docs/archive/old.md': 'alpha '.repeat(80),
+  })
+  try {
+    const { index } = await buildIndex({ repo, embed: fakeEmbed(), indexPath: 'index.json' })
+    assert.equal(pathWeight('docs/x.md'), 1)
+    assert.equal(pathWeight('docs/history/x.md'), HISTORY_WEIGHT)
+    assert.equal(pathWeight('docs/archive/x.md'), HISTORY_WEIGHT)
+    const results = await searchIndex('alpha', { index, top: 3, embed: fakeEmbed() })
+    assert.equal(results[0].path, 'docs/canonical.md')
+    assert.ok(results[0].score > results[1].score)
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('--query при отставшем индексе печатает предупреждение и код 4, --allow-stale снимает код', async () => {
+  const repo = tempRepo({ 'docs/a.md': 'alpha '.repeat(40) })
+  const server = createServer((req, res) => {
+    let body = ''
+    req.on('data', (chunk) => { body += chunk })
+    req.on('end', () => {
+      const input = JSON.parse(body).input
+      const count = Array.isArray(input) ? input.length : 1
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify({ embeddings: Array.from({ length: count }, () => Array.from({ length: 1024 }, (_, i) => (i === 0 ? 1 : 0))) }))
+    })
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  const run = (extra = []) => new Promise((resolve) => {
+    const child = spawn(process.execPath, [
+      new URL('./memory-search.mjs', import.meta.url).pathname,
+      '--query', 'alpha', '--json', '--repo', repo, '--index', 'index.json', ...extra,
+    ], { env: { ...process.env, OLLAMA_URL: `http://127.0.0.1:${port}` } })
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', (data) => { stdout += data })
+    child.stderr.on('data', (data) => { stderr += data })
+    child.on('close', (code) => resolve({ code, stdout, stderr }))
+  })
+  try {
+    await buildIndex({ repo, embed: fakeEmbed(), indexPath: 'index.json' })
+    writeFileSync(join(repo, 'docs/b.md'), 'beta '.repeat(40))
+    const stale = await run()
+    assert.equal(stale.code, EXIT_STALE)
+    assert.match(stale.stderr, /индекс отстал/)
+    const body = JSON.parse(stale.stdout)
+    assert.ok(body.stale.drift >= 1)
+    assert.equal(body.results[0].path, 'docs/a.md')
+    const allowed = await run(['--allow-stale'])
+    assert.equal(allowed.code, 0)
+    assert.match(allowed.stderr, /индекс отстал/)
+    assert.equal(parseArgs(['--query', 'x', '--allow-stale']).allowStale, true)
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('лёгкое преимущество history не перебивает канонический docs/', async () => {
+  const index = {
+    version: 3,
+    model: MODEL,
+    chunkChars: CHUNK_CHARS,
+    files: {
+      'docs/canonical.md': { sha: 'x', chunks: [{ line: 1, text: 'alpha', vec: encodeVector([0.97, 0.24]) }] },
+      'docs/history/copy.md': { sha: 'y', chunks: [{ line: 1, text: 'alpha', vec: encodeVector([1, 0]) }] },
+    },
+  }
+  const embed = async () => [[1, 0]]
+  const results = await searchIndex('alpha', { index, top: 2, embed })
+  assert.equal(results[0].path, 'docs/canonical.md', 'вес 0.95 перекрывает небольшое преимущество history')
 })

@@ -86,7 +86,7 @@ export function summarize(rows) {
 function query(text) {
   const out = execFileSync(
     process.execPath,
-    [join(REPO, 'scripts', 'memory-search.mjs'), '--query', text, '--json', '--repo', INDEX_REPO],
+    [join(REPO, 'scripts', 'memory-search.mjs'), '--query', text, '--json', '--repo', INDEX_REPO, '--allow-stale'],
     { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 120000 },
   )
   return JSON.parse(out).results || []
