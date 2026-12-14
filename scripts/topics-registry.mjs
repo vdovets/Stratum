@@ -146,6 +146,8 @@ export function registryRows({ sessions = [], archived = new Set(), tasks = new 
       theme: themeOf(session.title) || (bound2 ? topicTheme(bound2.topicName) : ''),
       topic: bound2 ? bound2.topicName : '',
       thread: bound2 ? bound2.threadId : null,
+      // Чат нужен витринам: без него строку не превратить в ссылку t.me/c/….
+      chatId: bound2 ? (bound2.chatId == null ? null : bound2.chatId) : null,
       id,
       session: session.id,
       title: session.title || '',

@@ -13,7 +13,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { WORKDIR } = require('../config');
-const { shortTitle, plural } = require('./topics-index');
+const { shortTitle, plural, topicUrl } = require('./topics-index');
 
 const SNAPSHOT_REL = path.join('inbox', 'registry', 'registry.json');
 const PER_PAGE = 10;
@@ -23,6 +23,8 @@ const AREA_ORDER = ['workspace', 'crypto', 'journal'];
 const AREA_LABELS = { workspace: 'Stratum chat ai', crypto: 'crypto', journal: 'journal' };
 /** Порядок флагов в сводке: от частого к редкому, как в docs/topics-registry.md. */
 const FLAG_ORDER = ['нет номера', 'номер из состояния', 'нет задачи в Plane', 'архив, задача «В работе»', 'задача без сессии'];
+/** Флаги, где нужно действие человека; остальные — неполные данные (номер/связь). */
+const ACTION_FLAGS = ['задача без сессии', 'архив, задача «В работе»', 'нет задачи в Plane'];
 
 /** Путь к снимку реестра: внутри рабочей папки бота, её же видит таймер. */
 function snapshotPath(workdir = WORKDIR) {
@@ -79,7 +81,7 @@ function labelsOf(areas) {
 function summarize(rows, areas = {}) {
   const labels = labelsOf(areas);
   const byArea = new Map();
-  const counts = { total: 0, withTopic: 0, alive: 0, archive: 0, problems: 0, flags: {} };
+  const counts = { total: 0, withTopic: 0, alive: 0, archive: 0, problems: 0, actionable: 0, incomplete: 0, flags: {} };
   for (const row of Array.isArray(rows) ? rows : []) {
     if (!row) continue;
     const area = row.area || 'workspace';
@@ -99,6 +101,10 @@ function summarize(rows, areas = {}) {
     if (flags.length) {
       counts.problems += 1;
       box.problems += 1;
+      // «Требует действия» и «неполные данные» — разный вес: владелец читает первое.
+      // Строка может быть и «действием», и «неполной»: счётчики — две оси, не доли.
+      if (flags.some((flag) => ACTION_FLAGS.includes(flag))) counts.actionable += 1;
+      if (flags.some((flag) => !ACTION_FLAGS.includes(flag))) counts.incomplete += 1;
     }
     for (const flag of flags) counts.flags[flag] = (counts.flags[flag] || 0) + 1;
   }
@@ -111,9 +117,12 @@ function two(n) {
   return String(n).padStart(2, '0');
 }
 
+/** Часы в МСК: контейнер живёт в UTC, владелец читает время в Москве. */
 function clockText(ms) {
-  const d = new Date(ms);
-  return `${two(d.getHours())}:${two(d.getMinutes())}`;
+  const text = new Intl.DateTimeFormat('ru-RU', {
+    timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(new Date(ms));
+  return `${text} МСК`;
 }
 
 function agoText(ms) {
@@ -151,7 +160,10 @@ function staleNote(snap, now = Date.now()) {
  */
 function rowLine(row) {
   const item = row || {};
-  const theme = shortTitle(item.theme || item.title || 'без темы', 26);
+  // Тема — ссылка в тему (t.me/c), когда в снимке есть чат: один тап из витрины.
+  const label = shortTitle(item.theme || item.title || 'без темы', 26).replace(/[[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  const url = item.chatId != null ? topicUrl(item.chatId, item.thread) : null;
+  const theme = url ? `[${label}](${url})` : label;
   const id = item.id || 'без номера';
   const thread = item.thread == null ? '—' : '#' + item.thread;
   const state = item.session ? (item.status || 'живая') : 'нет сессии';
@@ -210,19 +222,22 @@ function missingView(snap) {
 function menuView(snap) {
   if (!snap || !snap.ok) return missingView(snap);
   const { counts, areas } = summarize(snap.rows, snap.areas);
-  const flagParts = FLAG_ORDER.filter((flag) => counts.flags[flag])
+  const actions = FLAG_ORDER.filter((flag) => ACTION_FLAGS.includes(flag) && counts.flags[flag])
+    .map((flag) => `${flag} ${counts.flags[flag]}`);
+  const incomplete = FLAG_ORDER.filter((flag) => !ACTION_FLAGS.includes(flag) && counts.flags[flag])
     .map((flag) => `${flag} ${counts.flags[flag]}`);
   const lines = [
     `📋 Реестр тем · снимок ${clockText(snap.mtimeMs)} (${agoText(snap.ageMs)})`,
     `строк ${counts.total} · с темами ${counts.withTopic} · живых ${counts.alive} · архив ${counts.archive}`,
   ];
   if (counts.problems) {
-    lines.push(`⚠ расхождения: ${counts.problems}${flagParts.length ? ' — ' + flagParts.join(' · ') : ''}`);
+    const tail = incomplete.length ? ' (' + incomplete.join(', ') + ')' : '';
+    lines.push(`⚠ действия: ${counts.actionable}${actions.length ? ' — ' + actions.join(' · ') : ''} · неполные данные: ${counts.incomplete}${tail}`);
   } else {
     lines.push('⚠ расхождений нет');
   }
   lines.push(...staleNote(snap));
-  lines.push('', 'Откройте папку — строки «тема — номер · поток · сессия».');
+  lines.push('', 'Откройте папку — тема в строке открывает тему одним тапом.');
   const keyboard = [];
   for (let i = 0; i < areas.length; i += 2) {
     keyboard.push(areas.slice(i, i + 2).map((area) => ({
@@ -249,7 +264,11 @@ function listView(snap, options = {}) {
   let prefixArea = false;
   if (kind === 'problems') {
     pool = pool.filter((row) => Array.isArray(row && row.flags) && row.flags.length > 0);
-    title = `⚠ Расхождения · ${pool.length}`;
+    // Действия — первыми: «задача без сессии» важнее сотни «нет номера».
+    const actionable = (row) => (Array.isArray(row.flags) ? row.flags : []).some((flag) => ACTION_FLAGS.includes(flag));
+    const actionCount = pool.filter(actionable).length;
+    pool = pool.slice().sort((a, b) => Number(actionable(b)) - Number(actionable(a)));
+    title = `⚠ Расхождения · ${pool.length} · действий ${actionCount}`;
     prefixArea = true;
   } else if (kind === 'search') {
     const needle = String(options.query || '').trim().toLowerCase();
@@ -273,7 +292,9 @@ function listView(snap, options = {}) {
     : pool.slice((page.page - 1) * PER_PAGE, page.page * PER_PAGE);
   const lines = [title];
   if (total) {
-    lines.push('Строка: тема — номер · поток · сессия (id); ⚠ — расхождение.');
+    lines.push(kind === 'problems'
+      ? 'Сначала строки, где нужно действие; ⚠ — флаг, тема — ссылка.'
+      : 'Тема — ссылка; строка: тема — номер · поток · сессия (id); ⚠ — флаг.');
     for (const row of page.items) {
       const prefix = prefixArea ? `[${shortTitle(labels[(row && row.area) || 'workspace'] || '', 16)}] ` : '';
       lines.push('• ' + prefix + rowLine(row));
@@ -362,7 +383,7 @@ function viewFor(snap, parsed = { kind: 'menu' }) {
 }
 
 module.exports = {
-  SNAPSHOT_REL, PER_PAGE, MAX_AGE_MS, AREA_LABELS,
+  SNAPSHOT_REL, PER_PAGE, MAX_AGE_MS, AREA_LABELS, ACTION_FLAGS,
   snapshotPath, readSnapshot, summarize, rowLine, parseArg, parseCallback,
   menuView, listView, viewFor, cbArea, cbProblems, agoText, staleNote,
 };

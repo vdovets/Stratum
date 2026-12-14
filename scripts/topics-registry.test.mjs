@@ -35,6 +35,7 @@ test('строка реестра: папка, тема, номер, сесси�
   assert.equal(rows[0].status, 'живая');
   assert.deepEqual(rows[0].labels, ['Планер']);
   assert.equal(rows[0].flags.length, 0);
+  assert.equal(rows[0].chatId, null, 'без темы чата нет — витрина покажет текстом');
   assert.match(registryLine(rows[0]), /Stratum chat ai/);
 });
 
@@ -123,6 +124,7 @@ test('пустое имя сессии — тема берётся из темы
   });
   assert.equal(rows[0].theme, 'Крипта');
   assert.equal(rows[0].thread, 77);
+  assert.equal(rows[0].chatId, -100, 'чат в строке — для ссылки t.me/c');
   assert.match(registryLine(rows[0]), /#77/);
 });
 

@@ -13,7 +13,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | tgbridge: группы и инструменты Telegram | `feat/tgbridge-groups-1` + `feat/tgbridge-telegram-tools-1` | `.agents/worktrees/tgbridge-groups-1`, `.agents/worktrees/feat/tgbridge-telegram-tools-1` | #307, #309 | ждёт ревью | 2026-12-09 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1` (слайс 2) + `docs/mcp-2-1` (аудиты, Share Sheet) | `.worktrees/inbox-2`, `.worktrees/mcp-2-docs` | #168 (слайс 2, ждёт владельца), #169 влит, #170 (аудиты, Share Sheet) | P0 закрыт фактами (стек 15, NPM 15, серт 17, health 200, аудит client=perplexity, Kuma 21); слайс 2 в PR #168, 1С снята; аудиты 4 плагинов и Share Sheet в #170; дальше P2 (портал, нагрузка, ротация, бэкап) и деплой бота 1.15.0 после «да» | 2026-12-07 |
 | Open MobileUI — оценка мобильного клиента Open WebUI | `docs/open-mobileui-fix-1` (вторая версия после стражей; `docs/open-mobileui-1` влита) | `.agents/worktrees/docs/open-mobileui-fix-1` | #440 влит | вердикт «ставить можно при трёх условиях», документ исправлен после стражей; ничего не установлено | 2026-12-12 |
-| Реестр тем: витрина /registry в боте | `feat/registry-showcase-1` | `.worktrees/registry-showcase-1` | — | в работе: код и тесты зелёные, ждёт PR | 2026-12-13 |
 
 ## Как заполнять
 
@@ -28,6 +27,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Реестр тем: ссылки, МСК и флаги | `feat/registry-showcase-2` | `.worktrees/registry-showcase-2` | — | в работе | 2026-12-14 |
 | Триплекс 12 — память после выноса и долги очереди | `docs/memory-move-state-1 → fix/session-gates-1` | `.worktrees/memory-move-state-1, .worktrees/session-gates-1` | #676, #678, #680 — влиты | в работе | 2026-12-14 |
 | журнал — ночной выпуск 2026-12-14 | `journal/2026-12-14-00` | `.worktrees/journal-2026-12-14-00` | — | в работе | 2026-12-14 |
 | GitHub-цикл 13.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-13` | `.worktrees/github-loop-2026-12-13` | — | в работе | 2026-12-13 |

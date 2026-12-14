@@ -1,19 +1,13 @@
 {
-  "generatedAt": "2026-12-13T17:40:46.387Z",
+  "generatedAt": "2026-12-13T23:37:26.784Z",
   "base": "origin/main",
-  "branch": "chore/bridge-makeapi-origin",
+  "branch": "feat/registry-showcase-2",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.29.3",
-      "next": "1.31.0",
-      "near": [
-        {
-          "version": "1.30.0",
-          "owner": "ветка `feat/topic-pin-1`",
-          "ref": "feat/topic-pin-1"
-        }
-      ]
+      "base": "1.31.0",
+      "next": "1.32.0",
+      "near": []
     }
   ],
   "testIds": {
@@ -39,18 +33,18 @@
       },
       {
         "max": 213,
-        "owner": "ветка `docs/backlog-spiral-p3`",
-        "ref": "docs/backlog-spiral-p3"
+        "owner": "ветка `docs/0019-header-1`",
+        "ref": "docs/0019-header-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `docs/0019-threshold-1`",
+        "ref": "docs/0019-threshold-1"
       },
       {
         "max": 213,
         "owner": "ветка `docs/cards-skeleton-33`",
         "ref": "docs/cards-skeleton-33"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/debt-sweep-2026-12-13`",
-        "ref": "docs/debt-sweep-2026-12-13"
       }
     ]
   }

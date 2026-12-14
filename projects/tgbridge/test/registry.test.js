@@ -20,6 +20,7 @@ const DAY = '2026-12-13';
 function row(over = {}) {
   return {
     area: 'workspace', theme: 'Тема', topic: 'workspace · Тема', thread: 101,
+    chatId: -1001234567890,
     id: 'SES-1', session: 'session-a', title: 'Тема', status: 'живая',
     task: 'SES-1 · В работе', labels: [], flags: [], ...over,
   };
@@ -77,14 +78,26 @@ test('summarize: строки, темы, живые/архив и флаги п�
   assert.equal(counts.archive, 1);
   assert.equal(counts.problems, 3);
   assert.equal(counts.flags['нет номера'], 1);
+  assert.equal(counts.actionable, 2, 'нет задачи и архив при «В работе» — действия');
+  assert.equal(counts.incomplete, 1, 'нет номера — неполные данные');
   assert.deepEqual(areas.map((a) => a.area), ['workspace', 'crypto', 'journal']);
   assert.equal(areas[0].label, 'Stratum chat ai');
   assert.equal(areas[0].total, 2);
 });
 
+test('summarize: строка с действием и неполным флагом — в обеих осях, без расхождения счётчика', () => {
+  const { counts } = index.summarize([row({ id: null, flags: ['номер из состояния', 'нет задачи в Plane'] })]);
+  assert.equal(counts.problems, 1);
+  assert.equal(counts.actionable, 1);
+  assert.equal(counts.incomplete, 1);
+});
+
 test('rowLine: тема — номер · поток · сессия, флаги в конце', () => {
   const line = index.rowLine(row({ theme: 'Сверка', id: 'SES-28', thread: 39, status: 'живая', flags: ['нет номера'] }));
-  assert.match(line, /Сверка — SES-28 · #39 · живая \(a\) ⚠ нет номера/);
+  assert.match(line, /\[Сверка\]\(https:\/\/t\.me\/c\/1234567890\/39\) — SES-28 · #39 · живая \(a\) ⚠ нет номера/);
+  // Старый снимок без chatId — текстом, без ссылки и без падения.
+  const legacy = index.rowLine({ theme: 'Сверка', thread: 39, session: 'session-a', status: 'живая', flags: [] });
+  assert.match(legacy, /^Сверка — без номера/);
   const noTopic = index.rowLine(row({ theme: 'Без темы', thread: null, topic: '' }));
   assert.match(noTopic, /#?— · живая|— · живая/);
   const noSession = index.rowLine(row({ session: '', id: 'SES-9', flags: ['задача без сессии'] }));
@@ -103,8 +116,10 @@ test('menuView: счётчики, кнопки папок и расхожден�
   const view = index.menuView(index.readSnapshot(file));
   assert.match(view.text, /^📋 Реестр тем/);
   assert.match(view.text, /строк 3 · с темами 3 · живых 3/);
-  assert.match(view.text, /Расхождения: 2|расхождения: 2/);
+  assert.match(view.text, /⚠ действия: 0/);
+  assert.match(view.text, /неполные данные: 2/);
   assert.match(view.text, /нет номера 2/);
+  assert.match(view.text, /МСК/, 'время снимка — московское');
   const buttons = view.keyboard.inline_keyboard.flat();
   const cbs = buttons.map((b) => b.callback_data || '');
   assert.ok(cbs.includes('rg:a:workspace:1'));
@@ -150,7 +165,8 @@ test('listView: расхождения — только строки с флаг
     row({ area: 'crypto', flags: ['задача без сессии'], session: '' }),
   ]);
   const view = index.listView(index.readSnapshot(file), { kind: 'problems', page: 1 });
-  assert.match(view.text, /⚠ Расхождения · 2/);
+  assert.match(view.text, /⚠ Расхождения · 2 · действий 1/);
+  assert.match(view.text, /Сначала строки, где нужно действие/);
   assert.match(view.text, /\[Stratum chat ai\]/);
   assert.match(view.text, /\[crypto\]/);
   assert.equal((view.text.match(/^• /gm) || []).length, 2);
