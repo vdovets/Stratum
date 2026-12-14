@@ -47,7 +47,7 @@
 | `claim.overlap` | `claims` | `scripts/session-claim.mjs` (отказ заявки или `--check`), `scripts/gh-pr.mjs` (чужой путь в диффе) | `/spiral.html`, preflight, стражи | `stage`, `paths` |
 | `deploy.ok` | `deploy` | `scripts/deploy-tgbridge.sh` (после зелёного `/health` или обновления портала; без `--no-restart`) | `/spiral.html`, preflight; отдельный журнал выкладок — `/deploy.html` | `target`, `version`, `commit` |
 | `norma.scan` | `norma` | `scripts/norma.mjs` после каждого прогона | `/spiral.html` (подблок «Норма»), виток | `findings`, `p1`, `norms` |
-| `norma.finding` | `norma` | `scripts/norma.mjs` на находку P1/P2 (P3 — только счётчиком) | `/spiral.html`, будущая рецизия | `id`, `kind`, `severity`, `object` |
+| `norma.finding` | `norma` | объявлен; эмиттер — N3 (сейчас находки живут в `var/norma/findings.jsonl`) | `/spiral.html`, будущая рецизия | `id`, `kind`, `severity`, `object` |
 | `norma.cut` | `norma` | рецизия (N2), только с «да» владельца | `/spiral.html`, журнал рецизий | `batch`, `ids`, `commit` |
 
 ### `session.start`

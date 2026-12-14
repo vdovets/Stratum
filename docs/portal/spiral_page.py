@@ -257,7 +257,7 @@ def _norma():
     counts = run.get('counts') or {}
     when = html.escape(str(run.get('ts') or '—'))
     return ('<h2>Норма</h2>'
-            f'<p class=lead>Пульс <span class=norma-{tone}>{pulse}</span> — '
+            f'<p class=lead>Пульс {pulse} — '
             'худшая из четырёх норм, не среднее. Модуль только измеряет: '
             'ничего не удаляется.</p>'
             '<table><tr><th>Норма</th><th>0–100</th><th>Как считается</th></tr>'
