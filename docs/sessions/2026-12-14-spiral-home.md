@@ -15,14 +15,14 @@ status: в работе
 Не трогает другие панели, профиль, сессии и сеть; host-половина пустая.
 ## План
 1) пакет/манифест/патч — done; 2) кнопка + панель + полный экран — done;
-3) тесты + CI — done; 4) docs/карта — done; 5) PR/проверки — в работе; 6) установка — после мержа.
+3) тесты + CI — done; 4) docs/карта — done; 5) PR/проверки — #743 зелёный; 6) установка — applied из worktree.
 ## Сделано
-плюс `infra/spiral-home` (client-only), 5 тестов, шаг plugins-ci, PL-18, `/tools.html`.
+плюс `infra/spiral-home` (client-only), 5 тестов, шаг plugins-ci, PL-18, `/tools.html`; `plugin_manager` — `application: applied`.
 ## Проверки
 `node --check` — 0; `node --test` — 5/5; `portal-sync` — страницы обновлены;
 `pr-ready` — чисто; `links-check` — чисто; `releases --write` — 37 записей.
 ## Открыто
-PR, стражи; установка и веб-приёмка.
+PR #743 ждёт мержа; после мержа переставить из main; веб-приёмка после refresh.
 ## Сомнения
 Встраивание портала через iframe не делаем в v0; сначала ссылки и каркас.
 ## Приёмка
