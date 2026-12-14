@@ -90,8 +90,7 @@
 | `/security-tests.html` | тесты безопасности: чек-лист L5, прогресс (из `docs/security-test-plan.md` и `docs/portal/security-status.json`) |
 | `/guide.html` | инструкция-лонгрид: сценарии, кнопки, команды, нюансы, глоссарий (генерируется из `docs/portal/guide.md`) |
 | `/code.html` | код бота по файлам: шапки, номера строк, sha256 (генерируется из `projects/tgbridge/src/`) |
-| `/resources.html` | внешние кабинеты (GitHub, Hostkey, reg.ru, Orangewebsite, Яндекс 360, DeepSeek, Google AI Studio, Telegram), домены, стеки, панели, документы |
-| `/infra.html` | блок-схема инфраструктуры и принципы дома |
+| `/resources.html` | сервер: ресурсы — внешние кабинеты (GitHub, Hostkey, reg.ru, Orangewebsite, Яндекс 360, DeepSeek, Google AI Studio, Telegram), домены, стеки, панели, документы, схема инфраструктуры, железо и ОС (старый `/infra.html` — переход сюда) |
 | `/incidents.html` | журнал инцидентов, счётчики, правила разбора (из `docs/incidents.md`) |
 | `/recon.html` | сверка контура: реестр, матрица, пробелы (из `docs/recon/`) |
 | `/dns.html` | DNS-зона: записи, резерв, странности (из `docs/dns-map.md`) |
