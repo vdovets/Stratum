@@ -108,7 +108,6 @@
 | `/plane.html` | планер: три пространства, участники и роли, что включено в проектах, обложки, как устроены приглашения (из `docs/portal/plane.md`) |
 | `/repositories.html` | наши репозитории: рабочий `Stratum` и зарезервированные имена, как есть (из `docs/repositories.md`) |
 | `/control.html` | контроль и аудит DSH: плагины, страж, история (из `docs/control-and-safety.md`) |
-| `/tasks.html` | задачи DSH: реестр, статус, исполнитель, срок (из `docs/tasks/registry.json` и `docs/tasks/status.json`, `tasks_page.py`) |
 | `/registry.html` | реестр тем: папка → тема → задача → сессия, флаги расхождений по снимку таймера `inbox/registry/registry.json` (вне git; `registry_page.py`) |
 | `/commands.html` | готовые фразы для агента в чате (из `docs/portal/commands.md`, `commands_page.py`) |
 | `/spiral.html` | спираль: стадия, три стража, панель модулей и последние события шины, журнал инцидентов, Виток, решения владельца (из `docs/spiral/README.md`, `docs/portal/spiral.md` и `var/spiral/events.jsonl`) |
@@ -120,13 +119,12 @@
 | `/security.html` | безопасность: доступы, ключи, 2FA, Access List, что делать при утечке (из `docs/security.md`) |
 | `/monitoring.html` | мониторинг: снимок публичной страницы Kuma с состоянием и uptime, каналы алертов, антивирусное напоминание, Beszel, Dozzle (из инвентаря и Kuma) |
 | `/backup.html` | бэкапы: расписание таймеров и регламент проверок (из `docs/inventory.md` и `docs/backup-checks.md`) |
-| `/backlog.html` | бэклог: что ждёт владельца и что в работе (из `docs/backlog.md`) |
+| `/backlog.html` | «Долги»: очередь (`docs/backlog.md`), улучшения (`docs/improvements.json`), задачи (`docs/tasks/registry.json`, `tasks_page.py`); старые `/improvements.html` и `/tasks.html` — переходы сюда |
 | `/sessions.html` | параллельные сессии: активные, правила, журнал сессий (из `docs/sessions/`), живые заявки «кто что трогает» |
 | `/coordination.html` | сессии без помех: карта заявок, живые заметки, кто её читает (preflight, PR, портал, стражи), смысловая сверка, пример «два изменения в один день» (источник `docs/portal/coordination.md`, схема `coordination.svg`) |
 | `/sessions.html` | сессии: кто в работе (`docs/sessions/active.md`), журнал карточек, занятые версии и T-ID (снимок `docs/portal/claims.json`). Старый `/claims.html` — переход сюда |
 | `/github.html` | GitHub-цикл: что происходит само, правила и проверки, сценарии и действия владельца (из `docs/github/portal.md` и `docs/rules/registry.json`) |
 | `/portal-loop.html` | портал-цикл: состояние, шесть решений, улучшения `P-…`, модель (SVG), прогоны (из `docs/recon/loop/state.json`) |
-| `/improvements.html` | улучшения: что ждёт решения, что сделано, статусы и где видно (из `docs/improvements.json`) |
 | `/crypto.html` | BTC-проект: что работает, документы, что дальше (из `docs/portal/crypto.md`) |
 | `/journal.html` | журнал `offlinenet.tech`: страницы, сборка, деплой (из `docs/portal/journal.md`) |
 | `/sitemap.html` | карта портала: страницы, источники, свежесть, версия |

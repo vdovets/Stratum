@@ -2,6 +2,14 @@
   "source": "git tags + projects/*/CHANGELOG.md",
   "releases": [
     {
+      "project": "portal",
+      "version": "1.34.0",
+      "tag": "portal-v1.34.0",
+      "date": "2026-12-14",
+      "commit": "5a9f624",
+      "summary": "feat(portal): merge releases and deploys into one page (#750)"
+    },
+    {
       "project": "tgbridge",
       "version": "1.33.0",
       "tag": "tgbridge-v1.33.0",

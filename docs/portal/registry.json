@@ -195,13 +195,6 @@
       "checked": "2026-12-05"
     },
     {
-      "slug": "tasks.html",
-      "title": "задачи",
-      "group": "Контроль",
-      "source": "docs/tasks/registry.json",
-      "checked": "2026-12-12"
-    },
-    {
       "slug": "registry.html",
       "title": "реестр тем",
       "group": "Контроль",
@@ -321,17 +314,10 @@
     },
     {
       "slug": "backlog.html",
-      "title": "бэклог",
+      "title": "долги",
       "group": "Проект",
       "source": "docs/backlog.md",
       "checked": "2026-12-06"
-    },
-    {
-      "slug": "improvements.html",
-      "title": "улучшения",
-      "group": "Проект",
-      "source": "docs/improvements.json",
-      "checked": "2026-12-09"
     },
     {
       "slug": "portal-loop.html",
