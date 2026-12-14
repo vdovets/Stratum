@@ -26,6 +26,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Реестр тем: витрина в вебе и PWA | `feat/registry-pwa-1` | `.worktrees/registry-pwa-1` | — | в работе | 2026-12-14 |
 | Реестр тем: ссылки, МСК и флаги | `feat/registry-showcase-2` | `.worktrees/registry-showcase-2` | — | в работе | 2026-12-14 |
 | Реестр тем: страница на портале | `feat/registry-portal-1` | `.worktrees/registry-portal-1` | — | в работе | 2026-12-14 |
+| Триплекс 13 — сверка ledger и журнала инцидентов | `docs/triplex-13-1` | `.worktrees/triplex-13-1` | — | в работе | 2026-12-14 |
 | журнал — дневной выпуск 2026-12-14 | `journal/2026-12-14-12` | `.worktrees/journal-2026-12-14-12` | — | в работе | 2026-12-14 |
 | GitHub-цикл 13.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-13` | `.worktrees/github-loop-2026-12-13` | — | в работе | 2026-12-13 |
 | Бэкап, память по смыслу, свежесть и Kuma | `fix/backup-memory-1` | `.worktrees/backup-memory-1` | — | в работе | 2026-12-13 |
