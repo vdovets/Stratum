@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T12:47:31.097Z",
+  "updated": "2026-12-14T13:11:43.517Z",
   "owner": "владелец",
   "current": "E2",
   "next": "E2.3",
   "pulse": {
-    "now": "E2.2 закрыт: адаптер v1 и action-gate в main (PR #787); следующий E2.3",
+    "now": "E2.3 PR #790 влит (def4977); ждём первый ночной upstream-прогон",
     "next": "E2.3 · канарейка совместимости",
     "last_full_run": "2026-12-14",
     "note": "@stratum/tags 0.1.1 в main; 20/20 тестов; live профиль линкует main"
@@ -773,7 +773,7 @@
     },
     {
       "who": "owner",
-      "text": "После мержа PR #772 live-процесс подхватит 0.1.1 при перезагрузке; проверка версии — отдельный шаг."
+      "text": "В Actions → dsh-canary → Run workflow (или дождаться 02:30 UTC); после зелёного upstream закрыть E2.3 и E2."
     },
     {
       "who": "neighbor",
