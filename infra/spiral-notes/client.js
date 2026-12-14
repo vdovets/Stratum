@@ -13,6 +13,8 @@ window.__ModuleLoader__.load({
     const ORDER = 40
     const PANEL_ID = 'stratum-spiral-notes-panel'
     const KEY = (sessionId) => `stratum-notes:v1:${sessionId || 'local'}`
+    const CANDIDATES_KEY = 'stratum-notes-candidates:v1'
+    const MESSAGE_SELECTOR = '[data-chat-flow-key]:is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"])), [data-message-id]'
     const S = {
       trigger: { display: 'inline-flex', alignItems: 'center', minHeight: '28px', padding: '3px 6px', border: 0, background: 'transparent', color: 'var(--dsw-alias-label-tertiary)', fontSize: '12px', cursor: 'pointer', fontFamily: 'inherit' },
       panel: { position: 'fixed', top: '56px', right: '16px', zIndex: 120, width: 'min(420px, calc(100vw - 24px))', maxHeight: 'min(72vh, 640px)', overflow: 'auto', display: 'grid', gap: '10px', padding: '12px', borderRadius: 'var(--dsw-radius-md)', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-primary, #fff)', color: 'var(--dsw-alias-label-primary)', fontSize: '12.5px', lineHeight: '18px' },
@@ -31,10 +33,72 @@ window.__ModuleLoader__.load({
         .replace(/Bearer\s+[A-Za-z0-9._~+\/=-]+/gi, 'Bearer [redacted]')
         .replace(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b/g, '[redacted]')
         .replace(/\bAKIA[0-9A-Z]{16}\b/g, '[redacted]')
-        .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[redacted]')
+        .replace(/\bsk-[A-Za-z0-9_.-]{8,}\b/g, '[redacted]')
+        .replace(/\b(?:xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{20,})\b/g, '[redacted]')
         .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted]')
-        .replace(/\b(token|password|passwd|api[_-]?key|secret)\s*[:=]\s*[^\s,;]+/gi, '$1=[redacted]')
+        .replace(/(["']?(?:token|password|passwd|api[_-]?key|secret)["']?\s*[:=]\s*["']?)([^"'\s,;}]+)/gi, '$1[redacted]')
         .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[email]')
+    }
+    function clean(value, max = 2000) { return redact(value).trim().slice(0, max) }
+    function stripControl(value) {
+      return String(value || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
+    }
+    function escapeExport(value) {
+      return stripControl(clean(value, 2000))
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\[/g, '&#91;')
+        .replace(/\]/g, '&#93;')
+    }
+    function newId() {
+      return (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    }
+    function isCandidate(value) {
+      return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.noteId === 'string' &&
+        typeof value.sessionId === 'string' && typeof value.quote === 'string' && typeof value.comment === 'string' &&
+        typeof value.tag === 'string' && typeof value.anchor === 'string' &&
+        ['quarantine', 'promoted', 'rejected'].includes(value.status) && typeof value.createdAt === 'string' &&
+        !Number.isNaN(new Date(value.createdAt).getTime()) && typeof value.promotedAt === 'string'
+    }
+    function readCandidates() {
+      try {
+        const raw = window.localStorage.getItem(CANDIDATES_KEY)
+        if (!raw) return { candidates: [], error: '' }
+        const parsed = JSON.parse(raw)
+        if (!Array.isArray(parsed)) return { candidates: [], error: 'Повреждённые кандидаты; не перезаписываю.' }
+        const valid = parsed.filter(isCandidate)
+        if (valid.length !== parsed.length) return { candidates: valid, error: 'Некоторые кандидаты повреждены; не перезаписываю.' }
+        return { candidates: valid, error: '' }
+      } catch { return { candidates: [], error: 'Повреждённые кандидаты; не перезаписываю.' } }
+    }
+    function toCandidate(note, now = new Date().toISOString()) {
+      return {
+        id: newId(), noteId: String(note.id || ''), sessionId: String(note.sessionId || ''),
+        quote: clean(note.quote), comment: clean(note.comment), tag: clean(note.tag, 160),
+        anchor: clean(note.anchor, 400), status: 'quarantine', createdAt: now, promotedAt: '',
+      }
+    }
+    function promoteCandidate(candidate, at = new Date().toISOString()) {
+      if (!candidate || candidate.status !== 'quarantine') return candidate
+      return { ...candidate, status: 'promoted', promotedAt: at }
+    }
+    function rejectCandidate(candidate) {
+      if (!candidate || candidate.status !== 'quarantine') return candidate
+      return { ...candidate, status: 'rejected', promotedAt: '' }
+    }
+    function exportCandidates(list) {
+      const rows = (Array.isArray(list) ? list : []).filter(isCandidate).map((c) => [
+        `## Кандидат ${escapeExport(c.id)}`,
+        `- статус: ${escapeExport(c.status)}${c.promotedAt ? ` (повышено владельцем ${escapeExport(c.promotedAt)})` : ' (ручное повышение не выполнено)'}`,
+        `- сессия: ${escapeExport(c.sessionId)}`,
+        `- цитата: ${escapeExport(c.quote)}`,
+        `- комментарий: ${escapeExport(c.comment)}`,
+        `- тег: ${escapeExport(c.tag)}`,
+        `- якорь: ${escapeExport(c.anchor)}`,
+        '',
+      ].join('\n'))
+      return ['# Кандидаты в память — карантин, не правило', '', ...rows].join('\n')
     }
     function isNote(value) {
       return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.createdAt === 'string' && !Number.isNaN(new Date(value.createdAt).getTime()) && typeof value.quote === 'string' && typeof value.comment === 'string' && typeof value.tag === 'string' && typeof value.anchor === 'string'
@@ -62,10 +126,11 @@ window.__ModuleLoader__.load({
         const range = sel.getRangeAt(0)
         const a = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement
         const b = range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement
-        const hostA = a && a.closest && a.closest('[data-message-id]')
-        const hostB = b && b.closest && b.closest('[data-message-id]')
+        const hostA = a && a.closest ? a.closest(MESSAGE_SELECTOR) : null
+        const hostB = b && b.closest ? b.closest(MESSAGE_SELECTOR) : null
         if (hostA && hostB && hostA !== hostB) return ''
-        return hostA ? (hostA.getAttribute('data-message-id') || '') : ''
+        if (!hostA) return ''
+        return hostA.getAttribute('data-chat-flow-key') || hostA.getAttribute('data-chat-node-key') || hostA.getAttribute('data-message-id') || ''
       } catch { return '' }
     }
     function NotesAction(props) {
@@ -76,15 +141,24 @@ window.__ModuleLoader__.load({
       const [comment, setComment] = useState('')
       const [tag, setTag] = useState('')
       const [notes, setNotes] = useState([])
+      const [candidates, setCandidates] = useState([])
+      const [exportText, setExportText] = useState('')
+      const [candError, setCandError] = useState('')
       const [error, setError] = useState('')
       const [storeError, setStoreError] = useState('')
       const rootRef = useRef(null)
       const panelRef = useRef(null)
       const triggerRef = useRef(null)
+      const loadCandidates = () => {
+        const r = readCandidates()
+        setCandidates(r.candidates)
+        setCandError(r.error)
+      }
       const load = () => {
         const result = readNotes(sessionId)
         setNotes(result.notes)
         setStoreError(result.error)
+        loadCandidates()
       }
       useEffect(() => {
         setNotes([])
@@ -94,6 +168,9 @@ window.__ModuleLoader__.load({
         setTag('')
         setError('')
         setStoreError('')
+        setCandidates([])
+        setExportText('')
+        setCandError('')
       }, [sessionId])
       useEffect(() => {
         if (open) load()
@@ -125,6 +202,46 @@ window.__ModuleLoader__.load({
         const next = current.notes.filter((n) => n.id !== id)
         try { window.localStorage.setItem(KEY(sessionId), JSON.stringify(next)); setNotes(next); setError('') } catch { setError('Не удалось удалить.') }
       }
+      const addCandidate = (note) => {
+        const current = readCandidates()
+        if (current.error) { setCandError(current.error); return }
+        if (current.candidates.some((c) => c.noteId === note.id)) { setCandError('Эта заметка уже в кандидатах.'); return }
+        if (current.candidates.length >= 200) { setCandError('Лимит: 200 кандидатов.'); return }
+        const next = [toCandidate(note), ...current.candidates]
+        try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось сохранить кандидата локально.') }
+      }
+      const promote = (id) => {
+        const current = readCandidates()
+        if (current.error) { setCandError(current.error); return }
+        const next = current.candidates.map((c) => c.id === id ? promoteCandidate(c) : c)
+        try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось повысить кандидата.') }
+      }
+      const reject = (id) => {
+        const current = readCandidates()
+        if (current.error) { setCandError(current.error); return }
+        const next = current.candidates.map((c) => c.id === id ? rejectCandidate(c) : c)
+        try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось отклонить кандидата.') }
+      }
+      const removeCand = (id) => {
+        const current = readCandidates()
+        if (current.error) { setCandError(current.error); return }
+        const next = current.candidates.filter((c) => c.id !== id)
+        try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось удалить кандидата.') }
+      }
+      const downloadExport = () => {
+        try {
+          if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') { setError('Экспорт недоступен в этом окружении.'); return }
+          const blob = new Blob([exportText || exportCandidates(candidates)], { type: 'text/markdown;charset=utf-8' })
+          const url = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = 'spiral-memory-candidates.md'
+          document.body.appendChild(a)
+          a.click()
+          a.remove()
+          setTimeout(() => URL.revokeObjectURL(url), 1000)
+        } catch { setError('Не удалось скачать экспорт.') }
+      }
       useEffect(() => {
         if (!open) return undefined
         const onKey = (event) => { if (event.key === 'Escape') { setOpen(false); if (triggerRef.current) triggerRef.current.focus() } }
@@ -150,8 +267,32 @@ window.__ModuleLoader__.load({
             n.quote ? h('div', { style: S.quote }, n.quote) : null,
             n.comment ? h('div', {}, n.comment) : null,
             h('div', { style: S.small }, [n.tag, n.anchor, new Date(n.createdAt).toLocaleString('ru-RU')].filter(Boolean).join(' · ')),
-            h('button', { type: 'button', style: S.trigger, 'aria-label': `Удалить заметку ${n.quote ? n.quote.slice(0, 24) : n.id}`, onClick: () => remove(n.id) }, 'Удалить'),
+            h('div', { style: S.row },
+              h('button', { type: 'button', style: S.trigger, 'aria-label': `В кандидаты: ${n.quote ? n.quote.slice(0, 24) : n.id}`, onClick: () => addCandidate(n) }, 'В кандидаты'),
+              h('button', { type: 'button', style: S.trigger, 'aria-label': `Удалить заметку ${n.quote ? n.quote.slice(0, 24) : n.id}`, onClick: () => remove(n.id) }, 'Удалить'),
+            ),
           )) : h('div', { style: S.small }, 'Заметок пока нет.'),
+          h('div', { style: S.note },
+            h('div', { style: S.head }, h('span', { style: S.title }, 'Кандидаты в память'), h('span', { style: S.meta }, 'карантин; повышает только владелец')),
+            h('div', { style: S.small }, 'Кандидат не становится правилом сам: он в карантине и ждёт ручного «Повысить».'),
+            candError ? h('div', { style: S.small, role: 'alert' }, candError) : null,
+            candidates.length ? candidates.map((c) => h('div', { key: c.id, style: S.note },
+              h('div', { style: S.small }, `${c.status === 'quarantine' ? 'карантин' : c.status === 'promoted' ? 'повышено владельцем' : 'отклонено'}${c.promotedAt ? ' · ' + new Date(c.promotedAt).toLocaleString('ru-RU') : ''} · сессия ${c.sessionId}`),
+              c.quote ? h('div', { style: S.quote }, c.quote) : null,
+              c.comment ? h('div', {}, c.comment) : null,
+              h('div', { style: S.small }, [c.tag, c.anchor].filter(Boolean).join(' · ')),
+              h('div', { style: S.row },
+                c.status === 'quarantine' ? h('button', { type: 'button', style: S.trigger, onClick: () => promote(c.id) }, 'Повысить (вручную)') : null,
+                c.status === 'quarantine' ? h('button', { type: 'button', style: S.trigger, onClick: () => reject(c.id) }, 'Отклонить') : null,
+                h('button', { type: 'button', style: S.trigger, onClick: () => removeCand(c.id) }, 'Удалить'),
+              ),
+            )) : h('div', { style: S.small }, 'Кандидатов пока нет.'),
+            h('div', { style: S.row },
+              h('button', { type: 'button', style: S.input, onClick: () => setExportText(exportCandidates(candidates)) }, 'Экспорт (redaction)'),
+              exportText ? h('button', { type: 'button', style: S.input, onClick: downloadExport }, 'Скачать .md') : null,
+            ),
+            exportText ? h('textarea', { style: S.input, rows: 6, readOnly: true, 'aria-label': 'Экспорт кандидатов', value: exportText }) : null,
+          ),
         ) : null,
       )
     }
@@ -160,6 +301,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, id: ID, order: ORDER }, NotesAction))
       },
+      __test: { redact, toCandidate, promoteCandidate, rejectCandidate, exportCandidates, isCandidate, escapeExport, anchorOf },
     }
   },
 })

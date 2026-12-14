@@ -7,6 +7,20 @@ import { spawnSync } from 'node:child_process'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (name) => readFileSync(join(ROOT, name), 'utf8')
+const STUB = { createElement: () => null, useEffect: () => {}, useMemo: () => [], useRef: () => ({ current: null }), useState: (v) => [v, () => {}] }
+let importSeq = 0
+
+async function loadPlugin(React = STUB) {
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (m) => { loaded = m } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + `?t=${++importSeq}-${Date.now()}`)
+    return loaded.factory(() => React)
+  } finally {
+    globalThis.window = previous
+  }
+}
 
 test('manifest: client bundle and empty host', () => {
   const pkg = JSON.parse(read('package.json'))
@@ -22,9 +36,10 @@ test('client is local-only and stores note fields', () => {
   assert.match(client, /conversation\.session\.header\.actions/)
   assert.match(client, /localStorage/)
   assert.match(client, /redact/)
-  for (const field of ['quote', 'comment', 'tag', 'anchor', 'sessionId', 'createdAt', 'readNotes', 'isNote']) assert.ok(client.includes(field), field)
+  for (const field of ['quote', 'comment', 'tag', 'anchor', 'sessionId', 'createdAt', 'readNotes', 'isNote', 'CANDIDATES_KEY', 'quarantine', 'promoteCandidate', 'exportCandidates', 'data-chat-flow-key', 'data-chat-flow-kind', 'assistant-step']) {
+    assert.ok(client.includes(field), field)
+  }
   assert.match(client, /aria-expanded/)
-  assert.match(client, /data-message-id/)
   assert.match(client, /Escape/)
   assert.match(client, /crypto\.randomUUID/)
   assert.match(client, /resetStore/)
@@ -32,7 +47,69 @@ test('client is local-only and stores note fields', () => {
   assert.match(client, /Некоторые заметки повреждены/)
   assert.match(client, /typeof value\.quote === 'string'/)
   assert.match(client, /не перезаписываю/)
-  for (const banned of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'eval(', 'new Function']) assert.ok(!client.includes(banned), banned)
+  for (const banned of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'eval(', 'new Function', 'dangerouslySetInnerHTML', 'innerHTML']) assert.ok(!client.includes(banned), banned)
+})
+
+test('notes become memory candidates only via explicit quarantine and owner promotion', async () => {
+  const plugin = await loadPlugin()
+  const t = plugin.__test
+  assert.ok(t && typeof t.toCandidate === 'function')
+  const hostile = {
+    id: 'n1', sessionId: 's1',
+    quote: '<script>alert(1)</script> [click](javascript:alert(1)) token=abc123\u0000',
+    comment: 'Bearer secret-token-123 password: hunter2',
+    tag: '<img src=x onerror=alert(1)>',
+    anchor: '4:userabc',
+  }
+  const c = t.toCandidate(hostile, '2026-12-15T00:00:00.000Z')
+  assert.equal(t.isCandidate(c), true)
+  assert.equal(c.status, 'quarantine')
+  assert.equal(c.promotedAt, '')
+  assert.ok(c.quote.includes('alert(1)'))
+  assert.ok(c.quote.includes('<script>'), 'raw text is stored as text and escaped at render/export')
+  assert.ok(c.quote.includes('token=[redacted]'))
+  assert.ok(!c.comment.includes('hunter2'))
+  assert.ok(!c.comment.includes('secret-token-123'))
+  const promoted = t.promoteCandidate(c, '2026-12-15T00:00:01.000Z')
+  assert.equal(promoted.status, 'promoted')
+  assert.equal(promoted.promotedAt, '2026-12-15T00:00:01.000Z')
+  assert.equal(t.promoteCandidate(promoted).status, 'promoted')
+  const rejected = t.rejectCandidate(c)
+  assert.equal(rejected.status, 'rejected')
+  assert.equal(t.promoteCandidate(rejected).status, 'rejected')
+  const promotedToRejected = t.rejectCandidate(promoted)
+  assert.equal(promotedToRejected.status, 'promoted')
+  const out = t.exportCandidates([c, promoted])
+  assert.ok(out.includes('Кандидаты в память'))
+  assert.ok(out.includes('статус: quarantine'))
+  assert.ok(out.includes('статус: promoted'))
+  assert.ok(out.includes('повышено владельцем'))
+  assert.ok(out.includes('&lt;script&gt;'))
+  assert.ok(!out.includes('<script>'))
+  assert.ok(!out.includes('<img'))
+  assert.ok(out.includes('&#91;click&#93;'))
+  assert.ok(!out.includes('javascript:alert(1)](http'))
+  assert.ok(!out.includes('hunter2'))
+  assert.ok(!out.includes('secret-token-123'))
+  assert.ok(!out.includes('\u0000'))
+  assert.equal(t.isCandidate({ ...c, status: 'auto' }), false)
+})
+
+test('component renders with minimal fake hooks', async () => {
+  const effects = []
+  const React = {
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    useEffect: (fn) => { effects.push(fn) },
+    useRef: (init) => ({ current: init }),
+    useState: (init) => [init, () => {}],
+  }
+  const plugin = await loadPlugin(React)
+  const calls = []
+  plugin.apply({ slots: { inject: (_n, cb) => cb(), register: (meta, component) => calls.push({ meta, component }) } })
+  const tree = calls[0].component({ sessionId: 's1' })
+  assert.ok(tree)
+  assert.equal(tree.type, 'span')
+  assert.ok(effects.length >= 2)
 })
 
 test('client module is syntactically valid', () => {
@@ -45,9 +122,8 @@ test('client factory registers header action', async () => {
   let loaded
   globalThis.window = { __ModuleLoader__: { load: (m) => { loaded = m } } }
   try {
-    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now())
-    const React = { createElement: () => null, useEffect: () => {}, useMemo: () => [], useRef: () => ({ current: null }), useState: (v) => [v, () => {}] }
-    const plugin = loaded.factory((name) => { assert.equal(name, 'react'); return React })
+    await import(new URL('../client.js', import.meta.url).href + `?t=${++importSeq}-${Date.now()}`)
+    const plugin = loaded.factory((name) => { assert.equal(name, 'react'); return STUB })
     const calls = []
     const ctx = { slots: { inject: (_n, cb) => cb(), register: (meta, component) => calls.push({ meta, component }) } }
     plugin.apply(ctx)

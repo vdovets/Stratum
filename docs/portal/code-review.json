@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T21:50:58.520Z",
+  "updated": "2026-12-14T22:11:43.219Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -441,17 +441,17 @@
     {
       "id": "spiral-notes",
       "title": "@stratum/spiral-notes",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "path": "infra/spiral-notes",
       "test": "node --test infra/spiral-notes/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:37.554Z",
-      "testsSummary": "pass 4, fail 0",
-      "testsStreak": 14,
-      "review": "findings",
-      "reviewNote": "E6.6: третье ревью — S был не в присланном фрагменте; найден риск isNote по полям, исправлено; нужна финальная проверка",
+      "testsAt": "2026-12-14T22:11:43.132Z",
+      "testsSummary": "pass 6, fail 0",
+      "testsStreak": 16,
+      "review": "pending",
+      "reviewNote": "E6.9: второе мнение не получено (сенсор недоступен), запрос ждёт владельца; нужна проверка",
       "reviewStreak": 0,
-      "evidence": "inbox/second-opinion-code-spiral-notes.md",
+      "evidence": "inbox/second-opinion-code-spiral-notes-memory.md",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
