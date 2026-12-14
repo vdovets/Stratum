@@ -3,8 +3,8 @@
 E6.7/E6.8: a header action **Закладки** and a left timeline. A bookmark stores the
 message anchor, a scroll offset fallback, a label, a type, a time, and a resume
 context: goal, plan, files and a quote. Anchors are DSH's real DOM markers
-`data-chat-node-key` + `data-chat-flow-kind` (`user`/`steering`/`assistant-step`);
-`data-message-id` stays only as a compatibility fallback. Everything lives in
+`data-chat-flow-key` + `data-chat-flow-kind` (`user`/`steering`/`assistant-step`,
+reasoning seats excluded); `data-chat-node-key` and `data-message-id` stay only as a compatibility fallback. Everything lives in
 `localStorage` per session (`stratum-bookmarks:v1:<sessionId>`); the last visit
 is `stratum-bookmarks-last:v1:<sessionId>`, the opt-in auto-bookmark flag is
 `stratum-bookmarks-auto:v1:<sessionId>`. No network.

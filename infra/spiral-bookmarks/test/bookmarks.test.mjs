@@ -44,9 +44,25 @@ test('auto-bookmark is opt-in and local only', () => {
   assert.ok(c.includes("type: 'checkpoint'"))
   assert.ok(c.includes('auto: true'))
   assert.ok(c.includes('messageQuote(el)'))
-  assert.ok(c.includes('[data-chat-node-key][data-chat-flow-kind="assistant-step"]'))
+  assert.ok(c.includes('data-chat-flow-key'))
+  assert.ok(c.includes('data-chat-group-part="reasoning"'))
+  assert.ok(c.includes("kind === 'assistant-step'"))
   assert.ok(c.includes('setTimeout('))
   for (const b of ['fetch(', 'XMLHttpRequest', 'WebSocket']) assert.ok(!c.includes(b), b)
+})
+
+test('client state setters are declared and auto state exists', () => {
+  const c = read('client.js')
+  assert.match(c, /const \[auto, setAuto\] = useState\(false\)/)
+  const declared = new Set()
+  for (const m of c.matchAll(/const \[(\w+), (set[A-Z]\w*)\] = useState\(/g)) {
+    declared.add(m[1])
+    declared.add(m[2])
+  }
+  for (const m of c.matchAll(/(?<![\w.])(set[A-Z]\w*)\s*\(/g)) {
+    if (m[1] === 'setTimeout' || m[1] === 'setInterval') continue
+    assert.ok(declared.has(m[1]), `undeclared setter: ${m[1]}`)
+  }
 })
 
 test('client module is syntactically valid', () => {

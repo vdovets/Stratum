@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T21:40:02.439Z",
+  "updated": "2026-12-14T21:48:15.601Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -407,11 +407,11 @@
       "path": "infra/spiral-bookmarks",
       "test": "node --test infra/spiral-bookmarks/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T21:40:02.429Z",
-      "testsSummary": "pass 5, fail 0",
-      "testsStreak": 10,
+      "testsAt": "2026-12-14T21:48:15.527Z",
+      "testsSummary": "pass 6, fail 0",
+      "testsStreak": 12,
       "review": "pending",
-      "reviewNote": "второе мнение 15.12: авто-закладка и DOM-якорь DSH исправлены; нужно повторное ревью",
+      "reviewNote": "стражи 15.12: исправлен P1 auto/setAuto, якорь flow-key (reasoning исключён); нужно повторное ревью",
       "reviewStreak": 0,
       "evidence": "inbox/second-opinion-code-spiral-bookmarks.md",
       "polygon": "pending",

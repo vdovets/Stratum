@@ -16,7 +16,7 @@ window.__ModuleLoader__.load({
     const TYPES = [['checkpoint', '📍'], ['question', '❓'], ['decision', '✅'], ['error', '⚠️']]
     const ICON = Object.fromEntries(TYPES)
     const PLAN_ICON = { pending: '○', in_progress: '◐', completed: '✓' }
-    const MESSAGE_SELECTOR = '[data-chat-node-key]:is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-chat-flow-kind="assistant-step"]), [data-message-id]'
+    const MESSAGE_SELECTOR = '[data-chat-flow-key]:is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"])), [data-message-id]'
     const S = {
       trigger: { display: 'inline-flex', alignItems: 'center', minHeight: '28px', padding: '3px 6px', border: 0, background: 'transparent', color: 'var(--dsw-alias-label-tertiary)', fontSize: '12px', cursor: 'pointer', fontFamily: 'inherit' },
       rail: { position: 'fixed', left: '8px', top: '120px', bottom: '20px', width: '24px', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '4px', zIndex: 80 },
@@ -114,7 +114,7 @@ window.__ModuleLoader__.load({
     function messageKeyOf(el) {
       try {
         if (!el) return ''
-        return el.getAttribute('data-chat-node-key') || el.getAttribute('data-message-id') || ''
+        return el.getAttribute('data-chat-flow-key') || el.getAttribute('data-chat-node-key') || el.getAttribute('data-message-id') || ''
       } catch { return '' }
     }
     function messageElements() {
@@ -157,10 +157,12 @@ window.__ModuleLoader__.load({
     }
     function lastMessageElement() {
       try {
-        const assistant = document.querySelectorAll('[data-chat-node-key][data-chat-flow-kind="assistant-step"], [data-chat-node-key][data-chat-flow-kind="assistant"]')
-        if (assistant.length) return assistant[assistant.length - 1]
         const all = messageElements()
-        return all.length ? all[all.length - 1] : null
+        const assistants = all.filter((el) => {
+          const kind = el.getAttribute('data-chat-flow-kind')
+          return kind === 'assistant-step' || kind === 'assistant'
+        })
+        return assistants.length ? assistants[assistants.length - 1] : (all.length ? all[all.length - 1] : null)
       } catch { return null }
     }
     function selectRunning(snapshot) { return Boolean(snapshot && snapshot.running) }
@@ -178,6 +180,7 @@ window.__ModuleLoader__.load({
       const [last, setLast] = useState(null)
       const [view, setView] = useState('bookmarks')
       const [sessions, setSessions] = useState([])
+      const [auto, setAuto] = useState(false)
       const goalProjection = typeof props.useProjection === 'function' ? props.useProjection('goal') : null
       const todoProjection = typeof props.useProjection === 'function' ? props.useProjection('todos') : null
       const autoRunning = typeof props.useSession === 'function' ? props.useSession(selectRunning) : undefined
