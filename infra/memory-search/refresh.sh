@@ -120,6 +120,15 @@ check=$(docker exec -w /workspace "$CONTAINER" node scripts/memory-search.mjs --
 drift=$(printf '%s' "$check" | sed -n 's/.*расхождений \([0-9][0-9]*\).*/\1/p')
 files=$(printf '%s' "$check" | sed -n 's/.*индекс: \([0-9][0-9]*\) документов.*/\1/p')
 log "memory-search --build: код 0, ${dur}s; $check"
+# Состояние для документов и страниц (решение 0023): числа меняются, поэтому живут
+# в файле, а не в тексте. Витрина та же, что у индекса, — общий том.
+STATE_DIR=/srv/stratum/volume/var/state
+( install -d "$STATE_DIR" 2>/dev/null || mkdir -p "$STATE_DIR" ) || true
+printf '{"container":"%s","code":0,"finishedAt":"%s","documents":%s,"drift":%s,"durationSec":%s}\n' \
+  "$CONTAINER" "$(date -Is)" "${files:-0}" "${drift:-0}" "$dur" \
+  > "$STATE_DIR/memory.json.tmp" 2>/dev/null \
+  && mv "$STATE_DIR/memory.json.tmp" "$STATE_DIR/memory.json" \
+  && log "состояние записано: $STATE_DIR/memory.json" || log "состояние не записано ($STATE_DIR)"
 if [ -z "$files" ] || [ -z "$drift" ]; then
   # Проверка не дала чисел (индекса нет, node/docker упал) — это не успех.
   kuma_push down check-failed
