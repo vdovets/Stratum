@@ -1,36 +1,34 @@
 ---
-topic: Маячки — видны в книге, на панели и в §Память
-branch: docs/beacons-visible-1
-branches: [fix/beacons-debts-1]
-worktree: .worktrees/beacons-visible-1
+topic: Маячки — механика по второму мнению
+branch: docs/beacons-mechanics-1
+branches: [fix/beacons-debts-1, docs/beacons-visible-1]
+worktree: .worktrees/beacons-mechanics-1
 session: session-3eb95055-dfdb-4463-ac32-03c0666e782b
 date: 2026-12-14
-guards: логик 4, навигатор 5, методист 3
-prs: [792, 795]
-pr: "#795 — влит be9f221"
-status: влито
+guards: логик 5, навигатор 5, методист 1
+prs: [792, 795, 796, 799]
+pr: —
+status: в работе
 ---
 ## Цель
-Маячки видны в книге, на панели и в §Память; прежний PR #792 учтён, карточка актуальна.
+Механика маячков уточнена по второму мнению: возможность, два знака раздельно, гашение, порог Уилсона.
 ## Контракт
-Готово, когда разделы «Маячки» в `docs/spiral/README.md` и `docs/portal/spiral.md`, страница читает `var/spiral/beacons.jsonl`, строка в уставе §7 по «да» владельца, P3-устав закрыт, P3-видимость закрывается после выкладки портала 1.38.0; `main` не пушим.
+Готово, когда в `docs/spiral/beacons.md` и `docs/prompts/beacons-1.md` закреплены возможность, два знака, гашение, порог и петля/P1; устав и `AGENTS.md` не трогаем, порог согласован 14.12.
 ## План
-1) P3 видимость — done (раздел, страница, тест, портал 1.38.0 выложен); 2) P3 устав — done; 3) бэклог — P3-устав и видимость закрыты; 4) карточка и #792 — done; 5) портал 1.38.0 — done (тег `portal-v1.38.0`); 6) стражи — done, ревью — done, PR #795 влит; карточка закрыта.
+1) приёмка до кода — done; 2) `beacons.md` — done; 3) промт `beacons-1` — done; 4) README и карточка — done; 5) стражи, проверки, PR — in-progress; 6) портал — исходники 1.38.1 обновлены, CI на PR, выкладка после мержа.
 ## Сделано
-- PR #792 влит (`336ebf2`): гейт приёмки по mtime; ветка `fix/beacons-debts-1` в `branches`, PR — в `prs`.
-- `docs/spiral/README.md`, `docs/portal/spiral.md`: раздел «Маячки» (три оси, два знака, журнал `var/spiral/beacons.jsonl`, пока живых строк нет).
-- `docs/spiral/charter.md` §7: строка про журнал маячков, «пяти» → «шести» — по «да» владельца.
-- `docs/backlog.md`: P3-устав и P3-видимость закрыты; версия портала 1.38.0 и CHANGELOG; портал выложен (`portal-v1.38.0`).
+- `docs/spiral/beacons.md`: служебные поля (`exposure`, `repeat`, `status`, `reason`, `applied_at`, `answer_version`, `expires`), «возможность была, повтора нет», раздельный счёт двух знаков, гашение/мера, Уилсон и условия порога, P1 отдельным маршрутом, слияние ключей, затухание цены.
+- `docs/prompts/beacons-1.md`: поля, CLI `add`, `report`, тесты и раздел «Согласовано с владельцем 14.12» обновлены под новые правила.
+- `docs/spiral/README.md` и `docs/portal/spiral.md` — краткое описание и новый черновик порога; `docs/portal/build.py` — 1.38.1, `CHANGELOG.md`.
 ## Проверки
-- `node scripts/links-check.mjs` — чисто; `node scripts/portal-lint.mjs` — чисто; `node scripts/registry-check.mjs --quiet`, `node scripts/portal-map-check.mjs --quiet`, `node scripts/catalog-check.mjs --quiet` — ок; `node scripts/knowledge-map.mjs --check` — 266/266; `node scripts/check-docs-structure.mjs --quiet` — ок; `bash scripts/check-secrets.sh --all` — чисто; `node scripts/portal-sync.mjs --check --base origin/main` — продуктовых правок нет (docs/portal — сама страница; сборку и `test_portal.py`/`test_program_page.py` проверил CI job portal); python в контейнере нет; ui-review: дефектов нет (таблица с thead/scope, пустое состояние текстом); выкладка: `bash scripts/deploy-tgbridge.sh --portal-only` — портал 1.38.0 обновлён, тег `portal-v1.38.0` на `be9f221`, `ssh … grep` — в `spiral.html` «Маячки» (2) и «Журнал маячков»; числа: прогон 16:48 МСК; стражи: логик 4, навигатор 5, методист 3.
+- `node scripts/links-check.mjs` — чисто; `node scripts/portal-lint.mjs` — чисто; `bash scripts/check-secrets.sh --all` — чисто; `node scripts/knowledge-map.mjs --check` — 268/268; `portal-sync` до коммита — «продуктовых правок нет» (не покрывает незакоммиченные `docs/portal` — S-2026-12-0109), после коммита — см. прогон; `node scripts/check-docs-structure.mjs --quiet` — ок; `node scripts/check-session-card.mjs` — зелёный; портал CI — после PR; числа: прогон 17:15 МСК.
 ## Открыто
-- выкладка портала: сделано 14.12 — `portal-v1.38.0` на `be9f221`, `/spiral.html` содержит раздел «Маячки».
-- долгов заведено: 3 / в очередь: 3 (долги маячков; бюджет витка — 0021).
+- долгов заведено: 1 / в очередь: 0 — S-2026-12-0109 (P2 tooling, повтор S-2026-12-0091).
 ## Сомнения
-- живых строк маячков ещё нет (CLI — задача `beacons-1`), раздел честно говорит об этом.
-- приёмка: 8 вопросов, написаны до кода — `inbox/acceptance/2026-12-14-beacons-visible.md`.
+- нижняя граница Уилсона и «2–3 подтверждённых повтора для факта» остаются черновиком L3; точное число не захардкожено.
+- приёмка: 8 вопросов, написаны до кода — `inbox/acceptance/2026-12-14-beacons-mechanics.md`.
 ## Публикация
-be9f221
+нет
 ## Дифф
-`docs/spiral/README.md`, `docs/portal/spiral.md`, `docs/portal/spiral_page.py`, `docs/portal/test_program_page.py`, `docs/portal/build.py`, `docs/portal/CHANGELOG.md`, `docs/portal/releases.json`, `docs/spiral/charter.md`, `docs/backlog.md`, карточка/active.
-Простыми словами: маячки теперь описаны в книге и на странице Спирали, а журнал маячков — в списке памяти устава.
+`docs/spiral/beacons.md`, `docs/prompts/beacons-1.md`, `docs/spiral/README.md`, `docs/portal/spiral.md`, `docs/portal/build.py`, `docs/portal/CHANGELOG.md`, `docs/spiral/incidents/2026-12.jsonl`, `docs/sessions/2026-12-14-beacons-debts.md`, `active.md`.
+Простыми словами: механика маячков стала конкретной — что считать повтором, как считать доли и почему нельзя складывать доставку с памятью.
