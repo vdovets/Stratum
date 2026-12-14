@@ -91,6 +91,67 @@ export function labelForTitle(title) {
 }
 
 /** Короткое имя задачи из имени сессии: без темы, номеров и служебных фигур, ≤ 40. */
+/** Ключевые слова темы для автонейминга (запасной путь, если префикса в имени нет). */
+export const THEME_KEYWORDS = {
+  'Планер': ['планер', 'plane', 'движок', 'сверк', 'сесси', 'задач'],
+  'Спираль': ['спирал', 'страж', 'виток', 'логик', 'методист', 'навигатор'],
+  'Бот': ['бот', 'tgbridge', 'telegram', 'телеграм', 'топик'],
+  'Портал': ['портал', 'core.', 'страниц', 'ui', 'интерфейс'],
+  'Журнал': ['журнал', 'journal', 'пост', 'editorial'],
+  'Почта': ['почт', 'mail', 'smtp', 'dkim', 'dmarc', 'письм'],
+  'Сервер': ['сервер', 'хост', 'host', 'portainer', 'docker', 'стек', 'nginx', 'kuma'],
+  'Экономия': ['токен', 'token', 'контекст', 'сжати', 'расход'],
+  'Память': ['памят', 'карта', 'knowledge', 'recall', 'истори', 'сессион'],
+  'Долги': ['долг', 'ledger', 'backlog', 'бэклог', 'очеред'],
+  'GitHub': ['github', 'pr ', 'pull request', 'ci ', 'actions'],
+  'Аналитика': ['аналитик', 'analytics', 'график', 'метрик'],
+  'Плагины': ['плагин', 'plugin', 'скилл', 'skill'],
+};
+
+/** Тема для автонейминга: префикс имени, затем ключевые слова, иначе «Разное». */
+export function themeForSession(title, goal = '') {
+  const prefix = themeOfTitle(title);
+  if (prefix) return prefix;
+  const text = `${title || ''} ${goal || ''}`.toLowerCase();
+  let best = '';
+  let bestHits = 0;
+  for (const [theme, words] of Object.entries(THEME_KEYWORDS)) {
+    const hits = words.filter((word) => text.includes(word)).length;
+    if (hits > bestHits) { bestHits = hits; best = theme; }
+  }
+  return best || 'Разное';
+}
+
+/** Метка по названию темы (таблица THEME_TO_LABEL + фиксированный список), иначе null. */
+export function labelForTheme(theme) {
+  const key = String(theme || '').trim();
+  if (!key) return null;
+  const label = THEME_TO_LABEL[key] || (TOPIC_LABELS.includes(key) ? key : '');
+  return label || null;
+}
+
+/** Идентификатор проекта Plane для папки: инициалы слов или первые буквы, 2–5 символов. */
+export function folderIdentifier(name, used = new Set()) {
+  const map = { а:'a', б:'b', в:'v', г:'g', д:'d', е:'e', ё:'e', ж:'zh', з:'z', и:'i', й:'y', к:'k', л:'l', м:'m', н:'n', о:'o', п:'p', р:'r', с:'s', т:'t', у:'u', ф:'f', х:'h', ц:'c', ч:'ch', ш:'sh', щ:'sh', ъ:'', ы:'y', ь:'', э:'e', ю:'yu', я:'ya' };
+  let latin = '';
+  for (const ch of String(name || '').toLowerCase()) {
+    if (map[ch] !== undefined) latin += map[ch];
+    else if (/[a-z0-9]/.test(ch)) latin += ch;
+    else if (/\s/.test(ch)) latin += ' ';
+  }
+  const words = latin.split(/\s+/).filter(Boolean);
+  let base = words.length > 1 ? words.map((w) => w[0]).join('') : (words[0] || '');
+  base = base.replace(/[^a-z0-9]/g, '').toUpperCase().slice(0, 5);
+  if (base.length < 2) base = (base + 'FLD').slice(0, 3);
+  let candidate = base;
+  let i = 2;
+  while (used && used.has(candidate)) {
+    const suffix = String(i++);
+    candidate = (base.slice(0, Math.max(1, 5 - suffix.length)) + suffix).toUpperCase();
+  }
+  return candidate;
+}
+
 export function shortNameOfTitle(title, max = 40) {
   let text = String(title || '')
     .replace(/^\s*#+\s*/, '')
@@ -161,11 +222,11 @@ export function planCreate({ session, prev, isArchived, now, lookbackMs, createW
       sessionId: session.id,
       title,
       name,
-      theme: themeOfTitle(title),
-      label: labelForTitle(title),
+      theme: themeForSession(title, session.goal),
+      label: labelForTheme(themeForSession(title, session.goal)),
       archived: Boolean(isArchived),
       // Без префикса темы имя по правилу не собрать — задачу заводим, имя не меняем.
-      rename: Boolean(themeOfTitle(title)) && !isArchived,
+      rename: !isArchived && themeForSession(title, session.goal) !== 'Разное' ? true : !isArchived,
       to: WORK_STATE,
       createdAt: now,
     },
@@ -359,13 +420,13 @@ export function planActions({
       }
       // Задачу завёл движок, а переименовать сессию не успел (сбой DSH API между
       // шагами): повторяем переименование, пока в имени нет номера.
-      if (prev[session.id] && prev[session.id].createdTaskId && themeOfTitle(session.title)
+      if (prev[session.id] && prev[session.id].createdTaskId
         && !parseIdentifiers(session.title).includes(taskId)) {
         actions.push({
           kind: 'rename',
           sessionId: session.id,
           taskId,
-          title: composeSessionTitle({ theme: themeOfTitle(session.title), code: taskId, name: shortNameOfTitle(session.title) }),
+          title: composeSessionTitle({ theme: themeForSession(session.title, session.goal), code: taskId, name: shortNameOfTitle(session.title) }),
         });
       }
       next[session.id] = entry;
@@ -527,10 +588,17 @@ export function applyMirrorSection(description, section) {
  */
 export function planFolderSync({
   folders = [], assignments = {}, workspaceSlugs = new Map(), projects = new Map(),
-  tasks = new Map(), sessionTaskIds = {}, modulesByProject = new Map(), prevFolders = {}, notes = [],
+  tasks = new Map(), sessionTaskIds = {}, prevFolders = {}, notes = [],
 } = {}) {
   const actions = [];
   const nextFolders = JSON.parse(JSON.stringify(prevFolders || {}));
+  const allProjects = [...projects.values()].filter(Boolean);
+  const usedBySlug = new Map();
+  for (const project of allProjects) {
+    if (!project.slug) continue;
+    if (!usedBySlug.has(project.slug)) usedBySlug.set(project.slug, new Set());
+    if (project.identifier) usedBySlug.get(project.slug).add(String(project.identifier).toUpperCase());
+  }
   for (const folder of folders) {
     if (!folder || !folder.id || !folder.name) continue;
     const slug = workspaceSlugs.get(folder.workspaceId) || '';
@@ -538,45 +606,47 @@ export function planFolderSync({
       notes.push(`папка «${folder.name}»: рабочая область ${folder.workspaceId || '?'} не найдена — пропуск`);
       continue;
     }
-    const project = projects.get(`${slug}:SES`);
-    if (!project) {
-      notes.push(`папка «${folder.name}»: нет проекта SES в пространстве ${slug} — пропуск`);
-      continue;
-    }
-    const modules = modulesByProject.get(project.id) || [];
+    const slugProjects = allProjects.filter((project) => project.slug === slug);
     const prev = (prevFolders && prevFolders[folder.id]) || {};
-    let module = modules.find((m) => m && m.id === prev.moduleId);
-    if (!module) {
-      module = modules.find((m) => m && String(m.name || '').trim().toLowerCase() === String(folder.name).trim().toLowerCase());
+    let project = slugProjects.find((item) => item.id === prev.projectId);
+    if (!project) {
+      project = slugProjects.find((item) => String(item.name || '').trim().toLowerCase() === String(folder.name).trim().toLowerCase());
     }
-    let moduleAction = 'exists';
-    if (!module) moduleAction = 'create';
-    else if (module.name !== folder.name) moduleAction = 'rename';
-
-    const desired = new Map();
+    let projectAction = 'exists';
+    let identifier = project ? project.identifier : '';
+    if (!project) {
+      projectAction = 'create';
+      const used = usedBySlug.get(slug) || new Set();
+      identifier = folderIdentifier(folder.name, used);
+      used.add(identifier);
+      usedBySlug.set(slug, used);
+    } else if (project.name !== folder.name) {
+      projectAction = 'rename';
+    }
+    const migrations = new Map();
     for (const [sessionId, folderId] of Object.entries(assignments || {})) {
       if (folderId !== folder.id) continue;
       const taskId = sessionTaskIds[sessionId];
       if (!taskId) continue;
       const task = tasks.get(taskId);
-      if (!task || task.projectId !== project.id || !task.issueId) continue;
-      desired.set(task.issueId, { taskId, issueId: task.issueId });
+      if (!task || !task.issueId) continue;
+      if (project && task.projectId === project.id) continue;
+      if (!migrations.has(taskId)) {
+        migrations.set(taskId, {
+          taskId, fromTaskId: taskId, fromProjectId: task.projectId, fromIssueId: task.issueId,
+          fromProject: task.project, fromSlug: task.slug, sessionIds: [],
+        });
+      }
+      migrations.get(taskId).sessionIds.push(sessionId);
     }
-    const current = new Set((module && module.issueIds) || []);
-    const add = [...desired.values()].sort((a, b) => a.taskId.localeCompare(b.taskId)).filter((t) => !current.has(t.issueId));
-    const previousManaged = moduleAction === 'create' ? [] : (prev.managedIssueIds || []);
-    const remove = previousManaged.filter((issueId) => current.has(issueId) && !desired.has(issueId));
-    const nextManaged = new Set(previousManaged.filter((issueId) => current.has(issueId) && !remove.includes(issueId)));
-    for (const t of add) nextManaged.add(t.issueId);
-
     actions.push({
       kind: 'folder', folderId: folder.id, name: folder.name, workspaceId: folder.workspaceId,
-      slug, projectId: project.id, project: project.identifier, moduleId: module ? module.id : null,
-      moduleAction, renameFrom: module ? module.name : null, add, remove,
+      slug, projectId: project ? project.id : null, project: project ? project.identifier : identifier,
+      projectIdentifier: identifier, projectAction, renameFrom: project ? project.name : null,
+      migrate: [...migrations.values()],
     });
     nextFolders[folder.id] = {
-      moduleId: module ? module.id : null, projectId: project.id, project: project.identifier, slug,
-      name: folder.name, managedIssueIds: [...nextManaged].sort(),
+      projectId: project ? project.id : null, identifier, slug, name: folder.name,
     };
   }
   return { actions, nextFolders, notes };

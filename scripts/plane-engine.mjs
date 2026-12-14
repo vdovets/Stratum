@@ -30,7 +30,7 @@ import { planeConfig, planeListAll, planeFetch, mainRoot } from './lib/plane-api
 import { dshClient, dshSnapshot, dshProjections } from './lib/dsh-api.mjs';
 import {
   planActions, planFolderSync, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, narrowState,
-  composeSessionTitle, MAX_CREATE_DEFAULT, CREATE_WINDOW_MS, WORK_STATE, MIRROR_START,
+  composeSessionTitle, themeForSession, shortNameOfTitle, MAX_CREATE_DEFAULT, CREATE_WINDOW_MS, WORK_STATE, MIRROR_START,
 } from './lib/plane-engine-core.mjs';
 import { loadAliases } from './plane-reconcile.mjs';
 
@@ -134,7 +134,7 @@ async function loadTasks(base, slug, notes, ctx) {
     const byId = new Map(states.map((s) => [s.id, s]));
     const labelName = new Map(labels.map((l) => [l.id, l.name]));
     // Для создания задач и меток: где проект, какие в нём метки и статусы.
-    ctx.projects.set(`${slug}:${project.identifier}`, { id: project.id, identifier: project.identifier, slug });
+    ctx.projects.set(`${slug}:${project.identifier}`, { id: project.id, identifier: project.identifier, slug, name: project.name || '' });
     ctx.labels.set(project.id, new Map(labels.map((l) => [l.name, l.id])));
     ctx.states.set(project.id, states);
     for (const issue of issues) {
@@ -343,51 +343,75 @@ async function loadModules(base, ctx, notes) {
   return byProject;
 }
 
-/** Применить план папок: создать/переименовать модули, добавить/снять задачи. */
-async function applyFolders(base, plan, notes) {
+/** Применить план папок: создать/переименовать проекты и перенести задачи (копия + удаление старой). */
+async function applyFolders(api, base, plan, ctx, state, tasks, sessions, notes) {
   const applied = [];
+  const sessionsById = new Map(sessions.map((session) => [session.id, session]));
   for (const action of plan.actions) {
     const cfg = { ...base, slug: action.slug };
     const folder = plan.nextFolders[action.folderId] || {};
     plan.nextFolders[action.folderId] = folder;
     try {
-      let moduleId = action.moduleId;
-      if (action.moduleAction === 'create') {
-        const created = await planeFetch(cfg, `/projects/${action.projectId}/modules/`, {
+      let projectId = action.projectId;
+      let identifier = action.projectIdentifier;
+      if (action.projectAction === 'create') {
+        const created = await planeFetch(cfg, '/projects/', {
           method: 'POST',
-          body: { name: action.name, description: `Папка DSH «${action.name}»` },
+          body: { name: action.name, identifier, network: 2 },
         });
-        moduleId = created && created.id ? created.id : '';
-        if (!moduleId) throw new Error('Plane не отдал id модуля');
-        folder.moduleId = moduleId;
-        applied.push({ ...action, op: 'create', moduleId });
-      } else if (action.moduleAction === 'rename') {
-        if (!moduleId) throw new Error('у модуля нет id');
-        await planeFetch(cfg, `/projects/${action.projectId}/modules/${moduleId}/`, {
-          method: 'PATCH',
-          body: { name: action.name },
-        });
-        applied.push({ ...action, op: 'rename' });
+        projectId = created.id;
+        identifier = created.identifier || identifier;
+        folder.projectId = projectId;
+        folder.identifier = identifier;
+        ctx.projects.set(`${action.slug}:${identifier}`, { id: projectId, identifier, slug: action.slug, name: action.name });
+        applied.push({ ...action, op: 'project-create', projectId, identifier });
+      } else if (action.projectAction === 'rename') {
+        if (!projectId) throw new Error('у проекта папки нет id');
+        await planeFetch(cfg, `/projects/${projectId}/`, { method: 'PATCH', body: { name: action.name } });
+        const old = ctx.projects.get(`${action.slug}:${action.project}`);
+        if (old) old.name = action.name;
+        applied.push({ ...action, op: 'project-rename', projectId });
       }
-      const managed = new Set(Array.isArray(folder.managedIssueIds) ? folder.managedIssueIds : []);
-      for (const item of action.add) {
-        if (!moduleId) throw new Error('у модуля нет id');
-        await planeFetch(cfg, `/projects/${action.projectId}/modules/${moduleId}/module-issues/`, {
-          method: 'POST',
-          body: { issues: [item.issueId] },
-        });
-        managed.add(item.issueId);
-        applied.push({ ...action, op: 'add', taskId: item.taskId, issueId: item.issueId });
+      for (const mig of action.migrate || []) {
+        if (!projectId) throw new Error('нет проекта папки');
+        const oldTask = tasks.get(mig.taskId) || { issueId: mig.fromIssueId, name: '', description: '', state: '' };
+        const states = await planeListAll(cfg, `/projects/${projectId}/states/`);
+        const wanted = states.find((st) => String(st.name || '').toLowerCase() === String(oldTask.state || '').toLowerCase())
+          || states.find((st) => String(st.name || '').toLowerCase() === WORK_STATE.toLowerCase())
+          || states[0];
+        const body = { name: oldTask.name || action.name || 'Сессия', description_html: oldTask.description || '' };
+        if (wanted) body.state = wanted.id;
+        const created = await planeFetch(cfg, `/projects/${projectId}/issues/`, { method: 'POST', body });
+        const newCode = `${folder.identifier}-${created.sequence_id}`;
+        try {
+          for (const sessionId of mig.sessionIds) {
+            const session = sessionsById.get(sessionId);
+            let nextTitle = session ? String(session.title || '') : '';
+            if (nextTitle.includes(mig.taskId)) nextTitle = nextTitle.split(mig.taskId).join(newCode);
+            else {
+              const theme = themeForSession(nextTitle, session ? session.goal : '');
+              const short = shortNameOfTitle(nextTitle) || oldTask.name || action.name;
+              nextTitle = composeSessionTitle({ theme, code: newCode, name: short });
+            }
+            await api.call('session/rename', { request: { sessionId, title: nextTitle } });
+            if (session) session.title = nextTitle;
+            const rec = state.sessions[sessionId] || {};
+            state.sessions[sessionId] = { ...rec, taskId: newCode, createdTaskId: newCode };
+          }
+          await planeFetch({ ...base, slug: mig.fromSlug || action.slug }, `/projects/${mig.fromProjectId}/issues/${mig.fromIssueId}/`, { method: 'DELETE' });
+          tasks.delete(mig.taskId);
+          tasks.set(newCode, {
+            id: newCode, taskId: newCode, name: oldTask.name || action.name || 'Сессия',
+            state: wanted ? wanted.name : (oldTask.state || ''), stateGroup: wanted ? wanted.group : (oldTask.stateGroup || ''),
+            projectId, project: folder.identifier, issueId: created.id, description: oldTask.description || '',
+            labels: [], labelIds: [], slug: action.slug,
+          });
+          applied.push({ ...action, op: 'migrate', fromTaskId: mig.taskId, taskId: newCode, issueId: created.id });
+        } catch (error) {
+          try { await planeFetch(cfg, `/projects/${projectId}/issues/${created.id}/`, { method: 'DELETE' }); } catch { /* best-effort rollback */ }
+          throw error;
+        }
       }
-      for (const issueId of action.remove) {
-        if (!moduleId) throw new Error('у модуля нет id');
-        await planeFetch(cfg, `/projects/${action.projectId}/modules/${moduleId}/module-issues/${issueId}/`, {
-          method: 'DELETE',
-        });
-        managed.delete(issueId);
-        applied.push({ ...action, op: 'remove', issueId });
-      }
-      folder.managedIssueIds = [...managed].sort();
     } catch (e) {
       notes.push(`папка «${action.name}» не применена: ${String(e.message).slice(0, 120)}`);
     }
@@ -522,7 +546,6 @@ async function main() {
   let folderApplied = [];
   if (FOLDERS && !onlyTask) {
     const folderState = loadFolderState(notes);
-    const modulesByProject = await loadModules(base, ctx, notes);
     const sessionTaskIds = {};
     for (const session of mainSessions) {
       const id = resolveTaskId(session, aliases).id;
@@ -539,14 +562,13 @@ async function main() {
       projects: ctx.projects,
       tasks,
       sessionTaskIds,
-      modulesByProject,
       prevFolders: prevState.folders || {},
       notes,
     });
     notes.push(...folderPlan.notes);
     folderActions = folderPlan.actions;
     nextState.folders = folderPlan.nextFolders;
-    if (APPLY) folderApplied = await applyFolders(base, folderPlan, notes);
+    if (APPLY) folderApplied = await applyFolders(api, base, folderPlan, ctx, nextState, tasks, mainSessions, notes);
     nextState.folders = folderPlan.nextFolders;
   } else if (!FOLDERS) notes.push('--no-folders: синхронизация папок выключена');
   else if (onlyTask) notes.push(`--task: синхронизация папок пропущена (${onlyTask})`);
@@ -576,8 +598,8 @@ async function main() {
     mirrorChecked: mirrors.length,
     folders: folderActions.map((f) => ({
       folderId: f.folderId, name: f.name, slug: f.slug, projectId: f.projectId, project: f.project,
-      moduleAction: f.moduleAction, moduleId: f.moduleId,
-      add: f.add.map((a) => a.taskId), remove: f.remove,
+      projectAction: f.projectAction, projectId: f.projectId, project: f.project,
+      migrate: (f.migrate || []).map((m) => ({ taskId: m.taskId, sessions: m.sessionIds })),
     })),
     folderChanges: folderApplied.length,
     notes,
@@ -597,10 +619,9 @@ async function main() {
   if (FOLDERS && !onlyTask) {
     for (const f of folderActions) {
       const ops = [];
-      if (f.moduleAction === 'create') ops.push('новый модуль');
-      if (f.moduleAction === 'rename') ops.push(`переименовать «${f.renameFrom}»`);
-      if (f.add.length) ops.push(`+${f.add.length} задач (${f.add.map((a) => a.taskId).join(', ')})`);
-      if (f.remove.length) ops.push(`-${f.remove.length} задач`);
+      if (f.projectAction === 'create') ops.push(`новый проект ${f.projectIdentifier}`);
+      if (f.projectAction === 'rename') ops.push(`переименовать проект «${f.renameFrom}»`);
+      if ((f.migrate || []).length) ops.push(`перенести ${f.migrate.length} задач (${f.migrate.map((m) => m.taskId).join(', ')})`);
       if (ops.length) console.log(`  📁 «${f.name}» → ${f.slug}/${f.project}: ${ops.join(', ')}`);
     }
   }
