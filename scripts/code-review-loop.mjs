@@ -19,9 +19,12 @@ function runOne(m) {
   const out = `${r.stdout || ''}\n${r.stderr || ''}`
   const pass = (out.match(/^ℹ pass (\d+)/m) || [])[1]
   const fail = (out.match(/^ℹ fail (\d+)/m) || [])[1]
-  if (r.status === 0) { m.testsStreak = (m.tests === 'pass' ? (m.testsStreak || 0) : 0) + 1; m.tests = 'pass' } else { m.testsStreak = 0; m.tests = 'fail' }
+  const total = (out.match(/^ℹ tests (\d+)/m) || [])[1]
+  const ran = total !== undefined ? Number(total) : Number(pass || 0) + Number(fail || 0)
+  const ok = r.status === 0 && ran > 0 && Number(fail || 0) === 0
+  if (ok) { m.testsStreak = (m.tests === 'pass' ? (m.testsStreak || 0) : 0) + 1; m.tests = 'pass' } else { m.testsStreak = 0; m.tests = 'fail' }
   m.testsAt = new Date().toISOString()
-  m.testsSummary = pass !== undefined ? `pass ${pass}${fail !== undefined ? `, fail ${fail}` : ''}` : `exit ${r.status}`
+  m.testsSummary = `${pass !== undefined ? `pass ${pass}${fail !== undefined ? `, fail ${fail}` : ''}` : `exit ${r.status}`}${ran === 0 ? ' — 0 tests' : ''}`
   return { id: m.id, status: m.tests, streak: m.testsStreak, summary: m.testsSummary, ms: Date.now() - start }
 }
 
