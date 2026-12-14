@@ -29,7 +29,7 @@ import { pathToFileURL } from 'node:url';
 import { planeConfig, planeListAll, planeFetch, mainRoot } from './lib/plane-api.mjs';
 import { dshClient, dshSnapshot, dshProjections } from './lib/dsh-api.mjs';
 import {
-  planActions, planFolderSync, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, narrowState,
+  planActions, planFolderSync, planTaskSessions, mirrorHtml, applyMirrorSection, sectionOf, pruneState, resolveTaskId, narrowState,
   composeSessionTitle, themeForSession, shortNameOfTitle, MAX_CREATE_DEFAULT, CREATE_WINDOW_MS, WORK_STATE, MIRROR_START,
 } from './lib/plane-engine-core.mjs';
 import { loadAliases } from './plane-reconcile.mjs';
@@ -347,6 +347,15 @@ async function loadModules(base, ctx, notes) {
   return byProject;
 }
 
+/** Атомарно записать реестр папок DSH (его читает плагин сайдбара). */
+function saveFolderState(folderState, folderFile) {
+  if (!folderFile) return;
+  mkdirSync(dirname(folderFile), { recursive: true });
+  const tmp = `${folderFile}.${process.pid}.${Date.now()}.tmp`;
+  writeFileSync(tmp, `${JSON.stringify({ version: 1, folders: folderState.folders, assignments: folderState.assignments }, null, 2)}\n`, 'utf8');
+  renameSync(tmp, folderFile);
+}
+
 /** Применить план папок: создать/переименовать проекты и перенести задачи (копия + удаление старой). */
 async function applyFolders(api, base, plan, ctx, state, tasks, sessions, notes, folderState, folderFile) {
   const applied = [];
@@ -428,6 +437,7 @@ async function applyFolders(api, base, plan, ctx, state, tasks, sessions, notes,
       notes.push(`папка «${action.name}» не применена: ${String(e.message).slice(0, 120)}`);
     }
   }
+  if (folderChanged) saveFolderState(folderState, folderFile);
   return applied;
 }
 
@@ -567,6 +577,8 @@ async function main() {
   // Виртуальные папки DSH → модули Plane проекта SES.
   let folderActions = [];
   let folderApplied = [];
+  let taskSessionActions = [];
+  let taskSessionApplied = [];
   if (FOLDERS && !onlyTask) {
     const folderState = loadFolderState(notes);
     const sessionTaskIds = {};
@@ -593,6 +605,39 @@ async function main() {
     nextState.folders = folderPlan.nextFolders;
     if (APPLY) folderApplied = await applyFolders(api, base, folderPlan, ctx, nextState, tasks, mainSessions, notes, folderState, foldersFile);
     nextState.folders = folderPlan.nextFolders;
+
+    // Задача, созданная в Plane в проекте-папке, получает сессию DSH в этой папке.
+    const boundTaskIds = new Set(Object.values(sessionTaskIds));
+    for (const rec of Object.values(nextState.sessions || {})) if (rec && rec.taskId) boundTaskIds.add(rec.taskId);
+    const projectFolders = new Map();
+    for (const [folderId, rec] of Object.entries(nextState.folders || {})) {
+      if (rec && rec.projectId) projectFolders.set(rec.projectId, folderId);
+    }
+    nextState.taskSessions = { ...(prevState.taskSessions || {}), ...(nextState.taskSessions || {}) };
+    const taskPlan = planTaskSessions({ tasks, boundTaskIds, projectFolders, prevTaskSessions: nextState.taskSessions, notes });
+    notes.push(...taskPlan.notes);
+    taskSessionActions = taskPlan.actions;
+    if (APPLY) {
+      const wsPaths = new Map(snap.workspaces.map((w) => [w.workspaceId, w.path]));
+      for (const action of taskSessionActions) {
+        try {
+          const folder = folderState.folders.find((f) => f && f.id === action.folderId);
+          const cwd = (folder && wsPaths.get(folder.workspaceId)) || '/workspace';
+          const created = await api.call('session/create', { request: { cwd } });
+          const sessionId = created && (created.sessionId || created);
+          if (!sessionId) throw new Error('session/create не вернул sessionId');
+          await renameSession(api, { sessionId, title: action.name });
+          folderState.assignments[sessionId] = action.folderId;
+          saveFolderState(folderState, foldersFile);
+          nextState.sessions[sessionId] = { taskId: action.taskId, createdTaskId: action.taskId, syncedTitle: action.name };
+          nextState.taskSessions[action.taskId] = sessionId;
+          taskSessionApplied.push({ ...action, sessionId });
+          applied.push({ ...action, sessionId });
+        } catch (e) {
+          notes.push(`задача ${action.taskId}: сессия не создана — ${String(e.message).slice(0, 120)}`);
+        }
+      }
+    }
   } else if (!FOLDERS) notes.push('--no-folders: синхронизация папок выключена');
   else if (onlyTask) notes.push(`--task: синхронизация папок пропущена (${onlyTask})`);
 
@@ -626,6 +671,8 @@ async function main() {
       migrate: (f.migrate || []).map((m) => ({ taskId: m.taskId, sessions: m.sessionIds })),
     })),
     folderChanges: folderApplied.length,
+    taskSessions: taskSessionActions.map((a) => ({ taskId: a.taskId, name: a.name, folderId: a.folderId })),
+    createdFromPlane: taskSessionApplied.length,
     notes,
     stateFile,
   };
@@ -650,6 +697,7 @@ async function main() {
       if ((f.migrate || []).length) ops.push(`перенести ${f.migrate.length} задач (${f.migrate.map((m) => m.taskId).join(', ')})`);
       if (ops.length) console.log(`  📁 «${f.name}» → ${f.slug}/${f.project}: ${ops.join(', ')}`);
     }
+    for (const a of taskSessionActions) console.log(`  📥 задача ${a.taskId} → сессия DSH «${a.name}» в папке ${a.folderId}`);
   }
   for (const note of notes) console.log(`  · ${note}`);
   if (!APPLY) console.log('dry-run: Plane не менялся; применить — флагом --apply');

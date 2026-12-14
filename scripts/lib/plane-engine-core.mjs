@@ -697,6 +697,24 @@ export function planFolderSync({
   return { actions, nextFolders, notes };
 }
 
+/** Задачи в проектах-папках без сессии DSH → создать сессию и назначить папке. */
+export function planTaskSessions({ tasks = new Map(), boundTaskIds = new Set(), projectFolders = new Map(), prevTaskSessions = {}, notes = [] } = {}) {
+  const actions = [];
+  for (const [taskId, task] of tasks) {
+    if (!task || !task.issueId) continue;
+    if (boundTaskIds.has(taskId)) continue;
+    if (prevTaskSessions && prevTaskSessions[taskId]) continue;
+    const folderId = projectFolders.get(task.projectId);
+    if (!folderId) continue;
+    if (task.stateGroup === 'completed' || task.stateGroup === 'cancelled') continue;
+    actions.push({
+      kind: 'create-session', taskId, projectId: task.projectId, project: task.project,
+      slug: task.slug, name: task.name || taskId, folderId, issueId: task.issueId,
+    });
+  }
+  return { actions, notes };
+}
+
 /** Убрать записи о сессиях, которых давно нет: состояние не растёт бесконечно. */
 export function pruneState(state, { sessions = [], now = Date.now(), maxAgeMs = DEFAULT_LOOKBACK_MS } = {}) {
   const next = JSON.parse(JSON.stringify((state && state.sessions) || {}));
@@ -710,6 +728,7 @@ export function pruneState(state, { sessions = [], now = Date.now(), maxAgeMs = 
   }
   const result = { version: 1, sessions: next };
   if (state && state.folders && typeof state.folders === 'object') result.folders = state.folders;
+  if (state && state.taskSessions && typeof state.taskSessions === 'object') result.taskSessions = state.taskSessions;
   return result;
 }
 
@@ -733,5 +752,6 @@ export function narrowState(prev, next, taskId) {
   }
   const result = { version: 1, sessions: out };
   if (prev && prev.folders && typeof prev.folders === 'object') result.folders = prev.folders;
+  if (prev && prev.taskSessions && typeof prev.taskSessions === 'object') result.taskSessions = prev.taskSessions;
   return result;
 }

@@ -11,7 +11,7 @@ import {
   ARCHIVE_GRACE_MS, WORK_STATE, DONE_STATE, MIRROR_START, MIRROR_TAIL,
   TOPIC_LABELS, THEME_TO_LABEL, MAX_CREATE_DEFAULT, themeOfTitle, labelForTitle,
   shortNameOfTitle, composeSessionTitle, planCreate, CREATE_WINDOW_MS,
-  resolveTaskId, planActions, planFolderSync, folderIdentifier, themeForSession, mirrorHtml, applyMirrorSection, sectionOf, pruneState, narrowState,
+  resolveTaskId, planActions, planFolderSync, planTaskSessions, folderIdentifier, themeForSession, mirrorHtml, applyMirrorSection, sectionOf, pruneState, narrowState,
 } from './lib/plane-engine-core.mjs';
 
 const now = Date.parse('2026-12-12T17:00:00Z');
@@ -574,4 +574,19 @@ test('задача открыта в Plane, сессия была архивир
   const state = { sessions: { 'session-1': { taskId: 'SES-15', archivedByPlane: true, archivedAt: now - 30 * MIN } } };
   const { actions } = planActions({ sessions: [session({ title: 'Задача' })], archived: new Set(['session-1']), tasks: tasks([task]), now, state });
   assert.ok(actions.find((x) => x.kind === 'unarchive-session'));
+});
+
+test('задача в проекте-папке без сессии → создать сессию в DSH', () => {
+  const tasks = new Map([
+    ['RS-9', { id: 'RS-9', taskId: 'RS-9', issueId: 'i9', projectId: 'p-rs', project: 'RS', slug: 'workspace', name: 'Новая задача', stateGroup: 'started' }],
+    ['SES-9', { id: 'SES-9', taskId: 'SES-9', issueId: 'i10', projectId: 'p-ses', project: 'SES', slug: 'workspace', name: 'Без папки', stateGroup: 'started' }],
+    ['RS-10', { id: 'RS-10', taskId: 'RS-10', issueId: 'i11', projectId: 'p-rs', project: 'RS', slug: 'workspace', name: 'Готова', stateGroup: 'completed' }],
+  ]);
+  const { actions } = planTaskSessions({
+    tasks, boundTaskIds: new Set(), projectFolders: new Map([['p-rs', 'f1']]),
+    prevTaskSessions: {},
+  });
+  assert.equal(actions.length, 1);
+  assert.equal(actions[0].taskId, 'RS-9');
+  assert.equal(actions[0].folderId, 'f1');
 });
