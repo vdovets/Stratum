@@ -222,11 +222,11 @@ export function planCreate({ session, prev, isArchived, now, lookbackMs, createW
       sessionId: session.id,
       title,
       name,
-      theme: themeForSession(title, session.goal),
-      label: labelForTheme(themeForSession(title, session.goal)),
+      theme: themeOfTitle(title),
+      label: labelForTitle(title),
       archived: Boolean(isArchived),
       // Без префикса темы имя по правилу не собрать — задачу заводим, имя не меняем.
-      rename: !isArchived && themeForSession(title, session.goal) !== 'Разное' ? true : !isArchived,
+      rename: Boolean(themeOfTitle(title)) && !isArchived,
       to: WORK_STATE,
       createdAt: now,
     },
@@ -420,13 +420,13 @@ export function planActions({
       }
       // Задачу завёл движок, а переименовать сессию не успел (сбой DSH API между
       // шагами): повторяем переименование, пока в имени нет номера.
-      if (prev[session.id] && prev[session.id].createdTaskId
+      if (prev[session.id] && prev[session.id].createdTaskId && themeOfTitle(session.title)
         && !parseIdentifiers(session.title).includes(taskId)) {
         actions.push({
           kind: 'rename',
           sessionId: session.id,
           taskId,
-          title: composeSessionTitle({ theme: themeForSession(session.title, session.goal), code: taskId, name: shortNameOfTitle(session.title) }),
+          title: composeSessionTitle({ theme: themeOfTitle(session.title), code: taskId, name: shortNameOfTitle(session.title) }),
         });
       }
       next[session.id] = entry;

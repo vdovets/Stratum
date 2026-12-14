@@ -385,16 +385,6 @@ async function applyFolders(api, base, plan, ctx, state, tasks, sessions, notes)
         const newCode = `${folder.identifier}-${created.sequence_id}`;
         try {
           for (const sessionId of mig.sessionIds) {
-            const session = sessionsById.get(sessionId);
-            let nextTitle = session ? String(session.title || '') : '';
-            if (nextTitle.includes(mig.taskId)) nextTitle = nextTitle.split(mig.taskId).join(newCode);
-            else {
-              const theme = themeForSession(nextTitle, session ? session.goal : '');
-              const short = shortNameOfTitle(nextTitle) || oldTask.name || action.name;
-              nextTitle = composeSessionTitle({ theme, code: newCode, name: short });
-            }
-            await api.call('session/rename', { request: { sessionId, title: nextTitle } });
-            if (session) session.title = nextTitle;
             const rec = state.sessions[sessionId] || {};
             state.sessions[sessionId] = { ...rec, taskId: newCode, createdTaskId: newCode };
           }

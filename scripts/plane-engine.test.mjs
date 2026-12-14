@@ -346,23 +346,21 @@ test('имя сессии после создания задачи не выхо
   assert.ok(title.startsWith('Журнал · SES-77 '));
 });
 
-test('автонейминг: без префикса тема берётся по ключевым словам, сессия переименовывается', () => {
+test('без префикса темы задача создаётся, но сессия не переименовывается', () => {
   const plain = fresh({ title: 'Проверить стабильность Portainer и удалить старьё' });
   const { actions } = planActions({ sessions: [plain], tasks: tasks([]), now });
   assert.equal(actions[0].kind, 'create');
-  assert.equal(actions[0].theme, 'Сервер');
-  assert.equal(actions[0].label, 'Сервер');
-  assert.equal(actions[0].rename, true);
+  assert.equal(actions[0].rename, false);
+  assert.equal(actions[0].label, null);
 });
 
-test('автонейминг: без ключевых слов тема «Разное», но имя всё равно собирается', () => {
+test('ключевые слова доступны помощнику, но движок старые имена не трогает', () => {
   assert.equal(themeForSession('Свод долгов регламента'), 'Долги');
   assert.equal(themeForSession('Совсем непонятная заметка'), 'Разное');
   const plain = fresh({ title: '# Витрина Spiral Stratum 2' });
   const { actions } = planActions({ sessions: [plain], tasks: tasks([]), now });
   assert.equal(actions[0].kind, 'create');
-  assert.equal(actions[0].name, 'Витрина Spiral Stratum 2');
-  assert.equal(actions[0].rename, true);
+  assert.equal(actions[0].rename, false);
 });
 
 test('создание не срабатывает для служебной сессии и для имени короче трёх символов', () => {
