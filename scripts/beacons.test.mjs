@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process'
 import {
   addBeacon, buildReport, listBeacons, readBeacons,
   beaconsPath, wilsonLower, BeaconError, DICTIONARY, betaPosterior, betaProbabilityAbove, cohensKappa,
+  empiricalBetaPrior, differenceInDifferences,
 } from './lib/beacons.mjs'
 
 const root = () => mkdtempSync(join(tmpdir(), 'beacons-'))
@@ -96,7 +97,7 @@ test('report: раздельные доли, выжившие, excluded, answer_
   addBeacon(row({ ...common, ts: '2026-12-16T12:00:00Z', session: 's3', repeat: 'next-session', answer_version: 'v2' }), { root: r })
   addBeacon(row({ ...common, exposure: 0, ts: '2026-12-16T13:00:00Z', session: 's3', cost: 0 }), { root: r })
   const [item] = buildReport(readBeacons({ root: r }), { now: Date.parse('2026-12-16T12:00:00Z') })
-  assert.equal(item.opportunities, 4, 'первый, same, next, смена версии; P1/expires/exposure0 вне знаменателя')
+  assert.equal(item.opportunities, 3, 'первый, same, next; смена версии, P1/expires/exposure0 вне знаменателя')
   assert.equal(item.returns.same, 1)
   assert.equal(item.returns.next, 1)
   assert.equal(item.observed, 1)
@@ -260,4 +261,139 @@ test('кандидат зависит от цены ошибки: 19/20 при T
   const [expensive] = buildReport(rows, { now: Date.parse('2026-12-15T10:00:00Z'), costs: { falsePositive: 100, falseNegative: 1 } })
   assert.equal(expensive.candidate.same, false)
   assert.ok(expensive.beta.same.mean < expensive.costThreshold)
+})
+
+test('кластеры: design effect и детерминированный cluster bootstrap', () => {
+  const r = root()
+  for (let i = 0; i < 20; i += 1) {
+    const session = i < 10 ? 's1' : 's2'
+    const isReturn = i < 10 ? (i >= 1 && i <= 2) : (i >= 10 && i <= 17)
+    addBeacon(row({
+      key: 'input.terse', sign: 'preference', session, repeat: isReturn ? 'same-session' : 'none',
+      ts: `${i < 10 ? '2026-12-14' : '2026-12-15'}T10:${String(i % 10).padStart(2, '0')}:00Z`,
+    }), { root: r })
+  }
+  const rows = readBeacons({ root: r })
+  const [a] = buildReport(rows, { now: Date.parse('2026-12-15T20:00:00Z') })
+  const [b] = buildReport(rows, { now: Date.parse('2026-12-15T20:00:00Z') })
+  assert.equal(a.clusters, 2)
+  assert.ok(Math.abs(a.designEffect.same - 7.2) < 1e-9, `deff ${a.designEffect.same}`)
+  assert.ok(a.clusterBootstrap.same.lower <= a.clusterBootstrap.same.upper)
+  assert.deepEqual(a.clusterBootstrap.same, b.clusterBootstrap.same, 'bootstrap должен быть детерминированным')
+  assert.equal(a.clusterBootstrap.next.lower, 0)
+})
+
+test('иерархическая Beta-Binomial: prior по ключам сжимает редкие и частые ключи', () => {
+  const r = root()
+  const keys = [['input.terse', 1], ['format.links', 5], ['format.short', 9]]
+  for (const [key, returns] of keys) {
+    for (let i = 0; i < 10; i += 1) {
+      addBeacon(row({
+        key, sign: 'preference', session: `s-${key}`, answer_version: 'v1',
+        repeat: i > 0 && i <= returns ? 'same-session' : 'none',
+        ts: `2026-12-14T10:${String(i).padStart(2, '0')}:00Z`,
+      }), { root: r })
+    }
+  }
+  const prior = empiricalBetaPrior([{ n: 10, k: 1 }, { n: 10, k: 5 }, { n: 10, k: 9 }])
+  assert.ok(prior.alpha > 0 && prior.beta > 0)
+  const report = buildReport(readBeacons({ root: r }), { now: Date.parse('2026-12-15T00:00:00Z') })
+  const rare = report.find((it) => it.key === 'input.terse')
+  const mid = report.find((it) => it.key === 'format.links')
+  const common = report.find((it) => it.key === 'format.short')
+  assert.ok(rare.hierarchical.same.mean > rare.beta.same.mean, 'редкий ключ тянется вверх к общему среднему')
+  assert.ok(common.hierarchical.same.mean < common.beta.same.mean, 'частый ключ тянется вниз')
+  assert.ok(Math.abs(mid.hierarchical.same.mean - 0.5) < 1e-12)
+  assert.deepEqual(empiricalBetaPrior([{ n: 10, k: 1 }]), { alpha: 0.5, beta: 0.5, mu: 0.5, nu: 1 })
+})
+
+test('per-key costs: T, expectedLoss, decision и dataQueue считаются по ключу', () => {
+  const r = root()
+  for (const [key, returns] of [['input.terse', 2], ['format.links', 16]]) {
+    for (let i = 0; i < 20; i += 1) {
+      addBeacon(row({
+        key, sign: 'preference', session: `s-${key}-${i % 3}`, answer_version: 'v1',
+        repeat: i > 0 && i <= returns ? 'same-session' : 'none',
+        ts: `${i < 10 ? '2026-12-14' : '2026-12-15'}T10:${String(i % 10).padStart(2, '0')}:00Z`,
+      }), { root: r })
+    }
+  }
+  const report = buildReport(readBeacons({ root: r }), {
+    now: Date.parse('2026-12-16T00:00:00Z'),
+    costs: { falsePositive: 1, falseNegative: 1, byKey: { 'input.terse': { falsePositive: 9, falseNegative: 1 }, 'format.links': { falsePositive: 1, falseNegative: 1 } } },
+  })
+  const a = report.find((it) => it.key === 'input.terse')
+  const b = report.find((it) => it.key === 'format.links')
+  assert.equal(a.costThreshold, 0.9)
+  assert.equal(b.costThreshold, 0.5)
+  assert.equal(a.costs.falsePositive, 9)
+  assert.equal(a.decision.same, 'no')
+  assert.equal(b.decision.same, 'act')
+  assert.ok(Math.abs(a.expectedLoss.same.act - 9 * (1 - 2.5 / 21)) < 1e-12)
+  assert.equal(typeof a.dataQueue.same, 'boolean')
+})
+
+test('DiD: treated/control до/после, разность разностей и CLI', () => {
+  const r = root()
+  const make = (key, spec) => {
+    spec.forEach(([ts, repeat], i) => addBeacon(row({
+      key, sign: 'preference', session: `s-${key}-${i}`, repeat, answer_version: 'v1', ts,
+    }), { root: r }))
+  }
+  make('input.terse', [
+    ['2026-12-14T10:00:00Z', 'none'], ['2026-12-14T10:05:00Z', 'same-session'],
+    ['2026-12-14T10:10:00Z', 'none'], ['2026-12-14T10:15:00Z', 'none'],
+    ['2026-12-16T10:00:00Z', 'same-session'], ['2026-12-16T10:05:00Z', 'same-session'],
+    ['2026-12-16T10:10:00Z', 'same-session'], ['2026-12-16T10:15:00Z', 'none'],
+  ])
+  make('format.links', [
+    ['2026-12-14T11:00:00Z', 'none'], ['2026-12-14T11:05:00Z', 'same-session'],
+    ['2026-12-14T11:10:00Z', 'same-session'], ['2026-12-14T11:15:00Z', 'none'],
+    ['2026-12-16T11:00:00Z', 'same-session'], ['2026-12-16T11:05:00Z', 'same-session'],
+    ['2026-12-16T11:10:00Z', 'none'], ['2026-12-16T11:15:00Z', 'none'],
+  ])
+  const rows = readBeacons({ root: r })
+  const res = differenceInDifferences(rows, { treated: 'input.terse', control: 'format.links', cutoff: '2026-12-15T00:00:00Z', now: Date.parse('2026-12-17T00:00:00Z') })
+  assert.equal(res.treatedRates.before.returns, 1)
+  assert.equal(res.treatedRates.after.returns, 3)
+  assert.equal(res.controlRates.before.returns, 2)
+  assert.equal(res.controlRates.after.returns, 2)
+  assert.ok(Math.abs(res.did - 0.5) < 1e-12)
+  assert.match(res.note, /не причинный/)
+  const cli = spawnSync(process.execPath, ['scripts/beacons.mjs', 'did', '--root', r, '--treated', 'input.terse', '--control', 'format.links', '--cutoff', '2026-12-15T00:00:00Z'], { encoding: 'utf8' })
+  assert.equal(cli.status, 0, cli.stderr)
+  assert.match(cli.stdout, /DiD 0\.500/)
+})
+
+test('CLI report: --costs-json задаёт цену по ключу и отклоняет мусор', () => {
+  const r = root()
+  for (let i = 0; i < 10; i += 1) {
+    addBeacon(row({ key: 'input.terse', sign: 'preference', repeat: i > 0 && i <= 2 ? 'same-session' : 'none', ts: `2026-12-14T10:${String(i).padStart(2, '0')}:00Z` }), { root: r })
+  }
+  const ok = spawnSync(process.execPath, ['scripts/beacons.mjs', 'report', '--root', r, '--json', '--costs-json', '{"input.terse":{"falsePositive":9,"falseNegative":1}}'], { encoding: 'utf8' })
+  assert.equal(ok.status, 0, ok.stderr)
+  assert.equal(JSON.parse(ok.stdout)[0].costThreshold, 0.9)
+  for (const bad of ['[]', 'nope', '{"input.terse":5}', '{"input.terse":{"falsePositive":"x"}}']) {
+    const res = spawnSync(process.execPath, ['scripts/beacons.mjs', 'report', '--root', r, '--costs-json', bad], { encoding: 'utf8' })
+    assert.equal(res.status, 2, bad)
+  }
+})
+
+
+test('пустой ключ и валидация DiD: decision no, --sign/--treated проверяются', () => {
+  const r = root()
+  addBeacon(row({ status: 'observed', key: 'input.terse', sign: 'preference' }), { root: r })
+  const [empty] = buildReport(readBeacons({ root: r }), { now: Date.parse('2026-12-15T00:00:00Z') })
+  assert.equal(empty.decision.same, 'no')
+  assert.equal(empty.candidate.same, false)
+  assert.equal(empty.dataQueue.same, false)
+  for (const args of [
+    ['did', '--root', r, '--treated', 'input.terse', '--control', 'format.links', '--cutoff', '2026-12-15T00:00:00Z', '--sign', 'same'],
+    ['did', '--root', r, '--treated', 'nope', '--control', 'format.links', '--cutoff', '2026-12-15T00:00:00Z'],
+    ['did', '--root', r, '--treated', 'input.terse', '--control', 'format.links', '--cutoff', 'not-a-date'],
+  ]) {
+    const res = spawnSync(process.execPath, ['scripts/beacons.mjs', ...args], { encoding: 'utf8' })
+    assert.equal(res.status, 2, args.join(' '))
+  }
+  assert.throws(() => differenceInDifferences([], { treated: 'input.terse', control: 'format.links', cutoff: '2026-12-15T00:00:00Z', sign: 'bad' }), /sign/)
 })

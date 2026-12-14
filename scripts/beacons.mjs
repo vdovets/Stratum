@@ -10,16 +10,18 @@
  */
 import {
   addBeacon, buildReport, listBeacons, beaconsPath, BeaconError, DICTIONARY, cohensKappa,
+  differenceInDifferences,
 } from './lib/beacons.mjs'
 import { repoRoot } from './lib/spiral-events.mjs'
 
 const USAGE = [
-  'использование: node scripts/beacons.mjs <add|list|report|kappa> [флаги]',
+  'использование: node scripts/beacons.mjs <add|list|report|kappa|did> [флаги]',
   '  add --key K --entity E --sign S --cost N [--exposure 1|0] [--repeat same-session|next-session|none]',
   '      [--status observed|confirmed|dismissed|applied] [--reason ...] [--applied-at ISO]',
   '      [--severity P1] [--answer-version V] [--expires ISO] [--evidence ...] [--session ID] [--root DIR]',
   '  list [--key K] [--sign S] [--entity E] [--since ISO] [--json] [--root DIR]',
-  '  report [--since ISO] [--cost-fp N] [--cost-fn N] [--json] [--root DIR]',
+  '  report [--since ISO] [--cost-fp N] [--cost-fn N] [--costs-json JSON] [--json] [--root DIR]',
+  '  did --treated K --control K [--cutoff ISO] [--sign same-session|next-session] [--json] [--root DIR]',
   '  kappa --a cat1,cat2 --b cat1,cat2 [--json]',
   '',
   `ключи словаря: ${Object.keys(DICTIONARY).join(', ')}`,
@@ -103,13 +105,20 @@ function costOption(value, flag) {
 }
 
 function reportMode() {
-  const opts = parse(argv.slice(1), ['since', 'json', 'root', 'cost-fp', 'cost-fn'])
+  const opts = parse(argv.slice(1), ['since', 'json', 'root', 'cost-fp', 'cost-fn', 'costs-json'])
   const rows = listBeacons({ root: opts.root || repoRoot(), filters: { since: opts.since } })
   const costs = {
     falsePositive: costOption(opts['cost-fp'], '--cost-fp'),
     falseNegative: costOption(opts['cost-fn'], '--cost-fn'),
   }
-  const result = buildReport(rows, { costs })
+  if (opts['costs-json']) {
+    let byKey
+    try { byKey = JSON.parse(opts['costs-json']) } catch { fail('--costs-json: нужен JSON-объект по ключам') }
+    if (!byKey || typeof byKey !== 'object' || Array.isArray(byKey)) fail('--costs-json: нужен JSON-объект по ключам')
+    costs.byKey = byKey
+  }
+  let result
+  try { result = buildReport(rows, { costs }) } catch (error) { fail(error.message) }
   if (opts.json) {
     console.log(JSON.stringify(result, null, 2))
     return
@@ -126,8 +135,28 @@ function reportMode() {
     const effect = item.effect
       ? `; применено ${item.effect.since}: exposure до ${item.effect.opportunities.before}/после ${item.effect.opportunities.after}, same до ${item.effect.same.before}/после ${item.effect.same.after}, next до ${item.effect.next.before}/после ${item.effect.next.after} (${item.effect.note})`
       : ''
-    console.log(`${item.key}: возможностей ${item.opportunities}; same-session ${same} (${percent(item.shares.same)}, Уилсон ${item.wilson.same.toFixed(3)}, Beta ${betaSame.mean.toFixed(3)} [${betaSame.lower.toFixed(3)}..${betaSame.upper.toFixed(3)}], P>T ${percent(betaSame.pAboveThreshold)}); next-session ${next} (${percent(item.shares.next)}, Уилсон ${item.wilson.next.toFixed(3)}, Beta ${betaNext.mean.toFixed(3)} [${betaNext.lower.toFixed(3)}..${betaNext.upper.toFixed(3)}], P>T ${percent(betaNext.pAboveThreshold)}); сессий ${item.sessions}, дней ${item.days}; observed ${item.observed}, confirmed ${item.confirmed}, dismissed ${item.dismissed} (${percent(item.dismissalShare)}), applied ${item.applied}${item.appliedAt?.length ? ' [' + item.appliedAt.join(', ') + ']' : ''}${effect}; цена ${item.costRaw}, взвеш. ${item.costWeighted.toFixed(2)}, n_eff ${item.nEff.toFixed(1)}; порог по цене ${item.costThreshold.toFixed(3)} (C_FP=${item.costs.falsePositive}, C_FN=${item.costs.falseNegative}); кандидат same=${item.candidate.same ? 'да' : 'нет'}, next=${item.candidate.next ? 'да' : 'нет'} — черновик L3, авто-действий нет`)
+    const deff = `; кластеров ${item.clusters}, DEFF same ${item.designEffect.same.toFixed(2)}/next ${item.designEffect.next.toFixed(2)}, cluster-CI same ${item.clusterBootstrap.same ? `[${item.clusterBootstrap.same.lower.toFixed(3)}..${item.clusterBootstrap.same.upper.toFixed(3)}]` : '—'}/next ${item.clusterBootstrap.next ? `[${item.clusterBootstrap.next.lower.toFixed(3)}..${item.clusterBootstrap.next.upper.toFixed(3)}]` : '—'}`
+    const hier = `; иерарх. Beta same ${item.hierarchical.same.mean.toFixed(3)} [${item.hierarchical.same.lower.toFixed(3)}..${item.hierarchical.same.upper.toFixed(3)}]/next ${item.hierarchical.next.mean.toFixed(3)}`
+    const loss = `; ожид. потеря same act=${item.expectedLoss.same.act.toFixed(3)}/no=${item.expectedLoss.same.noAct.toFixed(3)}, next act=${item.expectedLoss.next.act.toFixed(3)}/no=${item.expectedLoss.next.noAct.toFixed(3)}; решение same=${item.decision.same}, next=${item.decision.next}; очередь данных same=${item.dataQueue.same ? 'да' : 'нет'}, next=${item.dataQueue.next ? 'да' : 'нет'}`
+    console.log(`${item.key}: возможностей ${item.opportunities}; same-session ${same} (${percent(item.shares.same)}, Уилсон ${item.wilson.same.toFixed(3)}, Beta ${betaSame.mean.toFixed(3)} [${betaSame.lower.toFixed(3)}..${betaSame.upper.toFixed(3)}], P>T ${percent(betaSame.pAboveThreshold)}); next-session ${next} (${percent(item.shares.next)}, Уилсон ${item.wilson.next.toFixed(3)}, Beta ${betaNext.mean.toFixed(3)} [${betaNext.lower.toFixed(3)}..${betaNext.upper.toFixed(3)}], P>T ${percent(betaNext.pAboveThreshold)}); сессий ${item.sessions}, дней ${item.days}; observed ${item.observed}, confirmed ${item.confirmed}, dismissed ${item.dismissed} (${percent(item.dismissalShare)}), applied ${item.applied}${item.appliedAt?.length ? ' [' + item.appliedAt.join(', ') + ']' : ''}${effect}; цена ${item.costRaw}, взвеш. ${item.costWeighted.toFixed(2)}, n_eff ${item.nEff.toFixed(1)}; порог по цене ${item.costThreshold.toFixed(3)} (C_FP=${item.costs.falsePositive}, C_FN=${item.costs.falseNegative}); кандидат same=${item.candidate.same ? 'да' : 'нет'}, next=${item.candidate.next ? 'да' : 'нет'}${deff}${hier}${loss} — черновик L3, авто-действий нет`)
   }
+}
+
+function didMode() {
+  const opts = parse(argv.slice(1), ['json', 'root', 'treated', 'control', 'cutoff', 'sign'])
+  if (!opts.treated || !opts.control) fail('did: нужны --treated и --control')
+  const rows = listBeacons({ root: opts.root || repoRoot() })
+  let result
+  try {
+    result = differenceInDifferences(rows, {
+      treated: opts.treated, control: opts.control, cutoff: opts.cutoff, sign: opts.sign || 'same-session',
+    })
+  } catch (error) { fail(error.message) }
+  if (opts.json) {
+    console.log(JSON.stringify(result, null, 2))
+    return
+  }
+  console.log(`DiD ${result.sign}: treated ${result.treated} до ${result.treatedRates.rateBefore.toFixed(3)} после ${result.treatedRates.rateAfter.toFixed(3)}; control ${result.control} до ${result.controlRates.rateBefore.toFixed(3)} после ${result.controlRates.rateAfter.toFixed(3)}; DiD ${result.did.toFixed(3)} (cutoff ${result.cutoff}; ${result.note})`)
 }
 
 function kappaMode() {
@@ -152,6 +181,7 @@ try {
   else if (mode === 'list') listMode()
   else if (mode === 'report') reportMode()
   else if (mode === 'kappa') kappaMode()
+  else if (mode === 'did') didMode()
   else fail('неизвестная команда: ' + mode)
 } catch (error) {
   console.error('ошибка: ' + error.message)

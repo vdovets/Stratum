@@ -333,6 +333,121 @@ function withThreshold(stat, threshold) {
   return { ...stat, pAboveThreshold: betaProbabilityAbove(threshold, stat.alpha, stat.beta) }
 }
 
+function seededRandom(seed) {
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0
+    let t = s
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** Эмпирический Beta-prior по ключам: method of moments (method of moments). */
+export function empiricalBetaPrior(items) {
+  const usable = items.filter((it) => it.n > 0)
+  if (usable.length < 2) return { alpha: 0.5, beta: 0.5, mu: 0.5, nu: 1 }
+  const totalN = usable.reduce((sum, it) => sum + it.n, 0)
+  const mu = usable.reduce((sum, it) => sum + it.k, 0) / totalN
+  if (mu <= 0 || mu >= 1) return { alpha: 0.5, beta: 0.5, mu, nu: 1 }
+  let weightedVar = 0
+  let within = 0
+  for (const it of usable) {
+    const p = it.k / it.n
+    weightedVar += (it.n * (p - mu) * (p - mu)) / totalN
+    within += (p * (1 - p)) / totalN
+  }
+  const tau2 = Math.max(0, weightedVar - within)
+  if (tau2 < 1e-9) return { alpha: mu * 100, beta: (1 - mu) * 100, mu, nu: 100 }
+  const nu = Math.min(100, Math.max(2, (mu * (1 - mu)) / tau2 - 1))
+  return { alpha: mu * nu, beta: (1 - mu) * nu, mu, nu }
+}
+
+function clusterDesignEffect(clusters, field) {
+  const n = clusters.reduce((sum, c) => sum + c.n, 0)
+  const k = clusters.reduce((sum, c) => sum + c[field], 0)
+  if (clusters.length < 2 || n === 0) return 1
+  const p = k / n
+  if (p <= 0 || p >= 1) return 1
+  let variance = 0
+  for (const c of clusters) {
+    const diff = (c[field] / c.n) - p
+    variance += (c.n * c.n * diff * diff) / (n * n)
+  }
+  variance *= clusters.length / (clusters.length - 1)
+  const binomial = (p * (1 - p)) / n
+  const deff = binomial > 0 ? variance / binomial : 1
+  return Math.max(0, deff)
+}
+
+function clusterBootstrapCI(clusters, field, seed = 17, iterations = 400) {
+  if (clusters.length < 2) return null
+  const rand = seededRandom(seed)
+  const values = []
+  for (let i = 0; i < iterations; i += 1) {
+    let n = 0
+    let k = 0
+    for (let j = 0; j < clusters.length; j += 1) {
+      const c = clusters[Math.floor(rand() * clusters.length)]
+      n += c.n
+      k += c[field]
+    }
+    values.push(n ? k / n : 0)
+  }
+  values.sort((a, b) => a - b)
+  const at = (q) => values[Math.min(values.length - 1, Math.floor(q * values.length))]
+  return { lower: at(0.025), upper: at(0.975) }
+}
+
+/**
+ * Кластерная оценка разности разностей: treated/control, окно до/после cutoff.
+ * Не причинный вывод; проверка параллельных трендов остаётся на человеке.
+ */
+export function differenceInDifferences(rows, { treated, control, cutoff, sign = 'same-session', now = Date.now() } = {}) {
+  if (!['same-session', 'next-session'].includes(sign)) throw new Error('DiD: sign — same-session или next-session')
+  if (!DICTIONARY[treated] || !DICTIONARY[control]) throw new Error('DiD: treated/control должны быть ключами словаря')
+  if (!treated || !control || treated === control) throw new Error('DiD: нужны разные treated и control')
+  const latestApplied = rows.filter((r) => r.key === treated && r.applied_at)
+    .sort((a, b) => Date.parse(a.applied_at) - Date.parse(b.applied_at)).pop()?.applied_at
+  const cut = cutoff || latestApplied
+  if (!cut) throw new Error('DiD: нужен cutoff или applied_at у treated')
+  const cutMs = Date.parse(cut)
+  if (Number.isNaN(cutMs)) throw new Error('DiD: cutoff не распознан как дата ISO')
+  const rateFor = (key) => {
+    const sorted = [...rows].filter((r) => r.key === key).sort((a, b) => (Date.parse(a.ts) || 0) - (Date.parse(b.ts) || 0))
+    const last = new Map()
+    const before = { opportunities: 0, returns: 0 }
+    const after = { opportunities: 0, returns: 0 }
+    for (const row of sorted) {
+      const status = STATUSES.includes(row.status) ? row.status : 'observed'
+      const exp = Number(row.exposure)
+      const repeat = REPEATS.includes(row.repeat) ? row.repeat : 'none'
+      const expired = Boolean(row.expires) && Date.parse(row.expires) < now
+      const entityKey = `${key}\u0000${row.entity}`
+      const previous = last.get(entityKey)
+      const sameVersion = String(row.answer_version ?? '') === String(previous ?? '')
+      const matches = last.has(entityKey) && sameVersion
+      const eligible = status === 'confirmed' && exp === 1 && row.severity !== 'P1' && !expired && (!last.has(entityKey) || sameVersion)
+      if (eligible) {
+        const bucket = (Date.parse(row.ts) || 0) <= cutMs ? before : after
+        bucket.opportunities += 1
+        if (matches && repeat === sign) bucket.returns += 1
+      }
+      if (status !== 'applied') last.set(entityKey, row.answer_version)
+    }
+    const r = (b) => (b.opportunities ? b.returns / b.opportunities : 0)
+    return { before, after, rateBefore: r(before), rateAfter: r(after) }
+  }
+  const t = rateFor(treated)
+  const c = rateFor(control)
+  const did = (t.rateAfter - t.rateBefore) - (c.rateAfter - c.rateBefore)
+  return {
+    treated, control, sign, cutoff: cut, treatedRates: t, controlRates: c, did,
+    note: 'не причинный вывод; параллельные тренды не проверены',
+  }
+}
+
 /**
  * Счёт по ключам. В долю порога входят только confirmed + exposure=1, без P1
  * и истёкшего expires; возврат засчитывается только при совпадении answer_version
@@ -346,7 +461,6 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
   }
   const cFP = costValue(costs.falsePositive, 'falsePositive')
   const cFN = costValue(costs.falseNegative, 'falseNegative')
-  const costThreshold = cFP + cFN > 0 ? cFP / (cFP + cFN) : 0.5
   const ordered = [...rows].sort((a, b) => (Date.parse(a.ts) || 0) - (Date.parse(b.ts) || 0))
   const lastVersion = new Map()
   const groups = new Map()
@@ -358,7 +472,7 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
         dismissed: 0, applied: 0, costRaw: 0, costWeighted: 0,
         appliedDates: [], returnTimes: { same: [], next: [] },
         eligibleTimes: [], weightSum: 0, weightSq: 0,
-        sessions: new Set(), days: new Set(),
+        sessions: new Set(), days: new Set(), clusters: new Map(),
       })
     }
     const g = groups.get(key)
@@ -370,7 +484,8 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
     const previous = lastVersion.get(entityKey)
     const sameVersion = String(row.answer_version ?? '') === String(previous ?? '')
     const matchesPrevious = lastVersion.has(entityKey) && sameVersion
-    const eligible = status === 'confirmed' && exposure === 1 && row.severity !== 'P1' && !expired
+    const sameVersionAsPrevious = !lastVersion.has(entityKey) || sameVersion
+    const eligible = status === 'confirmed' && exposure === 1 && row.severity !== 'P1' && !expired && sameVersionAsPrevious
     if (eligible) {
       g.opportunities += 1
       if (row.session) g.sessions.add(row.session)
@@ -380,6 +495,12 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
       g.costRaw += cost
       g.costWeighted += costWeightFactory(thresholds.costHalfLifeDays)(cost, ageDays)
       const ageWeight = 0.5 ** (ageDays / thresholds.costHalfLifeDays)
+      const clusterKey = row.session || '—'
+      const cluster = g.clusters.get(clusterKey) || { n: 0, same: 0, next: 0 }
+      cluster.n += 1
+      if (matchesPrevious && repeat === 'same-session') cluster.same += 1
+      if (matchesPrevious && repeat === 'next-session') cluster.next += 1
+      g.clusters.set(clusterKey, cluster)
       g.weightSum += ageWeight
       g.weightSq += ageWeight * ageWeight
       g.eligibleTimes.push(row.ts)
@@ -392,7 +513,10 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
     if (status === 'applied') { g.applied += 1; if (row.applied_at) g.appliedDates.push(row.applied_at) }
     if (status !== 'applied') lastVersion.set(entityKey, row.answer_version)
   }
-  return [...groups.values()].sort((a, b) => a.key.localeCompare(b.key)).map((g) => {
+  const groupList = [...groups.values()].sort((a, b) => a.key.localeCompare(b.key))
+  const priorSame = empiricalBetaPrior(groupList.map((g) => ({ key: g.key, n: g.opportunities, k: g.returns.same })))
+  const priorNext = empiricalBetaPrior(groupList.map((g) => ({ key: g.key, n: g.opportunities, k: g.returns.next })))
+  return groupList.map((g) => {
     const shareSame = g.opportunities ? g.returns.same / g.opportunities : 0
     const shareNext = g.opportunities ? g.returns.next / g.opportunities : 0
     const wilsonSame = wilsonLower(g.returns.same, g.opportunities)
@@ -400,7 +524,7 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
     const base = g.opportunities >= thresholds.minOpportunities && g.sessions.size >= thresholds.minSessions && g.days.size >= thresholds.minDays
     const factEnough = DICTIONARY[g.key]?.sign !== 'fact' || (g.returns.same + g.returns.next) >= thresholds.factMinRepeats
     const dismissalDenom = g.confirmed + g.dismissed
-    const appliedAt = [...g.appliedDates].sort()
+    const appliedAt = [...g.appliedDates].sort((a, b) => Date.parse(a) - Date.parse(b))
     const latestApplied = appliedAt.length ? appliedAt[appliedAt.length - 1] : null
     const splitByDate = (times) => {
       const before = times.filter((ts) => Date.parse(ts) <= Date.parse(latestApplied)).length
@@ -415,20 +539,60 @@ export function buildReport(rows, { now = Date.now(), thresholds = DRAFT_THRESHO
         note: 'не причинный вывод: до/после',
       }
       : null
+    const rawKeyCosts = costs.byKey && typeof costs.byKey === 'object' && !Array.isArray(costs.byKey) ? costs.byKey[g.key] : undefined
+    if (rawKeyCosts !== undefined && (rawKeyCosts === null || typeof rawKeyCosts !== 'object' || Array.isArray(rawKeyCosts))) throw new Error(`buildReport: byKey.${g.key} — нужен объект с falsePositive/falseNegative`)
+    const keyCosts = rawKeyCosts || {}
+    const kFP = costValue(keyCosts.falsePositive ?? cFP, `byKey.${g.key}.falsePositive`)
+    const kFN = costValue(keyCosts.falseNegative ?? cFN, `byKey.${g.key}.falseNegative`)
+    const costThreshold = kFP + kFN > 0 ? kFP / (kFP + kFN) : 0.5
     const betaSame = withThreshold(betaPosterior(g.returns.same, g.opportunities, {
       alpha: thresholds.betaPriorAlpha, beta: thresholds.betaPriorBeta,
     }), costThreshold)
     const betaNext = withThreshold(betaPosterior(g.returns.next, g.opportunities, {
       alpha: thresholds.betaPriorAlpha, beta: thresholds.betaPriorBeta,
     }), costThreshold)
+    const hierarchicalSame = withThreshold(betaPosterior(g.returns.same, g.opportunities, {
+      alpha: priorSame.alpha, beta: priorSame.beta,
+    }), costThreshold)
+    const hierarchicalNext = withThreshold(betaPosterior(g.returns.next, g.opportunities, {
+      alpha: priorNext.alpha, beta: priorNext.beta,
+    }), costThreshold)
+    const expectedLoss = {
+      same: { act: kFP * (1 - betaSame.mean), noAct: kFN * betaSame.mean },
+      next: { act: kFP * (1 - betaNext.mean), noAct: kFN * betaNext.mean },
+    }
+    const decision = {
+      same: base && factEnough && betaSame.mean >= costThreshold ? 'act' : 'no',
+      next: base && factEnough && betaNext.mean >= costThreshold ? 'act' : 'no',
+    }
+    const dataQueue = {
+      same: base && factEnough && betaSame.pAboveThreshold > 0.2 && betaSame.pAboveThreshold < 0.8,
+      next: base && factEnough && betaNext.pAboveThreshold > 0.2 && betaNext.pAboveThreshold < 0.8,
+    }
+    const clusters = [...g.clusters.values()]
+    const designEffect = {
+      same: clusterDesignEffect(clusters, 'same'),
+      next: clusterDesignEffect(clusters, 'next'),
+    }
+    const clusterBootstrap = {
+      same: clusterBootstrapCI(clusters, 'same', 17),
+      next: clusterBootstrapCI(clusters, 'next', 19),
+    }
     return {
       key: g.key, opportunities: g.opportunities,
       returns: g.returns, shares: { same: shareSame, next: shareNext },
       wilson: { same: wilsonSame, next: wilsonNext },
       beta: { same: betaSame, next: betaNext },
-      costThreshold, costs: { falsePositive: cFP, falseNegative: cFN },
+      hierarchical: { same: hierarchicalSame, next: hierarchicalNext },
+      prior: {
+        same: { alpha: priorSame.alpha, beta: priorSame.beta },
+        next: { alpha: priorNext.alpha, beta: priorNext.beta },
+      },
+      costThreshold, costs: { falsePositive: kFP, falseNegative: kFN },
+      expectedLoss, decision, dataQueue,
       nEff: g.weightSq ? (g.weightSum * g.weightSum) / g.weightSq : 0,
       sessions: g.sessions.size, days: g.days.size,
+      clusters: clusters.length, designEffect, clusterBootstrap,
       observed: g.observed, confirmed: g.confirmed, dismissed: g.dismissed, applied: g.applied,
       appliedAt, effect,
       dismissalShare: dismissalDenom ? g.dismissed / dismissalDenom : 0,
