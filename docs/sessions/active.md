@@ -18,6 +18,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| журнал — ночной выпуск 2026-12-15 | `journal/2026-12-15-00` | `.worktrees/journal-2026-12-15-00` | — | в работе | 2026-12-15 |
 | Bat «дверь управления» на ноутбук (OpenSSH для агента) | `feat/laptop-control-bat-1` | `.agents/worktrees/feat/laptop-control-bat-1` | — | в работе | 2026-12-14 |
 | E2.4.3 — guards вторым модулем и один change record | `feat/e2-guards-1` | `.worktrees/e2-guards-1` | — | в работе | 2026-12-14 |
 | E6 — портал и сайт Spiral: зафиксировать текущее | `docs/spiral-portal-site-1` | `.worktrees/spiral-portal-site-1` | — | в работе | 2026-12-14 |
