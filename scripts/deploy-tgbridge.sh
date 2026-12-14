@@ -291,11 +291,15 @@ if [ "$PORTAL_ONLY" = 0 ]; then
     echo "   событие deploy.ok не пишу: --no-restart, /health не проверен" >&2
   fi
 fi
-if [ "$NO_PORTAL" = 0 ] && [ -n "${PORTAL_VERSION:-}" ]; then
+if [ "$NO_PORTAL" = 0 ] && [ -n "${PORTAL_VERSION:-}" ] && [ "${PORTAL_SKIP:-0}" = 0 ]; then
   bash "$ROOT/scripts/deploy-journal.sh" portal "${PSHORT:-$J_COMMIT}" "${PORTAL_VERSION:-?}" \
     "${PORTAL_FILES:-0}" "${PORTAL_BACKUP:-}" \
     "$([ "${PORTAL_FILES:-0}" -gt 0 ] && echo ok || echo failed)" \
     || echo "ВНИМАНИЕ: реестр выкладок не записан" >&2
+fi
+if [ "$PORTAL_ONLY" = 1 ] && [ "${PORTAL_SKIP:-0}" = 1 ]; then
+  echo "портал не трогал: версия ${PORTAL_VERSION:-?} уже выложена" >&2
+  exit 0
 fi
 if [ "$PORTAL_ONLY" = 1 ] && [ "${PORTAL_FILES:-0}" = 0 ]; then
   echo "Деплой портала не удался — код 1" >&2
