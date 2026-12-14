@@ -5,7 +5,7 @@ DSH-плагина наблюдаемо: `install_bundle` → `list_plugins` →
 remove. В профиле после пробы его нет; продуктом он не является.
 
 ```sh
-node --test infra/dsh-spike/test/*.test.mjs
+node --test docs/experiments/dsh-spike-probe/test/*.test.mjs
 ```
 
 Проверка в `plugin_manager`: запись `include:stratum-dsh-spike` должна появляться

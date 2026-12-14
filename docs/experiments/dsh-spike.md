@@ -11,7 +11,7 @@
 | Серверный DSH CLI | `dsh --version` → `0.2.2-rc.5` | ✅ проверено |
 | Профиль | `DSH_PROFILE=web`; контейнер `dsh` | ✅ проверено |
 | Десктоп | заявлен `0.3.0-rc.1`; из этого контейнера не запускается | ❌ не проверено |
-| Пилотный пакет | `infra/dsh-spike` 0.0.1, host-only | ✅ установлен; снят (откат не проверен) |
+| Пилотный пакет | `docs/experiments/dsh-spike-probe` 0.0.1, host-only | ✅ установлен; снят (откат не проверен) |
 
 ## Источники
 
@@ -38,7 +38,7 @@
 dsh --version
 # 0.2.2-rc.5
 
-node --test infra/dsh-spike/test/*.test.mjs
+node --test docs/experiments/dsh-spike-probe/test/*.test.mjs
 # 2/2
 
 # install → disable → enable → remove через plugin_manager
@@ -77,5 +77,5 @@ credential сервиса модель не вызывает. Секретов �
 
 ## Откат спайка
 
-Пробный бандл `@stratum/dsh-spike` снят из профиля; `plugin_manager` запись исчезла. Снимок профиля до/после не сравнивался — откат **не проверен**. В `infra/dsh-spike` он остаётся как воспроизводимый тест, не продукт.
+Пробный бандл `@stratum/dsh-spike` снят из профиля; `plugin_manager` запись исчезла. Снимок профиля до/после не сравнивался — откат **не проверен**. В `docs/experiments/dsh-spike-probe` он остаётся как воспроизводимый тест, не продукт.
 Удалить: `plugin_manager remove_bundle @stratum/dsh-spike` (если появится снова).
