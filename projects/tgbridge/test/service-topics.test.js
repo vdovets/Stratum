@@ -19,6 +19,8 @@ function fakeTg(responses) {
     calls.push({ method, body });
     if (method === 'createForumTopic') return { ok: true, result: { message_thread_id: 999 } };
     if (method === 'reopenForumTopic') return { ok: true, result: true };
+    if (method === 'sendMessage') return { ok: true, result: { message_id: 1234 } };
+    if (method === 'pinChatMessage') return { ok: true, result: true };
     return responses[i++] || SAME;
   };
   return { tg, calls };
@@ -55,13 +57,29 @@ test('тема бэкапа: id пишется в state.backupTopic вместе
   assert.equal(state.backupTopic, '-100:999');
 });
 
-test('алиас из конфига: id запоминается в override, конфиг не меняем', async () => {
+test('алиас из конфига: не переименовываем (ключа нет в имени темы)', async () => {
   const state = {};
-  const aliases = new Map([['inbox', { chatId: '-100', threadId: 7877, name: 'Входящие' }]]);
-  const { tg } = fakeTg([GONE]);
+  const aliases = new Map([['inbox', { chatId: '-100', threadId: 7877 }]]);
+  const { tg, calls } = fakeTg([]);
   const items = serviceTopicItems({ state, aliases });
+  assert.equal(items[0].renameTo, null, 'имя адресата бот не задаёт');
   await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
-  assert.equal(state.serviceTopicOverrides['alias:inbox'], 999);
+  assert.equal(calls.filter((c) => c.method === 'editForumTopic').length, 0, 'editForumTopic по адресату запрещён');
+  assert.equal(calls.filter((c) => c.method === 'reopenForumTopic').length > 0, true);
+});
+
+test('удалённый адресат из конфига: не создаём дубль, а просим поправить конфиг', async () => {
+  const state = {};
+  const aliases = new Map([['inbox', { chatId: '-100', threadId: 7877 }]]);
+  // Адресат проверяется через reopenForumTopic — значит мёртвым должен быть он.
+  const calls = [];
+  const tg = async (method) => { calls.push({ method }); return GONE; };
+  const items = serviceTopicItems({ state, aliases });
+  const r = await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  assert.equal(calls.filter((c) => c.method === 'createForumTopic').length, 0, 'дубль темы не создаём');
+  assert.equal(r.missing.length, 1);
+  assert.match(r.missing[0].reason, /TOPIC_ALIASES/);
+  assert.equal(state.serviceTopicOverrides, undefined);
 });
 
 test('недоступная тема (не удалена, но и не отвечает) — в missing, без создания', async () => {
@@ -108,4 +126,18 @@ test('reopen не удался: тема попадает в missing с прич
   const r = await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
   assert.equal(r.missing.length, 1);
   assert.match(r.missing[0].reason, /not enough rights/);
+});
+
+test('восстановленная тема получает карточку и закреп', async () => {
+  const state = { alertsThread: 511 };
+  const { tg, calls } = fakeTg([GONE]);
+  const items = serviceTopicItems({ state, aliases: new Map() });
+  await checkServiceTopics({ chatId: '-100', items, tg, state, save: () => {} });
+  const sent = calls.find((c) => c.method === 'sendMessage');
+  const pinned = calls.find((c) => c.method === 'pinChatMessage');
+  assert.ok(sent, 'карточка должна уйти в новую тему');
+  assert.equal(sent.body.message_thread_id, 999);
+  assert.match(sent.body.text, /Алерт · мониторинг/);
+  assert.ok(pinned, 'карточка должна быть закреплена');
+  assert.equal(pinned.body.message_id, 1234);
 });

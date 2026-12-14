@@ -14,6 +14,11 @@
 const GONE = /TOPIC_ID_INVALID|message thread not found/i;
 const SAME = /TOPIC_NOT_MODIFIED|not modified/i;
 
+const CARDS = {
+  alerts: '📌 Служебная тема «Алерт · мониторинг»\n\nСюда пишут: бот, ночной пульс хоста, сверка Plane, восстановление тем.\nПроверка: бот сам следит за темой и откроет её, если закроют.',
+  backup: '📌 Служебная тема «Алерт · бэкап»\n\nСюда пишут: регламент бэкапа и ночной пульс.\nЧто идёт: статус restic, отчёт «Диск», сбои выкладки.',
+};
+
 /**
  * Список служебных тем из состояния и конфига.
  * @param {{state: object, aliases: Map<string, {chatId: string, threadId: number}>}} deps
@@ -22,13 +27,21 @@ const SAME = /TOPIC_NOT_MODIFIED|not modified/i;
 function serviceTopicItems({ state, aliases }) {
   const items = [];
   const alertsThread = Number(state.alertsThread || 0);
-  if (alertsThread) items.push({ key: 'alerts', name: 'Алерт · мониторинг', threadId: alertsThread, keep: 'alerts' });
+  if (alertsThread) items.push({ key: 'alerts', name: 'Алерт · мониторинг', renameTo: 'Алерт · мониторинг', threadId: alertsThread, keep: 'alerts' });
   const backup = String(state.backupTopic || '');
   const backupThread = Number(backup.split(':')[1] || 0);
-  if (backupThread) items.push({ key: 'backup', name: 'Алерт · бэкап', threadId: backupThread, keep: 'backup' });
+  if (backupThread) items.push({ key: 'backup', name: 'Алерт · бэкап', renameTo: 'Алерт · бэкап', threadId: backupThread, keep: 'backup' });
   for (const [key, value] of aliases || []) {
     if (!value || !value.threadId) continue;
-    items.push({ key: 'alias:' + key, name: String(value.name || key), threadId: Number(value.threadId), keep: 'alias' });
+    // Имени адресата в конфиге нет: ключ («inbox») — это не имя темы, а её роль.
+    // Переименовывать по нему нельзя — тему называет человек (1.23.1).
+    items.push({
+      key: 'alias:' + key,
+      name: 'адресат «' + key + '»',
+      renameTo: null,
+      threadId: Number(value.threadId),
+      keep: 'alias',
+    });
   }
   return items;
 }
@@ -42,7 +55,9 @@ async function checkServiceTopics({ chatId, items, tg, state, save, now = () => 
   const out = { checked: 0, alive: 0, restored: [], missing: [], rateLimited: false };
   for (const item of items) {
     out.checked += 1;
-    const probe = await tg('editForumTopic', { chat_id: chatId, message_thread_id: item.threadId, name: item.name });
+    const probe = item.renameTo
+      ? await tg('editForumTopic', { chat_id: chatId, message_thread_id: item.threadId, name: item.renameTo })
+      : await tg('reopenForumTopic', { chat_id: chatId, message_thread_id: item.threadId });
     // 429 — Telegram просит подождать: не долбим остальные темы, говорим причиной.
     if (probe && Number(probe.error_code) === 429) {
       out.missing.push({ ...item, reason: '429 Too Many Requests' });
@@ -69,6 +84,12 @@ async function checkServiceTopics({ chatId, items, tg, state, save, now = () => 
       out.missing.push({ ...item, reason: (probe && (probe.description || probe.error)) || 'нет ответа' });
       continue;
     }
+    // Адресат из конфига бот не восстанавливает: id живёт в bridge.env на хосте.
+    // Создавать дубль нельзя — иначе каждые сутки новая тема и новый алерт.
+    if (item.keep === 'alias') {
+      out.missing.push({ ...item, reason: 'адресат задан конфигом на хосте — обновите TOPIC_ALIASES' });
+      continue;
+    }
     // Тему удалили: создаём заново и запоминаем id — иначе писать некуда.
     const created = await tg('createForumTopic', { chat_id: chatId, name: item.name });
     const freshId = created && created.ok && created.result ? Number(created.result.message_thread_id || 0) : 0;
@@ -83,6 +104,15 @@ async function checkServiceTopics({ chatId, items, tg, state, save, now = () => 
       state.serviceTopicOverrides = { ...(state.serviceTopicOverrides || {}), [item.key]: freshId };
     }
     if (typeof save === 'function') save();
+    // Карточка и её закреп переезжают вместе с темой: у новой темы иначе
+    // ни описания, ни закрепа — а закреп это единственный способ увидеть
+    // «что здесь», не читая код.
+    const card = CARDS[item.keep];
+    if (card) {
+      const msg = await tg('sendMessage', { chat_id: chatId, message_thread_id: freshId, text: card, disable_notification: true });
+      const cardId = msg && msg.ok && msg.result ? msg.result.message_id : 0;
+      if (cardId) await tg('pinChatMessage', { chat_id: chatId, message_id: cardId, disable_notification: true });
+    }
     state.serviceTopicsCheckedAt = now();
     out.restored.push({ ...item, threadId: freshId });
   }

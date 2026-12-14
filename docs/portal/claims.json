@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-14T05:52:38.256Z",
+  "generatedAt": "2026-12-14T06:48:04.972Z",
   "base": "origin/main",
-  "branch": "feat/registry-pwa-1",
+  "branch": "feat/topic-pin-fix",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.32.0",
-      "next": "1.33.0",
+      "base": "1.33.0",
+      "next": "1.34.0",
       "near": []
     }
   ],
@@ -16,6 +16,11 @@
     "count": 6,
     "range": "T-214…T-219",
     "near": [
+      {
+        "max": 213,
+        "owner": "ветка `backup-damaged-0601`",
+        "ref": "backup-damaged-0601"
+      },
       {
         "max": 213,
         "owner": "ветка `chore/backup-freshness-1`",
@@ -28,6 +33,11 @@
       },
       {
         "max": 213,
+        "owner": "ветка `chore/mirror-settings-1`",
+        "ref": "chore/mirror-settings-1"
+      },
+      {
+        "max": 213,
         "owner": "ветка `chore/portainer-stack-1`",
         "ref": "chore/portainer-stack-1"
       },
@@ -35,16 +45,6 @@
         "max": 213,
         "owner": "ветка `docs/0019-header-1`",
         "ref": "docs/0019-header-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/0019-threshold-1`",
-        "ref": "docs/0019-threshold-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/beacons-1`",
-        "ref": "docs/beacons-1"
       }
     ]
   }
