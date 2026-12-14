@@ -4,6 +4,16 @@
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
 
+## 2026-12-14 — 1.32.0 (витрина PWA)
+
+- Автозапись: `scripts/deploy-tgbridge.sh`, 2026-12-14 06:24 UTC (`--no-portal`).
+- Коммит: `3330da2` (main, squash PR #691).
+- Проверки: `/health` → `{"ok":true,"version":"1.32.0","active":0,"queued":0}`; тег `tgbridge-v1.32.0`;
+  `GET /registry.json` → `ok:true, total 125, withTopic 105, actionable 6, incomplete 113, stale:false`.
+- Окно: `plugin_manager install_bundle /workspace/infra/dsh-registry` → `@stratum/registry 0.1.0`,
+  `application: applied`, симлинк в профиле; кнопка «📋 Реестр» — после обновления страницы.
+- Откат: `app.bak-20261214-0623` + restart (см. в выводе деплоя); окно — снять пакет из профиля.
+
 ## 2026-12-14 — 1.31.0 (мост) и портал 1.29.0
 
 - Автозапись: `scripts/deploy-tgbridge.sh`, 2026-12-14 01:09 UTC — мост (--no-portal), 01:10 UTC — портал (--portal-only).
