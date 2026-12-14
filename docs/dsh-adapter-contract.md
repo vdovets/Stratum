@@ -74,7 +74,7 @@ type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 
 - headless CLI существует, но end-to-end не подтверждён (`MISSING_CREDENTIAL`,
   `EACCES` профиля);
 - desktop `0.3.0-rc.1` — `unverified`;
-- события подтверждены в изолированном headless (`session/created`, `session/event`); approvals — `ask` без ответчика → `unavailable`, `never` → `rejected` (см. [спайк](experiments/dsh-spike.md)); hot reload — по документации.
+- события подтверждены в изолированном headless (`session/created`, `session/event`); approvals — `ask` без ответчика → `unavailable`, `never` → `rejected` (см. [спайк](experiments/dsh-spike.md)); hot reload — config-only в изолированном web (правка `cordis.patch.yml` → `SPIKE_LOADED`), code-HMR не проверяли; headless HMR отключён.
 - снимок/rollback проверен в изолированном профиле: add → загрузка, remove → пакета нет, package/cordis совпали с хешами до пробы (см. спайк).
 
 ## Деградация

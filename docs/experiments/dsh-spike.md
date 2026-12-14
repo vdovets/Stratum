@@ -16,7 +16,8 @@
 ## Источники
 
 - установленный пакет DSH `0.2.2-rc.5`: `docs/architecture.md` §Events, `docs/subsystems/approval.md`, `docs/subsystems/credentials.md`;
-- официальный репозиторий/коммит и AGENTS.md DSH в этой сессии не сверялись — E0.5.1 остаётся `doing`.
+- официальный репозиторий `github.com/deepseek-ai/deepseek-harness` (ветка `master`), `AGENTS.md` и `README.md` прочитаны 14.12; `package.json` указывает этот репозиторий (`apps/cli`);
+- установленный официальный skill `dsh-doc` (база: `/usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc`) — правила плагинов/бандлов. Сторонние ссылки фактом не считались.
 
 ## Таблица осей
 
@@ -29,7 +30,7 @@
 | События | Три домена DSH; в изолированном `DSH_HOME` получены `session/created` и `session/event`: `permission/preset`, `sandbox/mode`, `approval/policy`, `agent/inbox/spliced`, `turn/start`, `step/start` | ✅ в изолированном headless; живой `web` не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js` |
 | Approvals | `ask` без ответчика → `unavailable`; `never` → `rejected`; закрытый словарь `allowed-once/rejected/cancelled/unavailable` | ✅ в изолированном headless; живой UI-запрос не проверяли | `approval-probe.js` + DSH `docs/subsystems/approval.md` |
 | Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает | ✅ в части «не течёт»; полный credential-flow — 🟡 | `dsh headless` в temp-home; DSH `docs/subsystems/credentials.md` |
-| Hot reload | В base включён `dsh-hmr`; headless его отключает; живой reload файла не наблюдали | 🟡 | DSH `docs/architecture.md`; `plugin_manager list` |
+| Hot reload | В `base` включён config-only `dsh-hmr`; headless его отключает; в изолированном `web` правка `cordis.patch.yml` дала `SPIKE_LOADED` (0 → 1) | ✅ config-only в изолированном web; code-HMR и headless — не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js`; DSH `docs/architecture.md` |
 | Headless | `dsh --help` показывает `dsh headless "run the tests"`; temp-home стартует, но без ключа `MISSING_CREDENTIAL`; штатный профиль дал `EACCES` на `/root/.dsh/profiles/headless/cordis.yml` | 🟡 CLI есть; end-to-end прогон не подтверждён | команды в этом файле |
 | Десктоп | нет доступа из контейнера | ❌ не проверено | — |
 
@@ -78,7 +79,7 @@ DSH_HOME=/tmp/dsh-spike-home dsh headless --patch docs/experiments/dsh-spike-pro
 # затем MISSING_CREDENTIAL
 ```
 
-Плагин получил живое событие до попытки модельного вызова; живой профиль `web` не менялся. `session/event` приходит как `(session, event)`, а не одним аргументом. Headless в этом профиле оставил политику `ask`, а не `never`; ответчика не было. В изолированном прогоне подтверждены оба исхода: `ask` без ответчика → `unavailable`, `never` → `rejected` (см. раздел Approvals). Ворота E0.5.2 закрыты: снимок/rollback проверен изолированно; E1 всё равно не начинаем — открыты официальные источники, канарейка и hot reload.
+Плагин получил живое событие до попытки модельного вызова; живой профиль `web` не менялся. `session/event` приходит как `(session, event)`, а не одним аргументом. Headless в этом профиле оставил политику `ask`, а не `never`; ответчика не было. В изолированном прогоне подтверждены оба исхода: `ask` без ответчика → `unavailable`, `never` → `rejected` (см. раздел Approvals). Ворота E0.5.2 закрыты: снимок/rollback проверен изолированно. E1 всё равно не начинаем: открыты канарейка и headless-модель; config-only hot reload проверен в изолированном web.
 
 ## Снимок и откат (изолированный headless)
 
@@ -108,12 +109,25 @@ SPIKE_APPROVAL_POLICY=never DSH_HOME=/tmp/dsh-spike-home dsh headless --patch do
 Это ограничение важно для адаптера: обработчик события не должен сам
 синхронно дописывать в сессию. Живой UI-диалог одобрения не проверялся.
 
+## Hot reload (изолированный web)
+
+```sh
+printf '[]\n' > /tmp/dsh-spike-web-home/profiles/web/cordis.patch.yml
+DSH_HOME=/tmp/dsh-spike-web-home dsh web --no-open --port 0
+# дождаться строки URL; затем записать insert с event-probe.js
+# до правки: SPIKE_LOADED не встречается; после правки: 1
+```
+
+Это **config-only** hot reload: DSH перечитывает слой профиля и монтирует
+`event-probe` без рестарта. Код плагина и headless HMR не проверялись.
+Живой профиль `web` не менялся.
+
 ## Что это значит для E1
 
 **E0.5 не закрыт; E1 не начинаем.** Плагинный цикл install → enable → disable → remove на сервере подтверждён; этого достаточно для будущего server-first пилота, но ворота этапа ещё открыты. Пока нельзя:
 
 - desktop-ветка не проверена — E1 не должен обещать десктоп;
-- события и approvals подтверждены в изолированном headless; hot reload — пока нет;
+- события, approvals и config-only hot reload подтверждены в изолированном контуре; code-HMR не проверяли;
 - headless не готов к автоматическому прогону без credential-политики;
 - профиль `headless` требует отдельного разбора `EACCES`, иначе CI/автозапуск
   останется «по докам».

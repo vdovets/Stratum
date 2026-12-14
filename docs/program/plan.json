@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T10:46:33.534Z",
+  "updated": "2026-12-14T10:50:13.191Z",
   "owner": "владелец",
   "current": "E0.5",
-  "next": "E0.5.1",
+  "next": "E0.5.4",
   "pulse": {
-    "now": "E0.5 в работе: lifecycle, событие, approvals и снимок/rollback подтверждены; источники, hot reload, канарейка открыты",
-    "next": "E0.5.1 · официальные источники DSH; затем E0.5.4 канарейка",
+    "now": "E0.5 в работе: lifecycle, событие, approvals, снимок/rollback, источники и config-HMR подтверждены; канарейка и headless-модель открыты",
+    "next": "E0.5.4 · канарейка и пин поддерживаемой версии DSH",
     "last_full_run": "2026-12-14",
-    "note": "DSH 0.2.2-rc.5; изолированный headless: события, approvals, add/remove снимок; живой web не менялся"
+    "note": "DSH 0.2.2-rc.5: изолированный контур подтвердил события, approvals, rollback и config-HMR; desktop/модель не проверены"
   },
   "stages": [
     {
@@ -164,7 +164,7 @@
         {
           "id": "E0.5.1",
           "title": "Официальные источники DSH",
-          "status": "doing",
+          "status": "done",
           "gate": "Проверены официальный репозиторий, plugin skill, AGENTS.md; сторонние ссылки не считаются фактом.",
           "summary": "Контракт плагина/бандла, версии, зависимости, жизненный цикл.",
           "why": "Названия plugin_manager/Cordis не подтверждают стабильность API.",
@@ -180,7 +180,7 @@
             "вывод"
           ],
           "owner": "agent",
-          "updated": "2026-12-14T10:25:25.228Z"
+          "updated": "2026-12-14T10:49:06.354Z"
         },
         {
           "id": "E0.5.2",
@@ -242,7 +242,7 @@
           "updated": "2026-12-14T10:22:11.652Z"
         }
       ],
-      "updated": "2026-12-14T10:46:30.716Z",
+      "updated": "2026-12-14T10:49:06.450Z",
       "evidence": [
         "docs/experiments/dsh-spike.md",
         "docs/dsh-adapter-contract.md"
@@ -742,15 +742,11 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "E0.5.1: сверить официальный репозиторий/AGENTS и plugin skill; закрыть источники."
-    },
-    {
-      "who": "agent",
-      "text": "E0.5.4: канарейка/пин поддерживаемой версии DSH."
+      "text": "E0.5.4: канарейка и пин поддерживаемой версии DSH."
     },
     {
       "who": "owner",
-      "text": "Подтвердить server-first пилот; desktop/headless — отдельные ворота."
+      "text": "Подтвердить server-first пилот; desktop/headless-модель — отдельные ворота."
     },
     {
       "who": "neighbor",
