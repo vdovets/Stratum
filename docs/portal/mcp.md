@@ -55,6 +55,13 @@ All — сенсор в отдельном окне и туннель в тек�
 `powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Status`.
 Строки с `sudo` — серверные, в PowerShell они и дают «Sudo is disabled on this machine».
 
+### Адрес сенсора — имя сервиса, не localhost
+
+Агент подключается к `http://laptop-proxy:8412/mcp` — по имени контейнера в сети
+`proxy_net`. Адрес `127.0.0.1:8412` внутри контейнера `dsh` указывает на него самого,
+а `172.20.0.1:8410` — это уже прямой туннель без прокси (34 схемы). Проверка одного
+вызова: `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --tools` —
+должно ответить четыре имени `sensor_*`.
 ## Быстрые коды
 
 Короткие коды в вопросе — подсказка модели, какой инструмент звать. Доступ они не

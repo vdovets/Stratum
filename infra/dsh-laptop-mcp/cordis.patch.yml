@@ -1,8 +1,9 @@
 # laptop-mcp: сенсор Perplexity Pro с ноутбука владельца.
 #
-# Поток: агент -> http://172.20.0.1:8410/mcp -> (docker-мост хоста) -> обратный
-# SSH-туннель ноутбука -> MCP на ноутбуке. Устройство и порты —
-# infra/laptop-bridge/README.md.
+# Поток: агент -> http://laptop-proxy:8412/mcp (прокси в сети proxy_net) ->
+# http://172.20.0.1:8410/mcp -> обратный SSH-туннель -> MCP на ноутбуке.
+# Прокси отдаёт 4 инструмента вместо 34: схема дешевле на ~6,5k токенов, а
+# любой инструмент доступен через `sensor_call` (infra/laptop-proxy/README.md).
 #
 # `failOnStartupError: false` — намеренно. Ноутбук выключен или туннель упал —
 # это нормальное состояние сенсора, и оно не должно ломать загрузку профиля:
@@ -19,7 +20,7 @@
       config:
         serverName: laptop
         transport: streamable-http
-        url: http://172.20.0.1:8410/mcp
+        url: http://laptop-proxy:8412/mcp
         failOnStartupError: false
         startupTimeoutMs: 5000
         toolCallTimeoutMs: 120000

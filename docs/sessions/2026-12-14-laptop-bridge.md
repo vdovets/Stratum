@@ -1,8 +1,8 @@
 ---
 topic: Мост «ноутбук → сервер»: Perplexity Pro как сенсор
-branch: docs/core-wait-stable
-branches: feat/laptop-bridge-clean (#692), feat/laptop-proxy-1 (#711), docs/bridge-one-line (#722) — влиты
-prs: #692, #711, #722 влиты; #718 открыт (решение по ядру)
+branch: feat/sensor-via-proxy
+branches: feat/laptop-bridge-clean (#692), feat/laptop-proxy-1 (#711), docs/bridge-one-line (#722), docs/core-wait-stable (#718) — влиты
+prs: #692, #711, #722, #718 влиты; текущий — бандл на прокси
 worktree: .worktrees/laptop-bridge-1
 date: 2026-12-14
 guards: логик 12, навигатор 7, методист 9
