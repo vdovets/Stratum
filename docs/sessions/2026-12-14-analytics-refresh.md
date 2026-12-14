@@ -2,8 +2,8 @@
 topic: Аналитика портала: суточный снимок 14.12
 branch: docs/analytics-refresh-2
 worktree: .worktrees/analytics-refresh
-pr: —
-status: в работе
+pr: "#696 — влит 2c24067"
+status: влито
 date: 2026-12-14
 guards: логик 5, навигатор 5, методист 5
 ---
