@@ -1,0 +1,7 @@
+# Хост-половина: точный маршрут /api/stratum-registry/state — серверный прокси
+# к мосту tgbridge. Токен не нужен: /registry.json читается только снимком.
+- insert:
+    - id: stratum-registry
+      name: '@stratum/registry'
+      config:
+        endpoint: http://tgbridge:8098

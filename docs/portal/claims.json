@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-13T23:37:26.784Z",
+  "generatedAt": "2026-12-14T05:52:38.256Z",
   "base": "origin/main",
-  "branch": "feat/registry-showcase-2",
+  "branch": "feat/registry-pwa-1",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.31.0",
-      "next": "1.32.0",
+      "base": "1.32.0",
+      "next": "1.33.0",
       "near": []
     }
   ],
@@ -43,8 +43,8 @@
       },
       {
         "max": 213,
-        "owner": "ветка `docs/cards-skeleton-33`",
-        "ref": "docs/cards-skeleton-33"
+        "owner": "ветка `docs/beacons-1`",
+        "ref": "docs/beacons-1"
       }
     ]
   }

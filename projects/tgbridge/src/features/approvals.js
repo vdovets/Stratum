@@ -203,6 +203,12 @@ function routeRequest(req, res) {
     require('./tags-api').handle(req, res);
     return;
   }
+  if (req.method === 'GET' && req.url.startsWith('/registry.json')) {
+    // Снимок реестра для витрин вне Telegram (вкладка в вебе/PWA): тот же
+    // файл, что читает /registry, но машинным JSON и без разметки.
+    require('./registry-json').handle(req, res);
+    return;
+  }
   if (req.method === 'GET' && req.url.startsWith('/topics.json')) {
     // Живой источник для реестра тем: привязки лежат в памяти моста, поэтому
     // ответ всегда «сейчас», без копий состояния и без ssh.

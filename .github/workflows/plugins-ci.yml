@@ -38,6 +38,8 @@ jobs:
         run: node --test infra/dsh-push/test/*.test.mjs
       - name: Тесты окна тегов (прокси, токен, слот)
         run: node --test infra/dsh-tags/test/*.test.mjs
+      - name: Тесты окна реестра (слот, прокси к /registry.json)
+        run: node --test infra/dsh-registry/test/*.test.mjs
       - name: Тесты сторожа связи веба/PWA (правила, слот, без перезагрузки)
         run: node --test infra/dsh-reconnect/test/*.test.mjs
       - name: Тесты вопросов в Telegram (маршрут ответчика)
