@@ -87,7 +87,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Норма — сканер корпуса, этап N0 | `feat/norma-1` | `.agents/worktrees/norma-1` | — | N0 готов, ждёт стражей | 2026-12-14 |
 | Портал (реестр, дерево, слияния) + Норма N3 (рецизия) | `docs/portal-n3-debt-1` | `.agents/worktrees/portal-n3-debt-1` | — | всё влито; портал 1.37.1 выложен (тег portal-v1.37.1) | 2026-12-14 |
 | Спираль: программа 1.28.0 — карта и пять страниц | `feat/spiral-program-1` | `.worktrees/spiral-program-1` | — | выложено 1.28.0 | 2026-12-14 |
-| Триплекс 14 — после сверки очереди и журнала | `docs/triplex-14-debts-1` | `.worktrees/triplex-14-debts-1` | #776 — влит 60e5453 | в работе (долги после мержа) | 2026-12-14 |
 | Планер · SES-5 Пульт: контракт синхронизации | `docs/plane-debts-14` | `.agents/worktrees/feat/plane-pult-5` | #554 (влит) | влито (#551, #553, #554); долги — ledger и docs/backlog.md | 2026-12-13 |
 | Linux и настройка серверов — 2-я часть PDF про хост | `feat/secrets-read-guard-1` | `.worktrees/secrets-read-guard-1` | #456 | сделано, ждёт мержа владельца | 2026-12-12 |
 | Open MobileUI — оценка клиента и выбор альтернативы | `docs/open-mobileui-fix-1` | `не зафиксировано` | — | ждёт мержа | 2026-12-12 |

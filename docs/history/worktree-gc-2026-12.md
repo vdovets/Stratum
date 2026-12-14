@@ -51,3 +51,4 @@
 | 2026-12-14 | `/workspace/.worktrees/gc-final-1` | `docs/gc-final-1` | удалено | ветки нет на origin, дерево чистое; цикл 14.12 |
 | 2026-12-14 | `/workspace/.worktrees/cards-skeleton-33` | `docs/cards-skeleton-33` | удалено | ветки нет на origin, дерево чистое; цикл 14.12 |
 | 2026-12-14 | `/workspace/.worktrees/triplex-14-1` | `fix/triplex-14-1` | удалено | PR #776 merged `60e5453`; карточка закрыта, долг S-0106 — fixed (ветка `docs/triplex-14-debts-1`) |
+| 2026-12-14 | `/workspace/.worktrees/triplex-14-debts-1` | `docs/triplex-14-debts-1` | удалено | PR #780 merged `8d56f0e`; карточка закрыта, уборка после мержа |
