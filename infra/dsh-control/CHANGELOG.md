@@ -2,6 +2,17 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — semver.
 
+## 0.7.2 — 2026-12-14
+
+### Исправлено
+
+- **Windows-пути с обратными слэшами больше не обходят границу.** `PROTECTED_READ`,
+  `PROTECTED` и `BASH_SECRET_READS` писались только под POSIX-форму `/`, а на
+  Windows (`C:\Users\…\.dsh\profiles\…`) защита молчала: 14.12 dgs прочитал
+  профиль без карточки. Теперь путь и команда нормализуются (`\` → `/`) перед
+  сравнением, а в шелл-список добавлены `Get-Content`, `gc`, `type`, `findstr`.
+  Тесты — 12 в `test/read-guard.test.mjs` (2 новых про Windows).
+
 ## 0.7.1 — 2026-12-13
 
 ### Исправлено
