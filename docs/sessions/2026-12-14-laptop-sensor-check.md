@@ -16,7 +16,7 @@ guards: логик 5, навигатор 3, методист 3
 - `docs/portal/mcp.md` — раздел «PowerShell на ноутбуке: все команды простыми словами»: `bridge.ps1` ×5
   (`-Status/-All/-Sensor/-Tunnel/-InstallTask`), установка `pwm`, ручные сенсор и туннель, 7 проверок,
   разбор ошибок; серверные команды (`node`, `sudo`) помечены «не PowerShell».
-- `docs/portal/build.py` — VERSION 1.36.0, вводная `page_mcp`; `docs/portal/CHANGELOG.md` — запись 1.36.0.
+- `docs/portal/build.py` — VERSION 1.37.0, вводная `page_mcp`; `docs/portal/CHANGELOG.md` — запись 1.37.0.
 ## Проверки
 - `links-check.mjs`, `portal-sync.mjs --check`, `check-secrets.sh`, `check-session-card.mjs`, `registry-check.mjs`, `portal-map-check.mjs`, `portal-lint.mjs`, `sessions-index.mjs --check` — зелено.
 - `probe.mjs --host laptop-proxy --port 8412 --tools` — 4 имени; шапка `-Status` сверена с `bridge.ps1`.
