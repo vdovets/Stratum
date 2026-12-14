@@ -61,8 +61,13 @@ function mark(id, ok, note = '') {
 
 function skip(id, note) {
   if (!status[id]) {
-    const prev = prevTests[id];
-    status[id] = prev && prev.status !== 'todo' ? prev : { status: 'todo', note, ts: now };
+    const prevTest = prevTests[id];
+    // Прежний вердикт не выбрасываем, но помечаем: в этом прогоне проверка не
+    // исполнялась. Иначе «fail 2» живёт месяцами, хотя браузера в контейнере нет
+    // (J-52/J-53 с 12.12) — отчёт врёт о свежести.
+    status[id] = prevTest && prevTest.status !== 'todo'
+      ? { ...prevTest, stale: true, skipNote: note || 'не проверялось' }
+      : { status: 'todo', note, ts: now };
   }
 }
 
@@ -873,14 +878,20 @@ async function main() {
     total: allTests.length,
     pass: values.filter(v => v.status === 'pass').length,
     fail: values.filter(v => v.status === 'fail').length,
+    notRun: values.filter(v => v.stale).length,
     todo: allTests.length - values.filter(v => v.status === 'pass' || v.status === 'fail').length,
     tests: testsMerged,
   };
   fs.writeFileSync(STATUS_PATH, JSON.stringify(summary, null, 2) + '\n');
   findings.updated = now;
   fs.writeFileSync(FINDINGS_PATH, JSON.stringify(findings, null, 2) + '\n');
-  console.log(`journal-check ${summary.run}: pass ${summary.pass}, fail ${summary.fail}, todo ${summary.todo} из ${summary.total}`);
-  for (const [id, v] of Object.entries(summary.tests)) if (v.status === 'fail') console.log('FAIL', id, v.note);
+  console.log(`journal-check ${summary.run}: pass ${summary.pass}, fail ${summary.fail}`
+    + (summary.notRun ? ` (не проверялись сейчас: ${summary.notRun})` : '')
+    + `, todo ${summary.todo} из ${summary.total}`);
+  for (const [id, v] of Object.entries(summary.tests)) {
+    if (v.status !== 'fail') continue;
+    console.log('FAIL', id, v.stale ? `[не проверялся: ${v.skipNote || '—'}]` : '', v.note);
+  }
   process.exit(summary.fail > 0 ? 1 : 0);
 }
 
