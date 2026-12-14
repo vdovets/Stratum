@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T12:16:18.775Z",
+  "updated": "2026-12-14T12:31:04.289Z",
   "owner": "владелец",
   "current": "E2",
   "next": "E2.2",
@@ -362,13 +362,14 @@
         {
           "id": "E2.2",
           "title": "Адаптер",
-          "status": "todo",
+          "status": "doing",
           "gate": "Адаптер v1; реальный журнал A/B и runtime-approval C/D через существующий approval-путь; классификатор actions.js подключён.",
           "summary": "Тонкий слой событий, состояния и инструментов; журнал A/B и owner-approval C/D; не второй параллельный гейт.",
           "why": "Модули не должны зависеть от внутренностей DSH.",
           "evidence": [
-            "docs/dsh-adapter-contract.md",
-            "infra/dsh-tags/actions.js"
+            "infra/spiral-adapter/index.js",
+            "infra/spiral-adapter/action-gate.js",
+            "infra/spiral-adapter/test/action-gate.test.mjs"
           ],
           "check": "contract-тесты адаптера",
           "flow": [
@@ -378,7 +379,7 @@
             "модули"
           ],
           "owner": "agent",
-          "updated": "2026-12-14"
+          "updated": "2026-12-14T12:31:04.289Z"
         },
         {
           "id": "E2.3",

@@ -55,7 +55,7 @@ export const AREAS = [
       'infra/dsh-laptop/', 'infra/dsh-laptop-mcp/', 'infra/laptop-proxy/', 'infra/laptop-bridge/',
       'infra/dsh-plane-mcp/', 'infra/dsh-push/', 'infra/dsh-pwa/', 'infra/dsh-reconnect/',
       'infra/dsh-registry/',
-      'infra/spiral-home/',
+      'infra/spiral-home/', 'infra/spiral-adapter/',
       'infra/dsh-stratum-mcp/', 'infra/dsh-tags/', 'infra/ingress/', 'infra/pwa/',
       'infra/questions-plugin/', 'infra/search/', 'infra/search-mcp/', 'infra/stratum-mcp/',
       'infra/stt/',

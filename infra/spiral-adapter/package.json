@@ -1,0 +1,22 @@
+{
+  "name": "@stratum/spiral-adapter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Spiral DSH adapter contract v1: one layer for version, plugins, events, approvals, credentials, hot reload and headless",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./action-gate": "./action-gate.js",
+    "./ctx-host": "./ctx-host.js"
+  },
+  "files": [
+    "index.js",
+    "action-gate.js",
+    "README.md",
+    "ctx-host.js"
+  ]
+}
