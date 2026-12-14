@@ -69,7 +69,7 @@ IMPROVEMENTS_JSON = os.path.join(REPO, 'docs', 'improvements.json')
 KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstrip('/')
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
-VERSION = '1.29.2'
+VERSION = '1.30.0'
 
 VERSION = '1.30.0'
 
