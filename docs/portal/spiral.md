@@ -22,7 +22,7 @@
 ## Модули и события
 
 Шина Спирали — append-only журнал фактов `var/spiral/events.jsonl` (общий том,
-вне git). Пять событий: `session.start`, `diff.touched`, `guard.finding`,
+вне git). Пять базовых событий: `session.start`, `diff.touched`, `guard.finding`,
 `claim.overlap`, `deploy.ok`. Панель выше собирается из того же файла: модуль,
 сколько событий, когда последнее, «виден» (за 24 часа), «молчит» или «ждёт
 подключения». Контракт, поля и примеры — [events.md](https://github.com/vdovets/Stratum/blob/main/docs/spiral/events.md).

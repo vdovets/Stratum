@@ -21,7 +21,9 @@ test('заметка адресована и читается только по�
   const out = run(['write', '--to', 's1', '--topic', '1.28.0', '--text', 'проверь события', '--root', root])
   assert.match(out, /s1/)
   assert.match(run(['read', '--to', 's1', '--root', root]), /проверь события/)
-  assert.match(readFileSync(join(root, 'var', 'spiral', 'events.jsonl'), 'utf8'), /note\.sent/)
+  const events = readFileSync(join(root, 'var', 'spiral', 'events.jsonl'), 'utf8')
+  assert.match(events, /note\.sent/)
+  assert.equal(events.includes('проверь события'), false)
   assert.equal(run(['read', '--to', 's2', '--quiet', '--root', root]), '')
 })
 

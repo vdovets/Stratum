@@ -1381,8 +1381,13 @@ def live_notes(now=None, limit=20):
             row = json.load(open(os.path.join(NOTES_DIR, name), encoding='utf-8'))
             if not row.get('id') or not row.get('to') or not row.get('text'):
                 continue
-            if row.get('expires') and float(time.mktime(time.strptime(row['expires'][:19], '%Y-%m-%dT%H:%M:%S'))) <= now:
-                continue
+            exp = str(row.get('expires') or '')
+            if exp:
+                try:
+                    if datetime.fromisoformat(exp.replace('Z', '+00:00')).timestamp() <= now:
+                        continue
+                except ValueError:
+                    pass
             rows.append(row)
         except Exception:
             continue
@@ -1403,7 +1408,7 @@ def notes_block():
         f'<td>{html.escape(str(row.get("text") or "")[:120])}</td>'
         f'<td class=d>{"✓" if row.get("read") else "•"}</td></tr>'
         for row in rows)
-    return ('<table><tr><th>когда</th><th>от</th><th>кому</th><th>тема</th>'
+    return ('<table><tr><th>когда (UTC)</th><th>от</th><th>кому</th><th>тема</th>'
             '<th>заметка</th><th></th></tr>' + body + '</table>')
 
 
@@ -1428,6 +1433,7 @@ def page_coordination():
     with open(os.path.join(ROOT, 'coordination.svg'), encoding='utf-8') as handle:
         figure = handle.read()
     body = body.replace('{{coordination-svg}}', figure)
+    body = body.replace('<p>{{session-notes}}</p>', notes_block())
     body = body.replace('{{session-notes}}', notes_block())
     return shell('Сессии без помех', 'карта заявок · гейты · память', body, 'coordination.html')
 
