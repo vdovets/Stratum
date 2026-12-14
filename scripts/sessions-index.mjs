@@ -155,6 +155,18 @@ export function renderBlock(rows) {
   return lines.join('\n')
 }
 
+/** Ручная таблица перед блоком — вторая точка правды (14.12): вычищаем при записи. */
+export function stripManualTable(text) {
+  const start = text.indexOf(START)
+  const head = start < 0 ? text : text.slice(0, start)
+  const cleaned = head
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*\|/.test(line))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+  return start < 0 ? cleaned : cleaned + text.slice(start)
+}
+
 function replaceBlock(text, block) {
   const start = text.indexOf(START)
   const end = text.indexOf(END)
@@ -226,7 +238,7 @@ export async function main(argv = process.argv.slice(2)) {
   }
 
   const text = existsSync(outFile) ? readFileSync(outFile, 'utf8') : '# Активные сессии\n\n'
-  const next = replaceBlock(text, block)
+  const next = replaceBlock(stripManualTable(text), block)
   writeFileSync(outFile, next)
   console.log('active.md: ' + rows.length + ' строк из ' + sessionsDir)
   if (skipped.length) console.log('   без шапки (история, не в индексе): ' + skipped.length + ' файлов')

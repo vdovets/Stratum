@@ -115,3 +115,14 @@ test('каждый каталог infra/ принадлежит какой-то 
   const missing = dirs.filter((name) => !covered(name))
   assert.deepEqual(missing, [], 'каталоги без области: ' + missing.join(', '))
 })
+
+test('portal-page: автор называет страницу явно — классификатор не гадает', async () => {
+  const { checkPortal } = await import('./portal-sync.mjs')
+  const files = ['infra/dsh/docker-compose.yml', 'docs/portal/memory.md']
+  const byMarker = checkPortal({ files, body: 'portal-page: docs/portal/memory.md' })
+  assert.equal(byMarker.ok, true)
+  assert.match(byMarker.reason, /страница названа явно/)
+
+  const markerNotInDiff = checkPortal({ files: ['infra/dsh/docker-compose.yml'], body: 'portal-page: docs/portal/memory.md' })
+  assert.equal(markerNotInDiff.ok, false, 'маркер без страницы в диффе не спасает')
+})
