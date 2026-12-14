@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T08:36:45.043Z",
+  "updated": "2026-12-14T09:49:06.016Z",
   "owner": "владелец",
   "current": "E0.5",
   "next": "E1",
   "pulse": {
-    "now": "E0 закрыт · Dialogue v1 (K7) в работе; E0.5 — после выкладки",
+    "now": "E0 закрыт · K7 выложен в 1.31.0; E0.5 — следующий",
     "next": "E0.5 · DSH-спайк: проверить контракт плагинов до E1",
     "last_full_run": "2026-12-14",
-    "note": "1.28.0 выложена 14.12; E0 закрыт; впереди DSH-спайк и E1"
+    "note": "K7 1.31.0 выложена 14.12; E0 закрыт; впереди DSH-спайк и E1"
   },
   "stages": [
     {
@@ -558,7 +558,7 @@
       "title": "Диалог сессий",
       "status": "doing",
       "check": "session-claim --list + /coordination.html",
-      "note": "заявки, заметки, preflight, note.sent/note.read, копирование в деплое"
+      "note": "выложено 1.31.0; заявки, заметки, note.sent/read, портал и деплой"
     }
   ],
   "decisions": [
@@ -732,15 +732,11 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "Dialogue v1: K7 — заметки в claim --list, note.sent/read, /coordination.html, деплой."
-    },
-    {
-      "who": "agent",
       "text": "E0.5: DSH-спайк — контракт плагинов, события, approvals, секреты, hot reload, выгрузка."
     },
     {
       "who": "owner",
-      "text": "Выложить 1.31.0 после проверок; затем подтвердить переход к E0.5."
+      "text": "Подтвердить переход к E0.5 после DSH-спайка."
     },
     {
       "who": "neighbor",

@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (name) => readFileSync(join(ROOT, name), 'utf8')
 
-test('manifest: client-only bundle with sidebar and layout injection', () => {
+test('manifest: host route, sidebar and layout injection', () => {
   const pkg = JSON.parse(read('package.json'))
   assert.equal(pkg.name, '@stratum/spiral-home')
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
@@ -44,7 +44,9 @@ test('home links to the six portal sections and stays read-only', () => {
     assert.ok(client.includes(`'${path}'`), path)
   }
   assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
-  for (const banned of ['child_process', 'eval(', 'new Function', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'import(']) {
+  assert.match(client, /const API = '\/api\/stratum-spiral-home\/state'/)
+  assert.equal((client.match(/fetch\(/g) || []).length, 1, 'one same-origin snapshot request')
+  for (const banned of ['child_process', 'eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'import(']) {
     assert.ok(!client.includes(banned), banned)
   }
 })

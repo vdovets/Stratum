@@ -1,4 +1,6 @@
-# Spiral Home: client-only bundle. The sidebar and main panel live in client.js.
+# Spiral Home: host route for the read-only snapshot and the client panel.
 - insert:
     - id: stratum-spiral-home
       name: '@stratum/spiral-home'
+      config:
+        root: /workspace
