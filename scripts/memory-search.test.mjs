@@ -316,6 +316,10 @@ test('readIndex называет причину: нет файла, битый J
     assert.match(readIndex(repo, 'state/index.json').reason, /модель/)
     writeFileSync(file, JSON.stringify({ ...JSON.parse(original), chunkChars: 999 }))
     assert.match(readIndex(repo, 'state/index.json').reason, /chunkChars/)
+    const withFileStamp = JSON.parse(original)
+    withFileStamp.files['docs/a.md'].chunkChars = 999
+    writeFileSync(file, JSON.stringify(withFileStamp))
+    assert.match(readIndex(repo, 'state/index.json').reason, /docs\/a\.md.*chunkChars/)
   } finally {
     rmSync(repo, { recursive: true, force: true })
   }
@@ -406,4 +410,19 @@ test('--query при отставшем индексе печатает пред
     await new Promise((resolve) => server.close(resolve))
     rmSync(repo, { recursive: true, force: true })
   }
+})
+
+test('лёгкое преимущество history не перебивает канонический docs/', async () => {
+  const index = {
+    version: 3,
+    model: MODEL,
+    chunkChars: CHUNK_CHARS,
+    files: {
+      'docs/canonical.md': { sha: 'x', chunks: [{ line: 1, text: 'alpha', vec: encodeVector([0.97, 0.24]) }] },
+      'docs/history/copy.md': { sha: 'y', chunks: [{ line: 1, text: 'alpha', vec: encodeVector([1, 0]) }] },
+    },
+  }
+  const embed = async () => [[1, 0]]
+  const results = await searchIndex('alpha', { index, top: 2, embed })
+  assert.equal(results[0].path, 'docs/canonical.md', 'вес 0.95 перекрывает небольшое преимущество history')
 })

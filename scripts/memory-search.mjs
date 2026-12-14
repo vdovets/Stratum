@@ -185,6 +185,12 @@ function indexProblem(data) {
   if (data.version !== INDEX_VERSION) return `версия ${data.version ?? '?'} ≠ ${INDEX_VERSION}`
   if (data.model !== MODEL) return `модель ${data.model ?? '?'} ≠ ${MODEL}`
   if (data.chunkChars !== CHUNK_CHARS) return `chunkChars ${data.chunkChars ?? '?'} ≠ ${CHUNK_CHARS}`
+  if (data.files && typeof data.files === 'object') {
+    for (const [rel, file] of Object.entries(data.files)) {
+      if (file?.model && file.model !== MODEL) return `${rel}: модель ${file.model} ≠ ${MODEL}`
+      if (file?.chunkChars && file.chunkChars !== CHUNK_CHARS) return `${rel}: chunkChars ${file.chunkChars} ≠ ${CHUNK_CHARS}`
+    }
+  }
   return null
 }
 
@@ -465,7 +471,7 @@ async function searchIndex(query, {
   for (const [path, file] of Object.entries(index.files)) {
     for (const chunk of file.chunks) {
       const raw = cosine(vector, decodeVector(chunk.vec))
-      scored.push({ path, line: chunk.line, text: chunk.text, score: raw * pathWeight(path), baseScore: raw })
+      scored.push({ path, line: chunk.line, text: chunk.text, score: raw * pathWeight(path) })
     }
   }
   return topK(scored, top)

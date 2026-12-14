@@ -17,20 +17,21 @@ IndexSnapshot/Provider. Не трогаем прод, индекс в git не �
 - `scripts/memory-search.mjs`: `--query` сканирует sha1 (предупреждение, код 4,
   `--allow-stale`, JSON `stale`); `readIndex`/`--check`/`--stats` называют причину
   несовместимости; per-file `model`/`chunkChars`; вес history/archive 0.95.
-- `scripts/memory-quality.mjs` ходит с `--allow-stale`; 18 тестов memory-search (+5).
+- `scripts/memory-quality.mjs` ходит с `--allow-stale`; 19 тестов memory-search (+6).
 - `docs/memory-contracts.md` (контракт v1), AGENTS-правило, docs/portal/memory,
   docs/memory-search/quality, registry DC-109 + matrix, knowledge-map, backlog.
 ## Проверки
-- `node --test scripts/memory-search.test.mjs scripts/memory-state.test.mjs` — 23/23.
+- `node --test scripts/memory-search.test.mjs scripts/memory-state.test.mjs` — 24/24.
 - `links-check` — чисто; `knowledge-map --check` — 270/270; `recon-ids` — 2/2;
-  `check-session-card --all` — 181 карточка; `portal-sync --check` — без продуктовых правок.
+  `check-session-card --all` — чисто; `portal-sync --check` — без продуктовых правок.
 ## Открыто
 - PR1, ревью и стражи; P2 (Kuma/Виток/покрытие/кэш чанка) и P3 — следующие PR.
 - MCP-спайк DSH и выбор адаптера — после P1.
 - долгов заведено: 0 / в очередь: 0.
 ## Сомнения
 - 12 вопросов — шумная метрика; расширение набора 30–50 — отдельный PR (P3).
-- приёмка: 5 вопросов, написаны до кода — `inbox/acceptance/2026-12-14-memory-module.md`.
+- приёмка: 5 вопросов, написаны до кода — `inbox/acceptance/2026-12-14-memory-module.md`;
+  этот PR закрывает вопросы 1 и 4, вопросы 2/3/5 — следующие PR.
 ## Публикация
 нет
 ## Дифф

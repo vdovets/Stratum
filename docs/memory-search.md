@@ -55,7 +55,7 @@ node scripts/memory-search.mjs --query "..." --allow-stale    # без кода 
 node scripts/memory-search.mjs --stats            # объём индекса
 node scripts/memory-search.mjs --check            # индекс разошёлся с docs/?
 node scripts/memory-search.mjs --bench            # 5 вопросов: попадания и токены
-node --test scripts/memory-search.test.mjs        # 18 тестов, без сети
+node --test scripts/memory-search.test.mjs        # 19 тестов, без сети
 ```
 
 `--repo` и `--index` переопределяют корень и файл индекса (нужно, когда скрипт
@@ -100,7 +100,7 @@ node --test scripts/memory-search.test.mjs        # 18 тестов, без се
 
 ## Свежесть при запросе и вес источников (14.12)
 
-- `--query` перед поиском сверяет sha1 всех файлов (503 файла — примерно 174 мс):
+- `--query` перед поиском сверяет sha1 всех файлов (сотни миллисекунд):
   если индекс отстал, печатает предупреждение в stderr, предлагает `--build` и
   возвращает **код 4**. `--allow-stale` возвращает 0; `--json` кладёт в ответ
   `stale: {files, missing, stale, extra, drift}`. Внутренний `memory-quality`
