@@ -273,3 +273,14 @@ test('writeCutLedger: строка журнала среза в ledger.jsonl', (
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('buildCutPlan: висячая ссылка режется во всех строках файла', () => {
+  const files = { 'docs/a.md': '- `docs/x.md` тут\n' + 'ещё `docs/x.md` там\n' }
+  const plan = buildCutPlan(
+    [{ id: 'CL-1', kind: 'dangling', severity: 'P2', object: { file: 'docs/a.md', line: 1 }, ref: 'docs/x.md' }],
+    { root: '/x', readFile: (p) => files[p.replace('/x/', '')] },
+  )
+  assert.equal(plan.items.length, 1)
+  assert.equal(plan.items[0].changes.length, 2)
+  assert.equal(plan.files[0].text, '- `x.md` тут\nещё `x.md` там\n')
+})

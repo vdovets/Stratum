@@ -71,29 +71,42 @@ export function buildCutPlan(
       skipped.push({ id: f.id, reason: `файл не читается: ${file}` })
       continue
     }
-    const idx = Number((f.object && f.object.line) ?? f.line) - 1
+    const lineNo = Number((f.object && f.object.line) ?? f.line)
+    const idx = lineNo - 1
+    if (f.kind === 'dangling') {
+      const changes = []
+      entry.lines.forEach((line, i) => {
+        const next = cutDanglingLine(line, f.ref)
+        if (next !== line) {
+          changes.push({ line: i + 1, before: line, after: next })
+          entry.lines[i] = next
+        }
+      })
+      if (!changes.length) {
+        skipped.push({ id: f.id, reason: 'нечего резать: текст не изменился' })
+        continue
+      }
+      const first = changes.find((c) => c.line === lineNo) || changes[0]
+      items.push({
+        id: f.id, kind: f.kind, severity: f.severity, file, line: lineNo, ref: f.ref,
+        before: first.before, after: first.after, changes,
+      })
+      continue
+    }
     if (!Number.isInteger(idx) || idx < 0 || idx >= entry.lines.length) {
-      skipped.push({ id: f.id, reason: `строки ${(f.object && f.object.line) ?? f.line} нет` })
+      skipped.push({ id: f.id, reason: `строки ${lineNo} нет` })
       continue
     }
     const before = entry.lines[idx]
-    let after = before
-    if (f.kind === 'dangling') after = cutDanglingLine(before, f.ref)
-    else if (f.kind === 'no-review' || f.kind === 'expired') after = cutReviewLine(before, today)
+    const after = f.kind === 'no-review' || f.kind === 'expired' ? cutReviewLine(before, today) : before
     if (after === before) {
       skipped.push({ id: f.id, reason: 'нечего резать: текст не изменился' })
       continue
     }
     entry.lines[idx] = after
     items.push({
-      id: f.id,
-      kind: f.kind,
-      severity: f.severity,
-      file,
-      line: (f.object && f.object.line) ?? f.line,
-      ref: f.ref,
-      before,
-      after,
+      id: f.id, kind: f.kind, severity: f.severity, file, line: lineNo, ref: f.ref,
+      before, after, changes: [{ line: lineNo, before, after }],
     })
   }
   const files = []

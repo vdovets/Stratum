@@ -434,7 +434,7 @@ function main(argv) {
       commit: commit || null,
       status: 'applied',
       items: plan.items.map((item) => ({
-        id: item.id, file: item.file, line: item.line, ref: item.ref, before: item.before, after: item.after,
+        id: item.id, file: item.file, line: item.line, ref: item.ref, before: item.before, after: item.after, changes: item.changes,
       })),
     })
     try {
