@@ -2,7 +2,8 @@
 /**
  * @file scripts/memory-search.mjs
  * @role Поиск «где мы это решали» по смыслу: индекс фрагментов `docs/` и карточек
- *       `docs/sessions/` через серверный Ollama (bge-m3), запрос — косинусная
+ *       `docs/sessions/`, `AGENTS.md`, `infra` (md) и `projects/<проект>/docs` через
+ *       серверный Ollama (bge-m3), запрос — косинусная
  *       близость, ответ — топ-5 фрагментов с путями и строками. Модель не
  *       вызывается: это поиск, а не генерация.
  * @exports main, parseArgs, collectFiles, chunkText, embedTexts, buildIndex,
@@ -61,10 +62,14 @@ function sha1(text) {
   return createHash('sha1').update(text).digest('hex')
 }
 
-/** Все markdown-файлы `docs/` (включая карточки `docs/sessions/`). */
+/**
+ * Markdown-файлы для индекса: `docs` целиком, `AGENTS.md`, `infra` (md) и
+ * `projects/<проект>/docs`. Скрытые каталоги и не-docs файлы проектов не входят.
+ */
 function collectFiles(repo = DEFAULT_REPO) {
   const out = []
   const walk = (dir) => {
+    if (!existsSync(dir)) return
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       if (entry.name.startsWith('.')) continue
       const full = join(dir, entry.name)
@@ -73,9 +78,18 @@ function collectFiles(repo = DEFAULT_REPO) {
     }
   }
   walk(join(repo, 'docs'))
+  walk(join(repo, 'infra'))
+  const projects = join(repo, 'projects')
+  if (existsSync(projects)) {
+    for (const entry of readdirSync(projects, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue
+      if (entry.isDirectory()) walk(join(projects, entry.name, 'docs'))
+    }
+  }
+  if (existsSync(join(repo, 'AGENTS.md'))) out.push('AGENTS.md')
   // Карточки сессий — первыми: «где мы это обсуждали» спрашивают чаще, а индекс
   // на CPU собирается долго; если прогон прервётся, ценное уже внутри.
-  return out.sort((a, b) => {
+  return [...new Set(out)].sort((a, b) => {
     const wa = a.startsWith("docs/sessions/") ? 0 : 1
     const wb = b.startsWith("docs/sessions/") ? 0 : 1
     return wa - wb || a.localeCompare(b)
@@ -413,6 +427,7 @@ async function buildIndexLocked({
   const files = collectFiles(repo)
   let reused = 0
   let embedded = 0
+  let reusedChunks = 0
   let done = 0
   // Чекпоинт: первый прогон по 368 документам идёт часами, и терять его
   // из-за обрыва нельзя — сохраняем каждые 20 файлов; продолжение допишет остальное.
@@ -435,23 +450,41 @@ async function buildIndexLocked({
       continue
     }
     const chunks = chunkText(text)
-    const vectors = await embed(chunks.map((c) => c.text))
+    // Кэш на уровне чанка: при правке абзаца неизменённые фрагменты сохраняют
+    // свой вектор, в Ollama уходят только новые. Старый индекс без `h` тоже
+    // годится — хэш считается по тексту фрагмента.
+    const cached = new Map()
+    if (old && sameChunking && Array.isArray(old.chunks)) {
+      for (const chunk of old.chunks) cached.set(chunk.h || sha1(chunk.text), chunk)
+    }
+    const built = chunks.map((chunk) => {
+      const h = sha1(chunk.text)
+      const oldChunk = cached.get(h)
+      return { line: chunk.line, text: chunk.text, h, vec: oldChunk ? oldChunk.vec : null }
+    })
+    const missing = built.filter((chunk) => !chunk.vec)
+    if (missing.length) {
+      const vectors = await embed(missing.map((chunk) => chunk.text))
+      let i = 0
+      for (const chunk of built) if (!chunk.vec) chunk.vec = encodeVector(vectors[i++])
+    }
+    reusedChunks += built.length - missing.length
     index.files[rel] = {
       sha: digest,
       model: MODEL,
       chunkChars: CHUNK_CHARS,
-      chunks: chunks.map((chunk, i) => ({ line: chunk.line, text: chunk.text, vec: encodeVector(vectors[i]) })),
+      chunks: built,
     }
-    embedded += chunks.length
+    embedded += missing.length
     done += 1
     checkpoint()
-    log(`  ${rel}: ${chunks.length} фрагментов`)
+    log(`  ${rel}: ${built.length} фрагментов (новых ${missing.length})`)
   }
   // Готовый индекс подменяет живой одним rename, затем partial убирается.
   saveIndex(index, repo, indexPath, { atomic: true })
   rmSync(resolve(repo, partialIndexPath), { force: true })
   index.builtAt = new Date().toISOString()
-  return { index, files: files.length, reused, embedded }
+  return { index, files: files.length, reused, embedded, reusedChunks }
 }
 
 /** docs/history/ и docs/archive/ не выигрывают у канонических docs/ при близких оценках. */
@@ -575,10 +608,10 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   if (args.build) {
-    const { index, files, reused, embedded } = await buildIndex({ repo, indexPath, force: args.force, log })
+    const { index, files, reused, embedded, reusedChunks } = await buildIndex({ repo, indexPath, force: args.force, log })
     const file = resolve(repo, indexPath)
     const chunks = Object.values(index.files).reduce((s, f) => s + f.chunks.length, 0)
-    console.log(`индекс: ${files} файлов, ${chunks} фрагментов (новых ${embedded}, переиспользовано ${reused} файлов)`)
+    console.log(`индекс: ${files} файлов, ${chunks} фрагментов (новых ${embedded}, переиспользовано ${reused} файлов и ${reusedChunks} фрагментов)`)
     console.log(`файл: ${file}`)
     return 0
   }
