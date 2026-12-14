@@ -37,7 +37,7 @@ window.__ModuleLoader__.load({
         .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[email]')
     }
     function isNote(value) {
-      return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.createdAt === 'string' && !Number.isNaN(new Date(value.createdAt).getTime())
+      return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.createdAt === 'string' && !Number.isNaN(new Date(value.createdAt).getTime()) && typeof value.quote === 'string' && typeof value.comment === 'string' && typeof value.tag === 'string' && typeof value.anchor === 'string'
     }
     function readNotes(sessionId) {
       try {
