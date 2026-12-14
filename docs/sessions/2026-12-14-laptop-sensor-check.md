@@ -1,7 +1,8 @@
 ---
 topic: 'Мост ноутбук → сервер 2: проверка сенсора через прокси'
-branch: feat/laptop-sensor-check-1
-worktree: .agents/worktrees/feat/laptop-sensor-check-1
+branch: feat/laptop-sensor-restart-1
+branches: [feat/laptop-sensor-check-1]
+worktree: .agents/worktrees/feat/laptop-sensor-restart-1
 # session: b6ceb3e2-16a2-4d2d-b4dc-4f2d4517081d
 date: 2026-12-14
 guards: логик 5, навигатор 3, методист 3
@@ -13,28 +14,27 @@ guards: логик 5, навигатор 3, методист 3
 Контракт: замер с обеих сторон, квота и факт «видит/не видит»; прод-стеки, ядро `0.3.x` и установщик Windows не трогаем.
 ## Сделано
 
-- прокси `laptop-proxy:8412` — 4 инструмента, 1 369 символов ≈ 342 токена; туннель `172.20.0.1:8410` — 34 инструмента, 27 412 ≈ 6 853; экономия 6 511 токенов на запрос.
-- `sensor_usage` через прокси — Pro Search 200, Deep Research 20, Files 25, Browser 0; Pro ($20/mo).
-- в сессии нет `sensor_*`/`pplx_*`: контейнер стартовал 10:16 MSK, адрес прокси влит в 11:21 (#723).
-- `docs/laptop-sensor-lazy.md`: `127.0.0.1:8412` → `laptop-proxy:8412` (loopback не слушается).
+- до рестарта (11:40): прокси `laptop-proxy:8412` — 4 инструмента, 1 369 символов ≈ 342 токена; туннель `172.20.0.1:8410` — 34 инструмента, 27 412 ≈ 6 853; экономия 6 511 токенов на запрос.
+- `sensor_usage` через прокси (11:40) — Pro Search 200, Deep Research 20, Files 25, Browser 0; Pro ($20/mo).
+- рестарт `dsh` владельцем 14.12 12:41 MSK: агент видит 4 `mcp__laptop__sensor_*`, `pplx_*` нет.
+- после рестарта (13:44): `sensor_usage` из агента — `Request timed out`; туннель `172.20.0.1:8410` слушает, `--initialize` за 15 с молчит.
+- `docs/laptop-sensor-lazy.md`, `docs/laptop-bridge.md` — факты после рестарта; `docs/backlog.md` — дубли сведены, P3 бандла закрыта, новый P2 про молчащий сенсор.
 ## Проверки
 
-- `probe.mjs` на оба адреса — 4 и 34 имени; `--call sensor_usage` — квота пришла.
+- `probe.mjs --host laptop-proxy --port 8412 --tools` — 4 имени, 1 364 символа ≈ 341 токен.
 - `check-secrets.sh`, `check-session-card.mjs`, `links-check.mjs`, `portal-sync --check` — зелено.
 ## Открыто
 
-- Рестарт `dsh` — за владельцем; `docs/backlog.md` (дубли про перезагрузку) не тронут: файл занят соседней сессией.
-- долгов заведено: 0 / в очередь: 2.
+- Сенсор на ноутбуке молчит — перезапустить туннель/MCP на ноутбуке (владелец).
+- долгов заведено: 1 / в очередь: 0.
 ## Сомнения
 
-- Почему клиент не переподключился сам, когда туннель поднялся — не проверял.
+- Причину молчания MCP на ноутбуке не проверял.
 - приёмка: 4 вопроса, замер до/после — `inbox/acceptance/2026-12-14-laptop-sensor-check.md`.
 ## Публикация
 
-9430dea
-
+нет
 ## Дифф
 
-- `docs/laptop-sensor-lazy.md`, `docs/laptop-bridge.md`, `docs/sessions/2026-12-14-laptop-sensor-check.md`.
-
-Простыми словами: сенсор дешевле в двадцать раз по токенам, но агент его не видит без перезагрузки.
+- `docs/backlog.md`, `docs/laptop-sensor-lazy.md`, `docs/laptop-bridge.md`, `docs/sessions/2026-12-14-laptop-sensor-check.md`.
+Простыми словами: после перезагрузки инструменты сенсора видны, но сам сенсор на ноутбуке сейчас не отвечает.
