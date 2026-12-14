@@ -153,7 +153,9 @@ def main(out=None):
     built = {f for f in os.listdir(out) if f.endswith('.html')}
     catalog_pages = set(build.catalog_page.page_names()) | set(build.analytics_page.page_names())
     # claims.html — переход для старых ссылок, в меню не входит.
-    for name in sorted(built - set(pages) - {build.VERSIONS_PAGE} - catalog_pages - {'claims.html'}):
+    # claims.html и RETIRED — переходы для старых ссылок, в меню не входят.
+    retired = set(getattr(build, 'RETIRED', {}))
+    for name in sorted(built - set(pages) - {build.VERSIONS_PAGE} - catalog_pages - {'claims.html'} - retired):
         errors.append(f'страница собрана, но её нет в PAGES: {name}')
     for name in sorted(set(pages) - built):
         errors.append(f'страница есть в PAGES, но не собрана: {name}')
@@ -359,6 +361,14 @@ def main(out=None):
             errors.append('claims.html: должен быть переход на sessions.html')
     else:
         errors.append('нет claims.html (переход для старых ссылок)')
+    for old, (target, _title, _subtitle) in getattr(build, 'RETIRED', {}).items():
+        path = os.path.join(out, old)
+        if not os.path.exists(path):
+            errors.append(f'нет {old} (переход для старой ссылки)')
+            continue
+        text = open(path, encoding='utf-8').read()
+        if 'переехала' not in text or target not in text:
+            errors.append(f'{old}: должен быть переход на {target}')
     # GitHub: правила и цикл — страница обязана показать шаги цикла, GH-11 и опасные
     # пути, иначе она теряет смысл при правке источника.
     gh = os.path.join(out, 'github.html')

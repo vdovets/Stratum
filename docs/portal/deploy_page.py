@@ -84,18 +84,19 @@ def _table(rows):
         + ''.join(body) + '</tbody></table>')
 
 
-def page(shell):
+def section():
+    """HTML-раздел «Выкладки» для общей страницы релизов и выкладок."""
     rows = _rows()
     if rows is None:
         note = ('<div class=note><b>Журнал ещё не создан.</b> Первая запись появится '
                 'после первой выкладки; каталог и файл создаёт деплой-скрипт.</div>')
         body = LEAD + note
-        return shell('Выкладки', 'что выложено и чем кончилось', body, 'deploy.html')
+        return body
     if not rows:
         note = ('<div class=note><b>Журнал пуст.</b> Файл есть, но записей нет — '
                 'выкладок ещё не было или журнал только заведён.</div>')
         body = LEAD + note
-        return shell('Выкладки', 'что выложено и чем кончилось', body, 'deploy.html')
+        return body
 
     # Не «последние 50 всего»: при потоке выкладок моста портал выпадал бы из
     # среза. Берём до 20 последних на каждый раздел.
@@ -122,4 +123,4 @@ def page(shell):
             'после выкладки; это счёт по файлам, а не число страниц <code>PAGES</code>.</p>'
             % (LIMIT, len(rows)))
     body = LEAD + hint + ''.join(sections)
-    return shell('Выкладки', 'что выложено и чем кончилось', body, 'deploy.html')
+    return body
