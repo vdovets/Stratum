@@ -20,7 +20,7 @@ status: в работе
 - `scripts/lib/acceptance.mjs`: `mtime > firstCommitMs` — ошибка по времени файла (S-2026-12-0094); тест в `scripts/acceptance.test.mjs`, строка в `docs/spiral/protocol.md`.
 - `docs/sessions/2026-12-14-beacons.md`: «долгов заведено: 3 / в очередь: 3»; `docs/backlog.md`: P2-S-0094 закрыт, P3-видимость и P3-устав в очереди.
 ## Проверки
-- `node --test scripts/acceptance.test.mjs` — 9/9; `links-check` — чисто (688 файлов); `check-secrets --all` — чисто; `portal-sync --check --base origin/main` — продуктовых правок нет; `knowledge-map --check` — 265/265; `check-session-card` — зелёный; `spiral-journal-check` — 106 записей; стражи: логик 4, навигатор 5, методист 2.
+- `node --test scripts/acceptance.test.mjs` — 9/9; `node --test scripts/gh-pr.test.mjs` — 24/24; `links-check` — чисто (688 файлов); `check-secrets --all` — чисто; `portal-sync --check --base origin/main` — продуктовых правок нет; `knowledge-map --check` — 265/265; `check-session-card` — зелёный; `spiral-journal-check` — 106 записей; стражи: логик 4, навигатор 5, методист 2.
 ## Открыто
 - P3 «Маячки не видны» — в очереди, ждёт первых живых наблюдений.
 - P3 «Маячки не вписаны в §Память» — строка в уставе только после явного «да» владельца.
@@ -32,5 +32,5 @@ status: в работе
 ## Публикация
 нет
 ## Дифф
-`scripts/lib/acceptance.mjs`, `scripts/acceptance.test.mjs`, `docs/spiral/protocol.md`, `docs/backlog.md`, `docs/spiral/incidents/2026-12.jsonl` (S-0094 fixed + S-0107/S-0108), карточка маячков, новая карточка и `active.md`.
+`scripts/lib/acceptance.mjs`, `scripts/acceptance.test.mjs`, `scripts/gh-pr.test.mjs` (фикстура приёмки с mtime до первого коммита), `docs/spiral/protocol.md`, `docs/backlog.md`, `docs/spiral/incidents/2026-12.jsonl` (S-0094 fixed + S-0107/S-0108), карточка маячков, новая карточка и `active.md`.
 Простыми словами: приёмка теперь проверяется по времени файла, а не по красивой формулировке в карточке.

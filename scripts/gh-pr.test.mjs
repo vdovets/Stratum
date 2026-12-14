@@ -9,7 +9,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -405,7 +405,9 @@ test('приёмка: носитель есть — PR создаётся', asyn
   const { work } = setup(t)
   token(work)
   mkdirSync(join(work, 'inbox', 'acceptance'), { recursive: true })
-  writeFileSync(join(work, 'inbox', 'acceptance', '2026-01-01-ok.md'), '# приёмка\n')
+  const carrier = join(work, 'inbox', 'acceptance', '2026-01-01-ok.md')
+  writeFileSync(carrier, '# приёмка\n')
+  utimesSync(carrier, new Date('2020-01-01T00:00:00Z'), new Date('2020-01-01T00:00:00Z'))
   setAcceptance(work, 'inbox/acceptance/2026-01-01-ok.md')
   const calls = []
   const api = await withApi(t, calls)
