@@ -19,7 +19,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Bat «дверь управления» на ноутбук (OpenSSH для агента) | `feat/laptop-control-bat-1` | `.agents/worktrees/feat/laptop-control-bat-1` | — | в работе | 2026-12-14 |
-| E2.4.1 — реальный вертикальный срез | `feat/e2-slice-1` | `.worktrees/e2-slice-1` | — | в работе | 2026-12-14 |
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
 | Контроль dgs на Windows: пути с \ больше не обходят границу чтения | `fix/control-windows-paths-14` | `.agents/worktrees/fix/control-windows-14` | #788 | в работе | 2026-12-14 |
