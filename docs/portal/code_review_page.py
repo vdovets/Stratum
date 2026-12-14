@@ -17,6 +17,7 @@ MARK = {'pass': '✅', 'fail': '❌', 'findings': '⚠️', 'pending': '—'}
 def _row(row):
     tests = MARK.get(row.get('tests'), '—')
     review = MARK.get(row.get('review'), '—')
+    polygon = MARK.get(row.get('polygon'), '—')
     note = html.escape(str(row.get('reviewNote') or ''))
     summary = html.escape(str(row.get('testsSummary') or ''))
     return (
@@ -25,6 +26,7 @@ def _row(row):
         f'<td>{html.escape(str(row.get("title") or ""))} {html.escape(str(row.get("version") or ""))}</td>'
         f'<td title="{summary}">{tests}</td>'
         f'<td title="{note}">{review}</td>'
+        f'<td title="{html.escape(str(row.get("polygonNote") or ""))}">{polygon}</td>'
         f'<td>{html.escape(str(row.get("testsAt") or "—"))}</td>'
         '</tr>'
     )
@@ -38,10 +40,10 @@ def page(shell):
     except (OSError, ValueError):
         rows = []
     lead = (
-        '<p class=lead>Реестр кода: для каждого модуля — галка наших тестов и галка '
-        'внешнего ревьюера. ✅ — тест прошёл / ревьюер замечаний не нашёл; '
+        '<p class=lead>Реестр кода: для каждого модуля — галка наших тестов, галка '
+        'внешнего ревьюера и галка теста на полигоне. ✅ — тест прошёл / ревьюер замечаний не нашёл; '
         '❌ — падение/блокер; ⚠️ — ревьюер нашёл замечания; — — ещё не проверялось. '
-        'Это не доказательство качества, а видимый статус; обновление — '
+        'Третья галка — локальный DSH на ноутбуке. Это не доказательство качества, а видимый статус; обновление — '
         '<code>scripts/code-review-loop.mjs</code>.</p>'
     )
     if not rows:
@@ -50,7 +52,7 @@ def page(shell):
         table = ''.join(_row(row) for row in rows)
         body = lead + (
             '<div class=meta>обновлено: ' + html.escape(str(data.get('updated') or '—')) + '</div>'
-            '<table><tr><th>модуль</th><th>имя</th><th>наши тесты</th><th>ревьюер</th><th>дата тестов</th></tr>'
+            '<table><tr><th>модуль</th><th>имя</th><th>наши тесты</th><th>ревьюер</th><th>полигон</th><th>дата тестов</th></tr>'
             + table + '</table>'
         )
     return shell('Реестр кода', 'наши тесты и внешний ревьюер — галками', body, 'code-review.html')

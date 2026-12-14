@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T19:54:40.403Z",
+  "updated": "2026-12-14T19:55:48.528Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -11,6 +11,11 @@
       "findings": "ревьюер: есть замечания",
       "fail": "ревьюер: блокер",
       "pending": "ревьюер: не проверял"
+    },
+    "polygon": {
+      "pass": "тест на полигоне прошёл",
+      "fail": "на полигоне падение",
+      "pending": "на полигоне не проверялось"
     }
   },
   "modules": [
@@ -25,7 +30,10 @@
       "testsSummary": "pass 3, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "approvals-plugin",
@@ -38,7 +46,10 @@
       "testsSummary": "pass 8, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh",
@@ -51,7 +62,10 @@
       "testsSummary": "pass 3, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh-control",
@@ -64,7 +78,10 @@
       "testsSummary": "pass 61, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh-laptop",
@@ -77,7 +94,10 @@
       "testsSummary": "pass 26, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh-plane-mcp",
@@ -90,7 +110,10 @@
       "testsSummary": "pass 5, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh-push",
@@ -103,7 +126,10 @@
       "testsSummary": "pass 35, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh-pwa",
@@ -116,7 +142,10 @@
       "testsSummary": "pass 10, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh-reconnect",
@@ -129,7 +158,10 @@
       "testsSummary": "pass 19, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh-registry",
@@ -142,7 +174,10 @@
       "testsSummary": "pass 7, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh-stratum-mcp",
@@ -155,7 +190,10 @@
       "testsSummary": "pass 5, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "dsh-tags",
@@ -168,7 +206,10 @@
       "testsSummary": "pass 20, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "ingress",
@@ -181,7 +222,10 @@
       "testsSummary": "pass 0, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "laptop-bridge",
@@ -194,7 +238,10 @@
       "testsSummary": "pass 8, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "laptop-proxy",
@@ -207,7 +254,10 @@
       "testsSummary": "pass 12, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "memory-search",
@@ -220,7 +270,10 @@
       "testsSummary": "pass 1, fail 1",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "questions-plugin",
@@ -233,7 +286,10 @@
       "testsSummary": "pass 6, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "spiral-adapter",
@@ -246,7 +302,10 @@
       "testsSummary": "pass 28, fail 0",
       "review": "findings",
       "reviewNote": "Внешнее ревью boundary.js: найдены замечания (inbox/second-opinion-code-boundary-result.md)",
-      "evidence": "inbox/second-opinion-code-boundary-result.md"
+      "evidence": "inbox/second-opinion-code-boundary-result.md",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     },
     {
       "id": "spiral-home",
@@ -259,7 +318,10 @@
       "testsSummary": "pass 11, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "2026-12-14T19:55:48.527Z",
+      "polygonNote": "полигон: нужен прогон на T490"
     },
     {
       "id": "stratum-mcp",
@@ -272,7 +334,10 @@
       "testsSummary": "pass 75, fail 0",
       "review": "pending",
       "reviewNote": "",
-      "evidence": ""
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": ""
     }
   ]
 }
