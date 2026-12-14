@@ -1,11 +1,11 @@
 ---
 topic: P1: факты, память, портал, бэкап и правило дежурства
-branch: docs/conduit-close-1
-branches: [fix/journal-check-stale-1, feat/journal-tests-stale-1, fix/backup-log-1, docs/p1-sweep-close-1, fix/backup-log-2, docs/session-close-p1-1]
-worktree: .worktrees/conduit-close-1
-pr: "#728, #734, #736, #738, #755, #764 влиты; этот PR — закрытие Conduit"
-prs: [728, 734, 736, 738, 755, 764]
-status: в работе
+branch: docs/session-close-p1-2
+branches: [fix/journal-check-stale-1, feat/journal-tests-stale-1, fix/backup-log-1, docs/p1-sweep-close-1, fix/backup-log-2, docs/session-close-p1-1, docs/conduit-close-1]
+worktree: .worktrees/session-close-p1-2
+pr: "#728, #734, #736, #738, #755, #764, #769 влиты; этот PR — снятие строки из active"
+prs: [728, 734, 736, 738, 755, 764, 769]
+status: влито
 date: 2026-12-14
 guards: логик 7, навигатор 13, методист 9
 ---
