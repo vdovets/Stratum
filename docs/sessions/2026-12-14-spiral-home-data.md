@@ -3,7 +3,7 @@ topic: Spiral Home v1 — живые данные в панели
 branch: feat/spiral-home-data-1
 worktree: .worktrees/spiral-home-data-1
 date: 2026-12-14
-guards: не запускались
+guards: логик 8, навигатор 5, методист 6
 status: в работе
 ---
 ## Цель
@@ -16,8 +16,8 @@ status: в работе
 Клиент `@stratum/spiral-home` получает JSON и рисует секции; v0-ссылки остаются.
 ## План
 1) host 0.2.0 + read-only маршрут — done; 2) client: секции план/заявки/заметки/события — done;
-3) тесты host-маршрута и снимка — 10/10; 4) docs/PL-18/карточка — done;
-5) PR, стражи — в работе; 6) установка 0.2.0 из main и веб-приёмка — после мержа.
+3) тесты host-маршрута и снимка — 10/10; 4) PR, стражи — в работе;
+5) docs/PL-18 + `/tools.html` (портал 1.31.1) — done; 6) установка 0.2.0 из main — после мержа.
 ## Сделано
 `GET /api/stratum-spiral-home/state`; план, заявки, заметки, события; `snapshot('/workspace')` — 1 заявка, 2 заметки, 20 событий.
 ## Проверки
