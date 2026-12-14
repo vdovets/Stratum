@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T20:14:27.815Z",
+  "updated": "2026-12-14T20:19:04.628Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -379,6 +379,25 @@
       "polygonNote": "полигон: нужен прогон на T490",
       "testsStreak": 8,
       "reviewStreak": 0,
+      "polygonStreak": 0
+    },
+    {
+      "id": "spiral-notes",
+      "title": "@stratum/spiral-notes",
+      "version": "0.1.0",
+      "path": "infra/spiral-notes",
+      "test": "node --test infra/spiral-notes/test/*.test.mjs",
+      "tests": "pass",
+      "testsAt": "2026-12-14T20:19:04.471Z",
+      "testsSummary": "pass 4, fail 0",
+      "testsStreak": 4,
+      "review": "findings",
+      "reviewNote": "E6.6: критические правки внесены; повторное ревью нужно (inbox/second-opinion-code-spiral-notes.md)",
+      "reviewStreak": 0,
+      "evidence": "inbox/second-opinion-code-spiral-notes.md",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": "",
       "polygonStreak": 0
     },
     {

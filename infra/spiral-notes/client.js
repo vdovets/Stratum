@@ -7,10 +7,11 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useEffect, useMemo, useRef, useState } = React
+    const { useEffect, useRef, useState } = React
     const SLOT = 'conversation.session.header.actions'
     const ID = 'stratum-spiral-notes'
     const ORDER = 40
+    const PANEL_ID = 'stratum-spiral-notes-panel'
     const KEY = (sessionId) => `stratum-notes:v1:${sessionId || 'local'}`
     const S = {
       trigger: { display: 'inline-flex', alignItems: 'center', minHeight: '28px', padding: '3px 6px', border: 0, background: 'transparent', color: 'var(--dsw-alias-label-tertiary)', fontSize: '12px', cursor: 'pointer', fontFamily: 'inherit' },
@@ -26,18 +27,43 @@ window.__ModuleLoader__.load({
     }
     function redact(value) {
       return String(value || '')
+        .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[private-key]')
         .replace(/Bearer\s+[A-Za-z0-9._~+\/=-]+/gi, 'Bearer [redacted]')
+        .replace(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b/g, '[redacted]')
+        .replace(/\bAKIA[0-9A-Z]{16}\b/g, '[redacted]')
         .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[redacted]')
+        .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted]')
         .replace(/\b(token|password|passwd|api[_-]?key|secret)\s*[:=]\s*[^\s,;]+/gi, '$1=[redacted]')
         .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[email]')
     }
-    function anchorOf() {
+    function isNote(value) {
+      return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.createdAt === 'string'
+    }
+    function readNotes(sessionId) {
+      try {
+        const raw = window.localStorage.getItem(KEY(sessionId))
+        if (!raw) return { notes: [], error: '' }
+        const parsed = JSON.parse(raw)
+        if (!Array.isArray(parsed)) return { notes: [], error: 'Повреждённые заметки; не перезаписываю.' }
+        return { notes: parsed.filter(isNote), error: '' }
+      } catch {
+        return { notes: [], error: 'Повреждённые заметки; не перезаписываю.' }
+      }
+    }
+    function anchorOf(root) {
       try {
         const sel = window.getSelection && window.getSelection()
-        const node = sel && sel.anchorNode
+        if (!sel || !sel.rangeCount) return ''
+        const node = sel.anchorNode || sel.getRangeAt(0).commonAncestorContainer
         const el = node && (node.nodeType === 1 ? node : node.parentElement)
-        const host = el && el.closest && el.closest('[data-message-id], [data-message], [data-testid="message"]')
-        return (host && (host.getAttribute('data-message-id') || host.getAttribute('data-message') || host.getAttribute('data-testid'))) || (sel ? `selection:${sel.anchorOffset}` : '')
+        if (root && el && root.contains(el)) return ''
+        const range = sel.getRangeAt(0)
+        const a = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement
+        const b = range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement
+        const hostA = a && a.closest && a.closest('[data-message-id]')
+        const hostB = b && b.closest && b.closest('[data-message-id]')
+        if (hostA && hostB && hostA !== hostB) return ''
+        return hostA ? (hostA.getAttribute('data-message-id') || '') : ''
       } catch { return '' }
     }
     function NotesAction(props) {
@@ -49,52 +75,73 @@ window.__ModuleLoader__.load({
       const [tag, setTag] = useState('')
       const [notes, setNotes] = useState([])
       const [error, setError] = useState('')
+      const [storeError, setStoreError] = useState('')
       const rootRef = useRef(null)
       const load = () => {
-        try {
-          const raw = window.localStorage.getItem(KEY(sessionId))
-          const list = raw ? JSON.parse(raw) : []
-          setNotes(Array.isArray(list) ? list : [])
-        } catch { setError('Локальное хранилище недоступно; заметка не сохранена.') }
+        const result = readNotes(sessionId)
+        setNotes(result.notes)
+        setStoreError(result.error)
       }
-      useEffect(() => { if (open) load() }, [open, sessionId])
+      useEffect(() => {
+        setNotes([])
+        setSelected('')
+        setAnchor('')
+        setComment('')
+        setTag('')
+        setError('')
+        setStoreError('')
+      }, [sessionId])
+      useEffect(() => {
+        if (open) load()
+      }, [open, sessionId])
       const rememberSelection = () => {
         try {
           const sel = window.getSelection && window.getSelection()
           const text = sel ? String(sel.toString() || '').trim() : ''
-          if (text) { setSelected(text); setAnchor(anchorOf()) }
+          if (text) { setSelected(text); setAnchor(anchorOf(rootRef.current)) } else { setSelected(''); setAnchor('') }
         } catch {}
       }
       const save = () => {
         const quote = redact(selected).trim()
         const body = redact(comment).trim()
         if (!quote && !body) { setError('Выдели текст или напиши заметку.'); return }
-        const note = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, sessionId, quote, comment: body, tag: redact(tag).trim(), anchor, createdAt: new Date().toISOString() }
+        const current = readNotes(sessionId)
+        if (current.error) { setError(current.error); setStoreError(current.error); return }
+        const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+        const note = { id, sessionId, quote, comment: body, tag: redact(tag).trim(), anchor, createdAt: new Date().toISOString() }
         try {
-          const next = [note, ...notes]
+          const next = [note, ...current.notes]
           window.localStorage.setItem(KEY(sessionId), JSON.stringify(next))
-          setNotes(next); setComment(''); setTag(''); setSelected(''); setAnchor(''); setError('')
-        } catch { setError('Не удалось сохранить локально.') }
+          setNotes(next); setComment(''); setTag(''); setSelected(''); setAnchor(''); setError(''); setStoreError('')
+        } catch { setError('Не удалось сохранить локально (хранилище недоступно или заполнено).') }
       }
       const remove = (id) => {
-        const next = notes.filter((n) => n.id !== id)
-        try { window.localStorage.setItem(KEY(sessionId), JSON.stringify(next)); setNotes(next) } catch { setError('Не удалось удалить.') }
+        const current = readNotes(sessionId)
+        if (current.error) { setError(current.error); setStoreError(current.error); return }
+        const next = current.notes.filter((n) => n.id !== id)
+        try { window.localStorage.setItem(KEY(sessionId), JSON.stringify(next)); setNotes(next); setError('') } catch { setError('Не удалось удалить.') }
       }
+      useEffect(() => {
+        if (!open) return undefined
+        const onKey = (event) => { if (event.key === 'Escape') setOpen(false) }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [open])
       return h('span', { ref: rootRef, style: { position: 'relative' } },
-        h('button', { type: 'button', style: S.trigger, title: 'Заметки сессии (локально)', 'aria-label': 'Заметки сессии', onMouseDown: (e) => { e.preventDefault(); rememberSelection() }, onClick: () => { setOpen((v) => !v); setError('') } }, 'Заметки'),
-        open ? h('div', { style: S.panel, role: 'dialog', 'aria-label': 'Заметки сессии' },
+        h('button', { type: 'button', style: S.trigger, title: 'Заметки сессии (локально)', 'aria-label': 'Заметки сессии', 'aria-expanded': open, 'aria-controls': PANEL_ID, onMouseDown: (e) => { e.preventDefault(); rememberSelection() }, onClick: (e) => { if (e.detail === 0 || !selected) rememberSelection(); setOpen((v) => !v); setError('') } }, 'Заметки'),
+        open ? h('div', { id: PANEL_ID, style: S.panel, role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Заметки сессии' },
           h('div', { style: S.head }, h('span', { style: S.title }, 'Заметки сессии'), h('span', { style: S.meta }, 'только локально')),
           selected ? h('blockquote', { style: S.quote }, redact(selected)) : h('div', { style: S.small }, 'Выдели текст в сообщении и нажми «Заметки» ещё раз — цитата подхватится.'),
-          h('textarea', { style: S.input, rows: 2, placeholder: 'Комментарий', value: comment, onChange: (e) => setComment(e.target.value) }),
-          h('input', { style: S.input, placeholder: 'тег', value: tag, onChange: (e) => setTag(e.target.value) }),
+          h('textarea', { style: S.input, rows: 2, placeholder: 'Комментарий', 'aria-label': 'Комментарий', value: comment, onChange: (e) => setComment(e.target.value) }),
+          h('input', { style: S.input, placeholder: 'тег', 'aria-label': 'Тег', value: tag, onChange: (e) => setTag(e.target.value) }),
           h('div', { style: S.row }, h('button', { type: 'button', style: S.input, onClick: save }, 'Сохранить'), h('button', { type: 'button', style: S.input, onClick: () => { setSelected(''); setComment(''); setTag(''); setError('') } }, 'Очистить')),
-          error ? h('div', { style: S.small, role: 'alert' }, error) : null,
-          h('div', { style: S.small }, 'Секреты редактируются перед сохранением; наружу ничего не уходит.'),
+          storeError || error ? h('div', { style: S.small, role: 'alert' }, storeError || error) : null,
+          h('div', { style: S.small }, 'Часть шаблонов секретов редактируется перед сохранением; наружу ничего не уходит.'),
           notes.length ? notes.map((n) => h('div', { key: n.id, style: S.note },
             n.quote ? h('div', { style: S.quote }, n.quote) : null,
             n.comment ? h('div', {}, n.comment) : null,
             h('div', { style: S.small }, [n.tag, n.anchor, new Date(n.createdAt).toLocaleString('ru-RU')].filter(Boolean).join(' · ')),
-            h('button', { type: 'button', style: S.trigger, onClick: () => remove(n.id) }, 'Удалить'),
+            h('button', { type: 'button', style: S.trigger, 'aria-label': `Удалить заметку ${n.quote ? n.quote.slice(0, 24) : n.id}`, onClick: () => remove(n.id) }, 'Удалить'),
           )) : h('div', { style: S.small }, 'Заметок пока нет.'),
         ) : null,
       )

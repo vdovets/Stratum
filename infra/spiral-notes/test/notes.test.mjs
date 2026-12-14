@@ -22,7 +22,12 @@ test('client is local-only and stores note fields', () => {
   assert.match(client, /conversation\.session\.header\.actions/)
   assert.match(client, /localStorage/)
   assert.match(client, /redact/)
-  for (const field of ['quote', 'comment', 'tag', 'anchor', 'sessionId', 'createdAt']) assert.ok(client.includes(field), field)
+  for (const field of ['quote', 'comment', 'tag', 'anchor', 'sessionId', 'createdAt', 'readNotes', 'isNote']) assert.ok(client.includes(field), field)
+  assert.match(client, /aria-expanded/)
+  assert.match(client, /data-message-id/)
+  assert.match(client, /Escape/)
+  assert.match(client, /crypto\.randomUUID/)
+  assert.match(client, /не перезаписываю/)
   for (const banned of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'eval(', 'new Function']) assert.ok(!client.includes(banned), banned)
 })
 
