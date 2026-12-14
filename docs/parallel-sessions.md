@@ -144,7 +144,7 @@
 | Авто-мерж и авто-удаление веток | настройки репозитория | `docs/github-rules.md` |
 | Хук секретов | `bash scripts/setup-git.sh` + CI job `secrets` | `AGENTS.md`, `.github/workflows/plugins-ci.yml` |
 | Аудит-логи вне git | `docs/audit/*.jsonl` в `.gitignore`, месячный снимок | `docs/audit/README.md` |
-| Деревья и мёртвые ветки | `preflight` показывает влитые деревья; `.worktrees/` в `.gitignore` | `docs/preflight.md` |
+| Деревья и мёртвые ветки | `preflight` показывает влитые деревья — влитость по PR (`scripts/merged-branches.mjs`), потому что squash-мерж не делает ветку предком; `.worktrees/` в `.gitignore` | `docs/preflight.md` |
 | Доска сессий | `docs/sessions/active.md` (тема, ветка, дерево, PR) | `AGENTS.md` п. 11 |
 | История чистки | что удалено и почему | `docs/history/branch-cleanup-2026-12.md` |
 

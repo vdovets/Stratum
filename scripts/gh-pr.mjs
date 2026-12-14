@@ -410,9 +410,13 @@ async function guardSessionGuards() {
       return ts ? Number(ts) * 1000 : null
     } catch { return null }
   })()
-  const cardText = check.ok && isNewCard(check.card)
-    ? (cards.find((c) => c.path === check.card) || {}).text || ''
-    : ''
+  // Приёмка судится у любой карточки из диффа: правка строки «приёмка:» в уже
+  // влитой карточке обходила проверку (находка Методиста 14.12). Для не новой
+  // карточки «нет строки приёмка:» — замечание, а не ошибка: старые карточки
+  // писались до правила.
+  const cardFromDiff = check.ok ? (cards.find((c) => c.path === check.card) || {}) : {}
+  const cardText = check.ok ? cardFromDiff.text || '' : ''
+  const cardIsNew = check.ok ? isNewCard(check.card) : false
   const repoRoot = (() => {
     try { return join(git('rev-parse', '--path-format=absolute', '--git-common-dir'), '..') } catch { return process.cwd() }
   })()
@@ -423,6 +427,15 @@ async function guardSessionGuards() {
   // причиной в теле PR, иначе история снова теряет, почему приёмка опоздала.
   const lateReason = flagValue('--allow-late-acceptance')
   const late = dropLateAcceptance(acceptance.errors, lateReason)
+  if (!cardIsNew) {
+    // Старые карточки не обязаны иметь строку приёмки — но если строка есть,
+    // её проверяют те же правила.
+    const soft = late.errors.filter((item) => String(item).includes('нет строки «приёмка:»'))
+    if (soft.length) {
+      for (const item of soft) console.log('замечание: ' + item + ' (карточка влита до правила)')
+      late.errors = late.errors.filter((item) => !soft.includes(item))
+    }
+  }
   if (late.bypassed) {
     const body = opt('--body', '')
     if (!body.toLowerCase().includes(lateReason.toLowerCase())) {
