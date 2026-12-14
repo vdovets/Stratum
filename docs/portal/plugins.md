@@ -6,10 +6,20 @@
 
 | Пакет | Версия | Что делает | Строка в профиле |
 |---|---|---|---|
-| `@stratum/control` | 0.7.0 | разбор подтверждений, плашка режима, аудит, необратимые команды, автовозврат, бюджеты, **граница на чтение секретов** (инструменты и шелл) | `stratum-control` |
-| `@stratum/approval-telegram` | 0.2.0 | подтверждения в вебе, бот как запасной канал | `approval-telegram` |
+| `@stratum/control` | 0.7.1 | разбор подтверждений, плашка режима, аудит, необратимые команды, автовозврат, бюджеты, **граница на чтение секретов** (инструменты и шелл), диспетчерская «в фоне: N» | `stratum-control` |
+| `@stratum/approval-telegram` | 0.3.0 | подтверждения в вебе, бот — запасной канал | `approval-telegram` |
+| `@stratum/question-telegram` | 0.1.0 | вопросы агента в вебе и боте, кто ответил первым | `question-telegram` |
+| `@stratum/push` | 0.1.1 | Web Push на телефон; heartbeat видимости вкладки пересылается мосту | `stratum-push` |
+| `@stratum/pwa-brand` | 0.3.0 | манифест, иконки и имя на домашнем экране PWA | `stratum-pwa-brand` |
+| `@stratum/tags` | 0.1.0 | окно тегов в шапке сессии через мост, с аудитом | `stratum-tags` |
+| `@stratum/reconnect` | 0.1.1 | чип статуса и переподключение веба/PWA после рестарта | `stratum-reconnect` |
+| `@stratum/dsh-stratum-mcp` | 0.1.0 | MCP-мост «Stratum»: только чтение журнала и снимка рынка | `stratum-mcp` |
+| `@stratum/dsh-plane-mcp` | 0.1.0 | MCP-мост Plane CE (наш Планер) | `plane-mcp` |
+| `@stratum/dsh-laptop-mcp` | 0.1.0 | MCP-мост к ноутбуку: сенсор Perplexity через прокси, 4 инструмента | `laptop-mcp` |
 | `@stratum/registry` | 0.1.0 | окно «Реестр тем» в шапке сессии: папки, флаги, ссылки в темы, счётчики «действия / неполные»; данные — `GET /registry.json` моста через серверный прокси `/api/stratum-registry/state`, без токена в браузере | `stratum-registry` |
-| `@stratum/push` | 0.1.1 | Web Push на телефон; heartbeat видимости вкладки пересылается мосту, чтобы тема не дублировала то, что вы видите (вступает в силу после перезапуска DSH) | `stratum-push` |
+| `@stratum/spiral-home` | 0.2.0 | дом Спирали в вебе: план, заявки, заметки и события — живым снимком | `stratum-spiral-home` |
+
+Снимок профиля `web` на 14.12: **12 собственных пакетов**; версии — из их `package.json`.
 
 Окно «Реестр» (`@stratum/registry`) — та же витрина, что `/registry` в боте и
 `/registry.html` на портале: один снимок `inbox/registry/registry.json`, кнопка

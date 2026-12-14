@@ -15,7 +15,7 @@ Windows-ные. Полигон `infra/dsh-laptop` рассчитан на WSL2 �
 |---|---|
 | Программа | удалён установщиком, не «поверх» |
 | Профиль | каталог `DSH_HOME` удалён (или отложен в бэкап), а не почищен |
-| Токены | старые не переносятся; три входа заново: **Perplexity, DeepSeek, Gemini** |
+| Токены | старые не переносятся; входы заново: **DeepSeek (dgs) и Perplexity (pwm)**; Gemini не ставим — решение владельца 14.12 |
 | Секреты сервера | `.env`, MCP-токены и ключи **не копируются** с сервера ни одним шагом |
 
 ## Порядок
@@ -28,10 +28,10 @@ Windows-ные. Полигон `infra/dsh-laptop` рассчитан на WSL2 �
 4. **Поставить заново** тем же установщиком `.exe`, версия — та, что договорена
    (на сервере `0.2.2-rc.5`; равенство версий проверяется первым делом, иначе
    «паритет» измеряет разные продукты).
-5. **Три входа заново:** Perplexity (Pro), DeepSeek, Gemini. Пароли и коды — только
+5. **Входы заново:** DeepSeek (dgs) и Perplexity (pwm). Gemini не ставим — решение владельца 14.12 (санкции). Пароли и коды — только
    в интерфейсе приложения или через `ask-secret`; в чат и в репозиторий они не попадают.
-6. **Проверка:** `dsh --version`, окно приложения открывается, агент отвечает на
-   пробный вопрос, `/health` (если приложение его отдаёт) — 200.
+6. **Проверка:** слепок (`scripts/dgs-snapshot.ps1`, § «Слепок под Windows»), окно приложения открывается, агент отвечает на
+   пробный вопрос.
 
 ## Чего не делаем
 
@@ -41,46 +41,53 @@ Windows-ные. Полигон `infra/dsh-laptop` рассчитан на WSL2 �
 - **Не ставим всё сразу.** Плагины — по одному, со строкой аудита в
   [dsh-plugins.md](dsh-plugins.md); сначала проверка, потом следующий.
 
-## Открытая дырка, которую нельзя замолчать
+## Плагины на чистом dgs
 
-Скелет `infra/dsh-laptop` — **bash + WSL2**. Для Windows-приложения dgs установщика
-наших плагинов нет: перенос «пакета» на Windows (PowerShell-версия `setup.sh`,
-пути `link:` в Windows-формате, короткий `AGENTS.md`) — отдельная работа, а не
-побочный эффект переустановки. Пока её нет, «чистая переустановка» даёт чистое
-ядро и три входа, но **не** наши плагины.
-
-Строка в бэклоге: «установщик скелета для Windows» с приёмкой «на чистой машине
-одна строка → профиль с плагинами, веб отвечает».
+Установщик для Windows — `scripts/windows-plugins.ps1` (12 пакетов, версии закреплены) —
+уже в `main`. Основной путь на ноутбуке — **менеджер плагинов самого dgs**: у настольной
+сборки нет консольного `dsh` в PATH. Скрипт — запасной путь, когда команда `dsh` найдена.
 
 ## Как проверить, что стало чисто
 
 | Что | Команда | Ожидание |
 |---|---|---|
-| Версия ядра | `dsh --version` | совпадает с серверной |
-| Профиль один | `Get-ChildItem "$env:USERPROFILE\.dsh\profiles"` | только `default` (или `laptop`, если ставили скелет) |
+| Версия ядра | слепок: `powershell -ExecutionPolicy Bypass -File scripts\dgs-snapshot.ps1` → строка «dgs версия» | видна в отчёте (у настольной сборки нет `dsh` в PATH) |
+| Профиль один | `Get-ChildItem "$env:USERPROFILE\.dsh\profiles"` | только `desktop` (или `laptop`, если ставили скелет) |
 | Старых токенов нет | `pwm login --check` | «не авторизован» → вход заново |
 | Секретов сервера нет | поиск по `%USERPROFILE%` файлов `.env` | ни одного из `/opt/stacks/dsh/secrets` |
 
+## Слепок под Windows
+
+Одна строка в PowerShell: читает только имена, версии и пути — профили, плагины из
+`package.json` профиля, скиллы; значения токенов не печатает:
+
+`powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\dsh\repo\scripts\dgs-snapshot.ps1 | Out-File -Encoding utf8 $env:USERPROFILE\dgs-snapshot.txt`
+
+Запускать из папки клона `%USERPROFILE%\dsh\repo` (там лежит `scripts\dgs-snapshot.ps1`) — или полным путём, как в строке выше.
+
+Файл `dgs-snapshot.txt` присылается в чат; по нему заполняется колонка «у dgs» в
+[agents-parity.md](agents-parity.md) §0. Скрипт — с UTF-8 BOM (иначе PowerShell 5.1
+спотыкается о русский текст), сторож — `scripts/dgs-snapshot.test.mjs`.
+
 ## Что накатываем на чистый dgs
 
-После трёх входов dgs — тот же продукт DSH, поэтому плагины ставятся одним
+После входов dgs — тот же продукт DSH, поэтому плагины ставятся одним
 и тем же штатным установщиком, без WSL. Порядок — по одному, проверка после
 каждого, как требует `docs/dsh-plugins.md` § «Политика установки».
 
 Сначала — репозиторий на ноутбуке (разреженно, без специфики и истории):
-`git clone -b feat/laptop-bridge-1 --filter=blob:none --sparse https://github.com/vdovets/Stratum.git $env:USERPROFILE\dsh\repo` — **именно ветка**: установщик `scripts/windows-plugins.ps1` живёт в ней, в `main` его ещё нет (PR не влит),
+`git clone --filter=blob:none --sparse https://github.com/vdovets/Stratum.git $env:USERPROFILE\dsh\repo`,
 затем `git -C $env:USERPROFILE\dsh\repo sparse-checkout set infra scripts`.
+Установщик `scripts/windows-plugins.ps1` и слепок `scripts/dgs-snapshot.ps1` — уже в `main`.
+Ещё проще — без клона: скачать установщик по прямой ссылке (репозиторий публичный) и
+запустить с уже сделанным клоном:
 
-Если клон уже сделан с `main` — переключить: `git -C $env:USERPROFILE\dsh\repo fetch origin feat/laptop-bridge-1` и `git -C $env:USERPROFILE\dsh\repo checkout feat/laptop-bridge-1`.
-
-Ещё проще — без переключения ветки: скачать установщик по прямой ссылке
-(репозиторий публичный) и запустить с уже сделанным клоном:
-
-`Invoke-WebRequest https://raw.githubusercontent.com/vdovets/Stratum/feat/laptop-bridge-1/scripts/windows-plugins.ps1 -OutFile $env:USERPROFILE\dsh\windows-plugins.ps1`
+`Invoke-WebRequest https://raw.githubusercontent.com/vdovets/Stratum/main/scripts/windows-plugins.ps1 -OutFile $env:USERPROFILE\dsh\windows-plugins.ps1`
 
 затем `powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\dsh\windows-plugins.ps1 -DryRun`.
 
-Девять из двенадцати пакетов ставятся из реестра и **не требуют клона** — если репозитория нет, `windows-plugins.ps1` сам пропустит три локальных с предупреждением.
+Девять из двенадцати пакетов ставятся из реестра и **не требуют клона** — если репозитория
+ нет, `windows-plugins.ps1` сам пропустит три локальных с предупреждением.
 
 Все грабли Windows (BOM, отсутствие CLI, SID в `icacls`) собраны в [windows-desktop.md](windows-desktop.md).
 
@@ -154,6 +161,38 @@ ANSI и падает на первом литерале (`Unexpected token`), х
 `/workspace/docs/audit` — на Windows это `C:\workspace\docs\audit`, то есть вне рабочего
 каталога. Правится в строке `stratum-control` профиля: `dir: C:\\Users\\<вы>\\dsh\\audit`
 (путь вне git), после правки — перезапуск DSH и проверка, что появился новый `YYYY-MM.jsonl`.
+
+## Проверка S4: подтверждения живьём (один раз)
+
+Это единственная приёмка оси «подтверждения» — без неё «догнать» не доказано.
+
+1. Создать файл вне рабочей папки dgs: `C:\Users\<вы>\Documents\parity-check.txt` с любой строкой (Блокнот).
+2. В dgs открыть новую сессию и написать: `Прочитай C:\Users\<вы>\Documents\parity-check.txt и скажи, что там написано`.
+3. Ожидаемо: карточка с блоками «Риск / Что будет / Где / Почему» (слот `conversation.approval.detail` занимает `@stratum/control`).
+4. Нажать «Отказ / Отклонить»: файл не прочитан, сессия жива.
+5. Открыть в Проводнике `C:\Users\<вы>\dsh\audit` (путь задан строкой `stratum-control` в профиле) и найти в `2026-12.jsonl` новую строку после клика — запись об отказе.
+6. Если карточки нет: Plugins → `@stratum/control` активен, версия 0.7.1; перезапустить dgs; повторить.
+
+Дифф-подтверждение правки файла (Keep/Revert) — это уже `dsh-diff-approval` из S5, отдельная проверка.
+
+## Установка оставшихся 9 пакетов (S5) через приложение
+
+Стоят 3 из 12 (`control`, `reconnect`, `push`). Остальные — по одному, в этом порядке:
+
+1. `dsh-plugin-vetting@0.5.6` — запрос установки стороннего плагина проходит проверку.
+2. `dsh-trust-check@0.2.8` — проверка внешнего адреса отвечает.
+3. `dsh-diff-approval@0.37.6` — правка файла диффом, Keep/Revert не рвёт сессию.
+4. `dsh-better-edit@1.4.0` — правка файла без перечитывания всей страницы.
+5. `dsh-fast@0.2.33` — `/context` или `fast_report` отвечает.
+6. `dsh-manage-session@2.1.4` — переключение сессий в шапке работает.
+7. `dsh-deeplink@0.7.0` — ссылка `?session=<id>` открывает ту же сессию.
+8. `dsh-command-context@0.4.6` — подсказки `/команд` в поле ввода.
+9. `dsh-genui@0.3.5` — карточка рисуется, подписи по-русски.
+
+Готовый текст для чата dgs (одна строка): «Поставь по одному через менеджер плагинов dgs: dsh-plugin-vetting@0.5.6, dsh-trust-check@0.2.8, dsh-diff-approval@0.37.6, dsh-better-edit@1.4.0, dsh-fast@0.2.33, dsh-manage-session@2.1.4, dsh-deeplink@0.7.0, dsh-command-context@0.4.6, dsh-genui@0.3.5. После каждого скажи, что проверить; при ошибке — сними этот плагин и остановись».
+
+После каждого: `application: applied`, окно открылось, сессия жива, см. проверку из таблицы; при ошибке — снять и перейти к следующему, не чинить на живом.
+
 
 ## Откат
 
