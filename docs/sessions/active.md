@@ -18,6 +18,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| E1.2 — цикл dsh-tags | `feat/e1-tags-lifecycle-1` | `.worktrees/e1-tags-lifecycle-1` | — | в работе | 2026-12-14 |
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
 | P1: факты, память, портал, бэкап и правило дежурства | `fix/backup-log-2` | `.worktrees/backup-log-2` | #728, #734, #736, #738 влиты; этот PR — догонка (лог бэкапа + правило) | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |

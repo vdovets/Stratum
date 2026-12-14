@@ -1,6 +1,6 @@
 # E1.1 — пилотный модуль: dsh-tags
 
-Дата: 2026-12-14. Статус: **выбран и описан как подготовка**; E1.2 не начат.
+Дата: 2026-12-14. Статус: **E1.1 выбран и описан; E1.2 выполнен** в изолированном web.
 `@stratum/tags` уже установлен в живом профиле с 08.12 — эта работа его не
 устанавливала, не выключала и не снимала. Проверка цикла E1.2 идёт в **чистом изолированном профиле**; на каждый
 изменяющий шаг нужно отдельное «да». E0.5 закрыт 14.12; E1.1 — выбор и описание.
@@ -30,10 +30,10 @@
 
 | Шаг | Переход | Что считается успехом | Проверка |
 |---|---|---|---|
-| install | S0 → S1 | `DSH_HOME=$T dsh plugin --profile web add /workspace/infra/dsh-tags`; пакет и `dsh.profile.bundles` содержат `@stratum/tags`; после запуска — `SPIKE_LOADED`-аналог/лог active | `package.json`, `dsh --dump-config`, лог загрузки |
-| disable | S1 → S2 | убрать `@stratum/tags` из `dsh.profile.bundles` в `$T/profiles/web/package.json` (patch/снимок), перезапустить web; загрузки модуля нет | `package.json`, `dsh --dump-config`, лог |
-| rollback | S2 → S1 | вернуть снимок S1 (`package.json`/bundles), перезапустить web; модуль снова загружается | `dsh --dump-config`, лог |
-| reset | S1 → S0 | `DSH_HOME=$T dsh plugin --profile web remove @stratum/tags`; пакета и bundle нет; профиль сверяется с S0; токен и данные не тронуты | `dsh --dump-config`, хеши; ручная нормализация `package.json` фиксируется отдельно |
+| install | S0 → S1 | `DSH_HOME=$T dsh plugin --profile web add /workspace/infra/dsh-tags`; пакет и `dsh.profile.bundles` содержат `@stratum/tags`; после запуска — `/api/stratum-tags/state` → 200 | `package.json`, `dsh --dump-config`, HTTP 200 |
+| disable | S1 → S2 | добавить `- id: stratum-tags` с `disabled: true` (и прежним config) в `$T/profiles/web/cordis.patch.yml`, перезапустить web; маршрут `/api/stratum-tags/state` → 404 | `dsh --dump-config`, HTTP 404 |
+| rollback | S2 → S1 | убрать `disabled: true`, оставив config; перезапустить web; `/api/stratum-tags/state` → 200 | `dsh --dump-config`, HTTP 200 |
+| reset | S1 → S0 | `DSH_HOME=$T dsh plugin --profile web remove @stratum/tags`, вернуть S0 patch; `/api/stratum-tags/state` → 404; хеши `package.json`/`cordis.patch.yml` совпали с S0 | `dsh --dump-config`, HTTP 404, sha256 |
 
 `package.json` после `remove` может отличаться пустой `dependencies`; как в
 спайке, нормализация до исходного вида должна фиксироваться, а не выдаваться
@@ -45,12 +45,12 @@
 |---|---|
 | A — наблюдение | чтение тегов, логов, списка плагинов — без «да», с записью наблюдения в журнал |
 | B — обратимое локальное | docs, карта, план — без «да», с записью и снимком |
-| C — изменение поведения | install/disable/rollback/reset в изолированном профиле — **«да» по одному шагу**; живой профиль — отдельно и только по «да» |
+| C — изменение поведения | изменения в **живом** профиле — **«да» по одному шагу**; изолированный стенд — по общему «идем дальше» с записью, живой профиль не входит |
 | D — внешнее/необратимое | запись тегов в мост, токен, деплой — **«да» с diff и откатом** |
 
 ## Что не входит
 
-E1.1 — только выбор и описание; установка, живой профиль, запись в мост и изменение токена — E1.2/E1.3. E0.5.4 закрыт зелёным workflow_dispatch 14.12; E1.1 — `done`, следующий E1.2.
+E1.1 — выбор и описание; E1.2 выполнен 14.12 в изолированном web (S0 восстановлен по хешам, живой профиль не тронут); E1.3 — права A–D и журнал.
 
 ## Ссылки
 

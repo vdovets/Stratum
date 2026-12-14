@@ -3,7 +3,7 @@
 Содержание проекта: одна строка на документ — о чём он, ключевые слова и разделы.
 Карта производная: истина остаётся в документах, здесь только навигация.
 
-- Строк: **259**. `--write` дописывает только новые документы, правки
+- Строк: **260**. `--write` дописывает только новые документы, правки
   руками он не трогает; `--write --force` пересобирает с нуля (и стирает вычитку).
   Покрытие сверяет `--check`, поиск — `--query "вопрос"`, приёмка — `--accept`.
 - В карту входят правила (`AGENTS.md`, `README.md`), скиллы и документы `docs/`.
@@ -55,6 +55,7 @@
 | `docs/editorial.md` | Зафиксировано 2026-12-02. Это правила автоматической редакции: что и когда публикуем, как проверяем, что считаем событием. Технические правила сайта — journal.md; тесты —… | выпуск, journal, неделю, дайджест, поста, выпуском, editorial, заголовок | Расписание · Еженедельный дайджест · Глобальные темы · Очередь тем · Что считаем событием |
 | `docs/experiments/dsh-spike-probe/README.md` | Одноразовый host-only бандл для E0.5. Нужен, чтобы проверить жизненный цикл DSH-плагина наблюдаемо: installbundle → listplugins → disable → enable → remove. В профиле после пробы… | spike, test | — |
 | `docs/experiments/dsh-spike.md` | E0.5 закрыт: таблица, контракт, изолированные события/approvals/rollback/HMR и зелёная канарейка; E1.1 выбран dsh-tags. | headless, spike, credential, десктоп, fiberphase, remove, disable, eacces | Версии и контур · Таблица осей · Что именно запускалось · Что это значит для E1 · Откат спайка |
+| `docs/experiments/e1-tags-lifecycle.md` | Живой модуль проходит install → disable → rollback → reset в отдельном профиле; состояние S0 восстанавливается. E1.2 закрыт. E1.3 (A–D и журнал) и живой профиль — отдельные шаги и… | tags, patch, profile, cordis, allowwrite, config, home, package | S0 — чистая точка · S1 — install · S2 — disable · Rollback S2 → S1 · Reset S1 → S0 |
 | `docs/github-rules.md` | у владельца. Аварийный доступ — только осознанным выключением ruleset'а. | ruleset, мерж, branches, main, require, rebase, авто, squash | Коротко · Настройки репозитория · Ruleset main · Как включить (UI, один раз) · Как проверить |
 | `docs/groups.md` | Одна группа Telegram — один проект, а в списке чатов один пункт (Community / папка чатов). Тема в боте по-прежнему равна сессии DSH, но новые темы попадают в группу своей рабочей… | crypto, groups, community, группы, основной, чатов, workdir, основная | Что это даёт · Что настроить владельцу (ручная работа) · 1. Группа · 2. Community (Telegram, 2026) · 3. Папки чатов (вместо Community) |
 | `docs/handover-2026-12-05-dsh.md` | Сессия закрыта в архив. Всё, что не сделано, — ниже; документы и коммиты в main. | general, runagent, context, plugin, deeplink, fallback, вебе, test2 | Что сделано (не переделывать) · Долги (обязательно) · Планы (не долги) · Правила, которые стоит закрепить |
@@ -333,4 +334,3 @@
 |---|---|---|---|
 | `docs/dsh-upstream/README.md` | раздел «Долги триплекса» (P3). Разбор поведения — reconnect.md, раздел «Починка мёртвого журнала». | resync, issue, session, reconnect, патч, isession, долг, метод | В чём долг · Что здесь лежит · Почему не патчим установленный пакет · Что сделать владельцу (одно действие) · Когда патч вольётся |
 | `docs/dsh-upstream/session-resync-issue.md` | Status: not sent yet — the owner sends it (external tracker). Prepared 2026-12-10 against @deepseek-ai/dsh 0.2.2-rc.5, package @deepseek-ai/dsh-api-session-controller. Patch:… | stream, resync, session, expose, connection, that, isession, patch | Title · Body · Problem · What already exists · Request |<!-- map:end -->
-
