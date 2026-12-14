@@ -32,5 +32,5 @@ status: влито
 ## Публикация
 be9f221
 ## Дифф
-`docs/spiral/README.md`, `docs/portal/spiral.md`, `docs/portal/spiral_page.py`, `docs/portal/test_program_page.py`, `docs/portal/build.py`, `docs/portal/CHANGELOG.md`, `docs/spiral/charter.md`, `docs/backlog.md`, карточка/active.
+`docs/spiral/README.md`, `docs/portal/spiral.md`, `docs/portal/spiral_page.py`, `docs/portal/test_program_page.py`, `docs/portal/build.py`, `docs/portal/CHANGELOG.md`, `docs/portal/releases.json`, `docs/spiral/charter.md`, `docs/backlog.md`, карточка/active.
 Простыми словами: маячки теперь описаны в книге и на странице Спирали, а журнал маячков — в списке памяти устава.
