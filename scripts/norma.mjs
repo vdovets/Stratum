@@ -334,6 +334,13 @@ function gitIgnoredList(keys) {
   }
 }
 
+/** Код выхода: 2 — источников нет (слепой прогон — не «чисто»), 1 — есть P1, 0 — прочее. */
+export function exitCodeFor({ counts, stats }) {
+  if (!stats || stats.files === 0) return 2
+  if (counts && counts.P1 > 0) return 1
+  return 0
+}
+
 function main(argv) {
   const args = new Set(argv.slice(2))
   if (args.has('list')) {
@@ -356,13 +363,17 @@ function main(argv) {
     console.error('norma: сканер упал —', error && error.message)
     return 2
   }
+  if (result.stats.files === 0) {
+    console.error('norma: источников нет — прогон слепой, это не «чисто»')
+    return 2
+  }
   saveRun(result, startedAt)
   const dur = Date.now() - startedAt
 
   if (args.has('--json')) {
     console.log(JSON.stringify({ ts: new Date().toISOString(), ...result, duration_ms: dur }, null, 2))
   } else {
-    printFindings(result.findings)
+    if (!args.has('--check')) printFindings(result.findings)
     const { counts, stats } = result
     console.log(
       `\nфайлов ${stats.files} · проверяемых ссылок ${stats.refs} · разделов ${stats.sections}` +
@@ -372,11 +383,9 @@ function main(argv) {
     )
   }
 
-  if (args.has('--check') && result.counts.P1 > 0) {
-    console.error(`norma --check: ${result.counts.P1} находок P1`)
-    return 1
-  }
-  return 0
+  const code = exitCodeFor(result)
+  if (code === 1) console.error(`norma: ${result.counts.P1} находок P1`)
+  return code
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

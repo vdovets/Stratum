@@ -108,19 +108,21 @@
 ```
 node scripts/norma.mjs            # прогон: пишет var/norma и печатает сводку
 node scripts/norma.mjs --json     # то же, машиночитаемо в stdout
-node scripts/norma.mjs --check    # код 1, если есть находка P1 (для CI/preflight)
+node scripts/norma.mjs --check    # без списка находок; для CI и preflight
 node scripts/norma.mjs list       # перечитать последний прогон, ничего не сканируя
 ```
 
-Коды выхода: `0` — чисто или только P2/P3; `1` — есть P1 (в 0.1 это `dangling`
-в `AGENTS.md`); `2` — сломался сам сканер (нет источника, битый файл).
+Коды выхода: `0` — чисто или только P2/P3; `1` — есть P1 (в 0.1 это `dangling` в `AGENTS.md`) — всегда, и с `--check`, и без; `2` — сканер не смог: нет источников (0 файлов), битый файл или сбой. Слепой прогон не считается «чисто» (fail-closed).
 
 ## Безопасность и откат
 
 - Сканер только читает репозиторий; единственная запись — `var/norma/`, вне git.
 - Сети и моделей нет: результат воспроизводим на чистом дереве.
 - Откат N0: удалить `scripts/norma.mjs`, `scripts/norma.test.mjs`, `docs/norma/`;
-  данные в `var/` не важны и пересоздаются прогоном.
+  данные в `var/` не важны и пересоздаются прогоном. Вместе со сканером
+  снять R-25 (`docs/rules/registry.json`), DC-91 (`docs/recon/registry.md`)
+  и строку `norma/contract.md` в `docs/knowledge-map.md` — иначе `rules-check`
+  и `knowledge-map --check` упадут на висячих строках; затем `--write` карты.
 
 ## Как проверить
 

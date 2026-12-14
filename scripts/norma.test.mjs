@@ -15,6 +15,7 @@ import {
   scanCorpus,
   sectionsOf,
   severityOf,
+  exitCodeFor,
 } from './norma.mjs'
 
 test('normalizeRef: якорь, ./ и хвостовая пунктуация не часть пути', () => {
@@ -141,4 +142,10 @@ test('scanCorpus: находит висячую ссылку и не шумит 
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('exitCodeFor: слепой прогон — 2, P1 — 1, иначе 0', () => {
+  assert.equal(exitCodeFor({ counts: { P1: 0 }, stats: { files: 0 } }), 2)
+  assert.equal(exitCodeFor({ counts: { P1: 1 }, stats: { files: 5 } }), 1)
+  assert.equal(exitCodeFor({ counts: { P1: 0, P2: 9 }, stats: { files: 5 } }), 0)
 })
