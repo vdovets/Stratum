@@ -31,7 +31,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Математика Spiral — правки по второму мнению | `docs/spiral-math-2` | `.worktrees/spiral-math-2` | — | в работе | 2026-12-14 |
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `docs/bridge-debts` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
 | Мост ноутбук → сервер 2: проверка сенсора через прокси | `docs/laptop-sensor-ok-1` | `.agents/worktrees/docs/laptop-sensor-ok-1` | — | в работе | 2026-12-14 |
-| Память Spiral — модуль: покрытие и кэш | `feat/memory-coverage-1` | `.worktrees/memory-coverage-1` | — | в работе | 2026-12-14 |
+| Память Spiral — модуль: P3 качество | `feat/memory-p3-1` | `.worktrees/memory-p3-1` | — | в работе | 2026-12-14 |
 | Паритет dgs: S4 — карточка и отказ работают, аудит только своих перехватов | `docs/dgs-s4-audit-14` | `.agents/worktrees/docs/dgs-s4-audit-14` | — | в работе | 2026-12-14 |
 | Паритет dgs: слепок под Windows и честная страница плагинов | `docs/dgs-debts-14` | `.agents/worktrees/docs/dgs-debts-14` | — | в работе | 2026-12-14 |
 | Паритет dgs: слепок снят — факты десктопа занесены, S1 закрыт | `docs/dgs-snapshot-14` | `.agents/worktrees/docs/dgs-snapshot-14` | — | в работе | 2026-12-14 |

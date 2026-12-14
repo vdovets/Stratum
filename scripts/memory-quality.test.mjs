@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { memoryStateFromRuns, updateSpiralState, pickRun, summarize, cosRank } from './memory-quality.mjs'
+import { SMOKE_QUESTIONS, EXPANDED_QUESTIONS, NEGATIVE_QUESTIONS } from './memory-questions.mjs'
 
 const base = {
   at: '2026-12-13T01:49:40.710Z',
@@ -78,4 +79,26 @@ test('старые функции качества не сломаны: cosRank 
   assert.equal(sum.hit5, 2)
   assert.equal(sum.questions, 3)
   assert.equal(sum.tokens_per_query, 200)
+})
+
+test('наборы: smoke 12 неизменных, expanded 30 положительных и 3 отрицательных', () => {
+  assert.equal(SMOKE_QUESTIONS.length, 12)
+  assert.equal(EXPANDED_QUESTIONS.length, 30)
+  assert.equal(NEGATIVE_QUESTIONS.length, 3)
+  assert.ok(EXPANDED_QUESTIONS.every((item) => item.q && item.expect), 'у каждого положительного есть ожидаемый документ')
+  assert.ok(NEGATIVE_QUESTIONS.every((item) => item.q), 'отрицательные — это вопросы без expect')
+})
+
+test('updateSpiralState: отдельный раздел для expanded', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'memory-state-'))
+  try {
+    const file = join(dir, 'state.json')
+    writeFileSync(file, JSON.stringify({ version: 1 }))
+    assert.equal(updateSpiralState([base, next], { stateFile: file, stateKey: 'memory_expanded', now: '2026-12-20T19:00:00.000Z' }), true)
+    const state = JSON.parse(readFileSync(file, 'utf8'))
+    assert.equal(state.memory_expanded.latest.hit1, 8)
+    assert.equal(state.memory, undefined)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

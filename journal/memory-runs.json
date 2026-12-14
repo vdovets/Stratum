@@ -285,6 +285,149 @@
           ]
         }
       ]
+    },
+    {
+      "at": "2026-12-14T21:42:25.989Z",
+      "seconds": 22.9,
+      "questions": 12,
+      "hit1": 8,
+      "hit5": 12,
+      "mrr": 0.794,
+      "tokens_per_query": 2229,
+      "rows": [
+        {
+          "q": "куда уходят бэкапы и как проверить их целостность",
+          "expect": "docs/offsite-backup.md",
+          "rank": 1,
+          "tokens": 2365,
+          "top": [
+            "docs/offsite-backup.md",
+            "docs/telegram-bridge.md",
+            "docs/portal/memory.md"
+          ]
+        },
+        {
+          "q": "что писать в карточке сессии",
+          "expect": "docs/spiral/protocol.md",
+          "rank": 1,
+          "tokens": 2120,
+          "top": [
+            "docs/spiral/protocol.md",
+            "docs/backlog.md",
+            "docs/public/charter.md"
+          ]
+        },
+        {
+          "q": "как работает поиск по смыслу по документам",
+          "expect": "docs/memory-search.md",
+          "rank": 1,
+          "tokens": 2599,
+          "top": [
+            "docs/memory-search.md",
+            "docs/memory-quality.md",
+            "docs/decisions/0020-project-memory.md"
+          ]
+        },
+        {
+          "q": "почему ollama ограничена по ядрам и свопу",
+          "expect": "docs/history/2026-12-13-ollama-limits.md",
+          "rank": 1,
+          "tokens": 1949,
+          "top": [
+            "docs/history/2026-12-13-ollama-limits.md",
+            "docs/recon/run-report.md",
+            "docs/sessions/2026-12-13-ollama-limits-memory.md"
+          ]
+        },
+        {
+          "q": "правила веток и версий перед PR",
+          "expect": "docs/branch-guard.md",
+          "rank": 1,
+          "tokens": 2515,
+          "top": [
+            "docs/branch-guard.md",
+            "docs/parallel-sessions.md",
+            "docs/github-rules.md"
+          ]
+        },
+        {
+          "q": "как синхронизируются параллельные сессии",
+          "expect": "docs/parallel-sessions.md",
+          "rank": 3,
+          "tokens": 2054,
+          "top": [
+            "docs/history/parallel-sessions-3-doc-order-2026-12-08.md",
+            "docs/history/2026-12-01-session-handover.md",
+            "docs/parallel-sessions.md"
+          ]
+        },
+        {
+          "q": "что такое стражи сессии и что они проверяют",
+          "expect": "docs/spiral/protocol.md",
+          "rank": 1,
+          "tokens": 2121,
+          "top": [
+            "docs/spiral/protocol.md",
+            "docs/control-and-safety.md",
+            "docs/spiral/README.md"
+          ]
+        },
+        {
+          "q": "как выдаются и ротируются токены моста",
+          "expect": "docs/stratum-mcp-tokens.md",
+          "rank": 1,
+          "tokens": 2246,
+          "top": [
+            "docs/stratum-mcp-tokens.md",
+            "docs/kuma-rotation.md",
+            "docs/telegram-bridge.md"
+          ]
+        },
+        {
+          "q": "как восстановить сервис после падения",
+          "expect": "docs/recovery.md",
+          "rank": 2,
+          "tokens": 2044,
+          "top": [
+            "docs/offsite-backup.md",
+            "docs/recovery.md",
+            "docs/backup-checks.md"
+          ]
+        },
+        {
+          "q": "как устроены кросс-тесты контура",
+          "expect": "docs/recon/PLAN.md",
+          "rank": 2,
+          "tokens": 2358,
+          "top": [
+            "docs/recon/HANDOVER.md",
+            "docs/recon/PLAN.md",
+            "docs/github/portal.md"
+          ]
+        },
+        {
+          "q": "какие плагины стоят и почему им доверяем",
+          "expect": "docs/dsh-plugins.md",
+          "rank": 1,
+          "tokens": 2289,
+          "top": [
+            "docs/dsh-plugins.md",
+            "docs/spiral/ideas-2026-12-12.md",
+            "docs/portal/commands.md"
+          ]
+        },
+        {
+          "q": "как деплоить телеграм-бота",
+          "expect": "docs/telegram-bridge.md",
+          "rank": 5,
+          "tokens": 2090,
+          "top": [
+            "docs/archive-sync.md",
+            "docs/recon/HANDOVER.md",
+            "docs/tgbridge-deploy-log.md"
+          ]
+        }
+      ]
     }
   ]
 }

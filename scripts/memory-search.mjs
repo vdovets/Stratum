@@ -492,7 +492,114 @@ function pathWeight(path) {
   return /^docs\/(?:history|archive)\//.test(String(path)) ? HISTORY_WEIGHT : 1
 }
 
+/** Итоговый вес источника: history/archive ×0.95, вторичные подборки ×0.7. */
+function sourceWeight(path) {
+  let w = pathWeight(path)
+  if (/^docs\/(?:history|archive)\//.test(path)) w *= HISTORICAL_WEIGHT
+  if (/^docs\/(?:sessions|prompts|reports|portal)\//.test(path)) w *= DERIVATIVE_WEIGHT
+  if (/^docs\/spiral\/checks-/.test(path)) w *= CHECKS_WEIGHT
+  return w
+}
+
 /** Поиск по готовому индексу; embed — тот же контракт, что у сборки. */
+/**
+ * Лексический слой памяти (P3): BM25 по словам с лёгким русским стеммером,
+ * заголовкам и пути. Он ловит точные термины там, где косинус промахивается
+ * («параллельные сессии», «целостность», «кросс-тесты»), и не требует
+ * пересборки эмбеддингов: токены считаются по уже лежащим в индексе фрагментам.
+ */
+const RRF_K = 30
+const BM25_K1 = 1.2
+const BM25_B = 0.75
+const TITLE_WEIGHT = 4
+const CANDIDATE_DEPTH = 200
+// Вторичные источники (сессии, промпты, отчёты, портал) и разовые check-отчёты
+// не должны выигрывать у канонических документов при близких оценках.
+const DERIVATIVE_WEIGHT = 0.7
+const CHECKS_WEIGHT = 0.7
+// history/archive уже имеют 0.95 в pathWeight; в гибриде ещё мягче, чтобы
+// дубли истории не вытесняли канонический документ (Q2: parallel-sessions в топ-3).
+const HISTORICAL_WEIGHT = 0.9
+const STOPWORDS = new Set([
+  'и', 'в', 'во', 'на', 'по', 'с', 'со', 'из', 'к', 'ко', 'о', 'об', 'обо', 'от', 'до',
+  'за', 'под', 'над', 'при', 'для', 'без', 'через', 'что', 'как', 'где', 'когда',
+  'почему', 'зачем', 'куда', 'кто', 'это', 'этот', 'эта', 'эти', 'то', 'тот', 'та', 'те',
+  'а', 'но', 'не', 'ни', 'или', 'либо', 'же', 'ли', 'бы', 'мы', 'вы', 'они', 'он', 'она',
+  'оно', 'их', 'его', 'её', 'ее', 'у', 'сколько', 'какой', 'какая', 'какие', 'чем', 'чего',
+  'кому', 'кого', 'так', 'там', 'тут', 'уже', 'еще', 'ещё', 'только', 'можно', 'нужно', 'надо',
+])
+const RU_ENDINGS = [
+  'иями', 'ями', 'ами', 'ией', 'ого', 'ему', 'ому', 'его', 'ыми', 'ими', 'уются', 'аются',
+  'ится', 'атся', 'ться', 'тся', 'ать', 'ять', 'ить', 'еть', 'уть', 'ишь', 'ышь', 'ете',
+  'ите', 'ют', 'ут', 'ат', 'ят', 'ет', 'ит', 'ешь', 'ует', 'уют', 'ая', 'яя', 'ое', 'ее',
+  'ые', 'ие', 'ую', 'юю', 'ой', 'ей', 'ом', 'ем', 'ах', 'ях', 'ов', 'ев', 'ий', 'ый',
+  'ия', 'ья', 'ию', 'ью', 'ье', 'ии', 'ьи', 'ам', 'ям', 'ых', 'их', 'а', 'я', 'о', 'е',
+  'у', 'ю', 'ы', 'и', 'ь', 'й',
+]
+
+/** Лёгкий стеммер: снимает самое длинное окончание, оставляя основу ≥ 3 букв. */
+export function stemRu(word) {
+  const w = String(word).toLowerCase()
+  if (w.length < 3) return w
+  for (const end of RU_ENDINGS) {
+    if (w.length - end.length >= 3 && w.endsWith(end)) return w.slice(0, -end.length)
+  }
+  return w
+}
+
+/** Токены для BM25: Unicode-слова, без стоп-слов, с основой; латинские -s убираем. */
+export function tokenize(text) {
+  const raw = String(text || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
+  const out = []
+  for (const word of raw) {
+    if (word.length < 2 || STOPWORDS.has(word)) continue
+    let base = stemRu(word)
+    if (/^[a-z]+$/.test(base) && base.length > 3 && base.endsWith('s')) base = base.slice(0, -1)
+    out.push(base)
+  }
+  return out
+}
+
+/** BM25 по фрагментам: заголовок документа (×4) и путь добавляются как поля. */
+function bm25Chunks(query, chunks) {
+  const terms = [...new Set(tokenize(query))]
+  if (!terms.length) return new Map()
+  const docs = []
+  const df = new Map()
+  let totalLen = 0
+  for (const item of chunks) {
+    const titleTokens = item.title ? Array.from({ length: TITLE_WEIGHT }, () => tokenize(item.title)).flat() : []
+    const pathWords = String(item.path || '').replace(/\.md$/, '').replace(/[\/_.-]+/g, ' ')
+    const tokens = tokenize(item.text).concat(titleTokens, tokenize(pathWords))
+    const tf = new Map()
+    for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1)
+    for (const t of tf.keys()) df.set(t, (df.get(t) || 0) + 1)
+    docs.push({ key: item.key, tf, len: tokens.length || 1 })
+    totalLen += tokens.length
+  }
+  const n = docs.length || 1
+  const avg = totalLen / n || 1
+  const scores = new Map()
+  for (const d of docs) {
+    let score = 0
+    for (const term of terms) {
+      const f = d.tf.get(term) || 0
+      if (!f) continue
+      const dfi = df.get(term) || 0
+      const idf = Math.log(1 + (n - dfi + 0.5) / (dfi + 0.5))
+      score += idf * (f * (BM25_K1 + 1)) / (f + BM25_K1 * (1 - BM25_B + BM25_B * (d.len / avg)))
+    }
+    if (score > 0) scores.set(d.key, score)
+  }
+  return scores
+}
+
+/**
+ * Гибридный поиск: косинус + BM25, слияние RRF (k=60), затем дедуп по файлу.
+ * `score` в ответе остаётся косинусной близостью (совместимость с bench/тестами),
+ * рядом лежат `fused` (RRF-оценка) и `bm25`. Дедуп не даёт одному документу
+ * занять весь топ-5: в выдаче — лучший фрагмент каждого файла.
+ */
 async function searchIndex(query, {
   index,
   top = 5,
@@ -500,14 +607,48 @@ async function searchIndex(query, {
 } = {}) {
   if (!index) throw new Error('индекса нет — сначала --build')
   const [vector] = await embed([query])
-  const scored = []
+  const chunks = []
   for (const [path, file] of Object.entries(index.files)) {
+    const titleMatch = String(file.chunks[0]?.text || '').match(/^#\s+(.+)$/m)
+    const title = titleMatch ? titleMatch[1] : ''
     for (const chunk of file.chunks) {
+      const key = path + '\u0000' + chunk.line
       const raw = cosine(vector, decodeVector(chunk.vec))
-      scored.push({ path, line: chunk.line, text: chunk.text, score: raw * pathWeight(path) })
+      chunks.push({ key, path, line: chunk.line, text: chunk.text, title, score: raw * pathWeight(path), raw })
     }
   }
-  return topK(scored, top)
+  const byKey = new Map(chunks.map((c) => [c.key, c]))
+  const vectorRanked = [...chunks].sort((a, b) => b.raw - a.raw)
+  const vectorRank = new Map(vectorRanked.map((c, i) => [c.key, i + 1]))
+  const bm25 = bm25Chunks(query, chunks)
+  const lexicalRanked = [...bm25.entries()].sort((a, b) => b[1] - a[1])
+  const lexicalRank = new Map(lexicalRanked.map(([key], i) => [key, i + 1]))
+  const candidates = new Set([
+    ...vectorRanked.slice(0, CANDIDATE_DEPTH).map((c) => c.key),
+    ...lexicalRanked.slice(0, CANDIDATE_DEPTH).map(([key]) => key),
+  ])
+  const bestByPath = new Map()
+  for (const key of candidates) {
+    const item = byKey.get(key)
+    const rrf = (vectorRank.has(key) ? 1 / (RRF_K + vectorRank.get(key)) : 0)
+      + (lexicalRank.has(key) ? 1 / (RRF_K + lexicalRank.get(key)) : 0)
+    const fused = rrf * sourceWeight(item.path)
+    const hit = {
+      path: item.path,
+      line: item.line,
+      text: item.text,
+      score: item.score,
+      fused,
+      bm25: bm25.get(key) || 0,
+    }
+    const prev = bestByPath.get(item.path)
+    if (!prev || hit.fused > prev.fused || (hit.fused === prev.fused && hit.score > prev.score)) {
+      bestByPath.set(item.path, hit)
+    }
+  }
+  return [...bestByPath.values()]
+    .sort((a, b) => b.fused - a.fused || b.score - a.score)
+    .slice(0, top)
 }
 
 function snippet(text, width = 110) {
@@ -716,6 +857,7 @@ export {
   embedTexts,
   buildIndex,
   searchIndex,
+  bm25Chunks,
   cosine,
   topK,
   encodeVector,

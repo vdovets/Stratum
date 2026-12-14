@@ -25,6 +25,8 @@ import { execFileSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { SMOKE_QUESTIONS, EXPANDED_QUESTIONS } from './memory-questions.mjs'
+
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..')
 /** Индекс жить в главном дереве: рабочее дерево .cache не имеет, а индекс общий. */
@@ -48,20 +50,7 @@ const CHARS_PER_TOKEN = 2.5
  * Вопросы держим стабильными: меняя набор, меняешь шкалу, и прогоны
  * перестают сравниваться между собой.
  */
-export const QUESTIONS = [
-  { q: 'куда уходят бэкапы и как проверить их целостность', expect: 'docs/offsite-backup.md' },
-  { q: 'что писать в карточке сессии', expect: 'docs/spiral/protocol.md' },
-  { q: 'как работает поиск по смыслу по документам', expect: 'docs/memory-search.md' },
-  { q: 'почему ollama ограничена по ядрам и свопу', expect: 'docs/history/2026-12-13-ollama-limits.md' },
-  { q: 'правила веток и версий перед PR', expect: 'docs/branch-guard.md' },
-  { q: 'как синхронизируются параллельные сессии', expect: 'docs/parallel-sessions.md' },
-  { q: 'что такое стражи сессии и что они проверяют', expect: 'docs/spiral/protocol.md' },
-  { q: 'как выдаются и ротируются токены моста', expect: 'docs/stratum-mcp-tokens.md' },
-  { q: 'как восстановить сервис после падения', expect: 'docs/recovery.md' },
-  { q: 'как устроены кросс-тесты контура', expect: 'docs/recon/PLAN.md' },
-  { q: 'какие плагины стоят и почему им доверяем', expect: 'docs/dsh-plugins.md' },
-  { q: 'как деплоить телеграм-бота', expect: 'docs/telegram-bridge.md' },
-]
+export const QUESTIONS = SMOKE_QUESTIONS
 
 /** Позиция ожидаемого документа в выдаче (1-based) или 0, если его нет в топ-5. */
 export function cosRank(results, expect) {
@@ -118,7 +107,7 @@ export function memoryStateFromRuns(runs, { now = new Date().toISOString() } = {
 }
 
 /** Обновить только раздел memory в state.json, сохранив остальные поля. */
-export function updateSpiralState(runs, { stateFile = STATE, now = new Date().toISOString() } = {}) {
+export function updateSpiralState(runs, { stateFile = STATE, now = new Date().toISOString(), stateKey = 'memory' } = {}) {
   const memory = memoryStateFromRuns(runs, { now })
   if (!memory) return false
   let state = {}
@@ -127,7 +116,7 @@ export function updateSpiralState(runs, { stateFile = STATE, now = new Date().to
   } catch {
     state = {}
   }
-  state.memory = memory
+  state[stateKey] = memory
   mkdirSync(dirname(stateFile), { recursive: true })
   writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n')
   return true
@@ -160,17 +149,17 @@ export function runOnce({ questions = QUESTIONS, ask = query } = {}) {
   return { at: new Date().toISOString(), seconds: Math.round((Date.now() - t0) / 100) / 10, ...summarize(rows), rows }
 }
 
-function readRuns() {
+function readRuns(runsFile = RUNS) {
   try {
-    return JSON.parse(readFileSync(RUNS, 'utf8'))
+    return JSON.parse(readFileSync(runsFile, 'utf8'))
   } catch {
     return { runs: [] }
   }
 }
 
-function writeRuns(data) {
-  mkdirSync(dirname(RUNS), { recursive: true })
-  writeFileSync(RUNS, JSON.stringify(data, null, 2) + '\n')
+function writeRuns(data, runsFile = RUNS) {
+  mkdirSync(dirname(runsFile), { recursive: true })
+  writeFileSync(runsFile, JSON.stringify(data, null, 2) + '\n')
 }
 
 /** Таблица последних прогонов в страницу портала: между маркерами. */
@@ -201,8 +190,13 @@ function main(argv) {
   const write = argv.includes('--write')
   const doc = argv.includes('--update-doc')
   const state = argv.includes('--update-state')
-  const run = runOnce()
-  console.log(`вопросов: ${run.questions}`)
+  const setIndex = argv.indexOf('--set')
+  const setName = setIndex >= 0 && argv[setIndex + 1] === 'expanded' ? 'expanded' : 'smoke'
+  const questions = setName === 'expanded' ? EXPANDED_QUESTIONS : QUESTIONS
+  const runsFile = setName === 'expanded' ? join(REPO, 'journal', 'memory-runs-expanded.json') : RUNS
+  const stateKey = setName === 'expanded' ? 'memory_expanded' : 'memory'
+  const run = runOnce({ questions })
+  console.log(`набор: ${setName} (${run.questions} вопросов)`)
   console.log(`Hit@1: ${run.hit1}   Hit@5: ${run.hit5}   MRR: ${run.mrr}   токенов: ~${run.tokens_per_query}`)
   console.log(`время: ${run.seconds} с`)
   const miss = run.rows.filter((r) => r.rank === 0 || r.rank > 3)
@@ -212,15 +206,18 @@ function main(argv) {
   }
   let data = null
   if (write) {
-    data = readRuns()
+    data = readRuns(runsFile)
     data.runs = (data.runs || []).concat(run).slice(-200)
-    writeRuns(data)
-    console.log(`прогон записан: ${RUNS}`)
-    if (doc) console.log(updateDoc(data.runs) ? `таблица обновлена: ${PAGE}` : 'маркеры в странице не найдены')
+    writeRuns(data, runsFile)
+    console.log(`прогон записан: ${runsFile}`)
+    if (doc) {
+      if (setName === 'expanded') console.log('таблица smoke-набора не меняется для expanded')
+      else console.log(updateDoc(data.runs) ? `таблица обновлена: ${PAGE}` : 'маркеры в странице не найдены')
+    }
   }
   if (state) {
-    const runs = (data || readRuns()).runs || []
-    console.log(updateSpiralState(runs) ? `состояние памяти обновлено: ${STATE}` : 'состояние памяти: прогонов нет')
+    const runs = (data || readRuns(runsFile)).runs || []
+    console.log(updateSpiralState(runs, { stateKey }) ? `состояние памяти обновлено: ${STATE} (${stateKey})` : 'состояние памяти: прогонов нет')
   }
   // Порог: Hit@5 не ниже 10 из 12, иначе это деградация памяти, а не «шум».
   if (run.hit5 < Math.ceil(run.questions * 0.8)) {
