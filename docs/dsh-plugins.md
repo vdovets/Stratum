@@ -994,3 +994,5 @@ Discover и 282 официальных пакета. Наше измерение
 | Проверено живьём | `GET /dsh-genui/runtime.js` → **200**; профиль: 238 записей (было 237); `/api/health` отвечает 401 без куки — как и раньше |
 | Где видно | карточки прямо в ответах чата; страница **Plugins → GenUI** (секция `genui:cards`) |
 | Откат | `plugin_manager remove_bundle dsh-genui` + перезагрузка страницы |
+
+| `@stratum/dsh-laptop-mcp` | 0.1.0 | свой (link) | Мост к Perplexity на ноутбуке: `http://172.20.0.1:8410/mcp`, 34 инструмента `pplx_*`; `failOnStartupError: false` — выключенный ноутбук не валит старт |

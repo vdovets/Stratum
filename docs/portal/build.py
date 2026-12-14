@@ -53,6 +53,7 @@ MEMORY_DOC = os.path.join(ROOT, 'memory.md')
 CRYPTO_DOC = os.path.join(ROOT, 'crypto.md')
 MCP_DOC = os.path.join(ROOT, 'mcp.md')
 PERPLEXITY_DOC = os.path.join(ROOT, 'perplexity.md')
+TOOLS_DOC = os.path.join(ROOT, 'tools.md')
 JOURNAL_DOC = os.path.join(ROOT, 'journal.md')
 SECURITY = os.path.join(REPO, 'docs', 'security.md')
 BACKLOG = os.path.join(REPO, 'docs', 'backlog.md')
@@ -69,6 +70,8 @@ KUMA_PUBLIC = os.environ.get('KUMA_PUBLIC', 'https://status.offlinenet.io').rstr
 KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 VERSION = '1.29.2'
+
+VERSION = '1.30.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -174,6 +177,8 @@ PAGES = [
     ('second-opinion.html', 'второе мнение', 'DSH', 'docs/portal/second-opinion.md', '2026-12-07'),
     ('mcp.html', 'мост Stratum', 'DSH', 'docs/portal/mcp.md', '2026-12-08'),
     ('perplexity.html', 'Perplexity', 'DSH', 'docs/portal/perplexity.md', '2026-12-12'),
+    # Меню «Инструменты»: что агент может позвать, зачем, сколько стоит и с какого шага начать.
+    ('tools.html', 'инструменты', 'Инструменты', 'docs/portal/tools.md', '2026-12-14'),
     ('plane.html', 'планер', 'DSH', 'docs/portal/plane.md', '2026-12-11'),
     ('models.html', 'ИИ-модели', 'DSH', 'docs/portal/models.md', '2026-12-04'),
     ('memory.html', 'память', 'DSH', 'docs/portal/memory.md', '2026-12-14'),
@@ -888,6 +893,12 @@ def page_mcp():
     return page_md(MCP_DOC, 'Мост Stratum', 'MCP · данные проекта для Perplexity и агента', 'mcp.html',
                    'Как внешние ИИ-клиенты читают журнал сигналов и снимок рынка: адрес, два инструмента,'
                    ' быстрые коды, границы и проверка.')
+
+
+def page_tools():
+    return page_md(TOOLS_DOC, 'Инструменты', 'что агент может позвать · цена · примеры', 'tools.html',
+                   'Справочник инструментов: Perplexity через ноутбук, наши плагины и мосты —'
+                   ' зачем каждый, сколько стоит и с чего начать.')
 
 
 def page_perplexity():
@@ -1764,6 +1775,7 @@ def main():
     open(os.path.join(OUT, 'crypto.html'), 'w', encoding='utf-8').write(page_crypto())
     open(os.path.join(OUT, 'mcp.html'), 'w', encoding='utf-8').write(page_mcp())
     open(os.path.join(OUT, 'perplexity.html'), 'w', encoding='utf-8').write(page_perplexity())
+    open(os.path.join(OUT, 'tools.html'), 'w', encoding='utf-8').write(page_tools())
     open(os.path.join(OUT, 'journal.html'), 'w', encoding='utf-8').write(page_journal())
     open(os.path.join(OUT, 'manifest.html'), 'w', encoding='utf-8').write(page_manifest())
     open(os.path.join(OUT, 'mail.html'), 'w', encoding='utf-8').write(page_mail())
