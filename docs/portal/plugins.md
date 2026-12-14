@@ -168,3 +168,7 @@ plugin_manager remove_bundle @stratum/approval-telegram
 Пакет пока проверен на fake host и fake ctx; живое подключение к плагину — отдельный шаг.
 
 `@stratum/spiral-adapter` теперь содержит `boundary.js`: WAL-журнал intent → started → outcome, привязка approval и восстановление `unknown`; `runAction` делегирует в него.
+
+WAL пишется до эффекта: `intent → started → outcome`; ошибка журнала блокирует мутацию, сбой после эффекта даёт `unknown`, а не успех.
+Гарантия — at-most-once; exactly-once не обещается, пока у эффекта нет идемпотентного ключа/проверяемого состояния.
+Живой DSH reload/kill и файловая блокировка между процессами пока не проверялись.
