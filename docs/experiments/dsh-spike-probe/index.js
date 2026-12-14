@@ -5,6 +5,7 @@
 export const name = 'stratum-dsh-spike'
 
 export function apply(ctx) {
+  console.error('SPIKE_LOADED')
   ctx.logger?.info?.('stratum-dsh-spike: loaded')
   ctx.effect?.(() => {
     globalThis.__stratumDshSpike = { loaded: true, at: new Date().toISOString() }

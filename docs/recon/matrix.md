@@ -340,7 +340,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-94 `windows-desktop.md` | ➖ | ✅ | 2026-12-14: памятка по Windows; проверка — тест BOM в `scripts/windows-plugins.test.mjs` |
 | DC-95 `dsh-upgrade-0.3.md` | ➖ | ✅ | 2026-12-14: разбор 0.3.0-rc.1; проверка — `npm view` и распакованный пакет |
 | DC-96 `laptop-sensor-lazy.md`, `infra/laptop-proxy` | ➖ | ✅ | 2026-12-14: прокси и тесты; проверка — `node --test infra/laptop-proxy/test/*.test.mjs` (10) |
-| DC-97 `experiments/dsh-spike.md`, `dsh-adapter-contract.md`, `docs/experiments/dsh-spike-probe` | ❓ | 2026-12-14: DSH 0.2.2-rc.5; probe 2/2; lifecycle install → remove; session/event и approvals в изолированном headless; hot reload/headless-модель открыты |
+| DC-97 `experiments/dsh-spike.md`, `dsh-adapter-contract.md`, `docs/experiments/dsh-spike-probe` | ❓ | 2026-12-14: DSH 0.2.2-rc.5; probe 2/2; lifecycle install → remove; session/event, approvals и снимок/rollback в изолированном headless; hot reload/headless-модель открыты |
 
 ## Внешние сервисы
 

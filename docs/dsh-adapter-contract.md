@@ -75,7 +75,7 @@ type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 
   `EACCES` профиля);
 - desktop `0.3.0-rc.1` — `unverified`;
 - события подтверждены в изолированном headless (`session/created`, `session/event`); approvals — `ask` без ответчика → `unavailable`, `never` → `rejected` (см. [спайк](experiments/dsh-spike.md)); hot reload — по документации.
-- снимок/rollback профиля пока не проверен; откат не выдаётся за подтверждённый.
+- снимок/rollback проверен в изолированном профиле: add → загрузка, remove → пакета нет, package/cordis совпали с хешами до пробы (см. спайк).
 
 ## Деградация
 
@@ -93,7 +93,7 @@ type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 
 
 ## Ворота E1
 
-E1 не начинается, пока E0.5 не закрыт целиком (E0.5.2 событие, E0.5.3 отказ, E0.5.4 канарейка). После этого E1 разрешён **server-first**, если:
+E1 не начинается, пока E0.5 не закрыт целиком (официальные источники, событие, отказ в доступе, снимок/rollback, канарейка). После этого E1 разрешён **server-first**, если:
 
 1. адаптер v1 реализован или есть тонкая заглушка, не импортирующая DSH в модуль;
 2. пилот (`dsh-tags`/`dsh-push`) ставится/снимается на сервере, профиль

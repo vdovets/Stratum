@@ -25,6 +25,7 @@
 | Плагины: install | `install_bundle` из локального каталога → `application: applied`, запись `include:stratum-dsh-spike`, `enabled: true`, `fiberPhase: active` | ✅ | `plugin_manager` install + list |
 | Плагины: disable / enable | `set_plugin enabled:false` → `enabled: false`, `fiberPhase: null`; обратно → `active` | ✅ | `plugin_manager` set + list |
 | Плагины: remove / выгрузка | `remove_bundle` → `application: applied`; запись исчезла, `total` 242 → 241 | ✅ | `plugin_manager` remove + list |
+| Плагины: снимок/rollback | в изолированном `DSH_HOME`: `dsh plugin add` → headless печатает `SPIKE_LOADED`; `dsh plugin remove` → пакета нет; `package.json`/`cordis` возвращены к хешам до пробы | ✅ изолированно; живой профиль не трогали | команды ниже |
 | События | Три домена DSH; в изолированном `DSH_HOME` получены `session/created` и `session/event`: `permission/preset`, `sandbox/mode`, `approval/policy`, `agent/inbox/spliced`, `turn/start`, `step/start` | ✅ в изолированном headless; живой `web` не проверяли | `docs/experiments/dsh-spike-probe/event-probe.js` |
 | Approvals | `ask` без ответчика → `unavailable`; `never` → `rejected`; закрытый словарь `allowed-once/rejected/cancelled/unavailable` | ✅ в изолированном headless; живой UI-запрос не проверяли | `approval-probe.js` + DSH `docs/subsystems/approval.md` |
 | Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает | ✅ в части «не течёт»; полный credential-flow — 🟡 | `dsh headless` в temp-home; DSH `docs/subsystems/credentials.md` |
@@ -77,7 +78,18 @@ DSH_HOME=/tmp/dsh-spike-home dsh headless --patch docs/experiments/dsh-spike-pro
 # затем MISSING_CREDENTIAL
 ```
 
-Плагин получил живое событие до попытки модельного вызова; живой профиль `web` не менялся. `session/event` приходит как `(session, event)`, а не одним аргументом. Headless в этом профиле оставил политику `ask`, а не `never`; ответчика не было. В изолированном прогоне подтверждены оба исхода: `ask` без ответчика → `unavailable`, `never` → `rejected` (см. раздел Approvals). Ворота E0.5.2 ещё открыты: снимок/rollback профиля не проверены.
+Плагин получил живое событие до попытки модельного вызова; живой профиль `web` не менялся. `session/event` приходит как `(session, event)`, а не одним аргументом. Headless в этом профиле оставил политику `ask`, а не `never`; ответчика не было. В изолированном прогоне подтверждены оба исхода: `ask` без ответчика → `unavailable`, `never` → `rejected` (см. раздел Approvals). Ворота E0.5.2 закрыты: снимок/rollback проверен изолированно; E1 всё равно не начинаем — открыты официальные источники, канарейка и hot reload.
+
+## Снимок и откат (изолированный headless)
+
+```sh
+sha256sum /tmp/dsh-spike-home/profiles/headless/{package.json,cordis.patch.yml,cordis.yml}
+DSH_HOME=/tmp/dsh-spike-home dsh plugin --profile headless add docs/experiments/dsh-spike-probe
+DSH_HOME=/tmp/dsh-spike-home dsh headless "Reply with exactly: ok"  # SPIKE_LOADED + MISSING_CREDENTIAL
+DSH_HOME=/tmp/dsh-spike-home dsh plugin --profile headless remove @stratum/dsh-spike
+```
+
+После remove пакет в `node_modules` не найден; `cordis.patch.yml` и `cordis.yml` совпали по хешу. `dsh plugin remove` убрал пустую `dependencies` из `package.json`; после ручной нормализации до исходного вида хеш `package.json` тоже совпал. `pnpm-lock.yaml` остаётся пустым (импортёр `{}`), а `.plugin-manager` — журнал, не пакет. Это снимок **изолированного** профиля; живой `web` в этой проверке не менялся.
 
 ## Approvals (изолированный headless)
 
@@ -106,7 +118,7 @@ SPIKE_APPROVAL_POLICY=never DSH_HOME=/tmp/dsh-spike-home dsh headless --patch do
 - профиль `headless` требует отдельного разбора `EACCES`, иначе CI/автозапуск
   останется «по докам».
 
-Ворота E1: адаптер v1, снимок/rollback (E0.5.2) и отказ в доступе (E0.5.3), затем пилот ставится/снимается на сервере; откат должен возвращать профиль в исходное состояние, и это должно быть проверено снимком. Десктоп и headless — отдельные ворота.
+Ворота E1: E0.5 закрыт целиком (официальные источники, снимок/rollback, отказ в доступе, канарейка), затем пилот ставится/снимается на сервере; откат должен возвращать профиль в исходное состояние и быть проверен снимком. Десктоп и headless — отдельные ворота.
 
 ## Откат спайка
 

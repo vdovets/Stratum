@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T10:43:50.434Z",
+  "updated": "2026-12-14T10:46:33.534Z",
   "owner": "владелец",
   "current": "E0.5",
-  "next": "E0.5.2",
+  "next": "E0.5.1",
   "pulse": {
-    "now": "E0.5 в работе: событие и approvals подтверждены; источники, снимок/rollback, hot reload, канарейка открыты",
-    "next": "E0.5.2 · снимок профиля и проверенный откат; затем E0.5.4",
+    "now": "E0.5 в работе: lifecycle, событие, approvals и снимок/rollback подтверждены; источники, hot reload, канарейка открыты",
+    "next": "E0.5.1 · официальные источники DSH; затем E0.5.4 канарейка",
     "last_full_run": "2026-12-14",
-    "note": "DSH 0.2.2-rc.5: session/event и approval ask/never в изолированном headless; desktop/модель не проверены"
+    "note": "DSH 0.2.2-rc.5; изолированный headless: события, approvals, add/remove снимок; живой web не менялся"
   },
   "stages": [
     {
@@ -185,11 +185,13 @@
         {
           "id": "E0.5.2",
           "title": "Минимальный бандл",
-          "status": "doing",
+          "status": "done",
           "gate": "Бандл ставится, получает одно событие, выгружается без остатков.",
           "summary": "Одноразовый прототип, не продукт.",
           "why": "Проверить загрузку и события на практике.",
-          "evidence": [],
+          "evidence": [
+            "docs/experiments/dsh-spike.md"
+          ],
           "check": "логи установки/выгрузки в изолированном DSH_HOME",
           "flow": [
             "бандл",
@@ -198,7 +200,7 @@
             "uninstall"
           ],
           "owner": "agent",
-          "updated": "2026-12-14T10:22:11.474Z"
+          "updated": "2026-12-14T10:46:30.631Z"
         },
         {
           "id": "E0.5.3",
@@ -240,7 +242,7 @@
           "updated": "2026-12-14T10:22:11.652Z"
         }
       ],
-      "updated": "2026-12-14T10:43:47.315Z",
+      "updated": "2026-12-14T10:46:30.716Z",
       "evidence": [
         "docs/experiments/dsh-spike.md",
         "docs/dsh-adapter-contract.md"
@@ -740,7 +742,7 @@
   "next_actions": [
     {
       "who": "agent",
-      "text": "E0.5.2: снимок профиля и проверенный rollback без остатков."
+      "text": "E0.5.1: сверить официальный репозиторий/AGENTS и plugin skill; закрыть источники."
     },
     {
       "who": "agent",
