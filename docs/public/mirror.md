@@ -54,6 +54,17 @@ bash scripts/mirror-public.sh --out /tmp/public \
 Если секрет не задан, workflow не падает: он пишет notice «зеркало не обновлялось»
 и завершается успешно. Так `main` не краснеет из-за отсутствия PAT.
 
+## Настройки репозитория
+
+В Settings публичного репозитория: описание «Публичное зеркало Spiral Stratum:
+витрина, устав, протокол, навыки и история версий», сайт `https://spiral.stratum.is/`,
+темы `spiral`, `stratum`, `ai-agents`, `infrastructure`, `dsh`, обложка —
+`assets/social-preview.png` (1200×630).
+
+Описание, сайт и темы можно поставить скриптом (нужен токен с правом
+«Administration: write»): `node scripts/mirror-settings.mjs --apply`. Обложку
+через API GitHub поставить нельзя — только в Settings.
+
 ## Откат
 
 Зеркало — производное: удалить коммит в публичном репозитории (или вернуть файл
