@@ -68,7 +68,7 @@ type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 
 
 ## Что уже подтверждено (E0.5)
 
-- поддерживаемая версия: `0.2.2-rc.5`; ручная канарейка — `node scripts/dsh-spike-canary.mjs`; ночное расписание ещё не настроено;
+- поддерживаемая версия: `0.2.2-rc.5`; ручная канарейка — `node scripts/dsh-spike-canary.mjs`; ночное расписание `dsh-canary` настроено (pinned и upstream `@latest`);
 
 - сервер `0.2.2-rc.5`, профиль `web`;
 - `install → enable → disable → remove` бандла на сервере: `application: applied`,
