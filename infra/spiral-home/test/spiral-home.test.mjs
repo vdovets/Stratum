@@ -1,0 +1,96 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const read = (name) => readFileSync(join(ROOT, name), 'utf8')
+
+test('manifest: client-only bundle with sidebar and layout injection', () => {
+  const pkg = JSON.parse(read('package.json'))
+  assert.equal(pkg.name, '@stratum/spiral-home')
+  assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
+  assert.equal(pkg.dsh.client.platform, 'web')
+  assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-sidebar'))
+  assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-layout'))
+  assert.match(read('cordis.patch.yml'), /id: stratum-spiral-home/)
+  for (const file of ['index.js', 'client.js', 'icon.svg', 'README.md', 'LICENSE']) {
+    assert.ok(existsSync(join(ROOT, file)), file)
+  }
+})
+
+test('sidebar entry Spiral is above Plugins and Automation tasks', () => {
+  const client = read('client.js')
+  const order = Number(client.match(/const ORDER = (-?\d+)/)?.[1])
+  assert.ok(Number.isInteger(order) && order < 0, 'Spiral must sort before Plugins (0)')
+  assert.match(client, /const PANEL_ID = 'spiral'/)
+  assert.match(client, /ctx\.slots\.inject\('sidebar\.panellist', \(\) => ctx\.slots\.register\(\{[\s\S]*?id: PANEL_ID,[\s\S]*?order: ORDER,[\s\S]*?label: 'Spiral'/)
+})
+
+test('main panel is keyed spiral and has a fullscreen control', () => {
+  const client = read('client.js')
+  assert.match(client, /ctx\.slots\.inject\('main'/)
+  assert.match(client, /key: PANEL_ID/)
+  assert.match(client, /requestFullscreen\(\)/)
+  assert.match(client, /exitFullscreen\(\)/)
+  assert.match(client, /fullscreenchange/)
+})
+
+test('home links to the six portal sections and stays read-only', () => {
+  const client = read('client.js')
+  for (const path of ['/program.html', '/coordination.html', '/spiral.html', '/journal.html', '/tools.html', '/sessions.html']) {
+    assert.ok(client.includes(`'${path}'`), path)
+  }
+  assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
+  for (const banned of ['child_process', 'eval(', 'new Function', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'import(']) {
+    assert.ok(!client.includes(banned), banned)
+  }
+})
+
+test('client module is syntactically valid', () => {
+  const result = spawnSync(process.execPath, ['--check', join(ROOT, 'client.js')], { encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+})
+
+test('client factory registers real sidebar and main slots', async () => {
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (module) => { loaded = module } } }
+  try {
+    const url = new URL('../client.js', import.meta.url).href + '?t=' + Date.now()
+    await import(url)
+    assert.equal(loaded.id, '@stratum/spiral-home')
+    const React = {
+      createElement: () => null,
+      useEffect: () => {},
+      useRef: () => ({ current: null }),
+      useState: (value) => [value, () => {}],
+    }
+    const plugin = loaded.factory((name) => {
+      assert.equal(name, 'react')
+      return React
+    })
+    const calls = []
+    const ctx = {
+      slots: {
+        inject: (_name, callback) => callback(),
+        register: (options, component) => {
+          calls.push({ options, component })
+          return component
+        },
+      },
+    }
+    plugin.apply(ctx)
+    const sidebar = calls.find((call) => call.options.name === 'sidebar.panellist')
+    const main = calls.find((call) => call.options.name === 'main')
+    assert.equal(sidebar.options.id, 'spiral')
+    assert.equal(sidebar.options.order, -10)
+    assert.equal(sidebar.options.label, 'Spiral')
+    assert.equal(main.options.key, 'spiral')
+    assert.equal(typeof main.component, 'function')
+  } finally {
+    globalThis.window = previous
+  }
+})

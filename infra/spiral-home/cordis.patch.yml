@@ -1,0 +1,4 @@
+# Spiral Home: client-only bundle. The sidebar and main panel live in client.js.
+- insert:
+    - id: stratum-spiral-home
+      name: '@stratum/spiral-home'

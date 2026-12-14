@@ -20,6 +20,8 @@ jobs:
           node-version: '22'
       - name: Тесты своих плагинов (слоты и приоритеты)
         run: node --test infra/dsh-control/test/*.test.mjs
+      - name: Тесты Spiral Home (панель, порядок в меню)
+        run: node --test infra/spiral-home/test/*.test.mjs
       - name: Тесты комплекта полигона (проверки, слой, портал)
         run: node --test infra/dsh-laptop/test/*.test.mjs
       - name: Тесты моста к ноутбуку (проба, бандл, честная ошибка без ноутбука)
