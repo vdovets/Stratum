@@ -2,7 +2,7 @@
 topic: Мост «ноутбук → сервер»: Perplexity Pro как сенсор
 branch: feat/laptop-proxy-1
 branches: feat/laptop-bridge-clean (#692, влита)
-prs: #692 влит; текущий — #новый
+prs: #692 влит; #711 сенсор-прокси
 worktree: .worktrees/laptop-bridge-1
 date: 2026-12-14
 guards: логик 12, навигатор 7, методист 9
