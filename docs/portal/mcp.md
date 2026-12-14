@@ -47,6 +47,14 @@ Perplexity Pro живёт на ноутбуке и подключён к аге�
 инструмента — `sensor_usage`, `sensor_ask`, `sensor_tools`, `sensor_call` — и схема
 стоит 345 токенов, а любой инструмент остаётся доступен по имени через `sensor_call`.
 Правила квоты не изменились: сначала `pplx_usage`, Deep Research — только по просьбе.
+## Ноутбук: одна строка запуска
+
+`pwm` и `bridge` — не программы: первый лежит в каталоге инструментов uv, второй — наш
+скрипт. Поэтому запуск на ноутбуке одной строкой с полным путём (Status — что поднято,
+All — сенсор в отдельном окне и туннель в текущем):
+`powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Status`.
+Строки с `sudo` — серверные, в PowerShell они и дают «Sudo is disabled on this machine».
+
 ## Быстрые коды
 
 Короткие коды в вопросе — подсказка модели, какой инструмент звать. Доступ они не
