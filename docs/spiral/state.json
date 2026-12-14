@@ -47,7 +47,7 @@
     "pulse": null
   },
   "memory": {
-    "updatedAt": "2026-12-14T21:25:36.613Z",
+    "updatedAt": "2026-12-14T21:42:26.000Z",
     "questions": 12,
     "baseline": {
       "at": "2026-12-13T01:49:40.710Z",
@@ -58,18 +58,18 @@
       "tokens_per_query": 2329
     },
     "latest": {
-      "at": "2026-12-14T21:25:36.608Z",
+      "at": "2026-12-14T21:42:25.989Z",
       "questions": 12,
-      "hit1": 4,
-      "hit5": 10,
-      "mrr": 0.493,
-      "tokens_per_query": 2317
+      "hit1": 8,
+      "hit5": 12,
+      "mrr": 0.794,
+      "tokens_per_query": 2229
     },
     "delta": {
-      "hit1": 0,
-      "hit5": 0,
-      "mrr": 0.022,
-      "tokens_per_query": -12
+      "hit1": 4,
+      "hit5": 2,
+      "mrr": 0.323,
+      "tokens_per_query": -100
     },
     "runs": [
       {
@@ -87,6 +87,50 @@
         "hit5": 10,
         "mrr": 0.493,
         "tokens_per_query": 2317
+      },
+      {
+        "at": "2026-12-14T21:42:25.989Z",
+        "questions": 12,
+        "hit1": 8,
+        "hit5": 12,
+        "mrr": 0.794,
+        "tokens_per_query": 2229
+      }
+    ]
+  },
+  "memory_expanded": {
+    "updatedAt": "2026-12-14T21:43:23.879Z",
+    "questions": 30,
+    "baseline": {
+      "at": "2026-12-14T21:43:23.874Z",
+      "questions": 30,
+      "hit1": 13,
+      "hit5": 25,
+      "mrr": 0.607,
+      "tokens_per_query": 2413
+    },
+    "latest": {
+      "at": "2026-12-14T21:43:23.874Z",
+      "questions": 30,
+      "hit1": 13,
+      "hit5": 25,
+      "mrr": 0.607,
+      "tokens_per_query": 2413
+    },
+    "delta": {
+      "hit1": 0,
+      "hit5": 0,
+      "mrr": 0,
+      "tokens_per_query": 0
+    },
+    "runs": [
+      {
+        "at": "2026-12-14T21:43:23.874Z",
+        "questions": 30,
+        "hit1": 13,
+        "hit5": 25,
+        "mrr": 0.607,
+        "tokens_per_query": 2413
       }
     ]
   }

@@ -26,6 +26,8 @@ import {
   readIndex,
   scanFreshness,
   pathWeight,
+  tokenize,
+  stemRu,
   parseArgs,
   saveIndex,
   searchIndex,
@@ -478,4 +480,46 @@ test('кэш чанка: правка одного абзаца не перес�
   } finally {
     rmSync(repo, { recursive: true, force: true })
   }
+})
+
+test('стеммер: параллельные/параллельных и сессии/сессий — одна основа', () => {
+  assert.equal(stemRu('параллельные'), stemRu('параллельных'))
+  assert.equal(stemRu('сессии'), stemRu('сессий'))
+  assert.ok(tokenize('как синхронизируются параллельные сессии').includes(stemRu('параллельные')))
+  assert.ok(!tokenize('как синхронизируются').includes('как'), 'стоп-слово выкинуто')
+})
+
+test('гибрид: BM25 поднимает точный термин, когда косинус чуть сильнее у другого', async () => {
+  const index = {
+    version: 3,
+    model: MODEL,
+    chunkChars: CHUNK_CHARS,
+    files: {
+      'docs/lexical.md': { sha: 'a', chunks: [{ line: 1, text: 'alpha уникальный термин параллельные сессии', vec: encodeVector([0.9, 0.43589]) }] },
+      'docs/semantic.md': { sha: 'b', chunks: [{ line: 1, text: 'beta другое', vec: encodeVector([1, 0]) }] },
+    },
+  }
+  const embed = async () => [[1, 0]]
+  const results = await searchIndex('уникальный термин параллельные сессии', { index, top: 2, embed })
+  assert.equal(results[0].path, 'docs/lexical.md')
+  assert.ok(results[0].bm25 > 0)
+})
+
+test('дедуп по файлу: один документ не занимает весь топ', async () => {
+  const index = {
+    version: 3,
+    model: MODEL,
+    chunkChars: CHUNK_CHARS,
+    files: {
+      'docs/one.md': { sha: 'a', chunks: [
+        { line: 1, text: 'alpha одна', vec: encodeVector([1, 0]) },
+        { line: 2, text: 'alpha вторая', vec: encodeVector([0.99, 0.141]) },
+      ] },
+      'docs/two.md': { sha: 'b', chunks: [{ line: 1, text: 'alpha другая', vec: encodeVector([0.9, 0.435]) }] },
+    },
+  }
+  const embed = async () => [[1, 0]]
+  const results = await searchIndex('alpha', { index, top: 5, embed })
+  assert.deepEqual(results.map((r) => r.path).sort(), ['docs/one.md', 'docs/two.md'])
+  assert.equal(results[0].path, 'docs/one.md')
 })

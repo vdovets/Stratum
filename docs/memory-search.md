@@ -138,6 +138,29 @@ URL — `/etc/stratum/kuma-memory-fresh.push` (600), установка —
 - После изменения покрытия нужен обычный `node scripts/memory-search.mjs --build`
   (инкрементально: старые файлы без изменений переиспользуются, новые досчитываются).
 
+## Гибридный поиск и метрики (15.12)
+
+- К косинусу добавлен **BM25** по фрагментам: русский лёгкий стеммер (снимает
+  окончания), заголовок документа с весом ×4, слова пути ×1. Ранги косинуса и
+  BM25 сливаются через **RRF (k=30)**; в выдаче — лучший фрагмент каждого
+  файла (дедуп по пути).
+- В итоговом весе источника: `docs/history/` и `docs/archive/` — базовый
+  `pathWeight` 0.95 и дополнительный ×0.9 в гибриде (дубли истории не
+  вытесняют канонический документ); вторичные подборки
+  `docs/{sessions,prompts,reports,portal}/` и разовые `docs/spiral/checks-*`
+  — ×0.7. Это мягкие веса, а не запрет: при явном совпадении они остаются в топе.
+- Пересборка индекса не нужна: BM25 считается по уже лежащим в индексе текстам
+  фрагментов; добавлены только `tokenize`/`stemRu`/`bm25Chunks` и поля
+  ответа `fused`, `bm25` (старое `score` осталось косинусной близостью).
+- **Результат 15.12 на smoke-наборе 12:** Hit@1 **8/12**, Hit@5 **12/12**,
+  MRR **0.794**, ~**2229** токенов; `parallel-sessions` — в топ-3.
+  Расширенный набор B (30 положительных + 3 отрицательных, файл
+  `scripts/memory-questions.mjs`): **Hit@1 13/30, Hit@5 25/30, MRR 0.607** —
+  отдельная базовая линия на индексе до пересборки покрытия; после `--build`
+  её нужно перемерить.
+- Тесты: `node --test scripts/memory-search.test.mjs scripts/memory-quality.test.mjs`
+  (24 + 6 проверок); ручной прогон: `node scripts/memory-quality.mjs`.
+
 ## Почему серверный Ollama, а не T490
 
 Спека 12.12 рассчитывала на ноутбук T490 через WireGuard. Туннеля нет, а на
@@ -163,6 +186,7 @@ node scripts/memory-search.mjs --stats     # файлы, фрагменты, м�
 node scripts/memory-search.mjs --query "почему не завели базу для памяти"
 node scripts/memory-search.mjs --bench     # попадания и токены
 node --test infra/memory-search/freshness.test.mjs  # свежесть индекса для Kuma
+node scripts/memory-quality.mjs --set expanded        # набор B, отдельная линия
 systemctl list-timers memory-freshness.timer --no-pager  # на хосте
 ```
 
