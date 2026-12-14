@@ -3,7 +3,7 @@
 Содержание проекта: одна строка на документ — о чём он, ключевые слова и разделы.
 Карта производная: истина остаётся в документах, здесь только навигация.
 
-- Строк: **269**. `--write` дописывает только новые документы, правки
+- Строк: **270**. `--write` дописывает только новые документы, правки
   руками он не трогает; `--write --force` пересобирает с нуля (и стирает вычитку).
   Покрытие сверяет `--check`, поиск — `--query "вопрос"`, приёмка — `--accept`.
 - В карту входят правила (`AGENTS.md`, `README.md`), скиллы и документы `docs/`.
@@ -60,6 +60,7 @@
 | `docs/experiments/e2-bundle-semver.md` | переписывать с нуля. Живой профиль web не менялся. | tags, semver, remove, home, существующего, адаптер, dependencies, exit | Что уже есть · Изолированный install/remove 0.1.1 · Semver и границы · Вывод |
 | `docs/experiments/e2-canary.md` | и docs/experiments/dsh-spike-probe/event-probe.js; новый скрипт только проверяет upstream-версию, установленную workflow. | upstream, canary, spike, probe, loaded, event, workflow, created | Что добавлено · Локальный прогон |
 | `docs/experiments/e2-control-disassembly.md` | (ветка infra/dsh-control, версия 0.7.2). Живой профиль не трогаем. | control, оставить, host, диспетчерской, dispatcher, test, audit, irreversible | Что такое «диспетчерская» · Что должно остаться (host-логика, не диспетчерская) · Что снять · Проверка без потерь · Связь с планом |
+| `docs/experiments/e2-guards.md` | Итого находок: 178 (логик 63, навигатор 62, методист 53). Это число заявленных находок, а не проверенная польза: по карточкам нельзя отличить полезную находку от ложной тревоги,… | record, program, change, карточкам, triplex, lifecycle, проекции, находок | Замер 10 последних карточек · Один change record · Вывод |
 | `docs/experiments/e2-slice.md` | живой профиль web не менялся. Probe: docs/experiments/spiral-slice-probe/slice-probe.js, запуск: node scripts/e2-slice-probe.mjs <allow·reject·none>. | effect, probe, ответчик, slice, headless, ответчика, разрешены, tags | Что реально прошло · Чего ещё нет · Вывод |
 | `docs/github-rules.md` | у владельца. Аварийный доступ — только осознанным выключением ruleset'а. | ruleset, мерж, branches, main, require, rebase, авто, squash | Коротко · Настройки репозитория · Ruleset main · Как включить (UI, один раз) · Как проверить |
 | `docs/groups.md` | Одна группа Telegram — один проект, а в списке чатов один пункт (Community / папка чатов). Тема в боте по-прежнему равна сессии DSH, но новые темы попадают в группу своей рабочей… | crypto, groups, community, группы, основной, чатов, workdir, основная | Что это даёт · Что настроить владельцу (ручная работа) · 1. Группа · 2. Community (Telegram, 2026) · 3. Папки чатов (вместо Community) |

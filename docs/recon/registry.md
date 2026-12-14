@@ -391,3 +391,4 @@
 | DC-103 | `experiments/e2-slice.md` | E2.4.1: реальный vertical slice @stratum/tags в изолированном DSH; approval allow/reject/none, journal, нет side effect при отказе | 📝 2026-12-14: allow/reject/none; timeout/reload ещё нет |
 | DC-104 | `experiments/e2-control-disassembly.md` | Диспетчерская @stratum/control — только UI; host-контроль (audit/guards/budgets/secret) сохранить; снять панель | 📝 2026-12-14: инвентарь до удаления |
 | DC-105 | `experiments/e2-boundary.md` | E2.4.2: WAL intent/started/outcome, binding approval, single-use, unknown, recovery; 28 тестов | 📝 2026-12-14: PR #804; живой профиль не тронут |
+| DC-106 | `experiments/e2-guards.md` | E2.4.3: второй модуль control на том же lifecycle; 10 карточек — счёт находок; польза/ложные тревоги и канон-record открыты | 📝 2026-12-14: не закрыто |
