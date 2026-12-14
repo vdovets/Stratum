@@ -387,6 +387,23 @@ def main(out=None):
             elif html.escape(title) not in open(os.path.join(out, 'sessions.html'), encoding='utf-8').read():
                 errors.append(f'{sname}: тема «{title}» не попала в sessions.html')
 
+    # Реестр: ветка с данными — на фикстуре (в CI снимка нет, но функция обязана уметь).
+    try:
+        import registry_page
+        fixture = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testdata', 'registry.json')
+        previous = os.environ.get('PORTAL_REGISTRY')
+        os.environ['PORTAL_REGISTRY'] = fixture
+        html_reg = registry_page.page(lambda title, subtitle, body, active: body)
+        if previous is None:
+            os.environ.pop('PORTAL_REGISTRY', None)
+        else:
+            os.environ['PORTAL_REGISTRY'] = previous
+        if 'https://t.me/c/3959616343/3' not in html_reg:
+            errors.append('registry: нет ссылки t.me/c при chatId')
+        if 'Требуют действия: <b>0' not in html_reg:
+            errors.append('registry: счётчик действий не прочитан с фикстуры')
+    except Exception as exc:
+        errors.append(f'registry: фикстура не прошла — {exc}')
     docs_page = os.path.join(out, 'documents.html')
     if os.path.exists(docs_page):
         if 'topic:' in open(docs_page, encoding='utf-8').read():

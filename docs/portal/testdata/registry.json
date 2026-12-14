@@ -1,0 +1,12 @@
+{
+  "day": "2026-12-14",
+  "areas": { "workspace": "Stratum chat ai" },
+  "rows": [
+    {
+      "area": "workspace", "theme": "Крипта", "topic": "workspace · Крипта",
+      "thread": 3, "chatId": -1003959616343, "id": "SES-28",
+      "session": "session-abc12345", "title": "Крипта", "status": "живая",
+      "task": "SES-28 · В работе", "labels": [], "flags": []
+    }
+  ]
+}
