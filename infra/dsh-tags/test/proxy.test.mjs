@@ -102,7 +102,7 @@ test('чтение: Bearer добавляет сервер, токен не ух
   const body = JSON.parse(text)
   assert.equal(body.ok, true)
   assert.equal(body.tags[0].tag, 'проект')
-  assert.deepEqual(body.proxy, { version: '0.1.0', readOnly: false })
+  assert.deepEqual(body.proxy, { version: '0.1.1', readOnly: false })
   assert.equal(calls.length, 1)
   assert.equal(calls[0].url, 'http://bridge:8098/tags/export')
   assert.match(String(calls[0].headers.Authorization), new RegExp('^Bearer ' + TOKEN + '$'))

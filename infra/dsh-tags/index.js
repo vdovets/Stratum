@@ -17,7 +17,7 @@ export const name = 'stratum-tags'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-tags'
-const VERSION = '0.1.0'
+const VERSION = '0.1.1'
 
 /** Прочитать токен: env (для тестов) или файл секрета. Значение не логируется. */
 function readToken(config) {

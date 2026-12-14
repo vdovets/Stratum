@@ -27,3 +27,5 @@
 {"ts":"2026-12-14T11:18:44.090Z","session":"session-a4cc7fa6-a945-47b5-a369-00aceebcada3","item":"E1","from":"todo","to":"doing","note":"E1.1 готов; E1.2 — цикл на изолированном профиле","evidence":[]}
 {"ts":"2026-12-14T11:26:22.536Z","session":"session-a4cc7fa6-a945-47b5-a369-00aceebcada3","item":"E1.2","from":"todo","to":"done","note":"изолированный web: install → active, disable → disabled, rollback → active, reset → S0 по хешам; живой профиль не тронут","evidence":["docs/experiments/e1-tags-lifecycle.md"]}
 {"ts":"2026-12-14T11:26:22.620Z","session":"session-a4cc7fa6-a945-47b5-a369-00aceebcada3","item":"E1","from":"doing","to":"doing","note":"E1.1 и E1.2 готовы; E1.3 — права A–D и журнал","evidence":[]}
+{"ts":"2026-12-14T11:47:50.041Z","session":"session-a4cc7fa6-a945-47b5-a369-00aceebcada3","item":"E1.3","from":"todo","to":"doing","note":"manifest/classifier A–D готовы; реальный журнал и runtime-approval — E2.2, не выдаём за закрытые","evidence":[]}
+{"ts":"2026-12-14T11:47:50.113Z","session":"session-a4cc7fa6-a945-47b5-a369-00aceebcada3","item":"E1","from":"doing","to":"doing","note":"E1.3 в работе: контракт A–D; журнал/runtime — E2.2","evidence":[]}

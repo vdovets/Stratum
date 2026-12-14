@@ -40,3 +40,19 @@ node --test infra/dsh-tags/test/*.test.mjs
 - Спецификация тегов: `docs/tags.md`.
 - Аудит плагина: `docs/dsh-plugins.md`.
 - Подробности и ограничения: `docs/DETAIL.md`.
+
+## Классы действий
+
+`actions.json` объявляет A–D для действий модуля; `actions.js` — чистая
+классификация и решение (`decideAction`). A/B разрешены без «да» и помечены
+журналом, C/D требуют `ownerApproved: true`. Это контракт; runtime-approval
+живых действий подключает E2, здесь он не подменяется.
+
+| Действие | Класс |
+|---|---|
+| `tags.state` (чтение) | A |
+| `module.docs` (документация) | B |
+| `module.install` / `disable` / `rollback` / `reset` | C |
+| `tags.tag` (запись в мост) | D |
+
+Тест: `test/actions.test.mjs`.

@@ -1,0 +1,41 @@
+{
+  "module": "@stratum/tags",
+  "manifestVersion": 1,
+  "actions": [
+    {
+      "id": "tags.state",
+      "title": "Чтение тегов",
+      "class": "A"
+    },
+    {
+      "id": "tags.tag",
+      "title": "Запись тега в мост",
+      "class": "D"
+    },
+    {
+      "id": "module.install",
+      "title": "Установка модуля",
+      "class": "C"
+    },
+    {
+      "id": "module.disable",
+      "title": "Отключение модуля",
+      "class": "C"
+    },
+    {
+      "id": "module.rollback",
+      "title": "Откат модуля",
+      "class": "C"
+    },
+    {
+      "id": "module.reset",
+      "title": "Снятие модуля",
+      "class": "C"
+    },
+    {
+      "id": "module.docs",
+      "title": "Документация модуля",
+      "class": "B"
+    }
+  ]
+}
