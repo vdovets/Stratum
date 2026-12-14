@@ -22,12 +22,16 @@
 |---|---|
 | `memory-search.service` | one-shot: `refresh.sh`, `Nice=10`, таймаут 6 ч |
 | `memory-search.timer` | ежедневно 04:20 + разброс до 15 мин, `Persistent=true` |
-| `refresh.sh` | lock от двойного прогона, `docker exec dsh node scripts/memory-search.mjs --build`, сверка `--check`, push в Kuma, лог в `/var/log/memory-search-refresh.log` |
+| `refresh.sh` | lock от двойного прогона, `docker exec memory-index node scripts/memory-search.mjs --build`, сверка `--check`, push в Kuma, лог в `/var/log/memory-search-refresh.log` |
 | `scripts/install-memory-search-timer.sh` | установка: проверка → `--apply` |
 
 Почему `docker exec`, а не запуск на хосте: node, скрипт и `/workspace` живут
-в контейнере `dsh`; на хосте нет ни того же node, ни того же пути. Ollama при этом
+в контейнере; на хосте нет ни того же node, ни того же пути. Ollama при этом
 на хосте — из контейнера она видна по адресу моста `172.20.0.1:11434`.
+
+С 14.12 работа идёт в отдельном сервисе `memory-index` стека `dsh` (тот же образ,
+`entrypoint: sleep infinity`): рестарт агентского контейнера сборку больше не рвёт.
+`CONTAINER=dsh` — аварийный путь, если сервиса нет.
 
 ## Тревога: монитор «Индекс памяти»
 

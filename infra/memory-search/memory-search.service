@@ -8,6 +8,7 @@ Wants=network-online.target
 Type=oneshot
 ExecStart=/srv/stratum/volume/infra/memory-search/refresh.sh
 Nice=10
-# Сборка идёт в контейнере dsh и обращается к Ollama на 172.20.0.1:11434.
+# Сборка идёт в контейнере memory-index (сервис стека dsh, 14.12) и обращается
+# к Ollama на 172.20.0.1:11434.
 # Таймаут щедрый: первый прогон на 6 ядрах — около 2,3 ч, дальше секунды.
 TimeoutStartSec=6h
