@@ -239,7 +239,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-15 `@stratum/tags` | 0.1.0 | ✅ | окно тегов: слот `conversation.session.header.actions`, id `stratum-tags`, прокси без токена в браузере; установка ждёт деплоя |
 | PL-17 `@stratum/registry` | 0.1.0 | ✅ | окно «Реестр тем»: слот `conversation.session.header.actions`, id `stratum-registry`, `order: 50`, прокси `/api/stratum-registry` без токена в браузере; 7 тестов; установлен 14.12, мост 1.32.0 выложен |
 | PL-16 `@stratum/reconnect` | 0.1.1 | ✅ | сторож связи: сон вкладки/bfcache/залипший повтор, чип в шапке, починка мёртвого журнала; 19 тестов; в графе `rev def2d3761392` с `healJournals`; PWA-прогон 10.12 шёл на 0.1.0 (связь, не журнал) |
-| PL-18 `@stratum/spiral-home` | 0.1.0 | ✅ | дом проекта: `sidebar.panellist` id `spiral` order `-10`, `main` key `spiral`, Fullscreen, шесть ссылок; 6 тестов; PR #743 влит 580d293; установлен из main; проверено владельцем |
+| PL-18 `@stratum/spiral-home` | 0.2.0 | 🟡 | дом проекта: `sidebar.panellist` id `spiral` order `-10`, `main` key `spiral`, Fullscreen, шесть ссылок; 10 тестов; 0.2.0 готов, живые данные; в профиле 0.1.0; установка после мержа |
 
 ## Документы
 

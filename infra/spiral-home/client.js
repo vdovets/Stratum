@@ -1,7 +1,7 @@
 /**
- * Client half of Spiral Home: the top sidebar entry and the full-page home panel.
- * v0 is a read-only hub: six portal sections and a fullscreen toggle. It declares
- * no network, no profile access and no session or plugin mutations.
+ * Client half of Spiral Home: the sidebar entry and the live project panel.
+ * It reads one same-origin, read-only snapshot; it never writes and never calls
+ * an external API. Refresh is a timer or the explicit button.
  */
 window.__ModuleLoader__.load({
   id: '@stratum/spiral-home',
@@ -13,6 +13,8 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'spiral'
     const ORDER = -10
     const PORTAL = 'https://core.offlinenet.io'
+    const API = '/api/stratum-spiral-home/state'
+    const REFRESH_MS = 60_000
 
     const SECTIONS = [
       {
@@ -97,22 +99,62 @@ window.__ModuleLoader__.load({
         textDecoration: 'none',
       },
       lead: {
-        maxWidth: '820px',
+        maxWidth: '860px',
         margin: '14px 0 0',
         color: 'var(--dsw-alias-label-secondary, #444)',
         fontSize: '13.5px',
       },
+      status: {
+        margin: '8px 0 0',
+        color: 'var(--dsw-alias-label-tertiary, #666)',
+        fontSize: '12px',
+      },
+      error: { color: 'var(--dsw-alias-label-danger, #b00020)', fontSize: '12.5px', marginTop: '8px' },
+      section: { marginTop: '22px' },
+      sectionHead: { display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' },
+      h2: { margin: '0 0 8px', fontSize: '17px', fontWeight: 600 },
+      h3: { margin: '0 0 6px', fontSize: '13px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary, #444)' },
+      meta: { color: 'var(--dsw-alias-label-tertiary, #666)', fontSize: '12px' },
+      list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '6px' },
+      row: {
+        display: 'grid',
+        gap: '4px',
+        padding: '8px 10px',
+        borderRadius: 'var(--dsw-radius-md, 8px)',
+        border: '1px solid var(--dsw-alias-border-l1, #dcdcdc)',
+        background: 'var(--dsw-alias-bg-secondary, transparent)',
+      },
+      rowTop: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px' },
+      itemTitle: { fontSize: '13px' },
+      code: {
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        fontSize: '11.5px',
+        color: 'var(--dsw-alias-label-secondary, #444)',
+      },
+      badge: {
+        display: 'inline-block',
+        padding: '1px 6px',
+        borderRadius: '999px',
+        border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)',
+        color: 'var(--dsw-alias-label-tertiary, #666)',
+        fontSize: '11px',
+        whiteSpace: 'nowrap',
+      },
+      paths: { wordBreak: 'break-word', color: 'var(--dsw-alias-label-tertiary, #666)', fontSize: '12px' },
+      noteText: { whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '13px' },
+      cols: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' },
+      empty: { color: 'var(--dsw-alias-label-tertiary, #666)', fontSize: '12.5px', margin: '2px 0' },
       grid: {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
         gap: '12px',
-        marginTop: '20px',
+        marginTop: '10px',
       },
       card: {
         display: 'flex',
         flexDirection: 'column',
         gap: '6px',
-        minHeight: '118px',
+        minHeight: '110px',
         padding: '16px',
         borderRadius: 'var(--dsw-radius-md, 10px)',
         border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)',
@@ -147,11 +189,73 @@ window.__ModuleLoader__.load({
       }))
     }
 
+    function formatTime(iso) {
+      if (!iso) return '—'
+      try {
+        return new Intl.DateTimeFormat('ru-RU', {
+          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+        }).format(new Date(iso))
+      } catch {
+        return String(iso)
+      }
+    }
+
+    function statusText(status) {
+      return {
+        done: 'готово', doing: 'в работе', todo: 'в плане', blocked: 'блок', waived: 'снято',
+      }[status] || status || '—'
+    }
+
+    function planRow(row) {
+      return h('li', { key: row.id, style: S.row },
+        h('div', { style: S.rowTop },
+          h('span', { style: S.itemTitle }, h('code', { style: S.code }, row.id), ' ', row.title || ''),
+          h('span', { style: S.badge }, statusText(row.status)),
+        ),
+      )
+    }
+
+    function Section({ title, meta, children }) {
+      return h('section', { style: S.section },
+        h('div', { style: S.sectionHead },
+          h('h2', { style: S.h2 }, title),
+          meta ? h('span', { style: S.meta }, meta) : null,
+        ),
+        children,
+      )
+    }
+
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
+      const [snapshot, setSnapshot] = useState(null)
+      const [loading, setLoading] = useState(false)
+      const [error, setError] = useState('')
       const rootRef = useRef(null)
       const canFullscreen = typeof document !== 'undefined' &&
         Boolean(document.documentElement && document.documentElement.requestFullscreen)
+
+      const load = async () => {
+        setLoading(true)
+        try {
+          const res = await fetch(API, { headers: { accept: 'application/json' } })
+          const payload = await res.json()
+          if (!res.ok || payload.ok !== true) {
+            throw new Error(payload && payload.message ? String(payload.message) : `хост ответил ${res.status}`)
+          }
+          setSnapshot(payload)
+          setError('')
+        } catch (err) {
+          setError(err instanceof Error ? err.message : String(err))
+        } finally {
+          setLoading(false)
+        }
+      }
+
+      useEffect(() => {
+        load()
+        const timer = setInterval(load, REFRESH_MS)
+        return () => clearInterval(timer)
+      }, [])
 
       useEffect(() => {
         const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current)
@@ -171,6 +275,11 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const plan = snapshot && snapshot.plan
+      const claims = (snapshot && snapshot.claims) || []
+      const notes = (snapshot && snapshot.notes) || []
+      const events = (snapshot && snapshot.events) || []
+
       return h('div', { ref: rootRef, style: S.page, 'data-spiral-home': true },
         h('header', { style: S.head },
           h('div', {},
@@ -179,39 +288,107 @@ window.__ModuleLoader__.load({
           ),
           h('div', { style: S.actions },
             h('button', {
-              type: 'button',
-              style: S.button,
-              onClick: toggleFullscreen,
-              disabled: !canFullscreen,
+              type: 'button', style: S.button, onClick: load, disabled: loading,
+              'aria-busy': loading, title: 'Перечитать снимок',
+            }, loading ? 'Читаю…' : 'Обновить'),
+            h('button', {
+              type: 'button', style: S.button, onClick: toggleFullscreen, disabled: !canFullscreen,
               'aria-pressed': fullscreen,
               title: fullscreen ? 'Выйти из полного экрана' : 'Полный экран',
             }, fullscreen ? 'Свернуть' : 'Полный экран'),
-            h('a', {
-              href: PORTAL + '/',
-              target: '_blank',
-              rel: 'noreferrer',
-              style: S.linkButton,
-            }, 'Открыть портал'),
+            h('a', { href: PORTAL + '/', target: '_blank', rel: 'noreferrer', style: S.linkButton }, 'Открыть портал'),
           ),
         ),
         h('p', { style: S.lead },
-          'Комбайн проекта: пока — быстрые входы в шесть разделов портала. ' +
-          'Встроенные панели, заявки и заметки добавим следующим слоем, после проверки DSH-слотов.'),
-        h('div', { style: S.grid },
-          SECTIONS.map((section) => h('a', {
-            key: section.id,
-            href: PORTAL + section.path,
-            target: '_blank',
-            rel: 'noreferrer',
-            style: S.card,
-          },
-            h('span', { style: S.cardTitle }, section.title),
-            h('span', { style: S.cardText }, section.text),
-            h('span', { style: S.cardLink }, 'Открыть →'),
-          )),
+          'Живой снимок проекта: план, заявки, заметки и события. Обновляется раз в минуту или кнопкой; только чтение.'),
+        error ? h('p', { style: S.error, role: 'alert' }, 'Хост не ответил: ' + error) : null,
+        snapshot
+          ? h('p', { style: S.status },
+            `Снимок ${formatTime(snapshot.generatedAt)} · версия ${snapshot.version || '—'} · заявок ${claims.length}, заметок ${notes.length}, событий ${events.length}`)
+          : h('p', { style: S.status }, loading ? 'Читаю живой снимок…' : 'Снимок ещё не загружен.'),
+
+        h(Section, { title: 'План', meta: plan ? `сейчас ${plan.current || '—'} · далее ${plan.next || '—'}` : '' },
+          plan
+            ? h('div', { style: S.cols },
+              h('div', {},
+                h('h3', { style: S.h3 }, 'Этапы'),
+                plan.stages.length
+                  ? h('ul', { style: S.list }, plan.stages.map(planRow))
+                  : h('p', { style: S.empty }, 'Этапов нет.'),
+              ),
+              h('div', {},
+                h('h3', { style: S.h3 }, 'Контуры'),
+                plan.contours.length
+                  ? h('ul', { style: S.list }, plan.contours.map(planRow))
+                  : h('p', { style: S.empty }, 'Контуров нет.'),
+                plan.pulse && plan.pulse.now
+                  ? h('p', { style: S.meta }, plan.pulse.now)
+                  : null,
+              ),
+            )
+            : h('p', { style: S.empty }, 'План не найден на хосте.'),
+        ),
+
+        h(Section, { title: 'Заявки', meta: claims.length ? `${claims.length} живых` : '' },
+          claims.length
+            ? h('ul', { style: S.list }, claims.map((claim) => h('li', { key: claim.id, style: S.row },
+              h('div', { style: S.rowTop },
+                h('b', {}, claim.topic || 'без темы'),
+                h('span', { style: S.meta }, `${claim.age_min} мин · TTL ${claim.ttl} мин`),
+              ),
+              h('div', { style: S.meta }, claim.session || claim.id),
+              h('div', { style: S.paths },
+                claim.paths.slice(0, 3).join(', ') + (claim.paths.length > 3 ? ` … ещё ${claim.paths.length - 3}` : '')),
+            )))
+            : h('p', { style: S.empty }, 'Живых заявок нет.'),
+        ),
+
+        h(Section, { title: 'Заметки', meta: notes.length ? `${notes.length} живых` : '' },
+          notes.length
+            ? h('ul', { style: S.list }, notes.map((note) => h('li', { key: note.id, style: S.row },
+              h('div', { style: S.rowTop },
+                h('b', {}, note.topic || 'без темы'),
+                h('span', { style: S.meta }, `${note.read ? '✓' : '•'} ${formatTime(note.ts)}`),
+              ),
+              h('div', { style: S.meta },
+                `${note.from || '—'} → ${note.to === 'all' ? 'всем' : (note.to || '—')}`),
+              h('div', { style: S.noteText }, note.text),
+            )))
+            : h('p', { style: S.empty }, 'Живых заметок нет.'),
+        ),
+
+        h(Section, { title: 'События', meta: events.length ? `${events.length} последних` : '' },
+          events.length
+            ? h('ul', { style: S.list }, events.slice(0, 8).map((event, index) => h('li', {
+              key: `${event.ts}-${event.type}-${index}`, style: S.row,
+            },
+              h('div', { style: S.rowTop },
+                h('code', { style: S.code }, event.type),
+                h('span', { style: S.meta }, formatTime(event.ts)),
+              ),
+              h('div', { style: S.meta }, event.module || '—'),
+            )))
+            : h('p', { style: S.empty }, 'Событий нет.'),
+        ),
+
+        h('section', { style: S.section },
+          h('h2', { style: S.h2 }, 'Разделы портала'),
+          h('div', { style: S.grid },
+            SECTIONS.map((section) => h('a', {
+              key: section.id,
+              href: PORTAL + section.path,
+              target: '_blank',
+              rel: 'noreferrer',
+              style: S.card,
+            },
+              h('span', { style: S.cardTitle }, section.title),
+              h('span', { style: S.cardText }, section.text),
+              h('span', { style: S.cardLink }, 'Открыть →'),
+            )),
+          ),
         ),
         h('footer', { style: S.foot },
-          'Spiral Home v0 · только чтение и переходы. Установлен как DSH-плагин; снимается через «Плагины».'),
+          'Spiral Home v0.2 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
       )
     }
 

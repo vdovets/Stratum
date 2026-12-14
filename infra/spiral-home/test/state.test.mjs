@@ -1,0 +1,96 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+
+const { apply, snapshot, inject } = await import('../index.js')
+
+const NOW = Date.parse('2026-12-14T12:00:00.000Z')
+
+function fixture() {
+  const root = mkdtempSync(join(tmpdir(), 'spiral-home-'))
+  mkdirSync(join(root, 'docs', 'program'), { recursive: true })
+  mkdirSync(join(root, '.cache', 'session-claims'), { recursive: true })
+  mkdirSync(join(root, '.cache', 'session-notes'), { recursive: true })
+  mkdirSync(join(root, 'var', 'spiral'), { recursive: true })
+  writeFileSync(join(root, 'docs', 'program', 'plan.json'), JSON.stringify({
+    current: 'E0.5',
+    next: 'E1',
+    pulse: { now: 'K7 выложен' },
+    stages: [{ id: 'E0', title: 'Шина', status: 'done' }],
+    contours: [{ id: 'K7', title: 'Диалог', status: 'doing' }],
+    principles: [{ id: 'G1', title: 'Один хозяин' }],
+  }))
+  writeFileSync(join(root, '.cache', 'session-claims', 'live.json'), JSON.stringify({
+    session: 's1', topic: 'K7', paths: ['docs/'], ts: NOW - 60_000, ttl: 90,
+  }))
+  writeFileSync(join(root, '.cache', 'session-claims', 'old.json'), JSON.stringify({
+    session: 's2', topic: 'старая', paths: ['docs/'], ts: NOW - 100 * 60_000, ttl: 90,
+  }))
+  writeFileSync(join(root, '.cache', 'session-notes', 'live.json'), JSON.stringify({
+    id: 'live', from: 's1', to: 'all', topic: 'K7', text: 'живая заметка',
+    ts: new Date(NOW - 60_000).toISOString(), expires: '2099-01-01T00:00:00Z', read: true,
+  }))
+  writeFileSync(join(root, '.cache', 'session-notes', 'old.json'), JSON.stringify({
+    id: 'old', from: 's2', to: 'all', topic: 'old', text: 'старая',
+    ts: new Date(NOW - 10 * 60_000).toISOString(), expires: '2000-01-01T00:00:00Z', read: false,
+  }))
+  writeFileSync(join(root, 'var', 'spiral', 'events.jsonl'), [
+    JSON.stringify({ ts: '2026-12-14T11:00:00Z', type: 'session.start', module: 'session', data: {} }),
+    'not json',
+    JSON.stringify({ ts: '2026-12-14T11:55:00Z', type: 'deploy.ok', module: 'deploy', data: { target: 'portal' } }),
+  ].join('\n'))
+  return root
+}
+
+test('snapshot contains plan, live claims, notes and recent events', () => {
+  const snapshotData = snapshot(fixture(), NOW)
+  assert.equal(snapshotData.ok, true)
+  assert.equal(snapshotData.version, '0.2.0')
+  assert.equal(snapshotData.plan.current, 'E0.5')
+  assert.deepEqual(snapshotData.plan.stages, [{ id: 'E0', title: 'Шина', status: 'done' }])
+  assert.equal(snapshotData.claims.length, 1)
+  assert.equal(snapshotData.claims[0].topic, 'K7')
+  assert.equal(snapshotData.notes.length, 1)
+  assert.equal(snapshotData.notes[0].text, 'живая заметка')
+  assert.equal(snapshotData.notes[0].read, true)
+  assert.equal(snapshotData.events[0].type, 'deploy.ok')
+  assert.equal(snapshotData.events.length, 2)
+})
+
+test('missing files produce an empty snapshot, not a crash', () => {
+  const root = mkdtempSync(join(tmpdir(), 'spiral-home-empty-'))
+  const snapshotData = snapshot(root, NOW)
+  assert.equal(snapshotData.ok, true)
+  assert.equal(snapshotData.plan, null)
+  assert.deepEqual(snapshotData.claims, [])
+  assert.deepEqual(snapshotData.notes, [])
+  assert.deepEqual(snapshotData.events, [])
+})
+
+test('host route is one read-only GET', async () => {
+  const routes = []
+  const ctx = {
+    connection: { fetch: { register: (route) => routes.push(route) } },
+    effect: (cb) => cb(),
+    logger: { info() {}, warn() {} },
+  }
+  apply(ctx, { root: fixture() })
+  assert.equal(routes.length, 1)
+  assert.equal(routes[0].path, '/api/stratum-spiral-home/state')
+  assert.deepEqual(routes[0].methods, ['GET'])
+  const res = await routes[0].fetch()
+  const body = await res.json()
+  assert.equal(res.status, 200)
+  assert.equal(body.ok, true)
+  assert.equal(body.plan.current, 'E0.5')
+  assert.deepEqual(inject, ['connection'])
+})
+
+test('missing fetch service is a warning, not a crash', () => {
+  const warnings = []
+  const ctx = { connection: {}, effect: (cb) => cb(), logger: { info() {}, warn: (m) => warnings.push(m) } }
+  apply(ctx, {})
+  assert.equal(warnings.length, 1)
+})
