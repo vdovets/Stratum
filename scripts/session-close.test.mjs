@@ -76,3 +76,22 @@ test('session-close: гейт «Простыми словами» — отказ
   assert.equal(many.ok, true, 'шесть строк при 272 шагах — норма одна на 40 шагов')
   assert.deepEqual(many.warnings, [], 'предупреждения нет, если норма выполнена')
 })
+
+test('pickCard: сессия находится и по session:, и по истории branches:', async () => {
+  const { pickCard } = await import('./session-close.mjs')
+  const text = `---
+topic: Тема
+session: session-abc
+branch: fix/last-1
+branches: [feat/first-1, docs/second-2]
+status: влито
+date: 2026-01-01
+guards: логик 1, навигатор 1, методист 1
+---
+`
+  const files = [{ path: 'docs/sessions/a.md', text }]
+  assert.equal(pickCard(files, { branch: 'fix/last-1' }).path, 'docs/sessions/a.md', 'активная ветка')
+  assert.equal(pickCard(files, { branch: 'feat/first-1' }).path, 'docs/sessions/a.md', 'влитая из истории')
+  assert.equal(pickCard(files, { session: 'session-abc' }).path, 'docs/sessions/a.md', 'по id сессии')
+  assert.equal(pickCard(files, { branch: 'feat/other-9' }), null, 'чужая ветка не находится')
+})

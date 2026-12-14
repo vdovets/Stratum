@@ -98,14 +98,22 @@ test('branchTokens: «+», «,» и «→» дают отдельные ветк
   assert.deepEqual(branchTokens(card('feat/a-1')), ['feat/a-1'])
 })
 
+test('checkGuards: история веток в branches: активной ветке не мешает', () => {
+  const text = card('feat/b-2', 'guards: логик 1, навигатор 1, методист 1').replace('branch: feat/b-2', 'branch: feat/b-2\nbranches: [feat/a-1, docs/c-3]')
+  const active = checkGuards({ branch: 'feat/b-2', files: [{ path: 'docs/sessions/a.md', text }] })
+  assert.equal(active.ok, true, 'одна активная ветка при истории — это норма')
+  const past = checkGuards({ branch: 'feat/a-1', files: [{ path: 'docs/sessions/a.md', text }] })
+  assert.equal(past.ok, true, 'влитая ветка из истории тоже находит карточку')
+})
+
 test('checkGuards: карточка на несколько веток — отказ с числом и оговоркой', () => {
   const multi = checkGuards({
     branch: 'feat/a-1',
     files: [{ path: 'docs/sessions/a.md', text: card('feat/a-1 + feat/b-2', 'guards: логик 1, навигатор 1, методист 1') }],
   })
   assert.equal(multi.ok, false)
-  assert.match(multi.reason, /называет 2 ветки/)
-  assert.match(multi.reason, /одна на сессию/)
+  assert.match(multi.reason, /в поле branch: 2 ветки/)
+  assert.match(multi.reason, /перенесите в branches:/)
   const closed = checkGuards({
     branch: 'feat/a-1',
     files: [{ path: 'docs/sessions/a.md', text: card('feat/a-1 + feat/b-2', 'guards: логик 1, навигатор 1, методист 1').replace('status: в работе', 'status: влито') }],

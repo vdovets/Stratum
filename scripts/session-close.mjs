@@ -2,7 +2,7 @@
 /**
  * @file scripts/session-close.mjs
  * @role Закрытие сессии после мержа: карточка получает PR и статус «влито», индекс пересобирается.
- * @usage node scripts/session-close.mjs <номер PR | ветка> [--dry-run]
+ * @usage node scripts/session-close.mjs <номер PR | ветка> [--dry-run] [--card=docs/sessions/<файл>]
  * @invariants Только правит шапку своей карточки и пересобирает active.md; чужой код не трогает.
  * @exports pickCard, closeCard, findBranch
  */
@@ -28,18 +28,39 @@ export function findBranch(arg, { api = null } = {}) {
   return arg
 }
 
-/** Карточка, у которой поле branch упоминает ветку отдельным токеном. */
-export function pickCard(files, branch) {
+/**
+ * Карточка сессии: три ключа по порядку — номер ветки в `branch:`, ветка в истории
+ * `branches:`, идентификатор сессии в `session:`. Раньше ключ был один (`branch:`),
+ * и сессия со вторым PR не находила свою же карточку (9 карточек из 148, 14.12).
+ */
+export function pickCard(files, target = {}) {
+  const { branch = '', session = '' } = typeof target === 'string' ? { branch: target } : target
+  const heads = []
   for (const file of files) {
     if (!file.path.startsWith('docs/sessions/')) continue
     const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(file.text)
     if (!head) continue
-    const line = head[1].split(/\r?\n/).find((item) => item.startsWith('branch:'))
-    if (!line) continue
-    const tokens = line.slice('branch:'.length).split(/[→,+]/).map((t) => t.trim()).filter(Boolean)
-    if (!tokens.includes(branch)) continue
-    const title = head[1].split(/\r?\n/).find((item) => item.startsWith('topic:'))
-    return { path: file.path, title: title ? title.slice('topic:'.length).trim() : '' }
+    const field = (name) => {
+      const line = head[1].split(/\r?\n/).find((item) => item.startsWith(name + ':'))
+      return line ? line.slice(name.length + 1).trim() : ''
+    }
+    heads.push({
+      path: file.path,
+      title: field('topic'),
+      session: field('session'),
+      tokens: field('branch').split(/[→,+]/).map((t) => t.trim()).filter(Boolean),
+      history: field('branches').replace(/^\s*\[|\]\s*$/g, '').split(/[,+]/).map((t) => t.trim()).filter(Boolean),
+    })
+  }
+  if (session) {
+    const hit = heads.find((item) => item.session === session)
+    if (hit) return { path: hit.path, title: hit.title }
+  }
+  if (branch) {
+    const active = heads.find((item) => item.tokens.includes(branch))
+    if (active) return { path: active.path, title: active.title }
+    const past = heads.find((item) => item.history.includes(branch))
+    if (past) return { path: past.path, title: past.title }
   }
   return null
 }
@@ -153,7 +174,11 @@ function main() {
     console.error('нужен номер PR: без него в карточке нечем доказать «влит» (фолбэк по ветке убран)')
     return 2
   }
-  const card = pickCard(readCards(), branch)
+  // --card: явный путь, когда ветка уже удалена и угадывать нечем.
+  const explicit = (process.argv.find((a) => a.startsWith('--card=')) || '').split('=').slice(1).join('=').trim()
+  const card = explicit
+    ? { path: explicit.replace(/^\.\//, ''), title: '' }
+    : pickCard(readCards(), { branch, session: (process.env.DSH_SESSION_ID || '').trim() })
   if (!card) { console.error('карточка для ветки не найдена: ' + branch); return 1 }
   const text = readFileSync(join(ROOT, card.path), 'utf8')
   const closed = closeCard(text, { pr: info.number, sha: info.sha, topic: card.title })

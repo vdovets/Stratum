@@ -33,6 +33,17 @@ export function cardBranch(text) {
   return line ? line.slice('branch:'.length).trim() : ''
 }
 
+/**
+ * История веток сессии из поля `branches:`: `[a, b]` или `a, b`.
+ * Ветка — расходник (влилась и удалилась), сессия живёт дальше, поэтому история
+ * не смешивается с `branch:` — там ровно одна активная (14.12).
+ */
+export function cardBranchesHistory(text) {
+  const line = frontMatter(text).split(/\r?\n/).find((item) => item.startsWith('branches:'))
+  if (!line) return []
+  return line.slice('branches:'.length).replace(/^\s*\[|\]\s*$/g, '').split(/[,+]/).map((item) => item.trim()).filter(Boolean)
+}
+
 /** Значение `status:` из шапки карточки: «в работе» — по умолчанию, если поля нет. */
 export function cardStatus(text) {
   const line = frontMatter(text).split(/\r?\n/).find((item) => item.startsWith('status:'))
@@ -73,11 +84,12 @@ export function guardsState(text) {
   return { state: 'done', logic, navigator, methodist }
 }
 
-/** Карточки, в поле branch которых наша ветка стоит отдельным токеном. */
+/** Карточки, которые называют нашу ветку: активной (`branch:`) или в истории (`branches:`). */
 export function cardsForBranch(branch, files) {
   return files.filter((file) => {
     if (!file.path.startsWith(CARDS_DIR + '/') || !file.path.endsWith('.md')) return false
-    return branchTokens(file.text).includes(branch)
+    if (branchTokens(file.text).includes(branch)) return true
+    return cardBranchesHistory(file.text).includes(branch)
   })
 }
 
@@ -103,11 +115,14 @@ export function checkGuards({ branch, files }) {
   const branches = branchTokens(card.text)
   const closed = /^(влито|архив)$/i.test(cardStatus(card.text))
   if (branches.length > 1 && !closed) {
-    // AGENTS §Параллельные сессии п.11: ветка — одна на сессию; иначе гейт «стражи до
-    // публикации» пропускает каждую ветку по очереди, а проверки гоняют вручную.
+    // AGENTS §Параллельные сессии п.11 (ред. 14.12): активная ветка одна, история
+    // влитых — в поле `branches:`. Пока правило жило в `branch:`, каждая сессия
+    // со вторым PR попадала в «нельзя» и обходила гейт флагом (9 карточек из 148).
     return {
       ok: false,
-      reason: `${card.path}: карточка называет ${plural(branches.length, 'ветку', 'ветки', 'веток')} (${branches.slice(0, 3).join(', ')}${branches.length > 3 ? ', …' : ''}) — ветка одна на сессию (AGENTS п.11)`,
+      reason: card.path + ': в поле branch: ' + plural(branches.length, 'ветку', 'ветки', 'веток') +
+        ' (' + branches.slice(0, 3).join(', ') + (branches.length > 3 ? ', …' : '') +
+        ') — оставьте одну активную, влитые перенесите в branches: (AGENTS п.11)',
       card: card.path,
       state,
     }
