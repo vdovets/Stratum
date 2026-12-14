@@ -4,6 +4,16 @@
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
 
+## 2026-12-14 — 1.31.0 (мост) и портал 1.29.0
+
+- Автозапись: `scripts/deploy-tgbridge.sh`, 2026-12-14 01:09 UTC — мост (--no-portal), 01:10 UTC — портал (--portal-only).
+- Коммит: `c0e30c4f` (main после #677 и #679).
+- Мост: `/health` → `{"ok":true,"version":"1.31.0","active":0,"queued":0}`; тег `tgbridge-v1.31.0`; бэкап `/opt/stacks/tgbridge/app.bak-20261214-010842`.
+- Портал: 63 страницы, `v1.29.0`, 130 файлов; тег `portal-v1.29.0`; бэкап `/opt/stacks/portal/html.bak-20261214-011022`.
+- Новая страница `/registry.html`: 38 607 байт, 122 строки, 105 ссылок `t.me/c`, снимок 04:10 МСК, «требуют действия: 6».
+- Проверка: файл `/opt/stacks/portal/html/registry.html` собран и содержит данные; `https://core.offlinenet.io/registry.html` → 401 без логина (доступ по списку — так и надо).
+- Откат: мост — `app.bak-20261214-010842` + restart; портал — `html.bak-20261214-011022` или пересборка из прежнего коммита.
+
 ## 2026-12-13 — 1.29.2 (deploy script)
 
 - Автозапись: `scripts/deploy-tgbridge.sh`, 2026-12-13 16:33 UTC.
