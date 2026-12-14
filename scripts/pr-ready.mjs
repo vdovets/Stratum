@@ -35,7 +35,9 @@ export const STEPS = [
 ]
 
 export function run(options = {}) {
-  const { json = false, network = false, root = ROOT, scope = 'all', files = [], soft = false } = options
+  const { json = false, network = false, root = ROOT, scope = 'all', files = [] } = options
+  // Витрина по определению не блокирует: иначе текст «не блокируют PR» врёт (14.12).
+  const soft = options.soft ?? scope === 'repo'
   const runner = options.run || ((step) => {
     const res = spawnSync(process.execPath, [join(root, step.script), ...step.args], {
       cwd: root, encoding: 'utf8',

@@ -157,14 +157,20 @@ export function renderBlock(rows) {
 
 /** Ручная таблица перед блоком — вторая точка правды (14.12): вычищаем при записи. */
 export function stripManualTable(text) {
+  // Вторая точка правды бывала и снизу от блока: replaceBlock сохраняет хвост
+  // дословно, поэтому ручная строка после END уцелевала (находка 14.12).
   const start = text.indexOf(START)
-  const head = start < 0 ? text : text.slice(0, start)
-  const cleaned = head
+  const end = text.indexOf(END)
+  const clean = (part) => part
     .split(/\r?\n/)
     .filter((line) => !/^\s*\|/.test(line))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
-  return start < 0 ? cleaned : cleaned + text.slice(start)
+  if (start < 0) return clean(text)
+  const before = clean(text.slice(0, start))
+  const block = end > start ? text.slice(start, end + END.length) : text.slice(start)
+  const after = end > start ? clean(text.slice(end + END.length)) : ''
+  return before + block + after
 }
 
 function replaceBlock(text, block) {

@@ -135,3 +135,19 @@ test('ручная таблица перед блоком вычищается, 
   assert.equal(clean.includes('<!-- sessions:start -->'), true, 'сгенерированный блок на месте')
   assert.match(clean, /^# Активные сессии/, 'шапка файла сохраняется')
 })
+
+test('ручная строка ниже маркера END тоже вычищается', async () => {
+  const { stripManualTable } = await import('./sessions-index.mjs')
+  const text = [
+    '# Активные сессии',
+    '',
+    '<!-- sessions:start -->',
+    '| Тема | Ветка |',
+    '<!-- sessions:end -->',
+    '',
+    '| Мост · ноутбук | `feat/laptop` | #671 | в работе |',
+  ].join('\n')
+  const clean = stripManualTable(text)
+  assert.equal(clean.includes('#671'), false, 'хвост после маркера больше не живёт')
+  assert.equal(clean.includes('<!-- sessions:end -->'), true, 'маркер на месте')
+})

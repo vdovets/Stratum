@@ -526,3 +526,11 @@ test('гейт перед PR: четыре исхода без git, сети и 
   })
   assert.equal(untraced.ok, false, 'обход без следа в теле не работает')
 })
+
+test('gh-pr: флаг обхода предполётных шагов известен парсеру', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gh-pr-flag-'))
+  const res = spawnSync(process.execPath, [SCRIPT, '--allow-no-preflight=красный снимок релизов'], { cwd: root, encoding: 'utf8' })
+  assert.notEqual(res.status, 0)
+  assert.match(res.stderr, /не git-репозиторий/, 'парсер флаг знает и доходит до проверки репозитория')
+  assert.doesNotMatch(res.stderr, /неизвестный аргумент/, 'флага нет в «неизвестных»')
+})

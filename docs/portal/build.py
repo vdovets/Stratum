@@ -843,8 +843,57 @@ def page_repositories():
                    '<code>Stratum</code> и два занятых «на будущее» имени. Как есть на 2026-12-06.')
 
 
+MEMORY_INDEX = os.path.join(REPO, '.cache', 'memory-index.json')
+MEMORY_STATE = os.path.join(REPO, 'var', 'state', 'memory.json')
+
+
+def memory_state_md():
+    """Блок чисел памяти для страницы: состояние с хоста, а не текст руками (0023).
+
+    Сборка на сервере видит .cache и var/state; сборка в CI — нет, и тогда
+    страница честно говорит, что состояние не подхвачено.
+    """
+    index = None
+    try:
+        with open(MEMORY_INDEX, encoding='utf-8') as handle:
+            index = json.load(handle)
+    except Exception:
+        index = None
+    last = None
+    try:
+        with open(MEMORY_STATE, encoding='utf-8') as handle:
+            last = json.load(handle)
+    except Exception:
+        last = None
+    if not isinstance(index, dict):
+        return '_Состояние в этой сборке недоступно: числа печатает `node scripts/memory-state.mjs`._'
+    files = index.get('files') if isinstance(index.get('files'), dict) else {}
+    chunks = 0
+    for item in files.values():
+        if isinstance(item, dict) and isinstance(item.get('chunks'), list):
+            chunks += len(item['chunks'])
+    size = os.path.getsize(MEMORY_INDEX) / 1048576 if os.path.exists(MEMORY_INDEX) else 0
+    rows = [
+        ('Документов в индексе', str(len(files))),
+        ('Фрагментов', str(chunks)),
+        ('Размер индекса', '%.1f МБ' % size),
+        ('Собран', str(index.get('builtAt') or '—')),
+        ('Модель', str(index.get('model') or '—')),
+    ]
+    if isinstance(last, dict) and last.get('code') == 0:
+        rows.append(('Последний прогон таймера',
+                     'код 0, %s с, %s' % (last.get('durationSec') or '?', last.get('finishedAt') or '—')))
+    body = ['| Показатель | Значение |', '|---|---|']
+    body += ['| %s | %s |' % (key, value) for key, value in rows]
+    body.append('')
+    body.append('_Числа собраны из состояния при сборке страницы; повторить: `node scripts/memory-state.mjs`._')
+    return '\n'.join(body)
+
+
 def page_md(path, title, subtitle, active, lead):
     text = re.sub(r'^#\s+.*\n', '', open(path, encoding='utf-8').read(), count=1)
+    if '<!-- state:memory -->' in text:
+        text = text.replace('<!-- state:memory -->', memory_state_md())
     body_html, _ = md.render(text)
     body = (f'<p class=lead>{lead}</p>' + meta(os.path.relpath(path, REPO))
             + '<div class=guide>' + body_html + '</div>')
