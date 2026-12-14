@@ -121,11 +121,11 @@ export function defaultGit(args) {
  */
 export function workingTreeFiles({ git = defaultGit } = {}) {
   const raw = git(['status', '--porcelain=v1', '--untracked-files=all'])
-  return String(raw).split('\n').filter(Boolean).map((line) => {
+  return String(raw).split('\n').filter(Boolean).flatMap((line) => {
     const value = line.slice(3).trim()
-    const path = value.includes(' -> ') ? value.split(' -> ').pop() : value
-    return path.replace(/^"|"$/g, '')
-  }).filter(Boolean)
+    const paths = value.includes(' -> ') ? value.split(' -> ') : [value]
+    return paths.map((path) => path.replace(/^"|"$/g, '')).filter(Boolean)
+  })
 }
 
 /** Незакоммиченные правки портала: их нельзя выдать за «продуктовых правок нет». */
@@ -286,7 +286,7 @@ function main(argv = process.argv.slice(2)) {
     return 2
   }
   if (portalWorking.length) {
-    console.error('портал: незакоммиченные правки docs/portal (' + portalWorking.join(', ') + ') — закоммитьте их, проверка видит только HEAD')
+    console.error('портал: незакоммиченные правки docs/portal (' + portalWorking.join(', ') + ') — закоммитьте перед проверкой, иначе они не попадут в HEAD')
     return 1
   }
   const result = checkPortal({

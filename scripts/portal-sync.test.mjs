@@ -142,3 +142,9 @@ test('только источники портала — отдельная пр
   assert.equal(res.ok, true)
   assert.match(res.reason, /источники портала/)
 })
+
+test('rename старого файла docs/portal не теряется', () => {
+  const git = (args) => args[0] === 'status' ? 'R  docs/portal/spiral.md -> docs/spiral.md\n' : ''
+  assert.deepEqual(workingTreeFiles({ git }), ['docs/portal/spiral.md', 'docs/spiral.md'])
+  assert.deepEqual(uncommittedPortalFiles({ git }), ['docs/portal/spiral.md'])
+})
