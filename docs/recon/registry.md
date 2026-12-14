@@ -388,3 +388,4 @@
 
 
 | DC-102 | `decisions/0024-boundary-before-expansion.md` | Решение: сначала вертикальный срез и граница; guards → E4 → условный E3 → E5 | ✅ 2026-12-14: второе мнение; живой профиль не тронут |
+| DC-103 | `experiments/e2-slice.md` | E2.4.1: реальный vertical slice @stratum/tags в изолированном DSH; approval allow/reject/none, journal, нет side effect при отказе | 📝 2026-12-14: allow/reject/none; timeout/reload ещё нет |

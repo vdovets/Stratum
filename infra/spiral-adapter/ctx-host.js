@@ -45,7 +45,11 @@ export function createCtxHost(ctx, { agent, version } = {}) {
     credentials: {
       describe: (ref) => delegate(ctx, 'credentials.describe', ref, () => ({ configured: false, writable: false })),
     },
-    hotReload: { enabled: Boolean(ctx.hotReload?.enabled) },
+    hotReload: {
+      get enabled() {
+        try { return Boolean(ctx.hotReload?.enabled) } catch { return false }
+      },
+    },
     headless: { run: (task, options) => delegate(ctx, 'headless.run', task, options) },
   }
 }
