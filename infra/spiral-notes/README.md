@@ -4,5 +4,5 @@ E6.6, first small piece: a header action **Заметки** in a DSH conversatio
 Select text, open the action, add a comment/tag, save. Notes are stored in
 `localStorage` per session (`stratum-notes:v1:<sessionId>`), redacted locally,
 and never sent to a server. Fields: quote, comment, tag, message/session anchor,
-created time. The list is read-only history (delete is possible); E6.7/E6.8 add
-beacons, timeline and resume context separately.
+created time. The list is read-only history (delete is possible); E6.7/E6.8
+bookmarks, timeline and resume context live separately in `@stratum/spiral-bookmarks`.
