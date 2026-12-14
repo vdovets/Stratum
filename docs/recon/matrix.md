@@ -337,6 +337,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-90 `local-dsh-laptop.md` | ➖ | ✅ | 2026-12-14: влит PR #655 (`aeb42d1`); проверка — CI (10/10) и `node --test infra/dsh-laptop/test/*.test.mjs` (26/26), изолированный `DSH_HOME`; живой прогон на T490 за владельцем |
 | DC-91 `norma/contract.md` | ➖ | ✅ | 2026-12-14: контракт сканера корпуса (N0, только чтение); проверка — `node --test scripts/norma.test.mjs` (12/12) и `node scripts/norma.mjs --check` в `pr-ready` |
 | PR-67 `/tools.html` | ➖ | ✅ | 2026-12-14: страница «Инструменты» в меню портала, 1.30.0; проверка — `portal-map-check` и `portal-sync --check` |
+| PR-68 `/code-review.html` | ➖ | ✅ | 2026-12-14: страница «Реестр кода» в PAGES; проверка — `portal-map-check` и `portal-sync --check` |
 | DC-92 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост работает — живой вызов 0,8–1,8 с, отказ 82 мс; проверка — `node infra/laptop-bridge/probe.mjs --tools` и 21 тест |
 | DC-93 `dgs-clean-install.md` | ➖ | ✅ | 2026-12-14: dgs переустановлен, три плагина поставлены приложением; проверка — записи установки в самом документе |
 | DC-94 `windows-desktop.md` | ➖ | ✅ | 2026-12-14: памятка по Windows; проверка — тест BOM в `scripts/windows-plugins.test.mjs` |

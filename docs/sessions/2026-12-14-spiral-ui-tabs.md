@@ -28,7 +28,7 @@ client.js: вкладки и LiveMap; версия 0.2.1. `ingress`: 22 реал
 нет
 долгов заведено: 6 / в очередь: 6
 ## Дифф
-client.js, test, version, docs, plan.json; `docs/portal/build.py`, `code_review_page.py`, `registry.json`, `plugins.md`; `scripts/code-review-loop.mjs`, `docs/portal/code-review.json`, `docs/portal-map.md`, `docs/recon/registry.md`, `docs/backlog.md`, карточка.
+client.js, test, version, docs, plan.json; `docs/portal/build.py`, `code_review_page.py`, `registry.json`, `plugins.md`; `scripts/code-review-loop.mjs`, `scripts/portal-sync.mjs`, `docs/portal/code-review.json`, `docs/portal-map.md`, `docs/recon/registry.md`, `docs/recon/matrix.md`, `docs/backlog.md`, карточка.
 Простыми словами: вкладки и схема готовы, а реестр тестов честно показывает, что проверено, а что нет.
 ## Полигон (14.12)
 В реестре кода третья галка «полигон»; статусы pending, пока нет прогона на T490; скрипт умеет `--polygon <id> --status pass|fail|pending`.
