@@ -16,6 +16,7 @@ import test from 'node:test'
 
 import {
   buildIndex,
+  collectFiles,
   chunkText,
   cosine,
   decodeVector,
@@ -425,4 +426,56 @@ test('лёгкое преимущество history не перебивает к
   const embed = async () => [[1, 0]]
   const results = await searchIndex('alpha', { index, top: 2, embed })
   assert.equal(results[0].path, 'docs/canonical.md', 'вес 0.95 перекрывает небольшое преимущество history')
+})
+
+test('покрытие: docs, AGENTS.md, infra и projects/*/docs', () => {
+  const repo = tempRepo({
+    'docs/a.md': 'alpha',
+    'AGENTS.md': 'agent rules',
+    'infra/x.md': 'infra doc',
+    'infra/sub/y.md': 'nested infra',
+    'projects/p1/docs/z.md': 'project doc',
+    'projects/p1/README.md': 'не docs проекта',
+    'projects/p1/src/code.md': 'не docs проекта',
+    'projects/p2/docs/nested/n.md': 'вложенный docs проекта',
+  })
+  try {
+    const files = collectFiles(repo)
+    for (const want of ['docs/a.md', 'AGENTS.md', 'infra/x.md', 'infra/sub/y.md', 'projects/p1/docs/z.md', 'projects/p2/docs/nested/n.md']) {
+      assert.ok(files.includes(want), 'должен быть в индексе: ' + want)
+    }
+    assert.ok(!files.includes('projects/p1/README.md'))
+    assert.ok(!files.includes('projects/p1/src/code.md'))
+    assert.equal(new Set(files).size, files.length, 'без дублей')
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('кэш чанка: правка одного абзаца не пересчитывает неизменённый', async () => {
+  const a = 'alpha '.repeat(220)
+  const b = 'beta '.repeat(220)
+  const original = '# Doc\n\n' + a + '\n\n' + b + '\n'
+  assert.equal(chunkText(original).length, 2, 'ожидаем два фрагмента')
+  const repo = tempRepo({ 'docs/a.md': original })
+  try {
+    const calls = { count: 0 }
+    const embed = fakeEmbed(calls)
+    const first = await buildIndex({ repo, embed, indexPath: 'index.json' })
+    assert.equal(first.embedded, 2)
+    const before = calls.count
+    writeFileSync(join(repo, 'docs/a.md'), '# Doc\n\n' + 'gamma '.repeat(220) + '\n\n' + b + '\n')
+    const again = await buildIndex({ repo, embed, indexPath: 'index.json' })
+    assert.equal(again.reused, 0, 'файл изменился — пересобирается')
+    assert.equal(again.embedded, 1, 'в эмбеддер ушёл только изменённый фрагмент')
+    assert.equal(again.reusedChunks, 1, 'неизменённый фрагмент переиспользовал вектор')
+    assert.equal(calls.count - before, 1)
+    const saved = loadIndex(repo, 'index.json')
+    const chunks = saved.files['docs/a.md'].chunks
+    assert.equal(chunks.length, 2)
+    assert.ok(chunks[0].h && chunks[1].h, 'у фрагментов есть sha1 текста')
+    assert.deepEqual(Array.from(decodeVector(chunks[1].vec)), [0, 1, 0], 'старый вектор сохранён')
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
 })
