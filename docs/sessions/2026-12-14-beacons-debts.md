@@ -5,7 +5,7 @@ branches: [fix/beacons-debts-1, docs/beacons-visible-1, docs/beacons-mechanics-1
 worktree: .worktrees/beacons-stats-1
 session: session-3eb95055-dfdb-4463-ac32-03c0666e782b
 date: 2026-12-14
-guards: логик 6 (P2 2, P3 4), навигатор 7 (P2 2, P3 5), методист 3 (P3 3)
+guards: логик 6 (P2 2, P3 4), навигатор 7 (P2 2, P3 5), методист 3 (P3 3); повтор после rebase: 2 P3 исправлены
 prs: [792, 795, 796, 799, 802, 803, 810, 812, 813, 817, 818]
 pr: —
 status: в работе
@@ -22,7 +22,7 @@ status: в работе
 - `scripts/beacons.test.mjs`: 26/26 — кластеры/DEFF/bootstrap, сжатие иерархического prior, per-key T/expectedLoss/decision, DiD/CLI, version-фильтр, цены. По стражам: decision/dataQueue гейтятся порогами; DEFF с поправкой K/(K−1); DiD проверяет словарь/sign/cutoff; --costs-json проверяет форму по ключу.
 - `docs/spiral/beacons.md`, `docs/mathematics.md`, `docs/spiral/README.md`, `docs/spiral/protocol.md`: допущение линейных потерь, равнохвостый CI, смысл `n_eff`, правило двух знаков, пустой ключ, версия в знаменателе, новые поля/CLI; копилка обновлена.
 ## Проверки
-- `node --test scripts/beacons.test.mjs` — 26/26; `links-check` 702, `knowledge-map --check` 271/271, `check-docs-structure` ок, `check-secrets --all` чисто, `portal-sync` продуктовых правок нет; живой прогон report/did на временном журнале — в тестах; числа: 22:45 МСК; стражи: логик 6, навигатор 7, методист 3.
+- `node --test scripts/beacons.test.mjs` — 26/26; `links-check` 706, `knowledge-map --check` 271/271, `check-docs-structure` ок, `check-secrets --all` чисто, `portal-sync` продуктовых правок нет; живой прогон report/did на временном журнале — в тестах; числа: 22:47 МСК; стражи: логик 6, навигатор 7, методист 3.
 ## Открыто
 - долгов заведено: 1 / в очереди: 3 — P3 `recall --blocks` (новый), P3 portal-sync/устаревшая страница, P3 приёмка с ответами до кода (из прошлого витка).
 ## Сомнения
@@ -32,5 +32,5 @@ status: в работе
 ## Публикация
 нет
 ## Дифф
-`scripts/lib/beacons.mjs`, `scripts/beacons.mjs`, `scripts/beacons.test.mjs`, `docs/spiral/beacons.md`, `docs/spiral/README.md`, `docs/spiral/protocol.md`, `docs/mathematics.md`, `docs/sessions/2026-12-14-beacons-debts.md`, `active.md`.
+`scripts/lib/beacons.mjs`, `scripts/beacons.mjs`, `scripts/beacons.test.mjs`, `docs/spiral/beacons.md`, `docs/spiral/README.md`, `docs/spiral/protocol.md`, `docs/mathematics.md`, `docs/backlog.md`, `docs/sessions/2026-12-14-beacons-debts.md`, `active.md`.
 Простыми словами: отчёт маячков теперь честнее считает версии ответа, зависимость наблюдений, разные цены ключей и эффект меры по сравнению с контрольным ключом.
