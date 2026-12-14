@@ -4,7 +4,7 @@ branch: feat/e1-tags-actions-1
 worktree: .worktrees/e1-tags-actions-1
 date: 2026-12-14
 guards: логик 6, навигатор 8, методист 4
-status: в работе
+status: влито
 ---
 ## Цель
 Добавить @stratum/tags манифест A–D и классификатор: A/B без «да» с журналом,
@@ -26,7 +26,7 @@ PR (draft), стражи; живой профиль не трогать; E1.3 н
 ## Приёмка
 приёмка: 5 вопросов, до кода — inbox/acceptance/2026-12-14-e1-tags-actions.md; после: 5/5 для контракта; журнал/runtime — E2.2
 ## Публикация
-нет
+7ec2501
 долгов заведено: 0 / в очередь: 0
 ## Дифф
 `infra/dsh-tags/actions.json`, `actions.js`, `test/actions.test.mjs`, `index.js`, `proxy.test.mjs`, `package.json`, README/CHANGELOG, `docs/dsh-plugins.md`, `docs/program/plan.json`, карточка.
