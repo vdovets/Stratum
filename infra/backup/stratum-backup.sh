@@ -23,8 +23,14 @@ if [ "${STRATUM_BACKUP_TEE:-0}" = 0 ] \
    && [ -w "$(dirname "$BACKUP_LOG_FILE")" ]; then
   export STRATUM_BACKUP_TEE=1
   set +e
-  sh "$0" "$@" 2>&1 | tee -a "$BACKUP_LOG_FILE"
-  rc=$(cat "$BACKUP_STATE_DIR/backup-last-rc" 2>/dev/null || echo 1)
+  # Вывод пишется в отдельный файл и только после выхода попадает в лог: при
+  # `tee` в конвейере finish() читал лог раньше, чем tee успевал дописать строку,
+  # и при первом сбое backup-last-error оставался пустым (проверено на хосте).
+  run_log="${TMPDIR:-/tmp}/stratum-backup-run.$$.log"
+  STRATUM_BACKUP_RUN_LOG="$run_log" sh "$0" "$@" > "$run_log" 2>&1
+  rc=$?
+  tee -a "$BACKUP_LOG_FILE" < "$run_log" 2>/dev/null || true
+  rm -f "$run_log" 2>/dev/null || true
   exit "$rc"
 fi
 
@@ -72,7 +78,14 @@ finish() {
       kuma_push up backup-ok
     fi
   else
-    last=$(tail -n 1 "$BACKUP_LOG_FILE" 2>/dev/null || true)
+    # Последняя непустая строка: вывод часто кончается пустой строкой, и tail -n 1
+    # возвращал пустое — причина снова терялась (14.12 на хосте).
+    last=''
+    if [ -n "${STRATUM_BACKUP_RUN_LOG:-}" ] && [ -s "$STRATUM_BACKUP_RUN_LOG" ]; then
+      last=$(grep -v '^[[:space:]]*$' "$STRATUM_BACKUP_RUN_LOG" 2>/dev/null | tail -n 1 || true)
+    else
+      last=$(grep -v '^[[:space:]]*$' "$BACKUP_LOG_FILE" 2>/dev/null | tail -n 1 || true)
+    fi
     last=$(printf '%s' "$last" | cut -c1-200)
     if [ -n "$last" ]; then
       printf '%s\n' "$last" > "$BACKUP_STATE_DIR/backup-last-error" 2>/dev/null || true
