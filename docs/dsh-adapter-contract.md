@@ -105,3 +105,10 @@ E1 не начинается, пока E0.5 не закрыт целиком (о
 
 Если E1 требует desktop или headless — сначала отдельная проба этих каналов,
 не «заодно» с модулем.
+
+## Реализация E2.2
+
+`infra/spiral-adapter` (0.1.0): `createAdapter(host)` покрывает контракт v1;
+`runAction` подключает `actions.js` к `approvals.ask` (C/D) и journal-callback
+(A/B), fail-closed при отказе/ошибке. Тесты — 8 на fake host; живое
+подключение к `ctx.approval` и писателю журнала — отдельный шаг.
