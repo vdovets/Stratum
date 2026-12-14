@@ -340,8 +340,8 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-94 `windows-desktop.md` | ➖ | ✅ | 2026-12-14: памятка по Windows; проверка — тест BOM в `scripts/windows-plugins.test.mjs` |
 | DC-95 `dsh-upgrade-0.3.md` | ➖ | ✅ | 2026-12-14: разбор 0.3.0-rc.1; проверка — `npm view` и распакованный пакет |
 | DC-96 `laptop-sensor-lazy.md`, `infra/laptop-proxy` | ➖ | ✅ | 2026-12-14: прокси и тесты; проверка — `node --test infra/laptop-proxy/test/*.test.mjs` (10) |
-| DC-97 `experiments/dsh-spike.md`, `dsh-adapter-contract.md`, `docs/experiments/dsh-spike-probe` | ❓ | 2026-12-14: DSH 0.2.2-rc.5; probe 2/2; lifecycle install → remove; session/event, approvals, снимок/rollback, config-HMR и ручная канарейка; ночное расписание/headless-модель/десктоп открыты |
-| DC-98 `e1-pilot.md` | ❓ | 2026-12-14: E1.1 выбран `@stratum/tags`; 13 тестов; установка ждёт E0.5.4 |
+| DC-97 `experiments/dsh-spike.md`, `dsh-adapter-contract.md`, `docs/experiments/dsh-spike-probe` | ✅ | 2026-12-14: DSH 0.2.2-rc.5; probe 2/2; lifecycle, session/event, approvals, снимок/rollback, config-HMR и канарейка; E0.5 закрыт |
+| DC-98 `e1-pilot.md` | ❓ | 2026-12-14: E1.1 выбран `@stratum/tags`; 13 тестов; E0.5 закрыт, E1.2 следующий |
 
 ## Внешние сервисы
 
