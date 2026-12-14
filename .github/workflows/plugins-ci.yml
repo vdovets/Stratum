@@ -119,6 +119,10 @@ jobs:
         run: node --test scripts/portal-lint.test.mjs
       - name: Линт источников портала без python
         run: node scripts/portal-lint.mjs
+      - name: Тесты реестра страниц портала (строки, группы, источники, бюджет)
+        run: node --test scripts/registry-check.test.mjs
+      - name: Реестр страниц портала цел
+        run: node scripts/registry-check.mjs --quiet
       - name: Тесты карты знаний (покрытие, разбор строк, вычитка переживает --write)
         run: node --test scripts/knowledge-map.test.mjs
       - name: Тесты выжимки истории (реплики, секреты, IDF, сниппет)
