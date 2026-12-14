@@ -11,7 +11,12 @@
 | Серверный DSH CLI | `dsh --version` → `0.2.2-rc.5` | ✅ проверено |
 | Профиль | `DSH_PROFILE=web`; контейнер `dsh` | ✅ проверено |
 | Десктоп | заявлен `0.3.0-rc.1`; из этого контейнера не запускается | ❌ не проверено |
-| Пилотный пакет | `infra/dsh-spike` 0.0.1, host-only | ✅ установлен и снят |
+| Пилотный пакет | `infra/dsh-spike` 0.0.1, host-only | ✅ установлен; снят (откат не проверен) |
+
+## Источники
+
+- установленный пакет DSH `0.2.2-rc.5`: `docs/architecture.md` §Events, `docs/subsystems/approval.md`, `docs/subsystems/credentials.md`;
+- официальный репозиторий/коммит и AGENTS.md DSH в этой сессии не сверялись — E0.5.1 остаётся `doing`.
 
 ## Таблица осей
 
@@ -21,7 +26,7 @@
 | Плагины: disable / enable | `set_plugin enabled:false` → `enabled: false`, `fiberPhase: null`; обратно → `active` | ✅ | `plugin_manager` set + list |
 | Плагины: remove / выгрузка | `remove_bundle` → `application: applied`; запись исчезла, `total` 242 → 241 | ✅ | `plugin_manager` remove + list |
 | События | Три домена: durable `session/event`, live `agent/*`, capability-события (`fs/*`, `tools/*`, `telemetry/*`); водопады требуют `next()` | 🟡 по докам/исходникам; живой событийный тест не делали | DSH `docs/architecture.md` §Events |
-| Approvals | `approval/asked` и `approval/decided` — аудит-события; ответ «allow once / deny»; headless — строгая позиция | 🟡 по докам/исходникам; живой запрос в спайке не поднимали | DSH `docs/subsystems/approval.md` |
+| Approvals | `approval/asked` и `approval/decided` — аудит-события; исходы `allowed-once`, `rejected`, `cancelled`, `unavailable`; headless — строгая позиция | 🟡 по докам/исходникам; живой запрос в спайке не поднимали | DSH `docs/subsystems/approval.md` |
 | Секреты | `credentials` отдаёт `configured/source/writable/masked`, не значение; headless без ключа падает `MISSING_CREDENTIAL`, значение не печатает | ✅ в части «не течёт»; полный credential-flow — 🟡 | `dsh headless` в temp-home; DSH `docs/subsystems/credentials.md` |
 | Hot reload | В base включён `dsh-hmr`; headless его отключает; живой reload файла не наблюдали | 🟡 | DSH `docs/architecture.md`; `plugin_manager list` |
 | Headless | `dsh --help` показывает `dsh headless "run the tests"`; temp-home стартует, но без ключа `MISSING_CREDENTIAL`; штатный профиль дал `EACCES` на `/root/.dsh/profiles/headless/cordis.yml` | 🟡 CLI есть; end-to-end прогон не подтверждён | команды в этом файле |
@@ -43,7 +48,7 @@ node --test infra/dsh-spike/test/*.test.mjs
 # remove:  application applied, записи больше нет
 ```
 
-Проверка headless:
+Проба шла в живом профиле `web` без отдельного «да» владельца; пакет снят. Проверка headless:
 
 ```sh
 dsh headless "Reply with exactly: ok"
@@ -68,7 +73,7 @@ credential сервиса модель не вызывает. Секретов �
 - профиль `headless` требует отдельного разбора `EACCES`, иначе CI/автозапуск
   останется «по докам».
 
-Ворота E1: адаптер v1, живое событие и отказ в доступе (E0.5.2/E0.5.3), затем пилот ставится/снимается на сервере; откат возвращает профиль в исходное состояние и это проверено снимком. Десктоп и headless — отдельные ворота.
+Ворота E1: адаптер v1, живое событие и отказ в доступе (E0.5.2/E0.5.3), затем пилот ставится/снимается на сервере; откат должен возвращать профиль в исходное состояние, и это должно быть проверено снимком. Десктоп и headless — отдельные ворота.
 
 ## Откат спайка
 

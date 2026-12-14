@@ -10,7 +10,7 @@
 ## Интерфейс
 
 ```ts
-type DshVersion = { cli: string; profile: string; channel: 'web' | 'headless' | 'desktop' }
+type DshVersion = { cli: string; profile: string; channel: 'web' | 'headless' | 'desktop'; desktop: 'verified' | 'unverified' | 'absent' }
 
 interface SpiralDshAdapter {
   version(): Promise<DshVersion>
@@ -31,7 +31,7 @@ interface SpiralDshAdapter {
   }
   credentials: {
     // value never leaves the adapter; modules only describe/reference it
-    describe(ref: string): Promise<{ configured: boolean; source?: string; masked?: string }>
+    describe(ref: CredentialRef): Promise<{ configured: boolean; source?: string; writable: boolean; masked?: string }>
   }
   hotReload: { enabled: boolean }
   headless: {
@@ -39,7 +39,8 @@ interface SpiralDshAdapter {
   }
 }
 ```
-
+type ApprovalRequest = { title: string; body?: string; tool?: string; sessionId?: string }
+type CredentialRef = string  // DSH credential reference name, never its value
 type ApprovalOutcome = 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable'
 type ProfileSnapshot = { id: string; entries: unknown[] }
 type InstallResult = { entryId: string; version: string; applied: boolean; error?: string }
@@ -81,7 +82,8 @@ type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 
 
 | Ситуация | Поведение |
 |---|---|
-| `version()` 0.2.x | supported |
+| `version()` 0.2.2-rc.5 | supported (проверено) |
+| `version()` 0.2.x иначе | policy, отдельно не проверено |
 | `version()` 0.3.x | `unverified`; модуль стартует только с явным флагом |
 | `version()` иначе | `unsupported`; модуль не стартует, панель показывает причину |
 | плагин не ставится | `InstallResult.error`; профиль остаётся как был |
@@ -92,7 +94,7 @@ type HeadlessResult = { ok: boolean; exitCode: number; output?: string; error?: 
 
 ## Ворота E1
 
-E1 не начинается, пока E0.5.2 (живое событие) и E0.5.3 (отказ в доступе) не закрыты. После этого E1 разрешён **server-first**, если:
+E1 не начинается, пока E0.5 не закрыт целиком (E0.5.2 событие, E0.5.3 отказ, E0.5.4 канарейка). После этого E1 разрешён **server-first**, если:
 
 1. адаптер v1 реализован или есть тонкая заглушка, не импортирующая DSH в модуль;
 2. пилот (`dsh-tags`/`dsh-push`) ставится/снимается на сервере, профиль

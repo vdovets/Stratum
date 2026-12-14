@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-14T10:22:33.070Z",
+  "updated": "2026-12-14T10:25:25.314Z",
   "owner": "владелец",
   "current": "E0.5",
   "next": "E0.5.2",
@@ -164,7 +164,7 @@
         {
           "id": "E0.5.1",
           "title": "Официальные источники DSH",
-          "status": "done",
+          "status": "doing",
           "gate": "Проверены официальный репозиторий, plugin skill, AGENTS.md; сторонние ссылки не считаются фактом.",
           "summary": "Контракт плагина/бандла, версии, зависимости, жизненный цикл.",
           "why": "Названия plugin_manager/Cordis не подтверждают стабильность API.",
@@ -180,7 +180,7 @@
             "вывод"
           ],
           "owner": "agent",
-          "updated": "2026-12-14T10:22:11.390Z"
+          "updated": "2026-12-14T10:25:25.228Z"
         },
         {
           "id": "E0.5.2",
@@ -237,7 +237,7 @@
           "updated": "2026-12-14T10:22:11.652Z"
         }
       ],
-      "updated": "2026-12-14T10:22:11.737Z",
+      "updated": "2026-12-14T10:25:25.314Z",
       "evidence": [
         "docs/experiments/dsh-spike.md",
         "docs/dsh-adapter-contract.md"
