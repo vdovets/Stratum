@@ -18,7 +18,7 @@ guards: логик 5, навигатор 3, методист 3
   разбор ошибок; серверные команды (`node`, `sudo`) помечены «не PowerShell».
 - `docs/portal/build.py` — VERSION 1.36.0, вводная `page_mcp`; `docs/portal/CHANGELOG.md` — запись 1.36.0.
 ## Проверки
-- `links-check.mjs`, `portal-sync.mjs --check`, `check-secrets.sh`, `check-session-card.mjs` — зелено.
+- `links-check.mjs`, `portal-sync.mjs --check`, `check-secrets.sh`, `check-session-card.mjs`, `registry-check.mjs`, `portal-map-check.mjs`, `portal-lint.mjs`, `sessions-index.mjs --check` — зелено.
 - `probe.mjs --host laptop-proxy --port 8412 --tools` — 4 имени; шапка `-Status` сверена с `bridge.ps1`.
 ## Открыто
 - Сенсор на ноутбуке снова не отвечает — перезапуск туннеля/MCP (владелец), строка P2 в `docs/backlog.md`.

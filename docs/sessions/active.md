@@ -22,7 +22,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
 | Мост «ноутбук → сервер»: Perplexity Pro как сенсор | `docs/bridge-debts` | `.worktrees/laptop-bridge-1` | — | в работе | 2026-12-14 |
-| Мост ноутбук → сервер 2: проверка сенсора через прокси | `feat/laptop-sensor-restart-1` | `.agents/worktrees/feat/laptop-sensor-restart-1` | — | в работе | 2026-12-14 |
+| Мост ноутбук → сервер 2: проверка сенсора через прокси | `feat/laptop-powershell-1` | `.agents/worktrees/feat/laptop-powershell-1` | — | в работе | 2026-12-14 |
 | Пульс портала 14.12 — четыре проверки и окно pulse | `chore/pulse-20261214` | `.worktrees/pulse-20261214` | — | в работе | 2026-12-14 |
 | Реестр тем: витрина в вебе и PWA | `feat/registry-pwa-1` | `.worktrees/registry-pwa-1` | — | в работе | 2026-12-14 |
 | Реестр тем: ссылки, МСК и флаги | `feat/registry-showcase-2` | `.worktrees/registry-showcase-2` | — | в работе | 2026-12-14 |
