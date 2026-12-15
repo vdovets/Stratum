@@ -113,3 +113,46 @@ test('client factory registers header action', async () => {
     assert.equal(typeof calls[0].component, 'function')
   } finally { globalThis.window = previous }
 })
+
+test('shared redaction covers JWT, Basic, URL credentials and email', async () => {
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (m) => { loaded = m } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now())
+    const plugin = loaded.factory(() => ({ createElement: () => null, useEffect: () => {}, useRef: () => ({ current: null }), useState: (v) => [v, () => {}] }))
+    const r = plugin.__test.redact
+    assert.equal(r('Bearer abc.def'), 'Bearer [redacted]')
+    assert.equal(r('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig'), '[redacted]')
+    assert.equal(r('Authorization: Basic dXNlcjpwYXNz'), 'Authorization: Basic [redacted]')
+    assert.equal(r('https://user:pass@example.test/path'), 'https://[redacted]@example.test/path')
+    assert.equal(r('mail me@example.test'), 'mail [email]')
+    assert.equal(r('password: secret123'), 'password: [redacted]')
+  } finally { globalThis.window = previous }
+})
+
+test('last visit payload, openSession and redaction are behavioral', async () => {
+  const previous = globalThis.window
+  let loadedBookmarks
+  let loadedNotes
+  globalThis.window = { __ModuleLoader__: { load: (m) => { if (m.id === '@stratum/spiral-bookmarks') loadedBookmarks = m; if (m.id === '@stratum/spiral-notes') loadedNotes = m } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now())
+    await import(new URL('../../spiral-notes/client.js', import.meta.url).href + '?t=' + Date.now())
+    const React = { createElement: () => null, useEffect: () => {}, useRef: () => ({ current: null }), useState: (v) => [v, () => {}] }
+    const bookmarks = loadedBookmarks.factory(() => React)
+    const notes = loadedNotes.factory(() => React)
+    const payload = bookmarks.__test.visitPayload({ messageId: 'm1', offset: 42, goal: { goal: { objective: 'цель' } }, todos: [{ content: 'делать', status: 'pending' }], now: '2026-12-16T00:00:00.000Z' })
+    assert.equal(payload.bookmarkId, '')
+    assert.equal(payload.label, 'Последний визит')
+    assert.equal(payload.offset, 42)
+    assert.equal(payload.context.goal, 'цель')
+    assert.equal(payload.context.plan[0].content, 'делать')
+    const opened = []
+    assert.equal(bookmarks.__test.openSessionWith({ get: () => ({ openSession: (id) => opened.push(id) }) }, 's9'), true)
+    assert.deepEqual(opened, ['s9'])
+    assert.equal(bookmarks.__test.openSessionWith({ get: () => null }, 's9'), false)
+    const vectors = ['Bearer abc.def', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig', 'Authorization: Basic dXNlcjpwYXNz', 'https://user:pass@example.test/path', 'password: secret123', 'mail me@example.test', 'sk-abcdefgh.xyz']
+    for (const v of vectors) assert.equal(bookmarks.__test.redact(v), notes.__test.redact(v), v)
+  } finally { globalThis.window = previous }
+})

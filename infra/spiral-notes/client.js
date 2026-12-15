@@ -37,6 +37,8 @@ window.__ModuleLoader__.load({
         .replace(/\b(?:xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{20,})\b/g, '[redacted]')
         .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted]')
         .replace(/(["']?(?:token|password|passwd|api[_-]?key|secret)["']?\s*[:=]\s*["']?)([^"'\s,;}]+)/gi, '$1[redacted]')
+        .replace(/\bBasic\s+[A-Za-z0-9+/=]{8,}/g, 'Basic [redacted]')
+        .replace(/:\/\/[^/\s:@]+:[^@\s]+@/g, '://[redacted]@')
         .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[email]')
     }
     function clean(value, max = 2000) { return redact(value).trim().slice(0, max) }
