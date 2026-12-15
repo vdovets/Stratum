@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T13:13:50.870Z",
-  "commit": "4c20b73",
+  "generatedAt": "2026-12-15T17:50:23.745Z",
+  "commit": "aec3a5f",
   "totals": {
-    "files": 1608,
-    "bytes": 17317231,
+    "files": 1609,
+    "bytes": 17335551,
     "byType": {
-      "docs": 725,
+      "docs": 726,
       "other": 31,
       "config": 166,
       "code": 324,
@@ -16,19 +16,19 @@
       "shell": 65
     },
     "typeBytes": {
-      "docs": 6208371,
+      "docs": 6225787,
       "other": 206311,
-      "config": 406652,
+      "config": 407556,
       "code": 3040039,
       "tests": 1267257,
       "assets": 5811730,
       "data": 148223,
       "shell": 228648
     },
-    "modules": 28,
+    "modules": 29,
     "codeModules": 19,
     "pages": 63,
-    "entities": 341,
+    "entities": 343,
     "entityByType": {
       "ST": 20,
       "DM": 33,
@@ -39,13 +39,13 @@
       "NW": 3,
       "BT": 8,
       "PR": 70,
-      "DC": 110,
+      "DC": 111,
       "EX": 12,
-      "PL": 28,
+      "PL": 29,
       "EN": 1,
       "RC": 10
     },
-    "hash": "230b5a963a29e80a7f2e4be9ae36839bffafc75885daf1679b758044716a2841"
+    "hash": "ac4914a31b7e42e4caef38fee632e8dd2198a64f8e6617cc952fd41f11538747"
   },
   "modules": [
     {
@@ -383,6 +383,18 @@
       "bytes": 130087,
       "hash": "e40e64259190378f32912c997e7a3ae0272aa7fb686612a0c263bb94f5580040",
       "source": "package"
+    },
+    {
+      "id": "PL-29",
+      "name": "@stratum/spiral-finance",
+      "version": "0.1.0",
+      "path": "",
+      "description": "",
+      "status": "⏸ запланирован 2026-12-15 (E6.2); кода/вкладки/установки ещё нет",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
     }
   ],
   "files": [
@@ -1003,6 +1015,12 @@
       "type": "code",
       "bytes": 2552,
       "sha256": "4f2d7321e8b87461c8d99de851ce49a9f402f34f76ece9a87697a3cbeaf1487c"
+    },
+    {
+      "path": "docs/finance-plugin.md",
+      "type": "docs",
+      "bytes": 14018,
+      "sha256": "50e1e5ffdd48d416e367a0ff19e633784eec0b0dfb7fedb70a8f7bb4b17e3ecb"
     },
     {
       "path": "docs/github-rules.md",
@@ -1661,8 +1679,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 153820,
-      "sha256": "9c202ab5fcf08b00896a10010fb5ca8b5c3bf4187c2bca01228e44f1383ba759"
+      "bytes": 155399,
+      "sha256": "616c6c1761a3652229571b3e598f548f890b6528a05ba23ab9cc0c7bea58f8bb"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2315,8 +2333,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 52411,
-      "sha256": "207898795b2e1762bc913f0628251c6bca2a041de0d6e0feeaa881cd176f23b8"
+      "bytes": 53315,
+      "sha256": "bf9d9f1041b3d60bb5bfc698759a9b6811d8f959c460cd119ebe42ab807e709a"
     },
     {
       "path": "docs/program/README.md",
@@ -2597,8 +2615,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 43216,
-      "sha256": "17e0fba24798a716a17ba2dfaf282974dc3f9cd1bc8d0eefe2587b4d69bd36ea"
+      "bytes": 43628,
+      "sha256": "fb7f70555a5ab274825cfcbf8000d9e346e2744b16a0ba7129bcb1230503b917"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2639,8 +2657,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 67461,
-      "sha256": "fa61a8f17de3b3a7b9839c4f14ee60e2d71c13036b09cd1c8b1d536452973fff"
+      "bytes": 68262,
+      "sha256": "29fef57a66eaca225e89a3b0b2fc944a6ffa2843ad9e00c775c33f4a780cb6bc"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -3965,8 +3983,8 @@
     {
       "path": "docs/sessions/2026-12-14-spiral-ui-tabs.md",
       "type": "docs",
-      "bytes": 8040,
-      "sha256": "2b4ee880662dcbbb226c85504d871330e485d437dc12f7f3d3d5a551e7b03924"
+      "bytes": 8646,
+      "sha256": "37055bd58ec2aaf062e7e0ab0d7b2243986edb7e84a109c9a462a544b8f9446f"
     },
     {
       "path": "docs/sessions/2026-12-14-triplex-12.md",
