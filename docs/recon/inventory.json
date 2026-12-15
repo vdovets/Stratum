@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:00:14.388Z",
-  "commit": "f4eea01",
+  "generatedAt": "2026-12-15T22:01:26.173Z",
+  "commit": "5448df0",
   "totals": {
-    "files": 1634,
-    "bytes": 17396285,
+    "files": 1639,
+    "bytes": 17400144,
     "byType": {
       "docs": 732,
       "other": 31,
-      "config": 182,
+      "config": 186,
       "code": 325,
       "tests": 208,
       "assets": 88,
       "data": 2,
-      "shell": 66
+      "shell": 67
     },
     "typeBytes": {
-      "docs": 6264483,
+      "docs": 6265013,
       "other": 206311,
-      "config": 413595,
+      "config": 415075,
       "code": 3050826,
       "tests": 1271052,
       "assets": 5811730,
       "data": 148223,
-      "shell": 230065
+      "shell": 231914
     },
     "modules": 29,
     "codeModules": 19,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "2474b3aeabb75d02cd79c6c596f750adbd4aa77b324cd9848f80236d8d498fb9"
+    "hash": "226c11313bbda0a360d1182328c8a3c37bc26410b46c98f574ad305b95c1f560"
   },
   "modules": [
     {
@@ -4199,14 +4199,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 4149,
-      "sha256": "0cd64f2652ce4bfa57185c6df2dc6c47141885f4938d406ea20bba26db7ed134"
+      "bytes": 4353,
+      "sha256": "ed31a38c04076be29142fe8979a4fd57367f8d6094b5db08db89f092f04a1283"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 6824,
-      "sha256": "0474b8a45f1f35dbfc3d2d44d43f1a6d232af5f5de820b685b4554a63d5c7083"
+      "bytes": 7267,
+      "sha256": "4adc181d18c3c4fe3c38e114ddfc77cee25f88ec113ab21264a8ce41e1b22f91"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6141,6 +6141,18 @@
       "sha256": "343681050c229b33b836e6cacb176bf76dea8d5096d8ba5d212d5e46eb4dcd0e"
     },
     {
+      "path": "infra/reglament/audit-snapshot.service",
+      "type": "config",
+      "bytes": 326,
+      "sha256": "234e9cc652a5dbd21795d4a32dc3cf22c81c7985094673013bac715adfcc083d"
+    },
+    {
+      "path": "infra/reglament/audit-snapshot.timer",
+      "type": "config",
+      "bytes": 220,
+      "sha256": "018d539a5661107da00b5ac0810af5fb9cd9c7e8f3ede61fe1a6fe0038de2219"
+    },
+    {
       "path": "infra/reglament/audit.service",
       "type": "config",
       "bytes": 307,
@@ -6201,6 +6213,18 @@
       "sha256": "cee451fb0cec5d6b1f4dee795e1ded785d035cde04a0285cda5687b302963e7c"
     },
     {
+      "path": "infra/reglament/plane-reconcile.service",
+      "type": "config",
+      "bytes": 302,
+      "sha256": "537343cadc42e534d4b844ded14d9f5c2f106f016b5f55d922c08d983a8ea877"
+    },
+    {
+      "path": "infra/reglament/plane-reconcile.timer",
+      "type": "config",
+      "bytes": 189,
+      "sha256": "931e8b3091f46841a87861dfe6f05a51afb80de44f3016ff9ac3c9c3662f9f1d"
+    },
+    {
       "path": "infra/reglament/pr-behind.service",
       "type": "config",
       "bytes": 289,
@@ -6215,8 +6239,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 3777,
-      "sha256": "922ef44067ac640a9ceb46540959e5f429b5d3935ff48b9b625c8667d4b4a6e6"
+      "bytes": 4103,
+      "sha256": "843816543e4447515787c8a510b1454cc9bce47e4c9bf4e902d666404f41a4e2"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -8749,6 +8773,12 @@
       "type": "shell",
       "bytes": 2889,
       "sha256": "1970eb713acc460dfa01bff8123ed8fc5f3a89ab89cea840cae22086e75eeff5"
+    },
+    {
+      "path": "scripts/audit-snapshot-run.sh",
+      "type": "shell",
+      "bytes": 1849,
+      "sha256": "08b4f6ea268e1a4f4be717381ab3e899e71433b3d9578e9133ef51459284371c"
     },
     {
       "path": "scripts/audit-snapshot.sh",

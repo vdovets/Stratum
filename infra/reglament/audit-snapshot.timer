@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: снимок аудита за прошлый месяц
+
+[Timer]
+OnCalendar=*-*-01 10:00:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=audit-snapshot.service
+
+[Install]
+WantedBy=timers.target

@@ -45,7 +45,9 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 Юниты: `pr-behind.timer` (ежечасно :15), `plane-am.timer`, `plane-pm.timer`,
 `audit.timer`, `host-pulse.timer`, `circle.timer`, `savings-weekly.timer` (Пн 09:15 — отчёт
 «Сэкономлено»: письмо и тема Telegram; считает запуски из `inbox/reglament/runs.jsonl`,
-расход — через `token-report`, оценку — по `docs/tasks/savings-baseline.json`). Установка и откат —
+расход — через `token-report`, оценку — по `docs/tasks/savings-baseline.json`),
+`plane-reconcile.timer` (09:10 — сверка Plane ↔ DSH) и `audit-snapshot.timer` (1-е число
+10:00 — месячный снимок аудита в ветке `docs/audit-<YYYY-MM>` с PR). Установка и откат —
 `infra/reglament/README.md`; после проверки соответствующие расписания DSH
 снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
 `kind: "host"`, `unit` — имя таймера.

@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: снимок аудита за прошлый месяц
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh audit-snapshot 'bash scripts/audit-snapshot-run.sh'
+Nice=10
+TimeoutStartSec=3600

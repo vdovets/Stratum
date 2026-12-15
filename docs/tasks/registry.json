@@ -104,11 +104,11 @@
     {
       "id": "audit-snapshot",
       "title": "Снимок аудита",
-      "kind": "dsh",
-      "sessionTitle": "Снимок аудита за прошлый месяц",
-      "schedule": "1-го числа 10:00",
-      "command": "bash scripts/audit-snapshot.sh",
-      "note": "этап 1: systemd"
+      "kind": "host",
+      "schedule": "1-е число 10:00",
+      "command": "bash scripts/audit-snapshot-run.sh",
+      "note": "systemd-таймер (infra/reglament): снимок прошлого месяца, ветка docs/audit-<YYYY-MM>, PR",
+      "unit": "audit-snapshot.timer"
     },
     {
       "id": "debt-sweep",
@@ -172,6 +172,15 @@
       "schedule": "Пн 09:15",
       "command": "node scripts/savings-report.mjs --tg --mail",
       "note": "systemd-таймер (infra/reglament); запуски из inbox/reglament/runs.jsonl + token-report; тема Telegram «Сэкономлено» и письмо"
+    },
+    {
+      "id": "plane-reconcile",
+      "title": "Сверка Plane ↔ DSH",
+      "kind": "host",
+      "unit": "plane-reconcile.timer",
+      "schedule": "ежедневно 09:10",
+      "command": "node scripts/plane-reconcile.mjs --send",
+      "note": "systemd-таймер (infra/reglament); расхождения — в тему «Планер · алерты»"
     }
   ]
 }
