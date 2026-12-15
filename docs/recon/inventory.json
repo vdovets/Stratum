@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:56:21.832Z",
-  "commit": "bbcaa86",
+  "generatedAt": "2026-12-15T22:57:14.965Z",
+  "commit": "9efdf51",
   "totals": {
     "files": 1667,
-    "bytes": 17528453,
+    "bytes": 17528929,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,9 +16,9 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6287438,
+      "docs": 6288045,
       "other": 207375,
-      "config": 421327,
+      "config": 421196,
       "code": 3125870,
       "tests": 1294460,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "743ee4a526004cb58386190a72436737e5d828d50a5b2be0344b2ee2bb5dd641"
+    "hash": "069e9b87d759d4bb51acbeded535a1680f7dff9adf4163afef8cadb4c4b78b5d"
   },
   "modules": [
     {
@@ -629,8 +629,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 266082,
-      "sha256": "724d73fe2ee869e6826d90e9b9556ab8e428565c7ed7bd69f47c13704d0316eb"
+      "bytes": 266689,
+      "sha256": "aee49a195e073f2d7c54cd7d1f1814867975029aa1948359c9fd262822491fca"
     },
     {
       "path": "docs/backup-checks.md",
@@ -2027,8 +2027,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 15852,
-      "sha256": "704f03a3c0d8006437948abab896416620ecfb4e13b6dd8bd1c1bcc516db6f4e"
+      "bytes": 15721,
+      "sha256": "10718da3f3e9f186fb64b55e3ce463edb6321ad38aa82611620cd57686218349"
     },
     {
       "path": "docs/portal/commands_page.py",
