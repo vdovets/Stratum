@@ -59,14 +59,16 @@ window.__ModuleLoader__.load({
       return (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
     }
     function isCandidate(value) {
-      return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.noteId === 'string' &&
-        typeof value.sessionId === 'string' && typeof value.quote === 'string' && typeof value.comment === 'string' &&
-        typeof value.tag === 'string' && typeof value.anchor === 'string' &&
-        ['quarantine', 'promoted', 'rejected'].includes(value.status) && typeof value.createdAt === 'string' &&
-        !Number.isNaN(new Date(value.createdAt).getTime()) && typeof value.promotedAt === 'string' &&
-        (value.status === 'promoted'
-          ? (value.promotedAt !== '' && !Number.isNaN(new Date(value.promotedAt).getTime()))
-          : value.promotedAt === '')
+      if (!value || typeof value !== 'object') return false
+      for (const key of ['id', 'noteId', 'sessionId', 'quote', 'comment', 'tag', 'anchor', 'status', 'createdAt', 'promotedAt']) {
+        if (typeof value[key] !== 'string') return false
+      }
+      if (value.id.length < 1 || value.id.length > 64 || value.noteId.length > 64 || value.sessionId.length > 64) return false
+      if (value.quote.length > 2000 || value.comment.length > 2000 || value.tag.length > 160 || value.anchor.length > 400) return false
+      if (!['quarantine', 'promoted', 'rejected'].includes(value.status)) return false
+      if (Number.isNaN(new Date(value.createdAt).getTime())) return false
+      if (value.status === 'promoted') return value.promotedAt !== '' && !Number.isNaN(new Date(value.promotedAt).getTime())
+      return value.promotedAt === ''
     }
     function readCandidates() {
       try {
@@ -75,7 +77,8 @@ window.__ModuleLoader__.load({
         const parsed = JSON.parse(raw)
         if (!Array.isArray(parsed)) return { candidates: [], error: 'Повреждённые кандидаты; не перезаписываю.' }
         const valid = parsed.filter(isCandidate)
-        if (valid.length !== parsed.length) return { candidates: valid, error: 'Некоторые кандидаты повреждены; не перезаписываю.' }
+        const ids = new Set(valid.map((c) => c.id))
+        if (valid.length !== parsed.length || ids.size !== valid.length) return { candidates: valid, error: 'Некоторые кандидаты повреждены или дублируются; не перезаписываю.' }
         return { candidates: valid, error: '' }
       } catch { return { candidates: [], error: 'Повреждённые кандидаты; не перезаписываю.' } }
     }
@@ -108,7 +111,13 @@ window.__ModuleLoader__.load({
       return ['# Кандидаты в память — карантин, не правило', '', ...rows].join('\n')
     }
     function isNote(value) {
-      return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.createdAt === 'string' && !Number.isNaN(new Date(value.createdAt).getTime()) && typeof value.quote === 'string' && typeof value.comment === 'string' && typeof value.tag === 'string' && typeof value.anchor === 'string'
+      if (!value || typeof value !== 'object') return false
+      for (const key of ['id', 'createdAt', 'quote', 'comment', 'tag', 'anchor']) {
+        if (typeof value[key] !== 'string') return false
+      }
+      if (value.id.length < 1 || value.id.length > 64) return false
+      if (value.quote.length > 4000 || value.comment.length > 2000 || value.tag.length > 160 || value.anchor.length > 400) return false
+      return !Number.isNaN(new Date(value.createdAt).getTime())
     }
     function readNotes(sessionId) {
       try {
@@ -117,7 +126,8 @@ window.__ModuleLoader__.load({
         const parsed = JSON.parse(raw)
         if (!Array.isArray(parsed)) return { notes: [], error: 'Повреждённые заметки; не перезаписываю.' }
         const valid = parsed.filter(isNote)
-        if (valid.length !== parsed.length) return { notes: valid, error: 'Некоторые заметки повреждены; не перезаписываю.' }
+        const ids = new Set(valid.map((n) => n.id))
+        if (valid.length !== parsed.length || ids.size !== valid.length) return { notes: valid, error: 'Некоторые заметки повреждены или дублируются; не перезаписываю.' }
         return { notes: valid, error: '' }
       } catch {
         return { notes: [], error: 'Повреждённые заметки; не перезаписываю.' }
@@ -190,13 +200,13 @@ window.__ModuleLoader__.load({
         } catch {}
       }
       const save = () => {
-        const quote = redact(selected).trim()
-        const body = redact(comment).trim()
+        const quote = clean(selected, 4000)
+        const body = clean(comment, 2000)
         if (!quote && !body) { setError('Выдели текст или напиши заметку.'); return }
         const current = readNotes(sessionId)
         if (current.error) { setError(current.error); setStoreError(current.error); return }
         const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-        const note = { id, sessionId, quote, comment: body, tag: redact(tag).trim(), anchor, createdAt: new Date().toISOString() }
+        const note = { id, sessionId, quote, comment: body, tag: clean(tag, 160), anchor: clean(anchor, 400), createdAt: new Date().toISOString() }
         try {
           const next = [note, ...current.notes]
           window.localStorage.setItem(KEY(sessionId), JSON.stringify(next))
@@ -220,6 +230,7 @@ window.__ModuleLoader__.load({
       const promote = (id) => {
         const current = readCandidates()
         if (current.error) { setCandError(current.error); return }
+        if (!current.candidates.some((c) => c.id === id)) { setCandError('Кандидат не найден.'); return }
         const next = current.candidates.map((c) => c.id === id ? promoteCandidate(c) : c)
         try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось повысить кандидата.') }
       }
@@ -238,15 +249,16 @@ window.__ModuleLoader__.load({
       const resetCandidates = () => {
         try {
           const current = readCandidates()
-          if (current.candidates.length) window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(current.candidates))
+          const next = Array.from(new Map(current.candidates.map((c) => [c.id, c])).values())
+          if (next.length) window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next))
           else window.localStorage.removeItem(CANDIDATES_KEY)
-          setCandidates(current.candidates); setCandError(''); setExportText('')
+          setCandidates(next); setCandError(''); setExportText('')
         } catch { setCandError('Не удалось сбросить повреждённых кандидатов.') }
       }
       const downloadExport = () => {
         try {
           if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') { setError('Экспорт недоступен в этом окружении.'); return }
-          const blob = new Blob([exportText || exportCandidates(candidates)], { type: 'text/markdown;charset=utf-8' })
+          const blob = new Blob([exportCandidates(candidates)], { type: 'text/markdown;charset=utf-8' })
           const url = URL.createObjectURL(blob)
           const a = document.createElement('a')
           a.href = url
@@ -257,6 +269,14 @@ window.__ModuleLoader__.load({
           setTimeout(() => URL.revokeObjectURL(url), 1000)
         } catch { setError('Не удалось скачать экспорт.') }
       }
+      useEffect(() => {
+        if (!open) return undefined
+        const onStorage = (event) => {
+          if (!event.key || event.key === CANDIDATES_KEY || event.key.startsWith('stratum-notes:v1:')) load()
+        }
+        window.addEventListener('storage', onStorage)
+        return () => window.removeEventListener('storage', onStorage)
+      }, [open, sessionId])
       useEffect(() => {
         if (!open) return undefined
         const onKey = (event) => { if (event.key === 'Escape') { setOpen(false); if (triggerRef.current) triggerRef.current.focus() } }
