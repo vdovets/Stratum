@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T21:55:01.135Z",
-  "commit": "55d0f45",
+  "generatedAt": "2026-12-15T21:58:47.750Z",
+  "commit": "8b1aa5e",
   "totals": {
-    "files": 1627,
-    "bytes": 17369727,
+    "files": 1633,
+    "bytes": 17386854,
     "byType": {
       "docs": 731,
       "other": 31,
-      "config": 178,
-      "code": 324,
-      "tests": 207,
+      "config": 182,
+      "code": 325,
+      "tests": 208,
       "assets": 88,
       "data": 2,
       "shell": 66
     },
     "typeBytes": {
-      "docs": 6254672,
+      "docs": 6255242,
       "other": 206311,
-      "config": 411386,
-      "code": 3040374,
-      "tests": 1267257,
+      "config": 413405,
+      "code": 3050826,
+      "tests": 1271052,
       "assets": 5811730,
       "data": 148223,
-      "shell": 229774
+      "shell": 230065
     },
     "modules": 29,
     "codeModules": 19,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "dc32cef0bca7bd34d5b974ae226bc3cd12ef6a0abc1a0e8c4eb8886186231940"
+    "hash": "c2342c2129417913109755c77183b0ce62d50dbe75b5eadf92b7dc7b9db18835"
   },
   "modules": [
     {
@@ -2805,6 +2805,12 @@
       "sha256": "cc8242064f6a51a8ff04d4625229369fcc09eb434565598adb8bff31afca81b6"
     },
     {
+      "path": "docs/savings/notify.json",
+      "type": "config",
+      "bytes": 406,
+      "sha256": "e05a3396005b7051d5a6d374e6fef0300f4c90fe83dc5d865a48b0dc86d21a7d"
+    },
+    {
       "path": "docs/secrets-contour.md",
       "type": "docs",
       "bytes": 4966,
@@ -4187,14 +4193,20 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 3868,
-      "sha256": "991a9decf77af78edc9913f31841af1b6f3587e203bca27312a726e34931b0a2"
+      "bytes": 4149,
+      "sha256": "0cd64f2652ce4bfa57185c6df2dc6c47141885f4938d406ea20bba26db7ed134"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 6370,
-      "sha256": "b48c11039baebc8c126407a05adcbd6bfc81e51590d8a673fa5556400ce30756"
+      "bytes": 6824,
+      "sha256": "0474b8a45f1f35dbfc3d2d44d43f1a6d232af5f5de820b685b4554a63d5c7083"
+    },
+    {
+      "path": "docs/tasks/savings-baseline.json",
+      "type": "config",
+      "bytes": 609,
+      "sha256": "9934efceded50432a5b3092ef63b13e91186620f25be580ea50d35ad321c302d"
     },
     {
       "path": "docs/tasks/status.json",
@@ -6197,14 +6209,26 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 3488,
-      "sha256": "bf9f2bf297fa8c85ccbc574a2c73eb21f04c2739e096bef6da0380f8acdd753e"
+      "bytes": 3777,
+      "sha256": "922ef44067ac640a9ceb46540959e5f429b5d3935ff48b9b625c8667d4b4a6e6"
     },
     {
       "path": "infra/reglament/run.sh",
       "type": "shell",
-      "bytes": 1126,
-      "sha256": "4cbee805fc6de3ba347814fcfeffc9639011469a91887e50f264f81329469cf3"
+      "bytes": 1417,
+      "sha256": "36370ef4a70a98192226d28199b3516f7106780ad5cfc9ed81300d1700eb7716"
+    },
+    {
+      "path": "infra/reglament/savings-weekly.service",
+      "type": "config",
+      "bytes": 331,
+      "sha256": "1b19bf523318bcdbeddc8f22e1bfb53611ec8fbc2e510c7bd7bf053fd0850542"
+    },
+    {
+      "path": "infra/reglament/savings-weekly.timer",
+      "type": "config",
+      "bytes": 219,
+      "sha256": "4022723ebe5c178fa35b401f025b2d8c6670cec2e352a536bdae239dfaea3263"
     },
     {
       "path": "infra/search-mcp/docker-compose.yml",
@@ -9967,6 +9991,18 @@
       "type": "tests",
       "bytes": 2575,
       "sha256": "17c5bf8eabd3b7123c6c26b235ad579105ab2396c2da57723a459e0548425159"
+    },
+    {
+      "path": "scripts/savings-report.mjs",
+      "type": "code",
+      "bytes": 10452,
+      "sha256": "9238a45352b7f2604dd98c88f4e9af6937ebe5842653321d6e0b60b050240f3d"
+    },
+    {
+      "path": "scripts/savings-report.test.mjs",
+      "type": "tests",
+      "bytes": 3795,
+      "sha256": "6d72d1fb0c9780855c3314bcb9112e1b27491b02e4b17d81542d5dae61dfa62b"
     },
     {
       "path": "scripts/second-opinion.mjs",
