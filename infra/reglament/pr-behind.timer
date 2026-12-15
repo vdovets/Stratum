@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: догон behind PR
+
+[Timer]
+OnCalendar=*-*-* *:15:00
+RandomizedDelaySec=2m
+Persistent=true
+Unit=pr-behind.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: дайджест Plane (вечер)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh plane-pm 'node scripts/plane-digest.mjs evening'
+Nice=10
+TimeoutStartSec=3600
