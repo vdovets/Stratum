@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:17:06.947Z",
-  "commit": "b04793a",
+  "generatedAt": "2026-12-15T22:18:46.390Z",
+  "commit": "a1d1eb2",
   "totals": {
     "files": 1643,
-    "bytes": 17415864,
+    "bytes": 17416741,
     "byType": {
       "docs": 735,
       "other": 31,
@@ -16,7 +16,7 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6273786,
+      "docs": 6274663,
       "other": 206311,
       "config": 415287,
       "code": 3057561,
@@ -28,7 +28,7 @@
     "modules": 29,
     "codeModules": 19,
     "pages": 64,
-    "entities": 344,
+    "entities": 345,
     "entityByType": {
       "ST": 20,
       "DM": 33,
@@ -38,14 +38,14 @@
       "DT": 17,
       "NW": 3,
       "BT": 8,
-      "PR": 70,
+      "PR": 71,
       "DC": 112,
       "EX": 12,
       "PL": 29,
       "EN": 1,
       "RC": 10
     },
-    "hash": "94a165dddb83c8aa55b26f47d5293d4cf6ddd793bd8369a2602b4997d48983c1"
+    "hash": "15b20228247220b84844fa82a220998e121caae7624c4c8fec27c13dff0df74b"
   },
   "modules": [
     {
@@ -1925,8 +1925,8 @@
     {
       "path": "docs/portal-map.md",
       "type": "docs",
-      "bytes": 21196,
-      "sha256": "fa0d59a56a03a2c4e24664182f08979e2cada5657d1039a5a2c3ae6591dff94d"
+      "bytes": 21468,
+      "sha256": "d034834944bbe24b89d73d98683ad50eb0fec2562d84f488e9b07a9de81a7350"
     },
     {
       "path": "docs/portal-pulse.md",
@@ -2639,8 +2639,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 43800,
-      "sha256": "747c6df340f9426e1d57e054f03b9c256ac2f84a54a855e9b2167bc8b6a4fd76"
+      "bytes": 43978,
+      "sha256": "067ba47a98949e68b329d592e88b8bb5d16a602515ef899c29c178d022e5ca6f"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2681,8 +2681,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 68738,
-      "sha256": "7b8c69d43ef2a792b2ddb437a8460f030fa0f0271bc798072c25b1fe0e330907"
+      "bytes": 69165,
+      "sha256": "d9b727a8185354d29d12154a137014b9d1ec83770c8048dcfe5fbce4c48066d8"
     },
     {
       "path": "docs/recon/run-report.md",
