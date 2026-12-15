@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:01:26.173Z",
-  "commit": "5448df0",
+  "generatedAt": "2026-12-15T22:06:04.738Z",
+  "commit": "6fc2ef2",
   "totals": {
-    "files": 1639,
-    "bytes": 17400144,
+    "files": 1640,
+    "bytes": 17403108,
     "byType": {
-      "docs": 732,
+      "docs": 733,
       "other": 31,
       "config": 186,
       "code": 325,
@@ -16,7 +16,7 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6265013,
+      "docs": 6267977,
       "other": 206311,
       "config": 415075,
       "code": 3050826,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "226c11313bbda0a360d1182328c8a3c37bc26410b46c98f574ad305b95c1f560"
+    "hash": "60a9750f7ad9680ec6dcd5fe0dc1a38897d8821ac16b2842d0731bea6be9114c"
   },
   "modules": [
     {
@@ -1189,6 +1189,12 @@
       "type": "docs",
       "bytes": 4547,
       "sha256": "471cec74e0087b7cfd498aeeeb8d78c7aa5939be933726ea6e7c2bf21aaff47f"
+    },
+    {
+      "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
+      "type": "docs",
+      "bytes": 2964,
+      "sha256": "077e8b313e570e068d4478ef986630c0e363cdd670309ec62ae5aee2496bedae"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
