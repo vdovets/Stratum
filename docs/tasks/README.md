@@ -61,7 +61,10 @@ PR; очередь не правится, перенесённое помнит 
 `journal-polygon.timer` (01:00 и 13:00 — `scripts/journal-test.sh` в Playwright-контейнере:
 `journal/test-status.json` + `test-findings.json` → PR и деплой портала; новые FAIL — находки, не чинятся),
 `first-runs-remind.timer` (одноразово 16.12 09:30 CET — напоминание без ИИ проверить первые
-прогоны analytics-refresh и journal-polygon; тема «Хост» + `stratum@stratum.is`). Установка и откат —
+прогоны analytics-refresh и journal-polygon; тема «Хост» + `stratum@stratum.is`),
+`github-cycle.timer` (ежедневно 09:30 — механическая часть GitHub-цикла: rules-check,
+github-audit --tg, pr-update-all --apply, collab-metrics → письмо [GH]; предложения и
+loop.md — суждение, не в таймере). Установка и откат —
 `infra/reglament/README.md`; после проверки соответствующие расписания DSH
 снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
 `kind: "host"`, `unit` — имя таймера.

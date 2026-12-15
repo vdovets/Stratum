@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T23:46:31.670Z",
-  "commit": "c6562ef",
+  "generatedAt": "2026-12-15T23:47:45.033Z",
+  "commit": "9d427a0",
   "totals": {
-    "files": 1678,
-    "bytes": 17619480,
+    "files": 1681,
+    "bytes": 17621810,
     "byType": {
       "docs": 739,
       "other": 32,
-      "config": 202,
+      "config": 204,
       "code": 333,
       "tests": 213,
       "assets": 88,
       "data": 2,
-      "shell": 69
+      "shell": 70
     },
     "typeBytes": {
-      "docs": 6338409,
+      "docs": 6338793,
       "other": 207375,
-      "config": 441453,
+      "config": 442054,
       "code": 3134383,
       "tests": 1297695,
       "assets": 5811730,
       "data": 148223,
-      "shell": 240212
+      "shell": 241557
     },
     "modules": 29,
     "codeModules": 20,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "227183845f0b993b41060533ba23eb7d2b83e44376837153cf12369cc5fb7b1b"
+    "hash": "8d6f4357274547d2174cdb6a6a4e10f77cfea60607093b047130fb58b99cf010"
   },
   "modules": [
     {
@@ -4235,14 +4235,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 6134,
-      "sha256": "4cf0e0c23d674e6f98e20ea1bee324e87d4638d718325d9547207390373a532b"
+      "bytes": 6414,
+      "sha256": "dee2fb15391cc879d168d735c1dc55a66b1a236a31ede4a89f8d265e585227de"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 8954,
-      "sha256": "9415ff98aa4c82aae186abc125a3f1d87b6b5f2ef04a1b4b6479d192c18f58fc"
+      "bytes": 9022,
+      "sha256": "fa5de2138622e5b0110cecd40c3d8b668c75a33af1a1e39636809485d2d8633f"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6249,6 +6249,18 @@
       "sha256": "0d70c9a8373b18b1a876cbb62dc880d18c3a506293b0a1f8a89526ac33b7377b"
     },
     {
+      "path": "infra/reglament/github-cycle.service",
+      "type": "config",
+      "bytes": 319,
+      "sha256": "5c6fc3ad40e5952a2a65048268285cdd7e497ec3282ebee6b2425a1e96aa1fb6"
+    },
+    {
+      "path": "infra/reglament/github-cycle.timer",
+      "type": "config",
+      "bytes": 214,
+      "sha256": "fd70f61eecfe471942876303a197fc317a4eb97935641debd68c83995ffdbff8"
+    },
+    {
       "path": "infra/reglament/host-pulse.service",
       "type": "config",
       "bytes": 285,
@@ -6347,8 +6359,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 5061,
-      "sha256": "511472c1dc8b9f027d6767472d9f916c1137d009df4dd270d8f5591980f1a426"
+      "bytes": 5165,
+      "sha256": "f4c7194e70853cea14f416a3face49ed63b903b9de9bbb962d7f346436be4492"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -9409,6 +9421,12 @@
       "type": "tests",
       "bytes": 3695,
       "sha256": "3e30ef585a6778b5ea46d6030c97cf20948e86d8f9a41dd079d84bcc4186e164"
+    },
+    {
+      "path": "scripts/github-cycle-run.sh",
+      "type": "shell",
+      "bytes": 1345,
+      "sha256": "47b840ff964865a0d5dc2f5123de590f4317067c79a0ae72ae58040154e2a73b"
     },
     {
       "path": "scripts/github-mail.mjs",

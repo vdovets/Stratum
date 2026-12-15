@@ -68,11 +68,11 @@
     {
       "id": "github-loop",
       "title": "GitHub-цикл",
-      "kind": "dsh",
-      "sessionTitle": "Ежедневный аудит порядка в GitHub",
+      "kind": "host",
       "schedule": "ежедневно 09:30",
-      "command": "scripts/github-audit.mjs + collab-metrics + отчёт",
-      "note": "остаётся за ИИ: формулировки предложений"
+      "command": "bash scripts/github-cycle-run.sh",
+      "note": "systemd-таймер: rules-check + github-audit --tg + pr-update-all --apply + collab-metrics → письмо [GH]; предложения/loop.md/improvements.json — суждение, вне таймера",
+      "unit": "github-cycle.timer"
     },
     {
       "id": "pulse",
