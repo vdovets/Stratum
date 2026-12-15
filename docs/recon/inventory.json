@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T21:44:19.808Z",
-  "commit": "f68d46d",
+  "generatedAt": "2026-12-15T21:44:40.134Z",
+  "commit": "ba19333",
   "totals": {
     "files": 1627,
-    "bytes": 17368698,
+    "bytes": 17368711,
     "byType": {
       "docs": 731,
       "other": 31,
@@ -16,9 +16,9 @@
       "shell": 66
     },
     "typeBytes": {
-      "docs": 6254291,
+      "docs": 6254376,
       "other": 206311,
-      "config": 410941,
+      "config": 410869,
       "code": 3040171,
       "tests": 1267257,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "3cb31d3cfaae88e07ca6459a0be1b03163edca0b692f9c42d9e505f822361f98"
+    "hash": "b275266b5812631ea6f99500eeb46cf4fcddff96ad40f04a810afa3040817c60"
   },
   "modules": [
     {
@@ -1643,8 +1643,8 @@
     {
       "path": "docs/inventory-engine.md",
       "type": "docs",
-      "bytes": 7583,
-      "sha256": "b35daa4ca808903a42bbe32ef9a70aa5ce0e948419bd83216e6dda32fd173be9"
+      "bytes": 7668,
+      "sha256": "169f782a946a19e768e8e89b01dc8f60b3c1130853b92583a34964bcbe2198d9"
     },
     {
       "path": "docs/inventory-system.md",
@@ -6713,8 +6713,8 @@
     {
       "path": "infra/tgbridge/docker-compose.yml",
       "type": "config",
-      "bytes": 1500,
-      "sha256": "81af9721d6a4f5ab1bf85e4be3b661dfa1f88eb62867761c47220027a310f7ee"
+      "bytes": 1428,
+      "sha256": "b5ac2841de592000186adb6ba331c3d5bc16f3ca4322fcb128c67ed7d873a502"
     },
     {
       "path": "infra/tgbridge/README.md",

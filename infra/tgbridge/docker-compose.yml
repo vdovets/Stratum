@@ -16,7 +16,6 @@ services:
       # Боту нужны ключ модели, токен Portainer и SMTP-секрет; остальные секреты стека dsh — нет.
       - /opt/stacks/dsh/secrets/deepseek.env:/run/secrets-deepseek/deepseek.env:ro
       - /opt/stacks/dsh/secrets/portainer-token:/run/secrets-deepseek/portainer-token:ro
-      - /opt/stacks/dsh/secrets/yandex-smtp:/run/secrets/yandex-smtp:ro
       - /opt/stacks/dsh/secrets/yandex-smtp:/run/secrets-deepseek/yandex-smtp:ro
       - /opt/stacks/tgbridge/data:/data
       - /opt/stacks/dsh/home:/root/.dsh
