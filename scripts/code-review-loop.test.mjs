@@ -136,11 +136,13 @@ test('reviewGate: changed modules need a reviewer run after tests', () => {
     row({ id: 'a', path: 'infra/a', testsAt: '2026-12-15T00:00:00.000Z', review: 'pending' }),
     row({ id: 'b', path: 'infra/b', testsAt: '2026-12-15T00:00:00.000Z', review: 'findings', reviewAt: '2026-12-15T00:01:00.000Z' }),
     row({ id: 'c', path: 'infra/c', testsAt: '2026-12-15T00:02:00.000Z', review: 'pass', reviewAt: '2026-12-15T00:01:00.000Z', reviewStreak: 1 }),
+    row({ id: 'd', path: 'infra/d', testsAt: '2026-12-15T00:00:00.000Z', review: 'fail', reviewAt: '2026-12-15T00:01:00.000Z' }),
   ] }
   assert.deepEqual(changedModules(data, ['infra/a/x.js']).map((m) => m.id), ['a'])
   assert.match(reviewGate(data, ['infra/a/x.js']).join('\n'), /a: ревьюер не прогонялся/)
   assert.deepEqual(reviewGate(data, ['infra/b/x.js']), [])
   assert.match(reviewGate(data, ['infra/c/x.js']).join('\n'), /c: после прогона тестов/)
+  assert.match(reviewGate(data, ['infra/d/x.js']).join('\n'), /d: ревьюер нашёл блокер/)
   assert.deepEqual(reviewGate(data, ['docs/x.md']), [])
 })
 

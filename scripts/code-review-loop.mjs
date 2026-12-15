@@ -33,6 +33,10 @@ export function reviewGate(data, files) {
       errors.push(`${m.id}: ревьюер не прогонялся (review: pending)`)
       continue
     }
+    if (m.review === 'fail') {
+      errors.push(`${m.id}: ревьюер нашёл блокер (review: fail)`)
+      continue
+    }
     const testsAt = Date.parse(m.testsAt || '')
     const reviewAt = Date.parse(m.reviewAt || '')
     if (Number.isFinite(testsAt) && (!Number.isFinite(reviewAt) || reviewAt < testsAt)) {

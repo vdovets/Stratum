@@ -4,7 +4,7 @@ branch: feat/spiral-ui-tabs-1
 pr: '#814'
 worktree: .worktrees/spiral-ui-tabs-1
 date: 2026-12-14
-guards: логик 5, навигатор 4, методист 4
+guards: логик 4, навигатор 3, методист 6
 status: в работе
 ---
 ## Цель
@@ -23,12 +23,12 @@ status: в работе
 ## Сомнения
 Токенов пока нет в снимке — не показываем выдуманные цифры; плагин не установлен, поэтому живой DOM проверен по исходникам DSH.
 ## Приёмка
-приёмка: 5 вопросов до кода — inbox/acceptance/2026-12-14-spiral-ui-tabs.md; 6 — 2026-12-15-spiral-bookmarks.md; 5 — 2026-12-15-spiral-bookmarks-auto.md; 5 — 2026-12-15-spiral-bookmarks-dom.md; 6 — 2026-12-15-spiral-notes-memory.md.
+приёмка: 5 вопросов до кода — inbox/acceptance/2026-12-14-spiral-ui-tabs.md; 6 — 2026-12-15-spiral-bookmarks.md; 5 — 2026-12-15-spiral-bookmarks-auto.md; 5 — 2026-12-15-spiral-bookmarks-dom.md; 6 — 2026-12-15-spiral-notes-memory.md; 5 — 2026-12-15-reviewer-rule.md (после кода).
 ## Публикация
 нет
-долгов заведено: 19 / в очередь: 15
+долгов заведено: 23 / в очередь: 19
 ## Дифф
 infra/spiral-notes/*, infra/spiral-bookmarks/*, infra/spiral-home; docs/portal/{plugins.md,code-review.json,code_review_page.py}, docs/dsh-plugins.md, docs/recon/{registry.md,matrix.md}, docs/program/plan.json, scripts/{portal-sync.mjs,code-review-loop.mjs,code-review-loop.test.mjs}, AGENTS.md, .github/workflows/plugins-ci.yml, docs/backlog.md, карточка.
 Второе мнение E6.9: запрос `inbox/second-opinion-code-spiral-notes-memory.md` ждёт владельца (сенсор «демон Perplexity не запущен»); ревью PR #814 (Standards+Spec, `origin/main`) — 6+7 находок, P1 исправлены, P2/P3 в бэклоге.
 Простыми словами: заметка может стать кандидатом в память, но сначала лежит в карантине и ждёт ручного «да» владельца.
-стражи: логик 5, навигатор 4, методист 4
+стражи: логик 4, навигатор 3, методист 6
