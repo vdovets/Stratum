@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T21:40:48.614Z",
-  "commit": "86a6819",
+  "generatedAt": "2026-12-15T21:42:10.339Z",
+  "commit": "f74c596",
   "totals": {
     "files": 1627,
-    "bytes": 17368747,
+    "bytes": 17369249,
     "byType": {
       "docs": 731,
       "other": 31,
@@ -16,9 +16,9 @@
       "shell": 66
     },
     "typeBytes": {
-      "docs": 6253923,
+      "docs": 6254338,
       "other": 206311,
-      "config": 411358,
+      "config": 411445,
       "code": 3040171,
       "tests": 1267257,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "7fbf4938e37632816ff39e4d9c8abf8a49a61f1b60074163098677f6866fddee"
+    "hash": "f7710fdb8a5ab08712399519fa0534c214701e17874ff69be4b562a7883c9d9b"
   },
   "modules": [
     {
@@ -1643,8 +1643,8 @@
     {
       "path": "docs/inventory-engine.md",
       "type": "docs",
-      "bytes": 7413,
-      "sha256": "954235a4fae4134553d4e302c27b12bdc9194a85450ba6ebae1acc1bb996bd54"
+      "bytes": 7583,
+      "sha256": "b35daa4ca808903a42bbe32ef9a70aa5ce0e948419bd83216e6dda32fd173be9"
     },
     {
       "path": "docs/inventory-system.md",
@@ -4211,8 +4211,8 @@
     {
       "path": "docs/telegram-bridge.md",
       "type": "docs",
-      "bytes": 104644,
-      "sha256": "7a7b6c239f6f7e403f3da3a391fac04f97a3c0dfc563f00ccd3af298f9a4d30d"
+      "bytes": 104889,
+      "sha256": "0dc9b1f5c6ccfff090521b9561ee770a40409624f1163cb58936e3c43cccd689"
     },
     {
       "path": "docs/telegram-tools.md",
@@ -6713,8 +6713,8 @@
     {
       "path": "infra/tgbridge/docker-compose.yml",
       "type": "config",
-      "bytes": 1453,
-      "sha256": "7dfaee17fdb450b5a7debb0052ca44b004df600e167fc5563bdf2073dd6bbaab"
+      "bytes": 1540,
+      "sha256": "19737c8aeb0025c9a0f303ead823784c14c34db1a2eb8be660b0f2c2f81c73b6"
     },
     {
       "path": "infra/tgbridge/README.md",

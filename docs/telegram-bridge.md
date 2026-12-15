@@ -628,6 +628,7 @@ General создавали сессию без привязки: ответы и
 | кого пускаем | `ALLOWED_CHATS` (чаты) и `ALLOWED_USERS` (люди, по умолчанию — личные chat_id) |
 | ключ DeepSeek для headless | `/opt/stacks/dsh/secrets/deepseek.env` (600) → `/run/secrets-deepseek/deepseek.env` |
 | токен Portainer (для задач вида «покажи контейнеры») | тот же каталог, файл `portainer-token` |
+| SMTP для отчётов инвентаризации | `/opt/stacks/dsh/secrets/yandex-smtp` → `/run/secrets/yandex-smtp` (запасной путь `/run/secrets-deepseek/yandex-smtp`; ключ в браузер не попадает) |
 
 Секреты читаются скриптом из файлов, а не через `env_file`: Portainer запускает
 compose внутри своего контейнера, где хостовых путей нет, и `env_file`

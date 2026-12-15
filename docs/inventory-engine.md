@@ -64,9 +64,9 @@ node scripts/inventory.mjs --json    # сводка в stdout
 
 - Telegram — тот же бот/темы, что у кросс-теста (`docs/recon/notify.json`:
   тема «Кросс-тест отчёт»); письмо — SMTP Яндекс 360 из
-  `/run/secrets/yandex-smtp` (как `scripts/recon-mail.mjs`; в мосте есть
-  запасной путь `/run/secrets-deepseek/yandex-smtp` — тот же секрет уже
-  смонтирован из стека dsh).
+  `/run/secrets/yandex-smtp` (как `scripts/recon-mail.mjs`); в compose моста
+  секрет смонтирован и туда, и запасным путём `/run/secrets-deepseek/yandex-smtp`
+  (на текущем хосте каталог секретов dsh уже смонтирован в `/run/secrets-deepseek`).
 - Скрипты `scripts/recon-tg.mjs` и `scripts/recon-mail.mjs` принимают
   `--report <путь>`; движок передаёт им `docs/recon/inventory-report.md`.
 - Если Telegram или почта недоступны, запуск всё равно фиксирует снимок и
@@ -90,7 +90,7 @@ node scripts/inventory.mjs --json    # сводка в stdout
   слой; сейчас фиксируются L0–L1.
 - Почтовый канал требует секрет `yandex-smtp` у моста: основной путь
   `/run/secrets/yandex-smtp`, запасной `/run/secrets-deepseek/yandex-smtp`
-  (существующий mount секретов dsh). Без него письмо не уйдёт, это будет
-  видно в статусе, а не скрыто.
+  (оба пути есть в compose моста; на хосте работает существующий mount dsh).
+  Без секрета письмо не уйдёт, это будет видно в статусе, а не скрыто.
 - `inventory.mjs --check` ловит расхождение снимка; он не заменяет собой
   ревьюера и не доказывает качество кода.
