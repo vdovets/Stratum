@@ -57,7 +57,9 @@ PR; очередь не правится, перенесённое помнит 
 (ежедневно 09:45 — пульс портала: прод 200/401, сборка = PAGES, links-check, возраст
 глубокого прогона ≤8 дн.; state.json + PR; проблема — `[CORE-ALERT]` и долг),
 `analytics-refresh.timer` (ежедневно 09:00 — `scripts/analytics.mjs` в коротком дереве; при
-изменении снимка — patch-бамп версии портала, CHANGELOG, PR и деплой портала; без изменений — тишина). Установка и откат —
+изменении снимка — patch-бамп версии портала, CHANGELOG, PR и деплой портала; без изменений — тишина),
+`journal-polygon.timer` (01:00 и 13:00 — `scripts/journal-test.sh` в Playwright-контейнере:
+`journal/test-status.json` + `test-findings.json` → PR и деплой портала; новые FAIL — находки, не чинятся). Установка и откат —
 `infra/reglament/README.md`; после проверки соответствующие расписания DSH
 снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
 `kind: "host"`, `unit` — имя таймера.
