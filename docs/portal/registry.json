@@ -188,6 +188,13 @@
       "checked": "2026-12-03"
     },
     {
+      "slug": "engine.html",
+      "title": "движок и задачи",
+      "group": "Инфраструктура",
+      "source": "docs/portal/engine_page.py",
+      "checked": "2026-12-16"
+    },
+    {
       "slug": "control.html",
       "title": "контроль",
       "group": "Контроль",

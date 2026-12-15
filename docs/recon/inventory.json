@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:06:04.738Z",
-  "commit": "6fc2ef2",
+  "generatedAt": "2026-12-15T22:17:06.947Z",
+  "commit": "b04793a",
   "totals": {
-    "files": 1640,
-    "bytes": 17403108,
+    "files": 1643,
+    "bytes": 17415864,
     "byType": {
-      "docs": 733,
+      "docs": 735,
       "other": 31,
       "config": 186,
-      "code": 325,
+      "code": 326,
       "tests": 208,
       "assets": 88,
       "data": 2,
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6267977,
+      "docs": 6273786,
       "other": 206311,
-      "config": 415075,
-      "code": 3050826,
+      "config": 415287,
+      "code": 3057561,
       "tests": 1271052,
       "assets": 5811730,
       "data": 148223,
@@ -27,7 +27,7 @@
     },
     "modules": 29,
     "codeModules": 19,
-    "pages": 63,
+    "pages": 64,
     "entities": 344,
     "entityByType": {
       "ST": 20,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "60a9750f7ad9680ec6dcd5fe0dc1a38897d8821ac16b2842d0731bea6be9114c"
+    "hash": "94a165dddb83c8aa55b26f47d5293d4cf6ddd793bd8369a2602b4997d48983c1"
   },
   "modules": [
     {
@@ -1973,8 +1973,8 @@
     {
       "path": "docs/portal/build.py",
       "type": "code",
-      "bytes": 111759,
-      "sha256": "c2a6bd1d5e0ef62e9d6134450a31093865f2acfc1d3e02ecd85d2807307cc285"
+      "bytes": 111875,
+      "sha256": "8c508ff6182ca7048c9d139f62f5f86fef404db5ecea6bd9d45aa2824bb36490"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -1991,8 +1991,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 41168,
-      "sha256": "ee93814befa8414233e8c965bbfcaf1db6ac1fb7814eaeea2f9e082330813abb"
+      "bytes": 41601,
+      "sha256": "08975dabbae95fb74077f30e3373c78f89b2207129f9faef3c678b1852c3f7aa"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2077,6 +2077,12 @@
       "type": "docs",
       "bytes": 6679,
       "sha256": "4e1825ed1716b6ba06ce3d89f5df136f9b84f5e9a5b8bfe395209acf2e1e93ce"
+    },
+    {
+      "path": "docs/portal/engine_page.py",
+      "type": "code",
+      "bytes": 6619,
+      "sha256": "8714527251ffd16d37ab2735df1d35625052e14b3d2984967420b822ff446e0b"
     },
     {
       "path": "docs/portal/guide.md",
@@ -2225,8 +2231,8 @@
     {
       "path": "docs/portal/registry.json",
       "type": "config",
-      "bytes": 12888,
-      "sha256": "1806af6927adcf2b6e25f695871c9c5cb411d9701ed0dfa1998a7a735f03a994"
+      "bytes": 13100,
+      "sha256": "ddd3c7536eb95757600549f5c1e506f996d2dcd1346f34625a437f3debd819ff"
     },
     {
       "path": "docs/portal/releases_page.py",
@@ -7047,6 +7053,12 @@
       "sha256": "446cfeca7a00790b4e6622e52d934486c9887d10c555dcc81cff43c86c3fb5c9"
     },
     {
+      "path": "journal/entries/2026-12-16-reglament-engine.md",
+      "type": "docs",
+      "bytes": 3436,
+      "sha256": "dddeb8050648e6cbd9c345c32a6bc0056257aa6f83186c457bd5d78e0ef82975"
+    },
+    {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
       "type": "docs",
       "bytes": 1389,
@@ -7279,6 +7291,12 @@
       "type": "docs",
       "bytes": 2821,
       "sha256": "0b1ce46d2cc6112536cfcdc2279b9b84f437b67d60c47e53fbe0776512925ddd"
+    },
+    {
+      "path": "journal/entries/en/2026-12-16-reglament-engine.md",
+      "type": "docs",
+      "bytes": 1940,
+      "sha256": "55cc6e8f825abfb644e1e046e05d6fd957fd23c44ef1668df6185affd44932d4"
     },
     {
       "path": "journal/incidents.json",
