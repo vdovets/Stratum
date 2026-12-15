@@ -2,6 +2,15 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/). Даты в UTC.
+## [1.33.2] — 2026-12-15
+
+### Added
+
+- **Инвентаризация через портал.** Маршруты `/inventory/state`, `/inventory/run` и
+  `/inventory/schedule`: состояние снимка, запуск `scripts/inventory.mjs --write`
+  с отчётом в Telegram и на почту, регламент по расписанию. POST требует маркер
+  `x-stratum-inventory: 1` и свой Origin; ручной запуск — не чаще раза в 5 минут.
+
 ## [1.33.1] — 2026-12-14
 
 ### Changed

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T13:06:18.801Z",
-  "commit": "3488c13",
+  "generatedAt": "2026-12-15T13:07:14.807Z",
+  "commit": "1555233",
   "totals": {
-    "files": 1604,
-    "bytes": 17290951,
+    "files": 1608,
+    "bytes": 17312595,
     "byType": {
-      "docs": 721,
+      "docs": 725,
       "other": 31,
       "config": 166,
       "code": 324,
@@ -16,9 +16,9 @@
       "shell": 65
     },
     "typeBytes": {
-      "docs": 6183649,
+      "docs": 6205227,
       "other": 206311,
-      "config": 406588,
+      "config": 406654,
       "code": 3039139,
       "tests": 1266663,
       "assets": 5811730,
@@ -44,7 +44,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "c0ea6e2e89f5b7ab7c238bc8f94d0e9767d6f9b1c98f7c6affad64aee287e803"
+    "hash": "44a543e5671b3d8c6e0de778783fb22b73d66e9ba5450af3d058edd059995756"
   },
   "modules": [
     {
@@ -885,8 +885,8 @@
     {
       "path": "docs/github/loop.md",
       "type": "docs",
-      "bytes": 17646,
-      "sha256": "d076a89dacfc046146aa8b56e3ccdc5c786c95ccc8c3ebb3716e794fed240bfb"
+      "bytes": 18611,
+      "sha256": "37d5060d14506971c6b6168925c416d376e76200586fbc2c9e59579a82a3f91d"
     },
     {
       "path": "docs/github/notify.json",
@@ -1791,8 +1791,8 @@
     {
       "path": "docs/portal/analytics.json",
       "type": "config",
-      "bytes": 4888,
-      "sha256": "8b4dbf37d9a8dee3ee0e22dcdaa48b5e32dc0c962a8ef51e01cb4c58278b9fa7"
+      "bytes": 4715,
+      "sha256": "e481280fb27c5aeb6ea237480e8beebdfb87a06cd7ea45f488276e811009f6f9"
     },
     {
       "path": "docs/portal/bot-features.md",
@@ -1827,8 +1827,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 40603,
-      "sha256": "40820ae23bfedf68ecb2ef96ffb8c5b82281dcb49328a2ff4c57bf3b641c1803"
+      "bytes": 41168,
+      "sha256": "ee93814befa8414233e8c965bbfcaf1db6ac1fb7814eaeea2f9e082330813abb"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2073,8 +2073,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 12810,
-      "sha256": "82bd803f3d70a17458f902f4f16cbbf750c143de9fca94c469006212bd01fde9"
+      "bytes": 13049,
+      "sha256": "46cc7507b07816b2461ff8b3951803ca155f2496c4c9fc6a75551803746bf0bb"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -2464,7 +2464,7 @@
       "path": "docs/recon/loop/state.json",
       "type": "config",
       "bytes": 3502,
-      "sha256": "67327ea6e52abcf1393ef301ec9bb7350dc779bba6bc94026538c17d78e88d6c"
+      "sha256": "8c9f2508fda39d1eec8a3213c6503ca26422bc76a1c342fbd3cacd1637d31921"
     },
     {
       "path": "docs/recon/matrix.md",
@@ -2597,6 +2597,12 @@
       "type": "docs",
       "bytes": 8513,
       "sha256": "df209087392e3288ab3efbfe3446f0e7f37318361aa1cd48ff6d4e60b310c73d"
+    },
+    {
+      "path": "docs/reports/github-loop/2026-12-15.md",
+      "type": "docs",
+      "bytes": 7686,
+      "sha256": "2e136a578d36f840179ad1ab06615ac6d9fb00db41dda109382a339a8c06f276"
     },
     {
       "path": "docs/reports/portal-loop/2026-12-09-baseline.md",
@@ -3853,16 +3859,34 @@
       "sha256": "19056e5a82b93d0b4a0459da881c6fd85c37e18b4f7a482892f8750e88f931f0"
     },
     {
+      "path": "docs/sessions/2026-12-15-analytics-refresh.md",
+      "type": "docs",
+      "bytes": 5973,
+      "sha256": "7ee3d0387d77af3ec549826476e96acb91fe3e0d0a4cb6f71e84d4592fd3baec"
+    },
+    {
+      "path": "docs/sessions/2026-12-15-github-loop.md",
+      "type": "docs",
+      "bytes": 2339,
+      "sha256": "b85bf8ac29847e5caddfcfaaad86d794425bd586b512a37d8dc4fdac3d9f3d16"
+    },
+    {
       "path": "docs/sessions/2026-12-15-journal-release.md",
       "type": "docs",
       "bytes": 2521,
       "sha256": "3ba92a2c554832071b54c7e278b73aa42d59edc4bd5b148677951d2e44f18837"
     },
     {
+      "path": "docs/sessions/2026-12-15-portal-pulse.md",
+      "type": "docs",
+      "bytes": 3170,
+      "sha256": "afec07c7504aa26e026c69f2454cfae39b3f6a0cb596ad447a1b53ddd0190f36"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 29856,
-      "sha256": "f5213fb502281b276fe3d9f813f9f6223d5e27edd131436fbbf12c33c9df1530"
+      "bytes": 30228,
+      "sha256": "ed5d5a37628b38a0ccea8954af5db5584ed773a892475b4367e266576ca5ab4c"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7515,8 +7539,8 @@
     {
       "path": "projects/tgbridge/CHANGELOG.md",
       "type": "docs",
-      "bytes": 71514,
-      "sha256": "214fc68811eb1b2762e90deaa5cfdddaef82e8787958781919a336453d79176b"
+      "bytes": 72022,
+      "sha256": "bb7a6c93219dc7b567a210a0f6e7f8f192a4ef20e8ca497fe202fe5171557c18"
     },
     {
       "path": "projects/tgbridge/CONTEXT.md",
@@ -7558,7 +7582,7 @@
       "path": "projects/tgbridge/package.json",
       "type": "config",
       "bytes": 831,
-      "sha256": "70d9a801ee57b3a77dc49919c65daeb0c434a46232bb9f1218e95bb9fbedd15c"
+      "sha256": "9346c28a581d6a968f10b4b5592bf7d9542212007e262777ec2313255c397f9d"
     },
     {
       "path": "projects/tgbridge/README.md",
