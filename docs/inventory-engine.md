@@ -68,6 +68,8 @@ node scripts/inventory.mjs --json    # сводка в stdout
   секрет смонтирован запасным путём `/run/secrets-deepseek/yandex-smtp`
   (основной путь поддерживается, если смонтирован; на текущем хосте каталог
   секретов dsh уже смонтирован в `/run/secrets-deepseek`).
+- Telegram-токен: `/run/secrets/tgbridge.env` в DSH или `/run/secrets/bridge.env`
+  в мосте; понимаются оба имени `BOT_TOKEN` и `TELEGRAM_BOT_TOKEN`.
 - Скрипты `scripts/recon-tg.mjs` и `scripts/recon-mail.mjs` принимают
   `--report <путь>`; движок передаёт им `docs/recon/inventory-report.md`.
 - Если Telegram или почта недоступны, запуск всё равно фиксирует снимок и
