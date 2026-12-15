@@ -49,7 +49,10 @@ function priceKey(provider, model) {
 
 function findPrice(prices, provider, model) {
   const p = prices || {}
-  return p[priceKey(provider, model)] || p[String(model || '').toLowerCase()] || null
+  const pName = String(provider || '').toLowerCase()
+  const mName = String(model || '').toLowerCase()
+  if (pName && pName !== 'unknown') return p[priceKey(provider, model)] || null
+  return p[mName] || null
 }
 
 function tokenCost(tokens, price) {
@@ -124,8 +127,8 @@ export function readSessionText(text, { id = '', sinceMs = 0, prices = {}, now =
     }
     if (event.type === 'request/header' && event.data?.header?.config) {
       const cfg = event.data.header.config
-      if (!provider && cfg.provider) provider = String(cfg.provider)
-      if (!model && cfg.model) model = String(cfg.model)
+      provider = String(cfg.provider || provider || '')
+      model = String(cfg.model || model || '')
     }
     if (event.type === 'request/context' && event.data) {
       provider = String(event.data.provider || provider || '')
@@ -237,7 +240,7 @@ function dshTitles(tasks = []) {
   return out
 }
 
-export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now = Date.now(), days = 30 } = {}) {
+export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now = Date.now(), days = 30, accountSessions = sessions } = {}) {
   const totals = {
     sessions: 0,
     requests: 0,
@@ -319,28 +322,34 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
   const accounts = new Map()
   for (const row of topups || []) {
     if (!row || !row.provider) continue
+    const at = row.date ? Date.parse(row.date) : NaN
+    if (Number.isFinite(at) && at > now) continue
     const accountName = String(row.account || 'default')
     const currency = String(row.currency || 'USD')
     const key = `${row.provider}|${accountName}|${currency}`
     const cur = accounts.get(key) || {
       provider: String(row.provider), account: accountName, currency,
-      topups: 0, spentUsd: 0, remainingUsd: null, spentBasis: 'period',
+      topups: 0, spentUsd: 0, remainingUsd: null, spentBasis: 'all-time',
     }
     cur.topups += Number(row.amount) || 0
     accounts.set(key, cur)
   }
   const allAccounts = [...accounts.values()]
-  const hasUnknownProvider = sessions.some((s) => s.requests && (!s.provider || s.provider === 'unknown'))
+  const hasUnknownProvider = (accountSessions || []).some((s) => s.requests && (!s.provider || s.provider === 'unknown'))
   for (const account of allAccounts) {
-    const rows = sessions.filter((s) => s.requests && s.provider && s.provider.startsWith(account.provider))
+    const rows = (accountSessions || []).filter((s) => s.requests && s.provider && s.provider.startsWith(account.provider))
     const sameGroup = allAccounts.filter((a) => a.provider === account.provider && a.currency === account.currency).length
     const unknown = hasUnknownProvider || rows.some((s) => s.unpricedRequests > 0)
+    const currencyOk = account.currency === 'USD'
     account.spentUsd = rows.reduce((n, s) => n + (s.costUsd || 0), 0)
-    account.remainingUsd = (unknown || sameGroup > 1) ? null : account.topups - account.spentUsd
+    account.remainingUsd = (unknown || sameGroup > 1 || !currencyOk) ? null : account.topups - account.spentUsd
+    if (!currencyOk) account.note = 'currency not USD: no conversion'
+    if (sameGroup > 1) account.note = 'multiple accounts share provider/currency'
   }
 
   const sortedDays = [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day))
   const cacheReadShare = totals.tokens.total ? totals.tokens.cacheRead / totals.tokens.total : null
+  const costView = (row) => ({ ...row, costUsd: row.unpriced ? null : row.costUsd, partialCostUsd: row.unpriced ? row.costUsd : null })
   return {
     schema: SCHEMA,
     generatedAt: new Date(now).toISOString(),
@@ -355,7 +364,7 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
     byModel: [...byModel.values()].sort((a, b) => b.tokens.total - a.tokens.total).map((m) => ({ ...m, costUsd: m.unpriced ? null : m.costUsd, partialCostUsd: m.unpriced ? m.costUsd : null })),
     sessions: sessionsOut.sort((a, b) => b.tokens.total - a.tokens.total),
     scheduled: {
-      ...scheduled,
+      ...costView(scheduled),
       share: totals.tokens.total ? scheduled.tokens / totals.tokens.total : null,
       classifier: {
         source: 'docs/tasks/registry.json',
@@ -365,11 +374,11 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
       },
     },
     unclassified: {
-      ...unclassified,
+      ...costView(unclassified),
       share: totals.tokens.total ? unclassified.tokens / totals.tokens.total : null,
     },
     subagents: {
-      ...subagents,
+      ...costView(subagents),
       share: totals.tokens.total ? subagents.tokens / totals.tokens.total : null,
     },
     accounts: allAccounts,
@@ -385,10 +394,13 @@ export function buildSnapshot({ sessionsDir, tasksFile, pricesFile, topupsFile, 
   const tasks = existsSync(tasksFile || '') ? readJson(tasksFile, { tasks: [] }) : { tasks: [] }
   const topRows = existsSync(topupsFile || '') ? readJson(topupsFile, []) : []
   const topups = Array.isArray(topRows) ? topRows : Array.isArray(topRows?.topups) ? topRows.topups : []
+  const allSessions = sessionsDir
+    ? readSessions(sessionsDir, { sinceMs: 0, prices, now })
+    : []
   const sessions = sessionsDir
     ? readSessions(sessionsDir, { sinceMs: now - days * 86400000, prices, now })
     : []
-  return aggregate(sessions, { prices, tasks: tasks.tasks || tasks, topups, now, days })
+  return aggregate(sessions, { prices, tasks: tasks.tasks || tasks, topups, now, days, accountSessions: allSessions })
 }
 
 export function summarize(snapshot) {

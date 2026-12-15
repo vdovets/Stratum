@@ -96,7 +96,7 @@ test('accounts stay separate by provider/account/currency and partial day cost i
     ],
   }), { id: 'u', prices: PRICES, now: NOW })
   const snap = aggregate([s], {
-    prices: PRICES, tasks: TASKS, now: NOW,
+    prices: PRICES, tasks: TASKS, now: NOW, accountSessions: [],
     topups: [
       { provider: 'deepseek-official', account: 'a', currency: 'USD', amount: 10 },
       { provider: 'deepseek-official', account: 'b', currency: 'USD', amount: 5 },
@@ -106,6 +106,7 @@ test('accounts stay separate by provider/account/currency and partial day cost i
   assert.equal(snap.accounts.length, 3)
   assert.equal(snap.accounts.find((a) => a.provider === 'deepseek-official' && a.account === 'a').remainingUsd, null)
   assert.equal(snap.accounts.find((a) => a.provider === 'openrouter').currency, 'EUR')
+  assert.equal(snap.accounts.find((a) => a.provider === 'openrouter').remainingUsd, null)
   assert.equal(snap.byDay[0].costUsd, null)
   assert.equal(snap.byDay[0].partialCostUsd, 0)
   assert.equal(snap.byDay[0].unpriced, 1)
@@ -219,7 +220,7 @@ test('buildSnapshot reads zstd session logs, tasks, prices and top-ups', () => {
     const pricesFile = join(dir, 'prices.json')
     const topupsFile = join(dir, 'topups.json')
     writeFileSync(tasksFile, JSON.stringify({ tasks: TASKS }))
-    writeFileSync(pricesFile, JSON.stringify({ prices: { 'deepseek-flash': { input: 1, cacheRead: 0.1, cacheWrite: 2, output: 4 } } }))
+    writeFileSync(pricesFile, JSON.stringify({ prices: { 'deepseek-official/deepseek-flash': { input: 1, cacheRead: 0.1, cacheWrite: 2, output: 4 } } }))
     writeFileSync(topupsFile, JSON.stringify([{ provider: 'deepseek-official', amount: 10, currency: 'USD' }]))
     const snap = buildSnapshot({ sessionsDir: sessions, tasksFile, pricesFile, topupsFile, now: NOW, days: 30 })
     assert.equal(snap.totals.sessions, 2)
