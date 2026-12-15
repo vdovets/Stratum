@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:32:24.092Z",
-  "commit": "23effb8",
+  "generatedAt": "2026-12-15T22:35:06.499Z",
+  "commit": "1caa383",
   "totals": {
-    "files": 1649,
-    "bytes": 17438453,
+    "files": 1653,
+    "bytes": 17449677,
     "byType": {
       "docs": 735,
       "other": 31,
-      "config": 190,
-      "code": 327,
-      "tests": 209,
+      "config": 192,
+      "code": 328,
+      "tests": 210,
       "assets": 88,
       "data": 2,
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6275244,
+      "docs": 6275653,
       "other": 206311,
-      "config": 416916,
-      "code": 3072473,
-      "tests": 1275526,
+      "config": 417545,
+      "code": 3079693,
+      "tests": 1278492,
       "assets": 5811730,
       "data": 148223,
       "shell": 232030
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "ffd0be79509daf3265839cc0694ee303298e3783ca2fa76e66f7d160b0820790"
+    "hash": "f30875ad607eb4aa11ef13fec921a8b64234b1b2b5fa460cabaa9762b060f84c"
   },
   "modules": [
     {
@@ -4217,14 +4217,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 4688,
-      "sha256": "d262d6d22c822c2dd1e42381645dd9526bb2768e80cfd210c1f38a97996fcc8c"
+      "bytes": 4969,
+      "sha256": "f676195421667539c263914c28add0e1f3318c51a282eca139e97bcb0904d805"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 7757,
-      "sha256": "24e868734b8a9df28c676ff7bde29788f6040ad94097b47ef287ad9e080f9b00"
+      "bytes": 7856,
+      "sha256": "f2eed9c2974fc9f0f3a417ea0b1f58cabc021068dd6e683b2b0d3a5679d664d0"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6195,6 +6195,18 @@
       "sha256": "3a2c237e75926c2ea130dcbedc0aeb452fd2f65392a826c7730140e66cbfbcb0"
     },
     {
+      "path": "infra/reglament/debt-sweep.service",
+      "type": "config",
+      "bytes": 321,
+      "sha256": "eb7d839eb20d650e5cb07c7f40da7ea889dc67bc08c0dd6f301a881ad191a0d7"
+    },
+    {
+      "path": "infra/reglament/debt-sweep.timer",
+      "type": "config",
+      "bytes": 209,
+      "sha256": "e3915a9f0bf927b7fc6b90d1ac2947b98910f0b1b19e1426ee90903ac65fe9eb"
+    },
+    {
       "path": "infra/reglament/host-pulse.service",
       "type": "config",
       "bytes": 285,
@@ -6269,8 +6281,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 4349,
-      "sha256": "b5062ef9100e4270c301b98ac08926ccd6dca522367c5879c7d1a45d9cf52f52"
+      "bytes": 4477,
+      "sha256": "29d263465fec6bf30e8faa54647bd6e6eef75f9e39d1d8ab74fc0aa139e837fd"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -9043,6 +9055,18 @@
       "type": "code",
       "bytes": 3145,
       "sha256": "fcd43ad833468bd024fe29709feb5f0ac3c174d5fdb72adf7b8ca8ad1b845a3a"
+    },
+    {
+      "path": "scripts/debt-sweep.mjs",
+      "type": "code",
+      "bytes": 7220,
+      "sha256": "abe5c4584fb7f9add8f8fbf7365d50bcd1c862b876d509d5530161438f756a86"
+    },
+    {
+      "path": "scripts/debt-sweep.test.mjs",
+      "type": "tests",
+      "bytes": 2966,
+      "sha256": "b2c74c58332272e2e0992f55c88910fddee1b7ed56788aa9d008dba6169a5637"
     },
     {
       "path": "scripts/deploy-journal.sh",

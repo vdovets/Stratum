@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: сводка долгов регламента в бэклог
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh debt-sweep 'node scripts/debt-sweep.mjs'
+Nice=10
+TimeoutStartSec=3600

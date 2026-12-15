@@ -50,7 +50,9 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 10:00 — месячный снимок аудита в ветке `docs/audit-<YYYY-MM>` с PR) и `log-watch.timer`
 (каждый час :25 — сторож логов: новые ошибки из `inbox/reglament/*`, дедуп в
 `watch-state.json`, top-3 похожих через memory-search и микровызов клерка; норма — тишина,
-сигнал — тема «Алерты» + `alert@stratum.is`). Установка и откат —
+сигнал — тема «Алерты» + `alert@stratum.is`), `debt-sweep.timer` (вс 20:00 — сводка
+открытых долгов из `inbox/duty/ledger.md` в `docs/backlog.md` разделом «Из регламента»,
+PR; очередь не правится, перенесённое помнит `debt-sweep-state.json`). Установка и откат —
 `infra/reglament/README.md`; после проверки соответствующие расписания DSH
 снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
 `kind: "host"`, `unit` — имя таймера.
