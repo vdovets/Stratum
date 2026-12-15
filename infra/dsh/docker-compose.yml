@@ -40,7 +40,6 @@ services:
     # в /root/.dsh/web.log; stdout остаётся виден в docker logs (tee).
     entrypoint: ["/usr/local/bin/web-entrypoint.sh"]
     environment:
-      GEMINI_API_KEY: ${GEMINI_API_KEY}
       DSH_HOME: /root/.dsh
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
     volumes:
