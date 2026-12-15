@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:14:52.971Z",
-  "commit": "065067c",
+  "generatedAt": "2026-12-15T22:15:30.970Z",
+  "commit": "ff45784",
   "totals": {
     "files": 1646,
-    "bytes": 17439721,
+    "bytes": 17440107,
     "byType": {
       "docs": 735,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6273507,
+      "docs": 6273893,
       "other": 207375,
       "config": 416531,
       "code": 3067076,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "24a26108750320dbcd88bb986ddce1d1e461012d2cdebe68c316ddbfee641104"
+    "hash": "b01a7c0019c0f1ad5a86312043846c1f341fb6b6033ef5161d287038200daf78"
   },
   "modules": [
     {
@@ -2004,7 +2004,7 @@
       "path": "docs/portal/claims.json",
       "type": "config",
       "bytes": 1169,
-      "sha256": "01914daa7908bb776b6ca88e2a9f7a93e71d7cfecd316c58d69b5413d5562a85"
+      "sha256": "d67aca395c15a518cdb4bb84984cb69dc38e5a81ed3fe4b755097eab06b55fec"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -4007,8 +4007,8 @@
     {
       "path": "docs/sessions/2026-12-14-spiral-ui-tabs.md",
       "type": "docs",
-      "bytes": 9147,
-      "sha256": "57017aba489f8821a004df655b89e172ccc8dab0563909ee8e597806f6200c3d"
+      "bytes": 9533,
+      "sha256": "4ba7882fb110f9eb3efae2c6b9befce810f9347fc3a7d94ee61c5ac8b566c629"
     },
     {
       "path": "docs/sessions/2026-12-14-triplex-12.md",
@@ -4062,7 +4062,7 @@
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 30448,
-      "sha256": "7e4996c071b23e75e618f3fc1a6651d7b8b5dd39fa0457951094ea94051bdea4"
+      "sha256": "3660cffc0a607381264d565bc1459dbebe8d1e78aa8ad8db93121d576afd1d8a"
     },
     {
       "path": "docs/share-sheet-ios.md",
