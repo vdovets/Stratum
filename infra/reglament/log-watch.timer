@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: сторож логов регламента
+
+[Timer]
+OnCalendar=*-*-* *:25:00
+RandomizedDelaySec=3m
+Persistent=true
+Unit=log-watch.service
+
+[Install]
+WantedBy=timers.target

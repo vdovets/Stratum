@@ -46,8 +46,11 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 `audit.timer`, `host-pulse.timer`, `circle.timer`, `savings-weekly.timer` (Пн 09:15 — отчёт
 «Сэкономлено»: письмо и тема Telegram; считает запуски из `inbox/reglament/runs.jsonl`,
 расход — через `token-report`, оценку — по `docs/tasks/savings-baseline.json`),
-`plane-reconcile.timer` (09:10 — сверка Plane ↔ DSH) и `audit-snapshot.timer` (1-е число
-10:00 — месячный снимок аудита в ветке `docs/audit-<YYYY-MM>` с PR). Установка и откат —
+`plane-reconcile.timer` (09:10 — сверка Plane ↔ DSH), `audit-snapshot.timer` (1-е число
+10:00 — месячный снимок аудита в ветке `docs/audit-<YYYY-MM>` с PR) и `log-watch.timer`
+(каждый час :25 — сторож логов: новые ошибки из `inbox/reglament/*`, дедуп в
+`watch-state.json`, top-3 похожих через memory-search и микровызов клерка; норма — тишина,
+сигнал — тема «Алерты» + `alert@stratum.is`). Установка и откат —
 `infra/reglament/README.md`; после проверки соответствующие расписания DSH
 снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
 `kind: "host"`, `unit` — имя таймера.

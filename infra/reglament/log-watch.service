@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: сторож логов (логи, дедуп, похожие, клерк)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh log-watch 'node scripts/log-watch.mjs --tg --mail'
+Nice=10
+TimeoutStartSec=3600
