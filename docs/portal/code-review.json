@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T22:13:44.209Z",
+  "updated": "2026-12-15T22:14:52.485Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -488,15 +488,16 @@
       "tests": "pass",
       "testsAt": "2026-12-15T22:13:44.204Z",
       "testsSummary": "pass 10, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "pass",
+      "reviewNote": "16.12 code-review (Standards+Spec, origin/main..HEAD): 2 прохода; P1 0/P2 0 после исправлений; P3 декомпрессия без лимита — в бэклог; ядро 10/10, смоук 76 сессий/58 субагентских",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
       "testsStreak": 3,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-15T22:14:52.484Z"
     }
   ]
 }
