@@ -169,6 +169,21 @@ window.__ModuleLoader__.load({
       } catch { return null }
     }
     function selectRunning(snapshot) { return Boolean(snapshot && snapshot.running) }
+    function visitPayload({ messageId, offset, goal, todos, now = new Date().toISOString() }) {
+      return {
+        bookmarkId: '', messageId: String(messageId || ''), label: 'Последний визит',
+        offset: Number(offset) || 0,
+        context: { goal: clean(goal && goal.goal ? goal.goal.objective : '', 200), plan: cleanPlan(todos), files: [], quote: '' },
+        at: now,
+      }
+    }
+    function openSessionWith(ctx, id) {
+      const uiWorkspace = ctx && typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null
+      if (uiWorkspace && typeof uiWorkspace.openSession === 'function') {
+        try { uiWorkspace.openSession(id); return true } catch { return false }
+      }
+      return false
+    }
     let openSessionRef = () => false
     function BookmarkAction(props) {
       const sessionId = String(props.sessionId || '')
@@ -221,19 +236,19 @@ window.__ModuleLoader__.load({
       }
       const recordVisit = () => {
         try {
+          const raw = window.localStorage.getItem(LAST(sessionId))
+          let prev = null
+          try { prev = raw ? JSON.parse(raw) : null } catch { prev = null }
+          if (prev && isLast(prev) && prev.bookmarkId) return
           const { goal, todos } = projRef.current
-          const recent = {
-            bookmarkId: '', messageId: currentMessage() || messageAtCenter() || '', label: 'Последний визит',
-            offset: Number(window.scrollY) || 0,
-            context: { goal: clean(goal && goal.goal ? goal.goal.objective : '', 200), plan: cleanPlan(todos), files: [], quote: '' },
-            at: new Date().toISOString(),
-          }
+          const recent = visitPayload({ messageId: currentMessage() || '', offset: window.scrollY, goal, todos })
           window.localStorage.setItem(LAST(sessionId), JSON.stringify(recent))
           setLast(recent)
         } catch {}
       }
+      useEffect(() => { if (open) recordVisit() }, [open, sessionId])
       useEffect(() => { setBookmarks([]); setLabel(''); setFiles(''); setQuote(''); setQuery(''); setTypeFilter('all'); setView('bookmarks'); setSessions([]); setAuto(false); setError(''); setLast(null); prevRunning.current = Boolean(autoRunning); load() }, [sessionId])
-      useEffect(() => { if (open) { load(); loadSessions(); if (view === 'bookmarks') recordVisit() } }, [open, sessionId, view])
+      useEffect(() => { if (open) { load(); loadSessions() } }, [open, sessionId, view])
       useEffect(() => {
         const was = prevRunning.current
         prevRunning.current = Boolean(autoRunning)
@@ -407,6 +422,6 @@ window.__ModuleLoader__.load({
         ) : null,
       )
     }
-    return { inject: ['slots'], __test: { redact, isBookmark, normalizeContext }, apply(ctx) { openSessionRef = (id) => { const uiWorkspace = typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null; if (uiWorkspace && typeof uiWorkspace.openSession === 'function') { try { uiWorkspace.openSession(id); return true } catch { return false } } return false }; ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, id: ID, order: ORDER }, BookmarkAction)) } }
+    return { inject: ['slots'], __test: { redact, isBookmark, normalizeContext, visitPayload, openSessionWith }, apply(ctx) { openSessionRef = (id) => openSessionWith(ctx, id); ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, id: ID, order: ORDER }, BookmarkAction)) } }
   },
 })

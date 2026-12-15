@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T23:01:44.647Z",
-  "commit": "7e4f0c1",
+  "generatedAt": "2026-12-15T23:04:44.711Z",
+  "commit": "1332367",
   "totals": {
     "files": 1673,
-    "bytes": 17548457,
+    "bytes": 17550726,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 69
     },
     "typeBytes": {
-      "docs": 6294007,
+      "docs": 6294171,
       "other": 207375,
       "config": 422862,
-      "code": 3128150,
-      "tests": 1295898,
+      "code": 3128814,
+      "tests": 1297339,
       "assets": 5811730,
       "data": 148223,
       "shell": 240212
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "7c1751752766ea68b8294b9d3fe04a398aba20960ca88292ca8ea3f45a24adcf"
+    "hash": "dd04023bfa38da95a945378d0dbb54d7f30b080e0ecab1111930ccaba1b66cfc"
   },
   "modules": [
     {
@@ -279,13 +279,13 @@
     {
       "id": "PL-20",
       "name": "@stratum/spiral-notes",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "path": "infra/spiral-notes",
       "description": "Notes from selected text in DSH sessions, stored locally per session",
-      "status": "✅ код в PR #814 (draft), не установлен; 6 тестов",
+      "status": "🕓 16.12: redaction синхронизирован, 6 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 31377,
-      "hash": "5bb102ca90d11ce09ce4df699a6702e31d75cedf7739b1a466460762cdf34904",
+      "bytes": 31510,
+      "hash": "6b2c20be85b6184095d3ff2ad01e9d0c541599e3dfd97bfc0426880c6f5b97aa",
       "source": "package"
     },
     {
@@ -296,8 +296,8 @@
       "description": "Quick message bookmarks, a left timeline and resume context for DSH conversations",
       "status": "🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 39151,
-      "hash": "2a9a14c5363892765021110bc53891fbd43e6388b9a08017c145bb7783eb8c87",
+      "bytes": 41123,
+      "hash": "bacaac2e2dd206e983d64b39db8b9dc91d9fb8f8c248f39b2c549b1559fd051e",
       "source": "package"
     },
     {
@@ -2028,7 +2028,7 @@
       "path": "docs/portal/code-review.json",
       "type": "config",
       "bytes": 15721,
-      "sha256": "d8f04aaeb2087207485c5e0253489173cd877c8c9447ded00d3ea7d50d048334"
+      "sha256": "be30d3cb6ee1a5e19569072cf073fcf48b0e302a0213354c99856f84738775be"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2213,8 +2213,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 20539,
-      "sha256": "3f939de722febf23fae7ae9ad0f31f93ef8b4639df3561bafb3c10a5cf744c3d"
+      "bytes": 20632,
+      "sha256": "b7f1c90251e9e539aba5f3a6b546d4dd7731c1c813b8cd3d7f4de92d4c23df93"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2645,8 +2645,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 44018,
-      "sha256": "f4ce8ff954695e11d85d58d91368b729e023b3d5b65af63caf03670fa5410651"
+      "bytes": 44084,
+      "sha256": "0bab10b22907e16f62ec250a374e61a7821c65b03ce890004bbbbaf9a99ad1c6"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2687,8 +2687,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 69402,
-      "sha256": "4dd8fc563ce35584980d92b6101206bdb5ac84e09f68650e2c33e54eb2b77e1f"
+      "bytes": 69407,
+      "sha256": "075d7f16faaa59901d2605e3dbdb05ac42407820e40739ebed824b0ee38f9949"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -6431,8 +6431,8 @@
     {
       "path": "infra/spiral-bookmarks/client.js",
       "type": "code",
-      "bytes": 28865,
-      "sha256": "4551124e3cf4db141a22ffbd33baa7975e74d6e4afc353b2c82fb39601021eda"
+      "bytes": 29396,
+      "sha256": "8290e9157f3e269f8304a28bc7abb21ff81c338a108b9bb894feeeef102159c1"
     },
     {
       "path": "infra/spiral-bookmarks/cordis.patch.yml",
@@ -6467,8 +6467,8 @@
     {
       "path": "infra/spiral-bookmarks/test/bookmarks.test.mjs",
       "type": "tests",
-      "bytes": 7187,
-      "sha256": "adfbf659d8fe34da3965368c67868042760ed77810ae17758c748c9fdd5bda65"
+      "bytes": 8628,
+      "sha256": "2ae565985e40c9c52e5ac5cde7e27061d0be10c16720f6fb8af81bf7d75e1652"
     },
     {
       "path": "infra/spiral-finance/CHANGELOG.md",
@@ -6599,8 +6599,8 @@
     {
       "path": "infra/spiral-notes/client.js",
       "type": "code",
-      "bytes": 22212,
-      "sha256": "d38deff0b6458f39bb2beb4168c46d553c5560c85f4041700e8c7024aeaee728"
+      "bytes": 22345,
+      "sha256": "4d499c2a88c2ef7deb89fc98b319728ae5d41eef460a0f6ca1705c1934a6508a"
     },
     {
       "path": "infra/spiral-notes/cordis.patch.yml",
@@ -6624,7 +6624,7 @@
       "path": "infra/spiral-notes/package.json",
       "type": "config",
       "bytes": 717,
-      "sha256": "3d5f50663c218cccd3a61b830895f28a20f85969bd20842b3be16f23ebb717d0"
+      "sha256": "3c5e3d074bc5083a19e34eedaa9c917ca6b70286f0a754af042fc558b1e2c500"
     },
     {
       "path": "infra/spiral-notes/README.md",

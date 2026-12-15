@@ -131,10 +131,28 @@ test('shared redaction covers JWT, Basic, URL credentials and email', async () =
   } finally { globalThis.window = previous }
 })
 
-test('last visit is recorded and foreign sessions can be opened through uiWorkspace', () => {
-  const c = read('client.js')
-  for (const s of ['recordVisit', 'Последний визит', 'openSessionRef', "ctx.get('uiWorkspace')", 'openSession(id)', 'Не удалось открыть сессию', 'Сессии (']) {
-    assert.ok(c.includes(s), s)
-  }
-  assert.ok(c.includes('if (view === \'bookmarks\') recordVisit()'))
+test('last visit payload, openSession and redaction are behavioral', async () => {
+  const previous = globalThis.window
+  let loadedBookmarks
+  let loadedNotes
+  globalThis.window = { __ModuleLoader__: { load: (m) => { if (m.id === '@stratum/spiral-bookmarks') loadedBookmarks = m; if (m.id === '@stratum/spiral-notes') loadedNotes = m } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now())
+    await import(new URL('../../spiral-notes/client.js', import.meta.url).href + '?t=' + Date.now())
+    const React = { createElement: () => null, useEffect: () => {}, useRef: () => ({ current: null }), useState: (v) => [v, () => {}] }
+    const bookmarks = loadedBookmarks.factory(() => React)
+    const notes = loadedNotes.factory(() => React)
+    const payload = bookmarks.__test.visitPayload({ messageId: 'm1', offset: 42, goal: { goal: { objective: 'цель' } }, todos: [{ content: 'делать', status: 'pending' }], now: '2026-12-16T00:00:00.000Z' })
+    assert.equal(payload.bookmarkId, '')
+    assert.equal(payload.label, 'Последний визит')
+    assert.equal(payload.offset, 42)
+    assert.equal(payload.context.goal, 'цель')
+    assert.equal(payload.context.plan[0].content, 'делать')
+    const opened = []
+    assert.equal(bookmarks.__test.openSessionWith({ get: () => ({ openSession: (id) => opened.push(id) }) }, 's9'), true)
+    assert.deepEqual(opened, ['s9'])
+    assert.equal(bookmarks.__test.openSessionWith({ get: () => null }, 's9'), false)
+    const vectors = ['Bearer abc.def', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig', 'Authorization: Basic dXNlcjpwYXNz', 'https://user:pass@example.test/path', 'password: secret123', 'mail me@example.test']
+    for (const v of vectors) assert.equal(bookmarks.__test.redact(v), notes.__test.redact(v), v)
+  } finally { globalThis.window = previous }
 })

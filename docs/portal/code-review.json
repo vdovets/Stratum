@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T23:01:44.140Z",
+  "updated": "2026-12-15T23:04:44.186Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -407,9 +407,9 @@
       "path": "infra/spiral-bookmarks",
       "test": "node --test infra/spiral-bookmarks/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T23:01:44.133Z",
+      "testsAt": "2026-12-15T23:04:43.764Z",
       "testsSummary": "pass 9, fail 0",
-      "testsStreak": 16,
+      "testsStreak": 17,
       "review": "findings",
       "reviewNote": "15.12 code-review (Standards+Spec): E6.7/E6.8 закладки/контекст/авто/якоря есть; P2 «последний визит» и открытие чужой сессии не сделаны, дублирование sanitize, тесты-строки; P3 в бэклоге",
       "reviewStreak": 0,
@@ -443,13 +443,13 @@
     {
       "id": "spiral-notes",
       "title": "@stratum/spiral-notes",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "path": "infra/spiral-notes",
       "test": "node --test infra/spiral-notes/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T22:14:00.710Z",
+      "testsAt": "2026-12-15T23:04:44.186Z",
       "testsSummary": "pass 6, fail 0",
-      "testsStreak": 18,
+      "testsStreak": 19,
       "review": "findings",
       "reviewNote": "15.12 code-review (Standards+Spec): E6.9 карантин/ручное повышение/экспорт сущность есть; P2 дублирование redaction с bookmarks, устаревшие факты E6.6; P1/P2/P3 в бэклоге/исправляются",
       "reviewStreak": 0,
