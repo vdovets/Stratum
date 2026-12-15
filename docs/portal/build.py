@@ -21,6 +21,7 @@ import control_page
 import spiral_page
 import program_page
 import tasks_page
+import engine_page
 import deploy_page
 import releases_page
 import registry_page
@@ -73,7 +74,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.39.0'
+VERSION = '1.40.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -1899,6 +1900,7 @@ def main():
     open(os.path.join(OUT, 'dsh.html'), 'w', encoding='utf-8').write(page_dsh())
     open(os.path.join(OUT, 'models.html'), 'w', encoding='utf-8').write(page_models())
     open(os.path.join(OUT, 'memory.html'), 'w', encoding='utf-8').write(page_memory())
+    open(os.path.join(OUT, 'engine.html'), 'w', encoding='utf-8').write(engine_page.page(shell))
     open(os.path.join(OUT, 'sitemap.html'), 'w', encoding='utf-8').write(page_sitemap())
     open(os.path.join(OUT, 'incidents.html'), 'w', encoding='utf-8').write(page_incidents())
     plan = journal_tests.read_json(journal_tests.PLAN, {'groups': []})
