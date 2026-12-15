@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T17:52:32.689Z",
-  "commit": "e55cae4",
+  "generatedAt": "2026-12-15T21:40:48.614Z",
+  "commit": "86a6819",
   "totals": {
-    "files": 1609,
-    "bytes": 17337348,
+    "files": 1627,
+    "bytes": 17368747,
     "byType": {
-      "docs": 726,
+      "docs": 731,
       "other": 31,
-      "config": 166,
+      "config": 178,
       "code": 324,
       "tests": 207,
       "assets": 88,
       "data": 2,
-      "shell": 65
+      "shell": 66
     },
     "typeBytes": {
-      "docs": 6227462,
+      "docs": 6253923,
       "other": 206311,
-      "config": 407678,
-      "code": 3040039,
+      "config": 411358,
+      "code": 3040171,
       "tests": 1267257,
       "assets": 5811730,
       "data": 148223,
-      "shell": 228648
+      "shell": 229774
     },
     "modules": 29,
     "codeModules": 19,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "421901908563a9773912d0a341743b9045a03fa3ed50949d722765ea79c6c6ab"
+    "hash": "7fbf4938e37632816ff39e4d9c8abf8a49a61f1b60074163098677f6866fddee"
   },
   "modules": [
     {
@@ -563,8 +563,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 51345,
-      "sha256": "6d974508f368e957e12d16791bc4229207fa09d7b1201fc0cae6efd414fbc460"
+      "bytes": 53384,
+      "sha256": "084d7b0d90d21d4cb01bb350f187f98cead5cb3c82b1e86cf9003046c245b83a"
     },
     {
       "path": "docs/access.md",
@@ -1179,6 +1179,12 @@
       "sha256": "0ce407ad6fa4a77c3b361b57888c490a774aaa0107ac01ea44861a7c5fab3d6c"
     },
     {
+      "path": "docs/history/2026-12-15-reglament-timers.md",
+      "type": "docs",
+      "bytes": 4622,
+      "sha256": "f08ee4f737beae54b922d962c8194d703e59707f7c62df6b575a9950c6fb91aa"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -1637,8 +1643,8 @@
     {
       "path": "docs/inventory-engine.md",
       "type": "docs",
-      "bytes": 7109,
-      "sha256": "9df8aead5a72afc93f4b196600c4477c954c0327c3533f7257aa25cbe8076d88"
+      "bytes": 7413,
+      "sha256": "954235a4fae4134553d4e302c27b12bdc9194a85450ba6ebae1acc1bb996bd54"
     },
     {
       "path": "docs/inventory-system.md",
@@ -1986,7 +1992,7 @@
       "path": "docs/portal/claims.json",
       "type": "config",
       "bytes": 1164,
-      "sha256": "d7aebf416a89358dcc1fde5745860f1e474c1fd665f57503649717078fcca7fb"
+      "sha256": "99ef5b6f725319b62009ebade5b2de89d7f77fbdd10db2b5b1d592b0a7a5689a"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2147,8 +2153,8 @@
     {
       "path": "docs/portal/models.md",
       "type": "docs",
-      "bytes": 6929,
-      "sha256": "fba0e79ee26ef18eb592f3d4733afbfdf99eb43d004e1c9ac1e37c9f6a5e6015"
+      "bytes": 9819,
+      "sha256": "ab9f2bb28146aa87e7d7babf4bb521d43baf1e80e9f5997074eb2b0afc60d545"
     },
     {
       "path": "docs/portal/one_page.py",
@@ -4029,10 +4035,16 @@
       "sha256": "afec07c7504aa26e026c69f2454cfae39b3f6a0cb596ad447a1b53ddd0190f36"
     },
     {
+      "path": "docs/sessions/2026-12-16-journal-release.md",
+      "type": "docs",
+      "bytes": 2788,
+      "sha256": "de7e39bfa4d13f5b340863f17830b7bb9057623d3cfed2330d0f8ac75fb78bba"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30285,
-      "sha256": "01a43d8b326e07f523ce9dbc83e7f427e38a6ae9d43b7ff3eefde354729f5782"
+      "bytes": 30443,
+      "sha256": "352a54bc2df8cb8ac23bab2bf07cee98badecbf7f47b81b3f30fc136654da299"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4175,14 +4187,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 3013,
-      "sha256": "d5a72501c472c19d9453dae165e6f60fe894d57ed4c33d5d5ae1c7bbf6eed211"
+      "bytes": 3868,
+      "sha256": "991a9decf77af78edc9913f31841af1b6f3587e203bca27312a726e34931b0a2"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 5652,
-      "sha256": "e784cff43954fad366aea844aff8ad4bf44c6cc1636c8e9e0700bdcb99801126"
+      "bytes": 6370,
+      "sha256": "b48c11039baebc8c126407a05adcbd6bfc81e51590d8a673fa5556400ce30756"
     },
     {
       "path": "docs/tasks/status.json",
@@ -6111,6 +6123,90 @@
       "sha256": "343681050c229b33b836e6cacb176bf76dea8d5096d8ba5d212d5e46eb4dcd0e"
     },
     {
+      "path": "infra/reglament/audit.service",
+      "type": "config",
+      "bytes": 307,
+      "sha256": "a1763ea94d4ff2c576d3a23dc3fda5d3177e51716c582d4c8755005899384128"
+    },
+    {
+      "path": "infra/reglament/audit.timer",
+      "type": "config",
+      "bytes": 182,
+      "sha256": "c0bd28477d1bc7720d7915de2f78eae4c51a7970a488b75e345e7cb7125365d8"
+    },
+    {
+      "path": "infra/reglament/circle.service",
+      "type": "config",
+      "bytes": 301,
+      "sha256": "8b99027ce05011d5de376d56d8e31321b585833337cf1514918d046a86e1ded7"
+    },
+    {
+      "path": "infra/reglament/circle.timer",
+      "type": "config",
+      "bytes": 197,
+      "sha256": "3a2c237e75926c2ea130dcbedc0aeb452fd2f65392a826c7730140e66cbfbcb0"
+    },
+    {
+      "path": "infra/reglament/host-pulse.service",
+      "type": "config",
+      "bytes": 285,
+      "sha256": "33ee0fdf53c8c135315187514960120d02dba1b60cdc3bc2b422b37ae8965fa1"
+    },
+    {
+      "path": "infra/reglament/host-pulse.timer",
+      "type": "config",
+      "bytes": 179,
+      "sha256": "40f50b25434c0fd4e712b4d07f199a351a277a2a27124ccb35fd856e60634a20"
+    },
+    {
+      "path": "infra/reglament/plane-am.service",
+      "type": "config",
+      "bytes": 292,
+      "sha256": "6e9d6370a976e2427c4b087646c3545a2e493efdb8745d44b5d9d5997ba64fb4"
+    },
+    {
+      "path": "infra/reglament/plane-am.timer",
+      "type": "config",
+      "bytes": 189,
+      "sha256": "8b2c27817c9d754ae83a3d1d95e2ad6d3a9fcdfbcf369171c08fe39a3b5fe37f"
+    },
+    {
+      "path": "infra/reglament/plane-pm.service",
+      "type": "config",
+      "bytes": 302,
+      "sha256": "7aaaec0a3288fdd857cd97e12ac4140a84a323568e16910b73628d00087c7846"
+    },
+    {
+      "path": "infra/reglament/plane-pm.timer",
+      "type": "config",
+      "bytes": 191,
+      "sha256": "cee451fb0cec5d6b1f4dee795e1ded785d035cde04a0285cda5687b302963e7c"
+    },
+    {
+      "path": "infra/reglament/pr-behind.service",
+      "type": "config",
+      "bytes": 289,
+      "sha256": "0f9041e088dd0490b49c0c0d8b230d9c0cecc5d17b5b84bd2f88a695c6c1fce7"
+    },
+    {
+      "path": "infra/reglament/pr-behind.timer",
+      "type": "config",
+      "bytes": 176,
+      "sha256": "8a630e9c38b377693cbeae6c6947b68749cbb758ee598d1f4a2599514a29bed1"
+    },
+    {
+      "path": "infra/reglament/README.md",
+      "type": "docs",
+      "bytes": 3488,
+      "sha256": "bf9f2bf297fa8c85ccbc574a2c73eb21f04c2739e096bef6da0380f8acdd753e"
+    },
+    {
+      "path": "infra/reglament/run.sh",
+      "type": "shell",
+      "bytes": 1126,
+      "sha256": "4cbee805fc6de3ba347814fcfeffc9639011469a91887e50f264f81329469cf3"
+    },
+    {
       "path": "infra/search-mcp/docker-compose.yml",
       "type": "config",
       "bytes": 922,
@@ -6617,8 +6713,8 @@
     {
       "path": "infra/tgbridge/docker-compose.yml",
       "type": "config",
-      "bytes": 1381,
-      "sha256": "b58f547fa1a4fe8aec7b7995347168a7b815bf592c6bc36634f7128557679c9a"
+      "bytes": 1453,
+      "sha256": "7dfaee17fdb450b5a7debb0052ca44b004df600e167fc5563bdf2073dd6bbaab"
     },
     {
       "path": "infra/tgbridge/README.md",
@@ -6653,8 +6749,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 43399,
-      "sha256": "1be0fa9763800d777f23f6eec1ac0ea2afe069870376ac3c40c9df0a23b05ecb"
+      "bytes": 45053,
+      "sha256": "6ace63ee95b272d7ade6ebc7128dc81a25501e63dd1494eaaf452fea81a5c2af"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -6885,6 +6981,12 @@
       "sha256": "4183592e7e1bca852b7a934f181b37aa87def4bd8e526d878852b59137294715"
     },
     {
+      "path": "journal/entries/2026-12-16-memory-freshness.md",
+      "type": "docs",
+      "bytes": 4842,
+      "sha256": "446cfeca7a00790b4e6622e52d934486c9887d10c555dcc81cff43c86c3fb5c9"
+    },
+    {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
       "type": "docs",
       "bytes": 1389,
@@ -7113,6 +7215,12 @@
       "sha256": "efa7f12e5049d889b334ff4b27bf161139ed92d8f2da8f92a9a5d03c8ba59d9c"
     },
     {
+      "path": "journal/entries/en/2026-12-16-memory-freshness.md",
+      "type": "docs",
+      "bytes": 2821,
+      "sha256": "0b1ce46d2cc6112536cfcdc2279b9b84f437b67d60c47e53fbe0776512925ddd"
+    },
+    {
       "path": "journal/incidents.json",
       "type": "config",
       "bytes": 383,
@@ -7176,7 +7284,7 @@
       "path": "journal/test-findings.json",
       "type": "config",
       "bytes": 6757,
-      "sha256": "f403e3bf5d5e37b9d1aa8ab274ca9e3bc5b28791487ee3faf92b58f11473abff"
+      "sha256": "d51fea57bfd1ba9044091d1faf79a969c6b78cea8fa9dc93d5dcd132d3a62719"
     },
     {
       "path": "journal/test-plan.json",
@@ -7188,7 +7296,7 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12039,
-      "sha256": "227068b780cbcb2c8e6dfd13c2956e300754bf99824c3d08099d6257633586fb"
+      "sha256": "74364e6c114b59519f8472c65fe9d5d3590f6436930d0f64c2b3b171019ecb34"
     },
     {
       "path": "journal/topics-backlog.md",
@@ -9671,8 +9779,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 16319,
-      "sha256": "790adc43cad18596034864e510af3d0e48e5d7c71c846ed453a87daecd0e544a"
+      "bytes": 16339,
+      "sha256": "d7af7f5f6c3c4eda0b5a6eb446bf0fa6d05dc4902b84a6602b69faedb5e96ffc"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
@@ -9785,8 +9893,8 @@
     {
       "path": "scripts/recon-mail.mjs",
       "type": "code",
-      "bytes": 4242,
-      "sha256": "a60dcb516f9848c28cfc265cde9f52a84fde941853c5b6009deb14ce180fa6e9"
+      "bytes": 4354,
+      "sha256": "e28d28069d1f1ddbf11dfd5d28536d5a8f795dfc815c3427e839c3998219429d"
     },
     {
       "path": "scripts/recon-run.mjs",
