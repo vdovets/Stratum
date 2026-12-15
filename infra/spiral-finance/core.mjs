@@ -109,6 +109,7 @@ export function readSessionText(text, { id = '', sinceMs = 0, prices = {}, now =
   let model = ''
   for (const line of String(text || '').split('\n')) {
     if (!line) continue
+    if (!line.includes('"assistant/message"') && !line.includes('"request/context"') && !line.includes('"request/header"') && !line.includes('"session"') && !line.includes('"session/title"')) continue
     let event
     try { event = JSON.parse(line) } catch { continue }
     const time = Number(event.time) || 0
@@ -394,13 +395,13 @@ export function buildSnapshot({ sessionsDir, tasksFile, pricesFile, topupsFile, 
   const tasks = existsSync(tasksFile || '') ? readJson(tasksFile, { tasks: [] }) : { tasks: [] }
   const topRows = existsSync(topupsFile || '') ? readJson(topupsFile, []) : []
   const topups = Array.isArray(topRows) ? topRows : Array.isArray(topRows?.topups) ? topRows.topups : []
-  const allSessions = sessionsDir
+  const allSessions = topups.length && sessionsDir
     ? readSessions(sessionsDir, { sinceMs: 0, prices, now })
-    : []
+    : null
   const sessions = sessionsDir
     ? readSessions(sessionsDir, { sinceMs: now - days * 86400000, prices, now })
     : []
-  return aggregate(sessions, { prices, tasks: tasks.tasks || tasks, topups, now, days, accountSessions: allSessions })
+  return aggregate(sessions, { prices, tasks: tasks.tasks || tasks, topups, now, days, accountSessions: allSessions || sessions })
 }
 
 export function summarize(snapshot) {

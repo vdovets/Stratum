@@ -14,11 +14,13 @@ window.__ModuleLoader__.load({
     const ORDER = -10
     const PORTAL = 'https://core.offlinenet.io'
     const API = '/api/stratum-spiral-home/state'
+    const FINANCE_API = '/api/stratum-spiral-home/finance'
     const REFRESH_MS = 60_000
     const TABS = [
       { id: 'overview', title: 'Обзор' },
       { id: 'map', title: 'Живая схема' },
       { id: 'plugins', title: 'Плагины' },
+      { id: 'finance', title: 'Финансы' },
     ]
 
     const SECTIONS = [
@@ -319,12 +321,93 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function fmtNum(n) { return Number(n || 0).toLocaleString('ru-RU') }
+    function fmtCost(n) { return n == null ? 'нет цены' : '$' + Number(n).toFixed(4) }
+    function fmtPct(n) { return n == null ? '—' : Math.round(Number(n) * 100) + '%' }
+    function Ring({ r, value, color, label }) {
+      const c = 2 * Math.PI * r
+      const pct = value == null ? 0 : Math.max(0, Math.min(1, Number(value)))
+      return h('circle', {
+        cx: 80, cy: 80, r, fill: 'none', stroke: color, strokeWidth: 10,
+        strokeDasharray: `${pct * c} ${c}`, strokeDashoffset: 0,
+        transform: 'rotate(-90 80 80)', strokeLinecap: 'round',
+        'aria-label': `${label}: ${fmtPct(value)}`,
+      })
+    }
+
+    function FinanceTab({ data, error, loading, onReload }) {
+      if (error) return h('section', { style: S.section, role: 'alert' }, h('h2', { style: S.h2 }, 'Финансы'), h('p', { style: S.error }, 'Финансы недоступны: ' + error))
+      if (!data || !data.snapshot) return h('section', { style: S.section }, h('h2', { style: S.h2 }, 'Финансы'), h('p', { style: S.empty }, loading ? 'Считаю расходы…' : 'Финансовый снимок ещё не загружен.'))
+      const s = data.snapshot
+      const t = s.totals || {}
+      const tokens = t.tokens || {}
+      const m = s.scheduled || {}
+      const un = s.unclassified || {}
+      const sub = s.subagents || {}
+      const bal = data.balances || []
+      const rows = (s.byModel || []).slice(0, 10)
+      const top = (s.sessions || []).slice(0, 6)
+      return h('section', { style: S.section, 'data-spiral-finance': true },
+        h('div', { style: S.rowTop },
+          h('h2', { style: S.h2 }, 'Финансы'),
+          h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Считаю…' : 'Обновить'),
+        ),
+        h('p', { style: S.meta }, `Read-only снимок за ${s.period?.days || 30} дн., МСК; сгенерирован ${formatTime(s.generatedAt)}. ${data.pricing?.source ? 'Прайс: ' + data.pricing.source + ' (' + data.pricing.checkedAt + ').' : 'Прайс не задан.'}`),
+        data.pricing?.note ? h('p', { style: S.meta }, data.pricing.note) : null,
+        h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' } },
+          h('svg', { viewBox: '0 0 160 160', width: 180, height: 180, role: 'img', 'aria-label': 'Кольца финансов' },
+            h('circle', { cx: 80, cy: 80, r: 58, fill: 'none', stroke: 'var(--dsw-alias-border-l1, #ddd)', strokeWidth: 10 }),
+            h('circle', { cx: 80, cy: 80, r: 46, fill: 'none', stroke: 'var(--dsw-alias-border-l1, #ddd)', strokeWidth: 10 }),
+            h('circle', { cx: 80, cy: 80, r: 34, fill: 'none', stroke: 'var(--dsw-alias-border-l1, #ddd)', strokeWidth: 10 }),
+            h(Ring, { r: 58, value: t.cacheReadShare, color: '#4c78a8', label: 'доля чтения кэша' }),
+            h(Ring, { r: 46, value: m.share, color: '#54a24b', label: 'доля регламента' }),
+            h(Ring, { r: 34, value: sub.share, color: '#f58518', label: 'доля субагентов' }),
+            h('text', { x: 80, y: 76, textAnchor: 'middle', fontSize: 10, fill: 'var(--dsw-alias-label-secondary)' }, 'токены'),
+            h('text', { x: 80, y: 90, textAnchor: 'middle', fontSize: 12, fontWeight: 600, fill: 'var(--dsw-alias-label-primary)' }, fmtNum(tokens.total)),
+          ),
+          h('div', { style: { display: 'grid', gap: '4px', minWidth: 210 } },
+            h('div', {}, `Сессий: ${fmtNum(t.sessions)} · запросов: ${fmtNum(t.requests)}`),
+            h('div', {}, `Токенов: ${fmtNum(tokens.total)} (вход ${fmtNum(tokens.input)}, кэш ${fmtNum(tokens.cacheRead)}, выход ${fmtNum(tokens.output)})`),
+            h('div', {}, `Стоимость: ${fmtCost(t.costUsd)}${t.partialCostUsd != null ? ` (частично $${Number(t.partialCostUsd).toFixed(4)})` : ''}`),
+            h('div', { style: S.meta }, `Кэш-чтение: ${fmtPct(t.cacheReadShare)} · регламент: ${fmtPct(m.share)} · субагенты: ${fmtPct(sub.share)} · вне регламента: ${fmtPct(un.share)}`),
+          ),
+        ),
+        h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+          h('span', { style: S.badge }, `— кэш ${fmtPct(t.cacheReadShare)}`),
+          h('span', { style: S.badge }, `— регламент ${fmtPct(m.share)}`),
+          h('span', { style: S.badge }, `— субагенты ${fmtPct(sub.share)}`),
+        ),
+        h('h3', { style: S.h3 }, 'По моделям'),
+        rows.length ? h('ul', { style: S.list }, rows.map((row) => h('li', { key: row.key, style: S.row },
+          h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, row.key), h('span', { style: S.badge }, fmtCost(row.costUsd))),
+          h('div', { style: S.meta }, `${fmtNum(row.requests)} запросов · ${fmtNum(row.tokens.total)} токенов${row.unpriced ? ' · есть запросы без цены' : ''}`),
+        ))) : h('p', { style: S.empty }, 'Моделей в периоде нет.'),
+        h('h3', { style: S.h3 }, 'Баланс у провайдеров'),
+        bal.length ? h('ul', { style: S.list }, bal.map((b) => h('li', { key: b.provider, style: S.row },
+          h('b', {}, b.provider),
+          b.provider === 'deepseek-official'
+            ? (b.balances || []).map((x) => h('div', { key: x.currency, style: S.meta }, `${x.currency}: всего ${x.total} (грант ${x.granted}, пополнено ${x.toppedUp})`))
+            : h('div', { style: S.meta }, `кредиты: ${b.credits ?? '—'} · использовано: ${b.usage ?? '—'} · остаток: ${b.remaining ?? '—'}`),
+        ))) : h('p', { style: S.empty }, 'Баланс не получен: ключ/API недоступны; ручной журнал пополнений — var/finance/topups.json.'),
+        (data.errors || []).length ? h('p', { style: S.meta }, 'Замечания: ' + data.errors.join('; ')) : null,
+        h('h3', { style: S.h3 }, 'Топ сессий'),
+        top.length ? h('ul', { style: S.list }, top.map((row) => h('li', { key: row.id, style: S.row },
+          h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, row.title || row.id), h('span', { style: S.badge }, fmtCost(row.costUsd))),
+          h('div', { style: S.meta }, `${row.model || '—'} · ${fmtNum(row.requests)} запросов · ${fmtNum(row.tokens.total)} токенов${row.subagent ? ' · субагент' : ''}${row.scheduled ? ' · регламент' : ''}`),
+        ))) : h('p', { style: S.empty }, 'Сессий в периоде нет.'),
+        (data.accounts || s.accounts || []).length ? h('div', {}, h('h3', { style: S.h3 }, 'Ручные пополнения (USD)'), h('ul', { style: S.list }, (data.accounts || s.accounts).map((a) => h('li', { key: `${a.provider}|${a.account}|${a.currency}`, style: S.row }, h('div', { style: S.meta }, `${a.provider}/${a.account} (${a.currency}): пополнено ${a.topups}, расход $${Number(a.spentUsd || 0).toFixed(4)}, остаток ${a.remainingUsd == null ? 'нет данных' : '$' + Number(a.remainingUsd).toFixed(4)}`))))) : null,
+      )
+    }
+
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
       const [tab, setTab] = useState('overview')
       const [snapshot, setSnapshot] = useState(null)
       const [loading, setLoading] = useState(false)
       const [error, setError] = useState('')
+      const [finance, setFinance] = useState(null)
+      const [financeError, setFinanceError] = useState('')
+      const [financeLoading, setFinanceLoading] = useState(false)
       const rootRef = useRef(null)
       const inflight = useRef(false)
       const canFullscreen = typeof document !== 'undefined' &&
@@ -355,6 +438,25 @@ window.__ModuleLoader__.load({
           setLoading(false)
         }
       }
+
+      const loadFinance = async () => {
+        setFinanceLoading(true)
+        try {
+          const res = await fetch(FINANCE_API, { headers: { accept: 'application/json' } })
+          const payload = await res.json()
+          if (!res.ok || payload.ok !== true) throw new Error(payload && payload.message ? String(payload.message) : `хост ответил ${res.status}`)
+          setFinance(payload)
+          setFinanceError('')
+        } catch (err) {
+          setFinanceError(err instanceof Error ? err.message : String(err))
+        } finally {
+          setFinanceLoading(false)
+        }
+      }
+
+      useEffect(() => {
+        if (tab === 'finance' && !finance && !financeLoading) loadFinance()
+      }, [tab])
 
       useEffect(() => {
         load()
@@ -483,7 +585,7 @@ window.__ModuleLoader__.load({
               : h('p', { style: S.empty }, 'Событий нет.'),
           ),
   
-  ) : tab === 'map' ? h(LiveMap, { snapshot }) : h(PluginsTab, { plugins }),
+  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : h(PluginsTab, { plugins }),
 
         h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Разделы портала'),
