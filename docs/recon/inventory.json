@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:16:55.312Z",
-  "commit": "12003ab",
+  "generatedAt": "2026-12-15T22:18:12.547Z",
+  "commit": "5bba47a",
   "totals": {
     "files": 1646,
-    "bytes": 17440501,
+    "bytes": 17440900,
     "byType": {
       "docs": 735,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6274262,
+      "docs": 6274661,
       "other": 207375,
       "config": 416531,
       "code": 3067101,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "9510dc6dfe334d76b16ac205824130d726f47e104141b4629ed9c7d7a4f7617f"
+    "hash": "e775a86acced6127eaee11f4847b42fcec24048e188909c9715e9329d6c374a7"
   },
   "modules": [
     {
@@ -629,8 +629,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 265683,
-      "sha256": "71cfbb496c520f2df4944d3ecf3fd89c1e0d92966b9287556991aff20b89c9d8"
+      "bytes": 266082,
+      "sha256": "724d73fe2ee869e6826d90e9b9556ab8e428565c7ed7bd69f47c13704d0316eb"
     },
     {
       "path": "docs/backup-checks.md",
