@@ -18,6 +18,7 @@ window.__ModuleLoader__.load({
     const TABS = [
       { id: 'overview', title: 'Обзор' },
       { id: 'map', title: 'Живая схема' },
+      { id: 'plugins', title: 'Плагины' },
     ]
 
     const SECTIONS = [
@@ -178,6 +179,18 @@ window.__ModuleLoader__.load({
       cardTitle: { fontSize: '15px', fontWeight: 600 },
       cardText: { color: 'var(--dsw-alias-label-tertiary, #666)', fontSize: '12.5px', flex: 1 },
       cardLink: { color: 'var(--dsw-alias-label-secondary, #444)', fontSize: '12px' },
+      search: {
+        width: '100%',
+        maxWidth: '460px',
+        boxSizing: 'border-box',
+        padding: '8px 10px',
+        marginTop: '10px',
+        borderRadius: 'var(--dsw-radius-sm, 6px)',
+        border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)',
+        background: 'transparent',
+        color: 'inherit',
+        font: 'inherit',
+      },
       foot: {
         marginTop: '24px',
         paddingTop: '14px',
@@ -257,6 +270,55 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function pluginMark(value) {
+      return { pass: '✓', findings: '⚠', fail: '✗', pending: '—' }[value] || '—'
+    }
+
+    function PluginsTab({ plugins }) {
+      const [query, setQuery] = useState('')
+      const needle = query.trim().toLowerCase()
+      const visible = (plugins || []).filter((row) => !needle || `${row.name} ${row.description} ${row.group} ${row.id}`.toLowerCase().includes(needle))
+      const groups = []
+      for (const row of visible) {
+        let group = groups.find((item) => item.name === row.group)
+        if (!group) { group = { name: row.group, rows: [] }; groups.push(group) }
+        group.rows.push(row)
+      }
+      return h('section', { style: S.section, 'data-spiral-plugins': true },
+        h('h2', { style: S.h2 }, 'Плагины'),
+        h('p', { style: S.meta }, 'Папки плагинов из реального реестра кода; только чтение, новых запросов нет.'),
+        h('input', {
+          type: 'search',
+          value: query,
+          style: S.search,
+          placeholder: 'Поиск по имени, описанию, группе',
+          'aria-label': 'Поиск плагинов',
+          onChange: (event) => setQuery(event.target.value),
+        }),
+        visible.length
+          ? groups.map((group) => h('section', { key: group.name, style: S.section, 'aria-label': `Папка ${group.name}` },
+            h('h3', { style: S.h3 }, `${group.name} · ${group.rows.length}`),
+            h('ul', { style: S.list }, group.rows.map((row) => h('li', { key: row.id, style: S.row },
+              h('div', { style: S.rowTop },
+                h('b', { style: S.itemTitle }, row.name),
+                h('span', { style: S.badge }, row.version || '—'),
+              ),
+              h('div', { style: S.meta }, [row.id, row.path].filter(Boolean).join(' · ')),
+              row.description
+                ? h('div', { style: S.noteText }, row.description)
+                : h('p', { style: S.empty }, 'Описания нет.'),
+              h('div', { style: S.mapRow },
+                h('span', { style: S.badge }, `тесты: ${pluginMark(row.tests)}`),
+                h('span', { style: S.badge }, `ревьюер: ${pluginMark(row.review)}`),
+                h('span', { style: S.badge }, `полигон: ${pluginMark(row.polygon)}`),
+                h('a', { href: PORTAL + row.link, target: '_blank', rel: 'noreferrer', style: S.cardLink }, 'Открыть в реестре →'),
+              ),
+            ))),
+          ))
+          : h('p', { style: S.empty }, (plugins && plugins.length) ? 'Ничего не найдено.' : 'Реестр плагинов пуст или недоступен.'),
+      )
+    }
+
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
       const [tab, setTab] = useState('overview')
@@ -322,6 +384,7 @@ window.__ModuleLoader__.load({
       const claims = (snapshot && snapshot.claims) || []
       const notes = (snapshot && snapshot.notes) || []
       const events = (snapshot && snapshot.events) || []
+      const plugins = (snapshot && snapshot.plugins) || []
 
       return h('div', { ref: rootRef, style: S.page, 'data-spiral-home': true },
         h('header', { style: S.head },
@@ -352,7 +415,7 @@ window.__ModuleLoader__.load({
         error ? h('p', { style: S.error, role: 'alert' }, 'Хост не ответил: ' + error) : null,
         snapshot
           ? h('p', { style: S.status },
-            `Снимок ${formatTime(snapshot.generatedAt)} · версия ${snapshot.version || '—'} · заявок ${claims.length}, заметок ${notes.length}, событий ${events.length}`)
+            `Снимок ${formatTime(snapshot.generatedAt)} · версия ${snapshot.version || '—'} · заявок ${claims.length}, заметок ${notes.length}, событий ${events.length}, плагинов ${plugins.length}`)
           : h('p', { style: S.status }, loading ? 'Читаю живой снимок…' : 'Снимок ещё не загружен.'),
 
         tab === 'overview' ? h('div', {}, 
@@ -420,7 +483,7 @@ window.__ModuleLoader__.load({
               : h('p', { style: S.empty }, 'Событий нет.'),
           ),
   
-  ) : h(LiveMap, { snapshot }),
+  ) : tab === 'map' ? h(LiveMap, { snapshot }) : h(PluginsTab, { plugins }),
 
         h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Разделы портала'),
