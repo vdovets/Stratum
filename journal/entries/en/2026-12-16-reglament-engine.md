@@ -36,3 +36,33 @@ request with the average prompt and output; the median-day delta is noisy becaus
 all sessions affect it.
 
 Normal is silence: the timer runs, the log grows, nobody wakes up.
+
+## What was added during the day
+
+By the evening of 16 December six more timers had joined the first six. The log
+watcher (`log-watch`, hourly) reads the reglament run journal and logs, remembers
+what it has seen in `state.json` and does not repeat the same signal; for a new
+error it picks three similar cases from the local semantic search and briefly asks
+a cheap model what to check. If OpenRouter fails it asks our direct DeepSeek key,
+and if no AI is available at all the signal is still delivered — without the one
+sentence of explanation. Normal is silence.
+
+Then four more: the debt sweep (`debt-sweep`, Sunday) moves open queue lines to
+the backlog as a separate PR without touching the queue itself; the portal pulse
+(`portal-pulse`, daily) checks the live response, the build, links and the age of
+the last deep run; analytics refresh (`analytics-refresh`, 09:00) bumps the portal
+version and deploys it; the journal polygon (`journal-polygon`, 01:00 and 13:00)
+runs the automated tests and brings statuses as a PR.
+
+## The numbers
+
+As of the morning of 16 December the task registry has 22 rows: 17 system jobs
+and 5 AI sessions where judgement is needed. The host has 14 systemd timers
+enabled; DSH has 5 active schedules left (GitHub loop, journal release, portal
+loop, Spiral and DMARC). We count savings honestly: at the time of this note the
+run journal has four first runs without a model — the baseline estimate gives
+about 1.4M tokens (roughly one cent at the cache-read price). The real figure
+will accumulate until the weekly report: the `savings-weekly` timer sends it by
+email and into the "Saved" Telegram topic. The median daily spend is still above
+the baseline — that is noise from all sessions, not a reglament effect; we do not
+judge by it.
