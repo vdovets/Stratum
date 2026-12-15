@@ -1,9 +1,9 @@
 ---
 topic: E6.1 — вкладки Spiral Home; E6.5 — плагины как папки; E6.11 — реестр кода; E6.9 — заметки → память; закладки и контекст; реестр сущностей; обязательный ревьюер после прогона; инвентаризация и точка сборки
-branch: feat/spiral-finance-1
-branches: [feat/spiral-ui-tabs-1, fix/bridge-inventory-tg-1, fix/bridge-inventory-tg-2]
+branch: feat/spiral-finance-core-1
+branches: [feat/spiral-ui-tabs-1, fix/bridge-inventory-tg-1, fix/bridge-inventory-tg-2, feat/spiral-finance-1]
 pr: '#850'
-prs: [814 (влит), 846 (влит), 847 (влит), 850]
+prs: [814 (влит), 846 (влит), 847 (влит), 850 (влит)]
 worktree: .worktrees/spiral-ui-tabs-1
 date: 2026-12-14
 guards: логик 3, навигатор 5, методист 4

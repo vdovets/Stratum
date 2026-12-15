@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T05:14:01.867Z",
+  "updated": "2026-12-15T22:05:07.045Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -476,6 +476,25 @@
       "polygonAt": "",
       "polygonNote": "",
       "testsStreak": 14,
+      "reviewStreak": 0,
+      "polygonStreak": 0
+    },
+    {
+      "id": "spiral-finance",
+      "title": "@stratum/spiral-finance",
+      "version": "0.1.0",
+      "path": "infra/spiral-finance",
+      "test": "node --test infra/spiral-finance/test/*.test.mjs",
+      "tests": "pass",
+      "testsAt": "2026-12-15T22:05:07.039Z",
+      "testsSummary": "pass 8, fail 0",
+      "review": "pending",
+      "reviewNote": "",
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": "",
+      "testsStreak": 1,
       "reviewStreak": 0,
       "polygonStreak": 0
     }

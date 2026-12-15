@@ -1,0 +1,21 @@
+{
+  "name": "@stratum/spiral-finance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Stratum",
+  "description": "Read-only finance snapshot core for Spiral UI: token cost, sessions, schedule, cache, subagents and budget",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./core.mjs"
+  },
+  "files": [
+    "core.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ]
+}
