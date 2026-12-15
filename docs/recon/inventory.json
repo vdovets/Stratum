@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:58:31.835Z",
-  "commit": "c19b42d",
+  "generatedAt": "2026-12-15T23:05:13.968Z",
+  "commit": "7e4f0c1",
   "totals": {
-    "files": 1673,
-    "bytes": 17545093,
+    "files": 1674,
+    "bytes": 17553983,
     "byType": {
-      "docs": 737,
+      "docs": 738,
       "other": 32,
       "config": 200,
       "code": 332,
@@ -16,7 +16,7 @@
       "shell": 69
     },
     "typeBytes": {
-      "docs": 6293814,
+      "docs": 6302704,
       "other": 207375,
       "config": 422731,
       "code": 3126548,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "7eaa2d1abdbc8a0b133119ecbada329ee5aaa5ac220f76360fbfb426af660038"
+    "hash": "e5b6482098e22c2d402d09174a17b69422ebdedcfb3a235ff4f1804af7bfb89c"
   },
   "modules": [
     {
@@ -563,8 +563,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 55127,
-      "sha256": "93eb018c7934c289b10961c53cb4591c6c79ff2cf834f5ac98263111572d62c0"
+      "bytes": 25985,
+      "sha256": "0ae5ae3e70fcfdf70deafb80ed0ea0e35ba9f7da6218a669ef30c6c782e7814b"
     },
     {
       "path": "docs/access.md",
@@ -577,6 +577,12 @@
       "type": "docs",
       "bytes": 13919,
       "sha256": "183ba3e91d408890629b986b2d63b7ac18c8b987dc038cff1c09f5386feab049"
+    },
+    {
+      "path": "docs/agents-details.md",
+      "type": "docs",
+      "bytes": 38032,
+      "sha256": "33bd220a29ee44fb4e7be29e61ab599fbc8254f0468580d09488f27b987aaea5"
     },
     {
       "path": "docs/agents-parity.md",
