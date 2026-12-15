@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T22:14:52.485Z",
+  "updated": "2026-12-15T22:57:10.318Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -423,22 +423,22 @@
     {
       "id": "spiral-home",
       "title": "@stratum/spiral-home",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "path": "infra/spiral-home",
       "test": "node --test infra/spiral-home/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T05:11:20.884Z",
-      "testsSummary": "pass 12, fail 0",
-      "review": "findings",
-      "reviewNote": "15.12 code-review E6.5 (Standards+Spec, 6f571f3..HEAD): 6+5 находок, P1 0; P2 группа dsh/порядок групп, тесты-строки, ссылки без якоря; P3 README/план/бэклог — в бэклоге",
+      "testsAt": "2026-12-15T22:56:18.090Z",
+      "testsSummary": "pass 13, fail 0",
+      "review": "pass",
+      "reviewNote": "16.12 finance UI (Standards+Spec): 2 прохода; P1/P2 0 после правок (кольца по классам стоимости/нагрузке + таблица, stale hint/retry, dry-run, CLI); P3 в бэклоге",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
-      "testsStreak": 16,
-      "reviewStreak": 0,
+      "testsStreak": 18,
+      "reviewStreak": 1,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-15T05:14:01.867Z"
+      "reviewAt": "2026-12-15T22:57:10.240Z"
     },
     {
       "id": "spiral-notes",
@@ -486,18 +486,18 @@
       "path": "infra/spiral-finance",
       "test": "node --test infra/spiral-finance/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T22:13:44.204Z",
+      "testsAt": "2026-12-15T22:56:18.419Z",
       "testsSummary": "pass 10, fail 0",
       "review": "pass",
-      "reviewNote": "16.12 code-review (Standards+Spec, origin/main..HEAD): 2 прохода; P1 0/P2 0 после исправлений; P3 декомпрессия без лимита — в бэклог; ядро 10/10, смоук 76 сессий/58 субагентских",
+      "reviewNote": "16.12 finance UI/core (Standards+Spec): 2 прохода; P1/P2 0; byClass/цены/провайдеры/таймауты; P3 в бэклоге",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 3,
-      "reviewStreak": 1,
+      "testsStreak": 5,
+      "reviewStreak": 2,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-15T22:14:52.484Z"
+      "reviewAt": "2026-12-15T22:57:10.318Z"
     }
   ]
 }

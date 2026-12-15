@@ -1,0 +1,39 @@
+{
+  "schema": "finance-prices/1",
+  "currency": "USD",
+  "source": "https://api-docs.deepseek.com/quick_start/pricing; https://openrouter.ai/api/v1/models",
+  "checkedAt": "2026-12-16",
+  "note": "DeepSeek and OpenRouter public model prices per 1M tokens, checked 2026-12-16. DeepSeek peak (UTC Mon-Fri 01:00-04:00, 06:00-10:00); off-peak is half. Cache write is 0 unless the provider lists it. Missing models stay null/«нет цены».",
+  "prices": {
+    "deepseek-official/deepseek-flash": {
+      "input": 0.3,
+      "cacheRead": 0.006,
+      "cacheWrite": 0,
+      "output": 1.2
+    },
+    "deepseek-official/deepseek-v4-pro": {
+      "input": 1.32,
+      "cacheRead": 0.044,
+      "cacheWrite": 0,
+      "output": 3.96
+    },
+    "openrouter/deepseek/deepseek-v4.1-flash-1214": {
+      "input": 0.3,
+      "cacheRead": 0.006,
+      "cacheWrite": 0,
+      "output": 1.2
+    },
+    "openrouter/anthropic/claude-haiku-5.5": {
+      "input": 0.1,
+      "cacheRead": 0.01,
+      "cacheWrite": 0.125,
+      "output": 0.5
+    },
+    "openrouter/qwen/qwen4-35b-a3b": {
+      "input": 0.024,
+      "cacheRead": 0.0012,
+      "cacheWrite": 0,
+      "output": 0.144
+    }
+  }
+}

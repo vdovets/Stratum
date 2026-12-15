@@ -2,14 +2,23 @@
  * Host half of Spiral Home: one read-only snapshot route for the home panel.
  * It reads a fixed set of project files and never accepts a path from the request.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { buildSnapshot } from '../spiral-finance/core.mjs'
+import { readSecretValue, fetchDeepSeekBalance, fetchOpenRouterCredits } from '../spiral-finance/providers.mjs'
 
 export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.3.0'
+const VERSION = '0.4.0'
+const FINANCE_CACHE_MS = 60_000
+let financeCache = { at: 0, value: null }
+const DEFAULT_SECRET_FILES = {
+  deepseek: '/run/secrets/deepseek.env',
+  openrouter: '/run/secrets/openrouter.env',
+}
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -173,6 +182,73 @@ export function snapshot(root, now = Date.now()) {
   }
 }
 
+function raceTimeout(promise, ms) {
+  let timer
+  const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), ms) })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
+export async function financeData({ root, now = Date.now(), fetchImpl = fetch, sessionsDir, secretFiles = DEFAULT_SECRET_FILES, snapshotFile } = {}) {
+  const sessionsRoot = sessionsDir || join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
+  const pricesFile = join(root, 'docs', 'finance-prices.json')
+  const pricesMeta = readJson(pricesFile) || {}
+  const prebuiltFile = snapshotFile === null ? null : (snapshotFile || join(root, 'var', 'finance', 'snapshot.json'))
+  let snapshotData = null
+  let snapshotSource = 'computed'
+  let snapshotAgeMs = null
+  let snapshotStale = false
+  if (prebuiltFile && existsSync(prebuiltFile)) {
+    try {
+      const prebuilt = readJson(prebuiltFile)
+      if (prebuilt && prebuilt.schema === 'finance-snapshot/1') {
+        snapshotData = prebuilt
+        snapshotSource = 'file'
+        snapshotAgeMs = Math.max(0, now - statSync(prebuiltFile).mtimeMs)
+        snapshotStale = snapshotAgeMs > 15 * 60_000
+      }
+    } catch {}
+  }
+  if (!snapshotData) {
+    snapshotData = buildSnapshot({
+      sessionsDir: sessionsRoot,
+      tasksFile: join(root, 'docs', 'tasks', 'registry.json'),
+      pricesFile,
+      topupsFile: join(root, 'var', 'finance', 'topups.json'),
+      now,
+      days: 30,
+    })
+  }
+  const balances = []
+  const errors = []
+  const dsKey = readSecretValue(secretFiles?.deepseek, 'DEEPSEEK_API_KEY')
+  if (dsKey) {
+    try { const row = await raceTimeout(fetchDeepSeekBalance({ key: dsKey, fetchImpl }), 5000); if (row) balances.push(row) }
+    catch { errors.push('deepseek: баланс недоступен') }
+  }
+  const orKey = readSecretValue(secretFiles?.openrouter, 'OPENROUTER_API_KEY')
+  if (orKey) {
+    try { const row = await raceTimeout(fetchOpenRouterCredits({ key: orKey, fetchImpl }), 5000); if (row) balances.push(row) }
+    catch { errors.push('openrouter: баланс недоступен') }
+  }
+  return {
+    ok: true,
+    snapshotSource,
+    snapshotAgeMs,
+    snapshotStale,
+    version: VERSION,
+    generatedAt: new Date(now).toISOString(),
+    snapshot: snapshotData,
+    pricing: {
+      source: String(pricesMeta.source || ''),
+      checkedAt: String(pricesMeta.checkedAt || ''),
+      note: String(pricesMeta.note || ''),
+      currency: String(pricesMeta.currency || 'USD'),
+    },
+    balances,
+    errors,
+  }
+}
+
 export function apply(ctx, config = {}) {
   const root = String(config.root || process.cwd())
   if (typeof ctx.connection?.fetch?.register !== 'function') {
@@ -193,4 +269,22 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(route), '@stratum/spiral-home: состояние')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/state`)
+  const financeRoute = {
+    path: `${ROUTES}/finance`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      try {
+        const now = Date.now()
+        if (financeCache.value && now - financeCache.at < FINANCE_CACHE_MS) return json(financeCache.value)
+        const value = await financeData({ root, now })
+        financeCache = { at: now, value }
+        return json(value)
+      } catch {
+        return json({ ok: false, error: 'finance', message: 'не удалось собрать финансовый снимок' }, 500)
+      }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(financeRoute), '@stratum/spiral-home: финансы')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/finance`)
 }

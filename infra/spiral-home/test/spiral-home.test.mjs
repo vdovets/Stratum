@@ -45,7 +45,8 @@ test('home links to the six portal sections and stays read-only', () => {
   }
   assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
   assert.match(client, /const API = '\/api\/stratum-spiral-home\/state'/)
-  assert.equal((client.match(/fetch\(/g) || []).length, 1, 'one same-origin snapshot request')
+  assert.equal((client.match(/fetch\(/g) || []).length, 2, 'two same-origin snapshot requests')
+  assert.match(client, /const FINANCE_API = '\/api\/stratum-spiral-home\/finance'/)
   for (const banned of ['child_process', 'eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'import(']) {
     assert.ok(!client.includes(banned), banned)
   }
@@ -118,7 +119,8 @@ test('plugins tab groups real registry plugins with search and keeps old tabs', 
   assert.ok(client.includes('Открыть в реестре'))
   assert.ok(client.includes('Реестр плагинов пуст или недоступен'))
   assert.ok(client.includes('Живая схема'))
-  assert.equal((client.match(/fetch\(/g) || []).length, 1)
+  assert.ok(client.includes("{ id: 'finance', title: 'Финансы' }"))
+  assert.equal((client.match(/fetch\(/g) || []).length, 2)
   assert.ok(!client.includes('dangerouslySetInnerHTML'))
   assert.ok(!client.includes('innerHTML'))
 })
