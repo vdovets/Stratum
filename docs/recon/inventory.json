@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T23:04:32.139Z",
-  "commit": "7e4f0c1",
+  "generatedAt": "2026-12-15T23:07:41.007Z",
+  "commit": "dba7ee3",
   "totals": {
     "files": 1676,
-    "bytes": 17551089,
+    "bytes": 17556810,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 69
     },
     "typeBytes": {
-      "docs": 6294177,
+      "docs": 6294915,
       "other": 207375,
-      "config": 423810,
-      "code": 3131102,
-      "tests": 1294460,
+      "config": 423689,
+      "code": 3133308,
+      "tests": 1297358,
       "assets": 5811730,
       "data": 148223,
       "shell": 240212
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "495885299bc8cea45d355e6b6c3a083f636717b3919632b49663844b3e9cbf2b"
+    "hash": "8de57338f3ff772f4678b83f596f9cc9cd2bd41a185891d2e78f0d4c7fcc0994"
   },
   "modules": [
     {
@@ -279,25 +279,25 @@
     {
       "id": "PL-20",
       "name": "@stratum/spiral-notes",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "path": "infra/spiral-notes",
       "description": "Notes from selected text in DSH sessions, stored locally per session",
-      "status": "✅ код в PR #814 (draft), не установлен; 6 тестов",
+      "status": "🕓 16.12: redaction синхронизирован, 6 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 31377,
-      "hash": "5bb102ca90d11ce09ce4df699a6702e31d75cedf7739b1a466460762cdf34904",
+      "bytes": 31510,
+      "hash": "6b2c20be85b6184095d3ff2ad01e9d0c541599e3dfd97bfc0426880c6f5b97aa",
       "source": "package"
     },
     {
       "id": "PL-21",
       "name": "@stratum/spiral-bookmarks",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "path": "infra/spiral-bookmarks",
       "description": "Quick message bookmarks, a left timeline and resume context for DSH conversations",
-      "status": "✅ код в PR #814 (draft), не установлен; 7 тестов",
+      "status": "🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 36111,
-      "hash": "bda64f8b288b0c6da46463cad4db798336b3669448afe39409787d23391d3f0e",
+      "bytes": 41082,
+      "hash": "2dfb220ae90227b7fec02c76630f299aa49e9f27149f2029e24d749433590334",
       "source": "package"
     },
     {
@@ -2009,8 +2009,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1167,
-      "sha256": "03ca7530a24a377e6b7bada5a346f95820417c9103207b9390fb62f6d50a56d0"
+      "bytes": 1161,
+      "sha256": "684947a8c3f3628da655fdbc1dcf2e084f3d6d8a817d3424e8fb783d64f989a0"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2027,8 +2027,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 15721,
-      "sha256": "10718da3f3e9f186fb64b55e3ce463edb6321ad38aa82611620cd57686218349"
+      "bytes": 15475,
+      "sha256": "729a55cdc98138a16828d677452a3e422c11a15fc7c6f3aff534e24e00864989"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2213,8 +2213,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 20348,
-      "sha256": "61b123fcf43c128f6d666dc36e74501e6c464827974169980f098139b634e2eb"
+      "bytes": 20983,
+      "sha256": "924399eb664a54a830226a6c754d3a7e51968641c8f6ae3a75ef81778253dad2"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2363,8 +2363,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 54293,
-      "sha256": "f9f976870daf65d22b83b9d18d172e4f4a7213e5892ee74826c4fd990af2a0c7"
+      "bytes": 54424,
+      "sha256": "e42b1eb014ac0886f45af6ab5240e5c2585616118434ccbd4ebec77ee9584f15"
     },
     {
       "path": "docs/program/README.md",
@@ -2645,8 +2645,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 44116,
-      "sha256": "e67228f424c89495dbea72f4a34b2fca3f79ed983d30d544f7a80b9a93a1a943"
+      "bytes": 44084,
+      "sha256": "0bab10b22907e16f62ec250a374e61a7821c65b03ce890004bbbbaf9a99ad1c6"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2687,8 +2687,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 69302,
-      "sha256": "65d323670b8c9c201f4201686f3d3638db9d1ecc50a3a840ea0bf3aae2958a9c"
+      "bytes": 69407,
+      "sha256": "075d7f16faaa59901d2605e3dbdb05ac42407820e40739ebed824b0ee38f9949"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4025,8 +4025,8 @@
     {
       "path": "docs/sessions/2026-12-14-spiral-ui-tabs.md",
       "type": "docs",
-      "bytes": 9612,
-      "sha256": "d477357ecc2fefbcf18daa3f0c3c08617da2e8f97a40f01003741344cfb462ea"
+      "bytes": 9648,
+      "sha256": "4386266b43d864d33afe98f3c261e426f137e1bc98da0be5a222ccffa34a907d"
     },
     {
       "path": "docs/sessions/2026-12-14-triplex-12.md",
@@ -4079,8 +4079,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30446,
-      "sha256": "f40e00089dca79ff4caac1c18476776f1ba66ae05ac1c46daf599942b063da51"
+      "bytes": 30440,
+      "sha256": "ad27a4b233b18b101b34708d7e7e3c0b248f1444a7d6d6eb86beec3f74827803"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6443,8 +6443,8 @@
     {
       "path": "infra/spiral-bookmarks/client.js",
       "type": "code",
-      "bytes": 27263,
-      "sha256": "da7165e240632d4123556a7cfb63fed7c0eaae13d8694164af05603b05cb7166"
+      "bytes": 29336,
+      "sha256": "db5aa821589af27a66313f4a5f6e1d2ca1e05e30c2dbb3182af056ec5dcdb600"
     },
     {
       "path": "infra/spiral-bookmarks/cordis.patch.yml",
@@ -6468,7 +6468,7 @@
       "path": "infra/spiral-bookmarks/package.json",
       "type": "config",
       "bytes": 642,
-      "sha256": "ab1ba8067a3f56b6fef044c811b7804134a1a2ba6b3e322b75a0e3bac60f4691"
+      "sha256": "9fac0e1c0f491b5b4a3099b296525deed1e4bf1481e3a3fed9c0b2b5c08e07a2"
     },
     {
       "path": "infra/spiral-bookmarks/README.md",
@@ -6479,8 +6479,8 @@
     {
       "path": "infra/spiral-bookmarks/test/bookmarks.test.mjs",
       "type": "tests",
-      "bytes": 5749,
-      "sha256": "30aad01b2e9233c5a21445fdf097ffbc65bce8c55b880e969dfa7af2485d161a"
+      "bytes": 8647,
+      "sha256": "d62928caad2999bdcc2ca30256c345d4a87c000c11d0b951f4091d4899484b3e"
     },
     {
       "path": "infra/spiral-finance/CHANGELOG.md",
@@ -6611,8 +6611,8 @@
     {
       "path": "infra/spiral-notes/client.js",
       "type": "code",
-      "bytes": 22212,
-      "sha256": "d38deff0b6458f39bb2beb4168c46d553c5560c85f4041700e8c7024aeaee728"
+      "bytes": 22345,
+      "sha256": "4d499c2a88c2ef7deb89fc98b319728ae5d41eef460a0f6ca1705c1934a6508a"
     },
     {
       "path": "infra/spiral-notes/cordis.patch.yml",
@@ -6636,7 +6636,7 @@
       "path": "infra/spiral-notes/package.json",
       "type": "config",
       "bytes": 717,
-      "sha256": "3d5f50663c218cccd3a61b830895f28a20f85969bd20842b3be16f23ebb717d0"
+      "sha256": "3c5e3d074bc5083a19e34eedaa9c917ca6b70286f0a754af042fc558b1e2c500"
     },
     {
       "path": "infra/spiral-notes/README.md",
