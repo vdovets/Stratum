@@ -7,7 +7,7 @@
 // Куда: docs/recon/notify.json. Токен: /run/secrets/tgbridge.env (BOT_TOKEN).
 // Без зависимостей, только Bot API.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +16,10 @@ const args = process.argv.slice(2);
 const reportFlag = args.indexOf('--report');
 const REPORT = reportFlag >= 0 ? args[reportFlag + 1] : join(ROOT, 'docs', 'recon', 'run-report.md');
 const CONF = join(ROOT, 'docs', 'recon', 'notify.json');
-const env = readFileSync('/run/secrets/tgbridge.env', 'utf8');
+const ENV_FILE = process.env.RECON_TG_SECRET
+  || ['/run/secrets/tgbridge.env', '/run/secrets/bridge.env'].find((p) => existsSync(p))
+  || '/run/secrets/tgbridge.env';
+const env = readFileSync(ENV_FILE, 'utf8');
 const token = (env.match(/^BOT_TOKEN=(.+)$/m) || [])[1];
 if (!token) { console.error('нет BOT_TOKEN'); process.exit(2); }
 
