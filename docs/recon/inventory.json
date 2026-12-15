@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:42:02.735Z",
-  "commit": "303c242",
+  "generatedAt": "2026-12-15T22:43:34.584Z",
+  "commit": "203ced5",
   "totals": {
-    "files": 1659,
-    "bytes": 17487469,
+    "files": 1663,
+    "bytes": 17497788,
     "byType": {
       "docs": 737,
       "other": 32,
-      "config": 193,
-      "code": 329,
-      "tests": 211,
+      "config": 195,
+      "code": 330,
+      "tests": 212,
       "assets": 88,
       "data": 2,
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6282337,
+      "docs": 6282750,
       "other": 207375,
-      "config": 419001,
-      "code": 3095968,
-      "tests": 1290805,
+      "config": 419603,
+      "code": 3104397,
+      "tests": 1291680,
       "assets": 5811730,
       "data": 148223,
       "shell": 232030
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "84901b650ab4129e26987329421f38d3a6ae109b09473eeafee35fd2667a3cf7"
+    "hash": "c23333f931b84b8a508d0bb2a1bcc66f7a1739d4ee7cca1e2ec3a2cfc4bee1a4"
   },
   "modules": [
     {
@@ -4217,14 +4217,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 4969,
-      "sha256": "f676195421667539c263914c28add0e1f3318c51a282eca139e97bcb0904d805"
+      "bytes": 5228,
+      "sha256": "56b7955e8ec0d549918f4115a948d40ae9584a2ecc6f7f260f0349c155670093"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 7856,
-      "sha256": "f2eed9c2974fc9f0f3a417ea0b1f58cabc021068dd6e683b2b0d3a5679d664d0"
+      "bytes": 7964,
+      "sha256": "4cac8a1c705bcb004be48f6fe64c998666a821ffe3ef17a9558f89e6783beee5"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6267,6 +6267,18 @@
       "sha256": "931e8b3091f46841a87861dfe6f05a51afb80de44f3016ff9ac3c9c3662f9f1d"
     },
     {
+      "path": "infra/reglament/portal-pulse.service",
+      "type": "config",
+      "bytes": 309,
+      "sha256": "0d4fe7cae14057420af9b3bf6d6572cf5ba070fb882d4b184657e9811dee463c"
+    },
+    {
+      "path": "infra/reglament/portal-pulse.timer",
+      "type": "config",
+      "bytes": 185,
+      "sha256": "fe9022545fcdbe882c3895611f00233667e931a2d757d884721b332951007d29"
+    },
+    {
       "path": "infra/reglament/pr-behind.service",
       "type": "config",
       "bytes": 289,
@@ -6281,8 +6293,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 4477,
-      "sha256": "29d263465fec6bf30e8faa54647bd6e6eef75f9e39d1d8ab74fc0aa139e837fd"
+      "bytes": 4631,
+      "sha256": "7ad229c9b07597beb45b213848233357e621f26e12dbfdbae4e6225a83a61adc"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -9949,6 +9961,18 @@
       "type": "tests",
       "bytes": 1848,
       "sha256": "fcd248e21841c821904727fca2b96536397baf67530c51bbfb72d09d7739b415"
+    },
+    {
+      "path": "scripts/portal-pulse.mjs",
+      "type": "code",
+      "bytes": 8429,
+      "sha256": "6cc3c8f1ad23df9fcf9d34ffc4f715dcbb64d96b82cdbb6f7ce2ea46a9e44b0a"
+    },
+    {
+      "path": "scripts/portal-pulse.test.mjs",
+      "type": "tests",
+      "bytes": 875,
+      "sha256": "3d209269a0f3d4b37c92e2843d491698a032781b3e18fabf249862fb78cb6e18"
     },
     {
       "path": "scripts/portal-sync.mjs",
