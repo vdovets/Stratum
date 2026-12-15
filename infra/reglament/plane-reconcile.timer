@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: сверка Plane ↔ DSH
+
+[Timer]
+OnCalendar=*-*-* 09:10:00
+RandomizedDelaySec=5m
+Persistent=true
+Unit=plane-reconcile.service
+
+[Install]
+WantedBy=timers.target
