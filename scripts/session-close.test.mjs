@@ -159,3 +159,13 @@ test('closeCard: архив — state archived и last-touched', async () => {
   assert.match(out, /^state: archived$/m)
   assert.match(out, /^last-touched: 2026-12-18$/m)
 })
+
+test('checkGoalPlan: журнал без отчёта — отказ, нарушения называют ход', async () => {
+  const { checkGoalPlan } = await import('./session-close.mjs')
+  assert.equal(checkGoalPlan(null).ok, false)
+  assert.equal(checkGoalPlan({ ok: true, violations: [] }).ok, true)
+  const bad = checkGoalPlan({ ok: false, violations: [{ turn: 2, detail: 'нет плана: todo_write не вызван' }] })
+  assert.equal(bad.ok, false)
+  assert.match(bad.failed, /ход 2/)
+  assert.match(bad.failed, /todo_write/)
+})
