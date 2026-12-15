@@ -5,7 +5,7 @@ worktree: .worktrees/github-loop-2026-12-15
 pr: —
 status: в работе
 date: 2026-12-15
-guards: pending
+guards: логик 6, навигатор 4, методист 5
 ---
 # Сессия 2026-12-15 — GitHub-цикл
 ## Цель и контракт
