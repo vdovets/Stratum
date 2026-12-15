@@ -1,32 +1,32 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:41:30.525Z",
-  "commit": "d5f33c7",
+  "generatedAt": "2026-12-15T22:43:34.584Z",
+  "commit": "203ced5",
   "totals": {
-    "files": 1657,
-    "bytes": 17459996,
+    "files": 1663,
+    "bytes": 17497788,
     "byType": {
-      "docs": 735,
-      "other": 31,
-      "config": 194,
-      "code": 329,
-      "tests": 211,
+      "docs": 737,
+      "other": 32,
+      "config": 195,
+      "code": 330,
+      "tests": 212,
       "assets": 88,
       "data": 2,
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6276066,
-      "other": 206311,
-      "config": 418147,
-      "code": 3088122,
-      "tests": 1279367,
+      "docs": 6282750,
+      "other": 207375,
+      "config": 419603,
+      "code": 3104397,
+      "tests": 1291680,
       "assets": 5811730,
       "data": 148223,
       "shell": 232030
     },
     "modules": 29,
-    "codeModules": 19,
+    "codeModules": 20,
     "pages": 64,
     "entities": 345,
     "entityByType": {
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "b0cfb3409afbd85ca9e6142187031137258a5957d568fbdcb8700ac4122004a3"
+    "hash": "c23333f931b84b8a508d0bb2a1bcc66f7a1739d4ee7cca1e2ec3a2cfc4bee1a4"
   },
   "modules": [
     {
@@ -388,13 +388,13 @@
       "id": "PL-29",
       "name": "@stratum/spiral-finance",
       "version": "0.1.0",
-      "path": "",
-      "description": "",
-      "status": "🕓 запланирован 2026-12-15 (E6.2); кода/вкладки/установки ещё нет",
-      "files": 0,
-      "bytes": 0,
-      "hash": "",
-      "source": "registry"
+      "path": "infra/spiral-finance",
+      "description": "Read-only finance snapshot core for Spiral UI: token cost, sessions, schedule, cache, subagents and budget",
+      "status": "🕓 2026-12-16: ядро `core.mjs` (10 тестов) — сессии/токены/цены/план/субагенты/баланс; вкладки/установки нет",
+      "files": 6,
+      "bytes": 32412,
+      "hash": "a788fc960aa5f7335cb60583f9b6bf20e1a3e72bdfba53d6dba452a221e914d3",
+      "source": "package"
     }
   ],
   "files": [
@@ -629,8 +629,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 265683,
-      "sha256": "71cfbb496c520f2df4944d3ecf3fd89c1e0d92966b9287556991aff20b89c9d8"
+      "bytes": 266082,
+      "sha256": "724d73fe2ee869e6826d90e9b9556ab8e428565c7ed7bd69f47c13704d0316eb"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1019,8 +1019,8 @@
     {
       "path": "docs/finance-plugin.md",
       "type": "docs",
-      "bytes": 18626,
-      "sha256": "1b620da53ca8892763a4662799854094203edbd666327fd7844bbb4bde7787dc"
+      "bytes": 20823,
+      "sha256": "5d9112d0642d6a34113a2c87fabd22771032f1fad2608891a36e9e8606f8181b"
     },
     {
       "path": "docs/github-rules.md",
@@ -2003,8 +2003,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1164,
-      "sha256": "69bd02c2543556412da9164168fa25f5b4c1612086be5dc8e57bd28daa9078c8"
+      "bytes": 1169,
+      "sha256": "d67aca395c15a518cdb4bb84984cb69dc38e5a81ed3fe4b755097eab06b55fec"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2021,8 +2021,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 15005,
-      "sha256": "13cf512c4425d8395b9c9b6ed74821d86157e0f53fb2a98796a66d181747237f"
+      "bytes": 15852,
+      "sha256": "15ed25fabd2432ee77328ff494babbeb8508cbc57b333217745d9fea226de446"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2207,8 +2207,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 18990,
-      "sha256": "acb2b053cb7aee80b2ba8b5262c2f9257755566921476fc1e10c9c48d58123a3"
+      "bytes": 20090,
+      "sha256": "5c5dbe468b8b67c253859410556e4bfb7e54efc3fe20ac6661e8355fc1c0429c"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2357,8 +2357,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 53631,
-      "sha256": "3986b1857650b8b2739cedeae323cdb417e0271f7943b51a13e4a1dac900bd1b"
+      "bytes": 53775,
+      "sha256": "cfff5be5445b6ffb1b58b5d67e2e21f5a516ef0ed1ef2bbcac02cf06c670099c"
     },
     {
       "path": "docs/program/README.md",
@@ -2639,8 +2639,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 43978,
-      "sha256": "067ba47a98949e68b329d592e88b8bb5d16a602515ef899c29c178d022e5ca6f"
+      "bytes": 44138,
+      "sha256": "b2410f0688cba016044aa1b89896fc3af1c43fc0f0483a85588194752fee3b25"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2681,8 +2681,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 69165,
-      "sha256": "d9b727a8185354d29d12154a137014b9d1ec83770c8048dcfe5fbce4c48066d8"
+      "bytes": 69238,
+      "sha256": "1d9674a4916d012d6b4785edec7ab32abaa9115fd6afb35a6746346b04286f8e"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4019,8 +4019,8 @@
     {
       "path": "docs/sessions/2026-12-14-spiral-ui-tabs.md",
       "type": "docs",
-      "bytes": 9108,
-      "sha256": "eaf9a3b83b7aa3140eb301885bffd4e004be0c315838049b1110e75424731074"
+      "bytes": 9533,
+      "sha256": "4ba7882fb110f9eb3efae2c6b9befce810f9347fc3a7d94ee61c5ac8b566c629"
     },
     {
       "path": "docs/sessions/2026-12-14-triplex-12.md",
@@ -4073,8 +4073,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30443,
-      "sha256": "4f86aa67879f47f5607c7a6ac38452f13df30289d603211a65cde87319336906"
+      "bytes": 30448,
+      "sha256": "3660cffc0a607381264d565bc1459dbebe8d1e78aa8ad8db93121d576afd1d8a"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6439,6 +6439,42 @@
       "type": "tests",
       "bytes": 5749,
       "sha256": "30aad01b2e9233c5a21445fdf097ffbc65bce8c55b880e969dfa7af2485d161a"
+    },
+    {
+      "path": "infra/spiral-finance/CHANGELOG.md",
+      "type": "docs",
+      "bytes": 244,
+      "sha256": "060b6fb06c2c136f9df08285241d54452620f7ddaa6abb3c56526a0c93707ee1"
+    },
+    {
+      "path": "infra/spiral-finance/core.mjs",
+      "type": "code",
+      "bytes": 16250,
+      "sha256": "65a5e38a5334ab8ac1ee7350c4356a70f6cf1a217d45cb1428f92caeec5c3354"
+    },
+    {
+      "path": "infra/spiral-finance/LICENSE",
+      "type": "other",
+      "bytes": 1064,
+      "sha256": "7bb4f3245e9f5c3392a27853683e23152cbda38ccbf47066066088dfcee9eff9"
+    },
+    {
+      "path": "infra/spiral-finance/package.json",
+      "type": "config",
+      "bytes": 460,
+      "sha256": "658a2869c014b9ccb8bb5ac5960b659e329a01481b683bbf6425ff9f5c40082a"
+    },
+    {
+      "path": "infra/spiral-finance/README.md",
+      "type": "docs",
+      "bytes": 2081,
+      "sha256": "6484aa54ecbebb403b3a43d82e2ba896a7d1dc75a0eeaf6fabf22fb143ed2edb"
+    },
+    {
+      "path": "infra/spiral-finance/test/finance.test.mjs",
+      "type": "tests",
+      "bytes": 12313,
+      "sha256": "37595389cf7d924659c017f0ed3d2851521a4f213cf4ffbdcc3fb1ec2cceef8f"
     },
     {
       "path": "infra/spiral-home/CHANGELOG.md",
@@ -9941,8 +9977,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 16339,
-      "sha256": "d7af7f5f6c3c4eda0b5a6eb446bf0fa6d05dc4902b84a6602b69faedb5e96ffc"
+      "bytes": 16364,
+      "sha256": "e2b11d2d65fb60273ee3a700a3d20b1c6d7b73e2436d8bbd0101e1640f0d9a1d"
     },
     {
       "path": "scripts/portal-sync.test.mjs",

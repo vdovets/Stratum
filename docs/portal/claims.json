@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-15T21:58:17.940Z",
+  "generatedAt": "2026-12-15T22:15:30.551Z",
   "base": "origin/main",
-  "branch": "feat/spiral-finance-1",
+  "branch": "feat/spiral-finance-core-1",
   "versions": [
     {
       "project": "tgbridge",
