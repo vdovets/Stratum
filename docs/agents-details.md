@@ -11,7 +11,7 @@ updated: 2026-12-16
 
 - **Сначала карта, потом чтение.** «Где у нас про X» — `node scripts/knowledge-map.mjs --query "X"`
   (3–5 строк вместо 3 МБ документов); карта — `docs/knowledge-map.md`, решение —
-  [0020](docs/decisions/0020-project-memory.md).
+  [0020](../docs/decisions/0020-project-memory.md).
 - **Новый документ — строка в карте.** `node scripts/knowledge-map.mjs --write` дописывает
   только новые, вычитанные строки не трогает; `--check` показывает разошедшиеся.
 - **Приёмка — факт, а не вкус.** `--accept`: попадание в первые три (порог 15/20)
@@ -19,7 +19,7 @@ updated: 2026-12-16
 - **История — тоже память.** «Где мы это обсуждали» — `node scripts/recall.mjs --query "фраза"`
   (выжимка журналов сессий в /tmp, секреты не попадают; см. `docs/recall.md`).
 - **Чего не делаем без решения владельца.** База, вектора и Obsidian этой картой
-  не заменяются и не покупаются: причина — [0020](docs/decisions/0020-project-memory.md) §«Что отвергнуто».
+  не заменяются и не покупаются: причина — [0020](../docs/decisions/0020-project-memory.md) §«Что отвергнуто».
 
 ## Память проекта (2026-12-14)
 
@@ -33,8 +33,8 @@ updated: 2026-12-16
 - **Объём и свежесть.** `--stats` — что внутри; `--check` — расхождение с docs/
   (код 1); `--build` — догнать вручную.
 - **Качество.** `node scripts/memory-quality.mjs` — Hit@1/Hit@5/MRR и токены;
-  устройство — [docs/memory-search.md](docs/memory-search.md), контракты —
-  [docs/memory-contracts.md](docs/memory-contracts.md).
+  устройство — [docs/memory-search.md](../docs/memory-search.md), контракты —
+  [docs/memory-contracts.md](../docs/memory-contracts.md).
 
 ## Спираль: стражи сессии (2026-12-09)
 
@@ -296,7 +296,7 @@ updated: 2026-12-16
 пересекаться. **Уточнение 2026-12-14:** это про строку в `active.md`, а не про
 число сессий — параллельно могут работать сколько угодно сессий и тем; лимит
 живёт в другом месте — «не больше двух открытых PR **на сессию**» (ниже). Правила ниже — после разбора реальных поломок
-([docs/parallel-sessions.md](docs/parallel-sessions.md)); каждое правило имеет
+([docs/parallel-sessions.md](../docs/parallel-sessions.md)); каждое правило имеет
 дешёвую проверку, а не только «помнить».
 
 1. **Одна тема — одна сессия.** Пересечение фиксируется ссылкой в бэклоге, а не
@@ -357,7 +357,7 @@ updated: 2026-12-16
 матрице и `telegram-bridge.md` считаются от `BOT_COMMANDS`; перед PR база
 свежая (`git rebase origin/main`). Проверка — `node scripts/check-branch.mjs`
 (в preflight п. `3e` и CI-job `versions`), шаги при срабатывании —
-[docs/branch-guard.md](docs/branch-guard.md).
+[docs/branch-guard.md](../docs/branch-guard.md).
 
 ## Кросс-тест (2026-12-14)
 
