@@ -3,6 +3,22 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.39.0",
+      "tag": "portal-v1.39.0",
+      "date": "2026-12-16",
+      "commit": "157e829",
+      "summary": "feat(spiral-home): add tabs and live block diagram (#814)"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.33.2",
+      "tag": "tgbridge-v1.33.2",
+      "date": "2026-12-16",
+      "commit": "157e829",
+      "summary": "Инвентаризация через портал. Маршруты /inventory/state, /inventory/run и"
+    },
+    {
+      "project": "portal",
       "version": "1.38.3",
       "tag": "portal-v1.38.3",
       "date": "2026-12-15",

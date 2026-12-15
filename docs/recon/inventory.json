@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T21:44:40.134Z",
-  "commit": "ba19333",
+  "generatedAt": "2026-12-15T21:51:19.741Z",
+  "commit": "555c2fd",
   "totals": {
     "files": 1627,
-    "bytes": 17368711,
+    "bytes": 17369458,
     "byType": {
       "docs": 731,
       "other": 31,
@@ -16,10 +16,10 @@
       "shell": 66
     },
     "typeBytes": {
-      "docs": 6254376,
+      "docs": 6254445,
       "other": 206311,
-      "config": 410869,
-      "code": 3040171,
+      "config": 411386,
+      "code": 3040332,
       "tests": 1267257,
       "assets": 5811730,
       "data": 148223,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "b275266b5812631ea6f99500eeb46cf4fcddff96ad40f04a810afa3040817c60"
+    "hash": "e6aab21bb3162127ac94294c3eb82c4dd3af4854e5b50c8fb14c15fd58ec9596"
   },
   "modules": [
     {
@@ -1991,8 +1991,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1164,
-      "sha256": "4edd9c78d9ee0c6a12c44222252f42448e08fbf77374822786f9a412e3e0337b"
+      "bytes": 1168,
+      "sha256": "ed38355c775c3d53d963227c18dca91c3243513a6a5f071ea07d522e22069e74"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2225,8 +2225,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 13049,
-      "sha256": "46cc7507b07816b2461ff8b3951803ca155f2496c4c9fc6a75551803746bf0bb"
+      "bytes": 13562,
+      "sha256": "28f043c18c35b348fbe95478597c7ce6e7ec77845a5fb15a7cdbf5a0bf214010"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -3989,8 +3989,8 @@
     {
       "path": "docs/sessions/2026-12-14-spiral-ui-tabs.md",
       "type": "docs",
-      "bytes": 8920,
-      "sha256": "c31396616c2149f0139e9e7e9bd44688077b2098cf4103aba827d46b273eb0b4"
+      "bytes": 8985,
+      "sha256": "c1da15c43d7169dbdcd6cf1005631662b08ccbbf9e29e135278d47940c8211b2"
     },
     {
       "path": "docs/sessions/2026-12-14-triplex-12.md",
@@ -4043,8 +4043,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30443,
-      "sha256": "352a54bc2df8cb8ac23bab2bf07cee98badecbf7f47b81b3f30fc136654da299"
+      "bytes": 30447,
+      "sha256": "8ba6ca9150dd5a47d0ddcb031d41bc6cd71e0f6ee72c2a207c86ba99ac79039c"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -9905,8 +9905,8 @@
     {
       "path": "scripts/recon-tg.mjs",
       "type": "code",
-      "bytes": 2292,
-      "sha256": "ace7c5977999ac550f53ac39186b2184820cbb3431f1a9eef687e90eadd4439d"
+      "bytes": 2453,
+      "sha256": "a70dfb57fdfb430f1489a3f404d766e91858c68af398d69f876e4458079800b4"
     },
     {
       "path": "scripts/registry-check.mjs",
