@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:43:34.584Z",
-  "commit": "203ced5",
+  "generatedAt": "2026-12-15T22:45:23.070Z",
+  "commit": "a7f4d11",
   "totals": {
     "files": 1663,
-    "bytes": 17497788,
+    "bytes": 17501060,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,9 +16,9 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6282750,
+      "docs": 6285173,
       "other": 207375,
-      "config": 419603,
+      "config": 420452,
       "code": 3104397,
       "tests": 1291680,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "c23333f931b84b8a508d0bb2a1bcc66f7a1739d4ee7cca1e2ec3a2cfc4bee1a4"
+    "hash": "5663fb4980dd5dedc0d7eab38a5537bcc8fd30a935f2c6e0d617373db17c9c26"
   },
   "modules": [
     {
@@ -401,8 +401,8 @@
     {
       "path": ".agents/skills/code-review/SKILL.md",
       "type": "docs",
-      "bytes": 4178,
-      "sha256": "ac529476a2d9700f50f4b466e02d285226d1ad0c9a996f63c96f9eef2b3bdb5c"
+      "bytes": 4858,
+      "sha256": "ab27a78ff06968006ccd56f5a5c2e1490b025144016738d30782fb95a9c4d09c"
     },
     {
       "path": ".agents/skills/deploy-check/SKILL.md",
@@ -563,8 +563,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 53384,
-      "sha256": "084d7b0d90d21d4cb01bb350f187f98cead5cb3c82b1e86cf9003046c245b83a"
+      "bytes": 55127,
+      "sha256": "93eb018c7934c289b10961c53cb4591c6c79ff2cf834f5ac98263111572d62c0"
     },
     {
       "path": "docs/access.md",
@@ -2357,8 +2357,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 53775,
-      "sha256": "cfff5be5445b6ffb1b58b5d67e2e21f5a516ef0ed1ef2bbcac02cf06c670099c"
+      "bytes": 54624,
+      "sha256": "26ba54eea859f61f87ea2d28cb34cc533bc9204725d29b12cf88559ec67dbdd6"
     },
     {
       "path": "docs/program/README.md",
