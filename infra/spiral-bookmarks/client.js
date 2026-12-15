@@ -37,7 +37,10 @@ window.__ModuleLoader__.load({
         .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[redacted]')
         .replace(/\bsk-[A-Za-z0-9_.-]{8,}\b/g, '[redacted]')
         .replace(/\b(?:xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{20,})\b/g, '[redacted]')
+        .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted]')
         .replace(/(["']?(?:token|password|passwd|api[_-]?key|secret)["']?\s*[:=]\s*["']?)([^"'\s,;}]+)/gi, '$1[redacted]')
+        .replace(/\bBasic\s+[A-Za-z0-9+/=]{8,}/g, 'Basic [redacted]')
+        .replace(/:\/\/[^/\s:@]+:[^@\s]+@/g, '://[redacted]@')
         .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[email]')
     }
     function clean(value, max) { return redact(value).trim().slice(0, max) }
@@ -166,6 +169,7 @@ window.__ModuleLoader__.load({
       } catch { return null }
     }
     function selectRunning(snapshot) { return Boolean(snapshot && snapshot.running) }
+    let openSessionRef = () => false
     function BookmarkAction(props) {
       const sessionId = String(props.sessionId || '')
       const [open, setOpen] = useState(false)
@@ -215,8 +219,21 @@ window.__ModuleLoader__.load({
           setLast(isLast(parsed) ? { ...parsed, context: normalizeContext(parsed.context) } : null)
         } catch { setLast(null) }
       }
+      const recordVisit = () => {
+        try {
+          const { goal, todos } = projRef.current
+          const recent = {
+            bookmarkId: '', messageId: currentMessage() || messageAtCenter() || '', label: 'Последний визит',
+            offset: Number(window.scrollY) || 0,
+            context: { goal: clean(goal && goal.goal ? goal.goal.objective : '', 200), plan: cleanPlan(todos), files: [], quote: '' },
+            at: new Date().toISOString(),
+          }
+          window.localStorage.setItem(LAST(sessionId), JSON.stringify(recent))
+          setLast(recent)
+        } catch {}
+      }
       useEffect(() => { setBookmarks([]); setLabel(''); setFiles(''); setQuote(''); setQuery(''); setTypeFilter('all'); setView('bookmarks'); setSessions([]); setAuto(false); setError(''); setLast(null); prevRunning.current = Boolean(autoRunning); load() }, [sessionId])
-      useEffect(() => { if (open) { load(); loadSessions() } }, [open, sessionId, view])
+      useEffect(() => { if (open) { load(); loadSessions(); if (view === 'bookmarks') recordVisit() } }, [open, sessionId, view])
       useEffect(() => {
         const was = prevRunning.current
         prevRunning.current = Boolean(autoRunning)
@@ -362,7 +379,7 @@ window.__ModuleLoader__.load({
           h('div', { style: S.row }, h('strong', {}, 'Быстрые закладки'), h('span', { style: S.small }, 'только локально')),
           h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, 'aria-pressed': view === 'bookmarks', onClick: () => setView('bookmarks') }, 'Закладки'), h('button', { type: 'button', style: S.trigger, 'aria-pressed': view === 'sessions', onClick: () => { setView('sessions'); loadSessions() } }, `Сессии (${sessions.length})`)),
           h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, 'aria-pressed': auto, onClick: toggleAuto }, `Авто-закладка после ответа: ${auto ? 'вкл' : 'выкл'}`), h('span', { style: S.small }, auto ? 'одна закладка на новый ответ' : 'по умолчанию выкл')),
-          view === 'sessions' ? (sessions.length ? sessions.map((x) => h('div', { key: x.id, style: S.item }, h('div', { style: S.row }, h('strong', {}, x.current ? `${x.id} (эта сессия)` : x.id), h('span', { style: S.small }, `${x.count} закладок`)))) : h('div', { style: S.small }, 'Сессий с закладками пока нет.')) : null,
+          view === 'sessions' ? (sessions.length ? sessions.map((x) => h('div', { key: x.id, style: S.item }, h('div', { style: S.row }, h('strong', {}, x.current ? `${x.id} (эта сессия)` : x.id), h('span', { style: S.small }, `${x.count} закладок`), x.current ? null : h('button', { type: 'button', style: S.trigger, onClick: () => { const open = props.openSession || openSessionRef; if (typeof open === 'function') { const ok = open(x.id); if (ok === false) setError('Не удалось открыть сессию.') } else setError('Открытие сессии недоступно.') } }, 'Открыть')))) : h('div', { style: S.small }, 'Сессий с закладками пока нет.')) : null,
           h('div', { style: S.row }, h('input', { style: S.input, maxLength: 80, placeholder: 'название закладки', 'aria-label': 'Название закладки', value: label, onChange: (e) => setLabel(e.target.value) }), h('select', { style: S.input, 'aria-label': 'Тип закладки', value: type, onChange: (e) => setType(e.target.value) }, TYPES.map(([t, icon]) => h('option', { key: t, value: t }, `${icon} ${t}`)))),
           h('input', { style: S.input, maxLength: 400, placeholder: 'файлы для возврата (через запятую)', 'aria-label': 'Файлы для возврата', value: files, onChange: (e) => setFiles(e.target.value) }),
           h('div', { style: S.row }, h('button', { type: 'button', style: S.trigger, onMouseDown: (e) => { e.preventDefault(); rememberSelection() }, onClick: add }, 'Поставить здесь'), h('span', { style: S.small }, quote ? `цитата: ${clean(quote, 60)}` : 'цитата берётся из выделения')),
@@ -390,6 +407,6 @@ window.__ModuleLoader__.load({
         ) : null,
       )
     }
-    return { inject: ['slots'], apply(ctx) { ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, id: ID, order: ORDER }, BookmarkAction)) } }
+    return { inject: ['slots'], __test: { redact, isBookmark, normalizeContext }, apply(ctx) { openSessionRef = (id) => { const uiWorkspace = typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null; if (uiWorkspace && typeof uiWorkspace.openSession === 'function') { try { uiWorkspace.openSession(id); return true } catch { return false } } return false }; ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, id: ID, order: ORDER }, BookmarkAction)) } }
   },
 })

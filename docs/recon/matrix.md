@@ -245,7 +245,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-18 `@stratum/spiral-home` | 0.4.0 | 🕓 | дом проекта: вкладки «Обзор», «Живая схема», «Плагины», «Финансы»; маршрут `/api/stratum-spiral-home/finance` (снимок+прайс+балансы); тесты/ревьюер; в профиле 0.2.0 — нужен рестарт DSH |
 | PL-19 `@stratum/session-folders` | 0.1.0 | ✅ | виртуальные папки сессий в сайдбаре; кнопки «＋ Папка» и «＋ Сессия», меню «В папку»; живое назначение сессии папке проверено; PR #797 |
 | PL-20 `@stratum/spiral-notes` | 0.2.0 | ✅ | заметки + кандидаты в память (карантин, ручное повышение, экспорт MD с redaction/экранированием), реальные якоря DSH, локально; 6 тестов; PR #814 (draft) |
-| PL-21 `@stratum/spiral-bookmarks` | 0.3.0 | ✅ | закладки и хроношкала: слот `conversation.session.header.actions`, id `stratum-spiral-bookmarks`, реальные якоря DSH `data-chat-flow-key`/`data-chat-flow-kind` (reasoning исключён), цель/план/файлы/цитата для возврата, opt-in авто-закладка; 7 тестов; PR #814 (draft) |
+| PL-21 `@stratum/spiral-bookmarks` | 0.3.1 | 🕓 | закладки/хроношкала; автоматический последний визит, открытие чужой сессии через `uiWorkspace`, общий redaction, 9 тестов; P2-пакет, ревьюер после прогона |
 | PL-22 `@stratum/approval-explain` | 0.1.0 | ⏸ | код `infra/approval-explain`; не установлен, функции вошли в `@stratum/control` |
 | PL-23 `@stratum/dsh-laptop-mcp` | 0.1.0 | ✅ | MCP-мост к сенсору ноутбука; установлен (link) по `docs/dsh-plugins.md` |
 | PL-24 `@stratum/dsh-plane-mcp` | 0.1.0 | ⏸ | код `infra/dsh-plane-mcp`; бандл готов, не установлен (ждёт PAT Plane) |

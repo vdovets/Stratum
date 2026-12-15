@@ -113,3 +113,28 @@ test('client factory registers header action', async () => {
     assert.equal(typeof calls[0].component, 'function')
   } finally { globalThis.window = previous }
 })
+
+test('shared redaction covers JWT, Basic, URL credentials and email', async () => {
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (m) => { loaded = m } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now())
+    const plugin = loaded.factory(() => ({ createElement: () => null, useEffect: () => {}, useRef: () => ({ current: null }), useState: (v) => [v, () => {}] }))
+    const r = plugin.__test.redact
+    assert.equal(r('Bearer abc.def'), 'Bearer [redacted]')
+    assert.equal(r('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig'), '[redacted]')
+    assert.equal(r('Authorization: Basic dXNlcjpwYXNz'), 'Authorization: Basic [redacted]')
+    assert.equal(r('https://user:pass@example.test/path'), 'https://[redacted]@example.test/path')
+    assert.equal(r('mail me@example.test'), 'mail [email]')
+    assert.equal(r('password: secret123'), 'password: [redacted]')
+  } finally { globalThis.window = previous }
+})
+
+test('last visit is recorded and foreign sessions can be opened through uiWorkspace', () => {
+  const c = read('client.js')
+  for (const s of ['recordVisit', 'Последний визит', 'openSessionRef', "ctx.get('uiWorkspace')", 'openSession(id)', 'Не удалось открыть сессию', 'Сессии (']) {
+    assert.ok(c.includes(s), s)
+  }
+  assert.ok(c.includes('if (view === \'bookmarks\') recordVisit()'))
+})
