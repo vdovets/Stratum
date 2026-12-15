@@ -7,7 +7,6 @@ services:
     restart: unless-stopped
     entrypoint: ["node", "/app/bridge.js"]
     environment:
-      GEMINI_API_KEY: ${GEMINI_API_KEY}
       DSH_HOME: /root/.dsh
       # Авто-синхронизация «из коробки»: области включаются при старте.
       AUTO_SYNC_AREAS: /workspace

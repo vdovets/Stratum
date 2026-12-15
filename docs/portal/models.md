@@ -9,18 +9,18 @@
 |---|---|---|
 | DeepSeek Flash | API-ключ DeepSeek | быстрые ответы, рутина, короткие правки |
 | DeepSeek V4 Pro | API-ключ DeepSeek | код, архитектура, длинный контекст |
-| Google Gemini | ключ Google AI Studio | 3.8 Flash, 3.1 Pro, Gemini 4; окно 1M, изображения |
-| OpenRouter | ключ OpenRouter | DeepSeek, Gemini, Claude, GPT, Qwen, GLM и 14 бесплатных `:free` |
+| OpenRouter | ключ OpenRouter | DeepSeek, Gemini, Claude, GPT, Qwen, GLM и 13 бесплатных `:free` |
 
-С 15.12.2026 в пикере моделей видны все настроенные провайдеры: Google Gemini (22 модели),
-OpenRouter (37, включая 14 бесплатных `:free`), DeepSeek (2: Flash и V4 Pro).
-Для тиммейтов явно разрешены 12 маршрутов: Gemini 3.8 Flash / 3.1 Pro / 3.5 Flash Lite;
-OpenRouter `deepseek/deepseek-v4.1-flash-1214`, `deepseek/deepseek-v4.1-flash`,
+С 16.12.2026 в пикере моделей: OpenRouter (37, включая 13 бесплатных `:free`) и DeepSeek
+(2: Flash и V4 Pro). Провайдер Google Gemini и ключ GEMINI_API_KEY удалены из контура
+(бесплатный тир не подходил по лимиту и политике данных; платный из РФ недоступен).
+Для тиммейтов явно разрешены 9 маршрутов (все OpenRouter):
+`deepseek/deepseek-v4.1-flash-1214`, `deepseek/deepseek-v4.1-flash`,
 `google/gemini-3.8-flash`, `anthropic/claude-sonnet-5.5`, `anthropic/claude-opus-5.5`,
 `anthropic/claude-haiku-5.5`, `openai/gpt-5.6-luna`, `qwen/qwen4-35b-a3b`, `z-ai/glm-5.3:free`.
 Переключение — `/model`. Расход по сессии — `/usage`, остаток контекста — `/context`.
 Точные лимиты и цены — в панелях: [DeepSeek](https://platform.deepseek.com),
-[Google AI Studio](https://aistudio.google.com), [OpenRouter](https://openrouter.ai).
+[OpenRouter](https://openrouter.ai).
 
 ## Под задачу
 
