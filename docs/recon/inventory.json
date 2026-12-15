@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T23:34:00.778Z",
-  "commit": "0151457",
+  "generatedAt": "2026-12-15T23:46:10.533Z",
+  "commit": "dffbfb8",
   "totals": {
-    "files": 1677,
-    "bytes": 17572486,
+    "files": 1678,
+    "bytes": 17619451,
     "byType": {
-      "docs": 738,
+      "docs": 739,
       "other": 32,
       "config": 202,
       "code": 333,
@@ -16,9 +16,9 @@
       "shell": 69
     },
     "typeBytes": {
-      "docs": 6308566,
+      "docs": 6338375,
       "other": 207375,
-      "config": 424302,
+      "config": 441458,
       "code": 3134383,
       "tests": 1297695,
       "assets": 5811730,
@@ -28,7 +28,7 @@
     "modules": 29,
     "codeModules": 20,
     "pages": 64,
-    "entities": 345,
+    "entities": 346,
     "entityByType": {
       "ST": 20,
       "DM": 33,
@@ -39,13 +39,13 @@
       "NW": 3,
       "BT": 8,
       "PR": 71,
-      "DC": 112,
+      "DC": 113,
       "EX": 12,
       "PL": 29,
       "EN": 1,
       "RC": 10
     },
-    "hash": "26bd6e76b4830de598539b5125a49fa8df6a431aca1c26199b5e5dfde3250297"
+    "hash": "cd1d31c545dec626ad27dca53569ce875f3fdf7e296f3cc8508c97acb7e01694"
   },
   "modules": [
     {
@@ -635,8 +635,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 267518,
-      "sha256": "c8b0c53cc84a05b615b6c6e3e1a4465eb5b5c5deaeb03633c9cce2b5aba5eaf0"
+      "bytes": 268317,
+      "sha256": "6b51bac3ee35f20b697659ff309ecdc22f9b17651e88712e80a45cf7694cd3d2"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1709,8 +1709,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 155337,
-      "sha256": "19b2df863349ed25676e613cd88d8d7f80ac7231aafbb495b2462fc111d11850"
+      "bytes": 156601,
+      "sha256": "3d874d363c8db53e313898afb4aee3142d7dcfbcf2e6be2906f031c433b980ff"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2369,8 +2369,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 54756,
-      "sha256": "a3686b6ffeffe69d3d8c93429b864ec38da5d4d715192569a5124cc38e588f02"
+      "bytes": 71912,
+      "sha256": "a52bb5a25f5abe45df0e733ed0f8f40b0815aa48ce475912366dc055cb601759"
     },
     {
       "path": "docs/program/README.md",
@@ -2651,8 +2651,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 44159,
-      "sha256": "1f9ea285b7ddb0aabbe7d8201e36465b36abe4de9c8467383b2d94eb7dfc6ce6"
+      "bytes": 44500,
+      "sha256": "590ffd57271d360eb8c07feb3afb75fb76b1ae623e7ea58ba404589da9b7328a"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2693,8 +2693,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 69629,
-      "sha256": "35275f97ef7b64b0c3c4a4ebbfb9aeb3f094345be64f6ebbdbc254d4cd33c84c"
+      "bytes": 70125,
+      "sha256": "8d1994dc5ccc78b2fa756974e28ff18b8bc556f3b81fc07d60ad78746258e64b"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4105,6 +4105,12 @@
       "type": "docs",
       "bytes": 29253,
       "sha256": "dce3dd138c7210c8e711bf04f3013dcdd6d8bc5b64496eb1fc61e30904efddb1"
+    },
+    {
+      "path": "docs/spiral-ui-plan.md",
+      "type": "docs",
+      "bytes": 26909,
+      "sha256": "64d20503c552fd1eb8edc4b647116bec7c5b9c23e210b531350621f5791f31ca"
     },
     {
       "path": "docs/spiral/beacons.md",
