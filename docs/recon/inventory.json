@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:45:41.547Z",
-  "commit": "79697a5",
+  "generatedAt": "2026-12-15T22:48:14.769Z",
+  "commit": "3e6297b",
   "totals": {
     "files": 1663,
-    "bytes": 17501083,
+    "bytes": 17501887,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,10 +16,10 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6285203,
+      "docs": 6285329,
       "other": 207375,
       "config": 420445,
-      "code": 3104397,
+      "code": 3105075,
       "tests": 1291680,
       "assets": 5811730,
       "data": 148223,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "421fa6ac12b43e559b689ede4c674fdba4aa01095de88f00686630f7427e8851"
+    "hash": "44cde1e27230c951198cfa11eeeb53df1cae9989b365d08c950b53ef7426dcb4"
   },
   "modules": [
     {
@@ -4217,8 +4217,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 5228,
-      "sha256": "56b7955e8ec0d549918f4115a948d40ae9584a2ecc6f7f260f0349c155670093"
+      "bytes": 5354,
+      "sha256": "06bbab8eada7a957b80b34360016844d9a4c3c5b0c51709c23abd8363b8fdd4d"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -9635,8 +9635,8 @@
     {
       "path": "scripts/log-watch.mjs",
       "type": "code",
-      "bytes": 14912,
-      "sha256": "51f3eb016ac6ca3653dc3958338d6841bd9c6b2b99e196dbedcdd791451499d1"
+      "bytes": 15590,
+      "sha256": "c2fd51751853d0bbd7c5f519c3a3f7c2328a41a99a29db1f4d2433dd4d26d867"
     },
     {
       "path": "scripts/log-watch.test.mjs",
