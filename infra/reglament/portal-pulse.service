@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: ежедневный пульс портала
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh portal-pulse 'node scripts/portal-pulse.mjs'
+Nice=10
+TimeoutStartSec=3600

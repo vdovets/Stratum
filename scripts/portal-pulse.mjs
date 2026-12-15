@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// portal-pulse — ежедневный пульс портала без ИИ: жив ли прод, собирается ли портал,
+// нет ли новых мёртвых ссылок и не устарел ли глубокий прогон. Норма — тишина
+// (только state.json с пульсом обновляется и уходит PR); проблема — письмо
+// [CORE-ALERT] на alert@stratum.is и строка P2 в inbox/duty/ledger.md.
+//   node scripts/portal-pulse.mjs --dry   # только проверки и отчёт, без PR/письма
+import { existsSync, readFileSync, writeFileSync, mkdirSync, appendFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const STATE = join('docs', 'recon', 'loop', 'state.json')
+const REGISTRY = join('docs', 'portal', 'registry.json')
+const BASE = process.env.PORTAL_BASE || 'https://core.offlinenet.io'
+const DEEP_MAX_DAYS = 8
+const HOST = process.env.HOST || 'agent@82.23.177.216'
+const PORT = process.env.PORT || '2222'
+const KEY = process.env.KEY || (existsSync(join(ROOT, 'ops/ssh/id_ed25519_stratum')) ? join(ROOT, 'ops/ssh/id_ed25519_stratum') : '/workspace/ops/ssh/id_ed25519_stratum')
+const KNOWN = process.env.KNOWN || (existsSync(join(ROOT, 'ops/ssh/known_hosts')) ? join(ROOT, 'ops/ssh/known_hosts') : '/workspace/ops/ssh/known_hosts')
+
+export function mskNow(now = new Date()) {
+  return new Date(now.getTime() + 3 * 3600 * 1000).toISOString().slice(0, 19) + '+03:00'
+}
+/** Обновление пульса в state.json: last=now, next=+24ч; остальное не трогаем. */
+export function pulseState(state, nowIso) {
+  const next = new Date(new Date(nowIso).getTime() + 24 * 3600 * 1000 + 3 * 3600 * 1000).toISOString().slice(0, 19) + '+03:00'
+  return { ...state, pulse: { ...(state.pulse || {}), last: nowIso, next, interval_hours: state.pulse?.interval_hours || 24 } }
+}
+export function deepAgeDays(lastRunIso, now = new Date()) {
+  const t = new Date(lastRunIso).getTime()
+  if (!Number.isFinite(t)) return null
+  return Math.floor((now.getTime() - t) / 86400000)
+}
+
+function run(cmd, args, opts = {}) {
+  const res = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...opts })
+  return { status: res.status, out: `${res.stdout || ''}${res.stderr || ''}`.trim() }
+}
+function ssh(command) {
+  return run('ssh', ['-p', PORT, '-i', KEY, '-o', 'UserKnownHostsFile=' + KNOWN, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', HOST, command])
+}
+
+async function main() {
+  const dry = process.argv.includes('--dry')
+  const problems = []
+  const notes = []
+  // 1. живой ответ прода
+  try {
+    const res = await fetch(BASE, { redirect: 'manual', signal: AbortSignal.timeout(10000) })
+    if (![200, 401].includes(res.status)) problems.push(`прод отвечает ${res.status} (ожидается 200/401)`)
+    else notes.push(`прод: ${res.status}`)
+  } catch (e) {
+    problems.push('прод не отвечает: ' + (e && e.message ? e.message.slice(0, 80) : e))
+  }
+  // короткое дерево от origin/main
+  const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10)
+  const wt = join(ROOT, '.worktrees', `pulse-${today}`)
+  const branch = `docs/pulse-${today}`
+  if (existsSync(wt)) { console.log(`дерево ${wt} уже есть — пропуск`); return 0 }
+  run('git', ['-C', ROOT, 'fetch', '-q', 'origin', '--prune'])
+  const add = run('git', ['-C', ROOT, 'worktree', 'add', '-q', wt, '-b', branch, 'origin/main'])
+  if (add.status !== 0) { console.error('worktree: ' + add.out.slice(0, 200)); return 1 }
+  let prUrl = ''
+  try {
+    // 2. сборка портала на хосте (python3 только там) и число страниц = PAGES
+    const registry = JSON.parse(readFileSync(join(wt, REGISTRY), 'utf8'))
+    const expected = (registry.pages || []).length
+    const hostWt = '/srv/stratum/volume' + wt.slice('/workspace'.length)
+    const build = ssh(`cd '${hostWt}' && rm -rf /tmp/portal-pulse-out && mkdir -p /tmp/portal-pulse-out && PORTAL_OUT=/tmp/portal-pulse-out PORTAL_COMMIT=pulse python3 docs/portal/build.py 2>&1 | tail -3`)
+    const m = /(\d+) pages/.exec(build.out)
+    if (build.status !== 0 || !m) problems.push('сборка портала: ' + (build.out.split('\n').pop() || 'ошибка').slice(0, 160))
+    else if (Number(m[1]) !== expected) problems.push(`сборка: ${m[1]} страниц, в реестре ${expected}`)
+    else notes.push(`сборка: ${m[1]} страниц`)
+    // 3. мёртвые ссылки
+    const links = run(process.execPath, [join(wt, 'scripts', 'links-check.mjs')], { cwd: wt })
+    if (links.status !== 0) problems.push('links-check: ' + (links.out.split('\n').pop() || 'ошибка').slice(0, 160))
+    else notes.push('ссылки: чисто')
+    // 4. возраст глубокого прогона
+    const stPath = join(wt, STATE)
+    const state = JSON.parse(readFileSync(stPath, 'utf8'))
+    const age = deepAgeDays(state.last_run)
+    if (age === null) problems.push('state.json: нет last_run')
+    else if (age > DEEP_MAX_DAYS) problems.push(`глубокий прогон старше ${DEEP_MAX_DAYS} дн. (${age})`)
+    else notes.push(`глубокий прогон: ${age} дн. назад`)
+    // 5. state.json: pulse.last/next
+    const next = pulseState(state, mskNow())
+    writeFileSync(stPath, JSON.stringify(next, null, 2) + '\n')
+    const status = problems.length ? `ПРОБЛЕМА: ${problems.join('; ')}` : 'пульс ок'
+    console.log(status); for (const n of notes) console.log('  ' + n)
+    if (dry) return 0
+    if (problems.length) {
+      // письмо и долг
+      try {
+        const { sendMail } = await import('./lib/smtp.mjs')
+        await sendMail({ to: 'alert@stratum.is', subject: `[CORE-ALERT] Пульс портала: ${problems[0]}`, text: `Пульс портала ${today}\n\nПроблемы:\n- ${problems.join('\n- ')}\n\nЧто проверить: core.offlinenet.io, сборка docs/portal/build.py, links-check, docs/recon/loop/state.json.\n` })
+        console.log('письмо [CORE-ALERT] ушло на alert@stratum.is')
+      } catch (e) { console.error('письмо не ушло: ' + e.message) }
+      try {
+        const lp = join(ROOT, 'inbox', 'duty', 'ledger.md'); mkdirSync(dirname(lp), { recursive: true })
+        appendFileSync(lp, `- [ ] P2. ${today}: пульс портала — ${problems.join('; ').slice(0, 160)} — /var/log/reglament-portal-pulse.log\n`)
+      } catch (e) { console.error('долг не записан: ' + e.message) }
+    }
+    // коммит state и PR (если состояние изменилось)
+    run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'add', STATE], { cwd: wt })
+    const diff = run('git', ['diff', '--cached', '--quiet'], { cwd: wt })
+    if (diff.status !== 0) {
+      run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'commit', '-q', '-m', `chore(portal): pulse ${today}`], { cwd: wt })
+      run('git', ['-C', wt, 'push', '-q', '-u', 'origin', branch], { cwd: wt })
+      const pr = run(process.execPath, [join(ROOT, 'scripts', 'gh-pr.mjs'), '--auto', '--title', `chore(portal): pulse ${today}`, '--body', `Ежедневный пульс портала (systemd-таймер portal-pulse): ${status}. Проверки: ${notes.join('; ')}.`], { cwd: wt })
+      prUrl = (pr.out.split('\n').find((l) => l.includes('PR #')) || '').trim()
+      console.log(prUrl || pr.out.slice(-200))
+    }
+    return 0
+  } finally {
+    if (!dry) {
+      try { run('git', ['-C', ROOT, 'worktree', 'remove', '--force', wt]); run('git', ['-C', ROOT, 'branch', '-D', branch]) } catch { /* уборка не критична */ }
+    } else {
+      try { run('git', ['-C', ROOT, 'worktree', 'remove', '--force', wt]); run('git', ['-C', ROOT, 'branch', '-D', branch]) } catch { /* */ }
+    }
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().then((c) => { process.exitCode = c }).catch((e) => { console.error('ошибка: ' + (e && e.message ? e.message : e)); process.exitCode = 1 })
+}
