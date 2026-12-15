@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:52:54.046Z",
-  "commit": "08d3319",
+  "generatedAt": "2026-12-15T22:55:00.392Z",
+  "commit": "225b1ba",
   "totals": {
     "files": 1669,
-    "bytes": 17512446,
+    "bytes": 17517195,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 69
     },
     "typeBytes": {
-      "docs": 6286176,
+      "docs": 6290925,
       "other": 207375,
       "config": 421975,
       "code": 3105075,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "89da583f6ab36ccc83ecc63654c48a697b274e9c243088b1f358a6bbdb1a6b97"
+    "hash": "588cf83e9c25d847caca7ae911bdcca49a2649b5811a1e55b78ab8014c1cffd3"
   },
   "modules": [
     {
@@ -7157,8 +7157,8 @@
     {
       "path": "journal/entries/2026-12-16-reglament-engine.md",
       "type": "docs",
-      "bytes": 3436,
-      "sha256": "dddeb8050648e6cbd9c345c32a6bc0056257aa6f83186c457bd5d78e0ef82975"
+      "bytes": 6406,
+      "sha256": "9015605f87d9d14f75d8ed3e0204bcb3298327851c0733a579d9ae7915142aeb"
     },
     {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
@@ -7397,8 +7397,8 @@
     {
       "path": "journal/entries/en/2026-12-16-reglament-engine.md",
       "type": "docs",
-      "bytes": 1940,
-      "sha256": "55cc6e8f825abfb644e1e046e05d6fd957fd23c44ef1668df6185affd44932d4"
+      "bytes": 3719,
+      "sha256": "9251193b5eee8e76e794ac5f82046ad574e92b3e7b2a6ecac923b15739f17708"
     },
     {
       "path": "journal/incidents.json",
