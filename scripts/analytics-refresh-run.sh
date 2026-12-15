@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Обновление снимка аналитики портала без ИИ (systemd-таймер analytics-refresh, 09:00).
+# Короткое дерево от origin/main → node scripts/analytics.mjs. Если снимок не изменился —
+# тишина (дерево убирается). Если изменился — patch-бамп версии портала, CHANGELOG,
+# sessions-index, links-check, inventory, PR (авто-мерж), после мержа — деплой портала.
+#   bash scripts/analytics-refresh-run.sh --dry   # только проверка, без PR/деплоя
+set -euo pipefail
+ROOT="/workspace"
+cd "$ROOT"
+DRY=0; [ "${1:-}" = "--dry" ] && DRY=1
+TODAY="$(date +%F)"
+BRANCH="docs/analytics-refresh-$TODAY"
+WT=".worktrees/analytics-refresh-$TODAY"
+if [ -e "$WT" ]; then echo "дерево $WT уже есть — пропуск"; exit 0; fi
+git fetch -q origin --prune
+git worktree add -q "$WT" -b "$BRANCH" origin/main
+cleanup() { git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1 || true; git -C "$ROOT" branch -D "$BRANCH" >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+cd "$WT"
+node scripts/analytics.mjs >/tmp/analytics-refresh.out 2>&1 || { echo "analytics.mjs упал:"; tail -3 /tmp/analytics-refresh.out; exit 1; }
+if [ -z "$(git status --porcelain -- docs/portal/analytics.json)" ]; then
+  echo "снимок без изменений"; exit 0
+fi
+if [ "$DRY" = "1" ]; then echo "снимок изменился (dry — PR не создаю)"; git diff --stat -- docs/portal/analytics.json; exit 0; fi
+# patch-бамп версии портала и запись в CHANGELOG
+node - <<'NODE'
+const fs = require('fs')
+let b = fs.readFileSync('docs/portal/build.py', 'utf8')
+const m = /VERSION = '(\d+)\.(\d+)\.(\d+)'/.exec(b)
+if (!m) { console.error('VERSION не найден'); process.exit(1) }
+const next = `${m[1]}.${m[2]}.${Number(m[3]) + 1}`
+b = b.replace(m[0], `VERSION = '${next}'`)
+fs.writeFileSync('docs/portal/build.py', b)
+const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10)
+let c = fs.readFileSync('docs/portal/CHANGELOG.md', 'utf8')
+const heading = `## ${next} — ${today}\n\nСнимок аналитики портала за ${today} (systemd-таймер analytics-refresh).\n\n`
+const first = /^## \d+\.\d+\.\d+/m.exec(c)
+c = first ? c.slice(0, first.index) + heading + c.slice(first.index) : c + '\n' + heading
+fs.writeFileSync('docs/portal/CHANGELOG.md', c)
+console.log('portal ->', next)
+NODE
+node scripts/sessions-index.mjs >/dev/null 2>&1 || true
+node scripts/links-check.mjs >/dev/null
+bash scripts/check-secrets.sh >/dev/null
+node scripts/inventory.mjs --write >/dev/null
+git add -A
+git -c user.name="dsh-agent" -c user.email="agent@stratum.local" commit -q -m "chore(portal): refresh analytics $TODAY"
+git push -q -u origin "$BRANCH"
+PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(portal): refresh analytics $TODAY" --body "Автоматический снимок аналитики портала за $TODAY (systemd-таймер analytics-refresh). Обновлены docs/portal/analytics.json, версия портала (patch), CHANGELOG, инвентарь." 2>&1 || true)"
+echo "$PR_OUT" | tail -3
+PR_NUM="$(printf '%s' "$PR_OUT" | grep -oE 'PR #[0-9]+' | grep -oE '[0-9]+' | head -1)"
+if [ -z "$PR_NUM" ]; then echo "PR не создан — нужен ручной разбор"; exit 1; fi
+TOKEN="$(cat "$ROOT/secrets/gh-token")"
+MERGED=0
+for i in $(seq 1 12); do
+  sleep 15
+  STATE="$(curl -s -H "Authorization: Bearer $TOKEN" "https://api.github.com/repos/vdovets/Stratum/pulls/$PR_NUM" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(j.merged?"merged":j.state)}catch{console.log("?")}})')"
+  if [ "$STATE" = "merged" ]; then MERGED=1; break; fi
+done
+if [ "$MERGED" != "1" ]; then echo "PR #$PR_NUM создан, но ещё не влит — деплой портала отложен до следующего прогона/ручного"; exit 0; fi
+git -C "$ROOT" pull -q --ff-only || true
+bash "$ROOT/scripts/deploy-tgbridge.sh" --portal-only >/tmp/analytics-refresh-deploy.log 2>&1 && echo "портал выложен (PR #$PR_NUM)" || { echo "деплой портала не удался — см. /tmp/analytics-refresh-deploy.log"; tail -3 /tmp/analytics-refresh-deploy.log; exit 1; }

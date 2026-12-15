@@ -55,7 +55,9 @@ OpenRouter, при отказе прямой ключ DeepSeek, без ИИ си
 открытых долгов из `inbox/duty/ledger.md` в `docs/backlog.md` разделом «Из регламента»,
 PR; очередь не правится, перенесённое помнит `debt-sweep-state.json`), `portal-pulse.timer`
 (ежедневно 09:45 — пульс портала: прод 200/401, сборка = PAGES, links-check, возраст
-глубокого прогона ≤8 дн.; state.json + PR; проблема — `[CORE-ALERT]` и долг). Установка и откат —
+глубокого прогона ≤8 дн.; state.json + PR; проблема — `[CORE-ALERT]` и долг),
+`analytics-refresh.timer` (ежедневно 09:00 — `scripts/analytics.mjs` в коротком дереве; при
+изменении снимка — patch-бамп версии портала, CHANGELOG, PR и деплой портала; без изменений — тишина). Установка и откат —
 `infra/reglament/README.md`; после проверки соответствующие расписания DSH
 снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
 `kind: "host"`, `unit` — имя таймера.

@@ -190,6 +190,15 @@
       "schedule": "каждый час :25",
       "command": "node scripts/log-watch.mjs --tg --mail",
       "note": "логи/коды в inbox/reglament; дедуп state.json; top-3 похожих (bge-m3) + микровызов клерка (2–5k) → тема «Алерты» + alert@stratum.is; норма — тишина"
+    },
+    {
+      "id": "analytics-refresh",
+      "title": "Снимок аналитики портала",
+      "kind": "host",
+      "unit": "analytics-refresh.timer",
+      "schedule": "ежедневно 09:00",
+      "command": "bash scripts/analytics-refresh-run.sh",
+      "note": "systemd-таймер (infra/reglament): analytics.mjs → patch-бамп портала → PR → деплой"
     }
   ]
 }
