@@ -176,7 +176,8 @@ SCRIPT = """
     fetch('/inventory/state', {cache:'no-store', credentials:'same-origin'})
       .then(function(r){ return r.json(); })
       .then(function(j){
-        if(j && j.ok){ render(j); status('связь с движком есть'); }
+        if(j && j.ok && j.snapshot === false){ render(j); status('снимка ещё нет — нажмите «Провести инвентаризацию»'); }
+        else if(j && j.ok){ render(j); status('связь с движком есть'); }
         else { status('движок недоступен: ' + ((j && (j.error || j.message)) || 'нет ответа') + ' · показан сохранённый снимок'); }
       })
       .catch(function(){ status('нет связи · показан сохранённый снимок'); });
@@ -228,7 +229,7 @@ def page(shell):
     body_html, _ = md.render(text)
     snapshot = _snapshot()
     initial = _initial(snapshot)
-    embedded = json.dumps(initial, ensure_ascii=False).replace('</', '<\\/')
+    embedded = json.dumps(initial, ensure_ascii=False).replace('</', '<\\/').replace('</', '<\\/')
     script = SCRIPT.replace('__INITIAL__', embedded)
     body = (
         '<p class=lead>Учёт всего, что у нас есть: файлы и типы, модули и версии, '

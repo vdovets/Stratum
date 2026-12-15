@@ -78,10 +78,11 @@ function normalizeName(name) {
 export function parseRegistry(text) {
   const rows = []
   for (const line of String(text || '').split('\n')) {
-    const m = line.match(/^\|\s*([A-Z]{2}-\d{2})\s*\|\s*`?([^`|]+?)`?\s*\|/)
+    const m = line.match(/^\|\s*([A-Z]{2}-\d+)\s*\|/)
     if (!m) continue
     const cols = line.split('|').map((c) => c.trim())
-    rows.push({ id: m[1], name: m[2].trim(), version: cols[3] || '', status: cols[5] || '', raw: line })
+    const name = String(cols[2] || '').replace(/`/g, '').trim()
+    rows.push({ id: m[1], name, version: cols[3] || '', status: cols[5] || '', raw: line })
   }
   return rows
 }
@@ -105,10 +106,12 @@ export function scan(root) {
   const rows = parseRegistry(registryText)
   const byName = new Map()
   for (const row of rows) {
+    if (!row.id.startsWith('PL-')) continue
     const key = normalizeName(row.name)
     if (!byName.has(key)) byName.set(key, row)
   }
   const modules = []
+  const matchedPl = new Set()
   const infra = join(root, 'infra')
   if (existsSync(infra)) {
     for (const entry of readdirSync(infra, { withFileTypes: true })) {
@@ -131,8 +134,17 @@ export function scan(root) {
         files: own.length,
         bytes: own.reduce((n, f) => n + f.bytes, 0),
         hash: modHash,
+        source: 'package',
       })
+      if (row && row.id.startsWith('PL-')) matchedPl.add(row.id)
     }
+  }
+  for (const row of rows) {
+    if (!row.id.startsWith('PL-') || matchedPl.has(row.id)) continue
+    modules.push({
+      id: row.id, name: row.name, version: row.version, path: '', description: '',
+      status: row.status, files: 0, bytes: 0, hash: '', source: 'registry',
+    })
   }
   modules.sort((a, b) => (a.id || 'ZZ').localeCompare(b.id || 'ZZ'))
 
@@ -157,6 +169,7 @@ export function scan(root) {
       byType,
       typeBytes,
       modules: modules.length,
+      codeModules: modules.filter((m) => m.source === 'package').length,
       pages,
       entities: rows.length,
       entityByType,
@@ -184,7 +197,7 @@ export function buildReport(snapshot) {
     '# Инвентаризация Stratum',
     '',
     `Снимок: ${snapshot.generatedAt || '—'} · коммит ${snapshot.commit || '—'}`,
-    `Файлов: ${t.files ?? 0} · байт: ${t.bytes ?? 0} · модулей: ${t.modules ?? 0} · страниц портала: ${t.pages ?? 0} · сущностей реестра: ${t.entities ?? 0}`,
+    `Файлов: ${t.files ?? 0} · байт: ${t.bytes ?? 0} · модулей/PL: ${t.modules ?? 0} (с кодом ${t.codeModules ?? 0}) · страниц портала: ${t.pages ?? 0} · сущностей реестра: ${t.entities ?? 0}`,
     `Хеш проекта: ${t.hash || '—'}`,
     '',
     '## Файлы по типам',
@@ -217,14 +230,16 @@ export function compareSnapshots(current, saved) {
   if (a.files !== b.files) errors.push(`файлов: снимок ${b.files}, факт ${a.files}`)
   if (a.hash !== b.hash) errors.push('хеш проекта не совпадает со снимком')
   if (a.modules !== b.modules) errors.push(`модулей: снимок ${b.modules}, факт ${a.modules}`)
-  const am = new Map((current.modules || []).map((m) => [m.path, m]))
-  const bm = new Map((saved.modules || []).map((m) => [m.path, m]))
+  const keyOf = (m) => m.id || m.path || m.name
+  const am = new Map((current.modules || []).map((m) => [keyOf(m), m]))
+  const bm = new Map((saved.modules || []).map((m) => [keyOf(m), m]))
   for (const m of saved.modules || []) {
-    const cur = am.get(m.path)
-    if (!cur) errors.push(`${m.path}: модуль из снимка исчез`)
-    else if (cur.hash !== m.hash || cur.version !== m.version) errors.push(`${m.path}: версия/хеш изменились (${m.version} → ${cur.version})`)
+    const key = keyOf(m)
+    const cur = am.get(key)
+    if (!cur) errors.push(`${key}: модуль из снимка исчез`)
+    else if (cur.hash !== m.hash || cur.version !== m.version) errors.push(`${key}: версия/хеш изменились (${m.version} → ${cur.version})`)
   }
-  for (const m of current.modules || []) if (!bm.has(m.path)) errors.push(`${m.path}: новый модуль не в снимке`)
+  for (const m of current.modules || []) if (!bm.has(keyOf(m))) errors.push(`${keyOf(m)}: новый модуль не в снимке`)
   return errors
 }
 

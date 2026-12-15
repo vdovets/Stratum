@@ -70,6 +70,7 @@ function getState(opts = {}, now = Date.now()) {
     : null;
   return {
     ok: true,
+    snapshot: !!snapshot,
     lastRun,
     commit: (snapshot && snapshot.commit) || '',
     schedule,
@@ -133,7 +134,7 @@ async function runInventory(opts = {}, now = Date.now()) {
     const reportPath = path.join(workspace, 'docs/recon/inventory-report.md');
     const report = {};
     try {
-      await exec(process.execPath, [path.join(workspace, 'scripts/recon-tg.mjs'), '--report', reportPath], { cwd: workspace, env: process.env });
+      await exec(process.execPath, [path.join(workspace, 'scripts/recon-tg.mjs'), '--report', reportPath, '--no-alert'], { cwd: workspace, env: process.env });
       report.telegram = 'ok';
     } catch (error) {
       report.telegram = 'failed: ' + String(error && error.message ? error.message : error).slice(0, 160);

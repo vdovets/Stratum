@@ -1,26 +1,35 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-15T13:07:14.807Z · коммит 1555233
-Файлов: 1608 · байт: 17312595 · модулей: 19 · страниц портала: 63 · сущностей реестра: 312
-Хеш проекта: 44a543e5671b3d8c6e0de778783fb22b73d66e9ba5450af3d058edd059995756
+Снимок: 2026-12-15T13:12:11.234Z · коммит 4668ce3
+Файлов: 1608 · байт: 17317176 · модулей/PL: 28 (с кодом 19) · страниц портала: 63 · сущностей реестра: 341
+Хеш проекта: 7ec9d5f821d5e8b3d9902dd8afd277a6270dfc2ee4772bc90b5a6c87a173b561
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 88 | 5811730 |
-| code | 324 | 3039139 |
+| code | 324 | 3040039 |
 | config | 166 | 406654 |
 | data | 2 | 148223 |
-| docs | 725 | 6205227 |
+| docs | 725 | 6208314 |
 | other | 31 | 206311 |
 | shell | 65 | 228648 |
-| tests | 207 | 1266663 |
+| tests | 207 | 1267257 |
 
 ## Модули
 
 | ID | Модуль | Версия | Файлов | Хеш | Статус |
 |---|---|---|---|---|---|
+| PL-01 | @deepseek-ai/dsh-experimental-plugin-market-bundle | 0.2.2-rc.5 | 0 |  | ✅ вкладка есть, индекс не добавлен |
+| PL-02 | @deepseek-ai/dsh-experimental-session-search | 0.2.2-rc.5 | 0 |  | ✅ инструменты выданы |
+| PL-03 | @deepseek-ai/dsh-experimental-terminal-bundle | 0.2.2-rc.5 | 0 |  | ✅ |
+| PL-04 | @deepseek-ai/dsh-experimental-tool-worktree | 0.2.2-rc.5 | 0 |  | ✅ |
+| PL-05 | dsh-deeplink | 0.7.0 | 0 |  | ✅ |
+| PL-06 | dsh-command-context | 0.4.6 | 0 |  | ✅ |
+| PL-07 | dsh-better-edit | 1.4.0 | 0 |  | ✅ на контроле |
+| PL-08 | dsh-plugin-vetting | 0.5.6 | 0 |  | ⚠️ установлен, `plugin_vet` падает на своей схеме (`noteZh` при `additionalPrope |
+| PL-09 | dsh-session-manager | 0.7.13 | 0 |  | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
 | PL-10 | @stratum/pwa-brand | 0.3.0 | 24 | 5fb8e28658ad | ✅ установлен 06.12, владелец проверил на iPhone |
 | PL-11 | @stratum/control | 0.7.3 | 18 | 173873d30469 | ✅ установлен, `link:/workspace/infra/dsh-control` |
 | PL-12 | @stratum/approval-telegram | 0.3.0 | 11 | 1c5bef858183 | ✅ 0.3.0 установлена и активна 07.12 |
@@ -39,7 +48,7 @@
 | PL-25 | @stratum/dsh-stratum-mcp | 0.1.0 | 8 | cfe57648dd08 | ❓ установка не подтверждена; код `infra/dsh-stratum-mcp` |
 | PL-26 | @stratum/ingress | 0.2.0 | 10 | 1d000b505469 | ❓ установка/деплой не подтверждены; код `infra/ingress` |
 | PL-27 | @stratum/spiral-adapter | 0.1.0 | 10 | 7971056e54b2 | ❓ установка в профиль не подтверждена; код `infra/spiral-adapter` |
-| ST-16 | stratum-mcp | 0.2.0 | 36 | e40e64259190 | — |
+| PL-28 | stratum-mcp | 0.2.0 | 36 | e40e64259190 | ❓ установка не подтверждена; код `infra/stratum-mcp` |
 
 ## Честно
 

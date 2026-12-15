@@ -29,10 +29,12 @@ test('getState: читает снимок и честно отдаёт пуст�
     const state = api.getState({ workspace: f.workspace, dataDir: f.dataDir }, Date.parse('2026-12-15T08:00:00Z'));
     assert.equal(state.ok, true);
     assert.equal(state.summary.files, 10);
+    assert.equal(state.snapshot, true);
     assert.equal(state.modules[0].id, 'PL-01');
     assert.equal(state.lastRun, '2026-12-15T06:00:00.000Z');
     const empty = api.getState({ workspace: path.join(f.dir, 'missing'), dataDir: f.dataDir });
     assert.equal(empty.ok, true);
+    assert.equal(empty.snapshot, false);
     assert.equal(empty.summary, null);
     assert.deepEqual(empty.modules, []);
   } finally { fs.rmSync(f.dir, { recursive: true, force: true }); }
@@ -62,6 +64,7 @@ test('runInventory: запускает фиксированный скрипт, 
     assert.ok(calls[0].args[0].endsWith('/scripts/inventory.mjs'));
     assert.ok(calls[0].args.includes('--write'));
     assert.ok(calls[1].args[0].endsWith('/scripts/recon-tg.mjs'));
+    assert.ok(calls[1].args.includes('--no-alert'));
     assert.ok(calls[2].args[0].endsWith('/scripts/recon-mail.mjs'));
     assert.equal(result.report.telegram, 'ok');
     assert.equal(result.report.mail, 'ok');

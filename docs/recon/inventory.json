@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T13:07:14.807Z",
-  "commit": "1555233",
+  "generatedAt": "2026-12-15T13:12:11.234Z",
+  "commit": "4668ce3",
   "totals": {
     "files": 1608,
-    "bytes": 17312595,
+    "bytes": 17317176,
     "byType": {
       "docs": 725,
       "other": 31,
@@ -16,37 +16,146 @@
       "shell": 65
     },
     "typeBytes": {
-      "docs": 6205227,
+      "docs": 6208314,
       "other": 206311,
       "config": 406654,
-      "code": 3039139,
-      "tests": 1266663,
+      "code": 3040039,
+      "tests": 1267257,
       "assets": 5811730,
       "data": 148223,
       "shell": 228648
     },
-    "modules": 19,
+    "modules": 28,
+    "codeModules": 19,
     "pages": 63,
-    "entities": 312,
+    "entities": 341,
     "entityByType": {
       "ST": 20,
       "DM": 33,
       "CR": 18,
       "TM": 10,
       "BK": 1,
-      "DT": 16,
+      "DT": 17,
       "NW": 3,
-      "BT": 7,
-      "PR": 69,
-      "DC": 85,
-      "EX": 11,
+      "BT": 8,
+      "PR": 70,
+      "DC": 110,
+      "EX": 12,
       "PL": 28,
       "EN": 1,
       "RC": 10
     },
-    "hash": "44a543e5671b3d8c6e0de778783fb22b73d66e9ba5450af3d058edd059995756"
+    "hash": "7ec9d5f821d5e8b3d9902dd8afd277a6270dfc2ee4772bc90b5a6c87a173b561"
   },
   "modules": [
+    {
+      "id": "PL-01",
+      "name": "@deepseek-ai/dsh-experimental-plugin-market-bundle",
+      "version": "0.2.2-rc.5",
+      "path": "",
+      "description": "",
+      "status": "✅ вкладка есть, индекс не добавлен",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
+    },
+    {
+      "id": "PL-02",
+      "name": "@deepseek-ai/dsh-experimental-session-search",
+      "version": "0.2.2-rc.5",
+      "path": "",
+      "description": "",
+      "status": "✅ инструменты выданы",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
+    },
+    {
+      "id": "PL-03",
+      "name": "@deepseek-ai/dsh-experimental-terminal-bundle",
+      "version": "0.2.2-rc.5",
+      "path": "",
+      "description": "",
+      "status": "✅",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
+    },
+    {
+      "id": "PL-04",
+      "name": "@deepseek-ai/dsh-experimental-tool-worktree",
+      "version": "0.2.2-rc.5",
+      "path": "",
+      "description": "",
+      "status": "✅",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
+    },
+    {
+      "id": "PL-05",
+      "name": "dsh-deeplink",
+      "version": "0.7.0",
+      "path": "",
+      "description": "",
+      "status": "✅",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
+    },
+    {
+      "id": "PL-06",
+      "name": "dsh-command-context",
+      "version": "0.4.6",
+      "path": "",
+      "description": "",
+      "status": "✅",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
+    },
+    {
+      "id": "PL-07",
+      "name": "dsh-better-edit",
+      "version": "1.4.0",
+      "path": "",
+      "description": "",
+      "status": "✅ на контроле",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
+    },
+    {
+      "id": "PL-08",
+      "name": "dsh-plugin-vetting",
+      "version": "0.5.6",
+      "path": "",
+      "description": "",
+      "status": "⚠️ установлен, `plugin_vet` падает на своей схеме (`noteZh` при `additionalProperties: false`; у автора issue #7 и PR #8, выпуска 0.5.7 пока нет) — обходной путь `scripts/plugin-audit.mjs`",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
+    },
+    {
+      "id": "PL-09",
+      "name": "dsh-session-manager",
+      "version": "0.7.13",
+      "path": "",
+      "description": "",
+      "status": "⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd`",
+      "files": 0,
+      "bytes": 0,
+      "hash": "",
+      "source": "registry"
+    },
     {
       "id": "PL-10",
       "name": "@stratum/pwa-brand",
@@ -56,7 +165,8 @@
       "status": "✅ установлен 06.12, владелец проверил на iPhone",
       "files": 24,
       "bytes": 1613400,
-      "hash": "5fb8e28658adbd72c66806ab95a43a0165e4c86c525db0629a2514468b4f8938"
+      "hash": "5fb8e28658adbd72c66806ab95a43a0165e4c86c525db0629a2514468b4f8938",
+      "source": "package"
     },
     {
       "id": "PL-11",
@@ -67,7 +177,8 @@
       "status": "✅ установлен, `link:/workspace/infra/dsh-control`",
       "files": 18,
       "bytes": 167692,
-      "hash": "173873d30469f8ec4cc487c8e8792f284975b9386c84c980028e95e1d3407838"
+      "hash": "173873d30469f8ec4cc487c8e8792f284975b9386c84c980028e95e1d3407838",
+      "source": "package"
     },
     {
       "id": "PL-12",
@@ -78,7 +189,8 @@
       "status": "✅ 0.3.0 установлена и активна 07.12",
       "files": 11,
       "bytes": 26463,
-      "hash": "1c5bef8581831d829cfa26a75129d67d8c62ec01e5d81c0ed73b774bf124b978"
+      "hash": "1c5bef8581831d829cfa26a75129d67d8c62ec01e5d81c0ed73b774bf124b978",
+      "source": "package"
     },
     {
       "id": "PL-13",
@@ -89,7 +201,8 @@
       "status": "✅ установлен 06.12, `link:/workspace/infra/dsh-push`",
       "files": 14,
       "bytes": 114391,
-      "hash": "d68bcee8e8f8c77ac67a7df09504a698649fe44975ffefafb71b676c03526415"
+      "hash": "d68bcee8e8f8c77ac67a7df09504a698649fe44975ffefafb71b676c03526415",
+      "source": "package"
     },
     {
       "id": "PL-14",
@@ -100,7 +213,8 @@
       "status": "✅ установлен и активен 07.12, `link:/workspace/infra/questions-plugin`",
       "files": 9,
       "bytes": 24736,
-      "hash": "b92d42792d78918a941e0f313e489c111c5d04b55e5e31a2f37f69c88f067002"
+      "hash": "b92d42792d78918a941e0f313e489c111c5d04b55e5e31a2f37f69c88f067002",
+      "source": "package"
     },
     {
       "id": "PL-15",
@@ -111,7 +225,8 @@
       "status": "✅ готово в `infra/dsh-tags`, установка — шаг деплоя 1.18.0",
       "files": 17,
       "bytes": 64430,
-      "hash": "1b183cd2a5ed548bbdd409a70dc3b6091bcc8be877696ec91ef768d39f4d7a7f"
+      "hash": "1b183cd2a5ed548bbdd409a70dc3b6091bcc8be877696ec91ef768d39f4d7a7f",
+      "source": "package"
     },
     {
       "id": "PL-16",
@@ -122,7 +237,8 @@
       "status": "✅ 0.1.1 выложено 10.12 (PR #360, squash f34a1e8): `link:/workspace/infra/dsh-reconnect`, граф отдаёт бандл `rev def2d3761392` (17 840 байт) с `healJournals`; тесты 19/19; PWA-прогон 10.12 шёл на 0.1.0 — доказывает восстановление связи, не починку журнала",
       "files": 9,
       "bytes": 50974,
-      "hash": "218abf56c4c807b9b6e2dc4f450fa3f60dddec46a72531293518447d4adc98c5"
+      "hash": "218abf56c4c807b9b6e2dc4f450fa3f60dddec46a72531293518447d4adc98c5",
+      "source": "package"
     },
     {
       "id": "PL-17",
@@ -133,7 +249,8 @@
       "status": "✅ 14.12: установлен в профиль (`application: applied`), мост 1.32.0 выложен, `GET /registry.json` живой",
       "files": 9,
       "bytes": 25190,
-      "hash": "18112041f270de875c8418eab916129f43c2d43d49458b54edc03e812ac0e50a"
+      "hash": "18112041f270de875c8418eab916129f43c2d43d49458b54edc03e812ac0e50a",
+      "source": "package"
     },
     {
       "id": "PL-18",
@@ -144,7 +261,8 @@
       "status": "✅ 0.3.0 — код в PR #814 (draft), не установлен; 12 тестов; в профиле 0.2.0 из PR #745",
       "files": 11,
       "bytes": 51698,
-      "hash": "358f152073a84f82516fa40587100d59ee42d69453c93ebd0caf938da95e4dc5"
+      "hash": "358f152073a84f82516fa40587100d59ee42d69453c93ebd0caf938da95e4dc5",
+      "source": "package"
     },
     {
       "id": "PL-19",
@@ -155,7 +273,8 @@
       "status": "✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Playwright), PR #797 ждёт мержа владельца",
       "files": 10,
       "bytes": 58074,
-      "hash": "0d27f3181a77dd389ee83be896e7c3efc3d745170627e82c92dd9ecdda314ce0"
+      "hash": "0d27f3181a77dd389ee83be896e7c3efc3d745170627e82c92dd9ecdda314ce0",
+      "source": "package"
     },
     {
       "id": "PL-20",
@@ -166,7 +285,8 @@
       "status": "✅ код в PR #814 (draft), не установлен; 6 тестов",
       "files": 8,
       "bytes": 31377,
-      "hash": "5bb102ca90d11ce09ce4df699a6702e31d75cedf7739b1a466460762cdf34904"
+      "hash": "5bb102ca90d11ce09ce4df699a6702e31d75cedf7739b1a466460762cdf34904",
+      "source": "package"
     },
     {
       "id": "PL-21",
@@ -177,7 +297,8 @@
       "status": "✅ код в PR #814 (draft), не установлен; 7 тестов",
       "files": 8,
       "bytes": 36111,
-      "hash": "bda64f8b288b0c6da46463cad4db798336b3669448afe39409787d23391d3f0e"
+      "hash": "bda64f8b288b0c6da46463cad4db798336b3669448afe39409787d23391d3f0e",
+      "source": "package"
     },
     {
       "id": "PL-22",
@@ -188,7 +309,8 @@
       "status": "⏸ не установлен: код `infra/approval-explain`, в профиль не возвращаем",
       "files": 10,
       "bytes": 26821,
-      "hash": "68e50dffb5e6abaa64237086f9ae6885706f21b97c668dc75ee337b6076b4480"
+      "hash": "68e50dffb5e6abaa64237086f9ae6885706f21b97c668dc75ee337b6076b4480",
+      "source": "package"
     },
     {
       "id": "PL-23",
@@ -199,7 +321,8 @@
       "status": "✅ установлен (link) по `docs/dsh-plugins.md`",
       "files": 2,
       "bytes": 2036,
-      "hash": "6d93ca61f056e17783dbe335d4771f01a36afd8ee406e44149c828d591449e00"
+      "hash": "6d93ca61f056e17783dbe335d4771f01a36afd8ee406e44149c828d591449e00",
+      "source": "package"
     },
     {
       "id": "PL-24",
@@ -210,7 +333,8 @@
       "status": "⏸ бандл готов, не установлен: ждёт PAT Plane",
       "files": 8,
       "bytes": 10284,
-      "hash": "29a129cbacaaf52cc74b3f2d045c7a62ca5c992ccc2a246a697335f37261807c"
+      "hash": "29a129cbacaaf52cc74b3f2d045c7a62ca5c992ccc2a246a697335f37261807c",
+      "source": "package"
     },
     {
       "id": "PL-25",
@@ -221,7 +345,8 @@
       "status": "❓ установка не подтверждена; код `infra/dsh-stratum-mcp`",
       "files": 8,
       "bytes": 10028,
-      "hash": "cfe57648dd083826d8198502bfc2a70e9806e9a059d434af8373bf05ed5a5f69"
+      "hash": "cfe57648dd083826d8198502bfc2a70e9806e9a059d434af8373bf05ed5a5f69",
+      "source": "package"
     },
     {
       "id": "PL-26",
@@ -232,7 +357,8 @@
       "status": "❓ установка/деплой не подтверждены; код `infra/ingress`",
       "files": 10,
       "bytes": 31552,
-      "hash": "1d000b505469b775613bad4312394ca8b03f1a0651f8214a234ff0954ac438f9"
+      "hash": "1d000b505469b775613bad4312394ca8b03f1a0651f8214a234ff0954ac438f9",
+      "source": "package"
     },
     {
       "id": "PL-27",
@@ -243,18 +369,20 @@
       "status": "❓ установка в профиль не подтверждена; код `infra/spiral-adapter`",
       "files": 10,
       "bytes": 37151,
-      "hash": "7971056e54b2a13f15cbf4116f4e8780b2c397add4ab50d9b926ffefe48e5eb9"
+      "hash": "7971056e54b2a13f15cbf4116f4e8780b2c397add4ab50d9b926ffefe48e5eb9",
+      "source": "package"
     },
     {
-      "id": "ST-16",
+      "id": "PL-28",
       "name": "stratum-mcp",
       "version": "0.2.0",
       "path": "infra/stratum-mcp",
       "description": "Read-only MCP-сервер Stratum: журнал сигналов и снимок рынка BTC",
-      "status": "",
+      "status": "❓ установка не подтверждена; код `infra/stratum-mcp`",
       "files": 36,
       "bytes": 130087,
-      "hash": "e40e64259190378f32912c997e7a3ae0272aa7fb686612a0c263bb94f5580040"
+      "hash": "e40e64259190378f32912c997e7a3ae0272aa7fb686612a0c263bb94f5580040",
+      "source": "package"
     }
   ],
   "files": [
@@ -489,8 +617,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 263357,
-      "sha256": "8d37989cc580c7c156ff2253fff1ddb8f1d9553227c71ba6f3ab26375ea27e76"
+      "bytes": 264858,
+      "sha256": "146d280c3703672c09134f3a9938f0eebff5d8275dd1108253698332fac36a2c"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1491,8 +1619,8 @@
     {
       "path": "docs/inventory-engine.md",
       "type": "docs",
-      "bytes": 6807,
-      "sha256": "9f95dd81f10f3472baa20d373a41a4f0ca2b44c23b494fcb3fed7b4834ce078e"
+      "bytes": 7109,
+      "sha256": "9df8aead5a72afc93f4b196600c4477c954c0327c3533f7257aa25cbe8076d88"
     },
     {
       "path": "docs/inventory-system.md",
@@ -1797,8 +1925,8 @@
     {
       "path": "docs/portal/bot-features.md",
       "type": "docs",
-      "bytes": 15152,
-      "sha256": "7c2d2895453bf214ee35cf6e81908f2e94f3e1af26d763e7eae56ea2f7469f5d"
+      "bytes": 16061,
+      "sha256": "523b92ee868c1be7fc793fa243354b5062b747b0bb946d4706134f250eaba924"
     },
     {
       "path": "docs/portal/bot-flow.svg",
@@ -1935,8 +2063,8 @@
     {
       "path": "docs/portal/inventory_page.py",
       "type": "code",
-      "bytes": 13108,
-      "sha256": "29e47379b0ce1cbb77acbcb80f9738092825275e98aa773a6dd84e3d722ffe60"
+      "bytes": 13302,
+      "sha256": "8a50b5eee171d05de5ce7bd0d1e35e0a84f4cb0e9bc858978247fbb92920579c"
     },
     {
       "path": "docs/portal/journal_tests.py",
@@ -2469,8 +2597,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 43099,
-      "sha256": "866ce9f8f7429c20b597ef6e9a3b5be300184da22c3ab9f7af6ac0c11700dd52"
+      "bytes": 43216,
+      "sha256": "17e0fba24798a716a17ba2dfaf282974dc3f9cd1bc8d0eefe2587b4d69bd36ea"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2511,8 +2639,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 67353,
-      "sha256": "24ad940315f9582c95b5a76e40917ab9fb7634a3533b692e689987e876cff756"
+      "bytes": 67461,
+      "sha256": "fa61a8f17de3b3a7b9839c4f14ee60e2d71c13036b09cd1c8b1d536452973fff"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -3837,8 +3965,8 @@
     {
       "path": "docs/sessions/2026-12-14-spiral-ui-tabs.md",
       "type": "docs",
-      "bytes": 7890,
-      "sha256": "fc9df7a9075cb5c7bdc786f6498b4cb2438cd78e46a55d5ee555f4212d404901"
+      "bytes": 8040,
+      "sha256": "2b4ee880662dcbbb226c85504d871330e485d437dc12f7f3d3d5a551e7b03924"
     },
     {
       "path": "docs/sessions/2026-12-14-triplex-12.md",
@@ -7701,8 +7829,8 @@
     {
       "path": "projects/tgbridge/src/features/inventory-api.js",
       "type": "code",
-      "bytes": 9022,
-      "sha256": "5bbbe3b70f20b26832dc4377b88622d2701ffdaecaf51f5916e0faa9b5bbdcc9"
+      "bytes": 9062,
+      "sha256": "d5b125adfcf0859cc8d2985d5170d9635d93b644849e8a9cd61ac334ffefbd40"
     },
     {
       "path": "projects/tgbridge/src/features/metrics.js",
@@ -8151,8 +8279,8 @@
     {
       "path": "projects/tgbridge/test/inventory-api.test.js",
       "type": "tests",
-      "bytes": 5674,
-      "sha256": "07701b12158ed0156ae332f3744556d12e733bfe0cbfa853f42542b544fdcad6"
+      "bytes": 5808,
+      "sha256": "fedb8d034f78e7044305c563487017bd9eb98be8f03241441c806fcd21093be6"
     },
     {
       "path": "projects/tgbridge/test/menu-order.test.js",
@@ -8985,14 +9113,14 @@
     {
       "path": "scripts/inventory.mjs",
       "type": "code",
-      "bytes": 11094,
-      "sha256": "131ed3ebff450010800e6f4048d3f2a0cb40e29fba01d1d1b5489633dda1d078"
+      "bytes": 11760,
+      "sha256": "66ac0fd2d56f3d8ce42afabe51c9ba7ff2e3996f10fcc81990bcbcff516e8347"
     },
     {
       "path": "scripts/inventory.test.mjs",
       "type": "tests",
-      "bytes": 3532,
-      "sha256": "a289da4739000bda2e54bbeb9efcde493e9bbb32977502d72360fe1093e66829"
+      "bytes": 3992,
+      "sha256": "50cd0a1b20ad4ec92c62aebfa505e9d71cd8da5b69703873f1c4bca6ab87936b"
     },
     {
       "path": "scripts/journal-check.mjs",
