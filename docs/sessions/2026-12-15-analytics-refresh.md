@@ -2,8 +2,8 @@
 topic: Аналитика портала: суточный снимок 15.12
 branch: docs/analytics-refresh-3
 worktree: .worktrees/analytics-refresh
-pr: —
-status: в работе
+pr: "#835 — влит 4f8fc77"
+status: влито
 date: 2026-12-15
 guards: логик 3, навигатор 5, методист 5
 ---
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 5, методист 5
 - Проверки: `portal` 13 красных из 125 (10 %, было 25 из 124 — 20 %), `plugins` 15 из 125 (12 %, было 13 из 124 — 10 %), `recon` 15 из 125 (12 %, было 10 из 125 — 8 %), `tgbridge` 6 из 125 (5 %, было 0 из 125); `mirror-public` из списка ушёл (был 0 из 2).
 ## Проверки
 - Проверено: `analytics.mjs` — 8 блоков без ошибок; `analytics-fresh.mjs` — 0 ч; `sessions-index.mjs`, `links-check.mjs`, `check-session-card.mjs`, `knowledge-map.mjs --check` — чисто; `portal-sync.mjs --check --base origin/main` — «источники портала меняются самим PR — отдельная страница не нужна», код 0; `check-secrets.sh` — чисто (на staged-диффе до коммита).
-- После мержа: `bash scripts/deploy-tgbridge.sh --portal-only` — ждём «портал обновлён» и тег `portal-v1.38.3`; затем `grep` даты снимка и подвала на хосте.
+- После мержа: `bash scripts/deploy-tgbridge.sh --portal-only` — «портал обновлён», 133 файла, `portal built … v1.38.3 4f8fc77`; на хосте `Снимок: 2026-12-15T06:00:22Z`, подвал `v1.38.3 · 4f8fc77`; `curl` — 401 (Access List, страница жива). Тег `portal-v1.38.3` поставлен вручную из свежего дерева — `release-tag` в деплое читал `VERSION` из устаревшего `/workspace` (1.38.1) и молча пропустил шаг.
 ## Открыто
 - `/workspace` грязный и отстал от `origin/main` (0f060c4 против c6fc737): сосед оставил правку `docs/sessions/active.md` и карточку `2026-12-14-code-review-boundary.md` с 14.12 19:50 — `git pull --ff-only` не прошёл, дерево создано от `origin/main`; чужое не трогал.
 - долгов заведено: 0 в работу / 3 в очередь (бюджет витка — 0021): грязный `/workspace` от соседа, ежедневный бамп `VERSION` (P2), потерянная при правке строка ledger — строки в `inbox/duty/ledger.md`.
