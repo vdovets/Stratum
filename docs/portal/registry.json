@@ -272,6 +272,13 @@
       "checked": "2026-12-09"
     },
     {
+      "slug": "mechanics.html",
+      "title": "механика «Зодчий»",
+      "group": "Контроль",
+      "source": "docs/architecture/zodchy.md",
+      "checked": "2026-12-15"
+    },
+    {
       "slug": "plugins.html",
       "title": "наши плагины",
       "group": "Контроль",

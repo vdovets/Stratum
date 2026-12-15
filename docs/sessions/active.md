@@ -96,6 +96,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | софт-читалки для сайтов и картинок (экономия токенов) | `feat/software-first-readers-1216` | `.worktrees/software-first-readers-1216` | 936 | в работе | 2026-12-16 |
 | страж AGENTS, помощник ритуалов и шаблон внешнего моста | `feat/rituals-agents-bridge-1216` | `.worktrees/feat-rituals-1216` | — | в работе | 2026-12-16 |
 | GitHub-цикл 15.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-15` | `.worktrees/github-loop-2026-12-15` | — | в работе | 2026-12-15 |
+| Зодчий — протокол, карта spiral-ui и страница портала | `docs/zodchy-mechanics-1` | `.worktrees/zodchy-mechanics-1` | — | в работе | 2026-12-15 |
 | Пульс портала 15.12 — четыре проверки и окно pulse | `chore/pulse-20261215` | `.worktrees/pulse-20261215` | — | в работе | 2026-12-15 |
 | журнал — ночной выпуск 2026-12-15 | `journal/2026-12-15-00` | `.worktrees/journal-2026-12-15-00` | — | в работе | 2026-12-15 |
 | Bat «дверь управления» на ноутбук (OpenSSH для агента) | `feat/laptop-control-bat-1` | `.agents/worktrees/feat/laptop-control-bat-1` | — | в работе | 2026-12-14 |

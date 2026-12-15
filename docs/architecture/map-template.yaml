@@ -1,0 +1,23 @@
+# Заготовка карты для нового проекта (zodchy-map/1).
+# Правила — docs/architecture/zodchy.md. Меняется только решением владельца.
+schema: zodchy-map/1
+updated: YYYY-MM-DD
+owner: владелец
+defaults:
+  max_depth: 4
+  max_children: 7
+nodes:
+  - id: example-product
+    kind: product
+    level: 1
+    parent: null
+    title: "<ПРОЕКТ>"
+    mission: "Одна фраза: зачем продукт существует."
+    not_does:
+      - "чего он точно не делает"
+    owner: владелец
+    status: active
+    interfaces: {in: [], out: []}
+    deps: []
+    budget: {max_children: 7}
+    children: []

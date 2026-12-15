@@ -374,6 +374,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PR-67 `/tools.html` | ➖ | ✅ | 2026-12-14: страница «Инструменты» в меню портала, 1.30.0; проверка — `portal-map-check` и `portal-sync --check` |
 | PR-68 `/code-review.html` | ➖ | ✅ | 2026-12-14: страница «Реестр кода» в PAGES; проверка — `portal-map-check` и `portal-sync --check` |
 | PR-75 `/admin.html` | ➖ | ✅ | 2026-12-17: страница «Админ» в PAGES (Live JSON от host-сборщика), JS-исключение; проверки — test_portal, portal-map-check |
+| PR-76 `/mechanics.html` | ➖ | ✅ | 2026-12-18: страница «Механика «Зодчий»» в PAGES; проверки — portal-map-check, portal-sync, test_portal |
 | PR-69 `/inventory.html` | ➖ | ✅ | 2026-12-15: страница «Инвентаризация» в PAGES, JS-исключение; проверка — `portal-map-check`, `portal-sync --check` |
 | PR-70 `/inventory-engine.html` | ➖ | ✅ | 2026-12-15: страница «Движок инвентаризации» в PAGES; проверка — `portal-map-check`, `portal-sync --check` |
 | DC-92 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост работает — живой вызов 0,8–1,8 с, отказ 82 мс; проверка — `node infra/laptop-bridge/probe.mjs --tools` и 21 тест |
@@ -454,4 +455,10 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-121 `history/2026-12-17-vision-guard-image.md` | 📝 | 2026-12-17: runtime-барьер vision и образ DSH pwm3 с tesseract; тесты 5/5 + 8/8; staging, активация в тихое окно |
 | DC-122 `history/2026-12-17-vpn-xray-xrdp.md` | 📝 | 2026-12-17: выкладка Xray/3x-ui и XRDP; inbound 8443/REALITY (4 UUID), XRDP loopback:3389; ждут RDP-пароль и проверку с ноутбука/телефона |
 | DC-123 `history/2026-12-17-step-ai-review.md` | ✅ | 2026-12-17: R-27, session-ai-review, твик, вкладка «Без ИИ», vision-guard 0.1.1; PR #981, портал 1.44.4 |
+| DC-126 `architecture/zodchy.md` | 📝 | 2026-12-18: протокол «Зодчий» — уровни, правила, блок-схема, карта, бюджет; страница /mechanics.html (PR-76) |
+| DC-127 `architecture/map.yaml` | 📝 | 2026-12-18: стартовая карта spiral-ui: продукт L1, лимиты глубины 4/детей 7 |
+| DC-128 `architecture/idea-card.md` | 📝 | 2026-12-18: карточка идеи «Зодчий» (сырьё, проверки, вердикт) |
+| DC-129 `architecture/new-project-prompt.md` | 📝 | 2026-12-18: промт внедрения протокола в новый проект |
+| DC-130 `decisions/0026-zodchy-mechanics.md` | 📝 | 2026-12-18: решение принять протокол; карта L0→L1 без L2 |
+| DC-131 `architecture/map-template.yaml` | 📝 | 2026-12-18: шаблон карты нового проекта: продукт L1, лимиты глубины 4/детей 7 |
 

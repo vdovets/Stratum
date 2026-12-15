@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T14:36:24.025Z",
-  "commit": "eae7eaaa",
+  "generatedAt": "2026-12-18T14:54:59.759Z",
+  "commit": "ad24768a",
   "totals": {
-    "files": 2217,
-    "bytes": 21064741,
+    "files": 2225,
+    "bytes": 21124391,
     "byType": {
-      "docs": 1015,
+      "docs": 1021,
       "other": 35,
-      "config": 258,
+      "config": 260,
       "code": 432,
       "tests": 282,
       "assets": 98,
@@ -16,10 +16,10 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 7965641,
+      "docs": 8019654,
       "other": 224935,
-      "config": 774542,
-      "code": 4139221,
+      "config": 777479,
+      "code": 4141921,
       "tests": 1602697,
       "assets": 5820420,
       "data": 165246,
@@ -27,8 +27,8 @@
     },
     "modules": 38,
     "codeModules": 29,
-    "pages": 68,
-    "entities": 379,
+    "pages": 69,
+    "entities": 386,
     "entityByType": {
       "ST": 23,
       "DM": 36,
@@ -38,14 +38,14 @@
       "DT": 17,
       "NW": 3,
       "BT": 8,
-      "PR": 75,
-      "DC": 123,
+      "PR": 76,
+      "DC": 129,
       "EX": 12,
       "PL": 38,
       "EN": 4,
       "RC": 10
     },
-    "hash": "32f762b919dd81b1390e161f944f919640a019c0c6db903d6e6ee3052f9aac0d"
+    "hash": "0ac3a087aaff05ebdb82c27cdf3346b66bb93e959e6de0d7692b16348fa3138d"
   },
   "modules": [
     {
@@ -585,6 +585,12 @@
       "sha256": "205770879d2ba9f775b2bce4dddac59d01b2fb5f0eac2bd9ac33138655f3235b"
     },
     {
+      "path": ".agents/skills/zodchy/SKILL.md",
+      "type": "docs",
+      "bytes": 4199,
+      "sha256": "c3504bf6f77b18c6792a710f87c667aea3718f869161dfbfa7a0c66708c67920"
+    },
+    {
       "path": ".env.example",
       "type": "other",
       "bytes": 180,
@@ -677,8 +683,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 13175,
-      "sha256": "56111879f68dfcb19ad0514fad7c9cd7fa0d115a8cbbf2dfce85ce353ce85656"
+      "bytes": 14095,
+      "sha256": "fcd3bf28573942ceb391e619eefcf72b53496067cfc6eff0fdfd71a41adc58ca"
     },
     {
       "path": "docs/access.md",
@@ -741,6 +747,36 @@
       "sha256": "78b6762de68a051b354b4e1363a1a619b2f159631377e6bd691ffb04edb1b727"
     },
     {
+      "path": "docs/architecture/idea-card.md",
+      "type": "docs",
+      "bytes": 2474,
+      "sha256": "6998f9cf736d6c24b84b1b7c9fb4d29c8d757fd7edb49605527904a52e9a26b7"
+    },
+    {
+      "path": "docs/architecture/map-template.yaml",
+      "type": "config",
+      "bytes": 707,
+      "sha256": "5ba810e1e5f6350f62016b7ef4c467df2aff7147fc0c9537b79d0a1c228214db"
+    },
+    {
+      "path": "docs/architecture/map.yaml",
+      "type": "config",
+      "bytes": 1633,
+      "sha256": "39083fdaa6a5792b13cd096ecbc67c4ac941a0358e53d43050f1b3a1833ae496"
+    },
+    {
+      "path": "docs/architecture/new-project-prompt.md",
+      "type": "docs",
+      "bytes": 3564,
+      "sha256": "2badd697c7c8dcbdb15cd7659cfbf48f8ab147fc4f1fd9ec1aa596a426fb8f45"
+    },
+    {
+      "path": "docs/architecture/zodchy.md",
+      "type": "docs",
+      "bytes": 25831,
+      "sha256": "3a04059d68bf4a9beec231523554e8f3a7c123d05525248a4a65a51720b8ca9d"
+    },
+    {
       "path": "docs/archive-sync.md",
       "type": "docs",
       "bytes": 14875,
@@ -767,8 +803,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 277001,
-      "sha256": "02280a47348bc24fde02a807b36233b48afae8c7971866db6820e328c4c5fc59"
+      "bytes": 277965,
+      "sha256": "0ed5387541e6a96ee3cdd32961a1cc572fc7ff7dd53ca66d076065f6155e260d"
     },
     {
       "path": "docs/backup-checks.md",
@@ -979,6 +1015,12 @@
       "type": "docs",
       "bytes": 4535,
       "sha256": "baa7a07476ae89f775d0930b1917d781c68283c6d72781f9d23689457611f0dc"
+    },
+    {
+      "path": "docs/decisions/0026-zodchy-mechanics.md",
+      "type": "docs",
+      "bytes": 4187,
+      "sha256": "92df2a74a77d6085777c14c0b6443671563c32ae2f0beca547b12a8351b42ee8"
     },
     {
       "path": "docs/decisions/2026-12-18-dsh-open-debts.md",
@@ -2369,8 +2411,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 181912,
-      "sha256": "5cb9be94592760a2957a09bb288047e3082d486b7340a45f84f140606ad7cbeb"
+      "bytes": 184492,
+      "sha256": "0ebd478219e4460b83cd1d895cd03e11e26c2405fcb41954afa35e7d52453533"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2633,8 +2675,8 @@
     {
       "path": "docs/portal-map.md",
       "type": "docs",
-      "bytes": 22566,
-      "sha256": "e3db540209c6b815132dc0cbf40f8d83c36da524a0dc3d031b99a74f7b3bce3b"
+      "bytes": 22917,
+      "sha256": "f968e0df5f58fe582a787db2beeb29e436e06009670f00848a490c8c19d29478"
     },
     {
       "path": "docs/portal-pulse.md",
@@ -2687,8 +2729,8 @@
     {
       "path": "docs/portal/build.py",
       "type": "code",
-      "bytes": 113473,
-      "sha256": "321cc7ad12d462f3afc27efb9eeb2571b1b37ffcfb53dfcf97928dcf7d70ff2c"
+      "bytes": 115660,
+      "sha256": "59bda9fc0ce9d2580d593dcbfe3df090f9e549239d804478672fd9af473e15c5"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2699,14 +2741,14 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 15865,
-      "sha256": "dc33ac304da78641d4efeaa1f3f27e80bda5fbca3cbf08113256a21b13ee13bc"
+      "bytes": 16253,
+      "sha256": "40ef395b938e6eb67d3a8a75b39daf44b024c47c23081f6aa4c488652f977993"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 59254,
-      "sha256": "93d04d249f74d39f2c6eab77d339ccfc2c723f49ed00dedb8137745f77cc0c83"
+      "bytes": 59820,
+      "sha256": "29743376980cf7058eebd9481a6fd3082d70b8f21a000be6df424353bd9db02f"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2747,8 +2789,8 @@
     {
       "path": "docs/portal/commands.md",
       "type": "docs",
-      "bytes": 7745,
-      "sha256": "ee0b9a106ac092c4b18ce3560f2c07156eff52c85f0971bae6d62282f7650d14"
+      "bytes": 9063,
+      "sha256": "9927a9e2b54957b5feed74cfcadd7cf3bce89a7227d1c26990117c923bb004e9"
     },
     {
       "path": "docs/portal/control_page.py",
@@ -2951,8 +2993,8 @@
     {
       "path": "docs/portal/registry.json",
       "type": "config",
-      "bytes": 13859,
-      "sha256": "eaae408a8b09e8cd3381e7e72a6866aa0665b078c3e5c81ff5626679958f527e"
+      "bytes": 14068,
+      "sha256": "592039ba1da2150e496a9493905c3e166c8adc6968fba2d699b173b1766b5c3d"
     },
     {
       "path": "docs/portal/releases_page.py",
@@ -3041,8 +3083,8 @@
     {
       "path": "docs/portal/test_portal.py",
       "type": "code",
-      "bytes": 28712,
-      "sha256": "4deb167f1f747c3d483e5c695819c8b87a4996c88518d0c0d17dc08aa4015972"
+      "bytes": 29225,
+      "sha256": "e21d4928cd5be9a8b5d9b2debe82ea3f5456d05f79becae6cccafdf44d4d4275"
     },
     {
       "path": "docs/portal/test_program_page.py",
@@ -3383,8 +3425,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 51445,
-      "sha256": "f8a33337995e9021e809cda59e275eb59165235333a463e55276e952e47b0713"
+      "bytes": 52621,
+      "sha256": "69c1a26f549e0279e0dd8cb0c90505073b7d2cdc517e5912f7cce8009506ba96"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3425,8 +3467,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 81580,
-      "sha256": "c87ee0eed0aaf1283c075aa8dafc81e8597ab40d384b095f8023c5152c041d51"
+      "bytes": 83861,
+      "sha256": "4bc2fa53430ff14e033b7291738bab722b1fb8d73839151c2c2f67ed141cbfaa"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4929,6 +4971,12 @@
       "sha256": "afec07c7504aa26e026c69f2454cfae39b3f6a0cb596ad447a1b53ddd0190f36"
     },
     {
+      "path": "docs/sessions/2026-12-15-zodchy-mechanics.md",
+      "type": "docs",
+      "bytes": 3070,
+      "sha256": "79677538acc7de0057567635ba84cd410c98a140af5744fae0b7a1c3af5de4b5"
+    },
+    {
       "path": "docs/sessions/2026-12-16-admin-scripts-1216.md",
       "type": "docs",
       "bytes": 4609,
@@ -5561,8 +5609,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 48536,
-      "sha256": "aa50f46944e0fefe249561675ed7e3b2e701867444654fc9506d9c97cbb6507b"
+      "bytes": 48730,
+      "sha256": "25b8bb715a4d532a4c7bb1063269042ab77e9e3b925dced61943d4d4eb2f347e"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5573,8 +5621,8 @@
     {
       "path": "docs/skills.md",
       "type": "docs",
-      "bytes": 8098,
-      "sha256": "15d5fc8cc5dd7a47a92f56ca0b9545ca56ec8168dce31fda98e3350aaec623b7"
+      "bytes": 8436,
+      "sha256": "1d15ce66416e0120c32a48d7cbf1d493c62242bc254e117bd4a172ec31a54ba5"
     },
     {
       "path": "docs/spiral-stratum.md",
