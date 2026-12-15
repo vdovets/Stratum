@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "note": "Реестр фоновых задач контура: одна строка на задачу. Статусы — в status.json (его пишет scripts/tasks-report.mjs --write). Правка состава — только здесь.",
   "tasks": [
     {
@@ -163,6 +163,15 @@
       "schedule": "Пн 09:00",
       "command": "node scripts/circle-metric.mjs --tg",
       "note": "systemd-таймер (infra/reglament); отчёт в Telegram"
+    },
+    {
+      "id": "savings-weekly",
+      "title": "Недельный отчёт «Сэкономлено»",
+      "kind": "host",
+      "unit": "savings-weekly.timer",
+      "schedule": "Пн 09:15",
+      "command": "node scripts/savings-report.mjs --tg --mail",
+      "note": "systemd-таймер (infra/reglament); запуски из inbox/reglament/runs.jsonl + token-report; тема Telegram «Сэкономлено» и письмо"
     }
   ]
 }
