@@ -152,7 +152,7 @@ test('last visit payload, openSession and redaction are behavioral', async () =>
     assert.equal(bookmarks.__test.openSessionWith({ get: () => ({ openSession: (id) => opened.push(id) }) }, 's9'), true)
     assert.deepEqual(opened, ['s9'])
     assert.equal(bookmarks.__test.openSessionWith({ get: () => null }, 's9'), false)
-    const vectors = ['Bearer abc.def', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig', 'Authorization: Basic dXNlcjpwYXNz', 'https://user:pass@example.test/path', 'password: secret123', 'mail me@example.test']
+    const vectors = ['Bearer abc.def', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig', 'Authorization: Basic dXNlcjpwYXNz', 'https://user:pass@example.test/path', 'password: secret123', 'mail me@example.test', 'sk-abcdefgh.xyz']
     for (const v of vectors) assert.equal(bookmarks.__test.redact(v), notes.__test.redact(v), v)
   } finally { globalThis.window = previous }
 })

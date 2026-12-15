@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T23:04:44.186Z",
+  "updated": "2026-12-15T23:05:30.490Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -407,18 +407,18 @@
       "path": "infra/spiral-bookmarks",
       "test": "node --test infra/spiral-bookmarks/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T23:04:43.764Z",
+      "testsAt": "2026-12-15T23:05:25.919Z",
       "testsSummary": "pass 9, fail 0",
-      "testsStreak": 17,
-      "review": "findings",
-      "reviewNote": "15.12 code-review (Standards+Spec): E6.7/E6.8 закладки/контекст/авто/якоря есть; P2 «последний визит» и открытие чужой сессии не сделаны, дублирование sanitize, тесты-строки; P3 в бэклоге",
-      "reviewStreak": 0,
+      "testsStreak": 18,
+      "review": "pass",
+      "reviewNote": "16.12 bookmarks P2 (Standards+Spec): 2 прохода; P1/P2 0 (визит, открытие чужой сессии, redaction синхронизирован, поведенческие тесты); P3 в бэклоге",
+      "reviewStreak": 1,
       "evidence": "inbox/second-opinion-code-spiral-bookmarks-auto.md",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
       "polygonStreak": 0,
-      "reviewAt": "2026-12-15T04:56:41.111Z"
+      "reviewAt": "2026-12-15T23:05:30.407Z"
     },
     {
       "id": "spiral-home",
@@ -447,18 +447,18 @@
       "path": "infra/spiral-notes",
       "test": "node --test infra/spiral-notes/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T23:04:44.186Z",
+      "testsAt": "2026-12-15T23:05:26.270Z",
       "testsSummary": "pass 6, fail 0",
-      "testsStreak": 19,
-      "review": "findings",
-      "reviewNote": "15.12 code-review (Standards+Spec): E6.9 карантин/ручное повышение/экспорт сущность есть; P2 дублирование redaction с bookmarks, устаревшие факты E6.6; P1/P2/P3 в бэклоге/исправляются",
-      "reviewStreak": 0,
+      "testsStreak": 20,
+      "review": "pass",
+      "reviewNote": "16.12 notes redaction sync (Standards+Spec): P1/P2 0; JWT/Basic/URL/email sync с bookmarks; 6 тестов",
+      "reviewStreak": 1,
       "evidence": "inbox/second-opinion-code-spiral-notes-memory.md",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
       "polygonStreak": 0,
-      "reviewAt": "2026-12-15T04:56:41.323Z"
+      "reviewAt": "2026-12-15T23:05:30.489Z"
     },
     {
       "id": "stratum-mcp",

@@ -34,7 +34,6 @@ window.__ModuleLoader__.load({
         .replace(/Bearer\s+[A-Za-z0-9._~+\/=-]+/gi, 'Bearer [redacted]')
         .replace(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b/g, '[redacted]')
         .replace(/\bAKIA[0-9A-Z]{16}\b/g, '[redacted]')
-        .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[redacted]')
         .replace(/\bsk-[A-Za-z0-9_.-]{8,}\b/g, '[redacted]')
         .replace(/\b(?:xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{20,})\b/g, '[redacted]')
         .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted]')

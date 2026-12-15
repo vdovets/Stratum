@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T23:04:44.711Z",
-  "commit": "1332367",
+  "generatedAt": "2026-12-15T23:05:30.924Z",
+  "commit": "d14c38d",
   "totals": {
     "files": 1673,
-    "bytes": 17550726,
+    "bytes": 17550439,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -18,9 +18,9 @@
     "typeBytes": {
       "docs": 6294171,
       "other": 207375,
-      "config": 422862,
-      "code": 3128814,
-      "tests": 1297339,
+      "config": 422616,
+      "code": 3128754,
+      "tests": 1297358,
       "assets": 5811730,
       "data": 148223,
       "shell": 240212
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "dd04023bfa38da95a945378d0dbb54d7f30b080e0ecab1111930ccaba1b66cfc"
+    "hash": "b3d5ef59d8df09f57aec0d8557ef1666d1365ee9a0856c6ea425321e72d0740b"
   },
   "modules": [
     {
@@ -296,8 +296,8 @@
       "description": "Quick message bookmarks, a left timeline and resume context for DSH conversations",
       "status": "🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 41123,
-      "hash": "bacaac2e2dd206e983d64b39db8b9dc91d9fb8f8c248f39b2c549b1559fd051e",
+      "bytes": 41082,
+      "hash": "2dfb220ae90227b7fec02c76630f299aa49e9f27149f2029e24d749433590334",
       "source": "package"
     },
     {
@@ -2027,8 +2027,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 15721,
-      "sha256": "be30d3cb6ee1a5e19569072cf073fcf48b0e302a0213354c99856f84738775be"
+      "bytes": 15475,
+      "sha256": "729a55cdc98138a16828d677452a3e422c11a15fc7c6f3aff534e24e00864989"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -6431,8 +6431,8 @@
     {
       "path": "infra/spiral-bookmarks/client.js",
       "type": "code",
-      "bytes": 29396,
-      "sha256": "8290e9157f3e269f8304a28bc7abb21ff81c338a108b9bb894feeeef102159c1"
+      "bytes": 29336,
+      "sha256": "db5aa821589af27a66313f4a5f6e1d2ca1e05e30c2dbb3182af056ec5dcdb600"
     },
     {
       "path": "infra/spiral-bookmarks/cordis.patch.yml",
@@ -6467,8 +6467,8 @@
     {
       "path": "infra/spiral-bookmarks/test/bookmarks.test.mjs",
       "type": "tests",
-      "bytes": 8628,
-      "sha256": "2ae565985e40c9c52e5ac5cde7e27061d0be10c16720f6fb8af81bf7d75e1652"
+      "bytes": 8647,
+      "sha256": "d62928caad2999bdcc2ca30256c345d4a87c000c11d0b951f4091d4899484b3e"
     },
     {
       "path": "infra/spiral-finance/CHANGELOG.md",
