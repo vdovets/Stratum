@@ -77,11 +77,11 @@
     {
       "id": "pulse",
       "title": "Пульс портала",
-      "kind": "dsh",
-      "sessionTitle": "Пульс портала: ежедневная проверка",
+      "kind": "host",
       "schedule": "ежедневно 09:45",
-      "command": "docs/recon/loop/PROMPT.md §9",
-      "note": "этап 1: пороги по коду возврата"
+      "command": "node scripts/portal-pulse.mjs",
+      "note": "systemd-таймер (infra/reglament): прод 200/401, сборка портала = PAGES, links-check, возраст deep-прогона ≤8 дн.; state.json + PR; проблема — [CORE-ALERT] + долг",
+      "unit": "portal-pulse.timer"
     },
     {
       "id": "journal-release",

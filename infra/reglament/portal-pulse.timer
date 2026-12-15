@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: пульс портала
+
+[Timer]
+OnCalendar=*-*-* 09:45:00
+RandomizedDelaySec=5m
+Persistent=true
+Unit=portal-pulse.service
+
+[Install]
+WantedBy=timers.target

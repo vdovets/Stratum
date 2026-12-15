@@ -52,7 +52,9 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 `watch-state.json`, top-3 похожих через memory-search и микровызов клерка; норма — тишина,
 сигнал — тема «Алерты» + `alert@stratum.is`), `debt-sweep.timer` (вс 20:00 — сводка
 открытых долгов из `inbox/duty/ledger.md` в `docs/backlog.md` разделом «Из регламента»,
-PR; очередь не правится, перенесённое помнит `debt-sweep-state.json`). Установка и откат —
+PR; очередь не правится, перенесённое помнит `debt-sweep-state.json`), `portal-pulse.timer`
+(ежедневно 09:45 — пульс портала: прод 200/401, сборка = PAGES, links-check, возраст
+глубокого прогона ≤8 дн.; state.json + PR; проблема — `[CORE-ALERT]` и долг). Установка и откат —
 `infra/reglament/README.md`; после проверки соответствующие расписания DSH
 снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
 `kind: "host"`, `unit` — имя таймера.
