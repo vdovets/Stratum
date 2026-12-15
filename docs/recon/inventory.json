@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T13:12:11.234Z",
-  "commit": "4668ce3",
+  "generatedAt": "2026-12-15T13:13:50.870Z",
+  "commit": "4c20b73",
   "totals": {
     "files": 1608,
-    "bytes": 17317176,
+    "bytes": 17317231,
     "byType": {
       "docs": 725,
       "other": 31,
@@ -16,9 +16,9 @@
       "shell": 65
     },
     "typeBytes": {
-      "docs": 6208314,
+      "docs": 6208371,
       "other": 206311,
-      "config": 406654,
+      "config": 406652,
       "code": 3040039,
       "tests": 1267257,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "7ec9d5f821d5e8b3d9902dd8afd277a6270dfc2ee4772bc90b5a6c87a173b561"
+    "hash": "230b5a963a29e80a7f2e4be9ae36839bffafc75885daf1679b758044716a2841"
   },
   "modules": [
     {
@@ -1967,8 +1967,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1166,
-      "sha256": "0b8a7b1c1b5db6401c06eb6275614bbf660a43492a3a03c532f673911e455efe"
+      "bytes": 1164,
+      "sha256": "d7aebf416a89358dcc1fde5745860f1e474c1fd665f57503649717078fcca7fb"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -4013,8 +4013,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30228,
-      "sha256": "ed5d5a37628b38a0ccea8954af5db5584ed773a892475b4367e266576ca5ab4c"
+      "bytes": 30285,
+      "sha256": "01a43d8b326e07f523ce9dbc83e7f427e38a6ae9d43b7ff3eefde354729f5782"
     },
     {
       "path": "docs/share-sheet-ios.md",
