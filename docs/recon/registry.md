@@ -372,6 +372,13 @@
 | PL-19 | `@stratum/session-folders` | 0.1.0 | складные виртуальные папки сессий в сайдбаре DSH (включая открытые), реестр `$DSH_HOME/storages/session-folders.json`, меню «В папку» | ✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Playwright), PR #797 ждёт мержа владельца |
 | PL-20 | `@stratum/spiral-notes` | 0.2.0 | заметки из выделения в шапке сессии + кандидаты в память: карантин, ручное повышение владельцем, экспорт Markdown с redaction/экранированием; локально в браузере | ✅ код в PR #814 (draft), не установлен; 6 тестов |
 | PL-21 | `@stratum/spiral-bookmarks` | 0.3.0 | закладки сообщений (реальные якоря DSH `data-chat-flow-key`/`data-chat-flow-kind`, reasoning исключён), левая хроношкала, «Продолжить отсюда» с целью/планом/файлами/цитатой и opt-in авто-закладка ответа; локально | ✅ код в PR #814 (draft), не установлен; 7 тестов |
+| PL-22 | `@stratum/approval-explain` | 0.1.0 | разбор подтверждений (первый вариант; функции вошли в `@stratum/control`) | ⏸ не установлен: код `infra/approval-explain`, в профиль не возвращаем |
+| PL-23 | `@stratum/dsh-laptop-mcp` | 0.1.0 | MCP-мост к сенсору Perplexity на ноутбуке через обратный SSH-туннель | ✅ установлен (link) по `docs/dsh-plugins.md` |
+| PL-24 | `@stratum/dsh-plane-mcp` | 0.1.0 | MCP-мост Plane CE | ⏸ бандл готов, не установлен: ждёт PAT Plane |
+| PL-25 | `@stratum/dsh-stratum-mcp` | 0.1.0 | MCP-мост Stratum (read-only журнал и снимок рынка) | ❓ установка не подтверждена; код `infra/dsh-stratum-mcp` |
+| PL-26 | `@stratum/ingress` | 0.2.0 | одна дверь для внешних событий: ключ на источник, карантин, файл вместо хода | ❓ установка/деплой не подтверждены; код `infra/ingress` |
+| PL-27 | `@stratum/spiral-adapter` | 0.1.0 | контракт Spiral↔DSH v1 и boundary.js | ❓ установка в профиль не подтверждена; код `infra/spiral-adapter` |
+| PL-28 | `stratum-mcp` | 0.2.0 | read-only MCP-сервер Stratum: журнал сигналов и снимок рынка BTC | ❓ установка не подтверждена; код `infra/stratum-mcp` |
 ## Рецепты (/ask)
 
 Ответы, которые проверяются как объекты. Источник — `docs/recipes.json`;

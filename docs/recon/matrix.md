@@ -244,6 +244,13 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-19 `@stratum/session-folders` | 0.1.0 | ✅ | виртуальные папки сессий в сайдбаре; кнопки «＋ Папка» и «＋ Сессия», меню «В папку»; живое назначение сессии папке проверено; PR #797 |
 | PL-20 `@stratum/spiral-notes` | 0.2.0 | ✅ | заметки + кандидаты в память (карантин, ручное повышение, экспорт MD с redaction/экранированием), реальные якоря DSH, локально; 6 тестов; PR #814 (draft) |
 | PL-21 `@stratum/spiral-bookmarks` | 0.3.0 | ✅ | закладки и хроношкала: слот `conversation.session.header.actions`, id `stratum-spiral-bookmarks`, реальные якоря DSH `data-chat-flow-key`/`data-chat-flow-kind` (reasoning исключён), цель/план/файлы/цитата для возврата, opt-in авто-закладка; 7 тестов; PR #814 (draft) |
+| PL-22 `@stratum/approval-explain` | 0.1.0 | ✅ | код `infra/approval-explain`; не установлен, функции вошли в `@stratum/control` |
+| PL-23 `@stratum/dsh-laptop-mcp` | 0.1.0 | ✅ | MCP-мост к сенсору ноутбука; установлен (link) по `docs/dsh-plugins.md` |
+| PL-24 `@stratum/dsh-plane-mcp` | 0.1.0 | ✅ | код `infra/dsh-plane-mcp`; бандл готов, не установлен (ждёт PAT Plane) |
+| PL-25 `@stratum/dsh-stratum-mcp` | 0.1.0 | ✅ | MCP-мост Stratum; код `infra/dsh-stratum-mcp`; установка не подтверждена |
+| PL-26 `@stratum/ingress` | 0.2.0 | ✅ | дверь внешних событий; код `infra/ingress`; установка/деплой не подтверждены |
+| PL-27 `@stratum/spiral-adapter` | 0.1.0 | ✅ | контракт Spiral↔DSH и boundary.js; код `infra/spiral-adapter`; установка в профиль не подтверждена |
+| PL-28 `stratum-mcp` | 0.2.0 | ✅ | read-only MCP-сервер Stratum; код `infra/stratum-mcp`; установка не подтверждена |
 
 ## Документы
 
