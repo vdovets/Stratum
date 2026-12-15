@@ -49,7 +49,8 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 `plane-reconcile.timer` (09:10 — сверка Plane ↔ DSH), `audit-snapshot.timer` (1-е число
 10:00 — месячный снимок аудита в ветке `docs/audit-<YYYY-MM>` с PR) и `log-watch.timer`
 (каждый час :25 — сторож логов: новые ошибки из `inbox/reglament/*`, дедуп в
-`watch-state.json`, top-3 похожих через memory-search и микровызов клерка; норма — тишина,
+`watch-state.json`, top-3 похожих через memory-search и микровызов клерка —
+OpenRouter, при отказе прямой ключ DeepSeek, без ИИ сигналы всё равно уходят; норма — тишина,
 сигнал — тема «Алерты» + `alert@stratum.is`), `debt-sweep.timer` (вс 20:00 — сводка
 открытых долгов из `inbox/duty/ledger.md` в `docs/backlog.md` разделом «Из регламента»,
 PR; очередь не правится, перенесённое помнит `debt-sweep-state.json`), `portal-pulse.timer`

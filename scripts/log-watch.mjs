@@ -151,37 +151,46 @@ export function buildClerkPrompt({ anomalies, similarByTask = {}, maxChars = CLE
   return { prompt: text, chars: text.length, tokensEstimate: Math.ceil(text.length / 3.5), redactions, truncated }
 }
 
-function readEnvKey(path) {
+function readEnvKey(path, name = 'OPENROUTER_API_KEY') {
   try {
     for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
       const i = line.indexOf('=')
-      if (i > 0 && line.slice(0, i).trim() === 'OPENROUTER_API_KEY') return line.slice(i + 1).trim()
+      if (i > 0 && line.slice(0, i).trim() === name) return line.slice(i + 1).trim()
     }
   } catch { /* нет файла */ }
   return ''
 }
 
 async function callClerk(promptObject) {
-  const key = process.env.OPENROUTER_API_KEY || readEnvKey('/run/secrets/openrouter.env')
-  if (!key) return { ok: false, reason: 'нет ключа OpenRouter', tokens: null, promptTokens: promptObject.tokensEstimate }
-  try {
-    const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort(), 25000)
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-      body: JSON.stringify({ model: CLERK_MODEL, messages: [{ role: 'user', content: promptObject.prompt }], max_tokens: 300, temperature: 0 }),
-      signal: ctrl.signal,
-    })
-    clearTimeout(timer)
-    const json = await res.json()
-    if (!res.ok) return { ok: false, reason: `HTTP ${res.status}: ${String(json?.error?.message || '').slice(0, 120)}`, tokens: null, promptTokens: promptObject.tokensEstimate }
-    const text = String(json?.choices?.[0]?.message?.content || '').trim()
-    if (!text) return { ok: false, reason: 'пустой ответ', tokens: json?.usage?.total_tokens ?? null, promptTokens: promptObject.tokensEstimate }
-    return { ok: true, text: sanitize(text).text.slice(0, 700), tokens: json?.usage?.total_tokens ?? null, promptTokens: json?.usage?.prompt_tokens ?? promptObject.tokensEstimate, model: CLERK_MODEL }
-  } catch (e) {
-    return { ok: false, reason: (e && e.message ? e.message : String(e)).slice(0, 120), tokens: null, promptTokens: promptObject.tokensEstimate }
+  // Цепочка: OpenRouter → прямой ключ DeepSeek (наш) → без ИИ (сигналы всё равно уходят).
+  const attempts = []
+  const orKey = process.env.OPENROUTER_API_KEY || readEnvKey('/run/secrets/openrouter.env', 'OPENROUTER_API_KEY')
+  if (orKey) attempts.push({ name: 'openrouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: orKey, model: CLERK_MODEL })
+  const dsKey = process.env.DEEPSEEK_API_KEY || readEnvKey('/run/secrets/deepseek.env', 'DEEPSEEK_API_KEY')
+  if (dsKey) attempts.push({ name: 'deepseek', url: 'https://api.deepseek.com/chat/completions', key: dsKey, model: process.env.CLERK_DEEPSEEK_MODEL || 'deepseek-chat' })
+  if (!attempts.length) return { ok: false, reason: 'нет ключей OpenRouter/DeepSeek', tokens: null, promptTokens: promptObject.tokensEstimate, model: null }
+  const reasons = []
+  for (const a of attempts) {
+    try {
+      const ctrl = new AbortController()
+      const timer = setTimeout(() => ctrl.abort(), 25000)
+      const res = await fetch(a.url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + a.key },
+        body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: promptObject.prompt }], max_tokens: 300, temperature: 0 }),
+        signal: ctrl.signal,
+      })
+      clearTimeout(timer)
+      const json = await res.json()
+      if (!res.ok) { reasons.push(a.name + ' HTTP ' + res.status + ': ' + String(json?.error?.message || '').slice(0, 80)); continue }
+      const text = String(json?.choices?.[0]?.message?.content || '').trim()
+      if (!text) { reasons.push(a.name + ': пустой ответ'); continue }
+      return { ok: true, text: sanitize(text).text.slice(0, 700), tokens: json?.usage?.total_tokens ?? null, promptTokens: json?.usage?.prompt_tokens ?? promptObject.tokensEstimate, model: a.name + '/' + a.model, via: a.name }
+    } catch (e) {
+      reasons.push(a.name + ': ' + (e && e.message ? e.message : String(e)).slice(0, 80))
+    }
   }
+  return { ok: false, reason: reasons.join('; ').slice(0, 160), tokens: null, promptTokens: promptObject.tokensEstimate, model: null }
 }
 
 function similarFor(query) {
