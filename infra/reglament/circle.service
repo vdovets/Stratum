@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: недельный отчёт Круг
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh circle 'node scripts/circle-metric.mjs --tg'
+Nice=10
+TimeoutStartSec=3600

@@ -1,0 +1,58 @@
+# Регламент без модели: systemd-таймеры для механических задач
+
+Этап 1 решения [0019](../../docs/decisions/0019-token-economy.md): задачи, которые
+просто запускают готовый скрипт, не поднимают сессию DSH (промпт ~130k токенов на
+каждый запуск) — их запускает systemd на хосте и `run.sh` внутри контейнера `dsh`.
+
+## Что здесь
+
+| Файл | Задача | Расписание |
+|---|---|---|
+| `pr-behind.{service,timer}` | `node scripts/pr-update-all.mjs --apply` | каждый час, :15 |
+| `plane-am.*` | `node scripts/plane-digest.mjs` | 08:00 |
+| `plane-pm.*` | `node scripts/plane-digest.mjs evening` | 20:00 |
+| `audit.*` | `node scripts/control-audit-report.mjs --days 1 --tg` | 09:00 |
+| `host-pulse.*` | `node scripts/host-pulse.mjs --tg` | 07:30 |
+| `circle.*` | `node scripts/circle-metric.mjs --tg` | Пн 09:00 |
+| `run.sh` | общий запуск: flock от наложения, лог `/var/log/reglament-<id>.log`, при коде ≠ 0 — строка в `inbox/duty/ledger.md` |
+
+`run.sh` вызывает `docker exec -w /workspace dsh sh -c '<команда>'`: секреты
+(Telegram, GitHub) и доступ к DSH API живут в контейнере, на хост их не копируем —
+тот же довод, что у `infra/registry/registry-run.sh`. Пути в ExecStart — хостовые
+(`/srv/stratum/volume` = том `/workspace`).
+
+## Установка (на хосте, от root)
+
+```sh
+cp /srv/stratum/volume/infra/reglament/*.service /srv/stratum/volume/infra/reglament/*.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer
+systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.timer' 'circle.timer'
+```
+
+Проверка одного прогона без ожидания: `systemctl start pr-behind.service; tail -20 /var/log/reglament-pr-behind.log`.
+
+## После проверки — снять расписания DSH
+
+В DSH (`schedule_list`) удалить задачи с теми же темами: «Догон behind PR с
+авто-мержем», «Утренний дайджест Plane», «Вечерний дайджест Plane», «Ежедневная
+сводка аудита DSH», «Ночной пульс хоста», «Недельный отчёт «Круг»». Пока оба
+механизма включены — двойная отправка в Telegram.
+
+## Откат
+
+```sh
+systemctl disable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer
+rm /etc/systemd/system/{pr-behind,plane-am,plane-pm,audit,host-pulse,circle}.{service,timer}
+systemctl daemon-reload
+```
+
+и вернуть те же расписания в DSH (`schedule_create`). Запись в
+`docs/tasks/registry.json` — `kind: "host"`, `unit` заменяет `sessionTitle`.
+
+## Что дальше (другие волны)
+
+`plane-reconcile`, `portal pulse`, `audit-snapshot`, `analytics refresh`,
+`debt-sweep`, `journal polygon` — скрипты с git/PR; отдельными PR. Задачи,
+где нужно суждение (журнал, GitHub-цикл, Спираль, кросс-тест, DMARC), остаются
+сессиями.

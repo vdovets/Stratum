@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: дайджест Plane (вечер)
+
+[Timer]
+OnCalendar=*-*-* 20:00:00
+RandomizedDelaySec=5m
+Persistent=true
+Unit=plane-pm.service
+
+[Install]
+WantedBy=timers.target

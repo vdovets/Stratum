@@ -37,6 +37,17 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 прогон в контейнере `dsh` через `docker exec`; логи — `/var/log/plane-engine.log`
 и лог сервиса реестра. Проверка — `systemctl list-timers plane-engine.timer registry.timer`.
 
+## Регламент без модели (этап 1)
+
+Механические регламенты запускает systemd на хосте, а не сессия DSH:
+`infra/reglament/run.sh` делает `docker exec` в `dsh` с `flock` от наложения и пишет
+лог `/var/log/reglament-<id>.log`; при коде ≠ 0 — строка P2 в `inbox/duty/ledger.md`.
+Юниты: `pr-behind.timer` (ежечасно :15), `plane-am.timer`, `plane-pm.timer`,
+`audit.timer`, `host-pulse.timer`, `circle.timer`. Установка и откат —
+`infra/reglament/README.md`; после проверки соответствующие расписания DSH
+снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
+`kind: "host"`, `unit` — имя таймера.
+
 ## Ограничение
 
 Страница статическая: `status.json` обновляется при сборке портала. Если нужен

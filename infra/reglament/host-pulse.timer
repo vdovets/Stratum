@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: пульс хоста
+
+[Timer]
+OnCalendar=*-*-* 07:30:00
+RandomizedDelaySec=5m
+Persistent=true
+Unit=host-pulse.service
+
+[Install]
+WantedBy=timers.target
