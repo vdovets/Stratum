@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-15T21:51:19.108Z",
+  "generatedAt": "2026-12-15T21:55:00.601Z",
   "base": "origin/main",
-  "branch": "fix/bridge-inventory-tg-1",
+  "branch": "fix/bridge-inventory-tg-2",
   "versions": [
     {
       "project": "tgbridge",

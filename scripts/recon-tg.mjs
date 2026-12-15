@@ -20,8 +20,8 @@ const ENV_FILE = process.env.RECON_TG_SECRET
   || ['/run/secrets/tgbridge.env', '/run/secrets/bridge.env'].find((p) => existsSync(p))
   || '/run/secrets/tgbridge.env';
 const env = readFileSync(ENV_FILE, 'utf8');
-const token = (env.match(/^BOT_TOKEN=(.+)$/m) || [])[1];
-if (!token) { console.error('нет BOT_TOKEN'); process.exit(2); }
+const token = (env.match(/^(?:BOT_TOKEN|TELEGRAM_BOT_TOKEN)=(.+)$/m) || [])[1];
+if (!token) { console.error('нет BOT_TOKEN/TELEGRAM_BOT_TOKEN'); process.exit(2); }
 
 const conf = JSON.parse(readFileSync(CONF, 'utf8'));
 const text = readFileSync(REPORT, 'utf8');
