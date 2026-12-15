@@ -62,7 +62,7 @@ def page(shell):
         table = ''.join(_row(row) for row in rows)
         body = lead + (
             '<div class=meta>обновлено: ' + html.escape(str(data.get('updated') or '—')) + '</div>'
-            '<table><tr><th>модуль</th><th>имя</th><th>наши тесты</th><th>ревьюер</th><th>полигон</th><th>дата тестов</th></tr>'
-            + table + '</table>'
+            '<table><thead><tr><th scope="col">модуль</th><th scope="col">имя</th><th scope="col">наши тесты</th><th scope="col">ревьюер</th><th scope="col">полигон</th><th scope="col">дата тестов</th></tr></thead><tbody>'
+            + table + '</tbody></table>'
         )
     return shell('Реестр кода', 'наши тесты и внешний ревьюер — галками', body, 'code-review.html')

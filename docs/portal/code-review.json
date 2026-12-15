@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T22:14:00.716Z",
+  "updated": "2026-12-15T04:56:41.324Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -410,14 +410,15 @@
       "testsAt": "2026-12-14T21:50:58.449Z",
       "testsSummary": "pass 7, fail 0",
       "testsStreak": 14,
-      "review": "pending",
-      "reviewNote": "стражи 15.12: P1 auto/setAuto исправлен, flow-key якорь, render smoke; нужно повторное ревью",
+      "review": "findings",
+      "reviewNote": "15.12 code-review (Standards+Spec): E6.7/E6.8 закладки/контекст/авто/якоря есть; P2 «последний визит» и открытие чужой сессии не сделаны, дублирование sanitize, тесты-строки; P3 в бэклоге",
       "reviewStreak": 0,
       "evidence": "inbox/second-opinion-code-spiral-bookmarks-auto.md",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "polygonStreak": 0
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-15T04:56:41.111Z"
     },
     {
       "id": "spiral-home",
@@ -428,15 +429,16 @@
       "tests": "pass",
       "testsAt": "2026-12-14T20:55:37.195Z",
       "testsSummary": "pass 11, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "findings",
+      "reviewNote": "15.12 code-review (Standards+Spec, origin/main..HEAD): E6.1 вкладки/схема в порядке; P3 тесты-строки, P2 дублирование redaction/якорей; P1/P2/P3 в бэклоге/исправляются",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
       "testsStreak": 14,
       "reviewStreak": 0,
-      "polygonStreak": 0
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-15T04:56:40.915Z"
     },
     {
       "id": "spiral-notes",
@@ -448,14 +450,15 @@
       "testsAt": "2026-12-14T22:14:00.710Z",
       "testsSummary": "pass 6, fail 0",
       "testsStreak": 18,
-      "review": "pending",
-      "reviewNote": "E6.9: второе мнение не получено (сенсор недоступен), запрос ждёт владельца; нужна проверка",
+      "review": "findings",
+      "reviewNote": "15.12 code-review (Standards+Spec): E6.9 карантин/ручное повышение/экспорт сущность есть; P2 дублирование redaction с bookmarks, устаревшие факты E6.6; P1/P2/P3 в бэклоге/исправляются",
       "reviewStreak": 0,
       "evidence": "inbox/second-opinion-code-spiral-notes-memory.md",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "polygonStreak": 0
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-15T04:56:41.323Z"
     },
     {
       "id": "stratum-mcp",
