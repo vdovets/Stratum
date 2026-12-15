@@ -16,6 +16,32 @@ export const REVIEW = new Set(['pass', 'findings', 'fail', 'pending'])
 export const POLYGON = new Set(['pass', 'fail', 'pending'])
 export const REQUIRED = 2
 
+/** Modules whose files changed in this branch. */
+export function changedModules(data, files) {
+  const list = Array.isArray(files) ? files : []
+  return data.modules.filter((m) => list.some((f) => f === m.path || f.startsWith(m.path.replace(/\/$/, '') + '/')))
+}
+
+/**
+ * Rule (2026-12-15): after a test run the reviewer must run too.
+ * Changed modules need a recorded reviewer run (`reviewAt`) not older than `testsAt`.
+ */
+export function reviewGate(data, files) {
+  const errors = []
+  for (const m of changedModules(data, files)) {
+    if (!m.review || m.review === 'pending') {
+      errors.push(`${m.id}: ревьюер не прогонялся (review: pending)`)
+      continue
+    }
+    const testsAt = Date.parse(m.testsAt || '')
+    const reviewAt = Date.parse(m.reviewAt || '')
+    if (Number.isFinite(testsAt) && (!Number.isFinite(reviewAt) || reviewAt < testsAt)) {
+      errors.push(`${m.id}: после прогона тестов ревьюер не прогонялся`)
+    }
+  }
+  return errors
+}
+
 export function parseTestsSummary(summary = '') {
   const match = /^pass (\d+)(?:, fail (\d+))?$/i.exec(String(summary).trim())
   if (!match) return null
@@ -105,9 +131,22 @@ export function main(argv = process.argv.slice(2), file = FILE) {
     if (status === 'pass') m.reviewStreak = (m.review === 'pass' ? (m.reviewStreak || 0) : 0) + 1; else m.reviewStreak = 0
     m.review = status
     m.reviewNote = value('--note') || m.reviewNote || ''
+    m.reviewAt = new Date().toISOString()
     changed = true
   } else if (flag('--check')) {
     validateRegistry(data)
+    const filesArg = value('--files')
+    const base = value('--base')
+    let files = filesArg ? filesArg.split(',').map((s) => s.trim()).filter(Boolean) : null
+    if (!files && base) {
+      const r = spawnSync('git', ['diff', '--name-only', `${base}...HEAD`], { encoding: 'utf8' })
+      if (r.status !== 0) throw new Error('git diff failed: ' + (r.stderr || '').trim())
+      files = (r.stdout || '').split('\n').map((line) => line.trim()).filter(Boolean)
+    }
+    if (files) {
+      const errors = reviewGate(data, files)
+      if (errors.length) throw new Error('ревьюер не прогонялся для изменённых модулей:\n  ' + errors.join('\n  '))
+    }
     console.log(`реестр кода: ${data.modules.length} модулей, чисто`)
   } else if (flag('--run') || flag('--all')) {
     const only = argv.filter((a) => !a.startsWith('-') && !['pass', 'findings', 'fail', 'pending'].includes(a))
@@ -121,7 +160,7 @@ export function main(argv = process.argv.slice(2), file = FILE) {
       console.log(`${r.status === 'pass' && r.streak >= REQUIRED ? '✅' : r.status === 'pass' ? '◐' : '❌'} ${r.id}: ${r.summary} (${r.ms} ms)`)
     }
   } else {
-    console.log('usage: --run <id...>|--all | --review <id> --status pass|findings|fail|pending | --polygon <id> --status pass|fail|pending [--note text] | --check')
+    console.log('usage: --run <id...>|--all | --review <id> --status pass|findings|fail|pending | --polygon <id> --status pass|fail|pending [--note text] | --check [--base origin/main | --files a,b]')
     return 0
   }
 

@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { parseTestsSummary, runOne, validateRegistry } from './code-review-loop.mjs'
+import { changedModules, parseTestsSummary, reviewGate, runOne, validateRegistry } from './code-review-loop.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SCRIPT = join(ROOT, 'scripts', 'code-review-loop.mjs')
@@ -126,6 +126,36 @@ test('CLI: --check rejects a false green registry', () => {
     const res = spawnSync(process.execPath, [SCRIPT, '--check'], { cwd: dir, encoding: 'utf8' })
     assert.notEqual(res.status, 0)
     assert.match(res.stderr, /empty or failed summary/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('reviewGate: changed modules need a reviewer run after tests', () => {
+  const data = { modules: [
+    row({ id: 'a', path: 'infra/a', testsAt: '2026-12-15T00:00:00.000Z', review: 'pending' }),
+    row({ id: 'b', path: 'infra/b', testsAt: '2026-12-15T00:00:00.000Z', review: 'findings', reviewAt: '2026-12-15T00:01:00.000Z' }),
+    row({ id: 'c', path: 'infra/c', testsAt: '2026-12-15T00:02:00.000Z', review: 'pass', reviewAt: '2026-12-15T00:01:00.000Z', reviewStreak: 1 }),
+  ] }
+  assert.deepEqual(changedModules(data, ['infra/a/x.js']).map((m) => m.id), ['a'])
+  assert.match(reviewGate(data, ['infra/a/x.js']).join('\n'), /a: ревьюер не прогонялся/)
+  assert.deepEqual(reviewGate(data, ['infra/b/x.js']), [])
+  assert.match(reviewGate(data, ['infra/c/x.js']).join('\n'), /c: после прогона тестов/)
+  assert.deepEqual(reviewGate(data, ['docs/x.md']), [])
+})
+
+test('CLI: --check --files refuses a changed module without reviewer run', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'code-review-loop-'))
+  try {
+    mkdirSync(join(dir, 'docs', 'portal'), { recursive: true })
+    const file = join(dir, 'docs', 'portal', 'code-review.json')
+    writeFileSync(file, JSON.stringify(registryWith({ testsAt: '2026-12-15T00:00:00.000Z', review: 'pending' }), null, 2) + '\n')
+    const bad = spawnSync(process.execPath, [SCRIPT, '--check', '--files', 'infra/m/x.js'], { cwd: dir, encoding: 'utf8' })
+    assert.notEqual(bad.status, 0)
+    assert.match(bad.stderr, /ревьюер не прогонялся/)
+    writeFileSync(file, JSON.stringify(registryWith({ testsAt: '2026-12-15T00:00:00.000Z', review: 'findings', reviewAt: '2026-12-15T00:01:00.000Z' }), null, 2) + '\n')
+    const ok = spawnSync(process.execPath, [SCRIPT, '--check', '--files', 'infra/m/x.js'], { cwd: dir, encoding: 'utf8' })
+    assert.equal(ok.status, 0, ok.stderr)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

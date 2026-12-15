@@ -311,6 +311,14 @@
   `code-review` по диффу ветки (две оси: правила проекта и задача), для UI —
   `ui-review` по изменённым страницам. Скиллы — `.agents/skills`, инструкции
   в `docs/skills.md`.
+- **После прогона — обязательный ревьюер (2026-12-15).** Любой прогон тестов/проверок
+  модуля (`code-review-loop --run`/`--all`, `npm test`, `node --test`) не закрывает блок,
+  пока по изменённым модулям не прогнан ревьюер (скилл `code-review` или внешнее второе
+  мнение) и это не записано: `node scripts/code-review-loop.mjs --review <id> --status
+  pass|findings|fail --note "..."` (ставит `reviewAt`). `review: pending` или
+  `reviewAt < testsAt` — ошибка гейта; PR/блок без ревьюера не публикуется. P1 — сразу,
+  P2/P3 — в `docs/backlog.md`. Проверка: `node scripts/code-review-loop.mjs --check
+  --base origin/main` (CI job `versions`).
 - В том же PR чиним только **P1** (ломает пользователя) — пакетом до 5 правок.
   **P2/P3** — строки в `docs/backlog.md`, не «заодно»: иначе PR раздувается.
 - Ревью не отменяет тесты, `bash scripts/check-secrets.sh` и запись в `docs/`.
