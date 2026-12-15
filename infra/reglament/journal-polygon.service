@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: полигон журнала (автотесты)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh journal-polygon 'bash scripts/journal-polygon-run.sh'
+Nice=10
+TimeoutStartSec=3600

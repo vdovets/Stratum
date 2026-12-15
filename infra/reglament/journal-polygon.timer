@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: полигон журнала
+
+[Timer]
+OnCalendar=*-*-* 01,13:00:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=journal-polygon.service
+
+[Install]
+WantedBy=timers.target

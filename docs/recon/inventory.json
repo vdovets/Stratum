@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:50:22.877Z",
-  "commit": "3e76e5a",
+  "generatedAt": "2026-12-15T22:52:54.046Z",
+  "commit": "08d3319",
   "totals": {
-    "files": 1666,
-    "bytes": 17507728,
+    "files": 1669,
+    "bytes": 17512446,
     "byType": {
       "docs": 737,
       "other": 32,
-      "config": 197,
+      "config": 199,
       "code": 330,
       "tests": 212,
       "assets": 88,
       "data": 2,
-      "shell": 68
+      "shell": 69
     },
     "typeBytes": {
-      "docs": 6285782,
+      "docs": 6286176,
       "other": 207375,
-      "config": 421385,
+      "config": 421975,
       "code": 3105075,
       "tests": 1291680,
       "assets": 5811730,
       "data": 148223,
-      "shell": 236478
+      "shell": 240212
     },
     "modules": 29,
     "codeModules": 20,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "2cf6dbf93c8be563decae937c00b13a8ed664416117379b30ff58a78a6e87f78"
+    "hash": "89da583f6ab36ccc83ecc63654c48a697b274e9c243088b1f358a6bbdb1a6b97"
   },
   "modules": [
     {
@@ -4217,14 +4217,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 5646,
-      "sha256": "72a9846195e231a6ed8f27bb1eceb6a91a74e0f7348b5d72ff2400cc1c9bdab2"
+      "bytes": 5899,
+      "sha256": "bb24f0f03919c6031c7b78b3e9340739d449f051166bad337afa379d62036d29"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 8370,
-      "sha256": "d4b335f191d20267a04bd41b8f1d2983881fa2bd9d4dbfd170d71c68d79a3539"
+      "bytes": 8442,
+      "sha256": "c4b6ce8a3f0b6dc8ea6bed02e155c54e3dd181387ab885257cae6d0b205f85b9"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6231,6 +6231,18 @@
       "sha256": "40f50b25434c0fd4e712b4d07f199a351a277a2a27124ccb35fd856e60634a20"
     },
     {
+      "path": "infra/reglament/journal-polygon.service",
+      "type": "config",
+      "bytes": 322,
+      "sha256": "8c93a84fd14e07ce81c3d334e91dada2d82bc9d3787b5307ae30230d04e3e108"
+    },
+    {
+      "path": "infra/reglament/journal-polygon.timer",
+      "type": "config",
+      "bytes": 196,
+      "sha256": "d8ab5b005c9b7f3f2a8f2448c2e78488151310b418bcb642a6f4eeafade02cbe"
+    },
+    {
       "path": "infra/reglament/log-watch.service",
       "type": "config",
       "bytes": 343,
@@ -6305,8 +6317,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 4792,
-      "sha256": "8b40c6f3347af5c952b05eb773e6f4b784a3a20a5b2b9aaa63185c471f7c60ca"
+      "bytes": 4933,
+      "sha256": "dacdbbe890a2f86810bb96ce68b17b54a05d8e804864acb1395ab5d702393ca1"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -9469,6 +9481,12 @@
       "type": "code",
       "bytes": 7601,
       "sha256": "1db430c463c9ffbb6cb302d2f6a93263e192b8509089df99f35f8cd37a680b67"
+    },
+    {
+      "path": "scripts/journal-polygon-run.sh",
+      "type": "shell",
+      "bytes": 3734,
+      "sha256": "5a1bca157be58dba946c0730537afd800de1e9480fd3a154a7e44f7eb51ce554"
     },
     {
       "path": "scripts/journal-publish.sh",

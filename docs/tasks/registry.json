@@ -95,11 +95,11 @@
     {
       "id": "journal-tests",
       "title": "Полигон журнала",
-      "kind": "dsh",
-      "sessionTitle": "Полигон журнала: автотесты",
-      "schedule": "ежедневно 01:00 и 13:00",
-      "command": "scripts/journal-test.sh",
-      "note": "этап 1: systemd + portal-only deploy"
+      "kind": "host",
+      "schedule": "01:00 и 13:00",
+      "command": "bash scripts/journal-polygon-run.sh",
+      "note": "systemd-таймер (infra/reglament): journal-test.sh (Playwright) → артефакты → PR + деплой портала; FAIL не чинятся",
+      "unit": "journal-polygon.timer"
     },
     {
       "id": "audit-snapshot",

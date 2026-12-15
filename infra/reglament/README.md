@@ -20,6 +20,7 @@
 | `debt-sweep.*` | `node scripts/debt-sweep.mjs` | вс 20:00 |
 | `portal-pulse.*` | `node scripts/portal-pulse.mjs` | ежедневно 09:45 |
 | `analytics-refresh.*` | `bash scripts/analytics-refresh-run.sh` | ежедневно 09:00 |
+| `journal-polygon.*` | `bash scripts/journal-polygon-run.sh` | 01:00 и 13:00 |
 | `savings-weekly.*` | `node scripts/savings-report.mjs --tg --mail` | Пн 09:15 |
 | `run.sh` | общий запуск: flock от наложения, лог `/var/log/reglament-<id>.log`, при коде ≠ 0 — строка в `inbox/duty/ledger.md` |
 
@@ -33,7 +34,7 @@
 ```sh
 cp /srv/stratum/volume/infra/reglament/*.service /srv/stratum/volume/infra/reglament/*.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer
+systemctl enable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer journal-polygon.timer
 systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.timer' 'circle.timer' 'savings-weekly.timer' 'plane-reconcile.timer' 'audit-snapshot.timer' 'log-watch.timer' 'debt-sweep.timer' 'portal-pulse.timer'
 ```
 
@@ -49,8 +50,8 @@ systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.time
 ## Откат
 
 ```sh
-systemctl disable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer
-rm /etc/systemd/system/{pr-behind,plane-am,plane-pm,audit,host-pulse,circle,savings-weekly,plane-reconcile,audit-snapshot,log-watch,debt-sweep,portal-pulse,analytics-refresh}.{service,timer}
+systemctl disable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer journal-polygon.timer
+rm /etc/systemd/system/{pr-behind,plane-am,plane-pm,audit,host-pulse,circle,savings-weekly,plane-reconcile,audit-snapshot,log-watch,debt-sweep,portal-pulse,analytics-refresh,journal-polygon}.{service,timer}
 systemctl daemon-reload
 ```
 
