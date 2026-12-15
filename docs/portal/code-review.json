@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T22:05:07.045Z",
+  "updated": "2026-12-15T22:12:08.445Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -486,15 +486,15 @@
       "path": "infra/spiral-finance",
       "test": "node --test infra/spiral-finance/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T22:05:07.039Z",
-      "testsSummary": "pass 8, fail 0",
+      "testsAt": "2026-12-15T22:12:08.440Z",
+      "testsSummary": "pass 10, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 1,
+      "testsStreak": 2,
       "reviewStreak": 0,
       "polygonStreak": 0
     }
