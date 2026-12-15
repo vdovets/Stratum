@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:45:23.070Z",
-  "commit": "a7f4d11",
+  "generatedAt": "2026-12-15T22:45:41.547Z",
+  "commit": "79697a5",
   "totals": {
     "files": 1663,
-    "bytes": 17501060,
+    "bytes": 17501083,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,9 +16,9 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6285173,
+      "docs": 6285203,
       "other": 207375,
-      "config": 420452,
+      "config": 420445,
       "code": 3104397,
       "tests": 1291680,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "5663fb4980dd5dedc0d7eab38a5537bcc8fd30a935f2c6e0d617373db17c9c26"
+    "hash": "421fa6ac12b43e559b689ede4c674fdba4aa01095de88f00686630f7427e8851"
   },
   "modules": [
     {
@@ -2003,8 +2003,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1169,
-      "sha256": "d67aca395c15a518cdb4bb84984cb69dc38e5a81ed3fe4b755097eab06b55fec"
+      "bytes": 1162,
+      "sha256": "cdf16e6e6fa6953013b2f6440f274ef3bb4ab47d62f3430fc8baed9b01dc3dcc"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -4019,8 +4019,8 @@
     {
       "path": "docs/sessions/2026-12-14-spiral-ui-tabs.md",
       "type": "docs",
-      "bytes": 9533,
-      "sha256": "4ba7882fb110f9eb3efae2c6b9befce810f9347fc3a7d94ee61c5ac8b566c629"
+      "bytes": 9570,
+      "sha256": "2ae5da102f42e8f90699af09459433b7d443a9b4c1d48d1023304edf196d9583"
     },
     {
       "path": "docs/sessions/2026-12-14-triplex-12.md",
@@ -4073,8 +4073,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30448,
-      "sha256": "3660cffc0a607381264d565bc1459dbebe8d1e78aa8ad8db93121d576afd1d8a"
+      "bytes": 30441,
+      "sha256": "c0dd7d6ec278b7ab8dad596e7e5bc8a54e76b6889a5ab141ab850ee4477b4ab3"
     },
     {
       "path": "docs/share-sheet-ios.md",
