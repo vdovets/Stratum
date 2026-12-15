@@ -502,7 +502,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('footer', { style: S.foot },
-          'Spiral Home v0.2 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
+          'Spiral Home v0.3 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
       )
     }
 

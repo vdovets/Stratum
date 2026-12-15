@@ -4,7 +4,7 @@ branch: feat/spiral-ui-tabs-1
 pr: '#814'
 worktree: .worktrees/spiral-ui-tabs-1
 date: 2026-12-14
-guards: логик 4, навигатор 3, методист 6
+guards: логик 3, навигатор 5, методист 4
 status: в работе
 ---
 ## Цель
@@ -26,9 +26,10 @@ status: в работе
 приёмка: 5 вопросов до кода — inbox/acceptance/2026-12-14-spiral-ui-tabs.md; 6 — 2026-12-15-spiral-bookmarks.md; 5 — 2026-12-15-spiral-bookmarks-auto.md; 5 — 2026-12-15-spiral-bookmarks-dom.md; 6 — 2026-12-15-spiral-notes-memory.md; 5 — 2026-12-15-reviewer-rule.md (после кода); 6 — 2026-12-15-spiral-plugins-folders.md (до кода).
 ## Публикация
 нет
-долгов заведено: 28 / в очередь: 24
+долгов заведено: 29 / в очередь: 25
 ## Дифф
 infra/spiral-home/*, infra/spiral-notes/*, infra/spiral-bookmarks/*; docs/portal/{plugins.md,code-review.json,code_review_page.py}, docs/dsh-plugins.md, docs/recon/{registry.md,matrix.md}, docs/program/plan.json, scripts/{portal-sync.mjs,code-review-loop.mjs,code-review-loop.test.mjs}, AGENTS.md, .github/workflows/plugins-ci.yml, docs/backlog.md, карточка.
-E6.10 заблокирован: STT есть только в telegram-bridge, у Spiral UI нет STT/сети; E6.5 — следующий доступный пункт. Ревью PR #814 (Standards+Spec, `origin/main`) — 6+7 находок, P1 исправлены, P2/P3 в бэклоге; E6.5 ревьюер — после тестов.
+E6.10 заблокирован: STT есть только в telegram-bridge, у Spiral UI нет STT/сети; E6.5 — следующий доступный пункт. Ревью E6.5 (Standards+Spec, 6f571f3..HEAD) — 6+5 находок, P1 0, P2/P3 в бэклоге; ревью E6.9 ранее 6+7, P1 исправлены.
 Простыми словами: заметка может стать кандидатом в память, но сначала лежит в карантине и ждёт ручного «да» владельца.
-стражи: логик 4, навигатор 3, методист 6
+Простыми словами: в Spiral Home появилась вкладка «Плагины» — папки из реального реестра с поиском, только чтение.
+стражи: логик 3, навигатор 5, методист 4

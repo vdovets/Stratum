@@ -25,7 +25,7 @@ GET /api/stratum-spiral-home/state
 - `.cache/session-claims/*.json` — живые заявки (TTL учитывается);
 - `.cache/session-notes/*.json` — живые заметки (истёкшие скрыты, текст до 500 знаков);
 - `var/spiral/events.jsonl` — последние 20 событий, битые строки пропускаются;
-- `docs/portal/code-review.json` + `package.json` модулей — папки плагинов: имя, версия, описание, статусы тестов/ревьюера/полигона; ссылка ведёт на `/code-review.html`.
+- `docs/portal/code-review.json` + `package.json` модулей — папки плагинов: имя, версия, описание, статусы тестов/ревьюера/полигона; если `package.json` нет, имя берётся из реестра, версия и описание пустые; ссылка ведёт на `/code-review.html`.
 
 Вкладка «Плагины» — read-only: поиск/фильтр по имени, описанию и группе (Spiral/DSH/Контур), старые вкладки не меняются.
 
