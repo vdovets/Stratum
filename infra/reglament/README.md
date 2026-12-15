@@ -16,9 +16,10 @@
 | `circle.*` | `node scripts/circle-metric.mjs --tg` | Пн 09:00 |
 | `plane-reconcile.*` | `node scripts/plane-reconcile.mjs --send` | 09:10 |
 | `audit-snapshot.*` | `bash scripts/audit-snapshot-run.sh` | 1-е число 10:00 |
+| `savings-weekly.*` | `node scripts/savings-report.mjs --tg --mail` | Пн 09:15 |
 | `run.sh` | общий запуск: flock от наложения, лог `/var/log/reglament-<id>.log`, при коде ≠ 0 — строка в `inbox/duty/ledger.md` |
 
-`run.sh` вызывает `docker exec -w /workspace dsh sh -c '<команда>'`: секреты
+`run.sh` пишет журнал запусков в `inbox/reglament/runs.jsonl` (для отчёта «Сэкономлено») и вызывает `docker exec -w /workspace dsh sh -c '<команда>'`: секреты
 (Telegram, GitHub) и доступ к DSH API живут в контейнере, на хост их не копируем —
 тот же довод, что у `infra/registry/registry-run.sh`. Пути в ExecStart — хостовые
 (`/srv/stratum/volume` = том `/workspace`).
@@ -28,8 +29,8 @@
 ```sh
 cp /srv/stratum/volume/infra/reglament/*.service /srv/stratum/volume/infra/reglament/*.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer plane-reconcile.timer audit-snapshot.timer
-systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.timer' 'circle.timer' 'plane-reconcile.timer' 'audit-snapshot.timer'
+systemctl enable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer
+systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.timer' 'circle.timer' 'savings-weekly.timer' 'plane-reconcile.timer' 'audit-snapshot.timer'
 ```
 
 Проверка одного прогона без ожидания: `systemctl start pr-behind.service; tail -20 /var/log/reglament-pr-behind.log`.
@@ -44,8 +45,8 @@ systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.time
 ## Откат
 
 ```sh
-systemctl disable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer plane-reconcile.timer audit-snapshot.timer
-rm /etc/systemd/system/{pr-behind,plane-am,plane-pm,audit,host-pulse,circle,plane-reconcile,audit-snapshot}.{service,timer}
+systemctl disable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer
+rm /etc/systemd/system/{pr-behind,plane-am,plane-pm,audit,host-pulse,circle,savings-weekly,plane-reconcile,audit-snapshot}.{service,timer}
 systemctl daemon-reload
 ```
 

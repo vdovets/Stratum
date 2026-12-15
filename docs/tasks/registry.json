@@ -165,6 +165,15 @@
       "note": "systemd-таймер (infra/reglament); отчёт в Telegram"
     },
     {
+      "id": "savings-weekly",
+      "title": "Недельный отчёт «Сэкономлено»",
+      "kind": "host",
+      "unit": "savings-weekly.timer",
+      "schedule": "Пн 09:15",
+      "command": "node scripts/savings-report.mjs --tg --mail",
+      "note": "systemd-таймер (infra/reglament); запуски из inbox/reglament/runs.jsonl + token-report; тема Telegram «Сэкономлено» и письмо"
+    },
+    {
       "id": "plane-reconcile",
       "title": "Сверка Plane ↔ DSH",
       "kind": "host",

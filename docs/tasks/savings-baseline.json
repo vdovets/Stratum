@@ -1,0 +1,19 @@
+{
+  "takenAt": "2026-12-16",
+  "note": "Базовый замер token-report --days 14 до перехода механических регламентов на systemd (12.12–15.12: часть задач ещё шла сессиями DSH).",
+  "windowDays": 14,
+  "windowSince": "2026-12-01T21:39:48.752Z",
+  "medianDay": 635710703,
+  "alertThreshold": 1271421406,
+  "totals": {
+    "sessions": 144,
+    "requests": 44279,
+    "input": 79299433,
+    "cacheRead": 15231440122,
+    "cacheWrite": 0,
+    "output": 25770218,
+    "total": 15336509773,
+    "avgPrompt": 345779,
+    "maxPrompt": 727178
+  }
+}
