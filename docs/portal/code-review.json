@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T04:56:41.324Z",
+  "updated": "2026-12-15T05:11:20.889Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -423,19 +423,19 @@
     {
       "id": "spiral-home",
       "title": "@stratum/spiral-home",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "path": "infra/spiral-home",
       "test": "node --test infra/spiral-home/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:37.195Z",
-      "testsSummary": "pass 11, fail 0",
+      "testsAt": "2026-12-15T05:11:20.884Z",
+      "testsSummary": "pass 12, fail 0",
       "review": "findings",
       "reviewNote": "15.12 code-review (Standards+Spec, origin/main..HEAD): E6.1 вкладки/схема в порядке; P3 тесты-строки, P2 дублирование redaction/якорей; P1/P2/P3 в бэклоге/исправляются",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
-      "testsStreak": 14,
+      "testsStreak": 16,
       "reviewStreak": 0,
       "polygonStreak": 0,
       "reviewAt": "2026-12-15T04:56:40.915Z"

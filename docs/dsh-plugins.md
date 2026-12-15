@@ -1024,3 +1024,4 @@ Discover и 282 официальных пакета. Наше измерение
 |---|---|---|---|
 | `@stratum/spiral-notes` | 0.2.0 | заметки из выделения + кандидаты в память (карантин, ручное повышение, экспорт с redaction); локально | `stratum-spiral-notes` |
 | `@stratum/spiral-bookmarks` | 0.3.0 | закладки/хроношкала/контекст возврата; авто-закладка opt-in; реальные якоря DSH; локально | `stratum-spiral-bookmarks` |
+| `@stratum/spiral-home` | 0.3.0 | вкладка «Плагины»: папки плагинов из реестра кода и `package.json`, поиск/фильтр; read-only | `stratum-spiral-home` |
