@@ -113,11 +113,11 @@
     {
       "id": "debt-sweep",
       "title": "Свод долгов",
-      "kind": "dsh",
-      "sessionTitle": "Свод долгов регламента",
+      "kind": "host",
       "schedule": "воскресенье 20:00",
-      "command": "группировка inbox/duty/ledger.md",
-      "note": "этап 1: регулярка, не модель"
+      "command": "node scripts/debt-sweep.mjs",
+      "note": "systemd-таймер (infra/reglament): открытые строки ledger → раздел «Из регламента» в docs/backlog.md, PR; очередь не правится (state.json)",
+      "unit": "debt-sweep.timer"
     },
     {
       "id": "portal-loop",
