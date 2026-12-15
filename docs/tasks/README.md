@@ -43,7 +43,9 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 `infra/reglament/run.sh` делает `docker exec` в `dsh` с `flock` от наложения и пишет
 лог `/var/log/reglament-<id>.log`; при коде ≠ 0 — строка P2 в `inbox/duty/ledger.md`.
 Юниты: `pr-behind.timer` (ежечасно :15), `plane-am.timer`, `plane-pm.timer`,
-`audit.timer`, `host-pulse.timer`, `circle.timer`. Установка и откат —
+`audit.timer`, `host-pulse.timer`, `circle.timer`, `savings-weekly.timer` (Пн 09:15 — отчёт
+«Сэкономлено»: письмо и тема Telegram; считает запуски из `inbox/reglament/runs.jsonl`,
+расход — через `token-report`, оценку — по `docs/tasks/savings-baseline.json`). Установка и откат —
 `infra/reglament/README.md`; после проверки соответствующие расписания DSH
 снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
 `kind: "host"`, `unit` — имя таймера.

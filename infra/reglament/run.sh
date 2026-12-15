@@ -24,6 +24,11 @@ fi
 } >> "$LOG" 2>&1
 rc=$?
 
+# Журнал запусков для «Сэкономлено» (scripts/savings-report.mjs): одна строка JSON.
+RUNS="/srv/stratum/volume/inbox/reglament/runs.jsonl"
+mkdir -p "$(dirname "$RUNS")"
+printf '{"ts":"%s","task":"%s","code":%s}\n' "$(date -Is)" "$ID" "$rc" >> "$RUNS"
+
 if [ "$rc" -ne 0 ]; then
   echo "$(date -Is) $ID: код $rc, лог $LOG" >&2
   mkdir -p "$(dirname "$LEDGER")"
