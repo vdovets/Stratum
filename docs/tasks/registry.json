@@ -199,6 +199,15 @@
       "schedule": "ежедневно 09:00",
       "command": "bash scripts/analytics-refresh-run.sh",
       "note": "systemd-таймер (infra/reglament): analytics.mjs → patch-бамп портала → PR → деплой"
+    },
+    {
+      "id": "first-runs-remind",
+      "title": "Напоминание о первых прогонах",
+      "kind": "host",
+      "unit": "first-runs-remind.timer",
+      "schedule": "одноразово 16.12 09:30 CET",
+      "command": "node scripts/first-runs-remind.mjs",
+      "note": "без ИИ; читает inbox/reglament/runs.jsonl + logs, шлёт в тему «Хост» и на stratum@stratum.is; напоминает проверить analytics-refresh и journal-polygon"
     }
   ]
 }

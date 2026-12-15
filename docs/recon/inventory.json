@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T23:05:13.968Z",
-  "commit": "7e4f0c1",
+  "generatedAt": "2026-12-15T23:06:38.536Z",
+  "commit": "f13ef88",
   "totals": {
-    "files": 1674,
-    "bytes": 17553983,
+    "files": 1677,
+    "bytes": 17559979,
     "byType": {
       "docs": 738,
       "other": 32,
-      "config": 200,
-      "code": 332,
+      "config": 202,
+      "code": 333,
       "tests": 213,
       "assets": 88,
       "data": 2,
       "shell": 69
     },
     "typeBytes": {
-      "docs": 6302704,
+      "docs": 6303067,
       "other": 207375,
-      "config": 422731,
-      "code": 3126548,
+      "config": 423810,
+      "code": 3131102,
       "tests": 1294460,
       "assets": 5811730,
       "data": 148223,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "e5b6482098e22c2d402d09174a17b69422ebdedcfb3a235ff4f1804af7bfb89c"
+    "hash": "50195b9447647d3e2c8ba25c7b44a49ae5e702b5ee3bd500167f501d6a063e26"
   },
   "modules": [
     {
@@ -4229,14 +4229,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 5899,
-      "sha256": "bb24f0f03919c6031c7b78b3e9340739d449f051166bad337afa379d62036d29"
+      "bytes": 6134,
+      "sha256": "4cf0e0c23d674e6f98e20ea1bee324e87d4638d718325d9547207390373a532b"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 8442,
-      "sha256": "c4b6ce8a3f0b6dc8ea6bed02e155c54e3dd181387ab885257cae6d0b205f85b9"
+      "bytes": 8954,
+      "sha256": "9415ff98aa4c82aae186abc125a3f1d87b6b5f2ef04a1b4b6479d192c18f58fc"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6231,6 +6231,18 @@
       "sha256": "e3915a9f0bf927b7fc6b90d1ac2947b98910f0b1b19e1426ee90903ac65fe9eb"
     },
     {
+      "path": "infra/reglament/first-runs-remind.service",
+      "type": "config",
+      "bytes": 341,
+      "sha256": "850495273d1964029613df5c63b329c3ca58576d429d505fe8400422983280ca"
+    },
+    {
+      "path": "infra/reglament/first-runs-remind.timer",
+      "type": "config",
+      "bytes": 226,
+      "sha256": "0d70c9a8373b18b1a876cbb62dc880d18c3a506293b0a1f8a89526ac33b7377b"
+    },
+    {
       "path": "infra/reglament/host-pulse.service",
       "type": "config",
       "bytes": 285,
@@ -6329,8 +6341,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 4933,
-      "sha256": "dacdbbe890a2f86810bb96ce68b17b54a05d8e804864acb1395ab5d702393ca1"
+      "bytes": 5061,
+      "sha256": "511472c1dc8b9f027d6767472d9f916c1137d009df4dd270d8f5591980f1a426"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -9319,6 +9331,12 @@
       "type": "shell",
       "bytes": 1134,
       "sha256": "f8c8d388a9fba5ff98b5f636bff1a9fc918a537f40baa775d0654ea8b77ec38d"
+    },
+    {
+      "path": "scripts/first-runs-remind.mjs",
+      "type": "code",
+      "bytes": 4554,
+      "sha256": "056fd3d30267bf183555adb250308e5e201723a4a72141e0fb665113c18012f8"
     },
     {
       "path": "scripts/gh-guards-check.mjs",
