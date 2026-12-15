@@ -7,12 +7,14 @@
 // /run/secrets/yandex-smtp, в чат и логи не попадают. Без зависимостей.
 
 import tls from 'node:tls';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SECRET = process.env.RECON_SMTP_SECRET || '/run/secrets/yandex-smtp';
+const SECRET = process.env.RECON_SMTP_SECRET
+  || ['/run/secrets/yandex-smtp', '/run/secrets-deepseek/yandex-smtp'].find((p) => existsSync(p))
+  || '/run/secrets/yandex-smtp';
 const args = process.argv.slice(2);
 const reportFlag = args.indexOf('--report');
 const REPORT = reportFlag >= 0 ? args[reportFlag + 1] : join(ROOT, 'docs', 'recon', 'run-report.md');
