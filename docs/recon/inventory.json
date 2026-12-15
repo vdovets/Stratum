@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T21:42:10.339Z",
-  "commit": "f74c596",
+  "generatedAt": "2026-12-15T21:44:19.808Z",
+  "commit": "f68d46d",
   "totals": {
     "files": 1627,
-    "bytes": 17369249,
+    "bytes": 17368698,
     "byType": {
       "docs": 731,
       "other": 31,
@@ -16,9 +16,9 @@
       "shell": 66
     },
     "typeBytes": {
-      "docs": 6254338,
+      "docs": 6254291,
       "other": 206311,
-      "config": 411445,
+      "config": 410941,
       "code": 3040171,
       "tests": 1267257,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "f7710fdb8a5ab08712399519fa0534c214701e17874ff69be4b562a7883c9d9b"
+    "hash": "3cb31d3cfaae88e07ca6459a0be1b03163edca0b692f9c42d9e505f822361f98"
   },
   "modules": [
     {
@@ -1992,7 +1992,7 @@
       "path": "docs/portal/claims.json",
       "type": "config",
       "bytes": 1164,
-      "sha256": "99ef5b6f725319b62009ebade5b2de89d7f77fbdd10db2b5b1d592b0a7a5689a"
+      "sha256": "4edd9c78d9ee0c6a12c44222252f42448e08fbf77374822786f9a412e3e0337b"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2153,8 +2153,8 @@
     {
       "path": "docs/portal/models.md",
       "type": "docs",
-      "bytes": 9819,
-      "sha256": "ab9f2bb28146aa87e7d7babf4bb521d43baf1e80e9f5997074eb2b0afc60d545"
+      "bytes": 9772,
+      "sha256": "53e238c6aace07375023dc11e993a579390bd71da502ed14fcf38330f398c06e"
     },
     {
       "path": "docs/portal/one_page.py",
@@ -5441,8 +5441,8 @@
     {
       "path": "infra/dsh/docker-compose.yml",
       "type": "config",
-      "bytes": 4053,
-      "sha256": "b8209c2cb8eaa39138ed45ed54dde0f9e786b88d7f27ccddd1da4e5758dafe7d"
+      "bytes": 4013,
+      "sha256": "c1a7f98f181b41bb38d5bb7ff689507f58c47bee576e6d40f8ee8ea06cc3ef00"
     },
     {
       "path": "infra/dsh/Dockerfile",
@@ -5471,8 +5471,8 @@
     {
       "path": "infra/dsh/web-extra.patch.yml",
       "type": "config",
-      "bytes": 1632,
-      "sha256": "5ca54fd56989a73a6f939e9f69b9fc389f3b522d7a981cf4d5f071b58c1ccd2a"
+      "bytes": 1208,
+      "sha256": "a67dfe4871ebc778d348f338cf7c8063adacc3cfafc6b9331542e4fbee566bd7"
     },
     {
       "path": "infra/ingress/docker-compose.yml",
@@ -6713,8 +6713,8 @@
     {
       "path": "infra/tgbridge/docker-compose.yml",
       "type": "config",
-      "bytes": 1540,
-      "sha256": "19737c8aeb0025c9a0f303ead823784c14c34db1a2eb8be660b0f2c2f81c73b6"
+      "bytes": 1500,
+      "sha256": "81af9721d6a4f5ab1bf85e4be3b661dfa1f88eb62867761c47220027a310f7ee"
     },
     {
       "path": "infra/tgbridge/README.md",
