@@ -25,7 +25,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Bat «дверь управления» на ноутбук (OpenSSH для агента) | `feat/laptop-control-bat-1` | `.agents/worktrees/feat/laptop-control-bat-1` | — | в работе | 2026-12-14 |
 | E2.4.3 — guards вторым модулем и один change record | `feat/e2-guards-1` | `.worktrees/e2-guards-1` | — | в работе | 2026-12-14 |
 | E6 — портал и сайт Spiral: зафиксировать текущее | `docs/spiral-portal-site-1` | `.worktrees/spiral-portal-site-1` | — | в работе | 2026-12-14 |
-| E6.1 — вкладки Spiral Home; E6.5 — плагины как папки; E6.11 — реестр кода; E6.9 — заметки → память; закладки и контекст; реестр сущностей; обязательный ревьюер после прогона; инвентаризация и точка сборки | `fix/bookmarks-p2-1` | `.worktrees/spiral-ui-tabs-1` | #866 | в работе | 2026-12-14 |
+| E6.1 — вкладки Spiral Home; E6.5 — плагины как папки; E6.11 — реестр кода; E6.9 — заметки → память; закладки и контекст; реестр сущностей; обязательный ревьюер после прогона; инвентаризация и точка сборки | `fix/notes-second-opinion-1` | `.worktrees/spiral-ui-tabs-1` | #867 | в работе | 2026-12-14 |
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
 | Закрытие полигона T490, теги/plane и мелкие долги | `docs/laptop-polygon-close-1` | `.agents/worktrees/docs/laptop-polygon-close-1` | — | в работе | 2026-12-14 |
