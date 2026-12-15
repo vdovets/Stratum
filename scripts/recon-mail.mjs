@@ -13,7 +13,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SECRET = process.env.RECON_SMTP_SECRET || '/run/secrets/yandex-smtp';
-const REPORT = join(ROOT, 'docs', 'recon', 'run-report.md');
+const args = process.argv.slice(2);
+const reportFlag = args.indexOf('--report');
+const REPORT = reportFlag >= 0 ? args[reportFlag + 1] : join(ROOT, 'docs', 'recon', 'run-report.md');
 
 function readEnv(path) {
   const out = {};
@@ -25,7 +27,8 @@ function readEnv(path) {
 }
 
 const cfg = readEnv(SECRET);
-const to = process.argv[2] || cfg.from;
+const reportPath = reportFlag >= 0 ? args[reportFlag + 1] : null;
+const to = args.find((arg) => !arg.startsWith('--') && arg !== reportPath) || cfg.from;
 
 if (!cfg.host || !cfg.user || !cfg.password || !cfg.from) {
   console.error('нет учётных данных SMTP в', SECRET);
@@ -39,7 +42,7 @@ const fails = (body.match(/✗/g) || []).length;
 const message = [
   `From: Stratum <${cfg.from}>`,
   `To: ${to}`,
-  `Subject: =?UTF-8?B?${Buffer.from(`Кросс-тест ${date}: ${fails ? fails + ' расхождений' : 'всё сошлось'}`).toString('base64')}?=`,
+  `Subject: =?UTF-8?B?${Buffer.from(`${/inventory/i.test(REPORT) ? 'Инвентаризация' : 'Кросс-тест'} ${date}: ${fails ? fails + ' расхождений' : 'всё сошлось'}`).toString('base64')}?=`,
   'MIME-Version: 1.0',
   'Content-Type: text/plain; charset=utf-8',
   'Content-Transfer-Encoding: base64',

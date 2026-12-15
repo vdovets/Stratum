@@ -12,7 +12,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const REPORT = join(ROOT, 'docs', 'recon', 'run-report.md');
+const args = process.argv.slice(2);
+const reportFlag = args.indexOf('--report');
+const REPORT = reportFlag >= 0 ? args[reportFlag + 1] : join(ROOT, 'docs', 'recon', 'run-report.md');
 const CONF = join(ROOT, 'docs', 'recon', 'notify.json');
 const env = readFileSync('/run/secrets/tgbridge.env', 'utf8');
 const token = (env.match(/^BOT_TOKEN=(.+)$/m) || [])[1];

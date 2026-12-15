@@ -202,6 +202,20 @@
       "checked": "2026-12-14"
     },
     {
+      "slug": "inventory.html",
+      "title": "инвентаризация",
+      "group": "Контроль",
+      "source": "docs/inventory-system.md",
+      "checked": "2026-12-15"
+    },
+    {
+      "slug": "inventory-engine.html",
+      "title": "движок инвентаризации",
+      "group": "Контроль",
+      "source": "docs/inventory-engine.md",
+      "checked": "2026-12-15"
+    },
+    {
       "slug": "registry.html",
       "title": "реестр тем",
       "group": "Контроль",

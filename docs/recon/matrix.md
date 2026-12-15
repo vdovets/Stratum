@@ -251,6 +251,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-26 `@stratum/ingress` | 0.2.0 | ❓ | дверь внешних событий; код `infra/ingress`; установка/деплой не подтверждены |
 | PL-27 `@stratum/spiral-adapter` | 0.1.0 | ❓ | контракт Spiral↔DSH и boundary.js; код `infra/spiral-adapter`; установка в профиль не подтверждена |
 | PL-28 `stratum-mcp` | 0.2.0 | ❓ | read-only MCP-сервер Stratum; код `infra/stratum-mcp`; установка не подтверждена |
+| EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 
 ## Документы
 
@@ -347,6 +348,8 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-91 `norma/contract.md` | ➖ | ✅ | 2026-12-14: контракт сканера корпуса (N0, только чтение); проверка — `node --test scripts/norma.test.mjs` (12/12) и `node scripts/norma.mjs --check` в `pr-ready` |
 | PR-67 `/tools.html` | ➖ | ✅ | 2026-12-14: страница «Инструменты» в меню портала, 1.30.0; проверка — `portal-map-check` и `portal-sync --check` |
 | PR-68 `/code-review.html` | ➖ | ✅ | 2026-12-14: страница «Реестр кода» в PAGES; проверка — `portal-map-check` и `portal-sync --check` |
+| PR-69 `/inventory.html` | ➖ | ✅ | 2026-12-15: страница «Инвентаризация» в PAGES, JS-исключение; проверка — `portal-map-check`, `portal-sync --check` |
+| PR-70 `/inventory-engine.html` | ➖ | ✅ | 2026-12-15: страница «Движок инвентаризации» в PAGES; проверка — `portal-map-check`, `portal-sync --check` |
 | DC-92 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост работает — живой вызов 0,8–1,8 с, отказ 82 мс; проверка — `node infra/laptop-bridge/probe.mjs --tools` и 21 тест |
 | DC-93 `dgs-clean-install.md` | ➖ | ✅ | 2026-12-14: dgs переустановлен, три плагина поставлены приложением; проверка — записи установки в самом документе |
 | DC-94 `windows-desktop.md` | ➖ | ✅ | 2026-12-14: памятка по Windows; проверка — тест BOM в `scripts/windows-plugins.test.mjs` |
@@ -410,3 +413,5 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-108 `mathematics.md` | 📝 | 2026-12-14: маткарта стека; источники внешние; 2 мнение позже |
 | DC-109 `memory-contracts.md` | 🕓 | 2026-12-14: контракты памяти Search/Embed/IndexSnapshot/Provider; локальный провайдер, внешние отложены; тесты `memory-search.test.mjs` |
 | DC-110 `history/memory-module-2026-12-15.md` | ✅ | 2026-12-15: итог памяти (P1–P3, Kuma 31, покрытие/кэш, гибрид); smoke 8/12; откат |
+| DC-111 `inventory-system.md` | ✅ | 2026-12-15: правила/механика инвентаризации, уровни L0–L3, точка сборки; страница PR-69 |
+| DC-112 `inventory-engine.md` | ✅ | 2026-12-15: движок инвентаризации, отчёт/регламент/безопасность; страница PR-70 |
