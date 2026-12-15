@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T23:05:30.490Z",
+  "updated": "2026-12-15T23:16:49.580Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -443,13 +443,13 @@
     {
       "id": "spiral-notes",
       "title": "@stratum/spiral-notes",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "path": "infra/spiral-notes",
       "test": "node --test infra/spiral-notes/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T23:05:26.270Z",
+      "testsAt": "2026-12-15T23:16:49.574Z",
       "testsSummary": "pass 6, fail 0",
-      "testsStreak": 20,
+      "testsStreak": 21,
       "review": "pass",
       "reviewNote": "16.12 notes redaction sync (Standards+Spec): P1/P2 0; JWT/Basic/URL/email sync с bookmarks; 6 тестов",
       "reviewStreak": 1,

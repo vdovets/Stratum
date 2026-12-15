@@ -45,7 +45,7 @@ test('client is local-only and stores note fields', () => {
   assert.match(client, /resetStore/)
   assert.match(client, /triggerRef/)
   assert.match(client, /Некоторые заметки повреждены/)
-  assert.match(client, /typeof value\.quote === 'string'/)
+  assert.match(client, /value\.quote\.length > 2000/)
   assert.match(client, /не перезаписываю/)
   for (const banned of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'eval(', 'new Function', 'dangerouslySetInnerHTML', 'innerHTML']) assert.ok(!client.includes(banned), banned)
 })
