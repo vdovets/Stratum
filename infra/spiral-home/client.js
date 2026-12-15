@@ -324,20 +324,39 @@ window.__ModuleLoader__.load({
     function fmtNum(n) { return Number(n || 0).toLocaleString('ru-RU') }
     function fmtCost(n) { return n == null ? 'нет цены' : '$' + Number(n).toFixed(4) }
     function fmtPct(n) { return n == null ? '—' : Math.round(Number(n) * 100) + '%' }
-    function Ring({ r, value, color, label }) {
+    function RingSegment({ r, color, from, to, label }) {
       const c = 2 * Math.PI * r
-      const pct = value == null ? 0 : Math.max(0, Math.min(1, Number(value)))
+      const start = Math.max(0, Math.min(1, Number(from) || 0))
+      const end = Math.max(start, Math.min(1, Number(to) || 0))
+      const span = end - start
+      if (span <= 0) return null
       return h('circle', {
         cx: 80, cy: 80, r, fill: 'none', stroke: color, strokeWidth: 10,
-        strokeDasharray: `${pct * c} ${c}`, strokeDashoffset: 0,
-        transform: 'rotate(-90 80 80)', strokeLinecap: 'round',
-        'aria-label': `${label}: ${fmtPct(value)}`,
+        strokeDasharray: `${span * c} ${c}`, strokeDashoffset: `${-start * c}`,
+        transform: 'rotate(-90 80 80)', strokeLinecap: 'butt', 'aria-hidden': 'true',
+        'data-ring-segment': label,
       })
+    }
+    function ringTable(rows) {
+      const cell = { padding: '3px 6px', textAlign: 'left', borderTop: '1px solid var(--dsw-alias-border-l1, #ddd)' }
+      return h('table', { style: { borderCollapse: 'collapse', width: '100%', fontSize: '12px' }, 'aria-label': 'Таблица колец' },
+        h('thead', {}, h('tr', {}, ['Кольцо', 'Значение', 'Доля'].map((x) => h('th', { key: x, style: cell }, x)))),
+        h('tbody', {}, rows.map((row, i) => h('tr', { key: `${row.ring}-${row.label}-${i}` },
+          h('td', { style: cell }, row.ring),
+          h('td', { style: cell }, row.label),
+          h('td', { style: cell }, row.share),
+        ))),
+      )
     }
 
     function FinanceTab({ data, error, loading, onReload }) {
-      if (error) return h('section', { style: S.section, role: 'alert' }, h('h2', { style: S.h2 }, 'Финансы'), h('p', { style: S.error }, 'Финансы недоступны: ' + error))
-      if (!data || !data.snapshot) return h('section', { style: S.section }, h('h2', { style: S.h2 }, 'Финансы'), h('p', { style: S.empty }, loading ? 'Считаю расходы…' : 'Финансовый снимок ещё не загружен.'))
+      if (!data || !data.snapshot) {
+        return h('section', { style: S.section },
+          h('h2', { style: S.h2 }, 'Финансы'),
+          error ? h('p', { style: S.error, role: 'alert' }, 'Финансы недоступны: ' + error) : null,
+          h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Считаю…' : 'Повторить'),
+        )
+      }
       const s = data.snapshot
       const t = s.totals || {}
       const tokens = t.tokens || {}
@@ -347,36 +366,71 @@ window.__ModuleLoader__.load({
       const bal = data.balances || []
       const rows = (s.byModel || []).slice(0, 10)
       const top = (s.sessions || []).slice(0, 6)
+      const byClass = s.byClass || {}
+      const classes = [
+        ['input', 'вход без кэша', '#4c78a8'], ['cacheRead', 'кэш-чтение', '#54a24b'],
+        ['cacheWrite', 'запись кэша', '#f58518'], ['output', 'выход', '#e45756'],
+      ]
+      const classTotal = classes.reduce((n, [k]) => n + (Number(byClass[k]?.costUsd) || 0), 0)
+      const costKnown = classes.some(([k]) => byClass[k]?.costUsd != null)
+      let cursor = 0
+      const classArcs = classes.map(([k, label, color]) => {
+        const row = byClass[k] || {}
+        const share = (row.costUsd != null && classTotal > 0) ? Number(row.costUsd) / classTotal : 0
+        const arc = { k, label, color, from: cursor, to: cursor + share, share, row }
+        cursor += share
+        return arc
+      })
+      const totalTokens = Number(tokens.total) || 0
+      const load = [
+        ['Регламент', Number(m.tokens) || 0, '#54a24b'],
+        ['Интерактивные', Math.max(0, (Number(un.tokens) || 0) - (Number(sub.tokens) || 0)), '#4c78a8'],
+        ['Субагенты', Number(sub.tokens) || 0, '#f58518'],
+      ]
+      let lc = 0
+      const loadArcs = load.map(([label, tok, color]) => {
+        const share = totalTokens > 0 ? tok / totalTokens : 0
+        const arc = { label, tok, color, from: lc, to: lc + share, share }
+        lc += share
+        return arc
+      })
+      const tableRows = [
+        { ring: 'бюджет', label: 'бюджет не задан', share: '—' },
+        ...classArcs.map((a) => ({ ring: 'классы', label: `${a.label}: ${a.row.costUsd == null ? 'нет цены' : fmtCost(a.row.costUsd)} (${fmtNum(a.row.tokens)} токенов)`, share: fmtPct(a.share) })),
+        ...loadArcs.map((a) => ({ ring: 'нагрузка', label: `${a.label}: ${fmtNum(a.tok)} токенов`, share: fmtPct(a.share) })),
+      ]
+      const center = t.costUsd == null ? 'нет цены' : '$' + Number(t.costUsd).toFixed(2)
+      const staleNote = data.snapshotStale ? ' Снимок устарел (>15 мин): обновите `node infra/spiral-finance/cli.mjs --root /workspace` на хосте.' : ''
       return h('section', { style: S.section, 'data-spiral-finance': true },
         h('div', { style: S.rowTop },
           h('h2', { style: S.h2 }, 'Финансы'),
           h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Считаю…' : 'Обновить'),
         ),
-        h('p', { style: S.meta }, `Read-only снимок за ${s.period?.days || 30} дн., МСК; сгенерирован ${formatTime(s.generatedAt)}. ${data.pricing?.source ? 'Прайс: ' + data.pricing.source + ' (' + data.pricing.checkedAt + ').' : 'Прайс не задан.'}`),
+        error ? h('div', { role: 'alert', style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
+          h('span', { style: S.error }, 'Не удалось обновить: ' + error),
+          h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, 'Повторить'),
+        ) : null,
+        h('p', { style: S.meta }, `Read-only снимок за ${s.period?.days || 30} дн., МСК; сгенерирован ${formatTime(s.generatedAt)}. ${data.pricing?.source ? 'Прайс: ' + data.pricing.source + ' (' + data.pricing.checkedAt + ').' : 'Прайс не задан.'}${staleNote}`),
         data.pricing?.note ? h('p', { style: S.meta }, data.pricing.note) : null,
         h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' } },
-          h('svg', { viewBox: '0 0 160 160', width: 180, height: 180, role: 'img', 'aria-label': 'Кольца финансов' },
+          h('svg', { viewBox: '0 0 160 160', width: 180, height: 180, role: 'img', 'aria-label': 'Кольца финансов: бюджет не задан, классы стоимости и нагрузка' },
             h('circle', { cx: 80, cy: 80, r: 58, fill: 'none', stroke: 'var(--dsw-alias-border-l1, #ddd)', strokeWidth: 10 }),
             h('circle', { cx: 80, cy: 80, r: 46, fill: 'none', stroke: 'var(--dsw-alias-border-l1, #ddd)', strokeWidth: 10 }),
             h('circle', { cx: 80, cy: 80, r: 34, fill: 'none', stroke: 'var(--dsw-alias-border-l1, #ddd)', strokeWidth: 10 }),
-            h(Ring, { r: 58, value: t.cacheReadShare, color: '#4c78a8', label: 'доля чтения кэша' }),
-            h(Ring, { r: 46, value: m.share, color: '#54a24b', label: 'доля регламента' }),
-            h(Ring, { r: 34, value: sub.share, color: '#f58518', label: 'доля субагентов' }),
-            h('text', { x: 80, y: 76, textAnchor: 'middle', fontSize: 10, fill: 'var(--dsw-alias-label-secondary)' }, 'токены'),
-            h('text', { x: 80, y: 90, textAnchor: 'middle', fontSize: 12, fontWeight: 600, fill: 'var(--dsw-alias-label-primary)' }, fmtNum(tokens.total)),
+            costKnown ? classArcs.map((a) => h(RingSegment, { key: a.k, r: 46, color: a.color, from: a.from, to: a.to, label: a.label })) : null,
+            totalTokens > 0 ? loadArcs.map((a) => h(RingSegment, { key: a.label, r: 34, color: a.color, from: a.from, to: a.to, label: a.label })) : null,
+            h('text', { x: 80, y: 76, textAnchor: 'middle', fontSize: 9, fill: 'var(--dsw-alias-label-secondary)' }, 'стоимость'),
+            h('text', { x: 80, y: 90, textAnchor: 'middle', fontSize: 11, fontWeight: 600, fill: 'var(--dsw-alias-label-primary)' }, center),
           ),
-          h('div', { style: { display: 'grid', gap: '4px', minWidth: 210 } },
+          h('div', { style: { display: 'grid', gap: '4px', minWidth: 230 } },
             h('div', {}, `Сессий: ${fmtNum(t.sessions)} · запросов: ${fmtNum(t.requests)}`),
             h('div', {}, `Токенов: ${fmtNum(tokens.total)} (вход ${fmtNum(tokens.input)}, кэш ${fmtNum(tokens.cacheRead)}, выход ${fmtNum(tokens.output)})`),
             h('div', {}, `Стоимость: ${fmtCost(t.costUsd)}${t.partialCostUsd != null ? ` (частично $${Number(t.partialCostUsd).toFixed(4)})` : ''}`),
+            h('div', { style: S.meta }, `Внешнее кольцо — бюджет (не задан, шкала нейтральная); среднее — доли стоимости классов; внутреннее — нагрузка.`),
             h('div', { style: S.meta }, `Кэш-чтение: ${fmtPct(t.cacheReadShare)} · регламент: ${fmtPct(m.share)} · субагенты: ${fmtPct(sub.share)} · вне регламента: ${fmtPct(un.share)}`),
           ),
         ),
-        h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-          h('span', { style: S.badge }, `— кэш ${fmtPct(t.cacheReadShare)}`),
-          h('span', { style: S.badge }, `— регламент ${fmtPct(m.share)}`),
-          h('span', { style: S.badge }, `— субагенты ${fmtPct(sub.share)}`),
-        ),
+        ringTable(tableRows),
         h('h3', { style: S.h3 }, 'По моделям'),
         rows.length ? h('ul', { style: S.list }, rows.map((row) => h('li', { key: row.key, style: S.row },
           h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, row.key), h('span', { style: S.badge }, fmtCost(row.costUsd))),

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:52:37.865Z",
-  "commit": "3e6297b",
+  "generatedAt": "2026-12-15T22:56:21.832Z",
+  "commit": "bbcaa86",
   "totals": {
     "files": 1667,
-    "bytes": 17522740,
+    "bytes": 17528453,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,10 +16,10 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6286728,
+      "docs": 6287438,
       "other": 207375,
       "config": 421327,
-      "code": 3120867,
+      "code": 3125870,
       "tests": 1294460,
       "assets": 5811730,
       "data": 148223,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "740a34891eb99e4002ade34e88a37eb6ae7204b5e4657a1573314bc5b9fce29e"
+    "hash": "743ee4a526004cb58386190a72436737e5d828d50a5b2be0344b2ee2bb5dd641"
   },
   "modules": [
     {
@@ -260,8 +260,8 @@
       "description": "Spiral home inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.4.0: вкладка «Финансы» + маршрут `/api/stratum-spiral-home/finance`; тесты и ревьюер; в профиле 0.2.0 — нужен рестарт DSH",
       "files": 12,
-      "bytes": 67020,
-      "hash": "38e9860e3d5a7fb4455335454736dd1228bd8e43c184d7487d4b0d142cc6710d",
+      "bytes": 71196,
+      "hash": "bd8703d72ebfe31810cf212ebe14150df0f531925d0f83a89334a0cfa7e3e9ad",
       "source": "package"
     },
     {
@@ -392,8 +392,8 @@
       "description": "Read-only finance snapshot core for Spiral UI: token cost, sessions, schedule, cache, subagents and budget",
       "status": "🕓 2026-12-16: ядро `core.mjs` (10 тестов) — сессии/токены/цены/план/субагенты/баланс; вкладки/установки нет",
       "files": 8,
-      "bytes": 37026,
-      "hash": "885a61b0e7b54c127926443c085090b3ce51cdd941a363909be19094c451f00c",
+      "bytes": 38478,
+      "hash": "20ff7456bb751817804462344a609a8864d3ab1bebcd542367ec8c738eb0b5be",
       "source": "package"
     }
   ],
@@ -1019,8 +1019,8 @@
     {
       "path": "docs/finance-plugin.md",
       "type": "docs",
-      "bytes": 21398,
-      "sha256": "14f78b8649cf50a7bb69277d8d8cad5bfbb91d2d43e816de6a239012d62e688f"
+      "bytes": 21483,
+      "sha256": "8995e70eedaaa257ee004f5c6b870af943aa8bc57ea4a5ead6d640b01689ec5e"
     },
     {
       "path": "docs/finance-prices.json",
@@ -2028,7 +2028,7 @@
       "path": "docs/portal/code-review.json",
       "type": "config",
       "bytes": 15852,
-      "sha256": "5bb7c99fdac7fd7db3ed67044f8c1d18dba0d2efe6b910cf9d68f59f85587c51"
+      "sha256": "704f03a3c0d8006437948abab896416620ecfb4e13b6dd8bd1c1bcc516db6f4e"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -6455,14 +6455,14 @@
     {
       "path": "infra/spiral-finance/cli.mjs",
       "type": "code",
-      "bytes": 1617,
-      "sha256": "29cf3ee003c551f05da8d636c65e8f9a253d25c05080d59a03e81f8a9b7ee3ae"
+      "bytes": 1626,
+      "sha256": "b21223085520b39ea9b608b557b9dc8bde9b251728c615b27fc152424847c3ab"
     },
     {
       "path": "infra/spiral-finance/core.mjs",
       "type": "code",
-      "bytes": 16482,
-      "sha256": "0e58cabae129eb78e30acb3e746bb5c98a90af6327344990a2c595ead76a33ae"
+      "bytes": 17925,
+      "sha256": "a63588c2a534d91a5a7286adc19fa4ea24841191b83ef9b14cc1a00afb941cc0"
     },
     {
       "path": "infra/spiral-finance/LICENSE",
@@ -6503,8 +6503,8 @@
     {
       "path": "infra/spiral-home/client.js",
       "type": "code",
-      "bytes": 32107,
-      "sha256": "58ea9fb1f3641576ec8c1dbfcc54702daf9626df200adf80c3d1e1fc979ac7fc"
+      "bytes": 35408,
+      "sha256": "bd775242f6cd9e5e0852c67f0d2e8e46eefeab4395680573f901ec9ac9f20cad"
     },
     {
       "path": "infra/spiral-home/cordis.patch.yml",
@@ -6527,8 +6527,8 @@
     {
       "path": "infra/spiral-home/index.js",
       "type": "code",
-      "bytes": 9748,
-      "sha256": "03b43ab4fd3f41df5f01094d7885c3484f8b79f8b0eca9ca3906230413da1694"
+      "bytes": 9998,
+      "sha256": "3d5775cccaf0137686bd39191bffa5def7d503e42bc6ebfc0f7ab92adb27d682"
     },
     {
       "path": "infra/spiral-home/LICENSE",
@@ -6545,8 +6545,8 @@
     {
       "path": "infra/spiral-home/README.md",
       "type": "docs",
-      "bytes": 4469,
-      "sha256": "1d29077f8215cc2c45ffe2b938e754fc4d00f9103369ec53a0b9827db2defa2b"
+      "bytes": 5094,
+      "sha256": "302de394028132ab8f2def8306861a6f124d2413e456d212bd01244066321309"
     },
     {
       "path": "infra/spiral-home/test/finance.test.mjs",

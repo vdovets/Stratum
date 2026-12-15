@@ -104,6 +104,12 @@ export function readSessionText(text, { id = '', sinceMs = 0, prices = {}, now =
     lastAt: 0,
     byDay: new Map(),
     byModel: new Map(),
+    byClass: {
+      input: { tokens: 0, costUsd: 0, unpriced: 0 },
+      cacheRead: { tokens: 0, costUsd: 0, unpriced: 0 },
+      cacheWrite: { tokens: 0, costUsd: 0, unpriced: 0 },
+      output: { tokens: 0, costUsd: 0, unpriced: 0 },
+    },
   }
   let provider = ''
   let model = ''
@@ -157,7 +163,20 @@ export function readSessionText(text, { id = '', sinceMs = 0, prices = {}, now =
     modelRow.requests += 1
     addUsage(modelRow.tokens, usage)
 
-    const cost = tokenCost(sessionTokens, findPrice(prices, provider, model))
+    const price = findPrice(prices, provider, model)
+    const cost = tokenCost(sessionTokens, price)
+    const classUsage = [
+      ['input', Number(usage.inputTokens) || 0],
+      ['cacheRead', Number(usage.cacheReadTokens) || 0],
+      ['cacheWrite', Number(usage.cacheWriteTokens) || 0],
+      ['output', Number(usage.outputTokens) || 0],
+    ]
+    for (const [cls, tok] of classUsage) {
+      const row = session.byClass[cls]
+      row.tokens += tok
+      if (price) row.costUsd += tok * price[cls] / 1e6
+      else row.unpriced += tok
+    }
     if (cost == null) {
       session.unpricedRequests += 1
       dayRow.unpriced += 1
@@ -249,6 +268,12 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
     costUsd: 0,
     pricedRequests: 0,
     unpricedRequests: 0,
+    byClass: {
+      input: { tokens: 0, costUsd: 0, unpriced: 0 },
+      cacheRead: { tokens: 0, costUsd: 0, unpriced: 0 },
+      cacheWrite: { tokens: 0, costUsd: 0, unpriced: 0 },
+      output: { tokens: 0, costUsd: 0, unpriced: 0 },
+    },
   }
   const byDay = new Map()
   const byModel = new Map()
@@ -285,6 +310,11 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
     totals.sessions += 1
     totals.requests += row.requests
     for (const k of ['input', 'cacheRead', 'cacheWrite', 'output', 'total']) totals.tokens[k] += row.tokens[k]
+    for (const cls of ['input', 'cacheRead', 'cacheWrite', 'output']) {
+      totals.byClass[cls].tokens += session.byClass[cls].tokens
+      totals.byClass[cls].costUsd += session.byClass[cls].costUsd
+      totals.byClass[cls].unpriced += session.byClass[cls].unpriced
+    }
     totals.costUsd += session.costUsd
     totals.pricedRequests += session.pricedRequests
     totals.unpricedRequests += session.unpricedRequests
@@ -361,6 +391,9 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
       costUsd: totals.unpricedRequests ? null : totals.costUsd,
       partialCostUsd: totals.unpricedRequests ? totals.costUsd : null,
     },
+    byClass: Object.fromEntries(Object.entries(totals.byClass).map(([cls, row]) => [cls, {
+      ...row, costUsd: row.unpriced ? null : row.costUsd, partialCostUsd: row.unpriced ? row.costUsd : null,
+    }])),
     byDay: sortedDays.map((d) => ({ ...d, costUsd: d.unpriced ? null : d.costUsd, partialCostUsd: d.unpriced ? d.costUsd : null })),
     byModel: [...byModel.values()].sort((a, b) => b.tokens.total - a.tokens.total).map((m) => ({ ...m, costUsd: m.unpriced ? null : m.costUsd, partialCostUsd: m.unpriced ? m.costUsd : null })),
     sessions: sessionsOut.sort((a, b) => b.tokens.total - a.tokens.total),

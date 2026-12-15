@@ -17,8 +17,8 @@ const root = resolve(flag('--root', process.cwd()))
 const days = Number(flag('--days', '30'))
 const sessionsDir = flag('--sessions', join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions'))
 const out = resolve(flag('--out', join(root, 'var', 'finance', 'snapshot.json')))
-if (flag('--help', '') !== '') {
-  console.log('usage: node infra/spiral-finance/cli.mjs [--root DIR] [--sessions DIR] [--days N] [--out FILE]')
+if (args.includes('--help')) {
+  console.log('usage: node infra/spiral-finance/cli.mjs [--root DIR] [--sessions DIR] [--days N] [--out FILE] [--dry-run]')
   process.exit(0)
 }
 const snapshot = buildSnapshot({
@@ -30,7 +30,7 @@ const snapshot = buildSnapshot({
   days: Number.isFinite(days) && days > 0 ? days : 30,
 })
 const dir = dirname(out)
-if (flag('--dry-run', '') === '') {
+if (!args.includes('--dry-run')) {
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true })
   writeFileSync(out, JSON.stringify(snapshot, null, 2) + '\n')
 }

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T22:52:20.102Z",
+  "updated": "2026-12-15T22:56:18.420Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -427,7 +427,7 @@
       "path": "infra/spiral-home",
       "test": "node --test infra/spiral-home/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T22:52:19.718Z",
+      "testsAt": "2026-12-15T22:56:18.090Z",
       "testsSummary": "pass 13, fail 0",
       "review": "findings",
       "reviewNote": "15.12 code-review E6.5 (Standards+Spec, 6f571f3..HEAD): 6+5 находок, P1 0; P2 группа dsh/порядок групп, тесты-строки, ссылки без якоря; P3 README/план/бэклог — в бэклоге",
@@ -435,7 +435,7 @@
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
-      "testsStreak": 17,
+      "testsStreak": 18,
       "reviewStreak": 0,
       "polygonStreak": 0,
       "reviewAt": "2026-12-15T05:14:01.867Z"
@@ -486,7 +486,7 @@
       "path": "infra/spiral-finance",
       "test": "node --test infra/spiral-finance/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T22:52:20.102Z",
+      "testsAt": "2026-12-15T22:56:18.419Z",
       "testsSummary": "pass 10, fail 0",
       "review": "pass",
       "reviewNote": "16.12 code-review (Standards+Spec, origin/main..HEAD): 2 прохода; P1 0/P2 0 после исправлений; P3 декомпрессия без лимита — в бэклог; ядро 10/10, смоук 76 сессий/58 субагентских",
@@ -494,7 +494,7 @@
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 4,
+      "testsStreak": 5,
       "reviewStreak": 1,
       "polygonStreak": 0,
       "reviewAt": "2026-12-15T22:14:52.484Z"

@@ -2,7 +2,7 @@
  * Host half of Spiral Home: one read-only snapshot route for the home panel.
  * It reads a fixed set of project files and never accepts a path from the request.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { buildSnapshot } from '../spiral-finance/core.mjs'
@@ -195,10 +195,17 @@ export async function financeData({ root, now = Date.now(), fetchImpl = fetch, s
   const prebuiltFile = snapshotFile === null ? null : (snapshotFile || join(root, 'var', 'finance', 'snapshot.json'))
   let snapshotData = null
   let snapshotSource = 'computed'
+  let snapshotAgeMs = null
+  let snapshotStale = false
   if (prebuiltFile && existsSync(prebuiltFile)) {
     try {
       const prebuilt = readJson(prebuiltFile)
-      if (prebuilt && prebuilt.schema === 'finance-snapshot/1') { snapshotData = prebuilt; snapshotSource = 'file' }
+      if (prebuilt && prebuilt.schema === 'finance-snapshot/1') {
+        snapshotData = prebuilt
+        snapshotSource = 'file'
+        snapshotAgeMs = Math.max(0, now - statSync(prebuiltFile).mtimeMs)
+        snapshotStale = snapshotAgeMs > 15 * 60_000
+      }
     } catch {}
   }
   if (!snapshotData) {
@@ -226,6 +233,8 @@ export async function financeData({ root, now = Date.now(), fetchImpl = fetch, s
   return {
     ok: true,
     snapshotSource,
+    snapshotAgeMs,
+    snapshotStale,
     version: VERSION,
     generatedAt: new Date(now).toISOString(),
     snapshot: snapshotData,
