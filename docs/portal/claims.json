@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-15T23:19:34.384Z",
+  "generatedAt": "2026-12-15T23:46:31.192Z",
   "base": "origin/main",
-  "branch": "fix/notes-second-opinion-1",
+  "branch": "docs/spiral-ui-plan-1",
   "versions": [
     {
       "project": "tgbridge",
