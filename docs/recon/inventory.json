@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T23:16:50.100Z",
-  "commit": "61862b3",
+  "generatedAt": "2026-12-15T23:18:23.295Z",
+  "commit": "f3d5817",
   "totals": {
     "files": 1676,
-    "bytes": 17559793,
+    "bytes": 17561041,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 69
     },
     "typeBytes": {
-      "docs": 6296561,
+      "docs": 6297129,
       "other": 207375,
-      "config": 424021,
-      "code": 3134318,
-      "tests": 1297353,
+      "config": 424294,
+      "code": 3134383,
+      "tests": 1297695,
       "assets": 5811730,
       "data": 148223,
       "shell": 240212
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "d46112fad52ab28739124ebb5711884f47ae7e84cd67e2cdfe5812f96d36f283"
+    "hash": "8789bb32c6ee1686fc74bbd1b75259f16bc4f002cf52e70f400dc7b6a4d81363"
   },
   "modules": [
     {
@@ -284,8 +284,8 @@
       "description": "Notes from selected text in DSH sessions, stored locally per session",
       "status": "🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 32515,
-      "hash": "89280f47c153835591217b19d27400622b626562e2c8554302482f8fbff9ef34",
+      "bytes": 32922,
+      "hash": "c8ce0e21d080a9a9c62f1e7811361ade60e408335518986c923376b08299f738",
       "source": "package"
     },
     {
@@ -629,8 +629,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 267148,
-      "sha256": "124fd0d86cb304015bc3f70cbcedf20873665b909b5dae8d6b0e28d60c6e7e31"
+      "bytes": 267518,
+      "sha256": "c8b0c53cc84a05b615b6c6e3e1a4465eb5b5c5deaeb03633c9cce2b5aba5eaf0"
     },
     {
       "path": "docs/backup-checks.md",
@@ -2027,8 +2027,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 15475,
-      "sha256": "871bf6263e2c2da0503b2873329c6bb892f58f4e08c028ecf668ace907e297d8"
+      "bytes": 15748,
+      "sha256": "a9281bf2d2af7cec0f23c2b966d322bf9547ba89c9f9979a01b6eecbbac38fa4"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2213,8 +2213,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 21873,
-      "sha256": "61c7b9699945781a7bf7df924ec743d6b2c1b0f493c3d843e2e5ed5ec6ace878"
+      "bytes": 22071,
+      "sha256": "337024ee61be189a2b67d5a9b1ba03c1e94013f3e7b7adc4047819d54313e922"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6611,8 +6611,8 @@
     {
       "path": "infra/spiral-notes/client.js",
       "type": "code",
-      "bytes": 23355,
-      "sha256": "7ab90fadc606029af525606b23bb9c15ac0122334fea361ceb0b4bc443b973ec"
+      "bytes": 23420,
+      "sha256": "6706c5e020d56fa415aca7b18bf1ca31bed210d2c223114765032e7d16f01693"
     },
     {
       "path": "infra/spiral-notes/cordis.patch.yml",
@@ -6647,8 +6647,8 @@
     {
       "path": "infra/spiral-notes/test/notes.test.mjs",
       "type": "tests",
-      "bytes": 6806,
-      "sha256": "e5aaab2f9b475f0c43275f18c1b071961d62b98999a030179136e96c68b00efb"
+      "bytes": 7148,
+      "sha256": "d80619ed38c303ee7165dc158c5c1089a733415c7fdf92f6c1ca5158c6c99c22"
     },
     {
       "path": "infra/spiral-site/docker-compose.yml",

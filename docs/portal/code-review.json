@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T23:16:49.580Z",
+  "updated": "2026-12-15T23:18:20.196Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -447,18 +447,18 @@
       "path": "infra/spiral-notes",
       "test": "node --test infra/spiral-notes/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T23:16:49.574Z",
+      "testsAt": "2026-12-15T23:18:20.113Z",
       "testsSummary": "pass 6, fail 0",
-      "testsStreak": 21,
+      "testsStreak": 22,
       "review": "pass",
-      "reviewNote": "16.12 notes redaction sync (Standards+Spec): P1/P2 0; JWT/Basic/URL/email sync с bookmarks; 6 тестов",
-      "reviewStreak": 1,
+      "reviewNote": "16.12 notes second opinion (Standards+Spec): P1 save caps fixed (quote 4000/comment 2000/tag 160/anchor 400, clean before write); validation/duplicates/promote-exists/fresh export/revoke/storage sync, threat model explicit; P2 multi-tab lost updates + untested storage/promote/storage race — в бэклоге; optimizer: duplicate sk removed earlier, fresh export no stale text",
+      "reviewStreak": 2,
       "evidence": "inbox/second-opinion-code-spiral-notes-memory.md",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
       "polygonStreak": 0,
-      "reviewAt": "2026-12-15T23:05:30.489Z"
+      "reviewAt": "2026-12-15T23:18:20.196Z"
     },
     {
       "id": "stratum-mcp",

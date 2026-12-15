@@ -200,13 +200,13 @@ window.__ModuleLoader__.load({
         } catch {}
       }
       const save = () => {
-        const quote = redact(selected).trim()
-        const body = redact(comment).trim()
+        const quote = clean(selected, 4000)
+        const body = clean(comment, 2000)
         if (!quote && !body) { setError('Выдели текст или напиши заметку.'); return }
         const current = readNotes(sessionId)
         if (current.error) { setError(current.error); setStoreError(current.error); return }
         const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-        const note = { id, sessionId, quote, comment: body, tag: redact(tag).trim(), anchor, createdAt: new Date().toISOString() }
+        const note = { id, sessionId, quote, comment: body, tag: clean(tag, 160), anchor: clean(anchor, 400), createdAt: new Date().toISOString() }
         try {
           const next = [note, ...current.notes]
           window.localStorage.setItem(KEY(sessionId), JSON.stringify(next))
@@ -249,9 +249,10 @@ window.__ModuleLoader__.load({
       const resetCandidates = () => {
         try {
           const current = readCandidates()
-          if (current.candidates.length) window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(current.candidates))
+          const next = Array.from(new Map(current.candidates.map((c) => [c.id, c])).values())
+          if (next.length) window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next))
           else window.localStorage.removeItem(CANDIDATES_KEY)
-          setCandidates(current.candidates); setCandError(''); setExportText('')
+          setCandidates(next); setCandError(''); setExportText('')
         } catch { setCandError('Не удалось сбросить повреждённых кандидатов.') }
       }
       const downloadExport = () => {
