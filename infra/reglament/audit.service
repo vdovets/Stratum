@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: сводка аудита DSH
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh audit 'node scripts/control-audit-report.mjs --days 1 --tg'
+Nice=10
+TimeoutStartSec=3600

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-15",
   "note": "Реестр фоновых задач контура: одна строка на задачу. Статусы — в status.json (его пишет scripts/tasks-report.mjs --write). Правка состава — только здесь.",
   "tasks": [
     {
@@ -32,38 +32,38 @@
     {
       "id": "pr-behind",
       "title": "Догон behind PR",
-      "kind": "dsh",
-      "sessionTitle": "Догон behind PR с авто-мержем",
+      "kind": "host",
       "schedule": "ежечасно",
       "command": "node scripts/pr-update-all.mjs --apply",
-      "note": "этап 1: уходит на systemd, из расписания DSH снимается"
+      "note": "systemd-таймер (infra/reglament), сессия DSH снята после проверки",
+      "unit": "pr-behind.timer"
     },
     {
       "id": "plane-am",
       "title": "Дайджест Plane (утро)",
-      "kind": "dsh",
-      "sessionTitle": "Утренний дайджест Plane",
+      "kind": "host",
       "schedule": "ежедневно 08:00",
       "command": "node scripts/plane-digest.mjs",
-      "note": "этап 1: systemd"
+      "note": "systemd-таймер (infra/reglament), сессия DSH снята после проверки",
+      "unit": "plane-am.timer"
     },
     {
       "id": "plane-pm",
       "title": "Дайджест Plane (вечер)",
-      "kind": "dsh",
-      "sessionTitle": "Вечерний дайджест Plane",
+      "kind": "host",
       "schedule": "ежедневно 20:00",
       "command": "node scripts/plane-digest.mjs evening",
-      "note": "этап 1: systemd"
+      "note": "systemd-таймер (infra/reglament), сессия DSH снята после проверки",
+      "unit": "plane-pm.timer"
     },
     {
       "id": "audit",
       "title": "Сводка аудита DSH",
-      "kind": "dsh",
-      "sessionTitle": "Ежедневная сводка аудита DSH в Telegram",
+      "kind": "host",
       "schedule": "ежедневно 09:00",
       "command": "node scripts/control-audit-report.mjs --days 1 --tg",
-      "note": "этап 1: systemd"
+      "note": "systemd-таймер (infra/reglament), сессия DSH снята после проверки",
+      "unit": "audit.timer"
     },
     {
       "id": "github-loop",
@@ -145,6 +145,24 @@
       "schedule": "воскресенье, 10:00",
       "command": "docs/recon/PLAN.md",
       "note": "остаётся за ИИ: диагноз"
+    },
+    {
+      "id": "host-pulse",
+      "title": "Пульс хоста",
+      "kind": "host",
+      "unit": "host-pulse.timer",
+      "schedule": "ежедневно 07:30",
+      "command": "node scripts/host-pulse.mjs --tg",
+      "note": "systemd-таймер (infra/reglament); отчёт в тему «Хост»"
+    },
+    {
+      "id": "circle",
+      "title": "Недельный отчёт «Круг»",
+      "kind": "host",
+      "unit": "circle.timer",
+      "schedule": "Пн 09:00",
+      "command": "node scripts/circle-metric.mjs --tg",
+      "note": "systemd-таймер (infra/reglament); отчёт в Telegram"
     }
   ]
 }
