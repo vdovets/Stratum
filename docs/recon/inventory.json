@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T17:50:23.745Z",
-  "commit": "aec3a5f",
+  "generatedAt": "2026-12-15T17:52:32.689Z",
+  "commit": "e55cae4",
   "totals": {
     "files": 1609,
-    "bytes": 17335551,
+    "bytes": 17337348,
     "byType": {
       "docs": 726,
       "other": 31,
@@ -16,9 +16,9 @@
       "shell": 65
     },
     "typeBytes": {
-      "docs": 6225787,
+      "docs": 6227462,
       "other": 206311,
-      "config": 407556,
+      "config": 407678,
       "code": 3040039,
       "tests": 1267257,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "ac4914a31b7e42e4caef38fee632e8dd2198a64f8e6617cc952fd41f11538747"
+    "hash": "421901908563a9773912d0a341743b9045a03fa3ed50949d722765ea79c6c6ab"
   },
   "modules": [
     {
@@ -390,7 +390,7 @@
       "version": "0.1.0",
       "path": "",
       "description": "",
-      "status": "⏸ запланирован 2026-12-15 (E6.2); кода/вкладки/установки ещё нет",
+      "status": "🕓 запланирован 2026-12-15 (E6.2); кода/вкладки/установки ещё нет",
       "files": 0,
       "bytes": 0,
       "hash": "",
@@ -629,8 +629,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 264858,
-      "sha256": "146d280c3703672c09134f3a9938f0eebff5d8275dd1108253698332fac36a2c"
+      "bytes": 265683,
+      "sha256": "71cfbb496c520f2df4944d3ecf3fd89c1e0d92966b9287556991aff20b89c9d8"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1019,8 +1019,8 @@
     {
       "path": "docs/finance-plugin.md",
       "type": "docs",
-      "bytes": 14018,
-      "sha256": "50e1e5ffdd48d416e367a0ff19e633784eec0b0dfb7fedb70a8f7bb4b17e3ecb"
+      "bytes": 14653,
+      "sha256": "4d3c5769120f91a34781345818cd81f27a01a164e24616baf1a5dbbe69a9c38a"
     },
     {
       "path": "docs/github-rules.md",
@@ -1679,8 +1679,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 155399,
-      "sha256": "616c6c1761a3652229571b3e598f548f890b6528a05ba23ab9cc0c7bea58f8bb"
+      "bytes": 155337,
+      "sha256": "19b2df863349ed25676e613cd88d8d7f80ac7231aafbb495b2462fc111d11850"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2333,8 +2333,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 53315,
-      "sha256": "bf9d9f1041b3d60bb5bfc698759a9b6811d8f959c460cd119ebe42ab807e709a"
+      "bytes": 53437,
+      "sha256": "2313265eb8cd3110b6efb7bc82f28298a7bdef317402a258be9a1e35f481086c"
     },
     {
       "path": "docs/program/README.md",
@@ -2615,8 +2615,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 43628,
-      "sha256": "fb7f70555a5ab274825cfcbf8000d9e346e2744b16a0ba7129bcb1230503b917"
+      "bytes": 43630,
+      "sha256": "144cb0647325346a06903808a2630798a99f835a69d0433f54c42de68d2fbef8"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2657,8 +2657,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 68262,
-      "sha256": "29fef57a66eaca225e89a3b0b2fc944a6ffa2843ad9e00c775c33f4a780cb6bc"
+      "bytes": 68263,
+      "sha256": "5c4ed3f58eb58734f93356e35ea84f7acbde1c1e6f23fe429be27fcc9d604faa"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -3983,8 +3983,8 @@
     {
       "path": "docs/sessions/2026-12-14-spiral-ui-tabs.md",
       "type": "docs",
-      "bytes": 8646,
-      "sha256": "37055bd58ec2aaf062e7e0ab0d7b2243986edb7e84a109c9a462a544b8f9446f"
+      "bytes": 8920,
+      "sha256": "c31396616c2149f0139e9e7e9bd44688077b2098cf4103aba827d46b273eb0b4"
     },
     {
       "path": "docs/sessions/2026-12-14-triplex-12.md",
