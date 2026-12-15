@@ -7,11 +7,13 @@
  * @invariants No network, no writes, no secrets; missing price/top-up is null
  *            ("нет данных"), never a made-up zero.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { zstdDecompressSync } from 'node:zlib'
 
 export const SCHEMA = 'finance-snapshot/1'
+const MAX_FILES = 5000
+const MAX_FILE_BYTES = 32 * 1024 * 1024
 const MSK_OFFSET_MS = 3 * 60 * 60 * 1000
 const PRICE_FIELDS = ['input', 'cacheRead', 'cacheWrite', 'output']
 
@@ -30,7 +32,9 @@ export function parsePrices(raw) {
     const row = {}
     let ok = true
     for (const field of PRICE_FIELDS) {
-      const n = Number(value[field])
+      const raw = value[field]
+      if (raw === null || raw === undefined || raw === '') { ok = false; break }
+      const n = Number(raw)
       if (!Number.isFinite(n) || n < 0) { ok = false; break }
       row[field] = n
     }
@@ -118,6 +122,11 @@ export function readSessionText(text, { id = '', sinceMs = 0, prices = {}, now =
       if (data.parentSession) session.parentSession = String(data.parentSession)
       if (data.delegationDepth != null) session.delegationDepth = Number(data.delegationDepth) || 0
     }
+    if (event.type === 'request/header' && event.data?.header?.config) {
+      const cfg = event.data.header.config
+      if (!provider && cfg.provider) provider = String(cfg.provider)
+      if (!model && cfg.model) model = String(cfg.model)
+    }
     if (event.type === 'request/context' && event.data) {
       provider = String(event.data.provider || provider || '')
       model = String(event.data.model || model || '')
@@ -132,8 +141,8 @@ export function readSessionText(text, { id = '', sinceMs = 0, prices = {}, now =
     addUsage(sessionTokens, usage)
     session.requests += 1
     addUsage(session.tokens, usage)
-    session.provider = session.provider || provider || 'unknown'
-    session.model = session.model || model || 'unknown'
+    session.provider = provider || session.provider || 'unknown'
+    session.model = model || session.model || 'unknown'
 
     const dayRow = session.byDay.get(day) || { day, requests: 0, tokens: emptyTokens(), costUsd: 0, unpriced: 0 }
     dayRow.requests += 1
@@ -168,7 +177,7 @@ function walkSessionFiles(root) {
     try { entries = readdirSync(dir, { withFileTypes: true }) } catch { return }
     for (const entry of entries) {
       const full = join(dir, entry.name)
-      if (entry.isFile() && entry.name === 'session.v4.jsonl.zstd') files.push(full)
+      if (entry.isFile() && entry.name === 'session.v4.jsonl.zstd' && files.length < MAX_FILES) files.push(full)
       else if (entry.isDirectory() && depth < 3) visit(full, depth + 1)
     }
   }
@@ -180,7 +189,10 @@ export function readSessions(root, { sinceMs = 0, prices = {}, now = Date.now() 
   const sessions = []
   for (const file of walkSessionFiles(root)) {
     let text
-    try { text = zstdDecompressSync(readFileSync(file)).toString('utf8') } catch { continue }
+    try {
+      if (statSync(file).size > MAX_FILE_BYTES) continue
+      text = zstdDecompressSync(readFileSync(file)).toString('utf8')
+    } catch { continue }
     const id = file.split(/[\\/]/).slice(-2, -1)[0]?.replace(/^session-/, '') || ''
     sessions.push(readSessionText(text, { id, sinceMs, prices, now }))
   }
@@ -189,22 +201,40 @@ export function readSessions(root, { sinceMs = 0, prices = {}, now = Date.now() 
 
 export function classifySession(session, tasks = []) {
   const list = Array.isArray(tasks) ? tasks : Array.isArray(tasks?.tasks) ? tasks.tasks : []
-  const title = String(session.title || '').trim()
-  const dshTasks = list.filter((t) => t && (t.kind === 'dsh' || !t.kind))
-  const match = title
-    ? dshTasks.find((t) => t.title && (title === t.title || title.includes(t.title) || t.title.includes(title)))
-    : null
+  const title = String(session.title || '').trim().toLowerCase()
+  const dshTasks = list.filter((t) => t && t.kind === 'dsh')
+  let match = null
+  for (const task of dshTasks) {
+    for (const [source, value] of [['sessionTitle', task.sessionTitle], ['title', task.title]]) {
+      const candidate = String(value || '').trim().toLowerCase()
+      if (!title || !candidate) continue
+      const ok = source === 'sessionTitle'
+        ? (title === candidate || title.startsWith(candidate + ' ') || title.startsWith(candidate + ' ·') || title.startsWith(candidate + ':'))
+        : title === candidate
+      if (ok) {
+        match = { task, source }
+        break
+      }
+    }
+    if (match) break
+  }
   return {
     scheduled: Boolean(match),
-    taskId: match?.id || '',
-    taskTitle: match?.title || '',
-    classifiedBy: 'title',
+    taskId: match?.task?.id || '',
+    taskTitle: match?.task?.title || '',
+    classifiedBy: match?.source || 'none',
   }
 }
 
 function dshTitles(tasks = []) {
   const list = Array.isArray(tasks) ? tasks : Array.isArray(tasks?.tasks) ? tasks.tasks : []
-  return list.filter((t) => t && t.kind === 'dsh').map((t) => t.title)
+  const out = []
+  for (const t of list) {
+    if (!t || t.kind !== 'dsh') continue
+    if (t.title && !out.includes(t.title)) out.push(t.title)
+    if (t.sessionTitle && !out.includes(t.sessionTitle)) out.push(t.sessionTitle)
+  }
+  return out
 }
 
 export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now = Date.now(), days = 30 } = {}) {
@@ -289,15 +319,24 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
   const accounts = new Map()
   for (const row of topups || []) {
     if (!row || !row.provider) continue
-    const cur = accounts.get(row.provider) || { provider: row.provider, topups: 0, spentUsd: 0, remainingUsd: null, currency: row.currency || 'USD' }
+    const accountName = String(row.account || 'default')
+    const currency = String(row.currency || 'USD')
+    const key = `${row.provider}|${accountName}|${currency}`
+    const cur = accounts.get(key) || {
+      provider: String(row.provider), account: accountName, currency,
+      topups: 0, spentUsd: 0, remainingUsd: null, spentBasis: 'period',
+    }
     cur.topups += Number(row.amount) || 0
-    accounts.set(row.provider, cur)
+    accounts.set(key, cur)
   }
-  for (const account of accounts.values()) {
+  const allAccounts = [...accounts.values()]
+  const hasUnknownProvider = sessions.some((s) => s.requests && (!s.provider || s.provider === 'unknown'))
+  for (const account of allAccounts) {
     const rows = sessions.filter((s) => s.requests && s.provider && s.provider.startsWith(account.provider))
-    const unknown = rows.some((s) => s.unpricedRequests > 0 || s.provider === 'unknown')
+    const sameGroup = allAccounts.filter((a) => a.provider === account.provider && a.currency === account.currency).length
+    const unknown = hasUnknownProvider || rows.some((s) => s.unpricedRequests > 0)
     account.spentUsd = rows.reduce((n, s) => n + (s.costUsd || 0), 0)
-    account.remainingUsd = unknown ? null : account.topups - account.spentUsd
+    account.remainingUsd = (unknown || sameGroup > 1) ? null : account.topups - account.spentUsd
   }
 
   const sortedDays = [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day))
@@ -312,8 +351,8 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
       costUsd: totals.unpricedRequests ? null : totals.costUsd,
       partialCostUsd: totals.unpricedRequests ? totals.costUsd : null,
     },
-    byDay: sortedDays,
-    byModel: [...byModel.values()].sort((a, b) => b.tokens.total - a.tokens.total),
+    byDay: sortedDays.map((d) => ({ ...d, costUsd: d.unpriced ? null : d.costUsd, partialCostUsd: d.unpriced ? d.costUsd : null })),
+    byModel: [...byModel.values()].sort((a, b) => b.tokens.total - a.tokens.total).map((m) => ({ ...m, costUsd: m.unpriced ? null : m.costUsd, partialCostUsd: m.unpriced ? m.costUsd : null })),
     sessions: sessionsOut.sort((a, b) => b.tokens.total - a.tokens.total),
     scheduled: {
       ...scheduled,
@@ -333,7 +372,7 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
       ...subagents,
       share: totals.tokens.total ? subagents.tokens / totals.tokens.total : null,
     },
-    accounts: [...accounts.values()],
+    accounts: allAccounts,
   }
 }
 

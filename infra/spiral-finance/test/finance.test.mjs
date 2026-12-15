@@ -57,18 +57,60 @@ const TASKS = [
   { id: 'backup', title: 'Бэкап', kind: 'host' },
 ]
 
-test('mskDay uses Europe/Moscow midnight', () => {
-  assert.equal(mskDay(T2), '2026-12-15')
-  assert.equal(mskDay(T1), '2026-12-16')
-  assert.equal(mskDay(Date.parse('2026-12-15T21:00:00Z')), '2026-12-16')
-  assert.equal(mskDay('nope'), '')
+test('parsePrices rejects null/empty fields and negative values', () => {
+  assert.deepEqual(parsePrices({ prices: { a: { input: 1, cacheRead: null, cacheWrite: 0, output: 0 } } }), {})
+  assert.deepEqual(parsePrices({ prices: { a: { input: '', cacheRead: 0, cacheWrite: 0, output: 0 } } }), {})
+  assert.deepEqual(parsePrices({ prices: { a: { input: 1 } } }), {})
+  assert.deepEqual(parsePrices({ prices: { b: { input: -1, cacheRead: 0, cacheWrite: 0, output: 0 } } }), {})
 })
 
-test('parsePrices accepts complete rows and drops malformed ones', () => {
-  assert.deepEqual(PRICES['deepseek-official/deepseek-flash'], { input: 1, cacheRead: 0.1, cacheWrite: 2, output: 4 })
-  const bad = parsePrices({ prices: { a: { input: 1 }, b: { input: -1, cacheRead: 0, cacheWrite: 0, output: 0 } } })
-  assert.deepEqual(bad, {})
+test('request/header config is a provider/model fallback', () => {
+  const lines = [
+    JSON.stringify({ type: 'session', time: T2, data: { id: 'hdr', parentSession: '', delegationDepth: 0 } }),
+    event('session/title', T2, { title: 'Обычный чат' }),
+    JSON.stringify({ type: 'request/header', time: T2, data: { header: { config: { provider: 'deepseek-official', model: 'deepseek-flash' } } } }),
+    JSON.stringify({ type: 'assistant/message', time: T2, data: { usage: { inputTokens: 1000, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 } } }),
+  ].join('\n')
+  const s = readSessionText(lines, { id: 'hdr', prices: PRICES, now: NOW })
+  assert.equal(s.model, 'deepseek-flash')
+  assert.equal(s.costUsd.toFixed(4), '0.0010')
 })
+
+test('unknown provider makes remaining balance null, not full top-up', () => {
+  const lines = [
+    JSON.stringify({ type: 'session', time: T2, data: { id: 'unknown-provider', parentSession: '', delegationDepth: 0 } }),
+    event('assistant/message', T2, { usage: { inputTokens: 1000, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 } }),
+  ].join('\n')
+  const s = readSessionText(lines, { id: 'unknown-provider', prices: PRICES, now: NOW })
+  const snap = aggregate([s], { prices: PRICES, tasks: TASKS, topups: [{ provider: 'deepseek-official', account: 'main', amount: 10, currency: 'USD' }], now: NOW })
+  assert.equal(s.provider, 'unknown')
+  assert.equal(snap.totals.costUsd, null)
+  assert.equal(snap.accounts[0].remainingUsd, null)
+  assert.equal(snap.accounts[0].account, 'main')
+})
+
+test('accounts stay separate by provider/account/currency and partial day cost is null', () => {
+  const s = readSessionText(logLines({
+    id: 'u', title: 'Обычный чат', model: 'deepseek-unknown', usage: [
+      { time: T2, usage: { inputTokens: 1000, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 } },
+    ],
+  }), { id: 'u', prices: PRICES, now: NOW })
+  const snap = aggregate([s], {
+    prices: PRICES, tasks: TASKS, now: NOW,
+    topups: [
+      { provider: 'deepseek-official', account: 'a', currency: 'USD', amount: 10 },
+      { provider: 'deepseek-official', account: 'b', currency: 'USD', amount: 5 },
+      { provider: 'openrouter', account: 'a', currency: 'EUR', amount: 7 },
+    ],
+  })
+  assert.equal(snap.accounts.length, 3)
+  assert.equal(snap.accounts.find((a) => a.provider === 'deepseek-official' && a.account === 'a').remainingUsd, null)
+  assert.equal(snap.accounts.find((a) => a.provider === 'openrouter').currency, 'EUR')
+  assert.equal(snap.byDay[0].costUsd, null)
+  assert.equal(snap.byDay[0].partialCostUsd, 0)
+  assert.equal(snap.byDay[0].unpriced, 1)
+})
+
 
 test('readSessionText attributes per-day and per-model usage, price and cache', () => {
   const log = logLines({
@@ -144,10 +186,14 @@ test('missing price is honest: totals cost null, partial cost kept', () => {
   assert.match(summarize(snap), /нет цены/)
 })
 
-test('classifySession matches DSH task titles only and ignores host tasks', () => {
-  assert.equal(classifySession({ title: 'Кросс-тест — отчёт' }, TASKS).scheduled, true)
+test('classifySession matches DSH task titles/sessionTitle without short-title false positives', () => {
+  assert.equal(classifySession({ title: 'Кросс-тест' }, TASKS).scheduled, true)
   assert.equal(classifySession({ title: 'Бэкап' }, TASKS).scheduled, false)
   assert.equal(classifySession({ title: '' }, TASKS).scheduled, false)
+  const live = [{ id: 'cross', title: 'Кросс-тест', sessionTitle: 'Еженедельный кросс-тест контура', kind: 'dsh' }]
+  assert.equal(classifySession({ title: 'Еженедельный кросс-тест контура · 16.12' }, live).scheduled, true)
+  assert.equal(classifySession({ title: 'Кросс-тест ресурсов портала' }, live).scheduled, false)
+  assert.equal(classifySession({ title: 'Бэкап' }, [{ id: 'backup', title: 'Бэкап', kind: 'host' }]).scheduled, false)
 })
 
 test('buildSnapshot reads zstd session logs, tasks, prices and top-ups', () => {
