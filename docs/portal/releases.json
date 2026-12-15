@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.38.3",
+      "tag": "portal-v1.38.3",
+      "date": "2026-12-15",
+      "commit": "4f8fc77",
+      "summary": "docs(portal): refresh the analytics snapshot for 2026-12-15 (#835)"
+    },
+    {
+      "project": "portal",
       "version": "1.38.2",
       "tag": "portal-v1.38.2",
       "date": "2026-12-14",
