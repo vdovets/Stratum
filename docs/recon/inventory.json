@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:22:07.543Z",
-  "commit": "7f79104",
+  "generatedAt": "2026-12-15T22:42:02.735Z",
+  "commit": "303c242",
   "totals": {
-    "files": 1649,
-    "bytes": 17454752,
+    "files": 1659,
+    "bytes": 17487469,
     "byType": {
       "docs": 737,
       "other": 32,
-      "config": 187,
-      "code": 327,
-      "tests": 209,
+      "config": 193,
+      "code": 329,
+      "tests": 211,
       "assets": 88,
       "data": 2,
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6281347,
+      "docs": 6282337,
       "other": 207375,
-      "config": 416962,
-      "code": 3073836,
-      "tests": 1283365,
+      "config": 419001,
+      "code": 3095968,
+      "tests": 1290805,
       "assets": 5811730,
       "data": 148223,
-      "shell": 231914
+      "shell": 232030
     },
     "modules": 29,
     "codeModules": 20,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "0168d599a1f57f997748d6090fd8d85faa1f0fe97daf046b39d96d12bd102dc0"
+    "hash": "84901b650ab4129e26987329421f38d3a6ae109b09473eeafee35fd2667a3cf7"
   },
   "modules": [
     {
@@ -2703,6 +2703,12 @@
       "sha256": "f63d7b2dd989226525cd25ef7a1256ac6c75bcad9f432ed56ea470ec3e250fc9"
     },
     {
+      "path": "docs/reglament/notify.json",
+      "type": "config",
+      "bytes": 301,
+      "sha256": "6d4f22fefa55454020689ce3b19168525b4499d8edf5bd7bcc49ef16085cb3d0"
+    },
+    {
       "path": "docs/reports/2026-12-05-plugin-vet-notezh.md",
       "type": "docs",
       "bytes": 5669,
@@ -4211,14 +4217,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 4353,
-      "sha256": "ed31a38c04076be29142fe8979a4fd57367f8d6094b5db08db89f092f04a1283"
+      "bytes": 4969,
+      "sha256": "f676195421667539c263914c28add0e1f3318c51a282eca139e97bcb0904d805"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 7267,
-      "sha256": "4adc181d18c3c4fe3c38e114ddfc77cee25f88ec113ab21264a8ce41e1b22f91"
+      "bytes": 7856,
+      "sha256": "f2eed9c2974fc9f0f3a417ea0b1f58cabc021068dd6e683b2b0d3a5679d664d0"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6189,6 +6195,18 @@
       "sha256": "3a2c237e75926c2ea130dcbedc0aeb452fd2f65392a826c7730140e66cbfbcb0"
     },
     {
+      "path": "infra/reglament/debt-sweep.service",
+      "type": "config",
+      "bytes": 321,
+      "sha256": "eb7d839eb20d650e5cb07c7f40da7ea889dc67bc08c0dd6f301a881ad191a0d7"
+    },
+    {
+      "path": "infra/reglament/debt-sweep.timer",
+      "type": "config",
+      "bytes": 209,
+      "sha256": "e3915a9f0bf927b7fc6b90d1ac2947b98910f0b1b19e1426ee90903ac65fe9eb"
+    },
+    {
       "path": "infra/reglament/host-pulse.service",
       "type": "config",
       "bytes": 285,
@@ -6199,6 +6217,18 @@
       "type": "config",
       "bytes": 179,
       "sha256": "40f50b25434c0fd4e712b4d07f199a351a277a2a27124ccb35fd856e60634a20"
+    },
+    {
+      "path": "infra/reglament/log-watch.service",
+      "type": "config",
+      "bytes": 343,
+      "sha256": "18278e55a88792cda181d794480e47216285d32e19c78942f494a00f4f362b5d"
+    },
+    {
+      "path": "infra/reglament/log-watch.timer",
+      "type": "config",
+      "bytes": 200,
+      "sha256": "6d7c3dc9dcc50eeb4cf054e84ca31d01556b7c5b5de6fd3f3ed9c5fc0338f18d"
     },
     {
       "path": "infra/reglament/plane-am.service",
@@ -6251,14 +6281,14 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 4103,
-      "sha256": "843816543e4447515787c8a510b1454cc9bce47e4c9bf4e902d666404f41a4e2"
+      "bytes": 4477,
+      "sha256": "29d263465fec6bf30e8faa54647bd6e6eef75f9e39d1d8ab74fc0aa139e837fd"
     },
     {
       "path": "infra/reglament/run.sh",
       "type": "shell",
-      "bytes": 1417,
-      "sha256": "36370ef4a70a98192226d28199b3516f7106780ad5cfc9ed81300d1700eb7716"
+      "bytes": 1533,
+      "sha256": "ccfbb6a43ffe9d3ee3cf587ffa6f1a217c9d3cee8bf891805c2155ad4f23c3de"
     },
     {
       "path": "infra/reglament/savings-weekly.service",
@@ -9063,6 +9093,18 @@
       "sha256": "fcd43ad833468bd024fe29709feb5f0ac3c174d5fdb72adf7b8ca8ad1b845a3a"
     },
     {
+      "path": "scripts/debt-sweep.mjs",
+      "type": "code",
+      "bytes": 7220,
+      "sha256": "abe5c4584fb7f9add8f8fbf7365d50bcd1c862b876d509d5530161438f756a86"
+    },
+    {
+      "path": "scripts/debt-sweep.test.mjs",
+      "type": "tests",
+      "bytes": 2966,
+      "sha256": "b2c74c58332272e2e0992f55c88910fddee1b7ed56788aa9d008dba6169a5637"
+    },
+    {
       "path": "scripts/deploy-journal.sh",
       "type": "shell",
       "bytes": 3442,
@@ -9577,6 +9619,18 @@
       "type": "tests",
       "bytes": 1367,
       "sha256": "29907dd891d342c950843d92a86b03ab08b6859465a4d1930abb5df4e8c9a7f2"
+    },
+    {
+      "path": "scripts/log-watch.mjs",
+      "type": "code",
+      "bytes": 14912,
+      "sha256": "51f3eb016ac6ca3653dc3958338d6841bd9c6b2b99e196dbedcdd791451499d1"
+    },
+    {
+      "path": "scripts/log-watch.test.mjs",
+      "type": "tests",
+      "bytes": 4474,
+      "sha256": "3ff5ba70fec7c81a1f736b2b8e2a68df0b41df658a767a5dabb0769ed5baa793"
     },
     {
       "path": "scripts/mail-test.mjs",
@@ -10291,6 +10345,12 @@
       "type": "tests",
       "bytes": 7650,
       "sha256": "61b761c6776695d091bf92021ebb7303891e9eed4708fdd8a4c5a34822f2af27"
+    },
+    {
+      "path": "tmp/lw-state.json",
+      "type": "config",
+      "bytes": 76,
+      "sha256": "518b196b2a9f583dd519ddfa746d67bbdbb710e6a2e6197df4c213ef2dff95d4"
     }
   ]
 }
