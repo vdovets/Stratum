@@ -18,11 +18,13 @@ if ! flock -n 9; then
   exit 0
 fi
 
+LOGS_DIR="/srv/stratum/volume/inbox/reglament/logs"
+mkdir -p "$LOGS_DIR"
 {
   echo "=== $(date -Is) $ID"
   docker exec -w /workspace "$CONTAINER" sh -c "$CMD"
-} >> "$LOG" 2>&1
-rc=$?
+} 2>&1 | tee -a "$LOG" >> "$LOGS_DIR/$ID.log"
+rc=${PIPESTATUS[0]}
 
 # Журнал запусков для «Сэкономлено» (scripts/savings-report.mjs): одна строка JSON.
 RUNS="/srv/stratum/volume/inbox/reglament/runs.jsonl"

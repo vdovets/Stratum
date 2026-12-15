@@ -181,6 +181,15 @@
       "schedule": "ежедневно 09:10",
       "command": "node scripts/plane-reconcile.mjs --send",
       "note": "systemd-таймер (infra/reglament); расхождения — в тему «Планер · алерты»"
+    },
+    {
+      "id": "log-watch",
+      "title": "Сторож логов регламента",
+      "kind": "host",
+      "unit": "log-watch.timer",
+      "schedule": "каждый час :25",
+      "command": "node scripts/log-watch.mjs --tg --mail",
+      "note": "логи/коды в inbox/reglament; дедуп state.json; top-3 похожих (bge-m3) + микровызов клерка (2–5k) → тема «Алерты» + alert@stratum.is; норма — тишина"
     }
   ]
 }
