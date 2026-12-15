@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: снимок аналитики портала
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=analytics-refresh.service
+
+[Install]
+WantedBy=timers.target

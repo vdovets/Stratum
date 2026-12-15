@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:48:14.769Z",
-  "commit": "3e6297b",
+  "generatedAt": "2026-12-15T22:50:22.877Z",
+  "commit": "3e76e5a",
   "totals": {
-    "files": 1663,
-    "bytes": 17501887,
+    "files": 1666,
+    "bytes": 17507728,
     "byType": {
       "docs": 737,
       "other": 32,
-      "config": 195,
+      "config": 197,
       "code": 330,
       "tests": 212,
       "assets": 88,
       "data": 2,
-      "shell": 67
+      "shell": 68
     },
     "typeBytes": {
-      "docs": 6285329,
+      "docs": 6285782,
       "other": 207375,
-      "config": 420445,
+      "config": 421385,
       "code": 3105075,
       "tests": 1291680,
       "assets": 5811730,
       "data": 148223,
-      "shell": 232030
+      "shell": 236478
     },
     "modules": 29,
     "codeModules": 20,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "44cde1e27230c951198cfa11eeeb53df1cae9989b365d08c950b53ef7426dcb4"
+    "hash": "2cf6dbf93c8be563decae937c00b13a8ed664416117379b30ff58a78a6e87f78"
   },
   "modules": [
     {
@@ -4217,14 +4217,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 5354,
-      "sha256": "06bbab8eada7a957b80b34360016844d9a4c3c5b0c51709c23abd8363b8fdd4d"
+      "bytes": 5646,
+      "sha256": "72a9846195e231a6ed8f27bb1eceb6a91a74e0f7348b5d72ff2400cc1c9bdab2"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 7964,
-      "sha256": "4cac8a1c705bcb004be48f6fe64c998666a821ffe3ef17a9558f89e6783beee5"
+      "bytes": 8370,
+      "sha256": "d4b335f191d20267a04bd41b8f1d2983881fa2bd9d4dbfd170d71c68d79a3539"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6159,6 +6159,18 @@
       "sha256": "343681050c229b33b836e6cacb176bf76dea8d5096d8ba5d212d5e46eb4dcd0e"
     },
     {
+      "path": "infra/reglament/analytics-refresh.service",
+      "type": "config",
+      "bytes": 322,
+      "sha256": "f0f8290ec07994da4c08b5981367a4c0f8d72bef72202a42c77bc10e255405ee"
+    },
+    {
+      "path": "infra/reglament/analytics-refresh.timer",
+      "type": "config",
+      "bytes": 212,
+      "sha256": "726f321b93bd4037b9ccc92a6b8881e8279a9e8d4843407def345ffd39800c0c"
+    },
+    {
       "path": "infra/reglament/audit-snapshot.service",
       "type": "config",
       "bytes": 326,
@@ -6293,8 +6305,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 4631,
-      "sha256": "7ad229c9b07597beb45b213848233357e621f26e12dbfdbae4e6225a83a61adc"
+      "bytes": 4792,
+      "sha256": "8b40c6f3347af5c952b05eb773e6f4b784a3a20a5b2b9aaa63185c471f7c60ca"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -8851,6 +8863,12 @@
       "type": "tests",
       "bytes": 2799,
       "sha256": "358dd8cf6fbdc85bf7ac7accf957c8f0686121fb9bef215abfe1348d457d74bb"
+    },
+    {
+      "path": "scripts/analytics-refresh-run.sh",
+      "type": "shell",
+      "bytes": 4448,
+      "sha256": "e799f2dadb02ddbba444fe4080ae2cb416b1406ce6a715a7356266be99fe4148"
     },
     {
       "path": "scripts/analytics.mjs",
