@@ -379,6 +379,7 @@
 | PL-26 | `@stratum/ingress` | 0.2.0 | одна дверь для внешних событий: ключ на источник, карантин, файл вместо хода | ❓ установка/деплой не подтверждены; код `infra/ingress` |
 | PL-27 | `@stratum/spiral-adapter` | 0.1.0 | контракт Spiral↔DSH v1 и boundary.js | ❓ установка в профиль не подтверждена; код `infra/spiral-adapter` |
 | PL-28 | `stratum-mcp` | 0.2.0 | read-only MCP-сервер Stratum: журнал сигналов и снимок рынка BTC | ❓ установка не подтверждена; код `infra/stratum-mcp` |
+
 ## Рецепты (/ask)
 
 Ответы, которые проверяются как объекты. Источник — `docs/recipes.json`;

@@ -13,7 +13,7 @@ status: в работе
 ## Контракт
 Только client.js/тесты/версия/доки Spiral-плагинов и реестр кода; live профиль и прод не трогаем; сеть только существующий snapshot.
 ## План
-1) вкладки/схема — done; 2) реестр — done; 3) портал — done; 4) E6.8 — сделано; 5) E6.7 авто/DOM-якорь — сделано; 6) E6.9 заметки→память — ревьюер прогнан (findings); 7) E6.5 плагины-папки — ревьюер прогнан (findings, P1 0); 8) реестр сущностей/портал — сделано; 9) стражи/PR — в работе.
+1) вкладки/схема — done; 2) реестр — done; 3) портал — done; 4) E6.8 — сделано; 5) E6.7 авто/DOM-якорь — сделано; 6) E6.9 заметки→память — ревьюер прогнан (findings); 7) E6.5 плагины-папки — ревьюер прогнан (findings, P1 0); 8) реестр сущностей — сделано; 9) стражи/PR — в работе; 10) портал core: страница под изменение обновлена, проверка зелёная — зелёный.
 ## Сделано
 `@stratum/spiral-home` 0.3.0 (12 тестов): вкладка «Плагины» — папки-группы из реестра кода и `package.json`, поиск/фильтр, read-only; `@stratum/spiral-notes` 0.2.0 (6 тестов): заметки + кандидаты в память (карантин, ручное повышение/отклонение, экспорт MD с redaction и экранированием, лимит 200, без авто-правил), якорь DSH; правило реестра сущностей: каждый `infra/*/package.json` имеет PL-строку в registry/matrix, гейт `entity-registry-check` (19 модулей, 28 PL-строк); портал core — постоянный отдельный последний пункт плана; после прогона обязателен ревьюер (`reviewAt`); `/code-review.html` таблица с `thead`/`scope`.
 ## Проверки
@@ -26,10 +26,10 @@ status: в работе
 приёмка: 5 вопросов до кода — inbox/acceptance/2026-12-14-spiral-ui-tabs.md; 6 — 2026-12-15-spiral-bookmarks.md; 5 — 2026-12-15-spiral-bookmarks-auto.md; 5 — 2026-12-15-spiral-bookmarks-dom.md; 6 — 2026-12-15-spiral-notes-memory.md; 5 — 2026-12-15-reviewer-rule.md (после кода); 6 — 2026-12-15-spiral-plugins-folders.md (до кода); 5 — 2026-12-15-entity-registry-rule.md (до кода).
 ## Публикация
 нет
-долгов заведено: 29 / в очередь: 25
+долгов заведено: 32 / в очередь: 28
 ## Дифф
 infra/spiral-home/*, infra/spiral-notes/*, infra/spiral-bookmarks/*; docs/portal/{plugins.md,code-review.json,code_review_page.py}, docs/dsh-plugins.md, docs/{recon/{registry.md,matrix.md,PLAN.md},plan-and-goal.md}, docs/program/plan.json, scripts/{portal-sync.mjs,code-review-loop.mjs,code-review-loop.test.mjs,entity-registry-check.mjs,entity-registry-check.test.mjs}, .agents/skills/recon/SKILL.md, AGENTS.md, .github/workflows/plugins-ci.yml, docs/backlog.md, карточка.
-Правило: сущность без PL-строки в registry/matrix не проходит гейт; портал core — постоянный отдельный последний пункт каждого плана (и этого тоже). E6.10 заблокирован: STT только в telegram-bridge; E6.5 — следующий доступный пункт. Ревью E6.5 — 6+5 находок, P1 0, P2/P3 в бэклоге; ревью E6.9 ранее 6+7, P1 исправлены.
+Правило: сущность без PL-строки в registry/matrix не проходит гейт; портал core — постоянный отдельный последний пункт каждого плана (и этого тоже). E6.10 заблокирован: STT только в telegram-bridge; E6.5 — следующий доступный пункт. Ревью правила (Standards+Spec) — 5+5 находок, P1 0; P2/P3 в бэклоге; ревью E6.5 ранее 6+5, P1 0.
 Простыми словами: заметка может стать кандидатом в память, но сначала лежит в карантине и ждёт ручного «да» владельца.
 Простыми словами: в Spiral Home появилась вкладка «Плагины» — папки из реального реестра с поиском, только чтение.
 стражи: логик 3, навигатор 5, методист 4
