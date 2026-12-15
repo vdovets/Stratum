@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T22:43:34.584Z",
-  "commit": "203ced5",
+  "generatedAt": "2026-12-15T22:45:41.547Z",
+  "commit": "79697a5",
   "totals": {
     "files": 1663,
-    "bytes": 17497788,
+    "bytes": 17501083,
     "byType": {
       "docs": 737,
       "other": 32,
@@ -16,9 +16,9 @@
       "shell": 67
     },
     "typeBytes": {
-      "docs": 6282750,
+      "docs": 6285203,
       "other": 207375,
-      "config": 419603,
+      "config": 420445,
       "code": 3104397,
       "tests": 1291680,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "c23333f931b84b8a508d0bb2a1bcc66f7a1739d4ee7cca1e2ec3a2cfc4bee1a4"
+    "hash": "421fa6ac12b43e559b689ede4c674fdba4aa01095de88f00686630f7427e8851"
   },
   "modules": [
     {
@@ -401,8 +401,8 @@
     {
       "path": ".agents/skills/code-review/SKILL.md",
       "type": "docs",
-      "bytes": 4178,
-      "sha256": "ac529476a2d9700f50f4b466e02d285226d1ad0c9a996f63c96f9eef2b3bdb5c"
+      "bytes": 4858,
+      "sha256": "ab27a78ff06968006ccd56f5a5c2e1490b025144016738d30782fb95a9c4d09c"
     },
     {
       "path": ".agents/skills/deploy-check/SKILL.md",
@@ -563,8 +563,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 53384,
-      "sha256": "084d7b0d90d21d4cb01bb350f187f98cead5cb3c82b1e86cf9003046c245b83a"
+      "bytes": 55127,
+      "sha256": "93eb018c7934c289b10961c53cb4591c6c79ff2cf834f5ac98263111572d62c0"
     },
     {
       "path": "docs/access.md",
@@ -2003,8 +2003,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1169,
-      "sha256": "d67aca395c15a518cdb4bb84984cb69dc38e5a81ed3fe4b755097eab06b55fec"
+      "bytes": 1162,
+      "sha256": "cdf16e6e6fa6953013b2f6440f274ef3bb4ab47d62f3430fc8baed9b01dc3dcc"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2357,8 +2357,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 53775,
-      "sha256": "cfff5be5445b6ffb1b58b5d67e2e21f5a516ef0ed1ef2bbcac02cf06c670099c"
+      "bytes": 54624,
+      "sha256": "26ba54eea859f61f87ea2d28cb34cc533bc9204725d29b12cf88559ec67dbdd6"
     },
     {
       "path": "docs/program/README.md",
@@ -4019,8 +4019,8 @@
     {
       "path": "docs/sessions/2026-12-14-spiral-ui-tabs.md",
       "type": "docs",
-      "bytes": 9533,
-      "sha256": "4ba7882fb110f9eb3efae2c6b9befce810f9347fc3a7d94ee61c5ac8b566c629"
+      "bytes": 9570,
+      "sha256": "2ae5da102f42e8f90699af09459433b7d443a9b4c1d48d1023304edf196d9583"
     },
     {
       "path": "docs/sessions/2026-12-14-triplex-12.md",
@@ -4073,8 +4073,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30448,
-      "sha256": "3660cffc0a607381264d565bc1459dbebe8d1e78aa8ad8db93121d576afd1d8a"
+      "bytes": 30441,
+      "sha256": "c0dd7d6ec278b7ab8dad596e7e5bc8a54e76b6889a5ab141ab850ee4477b4ab3"
     },
     {
       "path": "docs/share-sheet-ios.md",
