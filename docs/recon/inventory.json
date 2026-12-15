@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-15T21:51:19.741Z",
-  "commit": "555c2fd",
+  "generatedAt": "2026-12-15T21:54:34.793Z",
+  "commit": "eb0fa14",
   "totals": {
     "files": 1627,
-    "bytes": 17369458,
+    "bytes": 17369684,
     "byType": {
       "docs": 731,
       "other": 31,
@@ -16,10 +16,10 @@
       "shell": 66
     },
     "typeBytes": {
-      "docs": 6254445,
+      "docs": 6254629,
       "other": 206311,
       "config": 411386,
-      "code": 3040332,
+      "code": 3040374,
       "tests": 1267257,
       "assets": 5811730,
       "data": 148223,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "e6aab21bb3162127ac94294c3eb82c4dd3af4854e5b50c8fb14c15fd58ec9596"
+    "hash": "38129cda8d0a3e3584fdea415d1a9c3000ba1dad848b439f3d8906558aa8bdc0"
   },
   "modules": [
     {
@@ -1643,8 +1643,8 @@
     {
       "path": "docs/inventory-engine.md",
       "type": "docs",
-      "bytes": 7668,
-      "sha256": "169f782a946a19e768e8e89b01dc8f60b3c1130853b92583a34964bcbe2198d9"
+      "bytes": 7852,
+      "sha256": "0912f3fa1306a90f5562853ef4c2a2fc6df0060638e402a797b8db159a62297a"
     },
     {
       "path": "docs/inventory-system.md",
@@ -9905,8 +9905,8 @@
     {
       "path": "scripts/recon-tg.mjs",
       "type": "code",
-      "bytes": 2453,
-      "sha256": "a70dfb57fdfb430f1489a3f404d766e91858c68af398d69f876e4458079800b4"
+      "bytes": 2495,
+      "sha256": "b8a769b98c471b020858ebf87719453199028120723a0687df86b1ab0260d3c7"
     },
     {
       "path": "scripts/registry-check.mjs",
