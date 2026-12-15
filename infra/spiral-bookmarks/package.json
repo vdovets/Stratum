@@ -1,0 +1,16 @@
+{
+  "name": "@stratum/spiral-bookmarks",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Stratum",
+  "description": "Quick message bookmarks, a left timeline and resume context for DSH conversations",
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "exports": { ".": "./index.js", "./client": "./client.js" },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md", "CHANGELOG.md", "LICENSE"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-conversation"] }
+  }
+}

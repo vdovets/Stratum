@@ -15,6 +15,11 @@ window.__ModuleLoader__.load({
     const PORTAL = 'https://core.offlinenet.io'
     const API = '/api/stratum-spiral-home/state'
     const REFRESH_MS = 60_000
+    const TABS = [
+      { id: 'overview', title: 'Обзор' },
+      { id: 'map', title: 'Живая схема' },
+      { id: 'plugins', title: 'Плагины' },
+    ]
 
     const SECTIONS = [
       {
@@ -110,6 +115,15 @@ window.__ModuleLoader__.load({
         fontSize: '12px',
       },
       error: { color: 'var(--dsw-alias-label-danger, #b00020)', fontSize: '12.5px', marginTop: '8px' },
+      tabs: { display: 'flex', gap: '4px', marginTop: '16px', borderBottom: '1px solid var(--dsw-alias-border-l1, #dcdcdc)', flexWrap: 'wrap' },
+      tab: { border: 'none', background: 'transparent', color: 'var(--dsw-alias-label-tertiary, #666)', padding: '8px 12px', cursor: 'pointer', borderBottom: '2px solid transparent', font: 'inherit', fontSize: '13px' },
+      tabActive: { color: 'var(--dsw-alias-label-primary, #111)', borderBottomColor: 'var(--dsw-alias-label-primary, #111)', fontWeight: 600 },
+      map: { display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' },
+      mapRow: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' },
+      mapNode: { padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)', minWidth: '150px' },
+      mapNodeActive: { borderColor: 'var(--dsw-alias-label-primary, #111)', fontWeight: 600 },
+      mapArrow: { color: 'var(--dsw-alias-label-tertiary, #666)', fontSize: '18px' },
+      mapMeta: { color: 'var(--dsw-alias-label-tertiary, #666)', fontSize: '12px' },
       section: { marginTop: '22px' },
       sectionHead: { display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' },
       h2: { margin: '0 0 8px', fontSize: '17px', fontWeight: 600 },
@@ -165,6 +179,18 @@ window.__ModuleLoader__.load({
       cardTitle: { fontSize: '15px', fontWeight: 600 },
       cardText: { color: 'var(--dsw-alias-label-tertiary, #666)', fontSize: '12.5px', flex: 1 },
       cardLink: { color: 'var(--dsw-alias-label-secondary, #444)', fontSize: '12px' },
+      search: {
+        width: '100%',
+        maxWidth: '460px',
+        boxSizing: 'border-box',
+        padding: '8px 10px',
+        marginTop: '10px',
+        borderRadius: 'var(--dsw-radius-sm, 6px)',
+        border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)',
+        background: 'transparent',
+        color: 'inherit',
+        font: 'inherit',
+      },
       foot: {
         marginTop: '24px',
         paddingTop: '14px',
@@ -225,8 +251,77 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function LiveMap({ snapshot }) {
+      const plan = snapshot && snapshot.plan
+      const stages = (plan && plan.stages) || []
+      const current = plan && plan.current
+      const next = plan && plan.next
+      return h('section', { style: S.section, 'data-spiral-map': true },
+        h('h2', { style: S.h2 }, 'Живая блок-схема'),
+        h('p', { style: S.meta }, `Сейчас: ${current || '—'} · Далее: ${next || '—'} · Снимок ${formatTime(snapshot && snapshot.generatedAt)}`),
+        h('div', { style: S.map }, stages.map((stage, index) => h('div', { style: S.mapRow, key: stage.id },
+          h('div', { style: { ...S.mapNode, ...(stage.id === current ? S.mapNodeActive : {}) } },
+            h('div', {}, h('code', { style: S.code }, stage.id), ' ', stage.title || ''),
+            h('div', { style: S.mapMeta }, `${statusText(stage.status)} · пунктов ${(stage.items || []).length}`),
+          ),
+          index < stages.length - 1 ? h('span', { style: S.mapArrow, 'aria-hidden': true }, '→') : null,
+        ))),
+        h('p', { style: S.meta }, `Реальные счётчики снимка: заявок ${(snapshot && snapshot.claims || []).length}, заметок ${(snapshot && snapshot.notes || []).length}, событий ${(snapshot && snapshot.events || []).length}.`),
+      )
+    }
+
+    function pluginMark(value) {
+      return { pass: '✓', findings: '⚠', fail: '✗', pending: '—' }[value] || '—'
+    }
+
+    function PluginsTab({ plugins }) {
+      const [query, setQuery] = useState('')
+      const needle = query.trim().toLowerCase()
+      const visible = (plugins || []).filter((row) => !needle || `${row.name} ${row.description} ${row.group} ${row.id}`.toLowerCase().includes(needle))
+      const groups = []
+      for (const row of visible) {
+        let group = groups.find((item) => item.name === row.group)
+        if (!group) { group = { name: row.group, rows: [] }; groups.push(group) }
+        group.rows.push(row)
+      }
+      return h('section', { style: S.section, 'data-spiral-plugins': true },
+        h('h2', { style: S.h2 }, 'Плагины'),
+        h('p', { style: S.meta }, 'Папки плагинов из реального реестра кода; только чтение, новых запросов нет.'),
+        h('input', {
+          type: 'search',
+          value: query,
+          style: S.search,
+          placeholder: 'Поиск по имени, описанию, группе',
+          'aria-label': 'Поиск плагинов',
+          onChange: (event) => setQuery(event.target.value),
+        }),
+        visible.length
+          ? groups.map((group) => h('section', { key: group.name, style: S.section, 'aria-label': `Папка ${group.name}` },
+            h('h3', { style: S.h3 }, `${group.name} · ${group.rows.length}`),
+            h('ul', { style: S.list }, group.rows.map((row) => h('li', { key: row.id, style: S.row },
+              h('div', { style: S.rowTop },
+                h('b', { style: S.itemTitle }, row.name),
+                h('span', { style: S.badge }, row.version || '—'),
+              ),
+              h('div', { style: S.meta }, [row.id, row.path].filter(Boolean).join(' · ')),
+              row.description
+                ? h('div', { style: S.noteText }, row.description)
+                : h('p', { style: S.empty }, 'Описания нет.'),
+              h('div', { style: S.mapRow },
+                h('span', { style: S.badge }, `тесты: ${pluginMark(row.tests)}`),
+                h('span', { style: S.badge }, `ревьюер: ${pluginMark(row.review)}`),
+                h('span', { style: S.badge }, `полигон: ${pluginMark(row.polygon)}`),
+                h('a', { href: PORTAL + row.link, target: '_blank', rel: 'noreferrer', style: S.cardLink }, 'Открыть в реестре →'),
+              ),
+            ))),
+          ))
+          : h('p', { style: S.empty }, (plugins && plugins.length) ? 'Ничего не найдено.' : 'Реестр плагинов пуст или недоступен.'),
+      )
+    }
+
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
+      const [tab, setTab] = useState('overview')
       const [snapshot, setSnapshot] = useState(null)
       const [loading, setLoading] = useState(false)
       const [error, setError] = useState('')
@@ -289,6 +384,7 @@ window.__ModuleLoader__.load({
       const claims = (snapshot && snapshot.claims) || []
       const notes = (snapshot && snapshot.notes) || []
       const events = (snapshot && snapshot.events) || []
+      const plugins = (snapshot && snapshot.plugins) || []
 
       return h('div', { ref: rootRef, style: S.page, 'data-spiral-home': true },
         h('header', { style: S.head },
@@ -311,75 +407,83 @@ window.__ModuleLoader__.load({
         ),
         h('p', { style: S.lead },
           'Живой снимок проекта: план, заявки, заметки и события. Обновляется раз в минуту или кнопкой; только чтение.'),
+        h('nav', { style: S.tabs, role: 'tablist', 'aria-label': 'Разделы Spiral' },
+          TABS.map((item) => h('button', {
+            key: item.id, type: 'button', role: 'tab', 'aria-selected': tab === item.id,
+            style: { ...S.tab, ...(tab === item.id ? S.tabActive : {}) }, onClick: () => setTab(item.id),
+          }, item.title))),
         error ? h('p', { style: S.error, role: 'alert' }, 'Хост не ответил: ' + error) : null,
         snapshot
           ? h('p', { style: S.status },
-            `Снимок ${formatTime(snapshot.generatedAt)} · версия ${snapshot.version || '—'} · заявок ${claims.length}, заметок ${notes.length}, событий ${events.length}`)
+            `Снимок ${formatTime(snapshot.generatedAt)} · версия ${snapshot.version || '—'} · заявок ${claims.length}, заметок ${notes.length}, событий ${events.length}, плагинов ${plugins.length}`)
           : h('p', { style: S.status }, loading ? 'Читаю живой снимок…' : 'Снимок ещё не загружен.'),
 
-        h(Section, { title: 'План', meta: plan ? `сейчас ${plan.current || '—'} · далее ${plan.next || '—'}` : '' },
-          plan
-            ? h('div', { style: S.cols },
-              h('div', {},
-                h('h3', { style: S.h3 }, 'Этапы'),
-                plan.stages.length
-                  ? h('ul', { style: S.list }, plan.stages.map(planRow))
-                  : h('p', { style: S.empty }, 'Этапов нет.'),
-              ),
-              h('div', {},
-                h('h3', { style: S.h3 }, 'Контуры'),
-                plan.contours.length
-                  ? h('ul', { style: S.list }, plan.contours.map(planRow))
-                  : h('p', { style: S.empty }, 'Контуров нет.'),
-                plan.pulse && plan.pulse.now
-                  ? h('p', { style: S.meta }, plan.pulse.now)
-                  : null,
-              ),
-            )
-            : h('p', { style: S.empty }, 'План не найден на хосте.'),
-        ),
-
-        h(Section, { title: 'Заявки', meta: claims.length ? `${claims.length} живых` : '' },
-          claims.length
-            ? h('ul', { style: S.list }, claims.map((claim) => h('li', { key: claim.id, style: S.row },
-              h('div', { style: S.rowTop },
-                h('b', {}, claim.topic || 'без темы'),
-                h('span', { style: S.meta }, `${claim.age_min} мин · осталось ${Math.max(0, claim.ttl - claim.age_min)} мин`),
-              ),
-              h('div', { style: S.meta }, claim.session || claim.id),
-              h('div', { style: S.paths },
-                claim.paths.slice(0, 3).join(', ') + (claim.paths.length > 3 ? ` … ещё ${claim.paths.length - 3}` : '')),
-            )))
-            : h('p', { style: S.empty }, 'Живых заявок нет.'),
-        ),
-
-        h(Section, { title: 'Заметки', meta: notes.length ? `${notes.length} живых` : '' },
-          notes.length
-            ? h('ul', { style: S.list }, notes.map((note) => h('li', { key: note.id, style: S.row },
-              h('div', { style: S.rowTop },
-                h('b', {}, note.topic || 'без темы'),
-                h('span', { style: S.meta }, `${note.read ? '✓' : '•'} ${formatTime(note.ts)}`),
-              ),
-              h('div', { style: S.meta },
-                `${note.from || '—'} → ${note.to === 'all' ? 'всем' : (note.to || '—')}`),
-              h('div', { style: S.noteText }, note.text),
-            )))
-            : h('p', { style: S.empty }, 'Живых заметок нет.'),
-        ),
-
-        h(Section, { title: 'События', meta: events.length ? `${Math.min(8, events.length)} из ${events.length}` : '' },
-          events.length
-            ? h('ul', { style: S.list }, events.slice(0, 8).map((event, index) => h('li', {
-              key: `${event.ts}-${event.type}-${index}`, style: S.row,
-            },
-              h('div', { style: S.rowTop },
-                h('code', { style: S.code }, event.type),
-                h('span', { style: S.meta }, formatTime(event.ts)),
-              ),
-              h('div', { style: S.meta }, event.module || '—'),
-            )))
-            : h('p', { style: S.empty }, 'Событий нет.'),
-        ),
+        tab === 'overview' ? h('div', {}, 
+          h(Section, { title: 'План', meta: plan ? `сейчас ${plan.current || '—'} · далее ${plan.next || '—'}` : '' },
+            plan
+              ? h('div', { style: S.cols },
+                h('div', {},
+                  h('h3', { style: S.h3 }, 'Этапы'),
+                  plan.stages.length
+                    ? h('ul', { style: S.list }, plan.stages.map(planRow))
+                    : h('p', { style: S.empty }, 'Этапов нет.'),
+                ),
+                h('div', {},
+                  h('h3', { style: S.h3 }, 'Контуры'),
+                  plan.contours.length
+                    ? h('ul', { style: S.list }, plan.contours.map(planRow))
+                    : h('p', { style: S.empty }, 'Контуров нет.'),
+                  plan.pulse && plan.pulse.now
+                    ? h('p', { style: S.meta }, plan.pulse.now)
+                    : null,
+                ),
+              )
+              : h('p', { style: S.empty }, 'План не найден на хосте.'),
+          ),
+  
+          h(Section, { title: 'Заявки', meta: claims.length ? `${claims.length} живых` : '' },
+            claims.length
+              ? h('ul', { style: S.list }, claims.map((claim) => h('li', { key: claim.id, style: S.row },
+                h('div', { style: S.rowTop },
+                  h('b', {}, claim.topic || 'без темы'),
+                  h('span', { style: S.meta }, `${claim.age_min} мин · осталось ${Math.max(0, claim.ttl - claim.age_min)} мин`),
+                ),
+                h('div', { style: S.meta }, claim.session || claim.id),
+                h('div', { style: S.paths },
+                  claim.paths.slice(0, 3).join(', ') + (claim.paths.length > 3 ? ` … ещё ${claim.paths.length - 3}` : '')),
+              )))
+              : h('p', { style: S.empty }, 'Живых заявок нет.'),
+          ),
+  
+          h(Section, { title: 'Заметки', meta: notes.length ? `${notes.length} живых` : '' },
+            notes.length
+              ? h('ul', { style: S.list }, notes.map((note) => h('li', { key: note.id, style: S.row },
+                h('div', { style: S.rowTop },
+                  h('b', {}, note.topic || 'без темы'),
+                  h('span', { style: S.meta }, `${note.read ? '✓' : '•'} ${formatTime(note.ts)}`),
+                ),
+                h('div', { style: S.meta },
+                  `${note.from || '—'} → ${note.to === 'all' ? 'всем' : (note.to || '—')}`),
+                h('div', { style: S.noteText }, note.text),
+              )))
+              : h('p', { style: S.empty }, 'Живых заметок нет.'),
+          ),
+  
+          h(Section, { title: 'События', meta: events.length ? `${Math.min(8, events.length)} из ${events.length}` : '' },
+            events.length
+              ? h('ul', { style: S.list }, events.slice(0, 8).map((event, index) => h('li', {
+                key: `${event.ts}-${event.type}-${index}`, style: S.row,
+              },
+                h('div', { style: S.rowTop },
+                  h('code', { style: S.code }, event.type),
+                  h('span', { style: S.meta }, formatTime(event.ts)),
+                ),
+                h('div', { style: S.meta }, event.module || '—'),
+              )))
+              : h('p', { style: S.empty }, 'Событий нет.'),
+          ),
+  
+  ) : tab === 'map' ? h(LiveMap, { snapshot }) : h(PluginsTab, { plugins }),
 
         h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Разделы портала'),
@@ -398,7 +502,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('footer', { style: S.foot },
-          'Spiral Home v0.2 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
+          'Spiral Home v0.3 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
       )
     }
 

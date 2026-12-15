@@ -9,7 +9,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.2.0'
+const VERSION = '0.3.0'
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -128,6 +128,37 @@ function compactPlan(root) {
   }
 }
 
+function pluginGroup(path) {
+  if (path.startsWith('infra/spiral-')) return 'Spiral'
+  if (path.startsWith('infra/dsh-')) return 'DSH'
+  return 'Контур'
+}
+
+function pluginRows(root) {
+  const registry = readJson(join(root, 'docs', 'portal', 'code-review.json'))
+  if (!registry || !Array.isArray(registry.modules)) return []
+  const rows = []
+  for (const module of registry.modules) {
+    if (!module || typeof module.id !== 'string' || typeof module.path !== 'string') continue
+    const pkg = readJson(join(root, module.path, 'package.json'))
+    const name = (pkg && typeof pkg.name === 'string' && pkg.name) || (typeof module.title === 'string' ? module.title : module.id)
+    const version = (pkg && typeof pkg.version === 'string' && pkg.version) || (typeof module.version === 'string' ? module.version : '')
+    rows.push({
+      id: module.id,
+      name,
+      version,
+      description: pkg && typeof pkg.description === 'string' ? pkg.description : '',
+      group: pluginGroup(module.path),
+      path: module.path,
+      tests: String(module.tests || 'pending'),
+      review: String(module.review || 'pending'),
+      polygon: String(module.polygon || 'pending'),
+      link: '/code-review.html',
+    })
+  }
+  return rows.sort((a, b) => a.group.localeCompare(b.group, 'ru') || a.name.localeCompare(b.name, 'ru'))
+}
+
 /** Fixed, read-only snapshot of the project state for the home panel. */
 export function snapshot(root, now = Date.now()) {
   return {
@@ -138,6 +169,7 @@ export function snapshot(root, now = Date.now()) {
     claims: liveClaims(root, now),
     notes: liveNotes(root, now),
     events: recentEvents(root),
+    plugins: pluginRows(root),
   }
 }
 

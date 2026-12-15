@@ -65,7 +65,7 @@ test('client factory registers real sidebar and main slots', async () => {
     await import(url)
     assert.equal(loaded.id, '@stratum/spiral-home')
     const React = {
-      createElement: () => null,
+      createElement: (type, props, ...children) => ({ type, props, children }),
       useEffect: () => {},
       useRef: () => ({ current: null }),
       useState: (value) => [value, () => {}],
@@ -92,7 +92,33 @@ test('client factory registers real sidebar and main slots', async () => {
     assert.equal(sidebar.options.label, 'Spiral')
     assert.equal(main.options.key, 'spiral')
     assert.equal(typeof main.component, 'function')
+    const tree = main.component()
+    assert.ok(JSON.stringify(tree).includes('Плагины'))
+    assert.ok(JSON.stringify(tree).includes('Живая схема'))
   } finally {
     globalThis.window = previous
   }
+})
+
+test('Spiral Home has browser-like tabs and a live map from the snapshot', () => {
+  const client = read('client.js')
+  assert.ok(client.includes('Живая схема'))
+  assert.ok(client.includes("role: 'tablist'"))
+  assert.ok(client.includes('data-spiral-map'))
+  assert.ok(client.includes("setTab(item.id)"))
+  assert.ok(client.includes('stage.id === current'))
+  assert.ok(client.includes('snapshot.claims'))
+})
+
+test('plugins tab groups real registry plugins with search and keeps old tabs', () => {
+  const client = read('client.js')
+  assert.ok(client.includes("{ id: 'plugins', title: 'Плагины' }"))
+  assert.ok(client.includes('data-spiral-plugins'))
+  assert.ok(client.includes("type: 'search'"))
+  assert.ok(client.includes('Открыть в реестре'))
+  assert.ok(client.includes('Реестр плагинов пуст или недоступен'))
+  assert.ok(client.includes('Живая схема'))
+  assert.equal((client.match(/fetch\(/g) || []).length, 1)
+  assert.ok(!client.includes('dangerouslySetInnerHTML'))
+  assert.ok(!client.includes('innerHTML'))
 })

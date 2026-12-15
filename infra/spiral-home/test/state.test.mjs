@@ -48,13 +48,23 @@ function fixture() {
     'not json',
     JSON.stringify({ ts: '2026-12-14T11:55:00Z', type: 'deploy.ok', module: 'deploy', data: { target: 'portal' } }),
   ].join('\n'))
+  mkdirSync(join(root, 'docs', 'portal'), { recursive: true })
+  mkdirSync(join(root, 'infra', 'spiral-notes'), { recursive: true })
+  mkdirSync(join(root, 'infra', 'dsh-control'), { recursive: true })
+  writeFileSync(join(root, 'infra', 'spiral-notes', 'package.json'), JSON.stringify({ name: '@stratum/spiral-notes', version: '0.2.0', description: 'Заметки' }))
+  writeFileSync(join(root, 'infra', 'dsh-control', 'package.json'), JSON.stringify({ name: '@stratum/control', version: '0.7.2', description: 'Контроль' }))
+  writeFileSync(join(root, 'docs', 'portal', 'code-review.json'), JSON.stringify({ modules: [
+    { id: 'spiral-notes', title: '@stratum/spiral-notes', version: '0.1.0', path: 'infra/spiral-notes', tests: 'pass', review: 'findings', polygon: 'pending' },
+    { id: 'dsh-control', title: '@stratum/control', version: '0.7.1', path: 'infra/dsh-control', tests: 'pass', review: 'pending', polygon: 'pending' },
+    { id: 'broken', title: 'нет пути' },
+  ] }))
   return root
 }
 
 test('snapshot contains plan, live claims, notes and recent events', () => {
   const snapshotData = snapshot(fixture(), NOW)
   assert.equal(snapshotData.ok, true)
-  assert.equal(snapshotData.version, '0.2.0')
+  assert.equal(snapshotData.version, '0.3.0')
   assert.equal(snapshotData.plan.current, 'E0.5')
   assert.deepEqual(snapshotData.plan.stages, [{ id: 'E0', title: 'Шина', status: 'done' }])
   assert.equal(snapshotData.claims.length, 1)
@@ -64,6 +74,15 @@ test('snapshot contains plan, live claims, notes and recent events', () => {
   assert.equal(snapshotData.notes[0].read, true)
   assert.equal(snapshotData.events[0].type, 'deploy.ok')
   assert.equal(snapshotData.events.length, 2)
+  assert.equal(snapshotData.plugins.length, 2)
+  const notesPlugin = snapshotData.plugins.find((p) => p.id === 'spiral-notes')
+  assert.equal(notesPlugin.name, '@stratum/spiral-notes')
+  assert.equal(notesPlugin.version, '0.2.0')
+  assert.equal(notesPlugin.description, 'Заметки')
+  assert.equal(notesPlugin.group, 'Spiral')
+  assert.equal(notesPlugin.review, 'findings')
+  assert.equal(notesPlugin.link, '/code-review.html')
+  assert.equal(snapshotData.plugins.find((p) => p.id === 'dsh-control').group, 'DSH')
 })
 
 test('missing files produce an empty snapshot, not a crash', () => {
@@ -74,6 +93,7 @@ test('missing files produce an empty snapshot, not a crash', () => {
   assert.deepEqual(snapshotData.claims, [])
   assert.deepEqual(snapshotData.notes, [])
   assert.deepEqual(snapshotData.events, [])
+  assert.deepEqual(snapshotData.plugins, [])
 })
 
 test('host route is one read-only GET', async () => {

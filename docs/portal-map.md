@@ -108,6 +108,9 @@
 | `/plane.html` | планер: три пространства, участники и роли, что включено в проектах, обложки, как устроены приглашения (из `docs/portal/plane.md`) |
 | `/repositories.html` | наши репозитории: рабочий `Stratum` и зарезервированные имена, как есть (из `docs/repositories.md`) |
 | `/control.html` | контроль и аудит DSH: плагины, страж, история (из `docs/control-and-safety.md`) |
+| `/code-review.html` | реестр кода: модули с галками наших тестов, ревьюера и полигона (из `docs/portal/code-review.json`, `code_review_page.py`) |
+| `/inventory.html` | инвентаризация: правила/механика, снимок файлов/модулей, кнопка запуска, регламент и дата (из `docs/inventory-system.md`, `inventory_page.py`) |
+| `/inventory-engine.html` | движок инвентаризации: скан, реестр, снимок, хеши, отчёт (из `docs/inventory-engine.md`, `inventory_page.py`) |
 | `/registry.html` | реестр тем: папка → тема → задача → сессия, флаги расхождений по снимку таймера `inbox/registry/registry.json` (вне git; `registry_page.py`) |
 | `/commands.html` | готовые фразы для агента в чате (из `docs/portal/commands.md`, `commands_page.py`) |
 | `/spiral.html` | спираль: стадия, три стража, панель модулей и последние события шины, журнал инцидентов, Виток, решения владельца (из `docs/spiral/README.md`, `docs/portal/spiral.md` и `var/spiral/events.jsonl`) |

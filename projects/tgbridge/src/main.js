@@ -144,6 +144,7 @@ if (process.env.BRIDGE_NO_START === '1') {
   };
 } else {
   startAlertServer();
+  require('./features/inventory-api').startScheduler();
   poll();
   // Служебные темы проверяем при старте и раз в сутки: удалённая тема алертов
   // иначе пропадает молча — бот пишет в никуда, а /health остаётся зелёным.

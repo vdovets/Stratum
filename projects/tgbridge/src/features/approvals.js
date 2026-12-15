@@ -197,6 +197,10 @@ function syncState({ rows, stateOf } = {}) {
  * проверялись тестом без открытия порта.
  */
 function routeRequest(req, res) {
+  if (String(req.url || '').startsWith('/inventory')) {
+    require('./inventory-api').handle(req, res);
+    return;
+  }
   // Теги (задание 2): свои маршруты под /tags*, со своим токеном, CORS и лимитом.
   // Отдельный модуль, чтобы приёмник алертов не знал про магазин тегов.
   if (String(req.url || '').startsWith('/tags')) {

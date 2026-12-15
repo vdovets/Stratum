@@ -16,7 +16,7 @@ async function rows(rel) {
   const text = await readFile(path.join(repo, rel), 'utf8')
   return text
     .split('\n')
-    .map((line) => line.match(/^\|\s*((?:ST|DM|CR|TM|DT|NW|BT|PR|DC|EX|PL|RC|BK)-\d+)(?=[\s`|])/))
+    .map((line) => line.match(/^\|\s*((?:ST|DM|CR|TM|DT|NW|BT|PR|DC|EX|PL|EN|RC|BK)-\d+)(?=[\s`|])/))
     .filter(Boolean)
     .map((m) => m[1])
 }

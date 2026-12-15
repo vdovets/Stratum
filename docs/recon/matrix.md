@@ -138,13 +138,14 @@
 | BT-05 Справка (2) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | BT-06 Прочее (7) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | BT-08 Теги (7) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| BT-07 HTTP-приёмник :8098 (5 старых + 5 `/tags*` + `/tags/export`) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| BT-07 HTTP-приёмник :8098 (5 старых + 5 `/tags*` + `/tags/export` + `/registry.json` + 3 `/inventory*`) | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 Сходится всё: `BOT_COMMANDS` = таблица в `telegram-bridge.md` = `bot.html` = 68 команд
 (1.8.0 — `/archive_sync`, 1.12.0 — `/plan`, 1.14.0 — `/topics` и `/dashboard`, 1.15.0 — `/inbox`,
 1.18.0 — `/find`, 1.26.0 — `/registry`).
-BT-07 — HTTP-приёмник `:8098`: 11 маршрутов (5 старых + 5 `/tags*` в 1.17.0 + read-only
-`GET /tags/export` в 1.18.0), в сумму команд не входит, проверяется отдельно.
+BT-07 — HTTP-приёмник `:8098`: 15 маршрутов (5 старых + 5 `/tags*` в 1.17.0 +
+`GET /tags/export` в 1.18.0 + `GET /registry.json` в 1.32.0 + 3 `/inventory/*` в 1.33.2),
+в сумму команд не входит, проверяется отдельно.
 1.20.0 в проде с 2026-12-09 00:14 UTC (67 команд, группы по областям + инструменты
 Telegram, 46 страниц портала — 1.13.0).
 
@@ -188,7 +189,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PR-34 `/second-opinion.html` | ✅ | ✅ | ✅ | выложено 2026-12-07, 34 страницы |
 | PR-35 `/mcp.html` | ✅ | ➖ | ✅ | ➖ | ➖ | ✅ | ➖ | выложена 08.12 23:38 МСК, 35 страниц, v1.5.0 |
 | PR-36 `/claims.html` | ✅ | ✅ | ✅ | слито в `/sessions.html` (PR-37), переход сохранён |
-| PR-37 `/tags.html` | ✅ | ✅ | ✅ | 1.18.0 выложена 2026-12-08 21:19 UTC: единственная страница с JS, данные `/tags/export` раз в минуту |
+| PR-37 `/tags.html` | ✅ | ✅ | ✅ | 1.18.0 выложена 2026-12-08 21:19 UTC: страница с JS, данные `/tags/export` раз в минуту; с 15.12 JS также у `/inventory.html` (PR-69) |
 | PR-38 `/github.html` | ✅ | ✅ | ✅ | выложено 2026-12-09 02:16 МСК, 38 страниц, v1.7.0 |
 | PR-39 `/improvements.html` | ✅ | ✅ | ✅ | выложено 2026-12-09 02:29 МСК, 39 страниц, v1.8.0 |
 | PR-40 `/portal-loop.html` | ✅ | ✅ | ✅ | выложено 2026-12-09 (1.12.0), 13 985 байт |
@@ -240,8 +241,19 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-15 `@stratum/tags` | 0.1.0 | ✅ | окно тегов: слот `conversation.session.header.actions`, id `stratum-tags`, прокси без токена в браузере; установка ждёт деплоя |
 | PL-17 `@stratum/registry` | 0.1.0 | ✅ | окно «Реестр тем»: слот `conversation.session.header.actions`, id `stratum-registry`, `order: 50`, прокси `/api/stratum-registry` без токена в браузере; 7 тестов; установлен 14.12, мост 1.32.0 выложен |
 | PL-16 `@stratum/reconnect` | 0.1.1 | ✅ | сторож связи: сон вкладки/bfcache/залипший повтор, чип в шапке, починка мёртвого журнала; 19 тестов; в графе `rev def2d3761392` с `healJournals`; PWA-прогон 10.12 шёл на 0.1.0 (связь, не журнал) |
-| PL-18 `@stratum/spiral-home` | 0.2.0 | ✅ | дом проекта: `sidebar.panellist` id `spiral` order `-10`, `main` key `spiral`, Fullscreen, шесть ссылок; живой read-only снимок; 10 тестов; PR #745 влит 5d70d96, установлен из main |
+| PL-18 `@stratum/spiral-home` | 0.3.0 | ✅ | дом проекта: `sidebar.panellist` id `spiral` order `-10`, `main` key `spiral`, Fullscreen, шесть ссылок; живой read-only снимок; вкладка «Плагины» (папки из реестра кода, поиск/фильтр); 12 тестов; PR #814 (draft), в профиле 0.2.0 |
 | PL-19 `@stratum/session-folders` | 0.1.0 | ✅ | виртуальные папки сессий в сайдбаре; кнопки «＋ Папка» и «＋ Сессия», меню «В папку»; живое назначение сессии папке проверено; PR #797 |
+| PL-20 `@stratum/spiral-notes` | 0.2.0 | ✅ | заметки + кандидаты в память (карантин, ручное повышение, экспорт MD с redaction/экранированием), реальные якоря DSH, локально; 6 тестов; PR #814 (draft) |
+| PL-21 `@stratum/spiral-bookmarks` | 0.3.0 | ✅ | закладки и хроношкала: слот `conversation.session.header.actions`, id `stratum-spiral-bookmarks`, реальные якоря DSH `data-chat-flow-key`/`data-chat-flow-kind` (reasoning исключён), цель/план/файлы/цитата для возврата, opt-in авто-закладка; 7 тестов; PR #814 (draft) |
+| PL-22 `@stratum/approval-explain` | 0.1.0 | ⏸ | код `infra/approval-explain`; не установлен, функции вошли в `@stratum/control` |
+| PL-23 `@stratum/dsh-laptop-mcp` | 0.1.0 | ✅ | MCP-мост к сенсору ноутбука; установлен (link) по `docs/dsh-plugins.md` |
+| PL-24 `@stratum/dsh-plane-mcp` | 0.1.0 | ⏸ | код `infra/dsh-plane-mcp`; бандл готов, не установлен (ждёт PAT Plane) |
+| PL-25 `@stratum/dsh-stratum-mcp` | 0.1.0 | ❓ | MCP-мост Stratum; код `infra/dsh-stratum-mcp`; установка не подтверждена |
+| PL-26 `@stratum/ingress` | 0.2.0 | ❓ | дверь внешних событий; код `infra/ingress`; установка/деплой не подтверждены |
+| PL-27 `@stratum/spiral-adapter` | 0.1.0 | ❓ | контракт Spiral↔DSH и boundary.js; код `infra/spiral-adapter`; установка в профиль не подтверждена |
+| PL-28 `stratum-mcp` | 0.2.0 | ❓ | read-only MCP-сервер Stratum; код `infra/stratum-mcp`; установка не подтверждена |
+| PL-29 `@stratum/spiral-finance` | 0.1.0 | 🕓 | финансовый плагин-вкладка (E6.2); замысел `docs/finance-plugin.md`; кода/установки ещё нет |
+| EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 
 ## Документы
 
@@ -337,6 +349,9 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-90 `local-dsh-laptop.md` | ➖ | ✅ | 2026-12-14: влит PR #655 (`aeb42d1`); проверка — CI (10/10) и `node --test infra/dsh-laptop/test/*.test.mjs` (26/26), изолированный `DSH_HOME`; живой прогон на T490 за владельцем |
 | DC-91 `norma/contract.md` | ➖ | ✅ | 2026-12-14: контракт сканера корпуса (N0, только чтение); проверка — `node --test scripts/norma.test.mjs` (12/12) и `node scripts/norma.mjs --check` в `pr-ready` |
 | PR-67 `/tools.html` | ➖ | ✅ | 2026-12-14: страница «Инструменты» в меню портала, 1.30.0; проверка — `portal-map-check` и `portal-sync --check` |
+| PR-68 `/code-review.html` | ➖ | ✅ | 2026-12-14: страница «Реестр кода» в PAGES; проверка — `portal-map-check` и `portal-sync --check` |
+| PR-69 `/inventory.html` | ➖ | ✅ | 2026-12-15: страница «Инвентаризация» в PAGES, JS-исключение; проверка — `portal-map-check`, `portal-sync --check` |
+| PR-70 `/inventory-engine.html` | ➖ | ✅ | 2026-12-15: страница «Движок инвентаризации» в PAGES; проверка — `portal-map-check`, `portal-sync --check` |
 | DC-92 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост работает — живой вызов 0,8–1,8 с, отказ 82 мс; проверка — `node infra/laptop-bridge/probe.mjs --tools` и 21 тест |
 | DC-93 `dgs-clean-install.md` | ➖ | ✅ | 2026-12-14: dgs переустановлен, три плагина поставлены приложением; проверка — записи установки в самом документе |
 | DC-94 `windows-desktop.md` | ➖ | ✅ | 2026-12-14: памятка по Windows; проверка — тест BOM в `scripts/windows-plugins.test.mjs` |
@@ -400,3 +415,6 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-108 `mathematics.md` | 📝 | 2026-12-14: маткарта стека; источники внешние; 2 мнение позже |
 | DC-109 `memory-contracts.md` | 🕓 | 2026-12-14: контракты памяти Search/Embed/IndexSnapshot/Provider; локальный провайдер, внешние отложены; тесты `memory-search.test.mjs` |
 | DC-110 `history/memory-module-2026-12-15.md` | ✅ | 2026-12-15: итог памяти (P1–P3, Kuma 31, покрытие/кэш, гибрид); smoke 8/12; откат |
+| DC-111 `inventory-system.md` | ✅ | 2026-12-15: правила/механика инвентаризации, уровни L0–L3, точка сборки; страница PR-69 |
+| DC-112 `inventory-engine.md` | ✅ | 2026-12-15: движок инвентаризации, отчёт/регламент/безопасность; страница PR-70 |
+| DC-113 `finance-plugin.md` | 🕓 | 2026-12-15: зарегистрирован финансовый плагин-вкладка PL-29 (E6.2); код/вкладка/установка — следующие срезы |

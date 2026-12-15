@@ -22,6 +22,10 @@ jobs:
         run: node --test infra/dsh-control/test/*.test.mjs
       - name: Тесты Spiral Home (панель, порядок в меню)
         run: node --test infra/spiral-home/test/*.test.mjs
+      - name: Тесты Spiral Notes (слот заметок)
+        run: node --test infra/spiral-notes/test/*.test.mjs
+      - name: Тесты Spiral Bookmarks (слот закладок, контекст возврата)
+        run: node --test infra/spiral-bookmarks/test/*.test.mjs
       - name: Тесты комплекта полигона (проверки, слой, портал)
         run: node --test infra/dsh-laptop/test/*.test.mjs
       - name: Тесты моста к ноутбуку (проба, бандл, честная ошибка без ноутбука)
@@ -32,6 +36,14 @@ jobs:
         run: node --test infra/dsh/test/*.test.mjs
       - name: Тесты номеров реестра и матрицы (уникальность ID)
         run: node --test scripts/recon-ids.test.mjs
+      - name: Тесты реестра сущностей (PL-строка у каждого infra-пакета)
+        run: node --test scripts/entity-registry-check.test.mjs
+      - name: Реестр сущностей цел
+        run: node scripts/entity-registry-check.mjs --check
+      - name: Тесты движка инвентаризации (скан, хеши, реестр)
+        run: node --test scripts/inventory.test.mjs
+      - name: Инвентарь актуален
+        run: node scripts/inventory.mjs --check
       - name: Тесты сборки конфликтов объединением (реестр, матрица, карта)
         run: node --test scripts/rebase-union.test.mjs
       - name: Тесты брендинга PWA (манифест, иконки, метка)
@@ -115,6 +127,10 @@ jobs:
         run: node --test scripts/gh-guards.test.mjs
       - name: Тесты правила «продукт → страница портала»
         run: node --test scripts/portal-sync.test.mjs
+      - name: Тесты реестра кода (честность статусов, 0 тестов, обязательный --status)
+        run: node --test scripts/code-review-loop.test.mjs
+      - name: Реестр кода цел
+        run: node scripts/code-review-loop.mjs --check
       - name: Тесты закрытия сессии (проверка портала по диффу)
         run: node --test scripts/session-close.test.mjs
       - name: Тесты локального линта портала
@@ -188,6 +204,8 @@ jobs:
           node-version: '22'
       - name: База сравнения — origin/main
         run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+      - name: Ревьюер прогонялся для изменённых модулей
+        run: node scripts/code-review-loop.mjs --check --base origin/main
       - name: Тесты проверки (фикстура 2026-12-07)
         run: node --test scripts/check-branch.test.mjs
       - name: Тесты уборки деревьев (worktree-gc)
