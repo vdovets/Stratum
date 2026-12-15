@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.38.2",
+      "tag": "portal-v1.38.2",
+      "date": "2026-12-14",
+      "commit": "c6fc737",
+      "summary": "docs(memory): record acceptance and Kuma monitor status (#833)"
+    },
+    {
+      "project": "portal",
       "version": "1.38.1",
       "tag": "portal-v1.38.1",
       "date": "2026-12-14",
