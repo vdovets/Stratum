@@ -1,0 +1,10 @@
+[Unit]
+Description=Timer: одноразовое напоминание о первых прогонах
+
+[Timer]
+OnCalendar=2026-12-16 09:30:00
+Persistent=true
+Unit=first-runs-remind.service
+
+[Install]
+WantedBy=timers.target
