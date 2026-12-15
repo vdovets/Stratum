@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: GitHub-цикл (механическая часть)
+
+[Timer]
+OnCalendar=*-*-* 09:30:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=github-cycle.service
+
+[Install]
+WantedBy=timers.target
