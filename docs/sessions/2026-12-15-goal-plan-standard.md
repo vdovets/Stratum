@@ -4,8 +4,8 @@ branch: docs/goal-plan-standard-1
 worktree: .worktrees/goal-plan-standard-1
 session: session-cc852837-403b-4c6e-bb1c-f94c2e9d29dc
 branches: [docs/zodchy-mechanics-1]
-pr: —
-status: в работе
+pr: "#840"
+status: ждёт ревью
 date: 2026-12-15
 guards: логик 5, навигатор 10, методист 7
 ---
