@@ -125,3 +125,9 @@ node scripts/memory-search.mjs --stats                   # объём и све�
   [memory-search](../memory-search.md).
 
 Долги — [docs/backlog.md](../backlog.md), устройство индекса — [memory-search](../memory-search.md).
+
+## Лёгкий лексический слой (16.12.2026)
+
+- `node scripts/memory.mjs "вопрос"` — локальный каталог FTS5/BM25 по `docs/`, карточкам, `inbox/` и выжимке recall: без Ollama, сети и модели; индекс `.cache/memory/memory.sqlite` (600), сборка инкрементальная (≈0,7 с), запрос ≈0,1 с.
+- Приёмка на 8 вопросах 12.12 — 6/8 в топ-3 (порог 6/8); тесты 10/10; векторный `memory-search` (bge-m3) остаётся для смысловых запросов.
+- Подробно — [memory-local.md](../memory-local.md); инструмент `memory_search` (плагин `@stratum/memory-local`) появится в сессиях после установки и рестарта DSH.

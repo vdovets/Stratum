@@ -40,7 +40,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | автообновление карт портала (инструменты, правила, каталог админ-скриптов) | `feat/maps-auto-refresh-1216` | `.worktrees/maps-auto-refresh-1216` | — | в работе | 2026-12-16 |
 | журнал — ночной выпуск 2026-12-16 | `journal/2026-12-16-00` | `.worktrees/journal-2026-12-16-00` | — | в работе | 2026-12-16 |
 | кнопка «Проверить AGENTS» и карта инструментов (комбайн one-gate) | `feat/tools-map-agents-button-1216` | `.worktrees/feat-tools-map-1216` | — | в работе | 2026-12-16 |
-| лёгкая локальная память — каталог FTS5/BM25 | `feat/memory-lexical-1216` | `.worktrees/memory-lexical-1216` | — | в работе | 2026-12-16 |
+| лёгкая локальная память и инструмент memory_search | `feat/memory-lexical-1216` | `.worktrees/memory-lexical-1216` | — | в работе | 2026-12-16 |
 | правило «сначала софт, ИИ — только для анализа» и OCR | `feat/software-first-rule-ocr-1216` | `.worktrees/software-first-rule-ocr-1216` | — | в работе | 2026-12-16 |
 | пресеты Spiral Home в живой профиль DSH — скрипт вставки с бэкапом и откатом | `feat/dsh-profile-presets-1216` | `.worktrees/dsh-profile-presets-1216` | #937 — ждёт мержа владельца | в работе | 2026-12-16 |
 | софт-читалки для сайтов и картинок (экономия токенов) | `feat/software-first-readers-1216` | `.worktrees/software-first-readers-1216` | 936 | в работе | 2026-12-16 |

@@ -67,6 +67,11 @@
           # Включается дочерним плагином пресета: скрывает все глобальные инструменты
           # профиля (terminal/session/MCP/UI), оставляя только свои 15 инструментов
           # пресета. Путь — от файла профиля, куда вставляется этот патч.
+          # Локальный лексический поиск по памяти: инструмент memory_search (scripts/memory.mjs).
+          - id: memory-local
+            name: '@stratum/memory-local'
+            config:
+              root: /workspace
           - id: tool-restrict
             name: ./node_modules/@stratum/spiral-home/presets/tool-restrict/index.js
             config:

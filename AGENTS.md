@@ -12,7 +12,7 @@
 «Где про X» — `node scripts/knowledge-map.mjs --query "X"`; новый документ — `--write`, приёмка `--accept`.
 
 ## Память проекта (2026-12-14)
-Перед чтением — карта и `node scripts/memory-search.mjs --query "…"`; код 4 — индекс отстал (`--allow-stale`).
+Перед чтением — карта и `node scripts/memory-search.mjs --query "…"`; код 4 — индекс отстал (`--allow-stale`). Лексический «где про X» — `node scripts/memory.mjs "…"` (или инструмент `memory_search` в сессии), смысловой — `memory-search`.
 
 ## Спираль: стражи (2026-12-09)
 В конце сессии — Логик, Навигатор, Методист; P1 — в этой же сессии, P2/P3 — бэклог; «без субагентов» — по слову владельца.

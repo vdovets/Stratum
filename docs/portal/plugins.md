@@ -322,3 +322,8 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - `scripts/rules-map.mjs` (`--check/--write/--list/--query`) собирает таблицу из `docs/rules/registry.json` (25 правил) и разделов `AGENTS.md` (32) в `docs/portal/rules.md`; вкладка портала «Карта правил» (`/rules.html`) стоит рядом с «Инструменты».
 - В общий `one-gate` добавлена проверка `rules-map` (14 проверок): карта не отстаёт от реестра правил; то же — в preflight и CI.
 - Обновить карту после правки правила: `node scripts/rules-map.mjs --write`; `rules-check` остаётся проверкой реестра.
+
+### Локальная память и memory_search (16.12.2026)
+- `scripts/memory.mjs` — лёгкий локальный каталог FTS5/BM25 по docs, карточкам, inbox и выжимке recall: `--build/--stats/--query/--accept`; индекс `.cache/memory/memory.sqlite` (600), сборка секундная и инкрементальная, без модели и сети.
+- `@stratum/memory-local` — host-плагин с одним инструментом `memory_search` (топ-5 путей/строк/фрагментов, ≈129 токенов схемы); в `plugins` всех четырёх пресетов; установка — скриптом `scripts/dsh-install-plugins.sh` после мержа.
+- Страница «Память» дополнена лёгким слоем: `docs/memory-local.md` (замер 8 вопросов 6/8, границы, откат).

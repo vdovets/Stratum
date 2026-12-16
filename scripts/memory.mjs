@@ -27,11 +27,21 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import { redact } from './recall.mjs'
+// Маскирование секретов своё (не импорт recall): скрипт самодостаточен для плагина.
+const REDACT_DSN = /[a-z][a-z0-9+.-]*:\/\/[^\s/@]+@/gi
+const REDACT_ASSIGN = /((?:password|passwd|пароль|token|токен|secret|секрет|api[_-]?key|ключ)(?:\s+(?:приложения|доступа))?\s*[:=]?\s+)([^\s,;]{4,})/gi
+const REDACT_LONG = /[A-Za-z0-9+/=_-]{28,}/g
 
-/** Маскирование секретов: штатный redact из recall + присваивание без пробела (`token=…`). */
+function redactText(text) {
+  return String(text || '')
+    .replace(REDACT_DSN, '<dsn>@')
+    .replace(REDACT_ASSIGN, (_m, head) => `${head}«скрыто»`)
+    .replace(REDACT_LONG, '«…»')
+}
+
+/** Маскирование секретов: присваивание с пробелом и без (`token=…`), DSN, длинные блобы. */
 function maskSecrets(text) {
-  return redact(text).text.replace(/((?:password|passwd|token|secret|api[_-]?key|пароль|токен|секрет|ключ)\s*[:=]\s*)([^\s,;]{4,})/gi, '$1«скрыто»')
+  return redactText(text).replace(/((?:password|passwd|token|secret|api[_-]?key|пароль|токен|секрет|ключ)\s*[:=]\s*)([^\s,;]{4,})/gi, '$1«скрыто»')
 }
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))

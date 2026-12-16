@@ -7,8 +7,8 @@
       "name": "Минимум",
       "description": "Рутина/регламент: базовые инструменты без лишних плагинов",
       "order": 10,
-      "tokens": 2586,
-      "tools": 15,
+      "tokens": 2714,
+      "tools": 16,
       "mcp": false,
       "file": "minimum.patch.yml"
     },
@@ -17,8 +17,8 @@
       "name": "Админ",
       "description": "Администрирование: почта, календарь, Диск, Телемост, Яндекс 360 через MCP-шлюз",
       "order": 20,
-      "tokens": 2774,
-      "tools": 18,
+      "tokens": 2903,
+      "tools": 19,
       "mcp": true,
       "file": "admin.patch.yml"
     },
@@ -27,8 +27,8 @@
       "name": "Планер",
       "description": "Планирование: задачи и проекты Plane через MCP-шлюз, без лишних MCP-схем",
       "order": 30,
-      "tokens": 2774,
-      "tools": 18,
+      "tokens": 2903,
+      "tools": 19,
       "mcp": true,
       "file": "planner.patch.yml"
     },
@@ -37,8 +37,8 @@
       "name": "Разработчик",
       "description": "Код: файлы, bash, скиллы, субагенты и веб; без MCP-клиентов",
       "order": 40,
-      "tokens": 5289,
-      "tools": 27,
+      "tokens": 5418,
+      "tools": 28,
       "mcp": false,
       "file": "developer.patch.yml"
     }

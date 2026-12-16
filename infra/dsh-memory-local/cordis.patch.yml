@@ -1,0 +1,7 @@
+# Local lexical memory tool (memory_search) over scripts/memory.mjs.
+# Host plugin; remove this row to roll back. Config root is the project checkout.
+- insert:
+    - id: stratum-memory-local
+      name: '@stratum/memory-local'
+      config:
+        root: /workspace

@@ -110,6 +110,8 @@ jobs:
         run: node --test scripts/dsh-profile-presets.test.mjs
       - name: Тесты лёгкого локального каталога памяти (FTS5/BM25, секреты, пустой корпус)
         run: node --test scripts/memory.test.mjs
+      - name: Тесты плагина локальной памяти (memory_search, отказы, чистый env)
+        run: node --test infra/dsh-memory-local/test/*.test.mjs
       - name: Тест отката установщика ротации (--remove не ставит таймер обратно)
         run: node --test scripts/install-stratum-token-rotation.test.mjs
       - name: Тесты проверки имён плагинов (скоупы, заглушки, вердикты, таблица)

@@ -13,6 +13,13 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TOOLS as GATEWAY_TOOLS } from '../infra/spiral-home/gateway/index.mjs'
+import { buildMemorySearchDefinition } from '../infra/dsh-memory-local/index.js'
+
+/** Схема инструмента memory_search (свой плагин) — считается тем же методом /4. */
+const MEMORY_TOOL = (() => {
+  const def = buildMemorySearchDefinition({ root: '/workspace' })
+  return { name: def.name, description: def.description, parameters: def.parameters }
+})()
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PRESETS_DIR = join(ROOT, 'infra', 'spiral-home', 'presets')
@@ -123,6 +130,7 @@ function pluginTools(entry, catalog) {
       parameters: tool.inputSchema,
     }))
   }
+  if (entry.name === '@stratum/memory-local') return [MEMORY_TOOL]
   return pkgTools
 }
 
