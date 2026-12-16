@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:30:59.667Z",
-  "commit": "67f35a74",
+  "generatedAt": "2026-12-16T16:31:07.041Z",
+  "commit": "0ae98998",
   "totals": {
     "files": 1864,
-    "bytes": 18432494,
+    "bytes": 18432739,
     "byType": {
       "docs": 817,
       "other": 33,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 6690351,
       "other": 217508,
-      "config": 549678,
+      "config": 549923,
       "code": 3382642,
       "tests": 1361647,
       "assets": 5817850,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "57e7b0cc692eedc2d437569ec6d6289a5e31cd02f12c8e65b5fe4affd0112812"
+    "hash": "588975e694462000effa5ca54ced753a123dcd2bce078c6d5158be50a6868aa0"
   },
   "modules": [
     {
@@ -2243,8 +2243,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1163,
-      "sha256": "de65411011c609cb37d0932f261296163c5661ea62d79feae67f9f1f52780e5f"
+      "bytes": 1157,
+      "sha256": "b5c83fcd29497a86e10c0f585e47a2e74f3e62753b5c6736eb74730cdc3406d1"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2483,8 +2483,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 15700,
-      "sha256": "47ccb93ee9e948a0732d603e399ea9857dfe4f84401d41d2c5e4cf71c708511f"
+      "bytes": 15951,
+      "sha256": "b5ca65d51008cde93d85a05d152e3addad5ad08750b4a053bb1cb00439db7d87"
     },
     {
       "path": "docs/portal/second-opinion.md",

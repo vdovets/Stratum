@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.42.10",
+      "tag": "portal-v1.42.10",
+      "date": "2026-12-16",
+      "commit": "3e9c8fc",
+      "summary": "fix(ops): token-tweaks state version 0.2.2 and installer backup check (#921)"
+    },
+    {
+      "project": "portal",
       "version": "1.41.1",
       "tag": "portal-v1.41.1",
       "date": "2026-12-16",
