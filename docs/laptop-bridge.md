@@ -125,3 +125,16 @@ plugin_manager install_bundle /workspace/infra/dsh-laptop-mcp
   Highest, `AllowStartIfOnBatteries`, `DontStopIfGoingOnBatteries`, без лимита времени.
   При входе пользователя (не SYSTEM: токен Perplexity лежит в профиле пользователя).
 - Проверка с сервера: `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --timeout 60000 --call sensor_usage`.
+
+## Локальные форварды 16.12.2026
+
+- В тот же ssh-туннель добавлены локальные слушатели ноутбука: `127.0.0.1:1080`
+  (SOCKS5 до stratum; через него открывается панель 3x-ui `127.0.0.1:2053`) и
+  `127.0.0.1:13389` → `127.0.0.1:3389` (RDP, после установки XRDP по «да»).
+  Обратный сенсор `-R 8410/-R 8411` и режимы `-All/-Status/-Tunnel` сохранены;
+  `bridge.bat` пересобран из `bridge.ps1`.
+- `8080 → NPM admin 127.0.0.1:81` не добавлен: проверка 16.12 показала, что на
+  хосте `127.0.0.1:81` никто не слушает (NPM admin — контейнер `172.20.0.4:81`,
+  публично `https://nginx.offlinenet.io`). Порт 8080 остаётся свободным резервом.
+- Публичных портов не прибавилось; оба локальных слушателя — только loopback
+  ноутбука.

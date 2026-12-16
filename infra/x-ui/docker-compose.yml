@@ -1,0 +1,51 @@
+# Стек x-ui — резервный VPN: панель 3x-ui и Xray-core (VLESS+REALITY).
+# Рабочая копия — здесь; источник истины на сервере — Portainer Stack «x-ui».
+# Порты: панель только 127.0.0.1:2053 (через SSH-тоннель/SOCKS), Xray — 8443/TCP.
+# 443 занят NPM и не трогается; 8443 открывает ufw только после «да» владельца.
+# Порядок установки, проверки и откат — infra/x-ui/README.md и docs/vpn-xray-xrdp.md.
+
+services:
+  x-ui:
+    # Образ 3x-ui: тег релиза + digest multi-arch; «latest» запрещён.
+    # Обновление — осознанно: новый digest, PR, бэкап, Portainer, проверка.
+    image: ghcr.io/mhsanaei/3x-ui:v3.12.0@sha256:5c7afa4188dcc2220b3f8a19993b0a8c8f9ff1804803259d3dad2595bc7c9ed5
+    # Имя контейнера: по нему docker logs/exec и проверки.
+    container_name: x-ui
+    # Поднимать после перезагрузки хоста; ручная остановка — docker stop x-ui.
+    restart: unless-stopped
+    # Панель 3x-ui слушает 2053 внутри контейнера; публикуем только loopback хоста.
+    # Снаружи панель не видна: с ноутбука — SSH-тоннель/SOCKS к 127.0.0.1:2053.
+    ports:
+      - "127.0.0.1:2053:2053"
+      # Xray-core inbound VLESS+REALITY на 8443/TCP; порт 443 занят NPM.
+      - "8443:8443"
+    # SQLite-база панели (настройки, пользователи, UUID) живёт на хосте.
+    # Бэкап — копией каталога до изменений; при потере конфиги создаются заново.
+    volumes:
+      - /opt/stacks/x-ui/db:/etc/x-ui
+    # Переменные окружения: имена и назначение, секретов здесь нет.
+    environment:
+      # Встроенный fail2ban не включаем: ему нужны NET_ADMIN/NET_RAW,
+      # а панель слушает только loopback — меньше прав у контейнера.
+      - XUI_ENABLE_FAIL2BAN=false
+      # Часовой пояс логов панели и контейнера — как у хоста stratum.
+      - TZ=Europe/Berlin
+      # Уровень логов: info; отладку включать только на время разбора.
+      - XUI_LOG_LEVEL=info
+    # Ротация логов Docker, чтобы не забить диск.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Запрет повышения прав внутри контейнера.
+    security_opt:
+      - no-new-privileges:true
+    # Отдельная сеть стека: панель и Xray не видны другим контейнерам.
+    networks:
+      - x-ui_net
+
+# Сеть стека; Xray выходит в интернет через NAT Docker, входящий — только 8443.
+networks:
+  x-ui_net:
+    driver: bridge

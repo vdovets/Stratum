@@ -31,8 +31,9 @@
 | Карта знаний | `node scripts/knowledge-map.mjs --write` / `--accept` | `--query` | `git checkout -- docs/knowledge-map.md` |
 | Очередь долгов | бэкап `cp inbox/duty/ledger.md inbox/duty/ledger.bak-$(date +%Y%m%d-%H%M).md`, затем append строки (не заменять по grep) | `tail inbox/duty/ledger.md` | из бэкапа |
 | Отчёты | почта SMTP / Telegram-скрипты (`github-mail.mjs`, `journal-digest.sh`, …) | лог отправки | — |
-| Мост ноутбука | `infra/laptop-bridge/laptop/bridge.bat` (один самодостаточный файл, админ сам поднимается; `-All`/`-Status`/`-Sensor`/`-Tunnel`/`-Stop`/`-InstallTask`/`-RemoveTask`) | с сервера `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --timeout 60000 --call sensor_usage` | на ноутбуке: `Stop-Process pwm`; закрыть окно туннеля (или `Stop-Process ssh`); `Unregister-ScheduledTask -TaskName dsh-laptop-bridge -Confirm:$false`; `git checkout --` правок скрипта |
-
+| Мост ноутбука | `infra/laptop-bridge/laptop/bridge.bat` (один самодостаточный файл, админ сам поднимается; `-All`/`-Status`/`-Sensor`/`-Tunnel`/`-Stop`/`-InstallTask`/`-RemoveTask`; локальные `-D 1080` и `-L 13389` для SOCKS/XRDP) | с сервера `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --timeout 60000 --call sensor_usage` | на ноутбуке: `Stop-Process pwm`; закрыть окно туннеля (или `Stop-Process ssh`); `Unregister-ScheduledTask -TaskName dsh-laptop-bridge -Confirm:$false`; `git checkout --` правок скрипта |
+| x-ui (резервный VPN) | deploy: `node scripts/portainer-stack.mjs deploy x-ui infra/x-ui/docker-compose.yml`; порт: `ssh ... 'sudo -n bash -s' < infra/x-ui/host/ufw-xray-port.sh`; порядок — `infra/x-ui/README.md` | `node scripts/portainer-stack.mjs status x-ui`; `ss -ltnp` (443 NPM, 2053 loopback, 8443); `curl -I` nginx/core | `node scripts/portainer-stack.mjs delete x-ui`; `ufw-xray-port.sh --delete`; данные — из `inbox/backups/<штамп>-x-ui/` |
+| XRDP + XFCE | `ssh ... 'sudo -n bash -s' < infra/xrdp/install-xrdp.sh`; порядок — `infra/xrdp/README.md` | `systemctl is-active xrdp`; `ss -ltnH` — только `127.0.0.1:3389`; `ufw status` — 3389 не открыт | `/srv/stratum/volume/inbox/backups/<штамп>-xrdp/rollback.sh` |
 ## Где записано правило
 - Глобально у владельца: `/root/.dsh/AGENTS.md` (`owner-token-rule`);
 - проект: `AGENTS.md` § «Админ-операции — скриптами»;
