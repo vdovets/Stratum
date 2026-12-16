@@ -23,6 +23,7 @@
 | `journal-polygon.*` | `bash scripts/journal-polygon-run.sh` | 01:00 и 13:00 |
 | `first-runs-remind.*` | `node scripts/first-runs-remind.mjs` | одноразово 16.12 09:30 CET |
 | `github-cycle.*` | `bash scripts/github-cycle-run.sh` | ежедневно 09:30 |
+| `cross-test.*` | `bash scripts/cross-test-run.sh` | воскресенье 10:00 |
 | `savings-weekly.*` | `node scripts/savings-report.mjs --tg --mail` | Пн 09:15 |
 | `run.sh` | общий запуск: flock от наложения, лог `/var/log/reglament-<id>.log`, при коде ≠ 0 — строка в `inbox/duty/ledger.md` |
 
@@ -36,7 +37,7 @@
 ```sh
 cp /srv/stratum/volume/infra/reglament/*.service /srv/stratum/volume/infra/reglament/*.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer journal-polygon.timer first-runs-remind.timer github-cycle.timer
+systemctl enable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer journal-polygon.timer first-runs-remind.timer github-cycle.timer cross-test.timer
 systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.timer' 'circle.timer' 'savings-weekly.timer' 'plane-reconcile.timer' 'audit-snapshot.timer' 'log-watch.timer' 'debt-sweep.timer' 'portal-pulse.timer'
 ```
 
