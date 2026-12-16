@@ -64,7 +64,7 @@ window.__ModuleLoader__.load({
           win ? h('div', { style: S.fields }, FIELDS.map(([key, label]) =>
             h('div', { key, style: S.field }, h('span', { style: S.label }, label), h('span', { style: S.value }, String(win[key] ?? '—')))),
           ) : h('p', { style: S.foot }, 'Введите просьбу — окно покажет вердикт, затрату и путь без ИИ.'),
-          h('div', { style: S.foot }, 'Плагин @stratum/no-ai-window 0.1.0 · маршрут /api/stratum-no-ai'),
+          h('div', { style: S.foot }, 'Плагин @stratum/no-ai-window 0.2.0 · маршрут /api/stratum-no-ai'),
         ),
       )
     }

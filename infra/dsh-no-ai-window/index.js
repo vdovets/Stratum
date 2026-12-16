@@ -2,6 +2,7 @@
  * Host half of «Красное окно»: same-origin routes for the client panel.
  * No secrets, no network; only computes a deterministic answer from the request text.
  */
+import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { buildWindow, formatWindow } from './core.mjs'
@@ -9,12 +10,26 @@ import { buildWindow, formatWindow } from './core.mjs'
 export const name = 'stratum-no-ai-window'
 export const inject = ['connection']
 const ROUTES = '/api/stratum-no-ai'
-const VERSION = '0.1.0'
+const VERSION = '0.2.0'
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  })
+}
+
+function messageText(message) {
+  return (Array.isArray(message?.content) ? message.content : []).filter((b) => b && b.type === 'text').map((b) => b.text || '').join('\n')
+}
+
+function notice(text, summary) {
+  const content = Object.freeze([Object.freeze({ type: 'text', text })])
+  return Object.freeze({
+    id: randomUUID(),
+    role: 'user',
+    content,
+    source: Object.freeze({ kind: 'no-ai-window', form: 'notice', summary: String(summary).slice(0, 120) }),
   })
 }
 
@@ -29,6 +44,29 @@ function avgPrompt(root) {
 export function apply(ctx, config = {}) {
   const root = String(config.root || process.cwd())
   const statePath = join(root, 'var', 'no-ai', 'last.json')
+  const saveState = (request, window) => {
+    try {
+      mkdirSync(dirname(statePath), { recursive: true })
+      writeFileSync(statePath, JSON.stringify({ request, window, at: new Date().toISOString() }, null, 2) + '\n')
+    } catch { /* состояние — необязательное */ }
+  }
+  const auto = config.auto !== false
+  if (auto && typeof ctx.on === 'function') {
+    ctx.on('agent/pre-step', async ({ agent, messages, signal }, next) => {
+      const decision = await next()
+      if (decision?.kind === 'reject' || signal?.aborted) return decision
+      const meta = agent?.session?.header?.meta || agent?.options?.meta
+      if (meta?.origin === 'subagent' || Number(meta?.delegationDepth) > 0) return decision
+      const user = [...(Array.isArray(messages) ? messages : [])].reverse().find((m) => m?.source?.kind === 'user' && messageText(m).trim())
+      if (!user) return decision
+      const text = messageText(user).trim().slice(0, 8000)
+      if (!text) return decision
+      const window = buildWindow(text, { avgPrompt: avgPrompt(root) })
+      saveState(text, window)
+      const injected = notice(`Красное окно (авто, без ИИ):\n${formatWindow(window)}`, 'Красное окно без ИИ')
+      return { ...decision, messages: [...decision.messages, injected] }
+    }, { prepend: true })
+  }
   if (typeof ctx.connection?.fetch?.register !== 'function') {
     ctx.logger?.warn?.('@stratum/no-ai-window: нет ctx.connection.fetch — маршруты не зарегистрированы')
     return
@@ -57,10 +95,7 @@ export function apply(ctx, config = {}) {
       if (!text) return json({ ok: false, error: 'empty', message: 'нужен текст просьбы' }, 400)
       const window = buildWindow(text, { avgPrompt: avgPrompt(root) })
       const payload = { ok: true, version: VERSION, request: text, window, text: formatWindow(window), at: new Date().toISOString() }
-      try {
-        mkdirSync(dirname(statePath), { recursive: true })
-        writeFileSync(statePath, JSON.stringify({ request: text, window, at: payload.at }, null, 2) + '\n')
-      } catch { /* состояние — необязательное */ }
+      saveState(text, window)
       return json(payload)
     },
   }

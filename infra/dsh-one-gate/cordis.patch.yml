@@ -1,0 +1,6 @@
+# One gate: one button/route runs all local checks with one concise result.
+- insert:
+    - id: stratum-one-gate
+      name: '@stratum/one-gate'
+      config:
+        root: /workspace
