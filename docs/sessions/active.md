@@ -29,6 +29,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | ИИ-твики галками, статья «мини-ИИ часть 2», handoff | `feat/local-ai-tweaks-1216` | `.worktrees/local-ai-tweaks-1216` | — | в работе | 2026-12-16 |
 | Карта правил портала — обновляемая вкладка | `feat/rules-map-1216` | `.worktrees/rules-map-1216` | — | в работе | 2026-12-16 |
 | Один гейт, авто-красное окно, локальная ИИ и A/B | `feat/one-gate-1216` | `.worktrees/one-gate-1216` | — | в работе | 2026-12-16 |
+| Память Spiral — границы и пилот маячков | `docs/spiral-memory-1` | `.worktrees/spiral-memory-1` | — | в работе | 2026-12-16 |
 | Плагин стражей на математике | `feat/guard-plugin-1216` | `.worktrees/guard-plugin-1216` | — | в работе | 2026-12-16 |
 | Регламент — один открытый долг на задачу (шум host-pulse) | `fix/reglament-dedup-1216` | `.worktrees/reglament-dedup-1216` | — | в работе | 2026-12-16 |
 | Уборка долгов: школа в расписание, напоминание A/B, inventory | `chore/debts-cleanup-1216` | `.worktrees/spiral-ui-tabs-1` | #920 | в работе | 2026-12-16 |

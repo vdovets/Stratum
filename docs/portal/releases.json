@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.43.2",
+      "tag": "portal-v1.43.2",
+      "date": "2026-12-16",
+      "commit": "834603c",
+      "summary": "feat(tools): add software-first web and image readers (#936)"
+    },
+    {
+      "project": "portal",
       "version": "1.43.1",
       "tag": "portal-v1.43.1",
       "date": "2026-12-16",
