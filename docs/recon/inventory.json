@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:26:46.280Z",
-  "commit": "80768e0",
+  "generatedAt": "2026-12-16T06:33:25.648Z",
+  "commit": "d40ed4b",
   "totals": {
     "files": 1688,
-    "bytes": 17667630,
+    "bytes": 17668678,
     "byType": {
       "docs": 741,
       "other": 32,
@@ -19,7 +19,7 @@
       "docs": 6365013,
       "other": 207375,
       "config": 442675,
-      "code": 3147170,
+      "code": 3148218,
       "tests": 1303145,
       "assets": 5811730,
       "data": 148223,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "c1e8f8b04280f6210e008038d9d3b3e8ef514ee3184322ff135001b3c73529d4"
+    "hash": "2096701893fdb6c732c15bb3701b82cc8310bbc1c1b2b229861b15e30f3377b9"
   },
   "modules": [
     {
@@ -9773,8 +9773,8 @@
     {
       "path": "scripts/links-check.mjs",
       "type": "code",
-      "bytes": 3544,
-      "sha256": "c4eea240e7a7786975fd94c2642474dd0d1f4764a3b0c7cc428eecdf82806196"
+      "bytes": 4592,
+      "sha256": "c9bc397e696d20913cfeb166ab5e6caf8c6861bda8ef14a23518da9561bb5e5d"
     },
     {
       "path": "scripts/links-check.test.mjs",
