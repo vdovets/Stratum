@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T15:07:59.033Z",
-  "commit": "666cca12",
+  "generatedAt": "2026-12-16T15:18:22.807Z",
+  "commit": "ffbda46d",
   "totals": {
     "files": 1853,
-    "bytes": 18394292,
+    "bytes": 18394338,
     "byType": {
       "docs": 810,
       "other": 32,
@@ -19,7 +19,7 @@
       "docs": 6639601,
       "other": 207375,
       "config": 547236,
-      "code": 3409615,
+      "code": 3409661,
       "tests": 1369449,
       "assets": 5817850,
       "data": 150621,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "c048088bd11e375d96045185234ee79d9021a99815d5010c90574e4525361c5b"
+    "hash": "7d3c4edea6d73aeb6f208599d7b7eec6468be15e4b28e24399f56bf5ec613f4a"
   },
   "modules": [
     {
@@ -4398,7 +4398,7 @@
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 32542,
-      "sha256": "395a81a748a8ddeb20436ffc1441688fb68eb8dc1fe8143a5197437d46939ce7"
+      "sha256": "6192e637a8cca3d5753e24c4304b29de553ac76bbdde69ddabd80b3fd454b2d9"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11177,8 +11177,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 16559,
-      "sha256": "26b7f59d146cb44de6f7bcd2516b8d3f0a7e18214aa0a09c5193829253045044"
+      "bytes": 16605,
+      "sha256": "615e95bfdf34c3e0df3b3fec97b0bcd6063fe875a61fdeffdfe84cd22564d1aa"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
