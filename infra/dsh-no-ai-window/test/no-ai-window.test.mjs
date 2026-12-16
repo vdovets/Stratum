@@ -43,4 +43,6 @@ test('auto hook: injects red-window notice for a user message, not twice in deci
   assert.equal(rejected.kind, 'reject')
   const noUser = await h.fn({ messages: [{ source: { kind: 'tool' } }], signal: { aborted: false } }, async () => ({ kind: 'enter', messages: [] }))
   assert.equal(noUser.messages.length, 0)
+  const sub = await h.fn({ messages: [user], signal: { aborted: false }, agent: { session: { header: { meta: { origin: 'subagent', delegationDepth: 1 } } } } }, async () => decision)
+  assert.equal(sub.messages.length, 1)
 })

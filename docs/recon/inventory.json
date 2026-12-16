@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T13:18:53.373Z",
-  "commit": "08cfa6df",
+  "generatedAt": "2026-12-16T13:23:02.284Z",
+  "commit": "9dc3c5f4",
   "totals": {
     "files": 1820,
-    "bytes": 18091777,
+    "bytes": 18095322,
     "byType": {
       "docs": 799,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6586526,
+      "docs": 6586605,
       "other": 207375,
-      "config": 481484,
-      "code": 3271572,
-      "tests": 1336207,
+      "config": 481517,
+      "code": 3272824,
+      "tests": 1338388,
       "assets": 5813240,
       "data": 149496,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "b452f9fc601898c5f3f0f28f0245602ea2448590f2bf42170619044ee00655e9"
+    "hash": "976cc73e62b13c29da3e2624d354381eff9dab534d8b924ad0b223e5c726348b"
   },
   "modules": [
     {
@@ -404,8 +404,8 @@
       "description": "Soft red decision window: can this request be done without AI, with cost and analysis",
       "status": "✅ 2026-12-16: live в профиле; авто-хук — после рестарта",
       "files": 9,
-      "bytes": 21494,
-      "hash": "9e2b66b5e3b357b60ac48abf86e56b867e5617d3e263cbed565a7cedf3693a78",
+      "bytes": 21887,
+      "hash": "65ba66ba0ba2ca2368c5f87a3a3e579940ae4724b1234ac95b1722f33db0f8ed",
       "source": "package"
     },
     {
@@ -476,8 +476,8 @@
       "description": "One gate: run all local checks in one call and return one concise summary, no model",
       "status": "🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа",
       "files": 9,
-      "bytes": 18614,
-      "hash": "b48e309ea035f432c0083a85e1bfed5f53453507279a7c9fc1352478ea30481c",
+      "bytes": 20769,
+      "hash": "dd1dd7125ff75e0ce1c3b3ad53290c59241b9bad2491ddfc2e6c1170db9cb476",
       "source": "package"
     }
   ],
@@ -623,8 +623,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 16807,
-      "sha256": "7b81566b08ef2cbbcb4a15b8572296608f8b5f102b39a19b4cb91dbd7201bf26"
+      "bytes": 16840,
+      "sha256": "3508bd58b44b4ec1528eef1ba85ed9525b68177a93e8622ef44f9f230bcf5b7a"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -1367,8 +1367,8 @@
     {
       "path": "docs/history/2026-12-16-one-gate.md",
       "type": "docs",
-      "bytes": 1480,
-      "sha256": "41f02c1c1d992551ddb3e15e175f281eedec1eaa1f8c3f228d3e0cf77e5ba234"
+      "bytes": 1500,
+      "sha256": "0f7fadbe52510e11fa3d64417b6f79e3941fe9335d7e22afea420575384b7167"
     },
     {
       "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
@@ -2418,7 +2418,7 @@
       "path": "docs/portal/plugins.md",
       "type": "docs",
       "bytes": 34037,
-      "sha256": "25149751106709aa8ecea2dabb0b1d62d49d40cd613101c9bb0761977c6f2cd7"
+      "sha256": "66170d2f58fa06e47d1e6c14db6c8ffa077467ab04e6db3c8fbe282d0e540e8b"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4325,8 +4325,8 @@
     {
       "path": "docs/sessions/2026-12-16-one-gate.md",
       "type": "docs",
-      "bytes": 3718,
-      "sha256": "f63881010e4c7d5f618c638569e3062a68127add76b3cc916933796bed2dae7a"
+      "bytes": 3777,
+      "sha256": "2b397868bfeb1b2bb74a12e6fa5732a39e15eac0e4290fe61a4c0c8f050f57a1"
     },
     {
       "path": "docs/sessions/2026-12-16-token-plugins.md",
@@ -5274,7 +5274,7 @@
       "path": "infra/dsh-no-ai-window/client.js",
       "type": "code",
       "bytes": 5561,
-      "sha256": "3f2ea463370ba2698bfe861704acd23552a5a8d3eb20bf64aca2a01a287a6d0d"
+      "sha256": "478cda39c34d5c725164eb1d9f7789a5f7ac86e07176cbb3b9fefe50f6037dcd"
     },
     {
       "path": "infra/dsh-no-ai-window/cordis.patch.yml",
@@ -5297,8 +5297,8 @@
     {
       "path": "infra/dsh-no-ai-window/index.js",
       "type": "code",
-      "bytes": 4477,
-      "sha256": "3f4fc999a326d658e981672fb58b927adfdf6c8681c50ae6c50d0d12494f354c"
+      "bytes": 4648,
+      "sha256": "6bfde7a27a479bfda65edc99e887eaf0eb107bda1a18b03b9a36b9eb10a367cf"
     },
     {
       "path": "infra/dsh-no-ai-window/package.json",
@@ -5315,8 +5315,8 @@
     {
       "path": "infra/dsh-no-ai-window/test/no-ai-window.test.mjs",
       "type": "tests",
-      "bytes": 2568,
-      "sha256": "ea4cb72e7c02126bef84288191cca37af78ad4f3e6b8322edeeecb6a2df72606"
+      "bytes": 2790,
+      "sha256": "627391fbd360fd171f94b1406f5f12acb32a5868faf7b7ef69fad3304832e37c"
     },
     {
       "path": "infra/dsh-one-gate/CHANGELOG.md",
@@ -5339,8 +5339,8 @@
     {
       "path": "infra/dsh-one-gate/gate.mjs",
       "type": "code",
-      "bytes": 6069,
-      "sha256": "40ef74c1c1bac2ea36a8c97c05e45cc74f8df38e84b73cd6ba0067088625e440"
+      "bytes": 7024,
+      "sha256": "8caf3ca37fc986c8c820f1c94491dddee3c6dae70bbff8aebabc7c9ccc1c8a4e"
     },
     {
       "path": "infra/dsh-one-gate/icon.svg",
@@ -5369,8 +5369,8 @@
     {
       "path": "infra/dsh-one-gate/test/one-gate.test.mjs",
       "type": "tests",
-      "bytes": 2513,
-      "sha256": "600f52aa4a5047193f1410bb44733b4bee1e98c04bfea09ca4ec0b6a56cf5d6e"
+      "bytes": 3713,
+      "sha256": "4a6abc35290a837acc706b1ab42699210d587477ddf834e74f0dd8cbd3a116c9"
     },
     {
       "path": "infra/dsh-plane-mcp/cordis.patch.yml",
@@ -11345,14 +11345,14 @@
     {
       "path": "scripts/token-tweaks-ab.mjs",
       "type": "code",
-      "bytes": 6660,
-      "sha256": "5cf3beae19f8ee84f76713744803f5b45ce7a8a6b2350ac5c6ac572285c53ce0"
+      "bytes": 6786,
+      "sha256": "98a3895810996a7100627c950201e347669388b4fb91a543b7da17a0da30529b"
     },
     {
       "path": "scripts/token-tweaks-ab.test.mjs",
       "type": "tests",
-      "bytes": 757,
-      "sha256": "7feeedf16e6c3d7939c039a1ca41cfc8250bd93de9c9cccf8d47bb57f3a55ef8"
+      "bytes": 1516,
+      "sha256": "920e00edb82ddf458d0f9a101f0c05b8adc38f6ea329f33cada103ed1e9880bd"
     },
     {
       "path": "scripts/topics-registry.mjs",

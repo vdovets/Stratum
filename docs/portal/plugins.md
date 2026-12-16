@@ -237,7 +237,7 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - `@stratum/spiral-guards` 0.1.0 — плагин-обёртка стражей на математике: `GET /api/stratum-spiral-guards/facts` запускает `scripts/guard-facts.mjs --json`, 0 инструментов и 0 токенов модели; параметры `card`/`session` валидируются.
 - `@stratum/one-gate` 0.1.0 — одна кнопка/CLI-вызов запускает все локальные проверки и возвращает один короткий итог; без модели и сети, таймауты и параллельность.
 - Локальная ИИ: `scripts/local-ai.mjs --timeout-ms`; A/B `scripts/token-tweaks-ab.mjs` считает до/после и умеет необязательный черновик qwen с таймаутом 12 с и фолбэком.
-- Все пакеты — отдельные в `infra/dsh-*`, чтобы утащить в проект целиком; тесты семи пакетов — 23/23 (`node --test infra/dsh-{no-ai-window,agent-diet,deferred-tools,spiral-guards}/test/*.test.mjs`). Диета AGENTS: 12 598 → 7 916 байт по правилу `docs/agents-diet-rules.md`.
+- Все пакеты — отдельные в `infra/dsh-*`, чтобы утащить в проект целиком; тесты семи пакетов — 25/25 (`node --test infra/dsh-{no-ai-window,agent-diet,deferred-tools,spiral-guards}/test/*.test.mjs`). Диета AGENTS: 12 598 → 7 916 байт по правилу `docs/agents-diet-rules.md`.
 
 ## Стражи на математике как плагин (16.12.2026)
 

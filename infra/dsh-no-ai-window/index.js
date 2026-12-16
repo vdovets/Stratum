@@ -52,9 +52,11 @@ export function apply(ctx, config = {}) {
   }
   const auto = config.auto !== false
   if (auto && typeof ctx.on === 'function') {
-    ctx.on('agent/pre-step', async ({ messages, signal }, next) => {
+    ctx.on('agent/pre-step', async ({ agent, messages, signal }, next) => {
       const decision = await next()
       if (decision?.kind === 'reject' || signal?.aborted) return decision
+      const meta = agent?.session?.header?.meta || agent?.options?.meta
+      if (meta?.origin === 'subagent' || Number(meta?.delegationDepth) > 0) return decision
       const user = [...(Array.isArray(messages) ? messages : [])].reverse().find((m) => m?.source?.kind === 'user' && messageText(m).trim())
       if (!user) return decision
       const text = messageText(user).trim().slice(0, 8000)

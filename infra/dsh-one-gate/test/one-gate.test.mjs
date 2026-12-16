@@ -31,6 +31,27 @@ test('runGate: timeout does not hang the gate', async () => {
   assert.match(r.results[0].summary, /таймаут/)
 })
 
+test('runGate: unknown --only and empty selection are failures, not green', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'one-gate-'))
+  const checks = [{ id: 'ok', command: process.execPath, args: ['-e', 'console.log(1)'] }]
+  const a = await runGate({ root, checks, only: ['nope'], timeoutMs: 2000 })
+  assert.equal(a.ok, false)
+  assert.match(a.results[0].summary, /неизвестные проверки/)
+  const b = await runGate({ root, checks: [], timeoutMs: 2000 })
+  assert.equal(b.ok, false)
+  assert.match(b.results[0].summary, /нет выбранных/)
+})
+
+test('runGate: timeout kills descendant group and returns promptly', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'one-gate-'))
+  const code = "const {spawn}=require('child_process');spawn(process.execPath,['-e','setTimeout(()=>{},3000)'],{stdio:'inherit'});setTimeout(()=>{},3000)"
+  const start = Date.now()
+  const r = await runGate({ root, checks: [{ id: 'tree', command: process.execPath, args: ['-e', code] }], timeoutMs: 200 })
+  assert.equal(r.ok, false)
+  assert.equal(r.results[0].timedOut, true)
+  assert.ok(Date.now() - start < 1500, 'гейт не должен ждать внуков')
+})
+
 test('routes: state and run use injected runner and save last', async () => {
   const root = mkdtempSync(join(tmpdir(), 'one-gate-'))
   const routes = []

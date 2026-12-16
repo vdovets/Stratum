@@ -51,6 +51,7 @@ export function metrics(list) {
   const schema = list.filter((s) => s.headerTokens).map((s) => s.headerTokens)
   return {
     sessions: list.length,
+    longSessions: list.filter((s) => s.requests >= 10).length,
     requests,
     avgPrompt: requests ? Math.round(promptSum / requests) : 0,
     avgOutput: requests ? Math.round(outputSum / requests) : 0,
@@ -69,7 +70,7 @@ export function renderReport(classified, { afterIso, minLong = 10 } = {}) {
     `после: сессий ${a.sessions}, запросов ${a.requests}, ср. промпт ${a.avgPrompt}, выход/запрос ${a.avgOutput}, схема ${a.avgSchemaTokens} ток.`,
     `смешанных сессий (пересекли точку) — ${classified.mixed.length}, в сравнение не входят.`,
     `разница промпта: ${pct(a.avgPrompt, b.avgPrompt)}%, выхода: ${pct(a.avgOutput, b.avgOutput)}%, схемы: ${pct(a.avgSchemaTokens, b.avgSchemaTokens)}%.`,
-    `для вывода нужно ≥${minLong} длинных сессий после; сейчас ${a.sessions}.`,
+    `для вывода нужно ≥${minLong} длинных сессий после (≥10 запросов); сейчас длинных ${a.longSessions} из ${a.sessions}.`,
   ]
   return lines
 }

@@ -20,8 +20,7 @@ function listTests(root) {
     try { files = readdirSync(dir) } catch { continue }
     for (const f of files.sort()) if (f.endsWith('.test.mjs')) out.push(join('infra', e.name, 'test', f))
   }
-  if (existsSync(join(root, 'scripts', 'one-gate.test.mjs'))) out.push('scripts/one-gate.test.mjs')
-  if (existsSync(join(root, 'scripts', 'local-ai.test.mjs'))) out.push('scripts/local-ai.test.mjs')
+  for (const f of ['one-gate.test.mjs', 'local-ai.test.mjs', 'token-tweaks-ab.test.mjs']) if (existsSync(join(root, 'scripts', f))) out.push('scripts/' + f)
   return out
 }
 
@@ -50,7 +49,7 @@ function runOne(root, check, timeoutMs, env) {
   return new Promise((resolve) => {
     let child
     try {
-      child = spawn(check.command, check.args, { cwd: root, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] })
+      child = spawn(check.command, check.args, { cwd: root, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' })
     } catch (e) {
       resolve({ id: check.id, ok: false, code: null, ms: 0, timedOut: false, output: String(e.message || e), summary: 'не запустилось' })
       return
@@ -65,10 +64,12 @@ function runOne(root, check, timeoutMs, env) {
     child.stdout?.on('data', (b) => append('out', b))
     child.stderr?.on('data', (b) => append('err', b))
     let timedOut = false
-    const timer = setTimeout(() => { timedOut = true; try { child.kill('SIGKILL') } catch {} }, timeoutMs)
-    child.on('error', (e) => { clearTimeout(timer); resolve({ id: check.id, ok: false, code: null, ms: Date.now() - started, timedOut, output: String(e.message || e), summary: 'ошибка запуска' }) })
-    child.on('close', (code) => {
-      clearTimeout(timer)
+    let settled = false
+    let killTimer
+    const finish = (code) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer); clearTimeout(killTimer)
       const combined = (out + '\n' + err).trim()
       let summary = ''
       const pass = /ℹ\s+pass\s+(\d+)/.exec(combined)
@@ -79,7 +80,14 @@ function runOne(root, check, timeoutMs, env) {
         summary = (lines[lines.length - 1] || '').slice(0, 180)
       }
       resolve({ id: check.id, ok: code === 0 && !timedOut, code: timedOut ? null : code, ms: Date.now() - started, timedOut, output: combined, summary: timedOut ? `таймаут ${timeoutMs} мс` : summary })
-    })
+    }
+    const timer = setTimeout(() => {
+      timedOut = true
+      try { if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGKILL'); else child.kill('SIGKILL') } catch {}
+      killTimer = setTimeout(() => finish(null), 300)
+    }, timeoutMs)
+    child.on('error', (e) => { if (!settled) { clearTimeout(timer); clearTimeout(killTimer); settled = true; resolve({ id: check.id, ok: false, code: null, ms: Date.now() - started, timedOut, output: String(e.message || e), summary: 'ошибка запуска' }) } })
+    child.on('close', (code) => finish(code))
   })
 }
 
@@ -91,6 +99,13 @@ export async function runGate(options = {}) {
   const skip = new Set(Array.isArray(options.skip) ? options.skip.map(String) : [])
   const base = Array.isArray(options.checks) ? options.checks : defaultChecks(root)
   const selected = base.filter((c) => (!only || only.has(c.id)) && !skip.has(c.id))
+  const known = new Set(base.map((c) => c.id))
+  const unknown = only ? [...only].filter((id) => !known.has(id)) : []
+  const startedAt = Date.now()
+  if (unknown.length || selected.length === 0) {
+    const reason = unknown.length ? `неизвестные проверки: ${unknown.join(', ')}` : 'нет выбранных проверок'
+    return { ok: false, version: VERSION, total: 0, passed: 0, failed: 1, wallMs: Date.now() - startedAt, totalMs: 0, results: [{ id: 'gate', ok: false, code: 1, ms: 0, timedOut: false, summary: reason, output: reason }], at: new Date().toISOString() }
+  }
   const results = []
   let index = 0
   async function worker() {
@@ -109,7 +124,7 @@ export async function runGate(options = {}) {
     total: results.length,
     passed: results.length - failed.length,
     failed: failed.length,
-    wallMs: Math.max(0, ...results.map((r) => r.ms)),
+    wallMs: Date.now() - startedAt,
     totalMs,
     results: results.map((r) => ({ id: r.id, ok: r.ok, code: r.code, ms: r.ms, timedOut: r.timedOut, summary: r.summary, output: r.ok ? undefined : r.output.slice(-4000) })),
     at: new Date().toISOString(),
