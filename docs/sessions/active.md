@@ -23,7 +23,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | P3 — счёт ссылок в guard-facts и проверка строки 0025 в карте | `fix/guard-facts-links-1` | `.worktrees/guard-facts-links-1` | — | в работе | 2026-12-16 |
 | bridge.bat в base64 и CRLF — один файл без ошибок cmd | `fix/bridge-bat-encoding-1216` | `.worktrees/fix-bridge-bat-1216` | — | в работе | 2026-12-16 |
 | op-guard и реестр опыта — универсальные стражи из аудита | `feat/experience-op-guard-1216` | `.worktrees/feat-experience-1216` | — | в работе | 2026-12-16 |
-| portal-sync знает карту знаний (S-2026-12-0114) | `fix/portal-sync-knowledge-map-1` | `.worktrees/portal-sync-knowledge-map-1` | — | в работе | 2026-12-16 |
 | read-only каталог админ-скриптов во вкладке «Инструменты» | `feat/admin-scripts-catalog-1216` | `.worktrees/admin-scripts-catalog-1216` | 931 | в работе | 2026-12-16 |
 | tool-restrict: снятие ограничения через ctx.effect | `fix/tool-restrict-dispose-1216` | `.worktrees/tool-restrict-dispose-1216` | — | в работе | 2026-12-16 |
 | Админ-операции скриптами и мост ноутбука одной кнопкой | `fix/admin-scripts-bridge-1216` | `.worktrees/admin-scripts-1216` | #918 | в работе | 2026-12-16 |
@@ -126,6 +125,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `не зафиксировано` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
+| portal-sync знает карту знаний (S-2026-12-0114) | `fix/portal-sync-knowledge-map-1` | `.worktrees/portal-sync-knowledge-map-1` | #953 | ждёт ревью | 2026-12-16 |
 | Долги журнала, регламента и minimum — закрытие | `fix/debt-close-1216-1` | `.worktrees/debt-close-1216` | #919 | ждёт ревью | 2026-12-16 |
 | Память Spiral — вкладки типов, здоровье и возврат качества | `feat/memory-tabs-1216` | `.worktrees/memory-tabs-1216` | 946 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — пресеты, вкладка, скиллы | `feat/token-presets-1216` | `.worktrees/token-presets-1216` | #894 | ждёт ревью | 2026-12-16 |

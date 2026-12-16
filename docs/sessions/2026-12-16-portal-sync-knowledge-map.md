@@ -2,8 +2,8 @@
 topic: portal-sync знает карту знаний (S-2026-12-0114)
 branch: fix/portal-sync-knowledge-map-1
 worktree: .worktrees/portal-sync-knowledge-map-1
-pr: —
-status: в работе
+pr: #953
+status: ждёт ревью
 date: 2026-12-16
 guards: логик 5, навигатор 0, методист 3
 приёмка: 6 вопросов, написаны до первого коммита — inbox/acceptance/2026-12-16-portal-sync-knowledge-map.md
@@ -16,7 +16,7 @@ guards: логик 5, навигатор 0, методист 3
 1. Preflight и чтение источников — done
 2. Область «карта знаний» в `AREAS` — done
 3. Тест покрытия и проверки — done
-4. S-0114 → fixed, стражи, PR — в работе
+4. S-0114 → fixed, стражи, PR #953 — done
 5. Портал: продуктовых правок нет — done
 ## Сделано
 - `scripts/portal-sync.mjs` — область «карта знаний»: paths `docs/knowledge-map.md`, `scripts/knowledge-map.mjs`; pages `docs/knowledge-map.md` (knowledge.html собирается из карты, своего md у страницы нет), minLines 0 (карта — сама страница: удаление строки не ложно-красное), подсказка без `--write`.
@@ -27,9 +27,9 @@ guards: логик 5, навигатор 0, методист 3
 ## Проверки
 - `node --test scripts/portal-sync.test.mjs` — 20/20; `--check --files scripts/knowledge-map.mjs` — exit 1 (ожидаемо); `--files docs/knowledge-map.md` — ок; `portal-sync --check` — ок.
 - `knowledge-map --check` — 303/303; `links-check` — чисто; `check-secrets` — чисто.
-- `pr-ready` — чист после `sessions-index`; зависимые тесты guard-facts/no-ai-check/session-close — 15/15.
+- `pr-ready` — чист после `sessions-index`; `code-review` (Standards 3 P3, Spec 2 P3 — в ledger/S-0116); `code-review-loop --check` — чисто; зависимые тесты — 15/15.
 ## Открыто
-- PR и перевод S-0114 в fixed с номером PR (стражи: логик 5, навигатор 0, методист 3).
+- PR #953 ждёт проверок и мержа (сервер не трогаем).
 ## Сомнения
 - Нет.
 ## Дифф
