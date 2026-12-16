@@ -104,13 +104,21 @@ test('PowerShell scripts start with a UTF-8 BOM', () => {
   }
 })
 
-test('bridge.bat: admin elevation, both processes, task with battery', () => {
+test('bridge.bat: self-contained combiner with all modes', () => {
   const bat = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.bat'), 'utf8')
   assert.match(bat, /RunAs/)
-  assert.match(bat, /bridge\.ps1" -All/)
   assert.match(bat, /ArgumentList/)
-  const ps1 = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.ps1'), 'utf8')
-  assert.match(ps1, /AllowStartIfOnBatteries/)
-  assert.match(ps1, /Start-Tunnel/)
-  assert.match(ps1, /Start-Sensor/)
+  assert.match(bat, /DSH_BRIDGE_BAT/)
+  assert.match(bat, /#__PS_START__/)
+  assert.match(bat, /#__PS_END__/)
+  for (const mode of ['-All', '-Status', '-InstallTask', '-Sensor', '-Tunnel', '-Stop', '-RemoveTask']) {
+    assert.ok(bat.includes(mode), 'нет режима ' + mode)
+  }
+  assert.match(bat, /AllowStartIfOnBatteries/)
+  assert.match(bat, /Start-Tunnel/)
+  assert.match(bat, /Start-Sensor/)
+  const ps = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.ps1'), 'utf8').replace(/^\uFEFF/, '')
+  const i = bat.indexOf('#__PS_START__') + '#__PS_START__'.length
+  const j = bat.indexOf('#__PS_END__')
+  assert.equal(bat.slice(i, j).trim(), ps.trim())
 })

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T15:02:20.193Z",
+  "updated": "2026-12-16T15:45:15.451Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -297,15 +297,16 @@
       "tests": "pass",
       "testsAt": "2026-12-14T20:55:34.336Z",
       "testsSummary": "pass 8, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "findings",
+      "reviewNote": "P1 закрыты: один self-contained bridge.bat с встроенным PowerShell, тест сверяет встраивание; 7 режимов",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
       "testsStreak": 14,
       "reviewStreak": 0,
-      "polygonStreak": 0
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-16T15:45:15.451Z"
     },
     {
       "id": "laptop-proxy",

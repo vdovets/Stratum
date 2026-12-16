@@ -36,4 +36,5 @@
 - Плагины 0.2.1: `scripts/dsh-install-plugins.sh 20261216-local-ai-021 dsh-token-tweaks dsh-session-handoff` (бэкап `profile-backups/20261216-local-ai-021`), рестарт host-скриптом; `verify-local-ai-021.mjs` → `{ok:true, version:"0.2.1", ai:6, handoff:200}`; `/workspace/var/deferred-live.json` — `status:ok`; лог `restart.log` — `VERIFY OK 2026-12-16T16:14:06+01:00`.
 - qwen explain: с дефолтными 30 с — фолбэк (`ollama:This operation was aborted`), с `--timeout-ms 120000` — `localAi:true` за 46 с (долг: поднять/умерить).
 - Probe 16.12: «ноутбук на связи, но демон Perplexity не запущен» — ждём `bridge.bat -All` владельца.
-- PR #918: https://github.com/vdovets/Stratum/pull/918 (ждёт мержа владельца; портал 1.42.8 — после мержа).
+- Единый файл: `bridge.bat` теперь самодостаточный (PowerShell встроен между маркерами, `bridge.ps1` — исходник); режимы `-All`, `-Status`, `-Sensor`, `-Tunnel`, `-Stop`, `-RemoveTask`. Таймаут локальной мини-ИИ поднят 30→60 с (`@stratum/token-tweaks` 0.2.2) — после мержа/рестарта.
+- PR #918: https://github.com/vdovets/Stratum/pull/918 (после #917: портал 1.42.9; ждёт мержа владельца).

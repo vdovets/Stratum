@@ -18,7 +18,7 @@
 | Карта знаний | `node scripts/knowledge-map.mjs --write` / `--accept` | `--query` | `git checkout -- docs/knowledge-map.md` |
 | Очередь долгов | бэкап `cp inbox/duty/ledger.md inbox/duty/ledger.bak-$(date +%Y%m%d-%H%M).md`, затем append строки (не заменять по grep) | `tail inbox/duty/ledger.md` | из бэкапа |
 | Отчёты | почта SMTP / Telegram-скрипты (`github-mail.mjs`, `journal-digest.sh`, …) | лог отправки | — |
-| Мост ноутбука | `infra/laptop-bridge/laptop/bridge.bat` (админ сам поднимается; `-All`, `-Status`, `-InstallTask`) | с сервера `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --timeout 60000 --call sensor_usage` | на ноутбуке: `Stop-Process pwm`; закрыть окно туннеля (или `Stop-Process ssh`); `Unregister-ScheduledTask -TaskName dsh-laptop-bridge -Confirm:$false`; `git checkout --` правок скрипта |
+| Мост ноутбука | `infra/laptop-bridge/laptop/bridge.bat` (один самодостаточный файл, админ сам поднимается; `-All`/`-Status`/`-Sensor`/`-Tunnel`/`-Stop`/`-InstallTask`/`-RemoveTask`) | с сервера `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --timeout 60000 --call sensor_usage` | на ноутбуке: `Stop-Process pwm`; закрыть окно туннеля (или `Stop-Process ssh`); `Unregister-ScheduledTask -TaskName dsh-laptop-bridge -Confirm:$false`; `git checkout --` правок скрипта |
 
 ## Где записано правило
 - Глобально у владельца: `/root/.dsh/AGENTS.md` (`owner-token-rule`);

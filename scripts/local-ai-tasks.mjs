@@ -6,7 +6,7 @@
 //   node scripts/local-ai-tasks.mjs explain --file <файл> | "текст"
 //   node scripts/local-ai-tasks.mjs report --file <файл>
 //   node scripts/local-ai-tasks.mjs handoff --file <файл>
-//   опции: --root <каталог> --json --timeout-ms 30000
+//   опции: --root <каталог> --json --timeout-ms 60000
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readSettings } from '../infra/dsh-token-tweaks/index.js'

@@ -117,9 +117,10 @@ plugin_manager install_bundle /workspace/infra/dsh-laptop-mcp
 - В записях до 16.12 автозапуск был только у `bridge.ps1 -InstallTask` (AtLogOn, без
   настроек батареи); подтверждения, что задача установлена на ноутбуке, нет —
   проверять `bridge.bat -Status` (строка «задача»).
-- `infra/laptop-bridge/laptop/bridge.bat` (сам запрашивает администратора) поднимает оба
-  процесса вместе: `pwm serve-mcp` и ssh-туннель (`bridge.ps1 -All`), старый туннель
-  моста заменяется, туннель переподключается при обрыве.
+- `infra/laptop-bridge/laptop/bridge.bat` — один самодостаточный файл-комбайн (PowerShell
+  встроен; сам запрашивает администратора): без аргументов = `-All` (pwm serve-mcp +
+  ssh-туннель, старый туннель заменяется, переподключение каждые 5 с); режимы `-Status`,
+  `-Sensor`, `-Tunnel`, `-Stop`, `-InstallTask`, `-RemoveTask`. `bridge.ps1` — исходник.
 - `bridge.bat -InstallTask` — задача `dsh-laptop-bridge` при входе пользователя:
   Highest, `AllowStartIfOnBatteries`, `DontStopIfGoingOnBatteries`, без лимита времени.
   При входе пользователя (не SYSTEM: токен Perplexity лежит в профиле пользователя).

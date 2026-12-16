@@ -3,7 +3,7 @@
  * Every task is optional and outside the critical path: disabled/timing-out/
  * failing local AI returns a deterministic fallback and never throws.
  */
-export const AI_VERSION = '0.2.1'
+export const AI_VERSION = '0.2.2'
 
 export const AI_DEFAULTS = {
   localAiEnabled: true,
@@ -13,7 +13,7 @@ export const AI_DEFAULTS = {
   localAiExplain: false,
   localAiReport: false,
 }
-export const AI_TIMEOUT_MS = 30000
+export const AI_TIMEOUT_MS = 60000
 export const AI_NUM_PREDICT = 120
 
 export const AI_CATALOG = [
