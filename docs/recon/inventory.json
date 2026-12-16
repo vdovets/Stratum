@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T05:03:14.802Z",
-  "commit": "8041983",
+  "generatedAt": "2026-12-16T05:36:28.506Z",
+  "commit": "0d42b2b",
   "totals": {
     "files": 1684,
-    "bytes": 17643375,
+    "bytes": 17643194,
     "byType": {
       "docs": 740,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 70
     },
     "typeBytes": {
-      "docs": 6341857,
+      "docs": 6342646,
       "other": 207375,
       "config": 442069,
-      "code": 3147221,
-      "tests": 1303343,
+      "code": 3146449,
+      "tests": 1303145,
       "assets": 5811730,
       "data": 148223,
       "shell": 241557
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "2619c9000b195b934a5c3e779b544f3d6d8235c87ae2216d9c55edfcf8c495d1"
+    "hash": "5a57c4c92f69fa7dde2c9c78021f0eede588bc9f7f6b5f065fac21abbe8d1bff"
   },
   "modules": [
     {
@@ -260,8 +260,8 @@
       "description": "Spiral home inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.4.0: вкладка «Финансы» + маршрут `/api/stratum-spiral-home/finance`; тесты и ревьюер; в профиле 0.2.0 — нужен рестарт DSH",
       "files": 15,
-      "bytes": 92020,
-      "hash": "7c78f10d1a04bad7b85a2b872922cdcec6162a4a931b9d219023c7235f5f19e7",
+      "bytes": 91035,
+      "hash": "d764208cf634b57349e77dd8ee0f6ad6e6e7bae313ca800663a318fef93179cd",
       "source": "package"
     },
     {
@@ -2159,8 +2159,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 21283,
-      "sha256": "0dac2a7c64aac9d752841d935960c59e9d0e9df8cc1ae91efaad427b4cfced75"
+      "bytes": 22087,
+      "sha256": "b281b9cad3b03cf38c33c7d45b8a37af773160ad87722644296f78b6510eb2ff"
     },
     {
       "path": "docs/portal/md.py",
@@ -6581,14 +6581,14 @@
     {
       "path": "infra/spiral-home/gateway/index.mjs",
       "type": "code",
-      "bytes": 12838,
-      "sha256": "387fe857dca39d6a1fd2cdd191643885aabf5a614378b4190a803c5d08092ed5"
+      "bytes": 12066,
+      "sha256": "9ac724e3de65c0d688999e9575ec8909d1573c2bb4d03a91857f1a57e2926146"
     },
     {
       "path": "infra/spiral-home/gateway/README.md",
       "type": "docs",
-      "bytes": 2323,
-      "sha256": "50628bcabe3d3e2aca2e31842b1d376ffb5989f8f2bc055b77ef867fbc8243fa"
+      "bytes": 2308,
+      "sha256": "06a0a91c0718c1561ee35b8d6c454f356a3d9e37a6c65936ea55cfeab147accc"
     },
     {
       "path": "infra/spiral-home/icon.svg",
@@ -6629,8 +6629,8 @@
     {
       "path": "infra/spiral-home/test/gateway.test.mjs",
       "type": "tests",
-      "bytes": 5648,
-      "sha256": "6657a4211c6b7597c33d6e7cc76cf916a6246311c9536d802e4c977c821130b9"
+      "bytes": 5450,
+      "sha256": "3583d1c6afd044a0b1c70d66df6e3cc5c9cb2ca983493766999b84b2d7c3f0b3"
     },
     {
       "path": "infra/spiral-home/test/spiral-home.test.mjs",
