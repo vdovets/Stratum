@@ -1,4 +1,4 @@
-# @stratum/token-tweaks 0.2.0
+# @stratum/token-tweaks 0.2.1
 
 Галки «Экономия» в сайдбаре DSH: включение/выключение оптимизаций токенов.
 
@@ -7,5 +7,5 @@
 - **Hot-list** — `deferSkill`, `deferSubagentFork` (по умолчанию включены), `deferSubagent`, `deferWorkflow` (по умолчанию выключены); читаются `@stratum/deferred-tools` 0.3.0 на первом шаге новой сессии.
 - Настройки — `var/token-tweaks.json`; маршруты `/api/stratum-token-tweaks/state` и `/set`.
 - Откат: снять плагин или вернуть галки; базовые значения сервисов запоминаются при запуске.
-- **ИИ-разгрузка (0.2.0):** вторая вкладка «ИИ-разгрузка» с галками `localAiEnabled`, `localAiHandoff`, `localAiDebts`, `localAiFacts`, `localAiExplain`, `localAiReport`; по умолчанию задачи выключены (мастер включён). `ai.mjs` — задачи qwen2.5:1.5b с таймаутом 12 с и детерминированным фолбэком; маршрут `POST /api/stratum-token-tweaks/ai/run`, CLI `node scripts/local-ai-tasks.mjs <handoff|debts|facts|explain|report>`; A/B и handoff читают те же галки.
+- **ИИ-разгрузка (0.2.1):** вторая вкладка «ИИ-разгрузка» с галками `localAiEnabled`, `localAiHandoff`, `localAiDebts`, `localAiFacts`, `localAiExplain`, `localAiReport`; по умолчанию задачи выключены (мастер включён). `ai.mjs` — задачи qwen2.5:1.5b с таймаутом 30 с (handoff 12 с), num_predict 120 и детерминированным фолбэком; маршрут `POST /api/stratum-token-tweaks/ai/run`, CLI `node scripts/local-ai-tasks.mjs <handoff|debts|facts|explain|report>`; A/B и handoff читают те же галки.
 - Тесты: `node --test test/*.test.mjs`.

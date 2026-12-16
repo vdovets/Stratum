@@ -4,7 +4,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DEFAULTS, readSettings, writeSettings, applyServices, apply } from '../index.js'
-import { AI_DEFAULTS, AI_CATALOG, runLocalAiTask, taskAllowed } from '../ai.mjs'
+import { AI_DEFAULTS, AI_CATALOG, AI_TIMEOUT_MS, AI_NUM_PREDICT, runLocalAiTask, taskAllowed } from '../ai.mjs'
 
 test('settings: defaults and round-trip to var/token-tweaks.json', () => {
   const root = mkdtempSync(join(tmpdir(), 'token-tweaks-'))
@@ -115,4 +115,18 @@ test('AI task: success path returns local AI draft without fallback', async () =
   assert.equal(r.localAi, true)
   assert.equal(r.fallback, false)
   assert.equal(r.draft, 'Факт: токен ценен.')
+})
+
+test('AI task defaults: 30s timeout, 120 tokens and handoff note 12s', async () => {
+  assert.equal(AI_TIMEOUT_MS, 30000)
+  assert.equal(AI_NUM_PREDICT, 120)
+  assert.match(AI_CATALOG.find((x) => x.key === 'localAiHandoff').note, /12 с/)
+  let body
+  const settings = { ...AI_DEFAULTS, localAiFacts: true }
+  const r = await runLocalAiTask({
+    task: 'facts', input: 'Текст', settings, timeoutMs: 1000,
+    fetchImpl: async (url, opts) => { body = JSON.parse(opts.body); return { ok: true, json: async () => ({ message: { content: 'Факт.' } }) } },
+  })
+  assert.equal(r.localAi, true)
+  assert.equal(body.options.num_predict, 120)
 })

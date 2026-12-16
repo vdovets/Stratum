@@ -59,7 +59,7 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', style: tab === 'economy' ? S.tabActive : S.tab, onClick: () => setTab('economy') }, 'Экономия'),
             h('button', { type: 'button', style: tab === 'ai' ? S.tabActive : S.tab, onClick: () => setTab('ai') }, 'ИИ-разгрузка' + (aiOn ? ' · ' + aiOn : '')),
           ),
-          tab === 'ai' ? h('p', { style: S.lead }, 'Локальная мини-ИИ (qwen2.5:1.5b, 0 токенов облака): только необязательные черновики вне критического пути, таймаут 12 с (handoff — 8 с), при сбое детерминированный фолбэк. Галки читают handoff, A/B и scripts/local-ai-tasks.mjs.') : null,
+          tab === 'ai' ? h('p', { style: S.lead }, 'Локальная мини-ИИ (qwen2.5:1.5b, 0 токенов облака): только необязательные черновики вне критического пути, таймаут 30 с (handoff — 12 с), при сбое детерминированный фолбэк. Галки читают handoff, A/B и scripts/local-ai-tasks.mjs.') : null,
           ...items.map((item) => h('div', { key: item.key, style: S.row },
             h('input', { type: 'checkbox', checked: settings[item.key] === true, disabled: busy === item.key, onChange: (e) => toggle(item.key, e.target.checked), 'aria-label': item.title }),
             h('div', null,
@@ -69,7 +69,7 @@ window.__ModuleLoader__.load({
           )),
           error ? h('div', { style: S.error }, error) : null,
           h('div', { style: S.status }, `Компакция: ${state.live?.compaction ? 'подключена' : 'нет'} · Прунер: ${state.live?.pruner ? 'подключён' : 'нет'} · ИИ-задач включено: ${aiOn}`),
-          h('div', { style: S.status }, `Файл настроек: var/token-tweaks.json · плагин @stratum/token-tweaks ${state.version || '0.2.0'}`),
+          h('div', { style: S.status }, `Файл настроек: var/token-tweaks.json · плагин @stratum/token-tweaks ${state.version || '0.2.1'}`),
         ),
       )
     }

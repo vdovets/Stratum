@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.42.6",
+      "tag": "portal-v1.42.6",
+      "date": "2026-12-16",
+      "commit": "b11666c",
+      "summary": "feat(token): add local mini-AI tweak tab with toggles and fallbacks (#915)"
+    },
+    {
+      "project": "portal",
       "version": "1.42.5",
       "tag": "portal-v1.42.5",
       "date": "2026-12-16",

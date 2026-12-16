@@ -1,5 +1,10 @@
 # Журнал изменений портала
 
+## 1.42.7 — 16.12.2026
+- Локальная мини-ИИ: таймаут 30 с (handoff 12 с), num_predict 120/80 — после замера CPU; `@stratum/token-tweaks` 0.2.1, `@stratum/session-handoff` 0.2.1.
+- Снапшот глобальных правил `docs/agents-global.md` сведён с живым AGENTS (авто-красное окно).
+- Второе мнение Perplexity: сенсор на ноутбуке снова отвечает, документ ждёт отправки владельцем.
+
 ## 1.42.6 — 16.12.2026
 
 - Вкладка «ИИ-разгрузка» в `@stratum/token-tweaks` 0.2.0, черновик handoff `@stratum/session-handoff` 0.2.0, CLI `scripts/local-ai-tasks.mjs`.
