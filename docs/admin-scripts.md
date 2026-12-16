@@ -20,6 +20,8 @@
 | Карты портала (авто) | `node scripts/maps-sync.mjs --write` / `--check`; выполняют выкладка портала и таймер analytics-refresh | `maps-sync: 3/3 ok` после `--write`; тест `scripts/maps-sync.test.mjs` | откат автомата — `git revert` PR; живой портал — выкладка предыдущего коммита (бэкап `html.bak-<штамп>`) |
 | Выжимка веб-страницы | `node scripts/web-text.mjs <url> [--out файл] [--stats] [--query "слово"] [--links] [--stdout]` | код 0, файл/статистика; тест `scripts/web-text.test.mjs` | `--out` пишет только указанный файл (бэкап/удаление вручную); сеть в прод не пишет |
 | Метаданные картинки | `node scripts/image-info.mjs <файл> [--json] [--ocr]` | формат/размер/sha256; тест `scripts/image-info.test.mjs` | только чтение |
+| OCR в контейнере (tesseract) | `bash scripts/install-ocr.sh --check` / `--apply` / `--rollback` | `ocr: tesseract rus+eng на месте`; проверка в скрипте | `bash scripts/install-ocr.sh --rollback` (бэкап dpkg — `inbox/ocr-dpkg.before`) |
+| Проверка правила «сначала софт» | `node scripts/software-first-check.mjs` | `software-first: правило R-26 на месте`; тест `scripts/software-first-check.test.mjs` | `git checkout -- AGENTS.md docs/no-ai-first.md docs/rules/registry.json` |
 | Деплой бота/моста | `bash scripts/deploy-tgbridge.sh` | `curl` `/health`; журнал деплоя | `app.bak-<штамп>` |
 | Выкладка портала | `bash scripts/deploy-tgbridge.sh --portal-only` | тег `portal-v<версия>`, `portal-live-check.mjs`, `curl` страницы | откат из `html.bak-<штамп>` / `git revert` + повторная выкладка |
 | Журнал | `scripts/journal-deploy.sh`, `scripts/journal-publish.sh` | строки в `docs/journal-deploy-log.md`, RU/EN 200 | выкладка предыдущего коммита |

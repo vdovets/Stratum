@@ -13,8 +13,9 @@
 # Версия ядра закреплена: обновлять её — отдельное решение.
 FROM node:24-slim
 
+# tesseract + rus — OCR картинок без vision (16.12.2026; живой контейнер ставит scripts/install-ocr.sh).
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git openssh-client curl ca-certificates \
+ && apt-get install -y --no-install-recommends git openssh-client curl ca-certificates tesseract-ocr tesseract-ocr-rus \
  && rm -rf /var/lib/apt/lists/*
 
 # Ядро DSH — версия закреплена; менять только вместе с записью в docs/.

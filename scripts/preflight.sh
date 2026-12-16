@@ -220,6 +220,17 @@ if [ -f "$ROOT/scripts/rules-map.mjs" ] && command -v node >/dev/null 2>&1; then
   fi
 fi
 
+# 3f-3. Правило R-26: сначала софт, ИИ — только для анализа.
+if [ -f "$ROOT/scripts/software-first-check.mjs" ] && command -v node >/dev/null 2>&1; then
+  SF_OUT="$(node "$ROOT/scripts/software-first-check.mjs" 2>&1)"
+  if [ $? != 0 ]; then
+    bad "правило «сначала софт»: см. ниже и docs/no-ai-first.md"
+    printf '%s\n' "$SF_OUT" | sed 's/^/     /' >&2
+  elif [ "$QUIET" = 0 ]; then
+    say "   $SF_OUT"
+  fi
+fi
+
 
 # 4. Прод: версия и ключевые числа (если мост доступен из этого контейнера).
 if command -v curl >/dev/null 2>&1; then

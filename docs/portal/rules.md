@@ -11,7 +11,7 @@
 <!-- rules-map:start -->
 ## Карта правил (генерируется `scripts/rules-map.mjs`)
 
-Правил: 25 (аудит 11, скрипт 10, тест 4, manual 0). Источник — `docs/rules/registry.json`; обновить: `node scripts/rules-map.mjs --write`; проверить: `node scripts/rules-map.mjs --check` и `node scripts/rules-check.mjs`.
+Правил: 26 (аудит 11, скрипт 11, тест 4, manual 0). Источник — `docs/rules/registry.json`; обновить: `node scripts/rules-map.mjs --write`; проверить: `node scripts/rules-map.mjs --check` и `node scripts/rules-check.mjs`.
 
 | ID | Правило | Вид | Проверка | Где описано |
 |---|---|---|---|---|
@@ -40,6 +40,7 @@
 | R-23 | каждая сессия закрывается тремя стражами и строкой «стражи: …» в отчёте | тест | `scripts/gh-guards.test.mjs` | `docs/spiral/protocol.md` |
 | R-24 | релиз без тега <проект>-v<версия> на коммите, с которого собран прод, не считается выложенным | тест | `scripts/release-tag.test.mjs` | `AGENTS.md` |
 | R-25 | в AGENTS.md нет ссылок на несуществующие пути (P1); отсутствие источников — ошибка, а не «чисто» | скрипт | `scripts/norma.mjs` | `docs/norma/contract.md` |
+| R-26 | сначала софт: файлы/картинки/сайты — скрипты/API; ИИ — только для анализа/смысла | скрипт | `scripts/software-first-check.mjs` | `docs/no-ai-first.md` |
 
 ## Правила в AGENTS.md (32 разделов, генерируется по файлу)
 
