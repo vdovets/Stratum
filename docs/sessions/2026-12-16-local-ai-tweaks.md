@@ -5,7 +5,7 @@ worktree: .worktrees/local-ai-tweaks-1216
 pr: —
 status: в работе
 date: 2026-12-16
-guards: pending
+guards: логик 7, навигатор 6, методист 4
 ---
 # Сессия 2026-12-16 — ИИ-разгрузка
 ## Цель и контракт
@@ -16,7 +16,7 @@ guards: pending
 2. token-tweaks 0.2.0: вкладка ИИ + ai.mjs + /ai/run + CLI + тесты — done
 3. session-handoff 0.2.0 и A/B читают галки — done
 4. Статья №96, 2-е мнение в ledger, портал 1.42.6 — done
-5. Проверки, стражи, PR — in progress; live-установка и галки — после мержа
+5. Проверки, стражи, PR — done (PR открывается); live-установка и галки — после мержа
 6. Портал: 1.42.6 выложить и handoff-промт новой сессии
 ## Сделано
 - token-tweaks 0.2.0: вкладка «ИИ-разгрузка», галки master/handoff/debts/facts/explain/report; `ai.mjs` с таймаутом 12 с и фолбэком; `/api/stratum-token-tweaks/ai/run`; `scripts/local-ai-tasks.mjs`.
@@ -28,7 +28,7 @@ guards: pending
 ## Открыто
 - live-установка 0.2.0 и переключение галок; A/B ≥10 длинных сессий; синхронизация /workspace и spiral-guards; snapshot docs/agents-global.md.
 - Приёмка: /workspace/inbox/acceptance/2026-12-16-local-ai-tweaks.md.
-- долгов заведено: 2 / в очередь: 2 (live-установка/рестарт; A/B-набор); второе мнение — в ledger.
+- долгов заведено: 3 / в очередь: 3 (live-установка/рестарт+handoff-промт; A/B-набор; второе мнение).
 ## Сомнения
 - Локальная ИИ медленная (CPU): таймаут 8–12 с; галки по умолчанию выключены, включаются после live-проверки.
 - Хук/маршруты меняются в новой сессии; handoff-файл — короткий.

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T13:48:26.046Z",
-  "commit": "a7502766",
+  "generatedAt": "2026-12-16T13:49:24.766Z",
+  "commit": "e4210516",
   "totals": {
     "files": 1826,
-    "bytes": 18137739,
+    "bytes": 18137812,
     "byType": {
       "docs": 802,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6598805,
+      "docs": 6598878,
       "other": 207375,
       "config": 487269,
       "code": 3288797,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "855274500fea709573deccea96b8b4a61167fb3754971874d99ce0bd9dcda2d3"
+    "hash": "1a2ed74b15d76aa0386a5e2a216d019ad45300b944b65abceb891cc05ccc91d8"
   },
   "modules": [
     {
@@ -4331,8 +4331,8 @@
     {
       "path": "docs/sessions/2026-12-16-local-ai-tweaks.md",
       "type": "docs",
-      "bytes": 3377,
-      "sha256": "6dcd4e8b0591e699d0d7f3d457e6cf10850be6b312694d527b81134a7d5a2efc"
+      "bytes": 3450,
+      "sha256": "72b8cb8b6ce2b159bc76ed4c5d37a74308c9b5cd23e2f59db4d2f4378ce0df50"
     },
     {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",
