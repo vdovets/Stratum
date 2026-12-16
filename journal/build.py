@@ -81,6 +81,7 @@ LANGS = {
         'other': 'en',
         'brand': 'Журнал Stratum',
         'tagline': 'бортжурнал проекта',
+        'slogan': 'Математика внутри',
         'email': 'info@stratum.is',
         'months': ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль',
                    'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
@@ -147,6 +148,7 @@ LANGS = {
         'other': 'ru',
         'brand': 'Stratum Journal',
         'tagline': 'the project log',
+        'slogan': 'Математика внутри',
         'email': 'info@stratum.is',
         'months': ['January', 'February', 'March', 'April', 'May', 'June', 'July',
                    'August', 'September', 'October', 'November', 'December'],
@@ -670,6 +672,7 @@ def shell(lang, page, title, description, body, alt_url, posts, self_url, og_pat
 <header class="site-head">
   <div class="brand">
     <div class="brand-name"><a href="{vurl(L['home'])}">{esc(L['brand'])}</a></div>
+    <div class="brand-slogan"><strong>{esc(L['slogan'])}</strong></div>
     <div class="tagline">{esc(L['tagline'])}</div>
   </div>
   <div class="head-right">

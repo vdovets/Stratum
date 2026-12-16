@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T08:48:21.754Z",
-  "commit": "21ab433",
+  "generatedAt": "2026-12-16T09:03:32.240Z",
+  "commit": "ef6bb67",
   "totals": {
     "files": 1717,
-    "bytes": 17794183,
+    "bytes": 17795766,
     "byType": {
       "docs": 750,
       "other": 32,
@@ -16,12 +16,12 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6423692,
+      "docs": 6424952,
       "other": 207375,
       "config": 462899,
-      "code": 3181717,
+      "code": 3181899,
       "tests": 1312670,
-      "assets": 5811730,
+      "assets": 5811871,
       "data": 148223,
       "shell": 245877
     },
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "e40875233fd556324cd4519bdcb0128d073ac32221b60683d0b50de45c3578a2"
+    "hash": "afe8fc37ac0824f4573a2892718f149e8c2e61beadb516c1da7c33cf9c5ca522"
   },
   "modules": [
     {
@@ -563,8 +563,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 11960,
-      "sha256": "a67edffb44da7ce28e80b124eca0646649557b2ac35f4789c60bb31a04f474f9"
+      "bytes": 12026,
+      "sha256": "4253c46f66799df846529e1d6386cb6d5647dee28f2feb3adc00dd6ae8d1788f"
     },
     {
       "path": "docs/access.md",
@@ -7115,8 +7115,8 @@
     {
       "path": "journal/build.py",
       "type": "code",
-      "bytes": 60223,
-      "sha256": "6451a31a136f6a062fd9fdd66f060989b9c441d9e182f536b2fb09965dfa6eba"
+      "bytes": 60405,
+      "sha256": "dffa570d0880bb5fa1153429d176c7ecb3d65f9ccfca5d08068c11b350aebf01"
     },
     {
       "path": "journal/deploy.py",
@@ -7649,8 +7649,8 @@
     {
       "path": "journal/README.md",
       "type": "docs",
-      "bytes": 6116,
-      "sha256": "7b9a384dd7fa88493bf827bd12d91796b8f1c5b94790ebf8f52d2835c06e2290"
+      "bytes": 6296,
+      "sha256": "5b4b96148a6cb0d3291247f28bd6304e15300b3fafe4acbfaba92516f9bba65d"
     },
     {
       "path": "journal/series.json",
@@ -7667,8 +7667,8 @@
     {
       "path": "journal/static/style.css",
       "type": "assets",
-      "bytes": 17192,
-      "sha256": "14a2f4aa402e3bf998b0dc705958c03fd6c743edbd795949459fdf6ba0b446ae"
+      "bytes": 17333,
+      "sha256": "4c6b3be31f69daff09bad8a9f7ca4643c19ffd5587a152137e52f1feb169c73c"
     },
     {
       "path": "journal/status.py",
@@ -7697,8 +7697,8 @@
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 5291,
-      "sha256": "5010bd4e275a76c2dcd565091138b7a37c771672a6cca3faf24b26bde29e4202"
+      "bytes": 6305,
+      "sha256": "065975ef0c1ebd24fd3e85248aaf17ccef30c46557b0724e7ae4bbc109908771"
     },
     {
       "path": "projects/.gitkeep",
