@@ -1,0 +1,13 @@
+{
+  "name": "@stratum/agent-diet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Weekly AGENTS.md diet guard: size, sections, trend and report",
+  "author": "Stratum",
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "exports": { ".": "./index.js", "./core": "./core.mjs", "./icon": "./icon.svg" },
+  "files": ["index.js", "core.mjs", "cordis.patch.yml", "icon.svg", "README.md", "CHANGELOG.md"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

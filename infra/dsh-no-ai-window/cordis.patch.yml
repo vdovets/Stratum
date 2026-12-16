@@ -1,0 +1,6 @@
+# Red no-AI window: host route + client panel.
+- insert:
+    - id: stratum-no-ai-window
+      name: '@stratum/no-ai-window'
+      config:
+        root: /workspace

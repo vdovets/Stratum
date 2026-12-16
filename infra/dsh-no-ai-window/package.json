@@ -1,0 +1,27 @@
+{
+  "name": "@stratum/no-ai-window",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Soft red decision window: can this request be done without AI, with cost and analysis",
+  "author": "Stratum",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./core": "./core.mjs",
+    "./client": "./client.js",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "core.mjs", "client.js", "cordis.patch.yml", "icon.svg", "README.md", "CHANGELOG.md"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-layout"]
+    }
+  }
+}

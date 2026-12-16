@@ -1,0 +1,18 @@
+# Deferred loading for non-hot core tools. Enable only on DeepSeek Flash and roll back by removing this row.
+- insert:
+    - id: stratum-deferred-tools
+      name: '@stratum/deferred-tools'
+      config:
+        hot:
+          - bash
+          - read
+          - write
+          - edit
+          - workflow
+          - subagent
+          - subagent_fork
+          - ask_user_question
+          - todo_write
+          - create_goal
+          - get_goal
+          - update_goal
