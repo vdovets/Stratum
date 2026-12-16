@@ -293,3 +293,8 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - `@stratum/token-tweaks` 0.2.2: `/api/stratum-token-tweaks/state` снова отдаёт `version: "0.2.2"` — исправлен `VERSION` в `index.js` (таймаут 60 с).
 - `scripts/dsh-install-plugins.sh` ставит новым штампом без ручного `mkdir` бэкапа; `--rollback` возвращает каталог из бэкапа.
 - Проверка: `node --test scripts/dsh-install-plugins.test.mjs` (1/1), после рестарта — `verify-local-ai-022.mjs`.
+
+### Мост ноутбука: исправлен один файл (1.42.11)
+- `bridge.bat`: PowerShell в base64 (`rem B64:` строки) и CRLF — cmd не исполняет встроенный скрипт, окно больше не закрывается с ошибками.
+- Один файл для ноутбука: скачать из main и запустить в админ-PowerShell; `bridge.ps1` — исходник, сборка `node scripts/build-bridge-bat.mjs`.
+- Проверка: `-Status` (pwm, :8000, ключ, sshd, туннель, задача), `-All` держит окно туннеля.

@@ -38,3 +38,4 @@
 - Probe 16.12: «ноутбук на связи, но демон Perplexity не запущен» — ждём `bridge.bat -All` владельца.
 - Единый файл: `bridge.bat` теперь самодостаточный (PowerShell встроен между маркерами, `bridge.ps1` — исходник); режимы `-All`, `-Status`, `-Sensor`, `-Tunnel`, `-Stop`, `-RemoveTask`. Таймаут локальной мини-ИИ поднят 30→60 с (`@stratum/token-tweaks` 0.2.2) — после мержа/рестарта.
 - PR #918: https://github.com/vdovets/Stratum/pull/918 (после #917: портал 1.42.9; ждёт мержа владельца).
+- Исправление 1.42.11: `bridge.bat` пересобран в base64 (`rem B64:`) + CRLF; cmd больше не исполняет PS-строки; `node scripts/build-bridge-bat.mjs`.

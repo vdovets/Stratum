@@ -20,6 +20,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 |---|---|---|---|---|---|
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
 | L4 живой прогон tgbridge-test | `docs/portal-l4-deploy-1` | `.worktrees/portal-l4-deploy-1` | — | в работе | 2026-12-16 |
+| bridge.bat в base64 и CRLF — один файл без ошибок cmd | `fix/bridge-bat-encoding-1216` | `.worktrees/fix-bridge-bat-1216` | — | в работе | 2026-12-16 |
 | Админ-операции скриптами и мост ноутбука одной кнопкой | `fix/admin-scripts-bridge-1216` | `.worktrees/admin-scripts-1216` | #918 | в работе | 2026-12-16 |
 | Глобальное правило без ИИ и стражи-скрипты | `feat/no-ai-rule-1216` | `.worktrees/no-ai-rule-1216` | — | в работе | 2026-12-16 |
 | ИИ-твики галками, статья «мини-ИИ часть 2», handoff | `feat/local-ai-tweaks-1216` | `.worktrees/local-ai-tweaks-1216` | — | в работе | 2026-12-16 |
@@ -28,7 +29,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Регламент — один открытый долг на задачу (шум host-pulse) | `fix/reglament-dedup-1216` | `.worktrees/reglament-dedup-1216` | — | в работе | 2026-12-16 |
 | Уборка долгов: школа в расписание, напоминание A/B, inventory | `chore/debts-cleanup-1216` | `.worktrees/spiral-ui-tabs-1` | #920 | в работе | 2026-12-16 |
 | Фикс версии token-tweaks 0.2.2 и установщика live-плагинов | `fix/dsh-install-version-1216` | `.worktrees/fix-dsh-install-1216` | — | в работе | 2026-12-16 |
-| Школа ИТ Stratum и учитель в окне одобрения | `feat/school-1` | `.worktrees/school-1` | 917 | в работе | 2026-12-16 |
+| Школа ИТ Stratum и учитель в окне одобрения | `fix/school-mount-1216` | `.worktrees/school-mount-1216` | 917 | в работе | 2026-12-16 |
 | журнал — ночной выпуск 2026-12-16 | `journal/2026-12-16-00` | `.worktrees/journal-2026-12-16-00` | — | в работе | 2026-12-16 |
 | GitHub-цикл 15.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-15` | `.worktrees/github-loop-2026-12-15` | — | в работе | 2026-12-15 |
 | Пульс портала 15.12 — четыре проверки и окно pulse | `chore/pulse-20261215` | `.worktrees/pulse-20261215` | — | в работе | 2026-12-15 |

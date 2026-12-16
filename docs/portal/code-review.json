@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T15:45:15.451Z",
+  "updated": "2026-12-16T16:39:46.964Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -298,7 +298,7 @@
       "testsAt": "2026-12-14T20:55:34.336Z",
       "testsSummary": "pass 8, fail 0",
       "review": "findings",
-      "reviewNote": "P1 закрыты: один self-contained bridge.bat с встроенным PowerShell, тест сверяет встраивание; 7 режимов",
+      "reviewNote": "bridge.bat: base64+CRLF вместо маркерного PS-блока; тест декодирует и сверяет 7 режимов",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
@@ -306,7 +306,7 @@
       "testsStreak": 14,
       "reviewStreak": 0,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-16T15:45:15.451Z"
+      "reviewAt": "2026-12-16T16:39:46.964Z"
     },
     {
       "id": "laptop-proxy",

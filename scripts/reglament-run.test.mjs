@@ -68,11 +68,11 @@ test('код 0 не пишет долг', () => {
 test('закрытый долг [x] не мешает завести новый', () => {
   const sb = sandbox();
   writeFileSync(sb.ledger, '- [x] P2. 2026-12-16 регламент host-pulse упал: код 1 — /var/log/reglament-host-pulse.log\n');
-  const res = run(sb, 'host-pulse', 2);
-  assert.equal(res.status, 2);
+  const res = run(sb, 'host-pulse', 1);
+  assert.equal(res.status, 1);
   const lines = readFileSync(sb.ledger, 'utf8').trim().split('\n');
   assert.equal(lines.length, 2);
-  assert.match(lines[1], /^- \[ \] P2\. .* регламент host-pulse упал: код 2/);
+  assert.match(lines[1], /^- \[ \] P2\. .* регламент host-pulse упал: код 1/);
 });
 
 test('долг другой задачи не подавляет новую строку', () => {

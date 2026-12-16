@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:44:00.218Z",
-  "commit": "2b5029c8",
+  "generatedAt": "2026-12-16T16:45:47.959Z",
+  "commit": "f1a45961",
   "totals": {
-    "files": 1875,
-    "bytes": 18467725,
+    "files": 1877,
+    "bytes": 18477731,
     "byType": {
-      "docs": 823,
+      "docs": 824,
       "other": 33,
       "config": 240,
-      "code": 368,
+      "code": 369,
       "tests": 236,
       "assets": 96,
       "data": 2,
       "shell": 77
     },
     "typeBytes": {
-      "docs": 6713008,
-      "other": 217508,
-      "config": 551446,
-      "code": 3387863,
-      "tests": 1366384,
+      "docs": 6717398,
+      "other": 220519,
+      "config": 551429,
+      "code": 3389865,
+      "tests": 1366770,
       "assets": 5817850,
       "data": 150621,
-      "shell": 263045
+      "shell": 263279
     },
     "modules": 36,
     "codeModules": 27,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "34b4e4282e7811c1379c77d91bcfd08342a4407491377c5e861436b9037986d0"
+    "hash": "21ec41d52ec504705f62a016cd370a9f1fd50d89c72701d6659e49bfce5127cd"
   },
   "modules": [
     {
@@ -965,8 +965,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 107894,
-      "sha256": "3ecfb8e99a2c7f8cabdcb3f94ab287d14c38955d7bde7b53245a3a1f5b05274e"
+      "bytes": 107854,
+      "sha256": "ebdfcdc2a48ddc9a729869e37e6523e8bcd5118be1b53e436238e1bd4fa41766"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -1337,8 +1337,8 @@
     {
       "path": "docs/history/2026-12-16-admin-scripts-bridge.md",
       "type": "docs",
-      "bytes": 4393,
-      "sha256": "2edbccd06755b5cc12b41a7d61cc1fb3874f810071f95ee6e81ff875a59dd10e"
+      "bytes": 4587,
+      "sha256": "9f408302def38423221f00b022b2a2f8e0e270fa10222b5e6512f61843b46b86"
     },
     {
       "path": "docs/history/2026-12-16-deferred-tool-search.md",
@@ -1403,8 +1403,8 @@
     {
       "path": "docs/history/2026-12-16-school-deploy.md",
       "type": "docs",
-      "bytes": 3910,
-      "sha256": "f51112f9bed1201fdc32e0ab9921a20231692d42d33af64ef93782153a44981f"
+      "bytes": 4692,
+      "sha256": "88a7638b53a579c2928fd74fac8324f369eba2de1c640a7b135883ef84173e16"
     },
     {
       "path": "docs/history/2026-12-16-spiral-guards-plugin.md",
@@ -2214,7 +2214,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111876,
-      "sha256": "b737a132a79dbf0bfeee97632a2a2e09232f08bf6f1ef76dd3c0402549402bd2"
+      "sha256": "802198107b99601632e9641b384f2ce821321d5df4f38e199bf5f676b06d06de"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2231,8 +2231,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 47049,
-      "sha256": "a90af77d849ff3bde53c4a9bc6d43e99048238fdafb5979c4af88f5ebaba90d4"
+      "bytes": 47449,
+      "sha256": "3e42d6cfc2101e9561c9b68ead63d2fea3b447fd3c9fc5d89c99a7af127a839c"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2261,8 +2261,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 17989,
-      "sha256": "3c2386b55841b06208528b336170ba0729cd475790b0dcab0a55494f79689eb3"
+      "bytes": 17972,
+      "sha256": "0f94e5adc04698fb7e4420ff7245008c3bdb7c8a0b4e22196e27fd53915be2f8"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2447,8 +2447,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 39882,
-      "sha256": "41264863ccc402e2cf8ab45d1e7ca73a88526695402e5243f9c7376209211ae4"
+      "bytes": 40508,
+      "sha256": "a61df746c732f28ada31c0dc81b6b44c6ebac9d7c195741b2da929de01ae229d"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3083,8 +3083,8 @@
     {
       "path": "docs/school-schedule.md",
       "type": "docs",
-      "bytes": 4903,
-      "sha256": "74097f5658892fdc0d5699834dcc6e89e725b8534603db37240a24ad51cef9e7"
+      "bytes": 4810,
+      "sha256": "2221d6e4ac430e751e025e6e6f0b376d0b8a31edc8b59056363aba9073f751d5"
     },
     {
       "path": "docs/school.md",
@@ -4335,6 +4335,12 @@
       "sha256": "f64d765dc09123e8f1c5a5f99042316a3e8f303ac5213f8b898869976984d452"
     },
     {
+      "path": "docs/sessions/2026-12-16-bridge-bat-1216.md",
+      "type": "docs",
+      "bytes": 2457,
+      "sha256": "8e2a39805e6cf856f63352bf8c1123101e1e5885821c7acec0905ebc4e5153a0"
+    },
+    {
       "path": "docs/sessions/2026-12-16-debt-close.md",
       "type": "docs",
       "bytes": 5181,
@@ -4434,13 +4440,13 @@
       "path": "docs/sessions/2026-12-16-reglament-dedup.md",
       "type": "docs",
       "bytes": 2641,
-      "sha256": "37052aa53f04ed9ecf3824218436c055d7899feb22d2833b428513b060f2a0c0"
+      "sha256": "01abaffa9ac3ee89c53aac4dc0423505576219d24857b00c2071cf60933dd5e5"
     },
     {
       "path": "docs/sessions/2026-12-16-school-1.md",
       "type": "docs",
-      "bytes": 4828,
-      "sha256": "118771ee6b7d7b0f8968eb6ef454ce2fe0a4df3b8a1d2fc59f793e1e9547e3a8"
+      "bytes": 4691,
+      "sha256": "0d11c9a5067b0374d3300d6a95ea3191c693841d37741edae1bbecc1e39bdcf8"
     },
     {
       "path": "docs/sessions/2026-12-16-token-plugins.md",
@@ -4463,8 +4469,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 33630,
-      "sha256": "55ec2f5e779c1865f4b536c036a0d30c5b95603a622167427588944f83814758"
+      "bytes": 33831,
+      "sha256": "0ed84ab72395dcdb200727daa120f34e5e2c1005f42aaed0ffa637c35d51334f"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6401,8 +6407,8 @@
     {
       "path": "infra/laptop-bridge/laptop/bridge.bat",
       "type": "other",
-      "bytes": 10133,
-      "sha256": "6934bab68b55a6466158b03bdbae6a9acb10a42bbc04db2e82bd01fa0fe1ee01"
+      "bytes": 13144,
+      "sha256": "9163a9cfacec9ee2ad1d6792eac7af37ce38c782661942dae049cd24bb789407"
     },
     {
       "path": "infra/laptop-bridge/laptop/bridge.ps1",
@@ -10107,6 +10113,12 @@
       "sha256": "afe6f29923157613768585e31f574ee534dbaf46247a2a8d6699abc98f66801b"
     },
     {
+      "path": "scripts/build-bridge-bat.mjs",
+      "type": "code",
+      "bytes": 2002,
+      "sha256": "8f1f7fc0f2a3192024ca88baa05e875362ee9ebe7d74757c3f47c81652a72c2d"
+    },
+    {
       "path": "scripts/build-from-main.sh",
       "type": "shell",
       "bytes": 754,
@@ -10325,8 +10337,8 @@
     {
       "path": "scripts/deploy-school.sh",
       "type": "shell",
-      "bytes": 5563,
-      "sha256": "04179d9baf208af1135b70f222cce7169f050d8ac248073aaa88ed2ea2ba64e9"
+      "bytes": 5797,
+      "sha256": "c60f0e92915ad7dc3146e27104762f9c2572712f4d7150dfc94ba26c159a705b"
     },
     {
       "path": "scripts/deploy-spiral-site.sh",
@@ -11442,7 +11454,7 @@
       "path": "scripts/reglament-run.test.mjs",
       "type": "tests",
       "bytes": 3894,
-      "sha256": "48bb34ed3fc26e144fbdf4742fc4a017d9747d8d4059a4e3b1f0303c4aa7d671"
+      "sha256": "df8b7fbbb23f369a98df16a8d4926137ddfe49c9b190010fb063034500bc8a83"
     },
     {
       "path": "scripts/release-history.mjs",
@@ -11711,8 +11723,8 @@
     {
       "path": "scripts/windows-plugins.test.mjs",
       "type": "tests",
-      "bytes": 5071,
-      "sha256": "a5449131517d0a5a0ac13a51fb5848bf80df2ea44f2f755c425e7895ada20d59"
+      "bytes": 5457,
+      "sha256": "cf72f505ae781e1ed14e5f2c7f3935f407d0ca856b90fb722ddc768bec6dd85f"
     },
     {
       "path": "scripts/worktree-gc.mjs",
