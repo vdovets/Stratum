@@ -27,6 +27,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Плагин стражей на математике | `feat/guard-plugin-1216` | `.worktrees/guard-plugin-1216` | — | в работе | 2026-12-16 |
 | Фикс версии token-tweaks 0.2.2 и установщика live-плагинов | `fix/dsh-install-version-1216` | `.worktrees/fix-dsh-install-1216` | — | в работе | 2026-12-16 |
 | Школа ИТ Stratum и учитель в окне одобрения | `feat/school-1` | `.worktrees/school-1` | 917 | в работе | 2026-12-16 |
+| журнал — дневной выпуск 2026-12-16 (финансы, догоняем main) | `fix/journal-finance-1216` | `.worktrees/journal-finance-1216` | — | в работе | 2026-12-16 |
 | журнал — ночной выпуск 2026-12-16 | `journal/2026-12-16-00` | `.worktrees/journal-2026-12-16-00` | — | в работе | 2026-12-16 |
 | GitHub-цикл 15.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-15` | `.worktrees/github-loop-2026-12-15` | — | в работе | 2026-12-15 |
 | Пульс портала 15.12 — четыре проверки и окно pulse | `chore/pulse-20261215` | `.worktrees/pulse-20261215` | — | в работе | 2026-12-15 |

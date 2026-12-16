@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T15:54:05.965Z",
-  "commit": "ad6978a9",
+  "generatedAt": "2026-12-16T16:08:58.764Z",
+  "commit": "3e9c8fc9",
   "totals": {
-    "files": 1863,
-    "bytes": 18465278,
+    "files": 1866,
+    "bytes": 18475894,
     "byType": {
-      "docs": 816,
+      "docs": 819,
       "other": 33,
       "config": 238,
       "code": 367,
@@ -16,9 +16,9 @@
       "shell": 77
     },
     "typeBytes": {
-      "docs": 6682531,
+      "docs": 6693107,
       "other": 217508,
-      "config": 549679,
+      "config": 549719,
       "code": 3412266,
       "tests": 1372626,
       "assets": 5817850,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "808352695c83ecbff6308753e1b60b2f1b8daa8a45bd1bb1224a12c764cf9f51"
+    "hash": "815a1f9b253c0577480035083ff08b388b5cf6d5636c113ea0b303947db7f4ad"
   },
   "modules": [
     {
@@ -4371,6 +4371,12 @@
       "sha256": "8a503d14d9db89ee2b4f11b84b2438488bb383d461523768a2f69b28e155af65"
     },
     {
+      "path": "docs/sessions/2026-12-16-journal-finance.md",
+      "type": "docs",
+      "bytes": 1958,
+      "sha256": "352cf1979338ac3ed59873187bb049bd77590f5c6ed188885d8ea02434373e7d"
+    },
+    {
       "path": "docs/sessions/2026-12-16-journal-release.md",
       "type": "docs",
       "bytes": 2788,
@@ -4433,8 +4439,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 33041,
-      "sha256": "91cf0bb49289eb2f9a13adcee6c9df85ea030f96d1cc7bf1cecb0940e8b9f400"
+      "bytes": 33243,
+      "sha256": "0a2c72a102092256de352ce80a201abdc3d79c136df4b636d6d1cb91e3650413"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7985,8 +7991,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 46619,
-      "sha256": "7e2bfa17c8e6f39004594eb2d87df37b717e1e79911769d760f71c4272b2e5f2"
+      "bytes": 47847,
+      "sha256": "aaea75214098edc61e539b1a0e56a07d8a44b341a7516333a52a94794a6ac230"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -8215,6 +8221,12 @@
       "type": "docs",
       "bytes": 4646,
       "sha256": "4183592e7e1bca852b7a934f181b37aa87def4bd8e526d878852b59137294715"
+    },
+    {
+      "path": "journal/entries/2026-12-16-finance-tab.md",
+      "type": "docs",
+      "bytes": 4395,
+      "sha256": "5f3d72b1ff4965e925e4b8661a1bcb3cde21959298263b7f764452a91735ac92"
     },
     {
       "path": "journal/entries/2026-12-16-kingdom-of-scripts-1.md",
@@ -8463,6 +8475,12 @@
       "sha256": "efa7f12e5049d889b334ff4b27bf161139ed92d8f2da8f92a9a5d03c8ba59d9c"
     },
     {
+      "path": "journal/entries/en/2026-12-16-finance-tab.md",
+      "type": "docs",
+      "bytes": 2793,
+      "sha256": "5d2ffc1a7195b16c1840153cab0d157bc20ad45f0d55d27d304a329b9181c33e"
+    },
+    {
       "path": "journal/entries/en/2026-12-16-kingdom-of-scripts-1.md",
       "type": "docs",
       "bytes": 2215,
@@ -8543,8 +8561,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 7318,
-      "sha256": "af2dc7bafef3add23848e3b1c10e57c80dc5875501ecbf33cdab5e7f2e1ca264"
+      "bytes": 7358,
+      "sha256": "e99f9a37be06ffe1c735a5e8687e6e17d41e1402f0dda781bdce033a16b124c6"
     },
     {
       "path": "journal/test-plan.json",
@@ -8556,7 +8574,7 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12228,
-      "sha256": "1b0fcf4ade7f78d0d322870d8258de5834cd5c5694e263c71ada75698c3d70e7"
+      "sha256": "b1b436234502d437b73b6b240ea8a965f3a55f6ab3140ca26771d907c7bc493e"
     },
     {
       "path": "journal/topics-backlog.md",
