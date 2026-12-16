@@ -23,7 +23,7 @@ guards: логик 3, навигатор 2, методист 1
 - `docs/knowledge-map.md` — через `knowledge-map.mjs --write` (+1 строка, 300/300); `docs/program/plan.json` не менялся; кода/профилей/`var/avatar/`/плагинов/схем/порогов нет.
 - `docs/backlog.md` — P3-урок Методиста: после ребейза пересчитывать числа проверок (ссылки: 844→846).
 ## Проверки
-- `knowledge-map --check` — 300/300; `links-check` — чисто; `check-secrets` — чисто; `portal-sync --check --base origin/main` — продуктовых правок нет; `maps-sync --check` — 3/3; все exit 0.
+- `knowledge-map --check` — 300/300; `links-check` — чисто; `check-secrets` — чисто; `portal-sync --check` — зелёный; `maps-sync --check` — 3/3; `sessions-index`, `inventory`, `releases` — `--check` ок.
 - `node scripts/beacons.mjs report` — «маячков нет» (журнал пуст, 0 строк).
 ## Открыто
 - Решения владельцу: принять ADR 0025? запустить 2-недельный пилот маячков? возвращаться к Аватару?
@@ -35,5 +35,5 @@ guards: логик 3, навигатор 2, методист 1
 ## Публикация
 нет
 ## Дифф
-- docs/decisions/0025-memory-layers-beacons-pilot.md, docs/spiral/beacons.md, docs/prompts/avatar-1.md, docs/prompts/index.md, docs/knowledge-map.md, docs/backlog.md, docs/sessions/2026-12-16-spiral-memory.md.
+- docs/decisions/0025-memory-layers-beacons-pilot.md, docs/spiral/beacons.md, docs/prompts/avatar-1.md, docs/prompts/index.md, docs/knowledge-map.md, docs/backlog.md, docs/sessions/2026-12-16-spiral-memory.md, docs/sessions/active.md, docs/recon/inventory.json, docs/recon/inventory-report.md, docs/portal/releases.json.
 Простыми словами: границы закреплены в ADR, Аватар помечен «отложено», пилот маячков ждёт решения владельца; кода и плагинов нет.

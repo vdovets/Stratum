@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T18:09:54.672Z",
-  "commit": "540c427c",
+  "generatedAt": "2026-12-16T18:10:49.172Z",
+  "commit": "8026f4fd",
   "totals": {
     "files": 1921,
-    "bytes": 18662895,
+    "bytes": 18663239,
     "byType": {
       "docs": 846,
       "other": 33,
@@ -16,9 +16,9 @@
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6822838,
+      "docs": 6822949,
       "other": 220519,
-      "config": 563598,
+      "config": 563831,
       "code": 3432971,
       "tests": 1386700,
       "assets": 5817850,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "b5f0228e4c88b6bc75cdc0cb59898b3288353ec5c0892fcbd5d31569702c2b48"
+    "hash": "ca56d1ae10647d87d1db122fa70c02c8233c5bfa38975c20d622fa994947485e"
   },
   "modules": [
     {
@@ -2543,8 +2543,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 17593,
-      "sha256": "34531a3b4021fd1ab10e9340a3de4f4bd9dc6ddda0967e6afed09b6c0bd50d50"
+      "bytes": 17826,
+      "sha256": "6869c9b413e77e9b44eabe2ee8e9acde7530393ea5c0e03a72ee4ca9efa1e402"
     },
     {
       "path": "docs/portal/rules.md",
@@ -4559,8 +4559,8 @@
     {
       "path": "docs/sessions/2026-12-16-spiral-memory.md",
       "type": "docs",
-      "bytes": 3898,
-      "sha256": "8cbfcdd0b535021727e51e5509a475c8a0353988fb3912b6a31a683c39c76505"
+      "bytes": 4009,
+      "sha256": "5303ddd0c9f87d307f7621051ca25a4cffd96ccd3e105026db6c5b09dec610a0"
     },
     {
       "path": "docs/sessions/2026-12-16-token-plugins.md",
