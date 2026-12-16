@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T10:17:01.877Z",
-  "commit": "a082ffae",
+  "generatedAt": "2026-12-16T10:18:31.640Z",
+  "commit": "7a97c3a2",
   "totals": {
     "files": 1744,
-    "bytes": 17916452,
+    "bytes": 17917118,
     "byType": {
       "docs": 768,
       "other": 32,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 6506329,
       "other": 207375,
-      "config": 471690,
+      "config": 472356,
       "code": 3205905,
       "tests": 1317909,
       "assets": 5811871,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "8b5f98d663de3318b771ae14f1dd6d844cf3ca7ff2c3112b0083eb9e0e4f007f"
+    "hash": "e97867259d0ae4074ae1d6610205f816ce562f45ba64d2ee1379fcd435652bf0"
   },
   "modules": [
     {
@@ -2063,8 +2063,8 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 12266,
-      "sha256": "0fc655835d52e413f81029806dcbd585802e1e29b053288236dec77737b1eab1"
+      "bytes": 12932,
+      "sha256": "1bedf84a8060376c642fb63e5dc2d96f93f4492dcd24f2497d8b2ce17c99fca6"
     },
     {
       "path": "docs/portal/CHANGELOG.md",

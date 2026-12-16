@@ -313,6 +313,20 @@
       "title": "Промпт: Аватар 1",
       "summary": "Задание сессии — текст в источнике.",
       "doc": "docs/prompts/avatar-1.md"
+    },
+    {
+      "kind": "skill",
+      "slug": "no-ai-first",
+      "title": "Скилл no-ai-first — проверка без ИИ",
+      "summary": "Красное окно: можно ли просьбу сделать без ИИ, затрата и максимум без модели.",
+      "doc": ".agents/skills/no-ai-first/SKILL.md"
+    },
+    {
+      "kind": "prompt",
+      "slug": "journal-release",
+      "title": "Промпт: выпуск журнала",
+      "summary": "Дневной и ночной выпуск журнала Stratum — файл-источник расписания.",
+      "doc": "docs/prompts/journal-release.md"
     }
   ]
 }
