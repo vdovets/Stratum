@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T08:38:37.574Z",
-  "commit": "6def7da",
+  "generatedAt": "2026-12-16T08:41:55.087Z",
+  "commit": "c11e70a",
   "totals": {
-    "files": 1714,
-    "bytes": 17784082,
+    "files": 1717,
+    "bytes": 17793223,
     "byType": {
-      "docs": 749,
+      "docs": 750,
       "other": 32,
       "config": 213,
-      "code": 339,
-      "tests": 218,
+      "code": 340,
+      "tests": 219,
       "assets": 88,
       "data": 2,
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6417087,
+      "docs": 6423007,
       "other": 207375,
       "config": 462899,
-      "code": 3178729,
-      "tests": 1312162,
+      "code": 3181442,
+      "tests": 1312670,
       "assets": 5811730,
       "data": 148223,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "6b1669462e759b0a09a72f8c6973da6a67125aad3477fef66d2c23c2a8fe0b5a"
+    "hash": "1e0f477783eff3126c778a4884ad47c00eee0fee747bb42b04207ded348103a2"
   },
   "modules": [
     {
@@ -563,8 +563,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 14746,
-      "sha256": "12dee8fb167978cfd20e7a6e6a5293217ff19eec619e72051e2752e40a205690"
+      "bytes": 11960,
+      "sha256": "a67edffb44da7ce28e80b124eca0646649557b2ac35f4789c60bb31a04f474f9"
     },
     {
       "path": "docs/access.md",
@@ -581,8 +581,8 @@
     {
       "path": "docs/agents-details.md",
       "type": "docs",
-      "bytes": 60523,
-      "sha256": "429ae7cf3091915b6b4c465a7849826ac822b1ae5c8d9d581f52f4e1c8be4dbd"
+      "bytes": 66121,
+      "sha256": "1107249acad5f04244b7e04b6ebceb5e4de832a774959a9238ee4d93be49218c"
     },
     {
       "path": "docs/agents-parity.md",
@@ -1215,10 +1215,16 @@
       "sha256": "471cec74e0087b7cfd498aeeeb8d78c7aa5939be933726ea6e7c2bf21aaff47f"
     },
     {
+      "path": "docs/history/2026-12-16-local-ai-ollama.md",
+      "type": "docs",
+      "bytes": 2089,
+      "sha256": "84caac4ab6012d327150a2e52c5837de82f86879262d8fe5103ea4cfc7d162b5"
+    },
+    {
       "path": "docs/history/2026-12-16-mcp-gateway.md",
       "type": "docs",
-      "bytes": 4593,
-      "sha256": "516f64beb056178f5775981442c2219f91ce43d6439f7634ee65e41a6ec7afed"
+      "bytes": 5341,
+      "sha256": "b08c1ddc3a205238c93a20c27c78f5990782f3d258ad5c39ebd7e8fd2ed1140d"
     },
     {
       "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
@@ -2657,8 +2663,8 @@
     {
       "path": "docs/recon/loop/PROMPT.md",
       "type": "docs",
-      "bytes": 7648,
-      "sha256": "70931183aec45eeaf07089f80821482ed398f1a28db36caac8d975263b619047"
+      "bytes": 7919,
+      "sha256": "e68e20e7b25a3538d275e7611d0de14d2693b4429b706d1d0ef20825f6105d5f"
     },
     {
       "path": "docs/recon/loop/state.json",
@@ -9925,6 +9931,18 @@
       "type": "tests",
       "bytes": 1367,
       "sha256": "29907dd891d342c950843d92a86b03ab08b6859465a4d1930abb5df4e8c9a7f2"
+    },
+    {
+      "path": "scripts/local-ai.mjs",
+      "type": "code",
+      "bytes": 2713,
+      "sha256": "7b9e7c2a87bfb8fbc69cce0fbd0c4e5890b87f55e1ba04db3b32cf2c7dfe79e1"
+    },
+    {
+      "path": "scripts/local-ai.test.mjs",
+      "type": "tests",
+      "bytes": 508,
+      "sha256": "7bf4fe4011466b814cd65bcb40ae89d99817460a334716f0af291503244dad53"
     },
     {
       "path": "scripts/log-watch.mjs",

@@ -10,7 +10,7 @@
 
 ## 0. Preflight
 
-0. Собери факты скриптом: `bash scripts/portal-loop-facts.sh` и прочитай `/tmp/portal-loop-facts-<дата>.md` (детерминированный сбор: git, preflight, state, recon-run, links, инциденты, долги, improvements; ИИ — только диагноз и решения).
+0. Собери факты скриптом: `bash scripts/portal-loop-facts.sh` и прочитай `/tmp/portal-loop-facts-<дата>.md` (детерминированный сбор: git, preflight, state, recon-run, links, инциденты, долги, improvements; ИИ — только диагноз и решения). Черновик диагноза локальным мини-ИИ: `node scripts/local-ai.mjs --file /tmp/portal-loop-facts-<дата>.md --out /tmp/portal-loop-diagnosis-<дата>.md` (необязательно, ~20 с, ответ проверить вручную).
 1. `bash scripts/preflight.sh` — если он есть; иначе `git -C /workspace status -sb`.
 2. `node scripts/state.mjs`.
 3. Если `/workspace` не на `main`, дерево грязное или `origin/main` впереди —

@@ -39,3 +39,9 @@
 - Причина ошибки `MCP credential templates require a credentials provider`: бандл `@stratum/dsh-stratum-mcp` использует `${credential:STRATUM_MCP_TOKEN}` + `expandTemplates: true`, а провайдер `credentials` в профиле не зарегистрирован.
 - Оптимальное решение: инструменты stratum (`recent_signals`, `market_snapshot`) завернуть в `spiral-gateway` (сервер `stratum`: `https://mcp.offlinenet.io/mcp` + Bearer из `/opt/stacks/stratum-mcp/secrets/dsh.token`, хранится только в host-конфиге 600); отдельный клиент `stratum-mcp` отключён override `- id: stratum-mcp / disabled: true`. В шлюзе теперь 9 upstream-серверов.
 - Первый прогон v3 откатился из-за ложной проверки `docker logs --tail=120` (видел старую ошибку до рестарта); исправлено на `docker logs --since <started_at>`; повторный прогон v3b запланирован и проверяется.
+
+## v3b применено (16.12, 09:32 CET)
+
+- Лог v3: первый прогон откатился из-за ложной проверки старых логов (`--tail=120`); в v3b проверка переведена на `docker logs --since <started_at>`.
+- Итог v3b: `guard ok=1 H=1 GD=1 G=1 PL=1 ST=1 ERR=0`; ошибка `credential templates require a credentials provider` исчезла; `stratum-mcp` клиент отключён override’ом, его 2 инструмента идут через `spiral-gateway` (сервер `stratum`, всего 9 upstream-серверов).
+- Профиль: 15 верхних блоков; активный MCP-сервер в новой сессии — только `gateway`.
