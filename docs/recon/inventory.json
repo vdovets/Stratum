@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T05:36:28.506Z",
-  "commit": "0d42b2b",
+  "generatedAt": "2026-12-16T05:43:09.846Z",
+  "commit": "0b59ec9",
   "totals": {
-    "files": 1684,
-    "bytes": 17643194,
+    "files": 1685,
+    "bytes": 17649353,
     "byType": {
-      "docs": 740,
+      "docs": 741,
       "other": 32,
       "config": 204,
       "code": 334,
@@ -16,7 +16,7 @@
       "shell": 70
     },
     "typeBytes": {
-      "docs": 6342646,
+      "docs": 6348805,
       "other": 207375,
       "config": 442069,
       "code": 3146449,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "5a57c4c92f69fa7dde2c9c78021f0eede588bc9f7f6b5f065fac21abbe8d1bff"
+    "hash": "0156e898ec4f7197b40fe2111232a98566444689b0f9614e172af8fceefe1272"
   },
   "modules": [
     {
@@ -907,6 +907,12 @@
       "type": "docs",
       "bytes": 10535,
       "sha256": "acbb36b8728bd2fad29e8b46e51bae26a8e29985df43dd6d6259339003386674"
+    },
+    {
+      "path": "docs/experiments/deferred-loading.md",
+      "type": "docs",
+      "bytes": 6159,
+      "sha256": "dc64d73b02d5bd786c45da944b55d618fcc51bdd8a89b0cc29ec6ba4edad224e"
     },
     {
       "path": "docs/experiments/dsh-spike-probe/approval-overlay.yml",
