@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.42.7",
+      "tag": "portal-v1.42.7",
+      "date": "2026-12-16",
+      "commit": "688c793",
+      "summary": "fix(token): tune local AI timeouts and refresh rules snapshot (#916)"
+    },
+    {
+      "project": "portal",
       "version": "1.42.6",
       "tag": "portal-v1.42.6",
       "date": "2026-12-16",

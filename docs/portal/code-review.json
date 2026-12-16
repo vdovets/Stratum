@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T07:49:53.550Z",
+  "updated": "2026-12-16T15:02:20.193Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -81,21 +81,22 @@
     {
       "id": "dsh-control",
       "title": "@stratum/control",
-      "version": "0.7.2",
+      "version": "0.8.0",
       "path": "infra/dsh-control",
       "test": "node --test infra/dsh-control/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:30.078Z",
-      "testsSummary": "pass 65, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "testsAt": "2026-12-16T15:02:00.670Z",
+      "testsSummary": "pass 76, fail 0",
+      "review": "pass",
+      "reviewNote": "P1 исправлен: sudo/env разбираются по внутренней команде, unknown не пишет «ничего не меняет»; советы расширены; тесты 76/76.",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 14,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "testsStreak": 17,
+      "reviewStreak": 2,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-16T15:02:20.193Z"
     },
     {
       "id": "dsh-laptop",
@@ -499,6 +500,46 @@
       "reviewStreak": 2,
       "polygonStreak": 0,
       "reviewAt": "2026-12-15T22:57:10.318Z"
+    },
+    {
+      "id": "school",
+      "title": "@stratum/school",
+      "version": "0.1.0",
+      "path": "infra/school",
+      "test": "node --test infra/school/test/*.test.mjs",
+      "tests": "pass",
+      "testsAt": "2026-12-16T15:01:59.323Z",
+      "testsSummary": "pass 11, fail 0",
+      "review": "pass",
+      "reviewNote": "Ревью Standards+Spec: P1 бэкап стека и ложные ответы обёрток исправлены; добавлены глоссарий из словаря, SW network-first, лучшая оценка, интервалы 1/3/7, честные формулировки; тесты 11/11.",
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": "",
+      "testsStreak": 3,
+      "reviewStreak": 2,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-16T15:02:20.010Z"
+    },
+    {
+      "id": "command-dictionary",
+      "title": "infra/command-dictionary",
+      "version": "1",
+      "path": "infra/command-dictionary",
+      "test": "node --test infra/dsh-control/test/approval-explain.test.mjs",
+      "tests": "pass",
+      "testsAt": "2026-12-16T15:01:59.966Z",
+      "testsSummary": "pass 11, fail 0",
+      "review": "pass",
+      "reviewNote": "Структурный тест словаря и тесты разбора; словарь синхронен с client.js; тесты 11/11.",
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": "",
+      "testsStreak": 3,
+      "reviewStreak": 2,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-16T15:02:20.118Z"
     }
   ]
 }

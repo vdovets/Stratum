@@ -54,6 +54,8 @@ jobs:
         run: node --test infra/dsh-pwa/test/*.test.mjs
       - name: Тесты approval-explain (слот деталей)
         run: node --test infra/approval-explain/test/*.test.mjs
+      - name: Тесты Школы ИТ (сборка, хеши, прогресс)
+        run: node --test infra/school/test/*.test.mjs
       - name: Тесты push-канала (Web Push, SW, подписка)
         run: node --test infra/dsh-push/test/*.test.mjs
       - name: Тесты окна тегов (прокси, токен, слот)
