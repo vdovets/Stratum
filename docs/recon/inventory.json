@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T17:52:42.505Z",
-  "commit": "a8996063",
+  "generatedAt": "2026-12-16T18:01:16.278Z",
+  "commit": "3a2d5127",
   "totals": {
-    "files": 1909,
-    "bytes": 18611170,
+    "files": 1913,
+    "bytes": 18624690,
     "byType": {
-      "docs": 840,
+      "docs": 842,
       "other": 33,
       "config": 242,
-      "code": 375,
-      "tests": 243,
+      "code": 376,
+      "tests": 244,
       "assets": 96,
       "data": 2,
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6794142,
+      "docs": 6801572,
       "other": 220519,
-      "config": 562153,
-      "code": 3419428,
-      "tests": 1379983,
+      "config": 562746,
+      "code": 3421921,
+      "tests": 1381663,
       "assets": 5817850,
       "data": 150621,
-      "shell": 266474
+      "shell": 267798
     },
     "modules": 36,
     "codeModules": 27,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "bceac68f3ac82486aad0df56e21c2986e9678c6bb6dfbeb4d77aae5ddd88db84"
+    "hash": "170b46d4a4d5c413f6a43b45f82b72260107b876517d429b1b864cbcefc9a611"
   },
   "modules": [
     {
@@ -653,8 +653,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 9047,
-      "sha256": "c249c612abdf00b567546a5679e8a427c9eb92eb174f7fbbc79be032fe10fb52"
+      "bytes": 9176,
+      "sha256": "8e1f2b2a10318af564f949b3f341eca6fa3b7c8c1af432765436a9e173181f5c"
     },
     {
       "path": "docs/access.md",
@@ -665,8 +665,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 7708,
-      "sha256": "fb584745184df84d2e3bda79d90c5211a2fb00f80be004474534223ce790c340"
+      "bytes": 8139,
+      "sha256": "cf6a30142cb46d9d46cd20b0be199ed6f96ac54cf770f6a6f77ec702da0e3788"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1393,6 +1393,12 @@
       "type": "docs",
       "bytes": 1501,
       "sha256": "18eb048ca3d7cd07b0ad1b801256e90c4621e74e59f75e698a030f5bff28a2ab"
+    },
+    {
+      "path": "docs/history/2026-12-16-maps-auto-refresh.md",
+      "type": "docs",
+      "bytes": 1969,
+      "sha256": "10a4016a0d9caaff77ebec5b02696a3d84c6cb8294ca359d89df50433277ff67"
     },
     {
       "path": "docs/history/2026-12-16-mcp-gateway.md",
@@ -2256,7 +2262,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 112491,
-      "sha256": "397198586e97bec527bce4ac7290a2a5b58452826e3c2a765ed60a67ea032553"
+      "sha256": "0f8c985ded2d66bd9a451650c06a3b7b91886d01b92be5d74d1af1dc6448d638"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2273,8 +2279,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 48973,
-      "sha256": "ba27e6c1bf564f52b7cc22948511ba0dd99b7bcb7caba54ffde5d552bfe0096b"
+      "bytes": 49361,
+      "sha256": "d0435158baeee8744157ef9c7613e114bd755a689eb774b353cd4236db44d8bf"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2501,8 +2507,8 @@
     {
       "path": "docs/portal/README.md",
       "type": "docs",
-      "bytes": 33250,
-      "sha256": "4c511889e1dd2c510a33183b539d654c33ce0b046bb364b6f2f065909320bdba"
+      "bytes": 33425,
+      "sha256": "37ad663c9de452d9883f0ff78f96f38d6ebe3699c85d7e339dfe2cffbaafb4de"
     },
     {
       "path": "docs/portal/registry_page.py",
@@ -2525,8 +2531,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 17143,
-      "sha256": "e0d32fad5149619da7053bfdeb10cc2d4cf585812d6d4cecc455313b6567eb0d"
+      "bytes": 17372,
+      "sha256": "061db25c0ba2b94d7dc272e58512c192f4a8a85969294a00bf23b1cdb5340262"
     },
     {
       "path": "docs/portal/rules.md",
@@ -2621,8 +2627,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 17337,
-      "sha256": "402e03e224ef0cff4c70633b2322963b921d712fe0b5288c793848fa7ebdd39c"
+      "bytes": 17977,
+      "sha256": "9666a3635727a9ec10ddffe7fa33bae4267e964bebcc3cdc7372ab093a6e6d15"
     },
     {
       "path": "docs/preflight.md",
@@ -4485,6 +4491,12 @@
       "sha256": "72b8cb8b6ce2b159bc76ed4c5d37a74308c9b5cd23e2f59db4d2f4378ce0df50"
     },
     {
+      "path": "docs/sessions/2026-12-16-maps-auto-refresh-1216.md",
+      "type": "docs",
+      "bytes": 3449,
+      "sha256": "d97bd2752c7bbabe7fd3ef03d38a9cf571122119f279b0d386262cde3bce6094"
+    },
+    {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",
       "type": "docs",
       "bytes": 4157,
@@ -4565,8 +4577,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 35178,
-      "sha256": "1138665d9b79aafed4eb9b551bae5c44146b92888ff516846d324c23a79621ea"
+      "bytes": 35427,
+      "sha256": "3551e43341ee49e19e43730442f218efa8122dcefbdaccf2934288060410073b"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4727,8 +4739,8 @@
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 10651,
-      "sha256": "8822e9227ddd26bfa1051e258eb883f048ec86e932cd196240c2cea0637b7da7"
+      "bytes": 10702,
+      "sha256": "f31540f99c7b7a4bc39c8de9fef3aa6395f4778b9d0bd0b4260ea74217424611"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -4829,8 +4841,8 @@
     {
       "path": "docs/tools/registry.json",
       "type": "config",
-      "bytes": 4836,
-      "sha256": "4e93b139e37709527fd60c1c8fa2930aefec60ea18c77b1bd67e738dce4e3423"
+      "bytes": 5149,
+      "sha256": "bf46f06d591c41d16f33581302d6ee3ac51bfab997cdc9506b93a9f847b72ee4"
     },
     {
       "path": "docs/topics-registry.md",
@@ -10163,8 +10175,8 @@
     {
       "path": "scripts/analytics-refresh-run.sh",
       "type": "shell",
-      "bytes": 4632,
-      "sha256": "2efe6b92dc2c5c6ca5ff24cedfd8717ed033eee281ec4d98345542760ff5e0a8"
+      "bytes": 5391,
+      "sha256": "215957769c3cae9bcae602eff6f22a4d86fd482a8fbd7a3d3b0730dfc7bd412a"
     },
     {
       "path": "scripts/analytics.mjs",
@@ -10493,8 +10505,8 @@
     {
       "path": "scripts/deploy-tgbridge.sh",
       "type": "shell",
-      "bytes": 18347,
-      "sha256": "91186d01ba88deece16c091eb49c70570bf96f6b3b1fb29310be3979b54a006d"
+      "bytes": 18912,
+      "sha256": "6b88618f8b8d59b677fcc2a8dbfd87ee7f2a6934df66b002d1181c27518a4764"
     },
     {
       "path": "scripts/dgs-snapshot.ps1",
@@ -11095,6 +11107,18 @@
       "type": "code",
       "bytes": 2606,
       "sha256": "affa2b2860898172bf5b8edac80ed92b4169aa946826a1cba4e41d7de093f247"
+    },
+    {
+      "path": "scripts/maps-sync.mjs",
+      "type": "code",
+      "bytes": 2493,
+      "sha256": "7aa96df72137480446151cf8fd8be857b12a9616361282b360840bd652625d2e"
+    },
+    {
+      "path": "scripts/maps-sync.test.mjs",
+      "type": "tests",
+      "bytes": 1680,
+      "sha256": "afb318e5eb8460aa10244b957bdf8efe502aeffadca143037a37629298e23f5f"
     },
     {
       "path": "scripts/mcp-loadtest.mjs",

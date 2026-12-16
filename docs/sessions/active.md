@@ -34,6 +34,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Уборка долгов: школа в расписание, напоминание A/B, inventory | `chore/debts-cleanup-1216` | `.worktrees/spiral-ui-tabs-1` | #920 | в работе | 2026-12-16 |
 | Фикс версии token-tweaks 0.2.2 и установщика live-плагинов | `fix/dsh-install-version-1216` | `.worktrees/fix-dsh-install-1216` | — | в работе | 2026-12-16 |
 | Школа ИТ Stratum и учитель в окне одобрения | `fix/school-mount-1216` | `.worktrees/school-mount-1216` | 917 | в работе | 2026-12-16 |
+| автообновление карт портала (инструменты, правила, каталог админ-скриптов) | `feat/maps-auto-refresh-1216` | `.worktrees/maps-auto-refresh-1216` | — | в работе | 2026-12-16 |
 | журнал — ночной выпуск 2026-12-16 | `journal/2026-12-16-00` | `.worktrees/journal-2026-12-16-00` | — | в работе | 2026-12-16 |
 | кнопка «Проверить AGENTS» и карта инструментов (комбайн one-gate) | `feat/tools-map-agents-button-1216` | `.worktrees/feat-tools-map-1216` | — | в работе | 2026-12-16 |
 | страж AGENTS, помощник ритуалов и шаблон внешнего моста | `feat/rituals-agents-bridge-1216` | `.worktrees/feat-rituals-1216` | — | в работе | 2026-12-16 |

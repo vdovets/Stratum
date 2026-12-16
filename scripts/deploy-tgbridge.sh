@@ -155,6 +155,14 @@ if [ "$NO_PORTAL" = 0 ]; then
   PBUILD="${PINFO[0]}"
   PCOMMIT="${PINFO[1]}"
   PSHORT="$(git -C "$ROOT" rev-parse --short "$PCOMMIT")"
+  # Карты портала пересобираются из реестров на каждой выкладке: живая страница
+  # не ждёт ручного --write (инструменты, каталог админ-скриптов, правила).
+  if [ -f "$PBUILD/scripts/maps-sync.mjs" ]; then
+    node "$PBUILD/scripts/maps-sync.mjs" --write >/dev/null
+    node "$PBUILD/scripts/maps-sync.mjs" --check >/dev/null
+  else
+    echo "   ВНИМАНИЕ: maps-sync нет в origin/main — карты не пересобраны" >&2
+  fi
   PORTAL_VERSION="$(sed -n "s/^VERSION = '\([^']*\)'.*/\1/p" "$PBUILD/docs/portal/build.py" | head -1)"
   # Версия портала — та же пара с выкладкой: если тег этой версии уже есть,
   # второй раз под тем же номером выкладывать нельзя (иначе непонятно, что живое).
