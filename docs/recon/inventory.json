@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:56:26.113Z",
-  "commit": "3fd5838a",
+  "generatedAt": "2026-12-16T19:56:26.994Z",
+  "commit": "7de325df",
   "totals": {
     "files": 1961,
-    "bytes": 18970858,
+    "bytes": 18971384,
     "byType": {
       "docs": 866,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6939285,
+      "docs": 6939811,
       "other": 222807,
       "config": 614234,
       "code": 3518606,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "19862908c68bdb7faae6299cdc394152b81b59d474cbf27ff7afe423451781fb"
+    "hash": "9dfbf2e5f71cee5889419af41a4d1a83ccf4452ad9f8f8400a42b60451df8718"
   },
   "modules": [
     {
@@ -1427,8 +1427,8 @@
     {
       "path": "docs/history/2026-12-16-memory-quality.md",
       "type": "docs",
-      "bytes": 2480,
-      "sha256": "58d9ca4d7163cf2d6d5b63e89a30cd0ef2c228207273edc9eb13fa5c90c9f36c"
+      "bytes": 2836,
+      "sha256": "48e8790b17a61ecd020f45a05654aaf4de9e9bc94a45f485c112985c6e7737ee"
     },
     {
       "path": "docs/history/2026-12-16-no-ai-rule.md",
@@ -4589,8 +4589,8 @@
     {
       "path": "docs/sessions/2026-12-16-memory-tabs-1216.md",
       "type": "docs",
-      "bytes": 5782,
-      "sha256": "c4a55ad63cb827356da5e61526ed12d4f5fa5e0c73daf4a6b70c6aeaa8692f25"
+      "bytes": 5952,
+      "sha256": "d881cb2bc96686d2c7d8e6462fd8bba20c2d20d3bbb02ea1422f64a765f8252b"
     },
     {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",

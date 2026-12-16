@@ -31,6 +31,9 @@ node --test scripts/memory-search.test.mjs scripts/memory-quality.test.mjs
 ```
 
 Приёмка — `inbox/acceptance/2026-12-16-memory-spiral-2.md` (3/3).
+Замеры относятся к индексу 725/0 от 19:17 UTC; после них main продолжил расти
+(на 19:49 — 730 файлов/3669 фрагментов, дрейф 19 из-за параллельных мержей) —
+ночной таймер 04:20 или `node scripts/memory-search.mjs --build --force` догонят.
 
 ## Как откатить
 
