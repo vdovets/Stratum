@@ -60,7 +60,11 @@ tar -C "$OUT" -czf - . | ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN"
   "sudo rm -rf /opt/stacks/school/html.new && sudo mkdir -p /opt/stacks/school/html.new && \
    sudo tar -xzf - -C /opt/stacks/school/html.new && \
    sudo chown -R root:root /opt/stacks/school/html.new && sudo chmod -R a+rX /opt/stacks/school/html.new && \
-   sudo rm -rf /opt/stacks/school/html && sudo mv /opt/stacks/school/html.new /opt/stacks/school/html"
+   if sudo test -d /opt/stacks/school/html; then \
+     sudo find /opt/stacks/school/html -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + && \
+     sudo cp -a /opt/stacks/school/html.new/. /opt/stacks/school/html/ && \
+     sudo rm -rf /opt/stacks/school/html.new; \
+   else sudo mv /opt/stacks/school/html.new /opt/stacks/school/html; fi"
 
 echo "== загрузка nginx.conf"
 ssh_run "sudo tee /opt/stacks/school/nginx.conf >/dev/null" < "$ROOT/infra/school/nginx.conf"

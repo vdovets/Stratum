@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.42.11",
+      "tag": "portal-v1.42.11",
+      "date": "2026-12-16",
+      "commit": "3d7ae75",
+      "summary": "fix(ops): pack bridge PowerShell into base64 with CRLF (#924)"
+    },
+    {
+      "project": "portal",
       "version": "1.42.10",
       "tag": "portal-v1.42.10",
       "date": "2026-12-16",
