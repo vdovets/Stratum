@@ -92,6 +92,7 @@
 | Реестр всех инструментов → вкладка портала | карта инструментов | `scripts/tools-map.mjs` | `node --test scripts/tools-map.test.mjs` | 0 токенов | `docs/portal/tools.md` |
 | Реестр правил → вкладка «Карта правил» | карта правил | `scripts/rules-map.mjs` | `node --test scripts/rules-map.test.mjs` | 0 токенов | `docs/portal/rules.md` |
 | Админ-скрипты (только чтение) | каталог админ-скриптов | `scripts/admin-scripts-catalog.mjs` | `node --test scripts/admin-scripts-catalog.test.mjs` | 0 токенов | `docs/admin-scripts.md` |
+| Автообновление карт портала | синхронизация карт | `scripts/maps-sync.mjs` | `node --test scripts/maps-sync.test.mjs` | 0 токенов | `docs/admin-scripts.md` |
 <!-- tools-map:end -->
 
 <!-- admin-scripts:start -->
@@ -111,6 +112,7 @@
 | Проверка AGENTS | кнопка «Проверить AGENTS» в панели «Гейт» DSH (`infra/dsh-one-gate/client.js`) или `node scripts/agents-rule-guard.mjs --base origin/main` + `node scripts/agents-diet.mjs --dry --json` | оба кода 0; тесты `scripts/agents-rule-guard.test.mjs`, `infra/dsh-agent-diet/test/*.test.mjs` | `git checkout --` AGENTS/скриптов; откат плагина из бэкапа `profile-backups` |
 | Карта инструментов | `node scripts/tools-map.mjs --check` / `--write` / `--query "…"`; вкладка «Инструменты» портала (`docs/portal/tools.md`) | карта актуальна; тест `scripts/tools-map.test.mjs` | `git checkout -- docs/tools/registry.json docs/portal/tools.md` |
 | Каталог админ-скриптов (только чтение) | `node scripts/admin-scripts-catalog.mjs --check` / `--write`; раздел во вкладке «Инструменты» портала (`docs/portal/tools.md`) | `admin-scripts-catalog: N операций, каталог актуален`; тест `scripts/admin-scripts-catalog.test.mjs` | `git checkout -- docs/admin-scripts.md docs/portal/tools.md` |
+| Карты портала (авто) | `node scripts/maps-sync.mjs --check` / `--write`; выполняют выкладка портала и таймер analytics-refresh | `maps-sync: 3/3 ok`; тест `scripts/maps-sync.test.mjs` | `git checkout -- docs/portal/tools.md docs/portal/rules.md` |
 | Деплой бота/моста | `bash scripts/deploy-tgbridge.sh` | `curl` `/health`; журнал деплоя | `app.bak-<штамп>` |
 | Выкладка портала | `bash scripts/deploy-tgbridge.sh --portal-only` | тег `portal-v<версия>`, `portal-live-check.mjs`, `curl` страницы | откат из `html.bak-<штамп>` / `git revert` + повторная выкладка |
 | Журнал | `scripts/journal-deploy.sh`, `scripts/journal-publish.sh` | строки в `docs/journal-deploy-log.md`, RU/EN 200 | выкладка предыдущего коммита |

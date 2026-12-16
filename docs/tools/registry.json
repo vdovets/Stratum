@@ -133,5 +133,14 @@
     "check": "node --test scripts/admin-scripts-catalog.test.mjs",
     "cost": "0 токенов",
     "docs": "docs/admin-scripts.md"
+  },
+  {
+    "id": "maps-sync",
+    "kind": "синхронизация карт",
+    "title": "Автообновление карт портала",
+    "entry": "scripts/maps-sync.mjs",
+    "check": "node --test scripts/maps-sync.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/admin-scripts.md"
   }
 ]

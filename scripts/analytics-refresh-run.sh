@@ -18,10 +18,13 @@ cleanup() { git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1 || true
 trap cleanup EXIT
 cd "$WT"
 node scripts/analytics.mjs >/tmp/analytics-refresh.out 2>&1 || { echo "analytics.mjs упал:"; tail -3 /tmp/analytics-refresh.out; exit 1; }
-if [ -z "$(git status --porcelain -- docs/portal/analytics.json)" ]; then
-  echo "снимок без изменений"; exit 0
+if [ -f scripts/maps-sync.mjs ]; then
+  node scripts/maps-sync.mjs --write >/tmp/maps-refresh.out 2>&1 || { echo "maps-sync упал:"; tail -3 /tmp/maps-refresh.out; exit 1; }
 fi
-if [ "$DRY" = "1" ]; then echo "снимок изменился (dry — PR не создаю)"; git diff --stat -- docs/portal/analytics.json; exit 0; fi
+if [ -z "$(git status --porcelain -- docs/portal/analytics.json docs/portal/tools.md docs/portal/rules.md)" ]; then
+  echo "снимок и карты без изменений"; exit 0
+fi
+if [ "$DRY" = "1" ]; then echo "снимок или карты изменились (dry — PR не создаю)"; git diff --stat -- docs/portal/analytics.json docs/portal/tools.md docs/portal/rules.md; exit 0; fi
 # patch-бамп версии портала и запись в CHANGELOG
 node - <<'NODE'
 const fs = require('fs')
@@ -33,7 +36,7 @@ b = b.replace(m[0], `VERSION = '${next}'`)
 fs.writeFileSync('docs/portal/build.py', b)
 const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10)
 let c = fs.readFileSync('docs/portal/CHANGELOG.md', 'utf8')
-const heading = `## ${next} — ${today}\n\nСнимок аналитики портала за ${today} (systemd-таймер analytics-refresh).\n\n`
+const heading = `## ${next} — ${today}\n\nСнимок аналитики и карт портала (инструменты, правила, каталог админ-скриптов) за ${today} (systemd-таймер analytics-refresh).\n\n`
 const first = /^## \d+\.\d+\.\d+/m.exec(c)
 c = first ? c.slice(0, first.index) + heading + c.slice(first.index) : c + '\n' + heading
 fs.writeFileSync('docs/portal/CHANGELOG.md', c)
@@ -44,10 +47,10 @@ node scripts/links-check.mjs >/dev/null
 bash scripts/check-secrets.sh >/dev/null
 node scripts/inventory.mjs --write >/dev/null
 git add -A
-git -c user.name="dsh-agent" -c user.email="agent@stratum.local" commit -q -m "chore(portal): refresh analytics $TODAY"
+git -c user.name="dsh-agent" -c user.email="agent@stratum.local" commit -q -m "chore(portal): refresh analytics and maps $TODAY"
 git push -q -u origin "$BRANCH"
 REASON="регламент analytics-refresh без модели: у ветки нет карточки сессии"
-PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(portal): refresh analytics $TODAY" --allow-no-guards="$REASON" --body "Автоматический снимок аналитики портала за $TODAY (systemd-таймер analytics-refresh). Обновлены docs/portal/analytics.json, версия портала (patch), CHANGELOG, инвентарь. Причина обхода: $REASON." 2>&1 || true)"
+PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(portal): refresh analytics and maps $TODAY" --allow-no-guards="$REASON" --body "Автоматическое обновление снимка аналитики и карт портала за $TODAY (systemd-таймер analytics-refresh). Обновлены docs/portal/analytics.json, карты tools/rules/admin-scripts, версия портала (patch), CHANGELOG, инвентарь. Причина обхода: $REASON." 2>&1 || true)"
 echo "$PR_OUT" | tail -3
 PR_NUM="$(printf '%s' "$PR_OUT" | grep -oE 'PR #[0-9]+' | grep -oE '[0-9]+' | head -1)"
 if [ -z "$PR_NUM" ]; then echo "PR не создан — нужен ручной разбор"; exit 1; fi

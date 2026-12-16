@@ -198,7 +198,7 @@
       "unit": "analytics-refresh.timer",
       "schedule": "ежедневно 09:00",
       "command": "bash scripts/analytics-refresh-run.sh",
-      "note": "systemd-таймер (infra/reglament): analytics.mjs → patch-бамп портала → PR → деплой"
+      "note": "systemd-таймер (infra/reglament): analytics.mjs + maps-sync (карты tools/rules/admin-scripts) → patch-бамп портала → PR → деплой"
     },
     {
       "id": "first-runs-remind",
