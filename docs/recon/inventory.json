@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:43:48.998Z",
-  "commit": "8cd135f3",
+  "generatedAt": "2026-12-16T19:43:54.198Z",
+  "commit": "be18023d",
   "totals": {
     "files": 1956,
-    "bytes": 18872740,
+    "bytes": 18872817,
     "byType": {
       "docs": 863,
       "other": 33,
@@ -19,7 +19,7 @@
       "docs": 6917381,
       "other": 222807,
       "config": 572698,
-      "code": 3490467,
+      "code": 3490544,
       "tests": 1412450,
       "assets": 5818499,
       "data": 154116,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "0f018ed116f3d379c623e7e0f7c5b7cc7e4193722cdf4908b601bbf6b6ca815a"
+    "hash": "43f4a8991c79bea5bc117e656309963344749d52bcf5cae9a85b462d7aafbc92"
   },
   "modules": [
     {
@@ -11729,8 +11729,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 16632,
-      "sha256": "9050fa4c862fb0e6ebb450d3405144892396b78004a126c24a37a74724ea7dba"
+      "bytes": 16709,
+      "sha256": "401f496ff0c3e2dc53cf44fb665cb48eb35376c150a3f86ae384443b14a08c6b"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
