@@ -148,7 +148,7 @@ LANGS = {
         'other': 'ru',
         'brand': 'Stratum Journal',
         'tagline': 'the project log',
-        'slogan': 'Математика внутри',
+        'slogan': 'Mathematics Inside',
         'email': 'info@stratum.is',
         'months': ['January', 'February', 'March', 'April', 'May', 'June', 'July',
                    'August', 'September', 'October', 'November', 'December'],

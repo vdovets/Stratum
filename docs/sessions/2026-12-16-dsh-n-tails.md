@@ -2,8 +2,8 @@
 topic: Хвосты DSH N — токены, статьи, локальный ИИ
 branch: feat/dsh-n-tails-1216
 worktree: .worktrees/dsh-n-tails-1216
-pr: —
-status: в работе
+pr: "#904 — влит 4fe1af19"
+status: влито
 date: 2026-12-16
 guards: логик 5, навигатор 8, методист 1
 ---

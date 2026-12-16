@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: диета AGENTS.md без ИИ
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh agents-diet 'node scripts/agents-diet.mjs --mail --tg'
+Nice=10
+TimeoutStartSec=600

@@ -217,6 +217,15 @@
       "schedule": "одноразово 26.12 10:00 МСК",
       "command": "bash scripts/dmarc-run.sh",
       "note": "systemd-таймер: поиск отчётов в ящике через spiral-gateway (yandex_mail MCP), разбор scripts/dmarc-check.mjs, письмо [DMARC]; DNS не меняет"
+    },
+    {
+      "id": "agents-diet",
+      "title": "Диета AGENTS.md (недельный страж)",
+      "kind": "host",
+      "unit": "agents-diet.timer",
+      "schedule": "Пн 10:00 МСК",
+      "command": "node scripts/agents-diet.mjs --mail --tg",
+      "note": "без ИИ: байты/строки/токены/разделы AGENTS.md, крупнейшие разделы и тренд; отчёт почтой (полный) и в Telegram «Сэкономлено»; при раздутии — код 1 и долг"
     }
   ]
 }
