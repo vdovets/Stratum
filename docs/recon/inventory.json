@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:35:44.286Z",
-  "commit": "fc746f75",
+  "generatedAt": "2026-12-16T19:39:46.602Z",
+  "commit": "c7fb96a0",
   "totals": {
-    "files": 1947,
-    "bytes": 18812983,
+    "files": 1948,
+    "bytes": 18819794,
     "byType": {
-      "docs": 858,
+      "docs": 859,
       "other": 33,
       "config": 246,
       "code": 382,
@@ -16,13 +16,13 @@
       "shell": 79
     },
     "typeBytes": {
-      "docs": 6882706,
+      "docs": 6887064,
       "other": 220689,
       "config": 569339,
-      "code": 3487613,
-      "tests": 1410245,
+      "code": 3487949,
+      "tests": 1410669,
       "assets": 5818499,
-      "data": 152423,
+      "data": 154116,
       "shell": 271469
     },
     "modules": 37,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "26feb9df84c4a333bcc33101f984e865ad35ac4fa351789ce5d4f334ea1abe2c"
+    "hash": "cd4ff430bdba74bae84b40fcf06261969190f65a110cd525c166502d093cb621"
   },
   "modules": [
     {
@@ -755,8 +755,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 274489,
-      "sha256": "319cf5d41495653d308816a70dafbc8c707f73a70bae3ef2582e92c420044823"
+      "bytes": 274770,
+      "sha256": "7667af426fde6d01050e973005f07e88e1e4b425fe8a444a3dcbc261e9e6ea0b"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1229,8 +1229,8 @@
     {
       "path": "docs/guard-scripts.md",
       "type": "docs",
-      "bytes": 6353,
-      "sha256": "2c70e2c2ab3d8631c8f5e3a2a85354180675367c7398d650411cee668e1e5f29"
+      "bytes": 6460,
+      "sha256": "8f0618c5008e8791ac1282b5af6a04ddfc086b106d7ded866ff16f002eec4da2"
     },
     {
       "path": "docs/handover-2026-12-05-dsh.md",
@@ -4503,6 +4503,12 @@
       "sha256": "30a4d1829a42d66f937eaac7df29dabcb43d8bad44b1ed6fe3dad6c357a306e9"
     },
     {
+      "path": "docs/sessions/2026-12-16-guard-facts-links.md",
+      "type": "docs",
+      "bytes": 3770,
+      "sha256": "a7ac9154013e3cabdfd23c73d412f411feac4789a53d99a4827d86589db0ea94"
+    },
+    {
       "path": "docs/sessions/2026-12-16-guard-facts-worktree.md",
       "type": "docs",
       "bytes": 3887,
@@ -4673,8 +4679,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 37301,
-      "sha256": "b2e4e3a98b602182ae0c822788e4e78740239b4f6f7f55ec74d1618c500c8e62"
+      "bytes": 37501,
+      "sha256": "e8ceb8ce5a6d83fd37f24347554e33341a2ecf3b82ca7186dc2cd4f1f4fe34b8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4739,8 +4745,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 138551,
-      "sha256": "8834c2f2e833d43837513968329b053dacca948c1d15d95817b9ca1a272815a5"
+      "bytes": 140244,
+      "sha256": "cf95ae75bcaea39ddeb593fb4633d377d1fa164bf64cddb77dcc781de4851996"
     },
     {
       "path": "docs/spiral/incidents/README.md",
@@ -10913,14 +10919,14 @@
     {
       "path": "scripts/guard-facts.mjs",
       "type": "code",
-      "bytes": 8348,
-      "sha256": "9cccf2fc57e0460bbee3af6e199a88aa1769416425798ae34a31c6d1020fa0af"
+      "bytes": 8684,
+      "sha256": "225de89b404a2d68a34e23d2da3ad377ffaa464f6bf31cfe616348e69b54a22f"
     },
     {
       "path": "scripts/guard-facts.test.mjs",
       "type": "tests",
-      "bytes": 2544,
-      "sha256": "75f37b97ef0b56a36e80dfd83fa0e611e86a229ea29c06ef49629b980a19bc5b"
+      "bytes": 2968,
+      "sha256": "00b8f80518b853a9cff8444c8be1a58a7cd29942037bbab7a4b185a598a518ab"
     },
     {
       "path": "scripts/host-pulse.mjs",
