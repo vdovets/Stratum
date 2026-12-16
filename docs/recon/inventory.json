@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:22:27.513Z",
-  "commit": "1f3a9df",
+  "generatedAt": "2026-12-16T06:24:13.501Z",
+  "commit": "2f5b60b",
   "totals": {
     "files": 1688,
-    "bytes": 17666174,
+    "bytes": 17666909,
     "byType": {
       "docs": 741,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 71
     },
     "typeBytes": {
-      "docs": 6364278,
+      "docs": 6365013,
       "other": 207375,
       "config": 442675,
       "code": 3146449,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "6a56200d36624ea8317f49aa83da93cf8c6b8073cb047b1397fc9e7b912083f9"
+    "hash": "24dafd53fa507cbfaa4d7046ff1e207f4ae9ef8205664d05b4c3a67beef5f2df"
   },
   "modules": [
     {
@@ -563,8 +563,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 13625,
-      "sha256": "f53aec88efa467c46d17a343c402c706f5a2bce46b4735cb51fc9a42e722ff7e"
+      "bytes": 14360,
+      "sha256": "b4747d708b94ce70c8aadadd774fcf7c4a373a8f6f135063f1f1eb6dc1c9e058"
     },
     {
       "path": "docs/access.md",
