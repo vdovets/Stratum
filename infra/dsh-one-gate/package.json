@@ -1,20 +1,40 @@
 {
   "name": "@stratum/one-gate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "license": "MIT",
   "description": "One gate: run all local checks in one call and return one concise summary, no model",
   "author": "Stratum",
-  "scripts": { "test": "node --test test/*.test.mjs" },
-  "exports": { ".": "./index.js", "./gate": "./gate.mjs", "./client": "./client.js", "./icon": "./icon.svg" },
-  "files": ["index.js", "gate.mjs", "client.js", "cordis.patch.yml", "icon.svg", "README.md", "CHANGELOG.md"],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./gate": "./gate.mjs",
+    "./client": "./client.js",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "gate.mjs",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-layout"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
     }
   }
 }

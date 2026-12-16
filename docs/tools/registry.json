@@ -1,0 +1,119 @@
+[
+  {
+    "id": "one-gate",
+    "kind": "комбайн проверок",
+    "title": "Один гейт",
+    "entry": "infra/dsh-one-gate",
+    "check": "node scripts/one-gate.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/portal/plugins.md"
+  },
+  {
+    "id": "agents-button",
+    "kind": "кнопка в DSH",
+    "title": "Проверить AGENTS",
+    "entry": "infra/dsh-one-gate/client.js",
+    "check": "node scripts/agents-rule-guard.mjs --base origin/main; node scripts/agents-diet.mjs --dry --json",
+    "cost": "0 токенов",
+    "docs": "docs/portal/plugins.md"
+  },
+  {
+    "id": "agents-rule-guard",
+    "kind": "страж правил",
+    "title": "Новые строки AGENTS → ссылка/скрипт",
+    "entry": "scripts/agents-rule-guard.mjs",
+    "check": "node --test scripts/agents-rule-guard.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/agents-details.md"
+  },
+  {
+    "id": "agents-diet",
+    "kind": "страж размера",
+    "title": "Диета AGENTS (байты/строки/разделы)",
+    "entry": "scripts/agents-diet.mjs",
+    "check": "node scripts/agents-diet.mjs --dry --json",
+    "cost": "0 токенов",
+    "docs": "infra/dsh-agent-diet/README.md"
+  },
+  {
+    "id": "session-ritual",
+    "kind": "помощник ритуалов",
+    "title": "Чек-лист и проверка ритуала сессии",
+    "entry": "scripts/session-ritual.mjs",
+    "check": "node scripts/session-ritual.mjs --start",
+    "cost": "0 токенов",
+    "docs": "docs/ritual-helper.md"
+  },
+  {
+    "id": "op-guard",
+    "kind": "защита операций",
+    "title": "Бэкап → выполнение → проверка → откат",
+    "entry": "scripts/op-guard.sh",
+    "check": "node --test scripts/op-guard.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/op-guard.md"
+  },
+  {
+    "id": "experience",
+    "kind": "реестр опыта",
+    "title": "Урок → правило → где проверяется",
+    "entry": "scripts/experience.mjs",
+    "check": "node scripts/experience.mjs --check",
+    "cost": "0 токенов",
+    "docs": "docs/experience/README.md"
+  },
+  {
+    "id": "second-opinion",
+    "kind": "внешнее суждение",
+    "title": "Второе мнение Perplexity",
+    "entry": "scripts/second-opinion.mjs",
+    "check": "node --test scripts/second-opinion.test.mjs",
+    "cost": "ИИ (внешний, по решению)",
+    "docs": "docs/portal/second-opinion.md"
+  },
+  {
+    "id": "token-tweaks",
+    "kind": "плагин DSH",
+    "title": "Экономия контекста и ИИ-галки",
+    "entry": "infra/dsh-token-tweaks",
+    "check": "node --test infra/dsh-token-tweaks/test/*.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/dsh-plugins.md"
+  },
+  {
+    "id": "control",
+    "kind": "плагин DSH",
+    "title": "Окно одобрения, режим прав, аудит",
+    "entry": "infra/dsh-control",
+    "check": "node --test infra/dsh-control/test/*.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/control-and-safety.md"
+  },
+  {
+    "id": "no-ai-window",
+    "kind": "плагин DSH",
+    "title": "Красное окно «можно ли без ИИ»",
+    "entry": "infra/dsh-no-ai-window",
+    "check": "node --test infra/dsh-no-ai-window/test/*.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/no-ai-first.md"
+  },
+  {
+    "id": "laptop-bridge",
+    "kind": "внешний мост",
+    "title": "Один bridge.bat: сенсор + туннель",
+    "entry": "infra/laptop-bridge/laptop/bridge.bat",
+    "check": "node --test scripts/windows-plugins.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/laptop-bridge.md"
+  },
+  {
+    "id": "tools-map",
+    "kind": "карта инструментов",
+    "title": "Реестр всех инструментов → вкладка портала",
+    "entry": "scripts/tools-map.mjs",
+    "check": "node --test scripts/tools-map.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/portal/tools.md"
+  }
+]
