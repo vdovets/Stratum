@@ -9,6 +9,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -f "$ROOT/scripts/lib/script-switch.mjs" ] && command -v node >/dev/null 2>&1; then
+  node "$ROOT/scripts/lib/script-switch.mjs" "script:deploy-tgbridge" || exit 2
+fi
 HOST="${HOST:-agent@82.23.177.216}"
 PORT="${PORT:-2222}"
 # В worktree нет ops/ssh (ключи не версионируются) — берём их из основного дерева.

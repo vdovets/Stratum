@@ -17,6 +17,7 @@ export const MAPS = [
   { id: 'tools-map', script: 'scripts/tools-map.mjs' },
   { id: 'admin-scripts-catalog', script: 'scripts/admin-scripts-catalog.mjs' },
   { id: 'rules-map', script: 'scripts/rules-map.mjs' },
+  { id: 'scripts-catalog', script: 'scripts/scripts-catalog.mjs' },
 ]
 
 function defaultRun(command, args, opts) {

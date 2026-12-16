@@ -111,6 +111,13 @@
       "checked": "2026-12-16"
     },
     {
+      "slug": "scripts.html",
+      "title": "скрипты",
+      "group": "DSH",
+      "source": "docs/scripts/registry.json",
+      "checked": "2026-12-16"
+    },
+    {
       "slug": "bot.html",
       "title": "бот: что умеет и команды",
       "group": "Бот",

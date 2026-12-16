@@ -236,6 +236,7 @@
 | PR-70 | `/inventory-engine.html` | «Движок инвентаризации»: скан, реестр, снимок, хеши, отчёт (из `docs/inventory-engine.md`) | ✅ 2026-12-16: выложена (portal 1.39.0) вместе с PR-69 |
 | PR-71 | `/engine.html` | «Движок и задачи»: регламент без модели — systemd-таймеры, `infra/reglament/run.sh`, реестр задач с последним запуском и «Сэкономлено» (из `docs/portal/engine_page.py`) | 🕓 16.12: страница в PAGES, сборка/`test_portal`/`portal-map-check` проверены; деплой после мержа |
 | PR-72 | `/rules.html` | «Карта правил»: обновляемая таблица правил из `docs/rules/registry.json` (генератор `scripts/rules-map.mjs`, страница `docs/portal/rules.md`) | 🕓 2026-12-16: страница в PAGES, генератор/тест, проверка в one-gate; выкладка после «да» |
+| PR-73 | `/scripts.html` | «Скрипты»: каталог всех 321 файлов scripts/ и выключатели операционных (24) через `/scripts/state`, `/scripts/toggle` (из docs/scripts/registry.json, docs/portal/scripts_page.py) | 🕓 2026-12-16: страница в PAGES, тесты/сборка проверены; выкладка после мержа |
 
 ## Документы
 
@@ -446,3 +447,4 @@
 | DC-117 | `history/2026-12-16-software-first-readers.md` | Софт-читалки для сайтов и картинок: web-text/image-info, правило «сначала софт», ограничения OCR; откат | 📝 2026-12-16: PR #936; тесты 8/8; живой портал после выкладки |
 | DC-118 | `history/2026-12-16-software-first-rule-ocr.md` | Правило R-26 «сначала софт, ИИ — только для анализа» и OCR tesseract: установка, страж, JS-предупреждение, откат | 📝 2026-12-16: [PR #943](https://github.com/vdovets/Stratum/pull/943); тесты 12/12; OCR 1667 знаков |
 | DC-119 | `vpn-xray-xrdp.md` | Резервный VPN Xray/3x-ui и удалённый доступ XRDP+XFCE: факты, порты, порядок после «да», проверка, откат | 🕓 2026-12-16: подготовлено в ветке `feat/vpn-xray-1216`; деплой ждёт «да» |
+| DC-120 | `history/2026-12-16-scripts-catalog-switches.md` | Вкладка «Скрипты»: каталог всех 321 файлов и 24 выключателя таймеров/админ-операций/уведомлений; API/nginx; глобальное правило OCR/JS/read_image | 📝 2026-12-16: PR; тесты 9/9 + 2/2; портал 1.44.0 |

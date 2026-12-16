@@ -1,0 +1,44 @@
+[
+  {
+    "id": "script:install-ocr",
+    "kind": "админ-операция",
+    "title": "OCR (tesseract) в контейнере",
+    "entry": "scripts/install-ocr.sh"
+  },
+  {
+    "id": "script:deploy-tgbridge",
+    "kind": "админ-операция",
+    "title": "Деплой бота/моста и портала",
+    "entry": "scripts/deploy-tgbridge.sh"
+  },
+  {
+    "id": "script:recon-tg",
+    "kind": "уведомление",
+    "title": "Отчёт кросс-теста в Telegram",
+    "entry": "scripts/recon-tg.mjs"
+  },
+  {
+    "id": "script:recon-mail",
+    "kind": "уведомление",
+    "title": "Отчёт кросс-теста на почту",
+    "entry": "scripts/recon-mail.mjs"
+  },
+  {
+    "id": "script:portainer-backup",
+    "kind": "админ-операция",
+    "title": "Снимок данных Portainer",
+    "entry": "scripts/portainer-backup.mjs"
+  },
+  {
+    "id": "script:github-mail",
+    "kind": "уведомление",
+    "title": "Письмо по GitHub-циклу",
+    "entry": "scripts/github-mail.mjs"
+  },
+  {
+    "id": "script:journal-digest",
+    "kind": "уведомление",
+    "title": "Еженедельный дайджест журнала",
+    "entry": "scripts/journal-digest.sh"
+  }
+]

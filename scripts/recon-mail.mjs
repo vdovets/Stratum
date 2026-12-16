@@ -10,7 +10,12 @@ import tls from 'node:tls';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isEnabled, disabledMessage } from './lib/script-switch.mjs';
 
+if (!isEnabled('script:recon-mail')) {
+  console.error(disabledMessage('script:recon-mail'));
+  process.exit(0);
+}
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SECRET = process.env.RECON_SMTP_SECRET
   || ['/run/secrets/yandex-smtp', '/run/secrets-deepseek/yandex-smtp'].find((p) => existsSync(p))

@@ -169,5 +169,23 @@
     "check": "node --test scripts/software-first-check.test.mjs",
     "cost": "0 токенов",
     "docs": "docs/no-ai-first.md"
+  },
+  {
+    "id": "scripts-catalog",
+    "kind": "реестр скриптов",
+    "title": "Каталог скриптов и выключатели",
+    "entry": "scripts/scripts-catalog.mjs",
+    "check": "node --test scripts/scripts-catalog.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/scripts/README.md"
+  },
+  {
+    "id": "script-switches",
+    "kind": "выключатели скриптов",
+    "title": "Включение/выключение операционных скриптов",
+    "entry": "scripts/lib/script-switch.mjs",
+    "check": "node --test scripts/scripts-switch.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/scripts/README.md"
   }
 ]

@@ -10,7 +10,12 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isEnabled, disabledMessage } from './lib/script-switch.mjs';
 
+if (!isEnabled('script:recon-tg')) {
+  console.error(disabledMessage('script:recon-tg'));
+  process.exit(0);
+}
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const reportFlag = args.indexOf('--report');

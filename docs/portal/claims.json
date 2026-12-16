@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-16T16:33:16.116Z",
+  "generatedAt": "2026-12-16T20:10:58.729Z",
   "base": "origin/main",
-  "branch": "chore/debts-cleanup-1216",
+  "branch": "feat/scripts-catalog-switches-1216",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.33.2",
+      "base": "1.33.3",
       "next": "1.34.0",
       "near": []
     }
@@ -28,23 +28,23 @@
       },
       {
         "max": 213,
-        "owner": "ветка `chore/mirror-settings-1`",
-        "ref": "chore/mirror-settings-1"
-      },
-      {
-        "max": 213,
         "owner": "ветка `chore/portainer-stack-1`",
         "ref": "chore/portainer-stack-1"
       },
       {
         "max": 213,
-        "owner": "ветка `chore/portal-version-1`",
-        "ref": "chore/portal-version-1"
+        "owner": "ветка `docs/article-diet-1216`",
+        "ref": "docs/article-diet-1216"
       },
       {
         "max": 213,
-        "owner": "ветка `docs/0019-header-1`",
-        "ref": "docs/0019-header-1"
+        "owner": "ветка `docs/backlog-mirror-1`",
+        "ref": "docs/backlog-mirror-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `docs/blocks-threshold-1216`",
+        "ref": "docs/blocks-threshold-1216"
       }
     ]
   }

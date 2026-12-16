@@ -217,6 +217,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PR-55 `/tasks.html` | ✅ | ✅ | 2026-12-12: страница задач в PAGES, номер и сверка — `node scripts/portal-map-check.mjs` |
 | PR-71 `/engine.html` | ✅ | ✅ | 2026-12-16: страница «Движок и задачи» в PAGES; сборка, `test_portal`, `portal-map-check` проверены |
 | PR-72 `/rules.html` | ➖ | ✅ | 2026-12-16: обновляемая «Карта правил» из `docs/rules/registry.json`; проверка — `rules-map --check`, `portal-map-check`, `portal-sync --check` |
+| PR-73 `/scripts.html` | ➖ | ✅ | 2026-12-16: вкладка «Скрипты» — каталог 321 файла и 24 выключателя; проверка — `scripts-catalog --check`, `portal-map-check`, `test_portal`, `scripts-api.test.js` |
 | PR-56 `/commands.html` | ✅ | ✅ | 2026-12-12: страница команд в PAGES, номер и сверка — `node scripts/portal-map-check.mjs` |
 | PR-57 `/deploy.html` | ✅ | ✅ | 2026-12-13: страница в PAGES, данные — журнал `/opt/stacks/journal/deploys.jsonl`; проверка — сборка портала в CI |
 | PR-58 `/memory.html` | ➖ | ➖ | ➖ | ✅ | ✅ | 13.12: страница памяти — слои, таймер, качество; сборка портала проверена |
@@ -443,3 +444,4 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-117 `history/2026-12-16-software-first-readers.md` | 📝 | 2026-12-16: софт-читалки web-text/image-info, правило «сначала софт»; тесты 8/8; PR #936 |
 | DC-118 `history/2026-12-16-software-first-rule-ocr.md` | 📝 | 2026-12-16: правило R-26 «сначала софт» + OCR tesseract; страж software-first-check; тесты 12/12; [PR #943](https://github.com/vdovets/Stratum/pull/943) |
 | DC-119 `vpn-xray-xrdp.md` | 🕓 | 2026-12-16: подготовлено в ветке `feat/vpn-xray-1216`; установка ждёт «да» |
+| DC-120 `history/2026-12-16-scripts-catalog-switches.md` | 📝 | 2026-12-16: вкладка «Скрипты», каталог 321 файла и 24 выключателя; API/nginx; глобальное правило OCR/JS/read_image |

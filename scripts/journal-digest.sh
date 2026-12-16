@@ -12,6 +12,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -f "$ROOT/scripts/lib/script-switch.mjs" ] && command -v node >/dev/null 2>&1; then
+  node "$ROOT/scripts/lib/script-switch.mjs" "script:journal-digest" || exit 0
+fi
 HOST="${HOST:-agent@82.23.177.216}"
 PORT="${PORT:-2222}"
 KEY="${KEY:-$ROOT/ops/ssh/id_ed25519_stratum}"

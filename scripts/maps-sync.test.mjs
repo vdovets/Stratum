@@ -12,10 +12,11 @@ const run = (args) => spawnSync(process.execPath, [script, ...args], { encoding:
 test('maps-sync: все карты актуальны', () => {
   const r = run(['--check'])
   assert.equal(r.status, 0, r.stderr)
-  assert.match(r.stdout, /maps-sync: 3\/3 ok/)
+  assert.match(r.stdout, /maps-sync: 4\/4 ok/)
   assert.match(r.stdout, /tools-map/)
   assert.match(r.stdout, /admin-scripts-catalog/)
   assert.match(r.stdout, /rules-map/)
+  assert.match(r.stdout, /scripts-catalog/)
 })
 
 test('maps-sync: проходит все карты и сообщает об ошибке', () => {
@@ -41,5 +42,5 @@ test('maps-sync: --write передаёт --write всем генератора�
     },
   })
   assert.equal(result.ok, true)
-  assert.deepEqual(modes, ['--write', '--write', '--write'])
+  assert.deepEqual(modes, ['--write', '--write', '--write', '--write'])
 })

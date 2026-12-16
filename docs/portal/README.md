@@ -103,11 +103,13 @@
 
 ## Страница тегов (`/tags.html`)
 
-Страницы портала с JS — теги и инвентаризация; исключения записаны явно:
+Страницы портала с JS — теги, инвентаризация и скрипты; исключения записаны явно:
 `JS_PAGES` в `test_portal.py`. Причина: данные тегов живые (`GET /tags/export` в
-мосте tgbridge, обновление раз в 60 с), а у инвентаризации — кнопка запуска и
-регламент (`/inventory/state`, `/inventory/run`, `/inventory/schedule`); портал
+мосте tgbridge, обновление раз в 60 с), у инвентаризации — кнопка запуска и
+регламент (`/inventory/state`, `/inventory/run`, `/inventory/schedule`), у скриптов —
+выключатели операционных скриптов (`/scripts/state`, `/scripts/toggle`); портал
 собирается статически — без запроса в браузере это не показать.
+
 
 - **Токена в браузере нет.** Страница ходит на свой origin (`/tags/export`), а
   `nginx` портала проксирует запрос в `tgbridge:8098` изнутри `proxy_net`. Сам
@@ -123,6 +125,18 @@
   и сообщение); страница их не изобретает.
 - **Откат:** удалить строку `tags.html` из реестра и файл из `docs/portal` —
   остальные страницы не меняются.
+
+## Страница скриптов (`/scripts.html`)
+
+Источник каталога — `docs/scripts/registry.json` (генерируется `scripts/scripts-catalog.mjs`,
+входит в `maps-sync`); список выключателей — `docs/scripts/switches.json` + таймеры
+`infra/reglament/*.service` (кроме стражей и тестов). Живое состояние — `var/script-switches.json`;
+его читают `infra/reglament/run.sh`, `scripts/lib/script-switch.mjs` (корень основного дерева,
+поэтому worktree видит флаг) и API моста `/scripts/*`.
+Страница делает один `GET /scripts/state` при загрузке; ошибка/повреждённое состояние —
+сообщение в статусе, без падения; переключение — `POST /scripts/toggle` с маркером и Origin.
+Тесты/стражи/помощники не выключаются. Проверка — `node scripts/scripts-catalog.mjs --check`,
+пересборка — `--write`; подробности — `docs/scripts/README.md`.
 
 ## Раздел «Stratum One» (`/one.html`, `/one-engine.html`, `/one-road.html`)
 
