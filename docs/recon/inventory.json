@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T08:03:03.835Z",
-  "commit": "c1f6cef",
+  "generatedAt": "2026-12-16T08:03:34.443Z",
+  "commit": "1c66c07",
   "totals": {
     "files": 1710,
-    "bytes": 17771960,
+    "bytes": 17774118,
     "byType": {
       "docs": 749,
       "other": 32,
@@ -16,9 +16,9 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6410939,
+      "docs": 6412806,
       "other": 207375,
-      "config": 461575,
+      "config": 461866,
       "code": 3175720,
       "tests": 1312162,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "802e77a3781d721fcbbedfff00becd2a754ddf5ccb615eaa5f774daa106e0b1a"
+    "hash": "ec33220f97c402787532a60b53427f028e351e68c32e947f1a4dc04edf34e65c"
   },
   "modules": [
     {
@@ -1217,8 +1217,8 @@
     {
       "path": "docs/history/2026-12-16-mcp-gateway.md",
       "type": "docs",
-      "bytes": 2204,
-      "sha256": "566b23c37f29235edfa77c8e1ec420edbfd94ad744d4f4a4cb3baf71f68228b4"
+      "bytes": 3391,
+      "sha256": "ddcc4d855c6edeebe4c49cf60e3570bf3fe90c0798ad05c161f2e59886ee07dd"
     },
     {
       "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
@@ -2177,8 +2177,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 23614,
-      "sha256": "95873a2ecc0c3f86fd6983d68a19e7999622ef8329a606f8e98c549303e9b023"
+      "bytes": 24294,
+      "sha256": "97f0e8d1651513f257a1cb31596238c9653f04bae73add591e6e4e6d612bfca8"
     },
     {
       "path": "docs/portal/md.py",
@@ -5537,8 +5537,8 @@
     {
       "path": "infra/dsh/docker-compose.yml",
       "type": "config",
-      "bytes": 6195,
-      "sha256": "3049cf6a559079bd409e38ad8faaec0a7ffdf6d2872fe407d6840a966584382f"
+      "bytes": 6486,
+      "sha256": "c94b1555311b650f4e414d0d71d214ac1ac6d9f27a216d2e7a285a0fc9b4a920"
     },
     {
       "path": "infra/dsh/Dockerfile",

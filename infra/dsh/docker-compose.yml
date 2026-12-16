@@ -90,17 +90,20 @@ services:
   # Конфиг с upstream-URL и токенами — только на хосте (600, не в git);
   # агент ходит на http://spiral-gateway:8413/mcp; порт наружу не открывается.
   spiral-gateway:
-    # Тот же лёгкий образ, что у laptop-proxy: только Node.js и наш index.mjs.
-    image: node:22-alpine
+    # Образ DSH: в нём есть node, uv и uvx (нужны для stdio-сервера Plane);
+    # entrypoint переопределён на node, поэтому стартует именно шлюз.
+    image: stratum/dsh:0.2.2-rc.5-pwm2
     container_name: spiral-gateway
     # Запуск: шлюз на 0.0.0.0:8413 (внутри proxy_net), конфиг /app/config.json (ro).
-    command: ["node", "/app/index.mjs", "--host", "0.0.0.0", "--port", "8413", "--config", "/app/config.json"]
+    entrypoint: ["node", "/app/index.mjs", "--host", "0.0.0.0", "--port", "8413", "--config", "/app/config.json"]
     restart: unless-stopped
     volumes:
       # Код шлюза из репозитория (только чтение).
       - /srv/stratum/volume/infra/spiral-home/gateway/index.mjs:/app/index.mjs:ro
       # Конфиг серверов и токенов — файл на хосте (600), в git не попадает.
       - /opt/stacks/dsh/spiral-gateway.config.json:/app/config.json:ro
+      # Секрет Plane (только чтение) для stdio-сервера plane-mcp-server.
+      - /opt/stacks/dsh/secrets/plane.env:/run/secrets/plane.env:ro
     logging:
       driver: json-file
       options:

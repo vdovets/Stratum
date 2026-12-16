@@ -281,3 +281,10 @@ Kuma-монитор — следом; токены отзываются `tokens.
 `infra/spiral-home/gateway/index.mjs` теперь умеет и stdio-серверы (конфиг `servers.<name>.command/args/env`):
 на каждый запрос запускается процесс, шлётся initialize + запрос по JSON-RPC (по строкам), ответ читается и процесс гасится.
 Тесты — `infra/spiral-home/test/gateway.stdio.test.mjs` (2 теста) и прежние 4/4; итого 7/7. Это позволит завернуть Plane (stdio `plane-mcp-server`) в шлюз.
+
+
+### Plane и laptop через шлюз (16.12.2026, v2)
+
+- В `spiral-gateway.config.json` добавлен stdio-сервер `plane` (uvx plane-mcp-server, секрет из `/run/secrets/plane.env`); всего 8 upstream-серверов.
+- Отдельные MCP-клиенты `plane-mcp` и `laptop-mcp` в профиле отключены (`disabled: true`) — схемы Plane (33 инструмента) и laptop больше не едут в начале запроса.
+- Проверка: `guard ok=1 H=1 GD=1 G=1 PL=1`; в логе шлюза `3 инструмента, серверов: 8`; в новой сессии MCP-сервер только `gateway`.
