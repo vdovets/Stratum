@@ -1,10 +1,10 @@
 {
   "name": "@stratum/deferred-tools",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Deferred tool loading with tool_search for DeepSeek Flash",
+  "description": "Deferred tool loading with tool_search and live tweak toggles for DeepSeek Flash",
   "author": "Stratum",
   "scripts": {
     "test": "node --test test/*.test.mjs"

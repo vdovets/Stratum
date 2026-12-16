@@ -258,6 +258,8 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-31 `@stratum/agent-diet` | 0.1.0 | 🕓 | страж AGENTS.md: маршрут `/api/stratum-agent-diet/state`; CLI-отчёт; пакет `infra/dsh-agent-diet`; установка — долг |
 | PL-32 `@stratum/deferred-tools` | 0.2.0 | 🕓 | deferred loading для Flash: hot + `tool_search`, найденное активируется на следующий шаг; 6/6; установка — долг |
 | PL-33 `@stratum/spiral-guards` | 0.1.0 | 🕓 | плагин-обёртка стражей: `/api/stratum-spiral-guards/facts` → `scripts/guard-facts.mjs --json`; 0 токенов; пакет `infra/dsh-spiral-guards`; установка — долг |
+| PL-34 `@stratum/token-tweaks` | 0.1.0 | 🕓 | галки: ранняя компакция 0.4/0.06, прунер 4096, hot-list; маршруты state/set; пакет `infra/dsh-token-tweaks`; установка — долг |
+| PL-35 `@stratum/session-handoff` | 0.1.0 | 🕓 | вкладка «Переход»: handoff ≤40 строк, кнопка переоткрытия с промтом; пакет `infra/dsh-session-handoff`; установка — долг |
 | EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 | EN-02 `scripts/preset-report.mjs` | 0.1.0 | 🕓 | цена пресетов в токенах схемы; каталог `presets/catalog.json`, `--check` |
 | EN-03 `scripts/context-budget.mjs` | 0.1.0 | 🕓 | токен-бюджет: AGENTS + скиллы + ядро/MCP; `--check` в CI |

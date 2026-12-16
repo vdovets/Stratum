@@ -1,0 +1,7 @@
+# Session handoff: handoff file + reopen-with-prompt reminder.
+- insert:
+    - id: stratum-session-handoff
+      name: '@stratum/session-handoff'
+      config:
+        root: /workspace
+        sessionsDir: /root/.dsh/sessions

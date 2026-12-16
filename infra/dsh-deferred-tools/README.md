@@ -1,4 +1,4 @@
-# @stratum/deferred-tools 0.2.0
+# @stratum/deferred-tools 0.3.0
 
 Кандидат-твик для deferred loading ядра DSH: оборачивает `tools.definitions` и
 ставит `deferLoading: true` всем инструментам, кроме горячего списка. Исполнение

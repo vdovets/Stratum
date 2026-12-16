@@ -1,0 +1,6 @@
+# Token tweaks: settings UI and live compaction/pruner switches.
+- insert:
+    - id: stratum-token-tweaks
+      name: '@stratum/token-tweaks'
+      config:
+        root: /workspace
