@@ -226,6 +226,15 @@
       "schedule": "Пн 10:00 МСК",
       "command": "node scripts/agents-diet.mjs --mail --tg",
       "note": "без ИИ: байты/строки/токены/разделы AGENTS.md, крупнейшие разделы и тренд; отчёт почтой (полный) и в Telegram «Сэкономлено»; при раздутии — код 1 и долг"
+    },
+    {
+      "id": "token-tweaks-ab-remind",
+      "title": "Напоминание A/B твиков",
+      "kind": "host",
+      "unit": "token-tweaks-ab-remind.timer",
+      "schedule": "Пн 10:05 МСК",
+      "command": "node scripts/token-tweaks-ab-remind.mjs",
+      "note": "без ИИ: token-tweaks-ab --json; напоминает, когда набрано ≥10 длинных сессий после точки; Telegram «Хост» + почта; таймер установить после «да»/синхронизации"
     }
   ]
 }

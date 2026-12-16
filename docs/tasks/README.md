@@ -86,3 +86,5 @@ loop.md — суждение, не в таймере).  и откат — `cross
 → `scripts/dmarc-run.sh` (поиск писем в ящике через MCP-шлюз → `scripts/dmarc-check.mjs` → письмо `[DMARC]`).
 Расписание DSH `Проверить DMARC-отчёты stratum.is` снято; DNS не меняется без «да» владельца.
 Тема в журнал: «Локальный ИИ на сервере» (в `journal/topics-backlog.md`, №92).
+
+Примечание (16.12.2026): `token-tweaks-ab-remind.timer` (Пн 10:05 МСК) запускает `scripts/token-tweaks-ab-remind.mjs` — без ИИ, читает `token-tweaks-ab --json` и напоминает, когда после точки 16.12 13:00Z набрано ≥10 длинных сессий; Telegram «Хост» + `stratum@stratum.is`. Файлы и тесты готовы, установка таймера — после «да» и синхронизации /workspace.
