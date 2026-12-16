@@ -4,7 +4,7 @@
  * @role Карта знаний: одна строка на документ — о чём он, ключевые слова и
  *       разделы. `--write` дописывает только новые документы и не трогает
  *       вычитанные строки (`--force` — полная пересборка). `--check` ловит
- *       документ без строки и строку без документа, `--query` ищет по карте,
+ *       документ без строки, строку без документа и устаревшие разделы, `--query` ищет по карте,
  *       `--accept` гоняет приёмку на 20 живых вопросах.
  * @exports main, parseArgs, parseDoc, buildRows, mergeRows, render, emptyMap,
  *          parseMap, checkMap, queryMap, acceptance, ACCEPTANCE, tokenize,
@@ -222,12 +222,15 @@ export function buildRows(root, docs = collectDocs(root)) {
 
 /**
  * Соединение старой карты с пересобранными строками: строка, уже бывшая в карте,
- * остаётся как есть (её могли вычитать руками), новые документы получают черновик.
- * Живёт отдельно, чтобы `--write` не стирал правки — это был P1 из ревью.
+ * остаётся как есть (её могли вычитать руками), новые документы получают черновик,
+ * а колонка «Разделы» у существующих строк обновляется из документа.
  */
 export function mergeRows(existing, fresh) {
   const byFile = new Map(existing.map((row) => [row.file, row]))
-  return fresh.map((row) => byFile.get(row.file) ?? row)
+  return fresh.map((row) => {
+    const old = byFile.get(row.file)
+    return old ? { ...old, sections: row.sections } : row
+  })
 }
 
 const SECTIONS = {
@@ -329,6 +332,15 @@ export function checkMap(root, text, docs = collectDocs(root)) {
   const seen = new Map()
   for (const r of rows) seen.set(r.file, (seen.get(r.file) ?? 0) + 1)
   for (const [f, n] of seen) if (n > 1) problems.push(`дубль строки: ${f}`)
+  for (const row of rows) {
+    if (!actual.has(row.file)) continue
+    const abs = join(root, row.file)
+    if (!existsSync(abs)) continue
+    const expected = parseDoc(readFileSync(abs, 'utf8')).sections.slice(0, 5)
+      .map((s) => String(s).replace(/\|/g, '·')).join(' · ') || '—'
+    const stored = String(row.sections || '—').trim()
+    if (stored !== expected) problems.push(`устаревшие разделы: ${row.file} (в карте: ${stored}; в документе: ${expected})`)
+  }
   return { ok: problems.length === 0, problems, rows: rows.length, docs: docs.length }
 }
 
