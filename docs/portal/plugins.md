@@ -203,3 +203,7 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 
 - Ядро: `infra/spiral-finance/core.mjs`, провайдеры: `providers.mjs`, прайс: `docs/finance-prices.json`, контракт `finance-snapshot/1`.
 - Остаток честно `null`, если валюта не USD, провайдер/цена неизвестны или на провайдера несколько аккаунтов; пополнения — ручной журнал `var/finance/topups.json`.
+
+## tool-restrict для пресетов (16.12.2026)
+
+В `infra/spiral-home/presets/tool-restrict/` добавлен маленький Cordis-плагин для пресетов инструментов: вызывает `ctx.tools.restrict({allow, deny})` в скоупе агента (глобально нельзя — DSH бросает ошибку) и снимает ограничение при остановке; пустой конфиг — no-op. Тесты — `infra/spiral-home/test/tool-restrict.test.mjs` (3/3). Применяется только к новой сессии (сброс prefix-кэша при смене набора инструментов).
