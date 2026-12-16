@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T15:01:55.122Z",
-  "commit": "6ccceb91",
+  "generatedAt": "2026-12-16T15:02:29.898Z",
+  "commit": "1927685e",
   "totals": {
     "files": 1853,
-    "bytes": 18391255,
+    "bytes": 18391187,
     "byType": {
       "docs": 810,
       "other": 32,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 6637862,
       "other": 207375,
-      "config": 547063,
+      "config": 546995,
       "code": 3409615,
       "tests": 1369449,
       "assets": 5817850,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "29f44e2d79392d1d7edff4f9c5fee078a639d0269b17c7edfeccf7b5db04a682"
+    "hash": "619b920bdc2bddf0ff65bcd1e2fec91e74d2f4a5a9afb212dd564607e6d23af8"
   },
   "modules": [
     {
@@ -2249,8 +2249,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 17856,
-      "sha256": "7583be4eb79e1aa005c772459776ae55cdecd92347bc839757539937ca616f90"
+      "bytes": 17788,
+      "sha256": "5948fd0c0b8b4026eced79a5bcc764f650be77b225ef7f9db758d778d1f9185f"
     },
     {
       "path": "docs/portal/commands_page.py",
