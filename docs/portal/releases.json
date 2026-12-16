@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.42.15",
+      "tag": "portal-v1.42.15",
+      "date": "2026-12-16",
+      "commit": "550e3ec",
+      "summary": "feat(portal): add generated rules map tab (#933)"
+    },
+    {
+      "project": "portal",
       "version": "1.42.14",
       "tag": "portal-v1.42.14",
       "date": "2026-12-16",

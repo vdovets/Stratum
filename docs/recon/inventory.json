@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T17:46:32.856Z",
-  "commit": "b2024b10",
+  "generatedAt": "2026-12-16T17:49:10.966Z",
+  "commit": "1073fd32",
   "totals": {
-    "files": 1903,
-    "bytes": 18579583,
+    "files": 1905,
+    "bytes": 18587791,
     "byType": {
-      "docs": 837,
+      "docs": 838,
       "other": 33,
       "config": 242,
       "code": 374,
-      "tests": 241,
+      "tests": 242,
       "assets": 96,
       "data": 2,
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6777097,
+      "docs": 6780190,
       "other": 220519,
-      "config": 561423,
+      "config": 561796,
       "code": 3413311,
-      "tests": 1373136,
+      "tests": 1377030,
       "assets": 5817850,
       "data": 150621,
-      "shell": 265626
+      "shell": 266474
     },
     "modules": 36,
     "codeModules": 27,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "a02a421cb3e7d205336a189f764e7cac59db494b825983906d45ca9ed30044d6"
+    "hash": "69275a5cabd69175eb2c10af242b34267826524c8755fb1deebdbc76d43597a9"
   },
   "modules": [
     {
@@ -623,8 +623,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 17267,
-      "sha256": "3cad3c97cb30f456812ede973883e0697df51be92a08750ca65521ec0aab08cd"
+      "bytes": 17417,
+      "sha256": "806e1432fbdcc8a41ceedfbe905afdd54c0608d4fe0c842b4961688a8e162eef"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -2519,8 +2519,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 16920,
-      "sha256": "e80260b8e6336a188d16f6db2c2cc32383c2c23a3c3d6ea24faab7b58c05c402"
+      "bytes": 17143,
+      "sha256": "e0d32fad5149619da7053bfdeb10cc2d4cf585812d6d4cecc455313b6567eb0d"
     },
     {
       "path": "docs/portal/rules.md",
@@ -4445,8 +4445,8 @@
     {
       "path": "docs/sessions/2026-12-16-journal-finance.md",
       "type": "docs",
-      "bytes": 1958,
-      "sha256": "352cf1979338ac3ed59873187bb049bd77590f5c6ed188885d8ea02434373e7d"
+      "bytes": 1977,
+      "sha256": "daf438e4880ad056ec70745e87e3c859b2afe1c49bb0b78fe8796f46b4673062"
     },
     {
       "path": "docs/sessions/2026-12-16-journal-release.md",
@@ -4489,6 +4489,12 @@
       "type": "docs",
       "bytes": 2591,
       "sha256": "14e3d5c3215eb26880a6218a37b33c82374e68885ddd0810de9beb03793a267c"
+    },
+    {
+      "path": "docs/sessions/2026-12-16-reglament-dedup.md",
+      "type": "docs",
+      "bytes": 2676,
+      "sha256": "d6389e1d5cc2e8ab2901bc66ee1fe50824936c233c946f9565eee6fa4ce895e4"
     },
     {
       "path": "docs/sessions/2026-12-16-rituals-1216.md",
@@ -4548,7 +4554,7 @@
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 34959,
-      "sha256": "259b0e76914a24cef4f9cd8279f340e0fd25634dd9aeedc4cd295d827318395b"
+      "sha256": "58e3ebddcccca80f2f1a7088519be950dd8754d7ca73db1e58fa8953b4f05574"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4703,8 +4709,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 8973,
-      "sha256": "e7f25606a628a8cdd70ca8caec25701b0e9e54fc3f7bbf2d5370cbfe4f2b4ca4"
+      "bytes": 9225,
+      "sha256": "254cbf6375bd0c596717828f6f935d5215bb40c68e4f2139404c7e5c130e759d"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -7247,14 +7253,14 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 5365,
-      "sha256": "ac822079cab45180b56bf4ac0303c79f42711553953f8f61959ccebfb9f189ce"
+      "bytes": 5511,
+      "sha256": "98fe489b6206674067ac3e27a1cc6460a9fe7f88a4f9829ccd202bd7e1e94711"
     },
     {
       "path": "infra/reglament/run.sh",
       "type": "shell",
-      "bytes": 1533,
-      "sha256": "ccfbb6a43ffe9d3ee3cf587ffa6f1a217c9d3cee8bf891805c2155ad4f23c3de"
+      "bytes": 2381,
+      "sha256": "7b6a5bd7d32e014b3472c6fa3bd4d76ea937a97d37203c82d8e366a760ff7bd2"
     },
     {
       "path": "infra/reglament/savings-weekly.service",
@@ -11575,6 +11581,12 @@
       "type": "tests",
       "bytes": 4530,
       "sha256": "9dff9eb2b5123716199e271bc7ff7b4bc01abec4759c50957926703667300775"
+    },
+    {
+      "path": "scripts/reglament-run.test.mjs",
+      "type": "tests",
+      "bytes": 3894,
+      "sha256": "df8b7fbbb23f369a98df16a8d4926137ddfe49c9b190010fb063034500bc8a83"
     },
     {
       "path": "scripts/release-history.mjs",
