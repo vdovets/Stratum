@@ -76,8 +76,8 @@ if [ -z "$HOST_ID" ]; then
 fi
 
 echo "== сертификат Let's Encrypt и HTTPS для хоста id $HOST_ID"
-ssh_run "sudo tee /tmp/npm-cert.mjs >/dev/null" < "$ROOT/scripts/npm-cert.mjs"
-ssh_run "sudo docker cp /tmp/npm-cert.mjs npm:/tmp/npm-cert.mjs && sudo docker exec npm node /tmp/npm-cert.mjs --domains '$DOMAIN' --host-id '$HOST_ID'"
+ssh_run "sudo tee /tmp/npm-cert.cjs >/dev/null" < "$ROOT/scripts/npm-cert.mjs"
+ssh_run "sudo docker cp /tmp/npm-cert.cjs npm:/tmp/npm-cert.cjs && sudo docker exec npm node /tmp/npm-cert.cjs --domains '$DOMAIN' --host-id '$HOST_ID'"
 
 echo "== проверка"
 code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$DOMAIN/" || true)"

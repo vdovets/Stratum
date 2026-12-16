@@ -27,6 +27,7 @@
 | ST-19 | `plane-hook` | приёмник вебхуков Plane → тема Telegram | ✅ стек 18, 2026-12-09 |
 | ST-20 | `spiral-site` | публичная витрина Spiral Stratum | ✅ стек 19, HTTPS 200, 2026-12-09 |
 | ST-21 | `ollama` | локальные эмбеддинги `bge-m3` для `memory-search` (порт 172.20.0.1:11434) | ✅ стек 21, модель `bge-m3` загружена; 13.12 лимиты `cpus: 4` + запрет свопа, `infra/ollama/README.md` |
+| ST-22 | `school` | Школа ИТ Stratum: статический сайт, закрытый Access List | ✅ стек 22, HTTP 80 → NPM, HTTPS 401, 2026-12-16 |
 
 ## Домены и маршруты
 
@@ -65,6 +66,7 @@
 | DM-32 | `spiral.stratum.is` | сайт Spiral Stratum | ✅ NPM host 22 → spiral-site:80, серт 20, HTTPS 200 |
 | DM-33 | `bot.spiral.stratum.is` | бот Spiral | ⏳ запись `bot.spiral` есть; маршрута и сертификата пока нет |
 | DM-34 | `hooks.offlinenet.io` | публичная дверь событий (приёмник `ingress`) | ⏳ A→`82.23.177.216` TTL 3600 (12.12, владелец); маршрута в NPM и серта нет |
+| DM-35 | `ai-school.offlinenet.io` | Школа ИТ Stratum (закрыто для нас) | ✅ A→`82.23.177.216`; NPM host 24, серт 23, Access List `Stratum_admin` (id 1), HTTPS 401; стек `school` (ST-22) |
 
 ## Сертификаты
 

@@ -27,6 +27,7 @@
 | ST-19 `plane-hook` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | стек 18, health 200, доставка в тему идёт |
 | ST-20 `spiral-site` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | стек 19, HTTPS 200, 2026-12-09 |
 | ST-21 `ollama` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | стек 21, `bge-m3`; 13.12 лимиты `cpus: 4` и запрет свопа (`infra/ollama/README.md`) |
+| ST-22 `school` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | стек 22, HTTPS 401 (Access List 1), 2026-12-16 |
 
 ## Домены
 
@@ -65,6 +66,7 @@
 | DM-32 `spiral.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 22, серт 20, HTTPS 200 |
 | DM-33 `bot.spiral.stratum.is` | ✅ | ➖ | ➖ | ➖ | ⏳ | запись `bot.spiral` есть; маршрут и серт позже |
 | DM-34 `hooks.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ⏳ | A→`82.23.177.216` TTL 3600 (12.12); NPM и серт — после деплоя приёмника |
+| DM-35 `ai-school.offlinenet.io` | ✅ | ➖ | ➖ | ✅ | ✅ | A→`82.23.177.216` (16.12); NPM 24, серт 23, Access List 1, HTTPS 401 |
 
 ## Сертификаты
 

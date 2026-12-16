@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T07:49:53.550Z",
+  "updated": "2026-12-16T14:44:35.510Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -81,19 +81,19 @@
     {
       "id": "dsh-control",
       "title": "@stratum/control",
-      "version": "0.7.2",
+      "version": "0.8.0",
       "path": "infra/dsh-control",
       "test": "node --test infra/dsh-control/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:30.078Z",
-      "testsSummary": "pass 65, fail 0",
+      "testsAt": "2026-12-16T14:44:26.799Z",
+      "testsSummary": "pass 72, fail 0",
       "review": "pending",
       "reviewNote": "",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 14,
+      "testsStreak": 15,
       "reviewStreak": 0,
       "polygonStreak": 0
     },
@@ -499,6 +499,44 @@
       "reviewStreak": 2,
       "polygonStreak": 0,
       "reviewAt": "2026-12-15T22:57:10.318Z"
+    },
+    {
+      "id": "school",
+      "title": "@stratum/school",
+      "version": "0.1.0",
+      "path": "infra/school",
+      "test": "node --test infra/school/test/*.test.mjs",
+      "tests": "pass",
+      "testsAt": "2026-12-16T14:44:25.555Z",
+      "testsSummary": "pass 9, fail 0",
+      "review": "pending",
+      "reviewNote": "",
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": "",
+      "testsStreak": 1,
+      "reviewStreak": 0,
+      "polygonStreak": 0
+    },
+    {
+      "id": "command-dictionary",
+      "title": "infra/command-dictionary",
+      "version": "1",
+      "path": "infra/command-dictionary",
+      "test": "node --test infra/dsh-control/test/approval-explain.test.mjs",
+      "tests": "pass",
+      "testsAt": "2026-12-16T14:44:26.102Z",
+      "testsSummary": "pass 7, fail 0",
+      "review": "pending",
+      "reviewNote": "",
+      "evidence": "",
+      "polygon": "pending",
+      "polygonAt": "",
+      "polygonNote": "",
+      "testsStreak": 1,
+      "reviewStreak": 0,
+      "polygonStreak": 0
     }
   ]
 }
