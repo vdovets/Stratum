@@ -32,7 +32,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Карта правил портала — обновляемая вкладка | `feat/rules-map-1216` | `.worktrees/rules-map-1216` | — | в работе | 2026-12-16 |
 | Один гейт, авто-красное окно, локальная ИИ и A/B | `feat/one-gate-1216` | `.worktrees/one-gate-1216` | — | в работе | 2026-12-16 |
 | Память Spiral — «да» владельца: пилот маячков и Аватар отдельной сессией | `docs/spiral-memory-owner-yes-1` | `.worktrees/spiral-memory-owner-yes-1` | — | в работе | 2026-12-16 |
-| Память Spiral — вкладки типов, здоровье и возврат качества | `feat/memory-tabs-1216` | `.worktrees/memory-tabs-1216` | — | в работе | 2026-12-16 |
 | Память Spiral — границы и пилот маячков | `docs/spiral-memory-1` | `.worktrees/spiral-memory-1` | — | в работе | 2026-12-16 |
 | Плагин стражей на математике | `feat/guard-plugin-1216` | `.worktrees/guard-plugin-1216` | — | в работе | 2026-12-16 |
 | Регламент — один открытый долг на задачу (шум host-pulse) | `fix/reglament-dedup-1216` | `.worktrees/reglament-dedup-1216` | — | в работе | 2026-12-16 |
@@ -125,6 +124,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `не зафиксировано` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
 | Долги журнала, регламента и minimum — закрытие | `fix/debt-close-1216-1` | `.worktrees/debt-close-1216` | #919 | ждёт ревью | 2026-12-16 |
+| Память Spiral — вкладки типов, здоровье и возврат качества | `feat/memory-tabs-1216` | `.worktrees/memory-tabs-1216` | 946 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — пресеты, вкладка, скиллы | `feat/token-presets-1216` | `.worktrees/token-presets-1216` | #894 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — хвост работ | `docs/handoff-ekonom-1216` | `.worktrees/handoff-ekonom-1216` | — | ждёт ревью | 2026-12-16 |
 | Спираль: события — контракт и шина | `feat/spiral-events-1` | `.worktrees/spiral-events-1` | — | ждёт ревью | 2026-12-13 |
