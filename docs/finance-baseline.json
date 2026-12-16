@@ -1,0 +1,188 @@
+{
+  "schema": "finance-baseline/1",
+  "id": "finance-2026-12-16T05-07Z",
+  "capturedAt": "2026-12-16T05:07:00Z",
+  "capturedAtMsk": "2026-12-16 08:07 МСК",
+  "note": "Точка отсчёта расходов DSH перед замерами пользы подплагинов (MCP-шлюз, пресеты, сжатие контекста, регламент без модели).",
+  "currency": "USD",
+  "source": {
+    "sessions": "~/.dsh/sessions/*/*/session.v4.jsonl.zstd (usage в assistant/message, включая дочерние сессии)",
+    "prices": "docs/finance-prices.json",
+    "pricesCheckedAt": "2026-12-16",
+    "method": "оценка по публичному прайсу DeepSeek/OpenRouter; peak — верхняя граница, off-peak — ×0,5 по расписанию из файла цен; точный счёт — в биллинге провайдера"
+  },
+  "window": {
+    "start": "2026-12-15T21:00:00Z",
+    "end": "2026-12-16T05:07:00Z",
+    "durationMs": 29220000,
+    "timezone": "Europe/Moscow"
+  },
+  "totals": {
+    "sessions": 27,
+    "rootSessions": 7,
+    "subagentSessions": 20,
+    "requests": 1196,
+    "tokens": {
+      "input": 6089933,
+      "cacheRead": 409549696,
+      "cacheWrite": 141961,
+      "output": 963460,
+      "total": 416745050
+    },
+    "cacheReadShare": 0.9827,
+    "avgPromptTokens": 347644,
+    "costUsdPeak": 5.4318,
+    "costUsdOffpeakAdjusted": 2.7248,
+    "withoutCacheUsdEstimate": 125.89,
+    "cacheSavingUsdEstimate": 120.46,
+    "costPerMillionTokensPeak": 0.01303
+  },
+  "roots": [
+    {
+      "id": "00741060-413d-47cf-a1a9-d68ac4998619",
+      "title": "Spiral UI / контроль",
+      "what": "финансы, закладки, план Spiral UI; ревью-субагенты",
+      "requests": 506,
+      "tokens": 227271603,
+      "costUsdPeak": 2.2838,
+      "costUsdOffpeakAdjusted": 1.1419
+    },
+    {
+      "id": "80b61dea-27c6-4ffb-b0ef-0f339f1f25fa",
+      "title": "Проверка моделей и расценок OpenRouter",
+      "what": "модели и цены OpenRouter; MCP-шлюз, GenUI mini",
+      "requests": 267,
+      "tokens": 115928514,
+      "costUsdPeak": 1.3426,
+      "costUsdOffpeakAdjusted": 0.6713
+    },
+    {
+      "id": "43ff96f8-d6f9-4bc3-b2bc-adb1c800ad2f",
+      "title": "Снижение расходов на инструмент без",
+      "what": "локальная 70B, гигиена контекста",
+      "requests": 55,
+      "tokens": 9081211,
+      "costUsdPeak": 0.148,
+      "costUsdOffpeakAdjusted": 0.083
+    },
+    {
+      "id": "ab542f5d-6fcd-4372-b534-4cc621e6f0a8",
+      "title": "Дневной и ночной выпуск журнала",
+      "what": "регламент",
+      "requests": 33,
+      "tokens": 8331253,
+      "costUsdPeak": 0.1147,
+      "costUsdOffpeakAdjusted": 0.0573
+    },
+    {
+      "id": "66e84d83-7936-45ca-9f58-599f2b29c8f1",
+      "title": "Полигон журнала: автотесты",
+      "what": "регламент",
+      "requests": 18,
+      "tokens": 4825436,
+      "costUsdPeak": 0.0528,
+      "costUsdOffpeakAdjusted": 0.0264
+    },
+    {
+      "id": "bc91c1d2-a975-4f36-8ee6-0feff842d906",
+      "title": "Сними текущую Нам",
+      "what": "эта сессия — снимок расходов",
+      "requests": 22,
+      "tokens": 2714007,
+      "costUsdPeak": 0.0485,
+      "costUsdOffpeakAdjusted": 0.0242
+    },
+    {
+      "id": "5548af38-2c84-4333-bce5-3f29b5e457fc",
+      "title": "Тест Оркестрации моделей",
+      "what": "3 теста моделей OpenRouter",
+      "requests": 16,
+      "tokens": 1818721,
+      "costUsdPeak": 0.0481,
+      "costUsdOffpeakAdjusted": 0.0241
+    }
+  ],
+  "subagents": {
+    "sessions": 20,
+    "requests": 279,
+    "tokens": 46774305,
+    "costUsdPeak": 1.3933,
+    "costUsdOffpeakAdjusted": 0.6966,
+    "groups": [
+      {
+        "group": "review",
+        "label": "Ревью кода (Spec/Standards/Review worktree)",
+        "sessions": 10,
+        "requests": 204,
+        "tokens": 33189299,
+        "costUsdPeak": 0.9923,
+        "costUsdOffpeakAdjusted": 0.496
+      },
+      {
+        "group": "guards",
+        "label": "Стражи Спирали (Логик, Навигатор, Методист)",
+        "sessions": 6,
+        "requests": 50,
+        "tokens": 8016836,
+        "costUsdPeak": 0.2402,
+        "costUsdOffpeakAdjusted": 0.1201
+      },
+      {
+        "group": "journal-child",
+        "label": "Дочерний выпуск журнала",
+        "sessions": 1,
+        "requests": 22,
+        "tokens": 5230964,
+        "costUsdPeak": 0.1109,
+        "costUsdOffpeakAdjusted": 0.0555
+      },
+      {
+        "group": "model-tests",
+        "label": "Тесты моделей OpenRouter (flash, haiku, qwen)",
+        "sessions": 3,
+        "requests": 3,
+        "tokens": 337206,
+        "costUsdPeak": 0.0499,
+        "costUsdOffpeakAdjusted": 0.025
+      }
+    ]
+  },
+  "fullHistory": {
+    "interactiveNeighborsPlusCurrent": {
+      "sessions": 4,
+      "scope": "Spiral UI, OpenRouter/модели, снижение расходов, эта сессия",
+      "requests": 1646,
+      "tokens": 654265653,
+      "costUsdPeak": 7.16,
+      "costUsdOffpeakAdjusted": 3.67
+    },
+    "allWindowSessions": {
+      "sessions": 27,
+      "scope": "все сессии сегодняшнего окна, включая регламентные журналы с 02.12",
+      "requests": 3811,
+      "tokens": 1392810212,
+      "costUsdPeak": 16.07,
+      "costUsdOffpeakAdjusted": 9.1
+    }
+  },
+  "useFor": {
+    "how": "Сравнивать на одинаковом окне и с одинаковыми ценами: сначала этот baseline, затем изменение подплагина; считать дельту по метрикам, а не по одной сумме.",
+    "metrics": [
+      "tokens.total",
+      "tokens.input",
+      "tokens.cacheRead",
+      "tokens.output",
+      "requests",
+      "avgPromptTokens",
+      "costUsdPeak",
+      "costUsdOffpeakAdjusted",
+      "subagents"
+    ],
+    "rules": [
+      "не сравнивать peak-оценку с off-peak-оценкой без пересчёта",
+      "при смене тарифов обновлять docs/finance-prices.json и фиксировать дату проверки",
+      "эффект кэша провайдера не приписывать подплагину — это отдельная строка экономии",
+      "отсутствующие данные и неизвестные модели показывать как «нет данных», а не ноль"
+    ]
+  }
+}
