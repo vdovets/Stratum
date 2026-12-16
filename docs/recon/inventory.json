@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:44:33.636Z",
-  "commit": "c989563",
+  "generatedAt": "2026-12-16T06:46:54.505Z",
+  "commit": "5b27e01",
   "totals": {
     "files": 1692,
-    "bytes": 17679352,
+    "bytes": 17681904,
     "byType": {
       "docs": 742,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6369244,
+      "docs": 6371796,
       "other": 207375,
       "config": 442675,
       "code": 3151209,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "6bab578923d789e1f668dfa88db427e54c936736355481e7d276c85a963ce451"
+    "hash": "ef3a8689fef1d36c81eaa55f2ab49e55f7b0c0c3fb69898bc6fd69a97c51eafc"
   },
   "modules": [
     {
@@ -1031,8 +1031,8 @@
     {
       "path": "docs/experiments/tool-presets.md",
       "type": "docs",
-      "bytes": 4231,
-      "sha256": "8c20d972fc5a45074e66a439fd6bfc283188a5b0adb6a55965c6ea1de2edc8d1"
+      "bytes": 6783,
+      "sha256": "3e066fbd75e92249746039eaf02ef6c0c0af71ebac64c0f6b76c83a9f0d3e915"
     },
     {
       "path": "docs/finance-plugin.md",
