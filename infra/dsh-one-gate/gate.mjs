@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const VERSION = '0.1.1'
+export const VERSION = '0.1.2'
 
 function listTests(root) {
   const out = []
@@ -44,6 +44,7 @@ export function defaultChecks(root) {
   add('agents', process.execPath, ['scripts/agents-rule-guard.mjs', '--base', 'origin/main'])
   add('agents-diet', process.execPath, ['scripts/agents-diet.mjs', '--dry', '--json'])
   add('tools-map', process.execPath, ['scripts/tools-map.mjs', '--check'])
+  add('rules-map', process.execPath, ['scripts/rules-map.mjs', '--check'])
   return list
 }
 

@@ -209,6 +209,17 @@ else
   say "   правила: пропущено — нет node или scripts/rules-check.mjs"
 fi
 
+# 3f-2. Карта правил: таблица портала совпадает с docs/rules/registry.json.
+if [ -f "$ROOT/scripts/rules-map.mjs" ] && command -v node >/dev/null 2>&1; then
+  RULES_MAP_OUT="$(node "$ROOT/scripts/rules-map.mjs" --check 2>&1)"
+  if [ $? != 0 ]; then
+    bad "карта правил устарела — см. ниже и docs/rules/README.md"
+    printf '%s\n' "$RULES_MAP_OUT" | sed 's/^/     /' >&2
+  elif [ "$QUIET" = 0 ]; then
+    say "   $RULES_MAP_OUT"
+  fi
+fi
+
 
 # 4. Прод: версия и ключевые числа (если мост доступен из этого контейнера).
 if command -v curl >/dev/null 2>&1; then

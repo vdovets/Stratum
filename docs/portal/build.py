@@ -57,6 +57,7 @@ CRYPTO_DOC = os.path.join(ROOT, 'crypto.md')
 MCP_DOC = os.path.join(ROOT, 'mcp.md')
 PERPLEXITY_DOC = os.path.join(ROOT, 'perplexity.md')
 TOOLS_DOC = os.path.join(ROOT, 'tools.md')
+RULES_DOC = os.path.join(ROOT, 'rules.md')
 JOURNAL_DOC = os.path.join(ROOT, 'journal.md')
 SECURITY = os.path.join(REPO, 'docs', 'security.md')
 BACKLOG = os.path.join(REPO, 'docs', 'backlog.md')
@@ -74,7 +75,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.42.14'
+VERSION = '1.42.15'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -931,6 +932,11 @@ def page_tools():
     return page_md(TOOLS_DOC, 'Инструменты', 'что агент может позвать · цена · примеры', 'tools.html',
                    'Справочник инструментов: Perplexity через ноутбук, наши плагины и мосты —'
                    ' зачем каждый, сколько стоит и с чего начать.')
+def page_rules():
+    return page_md(RULES_DOC, 'Карта правил', 'что действует · где описано · чем проверено', 'rules.html',
+                   'Правила реестра и AGENTS.md в одном месте: что действует, где описано и чем проверено;'
+                   ' источники — docs/rules/registry.json и AGENTS.md, таблица обновляется scripts/rules-map.mjs.')
+
 
 
 def page_perplexity():
@@ -1887,6 +1893,7 @@ def main():
     open(os.path.join(OUT, 'mcp.html'), 'w', encoding='utf-8').write(page_mcp())
     open(os.path.join(OUT, 'perplexity.html'), 'w', encoding='utf-8').write(page_perplexity())
     open(os.path.join(OUT, 'tools.html'), 'w', encoding='utf-8').write(page_tools())
+    open(os.path.join(OUT, 'rules.html'), 'w', encoding='utf-8').write(page_rules())
     open(os.path.join(OUT, 'journal.html'), 'w', encoding='utf-8').write(page_journal())
     open(os.path.join(OUT, 'manifest.html'), 'w', encoding='utf-8').write(page_manifest())
     open(os.path.join(OUT, 'mail.html'), 'w', encoding='utf-8').write(page_mail())
