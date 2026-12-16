@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Локальный мини-ИИ на сервере (Ollama, модель по умолчанию qwen2.5:1.5b-instruct).
-// Использование: node scripts/local-ai.mjs "вопрос" | --file <файл> [--model M] [--num-predict 200] [--out файл]
+// Использование: node scripts/local-ai.mjs "вопрос" | --file <файл> [--model M] [--num-predict 200] [--timeout-ms 12000] [--out файл]
 // Сервер: OLLAMA_URL (по умолчанию http://172.20.0.1:11434), модель — LOCAL_AI_MODEL/--model.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -36,10 +36,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const out = val('--out')
   const model = val('--model') || process.env.LOCAL_AI_MODEL || 'qwen2.5:1.5b-instruct'
   const numPredict = Number(val('--num-predict') || 250)
+  const timeoutMs = Number(val('--timeout-ms') || 180000)
   let prompt = file ? readFileSync(file, 'utf8') : argv.filter((x) => !x.startsWith('--') && x !== file && x !== out && x !== model && x !== String(numPredict)).join(' ')
   if (!prompt.trim()) { console.error('нужен вопрос или --file <файл>'); process.exit(2) }
   try {
-    const answer = await askOllama(prompt, { model, numPredict })
+    const answer = await askOllama(prompt, { model, numPredict, timeoutMs })
     if (out) { writeFileSync(out, answer + '\n'); console.log(`ответ записан: ${out}`) } else console.log(answer)
   } catch (e) { console.error('локальный ИИ недоступен:', String(e.message || e)); process.exit(1) }
 }

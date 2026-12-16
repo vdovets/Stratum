@@ -1,34 +1,34 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T13:00:34.981Z",
-  "commit": "c9386389",
+  "generatedAt": "2026-12-16T13:18:53.373Z",
+  "commit": "08cfa6df",
   "totals": {
-    "files": 1806,
-    "bytes": 18052958,
+    "files": 1820,
+    "bytes": 18091777,
     "byType": {
-      "docs": 795,
+      "docs": 799,
       "other": 32,
-      "config": 228,
-      "code": 354,
-      "tests": 228,
-      "assets": 94,
+      "config": 230,
+      "code": 359,
+      "tests": 230,
+      "assets": 95,
       "data": 2,
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6576490,
+      "docs": 6586526,
       "other": 207375,
-      "config": 480084,
-      "code": 3249106,
-      "tests": 1331535,
-      "assets": 5812995,
+      "config": 481484,
+      "code": 3271572,
+      "tests": 1336207,
+      "assets": 5813240,
       "data": 149496,
       "shell": 245877
     },
-    "modules": 35,
-    "codeModules": 26,
+    "modules": 36,
+    "codeModules": 27,
     "pages": 64,
-    "entities": 355,
+    "entities": 356,
     "entityByType": {
       "ST": 20,
       "DM": 33,
@@ -41,11 +41,11 @@
       "PR": 71,
       "DC": 114,
       "EX": 12,
-      "PL": 35,
+      "PL": 36,
       "EN": 3,
       "RC": 10
     },
-    "hash": "d8409796adf46b20a3f2e2f735baa5d472c305e66014e25d0c532ad8d11e5d58"
+    "hash": "b452f9fc601898c5f3f0f28f0245602ea2448590f2bf42170619044ee00655e9"
   },
   "modules": [
     {
@@ -399,13 +399,13 @@
     {
       "id": "PL-30",
       "name": "@stratum/no-ai-window",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "path": "infra/dsh-no-ai-window",
       "description": "Soft red decision window: can this request be done without AI, with cost and analysis",
-      "status": "🕓 2026-12-16: пакет+тесты; в профиль не включён (ждёт синхронизации /workspace и рестарта)",
+      "status": "✅ 2026-12-16: live в профиле; авто-хук — после рестарта",
       "files": 9,
-      "bytes": 17946,
-      "hash": "f9e559cad444d47728cd90af55d28190f6b40d0ed649b1d9b99261f0e9deb25c",
+      "bytes": 21494,
+      "hash": "9e2b66b5e3b357b60ac48abf86e56b867e5617d3e263cbed565a7cedf3693a78",
       "source": "package"
     },
     {
@@ -426,7 +426,7 @@
       "version": "0.3.0",
       "path": "infra/dsh-deferred-tools",
       "description": "Deferred tool loading with tool_search and live tweak toggles for DeepSeek Flash",
-      "status": "🕓 2026-12-16: пакет+тесты 7/7; установка/рестарт — долг",
+      "status": "✅ 2026-12-16: live 12 инструментов/4316 токенов",
       "files": 7,
       "bytes": 16128,
       "hash": "ea93cf93aa49d71326cea7c82d6363bc1f78ea0d03d47111881e76782a5356e2",
@@ -438,7 +438,7 @@
       "version": "0.1.0",
       "path": "infra/dsh-spiral-guards",
       "description": "Read-only host route: deterministic guard facts for the three Spiral guards",
-      "status": "🕓 2026-12-16: пакет+тесты; в профиль не включён",
+      "status": "🕓 2026-12-16: live-плагин; маршрут ok после синхронизации /workspace",
       "files": 7,
       "bytes": 6580,
       "hash": "4d50a0ab2af4bca44bed7daa78ec2568e3ba2339854597f0866c66f318de4616",
@@ -450,7 +450,7 @@
       "version": "0.1.0",
       "path": "infra/dsh-token-tweaks",
       "description": "Live on/off token-economy tweaks: early compaction, short tool-result pruning, deferred hot-list",
-      "status": "🕓 2026-12-16: пакет+тесты; установка/рестарт — долг",
+      "status": "✅ 2026-12-16: live, галки применяются",
       "files": 8,
       "bytes": 15882,
       "hash": "96b2e4600945204063c50df569e78c64d53e1f222b52ac48bdcdc4cabd45d125",
@@ -462,10 +462,22 @@
       "version": "0.1.0",
       "path": "infra/dsh-session-handoff",
       "description": "Handoff reminder and one-click reopen of a fresh session with a file prompt",
-      "status": "🕓 2026-12-16: пакет+тесты; установка — долг",
+      "status": "✅ 2026-12-16: live, handoff 23 строки",
       "files": 8,
       "bytes": 17334,
       "hash": "42fd7d5a64ef50d0fe3307af91e5b785ad385af2e252ff1d02feb6783801ac98",
+      "source": "package"
+    },
+    {
+      "id": "PL-36",
+      "name": "@stratum/one-gate",
+      "version": "0.1.0",
+      "path": "infra/dsh-one-gate",
+      "description": "One gate: run all local checks in one call and return one concise summary, no model",
+      "status": "🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа",
+      "files": 9,
+      "bytes": 18614,
+      "hash": "b48e309ea035f432c0083a85e1bfed5f53453507279a7c9fc1352478ea30481c",
       "source": "package"
     }
   ],
@@ -611,8 +623,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 16772,
-      "sha256": "73db7774a7f21fcf41adf5c3cb1bbc65e3f3b5e49d41f639c97d483b0fbbb364"
+      "bytes": 16807,
+      "sha256": "7b81566b08ef2cbbcb4a15b8572296608f8b5f102b39a19b4cb91dbd7201bf26"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -641,8 +653,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 7916,
-      "sha256": "c53c51d6f92c3b7a7e3fefbea11838ac8ab653bffd93c0871314c73a2ddf43da"
+      "bytes": 7880,
+      "sha256": "56ff73c828dc9e36fd782de2c39c765c0e093b06ec74cb663b58c1b30a8e31e6"
     },
     {
       "path": "docs/access.md",
@@ -1351,6 +1363,12 @@
       "type": "docs",
       "bytes": 4438,
       "sha256": "1147a63d25e1b3fd7343d2332192849496848c48ed57dcc9cd2c1906ba21581d"
+    },
+    {
+      "path": "docs/history/2026-12-16-one-gate.md",
+      "type": "docs",
+      "bytes": 1480,
+      "sha256": "41f02c1c1d992551ddb3e15e175f281eedec1eaa1f8c3f228d3e0cf77e5ba234"
     },
     {
       "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
@@ -2166,7 +2184,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "7aa9abdd004f40b43e23bd3e9e8e070c7ec85556a816933380ebbffd7c5c4ac1"
+      "sha256": "b722cadc813b01271295675fffe836c061487a8816a1a3ba3c2cb246bf1f7c19"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2177,14 +2195,14 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 15054,
-      "sha256": "7c0b666bf6279de10c32b636bdb6c285c9ea4f9c0d146e8b6267d521b43a0e56"
+      "bytes": 15418,
+      "sha256": "c32e2468e3897b9f3849fa9174a43378bcf5c7b8ec1ac1d309e6c27d07bdaeb6"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 43809,
-      "sha256": "472515b3c72df9f4830dbdf64926492f543703c260ee1462f486be26749b465d"
+      "bytes": 44117,
+      "sha256": "87c006e35d9528b23b4acbd1797d2093d6c187a91bcd682c9f0123cb95133f86"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2399,8 +2417,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 32126,
-      "sha256": "2842a1c502af6659dbcb3a2276cab9d3423db49e7880f96d77be81fcc78c48ae"
+      "bytes": 34037,
+      "sha256": "25149751106709aa8ecea2dabb0b1d62d49d40cd613101c9bb0761977c6f2cd7"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2837,8 +2855,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 46444,
-      "sha256": "8264e26a80a644c2c56b3c6f80507eb3d9908b7694ed137c148811d440252909"
+      "bytes": 46467,
+      "sha256": "7dacb71da30f761ffc5bc57c9d056e7c39d2f9e09a4c8e7d8c4f0715fb254a05"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2879,8 +2897,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 72863,
-      "sha256": "a286dde3663708fd38e9c0bbeada7e017b93273a01daef056b84a97947cf73ba"
+      "bytes": 73038,
+      "sha256": "6ac9e5edeac65f0315ae6887acc4041c5b1b60443c80a519cdd7eef06100327a"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4305,6 +4323,12 @@
       "sha256": "1c193e828200221c06772a1db041fe7558f7f45e0840b6113b911c8bbe3f6e0d"
     },
     {
+      "path": "docs/sessions/2026-12-16-one-gate.md",
+      "type": "docs",
+      "bytes": 3718,
+      "sha256": "f63881010e4c7d5f618c638569e3062a68127add76b3cc916933796bed2dae7a"
+    },
+    {
       "path": "docs/sessions/2026-12-16-token-plugins.md",
       "type": "docs",
       "bytes": 3724,
@@ -4325,8 +4349,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 31626,
-      "sha256": "1907add5419eda4ba2ec563ab94dced4aa11048388e4b7cb1c15fa8ef10e69e9"
+      "bytes": 31803,
+      "sha256": "d53d1d10dcc6f6f1e6724ab9d8ed5f745b0a92dac1c90cf3d18976c2b34538b8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5243,8 +5267,8 @@
     {
       "path": "infra/dsh-no-ai-window/CHANGELOG.md",
       "type": "docs",
-      "bytes": 367,
-      "sha256": "61460abf23b801e2c074758117cdd43716b2316413cdc4fe976dd7babf0ee2b4"
+      "bytes": 595,
+      "sha256": "5ab114d9e1f8aa563da2b4524cb62e3bdb3bc94cbb5e17db94f40953c27a8ab0"
     },
     {
       "path": "infra/dsh-no-ai-window/client.js",
@@ -5273,26 +5297,80 @@
     {
       "path": "infra/dsh-no-ai-window/index.js",
       "type": "code",
-      "bytes": 3005,
-      "sha256": "67af4f7f7ff443d34afa17bc4d2b35605f3173d52d73c75a9c75674d4bb9f030"
+      "bytes": 4477,
+      "sha256": "3f4fc999a326d658e981672fb58b927adfdf6c8681c50ae6c50d0d12494f354c"
     },
     {
       "path": "infra/dsh-no-ai-window/package.json",
       "type": "config",
-      "bytes": 781,
-      "sha256": "4e2bc371efa256cb55d92201edcc653133e254197a1bea9c4c62773e85957885"
+      "bytes": 847,
+      "sha256": "507f71c55d56a09d7f74d28ac8374c5a3cb4034b1d8c6dead97e2370bff3ac53"
     },
     {
       "path": "infra/dsh-no-ai-window/README.md",
       "type": "docs",
-      "bytes": 1291,
-      "sha256": "423171ff5081ddb53f7c2eead4e31cdf3492de1404b3415346a6f53593856047"
+      "bytes": 1671,
+      "sha256": "8284caaf1e04355ab09c9a7a8afc3425ad9d71a0cd535db4a4b41eb9d819db25"
     },
     {
       "path": "infra/dsh-no-ai-window/test/no-ai-window.test.mjs",
       "type": "tests",
-      "bytes": 1166,
-      "sha256": "8cc0bb9d6e5693f4515d5793eac91ce9606735c592da3202a6bb3b4d4a7d9f51"
+      "bytes": 2568,
+      "sha256": "ea4cb72e7c02126bef84288191cca37af78ad4f3e6b8322edeeecb6a2df72606"
+    },
+    {
+      "path": "infra/dsh-one-gate/CHANGELOG.md",
+      "type": "docs",
+      "bytes": 294,
+      "sha256": "58da84bb3eb32a8d9e9f66bbd4059596a9f8733c8492e605e7afe0b569befe6c"
+    },
+    {
+      "path": "infra/dsh-one-gate/client.js",
+      "type": "code",
+      "bytes": 4387,
+      "sha256": "6515a07ffd559bc1bf91e1aea919a84e9ff95c95f0053d3ddfb0ad807f2ee82d"
+    },
+    {
+      "path": "infra/dsh-one-gate/cordis.patch.yml",
+      "type": "config",
+      "bytes": 184,
+      "sha256": "836fece879ebeaad3366b5a35372f63b6bfe25669d47e54ec0646ad4dee7ac64"
+    },
+    {
+      "path": "infra/dsh-one-gate/gate.mjs",
+      "type": "code",
+      "bytes": 6069,
+      "sha256": "40ef74c1c1bac2ea36a8c97c05e45cc74f8df38e84b73cd6ba0067088625e440"
+    },
+    {
+      "path": "infra/dsh-one-gate/icon.svg",
+      "type": "assets",
+      "bytes": 245,
+      "sha256": "e1fa5c74701c5f31a9dfbb6e9340749bd8a2ab382a66a4dc1d296bcb49996758"
+    },
+    {
+      "path": "infra/dsh-one-gate/index.js",
+      "type": "code",
+      "bytes": 2793,
+      "sha256": "fc1697cb82166bb813fb0ba12d51d6200c5548e9e97291263f27c9e719e7800c"
+    },
+    {
+      "path": "infra/dsh-one-gate/package.json",
+      "type": "config",
+      "bytes": 751,
+      "sha256": "401387d534a389f4ad8d8cb1b10e87f44976b60e769d547b2ae4f8a21bdfe08d"
+    },
+    {
+      "path": "infra/dsh-one-gate/README.md",
+      "type": "docs",
+      "bytes": 1378,
+      "sha256": "766fe406d43c2077870371c3ce8cbbf2794d2f5b3a574664957c877bd321ddab"
+    },
+    {
+      "path": "infra/dsh-one-gate/test/one-gate.test.mjs",
+      "type": "tests",
+      "bytes": 2513,
+      "sha256": "600f52aa4a5047193f1410bb44733b4bee1e98c04bfea09ca4ec0b6a56cf5d6e"
     },
     {
       "path": "infra/dsh-plane-mcp/cordis.patch.yml",
@@ -10529,8 +10607,8 @@
     {
       "path": "scripts/local-ai.mjs",
       "type": "code",
-      "bytes": 2713,
-      "sha256": "7b9e7c2a87bfb8fbc69cce0fbd0c4e5890b87f55e1ba04db3b32cf2c7dfe79e1"
+      "bytes": 2803,
+      "sha256": "704f072128008706bcdf7c13f4af8653f80c0219417d4885965da62039a99e7f"
     },
     {
       "path": "scripts/local-ai.test.mjs",
@@ -10675,6 +10753,12 @@
       "type": "code",
       "bytes": 3702,
       "sha256": "12bddf963ad443d91ff5d7a7b7856c2b7748f93ab0ccbbc7a981377d265155f4"
+    },
+    {
+      "path": "scripts/one-gate.mjs",
+      "type": "code",
+      "bytes": 972,
+      "sha256": "66b5c3c915fb3ce7ce4499da048401ab608f81efe9a5121f20f28af46e77f693"
     },
     {
       "path": "scripts/pdf-text.mjs",
@@ -10901,8 +10985,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 16536,
-      "sha256": "2b137eaea1ba7b0a32face876f6c12f23dfee4b98f1e8deb914cda23bf6d37bf"
+      "bytes": 16559,
+      "sha256": "26b7f59d146cb44de6f7bcd2516b8d3f0a7e18214aa0a09c5193829253045044"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
@@ -11257,6 +11341,18 @@
       "type": "code",
       "bytes": 11993,
       "sha256": "c16ae1bdf3bea38331fcf61ccca799aa7acf58cd7235d0fe019b705f6cb91680"
+    },
+    {
+      "path": "scripts/token-tweaks-ab.mjs",
+      "type": "code",
+      "bytes": 6660,
+      "sha256": "5cf3beae19f8ee84f76713744803f5b45ce7a8a6b2350ac5c6ac572285c53ce0"
+    },
+    {
+      "path": "scripts/token-tweaks-ab.test.mjs",
+      "type": "tests",
+      "bytes": 757,
+      "sha256": "7feeedf16e6c3d7939c039a1ca41cfc8250bd93de9c9cccf8d47bb57f3a55ef8"
     },
     {
       "path": "scripts/topics-registry.mjs",

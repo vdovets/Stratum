@@ -332,8 +332,8 @@
       "kind": "plugin",
       "slug": "no-ai-window",
       "title": "@stratum/no-ai-window — красное окно решений",
-      "version": "0.1.0",
-      "summary": "Проверка «можно ли без ИИ» с затратой и анализом, мягкие красные тона.",
+      "version": "0.2.0",
+      "summary": "Красное окно: авто-хук pre-step и ручная вкладка, 0 токенов на расчёт.",
       "doc": "infra/dsh-no-ai-window/README.md"
     },
     {
@@ -375,6 +375,14 @@
       "version": "0.1.0",
       "summary": "Handoff ≤40 строк и кнопка переоткрытия с готовым промтом.",
       "doc": "infra/dsh-session-handoff/README.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "one-gate",
+      "title": "@stratum/one-gate — один гейт проверок",
+      "version": "0.1.0",
+      "summary": "Один вызов запускает все локальные проверки и возвращает один итог, без модели.",
+      "doc": "infra/dsh-one-gate/README.md"
     }
   ]
 }

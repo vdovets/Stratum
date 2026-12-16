@@ -1,5 +1,11 @@
 # Журнал изменений портала
 
+## 1.42.4 — 16.12.2026
+
+- `@stratum/one-gate` 0.1.0: один вызов на все локальные проверки.
+- `@stratum/no-ai-window` 0.2.0: авто-окно хуком `agent/pre-step`.
+- A/B `scripts/token-tweaks-ab.mjs` и локальная ИИ с таймаутом/фолбэком.
+
 ## 1.42.3 — 16.12.2026
 
 - Плагины: `@stratum/token-tweaks` (галки экономии), `@stratum/session-handoff` (окно перехода), deferred-tools 0.3.0.
