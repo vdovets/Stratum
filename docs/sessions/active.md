@@ -126,6 +126,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
 | Handoff — оставшиеся долги после журнала, регламента и minimum | `—` | `—` | — | handoff | 2026-12-16 |
 | Handoff — резервный VPN Xray/3x-ui, SSH-тоннели и XRDP | `—` | `—` | — | handoff | 2026-12-16 |
+| Память Spiral 2 — вернуть Hit@1 ≥ 8/12 на живом индексе | `—` | `—` | — | handoff | 2026-12-16 |
 | Плагины окна/стражей/диеты, диета AGENTS и статьи | `feat/token-plugins-1216` | `.worktrees/token-plugins-1216` | — | PR | 2026-12-16 |
 | Твики экономии, окно перехода и диета AGENTS | `feat/token-tweaks-1216` | `.worktrees/opt-review-1216` | — | PR | 2026-12-16 |
 | Виртуальные папки сессий в DSH (SES-65) | `feat/session-folders-65` | `.worktrees/session-folders-65` | — | готово | 2026-12-14 |
