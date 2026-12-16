@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T05:34:51.101Z",
-  "commit": "37a8e8a",
+  "generatedAt": "2026-12-16T05:36:28.506Z",
+  "commit": "0d42b2b",
   "totals": {
     "files": 1684,
-    "bytes": 17642375,
+    "bytes": 17643194,
     "byType": {
       "docs": 740,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 70
     },
     "typeBytes": {
-      "docs": 6341827,
+      "docs": 6342646,
       "other": 207375,
       "config": 442069,
       "code": 3146449,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "341277a1ab2bcc4c8d01f0bf81bea704aa51750ae9ab45bf5da0f51e7fc67996"
+    "hash": "5a57c4c92f69fa7dde2c9c78021f0eede588bc9f7f6b5f065fac21abbe8d1bff"
   },
   "modules": [
     {
@@ -2159,8 +2159,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 21268,
-      "sha256": "e3251ab07eff2e08c5a2ed6c8f4f3388e31a3a64e3460ac51a71f8524fcb154c"
+      "bytes": 22087,
+      "sha256": "b281b9cad3b03cf38c33c7d45b8a37af773160ad87722644296f78b6510eb2ff"
     },
     {
       "path": "docs/portal/md.py",
