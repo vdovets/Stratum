@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T14:30:59.416Z",
-  "commit": "130feb41",
+  "generatedAt": "2026-12-16T14:35:26.547Z",
+  "commit": "ed27feb0",
   "totals": {
     "files": 1828,
-    "bytes": 18146395,
+    "bytes": 18148134,
     "byType": {
       "docs": 804,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6606162,
+      "docs": 6606898,
       "other": 207375,
       "config": 487743,
-      "code": 3288944,
-      "tests": 1347558,
+      "code": 3289196,
+      "tests": 1348309,
       "assets": 5813240,
       "data": 149496,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "66bc9a4e418d27f0441b0865d281c0872c4f17bdf62246f97e2af5aff8083e93"
+    "hash": "30da0d5ddace76f8cb6e5b1fecac69dd5dc81be7dc2dd8d462af87598657d960"
   },
   "modules": [
     {
@@ -464,8 +464,8 @@
       "description": "Handoff reminder and one-click reopen of a fresh session with a file prompt",
       "status": "🕓 2026-12-16: пакет+тесты; live-установка после мержа",
       "files": 8,
-      "bytes": 23451,
-      "hash": "f175583dd8d22eae4badd0d5d38494abd7f283a64358d4ce0f92b25f6e8b999e",
+      "bytes": 24354,
+      "hash": "4c71bac1e1a458c66ecad0cdd7c23426f3a8d16a77d59bcb64f789a9b31b7444",
       "source": "package"
     },
     {
@@ -1355,8 +1355,8 @@
     {
       "path": "docs/history/2026-12-16-local-ai-timeouts.md",
       "type": "docs",
-      "bytes": 3036,
-      "sha256": "5ec500e5a4d613f325d14bf54f0088c25f6a7db489ac815883cd076548a2bbb6"
+      "bytes": 3573,
+      "sha256": "47fdc2ab805d11ddae4ee2d57fe29342fd817e8fe5e16dcb19cf2a402db2cf4d"
     },
     {
       "path": "docs/history/2026-12-16-local-ai-tweaks.md",
@@ -2429,8 +2429,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 35814,
-      "sha256": "bb04c4890e4db41818c55067de595ec64b0285c30c9db0f95e3bd129afdf2b49"
+      "bytes": 35823,
+      "sha256": "f35ebe1b78a404eaa0fc8be4796f82ce2538a5fc34510c987fe2e3342fdde996"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4337,8 +4337,8 @@
     {
       "path": "docs/sessions/2026-12-16-local-ai-next.md",
       "type": "docs",
-      "bytes": 2967,
-      "sha256": "da7cbc8da38821ff8ffedd2300d33a1780597e99afb3741f7f43e1ecf68656e0"
+      "bytes": 3157,
+      "sha256": "63d29ff0708f8822bb284e64fcb092864e2947bd266bb138f2ac51121b8c257f"
     },
     {
       "path": "docs/sessions/2026-12-16-local-ai-tweaks.md",
@@ -5873,8 +5873,8 @@
     {
       "path": "infra/dsh-session-handoff/index.js",
       "type": "code",
-      "bytes": 10040,
-      "sha256": "c005a209fad8013b01da9b43eb64647aea5cfcb8629fac9fb58d3b24205e8874"
+      "bytes": 10192,
+      "sha256": "b434e79d1f6690e88739c4a83a3de12331902b36587b078fb5030bb515f5cfc5"
     },
     {
       "path": "infra/dsh-session-handoff/package.json",
@@ -5891,8 +5891,8 @@
     {
       "path": "infra/dsh-session-handoff/test/session-handoff.test.mjs",
       "type": "tests",
-      "bytes": 4723,
-      "sha256": "1a3751abc668f03e9ec67c33cc97c5f115fe56a9452aeea5d7bd22abd9ddd732"
+      "bytes": 5474,
+      "sha256": "e7714449d4a9fc72934895260f1f242739702d2ab26ea781b349127eeceb0bb1"
     },
     {
       "path": "infra/dsh-spiral-guards/CHANGELOG.md",
@@ -10656,7 +10656,7 @@
       "path": "scripts/local-ai.mjs",
       "type": "code",
       "bytes": 2803,
-      "sha256": "704f072128008706bcdf7c13f4af8653f80c0219417d4885965da62039a99e7f"
+      "sha256": "847f361fe62f9218659256e8104cd7774b5a36e0fb5319410006513b123ecc58"
     },
     {
       "path": "scripts/local-ai.test.mjs",
@@ -11393,8 +11393,8 @@
     {
       "path": "scripts/token-tweaks-ab.mjs",
       "type": "code",
-      "bytes": 7487,
-      "sha256": "a68dfd462432d6107dbc8ece16ea967fc0e6699a17710219b30a2cc41f7652ff"
+      "bytes": 7587,
+      "sha256": "da468cdc6e278a0ccad3afa477ebe70274b06171125498e8c2e53dc3a4285aa1"
     },
     {
       "path": "scripts/token-tweaks-ab.test.mjs",
