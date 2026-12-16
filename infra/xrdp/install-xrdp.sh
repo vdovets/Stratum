@@ -20,7 +20,7 @@ fi
 
 STAMP=$(date +%Y%m%d-%H%M%S)
 BACKUP="/srv/stratum/volume/inbox/backups/${STAMP}-xrdp"
-PKGS=(xrdp xorgxrdp xfce4 xfce4-terminal dbus-x11 ssl-cert)
+PKGS=(xrdp xorgxrdp xfce4 xfce4-terminal dbus-x11 ssl-cert openssl)
 mkdir -p "$BACKUP" && chmod 700 "$BACKUP"
 
 had_xrdp_conf=0
@@ -62,16 +62,13 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y --no-install-recommends "${PKGS[@]}"
 
-# ssl-cert — Recommends пакета xrdp; без него нет snakeoil-ключа и проверка
-# чтения key.pem пользователем xrdp падает (находка 16.12).
-if [[ ! -e /etc/ssl/certs/ssl-cert-snakeoil.pem || ! -e /etc/ssl/private/ssl-cert-snakeoil.key ]]; then
-  make-ssl-cert generate-default-snakeoil
-fi
-for pair in "/etc/xrdp/cert.pem:/etc/ssl/certs/ssl-cert-snakeoil.pem" "/etc/xrdp/key.pem:/etc/ssl/private/ssl-cert-snakeoil.key"; do
-  path=${pair%%:*}
-  target=${pair#*:}
-  if [[ ! -e "$path" && ! -L "$path" ]]; then ln -s "$target" "$path"; fi
-done
+# ssl-cert — Recommends пакета xrdp; ключ в /etc/xrdp создаём сами: в этой системе
+# /etc/ssl/private остаётся 700 root:root, и пользователь xrdp не читает snakeoil.
+rm -f /etc/xrdp/cert.pem /etc/xrdp/key.pem
+openssl req -x509 -nodes -newkey rsa:2048 -keyout /etc/xrdp/key.pem -out /etc/xrdp/cert.pem \
+  -days 3650 -subj "/CN=stratum" >/dev/null 2>&1
+chown root:ssl-cert /etc/xrdp/key.pem /etc/xrdp/cert.pem
+chmod 640 /etc/xrdp/key.pem /etc/xrdp/cert.pem
 
 # Версия должна поддерживать port=tcp:// и TLS-ключ должен читаться пользователем xrdp.
 xrdp_ver=$(dpkg-query -W -f='${Version}' xrdp)

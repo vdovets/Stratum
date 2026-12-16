@@ -51,7 +51,7 @@ VPN (свой UUID/конфиг каждому). REALITY не гарантиру
 | `infra/x-ui/docker-compose.yml` | стек `x-ui`: 3x-ui `v3.12.0` с digest, панель loopback:2053, Xray 8443, база `/opt/stacks/x-ui/db`; сеть `xui_net` (имя без префикса `x-`: Compose считает такие ключи extension-полями) |
 | `infra/x-ui/README.md` | порядок: бэкап → проверка compose → деплой → вход → проверка → откат |
 | `infra/x-ui/deploy.sh` | защищённый деплой: бэкап compose/env-имён/данных, проверка compose, Portainer, ожидание старта до 90 с, проверки, автооткат |
-| `infra/xrdp/install-xrdp.sh` | установка XRDP+XFCE (+`ssl-cert`) с бэкапом, loopback-портом и автооткатом |
+| `infra/xrdp/install-xrdp.sh` | установка XRDP+XFCE (+`ssl-cert`), свой ключ `/etc/xrdp/key.pem` (приватные ssl-каталоги 700 root:root), бэкап, loopback-порт и автооткат |
 | `infra/xrdp/README.md` | установка, проверка, откат, границы |
 | `infra/laptop-bridge/laptop/bridge.ps1`, `bridge.bat` | в тот же ssh добавлены `-D 127.0.0.1:1080` и `-L 127.0.0.1:13389:127.0.0.1:3389`; локальные форварды условны (занятый порт не роняет сенсор); `-R` сенсора и режимы сохранены; `bridge.bat` пересобран |
 | `scripts/portainer-stack.mjs` | добавлены `export` (compose+имена env) и `delete --backup` для отката |
