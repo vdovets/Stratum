@@ -26,7 +26,12 @@ DeepSeek/OpenRouter и балансы DeepSeek/OpenRouter через секре�
   а не из `tokenUsage`; контекст — из последнего `assistant/message.usage`.
 - `docs/decisions/0019-token-economy.md` — разбор расхода за 14 дней, порядок цен,
   главные выводы (99,3 % — кэш-чтение, 0,2 % — выход, регламент около 6 %) и
-  слепое пятно: расход субагентов в журналах не сохраняется.
+  ранее считалось, что расход субагентов не сохраняется; теперь дочерние сессии видны
+  (`parentSession`/`delegationDepth`) и учитываются в finance-snapshot.
+- Точка отсчёта расходов на 16.12.2026 08:07 МСК: [finance-baseline.md](finance-baseline.md) и
+  [finance-baseline.json](finance-baseline.json) (`finance-baseline/1`) — окно 00:00–08:07 МСК:
+  27 сессий, 416 745 050 токенов, $5,43 peak / $2,72 off-peak (оценка по прайсу).
+  От неё вести статистику и дельту пользы подплагинов.
 - E6.2 в `docs/program/plan.json` — теперь «Финансы: плагин-вкладка
   `@stratum/spiral-finance`» (прежний заголовок «Токены и экономия»); канал
   `docs/finance-plugin.md` добавлен в реестр как DC-113.

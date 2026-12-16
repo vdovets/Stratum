@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T09:43:04.812Z",
-  "commit": "521184c5",
+  "generatedAt": "2026-12-16T09:52:32.408Z",
+  "commit": "66b3f6ad",
   "totals": {
-    "files": 1727,
-    "bytes": 17833277,
+    "files": 1730,
+    "bytes": 17851552,
     "byType": {
-      "docs": 760,
+      "docs": 762,
       "other": 32,
-      "config": 213,
+      "config": 214,
       "code": 340,
       "tests": 219,
       "assets": 88,
@@ -16,9 +16,9 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6458487,
+      "docs": 6469981,
       "other": 207375,
-      "config": 463642,
+      "config": 470423,
       "code": 3183303,
       "tests": 1313226,
       "assets": 5811871,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "dc051857bea1ab3e1d67c8c076d653631e61b57ecae227a12b44126723299727"
+    "hash": "dbcfe1125da162f927396a09b63e3c9c300e19b389b869f3136fdca572a2ad01"
   },
   "modules": [
     {
@@ -635,8 +635,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 270985,
-      "sha256": "2fffe03e2a2ece1c609c26bb74dbaa16114481ec22ce400fa1380767cdf225ac"
+      "bytes": 271800,
+      "sha256": "a8e0430e9c413438a0a96ec98f4fa52a12ae92130bf3e5fa62068ee5537ed995"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1035,10 +1035,22 @@
       "sha256": "3ac5c48575b05ff1671ed59d6f6c49a40ee9ca4441f2441082ac5f7d2ea0d8ec"
     },
     {
+      "path": "docs/finance-baseline.json",
+      "type": "config",
+      "bytes": 6781,
+      "sha256": "b7335f7ddc70ed9a0287199ae2af91bc98a614802158a86d1b93b3448af25b94"
+    },
+    {
+      "path": "docs/finance-baseline.md",
+      "type": "docs",
+      "bytes": 6455,
+      "sha256": "a5b537361e1d676ab15c116f9c94df909823b34317a657402a7cb5680bcb5fca"
+    },
+    {
       "path": "docs/finance-plugin.md",
       "type": "docs",
-      "bytes": 21483,
-      "sha256": "8995e70eedaaa257ee004f5c6b870af943aa8bc57ea4a5ead6d640b01689ec5e"
+      "bytes": 22051,
+      "sha256": "e356273a8b2a670e02a1ff413126e4379031faffb8c272569d44186f7081f330"
     },
     {
       "path": "docs/finance-prices.json",
@@ -1739,8 +1751,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 158979,
-      "sha256": "4f9e9ccaf1500becc9d93118a4905181757bd5706d210eb108fefb70ac042144"
+      "bytes": 159639,
+      "sha256": "b2ac2e8b798bc8bdbe6ece8c66910983f21fa54497f06872e6bec2032376cd60"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -4119,6 +4131,12 @@
       "sha256": "3b8fceb63f7fdc562a7e2a37503606347c42400eeaebdcdd3569e734dd2b90b3"
     },
     {
+      "path": "docs/sessions/2026-12-16-finance-baseline.md",
+      "type": "docs",
+      "bytes": 2809,
+      "sha256": "7db022e47602ee5264e149b38db8d35736b64590cf7359ad821e1b71d1172c09"
+    },
+    {
       "path": "docs/sessions/2026-12-16-journal-release.md",
       "type": "docs",
       "bytes": 2788,
@@ -4133,8 +4151,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30973,
-      "sha256": "b152ab9b64d729658612222c785f340bca42461a48cd99d783524e750bba7787"
+      "bytes": 31160,
+      "sha256": "e60182daccafbc8e6d0d462f44ad18bbebe297ebbabdd3939763ab19470f3009"
     },
     {
       "path": "docs/share-sheet-ios.md",
