@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.44.0",
+      "tag": "portal-v1.44.0",
+      "date": "2026-12-16",
+      "commit": "152d881",
+      "summary": "feat(portal): add scripts catalog with operational switches (#947)"
+    },
+    {
+      "project": "portal",
       "version": "1.43.4",
       "tag": "portal-v1.43.4",
       "date": "2026-12-16",
@@ -160,6 +168,14 @@
       "date": "2026-12-16",
       "commit": "157e829",
       "summary": "feat(spiral-home): add tabs and live block diagram (#814)"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.33.3",
+      "tag": "tgbridge-v1.33.3",
+      "date": "2026-12-16",
+      "commit": "152d881",
+      "summary": "Выключатели скриптов для портала. Маршруты GET /scripts/state и POST /scripts/toggle:"
     },
     {
       "project": "tgbridge",

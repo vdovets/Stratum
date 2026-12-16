@@ -33,7 +33,7 @@ guards: логик 5, навигатор 0, методист 3
 ## Сомнения
 - Нет.
 ## Дифф
-- `scripts/portal-sync.mjs`, `scripts/portal-sync.test.mjs`, `docs/spiral/incidents/2026-12.jsonl`, `docs/sessions/2026-12-16-portal-sync-knowledge-map.md`, `docs/sessions/active.md`.
+- `scripts/portal-sync.mjs`, `scripts/portal-sync.test.mjs`, `docs/spiral/incidents/2026-12.jsonl`, `docs/sessions/2026-12-16-portal-sync-knowledge-map.md`, `docs/sessions/active.md`, `docs/recon/inventory.json`, `docs/recon/inventory-report.md`, `docs/portal/releases.json` (снимки для CI).
 ## Публикация
 нет
 Простыми словами: portal-sync теперь знает карту знаний и требует обновить её при правке скрипта карты.
