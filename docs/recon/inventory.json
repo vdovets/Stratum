@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:31:11.078Z",
-  "commit": "fa2b8455",
+  "generatedAt": "2026-12-16T19:35:12.059Z",
+  "commit": "259272c3",
   "totals": {
-    "files": 1933,
-    "bytes": 18737099,
+    "files": 1937,
+    "bytes": 18782720,
     "byType": {
-      "docs": 853,
+      "docs": 855,
       "other": 33,
       "config": 242,
-      "code": 380,
-      "tests": 248,
+      "code": 381,
+      "tests": 249,
       "assets": 96,
       "data": 2,
       "shell": 79
     },
     "typeBytes": {
-      "docs": 6858070,
+      "docs": 6868455,
       "other": 220689,
-      "config": 565192,
-      "code": 3454437,
-      "tests": 1396969,
+      "config": 565387,
+      "code": 3480877,
+      "tests": 1405570,
       "assets": 5817850,
       "data": 152423,
       "shell": 271469
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "deafb3e7dc8670aa090511d8e7f4a1574b6aa353cb522afbdb2059be79e055e7"
+    "hash": "06e5ed40b3c95adda407fc5c62d3c9795783d03cfa09c80c13bd5c13fe92e4d0"
   },
   "modules": [
     {
@@ -623,8 +623,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 17810,
-      "sha256": "e45fca103045bc31b7994a2d5b25d4e70c49bba40a94c262eb2aa4bfc7555dc4"
+      "bytes": 18005,
+      "sha256": "6d157130fbeb63d73e244d6562910128c324853e13833a14d4ad49b6cf21a59c"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -1985,8 +1985,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 168023,
-      "sha256": "224637356e1b719d51aaf58a202bf13586e8a7b7552abface3a2760815373d4a"
+      "bytes": 168609,
+      "sha256": "2705e7ab4b62da14abe122bed683991c85eb2e7172024c568b34e84bcc5ed961"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2059,6 +2059,12 @@
       "type": "docs",
       "bytes": 6218,
       "sha256": "6132b338ae20d8ad08640fc218aff1e9db39acd812e837077bd0cd40d6d5b95f"
+    },
+    {
+      "path": "docs/memory-local.md",
+      "type": "docs",
+      "bytes": 6475,
+      "sha256": "4951cfffdddf850be883fdb327ae53a2a0787878e63eb93a32bd434bf94ccb0b"
     },
     {
       "path": "docs/memory-quality.md",
@@ -4533,6 +4539,12 @@
       "sha256": "d97bd2752c7bbabe7fd3ef03d38a9cf571122119f279b0d386262cde3bce6094"
     },
     {
+      "path": "docs/sessions/2026-12-16-memory-lexical.md",
+      "type": "docs",
+      "bytes": 3048,
+      "sha256": "18ba846d3bda11c2c48f6fbc506319e9ff9f34a3faf791a8ff9984b609a4362a"
+    },
+    {
       "path": "docs/sessions/2026-12-16-memory-spiral-2.md",
       "type": "docs",
       "bytes": 5015,
@@ -4643,8 +4655,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 36940,
-      "sha256": "0285207f4fd8a8c082b902cc64fecbe7415a68205a752638d223b287263cd4e1"
+      "bytes": 37216,
+      "sha256": "c5c3110433bb04b4c16f20fb50291f6cd78b40b5ef3494956ada504527ddad03"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11269,6 +11281,18 @@
       "type": "tests",
       "bytes": 3294,
       "sha256": "729f081e73ab40ea20ec56c50727d4f36927a35dd621caa40e1aebf1a1a3c279"
+    },
+    {
+      "path": "scripts/memory.mjs",
+      "type": "code",
+      "bytes": 26440,
+      "sha256": "95d8440959b2525ba91a88472d0e5899ea3d4494d0c029b4eb2b810c3d778135"
+    },
+    {
+      "path": "scripts/memory.test.mjs",
+      "type": "tests",
+      "bytes": 8601,
+      "sha256": "06b7d7bcf81edd716138fdceb65b197491a608edf0a0200b7ee98fe01f7a9d42"
     },
     {
       "path": "scripts/merged-branches.mjs",
