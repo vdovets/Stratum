@@ -9,9 +9,9 @@
 - `docs/experiments/tool-presets.md` и `docs/portal/plugins.md` обновлены живым замером и удалением бандла; портал поднят до 1.41.1 (исходники, выкладка портала ждёт «да»).
 
 ## Где видно
-- `node scripts/token-report.mjs --schema --sessions-dir /tmp/min-sessions` (копия сессии minimum) → «~7.3k токенов, 40 инструментов»; живая сессия называется «Замер пресета minimum».
+- `node scripts/token-report.mjs --schema --sessions-dir /tmp/min-sessions` (копия сессии minimum) → «~7.3k токенов, 40 инструментов»; живая сессия называется «Замер пресета minimum» (артефакт сделан из живой шапки сессии, проверка — `docs/experiments/tool-presets.md`).
 - https://offlinenet.tech/ — слоган в шапке; `/posts/2026-12-16-kingdom-of-scripts-1.html` и EN-пара — 200; `/og/ru/2026-12-16-kingdom-of-scripts-1.png` — 200.
-- `plugin_manager list_bundles` — `@stratum/dsh-stratum-mcp` отсутствует; `/workspace/infra/dsh-stratum-mcp` в репозитории остался (код не удаляли).
+- `plugin_manager remove_bundle @stratum/dsh-stratum-mcp` → applied, packageResult exit 0; в `/root/.dsh/profiles/web/node_modules/@stratum/` нет `dsh-stratum-mcp`; `/workspace/infra/dsh-stratum-mcp` в репозитории остался (код не удаляли).
 - `node --test scripts/log-watch.test.mjs scripts/local-ai.test.mjs` — 9/9.
 - `node scripts/portal-sync.mjs --check --base origin/main` — страница плагинов обновлена.
 

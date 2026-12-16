@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T09:33:34.132Z",
-  "commit": "8c354039",
+  "generatedAt": "2026-12-16T09:43:04.812Z",
+  "commit": "521184c5",
   "totals": {
     "files": 1727,
-    "bytes": 17829268,
+    "bytes": 17833277,
     "byType": {
       "docs": 760,
       "other": 32,
@@ -16,13 +16,13 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6456247,
+      "docs": 6458487,
       "other": 207375,
-      "config": 463146,
+      "config": 463642,
       "code": 3183303,
       "tests": 1313226,
       "assets": 5811871,
-      "data": 148223,
+      "data": 149496,
       "shell": 245877
     },
     "modules": 29,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "53a45d1a00f9519a5236900aeee8260cb7bf825602dbff1bd56963a9da81fb0e"
+    "hash": "dc051857bea1ab3e1d67c8c076d653631e61b57ecae227a12b44126723299727"
   },
   "modules": [
     {
@@ -635,8 +635,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 269295,
-      "sha256": "7bd1ba893bf598ce2363977c7b98571d7cb44dfce3f4ceeacf292b88f6b27590"
+      "bytes": 270985,
+      "sha256": "2fffe03e2a2ece1c609c26bb74dbaa16114481ec22ce400fa1380767cdf225ac"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1211,8 +1211,8 @@
     {
       "path": "docs/history/2026-12-16-dsh-n-tails.md",
       "type": "docs",
-      "bytes": 3768,
-      "sha256": "8c8412a7ce576f95e5be062b74c301b6b7b6c436ed2184f73ec7bbb41257c745"
+      "bytes": 3981,
+      "sha256": "769898bf09a78c379c88aeb8c24fe7d73fd081eec3debf4578be0ad6b8d2be5a"
     },
     {
       "path": "docs/history/2026-12-16-inventory-deploy.md",
@@ -4109,8 +4109,8 @@
     {
       "path": "docs/sessions/2026-12-16-dsh-n-tails.md",
       "type": "docs",
-      "bytes": 3507,
-      "sha256": "ad9f03049b8e0b4995f76104bbacf908b83bd79c9766c992e1e9f2f456a45c9a"
+      "bytes": 3670,
+      "sha256": "f62e5b43848e0f2c81eeb712b8f681ab123afa325afe861f2983f2de619ace42"
     },
     {
       "path": "docs/sessions/2026-12-16-ekonomiya-tokenov.md",
@@ -4133,8 +4133,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30799,
-      "sha256": "a764bfe4afcd5e47d2f04404c267b09a1c2082a371d146437004a4393fdbeafe"
+      "bytes": 30973,
+      "sha256": "b152ab9b64d729658612222c785f340bca42461a48cd99d783524e750bba7787"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4199,8 +4199,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 134351,
-      "sha256": "84fe1e2acdf3847c2cd9eaa41983c80d8f024d1d2a3674504117d31663825d71"
+      "bytes": 135624,
+      "sha256": "c78e2ae9821e8701f3e5df2b17052320e094f8cd89c7490089f3a7783c5dae11"
     },
     {
       "path": "docs/spiral/incidents/README.md",
@@ -7739,8 +7739,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 6757,
-      "sha256": "d51fea57bfd1ba9044091d1faf79a969c6b78cea8fa9dc93d5dcd132d3a62719"
+      "bytes": 7253,
+      "sha256": "2e9bad732e614c2bdb29c2d090ac37626b5ab89eb712994a166fd65964eeee1a"
     },
     {
       "path": "journal/test-plan.json",
@@ -7752,7 +7752,7 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12039,
-      "sha256": "74364e6c114b59519f8472c65fe9d5d3590f6436930d0f64c2b3b171019ecb34"
+      "sha256": "ad8361b08bb432fe1af373221b3dd7dfc19030f1cf8c959a06d784b3312fe4e2"
     },
     {
       "path": "journal/topics-backlog.md",
