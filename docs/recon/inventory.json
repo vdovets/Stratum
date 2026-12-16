@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T15:49:17.272Z",
-  "commit": "7ab120b9",
+  "generatedAt": "2026-12-16T15:54:05.965Z",
+  "commit": "ad6978a9",
   "totals": {
-    "files": 1861,
-    "bytes": 18459682,
+    "files": 1863,
+    "bytes": 18465278,
     "byType": {
-      "docs": 815,
+      "docs": 816,
       "other": 33,
       "config": 238,
       "code": 367,
-      "tests": 233,
+      "tests": 234,
       "assets": 96,
       "data": 2,
       "shell": 77
     },
     "typeBytes": {
-      "docs": 6678571,
+      "docs": 6682531,
       "other": 217508,
       "config": 549679,
-      "code": 3412265,
-      "tests": 1370993,
+      "code": 3412266,
+      "tests": 1372626,
       "assets": 5817850,
       "data": 150621,
-      "shell": 262195
+      "shell": 262197
     },
     "modules": 36,
     "codeModules": 27,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "6157f1ebd72fe54ed278d5fa527693f4293ab3964ddf729d71ef4ff14a3621d0"
+    "hash": "808352695c83ecbff6308753e1b60b2f1b8daa8a45bd1bb1224a12c764cf9f51"
   },
   "modules": [
     {
@@ -453,7 +453,7 @@
       "status": "🕓 2026-12-16: пакет+тесты; live-установка после мержа",
       "files": 9,
       "bytes": 30721,
-      "hash": "66af4fa917d9c83d3226a39a600c7e183716677a93dfcd98993c810675a294e3",
+      "hash": "2912d5f5b2d004a1b2bf409c8d4ab83db6c38eaf7e16dfca5472d3eb21070777",
       "source": "package"
     },
     {
@@ -2213,8 +2213,8 @@
     {
       "path": "docs/portal/build.py",
       "type": "code",
-      "bytes": 111875,
-      "sha256": "bc5a359c35a5211d97a39d9d835ca77df81094f78c3b7c2f31d0a4a11fe83bba"
+      "bytes": 111876,
+      "sha256": "7b5c087d3cb4f2a97d43d28d618f29c74a1de4b4ce7cd464a68c80383374b3c2"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2231,8 +2231,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 46444,
-      "sha256": "427840d388d2c511bbd812618411fc54882a5d9728b5404ac9388517cf1d45ba"
+      "bytes": 46771,
+      "sha256": "85cdd1f5f12309710a015a23bcacb80610a2e1208de86789e28f5ae9f2790e6a"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2447,8 +2447,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 38449,
-      "sha256": "cc80f1aca755743291b41c09bcba1c64e96d903174fa57779b56bbee7ffb9c74"
+      "bytes": 39244,
+      "sha256": "7e161a5b2cbbf8970a0cb500699d1441074ffbc4735c6b303e8e75989d79153a"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4341,6 +4341,12 @@
       "sha256": "b3edd25c1cf1ae1b1d34b69243f74dbbb17fcea17ab5839c3f6b491b50dd5d5b"
     },
     {
+      "path": "docs/sessions/2026-12-16-dsh-install-1216.md",
+      "type": "docs",
+      "bytes": 2639,
+      "sha256": "88974ee37a6a6bcf1ce839c5ec121136d307fe5224b49bb3816c1e004d1ac9cd"
+    },
+    {
       "path": "docs/sessions/2026-12-16-dsh-n-tails.md",
       "type": "docs",
       "bytes": 3690,
@@ -4427,8 +4433,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 32842,
-      "sha256": "cfa8da7dbe3544ccda0a1435a465d0e7d1f31d2517dfde9eed7c4891b485ea1f"
+      "bytes": 33041,
+      "sha256": "91cf0bb49289eb2f9a13adcee6c9df85ea030f96d1cc7bf1cecb0940e8b9f400"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6186,7 +6192,7 @@
       "path": "infra/dsh-token-tweaks/index.js",
       "type": "code",
       "bytes": 7372,
-      "sha256": "e56996f01e79827558a43844105dd2adea0d2ac5bab8bd3a3109ad201f98cc1e"
+      "sha256": "63e2a48933ee9f245f5762007e25dfccfcd5cfd7ef20a9149c10ed85cf8857f6"
     },
     {
       "path": "infra/dsh-token-tweaks/package.json",
@@ -10361,8 +10367,14 @@
     {
       "path": "scripts/dsh-install-plugins.sh",
       "type": "shell",
-      "bytes": 2400,
-      "sha256": "63870dad4017dbf5ee8fbd1d17b1eda72a934522158bcf8499b0b626e7a892a5"
+      "bytes": 2402,
+      "sha256": "f4f56d4e78047268996b0579027f0ad71fc2f9a8bf40207fb1c9cfcebaf12dbd"
+    },
+    {
+      "path": "scripts/dsh-install-plugins.test.mjs",
+      "type": "tests",
+      "bytes": 1633,
+      "sha256": "414c61768d24fc688812192c24af43259711905141d5c041646691f87f557c1a"
     },
     {
       "path": "scripts/dsh-login-link.mjs",

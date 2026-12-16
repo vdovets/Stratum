@@ -13,7 +13,7 @@ import { AI_DEFAULTS, AI_CATALOG, AI_TASK_KEY, AI_TIMEOUT_MS, runLocalAiTask } f
 
 export const name = 'stratum-token-tweaks'
 export const inject = ['connection']
-export const VERSION = '0.2.1'
+export const VERSION = '0.2.2'
 const ROUTES = '/api/stratum-token-tweaks'
 
 export const DEFAULTS = {
