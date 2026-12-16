@@ -8,8 +8,32 @@
  */
 export const name = 'stratum-deferred-tools'
 export const inject = ['tools']
-export const VERSION = '0.2.0'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+export const VERSION = '0.3.0'
 export const TOOL_SEARCH = 'tool_search'
+
+export const DEFAULT_TWEAKS = {
+  deferSkill: true, deferSubagentFork: true, deferSubagent: false, deferWorkflow: false,
+}
+const DEFER_KEYS = {
+  deferSkill: 'skill', deferSubagentFork: 'subagent_fork', deferSubagent: 'subagent', deferWorkflow: 'workflow',
+}
+
+export function readTweaks(root = process.cwd()) {
+  const out = { ...DEFAULT_TWEAKS }
+  try {
+    const j = JSON.parse(readFileSync(join(root, 'var', 'token-tweaks.json'), 'utf8'))
+    for (const key of Object.keys(DEFAULT_TWEAKS)) if (typeof j[key] === 'boolean') out[key] = j[key]
+  } catch { /* defaults */ }
+  return out
+}
+
+export function effectiveHot(hot, tweaks = DEFAULT_TWEAKS) {
+  const deferred = new Set(Object.entries(DEFER_KEYS).filter(([key]) => tweaks[key] === true).map(([, name]) => name))
+  return hot.filter((name) => !deferred.has(name))
+}
 
 export const DEFAULT_HOT = [
   'bash', 'read', 'write', 'edit', 'workflow', 'subagent', 'subagent_fork',
@@ -102,7 +126,7 @@ export function buildToolSearchDefinition({ hot = DEFAULT_HOT, limit = 8 } = {})
       const all = exec.toolSet && typeof exec.toolSet.view === 'function'
         ? [...exec.toolSet.view(exec.agent).values()]
         : []
-      const found = pickTools(all.length ? all : (exec.agent.__deferredAll || []), query, { hot, limit: lim })
+      const found = pickTools(all.length ? all : (exec.agent.__deferredAll || []), query, { hot: exec.agent.__deferredHot || hot, limit: lim })
       // Store the selected names on the agent-scoped state in apply(); this fallback set is filled there.
       const state = exec.agent.__deferredActivated
       if (state && typeof state.add === 'function') for (const d of found) state.add(d.name)
@@ -115,13 +139,20 @@ export function apply(ctx, config = {}) {
   const tools = ctx.tools
   if (!tools || typeof tools.definitions !== 'function' || typeof tools.register !== 'function') return
   const hot = Array.isArray(config.hot) && config.hot.length ? config.hot.map(String) : DEFAULT_HOT
+  const root = String(config.root || process.cwd())
   const limit = Number.isInteger(config.limit) ? Math.min(20, Math.max(1, config.limit)) : 8
   const activated = new WeakMap()
+  const tweaksByAgent = new WeakMap()
+  const tweaksFor = (agent) => {
+    if (!agent) return readTweaks(root)
+    if (!tweaksByAgent.has(agent)) tweaksByAgent.set(agent, readTweaks(root))
+    return tweaksByAgent.get(agent)
+  }
   const original = tools.definitions
   const wrapped = function definitions(scope, toolSet) {
     const defs = original.call(this, scope, toolSet)
     if (!isFlashAgent(scope, config)) return defs
-    const keep = new Set(hot)
+    const keep = new Set(effectiveHot(hot, tweaksFor(scope)))
     keep.add(TOOL_SEARCH)
     const active = scope && activated.get(scope)
     return defs.filter((d) => keep.has(d.name) || (active && active.has(d.name)))
@@ -135,6 +166,7 @@ export function apply(ctx, config = {}) {
       if (!set) { set = new Set(); activated.set(exec.agent, set) }
       exec.agent.__deferredActivated = set
       exec.agent.__deferredAll = original.call(tools, exec.agent, exec.toolSet)
+      exec.agent.__deferredHot = effectiveHot(hot, tweaksFor(exec.agent))
       try { return await originalExecute(args, exec) } finally { delete exec.agent.__deferredAll }
     }
     return originalExecute(args, exec)

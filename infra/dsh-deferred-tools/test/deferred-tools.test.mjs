@@ -1,6 +1,9 @@
 import test from 'node:test'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { apply, isFlashAgent, pickTools, isFlash, buildToolSearchDefinition, DEFAULT_HOT, TOOL_SEARCH } from '../index.js'
+import { apply, isFlashAgent, pickTools, isFlash, buildToolSearchDefinition, DEFAULT_HOT, TOOL_SEARCH, readTweaks, effectiveHot, DEFAULT_TWEAKS } from '../index.js'
 
 const flashAgent = () => ({ model: { current: () => ({ provider: 'deepseek-official', model: 'deepseek-flash' }) } })
 const proAgent = () => ({ model: { current: () => ({ provider: 'deepseek-official', model: 'deepseek-v4-pro' }) } })
@@ -59,6 +62,20 @@ test('apply: flash gets hot+tools_search only, then activates searched tool', as
   dispose()
   assert.equal(tools.definitions, original)
   assert.equal(unregistered, 1)
+})
+
+test('readTweaks/effectiveHot: skill and subagent_fork deferred by default, toggles reverse', () => {
+  const root = mkdtempSync(join(tmpdir(), 'deferred-tweaks-'))
+  assert.equal(DEFAULT_TWEAKS.deferSkill, true)
+  const hot = effectiveHot(DEFAULT_HOT, readTweaks(root))
+  assert.equal(hot.includes('skill'), false)
+  assert.equal(hot.includes('subagent_fork'), false)
+  assert.equal(hot.includes('subagent'), true)
+  mkdirSync(join(root, 'var'), { recursive: true })
+  writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ deferSkill: false, deferSubagent: true }))
+  const hot2 = effectiveHot(DEFAULT_HOT, readTweaks(root))
+  assert.equal(hot2.includes('skill'), true)
+  assert.equal(hot2.includes('subagent'), false)
 })
 
 test('apply: non-flash agent keeps full definitions', () => {

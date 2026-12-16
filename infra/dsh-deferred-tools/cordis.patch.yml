@@ -3,6 +3,7 @@
     - id: stratum-deferred-tools
       name: '@stratum/deferred-tools'
       config:
+        root: /workspace
         hot:
           - bash
           - read
