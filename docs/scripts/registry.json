@@ -1,0 +1,2472 @@
+{
+  "version": 1,
+  "note": "Генерируется scripts/scripts-catalog.mjs; выключатели — docs/scripts/switches.json + таймеры infra/reglament. Живое состояние — var/script-switches.json.",
+  "groups": [
+    "тест",
+    "скрипт",
+    "страж",
+    "таймер",
+    "админ-операция",
+    "помощник",
+    "уведомление"
+  ],
+  "switches": [
+    {
+      "id": "script:deploy-tgbridge",
+      "kind": "админ-операция",
+      "title": "Деплой бота/моста и портала",
+      "entry": "scripts/deploy-tgbridge.sh"
+    },
+    {
+      "id": "script:github-mail",
+      "kind": "уведомление",
+      "title": "Письмо по GitHub-циклу",
+      "entry": "scripts/github-mail.mjs"
+    },
+    {
+      "id": "script:install-ocr",
+      "kind": "админ-операция",
+      "title": "OCR (tesseract) в контейнере",
+      "entry": "scripts/install-ocr.sh"
+    },
+    {
+      "id": "script:journal-digest",
+      "kind": "уведомление",
+      "title": "Еженедельный дайджест журнала",
+      "entry": "scripts/journal-digest.sh"
+    },
+    {
+      "id": "script:portainer-backup",
+      "kind": "админ-операция",
+      "title": "Снимок данных Portainer",
+      "entry": "scripts/portainer-backup.mjs"
+    },
+    {
+      "id": "script:recon-mail",
+      "kind": "уведомление",
+      "title": "Отчёт кросс-теста на почту",
+      "entry": "scripts/recon-mail.mjs"
+    },
+    {
+      "id": "script:recon-tg",
+      "kind": "уведомление",
+      "title": "Отчёт кросс-теста в Telegram",
+      "entry": "scripts/recon-tg.mjs"
+    },
+    {
+      "id": "timer:analytics-refresh",
+      "kind": "таймер",
+      "title": "Снимок аналитики портала",
+      "entry": "scripts/analytics-refresh-run.sh",
+      "task": "analytics-refresh"
+    },
+    {
+      "id": "timer:audit",
+      "kind": "таймер",
+      "title": "Сводка аудита DSH",
+      "entry": "scripts/control-audit-report.mjs",
+      "task": "audit"
+    },
+    {
+      "id": "timer:audit-snapshot",
+      "kind": "таймер",
+      "title": "Снимок аудита",
+      "entry": "scripts/audit-snapshot-run.sh",
+      "task": "audit-snapshot"
+    },
+    {
+      "id": "timer:circle",
+      "kind": "таймер",
+      "title": "Недельный отчёт «Круг»",
+      "entry": "scripts/circle-metric.mjs",
+      "task": "circle"
+    },
+    {
+      "id": "timer:debt-sweep",
+      "kind": "таймер",
+      "title": "Свод долгов",
+      "entry": "scripts/debt-sweep.mjs",
+      "task": "debt-sweep"
+    },
+    {
+      "id": "timer:dmarc",
+      "kind": "таймер",
+      "title": "DMARC stratum.is (разовый контроль)",
+      "entry": "scripts/dmarc-run.sh",
+      "task": "dmarc"
+    },
+    {
+      "id": "timer:first-runs-remind",
+      "kind": "таймер",
+      "title": "Напоминание о первых прогонах",
+      "entry": "scripts/first-runs-remind.mjs",
+      "task": "first-runs-remind"
+    },
+    {
+      "id": "timer:github-cycle",
+      "kind": "таймер",
+      "title": "github-cycle",
+      "entry": "scripts/github-cycle-run.sh",
+      "task": "github-cycle"
+    },
+    {
+      "id": "timer:host-pulse",
+      "kind": "таймер",
+      "title": "Пульс хоста",
+      "entry": "scripts/host-pulse.mjs",
+      "task": "host-pulse"
+    },
+    {
+      "id": "timer:journal-polygon",
+      "kind": "таймер",
+      "title": "journal-polygon",
+      "entry": "scripts/journal-polygon-run.sh",
+      "task": "journal-polygon"
+    },
+    {
+      "id": "timer:plane-am",
+      "kind": "таймер",
+      "title": "Дайджест Plane (утро)",
+      "entry": "scripts/plane-digest.mjs",
+      "task": "plane-am"
+    },
+    {
+      "id": "timer:plane-pm",
+      "kind": "таймер",
+      "title": "Дайджест Plane (вечер)",
+      "entry": "scripts/plane-digest.mjs",
+      "task": "plane-pm"
+    },
+    {
+      "id": "timer:plane-reconcile",
+      "kind": "таймер",
+      "title": "Сверка Plane ↔ DSH",
+      "entry": "scripts/plane-reconcile.mjs",
+      "task": "plane-reconcile"
+    },
+    {
+      "id": "timer:portal-pulse",
+      "kind": "таймер",
+      "title": "portal-pulse",
+      "entry": "scripts/portal-pulse.mjs",
+      "task": "portal-pulse"
+    },
+    {
+      "id": "timer:pr-behind",
+      "kind": "таймер",
+      "title": "Догон behind PR",
+      "entry": "scripts/pr-update-all.mjs",
+      "task": "pr-behind"
+    },
+    {
+      "id": "timer:savings-weekly",
+      "kind": "таймер",
+      "title": "Недельный отчёт «Сэкономлено»",
+      "entry": "scripts/savings-report.mjs",
+      "task": "savings-weekly"
+    },
+    {
+      "id": "timer:token-tweaks-ab-remind",
+      "kind": "таймер",
+      "title": "Напоминание A/B твиков",
+      "entry": "scripts/token-tweaks-ab-remind.mjs",
+      "task": "token-tweaks-ab-remind"
+    }
+  ],
+  "scripts": [
+    {
+      "path": "scripts/acceptance.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Приёмка до публикации: носитель есть, он не в /tmp, «до кода» не врёт.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/admin-scripts-catalog.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Read-only каталог админ-скриптов: docs/admin-scripts.md → docs/portal/tools.md.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/admin-scripts-catalog.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/agents-diet.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "agents-diet — CLI-обёртка над ядром плагина @stratum/agent-diet.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/agents-diet.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/agents-rule-guard.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Страж AGENTS.md: новые строки правил должны иметь ссылку на док или скрипт/команду.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/agents-rule-guard.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/analytics-fresh.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Проверка, что снимок аналитики не протух: иначе страницы показывают старые числа как свежие.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/analytics-fresh.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/analytics-refresh-run.sh",
+      "kind": "bash",
+      "group": "таймер",
+      "desc": "Обновление снимка аналитики портала без ИИ (systemd-таймер analytics-refresh, 09:00).",
+      "switchIds": [
+        "timer:analytics-refresh"
+      ]
+    },
+    {
+      "path": "scripts/analytics.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Собирает данные для страниц аналитики портала из настоящих источников.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/antivirus-check-mark.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "Отметить антивирусную проверку хостинга: touch отметки, которую читает",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/api-smoke.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Smoke-тест API процесса `dsh web` — проверка, что бот может работать тонким клиентом.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/ask-secret.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Ввод ОДНОГО секрета в терминале без эха и без многострочной вставки.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/audit-snapshot-run.sh",
+      "kind": "bash",
+      "group": "таймер",
+      "desc": "Снимок аудит-лога за прошлый месяц: короткое дерево от origin/main, снимок,",
+      "switchIds": [
+        "timer:audit-snapshot"
+      ]
+    },
+    {
+      "path": "scripts/audit-snapshot.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Снимок живого аудит-лога за месяц в docs/history/audit/.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/authelia-user.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "@file scripts/authelia-user.mjs",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/beacons.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "CLI «Маячков»: записать строку, прочитать журнал, показать счёт.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/beacons.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Журнал «Маячков»: запись, чтение, фильтры, отчёт и границы валидации.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/bridge-health.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Один способ прочитать `/health` моста: через ssh в контейнер tgbridge.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/bridge-health.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Сводка /health моста: поля, отсутствие visibility, пустой notifications.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/build-brand-icons.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Один источник иконок Stratum: из двух SVG собирает весь набор — favicon",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/build-brand-icons.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Одна строка запуска для scripts/build-brand-icons.mjs: resvg ставится в /tmp,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/build-bridge-bat.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Собирает infra/laptop-bridge/laptop/bridge.bat из bridge.ps1:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/build-from-main.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "build-from-main — дерево сборки из origin/main в /tmp/build-XXXXXX.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/build-portainer-logo.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Логотип для шапки Portainer: 155×55 (как просит поле «Custom logo») и @2x.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/bypass-report.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Печать счёта обходов гейтов из `var/state/bypass.json` — одна строка для",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/cards-skeleton.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Приводит старые карточки сессий к скелету устава, сохраняя исходный текст как архив.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/cards-skeleton.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Перенос карточки в скелет: «Публикация» не берёт номер PR, повторный --write",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/catalog-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Каталог портала против реальности: у каждой записи есть источник, вид и уникальный адрес.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/catalog-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/change-record.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Canonical change record: one JSON file per change in docs/changes/.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/change-record.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/check-branch.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка ветки до PR: версия выше main и не занята, T-ID свободны,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/check-branch.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты проверки ветки: фикстура 2026-12-07 (регресс версии, занятые T-ID,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/check-docs-structure.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "check-docs-structure — структура длинных документов не ломается молча.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/check-pr-title.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Заголовок PR должен быть Conventional Commit: squash кладёт его в main как",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/check-secrets.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "Проверка staged-диффа на секреты: токены, ключи, пароли в открытом виде.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/check-session-card.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Карточка сессии по скелету: шапка, цель, контракт, проверки, дифф и «Простыми словами».",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/check-session-card.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/circle-metric.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "Метрика «круга»: состояние бэклога, скорость за окно и доля повторов инцидентов.",
+      "switchIds": [
+        "timer:circle"
+      ]
+    },
+    {
+      "path": "scripts/circle-metric.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Метрика круга: состояние бэклога, окно по датам, повторы, вердикт и коды возврата.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/claim-evidence.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Утверждение о состоянии требует доказательства рядом (решение 0023):",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/claim-evidence.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/claim.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Претензия на число до работы: следующая свободная версия проекта и",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/claim.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты претензии на числа: фикстура 2026-12-07 (1.14.0, а не 1.12.0),",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/code-review-loop.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Run our module tests and update docs/portal/code-review.json (no network).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/code-review-loop.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Tests for the code review registry loop: honest validation, zero-test guard,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/collab-metrics.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "collab-metrics — измерения параллельной работы по GitHub и git.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/context-budget.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "context-budget — сколько токенов контекста стоит старт сессии и за что.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/control-audit-report.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "Daily / monthly digest of the control audit trail.",
+      "switchIds": [
+        "timer:audit"
+      ]
+    },
+    {
+      "path": "scripts/control-audit-report.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты суточной сводки аудита: `plugin-ready` старше окна не означает,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/counter-test.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Герметичные тесты счётчика: города, k-anonymity, приватность, IPv6, миграция,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/cross-test-run.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "Кросс-тест без ИИ (systemd-таймер cross-test, воскресенье 10:00-по-хосту):",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/ct-exec.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "ct-exec — выполнить shell-скрипт внутри контейнера через Portainer API.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/debt-sweep.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "debt-sweep — воскресная сводка долгов регламента в docs/backlog.md без ИИ.",
+      "switchIds": [
+        "timer:debt-sweep"
+      ]
+    },
+    {
+      "path": "scripts/debt-sweep.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-journal.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "deploy-journal — одна строка в реестр выкладок на хосте.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-log-entry.js",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Дописать запись о деплое tgbridge в docs/tgbridge-deploy-log.md по фактам, которые знает deploy-скрипт.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-plane-hook.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Деплой приёмника вебхуков Plane: infra/plane/hook → /opt/stacks/plane-hook/app.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-school.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Выкладка «Школы ИТ Stratum» на ai-school.offlinenet.io.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-spiral-site.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Деплой публичной витрины Spiral Stratum: origin/main → /opt/stacks/spiral-site/html.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-stub.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Выкладка заглушек доменов: docs/portal/stub.html + бренд-набор (иконки, манифест).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-tgbridge-test.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Тестовый стек tgbridge-test: каталоги, код, секреты и стек в Portainer.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-tgbridge.sh",
+      "kind": "bash",
+      "group": "админ-операция",
+      "desc": "Деплой моста Telegram: projects/tgbridge → /opt/stacks/tgbridge/app",
+      "switchIds": [
+        "script:deploy-tgbridge"
+      ]
+    },
+    {
+      "path": "scripts/dgs-snapshot.ps1",
+      "kind": "powershell",
+      "group": "скрипт",
+      "desc": "",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dgs-snapshot.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Слепок рабочей станции с DSH: что стоит, какие профили, где сенсор.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dgs-snapshot.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Страж слепка под Windows: скрипт обязан (1) читаться PowerShell 5.1 —",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dmarc-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Разбор DMARC-отчётов без ИИ: сводка по source_ip/count/SPF/DKIM.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dmarc-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dmarc-fetch.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Скачивание DMARC-вложений из ящика через spiral-gateway (yandex_mail MCP) без ИИ.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dmarc-run.sh",
+      "kind": "bash",
+      "group": "таймер",
+      "desc": "DMARC stratum.is без ИИ (одноразовый таймер 26.12): поиск отчётов в ящике через шлюз,",
+      "switchIds": [
+        "timer:dmarc"
+      ]
+    },
+    {
+      "path": "scripts/docs-structure.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/domain-check-orangewebsite.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Занятость и цена домена у Orangewebsite (наш регистратор для stratum.is).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/domain-scan.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Занятость доменов со словом stratum: RDAP + WHOIS, затем DNS-перепроверка.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-cookie-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка «переживает ли cookie браузера рестарт `dsh`» без браузера:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-install-plugins.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка/обновление live-плагинов DSH из infra/dsh-* с бэкапом и проверкой.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-install-plugins.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-login-link.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Выдать ссылку на вход в веб DSH (`?token=`) из логов контейнера: напечатать",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-profile-presets.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Вставка патчей пресетов Spiral Home в живой `cordis.patch.yml` профиля DSH:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-profile-presets.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-restart-dsh.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Рестарт DSH на хосте stratum с контрольной проверкой и откатом плагинов.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-restart-guard.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Страж рестарта `dsh`: проверяет, что рестарт никого не убьёт, и только",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-restart-guard.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Правила стража рестарта `dsh`: когда перезапуск можно, а когда он убьёт чужую работу.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-rotate-browser-session.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Ротация секрета подписи браузерного cookie `dsh`: удаление записи",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-spike-canary.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "E0.5 canary: the pinned DSH version must still expose session events to a",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-upstream-canary.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "E2.3 upstream canary: whatever DSH is installed (the workflow installs",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/e2-slice-probe.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/entity-registry-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Every plugin/module package under infra/ is an entity: it must have a",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/entity-registry-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/experience.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Реестр опыта «урок → правило → где проверяется»: docs/experience/registry.json.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/experience.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/fetch-bridge-state.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Копия состояния моста для реестра тем: поток и имя темы живут только там.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/first-runs-remind.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "Напоминание (без ИИ) проверить первые реальные прогоны новых таймеров:",
+      "switchIds": [
+        "timer:first-runs-remind"
+      ]
+    },
+    {
+      "path": "scripts/gh-guards-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка поля `guards:` в карточке сессии для CI: PR без стражей — красный job.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/gh-guards-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/gh-guards.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Гейт «стражи до публикации»: pending, отсутствие поля и отсутствие карточки",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/gh-policy.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Решение об авто-мерже: опасные пути важнее зелёных проверок, явные флаги — сильнее.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/gh-pr.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Открыть PR для текущей ветки и включить авто-мерж (squash); обновить",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/gh-pr.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты `gh-pr.mjs --update`: rebase на свежий origin/main с force-with-lease,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/gh-token-set.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Положить GitHub-токен в secrets/gh-token без риска испортить его вставкой.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/git-hooks/post-checkout",
+      "kind": "файл",
+      "group": "помощник",
+      "desc": "",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/git-hooks/pre-commit",
+      "kind": "файл",
+      "group": "помощник",
+      "desc": "",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/github-audit.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Ежедневный аудит порядка в GitHub: защита main, ruleset, настройки мержа,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/github-audit.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Фикстуры правил GH-10: версия из CHANGELOG, дубли версий/T-ID среди",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/github-cycle-run.sh",
+      "kind": "bash",
+      "group": "таймер",
+      "desc": "Механическая часть GitHub-цикла без ИИ (systemd-таймер github-cycle, ежедневно):",
+      "switchIds": [
+        "timer:github-cycle"
+      ]
+    },
+    {
+      "path": "scripts/github-mail.mjs",
+      "kind": "node",
+      "group": "уведомление",
+      "desc": "github-mail — письмо по GitHub-циклу на github@stratum.is.",
+      "switchIds": [
+        "script:github-mail"
+      ]
+    },
+    {
+      "path": "scripts/guard-facts.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "guard-facts — детерминированный сбор фактов для трёх стражей Спирали.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/guard-facts.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/host-pulse.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "host-pulse — ночная проверка самого хоста `stratum` (регламент «Хост»).",
+      "switchIds": [
+        "timer:host-pulse"
+      ]
+    },
+    {
+      "path": "scripts/host-pulse.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Проверка текста ночного отчёта «Хост»: норма — одна строка, проблема —",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/image-info.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "image-info — метаданные картинки без vision-токенов: формат, размер, байты, sha256.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/image-info.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/inbox-note.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Разбор экспорта Comet/Perplexity в JSON-заметку research inbox (слайс 1).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/inbox-note.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-antivirus-reminder.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Напоминание об антивирусной проверке хостинга: скрипт + systemd-таймер на хосте.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-backup-drift.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка проверки «установленное == репозиторий» и напоминания о --verify.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-backup-freshness.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка «Свежести бэкапа» на хост: скрипт в /usr/local/bin и юнит в systemd.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-kuma-logrotate.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Ротация error.log Uptime Kuma: установка logrotate и конфига.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-memory-freshness.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка «Свежести памяти» на хост: скрипт в /usr/local/bin, юнит и таймер.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-memory-search-timer.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка таймера memory-search на stratum (host-side, systemd).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-ocr.sh",
+      "kind": "bash",
+      "group": "админ-операция",
+      "desc": "install-ocr.sh — OCR (tesseract + rus/eng) в контейнер dsh через хост.",
+      "switchIds": [
+        "script:install-ocr"
+      ]
+    },
+    {
+      "path": "scripts/install-stratum-token-rotation.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Ротация токенов stratum-mcp по расписанию: скрипт + systemd-таймер на хосте.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-stratum-token-rotation.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Откат установщика: `--remove` обязан снять таймер и выйти, а не продолжить",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-tags-token.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Положить токен тегов туда, откуда его читает клиентский плагин «Теги».",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/inventory.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Inventory engine: scans the project, counts files by type, resolves",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/inventory.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка журнала Stratum: доступность, контент, ссылки, двуязычие, счётчик,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-check.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "Обёртка для проверки журнала. Аргументы: --quick",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-deploy.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Снимок, сборка и выкладка журнала из текущего worktree.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-digest.sh",
+      "kind": "bash",
+      "group": "уведомление",
+      "desc": "Еженедельный дайджест: запуск journal/digest.py на хосте по SSH.",
+      "switchIds": [
+        "script:journal-digest"
+      ]
+    },
+    {
+      "path": "scripts/journal-og.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "OG-обложки журнала: 1200×630 PNG на каждую запись и по одной «общей» карточке",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-polygon-run.sh",
+      "kind": "bash",
+      "group": "таймер",
+      "desc": "Полигон журнала без ИИ (systemd-таймер journal-polygon, 01:00 и 13:00):",
+      "switchIds": [
+        "timer:journal-polygon"
+      ]
+    },
+    {
+      "path": "scripts/journal-publish.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Двуязычный анонс записи в канал. Использование: scripts/journal-publish.sh <slug>",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-stage.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Проверка собранного журнала ДО выкладки: тот же прогон, что journal-test.sh,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-test.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Браузерный прогон журнала в контейнере Playwright + обновление статусов.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/knowledge-map.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Карта знаний: одна строка на документ — о чём он, ключевые слова и",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/knowledge-map.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/kuma-fix-legacy.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "«Сиротские» мониторы Uptime Kuma: user_id IS NULL.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/kuma-monitor-core.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты правки карточки монитора Kuma без сети: только поля, которые",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/kuma-monitor.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Мониторы Uptime Kuma через socket.io: список, создание тестового моста, push-монитор, удаление.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/acceptance.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "acceptance — проверка приёмки до публикации: карточка называет носитель,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/beacons.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "beacons — журнал «Маячков»: append-only строки наблюдений и счёт по ключам.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/blocks-threshold.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Один порог «Простыми словами» для всех: сколько строк нужно на N шагов.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/blocks-threshold.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/bypass-log.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Журнал обходов гейтов: каждый обход — строка в `var/state/bypass.json`,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/bypass-log.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/claims.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Единый расчёт «что занято»: версии проектов и T-ID из `main`, локальных",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/dsh-api.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Клиент внутреннего API процесса `dsh web` для скриптов: сессии, рабочие",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/gh-guards.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "gh-guards — гейт «стражи до публикации»: PR не открывается, пока в карточке",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/gh-policy.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "gh-policy — решение о том, можно ли включать авто-мерж для PR.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/kuma-monitor-core.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Чистые правки карточки монитора Kuma: какие поля меняются и что попадает",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/norma-cut.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "norma-cut — рецизия «Нормы» (этап N3): срез находок по «да» владельца.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/norma-package.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "norma-package — «пакет примеров» для Нормы: черновик правок из находок.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/plane-api.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Общий клиент Plane API для скриптов: настройка из секретов, запросы, пагинация.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/plane-engine-core.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Чистое ядро движка «сессия DSH ↔ задача Plane»: какие переходы статусов",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/pr-limit.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Правило «не больше двух открытых PR на сессию» как проверка, а не текст.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/pr-limit.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/preflight-gate.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Гейт предполётного прогона для `gh-pr`: те же шаги, что у `pr-ready`,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/script-switch.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Чтение выключателей операционных скриптов из var/script-switches.json.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/smtp.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "smtp — минимальный SMTP-клиент Яндекса (TLS 465, AUTH LOGIN).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/spiral-events.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "spiral-events — шина событий Спирали: append-only журнал фактов.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/links-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Живые ссылки в документации: относительные пути должны существовать.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/links-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/local-ai-tasks.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Задачи локальной мини-ИИ из вкладки «ИИ-разгрузка» (галки var/token-tweaks.json).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/local-ai-tasks.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/local-ai.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Локальный мини-ИИ на сервере (Ollama, модель по умолчанию qwen2.5:1.5b-instruct).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/local-ai.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/log-watch.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "log-watch — сторож логов регламента: норма — тишина, новое отклонение — алерт.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/log-watch.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/mail-test.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Отправка одного тестового письма от наших адресов (SMTP Яндекса) —",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/maps-sync.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Пересобирает все генерируемые карты портала из их реестров:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/maps-sync.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/mcp-loadtest.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Нагрузочный тест моста stratum-mcp: GET /healthz и POST /mcp с `tools/list`.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/mcp-loadtest.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-quality.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Замер качества поиска по памяти: попадание в топ-1 и топ-5, MRR, объём",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-quality.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты раздела memory в docs/spiral/state.json: базовая линия, последний",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-questions.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Наборы вопросов качества памяти: smoke A (12, неизменный) и расширенный B",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-search.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Поиск «где мы это решали» по смыслу: индекс фрагментов `docs/` и карточек",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-search.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты memory-search без сети и без Ollama: нарезка, векторы, инкрементальная",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-state.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Состояние смыслового индекса из источника, а не из прозы: документы,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-state.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Лёгкий локальный каталог памяти: FTS5/BM25 по `docs/`, `AGENTS.md`,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/merged-branches.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Какие ветки уже влиты — по PR, а не по предку: squash-мерж не делает",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/merged-branches.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/mirror-public.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "mirror-public — собрать публичное дерево из явного списка файлов и (по флагу) опубликовать.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/mirror-settings.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Настройки публичного зеркала: описание, сайт, темы.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/no-ai-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "no-ai-check — CLI-обёртка над ядром плагина @stratum/no-ai-window.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/no-ai-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/norma.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "norma — «Норма»: сканер корпуса правил. Этап N0: только чтение.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/norma.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты «Нормы»: границы детекторов. Запуск: node --test scripts/norma.test.mjs",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/npm-brand-plane.cjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Бренд Plane на уровне NPM: своя пиктограмма вкладки и свой заголовок,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/npm-cert.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Выпуск Let's Encrypt и привязка к хосту через API NPM из контейнера `npm`.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/npm-host.cjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Создание proxy-host в Nginx Proxy Manager через API из контейнера `npm`.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/one-gate.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Один гейт: все локальные проверки одним вызовом, без модели и сети.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/op-guard.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "op-guard.sh — защищённая админ-операция: бэкап → выполнение → проверка → откат.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/op-guard.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/pdf-text.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "pdf-text — вытащить текст из PDF без внешних утилит.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/pdf-text.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Проверка `scripts/pdf-text.mjs`: извлечение текста из простого PDF,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-aliases.json",
+      "kind": "json",
+      "group": "скрипт",
+      "desc": "",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-bootstrap.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Разовая настройка проекта в Plane: «Наши дела» и доска Бэклог / В работе / Ждёт меня / Готово.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-bootstrap.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тест первичной настройки проекта: первый прогон создаёт доску, второй ничего не меняет.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-digest.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "Дайджест Plane в тему Telegram: утренний (что в работе/просрочено/сегодня) и вечерний (закрыто/осталось).",
+      "switchIds": [
+        "timer:plane-am",
+        "timer:plane-pm"
+      ]
+    },
+    {
+      "path": "scripts/plane-digest.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тест дайджеста: считает ли он «в работе / просрочено / сегодня» и «закрыто сегодня».",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-engine-timer.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты файлов таймера движка: 5 минут, путь установки, прогон в контейнере,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-engine.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Движок «сессия DSH ↔ задача Plane»: автостатус по старту и финишу сессии,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-engine.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты ядра движка «сессия ↔ задача»: переходы статусов, окно 5 минут,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-labels.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Метки тем в проекте Plane: фиксированный список из 8–10 штук и создание",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-labels.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты списка меток тем: фиксированный состав, идемпотентный план создания.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-laws.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Текст страниц-зеркал «Законы» для Plane: заголовки, дата, хеш коммита, ссылки.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-migrate.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Перенос открытых задач из пространства `stratum` в проект-список",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-reconcile.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "Индикатор расхождений «Plane ↔ DSH»: сверяет рабочие пространства и сессии",
+      "switchIds": [
+        "timer:plane-reconcile"
+      ]
+    },
+    {
+      "path": "scripts/plane-reconcile.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты чистой части индикатора расхождений: разбор номеров, служебные",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-secret-install.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка секрета Plane для агента и MCP: /opt/stacks/dsh/secrets/plane.env (600).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-task.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Задачи Plane из терминала: список, создание, смена статуса, комментарий.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-task.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тест CLI задач: что именно уходит в Plane при создании «со слов».",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plugin-audit.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Статический аудит плагина DSH перед установкой (без запуска кода).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plugin-verify.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка имён плагинов DSH до аудита: существует ли пакет, кто автор, сколько качают.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plugin-verify.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portainer-backup.mjs",
+      "kind": "node",
+      "group": "админ-операция",
+      "desc": "@file scripts/portainer-backup.mjs",
+      "switchIds": [
+        "script:portainer-backup"
+      ]
+    },
+    {
+      "path": "scripts/portainer-stack.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Стеки Portainer через API: список, развёртывание, удаление, логи контейнера.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-claims.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "portal-claims — снимок чисел «сессии и претензии» для портала.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-claims.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Регресс 2026-12-09: снимок `docs/portal/claims.json` сверяется с версией",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-lint.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Локальная проверка источников портала без python: страница бота собрана",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-lint.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Локальный линт источников портала без python: ловит пропавшие файлы,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-live-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "portal-live-check — живая страница портала отвечает, а не «ну вроде да».",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-live-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-loop-facts.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Портал-цикл: детерминированный сбор фактов без ИИ (одеяло для недельной DSH-сессии).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-map-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Сверка страниц портала: каждая страница из реестра страниц",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-map-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Сверка страниц портала: страница видна в карте и имеет номер в реестре.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-meaning.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Смысловая проверка страницы через локальную Ollama: покрывает ли текст",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-meaning.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Смысловая проверка: разбор вердикта, косинус, ближайшие фрагменты.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-pulse.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "portal-pulse — ежедневный пульс портала без ИИ: жив ли прод, собирается ли портал,",
+      "switchIds": [
+        "timer:portal-pulse"
+      ]
+    },
+    {
+      "path": "scripts/portal-pulse.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-sync.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Правило «продукт меняется — страница портала меняется в том же PR»:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-sync.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Правило «продукт меняется — страница портала меняется в том же PR»:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-table-stats.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Счётчики семантики таблиц на собранном портале: сколько таблиц с шапкой,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-traffic.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Настоящий трафик портала из журнала доступа nginx: визиты и просмотры по дням.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-traffic.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/pr-ready.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Локальный предполётный прогон перед `gh-pr`: те гейты, которые CI всё равно",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/pr-ready.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Предполётный прогон: шаги, отказ и общий итог.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/pr-update-all.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "pr-update-all — лечит «behind» у открытых PR без ручных rebase.",
+      "switchIds": [
+        "timer:pr-behind"
+      ]
+    },
+    {
+      "path": "scripts/pr-update-all.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Фикстуры отбора PR для авто-обновления: только open + auto-merge + behind.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/preflight-map.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/preflight.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "Предстартовая проверка сессии: где я, чисто ли дерево, что в проде.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/preset-report.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "preset-report — цена пресетов Spiral Home в токенах схемы инструментов.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/program-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка карты программы: схема plan.json, ссылки-доказательства,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/program-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Карта программы: схема, доказательства, статусы, журнал.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/program.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Карта программы: изменить статус пункта, дописать журнал, проверить план.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/rebase-union.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Разрешает конфликты перебазирования «объединением»: обе стороны добавляли",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/rebase-union.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Урок 14.12: при перебазировании обе стороны дописывали строки в таблицы",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/recall.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Выжимка истории сессий: «где мы это обсуждали». Распаковывает журналы",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/recall.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/recon-ids.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Страж реестра и матрицы: номер объекта должен быть уникален. 14.12 выяснилось,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/recon-mail.mjs",
+      "kind": "node",
+      "group": "уведомление",
+      "desc": "Отправка отчёта кросс-теста на почту (Яндекс 360, SMTP 465, TLS).",
+      "switchIds": [
+        "script:recon-mail"
+      ]
+    },
+    {
+      "path": "scripts/recon-run.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Кросс-тест Stratum: сверяет живой контур с реестром docs/recon/registry.md.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/recon-tg.mjs",
+      "kind": "node",
+      "group": "уведомление",
+      "desc": "Отправка отчёта кросс-теста в Telegram: тема «Кросс-тест отчёт» + алерт в «Алерты».",
+      "switchIds": [
+        "script:recon-tg"
+      ]
+    },
+    {
+      "path": "scripts/registry-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка реестра страниц портала `docs/portal/registry.json`: строки целы,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/registry-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Проверка реестра страниц: строки, группы подряд, источники, бюджет корней.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/reglament-run.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Проверка infra/reglament/run.sh: долг в ledger при ненулевом коде",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/release-history.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "release-history — собирает /history.html и /en/history.html из docs/public/versions*.md.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/release-tag.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Тег релиза по версии проекта: показать расхождение, поставить тег, отправить его.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/release-tag.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тег релиза: сравнение версий, отчёт «тега нет», --check кодом 1, --apply ставит один раз.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/releases.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Релизы проекта для страницы «Релизы»: тег, версия, дата, коммит, что в релизе.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/releases.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Релизы: теги → строки страницы, состав из CHANGELOG, снимок и его сверка.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/rotate-mcp-tokens.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Шаг 4 ротации пяти MCP-токенов Яндекса по `docs/control-and-safety.md` §24:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/rules-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "rules-check — реестр правил против реальности.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/rules-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Фикстуры реестра правил: покрытие GH-01…GH-10, документы, проверки, дубли.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/rules-map.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Карта правил: docs/rules/registry.json → таблица в docs/portal/rules.md.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/rules-map.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/savings-report.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "savings-report — недельный отчёт «Сэкономлено»: что дали регламенты без модели.",
+      "switchIds": [
+        "timer:savings-weekly"
+      ]
+    },
+    {
+      "path": "scripts/savings-report.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/scripts-catalog.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Каталог всех файлов scripts/ и выключателей операционных скриптов:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/scripts-catalog.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/scripts-switch.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/second-opinion.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "«Второе мнение» через Perplexity: готовит Markdown без секретов.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/second-opinion.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тела «секретов» собираются в рантайме: в файле теста нет готовых шаблонов,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/secret-shape.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Форма секрета БЕЗ печати значения: длина, права, имена ключей и классы символов.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/secret-shape.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тест «формы секрета»: скрипт обязан описывать секрет и не печатать значение.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-claim.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Общая карта «кто что трогает»: сессия заявляет пути и тему, остальные видят",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-claim.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Карта «кто что трогает»: заявка, пересечение, TTL, снятие.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-close.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Закрытие сессии после мержа: карточка получает PR и статус «влито», индекс пересобирается.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-close.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-name.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Имя сессии по правилу `<Тема> · <код задачи> <короткое имя>`: предложение",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-name.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты правила имени сессии: тема, короткое имя, границы, итоговая строка.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-note.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Обмен заметками между сессиями: «что я узнал, что тебе учесть».",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-note.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Заметки между сессиями: адресность, прочтение, секреты, TTL.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-ritual.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Единый помощник ритуалов сессии: чек-лист старта/закрытия и проверка артефактов.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-ritual.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/sessions-index.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Один писатель `docs/sessions/active.md`: индекс собирается из шапок",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/sessions-index.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты индекса сессий: две шапки → таблица, «влито» снимается,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/setup-git.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Включить хук секретов в этом клоне/контейнере.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/software-first-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Страж правила R-26 «сначала софт, ИИ — только для анализа»:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/software-first-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/spiral-event.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "CLI шины Спирали: записать событие, прочитать журнал, показать сводку.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/spiral-events.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Шина событий Спирали: запись, чтение, фильтры, отказы и связка с заявкой.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/spiral-journal-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Журнал инцидентов как данные: `status` обязателен и из списка, `id` по",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/spiral-journal-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/spiral-task.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Сессия ↔ задача Spiral: старт по SPIRAL-N, комментарии [шаг]/[итог],",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/state.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "state — снимок состояния контура одним блоком markdown: без ручных цифр в отчётах.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/sync-command-dictionary.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Встраивает общий словарь команд (infra/command-dictionary/dictionary.json)",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tags.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "CLI агента к HTTP API тегов: list, add, remove, find, events.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tasks-report.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "tasks-report — реестр фоновых задач контура: что запускается, когда бежало",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/test-bridge-api.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Тест транспорта моста через API живого dsh web (без Telegram).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/token-report.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "token-report — сколько токенов жгут сессии DSH и на что они уходят.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/token-tweaks-ab-remind.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "Напоминание (без ИИ) о A/B твиков экономии: читает детерминированный отчёт",
+      "switchIds": [
+        "timer:token-tweaks-ab-remind"
+      ]
+    },
+    {
+      "path": "scripts/token-tweaks-ab-remind.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/token-tweaks-ab.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "A/B твиков экономии по журналам сессий: до/после точки включения.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/token-tweaks-ab.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tools-map.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Карта инструментов: docs/tools/registry.json → таблица в docs/portal/tools.md.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tools-map.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/topics-registry.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Реестр тем одной строкой: «папка → тема → номер → сессия → группа» из живых",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/topics-registry.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты реестра тем: область по пути, строка «папка → тема → номер → сессия →",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/verify-push.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка живого push-канала на сервере без телефона: вход по токен-ссылке,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/web-text.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "web-text — читаемый текст веб-страницы без браузера и модели (0 токенов).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/web-text.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/windows-plugins.ps1",
+      "kind": "powershell",
+      "group": "скрипт",
+      "desc": "",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/windows-plugins.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Страж: установщик для Windows не должен расходиться с таблицей аудита",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/worktree-gc.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Уборка доказанно влитых деревьев и веток: dry-run по умолчанию, `--apply`",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/worktree-gc.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты уборки деревьев: влитая (squash) ветка + дерево убираются,",
+      "switchIds": []
+    }
+  ]
+}

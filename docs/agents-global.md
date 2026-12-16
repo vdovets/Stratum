@@ -19,5 +19,5 @@
 - Отчёты: полный — почтой SMTP (бесплатно), короткий алерт — Telegram.
 - AGENTS.md не толстеть: страж `scripts/agents-diet.mjs` раз в неделю; лимиты — `links-check`.
 - Админ-операции (деплой, выкладка, установка/обновление плагинов, рестарт/откат, бэкап, синхронизация, проверки, снимки) — только скриптами/командами, без ИИ (0 токенов); нет скрипта — сначала скрипт; защита: бэкап → проверка → откат скриптом. Список — docs/admin-scripts.md (проект Stratum).
-- Сначала софт, ИИ — только для анализа: файлы/картинки/сайты — скрипты/API (`pdf-text`, `image-info --ocr`, `web-text`, `curl`/API, `rg`); vision/браузер/скриншот — только когда без них нельзя; правило R-26 проекта Stratum — `docs/no-ai-first.md`, проверка `node scripts/software-first-check.mjs`.
+- Сначала софт, ИИ — только для анализа: файлы/картинки/сайты — скрипты/API (pdf-text; image-info --ocr через tesseract; web-text; curl/API; rg). Картинка: OCR/метаданные сначала, vision/read_image — только для визуального вывода. JS-страница: web-text предупреждает — нужен API/браузер, не догадки модели. Правило R-26 проекта Stratum — docs/no-ai-first.md, проверка node scripts/software-first-check.mjs.
 <!-- owner-token-rule:end -->

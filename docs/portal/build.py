@@ -32,6 +32,7 @@ import knowledge_page
 import catalog_page
 import analytics_page
 import tags_page
+import scripts_page
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
@@ -75,7 +76,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.43.4'
+VERSION = '1.44.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -1808,6 +1809,10 @@ def main():
         open(os.path.join(OUT, 'inventory-engine.html'), 'w', encoding='utf-8').write(inventory_page.engine_page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('inventory-engine.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'scripts.html'), 'w', encoding='utf-8').write(scripts_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('scripts.html: сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'registry.html'), 'w', encoding='utf-8').write(registry_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал

@@ -201,6 +201,11 @@ function routeRequest(req, res) {
     require('./inventory-api').handle(req, res);
     return;
   }
+  // Выключатели скриптов для портала: состояние и переключение (только свой Origin).
+  if (String(req.url || '').startsWith('/scripts')) {
+    require('./scripts-api').handle(req, res);
+    return;
+  }
   // Теги (задание 2): свои маршруты под /tags*, со своим токеном, CORS и лимитом.
   // Отдельный модуль, чтобы приёмник алертов не знал про магазин тегов.
   if (String(req.url || '').startsWith('/tags')) {

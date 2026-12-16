@@ -14,6 +14,9 @@ KEY="${KEY:-$MAIN_ROOT/ops/ssh/id_ed25519_stratum}"
 KNOWN="${KNOWN:-$MAIN_ROOT/ops/ssh/known_hosts}"
 BACKUP="/workspace/inbox/ocr-dpkg.before"
 
+if [ -f "$ROOT/scripts/lib/script-switch.mjs" ] && command -v node >/dev/null 2>&1; then
+  node "$ROOT/scripts/lib/script-switch.mjs" "script:install-ocr" || exit 2
+fi
 ssh_run() {
   ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
 }

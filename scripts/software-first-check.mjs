@@ -34,17 +34,19 @@ export function checkSoftwareFirst(root = ROOT) {
     'scripts/image-info.mjs',
     'scripts/web-text.mjs',
     'JS-страницу',
+    'read_image',
+    'tesseract',
   ]) {
     if (!doc.includes(needle)) errors.push(`docs/no-ai-first.md: нет «${needle}»`)
   }
 
   const agents = read(root, 'AGENTS.md', errors)
-  for (const needle of ['pdf-text.mjs', 'image-info.mjs --ocr', 'web-text.mjs', 'ИИ — только для анализа/смысла']) {
+  for (const needle of ['pdf-text.mjs', 'image-info.mjs --ocr', 'web-text.mjs', 'ИИ — только для анализа/смысла', 'tesseract', 'read_image']) {
     if (!agents.includes(needle)) errors.push(`AGENTS.md: нет «${needle}»`)
   }
 
   const globalSnapshot = read(root, 'docs/agents-global.md', errors)
-  if (!globalSnapshot.includes('Сначала софт, ИИ — только для анализа')) {
+  if (!globalSnapshot.includes('Сначала софт, ИИ — только для анализа') || !globalSnapshot.includes('read_image') || !globalSnapshot.includes('tesseract')) {
     errors.push('docs/agents-global.md: нет строки правила R-26 (снимок отстал от глобального AGENTS)')
   }
 

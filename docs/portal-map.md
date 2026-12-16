@@ -103,6 +103,7 @@
 | `/perplexity.html` | Perplexity: второй агент и наш мост — сценарии с телефона, кредиты тарифа, границы (из `docs/portal/perplexity.md`) |
 | `/tools.html` | Инструменты агента: что можно позвать — Perplexity с ноутбука, плагины, мосты — зачем, сколько стоит в квоте и токенах, пример вызова (из `docs/portal/tools.md`) |
 | `/rules.html` | Карта правил: все правила проекта — что действует, где описано, чем проверено (из `docs/portal/rules.md` и `docs/rules/registry.json`) |
+| `/scripts.html` | Скрипты: каталог всех файлов `scripts/` и реальные выключатели операционных (таймеры, админ-операции, уведомления) из `docs/scripts/registry.json` |
 | `/models.html` | ИИ-модели: под задачу, формулировки, контекст (из `docs/portal/models.md`) |
 | `/memory.html` | Память агента: слои, ночная сборка индекса, качество поиска Hit@1/Hit@5/MRR и история прогонов (из `docs/portal/memory.md`) |
 | `/engine.html` | «Движок и задачи»: регламент без модели — systemd-таймеры, `infra/reglament/run.sh`, реестр задач с последним запуском и «Сэкономлено» (`docs/portal/engine_page.py`) |

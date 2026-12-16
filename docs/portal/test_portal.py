@@ -25,11 +25,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402  (PAGES и nav_tree должны быть в одном месте)
 import md  # noqa: E402  (рендер markdown: заголовки таблиц и блоки кода)
 
-# Исключения из правила «в портале нет JS»: теги и инвентаризация.
+# Исключения из правила «в портале нет JS»: теги, инвентаризация и скрипты.
 # Данные тегов живые (`/tags/export`, обновление раз в минуту), у инвентаризации —
-# кнопка запуска и регламент (`/inventory/*`); страницы собираются статически —
+# кнопка запуска и регламент (`/inventory/*`), у скриптов — выключатели
+# (`/scripts/state`, `/scripts/toggle`); страницы собираются статически —
 # без запроса в браузере это не показать. Правило и причина — docs/portal/README.md.
-JS_PAGES = {'tags.html', 'inventory.html'}
+JS_PAGES = {'tags.html', 'inventory.html', 'scripts.html'}
 # Что обязано быть в этой странице: источник данных, порог обновления, тема.
 TAGS_CHECKS = ('/tags/export', 'setInterval(load, REFRESH_MS)', 'prefers-color-scheme',
                'id="tw-theme"', 'tags-dark')

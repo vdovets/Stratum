@@ -16,6 +16,12 @@
 import { readFileSync, mkdirSync, writeFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
+import { isEnabled, disabledMessage } from './lib/script-switch.mjs';
+
+if (!isEnabled('script:portainer-backup')) {
+  console.error(disabledMessage('script:portainer-backup'));
+  process.exit(2);
+}
 
 const BASE = process.env.PORTAINER_URL || 'https://infra.offlinenet.io';
 const TOKEN_FILE = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token';

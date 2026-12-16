@@ -12,6 +12,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { sendMail } from './lib/smtp.mjs'
+import { isEnabled, disabledMessage } from './lib/script-switch.mjs'
+
+if (!isEnabled('script:github-mail')) {
+  console.error(disabledMessage('script:github-mail'))
+  process.exit(0)
+}
 
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(name)

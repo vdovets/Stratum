@@ -2,6 +2,14 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/). Даты в UTC.
+## [1.33.3] — 2026-12-16
+
+### Added
+
+- **Выключатели скриптов для портала.** Маршруты `GET /scripts/state` и `POST /scripts/toggle`:
+  список выключателей из `docs/scripts/registry.json`, состояние в `var/script-switches.json`,
+  запись только с маркером `x-stratum-scripts` и своим Origin; тесты `test/scripts-api.test.js`.
+
 ## [1.33.2] — 2026-12-15
 
 ### Added

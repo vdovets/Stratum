@@ -11,6 +11,13 @@ CONTAINER="${DSH_CONTAINER:-dsh}"
 LOG="${REGLAMENT_LOG:-/var/log/reglament-$ID.log}"
 LOCK="${REGLAMENT_LOCK:-/run/reglament-$ID.lock}"
 LEDGER="${REGLAMENT_LEDGER:-/srv/stratum/volume/inbox/duty/ledger.md}"
+SWITCHES="${SCRIPT_SWITCHES_FILE:-/srv/stratum/volume/var/script-switches.json}"
+
+# Выключатель таймера (портал → «Скрипты»): выключенный ID не запускает docker exec.
+if [ -f "$SWITCHES" ] && grep -Eq "\"timer:$ID\"[[:space:]]*:[[:space:]]*false" "$SWITCHES"; then
+  echo "=== $(date -Is) $ID: выключено владельцем (портал → «Скрипты»)" | tee -a "$LOG"
+  exit 0
+fi
 
 exec 9>"$LOCK" || exit 1
 if ! flock -n 9; then
