@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T15:44:38.249Z",
-  "commit": "81040031",
+  "generatedAt": "2026-12-16T15:45:30.425Z",
+  "commit": "f1072b97",
   "totals": {
     "files": 1859,
-    "bytes": 18437497,
+    "bytes": 18437787,
     "byType": {
       "docs": 813,
       "other": 33,
@@ -16,9 +16,9 @@
       "shell": 77
     },
     "typeBytes": {
-      "docs": 6662258,
+      "docs": 6662347,
       "other": 217508,
-      "config": 547236,
+      "config": 547437,
       "code": 3409661,
       "tests": 1370352,
       "assets": 5817850,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "c1c365ab347809756f971aff5343bbdf2766ed76f5dec64cfa3d0929c59b2ab2"
+    "hash": "5c3ebd75c3dd3f34c3cef4726268cf642d9037501295af0cb1398fbbd5d9f714"
   },
   "modules": [
     {
@@ -1926,7 +1926,7 @@
       "path": "docs/knowledge-map.md",
       "type": "docs",
       "bytes": 164154,
-      "sha256": "c108bf12eab40301761403c51fec583870d576b6241ff9eada5263fe59c81ae6"
+      "sha256": "f097a37921fb1f71153135c76ebae4f0d139a2f945d098afe8cc93aeef3c7c92"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2261,8 +2261,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 17788,
-      "sha256": "5948fd0c0b8b4026eced79a5bcc764f650be77b225ef7f9db758d778d1f9185f"
+      "bytes": 17989,
+      "sha256": "3c2386b55841b06208528b336170ba0729cd475790b0dcab0a55494f79689eb3"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -4319,8 +4319,8 @@
     {
       "path": "docs/sessions/2026-12-16-admin-scripts-1216.md",
       "type": "docs",
-      "bytes": 4520,
-      "sha256": "7f54ad7ad004421e47ef393f2fc072f3bcf7f1a737ce0314a213cfc88ae23a2b"
+      "bytes": 4609,
+      "sha256": "f64d765dc09123e8f1c5a5f99042316a3e8f303ac5213f8b898869976984d452"
     },
     {
       "path": "docs/sessions/2026-12-16-deferred-v2.md",
