@@ -1,34 +1,34 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T11:18:03.199Z",
-  "commit": "bc5b4d55",
+  "generatedAt": "2026-12-16T11:29:54.568Z",
+  "commit": "aff8a0ad",
   "totals": {
-    "files": 1775,
-    "bytes": 17967404,
+    "files": 1784,
+    "bytes": 17980781,
     "byType": {
-      "docs": 781,
+      "docs": 785,
       "other": 32,
-      "config": 222,
-      "code": 349,
-      "tests": 225,
-      "assets": 91,
+      "config": 224,
+      "code": 350,
+      "tests": 226,
+      "assets": 92,
       "data": 2,
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6537729,
+      "docs": 6545740,
       "other": 207375,
-      "config": 476282,
-      "code": 3217252,
-      "tests": 1320947,
-      "assets": 5812446,
+      "config": 477383,
+      "code": 3219734,
+      "tests": 1322525,
+      "assets": 5812651,
       "data": 149496,
       "shell": 245877
     },
-    "modules": 32,
-    "codeModules": 23,
+    "modules": 33,
+    "codeModules": 24,
     "pages": 64,
-    "entities": 352,
+    "entities": 353,
     "entityByType": {
       "ST": 20,
       "DM": 33,
@@ -41,11 +41,11 @@
       "PR": 71,
       "DC": 114,
       "EX": 12,
-      "PL": 32,
+      "PL": 33,
       "EN": 3,
       "RC": 10
     },
-    "hash": "623b955b64f4663cf262fc97e8ed86cc1d89ae27377ceaafec98bf79e1f04a36"
+    "hash": "caeb18ba358a04bf11c722bfd6cd9f773a6bed08799107d349dce6d97f51ce18"
   },
   "modules": [
     {
@@ -431,6 +431,18 @@
       "bytes": 5156,
       "hash": "a09ba65c11e09f7bfcab85e75eda2cd0ae9bf4d9281b993427c7d9b9ee39e1a2",
       "source": "package"
+    },
+    {
+      "id": "PL-33",
+      "name": "@stratum/spiral-guards",
+      "version": "0.1.0",
+      "path": "infra/dsh-spiral-guards",
+      "description": "Read-only host route: deterministic guard facts for the three Spiral guards",
+      "status": "🕓 2026-12-16: пакет+тесты; в профиль не включён",
+      "files": 7,
+      "bytes": 6580,
+      "hash": "4d50a0ab2af4bca44bed7daa78ec2568e3ba2339854597f0866c66f318de4616",
+      "source": "package"
     }
   ],
   "files": [
@@ -575,8 +587,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 16651,
-      "sha256": "74feb2043f2ffa682a8170c32035fd182454b21ccbf82ff3066596716a5300a6"
+      "bytes": 16691,
+      "sha256": "70bb10ecb88acd1727738f1d639dce86800340b87ff604c623638354a9d9891d"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -1139,8 +1151,8 @@
     {
       "path": "docs/guard-scripts.md",
       "type": "docs",
-      "bytes": 5611,
-      "sha256": "dfdd725996c134d35c3620d680b402c15da3097fe318f147c12cf8a6e45140a0"
+      "bytes": 6186,
+      "sha256": "320c3a46457d193ac883faafe03a65d0331ca8773da46ed4d2a7e020fe6ff8f6"
     },
     {
       "path": "docs/handover-2026-12-05-dsh.md",
@@ -1309,6 +1321,12 @@
       "type": "docs",
       "bytes": 2964,
       "sha256": "077e8b313e570e068d4478ef986630c0e363cdd670309ec62ae5aee2496bedae"
+    },
+    {
+      "path": "docs/history/2026-12-16-spiral-guards-plugin.md",
+      "type": "docs",
+      "bytes": 904,
+      "sha256": "ca302693a15323f665329945f7b03e92d1cdf74cf9bb3025d674bd3cc33af51e"
     },
     {
       "path": "docs/history/2026-12-16-token-plugins.md",
@@ -2100,7 +2118,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "847185925b8ec4fe8cf1289613a4e50cc2b2cb927dbc30f0bcdab143ac5e63b3"
+      "sha256": "467bb0ab7052a83698317f5d536d6d8271cb1d774832fb904be2e7fc6f4f9e53"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2111,14 +2129,14 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 14026,
-      "sha256": "fd241b91ff2bd379345f2b78dae8d596a6b0b3014c81ef6fa790760e25359c08"
+      "bytes": 14400,
+      "sha256": "092dfd9e14bdba9163f791fbfc0131db9b4f3f69455a8aa724bee7a7dba6077c"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 43152,
-      "sha256": "f443648ef63d9bcbafc75e42b5300fdd22f2e559441bab90234c3eb9d82abc6b"
+      "bytes": 43348,
+      "sha256": "f0c5353f19d5a8b3f09149414aa12cfb668e0ee1b392ad00410ee45100ab58fc"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2333,8 +2351,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 28902,
-      "sha256": "3e13fead6365300ba03a214110cc65eba794a91214602c2cdfe90baa9771302c"
+      "bytes": 30134,
+      "sha256": "684ab13c016801284ce63bd5518303346d39d97b33100b7e07106439561f895a"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2771,8 +2789,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 45751,
-      "sha256": "bc8720e770ef4c0ebb1274bf8f6a38f665b1ec4b8accb12d483a2805c980cd58"
+      "bytes": 46008,
+      "sha256": "2f66b073891a9301241f09fd96911282b44aa5fe019c14b30289d8f7b55c90f2"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2813,8 +2831,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 71944,
-      "sha256": "ff29f0af87dc3e401bd246351d084c3ba3746836529940603d2e5e1aabbabf92"
+      "bytes": 72221,
+      "sha256": "2ffd5c2404ebede2af4bb1f271088990dad9db8e0d8f1dd8e2c1582d90808e94"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4215,6 +4233,12 @@
       "sha256": "30a4d1829a42d66f937eaac7df29dabcb43d8bad44b1ed6fe3dad6c357a306e9"
     },
     {
+      "path": "docs/sessions/2026-12-16-guard-plugin.md",
+      "type": "docs",
+      "bytes": 2759,
+      "sha256": "8a503d14d9db89ee2b4f11b84b2438488bb383d461523768a2f69b28e155af65"
+    },
+    {
       "path": "docs/sessions/2026-12-16-journal-release.md",
       "type": "docs",
       "bytes": 2788,
@@ -4241,8 +4265,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 31150,
-      "sha256": "c8e79b144eaf4f4064aac959f9b86b1f7ad42ca750846f71963d40cf49b41c88"
+      "bytes": 31305,
+      "sha256": "8704846ec20dbba83b2396b0a64f1dc41eeea219712266a73f7be5c5cdeddc81"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5653,6 +5677,48 @@
       "type": "tests",
       "bytes": 5076,
       "sha256": "69004d52f0e19bab4caac5c4dfe77c15618ffb418ead2372f019568926b5f36f"
+    },
+    {
+      "path": "infra/dsh-spiral-guards/CHANGELOG.md",
+      "type": "docs",
+      "bytes": 271,
+      "sha256": "54f773c3bd10eb145275c1cbdf3a59aa3722deed79bd81414eb7c194b05e6dd0"
+    },
+    {
+      "path": "infra/dsh-spiral-guards/cordis.patch.yml",
+      "type": "config",
+      "bytes": 188,
+      "sha256": "3ad2dd68e7b788e24014fe6d2c14fee58c06da5cc4b7c1d27ce72718447b4aef"
+    },
+    {
+      "path": "infra/dsh-spiral-guards/icon.svg",
+      "type": "assets",
+      "bytes": 205,
+      "sha256": "5e878dd5e6ad57b290021105868e13fd1bd2839ffd68ac025c42209e3c1d0e67"
+    },
+    {
+      "path": "infra/dsh-spiral-guards/index.js",
+      "type": "code",
+      "bytes": 2454,
+      "sha256": "701dc2fca85be137902e8d744195ba1da4a7a0299764106b5d29354551bd4017"
+    },
+    {
+      "path": "infra/dsh-spiral-guards/package.json",
+      "type": "config",
+      "bytes": 499,
+      "sha256": "549ecb1122cc3aa7688f2066b02e8efda56b771edc8ad548858c6be23411b1f5"
+    },
+    {
+      "path": "infra/dsh-spiral-guards/README.md",
+      "type": "docs",
+      "bytes": 1385,
+      "sha256": "83bd09f1fa6efea0f37d6a0f505cad482532c10a0afb04866f0f190047a549cb"
+    },
+    {
+      "path": "infra/dsh-spiral-guards/test/spiral-guards.test.mjs",
+      "type": "tests",
+      "bytes": 1578,
+      "sha256": "d797f2da4287a7616d86d439067784acb297a82cc7202b57d3134eb921e8872a"
     },
     {
       "path": "infra/dsh-stratum-mcp/cordis.patch.yml",
@@ -10679,8 +10745,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 16451,
-      "sha256": "f0c9d700496e986c8e5f1a0a75807c3c49e2f7fe157acb59d97437f25240313f"
+      "bytes": 16479,
+      "sha256": "d977ab80c93e2d22cf02e6510811c3e671b73c7bbd0bce9f18be9f5019aa1847"
     },
     {
       "path": "scripts/portal-sync.test.mjs",

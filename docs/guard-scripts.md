@@ -74,3 +74,7 @@
 (Методист P2). Плагины, меняющие каталоги `infra/`, добавлять в `AREAS`
 (`scripts/portal-sync.mjs`) и прогонять `node --test scripts/portal-sync.test.mjs`
 (Логик P1). Результат тестов указывать в карточке командой/сводкой (Методист P3).
+
+## Плагин-обёртка (16.12.2026)
+
+`@stratum/spiral-guards` 0.1.0 (`infra/dsh-spiral-guards/`) отдаёт факты стражей по `GET /api/stratum-spiral-guards/facts`; плагин только транспорт над `scripts/guard-facts.mjs --json`, инструментов в схему не добавляет — 0 токенов модели. Параметры `card` (только `docs/sessions/*.md`) и `session` валидируются; тесты 2/2. В профиль не включён до синхронизации `/workspace`.

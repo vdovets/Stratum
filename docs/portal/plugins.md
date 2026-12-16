@@ -234,4 +234,11 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - `@stratum/no-ai-window` 0.1.0 — мягкое красное окно решений: пункт «Проверка» в сайдбаре, поля «Вердикт / Что даст правило / Затрата / Анализ / Максимально без ИИ / Где нужен ИИ»; хост-маршруты `/api/stratum-no-ai/state` и `/check`, считает детерминированно, 0 токенов модели. Ядро то же, что у CLI `scripts/no-ai-check.mjs`.
 - `@stratum/agent-diet` 0.1.0 — недельный страж `AGENTS.md`: размер/токены/разделы/тренд, маршрут `/api/stratum-agent-diet/state`, CLI `scripts/agents-diet.mjs` шлёт отчёт почтой SMTP и в Telegram «Сэкономлено».
 - `@stratum/deferred-tools` 0.1.0 — кандидат-твик deferred loading: оборачивает `tools.definitions`, ставит `deferLoading: true` всем, кроме горячего списка; только для Flash, откат — снять строку плагина. Ограничение: `tool_search`/активация в пакете не реализованы — включать после проверки на новой сессии Flash.
-- Все три — отдельные пакеты в `infra/dsh-*`, чтобы утащить в проект целиком; тесты — `node --test infra/dsh-*/test/*.test.mjs` (14/14). Диета AGENTS: 12 598 → 11 164 байт по правилу `docs/agents-diet-rules.md`.
+- `@stratum/spiral-guards` 0.1.0 — плагин-обёртка стражей на математике: `GET /api/stratum-spiral-guards/facts` запускает `scripts/guard-facts.mjs --json`, 0 инструментов и 0 токенов модели; параметры `card`/`session` валидируются.
+- Все четыре — отдельные пакеты в `infra/dsh-*`, чтобы утащить в проект целиком; тесты четырёх пакетов — 8/8 (`node --test infra/dsh-{no-ai-window,agent-diet,deferred-tools,spiral-guards}/test/*.test.mjs`). Диета AGENTS: 12 598 → 11 164 байт по правилу `docs/agents-diet-rules.md`.
+
+## Стражи на математике как плагин (16.12.2026)
+
+- `@stratum/spiral-guards` 0.1.0 — отдельный пакет `infra/dsh-spiral-guards`: маршрут `GET /api/stratum-spiral-guards/facts` запускает `scripts/guard-facts.mjs --json` и отдаёт факты для Логика, Навигатора и Методиста.
+- Инструментов в схеме нет: **0 модельных вызовов на запрос** и 0 токенов схемы; сам расчёт — локальный скрипт, сеть не используется.
+- Параметры `card` (только `docs/sessions/*.md`) и `session` валидируются; тесты 2/2; установка — после синхронизации `/workspace` и рестарта DSH.

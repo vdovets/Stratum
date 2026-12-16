@@ -1,0 +1,6 @@
+# Spiral guards: read-only facts route over the project guard script.
+- insert:
+    - id: stratum-spiral-guards
+      name: '@stratum/spiral-guards'
+      config:
+        root: /workspace
