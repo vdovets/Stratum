@@ -115,5 +115,14 @@
     "check": "node --test scripts/tools-map.test.mjs",
     "cost": "0 токенов",
     "docs": "docs/portal/tools.md"
+  },
+  {
+    "id": "admin-scripts-catalog",
+    "kind": "каталог админ-скриптов",
+    "title": "Админ-скрипты (только чтение)",
+    "entry": "scripts/admin-scripts-catalog.mjs",
+    "check": "node --test scripts/admin-scripts-catalog.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/admin-scripts.md"
   }
 ]

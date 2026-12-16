@@ -90,4 +90,34 @@
 | Красное окно «можно ли без ИИ» | плагин DSH | `infra/dsh-no-ai-window` | `node --test infra/dsh-no-ai-window/test/*.test.mjs` | 0 токенов | `docs/no-ai-first.md` |
 | Один bridge.bat: сенсор + туннель | внешний мост | `infra/laptop-bridge/laptop/bridge.bat` | `node --test scripts/windows-plugins.test.mjs` | 0 токенов | `docs/laptop-bridge.md` |
 | Реестр всех инструментов → вкладка портала | карта инструментов | `scripts/tools-map.mjs` | `node --test scripts/tools-map.test.mjs` | 0 токенов | `docs/portal/tools.md` |
+| Админ-скрипты (только чтение) | каталог админ-скриптов | `scripts/admin-scripts-catalog.mjs` | `node --test scripts/admin-scripts-catalog.test.mjs` | 0 токенов | `docs/admin-scripts.md` |
 <!-- tools-map:end -->
+
+<!-- admin-scripts:start -->
+## Админ-скрипты (каталог только для чтения)
+
+Детерминированные операции из `docs/admin-scripts.md`: операция, точка входа, проверка и откат. Кнопок запуска нет — страница только показывает команды; запуск — вручную по правилу «бэкап → проверка → откат». Источник — `docs/admin-scripts.md`; обновить: `node scripts/admin-scripts-catalog.mjs --write`.
+
+| Операция | Точка входа | Проверка | Откат |
+|---|---|---|---|
+| Синхронизировать `/workspace` | `git -C /workspace pull --ff-only` | `git status` чист, `bash scripts/preflight.sh` | `git reset` запрещён; откат — `git revert` в PR |
+| Проверки перед PR | `node scripts/pr-ready.mjs`; `node scripts/one-gate.mjs` | итог зелёный; `links-check.mjs`, `check-secrets.sh`, `portal-sync.mjs --check` | — |
+| Защищённая операция | `bash scripts/op-guard.sh --name <имя> --backup '…' --run '…' --verify '…' --rollback '…'`; журнал `var/ops-journal.log` | код 0 и строка `ok`; `node --test scripts/op-guard.test.mjs` | автоматический `--rollback` при ошибке run/verify (коды 3–6) |
+| Реестр опыта | `node scripts/experience.mjs --check` / `--query "…"` / `--list`; `docs/experience/registry.json` | `--check`: уникальные id, пути `check`/`source` существуют; тест `scripts/experience.test.mjs` | `git checkout -- docs/experience/registry.json` |
+| Ритуалы сессии | `node scripts/session-ritual.mjs --start` (чек-лист) / `--check` (карточка ветки, индекс, журнал) | код 0 и «ритуал в порядке»; тест `scripts/session-ritual.test.mjs` | исправить карточку/индекс; `git checkout --` изменённых артефактов |
+| Страж AGENTS | `node scripts/agents-rule-guard.mjs --base origin/main` (в one-gate) | код 0: новые строки AGENTS имеют ссылку или скрипт/команду; тест `scripts/agents-rule-guard.test.mjs` | `git checkout -- AGENTS.md` или добавить ссылку/команду |
+| Шаблон внешнего моста | `docs/templates/external-bridge.md` + `infra/laptop-bridge` | чек-лист из 7 пунктов; `probe` до «готово» | остановить процессы, снять задачу, вернуть бэкап |
+| Проверка AGENTS | кнопка «Проверить AGENTS» в панели «Гейт» DSH (`infra/dsh-one-gate/client.js`) или `node scripts/agents-rule-guard.mjs --base origin/main` + `node scripts/agents-diet.mjs --dry --json` | оба кода 0; тесты `scripts/agents-rule-guard.test.mjs`, `infra/dsh-agent-diet/test/*.test.mjs` | `git checkout --` AGENTS/скриптов; откат плагина из бэкапа `profile-backups` |
+| Карта инструментов | `node scripts/tools-map.mjs --check` / `--write` / `--query "…"`; вкладка «Инструменты» портала (`docs/portal/tools.md`) | карта актуальна; тест `scripts/tools-map.test.mjs` | `git checkout -- docs/tools/registry.json docs/portal/tools.md` |
+| Каталог админ-скриптов (только чтение) | `node scripts/admin-scripts-catalog.mjs --check` / `--write`; раздел во вкладке «Инструменты» портала (`docs/portal/tools.md`) | `admin-scripts-catalog: N операций, каталог актуален`; тест `scripts/admin-scripts-catalog.test.mjs` | `git checkout -- docs/admin-scripts.md docs/portal/tools.md` |
+| Деплой бота/моста | `bash scripts/deploy-tgbridge.sh` | `curl` `/health`; журнал деплоя | `app.bak-<штамп>` |
+| Выкладка портала | `bash scripts/deploy-tgbridge.sh --portal-only` | тег `portal-v<версия>`, `portal-live-check.mjs`, `curl` страницы | откат из `html.bak-<штамп>` / `git revert` + повторная выкладка |
+| Журнал | `scripts/journal-deploy.sh`, `scripts/journal-publish.sh` | строки в `docs/journal-deploy-log.md`, RU/EN 200 | выкладка предыдущего коммита |
+| Live-плагины DSH | свои `link:`-плагины (исключение из `plugin_manager` — `docs/dsh-plugins.md` § Live-обновление): на хосте из `/srv/stratum/volume` `sudo bash scripts/dsh-install-plugins.sh <stamp> <dsh-…>`; откат — `--rollback <stamp> <dsh-…>` (из контейнера — `ssh agent@82.23.177.216 -p 2222 'cd /srv/stratum/volume && sudo -n bash scripts/dsh-install-plugins.sh …'`); бэкап в `/opt/stacks/dsh/home/profile-backups/<stamp>`, строгий `diff -rq` | версии в `/opt/stacks/dsh/home/plugins-live/*/package.json` | `--rollback <stamp> <dsh-…>` |
+| Рестарт DSH | на хосте из `/srv/stratum/volume`: `sudo bash scripts/dsh-restart-dsh.sh <stamp> <session-id> "node /root/.dsh/plugins-live/verify-main.mjs" "<промт ok>" "<промт отката>" -- <dsh-…>` — sleep 15 → `docker restart dsh` → verify → `prompt-session.mjs`; при сбое плагины из `<stamp>` и повторный рестарт. Проверка без рестарта — `node scripts/dsh-restart-guard.mjs` | `/api/stratum-token-tweaks/state` (версия), вкладка, `token-report --schema` | плагины из `<stamp>` + рестарт (сам скрипт при сбое verify) |
+| Снимки | `node scripts/releases.mjs --write`, `node scripts/inventory.mjs --write`, `node scripts/sessions-index.mjs` | `git diff` как ожидается | `git checkout --` файла снимка |
+| Карта знаний | `node scripts/knowledge-map.mjs --write` / `--accept` | `--query` | `git checkout -- docs/knowledge-map.md` |
+| Очередь долгов | бэкап `cp inbox/duty/ledger.md inbox/duty/ledger.bak-$(date +%Y%m%d-%H%M).md`, затем append строки (не заменять по grep) | `tail inbox/duty/ledger.md` | из бэкапа |
+| Отчёты | почта SMTP / Telegram-скрипты (`github-mail.mjs`, `journal-digest.sh`, …) | лог отправки | — |
+| Мост ноутбука | `infra/laptop-bridge/laptop/bridge.bat` (один самодостаточный файл, админ сам поднимается; `-All`/`-Status`/`-Sensor`/`-Tunnel`/`-Stop`/`-InstallTask`/`-RemoveTask`) | с сервера `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --timeout 60000 --call sensor_usage` | на ноутбуке: `Stop-Process pwm`; закрыть окно туннеля (или `Stop-Process ssh`); `Unregister-ScheduledTask -TaskName dsh-laptop-bridge -Confirm:$false`; `git checkout --` правок скрипта |
+<!-- admin-scripts:end -->
