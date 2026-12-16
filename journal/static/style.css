@@ -38,6 +38,7 @@ button { font: inherit; color: inherit; }
 }
 .brand-name { font-size: 29px; font-weight: normal; margin: 0 0 4px; letter-spacing: .2px; }
 .brand-name a { color: inherit; }
+.brand-slogan { font-size: 12px; font-weight: 700; font-variant: small-caps; letter-spacing: .05em; margin: -2px 0 3px; line-height: 1.15; }
 .tagline { color: var(--muted); font: 12px/1.5 ui-monospace, Consolas, monospace; }
 .head-right { text-align: right; }
 .mail { display: block; font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--muted); }
