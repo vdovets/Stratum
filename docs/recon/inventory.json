@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T20:16:51.191Z",
-  "commit": "1b32383c",
+  "generatedAt": "2026-12-16T20:19:00.792Z",
+  "commit": "0dfa858e",
   "totals": {
     "files": 1976,
-    "bytes": 19151344,
+    "bytes": 19151169,
     "byType": {
       "docs": 872,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6974666,
+      "docs": 6974491,
       "other": 222807,
       "config": 703221,
       "code": 3555440,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "718c8357a85df8e1e09029a154b809dbc157dbac324bc3aa7591e01e8298eafa"
+    "hash": "f32e3a56d30e42ecd04b0eecfc5ebf04c026eddafba97ca6ee3a227b1416f9b5"
   },
   "modules": [
     {
@@ -4655,8 +4655,8 @@
     {
       "path": "docs/sessions/2026-12-16-portal-sync-knowledge-map.md",
       "type": "docs",
-      "bytes": 3741,
-      "sha256": "43d4cc18a946e94e6d3c571f26c9f82ce89d85c4ae67ef22bc64d6a1a5379fe4"
+      "bytes": 3755,
+      "sha256": "a2b46efceb8e909272a3485e66c9add5172f5417d1943394792916e2a7d7aa44"
     },
     {
       "path": "docs/sessions/2026-12-16-reglament-dedup.md",
@@ -4757,8 +4757,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 38709,
-      "sha256": "c45fda5ff908285c5dc6ca9776d659c698a13948c5b50a17559d4be20f5f7ba0"
+      "bytes": 38520,
+      "sha256": "c7d6b00fe7ff5610c8213ebd417ef7ca00846fb82fd5422f5876a9c0100ebf61"
     },
     {
       "path": "docs/share-sheet-ios.md",
