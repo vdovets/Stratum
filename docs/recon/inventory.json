@@ -1,37 +1,37 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:39:46.602Z",
-  "commit": "c7fb96a0",
+  "generatedAt": "2026-12-16T19:44:07.315Z",
+  "commit": "4d252d0b",
   "totals": {
-    "files": 1948,
-    "bytes": 18819794,
+    "files": 1956,
+    "bytes": 18872817,
     "byType": {
-      "docs": 859,
+      "docs": 863,
       "other": 33,
-      "config": 246,
+      "config": 247,
       "code": 382,
-      "tests": 250,
+      "tests": 251,
       "assets": 97,
       "data": 2,
-      "shell": 79
+      "shell": 81
     },
     "typeBytes": {
-      "docs": 6887064,
-      "other": 220689,
-      "config": 569339,
-      "code": 3487949,
-      "tests": 1410669,
+      "docs": 6917381,
+      "other": 222807,
+      "config": 572698,
+      "code": 3490544,
+      "tests": 1412450,
       "assets": 5818499,
       "data": 154116,
-      "shell": 271469
+      "shell": 284322
     },
     "modules": 37,
     "codeModules": 28,
     "pages": 65,
-    "entities": 363,
+    "entities": 368,
     "entityByType": {
-      "ST": 21,
-      "DM": 34,
+      "ST": 23,
+      "DM": 36,
       "CR": 18,
       "TM": 11,
       "BK": 1,
@@ -39,13 +39,13 @@
       "NW": 3,
       "BT": 8,
       "PR": 72,
-      "DC": 116,
+      "DC": 117,
       "EX": 12,
       "PL": 37,
       "EN": 3,
       "RC": 10
     },
-    "hash": "cd4ff430bdba74bae84b40fcf06261969190f65a110cd525c166502d093cb621"
+    "hash": "cc81703adfeb90b2d6e6d54350b8d87612a02af163a83e3cfb048b7b5687016a"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 9285,
-      "sha256": "1a1f5a52a432d8463b665f30c45d67af60afc38c39c396a858efc231938b8e20"
+      "bytes": 10306,
+      "sha256": "4012247df8fa8feb4920d16d4b512048c6be963543017c5be7f4a12a81052ac1"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1997,8 +1997,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 168609,
-      "sha256": "15818ee5a0f70020724526d73b15caa1615768b8eec5eaea0915e51b38cb580c"
+      "bytes": 169170,
+      "sha256": "ccb5f55afedcd3faca5e2a1be4e16d4a3900f9c9c33405169567d1ee54b722be"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2033,8 +2033,8 @@
     {
       "path": "docs/laptop-bridge.md",
       "type": "docs",
-      "bytes": 10117,
-      "sha256": "9441d1417535b6bca807314bda16d9d7b97f589abcabbe04e2045b346ad1773d"
+      "bytes": 11428,
+      "sha256": "62730f8e6e87c28eaefd63df89f9fc851b88b53f8667a24da11f906f3ae64dc3"
     },
     {
       "path": "docs/laptop-sensor-lazy.md",
@@ -2513,8 +2513,8 @@
     {
       "path": "docs/portal/perplexity.md",
       "type": "docs",
-      "bytes": 6088,
-      "sha256": "9af6ddb724d50f333233b2915536164afc3afec931d4462a767c9a0d5dd8659b"
+      "bytes": 6612,
+      "sha256": "8a056cbc66d3f5fd066154c3d875cdcfcccfdddccb12ab2b33854e523c1ee6cd"
     },
     {
       "path": "docs/portal/plane.md",
@@ -2981,8 +2981,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 47774,
-      "sha256": "96ba52597120ab628afddf9f6b1a817520db2179bd4acb00175ab29f3b057d51"
+      "bytes": 48617,
+      "sha256": "912859f894054ce2260889f7e05c2de9f2f73f5520294fc996ffdf3a62ffc64b"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3023,8 +3023,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 75408,
-      "sha256": "da3d7200736d8c9413ed307a2163d9251696db5cff767c0570e475f833889bf3"
+      "bytes": 76650,
+      "sha256": "4270167ad9d1e61f550db565ee66cce2c5da533f530fc6619df9b0baa4c6610d"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4677,10 +4677,16 @@
       "sha256": "ae5bc9142f1755ed6503bf68d50b6ddd694c4216426d2316c25f0fa2de3bda3f"
     },
     {
+      "path": "docs/sessions/2026-12-16-vpn-xray-1216.md",
+      "type": "docs",
+      "bytes": 3501,
+      "sha256": "4ac2316d78880d1085bb4d286d08fa063b9436e8da752ab72cbfdf99b89e612c"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 37501,
-      "sha256": "e8ceb8ce5a6d83fd37f24347554e33341a2ecf3b82ca7186dc2cd4f1f4fe34b8"
+      "bytes": 37708,
+      "sha256": "a3690e6df671bd79f4fac13e38d1c3563d1e0c71b8235e78505ec3040895a609"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4981,6 +4987,12 @@
       "type": "docs",
       "bytes": 8523,
       "sha256": "101e2c5e40b9e4c2f86d01457a4560ebcac52a080a42f5686429e97ddda5f95a"
+    },
+    {
+      "path": "docs/vpn-xray-xrdp.md",
+      "type": "docs",
+      "bytes": 9381,
+      "sha256": "2ca5f3a4481dc9d7b91e102bda5e57f20403ab29dd1729ecd0d28c78e463a278"
     },
     {
       "path": "docs/webui-clients.md",
@@ -6683,14 +6695,14 @@
     {
       "path": "infra/laptop-bridge/laptop/bridge.bat",
       "type": "other",
-      "bytes": 13144,
-      "sha256": "9163a9cfacec9ee2ad1d6792eac7af37ce38c782661942dae049cd24bb789407"
+      "bytes": 15262,
+      "sha256": "f7086cc22f45837c61f93fde6b2a3367026a37e47ed5f8ebe41d0e54f7e7d41c"
     },
     {
       "path": "infra/laptop-bridge/laptop/bridge.ps1",
       "type": "shell",
-      "bytes": 9154,
-      "sha256": "38759827c5899e4557a8cdfe57f31fa47ece17425f8ebcf35f956bd56e00a2c3"
+      "bytes": 10736,
+      "sha256": "78639b0a2b71fa460e5ee373b9a30fe334529c94a09f585047bb445475315b97"
     },
     {
       "path": "infra/laptop-bridge/laptop/tunnel.sh",
@@ -6707,8 +6719,8 @@
     {
       "path": "infra/laptop-bridge/README.md",
       "type": "docs",
-      "bytes": 12104,
-      "sha256": "6eb716a52a811cc84dc671821b52d64dba15104c145be805ac6df8eaa8dbc671"
+      "bytes": 13360,
+      "sha256": "1faf19a576a3d978a27384f1f0ed7c210690c2bfbbc7aac4c3e4ab17ae7d6660"
     },
     {
       "path": "infra/laptop-bridge/test/bundle.test.mjs",
@@ -6721,6 +6733,12 @@
       "type": "tests",
       "bytes": 2642,
       "sha256": "f4d221cb1677757a8d9a2516052d6dd21fc2d3bcd7b162d397af5ea243e09db3"
+    },
+    {
+      "path": "infra/laptop-bridge/test/tunnel-ports.test.mjs",
+      "type": "tests",
+      "bytes": 1781,
+      "sha256": "a0499cf7036e546e19565c44ab5435f398411dae18a69802f55df70d8e196561"
     },
     {
       "path": "infra/laptop-proxy/index.mjs",
@@ -8221,6 +8239,36 @@
       "type": "docs",
       "bytes": 1785,
       "sha256": "4b1c655e83e2039101e1931872579e5cdc13c64d5d854a5416fe7f392b2b3346"
+    },
+    {
+      "path": "infra/x-ui/deploy.sh",
+      "type": "shell",
+      "bytes": 4932,
+      "sha256": "8eb8f3ddb306ed82e28740c5ca2045b851217e06d10506d8fa084aeb23e24e21"
+    },
+    {
+      "path": "infra/x-ui/docker-compose.yml",
+      "type": "config",
+      "bytes": 3359,
+      "sha256": "5705f92418654a3ffddf095c5d8d854cf43c986e63033fb577847cd547015b73"
+    },
+    {
+      "path": "infra/x-ui/README.md",
+      "type": "docs",
+      "bytes": 6574,
+      "sha256": "ba6d6e9193b6206a4429eddd2f0f16ae6f9695bbdda224feac3da8836d7b766d"
+    },
+    {
+      "path": "infra/xrdp/install-xrdp.sh",
+      "type": "shell",
+      "bytes": 6339,
+      "sha256": "2d401415d2fb502945a6d283f435f67ddbf63fb2ef2b640ef333c109d7ede2c2"
+    },
+    {
+      "path": "infra/xrdp/README.md",
+      "type": "docs",
+      "bytes": 3896,
+      "sha256": "a2d60a622be67608b10188e39bf61f812ecb6f080ba6d1285e617a6f1835e6a8"
     },
     {
       "path": "journal/assets/world.geojson",
@@ -11597,8 +11645,8 @@
     {
       "path": "scripts/portainer-stack.mjs",
       "type": "code",
-      "bytes": 5095,
-      "sha256": "c714e88726043635b1eea54fe70bce19a3c9732f37c74ad5d8bb679133b94f27"
+      "bytes": 7613,
+      "sha256": "62cc72659b6c62ac2b8c102fb316d96e582350b098ce5352c3b22696757e261b"
     },
     {
       "path": "scripts/portal-claims.mjs",
@@ -11681,8 +11729,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 16632,
-      "sha256": "9050fa4c862fb0e6ebb450d3405144892396b78004a126c24a37a74724ea7dba"
+      "bytes": 16709,
+      "sha256": "401f496ff0c3e2dc53cf44fb665cb48eb35376c150a3f86ae384443b14a08c6b"
     },
     {
       "path": "scripts/portal-sync.test.mjs",

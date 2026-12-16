@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * @file scripts/portainer-stack.mjs
- * @role Стеки Portainer через API: список, развёртывание из compose-файла, логи контейнера.
+ * @role Стеки Portainer через API: список, развёртывание, удаление, логи контейнера.
  * @exports — (CLI)
  * @uses fetch, fs
  * @invariants Токен читается из файла и в вывод не попадает; секреты не печатаются.
@@ -13,10 +13,13 @@
  * Использование:
  *   node scripts/portainer-stack.mjs list
  *   node scripts/portainer-stack.mjs deploy <name> <compose.yml>
+ *   node scripts/portainer-stack.mjs export <name> <dir>
+ *   node scripts/portainer-stack.mjs delete <name> --backup <dir>
  *   node scripts/portainer-stack.mjs status <name>
  *   node scripts/portainer-stack.mjs logs <container> [tail]
  */
 import fs from 'node:fs';
+import { join } from 'node:path';
 
 const PORTAINER = process.env.PORTAINER_URL || 'https://infra.offlinenet.io';
 const ENDPOINT = String(process.env.PORTAINER_ENDPOINT || '3');
@@ -70,6 +73,34 @@ async function deploy(name, file) {
   return created && created.Id;
 }
 
+/** Сохранить compose стека и имена env (без значений) в каталог; режим файлов 600. */
+async function exportStack(name, dir) {
+  const s = await findStack(name);
+  if (!s) throw new Error(`стек ${name} не найден — сохранять нечего`);
+  const detail = await call(`/api/stacks/${s.Id}`);
+  const env = (detail && Array.isArray(detail.Env)) ? detail.Env : [];
+  const res = await fetch(`${PORTAINER}/api/stacks/${s.Id}/file`, {
+    headers: HEADERS,
+    signal: AbortSignal.timeout(30000),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`файл стека ${s.Id} -> ${res.status}: ${text.slice(0, 200)}`);
+  let compose;
+  try { compose = JSON.parse(text).StackFileContent; } catch { compose = text; }
+  if (typeof compose !== 'string' || !compose.includes('services:')) {
+    throw new Error(`стек ${name}: пустой или нечитаемый compose`);
+  }
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const composePath = join(dir, 'compose.yml');
+  const envPath = join(dir, 'env-names.txt');
+  fs.writeFileSync(composePath, compose, { mode: 0o600 });
+  fs.writeFileSync(envPath, env.map((e) => e.name).join('\n') + (env.length ? '\n' : ''), { mode: 0o600 });
+  fs.chmodSync(composePath, 0o600);
+  fs.chmodSync(envPath, 0o600);
+  console.log(`стек ${name}: сохранён в ${dir} (compose.yml, env-names.txt; значений env нет)`);
+  return { id: s.Id, composePath, envPath };
+}
+
 async function logs(container, tail = 40) {
   const res = await fetch(
     `${PORTAINER}/api/endpoints/${ENDPOINT}/docker/containers/${container}/logs?stdout=1&stderr=1&tail=${tail}`,
@@ -93,11 +124,26 @@ try {
     const s = await findStack(args[0]);
     if (!s) throw new Error(`стек ${args[0]} не найден`);
     console.log(JSON.stringify({ id: s.Id, name: s.Name, status: s.Status, endpoint: s.EndpointId }));
+  } else if (cmd === 'export') {
+    const [name, dir] = args;
+    if (!name || !dir) throw new Error('usage: export <name> <dir>');
+    await exportStack(name, dir);
+  } else if (cmd === 'delete') {
+    const name = args[0];
+    const i = args.indexOf('--backup');
+    const dir = i >= 0 ? args[i + 1] : '';
+    if (!name || !dir) throw new Error('usage: delete <name> --backup <dir>');
+    await exportStack(name, dir);
+    const s = await findStack(name);
+    if (!s) throw new Error(`стек ${name} не найден`);
+    await call(`/api/stacks/${s.Id}?endpointId=${ENDPOINT}`, { method: 'DELETE' });
+    if (await findStack(name)) throw new Error(`стек ${name} всё ещё существует после удаления`);
+    console.log(`стек ${name}: удалён (id ${s.Id}); бэкап — ${dir}`);
   } else if (cmd === 'logs') {
     if (!args[0]) throw new Error('usage: logs <container> [tail]');
     await logs(args[0], Number(args[1] || 40));
   } else {
-    throw new Error('usage: node scripts/portainer-stack.mjs list|deploy|status|logs');
+    throw new Error('usage: node scripts/portainer-stack.mjs list|deploy|export|delete|status|logs');
   }
 } catch (e) {
   console.error('portainer:', e.message);
