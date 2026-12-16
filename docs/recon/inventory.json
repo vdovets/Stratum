@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:35:20.438Z",
-  "commit": "83a0bfec",
+  "generatedAt": "2026-12-16T19:35:22.874Z",
+  "commit": "d23309f0",
   "totals": {
     "files": 1946,
-    "bytes": 18808034,
+    "bytes": 18808081,
     "byType": {
       "docs": 857,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 79
     },
     "typeBytes": {
-      "docs": 6877784,
+      "docs": 6877831,
       "other": 220689,
       "config": 569339,
       "code": 3487586,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "c0ff95d99514faeb2b4cf25ecb963da60b737a1cb3d827bf815cce61d5e47ee7"
+    "hash": "ca8b24348819f01224f1370e5dc35ab9ffe8a65e5af99bd29db62dd44909b352"
   },
   "modules": [
     {
@@ -4553,8 +4553,8 @@
     {
       "path": "docs/sessions/2026-12-16-memory-lexical.md",
       "type": "docs",
-      "bytes": 4186,
-      "sha256": "615c4a561f0dc9f5731cf2f3972e83341aad28e2f503e2e215fba95ced5e7706"
+      "bytes": 4233,
+      "sha256": "c6ce0febc800c39caa0b52c14f65d5d3af95abeb4e03ef6af6db5de8c6c564cc"
     },
     {
       "path": "docs/sessions/2026-12-16-memory-spiral-2.md",
