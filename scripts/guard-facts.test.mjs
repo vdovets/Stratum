@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formatBrief } from './guard-facts.mjs'
+import { formatBrief, factsDiffStat } from './guard-facts.mjs'
 
 const base = {
   cardPath: 'docs/sessions/a.md',
@@ -33,4 +33,23 @@ test('formatBrief: красные гейты, отсутствие журнал�
   assert.match(text, /portal-sync\): КРАСНЫЙ — страница не обновлена/)
   assert.match(text, /журнал сессии не найден/)
   assert.match(text, /ошибок 1/)
+})
+
+test('factsDiffStat: рабочее дерево, untracked и коммиты ветки; без чужого HEAD~1', () => {
+  const calls = []
+  const git = (args) => {
+    calls.push(args.join(' '))
+    if (args.includes('origin/main...HEAD')) return 'docs/a.md | 2 +-'
+    if (args[0] === 'diff' && args[2] === 'HEAD') return ' docs/b.md | 1 +'
+    if (args.includes('--others')) return 'docs/new.md'
+    return ''
+  }
+  const out = factsDiffStat(git, 'origin/main')
+  assert.match(out, /docs\/a\.md/)
+  assert.match(out, /рабочее дерево:/)
+  assert.match(out, /docs\/b\.md/)
+  assert.match(out, /untracked:/)
+  assert.match(out, /docs\/new\.md/)
+  assert.ok(!calls.some((call) => call.includes('HEAD~1')))
+  assert.equal(factsDiffStat(() => '', 'origin/main'), '')
 })

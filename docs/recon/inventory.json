@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T18:49:37.129Z",
-  "commit": "5f1fb195",
+  "generatedAt": "2026-12-16T19:20:08.803Z",
+  "commit": "43ca5221",
   "totals": {
-    "files": 1923,
-    "bytes": 18675435,
+    "files": 1925,
+    "bytes": 18685483,
     "byType": {
-      "docs": 848,
+      "docs": 850,
       "other": 33,
       "config": 242,
       "code": 378,
@@ -16,13 +16,13 @@
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6833525,
+      "docs": 6842085,
       "other": 220519,
       "config": 563831,
-      "code": 3432971,
-      "tests": 1386700,
+      "code": 3433528,
+      "tests": 1387503,
       "assets": 5817850,
-      "data": 152241,
+      "data": 152369,
       "shell": 267798
     },
     "modules": 36,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "0c34fdfa693c15a58e62d11ee7dc1f98d109778946f319f4a92ac78f5c26f666"
+    "hash": "49f122a2a3275260c8118b0d2190cffc565ce7286ae98a7352cc075ae8c4976b"
   },
   "modules": [
     {
@@ -1217,8 +1217,8 @@
     {
       "path": "docs/guard-scripts.md",
       "type": "docs",
-      "bytes": 6186,
-      "sha256": "320c3a46457d193ac883faafe03a65d0331ca8773da46ed4d2a7e020fe6ff8f6"
+      "bytes": 6353,
+      "sha256": "2c70e2c2ab3d8631c8f5e3a2a85354180675367c7398d650411cee668e1e5f29"
     },
     {
       "path": "docs/handover-2026-12-05-dsh.md",
@@ -1979,8 +1979,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 167534,
-      "sha256": "996cdae4a09aa4951171f2fc6586348d9dd123f8faa27b36a2c92cb45320de77"
+      "bytes": 168023,
+      "sha256": "224637356e1b719d51aaf58a202bf13586e8a7b7552abface3a2760815373d4a"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2691,6 +2691,12 @@
       "sha256": "39a534c69aa92423b0662620578474fac0a70c64728f8793c75c447efa6067db"
     },
     {
+      "path": "docs/prompts/beacons-pilot-results-1.md",
+      "type": "docs",
+      "bytes": 3582,
+      "sha256": "7f59db0553c6fe19a8c2d05c10175ce0a133c3dbc3c946be0628f016949a42a3"
+    },
+    {
       "path": "docs/prompts/bot-split-2.md",
       "type": "docs",
       "bytes": 3984,
@@ -2711,8 +2717,8 @@
     {
       "path": "docs/prompts/index.md",
       "type": "docs",
-      "bytes": 3267,
-      "sha256": "c3089f7e78a367614303f015a374f1ea28a407061e3056f84bbf4c090d5f9ba3"
+      "bytes": 3545,
+      "sha256": "5cdb5086fac31ec09ec4f42851cfa29a22b7f54a8833b8ca24472cb4f98d6dd0"
     },
     {
       "path": "docs/prompts/ingress-receiver-1.md",
@@ -4467,6 +4473,12 @@
       "sha256": "30a4d1829a42d66f937eaac7df29dabcb43d8bad44b1ed6fe3dad6c357a306e9"
     },
     {
+      "path": "docs/sessions/2026-12-16-guard-facts-worktree.md",
+      "type": "docs",
+      "bytes": 3802,
+      "sha256": "47b75eb614aa2dcc003c53613019fddac3681f286f2fd4e2b16cfdcb14edbea5"
+    },
+    {
       "path": "docs/sessions/2026-12-16-guard-plugin.md",
       "type": "docs",
       "bytes": 2759,
@@ -4613,8 +4625,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 36193,
-      "sha256": "6488fee6abc3ff734368943ad3fd41b0afb4b835a8c4aba3fb6150017bab3ec0"
+      "bytes": 36435,
+      "sha256": "1750e9257db0fb3cc8b1a8297211c728cab8e3b766419dd15228be1e6851b131"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4679,8 +4691,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 138369,
-      "sha256": "c897f387755f1b9aeca50e22b45b42b5792b131f453ab523a7456b2cef0af662"
+      "bytes": 138497,
+      "sha256": "288ab1cd7d5e4204e43dd5da2a9dc6b1bda1681dd4976856ab919d5a5b759fc6"
     },
     {
       "path": "docs/spiral/incidents/README.md",
@@ -10787,14 +10799,14 @@
     {
       "path": "scripts/guard-facts.mjs",
       "type": "code",
-      "bytes": 7791,
-      "sha256": "4ae509b4cefd008b6ee791b3099a864ae8f90bec5307f15fd13a12d43022443e"
+      "bytes": 8348,
+      "sha256": "9cccf2fc57e0460bbee3af6e199a88aa1769416425798ae34a31c6d1020fa0af"
     },
     {
       "path": "scripts/guard-facts.test.mjs",
       "type": "tests",
-      "bytes": 1741,
-      "sha256": "0911edb684928594130f839c13d0289a80db75f551afa690016c25d0cf370596"
+      "bytes": 2544,
+      "sha256": "75f37b97ef0b56a36e80dfd83fa0e611e86a229ea29c06ef49629b980a19bc5b"
     },
     {
       "path": "scripts/host-pulse.mjs",
