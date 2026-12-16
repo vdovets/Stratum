@@ -1,0 +1,10 @@
+[Unit]
+Description=Timer: DMARC stratum.is (одноразово 26.12 10:00 МСК = 08:00 CET)
+
+[Timer]
+OnCalendar=2026-12-26 08:00:00
+Persistent=true
+Unit=dmarc.service
+
+[Install]
+WantedBy=timers.target
