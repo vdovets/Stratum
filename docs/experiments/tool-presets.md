@@ -101,3 +101,16 @@ context-global restriction would mask every agent». Пустой `{}` — то�
   `uiWorkspace.startSession(undefined, { clearPreviousDraft: false, agentPreset })`.
 - Открыто: включение патчей в профиль и рестарт DSH (владелец), живой замер
   `token-report --schema` в новой сессии; deferred для Flash ждёт решения по ядру.
+
+## Живой замер `minimum` (16.12.2026)
+
+- Создана новая сессия через DSH API с `agentPreset: minimum` (один короткий ответ «тест»).
+- Живая шапка `request/header`: **40 инструментов, ≈7 320 токенов** (оценка по схеме
+  `JSON.stringify(tool).length / 4`; `token-report --schema` на копии этой сессии — 7,3k).
+- В наборе остались bash/read/edit/write, файловый поиск, todo/goal, compaction,
+  терминал, события сессий и 3 мета-инструмента MCP-шлюза.
+- Оценка `preset-report` (2 586 токенов / 15 инструментов) считает только плагины
+  из `minimum.patch.yml` и расходится с живым профилем: профиль пока несёт больше
+  базовых плагинов, чем файл пресета. Расхождение — долг на сверку.
+- Вывод: после MCP-шлюза обычная сессия ≈12,0k, а `minimum` — ≈7,3k; экономия
+  около 4,7k токенов на запрос до приведения профиля к файлу пресета.

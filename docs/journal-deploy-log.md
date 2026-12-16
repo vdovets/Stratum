@@ -287,3 +287,13 @@ push — в Telegram) и пересобранные остальные стра�
 `sudo grep -c "Таймеры\|Вход\|Проверки хостинга" /opt/stacks/portal/html/resources.html`
 и `sudo docker exec portal wget -qO- http://localhost/resources.html | grep -c stratum-antivirus-reminder.timer` → 2.
 Откат: `git revert` правки `build.py` + `scripts/deploy-tgbridge.sh --portal-only`.
+
+### 2026-12-16 12:30 — журнал: слоган «Математика внутри» и пост №90
+
+Пересобрано и выложено из короткого дерева: слоган из #902 в шапке RU/EN, пост
+№90 «Царство скриптов и математики — часть 1: регламент без ИИ» (RU+EN,
+OG-обложки), плюс уже живой пост «Финансы» из дневного выпуска #903.
+`journal-deploy.sh` exit 0, `journal-publish.sh 2026-12-16-kingdom-of-scripts-1`
+→ message 77. Проверка: `/` содержит «Математика внутри» (1), RU/EN посты 200,
+OG 200, feed/sitemap 200. Откат: выкладка из предыдущего коммита журнала +
+`git revert` записи.
