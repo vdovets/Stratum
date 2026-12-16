@@ -3,9 +3,9 @@ topic: Твики экономии, окно перехода и диета AGEN
 branch: feat/token-tweaks-1216
 worktree: .worktrees/opt-review-1216
 pr: —
-status: в работе
+status: PR
 date: 2026-12-16
-guards: pending
+guards: логик 5, навигатор 2, методист 3
 ---
 # Сессия 2026-12-16 — твики экономии
 ## Цель и контракт
@@ -15,7 +15,7 @@ guards: pending
 1. Контекст, ветка, заявка, идея диспетчера — done
 2. Плагины token-tweaks, session-handoff, deferred 0.3.0 — done
 3. AGENTS проекта/глобального, docs/backlog — done
-4. Проверки, стражи, PR — in progress
+4. Проверки, стражи, PR — done (PR открывается)
 5. Портал: страница плагинов 1.42.3 и portal-sync — done
 ## Сделано
 - `@stratum/token-tweaks` 0.1.0: галки компакции 0.4/0.06, прунера 4096, hot-list; маршруты state/set; настройки var/token-tweaks.json.
@@ -23,9 +23,10 @@ guards: pending
 - `@stratum/session-handoff` 0.1.0: handoff ≤40 строк из лога и долгов, кнопка «Переоткрыть» с промтом через uiWorkspace.
 - AGENTS: проект 11 164 → 7 916 байт; глобальный 6 653 → 2 660 байт; идея диспетчера — docs/backlog.md.
 ## Проверки
-- `node --test` трёх пакетов — 13/13; `catalog-check`, `links-check`, `entity-registry`, `inventory`, `portal-sync` — перед PR.
+- `node --test` шести плагинных пакетов — 19/19 (три новых — 13/13); `catalog-check`, `links-check`, `entity-registry`, `inventory`, `portal-sync` — зелёные.
 ## Открыто
 - Установка новых плагинов и рестарт DSH с бэкапом/проверкой; авто-красное окно хуком — следующий слой.
+- A/B после установки: 10 длинных сессий, метрики — средний промпт/число запросов/выход, без ухудшения качества; регрессия — вернуть галки компакции/прунера и hot-list, бэкап профиля; критерий успеха — средний промпт и суммарные токены вниз при том же результате.
 - Приёмка: /workspace/inbox/acceptance/2026-12-16-token-tweaks.md.
 - долгов заведено: 1 / в очередь: 1 (установка/рестарт; бюджет витка — 0021).
 ## Сомнения

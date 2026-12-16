@@ -233,9 +233,9 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 
 - `@stratum/no-ai-window` 0.1.0 — мягкое красное окно решений: пункт «Проверка» в сайдбаре, поля «Вердикт / Что даст правило / Затрата / Анализ / Максимально без ИИ / Где нужен ИИ»; хост-маршруты `/api/stratum-no-ai/state` и `/check`, считает детерминированно, 0 токенов модели. Ядро то же, что у CLI `scripts/no-ai-check.mjs`.
 - `@stratum/agent-diet` 0.1.0 — недельный страж `AGENTS.md`: размер/токены/разделы/тренд, маршрут `/api/stratum-agent-diet/state`, CLI `scripts/agents-diet.mjs` шлёт отчёт почтой SMTP и в Telegram «Сэкономлено».
-- `@stratum/deferred-tools` — твик deferred loading для DeepSeek Flash; версия 0.2.0 с `tool_search` и активацией описана ниже, 0.1.0 была промежуточной обёрткой.
+- `@stratum/deferred-tools` — твик deferred loading для DeepSeek Flash; 0.3.0 с `tool_search`, активацией и чтением твиков описана ниже; 0.1.0/0.2.0 — промежуточные версии.
 - `@stratum/spiral-guards` 0.1.0 — плагин-обёртка стражей на математике: `GET /api/stratum-spiral-guards/facts` запускает `scripts/guard-facts.mjs --json`, 0 инструментов и 0 токенов модели; параметры `card`/`session` валидируются.
-- Все четыре — отдельные пакеты в `infra/dsh-*`, чтобы утащить в проект целиком; тесты четырёх пакетов — 8/8 (`node --test infra/dsh-{no-ai-window,agent-diet,deferred-tools,spiral-guards}/test/*.test.mjs`). Диета AGENTS: 12 598 → 11 164 байт по правилу `docs/agents-diet-rules.md`.
+- Все четыре — отдельные пакеты в `infra/dsh-*`, чтобы утащить в проект целиком; тесты шести пакетов — 19/19 (`node --test infra/dsh-{no-ai-window,agent-diet,deferred-tools,spiral-guards}/test/*.test.mjs`). Диета AGENTS: 12 598 → 7 916 байт по правилу `docs/agents-diet-rules.md`.
 
 ## Стражи на математике как плагин (16.12.2026)
 
@@ -248,7 +248,7 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - `@stratum/deferred-tools` 0.2.0 — для сессий `deepseek-official`/`deepseek-flash` в схеме остаются горячий список (13 инструментов) и `tool_search`; остальные инструменты скрыты до поиска.
 - `tool_search(query, limit?)` ищет по имени/описанию, возвращает имена и активирует найденные на следующий шаг — agent loop добавляет их через `tool-addition`; найденные схемы доступны модели со следующего шага.
 - Другие модели/провайдеры получают полный набор без изменений; откат — dispose/снять строку плагина.
-- Тесты 6/6; установка в профиль и проверка на новой сессии Flash — после бэкапа и рестарта DSH.
+- Тесты 7/7 (0.3.0); установка в профиль и проверка на новой сессии Flash — после бэкапа и рестарта DSH.
 
 ## Твики экономии и окно перехода (16.12.2026)
 

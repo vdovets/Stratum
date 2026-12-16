@@ -14,7 +14,7 @@ function setup() {
   const dir = join(sessions, '--workspace--', 'session-abc123')
   mkdirSync(dir, { recursive: true })
   const lines = [
-    { type: 'user/message', data: { message: { content: [{ type: 'text', text: 'Сделай проверку твиков' }] } } },
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'Сделай проверку твиков' }] } },
     { type: 'request/header', data: { header: { tools: [] } } },
     { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: 'Твики внедрены и проверены.' }] } } },
   ].map((x) => JSON.stringify(x)).join('\n') + '\n'
@@ -36,10 +36,11 @@ test('makeHandoff: writes <=40 lines with prompt and debts', () => {
   const r = makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-abc123' })
   assert.match(r.path, /^inbox\/handoff-.*\.md$/)
   assert.ok(existsSync(join(root, r.path)))
-  assert.match(r.prompt, /Прочитай/)
+  assert.match(r.prompt, /Прочитай\s+\/\S*inbox\/handoff-/)
   const text = readFileSync(join(root, r.path), 'utf8')
   assert.ok(r.lines <= 40)
   assert.match(text, /Долг первый/)
+  assert.equal(r.prompt.includes('//'), false)
 })
 
 test('route: make rejects bad session id', async () => {

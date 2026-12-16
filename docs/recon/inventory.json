@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T12:57:06.815Z",
-  "commit": "a116ba95",
+  "generatedAt": "2026-12-16T13:00:34.981Z",
+  "commit": "c9386389",
   "totals": {
     "files": 1806,
-    "bytes": 18052330,
+    "bytes": 18052958,
     "byType": {
       "docs": 795,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6575810,
+      "docs": 6576490,
       "other": 207375,
-      "config": 480105,
-      "code": 3249194,
-      "tests": 1331478,
+      "config": 480084,
+      "code": 3249106,
+      "tests": 1331535,
       "assets": 5812995,
       "data": 149496,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "0388d5cca5ec77a6d9d6890d89030732d497ef7b5a7deabfa3573d0398bd0054"
+    "hash": "d8409796adf46b20a3f2e2f735baa5d472c305e66014e25d0c532ad8d11e5d58"
   },
   "modules": [
     {
@@ -426,10 +426,10 @@
       "version": "0.3.0",
       "path": "infra/dsh-deferred-tools",
       "description": "Deferred tool loading with tool_search and live tweak toggles for DeepSeek Flash",
-      "status": "🕓 2026-12-16: пакет+тесты 6/6; в профиль не включён до бэкапа/рестарта",
+      "status": "🕓 2026-12-16: пакет+тесты 7/7; установка/рестарт — долг",
       "files": 7,
-      "bytes": 15976,
-      "hash": "4b23c3a0626ee66b2b0f8af37cce39bcd58a995c51a1857a6066515e3ea5329d",
+      "bytes": 16128,
+      "hash": "ea93cf93aa49d71326cea7c82d6363bc1f78ea0d03d47111881e76782a5356e2",
       "source": "package"
     },
     {
@@ -464,8 +464,8 @@
       "description": "Handoff reminder and one-click reopen of a fresh session with a file prompt",
       "status": "🕓 2026-12-16: пакет+тесты; установка — долг",
       "files": 8,
-      "bytes": 17365,
-      "hash": "7a068a47efd2f1023c00a2235f21423829290cdea3aebe9140e18b675acecbb0",
+      "bytes": 17334,
+      "hash": "42fd7d5a64ef50d0fe3307af91e5b785ad385af2e252ff1d02feb6783801ac98",
       "source": "package"
     }
   ],
@@ -2177,8 +2177,8 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 15075,
-      "sha256": "bad5ff6aa5018cf9e4ec96a5d075e1607c3c391d92eb0d03f986f31c44d43d14"
+      "bytes": 15054,
+      "sha256": "7c0b666bf6279de10c32b636bdb6c285c9ea4f9c0d146e8b6267d521b43a0e56"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
@@ -2399,8 +2399,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 32108,
-      "sha256": "1a02ac7e5b5c502df98c43d228e7abfef68162a8963ae32fe389af6b18c53bdd"
+      "bytes": 32126,
+      "sha256": "2842a1c502af6659dbcb3a2276cab9d3423db49e7880f96d77be81fcc78c48ae"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2837,8 +2837,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 46492,
-      "sha256": "c668e92f666f690bc5ebe79ff9762b4da7426950d39a09d1836e08c854672362"
+      "bytes": 46444,
+      "sha256": "8264e26a80a644c2c56b3c6f80507eb3d9908b7694ed137c148811d440252909"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2879,8 +2879,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 72869,
-      "sha256": "15979564fb56b0eb7ed385d9896a467ef4c422b992b4a760dccf93a421b81397"
+      "bytes": 72863,
+      "sha256": "a286dde3663708fd38e9c0bbeada7e017b93273a01daef056b84a97947cf73ba"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4319,14 +4319,14 @@
     {
       "path": "docs/sessions/2026-12-16-token-tweaks.md",
       "type": "docs",
-      "bytes": 3178,
-      "sha256": "24b63ebd2cbd4431cc94a033208539be9fd8ffe924c7176872662a2e9c74f61f"
+      "bytes": 3755,
+      "sha256": "fbe23bcbfe33376685343de396bdf0e66c2fc5eb9c9f9863501a3b80ffaf04d8"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 31639,
-      "sha256": "93d46badebba2d15f1d9c3bc5bbf1a52c20a1d95340989ec5cfa2d572df8aeb2"
+      "bytes": 31626,
+      "sha256": "1907add5419eda4ba2ec563ab94dced4aa11048388e4b7cb1c15fa8ef10e69e9"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5129,8 +5129,8 @@
     {
       "path": "infra/dsh-deferred-tools/README.md",
       "type": "docs",
-      "bytes": 1430,
-      "sha256": "e53475bfac82482d5b69d3edb16bdccb5a30b8d68a4b574271910218242e37f4"
+      "bytes": 1582,
+      "sha256": "753a946043cffe6f010eaa2aa03871dc8f229a1a0670bf85507432e8d1376de5"
     },
     {
       "path": "infra/dsh-deferred-tools/test/deferred-tools.test.mjs",
@@ -5765,8 +5765,8 @@
     {
       "path": "infra/dsh-session-handoff/index.js",
       "type": "code",
-      "bytes": 7212,
-      "sha256": "0a3ac11d4b67ab8b0e2923e7eac88b96bc90f1bd80b2b6bb5426b90bcc847747"
+      "bytes": 7124,
+      "sha256": "808968154ede97878a3888a6c35b2e801439eba1fb162ffbad53ab1317f72575"
     },
     {
       "path": "infra/dsh-session-handoff/package.json",
@@ -5783,8 +5783,8 @@
     {
       "path": "infra/dsh-session-handoff/test/session-handoff.test.mjs",
       "type": "tests",
-      "bytes": 2597,
-      "sha256": "3b116e6735dc2c3745931afc327599c99774d046a6c49d8553b1795acaa4e17b"
+      "bytes": 2654,
+      "sha256": "1f15eb068cd0212156fc8406423fdaeeeb83dca0ff65a6fa1a687c81e8519cca"
     },
     {
       "path": "infra/dsh-spiral-guards/CHANGELOG.md",

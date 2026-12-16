@@ -4,7 +4,7 @@
  * handoff into <root>/inbox and returns the prompt to start a new session.
  */
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join } from 'node:path'
 import zlib from 'node:zlib'
 
 export const name = 'stratum-session-handoff'
@@ -36,7 +36,7 @@ function readLog(file) {
 }
 
 function messageText(ev) {
-  const content = ev?.data?.message?.content || ev?.data?.message?.blocks || ev?.content || []
+  const content = ev?.data?.content ?? ev?.data?.message?.content ?? ev?.data?.message?.blocks ?? ev?.content ?? []
   if (typeof content === 'string') return content
   return (Array.isArray(content) ? content : []).filter((b) => b && b.type === 'text').map((b) => b.text || '').join('\n')
 }
@@ -114,8 +114,7 @@ export function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.dsh/se
   const abs = join(root, rel)
   mkdirSync(join(root, 'inbox'), { recursive: true })
   writeFileSync(abs, out)
-  const shown = relative(root, abs).startsWith('.') ? abs : `/${root.replace(/\/$/, '')}/${rel}`
-  return { path: rel, abs, summary: { title: s.title, messages: s.messages, requests: s.requests }, prompt: `Прочитай ${shown} и продолжай`, lines: out.split('\n').length }
+  return { path: rel, abs, summary: { title: s.title, messages: s.messages, requests: s.requests }, prompt: `Прочитай ${abs} и продолжай`, lines: out.split('\n').length }
 }
 
 function json(body, status = 200) {
