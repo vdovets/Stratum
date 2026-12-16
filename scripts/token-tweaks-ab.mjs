@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { homedir } from 'node:os'
 import { zstdDecompressSync } from 'node:zlib'
+import { AI_TIMEOUT_MS, AI_NUM_PREDICT } from '../infra/dsh-token-tweaks/ai.mjs'
 
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(`--${name}`)
@@ -108,10 +109,10 @@ async function main() {
   try { const j = JSON.parse(readFileSync(path.join(rootDir, 'var', 'token-tweaks.json'), 'utf8')); if (typeof j.localAiEnabled === 'boolean') settings.localAiEnabled = j.localAiEnabled; if (typeof j.localAiExplain === 'boolean') settings.localAiExplain = j.localAiExplain } catch { /* default off */ }
   const wantAi = flag('local-ai') || (settings.localAiEnabled && settings.localAiExplain)
   if (wantAi) {
-    // Необязательный черновик: таймаут 12 с; при любой ошибке детерминированный отчёт выше уже напечатан.
+    // Необязательный черновик: таймаут 30 с; при любой ошибке детерминированный отчёт выше уже напечатан.
     try {
       const { askOllama } = await import('./local-ai.mjs')
-      const answer = await askOllama(report.join('\n'), { timeoutMs: 12000, numPredict: 120, system: 'Ты — краткий помощник. По цифрам A/B напиши 2 предложения по-русски, без выдумок.' })
+      const answer = await askOllama(report.join('\n'), { timeoutMs: AI_TIMEOUT_MS, numPredict: AI_NUM_PREDICT, system: 'Ты — краткий помощник. По цифрам A/B напиши 2 предложения по-русски, без выдумок.' })
       if (answer) console.log('\nЧерновик локальной ИИ (необязательно):\n' + answer)
     } catch (e) {
       console.log('\nЛокальная ИИ недоступна/не успела — отчёт детерминированный, работа не остановлена: ' + String(e.message || e))

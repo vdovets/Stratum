@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Локальный мини-ИИ на сервере (Ollama, модель по умолчанию qwen2.5:1.5b-instruct).
-// Использование: node scripts/local-ai.mjs "вопрос" | --file <файл> [--model M] [--num-predict 200] [--timeout-ms 12000] [--out файл]
+// Использование: node scripts/local-ai.mjs "вопрос" | --file <файл> [--model M] [--num-predict 200] [--timeout-ms 30000] [--out файл]
 // Сервер: OLLAMA_URL (по умолчанию http://172.20.0.1:11434), модель — LOCAL_AI_MODEL/--model.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'

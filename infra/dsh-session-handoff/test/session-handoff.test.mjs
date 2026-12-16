@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import zlib from 'node:zlib'
-import { makeHandoff, summarizeSession, apply } from '../index.js'
+import { makeHandoff, summarizeSession, apply, VERSION, HANDOFF_AI_TIMEOUT_MS, HANDOFF_AI_NUM_PREDICT, polishHandoff } from '../index.js'
 
 function setup() {
   const root = mkdtempSync(join(tmpdir(), 'handoff-'))
@@ -90,4 +90,16 @@ test('makeHandoff: local AI success replaces what-done line and stays <=40 lines
   assert.equal(r.lines <= 40, true)
   const { readFileSync } = await import('node:fs')
   assert.match(readFileSync(join(root, r.path), 'utf8'), /Кратко: твики проверены/)
+})
+
+test('handoff AI defaults: version 0.2.1, 12s timeout and 80 tokens', async () => {
+  const { root } = setup()
+  writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
+  assert.equal(VERSION, '0.2.1')
+  assert.equal(HANDOFF_AI_TIMEOUT_MS, 12000)
+  assert.equal(HANDOFF_AI_NUM_PREDICT, 80)
+  let body
+  const r = await polishHandoff(root, 'просьба', 'ответ', { timeoutMs: 1000, fetchImpl: async (url, opts) => { body = JSON.parse(opts.body); return { ok: true, json: async () => ({ message: { content: 'Кратко.' } }) } } })
+  assert.equal(r.ok, true)
+  assert.equal(body.options.num_predict, 80)
 })

@@ -6,11 +6,11 @@
 //   node scripts/local-ai-tasks.mjs explain --file <файл> | "текст"
 //   node scripts/local-ai-tasks.mjs report --file <файл>
 //   node scripts/local-ai-tasks.mjs handoff --file <файл>
-//   опции: --root <каталог> --json --timeout-ms 12000
+//   опции: --root <каталог> --json --timeout-ms 30000
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readSettings } from '../infra/dsh-token-tweaks/index.js'
-import { AI_TASK_KEY, runLocalAiTask } from '../infra/dsh-token-tweaks/ai.mjs'
+import { AI_TASK_KEY, AI_TIMEOUT_MS, runLocalAiTask } from '../infra/dsh-token-tweaks/ai.mjs'
 
 const TASKS = Object.keys(AI_TASK_KEY)
 const argv = process.argv.slice(2)
@@ -22,7 +22,7 @@ if (!task) {
   console.error('нужна задача: ' + TASKS.join(' | '))
   process.exit(2)
 }
-const timeoutMs = Number(opt('timeout-ms', 12000))
+const timeoutMs = Number(opt('timeout-ms', AI_TIMEOUT_MS))
 const file = opt('file', '')
 const valueOpts = new Set(['--file', '--root', '--timeout-ms'])
 const positional = []

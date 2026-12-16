@@ -3,7 +3,7 @@
  * Every task is optional and outside the critical path: disabled/timing-out/
  * failing local AI returns a deterministic fallback and never throws.
  */
-export const AI_VERSION = '0.2.0'
+export const AI_VERSION = '0.2.1'
 
 export const AI_DEFAULTS = {
   localAiEnabled: true,
@@ -13,10 +13,12 @@ export const AI_DEFAULTS = {
   localAiExplain: false,
   localAiReport: false,
 }
+export const AI_TIMEOUT_MS = 30000
+export const AI_NUM_PREDICT = 120
 
 export const AI_CATALOG = [
   { key: 'localAiEnabled', group: 'ai', title: 'Локальная мини-ИИ включена', note: 'Мастер-выключатель для всех задач ниже; 0 токенов облака, модель qwen2.5:1.5b на сервере.' },
-  { key: 'localAiHandoff', group: 'ai', title: 'Черновик handoff', note: 'Коротко пересказать прошлый шаг для новой сессии; таймаут 8 с, при сбое — детерминированный handoff.' },
+  { key: 'localAiHandoff', group: 'ai', title: 'Черновик handoff', note: 'Коротко пересказать прошлый шаг для новой сессии; таймаут 12 с, при сбое — детерминированный handoff.' },
   { key: 'localAiDebts', group: 'ai', title: 'Классификация и приоритизация долгов', note: 'Разобрать открытые строки ledger в порядке важности; CLI scripts/local-ai-tasks.mjs debts.' },
   { key: 'localAiFacts', group: 'ai', title: 'Извлечение фактов', note: 'Выделить 3–5 фактов из небольшого текста/файла; CLI scripts/local-ai-tasks.mjs facts --file X.' },
   { key: 'localAiExplain', group: 'ai', title: 'Пояснение к A/B и упавшим проверкам', note: 'Черновик объяснения цифр/ошибки; A/B --local-ai и CLI scripts/local-ai-tasks.mjs explain.' },
@@ -72,8 +74,8 @@ export async function runLocalAiTask({
   task,
   input = '',
   settings = {},
-  timeoutMs = 12000,
-  numPredict = 180,
+  timeoutMs = AI_TIMEOUT_MS,
+  numPredict = AI_NUM_PREDICT,
   model = process.env.LOCAL_AI_MODEL || 'qwen2.5:1.5b-instruct',
   url = process.env.OLLAMA_URL || 'http://172.20.0.1:11434',
   fetchImpl = fetch,
@@ -86,7 +88,7 @@ export async function runLocalAiTask({
     return { ...base, localAi: false, fallback: true, reason: 'disabled-by-toggle', draft: fallbackText(task, text) }
   }
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), Math.max(100, Number(timeoutMs) || 12000))
+  const timer = setTimeout(() => controller.abort(), Math.max(100, Number(timeoutMs) || AI_TIMEOUT_MS))
   try {
     const res = await fetchImpl(String(url).replace(/\/$/, '') + '/api/chat', {
       method: 'POST',

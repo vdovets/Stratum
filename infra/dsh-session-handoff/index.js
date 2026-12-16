@@ -9,7 +9,9 @@ import zlib from 'node:zlib'
 
 export const name = 'stratum-session-handoff'
 export const inject = ['connection']
-export const VERSION = '0.2.0'
+export const VERSION = '0.2.1'
+export const HANDOFF_AI_TIMEOUT_MS = 12000
+export const HANDOFF_AI_NUM_PREDICT = 80
 const ROUTES = '/api/stratum-session-handoff'
 const SESSION_ID_RE = /^[A-Za-z0-9_-]{3,}$/
 
@@ -92,12 +94,12 @@ function readLocalAiSettings(root) {
   return out
 }
 
-export async function polishHandoff(root, user, assistant, { timeoutMs = 8000, url = process.env.OLLAMA_URL || 'http://172.20.0.1:11434', fetchImpl = fetch, force = false } = {}) {
+export async function polishHandoff(root, user, assistant, { timeoutMs = HANDOFF_AI_TIMEOUT_MS, url = process.env.OLLAMA_URL || 'http://172.20.0.1:11434', fetchImpl = fetch, force = false } = {}) {
   const settings = readLocalAiSettings(root)
   if (!force && (!settings.localAiEnabled || !settings.localAiHandoff)) return { ok: false, reason: 'disabled-by-toggle' }
   if (!String(user || assistant || '').trim()) return { ok: false, reason: 'empty' }
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), Math.max(100, Number(timeoutMs) || 8000))
+  const timer = setTimeout(() => controller.abort(), Math.max(100, Number(timeoutMs) || HANDOFF_AI_TIMEOUT_MS))
   try {
     const res = await fetchImpl(String(url).replace(/\/$/, '') + '/api/chat', {
       method: 'POST',
@@ -106,7 +108,7 @@ export async function polishHandoff(root, user, assistant, { timeoutMs = 8000, u
       body: JSON.stringify({
         model: process.env.LOCAL_AI_MODEL || 'qwen2.5:1.5b-instruct',
         stream: false,
-        options: { num_predict: 100, temperature: 0.2 },
+        options: { num_predict: HANDOFF_AI_NUM_PREDICT, temperature: 0.2 },
         messages: [
           { role: 'system', content: 'Ты — краткий помощник по передаче работы. Верни 2–3 предложения по-русски, только факты из текста, без выдумок.' },
           { role: 'user', content: 'Прошлая просьба: ' + short(user, 1200) + '\nОтвет: ' + short(assistant, 1600) + '\nСократи для новой сессии.' },
@@ -123,7 +125,7 @@ export async function polishHandoff(root, user, assistant, { timeoutMs = 8000, u
   } finally { clearTimeout(timer) }
 }
 
-export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.dsh/sessions', sessionId = '', now = new Date(), localAi = undefined, ollamaUrl = undefined, localAiTimeoutMs = 8000, localAiFetch = fetch } = {}) {
+export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.dsh/sessions', sessionId = '', now = new Date(), localAi = undefined, ollamaUrl = undefined, localAiTimeoutMs = HANDOFF_AI_TIMEOUT_MS, localAiFetch = fetch } = {}) {
   if (sessionId && !SESSION_ID_RE.test(sessionId)) throw new Error('bad-session')
   const file = sessionId ? findLogs(sessionsDir, sessionId)[0] || '' : newestLog(sessionsDir)
   if (!file) throw new Error('session-log-not-found')

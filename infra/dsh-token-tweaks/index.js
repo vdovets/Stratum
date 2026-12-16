@@ -9,11 +9,11 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { AI_DEFAULTS, AI_CATALOG, AI_TASK_KEY, runLocalAiTask } from './ai.mjs'
+import { AI_DEFAULTS, AI_CATALOG, AI_TASK_KEY, AI_TIMEOUT_MS, runLocalAiTask } from './ai.mjs'
 
 export const name = 'stratum-token-tweaks'
 export const inject = ['connection']
-export const VERSION = '0.2.0'
+export const VERSION = '0.2.1'
 const ROUTES = '/api/stratum-token-tweaks'
 
 export const DEFAULTS = {
@@ -129,7 +129,7 @@ export function apply(ctx, config = {}) {
       if (!Object.hasOwn(AI_TASK_KEY, task)) return json({ ok: false, error: 'bad-task' }, 400)
       const input = String(body?.input || '').slice(0, 8000)
       const settings = readSettings(root)
-      const result = await runLocalAiTask({ task, input, settings, timeoutMs: Number(config.aiTimeoutMs) || 12000 })
+      const result = await runLocalAiTask({ task, input, settings, timeoutMs: Number(config.aiTimeoutMs) || AI_TIMEOUT_MS })
       const payload = { ok: true, version: VERSION, result, at: new Date().toISOString() }
       try {
         mkdirSync(dirname(lastAiPath), { recursive: true })
