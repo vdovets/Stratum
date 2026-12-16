@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T17:37:10.817Z",
-  "commit": "e74bf948",
+  "generatedAt": "2026-12-16T17:46:49.924Z",
+  "commit": "2219bb99",
   "totals": {
-    "files": 1900,
-    "bytes": 18548538,
+    "files": 1901,
+    "bytes": 18553982,
     "byType": {
-      "docs": 835,
+      "docs": 836,
       "other": 33,
       "config": 242,
       "code": 373,
@@ -16,11 +16,11 @@
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6753867,
+      "docs": 6758796,
       "other": 220519,
-      "config": 560582,
-      "code": 3404383,
-      "tests": 1374745,
+      "config": 560821,
+      "code": 3404521,
+      "tests": 1374883,
       "assets": 5817850,
       "data": 150621,
       "shell": 265971
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "d0f60cf668a302e0fd72e01d268e0c9f97bdcf67b485b19d6776579965aabfe8"
+    "hash": "13a96e8f449ac41260084b2353cb0b513b8fd8fab52a29eeb1c1bfabe0eb1b99"
   },
   "modules": [
     {
@@ -260,8 +260,8 @@
       "description": "Spiral home inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.5.0: вкладка «Твики → Пресеты» + каталог пресетов; тесты; в профиле 0.2.0 — нужен рестарт DSH",
       "files": 26,
-      "bytes": 134232,
-      "hash": "763eb2f5856649c017cd0c400585a2322a831483f9011d0645a85facfe329763",
+      "bytes": 134753,
+      "hash": "ba6f420f5a4af0657a66fd6879dd0eba6ad49164059970b130f41868341cd713",
       "source": "package"
     },
     {
@@ -2483,8 +2483,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 42649,
-      "sha256": "784cae85b012eb1e6bd4dff40f7378d6f7cd0f014b03861a75682e6874cc24b6"
+      "bytes": 43256,
+      "sha256": "8c56626b41b72c416633701ed1f2e75614eded5c01a72886701fcd05aedfbf98"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2519,8 +2519,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 16681,
-      "sha256": "84e527a895cbdda52641d0cd9f20e5ed8254228deb9213bbd23e4e93fbe51f54"
+      "bytes": 16920,
+      "sha256": "e80260b8e6336a188d16f6db2c2cc32383c2c23a3c3d6ea24faab7b58c05c402"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -4521,6 +4521,12 @@
       "sha256": "fbe23bcbfe33376685343de396bdf0e66c2fc5eb9c9f9863501a3b80ffaf04d8"
     },
     {
+      "path": "docs/sessions/2026-12-16-tool-restrict-dispose.md",
+      "type": "docs",
+      "bytes": 3886,
+      "sha256": "b96a4a513eff04e5e0af9cd434982fc07c9e2acc2285879b32f484a3c29a1930"
+    },
+    {
       "path": "docs/sessions/2026-12-16-tools-map-1216.md",
       "type": "docs",
       "bytes": 3453,
@@ -4535,8 +4541,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 34592,
-      "sha256": "bff5944e4e9af2112317ed2bea961fe6432e23fd65254607a60b44510c9777d7"
+      "bytes": 34783,
+      "sha256": "4ec9b9bbd16a8f5ca697e960148e6b3d6b2b97cd6576b57630cb422bcc19fa18"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7643,14 +7649,14 @@
     {
       "path": "infra/spiral-home/presets/tool-restrict/index.js",
       "type": "code",
-      "bytes": 1476,
-      "sha256": "045b9a3db23dda69774aa6fbf90387539b08bb68b95ad92292e4b49898f7d047"
+      "bytes": 1614,
+      "sha256": "c071fa595a1c3e9404372802ed3c955bc53bda5516a2a1d4f09845a81a9d1470"
     },
     {
       "path": "infra/spiral-home/presets/tool-restrict/README.md",
       "type": "docs",
-      "bytes": 706,
-      "sha256": "f4a5b8aa3ae5df2b0343d7ec6cd8d9fe337983376673a20f96e4ada509162c9d"
+      "bytes": 951,
+      "sha256": "aed32da12760f1aa5f5244cb3dfa025f8b4b43a1d2c829a4e089050af7851d19"
     },
     {
       "path": "infra/spiral-home/README.md",
@@ -7697,8 +7703,8 @@
     {
       "path": "infra/spiral-home/test/tool-restrict.test.mjs",
       "type": "tests",
-      "bytes": 1584,
-      "sha256": "4fe523d6dc0e1f6bcd046fa3c33155c7750d4f26178fff8310cf8942d9747e53"
+      "bytes": 1722,
+      "sha256": "83562f95713ea238fab1609a10b3a8ff98ac7cd76b5b2468831fa1925a6f6431"
     },
     {
       "path": "infra/spiral-notes/CHANGELOG.md",
