@@ -108,7 +108,7 @@ test('bridge.bat: admin elevation, both processes, task with battery', () => {
   const bat = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.bat'), 'utf8')
   assert.match(bat, /RunAs/)
   assert.match(bat, /bridge\.ps1" -All/)
-  assert.match(bat, /ArgumentList/
+  assert.match(bat, /ArgumentList/)
   const ps1 = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.ps1'), 'utf8')
   assert.match(ps1, /AllowStartIfOnBatteries/)
   assert.match(ps1, /Start-Tunnel/)
