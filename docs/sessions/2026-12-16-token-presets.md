@@ -3,7 +3,7 @@ topic: Экономия токенов — пресеты, вкладка, ск�
 branch: feat/token-presets-1216
 worktree: .worktrees/token-presets-1216
 prs: []
-pr: —
+pr: '#894'
 status: ждёт ревью
 date: 2026-12-16
 guards: логик 6, навигатор 5, методист 3
