@@ -281,3 +281,4 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - Мост ноутбука одним файлом: самодостаточный `infra/laptop-bridge/laptop/bridge.bat` (сам запрашивает администратора; PowerShell встроен) — без аргументов поднимает `pwm serve-mcp` и ssh-туннель вместе, туннель переподключается сам; режимы `-Status`, `-InstallTask`, `-Stop`, `-RemoveTask`, `-Sensor`, `-Tunnel`.
 - Автозапуск: `bridge.bat -InstallTask` ставит задачу `dsh-laptop-bridge` при входе пользователя (AtLogOn, Highest, AllowStartIfOnBatteries); установка на ноутбуке не проверена — `bridge.bat -Status` показывает pwm, MCP :8000, ключ, sshd и задачу.
 - Ранее `-InstallTask` был только у `bridge.ps1` (исходник в репозитории; для работы bat не нужен) без настроек батареи и без подтверждения установки на ноутбуке.
+- Фикс 1.42.10: `@stratum/token-tweaks` 0.2.2 отдаёт в state версию 0.2.2 (таймаут 60 с), `scripts/dsh-install-plugins.sh` ставит с новым штампом без ручного mkdir бэкапа.

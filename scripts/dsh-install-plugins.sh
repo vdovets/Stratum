@@ -16,8 +16,8 @@ SRC="${DSH_SRC:-/srv/stratum/volume/infra}"
 LIVE="$ROOT/plugins-live"
 WEB="$ROOT/profiles/web"
 BAK="$ROOT/profile-backups/$STAMP"
-[ -d "$BAK" ] || { echo "нет бэкапа $BAK" >&2; exit 2; }
 if [ "$MODE" = rollback ]; then
+  [ -d "$BAK" ] || { echo "нет бэкапа $BAK" >&2; exit 2; }
   for d in "$@"; do
     [ -d "$BAK/$d" ] || { echo "нет бэкапа плагина $BAK/$d" >&2; exit 2; }
     rm -rf "$LIVE/$d"
