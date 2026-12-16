@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T07:27:22.833Z",
-  "commit": "7f2cbf2",
+  "generatedAt": "2026-12-16T07:35:40.076Z",
+  "commit": "299460d",
   "totals": {
-    "files": 1707,
-    "bytes": 17756458,
+    "files": 1708,
+    "bytes": 17763511,
     "byType": {
-      "docs": 747,
+      "docs": 748,
       "other": 32,
       "config": 211,
       "code": 338,
@@ -16,9 +16,9 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6402337,
+      "docs": 6407208,
       "other": 207375,
-      "config": 459216,
+      "config": 461398,
       "code": 3173428,
       "tests": 1309913,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "f9a73f57e4a574883d6a628693b607ce5160d8365b56adf69cc93fbc4861ca57"
+    "hash": "6dcb76a81c9cd516424ce7695dc4e08a95ce32196f390018435ee02de4f33126"
   },
   "modules": [
     {
@@ -563,8 +563,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 14360,
-      "sha256": "b4747d708b94ce70c8aadadd774fcf7c4a373a8f6f135063f1f1eb6dc1c9e058"
+      "bytes": 14746,
+      "sha256": "12dee8fb167978cfd20e7a6e6a5293217ff19eec619e72051e2752e40a205690"
     },
     {
       "path": "docs/access.md",
@@ -4221,6 +4221,12 @@
       "sha256": "f7b5a94b46cb7c7548f66d03b94e3bd38f53b806a3bfcb6ac95a6001c8a4a6f8"
     },
     {
+      "path": "docs/stacks-policy.md",
+      "type": "docs",
+      "bytes": 4485,
+      "sha256": "5addec7bb3215af87142b7330a1bdbf9fd016b8066ae72f10fa3b0f52f51d28d"
+    },
+    {
       "path": "docs/stratum-mcp-deploy-log.md",
       "type": "docs",
       "bytes": 9572,
@@ -5525,8 +5531,8 @@
     {
       "path": "infra/dsh/docker-compose.yml",
       "type": "config",
-      "bytes": 4013,
-      "sha256": "c1a7f98f181b41bb38d5bb7ff689507f58c47bee576e6d40f8ee8ea06cc3ef00"
+      "bytes": 6195,
+      "sha256": "3049cf6a559079bd409e38ad8faaec0a7ffdf6d2872fe407d6840a966584382f"
     },
     {
       "path": "infra/dsh/Dockerfile",

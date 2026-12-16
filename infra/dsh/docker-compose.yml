@@ -30,7 +30,9 @@ services:
     networks:
       - proxy_net
 
+  # Агентский контейнер DSH: web-профиль, слушает свой IP на порту 3080 (наружу не публикуется).
   dsh:
+    # Образ агентской среды; тег фиксирует версию DSH и доработки PWM.
     image: stratum/dsh:0.2.2-rc.5-pwm
     container_name: dsh
     restart: unless-stopped
@@ -40,7 +42,9 @@ services:
     # в /root/.dsh/web.log; stdout остаётся виден в docker logs (tee).
     entrypoint: ["/usr/local/bin/web-entrypoint.sh"]
     environment:
+      # DSH_HOME — каталог профиля/настроек DSH внутри контейнера (том /opt/stacks/dsh/home).
       DSH_HOME: /root/.dsh
+      # Ключ DeepSeek для прямых вызовов (значение приходит из Portainer env, не из git).
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
     volumes:
       - /opt/stacks/dsh/home:/root/.dsh
@@ -63,12 +67,40 @@ services:
   # запросе дешевле на ~6,5k токенов, а любой инструмент остаётся доступен через
   # `sensor_call`. Слушает 0.0.0.0 внутри сети proxy_net; порт наружу не выставляется,
   # агент ходит на http://laptop-proxy:8412/mcp (infra/laptop-proxy/README.md).
+  # Прокси сенсора Perplexity: 4 инструмента вместо 34 (~6,5k токенов экономии).
   laptop-proxy:
     image: node:22-alpine
     command: ["node", "/app/index.mjs", "--host", "0.0.0.0", "--port", "8412", "--upstream", "http://172.20.0.1:8410/mcp"]
     restart: unless-stopped
     volumes:
       - /opt/stacks/dsh/laptop-proxy/index.mjs:/app/index.mjs:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+  # MCP-шлюз Spiral Home (16.12.2026): один MCP-сервер на 3 мета-инструмента
+  # (mcp_servers/mcp_tools/mcp_call), схема 697 символов ≈174 токена вместо
+  # ~51k токенов схем Yandex 360/search/laptop. Образец — laptop-proxy.
+  # Конфиг с upstream-URL и токенами — только на хосте (600, не в git);
+  # агент ходит на http://spiral-gateway:8413/mcp; порт наружу не открывается.
+  spiral-gateway:
+    # Тот же лёгкий образ, что у laptop-proxy: только Node.js и наш index.mjs.
+    image: node:22-alpine
+    container_name: spiral-gateway
+    # Запуск: шлюз на 0.0.0.0:8413 (внутри proxy_net), конфиг /app/config.json (ro).
+    command: ["node", "/app/index.mjs", "--host", "0.0.0.0", "--port", "8413", "--config", "/app/config.json"]
+    restart: unless-stopped
+    volumes:
+      # Код шлюза из репозитория (только чтение).
+      - /srv/stratum/volume/infra/spiral-home/gateway/index.mjs:/app/index.mjs:ro
+      # Конфиг серверов и токенов — файл на хосте (600), в git не попадает.
+      - /opt/stacks/dsh/spiral-gateway.config.json:/app/config.json:ro
     logging:
       driver: json-file
       options:
