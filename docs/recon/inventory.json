@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T18:15:23.572Z",
-  "commit": "afdeb478",
+  "generatedAt": "2026-12-16T18:49:37.129Z",
+  "commit": "5f1fb195",
   "totals": {
-    "files": 1922,
-    "bytes": 18669012,
+    "files": 1923,
+    "bytes": 18675435,
     "byType": {
-      "docs": 847,
+      "docs": 848,
       "other": 33,
       "config": 242,
       "code": 378,
@@ -16,13 +16,13 @@
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6828722,
+      "docs": 6833525,
       "other": 220519,
       "config": 563831,
       "code": 3432971,
       "tests": 1386700,
       "assets": 5817850,
-      "data": 150621,
+      "data": 152241,
       "shell": 267798
     },
     "modules": 36,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "32f8b2ae64c5f135bfd9849aa6af07e122ce5e3d07fa3a8453ddec345ab6ad9f"
+    "hash": "0c34fdfa693c15a58e62d11ee7dc1f98d109778946f319f4a92ac78f5c26f666"
   },
   "modules": [
     {
@@ -941,8 +941,8 @@
     {
       "path": "docs/decisions/0025-memory-layers-beacons-pilot.md",
       "type": "docs",
-      "bytes": 4100,
-      "sha256": "b1c566ddef9583c50aaa8be642ac670429687d88f91dbd6b1bec78597525f487"
+      "bytes": 4535,
+      "sha256": "baa7a07476ae89f775d0930b1917d781c68283c6d72781f9d23689457611f0dc"
     },
     {
       "path": "docs/dgs-clean-install.md",
@@ -2681,8 +2681,8 @@
     {
       "path": "docs/prompts/avatar-1.md",
       "type": "docs",
-      "bytes": 10793,
-      "sha256": "b9abd453b47b9737a5f8d3c9cad5623eb8de3b92ea29cb7725fd890f1b00a7d6"
+      "bytes": 10919,
+      "sha256": "308f46e956ab8500ebd48d2ef270e95b599c02fcbc16997608f3c6f04eb24278"
     },
     {
       "path": "docs/prompts/beacons-1.md",
@@ -2711,8 +2711,8 @@
     {
       "path": "docs/prompts/index.md",
       "type": "docs",
-      "bytes": 3272,
-      "sha256": "0042f469ed34372cb503d6ac95b17ffc23ed625af124bed04625d55af528d358"
+      "bytes": 3267,
+      "sha256": "c3089f7e78a367614303f015a374f1ea28a407061e3056f84bbf4c090d5f9ba3"
     },
     {
       "path": "docs/prompts/ingress-receiver-1.md",
@@ -4563,6 +4563,12 @@
       "sha256": "0c3af21de000cc561e71c00dcc18bbba3e78823a8f1c9cbbc3224dd99b877f7c"
     },
     {
+      "path": "docs/sessions/2026-12-16-spiral-memory-owner-yes.md",
+      "type": "docs",
+      "bytes": 3990,
+      "sha256": "ff4e414e3e927dae53bee74164e3d16bb1fe81fa77f07ce0e491d106079f78e5"
+    },
+    {
       "path": "docs/sessions/2026-12-16-spiral-memory.md",
       "type": "docs",
       "bytes": 4009,
@@ -4607,8 +4613,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 35947,
-      "sha256": "6801b9d7b4062b7d39735e3b78b5188971065c5e6c9ea531c0a23f169ec48ed5"
+      "bytes": 36193,
+      "sha256": "6488fee6abc3ff734368943ad3fd41b0afb4b835a8c4aba3fb6150017bab3ec0"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4637,8 +4643,8 @@
     {
       "path": "docs/spiral/beacons.md",
       "type": "docs",
-      "bytes": 19646,
-      "sha256": "24aa754a9ff4849893df32725221ca1e95187bf4d416688cdda9338f07747aaf"
+      "bytes": 19657,
+      "sha256": "50bce110eb94b95b277bed50121876528b2992bad48c28dd045f010d7641ab85"
     },
     {
       "path": "docs/spiral/charter.md",
@@ -4673,8 +4679,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 136749,
-      "sha256": "5663a4e3e332f507b32b5f29759d3b94ef49f95bc9af7529731359a9be6579e3"
+      "bytes": 138369,
+      "sha256": "c897f387755f1b9aeca50e22b45b42b5792b131f453ab523a7456b2cef0af662"
     },
     {
       "path": "docs/spiral/incidents/README.md",
