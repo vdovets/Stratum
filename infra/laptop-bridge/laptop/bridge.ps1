@@ -132,6 +132,9 @@ if ($Status -or (-not $All -and -not $Sensor -and -not $Tunnel -and -not $Instal
 if ($InstallTask) { Install-Task; return }
 
 if ($All) {
+  if (-not (Resolve-Pwm)) { throw 'pwm не установлен: uv tool install perplexity-web-mcp-cli' }
+  if (-not (Test-Path $KeyPath)) { throw "нет ключа: $KeyPath" }
+  if (-not (Test-Command ssh)) { throw 'нет ssh.exe (компонент OpenSSH Client в Windows)' }
   Stop-Tunnel
   if (Test-McpPort) {
     Write-Host "MCP уже слушает :$LocalMcpPort — сенсор не перезапускаю"

@@ -1025,3 +1025,9 @@ Discover и 282 официальных пакета. Наше измерение
 | `@stratum/spiral-notes` | 0.2.0 | заметки из выделения + кандидаты в память (карантин, ручное повышение, экспорт с redaction); локально | `stratum-spiral-notes` |
 | `@stratum/spiral-bookmarks` | 0.3.0 | закладки/хроношкала/контекст возврата; авто-закладка opt-in; реальные якоря DSH; локально | `stratum-spiral-bookmarks` |
 | `@stratum/spiral-home` | 0.3.0 | вкладка «Плагины»: папки плагинов из реестра кода и `package.json`, поиск/фильтр; read-only | `stratum-spiral-home` |
+
+## Live-обновление своих плагинов в plugins-live (16.12.2026)
+
+Профиль `web` уже ссылается на `/root/.dsh/plugins-live/*` через `link:` (`@stratum/token-tweaks`, `@stratum/session-handoff` и др.), поэтому обновление версии — замена файлов в `plugins-live` с бэкапом, строгим `diff -rq` и рестартом DSH; повторная установка через `plugin_manager` не требуется (бандл и строка профиля не меняются, версия фиксируется в `package.json`/`CHANGELOG.md` и здесь).
+- `@stratum/token-tweaks` 0.2.1 и `@stratum/session-handoff` 0.2.1 — установлены в live 16.12 скриптом `scripts/dsh-install-plugins.sh 20261216-local-ai-021 ...` (бэкап `profile-backups/20261216-local-ai-021`), рестарт — `scripts/dsh-restart-dsh.sh`; аудит: наш код, изменения — таймауты/num_predict, запросов наружу нет.
+- Откат: `scripts/dsh-install-plugins.sh --rollback 20261216-local-ai-021 dsh-token-tweaks dsh-session-handoff` + рестарт DSH.
