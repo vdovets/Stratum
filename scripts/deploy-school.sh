@@ -48,6 +48,7 @@ ssh_run "sudo mkdir -p /opt/stacks/school '$BACKUP_DIR' && sudo chmod 700 '$BACK
   if sudo test -d /opt/stacks/school/html; then sudo cp -a /opt/stacks/school/html '$BACKUP_DIR/html' && sudo cp -a /opt/stacks/school/html /opt/stacks/school/html.bak-$STAMP; fi && \
   if sudo test -f /opt/stacks/school/nginx.conf; then sudo cp -a /opt/stacks/school/nginx.conf '$BACKUP_DIR/nginx.conf' && sudo cp -a /opt/stacks/school/nginx.conf /opt/stacks/school/nginx.conf.bak-$STAMP; fi && \
   f=\$(sudo docker inspect school --format '{{index .Config.Labels \"com.docker.compose.project.config_files\"}}' 2>/dev/null || true); \
+  case \"\$f\" in /data/*) f=\"/var/lib/docker/volumes/portainer_data/_data/\${f#/data/}\";; esac; \
   if [ -n \"\$f\" ] && sudo test -f \"\$f\"; then sudo cp -a \"\$f\" '$BACKUP_DIR/docker-compose.yml'; fi; \
   sudo docker inspect school --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null | cut -d= -f1 | sort -u | sudo tee '$BACKUP_DIR/env.names' >/dev/null || true; \
   printf 'Профиль DSH не используется: стек school — статический nginx.\n' | sudo tee '$BACKUP_DIR/profile.note' >/dev/null; \

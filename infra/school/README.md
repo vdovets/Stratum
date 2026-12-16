@@ -57,8 +57,9 @@ bash scripts/deploy-school.sh --no-npm   # только сайт и стек
 
 Доступ: NPM-хост `ai-school.offlinenet.io` → `school:80`, Access List
 `Stratum_admin` (id 1), TLS Let's Encrypt. DNS — A-запись на `82.23.177.216`.
-Откат: вернуть `/opt/stacks/school/html` и `nginx.conf` из бэкапов
-`*.bak-<штамп>`; стек `school` остановить в Portainer; NPM-хост отключить.
+Откат: `sudo /srv/stratum/volume/inbox/backups/<штамп>-school/rollback.sh`
+(вернёт html/nginx из каталога бэкапа и перезапустит контейнер); стек `school`
+остановить в Portainer; NPM-хост отключить.
 
 ## Прогресс и «не терять ничего»
 

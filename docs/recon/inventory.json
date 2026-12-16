@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T14:49:28.650Z",
-  "commit": "9b2ffa28",
+  "generatedAt": "2026-12-16T15:00:23.202Z",
+  "commit": "b0856416",
   "totals": {
     "files": 1851,
-    "bytes": 18379161,
+    "bytes": 18380971,
     "byType": {
       "docs": 808,
       "other": 32,
@@ -16,14 +16,14 @@
       "shell": 75
     },
     "typeBytes": {
-      "docs": 6628798,
+      "docs": 6629653,
       "other": 207375,
-      "config": 545962,
+      "config": 546816,
       "code": 3409216,
       "tests": 1368020,
       "assets": 5817850,
       "data": 149496,
-      "shell": 252444
+      "shell": 252545
     },
     "modules": 36,
     "codeModules": 27,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "bc7b462d7441f237eba3d079660cc91d524c7278a85def356705a488af1e81b4"
+    "hash": "422658605f3724cfeb051dd8dbb0dfee9c62eedfdeef072092d33d67489ad10a"
   },
   "modules": [
     {
@@ -1385,8 +1385,8 @@
     {
       "path": "docs/history/2026-12-16-school-deploy.md",
       "type": "docs",
-      "bytes": 3259,
-      "sha256": "c9a2002e364a903c035405b68076b877151193ba9b1697f53f84b4943d035647"
+      "bytes": 3910,
+      "sha256": "f51112f9bed1201fdc32e0ab9921a20231692d42d33af64ef93782153a44981f"
     },
     {
       "path": "docs/history/2026-12-16-spiral-guards-plugin.md",
@@ -2243,8 +2243,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 17002,
-      "sha256": "ccf859d9029e46035172c5e7836ae4169adff30c073d4a931dd58eecfc89235b"
+      "bytes": 17856,
+      "sha256": "7583be4eb79e1aa005c772459776ae55cdecd92347bc839757539937ca616f90"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -3065,8 +3065,8 @@
     {
       "path": "docs/school.md",
       "type": "docs",
-      "bytes": 4382,
-      "sha256": "75ed4610986b6388cac8865d4d6686e57c0026370eaf892a1887c48e9dbc201a"
+      "bytes": 4503,
+      "sha256": "3ac6178fb911903e8786885b72cce86ced2af3b1b43da1cfe2279ee9f083c18e"
     },
     {
       "path": "docs/secrets-contour.md",
@@ -7145,8 +7145,8 @@
     {
       "path": "infra/school/README.md",
       "type": "docs",
-      "bytes": 5485,
-      "sha256": "1ae7caaa7203bf6d3e06ba7f0d66cabbcd8f952127e22053cb639557979d74e6"
+      "bytes": 5568,
+      "sha256": "7578188a17f9b1eddec1287e5a5029b7ff0fe187dee1f88be27690a6259587e6"
     },
     {
       "path": "infra/school/rollback.sh",
@@ -10217,8 +10217,8 @@
     {
       "path": "scripts/deploy-school.sh",
       "type": "shell",
-      "bytes": 5462,
-      "sha256": "ef455dbd399b4626c4324c75a04219edd9e32910b73f81140216c3df0e040490"
+      "bytes": 5563,
+      "sha256": "04179d9baf208af1135b70f222cce7169f050d8ac248073aaa88ed2ea2ba64e9"
     },
     {
       "path": "scripts/deploy-spiral-site.sh",

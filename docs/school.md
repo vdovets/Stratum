@@ -33,8 +33,10 @@ List `Stratum_admin` (id 1).
 - Сборка/проверки: `SCHOOL_OUT=/tmp/school SCHOOL_COMMIT=test node infra/school/build.mjs`
   и `node --test infra/school/test/school.test.mjs`.
 - Выкладка: `bash scripts/deploy-school.sh` (html, nginx, стек `school`, NPM-хост
-  с Access List 1, сертификат Let's Encrypt). Бэкапы: `/opt/stacks/school/html.bak-*`.
-- Откат: вернуть html/nginx.conf из бэкапа; стек остановить в Portainer; NPM-хост
+  с Access List 1, сертификат Let's Encrypt). Бэкап перед изменением:
+  `/srv/stratum/volume/inbox/backups/<штамп>-school/` (compose, nginx.conf, html,
+  env.names, profile.note, rollback.sh).
+- Откат: `sudo .../rollback.sh` из бэкапа; стек остановить в Portainer; NPM-хост
   отключить.
 
 ## Границы и следующий шаг

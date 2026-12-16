@@ -10,7 +10,7 @@
   сертификат Let's Encrypt **23** (до 2027-03-16), SSL forced.
 - DNS `ai-school.offlinenet.io` A → `82.23.177.216` (запись создана владельцем).
 - Коммит сборки: `32433f9d` (ветка `feat/school-1`), версия школы 0.1.0,
-  хеш `/versions.html` `254cabfbdbcb…` (полный — в `<meta name=page-hash>`).
+  хеш `/versions.html` `9b49f47c4557…` (полный — в `<meta name=page-hash>`); повторная выкладка после ревью — коммит `b0856416`.
 
 ## Где видно
 
@@ -38,16 +38,21 @@ sudo docker exec school ls /usr/share/nginx/html
 
 Первый запуск `deploy-school.sh`: `npm-cert.mjs` копировался в контейнер как
 `.mjs`, а в Node 26 `.mjs` — ESM, `require` упал. Исправлено: в контейнер
-копируется как `/tmp/npm-cert.cjs`; сертификат выпущен вручную тем же скриптом
-(вывод: certificate 23, host 24 ssl true). Скрипт поправлен в ветке.
+копируется как `/tmp/npm-cert.cjs`; сертификат выпущен тем же скриптом
+(certificate 23, host 24 ssl true).
+Повторная выкладка после ревью (коммит `b0856416`): перед изменением создан
+бэкап `/srv/stratum/volume/inbox/backups/20261216-144934-school/` —
+`docker-compose.yml`, `nginx.conf`, `html/`, `env.names`, `profile.note`,
+`rollback.sh`; стек обновлён (id 22), сайт 7 страниц + версии, HTTPS 401.
+Первый деплой шёл в новый стек без прежнего состояния (бэкапить было нечего);
+теперь у каждой следующей выкладки бэкап и `rollback.sh` — часть скрипта.
 
 ## Откат
 
-1. HTML: вернуть из `/opt/stacks/school/html.bak-<штамп>` (первый деплой —
-   бэкапа ещё не было, откат = остановить стек).
-2. Nginx: `/opt/stacks/school/nginx.conf.bak-<штамп>`.
-3. Portainer: остановить/удалить стек `school`.
-4. NPM: отключить host 24; DNS-запись убирает владелец.
+1. Безопасный откат: `sudo /srv/stratum/volume/inbox/backups/<штамп>-school/rollback.sh`
+   (вернёт html/nginx и перезапустит контейнер; compose лежит рядом для сверки).
+2. Portainer: остановить/удалить стек `school`.
+3. NPM: отключить host 24; DNS-запись убирает владелец.
 
 ## Связанные документы
 
