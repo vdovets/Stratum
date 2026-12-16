@@ -22,6 +22,8 @@ jobs:
         run: node --test infra/dsh-control/test/*.test.mjs
       - name: Тесты Spiral Home (панель, порядок в меню)
         run: node --test infra/spiral-home/test/*.test.mjs
+      - name: Бюджет контекста (AGENTS и скиллы)
+        run: node scripts/context-budget.mjs --check
       - name: Тесты Spiral Notes (слот заметок)
         run: node --test infra/spiral-notes/test/*.test.mjs
       - name: Тесты Spiral Bookmarks (слот закладок, контекст возврата)

@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+// preset-report — цена пресетов Spiral Home в токенах схемы инструментов.
+//
+// Считает по одному и тому же методу, что token-report --schema: JSON схемы
+// инструмента / 4. Схемы берутся из установленного tool-catalog DSH
+// (JSON.stringify({name, description, parameters})), MCP-шлюз — из
+// infra/spiral-home/gateway/index.mjs. Оценка, не живой замер сессии:
+// после включения патча в профиль сверить `node scripts/token-report.mjs --schema`.
+//
+//   node scripts/preset-report.mjs --write   # обновить presets/catalog.json
+//   node scripts/preset-report.mjs --check   # проверить, что каталог совпадает
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { TOOLS as GATEWAY_TOOLS } from '../infra/spiral-home/gateway/index.mjs'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const PRESETS_DIR = join(ROOT, 'infra', 'spiral-home', 'presets')
+const CATALOG = join(PRESETS_DIR, 'catalog.json')
+
+function dshRoot() {
+  const candidates = [
+    process.env.DSH_ROOT,
+    '/usr/local/lib/node_modules/@deepseek-ai/dsh',
+    join(ROOT, 'node_modules', '@deepseek-ai', 'dsh'),
+  ].filter(Boolean)
+  return candidates.find((dir) => existsSync(join(dir, 'docs', 'tool-catalog.md')))
+}
+
+function parseToolCatalog(text) {
+  const tools = new Map()
+  let pkg = null
+  let current = null
+  let desc = []
+  let json = null
+  for (const line of text.split('\n')) {
+    const h2 = /^## `([^`]+)`/.exec(line)
+    if (h2) { pkg = h2[1]; current = null; continue }
+    const h3 = /^### `([^`]+)`/.exec(line)
+    if (h3) {
+      if (current && json) addTool(tools, pkg, current, desc, json)
+      current = h3[1]; desc = []; json = null; continue
+    }
+    if (!current) continue
+    if (line.startsWith('```json')) { json = ''; continue }
+    if (json !== null) {
+      if (line.startsWith('```')) { addTool(tools, pkg, current, desc, json); json = null; continue }
+      json += line + '\n'
+      continue
+    }
+    if (line.startsWith('Source:') || line.startsWith('<a id=')) continue
+    if (line.trim()) desc.push(line.trim())
+  }
+  if (current && json) addTool(tools, pkg, current, desc, json)
+  return tools
+}
+
+function addTool(tools, pkg, name, desc, jsonText) {
+  if (!pkg) return
+  let parameters
+  try { parameters = JSON.parse(jsonText) } catch { return }
+  const description = desc.join('\n\n')
+  const list = tools.get(pkg) || []
+  list.push({ name, description, parameters })
+  tools.set(pkg, list)
+}
+
+function parsePresetFile(file) {
+  const text = readFileSync(join(PRESETS_DIR, file), 'utf8')
+  const lines = text.split('\n')
+  const entries = []
+  for (let i = 0; i < lines.length; i += 1) {
+    const m = /^(\s*)- id:\s*(\S+)/.exec(lines[i])
+    if (!m) continue
+    const indent = m[1].length
+    const block = []
+    for (let j = i; j < lines.length; j += 1) {
+      if (j > i) {
+        const next = /^(\s*)- id:/.exec(lines[j])
+        if (next && next[1].length <= indent) break
+      }
+      block.push(lines[j])
+    }
+    const body = block.join('\n')
+    const nameLine = block.find((line) => /^\s+name:/.test(line))
+    const nameMatch = nameLine && /name:\s*['"]?([^'"\s]+)['"]?/.exec(nameLine)
+    if (!nameMatch) continue
+    const name = nameMatch[1]
+    if (name === 'cordis:group') continue
+    const disabledWinOnly = /disabled:\s*!!js process\.platform !== 'win32'/.test(body)
+    const disabledOther = /disabled:\s*!!js process\.platform === 'win32'/.test(body)
+    if (process.platform !== 'win32' && disabledWinOnly) continue
+    if (process.platform === 'win32' && disabledOther) continue
+    const toolName = (/toolName:\s*(\S+)/.exec(body) || [])[1]
+    const applyPatch = /applyPatch:\s*true/.test(body)
+    entries.push({ id: m[2], name, toolName, applyPatch })
+  }
+  const header = {
+    id: (/^\s{8}id:\s*(\S+)/m.exec(text) || [])[1] || '',
+    name: (/^\s{8}name:\s*(.+)$/m.exec(text) || [])[1]?.trim().replace(/^["']|["']$/g, '') || '',
+    description: (/^\s{8}description:\s*(.+)$/m.exec(text) || [])[1]?.trim().replace(/^["']|["']$/g, '') || '',
+    order: Number((/^\s{8}order:\s*(\d+)/m.exec(text) || [])[1] || 0),
+  }
+  return { file, header, entries }
+}
+
+function pluginTools(entry, catalog) {
+  const pkgTools = catalog.get(entry.name) || []
+  if (entry.name === '@deepseek-ai/dsh-tool-fs') {
+    return pkgTools.filter((tool) => tool.name !== 'apply_patch' || entry.applyPatch)
+  }
+  if (entry.name === '@deepseek-ai/dsh-tool-subagent') {
+    if (entry.toolName === 'subagent_fork') {
+      const base = pkgTools.find((tool) => tool.name === 'subagent') || pkgTools[0]
+      return base ? [{ ...base, name: 'subagent_fork' }] : []
+    }
+    return pkgTools
+  }
+  if (entry.name === '@deepseek-ai/dsh-mcp-client') {
+    return GATEWAY_TOOLS.map((tool) => ({
+      name: `mcp__spiral_gateway__${tool.name}`,
+      description: tool.description,
+      parameters: tool.inputSchema,
+    }))
+  }
+  return pkgTools
+}
+
+export function measure({ catalog } = {}) {
+  const dsh = dshRoot()
+  if (!dsh) throw new Error('не найден DSH tool-catalog; задайте DSH_ROOT')
+  const tools = catalog || parseToolCatalog(readFileSync(join(dsh, 'docs', 'tool-catalog.md'), 'utf8'))
+  const files = readdirSync(PRESETS_DIR).filter((name) => name.endsWith('.patch.yml')).sort()
+  const presets = []
+  for (const file of files) {
+    const parsed = parsePresetFile(file)
+    const seen = new Set()
+    const toolRows = []
+    for (const entry of parsed.entries) {
+      for (const tool of pluginTools(entry, tools)) {
+        if (seen.has(tool.name)) continue
+        seen.add(tool.name)
+        toolRows.push(tool)
+      }
+    }
+    const chars = toolRows.reduce((n, tool) => n + JSON.stringify(tool).length, 0)
+    presets.push({
+      id: parsed.header.id,
+      name: parsed.header.name,
+      description: parsed.header.description,
+      order: parsed.header.order,
+      tokens: Math.round(chars / 4),
+      tools: toolRows.length,
+      mcp: parsed.entries.some((entry) => entry.name === '@deepseek-ai/dsh-mcp-client'),
+      file,
+    })
+  }
+  presets.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+  return {
+    schema: 1,
+    method: 'tool-catalog DSH JSON.stringify({name,description,parameters})/4 + gateway schema; Linux; оценка',
+    presets,
+  }
+}
+
+function main() {
+  const args = process.argv.slice(2)
+  const result = measure()
+  const text = JSON.stringify(result, null, 2) + '\n'
+  if (args.includes('--write')) {
+    writeFileSync(CATALOG, text)
+    for (const row of result.presets) console.log(`${row.id}: ${row.tokens} токенов, инструментов ${row.tools}, MCP ${row.mcp ? 'да' : 'нет'}`)
+    return 0
+  }
+  if (args.includes('--check')) {
+    if (!existsSync(CATALOG)) { console.error('нет presets/catalog.json — запустите --write'); return 1 }
+    const current = readFileSync(CATALOG, 'utf8')
+    if (current !== text) { console.error('presets/catalog.json устарел — запустите node scripts/preset-report.mjs --write'); return 1 }
+    console.log(`цены пресетов: сходится (${result.presets.length})`)
+    return 0
+  }
+  console.log(text)
+  return 0
+}
+
+if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) process.exit(main())

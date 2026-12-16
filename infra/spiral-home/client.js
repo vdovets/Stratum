@@ -21,7 +21,9 @@ window.__ModuleLoader__.load({
       { id: 'map', title: 'Живая схема' },
       { id: 'plugins', title: 'Плагины' },
       { id: 'finance', title: 'Финансы' },
+      { id: 'tweaks', title: 'Твики' },
     ]
+    const actions = { startSession: null, listPresets: null }
 
     const SECTIONS = [
       {
@@ -453,6 +455,39 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function TweaksTab({ presets, roster, message, onStart }) {
+      const live = roster ? new Map(roster.map((row) => [row.id, row])) : null
+      return h('section', { style: S.section, 'data-spiral-tweaks': true },
+        h('h2', { style: S.h2 }, 'Твики'),
+        h('h3', { style: S.h3 }, 'Пресеты'),
+        h('p', { style: S.meta }, 'Смена набора инструментов сбрасывает prefix-кэш провайдера; пресет применяется только к новой сессии.'),
+        message ? h('p', { style: S.meta, role: 'status', 'aria-live': 'polite' }, message) : null,
+        presets.length
+          ? h('ul', { style: S.list }, presets.map((preset) => {
+            const row = live ? live.get(preset.id) : undefined
+            const unavailable = Boolean(live) && !row
+            const broken = Boolean(row && row.broken)
+            return h('li', { key: preset.id, style: S.row, 'data-preset': preset.id },
+              h('div', { style: S.rowTop },
+                h('b', { style: S.itemTitle }, preset.name),
+                h('span', { style: S.badge }, `≈ ${fmtNum(preset.tokens)} токенов (оценка)`),
+              ),
+              h('div', { style: S.meta }, [preset.id, `инструментов ${preset.tools}`, preset.mcp ? 'MCP-шлюз' : 'без MCP'].join(' · ')),
+              preset.description ? h('div', { style: S.noteText }, preset.description) : null,
+              h('div', { style: S.mapRow },
+                h('button', {
+                  type: 'button', style: S.button, disabled: unavailable || broken,
+                  onClick: () => onStart(preset.id),
+                  title: unavailable ? 'Пресет не подключён в профиль — вставьте patch в профиль и перезапустите DSH' : '',
+                }, `Новая сессия в режиме ${preset.name}`),
+                live ? h('span', { style: S.badge }, unavailable ? 'не подключён' : broken ? 'сломан' : 'подключён') : null,
+              ),
+            )
+          }))
+          : h('p', { style: S.empty }, 'Каталог пресетов не найден.'),
+      )
+    }
+
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
       const [tab, setTab] = useState('overview')
@@ -462,6 +497,8 @@ window.__ModuleLoader__.load({
       const [finance, setFinance] = useState(null)
       const [financeError, setFinanceError] = useState('')
       const [financeLoading, setFinanceLoading] = useState(false)
+      const [roster, setRoster] = useState(null)
+      const [presetMessage, setPresetMessage] = useState('')
       const rootRef = useRef(null)
       const inflight = useRef(false)
       const canFullscreen = typeof document !== 'undefined' &&
@@ -513,6 +550,18 @@ window.__ModuleLoader__.load({
       }, [tab])
 
       useEffect(() => {
+        if (tab !== 'tweaks' || roster || !actions.listPresets) return
+        let alive = true
+        actions.listPresets()
+          .then((rows) => { if (alive && Array.isArray(rows)) setRoster(rows) })
+          .catch((err) => {
+            if (!alive) return
+            setPresetMessage('Живой список пресетов недоступен: ' + (err instanceof Error ? err.message : String(err)))
+          })
+        return () => { alive = false }
+      }, [tab, roster])
+
+      useEffect(() => {
         load()
         const timer = setInterval(load, REFRESH_MS)
         return () => clearInterval(timer)
@@ -541,6 +590,20 @@ window.__ModuleLoader__.load({
       const notes = (snapshot && snapshot.notes) || []
       const events = (snapshot && snapshot.events) || []
       const plugins = (snapshot && snapshot.plugins) || []
+      const presets = (snapshot && snapshot.presets) || []
+
+      const startPreset = (id) => {
+        if (!actions.startSession) {
+          setPresetMessage('Создание сессии недоступно: uiWorkspace не подключён.')
+          return
+        }
+        try {
+          actions.startSession(id)
+          setPresetMessage('Открываю новую сессию в выбранном режиме…')
+        } catch (err) {
+          setPresetMessage('Не удалось создать сессию: ' + (err instanceof Error ? err.message : String(err)))
+        }
+      }
 
       return h('div', { ref: rootRef, style: S.page, 'data-spiral-home': true },
         h('header', { style: S.head },
@@ -638,8 +701,7 @@ window.__ModuleLoader__.load({
               )))
               : h('p', { style: S.empty }, 'Событий нет.'),
           ),
-  
-  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : h(PluginsTab, { plugins }),
+  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : h(PluginsTab, { plugins }),
 
         h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Разделы портала'),
@@ -658,13 +720,25 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('footer', { style: S.foot },
-          'Spiral Home v0.3 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
+          'Spiral Home v0.5 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
       )
     }
 
     return {
-      inject: ['slots'],
+      inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
+        actions.startSession = (id) => {
+          const workspace = ctx.uiWorkspace || (typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null)
+          if (!workspace || typeof workspace.startSession !== 'function') throw new Error('uiWorkspace недоступен')
+          workspace.startSession(undefined, { clearPreviousDraft: false, agentPreset: id })
+        }
+        actions.listPresets = async () => {
+          const remote = ctx.remote || (typeof ctx.get === 'function' ? ctx.get('remote') : null)
+          if (!remote || !remote.agentPresets || typeof remote.agentPresets.list !== 'function') return null
+          const result = await remote.agentPresets.list()
+          if (!result || result.ok !== true) throw new Error(result && result.error ? result.error.message : 'список пресетов недоступен')
+          return (result.value && result.value.presets) || []
+        }
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',
           id: PANEL_ID,

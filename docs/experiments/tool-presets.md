@@ -1,6 +1,6 @@
 # Пресеты и ToolRestriction в Spiral Home — план реализации (16.12.2026)
 
-Статус: **исследование API + спецификация; код вкладки ещё не написан**.
+Статус: **пресеты и вкладка «Твики → Пресеты» реализованы 16.12; открыто включение в профиль и живой замер**.
 
 ## Что проверено по исходникам DSH
 
@@ -87,3 +87,17 @@ context-global restriction would mask every agent». Пустой `{}` — то�
 плагин пресета или хук скоупа агента), а не как глобальный плагин профиля. Проверка —
 `tools.restrict({allow:[...]})` в тестовом скоупе агента; ошибка не должна ронять
 сессию (fail-open с предупреждением, либо строго после теста).
+
+## Реализовано 16.12 (ветка feat/token-presets-1216)
+
+- Пресеты `admin`, `planner`, `developer` добавлены рядом с `minimum`; MCP-клиент
+  (`@deepseek-ai/dsh-mcp-client` → `spiral_gateway`) только в `admin`/`planner`;
+  `developer` без MCP, с скиллами (`catalogDescriptionMaxLength: 100`), планом,
+  делегацией и вебом.
+- Замер цен: `scripts/preset-report.mjs` → `presets/catalog.json` (minimum 2586,
+  admin/planner 2774, developer 5289 токенов схемы; оценка по DSH tool-catalog).
+- Вкладка «Твики → Пресеты» в Spiral Home 0.5.0: цена, состояние подключения,
+  предупреждение о prefix-кэше, кнопка «Новая сессия в режиме X» через
+  `uiWorkspace.startSession(undefined, { clearPreviousDraft: false, agentPreset })`.
+- Открыто: включение патчей в профиль и рестарт DSH (владелец), живой замер
+  `token-report --schema` в новой сессии; deferred для Flash ждёт решения по ядру.

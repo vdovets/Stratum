@@ -12,7 +12,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.4.0'
+const VERSION = '0.5.0'
 const FINANCE_CACHE_MS = 60_000
 let financeCache = { at: 0, value: null }
 const DEFAULT_SECRET_FILES = {
@@ -168,6 +168,23 @@ function pluginRows(root) {
   return rows.sort((a, b) => a.group.localeCompare(b.group, 'ru') || a.name.localeCompare(b.name, 'ru'))
 }
 
+function presetRows(root) {
+  const catalog = readJson(join(root, 'infra', 'spiral-home', 'presets', 'catalog.json'))
+  const rows = catalog && Array.isArray(catalog.presets) ? catalog.presets : []
+  return rows
+    .filter((row) => row && typeof row.id === 'string')
+    .map((row) => ({
+      id: row.id,
+      name: String(row.name || row.id),
+      description: String(row.description || ''),
+      tokens: Number(row.tokens) || 0,
+      tools: Number(row.tools) || 0,
+      mcp: Boolean(row.mcp),
+      order: Number(row.order) || 0,
+    }))
+    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+}
+
 /** Fixed, read-only snapshot of the project state for the home panel. */
 export function snapshot(root, now = Date.now()) {
   return {
@@ -179,6 +196,7 @@ export function snapshot(root, now = Date.now()) {
     notes: liveNotes(root, now),
     events: recentEvents(root),
     plugins: pluginRows(root),
+    presets: presetRows(root),
   }
 }
 
