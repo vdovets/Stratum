@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-15T23:46:31.192Z",
+  "generatedAt": "2026-12-16T16:31:06.487Z",
   "base": "origin/main",
-  "branch": "docs/spiral-ui-plan-1",
+  "branch": null,
   "versions": [
     {
       "project": "tgbridge",
@@ -23,6 +23,11 @@
       },
       {
         "max": 213,
+        "owner": "ветка `chore/debts-cleanup-1216`",
+        "ref": "chore/debts-cleanup-1216"
+      },
+      {
+        "max": 213,
         "owner": "ветка `chore/dsh-cookie-rotation-1`",
         "ref": "chore/dsh-cookie-rotation-1"
       },
@@ -40,11 +45,6 @@
         "max": 213,
         "owner": "ветка `chore/portal-version-1`",
         "ref": "chore/portal-version-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/0019-header-1`",
-        "ref": "docs/0019-header-1"
       }
     ]
   }

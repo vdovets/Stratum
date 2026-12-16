@@ -48,3 +48,57 @@
 канарейка — E2.3; control/guards — E2.4.3/E2.4.4. Следующий шаг — E2.4.1
 (reload) и E2.4.2 (граница действий/восстановление), затем E2.4.3 (guards),
 затем E2.4.4 (снять панель, сохранить контроль).
+
+## Дизайн встраивания (второе мнение, 14.12.2026)
+
+Вердикт второго мнения: **гибрид C — тонкое ядро + отдельные переключаемые
+модули**. Внешнее мнение `verified: false`; это материал для решения, не приказ.
+Большой перенос не начинаем, пока дизайн не зафиксирован в этом документе и PR.
+
+### Ядро (не переключается)
+- единственная регистрация hooks `tools/pre-execute`, `approval/request`,
+  `approval/asked`, `approval/decided`; фиксированный pipeline;
+- аудит, реестр модулей, конфиг, startup self-check; отсутствие обязательного
+  модуля → fail-closed; статус «guards: N/N active»;
+- аудит fail-closed: если sink не пишется — irreversible/secret deny, остальные
+  ask; запись deny/ask синхронна; изменение (включая выключение галки) вступает
+  в силу только после записи аудита.
+
+### Модули (pure `(ctx) -> allow|deny|ask|annotate`)
+`irreversible-shell`, `secret-boundary`, `budget` (150, спросить один раз, не
+обрывать ход), `subagent-limits`, `idle-revert`, `stop-control`.
+
+### Галки
+- **locked:** audit, irreversible-shell, secret-boundary — только checked/disabled
+  или без галки; конфиг с `false` игнорируется и пишется в аудит.
+- **optional:** budget, subagent-limits, idle-revert, stop-control; выключение —
+  audited core action (`module/disabled`, кто/когда/старое/новое), баннер в панели.
+- неизвестный/битый конфиг → defaults со всем включённым, не «всё выкл».
+
+### Порядок и решение
+audit begin → secret-boundary → irreversible-shell → budget → subagent-limits →
+audit end. **most restrictive wins**: deny > ask > allow. Модуль отдаёт
+`{ id, locked, order, evaluate(ctx,state), onEvent? }`, аудит сам не пишет.
+Нельзя дробить: аудит+approval flow; secret read+redaction; порядок pipeline;
+бюджет+флаг «спросили один раз»; idle-revert+full-access state.
+
+### stop-control
+Стандартный DSH умеет стоп только текущего чата/ввода; `stop-control` держит
+реестр дочерних сессий с момента spawn, даёт Stop в панели и команду
+`/stop <child-id|all>`; если API не может отменить — статус «stop requested» и
+deny дальнейших tool-call в pre-execute. Это не форк и не новый транспорт.
+
+### Миграция (маленькими шагами)
+1. golden-таблица старых решений (hook/input/decision);
+2. ядро: реестр, pipeline, config schema, audit, self-check;
+3. secret-boundary и irreversible-shell первыми;
+4. старый и новый рядом в shadow mode, сравнить логи;
+5. budget, subagent-limits, idle-revert, stop-control;
+6. панель с галками;
+7. включить enforcement, старый выключенным на релиз;
+8. убрать диспетчерскую и старый control.
+
+### Минимальные тесты
+golden table; redaction; fail-closed audit; locked false игнорируется + audit;
+corrupt config → всё включено; allow+deny → deny; budget 151 спрашивает один раз
+и не обрывает ход; idle revert; per-child stop блокирует только ребёнка.
