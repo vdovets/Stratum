@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T16:39:46.964Z",
+  "updated": "2026-12-16T19:34:21.224Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -426,22 +426,22 @@
     {
       "id": "spiral-home",
       "title": "@stratum/spiral-home",
-      "version": "0.4.0",
+      "version": "0.6.0",
       "path": "infra/spiral-home",
       "test": "node --test infra/spiral-home/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-15T22:56:18.090Z",
-      "testsSummary": "pass 13, fail 0",
+      "testsAt": "2026-12-16T19:33:02.306Z",
+      "testsSummary": "pass 33, fail 0",
       "review": "pass",
-      "reviewNote": "16.12 finance UI (Standards+Spec): 2 прохода; P1/P2 0 после правок (кольца по классам стоимости/нагрузке + таблица, stale hint/retry, dry-run, CLI); P3 в бэклоге",
+      "reviewNote": "16.12 memory tab (Standards+Spec+optimizer, self-review): read-only snapshot in state route, recall counts only, cache 30s/recall cache/scanFreshness index reuse, aria tabs/tabpanel; P1 0; P2/P3: tab state not in URL, first snapshot ~1.8s",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
-      "testsStreak": 18,
-      "reviewStreak": 1,
+      "testsStreak": 19,
+      "reviewStreak": 2,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-15T22:57:10.240Z"
+      "reviewAt": "2026-12-16T19:34:21.223Z"
     },
     {
       "id": "spiral-notes",
