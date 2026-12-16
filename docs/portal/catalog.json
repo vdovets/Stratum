@@ -348,8 +348,8 @@
       "kind": "plugin",
       "slug": "deferred-tools",
       "title": "@stratum/deferred-tools — отложенная загрузка",
-      "version": "0.1.0",
-      "summary": "Кандидат deferred loading ядра для Flash: горячее — сразу, остальное отложено.",
+      "version": "0.2.0",
+      "summary": "Deferred loading для DeepSeek Flash: горячий список + tool_search, остальные по требованию.",
       "doc": "infra/dsh-deferred-tools/README.md"
     },
     {

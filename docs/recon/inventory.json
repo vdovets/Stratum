@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T11:29:54.568Z",
-  "commit": "aff8a0ad",
+  "generatedAt": "2026-12-16T11:44:40.135Z",
+  "commit": "9fac4d9a",
   "totals": {
-    "files": 1784,
-    "bytes": 17980781,
+    "files": 1786,
+    "bytes": 17996017,
     "byType": {
-      "docs": 785,
+      "docs": 787,
       "other": 32,
       "config": 224,
       "code": 350,
@@ -16,11 +16,11 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6545740,
+      "docs": 6553249,
       "other": 207375,
-      "config": 477383,
-      "code": 3219734,
-      "tests": 1322525,
+      "config": 477452,
+      "code": 3224922,
+      "tests": 1324995,
       "assets": 5812651,
       "data": 149496,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "caeb18ba358a04bf11c722bfd6cd9f773a6bed08799107d349dce6d97f51ce18"
+    "hash": "08cea8e653f4d1fbffa3d28bdfd5286d1083da3546b0a3ca5e2df191d39eab24"
   },
   "modules": [
     {
@@ -423,13 +423,13 @@
     {
       "id": "PL-32",
       "name": "@stratum/deferred-tools",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "path": "infra/dsh-deferred-tools",
-      "description": "Deferred loading for non-hot core tools (DeepSeek Flash candidate)",
-      "status": "🕓 2026-12-16: пакет+тесты; не включён до проверки tool_search/Flash",
+      "description": "Deferred tool loading with tool_search for DeepSeek Flash",
+      "status": "🕓 2026-12-16: пакет+тесты 6/6; в профиль не включён до бэкапа/рестарта",
       "files": 7,
-      "bytes": 5156,
-      "hash": "a09ba65c11e09f7bfcab85e75eda2cd0ae9bf4d9281b993427c7d9b9ee39e1a2",
+      "bytes": 13459,
+      "hash": "544380b78fb0227695b8a3c322e0e689f3ed805deb955ba66a9f4b629a6fe736",
       "source": "package"
     },
     {
@@ -971,8 +971,8 @@
     {
       "path": "docs/experiments/deferred-loading.md",
       "type": "docs",
-      "bytes": 15879,
-      "sha256": "bfad977755f1306130628a7c2502dbc7d936d33fba379acbba0795c821d445ae"
+      "bytes": 16899,
+      "sha256": "928260cdfb4e30ddf63ec4b2968e2354a8d70848d110d3569ae204e0eaea36f4"
     },
     {
       "path": "docs/experiments/dsh-spike-probe/approval-overlay.yml",
@@ -1285,6 +1285,12 @@
       "type": "docs",
       "bytes": 4622,
       "sha256": "f08ee4f737beae54b922d962c8194d703e59707f7c62df6b575a9950c6fb91aa"
+    },
+    {
+      "path": "docs/history/2026-12-16-deferred-tool-search.md",
+      "type": "docs",
+      "bytes": 1682,
+      "sha256": "f1e4ec537c90f66e5f09c6bff3d8270b4a4399513c318ad45fbb404114639823"
     },
     {
       "path": "docs/history/2026-12-16-dsh-n-tails.md",
@@ -2118,7 +2124,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "467bb0ab7052a83698317f5d536d6d8271cb1d774832fb904be2e7fc6f4f9e53"
+      "sha256": "4e45cb2001f225e042b7caf8d79a60d871c6cabc7d994a9c3f3145bac2222946"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2129,14 +2135,14 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 14400,
-      "sha256": "092dfd9e14bdba9163f791fbfc0131db9b4f3f69455a8aa724bee7a7dba6077c"
+      "bytes": 14404,
+      "sha256": "a6603c7e437df3116d91eeab0e326dad606e0adaae073bc68e9691ac1453a39f"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 43348,
-      "sha256": "f0c5353f19d5a8b3f09149414aa12cfb668e0ee1b392ad00410ee45100ab58fc"
+      "bytes": 43534,
+      "sha256": "5ecd76279586d9f235bb75edb937e506fad80962980dfe549dea5cf0e980a5c3"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2351,8 +2357,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 30134,
-      "sha256": "684ab13c016801284ce63bd5518303346d39d97b33100b7e07106439561f895a"
+      "bytes": 30909,
+      "sha256": "d522d4c6f528cf36c0e7b8d7da83a54fd3bcc226c70bc276537a1aaba9798772"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2789,8 +2795,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 46008,
-      "sha256": "2f66b073891a9301241f09fd96911282b44aa5fe019c14b30289d8f7b55c90f2"
+      "bytes": 46017,
+      "sha256": "aabeed89afcd1d7556ea644ddcfa11ac7e97dc10885febb74b7214fcbd994c29"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2831,8 +2837,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 72221,
-      "sha256": "2ffd5c2404ebede2af4bb1f271088990dad9db8e0d8f1dd8e2c1582d90808e94"
+      "bytes": 72333,
+      "sha256": "f07548617420f5954ac3e2b42e9ba848b8b1d92ebfa0306d447bb42d40617b42"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4215,6 +4221,12 @@
       "sha256": "afec07c7504aa26e026c69f2454cfae39b3f6a0cb596ad447a1b53ddd0190f36"
     },
     {
+      "path": "docs/sessions/2026-12-16-deferred-v2.md",
+      "type": "docs",
+      "bytes": 2986,
+      "sha256": "4fdf8eaede1f5d26e7c010ee0c541d909be3af8548510f791a717589cfaaa5ab"
+    },
+    {
       "path": "docs/sessions/2026-12-16-dsh-n-tails.md",
       "type": "docs",
       "bytes": 3690,
@@ -4265,8 +4277,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 31305,
-      "sha256": "8704846ec20dbba83b2396b0a64f1dc41eeea219712266a73f7be5c5cdeddc81"
+      "bytes": 31464,
+      "sha256": "640e0be5ced4b4ab1bf7a8bf8e3e5b48a30adc9e95c257af757fc884f4f64099"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5039,14 +5051,14 @@
     {
       "path": "infra/dsh-deferred-tools/CHANGELOG.md",
       "type": "docs",
-      "bytes": 254,
-      "sha256": "9ee9a21068027467311a3a586dccf74951f813b65d35668b675fa50ebb3c915a"
+      "bytes": 657,
+      "sha256": "8aaad563db660ad71866e27f6e14b2ec15c154be78affccb5b236b99c3744c22"
     },
     {
       "path": "infra/dsh-deferred-tools/cordis.patch.yml",
       "type": "config",
-      "bytes": 476,
-      "sha256": "c303a2b12a1130c0baeed2df015ee65093f88af445e08a5b30eb6b1d81532e1d"
+      "bytes": 494,
+      "sha256": "a810876988eb21fea735d0b0507c0de9e3470c279f54e253afaf114b6c99684d"
     },
     {
       "path": "infra/dsh-deferred-tools/icon.svg",
@@ -5057,26 +5069,26 @@
     {
       "path": "infra/dsh-deferred-tools/index.js",
       "type": "code",
-      "bytes": 1424,
-      "sha256": "0ac63509da9aaf50657045070a072c128e353eaed049e04a0ca7aa662070cf58"
+      "bytes": 6612,
+      "sha256": "763ff0dbf4f4de9f3bd14f715be43c01892689ba15e5660bd01982569f65a675"
     },
     {
       "path": "infra/dsh-deferred-tools/package.json",
       "type": "config",
-      "bytes": 491,
-      "sha256": "6144cac1917dbe1f6ab3cf8ae01ea103361e899c907f034d04559d39ccf993fb"
+      "bytes": 538,
+      "sha256": "ea76ccf0a88be00531898f03a8969da69352946c20ceb63f5f2b3e390282a938"
     },
     {
       "path": "infra/dsh-deferred-tools/README.md",
       "type": "docs",
-      "bytes": 1253,
-      "sha256": "c0da319855c36e1a44b06b1d44107cf9522ed8b0574367b375136c18be512722"
+      "bytes": 1430,
+      "sha256": "22de9e3010529440d5a94e00aa530f7d9bae3c59d01d0a6e80ebd5100c2fffc2"
     },
     {
       "path": "infra/dsh-deferred-tools/test/deferred-tools.test.mjs",
       "type": "tests",
-      "bytes": 1086,
-      "sha256": "34a489f96e1564a17821b9c97d4a251ff5354f87364ab11d1239f773a1a49977"
+      "bytes": 3556,
+      "sha256": "bb86192544f245034113d4812dca940db3db63ecfc77c98367f9656c8122bbde"
     },
     {
       "path": "infra/dsh-laptop-mcp/cordis.patch.yml",
