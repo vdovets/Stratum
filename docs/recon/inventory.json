@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:50:51.541Z",
-  "commit": "702f71eb",
+  "generatedAt": "2026-12-16T19:54:10.040Z",
+  "commit": "0b43a0b4",
   "totals": {
     "files": 1957,
-    "bytes": 18877640,
+    "bytes": 18878231,
     "byType": {
       "docs": 864,
       "other": 33,
@@ -16,9 +16,9 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6922204,
+      "docs": 6922441,
       "other": 222807,
-      "config": 572698,
+      "config": 573052,
       "code": 3490544,
       "tests": 1412450,
       "assets": 5818499,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "c4fa42f74618336707bc30916a84b9adf199daf287c99e470e8841480dcd5a4c"
+    "hash": "7bf88b5ac11d8a937d661ddb0614174829f07f94caf84fc2852143a5a9ee338a"
   },
   "modules": [
     {
@@ -2567,8 +2567,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 18062,
-      "sha256": "44aec87670bd45e9cbb8538df2562ae53209c4816cbcf265a83c0c0367ea102e"
+      "bytes": 18306,
+      "sha256": "f18ca181020f50c5cf57ec17e96babd611ff0f7aa4174ee830ab9ca03fc42f41"
     },
     {
       "path": "docs/portal/rules.md",
@@ -4685,14 +4685,14 @@
     {
       "path": "docs/sessions/2026-12-16-vpn-xray-1216.md",
       "type": "docs",
-      "bytes": 3501,
-      "sha256": "4ac2316d78880d1085bb4d286d08fa063b9436e8da752ab72cbfdf99b89e612c"
+      "bytes": 3609,
+      "sha256": "5b5bdc510dea39ca6e13cefa335239310b9cb40c33699aa265669a6876e7b788"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 37882,
-      "sha256": "652eeccdb84f99ca6045db82a46565143d87bb18eaa326dac34d73cb836c38dc"
+      "bytes": 37884,
+      "sha256": "04b0917c6358a1eee5a36d7016a8a01ec494ba6842a619734446bb9430b1da13"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4997,8 +4997,8 @@
     {
       "path": "docs/vpn-xray-xrdp.md",
       "type": "docs",
-      "bytes": 9381,
-      "sha256": "2ca5f3a4481dc9d7b91e102bda5e57f20403ab29dd1729ecd0d28c78e463a278"
+      "bytes": 9508,
+      "sha256": "9ece4267bc05c129deb81cdeece739f17356a036904da4a08790d832b4cc4872"
     },
     {
       "path": "docs/webui-clients.md",
@@ -8255,8 +8255,8 @@
     {
       "path": "infra/x-ui/docker-compose.yml",
       "type": "config",
-      "bytes": 3359,
-      "sha256": "5705f92418654a3ffddf095c5d8d854cf43c986e63033fb577847cd547015b73"
+      "bytes": 3469,
+      "sha256": "485185fa3100b1eb852c52b949ba286f0b100b52edb57c13bef63cf8973a7c0c"
     },
     {
       "path": "infra/x-ui/README.md",
