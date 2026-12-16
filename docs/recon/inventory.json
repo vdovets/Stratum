@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T08:36:46.229Z",
-  "commit": "6def7da",
+  "generatedAt": "2026-12-16T08:41:53.759Z",
+  "commit": "57d4c62",
   "totals": {
     "files": 1713,
-    "bytes": 17786879,
+    "bytes": 17786885,
     "byType": {
       "docs": 750,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6422320,
+      "docs": 6422326,
       "other": 207375,
       "config": 461892,
       "code": 3178433,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "1b7b93921cda860abc46eb5bb9c4cbf6eb2e3c43ee98c7eb5178efaa8386be4e"
+    "hash": "1bf52c6dcac26048428f87dd67035eba0bf7d714b180a17547950588f28511c3"
   },
   "modules": [
     {
@@ -581,8 +581,8 @@
     {
       "path": "docs/agents-details.md",
       "type": "docs",
-      "bytes": 66115,
-      "sha256": "5cde98e3bcb23ed9835ba2038e8de8fbfbe7fddf10603457558e05b623e601b8"
+      "bytes": 66121,
+      "sha256": "1107249acad5f04244b7e04b6ebceb5e4de832a774959a9238ee4d93be49218c"
     },
     {
       "path": "docs/agents-parity.md",
