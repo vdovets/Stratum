@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:49:36.990Z",
-  "commit": "f5173f1",
+  "generatedAt": "2026-12-16T06:52:58.363Z",
+  "commit": "fabb2f0",
   "totals": {
-    "files": 1695,
-    "bytes": 17687091,
+    "files": 1697,
+    "bytes": 17696408,
     "byType": {
-      "docs": 743,
+      "docs": 744,
       "other": 32,
-      "config": 206,
+      "config": 207,
       "code": 336,
       "tests": 216,
       "assets": 88,
@@ -16,9 +16,9 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6374353,
+      "docs": 6376316,
       "other": 207375,
-      "config": 442690,
+      "config": 450044,
       "code": 3152468,
       "tests": 1306016,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "4159b36c363b766ac7bcc63c59a0a03de6f9e7d4e261c5e8e2e45311daef77ec"
+    "hash": "64961cd904cbb2d477f9e725eab9b59d8488c664fa5c7bf466b312c0864b1e70"
   },
   "modules": [
     {
@@ -259,9 +259,9 @@
       "path": "infra/spiral-home",
       "description": "Spiral home inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.4.0: вкладка «Финансы» + маршрут `/api/stratum-spiral-home/finance`; тесты и ревьюер; в профиле 0.2.0 — нужен рестарт DSH",
-      "files": 18,
-      "bytes": 94371,
-      "hash": "11a22462c488903b9344503e34930c7cc82249f5276833da9b5d6bcc84fa5a35",
+      "files": 20,
+      "bytes": 102995,
+      "hash": "e8aab2eec01f376022800a4035313667fedc357aa688ea7ddf431651c31112f3",
       "source": "package"
     },
     {
@@ -2231,8 +2231,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 22755,
-      "sha256": "d67c15960ce259162a3a6dabea747fc36456384dd843e8a2a2dcff08025f6189"
+      "bytes": 23448,
+      "sha256": "c2d55d361d6de34d23e737e3220e11030f6883bb3f6c6a5933301a76688475cc"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6637,6 +6637,18 @@
       "type": "config",
       "bytes": 848,
       "sha256": "71e8e2d3e075c68edc6f68a7d68c4efff1ad390ed0cddc9e6e3da7183734602d"
+    },
+    {
+      "path": "infra/spiral-home/presets/minimum.patch.yml",
+      "type": "config",
+      "bytes": 7354,
+      "sha256": "809ad9e08e57fcc5248bcfb2c387372f5f79b32536b1f31474d073c38e779a1b"
+    },
+    {
+      "path": "infra/spiral-home/presets/README.md",
+      "type": "docs",
+      "bytes": 1270,
+      "sha256": "0bfbb84b9f403350ba432c44402b3bd6dd0f03524307d3649168a56013659295"
     },
     {
       "path": "infra/spiral-home/presets/tool-restrict/index.js",
