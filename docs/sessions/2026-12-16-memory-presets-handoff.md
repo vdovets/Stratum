@@ -11,16 +11,15 @@ guards: не требовались (handoff-файл)
 ---
 # Handoff: прочитай файл и продолжай
 ## Цель и контракт
-Цель: довести пресеты и `@stratum/memory-local` до рабочего живого DSH, выложить портал и записать журнал. Контракт: рестарт в тихое окно, проверка `memory_search`/`token-report --schema`, портал 1.43.4 и `docs/history/2026-12-16-memory-local.md`.
+Цель: довести пресеты и `@stratum/memory-local` до рабочего живого DSH. Контракт: рестарт в тихое окно, проверка `memory_search`/`token-report --schema`, портал 1.43.4 и `docs/history/2026-12-16-memory-local.md`.
 ## Сделано 16.12
-- PR #937 (https://github.com/vdovets/Stratum/pull/937) влит squash `ecb955af`; пресеты в живом профиле: `node scripts/dsh-profile-presets.mjs --apply` на хосте через `ssh agent@82.23.177.216 -p 2222 'sudo -n docker exec -w /workspace dsh ...'`, бэкап `cordis.patch.yml.bak-presets-2026-12-16T19-48-41` (600), `--check` — актуален.
-- PR #940 (https://github.com/vdovets/Stratum/pull/940) влит squash `815e1f0c`; плагин `@stratum/memory-local` 0.1.0 установлен `plugin_manager install_bundle link:/workspace/infra/dsh-memory-local` (`application: applied`), симлинк в профиле.
-- Прямой write в `/root/.dsh` из контейнера запрещён песочницей (EACCES) — админ-операции профиля идут через хост `ssh → sudo docker exec`.
+- PR #937 (https://github.com/vdovets/Stratum/pull/937) влит squash ecb955af; пресеты в живом профиле применены на хосте через `ssh agent@82.23.177.216 -p 2222 'sudo -n docker exec -w /workspace dsh ...'`, бэкап `cordis.patch.yml.bak-presets-2026-12-16T19-48-41` (600), `--check` — актуален.
+- PR #940 (https://github.com/vdovets/Stratum/pull/940) влит squash 815e1f0c; плагин `@stratum/memory-local` 0.1.0 установлен `plugin_manager install_bundle link:/workspace/infra/dsh-memory-local` (`application: applied`), симлинк в профиле.
+- Портал 1.43.4 выложен 16.12 19:52 UTC (`deploy-tgbridge.sh --portal-only`): 148 файлов, тег `portal-v1.43.4`, бэкап `/opt/stacks/portal/html.bak-20261216-195247`; страницы plugins/memory живые (portal-live-check 3×401 — норма).
+- Журнал: `docs/history/2026-12-16-memory-local.md` (этот PR). Прямой write в `/root/.dsh` из контейнера запрещён песочницей — только хост `ssh → sudo docker exec`.
 ## Осталось
-1. Рестарт DSH в тихое окно: `node scripts/dsh-restart-guard.mjs` (fail-closed; 16.12 19:50 UTC отказ — идут ходы 5 чужих сессий) → `--apply`; вход и граф.
-2. В новой сессии: `memory_search("куда идут бэкапы restic")`, `node scripts/token-report.mjs --schema` (сравнить с 10/≈2 942; схема memory_search ≈129 токенов), проверить `agentPreset: minimum|admin|planner|developer`.
-3. Выложить портал 1.43.4: после мержа `bash scripts/deploy-tgbridge.sh --portal-only` (страницы plugins/memory), проверить `portal-live-check.mjs`, тег `portal-v1.43.4` ставит скрипт.
-4. Записать `docs/history/2026-12-16-memory-local.md` (что, где видно, как проверить/откатить; выкладка портала, рестарт, замер).
+1. Рестарт DSH в тихое окно: `node scripts/dsh-restart-guard.mjs` (fail-closed; 16.12 19:54 UTC отказ — идут ходы 5 чужих сессий + своя) → `--apply` из отдельной сессии/после тишины; вход и граф.
+2. В новой сессии: `memory_search("куда идут бэкапы restic")`, `node scripts/token-report.mjs --schema` (сравнить с 10/≈2 942; схема memory_search ≈129 токенов), проверить `agentPreset: minimum|admin|planner|developer`; при провале — откат из журнала.
 ## Долги (inbox/duty/ledger.md)
 - P2 memory-search «догон на лету»: индекс отстаёт до ночной сборки/ручного `--build` (16.12 18:20 UTC: 134 расхождения, сборка шла).
 - P3 каталог: индекс 24 МБ вместо ~10 МБ; приёмка 6/8 на границе.
@@ -30,7 +29,7 @@ guards: не требовались (handoff-файл)
 ## Публикация
 нет
 ## Дифф
-PR #937 (https://github.com/vdovets/Stratum/pull/937), PR #940 (https://github.com/vdovets/Stratum/pull/940); карточки `docs/sessions/2026-12-16-dsh-profile-presets.md`, `docs/sessions/2026-12-16-memory-lexical.md`, `docs/sessions/2026-12-16-memory-live.md`; `docs/memory-local.md`; `docs/portal/plugins.md`, `docs/portal/memory.md` (влиты в #940, живая выкладка — 1.43.4).
+PR #937 (https://github.com/vdovets/Stratum/pull/937), PR #940 (https://github.com/vdovets/Stratum/pull/940), PR #948 (https://github.com/vdovets/Stratum/pull/948); карточки `docs/sessions/2026-12-16-dsh-profile-presets.md`, `docs/sessions/2026-12-16-memory-lexical.md`, `docs/sessions/2026-12-16-memory-live.md`; `docs/memory-local.md`; `docs/history/2026-12-16-memory-local.md`; `docs/portal/plugins.md`, `docs/portal/memory.md`.
 ## Сомнения
-Песочница контейнера не даёт писать в `/root/.dsh` — только хост-мост; профиль правился скриптом и `plugin_manager`, откат — бэкап + `--rollback`/`remove_bundle`.
-Простыми словами: пресеты и плагин уже в живом профиле; нужен рестарт DSH в тихое окно и выкладка портала, потом журнал.
+Песочница контейнера не даёт писать в `/root/.dsh` — только хост-мост; профиль правился скриптом и `plugin_manager`, откат — бэкап + `--rollback`/`remove_bundle`. Рестарт DSH невозможен из сессии с работой и при чужих активных ходах.
+Простыми словами: пресеты и плагин уже в живом профиле, портал 1.43.4 выложен, журнал записан; остался только рестарт DSH в тихое окно и проверка в новой сессии.
