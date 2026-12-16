@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:52:00.193Z",
-  "commit": "ef8fd61c",
+  "generatedAt": "2026-12-16T17:08:49.712Z",
+  "commit": "56c71a9b",
   "totals": {
-    "files": 1892,
-    "bytes": 18512493,
+    "files": 1893,
+    "bytes": 18518020,
     "byType": {
-      "docs": 831,
+      "docs": 832,
       "other": 33,
       "config": 241,
       "code": 372,
@@ -16,9 +16,9 @@
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6733808,
+      "docs": 6739078,
       "other": 220519,
-      "config": 555566,
+      "config": 555823,
       "code": 3399103,
       "tests": 1369903,
       "assets": 5817850,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "9690a8a8d2d0710620a0af2981977acb2b3753e6cab135bb06cee5de45a36017"
+    "hash": "02e39528b73c8e0714e643c834a01b6242e107751f11e0374cf6c9f822814315"
   },
   "modules": [
     {
@@ -2513,8 +2513,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 16424,
-      "sha256": "1dfd8ca7c3897e358675db30853252a40e011d7b604db772ae8688229584f773"
+      "bytes": 16681,
+      "sha256": "84e527a895cbdda52641d0cd9f20e5ed8254228deb9213bbd23e4e93fbe51f54"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -4509,10 +4509,16 @@
       "sha256": "fbe23bcbfe33376685343de396bdf0e66c2fc5eb9c9f9863501a3b80ffaf04d8"
     },
     {
+      "path": "docs/sessions/2026-12-16-vpn-handoff.md",
+      "type": "docs",
+      "bytes": 5147,
+      "sha256": "ae5bc9142f1755ed6503bf68d50b6ddd694c4216426d2316c25f0fa2de3bda3f"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 34247,
-      "sha256": "188285b5f49c55d2dcfe43359b254eff7e81cc821d4a58519a457911b5068b81"
+      "bytes": 34370,
+      "sha256": "a34b192994806dba81ce6b1bb6c24557fae8444d46a7ccf87b1d3fb367bbae1a"
     },
     {
       "path": "docs/share-sheet-ios.md",
