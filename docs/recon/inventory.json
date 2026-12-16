@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T11:44:16.042Z",
-  "commit": "4c0c4b47",
+  "generatedAt": "2026-12-16T11:44:40.135Z",
+  "commit": "9fac4d9a",
   "totals": {
     "files": 1786,
-    "bytes": 17995948,
+    "bytes": 17996017,
     "byType": {
       "docs": 787,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6553180,
+      "docs": 6553249,
       "other": 207375,
       "config": 477452,
       "code": 3224922,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "fe3dc7b82830fc9a50012eaa64b68605315638604fae6ac88010c6b9fb0af413"
+    "hash": "08cea8e653f4d1fbffa3d28bdfd5286d1083da3546b0a3ca5e2df191d39eab24"
   },
   "modules": [
     {
@@ -4223,8 +4223,8 @@
     {
       "path": "docs/sessions/2026-12-16-deferred-v2.md",
       "type": "docs",
-      "bytes": 2917,
-      "sha256": "24c04a80ded8342b6eadf424bb73607f701c0e6d3dc4bf7a7a6361821c2d4501"
+      "bytes": 2986,
+      "sha256": "4fdf8eaede1f5d26e7c010ee0c541d909be3af8548510f791a717589cfaaa5ab"
     },
     {
       "path": "docs/sessions/2026-12-16-dsh-n-tails.md",
