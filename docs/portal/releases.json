@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.42.4",
+      "tag": "portal-v1.42.4",
+      "date": "2026-12-16",
+      "commit": "e623fad",
+      "summary": "feat(token): add one-gate plugin, auto red window hook and A/B script (#913)"
+    },
+    {
+      "project": "portal",
       "version": "1.41.1",
       "tag": "portal-v1.41.1",
       "date": "2026-12-16",
