@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:23:04.351Z",
-  "commit": "1f3a9df",
+  "generatedAt": "2026-12-16T06:24:13.501Z",
+  "commit": "2f5b60b",
   "totals": {
     "files": 1688,
-    "bytes": 17666744,
+    "bytes": 17666909,
     "byType": {
       "docs": 741,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 71
     },
     "typeBytes": {
-      "docs": 6364848,
+      "docs": 6365013,
       "other": 207375,
       "config": 442675,
       "code": 3146449,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "aed2b71a1bd9d9da01ce647395be9049d696499b04cb155054a20ff2872f7e3b"
+    "hash": "24dafd53fa507cbfaa4d7046ff1e207f4ae9ef8205664d05b4c3a67beef5f2df"
   },
   "modules": [
     {
@@ -4241,8 +4241,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 6578,
-      "sha256": "716facd3403c9dbf3203fc3840be3355d35bb7720dedf5b60687fe14291f5207"
+      "bytes": 6743,
+      "sha256": "77e0e6800d0a6b977894db349d0ba0882728f033fbecc2bd4d90b2b8aca3f87b"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -6240,7 +6240,7 @@
       "path": "infra/reglament/cross-test.timer",
       "type": "config",
       "bytes": 207,
-      "sha256": "eab9b7a16f98c2918c1727d499d3417f0bb57c04764b75889520be142943b542"
+      "sha256": "0a33204b02bc99ae333280ebc101bebfbaa1365983ec2970ab618bb1e0d86c4c"
     },
     {
       "path": "infra/reglament/debt-sweep.service",
