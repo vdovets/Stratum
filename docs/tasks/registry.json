@@ -208,6 +208,15 @@
       "schedule": "одноразово 16.12 09:30 CET",
       "command": "node scripts/first-runs-remind.mjs",
       "note": "без ИИ; читает inbox/reglament/runs.jsonl + logs, шлёт в тему «Хост» и на stratum@stratum.is; напоминает проверить analytics-refresh и journal-polygon"
+    },
+    {
+      "id": "dmarc",
+      "title": "DMARC stratum.is (разовый контроль)",
+      "kind": "host",
+      "unit": "dmarc.timer",
+      "schedule": "одноразово 26.12 10:00 МСК",
+      "command": "bash scripts/dmarc-run.sh",
+      "note": "systemd-таймер: поиск отчётов в ящике через spiral-gateway (yandex_mail MCP), разбор scripts/dmarc-check.mjs, письмо [DMARC]; DNS не меняет"
     }
   ]
 }

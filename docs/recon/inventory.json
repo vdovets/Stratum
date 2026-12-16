@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T08:41:53.759Z",
-  "commit": "57d4c62",
+  "generatedAt": "2026-12-16T08:41:55.087Z",
+  "commit": "c11e70a",
   "totals": {
-    "files": 1713,
-    "bytes": 17786885,
+    "files": 1717,
+    "bytes": 17793223,
     "byType": {
       "docs": 750,
       "other": 32,
-      "config": 211,
-      "code": 339,
+      "config": 213,
+      "code": 340,
       "tests": 219,
       "assets": 88,
       "data": 2,
-      "shell": 72
+      "shell": 73
     },
     "typeBytes": {
-      "docs": 6422326,
+      "docs": 6423007,
       "other": 207375,
-      "config": 461892,
-      "code": 3178433,
+      "config": 462899,
+      "code": 3181442,
       "tests": 1312670,
       "assets": 5811730,
       "data": 148223,
-      "shell": 244236
+      "shell": 245877
     },
     "modules": 29,
     "codeModules": 20,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "1bf52c6dcac26048428f87dd67035eba0bf7d714b180a17547950588f28511c3"
+    "hash": "1e0f477783eff3126c778a4884ad47c00eee0fee747bb42b04207ded348103a2"
   },
   "modules": [
     {
@@ -4277,14 +4277,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 7368,
-      "sha256": "3255f7af30e2f28d59afa464285a1b7775d82b3be38842efd6ef76b6cbde36cb"
+      "bytes": 7951,
+      "sha256": "dac7c938688192f2531f8addf16e7a6aaf9e29bb8af2e818846b2df22782a91f"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 9092,
-      "sha256": "2aa72c53b2163c23c364c691cec17e835e883f87f25cc2a056433e4587fb40e6"
+      "bytes": 9558,
+      "sha256": "5698f810c76edafe46ae9e99f2a30a4ae9930257d4908c6ace5cc215ae50914b"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6297,6 +6297,18 @@
       "sha256": "e3915a9f0bf927b7fc6b90d1ac2947b98910f0b1b19e1426ee90903ac65fe9eb"
     },
     {
+      "path": "infra/reglament/dmarc.service",
+      "type": "config",
+      "bytes": 335,
+      "sha256": "71d26c2e8a1dffb61e43e15a12a00b8cc866250032bb62dbcf70002e63669ea4"
+    },
+    {
+      "path": "infra/reglament/dmarc.timer",
+      "type": "config",
+      "bytes": 206,
+      "sha256": "a848d989c4c12eedf48809e40ab9f35d7cb3b8b43ade6f45d93c16d3d5e24914"
+    },
+    {
       "path": "infra/reglament/first-runs-remind.service",
       "type": "config",
       "bytes": 341,
@@ -6419,8 +6431,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 5267,
-      "sha256": "7fe2233274e103b602a25b246a7e53e4e205e0cf0f60e039851ba1f46a7a6bf8"
+      "bytes": 5365,
+      "sha256": "ac822079cab45180b56bf4ac0303c79f42711553953f8f61959ccebfb9f189ce"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -9433,6 +9445,18 @@
       "type": "tests",
       "bytes": 1515,
       "sha256": "08a0cebd03843d54b152ae3a1665fe9420f1781eddcd4d33aa8c6857db373a51"
+    },
+    {
+      "path": "scripts/dmarc-fetch.mjs",
+      "type": "code",
+      "bytes": 3009,
+      "sha256": "1fa489a4d96d9f7a2607aea598666302e756804a190bd05b713711d2e6fc249a"
+    },
+    {
+      "path": "scripts/dmarc-run.sh",
+      "type": "shell",
+      "bytes": 1641,
+      "sha256": "7b06c91c29d0ca930cff37b453038c318e668a04e0a7b522003a55c8ee47bc20"
     },
     {
       "path": "scripts/docs-structure.test.mjs",

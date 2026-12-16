@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: DMARC stratum.is (поиск/разбор отчётов, письмо, без ИИ)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh dmarc 'bash scripts/dmarc-run.sh'
+Nice=10
+TimeoutStartSec=600
