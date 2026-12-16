@@ -1,3 +1,11 @@
+# Журнал изменений портала
+
+## 1.41.0 — 16.12.2026
+
+- MCP: раздел о шлюзе Spiral Home (3 мета-инструмента, 9 upstream-серверов, stdio для Plane, отключённые отдельные клиенты Plane/laptop/stratum).
+- Плагины: пресет «Минимум» (`infra/spiral-home/presets/minimum.patch.yml`), плагин `tool-restrict`, подписанные стеки (`docs/stacks-policy.md`).
+- История: `docs/history/2026-12-16-mcp-gateway.md`, `docs/history/2026-12-16-local-ai-ollama.md`; `scripts/token-report.mjs --schema` показывает последнюю шапку сессии.
+
 # Портал: история версий
 
 Версия видна в подвале каждой страницы и на `/sitemap.html` рядом с коммитом и

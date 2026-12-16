@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T08:41:55.087Z",
-  "commit": "c11e70a",
+  "generatedAt": "2026-12-16T08:48:21.754Z",
+  "commit": "21ab433",
   "totals": {
     "files": 1717,
-    "bytes": 17793223,
+    "bytes": 17794183,
     "byType": {
       "docs": 750,
       "other": 32,
@@ -16,10 +16,10 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6423007,
+      "docs": 6423692,
       "other": 207375,
       "config": 462899,
-      "code": 3181442,
+      "code": 3181717,
       "tests": 1312670,
       "assets": 5811730,
       "data": 148223,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "1e0f477783eff3126c778a4884ad47c00eee0fee747bb42b04207ded348103a2"
+    "hash": "e40875233fd556324cd4519bdcb0128d073ac32221b60683d0b50de45c3578a2"
   },
   "modules": [
     {
@@ -2010,7 +2010,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "8c508ff6182ca7048c9d139f62f5f86fef404db5ecea6bd9d45aa2824bb36490"
+      "sha256": "49e8a95c54fa6a5ed6ba9bcb8e5707d2b8422b31fc8fe46b5f848770ae7bb64c"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2027,8 +2027,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 41601,
-      "sha256": "08975dabbae95fb74077f30e3373c78f89b2207129f9faef3c678b1852c3f7aa"
+      "bytes": 42286,
+      "sha256": "99510cf4aa564ba364528752a5e83f3ebcdcad1bbf9feee8a4ba028d1b9f06ae"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -10649,8 +10649,8 @@
     {
       "path": "scripts/token-report.mjs",
       "type": "code",
-      "bytes": 11718,
-      "sha256": "72bc80915fbdff7a2e4f28efb8d0ef4615c946e8f56875831aef7bec63f8782a"
+      "bytes": 11993,
+      "sha256": "c16ae1bdf3bea38331fcf61ccca799aa7acf58cd7235d0fe019b705f6cb91680"
     },
     {
       "path": "scripts/topics-registry.mjs",

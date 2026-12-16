@@ -83,7 +83,9 @@ function readSession(file) {
       result.preset = event.agentPreset || result.preset
       result.cwd = event.cwd || result.cwd
     }
-    if (event.type === 'request/header' && event.data?.header && !result.header) result.header = event.data.header
+    // Берём ПОСЛЕДНЮЮ шапку запроса сессии: после смены MCP/пресетов схема меняется,
+    // и отчёт --schema должен показывать актуальную, а не первую за всю жизнь сессии.
+    if (event.type === 'request/header' && event.data?.header) result.header = event.data.header
     // В сумму попадают только запросы окна: иначе --days 1 показывал
     // итог всей многосуточной сессии, а дни — только её хвост.
     if (event.type === 'assistant/message' && event.data?.usage && (!time || time >= since)) {
