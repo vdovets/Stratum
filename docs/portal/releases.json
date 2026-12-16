@@ -3,6 +3,7 @@
   "releases": [
     {
       "project": "portal",
+<<<<<<< HEAD
       "version": "1.43.2",
       "tag": "portal-v1.43.2",
       "date": "2026-12-16",
@@ -11,6 +12,8 @@
     },
     {
       "project": "portal",
+=======
+>>>>>>> fb44a677 (chore(portal): refresh releases snapshot after rebase)
       "version": "1.43.1",
       "tag": "portal-v1.43.1",
       "date": "2026-12-16",
