@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T09:52:32.408Z",
-  "commit": "66b3f6ad",
+  "generatedAt": "2026-12-16T09:55:33.576Z",
+  "commit": "8f024599",
   "totals": {
     "files": 1730,
-    "bytes": 17851552,
+    "bytes": 17851591,
     "byType": {
       "docs": 762,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6469981,
+      "docs": 6470020,
       "other": 207375,
       "config": 470423,
       "code": 3183303,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "dbcfe1125da162f927396a09b63e3c9c300e19b389b869f3136fdca572a2ad01"
+    "hash": "6e3834d2c6f2f7947c5a86297d438caf0f94b1d225cc6c8d3adff03a2a0caa07"
   },
   "modules": [
     {
@@ -4133,8 +4133,8 @@
     {
       "path": "docs/sessions/2026-12-16-finance-baseline.md",
       "type": "docs",
-      "bytes": 2809,
-      "sha256": "7db022e47602ee5264e149b38db8d35736b64590cf7359ad821e1b71d1172c09"
+      "bytes": 3035,
+      "sha256": "30a4d1829a42d66f937eaac7df29dabcb43d8bad44b1ed6fe3dad6c357a306e9"
     },
     {
       "path": "docs/sessions/2026-12-16-journal-release.md",
@@ -4151,8 +4151,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 31160,
-      "sha256": "e60182daccafbc8e6d0d462f44ad18bbebe297ebbabdd3939763ab19470f3009"
+      "bytes": 30973,
+      "sha256": "b152ab9b64d729658612222c785f340bca42461a48cd99d783524e750bba7787"
     },
     {
       "path": "docs/share-sheet-ios.md",
