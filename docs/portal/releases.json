@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.42.12",
+      "tag": "portal-v1.42.12",
+      "date": "2026-12-16",
+      "commit": "97f2db7",
+      "summary": "feat(ops): add op-guard wrapper and experience registry (#925)"
+    },
+    {
+      "project": "portal",
       "version": "1.42.11",
       "tag": "portal-v1.42.11",
       "date": "2026-12-16",
