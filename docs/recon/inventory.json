@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:56:22.241Z",
-  "commit": "9ccfd7d4",
+  "generatedAt": "2026-12-16T19:56:23.111Z",
+  "commit": "2f29c04a",
   "totals": {
     "files": 1961,
-    "bytes": 18970013,
+    "bytes": 18970630,
     "byType": {
       "docs": 866,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6938440,
+      "docs": 6939057,
       "other": 222807,
       "config": 614234,
       "code": 3518606,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "1f2ba061fb9df8897773b92934c065bd6f23920cdaedbfae7612e7c3b8f982d5"
+    "hash": "8f5aaf00024d3c7ef918d3d5f54d2ae37070239cc9f2f19e5c0835b43d11d824"
   },
   "modules": [
     {
@@ -2537,8 +2537,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 46379,
-      "sha256": "136eb74cfae41b1f068eec32cb416dd1bf367905eac7fc3ad54b877ac5e5b070"
+      "bytes": 46405,
+      "sha256": "d0957a2773f94c17de4bd335be9ab5c119c95eb9ab0975f79b96525cdb364353"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4589,8 +4589,8 @@
     {
       "path": "docs/sessions/2026-12-16-memory-tabs-1216.md",
       "type": "docs",
-      "bytes": 4963,
-      "sha256": "a5179d524e109da9165918cf6c6f81c319127f2b8c3c1e5291c85942c5975606"
+      "bytes": 5554,
+      "sha256": "07646aaf083c0c2b99f285355edc0c4d1d430087871ffa5f7b16bba2ab8dae68"
     },
     {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",
