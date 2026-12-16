@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T14:35:26.547Z",
-  "commit": "ed27feb0",
+  "generatedAt": "2026-12-16T14:36:47.293Z",
+  "commit": "ff1d30e9",
   "totals": {
     "files": 1828,
-    "bytes": 18148134,
+    "bytes": 18148262,
     "byType": {
       "docs": 804,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6606898,
+      "docs": 6607026,
       "other": 207375,
       "config": 487743,
       "code": 3289196,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "30da0d5ddace76f8cb6e5b1fecac69dd5dc81be7dc2dd8d462af87598657d960"
+    "hash": "750f5d008b01e6a464977246dfaee25ca90760bffa9016018d46d28958d12c84"
   },
   "modules": [
     {
@@ -4337,8 +4337,8 @@
     {
       "path": "docs/sessions/2026-12-16-local-ai-next.md",
       "type": "docs",
-      "bytes": 3157,
-      "sha256": "63d29ff0708f8822bb284e64fcb092864e2947bd266bb138f2ac51121b8c257f"
+      "bytes": 3285,
+      "sha256": "fe30089dce18fc05e70a323f8aac7156f64b07a97ecae74bbc29d5743d0a12f1"
     },
     {
       "path": "docs/sessions/2026-12-16-local-ai-tweaks.md",
