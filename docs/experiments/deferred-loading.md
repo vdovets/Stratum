@@ -62,3 +62,23 @@
   с предупреждением «сброс кэша, применится к новой сессии».
 - MCP-строки — в `plugins` пресета, не глобально; `mcp-manager` управляет только своими
   серверами (сейчас пуст) и глобальным выключателем не является.
+
+## Уточнение 16.12 (второй замер `token-report --json`)
+
+`--json` отдаёт до 12 групп схемы; суммы сходятся с `--schema`: MCP-группы
+(plane 16 954, calendar 11 611, admin 8 959, telemost 4 887, disk 4 780, mail 3 547 + laptop ≈400)
+= **≈51,1k**; ядро **≈12,5k** (workflow 847, diff_approval_annotate 686,
+plugin_manager 669, edit 663, schedule_create 648, bash 570 — остальные ~160 инструментов
+добирают до ≈12,5k).
+
+**Рекомендуемый hot-list для плагина-производителя (10 имён, ≈5,2–5,5k токенов):**
+`bash`, `read`, `edit`, `workflow`, `diff_approval_annotate`, `schedule_create`,
+`schedule_edit`, `ask_user_question`, `session_search`, `subagent` (+ `subagent_fork` по желанию).
+
+**Уточнённая оценка deferred (после MCP-шлюза, только `deepseek-flash`):**
+12,5k ядра → hot ≈5,4k + `tool_search` ≈0,3k = **≈5,7k**, экономия **≈6,5–7,0k токенов
+на запрос**; всё остальное ядро (≈6,8k) едет по требованию через `tool-search`/`tool-addition`.
+На OpenRouter/V4 Pro изменений нет.
+
+Проверка после реализации: сравнить `schema.total` до/после на тестовой сессии
+`deepseek-flash` и `request/header` первого запроса.
