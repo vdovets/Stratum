@@ -351,6 +351,14 @@
       "version": "0.1.0",
       "summary": "Кандидат deferred loading ядра для Flash: горячее — сразу, остальное отложено.",
       "doc": "infra/dsh-deferred-tools/README.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "spiral-guards",
+      "title": "@stratum/spiral-guards — стражи на математике",
+      "version": "0.1.0",
+      "summary": "Маршрут фактов для трёх стражей: детерминированный отчёт без модели.",
+      "doc": "infra/dsh-spiral-guards/README.md"
     }
   ]
 }

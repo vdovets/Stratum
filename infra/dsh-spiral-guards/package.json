@@ -1,0 +1,13 @@
+{
+  "name": "@stratum/spiral-guards",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Read-only host route: deterministic guard facts for the three Spiral guards",
+  "author": "Stratum",
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "exports": { ".": "./index.js", "./icon": "./icon.svg" },
+  "files": ["index.js", "cordis.patch.yml", "icon.svg", "README.md", "CHANGELOG.md"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}
