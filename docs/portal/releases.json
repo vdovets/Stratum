@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.42.8",
+      "tag": "portal-v1.42.8",
+      "date": "2026-12-16",
+      "commit": "9eff970",
+      "summary": "feat(school): closed IT school, glossary and approval explainer (#917)"
+    },
+    {
+      "project": "portal",
       "version": "1.42.7",
       "tag": "portal-v1.42.7",
       "date": "2026-12-16",

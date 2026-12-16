@@ -1,0 +1,30 @@
+# Админ-операции — скриптами, без ИИ (16.12.2026)
+
+Правило владельца: всё, что делается детерминированно, — только скриптом/командой,
+модель токены не тратит. ИИ выбирает операцию и читает итог; если скрипта нет —
+сначала пишем скрипт (PR), потом запускаем. Новый скрипт — строка в этой таблице в
+том же PR.
+
+| Операция | Точка входа | Проверка | Откат |
+|---|---|---|---|
+| Синхронизировать `/workspace` | `git -C /workspace pull --ff-only` | `git status` чист, `bash scripts/preflight.sh` | `git reset` запрещён; откат — `git revert` в PR |
+| Проверки перед PR | `node scripts/pr-ready.mjs`; `node scripts/one-gate.mjs` | итог зелёный; `links-check.mjs`, `check-secrets.sh`, `portal-sync.mjs --check` | — |
+| Деплой бота/моста | `bash scripts/deploy-tgbridge.sh` | `curl` `/health`; журнал деплоя | `app.bak-<штамп>` |
+| Выкладка портала | `bash scripts/deploy-tgbridge.sh --portal-only` | тег `portal-v<версия>`, `portal-live-check.mjs`, `curl` страницы | откат из `html.bak-<штамп>` / `git revert` + повторная выкладка |
+| Журнал | `scripts/journal-deploy.sh`, `scripts/journal-publish.sh` | строки в `docs/journal-deploy-log.md`, RU/EN 200 | выкладка предыдущего коммита |
+| Live-плагины DSH | свои `link:`-плагины (исключение из `plugin_manager` — `docs/dsh-plugins.md` § Live-обновление): на хосте из `/srv/stratum/volume` `sudo bash scripts/dsh-install-plugins.sh <stamp> <dsh-…>`; откат — `--rollback <stamp> <dsh-…>` (из контейнера — `ssh agent@82.23.177.216 -p 2222 'cd /srv/stratum/volume && sudo -n bash scripts/dsh-install-plugins.sh …'`); бэкап в `/opt/stacks/dsh/home/profile-backups/<stamp>`, строгий `diff -rq` | версии в `/opt/stacks/dsh/home/plugins-live/*/package.json` | `--rollback <stamp> <dsh-…>` |
+| Рестарт DSH | на хосте из `/srv/stratum/volume`: `sudo bash scripts/dsh-restart-dsh.sh <stamp> <session-id> "node /root/.dsh/plugins-live/verify-main.mjs" "<промт ok>" "<промт отката>" -- <dsh-…>` — sleep 15 → `docker restart dsh` → verify → `prompt-session.mjs`; при сбое плагины из `<stamp>` и повторный рестарт. Проверка без рестарта — `node scripts/dsh-restart-guard.mjs` | `/api/stratum-token-tweaks/state` (версия), вкладка, `token-report --schema` | плагины из `<stamp>` + рестарт (сам скрипт при сбое verify) |
+| Снимки | `node scripts/releases.mjs --write`, `node scripts/inventory.mjs --write`, `node scripts/sessions-index.mjs` | `git diff` как ожидается | `git checkout --` файла снимка |
+| Карта знаний | `node scripts/knowledge-map.mjs --write` / `--accept` | `--query` | `git checkout -- docs/knowledge-map.md` |
+| Очередь долгов | бэкап `cp inbox/duty/ledger.md inbox/duty/ledger.bak-$(date +%Y%m%d-%H%M).md`, затем append строки (не заменять по grep) | `tail inbox/duty/ledger.md` | из бэкапа |
+| Отчёты | почта SMTP / Telegram-скрипты (`github-mail.mjs`, `journal-digest.sh`, …) | лог отправки | — |
+| Мост ноутбука | `infra/laptop-bridge/laptop/bridge.bat` (один самодостаточный файл, админ сам поднимается; `-All`/`-Status`/`-Sensor`/`-Tunnel`/`-Stop`/`-InstallTask`/`-RemoveTask`) | с сервера `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --timeout 60000 --call sensor_usage` | на ноутбуке: `Stop-Process pwm`; закрыть окно туннеля (или `Stop-Process ssh`); `Unregister-ScheduledTask -TaskName dsh-laptop-bridge -Confirm:$false`; `git checkout --` правок скрипта |
+
+## Где записано правило
+- Глобально у владельца: `/root/.dsh/AGENTS.md` (`owner-token-rule`);
+- проект: `AGENTS.md` § «Админ-операции — скриптами»;
+- [docs/no-ai-first.md](no-ai-first.md).
+
+## Как утвердить новую админ-операцию
+Владелец говорит «да» один раз на правило/скрипт; после этого агент запускает скрипт
+без обсуждения, а новая операция попадает сюда и в `AGENTS.md` тем же PR.

@@ -11,9 +11,11 @@
   включать не нужно.
 
 .EXAMPLE
-  .\bridge.ps1 -Status      # что поднято, чего не хватает
-  .\bridge.ps1 -All         # сенсор + туннель (окно держать открытым)
-  .\bridge.ps1 -InstallTask # автозапуск при входе в систему
+  .\bridge.bat -Status      # что поднято, чего не хватает (и есть ли задача/туннель)
+  .\bridge.bat              # = -All: сенсор + туннель; туннель переподключается сам
+  .\bridge.bat -InstallTask # автозапуск при входе в Windows (батарея разрешена)
+  .\bridge.bat -Stop        # остановить pwm и ssh моста
+  .\bridge.bat -RemoveTask  # снять задачу автозапуска
 #>
 param(
   [switch]$All,
@@ -21,6 +23,8 @@ param(
   [switch]$Tunnel,
   [switch]$Status,
   [switch]$InstallTask,
+  [switch]$Stop,
+  [switch]$RemoveTask,
   [string]$ServerHost = '82.23.177.216',
   [int]$ServerPort = 2222,
   [string]$ServerUser = 'agent',
@@ -30,43 +34,66 @@ param(
   [int]$SshBackPort = 8411,
   [int]$LocalMcpPort = 8000
 )
+$BatPath = if ($env:DSH_BRIDGE_BAT) { $env:DSH_BRIDGE_BAT } else { $PSCommandPath }
 
 $ErrorActionPreference = 'Stop'
 
 function Write-Step($text) { Write-Host "== $text" }
 function Test-Command($name) { $null -ne (Get-Command $name -ErrorAction SilentlyContinue) }
 
+function Resolve-Pwm {
+  if (Test-Command pwm) { return 'pwm' }
+  if (Test-Command uv) {
+    try {
+      $bin = (& uv tool dir --bin 2>$null | Select-Object -First 1)
+      if ($bin -and (Test-Path $bin)) {
+        $env:Path = "$bin;$env:Path"
+        if (Test-Command pwm) { return 'pwm' }
+      }
+    } catch { }
+  }
+  return $null
+}
+
+function Test-McpPort {
+  if (-not (Test-Command Get-NetTCPConnection)) { return $false }
+  $listening = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+    Where-Object { $_.LocalPort -eq $LocalMcpPort }
+  return [bool]$listening
+}
+
 function Show-Status {
   Write-Step 'состояние'
-  if (Test-Command pwm) {
-    $version = (& pwm --version 2>$null | Select-Object -First 1)
+  $pwm = Resolve-Pwm
+  if ($pwm) {
+    $version = (& $pwm --version 2>$null | Select-Object -First 1)
     Write-Host ("pwm:            {0}" -f $version)
   } else {
     Write-Host 'pwm:            нет (uv tool install perplexity-web-mcp-cli)'
   }
-
-  $listening = @()
-  if (Test-Command Get-NetTCPConnection) {
-    $listening = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-      Where-Object { $_.LocalPort -in @($LocalMcpPort) }
-  }
-  Write-Host ("MCP на :{0}:    {1}" -f $LocalMcpPort, $(if ($listening) { 'слушает' } else { 'не слушает' }))
-
+  Write-Host ("MCP на :{0}:    {1}" -f $LocalMcpPort, $(if (Test-McpPort) { 'слушает' } else { 'не слушает' }))
   Write-Host ("ключ:           {0}" -f $(if (Test-Path $KeyPath) { 'есть' } else { "нет ($KeyPath)" }))
   Write-Host ("sshd (обратный доступ): {0}" -f $(try {
       (Get-Service sshd -ErrorAction Stop).Status
     } catch { 'не установлен' }))
+  if (Test-Command Get-CimInstance) {
+    $needle = "$BridgeIp`:$McpPort`:127.0.0.1`:$LocalMcpPort"
+    $tun = Get-CimInstance Win32_Process -Filter "Name='ssh.exe'" -ErrorAction SilentlyContinue |
+      Where-Object { $_.CommandLine -and $_.CommandLine -match [regex]::Escape($needle) }
+    Write-Host ("туннель:        {0}" -f $(if ($tun) { 'ssh запущен' } else { 'нет' }))
+  }
+  $task = Get-ScheduledTask -TaskName 'dsh-laptop-bridge' -ErrorAction SilentlyContinue
+  Write-Host ("задача:         {0}" -f $(if ($task) { [string]$task.State } else { 'нет (bridge.bat -InstallTask)' }))
 }
 
 function Start-Sensor {
-  if (-not (Test-Command pwm)) {
-    throw 'pwm не установлен: uv tool install perplexity-web-mcp-cli'
-  }
+  $pwm = Resolve-Pwm
+  if (-not $pwm) { throw 'pwm не установлен: uv tool install perplexity-web-mcp-cli' }
   Write-Step "сенсор: pwm serve-mcp на 127.0.0.1:$LocalMcpPort"
   # Коннекторы аккаунта выключены: иначе любой локальный агент видит данные
   # корпоративных коннекторов (см. infra/laptop-bridge/README.md).
   $env:PWM_CONNECTORS_ENABLED = '0'
-  & pwm serve-mcp --transport streamable-http
+  & $pwm serve-mcp --transport streamable-http
 }
 
 function Start-Tunnel {
@@ -82,32 +109,80 @@ function Start-Tunnel {
     -i $KeyPath -p $ServerPort "$ServerUser@$ServerHost"
 }
 
-function Install-Task {
-  $self = $PSCommandPath
-  $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$self`" -All"
-  $trigger = New-ScheduledTaskTrigger -AtLogOn
-  Register-ScheduledTask -TaskName 'dsh-laptop-bridge' -Action $action -Trigger $trigger `
-    -Description 'Мост «ноутбук → сервер»: сенсор Perplexity и обратный SSH-туннель' -Force | Out-Null
-  Write-Host 'готово: задача dsh-laptop-bridge при входе в систему (сенсор + туннель)'
+function Stop-Tunnel {
+  # Убираем только ssh-туннели моста (по строке проброса), чтобы не плодить старые.
+  if (Test-Command Get-CimInstance) {
+    $needle = "$BridgeIp`:$McpPort`:127.0.0.1`:$LocalMcpPort"
+    Get-CimInstance Win32_Process -Filter "Name='ssh.exe'" -ErrorAction SilentlyContinue |
+      Where-Object { $_.CommandLine -and $_.CommandLine -match [regex]::Escape($needle) } |
+      ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  }
 }
 
-if ($Status -or (-not $All -and -not $Sensor -and -not $Tunnel -and -not $InstallTask)) {
+function Stop-Sensor {
+  if (Test-Command Get-CimInstance) {
+    Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+      Where-Object { $_.CommandLine -and $_.CommandLine -match 'serve-mcp' } |
+      ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  }
+}
+
+function Install-Task {
+  $bat = $env:DSH_BRIDGE_BAT
+  $self = if ($bat) { $bat } else { $PSCommandPath }
+  $user = "$env:USERDOMAIN\$env:USERNAME"
+  $arg = if ($bat) { "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command `"& '$self' -All`"" } else { "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$self`" -All" }
+  $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg
+  $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
+  $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
+  $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+    -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) `
+    -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
+  Register-ScheduledTask -TaskName 'dsh-laptop-bridge' -Action $action -Trigger $trigger `
+    -Principal $principal -Settings $settings `
+    -Description 'Мост «ноутбук → сервер»: сенсор Perplexity и обратный SSH-туннель' -Force | Out-Null
+  Write-Host 'готово: задача dsh-laptop-bridge при входе пользователя в Windows (сенсор + туннель, работает от батареи)'
+}
+
+function Remove-Task {
+  Unregister-ScheduledTask -TaskName 'dsh-laptop-bridge' -Confirm:$false -ErrorAction SilentlyContinue
+  Write-Host 'задача dsh-laptop-bridge снята'
+}
+
+if ($Status -or (-not $All -and -not $Sensor -and -not $Tunnel -and -not $InstallTask -and -not $Stop -and -not $RemoveTask)) {
   Show-Status
   return
 }
 
 if ($InstallTask) { Install-Task; return }
+if ($RemoveTask) { Remove-Task; return }
+if ($Stop) { Stop-Tunnel; Stop-Sensor; Write-Host 'мост остановлен (pwm и ssh моста); задача не тронута — снять: -RemoveTask'; return }
 
 if ($All) {
-  # Сенсор в отдельном окне, туннель — в этом: так видно, что именно упало.
-  Start-Process powershell.exe -ArgumentList @(
-    '-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit',
-    '-File', $PSCommandPath, '-Sensor'
-  ) | Out-Null
-  Start-Sleep -Seconds 3
-  Start-Tunnel
-  return
+  if (-not (Resolve-Pwm)) { throw 'pwm не установлен: uv tool install perplexity-web-mcp-cli' }
+  if (-not (Test-Path $KeyPath)) { throw "нет ключа: $KeyPath" }
+  if (-not (Test-Command ssh)) { throw 'нет ssh.exe (компонент OpenSSH Client в Windows)' }
+  Stop-Tunnel
+  if (Test-McpPort) {
+    Write-Host "MCP уже слушает :$LocalMcpPort — сенсор не перезапускаю"
+  } else {
+    # Сенсор в отдельном окне: видно его лог; при падении окно остаётся (-NoExit).
+    if ($env:DSH_BRIDGE_BAT) {
+      Start-Process -FilePath 'cmd.exe' -ArgumentList '/k', "`"$BatPath`" -Sensor" | Out-Null
+    } else {
+      Start-Process powershell.exe -ArgumentList @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit',
+        '-File', $PSCommandPath, '-Sensor'
+      ) | Out-Null
+    }
+    Start-Sleep -Seconds 3
+  }
+  # Туннель ведём в этом окне и переподключаем при обрыве (Ctrl+C — остановить).
+  while ($true) {
+    try { Start-Tunnel } catch { Write-Host ("туннель: " + $_.Exception.Message) }
+    Write-Host 'туннель завершился — переподключаюсь через 5 с (Ctrl+C — остановить)'
+    Start-Sleep -Seconds 5
+  }
 }
 
 if ($Sensor) { Start-Sensor; return }

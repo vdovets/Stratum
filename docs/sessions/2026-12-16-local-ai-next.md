@@ -2,8 +2,8 @@
 topic: Локальная ИИ: таймауты после замера, снапшот правил, синхронизация и долги
 branch: fix/local-ai-timeouts-1216
 worktree: .worktrees/local-ai-timeouts-1216
-pr: —
-status: в работе
+pr: "#916 — влит 688c793"
+status: влито
 date: 2026-12-16
 guards: логик 5, навигатор 3, методист 2
 ---

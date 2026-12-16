@@ -52,7 +52,7 @@ Perplexity Pro живёт на ноутбуке и подключён к аге�
 `pwm` и `bridge` — не программы: первый лежит в каталоге инструментов uv, второй — наш
 скрипт. Поэтому запуск на ноутбуке одной строкой с полным путём (Status — что поднято,
 All — сенсор в отдельном окне и туннель в текущем):
-`powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Status`.
+`& "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.bat" -Status`.
 Строки с `sudo` — серверные, в PowerShell они и дают «Sudo is disabled on this machine».
 
 ### Адрес сенсора — имя сервиса, не localhost
@@ -67,7 +67,7 @@ All — сенсор в отдельном окне и туннель в тек�
 
 Сенсор — это две маленькие программы на ноутбуке: **демон сенсора** (`pwm serve-mcp`,
 слушает `127.0.0.1:8000`) и **обратный туннель** (`ssh`, отдаёт порт серверу как
-`172.20.0.1:8410`). Наш скрипт `bridge.ps1` — один выключатель для обеих.
+`172.20.0.1:8410`). Наш самодостаточный `bridge.bat` — один файл-комбайн для обеих (PowerShell внутри; `bridge.ps1` в репозитории — исходник для правок, для работы bat не нужен).
 
 ### Как открыть и где вводить
 
@@ -83,10 +83,10 @@ Enter. Для `-InstallTask` и установки sshd — правой кно�
 ### Самое главное: посмотреть, что работает
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Status
+& "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.bat" -Status
 ```
 
-Печатает `== состояние` и четыре строки. Что искать в ответе:
+Печатает `== состояние` и пять строк (pwm, MCP :8000, ключ, sshd, туннель, задача). Что искать в ответе:
 
 | Строка в ответе | Что значит | Что делать |
 |---|---|---|
@@ -102,13 +102,16 @@ powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop
 
 ```powershell
 # всё сразу: сенсор откроется в отдельном окне, туннель пойдёт в этом окне
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -All
+& "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.bat" -All
 # только сенсор (порт 8000)
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Sensor
+& "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.bat" -Sensor
 # только туннель (сервер увидит сенсор)
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -Tunnel
+& "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.bat" -Tunnel
 # автозапуск сенсора и туннеля при входе в Windows
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.ps1" -InstallTask
+& "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.bat" -InstallTask
+# остановить всё и снять задачу автозапуска
+& "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.bat" -Stop
+& "$env:USERPROFILE\dsh\repo\infra\laptop-bridge\laptop\bridge.bat" -RemoveTask
 ```
 
 Что искать в ответе: `== сенсор: pwm serve-mcp на 127.0.0.1:8000` и

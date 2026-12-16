@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T15:18:22.807Z",
-  "commit": "ffbda46d",
+  "generatedAt": "2026-12-16T15:46:36.914Z",
+  "commit": "0492d057",
   "totals": {
-    "files": 1853,
-    "bytes": 18394338,
+    "files": 1859,
+    "bytes": 18438030,
     "byType": {
-      "docs": 810,
-      "other": 32,
+      "docs": 813,
+      "other": 33,
       "config": 238,
       "code": 367,
       "tests": 233,
       "assets": 96,
       "data": 2,
-      "shell": 75
+      "shell": 77
     },
     "typeBytes": {
-      "docs": 6639601,
-      "other": 207375,
-      "config": 547236,
+      "docs": 6662347,
+      "other": 217508,
+      "config": 547680,
       "code": 3409661,
-      "tests": 1369449,
+      "tests": 1370352,
       "assets": 5817850,
       "data": 150621,
-      "shell": 252545
+      "shell": 262011
     },
     "modules": 36,
     "codeModules": 27,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "7d3c4edea6d73aeb6f208599d7b7eec6468be15e4b28e24399f56bf5ec613f4a"
+    "hash": "c6c8eda30e818f6432ef2049d903b0d90a4b010eb794ec3267086c7e0fcae679"
   },
   "modules": [
     {
@@ -447,13 +447,13 @@
     {
       "id": "PL-34",
       "name": "@stratum/token-tweaks",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "path": "infra/dsh-token-tweaks",
       "description": "Live on/off token-economy and local-mini-AI tweaks: compaction, pruner, hot-list, safe local AI tasks",
       "status": "🕓 2026-12-16: пакет+тесты; live-установка после мержа",
       "files": 9,
       "bytes": 30721,
-      "hash": "72c6b6821273fcb0be7ae1768adc0ea00e5fba3af18ba77d6dc758b1d8f92bf2",
+      "hash": "66af4fa917d9c83d3226a39a600c7e183716677a93dfcd98993c810675a294e3",
       "source": "package"
     },
     {
@@ -653,14 +653,20 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 7880,
-      "sha256": "56ff73c828dc9e36fd782de2c39c765c0e093b06ec74cb663b58c1b30a8e31e6"
+      "bytes": 8868,
+      "sha256": "3c5309238fb7b73b5d2212e5c8cbe6a565415b0ea9b942a5aaca6ca755e098dd"
     },
     {
       "path": "docs/access.md",
       "type": "docs",
       "bytes": 5359,
       "sha256": "21685aa7ca20b228159a0a5b6fbd4782b4bcb777c5edefd89273e0323da447d2"
+    },
+    {
+      "path": "docs/admin-scripts.md",
+      "type": "docs",
+      "bytes": 4867,
+      "sha256": "db228ae0dbce99ad41c0f3af83fae7b0645f1119b3d82ac5d3acff94fdf212f1"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -683,8 +689,8 @@
     {
       "path": "docs/agents-global.md",
       "type": "docs",
-      "bytes": 2559,
-      "sha256": "fddbdedeeac9c8d0c63966c93286451606a91f2c135b7e52fac36a61359f78f8"
+      "bytes": 3064,
+      "sha256": "f5066ed0cdaed538566e322ec4c7c22f61b8e1f12f15629f2392632939f2d0bf"
     },
     {
       "path": "docs/agents-parity.md",
@@ -959,8 +965,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 106343,
-      "sha256": "5998d2d4e540befdfdeb917e4c24f5a460c700919333ec73068d0bee735ed35b"
+      "bytes": 107894,
+      "sha256": "3ecfb8e99a2c7f8cabdcb3f94ab287d14c38955d7bde7b53245a3a1f5b05274e"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -1327,6 +1333,12 @@
       "type": "docs",
       "bytes": 4622,
       "sha256": "f08ee4f737beae54b922d962c8194d703e59707f7c62df6b575a9950c6fb91aa"
+    },
+    {
+      "path": "docs/history/2026-12-16-admin-scripts-bridge.md",
+      "type": "docs",
+      "bytes": 4393,
+      "sha256": "2edbccd06755b5cc12b41a7d61cc1fb3874f810071f95ee6e81ff875a59dd10e"
     },
     {
       "path": "docs/history/2026-12-16-deferred-tool-search.md",
@@ -1913,8 +1925,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 163588,
-      "sha256": "d75799f8a01203114e56bcb64ed948bc1b7d4c4aab908e447a7a02166cd9eeb7"
+      "bytes": 164154,
+      "sha256": "f097a37921fb1f71153135c76ebae4f0d139a2f945d098afe8cc93aeef3c7c92"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -1949,8 +1961,8 @@
     {
       "path": "docs/laptop-bridge.md",
       "type": "docs",
-      "bytes": 8707,
-      "sha256": "63a51178b97b8cdcc8b6e5e286f38c859981c84c473c52435cfa4713ac255034"
+      "bytes": 10117,
+      "sha256": "9441d1417535b6bca807314bda16d9d7b97f589abcabbe04e2045b346ad1773d"
     },
     {
       "path": "docs/laptop-sensor-lazy.md",
@@ -2021,8 +2033,8 @@
     {
       "path": "docs/no-ai-first.md",
       "type": "docs",
-      "bytes": 7072,
-      "sha256": "b316ba774abc6c313b6980d8113054ce387b04abcbaf29df86701bcd08a2237f"
+      "bytes": 7762,
+      "sha256": "66d4309ce8d8f9f74fa789ac6c28f1c273622f871bcf05ac05f495cb312a8635"
     },
     {
       "path": "docs/norma/contract.md",
@@ -2202,7 +2214,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "9bd62059bbdc1c84fd1ab6bf2fc8d56678c992c83ec0be7552b40789f97b2e1b"
+      "sha256": "bc5a359c35a5211d97a39d9d835ca77df81094f78c3b7c2f31d0a4a11fe83bba"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2219,8 +2231,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 45708,
-      "sha256": "0bd27ad022eedb73a41b28fd666cb6e03e9ef56bc13f94e42b2846d989638f87"
+      "bytes": 46444,
+      "sha256": "427840d388d2c511bbd812618411fc54882a5d9728b5404ac9388517cf1d45ba"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2249,8 +2261,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 17788,
-      "sha256": "5948fd0c0b8b4026eced79a5bcc764f650be77b225ef7f9db758d778d1f9185f"
+      "bytes": 17989,
+      "sha256": "3c2386b55841b06208528b336170ba0729cd475790b0dcab0a55494f79689eb3"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2375,8 +2387,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 24294,
-      "sha256": "97f0e8d1651513f257a1cb31596238c9653f04bae73add591e6e4e6d612bfca8"
+      "bytes": 24518,
+      "sha256": "348c09cb6a34d39a315d2ceb9757ef766b078e2c98d123e98a438d50a620691e"
     },
     {
       "path": "docs/portal/md.py",
@@ -2435,8 +2447,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 36059,
-      "sha256": "9150405a95714132d051959ecda1e78477440326960098e13e4bfc0adc7153aa"
+      "bytes": 37625,
+      "sha256": "97aed96355c2e26db2a6d50a1b281e7fc378035c003cc4793a02191f2757f348"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2471,8 +2483,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 15210,
-      "sha256": "dc868a284c273ee2fe9a1daa0fb1fa0de2c5be37876cd09065ef32229bc2d5fb"
+      "bytes": 15453,
+      "sha256": "6af718bc6f141e5478f82d5a00adc2f25cba968cf4e044c801278f14b8a10c79"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -4305,6 +4317,12 @@
       "sha256": "afec07c7504aa26e026c69f2454cfae39b3f6a0cb596ad447a1b53ddd0190f36"
     },
     {
+      "path": "docs/sessions/2026-12-16-admin-scripts-1216.md",
+      "type": "docs",
+      "bytes": 4609,
+      "sha256": "f64d765dc09123e8f1c5a5f99042316a3e8f303ac5213f8b898869976984d452"
+    },
+    {
       "path": "docs/sessions/2026-12-16-deferred-v2.md",
       "type": "docs",
       "bytes": 2986,
@@ -4349,8 +4367,8 @@
     {
       "path": "docs/sessions/2026-12-16-local-ai-next.md",
       "type": "docs",
-      "bytes": 3349,
-      "sha256": "9ef58bbf3563985702be67d73d3991ea27e680605fdcf08ea05caaa3dae14b49"
+      "bytes": 3368,
+      "sha256": "797be51fde98088f903678a5b2b29c611de6f2d21559580ea515f17951e45efe"
     },
     {
       "path": "docs/sessions/2026-12-16-local-ai-tweaks.md",
@@ -4397,8 +4415,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 32542,
-      "sha256": "6192e637a8cca3d5753e24c4304b29de553ac76bbdde69ddabd80b3fd454b2d9"
+      "bytes": 32507,
+      "sha256": "51cd9a2870d00cefef09e8f3cd2003e58ec7e633e4f5a5db5074651a16c3b756"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6126,7 +6144,7 @@
       "path": "infra/dsh-token-tweaks/ai.mjs",
       "type": "code",
       "bytes": 6435,
-      "sha256": "1be699a04e3cb3b53dfb37defd6032d419a1d6dcffa48772ac67aff084bbcbd5"
+      "sha256": "fd777d7fbc40871e2ee025c0e7a782217ce447bd9458e115a844e6920283c197"
     },
     {
       "path": "infra/dsh-token-tweaks/CHANGELOG.md",
@@ -6162,7 +6180,7 @@
       "path": "infra/dsh-token-tweaks/package.json",
       "type": "config",
       "bytes": 857,
-      "sha256": "0391c9325cca21502cdb1b6f5a0275359d7ad168287ba382aa0f56dee5b314d7"
+      "sha256": "7533b0fdc505494ee419b0e048aa1da5f2a09b688235ed9729d1451cdeb91de4"
     },
     {
       "path": "infra/dsh-token-tweaks/README.md",
@@ -6174,7 +6192,7 @@
       "path": "infra/dsh-token-tweaks/test/token-tweaks.test.mjs",
       "type": "tests",
       "bytes": 6748,
-      "sha256": "a60a733800ebe6765f0dc3361a84bcac071755c9311db213f1a3c12f166815ad"
+      "sha256": "f11367caad51592c613ffb1371aaf661ad064456a32efacd43261eb774840965"
     },
     {
       "path": "infra/dsh/docker-compose.yml",
@@ -6333,10 +6351,16 @@
       "sha256": "7ac693e76089990e535a0e6a8d009e8d3678d83f8dc8e5e0003ae48e43cfed50"
     },
     {
+      "path": "infra/laptop-bridge/laptop/bridge.bat",
+      "type": "other",
+      "bytes": 10133,
+      "sha256": "6934bab68b55a6466158b03bdbae6a9acb10a42bbc04db2e82bd01fa0fe1ee01"
+    },
+    {
       "path": "infra/laptop-bridge/laptop/bridge.ps1",
       "type": "shell",
-      "bytes": 4775,
-      "sha256": "d5a210188ec4429f5ae70b7b2fa4c755597ff7ee6e0be53be0a91c40be223723"
+      "bytes": 9154,
+      "sha256": "38759827c5899e4557a8cdfe57f31fa47ece17425f8ebcf35f956bd56e00a2c3"
     },
     {
       "path": "infra/laptop-bridge/laptop/tunnel.sh",
@@ -6353,8 +6377,8 @@
     {
       "path": "infra/laptop-bridge/README.md",
       "type": "docs",
-      "bytes": 11447,
-      "sha256": "34496d3076ebb431bfdec1efa8beaeffb512ed2b56433ebb6b58547aa58c5ea5"
+      "bytes": 12104,
+      "sha256": "6eb716a52a811cc84dc671821b52d64dba15104c145be805ac6df8eaa8dbc671"
     },
     {
       "path": "infra/laptop-bridge/test/bundle.test.mjs",
@@ -10323,10 +10347,22 @@
       "sha256": "7becaf0b0623b23fb57afde55856400bbed3d4c04525c190251487715f4f1e40"
     },
     {
+      "path": "scripts/dsh-install-plugins.sh",
+      "type": "shell",
+      "bytes": 2400,
+      "sha256": "63870dad4017dbf5ee8fbd1d17b1eda72a934522158bcf8499b0b626e7a892a5"
+    },
+    {
       "path": "scripts/dsh-login-link.mjs",
       "type": "code",
       "bytes": 4077,
       "sha256": "3b1d2d9c32565d3989aa47b04b2c59151604a74c2eecc0ea3a1858de6f3dc4de"
+    },
+    {
+      "path": "scripts/dsh-restart-dsh.sh",
+      "type": "shell",
+      "bytes": 2687,
+      "sha256": "05c4aca22e8e21a4d3da1a28874bb5a3d5c4c67374518095fab237bd1840bb6b"
     },
     {
       "path": "scripts/dsh-restart-guard.mjs",
@@ -10788,7 +10824,7 @@
       "path": "scripts/local-ai-tasks.mjs",
       "type": "code",
       "bytes": 2693,
-      "sha256": "ee0dcd9664f701308ba90b1f7c8c7af3094a834c84923bd5d2daac20fec35a60"
+      "sha256": "8a5b5d47177d8b23af23f7e4ec5466ede22f7fcd78f2787e81bd0b1c16b5776b"
     },
     {
       "path": "scripts/local-ai-tasks.test.mjs",
@@ -11579,8 +11615,8 @@
     {
       "path": "scripts/windows-plugins.test.mjs",
       "type": "tests",
-      "bytes": 4168,
-      "sha256": "df24cbba6e55996cdd0bc8f191c7c95c63ea72338bbc00aa442e0f60bfa88e1e"
+      "bytes": 5071,
+      "sha256": "a5449131517d0a5a0ac13a51fb5848bf80df2ea44f2f755c425e7895ada20d59"
     },
     {
       "path": "scripts/worktree-gc.mjs",

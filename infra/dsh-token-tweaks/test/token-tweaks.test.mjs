@@ -117,8 +117,8 @@ test('AI task: success path returns local AI draft without fallback', async () =
   assert.equal(r.draft, 'Факт: токен ценен.')
 })
 
-test('AI task defaults: 30s timeout, 120 tokens and handoff note 12s', async () => {
-  assert.equal(AI_TIMEOUT_MS, 30000)
+test('AI task defaults: 60s timeout, 120 tokens and handoff note 12s', async () => {
+  assert.equal(AI_TIMEOUT_MS, 60000)
   assert.equal(AI_NUM_PREDICT, 120)
   assert.match(AI_CATALOG.find((x) => x.key === 'localAiHandoff').note, /12 с/)
   let body
