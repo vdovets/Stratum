@@ -19,6 +19,7 @@ window.__ModuleLoader__.load({
     const TABS = [
       { id: 'overview', title: 'Обзор' },
       { id: 'map', title: 'Живая схема' },
+      { id: 'memory', title: 'Память' },
       { id: 'plugins', title: 'Плагины' },
       { id: 'finance', title: 'Финансы' },
       { id: 'tweaks', title: 'Твики' },
@@ -348,6 +349,117 @@ window.__ModuleLoader__.load({
           h('td', { style: cell }, row.label),
           h('td', { style: cell }, row.share),
         ))),
+      )
+    }
+
+    const MEMORY_TONE = { ok: '#54a24b', warn: '#f58518', bad: '#e45756', neutral: '#4c78a8' }
+    const MEMORY_STATUS = { ok: 'в норме', warn: 'внимание', bad: 'сбой', missing: 'нет данных', building: 'идёт сборка' }
+    function MemoryRings({ rings, center, ariaLabel }) {
+      const list = (rings || []).slice(0, 3)
+      const radii = list.length === 1 ? [52] : list.length === 2 ? [58, 40] : [58, 46, 34]
+      return h('svg', { viewBox: '0 0 160 160', width: 190, height: 190, role: 'img', 'aria-label': ariaLabel || 'Кольца памяти' },
+        radii.map((r) => h('circle', { key: 'track-' + r, cx: 80, cy: 80, r, fill: 'none', stroke: 'var(--dsw-alias-border-l1, #ddd)', strokeWidth: 10 })),
+        list.map((ring, i) => h(RingSegment, {
+          key: (ring.label || 'ring') + '-' + i, r: radii[i], color: MEMORY_TONE[ring.tone] || MEMORY_TONE.neutral,
+          from: 0, to: ring.share, label: ring.label,
+        })),
+        center ? h('text', { x: 80, y: 74, textAnchor: 'middle', fontSize: 8, fill: 'var(--dsw-alias-label-secondary)' }, center.label) : null,
+        center ? h('text', { x: 80, y: 91, textAnchor: 'middle', fontSize: 13, fontWeight: 600, fill: 'var(--dsw-alias-label-primary)' }, center.value) : null,
+      )
+    }
+    function MemoryRingTable({ rings, name }) {
+      const rows = rings || []
+      if (!rows.length) return null
+      return h('ul', { style: S.list, 'aria-label': name || 'Показатели колец' }, rows.map((ring, i) => h('li', {
+        key: (ring.label || 'ring') + '-' + i, style: { ...S.row, padding: '5px 8px' },
+      },
+        h('div', { style: S.rowTop },
+          h('span', { style: S.itemTitle }, ring.label),
+          h('span', { style: S.meta }, `${ring.value} · ${fmtPct(ring.share)}`),
+        ),
+      )))
+    }
+    function MemoryTypePanel({ type }) {
+      if (!type) return h('p', { style: S.empty }, 'Данных о типе памяти нет.')
+      const history = type.history || []
+      const cell = { padding: '3px 6px', textAlign: 'left', borderTop: '1px solid var(--dsw-alias-border-l1, #ddd)' }
+      return h('section', { style: { ...S.section, marginTop: '14px' }, 'data-memory-type': type.id },
+        h('div', { style: S.rowTop },
+          h('div', {},
+            h('h3', { style: S.h3 }, type.title),
+            h('p', { style: S.meta }, type.question),
+          ),
+          h('span', { style: S.badge }, MEMORY_STATUS[type.status] || type.status || '—'),
+        ),
+        h('div', { style: { display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center', marginTop: '8px' } },
+          MemoryRings({ rings: type.rings, center: type.center, ariaLabel: 'Кольца: ' + type.title }),
+          h('div', { style: { display: 'grid', gap: '3px', minWidth: 240, flex: '1 1 260px' } },
+            (type.stats || []).map((item) => h('div', { key: item.label, style: { display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '12.5px' } },
+              h('span', { style: S.meta }, item.label),
+              h('span', { style: { textAlign: 'right' } }, item.value),
+            )),
+          ),
+        ),
+        h('div', { style: { marginTop: '8px' } }, MemoryRingTable({ rings: type.rings, name: 'Легенда колец: ' + type.title })),
+        (type.notes || []).length ? h('ul', { style: S.list },
+          type.notes.map((note, i) => h('li', { key: 'note-' + i, style: { ...S.row, padding: '6px 8px' } }, note)),
+        ) : null,
+        history.length ? h('div', { style: { marginTop: '10px' } },
+          h('h3', { style: S.h3 }, 'Последние замеры'),
+          h('table', { style: { borderCollapse: 'collapse', width: '100%', fontSize: '12px' }, 'aria-label': 'История замеров качества' },
+            h('thead', {}, h('tr', {}, ['Когда', 'Hit@1', 'Hit@5', 'MRR', 'Токенов'].map((x) => h('th', { key: x, style: cell }, x)))),
+            h('tbody', {}, history.map((run, i) => h('tr', { key: 'run-' + i },
+              h('td', { style: cell }, formatTime(run.at)),
+              h('td', { style: cell }, `${run.hit1}/${run.questions}`),
+              h('td', { style: cell }, `${run.hit5}/${run.questions}`),
+              h('td', { style: cell }, String(run.mrr)),
+              h('td', { style: cell }, '~' + fmtNum(run.tokens_per_query)),
+            ))),
+          ),
+        ) : null,
+        type.command ? h('p', { style: S.meta }, ['Проверка: ', h('code', { key: 'cmd', style: S.code }, type.command)]) : null,
+      )
+    }
+    function MemoryTab({ data, error, onReload, loading }) {
+      const [sub, setSub] = useState('vector')
+      if (!data) {
+        return h('section', { style: S.section, 'data-spiral-memory': true },
+          h('h2', { style: S.h2 }, 'Память'),
+          error ? h('p', { style: S.error, role: 'alert' }, 'Память недоступна: ' + error) : h('p', { style: S.empty }, 'Снимок памяти не загружен.'),
+          h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Повторить'),
+        )
+      }
+      const health = data.health || {}
+      const types = data.types || []
+      const active = types.find((type) => type.id === sub) || types[0]
+      return h('section', { style: S.section, 'data-spiral-memory': true },
+        h('div', { style: S.rowTop },
+          h('div', {},
+            h('h2', { style: S.h2 }, 'Память'),
+            h('p', { style: S.meta }, 'Здоровье памяти и три слоя: смысловой индекс, карта знаний, история сессий. Только чтение.'),
+          ),
+          h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'),
+        ),
+        error ? h('p', { style: S.error, role: 'alert' }, 'Не удалось обновить: ' + error) : null,
+        h('div', { style: { display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center', marginTop: '10px' }, 'data-memory-health': true },
+          MemoryRings({ rings: health.rings, center: health.center, ariaLabel: 'Кольца здоровья памяти' }),
+          h('div', { style: { display: 'grid', gap: '4px', minWidth: 260, flex: '1 1 300px' } },
+            h('div', {}, ['Здоровье: ', h('b', { key: 'level' }, MEMORY_STATUS[health.level] || health.level || '—'), ` · ${health.score ?? '—'}%`]),
+            (health.checks || []).map((check) => h('div', { key: check.id, style: { display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '12.5px' } },
+              h('span', { style: S.meta }, `${check.ok ? '✓' : '✗'} ${check.label}`),
+              h('span', {}, `${check.value} · цель ${check.target}`),
+            )),
+          ),
+        ),
+        h('div', { style: { marginTop: '8px' } }, MemoryRingTable({ rings: health.rings, name: 'Легенда колец здоровья памяти' })),
+        h('nav', { style: S.tabs, role: 'tablist', 'aria-label': 'Типы памяти' },
+          types.map((type) => h('button', {
+            key: type.id, type: 'button', role: 'tab', 'aria-selected': Boolean(active && active.id === type.id),
+            style: { ...S.tab, ...(active && active.id === type.id ? S.tabActive : {}) },
+            onClick: () => setSub(type.id),
+          }, type.title)),
+        ),
+        h(MemoryTypePanel, { type: active }),
       )
     }
 
@@ -701,7 +813,7 @@ window.__ModuleLoader__.load({
               )))
               : h('p', { style: S.empty }, 'Событий нет.'),
           ),
-  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : h(PluginsTab, { plugins }),
+  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : h(PluginsTab, { plugins }),
 
         h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Разделы портала'),
@@ -720,7 +832,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('footer', { style: S.foot },
-          'Spiral Home v0.5 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
+          'Spiral Home v0.6 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
       )
     }
 
