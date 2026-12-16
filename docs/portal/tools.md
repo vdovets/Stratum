@@ -90,4 +90,5 @@
 | Красное окно «можно ли без ИИ» | плагин DSH | `infra/dsh-no-ai-window` | `node --test infra/dsh-no-ai-window/test/*.test.mjs` | 0 токенов | `docs/no-ai-first.md` |
 | Один bridge.bat: сенсор + туннель | внешний мост | `infra/laptop-bridge/laptop/bridge.bat` | `node --test scripts/windows-plugins.test.mjs` | 0 токенов | `docs/laptop-bridge.md` |
 | Реестр всех инструментов → вкладка портала | карта инструментов | `scripts/tools-map.mjs` | `node --test scripts/tools-map.test.mjs` | 0 токенов | `docs/portal/tools.md` |
+| Реестр правил → вкладка «Карта правил» | карта правил | `scripts/rules-map.mjs` | `node --test scripts/rules-map.test.mjs` | 0 токенов | `docs/portal/rules.md` |
 <!-- tools-map:end -->

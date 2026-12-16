@@ -6,6 +6,8 @@
 
 - Файл: [`registry.json`](registry.json).
 - Проверка: `node scripts/rules-check.mjs` (в `preflight.sh`; `--quiet` — только ошибки).
+- Карта: `node scripts/rules-map.mjs --write` обновляет таблицу в `docs/portal/rules.md`
+  (вкладка портала «Карта правил»); `--check` ловит устаревшую карту.
 - Карта цикла и предложения — [../github/loop.md](../github/loop.md).
 
 ## Поля
