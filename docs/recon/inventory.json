@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T13:45:04.621Z",
-  "commit": "9a083eaf",
+  "generatedAt": "2026-12-16T13:45:30.743Z",
+  "commit": "add173ac",
   "totals": {
     "files": 1826,
-    "bytes": 18133927,
+    "bytes": 18133995,
     "byType": {
       "docs": 802,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6598253,
+      "docs": 6598321,
       "other": 207375,
       "config": 487269,
       "code": 3288244,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "e5b8ce2f35c478228a92c391062138edc0ce3fabc8b2b9353f1bc8203e74234a"
+    "hash": "4ac2671c3f21e94a802bc20efee4cf135c67842070765fca0c19606753464906"
   },
   "modules": [
     {
@@ -1355,8 +1355,8 @@
     {
       "path": "docs/history/2026-12-16-local-ai-tweaks.md",
       "type": "docs",
-      "bytes": 1464,
-      "sha256": "53c56e2b75e527cef20ff830c75c81d446f405da68e3901626f46badf9fd9e1e"
+      "bytes": 1501,
+      "sha256": "8f0ae5bb976393f69722af7349e44bde0000172b4c751cabba6fb2986bf0c0bc"
     },
     {
       "path": "docs/history/2026-12-16-mcp-gateway.md",
@@ -2424,7 +2424,7 @@
       "path": "docs/portal/plugins.md",
       "type": "docs",
       "bytes": 35431,
-      "sha256": "b3cac5ba8d42211f1ce90a4d37cdf3300f126ac29334d5537d01417d1b431f34"
+      "sha256": "f5f3c12bb2550424ff85618a73d43b1bdb3ddf83f1defe48b2e3154c1e2305d6"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4331,8 +4331,8 @@
     {
       "path": "docs/sessions/2026-12-16-local-ai-tweaks.md",
       "type": "docs",
-      "bytes": 3279,
-      "sha256": "f7121b433000c9f32e1eb6f025e7931dae4acc9080eb652870c8ec0d1869110d"
+      "bytes": 3310,
+      "sha256": "265bd152c3fc955b65d1123a963ac555a73d7a13cbe445710f74fa978d81d5d5"
     },
     {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",

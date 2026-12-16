@@ -22,9 +22,9 @@ guards: pending
 - token-tweaks 0.2.0: вкладка «ИИ-разгрузка», галки master/handoff/debts/facts/explain/report; `ai.mjs` с таймаутом 12 с и фолбэком; `/api/stratum-token-tweaks/ai/run`; `scripts/local-ai-tasks.mjs`.
 - session-handoff 0.2.0: `makeHandoff` асинхронный, галка `localAiHandoff`, таймаут 8 с, фолбэк; A/B читает `localAiExplain`.
 - journal/topics-backlog.md: тема №96; ledger: долг второго мнения.
-- Тесты: 16/16 (token-tweaks, handoff, A/B, local-ai, local-ai-tasks); CI/gate обновлены.
+- Тесты: 30/30 (7 пакетов) (token-tweaks, handoff, A/B, local-ai, local-ai-tasks); CI/gate обновлены.
 ## Проверки
-- `node --test` новых пакетов и скриптов; полный `node scripts/one-gate.mjs` — после обновления docs.
+- `node --test` семи пакетов — 30/30; `infra/dsh-*` — 236 pass; полный `node scripts/one-gate.mjs` — 10/10 ok; local-ai-tasks — 3/3.
 ## Открыто
 - live-установка 0.2.0 и переключение галок; A/B ≥10 длинных сессий; синхронизация /workspace и spiral-guards; snapshot docs/agents-global.md.
 - Приёмка: /workspace/inbox/acceptance/2026-12-16-local-ai-tweaks.md.

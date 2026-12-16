@@ -7,5 +7,5 @@
 - Второе мнение Perplexity — долг в `inbox/duty/ledger.md`; статья №96 — в `journal/topics-backlog.md`.
 
 ## Проверка/откат
-- `node --test` новых пакетов и скриптов; полный гейт `node scripts/one-gate.mjs` — перед PR.
+- `node --test` семи пакетов — 30/30; `infra/dsh-*` — 236 pass; полный гейт `node scripts/one-gate.mjs` — 10/10 ok; `local-ai-tasks` — 3/3.
 - Галка выключает задачу → детерминированный фолбэк; откат плагина — бэкап профиля и снятие вкладки.
