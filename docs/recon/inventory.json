@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T13:34:06.773Z",
-  "commit": "67c8ad02",
+  "generatedAt": "2026-12-16T13:36:08.219Z",
+  "commit": "a7f59e0c",
   "totals": {
     "files": 1821,
-    "bytes": 18103326,
+    "bytes": 18103502,
     "byType": {
       "docs": 800,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6589197,
+      "docs": 6589373,
       "other": 207375,
       "config": 486929,
       "code": 3272824,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "1a8c6b9318ed19ec66dc79867ee26d462fdb86e572d2ced61e78891f48d683a1"
+    "hash": "9f7ac57313c90525c349abcc21eda5c83251b2a5296c7a011a49c7476484d45c"
   },
   "modules": [
     {
@@ -2184,7 +2184,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "b722cadc813b01271295675fffe836c061487a8816a1a3ba3c2cb246bf1f7c19"
+      "sha256": "7b2c33d1c6469ee076c83ffc17910eb10466b6a9c46fdbbb4a897ac6ccb5515a"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2201,8 +2201,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 44117,
-      "sha256": "87c006e35d9528b23b4acbd1797d2093d6c187a91bcd682c9f0123cb95133f86"
+      "bytes": 44291,
+      "sha256": "32465832aa4b13b10ecc5b989c95cc7bade875c9458c258489436c3ad492c637"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -4319,8 +4319,8 @@
     {
       "path": "docs/sessions/2026-12-16-l4-live.md",
       "type": "docs",
-      "bytes": 2349,
-      "sha256": "2843996e47860d609bce0fbb96de099ebd7d720d3d9dbce581e5fe362dc546ba"
+      "bytes": 2351,
+      "sha256": "e252c7629544a88bfac4ce6093efe7ce042cf401bb627f9a212c6739b5a2a0a3"
     },
     {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",
