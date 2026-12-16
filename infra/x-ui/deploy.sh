@@ -81,11 +81,20 @@ node scripts/portainer-stack.mjs deploy "$STACK" "$COMPOSE"
 
 # 5. Проверки после деплоя: контейнер Up, панель только loopback, 8443 опубликован,
 #    NPM/сайты живы (443 не сменил хозяина).
-sleep 2
+# Свежий образ может скачиваться и стартовать дольше 2 с — ждём до 90 с.
+up_ok=0
+for _ in $(seq 1 45); do
+  if ssh_host 'sudo -n docker ps --format "{{.Names}}|{{.Status}}" | grep -q "^x-ui|Up"'; then up_ok=1; break; fi
+  sleep 2
+done
+[[ $up_ok -eq 1 ]]
+ports_ok=0
+for _ in $(seq 1 45); do
+  if ssh_host 'sudo -n ss -ltn | grep -q "127.0.0.1:2053"' && ssh_host 'sudo -n ss -ltn | grep -q ":8443 "'; then ports_ok=1; break; fi
+  sleep 2
+done
+[[ $ports_ok -eq 1 ]]
 node scripts/portainer-stack.mjs status "$STACK" >/dev/null
-ssh_host 'sudo -n docker ps --format "{{.Names}}|{{.Status}}" | grep -q "^x-ui|Up"'
-ssh_host 'sudo -n ss -ltn | grep -q "127.0.0.1:2053"'
-ssh_host 'sudo -n ss -ltn | grep -q ":8443 "'
 code_npm=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 https://nginx.offlinenet.io || true)
 code_core=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 https://core.offlinenet.io || true)
 [[ -n "$code_npm" && "$code_npm" != "000" ]]
