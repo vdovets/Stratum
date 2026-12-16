@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:32:52.525Z",
-  "commit": "8d168268",
+  "generatedAt": "2026-12-16T16:33:10.162Z",
+  "commit": "c8a57c2e",
   "totals": {
     "files": 1870,
-    "bytes": 18448351,
+    "bytes": 18448416,
     "byType": {
       "docs": 819,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 77
     },
     "typeBytes": {
-      "docs": 6699031,
+      "docs": 6699096,
       "other": 217508,
       "config": 551010,
       "code": 3387644,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "de20118e795d5fd6a1713aabe7b2601af88e4f4dda98c8b097dd60a92d623dc6"
+    "hash": "64ee5d2260c5e50ad982354f0c6f95fcc83eeb1ebb082c174991d55afda1b756"
   },
   "modules": [
     {
@@ -4343,8 +4343,8 @@
     {
       "path": "docs/sessions/2026-12-16-debts-cleanup.md",
       "type": "docs",
-      "bytes": 2091,
-      "sha256": "a68bb5366417233f80341bab52e907bdea5229c450643249a38f0ff44df0f334"
+      "bytes": 2156,
+      "sha256": "19086e4a294bc26cf13cfed7656f1c23236f81c3a03b9d113963725bb9ce0494"
     },
     {
       "path": "docs/sessions/2026-12-16-deferred-v2.md",
