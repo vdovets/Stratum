@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = path.join(ROOT, 'docs/admin-scripts.md')
 const PAGE = path.join(ROOT, 'docs/portal/tools.md')
-const START = '<!-- admin-scripts:start -->'
-const END = '<!-- admin-scripts:end -->'
+export const START = '<!-- admin-scripts:start -->'
+export const END = '<!-- admin-scripts:end -->'
 
 function splitCells(line) {
   const s = line.trim().replace(/^\|/, '').replace(/\|$/, '')
@@ -80,10 +80,10 @@ export function render(entries) {
 
 /** Проверяет блок в странице; пустая строка — всё актуально. */
 export function checkCatalog(page, entries) {
-  const i = page.indexOf(START)
-  const j = page.indexOf(END)
-  if (i < 0 || j < i) return 'в docs/portal/tools.md нет маркеров admin-scripts'
-  if (page.slice(i, j + END.length) !== render(entries)) {
+  const blockStart = page.indexOf(START)
+  const blockEnd = page.indexOf(END)
+  if (blockStart < 0 || blockEnd < blockStart) return 'в docs/portal/tools.md нет маркеров admin-scripts'
+  if (page.slice(blockStart, blockEnd + END.length) !== render(entries)) {
     return 'каталог админ-скриптов устарел: выполните node scripts/admin-scripts-catalog.mjs --write'
   }
   return ''
@@ -91,10 +91,10 @@ export function checkCatalog(page, entries) {
 
 /** Заменяет блок; без маркеров падает, чтобы не дописать вторую секцию. */
 export function writeCatalog(page, entries) {
-  const i = page.indexOf(START)
-  const j = page.indexOf(END)
-  if (i < 0 || j < i) throw new Error('в docs/portal/tools.md нет маркеров admin-scripts')
-  return page.slice(0, i) + render(entries) + page.slice(j + END.length)
+  const blockStart = page.indexOf(START)
+  const blockEnd = page.indexOf(END)
+  if (blockStart < 0 || blockEnd < blockStart) throw new Error('в docs/portal/tools.md нет маркеров admin-scripts')
+  return page.slice(0, blockStart) + render(entries) + page.slice(blockEnd + END.length)
 }
 
 function main() {

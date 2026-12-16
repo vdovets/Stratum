@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseAdminScripts, validate, render, checkCatalog, writeCatalog } from './admin-scripts-catalog.mjs'
+import { parseAdminScripts, validate, render, checkCatalog, writeCatalog, START, END } from './admin-scripts-catalog.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const script = path.join(root, 'scripts/admin-scripts-catalog.mjs')
@@ -15,10 +15,10 @@ test('admin-scripts-catalog: каталог актуален и без кноп�
   assert.equal(r.status, 0, r.stderr)
   assert.match(r.stdout, /admin-scripts-catalog: \d+ операций, каталог актуален/)
   const page = readFileSync(path.join(root, 'docs/portal/tools.md'), 'utf8')
-  const i = page.indexOf('<!-- admin-scripts:start -->')
-  const j = page.indexOf('<!-- admin-scripts:end -->')
-  assert.ok(i >= 0 && j > i, 'нет маркеров admin-scripts в docs/portal/tools.md')
-  const block = page.slice(i, j)
+  const blockStart = page.indexOf(START)
+  const blockEnd = page.indexOf(END)
+  assert.ok(blockStart >= 0 && blockEnd > blockStart, 'нет маркеров admin-scripts в docs/portal/tools.md')
+  const block = page.slice(blockStart, blockEnd)
   assert.doesNotMatch(block, /<\s*\/?\s*(button|form|a\b|script|input)\b|href\s*=|javascript:|onclick|onClick|callAction|alert\(|confirm\(|fetch\(/i)
   assert.match(block, /\| Операция \| Точка входа \| Проверка \| Откат \|/)
 })
