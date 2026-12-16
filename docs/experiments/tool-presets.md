@@ -47,3 +47,30 @@
 - Найти, в каком плагине живёт `ToolRestriction` (тип/схема) и как передаётся в пресет
   (grep по `@deepseek-ai` package dist на `restriction`/`allow`), затем реализовать
   конфиг пресетов + вкладку Spiral Home (UI + тесты), замерить и открыть PR.
+
+## Уточнение 16.12: где именно живёт ToolRestriction (найдено по исходникам)
+
+- Тип: `ToolRestriction { allow?: readonly string[]; deny?: readonly string[] }`
+  (`dsh-tools`, api-catalog:10225). Он же — `toolFilter` в дескрипторе субагента
+  (`dsh-subagent/src/descriptor.ts:27,85,151`; валидация `parseToolFilter`).
+- На уровне Cordis-плагина: `ctx.tools.restrict(filter: ToolRestriction): () => void`
+  (api-catalog:4338) — restriction действует в области плагина (скоуп агента),
+  скрытый инструмент нельзя вызвать. Отдельного готового плагина `tool-restrict`
+  в установленном DSH нет — нужен свой маленький плагин-обёртка, который на init
+  вызывает `ctx.tools.restrict(config)` (allow/deny) и отдаёт disposer.
+- Следствие для пресетов Spiral Home: пресет (`@deepseek-ai/dsh-agent-preset`)
+  несёт список `plugins`; в него кладём: core-плагины инструментов + опционально
+  наш `tool-restrict` с allow/deny (для «Минимум» — только bash/read/edit/workflow и
+  нужные) + MCP-клиенты пресета (только для «Админ»/«Планер») + UI-запрет менять
+  пресет посреди сессии (только «новая сессия в режиме X»).
+- Для субагентов/тиммейтов — тот же фильтр через `toolFilter` дескриптора.
+
+### Следующий конкретный шаг
+
+1. Мини-плагин `infra/spiral-home/presets/tool-restrict/index.js` (Cordis: inject
+   `['tools']`, init → `ctx.tools.restrict({allow, deny})`, возврат при остановке).
+2. Конфиг пресетов (id/name/description/order/plugins) + пилот «Минимум» на новой
+   сессии; замер `node scripts/token-report.mjs --schema` до/после (цель ≈5,5k).
+3. Вкладка «Твики → Пресеты» в Spiral Home: список с ценой в токенах, кнопка
+   «новая сессия в режиме X», предупреждение о сбросе prefix-кэша.
+4. Откат: убрать плагин/пресет — вернётся полный набор (63,7k или ≈12,7k после шлюза).
