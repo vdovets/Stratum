@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:35:22.874Z",
-  "commit": "d23309f0",
+  "generatedAt": "2026-12-16T19:35:25.417Z",
+  "commit": "27e2b9ab",
   "totals": {
-    "files": 1946,
-    "bytes": 18808081,
+    "files": 1947,
+    "bytes": 18813047,
     "byType": {
-      "docs": 857,
+      "docs": 858,
       "other": 33,
       "config": 246,
       "code": 382,
@@ -16,7 +16,7 @@
       "shell": 79
     },
     "typeBytes": {
-      "docs": 6877831,
+      "docs": 6882797,
       "other": 220689,
       "config": 569339,
       "code": 3487586,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "ca8b24348819f01224f1370e5dc35ab9ffe8a65e5af99bd29db62dd44909b352"
+    "hash": "40abc689f2b475dee74b26d777e3ac9f0517d4aebf72324ca27748ac7cc5237d"
   },
   "modules": [
     {
@@ -2531,8 +2531,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 44929,
-      "sha256": "5cca5261b23ef25313b87e7ca8370ad6a33de24cf4a5718e2616879e3d4f5e26"
+      "bytes": 45373,
+      "sha256": "fa1c9a2040c755b14af826f1e823f461dc235a919493efd40bf9b14cc08f44b7"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4553,8 +4553,14 @@
     {
       "path": "docs/sessions/2026-12-16-memory-lexical.md",
       "type": "docs",
-      "bytes": 4233,
-      "sha256": "c6ce0febc800c39caa0b52c14f65d5d3af95abeb4e03ef6af6db5de8c6c564cc"
+      "bytes": 4279,
+      "sha256": "00bb571a855e3e7b16fbf80717465739fc95b3c43d7046f1e1d304e69294b648"
+    },
+    {
+      "path": "docs/sessions/2026-12-16-memory-presets-handoff.md",
+      "type": "docs",
+      "bytes": 4030,
+      "sha256": "fe33d977cd418d15c53c02bbfb827f42120a9e36972735c814a70f9c4146c702"
     },
     {
       "path": "docs/sessions/2026-12-16-memory-spiral-2.md",
@@ -4667,8 +4673,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 37128,
-      "sha256": "df99aec8357402faf6aca12e7172b107b27aaa9342b1bae7e2212b8824887e16"
+      "bytes": 37574,
+      "sha256": "76fb542533ace6e42d56f5ad18eb75f8c6c43e1a7ed9c0029c1e65f74770770b"
     },
     {
       "path": "docs/share-sheet-ios.md",

@@ -40,7 +40,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | автообновление карт портала (инструменты, правила, каталог админ-скриптов) | `feat/maps-auto-refresh-1216` | `.worktrees/maps-auto-refresh-1216` | — | в работе | 2026-12-16 |
 | журнал — ночной выпуск 2026-12-16 | `journal/2026-12-16-00` | `.worktrees/journal-2026-12-16-00` | — | в работе | 2026-12-16 |
 | кнопка «Проверить AGENTS» и карта инструментов (комбайн one-gate) | `feat/tools-map-agents-button-1216` | `.worktrees/feat-tools-map-1216` | — | в работе | 2026-12-16 |
-| лёгкая локальная память и инструмент memory_search | `feat/memory-lexical-1216` | `.worktrees/memory-lexical-1216` | — | в работе | 2026-12-16 |
+| лёгкая локальная память и инструмент memory_search | `feat/memory-lexical-1216` | `.worktrees/memory-lexical-1216` | #940 — ждёт мержа владельца | в работе | 2026-12-16 |
 | правило «сначала софт, ИИ — только для анализа» и OCR | `feat/software-first-rule-ocr-1216` | `.worktrees/software-first-rule-ocr-1216` | — | в работе | 2026-12-16 |
 | пресеты Spiral Home в живой профиль DSH — скрипт вставки с бэкапом и откатом | `feat/dsh-profile-presets-1216` | `.worktrees/dsh-profile-presets-1216` | #937 — ждёт мержа владельца | в работе | 2026-12-16 |
 | софт-читалки для сайтов и картинок (экономия токенов) | `feat/software-first-readers-1216` | `.worktrees/software-first-readers-1216` | 936 | в работе | 2026-12-16 |
@@ -130,6 +130,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
 | Handoff — оставшиеся долги после журнала, регламента и minimum | `—` | `—` | — | handoff | 2026-12-16 |
+| Handoff — память, пресеты и memory_search после мержа | `—` | `—` | — | handoff | 2026-12-16 |
 | Handoff — резервный VPN Xray/3x-ui, SSH-тоннели и XRDP | `—` | `—` | — | handoff | 2026-12-16 |
 | Память Spiral 2 — вернуть Hit@1 ≥ 8/12 на живом индексе | `—` | `—` | — | handoff | 2026-12-16 |
 | Плагины окна/стражей/диеты, диета AGENTS и статьи | `feat/token-plugins-1216` | `.worktrees/token-plugins-1216` | — | PR | 2026-12-16 |

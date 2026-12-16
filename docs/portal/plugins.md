@@ -326,4 +326,5 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 ### Локальная память и memory_search (16.12.2026)
 - `scripts/memory.mjs` — лёгкий локальный каталог FTS5/BM25 по docs, карточкам, inbox и выжимке recall: `--build/--stats/--query/--accept`; индекс `.cache/memory/memory.sqlite` (600), сборка секундная и инкрементальная, без модели и сети.
 - `@stratum/memory-local` — host-плагин с одним инструментом `memory_search` (топ-5 путей/строк/фрагментов, ≈129 токенов схемы); в `plugins` всех четырёх пресетов; установка — скриптом `scripts/dsh-install-plugins.sh` после мержа.
+- `scripts/dsh-profile-presets.mjs` — механическая вставка патчей пресетов в `cordis.patch.yml` профиля: `--check` (dry-run), `--apply` (бэкап `*.bak-presets-*` 600 → запись → проверка YAML → авто-откат), `--rollback`; старая секция `preset-minimum` заменяется без дубля; рестарт DSH — отдельно `dsh-restart-guard.mjs`.
 - Страница «Память» дополнена лёгким слоем: `docs/memory-local.md` (замер 8 вопросов 6/8, границы, откат).
