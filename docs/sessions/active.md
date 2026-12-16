@@ -20,10 +20,9 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 |---|---|---|---|---|---|
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
 | L4 живой прогон tgbridge-test | `docs/portal-l4-deploy-1` | `.worktrees/portal-l4-deploy-1` | — | в работе | 2026-12-16 |
-| Админ-операции скриптами и мост ноутбука одной кнопкой | `fix/admin-scripts-bridge-1216` | `.worktrees/admin-scripts-1216` | — | в работе | 2026-12-16 |
+| Админ-операции скриптами и мост ноутбука одной кнопкой | `fix/admin-scripts-bridge-1216` | `.worktrees/admin-scripts-1216` | #918 | в работе | 2026-12-16 |
 | Глобальное правило без ИИ и стражи-скрипты | `feat/no-ai-rule-1216` | `.worktrees/no-ai-rule-1216` | — | в работе | 2026-12-16 |
 | ИИ-твики галками, статья «мини-ИИ часть 2», handoff | `feat/local-ai-tweaks-1216` | `.worktrees/local-ai-tweaks-1216` | — | в работе | 2026-12-16 |
-| Локальная ИИ: таймауты после замера, снапшот правил, синхронизация и долги | `fix/local-ai-timeouts-1216` | `.worktrees/local-ai-timeouts-1216` | — | в работе | 2026-12-16 |
 | Один гейт, авто-красное окно, локальная ИИ и A/B | `feat/one-gate-1216` | `.worktrees/one-gate-1216` | — | в работе | 2026-12-16 |
 | Плагин стражей на математике | `feat/guard-plugin-1216` | `.worktrees/guard-plugin-1216` | — | в работе | 2026-12-16 |
 | Школа ИТ Stratum и учитель в окне одобрения | `feat/school-1` | `.worktrees/school-1` | 917 | в работе | 2026-12-16 |

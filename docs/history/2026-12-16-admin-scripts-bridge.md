@@ -30,3 +30,10 @@
 - Откат: вернуть `bridge.ps1`/`bridge.bat` из PR (`git revert`); задачу снять
   `Unregister-ScheduledTask -TaskName dsh-laptop-bridge -Confirm:$false`; глобальный AGENTS —
   из `.bak-20261216-admin-scripts`.
+
+## Live-выкладка 16.12 (после «да» владельца)
+- Портал 1.42.7: сборка `1.42.7 688c7931`, тег `portal-v1.42.7` на origin, на хосте `/opt/stacks/portal/html/plugins.html` — 1.42.7.
+- Плагины 0.2.1: `scripts/dsh-install-plugins.sh 20261216-local-ai-021 dsh-token-tweaks dsh-session-handoff` (бэкап `profile-backups/20261216-local-ai-021`), рестарт host-скриптом; `verify-local-ai-021.mjs` → `{ok:true, version:"0.2.1", ai:6, handoff:200}`; `/workspace/var/deferred-live.json` — `status:ok`; лог `restart.log` — `VERIFY OK 2026-12-16T16:14:06+01:00`.
+- qwen explain: с дефолтными 30 с — фолбэк (`ollama:This operation was aborted`), с `--timeout-ms 120000` — `localAi:true` за 46 с (долг: поднять/умерить).
+- Probe 16.12: «ноутбук на связи, но демон Perplexity не запущен» — ждём `bridge.bat -All` владельца.
+- PR #918: https://github.com/vdovets/Stratum/pull/918 (ждёт мержа владельца; портал 1.42.8 — после мержа).
