@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:54:28.436Z",
-  "commit": "3b15537",
+  "generatedAt": "2026-12-16T06:54:54.967Z",
+  "commit": "4a4ce6f",
   "totals": {
     "files": 1697,
-    "bytes": 17692690,
+    "bytes": 17693042,
     "byType": {
       "docs": 744,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6377315,
+      "docs": 6377667,
       "other": 207375,
       "config": 445327,
       "code": 3152468,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "23e704a4e4c894563dd9f6d09e10e10e669e6150a521e7efd7dd86976ef4cd23"
+    "hash": "92abd673a1f92357260e57f83814dc9800ddd87a18faf7984c66ec3c385a38de"
   },
   "modules": [
     {
@@ -2231,8 +2231,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 23895,
-      "sha256": "de61c0382d0aadf611519a2288cf28469e288994b51c719b43e057319f0ca2ff"
+      "bytes": 24247,
+      "sha256": "d087e61993f2c424fc43be6d3ffa6a0e1c450b33598df8682c468e312552b3f2"
     },
     {
       "path": "docs/portal/program_page.py",

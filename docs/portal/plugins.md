@@ -212,4 +212,9 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 
 В `infra/spiral-home/presets/` лежит `minimum.patch.yml` — пресет агента `minimum` («Минимум», order 10), сделанный из канонического `ptc.patch.yml` DSH (пока базис, состав плагинов не урезан — следующий шаг). Включение — патчем в профиль (владелец/ConfigEditor), замер — `node scripts/token-report.mjs --schema` в новой сессии; смена набора инструментов сбрасывает prefix-кэш, применять только с новой сессии.
 
-С 16.12 вкладка пресетов: «Минимум» урезан до базовых инструментов (bash/fs/fs-search/jobs, goal/todo/ask-user, compaction), без скиллов, планировщика, делегации/субагентов, web, office, present, plugin-manager; MCP — только в «Админ»/«Планер». Замер — `node scripts/token-report.mjs --schema` в новой сессии.
+## Пресеты: «Минимум» урезан (16.12.2026)
+
+- В «Минимуме» остались только базовые инструменты: bash/fs/fs-search/jobs, goal/todo/ask-user, compaction.
+- Убраны скиллы, планировщик, делегация/субагенты, web, office, present и plugin-manager — меньше схемы в начале запроса.
+- MCP-клиенты в «Минимум» не входят: они подключаются только в пресетах «Админ» и «Планер».
+- Замер: `node scripts/token-report.mjs --schema` в новой сессии; смена набора инструментов сбрасывает prefix-кэш, применять только с новой сессии.
