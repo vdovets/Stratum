@@ -41,6 +41,7 @@ export function defaultChecks(root) {
   add('knowledge-map', process.execPath, ['scripts/knowledge-map.mjs', '--check'])
   add('sessions', process.execPath, ['scripts/sessions-index.mjs', '--check'])
   add('portal-sync', process.execPath, ['scripts/portal-sync.mjs', '--check'])
+  add('agents', process.execPath, ['scripts/agents-rule-guard.mjs', '--base', 'origin/main'])
   return list
 }
 

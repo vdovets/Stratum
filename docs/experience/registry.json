@@ -37,7 +37,7 @@
   {
     "id": "one-gate",
     "lesson": "Один гейт вместо ручного списка проверок",
-    "rule": "PR проходит one-gate 10/10; новый страж добавляется в гейт",
+    "rule": "PR проходит one-gate: все проверки зелёные (сейчас 11); новый страж добавляется в гейт",
     "check": "scripts/one-gate.mjs",
     "source": "docs/agents-details.md"
   },
@@ -61,5 +61,26 @@
     "rule": "explain — таймаут 60 с, handoff — 12 с; выключатели в var/token-tweaks.json",
     "check": "infra/dsh-token-tweaks/ai.mjs",
     "source": "docs/dsh-plugins.md"
+  },
+  {
+    "id": "agents-rule-guard",
+    "lesson": "AGENTS не должен толстеть без проверки",
+    "rule": "каждая новая строка правила имеет ссылку на док или скрипт/команду; страж в one-gate",
+    "check": "scripts/agents-rule-guard.mjs",
+    "source": "docs/agents-details.md"
+  },
+  {
+    "id": "session-ritual",
+    "lesson": "Ритуал сессии — один вход, а не список в голове",
+    "rule": "старт: --start; проверка карточки/индекса/журнала: --check",
+    "check": "scripts/session-ritual.mjs",
+    "source": "docs/ritual-helper.md"
+  },
+  {
+    "id": "external-bridge-template",
+    "lesson": "Внешний мост собирается по шаблону",
+    "rule": "один bat (base64+CRLF), probe, автозапуск, откат; чек-лист в docs/templates/external-bridge.md",
+    "check": "docs/templates/external-bridge.md",
+    "source": "infra/laptop-bridge/README.md"
   }
 ]

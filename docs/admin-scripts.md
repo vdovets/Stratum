@@ -11,6 +11,9 @@
 | Проверки перед PR | `node scripts/pr-ready.mjs`; `node scripts/one-gate.mjs` | итог зелёный; `links-check.mjs`, `check-secrets.sh`, `portal-sync.mjs --check` | — |
 | Защищённая операция | `bash scripts/op-guard.sh --name <имя> --backup '…' --run '…' --verify '…' --rollback '…'`; журнал `var/ops-journal.log` | код 0 и строка `ok`; `node --test scripts/op-guard.test.mjs` | автоматический `--rollback` при ошибке run/verify (коды 3–6) |
 | Реестр опыта | `node scripts/experience.mjs --check` / `--query "…"` / `--list`; `docs/experience/registry.json` | `--check`: уникальные id, пути `check`/`source` существуют; тест `scripts/experience.test.mjs` | `git checkout -- docs/experience/registry.json` |
+| Ритуалы сессии | `node scripts/session-ritual.mjs --start` (чек-лист) / `--check` (карточка ветки, индекс, журнал) | код 0 и «ритуал в порядке»; тест `scripts/session-ritual.test.mjs` | исправить карточку/индекс; `git checkout --` изменённых артефактов |
+| Страж AGENTS | `node scripts/agents-rule-guard.mjs --base origin/main` (в one-gate) | код 0: новые строки AGENTS имеют ссылку или скрипт/команду; тест `scripts/agents-rule-guard.test.mjs` | `git checkout -- AGENTS.md` или добавить ссылку/команду |
+| Шаблон внешнего моста | `docs/templates/external-bridge.md` + `infra/laptop-bridge` | чек-лист из 7 пунктов; `probe` до «готово» | остановить процессы, снять задачу, вернуть бэкап |
 | Деплой бота/моста | `bash scripts/deploy-tgbridge.sh` | `curl` `/health`; журнал деплоя | `app.bak-<штамп>` |
 | Выкладка портала | `bash scripts/deploy-tgbridge.sh --portal-only` | тег `portal-v<версия>`, `portal-live-check.mjs`, `curl` страницы | откат из `html.bak-<штамп>` / `git revert` + повторная выкладка |
 | Журнал | `scripts/journal-deploy.sh`, `scripts/journal-publish.sh` | строки в `docs/journal-deploy-log.md`, RU/EN 200 | выкладка предыдущего коммита |
