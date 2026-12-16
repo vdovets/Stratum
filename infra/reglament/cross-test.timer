@@ -2,7 +2,7 @@
 Description=Timer: кросс-тест (воскресенье)
 
 [Timer]
-OnCalendar=Sun *-*-* 10:00:00
+OnCalendar=Sun *-*-* 08:00:00
 RandomizedDelaySec=15m
 Persistent=true
 Unit=cross-test.service
