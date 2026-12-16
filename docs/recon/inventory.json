@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T09:55:33.576Z",
-  "commit": "8f024599",
+  "generatedAt": "2026-12-16T10:18:31.640Z",
+  "commit": "7a97c3a2",
   "totals": {
-    "files": 1730,
-    "bytes": 17851591,
+    "files": 1744,
+    "bytes": 17917118,
     "byType": {
-      "docs": 762,
+      "docs": 768,
       "other": 32,
-      "config": 214,
-      "code": 340,
-      "tests": 219,
+      "config": 216,
+      "code": 343,
+      "tests": 222,
       "assets": 88,
       "data": 2,
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6470020,
+      "docs": 6506329,
       "other": 207375,
-      "config": 470423,
-      "code": 3183303,
-      "tests": 1313226,
+      "config": 472356,
+      "code": 3205905,
+      "tests": 1317909,
       "assets": 5811871,
       "data": 149496,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "6e3834d2c6f2f7947c5a86297d438caf0f94b1d225cc6c8d3adff03a2a0caa07"
+    "hash": "e97867259d0ae4074ae1d6610205f816ce562f45ba64d2ee1379fcd435652bf0"
   },
   "modules": [
     {
@@ -423,6 +423,12 @@
       "sha256": "2895e2d0645d02df7d7824fe3b65c180785218879ac5c251b7829aa643603a0c"
     },
     {
+      "path": ".agents/skills/no-ai-first/SKILL.md",
+      "type": "docs",
+      "bytes": 2397,
+      "sha256": "d2c4970d4c66787e5ce0fe153d3af112c6ab9f6d313210894fb8ed2e4d0c3490"
+    },
+    {
       "path": ".agents/skills/plugin-audit/SKILL.md",
       "type": "docs",
       "bytes": 3286,
@@ -455,8 +461,8 @@
     {
       "path": ".agents/skills/spiral/SKILL.md",
       "type": "docs",
-      "bytes": 4392,
-      "sha256": "69deedc9f09ba4417cfc0dc1714e88752d99c316009b74518cfce3ba9a38e24f"
+      "bytes": 4802,
+      "sha256": "37b1b0af448ce191ddec59ac8aa7eab97ef1a5596ee1aa5e0807107ef5d4e7c2"
     },
     {
       "path": ".agents/skills/tags/SKILL.md",
@@ -563,8 +569,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 12026,
-      "sha256": "4253c46f66799df846529e1d6386cb6d5647dee28f2feb3adc00dd6ae8d1788f"
+      "bytes": 12598,
+      "sha256": "c592284c658a8076b26768392a42979caee9e5a385c39f011ea0f59a70f679b5"
     },
     {
       "path": "docs/access.md",
@@ -911,8 +917,8 @@
     {
       "path": "docs/experiments/deferred-loading.md",
       "type": "docs",
-      "bytes": 14227,
-      "sha256": "c8fcb8f29bfc104a9cd08339cd3016129c41a435c241c09db6631788a4bdcb60"
+      "bytes": 15054,
+      "sha256": "619e1bb351ffd1ae7647edc9ca3ce9b71ef0cf4709391ac3c57edfb662aa1393"
     },
     {
       "path": "docs/experiments/dsh-spike-probe/approval-overlay.yml",
@@ -1031,8 +1037,8 @@
     {
       "path": "docs/experiments/tool-presets.md",
       "type": "docs",
-      "bytes": 10457,
-      "sha256": "3ac5c48575b05ff1671ed59d6f6c49a40ee9ca4441f2441082ac5f7d2ea0d8ec"
+      "bytes": 10982,
+      "sha256": "9b5ea7390efe0ab6f92d380b1c5e6ef66e2ad0af193cb111770428cd9dc88e26"
     },
     {
       "path": "docs/finance-baseline.json",
@@ -1087,6 +1093,12 @@
       "type": "docs",
       "bytes": 10793,
       "sha256": "db4ea133322eb11659feccf4f14a4239a6a9fcd464eaf1348951684935b88124"
+    },
+    {
+      "path": "docs/guard-scripts.md",
+      "type": "docs",
+      "bytes": 4932,
+      "sha256": "9e4cdeb04fb7ddbcb05ff1fee3a75842cf8efdb7df22ddfb117d21c50c53fa06"
     },
     {
       "path": "docs/handover-2026-12-05-dsh.md",
@@ -1243,6 +1255,12 @@
       "type": "docs",
       "bytes": 5341,
       "sha256": "b08c1ddc3a205238c93a20c27c78f5990782f3d258ad5c39ebd7e8fd2ed1140d"
+    },
+    {
+      "path": "docs/history/2026-12-16-no-ai-rule.md",
+      "type": "docs",
+      "bytes": 4438,
+      "sha256": "1147a63d25e1b3fd7343d2332192849496848c48ed57dcc9cd2c1906ba21581d"
     },
     {
       "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
@@ -1733,8 +1751,8 @@
     {
       "path": "docs/journal-deploy-log.md",
       "type": "docs",
-      "bytes": 26715,
-      "sha256": "9a084ccb9aa023cee7d18d4b1d29409e5d01b22d30decd35b8f74b8fd2c4215a"
+      "bytes": 27306,
+      "sha256": "1c8118004e5eb50d0a57b2a985aad6e61259b404eae2ba3c46f1f32785452090"
     },
     {
       "path": "docs/journal-tests.md",
@@ -1751,8 +1769,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 159639,
-      "sha256": "b2ac2e8b798bc8bdbe6ece8c66910983f21fa54497f06872e6bec2032376cd60"
+      "bytes": 161601,
+      "sha256": "28b87ffb19a62ae4f583af71e0c2f3801d278babe866f3b02ae61487fef9a40e"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -1787,8 +1805,8 @@
     {
       "path": "docs/laptop-bridge.md",
       "type": "docs",
-      "bytes": 6484,
-      "sha256": "65895f4fd74f3424aaef43a1957a788d380d9df84dda239459743955b4146559"
+      "bytes": 8707,
+      "sha256": "63a51178b97b8cdcc8b6e5e286f38c859981c84c473c52435cfa4713ac255034"
     },
     {
       "path": "docs/laptop-sensor-lazy.md",
@@ -1855,6 +1873,12 @@
       "type": "docs",
       "bytes": 8952,
       "sha256": "a2d7304c6c35ee7f8acf58b59b20f6e49756880157df45f59cb8c6a9cd075d10"
+    },
+    {
+      "path": "docs/no-ai-first.md",
+      "type": "docs",
+      "bytes": 6288,
+      "sha256": "aad487d3f02ae38f105ce540f06a87ed799b94d8bde4ba331bc150ec94fa771e"
     },
     {
       "path": "docs/norma/contract.md",
@@ -2039,8 +2063,8 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 12266,
-      "sha256": "0fc655835d52e413f81029806dcbd585802e1e29b053288236dec77737b1eab1"
+      "bytes": 12932,
+      "sha256": "1bedf84a8060376c642fb63e5dc2d96f93f4492dcd24f2497d8b2ce17c99fca6"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
@@ -2297,8 +2321,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 14028,
-      "sha256": "a670fd2bf3d2161fc88daab51cd92ccecb79756909a4a6d87edf658e6ae1b3f3"
+      "bytes": 14246,
+      "sha256": "90a54be019daef068c945bfe601498a125c219bdbda4636d19f698d9fd146205"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -2473,6 +2497,12 @@
       "type": "docs",
       "bytes": 3371,
       "sha256": "e77a2e5a6497c5cbc336ff67f37588443319ecb9c981c69a03b331790ed6538a"
+    },
+    {
+      "path": "docs/prompts/journal-release.md",
+      "type": "docs",
+      "bytes": 6151,
+      "sha256": "fb356dc033e75bcfe8529d86d1e307c8a4f094d1ced11f5e36258d7c84447114"
     },
     {
       "path": "docs/prompts/parallel-sessions-hardening.md",
@@ -4121,8 +4151,8 @@
     {
       "path": "docs/sessions/2026-12-16-dsh-n-tails.md",
       "type": "docs",
-      "bytes": 3670,
-      "sha256": "f62e5b43848e0f2c81eeb712b8f681ab123afa325afe861f2983f2de619ace42"
+      "bytes": 3690,
+      "sha256": "1b8c673346f9658759800bb330ea28f09b144fa864434a8d694b3f0a14cf6625"
     },
     {
       "path": "docs/sessions/2026-12-16-ekonomiya-tokenov.md",
@@ -4143,6 +4173,12 @@
       "sha256": "de7e39bfa4d13f5b340863f17830b7bb9057623d3cfed2330d0f8ac75fb78bba"
     },
     {
+      "path": "docs/sessions/2026-12-16-no-ai-rule.md",
+      "type": "docs",
+      "bytes": 4157,
+      "sha256": "1c193e828200221c06772a1db041fe7558f7f45e0840b6113b911c8bbe3f6e0d"
+    },
+    {
       "path": "docs/sessions/2026-12-16-token-presets.md",
       "type": "docs",
       "bytes": 4018,
@@ -4151,8 +4187,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30973,
-      "sha256": "b152ab9b64d729658612222c785f340bca42461a48cd99d783524e750bba7787"
+      "bytes": 30975,
+      "sha256": "bd8542434419ff12ab31804f6ac111120b5ce8e0d24db33eaddabefb323c96f9"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4241,8 +4277,8 @@
     {
       "path": "docs/spiral/protocol.md",
       "type": "docs",
-      "bytes": 21695,
-      "sha256": "6040d1c4928df7223d7cc4eada05e9d9bb6183a9872371550ba84029765bdfb8"
+      "bytes": 22091,
+      "sha256": "355c27326b42088896b139f0af89223dd538239caf589b8b3ba84bdf518c836a"
     },
     {
       "path": "docs/spiral/README.md",
@@ -4307,14 +4343,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 8051,
-      "sha256": "cea87eb043c8643aa5b26079cd71b39f98900096d90e377c684247a56971f607"
+      "bytes": 8469,
+      "sha256": "795fbd7c917219e6d2455f0fae3da08612539b9882c1c2da9fd04ba26ff5785f"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 9558,
-      "sha256": "5698f810c76edafe46ae9e99f2a30a4ae9930257d4908c6ace5cc215ae50914b"
+      "bytes": 10100,
+      "sha256": "93901db4a1af42beb587ea44acc578ba59dd53e042a5c6348a7980ca3fa25a85"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6255,6 +6291,18 @@
       "sha256": "343681050c229b33b836e6cacb176bf76dea8d5096d8ba5d212d5e46eb4dcd0e"
     },
     {
+      "path": "infra/reglament/agents-diet.service",
+      "type": "config",
+      "bytes": 304,
+      "sha256": "b93bb2016ac80e67e3177fa02efbde1699ad8af557b1a909377f1e2d2c909d47"
+    },
+    {
+      "path": "infra/reglament/agents-diet.timer",
+      "type": "config",
+      "bytes": 203,
+      "sha256": "cfc4c50306850546b225a4433e84a2afd1e757361e98ac1835728209375f0676"
+    },
+    {
       "path": "infra/reglament/analytics-refresh.service",
       "type": "config",
       "bytes": 322,
@@ -7145,8 +7193,8 @@
     {
       "path": "journal/build.py",
       "type": "code",
-      "bytes": 60405,
-      "sha256": "dffa570d0880bb5fa1153429d176c7ecb3d65f9ccfca5d08068c11b350aebf01"
+      "bytes": 60390,
+      "sha256": "d02df97441ffeeeb3fae3103339637cec337e5a94ee233d90c9d1827c2d4cd41"
     },
     {
       "path": "journal/deploy.py",
@@ -9159,6 +9207,18 @@
       "sha256": "0954c1489eccdb91102f93a6f463f8e128f089640b294e04e5bc33309014b908"
     },
     {
+      "path": "scripts/agents-diet.mjs",
+      "type": "code",
+      "bytes": 7056,
+      "sha256": "daea3f8770ae296bc270452b67be3d78a8c3e356aff284937c7aba07e9c2f584"
+    },
+    {
+      "path": "scripts/agents-diet.test.mjs",
+      "type": "tests",
+      "bytes": 1097,
+      "sha256": "38981753a738ec1789a3a7d5b2e78510407141ef88cebec49ad1cd71a4bf2761"
+    },
+    {
       "path": "scripts/analytics-fresh.mjs",
       "type": "code",
       "bytes": 3621,
@@ -9705,6 +9765,18 @@
       "sha256": "0ca164126671f433c715daaf42a6e21424a94bced171fa04633f2c24b09121b4"
     },
     {
+      "path": "scripts/guard-facts.mjs",
+      "type": "code",
+      "bytes": 7791,
+      "sha256": "4ae509b4cefd008b6ee791b3099a864ae8f90bec5307f15fd13a12d43022443e"
+    },
+    {
+      "path": "scripts/guard-facts.test.mjs",
+      "type": "tests",
+      "bytes": 1741,
+      "sha256": "0911edb684928594130f839c13d0289a80db75f551afa690016c25d0cf370596"
+    },
+    {
       "path": "scripts/host-pulse.mjs",
       "type": "code",
       "bytes": 10639,
@@ -10117,6 +10189,18 @@
       "type": "code",
       "bytes": 3812,
       "sha256": "6bcba720da2b90b862321d55075f1066a26a9018e40cc800cd46ad9e4952a900"
+    },
+    {
+      "path": "scripts/no-ai-check.mjs",
+      "type": "code",
+      "bytes": 7770,
+      "sha256": "8518be1cbe88d80b498b3eed1a8340ec1c9077b5e8d98f038e086467fdef75cb"
+    },
+    {
+      "path": "scripts/no-ai-check.test.mjs",
+      "type": "tests",
+      "bytes": 1845,
+      "sha256": "f92a7109cd6bb4a9bc1a95551dcfc7ca7b2ca0694bab9c897f804643121b89fd"
     },
     {
       "path": "scripts/norma.mjs",
