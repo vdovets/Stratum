@@ -282,3 +282,8 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - Автозапуск: `bridge.bat -InstallTask` ставит задачу `dsh-laptop-bridge` при входе пользователя (AtLogOn, Highest, AllowStartIfOnBatteries); установка на ноутбуке не проверена — `bridge.bat -Status` показывает pwm, MCP :8000, ключ, sshd и задачу.
 - Ранее `-InstallTask` был только у `bridge.ps1` (исходник в репозитории; для работы bat не нужен) без настроек батареи и без подтверждения установки на ноутбуке.
 - Фикс 1.42.10: `@stratum/token-tweaks` 0.2.2 отдаёт в state версию 0.2.2 (таймаут 60 с), `scripts/dsh-install-plugins.sh` ставит с новым штампом без ручного mkdir бэкапа.
+
+### Фикс 0.2.2 и установщика (16.12.2026)
+- `@stratum/token-tweaks` 0.2.2: `/api/stratum-token-tweaks/state` снова отдаёт `version: "0.2.2"` — исправлен `VERSION` в `index.js` (таймаут 60 с).
+- `scripts/dsh-install-plugins.sh` ставит новым штампом без ручного `mkdir` бэкапа; `--rollback` возвращает каталог из бэкапа.
+- Проверка: `node --test scripts/dsh-install-plugins.test.mjs` (1/1), после рестарта — `verify-local-ai-022.mjs`.
