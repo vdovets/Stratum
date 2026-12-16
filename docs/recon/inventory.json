@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:39:42.931Z",
-  "commit": "815e1f0c",
+  "generatedAt": "2026-12-16T19:39:46.602Z",
+  "commit": "c7fb96a0",
   "totals": {
     "files": 1948,
-    "bytes": 18817899,
+    "bytes": 18819794,
     "byType": {
       "docs": 859,
       "other": 33,
@@ -16,13 +16,13 @@
       "shell": 79
     },
     "typeBytes": {
-      "docs": 6886862,
+      "docs": 6887064,
       "other": 220689,
       "config": 569339,
       "code": 3487949,
       "tests": 1410669,
       "assets": 5818499,
-      "data": 152423,
+      "data": 154116,
       "shell": 271469
     },
     "modules": 37,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "3edd0b30b4d14736553e120fb973f11267e38cbd233896871ae929342839e6e1"
+    "hash": "cd4ff430bdba74bae84b40fcf06261969190f65a110cd525c166502d093cb621"
   },
   "modules": [
     {
@@ -1229,8 +1229,8 @@
     {
       "path": "docs/guard-scripts.md",
       "type": "docs",
-      "bytes": 6462,
-      "sha256": "192fa038c2c8e08fd66efb7acb739656f580651837075ea741c35a3635fc8481"
+      "bytes": 6460,
+      "sha256": "8f0618c5008e8791ac1282b5af6a04ddfc086b106d7ded866ff16f002eec4da2"
     },
     {
       "path": "docs/handover-2026-12-05-dsh.md",
@@ -4505,8 +4505,8 @@
     {
       "path": "docs/sessions/2026-12-16-guard-facts-links.md",
       "type": "docs",
-      "bytes": 3566,
-      "sha256": "c4067a8ed247763780be794d36b2efab57f53975c16f60ec2d56f9dde4cf6937"
+      "bytes": 3770,
+      "sha256": "a7ac9154013e3cabdfd23c73d412f411feac4789a53d99a4827d86589db0ea94"
     },
     {
       "path": "docs/sessions/2026-12-16-guard-facts-worktree.md",
@@ -4745,8 +4745,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 138551,
-      "sha256": "8834c2f2e833d43837513968329b053dacca948c1d15d95817b9ca1a272815a5"
+      "bytes": 140244,
+      "sha256": "cf95ae75bcaea39ddeb593fb4633d377d1fa164bf64cddb77dcc781de4851996"
     },
     {
       "path": "docs/spiral/incidents/README.md",
