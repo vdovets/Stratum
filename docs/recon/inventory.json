@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T13:30:09.379Z",
-  "commit": "23d791ae",
+  "generatedAt": "2026-12-16T13:30:21.307Z",
+  "commit": "7313d42b",
   "totals": {
     "files": 1821,
-    "bytes": 18103017,
+    "bytes": 18103077,
     "byType": {
       "docs": 800,
       "other": 32,
@@ -16,9 +16,9 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6589167,
+      "docs": 6589197,
       "other": 207375,
-      "config": 486650,
+      "config": 486680,
       "code": 3272824,
       "tests": 1338388,
       "assets": 5813240,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "ea3f4aed6fbc312c95aeac281f9dcdf2ee821ca113f34d40c54f909ca5c25983"
+    "hash": "c097c1cdac01b74efb28fddd31cef5827e7940f534434acfcd2915bfc2660be7"
   },
   "modules": [
     {
@@ -2531,8 +2531,8 @@
     {
       "path": "docs/portal/test-status.json",
       "type": "config",
-      "bytes": 8189,
-      "sha256": "dcbae459afa44677e9c87cb0465f6520f16f292970564f3843979064094364a1"
+      "bytes": 8219,
+      "sha256": "1a0bd043c8f3eeb09c66c73f57f3b8b2cb84ada037584ede19cd06366f311bb5"
     },
     {
       "path": "docs/portal/testdata/registry.json",
@@ -4319,8 +4319,8 @@
     {
       "path": "docs/sessions/2026-12-16-l4-live.md",
       "type": "docs",
-      "bytes": 2319,
-      "sha256": "ae2951414b9830a0a23e97e5b8c2e88b08d85537d74d404fa9cde2ed275c1dff"
+      "bytes": 2349,
+      "sha256": "2843996e47860d609bce0fbb96de099ebd7d720d3d9dbce581e5fe362dc546ba"
     },
     {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",

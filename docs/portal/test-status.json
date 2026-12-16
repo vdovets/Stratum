@@ -67,7 +67,7 @@
   },
   "T-01": {
     "status": "pass",
-    "note": "2026-12-16 live (Chrome account=2): /id в тестовой группе — user id 9110540524, chat -1005910090603; username @spiral_stratum, id совпадает с тестовым аккаунтом; ник требует подтверждения владельца"
+    "note": "2026-12-16 live (Chrome account=2): /id в тестовой группе — user id 9110540524, chat -1005910090603; @vdovets_test — тестовый аккаунт (подтверждено владельцем), @spiral_stratum — имя, занятое владельцем; id совпадает"
   },
   "T-07": {
     "status": "pass",
