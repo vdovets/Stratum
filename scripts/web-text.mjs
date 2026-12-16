@@ -73,6 +73,7 @@ export async function fetchPage(url, { fetchImpl = fetch, timeoutMs = 15000 } = 
   if (!res.ok) throw new Error(`HTTP ${res.status} для ${url}`)
   const html = await res.text()
   const text = htmlToText(html)
+  const scripts = (html.match(/<script\b/gi) || []).length
   return {
     url,
     title: extractTitle(html),
@@ -81,6 +82,8 @@ export async function fetchPage(url, { fetchImpl = fetch, timeoutMs = 15000 } = 
     status: res.status,
     htmlBytes: Buffer.byteLength(html),
     chars: text.length,
+    scripts,
+    jsLikely: scripts > 0 && text.length < 300,
   }
 }
 
@@ -102,6 +105,7 @@ async function main() {
     console.error('web-text: ' + (e && e.message ? e.message : e))
     process.exit(1)
   }
+  if (page.jsLikely) console.error('web-text: возможно, контент рисуется JS — проверьте API/браузер, если текст неполный')
   const out = argOf('--out')
   if (out) {
     const abs = path.resolve(out)
@@ -115,6 +119,8 @@ async function main() {
     chars: page.chars,
     htmlBytes: page.htmlBytes,
     links: page.links.length,
+    scripts: page.scripts,
+    jsLikely: page.jsLikely,
     out: out || null,
   }
   let printed = false

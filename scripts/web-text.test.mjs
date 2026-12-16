@@ -35,3 +35,18 @@ test('web-text: не-200 — ошибка, а не пустой текст', asy
   const fake = async () => ({ ok: false, status: 404, text: async () => 'not found' })
   await assert.rejects(() => fetchPage('https://example.com/missing', { fetchImpl: fake }), /HTTP 404/)
 })
+
+test('web-text: предупреждает про JS-страницу без текста', async () => {
+  const fake = async () => ({ ok: true, status: 200, text: async () => '<html><script>render()</script><body><div id="root"></div></body></html>' })
+  const page = await fetchPage('https://example.com/js', { fetchImpl: fake })
+  assert.equal(page.scripts, 1)
+  assert.equal(page.jsLikely, true)
+})
+
+test('web-text: длинный текст со скриптом — не JS-заглушка', async () => {
+  const long = 'Текст страницы. '.repeat(40)
+  const fake = async () => ({ ok: true, status: 200, text: async () => `<html><script>analytics()</script><body>${long}</body></html>` })
+  const page = await fetchPage('https://example.com/long', { fetchImpl: fake })
+  assert.equal(page.scripts, 1)
+  assert.equal(page.jsLikely, false)
+})

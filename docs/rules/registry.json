@@ -178,6 +178,13 @@
       "doc": "docs/norma/contract.md",
       "check": "scripts/norma.mjs",
       "kind": "script"
+    },
+    {
+      "id": "R-26",
+      "rule": "сначала софт: файлы/картинки/сайты — скрипты/API; ИИ — только для анализа/смысла",
+      "doc": "docs/no-ai-first.md",
+      "check": "scripts/software-first-check.mjs",
+      "kind": "script"
     }
   ]
 }

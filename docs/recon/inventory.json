@@ -1,34 +1,34 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:23:58.186Z",
-  "commit": "2907ed69",
+  "generatedAt": "2026-12-16T19:31:11.078Z",
+  "commit": "fa2b8455",
   "totals": {
-    "files": 1928,
-    "bytes": 18714975,
+    "files": 1933,
+    "bytes": 18737099,
     "byType": {
-      "docs": 851,
+      "docs": 853,
       "other": 33,
       "config": 242,
-      "code": 379,
-      "tests": 247,
+      "code": 380,
+      "tests": 248,
       "assets": 96,
       "data": 2,
-      "shell": 78
+      "shell": 79
     },
     "typeBytes": {
-      "docs": 6847564,
-      "other": 220519,
-      "config": 564319,
-      "code": 3449621,
-      "tests": 1394881,
+      "docs": 6858070,
+      "other": 220689,
+      "config": 565192,
+      "code": 3454437,
+      "tests": 1396969,
       "assets": 5817850,
       "data": 152423,
-      "shell": 267798
+      "shell": 271469
     },
     "modules": 36,
     "codeModules": 27,
     "pages": 65,
-    "entities": 361,
+    "entities": 362,
     "entityByType": {
       "ST": 21,
       "DM": 34,
@@ -39,13 +39,13 @@
       "NW": 3,
       "BT": 8,
       "PR": 72,
-      "DC": 115,
+      "DC": 116,
       "EX": 12,
       "PL": 36,
       "EN": 3,
       "RC": 10
     },
-    "hash": "3b34c1b70b087e759710958dbbca174702fa7745ad94db3761f56e1d37563365"
+    "hash": "deafb3e7dc8670aa090511d8e7f4a1574b6aa353cb522afbdb2059be79e055e7"
   },
   "modules": [
     {
@@ -623,8 +623,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 17613,
-      "sha256": "12019b1a20d294a2ca03fc89a8169cf1d6b76d1808ffd71a6cf043d6fc40f5ae"
+      "bytes": 17810,
+      "sha256": "e45fca103045bc31b7994a2d5b25d4e70c49bba40a94c262eb2aa4bfc7555dc4"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -653,8 +653,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 9370,
-      "sha256": "54cefba50d934ac5490019195e871a97d785b554aa977c4710457ee634288f49"
+      "bytes": 9494,
+      "sha256": "03d82028b106c8ec828b766b081646398d4e890aa281e93412fda01a40d66b03"
     },
     {
       "path": "docs/access.md",
@@ -665,8 +665,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 8719,
-      "sha256": "1a9f27b4ced498b632061de2e3c217ac2d67d3b132ced44c06c3a7e12733ca65"
+      "bytes": 9285,
+      "sha256": "1a1f5a52a432d8463b665f30c45d67af60afc38c39c396a858efc231938b8e20"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -689,8 +689,8 @@
     {
       "path": "docs/agents-global.md",
       "type": "docs",
-      "bytes": 3064,
-      "sha256": "f5066ed0cdaed538566e322ec4c7c22f61b8e1f12f15629f2392632939f2d0bf"
+      "bytes": 3485,
+      "sha256": "aab639d0f287f7b2f0a059b15266aa8897f60dcb258a80f97eb3c74816d96448"
     },
     {
       "path": "docs/agents-parity.md",
@@ -1455,6 +1455,12 @@
       "sha256": "fc2cc7f481e3d24091b6d16ddd576cdc8370f38b6bbb4613878158325972a55e"
     },
     {
+      "path": "docs/history/2026-12-16-software-first-rule-ocr.md",
+      "type": "docs",
+      "bytes": 3090,
+      "sha256": "13377ca9beb1edd1da79a325cbaf00011c619a76acff122cc7b39ae049c5afea"
+    },
+    {
       "path": "docs/history/2026-12-16-spiral-guards-plugin.md",
       "type": "docs",
       "bytes": 904,
@@ -2087,8 +2093,8 @@
     {
       "path": "docs/no-ai-first.md",
       "type": "docs",
-      "bytes": 9950,
-      "sha256": "c189cf94539cfff32e955dad4b61e2a8113221f2003058eac31ef2131697041a"
+      "bytes": 10527,
+      "sha256": "d2fb50156b4e2728e7bea494644b6de1bf177c0654f7aa487e27e38d6e1aecdc"
     },
     {
       "path": "docs/norma/contract.md",
@@ -2274,7 +2280,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 112491,
-      "sha256": "995a2cc8f67fe7984567083a3fdb2b1473e1af142f36e68d12b5c3d99ebebe6a"
+      "sha256": "fde5580c71d56b9d2a9de6621017f9974ed0d654d9d16104dd9b0ce89138b67e"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2291,8 +2297,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 49656,
-      "sha256": "0f46a6d7671a096959148cc2935facdb41d45f13cd80a249528c076baac23276"
+      "bytes": 49976,
+      "sha256": "2027ed8b07f78ce8041361bb7e29e3ac35eddc63740c50a84dd359695c4e763e"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2549,8 +2555,8 @@
     {
       "path": "docs/portal/rules.md",
       "type": "docs",
-      "bytes": 14353,
-      "sha256": "919ceae5dd4377daf5d246b2fce35a79f6792571a85041da4f4a2d52b87cacc6"
+      "bytes": 14585,
+      "sha256": "e85a1c63df309591f59c3667c933d6acd90cc9e88de748764e754e41fcb7f462"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -2639,8 +2645,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 18980,
-      "sha256": "ffd54a4c1e2cd9fcab215d160411f8ebcca9619cd62bd6dd563987ff988f2d3d"
+      "bytes": 19802,
+      "sha256": "773d030451868b9a50d3d84787cbcecd02cc8eb8d6d6ef680159c83072f39cbe"
     },
     {
       "path": "docs/preflight.md",
@@ -2957,8 +2963,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 47259,
-      "sha256": "238ad0c8c81bd7a9a85b3e969ede93f13c16552f4d199b8d9cb4211dcf66e3e1"
+      "bytes": 47510,
+      "sha256": "4791a771af2d45b67e16e2857c2d9ed06237c53e15e29c99833b92ae9fa7bd33"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2999,8 +3005,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 74621,
-      "sha256": "db2bfd72b2a7449820396b9b8b2e9bfb8c370440a2765dc6c887119b7d1963ef"
+      "bytes": 74986,
+      "sha256": "00b5a1aebf51c7fc83a4385dc772051f4df377b6eb35ebcf1bb7eb9fd0dc14ae"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -3143,8 +3149,8 @@
     {
       "path": "docs/rules/registry.json",
       "type": "config",
-      "bytes": 6182,
-      "sha256": "288c32542085bea80fd9a7cd2eb512663cb54128f650d632efd29b867febf027"
+      "bytes": 6487,
+      "sha256": "446c28b30358bb468d31bbf21c7c3ee59c19d79d5526aca5695c207b23772a7e"
     },
     {
       "path": "docs/runbook.md",
@@ -4581,6 +4587,12 @@
       "sha256": "0c3af21de000cc561e71c00dcc18bbba3e78823a8f1c9cbbc3224dd99b877f7c"
     },
     {
+      "path": "docs/sessions/2026-12-16-software-first-rule-ocr-1216.md",
+      "type": "docs",
+      "bytes": 3520,
+      "sha256": "80c824704810dde3594c45bf55d653e6b35d41987013024690c0eafbd9764f69"
+    },
+    {
       "path": "docs/sessions/2026-12-16-spiral-memory-owner-yes.md",
       "type": "docs",
       "bytes": 3990,
@@ -4631,8 +4643,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 36722,
-      "sha256": "b234772ac6dc96c654bffc72d1840fb81f03c6583a916b7535d7585564089422"
+      "bytes": 36940,
+      "sha256": "0285207f4fd8a8c082b902cc64fecbe7415a68205a752638d223b287263cd4e1"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4895,8 +4907,8 @@
     {
       "path": "docs/tools/registry.json",
       "type": "config",
-      "bytes": 5780,
-      "sha256": "1d89b56be7513bd369d182d1438ca4e22e003c2e9aed28dccb03af57a159665e"
+      "bytes": 6151,
+      "sha256": "0c9927b025ba8ad46a2797ebaf2c1b919141bd03b2e67c4daf46cddda2c2a205"
     },
     {
       "path": "docs/topics-registry.md",
@@ -6431,8 +6443,8 @@
     {
       "path": "infra/dsh/Dockerfile",
       "type": "other",
-      "bytes": 2269,
-      "sha256": "3370b1e35381ef87d98541ca5d0fe41b8594af9e44c78c9dec43a59032a1faf9"
+      "bytes": 2439,
+      "sha256": "7724e0f79c4bffd7443b41d17cb2ba49aa945d9aa4fcebe8b9ac0541e2cbc258"
     },
     {
       "path": "infra/dsh/headless-persona.yml",
@@ -10899,6 +10911,12 @@
       "sha256": "4d70090229a8f9f5a786e776bf012034961a71b24d2d7c6e2419ae4649a41590"
     },
     {
+      "path": "scripts/install-ocr.sh",
+      "type": "shell",
+      "bytes": 3189,
+      "sha256": "08c17e3b0731ef0a3f322cb0db93828dd1d0f1fe492b73f5e53a94145b8667bf"
+    },
+    {
       "path": "scripts/install-stratum-token-rotation.sh",
       "type": "shell",
       "bytes": 11689,
@@ -11591,8 +11609,8 @@
     {
       "path": "scripts/pr-ready.mjs",
       "type": "code",
-      "bytes": 7577,
-      "sha256": "c9d19ffcd8a271baaa3d895a9d67f973e86c2cfb62ad617472a28e22cf31f2f1"
+      "bytes": 7703,
+      "sha256": "e44e6b0f418d50fb4d80a1f8676b2213e388d2a053410cf62d6cb876df64d81c"
     },
     {
       "path": "scripts/pr-ready.test.mjs",
@@ -11621,8 +11639,8 @@
     {
       "path": "scripts/preflight.sh",
       "type": "shell",
-      "bytes": 13949,
-      "sha256": "22b53d546287ed68c8c1897ba9fc992f023167e19e7b1803077928a509eea32c"
+      "bytes": 14431,
+      "sha256": "1d2cbe76cd7d2c233ce164bfbee924fa59bcec9df5535ebddba4daea6aec4fbd"
     },
     {
       "path": "scripts/preset-report.mjs",
@@ -11889,6 +11907,18 @@
       "sha256": "4e82385da816383ed7e46660e2d95aaad10b05401af24b78de7e0dd225089d84"
     },
     {
+      "path": "scripts/software-first-check.mjs",
+      "type": "code",
+      "bytes": 4333,
+      "sha256": "984a283f81188e0c80d00dfcdace1c5f979f0b277ec3b9d23cd228edb5425129"
+    },
+    {
+      "path": "scripts/software-first-check.test.mjs",
+      "type": "tests",
+      "bytes": 1225,
+      "sha256": "dd3f697e1586bb0d779c4315bbf94d45ef10c2730a07c48950dcd713b8275a86"
+    },
+    {
       "path": "scripts/spiral-event.mjs",
       "type": "code",
       "bytes": 7816,
@@ -12011,14 +12041,14 @@
     {
       "path": "scripts/web-text.mjs",
       "type": "code",
-      "bytes": 4807,
-      "sha256": "939989afb758397674826eeb36a3f88ff3aa3ca149dc959c4d2b76cda4f93691"
+      "bytes": 5164,
+      "sha256": "85cdbddd7c6d8cdb47a0ac6ef51e78ecb60464116d72656d2b4e6fed717aed06"
     },
     {
       "path": "scripts/web-text.test.mjs",
       "type": "tests",
-      "bytes": 1855,
-      "sha256": "b072386da1f4e0cbbc566aa09775686fae3208ae20395e643d9bae13d936b339"
+      "bytes": 2718,
+      "sha256": "1f3d087a649e066824f8a8124b19ac7aa6ed2c9bbd90caf8c43d240a2811cc23"
     },
     {
       "path": "scripts/windows-plugins.ps1",
