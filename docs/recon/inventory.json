@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T10:15:23.179Z",
-  "commit": "04e53e7f",
+  "generatedAt": "2026-12-16T10:17:01.877Z",
+  "commit": "a082ffae",
   "totals": {
     "files": 1744,
-    "bytes": 17916327,
+    "bytes": 17916452,
     "byType": {
       "docs": 768,
       "other": 32,
@@ -16,9 +16,9 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6506422,
+      "docs": 6506329,
       "other": 207375,
-      "config": 471472,
+      "config": 471690,
       "code": 3205905,
       "tests": 1317909,
       "assets": 5811871,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "13cfe344c0920e1f461753e13d48a9f0ac962e2aaceeea3b881d8d36d3f661b7"
+    "hash": "8b5f98d663de3318b771ae14f1dd6d844cf3ca7ff2c3112b0083eb9e0e4f007f"
   },
   "modules": [
     {
@@ -425,8 +425,8 @@
     {
       "path": ".agents/skills/no-ai-first/SKILL.md",
       "type": "docs",
-      "bytes": 2490,
-      "sha256": "a066ac98b9fd48704f0f039d0a987638ec0e61fb1887a3e38f5c2afd1a61b842"
+      "bytes": 2397,
+      "sha256": "d2c4970d4c66787e5ce0fe153d3af112c6ab9f6d313210894fb8ed2e4d0c3490"
     },
     {
       "path": ".agents/skills/plugin-audit/SKILL.md",
@@ -2321,8 +2321,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 14028,
-      "sha256": "a670fd2bf3d2161fc88daab51cd92ccecb79756909a4a6d87edf658e6ae1b3f3"
+      "bytes": 14246,
+      "sha256": "90a54be019daef068c945bfe601498a125c219bdbda4636d19f698d9fd146205"
     },
     {
       "path": "docs/portal/second-opinion.md",
