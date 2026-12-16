@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T07:26:17.092Z",
-  "commit": "8aff8a0",
+  "generatedAt": "2026-12-16T07:27:22.833Z",
+  "commit": "7f2cbf2",
   "totals": {
-    "files": 1708,
-    "bytes": 17758764,
+    "files": 1707,
+    "bytes": 17756458,
     "byType": {
-      "docs": 748,
+      "docs": 747,
       "other": 32,
       "config": 211,
       "code": 338,
@@ -16,7 +16,7 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6404643,
+      "docs": 6402337,
       "other": 207375,
       "config": 459216,
       "code": 3173428,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "0663f273c8bec33c8107983b8852bbe37cd8358185b6e16c9320bcd5defa26e9"
+    "hash": "f9a73f57e4a574883d6a628693b607ce5160d8365b56adf69cc93fbc4861ca57"
   },
   "modules": [
     {
@@ -4429,12 +4429,6 @@
       "type": "docs",
       "bytes": 2477,
       "sha256": "8805cff5e2aa290ea25a95014c7fb31fce9111cc4ca7fbce85b43965f3147528"
-    },
-    {
-      "path": "inbox/acceptance/2026-12-16-token-presets.md",
-      "type": "docs",
-      "bytes": 2306,
-      "sha256": "1420e052600c276b109b9274d6de4368081b9f8efe5bf1385754d405fe32fc86"
     },
     {
       "path": "infra/.gitkeep",
