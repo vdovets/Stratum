@@ -1,5 +1,10 @@
 # Журнал изменений портала
 
+## 1.42.13 — 16.12.2026
+- Страж AGENTS в one-gate: новые строки правил — только со ссылкой или скриптом/командой.
+- `scripts/session-ritual.mjs` — единый помощник ритуалов (`--start`, `--check`).
+- `docs/templates/external-bridge.md` — шаблон внешнего моста; реестр опыта пополнен.
+
 ## 1.42.12 — 16.12.2026
 - `scripts/op-guard.sh`: общий каркас «бэкап → выполнение → проверка → откат» с журналом и тестами.
 - Реестр опыта `docs/experience/registry.json` + `scripts/experience.mjs` (`--check`, `--query`, `--list`) и `docs/experience/README.md`.

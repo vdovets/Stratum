@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:44:22.501Z",
-  "commit": "13a40b9e",
+  "generatedAt": "2026-12-16T16:51:24.053Z",
+  "commit": "97f2db73",
   "totals": {
-    "files": 1884,
-    "bytes": 18489783,
+    "files": 1892,
+    "bytes": 18512349,
     "byType": {
-      "docs": 827,
+      "docs": 831,
       "other": 33,
       "config": 241,
-      "code": 370,
-      "tests": 237,
+      "code": 372,
+      "tests": 239,
       "assets": 96,
       "data": 2,
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6722742,
+      "docs": 6733664,
       "other": 220519,
-      "config": 554215,
-      "code": 3392379,
-      "tests": 1366334,
+      "config": 555566,
+      "code": 3399103,
+      "tests": 1369903,
       "assets": 5817850,
       "data": 150621,
       "shell": 265123
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "adaf6b5329f3413c471aaf59a08dde466db6eba08b5951bdc52454a450bd70f5"
+    "hash": "ceb8543a2b39018597e75846249775e9d11421b10d10127e54e27d9d73ea0e3a"
   },
   "modules": [
     {
@@ -476,8 +476,8 @@
       "description": "One gate: run all local checks in one call and return one concise summary, no model",
       "status": "🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа",
       "files": 9,
-      "bytes": 20796,
-      "hash": "ee69942889e73c975911c798ab3eea96c31bf34184c7af6c8a80da27683d9489",
+      "bytes": 20890,
+      "hash": "4e12acca0784d6b52540d691cdbd17aea54c308d3809f3ee47d3a1b65bd323b4",
       "source": "package"
     }
   ],
@@ -665,8 +665,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 5519,
-      "sha256": "f8334d80e23438a0b948ce6ddbd94a6734886745375eaa41546ccfa4a21737a0"
+      "bytes": 6483,
+      "sha256": "66d25631bb6a2abdf9993ef1880a3195a7fc0373d5b51484579fe4ab7d687e83"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1025,8 +1025,8 @@
     {
       "path": "docs/experience/registry.json",
       "type": "config",
-      "bytes": 2936,
-      "sha256": "793d5675c2654d0cf3048d45dbb2390ba4c66743d61917d7ebcbcd36d506a733"
+      "bytes": 4050,
+      "sha256": "eacb360acb4fff1f2485cd8ce0219220f71afb61739af24669107537b8de7f32"
     },
     {
       "path": "docs/experiments/deferred-loading.md",
@@ -1417,6 +1417,12 @@
       "type": "docs",
       "bytes": 2964,
       "sha256": "077e8b313e570e068d4478ef986630c0e363cdd670309ec62ae5aee2496bedae"
+    },
+    {
+      "path": "docs/history/2026-12-16-rituals-agents-bridge.md",
+      "type": "docs",
+      "bytes": 952,
+      "sha256": "23afddea93a1b3ed94358bf301762821119d6b921442d86d37ec94a1a8eca75b"
     },
     {
       "path": "docs/history/2026-12-16-school-deploy.md",
@@ -1943,8 +1949,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 165538,
-      "sha256": "b9616dfeb33ea14dc2b477cd99481f4d6530135c25b3d97f978e3dd104c3e4a2"
+      "bytes": 166383,
+      "sha256": "e15d84fac19ca5cf5dfb88913f9459d7d3db211fe52c5776fcf415ac0ed4285e"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2238,7 +2244,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111876,
-      "sha256": "802198107b99601632e9641b384f2ce821321d5df4f38e199bf5f676b06d06de"
+      "sha256": "ccd988a5071ef9c2a173ac290c0bd4ca7c41de5830cb7ab88d559a1e00e8e4c2"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2255,8 +2261,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 47511,
-      "sha256": "46906bc1542920894547b3c1b3f8b29e2c86f09a92f41533b2ae9cae1c5a2164"
+      "bytes": 47919,
+      "sha256": "660222835c9a168c8549c117c754b7f0996e7e56e15bdc129807f6eb9cfaab9b"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2471,8 +2477,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 41134,
-      "sha256": "f77c60cfeb2c75ca7265b0354db30cc715d1e4876dc011fc960463a0baed7fe6"
+      "bytes": 41765,
+      "sha256": "4c5d1322a1f121a5623762ead67f7cd9fed226b391aa7b1e60addc26c8bae200"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2507,8 +2513,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 16187,
-      "sha256": "2b5588a3ecf0ef443246a642e7f9fcd061c256580d7e8c3ff45706e3d95510d4"
+      "bytes": 16424,
+      "sha256": "1dfd8ca7c3897e358675db30853252a40e011d7b604db772ae8688229584f773"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -3079,6 +3085,12 @@
       "type": "docs",
       "bytes": 4944,
       "sha256": "261be92e4427799b0329f42b014c0082fbc32b7d38aa2d09ae89c3eb012e1454"
+    },
+    {
+      "path": "docs/ritual-helper.md",
+      "type": "docs",
+      "bytes": 778,
+      "sha256": "7a4cc45cf2087b5f7a3f71ce7ec9a2177aace75a8097c28d253b0bc6281196e1"
     },
     {
       "path": "docs/rules/README.md",
@@ -4467,6 +4479,12 @@
       "sha256": "14e3d5c3215eb26880a6218a37b33c82374e68885ddd0810de9beb03793a267c"
     },
     {
+      "path": "docs/sessions/2026-12-16-rituals-1216.md",
+      "type": "docs",
+      "bytes": 3063,
+      "sha256": "def260aaeebfc0ff896eccbfb5bd34b5ecb8d41e8726cf3f5526176357f4e8b4"
+    },
+    {
       "path": "docs/sessions/2026-12-16-school-1.md",
       "type": "docs",
       "bytes": 4691,
@@ -4493,8 +4511,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 34040,
-      "sha256": "235e6109041969500de6932421c2053ac84bc434c7fd861c2791e03420176db3"
+      "bytes": 34247,
+      "sha256": "188285b5f49c55d2dcfe43359b254eff7e81cc821d4a58519a457911b5068b81"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4687,6 +4705,12 @@
       "type": "docs",
       "bytes": 14835,
       "sha256": "0b28e02670c3d4d73d377ae81a1997da0349ed9b6689fee8811427f64bf1c1fd"
+    },
+    {
+      "path": "docs/templates/external-bridge.md",
+      "type": "docs",
+      "bytes": 3074,
+      "sha256": "368306cfc63574dff5eb4f4f4e5e764371151d98a92c1ae43fa6ad6d6ea540ee"
     },
     {
       "path": "docs/terminal-paste.md",
@@ -5501,8 +5525,8 @@
     {
       "path": "infra/dsh-one-gate/gate.mjs",
       "type": "code",
-      "bytes": 7051,
-      "sha256": "96dcccceb5a005d84e451ec480a1486cc986b0794ca21d0f58a8d08e59399379"
+      "bytes": 7145,
+      "sha256": "c6b79942032642b52989c46cdb4d6e5f1dd4fae2d99b9ddcabdc7143dede3ac8"
     },
     {
       "path": "infra/dsh-one-gate/icon.svg",
@@ -10041,6 +10065,18 @@
       "sha256": "38981753a738ec1789a3a7d5b2e78510407141ef88cebec49ad1cd71a4bf2761"
     },
     {
+      "path": "scripts/agents-rule-guard.mjs",
+      "type": "code",
+      "bytes": 2870,
+      "sha256": "15304a5a0355d17fe337a1105caf011d7a735694545b602c0ff259b51b8de820"
+    },
+    {
+      "path": "scripts/agents-rule-guard.test.mjs",
+      "type": "tests",
+      "bytes": 2164,
+      "sha256": "bcfeca495f31183b072aaae94cb1addaa5fe930889443f5d295916319f538cc8"
+    },
+    {
       "path": "scripts/analytics-fresh.mjs",
       "type": "code",
       "bytes": 3621,
@@ -11629,6 +11665,18 @@
       "type": "tests",
       "bytes": 3135,
       "sha256": "a09c283ef7db64bb15090ef4e6c8bb5a5edbdfde93ac6318b809db7f98de8260"
+    },
+    {
+      "path": "scripts/session-ritual.mjs",
+      "type": "code",
+      "bytes": 3760,
+      "sha256": "3a14250d5b3dad857b85eba4ff76165e88f4b88fbcad55c9078d8633289f9c78"
+    },
+    {
+      "path": "scripts/session-ritual.test.mjs",
+      "type": "tests",
+      "bytes": 1405,
+      "sha256": "b8879d3f60882ce35ece077b94d7c9bc047cf070e0b7e67c849b819d957d8731"
     },
     {
       "path": "scripts/sessions-index.mjs",
