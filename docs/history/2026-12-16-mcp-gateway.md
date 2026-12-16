@@ -33,3 +33,9 @@
 - В профиле отключены отдельные MCP-клиенты `plane-mcp` и `laptop-mcp` (`- id: ... disabled: true`) — их схемы больше не едут в каждом запросе; инструменты доступны через `mcp_servers/mcp_tools/mcp_call` шлюза.
 - Лог v2: `apply2 PUT 200`, `guard ok=1 H=1 GD=1 G=1 PL=1`; в логе шлюза `(3 инструмента, серверов: 8)`; активный MCP-сервер в новой сессии — только `gateway`.
 - Бэкап v2 и откат: `/srv/stratum/volume/inbox/backups/2026-12-16-dsh-gateway-v2/` (`rollback.sh`).
+
+## Дополнение v3 (16.12, ~11:32 МСК): stratum-mcp через шлюз
+
+- Причина ошибки `MCP credential templates require a credentials provider`: бандл `@stratum/dsh-stratum-mcp` использует `${credential:STRATUM_MCP_TOKEN}` + `expandTemplates: true`, а провайдер `credentials` в профиле не зарегистрирован.
+- Оптимальное решение: инструменты stratum (`recent_signals`, `market_snapshot`) завернуть в `spiral-gateway` (сервер `stratum`: `https://mcp.offlinenet.io/mcp` + Bearer из `/opt/stacks/stratum-mcp/secrets/dsh.token`, хранится только в host-конфиге 600); отдельный клиент `stratum-mcp` отключён override `- id: stratum-mcp / disabled: true`. В шлюзе теперь 9 upstream-серверов.
+- Первый прогон v3 откатился из-за ложной проверки `docker logs --tail=120` (видел старую ошибку до рестарта); исправлено на `docker logs --since <started_at>`; повторный прогон v3b запланирован и проверяется.

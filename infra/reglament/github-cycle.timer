@@ -1,8 +1,8 @@
 [Unit]
-Description=Timer: GitHub-цикл (механическая часть)
+Description=Timer: GitHub-цикл (механическая часть; 08:30 CET = 09:30 МСК)
 
 [Timer]
-OnCalendar=*-*-* 09:30:00
+OnCalendar=*-*-* 08:30:00
 RandomizedDelaySec=10m
 Persistent=true
 Unit=github-cycle.service

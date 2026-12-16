@@ -10,6 +10,7 @@
 
 ## 0. Preflight
 
+0. Собери факты скриптом: `bash scripts/portal-loop-facts.sh` и прочитай `/tmp/portal-loop-facts-<дата>.md` (детерминированный сбор: git, preflight, state, recon-run, links, инциденты, долги, improvements; ИИ — только диагноз и решения).
 1. `bash scripts/preflight.sh` — если он есть; иначе `git -C /workspace status -sb`.
 2. `node scripts/state.mjs`.
 3. Если `/workspace` не на `main`, дерево грязное или `origin/main` впереди —
