@@ -136,6 +136,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Handoff — резервный VPN Xray/3x-ui, SSH-тоннели и XRDP | `—` | `—` | — | handoff | 2026-12-16 |
 | Память Spiral 2 — вернуть Hit@1 ≥ 8/12 на живом индексе | `—` | `—` | — | handoff | 2026-12-16 |
 | Плагины окна/стражей/диеты, диета AGENTS и статьи | `feat/token-plugins-1216` | `.worktrees/token-plugins-1216` | — | PR | 2026-12-16 |
+| Пресеты и memory-local в живом профиле (после мержа) | `docs/memory-live-1216` | `.worktrees/memory-live-1216` | — | active | 2026-12-16 |
 | Твики экономии, окно перехода и диета AGENTS | `feat/token-tweaks-1216` | `.worktrees/opt-review-1216` | — | PR | 2026-12-16 |
 | Виртуальные папки сессий в DSH (SES-65) | `feat/session-folders-65` | `.worktrees/session-folders-65` | — | готово | 2026-12-14 |
 | Норма — пакеты, проверки и срез долгов, этап N2 | `feat/norma-refs-1` | `.agents/worktrees/norma-refs-1` | 726 | N2 закрыт — 48 находок, живых мёртвых ссылок 15 (записаны), выложено v1.30.1 | 2026-12-14 |

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:44:07.315Z",
-  "commit": "4d252d0b",
+  "generatedAt": "2026-12-16T19:50:51.541Z",
+  "commit": "702f71eb",
   "totals": {
-    "files": 1956,
-    "bytes": 18872817,
+    "files": 1957,
+    "bytes": 18877640,
     "byType": {
-      "docs": 863,
+      "docs": 864,
       "other": 33,
       "config": 247,
       "code": 382,
@@ -16,7 +16,7 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6917381,
+      "docs": 6922204,
       "other": 222807,
       "config": 572698,
       "code": 3490544,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "cc81703adfeb90b2d6e6d54350b8d87612a02af163a83e3cfb048b7b5687016a"
+    "hash": "c4fa42f74618336707bc30916a84b9adf199daf287c99e470e8841480dcd5a4c"
   },
   "modules": [
     {
@@ -983,8 +983,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 108462,
-      "sha256": "a2fe75bf7fc3154e8ad1d4579239796e5c845a0838f3f80f6f10d4aa2ff1c1af"
+      "bytes": 108925,
+      "sha256": "55b39f0c8f68386969d73c4b800ff8891eba2c0748397cdc451ce14c4c286468"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2298,7 +2298,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 112491,
-      "sha256": "fde5580c71d56b9d2a9de6621017f9974ed0d654d9d16104dd9b0ce89138b67e"
+      "sha256": "881822f68d524142cc9100271ea3deb584e8e84891d88ccfb4c7127fc71f2b8e"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2315,8 +2315,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 49976,
-      "sha256": "2027ed8b07f78ce8041361bb7e29e3ac35eddc63740c50a84dd359695c4e763e"
+      "bytes": 50316,
+      "sha256": "cf33417c721161e33b30133814b6fdd0f1c83bb9a7e5021c7dcdc1899a36c2f1"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -4563,10 +4563,16 @@
       "sha256": "00bb571a855e3e7b16fbf80717465739fc95b3c43d7046f1e1d304e69294b648"
     },
     {
+      "path": "docs/sessions/2026-12-16-memory-live.md",
+      "type": "docs",
+      "bytes": 3489,
+      "sha256": "5f4c5f3cc9ec35ff4f3fc3bb3895ab2eaffc4df4390c49af0f8e25f01992a7dd"
+    },
+    {
       "path": "docs/sessions/2026-12-16-memory-presets-handoff.md",
       "type": "docs",
-      "bytes": 4030,
-      "sha256": "fe33d977cd418d15c53c02bbfb827f42120a9e36972735c814a70f9c4146c702"
+      "bytes": 4387,
+      "sha256": "24b821fbe67e17c26080f14e68fe2e27a45d60f23f2db90434b0a54e6327e207"
     },
     {
       "path": "docs/sessions/2026-12-16-memory-spiral-2.md",
@@ -4685,8 +4691,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 37708,
-      "sha256": "a3690e6df671bd79f4fac13e38d1c3563d1e0c71b8235e78505ec3040895a609"
+      "bytes": 37882,
+      "sha256": "652eeccdb84f99ca6045db82a46565143d87bb18eaa326dac34d73cb836c38dc"
     },
     {
       "path": "docs/share-sheet-ios.md",
