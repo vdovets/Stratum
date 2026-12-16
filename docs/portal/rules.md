@@ -49,7 +49,7 @@
 | Язык | Общение/доки/комментарии — по-русски; код, имена, ветки, коммиты/PR — по-английски (Conventional Commits); ветки `feat\|fix\|chore\|docs/<тема>-<номер>`. | `AGENTS.md` |
 | План и цель (2026-12-07) | В начале хода человека — цель (`create_goal`, ≤100) и план (`todo_write`, 3–7; последний — портал core); после блока — «Простыми словами»; долги — `inbox/duty/ledger.md`. Подробно — docs/plan-and-goal.md. | `AGENTS.md` |
 | Карта знаний (2026-12-12) | «Где про X» — `node scripts/knowledge-map.mjs --query "X"`; новый документ — `--write`, приёмка `--accept`. | `AGENTS.md` |
-| Память проекта (2026-12-14) | Перед чтением — карта и `node scripts/memory-search.mjs --query "…"`; код 4 — индекс отстал (`--allow-stale`). | `AGENTS.md` |
+| Память проекта (2026-12-14) | Перед чтением — карта и `node scripts/memory-search.mjs --query "…"`; код 4 — индекс отстал (`--allow-stale`). Лексический «где про X» — `node scripts/memory.mjs "…"` (или инструмент `memory_search` в сессии), смысловой — `memory-search`. | `AGENTS.md` |
 | Спираль: стражи (2026-12-09) | В конце сессии — Логик, Навигатор, Методист; P1 — в этой же сессии, P2/P3 — бэклог; «без субагентов» — по слову владельца. | `AGENTS.md` |
 | Рестарт DSH (2026-12-10) | DSH не рестартит сессию с работой; `node scripts/dsh-restart-guard.mjs` fail-closed, перезапуск — с `--apply`; после — вход и граф. | `AGENTS.md` |
 | Секреты | Никогда не выводить пароли/токены/ключи/`.env`; профиль целиком не читать; форма — `bash scripts/secret-shape.sh`; перед коммитом — `bash scripts/check-secrets.sh`. | `AGENTS.md` |

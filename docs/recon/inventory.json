@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:35:33.203Z",
-  "commit": "b8f9b390",
+  "generatedAt": "2026-12-16T19:35:36.064Z",
+  "commit": "54780755",
   "totals": {
     "files": 1947,
-    "bytes": 18812774,
+    "bytes": 18812956,
     "byType": {
       "docs": 858,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 79
     },
     "typeBytes": {
-      "docs": 6882524,
+      "docs": 6882706,
       "other": 220689,
       "config": 569339,
       "code": 3487586,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "4648e6117d4e4c03f92a88f788ae53a80544806ba1ec315b1f51467cf004327b"
+    "hash": "e89c9ec4b9c62569ed8b2ee2ef6d4155fc7ef9dea3f4db1035a3f2dbc943496d"
   },
   "modules": [
     {
@@ -1998,7 +1998,7 @@
       "path": "docs/knowledge-map.md",
       "type": "docs",
       "bytes": 168609,
-      "sha256": "2705e7ab4b62da14abe122bed683991c85eb2e7172024c568b34e84bcc5ed961"
+      "sha256": "15818ee5a0f70020724526d73b15caa1615768b8eec5eaea0915e51b38cb580c"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2573,8 +2573,8 @@
     {
       "path": "docs/portal/rules.md",
       "type": "docs",
-      "bytes": 14585,
-      "sha256": "e85a1c63df309591f59c3667c933d6acd90cc9e88de748764e754e41fcb7f462"
+      "bytes": 14767,
+      "sha256": "65a90ab71890ee4aa09260f6e33baaecfb8996ddbe0c3cf2972b60a4ce4b30dc"
     },
     {
       "path": "docs/portal/second-opinion.md",
