@@ -2,7 +2,7 @@
 topic: софт-читалки для сайтов и картинок (экономия токенов)
 branch: feat/software-first-readers-1216
 worktree: .worktrees/software-first-readers-1216
-pr: —
+pr: 936
 status: в работе
 date: 2026-12-16
 guards: логик 1, навигатор 1, методист 1
@@ -25,7 +25,7 @@ guards: логик 1, навигатор 1, методист 1
 - `docs/no-ai-first.md`: таблица «файлы/картинки/сайты — сначала софт» и ограничения (без tesseract OCR нет; vision — для смысла/вёрстки).
 - `docs/admin-scripts.md`, `AGENTS.md`, `docs/tools/registry.json` (18 инструментов), портал 1.43.2.
 ## Проверки
-- node --test scripts/web-text.test.mjs scripts/image-info.test.mjs — 7/7; check-secrets (до коммита), one-gate, pr-ready, maps-sync --check — зелёные.
+- node --test scripts/web-text.test.mjs scripts/image-info.test.mjs — 8/8; check-secrets (до коммита), one-gate, pr-ready, maps-sync --check — зелёные.
 ## Открыто
 - PR и merge; выкладка портала 1.43.2 — после «да» владельца.
 - для OCR в контейнере нет tesseract — отдельное решение владельца.

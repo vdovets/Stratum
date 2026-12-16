@@ -67,7 +67,7 @@ function bmpInfo(buf) {
 }
 
 function svgInfo(text) {
-  if (!/^\s*(<\?xml[\s\S]*?<\s*svg\b|<svg\b)/i.test(text)) return null
+  if (!/^\s*(?:<\?xml[\s\S]*?)?(?:<!doctype[^>]*>[\s\S]*?)?<\s*svg\b/i.test(text)) return null
   const tag = /<svg\b[^>]*>/i.exec(text)?.[0] || ''
   const attr = (name) => {
     const m = new RegExp(`\\b${name}\\s*=\\s*["']([^"']+)["']`, 'i').exec(tag)
@@ -111,6 +111,21 @@ export function imageInfo(buf, filename = '') {
   }
 }
 
+/** OCR через tesseract; при отсутствии бинарника возвращает честную ошибку. */
+export function applyOcr(info, file, { spawn = spawnSync } = {}) {
+  const res = spawn('tesseract', [path.resolve(file), 'stdout', '-l', 'rus+eng'], { encoding: 'utf8' })
+  if (res.error || res.status !== 0) {
+    return {
+      ...info,
+      ocr: null,
+      ocrError: res.error?.code === 'ENOENT'
+        ? 'tesseract не установлен — OCR недоступен, метаданные выданы без текста'
+        : String(res.stderr || 'ошибка OCR').trim().slice(0, 200),
+    }
+  }
+  return { ...info, ocr: String(res.stdout || '').trim() }
+}
+
 function main() {
   const args = process.argv.slice(2)
   const file = args.find((a) => !a.startsWith('--'))
@@ -125,17 +140,7 @@ function main() {
     console.error('image-info: ' + (e && e.message ? e.message : e))
     process.exit(1)
   }
-  if (args.includes('--ocr')) {
-    const res = spawnSync('tesseract', [path.resolve(file), 'stdout', '-l', 'rus+eng'], { encoding: 'utf8' })
-    if (res.error || res.status !== 0) {
-      info.ocr = null
-      info.ocrError = res.error?.code === 'ENOENT'
-        ? 'tesseract не установлен — OCR недоступен, метаданные выданы без текста'
-        : String(res.stderr || 'ошибка OCR').trim().slice(0, 200)
-    } else {
-      info.ocr = res.stdout.trim()
-    }
-  }
+  if (args.includes('--ocr')) info = applyOcr(info, file)
   if (args.includes('--json')) {
     console.log(JSON.stringify(info, null, 2))
     return

@@ -6,6 +6,7 @@
 //   node scripts/web-text.mjs <url> --query "цена" [--out файл] [--links]
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const ENTITIES = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
@@ -16,7 +17,8 @@ export function decodeEntities(text) {
   return String(text || '').replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, group) => {
     if (group[0] === '#') {
       const code = group[1].toLowerCase() === 'x' ? parseInt(group.slice(2), 16) : parseInt(group.slice(1), 10)
-      return Number.isFinite(code) ? String.fromCodePoint(code) : match
+      if (!Number.isFinite(code) || code < 1 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return match
+      return String.fromCodePoint(code)
     }
     return ENTITIES[group.toLowerCase()] ?? match
   })
@@ -68,8 +70,8 @@ export async function fetchPage(url, { fetchImpl = fetch, timeoutMs = 15000 } = 
     signal: AbortSignal.timeout(timeoutMs),
     headers: { 'user-agent': 'stratum-web-text/1' },
   })
-  const html = await res.text()
   if (!res.ok) throw new Error(`HTTP ${res.status} для ${url}`)
+  const html = await res.text()
   const text = htmlToText(html)
   return {
     url,
@@ -90,7 +92,7 @@ function argOf(name) {
 async function main() {
   const url = process.argv[2]
   if (!url || url.startsWith('--')) {
-    console.error('использование: node scripts/web-text.mjs <url> [--out файл] [--stats] [--stdout] [--query "слово"]')
+    console.error('использование: node scripts/web-text.mjs <url> [--out файл] [--stats] [--query "слово"] [--links] [--stdout]')
     process.exit(2)
   }
   let page
@@ -115,23 +117,28 @@ async function main() {
     links: page.links.length,
     out: out || null,
   }
+  let printed = false
   const query = argOf('--query')
   if (query) {
     const hits = page.text.split('\n').filter((line) => line.toLowerCase().includes(query.toLowerCase())).slice(0, 40)
     console.log(hits.length ? hits.join('\n') : '(не найдено)')
-    return
-  }
-  if (process.argv.includes('--stats') || (out && !process.argv.includes('--stdout'))) {
-    console.log(JSON.stringify(stats, null, 2))
-    return
+    printed = true
   }
   if (process.argv.includes('--links')) {
     for (const link of page.links) console.log(link)
-    return
+    printed = true
   }
-  console.log(page.text)
+  if (process.argv.includes('--stats')) {
+    console.log(JSON.stringify(stats, null, 2))
+    printed = true
+  }
+  if (!printed && out && !process.argv.includes('--stdout')) {
+    console.log(JSON.stringify(stats, null, 2))
+    printed = true
+  }
+  if (!printed) console.log(page.text)
 }
 
-if (process.argv[1] && import.meta.url === 'file://' + path.resolve(process.argv[1])) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main()
 }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { imageInfo } from './image-info.mjs'
+import { imageInfo, applyOcr } from './image-info.mjs'
 
 function png(width, height) {
   const buf = Buffer.alloc(33)
@@ -68,4 +68,28 @@ test('image-info: неизвестный формат не падает', () => 
   assert.equal(info.format, 'unknown')
   assert.equal(info.bytes, 12)
   assert.equal(info.width, null)
+})
+
+function bmp(width, height) {
+  const buf = Buffer.alloc(30)
+  buf.write('BM', 0, 'latin1')
+  buf.writeInt32LE(width, 18)
+  buf.writeInt32LE(height, 22)
+  return buf
+}
+
+test('image-info: BMP, SVG с DOCTYPE и OCR-ветка без tesseract', () => {
+  const b = imageInfo(bmp(320, 240), 'a.bmp')
+  assert.equal(b.format, 'bmp')
+  assert.equal(b.width, 320)
+  assert.equal(b.height, 240)
+  const doc = imageInfo(Buffer.from('<!DOCTYPE svg><svg viewBox="0 0 10 20"></svg>'), 'x.svg')
+  assert.equal(doc.format, 'svg')
+  assert.equal(doc.width, '10')
+  const info = imageInfo(png(1, 1), 'a.png')
+  const missing = applyOcr(info, 'a.png', { spawn: () => ({ error: { code: 'ENOENT' }, status: null, stdout: '' }) })
+  assert.equal(missing.ocr, null)
+  assert.match(missing.ocrError, /tesseract/)
+  const ok = applyOcr(info, 'a.png', { spawn: () => ({ status: 0, stdout: 'Привет\n' }) })
+  assert.equal(ok.ocr, 'Привет')
 })
