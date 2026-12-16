@@ -47,7 +47,23 @@ function trackedMarkdown() {
   return out.split('\n').map((line) => line.trim()).filter(Boolean);
 }
 
+const AGENTS_MAX_BYTES = 16384
+const AGENTS_MAX_LINES = 160
+
+function checkAgentsSize() {
+  if (!fs.existsSync('AGENTS.md')) return
+  const text = fs.readFileSync('AGENTS.md', 'utf8')
+  const bytes = Buffer.byteLength(text, 'utf8')
+  const lines = text.split('\n').length
+  console.log(`AGENTS.md: ${bytes} байт, ${lines} строк (лимит ${AGENTS_MAX_BYTES}/${AGENTS_MAX_LINES} — AGENTS = оглавление, детали в docs/)`)
+  if (bytes > AGENTS_MAX_BYTES || lines > AGENTS_MAX_LINES) {
+    console.error('AGENTS.md раздут: перенесите детали в docs/agents-details.md, оставьте в AGENTS краткое правило')
+    process.exit(1)
+  }
+}
+
 function main() {
+  checkAgentsSize()
   const args = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
   const files = args.length > 0 ? args : trackedMarkdown();
   const dead = files.flatMap((file) => checkFile(file));
