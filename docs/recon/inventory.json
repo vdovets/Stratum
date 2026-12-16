@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:56:24.119Z",
-  "commit": "1510668c",
+  "generatedAt": "2026-12-16T19:56:24.999Z",
+  "commit": "8843c85a",
   "totals": {
     "files": 1961,
-    "bytes": 18970856,
+    "bytes": 18970858,
     "byType": {
       "docs": 866,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6939283,
+      "docs": 6939285,
       "other": 222807,
       "config": 614234,
       "code": 3518606,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "7863bb474c7f2e27fc3c766ad0342e293a183881b921939bb970c62b5101df3e"
+    "hash": "6fbbb26ca0784345c70943350e82f9d4d6c635052756ba94e5258e42a6286fb2"
   },
   "modules": [
     {
@@ -4589,8 +4589,8 @@
     {
       "path": "docs/sessions/2026-12-16-memory-tabs-1216.md",
       "type": "docs",
-      "bytes": 5780,
-      "sha256": "5313dba2cc7f2f036ab498d1a781daa402c8afd725fb3865c098fd8d487b5c02"
+      "bytes": 5782,
+      "sha256": "5c7aa4b1e8e644b2611cfcec6b07ddfadebd0eefd2c666003634ced7718b70d9"
     },
     {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",
