@@ -1,5 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import {
   parseDoc, parseMap, checkMap, queryMap, keywords, mergeRows, render, emptyMap, norm,
 } from './knowledge-map.mjs'
@@ -62,6 +65,7 @@ test('mergeRows: вычитанная строка переживает пере
   ]
   const merged = mergeRows(existing, fresh)
   assert.equal(merged[0].theme, 'Мой вопрос руками')
+  assert.deepEqual(merged[0].sections, ['Y'])
   assert.equal(merged[1].theme, 'Черновик Б')
 })
 
@@ -74,6 +78,20 @@ test('checkMap: ловит документ без строки и строку 
 
   const extra = checkMap('/repo', map, [])
   assert.match(extra.problems.join('\n'), /строка без документа/)
+})
+
+test('checkMap: ловит устаревшие разделы документа', () => {
+  const root = mkdtempSync(join(tmpdir(), 'kmap-'))
+  try {
+    mkdirSync(join(root, 'docs'))
+    writeFileSync(join(root, 'docs/a.md'), '# А\n\n## Зачем\n\nТекст.\n\n## Новый раздел\n\nТекст.\n')
+    const stale = emptyMap([{ file: 'docs/a.md', theme: 'А', keywords: [], sections: ['Зачем', 'Старый'] }])
+    const res = checkMap(root, stale, ['docs/a.md'])
+    assert.equal(res.ok, false)
+    assert.match(res.problems.join('\n'), /устаревшие разделы: docs\/a\.md/)
+    const fresh = emptyMap([{ file: 'docs/a.md', theme: 'А', keywords: [], sections: ['Зачем', 'Новый раздел'] }])
+    assert.equal(checkMap(root, fresh, ['docs/a.md']).ok, true)
+  } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
 test('queryMap: редкое слово важнее общего, имя файла тоже вес', () => {
