@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T20:00:18.128Z",
-  "commit": "5eee5096",
+  "generatedAt": "2026-12-16T20:03:06.542Z",
+  "commit": "ecadfe50",
   "totals": {
     "files": 1963,
-    "bytes": 18993641,
+    "bytes": 18994726,
     "byType": {
       "docs": 868,
       "other": 33,
@@ -16,14 +16,14 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6950530,
+      "docs": 6950680,
       "other": 222807,
       "config": 614192,
       "code": 3525522,
       "tests": 1421945,
       "assets": 5818499,
       "data": 155824,
-      "shell": 284322
+      "shell": 285257
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "6cf61d03ba068b1d9d68d26220db89763f0c594ce3d5aa1dcb339d290e569132"
+    "hash": "360a03182946e8215963d82e432a1002daa20063678a5e6d358e6b6288c02f07"
   },
   "modules": [
     {
@@ -4709,14 +4709,14 @@
     {
       "path": "docs/sessions/2026-12-16-vpn-xray-1216.md",
       "type": "docs",
-      "bytes": 3609,
-      "sha256": "5b5bdc510dea39ca6e13cefa335239310b9cb40c33699aa265669a6876e7b788"
+      "bytes": 3701,
+      "sha256": "2ce5de3a2c2d1964b8f4f2fde199d60a1e58ed3c50b8a07ed02326971b05588b"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 38330,
-      "sha256": "4d9f4ebe98c8f7cc8e803e988ee723f34e6c6379baed51e707b51f1bd0655c55"
+      "bytes": 38332,
+      "sha256": "fd2685361cd1bf6cda37abe2bea2613e164fab048d54fc61c5810ccefc555a4e"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5021,8 +5021,8 @@
     {
       "path": "docs/vpn-xray-xrdp.md",
       "type": "docs",
-      "bytes": 9508,
-      "sha256": "9ece4267bc05c129deb81cdeece739f17356a036904da4a08790d832b4cc4872"
+      "bytes": 9564,
+      "sha256": "c4d01aa00f8c2fb782342923e82b3c776dd7f424316696c7e245bf3637f1fa07"
     },
     {
       "path": "docs/webui-clients.md",
@@ -8285,8 +8285,8 @@
     {
       "path": "infra/x-ui/deploy.sh",
       "type": "shell",
-      "bytes": 4932,
-      "sha256": "8eb8f3ddb306ed82e28740c5ca2045b851217e06d10506d8fa084aeb23e24e21"
+      "bytes": 5257,
+      "sha256": "277b7074978c95eb31a253f810ea0045c0093c73cfd418fb889116c962653d1b"
     },
     {
       "path": "infra/x-ui/docker-compose.yml",
@@ -8303,8 +8303,8 @@
     {
       "path": "infra/xrdp/install-xrdp.sh",
       "type": "shell",
-      "bytes": 6339,
-      "sha256": "2d401415d2fb502945a6d283f435f67ddbf63fb2ef2b640ef333c109d7ede2c2"
+      "bytes": 6949,
+      "sha256": "d1ca86a1ea9a75022b4803fe5663b3cec58b37e68cb43cf2cae67de0eedad22d"
     },
     {
       "path": "infra/xrdp/README.md",
