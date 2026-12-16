@@ -71,3 +71,7 @@
               url: !!js process.env.SPIRAL_MCP_GATEWAY_URL || 'http://spiral-gateway:8413/mcp'
               failOnStartupError: false
               toolCallTimeoutMs: 60000
+          - id: tool-restrict
+            name: ./node_modules/@stratum/spiral-home/presets/tool-restrict/index.js
+            config:
+              allow: []

@@ -102,6 +102,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `не зафиксировано` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
+| Долги журнала, регламента и minimum — закрытие | `fix/debt-close-1216-1` | `.worktrees/debt-close-1216` | #919 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — пресеты, вкладка, скиллы | `feat/token-presets-1216` | `.worktrees/token-presets-1216` | #894 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — хвост работ | `docs/handoff-ekonom-1216` | `.worktrees/handoff-ekonom-1216` | — | ждёт ревью | 2026-12-16 |
 | Спираль: события — контракт и шина | `feat/spiral-events-1` | `.worktrees/spiral-events-1` | — | ждёт ревью | 2026-12-13 |
@@ -109,6 +110,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
+| Handoff — оставшиеся долги после журнала, регламента и minimum | `—` | `—` | — | handoff | 2026-12-16 |
 | Плагины окна/стражей/диеты, диета AGENTS и статьи | `feat/token-plugins-1216` | `.worktrees/token-plugins-1216` | — | PR | 2026-12-16 |
 | Твики экономии, окно перехода и диета AGENTS | `feat/token-tweaks-1216` | `.worktrees/opt-review-1216` | — | PR | 2026-12-16 |
 | Виртуальные папки сессий в DSH (SES-65) | `feat/session-folders-65` | `.worktrees/session-folders-65` | — | готово | 2026-12-14 |

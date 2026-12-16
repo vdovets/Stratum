@@ -12,7 +12,7 @@
 //   node scripts/context-budget.mjs --check
 //   node scripts/context-budget.mjs --schema-file /tmp/schema.json
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
 import zlib from 'node:zlib'
@@ -61,7 +61,7 @@ export function skillsBudget(root = ROOT) {
   return { count: rows.length, chars, tokens: Math.round(chars / BYTES_PER_TOKEN), errors }
 }
 
-export function latestHeader(sessionsRoot) {
+export function latestHeaderInfo(sessionsRoot) {
   const root = sessionsRoot || process.env.DSH_SESSIONS_DIR || join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
   if (!existsSync(root)) return null
   let files = []
@@ -77,17 +77,28 @@ export function latestHeader(sessionsRoot) {
   }
   visit(root)
   files.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)
+  // Не читаем весь архив (895+ журналов): свежий заголовок достаточно искать
+  // среди 12 самых свежих файлов, внутри каждого — последний request/header.
+  files = files.slice(0, 12)
   if (typeof zlib.zstdDecompressSync !== 'function') return null
+  let best = null
   for (const file of files) {
     let text
     try { text = zlib.zstdDecompressSync(readFileSync(file)).toString('utf8') } catch { continue }
     for (const line of text.split('\n')) {
       let event
       try { event = JSON.parse(line) } catch { continue }
-      if (event.type === 'request/header' && event.data?.header?.tools?.length) return event.data.header
+      if (event.type === 'request/header' && event.data?.header?.tools?.length) {
+        const time = Number(event.time) || 0
+        if (!best || time > best.time) best = { header: event.data.header, time, file }
+      }
     }
   }
-  return null
+  return best
+}
+
+export function latestHeader(sessionsRoot) {
+  return latestHeaderInfo(sessionsRoot)?.header || null
 }
 
 export function schemaTotals(header) {
@@ -118,11 +129,17 @@ export function contextBudget({ root = ROOT, schemaFile = '', sessionsRoot = '' 
       const servers = data?.schema?.servers || []
       const mcp = servers.filter((row) => String(row.name).startsWith('mcp:')).reduce((n, row) => n + (row.tokens || 0), 0)
       const core = servers.filter((row) => String(row.name).startsWith('core:')).reduce((n, row) => n + (row.tokens || 0), 0)
-      schema = { total: data?.schema?.total ?? null, core, mcp, topOnly: servers.length }
+      schema = { total: data?.schema?.total ?? null, core, mcp, topOnly: servers.length, source: { file: schemaFile } }
     } catch { schema = null }
   } else {
-    const header = latestHeader(sessionsRoot)
-    if (header) schema = schemaTotals(header)
+    const info = latestHeaderInfo(sessionsRoot)
+    if (info) {
+      schema = schemaTotals(info.header)
+      schema.source = {
+        at: info.time ? new Date(info.time).toISOString() : null,
+        session: basename(dirname(info.file)),
+      }
+    }
   }
   return {
     agents: { bytes: agentsBytes, tokens: agentsTokens },
@@ -153,6 +170,7 @@ function main() {
     console.log(`скиллы проекта: ${result.skills.count} шт., name+description ${result.skills.chars} симв. ≈ ${result.skills.tokens} токенов (кап описания ${SKILL_DESC_MAX}, каталог ≤ ${SKILL_CATALOG_MAX_CHARS})`)
     if (result.schema) {
       console.log(`схема инструментов (свежий request/header): ${result.schema.tools} инструментов, ядро ${result.schema.core} токенов, MCP ${result.schema.mcp} токенов`)
+      if (result.schema.source?.at) console.log(`источник схемы: ${result.schema.source.at} · ${result.schema.source.session}`)
       console.log(`бюджет с MCP-шлюзом ${GATEWAY_TOKENS}: AGENTS ${result.budget.agents} + скиллы ${result.budget.skills} + ядро ${result.budget.core} + MCP ${GATEWAY_TOKENS} ≈ ${result.budget.totalWithGateway} токенов`)
     } else {
       console.log('схема инструментов: передайте --schema-file <token-report --json> или откройте каталог сессий')

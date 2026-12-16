@@ -41,6 +41,15 @@ test('developer has lazy skill config and no MCP; minimum has no skill plugins',
   assert.ok(!minimum.includes('dsh-mcp-client'))
 })
 
+test('every preset restricts inherited global tools to its own plugin set', () => {
+  for (const [id, expect] of Object.entries(REQUIRED)) {
+    const text = read(expect.file)
+    assert.match(text, /id: tool-restrict/, `${id}: tool-restrict row`)
+    assert.match(text, /presets\/tool-restrict\/index\.js/, `${id}: tool-restrict path`)
+    assert.match(text, /allow: \[\]/, `${id}: пустой allow`)
+  }
+})
+
 test('catalog.json matches preset files and prices are positive', () => {
   const catalog = JSON.parse(read('catalog.json'))
   assert.equal(catalog.schema, 1)

@@ -1,6 +1,7 @@
 ---
 title: Memory that says when it is stale
 date: 2026-12-16
+time: 00:00
 tags: memory, search, tools
 summary: The "where did we discuss this" search got hybrid ranking and an honest freshness sign: if the index lags behind the documents, it warns instead of pretending to be exact.
 ---

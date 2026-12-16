@@ -13,7 +13,7 @@ const fakeCtx = () => {
 
 test('buildFilter: пустой конфиг → no-op; allow/deny нормализуются', () => {
   assert.equal(buildFilter({}), undefined)
-  assert.equal(buildFilter({ allow: [] }), undefined)
+  assert.deepEqual(buildFilter({ allow: [] }), { allow: [] })
   assert.deepEqual(buildFilter({ allow: ['bash', 'read'] }), { allow: ['bash', 'read'] })
   assert.deepEqual(buildFilter({ allow: ['bash'], deny: ['bash'] }), { allow: ['bash'], deny: ['bash'] })
 })
@@ -32,4 +32,10 @@ test('apply: пустой конфиг не трогает tools', () => {
   const ctx = fakeCtx()
   apply(ctx, {})
   assert.equal(ctx.calls.length, 0)
+})
+
+test('apply: явный пустой allow запрещает глобальные инструменты', () => {
+  const ctx = fakeCtx()
+  apply(ctx, { allow: [] })
+  assert.deepEqual(ctx.calls[0], { allow: [] })
 })

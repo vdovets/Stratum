@@ -293,15 +293,15 @@ def load_posts(lang):
             'lang': lang,
             'title': meta.get('title', slug),
             'date': meta.get('date', ''),
+            'time': meta.get('time', '00:00') or '00:00',
             'tags': [t.strip() for t in meta.get('tags', '').split(',') if t.strip()],
             'summary': meta.get('summary', ''),
             'week': meta.get('week', ''),
             'body': body,
             'url': ('/en' if lang == 'en' else '') + '/posts/' + slug + '.html',
         })
-    posts.sort(key=lambda p: (p['date'], p['slug']), reverse=True)
+    posts.sort(key=lambda p: (p['date'], p['time'], p['slug']), reverse=True)
     return posts
-
 
 POSTS = {'ru': load_posts('ru'), 'en': load_posts('en')}
 BY_SLUG = {lang: {p['slug']: p for p in POSTS[lang]} for lang in POSTS}

@@ -1,15 +1,20 @@
 // Cordis-плагин для пресетов Spiral Home: узкий allow/deny инструментов агента.
 // ВАЖНО: tools.restrict() работает только в скоупе агента (agent.ctx) — плагин
 // включается дочерним плагином пресета, а не глобальным плагином профиля;
-// глобальный вызов бросит ошибку (dsh-tools/src/index.ts:162). Пустой фильтр — no-op.
+// глобальный вызов бросит ошибку (dsh-tools/src/index.ts:162). Пустой конфиг без
+// полей allow/deny — no-op, а явный пустой `allow: []` — валидный запрет всех
+// унаследованных глобальных инструментов (свои инструменты пресета остаются).
 export const name = 'stratum-tool-restrict'
 export const inject = ['tools']
 
 export function buildFilter(config = {}) {
-  const allow = Array.isArray(config.allow) && config.allow.length ? config.allow.map(String) : undefined
-  const deny = Array.isArray(config.deny) && config.deny.length ? config.deny.map(String) : undefined
-  if (!allow && !deny) return undefined
-  return { ...(allow ? { allow } : {}), ...(deny ? { deny } : {}) }
+  const hasAllow = Array.isArray(config.allow)
+  const hasDeny = Array.isArray(config.deny)
+  if (!hasAllow && !hasDeny) return undefined
+  return {
+    ...(hasAllow ? { allow: config.allow.map(String) } : {}),
+    ...(hasDeny ? { deny: config.deny.map(String) } : {}),
+  }
 }
 
 export function apply(ctx, config = {}) {

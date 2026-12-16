@@ -1,6 +1,7 @@
 ---
 title: A kingdom of scripts and math: routines without AI
 date: 2026-12-16
+time: 12:30
 tags: infrastructure, reglament
 summary: The server's mechanical chores moved from agent sessions to timers and scripts: eighteen timers, twenty-one routines, and only three tasks where judgement is still needed.
 ---
