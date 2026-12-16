@@ -1,0 +1,6 @@
+# AGENTS.md diet guard: state route only.
+- insert:
+    - id: stratum-agent-diet
+      name: '@stratum/agent-diet'
+      config:
+        root: /workspace

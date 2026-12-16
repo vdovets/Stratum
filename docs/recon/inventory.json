@@ -1,34 +1,34 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T10:18:31.640Z",
-  "commit": "7a97c3a2",
+  "generatedAt": "2026-12-16T11:13:34.610Z",
+  "commit": "0617ddb2",
   "totals": {
-    "files": 1744,
-    "bytes": 17917118,
+    "files": 1775,
+    "bytes": 17966201,
     "byType": {
-      "docs": 768,
+      "docs": 781,
       "other": 32,
-      "config": 216,
-      "code": 343,
-      "tests": 222,
-      "assets": 88,
+      "config": 222,
+      "code": 349,
+      "tests": 225,
+      "assets": 91,
       "data": 2,
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6506329,
+      "docs": 6536613,
       "other": 207375,
-      "config": 472356,
-      "code": 3205905,
-      "tests": 1317909,
-      "assets": 5811871,
+      "config": 476282,
+      "code": 3217165,
+      "tests": 1320947,
+      "assets": 5812446,
       "data": 149496,
       "shell": 245877
     },
-    "modules": 29,
-    "codeModules": 20,
+    "modules": 32,
+    "codeModules": 23,
     "pages": 64,
-    "entities": 349,
+    "entities": 352,
     "entityByType": {
       "ST": 20,
       "DM": 33,
@@ -41,11 +41,11 @@
       "PR": 71,
       "DC": 114,
       "EX": 12,
-      "PL": 29,
+      "PL": 32,
       "EN": 3,
       "RC": 10
     },
-    "hash": "e97867259d0ae4074ae1d6610205f816ce562f45ba64d2ee1379fcd435652bf0"
+    "hash": "75d5e2d4973ee35b74d7ccbac8e818a1dd3fa793467e6bcc1b6718af2c928c98"
   },
   "modules": [
     {
@@ -395,6 +395,42 @@
       "bytes": 38478,
       "hash": "20ff7456bb751817804462344a609a8864d3ab1bebcd542367ec8c738eb0b5be",
       "source": "package"
+    },
+    {
+      "id": "PL-30",
+      "name": "@stratum/no-ai-window",
+      "version": "0.1.0",
+      "path": "infra/dsh-no-ai-window",
+      "description": "Soft red decision window: can this request be done without AI, with cost and analysis",
+      "status": "🕓 2026-12-16: пакет+тесты; в профиль не включён (ждёт синхронизации /workspace и рестарта)",
+      "files": 9,
+      "bytes": 17946,
+      "hash": "f9e559cad444d47728cd90af55d28190f6b40d0ed649b1d9b99261f0e9deb25c",
+      "source": "package"
+    },
+    {
+      "id": "PL-31",
+      "name": "@stratum/agent-diet",
+      "version": "0.1.0",
+      "path": "infra/dsh-agent-diet",
+      "description": "Weekly AGENTS.md diet guard: size, sections, trend and report",
+      "status": "🕓 2026-12-16: пакет+тесты; в профиль не включён",
+      "files": 8,
+      "bytes": 7740,
+      "hash": "390735dbd950103b319086d71c1b41070cee2af8028e44b987901b828e667832",
+      "source": "package"
+    },
+    {
+      "id": "PL-32",
+      "name": "@stratum/deferred-tools",
+      "version": "0.1.0",
+      "path": "infra/dsh-deferred-tools",
+      "description": "Deferred loading for non-hot core tools (DeepSeek Flash candidate)",
+      "status": "🕓 2026-12-16: пакет+тесты; не включён до проверки tool_search/Flash",
+      "files": 7,
+      "bytes": 5156,
+      "hash": "a09ba65c11e09f7bfcab85e75eda2cd0ae9bf4d9281b993427c7d9b9ee39e1a2",
+      "source": "package"
     }
   ],
   "files": [
@@ -539,8 +575,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 16402,
-      "sha256": "fd48a96d13b30ab05c76665abcc33d43948b3d9e95939ab4178ce70a5cb08022"
+      "bytes": 16651,
+      "sha256": "74feb2043f2ffa682a8170c32035fd182454b21ccbf82ff3066596716a5300a6"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -569,8 +605,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 12598,
-      "sha256": "c592284c658a8076b26768392a42979caee9e5a385c39f011ea0f59a70f679b5"
+      "bytes": 11164,
+      "sha256": "cc0865b92e93dc48e3f64c05d2b81e30a85ed2e7804f5e7ef57a7f96a4b1aab7"
     },
     {
       "path": "docs/access.md",
@@ -587,8 +623,14 @@
     {
       "path": "docs/agents-details.md",
       "type": "docs",
-      "bytes": 66121,
-      "sha256": "1107249acad5f04244b7e04b6ebceb5e4de832a774959a9238ee4d93be49218c"
+      "bytes": 67963,
+      "sha256": "85568125743162f6db3a3c1e402915fae48332c1765368a7aaef4de172499424"
+    },
+    {
+      "path": "docs/agents-diet-rules.md",
+      "type": "docs",
+      "bytes": 2717,
+      "sha256": "485281046f0c3e77496f2cc347542babafa98fc40b2a899971dd92eeb6a66241"
     },
     {
       "path": "docs/agents-parity.md",
@@ -917,8 +959,8 @@
     {
       "path": "docs/experiments/deferred-loading.md",
       "type": "docs",
-      "bytes": 15054,
-      "sha256": "619e1bb351ffd1ae7647edc9ca3ce9b71ef0cf4709391ac3c57edfb662aa1393"
+      "bytes": 15879,
+      "sha256": "bfad977755f1306130628a7c2502dbc7d936d33fba379acbba0795c821d445ae"
     },
     {
       "path": "docs/experiments/dsh-spike-probe/approval-overlay.yml",
@@ -1267,6 +1309,12 @@
       "type": "docs",
       "bytes": 2964,
       "sha256": "077e8b313e570e068d4478ef986630c0e363cdd670309ec62ae5aee2496bedae"
+    },
+    {
+      "path": "docs/history/2026-12-16-token-plugins.md",
+      "type": "docs",
+      "bytes": 3902,
+      "sha256": "10142053d5cc7f395e6853eecbfce5915d8012b0bdb2e67114f31b1235981141"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -1769,8 +1817,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 161601,
-      "sha256": "28b87ffb19a62ae4f583af71e0c2f3801d278babe866f3b02ae61487fef9a40e"
+      "bytes": 162011,
+      "sha256": "1226d01eb8bbd12a7b3d1732bd1d44554f19d850470a113d5dc7532aa9a69fc0"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -1877,8 +1925,8 @@
     {
       "path": "docs/no-ai-first.md",
       "type": "docs",
-      "bytes": 6288,
-      "sha256": "aad487d3f02ae38f105ce540f06a87ed799b94d8bde4ba331bc150ec94fa771e"
+      "bytes": 7072,
+      "sha256": "b316ba774abc6c313b6980d8113054ce387b04abcbaf29df86701bcd08a2237f"
     },
     {
       "path": "docs/norma/contract.md",
@@ -2052,7 +2100,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "df5f410f811067773eaad54ad230296d5f6b8ee1b770e2973face6eedd1abbea"
+      "sha256": "847185925b8ec4fe8cf1289613a4e50cc2b2cb927dbc30f0bcdab143ac5e63b3"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2063,14 +2111,14 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 12932,
-      "sha256": "1bedf84a8060376c642fb63e5dc2d96f93f4492dcd24f2497d8b2ce17c99fca6"
+      "bytes": 14026,
+      "sha256": "fd241b91ff2bd379345f2b78dae8d596a6b0b3014c81ef6fa790760e25359c08"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 42608,
-      "sha256": "d41f1494b3ed636fbd0139d6f6dc6f1eb12a234211d715202e27c5acf563ad72"
+      "bytes": 43152,
+      "sha256": "f443648ef63d9bcbafc75e42b5300fdd22f2e559441bab90234c3eb9d82abc6b"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2285,8 +2333,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 27274,
-      "sha256": "79d83cfd77be563507836304f546e75dd8962f0fbb4d43c25ce6d31336bca185"
+      "bytes": 28902,
+      "sha256": "3e13fead6365300ba03a214110cc65eba794a91214602c2cdfe90baa9771302c"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2723,8 +2771,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 45081,
-      "sha256": "ce3ecdd9948f66a2397cfb229e5b3377f626b3f801fd0752b5d2c654da89864e"
+      "bytes": 45751,
+      "sha256": "bc8720e770ef4c0ebb1274bf8f6a38f665b1ec4b8accb12d483a2805c980cd58"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2765,8 +2813,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 71087,
-      "sha256": "2d3959cd6ce83c53e72e8a250df9347607f229b349082703994db65ad2e15844"
+      "bytes": 71944,
+      "sha256": "ff29f0af87dc3e401bd246351d084c3ba3746836529940603d2e5e1aabbabf92"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4179,6 +4227,12 @@
       "sha256": "1c193e828200221c06772a1db041fe7558f7f45e0840b6113b911c8bbe3f6e0d"
     },
     {
+      "path": "docs/sessions/2026-12-16-token-plugins.md",
+      "type": "docs",
+      "bytes": 3274,
+      "sha256": "501a19f456f51ad7c787cc9e5e2b3a6f41675464a058e86f15b380e72c700376"
+    },
+    {
       "path": "docs/sessions/2026-12-16-token-presets.md",
       "type": "docs",
       "bytes": 4018,
@@ -4187,8 +4241,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30975,
-      "sha256": "bd8542434419ff12ab31804f6ac111120b5ce8e0d24db33eaddabefb323c96f9"
+      "bytes": 31163,
+      "sha256": "18deb02fb26afeb56703d9df7bf023bde5da5910319e0ed5fa16502e272bbb71"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4803,6 +4857,54 @@
       "sha256": "2e40e829b6e67220f807add691f7a61723a2d74d227b382ce4c74974eb650bf4"
     },
     {
+      "path": "infra/dsh-agent-diet/CHANGELOG.md",
+      "type": "docs",
+      "bytes": 185,
+      "sha256": "d80c8685746ae6ae811ba219ca388d621414d539676c1ba94cca2fc7153eed7b"
+    },
+    {
+      "path": "infra/dsh-agent-diet/cordis.patch.yml",
+      "type": "config",
+      "bytes": 154,
+      "sha256": "24ce8d889a3df0323614cc91612b73f0e09555eb76a855fc3a1033d938c65827"
+    },
+    {
+      "path": "infra/dsh-agent-diet/core.mjs",
+      "type": "code",
+      "bytes": 3562,
+      "sha256": "8538600737882a01ae02070423c92e0dd82f420914bc5081b1bc8c6128c9935c"
+    },
+    {
+      "path": "infra/dsh-agent-diet/icon.svg",
+      "type": "assets",
+      "bytes": 194,
+      "sha256": "a947b6ddbe7fdc8fe6b01de04544b7a8b7a6b70f8379096af2910b5093f5e753"
+    },
+    {
+      "path": "infra/dsh-agent-diet/index.js",
+      "type": "code",
+      "bytes": 1510,
+      "sha256": "4c9b8415b2d8a79bbc648ef2696bb94a7dc04338891bad0e38a41c0eda66d92f"
+    },
+    {
+      "path": "infra/dsh-agent-diet/package.json",
+      "type": "config",
+      "bytes": 518,
+      "sha256": "d4dfad4c9666a851eba3f2b1421d3a031619b28607185c4ca0f5a0c8a104e604"
+    },
+    {
+      "path": "infra/dsh-agent-diet/README.md",
+      "type": "docs",
+      "bytes": 831,
+      "sha256": "7d1bb1b58fe4cf3966536ba9666c3f68fe9d06e2ae35418e7f9a771de307e2b6"
+    },
+    {
+      "path": "infra/dsh-agent-diet/test/agent-diet.test.mjs",
+      "type": "tests",
+      "bytes": 786,
+      "sha256": "d0c4ee0bc12ca1d6256761efe8684de71b91914c7f0e406816dd1b00b4bffdb1"
+    },
+    {
       "path": "infra/dsh-control/CHANGELOG.md",
       "type": "docs",
       "bytes": 14496,
@@ -4911,6 +5013,48 @@
       "sha256": "0b90cf8edeb2c611ae5df08749b6e20066dc285d3858d36eabf81f141b0c0a28"
     },
     {
+      "path": "infra/dsh-deferred-tools/CHANGELOG.md",
+      "type": "docs",
+      "bytes": 254,
+      "sha256": "9ee9a21068027467311a3a586dccf74951f813b65d35668b675fa50ebb3c915a"
+    },
+    {
+      "path": "infra/dsh-deferred-tools/cordis.patch.yml",
+      "type": "config",
+      "bytes": 476,
+      "sha256": "c303a2b12a1130c0baeed2df015ee65093f88af445e08a5b30eb6b1d81532e1d"
+    },
+    {
+      "path": "infra/dsh-deferred-tools/icon.svg",
+      "type": "assets",
+      "bytes": 172,
+      "sha256": "c6297390a532447cde0f7ab23e037dc58b320270214809ddb8470bbf5bebb911"
+    },
+    {
+      "path": "infra/dsh-deferred-tools/index.js",
+      "type": "code",
+      "bytes": 1424,
+      "sha256": "0ac63509da9aaf50657045070a072c128e353eaed049e04a0ca7aa662070cf58"
+    },
+    {
+      "path": "infra/dsh-deferred-tools/package.json",
+      "type": "config",
+      "bytes": 491,
+      "sha256": "6144cac1917dbe1f6ab3cf8ae01ea103361e899c907f034d04559d39ccf993fb"
+    },
+    {
+      "path": "infra/dsh-deferred-tools/README.md",
+      "type": "docs",
+      "bytes": 1253,
+      "sha256": "c0da319855c36e1a44b06b1d44107cf9522ed8b0574367b375136c18be512722"
+    },
+    {
+      "path": "infra/dsh-deferred-tools/test/deferred-tools.test.mjs",
+      "type": "tests",
+      "bytes": 1086,
+      "sha256": "34a489f96e1564a17821b9c97d4a251ff5354f87364ab11d1239f773a1a49977"
+    },
+    {
       "path": "infra/dsh-laptop-mcp/cordis.patch.yml",
       "type": "config",
       "bytes": 1721,
@@ -5011,6 +5155,60 @@
       "type": "shell",
       "bytes": 4311,
       "sha256": "ec1b4abe5151842ee45345571afb8baa7ba9acd6652d80a57b917e07ff6493b3"
+    },
+    {
+      "path": "infra/dsh-no-ai-window/CHANGELOG.md",
+      "type": "docs",
+      "bytes": 367,
+      "sha256": "61460abf23b801e2c074758117cdd43716b2316413cdc4fe976dd7babf0ee2b4"
+    },
+    {
+      "path": "infra/dsh-no-ai-window/client.js",
+      "type": "code",
+      "bytes": 5561,
+      "sha256": "3f2ea463370ba2698bfe861704acd23552a5a8d3eb20bf64aca2a01a287a6d0d"
+    },
+    {
+      "path": "infra/dsh-no-ai-window/cordis.patch.yml",
+      "type": "config",
+      "bytes": 163,
+      "sha256": "bd0952c4291ea0fb48f986c6f71f8da6c1afead632645168f5fbe461a5a9f7b7"
+    },
+    {
+      "path": "infra/dsh-no-ai-window/core.mjs",
+      "type": "code",
+      "bytes": 5403,
+      "sha256": "0c26eb7ccdf6929d65e801b080b3e3ac0d01e97490819f736e49137e1709cc3f"
+    },
+    {
+      "path": "infra/dsh-no-ai-window/icon.svg",
+      "type": "assets",
+      "bytes": 209,
+      "sha256": "5aa4284888dc2c1ae8ebe72f6d8d1ffad16a4f0d7954fd4358c21ba956984285"
+    },
+    {
+      "path": "infra/dsh-no-ai-window/index.js",
+      "type": "code",
+      "bytes": 3005,
+      "sha256": "67af4f7f7ff443d34afa17bc4d2b35605f3173d52d73c75a9c75674d4bb9f030"
+    },
+    {
+      "path": "infra/dsh-no-ai-window/package.json",
+      "type": "config",
+      "bytes": 781,
+      "sha256": "4e2bc371efa256cb55d92201edcc653133e254197a1bea9c4c62773e85957885"
+    },
+    {
+      "path": "infra/dsh-no-ai-window/README.md",
+      "type": "docs",
+      "bytes": 1291,
+      "sha256": "423171ff5081ddb53f7c2eead4e31cdf3492de1404b3415346a6f53593856047"
+    },
+    {
+      "path": "infra/dsh-no-ai-window/test/no-ai-window.test.mjs",
+      "type": "tests",
+      "bytes": 1166,
+      "sha256": "8cc0bb9d6e5693f4515d5793eac91ce9606735c592da3202a6bb3b4d4a7d9f51"
     },
     {
       "path": "infra/dsh-plane-mcp/cordis.patch.yml",
@@ -7245,6 +7443,30 @@
       "sha256": "03d7e83bc636fd4f7b0324a5b830c52cecff9a0617943af66ca7e962019689b7"
     },
     {
+      "path": "journal/drafts/94-token-practices.en.md",
+      "type": "docs",
+      "bytes": 1728,
+      "sha256": "8a1f9f165af5792cd2b7673e8306eeadc58e17df49ec075298488741e6bd4ef3"
+    },
+    {
+      "path": "journal/drafts/94-token-practices.md",
+      "type": "docs",
+      "bytes": 2841,
+      "sha256": "a8367d7079099af5b31570cd4366c1b9dcb611fd36dbe3c25d92f3ff7c6ce941"
+    },
+    {
+      "path": "journal/drafts/95-guards-math.en.md",
+      "type": "docs",
+      "bytes": 1531,
+      "sha256": "72ca82991d71bf1e4e40acde75152a2125db1a664b44040422e53959dfaa1d6f"
+    },
+    {
+      "path": "journal/drafts/95-guards-math.md",
+      "type": "docs",
+      "bytes": 2635,
+      "sha256": "b2db73a1457174b30587ea37b43c60216651ed07f853c61873cbe9d30ffc56e7"
+    },
+    {
       "path": "journal/editorial-log.md",
       "type": "docs",
       "bytes": 45890,
@@ -7823,8 +8045,8 @@
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 6555,
-      "sha256": "8bf835406e22e11b1c53790a15b14a2dbb03ae73e5acad9010fd90de0f271eb9"
+      "bytes": 7716,
+      "sha256": "3653d183bc7419cfdef47c785fc16f01ed8eeee433a0bfff7007b377c8abd00f"
     },
     {
       "path": "projects/.gitkeep",
@@ -9209,8 +9431,8 @@
     {
       "path": "scripts/agents-diet.mjs",
       "type": "code",
-      "bytes": 7056,
-      "sha256": "daea3f8770ae296bc270452b67be3d78a8c3e356aff284937c7aba07e9c2f584"
+      "bytes": 3582,
+      "sha256": "80578f10c9c95939be10ed4a3f5a7c0999294517062f13d466b9d54439b5265d"
     },
     {
       "path": "scripts/agents-diet.test.mjs",
@@ -10193,8 +10415,8 @@
     {
       "path": "scripts/no-ai-check.mjs",
       "type": "code",
-      "bytes": 7770,
-      "sha256": "8518be1cbe88d80b498b3eed1a8340ec1c9077b5e8d98f038e086467fdef75cb"
+      "bytes": 2039,
+      "sha256": "0c98c64dc7285221fa65a70c9a6067f336c98430c68190709cb872cafa6d6185"
     },
     {
       "path": "scripts/no-ai-check.test.mjs",

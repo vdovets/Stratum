@@ -327,6 +327,30 @@
       "title": "Промпт: выпуск журнала",
       "summary": "Дневной и ночной выпуск журнала Stratum — файл-источник расписания.",
       "doc": "docs/prompts/journal-release.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "no-ai-window",
+      "title": "@stratum/no-ai-window — красное окно решений",
+      "version": "0.1.0",
+      "summary": "Проверка «можно ли без ИИ» с затратой и анализом, мягкие красные тона.",
+      "doc": "infra/dsh-no-ai-window/README.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "agent-diet",
+      "title": "@stratum/agent-diet — недельный страж AGENTS.md",
+      "version": "0.1.0",
+      "summary": "Размер, разделы и тренд главного файла правил; отчёт без ИИ.",
+      "doc": "infra/dsh-agent-diet/README.md"
+    },
+    {
+      "kind": "plugin",
+      "slug": "deferred-tools",
+      "title": "@stratum/deferred-tools — отложенная загрузка",
+      "version": "0.1.0",
+      "summary": "Кандидат deferred loading ядра для Flash: горячее — сразу, остальное отложено.",
+      "doc": "infra/dsh-deferred-tools/README.md"
     }
   ]
 }
