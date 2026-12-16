@@ -148,3 +148,29 @@ test('rename старого файла docs/portal не теряется', () =>
   assert.deepEqual(workingTreeFiles({ git }), ['docs/portal/spiral.md', 'docs/spiral.md'])
   assert.deepEqual(uncommittedPortalFiles({ git }), ['docs/portal/spiral.md'])
 })
+
+test('карта знаний: скрипт требует обновления карты, сама карта считается страницей knowledge.html', () => {
+  const area = AREAS.find((a) => a.name === 'карта знаний')
+  assert.ok(area, 'область «карта знаний» есть в AREAS')
+  assert.deepEqual(area.paths, ['docs/knowledge-map.md', 'scripts/knowledge-map.mjs'])
+  assert.deepEqual(area.pages, ['docs/knowledge-map.md'], 'knowledge.html собирается из карты — отдельного md у страницы нет')
+
+  const scriptOnly = checkPortal({ files: ['scripts/knowledge-map.mjs'] })
+  assert.equal(scriptOnly.ok, false, 'правка скрипта без карты — отказ')
+  assert.deepEqual(scriptOnly.areas.map((a) => a.name), ['карта знаний'])
+
+  const mapOnly = checkPortal({ files: ['docs/knowledge-map.md'] })
+  assert.equal(mapOnly.ok, true, 'docs-PR только с картой не ломается')
+  assert.match(mapOnly.reason, /страницы обновлены: карта знаний/)
+
+  const together = checkPortal({
+    files: ['scripts/knowledge-map.mjs', 'docs/knowledge-map.md'],
+    stats: { 'docs/knowledge-map.md': { added: 1 } },
+  })
+  assert.equal(together.ok, true)
+  const shallow = checkPortal({
+    files: ['scripts/knowledge-map.mjs', 'docs/knowledge-map.md'],
+    stats: { 'docs/knowledge-map.md': { added: 0 } },
+  })
+  assert.equal(shallow.ok, true, 'карта — сама страница: удаление строки не ложно-красное')
+})

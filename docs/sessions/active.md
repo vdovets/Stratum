@@ -23,6 +23,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | P3 — счёт ссылок в guard-facts и проверка строки 0025 в карте | `fix/guard-facts-links-1` | `.worktrees/guard-facts-links-1` | — | в работе | 2026-12-16 |
 | bridge.bat в base64 и CRLF — один файл без ошибок cmd | `fix/bridge-bat-encoding-1216` | `.worktrees/fix-bridge-bat-1216` | — | в работе | 2026-12-16 |
 | op-guard и реестр опыта — универсальные стражи из аудита | `feat/experience-op-guard-1216` | `.worktrees/feat-experience-1216` | — | в работе | 2026-12-16 |
+| portal-sync знает карту знаний (S-2026-12-0114) | `fix/portal-sync-knowledge-map-1` | `.worktrees/portal-sync-knowledge-map-1` | — | в работе | 2026-12-16 |
 | read-only каталог админ-скриптов во вкладке «Инструменты» | `feat/admin-scripts-catalog-1216` | `.worktrees/admin-scripts-catalog-1216` | 931 | в работе | 2026-12-16 |
 | tool-restrict: снятие ограничения через ctx.effect | `fix/tool-restrict-dispose-1216` | `.worktrees/tool-restrict-dispose-1216` | — | в работе | 2026-12-16 |
 | Админ-операции скриптами и мост ноутбука одной кнопкой | `fix/admin-scripts-bridge-1216` | `.worktrees/admin-scripts-1216` | #918 | в работе | 2026-12-16 |
