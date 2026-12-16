@@ -22,7 +22,7 @@
 - ссылки: `links-check.mjs`;
 - заявки сессий: `session-claim.mjs --list`;
 - «Простыми словами»: шаги/строки и порог `ceil(шаги/40)`;
-- дифф `origin/main...HEAD` и грязь дерева;
+- дифф: коммиты ветки `origin/main...HEAD` + `git diff --stat HEAD` (пометка «рабочее дерево») + untracked (`git ls-files --others --exclude-standard`); fallback `HEAD~1..HEAD` убран;
 - текст карточки.
 
 Страж получает **один файл** вместо десятка команд и судит только то, что не

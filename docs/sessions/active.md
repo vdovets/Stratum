@@ -26,6 +26,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | tool-restrict: снятие ограничения через ctx.effect | `fix/tool-restrict-dispose-1216` | `.worktrees/tool-restrict-dispose-1216` | — | в работе | 2026-12-16 |
 | Админ-операции скриптами и мост ноутбука одной кнопкой | `fix/admin-scripts-bridge-1216` | `.worktrees/admin-scripts-1216` | #918 | в работе | 2026-12-16 |
 | Глобальное правило без ИИ и стражи-скрипты | `feat/no-ai-rule-1216` | `.worktrees/no-ai-rule-1216` | — | в работе | 2026-12-16 |
+| Долг S-2026-12-0112 — guard-facts видит рабочее дерево; промт итогов пилота маячков | `fix/guard-facts-worktree-1` | `.worktrees/guard-facts-worktree-1` | — | в работе | 2026-12-16 |
 | ИИ-твики галками, статья «мини-ИИ часть 2», handoff | `feat/local-ai-tweaks-1216` | `.worktrees/local-ai-tweaks-1216` | — | в работе | 2026-12-16 |
 | Карта правил портала — обновляемая вкладка | `feat/rules-map-1216` | `.worktrees/rules-map-1216` | — | в работе | 2026-12-16 |
 | Один гейт, авто-красное окно, локальная ИИ и A/B | `feat/one-gate-1216` | `.worktrees/one-gate-1216` | — | в работе | 2026-12-16 |

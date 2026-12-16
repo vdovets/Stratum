@@ -63,7 +63,7 @@ export function collectFacts({ card = '', session = process.env.DSH_SESSION_ID |
       blockCheck = blocksShort(blocks.steps, blocks.blocks)
     } catch { /* журнала нет */ }
   }
-  const diffStat = git(['diff', '--stat', `${base}...HEAD`]) || git(['diff', '--stat', 'HEAD~1..HEAD'])
+  const diffStat = factsDiffStat(git, base)
   const status = git(['status', '--porcelain'])
   return {
     cardPath,
@@ -79,6 +79,18 @@ export function collectFacts({ card = '', session = process.env.DSH_SESSION_ID |
     status,
     base,
   }
+}
+
+/** Дифф для стражей: коммиты ветки, рабочее дерево и untracked — без fallback на прошлый коммит. */
+export function factsDiffStat(git, base = 'origin/main') {
+  const parts = []
+  const committed = git(['diff', '--stat', `${base}...HEAD`])
+  if (committed) parts.push(committed)
+  const working = git(['diff', '--stat', 'HEAD'])
+  if (working) parts.push('рабочее дерево:\n' + working)
+  const untracked = git(['ls-files', '--others', '--exclude-standard'])
+  if (untracked) parts.push('untracked:\n' + untracked)
+  return parts.join('\n')
 }
 
 export function formatBrief(f) {
