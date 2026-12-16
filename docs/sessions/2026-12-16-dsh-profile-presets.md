@@ -2,7 +2,7 @@
 topic: пресеты Spiral Home в живой профиль DSH — скрипт вставки с бэкапом и откатом
 branch: feat/dsh-profile-presets-1216
 worktree: .worktrees/dsh-profile-presets-1216
-pr: —
+pr: "#937 — ждёт мержа владельца"
 status: в работе
 date: 2026-12-16
 guards: логик 4, навигатор 5, методист 3
