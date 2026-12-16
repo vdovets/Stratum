@@ -104,21 +104,24 @@ test('PowerShell scripts start with a UTF-8 BOM', () => {
   }
 })
 
-test('bridge.bat: self-contained combiner with all modes', () => {
-  const bat = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.bat'), 'utf8')
-  assert.match(bat, /RunAs/)
-  assert.match(bat, /ArgumentList/)
-  assert.match(bat, /DSH_BRIDGE_BAT/)
-  assert.match(bat, /#__PS_START__/)
-  assert.match(bat, /#__PS_END__/)
+test('bridge.bat: self-contained base64 combiner with all modes', () => {
+  const batBuf = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.bat'))
+  const text = batBuf.toString('utf8')
+  assert.ok(text.includes('\r\n'), 'bridge.bat должен быть с CRLF')
+  assert.match(text, /RunAs/)
+  assert.match(text, /ArgumentList/)
+  assert.match(text, /DSH_BRIDGE_BAT/)
+  assert.match(text, /Get-Content -LiteralPath '%~f0'/)
+  assert.ok(!text.includes('#__PS_START__'), 'старый маркерный PS-блок не должен оставаться в bat')
+  const b64 = text.split(/\r?\n/).filter((l) => l.startsWith('rem B64:')).map((l) => l.slice(8)).join('')
+  const decoded = Buffer.from(b64, 'base64')
+  const ps = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.ps1'))
+  assert.equal(decoded.toString('utf8').replace(/^\uFEFF/, '').trim(), ps.toString('utf8').replace(/^\uFEFF/, '').trim())
+  const psText = decoded.toString('utf8')
   for (const mode of ['-All', '-Status', '-InstallTask', '-Sensor', '-Tunnel', '-Stop', '-RemoveTask']) {
-    assert.ok(bat.includes(mode), 'нет режима ' + mode)
+    assert.ok(psText.includes(mode), 'нет режима ' + mode)
   }
-  assert.match(bat, /AllowStartIfOnBatteries/)
-  assert.match(bat, /Start-Tunnel/)
-  assert.match(bat, /Start-Sensor/)
-  const ps = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.ps1'), 'utf8').replace(/^\uFEFF/, '')
-  const i = bat.indexOf('#__PS_START__') + '#__PS_START__'.length
-  const j = bat.indexOf('#__PS_END__')
-  assert.equal(bat.slice(i, j).trim(), ps.trim())
+  assert.match(psText, /AllowStartIfOnBatteries/)
+  assert.match(psText, /Start-Tunnel/)
+  assert.match(psText, /Start-Sensor/)
 })
