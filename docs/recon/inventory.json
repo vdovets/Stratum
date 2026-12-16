@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:15:03.007Z",
-  "commit": "017428d",
+  "generatedAt": "2026-12-16T06:16:19.865Z",
+  "commit": "7fa605b",
   "totals": {
-    "files": 1685,
-    "bytes": 17664395,
+    "files": 1688,
+    "bytes": 17666009,
     "byType": {
       "docs": 741,
       "other": 32,
-      "config": 204,
+      "config": 206,
       "code": 334,
       "tests": 214,
       "assets": 88,
       "data": 2,
-      "shell": 70
+      "shell": 71
     },
     "typeBytes": {
-      "docs": 6363847,
+      "docs": 6364113,
       "other": 207375,
-      "config": 442069,
+      "config": 442675,
       "code": 3146449,
       "tests": 1303145,
       "assets": 5811730,
       "data": 148223,
-      "shell": 241557
+      "shell": 242299
     },
     "modules": 29,
     "codeModules": 20,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "941a8a8ebe9c121a853db16dad80d9cf6de19a11e13032189080d1866ccaa1f3"
+    "hash": "edff654e9b4ae7de313668d2611a6ffa63383dc44a5d950efd7f3ff727b5cdde"
   },
   "modules": [
     {
@@ -4241,14 +4241,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 6414,
-      "sha256": "dee2fb15391cc879d168d735c1dc55a66b1a236a31ede4a89f8d265e585227de"
+      "bytes": 6578,
+      "sha256": "716facd3403c9dbf3203fc3840be3355d35bb7720dedf5b60687fe14291f5207"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 9022,
-      "sha256": "fa5de2138622e5b0110cecd40c3d8b668c75a33af1a1e39636809485d2d8633f"
+      "bytes": 9092,
+      "sha256": "2aa72c53b2163c23c364c691cec17e835e883f87f25cc2a056433e4587fb40e6"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6231,6 +6231,18 @@
       "sha256": "3a2c237e75926c2ea130dcbedc0aeb452fd2f65392a826c7730140e66cbfbcb0"
     },
     {
+      "path": "infra/reglament/cross-test.service",
+      "type": "config",
+      "bytes": 329,
+      "sha256": "6c2845e5bd56ef9e00abafc7ce6253d66b12504b492306962a5d83f074df5a56"
+    },
+    {
+      "path": "infra/reglament/cross-test.timer",
+      "type": "config",
+      "bytes": 207,
+      "sha256": "eab9b7a16f98c2918c1727d499d3417f0bb57c04764b75889520be142943b542"
+    },
+    {
       "path": "infra/reglament/debt-sweep.service",
       "type": "config",
       "bytes": 321,
@@ -6365,8 +6377,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 5165,
-      "sha256": "f4c7194e70853cea14f416a3face49ed63b903b9de9bbb962d7f346436be4492"
+      "bytes": 5267,
+      "sha256": "7fe2233274e103b602a25b246a7e53e4e205e0cf0f60e039851ba1f46a7a6bf8"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -9211,6 +9223,12 @@
       "type": "shell",
       "bytes": 903,
       "sha256": "0c0f33572e80db6c2d85ca3bc2dadb86a04052663b0063cf5f3e182b39c96e78"
+    },
+    {
+      "path": "scripts/cross-test-run.sh",
+      "type": "shell",
+      "bytes": 742,
+      "sha256": "be5a9257193895e086ec417482d13bbf943f1a4917e1bfeea2a396c0d8d0531d"
     },
     {
       "path": "scripts/ct-exec.mjs",

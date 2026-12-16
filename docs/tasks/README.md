@@ -64,7 +64,7 @@ PR; очередь не правится, перенесённое помнит 
 прогоны analytics-refresh и journal-polygon; тема «Хост» + `stratum@stratum.is`),
 `github-cycle.timer` (ежедневно 09:30 — механическая часть GitHub-цикла: rules-check,
 github-audit --tg, pr-update-all --apply, collab-metrics → письмо [GH]; предложения и
-loop.md — суждение, не в таймере). Установка и откат —
+loop.md — суждение, не в таймере).  и откат — `cross-test.timer` (воскресенье 10:00 — recon-run --report + письмо + Telegram; диагноз/waivers — суждение). Установка и откат —
 `infra/reglament/README.md`; после проверки соответствующие расписания DSH
 снимаются (иначе двойная отправка в Telegram). В `registry.json` такие задачи —
 `kind: "host"`, `unit` — имя таймера.

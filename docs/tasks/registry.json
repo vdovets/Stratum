@@ -140,11 +140,11 @@
     {
       "id": "cross-test",
       "title": "Кросс-тест",
-      "kind": "dsh",
-      "sessionTitle": "Еженедельный кросс-тест контура",
-      "schedule": "воскресенье, 10:00",
-      "command": "docs/recon/PLAN.md",
-      "note": "остаётся за ИИ: диагноз"
+      "kind": "host",
+      "schedule": "воскресенье 10:00",
+      "command": "bash scripts/cross-test-run.sh",
+      "note": "systemd-таймер: recon-run --report + recon-mail + recon-tg; диагноз/waivers/переход 65% — суждение, вне таймера",
+      "unit": "cross-test.timer"
     },
     {
       "id": "host-pulse",
