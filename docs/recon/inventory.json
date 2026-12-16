@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T15:06:58.080Z",
-  "commit": "5b276169",
+  "generatedAt": "2026-12-16T15:07:59.033Z",
+  "commit": "666cca12",
   "totals": {
     "files": 1853,
-    "bytes": 18394051,
+    "bytes": 18394292,
     "byType": {
       "docs": 810,
       "other": 32,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 6639601,
       "other": 207375,
-      "config": 546995,
+      "config": 547236,
       "code": 3409615,
       "tests": 1369449,
       "assets": 5817850,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "329a86f22a2a1f62ede7a0a6ac606fdf069d185f1a8c05ff792e66e602e9a72f"
+    "hash": "c048088bd11e375d96045185234ee79d9021a99815d5010c90574e4525361c5b"
   },
   "modules": [
     {
@@ -2471,8 +2471,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 14969,
-      "sha256": "3fc244dcd2ae93badcf08801ac9e6b2461155ac4a4dabe4531bc3d7b6d723104"
+      "bytes": 15210,
+      "sha256": "dc868a284c273ee2fe9a1daa0fb1fa0de2c5be37876cd09065ef32229bc2d5fb"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -4374,7 +4374,7 @@
       "path": "docs/sessions/2026-12-16-school-1.md",
       "type": "docs",
       "bytes": 4828,
-      "sha256": "9f25109d0be1dd4acb071aea6cea4959b9144a35b9f20e133ab06cb84bec870c"
+      "sha256": "118771ee6b7d7b0f8968eb6ef454ce2fe0a4df3b8a1d2fc59f793e1e9547e3a8"
     },
     {
       "path": "docs/sessions/2026-12-16-token-plugins.md",
