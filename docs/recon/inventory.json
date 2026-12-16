@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T07:50:00.019Z",
-  "commit": "fe65bc9",
+  "generatedAt": "2026-12-16T07:55:07.601Z",
+  "commit": "b23b94f",
   "totals": {
-    "files": 1709,
-    "bytes": 17766821,
+    "files": 1710,
+    "bytes": 17771960,
     "byType": {
       "docs": 749,
       "other": 32,
       "config": 211,
       "code": 338,
-      "tests": 217,
+      "tests": 218,
       "assets": 88,
       "data": 2,
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6410341,
+      "docs": 6410939,
       "other": 207375,
       "config": 461575,
-      "code": 3173428,
-      "tests": 1309913,
+      "code": 3175720,
+      "tests": 1312162,
       "assets": 5811730,
       "data": 148223,
       "shell": 244236
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "1491d6a754565fce235bbeefa0bed259369dd05fcedc9f0cdb65b01c504abff3"
+    "hash": "802e77a3781d721fcbbedfff00becd2a754ddf5ccb615eaa5f774daa106e0b1a"
   },
   "modules": [
     {
@@ -259,9 +259,9 @@
       "path": "infra/spiral-home",
       "description": "Spiral home inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.5.0: вкладка «Твики → Пресеты» + каталог пресетов; тесты; в профиле 0.2.0 — нужен рестарт DSH",
-      "files": 25,
-      "bytes": 127020,
-      "hash": "24232770254d5d1ccdc0356e8a8a14c981debc5b9fd210d1b3502c9b888c7347",
+      "files": 26,
+      "bytes": 131561,
+      "hash": "97fb3575e8d96ae5943a19a768505d118eaa6a33050aeabf9476c00eceae5b4c",
       "source": "package"
     },
     {
@@ -2177,8 +2177,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 23016,
-      "sha256": "c33b0c904c8fdd2699bd1e05724b2d7d415340865f4c0322ab26b23ac280cffb"
+      "bytes": 23614,
+      "sha256": "95873a2ecc0c3f86fd6983d68a19e7999622ef8329a606f8e98c549303e9b023"
     },
     {
       "path": "docs/portal/md.py",
@@ -6635,8 +6635,8 @@
     {
       "path": "infra/spiral-home/gateway/index.mjs",
       "type": "code",
-      "bytes": 12066,
-      "sha256": "9ac724e3de65c0d688999e9575ec8909d1573c2bb4d03a91857f1a57e2926146"
+      "bytes": 14358,
+      "sha256": "4ddbcde154dbe4299d0fd7946b0b008e9521c54c3ceabf0abd11fb40a10f3d69"
     },
     {
       "path": "infra/spiral-home/gateway/README.md",
@@ -6727,6 +6727,12 @@
       "type": "tests",
       "bytes": 2399,
       "sha256": "55854064db3b56249b9eed49b229f38d91cb1183450fb38969dcb9601ab34e76"
+    },
+    {
+      "path": "infra/spiral-home/test/gateway.stdio.test.mjs",
+      "type": "tests",
+      "bytes": 2249,
+      "sha256": "3fe6024b72c84489a3f370049109c2d4fd699c30cabb7516695615cd452448c4"
     },
     {
       "path": "infra/spiral-home/test/gateway.test.mjs",

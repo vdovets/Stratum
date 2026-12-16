@@ -10,6 +10,7 @@
 // Значения headers могут ссылаться на env: ${VAR} (секреты не храним в файле).
 import http from 'node:http'
 import { existsSync, readFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
 
 const PROTOCOL = '2025-06-18'
 const DEFAULTS = { port: 8413, host: '127.0.0.1', timeout: 8000, callTimeout: 180000, cacheMs: 60000 }
@@ -85,7 +86,8 @@ export function loadConfig(path) {
   for (const [name, s] of Object.entries(raw.servers || {})) {
     const headers = {}
     for (const [k, v] of Object.entries(s.headers || {})) headers[k] = expand(v)
-    servers[name] = { url: s.url, headers, timeout: s.timeout || DEFAULTS.timeout, callTimeout: s.callTimeout || DEFAULTS.callTimeout }
+    const env = Object.fromEntries(Object.entries(s.env || {}).map(([k, v]) => [k, expand(v)]))
+    servers[name] = { url: s.url, headers, command: s.command, args: s.args || [], env, timeout: s.timeout || DEFAULTS.timeout, callTimeout: s.callTimeout || DEFAULTS.callTimeout }
   }
   return { ...raw, servers }
 }
@@ -133,10 +135,45 @@ export function toolList() {
 const refuse = (id, message, code = -32603) => ({ jsonrpc: '2.0', id, error: { code, message } })
 const text = (id, value) => ({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: value }] } })
 
+export function makeStdioUpstream({ command, args = [], env = {}, timeout = DEFAULTS.timeout, callTimeout = DEFAULTS.callTimeout }) {
+  async function rpc(body, limit = timeout) {
+    return new Promise((resolve) => {
+      let child; let done = false
+      const finish = (res) => { if (done) return; done = true; clearTimeout(timer); try { child && child.kill('SIGKILL') } catch {} ; resolve(res) }
+      try { child = spawn(command, args, { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'] }) }
+      catch (err) { resolve({ ok: false, status: 0, payload: null, code: err.code || 'ERROR' }); return }
+      const timer = setTimeout(() => finish({ ok: false, status: 0, payload: null, code: 'TIMEOUT' }), limit)
+      let out = ''
+      const targetId = body.id
+      child.stdout.on('data', (chunk) => {
+        out += chunk.toString('utf8')
+        let idx
+        while ((idx = out.indexOf('\n')) >= 0) {
+          const line = out.slice(0, idx).trim(); out = out.slice(idx + 1)
+          if (!line) continue
+          let msg; try { msg = JSON.parse(line) } catch { continue }
+          if (msg && targetId !== undefined && msg.id === targetId && (msg.result !== undefined || msg.error !== undefined)) finish({ ok: true, status: 200, payload: msg })
+        }
+      })
+      child.stderr.on('data', () => {})
+      child.on('error', (err) => finish({ ok: false, status: 0, payload: null, code: err.code || 'ERROR' }))
+      child.on('exit', () => { if (!done) finish({ ok: false, status: 0, payload: null, code: 'ERROR' }) })
+      const init = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'spiral-home-mcp-gateway', version: '0.1.0' } } }
+      const lines = [init, { jsonrpc: '2.0', method: 'notifications/initialized' }, body].map((x) => JSON.stringify(x)).join('\n') + '\n'
+      try { child.stdin.write(lines) } catch {}
+    })
+  }
+  return { timeout, callTimeout, async ensureSession() { return { ok: true } }, rpc, reset() {} }
+}
+
 export function makeGateway(servers = {}, opts = {}) {
   const cache = new Map()
   const getServer = (name) => servers[name]
-  const up = (name) => { if (!up._u) up._u = {}; if (!up._u[name]) up._u[name] = makeUpstream(servers[name]); return up._u[name] }
+  const up = (name) => {
+    if (!up._u) up._u = {}
+    if (!up._u[name]) up._u[name] = servers[name].command ? makeStdioUpstream(servers[name]) : makeUpstream(servers[name])
+    return up._u[name]
+  }
   async function listTools(name, force = false) {
     const s = servers[name]
     if (!s) return { ok: false, error: `неизвестный сервер ${name}` }
@@ -216,6 +253,6 @@ if (invokedDirectly) {
   const cfg = loadConfig(opts.config)
   const gateway = makeGateway(cfg.servers || {})
   createServer(gateway).listen(opts.port || cfg.port || DEFAULTS.port, opts.host || cfg.host || DEFAULTS.host, () => {
-    console.log(`spiral mcp gateway: http://${opts.host || cfg.host || DEFAULTS.host}:${opts.port || cfg.port || DEFAULTS.port}/mcp (4 инструмента, серверов: ${Object.keys(cfg.servers || {}).length})`)
+    console.log(`spiral mcp gateway: http://${opts.host || cfg.host || DEFAULTS.host}:${opts.port || cfg.port || DEFAULTS.port}/mcp (3 инструмента, серверов: ${Object.keys(cfg.servers || {}).length})`)
   })
 }
