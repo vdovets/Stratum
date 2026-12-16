@@ -2,8 +2,8 @@
 topic: portal-sync знает карту знаний (S-2026-12-0114)
 branch: fix/portal-sync-knowledge-map-1
 worktree: .worktrees/portal-sync-knowledge-map-1
-pr: #953
-status: ждёт ревью
+pr: "#953 — влит 0dfa858"
+status: влито
 date: 2026-12-16
 guards: логик 5, навигатор 0, методист 3
 приёмка: 6 вопросов, написаны до первого коммита — inbox/acceptance/2026-12-16-portal-sync-knowledge-map.md
