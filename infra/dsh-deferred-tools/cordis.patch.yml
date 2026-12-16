@@ -16,3 +16,4 @@
           - create_goal
           - get_goal
           - update_goal
+          - skill

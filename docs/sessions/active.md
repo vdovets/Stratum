@@ -18,6 +18,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
 | Глобальное правило без ИИ и стражи-скрипты | `feat/no-ai-rule-1216` | `.worktrees/no-ai-rule-1216` | — | в работе | 2026-12-16 |
 | Плагин стражей на математике | `feat/guard-plugin-1216` | `.worktrees/guard-plugin-1216` | — | в работе | 2026-12-16 |
 | журнал — ночной выпуск 2026-12-16 | `journal/2026-12-16-00` | `.worktrees/journal-2026-12-16-00` | — | в работе | 2026-12-16 |

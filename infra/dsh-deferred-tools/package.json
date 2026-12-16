@@ -1,13 +1,28 @@
 {
   "name": "@stratum/deferred-tools",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Deferred loading for non-hot core tools (DeepSeek Flash candidate)",
+  "description": "Deferred tool loading with tool_search for DeepSeek Flash",
   "author": "Stratum",
-  "scripts": { "test": "node --test test/*.test.mjs" },
-  "exports": { ".": "./index.js", "./icon": "./icon.svg" },
-  "files": ["index.js", "cordis.patch.yml", "icon.svg", "README.md", "CHANGELOG.md"],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
 }

@@ -256,7 +256,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-29 `@stratum/spiral-finance` | 0.1.0 | 🕓 | финансовый плагин-вкладка (E6.2); ядро 0.1.0 + вкладка/маршрут/прайсы/балансы в Spiral Home 0.4.0 (PR #853, #863); тесты 10+13; живой рестарт/балансы и автоцены — долг/следующий срез |
 | PL-30 `@stratum/no-ai-window` | 0.1.0 | 🕓 | красное окно решений: сайдбар + `/api/stratum-no-ai/{state,check}`; 0 токенов модели; пакет `infra/dsh-no-ai-window`; установка/рестарт — долг |
 | PL-31 `@stratum/agent-diet` | 0.1.0 | 🕓 | страж AGENTS.md: маршрут `/api/stratum-agent-diet/state`; CLI-отчёт; пакет `infra/dsh-agent-diet`; установка — долг |
-| PL-32 `@stratum/deferred-tools` | 0.1.0 | 🕓 | кандидат deferred loading: `tools.definitions` + deferLoading; пакет `infra/dsh-deferred-tools`; включать после tool_search/Flash |
+| PL-32 `@stratum/deferred-tools` | 0.2.0 | 🕓 | deferred loading для Flash: hot + `tool_search`, найденное активируется на следующий шаг; 6/6; установка — долг |
 | PL-33 `@stratum/spiral-guards` | 0.1.0 | 🕓 | плагин-обёртка стражей: `/api/stratum-spiral-guards/facts` → `scripts/guard-facts.mjs --json`; 0 токенов; пакет `infra/dsh-spiral-guards`; установка — долг |
 | EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 | EN-02 `scripts/preset-report.mjs` | 0.1.0 | 🕓 | цена пресетов в токенах схемы; каталог `presets/catalog.json`, `--check` |
