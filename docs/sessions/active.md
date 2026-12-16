@@ -69,6 +69,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | op-guard и реестр опыта — универсальные стражи из аудита | `feat/experience-op-guard-1216` | `.worktrees/feat-experience-1216` | — | в работе | 2026-12-16 |
 | read-only каталог админ-скриптов во вкладке «Инструменты» | `feat/admin-scripts-catalog-1216` | `.worktrees/admin-scripts-catalog-1216` | 931 | в работе | 2026-12-16 |
 | tool-restrict: снятие ограничения через ctx.effect | `fix/tool-restrict-dispose-1216` | `.worktrees/tool-restrict-dispose-1216` | — | в работе | 2026-12-16 |
+| «Простыми словами»: норма ceil(шагов/40) сведена с правилами и тестом | `docs/blocks-threshold-1216` | `.worktrees/blocks-threshold-1216` | — | в работе | 2026-12-16 |
 | Админ-операции скриптами и мост ноутбука одной кнопкой | `fix/admin-scripts-bridge-1216` | `.worktrees/admin-scripts-1216` | #918 | в работе | 2026-12-16 |
 | Глобальное правило без ИИ и стражи-скрипты | `feat/no-ai-rule-1216` | `.worktrees/no-ai-rule-1216` | — | в работе | 2026-12-16 |
 | Деплой резервного VPN Xray/3x-ui и XRDP на stratum | `feat/vpn-inbound-1217` | `.worktrees/vpn-inbound-1217` | — | в работе | 2026-12-16 |
