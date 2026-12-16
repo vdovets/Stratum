@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T13:49:24.766Z",
-  "commit": "e4210516",
+  "generatedAt": "2026-12-16T13:51:51.291Z",
+  "commit": "3acc94b2",
   "totals": {
     "files": 1826,
-    "bytes": 18137812,
+    "bytes": 18138039,
     "byType": {
       "docs": 802,
       "other": 32,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 6598878,
       "other": 207375,
-      "config": 487269,
+      "config": 487496,
       "code": 3288797,
       "tests": 1346880,
       "assets": 5813240,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "1a2ed74b15d76aa0386a5e2a216d019ad45300b944b65abceb891cc05ccc91d8"
+    "hash": "3884981125265d733bb2ec5baba5c6433bfaef37eb250ddd7d26e326574fcef5"
   },
   "modules": [
     {
@@ -2459,8 +2459,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 14495,
-      "sha256": "2e404720814a54493998af9139cb9048ea0ac0cffd16fda33c761211e383bdd4"
+      "bytes": 14722,
+      "sha256": "e074f764a7cde4ce046ef225c3b084ec74bffa2155231636e6bcdd1b9aaedbb9"
     },
     {
       "path": "docs/portal/second-opinion.md",
