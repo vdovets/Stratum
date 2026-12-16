@@ -1,20 +1,23 @@
 /**
  * Read-only memory health snapshot for Spiral Home.
  *
- * Three memory layers live in the project and are shown as separate tabs:
- * the knowledge map (dictionary navigation), the semantic index (bge-m3
- * fragments) and the session-history corpus (recall). Only counts and
- * timestamps leave this module; corpus text never does.
+ * Four memory layers live in the project and are shown as separate tabs:
+ * the semantic index (bge-m3 fragments), the knowledge map (dictionary
+ * navigation), the session-history corpus (recall) and the light local FTS5
+ * catalog. Only counts and timestamps leave this module; corpus text never does.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { checkMap } from '../../scripts/knowledge-map.mjs'
 import { scanFreshness } from '../../scripts/memory-search.mjs'
+import { collectFiles } from '../../scripts/memory.mjs'
 
 const STALE_INDEX_HOURS = 36
 const WARN_INDEX_HOURS = 24
 const STALE_MAP_HOURS = 168
 const STALE_RECALL_HOURS = 24
+const STALE_LOCAL_HOURS = 24
 const HIT1_TARGET = 8
 const HIT5_TARGET = 10
 const DEFAULT_RECALL = '/tmp/recall/corpus.tsv'
@@ -311,7 +314,130 @@ function sessionHistory(root, now, recallPath) {
   }
 }
 
-function healthChecks(map, vector, recall, now) {
+function localMemory(root, now, { localIndexPath } = {}) {
+  const file = localIndexPath || join(root, '.cache', 'memory', 'memory.sqlite')
+  const base = {
+    id: 'local',
+    title: 'Лёгкая память',
+    question: '«где про X» без модели: SQLite FTS5/BM25',
+    command: 'node scripts/memory.mjs --stats',
+  }
+  if (!existsSync(file)) {
+    return {
+      ...base,
+      status: 'missing',
+      center: { label: 'фрагментов', value: '—' },
+      rings: [],
+      stats: [{ label: 'Индекс', value: 'не собран (node scripts/memory.mjs --build)' }],
+      notes: ['Лёгкий каталог: SQLite FTS5/BM25, без Ollama, сети и модели; индекс .cache/memory/memory.sqlite (права 600).'],
+      history: [],
+      counts: { files: 0, chunks: 0, drift: 0 },
+    }
+  }
+  let db
+  try {
+    db = new DatabaseSync(file, { readOnly: true })
+  } catch (err) {
+    return {
+      ...base,
+      status: 'bad',
+      center: { label: 'фрагментов', value: '—' },
+      rings: [],
+      stats: [{ label: 'Ошибка чтения', value: err instanceof Error ? err.message : String(err) }],
+      notes: ['Не удалось открыть .cache/memory/memory.sqlite (возможно, идёт сборка).'],
+      history: [],
+      counts: { files: 0, chunks: 0, drift: 0 },
+    }
+  }
+  try {
+    const meta = new Map(db.prepare('SELECT key, value FROM meta').all().map((row) => [row.key, row.value]))
+    const builtAt = meta.get('builtAt') || ''
+    const version = meta.get('version') || '—'
+    const rows = db.prepare('SELECT path, mtime, size FROM files').all()
+    const known = new Map(rows.map((row) => [row.path, row]))
+    const chunkRows = db.prepare('SELECT source, count(*) AS c FROM memory_fts GROUP BY source').all()
+    const sources = Object.fromEntries(chunkRows.map((row) => [row.source, Number(row.c) || 0]))
+    const totalChunks = chunkRows.reduce((sum, row) => sum + Number(row.c || 0), 0)
+    let current = []
+    try {
+      current = collectFiles(root)
+    } catch {
+      current = []
+    }
+    let missing = 0
+    let stale = 0
+    let extra = 0
+    for (const rel of current) {
+      const row = known.get(rel)
+      if (!row) {
+        missing += 1
+        continue
+      }
+      try {
+        const st = statSync(join(root, rel))
+        if (Number(row.size) !== st.size || Number(row.mtime) !== Math.floor(st.mtimeMs)) stale += 1
+      } catch {
+        missing += 1
+      }
+    }
+    const currentSet = new Set(current)
+    for (const rel of known.keys()) if (!currentSet.has(rel)) extra += 1
+    const drift = missing + stale + extra
+    const bytes = statSync(file).size
+    const age = ageHours(builtAt, now)
+    const driftShare = rows.length ? Math.max(0, 1 - drift / rows.length) : 0
+    const status = (age !== null && age > STALE_LOCAL_HOURS) || (rows.length > 0 && drift > rows.length * 0.25)
+      ? 'bad'
+      : (drift > 0 || !builtAt) ? 'warn' : 'ok'
+    const notes = []
+    if (drift > 0) notes.push(`Лёгкий каталог отстал на ${drift} файлов — пересборка: node scripts/memory.mjs --build.`)
+    if (!builtAt || (age !== null && age > STALE_LOCAL_HOURS)) notes.push('Каталог старше суток — следующий запрос или сборка обновит его.')
+    notes.push('Лёгкий каталог: SQLite FTS5/BM25, без Ollama, сети и модели; в снимок идут только счётчики.')
+    return {
+      ...base,
+      status,
+      center: { label: 'фрагментов', value: String(totalChunks) },
+      updatedAt: builtAt,
+      rings: [
+        {
+          label: 'свежесть',
+          value: builtAt ? `${hoursText(age)} из ${STALE_LOCAL_HOURS} ч` : '—',
+          share: age === null ? 0 : Math.max(0, 1 - age / STALE_LOCAL_HOURS),
+          tone: toneFresh(age, STALE_LOCAL_HOURS),
+        },
+        { label: 'дрейф', value: `${drift} расхождений`, share: driftShare, tone: drift === 0 ? 'ok' : 'warn' },
+      ],
+      stats: [
+        { label: 'Модель', value: `fts5-bm25 · v${version} · 2000 симв.` },
+        { label: 'Документов', value: String(rows.length) },
+        { label: 'Фрагментов', value: String(totalChunks) },
+        { label: 'Размер индекса', value: `${round1(bytes / 1048576)} МБ` },
+        { label: 'Собран', value: builtAt ? `${builtAt.replace('T', ' ').slice(0, 16)} UTC (${hoursText(age)} назад)` : '—' },
+        { label: 'Дрейф', value: `${drift} файлов (нет ${missing}, устарело ${stale}, лишних ${extra})` },
+        { label: 'Источники', value: `docs ${sources.docs || 0} · inbox ${sources.inbox || 0} · карта ${sources.map || 0} · recall ${sources.recall || 0} · root ${sources.root || 0}` },
+        { label: 'Recall в каталоге', value: `${sources.recall || 0} реплик` },
+      ],
+      notes,
+      history: [],
+      counts: { files: rows.length, chunks: totalChunks, drift },
+    }
+  } catch (err) {
+    return {
+      ...base,
+      status: 'bad',
+      center: { label: 'фрагментов', value: '—' },
+      rings: [],
+      stats: [{ label: 'Ошибка чтения', value: err instanceof Error ? err.message : String(err) }],
+      notes: ['Не удалось прочитать .cache/memory/memory.sqlite (возможно, идёт сборка).'],
+      history: [],
+      counts: { files: 0, chunks: 0, drift: 0 },
+    }
+  } finally {
+    try { db.close() } catch { /* уже закрыта */ }
+  }
+}
+
+function healthChecks(map, vector, recall, local, now) {
   const vectorIndex = vector.id === 'vector' && vector.updatedAt ? vector : null
   const latest = vectorIndex && vector.stats.some((s) => s.label === 'Hit@1 (smoke)') ? readLatestFromStats(vector) : null
   const fresh = vectorIndex ? ageHours(vectorIndex.updatedAt, now) : null
@@ -372,6 +498,14 @@ function healthChecks(map, vector, recall, now) {
       ok: recall.status === 'ok',
       critical: false,
     },
+    {
+      id: 'local',
+      label: 'Лёгкая память',
+      value: local.status === 'missing' ? 'нет индекса' : `${local.counts.files} файлов, ${local.counts.chunks} фрагментов`,
+      target: `индекс ≤ ${STALE_LOCAL_HOURS} ч, дрейф 0`,
+      ok: local.status === 'ok',
+      critical: false,
+    },
   ]
 }
 
@@ -422,12 +556,13 @@ function healthRings(vector, now) {
   ]
 }
 
-/** Read-only snapshot for the Memory tab. `recallPath` exists for tests. */
-export function memorySnapshot(root, now = Date.now(), { recallPath } = {}) {
+/** Read-only snapshot for the Memory tab. Paths exist for tests. */
+export function memorySnapshot(root, now = Date.now(), { recallPath, localIndexPath } = {}) {
   const map = knowledgeMap(root, now)
   const vector = semanticIndex(root, now)
   const recall = sessionHistory(root, now, recallPath)
-  const checks = healthChecks(map, vector, recall, now)
+  const local = localMemory(root, now, { localIndexPath })
+  const checks = healthChecks(map, vector, recall, local, now)
   const passed = checks.filter((check) => check.ok).length
   const score = Math.round((passed / checks.length) * 100)
   const criticalFail = checks.some((check) => check.critical && !check.ok)
@@ -443,6 +578,6 @@ export function memorySnapshot(root, now = Date.now(), { recallPath } = {}) {
       checks,
       rings: healthRings(vector, now),
     },
-    types: [vector, map, recall],
+    types: [vector, map, recall, local],
   }
 }

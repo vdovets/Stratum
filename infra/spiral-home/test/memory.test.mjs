@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { DatabaseSync } from 'node:sqlite'
 import { memorySnapshot } from '../memory.mjs'
 
 const sha1 = (text) => createHash('sha1').update(text).digest('hex')
@@ -57,17 +58,35 @@ function fixture() {
     '2026-12-15\ts1\tA\tответ про a',
     '2026-12-16\ts2\tQ\tвопрос про b',
   ].join('\n'))
+  const localDir = join(root, '.cache', 'memory')
+  mkdirSync(localDir, { recursive: true })
+  const db = new DatabaseSync(join(localDir, 'memory.sqlite'))
+  db.exec('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+  db.exec('CREATE TABLE files (path TEXT PRIMARY KEY, source TEXT NOT NULL, hash TEXT NOT NULL, mtime INTEGER NOT NULL, size INTEGER NOT NULL, chunks INTEGER NOT NULL)')
+  db.exec("CREATE VIRTUAL TABLE memory_fts USING fts5(content, source UNINDEXED, path UNINDEXED, line UNINDEXED, ref UNINDEXED, tokenize = 'unicode61 remove_diacritics 2')")
+  db.prepare('INSERT INTO meta(key, value) VALUES (?, ?)').run('builtAt', new Date(Date.now() - 3600_000).toISOString())
+  db.prepare('INSERT INTO meta(key, value) VALUES (?, ?)').run('version', '1')
+  const insFile = db.prepare('INSERT INTO files(path, source, hash, mtime, size, chunks) VALUES (?, ?, ?, ?, ?, ?)')
+  const insChunk = db.prepare('INSERT INTO memory_fts(content, source, path, line, ref) VALUES (?, ?, ?, ?, ?)')
+  for (const [rel, text] of [['docs/a.md', a], ['docs/b.md', b], ['docs/knowledge-map.md', map]]) {
+    const abs = join(root, rel)
+    const st = statSync(abs)
+    insFile.run(rel, 'docs', sha1(text), Math.floor(st.mtimeMs), st.size, 1)
+    insChunk.run('текст', 'docs', rel, 1, '')
+  }
+  db.close()
   return { root, recall }
 }
 
-test('memory snapshot reports three layers, health checks and rings', () => {
+test('memory snapshot reports four layers, health checks and rings', () => {
   const { root, recall } = fixture()
   const data = memorySnapshot(root, Date.now(), { recallPath: recall })
   assert.equal(data.ok, true)
-  assert.deepEqual(data.types.map((type) => type.id), ['vector', 'map', 'recall'])
+  assert.deepEqual(data.types.map((type) => type.id), ['vector', 'map', 'recall', 'local'])
   assert.equal(data.health.level, 'ok')
   assert.equal(data.health.score, 100)
   assert.deepEqual(data.health.center, { label: 'здоровье', value: '100%' })
+  assert.equal(data.health.checks.length, 7)
   assert.equal(data.health.rings.length, 3)
   const vector = data.types.find((type) => type.id === 'vector')
   assert.equal(vector.status, 'ok')
@@ -83,6 +102,11 @@ test('memory snapshot reports three layers, health checks and rings', () => {
   assert.equal(memory.status, 'ok')
   assert.ok(memory.stats.some((row) => row.label === 'Реплик' && row.value === '3'))
   assert.ok(memory.stats.some((row) => row.label === 'Сессий' && row.value === '2'))
+  const local = data.types.find((type) => type.id === 'local')
+  assert.equal(local.status, 'ok')
+  assert.deepEqual(local.center, { label: 'фрагментов', value: '3' })
+  assert.ok(local.stats.some((row) => row.label === 'Документов' && row.value === '3'))
+  assert.ok(local.stats.some((row) => row.label === 'Дрейф' && row.value.startsWith('0 файлов')))
   assert.ok(!JSON.stringify(data).includes('ответ про a'), 'corpus text must not leak into the snapshot')
 })
 
@@ -92,6 +116,7 @@ test('missing files produce an empty but valid memory snapshot', () => {
   assert.equal(data.ok, true)
   assert.equal(data.health.level, 'bad')
   assert.equal(data.health.score, 0)
+  assert.deepEqual(data.types.map((type) => type.id), ['vector', 'map', 'recall', 'local'])
   for (const type of data.types) {
     assert.ok(Array.isArray(type.stats))
     assert.ok(Array.isArray(type.rings))
@@ -105,5 +130,5 @@ test('snapshot includes memory data without changing old fields', async () => {
   const data = snapshot(root, Date.now(), { memory: memorySnapshot(root, Date.now(), { recallPath: recall }) })
   assert.equal(data.version, '0.6.0')
   assert.equal(data.memory.ok, true)
-  assert.equal(data.memory.types.length, 3)
+  assert.equal(data.memory.types.length, 4)
 })

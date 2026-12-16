@@ -138,7 +138,7 @@ test('tweaks tab lists presets with token price, cache warning and new-session a
   assert.ok(client.includes("inject: ['slots', 'uiWorkspace', 'remote']"))
 })
 
-test('memory tab has health rings and three memory-type tabs', () => {
+test('memory tab has health rings and four memory-type tabs', () => {
   const client = read('client.js')
   assert.ok(client.includes("{ id: 'memory', title: 'Память' }"))
   assert.ok(client.includes('data-spiral-memory'))
@@ -146,7 +146,7 @@ test('memory tab has health rings and three memory-type tabs', () => {
   assert.ok(client.includes('Кольца здоровья памяти'))
   assert.ok(client.includes('MemoryRings'))
   assert.ok(client.includes('MemoryTypePanel'))
-  assert.ok(client.includes('Здоровье памяти и три слоя'))
+  assert.ok(client.includes('Здоровье памяти и все слои'))
   assert.ok(client.includes('data-memory-type'))
   assert.ok(client.includes('Легенда колец'))
   assert.ok(client.includes('Последние замеры'))

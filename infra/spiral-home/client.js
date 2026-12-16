@@ -436,7 +436,7 @@ window.__ModuleLoader__.load({
         h('div', { style: S.rowTop },
           h('div', {},
             h('h2', { style: S.h2 }, 'Память'),
-            h('p', { style: S.meta }, 'Здоровье памяти и три слоя: смысловой индекс, карта знаний, история сессий. Только чтение.'),
+            h('p', { style: S.meta }, 'Здоровье памяти и все слои: смысловой индекс, лёгкая память, карта знаний, история сессий. Только чтение.'),
           ),
           h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'),
         ),
