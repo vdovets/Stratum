@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { apply, markDeferred, pickTools, isFlash, buildToolSearchDefinition, DEFAULT_HOT, TOOL_SEARCH } from '../index.js'
+import { apply, isFlashAgent, pickTools, isFlash, buildToolSearchDefinition, DEFAULT_HOT, TOOL_SEARCH } from '../index.js'
 
 const flashAgent = () => ({ model: { current: () => ({ provider: 'deepseek-official', model: 'deepseek-flash' }) } })
 const proAgent = () => ({ model: { current: () => ({ provider: 'deepseek-official', model: 'deepseek-v4-pro' }) } })
@@ -11,11 +11,9 @@ const defs = () => [
   { name: 'browser_open', description: 'open a browser page' },
 ]
 
-test('markDeferred: hot tools stay, others deferred', () => {
-  const out = markDeferred([{ name: 'bash' }, { name: 'schedule_create' }], ['bash'])
-  assert.equal(out[0].deferLoading, undefined)
-  assert.equal(out[1].deferLoading, true)
-  assert.equal(DEFAULT_HOT.includes('bash'), true)
+test('isFlashAgent: reads agent model selection', () => {
+  assert.equal(isFlashAgent(flashAgent()), true)
+  assert.equal(isFlashAgent(proAgent()), false)
 })
 
 test('isFlash: only DeepSeek Flash selection', () => {
@@ -25,6 +23,7 @@ test('isFlash: only DeepSeek Flash selection', () => {
 })
 
 test('pickTools: searches name and description, respects hot and limit', () => {
+  assert.deepEqual(pickTools(defs(), 'расписание', { hot: ['bash'] }), [])
   const found = pickTools(defs(), 'schedule', { hot: ['bash'], limit: 1 })
   assert.equal(found.length, 1)
   assert.match(found[0].name, /^schedule_/)
@@ -42,7 +41,8 @@ test('buildToolSearchDefinition: schema and render produce readable result', () 
 test('apply: flash gets hot+tools_search only, then activates searched tool', async () => {
   const original = function definitions() { return [...defs(), { name: TOOL_SEARCH, description: 'search' }] }
   const registered = []
-  const tools = { definitions: original, register: (d, opts) => { registered.push({ d, opts }); return () => {} } }
+  let unregistered = 0
+  const tools = { definitions: original, register: (d, opts) => { registered.push({ d, opts }); return () => { unregistered += 1 } } }
   let dispose
   const ctx = { tools, effect: (fn) => { dispose = fn() }, logger: null }
   apply(ctx, { hot: ['bash'] })
@@ -58,6 +58,7 @@ test('apply: flash gets hot+tools_search only, then activates searched tool', as
   assert.equal(after.some((d) => d.name.startsWith('schedule_')), true)
   dispose()
   assert.equal(tools.definitions, original)
+  assert.equal(unregistered, 1)
 })
 
 test('apply: non-flash agent keeps full definitions', () => {

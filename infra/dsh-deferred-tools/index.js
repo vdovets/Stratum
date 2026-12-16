@@ -16,11 +16,6 @@ export const DEFAULT_HOT = [
   'ask_user_question', 'todo_write', 'create_goal', 'get_goal', 'update_goal', 'skill',
 ]
 
-export function markDeferred(definitions, hot = DEFAULT_HOT) {
-  const keep = new Set(hot)
-  return definitions.map((d) => (keep.has(d.name) || d.deferLoading === true ? d : { ...d, deferLoading: true }))
-}
-
 export function isFlash(selection, config = {}) {
   if (!selection) return false
   const provider = String(config.provider || 'deepseek-official')
@@ -48,9 +43,9 @@ function scoreTool(def, terms) {
 
 export function pickTools(definitions, query, { hot = DEFAULT_HOT, limit = 8 } = {}) {
   const keep = new Set(hot)
-  const terms = String(query || '').toLowerCase().split(/[^a-z0-9_]+/).filter((t) => t.length > 1)
+  const terms = String(query || '').toLowerCase().split(/[^\p{L}\p{N}_]+/u).filter((t) => t.length > 1)
   const candidates = definitions.filter((d) => !keep.has(d.name) && d.name !== TOOL_SEARCH)
-  if (!terms.length) return candidates.slice(0, limit)
+  if (!terms.length) return []
   return candidates
     .map((d) => ({ d, score: scoreTool(d, terms) }))
     .filter((x) => x.score > 0)

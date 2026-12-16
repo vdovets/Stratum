@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T11:41:22.264Z",
-  "commit": "6a173aba",
+  "generatedAt": "2026-12-16T11:44:16.042Z",
+  "commit": "4c0c4b47",
   "totals": {
     "files": 1786,
-    "bytes": 17996403,
+    "bytes": 17995948,
     "byType": {
       "docs": 787,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6553434,
+      "docs": 6553180,
       "other": 207375,
       "config": 477452,
-      "code": 3225149,
-      "tests": 1324969,
+      "code": 3224922,
+      "tests": 1324995,
       "assets": 5812651,
       "data": 149496,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "f556cf6aeedcb3bd567d2b0ee2fad4524abf03d0a5996dd979230cc7556c733d"
+    "hash": "fe3dc7b82830fc9a50012eaa64b68605315638604fae6ac88010c6b9fb0af413"
   },
   "modules": [
     {
@@ -428,8 +428,8 @@
       "description": "Deferred tool loading with tool_search for DeepSeek Flash",
       "status": "🕓 2026-12-16: пакет+тесты 6/6; в профиль не включён до бэкапа/рестарта",
       "files": 7,
-      "bytes": 13660,
-      "hash": "abb1de040b47c8444184995f6941ceb47ab58c33944f5e02d47906339ce99ee4",
+      "bytes": 13459,
+      "hash": "544380b78fb0227695b8a3c322e0e689f3ed805deb955ba66a9f4b629a6fe736",
       "source": "package"
     },
     {
@@ -2357,8 +2357,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 31163,
-      "sha256": "2ab3dc63e4e5016678bfb5ec11a955e38395c411ca79cc61f43567a62beddfce"
+      "bytes": 30909,
+      "sha256": "d522d4c6f528cf36c0e7b8d7da83a54fd3bcc226c70bc276537a1aaba9798772"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -5069,8 +5069,8 @@
     {
       "path": "infra/dsh-deferred-tools/index.js",
       "type": "code",
-      "bytes": 6839,
-      "sha256": "668843b152fe88dba0cd0db0a622699793f0f32f64a1a0a46a781a572aeba33b"
+      "bytes": 6612,
+      "sha256": "763ff0dbf4f4de9f3bd14f715be43c01892689ba15e5660bd01982569f65a675"
     },
     {
       "path": "infra/dsh-deferred-tools/package.json",
@@ -5087,8 +5087,8 @@
     {
       "path": "infra/dsh-deferred-tools/test/deferred-tools.test.mjs",
       "type": "tests",
-      "bytes": 3530,
-      "sha256": "5ca9cc114ac4f7ebea0b51074c7896476c92cfe9650b9e014747c82080f3f019"
+      "bytes": 3556,
+      "sha256": "bb86192544f245034113d4812dca940db3db63ecfc77c98367f9656c8122bbde"
     },
     {
       "path": "infra/dsh-laptop-mcp/cordis.patch.yml",
