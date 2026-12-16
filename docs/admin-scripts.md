@@ -9,6 +9,8 @@
 |---|---|---|---|
 | Синхронизировать `/workspace` | `git -C /workspace pull --ff-only` | `git status` чист, `bash scripts/preflight.sh` | `git reset` запрещён; откат — `git revert` в PR |
 | Проверки перед PR | `node scripts/pr-ready.mjs`; `node scripts/one-gate.mjs` | итог зелёный; `links-check.mjs`, `check-secrets.sh`, `portal-sync.mjs --check` | — |
+| Защищённая операция | `bash scripts/op-guard.sh --name <имя> --backup '…' --run '…' --verify '…' --rollback '…'`; журнал `var/ops-journal.log` | код 0 и строка `ok`; `node --test scripts/op-guard.test.mjs` | автоматический `--rollback` при ошибке run/verify (коды 3–6) |
+| Реестр опыта | `node scripts/experience.mjs --check` / `--query "…"` / `--list`; `docs/experience/registry.json` | `--check`: уникальные id, пути `check`/`source` существуют; тест `scripts/experience.test.mjs` | `git checkout -- docs/experience/registry.json` |
 | Деплой бота/моста | `bash scripts/deploy-tgbridge.sh` | `curl` `/health`; журнал деплоя | `app.bak-<штамп>` |
 | Выкладка портала | `bash scripts/deploy-tgbridge.sh --portal-only` | тег `portal-v<версия>`, `portal-live-check.mjs`, `curl` страницы | откат из `html.bak-<штамп>` / `git revert` + повторная выкладка |
 | Журнал | `scripts/journal-deploy.sh`, `scripts/journal-publish.sh` | строки в `docs/journal-deploy-log.md`, RU/EN 200 | выкладка предыдущего коммита |

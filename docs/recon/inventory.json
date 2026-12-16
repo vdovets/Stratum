@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:42:39.846Z",
-  "commit": "7d3776f0",
+  "generatedAt": "2026-12-16T16:44:22.501Z",
+  "commit": "13a40b9e",
   "totals": {
-    "files": 1875,
-    "bytes": 18469283,
+    "files": 1884,
+    "bytes": 18489783,
     "byType": {
-      "docs": 823,
+      "docs": 827,
       "other": 33,
-      "config": 240,
-      "code": 369,
-      "tests": 235,
+      "config": 241,
+      "code": 370,
+      "tests": 237,
       "assets": 96,
       "data": 2,
-      "shell": 77
+      "shell": 78
     },
     "typeBytes": {
-      "docs": 6714061,
+      "docs": 6722742,
       "other": 220519,
-      "config": 551279,
-      "code": 3389646,
-      "tests": 1362876,
+      "config": 554215,
+      "code": 3392379,
+      "tests": 1366334,
       "assets": 5817850,
       "data": 150621,
-      "shell": 262431
+      "shell": 265123
     },
     "modules": 36,
     "codeModules": 27,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "a63fab98937a5605c27e72b05e3517caffa4bdb848b7323d2c6399c505822d22"
+    "hash": "adaf6b5329f3413c471aaf59a08dde466db6eba08b5951bdc52454a450bd70f5"
   },
   "modules": [
     {
@@ -665,8 +665,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 4867,
-      "sha256": "db228ae0dbce99ad41c0f3af83fae7b0645f1119b3d82ac5d3acff94fdf212f1"
+      "bytes": 5519,
+      "sha256": "f8334d80e23438a0b948ce6ddbd94a6734886745375eaa41546ccfa4a21737a0"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1015,6 +1015,18 @@
       "type": "docs",
       "bytes": 11105,
       "sha256": "1780bcc3068b6af9239e15b3fb0073f87c5f024d0de695105a4e9fad781145fd"
+    },
+    {
+      "path": "docs/experience/README.md",
+      "type": "docs",
+      "bytes": 1127,
+      "sha256": "30a521cdb715dab09863a5b9c40b12566a0710d2185666184d65acdf30cb95a6"
+    },
+    {
+      "path": "docs/experience/registry.json",
+      "type": "config",
+      "bytes": 2936,
+      "sha256": "793d5675c2654d0cf3048d45dbb2390ba4c66743d61917d7ebcbcd36d506a733"
     },
     {
       "path": "docs/experiments/deferred-loading.md",
@@ -1393,6 +1405,12 @@
       "type": "docs",
       "bytes": 1500,
       "sha256": "0f7fadbe52510e11fa3d64417b6f79e3941fe9335d7e22afea420575384b7167"
+    },
+    {
+      "path": "docs/history/2026-12-16-op-guard-experience.md",
+      "type": "docs",
+      "bytes": 1228,
+      "sha256": "e81927364c3c526ad47921db1177dd20a4d2e7de0c1b1aba4673e7e78f614f03"
     },
     {
       "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
@@ -1925,8 +1943,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 164839,
-      "sha256": "3a022a206a64403a5f4b38f9ec2e3bf9e2a753805d5ccdf834528dcff406a195"
+      "bytes": 165538,
+      "sha256": "b9616dfeb33ea14dc2b477cd99481f4d6530135c25b3d97f978e3dd104c3e4a2"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2047,6 +2065,12 @@
       "type": "docs",
       "bytes": 17577,
       "sha256": "44360621a594bafc622b0bfde4ee4a328530624cc678254c7e0e32d578f519bd"
+    },
+    {
+      "path": "docs/op-guard.md",
+      "type": "docs",
+      "bytes": 1208,
+      "sha256": "6de73ea369ae1d94f19d8d4ea184ca7bc4d8a1d717bfb8267ee7660e33b2fb5b"
     },
     {
       "path": "docs/open-mobileui.md",
@@ -2214,7 +2238,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111876,
-      "sha256": "b737a132a79dbf0bfeee97632a2a2e09232f08bf6f1ef76dd3c0402549402bd2"
+      "sha256": "802198107b99601632e9641b384f2ce821321d5df4f38e199bf5f676b06d06de"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2231,8 +2255,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 47170,
-      "sha256": "e64f678ddad759a57e21c0250acee195d739cc65fc60c8063be880bd029989b9"
+      "bytes": 47511,
+      "sha256": "46906bc1542920894547b3c1b3f8b29e2c86f09a92f41533b2ae9cae1c5a2164"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2447,8 +2471,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 40508,
-      "sha256": "a61df746c732f28ada31c0dc81b6b44c6ebac9d7c195741b2da929de01ae229d"
+      "bytes": 41134,
+      "sha256": "f77c60cfeb2c75ca7265b0354db30cc715d1e4876dc011fc960463a0baed7fe6"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4437,6 +4461,12 @@
       "sha256": "ea5b6309390b4394db850f51b10d85f95d65e485c4bf43dc130e2870fe38c08d"
     },
     {
+      "path": "docs/sessions/2026-12-16-op-guard-1216.md",
+      "type": "docs",
+      "bytes": 2591,
+      "sha256": "14e3d5c3215eb26880a6218a37b33c82374e68885ddd0810de9beb03793a267c"
+    },
+    {
       "path": "docs/sessions/2026-12-16-school-1.md",
       "type": "docs",
       "bytes": 4691,
@@ -4463,8 +4493,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 33831,
-      "sha256": "991489765327fcc0c987332914803f7579b3c5cf89a98a9185e4650474564dac"
+      "bytes": 34040,
+      "sha256": "235e6109041969500de6932421c2053ac84bc434c7fd861c2791e03420176db3"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -10497,6 +10527,18 @@
       "sha256": "ba7e057f43c5cc38df786f4d8f95c75b10c860837f18fc9614d593934ef3f6cb"
     },
     {
+      "path": "scripts/experience.mjs",
+      "type": "code",
+      "bytes": 2733,
+      "sha256": "db5a67c5e94823a39504d0f20b851dba6a5147ff98b0da4412f4e85c99360bc6"
+    },
+    {
+      "path": "scripts/experience.test.mjs",
+      "type": "tests",
+      "bytes": 873,
+      "sha256": "85cf1a1451e9ea29910fb25a25c52ddfa81638a3de17da70ef75ed14a4789d57"
+    },
+    {
       "path": "scripts/fetch-bridge-state.sh",
       "type": "shell",
       "bytes": 1134,
@@ -11071,6 +11113,18 @@
       "type": "code",
       "bytes": 972,
       "sha256": "66b5c3c915fb3ce7ce4499da048401ab608f81efe9a5121f20f28af46e77f693"
+    },
+    {
+      "path": "scripts/op-guard.sh",
+      "type": "shell",
+      "bytes": 2692,
+      "sha256": "ab2b0d6138ca4f435a9b3af251dacef83be36d9fb80fc26f83cc5e030cfc5fe3"
+    },
+    {
+      "path": "scripts/op-guard.test.mjs",
+      "type": "tests",
+      "bytes": 2585,
+      "sha256": "f402ab67e842706531a10998974f3977218887ca7b000557e78bcd660540192e"
     },
     {
       "path": "scripts/pdf-text.mjs",

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "handoff-short",
+    "lesson": "Длинные промты и переходы только файлом",
+    "rule": "handoff ≤40 строк; в чат — короткая строка «прочитай файл X и продолжай»",
+    "check": "scripts/check-session-card.mjs",
+    "source": "docs/parallel-sessions.md"
+  },
+  {
+    "id": "admin-scripts",
+    "lesson": "Админ-операции — скриптами, 0 токенов модели",
+    "rule": "деплой, рестарт, установка, бэкап — готовый скрипт; ИИ выбирает и читает итог",
+    "check": "scripts/op-guard.sh",
+    "source": "docs/admin-scripts.md"
+  },
+  {
+    "id": "backup-rollback",
+    "lesson": "Без бэкапа не трогать",
+    "rule": "каждая админ-операция защищена: бэкап → проверка → откат скриптом",
+    "check": "scripts/op-guard.sh",
+    "source": "docs/no-ai-first.md"
+  },
+  {
+    "id": "secrets",
+    "lesson": "Секреты не выводить",
+    "rule": "перед коммитом — check-secrets; пароли/токены/ключи не печатать",
+    "check": "scripts/check-secrets.sh",
+    "source": "AGENTS.md"
+  },
+  {
+    "id": "token-first",
+    "lesson": "Математика внутри, ИИ только на суждение",
+    "rule": "сначала скрипт, поиск, кэш, пресет; ИИ — только когда нужно суждение",
+    "check": "scripts/no-ai-check.mjs",
+    "source": "docs/no-ai-first.md"
+  },
+  {
+    "id": "one-gate",
+    "lesson": "Один гейт вместо ручного списка проверок",
+    "rule": "PR проходит one-gate 10/10; новый страж добавляется в гейт",
+    "check": "scripts/one-gate.mjs",
+    "source": "docs/agents-details.md"
+  },
+  {
+    "id": "parallel-session",
+    "lesson": "Одна тема — одна сессия; пустой работы не делать",
+    "rule": "перед работой проверить session-claim и main; код — в .worktrees/<задача>",
+    "check": "scripts/session-claim.mjs",
+    "source": "docs/parallel-sessions.md"
+  },
+  {
+    "id": "second-opinion",
+    "lesson": "Сомнение — второе мнение Perplexity",
+    "rule": "sanitized док готовит агент, отправляет владелец; ответ — inbox-note verified:false",
+    "check": "scripts/second-opinion.mjs",
+    "source": "AGENTS.md"
+  },
+  {
+    "id": "local-ai-timeout",
+    "lesson": "Локальная мини-ИИ на CPU медленная",
+    "rule": "explain — таймаут 60 с, handoff — 12 с; выключатели в var/token-tweaks.json",
+    "check": "infra/dsh-token-tweaks/ai.mjs",
+    "source": "docs/dsh-plugins.md"
+  }
+]

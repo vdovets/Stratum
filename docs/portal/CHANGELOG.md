@@ -1,5 +1,9 @@
 # Журнал изменений портала
 
+## 1.42.12 — 16.12.2026
+- `scripts/op-guard.sh`: общий каркас «бэкап → выполнение → проверка → откат» с журналом и тестами.
+- Реестр опыта `docs/experience/registry.json` + `scripts/experience.mjs` (`--check`, `--query`, `--list`) и `docs/experience/README.md`.
+
 ## 1.42.11 — 16.12.2026
 - `bridge.bat`: PowerShell упакован в base64 (`rem B64:` строки) и CRLF — cmd больше не исполняет встроенный скрипт; один файл-комбайн для ноутбука.
 - Сборка bat из `bridge.ps1` — `node scripts/build-bridge-bat.mjs`; тест сверяет встраивание и 7 режимов.
