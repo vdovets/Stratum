@@ -1,20 +1,40 @@
 {
   "name": "@stratum/token-tweaks",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Live on/off token-economy tweaks: early compaction, short tool-result pruning, deferred hot-list",
+  "description": "Live on/off token-economy and local-mini-AI tweaks: compaction, pruner, hot-list, safe local AI tasks",
   "author": "Stratum",
-  "scripts": { "test": "node --test test/*.test.mjs" },
-  "exports": { ".": "./index.js", "./client": "./client.js", "./icon": "./icon.svg" },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "icon.svg", "README.md", "CHANGELOG.md"],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./ai": "./ai.mjs"
+  },
+  "files": [
+    "index.js",
+    "ai.mjs",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-layout"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
     }
   }
 }

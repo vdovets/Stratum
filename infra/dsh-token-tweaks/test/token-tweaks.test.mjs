@@ -4,12 +4,16 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DEFAULTS, readSettings, writeSettings, applyServices, apply } from '../index.js'
+import { AI_DEFAULTS, AI_CATALOG, runLocalAiTask, taskAllowed } from '../ai.mjs'
 
 test('settings: defaults and round-trip to var/token-tweaks.json', () => {
   const root = mkdtempSync(join(tmpdir(), 'token-tweaks-'))
   assert.deepEqual(readSettings(root), DEFAULTS)
   assert.equal(DEFAULTS.deferSkill, true)
   assert.equal(DEFAULTS.deferSubagentFork, true)
+  assert.equal(DEFAULTS.localAiEnabled, true)
+  assert.equal(DEFAULTS.localAiDebts, false)
+  assert.equal(AI_CATALOG.every((x) => x.group === 'ai'), true)
   const next = writeSettings(root, { deferSubagent: true })
   assert.equal(next.deferSubagent, true)
   assert.equal(readSettings(root).deferSubagent, true)
@@ -53,5 +57,49 @@ test('routes: state and set toggle boolean keys', async () => {
   assert.equal(j.settings.deferWorkflow, true)
   assert.equal(j.applied.pruner, true)
   const bad = await set.fetch(new Request('http://x/api/stratum-token-tweaks/set', { method: 'POST', body: JSON.stringify({ key: 'nope', value: true }) }))
+  assert.equal(bad.status, 400)
+})
+
+
+test('AI toggles: task is off by default, on only when master+task checked', async () => {
+  assert.equal(taskAllowed(AI_DEFAULTS, 'debts'), false)
+  const disabled = await runLocalAiTask({ task: 'debts', input: '- [ ] P2. Долг', settings: AI_DEFAULTS })
+  assert.equal(disabled.ok, true)
+  assert.equal(disabled.fallback, true)
+  assert.equal(disabled.localAi, false)
+  assert.match(disabled.draft, /Долг/)
+  const settings = { ...AI_DEFAULTS, localAiDebts: true }
+  assert.equal(taskAllowed(settings, 'debts'), true)
+})
+
+test('AI task: timeout/unreachable returns deterministic fallback fast', async () => {
+  const settings = { ...AI_DEFAULTS, localAiDebts: true }
+  const start = Date.now()
+  const r = await runLocalAiTask({
+    task: 'debts', input: '- [ ] P2. Один', settings, timeoutMs: 100,
+    fetchImpl: (url, opts) => new Promise((_, reject) => opts.signal.addEventListener('abort', () => reject(new Error('aborted')))),
+  })
+  assert.equal(r.ok, true)
+  assert.equal(r.localAi, false)
+  assert.equal(r.fallback, true)
+  assert.match(r.reason, /ollama:/)
+  assert.ok(Date.now() - start < 1500)
+})
+
+test('AI route: returns fallback when toggle off and can be toggled', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'token-tweaks-'))
+  const routes = []
+  const ctx = { get: () => null, connection: { fetch: { register: (r) => { routes.push(r); return () => {} } } }, effect: (fn) => fn() }
+  apply(ctx, { root, aiTimeoutMs: 100 })
+  const set = routes.find((r) => r.path.endsWith('/set'))
+  const setRes = await set.fetch(new Request('http://x/api/stratum-token-tweaks/set', { method: 'POST', body: JSON.stringify({ key: 'localAiDebts', value: true }) }))
+  assert.equal((await setRes.json()).settings.localAiDebts, true)
+  const ai = routes.find((r) => r.path.endsWith('/ai/run'))
+  const res = await ai.fetch(new Request('http://x/api/stratum-token-tweaks/ai/run', { method: 'POST', body: JSON.stringify({ task: 'debts', input: '- [ ] P2. Долг' }) }))
+  const j = await res.json()
+  assert.equal(j.ok, true)
+  assert.equal(j.result.task, 'debts')
+  assert.equal(j.result.fallback, true)
+  const bad = await ai.fetch(new Request('http://x/api/stratum-token-tweaks/ai/run', { method: 'POST', body: JSON.stringify({ task: 'nope' }) }))
   assert.equal(bad.status, 400)
 })

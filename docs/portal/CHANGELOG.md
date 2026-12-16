@@ -1,3 +1,8 @@
+## 1.42.5 — 16.12.2026
+
+- Вкладка «ИИ-разгрузка» в `@stratum/token-tweaks` 0.2.0, черновик handoff `@stratum/session-handoff` 0.2.0, CLI `scripts/local-ai-tasks.mjs`.
+- Тема №96 в копилке статей; второе мнение Perplexity — в долгах.
+
 # Журнал изменений портала
 
 ## 1.42.5 — 16.12.2026

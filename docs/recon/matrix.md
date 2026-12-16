@@ -258,8 +258,8 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-31 `@stratum/agent-diet` | 0.1.0 | 🕓 | страж AGENTS.md: маршрут `/api/stratum-agent-diet/state`; CLI-отчёт; пакет `infra/dsh-agent-diet`; установка — долг |
 | PL-32 `@stratum/deferred-tools` | 0.3.0 | 🕓 | deferred loading для Flash: hot + `tool_search` + твики; 7/7; установка/рестарт — долг |
 | PL-33 `@stratum/spiral-guards` | 0.1.0 | 🕓 | live-плагин; маршрут фактов ok после синхронизации /workspace |
-| PL-34 `@stratum/token-tweaks` | 0.1.0 | 🕓 | галки: ранняя компакция 0.4/0.06, прунер 4096, hot-list; маршруты state/set; пакет `infra/dsh-token-tweaks`; установка — долг |
-| PL-35 `@stratum/session-handoff` | 0.1.0 | 🕓 | вкладка «Переход»: handoff ≤40 строк, кнопка переоткрытия с промтом; пакет `infra/dsh-session-handoff`; установка — долг |
+| PL-34 `@stratum/token-tweaks` | 0.2.0 | 🕓 | галки экономии + вкладка «ИИ-разгрузка»: handoff/долги/факты/объяснения/отчёт, таймаут/фолбэк; live после мержа |
+| PL-35 `@stratum/session-handoff` | 0.2.0 | 🕓 | handoff ≤40 строк + черновик локальной ИИ по галке, фолбэк; live после мержа |
 | PL-36 `@stratum/one-gate` | 0.1.0 | 🕓 | один вызов на все локальные проверки, без модели; пакет `infra/dsh-one-gate`; установка/рестарт — после мержа |
 | EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 | EN-02 `scripts/preset-report.mjs` | 0.1.0 | 🕓 | цена пресетов в токенах схемы; каталог `presets/catalog.json`, `--check` |

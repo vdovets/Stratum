@@ -9,7 +9,7 @@ import zlib from 'node:zlib'
 
 export const name = 'stratum-session-handoff'
 export const inject = ['connection']
-export const VERSION = '0.1.0'
+export const VERSION = '0.2.0'
 const ROUTES = '/api/stratum-session-handoff'
 const SESSION_ID_RE = /^[A-Za-z0-9_-]{3,}$/
 
@@ -78,14 +78,61 @@ export function openDebts(root) {
   } catch { return [] }
 }
 
-export function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.dsh/sessions', sessionId = '', now = new Date() } = {}) {
+export function readLocalAiSettings(root) {
+  const out = { localAiEnabled: true, localAiHandoff: false }
+  try {
+    const j = JSON.parse(readFileSync(join(root, 'var', 'token-tweaks.json'), 'utf8'))
+    if (typeof j.localAiEnabled === 'boolean') out.localAiEnabled = j.localAiEnabled
+    if (typeof j.localAiHandoff === 'boolean') out.localAiHandoff = j.localAiHandoff
+  } catch { /* defaults: handoff AI выключен */ }
+  return out
+}
+
+export async function polishHandoff(root, user, assistant, { timeoutMs = 8000, url = process.env.OLLAMA_URL || 'http://172.20.0.1:11434', fetchImpl = fetch, force = false } = {}) {
+  const settings = readLocalAiSettings(root)
+  if (!force && (!settings.localAiEnabled || !settings.localAiHandoff)) return { ok: false, reason: 'disabled-by-toggle' }
+  if (!String(user || assistant || '').trim()) return { ok: false, reason: 'empty' }
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), Math.max(100, Number(timeoutMs) || 8000))
+  try {
+    const res = await fetchImpl(String(url).replace(/\/$/, '') + '/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: process.env.LOCAL_AI_MODEL || 'qwen2.5:1.5b-instruct',
+        stream: false,
+        options: { num_predict: 100, temperature: 0.2 },
+        messages: [
+          { role: 'system', content: 'Ты — краткий помощник по передаче работы. Верни 2–3 предложения по-русски, только факты из текста, без выдумок.' },
+          { role: 'user', content: 'Прошлая просьба: ' + short(user, 1200) + '\nОтвет: ' + short(assistant, 1600) + '\nСократи для новой сессии.' },
+        ],
+      }),
+    })
+    if (!res.ok) throw new Error('ollama HTTP ' + res.status)
+    const j = await res.json()
+    const text = short(j?.message?.content, 500)
+    if (!text) throw new Error('empty answer')
+    return { ok: true, text }
+  } catch (e) {
+    return { ok: false, reason: 'ollama:' + String(e.message || e).slice(0, 140) }
+  } finally { clearTimeout(timer) }
+}
+
+export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.dsh/sessions', sessionId = '', now = new Date(), localAi = undefined, ollamaUrl = undefined, localAiTimeoutMs = 8000, localAiFetch = fetch } = {}) {
   if (sessionId && !SESSION_ID_RE.test(sessionId)) throw new Error('bad-session')
   const file = sessionId ? findLogs(sessionsDir, sessionId)[0] || '' : newestLog(sessionsDir)
   if (!file) throw new Error('session-log-not-found')
   const s = summarizeSession(file)
   const lastUser = short(s.users[s.users.length - 1] || '', 600)
-  const lastAssistant = short(s.assistants[s.assistants.length - 1] || '', 1200)
+  let lastAssistant = short(s.assistants[s.assistants.length - 1] || '', 1200)
   const debts = openDebts(root)
+  let ai = { used: false, fallback: true, reason: 'disabled-by-option' }
+  if (localAi !== false) {
+    const polished = await polishHandoff(root, lastUser, lastAssistant, { timeoutMs: localAiTimeoutMs, url: ollamaUrl, fetchImpl: localAiFetch, force: localAi === true })
+    if (polished.ok) { lastAssistant = polished.text; ai = { used: true, fallback: false } }
+    else ai = { used: false, fallback: true, reason: polished.reason }
+  }
   const stamp = now.toISOString().replace(/[:.]/g, '').slice(0, 15)
   const rel = `inbox/handoff-${stamp}.md`
   const lines = [
@@ -114,7 +161,7 @@ export function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.dsh/se
   const abs = join(root, rel)
   mkdirSync(join(root, 'inbox'), { recursive: true })
   writeFileSync(abs, out)
-  return { path: rel, abs, summary: { title: s.title, messages: s.messages, requests: s.requests }, prompt: `Прочитай ${abs} и продолжай`, lines: out.split('\n').length }
+  return { path: rel, abs, summary: { title: s.title, messages: s.messages, requests: s.requests }, prompt: `Прочитай ${abs} и продолжай`, lines: out.split('\n').length, localAi: ai }
 }
 
 function json(body, status = 200) {
@@ -154,7 +201,7 @@ export function apply(ctx, config = {}) {
     async fetch(request) {
       let body; try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json' }, 400) }
       try {
-        const res = makeHandoff({ root, sessionsDir, sessionId: String(body?.sessionId || '') })
+        const res = await makeHandoff({ root, sessionsDir, sessionId: String(body?.sessionId || '') })
         return json({ ok: true, version: VERSION, ...res })
       } catch (e) { return json({ ok: false, error: String(e.message || e) }, 400) }
     },

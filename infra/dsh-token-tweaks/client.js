@@ -1,4 +1,4 @@
-/** Client panel: checkboxes for token tweaks (compaction, pruner, deferred hot-list). */
+/** Client panel: two tabs of toggles — token economy and local mini-AI offload. */
 window.__ModuleLoader__.load({
   id: '@stratum/token-tweaks',
   factory(require) {
@@ -17,12 +17,16 @@ window.__ModuleLoader__.load({
       label: { fontSize: '13.5px', fontWeight: 500, cursor: 'pointer' },
       note: { fontSize: '12px', color: 'var(--dsw-alias-label-tertiary, #777)' },
       status: { marginTop: '12px', fontSize: '12px', color: 'var(--dsw-alias-label-secondary, #666)' },
+      tabs: { display: 'flex', gap: '8px', margin: '0 0 6px' },
+      tab: { border: '1px solid var(--dsw-alias-border-l1, #d6d6dc)', borderRadius: '8px', padding: '6px 12px', background: 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit' },
+      tabActive: { border: '1px solid var(--dsw-alias-border-l1, #888)', borderRadius: '8px', padding: '6px 12px', background: 'var(--dsw-alias-bg-l2, rgba(0,0,0,0.06))', color: 'inherit', cursor: 'pointer', font: 'inherit', fontWeight: 600 },
       error: { marginTop: '10px', fontSize: '12.5px', color: '#a33' },
     }
     function TweaksPage() {
       const [state, setState] = useState(null)
       const [error, setError] = useState('')
       const [busy, setBusy] = useState('')
+      const [tab, setTab] = useState('economy')
       async function load() {
         try {
           const r = await fetch(API + '/state', { credentials: 'same-origin' })
@@ -43,11 +47,20 @@ window.__ModuleLoader__.load({
       }
       if (!state) return h('div', { style: S.page }, h('div', { style: S.card }, h('div', { style: S.title }, 'Экономия токенов'), error ? h('div', { style: S.error }, error) : h('div', { style: S.status }, 'Загрузка…')))
       const settings = state.settings || {}
+      const all = state.catalog || []
+      const items = all.filter((item) => (item.group || 'economy') === tab)
+      const aiItems = all.filter((item) => item.group === 'ai')
+      const aiOn = aiItems.filter((item) => item.key !== 'localAiEnabled' && settings[item.key] === true).length
       return h('div', { style: S.page },
         h('div', { style: S.card },
-          h('div', { style: S.title }, 'Экономия токенов: твики'),
-          h('p', { style: S.lead }, 'Галки включают/выключают оптимизации. Компакция и обрезка выводов применяются сразу; hot-list — в новой сессии (чтобы не ломать prefix-кэш).'),
-          ...(state.catalog || []).map((item) => h('div', { key: item.key, style: S.row },
+          h('div', { style: S.title }, 'Твики экономии и ИИ-разгрузки'),
+          h('p', { style: S.lead }, 'Галки включают/выключают оптимизации и задачи локальной мини-ИИ. Компакция и обрезка выводов применяются сразу; hot-list — в новой сессии.'),
+          h('div', { style: S.tabs },
+            h('button', { type: 'button', style: tab === 'economy' ? S.tabActive : S.tab, onClick: () => setTab('economy') }, 'Экономия'),
+            h('button', { type: 'button', style: tab === 'ai' ? S.tabActive : S.tab, onClick: () => setTab('ai') }, 'ИИ-разгрузка' + (aiOn ? ' · ' + aiOn : '')),
+          ),
+          tab === 'ai' ? h('p', { style: S.lead }, 'Локальная мини-ИИ (qwen2.5:1.5b, 0 токенов облака): только необязательные черновики вне критического пути, таймаут 12 с (handoff — 8 с), при сбое детерминированный фолбэк. Галки читают handoff, A/B и scripts/local-ai-tasks.mjs.') : null,
+          ...items.map((item) => h('div', { key: item.key, style: S.row },
             h('input', { type: 'checkbox', checked: settings[item.key] === true, disabled: busy === item.key, onChange: (e) => toggle(item.key, e.target.checked), 'aria-label': item.title }),
             h('div', null,
               h('label', { style: S.label, onClick: () => busy !== item.key && toggle(item.key, !(settings[item.key] === true)) }, item.title),
@@ -55,8 +68,8 @@ window.__ModuleLoader__.load({
             ),
           )),
           error ? h('div', { style: S.error }, error) : null,
-          h('div', { style: S.status }, `Компакция: ${state.live?.compaction ? 'подключена' : 'нет'} · Прунер: ${state.live?.pruner ? 'подключён' : 'нет'}`),
-          h('div', { style: S.status }, 'Файл настроек: var/token-tweaks.json · плагин @stratum/token-tweaks 0.1.0'),
+          h('div', { style: S.status }, `Компакция: ${state.live?.compaction ? 'подключена' : 'нет'} · Прунер: ${state.live?.pruner ? 'подключён' : 'нет'} · ИИ-задач включено: ${aiOn}`),
+          h('div', { style: S.status }, 'Файл настроек: var/token-tweaks.json · плагин @stratum/token-tweaks 0.2.0'),
         ),
       )
     }

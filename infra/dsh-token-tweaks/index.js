@@ -9,13 +9,15 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { AI_DEFAULTS, AI_CATALOG, AI_TASK_KEY, runLocalAiTask } from './ai.mjs'
 
 export const name = 'stratum-token-tweaks'
 export const inject = ['connection']
-export const VERSION = '0.1.0'
+export const VERSION = '0.2.0'
 const ROUTES = '/api/stratum-token-tweaks'
 
 export const DEFAULTS = {
+  ...AI_DEFAULTS,
   earlyCompaction: true,
   shortPruner: true,
   deferSkill: true,
@@ -25,12 +27,13 @@ export const DEFAULTS = {
 }
 
 export const CATALOG = [
-  { key: 'earlyCompaction', title: 'Ранняя компакция', note: 'Порог 0.4 / хвост 0.06 вместо 0.6 / 0.1 — применяется сразу.' },
-  { key: 'shortPruner', title: 'Короткая обрезка выводов', note: 'Прунер режет результат инструмента до 4096 символов (head 2048 / tail 512).' },
-  { key: 'deferSkill', title: 'Скрывать skill за tool_search', note: 'Экономит ~0.1k токенов схемы; применится в новой сессии.' },
-  { key: 'deferSubagentFork', title: 'Скрывать subagent_fork за tool_search', note: 'Экономит ~0.4k токенов схемы; применится в новой сессии.' },
-  { key: 'deferSubagent', title: 'Скрывать subagent за tool_search', note: 'Экономит ~0.5k токенов схемы; применится в новой сессии.' },
-  { key: 'deferWorkflow', title: 'Скрывать workflow за tool_search', note: 'Экономит ~0.8k токенов схемы; применится в новой сессии.' },
+  { key: 'earlyCompaction', group: 'economy', title: 'Ранняя компакция', note: 'Порог 0.4 / хвост 0.06 вместо 0.6 / 0.1 — применяется сразу.' },
+  { key: 'shortPruner', group: 'economy', title: 'Короткая обрезка выводов', note: 'Прунер режет результат инструмента до 4096 символов (head 2048 / tail 512).' },
+  { key: 'deferSkill', group: 'economy', title: 'Скрывать skill за tool_search', note: 'Экономит ~0.1k токенов схемы; применится в новой сессии.' },
+  { key: 'deferSubagentFork', group: 'economy', title: 'Скрывать subagent_fork за tool_search', note: 'Экономит ~0.4k токенов схемы; применится в новой сессии.' },
+  { key: 'deferSubagent', group: 'economy', title: 'Скрывать subagent за tool_search', note: 'Экономит ~0.5k токенов схемы; применится в новой сессии.' },
+  { key: 'deferWorkflow', group: 'economy', title: 'Скрывать workflow за tool_search', note: 'Экономит ~0.8k токенов схемы; применится в новой сессии.' },
+  ...AI_CATALOG,
 ]
 
 export function readSettings(root = process.cwd()) {
@@ -91,12 +94,15 @@ export function apply(ctx, config = {}) {
     ctx.logger?.warn?.('@stratum/token-tweaks: нет ctx.connection.fetch — маршруты не зарегистрированы')
     return
   }
+  const lastAiPath = join(root, 'var', 'local-ai-last.json')
   const stateRoute = {
     path: `${ROUTES}/state`,
     methods: ['GET'],
     requestBody: 'buffered',
     async fetch() {
-      return json({ ok: true, version: VERSION, settings: readSettings(root), catalog: CATALOG, live: { compaction: Boolean(compaction), pruner: Boolean(pruner) } })
+      let lastAi = null
+      try { lastAi = existsSync(lastAiPath) ? JSON.parse(readFileSync(lastAiPath, 'utf8')) : null } catch { /* необязательно */ }
+      return json({ ok: true, version: VERSION, settings: readSettings(root), catalog: CATALOG, live: { compaction: Boolean(compaction), pruner: Boolean(pruner) }, lastAi })
     },
   }
   const setRoute = {
@@ -113,7 +119,27 @@ export function apply(ctx, config = {}) {
       return json({ ok: true, version: VERSION, settings, catalog: CATALOG, applied })
     },
   }
+  const aiRoute = {
+    path: `${ROUTES}/ai/run`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      let body; try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json' }, 400) }
+      const task = String(body?.task || '')
+      if (!Object.hasOwn(AI_TASK_KEY, task)) return json({ ok: false, error: 'bad-task' }, 400)
+      const input = String(body?.input || '').slice(0, 8000)
+      const settings = readSettings(root)
+      const result = await runLocalAiTask({ task, input, settings, timeoutMs: Number(config.aiTimeoutMs) || 12000 })
+      const payload = { ok: true, version: VERSION, result, at: new Date().toISOString() }
+      try {
+        mkdirSync(dirname(lastAiPath), { recursive: true })
+        writeFileSync(lastAiPath, JSON.stringify(payload, null, 2) + '\n')
+      } catch { /* необязательно */ }
+      return json(payload)
+    },
+  }
   ctx.effect?.(() => ctx.connection.fetch.register(stateRoute), '@stratum/token-tweaks: состояние')
   ctx.effect?.(() => ctx.connection.fetch.register(setRoute), '@stratum/token-tweaks: переключение')
+  ctx.effect?.(() => ctx.connection.fetch.register(aiRoute), '@stratum/token-tweaks: ИИ-задача')
   ctx.logger?.info?.(`@stratum/token-tweaks ${VERSION}: настройки ${existsSync(join(root, 'var', 'token-tweaks.json')) ? 'из файла' : 'по умолчанию'}`)
 }

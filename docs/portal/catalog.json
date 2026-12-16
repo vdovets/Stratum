@@ -364,16 +364,16 @@
       "kind": "plugin",
       "slug": "token-tweaks",
       "title": "@stratum/token-tweaks — галки экономии",
-      "version": "0.1.0",
-      "summary": "Компакция 0.4/0.06, прунер 4096 и hot-list под галками.",
+      "version": "0.2.0",
+      "summary": "Галки экономии и вкладка «ИИ-разгрузка»: локальная мини-ИИ, таймауты и фолбэки.",
       "doc": "infra/dsh-token-tweaks/README.md"
     },
     {
       "kind": "plugin",
       "slug": "session-handoff",
       "title": "@stratum/session-handoff — переход в новую сессию",
-      "version": "0.1.0",
-      "summary": "Handoff ≤40 строк и кнопка переоткрытия с готовым промтом.",
+      "version": "0.2.0",
+      "summary": "Handoff ≤40 строк, кнопка переоткрытия и необязательный черновик локальной ИИ.",
       "doc": "infra/dsh-session-handoff/README.md"
     },
     {

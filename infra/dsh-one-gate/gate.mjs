@@ -20,7 +20,7 @@ function listTests(root) {
     try { files = readdirSync(dir) } catch { continue }
     for (const f of files.sort()) if (f.endsWith('.test.mjs')) out.push(join('infra', e.name, 'test', f))
   }
-  for (const f of ['one-gate.test.mjs', 'local-ai.test.mjs', 'token-tweaks-ab.test.mjs']) if (existsSync(join(root, 'scripts', f))) out.push('scripts/' + f)
+  for (const f of ['one-gate.test.mjs', 'local-ai.test.mjs', 'token-tweaks-ab.test.mjs', 'local-ai-tasks.test.mjs']) if (existsSync(join(root, 'scripts', f))) out.push('scripts/' + f)
   return out
 }
 
