@@ -1,34 +1,34 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T17:46:30.992Z",
-  "commit": "12d02ee3",
+  "generatedAt": "2026-12-16T17:52:42.505Z",
+  "commit": "a8996063",
   "totals": {
-    "files": 1903,
-    "bytes": 18569376,
+    "files": 1909,
+    "bytes": 18611170,
     "byType": {
-      "docs": 837,
+      "docs": 840,
       "other": 33,
       "config": 242,
-      "code": 374,
-      "tests": 241,
+      "code": 375,
+      "tests": 243,
       "assets": 96,
       "data": 2,
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6769655,
+      "docs": 6794142,
       "other": 220519,
-      "config": 561028,
-      "code": 3410638,
-      "tests": 1373942,
+      "config": 562153,
+      "code": 3419428,
+      "tests": 1379983,
       "assets": 5817850,
       "data": 150621,
-      "shell": 265123
+      "shell": 266474
     },
     "modules": 36,
     "codeModules": 27,
-    "pages": 64,
-    "entities": 359,
+    "pages": 65,
+    "entities": 360,
     "entityByType": {
       "ST": 21,
       "DM": 34,
@@ -38,14 +38,14 @@
       "DT": 17,
       "NW": 3,
       "BT": 8,
-      "PR": 71,
+      "PR": 72,
       "DC": 114,
       "EX": 12,
       "PL": 36,
       "EN": 3,
       "RC": 10
     },
-    "hash": "53151abad1b61a2a3aa5245740293e3f472b7f9410e236f2135859814bcbb145"
+    "hash": "bceac68f3ac82486aad0df56e21c2986e9678c6bb6dfbeb4d77aae5ddd88db84"
   },
   "modules": [
     {
@@ -471,13 +471,13 @@
     {
       "id": "PL-36",
       "name": "@stratum/one-gate",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "path": "infra/dsh-one-gate",
       "description": "One gate: run all local checks in one call and return one concise summary, no model",
       "status": "🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа",
       "files": 9,
-      "bytes": 21802,
-      "hash": "3bbf74bdb8493e0692f94d02e5ef9b91015266302035a2ed2354d7b62f33dcaa",
+      "bytes": 22081,
+      "hash": "4867ec781c845cc64c1a1e615cde4265ab23831b46862bc3ce76afdc1109d8aa",
       "source": "package"
     }
   ],
@@ -623,8 +623,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 17010,
-      "sha256": "87d72ae479fc266faa91c94cba0403d2a487d35f92406d1e68b8cc39beb80ee2"
+      "bytes": 17417,
+      "sha256": "806e1432fbdcc8a41ceedfbe905afdd54c0608d4fe0c842b4961688a8e162eef"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -1931,8 +1931,8 @@
     {
       "path": "docs/inventory.md",
       "type": "docs",
-      "bytes": 19140,
-      "sha256": "c492e28a79bf00239bb960adbbf4df142af48b9c4479c1a6dbcf7b65947d7042"
+      "bytes": 19275,
+      "sha256": "6291433d89934ac15050fe1e6f615542515b4f121eb974fb1a95a7c2cce53286"
     },
     {
       "path": "docs/iphone-in-contour.md",
@@ -1961,8 +1961,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 166383,
-      "sha256": "e15d84fac19ca5cf5dfb88913f9459d7d3db211fe52c5776fcf415ac0ed4285e"
+      "bytes": 166973,
+      "sha256": "5c2389daa14a4d1f062dea4f4412790dbf7ae0b18197b1b7f714650692859788"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2207,8 +2207,8 @@
     {
       "path": "docs/portal-map.md",
       "type": "docs",
-      "bytes": 21468,
-      "sha256": "d034834944bbe24b89d73d98683ad50eb0fec2562d84f488e9b07a9de81a7350"
+      "bytes": 21690,
+      "sha256": "88b83a481c0dd4fc50be3f7f4fc68065dec72ae71d6ae721e78965e9c642a375"
     },
     {
       "path": "docs/portal-pulse.md",
@@ -2255,8 +2255,8 @@
     {
       "path": "docs/portal/build.py",
       "type": "code",
-      "bytes": 111875,
-      "sha256": "e1d95aeda605db9ea8633e50c8e6658fc858942ea95823e9590fc4163319ec94"
+      "bytes": 112491,
+      "sha256": "397198586e97bec527bce4ac7290a2a5b58452826e3c2a765ed60a67ea032553"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2273,8 +2273,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 48707,
-      "sha256": "a20a931402284c5dd8e09c24ac34f9d981549690ecd46a37faef255aedad1b79"
+      "bytes": 48973,
+      "sha256": "ba27e6c1bf564f52b7cc22948511ba0dd99b7bcb7caba54ffde5d552bfe0096b"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2489,8 +2489,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 43256,
-      "sha256": "8c56626b41b72c416633701ed1f2e75614eded5c01a72886701fcd05aedfbf98"
+      "bytes": 44018,
+      "sha256": "483bd70f8d1accf94fab8e3441e715b5d4fbb90c484364cebe3c6511ec7ee9d9"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2501,8 +2501,8 @@
     {
       "path": "docs/portal/README.md",
       "type": "docs",
-      "bytes": 33073,
-      "sha256": "dc08d34e8943d4c92f10e019d7685928992bea7d9d865dff98711dd9c83a00e2"
+      "bytes": 33250,
+      "sha256": "4c511889e1dd2c510a33183b539d654c33ce0b046bb364b6f2f065909320bdba"
     },
     {
       "path": "docs/portal/registry_page.py",
@@ -2513,8 +2513,8 @@
     {
       "path": "docs/portal/registry.json",
       "type": "config",
-      "bytes": 13100,
-      "sha256": "ddd3c7536eb95757600549f5c1e506f996d2dcd1346f34625a437f3debd819ff"
+      "bytes": 13275,
+      "sha256": "e0bfd25ebb6eeac927aab746f43a92a696ce343974ae97fac46646f37aceb9f6"
     },
     {
       "path": "docs/portal/releases_page.py",
@@ -2525,8 +2525,14 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 16920,
-      "sha256": "e80260b8e6336a188d16f6db2c2cc32383c2c23a3c3d6ea24faab7b58c05c402"
+      "bytes": 17143,
+      "sha256": "e0d32fad5149619da7053bfdeb10cc2d4cf585812d6d4cecc455313b6567eb0d"
+    },
+    {
+      "path": "docs/portal/rules.md",
+      "type": "docs",
+      "bytes": 14353,
+      "sha256": "919ceae5dd4377daf5d246b2fce35a79f6792571a85041da4f4a2d52b87cacc6"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -2615,8 +2621,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 17121,
-      "sha256": "5510f88e34882ed1374a45b924216c0f7fb6b8d499bdcc9fed9a7022ea077018"
+      "bytes": 17337,
+      "sha256": "402e03e224ef0cff4c70633b2322963b921d712fe0b5288c793848fa7ebdd39c"
     },
     {
       "path": "docs/preflight.md",
@@ -2927,8 +2933,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 46849,
-      "sha256": "786e9cfb4153d7ed6dc3fdb31038f1144f0eac0959d323388c80a50e98a0cade"
+      "bytes": 47067,
+      "sha256": "484e2c6b482e2cb56acf40314d5f000c066f87da0facc8070bf83d352c614bbb"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2969,8 +2975,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 73926,
-      "sha256": "b35c2d95d7e974c611f326840845d92e311efd8bd1d85de3921ed6e9a567fd64"
+      "bytes": 74294,
+      "sha256": "dfd576e352aadba4c20d451a82c322375ea42eff09fd93ab8b6490c73dddf2bb"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -3107,8 +3113,8 @@
     {
       "path": "docs/rules/README.md",
       "type": "docs",
-      "bytes": 2859,
-      "sha256": "738750a9f94a770101ea8645dd2c9bc6c07f29fd2cd1170fb0b64fd0f102a0a9"
+      "bytes": 3087,
+      "sha256": "dc4934f99576ed0485eaca7632724feaec27af898aaab81c290e0c94faeaed40"
     },
     {
       "path": "docs/rules/registry.json",
@@ -4451,8 +4457,8 @@
     {
       "path": "docs/sessions/2026-12-16-journal-finance.md",
       "type": "docs",
-      "bytes": 1958,
-      "sha256": "352cf1979338ac3ed59873187bb049bd77590f5c6ed188885d8ea02434373e7d"
+      "bytes": 1977,
+      "sha256": "daf438e4880ad056ec70745e87e3c859b2afe1c49bb0b78fe8796f46b4673062"
     },
     {
       "path": "docs/sessions/2026-12-16-journal-release.md",
@@ -4497,10 +4503,22 @@
       "sha256": "14e3d5c3215eb26880a6218a37b33c82374e68885ddd0810de9beb03793a267c"
     },
     {
+      "path": "docs/sessions/2026-12-16-reglament-dedup.md",
+      "type": "docs",
+      "bytes": 2676,
+      "sha256": "d6389e1d5cc2e8ab2901bc66ee1fe50824936c233c946f9565eee6fa4ce895e4"
+    },
+    {
       "path": "docs/sessions/2026-12-16-rituals-1216.md",
       "type": "docs",
       "bytes": 3207,
       "sha256": "81136311a05b36da70b3608b2b44565558230855859ecbc1ce8c5be75532c88b"
+    },
+    {
+      "path": "docs/sessions/2026-12-16-rules-map-1216.md",
+      "type": "docs",
+      "bytes": 3479,
+      "sha256": "4b4f82d128fb9d7b96c15cef2f9fed0a9ce4f391d2a486f2cb3bf14714ad9d29"
     },
     {
       "path": "docs/sessions/2026-12-16-school-1.md",
@@ -4547,8 +4565,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 35002,
-      "sha256": "1226b25736ec6ee4db245f6019c7850bc02aef70ca00e5559411cc4d8b9bfa7d"
+      "bytes": 35178,
+      "sha256": "1138665d9b79aafed4eb9b551bae5c44146b92888ff516846d324c23a79621ea"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4703,8 +4721,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 8973,
-      "sha256": "e7f25606a628a8cdd70ca8caec25701b0e9e54fc3f7bbf2d5370cbfe4f2b4ca4"
+      "bytes": 9225,
+      "sha256": "254cbf6375bd0c596717828f6f935d5215bb40c68e4f2139404c7e5c130e759d"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -4811,8 +4829,8 @@
     {
       "path": "docs/tools/registry.json",
       "type": "config",
-      "bytes": 4516,
-      "sha256": "a4ac4d55d2a3a3c4f9c5e7f5f66e4be1b68cb6dea02ec4f7b6f4947a0baf1842"
+      "bytes": 4836,
+      "sha256": "4e93b139e37709527fd60c1c8fa2930aefec60ea18c77b1bd67e738dce4e3423"
     },
     {
       "path": "docs/topics-registry.md",
@@ -5549,8 +5567,8 @@
     {
       "path": "infra/dsh-one-gate/CHANGELOG.md",
       "type": "docs",
-      "bytes": 565,
-      "sha256": "8afc7082d06ede6a054dc8810948c061fb5dcf2ecdf332ce18a4a47e98a2444c"
+      "bytes": 769,
+      "sha256": "8a41d12a521aa284b00edb8b22fcb61733f01dc15d6338288780406d467c1c77"
     },
     {
       "path": "infra/dsh-one-gate/client.js",
@@ -5567,8 +5585,8 @@
     {
       "path": "infra/dsh-one-gate/gate.mjs",
       "type": "code",
-      "bytes": 7307,
-      "sha256": "1f13dfbdcbd2be0d8756dfacb30e16e3c003d62e61ef4544f76df0fb752e8aa0"
+      "bytes": 7382,
+      "sha256": "ef00ce70969dec85c391fb758744336ff11cbdde0b8187b8273fd10b0d51ef1f"
     },
     {
       "path": "infra/dsh-one-gate/icon.svg",
@@ -5586,7 +5604,7 @@
       "path": "infra/dsh-one-gate/package.json",
       "type": "config",
       "bytes": 841,
-      "sha256": "a6dc929a26db02cd3006596b6e2aad4bde0e6371fc3fee9d4e7f56600318a4af"
+      "sha256": "b88daf6ef0d93f9f7e3aeed5b4c1fd6d025d0be2f22ffdc661861dc036fbcb05"
     },
     {
       "path": "infra/dsh-one-gate/README.md",
@@ -7247,14 +7265,14 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 5365,
-      "sha256": "ac822079cab45180b56bf4ac0303c79f42711553953f8f61959ccebfb9f189ce"
+      "bytes": 5511,
+      "sha256": "98fe489b6206674067ac3e27a1cc6460a9fe7f88a4f9829ccd202bd7e1e94711"
     },
     {
       "path": "infra/reglament/run.sh",
       "type": "shell",
-      "bytes": 1533,
-      "sha256": "ccfbb6a43ffe9d3ee3cf587ffa6f1a217c9d3cee8bf891805c2155ad4f23c3de"
+      "bytes": 2381,
+      "sha256": "7b6a5bd7d32e014b3472c6fa3bd4d76ea937a97d37203c82d8e366a760ff7bd2"
     },
     {
       "path": "infra/reglament/savings-weekly.service",
@@ -11501,8 +11519,8 @@
     {
       "path": "scripts/preflight.sh",
       "type": "shell",
-      "bytes": 13446,
-      "sha256": "6c2074ce01a9ce936c79edebced496b180394b88b967de596fe5b15177842b5a"
+      "bytes": 13949,
+      "sha256": "22b53d546287ed68c8c1897ba9fc992f023167e19e7b1803077928a509eea32c"
     },
     {
       "path": "scripts/preset-report.mjs",
@@ -11589,6 +11607,12 @@
       "sha256": "9dff9eb2b5123716199e271bc7ff7b4bc01abec4759c50957926703667300775"
     },
     {
+      "path": "scripts/reglament-run.test.mjs",
+      "type": "tests",
+      "bytes": 3894,
+      "sha256": "df8b7fbbb23f369a98df16a8d4926137ddfe49c9b190010fb063034500bc8a83"
+    },
+    {
       "path": "scripts/release-history.mjs",
       "type": "code",
       "bytes": 10776,
@@ -11635,6 +11659,18 @@
       "type": "tests",
       "bytes": 2575,
       "sha256": "17c5bf8eabd3b7123c6c26b235ad579105ab2396c2da57723a459e0548425159"
+    },
+    {
+      "path": "scripts/rules-map.mjs",
+      "type": "code",
+      "bytes": 8099,
+      "sha256": "fee1e76c14288684dd9f621f0703a33e7282c22fe65866ae809d98e015ac6c32"
+    },
+    {
+      "path": "scripts/rules-map.test.mjs",
+      "type": "tests",
+      "bytes": 2147,
+      "sha256": "5f22cbaf24ca8d364d371db593d95dbda558c707ebbeeba7957a882109f443a0"
     },
     {
       "path": "scripts/savings-report.mjs",

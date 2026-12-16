@@ -41,7 +41,9 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 
 Механические регламенты запускает systemd на хосте, а не сессия DSH:
 `infra/reglament/run.sh` делает `docker exec` в `dsh` с `flock` от наложения и пишет
-лог `/var/log/reglament-<id>.log`; при коде ≠ 0 — строка P2 в `inbox/duty/ledger.md`.
+лог `/var/log/reglament-<id>.log`; при коде ≠ 0 — строка P2 в `inbox/duty/ledger.md`
+(повторное падение, пока открытый долг этой задачи не закрыт, дублирует только
+лог и журнал запусков, но не ledger; другой код — новая строка).
 Юниты: `pr-behind.timer` (ежечасно :15), `plane-am.timer`, `plane-pm.timer`,
 `audit.timer`, `host-pulse.timer`, `circle.timer`, `savings-weekly.timer` (Пн 09:15 — отчёт
 «Сэкономлено»: письмо и тема Telegram; считает запуски из `inbox/reglament/runs.jsonl`,

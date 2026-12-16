@@ -231,6 +231,7 @@
 | PR-69 | `/inventory.html` | «Инвентаризация»: правила/механика, снимок файлов/модулей, кнопка запуска, регламент, дата и отчёт (из `docs/inventory-system.md`) | ✅ 2026-12-16: выложена (portal 1.39.0), `/inventory/state` живой, скрин/отчёт проверены |
 | PR-70 | `/inventory-engine.html` | «Движок инвентаризации»: скан, реестр, снимок, хеши, отчёт (из `docs/inventory-engine.md`) | ✅ 2026-12-16: выложена (portal 1.39.0) вместе с PR-69 |
 | PR-71 | `/engine.html` | «Движок и задачи»: регламент без модели — systemd-таймеры, `infra/reglament/run.sh`, реестр задач с последним запуском и «Сэкономлено» (из `docs/portal/engine_page.py`) | 🕓 16.12: страница в PAGES, сборка/`test_portal`/`portal-map-check` проверены; деплой после мержа |
+| PR-72 | `/rules.html` | «Карта правил»: обновляемая таблица правил из `docs/rules/registry.json` (генератор `scripts/rules-map.mjs`, страница `docs/portal/rules.md`) | 🕓 2026-12-16: страница в PAGES, генератор/тест, проверка в one-gate; выкладка после «да» |
 
 ## Документы
 

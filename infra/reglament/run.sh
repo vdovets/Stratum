@@ -8,9 +8,9 @@ ID="${1:?id задачи}"
 shift
 CMD="$*"
 CONTAINER="${DSH_CONTAINER:-dsh}"
-LOG="/var/log/reglament-$ID.log"
-LOCK="/run/reglament-$ID.lock"
-LEDGER="/srv/stratum/volume/inbox/duty/ledger.md"
+LOG="${REGLAMENT_LOG:-/var/log/reglament-$ID.log}"
+LOCK="${REGLAMENT_LOCK:-/run/reglament-$ID.lock}"
+LEDGER="${REGLAMENT_LEDGER:-/srv/stratum/volume/inbox/duty/ledger.md}"
 
 exec 9>"$LOCK" || exit 1
 if ! flock -n 9; then
@@ -18,7 +18,7 @@ if ! flock -n 9; then
   exit 0
 fi
 
-LOGS_DIR="/srv/stratum/volume/inbox/reglament/logs"
+LOGS_DIR="${REGLAMENT_LOGS_DIR:-/srv/stratum/volume/inbox/reglament/logs}"
 mkdir -p "$LOGS_DIR"
 {
   echo "=== $(date -Is) $ID"
@@ -27,13 +27,21 @@ mkdir -p "$LOGS_DIR"
 rc=${PIPESTATUS[0]}
 
 # Журнал запусков для «Сэкономлено» (scripts/savings-report.mjs): одна строка JSON.
-RUNS="/srv/stratum/volume/inbox/reglament/runs.jsonl"
+RUNS="${REGLAMENT_RUNS:-/srv/stratum/volume/inbox/reglament/runs.jsonl}"
 mkdir -p "$(dirname "$RUNS")"
 printf '{"ts":"%s","task":"%s","code":%s}\n' "$(date -Is)" "$ID" "$rc" >> "$RUNS"
 
 if [ "$rc" -ne 0 ]; then
   echo "$(date -Is) $ID: код $rc, лог $LOG" >&2
   mkdir -p "$(dirname "$LEDGER")"
-  printf -- '- [ ] P2. %s регламент %s упал: код %s — %s\n' "$(date +%F)" "$ID" "$rc" "$LOG" >> "$LEDGER"
+  # Не плодим строки: пока у задачи есть открытый долг «регламент <id> упал»,
+  # повторные падения пишутся только в лог и журнал запусков (иначе ежедневный
+  # напоминающий код 1 host-pulse засоряет ledger). Закрыли строку [x] —
+  # следующее падение снова заводит долг. Код другой — тоже новый долг.
+  if grep -qE "^- \[ \] P[0-9]+.*регламент $ID упал: код $rc([^0-9]|$)" "$LEDGER" 2>/dev/null; then
+    echo "$(date -Is) $ID: открытый долг уже есть — новый не пишу" >&2
+  else
+    printf -- '- [ ] P2. %s регламент %s упал: код %s — %s\n' "$(date +%F)" "$ID" "$rc" "$LOG" >> "$LEDGER"
+  fi
 fi
 exit "$rc"

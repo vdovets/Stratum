@@ -2,8 +2,8 @@
 topic: журнал — дневной выпуск 2026-12-16 (финансы, догоняем main)
 branch: fix/journal-finance-1216
 worktree: .worktrees/journal-finance-1216
-pr: —
-status: в работе
+pr: "#923 — влит 8ceee20"
+status: влито
 date: 2026-12-16
 guards: логик 4, навигатор 3, методист 3
 приёмка: 0 вопросов — регламентный выпуск (docs/editorial.md)
