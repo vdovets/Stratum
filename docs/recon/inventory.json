@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:22:07.115Z",
-  "commit": "b74eb8e5",
+  "generatedAt": "2026-12-16T19:23:58.186Z",
+  "commit": "2907ed69",
   "totals": {
-    "files": 1925,
-    "bytes": 18685914,
+    "files": 1928,
+    "bytes": 18714975,
     "byType": {
-      "docs": 850,
+      "docs": 851,
       "other": 33,
       "config": 242,
-      "code": 378,
-      "tests": 246,
+      "code": 379,
+      "tests": 247,
       "assets": 96,
       "data": 2,
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6842170,
+      "docs": 6847564,
       "other": 220519,
-      "config": 564123,
-      "code": 3433528,
-      "tests": 1387503,
+      "config": 564319,
+      "code": 3449621,
+      "tests": 1394881,
       "assets": 5817850,
       "data": 152423,
       "shell": 267798
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "6448f4152a4dbba6dc4486cb95075975975c8a54e0720d7f9b6c64b2a44ea86a"
+    "hash": "3b34c1b70b087e759710958dbbca174702fa7745ad94db3761f56e1d37563365"
   },
   "modules": [
     {
@@ -260,8 +260,8 @@
       "description": "Spiral home inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.5.0: вкладка «Твики → Пресеты» + каталог пресетов; тесты; в профиле 0.2.0 — нужен рестарт DSH",
       "files": 26,
-      "bytes": 134753,
-      "hash": "ba6f420f5a4af0657a66fd6879dd0eba6ad49164059970b130f41868341cd713",
+      "bytes": 135027,
+      "hash": "a576efa43ef6d53fcf28b9c313d6d0e5ddb0013a0b8406e423d0c4459bac1f1e",
       "source": "package"
     },
     {
@@ -623,8 +623,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 17417,
-      "sha256": "806e1432fbdcc8a41ceedfbe905afdd54c0608d4fe0c842b4961688a8e162eef"
+      "bytes": 17613,
+      "sha256": "12019b1a20d294a2ca03fc89a8169cf1d6b76d1808ffd71a6cf043d6fc40f5ae"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -1157,8 +1157,8 @@
     {
       "path": "docs/experiments/tool-presets.md",
       "type": "docs",
-      "bytes": 12931,
-      "sha256": "89fe4b82363359b3ee817fcadea1729a913da171ebe258e5cdffbf3c8a34bf52"
+      "bytes": 14211,
+      "sha256": "c1a13851056e1995690da497d7d81b33b98b71000f81678444a67cef67ae63b1"
     },
     {
       "path": "docs/finance-baseline.json",
@@ -4461,6 +4461,12 @@
       "sha256": "1b8c673346f9658759800bb330ea28f09b144fa864434a8d694b3f0a14cf6625"
     },
     {
+      "path": "docs/sessions/2026-12-16-dsh-profile-presets.md",
+      "type": "docs",
+      "bytes": 3553,
+      "sha256": "02c25e00354bc9d4e6d7e235419119fdfd73b655c3aca2f39869fd4df8959738"
+    },
+    {
       "path": "docs/sessions/2026-12-16-ekonomiya-tokenov.md",
       "type": "docs",
       "bytes": 3912,
@@ -4625,8 +4631,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 36435,
-      "sha256": "1750e9257db0fb3cc8b1a8297211c728cab8e3b766419dd15228be1e6851b131"
+      "bytes": 36722,
+      "sha256": "b234772ac6dc96c654bffc72d1840fb81f03c6583a916b7535d7585564089422"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7727,8 +7733,8 @@
     {
       "path": "infra/spiral-home/presets/README.md",
       "type": "docs",
-      "bytes": 5138,
-      "sha256": "79bd3f30859556338e3540b4c2f03df27a32e0c6bc831704252ca3c133c38331"
+      "bytes": 5412,
+      "sha256": "bfcc319c758fd200922c8b64425e8bd028f2bf5c3861d6b379fdf314b3654d52"
     },
     {
       "path": "infra/spiral-home/presets/tool-restrict/index.js",
@@ -10639,6 +10645,18 @@
       "type": "code",
       "bytes": 4077,
       "sha256": "3b1d2d9c32565d3989aa47b04b2c59151604a74c2eecc0ea3a1858de6f3dc4de"
+    },
+    {
+      "path": "scripts/dsh-profile-presets.mjs",
+      "type": "code",
+      "bytes": 16093,
+      "sha256": "9e72c21e5799c6cd0d64b957f7bbc18accefa2762653a5373bf7145bf8947d4f"
+    },
+    {
+      "path": "scripts/dsh-profile-presets.test.mjs",
+      "type": "tests",
+      "bytes": 7378,
+      "sha256": "a85adf43c607b30aaa742f335114967e1a63373f03ad78c3edc83909b31c3fba"
     },
     {
       "path": "scripts/dsh-restart-dsh.sh",

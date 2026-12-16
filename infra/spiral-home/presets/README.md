@@ -37,9 +37,11 @@
 
 ## Включение и замер
 
-1. Вставить нужный `.patch.yml` в `cordis.patch.yml` профиля (владелец/ConfigEditor)
-   или загрузить пресет иначе — **не из работающей сессии**: изменения профиля
-   требуют рестарта DSH.
+1. Вставить патчи пресетов в `cordis.patch.yml` профиля скриптом
+   `node scripts/dsh-profile-presets.mjs --check` (dry-run) → `--apply` (бэкап
+   `*.bak-presets-*`, права 600, проверка YAML, авто-откат при ошибке) → `--rollback`
+   при необходимости. Вручную/ConfigEditor — тоже можно, но не из работающей сессии:
+   изменения профиля требуют рестарта DSH (`node scripts/dsh-restart-guard.mjs --apply`).
 2. Новая сессия с `agentPreset: admin|planner|developer|minimum`; в Spiral Home
    вкладка **«Твики → Пресеты»** показывает цену, состояние подключения и кнопку
    «Новая сессия в режиме X».
