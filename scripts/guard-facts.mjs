@@ -92,6 +92,11 @@ export function factsDiffStat(git, base = 'origin/main') {
   if (untracked) parts.push('untracked:\n' + untracked)
   return parts.join('\n')
 }
+/** Счёт файлов из вывода links-check (например, «(855 файлов)»); null — если его нет. */
+export function linksCount(out) {
+  const m = String(out || '').match(/\((\d+\s+файл[а-я]*)\)/)
+  return m ? m[1] : null
+}
 
 export function formatBrief(f) {
   const lines = []
@@ -100,7 +105,8 @@ export function formatBrief(f) {
   lines.push('## Автопроверки')
   lines.push(`- карточка: ${f.cardPath || '—'}; ошибок ${f.cardErrors.length}${f.cardErrors.length ? ' — ' + f.cardErrors.join('; ') : ''}; пункт «Портал» в плане: ${f.planPortal ? 'есть' : 'НЕТ'}`)
   lines.push(`- портал (portal-sync): ${f.portal.ok ? 'зелёный' : 'КРАСНЫЙ — ' + f.portal.out.replace(/\n/g, ' ').slice(0, 240)}`)
-  lines.push(`- ссылки (links-check): ${f.links.ok ? 'зелёные' : 'КРАСНЫЕ — ' + f.links.out.replace(/\n/g, ' ').slice(0, 240)}`)
+  const count = linksCount(f.links.out)
+  lines.push(`- ссылки (links-check): ${f.links.ok ? 'зелёные' + (count ? ` (${count})` : '') : 'КРАСНЫЕ — ' + f.links.out.replace(/\n/g, ' ').slice(0, 240)}`)
   if (f.blocks) {
     const need = f.blockCheck ? f.blockCheck.need : '?'
     lines.push(`- «Простыми словами»: шагов ${f.blocks.steps}, реплик ${f.blocks.replies}, строк ${f.blocks.blocks} (нужно ${need}) — ${f.blockCheck && f.blockCheck.ok ? 'ок' : 'ВНИМАНИЕ'}`)

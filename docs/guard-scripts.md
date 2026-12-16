@@ -19,7 +19,7 @@
 
 - карточка: скелет, ≤40 строк, ошибки `check-session-card.mjs`;
 - портал: `portal-sync --check`;
-- ссылки: `links-check.mjs`;
+- ссылки: `links-check.mjs` (в фактах — со счётом файлов, например «зелёные (855 файлов)»);
 - заявки сессий: `session-claim.mjs --list`;
 - «Простыми словами»: шаги/строки и порог `ceil(шаги/40)`;
 - дифф: коммиты ветки `origin/main...HEAD` + `git diff --stat HEAD` (пометка «рабочее дерево») + untracked (`git ls-files --others --exclude-standard`); fallback `HEAD~1..HEAD` убран;

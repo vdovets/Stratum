@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formatBrief, factsDiffStat } from './guard-facts.mjs'
+import { formatBrief, factsDiffStat, linksCount } from './guard-facts.mjs'
 
 const base = {
   cardPath: 'docs/sessions/a.md',
@@ -52,4 +52,11 @@ test('factsDiffStat: рабочее дерево, untracked и коммиты в
   assert.match(out, /docs\/new\.md/)
   assert.ok(!calls.some((call) => call.includes('HEAD~1')))
   assert.equal(factsDiffStat(() => '', 'origin/main'), '')
+})
+
+test('formatBrief: показывает счёт файлов из links-check', () => {
+  const text = formatBrief({ ...base, links: { ok: true, out: 'ссылки: чисто (855 файлов)' } })
+  assert.match(text, /links-check\): зелёные \(855 файлов\)/)
+  assert.equal(linksCount('ссылки: чисто (855 файлов)'), '855 файлов')
+  assert.equal(linksCount(''), null)
 })
