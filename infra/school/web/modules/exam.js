@@ -85,13 +85,18 @@
       title.textContent = 'Оценка ' + grade.grade + ' — ' + (passed ? grade.label : 'Пересдать') + ' · ' + percent + '%';
       result.appendChild(title);
       var summary = document.createElement('p');
+      var bestPercent = saved.best;
       summary.textContent = passed
         ? 'Экзамен сдан! Верно ' + correct + ' из ' + data.questions.length + '. Порог — ' + passPercent + '%.'
-        : 'Верно ' + correct + ' из ' + data.questions.length + '. Нужно ' + passPercent + '%. Повтори ошибки и пересдай.';
+        : (saved.bestPassed
+          ? 'Экзамен уже сдан ранее (лучший ' + bestPercent + '%). Эта попытка: ' + percent + '%.'
+          : 'Верно ' + correct + ' из ' + data.questions.length + '. Нужно ' + passPercent + '%. Повтори ошибки и пересдай.');
       result.appendChild(summary);
-      if (passed && data.badge && data.badge.title) {
+      if (saved.bestPassed && data.badge && data.badge.title) {
         var badge = document.createElement('p');
-        badge.textContent = 'Бейдж получен: ' + data.badge.title + '. Прогресс сохранён в этом браузере.';
+        badge.textContent = passed
+          ? 'Бейдж получен: ' + data.badge.title + '. Прогресс сохранён в этом браузере.'
+          : 'Бейдж уже получен ранее: ' + data.badge.title + '. Лучший результат сохранён.';
         result.appendChild(badge);
       }
       var list = document.createElement('ul');

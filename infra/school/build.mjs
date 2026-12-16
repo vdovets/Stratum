@@ -23,6 +23,7 @@ const PWA_ASSETS = path.join(REPO, 'infra/pwa/assets')
 const PAGES = {
   index: '/index.html',
   program: '/program.html',
+  glossary: '/glossary.html',
   versions: '/versions.html',
 }
 
@@ -135,6 +136,7 @@ export function renderPage({ title, body, pageId, active, content, version = VER
 <nav class="nav">
 ${navLink(PAGES.index, 'Главная', active, 'index')}
 ${navLink(PAGES.program, 'Программа', active, 'program')}
+${navLink(PAGES.glossary, 'Глоссарий', active, 'glossary')}
 ${navLink(PAGES.versions, 'Версии', active, 'versions')}
 </nav>
 </div></header>
@@ -142,7 +144,7 @@ ${navLink(PAGES.versions, 'Версии', active, 'versions')}
 ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
-Школа ИТ · версия <span data-field="version">__VERSION__</span> · коммит <span data-field="commit">__COMMIT__</span> · хеш <span data-field="hash">__HASH__</span> · <a href="${PAGES.versions}">все версии</a>
+Школа ИТ · версия <span data-field="version">__VERSION__</span> · коммит <span data-field="commit">__COMMIT__</span> · хеш <span data-field="hash">__HASH__</span> · <a href="${PAGES.versions}">версии страниц</a>
 </div></footer>
 <script src="/assets/school-data.js" defer></script>
 <script src="/assets/progress.js" defer></script>
@@ -305,7 +307,7 @@ ${blockCards}
 <li>3 «Инженер» — сдано 5 блоков.</li>
 <li>4 «Наставник» — все блоки и итоговый экзамен.</li>
 </ul>
-<p class="note">Сейчас в школе 1 блок из 6. Итоговый экзамен и сертификат появятся после блоков 2–6; это будет самоаттестация, а не государственный документ.</p>
+<p class="note">Сейчас в школе ${content.blocks.length} из ${content.blocks.length + (content.planned || []).length} блоков. Итоговый экзамен и сертификат появятся после блоков 2–6; это будет самоаттестация, а не государственный документ.</p>
 </div>
 </div>`
   return {
@@ -322,7 +324,7 @@ function renderIndexPage(content) {
   const body = `<article class="card stack">
 <h1>${esc(content.course.title)}</h1>
 <p class="lead">${esc(content.course.subtitle || '')}</p>
-<p>Школа для себя: уроки, вопросы, оценки, бейджи и сертификат — без ИИ. Учимся на реальных командах из нашего проекта.</p>
+<p>Школа для себя: уроки, вопросы, оценки, бейджи и прогресс — без ИИ. Учимся на реальных командах из нашего проекта; итоговый экзамен и сертификат — после блоков 2–6.</p>
 <div id="progress-summary"></div>
 <div class="row">
 <a id="continue-link" class="btn" href="/lessons/${esc(content.blocks[0].lessons[0])}.html">Начать</a>
@@ -354,6 +356,21 @@ function renderIndexPage(content) {
     active: 'index',
     body,
   }
+}
+
+function renderGlossaryPage(content) {
+  const dictionary = JSON.parse(fs.readFileSync(path.join(ROOT, '../command-dictionary/dictionary.json'), 'utf8'))
+  const operators = Object.entries(dictionary.operators || {}).map(([op, info]) => `<li><code>${esc(op)}</code> — <strong>${esc(info.title)}</strong>: ${esc(info.text)}</li>`).join('\n')
+  const commands = Object.entries(dictionary.commands || {}).sort(([a], [b]) => a.localeCompare(b)).map(([name, info]) => {
+    const flags = Object.entries(info.flags || {}).map(([flag, flagText]) => `<li><code>${esc(flag)}</code> — ${esc(flagText)}</li>`).join('\n')
+    return `<div class="card"><h2><code>${esc(name)}</code> — ${esc(info.title)}</h2><p>${esc(info.text)}</p>${flags ? `<ul>${flags}</ul>` : ''}</div>`
+  }).join('\n')
+  const body = `<h1>Глоссарий команд</h1>
+<p class="lead">Тот же словарь, что объясняет команды в окне одобрения: ${Object.keys(dictionary.commands || {}).length} команд и ${Object.keys(dictionary.operators || {}).length} операторов.</p>
+<div class="card"><h2>Операторы</h2><ul>${operators}</ul></div>
+${commands}
+<p class="note">Словарь — эвристика: он помогает читать команды, но не заменяет проверку. Исходник — <code>infra/command-dictionary/dictionary.json</code>; окно одобрения использует его через <code>@stratum/control</code>.</p>`
+  return { url: PAGES.glossary, title: 'Глоссарий команд', source: 'infra/command-dictionary/dictionary.json', pageId: 'glossary', active: 'program', body }
 }
 
 function renderVersionsPage(content, entries) {
@@ -410,14 +427,15 @@ function buildSchoolData(content) {
   return {
     course: content.course,
     blocks,
+    totalBlocks: blocks.length + (content.planned || []).length,
     planned: content.planned || [],
     badges: content.badges || [],
   }
 }
 
-function buildServiceWorker(assetUrls, version) {
-  return `/* Сгенерировано infra/school/build.mjs; версия в имени кэша. */
-const CACHE = 'school-${version}';
+function buildServiceWorker(assetUrls, version, cacheTag) {
+  return `/* Сгенерировано infra/school/build.mjs; версия и отпечаток ассетов в имени кэша. */
+const CACHE = 'school-${version}-${cacheTag}';
 const ASSETS = ${JSON.stringify(assetUrls, null, 2)};
 
 self.addEventListener('install', (event) => {
@@ -436,37 +454,24 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/index.html'))),
-    );
-    return;
-  }
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
+    fetch(event.request)
+      .then((response) => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      });
-    }),
+      })
+      .catch(() => caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return event.request.mode === 'navigate' ? caches.match('/index.html') : undefined;
+      })),
   );
 });
 `
 }
 
-/** Собрать сайт в OUT; вернуть список страниц для проверок. */
 /** Собрать сайт в OUT; вернуть список страниц для проверок. */
 export function build({ outDir = OUT, version = VERSION, commit = COMMIT } = {}) {
   const content = loadContent()
@@ -479,6 +484,7 @@ export function build({ outDir = OUT, version = VERSION, commit = COMMIT } = {})
   const defs = []
   defs.push(renderIndexPage(course))
   defs.push(renderProgramPage(course))
+  defs.push(renderGlossaryPage(course))
   for (const block of content.content.blocks) {
     for (let i = 0; i < block.lessons.length; i++) {
       const lessonId = block.lessons[i]
@@ -568,7 +574,12 @@ export function build({ outDir = OUT, version = VERSION, commit = COMMIT } = {})
     '/assets/favicon.svg',
     '/manifest.webmanifest',
   ]
-  fs.writeFileSync(path.join(outDir, 'sw.js'), buildServiceWorker(assetUrls, version))
+  const assetDigest = crypto.createHash('sha256')
+  for (const file of ['assets/styles.css', 'assets/school-data.js', 'assets/progress.js', 'assets/quiz.js', 'assets/exam.js', 'assets/app.js']) {
+    assetDigest.update(fs.readFileSync(path.join(outDir, file)))
+  }
+  const cacheTag = assetDigest.digest('hex').slice(0, 8)
+  fs.writeFileSync(path.join(outDir, 'sw.js'), buildServiceWorker(assetUrls, version, cacheTag))
 
   return { pages, versionsHash, outDir }
 }

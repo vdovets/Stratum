@@ -43,6 +43,7 @@ test('сборка: 3 урока, экзамен, главная, програм
     '/lessons/lesson-03-approval.html',
     '/exams/exam-block-1.html',
     '/versions.html',
+    '/glossary.html',
   ]) {
     assert.ok(fs.existsSync(path.join(outDir, url.replace(/^\//, ''))), `нет ${url}`)
   }
@@ -86,7 +87,7 @@ test('внутренние ссылки и ассеты существуют в 
   const files = [
     '/index.html', '/program.html', '/lessons/lesson-01-command.html',
     '/lessons/lesson-02-streams.html', '/lessons/lesson-03-approval.html',
-    '/exams/exam-block-1.html', '/versions.html',
+    '/exams/exam-block-1.html', '/versions.html', '/glossary.html',
   ]
   const missing = []
   for (const file of files) {
@@ -108,8 +109,17 @@ test('PWA: манифест, service worker с версией и иконки', 
     assert.ok(fs.existsSync(path.join(outDir, icon.src.replace(/^\//, ''))), `нет иконки ${icon.src}`)
   }
   const sw = read('/sw.js')
-  assert.ok(sw.includes(`school-${VERSION}`), 'в sw.js нет версии кэша')
+  assert.ok(new RegExp(`school-${VERSION}-[a-f0-9]{8}`).test(sw), 'в sw.js нет версии и отпечатка ассетов')
   assert.ok(sw.includes('/lessons/lesson-01-command.html'), 'в sw.js нет страниц для офлайна')
+  assert.ok(sw.indexOf('fetch(event.request)') < sw.indexOf('caches.match(event.request)'), 'сеть должна быть раньше кэша')
+})
+
+test('глоссарий строится из общего словаря', () => {
+  const html = read('/glossary.html')
+  assert.match(html, /Глоссарий команд/)
+  assert.match(html, /<code>sed<\/code>/)
+  assert.match(html, /конвейер/)
+  assert.match(read('/index.html'), /href="\/glossary\.html"/)
 })
 
 test('урок: вопросы, разбор и кнопка проверки; экзамен: 10 вопросов и практика', () => {
@@ -175,4 +185,49 @@ test('логика прогресса: оценки, бейджи, ошибки,
   const restored = P.importJson(exported)
   assert.equal(restored.lessons['lesson-01-command'].best, 100)
   assert.throws(() => P.importJson('{"version":2}'), /версия 1/)
+})
+
+test('прогресс: лучшая оценка, пересдача и интервалы повторения', () => {
+  const store = new Map()
+  const fakeWindow = {
+    localStorage: {
+      getItem: (key) => (store.has(key) ? store.get(key) : null),
+      setItem: (key, value) => store.set(key, String(value)),
+    },
+  }
+  const source = fs.readFileSync(path.join(ROOT, 'web/modules/progress.js'), 'utf8')
+  new Function('window', source)(fakeWindow)
+  const P = fakeWindow.SchoolProgress
+  const wrong = { key: 'l1:q1', lessonId: 'l1', question: 'Вопрос', chosen: 'A', answer: 1, correctText: 'B', explain: 'так' }
+
+  P.recordLesson('l1', 67, [wrong], [])
+  let state = P.load()
+  assert.equal(state.errors['l1:q1'].stage, 0)
+  const dueIn = new Date(state.errors['l1:q1'].reviewAt).getTime() - Date.now()
+  assert.ok(dueIn > 20 * 3600 * 1000 && dueIn <= 25 * 3600 * 1000, 'первое повторение — через сутки')
+
+  const low = P.recordLesson('l1', 0, [wrong], [])
+  assert.equal(low.grade.grade, 2, 'текущая попытка получает свою оценку')
+  state = P.load()
+  assert.equal(state.lessons.l1.best, 67)
+  assert.equal(state.lessons.l1.grade, 3, 'в прогрессе хранится оценка за лучший результат')
+  assert.equal(state.lessons.l1.passed, true)
+  assert.equal(state.errors['l1:q1'].stage, 1, 'повторная ошибка откладывает повтор на 3 дня')
+
+  P.recordLesson('l1', 100, [], ['l1:q1'])
+  state = P.load()
+  assert.equal(state.lessons.l1.best, 100)
+  assert.equal(state.lessons.l1.grade, 5)
+  assert.equal(state.lessons.l1.attempts, 3)
+  assert.equal(state.errors['l1:q1'], undefined)
+
+  P.recordExam('e1', 'b1', 70, 70, 'b1', [], [])
+  const fail = P.recordExam('e1', 'b1', 0, 70, 'b1', [], [])
+  assert.equal(fail.passed, false)
+  assert.equal(fail.bestPassed, true)
+  state = P.load()
+  assert.equal(state.exams.e1.best, 70)
+  assert.equal(state.exams.e1.grade, 3)
+  assert.equal(state.exams.e1.passed, true)
+  assert.ok(state.badges.b1)
 })

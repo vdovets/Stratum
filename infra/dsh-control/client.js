@@ -38,7 +38,7 @@ window.__ModuleLoader__.load({
     // <command-dictionary:start>
     const DICT = {
   "version": 1,
-  "note": "Единственный источник пояснений к командам: его читают окно одобрения (infra/approval-explain) и школа (infra/school). Меняйте здесь и запускайте node scripts/sync-command-dictionary.mjs.",
+  "note": "Единственный источник пояснений к командам: его читает окно одобрения @stratum/control (client.js) и глоссарий школы ai-school.offlinenet.io. Меняйте здесь и запускайте node scripts/sync-command-dictionary.mjs.",
   "operators": {
     "|": {
       "title": "конвейер",
@@ -1219,6 +1219,8 @@ window.__ModuleLoader__.load({
           action: null,
           explicitAction: null,
           unknown: false,
+          wrapper: false,
+          wrapperSkip: false,
         })
         let seg = newSeg()
 
@@ -1303,6 +1305,55 @@ window.__ModuleLoader__.load({
             seg.cmd = tokenText
             const key = tokenText.toLowerCase()
             seg.info = DICT.commands[key] ?? null
+            const wrapper = ['sudo', 'env', 'nohup', 'time', 'command', 'exec'].includes(key)
+            if (wrapper) {
+              seg.wrapper = true
+              addComment(seg.info ? seg.info.text : `Обёртка «${tokenText}»: команда после неё выполняется с её правилами.`)
+              item.title = seg.info ? seg.info.title : 'обёртка'
+            } else if (seg.info) {
+              addComment(seg.info.text)
+              item.title = seg.info.title
+              seg.action = seg.info.action ?? null
+            } else {
+              addComment(`Команда «${tokenText}» не распознана словарём — проверьте вручную.`)
+              item.title = 'не распознано'
+              seg.unknown = true
+            }
+            state.commands.push(tokenText)
+            i++
+            continue
+          }
+
+          if (seg.wrapper) {
+            if (seg.wrapperSkip) {
+              seg.wrapperSkip = false
+              addComment(`Значение флага обёртки: ${clip(tokenText, 80)}`)
+              item.title = 'значение флага'
+              i++
+              continue
+            }
+            if (tokenText.startsWith('-')) {
+              addComment('Флаг обёртки.')
+              item.title = 'флаг'
+              if (tokenText === '-u' || tokenText === '-C' || tokenText === '-g') seg.wrapperSkip = true
+              i++
+              continue
+            }
+            if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(tokenText)) {
+              addComment(`Переменная окружения для запускаемой команды: ${tokenText}`)
+              item.title = 'переменная окружения'
+              i++
+              continue
+            }
+            seg.wrapper = false
+            seg.cmd = tokenText
+            const key = tokenText.toLowerCase()
+            seg.info = DICT.commands[key] ?? null
+            seg.sub = null
+            seg.pendingCompose = false
+            seg.action = null
+            seg.explicitAction = null
+            seg.unknown = false
             if (seg.info) {
               addComment(seg.info.text)
               item.title = seg.info.title
@@ -1443,12 +1494,16 @@ window.__ModuleLoader__.load({
       const read = info.readPaths && info.readPaths.length > 0
         ? info.readPaths.map((p) => clip(p, 80)).join(', ')
         : (info.read ? 'поток вывода команд' : (info.unknown ? 'не распознано' : 'ничего'))
-      const change = info.mutates
-        ? (info.writePaths && info.writePaths.length > 0
-          ? info.writePaths.map((p) => clip(p, 80)).join(', ')
-          : 'файлы или данные')
-        : 'ничего не меняет'
-      const network = info.network ? 'да, обращается к сети' : 'нет, в сеть не обращается'
+      const change = info.unknown && !info.mutates
+        ? 'не распознано — проверьте вручную'
+        : info.mutates
+          ? (info.writePaths && info.writePaths.length > 0
+            ? info.writePaths.map((p) => clip(p, 80)).join(', ')
+            : 'файлы или данные')
+          : 'ничего не меняет'
+      const network = info.unknown && !info.network
+        ? 'не распознано — проверьте вручную'
+        : info.network ? 'да, обращается к сети' : 'нет, в сеть не обращается'
       return { read, change, network }
     }
 
@@ -1466,6 +1521,10 @@ window.__ModuleLoader__.load({
       if (first === 'rm') return 'Сначала посмотрите, что удаляете: ls.'
       if (/\bsed\s+-i\b/.test(command)) return 'Сначала посмотрите без -i и сравните вывод.'
       if (/\bgit\s+(reset\s+--hard|clean\s+-[a-z]*d)\b/.test(command)) return 'Проверьте git status и сохраните изменения до отката.'
+      if (/\bdocker\s+(rm|rmi|stop|restart|compose\s+(down|restart))\b/.test(command)) return 'Проверьте, что это нужный контейнер или стек: docker ps.'
+      if (/\b(systemctl|service)\s+(stop|restart|disable|mask)\b/.test(command)) return 'Проверьте службу: systemctl status; перезапуск прервёт её работу.'
+      if (/\bfind\b[^|]*\s-delete\b/.test(command)) return 'Сначала посмотрите список найденного без -delete.'
+      if (/\b(chmod|chown)\b/.test(command)) return 'Проверьте текущие права: ls -l.'
       if (info.unknown) return 'Если не уверены — отклоните и попросите показать безопасный вариант.'
       return undefined
     }

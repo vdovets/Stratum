@@ -1,21 +1,21 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-16T14:45:18.462Z · коммит 68e4171f
-Файлов: 1850 · байт: 18363230 · модулей/PL: 36 (с кодом 27) · страниц портала: 64 · сущностей реестра: 358
-Хеш проекта: 1af6d3c5a53ff531a03519b06231bbdfdeb344e174b3ca744b741187bc2dd6f7
+Снимок: 2026-12-16T14:49:28.650Z · коммит 9b2ffa28
+Файлов: 1851 · байт: 18379161 · модулей/PL: 36 (с кодом 27) · страниц портала: 64 · сущностей реестра: 358
+Хеш проекта: bc7b462d7441f237eba3d079660cc91d524c7278a85def356705a488af1e81b4
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 96 | 5817850 |
-| code | 367 | 3402597 |
-| config | 238 | 545930 |
+| code | 367 | 3409216 |
+| config | 238 | 545962 |
 | data | 2 | 149496 |
-| docs | 808 | 6627503 |
+| docs | 808 | 6628798 |
 | other | 32 | 207375 |
-| shell | 74 | 250213 |
-| tests | 233 | 1362266 |
+| shell | 75 | 252444 |
+| tests | 233 | 1368020 |
 
 ## Модули
 
@@ -31,7 +31,7 @@
 | PL-08 | dsh-plugin-vetting | 0.5.6 | 0 |  | ⚠️ установлен, `plugin_vet` падает на своей схеме (`noteZh` при `additionalPrope |
 | PL-09 | dsh-session-manager | 0.7.13 | 0 |  | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
 | PL-10 | @stratum/pwa-brand | 0.3.0 | 24 | 5fb8e28658ad | ✅ установлен 06.12, владелец проверил на iPhone |
-| PL-11 | @stratum/control | 0.8.0 | 19 | ab9def0fd35f | ✅ установлен, `link:/workspace/infra/dsh-control` |
+| PL-11 | @stratum/control | 0.8.0 | 19 | 7c93fb866e31 | ✅ установлен, `link:/workspace/infra/dsh-control` |
 | PL-12 | @stratum/approval-telegram | 0.3.0 | 11 | 1c5bef858183 | ✅ 0.3.0 установлена и активна 07.12 |
 | PL-13 | @stratum/push | 0.1.1 | 14 | d68bcee8e8f8 | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
 | PL-14 | @stratum/question-telegram | 0.1.0 | 9 | b92d42792d78 | ✅ установлен и активен 07.12, `link:/workspace/infra/questions-plugin` |

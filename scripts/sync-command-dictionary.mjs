@@ -50,7 +50,7 @@ if (isMain) {
   const check = process.argv.includes('--check')
   const dictionary = JSON.parse(fs.readFileSync(SOURCE, 'utf8'))
   if (!dictionary || typeof dictionary !== 'object' || !dictionary.commands || !dictionary.operators) {
-    console.error('sync-command-dictionary: в dictionary.json нужны blocks commands и operators')
+    console.error('sync-command-dictionary: в dictionary.json нужны поля commands и operators')
     process.exit(1)
   }
   const client = fs.readFileSync(TARGET, 'utf8')

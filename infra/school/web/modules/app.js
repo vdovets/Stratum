@@ -44,7 +44,7 @@
         if (state.lessons[lesson.id] && state.lessons[lesson.id].passed) passedLessons += 1;
       });
     });
-    var level = window.SchoolProgress.levelOf(state, (school.blocks || []).length || 6);
+    var level = window.SchoolProgress.levelOf(state, school.totalBlocks || (school.blocks || []).length || 6);
 
     summary.innerHTML = '';
     var pct = totalLessons ? Math.round((passedLessons / totalLessons) * 100) : 0;
@@ -123,7 +123,14 @@
           var item = state.errors[key];
           var li = el('li');
           li.appendChild(el('span', item.question));
-          var text = el('span', item.lessonId ? 'повтори: ' + item.lessonId : '', 'meta');
+          var when = '';
+          if (item.reviewAt) {
+            var due = new Date(item.reviewAt);
+            when = due.getTime() <= Date.now()
+              ? 'пора повторить'
+              : 'повторить ' + due.toLocaleDateString('ru-RU');
+          }
+          var text = el('span', [item.lessonId ? 'тема: ' + item.lessonId : '', when].filter(Boolean).join(' · '), 'meta');
           li.appendChild(text);
           ul.appendChild(li);
         });

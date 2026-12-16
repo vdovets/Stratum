@@ -36,17 +36,24 @@ ssh_run() {
   ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes -o ConnectTimeout=15 "$HOST" "$@"
 }
 
+BACKUP_DIR="/srv/stratum/volume/inbox/backups/$STAMP-school"
 OUT="$(mktemp -d /tmp/school-out-XXXXXX)"
 trap 'rm -rf "$OUT"' EXIT
 
 echo "== сборка школы (коммит $COMMIT)"
 SCHOOL_OUT="$OUT" SCHOOL_COMMIT="$COMMIT" node "$ROOT/infra/school/build.mjs"
 
-echo "== подготовка каталога и бэкап на хосте"
-ssh_run "sudo mkdir -p /opt/stacks/school && \
-  if sudo test -d /opt/stacks/school/html; then sudo cp -a /opt/stacks/school/html /opt/stacks/school/html.bak-$STAMP; fi && \
-  if sudo test -f /opt/stacks/school/nginx.conf; then sudo cp -a /opt/stacks/school/nginx.conf /opt/stacks/school/nginx.conf.bak-$STAMP; fi"
-
+echo "== подготовка каталога и бэкап на хосте ($BACKUP_DIR)"
+ssh_run "sudo mkdir -p /opt/stacks/school '$BACKUP_DIR' && sudo chmod 700 '$BACKUP_DIR' && \
+  if sudo test -d /opt/stacks/school/html; then sudo cp -a /opt/stacks/school/html '$BACKUP_DIR/html' && sudo cp -a /opt/stacks/school/html /opt/stacks/school/html.bak-$STAMP; fi && \
+  if sudo test -f /opt/stacks/school/nginx.conf; then sudo cp -a /opt/stacks/school/nginx.conf '$BACKUP_DIR/nginx.conf' && sudo cp -a /opt/stacks/school/nginx.conf /opt/stacks/school/nginx.conf.bak-$STAMP; fi && \
+  f=\$(sudo docker inspect school --format '{{index .Config.Labels \"com.docker.compose.project.config_files\"}}' 2>/dev/null || true); \
+  if [ -n \"\$f\" ] && sudo test -f \"\$f\"; then sudo cp -a \"\$f\" '$BACKUP_DIR/docker-compose.yml'; fi; \
+  sudo docker inspect school --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null | cut -d= -f1 | sort -u | sudo tee '$BACKUP_DIR/env.names' >/dev/null || true; \
+  printf 'Профиль DSH не используется: стек school — статический nginx.\n' | sudo tee '$BACKUP_DIR/profile.note' >/dev/null; \
+  sudo chmod 600 '$BACKUP_DIR/docker-compose.yml' '$BACKUP_DIR/nginx.conf' '$BACKUP_DIR/env.names' '$BACKUP_DIR/profile.note' 2>/dev/null || true"
+ssh_run "sudo tee '$BACKUP_DIR/rollback.sh' >/dev/null" < "$ROOT/infra/school/rollback.sh"
+ssh_run "sudo chmod 750 '$BACKUP_DIR/rollback.sh'"
 echo "== загрузка html"
 tar -C "$OUT" -czf - . | ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes -o ConnectTimeout=15 "$HOST" \
   "sudo rm -rf /opt/stacks/school/html.new && sudo mkdir -p /opt/stacks/school/html.new && \

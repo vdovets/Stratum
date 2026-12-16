@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Единственный источник пояснений к командам: его читают окно одобрения (infra/approval-explain) и школа (infra/school). Меняйте здесь и запускайте node scripts/sync-command-dictionary.mjs.",
+  "note": "Единственный источник пояснений к командам: его читает окно одобрения @stratum/control (client.js) и глоссарий школы ai-school.offlinenet.io. Меняйте здесь и запускайте node scripts/sync-command-dictionary.mjs.",
   "operators": {
     "|": { "title": "конвейер", "text": "Передаёт вывод левой команды на вход правой." },
     ">": { "title": "перезапись в файл", "text": "Создаёт файл или полностью заменяет его содержимое выводом команды." },

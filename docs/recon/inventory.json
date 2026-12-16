@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T14:45:18.462Z",
-  "commit": "68e4171f",
+  "generatedAt": "2026-12-16T14:49:28.650Z",
+  "commit": "9b2ffa28",
   "totals": {
-    "files": 1850,
-    "bytes": 18363230,
+    "files": 1851,
+    "bytes": 18379161,
     "byType": {
       "docs": 808,
       "other": 32,
@@ -13,17 +13,17 @@
       "tests": 233,
       "assets": 96,
       "data": 2,
-      "shell": 74
+      "shell": 75
     },
     "typeBytes": {
-      "docs": 6627503,
+      "docs": 6628798,
       "other": 207375,
-      "config": 545930,
-      "code": 3402597,
-      "tests": 1362266,
+      "config": 545962,
+      "code": 3409216,
+      "tests": 1368020,
       "assets": 5817850,
       "data": 149496,
-      "shell": 250213
+      "shell": 252444
     },
     "modules": 36,
     "codeModules": 27,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "1af6d3c5a53ff531a03519b06231bbdfdeb344e174b3ca744b741187bc2dd6f7"
+    "hash": "bc7b462d7441f237eba3d079660cc91d524c7278a85def356705a488af1e81b4"
   },
   "modules": [
     {
@@ -176,8 +176,8 @@
       "description": "Human-readable approvals, full-access banner, irreversible-command guard and an audit trail for DSH",
       "status": "✅ установлен, `link:/workspace/infra/dsh-control`",
       "files": 19,
-      "bytes": 239557,
-      "hash": "ab9def0fd35f2bb1909195c9f95ebf78a1551e11c56c98c4084f1d3b0abeeff1",
+      "bytes": 245794,
+      "hash": "7c93fb866e3112e6361e6ac90195b02b585c379a5ea55cfce5b1bf74be549bca",
       "source": "package"
     },
     {
@@ -959,8 +959,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 106251,
-      "sha256": "01e3bd97ec4c53e8ab5bc62fa7add0494a28b09c713fbb8e42d0cee829a34e8c"
+      "bytes": 106343,
+      "sha256": "5998d2d4e540befdfdeb917e4c24f5a460c700919333ec73068d0bee735ed35b"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2429,8 +2429,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 35939,
-      "sha256": "496223b22268b92ba2479b39c6e5b397643800f97cfc7552a29ed1a20515254f"
+      "bytes": 35941,
+      "sha256": "80334e03a190cc7926bc80860e656be05a5f6c91e9c3f6302e13c832c945f753"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3065,8 +3065,8 @@
     {
       "path": "docs/school.md",
       "type": "docs",
-      "bytes": 4015,
-      "sha256": "9c26391249a12aa56c008dc7aa82c6f981a8160d9ea328ae5905e5e04eaab794"
+      "bytes": 4382,
+      "sha256": "75ed4610986b6388cac8865d4d6686e57c0026370eaf892a1887c48e9dbc201a"
     },
     {
       "path": "docs/secrets-contour.md",
@@ -4961,14 +4961,14 @@
     {
       "path": "infra/command-dictionary/dictionary.json",
       "type": "config",
-      "bytes": 32528,
-      "sha256": "3a64c903d94e3bae5cb067f8ae3c1512dffe93ad36d14314487db2a18be145dc"
+      "bytes": 32560,
+      "sha256": "32b714304650ab50075dab680153062b4ce28cd51d4c6fe1392f0db141810062"
     },
     {
       "path": "infra/command-dictionary/README.md",
       "type": "docs",
-      "bytes": 2339,
-      "sha256": "4dc34153a0de437400a4b3808f4894a54d492521973b79a62f6e3e2e3a94872e"
+      "bytes": 2442,
+      "sha256": "6cb0a7d3bcae5f78df8313ba309f8e378c3d61a388914b0e11863a15bba06b33"
     },
     {
       "path": "infra/counter/counter.py",
@@ -5064,13 +5064,13 @@
       "path": "infra/dsh-control/CHANGELOG.md",
       "type": "docs",
       "bytes": 15813,
-      "sha256": "106cab79b43b4f13e68875722b275e0c61821b63e82c60c6583d13126281e7e2"
+      "sha256": "3347ad68b8251273ef52192c78c719357ace32b1394ef742cb36062abc214a4b"
     },
     {
       "path": "infra/dsh-control/client.js",
       "type": "code",
-      "bytes": 113596,
-      "sha256": "236c89b8fd626f4e25375c432cb42a855a3d52da91a8f9ef1d64887a41f591c1"
+      "bytes": 116734,
+      "sha256": "b307711cd77b1875856f49556d9248a5bdf3d3e19de3985ffbca3284ed52bab0"
     },
     {
       "path": "infra/dsh-control/cordis.patch.yml",
@@ -5129,8 +5129,8 @@
     {
       "path": "infra/dsh-control/test/approval-explain.test.mjs",
       "type": "tests",
-      "bytes": 7060,
-      "sha256": "5edb815be473ed1c3916b7a441cd7e4bae05589ef858517de8f9c23087b02bff"
+      "bytes": 10159,
+      "sha256": "f2a2f3df49583742812839e1a67a028a0dc1a4ff5f03c070b95bd1fdfcea6383"
     },
     {
       "path": "infra/dsh-control/test/guard-catalog.test.mjs",
@@ -7091,8 +7091,8 @@
     {
       "path": "infra/school/build.mjs",
       "type": "code",
-      "bytes": 24974,
-      "sha256": "e00f7929d970abedcf3f92b180489647c89b0278bf4f341747e978cc033316f0"
+      "bytes": 26983,
+      "sha256": "70ff48c77a5011cbd1a082072404472a05cf7e358a065fab5aa07d2a2d1482cd"
     },
     {
       "path": "infra/school/content/blocks.json",
@@ -7133,8 +7133,8 @@
     {
       "path": "infra/school/docs/DETAIL.md",
       "type": "docs",
-      "bytes": 4968,
-      "sha256": "aad81c6ce59e640aa5baf444817402af8da274a0a4ae4bf6235e720b087d20e8"
+      "bytes": 5417,
+      "sha256": "ee58db977ea4ec03c6bd203dc023bb103d799c567f5a42cb9c86e92e9570a8f4"
     },
     {
       "path": "infra/school/nginx.conf",
@@ -7145,38 +7145,44 @@
     {
       "path": "infra/school/README.md",
       "type": "docs",
-      "bytes": 5203,
-      "sha256": "13cea9531c3bbb428210b3e96781dee1db0d793a96d8db2afd10524b70508678"
+      "bytes": 5485,
+      "sha256": "1ae7caaa7203bf6d3e06ba7f0d66cabbcd8f952127e22053cb639557979d74e6"
+    },
+    {
+      "path": "infra/school/rollback.sh",
+      "type": "shell",
+      "bytes": 1105,
+      "sha256": "3dac49d1c20e1aedc5415f3dc7d38f0d0fdeb81368f8b753981e6148c5a0a6f2"
     },
     {
       "path": "infra/school/test/school.test.mjs",
       "type": "tests",
-      "bytes": 8326,
-      "sha256": "02daa2407fe547a0f9a1f021e37a3a3a945a4a63a10226d1ca9973e7d60a0213"
+      "bytes": 10981,
+      "sha256": "2373acaee2457e1f7503ca1b5ae031268903d0abed0e05c4948fa83c7c622a48"
     },
     {
       "path": "infra/school/web/modules/app.js",
       "type": "code",
-      "bytes": 7092,
-      "sha256": "eca0591dd096077e7ee2239b49370351b419442fbbbdd822ac7016b072329125"
+      "bytes": 7426,
+      "sha256": "e5b976d605e087ba358404d674774dc85e4ff0a90137e52459badc114b8ac5f6"
     },
     {
       "path": "infra/school/web/modules/exam.js",
       "type": "code",
-      "bytes": 4755,
-      "sha256": "ef7f8ce7fffb4b6df21d2e46d7c863181d5c007be0381c529c135d27b0873019"
+      "bytes": 5120,
+      "sha256": "1f14bfc8ffd13ed6e4e2f0e552f8b75d79580178adbe898039f7ad6bbd3d40f7"
     },
     {
       "path": "infra/school/web/modules/progress.js",
       "type": "code",
-      "bytes": 5889,
-      "sha256": "3625c79cfe58ecc01dbc2037b27e4fafc5b97eb21682f65caf8a981283a5ed94"
+      "bytes": 6400,
+      "sha256": "15d5c3c6a2b50aa4a2a46c188f40468f85d8ef6787a1b9a8e6a89aa5dbfec768"
     },
     {
       "path": "infra/school/web/modules/quiz.js",
       "type": "code",
-      "bytes": 4850,
-      "sha256": "1e81f0eeece0b0b9956463fad6074b9842914912cd5f5bf255a084569e915b50"
+      "bytes": 5110,
+      "sha256": "e07febe57b8ba9f08c1b8a04d6228375566c9fe7d4754276311d0547fb14f4a0"
     },
     {
       "path": "infra/school/web/styles.css",
@@ -10211,8 +10217,8 @@
     {
       "path": "scripts/deploy-school.sh",
       "type": "shell",
-      "bytes": 4336,
-      "sha256": "9001f0d57d2fb5527b5c1c4c13875190f45e9bf9c3b65eec0a0f184186ecd559"
+      "bytes": 5462,
+      "sha256": "ef455dbd399b4626c4324c75a04219edd9e32910b73f81140216c3df0e040490"
     },
     {
       "path": "scripts/deploy-spiral-site.sh",
@@ -11495,8 +11501,8 @@
     {
       "path": "scripts/sync-command-dictionary.mjs",
       "type": "code",
-      "bytes": 3335,
-      "sha256": "ba37de559f785d427dacd0c7844f474b11a1d248ef734db0a071fe67550e8339"
+      "bytes": 3337,
+      "sha256": "47f4b8372164af730f02c7b1df153f2e9ae39fc4c24fc136937591f924a549f8"
     },
     {
       "path": "scripts/tags.mjs",

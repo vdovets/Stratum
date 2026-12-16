@@ -22,6 +22,8 @@ test/school.test.mjs         тесты сборки, ссылок, PWA, хеш�
 infra/school/nginx.conf      конфиг nginx (стек school)
 infra/school/docker-compose.yml  стек school в Portainer
 scripts/deploy-school.sh     сборка + выкладка + NPM-хост + сертификат
+infra/school/rollback.sh     откат стека из каталога бэкапа
+scripts/deploy-school.sh     перед изменением кладёт бэкап в /srv/stratum/volume/inbox/backups/<штамп>-school/
 ```
 
 ## Сборка и проверки
@@ -31,7 +33,7 @@ SCHOOL_OUT=/tmp/school SCHOOL_COMMIT=test node infra/school/build.mjs
 node --test infra/school/test/school.test.mjs
 ```
 
-В сборке: 3 урока блока 1, экзамен, главная, программа, `/versions.html`,
+В сборке: 3 урока блока 1, экзамен, главная, программа, глоссарий из общего словаря, `/versions.html`,
 `manifest.webmanifest`, `sw.js`, иконки (берутся из `infra/pwa/assets`).
 Каждая страница получает `<meta name="page-hash">` и хеш в подвале; хеш не
 зависит от версии и коммита. `/versions.html` перечисляет все страницы, версию,

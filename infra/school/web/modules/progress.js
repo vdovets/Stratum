@@ -62,6 +62,9 @@
   function applyAnswers(state, wrong, correct) {
     var at = nowIso();
     (wrong || []).forEach(function (item) {
+      var previous = state.errors[item.key];
+      var intervals = [1, 3, 7];
+      var stage = previous ? Math.min((previous.stage || 0) + 1, intervals.length - 1) : 0;
       state.errors[item.key] = {
         key: item.key,
         lessonId: item.lessonId || null,
@@ -71,7 +74,8 @@
         correctText: item.correctText,
         explain: item.explain,
         at: at,
-        reviewAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+        stage: stage,
+        reviewAt: new Date(Date.now() + intervals[stage] * 24 * 60 * 60 * 1000).toISOString()
       };
     });
     (correct || []).forEach(function (key) {
@@ -82,38 +86,43 @@
   function recordLesson(lessonId, percent, wrong, correct) {
     var state = load();
     var prev = state.lessons[lessonId] || { attempts: 0, best: 0 };
-    var grade = gradeOfLesson(percent);
+    var gradeAttempt = gradeOfLesson(percent);
+    var best = Math.max(prev.best || 0, percent);
+    var bestGrade = gradeOfLesson(best);
     var at = nowIso();
     state.lessons[lessonId] = {
       attempts: (prev.attempts || 0) + 1,
-      best: Math.max(prev.best || 0, percent),
-      grade: grade.grade,
-      label: grade.label,
-      passed: Boolean(prev.passed) || grade.passed,
+      best: best,
+      grade: bestGrade.grade,
+      label: bestGrade.label,
+      passed: bestGrade.passed,
       last: percent,
       updated: at
     };
     applyAnswers(state, wrong, correct);
-    if (grade.passed && !state.badges['first-lesson']) {
+    if (bestGrade.passed && !state.badges['first-lesson']) {
       state.badges['first-lesson'] = { at: at };
     }
     save(state);
-    return { state: state, grade: grade, percent: percent };
+    return { state: state, grade: gradeAttempt, bestGrade: bestGrade, percent: percent };
   }
 
   function recordExam(examId, blockId, percent, passPercent, badgeId, wrong, correct) {
     var state = load();
     var prev = state.exams[examId] || { attempts: 0, best: 0 };
-    var grade = gradeOfExam(percent);
-    var passed = percent >= passPercent;
+    var gradeAttempt = gradeOfExam(percent);
+    var best = Math.max(prev.best || 0, percent);
+    var bestGrade = gradeOfExam(best);
+    var passed = best >= passPercent;
+    var attemptPassed = percent >= passPercent;
     var at = nowIso();
     state.exams[examId] = {
       blockId: blockId,
       attempts: (prev.attempts || 0) + 1,
-      best: Math.max(prev.best || 0, percent),
-      grade: grade.grade,
-      label: passed ? grade.label : 'Пересдать',
-      passed: Boolean(prev.passed) || passed,
+      best: best,
+      grade: bestGrade.grade,
+      label: passed ? bestGrade.label : 'Пересдать',
+      passed: passed,
       last: percent,
       passPercent: passPercent,
       updated: at
@@ -121,7 +130,15 @@
     applyAnswers(state, wrong, correct);
     if (passed && badgeId) state.badges[badgeId] = { at: at };
     save(state);
-    return { state: state, grade: grade, passed: passed, percent: percent };
+    return {
+      state: state,
+      grade: gradeAttempt,
+      bestGrade: bestGrade,
+      passed: attemptPassed,
+      bestPassed: passed,
+      best: best,
+      percent: percent
+    };
   }
 
   /** Уровень по числу сданных экзаменов блоков. */

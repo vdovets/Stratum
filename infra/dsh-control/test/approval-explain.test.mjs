@@ -8,6 +8,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -160,4 +161,55 @@ test('словарь в client.js синхронен с dictionary.json', () => 
     encoding: 'utf8',
   })
   assert.match(out, /словарь синхронен/)
+})
+
+test('обёртки sudo/env: разбор идёт по команде внутри', async () => {
+  const component = await loadComponent()
+  const env = textOf(render(component, 'bash', { command: 'env rm -rf /workspace/foo' }))
+  assert.match(env, /меняет файлы\/данные/)
+  assert.match(env, /удаляет файлы или папки/i)
+  assert.match(env, /\/workspace\/foo/)
+  assert.doesNotMatch(env, /только читает/)
+
+  const sudo = textOf(render(component, 'bash', { command: 'sudo rm -rf /etc' }))
+  assert.match(sudo, /риск высокий/)
+  assert.match(sudo, /меняет файлы\/данные/)
+  assert.match(sudo, /\/etc/)
+  assert.doesNotMatch(sudo, /ничего не меняет/)
+})
+
+test('неизвестная команда не врёт «ничего не меняет»', async () => {
+  const component = await loadComponent()
+  const text = textOf(render(component, 'bash', { command: 'node build.js' }))
+  assert.match(text, /не распознано — проверьте вручную/)
+  assert.doesNotMatch(text, /ничего не меняет/)
+  assert.doesNotMatch(text, /нет, в сеть не обращается/)
+})
+
+test('советы есть и для docker/systemctl/find/chmod', async () => {
+  const component = await loadComponent()
+  assert.match(textOf(render(component, 'bash', { command: 'docker rm web' })), /нужный контейнер или стек/)
+  assert.match(textOf(render(component, 'bash', { command: 'systemctl restart nginx' })), /Проверьте службу/)
+  assert.match(textOf(render(component, 'bash', { command: 'find /tmp -name x -delete' })), /без -delete/)
+  assert.match(textOf(render(component, 'bash', { command: 'chmod 755 file.sh' })), /Проверьте текущие права/)
+})
+
+test('словарь: у каждой команды и оператора есть пояснения', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'infra/command-dictionary/dictionary.json'), 'utf8'))
+  const actions = new Set(['read', 'write', 'network', 'service', 'mixed', 'unknown'])
+  assert.ok(Object.keys(dict.commands).length >= 60)
+  for (const [name, info] of Object.entries(dict.commands)) {
+    assert.ok(info.title && info.text, `${name}: нужны title и text`)
+    assert.ok(actions.has(info.action), `${name}: неизвестное действие ${info.action}`)
+    for (const [flag, flagText] of Object.entries(info.flags || {})) {
+      assert.ok(typeof flagText === 'string' && flagText.length > 0, `${name} ${flag}: пустое пояснение`)
+    }
+    for (const pattern of info.argPatterns || []) {
+      assert.doesNotThrow(() => new RegExp(pattern.re), `${name}: битая регулярка ${pattern.re}`)
+      assert.ok(pattern.text, `${name}: пустое пояснение аргумента`)
+    }
+  }
+  for (const [name, info] of Object.entries(dict.operators)) {
+    assert.ok(info.title && info.text, `оператор ${name}: нужны title и text`)
+  }
 })

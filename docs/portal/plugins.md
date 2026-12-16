@@ -51,7 +51,7 @@
 
 ```
 plugin_manager list_plugins                       # есть ли строка и активна ли она
-cd infra/dsh-control && npm test                  # 72 теста
+cd infra/dsh-control && npm test                  # 76 тестов
 cd infra/approvals-plugin && npm test             # 3 теста
 node scripts/control-audit-report.mjs --days 1    # что записал аудит
 tail -5 /tmp/approval-plugin.log                  # куда уходили подтверждения

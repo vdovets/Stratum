@@ -95,9 +95,14 @@
       title.textContent = 'Оценка ' + grade.grade + ' — ' + grade.label + ' · ' + percent + '%';
       result.appendChild(title);
       var summary = document.createElement('p');
-      summary.textContent = grade.passed
+      var lessonState = saved.state.lessons[lessonId];
+      var bestPercent = lessonState && typeof lessonState.best === 'number' ? lessonState.best : percent;
+      var summaryText = grade.passed
         ? 'Верно ' + correct + ' из ' + data.quiz.length + '. Урок засчитан, можно идти дальше.'
-        : 'Верно ' + correct + ' из ' + data.quiz.length + '. Нужно 60% — повтори урок и попробуй ещё раз.';
+        : (lessonState && lessonState.passed
+          ? 'Верно ' + correct + ' из ' + data.quiz.length + '. Урок уже засчитан ранее (лучший ' + bestPercent + '%), попытка не улучшила результат.'
+          : 'Верно ' + correct + ' из ' + data.quiz.length + '. Нужно 60% — повтори урок и попробуй ещё раз.');
+      summary.textContent = summaryText;
       result.appendChild(summary);
       var list = document.createElement('ul');
       list.className = 'feedback';
@@ -105,11 +110,6 @@
       result.appendChild(list);
       if (retry) retry.hidden = false;
       if (submit) submit.disabled = true;
-      var next = document.querySelector('[data-next-lesson]');
-      if (next && grade.passed) {
-        next.classList.remove('is-locked');
-        next.removeAttribute('aria-disabled');
-      }
     });
 
     if (retry) {
