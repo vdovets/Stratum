@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T08:03:34.443Z",
-  "commit": "1c66c07",
+  "generatedAt": "2026-12-16T08:30:56.236Z",
+  "commit": "06f0883",
   "totals": {
     "files": 1710,
-    "bytes": 17774118,
+    "bytes": 17777744,
     "byType": {
       "docs": 749,
       "other": 32,
@@ -16,9 +16,9 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6412806,
+      "docs": 6416406,
       "other": 207375,
-      "config": 461866,
+      "config": 461892,
       "code": 3175720,
       "tests": 1312162,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "ec33220f97c402787532a60b53427f028e351e68c32e947f1a4dc04edf34e65c"
+    "hash": "1954c405ccdd1078cb0a2e1238086fa805753200af65d0fd6d447d5ce951c742"
   },
   "modules": [
     {
@@ -1217,8 +1217,8 @@
     {
       "path": "docs/history/2026-12-16-mcp-gateway.md",
       "type": "docs",
-      "bytes": 3391,
-      "sha256": "ddcc4d855c6edeebe4c49cf60e3570bf3fe90c0798ad05c161f2e59886ee07dd"
+      "bytes": 4593,
+      "sha256": "516f64beb056178f5775981442c2219f91ce43d6439f7634ee65e41a6ec7afed"
     },
     {
       "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
@@ -2657,8 +2657,8 @@
     {
       "path": "docs/recon/loop/PROMPT.md",
       "type": "docs",
-      "bytes": 7318,
-      "sha256": "09d773d1cde03f2770cfc68ae1d1729f1c296f954a00a999fbbd65bf2c997442"
+      "bytes": 7648,
+      "sha256": "70931183aec45eeaf07089f80821482ed398f1a28db36caac8d975263b619047"
     },
     {
       "path": "docs/recon/loop/state.json",
@@ -4271,8 +4271,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 6743,
-      "sha256": "77e0e6800d0a6b977894db349d0ba0882728f033fbecc2bd4d90b2b8aca3f87b"
+      "bytes": 7368,
+      "sha256": "3255f7af30e2f28d59afa464285a1b7775d82b3be38842efd6ef76b6cbde36cb"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -6311,8 +6311,8 @@
     {
       "path": "infra/reglament/github-cycle.timer",
       "type": "config",
-      "bytes": 214,
-      "sha256": "fd70f61eecfe471942876303a197fc317a4eb97935641debd68c83995ffdbff8"
+      "bytes": 240,
+      "sha256": "5361863fd36dc93fcdb6a3ed6ff5ddd2d3e9426299a81d4554a87692ea4bbc40"
     },
     {
       "path": "infra/reglament/host-pulse.service",
@@ -7679,8 +7679,8 @@
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 3848,
-      "sha256": "6156b2679c27466e97a5cd8bf4d3e7ed76042458a66c426d9ec1656136b091bf"
+      "bytes": 5291,
+      "sha256": "5010bd4e275a76c2dcd565091138b7a37c771672a6cca3faf24b26bde29e4202"
     },
     {
       "path": "projects/.gitkeep",

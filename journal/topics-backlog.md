@@ -32,3 +32,7 @@
 | 2026-12-06 | Города: как включили | /posts/2026-12-06-first-cities.html |
 | 2026-12-07 | Сброс, который стёр чужую работу | /posts/2026-12-07-reset-guard.html |
 | 2026-12-08 | Одна дверь в main | /posts/2026-12-08-one-door.html |
+
+| 90 | Царство скриптов и математики — часть 1: регламент без ИИ | Как механические задачи ушли на systemd-таймеры и скрипты: 17 таймеров, 4 DSH-расписания, экономия и замеры; принцип «сначала скрипт» | docs/tasks/registry.json, infra/reglament/README.md, docs/tasks/savings-baseline.json, docs/plan-and-goal.md | ждёт |
+| 91 | Царство скриптов и математики — часть 2: MCP-шлюз 51 тысяча → 174 токена | Один MCP-клиент и 3 мета-инструмента вместо 50+ тысяч токенов схем: Yandex, search, Plane (stdio), laptop, stratum; пресеты инструментов и AGENTS-диета | docs/history/2026-12-16-mcp-gateway.md, docs/portal/mcp.md, infra/spiral-home/gateway/README.md, docs/experiments/tool-presets.md | ждёт (продолжение части 1) |
+| 92 | Локальный ИИ на сервере: Ollama, qwen2.5 и bge-m3 | Что умеет локальный ИИ без облака: модели, ресурсы, скорость, где применяется (поиск памяти + мини-вызовы), и когда облако всё ещё дешевле | docs/history/2026-12-16-local-ai-ollama.md, docs/memory-search.md, scripts/log-watch.mjs | ждёт |
