@@ -1,0 +1,10 @@
+[Unit]
+Description=Timer: недельное напоминание A/B твиков
+
+[Timer]
+OnCalendar=Mon 10:05
+Persistent=true
+Unit=token-tweaks-ab-remind.service
+
+[Install]
+WantedBy=timers.target

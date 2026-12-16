@@ -17,7 +17,7 @@ List `Stratum_admin` (id 1).
 ## Окно одобрения (живое — `@stratum/control`)
 
 Окно подтверждения рисует `@stratum/control` (не `@stratum/approval-explain` —
-он не установлен). В ветке `feat/school-1` — 0.8.0; в live-профиле ещё 0.7.3 до мержа и перезагрузки DSH. В 0.8.0:
+он не установлен). Код 0.8.0 в `main` (PR #917); live-профиль проверить/обновить после перезагрузки DSH. В 0.8.0:
 
 - «Риск / Что будет / Действие / Где / Почему / Детали»;
 - три вопроса — «Читаю / Меняю / В сеть»;
@@ -50,6 +50,7 @@ List `Stratum_admin` (id 1).
 
 ## Связанные документы
 
+- [school-schedule.md](school-schedule.md) — расписание школы и учебный чек-лист (не долги).
 - [control-and-safety.md](control-and-safety.md) — безопасность подтверждений.
 - [infra/dsh-control/README.md](../infra/dsh-control/README.md) — плагин окна.
 - [infra/command-dictionary/README.md](../infra/command-dictionary/README.md) — словарь.

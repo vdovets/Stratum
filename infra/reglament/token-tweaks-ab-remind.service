@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: напоминание A/B твиков (без ИИ)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh token-tweaks-ab-remind 'node scripts/token-tweaks-ab-remind.mjs'
+Nice=10
+TimeoutStartSec=300

@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:34:19.455Z",
-  "commit": "1009eb2c",
+  "generatedAt": "2026-12-16T16:35:11.205Z",
+  "commit": "eda28747",
   "totals": {
-    "files": 1867,
-    "bytes": 18443355,
+    "files": 1873,
+    "bytes": 18459042,
     "byType": {
-      "docs": 820,
+      "docs": 822,
       "other": 33,
-      "config": 238,
-      "code": 367,
-      "tests": 234,
+      "config": 240,
+      "code": 368,
+      "tests": 235,
       "assets": 96,
       "data": 2,
       "shell": 77
     },
     "typeBytes": {
-      "docs": 6700927,
+      "docs": 6709672,
       "other": 217508,
-      "config": 549963,
-      "code": 3382642,
-      "tests": 1361647,
+      "config": 551060,
+      "code": 3387644,
+      "tests": 1362490,
       "assets": 5817850,
       "data": 150621,
       "shell": 262197
@@ -28,12 +28,12 @@
     "modules": 36,
     "codeModules": 27,
     "pages": 64,
-    "entities": 358,
+    "entities": 359,
     "entityByType": {
       "ST": 21,
       "DM": 34,
       "CR": 18,
-      "TM": 10,
+      "TM": 11,
       "BK": 1,
       "DT": 17,
       "NW": 3,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "fc7adcf515fe1f92b1d66b2c8a796d1de26ec6c36a85639fa9780f6f681980ad"
+    "hash": "7eb176555412b1279534fb2217cd030e6e30662a698ed68813433c17609abeef"
   },
   "modules": [
     {
@@ -743,8 +743,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 273806,
-      "sha256": "e1025b3b6d6ef0c11ce530dde12f4d71a4bb8e212386202c780c38f38a54fac2"
+      "bytes": 273393,
+      "sha256": "58e498fb8f5460e3473a55fda29bd1261aafada081990f7aa14efce8824841b1"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1925,8 +1925,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 164154,
-      "sha256": "f097a37921fb1f71153135c76ebae4f0d139a2f945d098afe8cc93aeef3c7c92"
+      "bytes": 164839,
+      "sha256": "3a022a206a64403a5f4b38f9ec2e3bf9e2a753805d5ccdf834528dcff406a195"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2243,8 +2243,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1157,
-      "sha256": "b5c83fcd29497a86e10c0f585e47a2e74f3e62753b5c6736eb74730cdc3406d1"
+      "bytes": 1167,
+      "sha256": "d0fffac116b6489f8bb384117cc27775942baddc9ce0ad93600588ca787c3e9e"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2885,8 +2885,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 46673,
-      "sha256": "ec0c9e05b90c6a6606dde8f6576dbe2e73c2f9b54c2e5f06529f6fbe7bf91f2c"
+      "bytes": 46849,
+      "sha256": "786e9cfb4153d7ed6dc3fdb31038f1144f0eac0959d323388c80a50e98a0cade"
     },
     {
       "path": "docs/recon/notify.json",
@@ -2927,8 +2927,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 73533,
-      "sha256": "20f2db5703ba3c1ea3c633c1f4c514ecd1e144af22a8ddd2635a39b6ff5ae4a2"
+      "bytes": 73926,
+      "sha256": "b35c2d95d7e974c611f326840845d92e311efd8bd1d85de3921ed6e9a567fd64"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -3081,10 +3081,16 @@
       "sha256": "e05a3396005b7051d5a6d374e6fef0300f4c90fe83dc5d865a48b0dc86d21a7d"
     },
     {
+      "path": "docs/school-schedule.md",
+      "type": "docs",
+      "bytes": 4903,
+      "sha256": "74097f5658892fdc0d5699834dcc6e89e725b8534603db37240a24ad51cef9e7"
+    },
+    {
       "path": "docs/school.md",
       "type": "docs",
-      "bytes": 4499,
-      "sha256": "d66230025a6a67ba8f3a040954fc838580fd920b5162deb905be84f53bb2088a"
+      "bytes": 4636,
+      "sha256": "ac5686f1a6cd3fa14e45a20e5c1cd87df647ea004f2ac248de9311cec7c22692"
     },
     {
       "path": "docs/secrets-contour.md",
@@ -4335,6 +4341,12 @@
       "sha256": "72e4a74217afb7f34db9cc5fb9c52f687ed0bed2170e469cabb8fdc97a08469d"
     },
     {
+      "path": "docs/sessions/2026-12-16-debts-cleanup.md",
+      "type": "docs",
+      "bytes": 2156,
+      "sha256": "19086e4a294bc26cf13cfed7656f1c23236f81c3a03b9d113963725bb9ce0494"
+    },
+    {
       "path": "docs/sessions/2026-12-16-deferred-v2.md",
       "type": "docs",
       "bytes": 2986,
@@ -4445,8 +4457,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 33426,
-      "sha256": "ac194f9023a42226acff26ad15c5194407e37f5bbd1ed34ddb4ee55a2282dde4"
+      "bytes": 33630,
+      "sha256": "8e364ecec6af19facbea260ae4eabdc93e6808767ca628013ee1875a33efb304"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4601,14 +4613,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 8469,
-      "sha256": "795fbd7c917219e6d2455f0fae3da08612539b9882c1c2da9fd04ba26ff5785f"
+      "bytes": 8973,
+      "sha256": "e7f25606a628a8cdd70ca8caec25701b0e9e54fc3f7bbf2d5370cbfe4f2b4ca4"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 10100,
-      "sha256": "93901db4a1af42beb587ea44acc578ba59dd53e042a5c6348a7980ca3fa25a85"
+      "bytes": 10651,
+      "sha256": "8822e9227ddd26bfa1051e258eb883f048ec86e932cd196240c2cea0637b7da7"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -7153,6 +7165,18 @@
       "type": "config",
       "bytes": 219,
       "sha256": "4022723ebe5c178fa35b401f025b2d8c6670cec2e352a536bdae239dfaea3263"
+    },
+    {
+      "path": "infra/reglament/token-tweaks-ab-remind.service",
+      "type": "config",
+      "bytes": 335,
+      "sha256": "71938ce1f4fc10033a5bf05765c830b3de4ba7c31ca4ff4ddeae095e76696091"
+    },
+    {
+      "path": "infra/reglament/token-tweaks-ab-remind.timer",
+      "type": "config",
+      "bytes": 201,
+      "sha256": "6e3eefd61a93eb84079334e4aec7e3df893f8d6dfd13f2815f85f77429c39b21"
     },
     {
       "path": "infra/school/build.mjs",
@@ -10643,8 +10667,8 @@
     {
       "path": "scripts/inventory.mjs",
       "type": "code",
-      "bytes": 11760,
-      "sha256": "66ac0fd2d56f3d8ce42afabe51c9ba7ff2e3996f10fcc81990bcbcff516e8347"
+      "bytes": 12010,
+      "sha256": "c2a59cff9cae3e23a2e74d99e987773f6a6bc208457e050972177c5821fb4f14"
     },
     {
       "path": "scripts/inventory.test.mjs",
@@ -11623,6 +11647,18 @@
       "type": "code",
       "bytes": 11993,
       "sha256": "c16ae1bdf3bea38331fcf61ccca799aa7acf58cd7235d0fe019b705f6cb91680"
+    },
+    {
+      "path": "scripts/token-tweaks-ab-remind.mjs",
+      "type": "code",
+      "bytes": 4752,
+      "sha256": "ee44930343e329329bc33629eb784da958445917c2b2ec93b6fa20e64ec49ad2"
+    },
+    {
+      "path": "scripts/token-tweaks-ab-remind.test.mjs",
+      "type": "tests",
+      "bytes": 843,
+      "sha256": "608c8b64494c40420d192febd26305d85e1353e5ee0b641cc1ba30b925e9350d"
     },
     {
       "path": "scripts/token-tweaks-ab.mjs",
