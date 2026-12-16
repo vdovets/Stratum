@@ -20,10 +20,9 @@ export function buildFilter(config = {}) {
 export function apply(ctx, config = {}) {
   const filter = buildFilter(config)
   if (!filter) return
-  const dispose = ctx.tools.restrict(filter)
-  if (typeof ctx.on === 'function') {
-    ctx.on('dispose', () => { try { dispose() } catch { /* уже снято */ } })
-  }
+  // Cordis владеет ограничением через ctx.effect: при остановке плагина
+  // (или агента) ограничение снимается само; события 'dispose' в Cordis нет.
+  ctx.effect(() => ctx.tools.restrict(filter), 'stratum-tool-restrict')
 }
 
 export default { name, inject, apply }

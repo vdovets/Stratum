@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import { buildFilter, apply } from '../presets/tool-restrict/index.js'
 
 const fakeCtx = () => {
-  const calls = []; const handlers = {}
+  const calls = []
+  const effects = []
   return {
-    calls, handlers,
+    calls, effects,
     tools: { restrict(filter) { calls.push(filter); return () => calls.push({ disposed: filter }) } },
-    on(ev, fn) { handlers[ev] = fn },
+    effect(fn, label) { const cleanup = fn(); effects.push({ cleanup, label }); return cleanup },
   }
 }
 
@@ -18,12 +19,13 @@ test('buildFilter: пустой конфиг → no-op; allow/deny нормал�
   assert.deepEqual(buildFilter({ allow: ['bash'], deny: ['bash'] }), { allow: ['bash'], deny: ['bash'] })
 })
 
-test('apply: вызывает tools.restrict и снимает по dispose', () => {
+test('apply: вызывает tools.restrict через ctx.effect и снимает по остановке', () => {
   const ctx = fakeCtx()
   apply(ctx, { allow: ['bash', 'read'] })
   assert.deepEqual(ctx.calls[0], { allow: ['bash', 'read'] })
-  assert.equal(typeof ctx.handlers.dispose, 'function')
-  ctx.handlers.dispose()
+  assert.equal(ctx.effects.length, 1)
+  assert.equal(ctx.effects[0].label, 'stratum-tool-restrict')
+  ctx.effects[0].cleanup()
   assert.equal(ctx.calls.length, 2)
   assert.deepEqual(ctx.calls[1], { disposed: { allow: ['bash', 'read'] } })
 })
