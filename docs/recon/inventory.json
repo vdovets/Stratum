@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T18:10:49.172Z",
-  "commit": "8026f4fd",
+  "generatedAt": "2026-12-16T18:15:23.572Z",
+  "commit": "afdeb478",
   "totals": {
-    "files": 1921,
-    "bytes": 18663239,
+    "files": 1922,
+    "bytes": 18669012,
     "byType": {
-      "docs": 846,
+      "docs": 847,
       "other": 33,
       "config": 242,
       "code": 378,
@@ -16,7 +16,7 @@
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6822949,
+      "docs": 6828722,
       "other": 220519,
       "config": 563831,
       "code": 3432971,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "ca56d1ae10647d87d1db122fa70c02c8233c5bfa38975c20d622fa994947485e"
+    "hash": "32f8b2ae64c5f135bfd9849aa6af07e122ce5e3d07fa3a8453ddec345ab6ad9f"
   },
   "modules": [
     {
@@ -743,8 +743,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 273867,
-      "sha256": "407950cb6a6d44b5a7a07e067d439774852daaf5714c7e8002d091e43e209e47"
+      "bytes": 274489,
+      "sha256": "319cf5d41495653d308816a70dafbc8c707f73a70bae3ef2582e92c420044823"
     },
     {
       "path": "docs/backup-checks.md",
@@ -4509,6 +4509,12 @@
       "sha256": "d97bd2752c7bbabe7fd3ef03d38a9cf571122119f279b0d386262cde3bce6094"
     },
     {
+      "path": "docs/sessions/2026-12-16-memory-spiral-2.md",
+      "type": "docs",
+      "bytes": 5015,
+      "sha256": "eaa150dd4edbdd54f6de9c38eead4fe70baa5f85d7c9197dcf41527cc516b8cd"
+    },
+    {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",
       "type": "docs",
       "bytes": 4157,
@@ -4601,8 +4607,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 35811,
-      "sha256": "03586b2fa46e0f6a212e3a4bb8b16715f3c63d22c0c6dcfeb6d0bde159cbd944"
+      "bytes": 35947,
+      "sha256": "6801b9d7b4062b7d39735e3b78b5188971065c5e6c9ea531c0a23f169ec48ed5"
     },
     {
       "path": "docs/share-sheet-ios.md",
