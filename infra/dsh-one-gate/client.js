@@ -25,10 +25,10 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         fetch(API + '/state', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => { if (j?.ok) setState(j.last) }).catch(() => {})
       }, [])
-      async function run() {
+      async function run(only) {
         setBusy(true); setError('')
         try {
-          const r = await fetch(API + '/run', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' })
+          const r = await fetch(API + '/run', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(only ? { only } : {}) })
           const j = await r.json()
           if (!r.ok || !j.ok) throw new Error(j.message || j.error || ('HTTP ' + r.status))
           setState(j)
@@ -38,8 +38,11 @@ window.__ModuleLoader__.load({
       return h('div', { style: S.page },
         h('div', { style: S.card },
           h('div', { style: S.title }, 'Один гейт'),
-          h('p', { style: S.lead }, 'Один вызов проверяет всё сразу: тесты плагинов, секреты, ссылки, каталог, реестр, бюджет, инвентарь, карту знаний, сессии и портал. Без модели и без сети.'),
-          h('button', { type: 'button', style: S.button, disabled: busy, onClick: run }, busy ? 'Проверяю…' : 'Проверить всё'),
+          h('p', { style: S.lead }, 'Один вызов проверяет всё сразу: тесты плагинов, секреты, ссылки, каталог, реестр, бюджет, инвентарь, карту знаний, сессии, портал, AGENTS, диету AGENTS и карту инструментов. Без модели и без сети.'),
+          h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+            h('button', { type: 'button', style: S.button, disabled: busy, onClick: () => run() }, busy ? 'Проверяю…' : 'Проверить всё'),
+            h('button', { type: 'button', style: S.button, disabled: busy, onClick: () => run(['agents', 'agents-diet']) }, busy ? 'Проверяю…' : 'Проверить AGENTS'),
+          ),
           error ? h('div', { style: S.fail }, error) : null,
           result ? h('div', null,
             h('div', { style: S.status }, `Итог: ${result.passed}/${result.total} ok · ${result.wallMs} мс · ${result.ok ? 'зелёный' : 'есть ошибки'}`),
@@ -50,7 +53,7 @@ window.__ModuleLoader__.load({
             )),
             ...(result.results || []).filter((r) => !r.ok).slice(0, 3).map((r) => h('pre', { key: 'o-' + r.id, style: S.fail }, `${r.id}\n${r.output || r.summary}`)),
           ) : h('div', { style: S.status }, 'Нажмите «Проверить всё» — результат придёт одним ответом.'),
-          h('div', { style: S.status }, 'Плагин @stratum/one-gate 0.1.0'),
+          h('div', { style: S.status }, 'Плагин @stratum/one-gate 0.1.1'),
         ),
       )
     }

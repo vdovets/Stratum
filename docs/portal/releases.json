@@ -51,6 +51,22 @@
     },
     {
       "project": "portal",
+      "version": "1.42.14",
+      "tag": "portal-v1.42.14",
+      "date": "2026-12-16",
+      "commit": "5ce7210",
+      "summary": "feat(ops): add AGENTS check button and tools map registry (#930)"
+    },
+    {
+      "project": "portal",
+      "version": "1.42.13",
+      "tag": "portal-v1.42.13",
+      "date": "2026-12-16",
+      "commit": "1e4b8d1",
+      "summary": "feat(ops): add AGENTS rule guard, session ritual helper and bridge template (#927)"
+    },
+    {
+      "project": "portal",
       "version": "1.42.12",
       "tag": "portal-v1.42.12",
       "date": "2026-12-16",

@@ -32,6 +32,8 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Фикс версии token-tweaks 0.2.2 и установщика live-плагинов | `fix/dsh-install-version-1216` | `.worktrees/fix-dsh-install-1216` | — | в работе | 2026-12-16 |
 | Школа ИТ Stratum и учитель в окне одобрения | `fix/school-mount-1216` | `.worktrees/school-mount-1216` | 917 | в работе | 2026-12-16 |
 | журнал — ночной выпуск 2026-12-16 | `journal/2026-12-16-00` | `.worktrees/journal-2026-12-16-00` | — | в работе | 2026-12-16 |
+| кнопка «Проверить AGENTS» и карта инструментов (комбайн one-gate) | `feat/tools-map-agents-button-1216` | `.worktrees/feat-tools-map-1216` | — | в работе | 2026-12-16 |
+| страж AGENTS, помощник ритуалов и шаблон внешнего моста | `feat/rituals-agents-bridge-1216` | `.worktrees/feat-rituals-1216` | — | в работе | 2026-12-16 |
 | GitHub-цикл 15.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-15` | `.worktrees/github-loop-2026-12-15` | — | в работе | 2026-12-15 |
 | Пульс портала 15.12 — четыре проверки и окно pulse | `chore/pulse-20261215` | `.worktrees/pulse-20261215` | — | в работе | 2026-12-15 |
 | журнал — ночной выпуск 2026-12-15 | `journal/2026-12-15-00` | `.worktrees/journal-2026-12-15-00` | — | в работе | 2026-12-15 |
@@ -117,6 +119,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
 | Handoff — оставшиеся долги после журнала, регламента и minimum | `—` | `—` | — | handoff | 2026-12-16 |
+| Handoff — резервный VPN Xray/3x-ui, SSH-тоннели и XRDP | `—` | `—` | — | handoff | 2026-12-16 |
 | Плагины окна/стражей/диеты, диета AGENTS и статьи | `feat/token-plugins-1216` | `.worktrees/token-plugins-1216` | — | PR | 2026-12-16 |
 | Твики экономии, окно перехода и диета AGENTS | `feat/token-tweaks-1216` | `.worktrees/opt-review-1216` | — | PR | 2026-12-16 |
 | Виртуальные папки сессий в DSH (SES-65) | `feat/session-folders-65` | `.worktrees/session-folders-65` | — | готово | 2026-12-14 |
