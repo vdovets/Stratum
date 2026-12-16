@@ -1,21 +1,21 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-16T16:39:55.132Z · коммит 9fbfe470
-Файлов: 1875 · байт: 18468284 · модулей/PL: 36 (с кодом 27) · страниц портала: 64 · сущностей реестра: 359
-Хеш проекта: ae05d942cd90a65de94649c4613cc2cbfc192c770dcbe328a749a0bdb850ad6c
+Снимок: 2026-12-16T15:53:31.845Z · коммит 7edcaec4
+Файлов: 1859 · байт: 18438875 · модулей/PL: 36 (с кодом 27) · страниц портала: 64 · сущностей реестра: 358
+Хеш проекта: ed909c4c2297e49040bad989cdc51ef334c4179684a415d118c23cccd134bdb1
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 96 | 5817850 |
-| code | 369 | 3389646 |
-| config | 240 | 551043 |
+| code | 367 | 3409661 |
+| config | 238 | 547680 |
 | data | 2 | 150621 |
-| docs | 823 | 6713532 |
-| other | 33 | 220519 |
-| shell | 77 | 262197 |
-| tests | 235 | 1362876 |
+| docs | 813 | 6662958 |
+| other | 33 | 217508 |
+| shell | 77 | 262245 |
+| tests | 233 | 1370352 |
 
 ## Модули
 
@@ -31,14 +31,14 @@
 | PL-08 | dsh-plugin-vetting | 0.5.6 | 0 |  | ⚠️ установлен, `plugin_vet` падает на своей схеме (`noteZh` при `additionalPrope |
 | PL-09 | dsh-session-manager | 0.7.13 | 0 |  | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
 | PL-10 | @stratum/pwa-brand | 0.3.0 | 24 | 5fb8e28658ad | ✅ установлен 06.12, владелец проверил на iPhone |
-| PL-11 | @stratum/control | 0.8.0 | 19 | c135aebefc4d | ✅ установлен, `link:/workspace/infra/dsh-control` |
+| PL-11 | @stratum/control | 0.8.0 | 19 | 7c93fb866e31 | ✅ установлен, `link:/workspace/infra/dsh-control` |
 | PL-12 | @stratum/approval-telegram | 0.3.0 | 11 | 1c5bef858183 | ✅ 0.3.0 установлена и активна 07.12 |
 | PL-13 | @stratum/push | 0.1.1 | 14 | d68bcee8e8f8 | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
 | PL-14 | @stratum/question-telegram | 0.1.0 | 9 | b92d42792d78 | ✅ установлен и активен 07.12, `link:/workspace/infra/questions-plugin` |
 | PL-15 | @stratum/tags | 0.1.1 | 17 | 1b183cd2a5ed | ✅ готово в `infra/dsh-tags`, установка — шаг деплоя 1.18.0 |
 | PL-16 | @stratum/reconnect | 0.1.1 | 9 | 218abf56c4c8 | ✅ 0.1.1 выложено 10.12 (PR #360, squash f34a1e8): `link:/workspace/infra/dsh-rec |
 | PL-17 | @stratum/registry | 0.1.0 | 9 | 18112041f270 | ✅ 14.12: установлен в профиль (`application: applied`), мост 1.32.0 выложен, `GE |
-| PL-18 | @stratum/spiral-home | 0.5.0 | 26 | 763eb2f58566 | 🕓 0.5.0: вкладка «Твики → Пресеты» + каталог пресетов; тесты; в профиле 0.2.0 — |
+| PL-18 | @stratum/spiral-home | 0.5.0 | 26 | 97fb3575e8d9 | 🕓 0.5.0: вкладка «Твики → Пресеты» + каталог пресетов; тесты; в профиле 0.2.0 — |
 | PL-19 | @stratum/session-folders | 0.1.0 | 10 | 0d27f3181a77 | ✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Play |
 | PL-20 | @stratum/spiral-notes | 0.2.2 | 8 | c8ce0e21d080 | 🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер по |
 | PL-21 | @stratum/spiral-bookmarks | 0.3.1 | 8 | 2dfb220ae902 | 🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после  |
@@ -54,7 +54,7 @@
 | PL-31 | @stratum/agent-diet | 0.1.0 | 8 | 390735dbd950 | 🕓 2026-12-16: пакет+тесты; в профиль не включён |
 | PL-32 | @stratum/deferred-tools | 0.3.0 | 7 | ea93cf93aa49 | ✅ 2026-12-16: live 12 инструментов/4316 токенов |
 | PL-33 | @stratum/spiral-guards | 0.1.0 | 7 | 4d50a0ab2af4 | 🕓 2026-12-16: live-плагин; маршрут ok после синхронизации /workspace |
-| PL-34 | @stratum/token-tweaks | 0.2.2 | 9 | 2912d5f5b2d0 | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
+| PL-34 | @stratum/token-tweaks | 0.2.2 | 9 | 66af4fa917d9 | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
 | PL-35 | @stratum/session-handoff | 0.2.1 | 8 | 4c71bac1e1a4 | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
 | PL-36 | @stratum/one-gate | 0.1.0 | 9 | ee69942889e7 | 🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа |
 
