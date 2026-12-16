@@ -857,6 +857,149 @@
           ]
         }
       ]
+    },
+    {
+      "at": "2026-12-16T19:32:29.032Z",
+      "seconds": 36,
+      "questions": 12,
+      "hit1": 8,
+      "hit5": 12,
+      "mrr": 0.819,
+      "tokens_per_query": 2429,
+      "rows": [
+        {
+          "q": "куда уходят бэкапы и как проверить их целостность",
+          "expect": "docs/offsite-backup.md",
+          "rank": 2,
+          "tokens": 2451,
+          "top": [
+            "docs/backup-checks.md",
+            "docs/offsite-backup.md",
+            "docs/telegram-bridge.md"
+          ]
+        },
+        {
+          "q": "что писать в карточке сессии",
+          "expect": "docs/spiral/protocol.md",
+          "rank": 1,
+          "tokens": 2147,
+          "top": [
+            "docs/spiral/protocol.md",
+            "docs/knowledge-map.md",
+            "docs/public/protocol.md"
+          ]
+        },
+        {
+          "q": "как работает поиск по смыслу по документам",
+          "expect": "docs/memory-search.md",
+          "rank": 1,
+          "tokens": 2611,
+          "top": [
+            "docs/memory-search.md",
+            "docs/decisions/0010-journal-search.md",
+            "docs/mathematics.md"
+          ]
+        },
+        {
+          "q": "почему ollama ограничена по ядрам и свопу",
+          "expect": "docs/history/2026-12-13-ollama-limits.md",
+          "rank": 2,
+          "tokens": 2268,
+          "top": [
+            "infra/ollama/README.md",
+            "docs/history/2026-12-13-ollama-limits.md",
+            "infra/dsh-laptop/README.md"
+          ]
+        },
+        {
+          "q": "правила веток и версий перед PR",
+          "expect": "docs/branch-guard.md",
+          "rank": 1,
+          "tokens": 2402,
+          "top": [
+            "docs/branch-guard.md",
+            "docs/github-rules.md",
+            "docs/parallel-sessions.md"
+          ]
+        },
+        {
+          "q": "как синхронизируются параллельные сессии",
+          "expect": "docs/parallel-sessions.md",
+          "rank": 3,
+          "tokens": 2864,
+          "top": [
+            "docs/knowledge-map.md",
+            "docs/agents-details.md",
+            "docs/parallel-sessions.md"
+          ]
+        },
+        {
+          "q": "что такое стражи сессии и что они проверяют",
+          "expect": "docs/spiral/protocol.md",
+          "rank": 1,
+          "tokens": 2414,
+          "top": [
+            "docs/spiral/protocol.md",
+            "docs/spiral/README.md",
+            "docs/backlog.md"
+          ]
+        },
+        {
+          "q": "как выдаются и ротируются токены моста",
+          "expect": "docs/stratum-mcp-tokens.md",
+          "rank": 1,
+          "tokens": 2305,
+          "top": [
+            "docs/stratum-mcp-tokens.md",
+            "docs/telegram-bridge.md",
+            "infra/stratum-mcp/rotate/README.md"
+          ]
+        },
+        {
+          "q": "как восстановить сервис после падения",
+          "expect": "docs/recovery.md",
+          "rank": 1,
+          "tokens": 2352,
+          "top": [
+            "docs/recovery.md",
+            "docs/offsite-backup.md",
+            "docs/backup-checks.md"
+          ]
+        },
+        {
+          "q": "как устроены кросс-тесты контура",
+          "expect": "docs/recon/PLAN.md",
+          "rank": 2,
+          "tokens": 2474,
+          "top": [
+            "docs/recon/HANDOVER.md",
+            "docs/recon/PLAN.md",
+            "docs/knowledge-map.md"
+          ]
+        },
+        {
+          "q": "какие плагины стоят и почему им доверяем",
+          "expect": "docs/dsh-plugins.md",
+          "rank": 1,
+          "tokens": 2474,
+          "top": [
+            "docs/dsh-plugins.md",
+            "docs/spiral/ideas-2026-12-12.md",
+            "docs/control-and-safety.md"
+          ]
+        },
+        {
+          "q": "как деплоить телеграм-бота",
+          "expect": "docs/telegram-bridge.md",
+          "rank": 1,
+          "tokens": 2383,
+          "top": [
+            "docs/telegram-bridge.md",
+            "docs/tgbridge-deploy-log.md",
+            "docs/archive-sync.md"
+          ]
+        }
+      ]
     }
   ]
 }

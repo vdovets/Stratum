@@ -383,7 +383,7 @@ window.__ModuleLoader__.load({
       if (!type) return h('p', { style: S.empty }, 'Данных о типе памяти нет.')
       const history = type.history || []
       const cell = { padding: '3px 6px', textAlign: 'left', borderTop: '1px solid var(--dsw-alias-border-l1, #ddd)' }
-      return h('section', { style: { ...S.section, marginTop: '14px' }, 'data-memory-type': type.id },
+      return h('section', { style: { ...S.section, marginTop: '14px' }, 'data-memory-type': type.id, role: 'tabpanel', 'aria-label': type.title },
         h('div', { style: S.rowTop },
           h('div', {},
             h('h3', { style: S.h3 }, type.title),

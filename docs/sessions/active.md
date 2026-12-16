@@ -32,6 +32,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Карта правил портала — обновляемая вкладка | `feat/rules-map-1216` | `.worktrees/rules-map-1216` | — | в работе | 2026-12-16 |
 | Один гейт, авто-красное окно, локальная ИИ и A/B | `feat/one-gate-1216` | `.worktrees/one-gate-1216` | — | в работе | 2026-12-16 |
 | Память Spiral — «да» владельца: пилот маячков и Аватар отдельной сессией | `docs/spiral-memory-owner-yes-1` | `.worktrees/spiral-memory-owner-yes-1` | — | в работе | 2026-12-16 |
+| Память Spiral — вкладки типов, здоровье и возврат качества | `feat/memory-tabs-1216` | `.worktrees/memory-tabs-1216` | — | в работе | 2026-12-16 |
 | Память Spiral — границы и пилот маячков | `docs/spiral-memory-1` | `.worktrees/spiral-memory-1` | — | в работе | 2026-12-16 |
 | Плагин стражей на математике | `feat/guard-plugin-1216` | `.worktrees/guard-plugin-1216` | — | в работе | 2026-12-16 |
 | Регламент — один открытый долг на задачу (шум host-pulse) | `fix/reglament-dedup-1216` | `.worktrees/reglament-dedup-1216` | — | в работе | 2026-12-16 |
