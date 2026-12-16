@@ -108,7 +108,9 @@ def page(shell):
         + '<p>Один systemd-таймер на задачу → <code>infra/reglament/run.sh &lt;id&gt; '
           '\x27&lt;команда&gt;\x27</code> → <code>docker exec</code> в <code>dsh</code> с умолчанием '
           '<code>flock</code> от наложения; лог — <code>/var/log/reglament-&lt;id&gt;.log</code>; '
-          'код ≠ 0 — строка P2 в <code>inbox/duty/ledger.md</code>; каждый прогон — строка в '
+          'код ≠ 0 — строка P2 в <code>inbox/duty/ledger.md</code>, но пока открытый долг '
+          'этой задачи с тем же кодом есть, повтор пишется только в лог и '
+          '<code>inbox/reglament/runs.jsonl</code>; каждый прогон — строка в '
           '<code>inbox/reglament/runs.jsonl</code>. Секреты (Telegram, почта, GitHub) живут только '
           'в контейнере. Норма — тишина, проблема — уведомление.</p>'
         + '<h2>Задачи</h2>' + tasks_page.body()

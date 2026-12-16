@@ -26,7 +26,7 @@
 | `cross-test.*` | `bash scripts/cross-test-run.sh` | воскресенье 10:00 |
 | `dmarc.*` | `bash scripts/dmarc-run.sh` | одноразово 26.12 10:00 МСК |
 | `savings-weekly.*` | `node scripts/savings-report.mjs --tg --mail` | Пн 09:15 |
-| `run.sh` | общий запуск: flock от наложения, лог `/var/log/reglament-<id>.log`, при коде ≠ 0 — строка в `inbox/duty/ledger.md` |
+| `run.sh` | общий запуск: flock от наложения, лог `/var/log/reglament-<id>.log`, при коде ≠ 0 — строка в `inbox/duty/ledger.md` (повтор с тем же кодом не плодит дубли, пока открытый долг этой задачи не закрыт) |
 
 `run.sh` дублирует логи в `inbox/reglament/logs/<id>.log` (их читает сторож) и пишет журнал запусков в `inbox/reglament/runs.jsonl` (для отчёта «Сэкономлено») и вызывает `docker exec -w /workspace dsh sh -c '<команда>'`: секреты
 (Telegram, GitHub) и доступ к DSH API живут в контейнере, на хост их не копируем —

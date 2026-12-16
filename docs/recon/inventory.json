@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:35:11.205Z",
-  "commit": "eda28747",
+  "generatedAt": "2026-12-16T16:44:00.218Z",
+  "commit": "2b5029c8",
   "totals": {
-    "files": 1873,
-    "bytes": 18459042,
+    "files": 1875,
+    "bytes": 18467725,
     "byType": {
-      "docs": 822,
+      "docs": 823,
       "other": 33,
       "config": 240,
       "code": 368,
-      "tests": 235,
+      "tests": 236,
       "assets": 96,
       "data": 2,
       "shell": 77
     },
     "typeBytes": {
-      "docs": 6709672,
+      "docs": 6713008,
       "other": 217508,
-      "config": 551060,
-      "code": 3387644,
-      "tests": 1362490,
+      "config": 551446,
+      "code": 3387863,
+      "tests": 1366384,
       "assets": 5817850,
       "data": 150621,
-      "shell": 262197
+      "shell": 263045
     },
     "modules": 36,
     "codeModules": 27,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "7eb176555412b1279534fb2217cd030e6e30662a698ed68813433c17609abeef"
+    "hash": "34b4e4282e7811c1379c77d91bcfd08342a4407491377c5e861436b9037986d0"
   },
   "modules": [
     {
@@ -623,8 +623,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 17010,
-      "sha256": "87d72ae479fc266faa91c94cba0403d2a487d35f92406d1e68b8cc39beb80ee2"
+      "bytes": 17160,
+      "sha256": "d9b40a578ae4128becc9ccc4f457d3e6f0eba7fe9da259d3a40a0e46f31cb0d5"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -2214,7 +2214,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111876,
-      "sha256": "7b5c087d3cb4f2a97d43d28d618f29c74a1de4b4ce7cd464a68c80383374b3c2"
+      "sha256": "b737a132a79dbf0bfeee97632a2a2e09232f08bf6f1ef76dd3c0402549402bd2"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2231,8 +2231,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 46771,
-      "sha256": "85cdd1f5f12309710a015a23bcacb80610a2e1208de86789e28f5ae9f2790e6a"
+      "bytes": 47049,
+      "sha256": "a90af77d849ff3bde53c4a9bc6d43e99048238fdafb5979c4af88f5ebaba90d4"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2321,8 +2321,8 @@
     {
       "path": "docs/portal/engine_page.py",
       "type": "code",
-      "bytes": 6619,
-      "sha256": "8714527251ffd16d37ab2735df1d35625052e14b3d2984967420b822ff446e0b"
+      "bytes": 6838,
+      "sha256": "b6e3b17b890c70e8288594f5bf51edd057f6fa56973ffdb0910723b0dc8714c3"
     },
     {
       "path": "docs/portal/guide.md",
@@ -2483,8 +2483,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 15951,
-      "sha256": "b5ca65d51008cde93d85a05d152e3addad5ad08750b4a053bb1cb00439db7d87"
+      "bytes": 16187,
+      "sha256": "2b5588a3ecf0ef443246a642e7f9fcd061c256580d7e8c3ff45706e3d95510d4"
     },
     {
       "path": "docs/portal/second-opinion.md",
@@ -4391,8 +4391,8 @@
     {
       "path": "docs/sessions/2026-12-16-journal-finance.md",
       "type": "docs",
-      "bytes": 1958,
-      "sha256": "352cf1979338ac3ed59873187bb049bd77590f5c6ed188885d8ea02434373e7d"
+      "bytes": 1977,
+      "sha256": "daf438e4880ad056ec70745e87e3c859b2afe1c49bb0b78fe8796f46b4673062"
     },
     {
       "path": "docs/sessions/2026-12-16-journal-release.md",
@@ -4431,6 +4431,12 @@
       "sha256": "ea5b6309390b4394db850f51b10d85f95d65e485c4bf43dc130e2870fe38c08d"
     },
     {
+      "path": "docs/sessions/2026-12-16-reglament-dedup.md",
+      "type": "docs",
+      "bytes": 2641,
+      "sha256": "37052aa53f04ed9ecf3824218436c055d7899feb22d2833b428513b060f2a0c0"
+    },
+    {
       "path": "docs/sessions/2026-12-16-school-1.md",
       "type": "docs",
       "bytes": 4828,
@@ -4458,7 +4464,7 @@
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 33630,
-      "sha256": "8e364ecec6af19facbea260ae4eabdc93e6808767ca628013ee1875a33efb304"
+      "sha256": "55ec2f5e779c1865f4b536c036a0d30c5b95603a622167427588944f83814758"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4613,8 +4619,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 8973,
-      "sha256": "e7f25606a628a8cdd70ca8caec25701b0e9e54fc3f7bbf2d5370cbfe4f2b4ca4"
+      "bytes": 9225,
+      "sha256": "254cbf6375bd0c596717828f6f935d5215bb40c68e4f2139404c7e5c130e759d"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -7145,14 +7151,14 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 5365,
-      "sha256": "ac822079cab45180b56bf4ac0303c79f42711553953f8f61959ccebfb9f189ce"
+      "bytes": 5511,
+      "sha256": "98fe489b6206674067ac3e27a1cc6460a9fe7f88a4f9829ccd202bd7e1e94711"
     },
     {
       "path": "infra/reglament/run.sh",
       "type": "shell",
-      "bytes": 1533,
-      "sha256": "ccfbb6a43ffe9d3ee3cf587ffa6f1a217c9d3cee8bf891805c2155ad4f23c3de"
+      "bytes": 2381,
+      "sha256": "7b6a5bd7d32e014b3472c6fa3bd4d76ea937a97d37203c82d8e366a760ff7bd2"
     },
     {
       "path": "infra/reglament/savings-weekly.service",
@@ -11431,6 +11437,12 @@
       "type": "tests",
       "bytes": 4530,
       "sha256": "9dff9eb2b5123716199e271bc7ff7b4bc01abec4759c50957926703667300775"
+    },
+    {
+      "path": "scripts/reglament-run.test.mjs",
+      "type": "tests",
+      "bytes": 3894,
+      "sha256": "48bb34ed3fc26e144fbdf4742fc4a017d9747d8d4059a4e3b1f0303c4aa7d671"
     },
     {
       "path": "scripts/release-history.mjs",
