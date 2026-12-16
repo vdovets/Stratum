@@ -17,32 +17,27 @@ const DEFAULTS = { port: 8413, host: '127.0.0.1', timeout: 8000, callTimeout: 18
 export const TOOLS = [
   {
     name: 'mcp_servers',
-    description: 'Список MCP-серверов шлюза (имена и статус). Зови, если не знаешь, какие серверы доступны.',
+    description: 'MCP-серверы шлюза: имя, статус, число инструментов, задержка.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
     name: 'mcp_tools',
-    description: 'Каталог инструментов MCP-серверов по требованию: server (обязателен имя сервера) и/или query (фильтр). Возвращает «server/tool — зачем» без полных схем.',
+    description: 'Каталог инструментов: server и/или query; строки «server/tool — зачем».',
     inputSchema: {
       type: 'object',
-      properties: { server: { type: 'string', description: 'имя сервера (mcp_servers)' }, query: { type: 'string', description: 'подстрока поиска' } },
+      properties: { server: { type: 'string' }, query: { type: 'string' } },
       additionalProperties: false,
     },
   },
   {
     name: 'mcp_call',
-    description: 'Вызвать инструмент MCP-сервера: server, tool, arguments (объект ровно как в схеме инструмента).',
+    description: 'Вызвать инструмент MCP-сервера: server, tool, arguments.',
     inputSchema: {
       type: 'object',
       properties: { server: { type: 'string' }, tool: { type: 'string' }, arguments: { type: 'object' } },
       required: ['server', 'tool'],
       additionalProperties: false,
     },
-  },
-  {
-    name: 'mcp_status',
-    description: 'Живость MCP-серверов шлюза: доступен ли, число инструментов, задержка, ошибка.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
 ]
 
@@ -167,8 +162,7 @@ export function makeGateway(servers = {}, opts = {}) {
     async handle(request) {
       const name = request.params?.name; const args = request.params?.arguments ?? {}
       if (!TOOLS.some((t) => t.name === name)) return refuse(request.id, `unknown tool: ${name}`, -32601)
-      if (name === 'mcp_servers') return text(request.id, Object.keys(servers).join(', ') || 'серверы не настроены')
-      if (name === 'mcp_status') return text(request.id, await this.status())
+      if (name === 'mcp_servers') return text(request.id, await this.status())
       if (name === 'mcp_tools') {
         const q = String(args.query || '').toLowerCase().trim()
         const names = args.server ? [String(args.server)] : Object.keys(servers)

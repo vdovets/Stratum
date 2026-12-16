@@ -22,12 +22,12 @@ const answer = (body) => body.method === 'tools/list'
   ? { tools: [{ name: body.params?.x || 'a', description: 'Первое предложение. Второе.' }] }
   : { content: [{ type: 'text', text: 'ok:' + body.params?.name }] }
 
-test('4 мета-инструмента и маленькая схема', () => {
+test('3 мета-инструмента и маленькая схема', () => {
   const { tools } = toolList()
-  assert.equal(tools.length, 4)
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['mcp_call', 'mcp_servers', 'mcp_status', 'mcp_tools'])
+  assert.equal(tools.length, 3)
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['mcp_call', 'mcp_servers', 'mcp_tools'])
   const size = JSON.stringify(tools).length
-  assert.ok(size < 2000, `схема выросла: ${size} символов`)
+  assert.ok(size < 1500, `схема выросла: ${size} символов`)
 })
 
 test('oneLine: первая фраза и предел 140', () => {
@@ -54,7 +54,7 @@ test('gateway: каталог по серверам, фильтр и вызов 
   const init = await rpc(port, { jsonrpc: '2.0', id: 1, method: 'initialize' })
   assert.equal(init.result.serverInfo.name, 'spiral-home-mcp-gateway')
   const list = await rpc(port, { jsonrpc: '2.0', id: 2, method: 'tools/list' })
-  assert.equal(list.result.tools.length, 4)
+  assert.equal(list.result.tools.length, 3)
   const all = await rpc(port, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'mcp_tools', arguments: {} } })
   assert.match(all.result.content[0].text, /plane\/get_issue — Достать задачу\./)
   assert.doesNotMatch(all.result.content[0].text, /Лишнее/)
@@ -64,10 +64,8 @@ test('gateway: каталог по серверам, фильтр и вызов 
   assert.equal(call.result.content[0].text, 'called:get_issue')
   const bad = await rpc(port, { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'mcp_call', arguments: { server: 'nope', tool: 'x' } } })
   assert.ok(bad.error && /неизвестный сервер/.test(bad.error.message))
-  const status = await rpc(port, { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'mcp_status', arguments: {} } })
-  assert.match(status.result.content[0].text, /plane: ok, инструментов 2/)
   const servers = await rpc(port, { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'mcp_servers', arguments: {} } })
-  assert.equal(servers.result.content[0].text, 'plane')
+  assert.match(servers.result.content[0].text, /plane: ok, инструментов 2/)
   a.close(); srv.close()
 })
 
@@ -75,7 +73,7 @@ test('gateway: пустой конфиг не падает', async () => {
   const gw = makeGateway({})
   const s = createServer(gw); s.listen(0, '127.0.0.1'); await once(s, 'listening'); const port = s.address().port
   const servers = await rpc(port, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'mcp_servers', arguments: {} } })
-  assert.equal(servers.result.content[0].text, 'серверы не настроены')
+  assert.match(servers.result.content[0].text, /серверы не настроены/)
   const tools = await rpc(port, { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'mcp_tools', arguments: {} } })
   assert.equal(tools.result.content[0].text, 'ничего не найдено')
   s.close()
