@@ -21,6 +21,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
 | L4 живой прогон tgbridge-test | `docs/portal-l4-deploy-1` | `.worktrees/portal-l4-deploy-1` | — | в работе | 2026-12-16 |
 | bridge.bat в base64 и CRLF — один файл без ошибок cmd | `fix/bridge-bat-encoding-1216` | `.worktrees/fix-bridge-bat-1216` | — | в работе | 2026-12-16 |
+| op-guard и реестр опыта — универсальные стражи из аудита | `feat/experience-op-guard-1216` | `.worktrees/feat-experience-1216` | — | в работе | 2026-12-16 |
 | Админ-операции скриптами и мост ноутбука одной кнопкой | `fix/admin-scripts-bridge-1216` | `.worktrees/admin-scripts-1216` | #918 | в работе | 2026-12-16 |
 | Глобальное правило без ИИ и стражи-скрипты | `feat/no-ai-rule-1216` | `.worktrees/no-ai-rule-1216` | — | в работе | 2026-12-16 |
 | ИИ-твики галками, статья «мини-ИИ часть 2», handoff | `feat/local-ai-tweaks-1216` | `.worktrees/local-ai-tweaks-1216` | — | в работе | 2026-12-16 |
