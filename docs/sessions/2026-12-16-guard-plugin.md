@@ -3,9 +3,9 @@ topic: Плагин стражей на математике
 branch: feat/guard-plugin-1216
 worktree: .worktrees/guard-plugin-1216
 pr: —
-status: PR
+status: в работе
 date: 2026-12-16
-guards: pending
+guards: логик 3, навигатор 1, методист 1
 ---
 # Сессия 2026-12-16 — плагин @stratum/spiral-guards
 ## Цель и контракт

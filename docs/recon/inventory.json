@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T11:27:26.971Z",
-  "commit": "341fd099",
+  "generatedAt": "2026-12-16T11:27:54.382Z",
+  "commit": "d1a317f5",
   "totals": {
     "files": 1784,
-    "bytes": 17979857,
+    "bytes": 17979930,
     "byType": {
       "docs": 785,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6544844,
+      "docs": 6544917,
       "other": 207375,
       "config": 477383,
       "code": 3219706,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "acbe0fd8851ca6e73e672906910dd68a9d20379842cea8551511fbd8e1a55a40"
+    "hash": "feebe5cad05601343799ec66ce83830bf9e17638a97afc2003695809b4b1d12d"
   },
   "modules": [
     {
@@ -4235,8 +4235,8 @@
     {
       "path": "docs/sessions/2026-12-16-guard-plugin.md",
       "type": "docs",
-      "bytes": 2699,
-      "sha256": "7d1190a1d73bd15591882b58577dbdb160f30240359bbbeb82f4e58cdfda5db0"
+      "bytes": 2759,
+      "sha256": "8a503d14d9db89ee2b4f11b84b2438488bb383d461523768a2f69b28e155af65"
     },
     {
       "path": "docs/sessions/2026-12-16-journal-release.md",
@@ -4265,8 +4265,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 31292,
-      "sha256": "dbabb504846123121f87778068a3c9e0750ddfa60b15426a0edf1bab07fd2170"
+      "bytes": 31305,
+      "sha256": "8704846ec20dbba83b2396b0a64f1dc41eeea219712266a73f7be5c5cdeddc81"
     },
     {
       "path": "docs/share-sheet-ios.md",
