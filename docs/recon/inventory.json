@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T05:45:28.520Z",
-  "commit": "03cb589",
+  "generatedAt": "2026-12-16T06:01:44.793Z",
+  "commit": "60f100c",
   "totals": {
     "files": 1685,
-    "bytes": 17650817,
+    "bytes": 17653500,
     "byType": {
       "docs": 741,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 70
     },
     "typeBytes": {
-      "docs": 6350269,
+      "docs": 6352952,
       "other": 207375,
       "config": 442069,
       "code": 3146449,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "6539a477f188edd98c2cb0ff45c4247cdf1684db9bca26990fd0963a327ad41c"
+    "hash": "e69e6afd2fa50d4ccbba8ad1337415cd0d9c219a43dcd1e95876c4aa557f4fd1"
   },
   "modules": [
     {
@@ -911,8 +911,8 @@
     {
       "path": "docs/experiments/deferred-loading.md",
       "type": "docs",
-      "bytes": 7623,
-      "sha256": "e885247840535059d2b90af5c063b1daf04ed7255420cee85fb2b738cbb75bef"
+      "bytes": 10306,
+      "sha256": "b7f0221f539613230d8da86c4af920b1c72fbc3f9038a74e733d8bd52350b03b"
     },
     {
       "path": "docs/experiments/dsh-spike-probe/approval-overlay.yml",
