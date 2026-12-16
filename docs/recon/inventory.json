@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:33:10.162Z",
-  "commit": "c8a57c2e",
+  "generatedAt": "2026-12-16T16:33:16.571Z",
+  "commit": "1bd147e1",
   "totals": {
     "files": 1870,
-    "bytes": 18448416,
+    "bytes": 18448426,
     "byType": {
       "docs": 819,
       "other": 33,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 6699096,
       "other": 217508,
-      "config": 551010,
+      "config": 551020,
       "code": 3387644,
       "tests": 1362490,
       "assets": 5817850,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "64ee5d2260c5e50ad982354f0c6f95fcc83eeb1ebb082c174991d55afda1b756"
+    "hash": "a16cbec4a0c8a78f1f5508563009c7c53bd8d9c0b325400082e6dfad75375655"
   },
   "modules": [
     {
@@ -2243,8 +2243,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1157,
-      "sha256": "a51810a11f35c376a286fb0f09c7258d3d3f03f071581897c91a250776feca3c"
+      "bytes": 1167,
+      "sha256": "d0fffac116b6489f8bb384117cc27775942baddc9ce0ad93600588ca787c3e9e"
     },
     {
       "path": "docs/portal/code_page.py",
