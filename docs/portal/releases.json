@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.42.5",
+      "tag": "portal-v1.42.5",
+      "date": "2026-12-16",
+      "commit": "9a083ea",
+      "summary": "docs(portal): bump version for L4 test statuses (#914)"
+    },
+    {
+      "project": "portal",
       "version": "1.42.4",
       "tag": "portal-v1.42.4",
       "date": "2026-12-16",

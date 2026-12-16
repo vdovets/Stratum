@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // A/B твиков экономии по журналам сессий: до/после точки включения.
 // Только чтение; локальная ИИ (--local-ai) необязательна, с таймаутом и фолбэком.
-//   node scripts/token-tweaks-ab.mjs [--after 2026-12-16T13:00:00Z] [--days 14] [--json] [--local-ai]
+//   node scripts/token-tweaks-ab.mjs [--after 2026-12-16T13:00:00Z] [--days 14] [--root /workspace] [--json] [--local-ai]
+// Галка localAiExplain в var/token-tweaks.json включает черновик так же, как --local-ai; сбой не ломает отчёт.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { homedir } from 'node:os'
@@ -102,7 +103,11 @@ async function main() {
     return
   }
   console.log(report.join('\n'))
-  if (flag('local-ai')) {
+  const rootDir = opt('root', process.env.DSH_WORKSPACE || process.cwd())
+  let settings = { localAiEnabled: true, localAiExplain: false }
+  try { const j = JSON.parse(readFileSync(path.join(rootDir, 'var', 'token-tweaks.json'), 'utf8')); if (typeof j.localAiEnabled === 'boolean') settings.localAiEnabled = j.localAiEnabled; if (typeof j.localAiExplain === 'boolean') settings.localAiExplain = j.localAiExplain } catch { /* default off */ }
+  const wantAi = flag('local-ai') || (settings.localAiEnabled && settings.localAiExplain)
+  if (wantAi) {
     // Необязательный черновик: таймаут 12 с; при любой ошибке детерминированный отчёт выше уже напечатан.
     try {
       const { askOllama } = await import('./local-ai.mjs')

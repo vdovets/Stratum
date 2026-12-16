@@ -1,5 +1,10 @@
 # Журнал изменений портала
 
+## 1.42.6 — 16.12.2026
+
+- Вкладка «ИИ-разгрузка» в `@stratum/token-tweaks` 0.2.0, черновик handoff `@stratum/session-handoff` 0.2.0, CLI `scripts/local-ai-tasks.mjs`.
+- Тема №96 в копилке статей; второе мнение Perplexity — в долгах.
+
 ## 1.42.5 — 16.12.2026
 
 - L4: живые статусы тестов (`39 PASS / 3 FAIL`) в `docs/portal/test-status.json`; карта прогона обновлена.
