@@ -41,6 +41,14 @@ test('developer has lazy skill config and no MCP; minimum has no skill plugins',
   assert.ok(!minimum.includes('dsh-mcp-client'))
 })
 
+test('every preset includes the local memory search tool and tool-restrict', () => {
+  for (const [id, expect] of Object.entries(REQUIRED)) {
+    const text = read(expect.file)
+    assert.match(text, /- id: memory-local\n\s+name: '@stratum\/memory-local'/, `${id}: memory-local row`)
+    assert.equal((text.match(/id: memory-local/g) || []).length, 1, `${id}: one memory-local row`)
+  }
+})
+
 test('every preset restricts inherited global tools to its own plugin set', () => {
   for (const [id, expect] of Object.entries(REQUIRED)) {
     const text = read(expect.file)

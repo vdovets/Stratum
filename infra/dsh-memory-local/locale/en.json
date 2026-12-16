@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Local memory search",
+    "description": "Host tool memory_search: local FTS5/BM25 search over project docs, session cards, inbox and recall history. Offline, no AI."
+  }
+}

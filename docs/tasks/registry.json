@@ -235,6 +235,24 @@
       "schedule": "Пн 10:05 МСК",
       "command": "node scripts/token-tweaks-ab-remind.mjs",
       "note": "без ИИ: token-tweaks-ab --json; напоминает, когда набрано ≥10 длинных сессий после точки; Telegram «Хост» + почта; таймер установить после «да»/синхронизации"
+    },
+    {
+      "id": "memory-search",
+      "title": "Догонка индекса памяти (memory-search)",
+      "kind": "host",
+      "unit": "memory-search.timer",
+      "schedule": "ежедневно 04:20 + разброс 15 мин",
+      "command": "bash infra/memory-search/refresh.sh (docker exec memory-index: scripts/memory-search.mjs --build)",
+      "note": "без ИИ: инкрементальная сборка bge-m3 через серверный Ollama, сверка --check, push в Kuma id 29; установка — scripts/install-memory-search-timer.sh"
+    },
+    {
+      "id": "memory-freshness",
+      "title": "Свежесть индекса памяти (Kuma)",
+      "kind": "host",
+      "unit": "memory-freshness.timer",
+      "schedule": "часовой (OnUnitActiveSec=1h)",
+      "command": "bash infra/memory-search/memory-freshness.sh",
+      "note": "без ИИ: builtAt индекса старше 36 ч → Kuma id 31 down; установка — scripts/install-memory-freshness.sh"
     }
   ]
 }

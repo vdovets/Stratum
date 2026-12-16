@@ -122,6 +122,11 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          # Локальный лексический поиск по памяти: инструмент memory_search (scripts/memory.mjs).
+          - id: memory-local
+            name: '@stratum/memory-local'
+            config:
+              root: /workspace
           - id: tool-restrict
             name: ./node_modules/@stratum/spiral-home/presets/tool-restrict/index.js
             config:

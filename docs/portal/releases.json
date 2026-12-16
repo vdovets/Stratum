@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.43.3",
+      "tag": "portal-v1.43.3",
+      "date": "2026-12-16",
+      "commit": "259272c",
+      "summary": "feat(scripts): codify software-first rule and enable OCR (#943)"
+    },
+    {
+      "project": "portal",
       "version": "1.43.2",
       "tag": "portal-v1.43.2",
       "date": "2026-12-16",
