@@ -106,6 +106,8 @@ jobs:
         run: node --test scripts/plane-engine-timer.test.mjs
       - name: Тесты стража рестарта dsh (чужая работа и своя сессия)
         run: node --test scripts/dsh-restart-guard.test.mjs
+      - name: Тесты вставки пресетов в профиль DSH (замена, вставка, бэкап, откат)
+        run: node --test scripts/dsh-profile-presets.test.mjs
       - name: Тест отката установщика ротации (--remove не ставит таймер обратно)
         run: node --test scripts/install-stratum-token-rotation.test.mjs
       - name: Тесты проверки имён плагинов (скоупы, заглушки, вердикты, таблица)

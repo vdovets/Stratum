@@ -135,3 +135,18 @@ context-global restriction would mask every agent». Пустой `{}` — то�
   пресета регистрируются в его скоупе и остаются видимыми.
 - Откат: удалить строку `id: tool-restrict` из пресета в профиле; сессия снова
   получит полный набор инструментов провайдера (как до ограничения/твиков).
+
+## Скрипт вставки в живой профиль (16.12.2026)
+
+Механическая вставка патчей пресетов — `scripts/dsh-profile-presets.mjs` (0 токенов
+модели, тесты — `scripts/dsh-profile-presets.test.mjs`):
+
+- `--check` — dry-run: что заменить (`preset-minimum`, старая версия без `tool-restrict`)
+  и что вставить (`preset-admin`, `preset-planner`, `preset-developer`); проверяет YAML
+  с тегом `!!js`; код 1 — нужны изменения, 0 — уже актуально.
+- `--apply` — бэкап `cordis.patch.yml.bak-presets-<stamp>` (права 600) → запись через
+  tmp+rename → проверка (секции и YAML) → авто-откат при ошибке; рестарт DSH скрипт
+  не делает (отдельно `node scripts/dsh-restart-guard.mjs --apply`).
+- `--rollback [--bak <файл>]` — вернуть последний бэкап `--apply` (или указанный).
+- Профиль по умолчанию — `$DSH_PROFILE_DIR/cordis.patch.yml`; опции `--profile`,
+  `--presets-dir` — проверка на копии. Дубликат пресета в профиле — отказ.
