@@ -51,6 +51,7 @@ export function collectFacts({ card = '', session = process.env.DSH_SESSION_ID |
   const cardAbs = cardPath ? join(ROOT, cardPath) : ''
   const cardText = cardAbs && existsSync(cardAbs) ? readFileSync(cardAbs, 'utf8') : ''
   const cardErrors = cardText ? checkCard(cardText, cardPath) : ['карточка не найдена']
+  const planPortal = /^\s*(?:\d+[.)]\s*)?Портал(?:\s|:|$)/im.test(cardText)
   const portal = run(['node', 'scripts/portal-sync.mjs', '--check', '--base', base])
   const links = run(['node', 'scripts/links-check.mjs'])
   const claims = run(['node', 'scripts/session-claim.mjs', '--list'])
@@ -68,6 +69,7 @@ export function collectFacts({ card = '', session = process.env.DSH_SESSION_ID |
     cardPath,
     cardText,
     cardErrors,
+    planPortal,
     portal: { ok: portal.ok, out: portal.out.slice(0, 800) },
     links: { ok: links.ok, out: links.out.slice(-400) },
     claims: claims.out.slice(0, 1200),
@@ -84,7 +86,7 @@ export function formatBrief(f) {
   lines.push('# Факты для стражей (собраны скриптом, без модели)')
   lines.push('')
   lines.push('## Автопроверки')
-  lines.push(`- карточка: ${f.cardPath || '—'}; ошибок ${f.cardErrors.length}${f.cardErrors.length ? ' — ' + f.cardErrors.join('; ') : ''}`)
+  lines.push(`- карточка: ${f.cardPath || '—'}; ошибок ${f.cardErrors.length}${f.cardErrors.length ? ' — ' + f.cardErrors.join('; ') : ''}; пункт «Портал» в плане: ${f.planPortal ? 'есть' : 'НЕТ'}`)
   lines.push(`- портал (portal-sync): ${f.portal.ok ? 'зелёный' : 'КРАСНЫЙ — ' + f.portal.out.replace(/\n/g, ' ').slice(0, 240)}`)
   lines.push(`- ссылки (links-check): ${f.links.ok ? 'зелёные' : 'КРАСНЫЕ — ' + f.links.out.replace(/\n/g, ' ').slice(0, 240)}`)
   if (f.blocks) {
@@ -93,7 +95,7 @@ export function formatBrief(f) {
   } else {
     lines.push('- «Простыми словами»: журнал сессии не найден (DSH_SESSION_ID пуст или сессия не записана)')
   }
-  lines.push(`- дерево: ${f.status ? f.status.split('\n').length + ' изменённых строк' : 'чисто'}`)
+  lines.push(`- дерево: ${f.status ? f.status.split('\n').map((x) => x.trim()).join(', ') : 'чисто'}`)
   lines.push('')
   lines.push('## Заявки сессий')
   lines.push(f.claims || 'заявок нет')
@@ -140,4 +142,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   else {
     console.log(`карточка: ${facts.cardErrors.length ? 'ошибки ' + facts.cardErrors.length : 'ок'}, портал: ${facts.portal.ok ? 'ок' : 'КРАСНЫЙ'}, ссылки: ${facts.links.ok ? 'ок' : 'КРАСНЫЕ'}, «Простыми словами»: ${facts.blocks ? `${facts.blocks.blocks}/${facts.blockCheck?.need}` : 'нет журнала'}`)
   }
+  const problems = [
+    facts.cardErrors.length ? 'карточка' : '',
+    !facts.planPortal ? 'план без «Портал»' : '',
+    !facts.portal.ok ? 'portal-sync' : '',
+    !facts.links.ok ? 'links-check' : '',
+    facts.blocks && facts.blockCheck && !facts.blockCheck.ok ? 'Простыми словами' : '',
+  ].filter(Boolean)
+  if (problems.length) console.error('внимание стражам: ' + problems.join(', '))
+  process.exitCode = problems.length ? 1 : 0
 }

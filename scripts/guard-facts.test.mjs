@@ -6,6 +6,7 @@ const base = {
   cardPath: 'docs/sessions/a.md',
   cardText: 'Простыми словами: ок',
   cardErrors: [],
+  planPortal: true,
   portal: { ok: true, out: '' },
   links: { ok: true, out: '' },
   claims: 'заявок нет',
@@ -20,13 +21,15 @@ test('formatBrief: собирает автопроверки, заявки, ди
   const text = formatBrief(base)
   assert.match(text, /portal-sync\): зелёный/)
   assert.match(text, /links-check\): зелёные/)
+  assert.match(text, /пункт «Портал» в плане: есть/)
   assert.match(text, /«Простыми словами»: шагов 80, реплик 5, строк 2 \(нужно 2\) — ок/)
   assert.match(text, /## Заявки сессий/)
   assert.match(text, /## Карточка сессии/)
 })
 
-test('formatBrief: красные гейты и отсутствие журнала видны явно', () => {
-  const text = formatBrief({ ...base, portal: { ok: false, out: 'страница не обновлена' }, blocks: null, blockCheck: null, cardErrors: ['больше 40 строк'] })
+test('formatBrief: красные гейты, отсутствие журнала и пункта Портал видны явно', () => {
+  const text = formatBrief({ ...base, portal: { ok: false, out: 'страница не обновлена' }, blocks: null, blockCheck: null, cardErrors: ['больше 40 строк'], planPortal: false })
+  assert.match(text, /пункт «Портал» в плане: НЕТ/)
   assert.match(text, /portal-sync\): КРАСНЫЙ — страница не обновлена/)
   assert.match(text, /журнал сессии не найден/)
   assert.match(text, /ошибок 1/)
