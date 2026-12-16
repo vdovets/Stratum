@@ -468,15 +468,15 @@ updated: 2026-12-16
 
 ## Спираль: стражи сессии (2026-12-09)
 
-Каждая сессия заканчивается тремя стражами (Логик, Навигатор, Методист; логик/навигатор параллельно, методист форком) и строкой отчёта `стражи: логик N, навигатор M, методист K`; карточка сессии — до 40 строк; P1 чинится в этой же сессии, P2/P3 — бэклог; «без субагентов» — только по слову владельца. Подробности и брифы — [docs/spiral/protocol.md](docs/spiral/protocol.md), устав — [docs/spiral/charter.md](docs/spiral/charter.md).
+Каждая сессия заканчивается тремя стражами (Логик, Навигатор, Методист; логик/навигатор параллельно, методист форком) и строкой отчёта `стражи: логик N, навигатор M, методист K`; карточка сессии — до 40 строк; P1 чинится в этой же сессии, P2/P3 — бэклог; «без субагентов» — только по слову владельца. Подробности и брифы — [docs/spiral/protocol.md](../docs/spiral/protocol.md), устав — [docs/spiral/charter.md](../docs/spiral/charter.md).
 
 ## Рестарт DSH (2026-12-10)
 
-DSH не рестартит та сессия, где идёт работа; проверка `node scripts/dsh-restart-guard.mjs` fail-closed, перезапуск только с `--apply`; своя сессия — `--own-session`, обход — `--allow-blind` осознанно. Перед рестартом всё запушено и есть запись в docs; после — проверка входа и графа, свежая ссылка адресно. Подробно — [docs/control-and-safety.md](docs/control-and-safety.md).
+DSH не рестартит та сессия, где идёт работа; проверка `node scripts/dsh-restart-guard.mjs` fail-closed, перезапуск только с `--apply`; своя сессия — `--own-session`, обход — `--allow-blind` осознанно. Перед рестартом всё запушено и есть запись в docs; после — проверка входа и графа, свежая ссылка адресно. Подробно — [docs/control-and-safety.md](../docs/control-and-safety.md).
 
 ## Секреты
 
-Никогда не выводить пароли/токены/ключи/`.env`; не коммитить секреты; приватные ключи — только в `ops/ssh/` (в `.gitignore`). Профиль целиком не читать (только `grep -c` и `plugin_manager list_plugins`); форма секрета — только `bash scripts/secret-shape.sh` (никогда `cat`/маски/`grep` по значениям); перед коммитом `bash scripts/check-secrets.sh`. Правила и страж — [docs/control-and-safety.md](docs/control-and-safety.md) §24, [docs/secrets-contour.md](docs/secrets-contour.md).
+Никогда не выводить пароли/токены/ключи/`.env`; не коммитить секреты; приватные ключи — только в `ops/ssh/` (в `.gitignore`). Профиль целиком не читать (только `grep -c` и `plugin_manager list_plugins`); форма секрета — только `bash scripts/secret-shape.sh` (никогда `cat`/маски/`grep` по значениям); перед коммитом `bash scripts/check-secrets.sh`. Правила и страж — [docs/control-and-safety.md](../docs/control-and-safety.md) §24, [docs/secrets-contour.md](../docs/secrets-contour.md).
 
 ## Терминал (жёсткое правило, 2026-12-05)
 
@@ -511,7 +511,7 @@ DSH не рестартит та сессия, где идёт работа; п�
 
 ## Git
 
-Работа в ветках/деревьях `.worktrees/<задача>`, PR через `node scripts/gh-pr.mjs`, squash-мерж после зелёных проверок; `main` не пушить; `/workspace` — всегда main, `git reset --hard` запрещён (синхронизация только `git pull --ff-only`); коммиты — Conventional Commits по-английски; после мержа — убрать дерево и ветку. Подробно — [docs/parallel-sessions.md](docs/parallel-sessions.md).
+Работа в ветках/деревьях `.worktrees/<задача>`, PR через `node scripts/gh-pr.mjs`, squash-мерж после зелёных проверок; `main` не пушить; `/workspace` — всегда main, `git reset --hard` запрещён (синхронизация только `git pull --ff-only`); коммиты — Conventional Commits по-английски; после мержа — убрать дерево и ветку. Подробно — [docs/parallel-sessions.md](../docs/parallel-sessions.md).
 
 ## Теги релизов (2026-12-13)
 
@@ -527,11 +527,11 @@ DSH не рестартит та сессия, где идёт работа; п�
 
 ## Плагины DSH
 
-Без строгого аудита безопасности плагины не ставим (сеть/процессы/eval/секреты/обфускация); установка — только `plugin_manager`, по одному, с фиксацией версии; строка в `docs/dsh-plugins.md`; откат — снять пакет и перезагрузить DSH. Чек-лист — [docs/dsh-plugins.md](docs/dsh-plugins.md), скилл `plugin-audit`.
+Без строгого аудита безопасности плагины не ставим (сеть/процессы/eval/секреты/обфускация); установка — только `plugin_manager`, по одному, с фиксацией версии; строка в `docs/dsh-plugins.md`; откат — снять пакет и перезагрузить DSH. Чек-лист — [docs/dsh-plugins.md](../docs/dsh-plugins.md), скилл `plugin-audit`.
 
 ## Ревью — часть PR (2026-12-07)
 
-PR с кодом/интерфейсом: `code-review` (две оси) + `ui-review` для страниц; после прогона тестов — ревьюер, после него оптимизатор кода по диффу; P1 — в тот же PR (до 5 правок), P2/P3 — `docs/backlog.md`; ревью не отменяет тесты, `check-secrets.sh` и запись в docs. Проверка — `node scripts/code-review-loop.mjs --check --base origin/main`. Подробно — [docs/skills.md](docs/skills.md).
+PR с кодом/интерфейсом: `code-review` (две оси) + `ui-review` для страниц; после прогона тестов — ревьюер, после него оптимизатор кода по диффу; P1 — в тот же PR (до 5 правок), P2/P3 — `docs/backlog.md`; ревью не отменяет тесты, `check-secrets.sh` и запись в docs. Проверка — `node scripts/code-review-loop.mjs --check --base origin/main`. Подробно — [docs/skills.md](../docs/skills.md).
 
 ## GitHub-ссылки — всегда прямые (2026-12-16)
 
@@ -558,7 +558,7 @@ PR с кодом/интерфейсом: `code-review` (две оси) + `ui-rev
   ни деплоя, ни вопросов, ни «на всякий случай».
 - `(архив)` — точка перехода: сессия считается архивной, владелец в неё больше
   не пишет. Позже её содержимое можно выгрузить в архивное рабочее пространство
-  по [docs/session-archive.md](docs/session-archive.md).
+  по [docs/session-archive.md](../docs/session-archive.md).
 
 ## Агент на сервере (2026-12-14)
 
@@ -573,8 +573,8 @@ PR с кодом/интерфейсом: `code-review` (две оси) + `ui-rev
 
 ## Параллельные сессии
 
-Одна тема — одна сессия; `/workspace` — всегда main и без незакоммиченного (код — в `.worktrees/<задача>`); один файл — один хозяин; `git reset --hard origin/main` в `/workspace` запрещён, синхронизация только `git pull --ff-only`; не больше 2 открытых PR на сессию; конфликт — ветку от свежего `origin/main`; после мержа — убрать дерево и ветку. Полностью (13 пунктов, лимиты, проверки) — [docs/parallel-sessions.md](docs/parallel-sessions.md).
+Одна тема — одна сессия; `/workspace` — всегда main и без незакоммиченного (код — в `.worktrees/<задача>`); один файл — один хозяин; `git reset --hard origin/main` в `/workspace` запрещён, синхронизация только `git pull --ff-only`; не больше 2 открытых PR на сессию; конфликт — ветку от свежего `origin/main`; после мержа — убрать дерево и ветку. Полностью (13 пунктов, лимиты, проверки) — [docs/parallel-sessions.md](../docs/parallel-sessions.md).
 
 ## Кросс-тест (2026-12-14)
 
-Новый объект (стек/домен/таймер/команда/страница/документ/сервис) получает номер в `docs/recon/registry.md` и строку в `matrix.md` в том же PR; цифры — из матрицы, `⏸ waived` — только владелец; раз в неделю отчёт в Telegram «Кросс-тест отчёт» и на stratum@stratum.is; сессия до 65% — переход. Подробно — [docs/recon/PLAN.md](docs/recon/PLAN.md).
+Новый объект (стек/домен/таймер/команда/страница/документ/сервис) получает номер в `docs/recon/registry.md` и строку в `matrix.md` в том же PR; цифры — из матрицы, `⏸ waived` — только владелец; раз в неделю отчёт в Telegram «Кросс-тест отчёт» и на stratum@stratum.is; сессия до 65% — переход. Подробно — [docs/recon/PLAN.md](../docs/recon/PLAN.md).
