@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T15:02:29.898Z",
-  "commit": "1927685e",
+  "generatedAt": "2026-12-16T15:06:58.080Z",
+  "commit": "5b276169",
   "totals": {
     "files": 1853,
-    "bytes": 18391187,
+    "bytes": 18394051,
     "byType": {
       "docs": 810,
       "other": 32,
@@ -16,13 +16,13 @@
       "shell": 75
     },
     "typeBytes": {
-      "docs": 6637862,
+      "docs": 6639601,
       "other": 207375,
       "config": 546995,
       "code": 3409615,
       "tests": 1369449,
       "assets": 5817850,
-      "data": 149496,
+      "data": 150621,
       "shell": 252545
     },
     "modules": 36,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "619b920bdc2bddf0ff65bcd1e2fec91e74d2f4a5a9afb212dd564607e6d23af8"
+    "hash": "329a86f22a2a1f62ede7a0a6ac606fdf069d185f1a8c05ff792e66e602e9a72f"
   },
   "modules": [
     {
@@ -4373,8 +4373,8 @@
     {
       "path": "docs/sessions/2026-12-16-school-1.md",
       "type": "docs",
-      "bytes": 3245,
-      "sha256": "5306e43e17371f69ee40e54579edf81dc45f3c96bb12b0b141a5d5518097c35b"
+      "bytes": 4828,
+      "sha256": "9f25109d0be1dd4acb071aea6cea4959b9144a35b9f20e133ab06cb84bec870c"
     },
     {
       "path": "docs/sessions/2026-12-16-token-plugins.md",
@@ -4397,8 +4397,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 32386,
-      "sha256": "c521d0f4b638fa376c159cc3af0b6f677f4bac77f15e9bacc6be60152e5b28d0"
+      "bytes": 32542,
+      "sha256": "395a81a748a8ddeb20436ffc1441688fb68eb8dc1fe8143a5197437d46939ce7"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4463,8 +4463,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 135624,
-      "sha256": "c78e2ae9821e8701f3e5df2b17052320e094f8cd89c7490089f3a7783c5dae11"
+      "bytes": 136749,
+      "sha256": "5663a4e3e332f507b32b5f29759d3b94ef49f95bc9af7529731359a9be6579e3"
     },
     {
       "path": "docs/spiral/incidents/README.md",
