@@ -159,6 +159,9 @@ if [ "$NO_PORTAL" = 0 ]; then
   # не ждёт ручного --write (инструменты, каталог админ-скриптов, правила).
   if [ -f "$PBUILD/scripts/maps-sync.mjs" ]; then
     node "$PBUILD/scripts/maps-sync.mjs" --write >/dev/null
+    node "$PBUILD/scripts/maps-sync.mjs" --check >/dev/null
+  else
+    echo "   ВНИМАНИЕ: maps-sync нет в origin/main — карты не пересобраны" >&2
   fi
   PORTAL_VERSION="$(sed -n "s/^VERSION = '\([^']*\)'.*/\1/p" "$PBUILD/docs/portal/build.py" | head -1)"
   # Версия портала — та же пара с выкладкой: если тег этой версии уже есть,

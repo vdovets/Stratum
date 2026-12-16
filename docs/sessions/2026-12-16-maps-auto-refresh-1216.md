@@ -17,7 +17,7 @@ guards: логик 1, навигатор 1, методист 1
 3. выкладка и analytics-refresh пересобирают карты — done
 4. точка сборки: поставлено на инвентаризацию — сущности/страницы/файлы внесены в реестр и снимок, `node scripts/inventory.mjs --check` зелёный — done
 5. портал core: страница под изменение обновлена, проверка зелёная — done
-6. карточка, приёмка, PR, one-gate, ревью — в работе
+6. карточка, приёмка, PR #935, one-gate, ревью — в работе
 ## Сделано
 - `scripts/maps-sync.mjs`: tools-map + admin-scripts-catalog + rules-map (`--check`/`--write`); тест 3/3.
 - `scripts/deploy-tgbridge.sh`: перед сборкой портала в PBUILD вызывает `maps-sync --write`.
@@ -25,7 +25,7 @@ guards: логик 1, навигатор 1, методист 1
 - `docs/tools/registry.json` (16), `docs/admin-scripts.md` (21), `AGENTS.md`, `docs/tasks/registry.json`, `docs/portal/README.md`, CHANGELOG, build.py 1.43.1.
 ## Проверки
 - node --test scripts/maps-sync.test.mjs scripts/tools-map.test.mjs scripts/admin-scripts-catalog.test.mjs scripts/rules-map.test.mjs — 13/13; maps-sync --check; bash -n.
-- one-gate 14/14, pr-ready/check-branch/check-secrets — после коммита.
+- check-secrets (до коммита), one-gate 14/14, pr-ready — зелёные; bash -n; maps-sync --check 3/3.
 ## Открыто
 - PR и merge; выкладка портала 1.43.1 — после «да» владельца.
 - долгов заведено: 0 / в очередь: 0.

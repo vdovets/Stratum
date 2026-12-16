@@ -26,7 +26,7 @@ function defaultRun(command, args, opts) {
 }
 
 /** Прогнать все карты в режиме --check или --write; вернуть итог по каждой. */
-export function syncMaps(mode = '--check', { root = ROOT, run = defaultRun } = {}) {
+export function syncMaps(mode, { root = ROOT, run = defaultRun } = {}) {
   const results = []
   for (const map of MAPS) {
     const res = run(process.execPath, [path.join(root, map.script), mode], { cwd: root, encoding: 'utf8' })
@@ -37,7 +37,7 @@ export function syncMaps(mode = '--check', { root = ROOT, run = defaultRun } = {
       output: `${res.stdout || ''}${res.stderr || ''}`.trim(),
     })
   }
-  return { ok: results.length === MAPS.length && results.every((r) => r.ok), results }
+  return { ok: results.every((r) => r.ok), results }
 }
 
 function main() {

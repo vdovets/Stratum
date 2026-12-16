@@ -20,6 +20,9 @@ cd "$WT"
 node scripts/analytics.mjs >/tmp/analytics-refresh.out 2>&1 || { echo "analytics.mjs упал:"; tail -3 /tmp/analytics-refresh.out; exit 1; }
 if [ -f scripts/maps-sync.mjs ]; then
   node scripts/maps-sync.mjs --write >/tmp/maps-refresh.out 2>&1 || { echo "maps-sync упал:"; tail -3 /tmp/maps-refresh.out; exit 1; }
+  node scripts/maps-sync.mjs --check >>/tmp/maps-refresh.out 2>&1 || { echo "maps-sync: проверка не прошла:"; tail -3 /tmp/maps-refresh.out; exit 1; }
+else
+  echo "ВНИМАНИЕ: scripts/maps-sync.mjs нет — карты не пересобраны" >&2
 fi
 if [ -z "$(git status --porcelain -- docs/portal/analytics.json docs/portal/tools.md docs/portal/rules.md)" ]; then
   echo "снимок и карты без изменений"; exit 0
