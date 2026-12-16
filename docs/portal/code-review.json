@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T23:18:20.196Z",
+  "updated": "2026-12-16T07:49:53.550Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -67,15 +67,16 @@
       "tests": "pass",
       "testsAt": "2026-12-14T20:55:29.443Z",
       "testsSummary": "pass 3, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "pass",
+      "reviewNote": "docs/compose comments + spiral-gateway service description; product code unchanged; validated compose config and live apply/guard logs",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
       "testsStreak": 14,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-16T07:49:53.549Z"
     },
     {
       "id": "dsh-control",

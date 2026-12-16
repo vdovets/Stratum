@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T07:27:22.833Z",
-  "commit": "7f2cbf2",
+  "generatedAt": "2026-12-16T07:50:00.019Z",
+  "commit": "fe65bc9",
   "totals": {
-    "files": 1707,
-    "bytes": 17756458,
+    "files": 1709,
+    "bytes": 17766821,
     "byType": {
-      "docs": 747,
+      "docs": 749,
       "other": 32,
       "config": 211,
       "code": 338,
@@ -16,9 +16,9 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6402337,
+      "docs": 6410341,
       "other": 207375,
-      "config": 459216,
+      "config": 461575,
       "code": 3173428,
       "tests": 1309913,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "f9a73f57e4a574883d6a628693b607ce5160d8365b56adf69cc93fbc4861ca57"
+    "hash": "1491d6a754565fce235bbeefa0bed259369dd05fcedc9f0cdb65b01c504abff3"
   },
   "modules": [
     {
@@ -563,8 +563,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 14360,
-      "sha256": "b4747d708b94ce70c8aadadd774fcf7c4a373a8f6f135063f1f1eb6dc1c9e058"
+      "bytes": 14746,
+      "sha256": "12dee8fb167978cfd20e7a6e6a5293217ff19eec619e72051e2752e40a205690"
     },
     {
       "path": "docs/access.md",
@@ -1213,6 +1213,12 @@
       "type": "docs",
       "bytes": 4547,
       "sha256": "471cec74e0087b7cfd498aeeeb8d78c7aa5939be933726ea6e7c2bf21aaff47f"
+    },
+    {
+      "path": "docs/history/2026-12-16-mcp-gateway.md",
+      "type": "docs",
+      "bytes": 2204,
+      "sha256": "566b23c37f29235edfa77c8e1ec420edbfd94ad744d4f4a4cb3baf71f68228b4"
     },
     {
       "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
@@ -2045,8 +2051,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 15748,
-      "sha256": "a9281bf2d2af7cec0f23c2b966d322bf9547ba89c9f9979a01b6eecbbac38fa4"
+      "bytes": 15925,
+      "sha256": "2154c685295bbf9666a43277c87da4472a80d41d649328eed922a3f4956e071b"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2171,8 +2177,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 22087,
-      "sha256": "b281b9cad3b03cf38c33c7d45b8a37af773160ad87722644296f78b6510eb2ff"
+      "bytes": 23016,
+      "sha256": "c33b0c904c8fdd2699bd1e05724b2d7d415340865f4c0322ab26b23ac280cffb"
     },
     {
       "path": "docs/portal/md.py",
@@ -4221,6 +4227,12 @@
       "sha256": "f7b5a94b46cb7c7548f66d03b94e3bd38f53b806a3bfcb6ac95a6001c8a4a6f8"
     },
     {
+      "path": "docs/stacks-policy.md",
+      "type": "docs",
+      "bytes": 4485,
+      "sha256": "5addec7bb3215af87142b7330a1bdbf9fd016b8066ae72f10fa3b0f52f51d28d"
+    },
+    {
       "path": "docs/stratum-mcp-deploy-log.md",
       "type": "docs",
       "bytes": 9572,
@@ -5525,8 +5537,8 @@
     {
       "path": "infra/dsh/docker-compose.yml",
       "type": "config",
-      "bytes": 4013,
-      "sha256": "c1a7f98f181b41bb38d5bb7ff689507f58c47bee576e6d40f8ee8ea06cc3ef00"
+      "bytes": 6195,
+      "sha256": "3049cf6a559079bd409e38ad8faaec0a7ffdf6d2872fe407d6840a966584382f"
     },
     {
       "path": "infra/dsh/Dockerfile",
