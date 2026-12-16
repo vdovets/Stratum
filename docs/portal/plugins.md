@@ -317,3 +317,8 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - В панели «Гейт» DSH — кнопка «Проверить AGENTS»: страж правил (`agents`) + диета AGENTS (`agents-diet`), 0 токенов; в общий гейт добавлены `agents-diet` и `tools-map` (13 проверок).
 - `docs/tools/registry.json` + `scripts/tools-map.mjs` (`--check/--write/--query`): единая карта инструментов, встроенная в уже существующую вкладку портала «Инструменты».
 - По второму мнению не плодим новый пульт и не даём UI право запускать команды: комбайн — это `one-gate`, карта — read-only; шаблон моста остаётся эталоном до второго моста.
+
+### Карта правил и one-gate 0.1.2 (1.42.15)
+- `scripts/rules-map.mjs` (`--check/--write/--list/--query`) собирает таблицу из `docs/rules/registry.json` (25 правил) и разделов `AGENTS.md` (32) в `docs/portal/rules.md`; вкладка портала «Карта правил» (`/rules.html`) стоит рядом с «Инструменты».
+- В общий `one-gate` добавлена проверка `rules-map` (14 проверок): карта не отстаёт от реестра правил; то же — в preflight и CI.
+- Обновить карту после правки правила: `node scripts/rules-map.mjs --write`; `rules-check` остаётся проверкой реестра.

@@ -115,5 +115,14 @@
     "check": "node --test scripts/tools-map.test.mjs",
     "cost": "0 токенов",
     "docs": "docs/portal/tools.md"
+  },
+  {
+    "id": "rules-map",
+    "kind": "карта правил",
+    "title": "Реестр правил → вкладка «Карта правил»",
+    "entry": "scripts/rules-map.mjs",
+    "check": "node --test scripts/rules-map.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/portal/rules.md"
   }
 ]

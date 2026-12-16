@@ -234,6 +234,7 @@
 | `/recipes.html` | `docs/recipes.json` |
 | `/sitemap.html` | `docs/portal/registry.json` |
 | `/dsh.html` | `docs/portal/dsh.md` |
+| `/rules.html` | «Карта правил»: `docs/portal/rules.md` + `docs/rules/registry.json`; таблица обновляется `node scripts/rules-map.mjs --write` |
 | `/models.html` | `docs/portal/models.md` |
 | `/repositories.html` | `docs/repositories.md` |
 | `/security.html` | `docs/security.md` |

@@ -104,6 +104,13 @@
       "checked": "2026-12-14"
     },
     {
+      "slug": "rules.html",
+      "title": "карта правил",
+      "group": "DSH",
+      "source": "docs/portal/rules.md",
+      "checked": "2026-12-16"
+    },
+    {
       "slug": "bot.html",
       "title": "бот: что умеет и команды",
       "group": "Бот",
