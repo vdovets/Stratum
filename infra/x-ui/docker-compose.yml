@@ -44,9 +44,10 @@ services:
       - no-new-privileges:true
     # Отдельная сеть стека: панель и Xray не видны другим контейнерам.
     networks:
-      - x-ui_net
+      # Имя без префикса x-: Compose считает такие ключи extension-полями.
+      - xui_net
 
 # Сеть стека; Xray выходит в интернет через NAT Docker, входящий — только 8443.
 networks:
-  x-ui_net:
+  xui_net:
     driver: bridge

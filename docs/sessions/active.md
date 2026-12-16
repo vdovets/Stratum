@@ -35,7 +35,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Память Spiral — границы и пилот маячков | `docs/spiral-memory-1` | `.worktrees/spiral-memory-1` | — | в работе | 2026-12-16 |
 | Плагин стражей на математике | `feat/guard-plugin-1216` | `.worktrees/guard-plugin-1216` | — | в работе | 2026-12-16 |
 | Регламент — один открытый долг на задачу (шум host-pulse) | `fix/reglament-dedup-1216` | `.worktrees/reglament-dedup-1216` | — | в работе | 2026-12-16 |
-| Резервный VPN Xray/3x-ui и XRDP: проверка сервера и подготовка в ветке | `feat/vpn-xray-1216` | `.worktrees/vpn-xray-1216` | #934 | в работе | 2026-12-16 |
+| Резервный VPN Xray/3x-ui и XRDP: проверка сервера и подготовка в ветке | `fix/vpn-deploy-1216` | `.worktrees/vpn-deploy-1216` | — | в работе | 2026-12-16 |
 | Уборка долгов: школа в расписание, напоминание A/B, inventory | `chore/debts-cleanup-1216` | `.worktrees/spiral-ui-tabs-1` | #920 | в работе | 2026-12-16 |
 | Фикс версии token-tweaks 0.2.2 и установщика live-плагинов | `fix/dsh-install-version-1216` | `.worktrees/fix-dsh-install-1216` | — | в работе | 2026-12-16 |
 | Школа ИТ Stratum и учитель в окне одобрения | `fix/school-mount-1216` | `.worktrees/school-mount-1216` | 917 | в работе | 2026-12-16 |

@@ -48,7 +48,7 @@ VPN (свой UUID/конфиг каждому). REALITY не гарантиру
 
 | Файл | Что |
 |---|---|
-| `infra/x-ui/docker-compose.yml` | стек `x-ui`: 3x-ui `v3.12.0` с digest, панель loopback:2053, Xray 8443, база `/opt/stacks/x-ui/db` |
+| `infra/x-ui/docker-compose.yml` | стек `x-ui`: 3x-ui `v3.12.0` с digest, панель loopback:2053, Xray 8443, база `/opt/stacks/x-ui/db`; сеть `xui_net` (имя без префикса `x-`: Compose считает такие ключи extension-полями) |
 | `infra/x-ui/README.md` | порядок: бэкап → проверка compose → деплой → вход → проверка → откат |
 | `infra/x-ui/deploy.sh` | защищённый деплой: бэкап compose/env-имён/данных, проверка compose, Portainer, проверки, автооткат |
 | `infra/xrdp/install-xrdp.sh` | установка XRDP+XFCE с бэкапом, loopback-портом и автооткатом |
