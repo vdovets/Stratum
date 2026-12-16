@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T20:03:06.542Z",
-  "commit": "ecadfe50",
+  "generatedAt": "2026-12-16T20:07:14.364Z",
+  "commit": "d322ee11",
   "totals": {
     "files": 1963,
-    "bytes": 18994726,
+    "bytes": 18994666,
     "byType": {
       "docs": 868,
       "other": 33,
@@ -16,14 +16,14 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6950680,
+      "docs": 6950691,
       "other": 222807,
       "config": 614192,
       "code": 3525522,
       "tests": 1421945,
       "assets": 5818499,
       "data": 155824,
-      "shell": 285257
+      "shell": 285186
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "360a03182946e8215963d82e432a1002daa20063678a5e6d358e6b6288c02f07"
+    "hash": "7c1526b958034b50f487ea2b5ba2ec684ebbd3b52a782281a376498a965ece7f"
   },
   "modules": [
     {
@@ -4709,14 +4709,14 @@
     {
       "path": "docs/sessions/2026-12-16-vpn-xray-1216.md",
       "type": "docs",
-      "bytes": 3701,
-      "sha256": "2ce5de3a2c2d1964b8f4f2fde199d60a1e58ed3c50b8a07ed02326971b05588b"
+      "bytes": 3670,
+      "sha256": "8b22a822d7c89285bb892ae8f491df5a3e98d77d1ec7aec36c0298ac0d283e3b"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 38332,
-      "sha256": "fd2685361cd1bf6cda37abe2bea2613e164fab048d54fc61c5810ccefc555a4e"
+      "bytes": 38293,
+      "sha256": "b8fe51d1a29ead510510bafa6c08115068282d9a9cf41ec9515ae1efda1567dc"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5021,8 +5021,8 @@
     {
       "path": "docs/vpn-xray-xrdp.md",
       "type": "docs",
-      "bytes": 9564,
-      "sha256": "c4d01aa00f8c2fb782342923e82b3c776dd7f424316696c7e245bf3637f1fa07"
+      "bytes": 9645,
+      "sha256": "a010c856dae289098074dba847158859f2ececd17bf5a9d91d6dbe8fc28fa6b1"
     },
     {
       "path": "docs/webui-clients.md",
@@ -8303,8 +8303,8 @@
     {
       "path": "infra/xrdp/install-xrdp.sh",
       "type": "shell",
-      "bytes": 6949,
-      "sha256": "d1ca86a1ea9a75022b4803fe5663b3cec58b37e68cb43cf2cae67de0eedad22d"
+      "bytes": 6878,
+      "sha256": "ae6bc5d48f4909eeb5f5dc520a941a14d122d655c74ba992c4fd62172cd0aab3"
     },
     {
       "path": "infra/xrdp/README.md",

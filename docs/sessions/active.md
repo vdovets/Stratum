@@ -27,6 +27,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | tool-restrict: снятие ограничения через ctx.effect | `fix/tool-restrict-dispose-1216` | `.worktrees/tool-restrict-dispose-1216` | — | в работе | 2026-12-16 |
 | Админ-операции скриптами и мост ноутбука одной кнопкой | `fix/admin-scripts-bridge-1216` | `.worktrees/admin-scripts-1216` | #918 | в работе | 2026-12-16 |
 | Глобальное правило без ИИ и стражи-скрипты | `feat/no-ai-rule-1216` | `.worktrees/no-ai-rule-1216` | — | в работе | 2026-12-16 |
+| Деплой резервного VPN Xray/3x-ui и XRDP на stratum | `fix/vpn-xrdp-cert-1216` | `.worktrees/vpn-xrdp-cert-1216` | — | в работе | 2026-12-16 |
 | Долг S-2026-12-0112 — guard-facts видит рабочее дерево; промт итогов пилота маячков | `fix/guard-facts-worktree-1` | `.worktrees/guard-facts-worktree-1` | — | в работе | 2026-12-16 |
 | ИИ-твики галками, статья «мини-ИИ часть 2», handoff | `feat/local-ai-tweaks-1216` | `.worktrees/local-ai-tweaks-1216` | — | в работе | 2026-12-16 |
 | Карта знаний — сверка разделов с документами и строка 0025 | `fix/knowledge-map-sections-1` | `.worktrees/knowledge-map-sections-1` | #949 | в работе | 2026-12-16 |
@@ -36,7 +37,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Память Spiral — границы и пилот маячков | `docs/spiral-memory-1` | `.worktrees/spiral-memory-1` | — | в работе | 2026-12-16 |
 | Плагин стражей на математике | `feat/guard-plugin-1216` | `.worktrees/guard-plugin-1216` | — | в работе | 2026-12-16 |
 | Регламент — один открытый долг на задачу (шум host-pulse) | `fix/reglament-dedup-1216` | `.worktrees/reglament-dedup-1216` | — | в работе | 2026-12-16 |
-| Резервный VPN Xray/3x-ui и XRDP: проверка сервера и подготовка в ветке | `fix/vpn-install-1216` | `.worktrees/vpn-install-1216` | — | в работе | 2026-12-16 |
 | Уборка долгов: школа в расписание, напоминание A/B, inventory | `chore/debts-cleanup-1216` | `.worktrees/spiral-ui-tabs-1` | #920 | в работе | 2026-12-16 |
 | Фикс версии token-tweaks 0.2.2 и установщика live-плагинов | `fix/dsh-install-version-1216` | `.worktrees/fix-dsh-install-1216` | — | в работе | 2026-12-16 |
 | Школа ИТ Stratum и учитель в окне одобрения | `fix/school-mount-1216` | `.worktrees/school-mount-1216` | 917 | в работе | 2026-12-16 |
