@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:35:14.667Z",
-  "commit": "f12f764e",
+  "generatedAt": "2026-12-16T19:35:17.904Z",
+  "commit": "908df583",
   "totals": {
     "files": 1946,
-    "bytes": 18804570,
+    "bytes": 18808034,
     "byType": {
       "docs": 857,
       "other": 33,
@@ -16,9 +16,9 @@
       "shell": 79
     },
     "typeBytes": {
-      "docs": 6875361,
+      "docs": 6877784,
       "other": 220689,
-      "config": 568298,
+      "config": 569339,
       "code": 3487586,
       "tests": 1410245,
       "assets": 5818499,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "e5d953321ca3b1b18f863d23e57284d15a5d53f6fab94054f556f82662125a4d"
+    "hash": "c0ff95d99514faeb2b4cf25ecb963da60b737a1cb3d827bf815cce61d5e47ee7"
   },
   "modules": [
     {
@@ -2075,8 +2075,8 @@
     {
       "path": "docs/memory-local.md",
       "type": "docs",
-      "bytes": 6475,
-      "sha256": "4951cfffdddf850be883fdb327ae53a2a0787878e63eb93a32bd434bf94ccb0b"
+      "bytes": 8651,
+      "sha256": "eb8798a5f3870255358ec56d7956477daea79dfcc5586cb98f9503010dc91374"
     },
     {
       "path": "docs/memory-quality.md",
@@ -4553,8 +4553,8 @@
     {
       "path": "docs/sessions/2026-12-16-memory-lexical.md",
       "type": "docs",
-      "bytes": 3653,
-      "sha256": "a127dc8ad6b2bd539fec067405566fd245f80aa87fab89f297231d2ce1bcee08"
+      "bytes": 4186,
+      "sha256": "615c4a561f0dc9f5731cf2f3972e83341aad28e2f503e2e215fba95ced5e7706"
     },
     {
       "path": "docs/sessions/2026-12-16-memory-spiral-2.md",
@@ -4667,8 +4667,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 37414,
-      "sha256": "358236ba6b2510b39677da9c2070fb1dd2ac9b9b3ac3a4823ede6ed82d1ee692"
+      "bytes": 37128,
+      "sha256": "df99aec8357402faf6aca12e7172b107b27aaa9342b1bae7e2212b8824887e16"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -4829,8 +4829,8 @@
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 10702,
-      "sha256": "f31540f99c7b7a4bc39c8de9fef3aa6395f4778b9d0bd0b4260ea74217424611"
+      "bytes": 11743,
+      "sha256": "a6072b33a80c3a3d45a90fb95821a83a5cf168a2ebf34b7916ee4d61a0ca82ed"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
