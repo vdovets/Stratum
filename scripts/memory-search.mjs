@@ -508,11 +508,12 @@ function sourceWeight(path) {
  * («параллельные сессии», «целостность», «кросс-тесты»), и не требует
  * пересборки эмбеддингов: токены считаются по уже лежащим в индексе фрагментам.
  */
-const RRF_K = 30
 const BM25_K1 = 1.2
 const BM25_B = 0.75
 const TITLE_WEIGHT = 4
-const CANDIDATE_DEPTH = 200
+// Вес лексики относительно косинуса: после роста корпуса (724 файла) 0.15
+// даёт лучший баланс smoke-набора, чем RRF по рангам фрагментов.
+const PATH_LEXICAL_WEIGHT = 0.15
 // Вторичные источники (сессии, промпты, отчёты, портал) и разовые check-отчёты
 // не должны выигрывать у канонических документов при близких оценках.
 const DERIVATIVE_WEIGHT = 0.7
@@ -595,10 +596,11 @@ function bm25Chunks(query, chunks) {
 }
 
 /**
- * Гибридный поиск: косинус + BM25, слияние RRF (k=60), затем дедуп по файлу.
+ * Гибридный поиск на уровне документа: max косинуса по фрагментам плюс
+ * нормированный BM25 лучших двух фрагментов (min-max по этому запросу),
+ * умножить на вес источника; затем выбрать лучший фрагмент файла.
  * `score` в ответе остаётся косинусной близостью (совместимость с bench/тестами),
- * рядом лежат `fused` (RRF-оценка) и `bm25`. Дедуп не даёт одному документу
- * занять весь топ-5: в выдаче — лучший фрагмент каждого файла.
+ * `fused` — итоговая оценка документа, `bm25` — BM25 выбранного фрагмента.
  */
 async function searchIndex(query, {
   index,
@@ -617,36 +619,53 @@ async function searchIndex(query, {
       chunks.push({ key, path, line: chunk.line, text: chunk.text, title, score: raw * pathWeight(path), raw })
     }
   }
-  const byKey = new Map(chunks.map((c) => [c.key, c]))
-  const vectorRanked = [...chunks].sort((a, b) => b.raw - a.raw)
-  const vectorRank = new Map(vectorRanked.map((c, i) => [c.key, i + 1]))
   const bm25 = bm25Chunks(query, chunks)
-  const lexicalRanked = [...bm25.entries()].sort((a, b) => b[1] - a[1])
-  const lexicalRank = new Map(lexicalRanked.map(([key], i) => [key, i + 1]))
-  const candidates = new Set([
-    ...vectorRanked.slice(0, CANDIDATE_DEPTH).map((c) => c.key),
-    ...lexicalRanked.slice(0, CANDIDATE_DEPTH).map(([key]) => key),
-  ])
-  const bestByPath = new Map()
-  for (const key of candidates) {
-    const item = byKey.get(key)
-    const rrf = (vectorRank.has(key) ? 1 / (RRF_K + vectorRank.get(key)) : 0)
-      + (lexicalRank.has(key) ? 1 / (RRF_K + lexicalRank.get(key)) : 0)
-    const fused = rrf * sourceWeight(item.path)
-    const hit = {
-      path: item.path,
-      line: item.line,
-      text: item.text,
-      score: item.score,
-      fused,
-      bm25: bm25.get(key) || 0,
+  const byPath = new Map()
+  let maxBm25 = 0
+  for (const chunk of chunks) {
+    const lexical = bm25.get(chunk.key) || 0
+    if (lexical > maxBm25) maxBm25 = lexical
+    let entry = byPath.get(chunk.path)
+    if (!entry) {
+      entry = { path: chunk.path, weight: sourceWeight(chunk.path), chunks: [], maxCos: -Infinity, lexical: [] }
+      byPath.set(chunk.path, entry)
     }
-    const prev = bestByPath.get(item.path)
-    if (!prev || hit.fused > prev.fused || (hit.fused === prev.fused && hit.score > prev.score)) {
-      bestByPath.set(item.path, hit)
-    }
+    entry.chunks.push({ ...chunk, lexical })
+    if (chunk.raw > entry.maxCos) entry.maxCos = chunk.raw
+    if (lexical > 0) entry.lexical.push(lexical)
   }
-  return [...bestByPath.values()]
+  let minLex = Infinity
+  let maxLex = -Infinity
+  for (const entry of byPath.values()) {
+    entry.lexical.sort((a, b) => b - a)
+    entry.top2 = (entry.lexical[0] || 0) + (entry.lexical[1] || 0)
+    if (entry.top2 < minLex) minLex = entry.top2
+    if (entry.top2 > maxLex) maxLex = entry.top2
+  }
+  const span = maxLex - minLex
+  const results = []
+  for (const entry of byPath.values()) {
+    const lexicalNorm = span > 0 ? (entry.top2 - minLex) / span : 0
+    const fused = (entry.maxCos + PATH_LEXICAL_WEIGHT * lexicalNorm) * entry.weight
+    let hit = entry.chunks[0]
+    let hitScore = -Infinity
+    for (const chunk of entry.chunks) {
+      const value = chunk.raw + PATH_LEXICAL_WEIGHT * (chunk.lexical / (maxBm25 || 1))
+      if (value > hitScore || (value === hitScore && chunk.raw > hit.raw)) {
+        hit = chunk
+        hitScore = value
+      }
+    }
+    results.push({
+      path: hit.path,
+      line: hit.line,
+      text: hit.text,
+      score: hit.score,
+      fused,
+      bm25: hit.lexical || 0,
+    })
+  }
+  return results
     .sort((a, b) => b.fused - a.fused || b.score - a.score)
     .slice(0, top)
 }

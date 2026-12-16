@@ -340,6 +340,688 @@
           ]
         }
       ]
+    },
+    {
+      "at": "2026-12-16T19:14:38.305Z",
+      "seconds": 67.4,
+      "questions": 30,
+      "hit1": 17,
+      "hit5": 29,
+      "mrr": 0.767,
+      "tokens_per_query": 2484,
+      "rows": [
+        {
+          "q": "какие папки исключаются из ночного бэкапа и почему",
+          "expect": "docs/offsite-backup.md",
+          "rank": 1,
+          "tokens": 2508,
+          "top": [
+            "docs/offsite-backup.md",
+            "docs/incidents.md",
+            "docs/host/README.md"
+          ]
+        },
+        {
+          "q": "как проверить, что бэкап действительно восстанавливается",
+          "expect": "docs/backup-checks.md",
+          "rank": 1,
+          "tokens": 2517,
+          "top": [
+            "docs/backup-checks.md",
+            "docs/journal-deploy-log.md",
+            "docs/incidents.md"
+          ]
+        },
+        {
+          "q": "что делать, если сервер пропал полностью",
+          "expect": "docs/recovery.md",
+          "rank": 2,
+          "tokens": 2666,
+          "top": [
+            "docs/backup-checks.md",
+            "docs/recovery.md",
+            "docs/incidents.md"
+          ]
+        },
+        {
+          "q": "как устроена карта знаний и чем она отличается от смыслового индекса",
+          "expect": "docs/knowledge-map.md",
+          "rank": 1,
+          "tokens": 2370,
+          "top": [
+            "docs/knowledge-map.md",
+            "docs/decisions/0020-project-memory.md",
+            "docs/recon/registry.md"
+          ]
+        },
+        {
+          "q": "почему в проекте отказались от векторной базы данных для памяти",
+          "expect": "docs/decisions/0020-project-memory.md",
+          "rank": 2,
+          "tokens": 2585,
+          "top": [
+            "docs/memory-search.md",
+            "docs/decisions/0020-project-memory.md",
+            "docs/bot-as-mini-computer.md"
+          ]
+        },
+        {
+          "q": "как собирается индекс памяти ночью и что делает таймер",
+          "expect": "docs/memory-search.md",
+          "rank": 2,
+          "tokens": 2255,
+          "top": [
+            "infra/memory-search/README.md",
+            "docs/memory-search.md",
+            "docs/recon/registry.md"
+          ]
+        },
+        {
+          "q": "как измерить качество поиска памяти и какие пороги",
+          "expect": "docs/memory-quality.md",
+          "rank": 1,
+          "tokens": 3054,
+          "top": [
+            "docs/memory-quality.md",
+            "docs/backlog.md",
+            "docs/memory-search.md"
+          ]
+        },
+        {
+          "q": "какие контракты у модуля памяти Search/Embed/IndexSnapshot/Provider",
+          "expect": "docs/memory-contracts.md",
+          "rank": 1,
+          "tokens": 2193,
+          "top": [
+            "docs/memory-contracts.md",
+            "docs/knowledge-map.md",
+            "infra/memory-search/README.md"
+          ]
+        },
+        {
+          "q": "что случилось при переезде сборки памяти из контейнера dsh",
+          "expect": "docs/history/memory-index-2026-12-14.md",
+          "rank": 1,
+          "tokens": 2901,
+          "top": [
+            "docs/history/memory-index-2026-12-14.md",
+            "docs/control-and-safety.md",
+            "docs/knowledge-map.md"
+          ]
+        },
+        {
+          "q": "как устроен мост к ноутбуку и почему он нужен для Perplexity",
+          "expect": "docs/laptop-bridge.md",
+          "rank": 1,
+          "tokens": 2372,
+          "top": [
+            "docs/laptop-bridge.md",
+            "infra/laptop-bridge/README.md",
+            "docs/decisions/0022-laptop-mcp-bridge.md"
+          ]
+        },
+        {
+          "q": "как сузили набор инструментов сенсора через прокси",
+          "expect": "docs/laptop-sensor-lazy.md",
+          "rank": 2,
+          "tokens": 2510,
+          "top": [
+            "infra/laptop-proxy/README.md",
+            "docs/laptop-sensor-lazy.md",
+            "docs/history/laptop-bridge-2026-12-14.md"
+          ]
+        },
+        {
+          "q": "какие грабли при работе с Windows на ноутбуке владельца",
+          "expect": "docs/windows-desktop.md",
+          "rank": 1,
+          "tokens": 2354,
+          "top": [
+            "docs/windows-desktop.md",
+            "docs/dgs-clean-install.md",
+            "docs/local-dsh-laptop.md"
+          ]
+        },
+        {
+          "q": "как устроены темы и чаты в телеграм-мосте",
+          "expect": "docs/telegram-bridge.md",
+          "rank": 1,
+          "tokens": 2457,
+          "top": [
+            "docs/telegram-bridge.md",
+            "docs/knowledge-map.md",
+            "docs/groups.md"
+          ]
+        },
+        {
+          "q": "как перепривязать тему после сбоя",
+          "expect": "docs/telegram-bridge-rebind.md",
+          "rank": 2,
+          "tokens": 3002,
+          "top": [
+            "docs/telegram-bridge.md",
+            "docs/telegram-bridge-rebind.md",
+            "docs/tgbridge-deploy-log.md"
+          ]
+        },
+        {
+          "q": "как устроен реестр тем и зачем он нужен",
+          "expect": "docs/topics-registry.md",
+          "rank": 2,
+          "tokens": 2379,
+          "top": [
+            "infra/registry/README.md",
+            "docs/topics-registry.md",
+            "docs/tasks/README.md"
+          ]
+        },
+        {
+          "q": "как Plane и DSH синхронизируют статусы задач",
+          "expect": "docs/plane-engine.md",
+          "rank": 2,
+          "tokens": 2158,
+          "top": [
+            "docs/planedhs.md",
+            "docs/plane-engine.md",
+            "docs/plane-sessions.md"
+          ]
+        },
+        {
+          "q": "как работает приёмник вебхуков Plane",
+          "expect": "docs/plane-telegram.md",
+          "rank": 2,
+          "tokens": 2325,
+          "top": [
+            "infra/plane/hook/README.md",
+            "docs/plane-telegram.md",
+            "docs/spiral-stratum.md"
+          ]
+        },
+        {
+          "q": "что проверяет кросс-тест контура и как читать матрицу",
+          "expect": "docs/recon/PLAN.md",
+          "rank": 2,
+          "tokens": 2391,
+          "top": [
+            "docs/recon/HANDOVER.md",
+            "docs/recon/PLAN.md",
+            "docs/knowledge-map.md"
+          ]
+        },
+        {
+          "q": "какие объекты есть в реестре контура",
+          "expect": "docs/recon/registry.md",
+          "rank": 0,
+          "tokens": 2300,
+          "top": [
+            "docs/knowledge-map.md",
+            "docs/recon/PLAN.md",
+            "docs/recon/README.md"
+          ]
+        },
+        {
+          "q": "какие правила у устава Спирали",
+          "expect": "docs/spiral/charter.md",
+          "rank": 2,
+          "tokens": 2369,
+          "top": [
+            "docs/public/charter.md",
+            "docs/spiral/charter.md",
+            "docs/spiral/prompt.md"
+          ]
+        },
+        {
+          "q": "как записываются события Спирали и какие типы есть",
+          "expect": "docs/spiral/events.md",
+          "rank": 1,
+          "tokens": 2526,
+          "top": [
+            "docs/spiral/events.md",
+            "docs/spiral/incidents/README.md",
+            "docs/visions/spiral-os.md"
+          ]
+        },
+        {
+          "q": "как ставить цель и план в начале сессии",
+          "expect": "docs/plan-and-goal.md",
+          "rank": 1,
+          "tokens": 2197,
+          "top": [
+            "docs/plan-and-goal.md",
+            "docs/agents-details.md",
+            "docs/knowledge-map.md"
+          ]
+        },
+        {
+          "q": "какие границы у контура секретов и как читать секреты",
+          "expect": "docs/secrets-contour.md",
+          "rank": 1,
+          "tokens": 2726,
+          "top": [
+            "docs/secrets-contour.md",
+            "docs/knowledge-map.md",
+            "docs/iphone-in-contour.md"
+          ]
+        },
+        {
+          "q": "что такое план тестирования безопасности",
+          "expect": "docs/security-test-plan.md",
+          "rank": 2,
+          "tokens": 2254,
+          "top": [
+            "docs/testing-platform.md",
+            "docs/security-test-plan.md",
+            "docs/tgbridge-test-plan.md"
+          ]
+        },
+        {
+          "q": "как добавить новый сервис в инфраструктуру",
+          "expect": "docs/runbook.md",
+          "rank": 1,
+          "tokens": 2017,
+          "top": [
+            "docs/runbook.md",
+            "infra/tgbridge/README.md",
+            "docs/alice-yandex360.md"
+          ]
+        },
+        {
+          "q": "какие стеки и домены есть в инвентаре",
+          "expect": "docs/inventory.md",
+          "rank": 2,
+          "tokens": 2767,
+          "top": [
+            "docs/knowledge-map.md",
+            "docs/inventory.md",
+            "docs/recon/gaps.md"
+          ]
+        },
+        {
+          "q": "как ротируются токены моста Stratum",
+          "expect": "docs/stratum-mcp-tokens.md",
+          "rank": 1,
+          "tokens": 2497,
+          "top": [
+            "docs/stratum-mcp-tokens.md",
+            "docs/kuma-rotation.md",
+            "infra/stratum-mcp/rotate/README.md"
+          ]
+        },
+        {
+          "q": "как устроен монитор Kuma и как менять его без UI",
+          "expect": "docs/kuma-monitor.md",
+          "rank": 1,
+          "tokens": 2556,
+          "top": [
+            "docs/kuma-monitor.md",
+            "docs/runbook.md",
+            "docs/kuma-antivirus.md"
+          ]
+        },
+        {
+          "q": "как проверить ветку и версии перед PR",
+          "expect": "docs/branch-guard.md",
+          "rank": 1,
+          "tokens": 2778,
+          "top": [
+            "docs/branch-guard.md",
+            "docs/parallel-sessions.md",
+            "docs/agents-details.md"
+          ]
+        },
+        {
+          "q": "как выжимка журналов ищет по истории сессий",
+          "expect": "docs/recall.md",
+          "rank": 1,
+          "tokens": 2524,
+          "top": [
+            "docs/recall.md",
+            "docs/spiral/beacons.md",
+            "docs/spiral/events.md"
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-12-16T19:19:38.343Z",
+      "seconds": 78.2,
+      "questions": 30,
+      "hit1": 17,
+      "hit5": 29,
+      "mrr": 0.767,
+      "tokens_per_query": 2484,
+      "rows": [
+        {
+          "q": "какие папки исключаются из ночного бэкапа и почему",
+          "expect": "docs/offsite-backup.md",
+          "rank": 1,
+          "tokens": 2508,
+          "top": [
+            "docs/offsite-backup.md",
+            "docs/incidents.md",
+            "docs/host/README.md"
+          ]
+        },
+        {
+          "q": "как проверить, что бэкап действительно восстанавливается",
+          "expect": "docs/backup-checks.md",
+          "rank": 1,
+          "tokens": 2517,
+          "top": [
+            "docs/backup-checks.md",
+            "docs/journal-deploy-log.md",
+            "docs/incidents.md"
+          ]
+        },
+        {
+          "q": "что делать, если сервер пропал полностью",
+          "expect": "docs/recovery.md",
+          "rank": 2,
+          "tokens": 2666,
+          "top": [
+            "docs/backup-checks.md",
+            "docs/recovery.md",
+            "docs/incidents.md"
+          ]
+        },
+        {
+          "q": "как устроена карта знаний и чем она отличается от смыслового индекса",
+          "expect": "docs/knowledge-map.md",
+          "rank": 1,
+          "tokens": 2370,
+          "top": [
+            "docs/knowledge-map.md",
+            "docs/decisions/0020-project-memory.md",
+            "docs/recon/registry.md"
+          ]
+        },
+        {
+          "q": "почему в проекте отказались от векторной базы данных для памяти",
+          "expect": "docs/decisions/0020-project-memory.md",
+          "rank": 2,
+          "tokens": 2585,
+          "top": [
+            "docs/memory-search.md",
+            "docs/decisions/0020-project-memory.md",
+            "docs/bot-as-mini-computer.md"
+          ]
+        },
+        {
+          "q": "как собирается индекс памяти ночью и что делает таймер",
+          "expect": "docs/memory-search.md",
+          "rank": 2,
+          "tokens": 2255,
+          "top": [
+            "infra/memory-search/README.md",
+            "docs/memory-search.md",
+            "docs/recon/registry.md"
+          ]
+        },
+        {
+          "q": "как измерить качество поиска памяти и какие пороги",
+          "expect": "docs/memory-quality.md",
+          "rank": 1,
+          "tokens": 3054,
+          "top": [
+            "docs/memory-quality.md",
+            "docs/backlog.md",
+            "docs/memory-search.md"
+          ]
+        },
+        {
+          "q": "какие контракты у модуля памяти Search/Embed/IndexSnapshot/Provider",
+          "expect": "docs/memory-contracts.md",
+          "rank": 1,
+          "tokens": 2193,
+          "top": [
+            "docs/memory-contracts.md",
+            "docs/knowledge-map.md",
+            "infra/memory-search/README.md"
+          ]
+        },
+        {
+          "q": "что случилось при переезде сборки памяти из контейнера dsh",
+          "expect": "docs/history/memory-index-2026-12-14.md",
+          "rank": 1,
+          "tokens": 2901,
+          "top": [
+            "docs/history/memory-index-2026-12-14.md",
+            "docs/control-and-safety.md",
+            "docs/knowledge-map.md"
+          ]
+        },
+        {
+          "q": "как устроен мост к ноутбуку и почему он нужен для Perplexity",
+          "expect": "docs/laptop-bridge.md",
+          "rank": 1,
+          "tokens": 2372,
+          "top": [
+            "docs/laptop-bridge.md",
+            "infra/laptop-bridge/README.md",
+            "docs/decisions/0022-laptop-mcp-bridge.md"
+          ]
+        },
+        {
+          "q": "как сузили набор инструментов сенсора через прокси",
+          "expect": "docs/laptop-sensor-lazy.md",
+          "rank": 2,
+          "tokens": 2510,
+          "top": [
+            "infra/laptop-proxy/README.md",
+            "docs/laptop-sensor-lazy.md",
+            "docs/history/laptop-bridge-2026-12-14.md"
+          ]
+        },
+        {
+          "q": "какие грабли при работе с Windows на ноутбуке владельца",
+          "expect": "docs/windows-desktop.md",
+          "rank": 1,
+          "tokens": 2354,
+          "top": [
+            "docs/windows-desktop.md",
+            "docs/dgs-clean-install.md",
+            "docs/local-dsh-laptop.md"
+          ]
+        },
+        {
+          "q": "как устроены темы и чаты в телеграм-мосте",
+          "expect": "docs/telegram-bridge.md",
+          "rank": 1,
+          "tokens": 2457,
+          "top": [
+            "docs/telegram-bridge.md",
+            "docs/knowledge-map.md",
+            "docs/groups.md"
+          ]
+        },
+        {
+          "q": "как перепривязать тему после сбоя",
+          "expect": "docs/telegram-bridge-rebind.md",
+          "rank": 2,
+          "tokens": 3002,
+          "top": [
+            "docs/telegram-bridge.md",
+            "docs/telegram-bridge-rebind.md",
+            "docs/tgbridge-deploy-log.md"
+          ]
+        },
+        {
+          "q": "как устроен реестр тем и зачем он нужен",
+          "expect": "docs/topics-registry.md",
+          "rank": 2,
+          "tokens": 2379,
+          "top": [
+            "infra/registry/README.md",
+            "docs/topics-registry.md",
+            "docs/tasks/README.md"
+          ]
+        },
+        {
+          "q": "как Plane и DSH синхронизируют статусы задач",
+          "expect": "docs/plane-engine.md",
+          "rank": 2,
+          "tokens": 2158,
+          "top": [
+            "docs/planedhs.md",
+            "docs/plane-engine.md",
+            "docs/plane-sessions.md"
+          ]
+        },
+        {
+          "q": "как работает приёмник вебхуков Plane",
+          "expect": "docs/plane-telegram.md",
+          "rank": 2,
+          "tokens": 2325,
+          "top": [
+            "infra/plane/hook/README.md",
+            "docs/plane-telegram.md",
+            "docs/spiral-stratum.md"
+          ]
+        },
+        {
+          "q": "что проверяет кросс-тест контура и как читать матрицу",
+          "expect": "docs/recon/PLAN.md",
+          "rank": 2,
+          "tokens": 2391,
+          "top": [
+            "docs/recon/HANDOVER.md",
+            "docs/recon/PLAN.md",
+            "docs/knowledge-map.md"
+          ]
+        },
+        {
+          "q": "какие объекты есть в реестре контура",
+          "expect": "docs/recon/registry.md",
+          "rank": 0,
+          "tokens": 2300,
+          "top": [
+            "docs/knowledge-map.md",
+            "docs/recon/PLAN.md",
+            "docs/recon/README.md"
+          ]
+        },
+        {
+          "q": "какие правила у устава Спирали",
+          "expect": "docs/spiral/charter.md",
+          "rank": 2,
+          "tokens": 2369,
+          "top": [
+            "docs/public/charter.md",
+            "docs/spiral/charter.md",
+            "docs/spiral/prompt.md"
+          ]
+        },
+        {
+          "q": "как записываются события Спирали и какие типы есть",
+          "expect": "docs/spiral/events.md",
+          "rank": 1,
+          "tokens": 2526,
+          "top": [
+            "docs/spiral/events.md",
+            "docs/spiral/incidents/README.md",
+            "docs/visions/spiral-os.md"
+          ]
+        },
+        {
+          "q": "как ставить цель и план в начале сессии",
+          "expect": "docs/plan-and-goal.md",
+          "rank": 1,
+          "tokens": 2197,
+          "top": [
+            "docs/plan-and-goal.md",
+            "docs/agents-details.md",
+            "docs/knowledge-map.md"
+          ]
+        },
+        {
+          "q": "какие границы у контура секретов и как читать секреты",
+          "expect": "docs/secrets-contour.md",
+          "rank": 1,
+          "tokens": 2726,
+          "top": [
+            "docs/secrets-contour.md",
+            "docs/knowledge-map.md",
+            "docs/iphone-in-contour.md"
+          ]
+        },
+        {
+          "q": "что такое план тестирования безопасности",
+          "expect": "docs/security-test-plan.md",
+          "rank": 2,
+          "tokens": 2254,
+          "top": [
+            "docs/testing-platform.md",
+            "docs/security-test-plan.md",
+            "docs/tgbridge-test-plan.md"
+          ]
+        },
+        {
+          "q": "как добавить новый сервис в инфраструктуру",
+          "expect": "docs/runbook.md",
+          "rank": 1,
+          "tokens": 2017,
+          "top": [
+            "docs/runbook.md",
+            "infra/tgbridge/README.md",
+            "docs/alice-yandex360.md"
+          ]
+        },
+        {
+          "q": "какие стеки и домены есть в инвентаре",
+          "expect": "docs/inventory.md",
+          "rank": 2,
+          "tokens": 2767,
+          "top": [
+            "docs/knowledge-map.md",
+            "docs/inventory.md",
+            "docs/recon/gaps.md"
+          ]
+        },
+        {
+          "q": "как ротируются токены моста Stratum",
+          "expect": "docs/stratum-mcp-tokens.md",
+          "rank": 1,
+          "tokens": 2497,
+          "top": [
+            "docs/stratum-mcp-tokens.md",
+            "docs/kuma-rotation.md",
+            "infra/stratum-mcp/rotate/README.md"
+          ]
+        },
+        {
+          "q": "как устроен монитор Kuma и как менять его без UI",
+          "expect": "docs/kuma-monitor.md",
+          "rank": 1,
+          "tokens": 2556,
+          "top": [
+            "docs/kuma-monitor.md",
+            "docs/runbook.md",
+            "docs/kuma-antivirus.md"
+          ]
+        },
+        {
+          "q": "как проверить ветку и версии перед PR",
+          "expect": "docs/branch-guard.md",
+          "rank": 1,
+          "tokens": 2778,
+          "top": [
+            "docs/branch-guard.md",
+            "docs/parallel-sessions.md",
+            "docs/agents-details.md"
+          ]
+        },
+        {
+          "q": "как выжимка журналов ищет по истории сессий",
+          "expect": "docs/recall.md",
+          "rank": 1,
+          "tokens": 2524,
+          "top": [
+            "docs/recall.md",
+            "docs/spiral/beacons.md",
+            "docs/spiral/events.md"
+          ]
+        }
+      ]
     }
   ]
 }

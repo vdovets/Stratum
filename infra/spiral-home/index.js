@@ -7,14 +7,17 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { buildSnapshot } from '../spiral-finance/core.mjs'
 import { readSecretValue, fetchDeepSeekBalance, fetchOpenRouterCredits } from '../spiral-finance/providers.mjs'
+import { memorySnapshot } from './memory.mjs'
 
 export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.5.0'
+const VERSION = '0.6.0'
 const FINANCE_CACHE_MS = 60_000
+const MEMORY_CACHE_MS = 30_000
 let financeCache = { at: 0, value: null }
+let memoryCache = { at: 0, root: '', value: null }
 const DEFAULT_SECRET_FILES = {
   deepseek: '/run/secrets/deepseek.env',
   openrouter: '/run/secrets/openrouter.env',
@@ -186,7 +189,7 @@ function presetRows(root) {
 }
 
 /** Fixed, read-only snapshot of the project state for the home panel. */
-export function snapshot(root, now = Date.now()) {
+export function snapshot(root, now = Date.now(), { memory } = {}) {
   return {
     ok: true,
     version: VERSION,
@@ -197,7 +200,15 @@ export function snapshot(root, now = Date.now()) {
     events: recentEvents(root),
     plugins: pluginRows(root),
     presets: presetRows(root),
+    memory: memory || memorySnapshot(root, now),
   }
+}
+
+function cachedMemory(root, now) {
+  if (memoryCache.value && memoryCache.root === root && now - memoryCache.at < MEMORY_CACHE_MS) return memoryCache.value
+  const value = memorySnapshot(root, now)
+  memoryCache = { at: now, root, value }
+  return value
 }
 
 function raceTimeout(promise, ms) {
@@ -279,7 +290,8 @@ export function apply(ctx, config = {}) {
     requestBody: 'buffered',
     async fetch() {
       try {
-        return json(snapshot(root))
+        const now = Date.now()
+        return json(snapshot(root, now, { memory: cachedMemory(root, now) }))
       } catch {
         return json({ ok: false, error: 'state', message: 'не удалось собрать снимок Spiral' }, 500)
       }

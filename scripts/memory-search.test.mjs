@@ -505,6 +505,25 @@ test('гибрид: BM25 поднимает точный термин, когд�
   assert.ok(results[0].bm25 > 0)
 })
 
+test('гибрид считает лексику документа по двум лучшим фрагментам', async () => {
+  const index = {
+    version: 3,
+    model: MODEL,
+    chunkChars: CHUNK_CHARS,
+    files: {
+      'docs/one-chunk.md': { sha: 'a', chunks: [{ line: 1, text: 'alpha', vec: encodeVector([1, 0]) }] },
+      'docs/two-chunks.md': { sha: 'b', chunks: [
+        { line: 1, text: 'alpha alpha', vec: encodeVector([1, 0]) },
+        { line: 2, text: 'alpha alpha', vec: encodeVector([1, 0]) },
+      ] },
+    },
+  }
+  const embed = async () => [[1, 0]]
+  const results = await searchIndex('alpha alpha', { index, top: 2, embed })
+  assert.equal(results[0].path, 'docs/two-chunks.md')
+  assert.ok(results[0].fused > results[1].fused)
+})
+
 test('дедуп по файлу: один документ не занимает весь топ', async () => {
   const index = {
     version: 3,
