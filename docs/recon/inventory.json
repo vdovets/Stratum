@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:20:40.491Z",
-  "commit": "128f04b1",
+  "generatedAt": "2026-12-16T19:22:07.115Z",
+  "commit": "b74eb8e5",
   "totals": {
     "files": 1925,
-    "bytes": 18685518,
+    "bytes": 18685914,
     "byType": {
       "docs": 850,
       "other": 33,
@@ -16,9 +16,9 @@
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6842066,
+      "docs": 6842170,
       "other": 220519,
-      "config": 563831,
+      "config": 564123,
       "code": 3433528,
       "tests": 1387503,
       "assets": 5817850,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "35beda9ecb99e3e19f39cb4697b128b27de031c4d464430aa28d239eab900965"
+    "hash": "6448f4152a4dbba6dc4486cb95075975975c8a54e0720d7f9b6c64b2a44ea86a"
   },
   "modules": [
     {
@@ -2285,8 +2285,8 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 15519,
-      "sha256": "12aedb33ba01fc33a701384658fe17ab9dbbb42db848c7d9e2090973b2840716"
+      "bytes": 15811,
+      "sha256": "60a66695da65fd7ee544b8baec50830c89a8b17383bdb0e7d53cb11a5d4c230b"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
@@ -4475,8 +4475,8 @@
     {
       "path": "docs/sessions/2026-12-16-guard-facts-worktree.md",
       "type": "docs",
-      "bytes": 3783,
-      "sha256": "2e244ce401d9d259f24aa21bc034aae7a8f3ee76d6dcc0a8d859cff361909bdc"
+      "bytes": 3887,
+      "sha256": "00c7f1a50fde18d09e58e5180464b4c88659447813bdc9a534d6231dc5ec3e81"
     },
     {
       "path": "docs/sessions/2026-12-16-guard-plugin.md",

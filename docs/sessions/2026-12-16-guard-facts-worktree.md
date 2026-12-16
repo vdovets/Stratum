@@ -31,10 +31,10 @@ guards: логик 3, навигатор 2, методист 1
 - `docs/knowledge-map.md:229` строка 0025 — устаревший заголовок; соседней сессии отправлена заметка (и про +1 строку промта).
 - долгов заведено: 0 / в очередь: 0.
 ## Сомнения
-- Соседняя сессия держит `docs/knowledge-map.md`, `docs/sessions/active.md`, `docs/recon/`; `knowledge-map` взят через `--write` (+1 строка), active/inventory пересобраны механически, руками не правили; заметка отправлена.
+- Соседняя сессия держит `docs/knowledge-map.md`, `docs/sessions/active.md`, `docs/recon/`, `docs/portal/`; `knowledge-map` взят через `--write` (+1 строка), active/inventory пересобраны механически, в `portal/catalog.json` добавлена обязательная запись промта; заметка отправлена.
 - приёмка: 6 вопросов, файл вне git.
 ## Публикация
 нет
 ## Дифф
-- scripts/guard-facts.mjs, scripts/guard-facts.test.mjs, docs/guard-scripts.md, docs/prompts/beacons-pilot-results-1.md, docs/prompts/index.md, docs/knowledge-map.md, docs/spiral/incidents/2026-12.jsonl, docs/sessions/2026-12-16-guard-facts-worktree.md, docs/sessions/active.md, docs/recon/inventory.*.
+- scripts/guard-facts.mjs, scripts/guard-facts.test.mjs, docs/guard-scripts.md, docs/prompts/beacons-pilot-results-1.md, docs/prompts/index.md, docs/knowledge-map.md, docs/portal/catalog.json, docs/spiral/incidents/2026-12.jsonl, docs/sessions/2026-12-16-guard-facts-worktree.md, docs/sessions/active.md, docs/recon/inventory.*.
 Простыми словами: факты стражей теперь видят рабочее дерево, а для итогов пилота маячков готов отдельный промт.

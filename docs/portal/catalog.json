@@ -315,6 +315,13 @@
       "doc": "docs/prompts/avatar-1.md"
     },
     {
+      "kind": "prompt",
+      "slug": "beacons-pilot-results-1",
+      "title": "Промпт: Итоги пилота маячков 1",
+      "summary": "Задание сессии — текст в источнике.",
+      "doc": "docs/prompts/beacons-pilot-results-1.md"
+    },
+    {
       "kind": "skill",
       "slug": "no-ai-first",
       "title": "Скилл no-ai-first — проверка без ИИ",
