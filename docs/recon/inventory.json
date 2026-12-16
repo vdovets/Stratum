@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:32:43.318Z",
-  "commit": "09e65722",
+  "generatedAt": "2026-12-16T16:32:52.525Z",
+  "commit": "8d168268",
   "totals": {
-    "files": 1869,
-    "bytes": 18446056,
+    "files": 1870,
+    "bytes": 18448351,
     "byType": {
-      "docs": 818,
+      "docs": 819,
       "other": 33,
       "config": 240,
       "code": 368,
@@ -16,7 +16,7 @@
       "shell": 77
     },
     "typeBytes": {
-      "docs": 6696736,
+      "docs": 6699031,
       "other": 217508,
       "config": 551010,
       "code": 3387644,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "7cedb071c8997c4c7cd9bcad4fc0e79205750a59cdf59abb6865df6e82171fc0"
+    "hash": "de20118e795d5fd6a1713aabe7b2601af88e4f4dda98c8b097dd60a92d623dc6"
   },
   "modules": [
     {
@@ -2244,7 +2244,7 @@
       "path": "docs/portal/claims.json",
       "type": "config",
       "bytes": 1157,
-      "sha256": "b5c83fcd29497a86e10c0f585e47a2e74f3e62753b5c6736eb74730cdc3406d1"
+      "sha256": "a51810a11f35c376a286fb0f09c7258d3d3f03f071581897c91a250776feca3c"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -4341,6 +4341,12 @@
       "sha256": "72e4a74217afb7f34db9cc5fb9c52f687ed0bed2170e469cabb8fdc97a08469d"
     },
     {
+      "path": "docs/sessions/2026-12-16-debts-cleanup.md",
+      "type": "docs",
+      "bytes": 2091,
+      "sha256": "a68bb5366417233f80341bab52e907bdea5229c450643249a38f0ff44df0f334"
+    },
+    {
       "path": "docs/sessions/2026-12-16-deferred-v2.md",
       "type": "docs",
       "bytes": 2986,
@@ -4445,8 +4451,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 33224,
-      "sha256": "3cb721635133ca3553342d40c81c5c2353d89eb4a554ae71ebf51e1a2081d067"
+      "bytes": 33428,
+      "sha256": "b43433d3b7118c32d20be359104ca1fb997e0405e30c6b4c696f15c7dde35338"
     },
     {
       "path": "docs/share-sheet-ios.md",
