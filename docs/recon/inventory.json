@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T11:13:34.610Z",
-  "commit": "0617ddb2",
+  "generatedAt": "2026-12-16T11:16:40.377Z",
+  "commit": "54295603",
   "totals": {
     "files": 1775,
-    "bytes": 17966201,
+    "bytes": 17967417,
     "byType": {
       "docs": 781,
       "other": 32,
@@ -16,10 +16,10 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6536613,
+      "docs": 6537742,
       "other": 207375,
       "config": 476282,
-      "code": 3217165,
+      "code": 3217252,
       "tests": 1320947,
       "assets": 5812446,
       "data": 149496,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "75d5e2d4973ee35b74d7ccbac8e818a1dd3fa793467e6bcc1b6718af2c928c98"
+    "hash": "1e83bad427cd7d5c08f9daaa102eb862f3736043c05673e78ae07c32fae7900c"
   },
   "modules": [
     {
@@ -1139,8 +1139,8 @@
     {
       "path": "docs/guard-scripts.md",
       "type": "docs",
-      "bytes": 4932,
-      "sha256": "9e4cdeb04fb7ddbcb05ff1fee3a75842cf8efdb7df22ddfb117d21c50c53fa06"
+      "bytes": 5611,
+      "sha256": "dfdd725996c134d35c3620d680b402c15da3097fe318f147c12cf8a6e45140a0"
     },
     {
       "path": "docs/handover-2026-12-05-dsh.md",
@@ -4229,8 +4229,8 @@
     {
       "path": "docs/sessions/2026-12-16-token-plugins.md",
       "type": "docs",
-      "bytes": 3274,
-      "sha256": "501a19f456f51ad7c787cc9e5e2b3a6f41675464a058e86f15b380e72c700376"
+      "bytes": 3724,
+      "sha256": "f811a8850c4738827061205e678fbdec20edd86f4111fc79052d164c2053b4e9"
     },
     {
       "path": "docs/sessions/2026-12-16-token-presets.md",
@@ -10679,8 +10679,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 16364,
-      "sha256": "e2b11d2d65fb60273ee3a700a3d20b1c6d7b73e2436d8bbd0101e1640f0d9a1d"
+      "bytes": 16451,
+      "sha256": "f0c9d700496e986c8e5f1a0a75807c3c49e2f7fe157acb59d97437f25240313f"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
