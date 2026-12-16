@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T11:20:25.322Z",
-  "commit": "2a3fd8b6",
+  "generatedAt": "2026-12-16T11:27:26.971Z",
+  "commit": "341fd099",
   "totals": {
     "files": 1784,
-    "bytes": 17979500,
+    "bytes": 17979857,
     "byType": {
       "docs": 785,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6544643,
+      "docs": 6544844,
       "other": 207375,
       "config": 477383,
       "code": 3219706,
-      "tests": 1322369,
+      "tests": 1322525,
       "assets": 5812651,
       "data": 149496,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "7fe0bc355d4c4780702c30f8fae8f2a88128cb6a389162f52a92953b84de8eb3"
+    "hash": "acbe0fd8851ca6e73e672906910dd68a9d20379842cea8551511fbd8e1a55a40"
   },
   "modules": [
     {
@@ -440,8 +440,8 @@
       "description": "Read-only host route: deterministic guard facts for the three Spiral guards",
       "status": "🕓 2026-12-16: пакет+тесты; в профиль не включён",
       "files": 7,
-      "bytes": 6304,
-      "hash": "09c7f779a12c414fc23aa24370c604826afe5b8dbfa756a2d751f58e41bf7194",
+      "bytes": 6580,
+      "hash": "4d50a0ab2af4bca44bed7daa78ec2568e3ba2339854597f0866c66f318de4616",
       "source": "package"
     }
   ],
@@ -2351,8 +2351,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 29230,
-      "sha256": "16577fd325dfcc7451330e0604a8159889847e4ecfce283068e4a161e06daac0"
+      "bytes": 29311,
+      "sha256": "b6abf7bdf3a790a516f1ae9e168d5029e68ee8828a35bb594abdfece8bfeb787"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -5711,14 +5711,14 @@
     {
       "path": "infra/dsh-spiral-guards/README.md",
       "type": "docs",
-      "bytes": 1265,
-      "sha256": "475a610dafa700731b55fe4ade812056748d54237828bedee321f80a42772a65"
+      "bytes": 1385,
+      "sha256": "83bd09f1fa6efea0f37d6a0f505cad482532c10a0afb04866f0f190047a549cb"
     },
     {
       "path": "infra/dsh-spiral-guards/test/spiral-guards.test.mjs",
       "type": "tests",
-      "bytes": 1422,
-      "sha256": "ff139e2747ce534d60de0ef43a7801ce8bc0d032c4d5fe929b8912df4f367f10"
+      "bytes": 1578,
+      "sha256": "d797f2da4287a7616d86d439067784acb297a82cc7202b57d3134eb921e8872a"
     },
     {
       "path": "infra/dsh-stratum-mcp/cordis.patch.yml",
