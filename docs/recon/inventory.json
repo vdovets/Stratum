@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:43:42.900Z",
-  "commit": "043f85d9",
+  "generatedAt": "2026-12-16T19:43:48.998Z",
+  "commit": "8cd135f3",
   "totals": {
     "files": 1956,
-    "bytes": 18872717,
+    "bytes": 18872740,
     "byType": {
       "docs": 863,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6917358,
+      "docs": 6917381,
       "other": 222807,
       "config": 572698,
       "code": 3490467,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "597dd2bdebcfd77910ad8d023fb0868e94dfd1e3afe948859c436e8110afad00"
+    "hash": "0f018ed116f3d379c623e7e0f7c5b7cc7e4193722cdf4908b601bbf6b6ca815a"
   },
   "modules": [
     {
@@ -4679,14 +4679,14 @@
     {
       "path": "docs/sessions/2026-12-16-vpn-xray-1216.md",
       "type": "docs",
-      "bytes": 3479,
-      "sha256": "41e54a3f2b135ea8087c6a8e01e8e9cf2b71eec4804cbf7500053cdfc5e96a9d"
+      "bytes": 3501,
+      "sha256": "29f53221c50eef065b8d313095998a3f605b92e8ba3fdd6027f8fd3ef4bcd649"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 37707,
-      "sha256": "be0a8a4ce4a0bce9c1b3bd655f7499a4fe2d31c5533929936603805346f1ecea"
+      "bytes": 37708,
+      "sha256": "a3690e6df671bd79f4fac13e38d1c3563d1e0c71b8235e78505ec3040895a609"
     },
     {
       "path": "docs/share-sheet-ios.md",
