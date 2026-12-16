@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:20:08.803Z",
-  "commit": "43ca5221",
+  "generatedAt": "2026-12-16T19:20:40.491Z",
+  "commit": "128f04b1",
   "totals": {
     "files": 1925,
-    "bytes": 18685483,
+    "bytes": 18685518,
     "byType": {
       "docs": 850,
       "other": 33,
@@ -16,13 +16,13 @@
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6842085,
+      "docs": 6842066,
       "other": 220519,
       "config": 563831,
       "code": 3433528,
       "tests": 1387503,
       "assets": 5817850,
-      "data": 152369,
+      "data": 152423,
       "shell": 267798
     },
     "modules": 36,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "49f122a2a3275260c8118b0d2190cffc565ce7286ae98a7352cc075ae8c4976b"
+    "hash": "35beda9ecb99e3e19f39cb4697b128b27de031c4d464430aa28d239eab900965"
   },
   "modules": [
     {
@@ -4475,8 +4475,8 @@
     {
       "path": "docs/sessions/2026-12-16-guard-facts-worktree.md",
       "type": "docs",
-      "bytes": 3802,
-      "sha256": "47b75eb614aa2dcc003c53613019fddac3681f286f2fd4e2b16cfdcb14edbea5"
+      "bytes": 3783,
+      "sha256": "2e244ce401d9d259f24aa21bc034aae7a8f3ee76d6dcc0a8d859cff361909bdc"
     },
     {
       "path": "docs/sessions/2026-12-16-guard-plugin.md",
@@ -4691,8 +4691,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 138497,
-      "sha256": "288ab1cd7d5e4204e43dd5da2a9dc6b1bda1681dd4976856ab919d5a5b759fc6"
+      "bytes": 138551,
+      "sha256": "8834c2f2e833d43837513968329b053dacca948c1d15d95817b9ca1a272815a5"
     },
     {
       "path": "docs/spiral/incidents/README.md",

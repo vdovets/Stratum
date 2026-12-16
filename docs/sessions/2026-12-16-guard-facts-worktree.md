@@ -22,7 +22,7 @@ guards: логик 3, навигатор 2, методист 1
 - `scripts/guard-facts.mjs` — `factsDiffStat`: коммиты ветки + рабочее дерево + untracked, без fallback `HEAD~1..HEAD`; тест в `scripts/guard-facts.test.mjs` (3/3); описание в `docs/guard-scripts.md` обновлено.
 - `docs/prompts/beacons-pilot-results-1.md` — промт новой сессии «Итоги пилота маячков» (после 30.12.2026 или 20 строк; report, отчёт, решение владельцу); строка в `docs/prompts/index.md`.
 - `docs/knowledge-map.md` — через `--write` (+1 строка, 301/301); `docs/backlog.md`, `docs/program/plan.json` не менялись.
-- `docs/spiral/incidents/2026-12.jsonl` — S-2026-12-0112 → fixed (PR будет указан).
+- `docs/spiral/incidents/2026-12.jsonl` — S-2026-12-0112 → fixed (PR #942).
 ## Проверки
 - `node --test scripts/guard-facts.test.mjs` — 3/3; `knowledge-map --check` — 301/301; `links-check`, `check-secrets`, `portal-sync`, `maps-sync`, `sessions-index`, `inventory`, `releases` — зелёные.
 - `node scripts/beacons.mjs report` — «маячков нет» (0 строк).
