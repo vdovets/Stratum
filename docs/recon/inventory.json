@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T13:23:02.284Z",
-  "commit": "9dc3c5f4",
+  "generatedAt": "2026-12-16T13:23:40.924Z",
+  "commit": "f398d96a",
   "totals": {
     "files": 1820,
-    "bytes": 18095322,
+    "bytes": 18095423,
     "byType": {
       "docs": 799,
       "other": 32,
@@ -16,7 +16,7 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6586605,
+      "docs": 6586706,
       "other": 207375,
       "config": 481517,
       "code": 3272824,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "976cc73e62b13c29da3e2624d354381eff9dab534d8b924ad0b223e5c726348b"
+    "hash": "7c853e4f4788edb2bdf1927d416eeb0e602dacfb4ec8b0eec2856859381584a4"
   },
   "modules": [
     {
@@ -4325,8 +4325,8 @@
     {
       "path": "docs/sessions/2026-12-16-one-gate.md",
       "type": "docs",
-      "bytes": 3777,
-      "sha256": "2b397868bfeb1b2bb74a12e6fa5732a39e15eac0e4290fe61a4c0c8f050f57a1"
+      "bytes": 3878,
+      "sha256": "ea5b6309390b4394db850f51b10d85f95d65e485c4bf43dc130e2870fe38c08d"
     },
     {
       "path": "docs/sessions/2026-12-16-token-plugins.md",
