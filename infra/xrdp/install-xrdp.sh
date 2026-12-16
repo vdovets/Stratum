@@ -30,6 +30,10 @@ if [[ -d /etc/xrdp ]]; then
 fi
 ss -ltn > "$BACKUP/ss-before.txt" 2>&1 || true
 ufw status > "$BACKUP/ufw-before.txt" 2>&1 || true
+if grep -Eq '^3389(/tcp)?[[:space:]]+ALLOW' "$BACKUP/ufw-before.txt"; then
+  echo "ошибка: в ufw уже есть ALLOW для 3389 — уберите правило до установки" >&2
+  exit 3
+fi
 dpkg-query -W -f='${binary:Package}\n' | sort > "$BACKUP/dpkg-before.txt"
 
 rollback_now() {
@@ -43,15 +47,28 @@ rollback_now() {
   dpkg-query -W -f='${binary:Package}\n' | sort > "$BACKUP/dpkg-now.txt"
   comm -13 "$BACKUP/dpkg-before.txt" "$BACKUP/dpkg-now.txt" > "$BACKUP/new-packages.txt" || true
   if [[ -s "$BACKUP/new-packages.txt" ]]; then
-    xargs -r apt-get purge -y < "$BACKUP/new-packages.txt" >/dev/null 2>&1 || true
+    if xargs -r apt-get purge -y < "$BACKUP/new-packages.txt" >/dev/null 2>&1; then
+      echo "rollback: пакеты установки удалены, /etc/xrdp возвращён (бэкап $BACKUP)" >&2
+    else
+      echo "rollback: purge части пакетов не удался — разобрать вручную ($BACKUP/new-packages.txt)" >&2
+    fi
+  else
+    echo "rollback: новых пакетов не было, /etc/xrdp возвращён при наличии (бэкап $BACKUP)" >&2
   fi
-  echo "rollback: пакеты установки удалены, /etc/xrdp возвращён (бэкап $BACKUP)" >&2
 }
 trap 'echo "ошибка установки XRDP — откат" >&2; rollback_now; exit 1' ERR
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y --no-install-recommends "${PKGS[@]}"
+
+# Версия должна поддерживать port=tcp:// и TLS-ключ должен читаться пользователем xrdp.
+xrdp_ver=$(dpkg-query -W -f='${Version}' xrdp)
+dpkg --compare-versions "$xrdp_ver" ge "0.10"
+getent group ssl-cert >/dev/null
+usermod -aG ssl-cert xrdp
+id -nG xrdp | grep -qw ssl-cert
+runuser -u xrdp -- test -r /etc/xrdp/key.pem
 
 # xrdp поддерживает формат port=tcp://адрес:порт; привязываем только к loopback.
 if ! grep -q '^port=tcp://127\.0\.0\.1:3389$' /etc/xrdp/xrdp.ini; then
@@ -78,12 +95,14 @@ exec startxfce4
 WM
 chmod 755 /etc/xrdp/startwm.sh
 
-systemctl enable xrdp >/dev/null 2>&1 || true
-systemctl enable --now xrdp-sesman >/dev/null 2>&1 || true
+systemctl enable xrdp-sesman xrdp
 systemctl restart xrdp
+systemctl restart xrdp-sesman
 sleep 1
+systemctl is-enabled --quiet xrdp-sesman
+systemctl is-enabled --quiet xrdp
+systemctl is-active --quiet xrdp-sesman
 systemctl is-active --quiet xrdp
-
 listen=$(ss -ltnH 2>/dev/null | grep -E ':3389[[:space:]]' || true)
 printf '%s\n' "$listen" > "$BACKUP/ss-after.txt"
 if ! grep -q '127.0.0.1:3389' <<<"$listen"; then
@@ -94,8 +113,10 @@ if grep -Eq '(0\.0\.0\.0|\*|\[::\]):3389' <<<"$listen"; then
   echo "xrdp слушает не только loopback — остановка" >&2
   false
 fi
-if grep -Eq '^3389/tcp[[:space:]]+ALLOW' "$BACKUP/ufw-before.txt"; then
-  echo "внимание: в ufw уже открыт 3389 — это нарушает правило «наружу не открывать»; проверьте вручную" >&2
+ufw status > "$BACKUP/ufw-after.txt" 2>&1 || true
+if grep -Eq '^3389(/tcp)?[[:space:]]+ALLOW' "$BACKUP/ufw-after.txt"; then
+  echo "ошибка: ufw открывает 3389 — остановка" >&2
+  false
 fi
 
 dpkg-query -W -f='${binary:Package}\n' | sort > "$BACKUP/dpkg-after.txt"

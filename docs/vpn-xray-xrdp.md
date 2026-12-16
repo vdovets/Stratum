@@ -36,7 +36,7 @@ VPN (свой UUID/конфиг каждому). REALITY не гарантиру
 | Где | Порт | Что |
 |---|---|---|
 | stratum | 443/TCP | NPM (не трогать) |
-| stratum | 8443/TCP | Xray-core VLESS+REALITY (открыть ufw после «да») |
+| stratum | 8443/TCP | Xray-core VLESS+REALITY (Docker публикует при деплое после «да»; ufw не гейт) |
 | stratum | 127.0.0.1:2053 | панель 3x-ui, только loopback |
 | stratum | 127.0.0.1:3389 | XRDP, только loopback (после «да») |
 | ноутбук | 127.0.0.1:1080 | SOCKS5 через SSH моста (в т.ч. панель 3x-ui) |
@@ -49,47 +49,61 @@ VPN (свой UUID/конфиг каждому). REALITY не гарантиру
 | Файл | Что |
 |---|---|
 | `infra/x-ui/docker-compose.yml` | стек `x-ui`: 3x-ui `v3.12.0` с digest, панель loopback:2053, Xray 8443, база `/opt/stacks/x-ui/db` |
-| `infra/x-ui/README.md` | порядок: бэкап → деплой → ufw → первый вход → проверка → откат |
-| `infra/x-ui/host/ufw-xray-port.sh` | открыть/закрыть 8443/tcp в ufw (идемпотентно, `--delete` — откат) |
+| `infra/x-ui/README.md` | порядок: бэкап → проверка compose → деплой → вход → проверка → откат |
+| `infra/x-ui/deploy.sh` | защищённый деплой: бэкап compose/env-имён/данных, проверка compose, Portainer, проверки, автооткат |
 | `infra/xrdp/install-xrdp.sh` | установка XRDP+XFCE с бэкапом, loopback-портом и автооткатом |
 | `infra/xrdp/README.md` | установка, проверка, откат, границы |
-| `infra/laptop-bridge/laptop/bridge.ps1`, `bridge.bat` | в тот же ssh добавлены `-D 127.0.0.1:1080` и `-L 127.0.0.1:13389:127.0.0.1:3389`; `-R` сенсора и режимы сохранены; `bridge.bat` пересобран |
-| `scripts/portainer-stack.mjs` | добавлен `delete <name>` для отката стека |
+| `infra/laptop-bridge/laptop/bridge.ps1`, `bridge.bat` | в тот же ssh добавлены `-D 127.0.0.1:1080` и `-L 127.0.0.1:13389:127.0.0.1:3389`; локальные форварды условны (занятый порт не роняет сенсор); `-R` сенсора и режимы сохранены; `bridge.bat` пересобран |
+| `scripts/portainer-stack.mjs` | добавлены `export` (compose+имена env) и `delete --backup` для отката |
 | `docs/admin-scripts.md` | строки x-ui и XRDP в списке админ-операций |
 | `docs/recon/registry.md`, `matrix.md` | ST-23 `x-ui`, ST-24 `xrdp`, DM-36/37, DC-117 — статус «ждёт да» |
 
 Панель 3x-ui (первый запуск сам печатает логин/пароль один раз в `docker logs x-ui`;
-сразу сменить пароль в Panel Settings), вход с ноутбука — через SOCKS 1080 или
-разовый `ssh -L 127.0.0.1:2053:127.0.0.1:2053`. Xray inbound: VLESS, 8443,
+сразу сменить пароль в Panel Settings), вход с ноутбука — разовый
+`ssh -L 127.0.0.1:2053:127.0.0.1:2053` для браузера или SOCKS 1080 для curl/CLI.
+Xray inbound: VLESS, 8443,
 `xtls-rprx-vision`, security REALITY, dest/SNI — стабильный TLS 1.3 сайт;
 UUID — отдельный каждому члену семьи; UUID/ключи/подписки в git не кладём.
 
 ## Порядок после «да»
 
-1. **Бэкап**: `inbox/backups/<штамп>-x-ui/` (список стеков Portainer, `ufw status
-   numbered`, `ss -ltn`, `docker ps`; при повторном запуске — копия `/opt/stacks/x-ui/db`).
-2. **x-ui**: `sudo install -d -m 700 /opt/stacks/x-ui/db` на хосте →
-   `node scripts/portainer-stack.mjs deploy x-ui infra/x-ui/docker-compose.yml` →
-   `ssh ... 'sudo -n bash -s' < infra/x-ui/host/ufw-xray-port.sh`.
-3. **Панель**: сменить пароль; создать inbound VLESS+REALITY 8443; выдать
+1. **x-ui**: `bash infra/x-ui/deploy.sh` — бэкап (`inbox/backups/<штамп>-x-ui/`:
+   compose/env-имена прежнего стека, состояние хоста, данные, `rollback.sh`),
+   проверка compose на хосте, каталог `/opt/stacks/x-ui/db`, деплой Portainer,
+   проверки (контейнер Up, 2053 loopback, 8443, панель, сайты NPM); при сбое —
+   откат. Docker публикует 8443 в обход ufw — порт открывается деплоем (после «да»).
+2. **Панель**: сменить пароль; создать inbound VLESS+REALITY 8443; выдать
    отдельные UUID семье; при желании — ссылка/QR из панели без публикации в чат.
-4. **XRDP**: `ssh ... 'sudo -n bash -s' < infra/xrdp/install-xrdp.sh`; проверить,
-   что 3389 слушает только `127.0.0.1` и в ufw нет ALLOW 3389.
-5. **Проверка**: Xray с ноутбука и телефона; каждый UUID работает; панель
+3. **XRDP**: `ssh ... 'sudo -n bash -s' < infra/xrdp/install-xrdp.sh` (скрипт сам
+   делает бэкап, проверяет версию/ufw и слушает только 127.0.0.1:3389).
+4. **Проверка**: Xray с ноутбука и телефона; каждый UUID работает; панель
    доступна только через loopback/тоннель; SOCKS 1080; RDP на `127.0.0.1:13389`;
-   сайты NPM живы (`ss`: 443 по-прежнему `docker-proxy`, `curl -I` nginx/core);
-   8443 снаружи открыт, 3389/2053 снаружи закрыты.
-6. **Откат**: `node scripts/portainer-stack.mjs delete x-ui`;
-   `ufw-xray-port.sh --delete`; откат XRDP — `<бэкап>/rollback.sh`; удаление
-   данных — только осознанно после проверки бэкапа.
+   сайты NPM живы (`ss`: 443 — `docker-proxy`, `curl -I` nginx/core); 8443
+   снаружи открыт, 3389/2053 снаружи закрыты.
+5. **Откат**: `bash /workspace/inbox/backups/<штамп>-x-ui/rollback.sh` (вернёт
+   прежний стек или удалит новый с бэкапом); XRDP — `<бэкап>/rollback.sh`;
+   данные — только осознанно после проверки бэкапа.
 
 ## Открытые вопросы
 
 - Нужен ли доступ к NPM admin именно через `127.0.0.1:8080` (потребует публикации
   `127.0.0.1:81:81` в NPM-стеке) — иначе остаётся `https://nginx.offlinenet.io`.
-- Guacamole на `desktop.offlinenet.io` — только после замера скорости RDP через
-  тоннель/Xray; сейчас не разворачиваем.
+- Guacamole на `desktop.offlinenet.io` — только после замера: RDP через тоннель
+  (`127.0.0.1:13389`), отклик ввода < 150 мс и копирование 10 МБ < 10 с —
+  приемлемо; хуже — сначала разбирать сеть/тоннель/Xray. Сейчас не разворачиваем.
 - IP-лимиты/несколько устройств на один UUID и выбор dest/SNI REALITY — решить в
   панели при настройке (влияет на устойчивость, не на порты).
 - REALITY не гарантирует обход GFW; поведение у конкретного провайдера проверить
   на телефоне/ноутбуке после установки.
+
+## Как проверялись факты (read-only, 16.12)
+
+- Порты, ufw, память, диск, контейнеры, NPM hosts и sshd — ssh на stratum от `agent`:
+  `sudo -n ss -ltnp` (443 = docker-proxy; 3389/2053/8443 пусто), `free -m`,
+  `df -h /`, `sudo -n ufw status`, `sudo -n sshd -T | grep -E 'gatewayports|allowtcpforwarding'`,
+  чтение `database.sqlite` NPM через `sudo -n python3` (24 хоста; desktop/vpn нет),
+  `curl` с хоста на `172.20.0.4:81` → 200, на `127.0.0.1:81` → 000 (не слушает).
+- DNS: `getent hosts desktop.offlinenet.io vpn.offlinenet.io` → оба `82.23.177.216`.
+- `apt-cache policy xrdp` → candidate `0.10.1-4.1ubuntu0.1` (поддерживает `port=tcp://…`).
+- Сырые выводы в git не сохранялись (read-only проверка до «да»); команды выше
+  повторяют их.

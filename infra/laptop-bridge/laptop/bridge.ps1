@@ -67,6 +67,13 @@ function Test-McpPort {
   return [bool]$listening
 }
 
+function Test-LocalPort([int]$port) {
+  if (-not (Test-Command Get-NetTCPConnection)) { return $false }
+  $listening = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+    Where-Object { $_.LocalPort -eq $port }
+  return [bool]$listening
+}
+
 function Show-Status {
   Write-Step 'состояние'
   $pwm = Resolve-Pwm
@@ -87,7 +94,7 @@ function Show-Status {
       Where-Object { $_.CommandLine -and $_.CommandLine -match [regex]::Escape($needle) }
     Write-Host ("туннель:        {0}" -f $(if ($tun) { 'ssh запущен' } else { 'нет' }))
   }
-  Write-Host ("локально:       socks 127.0.0.1:{0}, RDP 127.0.0.1:{1}" -f $SocksPort, $RdpPort)
+  Write-Host ("локально:       socks 127.0.0.1:{0} {1}, RDP 127.0.0.1:{2} {3}" -f $SocksPort, $(if (Test-LocalPort $SocksPort) { 'слушает' } else { 'не слушает' }), $RdpPort, $(if (Test-LocalPort $RdpPort) { 'слушает' } else { 'не слушает' }))
   $task = Get-ScheduledTask -TaskName 'dsh-laptop-bridge' -ErrorAction SilentlyContinue
   Write-Host ("задача:         {0}" -f $(if ($task) { [string]$task.State } else { 'нет (bridge.bat -InstallTask)' }))
 }
@@ -105,16 +112,19 @@ function Start-Sensor {
 function Start-Tunnel {
   if (-not (Test-Path $KeyPath)) { throw "нет ключа: $KeyPath" }
   if (-not (Test-Command ssh)) { throw 'нет ssh.exe (компонент OpenSSH Client в Windows)' }
-  Write-Step "туннель: $BridgeIp`:$McpPort -> 127.0.0.1`:$LocalMcpPort, $BridgeIp`:$SshBackPort -> 127.0.0.1:22; локально socks 127.0.0.1:$SocksPort, RDP 127.0.0.1:$RdpPort"
-  & ssh -N -T `
-    -o ExitOnForwardFailure=yes `
-    -o ServerAliveInterval=30 `
-    -o ServerAliveCountMax=3 `
-    -L "127.0.0.1`:$RdpPort`:127.0.0.1:3389" `
-    -D "127.0.0.1`:$SocksPort" `
-    -R "$BridgeIp`:$McpPort`:127.0.0.1`:$LocalMcpPort" `
-    -R "$BridgeIp`:$SshBackPort`:127.0.0.1:22" `
-    -i $KeyPath -p $ServerPort "$ServerUser@$ServerHost"
+  $localForwards = -not ((Test-LocalPort $SocksPort) -or (Test-LocalPort $RdpPort))
+  if ($localForwards) {
+    Write-Step "туннель: $BridgeIp`:$McpPort -> 127.0.0.1`:$LocalMcpPort, $BridgeIp`:$SshBackPort -> 127.0.0.1:22; локально socks 127.0.0.1:$SocksPort, RDP 127.0.0.1:$RdpPort"
+  } else {
+    Write-Host "внимание: локальный порт $SocksPort или $RdpPort занят — туннель поднимается только для сенсора (без SOCKS/RDP)"
+    Write-Step "туннель: $BridgeIp`:$McpPort -> 127.0.0.1`:$LocalMcpPort, $BridgeIp`:$SshBackPort -> 127.0.0.1:22"
+  }
+  $sshArgs = @('-N', '-T', '-o', 'ExitOnForwardFailure=yes', '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=3')
+  if ($localForwards) {
+    $sshArgs += @('-L', "127.0.0.1`:$RdpPort`:127.0.0.1:3389", '-D', "127.0.0.1`:$SocksPort")
+  }
+  $sshArgs += @('-R', "$BridgeIp`:$McpPort`:127.0.0.1`:$LocalMcpPort", '-R', "$BridgeIp`:$SshBackPort`:127.0.0.1:22", '-i', $KeyPath, '-p', "$ServerPort", "$ServerUser@$ServerHost")
+  & ssh @sshArgs
 }
 
 function Stop-Tunnel {
