@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "method": "tool-catalog DSH JSON.stringify({name,description,parameters})/4 + gateway schema; Linux; оценка",
+  "presets": [
+    {
+      "id": "minimum",
+      "name": "Минимум",
+      "description": "Рутина/регламент: базовые инструменты без лишних плагинов",
+      "order": 10,
+      "tokens": 2586,
+      "tools": 15,
+      "mcp": false,
+      "file": "minimum.patch.yml"
+    },
+    {
+      "id": "admin",
+      "name": "Админ",
+      "description": "Администрирование: почта, календарь, Диск, Телемост, Яндекс 360 через MCP-шлюз",
+      "order": 20,
+      "tokens": 2774,
+      "tools": 18,
+      "mcp": true,
+      "file": "admin.patch.yml"
+    },
+    {
+      "id": "planner",
+      "name": "Планер",
+      "description": "Планирование: задачи и проекты Plane через MCP-шлюз, без лишних MCP-схем",
+      "order": 30,
+      "tokens": 2774,
+      "tools": 18,
+      "mcp": true,
+      "file": "planner.patch.yml"
+    },
+    {
+      "id": "developer",
+      "name": "Разработчик",
+      "description": "Код: файлы, bash, скиллы, субагенты и веб; без MCP-клиентов",
+      "order": 40,
+      "tokens": 5289,
+      "tools": 27,
+      "mcp": false,
+      "file": "developer.patch.yml"
+    }
+  ]
+}

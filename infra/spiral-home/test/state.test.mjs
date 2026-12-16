@@ -58,16 +58,23 @@ function fixture() {
     { id: 'dsh-control', title: '@stratum/control', version: '0.7.1', path: 'infra/dsh-control', tests: 'pass', review: 'pending', polygon: 'pending' },
     { id: 'broken', title: 'нет пути' },
   ] }))
+  mkdirSync(join(root, 'infra', 'spiral-home', 'presets'), { recursive: true })
+  writeFileSync(join(root, 'infra', 'spiral-home', 'presets', 'catalog.json'), JSON.stringify({ presets: [
+    { id: 'minimum', name: 'Минимум', description: 'Рутина', order: 10, tokens: 2586, tools: 15, mcp: false },
+  ] }))
   return root
 }
 
 test('snapshot contains plan, live claims, notes and recent events', () => {
   const snapshotData = snapshot(fixture(), NOW)
   assert.equal(snapshotData.ok, true)
-  assert.equal(snapshotData.version, '0.4.0')
+  assert.equal(snapshotData.version, '0.5.0')
   assert.equal(snapshotData.plan.current, 'E0.5')
   assert.deepEqual(snapshotData.plan.stages, [{ id: 'E0', title: 'Шина', status: 'done' }])
   assert.equal(snapshotData.claims.length, 1)
+  assert.equal(snapshotData.presets.length, 1)
+  assert.equal(snapshotData.presets[0].id, 'minimum')
+  assert.equal(snapshotData.presets[0].tokens, 2586)
   assert.equal(snapshotData.claims[0].topic, 'K7')
   assert.equal(snapshotData.notes.length, 1)
   assert.equal(snapshotData.notes[0].text, 'живая заметка')

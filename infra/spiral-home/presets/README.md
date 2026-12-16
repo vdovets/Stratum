@@ -1,14 +1,55 @@
 # Пресеты инструментов Spiral Home
 
-- `minimum.patch.yml` — пресет `minimum` («Минимум», order 10) на основе канонического
-  `@deepseek-ai/dsh-web-app/presets/ptc.patch.yml`: полная композиция плагинов агента;
-  сейчас отличается от `ptc` только id/name/description/order — это **базис для пилота**.
-- Далее: урезать `plugins` (оставить persona, agent-instructions, time-context, tool-bash,
-  tool-fs (read/edit), tool-fs-search, tool-jobs, skill-filesystem/tool-skill; без MCP-
-  клиентов, офиса, тяжёлых групп; MCP — в `plugins` пресетов «Админ»/«Планер»),
-  опционально `tool-restrict` (allow/deny) как страховка; включить патч в профиль и
-  замерить `node scripts/token-report.mjs --schema` в новой сессии (`agentPreset: minimum`).
-- Смена пресета/набора инструментов ломает provider prefix-кэш — только новая сессия.
-- Откат: не выбирать `minimum` / убрать патч — вернётся `standard`.
+Пресеты — плагины `@deepseek-ai/dsh-agent-preset`: каждая сессия стартует в выбранном
+режиме (`agentPreset`), и набор инструментов фиксируется на старте. Смена набора
+ломает provider prefix-кэш — поэтому только новая сессия, а не переключение на ходу.
 
-Обновление 16.12: `minimum.patch.yml` урезан — удалены skill-filesystem/tool-skill, tool-schedule, planning (plan-mode), delegation (subagent/fork/workflow), tool-web, tool-executor-ptc, present, tool-office, plugin-manager/market. Остались: persona, agent-instructions, time-context, tool-bash/pwsh, tool-fs (read/edit), tool-fs-search, tool-jobs, command-goal, tool-goal, compaction, tool-ask-user, tool-todo. MCP-клиенты в минимум не входят — только в пресетах «Админ»/«Планер».
+| id | Название | order | Цена схемы (оценка) | Инструментов | MCP | Файл |
+|---|---|---:|---:|---:|---|---|
+| `minimum` | Минимум | 10 | 2 586 | 15 | нет | `minimum.patch.yml` |
+| `admin` | Админ | 20 | 2 774 | 18 | да (шлюз) | `admin.patch.yml` |
+| `planner` | Планер | 30 | 2 774 | 18 | да (шлюз) | `planner.patch.yml` |
+| `developer` | Разработчик | 40 | 5 289 | 27 | нет | `developer.patch.yml` |
+
+Цены — оценка схемы инструментов по `docs/tool-catalog.md` установленного DSH
+(`JSON.stringify(tool)/4`, Linux) + схема MCP-шлюза; источник — `catalog.json`,
+пересчёт: `node scripts/preset-report.mjs --write`, проверка:
+`node scripts/preset-report.mjs --check`. Это не живой замер сессии: после включения
+патча в профиль сверьте `node scripts/token-report.mjs --schema` в новой сессии.
+
+## Состав
+
+- **Минимум** — рутина/регламент: persona, agent-instructions, time-context,
+  tool-bash/pwsh, tool-fs (read/edit/write, applyPatch выкл.), tool-fs-search,
+  tool-jobs, command-goal/tool-goal, compaction, tool-ask-user, tool-todo.
+- **Админ** — тот же минимум + MCP-клиент `@deepseek-ai/dsh-mcp-client` на шлюз
+  (`SPIRAL_MCP_GATEWAY_URL`, по умолчанию `http://spiral-gateway:8413/mcp`):
+  Яндекс 360 (админка, календарь, Диск, почта, Телемост) одним 3-инструментным
+  шлюзом (≈174 токена вместо ≈51k прямых MCP-схем).
+- **Планер** — тот же минимум + тот же MCP-клиент на шлюз (Plane). MCP-клиенты есть
+  только в «Админ» и «Планер»; в «Минимуме» и «Разработчике» их нет.
+- **Разработчик** — код без MCP: минимум + скиллы (`skill-filesystem`, `tool-skill`
+  с `catalogDescriptionMaxLength: 100`), plan-mode, делегация (субагенты/workflow),
+  веб. ≈5,3k схемы — близко к цели «5,5–6k».
+
+## Включение и замер
+
+1. Вставить нужный `.patch.yml` в `cordis.patch.yml` профиля (владелец/ConfigEditor)
+   или загрузить пресет иначе — **не из работающей сессии**: изменения профиля
+   требуют рестарта DSH.
+2. Новая сессия с `agentPreset: admin|planner|developer|minimum`; в Spiral Home
+   вкладка **«Твики → Пресеты»** показывает цену, состояние подключения и кнопку
+   «Новая сессия в режиме X».
+3. Замер: `node scripts/token-report.mjs --schema` до/после в новой сессии.
+4. Откат: не выбирать пресет / убрать патч — вернётся `standard`.
+
+MCP-клиент в пресетах ходит в `spiral-gateway` (`infra/spiral-home/gateway/`);
+сервис шлюза и его конфиг включаются отдельно (см. `gateway/README.md`), секреты
+в репозиторий не попадают — только `SPIRAL_MCP_GATEWAY_URL`.
+
+## Скиллы и бюджет контекста
+
+С 16.12 описания проектных скиллов сокращены (каталог `<available_skills>` в
+сообщении сессии: 4004 → 2709 символов, 19 скиллов), а пресет «Разработчик» режет описания
+до 100 символов. Бюджет и команды — `docs/token-budget.md`,
+проверка — `node scripts/context-budget.mjs --check`.

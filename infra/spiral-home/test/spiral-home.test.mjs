@@ -124,3 +124,16 @@ test('plugins tab groups real registry plugins with search and keeps old tabs', 
   assert.ok(!client.includes('dangerouslySetInnerHTML'))
   assert.ok(!client.includes('innerHTML'))
 })
+
+test('tweaks tab lists presets with token price, cache warning and new-session action', () => {
+  const client = read('client.js')
+  assert.ok(client.includes("{ id: 'tweaks', title: 'Твики' }"))
+  assert.ok(client.includes('data-spiral-tweaks'))
+  assert.ok(client.includes("h('h3', { style: S.h3 }, 'Пресеты')"))
+  assert.ok(client.includes('prefix-кэш провайдера'))
+  assert.ok(client.includes('токенов'))
+  assert.ok(client.includes('Новая сессия в режиме'))
+  assert.ok(client.includes('agentPreset: id'))
+  assert.ok(client.includes('workspace.startSession(undefined'))
+  assert.ok(client.includes("inject: ['slots', 'uiWorkspace', 'remote']"))
+})
