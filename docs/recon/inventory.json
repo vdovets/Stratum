@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T19:44:00.857Z",
-  "commit": "108f4c86",
+  "generatedAt": "2026-12-16T19:44:07.315Z",
+  "commit": "4d252d0b",
   "totals": {
     "files": 1956,
     "bytes": 18872817,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "43f4a8991c79bea5bc117e656309963344749d52bcf5cae9a85b462d7aafbc92"
+    "hash": "cc81703adfeb90b2d6e6d54350b8d87612a02af163a83e3cfb048b7b5687016a"
   },
   "modules": [
     {
@@ -4680,7 +4680,7 @@
       "path": "docs/sessions/2026-12-16-vpn-xray-1216.md",
       "type": "docs",
       "bytes": 3501,
-      "sha256": "29f53221c50eef065b8d313095998a3f605b92e8ba3fdd6027f8fd3ef4bcd649"
+      "sha256": "4ac2316d78880d1085bb4d286d08fa063b9436e8da752ab72cbfdf99b89e612c"
     },
     {
       "path": "docs/sessions/active.md",
@@ -4992,7 +4992,7 @@
       "path": "docs/vpn-xray-xrdp.md",
       "type": "docs",
       "bytes": 9381,
-      "sha256": "45062f482a835680be724bf9a0dd3f829ff91faa30cedea2fa6708f3b834ed1d"
+      "sha256": "2ca5f3a4481dc9d7b91e102bda5e57f20403ab29dd1729ecd0d28c78e463a278"
     },
     {
       "path": "docs/webui-clients.md",

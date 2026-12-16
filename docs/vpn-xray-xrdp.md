@@ -56,7 +56,7 @@ VPN (свой UUID/конфиг каждому). REALITY не гарантиру
 | `infra/laptop-bridge/laptop/bridge.ps1`, `bridge.bat` | в тот же ssh добавлены `-D 127.0.0.1:1080` и `-L 127.0.0.1:13389:127.0.0.1:3389`; локальные форварды условны (занятый порт не роняет сенсор); `-R` сенсора и режимы сохранены; `bridge.bat` пересобран |
 | `scripts/portainer-stack.mjs` | добавлены `export` (compose+имена env) и `delete --backup` для отката |
 | `docs/admin-scripts.md` | строки x-ui и XRDP в списке админ-операций |
-| `docs/recon/registry.md`, `matrix.md` | ST-23 `x-ui`, ST-24 `xrdp`, DM-36/37, DC-117 — статус «ждёт да» |
+| `docs/recon/registry.md`, `matrix.md` | ST-23 `x-ui`, ST-24 `xrdp`, DM-36/37, DC-119 — статус «ждёт да» |
 
 Панель 3x-ui (первый запуск сам печатает логин/пароль один раз в `docker logs x-ui`;
 сразу сменить пароль в Panel Settings), вход с ноутбука — разовый
