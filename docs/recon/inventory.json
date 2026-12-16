@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:33:25.648Z",
-  "commit": "d40ed4b",
+  "generatedAt": "2026-12-16T06:40:27.631Z",
+  "commit": "2b8c3c2",
   "totals": {
-    "files": 1688,
-    "bytes": 17668678,
+    "files": 1689,
+    "bytes": 17672477,
     "byType": {
-      "docs": 741,
+      "docs": 742,
       "other": 32,
       "config": 206,
       "code": 334,
@@ -16,7 +16,7 @@
       "shell": 71
     },
     "typeBytes": {
-      "docs": 6365013,
+      "docs": 6368812,
       "other": 207375,
       "config": 442675,
       "code": 3148218,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "2096701893fdb6c732c15bb3701b82cc8310bbc1c1b2b229861b15e30f3377b9"
+    "hash": "c2863cc7758e3cbf440673cd2fb44ef8731cd23e164577fff11dfdcaf0323d7f"
   },
   "modules": [
     {
@@ -4083,6 +4083,12 @@
       "sha256": "afec07c7504aa26e026c69f2454cfae39b3f6a0cb596ad447a1b53ddd0190f36"
     },
     {
+      "path": "docs/sessions/2026-12-16-ekonomiya-tokenov.md",
+      "type": "docs",
+      "bytes": 3636,
+      "sha256": "4ecfdf42de7a00c83e0176d425b2a88f556153185939bef7acfd3e518b18ff99"
+    },
+    {
       "path": "docs/sessions/2026-12-16-journal-release.md",
       "type": "docs",
       "bytes": 2788,
@@ -4091,8 +4097,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 30443,
-      "sha256": "69e7061da1830065c60249aad92426bc92104fd706591362b1c2d978cb32f7e4"
+      "bytes": 30606,
+      "sha256": "afec6087904da8f00625116fbc3010a464104431ac86ef11cf537c010f63f282"
     },
     {
       "path": "docs/share-sheet-ios.md",
