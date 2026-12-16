@@ -33,6 +33,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | журнал — ночной выпуск 2026-12-15 | `journal/2026-12-15-00` | `.worktrees/journal-2026-12-15-00` | — | в работе | 2026-12-15 |
 | Bat «дверь управления» на ноутбук (OpenSSH для агента) | `feat/laptop-control-bat-1` | `.agents/worktrees/feat/laptop-control-bat-1` | — | в работе | 2026-12-14 |
 | E2.4.3 — guards вторым модулем и один change record | `feat/e2-guards-1` | `.worktrees/e2-guards-1` | — | в работе | 2026-12-14 |
+| E2.4.4 — снять диспетчерскую, сохранить контроль | `feat/e2-dispatcher-1` | `.worktrees/e2-dispatcher-1` | — | в работе | 2026-12-14 |
 | E6 — портал и сайт Spiral: зафиксировать текущее | `docs/spiral-portal-site-1` | `.worktrees/spiral-portal-site-1` | — | в работе | 2026-12-14 |
 | E6.1 — вкладки Spiral Home; E6.5 — плагины как папки; E6.11 — реестр кода; E6.9 — заметки → память; закладки и контекст; реестр сущностей; обязательный ревьюер после прогона; инвентаризация и точка сборки | `docs/spiral-ui-plan-1` | `.worktrees/spiral-ui-tabs-1` | #869 | в работе | 2026-12-14 |
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
