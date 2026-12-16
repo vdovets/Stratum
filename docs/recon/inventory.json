@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T13:45:30.743Z",
-  "commit": "add173ac",
+  "generatedAt": "2026-12-16T13:48:26.046Z",
+  "commit": "a7502766",
   "totals": {
     "files": 1826,
-    "bytes": 18133995,
+    "bytes": 18137739,
     "byType": {
       "docs": 802,
       "other": 32,
@@ -16,11 +16,11 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6598321,
+      "docs": 6598805,
       "other": 207375,
       "config": 487269,
-      "code": 3288244,
-      "tests": 1344173,
+      "code": 3288797,
+      "tests": 1346880,
       "assets": 5813240,
       "data": 149496,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "4ac2671c3f21e94a802bc20efee4cf135c67842070765fca0c19606753464906"
+    "hash": "855274500fea709573deccea96b8b4a61167fb3754971874d99ce0bd9dcda2d3"
   },
   "modules": [
     {
@@ -452,8 +452,8 @@
       "description": "Live on/off token-economy and local-mini-AI tweaks: compaction, pruner, hot-list, safe local AI tasks",
       "status": "🕓 2026-12-16: пакет+тесты; live-установка после мержа",
       "files": 9,
-      "bytes": 28898,
-      "hash": "6f84336cdffa549f216d849eec4a8b7d32c2527ed7088fad7ee0f401f2453545",
+      "bytes": 29640,
+      "hash": "7e46dd993705492dc210928de7b4d5c48c119292841e59d2176881eb0ebe17ed",
       "source": "package"
     },
     {
@@ -464,8 +464,8 @@
       "description": "Handoff reminder and one-click reopen of a fresh session with a file prompt",
       "status": "🕓 2026-12-16: пакет+тесты; live-установка после мержа",
       "files": 8,
-      "bytes": 22117,
-      "hash": "995f4f1e863eed094efcc53139f8bce23469afc770ca420410e215270fc54cba",
+      "bytes": 23235,
+      "hash": "9cbb95581500019e46b4808d3ee91bf00ced4e6453b9f3c71fe47c60360e3abc",
       "source": "package"
     },
     {
@@ -1356,7 +1356,7 @@
       "path": "docs/history/2026-12-16-local-ai-tweaks.md",
       "type": "docs",
       "bytes": 1501,
-      "sha256": "8f0ae5bb976393f69722af7349e44bde0000172b4c751cabba6fb2986bf0c0bc"
+      "sha256": "18eb048ca3d7cd07b0ad1b801256e90c4621e74e59f75e698a030f5bff28a2ab"
     },
     {
       "path": "docs/history/2026-12-16-mcp-gateway.md",
@@ -2190,7 +2190,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "7b2c33d1c6469ee076c83ffc17910eb10466b6a9c46fdbbb4a897ac6ccb5515a"
+      "sha256": "989942904b65f61e2558aca854e4bb8481fef2437d61a23b739603dc3ff73996"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2208,7 +2208,7 @@
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
       "bytes": 44597,
-      "sha256": "6b6400a9414d196aa66512c09487d4beaaddd6650f3945454f37432b39b9bd1b"
+      "sha256": "f5e6bb6dfb2ba7450c71b6564c78908ed54f3fc9147099fc361787f7032dd294"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2423,8 +2423,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 35431,
-      "sha256": "f5f3c12bb2550424ff85618a73d43b1bdb3ddf83f1defe48b2e3154c1e2305d6"
+      "bytes": 35705,
+      "sha256": "160975ac3d229cc6b38d81e079991d53eb1e165e18353a41c7f822c9b0f5ff52"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4331,8 +4331,8 @@
     {
       "path": "docs/sessions/2026-12-16-local-ai-tweaks.md",
       "type": "docs",
-      "bytes": 3310,
-      "sha256": "265bd152c3fc955b65d1123a963ac555a73d7a13cbe445710f74fa978d81d5d5"
+      "bytes": 3377,
+      "sha256": "6dcd4e8b0591e699d0d7f3d457e6cf10850be6b312694d527b81134a7d5a2efc"
     },
     {
       "path": "docs/sessions/2026-12-16-no-ai-rule.md",
@@ -5843,8 +5843,8 @@
     {
       "path": "infra/dsh-session-handoff/client.js",
       "type": "code",
-      "bytes": 5204,
-      "sha256": "85a4324ffc38f516ad920ece17908b4e6cffeb6270ea576f84db6bdc89302a3b"
+      "bytes": 5300,
+      "sha256": "6a91548d397da49fe41586a19aea7e0841bb4d1d904d8f85b20a776703b8bfc6"
     },
     {
       "path": "infra/dsh-session-handoff/cordis.patch.yml",
@@ -5861,8 +5861,8 @@
     {
       "path": "infra/dsh-session-handoff/index.js",
       "type": "code",
-      "bytes": 9909,
-      "sha256": "e5ac9714e70cfeb3a3496669c2475ed7a559920d74c5f56f3e86aaad904cc627"
+      "bytes": 10038,
+      "sha256": "d869681efa14b91db95c5c49706c781385ac969759e79aee4d412cfa7e465824"
     },
     {
       "path": "infra/dsh-session-handoff/package.json",
@@ -5873,14 +5873,14 @@
     {
       "path": "infra/dsh-session-handoff/README.md",
       "type": "docs",
-      "bytes": 1388,
-      "sha256": "511f64e101ccfa16ecc9e6b649b955ad1b9412aab0ac1faa3a36eecd19cb5143"
+      "bytes": 1531,
+      "sha256": "5ccd8c4aa771a5330e5983cb09a6c077c55891809e0d8bf5572b7ec7788bcc3a"
     },
     {
       "path": "infra/dsh-session-handoff/test/session-handoff.test.mjs",
       "type": "tests",
-      "bytes": 3973,
-      "sha256": "73c57b72c62331d0bba150a028511e660c4bfa868958df183aeb6ab35e92392d"
+      "bytes": 4723,
+      "sha256": "1a3751abc668f03e9ec67c33cc97c5f115fe56a9452aeea5d7bd22abd9ddd732"
     },
     {
       "path": "infra/dsh-spiral-guards/CHANGELOG.md",
@@ -6077,8 +6077,8 @@
     {
       "path": "infra/dsh-token-tweaks/ai.mjs",
       "type": "code",
-      "bytes": 6209,
-      "sha256": "2a478cec7749807e9451e6a9c683e2f27b84c8f30b248b4b3c6a41125a799699"
+      "bytes": 6338,
+      "sha256": "a615e3145816c5322edb0352f20c1c241f441aee633094da93d2a5664931aff6"
     },
     {
       "path": "infra/dsh-token-tweaks/CHANGELOG.md",
@@ -6089,8 +6089,8 @@
     {
       "path": "infra/dsh-token-tweaks/client.js",
       "type": "code",
-      "bytes": 6300,
-      "sha256": "2a76399d03d0fc923b43e58d52a03742d7576ff75b6ca5ee0a5434f88c25fe31"
+      "bytes": 6361,
+      "sha256": "a9cec44742cdfcb1f50960ec8aa4b2b1d0d2feae048ea8062baa02b36848c37d"
     },
     {
       "path": "infra/dsh-token-tweaks/cordis.patch.yml",
@@ -6125,8 +6125,8 @@
     {
       "path": "infra/dsh-token-tweaks/test/token-tweaks.test.mjs",
       "type": "tests",
-      "bytes": 5518,
-      "sha256": "6793b269377bce2d41125b47944cd5cdd0b4d592fad92846ec4a88bca08bc78a"
+      "bytes": 6070,
+      "sha256": "2b22e05baf424694076f97649609b790ec6a4c06eeab045913fe400d4a2f72f5"
     },
     {
       "path": "infra/dsh/docker-compose.yml",
@@ -10631,14 +10631,14 @@
     {
       "path": "scripts/local-ai-tasks.mjs",
       "type": "code",
-      "bytes": 2532,
-      "sha256": "a612d2bbcae4941dea79fb93b519ba135ed6f0181a332e4558dcda9ea2e5a0c6"
+      "bytes": 2670,
+      "sha256": "5134e0b4f53fa018e9a0d093108b48c5e2180f2c8c9d936ce5874bf5e08a7e7b"
     },
     {
       "path": "scripts/local-ai-tasks.test.mjs",
       "type": "tests",
-      "bytes": 1921,
-      "sha256": "0a6c696901879b9c3b1b7d27a9b96baf8e47e2e0f244b9d1a68801fc416b1f09"
+      "bytes": 2391,
+      "sha256": "4bbaf78fee861c1f9c0166f4fabf9d710aa1eba955897013a32e8edb5a0b9c60"
     },
     {
       "path": "scripts/local-ai.mjs",
@@ -11387,8 +11387,8 @@
     {
       "path": "scripts/token-tweaks-ab.test.mjs",
       "type": "tests",
-      "bytes": 1516,
-      "sha256": "920e00edb82ddf458d0f9a101f0c05b8adc38f6ea329f33cada103ed1e9880bd"
+      "bytes": 2451,
+      "sha256": "40f9c06336dfe02ba3ffa400b43eb393124042c5b24cb31f8b7ee67cfaa158ad"
     },
     {
       "path": "scripts/topics-registry.mjs",

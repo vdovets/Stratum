@@ -34,3 +34,13 @@ test('local-ai-tasks: bad task exits 2', () => {
   const r = spawnSync(process.execPath, ['scripts/local-ai-tasks.mjs', 'nope'], { encoding: 'utf8', timeout: 6000 })
   assert.equal(r.status, 2)
 })
+
+
+test('local-ai-tasks: --root value is not part of explain input', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ai-tasks-'))
+  const r = spawnSync(process.execPath, ['scripts/local-ai-tasks.mjs', 'explain', '--root', root, 'что случилось', '--json'], { encoding: 'utf8', timeout: 6000 })
+  assert.equal(r.status, 0)
+  const j = JSON.parse(r.stdout)
+  assert.equal(j.draft, 'что случилось')
+  assert.equal(j.draft.includes(root), false)
+})

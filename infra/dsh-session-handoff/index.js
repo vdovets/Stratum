@@ -78,7 +78,11 @@ export function openDebts(root) {
   } catch { return [] }
 }
 
-export function readLocalAiSettings(root) {
+export function errText(e) {
+  try { return String(e && typeof e === 'object' ? (e.message ?? e.code ?? 'error') : e) } catch { return 'error' }
+}
+
+function readLocalAiSettings(root) {
   const out = { localAiEnabled: true, localAiHandoff: false }
   try {
     const j = JSON.parse(readFileSync(join(root, 'var', 'token-tweaks.json'), 'utf8'))
@@ -115,7 +119,7 @@ export async function polishHandoff(root, user, assistant, { timeoutMs = 8000, u
     if (!text) throw new Error('empty answer')
     return { ok: true, text }
   } catch (e) {
-    return { ok: false, reason: 'ollama:' + String(e.message || e).slice(0, 140) }
+    return { ok: false, reason: 'ollama:' + errText(e).slice(0, 140) }
   } finally { clearTimeout(timer) }
 }
 

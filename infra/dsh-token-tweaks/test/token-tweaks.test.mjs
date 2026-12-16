@@ -103,3 +103,16 @@ test('AI route: returns fallback when toggle off and can be toggled', async () =
   const bad = await ai.fetch(new Request('http://x/api/stratum-token-tweaks/ai/run', { method: 'POST', body: JSON.stringify({ task: 'nope' }) }))
   assert.equal(bad.status, 400)
 })
+
+
+test('AI task: success path returns local AI draft without fallback', async () => {
+  const settings = { ...AI_DEFAULTS, localAiFacts: true }
+  const r = await runLocalAiTask({
+    task: 'facts', input: 'Текст про токены', settings, timeoutMs: 1000,
+    fetchImpl: async () => ({ ok: true, json: async () => ({ message: { content: 'Факт: токен ценен.' } }) }),
+  })
+  assert.equal(r.ok, true)
+  assert.equal(r.localAi, true)
+  assert.equal(r.fallback, false)
+  assert.equal(r.draft, 'Факт: токен ценен.')
+})

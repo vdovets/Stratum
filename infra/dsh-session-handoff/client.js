@@ -56,8 +56,8 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', style: S.button, disabled: busy, onClick: reopen }, busy ? 'Готовлю handoff…' : 'Создать handoff и переоткрыть сессию'),
           message ? h('div', { style: S.status }, message) : null,
           error ? h('div', { style: S.error }, error) : null,
-          h('div', { style: S.status }, 'Handoff — файл ≤40 строк в inbox/; промт вставляется в новую сессию. Без вызова модели.'),
-          h('div', { style: S.status }, 'Плагин @stratum/session-handoff 0.1.0'),
+          h('div', { style: S.status }, 'Handoff — файл ≤40 строк в inbox/; промт вставляется в новую сессию. Модель — только если включена галка localAiHandoff (таймаут 8 с, иначе фолбэк).'),
+          h('div', { style: S.status }, 'Плагин @stratum/session-handoff 0.2.0'),
         ),
       )
     }

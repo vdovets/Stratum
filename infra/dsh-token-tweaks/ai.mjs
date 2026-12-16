@@ -47,6 +47,10 @@ const BRIEF = {
   report: 'Собери короткий черновик статуса:\n',
 }
 
+function errText(e) {
+  try { return String(e && typeof e === 'object' ? (e.message ?? e.code ?? 'error') : e) } catch { return 'error' }
+}
+
 function clean(value, max = 4000) {
   return String(value || '').replace(/\r/g, '').trim().slice(0, max)
 }
@@ -104,7 +108,7 @@ export async function runLocalAiTask({
     if (!draft) throw new Error('empty answer')
     return { ...base, localAi: true, fallback: false, draft }
   } catch (e) {
-    return { ...base, localAi: false, fallback: true, reason: `ollama:${String(e.message || e).slice(0, 160)}`, draft: fallbackText(task, text) }
+    return { ...base, localAi: false, fallback: true, reason: `ollama:${errText(e).slice(0, 160)}`, draft: fallbackText(task, text) }
   } finally {
     clearTimeout(timer)
   }

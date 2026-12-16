@@ -77,3 +77,17 @@ test('makeHandoff: galka off means no AI call and deterministic file', async () 
   assert.equal(called, 0)
   assert.match(r.prompt, /Прочитай/)
 })
+
+
+test('makeHandoff: local AI success replaces what-done line and stays <=40 lines', async () => {
+  const { root, sessions } = setup()
+  writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
+  const r = await makeHandoff({
+    root, sessionsDir: sessions, sessionId: 'session-abc123', localAiTimeoutMs: 1000,
+    localAiFetch: async () => ({ ok: true, json: async () => ({ message: { content: 'Кратко: твики проверены.' } }) }),
+  })
+  assert.equal(r.localAi.used, true)
+  assert.equal(r.lines <= 40, true)
+  const { readFileSync } = await import('node:fs')
+  assert.match(readFileSync(join(root, r.path), 'utf8'), /Кратко: твики проверены/)
+})

@@ -15,20 +15,20 @@ guards: pending
 1. Факты, ветка, заявка — done
 2. token-tweaks 0.2.0: вкладка ИИ + ai.mjs + /ai/run + CLI + тесты — done
 3. session-handoff 0.2.0 и A/B читают галки — done
-4. Статья №96, 2-е мнение в ledger, портал 1.42.5 — done
-5. Проверки, стражи, PR, live-установка и галки — in progress
-6. Портал: 1.42.5 выложить и handoff-промт новой сессии
+4. Статья №96, 2-е мнение в ledger, портал 1.42.6 — done
+5. Проверки, стражи, PR — in progress; live-установка и галки — после мержа
+6. Портал: 1.42.6 выложить и handoff-промт новой сессии
 ## Сделано
 - token-tweaks 0.2.0: вкладка «ИИ-разгрузка», галки master/handoff/debts/facts/explain/report; `ai.mjs` с таймаутом 12 с и фолбэком; `/api/stratum-token-tweaks/ai/run`; `scripts/local-ai-tasks.mjs`.
 - session-handoff 0.2.0: `makeHandoff` асинхронный, галка `localAiHandoff`, таймаут 8 с, фолбэк; A/B читает `localAiExplain`.
 - journal/topics-backlog.md: тема №96; ledger: долг второго мнения.
-- Тесты: 30/30 (7 пакетов) (token-tweaks, handoff, A/B, local-ai, local-ai-tasks); CI/gate обновлены.
+- Тесты: 32/32 (7 пакетов) (token-tweaks, handoff, A/B, local-ai, local-ai-tasks); CI/gate обновлены.
 ## Проверки
-- `node --test` семи пакетов — 30/30; `infra/dsh-*` — 236 pass; полный `node scripts/one-gate.mjs` — 10/10 ok; local-ai-tasks — 3/3.
+- `node --test` семи пакетов — 32/32; `infra/dsh-*` — 238 pass; полный `node scripts/one-gate.mjs` — 10/10 ok; local-ai-tasks — 3/3.
 ## Открыто
 - live-установка 0.2.0 и переключение галок; A/B ≥10 длинных сессий; синхронизация /workspace и spiral-guards; snapshot docs/agents-global.md.
 - Приёмка: /workspace/inbox/acceptance/2026-12-16-local-ai-tweaks.md.
-- долгов заведено: 2 / в очередь: 2 (live-установка/рестарт; A/B-набор).
+- долгов заведено: 2 / в очередь: 2 (live-установка/рестарт; A/B-набор); второе мнение — в ledger.
 ## Сомнения
 - Локальная ИИ медленная (CPU): таймаут 8–12 с; галки по умолчанию выключены, включаются после live-проверки.
 - Хук/маршруты меняются в новой сессии; handoff-файл — короткий.

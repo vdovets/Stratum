@@ -50,7 +50,7 @@ window.__ModuleLoader__.load({
       const all = state.catalog || []
       const items = all.filter((item) => (item.group || 'economy') === tab)
       const aiItems = all.filter((item) => item.group === 'ai')
-      const aiOn = aiItems.filter((item) => item.key !== 'localAiEnabled' && settings[item.key] === true).length
+      const aiOn = settings.localAiEnabled === true ? aiItems.filter((item) => item.key !== 'localAiEnabled' && settings[item.key] === true).length : 0
       return h('div', { style: S.page },
         h('div', { style: S.card },
           h('div', { style: S.title }, 'Твики экономии и ИИ-разгрузки'),
@@ -69,7 +69,7 @@ window.__ModuleLoader__.load({
           )),
           error ? h('div', { style: S.error }, error) : null,
           h('div', { style: S.status }, `Компакция: ${state.live?.compaction ? 'подключена' : 'нет'} · Прунер: ${state.live?.pruner ? 'подключён' : 'нет'} · ИИ-задач включено: ${aiOn}`),
-          h('div', { style: S.status }, 'Файл настроек: var/token-tweaks.json · плагин @stratum/token-tweaks 0.2.0'),
+          h('div', { style: S.status }, `Файл настроек: var/token-tweaks.json · плагин @stratum/token-tweaks ${state.version || '0.2.0'}`),
         ),
       )
     }

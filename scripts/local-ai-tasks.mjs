@@ -24,7 +24,14 @@ if (!task) {
 }
 const timeoutMs = Number(opt('timeout-ms', 12000))
 const file = opt('file', '')
-const skip = new Set(['--json', '--file', '--root', '--timeout-ms', task, file, String(timeoutMs)])
+const valueOpts = new Set(['--file', '--root', '--timeout-ms'])
+const positional = []
+for (let i = 0; i < argv.length; i++) {
+  const a = argv[i]
+  if (valueOpts.has(a)) { i += 1; continue }
+  if (a === '--json' || a.startsWith('--')) continue
+  if (a !== task) positional.push(a)
+}
 let input = ''
 if (file) {
   try { input = readFileSync(file, 'utf8').slice(0, 8000) } catch (e) { console.error('не читается файл: ' + String(e.message || e)); process.exit(2) }
@@ -34,7 +41,7 @@ if (file) {
       .split('\n').filter((l) => /^\s*-\s*\[ \]/.test(l)).join('\n').slice(0, 8000)
   } catch { input = '' }
 } else {
-  input = argv.filter((x) => !skip.has(x) && !x.startsWith('--')).join(' ').slice(0, 8000)
+  input = positional.join(' ').slice(0, 8000)
 }
 
 const settings = readSettings(root)
