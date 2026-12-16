@@ -18,8 +18,8 @@ guards: pending
 2. Журнал/гейты: J-19/J-14, editorial-log, сортировка по time, очередь — done
 3. Регламент: analytics-refresh, plane-am/pm, plane-reconcile, host-pulse, github-cycle — done
 4. Пресеты/minimum: tool-restrict `allow: []`, context-budget — done
-5. Проверки, стражи, PR и handoff-файл — в работе
-6. Портал: страница плагинов обновлена, portal-sync после коммита
+5. Проверки, стражи, точка сборки: инвентаризация, PR и handoff-файл — в работе
+6. Портал: исходник страницы плагинов обновлён, portal-sync зелёный — выкладка после мержа
 ## Сделано
 - Журнал: J-75 в test-plan/journal-check (каждый slug с 02.12 есть в editorial-log), добавлены строки reglament-engine/kingdom/пропуск 15.12, `time` в 16.12 RU/EN, сортировка `(date,time,slug)`, очередь №91–93 «следующий слот», J-19 сверяет заголовки.
 - Регламент: analytics-refresh проходит `--allow-no-guards` с причиной; plane-digest по умолчанию SES; DSH API ходит по динамическому IP контейнера (DNS-имя `dsh` даёт 403), plane-reconcile dry-run зелёный; host-pulse разобран (напоминание об антивирусе), github-cycle 137 — разовый рестарт.
@@ -28,13 +28,13 @@ guards: pending
 - `journal-check`: 74 pass, 1 fail (J-19: 42 live vs 41 main — открытый PR #903), 19 notRun, total 75; J-75 pass.
 - `node --test infra/spiral-home/test/*.test.mjs` — 29/29; `plane-digest` + `plane-reconcile` + `host-pulse` — 20/20; `preset-report --check`, `context-budget --check`, `links-check`, `check-secrets` — зелёные.
 ## Открыто
-- Живой профиль: вставить `tool-restrict` (бэкап, рестарт DSH) и замерить `minimum` (ожидается 15/2 586 вместо 40/7 320); PR #903 (finance-tab) — ребейз/мерж, иначе J-19 FAIL.
+- Живой профиль: `minimum` уже 10/≈2 942 после deferred/tweaks; вставить `tool-restrict` (бэкап, рестарт DSH) и замерить новую цену (оценка файла 15/2 586, заранее не обещать); PR #903 (finance-tab) — ребейз/мерж, иначе J-19 FAIL.
 - Регламент: после мержа `git -C /workspace pull --ff-only`, проверить следующие запуски; владельцу — антивирус (отметка 05.12); хвост — в handoff.
 ## Сомнения
 - Путь `./node_modules/@stratum/spiral-home/presets/tool-restrict/index.js` считается от файла профиля; проверить на новой сессии после установки, откат — удалить строку.
-- `run.sh` пишет P2-долг за exit 1 host-pulse; это шум или сигнал — решить в следующей сессии.
+- `run.sh` пишет P2-долг за exit 1 host-pulse; это шум или сигнал — решить в следующей сессии. Пересечение заявок: `docs/portal/plugins.md`, `docs/sessions/`, `docs/recon/` — соседняя заявка `session-73066809` предупреждена заметкой, правки уже в ветке.
 ## Публикация
 нет
 ## Дифф
-- `journal/`, `scripts/`, `infra/spiral-home/presets/`, `docs/token-budget.md`, `docs/experiments/tool-presets.md`, `docs/editorial.md`, `docs/prompts/journal-release.md`, `docs/portal/plugins.md`, карточки/handoff.
-Простыми словами: починили журнал и регламент без ИИ, а пресеты получили ограничитель, который должен срезать minimum с 7,3k до 2,6k токенов после включения.
+- `journal/`, `scripts/`, `infra/spiral-home/presets/`, `docs/token-budget.md`, `docs/experiments/tool-presets.md`, `docs/editorial.md`, `docs/journal.md`, `docs/journal-tests.md`, `docs/prompts/journal-release.md`, `docs/portal/plugins.md`, `docs/portal/releases.json`, `docs/recon/inventory*`, карточки/handoff.
+Простыми словами: починили журнал и регламент без ИИ, а пресетам добавили страховку от лишних тулов; живую цену сверим после включения.

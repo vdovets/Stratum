@@ -46,11 +46,5 @@ node scripts/preset-report.mjs --check
 
 ## Что не сделано
 
-- **Deferred для Flash**: решение владельца получено 16.12; соседние сессии
-  добавили `@stratum/deferred-tools` с `tool_search` и включили твик в живом
-  профиле (`schema`-заголовок уже 12 инструментов с `tool_search`). Открыт
-  контрольный A/B на ≥10 длинных сессиях — см. `docs/experiments/deferred-loading.md`,
-  `inbox/duty/ledger.md`.
-- **Долг Gemini**: ключ убран из Portainer env/стеков `dsh`/`tgbridge` 16.12;
-  остался только отзыв ключа в Google AI Studio — действие владельца
-  (`inbox/duty/ledger.md:310`).
+- **Deferred для Flash**: `@stratum/deferred-tools` с `tool_search` добавлен и включён соседними сессиями 16.12; живой `minimum` — 10 инструментов / ≈2 942 токена (ledger:346). Открыт только контрольный A/B на ≥10 длинных сессиях — см. `docs/experiments/deferred-loading.md`.
+- **Gemini-долг закрыт 16.12 владельцем** (`inbox/duty/ledger.md:310,319`: ключ удалён из Portainer/env/стеков и снят с долга); открытого действия нет.
