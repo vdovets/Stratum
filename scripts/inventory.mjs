@@ -24,6 +24,8 @@ const EXCLUDE_PREFIXES = [
   '.git', '.worktrees', '.agents/worktrees', 'node_modules', '.cache', 'var',
   'secrets', 'ops/ssh', 'docs/portal/html', 'infra/spiral-site/html',
   'docs/recon/inventory.json', 'docs/recon/inventory-report.md',
+  '.tmp', 'archive', 'backups', 'inbox', 'projects/crypto/data', 'docs/portal/__pycache__',
+  'journal/dist', 'journal/asset-version', 'journal/kuma.json', 'journal/status.json',
 ]
 const EXCLUDE_BASENAMES = new Set(['.DS_Store', 'Thumbs.db'])
 
@@ -47,6 +49,7 @@ function sha256(buf) {
 function excluded(rel) {
   const p = rel.replace(/\\/g, '/')
   if (EXCLUDE_PREFIXES.some((prefix) => p === prefix || p.startsWith(prefix + '/'))) return true
+  if (p.startsWith('docs/audit/') && p.endsWith('.jsonl')) return true
   return EXCLUDE_BASENAMES.has(p.split('/').pop())
 }
 
