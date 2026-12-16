@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T17:32:25.155Z",
-  "commit": "dc7e438a",
+  "generatedAt": "2026-12-16T17:46:32.856Z",
+  "commit": "b2024b10",
   "totals": {
-    "files": 1902,
-    "bytes": 18574378,
+    "files": 1903,
+    "bytes": 18579583,
     "byType": {
-      "docs": 836,
+      "docs": 837,
       "other": 33,
       "config": 242,
       "code": 374,
@@ -16,11 +16,11 @@
       "shell": 78
     },
     "typeBytes": {
-      "docs": 6772168,
+      "docs": 6777097,
       "other": 220519,
       "config": 561423,
-      "code": 3413173,
-      "tests": 1372998,
+      "code": 3413311,
+      "tests": 1373136,
       "assets": 5817850,
       "data": 150621,
       "shell": 265626
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "6acd6c3a2b5dfcb4e8c24afdfd30df8b7e343635e6095227494ec8032dcc27ee"
+    "hash": "a02a421cb3e7d205336a189f764e7cac59db494b825983906d45ca9ed30044d6"
   },
   "modules": [
     {
@@ -260,8 +260,8 @@
       "description": "Spiral home inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.5.0: вкладка «Твики → Пресеты» + каталог пресетов; тесты; в профиле 0.2.0 — нужен рестарт DSH",
       "files": 26,
-      "bytes": 134232,
-      "hash": "763eb2f5856649c017cd0c400585a2322a831483f9011d0645a85facfe329763",
+      "bytes": 134753,
+      "hash": "ba6f420f5a4af0657a66fd6879dd0eba6ad49164059970b130f41868341cd713",
       "source": "package"
     },
     {
@@ -2483,8 +2483,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 43411,
-      "sha256": "88c191439d4f325057f2b4770fb98b86bd35828687da3529643b3a8deb572317"
+      "bytes": 44018,
+      "sha256": "483bd70f8d1accf94fab8e3441e715b5d4fbb90c484364cebe3c6511ec7ee9d9"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4527,6 +4527,12 @@
       "sha256": "fbe23bcbfe33376685343de396bdf0e66c2fc5eb9c9f9863501a3b80ffaf04d8"
     },
     {
+      "path": "docs/sessions/2026-12-16-tool-restrict-dispose.md",
+      "type": "docs",
+      "bytes": 3886,
+      "sha256": "b96a4a513eff04e5e0af9cd434982fc07c9e2acc2285879b32f484a3c29a1930"
+    },
+    {
       "path": "docs/sessions/2026-12-16-tools-map-1216.md",
       "type": "docs",
       "bytes": 3453,
@@ -4541,8 +4547,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 34768,
-      "sha256": "bf7c33b68772320168bb4908d08f18b0a8dbc74915173916db4ffe0af87d3bae"
+      "bytes": 34959,
+      "sha256": "259b0e76914a24cef4f9cd8279f340e0fd25634dd9aeedc4cd295d827318395b"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7649,14 +7655,14 @@
     {
       "path": "infra/spiral-home/presets/tool-restrict/index.js",
       "type": "code",
-      "bytes": 1476,
-      "sha256": "045b9a3db23dda69774aa6fbf90387539b08bb68b95ad92292e4b49898f7d047"
+      "bytes": 1614,
+      "sha256": "c071fa595a1c3e9404372802ed3c955bc53bda5516a2a1d4f09845a81a9d1470"
     },
     {
       "path": "infra/spiral-home/presets/tool-restrict/README.md",
       "type": "docs",
-      "bytes": 706,
-      "sha256": "f4a5b8aa3ae5df2b0343d7ec6cd8d9fe337983376673a20f96e4ada509162c9d"
+      "bytes": 951,
+      "sha256": "aed32da12760f1aa5f5244cb3dfa025f8b4b43a1d2c829a4e089050af7851d19"
     },
     {
       "path": "infra/spiral-home/README.md",
@@ -7703,8 +7709,8 @@
     {
       "path": "infra/spiral-home/test/tool-restrict.test.mjs",
       "type": "tests",
-      "bytes": 1584,
-      "sha256": "4fe523d6dc0e1f6bcd046fa3c33155c7750d4f26178fff8310cf8942d9747e53"
+      "bytes": 1722,
+      "sha256": "83562f95713ea238fab1609a10b3a8ff98ac7cd76b5b2468831fa1925a6f6431"
     },
     {
       "path": "infra/spiral-notes/CHANGELOG.md",
