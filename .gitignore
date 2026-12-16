@@ -104,3 +104,6 @@ journal/test-findings-stage.json
 
 # кэш памяти (memory-search): индекс 16 МБ, в git не идёт
 .cache/
+
+# Сборка школы (генерируется infra/school/build.mjs)
+infra/school/html/

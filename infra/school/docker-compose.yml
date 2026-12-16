@@ -1,0 +1,38 @@
+# Стек school — статическая «Школа ИТ Stratum» (ai-school.offlinenet.io).
+#
+# Источник: этот файл. Обновление в Portainer — из него же:
+#   node scripts/portainer-stack.mjs deploy school infra/school/docker-compose.yml
+# Перед обновлением файлы должны лежать на хосте:
+#   /opt/stacks/school/html/          — собранный сайт
+#   /opt/stacks/school/nginx.conf     — конфиг ниже
+services:
+  school:
+    # Образ статического nginx; версия закреплена, как у портала.
+    image: nginx:1.27-alpine
+    # Имя контейнера: на него ссылается NPM (forward host school).
+    container_name: school
+    # Перезапуск после падения/перезагрузки хоста.
+    restart: unless-stopped
+    # Каталоги только для чтения: контейнер не может менять сайт.
+    volumes:
+      # Собранные страницы школы.
+      - /opt/stacks/school/html:/usr/share/nginx/html:ro
+      # Наш server-блок вместо штатного default.conf.
+      - /opt/stacks/school/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    # Ограничиваем логи, чтобы не забить диск.
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    # Запрещаем контейнеру получать новые привилегии.
+    security_opt:
+      - no-new-privileges:true
+    # Сеть NPM: только она видит контейнер снаружи.
+    networks:
+      - proxy_net
+
+networks:
+  # Общая сеть с NPM; создана заранее, стек её не создаёт.
+  proxy_net:
+    external: true

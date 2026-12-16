@@ -332,8 +332,8 @@ language server (`typescript-language-server`, в контейнере отсу�
 
 | Пакет | Строка профиля | Статус |
 |---|---|---|
-| `@stratum/control` | `@stratum/control` → `link:/workspace/infra/dsh-control` | **установлен и активен**; слот `conversation.approval.detail` с `priority: -1` (PR #70), тест — `infra/dsh-control/test/slot-priority.test.mjs` |
-| `@stratum/approval-explain` | — | **не установлен**: первый вариант разбора подтверждений, остался в ветке `feat/approval-explain`; его функции вошли в `@stratum/control`. В профиль не возвращаем, чтобы не было двух регистраций одного слота |
+| `@stratum/control` | `@stratum/control` → `link:/workspace/infra/dsh-control` | **установлен и активен**; слот `conversation.approval.detail` с `priority: -1` (PR #70); 0.8.0 (16.12): окно одобрения с общим словарём команд (`infra/command-dictionary`), построчным разбором, тремя вопросами, откатом и советом; тесты — `infra/dsh-control/test/` |
+| `@stratum/approval-explain` | — | **не установлен**: первый вариант разбора подтверждений; его функции вошли в `@stratum/control` (0.8.0). В профиль не возвращаем, чтобы не было двух регистраций одного слота |
 | `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен 0.3.0 (07.12): гонка «веб или Telegram» (`docs/approvals.md`) |
 | `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) с 08.12 (`docs/brand.md`) |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "course": {
+    "id": "stratum-it-school",
+    "title": "Школа ИТ Stratum",
+    "subtitle": "Учимся на своих командах, без ИИ и воды",
+    "language": "ru"
+  },
+  "blocks": [
+    {
+      "id": "block-1",
+      "number": 1,
+      "title": "Терминал и безопасность",
+      "goal": "Понять, из чего состоит команда, куда идут потоки и почему DSH спрашивает подтверждение.",
+      "lessons": [
+        "lesson-01-command",
+        "lesson-02-streams",
+        "lesson-03-approval"
+      ],
+      "exam": "exam-block-1",
+      "badge": {
+        "id": "block-1",
+        "title": "Чистый терминал",
+        "text": "Экзамен блока 1 сдан"
+      }
+    }
+  ],
+  "planned": [
+    { "number": 2, "title": "Файлы и текст", "status": "дальше" },
+    { "number": 3, "title": "Git и версии", "status": "дальше" },
+    { "number": 4, "title": "Сервер и процессы", "status": "дальше" },
+    { "number": 5, "title": "Сеть и доступ", "status": "дальше" },
+    { "number": 6, "title": "Плагины и автоматизация", "status": "дальше" }
+  ],
+  "badges": [
+    { "id": "first-lesson", "title": "Первый шаг", "text": "Первый урок пройден" },
+    { "id": "block-1", "title": "Чистый терминал", "text": "Экзамен блока 1 сдан" }
+  ]
+}
