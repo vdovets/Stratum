@@ -279,5 +279,5 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 
 - Правило владельца: деплой, выкладка, установка/обновление плагинов, рестарт/откат, бэкап, синхронизация и проверки — только скриптами/командами (0 токенов ИИ); ИИ выбирает и читает итог. Список — `docs/admin-scripts.md`.
 - Мост ноутбука одной кнопкой: `infra/laptop-bridge/laptop/bridge.bat` (сам запрашивает администратора) поднимает `pwm serve-mcp` и ssh-туннель вместе через `bridge.ps1 -All`; туннель переподключается сам.
-- Автозапуск: `bridge.bat -InstallTask` ставит задачу `dsh-laptop-bridge` при входе пользователя (AtLogOn, Highest, AllowStartIfOnBatteries); `bridge.bat -Status` показывает pwm, MCP :8000, ключ, sshd и задачу.
-- В записях: ранее `-InstallTask` был только у `bridge.ps1` без настроек батареи и без подтверждения установки на ноутбуке.
+- Автозапуск: `bridge.bat -InstallTask` ставит задачу `dsh-laptop-bridge` при входе пользователя (AtLogOn, Highest, AllowStartIfOnBatteries); установка на ноутбуке не проверена — `bridge.bat -Status` показывает pwm, MCP :8000, ключ, sshd и задачу.
+- Ранее `-InstallTask` был только у `bridge.ps1` без настроек батареи и без подтверждения установки на ноутбуке.

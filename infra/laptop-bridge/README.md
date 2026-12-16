@@ -87,7 +87,7 @@ AGENTS.md § Терминал).
    ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 172.20.0.1:8410:127.0.0.1:8000 -R 172.20.0.1:8411:127.0.0.1:22 -i "$env:USERPROFILE\.ssh\id_ed25519_hostkey_de" -p 2222 agent@82.23.177.216
    ```
 
-Шаги 2–5 одним файлом из папки `infra/laptop-bridge/laptop`: `bridge.bat` (сам
+Шаги 4–5 одним файлом из папки `infra/laptop-bridge/laptop`: `bridge.bat` (сам
 запросит администратора) запускает сенсор и туннель вместе (`bridge.ps1 -All`:
 сенсор в отдельном окне, туннель в текущем с переподключением каждые 5 с);
 `bridge.bat -Status` — что поднято и есть ли задача; `bridge.bat -InstallTask` —

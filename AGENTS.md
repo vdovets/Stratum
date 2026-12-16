@@ -48,7 +48,7 @@ DSH не рестартит сессию с работой; `node scripts/dsh-re
 `dsh-genui`: подписи по-русски, без служебных строк; без данных — «демонстрационные данные»; команды — `/commands.html`.
 
 ## Плагины DSH
-Без строгого аудита не ставить; установка — `plugin_manager`, по одному, с версией; строка в `docs/dsh-plugins.md`; откат — снять и перезагрузить. Подробно — [docs/dsh-plugins.md](docs/dsh-plugins.md).
+Без строгого аудита не ставить; установка — `plugin_manager`, по одному, с версией; строка в `docs/dsh-plugins.md`; откат — снять и перезагрузить. Свои `link:`-плагины обновляются в `plugins-live` скриптом `scripts/dsh-install-plugins.sh` (бэкап, `diff`, `--rollback`; исключение — `docs/dsh-plugins.md` § Live-обновление). Подробно — [docs/dsh-plugins.md](docs/dsh-plugins.md).
 
 ## Ревью — часть PR
 PR с кодом/интерфейсом — `code-review` + `ui-review`; P1 — в тот же PR; `node scripts/code-review-loop.mjs --check --base origin/main`.
