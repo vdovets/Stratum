@@ -63,9 +63,31 @@
 | Симптом | Причина | Что делать |
 |---|---|---|
 | `туннель есть, но MCP-демон на ноутбуке не запущен` | ноутбук включён, демон `pwm serve-mcp` не поднят | запустить демон на ноутбуке |
-| `туннель не поднят (ноутбук выключен или ssh-сессия закрыта)` | ноутбук выключен или окно туннеля закрыто | поднять туннель, `bridge.ps1 -All` |
+| `туннель не поднят (ноутбук выключен или ssh-сессия закрыта)` | ноутбук выключен или окно туннеля закрыто | поднять туннель, `bridge.bat -All` |
 | ответ пришёл, но пустой | в Perplexity кончилась квота | `pplx_usage`, ждать обновления |
 | «странный» ответ модели | вопрос был `standard`, а хватило бы `quick` | уточнить intent |
 
 Выключенный ноутбук — штатное состояние сенсора: остальной агент продолжает
 работать, а Perplexity-инструменты честно отвечают ошибкой за десятки миллисекунд.
+
+<!-- tools-map:start -->
+## Карта инструментов (генерируется `scripts/tools-map.mjs`)
+
+Одна таблица всех инструментов: что это, куда входить, чем проверить и сколько стоит. Источник — `docs/tools/registry.json`; править только его, затем `node scripts/tools-map.mjs --write`.
+
+| Инструмент | Вид | Вход | Проверка | Цена | Где читать |
+|---|---|---|---|---|---|
+| Один гейт | комбайн проверок | `infra/dsh-one-gate` | `node scripts/one-gate.mjs` | 0 токенов | `docs/portal/plugins.md` |
+| Проверить AGENTS | кнопка в DSH | `infra/dsh-one-gate/client.js` | `node scripts/agents-rule-guard.mjs --base origin/main; node scripts/agents-diet.mjs --dry --json` | 0 токенов | `docs/portal/plugins.md` |
+| Новые строки AGENTS → ссылка/скрипт | страж правил | `scripts/agents-rule-guard.mjs` | `node --test scripts/agents-rule-guard.test.mjs` | 0 токенов | `docs/agents-details.md` |
+| Диета AGENTS (байты/строки/разделы) | страж размера | `scripts/agents-diet.mjs` | `node scripts/agents-diet.mjs --dry --json` | 0 токенов | `infra/dsh-agent-diet/README.md` |
+| Чек-лист и проверка ритуала сессии | помощник ритуалов | `scripts/session-ritual.mjs` | `node scripts/session-ritual.mjs --start` | 0 токенов | `docs/ritual-helper.md` |
+| Бэкап → выполнение → проверка → откат | защита операций | `scripts/op-guard.sh` | `node --test scripts/op-guard.test.mjs` | 0 токенов | `docs/op-guard.md` |
+| Урок → правило → где проверяется | реестр опыта | `scripts/experience.mjs` | `node scripts/experience.mjs --check` | 0 токенов | `docs/experience/README.md` |
+| Второе мнение Perplexity | внешнее суждение | `scripts/second-opinion.mjs` | `node --test scripts/second-opinion.test.mjs` | ИИ (внешний, по решению) | `docs/portal/second-opinion.md` |
+| Экономия контекста и ИИ-галки | плагин DSH | `infra/dsh-token-tweaks` | `node --test infra/dsh-token-tweaks/test/*.test.mjs` | 0 токенов | `docs/dsh-plugins.md` |
+| Окно одобрения, режим прав, аудит | плагин DSH | `infra/dsh-control` | `node --test infra/dsh-control/test/*.test.mjs` | 0 токенов | `docs/control-and-safety.md` |
+| Красное окно «можно ли без ИИ» | плагин DSH | `infra/dsh-no-ai-window` | `node --test infra/dsh-no-ai-window/test/*.test.mjs` | 0 токенов | `docs/no-ai-first.md` |
+| Один bridge.bat: сенсор + туннель | внешний мост | `infra/laptop-bridge/laptop/bridge.bat` | `node --test scripts/windows-plugins.test.mjs` | 0 токенов | `docs/laptop-bridge.md` |
+| Реестр всех инструментов → вкладка портала | карта инструментов | `scripts/tools-map.mjs` | `node --test scripts/tools-map.test.mjs` | 0 токенов | `docs/portal/tools.md` |
+<!-- tools-map:end -->

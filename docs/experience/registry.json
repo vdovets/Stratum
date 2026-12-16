@@ -82,5 +82,12 @@
     "rule": "один bat (base64+CRLF), probe, автозапуск, откат; чек-лист в docs/templates/external-bridge.md",
     "check": "docs/templates/external-bridge.md",
     "source": "infra/laptop-bridge/README.md"
+  },
+  {
+    "id": "tools-map",
+    "lesson": "Все инструменты должны быть на виду",
+    "rule": "единый реестр docs/tools/registry.json; карта в существующей вкладке портала, без нового пульта",
+    "check": "scripts/tools-map.mjs",
+    "source": "docs/portal/tools.md"
   }
 ]
