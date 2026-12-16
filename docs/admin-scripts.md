@@ -1,0 +1,30 @@
+# Админ-операции — скриптами, без ИИ (16.12.2026)
+
+Правило владельца: всё, что делается детерминированно, — только скриптом/командой,
+модель токены не тратит. ИИ выбирает операцию и читает итог; если скрипта нет —
+сначала пишем скрипт (PR), потом запускаем. Новый скрипт — строка в этой таблице в
+том же PR.
+
+| Операция | Точка входа | Проверка | Откат |
+|---|---|---|---|
+| Синхронизировать `/workspace` | `git -C /workspace pull --ff-only` | `git status` чист, `bash scripts/preflight.sh` | `git reset` запрещён; откат — `git revert` в PR |
+| Проверки перед PR | `node scripts/pr-ready.mjs`; `node scripts/one-gate.mjs` | итог зелёный; `links-check.mjs`, `check-secrets.sh`, `portal-sync.mjs --check` | — |
+| Деплой бота/моста | `bash scripts/deploy-tgbridge.sh` | `curl` `/health`; журнал деплоя | `app.bak-<штамп>` |
+| Выкладка портала | `bash scripts/deploy-tgbridge.sh --portal-only` | тег `portal-v<версия>`, `portal-live-check.mjs`, `curl` страницы | откат из `html.bak-<штамп>` / `git revert` + повторная выкладка |
+| Журнал | `scripts/journal-deploy.sh`, `scripts/journal-publish.sh` | строки в `docs/journal-deploy-log.md`, RU/EN 200 | выкладка предыдущего коммита |
+| Live-плагины DSH | на хосте: `sudo bash scripts/dsh-install-plugins.sh <stamp> <dsh-…>` (из контейнера — та же строка через `ssh agent@82.23.177.216 -p 2222` с `sudo -n`); бэкап в `/opt/stacks/dsh/home/profile-backups/<stamp>`, `diff -rq` | версии в `/opt/stacks/dsh/home/plugins-live/*/package.json` | вернуть каталоги из `<stamp>` |
+| Рестарт DSH | `node scripts/dsh-restart-guard.mjs` (проверка), `--apply`; либо host-скрипт `profile-backups/<stamp>/restart-dsh.sh` (sleep → `docker restart dsh` → `verify-main.mjs` → `prompt-session.mjs`; при сбое профиль из бэкапа и повторный рестарт) | `/api/stratum-token-tweaks/state` (версия), вкладка, `token-report --schema` | профиль/плагины из `<stamp>` + рестарт |
+| Снимки | `node scripts/releases.mjs --write`, `node scripts/inventory.mjs --write`, `node scripts/sessions-index.mjs` | `git diff` как ожидается | `git checkout --` файла снимка |
+| Карта знаний | `node scripts/knowledge-map.mjs --write` / `--accept` | `--query` | `git checkout -- docs/knowledge-map.md` |
+| Очередь долгов | бэкап `cp inbox/duty/ledger.md inbox/duty/ledger.bak-$(date +%Y%m%d-%H%M).md`, затем append строки (не заменять по grep) | `tail inbox/duty/ledger.md` | из бэкапа |
+| Отчёты | почта SMTP / Telegram-скрипты (`github-mail.mjs`, `journal-digest.sh`, …) | лог отправки | — |
+| Мост ноутбука | `infra/laptop-bridge/laptop/bridge.bat` (админ сам поднимается; `-All`, `-Status`, `-InstallTask`) | с сервера `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --timeout 60000 --call sensor_usage` | `Stop-Process pwm` на ноутбуке; `git checkout --` правок скрипта |
+
+## Где записано правило
+- Глобально у владельца: `/root/.dsh/AGENTS.md` (`owner-token-rule`);
+- проект: `AGENTS.md` § «Админ-операции — скриптами»;
+- [docs/no-ai-first.md](no-ai-first.md).
+
+## Как утвердить новую админ-операцию
+Владелец говорит «да» один раз на правило/скрипт; после этого агент запускает скрипт
+без обсуждения, а новая операция попадает сюда и в `AGENTS.md` тем же PR.

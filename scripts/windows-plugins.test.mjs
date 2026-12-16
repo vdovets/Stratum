@@ -103,3 +103,13 @@ test('PowerShell scripts start with a UTF-8 BOM', () => {
     )
   }
 })
+
+test('bridge.bat: admin elevation, both processes, task with battery', () => {
+  const bat = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.bat'), 'utf8')
+  assert.match(bat, /RunAs/)
+  assert.match(bat, /bridge\.ps1" -All/)
+  const ps1 = readFileSync(path.join(repo, 'infra/laptop-bridge/laptop/bridge.ps1'), 'utf8')
+  assert.match(ps1, /AllowStartIfOnBatteries/)
+  assert.match(ps1, /Start-Tunnel/)
+  assert.match(ps1, /Start-Sensor/)
+})

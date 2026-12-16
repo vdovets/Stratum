@@ -87,9 +87,12 @@ AGENTS.md § Терминал).
    ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 172.20.0.1:8410:127.0.0.1:8000 -R 172.20.0.1:8411:127.0.0.1:22 -i "$env:USERPROFILE\.ssh\id_ed25519_hostkey_de" -p 2222 agent@82.23.177.216
    ```
 
-Шаги 2–5 одним файлом: `infra/laptop-bridge/laptop/bridge.ps1 -Status` — что
-поднято и чего не хватает; `-All` — сенсор в отдельном окне и туннель в текущем;
-`-InstallTask` — автозапуск при входе в систему (задача `dsh-laptop-bridge`).
+Шаги 2–5 одним файлом из папки `infra/laptop-bridge/laptop`: `bridge.bat` (сам
+запросит администратора) запускает сенсор и туннель вместе (`bridge.ps1 -All`:
+сенсор в отдельном окне, туннель в текущем с переподключением каждые 5 с);
+`bridge.bat -Status` — что поднято и есть ли задача; `bridge.bat -InstallTask` —
+автозапуск при входе пользователя (задача `dsh-laptop-bridge`: AtLogOn, Highest,
+AllowStartIfOnBatteries, без лимита времени; до входа токен Perplexity недоступен).
 
 **Правка `.ps1` только с BOM.** Windows PowerShell 5.1 читает файл без BOM
 как ANSI: русский текст превращается в \`P°C|PЄP°\`, и парсер падает на первом

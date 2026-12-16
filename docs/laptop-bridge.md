@@ -111,3 +111,16 @@ plugin_manager install_bundle /workspace/infra/dsh-laptop-mcp
   по требованию); тоннель минимальный по поверхности — два loopback-порта, без
   публикации. Дополнительно можно только убрать 8411, если обратный SSH не нужен.
 - **Замер 16.12 с сервера:** `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --tools` → `ok: мост отвечает (23.3 мс)`, `stratum-laptop-proxy 0.1.0`, `инструментов: 4 — sensor_usage, sensor_ask, sensor_tools, sensor_call`, `цена схемы ~0.3k токенов (1364 символов)`; `--initialize` — 20.1 мс; `token-report --schema` текущей сессии — 12,0k / 56 инструментов (включая 3 мета-инструмента шлюза).
+
+## Запуск одной кнопкой и автозапуск (16.12.2026)
+
+- В записях до 16.12 автозапуск был только у `bridge.ps1 -InstallTask` (AtLogOn, без
+  настроек батареи); подтверждения, что задача установлена на ноутбуке, нет —
+  проверять `bridge.bat -Status` (строка «задача»).
+- `infra/laptop-bridge/laptop/bridge.bat` (сам запрашивает администратора) поднимает оба
+  процесса вместе: `pwm serve-mcp` и ssh-туннель (`bridge.ps1 -All`), старый туннель
+  моста заменяется, туннель переподключается при обрыве.
+- `bridge.bat -InstallTask` — задача `dsh-laptop-bridge` при входе пользователя:
+  Highest, `AllowStartIfOnBatteries`, `DontStopIfGoingOnBatteries`, без лимита времени.
+  При входе пользователя (не SYSTEM: токен Perplexity лежит в профиле пользователя).
+- Проверка с сервера: `node infra/laptop-bridge/probe.mjs --host laptop-proxy --port 8412 --timeout 60000 --call sensor_usage`.
