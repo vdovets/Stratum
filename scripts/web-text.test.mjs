@@ -42,3 +42,11 @@ test('web-text: предупреждает про JS-страницу без т�
   assert.equal(page.scripts, 1)
   assert.equal(page.jsLikely, true)
 })
+
+test('web-text: длинный текст со скриптом — не JS-заглушка', async () => {
+  const long = 'Текст страницы. '.repeat(40)
+  const fake = async () => ({ ok: true, status: 200, text: async () => `<html><script>analytics()</script><body>${long}</body></html>` })
+  const page = await fetchPage('https://example.com/long', { fetchImpl: fake })
+  assert.equal(page.scripts, 1)
+  assert.equal(page.jsLikely, false)
+})

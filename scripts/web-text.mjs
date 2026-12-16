@@ -105,7 +105,7 @@ async function main() {
     console.error('web-text: ' + (e && e.message ? e.message : e))
     process.exit(1)
   }
-  if (page.jsLikely) console.error('web-text: похоже, контент рисуется JS — нужен API/браузер, текст может быть неполным')
+  if (page.jsLikely) console.error('web-text: возможно, контент рисуется JS — проверьте API/браузер, если текст неполный')
   const out = argOf('--out')
   if (out) {
     const abs = path.resolve(out)

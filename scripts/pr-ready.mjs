@@ -35,6 +35,7 @@ export const STEPS = [
   { name: 'структура документов', script: 'scripts/check-docs-structure.mjs', args: ['--quiet'], scope: 'repo' },
   { name: 'журнал инцидентов', script: 'scripts/spiral-journal-check.mjs', args: ['--check'], scope: 'repo' },
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
+  { name: 'правило «сначала софт»', script: 'scripts/software-first-check.mjs', args: [], scope: 'own' },
 ]
 
 export function run(options = {}) {

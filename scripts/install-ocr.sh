@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # install-ocr.sh — OCR (tesseract + rus/eng) в контейнер dsh через хост.
 # Использование: bash scripts/install-ocr.sh --check | --apply | --rollback
-# Защита: бэкап dpkg в inbox/ocr-dpkg.before; при сбое --apply — откат.
+# Защита: бэкап dpkg в inbox/ocr-dpkg.before (не перезаписывается); откат
+# выполняется только если tesseract не был установлен до операции.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -11,12 +12,14 @@ GIT_COMMON="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)"
 MAIN_ROOT="$(dirname "$GIT_COMMON")"
 KEY="${KEY:-$MAIN_ROOT/ops/ssh/id_ed25519_stratum}"
 KNOWN="${KNOWN:-$MAIN_ROOT/ops/ssh/known_hosts}"
+BACKUP="/workspace/inbox/ocr-dpkg.before"
 
 ssh_run() {
   ssh -p "$PORT" -i "$KEY" -o UserKnownHostsFile="$KNOWN" -o BatchMode=yes "$HOST" "$@"
 }
 remote() {
-  ssh_run "sudo -n docker exec dsh sh -c '$1'"
+  # Скрипт идёт через stdin — никаких кавычек/инъекций в аргументах ssh.
+  ssh_run 'sudo -n docker exec -i dsh sh -s' <<<"$1"
 }
 
 check() {
@@ -24,12 +27,29 @@ check() {
 }
 
 rollback() {
+  if ! remote 'dpkg -s tesseract-ocr >/dev/null 2>&1'; then
+    echo "install-ocr: tesseract уже отсутствует"
+    return 0
+  fi
+  if remote "test -s '$BACKUP' && grep -Eq '^tesseract-(ocr|ocr-rus|ocr-eng)[[:space:]]' '$BACKUP'"; then
+    echo "install-ocr: в бэкапе tesseract уже был — слепой откат отменён" >&2
+    exit 6
+  fi
   remote 'DEBIAN_FRONTEND=noninteractive apt-get purge -y tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng'
   echo "install-ocr: tesseract удалён"
 }
 
 apply() {
-  remote 'mkdir -p /workspace/inbox && dpkg --get-selections > /workspace/inbox/ocr-dpkg.before && cp /var/lib/dpkg/status /workspace/inbox/ocr-dpkg-status.before'
+  if check 2>/dev/null; then
+    echo "install-ocr: tesseract уже установлен — бэкап не трогаю"
+    return 0
+  fi
+  if ! remote "test -s '$BACKUP'"; then
+    remote "mkdir -p /workspace/inbox && dpkg --get-selections > '$BACKUP' && cp /var/lib/dpkg/status /workspace/inbox/ocr-dpkg-status.before"
+    echo "install-ocr: бэкап dpkg сохранён в inbox/ocr-dpkg.before"
+  else
+    echo "install-ocr: бэкап dpkg уже есть — сохраняю исходный"
+  fi
   if ! remote 'DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-rus'; then
     echo "install-ocr: установка не удалась — откат" >&2
     rollback || true
@@ -45,7 +65,12 @@ apply() {
 
 case "${1:-}" in
   --check)
-    check && echo "ocr: tesseract rus+eng на месте"
+    if check; then
+      echo "ocr: tesseract rus+eng на месте"
+    else
+      echo "ocr: tesseract rus+eng НЕ найден" >&2
+      exit 1
+    fi
     ;;
   --apply)
     apply

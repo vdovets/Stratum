@@ -135,6 +135,8 @@ jobs:
         run: node --test scripts/rules-map.test.mjs
       - name: Карта правил актуальна
         run: node scripts/rules-map.mjs --check
+      - name: Правило R-26 «сначала софт» (тест и проверка)
+        run: node --test scripts/software-first-check.test.mjs && node scripts/software-first-check.mjs
       - name: Тесты гейта стражей (pending, нет поля, токен ветки, без карточки)
         run: node --test scripts/gh-guards.test.mjs
       - name: Тесты правила «продукт → страница портала»

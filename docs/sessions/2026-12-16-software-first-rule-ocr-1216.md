@@ -16,13 +16,13 @@ guards: логик 1, навигатор 1, методист 1
 2. OCR установлен через op-guard и проверен — done
 3. правило R-26 + страж + preflight — done
 4. JS-предупреждение в web-text, Dockerfile — done
-5. точка сборки: снимки/реестр/инвентаризация обновлены, проверка зелёная — done
+5. точка сборки: снимки/реестр/инвентаризация обновлены, проверка зелёная; ревью-находки P1 исправлены — done
 6. портал core: карты/страницы 1.43.3 обновлены, проверка зелёная — done
 7. карточка, приёмка, PR, one-gate, ревью — в работе
 ## Сделано
 - OCR: tesseract 5.3.0 (rus/eng/osd) через `scripts/op-guard.sh`; `scripts/install-ocr.sh`; `infra/dsh/Dockerfile` с пакетами OCR.
-- Правило R-26: `docs/no-ai-first.md`, `AGENTS.md`, глобальный AGENTS (бэкап), `docs/rules/registry.json`, `scripts/software-first-check.mjs` + тест, вызов в `scripts/preflight.sh`.
-- `scripts/web-text.mjs` предупреждает про JS-страницы; тесты 11/11.
+- Правило R-26: `docs/no-ai-first.md`, `AGENTS.md`, глобальный AGENTS и снимок (бэкап), `docs/rules/registry.json`, `scripts/software-first-check.mjs` + тест, вызов в `scripts/preflight.sh`, `scripts/pr-ready.mjs` и CI.
+- `scripts/web-text.mjs` предупреждает про JS-страницы; тесты 12/12.
 - `docs/admin-scripts.md`, `docs/tools/registry.json` (19), карты через maps-sync, CHANGELOG/build 1.43.3.
 ## Проверки
 - check-secrets (до коммита), one-gate, pr-ready, maps-sync --check — после сборки снимков.
