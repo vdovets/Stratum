@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T16:35:11.205Z",
-  "commit": "eda28747",
+  "generatedAt": "2026-12-16T16:39:32.910Z",
+  "commit": "8ceee20f",
   "totals": {
-    "files": 1873,
-    "bytes": 18459042,
+    "files": 1875,
+    "bytes": 18468301,
     "byType": {
-      "docs": 822,
+      "docs": 823,
       "other": 33,
       "config": 240,
-      "code": 368,
+      "code": 369,
       "tests": 235,
       "assets": 96,
       "data": 2,
       "shell": 77
     },
     "typeBytes": {
-      "docs": 6709672,
-      "other": 217508,
+      "docs": 6713532,
+      "other": 220519,
       "config": 551060,
-      "code": 3387644,
-      "tests": 1362490,
+      "code": 3389646,
+      "tests": 1362876,
       "assets": 5817850,
       "data": 150621,
       "shell": 262197
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "7eb176555412b1279534fb2217cd030e6e30662a698ed68813433c17609abeef"
+    "hash": "30215d40d9accc3867ab5e26334c7877fa4c1e68cfd664cddea5f01f423af898"
   },
   "modules": [
     {
@@ -1337,8 +1337,8 @@
     {
       "path": "docs/history/2026-12-16-admin-scripts-bridge.md",
       "type": "docs",
-      "bytes": 4393,
-      "sha256": "2edbccd06755b5cc12b41a7d61cc1fb3874f810071f95ee6e81ff875a59dd10e"
+      "bytes": 4587,
+      "sha256": "9f408302def38423221f00b022b2a2f8e0e270fa10222b5e6512f61843b46b86"
     },
     {
       "path": "docs/history/2026-12-16-deferred-tool-search.md",
@@ -2214,7 +2214,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111876,
-      "sha256": "7b5c087d3cb4f2a97d43d28d618f29c74a1de4b4ce7cd464a68c80383374b3c2"
+      "sha256": "b737a132a79dbf0bfeee97632a2a2e09232f08bf6f1ef76dd3c0402549402bd2"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2231,8 +2231,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 46771,
-      "sha256": "85cdd1f5f12309710a015a23bcacb80610a2e1208de86789e28f5ae9f2790e6a"
+      "bytes": 47170,
+      "sha256": "e64f678ddad759a57e21c0250acee195d739cc65fc60c8063be880bd029989b9"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2447,8 +2447,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 39882,
-      "sha256": "41264863ccc402e2cf8ab45d1e7ca73a88526695402e5243f9c7376209211ae4"
+      "bytes": 40508,
+      "sha256": "a61df746c732f28ada31c0dc81b6b44c6ebac9d7c195741b2da929de01ae229d"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4335,6 +4335,12 @@
       "sha256": "f64d765dc09123e8f1c5a5f99042316a3e8f303ac5213f8b898869976984d452"
     },
     {
+      "path": "docs/sessions/2026-12-16-bridge-bat-1216.md",
+      "type": "docs",
+      "bytes": 2457,
+      "sha256": "8e2a39805e6cf856f63352bf8c1123101e1e5885821c7acec0905ebc4e5153a0"
+    },
+    {
       "path": "docs/sessions/2026-12-16-debt-close.md",
       "type": "docs",
       "bytes": 5181,
@@ -4457,8 +4463,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 33630,
-      "sha256": "8e364ecec6af19facbea260ae4eabdc93e6808767ca628013ee1875a33efb304"
+      "bytes": 33814,
+      "sha256": "9fef7c5819f131df3474751a59aafab9f31f17b3560546b5e3224e6a9ffbbb3a"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6395,8 +6401,8 @@
     {
       "path": "infra/laptop-bridge/laptop/bridge.bat",
       "type": "other",
-      "bytes": 10133,
-      "sha256": "6934bab68b55a6466158b03bdbae6a9acb10a42bbc04db2e82bd01fa0fe1ee01"
+      "bytes": 13144,
+      "sha256": "9163a9cfacec9ee2ad1d6792eac7af37ce38c782661942dae049cd24bb789407"
     },
     {
       "path": "infra/laptop-bridge/laptop/bridge.ps1",
@@ -10101,6 +10107,12 @@
       "sha256": "afe6f29923157613768585e31f574ee534dbaf46247a2a8d6699abc98f66801b"
     },
     {
+      "path": "scripts/build-bridge-bat.mjs",
+      "type": "code",
+      "bytes": 2002,
+      "sha256": "8f1f7fc0f2a3192024ca88baa05e875362ee9ebe7d74757c3f47c81652a72c2d"
+    },
+    {
       "path": "scripts/build-from-main.sh",
       "type": "shell",
       "bytes": 754,
@@ -11699,8 +11711,8 @@
     {
       "path": "scripts/windows-plugins.test.mjs",
       "type": "tests",
-      "bytes": 5071,
-      "sha256": "a5449131517d0a5a0ac13a51fb5848bf80df2ea44f2f755c425e7895ada20d59"
+      "bytes": 5457,
+      "sha256": "cf72f505ae781e1ed14e5f2c7f3935f407d0ca856b90fb722ddc768bec6dd85f"
     },
     {
       "path": "scripts/worktree-gc.mjs",

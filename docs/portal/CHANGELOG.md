@@ -1,5 +1,9 @@
 # Журнал изменений портала
 
+## 1.42.11 — 16.12.2026
+- `bridge.bat`: PowerShell упакован в base64 (`rem B64:` строки) и CRLF — cmd больше не исполняет встроенный скрипт; один файл-комбайн для ноутбука.
+- Сборка bat из `bridge.ps1` — `node scripts/build-bridge-bat.mjs`; тест сверяет встраивание и 7 режимов.
+
 ## 1.42.10 — 16.12.2026
 - `@stratum/token-tweaks` 0.2.2: `VERSION` в state исправлен 0.2.1→0.2.2 (таймаут 60 с уже в коде).
 - `scripts/dsh-install-plugins.sh`: новый штамп установки больше не требует ручного mkdir бэкапа; тест install/rollback.
