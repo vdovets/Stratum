@@ -37,7 +37,7 @@ export function parseAdminScripts(markdown) {
     if (!line.startsWith('|')) break
     const cells = splitCells(line)
     if (cells.every((c) => /^:?-{3,}:?$/.test(c))) continue
-    if (cells.length < 4) continue
+    if (cells.length !== 4) throw new Error(`строка ${i + 1}: ожидается 4 ячейки, получено ${cells.length}`)
     rows.push({ operation: cells[0], entry: cells[1], check: cells[2], rollback: cells[3] })
   }
   return rows
@@ -78,9 +78,34 @@ export function render(entries) {
   return lines.join('\n')
 }
 
+/** Проверяет блок в странице; пустая строка — всё актуально. */
+export function checkCatalog(page, entries) {
+  const i = page.indexOf(START)
+  const j = page.indexOf(END)
+  if (i < 0 || j < i) return 'в docs/portal/tools.md нет маркеров admin-scripts'
+  if (page.slice(i, j + END.length) !== render(entries)) {
+    return 'каталог админ-скриптов устарел: выполните node scripts/admin-scripts-catalog.mjs --write'
+  }
+  return ''
+}
+
+/** Заменяет блок; без маркеров падает, чтобы не дописать вторую секцию. */
+export function writeCatalog(page, entries) {
+  const i = page.indexOf(START)
+  const j = page.indexOf(END)
+  if (i < 0 || j < i) throw new Error('в docs/portal/tools.md нет маркеров admin-scripts')
+  return page.slice(0, i) + render(entries) + page.slice(j + END.length)
+}
+
 function main() {
   const args = process.argv.slice(2)
-  const entries = parseAdminScripts(fs.readFileSync(SRC, 'utf8'))
+  let entries
+  try {
+    entries = parseAdminScripts(fs.readFileSync(SRC, 'utf8'))
+  } catch (e) {
+    console.error('✗ ' + e.message)
+    process.exit(1)
+  }
   const errors = validate(entries)
   if (args[0] === '--check' || args[0] === '--write') {
     if (errors.length) {
@@ -92,24 +117,22 @@ function main() {
       process.exit(1)
     }
     const page = fs.readFileSync(PAGE, 'utf8')
-    const i = page.indexOf(START)
-    const j = page.indexOf(END)
-    const block = render(entries)
     if (args[0] === '--check') {
-      if (i < 0 || j < i) {
-        console.error('✗ в docs/portal/tools.md нет маркеров admin-scripts')
-        process.exit(1)
-      }
-      if (page.slice(i, j + END.length) !== block) {
-        console.error('✗ каталог админ-скриптов устарел: выполните node scripts/admin-scripts-catalog.mjs --write')
+      const error = checkCatalog(page, entries)
+      if (error) {
+        console.error('✗ ' + error)
         process.exit(1)
       }
       console.log(`admin-scripts-catalog: ${entries.length} операций, каталог актуален`)
       return
     }
-    const next = i >= 0 && j > i
-      ? page.slice(0, i) + block + page.slice(j + END.length)
-      : page.trimEnd() + '\n\n' + block + '\n'
+    let next
+    try {
+      next = writeCatalog(page, entries)
+    } catch (e) {
+      console.error('✗ ' + e.message)
+      process.exit(1)
+    }
     fs.writeFileSync(PAGE, next)
     console.log(`admin-scripts-catalog: записано ${entries.length} операций в docs/portal/tools.md`)
     return

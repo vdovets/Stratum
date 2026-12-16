@@ -2,7 +2,7 @@
 topic: read-only каталог админ-скриптов во вкладке «Инструменты»
 branch: feat/admin-scripts-catalog-1216
 worktree: .worktrees/admin-scripts-catalog-1216
-pr: —
+pr: 931
 status: в работе
 date: 2026-12-16
 guards: логик 1, навигатор 1, методист 1
@@ -19,11 +19,11 @@ guards: логик 1, навигатор 1, методист 1
 5. портал core: страница под изменение обновлена, проверка зелёная — done
 ## Сделано
 - scripts/admin-scripts-catalog.mjs: парсит таблицу docs/admin-scripts.md, маркеры admin-scripts в docs/portal/tools.md; --check/--write; 20 операций.
-- scripts/admin-scripts-catalog.test.mjs 3/3: актуальность, парсер/экранирование, пустая таблица; блок без кнопок/форм/JS.
+- scripts/admin-scripts-catalog.test.mjs 4/4: актуальность, парсер/экранирование, пустая таблица, устаревание/пропавшие маркеры/битая строка; блок без кнопок/форм/ссылок/JS.
 - docs/tools/registry.json (14 инструментов), docs/admin-scripts.md (строка каталога), docs/portal/tools.md, CHANGELOG, build.py 1.42.15.
 ## Проверки
-- node --test scripts/tools-map.test.mjs scripts/admin-scripts-catalog.test.mjs — 5/5; tools-map --check; admin-scripts-catalog --check.
-- one-gate 13/13, pr-ready/check-branch/check-secrets — после коммита.
+- node --test scripts/tools-map.test.mjs scripts/admin-scripts-catalog.test.mjs — 6/6; tools-map --check; admin-scripts-catalog --check.
+- one-gate 13/13, pr-ready/check-branch/check-secrets — зелёные после коммита.
 ## Открыто
 - PR и merge; выкладка портала 1.42.15 — после «да» владельца.
 - кнопки запуска админ-команд — отдельный продукт (P2), не в этом PR.

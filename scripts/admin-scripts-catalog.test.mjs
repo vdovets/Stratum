@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseAdminScripts, validate, render } from './admin-scripts-catalog.mjs'
+import { parseAdminScripts, validate, render, checkCatalog, writeCatalog } from './admin-scripts-catalog.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const script = path.join(root, 'scripts/admin-scripts-catalog.mjs')
@@ -19,7 +19,7 @@ test('admin-scripts-catalog: каталог актуален и без кноп�
   const j = page.indexOf('<!-- admin-scripts:end -->')
   assert.ok(i >= 0 && j > i, 'нет маркеров admin-scripts в docs/portal/tools.md')
   const block = page.slice(i, j)
-  assert.doesNotMatch(block, /<button|<form|onclick|onClick|callAction|alert\(|confirm\(/i)
+  assert.doesNotMatch(block, /<\s*\/?\s*(button|form|a\b|script|input)\b|href\s*=|javascript:|onclick|onClick|callAction|alert\(|confirm\(|fetch\(/i)
   assert.match(block, /\| Операция \| Точка входа \| Проверка \| Откат \|/)
 })
 
@@ -34,4 +34,14 @@ test('admin-scripts-catalog: парсер читает таблицу и экр�
 
 test('admin-scripts-catalog: validate ловит пустую таблицу', () => {
   assert.ok(validate([]).length > 0)
+})
+
+test('admin-scripts-catalog: ловит устаревший каталог, пропавшие маркеры и битую строку', () => {
+  const md = '| Операция | Точка входа | Проверка | Откат |\n|---|---|---|---|\n| Оп | `a` | `b` | `c` |\n'
+  const entries = parseAdminScripts(md)
+  assert.match(checkCatalog('\n' + render(entries) + '\n', entries), /^$/)
+  assert.match(checkCatalog('\n' + render(entries) + '\n', [{ ...entries[0], operation: 'Другое' }]), /устарел/)
+  assert.match(checkCatalog('без маркеров', entries), /нет маркеров/)
+  assert.throws(() => writeCatalog('без маркеров', entries), /нет маркеров/)
+  assert.throws(() => parseAdminScripts('| Операция | Точка входа | Проверка | Откат |\n|---|---|---|---|\n| x | y |\n'), /4 ячейки/)
 })
