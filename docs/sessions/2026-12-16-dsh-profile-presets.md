@@ -16,7 +16,9 @@ guards: pending
 запись → проверка YAML → авто-откат), `--rollback`; старый `preset-minimum` заменяется
 без дубля, чужой YAML цел, рестарт DSH скрипт не делает. Тесты — `scripts/dsh-profile-presets.test.mjs`.
 ## План
-1. Факты, скрипт, тесты, dry-run — done; 2. применить на профиле, рестарт по guard, замер — в работе; 3. доки/портал/инвентарь — в работе
+1. Факты, скрипт, тесты, dry-run — done
+2. Применить на профиле, рестарт по guard, замер — в работе
+3. Портал: `docs/portal/plugins.md` (занят соседней сессией — по договорённости), docs/experiments/tool-presets.md и README — в работе
 ## Сделано
 - Скрипт: секции YAML, замена/вставка, YAML-проверка с `!!js`, бэкап `*.bak-presets-*` (600), tmp+rename.
 - Тесты 8/8; шаг в `.github/workflows/plugins-ci.yml`; документация в `docs/experiments/tool-presets.md` и `infra/spiral-home/presets/README.md`.
@@ -27,10 +29,12 @@ guards: pending
 ## Открыто
 - Применение на живом профиле и рестарт DSH — скриптами (`--apply`, `dsh-restart-guard.mjs --apply`), затем `token-report --schema`.
 - `docs/portal/plugins.md` занят соседней сессией (`session-d7d7a719…`) — строка о скрипте по договорённости.
+- Заявка сессии шире этой карточки: решения 2–3 handoff (лёгкая память, локальный поиск DSH) — отдельные PR.
 ## Сомнения
 - `--check` = 1 при нужных изменениях (gate); откат не восстанавливает prefix-кэш.
+- `docs/portal/releases.json` пересобран (`releases.mjs --write`): снимок на main отстал (portal-v1.43.0), иначе portal-ci/pr-ready красные; `active.md` — из `sessions-index.mjs`.
 ## Публикация
 нет
 ## Дифф
-- `scripts/dsh-profile-presets.mjs`, `scripts/dsh-profile-presets.test.mjs`, `docs/experiments/tool-presets.md`, `infra/spiral-home/presets/README.md`, `.github/workflows/plugins-ci.yml`, карточка.
+- `scripts/dsh-profile-presets.mjs`, `scripts/dsh-profile-presets.test.mjs`, `docs/experiments/tool-presets.md`, `infra/spiral-home/presets/README.md`, `.github/workflows/plugins-ci.yml`, `docs/portal/releases.json`, `docs/sessions/active.md`, карточка.
 Простыми словами: скрипт проверяет и вставляет пресеты в профиль DSH с бэкапом и откатом; тесты и dry-run это подтверждают.
