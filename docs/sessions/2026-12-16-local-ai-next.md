@@ -15,7 +15,7 @@ guards: pending
 1. Живая вкладка «ИИ-разгрузка» — done (state 0.2.0, 6 AI-галок, plugins-live = origin/main)
 2. Синхронизация /workspace + бэкап + spiral-guards — done
 3. Таймауты/num_predict по замеру, тесты — done
-4. Снапшот agents-global.md, портал 1.42.7 — done (выкладка после «да»)
+4. Портал: снапшот agents-global.md и портал 1.42.7 — done (выкладка после «да»)
 5. Долги: 2-е мнение (сенсор поднят), A/B (1 из 10), ledger — done
 6. Стражи, PR, уборка — в работе
 ## Сделано
