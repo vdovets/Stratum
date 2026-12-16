@@ -207,3 +207,7 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 ## tool-restrict для пресетов (16.12.2026)
 
 В `infra/spiral-home/presets/tool-restrict/` добавлен маленький Cordis-плагин для пресетов инструментов: вызывает `ctx.tools.restrict({allow, deny})` в скоупе агента (глобально нельзя — DSH бросает ошибку) и снимает ограничение при остановке; пустой конфиг — no-op. Тесты — `infra/spiral-home/test/tool-restrict.test.mjs` (3/3). Применяется только к новой сессии (сброс prefix-кэша при смене набора инструментов).
+
+## Пресет «Минимум» для Spiral Home (16.12.2026)
+
+В `infra/spiral-home/presets/` лежит `minimum.patch.yml` — пресет агента `minimum` («Минимум», order 10), сделанный из канонического `ptc.patch.yml` DSH (пока базис, состав плагинов не урезан — следующий шаг). Включение — патчем в профиль (владелец/ConfigEditor), замер — `node scripts/token-report.mjs --schema` в новой сессии; смена набора инструментов сбрасывает prefix-кэш, применять только с новой сессии.
