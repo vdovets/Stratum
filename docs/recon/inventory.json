@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:41:37.623Z",
-  "commit": "2b8c3c2",
+  "generatedAt": "2026-12-16T06:42:55.474Z",
+  "commit": "9dfc897",
   "totals": {
-    "files": 1690,
-    "bytes": 17673184,
+    "files": 1691,
+    "bytes": 17675121,
     "byType": {
       "docs": 741,
       "other": 32,
@@ -13,7 +13,7 @@
       "tests": 215,
       "assets": 88,
       "data": 2,
-      "shell": 71
+      "shell": 72
     },
     "typeBytes": {
       "docs": 6365013,
@@ -23,7 +23,7 @@
       "tests": 1304660,
       "assets": 5811730,
       "data": 148223,
-      "shell": 242299
+      "shell": 244236
     },
     "modules": 29,
     "codeModules": 20,
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "68fbede332d23d98c6fa4772635111b0bebc0af22f70acfdbf5f1045c97519b4"
+    "hash": "f29b244c9bcbe5ba2b5e8686aebf28fadc2dc6d90996335f75e736577219ad73"
   },
   "modules": [
     {
@@ -10099,6 +10099,12 @@
       "type": "tests",
       "bytes": 1093,
       "sha256": "15b013e9af0c91441a04852beeba20996bc6a28b558c8c701d7fe636d10cadb8"
+    },
+    {
+      "path": "scripts/portal-loop-facts.sh",
+      "type": "shell",
+      "bytes": 1937,
+      "sha256": "2f3a4a21954c56a32a997fbfec734d7ec332f2e4483e08a3de800719773cdb69"
     },
     {
       "path": "scripts/portal-map-check.mjs",
