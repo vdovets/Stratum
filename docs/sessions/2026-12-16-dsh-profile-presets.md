@@ -5,7 +5,7 @@ worktree: .worktrees/dsh-profile-presets-1216
 pr: —
 status: в работе
 date: 2026-12-16
-guards: pending
+guards: логик 4, навигатор 5, методист 3
 приёмка: 0 вопросов — решения владельца из handoff 16.12
 долгов заведено: 0 / в очередь: 0
 ---
@@ -18,7 +18,8 @@ guards: pending
 ## План
 1. Факты, скрипт, тесты, dry-run — done
 2. Применить на профиле, рестарт по guard, замер — в работе
-3. Портал: `docs/portal/plugins.md` (занят соседней сессией — по договорённости), docs/experiments/tool-presets.md и README — в работе
+3. Доки: docs/experiments/tool-presets.md и infra/spiral-home/presets/README.md — done
+4. Портал: `docs/portal/plugins.md` (занят соседней сессией) — в работе
 ## Сделано
 - Скрипт: секции YAML, замена/вставка, YAML-проверка с `!!js`, бэкап `*.bak-presets-*` (600), tmp+rename.
 - Тесты 8/8; шаг в `.github/workflows/plugins-ci.yml`; документация в `docs/experiments/tool-presets.md` и `infra/spiral-home/presets/README.md`.
@@ -31,8 +32,7 @@ guards: pending
 - `docs/portal/plugins.md` занят соседней сессией (`session-d7d7a719…`) — строка о скрипте по договорённости.
 - Заявка сессии шире этой карточки: решения 2–3 handoff (лёгкая память, локальный поиск DSH) — отдельные PR.
 ## Сомнения
-- `--check` = 1 при нужных изменениях (gate); откат не восстанавливает prefix-кэш.
-- `docs/portal/releases.json` пересобран (`releases.mjs --write`): снимок на main отстал (portal-v1.43.0), иначе portal-ci/pr-ready красные; `active.md` — из `sessions-index.mjs`.
+- `--check` = 1 при нужных изменениях (gate); `releases.json`/`active.md` пересобраны (`releases.mjs --write`, `sessions-index.mjs`) — снимок релизов на main отстал; откат не восстанавливает prefix-кэш.
 ## Публикация
 нет
 ## Дифф
