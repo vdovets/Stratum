@@ -49,7 +49,7 @@ function stub() {
     }
     if (url.includes('/projects/') && url.includes('/issues/')) return json({ results: issues, next_cursor: null });
     if (url.includes('/projects/') && url.includes('/states/')) return json({ results: states, next_cursor: null });
-    if (url.includes('/projects/')) return json({ results: [{ id: 'p1', name: 'Наши дела', identifier: 'ND' }], next_cursor: null });
+    if (url.includes('/projects/')) return json({ results: [{ id: 'p1', name: 'Наши дела', identifier: 'SES' }], next_cursor: null });
     res.writeHead(404).end('{}');
   });
 }

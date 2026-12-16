@@ -206,7 +206,10 @@ async function main() {
   mark('J-18', ruPost.text.includes('/en/posts/2026-12-02-project-day.html') && enPost.text.includes('/posts/2026-12-02-project-day.html'),
     'переключатели ведут на пару');
   const enCount = (en.text.match(/class="post-title"/g) || []).length;
-  mark('J-19', enCount === enSlugs.length, `${enCount} постов`);
+  const enTitles = [...en.text.matchAll(/class="post-title"><a[^>]*>([^<]*)<\/a>/g)]
+    .map(m => m[1].trim());
+  mark('J-19', enCount === enSlugs.length && enTitles.length === enCount && enTitles.every(Boolean),
+    `${enCount} постов, заголовков ${enTitles.filter(Boolean).length}`);
   const journal = (home.text.match(/window\.JOURNAL = (\{[\s\S]*?\});<\/script>/) || [])[1];
   let journalJson = null; try { journalJson = JSON.parse(journal); } catch {}
   mark('J-20', journalJson && journalJson.lang === 'ru' && journalJson.months && journalJson.months.length === 12,
@@ -805,6 +808,12 @@ async function main() {
   mark('J-37', todayPosts <= 4, `${todayPosts} постов за ${today}`);
   const dup = ruSlugs.filter((s, i) => ruSlugs.indexOf(s) !== i);
   mark('J-38', dup.length === 0, dup.join(', ') || 'слаги уникальны');
+  const logDates = [...log.matchAll(/^\|\s*(\d{4}-\d{2}-\d{2})\s*\|/gm)].map(m => m[1]).sort();
+  const logFrom = logDates[0] || '';
+  const loggedSlugs = ruSlugs.filter(s => s.slice(0, 10) >= logFrom);
+  const missingLog = loggedSlugs.filter(s => !log.includes(`/posts/${s}.html`));
+  mark('J-75', missingLog.length === 0,
+    missingLog.join(', ') || `${loggedSlugs.length} записей покрыты журналом выпусков`);
 
   /* Еженедельный дайджест: не чаще раза в неделю, пара, ссылки живые */
   const readMeta = (lang, slug) => {

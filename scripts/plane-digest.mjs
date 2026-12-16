@@ -148,7 +148,8 @@ async function findWaitingComments(config, projectId, openRows, options = {}) {
 
 async function main() {
   const config = planeConfig();
-  const project = await resolveProject(config, process.env.PLANE_PROJECT || '');
+  // «Дела» — проект SES (решение владельца 16.12; PLANE_PROJECT переопределяет).
+  const project = await resolveProject(config, process.env.PLANE_PROJECT || 'SES');
   const [issues, states] = await Promise.all([
     planeListAll(config, `/projects/${project.id}/issues/`),
     planeListAll(config, `/projects/${project.id}/states/`),

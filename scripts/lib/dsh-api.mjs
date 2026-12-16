@@ -9,11 +9,24 @@
 // через Portainer (как в `scripts/api-smoke.mjs`). Значение никогда не печатается.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import os from 'node:os';
 
 const require = createRequire(import.meta.url);
 const { createDshApi, authenticate } = require('../../projects/tgbridge/src/dsh/api.js');
 
-const DEFAULT_BASE = process.env.DSH_API_BASE || 'http://172.20.0.8:3080';
+// После рестарта контейнера статический IP меняется, а имя `dsh` API режет как
+// чужой Host (403) — берём адрес текущего интерфейса динамически; снаружи
+// задаётся DSH_API_BASE.
+export function defaultDshBase() {
+  if (process.env.DSH_API_BASE) return process.env.DSH_API_BASE;
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const ni of list || []) {
+      if (ni.family === 'IPv4' && !ni.internal) return `http://${ni.address}:3080`;
+    }
+  }
+  return 'http://127.0.0.1:3080';
+}
+const DEFAULT_BASE = defaultDshBase();
 
 /**
  * Токен входа в `dsh web`: env → файл → логи контейнера через Portainer.

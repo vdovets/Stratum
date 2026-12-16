@@ -9,13 +9,14 @@
 //   5. проверяет session/state и session/cancel.
 //
 // Использование:
-//   node scripts/api-smoke.mjs [--base http://172.20.0.8:3080] [--timeout 180]
+//   node scripts/api-smoke.mjs [--base URL] [--timeout 180]
 //
 // Токен ищется так: DSH_WEB_TOKEN → файл DSH_WEB_TOKEN_FILE → (временно) логи
 // контейнера dsh через Portainer API. Токен никогда не печатается.
 
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { defaultDshBase } from './lib/dsh-api.mjs';
 
 const require = createRequire(import.meta.url);
 const { createDshApi, authenticate } = require('../projects/tgbridge/src/dsh/api.js');
@@ -25,7 +26,7 @@ const argOf = (name, def) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
-const BASE = argOf('base', process.env.DSH_WEB_URL || 'http://172.20.0.8:3080');
+const BASE = argOf('base', process.env.DSH_WEB_URL || defaultDshBase());
 const TIMEOUT_S = Number(argOf('timeout', '180'));
 const QUICK = args.includes('--quick');
 

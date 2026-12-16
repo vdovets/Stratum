@@ -1,0 +1,40 @@
+---
+topic: Долги журнала, регламента и minimum — закрытие
+branch: fix/debt-close-1216-1
+worktree: .worktrees/debt-close-1216
+pr: —
+status: в работе
+date: 2026-12-16
+guards: pending
+приёмка: 0 вопросов, до/после — inbox/acceptance/2026-12-16-debt-close.md
+долгов заведено: 3 / в очередь: 3
+---
+# Сессия 2026-12-16 — долги журнала, регламента и minimum
+## Цель и контракт
+Цель: закрыть P1/P2 журнала и регламента, снизить цену minimum без ИИ; готово — проверки, стражи, PR и handoff-файл.
+Контракт: механические правки — скриптами; чужие ветки/PR не трогаем (PR #903 — только в открытых); прод-рестарт не делаем; секреты не выводим.
+## План
+1. Сверка соседей и фактов по журналу, регламенту, пресетам — done
+2. Журнал/гейты: J-19/J-14, editorial-log, сортировка по time, очередь — done
+3. Регламент: analytics-refresh, plane-am/pm, plane-reconcile, host-pulse, github-cycle — done
+4. Пресеты/minimum: tool-restrict `allow: []`, context-budget — done
+5. Проверки, стражи, PR и handoff-файл — в работе
+6. Портал: страница плагинов обновлена, portal-sync после коммита
+## Сделано
+- Журнал: J-75 в test-plan/journal-check (каждый slug с 02.12 есть в editorial-log), добавлены строки reglament-engine/kingdom/пропуск 15.12, `time` в 16.12 RU/EN, сортировка `(date,time,slug)`, очередь №91–93 «следующий слот», J-19 сверяет заголовки.
+- Регламент: analytics-refresh проходит `--allow-no-guards` с причиной; plane-digest по умолчанию SES; DSH API ходит по динамическому IP контейнера (DNS-имя `dsh` даёт 403), plane-reconcile dry-run зелёный; host-pulse разобран (напоминание об антивирусе), github-cycle 137 — разовый рестарт.
+- Пресеты: `tool-restrict` с `allow: []` во всех четырёх патчах (скрывает унаследованные глобальные тулы, свои 15/18/18/27 остаются), `context-budget` выбирает свежий header по времени и печатает источник.
+## Проверки
+- `journal-check`: 74 pass, 1 fail (J-19: 42 live vs 41 main — открытый PR #903), 19 notRun, total 75; J-75 pass.
+- `node --test infra/spiral-home/test/*.test.mjs` — 29/29; `plane-digest` + `plane-reconcile` + `host-pulse` — 20/20; `preset-report --check`, `context-budget --check`, `links-check`, `check-secrets` — зелёные.
+## Открыто
+- Живой профиль: вставить `tool-restrict` (бэкап, рестарт DSH) и замерить `minimum` (ожидается 15/2 586 вместо 40/7 320); PR #903 (finance-tab) — ребейз/мерж, иначе J-19 FAIL.
+- Регламент: после мержа `git -C /workspace pull --ff-only`, проверить следующие запуски; владельцу — антивирус (отметка 05.12); хвост — в handoff.
+## Сомнения
+- Путь `./node_modules/@stratum/spiral-home/presets/tool-restrict/index.js` считается от файла профиля; проверить на новой сессии после установки, откат — удалить строку.
+- `run.sh` пишет P2-долг за exit 1 host-pulse; это шум или сигнал — решить в следующей сессии.
+## Публикация
+нет
+## Дифф
+- `journal/`, `scripts/`, `infra/spiral-home/presets/`, `docs/token-budget.md`, `docs/experiments/tool-presets.md`, `docs/editorial.md`, `docs/prompts/journal-release.md`, `docs/portal/plugins.md`, карточки/handoff.
+Простыми словами: починили журнал и регламент без ИИ, а пресеты получили ограничитель, который должен срезать minimum с 7,3k до 2,6k токенов после включения.

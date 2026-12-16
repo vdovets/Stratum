@@ -1,6 +1,7 @@
 ---
 title: The engine that runs without AI
 date: 2026-12-16
+time: 01:56
 tags: infrastructure, reglament, timers
 summary: Mechanical tasks moved from conversations with the model to system timers: one run, one script, no AI session — with a log and a savings estimate.
 ---

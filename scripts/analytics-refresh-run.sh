@@ -46,7 +46,8 @@ node scripts/inventory.mjs --write >/dev/null
 git add -A
 git -c user.name="dsh-agent" -c user.email="agent@stratum.local" commit -q -m "chore(portal): refresh analytics $TODAY"
 git push -q -u origin "$BRANCH"
-PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(portal): refresh analytics $TODAY" --body "Автоматический снимок аналитики портала за $TODAY (systemd-таймер analytics-refresh). Обновлены docs/portal/analytics.json, версия портала (patch), CHANGELOG, инвентарь." 2>&1 || true)"
+REASON="регламент analytics-refresh без модели: у ветки нет карточки сессии"
+PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(portal): refresh analytics $TODAY" --allow-no-guards="$REASON" --body "Автоматический снимок аналитики портала за $TODAY (systemd-таймер analytics-refresh). Обновлены docs/portal/analytics.json, версия портала (patch), CHANGELOG, инвентарь. Причина обхода: $REASON." 2>&1 || true)"
 echo "$PR_OUT" | tail -3
 PR_NUM="$(printf '%s' "$PR_OUT" | grep -oE 'PR #[0-9]+' | grep -oE '[0-9]+' | head -1)"
 if [ -z "$PR_NUM" ]; then echo "PR не создан — нужен ручной разбор"; exit 1; fi

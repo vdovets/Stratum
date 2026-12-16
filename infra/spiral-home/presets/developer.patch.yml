@@ -122,3 +122,7 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          - id: tool-restrict
+            name: ./node_modules/@stratum/spiral-home/presets/tool-restrict/index.js
+            config:
+              allow: []
