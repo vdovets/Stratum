@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T14:44:14.769Z",
-  "commit": "32433f9d",
+  "generatedAt": "2026-12-16T14:45:18.462Z",
+  "commit": "68e4171f",
   "totals": {
     "files": 1850,
-    "bytes": 18362203,
+    "bytes": 18363230,
     "byType": {
       "docs": 808,
       "other": 32,
@@ -16,12 +16,12 @@
       "shell": 74
     },
     "typeBytes": {
-      "docs": 6626690,
+      "docs": 6627503,
       "other": 207375,
-      "config": 545860,
+      "config": 545930,
       "code": 3402597,
       "tests": 1362266,
-      "assets": 5817706,
+      "assets": 5817850,
       "data": 149496,
       "shell": 250213
     },
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "b313c6a0c77f2f55453d16c4088df9381f3db6eea62fa002579449c48a3ca4a6"
+    "hash": "1af6d3c5a53ff531a03519b06231bbdfdeb344e174b3ca744b741187bc2dd6f7"
   },
   "modules": [
     {
@@ -2196,7 +2196,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "989942904b65f61e2558aca854e4bb8481fef2437d61a23b739603dc3ff73996"
+      "sha256": "ef005cf0062a8a2ac0617f35034b2d3bc43a41340825a6578a2ee972f6508738"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2213,8 +2213,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 44597,
-      "sha256": "f5e6bb6dfb2ba7450c71b6564c78908ed54f3fc9147099fc361787f7032dd294"
+      "bytes": 45176,
+      "sha256": "d49f52e25c29ef736d8b11cf6c9c7f9ccff501f612823f40bbc659b40770e6ad"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2243,8 +2243,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 16932,
-      "sha256": "240ff8e5c1d286f2817f0b376877b54c099b58f2735ad7e8ace6be9942b42df0"
+      "bytes": 17002,
+      "sha256": "ccf859d9029e46035172c5e7836ae4169adff30c073d4a931dd58eecfc89235b"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2315,8 +2315,8 @@
     {
       "path": "docs/portal/index_body.html",
       "type": "assets",
-      "bytes": 5632,
-      "sha256": "82f93129a5c328a3e0af454c8a74abe4ae21df1935af1f3141b71f48ae19ce60"
+      "bytes": 5776,
+      "sha256": "8fdde45df58ed5f9694d45d921c0d333ef277e3e1612c4aac3663908863b3df2"
     },
     {
       "path": "docs/portal/infra.svg",
@@ -2429,8 +2429,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 35705,
-      "sha256": "160975ac3d229cc6b38d81e079991d53eb1e165e18353a41c7f822c9b0f5ff52"
+      "bytes": 35939,
+      "sha256": "496223b22268b92ba2479b39c6e5b397643800f97cfc7552a29ed1a20515254f"
     },
     {
       "path": "docs/portal/program_page.py",
