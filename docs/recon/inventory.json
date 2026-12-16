@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T07:36:00.920Z",
-  "commit": "fcc478b",
+  "generatedAt": "2026-12-16T07:50:00.019Z",
+  "commit": "fe65bc9",
   "totals": {
-    "files": 1708,
-    "bytes": 17764440,
+    "files": 1709,
+    "bytes": 17766821,
     "byType": {
-      "docs": 748,
+      "docs": 749,
       "other": 32,
       "config": 211,
       "code": 338,
@@ -16,9 +16,9 @@
       "shell": 72
     },
     "typeBytes": {
-      "docs": 6408137,
+      "docs": 6410341,
       "other": 207375,
-      "config": 461398,
+      "config": 461575,
       "code": 3173428,
       "tests": 1309913,
       "assets": 5811730,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "fa5e07be47a9131d0e1e66aa0043aecfbf7eae3ee4a04d6a6ccb625334b81bf2"
+    "hash": "1491d6a754565fce235bbeefa0bed259369dd05fcedc9f0cdb65b01c504abff3"
   },
   "modules": [
     {
@@ -1215,6 +1215,12 @@
       "sha256": "471cec74e0087b7cfd498aeeeb8d78c7aa5939be933726ea6e7c2bf21aaff47f"
     },
     {
+      "path": "docs/history/2026-12-16-mcp-gateway.md",
+      "type": "docs",
+      "bytes": 2204,
+      "sha256": "566b23c37f29235edfa77c8e1ec420edbfd94ad744d4f4a4cb3baf71f68228b4"
+    },
+    {
       "path": "docs/history/2026-12-16-reglament-savings-wave2.md",
       "type": "docs",
       "bytes": 2964,
@@ -2045,8 +2051,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 15748,
-      "sha256": "a9281bf2d2af7cec0f23c2b966d322bf9547ba89c9f9979a01b6eecbbac38fa4"
+      "bytes": 15925,
+      "sha256": "2154c685295bbf9666a43277c87da4472a80d41d649328eed922a3f4956e071b"
     },
     {
       "path": "docs/portal/commands_page.py",
