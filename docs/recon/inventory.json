@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T06:42:17.304Z",
-  "commit": "2b8c3c2",
+  "generatedAt": "2026-12-16T06:42:55.474Z",
+  "commit": "9dfc897",
   "totals": {
-    "files": 1689,
-    "bytes": 17670615,
+    "files": 1691,
+    "bytes": 17675121,
     "byType": {
       "docs": 741,
       "other": 32,
       "config": 206,
-      "code": 334,
-      "tests": 214,
+      "code": 335,
+      "tests": 215,
       "assets": 88,
       "data": 2,
       "shell": 72
@@ -19,8 +19,8 @@
       "docs": 6365013,
       "other": 207375,
       "config": 442675,
-      "code": 3148218,
-      "tests": 1303145,
+      "code": 3151209,
+      "tests": 1304660,
       "assets": 5811730,
       "data": 148223,
       "shell": 244236
@@ -45,7 +45,7 @@
       "EN": 1,
       "RC": 10
     },
-    "hash": "393a76a68057e6861476aa89a97cb276123bee1402ab15df25c0712ffda7760a"
+    "hash": "f29b244c9bcbe5ba2b5e8686aebf28fadc2dc6d90996335f75e736577219ad73"
   },
   "modules": [
     {
@@ -9307,6 +9307,18 @@
       "type": "tests",
       "bytes": 2271,
       "sha256": "41610964651c279429fa4d91bb4f9a3c8c9ff779195b808f5ad488939a826c78"
+    },
+    {
+      "path": "scripts/dmarc-check.mjs",
+      "type": "code",
+      "bytes": 2991,
+      "sha256": "b0c69433a3d2a2d2e075a1795cb1d5f8665ecf97b57edd070e3e9c9a57532916"
+    },
+    {
+      "path": "scripts/dmarc-check.test.mjs",
+      "type": "tests",
+      "bytes": 1515,
+      "sha256": "08a0cebd03843d54b152ae3a1665fe9420f1781eddcd4d33aa8c6857db373a51"
     },
     {
       "path": "scripts/docs-structure.test.mjs",
