@@ -111,3 +111,18 @@ deferred). В ядре DSH (`dsh-agent-loop`, `dsh-tools`, `dsh-agent`) **нет
 
 Вывод для E6.15: статус — ждёт решения по ядру; без этого заявленные 6,5–7k на
 Flash-сессии недостижимы безопасно.
+
+## Интернет-ресёрч 16.12 (Anthropic / DeepSeek / Azure OpenAI)
+
+- **Anthropic Tool Search Tool** ([advanced tool use](https://www.anthropic.com/engineering/advanced-tool-use), [tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)): при 50+ MCP-инструментах старт ~72k токенов, с tool search — ~8.7k (−85%), в модель загружаются 3–5 нужных. Пять MCP-серверов до ~55k. Совет: держать «горячие» инструменты обычно загруженными, отложенные — с понятными именами/описаниями и namespace; если поиск не находит — улучшать описание сервера/пространства имён.
+- **DeepSeek API** ([tool_calls / deferred loading](https://api-docs.deepseek.com/guides/tool_calls/)): есть `defer_loading` + `tool_search_output`/`tool_reference`; но **`deepseek-v4-pro` загрузку откладывать не умеет** — Anthropic-API игнорирует `defer_loading`/`tool_addition`, `tool_reference` идёт простым текстом, все объявленные инструменты доступны с начала. Т.е. флаг имеет смысл включать только для flash-маршрута (совпадает с нашим выводом).
+- **Azure OpenAI Responses** ([tool-search](https://learn.microsoft.com/ru-ru/azure/openai/how-to/tool-search)): `defer_loading: true` + обязательные `defer_loading`-инструменты с понятным namespace; hosted search поддерживает кэш; при неверном call_id/неполном определении инструмент не вызывается — нужно возвращать полное доверенное определение.
+
+### Доп. хитрости (в план)
+
+1. Держать в начале ≤5–8 горячих инструментов; остальные — отложенно, с namespace (`plane/`, `yandex_admin/`), чтобы работал `tool_search`.
+2. Deferred включать **только** для flash; V4 Pro/OpenRouter не тратить (там флаг игнорируется, эффекта нет).
+3. Не менять набор инструментов в середине сессии (кэш префикса); переключение — только новая сессия.
+4. Качество поиска зависит от описаний: при промахе `tool_search` — улучшать описание инструмента/сервера, а не добавлять всё в начало.
+5. Модель всё равно должна видеть точное полное определение найденного инструмента (иначе ошибки вызова).
+6. Замер: schema.total и request/header первого запроса; главный выигрыш — при больших библиотеках; после MCP-шлюза (51,2k→174) потолок deferred на Flash ≈6,5–7k/запрос (ядро 12,5k → ~5,7k).
