@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T09:04:58.157Z",
-  "commit": "a856ca34",
+  "generatedAt": "2026-12-16T09:33:34.132Z",
+  "commit": "8c354039",
   "totals": {
-    "files": 1717,
-    "bytes": 17796013,
+    "files": 1727,
+    "bytes": 17829268,
     "byType": {
-      "docs": 750,
+      "docs": 760,
       "other": 32,
       "config": 213,
       "code": 340,
@@ -16,11 +16,11 @@
       "shell": 73
     },
     "typeBytes": {
-      "docs": 6424952,
+      "docs": 6456247,
       "other": 207375,
       "config": 463146,
-      "code": 3181899,
-      "tests": 1312670,
+      "code": 3183303,
+      "tests": 1313226,
       "assets": 5811871,
       "data": 148223,
       "shell": 245877
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "c21facb7bda03bff838d560c0f751aa352449ad9a5ac2a978d6cd912118aefdf"
+    "hash": "53a45d1a00f9519a5236900aeee8260cb7bf825602dbff1bd56963a9da81fb0e"
   },
   "modules": [
     {
@@ -1031,8 +1031,8 @@
     {
       "path": "docs/experiments/tool-presets.md",
       "type": "docs",
-      "bytes": 9196,
-      "sha256": "a6d164ad69e778748834c67ff0b72d0c6695711986ab27872ce28dc6a36644ec"
+      "bytes": 10457,
+      "sha256": "3ac5c48575b05ff1671ed59d6f6c49a40ee9ca4441f2441082ac5f7d2ea0d8ec"
     },
     {
       "path": "docs/finance-plugin.md",
@@ -1207,6 +1207,12 @@
       "type": "docs",
       "bytes": 4622,
       "sha256": "f08ee4f737beae54b922d962c8194d703e59707f7c62df6b575a9950c6fb91aa"
+    },
+    {
+      "path": "docs/history/2026-12-16-dsh-n-tails.md",
+      "type": "docs",
+      "bytes": 3768,
+      "sha256": "8c8412a7ce576f95e5be062b74c301b6b7b6c436ed2184f73ec7bbb41257c745"
     },
     {
       "path": "docs/history/2026-12-16-inventory-deploy.md",
@@ -1715,8 +1721,8 @@
     {
       "path": "docs/journal-deploy-log.md",
       "type": "docs",
-      "bytes": 25887,
-      "sha256": "82695c6a3cc8953b8811b3a54bf17891a778a44da48b0e2045cbc93c3affcbeb"
+      "bytes": 26715,
+      "sha256": "9a084ccb9aa023cee7d18d4b1d29409e5d01b22d30decd35b8f74b8fd2c4215a"
     },
     {
       "path": "docs/journal-tests.md",
@@ -1733,8 +1739,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 158465,
-      "sha256": "ed970b49554ebf0c9de0da989e662e131d306a7b0653ada7fa653510cd1a65fb"
+      "bytes": 158979,
+      "sha256": "4f9e9ccaf1500becc9d93118a4905181757bd5706d210eb108fefb70ac042144"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2010,7 +2016,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 111875,
-      "sha256": "49e8a95c54fa6a5ed6ba9bcb8e5707d2b8422b31fc8fe46b5f848770ae7bb64c"
+      "sha256": "df5f410f811067773eaad54ad230296d5f6b8ee1b770e2973face6eedd1abbea"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2027,8 +2033,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 42286,
-      "sha256": "99510cf4aa564ba364528752a5e83f3ebcdcad1bbf9feee8a4ba028d1b9f06ae"
+      "bytes": 42608,
+      "sha256": "d41f1494b3ed636fbd0139d6f6dc6f1eb12a234211d715202e27c5acf563ad72"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2243,8 +2249,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 26525,
-      "sha256": "d61d645e3323d09f472b55bdf2e3a04b96db8b70a544801c648abad2de180128"
+      "bytes": 27274,
+      "sha256": "79d83cfd77be563507836304f546e75dd8962f0fbb4d43c25ce6d31336bca185"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4101,6 +4107,12 @@
       "sha256": "afec07c7504aa26e026c69f2454cfae39b3f6a0cb596ad447a1b53ddd0190f36"
     },
     {
+      "path": "docs/sessions/2026-12-16-dsh-n-tails.md",
+      "type": "docs",
+      "bytes": 3507,
+      "sha256": "ad9f03049b8e0b4995f76104bbacf908b83bd79c9766c992e1e9f2f456a45c9a"
+    },
+    {
       "path": "docs/sessions/2026-12-16-ekonomiya-tokenov.md",
       "type": "docs",
       "bytes": 3912,
@@ -4277,8 +4289,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 7951,
-      "sha256": "dac7c938688192f2531f8addf16e7a6aaf9e29bb8af2e818846b2df22782a91f"
+      "bytes": 8051,
+      "sha256": "cea87eb043c8643aa5b26079cd71b39f98900096d90e377c684247a56971f607"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -7131,10 +7143,46 @@
       "sha256": "a82924569c16b8a18ceefeee93cb10d94ff0ff7ad0a10b1025696e759ec6fd33"
     },
     {
+      "path": "journal/drafts/91-kingdom-of-scripts-2.en.md",
+      "type": "docs",
+      "bytes": 2001,
+      "sha256": "9066df1a01cedf9bf75f70c52c62abbb0f6ce36fbcaecd650c42f006fa109670"
+    },
+    {
+      "path": "journal/drafts/91-kingdom-of-scripts-2.md",
+      "type": "docs",
+      "bytes": 3386,
+      "sha256": "56f67443db4810e1f052276e45f2e976e76102060cde17d3dcd382d6ab696434"
+    },
+    {
+      "path": "journal/drafts/92-local-ai.en.md",
+      "type": "docs",
+      "bytes": 1791,
+      "sha256": "2ed49d1f91bd12b734f9c73ff112be9216317173de157a1fd364524a078e27ab"
+    },
+    {
+      "path": "journal/drafts/92-local-ai.md",
+      "type": "docs",
+      "bytes": 2985,
+      "sha256": "caa239b72b6ced8a1cf9593efa4871deeb89fc9874171d52dbd791768e800bf4"
+    },
+    {
+      "path": "journal/drafts/93-agents-diet.en.md",
+      "type": "docs",
+      "bytes": 1254,
+      "sha256": "2ca61e5feed3f2e98ed248f607919279561b023acbfb28c4053dcdaf595656a6"
+    },
+    {
+      "path": "journal/drafts/93-agents-diet.md",
+      "type": "docs",
+      "bytes": 2043,
+      "sha256": "03d7e83bc636fd4f7b0324a5b830c52cecff9a0617943af66ca7e962019689b7"
+    },
+    {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 45053,
-      "sha256": "6ace63ee95b272d7ade6ebc7128dc81a25501e63dd1494eaaf452fea81a5c2af"
+      "bytes": 45890,
+      "sha256": "4ffaeda17181d6e459a49a56adf1514c5bbe243727c1ae5b1117334195e61d80"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -7363,6 +7411,12 @@
       "type": "docs",
       "bytes": 4646,
       "sha256": "4183592e7e1bca852b7a934f181b37aa87def4bd8e526d878852b59137294715"
+    },
+    {
+      "path": "journal/entries/2026-12-16-kingdom-of-scripts-1.md",
+      "type": "docs",
+      "bytes": 3496,
+      "sha256": "4041affa709c4d85b9f80a6982b24a4fbf8b3ab51b826eb6aec63cabf3626775"
     },
     {
       "path": "journal/entries/2026-12-16-memory-freshness.md",
@@ -7605,6 +7659,12 @@
       "sha256": "efa7f12e5049d889b334ff4b27bf161139ed92d8f2da8f92a9a5d03c8ba59d9c"
     },
     {
+      "path": "journal/entries/en/2026-12-16-kingdom-of-scripts-1.md",
+      "type": "docs",
+      "bytes": 2203,
+      "sha256": "aba0a3362331b3a4d157203b6b41a4adb3a22ef253db78e309f4e7b75bcb2079"
+    },
+    {
       "path": "journal/entries/en/2026-12-16-memory-freshness.md",
       "type": "docs",
       "bytes": 2821,
@@ -7697,8 +7757,8 @@
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 6305,
-      "sha256": "065975ef0c1ebd24fd3e85248aaf17ccef30c46557b0724e7ae4bbc109908771"
+      "bytes": 6555,
+      "sha256": "8bf835406e22e11b1c53790a15b14a2dbb03ae73e5acad9010fd90de0f271eb9"
     },
     {
       "path": "projects/.gitkeep",
@@ -9947,14 +10007,14 @@
     {
       "path": "scripts/log-watch.mjs",
       "type": "code",
-      "bytes": 15590,
-      "sha256": "c2fd51751853d0bbd7c5f519c3a3f7c2328a41a99a29db1f4d2433dd4d26d867"
+      "bytes": 16994,
+      "sha256": "8fd4deaefbbe8d84ac906f56ff2451ffce086dac2e6bf2f523dce1669475f2ff"
     },
     {
       "path": "scripts/log-watch.test.mjs",
       "type": "tests",
-      "bytes": 4474,
-      "sha256": "3ff5ba70fec7c81a1f736b2b8e2a68df0b41df658a767a5dabb0769ed5baa793"
+      "bytes": 5030,
+      "sha256": "a4efad596539ba4c7e80974680ce82a0905fa9a9e06728d66f5c94ada28b7880"
     },
     {
       "path": "scripts/mail-test.mjs",

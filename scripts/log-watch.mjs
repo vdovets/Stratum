@@ -5,18 +5,20 @@
 // `inbox/reglament/logs/*.log` (пишет run.sh). Виденное помнит в
 // `inbox/reglament/watch-state.json` — повторный тот же сигнал не шлётся.
 // На каждый новый сигнал: top-3 похожих из memory-search (Ollama bge-m3) и
-// микровызов клерка (OpenRouter, 2–5k токенов входа) — 1–2 предложения
+// микровызов клерка (OpenRouter → DeepSeek → локальный Ollama, 2–5k токенов входа) — 1–2 предложения
 // «что случилось и что проверить». Секреты вычищаются sanitize().
 //
 //   node scripts/log-watch.mjs                  # только печать (dry)
 //   node scripts/log-watch.mjs --tg --mail      # отправить (так зовёт таймер)
 //   node scripts/log-watch.mjs --no-clerk       # без микровызова модели
+//   node scripts/log-watch.mjs --no-local       # не звать локальный ИИ как фолбэк
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sanitize } from './second-opinion.mjs'
+import { askOllama } from './local-ai.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REG = join('inbox', 'reglament')
@@ -41,7 +43,7 @@ function sha1(text) {
 
 function parseArgs(argv) {
   const args = argv.slice(2)
-  const known = new Set(['--dry', '--tg', '--mail', '--no-clerk', '--json', '--days', '--to', '--logs', '--runs', '--state', '--notify'])
+  const known = new Set(['--dry', '--tg', '--mail', '--no-clerk', '--no-local', '--json', '--days', '--to', '--logs', '--runs', '--state', '--notify'])
   const unknown = args.filter((a) => a.startsWith('--') && !known.has(a))
   if (unknown.length) return { error: 'неизвестный флаг ' + unknown.join(', ') }
   const value = (name, fallback) => {
@@ -55,6 +57,7 @@ function parseArgs(argv) {
     tg: args.includes('--tg'),
     mail: args.includes('--mail'),
     clerk: !args.includes('--no-clerk'),
+    local: !args.includes('--no-local'),
     json: args.includes('--json'),
     days,
     to: value('--to', DEFAULTS.to),
@@ -161,16 +164,38 @@ function readEnvKey(path, name = 'OPENROUTER_API_KEY') {
   return ''
 }
 
-async function callClerk(promptObject) {
-  // Цепочка: OpenRouter → прямой ключ DeepSeek (наш) → без ИИ (сигналы всё равно уходят).
-  const attempts = []
+export function clerkChain({ hasOpenRouter = false, hasDeepSeek = false, local = true } = {}) {
+  const chain = []
+  if (hasOpenRouter) chain.push('openrouter')
+  if (hasDeepSeek) chain.push('deepseek')
+  if (local) chain.push('local')
+  return chain
+}
+
+async function callClerk(promptObject, { local = true } = {}) {
+  // Цепочка: OpenRouter → прямой ключ DeepSeek (наш) → локальный Ollama → без ИИ (сигналы всё равно уходят).
   const orKey = process.env.OPENROUTER_API_KEY || readEnvKey('/run/secrets/openrouter.env', 'OPENROUTER_API_KEY')
-  if (orKey) attempts.push({ name: 'openrouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: orKey, model: CLERK_MODEL })
   const dsKey = process.env.DEEPSEEK_API_KEY || readEnvKey('/run/secrets/deepseek.env', 'DEEPSEEK_API_KEY')
-  if (dsKey) attempts.push({ name: 'deepseek', url: 'https://api.deepseek.com/chat/completions', key: dsKey, model: process.env.CLERK_DEEPSEEK_MODEL || 'deepseek-chat' })
-  if (!attempts.length) return { ok: false, reason: 'нет ключей OpenRouter/DeepSeek', tokens: null, promptTokens: promptObject.tokensEstimate, model: null }
+  const chain = clerkChain({ hasOpenRouter: Boolean(orKey), hasDeepSeek: Boolean(dsKey), local })
+  if (!chain.length) return { ok: false, reason: 'нет ключей OpenRouter/DeepSeek и локальный ИИ отключён', tokens: null, promptTokens: promptObject.tokensEstimate, model: null }
+  const localModel = process.env.LOCAL_AI_MODEL || 'qwen2.5:1.5b-instruct'
+  const attempts = chain.map((name) => {
+    if (name === 'openrouter') return { name, url: 'https://openrouter.ai/api/v1/chat/completions', key: orKey, model: CLERK_MODEL }
+    if (name === 'deepseek') return { name, url: 'https://api.deepseek.com/chat/completions', key: dsKey, model: process.env.CLERK_DEEPSEEK_MODEL || 'deepseek-chat' }
+    return { name: 'local', local: true, model: localModel }
+  })
   const reasons = []
   for (const a of attempts) {
+    if (a.local) {
+      try {
+        const text = await askOllama(promptObject.prompt, { model: a.model, numPredict: 300, timeoutMs: 120000 })
+        if (!text) { reasons.push('local: пустой ответ'); continue }
+        return { ok: true, text: sanitize(text).text.slice(0, 700), tokens: null, promptTokens: promptObject.tokensEstimate, model: 'local/' + a.model, via: 'local' }
+      } catch (e) {
+        reasons.push('local: ' + (e && e.message ? e.message : String(e)).slice(0, 80))
+        continue
+      }
+    }
     try {
       const ctrl = new AbortController()
       const timer = setTimeout(() => ctrl.abort(), 25000)
@@ -290,7 +315,7 @@ async function main() {
   }
   const promptObject = buildClerkPrompt({ anomalies, similarByTask })
   let clerk = null
-  if (opts.clerk) clerk = await callClerk(promptObject)
+  if (opts.clerk) clerk = await callClerk(promptObject, { local: opts.local })
   const report = formatReport({ anomalies, similarByTask, clerk, sinceIso })
   const data = { anomalies: anomalies.length, sinceIso, items: anomalies, similarByTask, clerk, promptTokensEstimate: promptObject.tokensEstimate, report }
   saveState()

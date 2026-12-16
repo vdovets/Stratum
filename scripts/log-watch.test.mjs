@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { isAnomalyLine, failingRuns, scanLogs, freshAnomalies, pruneSeen, buildClerkPrompt, formatReport } from './log-watch.mjs'
+import { isAnomalyLine, failingRuns, scanLogs, freshAnomalies, pruneSeen, buildClerkPrompt, formatReport, clerkChain } from './log-watch.mjs'
 
 test('isAnomalyLine: ловит ошибки, не трогает норму и заголовок', () => {
   assert.equal(isAnomalyLine('ERROR: connection refused'), true)
@@ -84,4 +84,11 @@ test('formatReport: задача, похожие, клерк и его недо�
   const noClerk = formatReport({ anomalies, similarByTask: {}, clerk: { ok: false, reason: 'HTTP 401' }, sinceIso: '2026-12-15T00:00:00Z' })
   assert.match(noClerk, /Клерк недоступен: HTTP 401/)
   assert.match(noClerk, /похожих не нашлось/)
+})
+
+test('clerkChain: облачные ключи первыми, локальный ИИ — фолбэк', () => {
+  assert.deepEqual(clerkChain({ hasOpenRouter: true, hasDeepSeek: true, local: true }), ['openrouter', 'deepseek', 'local'])
+  assert.deepEqual(clerkChain({ hasOpenRouter: false, hasDeepSeek: false, local: true }), ['local'])
+  assert.deepEqual(clerkChain({ hasOpenRouter: true, hasDeepSeek: false, local: false }), ['openrouter'])
+  assert.deepEqual(clerkChain({ hasOpenRouter: false, hasDeepSeek: false, local: false }), [])
 })
