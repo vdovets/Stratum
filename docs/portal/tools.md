@@ -93,6 +93,8 @@
 | Реестр правил → вкладка «Карта правил» | карта правил | `scripts/rules-map.mjs` | `node --test scripts/rules-map.test.mjs` | 0 токенов | `docs/portal/rules.md` |
 | Админ-скрипты (только чтение) | каталог админ-скриптов | `scripts/admin-scripts-catalog.mjs` | `node --test scripts/admin-scripts-catalog.test.mjs` | 0 токенов | `docs/admin-scripts.md` |
 | Автообновление карт портала | синхронизация карт | `scripts/maps-sync.mjs` | `node --test scripts/maps-sync.test.mjs` | 0 токенов | `docs/admin-scripts.md` |
+| Текст веб-страницы без браузера | выжимка сайта | `scripts/web-text.mjs` | `node --test scripts/web-text.test.mjs` | 0 токенов | `docs/no-ai-first.md` |
+| Размер/формат/хеш картинки без vision | метаданные картинки | `scripts/image-info.mjs` | `node --test scripts/image-info.test.mjs` | 0 токенов | `docs/no-ai-first.md` |
 <!-- tools-map:end -->
 
 <!-- admin-scripts:start -->
@@ -113,6 +115,8 @@
 | Карта инструментов | `node scripts/tools-map.mjs --check` / `--write` / `--query "…"`; вкладка «Инструменты» портала (`docs/portal/tools.md`) | карта актуальна; тест `scripts/tools-map.test.mjs` | `git checkout -- docs/tools/registry.json docs/portal/tools.md` |
 | Каталог админ-скриптов (только чтение) | `node scripts/admin-scripts-catalog.mjs --check` / `--write`; раздел во вкладке «Инструменты» портала (`docs/portal/tools.md`) | `admin-scripts-catalog: N операций, каталог актуален`; тест `scripts/admin-scripts-catalog.test.mjs` | `git checkout -- docs/admin-scripts.md docs/portal/tools.md` |
 | Карты портала (авто) | `node scripts/maps-sync.mjs --write` / `--check`; выполняют выкладка портала и таймер analytics-refresh | `maps-sync: 3/3 ok` после `--write`; тест `scripts/maps-sync.test.mjs` | откат автомата — `git revert` PR; живой портал — выкладка предыдущего коммита (бэкап `html.bak-<штамп>`) |
+| Выжимка веб-страницы | `node scripts/web-text.mjs <url> [--out файл] [--stats] [--query "слово"] [--links] [--stdout]` | код 0, файл/статистика; тест `scripts/web-text.test.mjs` | `--out` пишет только указанный файл (бэкап/удаление вручную); сеть в прод не пишет |
+| Метаданные картинки | `node scripts/image-info.mjs <файл> [--json] [--ocr]` | формат/размер/sha256; тест `scripts/image-info.test.mjs` | только чтение |
 | Деплой бота/моста | `bash scripts/deploy-tgbridge.sh` | `curl` `/health`; журнал деплоя | `app.bak-<штамп>` |
 | Выкладка портала | `bash scripts/deploy-tgbridge.sh --portal-only` | тег `portal-v<версия>`, `portal-live-check.mjs`, `curl` страницы | откат из `html.bak-<штамп>` / `git revert` + повторная выкладка |
 | Журнал | `scripts/journal-deploy.sh`, `scripts/journal-publish.sh` | строки в `docs/journal-deploy-log.md`, RU/EN 200 | выкладка предыдущего коммита |

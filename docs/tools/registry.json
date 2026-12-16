@@ -142,5 +142,23 @@
     "check": "node --test scripts/maps-sync.test.mjs",
     "cost": "0 токенов",
     "docs": "docs/admin-scripts.md"
+  },
+  {
+    "id": "web-text",
+    "kind": "выжимка сайта",
+    "title": "Текст веб-страницы без браузера",
+    "entry": "scripts/web-text.mjs",
+    "check": "node --test scripts/web-text.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/no-ai-first.md"
+  },
+  {
+    "id": "image-info",
+    "kind": "метаданные картинки",
+    "title": "Размер/формат/хеш картинки без vision",
+    "entry": "scripts/image-info.mjs",
+    "check": "node --test scripts/image-info.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/no-ai-first.md"
   }
 ]
