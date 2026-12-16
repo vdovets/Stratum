@@ -275,3 +275,9 @@ Kuma-монитор — следом; токены отзываются `tokens.
 - Сервис `spiral-gateway` (node:22-alpine, сеть `proxy_net`, порт 8413 наружу не открыт) описан в `infra/dsh/docker-compose.yml` с комментариями к каждой строке: код монтируется из `/srv/stratum/volume/infra/spiral-home/gateway/index.mjs`, конфиг серверов — файл на хосте (600, не в git).
 - Агент обращается к `http://spiral-gateway:8413/mcp` и видит 3 мета-инструмента (mcp_servers, mcp_tools, mcp_call) вместо схем Yandex 360/search/laptop — 697 символов ≈174 токена.
 - Правило подписанных стеков и порядок безопасных изменений (бэкап → валидация → Portainer → health → откат) — [docs/stacks-policy.md](../stacks-policy.md).
+
+### Stdio-upstream в шлюзе (16.12.2026)
+
+`infra/spiral-home/gateway/index.mjs` теперь умеет и stdio-серверы (конфиг `servers.<name>.command/args/env`):
+на каждый запрос запускается процесс, шлётся initialize + запрос по JSON-RPC (по строкам), ответ читается и процесс гасится.
+Тесты — `infra/spiral-home/test/gateway.stdio.test.mjs` (2 теста) и прежние 4/4; итого 7/7. Это позволит завернуть Plane (stdio `plane-mcp-server`) в шлюз.
