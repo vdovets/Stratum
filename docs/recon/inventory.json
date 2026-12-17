@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T16:26:11.498Z",
-  "commit": "dad9884e",
+  "generatedAt": "2026-12-17T16:28:32.934Z",
+  "commit": "f0f60d95",
   "totals": {
-    "files": 2121,
-    "bytes": 20326580,
+    "files": 2122,
+    "bytes": 20331546,
     "byType": {
-      "docs": 956,
+      "docs": 957,
       "other": 35,
       "config": 255,
       "code": 417,
@@ -16,9 +16,9 @@
       "shell": 91
     },
     "typeBytes": {
-      "docs": 7607841,
+      "docs": 7612786,
       "other": 224935,
-      "config": 737480,
+      "config": 737501,
       "code": 3925666,
       "tests": 1502683,
       "assets": 5819061,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "e7bfdb42d19f12d29fc8060ce4eba2e4f858bc33ffbc80b7e9a8fa5c8c2d3fad"
+    "hash": "191613bc5bdbf3519a4f252a017ebefbc4086f2956da1af552d5c79ea949602a"
   },
   "modules": [
     {
@@ -2049,6 +2049,12 @@
       "sha256": "382365362c407ec14162996e9c59e72508816df8b69ec1f071c48c999c0a9839"
     },
     {
+      "path": "docs/history/tgbridge-1.33.6-2026-12-17.md",
+      "type": "docs",
+      "bytes": 3189,
+      "sha256": "db8e87067a55190e3e8b05726f37ecfeef11d54aa85b5356161be973c860e956"
+    },
+    {
       "path": "docs/history/tgbridge-groups-tools-1.20-2026-12-09.md",
       "type": "docs",
       "bytes": 4569,
@@ -2603,8 +2609,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 623,
-      "sha256": "a7181b6ac45d3cbe450b59b697bf89cb54a89694caa8ed49985bb5182810c925"
+      "bytes": 644,
+      "sha256": "a2e1be3848b9045035b6a14a23d4e688e15659fb847d7fa98c658765467a3f2f"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -5489,8 +5495,8 @@
     {
       "path": "docs/tgbridge-deploy-log.md",
       "type": "docs",
-      "bytes": 108032,
-      "sha256": "0eca199197232849850e38dba1b5e88f69bbe079664fdb056633c934910110c6"
+      "bytes": 109788,
+      "sha256": "375ad55f980315663e433ec94c5ecd8743c2aeee8f929c57291e48a667a1ac59"
     },
     {
       "path": "docs/tgbridge-manual-run.md",

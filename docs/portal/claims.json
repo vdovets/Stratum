@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T16:15:03.480Z",
+  "generatedAt": "2026-12-17T16:28:27.801Z",
   "base": "origin/main",
-  "branch": "feat/tgbridge-service-topics-2",
+  "branch": "docs/tgbridge-deploy-1336",
   "versions": [
     {
       "project": "tgbridge",
@@ -17,14 +17,14 @@
     "range": "T-240…T-245",
     "near": [
       {
-        "max": 233,
-        "owner": "ветка `docs/l4-live-results-14`",
-        "ref": "docs/l4-live-results-14"
+        "max": 239,
+        "owner": "ветка `docs/l4-live-results-15`",
+        "ref": "docs/l4-live-results-15"
       },
       {
-        "max": 233,
-        "owner": "ветка `feat/admin-plus-1`",
-        "ref": "feat/admin-plus-1"
+        "max": 239,
+        "owner": "ветка `feat/tgbridge-service-topics-2`",
+        "ref": "feat/tgbridge-service-topics-2"
       }
     ]
   }
