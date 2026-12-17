@@ -2,7 +2,7 @@
 
 Основание: P1.1 (ротация секретов); PR #972
 (https://github.com/vdovets/Stratum/pull/972, merge `9cda7aaa`), исправления —
-следующий PR. Бэкап перед ротацией:
+PR #973 (https://github.com/vdovets/Stratum/pull/973, merge `6d3c58e0`). Бэкап перед ротацией:
 `/workspace/inbox/backups/20261217T103246Z-plane-rotate/plane.json` (600).
 
 ## Что сделано
