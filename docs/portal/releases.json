@@ -59,6 +59,22 @@
     },
     {
       "project": "portal",
+      "version": "1.45.15",
+      "tag": "portal-v1.45.15",
+      "date": "2026-12-17",
+      "commit": "e41b700",
+      "summary": "feat(bridge): add waiting-answer topic and service topic layouts (#1008)"
+    },
+    {
+      "project": "portal",
+      "version": "1.45.14",
+      "tag": "portal-v1.45.14",
+      "date": "2026-12-17",
+      "commit": "e644b1d",
+      "summary": "docs(l4): record bindings unbind button check (#1009)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.12",
       "tag": "portal-v1.45.12",
       "date": "2026-12-17",
@@ -168,6 +184,14 @@
       "date": "2026-12-17",
       "commit": "8c5e5b6",
       "summary": "chore(portal): refresh analytics and maps 2026-12-17 (#956)"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.33.6",
+      "tag": "tgbridge-v1.33.6",
+      "date": "2026-12-17",
+      "commit": "e41b700",
+      "summary": "Тема «Ждут ответа». В теме 7877 (alias inbox) бот держит одно закреплённое сообщение"
     },
     {
       "project": "tgbridge",
