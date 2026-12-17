@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T10:46:16.955Z",
-  "commit": "5bf13d5e",
+  "generatedAt": "2026-12-17T10:46:41.327Z",
+  "commit": "56dd64cc",
   "totals": {
     "files": 2070,
-    "bytes": 19935885,
+    "bytes": 19936517,
     "byType": {
       "docs": 926,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7421208,
+      "docs": 7421840,
       "other": 222807,
       "config": 712145,
       "code": 3803694,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "9c626cb1b309b5ed957314720a5d53aa49c688bc4ee13f91e3efa33f07941914"
+    "hash": "ace7b27a838c965edc483935b1ff7231e5cd494bc895acda031fcf010e9efed7"
   },
   "modules": [
     {
@@ -5243,8 +5243,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 9225,
-      "sha256": "254cbf6375bd0c596717828f6f935d5215bb40c68e4f2139404c7e5c130e759d"
+      "bytes": 9857,
+      "sha256": "371bd37425b652998fa9768eb68e876297adc499e160e62d44bdedbd93ef38df"
     },
     {
       "path": "docs/tasks/registry.json",

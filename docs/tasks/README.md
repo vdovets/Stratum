@@ -90,3 +90,9 @@ loop.md — суждение, не в таймере).  и откат — `cross
 Тема в журнал: «Локальный ИИ на сервере» (в `journal/topics-backlog.md`, №92).
 
 Примечание (16.12.2026): `token-tweaks-ab-remind.timer` (Пн 10:05 МСК) запускает `scripts/token-tweaks-ab-remind.mjs` — без ИИ, читает `token-tweaks-ab --json` и напоминает, когда после точки 16.12 13:00Z набрано ≥10 длинных сессий; Telegram «Хост» + `stratum@stratum.is`. Файлы и тесты готовы, установка таймера — после «да» и синхронизации /workspace.
+
+## Plane: секреты и рестарт (17.12.2026)
+
+- Ротация `POSTGRES_PASSWORD`/`RABBITMQ_DEFAULT_PASS` — `scripts/plane-secrets-rotate.mjs` (бэкап, проверка SCRAM, откат); `AMQP_URL` без литерального пароля.
+- Политика `restart: unless-stopped` — в `infra/plane/docker-compose.yml`; живьём применяет `scripts/plane-restart-policy.mjs --apply` (бэкап, ожидание свежих контейнеров, проверка `/api/instances/`).
+- Осталось: MinIO/AWS-ключи и beszel `KEY`/`TOKEN` — отдельным планом.
