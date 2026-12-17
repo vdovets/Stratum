@@ -1,4 +1,4 @@
-# Spiral Home: host route for the read-only snapshot and the client panel.
+# Spiral UI: host route for the read-only snapshot and the client panel.
 - insert:
     - id: stratum-spiral-home
       name: '@stratum/spiral-home'

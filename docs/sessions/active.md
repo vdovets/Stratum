@@ -65,7 +65,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | кнопка «Проверить AGENTS» и карта инструментов (комбайн one-gate) | `feat/tools-map-agents-button-1216` | `.worktrees/feat-tools-map-1216` | — | в работе | 2026-12-16 |
 | лёгкая локальная память и инструмент memory_search | `feat/memory-lexical-1216` | `.worktrees/memory-lexical-1216` | #940 — ждёт мержа владельца | в работе | 2026-12-16 |
 | правило «сначала софт, ИИ — только для анализа» и OCR | `feat/software-first-rule-ocr-1216` | `.worktrees/software-first-rule-ocr-1216` | — | в работе | 2026-12-16 |
-| пресеты Spiral Home в живой профиль DSH — скрипт вставки с бэкапом и откатом | `feat/dsh-profile-presets-1216` | `.worktrees/dsh-profile-presets-1216` | #937 — ждёт мержа владельца | в работе | 2026-12-16 |
+| пресеты Spiral UI в живой профиль DSH — скрипт вставки с бэкапом и откатом | `feat/dsh-profile-presets-1216` | `.worktrees/dsh-profile-presets-1216` | #937 — ждёт мержа владельца | в работе | 2026-12-16 |
 | софт-читалки для сайтов и картинок (экономия токенов) | `feat/software-first-readers-1216` | `.worktrees/software-first-readers-1216` | 936 | в работе | 2026-12-16 |
 | страж AGENTS, помощник ритуалов и шаблон внешнего моста | `feat/rituals-agents-bridge-1216` | `.worktrees/feat-rituals-1216` | — | в работе | 2026-12-16 |
 | GitHub-цикл 15.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-15` | `.worktrees/github-loop-2026-12-15` | — | в работе | 2026-12-15 |
@@ -75,7 +75,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | E2.4.3 — guards вторым модулем и один change record | `feat/e2-guards-1` | `.worktrees/e2-guards-1` | — | в работе | 2026-12-14 |
 | E2.4.4 — снять диспетчерскую, сохранить контроль | `feat/e2-dispatcher-1` | `.worktrees/e2-dispatcher-1` | — | в работе | 2026-12-14 |
 | E6 — портал и сайт Spiral: зафиксировать текущее | `docs/spiral-portal-site-1` | `.worktrees/spiral-portal-site-1` | — | в работе | 2026-12-14 |
-| E6.1 — вкладки Spiral Home; E6.5 — плагины как папки; E6.11 — реестр кода; E6.9 — заметки → память; закладки и контекст; реестр сущностей; обязательный ревьюер после прогона; инвентаризация и точка сборки | `docs/spiral-ui-plan-1` | `.worktrees/spiral-ui-tabs-1` | #869 | в работе | 2026-12-14 |
+| E6.1 — вкладки Spiral UI; E6.5 — плагины как папки; E6.11 — реестр кода; E6.9 — заметки → память; закладки и контекст; реестр сущностей; обязательный ревьюер после прогона; инвентаризация и точка сборки | `docs/spiral-ui-plan-1` | `.worktrees/spiral-ui-tabs-1` | #869 | в работе | 2026-12-14 |
 | GitHub-цикл 14.12 — аудит, метрики, отчёт и письмо | `docs/github-loop-2026-12-14` | `.worktrees/github-loop-2026-12-14` | — | в работе | 2026-12-14 |
 | Portainer 2.45.5 — уборка бэкап-контейнера | `docs/portainer-bak-cleanup-1` | `.agents/worktrees/docs/portainer-bak-cleanup-1` | — | в работе | 2026-12-14 |
 | Закрытие полигона T490, теги/plane и мелкие долги | `docs/laptop-polygon-close-1` | `.agents/worktrees/docs/laptop-polygon-close-1` | — | в работе | 2026-12-14 |
@@ -144,8 +144,8 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `не зафиксировано` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
+| Spiral UI — здоровье таблиц и телеметрия памяти, чистка долгов | `feat/spiral-ui-memory-1217` | `.worktrees/spiral-ui-memory-1217` | 977 | ждёт ревью | 2026-12-17 |
 | Долги журнала, регламента и minimum — закрытие | `fix/debt-close-1216-1` | `.worktrees/debt-close-1216` | #919 | ждёт ревью | 2026-12-16 |
-| Память Spiral — вкладки типов, здоровье и возврат качества | `feat/memory-tabs-1216` | `.worktrees/memory-tabs-1216` | 946 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — пресеты, вкладка, скиллы | `feat/token-presets-1216` | `.worktrees/token-presets-1216` | #894 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — хвост работ | `docs/handoff-ekonom-1216` | `.worktrees/handoff-ekonom-1216` | — | ждёт ревью | 2026-12-16 |
 | Спираль: события — контракт и шина | `feat/spiral-events-1` | `.worktrees/spiral-events-1` | — | ждёт ревью | 2026-12-13 |
@@ -157,6 +157,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Handoff — память, пресеты и memory_search после мержа | `—` | `—` | — | handoff | 2026-12-16 |
 | Handoff — резервный VPN Xray/3x-ui, SSH-тоннели и XRDP | `—` | `—` | — | handoff | 2026-12-16 |
 | Память Spiral 2 — вернуть Hit@1 ≥ 8/12 на живом индексе | `—` | `—` | — | handoff | 2026-12-16 |
+| Память Spiral — вкладки типов, здоровье и возврат качества | `feat/memory-tabs-1216` | `.worktrees/memory-tabs-1216` | 946 | влито (PR #946, squash dad5f4df) | 2026-12-16 |
 | Плагины окна/стражей/диеты, диета AGENTS и статьи | `feat/token-plugins-1216` | `.worktrees/token-plugins-1216` | — | PR | 2026-12-16 |
 | Пресеты и memory-local в живом профиле (после мержа) | `docs/memory-live-1216` | `.worktrees/memory-live-1216` | #948 — влит 16.12 | active | 2026-12-16 |
 | Твики экономии, окно перехода и диета AGENTS | `feat/token-tweaks-1216` | `.worktrees/opt-review-1216` | — | PR | 2026-12-16 |

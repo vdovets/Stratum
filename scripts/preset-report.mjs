@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// preset-report — цена пресетов Spiral Home в токенах схемы инструментов.
+// preset-report — цена пресетов Spiral UI в токенах схемы инструментов.
 //
 // Считает по одному и тому же методу, что token-report --schema: JSON схемы
 // инструмента / 4. Схемы берутся из установленного tool-catalog DSH

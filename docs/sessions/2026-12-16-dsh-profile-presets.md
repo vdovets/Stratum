@@ -1,5 +1,5 @@
 ---
-topic: пресеты Spiral Home в живой профиль DSH — скрипт вставки с бэкапом и откатом
+topic: пресеты Spiral UI в живой профиль DSH — скрипт вставки с бэкапом и откатом
 branch: feat/dsh-profile-presets-1216
 worktree: .worktrees/dsh-profile-presets-1216
 pr: "#937 — ждёт мержа владельца"
@@ -9,9 +9,9 @@ guards: логик 4, навигатор 5, методист 3
 приёмка: 0 вопросов — решения владельца из handoff 16.12
 долгов заведено: 0 / в очередь: 0
 ---
-# Сессия 2026-12-16 — пресеты Spiral Home в живой профиль DSH
+# Сессия 2026-12-16 — пресеты Spiral UI в живой профиль DSH
 ## Цель и контракт
-Цель: вставить патчи 4 пресетов Spiral Home в живой `cordis.patch.yml` профиля web.
+Цель: вставить патчи 4 пресетов Spiral UI в живой `cordis.patch.yml` профиля web.
 Контракт: `scripts/dsh-profile-presets.mjs` — `--check` dry-run, `--apply` (бэкап 600 →
 запись → проверка YAML → авто-откат), `--rollback`; старый `preset-minimum` заменяется
 без дубля, чужой YAML цел, рестарт DSH скрипт не делает. Тесты — `scripts/dsh-profile-presets.test.mjs`.

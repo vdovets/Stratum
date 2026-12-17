@@ -1,5 +1,5 @@
 ---
-topic: E6.1 — вкладки Spiral Home; E6.5 — плагины как папки; E6.11 — реестр кода; E6.9 — заметки → память; закладки и контекст; реестр сущностей; обязательный ревьюер после прогона; инвентаризация и точка сборки
+topic: E6.1 — вкладки Spiral UI; E6.5 — плагины как папки; E6.11 — реестр кода; E6.9 — заметки → память; закладки и контекст; реестр сущностей; обязательный ревьюер после прогона; инвентаризация и точка сборки
 branch: docs/spiral-ui-plan-1
 branches: [feat/spiral-ui-tabs-1, fix/bridge-inventory-tg-1, fix/bridge-inventory-tg-2, feat/spiral-finance-1, feat/spiral-finance-core-1, docs/spiral-rules-1, feat/spiral-finance-ui-1, fix/bookmarks-p2-1, fix/notes-second-opinion-1]
 pr: '#869'
@@ -10,7 +10,7 @@ guards: логик 3, навигатор 5, методист 4
 status: в работе
 ---
 ## Цель
-Вкладки/схема Spiral Home, реестр кода, закладки с контекстом и заметки:
+Вкладки/схема Spiral UI, реестр кода, закладки с контекстом и заметки:
 кандидаты в память проходят карантин и ручное повышение владельцем.
 ## Контракт
 Только client.js/тесты/версия/доки Spiral-плагинов и реестр кода; live профиль и прод не трогаем; сеть только существующий snapshot.
@@ -31,9 +31,9 @@ PR #853 (finance core, infra -> мержит владелец) открыт, CI 
 долгов заведено: 32 / в очередь: 28
 ## Дифф
 infra/spiral-home/*, infra/spiral-notes/*, infra/spiral-bookmarks/*, infra/spiral-finance/*; docs/portal/{plugins.md,code-review.json,code_review_page.py,inventory_page.py,registry.json,build.py,test_portal.py,README.md,CHANGELOG.md}, docs/dsh-plugins.md, docs/{recon/{registry.md,matrix.md,inventory.json,inventory-report.md,PLAN.md},inventory-system.md,inventory-engine.md,finance-plugin.md,history/2026-12-16-inventory-deploy.md,portal-map.md,knowledge-map.md,plan-and-goal.md}, docs/program/plan.json, scripts/{portal-sync.mjs,code-review-loop.mjs,code-review-loop.test.mjs,entity-registry-check.mjs,entity-registry-check.test.mjs,inventory.mjs,inventory.test.mjs,recon-tg.mjs,recon-mail.mjs,recon-ids.test.mjs}, projects/tgbridge/src/{main.js,features/approvals.js,features/inventory-api.js}, projects/tgbridge/test/inventory-api.test.js, infra/portal/nginx.conf, infra/tgbridge/docker-compose.yml, .agents/skills/recon/SKILL.md, .agents/skills/goal-plan/SKILL.md, AGENTS.md, .github/workflows/plugins-ci.yml, docs/backlog.md, карточка.
-Правило: сущность без PL-строки в registry/matrix не проходит гейт; портал core — постоянный отдельный последний пункт каждого плана; точка сборки «поставлено на инвентаризацию» — перед порталом; инвентарь: L0–L1 (файлы/типы/PL/версии/sha256), L2 — следующий слой; E6.10 заблокирован: STT только в telegram-bridge; E6.5 — следующий доступный пункт; ревью правила (Standards+Spec) — 5+5 находок, P1 0; ревью E6.5 ранее 6+5, P1 0; ревью инвентаризации (Standards+Spec) — 8+6 находок, P1 2+1 исправлены, P2/P3 в бэклоге (включая авторизацию портала и L2); ревью регистрации финансов (Standards+Spec) — P1 0, P2 2+3 исправлены (статусы 🕓, числа 29 PL, вкладка Spiral Home, регламент/экономия раздельно), P3 в бэклоге/исправлены.
+Правило: сущность без PL-строки в registry/matrix не проходит гейт; портал core — постоянный отдельный последний пункт каждого плана; точка сборки «поставлено на инвентаризацию» — перед порталом; инвентарь: L0–L1 (файлы/типы/PL/версии/sha256), L2 — следующий слой; E6.10 заблокирован: STT только в telegram-bridge; E6.5 — следующий доступный пункт; ревью правила (Standards+Spec) — 5+5 находок, P1 0; ревью E6.5 ранее 6+5, P1 0; ревью инвентаризации (Standards+Spec) — 8+6 находок, P1 2+1 исправлены, P2/P3 в бэклоге (включая авторизацию портала и L2); ревью регистрации финансов (Standards+Spec) — P1 0, P2 2+3 исправлены (статусы 🕓, числа 29 PL, вкладка Spiral UI, регламент/экономия раздельно), P3 в бэклоге/исправлены.
 Простыми словами: заметка может стать кандидатом в память, но сначала лежит в карантине и ждёт ручного «да» владельца.
-Простыми словами: в Spiral Home появилась вкладка «Плагины» — папки из реального реестра с поиском, только чтение.
+Простыми словами: в Spiral UI появилась вкладка «Плагины» — папки из реального реестра с поиском, только чтение.
 Простыми словами: теперь есть страница-книга и движок учёта всего — можно нажать кнопку, получить отчёт в Telegram и на почту и включить регламент.
 Простыми словами: финансовый плагин-вкладка зарегистрирован в плане и реестре, но пока это только замысел — кода и установки нет.
 стражи: логик 3, навигатор 5, методист 4

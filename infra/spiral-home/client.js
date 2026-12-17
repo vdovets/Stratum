@@ -1,5 +1,5 @@
 /**
- * Client half of Spiral Home: the sidebar entry and the live project panel.
+ * Client half of Spiral UI: the sidebar entry and the live project panel.
  * It reads one same-origin, read-only snapshot; it never writes and never calls
  * an external API. Refresh is a timer or the explicit button.
  */
@@ -379,6 +379,91 @@ window.__ModuleLoader__.load({
         ),
       )))
     }
+    function MemoryAttention({ health }) {
+      const attention = health.attention || (health.checks || []).filter((check) => !check.ok)
+      const [copied, setCopied] = useState('')
+      const copy = (id, text) => {
+        if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') return
+        navigator.clipboard.writeText(text).then(() => {
+          setCopied(id)
+          setTimeout(() => setCopied(''), 1500)
+        }).catch(() => {})
+      }
+      return h('section', {
+        style: { ...S.section, marginTop: '12px', padding: '10px 12px', border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)', borderRadius: '8px' },
+        'data-memory-attention': true,
+        'aria-label': 'Требует внимания',
+      },
+        h('div', { style: S.rowTop },
+          h('h3', { style: S.h3 }, 'Требует внимания'),
+          h('span', { style: S.badge }, attention.length ? `${attention.length} ${attention.length % 10 === 1 && attention.length % 100 !== 11 ? 'проверка' : [2, 3, 4].includes(attention.length % 10) && ![12, 13, 14].includes(attention.length % 100) ? 'проверки' : 'проверок'}` : 'всё в норме'),
+        ),
+        attention.length
+          ? h('ul', { style: S.list }, attention.map((check) => h('li', { key: check.id, style: { ...S.row, padding: '6px 8px' } },
+            h('div', {},
+              h('b', { style: S.itemTitle }, check.label),
+              h('span', { style: S.meta }, ` · ${check.value} · цель ${check.target}`),
+            ),
+            check.command ? h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', marginTop: '4px' } },
+              h('code', { key: 'cmd', style: S.code }, check.command),
+              h('button', {
+                key: 'copy', type: 'button', style: S.button,
+                'aria-label': 'Скопировать команду ' + check.label,
+                onClick: () => copy(check.id, check.command),
+              }, copied === check.id ? 'Скопировано' : 'Копировать'),
+            ) : null,
+          )))
+          : h('p', { style: S.empty }, 'Проваленных проверок нет — все цели выполнены.'),
+      )
+    }
+    function MemorySparkline({ trend }) {
+      const points = Array.isArray(trend && trend.points) ? trend.points : []
+      if (!points.length) return null
+      const w = 220
+      const height = 48
+      const pad = 5
+      const min = Math.min(...points)
+      const max = Math.max(...points)
+      const span = max - min || 1
+      const coords = points.map((value, index) => {
+        const x = points.length === 1 ? w / 2 : pad + (index * (w - 2 * pad)) / (points.length - 1)
+        const y = height - pad - ((value - min) / span) * (height - 2 * pad)
+        return { x, y }
+      })
+      return h('div', { style: { marginTop: '8px' }, 'data-memory-sparkline': true },
+        h('p', { style: S.meta }, `${trend.label || 'история'} · сейчас ${points[points.length - 1]}${trend.unit || ''} · замеров ${points.length}`),
+        h('svg', { viewBox: `0 0 ${w} ${height}`, width: w, height, role: 'img', 'aria-label': trend.label || 'История' },
+          h('polyline', {
+            points: coords.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' '),
+            fill: 'none', stroke: MEMORY_TONE.neutral, strokeWidth: 2,
+          }),
+          coords.map((point, index) => h('circle', { key: 'dot-' + index, cx: point.x, cy: point.y, r: 2.5, fill: MEMORY_TONE.neutral })),
+        ),
+      )
+    }
+    function MemoryDataRows({ title, rows, kind }) {
+      const list = Array.isArray(rows) ? rows : []
+      if (!list.length) return null
+      return h('div', { style: { marginTop: '10px' }, [kind]: true },
+        h('h3', { style: S.h3 }, title),
+        h('div', { style: { display: 'grid', gap: '3px', minWidth: 240 } },
+          list.map((item) => h('div', { key: item.label, style: { display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '12.5px' } },
+            h('span', { style: S.meta }, item.label),
+            h('span', { style: { textAlign: 'right', wordBreak: 'break-word' } }, item.value),
+          )),
+        ),
+      )
+    }
+    function MemoryStaleFiles({ files }) {
+      const list = Array.isArray(files) ? files : []
+      if (!list.length) return null
+      return h('div', { style: { marginTop: '10px' }, 'data-memory-stale-files': true },
+        h('h3', { style: S.h3 }, 'Файлы к пересборке'),
+        h('ul', { style: S.list }, list.map((file, index) => h('li', { key: `${file.path}-${index}`, style: { ...S.row, padding: '4px 8px', wordBreak: 'break-all' } },
+          h('span', { style: S.badge }, file.kind), ' ', file.path,
+        ))),
+      )
+    }
     function MemoryTypePanel({ type }) {
       if (!type) return h('p', { style: S.empty }, 'Данных о типе памяти нет.')
       const history = type.history || []
@@ -401,6 +486,10 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('div', { style: { marginTop: '8px' } }, MemoryRingTable({ rings: type.rings, name: 'Легенда колец: ' + type.title })),
+        h(MemorySparkline, { trend: type.trend }),
+        h(MemoryDataRows, { title: 'Здоровье индексных таблиц', rows: type.tables, kind: 'data-memory-tables' }),
+        h(MemoryDataRows, { title: 'Телеметрия сборки', rows: type.telemetry, kind: 'data-memory-telemetry' }),
+        h(MemoryStaleFiles, { files: type.staleFiles }),
         (type.notes || []).length ? h('ul', { style: S.list },
           type.notes.map((note, i) => h('li', { key: 'note-' + i, style: { ...S.row, padding: '6px 8px' } }, note)),
         ) : null,
@@ -441,6 +530,7 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'),
         ),
         error ? h('p', { style: S.error, role: 'alert' }, 'Не удалось обновить: ' + error) : null,
+        h(MemoryAttention, { health }),
         h('div', { style: { display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center', marginTop: '10px' }, 'data-memory-health': true },
           MemoryRings({ rings: health.rings, center: health.center, ariaLabel: 'Кольца здоровья памяти' }),
           h('div', { style: { display: 'grid', gap: '4px', minWidth: 260, flex: '1 1 300px' } },
@@ -452,6 +542,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('div', { style: { marginTop: '8px' } }, MemoryRingTable({ rings: health.rings, name: 'Легенда колец здоровья памяти' })),
+        h('h3', { style: S.h3 }, `Типы памяти · ${types.length}`),
         h('nav', { style: S.tabs, role: 'tablist', 'aria-label': 'Типы памяти' },
           types.map((type) => h('button', {
             key: type.id, type: 'button', role: 'tab', 'aria-selected': Boolean(active && active.id === type.id),
@@ -720,7 +811,7 @@ window.__ModuleLoader__.load({
       return h('div', { ref: rootRef, style: S.page, 'data-spiral-home': true },
         h('header', { style: S.head },
           h('div', {},
-            h('h1', { style: S.title }, 'Spiral'),
+            h('h1', { style: S.title }, 'Spiral UI'),
             h('p', { style: S.subtitle }, 'Дом проекта'),
           ),
           h('div', { style: S.actions },
@@ -832,7 +923,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('footer', { style: S.foot },
-          'Spiral Home v0.6 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
+          'Spiral UI v0.7 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
       )
     }
 
@@ -855,7 +946,7 @@ window.__ModuleLoader__.load({
           name: 'sidebar.panellist',
           id: PANEL_ID,
           order: ORDER,
-          label: 'Spiral',
+          label: 'Spiral UI',
         }, SpiralIcon))
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',

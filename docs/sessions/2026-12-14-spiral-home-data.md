@@ -1,5 +1,5 @@
 ---
-topic: Spiral Home v1 — живые данные в панели
+topic: Spiral UI v1 — живые данные в панели
 branch: feat/spiral-home-data-1
 worktree: .worktrees/spiral-home-data-1
 date: 2026-12-14

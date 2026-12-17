@@ -595,7 +595,7 @@ services:
     networks:
       # общая внешняя сеть (создана заранее); через неё NPM видит сервисы и проксирует трафик
       - proxy_net
-  # MCP-шлюз Spiral Home (16.12.2026): один MCP-сервер на 3 мета-инструмента
+  # MCP-шлюз Spiral UI (16.12.2026): один MCP-сервер на 3 мета-инструмента
   # (mcp_servers/mcp_tools/mcp_call), схема 697 символов ≈174 токена вместо
   # ~51k токенов схем Yandex 360/search/laptop. Образец — laptop-proxy.
   spiral-gateway:

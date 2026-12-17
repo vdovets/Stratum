@@ -26,7 +26,7 @@ test('sidebar entry Spiral is above Plugins and Automation tasks', () => {
   const order = Number(client.match(/const ORDER = (-?\d+)/)?.[1])
   assert.ok(Number.isInteger(order) && order < 0, 'Spiral must sort before Plugins (0)')
   assert.match(client, /const PANEL_ID = 'spiral'/)
-  assert.match(client, /ctx\.slots\.inject\('sidebar\.panellist', \(\) => ctx\.slots\.register\(\{[\s\S]*?id: PANEL_ID,[\s\S]*?order: ORDER,[\s\S]*?label: 'Spiral'/)
+  assert.match(client, /ctx\.slots\.inject\('sidebar\.panellist', \(\) => ctx\.slots\.register\(\{[\s\S]*?id: PANEL_ID,[\s\S]*?order: ORDER,[\s\S]*?label: 'Spiral UI'/)
 })
 
 test('main panel is keyed spiral and has a fullscreen control', () => {
@@ -90,7 +90,7 @@ test('client factory registers real sidebar and main slots', async () => {
     const main = calls.find((call) => call.options.name === 'main')
     assert.equal(sidebar.options.id, 'spiral')
     assert.equal(sidebar.options.order, -10)
-    assert.equal(sidebar.options.label, 'Spiral')
+    assert.equal(sidebar.options.label, 'Spiral UI')
     assert.equal(main.options.key, 'spiral')
     assert.equal(typeof main.component, 'function')
     const tree = main.component()
@@ -101,7 +101,7 @@ test('client factory registers real sidebar and main slots', async () => {
   }
 })
 
-test('Spiral Home has browser-like tabs and a live map from the snapshot', () => {
+test('Spiral UI has browser-like tabs and a live map from the snapshot', () => {
   const client = read('client.js')
   assert.ok(client.includes('Живая схема'))
   assert.ok(client.includes("role: 'tablist'"))
@@ -152,4 +152,15 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('Последние замеры'))
   assert.equal((client.match(/fetch\(/g) || []).length, 2)
   assert.ok(client.includes('data-memory-health'))
+  assert.ok(client.includes('Требует внимания'))
+  assert.ok(client.includes('data-memory-attention'))
+  assert.ok(client.includes('data-memory-sparkline'))
+  assert.ok(client.includes('data-memory-tables'))
+  assert.ok(client.includes('data-memory-telemetry'))
+  assert.ok(client.includes('data-memory-stale-files'))
+  assert.ok(client.includes('Здоровье индексных таблиц'))
+  assert.ok(client.includes('Телеметрия сборки'))
+  assert.ok(client.includes('Файлы к пересборке'))
+  assert.ok(client.includes('Копировать'))
+  assert.ok(client.includes('Spiral UI'))
 })

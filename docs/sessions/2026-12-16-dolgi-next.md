@@ -20,7 +20,7 @@ guards: не требовались (handoff-файл)
 5. **Журнал**: причина пропуска 15.12 12:00 так и не установлена (строка пропуска в editorial-log есть); при следующем выпуске помнить про `time: HH:MM` и строку в editorial-log (теперь J-75).
 6. **Уборка**: 29 открытых PR (27 старше 16.12: старые journal test-run, Plane-ветки, draft #811), ~81 worktree, старые карточки в active, дубли ledger 320–328 против 332–336, длинный хвост P2/P3 в `docs/backlog.md`.
 ## Проверки
-- Наши (срез 18:10–18:30 МСК): 29/29 Spiral Home, 20/20 scripts, journal-check 74/75 (J-19 — PR #903), preset-report/context-budget/links-check/check-secrets зелёные; стражи — в карточке сессии `2026-12-16-debt-close.md`.
+- Наши (срез 18:10–18:30 МСК): 29/29 Spiral UI, 20/20 scripts, journal-check 74/75 (J-19 — PR #903), preset-report/context-budget/links-check/check-secrets зелёные; стражи — в карточке сессии `2026-12-16-debt-close.md`.
 ## Сомнения
 - `tool-restrict` с `allow: []` рассчитан на то, что инструменты пресета регистрируются в его скоупе; проверить новой сессией и откатить строкой, если нет.
 - `host-pulse` exit 1 за проблему-напоминание конфликтует с run.sh, который считает любой не 0 долгом — нужно явное правило.

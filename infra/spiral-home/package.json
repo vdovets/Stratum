@@ -1,11 +1,11 @@
 {
   "name": "@stratum/spiral-home",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "license": "MIT",
   "author": "Stratum",
-  "description": "Spiral home inside DSH: a top sidebar entry and a fullscreen project panel",
+  "description": "Spiral UI inside DSH: a top sidebar entry and a fullscreen project panel",
   "scripts": {
     "test": "node --test test/*.test.mjs"
   },

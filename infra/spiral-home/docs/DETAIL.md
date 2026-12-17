@@ -1,4 +1,4 @@
-# Spiral Home — дом проекта в DSH
+# Spiral UI — дом проекта в DSH
 
 ## Что это
 

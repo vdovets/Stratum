@@ -265,9 +265,9 @@ Kuma-монитор — следом; токены отзываются `tokens.
 Подробности для проверки и отладки — `docs/stratum-mcp.md` и `docs/stratum-mcp-tokens.md`
 в репозитории; код — `infra/stratum-mcp`.
 
-## Шлюз Spiral Home (16.12.2026)
+## Шлюз Spiral UI (16.12.2026)
 
-В Spiral Home добавлен общий MCP-шлюз `infra/spiral-home/gateway/index.mjs`: снаружи 3 мета-инструмента (mcp_servers, mcp_tools, mcp_call), схемы upstream-серверов остаются на шлюзе. Схема наружу — 697 символов (~174 токена) вместо ~51 200 токенов MCP-схем. Сделано по образцу `infra/laptop-proxy`, конфиг — JSON с подстановкой секретов из env. Включение в стек dsh и профиль требует рестарта DSH (владелец/оператор); замер — `node scripts/token-report.mjs --schema`.
+В Spiral UI добавлен общий MCP-шлюз `infra/spiral-home/gateway/index.mjs`: снаружи 3 мета-инструмента (mcp_servers, mcp_tools, mcp_call), схемы upstream-серверов остаются на шлюзе. Схема наружу — 697 символов (~174 токена) вместо ~51 200 токенов MCP-схем. Сделано по образцу `infra/laptop-proxy`, конфиг — JSON с подстановкой секретов из env. Включение в стек dsh и профиль требует рестарта DSH (владелец/оператор); замер — `node scripts/token-report.mjs --schema`.
 
 ### Сжатие схемы шлюза (16.12.2026, второе)
 

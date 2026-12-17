@@ -129,6 +129,16 @@ printf '{"container":"%s","code":0,"finishedAt":"%s","documents":%s,"drift":%s,"
   > "$STATE_DIR/memory.json.tmp" 2>/dev/null \
   && mv "$STATE_DIR/memory.json.tmp" "$STATE_DIR/memory.json" \
   && log "состояние записано: $STATE_DIR/memory.json" || log "состояние не записано ($STATE_DIR)"
+# Лёгкий FTS5-каталог и история здоровья: не валим монитор вектора, если они
+# не обновились — вкладка «Память» покажет дрейф и подскажет команду.
+docker exec -w /workspace "$CONTAINER" node scripts/memory.mjs --build >>"$LOG" 2>&1 \
+  || log "лёгкий каталог не обновлён (не критично)"
+if docker inspect -f '{{.State.Running}}' dsh 2>/dev/null | grep -q true; then
+  docker exec -w /workspace dsh node scripts/memory-health.mjs --record >>"$LOG" 2>&1 \
+    || log "история памяти не записана (не критично)"
+else
+  log "dsh не запущен — история памяти не записана"
+fi
 if [ -z "$files" ] || [ -z "$drift" ]; then
   # Проверка не дала чисел (индекса нет, node/docker упал) — это не успех.
   kuma_push down check-failed

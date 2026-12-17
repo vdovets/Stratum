@@ -1,8 +1,8 @@
-# MCP-шлюз Spiral Home
+# MCP-шлюз Spiral UI
 
 Один MCP-сервер для агента: **3 мета-инструмента** (mcp_servers, mcp_tools, mcp_call) вместо десятков схем Yandex 360 / Plane / search / laptop. Схема наружу — 697 символов (≈174 токена) против ~51 200 токенов MCP-схем — экономия ~50k токенов на каждом запросе.
 
-Взято из `infra/laptop-proxy` (streamable HTTP + JSON-RPC + session-id) и обобщено на много серверов; модуль самодостаточный, лежит внутри Spiral Home и подключается блоком.
+Взято из `infra/laptop-proxy` (streamable HTTP + JSON-RPC + session-id) и обобщено на много серверов; модуль самодостаточный, лежит внутри Spiral UI и подключается блоком.
 
 ## Запуск
 

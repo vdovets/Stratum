@@ -829,7 +829,7 @@
       "path": "scripts/dsh-profile-presets.mjs",
       "kind": "node",
       "group": "скрипт",
-      "desc": "Вставка патчей пресетов Spiral Home в живой `cordis.patch.yml` профиля DSH:",
+      "desc": "Вставка патчей пресетов Spiral UI в живой `cordis.patch.yml` профиля DSH:",
       "switchIds": []
     },
     {
@@ -1526,6 +1526,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/memory-health.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "История здоровья памяти Spiral UI: снимает read-only снимок всех слоёв",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-health.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/memory-quality.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -2079,7 +2093,7 @@
       "path": "scripts/preset-report.mjs",
       "kind": "node",
       "group": "скрипт",
-      "desc": "preset-report — цена пресетов Spiral Home в токенах схемы инструментов.",
+      "desc": "preset-report — цена пресетов Spiral UI в токенах схемы инструментов.",
       "switchIds": []
     },
     {

@@ -20,7 +20,7 @@ jobs:
           node-version: '22'
       - name: Тесты своих плагинов (слоты и приоритеты)
         run: node --test infra/dsh-control/test/*.test.mjs
-      - name: Тесты Spiral Home (панель, порядок в меню)
+      - name: Тесты Spiral UI (панель, порядок в меню)
         run: node --test infra/spiral-home/test/*.test.mjs
       - name: Бюджет контекста (AGENTS и скиллы)
         run: node scripts/context-budget.mjs --check
