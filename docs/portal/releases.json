@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.45.8",
+      "tag": "portal-v1.45.8",
+      "date": "2026-12-17",
+      "commit": "6533976",
+      "summary": "docs(l4): record alerts and viewer dashboard checks (#999)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.7",
       "tag": "portal-v1.45.7",
       "date": "2026-12-17",

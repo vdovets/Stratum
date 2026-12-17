@@ -1,21 +1,21 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-17T15:06:22.779Z · коммит 11c4a9d2
-Файлов: 2111 · байт: 20240551 · модулей/PL: 38 (с кодом 29) · страниц портала: 68 · сущностей реестра: 376
-Хеш проекта: e416ee1f853fafb68149068b36d1f34f34faa039391922020c5ec2484f9e99ac
+Снимок: 2026-12-17T15:11:00.686Z · коммит a5b80bdd
+Файлов: 2113 · байт: 20257492 · модулей/PL: 38 (с кодом 29) · страниц портала: 68 · сущностей реестра: 376
+Хеш проекта: 021bbbcde4be5bf5feb55ebe5ae1e6c05c3c6dc716c2c62f7af248b0532eeae6
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 98 | 5819061 |
-| code | 415 | 3893441 |
-| config | 255 | 732023 |
+| code | 416 | 3895828 |
+| config | 255 | 732503 |
 | data | 2 | 158790 |
-| docs | 950 | 7566026 |
+| docs | 950 | 7578377 |
 | other | 35 | 224935 |
 | shell | 91 | 350124 |
-| tests | 265 | 1496151 |
+| tests | 266 | 1497874 |
 
 ## Модули
 
@@ -33,7 +33,7 @@
 | PL-10 | @stratum/pwa-brand | 0.4.0 | 26 | 5dd79435b31e | ✅ установлен 06.12, владелец проверил на iPhone |
 | PL-11 | @stratum/control | 0.8.0 | 19 | c135aebefc4d | ✅ установлен, `link:/workspace/infra/dsh-control` |
 | PL-12 | @stratum/approval-telegram | 0.3.0 | 11 | 1c5bef858183 | ✅ 0.3.0 установлена и активна 07.12 |
-| PL-13 | @stratum/push | 0.1.1 | 14 | d68bcee8e8f8 | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
+| PL-13 | @stratum/push | 0.1.2 | 14 | 29c543f19509 | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
 | PL-14 | @stratum/question-telegram | 0.1.0 | 9 | b92d42792d78 | ✅ установлен и активен 07.12, `link:/workspace/infra/questions-plugin` |
 | PL-15 | @stratum/tags | 0.1.1 | 17 | 1b183cd2a5ed | ✅ готово в `infra/dsh-tags`, установка — шаг деплоя 1.18.0 |
 | PL-16 | @stratum/reconnect | 0.1.2 | 9 | af8fd4d4d0e6 | ✅ 0.1.1 выложено 10.12 (PR #360, squash f34a1e8): `link:/workspace/infra/dsh-rec |

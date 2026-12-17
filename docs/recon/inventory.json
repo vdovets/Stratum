@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T15:06:22.779Z",
-  "commit": "11c4a9d2",
+  "generatedAt": "2026-12-17T15:11:00.686Z",
+  "commit": "a5b80bdd",
   "totals": {
-    "files": 2111,
-    "bytes": 20240551,
+    "files": 2113,
+    "bytes": 20257492,
     "byType": {
       "docs": 950,
       "other": 35,
       "config": 255,
-      "code": 415,
-      "tests": 265,
+      "code": 416,
+      "tests": 266,
       "assets": 98,
       "data": 2,
       "shell": 91
     },
     "typeBytes": {
-      "docs": 7566026,
+      "docs": 7578377,
       "other": 224935,
-      "config": 732023,
-      "code": 3893441,
-      "tests": 1496151,
+      "config": 732503,
+      "code": 3895828,
+      "tests": 1497874,
       "assets": 5819061,
       "data": 158790,
       "shell": 350124
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "e416ee1f853fafb68149068b36d1f34f34faa039391922020c5ec2484f9e99ac"
+    "hash": "021bbbcde4be5bf5feb55ebe5ae1e6c05c3c6dc716c2c62f7af248b0532eeae6"
   },
   "modules": [
     {
@@ -195,13 +195,13 @@
     {
       "id": "PL-13",
       "name": "@stratum/push",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "path": "infra/dsh-push",
       "description": "Web Push notifications for the DSH web agent: service worker, VAPID, subscriptions and the events that need a human",
       "status": "✅ установлен 06.12, `link:/workspace/infra/dsh-push`",
       "files": 14,
-      "bytes": 114391,
-      "hash": "d68bcee8e8f8c77ac67a7df09504a698649fe44975ffefafb71b676c03526415",
+      "bytes": 116082,
+      "hash": "29c543f19509b36b12a35efc2049f5a8a6a22b1aac32e4a50691a87e5c14b793",
       "source": "package"
     },
     {
@@ -767,8 +767,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 275673,
-      "sha256": "009d454f951ad3b75fd739b456a1c6c4a17199764d116f0cad1567538d8bd6d9"
+      "bytes": 275898,
+      "sha256": "905d4378051fcfb9896e87f1b3ef403e55bd64fcb3a8138d2c2765a8b4e505b7"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1007,8 +1007,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 117515,
-      "sha256": "52110043dc73d9e5ed9cee8bc59ecb78fb9059a46ae416d737db0a038720d3af"
+      "bytes": 117582,
+      "sha256": "f782da180e94596b5a6048f53f21a09d294ee0836d32abd287a45d3eff44f0db"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2033,8 +2033,8 @@
     {
       "path": "docs/history/tgbridge-1.33.4-debts-2026-12-17.md",
       "type": "docs",
-      "bytes": 2142,
-      "sha256": "e2b3502b2758336d020b477beac4ab1cf80b47c83d1ef8941864ec6a863f9dac"
+      "bytes": 4870,
+      "sha256": "be6a38d39707b6d8c3d5b38de009bae6afc45f8f562bdc9274ae880b7bca2bd5"
     },
     {
       "path": "docs/history/tgbridge-groups-tools-1.20-2026-12-09.md",
@@ -2549,8 +2549,8 @@
     {
       "path": "docs/portal/bot-features.md",
       "type": "docs",
-      "bytes": 18354,
-      "sha256": "3d3b752301cdbc4f479382506495d339c256208d34ebd3742d6ffcf113579a25"
+      "bytes": 19885,
+      "sha256": "5e87fcf9714ea2e175fcb88c5df36f7b557b18f89b97af762e820c5f031535a9"
     },
     {
       "path": "docs/portal/bot-flow.svg",
@@ -2562,7 +2562,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 113473,
-      "sha256": "a89f6a4af129631b027bb8e6889e08888aff3e114dc8dd1c3235cfea767d1de9"
+      "sha256": "2f18fb0fc22259338c8d4c0d359e07df37959781b5d68cb477b61a569e7c560d"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2579,8 +2579,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 55094,
-      "sha256": "0fe5af6511fdba07d0f660873584dc8bb13edc189eb8e246a7a6016743bbf509"
+      "bytes": 55497,
+      "sha256": "c6b1c450564467966ef9e756271e729fd30281f64521844fca72dd42391269e2"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2591,8 +2591,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1176,
-      "sha256": "7897b2b4894da22de8d7f8f5a245c24b55fe89deff98455f65583d7d8742140a"
+      "bytes": 1175,
+      "sha256": "1064c403554ab069717c09ba223c141c5e0d5ada149132358b92f50570086e8d"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2609,8 +2609,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 18468,
-      "sha256": "eb5f29953f7ee698ac593ddf3b458503bb0ffd94c79fe3dfa0fceb0b419dacd9"
+      "bytes": 18718,
+      "sha256": "755ee3dc04d395db7d42173d946c1c1b49d448afa856e7456903011c0ccfdff2"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2801,8 +2801,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 54885,
-      "sha256": "a66899e1e4c0b60dcecb547f2ad36fcdd33bc9f17597f72a30fa324a99b8f8b6"
+      "bytes": 55790,
+      "sha256": "e43dc462b9a5268a347fdd30d337a3163404e41b233a95780cf18dc8091aee78"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2837,8 +2837,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 22595,
-      "sha256": "8244bfdf4d55eaff5e4eeb52737502ae0d2ccb7b767f9836b8fa312ca93a4897"
+      "bytes": 22826,
+      "sha256": "306a0a6f8f3f92197715ad58579c24e91a633900568de97f1460d7b303eb91f8"
     },
     {
       "path": "docs/portal/rules.md",
@@ -3179,8 +3179,8 @@
     {
       "path": "docs/push.md",
       "type": "docs",
-      "bytes": 7668,
-      "sha256": "037df80dfa7cf4dcd830f0800faca2d7d4e8022fe70202c9c45bb0ec6bed458e"
+      "bytes": 8757,
+      "sha256": "c852c371b08d6f3f5160589ad6e99807ceffc588eaa65d6fba20589b316914ab"
     },
     {
       "path": "docs/pwa-ios.md",
@@ -5471,8 +5471,8 @@
     {
       "path": "docs/tgbridge-test-plan.md",
       "type": "docs",
-      "bytes": 46519,
-      "sha256": "96681057e1d70256851dea45fb1441c08fb9d17cdf07f41398779509dd077217"
+      "bytes": 51411,
+      "sha256": "21172d89605e5b58b3179f47ecf3eaa95bd2f21e8e67d1a1ecd25e34852f8457"
     },
     {
       "path": "docs/tgbridge-test-run-2026-12-05.md",
@@ -6450,19 +6450,19 @@
       "path": "infra/dsh-push/index.js",
       "type": "code",
       "bytes": 18381,
-      "sha256": "70e9e8216eb27a2864f26153aa4d8a22201a31dd78a907e868535e3ca0960c20"
+      "sha256": "6edfbcefaa9301055ad2ba37597a1d862c69830324f01b1a80348d53a42935cf"
     },
     {
       "path": "infra/dsh-push/messages.js",
       "type": "code",
-      "bytes": 11220,
-      "sha256": "e0d504269a7f082f6fa49930ee7e637dd89d3d4f2c026ec02ce6b18a069aa2fd"
+      "bytes": 11578,
+      "sha256": "a3f145c97fb09fa5fc492ce0bf35fb477308a72a01c91445073472ecc4b498ea"
     },
     {
       "path": "infra/dsh-push/package.json",
       "type": "config",
       "bytes": 894,
-      "sha256": "b5bd1b10bc678806154bf4739b0d0aa4ff553309e77b2584c08514e33b5c520e"
+      "sha256": "751b9060e5f68cce94d37dc8c012e476c7a050d5299155de7c774270c00a0f50"
     },
     {
       "path": "infra/dsh-push/README.md",
@@ -6479,20 +6479,20 @@
     {
       "path": "infra/dsh-push/sw.js",
       "type": "code",
-      "bytes": 2606,
-      "sha256": "3d54d3949b28ec9f01f91bc3692beb8fc637ad70c427e9e96c85c65edf8a3f74"
+      "bytes": 3224,
+      "sha256": "7feb9aa9e0c53d0d04430d1aad2a40531f3519eda6b7ce4337d97791e0af8d6a"
     },
     {
       "path": "infra/dsh-push/test/host.test.mjs",
       "type": "tests",
       "bytes": 13476,
-      "sha256": "8bf6cab9b7b10fab04c967f8da5160457a7842a888f1950ed9c5fc4b315c9410"
+      "sha256": "3d8c34e1e5f59db7a2bae2b4c51f78509c3c95e70b4f5eb4f889d7857a6417b1"
     },
     {
       "path": "infra/dsh-push/test/messages.test.mjs",
       "type": "tests",
-      "bytes": 7714,
-      "sha256": "7c6eff54fd9a77cfe052350395bdac39ca6453d42418ffdb74ebb1e284b0805e"
+      "bytes": 8429,
+      "sha256": "ee6d04977bad25c93bb4f92367248fc0dbbb838812ae833c128f0324317e18ec"
     },
     {
       "path": "infra/dsh-push/test/webpush.test.mjs",
@@ -10115,8 +10115,8 @@
     {
       "path": "projects/tgbridge/CHANGELOG.md",
       "type": "docs",
-      "bytes": 73843,
-      "sha256": "c37fba235da605941a3bdd5c05bed4524e10af1d5c6d5332e9669c09d9b1b861"
+      "bytes": 74354,
+      "sha256": "9fab6f9c61875599d907be4f7ede17a44f82824adcdb64fa8633ccdac23e3e34"
     },
     {
       "path": "projects/tgbridge/CONTEXT.md",
@@ -10158,7 +10158,7 @@
       "path": "projects/tgbridge/package.json",
       "type": "config",
       "bytes": 831,
-      "sha256": "0d1d87cc0e52b224501961f504516f30df4c7e41118345103459dbe7b6c4a539"
+      "sha256": "79e4b1d2a10ee0b30bbe28485d2afc31ae68b647ce0aa26e468dd5278f7b7d22"
     },
     {
       "path": "projects/tgbridge/README.md",
@@ -10181,8 +10181,8 @@
     {
       "path": "projects/tgbridge/src/commands.js",
       "type": "code",
-      "bytes": 65093,
-      "sha256": "ee2d6750f4c3dac2815ab4a954305dab52201de6433e9afd98a84246e2f90e4a"
+      "bytes": 64939,
+      "sha256": "8fc54933ce03fd215d1e7a864ec9c5e92f80ed35f9bc6af17f05e6ee5364b148"
     },
     {
       "path": "projects/tgbridge/src/config.js",
@@ -10295,8 +10295,8 @@
     {
       "path": "projects/tgbridge/src/features/ops.js",
       "type": "code",
-      "bytes": 15796,
-      "sha256": "afff68abff06d17d74be53c6ef1875d00b6e3802e7532d083c86cc1aee097f5f"
+      "bytes": 15737,
+      "sha256": "4b7001708c30a0d1c202e587c03fd6588c4db677d3dc2740d5fd0af2cdbe0fce"
     },
     {
       "path": "projects/tgbridge/src/features/plan-source.js",
@@ -10349,8 +10349,8 @@
     {
       "path": "projects/tgbridge/src/features/reminders.js",
       "type": "code",
-      "bytes": 2126,
-      "sha256": "3526b59d00c76fef88f64fea0a67b2cff9a5635aa8128447bc149ed2d5e06282"
+      "bytes": 1970,
+      "sha256": "0591df6b2dba8063c4590b1e53c0b2a4ef794de6c74df3ac058eb4ff1bff1fde"
     },
     {
       "path": "projects/tgbridge/src/features/restore.js",
@@ -10385,20 +10385,20 @@
     {
       "path": "projects/tgbridge/src/features/tag-index.js",
       "type": "code",
-      "bytes": 8072,
-      "sha256": "1299fc0a197d63a9e4f1dbe8f219910320d3380aa965160fa862dc76a72128af"
+      "bytes": 8269,
+      "sha256": "c4b465bc3e3c615e92e3f27f66021a4c33cf808773b7a8d695596dedb356511e"
     },
     {
       "path": "projects/tgbridge/src/features/tags-api.js",
       "type": "code",
-      "bytes": 24301,
-      "sha256": "db437ec5b4d7284acdc7e7317794f3736ededa432ebbc8d8dc248264e833551b"
+      "bytes": 24120,
+      "sha256": "e1fafda3dd96a73747b4dd585a8524233e9ed691c53d893b80dec772e6a309bd"
     },
     {
       "path": "projects/tgbridge/src/features/tags-view.js",
       "type": "code",
-      "bytes": 26460,
-      "sha256": "71533cdaa262e8150f47dcdbec9de107a12882ec02dcfc2ef20ecaf4cb5a4700"
+      "bytes": 26537,
+      "sha256": "108ee9fc8389e8092e19e38eccd17d46d8f87e43a0ed394ca40086e22b990e3c"
     },
     {
       "path": "projects/tgbridge/src/features/tags.js",
@@ -10471,6 +10471,12 @@
       "type": "code",
       "bytes": 2196,
       "sha256": "21124d885db4c14362507727a69decb9141497ed8f9fe770065feb206d0c8e1f"
+    },
+    {
+      "path": "projects/tgbridge/src/lib/format.js",
+      "type": "code",
+      "bytes": 1687,
+      "sha256": "3098c21e90938b50ae18c0878b0849847b16f2307f5f9beae55aa3b67fe947e5"
     },
     {
       "path": "projects/tgbridge/src/lib/http-json.js",
@@ -10681,6 +10687,12 @@
       "type": "tests",
       "bytes": 5786,
       "sha256": "8f83bc32a188a8ffd80b9c98ac854bc4352c47502c01da3a155896f04239648e"
+    },
+    {
+      "path": "projects/tgbridge/test/format.test.js",
+      "type": "tests",
+      "bytes": 1008,
+      "sha256": "cf0e8e195014ddd9a1e5d4cac15ec8af47caf928da17c05c2ad55f9b61dcf2c6"
     },
     {
       "path": "projects/tgbridge/test/general.test.js",
