@@ -11,7 +11,7 @@
 <!-- rules-map:start -->
 ## Карта правил (генерируется `scripts/rules-map.mjs`)
 
-Правил: 27 (аудит 11, скрипт 11, тест 5, manual 0). Источник — `docs/rules/registry.json`; обновить: `node scripts/rules-map.mjs --write`; проверить: `node scripts/rules-map.mjs --check` и `node scripts/rules-check.mjs`.
+Правил: 28 (аудит 11, скрипт 11, тест 6, manual 0). Источник — `docs/rules/registry.json`; обновить: `node scripts/rules-map.mjs --write`; проверить: `node scripts/rules-map.mjs --check` и `node scripts/rules-check.mjs`.
 
 | ID | Правило | Вид | Проверка | Где описано |
 |---|---|---|---|---|
@@ -42,8 +42,9 @@
 | R-25 | в AGENTS.md нет ссылок на несуществующие пути (P1); отсутствие источников — ошибка, а не «чисто» | скрипт | `scripts/norma.mjs` | `docs/norma/contract.md` |
 | R-26 | сначала софт: файлы/картинки/сайты — скрипты/API; ИИ — только для анализа/смысла | скрипт | `scripts/software-first-check.mjs` | `docs/no-ai-first.md` |
 | R-27 | каждый шаг: в плане пункт про анализ без ИИ, в чате строка «Без ИИ: …»; итог сессии — session-ai-review (R-26/софт первичен) | тест | `scripts/session-ai-review.test.mjs` | `docs/no-ai-first.md` |
+| R-28 | любая хотелка — через экспертный шлюз: факты скриптами, интернет (T2/T3), 2 мнение (T3/триггеры), единое решение с «почему не очень», рисками, альтернативами, откатом и стоимостью; T3-триггеры детерминированы, понижать уровень нельзя | тест | `scripts/idea-gate.test.mjs` | `docs/expert-gate.md` |
 
-## Правила в AGENTS.md (33 разделов, генерируется по файлу)
+## Правила в AGENTS.md (34 разделов, генерируется по файлу)
 
 | Раздел | Суть | Где описано |
 |---|---|---|
@@ -65,7 +66,8 @@
 | Плагины DSH | Без строгого аудита не ставить; установка — `plugin_manager`, по одному, с версией; строка в `docs/dsh-plugins.md`; откат — снять и перезагрузить. Свои `link:`-плагины обновляются в `plugins-live` скриптом `scripts/dsh-install-plugins.sh` (бэкап, `diff`, `-… | `AGENTS.md` |
 | Ревью — часть PR | PR с кодом/интерфейсом — `code-review` + `ui-review`; P1 — в тот же PR; `node scripts/code-review-loop.mjs --check --base origin/main`. | `AGENTS.md` |
 | GitHub-ссылки | Любое упоминание GitHub — полный URL; влито — ссылка на merge. | `AGENTS.md` |
-| Второе мнение | Сомнение → `scripts/second-opinion.mjs` (sanitized), владелец отправляет; ответ — `scripts/inbox-note.mjs` с `verified:false`; ссылки живые. | `AGENTS.md` |
+| Второе мнение | При сомнении/триггере (T3/R-28) агент **сначала сам** запрашивает Perplexity через серверный MCP (сенсор `laptop`: `sensor_ask`/`sensor_call`, sanitized-вопрос); если MCP недоступен/ошибка/нет квоты — готовит sanitized-бриф `inbox/second-opinion-*.md`, его… | `AGENTS.md` |
+| Экспертный шлюз хотелок (2026-12-18, R-28) | Любая хотелка владельца — только после заключения агента: факты скриптами → Интернет (T2 — при внешнем факте/неизвестности; T3 — обязательно) → второе мнение (T3/триггеры) → единое решение с «почему хотелка не очень», рисками, альтернативами, откатом и стои… | `AGENTS.md` |
 | Готовность | Изменение описано в `docs/`, проверено, repeatable; уборка (ветка/дерево/history) — часть готовности. | `AGENTS.md` |
 | Архивные сессии | На `(архив)` — только `ок`, без действий и вопросов. | `AGENTS.md` |
 | Агент на сервере | Живёт на `stratum` в контейнере `dsh`, вход — `agents.offlinenet.io`; контекст — репозиторий. | `AGENTS.md` |

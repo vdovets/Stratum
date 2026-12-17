@@ -217,6 +217,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/agents-global-sync.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Синхронизация глобальных правил (docs/agents-global.md → глобальный AGENTS.md).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/agents-global-sync.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/agents-rule-guard.mjs",
       "kind": "node",
       "group": "страж",
@@ -1111,6 +1125,20 @@
       "kind": "node",
       "group": "тест",
       "desc": "Проверка текста ночного отчёта «Хост»: норма — одна строка, проблема —",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/idea-gate.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "R-28 «Экспертный шлюз хотелок»: детерминированный уровень риска и шаблон",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/idea-gate.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {

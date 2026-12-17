@@ -232,8 +232,7 @@ updated: 2026-12-16
 
 ## Второе мнение и живые ссылки (2026-12-07)
 
-- Сомнение в решении, риске или спеке — предложить второе мнение: собрать sanitized-контекст
-  (`scripts/second-opinion.mjs`), отдать владельцу файлом; отправляет он, ответ возвращается
+- Сомнение в решении, риске или спеке (T3/R-28) — агент сначала сам запрашивает Perplexity через MCP (`laptop/sensor_ask`/`sensor_call`, sanitized-вопрос); fallback — собрать sanitized-контекст (`scripts/second-opinion.mjs`) и отдать владельцу файлом; ответ возвращается
   экспортом и разбирается (`scripts/inbox-note.mjs`) с `verified: false`. Сценарии и
   границы — скилл `second-opinion`.
 - Ссылки в документах — только живые, мёртвых путей нет: перед PR `node scripts/links-check.mjs`
@@ -545,7 +544,7 @@ PR с кодом/интерфейсом: `code-review` (две оси) + `ui-rev
 
 ## Второе мнение и живые ссылки (2026-12-07)
 
-Сомнение в решении → второе мнение: `scripts/second-opinion.mjs` (sanitized), отправляет владелец, ответ — `scripts/inbox-note.mjs` с `verified:false`; ссылки в документах только живые, перед PR `node scripts/links-check.mjs`. Скилл `second-opinion`.
+Сомнение в решении (T3/R-28) → агент сначала сам запрашивает Perplexity через MCP (`laptop/sensor_ask`/`sensor_call`, sanitized), fallback — `scripts/second-opinion.mjs` и файл владельцу; ответ — `scripts/inbox-note.mjs` с `verified:false`; бюджет/кэш — `docs/expert-gate.md`. Ссылки в документах только живые, перед PR `node scripts/links-check.mjs`. Скилл `second-opinion`.
 
 ## Готовность задачи
 
