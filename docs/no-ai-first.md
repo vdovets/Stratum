@@ -126,3 +126,28 @@ Telegram режет длинное сообщение (4 000 символов), 
 - замер: `node scripts/token-report.mjs` до/после; новый приём — с откатом.
 
 Проверка правила: `node scripts/software-first-check.mjs`; тест `scripts/software-first-check.test.mjs`; строка R-26 в `docs/rules/registry.json`.
+
+## Runtime-барьер vision (17.12.2026)
+
+Правило R-26 подкрепляется технически (барьер застейджен; активен после рестарта DSH): `@stratum/vision-guard` 0.1.0 (host-плагин DSH)
+скрывает `read_image` из схемы модели и запрещает его вызов через `tools.guard`, а в
+`agent/pre-step` заменяет каждый image-блок в **новых** сообщениях шага до записи в журнал на текстовый барьер с подсказкой
+`node scripts/image-info.mjs --ocr <файл>` (tesseract), `scripts/pdf-text.mjs`, `scripts/web-text.mjs`.
+
+- **Allow — только явно:** галка `visionGuard` («Барьер vision (read_image)») в
+  `@stratum/token-tweaks` 0.2.4 (по умолчанию включена; снятая галка разрешает vision),
+  файл `/root/.dsh/vision-guard.json` (вне workspace; в тестах/конфиге можно переопределить `allowFile`) (`{allow:true, until?}`) или `POST /api/stratum-vision-guard/allow`
+  с JSON и маркером `x-stratum-vision-guard: 1`; состояние — `GET /api/stratum-vision-guard/state`.
+- **Граница доверия:** это барьер против случайного `read_image`/vision, не песочница против
+  модели с правом записи в workspace: маркер — не аутентификация (маршрут закрыт входом DSH),
+  а `var/token-tweaks.json` агент теоретически может изменить инструментами. Allow-файл по
+  умолчанию вынесен в `/root/.dsh/vision-guard.json`; для жёсткой гарантии владелец не даёт
+  модели запись в workspace/настройки — см. долг в ledger.
+- **Границы:** барьер не делает OCR сам и не переписывает уже записанную историю
+  (`session.deriveMessages()` — чистая функция журнала DSH); старые image-блоки в
+  возобновлённой сессии могут уйти в модель — для гарантии нужна новая/очищенная
+  сессия. Правило в AGENTS.md остаётся, барьер — страховка от случайного vision.
+- **Образ:** `stratum/dsh:0.2.2-rc.5-pwm3` собран с tesseract 5.3.0 (rus/eng/osd);
+  живой стек/DSH переводится на него в тихое окно. История и откат —
+  `docs/history/2026-12-17-vision-guard-image.md`; тесты — `infra/dsh-vision-guard/test/`.
+

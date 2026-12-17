@@ -13,7 +13,7 @@ import { AI_DEFAULTS, AI_CATALOG, AI_TASK_KEY, AI_TIMEOUT_MS, runLocalAiTask } f
 
 export const name = 'stratum-token-tweaks'
 export const inject = ['connection']
-export const VERSION = '0.2.3'
+export const VERSION = '0.2.4'
 const ROUTES = '/api/stratum-token-tweaks'
 
 export const DEFAULTS = {
@@ -25,6 +25,7 @@ export const DEFAULTS = {
   deferSubagent: false,
   deferWorkflow: false,
   autoContinue: true,
+  visionGuard: true,
 }
 
 export const CATALOG = [
@@ -35,6 +36,7 @@ export const CATALOG = [
   { key: 'deferSubagent', group: 'economy', title: 'Скрывать subagent за tool_search', note: 'Экономит ~0.5k токенов схемы; применится в новой сессии.' },
   { key: 'deferWorkflow', group: 'economy', title: 'Скрывать workflow за tool_search', note: 'Экономит ~0.8k токенов схемы; применится в новой сессии.' },
   { key: 'autoContinue', group: 'economy', title: 'Тихие рестарты и разрывы', note: 'Автодосылка после рестарта и автопереподключение после разрыва закрываются сами, без внимания человека. Снимите галку, чтобы не досылать промт после рестарта и показывать чип связи при разрыве.' },
+  { key: 'visionGuard', group: 'economy', title: 'Барьер vision (read_image)', note: 'Скрывает read_image и заменяет новые image-блоки (до записи в журнал) на текст «сначала OCR/скрипты»; история не переписывается. Снимите галку — vision/read_image разрешены; читает @stratum/vision-guard, действует со следующего шага.' },
   ...AI_CATALOG,
 ]
 

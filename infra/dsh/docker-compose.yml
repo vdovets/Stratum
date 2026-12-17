@@ -9,7 +9,7 @@ services:
   # Здесь она переживает рестарт dsh: сервис только спит, работа приходит извне.
   # Сеть та же (proxy_net) — Ollama виден по 172.20.0.1:11434, как и из dsh.
   memory-index:
-    image: stratum/dsh:0.2.2-rc.5-pwm
+    image: stratum/dsh:0.2.2-rc.5-pwm3
     container_name: memory-index
     restart: unless-stopped
     # Образ агентский: его entrypoint — `dsh`, поэтому `command: sleep infinity`
@@ -33,7 +33,7 @@ services:
   # Агентский контейнер DSH: web-профиль, слушает свой IP на порту 3080 (наружу не публикуется).
   dsh:
     # Образ агентской среды; тег фиксирует версию DSH и доработки PWM.
-    image: stratum/dsh:0.2.2-rc.5-pwm
+    image: stratum/dsh:0.2.2-rc.5-pwm3
     container_name: dsh
     restart: unless-stopped
     # DSH не принимает 0.0.0.0: слушает только конкретный адрес интерфейса,
@@ -92,7 +92,7 @@ services:
   spiral-gateway:
     # Образ DSH: в нём есть node, uv и uvx (нужны для stdio-сервера Plane);
     # entrypoint переопределён на node, поэтому стартует именно шлюз.
-    image: stratum/dsh:0.2.2-rc.5-pwm2
+    image: stratum/dsh:0.2.2-rc.5-pwm3
     container_name: spiral-gateway
     # Запуск: шлюз на 0.0.0.0:8413 (внутри proxy_net), конфиг /app/config.json (ro).
     entrypoint: ["node", "/app/index.mjs", "--host", "0.0.0.0", "--port", "8413", "--config", "/app/config.json"]

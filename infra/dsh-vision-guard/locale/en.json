@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Vision guard",
+    "description": "Hides read_image and replaces new image blocks before they enter the session log with an OCR-first text barrier; existing history is not rewritten; allow is explicit via config, route, or file."
+  }
+}

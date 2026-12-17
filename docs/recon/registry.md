@@ -401,6 +401,7 @@
 | PL-35 | `@stratum/session-handoff` | 0.2.0 | окно перехода + необязательный черновик локальной ИИ по галке `localAiHandoff`, фолбэк | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
 | PL-36 | `@stratum/one-gate` | 0.1.0 | один вызов на все локальные проверки: тесты, секреты, ссылки, каталог, реестр, бюджет, инвентарь, карта, сессии, portal-sync; без модели | 🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа |
 | PL-37 | `@stratum/memory-local` | 0.1.0 | host-плагин, один инструмент `memory_search` поверх лёгкого каталога FTS5/BM25 (`scripts/memory.mjs`): docs, карточки, inbox, recall; локально, без сети/ИИ; в пресетах | 🕓 2026-12-16: пакет+тесты 6/6; установка — после мержа скриптом `dsh-install-plugins.sh` |
+| PL-38 | `@stratum/vision-guard` | 0.1.0 | runtime-барьер vision: скрывает `read_image` (схема + `tools.guard`), заменяет image-блоки в `agent/pre-step` на OCR-текст; allow — конфиг/файл/маршрут; галка `visionGuard` в token-tweaks 0.2.4 | 🕓 2026-12-17: пакет+тесты 5/5; staging в plugins-live/профиле (dump-config), активация — рестарт DSH в тихое окно |
 
 
 ## Движки и инструменты
@@ -449,3 +450,4 @@
 | DC-118 | `history/2026-12-16-software-first-rule-ocr.md` | Правило R-26 «сначала софт, ИИ — только для анализа» и OCR tesseract: установка, страж, JS-предупреждение, откат | 📝 2026-12-16: [PR #943](https://github.com/vdovets/Stratum/pull/943); тесты 12/12; OCR 1667 знаков |
 | DC-119 | `vpn-xray-xrdp.md` | Резервный VPN Xray/3x-ui и удалённый доступ XRDP+XFCE: факты, порты, порядок после «да», проверка, откат | 🕓 2026-12-16: подготовлено в ветке `feat/vpn-xray-1216`; деплой ждёт «да» |
 | DC-120 | `history/2026-12-16-scripts-catalog-switches.md` | Вкладка «Скрипты»: каталог всех 321 файлов и 24 выключателя таймеров/админ-операций/уведомлений; API/nginx; глобальное правило OCR/JS/read_image | 📝 2026-12-16: PR; тесты 9/9 + 2/2; портал 1.44.0 |
+| DC-121 | `history/2026-12-17-vision-guard-image.md` | Runtime-барьер vision (`@stratum/vision-guard`) с OCR-first текстом, галка `visionGuard`, образ DSH pwm3 с tesseract; staging с бэкапом/откатом | 📝 2026-12-17: PR; тесты 5/5 + 8/8; активация/образ — тихое окно |
