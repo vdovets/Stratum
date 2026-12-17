@@ -64,10 +64,11 @@ test('--check: пустое суждение — ошибка, заполнен�
   const file = join(root, 'docs', 'history', reviewFileName('2026-12-17', 'session-1111-aaaa-bbbb'))
   assert.equal(run(root, ['--check']).status, 1)
   assert.equal(judgmentFilled(readFileSync(file, 'utf8')), false)
-  const filled = readFileSync(file, 'utf8').replace(
-    '1. Что сделано скриптами/математикой (0 ИИ):',
-    '1. Что сделано скриптами/математикой (0 ИИ): git status и token-report.',
-  )
+  assert.equal(judgmentFilled('## Суждение\n1. a: один\n2. b:\n3. c:\n4. d:\n5. e:\n'), false)
+  const filled = readFileSync(file, 'utf8')
+    .replace('1. Что сделано скриптами/математикой (0 ИИ):', '1. Что сделано скриптами/математикой (0 ИИ): git status и token-report.')
+    .replace('2. Где ИИ был нужен именно для суждения/кода/исследования:', '2. Где ИИ был нужен именно для суждения/кода/исследования: выбор формулировок.')
+    .replace('3. Где можно было не включать ИИ и перевести в скрипт (и что внедрено/предложено):', '3. Где можно было не включать ИИ и перевести в скрипт (и что внедрено/предложено): отчёт — скриптом.')
   writeFileSync(file, filled)
   assert.equal(judgmentFilled(filled), true)
   assert.equal(run(root, ['--check']).status, 0)
@@ -80,4 +81,14 @@ test('--stdout печатает каркас без записи', () => {
   assert.match(res.stdout, /Итог сессии: ИИ и математика/)
   assert.match(res.stdout, /Без ИИ: /)
   assert.equal(existsSync(join(root, 'docs', 'history', reviewFileName('2026-12-17', 'session-1111-aaaa-bbbb'))), false)
+})
+
+test('R-27 закреплено в AGENTS/доках/реестре и напоминании no-ai-window', () => {
+  for (const f of ['AGENTS.md', 'docs/agents-global.md', 'docs/plan-and-goal.md', 'docs/no-ai-first.md']) {
+    assert.match(readFileSync(join(ROOT, f), 'utf8'), /Без ИИ/, f)
+  }
+  const reg = JSON.parse(readFileSync(join(ROOT, 'docs/rules/registry.json'), 'utf8'))
+  assert.ok(reg.rules.find((x) => x.id === 'R-27'), 'нет R-27')
+  const w = readFileSync(join(ROOT, 'infra/dsh-no-ai-window/index.js'), 'utf8')
+  assert.match(w, /Без ИИ \(шаг\)/)
 })

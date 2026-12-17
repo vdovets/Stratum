@@ -453,4 +453,5 @@
 | DC-120 | `history/2026-12-16-scripts-catalog-switches.md` | Вкладка «Скрипты»: каталог всех 321 файлов и 24 выключателя таймеров/админ-операций/уведомлений; API/nginx; глобальное правило OCR/JS/read_image | 📝 2026-12-16: PR; тесты 9/9 + 2/2; портал 1.44.0 |
 | DC-121 | `history/2026-12-17-vision-guard-image.md` | Runtime-барьер vision (`@stratum/vision-guard`) с OCR-first текстом, галка `visionGuard`, образ DSH pwm3 с tesseract; staging с бэкапом/откатом | 📝 2026-12-17: PR; тесты 5/5 + 8/8; активация/образ — тихое окно |
 | DC-122 | `history/2026-12-17-vpn-xray-xrdp.md` | Выкладка резервного Xray/3x-ui и XRDP 17.12: inbound 8443/REALITY (4 UUID), панель loopback, XRDP loopback:3389, проверки и откат | 📝 2026-12-17: развёрнуто; ждут RDP-пароль и проверку с ноутбука/телефона |
+| DC-123 | `history/2026-12-17-step-ai-review.md` | Видимый итог «без ИИ»: R-27, session-ai-review, твик stepNoAiSummary, вкладка «Без ИИ» Spiral UI, vision-guard 0.1.1 | ✅ 2026-12-17: PR #981 влит 371853a1, портал 1.44.4; активация в тихое окно |
 

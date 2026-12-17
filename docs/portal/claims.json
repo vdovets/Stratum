@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T12:01:51.487Z",
+  "generatedAt": "2026-12-17T12:06:49.869Z",
   "base": "origin/main",
-  "branch": "feat/session-ai-visible-1217",
+  "branch": "fix/no-ai-step-followup-1217",
   "versions": [
     {
       "project": "tgbridge",

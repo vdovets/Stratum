@@ -36,7 +36,20 @@ export function reviewFile(root, day, sessionId) {
 
 export function judgmentFilled(text) {
   const part = String(text || '').split('## Суждение')[1]?.split('\n## ')[0] || '';
-  return part.split('\n').filter((line) => /^[1-4]\.\s/.test(line)).some((line) => line.slice(line.indexOf(':') + 1).trim().length > 0);
+  const answers = {};
+  let current = null;
+  for (const line of part.split('\n')) {
+    const m = line.match(/^([1-5])\.\s+(.*)$/);
+    if (m) {
+      current = m[1];
+      const rest = m[2];
+      const idx = rest.indexOf(':');
+      answers[current] = idx >= 0 ? rest.slice(idx + 1).trim() : '';
+      continue;
+    }
+    if (current && line.trim()) answers[current] = `${answers[current] || ''} ${line.trim()}`.trim();
+  }
+  return Object.values(answers).filter((v) => v.length > 0).length >= 3;
 }
 
 function sh(cmd, a, opt = {}) {
@@ -83,7 +96,7 @@ ${tokenLine || 'нет данных token-report'}
 2. Где ИИ был нужен именно для суждения/кода/исследования:
 3. Где можно было не включать ИИ и перевести в скрипт (и что внедрено/предложено):
 4. Что переспрошено у владельца напрасно (и как это убрать правилом/скриптом):
-5. Итог: что добавить в скрипты/правила на следующую сессию:
+5. Итог (что добавить в скрипты/правила на следующую сессию):
 
 Простыми словами: в конце сессии считаем, что сделали скрипты, а что — модель, и переносим повторяемое в скрипты.
 `;
@@ -101,7 +114,6 @@ function main() {
   const body = buildBody(ROOT);
   if (stdout || !write) {
     console.log(body);
-    if (write && !stdout) console.error('нужен --write или --stdout');
     process.exit(0);
   }
   if (fs.existsSync(file) && !force) {
