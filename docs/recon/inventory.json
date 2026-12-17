@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T16:28:32.934Z",
-  "commit": "f0f60d95",
+  "generatedAt": "2026-12-17T16:30:06.468Z",
+  "commit": "da315810",
   "totals": {
-    "files": 2122,
-    "bytes": 20331546,
+    "files": 2126,
+    "bytes": 20356383,
     "byType": {
-      "docs": 957,
+      "docs": 958,
       "other": 35,
       "config": 255,
-      "code": 417,
-      "tests": 267,
+      "code": 419,
+      "tests": 268,
       "assets": 98,
       "data": 2,
       "shell": 91
     },
     "typeBytes": {
-      "docs": 7612786,
+      "docs": 7622164,
       "other": 224935,
-      "config": 737501,
-      "code": 3925666,
-      "tests": 1502683,
+      "config": 737972,
+      "code": 3938578,
+      "tests": 1504759,
       "assets": 5819061,
       "data": 158790,
       "shell": 350124
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "191613bc5bdbf3519a4f252a017ebefbc4086f2956da1af552d5c79ea949602a"
+    "hash": "24fb9c66187073769e54efc9db39721427b743f86fc4cd378ab8271d00ab9ad8"
   },
   "modules": [
     {
@@ -3521,8 +3521,8 @@
     {
       "path": "docs/runbook.md",
       "type": "docs",
-      "bytes": 12121,
-      "sha256": "cc8242064f6a51a8ff04d4625229369fcc09eb434565598adb8bff31afca81b6"
+      "bytes": 16562,
+      "sha256": "4c97f20d6c6007c13e734f1d93bc6af85fb6c601c2ff99eef4a205cbf580ee3a"
     },
     {
       "path": "docs/savings/notify.json",
@@ -5103,6 +5103,12 @@
       "sha256": "3f81964828631dbdd17af282714b62298b8457406e1034d151ef65e12bab2105"
     },
     {
+      "path": "docs/sessions/2026-12-17-digest-runbook-1.md",
+      "type": "docs",
+      "bytes": 3775,
+      "sha256": "b52ec78ade459d3a3206497c05df62cbbbf8d4d262a8e3b64fc0442c147ed780"
+    },
+    {
       "path": "docs/sessions/2026-12-17-fw-learn-1.md",
       "type": "docs",
       "bytes": 3922,
@@ -5267,8 +5273,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 43853,
-      "sha256": "5cca8da7d370e7eb372e00ba50e2d693f9bbaaf2debacb4dbcf7f45a20cf7c38"
+      "bytes": 44036,
+      "sha256": "9d87c63575efb037863bfa7ff436d20233880f277268cd595fbb09053b26a8a8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5423,14 +5429,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 13680,
-      "sha256": "14145265a09feb63c96bde4307492e823eb183b078a1fcf35a8a08ed0d8d42a4"
+      "bytes": 14659,
+      "sha256": "5a500d3fe43a864000c4d960193426baa1cc5589eb0a76d82d757446981bec25"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 12313,
-      "sha256": "2ab80f036dc39f4481f8eee648ce4d354f8c38c32778c94c8c52754fc3ee78ec"
+      "bytes": 12784,
+      "sha256": "e1c90f43f3edea58a4985d97d54c902b8f75dac7fe078e3603edf723833a87ad"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -11469,6 +11475,12 @@
       "sha256": "b2c74c58332272e2e0992f55c88910fddee1b7ed56788aa9d008dba6169a5637"
     },
     {
+      "path": "scripts/deploy-digest.mjs",
+      "type": "code",
+      "bytes": 5015,
+      "sha256": "98f78c5109630c20dea91e14fba5866b953fd2ac071ad16e2c30647ddf4bfe3a"
+    },
+    {
       "path": "scripts/deploy-dispatcher-alerts.mjs",
       "type": "code",
       "bytes": 4761,
@@ -11563,6 +11575,18 @@
       "type": "code",
       "bytes": 5483,
       "sha256": "b3143691967216c1bc85711c06b6ff327d46c7871f46293bc39884d0fd285e6f"
+    },
+    {
+      "path": "scripts/dispatcher-digest.mjs",
+      "type": "code",
+      "bytes": 7897,
+      "sha256": "13c2abab1e75214fd65c3a0c1e92e8abe2dbe913db7413eee0d3d27f701bdc2e"
+    },
+    {
+      "path": "scripts/dispatcher-digest.test.mjs",
+      "type": "tests",
+      "bytes": 2076,
+      "sha256": "752ac633c03d4aaed6aa212beb986819a3f4eaec1afaa2bd9766a1a2a2f42aeb"
     },
     {
       "path": "scripts/dmarc-check.mjs",
