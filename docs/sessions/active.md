@@ -36,6 +36,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | История Plane — ротация секретов и restart-политика | `docs/history-plane-1` | `.worktrees/history-plane-1` | — | в работе | 2026-12-17 |
 | История Trivy, Spiral UI, autoContinue и рамки handoff | `docs/history-live-1` | `.worktrees/history-live-1` | — | в работе | 2026-12-17 |
 | История автоматики патчей, сертификатов и firewall | `docs/history-ops-auto-1` | `.worktrees/history-ops-auto-1` | — | в работе | 2026-12-17 |
+| История админ-страницы плюс (доступ, inode, SLO, тренды) | `docs/history-admin-plus-1` | `.worktrees/history-admin-plus-1` | — | в работе | 2026-12-17 |
 | История админ-страницы портала | `docs/history-admin-1` | `.worktrees/history-admin-1` | — | в работе | 2026-12-17 |
 | История самообучения firewall | `docs/history-fw-learn-1` | `.worktrees/history-fw-learn-1` | — | в работе | 2026-12-17 |
 | Патчи хоста stratum — применение и история | `docs/patches-live-1` | `.worktrees/patches-live-1` | — | в работе | 2026-12-17 |

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T16:15:10.293Z",
-  "commit": "9ca2a9c9",
+  "generatedAt": "2026-12-17T16:20:51.001Z",
+  "commit": "e41b700e",
   "totals": {
-    "files": 2119,
-    "bytes": 20320083,
+    "files": 2121,
+    "bytes": 20326098,
     "byType": {
-      "docs": 954,
+      "docs": 956,
       "other": 35,
       "config": 255,
       "code": 417,
@@ -16,9 +16,9 @@
       "shell": 91
     },
     "typeBytes": {
-      "docs": 7602495,
+      "docs": 7607719,
       "other": 224935,
-      "config": 736329,
+      "config": 737120,
       "code": 3925666,
       "tests": 1502683,
       "assets": 5819061,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "62f105e3cdee2cb819f4c9a4fd66a626cdf85fee1bf7392ece219638aaf97055"
+    "hash": "00c115400a80038068bbe11a1cc5b600b0ead8e9f2b1745ab69472194bb2deb7"
   },
   "modules": [
     {
@@ -1551,6 +1551,12 @@
       "sha256": "713bd5f2e9438b16f142bf413d050ec0b326b63e6d780c19ec1d54c64f14e994"
     },
     {
+      "path": "docs/history/2026-12-17-admin-plus.md",
+      "type": "docs",
+      "bytes": 2582,
+      "sha256": "42f03e36b2a18ebce04dadb92dd213eb211e246f4d120f533cb62c2adfb58f56"
+    },
+    {
       "path": "docs/history/2026-12-17-auditd.md",
       "type": "docs",
       "bytes": 1796,
@@ -2255,8 +2261,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 177266,
-      "sha256": "5630ece3816bde412b98b8087592c67def8959d1f9ee5586ae323ca7fa476a1a"
+      "bytes": 177267,
+      "sha256": "c1db6a9e9a216572ea79526cbb805bb6faa471fde8a2160c9fcda3441cf1c231"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2843,8 +2849,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 24068,
-      "sha256": "a9b95fb6395f05fdcda4f53fd96ecc2148b97c7c727b721376c8a9c40568ec3b"
+      "bytes": 24859,
+      "sha256": "d5875542d81eb286d8c9a8e57f57c46eb708a6d9a91d257ade73acc60ad625a9"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5121,6 +5127,12 @@
       "sha256": "3b6bf646f3cf7003e5de436b1579537d4418389dede42eab273a179f5e66920f"
     },
     {
+      "path": "docs/sessions/2026-12-17-history-admin-plus-1.md",
+      "type": "docs",
+      "bytes": 2441,
+      "sha256": "c127eef658a99b18cc762024b7b52ff511ef48e590a6a862e939c2770555e210"
+    },
+    {
       "path": "docs/sessions/2026-12-17-history-fw-learn-1.md",
       "type": "docs",
       "bytes": 2943,
@@ -5249,8 +5261,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 43653,
-      "sha256": "852d52711021bc964fbc932283a4a90446c3cdc1d19a4c8641fdbef5b3ff9947"
+      "bytes": 43853,
+      "sha256": "c45fab89ede9a709313746150a7f918d9d01b6c56fe87695d40b67d2b0e2b948"
     },
     {
       "path": "docs/share-sheet-ios.md",
