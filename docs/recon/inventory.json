@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T07:25:18.554Z",
-  "commit": "eac3dbb5",
+  "generatedAt": "2026-12-17T08:01:20.964Z",
+  "commit": "c3efe97b",
   "totals": {
     "files": 2012,
-    "bytes": 19643007,
+    "bytes": 19643236,
     "byType": {
       "docs": 891,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 7278193,
+      "docs": 7278422,
       "other": 222807,
       "config": 706282,
       "code": 3740515,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "086e39ab8fdadad1cc6062627a99c02e8c408897e64a0b432c655cf99a4afb97"
+    "hash": "7eedcaabb4b1c02bba68ffc27b1b60d81da8126e55ac3a6d7107831ba1378395"
   },
   "modules": [
     {
@@ -2376,7 +2376,7 @@
       "path": "docs/portal/analytics.json",
       "type": "config",
       "bytes": 3419,
-      "sha256": "ea4ccba15db0679d48cbf651f78407d458a1f2448167b77d9e13710a9f82d7de"
+      "sha256": "a43280f094608b221e38b859d86c12e71407b06248442c5b677233d18f721c7d"
     },
     {
       "path": "docs/portal/bot-features.md",
@@ -2394,7 +2394,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 113155,
-      "sha256": "e35e1178a7cef2f910797f5f54975031ffba83cdaecf7fc46aee7406fb30960d"
+      "sha256": "33b5969786fc95fc6f7caabd216eeee18345c1e9cbb907bb352ba6297ce3c543"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2411,8 +2411,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 50674,
-      "sha256": "8a901be3f170c8dcfc00b58dd5cb84c046632bd63a2c5995c2c539213a60bcaf"
+      "bytes": 50903,
+      "sha256": "07de781d9108d3006d70d38c4567e06d65368ed9327311539aceb0a5386eb844"
     },
     {
       "path": "docs/portal/checks_page.py",
