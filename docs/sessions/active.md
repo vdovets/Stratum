@@ -52,7 +52,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Утренний дайджест 05:00 МСК и runbook’и инцидентов | `feat/digest-runbook-1` | `.worktrees/digest-runbook-1` | — | в работе | 2026-12-17 |
 | Фикс корня дайджеста для таймера | `fix/digest-root-1` | `.worktrees/fix-digest-root-1` | — | в работе | 2026-12-17 |
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
-| L4 живой прогон tgbridge-test | `docs/l4-live-results-16` | `.worktrees/l4-live-results-16` | — | в работе | 2026-12-16 |
+| L4 живой прогон tgbridge-test | `docs/l4-live-results-17` | `.worktrees/l4-live-results-17` | — | в работе | 2026-12-16 |
 | P3 — счёт ссылок в guard-facts и проверка строки 0025 в карте | `fix/guard-facts-links-1` | `.worktrees/guard-facts-links-1` | — | в работе | 2026-12-16 |
 | bridge.bat в base64 и CRLF — один файл без ошибок cmd | `fix/bridge-bat-encoding-1216` | `.worktrees/fix-bridge-bat-1216` | — | в работе | 2026-12-16 |
 | op-guard и реестр опыта — универсальные стражи из аудита | `feat/experience-op-guard-1216` | `.worktrees/feat-experience-1216` | — | в работе | 2026-12-16 |
