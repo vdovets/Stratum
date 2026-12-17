@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T23:46:57.668Z",
-  "commit": "c5694e03",
+  "generatedAt": "2026-12-17T23:47:10.878Z",
+  "commit": "bea79ccd",
   "totals": {
     "files": 2185,
-    "bytes": 20809738,
+    "bytes": 20810288,
     "byType": {
       "docs": 992,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7833793,
+      "docs": 7834343,
       "other": 224935,
       "config": 771761,
       "code": 4068069,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "6500d91d9b5c29a7f9ba8c2cf49b379ab8f22fb617fcd55ff222e3ee2a1dce97"
+    "hash": "ce210fddc0a9f36a6da29fe17acc764ff916d0d8305a34dcf0203f62502fcb4b"
   },
   "modules": [
     {
@@ -3497,8 +3497,8 @@
     {
       "path": "docs/reports/2026-12-18-session-inventory.md",
       "type": "docs",
-      "bytes": 6856,
-      "sha256": "c0fa040132c566f6963ed5936c3c93cfc8ea097f1fa18634b31ae0e15ff1c7a2"
+      "bytes": 7127,
+      "sha256": "c71baaccd8c22c83c276f4d845dd875fddd8a7000e0b62ff7fe61d54a11ee1b9"
     },
     {
       "path": "docs/reports/2026-12-18-stack-inventory.md",
@@ -5453,8 +5453,8 @@
     {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
       "type": "docs",
-      "bytes": 5284,
-      "sha256": "7046f3657de1ea6f8ab4397f60098f895f1a7b88cf9744574855e51bf248e93d"
+      "bytes": 5563,
+      "sha256": "59732a947a758af36f85032a02354692b6d2db60efac36e1343c304ac8cd416c"
     },
     {
       "path": "docs/sessions/active.md",
