@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.45.9",
+      "tag": "portal-v1.45.9",
+      "date": "2026-12-17",
+      "commit": "1215b8b",
+      "summary": "fix(push): add open-session action button and finish tags debt (#996)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.8",
       "tag": "portal-v1.45.8",
       "date": "2026-12-17",
@@ -136,6 +144,14 @@
       "date": "2026-12-17",
       "commit": "8c5e5b6",
       "summary": "chore(portal): refresh analytics and maps 2026-12-17 (#956)"
+    },
+    {
+      "project": "tgbridge",
+      "version": "1.33.5",
+      "tag": "tgbridge-v1.33.5",
+      "date": "2026-12-17",
+      "commit": "1215b8b",
+      "summary": "/find читает индекс одним проходом, форматы — одним модулем. tag-index.entries()"
     },
     {
       "project": "portal",
