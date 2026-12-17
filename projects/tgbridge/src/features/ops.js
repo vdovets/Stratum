@@ -9,6 +9,7 @@ const fs = require('fs');
 const { execSync } = require('child_process');
 const { getApi } = require('../dsh/client');
 const { contextLine } = require('../lib/context');
+const fmt = require('../lib/format');
 const plan = require('./plan');
 const { PORTAINER, PT_ENDPOINT, TLS_HOSTS, PORTAINER_TOKEN_FILE, WORKDIR, OPS_URL, OPS_TOKEN } = require('../config');
 
@@ -219,7 +220,7 @@ async function searchesText(limit = 10) {
   const items = (j.items || []).slice(0, limit);
   if (!items.length) return '🔎 История поиска пуста — спросите что-нибудь у агента, запрос запишется.';
   const lines = items.map((it) => {
-    const when = new Date(it.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const when = fmt.stamp(it.at);
     return `• ${when} — ${String(it.query).slice(0, 70)} (${it.count || 0})`;
   });
   return ['🔎 Последние запросы:', ...lines, '', 'Все — на https://searxng.offlinenet.io/history'].join('\n');

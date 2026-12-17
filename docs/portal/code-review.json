@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T11:14:28.616Z",
+  "updated": "2026-12-17T14:26:43.002Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -143,17 +143,18 @@
       "path": "infra/dsh-push",
       "test": "node --test infra/dsh-push/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:31.369Z",
-      "testsSummary": "pass 35, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "testsAt": "2026-12-17T14:26:42.923Z",
+      "testsSummary": "pass 36, fail 0",
+      "review": "pass",
+      "reviewNote": "diff 0.1.2: OPEN_ACTION в messages.js, фильтр actions в sw.js, notificationclick — только открытие ?session=; риск мутации хода отсутствует; тесты 36/36",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 14,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "testsStreak": 15,
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-17T14:26:43.002Z"
     },
     {
       "id": "dsh-pwa",

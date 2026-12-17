@@ -35,7 +35,7 @@ export const name = 'stratum-push'
 export const inject = ['webServer', 'credentials']
 
 /** Версия бандла: попадает в ответ `/push/status`, чтобы проверка не гадала. */
-export const VERSION = '0.1.1'
+export const VERSION = '0.1.2'
 /** Заголовок, которым клиент подтверждает, что он — вошедшая страница. */
 export const PUSH_TOKEN_HEADER = 'x-stratum-push'
 /** Имя мета-тега с одноразовым токеном в index.html. */

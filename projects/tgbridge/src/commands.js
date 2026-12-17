@@ -585,7 +585,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     const lines = rows.map((b) => {
       const mark = b.key === currentKey ? '➡️' : '•';
       const status = bindingModel.STATUS_LABEL[b.status] || b.status;
-      const checked = b.checkedAt ? new Date(b.checkedAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'никогда';
+      const checked = b.checkedAt ? require('./lib/format').stamp(b.checkedAt) : 'никогда';
       const where = b.threadId ? '#' + b.threadId : 'General';
       // Состояние темы в таблице: закрыта автоматикой архива или открыта (TZ docs/archive-sync.md).
       const topicState = b.threadId ? ` · тема ${b.topicClosed ? 'закрыта' : 'открыта'}` : '';
@@ -615,7 +615,7 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
     const rows = shown.map((s, i) => {
       const short = s.id.replace('session-', '').slice(0, 8);
       const where = topics.get(s.id) ? `тема ${topics.get(s.id)}` : 'без темы в боте';
-      const when = new Date(s.mtime).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const when = require('./lib/format').stamp(s.mtime);
       return `${i + 1}. **${s.title || 'без названия'}** (${short}) — ${when}, ${where}`;
     });
     const tail = `\n\nВсего сессий: ${all.length}, показаны последние ${Math.min(12, all.length)}.` +

@@ -216,7 +216,7 @@ test('статус показывает подписанные устройст�
   await routes.get('/push/status').handler(fakeRequest('GET', headers), status)
   assert.equal(status.status, 200)
   const body = JSON.parse(status.text)
-  assert.equal(body.version, '0.1.1')
+  assert.equal(body.version, '0.1.2')
   assert.equal(body.devices.length, 1)
   assert.equal(body.rules.toolError, false)
   assert.equal(body.quiet, false)

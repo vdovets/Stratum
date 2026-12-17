@@ -8,6 +8,7 @@
 const { state, save } = require('../store');
 const { send } = require('../lib/telegram');
 const { parseWhen } = require('../lib/time');
+const fmt = require('../lib/format');
 
 
 function addReminder(chatId, threadId, spec, text) {
@@ -17,7 +18,7 @@ function addReminder(chatId, threadId, spec, text) {
   const id = Math.random().toString(36).slice(2, 6);
   state.reminders.push({ id, chatId, threadId: threadId || 0, at, text: text.slice(0, 300) });
   save();
-  const when = new Date(at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const when = fmt.stamp(at);
   return { text: `⏰ Напомню ${when} (id ${id})` };
 }
 
@@ -25,7 +26,7 @@ function listReminders(chatId) {
   const all = (state.reminders || []).filter((r) => String(r.chatId) === String(chatId));
   if (!all.length) return 'Напоминаний нет.';
   return ['⏰ Напоминания:', ...all.sort((a, b) => a.at - b.at).map((r) => {
-    const when = new Date(r.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const when = fmt.stamp(r.at);
     return `• ${when} — ${r.text.slice(0, 60)} (id ${r.id})`;
   })].join('\n');
 }

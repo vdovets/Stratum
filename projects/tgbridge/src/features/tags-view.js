@@ -14,6 +14,7 @@
  */
 'use strict';
 const tags = require('./tags');
+const fmt = require('../lib/format');
 const topicsIndex = require('./topics-index');
 const { PORTAL_URL } = require('../config');
 
@@ -81,9 +82,7 @@ function compareFresh(a, b) {
  * из веба id строковый (`legacy-message:…`) — ссылки нет, и это честно.
  */
 function messageUrl(entry) {
-  if (!entry || !/^\d+$/.test(String(entry.messageId || ''))) return '';
-  const base = topicsIndex.topicUrl(entry.chatId, entry.threadId);
-  return base ? `${base}/${entry.messageId}` : '';
+  return fmt.messageUrl(entry);
 }
 
 /** Страница портала с открытым тегом: там полный вид, фильтры и аудит. */
@@ -140,11 +139,7 @@ function topicMessages(entries) {
 }
 
 function formatStamp(ts) {
-  const date = new Date(Number(ts) || 0);
-  if (!Number.isFinite(date.getTime()) || !ts) return '';
-  return date.toLocaleString('ru-RU', {
-    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow',
-  }).replace(',', '');
+  return fmt.stamp(ts);
 }
 
 function clip(text, max = 60) {
@@ -408,6 +403,13 @@ function tagPageKeyboard(items, options = {}) {
 /** Все записи индекса (не больше cap), страницами: list отдаёт ≤ 200 за раз. */
 function scanIndex(options = {}) {
   const index = options.index || require('./tag-index');
+  // Один проход по уже загруженному в память индексу вместо 10 страниц list()
+  // (долг P3 «/find читает индекс целиком»); старые тестовые индексы без entries() —
+  // через list() как раньше.
+  if (typeof index.entries === 'function') {
+    const all = index.entries();
+    return Array.isArray(all) ? all : [];
+  }
   const out = [];
   for (let page = 1; page <= INDEX_PAGES; page += 1) {
     const slice = index.list({ page, pageSize: 200 });
