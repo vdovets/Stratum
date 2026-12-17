@@ -4,14 +4,14 @@
  * @role Гейт «Простыми словами» в pr-ready/gh-pr: берёт журнал текущей сессии
  *       и проверяет строки тем же порогом, что session-close (ceil(шагов/40)).
  * @exports checkSessionBlocks
- * @invariants Только читает журнал; в CI без DSH_SESSION_ID шаг честно пропускается.
+ * @invariants Только читает журнал; без DSH_SESSION_ID — отказ (fail-closed).
  */
 import { blocksReport } from './recall.mjs'
 import { checkBlocks } from './session-close.mjs'
 
 export function checkSessionBlocks({ session = process.env.DSH_SESSION_ID || '', report } = {}) {
   if (!session) {
-    return { ok: true, skipped: true, out: 'DSH_SESSION_ID пуст — журнал сессии не определить; гейт «Простыми словами» пропущен' }
+    return { ok: false, out: 'DSH_SESSION_ID пуст — журнал сессии не определить; гейт «Простыми словами» невозможен (fail-closed)' }
   }
   let data = report
   if (data === undefined) {

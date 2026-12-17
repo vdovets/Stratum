@@ -2,10 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { checkSessionBlocks } from './session-blocks-check.mjs'
 
-test('без DSH_SESSION_ID шаг не блокирует PR (CI/локальная оболочка)', () => {
+test('без DSH_SESSION_ID гейт отказывает (fail-closed)', () => {
   const result = checkSessionBlocks({ session: '' })
-  assert.equal(result.ok, true)
-  assert.equal(result.skipped, true)
+  assert.equal(result.ok, false)
   assert.match(result.out, /DSH_SESSION_ID пуст/)
 })
 
