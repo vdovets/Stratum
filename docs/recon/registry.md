@@ -343,7 +343,7 @@
 | DC-99 | `experiments/e1-tags-lifecycle.md` | E1.2: `@stratum/tags` install/disable/rollback/reset в изолированном web; S0 восстановлен | ✅ 2026-12-14: живой профиль не тронут; 13/13 тестов |
 | DC-100 | `experiments/e2-bundle-semver.md` | E2.1: существующий `@stratum/tags` — бандл с semver; install/remove 0.1.1 в изолированном профиле | ✅ 2026-12-14: живой профиль не тронут |
 | DC-101 | `experiments/e2-canary.md` | E2.3: upstream-канарейка DSH через `@latest`, event-probe в одноразовом `DSH_HOME` | ✅ 2026-12-14: run 49297623777; DSH 0.3.0-rc.2, event probe green; pin 0.2.2-rc.5 |
-| DC-102 | `reports/2026-12-18-session-inventory.md` | инвентаризация сессий 18.12: состояния, 20 ready, открытые PR, долги ledger, что осталось | 🕓 2026-12-18: отчёт снят `session-dispatcher --inventory --json`; 266 карточек, 7 PR |
+| DC-124 | `reports/2026-12-18-session-inventory.md` | инвентаризация сессий 18.12: состояния, 20 ready, открытые PR, долги ledger, что осталось | 🕓 2026-12-18: отчёт снят `session-dispatcher --inventory --json`; 266 карточек, 7 PR |
 
 ## Внешние сервисы
 
