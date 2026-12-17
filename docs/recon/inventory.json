@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T18:08:31.527Z",
-  "commit": "3b878a46",
+  "generatedAt": "2026-12-17T18:09:13.012Z",
+  "commit": "f958df80",
   "totals": {
     "files": 2153,
-    "bytes": 20516769,
+    "bytes": 20516988,
     "byType": {
       "docs": 973,
       "other": 35,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 7691210,
       "other": 224935,
-      "config": 759393,
+      "config": 759612,
       "code": 3987897,
       "tests": 1518023,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "a9a0f2cedb419e087614ab86fc638ade476ca92c1baaf084c8a72b1c50bd3e78"
+    "hash": "71d297c40f17883646db7b1af3b372e5fb42a19cb3d378706089a154faa7f731"
   },
   "modules": [
     {
@@ -2879,8 +2879,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 26676,
-      "sha256": "f41b4b6d48cd1fa0e48d6805c20bb129f5ed516a5614fbce8705e43641d6da91"
+      "bytes": 26895,
+      "sha256": "d3d3f3608e951cb1f0aa88a583d20176d5588f347022c800cbf79157dd877f47"
     },
     {
       "path": "docs/portal/rules.md",
