@@ -10,6 +10,7 @@
     {
       "id": "block-1",
       "number": 1,
+      "area": "terminal",
       "title": "Терминал и безопасность",
       "goal": "Понять, из чего состоит команда, куда идут потоки и почему DSH спрашивает подтверждение.",
       "lessons": [
@@ -26,11 +27,13 @@
     }
   ],
   "planned": [
-    { "number": 2, "title": "Файлы и текст", "status": "дальше" },
-    { "number": 3, "title": "Git и версии", "status": "дальше" },
-    { "number": 4, "title": "Сервер и процессы", "status": "дальше" },
-    { "number": 5, "title": "Сеть и доступ", "status": "дальше" },
-    { "number": 6, "title": "Плагины и автоматизация", "status": "дальше" }
+    { "number": 2, "title": "Файлы и текст", "status": "дальше", "area": "files" },
+    { "number": 3, "title": "Git и версии", "status": "дальше", "area": "git" },
+    { "number": 4, "title": "Сервер и процессы", "status": "дальше", "area": "admin" },
+    { "number": 5, "title": "Сеть и доступ", "status": "дальше", "area": "network" },
+    { "number": 6, "title": "Плагины и автоматизация", "status": "дальше", "area": "ai" },
+    { "number": 7, "title": "Программирование и синтаксис", "status": "дальше", "area": "programming" },
+    { "number": 8, "title": "ИИ и автоматизация", "status": "дальше", "area": "ai" }
   ],
   "badges": [
     { "id": "first-lesson", "title": "Первый шаг", "text": "Первый урок пройден" },

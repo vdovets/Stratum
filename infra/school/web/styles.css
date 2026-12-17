@@ -109,6 +109,35 @@ pre {
 }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
+.fold {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 12px 0;
+  background: var(--surface);
+}
+.fold summary {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  list-style: none;
+}
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: "▸"; flex: none; color: var(--accent); }
+.fold[open] summary::before { content: "▾"; }
+.fold-body { padding: 0 14px 12px; }
+.fold-body > :first-child { margin-top: 0; }
+.code-fold { border-style: dashed; }
+.code-fold pre { margin: 0 14px 12px; }
+.concept { padding: 8px 0; border-top: 1px solid var(--border); }
+.concept:first-child { border-top: 0; padding-top: 0; }
+.concept h3 { margin: 0 0 4px; }
+.facts { margin: 0; padding-left: 20px; }
+.areas li { margin-bottom: 10px; }
+:target { scroll-margin-top: 80px; }
+
 .questions { list-style: none; padding: 0; margin: 0; }
 .questions > li {
   border-top: 1px solid var(--border);

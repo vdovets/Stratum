@@ -38,6 +38,7 @@ test('сборка: 3 урока, экзамен, главная, програм
   for (const url of [
     '/index.html',
     '/program.html',
+    '/english.html',
     '/lessons/lesson-01-command.html',
     '/lessons/lesson-02-streams.html',
     '/lessons/lesson-03-approval.html',
@@ -48,11 +49,23 @@ test('сборка: 3 урока, экзамен, главная, програм
     assert.ok(fs.existsSync(path.join(outDir, url.replace(/^\//, ''))), `нет ${url}`)
   }
   assert.equal(loadContent().lessons.size, 3)
-  assert.equal(loadContent().exams.get('exam-block-1').questions.length, 10)
+  const data = loadContent()
+  assert.equal(data.lessons.size, 3)
+  assert.equal(data.exams.get('exam-block-1').questions.length, 10)
+  assert.equal(data.english.size, 3)
+  assert.ok(data.areas.size >= 9)
+  assert.ok(data.concepts.size >= 8)
+  for (const lesson of data.lessons.values()) {
+    assert.ok(data.areas.has(lesson.area), `${lesson.id}: область`)
+    assert.ok(data.english.has(lesson.english), `${lesson.id}: английское слово`)
+    assert.ok(lesson.concepts.length > 0, `${lesson.id}: понятия`)
+    assert.ok(lesson.sources.length > 0, `${lesson.id}: источники`)
+    assert.ok(lesson.security && lesson.security.rollback, `${lesson.id}: безопасность`)
+  }
 })
 
 test('каждая страница имеет page-hash, и хеш сходится с содержимым', () => {
-  for (const url of ['/index.html', '/program.html', '/lessons/lesson-01-command.html', '/exams/exam-block-1.html']) {
+  for (const url of ['/index.html', '/program.html', '/english.html', '/lessons/lesson-01-command.html', '/exams/exam-block-1.html']) {
     const html = read(url)
     const hash = /<meta name="page-hash" content="([a-f0-9]{64})">/.exec(html)?.[1]
     assert.ok(hash, `нет page-hash у ${url}`)
@@ -75,7 +88,7 @@ test('версия и коммит не меняют хеш страницы', (
 
 test('versions.html перечисляет все страницы с их хешами', () => {
   const versions = read('/versions.html')
-  for (const url of ['/index.html', '/program.html', '/lessons/lesson-01-command.html', '/exams/exam-block-1.html']) {
+  for (const url of ['/index.html', '/program.html', '/english.html', '/lessons/lesson-01-command.html', '/exams/exam-block-1.html']) {
     const html = read(url)
     const hash = /<meta name="page-hash" content="([a-f0-9]{64})">/.exec(html)[1]
     assert.ok(versions.includes(url), `в версиях нет ${url}`)
@@ -85,7 +98,7 @@ test('versions.html перечисляет все страницы с их хе�
 
 test('внутренние ссылки и ассеты существуют в сборке', () => {
   const files = [
-    '/index.html', '/program.html', '/lessons/lesson-01-command.html',
+    '/index.html', '/program.html', '/english.html', '/lessons/lesson-01-command.html',
     '/lessons/lesson-02-streams.html', '/lessons/lesson-03-approval.html',
     '/exams/exam-block-1.html', '/versions.html', '/glossary.html',
   ]
@@ -111,6 +124,7 @@ test('PWA: манифест, service worker с версией и иконки', 
   const sw = read('/sw.js')
   assert.ok(new RegExp(`school-${VERSION}-[a-f0-9]{8}`).test(sw), 'в sw.js нет версии и отпечатка ассетов')
   assert.ok(sw.includes('/lessons/lesson-01-command.html'), 'в sw.js нет страниц для офлайна')
+  assert.ok(sw.includes('/english.html'), 'в sw.js нет страницы английского')
   assert.ok(sw.indexOf('fetch(event.request)') < sw.indexOf('caches.match(event.request)'), 'сеть должна быть раньше кэша')
 })
 
@@ -120,6 +134,8 @@ test('глоссарий строится из общего словаря', () 
   assert.match(html, /<code>sed<\/code>/)
   assert.match(html, /конвейер/)
   assert.match(read('/index.html'), /href="\/glossary\.html"/)
+  assert.match(html, /id="cmd-sed"/)
+  assert.match(read('/index.html'), /href="\/english\.html"/)
 })
 
 test('урок: вопросы, разбор и кнопка проверки; экзамен: 10 вопросов и практика', () => {
@@ -128,10 +144,36 @@ test('урок: вопросы, разбор и кнопка проверки; �
   assert.ok(lesson.includes('sed -n'))
   assert.ok(lesson.includes('данные-result') || lesson.includes('data-result'))
   assert.equal((lesson.match(/data-question=/g) || []).length, 3)
+  assert.ok(lesson.includes('class="fold english-fold"'))
+  assert.ok(lesson.includes('EN · execute — выполнять, запускать'))
+  assert.ok(lesson.includes('class="fold concepts-fold"'))
+  assert.ok(lesson.includes('class="fold code-fold"'))
+  assert.ok(lesson.includes('class="fold security-fold"'))
+  assert.ok(lesson.includes('class="fold sources-fold"'))
+  assert.ok(lesson.includes('/glossary.html#cmd-sed'))
+  assert.ok(lesson.includes('data-persist="english-lesson-01-command"'))
+  assert.ok(lesson.includes('data-persist="code-lesson-01-command-'))
   const exam = read('/exams/exam-block-1.html')
   assert.equal((exam.match(/data-question=/g) || []).length, 10)
   assert.ok(exam.includes('Практическое задание'))
   assert.ok(exam.includes('Показать образец ответа'))
+})
+
+test('английский и области: страница слов, подписи и программа', () => {
+  const english = read('/english.html')
+  assert.match(english, /Английский для кода/)
+  assert.match(english, /execute/)
+  assert.match(english, /execute the command/)
+  assert.match(english, /выполнить команду/)
+  assert.match(english, /href="\/lessons\/lesson-01-command\.html"/)
+  const program = read('/program.html')
+  for (const text of ['Области', 'Терминал и ОС', 'Программирование и синтаксис', 'Сквозные слои', 'Безопасность', '1 из 8']) {
+    assert.ok(program.includes(text), `в программе нет «${text}»`)
+  }
+  const lesson = read('/lessons/lesson-02-streams.html')
+  assert.ok(lesson.includes('EN · redirect — перенаправлять'))
+  assert.ok(lesson.includes('Синтаксис · Конвейер — цепочка команд, Перенаправление — замена адреса потока'))
+  assert.ok(read('/assets/app.js').includes('initFolds'))
 })
 
 test('главная: прогресс, бейджи, тетрадь ошибок, экспорт/импорт', () => {

@@ -8,12 +8,16 @@
 
 ```
 content/                     источник правды (JSON в git)
-  blocks.json                курс, блоки, 2–3 урока, экзамен, бейджи, план блоков 2–6
-  lessons/*.json             уроки: разделы, примеры, шпаргалка, вопросы
+  blocks.json                курс, блоки, 2–3 урока, экзамен, бейджи, план блоков 2–8
+  areas.json                 области и сквозные слои (безопасность, английский)
+  english.json               банк слов: слово, перевод, фраза, перевод фразы, заметка
+  concepts.json              банк понятий и синтаксиса: термин, простое объяснение, пример
+  lessons/*.json             уроки: разделы, примеры, шпаргалка, вопросы; area, english, concepts, security, sources
   exams/*.json               экзамен блока: вопросы, порог, практика, бейдж
 web/                         исходники статики
   styles.css                 общий стиль (светлый, без зависимостей)
   modules/progress.js        localStorage, оценки, бейджи, ошибки, экспорт/импорт
+  modules/app.js             главная: прогресс, уровни, тетрадь ошибок, PWA, память свёрнутых блоков
   modules/quiz.js            проверка урока, оценка, сохранение прогресса
   modules/exam.js            экзамен блока, порог 70%, бейдж
   modules/app.js             главная: прогресс, уровни, тетрадь ошибок, PWA
@@ -33,20 +37,28 @@ SCHOOL_OUT=/tmp/school SCHOOL_COMMIT=test node infra/school/build.mjs
 node --test infra/school/test/school.test.mjs
 ```
 
-В сборке: 3 урока блока 1, экзамен, главная, программа, глоссарий из общего словаря, `/versions.html`,
-`manifest.webmanifest`, `sw.js`, иконки (берутся из `infra/pwa/assets`).
+В сборке: 3 урока блока 1, экзамен, главная, программа с областями, `/english.html`,
+глоссарий из общего словаря, `/versions.html`, `manifest.webmanifest`, `sw.js`,
+иконки (берутся из `infra/pwa/assets`). Версия программы — 0.2.0.
 Каждая страница получает `<meta name="page-hash">` и хеш в подвале; хеш не
 зависит от версии и коммита. `/versions.html` перечисляет все страницы, версию,
 коммит, хеш и источник.
 
 ## Как добавить блок или урок
 
-1. Урок — JSON в `content/lessons/` (id, block, order, title, minutes, summary,
-   sections, quiz; у quiz минимум 2 варианта, `answer` — индекс правильного).
-2. Блок — в `content/blocks.json`: 2–3 урока, экзамен, бейдж.
+1. Урок — JSON в `content/lessons/` (id, block, order, area, title, minutes,
+   summary, english, concepts, sections, quiz, security, sources). У quiz минимум
+   2 варианта, `answer` — индекс правильного. `english` — id из `content/english.json`,
+   `concepts` — непустой список id из `content/concepts.json`, `security` — поля
+   what/risk/check/rollback, `sources` — файлы репозитория или внешние https-ссылки
+   с лицензией и датой проверки.
+2. Блок — в `content/blocks.json`: area, 2–3 урока, экзамен, бейдж. Плановые блоки
+   тоже указывают область.
 3. Экзамен — JSON в `content/exams/`.
-4. Собрать и прогнать тесты. Сборка упадёт, если урока нет, в блоке не 2–3
-   урока, ответ вне вариантов или хеш не сошёлся.
+4. Собрать, прогнать тесты и `bash scripts/check-secrets.sh`. Сборка упадёт, если
+   урока нет, в блоке не 2–3 урока, ответ вне вариантов, нет области/английского
+   слова/понятия/безопасности/источников, команда не найдена в общем словаре или
+   файл-источник не существует.
 
 ## Деплой
 
