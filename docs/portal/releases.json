@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.44.8",
+      "tag": "portal-v1.44.8",
+      "date": "2026-12-17",
+      "commit": "8f2054f",
+      "summary": "docs(l4): record viewer and ops test results (#988)"
+    },
+    {
+      "project": "portal",
       "version": "1.44.7",
       "tag": "portal-v1.44.7",
       "date": "2026-12-17",
