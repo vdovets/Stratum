@@ -233,3 +233,14 @@ timedatectl set-timezone Europe/Moscow
 | API-токен Portainer | файл на Диске → `portainer-token` | `GET /api/stacks` = 200, старый = 401 | `portainer-token.bak-20261203-2` |
 
 Файлы из `disk:/stratum-backups/inbox/` после переноса удалены.
+
+## Trivy — сканирование образов (17.12.2026)
+
+- Скрипт `scripts/trivy-install-scan.sh`: `--apply [--enable]` ставит пин `trivy` v0.77.0
+  (sha256 сверяется с `checksums.txt` релиза) в `/usr/local/bin/trivy`, кладёт обёртку и юниты
+  `trivy-scan.service/.timer` (еженедельно вс 05:00, Persistent); бэкап `inbox/backups/<штамп>-trivy`.
+- `--scan`: образы работающих контейнеров (или `--image <имя>`), HIGH/CRITICAL, JSON-разбор в
+  таблицу: CRITICAL/HIGH/fixable + топ CVE; отчёт `/var/lib/stratum/trivy-report.md`, состояние
+  `/var/lib/stratum/trivy-scan.json`; база в `/var/lib/stratum/trivy-cache`.
+- `--status` — версия/таймер/последний скан; `--rollback <бэкап>` — вернуть/удалить всё.
+- Запись в `docs/admin-scripts.md` — «Trivy (установка/скан)»; живой прогон — в `docs/history/`.

@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T09:19:43.919Z",
-  "commit": "13d59465",
+  "generatedAt": "2026-12-17T09:21:25.493Z",
+  "commit": "826d8b77",
   "totals": {
-    "files": 2048,
-    "bytes": 19815307,
+    "files": 2050,
+    "bytes": 19830543,
     "byType": {
-      "docs": 912,
+      "docs": 913,
       "other": 33,
       "config": 251,
       "code": 407,
       "tests": 259,
       "assets": 97,
       "data": 2,
-      "shell": 87
+      "shell": 88
     },
     "typeBytes": {
-      "docs": 7361261,
+      "docs": 7365924,
       "other": 222807,
       "config": 706997,
       "code": 3769286,
       "tests": 1457418,
       "assets": 5818499,
       "data": 158790,
-      "shell": 320249
+      "shell": 330822
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "305e85b9605baaf5323b0a255803a95422b3fb07349e452b82230061dee2d7a1"
+    "hash": "d5ca312e88dd3549247b7855a978854c300af16d5520710b31ed9dd53b746163"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 16380,
-      "sha256": "7eb0c8af78af301c34db2783ae3167ee0048a2397c429480634688d6ecfbf095"
+      "bytes": 17064,
+      "sha256": "4c99dcff9c9f683f981db49aca0449dfea92f7e001f66a88d035efc7328ce1d3"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2831,8 +2831,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 27375,
-      "sha256": "03d62fa9a531bbebce572aa1a7d4d9898997bdf5ae34fdac876b14aa72f4dde9"
+      "bytes": 28059,
+      "sha256": "036788cef768a45e77af15db0d0d003f0e361fcde9eccf3e574d3f402fffcbfa"
     },
     {
       "path": "docs/preflight.md",
@@ -3443,8 +3443,8 @@
     {
       "path": "docs/security.md",
       "type": "docs",
-      "bytes": 16017,
-      "sha256": "97bf351a6a0d4ef6f9580e93f5a1d0a12efdc199bd24605c72f30be747c3512b"
+      "bytes": 17058,
+      "sha256": "edb5cc7728e79dd6c1f446d60f904c3dc1e4d12459d617828f3f4207b8d4a8f4"
     },
     {
       "path": "docs/self-improvement.md",
@@ -5001,10 +5001,16 @@
       "sha256": "dca1158970f7d235208967b5bf8cfe93e27a82b0853a99734d3213c4ccba569e"
     },
     {
+      "path": "docs/sessions/2026-12-17-trivy-1.md",
+      "type": "docs",
+      "bytes": 2097,
+      "sha256": "42d446f859625534cb5dc3b3b9880c908edc60bf701618f9c4d175aa54e41193"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 40063,
-      "sha256": "a6b429cbe1da20944a60de3496296854b4cbf33ea48d49943f267889d18e4015"
+      "bytes": 40220,
+      "sha256": "52c1c7f98b900f7f04f01f1329011f61be8b14418391d67713c91b162a93e4bc"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12679,6 +12685,12 @@
       "type": "tests",
       "bytes": 9164,
       "sha256": "3e1bde65ace7c081a15b57fc63274eef49d7026d7547388b95ee52c792fe3a3f"
+    },
+    {
+      "path": "scripts/trivy-install-scan.sh",
+      "type": "shell",
+      "bytes": 10573,
+      "sha256": "c02005bc6baeef582a50a013331215a9680c2157af850d519133e930730ebda8"
     },
     {
       "path": "scripts/tune-wave-a.mjs",
