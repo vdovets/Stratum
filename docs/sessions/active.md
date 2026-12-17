@@ -41,6 +41,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | История админ-страницы плюс (доступ, inode, SLO, тренды) | `docs/history-admin-plus-1` | `.worktrees/history-admin-plus-1` | — | в работе | 2026-12-17 |
 | История админ-страницы портала | `docs/history-admin-1` | `.worktrees/history-admin-1` | — | в работе | 2026-12-17 |
 | История дайджеста 05:00 МСК и runbook’ов | `docs/history-digest-1` | `.worktrees/history-digest-1` | — | в работе | 2026-12-17 |
+| История ротаций MinIO/AWS и beszel | `docs/history-rotate-1` | `.worktrees/history-rotate-1` | — | в работе | 2026-12-17 |
 | История самообучения firewall | `docs/history-fw-learn-1` | `.worktrees/history-fw-learn-1` | — | в работе | 2026-12-17 |
 | Патчи хоста stratum — применение и история | `docs/patches-live-1` | `.worktrees/patches-live-1` | — | в работе | 2026-12-17 |
 | Перезагрузка хоста stratum — итог и история | `docs/host-reboot-1` | `.worktrees/host-reboot-1` | — | в работе | 2026-12-17 |
