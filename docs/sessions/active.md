@@ -18,7 +18,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Handoff 17.12 — budget, NPM keepalive, compose drift | `feat/session-budget-1` | `.worktrees/session-budget-1` | — | в работе | 2026-12-17 |
+| Handoff 17.12 — budget, NPM keepalive, drift и secrets | `feat/session-budget-1` | `.worktrees/session-budget-1` | — | в работе | 2026-12-17 |
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
 | L4 живой прогон tgbridge-test | `docs/portal-l4-deploy-1` | `.worktrees/portal-l4-deploy-1` | — | в работе | 2026-12-16 |
 | P3 — счёт ссылок в guard-facts и проверка строки 0025 в карте | `fix/guard-facts-links-1` | `.worktrees/guard-facts-links-1` | — | в работе | 2026-12-16 |
