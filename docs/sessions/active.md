@@ -35,6 +35,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Автоматика патчей и сертификаты на админ-странице | `feat/ops-auto-1` | `.worktrees/ops-auto-1` | — | в работе | 2026-12-17 |
 | Админ-страница портала (ОС, ядро, патчи, firewall, автоматика) | `feat/admin-page-1` | `.worktrees/admin-page-1` | — | в работе | 2026-12-17 |
 | Админ-страница — проверка доступа, inode/SMART, SLO и тренды | `feat/admin-plus-1` | `.worktrees/admin-plus-1` | — | в работе | 2026-12-17 |
+| Закрытие сессии Школы 0.2.0: история и карточки | `docs/school-deploy-1217` | `.worktrees/school-deploy-docs-1217` | — | в работе | 2026-12-17 |
 | История 404-фильтра NPM и canary/smoke | `docs/history-npm404-1` | `.worktrees/history-npm404-1` | — | в работе | 2026-12-17 |
 | История Plane — ротация секретов и restart-политика | `docs/history-plane-1` | `.worktrees/history-plane-1` | — | в работе | 2026-12-17 |
 | История Trivy, Spiral UI, autoContinue и рамки handoff | `docs/history-live-1` | `.worktrees/history-live-1` | — | в работе | 2026-12-17 |
@@ -47,7 +48,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Патчи хоста stratum — применение и история | `docs/patches-live-1` | `.worktrees/patches-live-1` | — | в работе | 2026-12-17 |
 | Перезагрузка хоста stratum — итог и история | `docs/host-reboot-1` | `.worktrees/host-reboot-1` | — | в работе | 2026-12-17 |
 | Политика restart: unless-stopped для Plane | `chore/plane-restart-1` | `.worktrees/plane-restart-1` | — | в работе | 2026-12-17 |
-| Портал: карты и страница «Плагины» Школы 0.2.0 | `fix/portal-maps-1217` | `.worktrees/portal-maps-1217` | — | в работе | 2026-12-17 |
 | Правка ротации Plane после инцидента AMQP_URL | `fix/plane-rotate-live-1` | `.worktrees/plane-rotate-fix-1` | — | в работе | 2026-12-17 |
 | Ротация MinIO/AWS Plane и beszel KEY/TOKEN | `feat/plane-minio-rotate-1` | `.worktrees/plane-minio-rotate-1` | — | в работе | 2026-12-17 |
 | Ротация секретов Plane — postgres и rabbitmq | `feat/plane-rotate-1` | `.worktrees/plane-rotate-1` | — | в работе | 2026-12-17 |
@@ -172,7 +172,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
 | Долги памяти и пресетов — recall, FTS5, memory-local, allow пресетов | `fix/memory-debts-1217` | `.worktrees/memory-debts-1217` | — | active | 2026-12-17 |
-| Школа ИТ: области, английский и понятия | `feat/school-areas-1217` | `.worktrees/school-areas-1217` | 1029 | ждёт мержа | 2026-12-17 |
 | видимый итог «без ИИ» в плане и чате, правило R-27, инструмент и твик | `feat/session-ai-visible-1217` | `.worktrees/session-ai-visible-1217` | 981 | выложено | 2026-12-17 |
 | Handoff — оставшиеся долги после журнала, регламента и minimum | `—` | `—` | — | handoff | 2026-12-16 |
 | Handoff — память, пресеты и memory_search после мержа | `—` | `—` | — | handoff | 2026-12-16 |
