@@ -13,9 +13,8 @@ Read-only срез по handoff 17.12 (P1.4–P1.5). Скрипт — `scripts/a
 - **SSH**: `passwordauthentication no`, `pubkeyauthentication yes`,
   `permitrootlogin prohibit-password`, `permitemptypasswords no`,
   `kbdinteractiveauthentication no`, `maxauthtries 6`.
-- **Ключи**: `/root/.ssh/authorized_keys` — 1 ключ (600); у `agent` — 2 ключа
-  (600). Содержимое не читалось; нужно подтвердить владельца каждого ключа
-  (временные/старые отозвать).
+- **Ключи**: `/root/.ssh/authorized_keys` — 1 ключ (600); у `agent` — 2 (600). Ревизия 17.12 по отпечаткам/комментариям (без ключей): оба ключа `agent` известны
+  — `agent@hk-de-01` (он же в root) и `dsh-agent@stratum`; неизвестных/временных нет, отзывать нечего.
 - **fail2ban**: 2 jail — `sshd`, `npm-auth`.
 - **auditd**: было 0 правил (службы нет); 17.12 установлен скриптом `scripts/auditd-install.sh`, active/enabled, rules=6; бэкап `20261217T085413Z-auditd`.
 - **Патчи**: apt upgradable=22, security=3, `reboot_required=yes`;
