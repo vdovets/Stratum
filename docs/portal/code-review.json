@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T11:14:19.638Z",
+  "updated": "2026-12-17T11:14:28.616Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -336,17 +336,18 @@
       "path": "infra/memory-search",
       "test": "node --test infra/memory-search/service.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:35.194Z",
+      "testsAt": "2026-12-17T11:14:28.534Z",
       "testsSummary": "pass 2, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "pass",
+      "reviewNote": "17.12 refresh.sh: non-fatal local FTS5 catch-up + memory-health record from dsh; service test updated; P1 0",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 6,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "testsStreak": 7,
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-17T11:14:28.615Z"
     },
     {
       "id": "plane-hook",
