@@ -9,7 +9,7 @@ Read-only срез по handoff 17.12 (P1.4–P1.5). Скрипт — `scripts/a
 - **ufw**: active; открыты 2222/tcp, 80/tcp, 443/tcp и 172.20.0.1:8099/tcp с
   172.20.0.0/16. Лишних публичных портов в выводе нет.
 - **Службы**: fail2ban active/enabled; unattended-upgrades active/enabled;
-  **auditd inactive, not-found** (пакет/служба не установлены) — пробел.
+  **auditd установлен 17.12** (active/enabled, 6 правил; см. `docs/history/2026-12-17-auditd.md`).
 - **SSH**: `passwordauthentication no`, `pubkeyauthentication yes`,
   `permitrootlogin prohibit-password`, `permitemptypasswords no`,
   `kbdinteractiveauthentication no`, `maxauthtries 6`.
@@ -17,7 +17,7 @@ Read-only срез по handoff 17.12 (P1.4–P1.5). Скрипт — `scripts/a
   (600). Содержимое не читалось; нужно подтвердить владельца каждого ключа
   (временные/старые отозвать).
 - **fail2ban**: 2 jail — `sshd`, `npm-auth`.
-- **auditd**: правил 0 (службы нет).
+- **auditd**: было 0 правил (службы нет); 17.12 установлен скриптом `scripts/auditd-install.sh`, active/enabled, rules=6; бэкап `20261217T085413Z-auditd`.
 - **Патчи**: apt upgradable=22, security=3, `reboot_required=yes`;
   unattended-upgrades включён (Periodic Update-Package-Lists=1,
   Unattended-Upgrade=1), авто-перезагрузка в выводе не задана.
@@ -27,9 +27,9 @@ Read-only срез по handoff 17.12 (P1.4–P1.5). Скрипт — `scripts/a
 
 ## Что делать (P1/P2, НЕ выполнено в этом PR)
 
-1. **auditd**: установить (`apt-get install auditd`), включить службу, базовые
-   правила (execve/логины/изменение ключевых файлов), проверить `auditctl -l` —
-   отдельным PR/скриптом + окно, нужен «да».
+1. **auditd**: ✅ выполнено 17.12 — установлен и включён скриптом
+   `scripts/auditd-install.sh` (`active=enabled`, 6 правил), бэкап
+   `20261217T085413Z-auditd`; история — `docs/history/2026-12-17-auditd.md`.
 2. **Патчи**: применить 3 security-обновления (и остальные 22) с бэкапом,
    затем контролируемо перезагрузить хост в окно (дождаться ответа провайдера по
    RAM/ядрам не требуется); до этого — алерт в дайджест.
