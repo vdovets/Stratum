@@ -1,5 +1,5 @@
 ---
-topic: Session budget — рамка перехода в поле ввода (E6.16)
+topic: Handoff 17.12 — Session budget + NPM upstream keepalive
 branch: feat/session-budget-1
 worktree: .worktrees/session-budget-1
 pr: —
@@ -14,10 +14,12 @@ guards: логик 1, навигатор 1, методист 1
 ## Сделано
 - `infra/dsh-session-handoff` 0.2.2: `sessionBudget`, поля `state`, слот `conversation.composer.dock` (id `session-handoff-budget`, опрос 15 с), кнопка handoff.
 - Тесты 10/10; README/CHANGELOG, `docs/dsh-plugins.md`, портал «Плагины», каталог и инвентарь обновлены.
+- `scripts/npm-upstream-keepalive.sh` (+ тест 7/7): статические upstream-группы keepalive 32, `map $http_upgrade`, бэкап → `nginx -t` → reload → автооткат, `--check` дрейфа, `--smoke`; `docs/npm-upstream-keepalive.md`, строка в `docs/admin-scripts.md`.
 ## Проверки
-- `node --test infra/dsh-session-handoff/test/*.test.mjs` — 10/10; `node --check` index/client; `check-secrets`, `links-check`, `inventory --check`, `portal-sync --check`, `code-review-loop --check` — чисто.
+- `node --test infra/dsh-session-handoff/test/*.test.mjs` — 10/10; `node --test scripts/npm-upstream-keepalive.test.mjs` — 7/7; `nginx -t -c` временного конфига в контейнере npm — ok; `node --check`, `check-secrets`, `links-check`, `inventory --check`, `portal-sync --check`, `code-review-loop --check` — чисто.
 ## Открыто
-- Live: после мержа и «да» владельца `scripts/dsh-install-plugins.sh <stamp> dsh-session-handoff` + рестарт DSH; E6.16 → `done` после живой проверки рамки.
+- NPM keepalive live НЕ применён: ждёт «да» владельца (`--apply`, затем `--smoke` до/после, `docs/history/`).
+- Live-плагин: после мержа и «да» владельца `scripts/dsh-install-plugins.sh <stamp> dsh-session-handoff` + рестарт DSH; E6.16 → `done` после живой проверки рамки.
 - долгов заведено: 0 / в очередь: 0.
 ## Сомнения
 - `requests` считает `request/header` (как раньше) — порог 25 редко достигается, но 65% и 60k от него не зависят.
@@ -25,5 +27,5 @@ guards: логик 1, навигатор 1, методист 1
 ## Публикация
 нет
 ## Дифф
-- `infra/dsh-session-handoff/`, `docs/dsh-plugins.md`, `docs/portal/plugins.md`, `docs/portal/catalog.json`, `docs/recon/inventory*`, карточка сессии.
+- `infra/dsh-session-handoff/`, `scripts/npm-upstream-keepalive.{sh,test.mjs}`, `docs/npm-upstream-keepalive.md`, `docs/admin-scripts.md`, `docs/dsh-plugins.md`, `docs/portal/plugins.md`, `docs/portal/catalog.json`, `docs/recon/inventory*`, карточка сессии.
 Простыми словами: в поле ввода появилась рамка с процентом контекста, долей кэша и экономией токенов, а кнопка сразу делает handoff и открывает новую сессию.

@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T08:07:26.271Z",
-  "commit": "5ff261bb",
+  "generatedAt": "2026-12-17T08:11:36.641Z",
+  "commit": "23983bd8",
   "totals": {
-    "files": 2013,
-    "bytes": 19658181,
+    "files": 2016,
+    "bytes": 19684254,
     "byType": {
-      "docs": 892,
+      "docs": 893,
       "other": 33,
       "config": 249,
       "code": 404,
-      "tests": 255,
+      "tests": 256,
       "assets": 97,
       "data": 2,
-      "shell": 81
+      "shell": 82
     },
     "typeBytes": {
-      "docs": 7284173,
+      "docs": 7290864,
       "other": 222807,
       "config": 706568,
       "code": 3745950,
-      "tests": 1435239,
+      "tests": 1442415,
       "assets": 5818499,
       "data": 158790,
-      "shell": 286155
+      "shell": 298361
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "daadfaeea0a3a6d1a5fe5877e2099149fca09022de242f1c3276302395f1b0a8"
+    "hash": "af2f9a9b893ae76efe00897c5f87cab805e0fce02213e116ba3da32fb022e7eb"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 10862,
-      "sha256": "178962f62be278a5d0d3b0858a3b9fea3532558246eab80a94fc71590af3095c"
+      "bytes": 11651,
+      "sha256": "ab2272aa5e754524008efef4c3f67e5ef26216792244bcf19479835413791c96"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2215,6 +2215,12 @@
       "type": "docs",
       "bytes": 16274,
       "sha256": "4c058ada5a8680480f87ebf1c4216749d4efdddab6e1c5764b3b9fcadd273b1c"
+    },
+    {
+      "path": "docs/npm-upstream-keepalive.md",
+      "type": "docs",
+      "bytes": 5210,
+      "sha256": "832ceba3ff1184ba218f14e78b897e66be6dd8f96ce2b5a50ffe7ce3f6eb40b0"
     },
     {
       "path": "docs/offsite-backup.md",
@@ -4877,8 +4883,8 @@
     {
       "path": "docs/sessions/2026-12-17-session-budget.md",
       "type": "docs",
-      "bytes": 2698,
-      "sha256": "bcaaa846be09e6e3649585a627768afa5852d6a66d053dad039a23daf5a47771"
+      "bytes": 3390,
+      "sha256": "9fcb8b2e8a682375e407cb6300c4fcd3d142b4a6da4ba3bb5f783f6a737025e1"
     },
     {
       "path": "docs/sessions/active.md",
@@ -11743,6 +11749,18 @@
       "type": "code",
       "bytes": 3702,
       "sha256": "12bddf963ad443d91ff5d7a7b7856c2b7748f93ab0ccbbc7a981377d265155f4"
+    },
+    {
+      "path": "scripts/npm-upstream-keepalive.sh",
+      "type": "shell",
+      "bytes": 12206,
+      "sha256": "e5c0eb6241b920d3158082b3c0a4bb94afb962cc2d9f412c78f99caa75bf93ae"
+    },
+    {
+      "path": "scripts/npm-upstream-keepalive.test.mjs",
+      "type": "tests",
+      "bytes": 7176,
+      "sha256": "aa4c74a36f13d370e4b90d2bce6d611de2de05453a18a249519a5eef34381a07"
     },
     {
       "path": "scripts/one-gate.mjs",

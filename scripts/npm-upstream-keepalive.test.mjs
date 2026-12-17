@@ -1,0 +1,155 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, dirname } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const SCRIPT = join(ROOT, 'scripts', 'npm-upstream-keepalive.sh')
+
+const CONF = (host, scheme = 'http', port = 80) => `server {
+  set $forward_scheme ${scheme};
+  set $server         "${host}";
+  set $port           ${port};
+
+  server_name example.test;
+
+  location / {
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $http_connection;
+    proxy_http_version 1.1;
+
+    # Proxy!
+    include conf.d/include/proxy.conf;
+  }
+}
+`
+
+function setup() {
+  const root = mkdtempSync(join(tmpdir(), 'npm-keepalive-'))
+  mkdirSync(join(root, 'nginx', 'proxy_host'), { recursive: true })
+  mkdirSync(join(root, 'nginx', 'custom'), { recursive: true })
+  writeFileSync(join(root, 'nginx', 'proxy_host', '1.conf'), CONF('stub', 'http', 80))
+  writeFileSync(join(root, 'nginx', 'proxy_host', '2.conf'), CONF('dozzle', 'https', 9443))
+  writeFileSync(join(root, 'nginx', 'custom', 'http_top.conf'), 'keepalive_requests 10000;\n')
+  return root
+}
+
+function run(root, args, envExtra = {}) {
+  return spawnSync('bash', [SCRIPT, ...args], {
+    env: {
+      ...process.env,
+      NPM_DATA_DIR: root,
+      NPM_BACKUP_ROOT: join(root, 'backups'),
+      NPM_NGINX_TEST_CMD: 'true',
+      NPM_NGINX_RELOAD_CMD: 'true',
+      ...envExtra,
+    },
+    encoding: 'utf8',
+  })
+}
+
+test('apply: patched configs, upstreams with keepalive, http_top include', () => {
+  const root = setup()
+  const original1 = readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8')
+  const originalTop = readFileSync(join(root, 'nginx/custom/http_top.conf'), 'utf8')
+  const r = run(root, ['--apply', '--keepalive', '32'])
+  assert.equal(r.status, 0, r.stderr)
+  const c1 = readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8')
+  assert.match(c1, /stratum-upstream-keepalive/)
+  assert.doesNotMatch(c1, /include conf\.d\/include\/proxy\.conf;/)
+  assert.match(c1, /proxy_pass http:\/\/stratum_up_1\$request_uri;/)
+  assert.match(c1, /proxy_set_header Connection \$stratum_connection_upgrade;/)
+  assert.match(c1, /proxy_set_header Host \$forward_host;/)
+  assert.match(c1, /add_header X-Served-By \$host;/)
+  const c2 = readFileSync(join(root, 'nginx/proxy_host/2.conf'), 'utf8')
+  assert.match(c2, /proxy_pass https:\/\/stratum_up_2\$request_uri;/)
+  const up = readFileSync(join(root, 'nginx/custom/upstreams.conf'), 'utf8')
+  assert.match(up, /map \$http_upgrade \$stratum_connection_upgrade/)
+  assert.match(up, /upstream stratum_up_1 \{\n    server stub:80;\n    keepalive 32;\n\}/)
+  assert.match(up, /upstream stratum_up_2 \{\n    server dozzle:9443;\n    keepalive 32;\n\}/)
+  const top = readFileSync(join(root, 'nginx/custom/http_top.conf'), 'utf8')
+  assert.ok(top.startsWith(originalTop))
+  assert.match(top, /include \/data\/nginx\/custom\/upstreams\.conf;/)
+  const backups = readdirSync(join(root, 'backups'))
+  assert.equal(backups.length, 1)
+  assert.ok(existsSync(join(root, 'backups', backups[0], 'rollback.sh')))
+  assert.equal(readFileSync(join(root, 'backups', backups[0], 'proxy_host/1.conf'), 'utf8'), original1)
+  assert.equal(run(root, ['--check']).status, 0)
+})
+
+test('apply is idempotent: second run changes nothing and makes no backup', () => {
+  const root = setup()
+  assert.equal(run(root, ['--apply']).status, 0)
+  const before = readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8')
+  const backupsBefore = readdirSync(join(root, 'backups')).length
+  const r = run(root, ['--apply'])
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /изменений нет/)
+  assert.equal(readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8'), before)
+  assert.equal(readdirSync(join(root, 'backups')).length, backupsBefore)
+})
+
+test('rollback restores original configs and removes upstreams.conf', () => {
+  const root = setup()
+  const original1 = readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8')
+  const original2 = readFileSync(join(root, 'nginx/proxy_host/2.conf'), 'utf8')
+  const originalTop = readFileSync(join(root, 'nginx/custom/http_top.conf'), 'utf8')
+  assert.equal(run(root, ['--apply']).status, 0)
+  const bak = join(root, 'backups', readdirSync(join(root, 'backups'))[0])
+  const r = run(root, ['--rollback', bak])
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8'), original1)
+  assert.equal(readFileSync(join(root, 'nginx/proxy_host/2.conf'), 'utf8'), original2)
+  assert.equal(readFileSync(join(root, 'nginx/custom/http_top.conf'), 'utf8'), originalTop)
+  assert.equal(existsSync(join(root, 'nginx/custom/upstreams.conf')), false)
+})
+
+test('failed nginx -t auto-rolls back files', () => {
+  const root = setup()
+  const original1 = readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8')
+  const originalTop = readFileSync(join(root, 'nginx/custom/http_top.conf'), 'utf8')
+  const counter = join(root, 'counter')
+  const stub = join(root, 'test.sh')
+  writeFileSync(stub, `#!/usr/bin/env bash\nn=$(cat "${counter}" 2>/dev/null || echo 0); n=$((n+1)); echo "$n" > "${counter}"; [ "$n" -eq 1 ]\n`)
+  const r = run(root, ['--apply'], { NPM_NGINX_TEST_CMD: `bash ${JSON.stringify(stub)}` })
+  assert.notEqual(r.status, 0)
+  assert.match(r.stderr, /авто-откат/)
+  assert.equal(readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8'), original1)
+  assert.equal(readFileSync(join(root, 'nginx/custom/http_top.conf'), 'utf8'), originalTop)
+  assert.equal(existsSync(join(root, 'nginx/custom/upstreams.conf')), false)
+})
+
+test('drift: dynamic config after apply makes --check fail', () => {
+  const root = setup()
+  assert.equal(run(root, ['--apply']).status, 0)
+  writeFileSync(join(root, 'nginx/proxy_host/1.conf'), CONF('stub', 'http', 80))
+  const r = run(root, ['--check'])
+  assert.notEqual(r.status, 0)
+  assert.match(r.stdout + r.stderr, /drift/)
+})
+
+test('unknown config format is rejected before writing', () => {
+  const root = setup()
+  writeFileSync(join(root, 'nginx/proxy_host/3.conf'), 'server { location / { return 200; } }\n')
+  const original1 = readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8')
+  const r = run(root, ['--apply'])
+  assert.notEqual(r.status, 0)
+  assert.match(r.stderr, /формат не распознан/)
+  assert.equal(readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8'), original1)
+  assert.equal(existsSync(join(root, 'nginx/custom/upstreams.conf')), false)
+})
+
+test('status reports counts without failing', () => {
+  const root = setup()
+  const r = run(root, ['--status'])
+  assert.equal(r.status, 0)
+  assert.match(r.stdout, /total=2 patched=0 dynamic=2/)
+  assert.equal(run(root, ['--apply']).status, 0)
+  const r2 = run(root, ['--status'])
+  assert.equal(r2.status, 0)
+  assert.match(r2.stdout, /total=2 patched=2 dynamic=0/)
+  assert.match(r2.stdout, /nginx_test=ok/)
+})
