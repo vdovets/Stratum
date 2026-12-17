@@ -326,6 +326,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/beszel-key-rotate.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Ротация пары beszel KEY/TOKEN (hub↔agent): новый SSH-ключ хаба,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/beszel-key-rotate.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/bridge-health.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -1862,6 +1876,20 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "Перенос открытых задач из пространства `stratum` в проект-список",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-minio-rotate.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Ротация MinIO/AWS-ключей Plane (MINIO_ROOT_USER, MINIO_ROOT_PASSWORD,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-minio-rotate.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {
