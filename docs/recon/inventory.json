@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T11:44:51.180Z",
-  "commit": "6f0aa44b",
+  "generatedAt": "2026-12-17T11:46:32.572Z",
+  "commit": "e3282cb3",
   "totals": {
     "files": 2089,
-    "bytes": 20061008,
+    "bytes": 20061659,
     "byType": {
       "docs": 935,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7471119,
+      "docs": 7471770,
       "other": 222807,
       "config": 714933,
       "code": 3862660,
@@ -28,7 +28,7 @@
     "modules": 38,
     "codeModules": 29,
     "pages": 68,
-    "entities": 373,
+    "entities": 374,
     "entityByType": {
       "ST": 23,
       "DM": 36,
@@ -38,14 +38,14 @@
       "DT": 17,
       "NW": 3,
       "BT": 8,
-      "PR": 74,
+      "PR": 75,
       "DC": 119,
       "EX": 12,
       "PL": 38,
       "EN": 3,
       "RC": 10
     },
-    "hash": "129fe560329da8e86adcf46529f20fa9b85590c3c193f9eb032c48dce6b0f99f"
+    "hash": "745beab983d12c83cc01f1d3b57b635c80a8f55f4787aec5d9e56d4dfaf471c1"
   },
   "modules": [
     {
@@ -2465,8 +2465,8 @@
     {
       "path": "docs/portal-map.md",
       "type": "docs",
-      "bytes": 22265,
-      "sha256": "dfc058099d69be903972ef659470910188b029049ac8714a3a1e45dc8e71b1c7"
+      "bytes": 22566,
+      "sha256": "e3db540209c6b815132dc0cbf40f8d83c36da524a0dc3d031b99a74f7b3bce3b"
     },
     {
       "path": "docs/portal-pulse.md",
@@ -3257,8 +3257,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 78943,
-      "sha256": "9e1a5c0eba00f052306a04e1cf2430a3a839832168f96ce8cf6b4b237a51685d"
+      "bytes": 79293,
+      "sha256": "39bd60a283d964f1edadbaefa72442838e2cd3eeb9c724c9fe69859f082f6d51"
     },
     {
       "path": "docs/recon/run-report.md",
