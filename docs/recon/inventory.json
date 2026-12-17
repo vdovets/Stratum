@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T10:45:42.581Z",
-  "commit": "6d3c58e0",
+  "generatedAt": "2026-12-17T10:46:16.955Z",
+  "commit": "5bf13d5e",
   "totals": {
     "files": 2070,
-    "bytes": 19935154,
+    "bytes": 19935885,
     "byType": {
       "docs": 926,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7420477,
+      "docs": 7421208,
       "other": 222807,
       "config": 712145,
       "code": 3803694,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "23918a9df2c71cac7ab717bb76be5c588f530c406bd7d29f85618e373d750e9d"
+    "hash": "9c626cb1b309b5ed957314720a5d53aa49c688bc4ee13f91e3efa33f07941914"
   },
   "modules": [
     {
@@ -2711,8 +2711,8 @@
     {
       "path": "docs/portal/plane.md",
       "type": "docs",
-      "bytes": 16901,
-      "sha256": "c2e07df5b470b3ae22fa028d7b4b10cd2552e52a186beb4fd8ac22037948ab45"
+      "bytes": 17632,
+      "sha256": "ce1e04921fbf4d0d6225c596c58df7aefefdfca06b5a391e06273667d965cc62"
     },
     {
       "path": "docs/portal/plugins_page.py",

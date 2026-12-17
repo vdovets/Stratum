@@ -207,3 +207,11 @@ Plane живёт на `plane.offlinenet.io` и связан с DSH и Telegram �
   и проектов — только через API или интерфейс, не правкой базы.
 - Если приглашение создано ошибочно — `DELETE /api/v1/workspaces/{slug}/invitations/{id}/`;
   удалённое приглашение не влияет на участников, которые уже приняты.
+
+## Секреты и рестарт (17.12.2026)
+
+- `POSTGRES_PASSWORD` и `RABBITMQ_DEFAULT_PASS` ротированы скриптом `scripts/plane-secrets-rotate.mjs`;
+  `AMQP_URL` больше не содержит литерального пароля, проверка — `compose-secrets-scan --check` (0 хитов).
+- Всем сервисам Plane возвращена политика `restart: unless-stopped`; в repo compose она уже есть,
+  живьём применяет `scripts/plane-restart-policy.mjs --apply` (бэкап и авто-откат).
+- Осталось ротировать MinIO/AWS-ключи и beszel `KEY`/`TOKEN` (отдельный план, см. `docs/compose-secrets.md`).
