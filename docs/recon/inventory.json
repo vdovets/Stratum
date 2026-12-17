@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T10:23:52.470Z",
-  "commit": "6fe35163",
+  "generatedAt": "2026-12-17T10:28:48.766Z",
+  "commit": "143d8d45",
   "totals": {
-    "files": 2056,
-    "bytes": 19863284,
+    "files": 2062,
+    "bytes": 19881390,
     "byType": {
-      "docs": 916,
+      "docs": 922,
       "other": 33,
       "config": 251,
       "code": 409,
@@ -16,14 +16,14 @@
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7385259,
+      "docs": 7403262,
       "other": 222807,
       "config": 710934,
       "code": 3775968,
       "tests": 1459946,
       "assets": 5818499,
       "data": 158790,
-      "shell": 331081
+      "shell": 331184
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "e2e525b59826e1d1bc7560629af6449f718e85a72361760ad96817bf70d54ab7"
+    "hash": "e11e335de3c5f883bed368dea9cc5455e4f3fc11201fb26a9a35ace33bd331b1"
   },
   "modules": [
     {
@@ -785,8 +785,8 @@
     {
       "path": "docs/brand.md",
       "type": "docs",
-      "bytes": 19584,
-      "sha256": "ecd22599106dd152fbbbe18b22bf4b1a3f951fc5256f33ec5c3c5d8f9cd65a4a"
+      "bytes": 19784,
+      "sha256": "f3582bed725e2d12f6662c2107ff2e2bff2da943a36d9126d5aaf46c47ad89b2"
     },
     {
       "path": "docs/changes/2026-12-14-e2-guards.json",
@@ -995,8 +995,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 112740,
-      "sha256": "b589e2a6a863e1f68a687701a8475d873f1283ef4474781849d27d64bd1cf99c"
+      "bytes": 113349,
+      "sha256": "41183c8e5b88fc34bdae74a21574a59a7872d3028b49798216017359ea8355e2"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -1539,6 +1539,12 @@
       "sha256": "2a780b3476296340a5eab4f54943bd2700199c0f05b3b04fa36357dcd6665715"
     },
     {
+      "path": "docs/history/2026-12-17-auto-continue-tweak.md",
+      "type": "docs",
+      "bytes": 2611,
+      "sha256": "b7115aba2fb73b06042bf6bd1f11866517c2f2eefd3b67ad22415e3bf54c9229"
+    },
+    {
       "path": "docs/history/2026-12-17-dispatcher-v1.md",
       "type": "docs",
       "bytes": 9409,
@@ -1549,6 +1555,12 @@
       "type": "docs",
       "bytes": 5513,
       "sha256": "09539d4971fc900779fa4d47fdd7ca4be17f49197cd5c809656c89c84deeba13"
+    },
+    {
+      "path": "docs/history/2026-12-17-handoff-banner.md",
+      "type": "docs",
+      "bytes": 2689,
+      "sha256": "11e6dd79bd7e0f703b2ef280b7a1c697cce6ca7182a37adad4f5029e86a6d687"
     },
     {
       "path": "docs/history/2026-12-17-host-patches.md",
@@ -1641,10 +1653,22 @@
       "sha256": "65e36d9cc0eb14e75571688eaf8f7dde46f88a2d1eb76292216f4c8dac3c5266"
     },
     {
+      "path": "docs/history/2026-12-17-spiral-ui-live.md",
+      "type": "docs",
+      "bytes": 2325,
+      "sha256": "a6e1145abc713fea6ccbbfd37bcc1ef1c081158ec20161111dc4d84f35f9b6f1"
+    },
+    {
       "path": "docs/history/2026-12-17-swap-reset.md",
       "type": "docs",
       "bytes": 1972,
       "sha256": "2783657f2c7a13b9484de2143c671dd1b20b2b1d82140a5288417cc3ac22ea90"
+    },
+    {
+      "path": "docs/history/2026-12-17-trivy.md",
+      "type": "docs",
+      "bytes": 1883,
+      "sha256": "7d06dc15126a76db62c9113754e5602130f3d21858d9ccfb3a51073bbddf8bee"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -2147,8 +2171,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 176959,
-      "sha256": "48066a09e419f0b3531f30e860c9049ac77a4a45f5ae6c0b7552adff90fcdd1e"
+      "bytes": 177243,
+      "sha256": "c806c668446fde4d86b230c2470db032f43f1df58704bd23e8e354e65b17dfe5"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3283,6 +3307,12 @@
       "type": "docs",
       "bytes": 144185,
       "sha256": "2a4f6d48068c403c80c7fbe0e189f12aac3d6a1fea5a8ce6eefd7f1eac412a93"
+    },
+    {
+      "path": "docs/reports/2026-12-17-trivy.md",
+      "type": "docs",
+      "bytes": 4241,
+      "sha256": "318d2fca955e71070e828e2835d0e8f904d01e109fee3307617bbf2149534fc8"
     },
     {
       "path": "docs/reports/2026-12-17-tuning-round2-plan.md",
@@ -4977,6 +5007,12 @@
       "sha256": "2667971b09f3dad2bae17fddfae3c872d0770008b1a447ae0eb10a019f1a9013"
     },
     {
+      "path": "docs/sessions/2026-12-17-history-live-1.md",
+      "type": "docs",
+      "bytes": 2998,
+      "sha256": "ba71f117d9846beb1a34eec4c161f60dcdad343abf7e528502d7ea0a826ec6a7"
+    },
+    {
       "path": "docs/sessions/2026-12-17-host-reboot-1.md",
       "type": "docs",
       "bytes": 2641,
@@ -5027,8 +5063,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 40772,
-      "sha256": "1e5a7d141dab70ee5d6284ea4b61f83758fb5491a89a6f671e452f8c4b37e599"
+      "bytes": 40935,
+      "sha256": "f6173ec04951407929fcf386776c99edb54cf77d3b0d635a43f288d339023199"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12725,8 +12761,8 @@
     {
       "path": "scripts/trivy-install-scan.sh",
       "type": "shell",
-      "bytes": 10573,
-      "sha256": "c02005bc6baeef582a50a013331215a9680c2157af850d519133e930730ebda8"
+      "bytes": 10676,
+      "sha256": "353a67111054539854d0b143a35c77ad556e49de1f8cc46b1348cdeb74e5cded"
     },
     {
       "path": "scripts/tune-wave-a.mjs",
