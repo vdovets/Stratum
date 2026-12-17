@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T15:10:57.407Z",
+  "generatedAt": "2026-12-17T15:15:25.187Z",
   "base": "origin/main",
-  "branch": "fix/tgbridge-debts-2",
+  "branch": "docs/tgbridge-1.33.5-deploy-1",
   "versions": [
     {
       "project": "tgbridge",
@@ -11,40 +11,15 @@
     }
   ],
   "testIds": {
-    "max": 213,
-    "start": 214,
+    "max": 233,
+    "start": 234,
     "count": 6,
-    "range": "T-214…T-219",
+    "range": "T-234…T-239",
     "near": [
       {
-        "max": 213,
-        "owner": "ветка `chore/backup-freshness-1`",
-        "ref": "chore/backup-freshness-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `chore/dsh-cookie-rotation-1`",
-        "ref": "chore/dsh-cookie-rotation-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `chore/portainer-stack-1`",
-        "ref": "chore/portainer-stack-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/article-diet-1216`",
-        "ref": "docs/article-diet-1216"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/backlog-mirror-1`",
-        "ref": "docs/backlog-mirror-1"
-      },
-      {
-        "max": 213,
-        "owner": "ветка `docs/blocks-threshold-1216`",
-        "ref": "docs/blocks-threshold-1216"
+        "max": 233,
+        "owner": "ветка `docs/l4-live-results-11`",
+        "ref": "docs/l4-live-results-11"
       }
     ]
   }
