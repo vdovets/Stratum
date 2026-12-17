@@ -51,10 +51,10 @@ test('every preset includes the local memory search tool and tool-restrict', () 
 
 test('every preset restricts inherited global tools to its own explicit allow set', () => {
   const expected = {
-    minimum: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'memory_search'],
-    admin: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'mcp__spiral_gateway__mcp_servers', 'mcp__spiral_gateway__mcp_tools', 'mcp__spiral_gateway__mcp_call', 'memory_search'],
-    planner: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'mcp__spiral_gateway__mcp_servers', 'mcp__spiral_gateway__mcp_tools', 'mcp__spiral_gateway__mcp_call', 'memory_search'],
-    developer: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'skill', 'create_goal', 'get_goal', 'update_goal', 'exit_plan_mode', 'interrupt_agent', 'list_agents', 'send_message', 'wait_agent', 'list_subagent_models', 'subagent', 'subagent_fork', 'workflow', 'ask_user_question', 'todo_write', 'web_fetch', 'web_search', 'memory_search'],
+    minimum: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'memory_search', 'tool_search'],
+    admin: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'mcp__spiral_gateway__mcp_servers', 'mcp__spiral_gateway__mcp_tools', 'mcp__spiral_gateway__mcp_call', 'memory_search', 'tool_search'],
+    planner: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'mcp__spiral_gateway__mcp_servers', 'mcp__spiral_gateway__mcp_tools', 'mcp__spiral_gateway__mcp_call', 'memory_search', 'tool_search'],
+    developer: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'skill', 'create_goal', 'get_goal', 'update_goal', 'exit_plan_mode', 'list_agents', 'send_message', 'wait_agent', 'list_subagent_models', 'subagent', 'subagent_fork', 'workflow', 'ask_user_question', 'todo_write', 'web_fetch', 'web_search', 'memory_search', 'tool_search'],
   }
   for (const [id, expect] of Object.entries(REQUIRED)) {
     const text = read(expect.file)

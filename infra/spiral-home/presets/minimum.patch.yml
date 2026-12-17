@@ -94,3 +94,7 @@
                 - ask_user_question
                 - todo_write
                 - memory_search
+
+                # tool_search — мета-инструмент @stratum/deferred-tools: без него отложенные тулы недоступны
+
+                - tool_search

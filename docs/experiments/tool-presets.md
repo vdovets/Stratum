@@ -130,8 +130,8 @@ context-global restriction would mask every agent». Пустой `{}` — то�
   `./node_modules/@stratum/spiral-home/presets/tool-restrict/index.js`) с явным списком инструментов пресета: он скрывает **унаследованные глобальные**
   инструменты профиля (terminal/session/MCP/UI). Изначально был `allow: []`; живой
   замер 17.12 показал, что пустой allow скрывает и унаследованные инструменты
-  пресета (остались только `edit`/`read`), поэтому список теперь явный (16/19/19/28).
-- Живой замер 16.12: ранняя база `minimum` **40/≈7 320** была до deferred/tweaks; после них живой профиль дал **10 инструментов / ≈2 942** (новая сессия 15:23 МСК, ledger:346) — но это было до включения `tool-restrict`. Оценка по файлу 17.12: `minimum` 16/2 714, `admin`/`planner` 19/2 903, `developer` 28/5 418. Живой замер после исправления — п. «Живой замер 17.12».
+  пресета (остались только `edit`/`read`), поэтому список теперь явный: инструменты пресета + `tool_search` (16/19/19/27 + `tool_search` = 17/20/20/28 имён; у `developer` нет `interrupt_agent` — он отключён `interrupt: false`).
+- Живой замер 16.12: ранняя база `minimum` **40/≈7 320** была до deferred/tweaks; после них живой профиль дал **10 инструментов / ≈2 942** (новая сессия 15:23 МСК, ledger:346) — это было до включения `tool-restrict`. Оценка по файлу 17.12: `minimum` 16/2 714, `admin`/`planner` 19/2 903, `developer` 27/5 292. Живой замер после рестарта и применения — п. «Живой замер 17.12».
 - Почему так: ограничение в preset-слое применяется к унаследованным инструментам
   и при взгляде из дочернего agent-scope (dsh-tools/src/index.ts:view), поэтому
   `allow: []` скрывает и инструменты пресета; а явные имена в preset-scope DSH
@@ -156,16 +156,18 @@ context-global restriction would mask every agent». Пустой `{}` — то�
 - `--rollback [--bak <файл>]` — вернуть последний бэкап `--apply` (или указанный).
 - Профиль по умолчанию — `$DSH_PROFILE_DIR/cordis.patch.yml`; опции `--profile`,
   `--presets-dir` — проверка на копии. Дубликат пресета в профиле — отказ.
+- Живой DSH перечитывает `cordis.patch.yml` без рестарта: `--apply` при старом коде `tool-restrict` в процессе ломает `session/create` (`agent-preset/invalid: unknown global tools`); применять только после рестарта с новым плагином или парой `--apply` + немедленный рестарт. Поймано и откатано 17.12 12:54 UTC (`--rollback` на бэкап `12-23-33`).
 
 
 ## Живой замер 17.12.2026: диагностика и исправление allow
 
 - Через DSH API созданы сессии с `agentPreset: minimum|admin|planner|developer` (по одному короткому ответу «тест», сессии названы «Замер пресета … 17.12»; ID: `session-074447c1-fe02-4b8d-9053-02b57b37b146` minimum, `session-e8c7680c-a69d-4a46-83ee-18cc76edd67d` admin, `session-7fb0e7de-587…` planner, `session-15dba69c-586…` developer). Живая шапка `request/header` дала во всех четырёх **2 инструмента** (`edit`, `read`), ≈1 028 токенов схемы — `tool-restrict` с `allow: []` в preset-слое скрыл и унаследованные инструменты пресета.
 - Первая попытка исправить явным allow в preset-плагине отвергнута DSH: Logic воспроизвёл `tools.restrict() names unknown global tool "bash"` (restrictableNames в preset-scope не содержит свои инструменты). Рабочий вариант — `tool-restrict` слушает `agent/created` и применяет `agentCtx.tools.restrict({allow})` в agent-scope; в патчах allow = 16/19/19/28 своих инструментов, `presets.test.mjs` сверяет множества; `tool-restrict.test.mjs` — 5 тестов (agent-ctx, снятие по effect, fail-closed).
-- После применения патчей и рестарта DSH: ожидается 16/19/19/28 инструментов (2 714/2 903/2 903/5 418 токенов по `preset-report --check`); повторный живой замер — `node scripts/preset-report.mjs --probe` (сверяет последние сессии «Замер пресета …» с allow, код 1 при расхождении) и дописать результат сюда.
+- После рестарта DSH владельцем 17.12 20:55 UTC и применения патчей ~21:00 UTC проверено: на Flash (`deepseek-flash`) видно 10 инструментов / 2 942 токена у `minimum`/`admin`/`planner` и 12 / 4 316 у `developer` — горячие + `tool_search`; `read_image` скрыт барьером vision, остальные отложены до `tool_search`. Полный allow — 17/20/20/28 имён; `memory_search` в allow и достижим: 21:01 UTC `tool_search` «memory» нашёл `memory_search`, следующий шаг вызвал его с вопросом «Куда идут бэкапы restic» и получил `docs/offsite-backup.md`. `preset-report --probe` — «сходится» (код 0; сессии `56755594` minimum, `b5bab7d6` admin, `4d937d57` planner, `45e2818d` developer).
 
 ```
 node scripts/dsh-profile-presets.mjs --check  # на хосте: актуально
 # новая сессия agentPreset: minimum|admin|planner|developer через DSH API;
-# request/header.tools: 16/19/19/28, memory_search присутствует
+# Flash: видно 10/10/10/12 при allow 17/20/20/28; tool_search да, memory_search через tool_search
+node scripts/preset-report.mjs --probe        # сверяет последние сессии «Замер пресета …»
 ```

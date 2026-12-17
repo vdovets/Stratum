@@ -148,7 +148,6 @@
                 - get_goal
                 - update_goal
                 - exit_plan_mode
-                - interrupt_agent
                 - list_agents
                 - send_message
                 - wait_agent
@@ -161,3 +160,7 @@
                 - web_fetch
                 - web_search
                 - memory_search
+
+                # tool_search — мета-инструмент @stratum/deferred-tools: без него отложенные тулы недоступны
+
+                - tool_search

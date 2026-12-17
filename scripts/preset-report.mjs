@@ -102,7 +102,8 @@ function parsePresetFile(file) {
     if (process.platform === 'win32' && disabledOther) continue
     const toolName = (/toolName:\s*(\S+)/.exec(body) || [])[1]
     const applyPatch = /applyPatch:\s*true/.test(body)
-    entries.push({ id: m[2], name, toolName, applyPatch })
+    const interrupt = !/interrupt:\s*false/.test(body)
+    entries.push({ id: m[2], name, toolName, applyPatch, interrupt })
   }
   const header = {
     id: (/^\s{8}id:\s*(\S+)/m.exec(text) || [])[1] || '',
@@ -117,6 +118,9 @@ function pluginTools(entry, catalog) {
   const pkgTools = catalog.get(entry.name) || []
   if (entry.name === '@deepseek-ai/dsh-tool-fs') {
     return pkgTools.filter((tool) => tool.name !== 'apply_patch' || entry.applyPatch)
+  }
+  if (entry.name === '@deepseek-ai/dsh-tool-subagent-control' && entry.interrupt === false) {
+    return pkgTools.filter((tool) => tool.name !== 'interrupt_agent')
   }
   if (entry.name === '@deepseek-ai/dsh-tool-subagent') {
     if (entry.toolName === 'subagent_fork') {
@@ -196,6 +200,7 @@ export function probeSessions({ sessionsDir, catalog } = {}) {
     const parsed = parsePresetFile(file)
     const names = new Set()
     for (const entry of parsed.entries) for (const tool of pluginTools(entry, tools)) names.add(tool.name)
+    names.add('tool_search')
     expected.set(parsed.header.id, { names, file })
   }
   const latest = new Map()
@@ -229,17 +234,32 @@ export function probeSessions({ sessionsDir, catalog } = {}) {
     const missing = [...expect.names].filter((name) => !have.has(name))
     const extra = [...have].filter((name) => !expect.names.has(name))
     const chars = found.header.tools.reduce((n, tool) => n + JSON.stringify(tool).length, 0)
+    const model = String(found.header.config && found.header.config.model || '')
+    const isFlash = model === 'deepseek-flash'
+    const hiddenByVision = missing.filter((name) => name === 'read_image')
+    const hiddenOther = missing.filter((name) => name !== 'read_image')
+    // Flash: deferred-tools скрывает не-горячие из схемы, но tool_search должен быть виден (иначе
+    // ограничение срезало мета-инструмент и отложенные тулы недоступны).
+    // Другая модель: виден весь allow, кроме read_image (барьер vision).
+    const ok = extra.length === 0 && (isFlash
+      ? have.has('tool_search') && expect.names.has('memory_search')
+      : hiddenOther.length === 0)
     rows.push({
       id,
-      ok: missing.length === 0 && extra.length === 0,
+      ok,
+      model,
       tools: names.length,
       tokens: Math.round(chars / 4),
       expected: expect.names.size,
-      memorySearch: have.has('memory_search'),
+      hidden: missing.length,
+      memorySearchAllowed: expect.names.has('memory_search'),
+      memorySearchVisible: have.has('memory_search'),
+      toolSearch: have.has('tool_search'),
       file: found.file,
       title: found.title,
       missing,
       extra,
+      hiddenByVision,
     })
   }
   return { sessionsDir: dir, presets: rows, ok: rows.every((row) => row.ok) }
@@ -253,7 +273,7 @@ function main() {
     if (args.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return out.ok ? 0 : 1 }
     for (const row of out.presets) {
       if (row.error) console.log(`${row.id}: ошибка — ${row.error} (ожидалось ${row.expected})`)
-      else console.log(`${row.id}: ${row.tools}/${row.expected} инструментов, ≈${row.tokens} токенов, memory_search ${row.memorySearch ? 'да' : 'нет'}, ${row.ok ? 'сходится' : 'РАСХОЖДЕНИЕ missing=' + row.missing.join(',') + ' extra=' + row.extra.join(',')} [${row.title}] ${row.file}`)
+      else console.log(`${row.id}: видно ${row.tools}/${row.expected} (${row.model || '?'}), ≈${row.tokens} токенов, tool_search ${row.toolSearch ? 'да' : 'нет'}, memory_search ${row.memorySearchAllowed ? (row.memorySearchVisible ? 'видно' : 'через tool_search') : 'нет'}, скрыто ${row.hidden}, ${row.ok ? 'сходится' : 'РАСХОЖДЕНИЕ missing=' + row.missing.join(',') + ' extra=' + row.extra.join(',')} [${row.title}] ${row.file}`)
     }
     console.log(out.ok ? 'проба пресетов: сходится' : 'проба пресетов: есть расхождения — примените патчи и рестартуйте DSH')
     return out.ok ? 0 : 1

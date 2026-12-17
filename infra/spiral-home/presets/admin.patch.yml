@@ -101,3 +101,7 @@
                 - mcp__spiral_gateway__mcp_tools
                 - mcp__spiral_gateway__mcp_call
                 - memory_search
+
+                # tool_search — мета-инструмент @stratum/deferred-tools: без него отложенные тулы недоступны
+
+                - tool_search

@@ -37,8 +37,8 @@
       "name": "Разработчик",
       "description": "Код: файлы, bash, скиллы, субагенты и веб; без MCP-клиентов",
       "order": 40,
-      "tokens": 5418,
-      "tools": 28,
+      "tokens": 5292,
+      "tools": 27,
       "mcp": false,
       "file": "developer.patch.yml"
     }

@@ -142,7 +142,7 @@ node scripts/memory-search.mjs --stats                   # объём и све�
 
 - `node scripts/memory.mjs "вопрос"` — локальный каталог FTS5/BM25 по `docs/`, карточкам, `inbox/` и выжимке recall: без Ollama, сети и модели; индекс `.cache/memory/memory.sqlite` (600), сборка инкрементальная (≈0,7 с), запрос ≈0,1 с.
 - Приёмка на 8 вопросах 12.12 — 6/8 в топ-3 (порог 6/8); векторный `memory-search` (bge-m3) остаётся для смысловых запросов.
-- Подробно — [memory-local.md](../memory-local.md); инструмент `memory_search` (плагин `@stratum/memory-local`) установлен 16.12, а обновлённые allow-патчи пресетов ждут применения и рестарта DSH.
+- Подробно — [memory-local.md](../memory-local.md); инструмент `memory_search` (плагин `@stratum/memory-local`) установлен 16.12; 17.12 после рестарта DSH 20:55 UTC и применения allow-патчей проверен live: `tool_search` находит `memory_search`, он возвращает `docs/offsite-backup.md`; полный allow пресетов — 17/20/20/28 имён (включая `tool_search`).
 
 ## Ночной догляд и постоянная выжимка (17.12.2026)
 - Выжимка истории `recall` переехала из `/tmp` в `.cache/recall/corpus.tsv` (вне git, права 600, постоянный том) — переживает рестарт DSH; ночной `refresh.sh` пересобирает её вместе с лёгким FTS5.
