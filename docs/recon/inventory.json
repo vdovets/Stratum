@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T16:41:05.261Z",
-  "commit": "421acc93",
+  "generatedAt": "2026-12-17T16:46:27.076Z",
+  "commit": "730b18c8",
   "totals": {
     "files": 2133,
-    "bytes": 20382654,
+    "bytes": 20382855,
     "byType": {
       "docs": 962,
       "other": 35,
@@ -16,14 +16,14 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7635598,
+      "docs": 7635715,
       "other": 224935,
       "config": 738217,
       "code": 3942204,
       "tests": 1507832,
       "assets": 5819061,
       "data": 158790,
-      "shell": 356017
+      "shell": 356101
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "b8702034d56b1c59b75ce92a17fb903348b9d7ae2b1ebcf7e3a2fb466bf9daab"
+    "hash": "de7b19352d27f3f5d5f18316101247643eb2173ea272c57bab3944e6d27a0360"
   },
   "modules": [
     {
@@ -5201,8 +5201,8 @@
     {
       "path": "docs/sessions/2026-12-17-npm-404-filter-1.md",
       "type": "docs",
-      "bytes": 3457,
-      "sha256": "2c04014d9ca3ec61d8363fa73e45da12b1f8930332464c95d4868dfd4775b824"
+      "bytes": 3577,
+      "sha256": "dfe36c86fe1b84076d39039d814f8166a3f46ee7eade2da1d25a4d9940a27a6e"
     },
     {
       "path": "docs/sessions/2026-12-17-npm-upstream-fix-1.md",
@@ -5297,8 +5297,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 44493,
-      "sha256": "8f91e799a5527d635ed90ab3d2563d887d565b4fbaffd1eaaef5b41b01bab15f"
+      "bytes": 44490,
+      "sha256": "10a235248a6b8936d1732119dfab39e318021280874653714b3402246e1cea5a"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12389,8 +12389,8 @@
     {
       "path": "scripts/npm-404-filter.sh",
       "type": "shell",
-      "bytes": 5893,
-      "sha256": "e834560fce17e3873512808ffd099fcb54bdc1d73f3a7fb924b22d4a73ef57bf"
+      "bytes": 5977,
+      "sha256": "958c9c544d3e6028ffbf922d95b7660c70ef051bada9cc75dc01294ea28ef8de"
     },
     {
       "path": "scripts/npm-404-filter.test.mjs",
