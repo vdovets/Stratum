@@ -130,11 +130,16 @@ rollback() {
 }
 smoke() {
   nginx_test
+  local out
   if [ -n "${NPM_NGINX_T_CMD:-}" ]; then
-    eval "$NPM_NGINX_T_CMD" | grep -q 'stratum_access_log'
+    out=$(eval "$NPM_NGINX_T_CMD")
   else
-    docker exec npm nginx -T 2>/dev/null | grep -q 'stratum_access_log'
+    out=$(docker exec npm nginx -T 2>/dev/null)
   fi
+  case "$out" in
+    *stratum_access_log*) ;;
+    *) echo "SMOKE FAIL: map не загружен" >&2; exit 1 ;;
+  esac
   echo "SMOKE_OK map_loaded=yes"
 }
 
