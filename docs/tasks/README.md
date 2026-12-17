@@ -127,3 +127,8 @@ loop.md — суждение, не в таймере).  и откат — `cross
 
 - `scripts/dispatcher-digest.mjs` (0 ИИ) читает `.cache/dispatcher/status.json` и `admin-status.json`, собирает короткий дайджест (хост, apt, контейнеры, ресурсы/PSI/steal, SLO/burn, тренды 24ч, сертификаты, firewall-рекомендации, бэкапы, алерты), отправляет в Telegram (`docs/host/notify.json`) и почтой SMTP, пишет историю в `.cache/dispatcher/digest-history.jsonl` (последние 400 строк).
 - Таймер `stratum-dispatcher-digest.timer`: ежедневно `02:00 UTC` (05:00 МСК), Persistent; сервис `docker exec dsh node /workspace/scripts/dispatcher-digest.mjs`. Установка/откат: `node scripts/deploy-digest.mjs --apply|--rollback|--status`; тест: `--test`; ручной сухой прогон: `node scripts/dispatcher-digest.mjs --dry`.
+
+## 404-фильтр NPM и canary/smoke (17.12.2026)
+
+- `scripts/npm-404-filter.sh` (0 ИИ, на хосте stratum): добавляет `map $request_uri $stratum_access_log` в `/data/nginx/custom/404-filter.conf` и `if=$stratum_access_log` к `access_log` прокси-хостов; известные scanner-пути (`wp-login.php`, `xmlrpc.php`, `.env`, `.git/`, `phpmyadmin`, `actuator`, …) не пишутся в access-логи, запросы не блокируются. Защита: бэкап `proxy_host`+`custom` → `nginx -t` → reload → авто-откат; режимы `--check|--apply|--status|--rollback|--smoke`.
+- `scripts/canary-smoke.mjs` (0 ИИ): public-проверки (`agents/core/infra`, `plane /health`) + health прода/staging (`tgbridge`/`tgbridge-test`); staging = tgbridge-test; exit 1 при FAIL.

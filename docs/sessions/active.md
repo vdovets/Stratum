@@ -18,6 +18,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| 404-фильтр NPM и canary/smoke | `feat/npm-404-filter-1` | `.worktrees/npm-404-filter-1` | — | в работе | 2026-12-17 |
 | Handoff 17.12 — budget, NPM keepalive, drift и secrets | `feat/session-budget-1` | `.worktrees/session-budget-1` | — | в работе | 2026-12-17 |
 | Handoff 17.12 — live-выкладка, auditd, бренд Spiral UI | `feat/handoff-part2-1` | `.worktrees/handoff-part2-1` | — | в работе | 2026-12-17 |
 | Handoff 17.12 — миграция секретов (итог), патчи хоста, ревизия ключей | `feat/handoff-part3-1` | `.worktrees/handoff-part3-1` | — | в работе | 2026-12-17 |

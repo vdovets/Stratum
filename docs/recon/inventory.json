@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T16:35:41.535Z",
-  "commit": "0ba2b51e",
+  "generatedAt": "2026-12-17T16:41:05.261Z",
+  "commit": "421acc93",
   "totals": {
-    "files": 2129,
-    "bytes": 20365490,
+    "files": 2133,
+    "bytes": 20382654,
     "byType": {
-      "docs": 961,
+      "docs": 962,
       "other": 35,
       "config": 255,
-      "code": 419,
-      "tests": 268,
+      "code": 420,
+      "tests": 269,
       "assets": 98,
       "data": 2,
-      "shell": 91
+      "shell": 92
     },
     "typeBytes": {
-      "docs": 7630631,
+      "docs": 7635598,
       "other": 224935,
       "config": 738217,
-      "code": 3938973,
-      "tests": 1504759,
+      "code": 3942204,
+      "tests": 1507832,
       "assets": 5819061,
       "data": 158790,
-      "shell": 350124
+      "shell": 356017
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "5944997208867975330dc8c054807f6046065691c1aba76de6ef7b6e2b74f3ae"
+    "hash": "b8702034d56b1c59b75ce92a17fb903348b9d7ae2b1ebcf7e3a2fb466bf9daab"
   },
   "modules": [
     {
@@ -3527,8 +3527,8 @@
     {
       "path": "docs/runbook.md",
       "type": "docs",
-      "bytes": 16562,
-      "sha256": "4c97f20d6c6007c13e734f1d93bc6af85fb6c601c2ff99eef4a205cbf580ee3a"
+      "bytes": 17085,
+      "sha256": "7f693d5ca4bb3ba7d2e9715f0227f2e238757194975e1a1266bf75ebc3cd295e"
     },
     {
       "path": "docs/savings/notify.json",
@@ -5199,6 +5199,12 @@
       "sha256": "b950f68ddab749397f0f6c1ebb3e38dbf42c6bfa7ddcce64586b4eb6e8e3a247"
     },
     {
+      "path": "docs/sessions/2026-12-17-npm-404-filter-1.md",
+      "type": "docs",
+      "bytes": 3457,
+      "sha256": "2c04014d9ca3ec61d8363fa73e45da12b1f8930332464c95d4868dfd4775b824"
+    },
+    {
       "path": "docs/sessions/2026-12-17-npm-upstream-fix-1.md",
       "type": "docs",
       "bytes": 1889,
@@ -5291,8 +5297,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 44357,
-      "sha256": "2bb25427f80451c824f34acd80f76b0bfe631c12a21a814eb16e1fe19827ce55"
+      "bytes": 44493,
+      "sha256": "8f91e799a5527d635ed90ab3d2563d887d565b4fbaffd1eaaef5b41b01bab15f"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5447,8 +5453,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 14659,
-      "sha256": "5a500d3fe43a864000c4d960193426baa1cc5589eb0a76d82d757446981bec25"
+      "bytes": 15510,
+      "sha256": "3ef602b1d027c961fd51473c602b738b54d36f1e26fffd5d563076ce46fbc9c4"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -11277,6 +11283,12 @@
       "sha256": "66e1f0098e9cdc2adaddfdbc30c2a46d3bdb7ee932a53f05dd948f731fe3b442"
     },
     {
+      "path": "scripts/canary-smoke.mjs",
+      "type": "code",
+      "bytes": 3231,
+      "sha256": "3a4c0d77ea4e62a89074ada79e2921f0440cac5e585270fbf68bf9a758e4f7ff"
+    },
+    {
       "path": "scripts/cards-skeleton.mjs",
       "type": "code",
       "bytes": 6038,
@@ -12373,6 +12385,18 @@
       "type": "tests",
       "bytes": 16783,
       "sha256": "5254f4ad9de6f7aa39389237d2d6aa0c77e707b8b83c9127af1bb92d55dfe9cd"
+    },
+    {
+      "path": "scripts/npm-404-filter.sh",
+      "type": "shell",
+      "bytes": 5893,
+      "sha256": "e834560fce17e3873512808ffd099fcb54bdc1d73f3a7fb924b22d4a73ef57bf"
+    },
+    {
+      "path": "scripts/npm-404-filter.test.mjs",
+      "type": "tests",
+      "bytes": 3073,
+      "sha256": "ab0fcca773d2f593b573e3aab076078d22b027e3d3390080d514fd60e4be15a6"
     },
     {
       "path": "scripts/npm-brand-plane.cjs",
