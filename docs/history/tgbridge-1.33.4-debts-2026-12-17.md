@@ -40,3 +40,19 @@
 `npm run verify` — 692/692; `check-branch` — 1.33.5 без ошибок (тег поставит
 деплой); `links-check`, `portal-claims`, `inventory`, `releases`, `sessions-index` —
 зелёные. Деплой — после «да» владельца; полигон `tgbridge-test` — в той же выкладке.
+
+## Связь с цепочкой (найдено 17.12)
+
+- **ТЗ имён в Telegram:** `docs/prompts/bot-workspaces-1.md` (рабочее пространство = группа,
+  сессия = тема, имя `<WorkSpace> · <задача>`, `/ws`, `/ws_new`, архив с окном 5 минут) и
+  `docs/sessions/2026-12-14-session-folders.md` (папка DSH = проект Plane, тема TG =
+  `workspace · папка · имя`, имя сессии = имя задачи). Правила — `docs/planedhs.md` §3.5.
+- **Plane-синхронизация:** `scripts/plane-engine.mjs` + `scripts/plane-reconcile.mjs`
+  (группа ↔ WorkSpace, тема ↔ задача, архив ↔ статус, окно 5 минут).
+- **Окно вопросов/подтверждений:** `docs/questions.md` (`@stratum/question-telegram`) и
+  `docs/approvals.md` (`@stratum/approval-telegram` 0.3.0) — карточка в вебе/PWA и в теме
+  Telegram одновременно, отвечает первый, второй канал гаснет («⚠️ Ответ дан в вебе» /
+  «⚠️ Решение принято в вебе»), ход продолжается штатно; `/health` → `approvals.open`,
+  `questions.open`.
+- **Открытая сессия тестового полигона:** `docs/sessions/2026-12-16-l4-live.md` (L4 живой
+  прогон `tgbridge-test`, 74 PASS; остались AI-чаты, вложения, биндинги/архив, меню тем).
