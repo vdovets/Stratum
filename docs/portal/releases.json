@@ -59,6 +59,22 @@
     },
     {
       "project": "portal",
+      "version": "1.45.11",
+      "tag": "portal-v1.45.11",
+      "date": "2026-12-17",
+      "commit": "d9b7586",
+      "summary": "docs(l4): record attachment and ambiguous open checks (#1003)"
+    },
+    {
+      "project": "portal",
+      "version": "1.45.10",
+      "tag": "portal-v1.45.10",
+      "date": "2026-12-17",
+      "commit": "d9b7586",
+      "summary": "docs(l4): record attachment and ambiguous open checks (#1003)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.1",
       "tag": "portal-v1.45.1",
       "date": "2026-12-17",

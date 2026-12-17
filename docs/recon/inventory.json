@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T15:44:27.897Z",
-  "commit": "ddb844b6",
+  "generatedAt": "2026-12-17T15:48:30.261Z",
+  "commit": "d9b75867",
   "totals": {
-    "files": 2114,
-    "bytes": 20278122,
+    "files": 2116,
+    "bytes": 20284796,
     "byType": {
-      "docs": 951,
+      "docs": 953,
       "other": 35,
       "config": 255,
       "code": 416,
@@ -16,9 +16,9 @@
       "shell": 91
     },
     "typeBytes": {
-      "docs": 7586246,
+      "docs": 7592448,
       "other": 224935,
-      "config": 734160,
+      "config": 734632,
       "code": 3906932,
       "tests": 1497874,
       "assets": 5819061,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "14a86f052242696840d3c4d627e2bcb3383f753a92a5498ec263791042ba6c28"
+    "hash": "195b629f884cfd66945eab8ac11f81a7645881200ed42698b7b3890fe8dfadcd"
   },
   "modules": [
     {
@@ -1569,6 +1569,12 @@
       "sha256": "4bf1be1c723bbf9b4cc70cfae2af5c491ac10570ed0bc21910d663f0420f5800"
     },
     {
+      "path": "docs/history/2026-12-17-firewall-learning.md",
+      "type": "docs",
+      "bytes": 3080,
+      "sha256": "3ba861faab4c09defad89a757a7aeeecbd74f0f7a957a106fbf8f119b177c7ec"
+    },
+    {
       "path": "docs/history/2026-12-17-full-backup.md",
       "type": "docs",
       "bytes": 5513,
@@ -2249,8 +2255,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 177237,
-      "sha256": "42117fc211b0eb7c59197988389c54b6e43072c1e5fe11377939307fc8df5f70"
+      "bytes": 177264,
+      "sha256": "7c544c4982568ca8f98ddc00da709e2a5c9a050595134914e6dbad7eff9a9c7d"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2837,8 +2843,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 23371,
-      "sha256": "6e7ef5dfd530e55e783d194a4f5f5853fcc6acb9fb85c4bac195d04dffe9e9f9"
+      "bytes": 23843,
+      "sha256": "95521771e596699d7f789a2ec1753d8e2b57b8b1239d85182ac332e5b82acd4e"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5109,6 +5115,12 @@
       "sha256": "3b6bf646f3cf7003e5de436b1579537d4418389dede42eab273a179f5e66920f"
     },
     {
+      "path": "docs/sessions/2026-12-17-history-fw-learn-1.md",
+      "type": "docs",
+      "bytes": 2943,
+      "sha256": "5b3ebec9c94312e66fe5eeefb9af752ad289136ffb09ccf1c31ffb8bbd06803b"
+    },
+    {
       "path": "docs/sessions/2026-12-17-history-live-1.md",
       "type": "docs",
       "bytes": 2998,
@@ -5231,8 +5243,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 43312,
-      "sha256": "2f6a118ea52add006f3723d5f6a6275987f953e9af6e31c93323761070deef9d"
+      "bytes": 43464,
+      "sha256": "3d8071464ad8792f807cd318a49b3dcb988527dfd1bd6540cb8f75ead5c5919f"
     },
     {
       "path": "docs/share-sheet-ios.md",
