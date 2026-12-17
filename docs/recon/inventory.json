@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:34:52.571Z",
-  "commit": "87b890bb",
+  "generatedAt": "2026-12-17T17:34:53.835Z",
+  "commit": "b366711d",
   "totals": {
-    "files": 2149,
-    "bytes": 20490853,
+    "files": 2150,
+    "bytes": 20499845,
     "byType": {
-      "docs": 969,
+      "docs": 970,
       "other": 35,
       "config": 258,
       "code": 423,
@@ -16,12 +16,12 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7672823,
+      "docs": 7677744,
       "other": 224935,
-      "config": 756358,
-      "code": 3986824,
-      "tests": 1515080,
-      "assets": 5819942,
+      "config": 756527,
+      "code": 3987897,
+      "tests": 1517431,
+      "assets": 5820420,
       "data": 158790,
       "shell": 356101
     },
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "b22e10ffa2934b7893a37d7ea10c24078f8016bc6d2c099c6c398c2d99255261"
+    "hash": "fa985f98eaa23956572531c1e29a1107e17fbc423a39bd45ede50e123ea4d6d0"
   },
   "modules": [
     {
@@ -2645,8 +2645,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 18787,
-      "sha256": "4f5f6f8b4018218bc1e27f12a34a5c502f4181cec0790366e2f122ebe963b20c"
+      "bytes": 18841,
+      "sha256": "6233120148cd69530657632ba04f4f494f63c01342497764735ea6c1935dfd9d"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2837,8 +2837,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 58080,
-      "sha256": "f6c7fa9e8bed610747a442d91bd79ac216b59aee7d598324ec1adf8cf90656b4"
+      "bytes": 58064,
+      "sha256": "e128635c841bb4f5140e1017de9abec79e44caf2942ae3e630697782c586a75d"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3558,13 +3558,13 @@
       "path": "docs/school-schedule.md",
       "type": "docs",
       "bytes": 6278,
-      "sha256": "f7cea2d8472e0bb598bbcb5e2be5b878bdcfaabb2a1e88d842c5ce547c5613d8"
+      "sha256": "49f3f17757d8d18660fd8f1a894a6a941b9da492c4889230eb18efa39d0b2455"
     },
     {
       "path": "docs/school.md",
       "type": "docs",
-      "bytes": 7472,
-      "sha256": "3e69834eb6ea2865404e738a11be219f65e50d3cb037cf63aae0b525d0c2ffa2"
+      "bytes": 8048,
+      "sha256": "bf949419596e7a7857bc089b8c66041bccf2a40b5154d35a73560759f999d051"
     },
     {
       "path": "docs/scripts/README.md",
@@ -5287,6 +5287,12 @@
       "type": "docs",
       "bytes": 2324,
       "sha256": "752bcf3184316e0f0d7eb12ed3a6de39bf4bbf3ed96ac89b331e015e6c9c025c"
+    },
+    {
+      "path": "docs/sessions/2026-12-17-school-areas.md",
+      "type": "docs",
+      "bytes": 4471,
+      "sha256": "d8c1ec7c3f25fb20af8f106eddf815473bb3aa22a98ad01210b62c7b90909aa4"
     },
     {
       "path": "docs/sessions/2026-12-17-secrets-migrate-1.md",
@@ -8261,14 +8267,14 @@
     {
       "path": "infra/school/build.mjs",
       "type": "code",
-      "bytes": 40603,
-      "sha256": "f42b9e3fd7fbd484dcf786f1bb9eba72d42b86d0d0a17304c972cf9f9d5c7d01"
+      "bytes": 41676,
+      "sha256": "29fc6696d6692a424d11c664a6b228122eec278dd4ab06da8bb9ecbb757a62e1"
     },
     {
       "path": "infra/school/content/areas.json",
       "type": "config",
-      "bytes": 1907,
-      "sha256": "3539ba5ac95fddea112ab9b2552709aeec11f35e8ab5f7a6e2d918e87b378cc8"
+      "bytes": 1969,
+      "sha256": "51baa7993f02d692ef18084fed149d4f5a4fd4985d9a7bb5c3d5e5f6ebf16e11"
     },
     {
       "path": "infra/school/content/blocks.json",
@@ -8303,8 +8309,8 @@
     {
       "path": "infra/school/content/lessons/lesson-02-streams.json",
       "type": "config",
-      "bytes": 5900,
-      "sha256": "f97b84c08fc737d37486a0e0fc03bdfab93834c08b71fbb442c59130c6da9104"
+      "bytes": 5953,
+      "sha256": "739a40917d6b1b9445b53cab310060a6be9af435ec10f8e96d4807e59ece449c"
     },
     {
       "path": "infra/school/content/lessons/lesson-03-approval.json",
@@ -8333,8 +8339,8 @@
     {
       "path": "infra/school/README.md",
       "type": "docs",
-      "bytes": 6945,
-      "sha256": "8a03008faa526f6861cc5af36926785b081ad8e3e3a7f40a97ded3d628bebccc"
+      "bytes": 6835,
+      "sha256": "65cffbc41d87e61a9836c7a338e8577ba0ad3d99dbbb3ca6c2ad4c4946293a0b"
     },
     {
       "path": "infra/school/rollback.sh",
@@ -8345,8 +8351,8 @@
     {
       "path": "infra/school/test/school.test.mjs",
       "type": "tests",
-      "bytes": 13607,
-      "sha256": "bceb304ceafa473ce83fa160aefb8bb7720dc18c512c62838b07da67192b6823"
+      "bytes": 15958,
+      "sha256": "e3e6f721f478d86236157107a425e117cf51734500b7e5ae6fd48f529440871b"
     },
     {
       "path": "infra/school/web/modules/app.js",
@@ -8375,8 +8381,8 @@
     {
       "path": "infra/school/web/styles.css",
       "type": "assets",
-      "bytes": 5347,
-      "sha256": "c591ddfb232bea02c957dd64fe0d47dd4fa4c0f783e35b8765cae1be431d2b34"
+      "bytes": 5825,
+      "sha256": "1bb3ed25d6a4870a7a7b4c3e29e19e4b37ca7a10ad44ced83b75c5c2be41948b"
     },
     {
       "path": "infra/search-mcp/docker-compose.yml",
