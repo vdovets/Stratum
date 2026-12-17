@@ -43,6 +43,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.31",
+      "tag": "portal-v1.45.31",
+      "date": "2026-12-17",
+      "commit": "566e4be",
+      "summary": "docs(l4): record stop and next-task checks (#1042)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.30",
       "tag": "portal-v1.45.30",
       "date": "2026-12-17",
