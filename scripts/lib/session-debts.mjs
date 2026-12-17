@@ -105,6 +105,10 @@ export function validateDebts(text, { root = null, today = new Date().toISOStrin
   if (parsed.none) {
     if (!parsed.verified) errors.push('«нет» без строки «проверено: кем/когда/чем»')
     else if (!DATE.test(parsed.verified)) errors.push('в «проверено» нет даты (кем/когда/чем)')
+    else {
+      const words = parsed.verified.replace(DATE, ' ').replace(/[^\p{L}]+/gu, ' ').trim().split(/\s+/).filter(Boolean)
+      if (words.length < 2) errors.push('в «проверено» нужны кем и чем (не только дата)')
+    }
   }
   for (const item of parsed.items) {
     const short = item.raw.length > 64 ? item.raw.slice(0, 61) + '…' : item.raw

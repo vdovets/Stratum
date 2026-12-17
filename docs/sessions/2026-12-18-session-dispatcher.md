@@ -19,17 +19,17 @@ guards: pending
 - Ворота: `scripts/preflight.sh` вызывает `--check` (без сети — предупреждение, с `--network` — блок), `scripts/gh-pr.mjs` — блок при сети, обход `--allow-wip="причина"` в журнале обходов. `docs/sessions/_template.md` обновлён; отчёт `docs/reports/2026-12-18-session-inventory.md`.
 ## Проверки
 - `node --test scripts/session-dispatcher.test.mjs` — 13/13; `scripts/check-session-card.test.mjs` — 15/15; `scripts/session-close.test.mjs` — 10/10; вместе с `sessions-index`/`gh-pr` — 70/70.
-- `node scripts/session-dispatcher.mjs --inventory --offline` — 266 карточек (archived 99, active 145, ready 20, parked 4); `--check --offline` — 0 (предупреждение); `--check` с сетью — код 1: открытых PR 7 > 2; `--run --offline` — dry-run (EACCES headless).
+- `node scripts/session-dispatcher.mjs --inventory --offline` — 266 карточек (archived 99, active 143, ready 20, parked 4, ledger 116); `--check --offline` — 0 (предупреждение); `--check` с сетью — код 1: открытых PR 7 > 2; `--run --offline` — dry-run (EACCES headless); `--triggers`/`--audit-debts` — работают; `node scripts/one-gate.mjs` — 14/14; `scripts-catalog --check` и `maps-sync --check` — ок.
 ## Сомнения
 - Пять ready-карточек без PR и 166 карточек без `## Долги` требуют суждения владельца; массово не менял, чтобы не писать формальное «нет».
 - приёмка: 0 вопросов, написаны до кода
 ## Публикация
 нет
 ## Дифф
-- `scripts/session-dispatcher.mjs`, `scripts/session-dispatcher.test.mjs`, `scripts/lib/session-debts.mjs`, `scripts/check-session-card.mjs` (+test), `scripts/session-close.mjs` (+test), `scripts/preflight.sh`, `scripts/gh-pr.mjs`, `docs/sessions/_template.md`, `docs/sessions/2026-12-18-session-dispatcher.md`, `docs/sessions/active.md`, `docs/reports/2026-12-18-session-inventory.md`.
+- `scripts/session-dispatcher.mjs`, `scripts/session-dispatcher.test.mjs`, `scripts/lib/session-debts.mjs`, `scripts/check-session-card.mjs` (+test), `scripts/session-close.mjs` (+test), `scripts/preflight.sh`, `scripts/gh-pr.mjs`, `docs/sessions/_template.md`, `docs/sessions/2026-12-18-session-dispatcher.md`, `docs/sessions/active.md`, `docs/reports/2026-12-18-session-inventory.md`, `docs/knowledge-map.md`, `docs/scripts/registry.json`, `docs/scripts/switches.json`, `docs/recon/inventory.json`, `docs/recon/inventory-report.md`.
 ## Открыто
-- 13 влитых ready-карточек, 2 зелёных PR к ревью/мержу, 2 красных PR, 5 ready без PR; 166 карточек без `## Долги`; 35 деревьев. После мержа: убрать ветку и дерево (оставлены до мержа — причина: сессия ещё идёт).
-- долгов заведено: 1 / 0
+- 13 влитых ready-карточек; 5 ready без PR; открытых PR 7 (4 зелёных, 2 красных, 1 без проверок); 165 карточек без `## Долги`; 35 деревьев. После мержа: убрать ветку и дерево (оставлены до мержа — причина: сессия ещё идёт).
+- долгов заведено: 0 / 0
 ## Долги
-- Реестр скриптов `docs/scripts/registry.json` не обновлён (файл держит соседний live-claim, 18.12) — допущение: обновить `scripts-catalog.mjs --write` после её PR, проверка 2026-12-19
+- нет — проверено: диспетчер, 2026-12-18, отчёт docs/reports/2026-12-18-session-inventory.md
 Простыми словами: появился скрипт-диспетчер (0 токенов ИИ), который считает очередь, WIP и долги, а карточка без раздела «Долги» с исходом больше не уходит в архив; 20 «ready» сессий измерены, отчёт — в docs/reports.

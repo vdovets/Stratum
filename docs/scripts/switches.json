@@ -40,5 +40,11 @@
     "kind": "уведомление",
     "title": "Еженедельный дайджест журнала",
     "entry": "scripts/journal-digest.sh"
+  },
+  {
+    "id": "script:session-dispatcher",
+    "kind": "админ-операция",
+    "title": "Диспетчер сессий: автопилот --run",
+    "entry": "scripts/session-dispatcher.mjs"
   }
 ]

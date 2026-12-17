@@ -23,6 +23,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { liveClaims } from './session-claim.mjs'
 import { parseDebts } from './lib/session-debts.mjs'
+import { isEnabled, disabledMessage } from './lib/script-switch.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_ROOT = resolve(HERE, '..')
@@ -162,6 +163,29 @@ export function sharedRoot(root = DEFAULT_ROOT) {
   return mainTree(root)
 }
 
+/** Открытые пункты очереди долгов inbox/duty/ledger.md. */
+export function readLedger(root = DEFAULT_ROOT) {
+  try {
+    const text = readFileSync(join(root, 'inbox', 'duty', 'ledger.md'), 'utf8')
+    const lines = text.split(/\r?\n/)
+    const total = lines.filter((line) => /^\s*-\s*\[[ xX]\]/.test(line)).length
+    const open = lines.filter((line) => /^\s*-\s*\[\s\]\s/.test(line)).length
+    return { present: true, open, total }
+  } catch { return { present: false, open: 0, total: 0 } }
+}
+
+/** Выборочный аудит «нет» (10%, детерминированно по хешу пути): какие карточки перепроверить. */
+export function sampleNoDebts(cards = [], { ratio = 0.1 } = {}) {
+  const none = cards.filter((card) => card.debts && card.debts.none)
+  const threshold = Math.max(1, Math.round(ratio * 10))
+  return none.filter((card) => {
+    let hash = 0
+    const source = String(card.file || '')
+    for (let i = 0; i < source.length; i += 1) hash = (hash * 31 + source.charCodeAt(i)) >>> 0
+    return hash % 10 < threshold
+  })
+}
+
 function ghToken(root) {
   try { return readFileSync(join(mainTree(root), 'secrets', 'gh-token'), 'utf8').trim() } catch { return '' }
 }
@@ -258,6 +282,10 @@ export function openQuestions(root = DEFAULT_ROOT, { now = Date.now() } = {}) {
   return loadQuestions(root).filter((q) => questionState(q, now) === 'open')
 }
 
+export function unansweredQuestions(root = DEFAULT_ROOT, { now = Date.now() } = {}) {
+  return loadQuestions(root).filter((q) => questionState(q, now) !== 'answered')
+}
+
 export function expiredQuestions(root = DEFAULT_ROOT, { now = Date.now() } = {}) {
   return loadQuestions(root).filter((q) => questionState(q, now) === 'expired')
 }
@@ -265,9 +293,9 @@ export function expiredQuestions(root = DEFAULT_ROOT, { now = Date.now() } = {})
 /** Добавить вопрос; при лимите открытых — отказ (≤5). */
 export function addQuestion(root = DEFAULT_ROOT, question = {}, { now = Date.now() } = {}) {
   const list = loadQuestions(root)
-  const open = list.filter((q) => questionState(q, now) === 'open').length
+  const open = list.filter((q) => questionState(q, now) !== 'answered').length
   if (open >= LIMITS.openQuestions) {
-    return { ok: false, error: `открытых вопросов уже ${open} (лимит ${LIMITS.openQuestions})`, questions: list }
+    return { ok: false, error: `вопросов без ответа уже ${open} (лимит ${LIMITS.openQuestions})`, questions: list }
   }
   const text = String(question.text || '').trim()
   if (!text) return { ok: false, error: 'нужен текст вопроса', questions: list }
@@ -352,7 +380,7 @@ export function wipVerdict({ openPrs = 0, claims = 0, questions = 0, limits = LI
 
 /** Строки инвентаря: карточки + открытые PR без карточки. */
 export function buildInventory({
-  cards = [], claims = [], worktrees = [], prs = [], questions = [], now = Date.now(),
+  cards = [], claims = [], worktrees = [], prs = [], questions = [], now = Date.now(), ledger = null,
 } = {}) {
   const nowMs = typeof now === 'number' ? now : Date.parse(now)
   const wtPaths = worktrees.map((w) => (typeof w === 'string' ? w : w.path)).filter(Boolean)
@@ -392,6 +420,7 @@ export function buildInventory({
     })
   }
   const summary = {
+    ledgerOpen: Number(ledger && ledger.open) || 0,
     cards: rows.filter((row) => !row.cardMissing).length,
     byState: {},
     debtsOpen: rows.filter((row) => row.debts.open > 0).length,
@@ -400,7 +429,7 @@ export function buildInventory({
     openQuestions: questions.filter((q) => questionState(q, nowMs) === 'open').length,
     expiredQuestions: questions.filter((q) => questionState(q, nowMs) === 'expired').length,
   }
-  for (const row of rows) summary.byState[row.state] = (summary.byState[row.state] || 0) + 1
+  for (const row of rows) if (!row.cardMissing) summary.byState[row.state] = (summary.byState[row.state] || 0) + 1
   return { summary, rows }
 }
 
@@ -469,9 +498,9 @@ export function adviceQueue(rows, { now = Date.now(), questions = [], limits = L
 
 function formatInventory({ summary, rows }) {
   const lines = []
-  lines.push(`карточек ${summary.cards}, состояний ${JSON.stringify(summary.byState)}, PR ${summary.openPrs}, claim ${summary.claims}, вопросов ${summary.openQuestions} (просрочено ${summary.expiredQuestions})`)
-  lines.push('| карточка | state | last-touched | PR | проверки | ревью | claim | долги | дерево |')
-  lines.push('|---|---|---|---|---|---|---|---|---|')
+  lines.push(`карточек ${summary.cards}, состояний ${JSON.stringify(summary.byState)}, PR ${summary.openPrs}, claim ${summary.claims}, вопросов ${summary.openQuestions} (просрочено ${summary.expiredQuestions}), долгов в ledger ${summary.ledgerOpen}`)
+  lines.push('| карточка | ветка | state | last-touched | PR | проверки | ревью | claim | долги | дерево |')
+  lines.push('|---|---|---|---|---|---|---|---|---|---|')
   const cards = rows.filter((row) => !row.cardMissing)
   for (const row of cards) {
     const name = row.file ? row.file.replace(/^docs\/sessions\//, '') : '—'
@@ -481,12 +510,12 @@ function formatInventory({ summary, rows }) {
     const claim = row.claim.length ? row.claim.map((id) => id.slice(0, 12)).join(',') : '—'
     const debts = row.debts.present ? `${row.debts.items - row.debts.open}/${row.debts.items}${row.debts.open ? ' ⚠' : ''}` : '—'
     const wt = row.worktreeExists ? 'есть' : (row.worktree ? 'нет' : '—')
-    lines.push(`| ${name} | ${row.state} | ${row.lastTouched || '—'} | ${pr} | ${checks} | ${review} | ${claim} | ${debts} | ${wt} |`)
+    lines.push(`| ${name} | ${row.branch || '—'} | ${row.state} | ${row.lastTouched || '—'} | ${pr} | ${checks} | ${review} | ${claim} | ${debts} | ${wt} |`)
   }
   const missing = rows.filter((row) => row.cardMissing)
   for (const row of missing) {
     const pr = row.prInfo
-    lines.push(`| — (PR #${pr.number} без карточки) | — | ${row.lastTouched || '—'} | #${pr.number} | ${pr.checks} | ${pr.review} | — | — | — |`)
+    lines.push(`| — (PR #${pr.number} без карточки) | ${pr.branch || '—'} | — | ${row.lastTouched || '—'} | #${pr.number} | ${pr.checks} | ${pr.review} | — | — | — |`)
   }
   return lines.join('\n')
 }
@@ -534,6 +563,21 @@ function appendRunLog(root, entry) {
   return file
 }
 
+/** Результат диспетчера — в карточку единицы (last-touched + строка в «Сделано»). */
+function recordInCard(root, unit, line, today) {
+  if (!unit) return false
+  const file = join(root, unit)
+  if (!existsSync(file)) return false
+  let text = readFileSync(file, 'utf8')
+  if (!text.startsWith('---\n')) return false
+  if (/^last-touched:.*$/m.test(text)) text = text.replace(/^last-touched:.*$/m, `last-touched: ${today}`)
+  if (/^## Сделано\s*$/m.test(text) && !text.includes(line)) {
+    text = text.replace(/^(## Сделано\s*)$/m, `$1\n- ${line}`)
+  }
+  writeFileSync(file, text)
+  return true
+}
+
 /**
  * Автопилот: одна единица → одна чистая headless-сессия с промтом
  * «прочитай файл X и продолжай». Если профиль headless недоступен — dry-run
@@ -550,11 +594,13 @@ export function runAutopilot({
   if (!ready.ok) {
     const entry = { ...base, mode: 'dry-run', reason: ready.reason }
     appendRunLog(root, entry)
+    recordInCard(root, pick.file, `диспетчер: dry-run — ${ready.reason}`, new Date(now).toISOString().slice(0, 10))
     return { ok: true, mode: 'dry-run', reason: ready.reason, unit: pick.file, prompt, message: `dry-run: dsh headless недоступен (${ready.reason}); единица ${pick.file}; промт «${prompt}»; запись в .cache/dispatcher/run.jsonl` }
   }
   const result = spawnImpl('dsh', ['headless', prompt], { cwd: root, encoding: 'utf8', timeout: 30 * 60 * 1000 })
   const entry = { ...base, mode: 'ran', exitCode: result.status, signal: result.signal || null }
   appendRunLog(root, entry)
+  recordInCard(root, pick.file, `диспетчер: headless код ${result.status} — ${base.at}`, new Date(now).toISOString().slice(0, 10))
   try {
     const indexScript = join(root, 'scripts', 'sessions-index.mjs')
     if (existsSync(indexScript)) spawnImpl(process.execPath, [indexScript], { cwd: root, stdio: 'ignore' })
@@ -572,12 +618,16 @@ function help() {
     '  --question-add "<текст>" [--card <путь>] [--options "A|B"] [--recommend "..."]',
     '  --question-answer <id> "<ответ>"',
     '  --run [--unit <карточка>]          автопилот: одна единица — чистая dsh headless-сессия (при EACCES — dry-run)',
+    '  --triggers [--changes "M путь,D путь"] [--base origin/main]  детерминированные триггеры вопроса',
+    '  --audit-debts                      выборка 10% карточек с «нет» для перепроверки',
+    '  --question-add ... [--changes "M путь,D путь"]  триггеры попадают в trigger вопроса',
     '  --root <путь>                      корень репозитория (тесты)',
   ].join('\n')
 }
 
 export async function main(argv = process.argv.slice(2)) {
   if (argv.includes('--help') || argv.includes('-h')) { console.log(help()); return 0 }
+  if (argv.includes('--run') && !isEnabled('script:session-dispatcher')) { console.error(disabledMessage('script:session-dispatcher')); return 2 }
   const root = resolve(valueFlag(argv, '--root', DEFAULT_ROOT))
   const cacheRoot = sharedRoot(root)
   const json = argv.includes('--json')
@@ -596,7 +646,7 @@ export async function main(argv = process.argv.slice(2)) {
       card: valueFlag(argv, '--card', ''),
       options,
       recommendation: valueFlag(argv, '--recommend', ''),
-      trigger: valueFlag(argv, '--trigger', ''),
+      trigger: valueFlag(argv, '--trigger', '') || (() => { const changes = valueFlag(argv, '--changes', '').split(',').map((s) => s.trim()).filter(Boolean); return [...new Set(triggerQuestions(changes).map((h) => h.trigger))].join(', ') })(),
       dependsOn: valueFlag(argv, '--depends', '') ? valueFlag(argv, '--depends', '').split(',').map((s) => s.trim()).filter(Boolean) : [],
     }, { now })
     if (!result.ok) { console.error('ошибка: ' + result.error); return 1 }
@@ -619,7 +669,28 @@ export async function main(argv = process.argv.slice(2)) {
     }
     return 0
   }
-
+  if (argv.includes('--triggers')) {
+    const baseRef = valueFlag(argv, '--base', 'origin/main')
+    let diffText = valueFlag(argv, '--changes', '')
+    if (!diffText) {
+      try { diffText = execFileSync('git', ['-C', root, 'diff', '--name-status', `${baseRef}...HEAD`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }) } catch { diffText = '' }
+    }
+    const changes = diffText.split(/[\r\n,]+/).map((line) => line.trim()).filter(Boolean)
+    const hits = triggerQuestions(changes)
+    if (json) { console.log(JSON.stringify({ changes, hits }, null, 2)); return 0 }
+    if (!hits.length) { console.log('триггеров нет'); return 0 }
+    for (const hit of hits) console.log(`${hit.trigger}: ${[hit.status, hit.path].filter(Boolean).join(' ')}`)
+    return 0
+  }
+  if (argv.includes('--audit-debts')) {
+    const cards = collectCards({ root, includeWorktrees: true })
+    const sample = sampleNoDebts(cards)
+    const total = cards.filter((card) => card.debts && card.debts.none).length
+    if (json) { console.log(JSON.stringify({ total, sample: sample.map((card) => card.file) }, null, 2)); return 0 }
+    console.log(`аудит «нет» (10%): ${sample.length} из ${total}`)
+    for (const card of sample) console.log('- ' + card.file)
+    return 0
+  }
   if (needInventory || needCheck) {
     const cards = needInventory ? collectCards({ root, includeWorktrees: true }) : []
     const claims = liveClaims({ root: cacheRoot, now })
@@ -633,11 +704,14 @@ export async function main(argv = process.argv.slice(2)) {
     const questions = loadQuestions(cacheRoot)
 
     if (needCheck) {
-      const verdict = wipVerdict({ openPrs: prs.length, claims: claims.length, questions: openQuestions(cacheRoot, { now }).length })
+      const unanswered = unansweredQuestions(cacheRoot, { now }).length
+      const verdict = wipVerdict({ openPrs: prs.length, claims: claims.length, questions: unanswered })
       if (!online) {
-        console.log('предупреждение: без сети — проверка открытых PR пропущена (WIP-гейт не блокирует)')
-        for (const violation of verdict.violations) console.log('предупреждение: ' + violation)
-        return 0
+        const local = wipVerdict({ openPrs: 0, claims: claims.length, questions: unanswered })
+        console.log('предупреждение: без сети — проверка открытых PR пропущена')
+        if (local.ok) return 0
+        for (const violation of local.violations) console.error('НАРУШЕНО: ' + violation)
+        return 1
       }
       if (verdict.ok) {
         console.log(`WIP в норме: PR ${verdict.counts.openPrs}/${LIMITS.openPrs}, claim ${verdict.counts.claims}/${LIMITS.activeClaims}, вопросы ${verdict.counts.questions}/${LIMITS.openQuestions}`)
@@ -648,7 +722,7 @@ export async function main(argv = process.argv.slice(2)) {
     }
 
     if (!online && !offline) console.log('предупреждение: без сети — PR/checks/review не прочитаны (инвентарь без GitHub)')
-    const inventory = buildInventory({ cards, claims, worktrees, prs, questions, now })
+    const inventory = buildInventory({ cards, claims, worktrees, prs, questions, now, ledger: readLedger(cacheRoot) })
     if (argv.includes('--advice') && !argv.includes('--inventory')) {
       const queue = adviceQueue(inventory.rows, { now, questions })
       if (json) { console.log(JSON.stringify({ generatedAt: new Date(now).toISOString(), queue, summary: inventory.summary }, null, 2)); return 0 }

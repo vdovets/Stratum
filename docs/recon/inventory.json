@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T23:46:54.544Z",
-  "commit": "04a1d0a6",
+  "generatedAt": "2026-12-17T23:46:57.668Z",
+  "commit": "c5694e03",
   "totals": {
     "files": 2185,
-    "bytes": 20802106,
+    "bytes": 20809738,
     "byType": {
       "docs": 992,
       "other": 35,
@@ -16,10 +16,10 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7832320,
+      "docs": 7833793,
       "other": 224935,
-      "config": 770534,
-      "code": 4063137,
+      "config": 771761,
+      "code": 4068069,
       "tests": 1565528,
       "assets": 5820420,
       "data": 158790,
@@ -28,7 +28,7 @@
     "modules": 38,
     "codeModules": 29,
     "pages": 68,
-    "entities": 376,
+    "entities": 378,
     "entityByType": {
       "ST": 23,
       "DM": 36,
@@ -39,13 +39,13 @@
       "NW": 3,
       "BT": 8,
       "PR": 75,
-      "DC": 121,
+      "DC": 122,
       "EX": 12,
       "PL": 38,
-      "EN": 3,
+      "EN": 4,
       "RC": 10
     },
-    "hash": "04680641562308830ff2e1a06ed6a3b52ce2be6f02886b8eb410adb9d3ea55ac"
+    "hash": "6500d91d9b5c29a7f9ba8c2cf49b379ab8f22fb617fcd55ff222e3ee2a1dce97"
   },
   "modules": [
     {
@@ -3341,8 +3341,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 50734,
-      "sha256": "661932efb17bc47c43f6d6aabce23fe5f7e092e6c1a171d31dff68bf837064f5"
+      "bytes": 51117,
+      "sha256": "d2a94bf03b67e57d6eb20f535ae47d1a550802682a9197f6e4bc407630f8b580"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3383,8 +3383,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 80373,
-      "sha256": "8fd682bdd3862759252b9a0c49c7d1a53c48af1909703637ececc4e7f46df099"
+      "bytes": 81073,
+      "sha256": "21fdf566889cdb0a0ff369e1a659053f60ff1a99ab44f774630de2e4d86c7e21"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -3497,8 +3497,8 @@
     {
       "path": "docs/reports/2026-12-18-session-inventory.md",
       "type": "docs",
-      "bytes": 6866,
-      "sha256": "66eb78ea29520c206a716406648f4a38feadae99405d18ba8ff227df3097befc"
+      "bytes": 6856,
+      "sha256": "c0fa040132c566f6963ed5936c3c93cfc8ea097f1fa18634b31ae0e15ff1c7a2"
     },
     {
       "path": "docs/reports/2026-12-18-stack-inventory.md",
@@ -3635,14 +3635,14 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 99200,
-      "sha256": "4b83c9da9d8e61f55428c43b5f41e21bc581a4f26bf3ed8e7e5a8bda96f5146e"
+      "bytes": 100216,
+      "sha256": "d608cbf250f0d8a9e05f284a6ac6caab4ea7ecc8703cfd2c0a1aa12848035180"
     },
     {
       "path": "docs/scripts/switches.json",
       "type": "config",
-      "bytes": 1283,
-      "sha256": "7ce22def786f468dfd6d898c5fb2b3a8ed24fc946ab6bdb95224a02122b3f99e"
+      "bytes": 1494,
+      "sha256": "8966aa052dcefaaa23c9eff02693336cf9d9e78c561eba78104fc33dc66ad1be"
     },
     {
       "path": "docs/secrets-contour.md",
@@ -5453,14 +5453,14 @@
     {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
       "type": "docs",
-      "bytes": 5095,
-      "sha256": "a79c27537ba8765a6e331b340827c33ac49ac9b4884314dcc2032d29364d2d75"
+      "bytes": 5284,
+      "sha256": "7046f3657de1ea6f8ab4397f60098f895f1a7b88cf9744574855e51bf248e93d"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 46251,
-      "sha256": "3902729deef08867cbdc49961ae1fd5f7d8222da57d3c943b3d6b7bc6608c52c"
+      "bytes": 46462,
+      "sha256": "03ca1db9d59219b4ef5d4da24ee1d77ac946c57e7faa322143aa9d6af637040b"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12419,8 +12419,8 @@
     {
       "path": "scripts/lib/session-debts.mjs",
       "type": "code",
-      "bytes": 6864,
-      "sha256": "310004dbecc6d6dfb61c42212a1dc7bbf6086ae2b944ac7fa5c1bc5c3b8483dd"
+      "bytes": 7126,
+      "sha256": "2f5f0bafae472783496c24fdcf8acd52f87788bb749b3718da832410ba307742"
     },
     {
       "path": "scripts/lib/smtp.mjs",
@@ -13295,8 +13295,8 @@
     {
       "path": "scripts/session-dispatcher.mjs",
       "type": "code",
-      "bytes": 33690,
-      "sha256": "968660be0920eb55ea3f47ec58bc60ac24d1b7b4ba71ea72c275d9e4b3ccae6e"
+      "bytes": 38360,
+      "sha256": "15c8663cfa8458e2f8f9add46a853441f2abc941181af3ca7f644d838fb95d01"
     },
     {
       "path": "scripts/session-dispatcher.test.mjs",
