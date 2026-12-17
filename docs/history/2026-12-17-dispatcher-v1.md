@@ -33,3 +33,4 @@
 ## Осталось
 - Ежедневный дайджест (05:00 МСК, нормализация логов 0 ИИ, история/графики) — Telegram-алерты уже внедрены (см. выше).
 - Рассинхрон: портал выложен из workspace (не из main) — после PR/мержа штатная выкладка `scripts/deploy-tgbridge.sh --portal-only`; в `docs/portal/README.md` исключение JS обновлено.
+- PR: **#955** (draft, --no-auto) — https://github.com/vdovets/Stratum/pull/955 ; ветка `chore/server-tuning-dispatcher-1`, worktree `.worktrees/server-tuning-dispatcher-1`; ревью/мерж — владелец (затронуты `infra/` и `scripts/deploy-*`).
