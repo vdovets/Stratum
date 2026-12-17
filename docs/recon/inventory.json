@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T11:16:34.347Z",
-  "commit": "de1489fb",
+  "generatedAt": "2026-12-17T11:17:06.839Z",
+  "commit": "9e839b74",
   "totals": {
     "files": 2087,
-    "bytes": 20028255,
+    "bytes": 20028322,
     "byType": {
       "docs": 934,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7464980,
+      "docs": 7465047,
       "other": 222807,
       "config": 714741,
       "code": 3836238,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "c58ec6901e03c285ae33e83cbe2fac18f8f3c6becf32886d651dfb953601ecf0"
+    "hash": "489174002e69911d6bc51f53f3ca1d8142aae7d8b603c8599c635911f5a888d3"
   },
   "modules": [
     {
@@ -5117,8 +5117,8 @@
     {
       "path": "docs/sessions/2026-12-17-spiral-ui-memory.md",
       "type": "docs",
-      "bytes": 5611,
-      "sha256": "169dba35a88523114d0bd4d559bde5854634ea3828ed2d4b7b23c33bc9bca4cf"
+      "bytes": 5678,
+      "sha256": "0ddda33356cd57455826af8b625064e17e8359c286ce2977f9bc5a43b3e5317d"
     },
     {
       "path": "docs/sessions/2026-12-17-trivy-1.md",
