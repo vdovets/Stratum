@@ -2,7 +2,7 @@
 /**
  * @file scripts/compose-secrets-scan.mjs
  * @role Поиск literal-секретов в environment compose (repo и live Portainer) без печати значений.
- * @exports isSecretKey, literalSecretValue, scanComposeText
+ * @exports isSecretKey, literalSecretValue, urlCredentialLiteral, scanComposeText
  * @invariants Значения не выводятся и не сохраняются: только имя ключа, стек/файл и номер строки.
  * Использование:
  *   node scripts/compose-secrets-scan.mjs [--check] [--json] [--repo-only] [--stack <name>]
@@ -35,6 +35,37 @@ export function literalSecretValue(raw) {
   return true
 }
 
+/** true, если в URL или в default-значении интерполяции есть литеральный пароль. */
+function isVarRefToken(v) {
+  return /^\$(?:\{[A-Za-z_][A-Za-z0-9_]*(?:[:!?+-][^}]*)?\}|[A-Za-z_][A-Za-z0-9_]*)$/.test(String(v || ''))
+}
+
+function hasPlainUrlCredential(v) {
+  const masked = String(v || '').replace(/\$\{[^}]*\}/g, '$VAR')
+  const m = /[a-z][a-z0-9+.-]*:\/\/([^@\s/]*)@/i.exec(masked)
+  if (!m) return false
+  const cred = m[1]
+  const c = cred.indexOf(':')
+  if (c < 0) return false
+  const pass = cred.slice(c + 1)
+  if (!pass || isVarRefToken(pass)) return false
+  return true
+}
+
+export function urlCredentialLiteral(raw) {
+  let v = String(raw ?? '').trim()
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1).trim()
+  if (!v) return false
+  if (hasPlainUrlCredential(v)) return true
+  for (const m of v.matchAll(/\$\{[A-Za-z_][A-Za-z0-9_]*:[-?]([^}]*)\}/g)) {
+    const def = m[1]
+    if (!def) continue
+    if (hasPlainUrlCredential(def)) return true
+    if (def.includes('@') && /^[^:@\s/]+:[^@\s]+@/.test(def)) return true
+  }
+  return false
+}
+
 export function scanComposeText(text) {
   const lines = String(text || '').replace(/\r/g, '').split('\n')
   const hits = []
@@ -48,8 +79,13 @@ export function scanComposeText(text) {
     if (listMatch) { key = listMatch[1]; raw = listMatch[2] }
     else if (mapMatch) { key = mapMatch[1]; raw = mapMatch[2] }
     else continue
-    if (!isSecretKey(key)) continue
-    if (!literalSecretValue(raw)) continue
+    if (isSecretKey(key)) {
+      if (!literalSecretValue(raw)) continue
+    } else if (/(?:^|_)URL$/i.test(key)) {
+      if (!urlCredentialLiteral(raw)) continue
+    } else {
+      continue
+    }
     hits.push({ key, line: i + 1 })
   }
   return hits

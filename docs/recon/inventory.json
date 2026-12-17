@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T10:31:27.989Z",
-  "commit": "6f2681f1",
+  "generatedAt": "2026-12-17T10:43:22.731Z",
+  "commit": "9cda7aaa",
   "totals": {
-    "files": 2065,
-    "bytes": 19906441,
+    "files": 2067,
+    "bytes": 19916979,
     "byType": {
-      "docs": 923,
+      "docs": 925,
       "other": 33,
       "config": 251,
       "code": 410,
@@ -16,11 +16,11 @@
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7408945,
+      "docs": 7416092,
       "other": 222807,
       "config": 711354,
-      "code": 3789743,
-      "tests": 1465119,
+      "code": 3792254,
+      "tests": 1465999,
       "assets": 5818499,
       "data": 158790,
       "shell": 331184
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "578cdd04bad7e8dfab00efa22c06bbb598e86bf75d2c3a43a640fa0d302c1628"
+    "hash": "fd73dba2802c93224f3446af50516a914940208a7bf307edf0bd7d9d2021fd25"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 18015,
-      "sha256": "3382dc5d37fafd8668d8b29c2c8d38f2e0c52dc4096e406dd0280519ddc40545"
+      "bytes": 18133,
+      "sha256": "ea3604f41e46e042d0ae739d6856347866cd0a4d4c8b3e9c80459b43a9138120"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -803,8 +803,8 @@
     {
       "path": "docs/compose-secrets.md",
       "type": "docs",
-      "bytes": 6821,
-      "sha256": "de99a116800c0e3ba77f09fceae1863b6931c111240dd236ec39b037b6cf9032"
+      "bytes": 7460,
+      "sha256": "03381e3f3723fb1f386b20bd0818ac819255111c284b2fdff29287fc8ec262bf"
     },
     {
       "path": "docs/control-and-safety.md",
@@ -1627,6 +1627,12 @@
       "type": "docs",
       "bytes": 4373,
       "sha256": "c797df77b3a391d16e8424ba8bc024570dca2b55bb68e30421622b30dc8bdb47"
+    },
+    {
+      "path": "docs/history/2026-12-17-plane-secret-rotation.md",
+      "type": "docs",
+      "bytes": 2952,
+      "sha256": "5dfbc13d61f0c39c323abbd7f53e8e6ea69cf0a293a051cbc1b5b0aa2624d913"
     },
     {
       "path": "docs/history/2026-12-17-restore-drill.md",
@@ -2855,8 +2861,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 29010,
-      "sha256": "db640ec25189a49e8e175157a6b04564cd6605115971c5effa60cf3a4700a4bb"
+      "bytes": 29128,
+      "sha256": "a2313a43829d1d259235dc977dcbd0ae7215c560c89840f46a3b54612e6afe96"
     },
     {
       "path": "docs/preflight.md",
@@ -5037,6 +5043,12 @@
       "sha256": "3007233832593bd460d92b0129b58c8a3ae4ba9ba6187afbdbd994f7ec99bbe0"
     },
     {
+      "path": "docs/sessions/2026-12-17-plane-rotate-fix-1.md",
+      "type": "docs",
+      "bytes": 3144,
+      "sha256": "a58dbfda8101defddaa2b2443058a8976f531832bfaddf83cdd27e5b7dd6e7c4"
+    },
+    {
       "path": "docs/sessions/2026-12-17-restore-drill-1.md",
       "type": "docs",
       "bytes": 2393,
@@ -5069,8 +5081,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 41093,
-      "sha256": "141203681144d216a6d9b902654a63430477fad02874b98ff7efd36d57498a9d"
+      "bytes": 41269,
+      "sha256": "734664f7f6310f37cfe0441b5d54efd1a9bb11e76ec23328343199cd0733a0f3"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11099,14 +11111,14 @@
     {
       "path": "scripts/compose-secrets-scan.mjs",
       "type": "code",
-      "bytes": 6953,
-      "sha256": "c3950de12f881d5bd4b0cee72ce5d2ae55d11e22c433b087f8bc72c22ded4339"
+      "bytes": 8253,
+      "sha256": "4b8bb11fd4c294c82150338160c264db19c3b6e5ca07b1a42af9bd1b7eb901ae"
     },
     {
       "path": "scripts/compose-secrets-scan.test.mjs",
       "type": "tests",
-      "bytes": 3089,
-      "sha256": "90970f59e98d6ff098e57f3e1d15fde76f13b63e6d006d9db36f3c680bd7286d"
+      "bytes": 3969,
+      "sha256": "7ddf3c1d8b367631b75e846db0399ee862b03520bdcc08945eccc42641cf47af"
     },
     {
       "path": "scripts/context-budget.mjs",
@@ -12155,8 +12167,8 @@
     {
       "path": "scripts/plane-secrets-rotate.mjs",
       "type": "code",
-      "bytes": 13775,
-      "sha256": "cd29a863c34081758434f081399ff0857a19c20327ebed02702946d8c19e595d"
+      "bytes": 14986,
+      "sha256": "67e406bc9c2af20b2a2010bf019a85730d9fc93f33a5dd0de5d302fa3cedf1b2"
     },
     {
       "path": "scripts/plane-secrets-rotate.test.mjs",

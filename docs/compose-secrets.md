@@ -83,10 +83,16 @@ node scripts/compose-secrets-scan.mjs --check --out var/compose-secrets.json
 
 ## Ротация секретов Plane (17.12.2026)
 
+- `compose-secrets-scan` теперь ловит литеральные креды в `*_URL` и в `${VAR:-...}` (тест 4/4);
+  живой скан после исправления `AMQP_URL`: hits=0.
+
 - Скрипт `scripts/plane-secrets-rotate.mjs`: `--plan` (только имена ключей и их наличие),
   `--apply [--keys postgres,rabbitmq]` (бэкап 600 → смена пароля в живой БД/брокере через
   stdin-скрипты без значений в argv → Portainer Env `POSTGRES_PASSWORD` / `RABBITMQ_DEFAULT_PASS`
-  → проверка HTTP и новыми паролями; при ошибке — авто-откат), `--rollback <каталог>`.
+  → ожидание пересоздания контейнеров и `/api/instances/` → проверка новыми паролями через `PGHOST`
+  (SCRAM, не localhost trust); при ошибке — авто-откат с повтором Portainer PUT), `--rollback <каталог>`.
+- 17.12 ротированы и проверены `POSTGRES_PASSWORD` и `RABBITMQ_DEFAULT_PASS`; старые пароли
+  отклоняются по SCRAM. История/инцидент с `AMQP_URL` — `docs/history/2026-12-17-plane-secret-rotation.md`.
 - Тест `scripts/plane-secrets-rotate.test.mjs` — 7/7 (mock Portainer/ssh; значения не печатаются).
 - **Ещё не входит:** `MINIO_ROOT_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
   (связаны с root-пользователем MinIO/Silo и литералом `MINIO_ROOT_USER` в live-compose) и

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { isSecretKey, literalSecretValue, scanComposeText } from './compose-secrets-scan.mjs'
+import { isSecretKey, literalSecretValue, urlCredentialLiteral, scanComposeText } from './compose-secrets-scan.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SCRIPT = join(ROOT, 'scripts', 'compose-secrets-scan.mjs')
@@ -63,4 +63,13 @@ test('CLI repo-only: reports keys without values, exit 1 on hits and 0 when safe
   const good = run(['--check', '--repo-only', '--stack', 'good', '--stacks-dir', join(root, 'infra')])
   assert.equal(good.status, 0, good.stderr)
   assert.match(good.stdout, /hits=0/)
+})
+
+test('URL-креды: ловит литерал и default в интерполяции, не ловит ссылки', () => {
+  assert.equal(urlCredentialLiteral('amqp://plane:secret123@mq:5672/v'), true)
+  assert.equal(urlCredentialLiteral('amqp://${RABBITMQ_USER:-plane:secret123@mq:5672/v}'), true)
+  assert.equal(urlCredentialLiteral('postgresql://${POSTGRES_USER:-plane}:${POSTGRES_PASSWORD}@db:5432/plane'), false)
+  assert.equal(urlCredentialLiteral('postgresql://${RABBITMQ_USER:-plane}:${RABBITMQ_PASSWORD:-plane}@db:5432/plane'), false)
+  const hits = scanComposeText('services:\n  api:\n    environment:\n      AMQP_URL: amqp://${RABBITMQ_USER:-plane:oldpass123@mq:5672/v}\n      DATABASE_URL: postgresql://${POSTGRES_USER:-plane}:${POSTGRES_PASSWORD}@db:5432/plane\n')
+  assert.deepEqual(hits.map((h) => [h.key, h.line]), [['AMQP_URL', 4]])
 })
