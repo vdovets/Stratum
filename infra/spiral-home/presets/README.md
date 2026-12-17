@@ -46,13 +46,16 @@
 1. Вставить патчи пресетов в `cordis.patch.yml` профиля скриптом
    `node scripts/dsh-profile-presets.mjs --check` (dry-run) → `--apply` (бэкап
    `*.bak-presets-*`, права 600, проверка YAML, авто-откат при ошибке) → `--rollback`
-   при необходимости. Вручную/ConfigEditor — тоже можно, но не из работающей сессии:
-   изменения профиля требуют рестарта DSH (`node scripts/dsh-restart-guard.mjs --apply`).
+   при необходимости. Вручную/ConfigEditor — тоже можно, но не из работающей сессии.
+   Живой DSH перечитывает `cordis.patch.yml` без рестарта; если в процессе старый код
+   `tool-restrict`, `--apply` с allow-списком ломает `session/create` (`agent-preset/invalid`).
+   Безопасный порядок: рестарт DSH с обновлённым плагином → `--apply`, либо `--apply`
+   и немедленный рестарт (`node scripts/dsh-restart-guard.mjs --apply`).
 2. Новая сессия с `agentPreset: admin|planner|developer|minimum`; в Spiral UI
    вкладка **«Твики → Пресеты»** показывает цену, состояние подключения и кнопку
    «Новая сессия в режиме X».
 3. Замер: `node scripts/token-report.mjs --schema` до/после в новой сессии.
-   Живой замер 17.12 после рестарта DSH 20:55 UTC и применения allow: на Flash (`deferred-tools`) видно 10/2 942 у `minimum`/`admin`/`planner` и 12/4 316 у `developer` (горячие + `tool_search`; остальные скрыты до `tool_search` или барьером vision), полный allow — 17/20/20/28 имён; `memory_search` достижим через `tool_search` (проверено: `docs/offsite-backup.md`); проба — `node scripts/preset-report.mjs --probe`.
+   Живой замер 17.12 после рестарта DSH 20:55 UTC и применения allow: на Flash (`deferred-tools`) видно 10/2 942 у `minimum`/`admin`/`planner` и 12/4 316 у `developer` (горячие + `tool_search`; остальные не-горячие, включая `read_image`, скрыты до `tool_search`), полный allow — 17/20/20/28 имён; `memory_search` достижим через `tool_search` (проверено: `docs/offsite-backup.md`); проба — `node scripts/preset-report.mjs --probe`.
 4. Откат: не выбирать пресет / убрать патч — вернётся `standard`.
 
 MCP-клиент в пресетах ходит в `spiral-gateway` (`infra/spiral-home/gateway/`);

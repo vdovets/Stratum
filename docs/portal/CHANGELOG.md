@@ -144,7 +144,7 @@
 - L4: живые T-02…T-06 (роли visitor/viewer) и T-75/T-76/T-81 (OPS-токен) отмечены PASS; тестовый стенд 1.33.2.
 
 ## 1.44.7 — 17.12.2026
-- Память: постоянная выжимка `recall` в `.cache/recall`, ночной `--maintenance` FTS5 (integrity_check/optimize/VACUUM), `@stratum/memory-local` по стандарту (DETAIL/LICENSE), `tool-restrict` пресетов с явным allow в agent-scope (после рестарта ожидается 16/19/19/28 и `memory_search`).
+- Память: постоянная выжимка `recall` в `.cache/recall`, ночной `--maintenance` FTS5 (integrity_check/optimize/VACUUM), `@stratum/memory-local` по стандарту (DETAIL/LICENSE), `tool-restrict` пресетов с явным allow в agent-scope (живой замер после рестарта — в `docs/experiments/tool-presets.md`).
 
 ## 1.44.6 — 17.12.2026
 - Админ-страница: сроки сертификатов (TLS-проверка, кэш 6 ч), алерты `cert_expiring`/`cert_check_failed`; напоминание о ручном порядке для ufw (правила → тест доступа → применение, без авто-смены).

@@ -347,6 +347,7 @@ export function main(argv = process.argv.slice(2)) {
   }
   console.log(`записано; бэкап: ${backup}`)
   console.log('рестарт DSH — отдельно: node scripts/dsh-restart-guard.mjs (fail-closed, --apply)')
+  console.log('важно: живой DSH перечитывает профиль без рестарта; старый код tool-restrict в процессе ломает session/create — применяйте при новом плагине или сразу рестартуйте DSH')
   return 0
 }
 

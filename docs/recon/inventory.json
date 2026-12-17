@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T21:06:20.646Z",
-  "commit": "1f94a6c2",
+  "generatedAt": "2026-12-17T21:13:33.405Z",
+  "commit": "a5ab28b8",
   "totals": {
-    "files": 2157,
-    "bytes": 20544021,
+    "files": 2158,
+    "bytes": 20552985,
     "byType": {
       "docs": 977,
       "other": 35,
       "config": 258,
       "code": 423,
-      "tests": 272,
+      "tests": 273,
       "assets": 98,
       "data": 2,
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7709603,
+      "docs": 7711117,
       "other": 224935,
-      "config": 766854,
-      "code": 3989254,
-      "tests": 1518064,
+      "config": 767183,
+      "code": 3992637,
+      "tests": 1521802,
       "assets": 5820420,
       "data": 158790,
       "shell": 356101
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "4424a40365bced129db79bf295306467e69cc6545b822d74706748b24ad4be49"
+    "hash": "c8eb958032d3f1d881696ce8f015aba661d129113af0c0eee55acb198a9e00e0"
   },
   "modules": [
     {
@@ -260,8 +260,8 @@
       "description": "Spiral UI inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайны `memory-health`; тесты 35; PR feat/spiral-ui-memory-1217; в профиле 0.6.0 до рестарта DSH",
       "files": 28,
-      "bytes": 219130,
-      "hash": "ea80237b715c1a920f4bdcbbb9f83e832cd03f55f73021a4c2e6febd029f17ee",
+      "bytes": 221486,
+      "hash": "446419319e26ebb493bb4693cefcfdeb5e3d54cb4c83fc1498a82bd2464e1879",
       "source": "package"
     },
     {
@@ -647,8 +647,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 18261,
-      "sha256": "4aeedbec78d1926e506b6325f0ca5b83f01a3f2d679c1cb78d9ddf9956018e5c"
+      "bytes": 18432,
+      "sha256": "0233d1ec58b4c849e16130546a45a90fd6f621576e5b59da1a4acb60f1596326"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -1193,8 +1193,8 @@
     {
       "path": "docs/experiments/tool-presets.md",
       "type": "docs",
-      "bytes": 18666,
-      "sha256": "3f1ffdd16ba5c97f90eb1492e7dd8636f74e75308ec2884c6b1436d6b1731779"
+      "bytes": 18851,
+      "sha256": "9a01a5b96581bf6e1addeb985cda73def2556046ec9216efec9145ebf0f38169"
     },
     {
       "path": "docs/finance-baseline.json",
@@ -2621,8 +2621,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 59089,
-      "sha256": "59ceb6eccfcc3fe314266b74d99885fcca2f5291d4c547cf9a1977b183c414be"
+      "bytes": 59103,
+      "sha256": "0b925ce9b25363b73fe528b972c83bd93d82453d2ef6606cf7bd071400234368"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2843,8 +2843,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 58643,
-      "sha256": "5401434919e4029ceba0505a48fae505d3e457d27fcfaebfef573c463f585f29"
+      "bytes": 58792,
+      "sha256": "ee4aabe0d7b6e10d49631440d72aca78c5fc2c3f04bcba3ae24c8bd4b3a910bb"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3581,8 +3581,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 97085,
-      "sha256": "26c4828743cbf813d08417b9cd480177106127294b3ebda3dda5ee02f9a3c329"
+      "bytes": 97243,
+      "sha256": "f47d4bc533430e1c78c736ca6485d8a144469aa223ed4a89aa2e1d4967d4c77a"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5297,8 +5297,8 @@
     {
       "path": "docs/sessions/2026-12-17-presets-live.md",
       "type": "docs",
-      "bytes": 3861,
-      "sha256": "8aa8e77002ddea059243e28f798245c78e3a1238d8d075dc7a84e735c38dbb1e"
+      "bytes": 4349,
+      "sha256": "9865f0e15545c14fb62180ee4f2ed4d31c8df0c0271d605288a145cc6257cd50"
     },
     {
       "path": "docs/sessions/2026-12-17-restore-drill-1.md",
@@ -8687,20 +8687,20 @@
     {
       "path": "infra/spiral-home/presets/README.md",
       "type": "docs",
-      "bytes": 6434,
-      "sha256": "af825b5956481709b241cca89f979de0c124efe00880be3ead60757b1d73d4eb"
+      "bytes": 6806,
+      "sha256": "e929ac0e74e2ea1feca38894e6338e4d5d222285c075d529d0a952134f27257f"
     },
     {
       "path": "infra/spiral-home/presets/tool-restrict/index.js",
       "type": "code",
-      "bytes": 2224,
-      "sha256": "3f0d66d7e500425908f257c450d1403e8a03483eab06c1f9227e99d3b3693f42"
+      "bytes": 2969,
+      "sha256": "50fd66ed32affd9dcfb942e171b555feb3191e72975d6059baa4b864f167808d"
     },
     {
       "path": "infra/spiral-home/presets/tool-restrict/README.md",
       "type": "docs",
-      "bytes": 1456,
-      "sha256": "ef843d34f5211cade77f0ef4ceaecedddbf36568fd29a30880dd877cdee75415"
+      "bytes": 1762,
+      "sha256": "19b9db670fd9035249356c6302f664d52a31264690390ee2b07bf91d714cff61"
     },
     {
       "path": "infra/spiral-home/README.md",
@@ -8753,8 +8753,8 @@
     {
       "path": "infra/spiral-home/test/tool-restrict.test.mjs",
       "type": "tests",
-      "bytes": 2470,
-      "sha256": "423f0a05d4588fafdeeb6b2c80bc55c87758b2af54632ad0c15b4669005cbc58"
+      "bytes": 3403,
+      "sha256": "7507f8e8925a075ce503bd7e47adcdc86718175ea63385d909825881736178a3"
     },
     {
       "path": "infra/spiral-notes/CHANGELOG.md",
@@ -11807,8 +11807,8 @@
     {
       "path": "scripts/dsh-profile-presets.mjs",
       "type": "code",
-      "bytes": 16091,
-      "sha256": "5463a72d5e7baab197850ff073619da4e12753f050f5034e93fcd384e4d7ff88"
+      "bytes": 16385,
+      "sha256": "fa2fcb27f09f13eaff760a6a62e6e78d884bd0d4f5db49320ef4014481dfa06f"
     },
     {
       "path": "scripts/dsh-profile-presets.test.mjs",
@@ -12893,8 +12893,14 @@
     {
       "path": "scripts/preset-report.mjs",
       "type": "code",
-      "bytes": 13923,
-      "sha256": "e902c1278cae7585abd176ac1b1c207ec9207bda24f612019b4bff28d9bb5373"
+      "bytes": 16267,
+      "sha256": "b8563978f42618fd3ca8c1588509695cec1da4376d3dbcf59e9756be917bf129"
+    },
+    {
+      "path": "scripts/preset-report.test.mjs",
+      "type": "tests",
+      "bytes": 2805,
+      "sha256": "b541a798918ed261b9ec7586d8ad01e8d5d61098ecabbad599490aea3b740274"
     },
     {
       "path": "scripts/program-check.mjs",

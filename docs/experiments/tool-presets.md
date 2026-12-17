@@ -99,9 +99,9 @@ context-global restriction would mask every agent». Пустой `{}` — то�
 - Вкладка «Твики → Пресеты» в Spiral UI 0.5.0: цена, состояние подключения,
   предупреждение о prefix-кэше, кнопка «Новая сессия в режиме X» через
   `uiWorkspace.startSession(undefined, { clearPreviousDraft: false, agentPreset })`.
-- Патчи вставлены в профиль 16.12 (`dsh-profile-presets.mjs --apply`), DSH перезапущен
-  17.12 10:25 UTC; открыто: исправленные allow-патчи применить и перезамерить
-  `minimum`/`admin`/`planner`/`developer` в новой сессии, deferred для Flash ждёт решения по ядру.
+- Патчи вставлены в профиль 16.12 (`dsh-profile-presets.mjs --apply`); после рестарта
+  владельцем 17.12 20:55 UTC применены allow-патчи с `tool_search` и снят замер
+  (п. «Живой замер 17.12»); deferred для Flash включён 16.12 (`@stratum/deferred-tools`).
 
 ## Живой замер `minimum` (16.12.2026)
 
@@ -162,12 +162,12 @@ context-global restriction would mask every agent». Пустой `{}` — то�
 ## Живой замер 17.12.2026: диагностика и исправление allow
 
 - Через DSH API созданы сессии с `agentPreset: minimum|admin|planner|developer` (по одному короткому ответу «тест», сессии названы «Замер пресета … 17.12»; ID: `session-074447c1-fe02-4b8d-9053-02b57b37b146` minimum, `session-e8c7680c-a69d-4a46-83ee-18cc76edd67d` admin, `session-7fb0e7de-587…` planner, `session-15dba69c-586…` developer). Живая шапка `request/header` дала во всех четырёх **2 инструмента** (`edit`, `read`), ≈1 028 токенов схемы — `tool-restrict` с `allow: []` в preset-слое скрыл и унаследованные инструменты пресета.
-- Первая попытка исправить явным allow в preset-плагине отвергнута DSH: Logic воспроизвёл `tools.restrict() names unknown global tool "bash"` (restrictableNames в preset-scope не содержит свои инструменты). Рабочий вариант — `tool-restrict` слушает `agent/created` и применяет `agentCtx.tools.restrict({allow})` в agent-scope; в патчах allow = 16/19/19/28 своих инструментов, `presets.test.mjs` сверяет множества; `tool-restrict.test.mjs` — 5 тестов (agent-ctx, снятие по effect, fail-closed).
-- После рестарта DSH владельцем 17.12 20:55 UTC и применения патчей ~21:00 UTC проверено: на Flash (`deepseek-flash`) видно 10 инструментов / 2 942 токена у `minimum`/`admin`/`planner` и 12 / 4 316 у `developer` — горячие + `tool_search`; `read_image` скрыт барьером vision, остальные отложены до `tool_search`. Полный allow — 17/20/20/28 имён; `memory_search` в allow и достижим: 21:01 UTC `tool_search` «memory» нашёл `memory_search`, следующий шаг вызвал его с вопросом «Куда идут бэкапы restic» и получил `docs/offsite-backup.md`. `preset-report --probe` — «сходится» (код 0; сессии `56755594` minimum, `b5bab7d6` admin, `4d937d57` planner, `45e2818d` developer).
+- Первая попытка исправить явным allow в preset-плагине отвергнута DSH: Logic воспроизвёл `tools.restrict() names unknown global tool "bash"` (restrictableNames в preset-scope не содержит свои инструменты). Рабочий вариант — `tool-restrict` слушает `agent/created` и применяет `agentCtx.tools.restrict({allow})` в agent-scope; в патчах allow = инструменты пресета + `tool_search` (17/20/20/28 имён; у `developer` 27 без `interrupt_agent`), `presets.test.mjs` сверяет множества; `tool-restrict.test.mjs` — 5 тестов (agent-ctx, снятие по effect, fail-closed).
+- После рестарта DSH владельцем 17.12 20:55 UTC и применения патчей ~21:00 UTC проверено: на Flash (`deepseek-flash`) видно 10 инструментов / 2 942 токена у `minimum`/`admin`/`planner` и 12 / 4 316 у `developer` — горячие + `tool_search`; `read_image` и остальные не-горячие отложены до `tool_search` (`@stratum/deferred-tools`); барьер vision отдельно не проверялся — его state endpoint вернул 404. Полный allow — 17/20/20/28 имён; `memory_search` в allow и достижим: 21:01 UTC `tool_search` «memory» нашёл `memory_search`, следующий шаг вызвал его с вопросом «Куда идут бэкапы restic» и получил `docs/offsite-backup.md`. `preset-report --probe` — «сходится» (код 0; сессии `56755594` minimum, `b5bab7d6` admin, `4d937d57` planner, `45e2818d` developer).
 
 ```
 node scripts/dsh-profile-presets.mjs --check  # на хосте: актуально
 # новая сессия agentPreset: minimum|admin|planner|developer через DSH API;
 # Flash: видно 10/10/10/12 при allow 17/20/20/28; tool_search да, memory_search через tool_search
-node scripts/preset-report.mjs --probe        # сверяет последние сессии «Замер пресета …»
+node scripts/preset-report.mjs --probe        # замеры «Замер пресета …» + сессия «Проверка memory_search»
 ```

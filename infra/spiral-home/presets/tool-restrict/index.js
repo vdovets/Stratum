@@ -6,8 +6,10 @@
 // agent/created и вешает restrict в agent.ctx: там restrictableNames — это
 // глобальные и пресетные инструменты (имена из allow валидны), а собственные
 // регистрации agent-scope остаются видны. Пустой конфиг без allow/deny — no-op.
-// Список allow — явный список инструментов пресета (16/19/19/28). Глобально в
-// профиль не ставится: tools.restrict() без scope бросает ошибку.
+// Список allow — явный список инструментов пресета + tool_search (17/20/20/28).
+// tool_search добавляет глобальный @stratum/deferred-tools; если его в профиле
+// нет, плагин сам убирает имя из allow (иначе restrict() упал бы unknown global
+// tool). Глобально в профиль не ставится: restrict() без scope бросает ошибку.
 export const name = 'stratum-tool-restrict'
 export const inject = ['tools']
 
@@ -21,6 +23,13 @@ export function buildFilter(config = {}) {
   }
 }
 
+/** Убрать необязательный tool_search, если в профиле нет deferred-tools. */
+export function effectiveFilter(tools, filter) {
+  if (!filter.allow || !filter.allow.includes('tool_search')) return filter
+  const hasSearch = typeof tools.get === 'function' && Boolean(tools.get('tool_search'))
+  return hasSearch ? filter : { ...filter, allow: filter.allow.filter((name) => name !== 'tool_search') }
+}
+
 export function apply(ctx, config = {}) {
   const filter = buildFilter(config)
   if (!filter) return
@@ -29,7 +38,8 @@ export function apply(ctx, config = {}) {
   ctx.on('agent/created', ({ agent }) => {
     const agentCtx = agent && agent.ctx
     if (!agentCtx || !agentCtx.tools) throw new Error('stratum-tool-restrict: у агента нет ctx.tools')
-    agentCtx.effect(() => agentCtx.tools.restrict(filter), 'stratum-tool-restrict')
+    const effective = effectiveFilter(agentCtx.tools, filter)
+    agentCtx.effect(() => agentCtx.tools.restrict(effective), 'stratum-tool-restrict')
   })
 }
 
