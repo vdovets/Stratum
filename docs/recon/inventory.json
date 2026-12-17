@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T15:17:09.598Z",
-  "commit": "e0a00431",
+  "generatedAt": "2026-12-17T15:20:19.871Z",
+  "commit": "8b2bdf40",
   "totals": {
     "files": 2114,
-    "bytes": 20275621,
+    "bytes": 20277303,
     "byType": {
       "docs": 951,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 91
     },
     "typeBytes": {
-      "docs": 7583867,
+      "docs": 7586106,
       "other": 224935,
-      "config": 734038,
+      "config": 733481,
       "code": 3906932,
       "tests": 1497874,
       "assets": 5819061,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "87e404610ede95b5b806ef5c72c0082eddbd5d4267a86419a0299b3d98d62e8d"
+    "hash": "bde63780549055c2c7f49a07aedfa1e3512cad94b2db04648de1d89e79d86a7e"
   },
   "modules": [
     {
@@ -2033,8 +2033,8 @@
     {
       "path": "docs/history/tgbridge-1.33.4-debts-2026-12-17.md",
       "type": "docs",
-      "bytes": 4870,
-      "sha256": "be6a38d39707b6d8c3d5b38de009bae6afc45f8f562bdc9274ae880b7bca2bd5"
+      "bytes": 5279,
+      "sha256": "382365362c407ec14162996e9c59e72508816df8b69ec1f071c48c999c0a9839"
     },
     {
       "path": "docs/history/tgbridge-groups-tools-1.20-2026-12-09.md",
@@ -2591,8 +2591,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1175,
-      "sha256": "1064c403554ab069717c09ba223c141c5e0d5ada149132358b92f50570086e8d"
+      "bytes": 618,
+      "sha256": "3b52c46c10ae9943321a4310729aa95787809f624b8eff2fd5cce5f83eb68f76"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -3258,7 +3258,7 @@
       "path": "docs/recon/matrix.md",
       "type": "docs",
       "bytes": 50734,
-      "sha256": "dc41ca7323fc976d045b3e8fa7e87a6cad88eeaf70d72ab58d7b74a996e1cb9e"
+      "sha256": "661932efb17bc47c43f6d6aabce23fe5f7e092e6c1a171d31dff68bf837064f5"
     },
     {
       "path": "docs/recon/notify.json",
@@ -5459,8 +5459,8 @@
     {
       "path": "docs/tgbridge-deploy-log.md",
       "type": "docs",
-      "bytes": 106286,
-      "sha256": "382d77fa6154401045deb2c831d7f3d1088db1cedbe526ed564e3b2e7114e9ac"
+      "bytes": 108032,
+      "sha256": "0eca199197232849850e38dba1b5e88f69bbe079664fdb056633c934910110c6"
     },
     {
       "path": "docs/tgbridge-manual-run.md",
@@ -10127,8 +10127,8 @@
     {
       "path": "projects/tgbridge/CONTEXT.md",
       "type": "docs",
-      "bytes": 18267,
-      "sha256": "05554d939156b374ba352b1aff4c5028f7755be5a50d552c7d1e8bdec0d17085"
+      "bytes": 18351,
+      "sha256": "7bc41f44c9542f8784a32ecd180e0344ecf555260cbb04d54012afa8c18d03ef"
     },
     {
       "path": "projects/tgbridge/CONTRIBUTING.md",
