@@ -237,6 +237,7 @@
 | PR-71 | `/engine.html` | «Движок и задачи»: регламент без модели — systemd-таймеры, `infra/reglament/run.sh`, реестр задач с последним запуском и «Сэкономлено» (из `docs/portal/engine_page.py`) | 🕓 16.12: страница в PAGES, сборка/`test_portal`/`portal-map-check` проверены; деплой после мержа |
 | PR-72 | `/rules.html` | «Карта правил»: обновляемая таблица правил из `docs/rules/registry.json` (генератор `scripts/rules-map.mjs`, страница `docs/portal/rules.md`) | 🕓 2026-12-16: страница в PAGES, генератор/тест, проверка в one-gate; выкладка после «да» |
 | PR-73 | `/scripts.html` | «Скрипты»: каталог всех 321 файлов scripts/ и выключатели операционных (24) через `/scripts/state`, `/scripts/toggle` (из docs/scripts/registry.json, docs/portal/scripts_page.py) | 🕓 2026-12-16: страница в PAGES, тесты/сборка проверены; выкладка после мержа |
+| PR-74 | `/dispatcher.html` | «Диспетчерская»: live-состояние сервера — PSI/steal, RAM/swap/zswap, топ контейнеров, алерты, таймеры/бэкап; данные `/dispatcher/status.json` от host-сборщика (источник `docs/portal/dispatcher_page.py`) | 🕓 2026-12-17: страница в PAGES, сборка/`test_portal`/`portal-map-check` проверены; выложена из workspace, PR #955 |
 
 ## Документы
 

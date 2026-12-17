@@ -218,6 +218,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PR-71 `/engine.html` | ✅ | ✅ | 2026-12-16: страница «Движок и задачи» в PAGES; сборка, `test_portal`, `portal-map-check` проверены |
 | PR-72 `/rules.html` | ➖ | ✅ | 2026-12-16: обновляемая «Карта правил» из `docs/rules/registry.json`; проверка — `rules-map --check`, `portal-map-check`, `portal-sync --check` |
 | PR-73 `/scripts.html` | ➖ | ✅ | 2026-12-16: вкладка «Скрипты» — каталог 321 файла и 24 выключателя; проверка — `scripts-catalog --check`, `portal-map-check`, `test_portal`, `scripts-api.test.js` |
+| PR-74 `/dispatcher.html` | ➖ | ✅ | 2026-12-17: live-диспетчерская в PAGES, JS-исключение; проверка — `test_portal`, `portal-map-check`; сборка/выкладка из workspace |
 | PR-56 `/commands.html` | ✅ | ✅ | 2026-12-12: страница команд в PAGES, номер и сверка — `node scripts/portal-map-check.mjs` |
 | PR-57 `/deploy.html` | ✅ | ✅ | 2026-12-13: страница в PAGES, данные — журнал `/opt/stacks/journal/deploys.jsonl`; проверка — сборка портала в CI |
 | PR-58 `/memory.html` | ➖ | ➖ | ➖ | ✅ | ✅ | 13.12: страница памяти — слои, таймер, качество; сборка портала проверена |

@@ -30,7 +30,7 @@ import md  # noqa: E402  (рендер markdown: заголовки таблиц
 # кнопка запуска и регламент (`/inventory/*`), у скриптов — выключатели
 # (`/scripts/state`, `/scripts/toggle`); страницы собираются статически —
 # без запроса в браузере это не показать. Правило и причина — docs/portal/README.md.
-JS_PAGES = {'tags.html', 'inventory.html', 'scripts.html'}
+JS_PAGES = {'tags.html', 'inventory.html', 'scripts.html', 'dispatcher.html'}
 # Что обязано быть в этой странице: источник данных, порог обновления, тема.
 TAGS_CHECKS = ('/tags/export', 'setInterval(load, REFRESH_MS)', 'prefers-color-scheme',
                'id="tw-theme"', 'tags-dark')

@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+// Итог сессии: ИИ и математика (0 ИИ для фактов). Собирает механические факты
+// сессии (изменённые файлы, новые скрипты/доки, отчёты прогонов, токен-отчёт дня)
+// и пишет каркас отчёта. Суждение (3–5 пунктов) агент дописывает в конце сессии.
+// Использование: node scripts/session-ai-review.mjs [--stdout] [--write] [--force]
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const write = args.includes('--write');
+const force = args.includes('--force');
+const sessionId = process.env.DSH_SESSION_ID || '';
+function sh(cmd, a, opt = {}) {
+  try { return execFileSync(cmd, a, { cwd: ROOT, encoding: 'utf8', timeout: 60000, ...opt }).trim(); }
+  catch { return ''; }
+}
+const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date());
+const file = path.join(ROOT, 'docs', 'history', `${today}-session-ai-review.md`);
+
+const status = sh('git', ['status', '--porcelain']).split('\n').filter(Boolean);
+const paths = status.map((l) => l.slice(3).trim());
+const count = (re) => paths.filter((p) => re.test(p)).length;
+const reports = fs.existsSync(path.join(ROOT, '.tmp/optimization'))
+  ? fs.readdirSync(path.join(ROOT, '.tmp/optimization')).filter((f) => f.endsWith('.json')).sort() : [];
+let tokenLine = '';
+try {
+  const raw = sh(process.execPath, ['scripts/token-report.mjs', '--days', '1']);
+  const lines = raw.split('\n').filter(Boolean);
+  tokenLine = lines.slice(0, 8).join('\n');
+} catch { /* token-report может быть недоступен */ }
+const scriptsNew = count(/^scripts\/.+\.mjs$/);
+const scriptsDocs = count(/^docs\//);
+const infra = count(/^infra\//);
+const waves = reports.filter((f) => /wave-|dispatcher|swap-reset/.test(f)).length;
+
+const body = `# Итог сессии: ИИ и математика — ${today}
+
+Собрано без ИИ: \`node scripts/session-ai-review.mjs --write\` (факты — git/отчёты/token-report).
+
+## Факты (механика)
+- Изменено/создано файлов в рабочем дереве: **${status.length}** (scripts: ${scriptsNew}, docs: ${scriptsDocs}, infra: ${infra}).
+- Отчётов прогонов в \`.tmp/optimization\`: **${reports.length}** (из них волн/диспетчера/swap: ${waves}; последние: ${reports.slice(-5).join(', ') || 'нет'}).
+- Сессия DSH: \`${sessionId || '—'}\`.
+- Токен-отчёт за последние сутки (общий по каталогу, не только эта сессия):
+\`\`\`
+${tokenLine || 'нет данных token-report'}
+\`\`\`
+
+## Суждение (3–5 пунктов; заполняет агент)
+1. Что сделано скриптами/математикой (0 ИИ):
+2. Где ИИ был нужен именно для суждения/кода/исследования:
+3. Где можно было не включать ИИ и перевести в скрипт (и что внедрено/предложено):
+4. Что переспрошено у владельца напрасно (и как это убрать правилом/скриптом):
+5. Итог: что добавить в скрипты/правила на следующую сессию:
+
+Простыми словами: в конце сессии считаем, что сделали скрипты, а что — модель, и переносим повторяемое в скрипты.
+`;
+if (args.includes('--stdout') || !write) {
+  console.log(body);
+  if (write) console.error('нужен --write или --stdout');
+  process.exit(0);
+}
+if (fs.existsSync(file) && !force) {
+  console.log('отчёт уже есть: ' + path.relative(ROOT, file) + ' (--force для перезаписи)');
+  process.exit(0);
+}
+fs.mkdirSync(path.dirname(file), { recursive: true });
+fs.writeFileSync(file, body, 'utf8');
+console.log('записан: ' + path.relative(ROOT, file));

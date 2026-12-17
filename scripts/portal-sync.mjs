@@ -74,7 +74,7 @@ export const AREAS = [
       'infra/auth/', 'infra/btc/', 'infra/counter/', 'infra/journal-tests/',
       'infra/kuma/', 'infra/memory-search/', 'infra/ollama/', 'infra/ops-runner/', 'infra/plane/',
       'infra/portal/', 'infra/registry/',
-      'infra/tasks/', 'infra/reglament/',
+      'infra/tasks/', 'infra/reglament/', 'infra/dispatcher/',
       'infra/tgbridge/', 'infra/tgbridge-test/','infra/x-ui/', 'infra/xrdp/',
     ],
     pages: ['docs/tasks/README.md', 'docs/portal/README.md', 'docs/portal/memory.md', 'docs/portal/plugins.md', 'docs/vpn-xray-xrdp.md'],

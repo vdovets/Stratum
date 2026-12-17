@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T06:00:22Z",
+  "generatedAt": "2026-12-17T07:24:54Z",
   "spiral": {
     "weeks": [
       {
@@ -20,11 +20,11 @@
       },
       {
         "week": "2026-12-14",
-        "total": 17,
+        "total": 24,
         "doc": 3,
-        "process": 6,
+        "process": 9,
         "direction": 1,
-        "tooling": 3,
+        "tooling": 7,
         "economy": 2,
         "safety": 2
       }
@@ -43,129 +43,51 @@
       "security",
       "tooling"
     ],
-    "total": 107,
-    "repeats": 51,
+    "total": 114,
+    "repeats": 57,
     "severities": {
-      "P2": 67,
-      "P3": 30,
+      "P2": 68,
+      "P3": 36,
       "P1": 10
     }
   },
   "debts": {
     "open": {
-      "P1": 4,
-      "P2": 109,
-      "P3": 129
+      "P1": 5,
+      "P2": 136,
+      "P3": 150
     },
     "done": {
-      "P1": 8,
-      "P2": 74,
-      "P3": 73
+      "P1": 10,
+      "P2": 77,
+      "P3": 76
     },
-    "total": 397
+    "total": 454
   },
   "traffic": {
     "days": [
       {
-        "date": "2026-12-09",
-        "visits": 45,
-        "views": 113
-      },
-      {
-        "date": "2026-12-10",
-        "visits": 35,
-        "views": 111
-      },
-      {
-        "date": "2026-12-11",
-        "visits": 27,
-        "views": 21
-      },
-      {
-        "date": "2026-12-12",
-        "visits": 16,
-        "views": 41
-      },
-      {
-        "date": "2026-12-13",
-        "visits": 16,
-        "views": 34
-      },
-      {
-        "date": "2026-12-14",
-        "visits": 11,
-        "views": 4
-      },
-      {
-        "date": "2026-12-15",
+        "date": "2026-12-17",
         "visits": 2,
-        "views": 1
+        "views": 6
       }
     ],
     "top": [
       {
+        "path": "/dispatcher.html",
+        "views": 4
+      },
+      {
         "path": "/",
-        "views": 127
-      },
-      {
-        "path": "/tags.html",
-        "views": 14
-      },
-      {
-        "path": "/index.html",
-        "views": 8
-      },
-      {
-        "path": "/sessions.html",
-        "views": 7
-      },
-      {
-        "path": "/portal-loop.html",
-        "views": 7
-      },
-      {
-        "path": "/sitemap.html",
-        "views": 6
-      },
-      {
-        "path": "/second-opinion.html",
-        "views": 6
-      },
-      {
-        "path": "/backlog.html",
-        "views": 5
-      },
-      {
-        "path": "/plugins.html",
-        "views": 5
-      },
-      {
-        "path": "/github.html",
-        "views": 5
+        "views": 2
       }
     ]
   },
   "uptime": {
-    "ok": 3,
+    "ok": 0,
     "fail": 0,
     "unknown": 0,
-    "items": [
-      {
-        "name": "btc-db-dump.timer",
-        "status": "ok",
-        "lastRun": "2026-12-15T02:10:22Z"
-      },
-      {
-        "name": "geoip-update.timer",
-        "status": "ok",
-        "lastRun": null
-      },
-      {
-        "name": "stratum-backup.timer",
-        "status": "ok",
-        "lastRun": "2026-12-15T02:30:07Z"
-      }
-    ]
+    "items": []
   },
   "code": {
     "months": [
@@ -184,47 +106,33 @@
       {
         "month": "2026-12",
         "dirs": {
-          "docs": 83273,
-          "infra": 32120,
-          "journal": 14832,
-          "scripts": 38802,
-          "(корень)": 559,
-          ".github": 769,
-          "projects": 28558,
-          ".agents": 783,
+          "docs": 119894,
+          "(корень)": 1338,
+          "scripts": 50002,
+          "infra": 48287,
+          "projects": 29124,
+          "journal": 17516,
+          ".github": 815,
+          ".agents": 858,
+          "tmp": 5,
           "ops": 21
         }
       }
     ]
   },
   "recon": {
-    "ok": 665,
+    "ok": 691,
     "mismatch": 1,
     "missing": 12,
-    "unknown": 15,
-    "total": 693
+    "unknown": 19,
+    "total": 723
   },
   "prs": {
     "days": [
       {
-        "date": "2026-12-09",
-        "opened": 24,
-        "merged": 24
-      },
-      {
-        "date": "2026-12-10",
-        "opened": 36,
-        "merged": 35
-      },
-      {
-        "date": "2026-12-11",
-        "opened": 29,
-        "merged": 28
-      },
-      {
         "date": "2026-12-12",
-        "opened": 139,
-        "merged": 130
+        "opened": 107,
+        "merged": 99
       },
       {
         "date": "2026-12-13",
@@ -234,37 +142,58 @@
       {
         "date": "2026-12-14",
         "opened": 156,
-        "merged": 149
+        "merged": 151
+      },
+      {
+        "date": "2026-12-15",
+        "opened": 36,
+        "merged": 33
+      },
+      {
+        "date": "2026-12-16",
+        "opened": 84,
+        "merged": 80
+      },
+      {
+        "date": "2026-12-17",
+        "opened": 1,
+        "merged": 0
       }
     ],
     "medianHours": 0,
-    "sample": 473
+    "sample": 470
   },
   "ci": {
     "workflows": [
       {
-        "name": "plugins",
-        "total": 125,
-        "failed": 15,
-        "rate": 12
+        "name": ".github/workflows/plugins-ci.yml",
+        "total": 2,
+        "failed": 2,
+        "rate": 100
       },
       {
-        "name": "recon",
-        "total": 125,
-        "failed": 15,
-        "rate": 12
+        "name": "plugins",
+        "total": 124,
+        "failed": 36,
+        "rate": 29
       },
       {
         "name": "portal",
         "total": 125,
-        "failed": 13,
-        "rate": 10
+        "failed": 10,
+        "rate": 8
+      },
+      {
+        "name": "recon",
+        "total": 125,
+        "failed": 1,
+        "rate": 1
       },
       {
         "name": "tgbridge",
-        "total": 125,
-        "failed": 6,
-        "rate": 5
+        "total": 124,
+        "failed": 0,
+        "rate": 0
       }
     ],
     "sample": 500
