@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T07:24:54Z",
+  "generatedAt": "2026-12-17T08:01:01Z",
   "spiral": {
     "weeks": [
       {
@@ -106,10 +106,10 @@
       {
         "month": "2026-12",
         "dirs": {
-          "docs": 119894,
           "(корень)": 1338,
-          "scripts": 50002,
+          "docs": 120063,
           "infra": 48287,
+          "scripts": 50004,
           "projects": 29124,
           "journal": 17516,
           ".github": 815,
@@ -157,11 +157,11 @@
       {
         "date": "2026-12-17",
         "opened": 1,
-        "merged": 0
+        "merged": 1
       }
     ],
     "medianHours": 0,
-    "sample": 470
+    "sample": 471
   },
   "ci": {
     "workflows": [
@@ -174,12 +174,12 @@
       {
         "name": "plugins",
         "total": 124,
-        "failed": 36,
-        "rate": 29
+        "failed": 35,
+        "rate": 28
       },
       {
         "name": "portal",
-        "total": 125,
+        "total": 124,
         "failed": 10,
         "rate": 8
       },
@@ -191,7 +191,7 @@
       },
       {
         "name": "tgbridge",
-        "total": 124,
+        "total": 125,
         "failed": 0,
         "rate": 0
       }
