@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T13:14:56.546Z",
-  "commit": "fd521716",
+  "generatedAt": "2026-12-17T13:22:57.507Z",
+  "commit": "9ee5a8fb",
   "totals": {
     "files": 2108,
-    "bytes": 20206234,
+    "bytes": 20207397,
     "byType": {
       "docs": 949,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 89
     },
     "typeBytes": {
-      "docs": 7555721,
+      "docs": 7555863,
       "other": 224935,
-      "config": 725927,
+      "config": 726948,
       "code": 3888094,
       "tests": 1493120,
       "assets": 5819061,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "0de1659ef4cf3b3a5257dcc5d95a7530aa381f6e830e7ef847815c52b84150b3"
+    "hash": "1f606e422127f2b06ea215fd0a70f2b00a8bc50964f82409e1ac00f478c2e559"
   },
   "modules": [
     {
@@ -2556,7 +2556,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 113473,
-      "sha256": "106c14ed796c41b817f31ae361f89252e70eff200fbeea6e569f0f60d7ab24a5"
+      "sha256": "00c7c8ed1638734caffd048bd44b8a66bcc514b889b8e3b0b125e5440166947b"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2573,8 +2573,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 54221,
-      "sha256": "ce64c2101115581b763704bfff5bf115af03d5ca579faca9b459a91511b99d37"
+      "bytes": 54309,
+      "sha256": "9ad7c59b736d7b2d4a2eb704ccecf83c60ef6ff6e4f9b5d09c6394ead4e44176"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2831,8 +2831,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 21248,
-      "sha256": "f82bf5dfb854fe527c54fd04f92f0668026ddcb840e439d6a8bb3a42a6032394"
+      "bytes": 21463,
+      "sha256": "400286099be56053b6ea8193d45f0a04996258214f4a58d70cea0e4af9db70f7"
     },
     {
       "path": "docs/portal/rules.md",
@@ -2921,8 +2921,8 @@
     {
       "path": "docs/portal/test-status.json",
       "type": "config",
-      "bytes": 12121,
-      "sha256": "4c336eae94e7467255908f1de26d420f369ae5a4eec3bc9344b0630c5450d82e"
+      "bytes": 12927,
+      "sha256": "3e2db83f235cfbe1c2af3f947e4364502201d8919495fa45993b0a46cbe392ab"
     },
     {
       "path": "docs/portal/testdata/registry.json",
@@ -4883,8 +4883,8 @@
     {
       "path": "docs/sessions/2026-12-16-l4-live.md",
       "type": "docs",
-      "bytes": 2626,
-      "sha256": "d31553b409ea6406949cdb9fd49f8f0a25e236f872e170f2cfdc0e02bc78cd97"
+      "bytes": 2680,
+      "sha256": "23795a03ba2630e46333c88aea7b93fc8986a500ff897bef8d96f016edf73b5e"
     },
     {
       "path": "docs/sessions/2026-12-16-local-ai-next.md",
@@ -5220,7 +5220,7 @@
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 43117,
-      "sha256": "7b8e42eb618f4c75e881cfd21412b49e96b66dce2be33a4890834dff84a4ee11"
+      "sha256": "13f3cbd4f99b358b40aba95fa415271bf9bfa0ce3aa271563bc022c1c81a7de1"
     },
     {
       "path": "docs/share-sheet-ios.md",
