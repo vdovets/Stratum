@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T21:13:33.405Z",
-  "commit": "a5ab28b8",
+  "generatedAt": "2026-12-17T21:24:49.849Z",
+  "commit": "47678ebd",
   "totals": {
-    "files": 2158,
-    "bytes": 20552985,
+    "files": 2162,
+    "bytes": 20565282,
     "byType": {
-      "docs": 977,
+      "docs": 979,
       "other": 35,
       "config": 258,
-      "code": 423,
-      "tests": 273,
+      "code": 424,
+      "tests": 274,
       "assets": 98,
       "data": 2,
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7711117,
+      "docs": 7717724,
       "other": 224935,
-      "config": 767183,
-      "code": 3992637,
-      "tests": 1521802,
+      "config": 767873,
+      "code": 3995771,
+      "tests": 1523668,
       "assets": 5820420,
       "data": 158790,
       "shell": 356101
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "c8eb958032d3f1d881696ce8f015aba661d129113af0c0eee55acb198a9e00e0"
+    "hash": "bc7e3fc842eb017d02b9c5d6f8bef5df8d484202bee22509ef5f69c2650eccfb"
   },
   "modules": [
     {
@@ -1779,6 +1779,12 @@
       "sha256": "511b2f01ae38aadf66b241d078ee512fc845fdb29634af828c3643be1ad0dc71"
     },
     {
+      "path": "docs/history/2026-12-18-memory-p3.md",
+      "type": "docs",
+      "bytes": 2180,
+      "sha256": "4558d85be3ae81482603faf770ead8ec7b3d609ab6f54882afa05de5e7b7e018"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -2291,8 +2297,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 177613,
-      "sha256": "d874a448f4bf6c00822846a8a6882a3695a95d3bed1a3399ebffe54680f29a1a"
+      "bytes": 177527,
+      "sha256": "e91726e324200ad048ad79b62c41b73cf9b38cf79454acf7cd28ef60309e73b8"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2369,8 +2375,8 @@
     {
       "path": "docs/memory-local.md",
       "type": "docs",
-      "bytes": 9003,
-      "sha256": "2c3866adb609b8899e3734d0d6069cf39c9b5b4b067af27fa68f63987ba8ed9d"
+      "bytes": 9439,
+      "sha256": "a834f1cc6bf188b4eb654f1f9298f2ffb1575d5403a24876549c745941f0a9f6"
     },
     {
       "path": "docs/memory-quality.md",
@@ -2795,8 +2801,8 @@
     {
       "path": "docs/portal/memory.md",
       "type": "docs",
-      "bytes": 13197,
-      "sha256": "0da3d938b4f46b5dc2a31505f03fd6793e9b9221f14e551e6c6ddc14c93f7f0a"
+      "bytes": 13386,
+      "sha256": "4af033261f6030082f0e7ec38b246feb1f7ac9a23bf6acc98774e932671e661f"
     },
     {
       "path": "docs/portal/mobile.md",
@@ -2879,8 +2885,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 28472,
-      "sha256": "c77101d4fb9e7eb0fa4ae3183cd35d10100688cac73d54ba04a85a3d9c970ce2"
+      "bytes": 28728,
+      "sha256": "316f35073844a0309626821657c0daf36fc325f6fc8106d70b6c66138b13341e"
     },
     {
       "path": "docs/portal/rules.md",
@@ -3581,8 +3587,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 97243,
-      "sha256": "f47d4bc533430e1c78c736ca6485d8a144469aa223ed4a89aa2e1d4967d4c77a"
+      "bytes": 97677,
+      "sha256": "67aeefb4d07d196b1f392429e8b869a954fc43b1fd651e89b536b3c6414c23d6"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5373,10 +5379,16 @@
       "sha256": "ca300b723361a2f02acb3795f0bb5c027e14e831bf70c15cfdc21dbed8f681d8"
     },
     {
+      "path": "docs/sessions/2026-12-18-memory-p3.md",
+      "type": "docs",
+      "bytes": 3657,
+      "sha256": "aad97acd061f718441a36556bfc12c780f4c4d6c7beebb283f5cc4d6d7651362"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 45409,
-      "sha256": "ca8efee0236212062a9908ab3561d04d1696249030a8fa391594a6adbe128778"
+      "bytes": 45640,
+      "sha256": "2f583530f6eaa01f8bd00d9bbd7ed9d43bfeda281f8da022f9d282a10aa6ec8b"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12449,14 +12461,14 @@
     {
       "path": "scripts/memory.mjs",
       "type": "code",
-      "bytes": 28712,
-      "sha256": "35fd7524ec89cf5defd8e7444fb01e0e8eb648776fb4bfc2e163882746765d0c"
+      "bytes": 29782,
+      "sha256": "bf5090a28489be7e0066e9aea2c003b61299f939ed090e5bdfe9ba794b7d90f1"
     },
     {
       "path": "scripts/memory.test.mjs",
       "type": "tests",
-      "bytes": 9598,
-      "sha256": "8a511e5181a1b4a594ec4a5752195aee13f88a7bbdf283dc34f6c2e8103d1d66"
+      "bytes": 9847,
+      "sha256": "7e1dc598376a12ab92f49b06e990cd61e12c6866f56f97b741b1970eab3bca97"
     },
     {
       "path": "scripts/merged-branches.mjs",
@@ -12857,14 +12869,14 @@
     {
       "path": "scripts/pr-ready.mjs",
       "type": "code",
-      "bytes": 7703,
-      "sha256": "e44e6b0f418d50fb4d80a1f8676b2213e388d2a053410cf62d6cb876df64d81c"
+      "bytes": 8015,
+      "sha256": "fcddcbfdcf6871713372d4ec8c8b361bc8a2826fea05b84e10d7c66e5fcbeaf7"
     },
     {
       "path": "scripts/pr-ready.test.mjs",
       "type": "tests",
-      "bytes": 3687,
-      "sha256": "643dd6f60a90276ec57afee45d29c38182b373a69f9b20d68a0a7cf34695cada"
+      "bytes": 3859,
+      "sha256": "ce4f1e45c870d277e3a72f6e79f24fd575767f26296b71cb5fd830f1424e12b9"
     },
     {
       "path": "scripts/pr-update-all.mjs",
@@ -13117,6 +13129,18 @@
       "type": "tests",
       "bytes": 5126,
       "sha256": "28028d6faaa2679984ac32a3d017a8227662337ea83fbc21a4f1becb98cb99e9"
+    },
+    {
+      "path": "scripts/session-blocks-check.mjs",
+      "type": "code",
+      "bytes": 1752,
+      "sha256": "481034a0ed7dd78939bdc2c48a7bea6d8572a6c786523a35ef9e09e29a7f88d0"
+    },
+    {
+      "path": "scripts/session-blocks-check.test.mjs",
+      "type": "tests",
+      "bytes": 1445,
+      "sha256": "1a6b83fc9f5d4e42858e9c4b824d7de8147f44d754718017cffb292945202eb9"
     },
     {
       "path": "scripts/session-claim.mjs",
