@@ -1,0 +1,13 @@
+# Runtime barrier for vision/read_image: images are not sent to the model by
+# default; OCR/scripts go first. Allow explicitly via config or the route/file.
+# Disable with enabled: false; rollback = remove this bundle/row.
+- insert:
+    - id: stratum-vision-guard
+      name: '@stratum/vision-guard'
+      config:
+        root: /workspace
+        enabled: true
+        allow: false
+        allowFile: /root/.dsh/vision-guard.json
+        tools:
+          - read_image

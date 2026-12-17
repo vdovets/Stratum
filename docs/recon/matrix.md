@@ -272,6 +272,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-35 `@stratum/session-handoff` | 0.2.0 | 🕓 | handoff ≤40 строк + черновик локальной ИИ по галке, фолбэк; live после мержа |
 | PL-36 `@stratum/one-gate` | 0.1.0 | 🕓 | один вызов на все локальные проверки, без модели; пакет `infra/dsh-one-gate`; установка/рестарт — после мержа |
 | PL-37 `@stratum/memory-local` | 0.1.0 | 🕓 | инструмент `memory_search`: локальный FTS5/BM25 по docs/карточкам/inbox/recall; пакет `infra/dsh-memory-local`, в пресетах; установка — после мержа |
+| PL-38 `@stratum/vision-guard` | 0.1.0 | 🕓 | runtime-барьер vision: read_image скрыт/запрещён, image-блоки → OCR-текст, allow файл/маршрут/галка visionGuard; тесты 5/5; staging, активация в тихое окно |
 | EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 | EN-02 `scripts/preset-report.mjs` | 0.1.0 | 🕓 | цена пресетов в токенах схемы; каталог `presets/catalog.json`, `--check` |
 | EN-03 `scripts/context-budget.mjs` | 0.1.0 | 🕓 | токен-бюджет: AGENTS + скиллы + ядро/MCP; `--check` в CI |
@@ -446,3 +447,4 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-118 `history/2026-12-16-software-first-rule-ocr.md` | 📝 | 2026-12-16: правило R-26 «сначала софт» + OCR tesseract; страж software-first-check; тесты 12/12; [PR #943](https://github.com/vdovets/Stratum/pull/943) |
 | DC-119 `vpn-xray-xrdp.md` | 🕓 | 2026-12-16: подготовлено в ветке `feat/vpn-xray-1216`; установка ждёт «да» |
 | DC-120 `history/2026-12-16-scripts-catalog-switches.md` | 📝 | 2026-12-16: вкладка «Скрипты», каталог 321 файла и 24 выключателя; API/nginx; глобальное правило OCR/JS/read_image |
+| DC-121 `history/2026-12-17-vision-guard-image.md` | 📝 | 2026-12-17: runtime-барьер vision и образ DSH pwm3 с tesseract; тесты 5/5 + 8/8; staging, активация в тихое окно |
