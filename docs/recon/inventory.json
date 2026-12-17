@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T16:46:27.076Z",
-  "commit": "730b18c8",
+  "generatedAt": "2026-12-17T16:48:24.659Z",
+  "commit": "b0268fcd",
   "totals": {
     "files": 2133,
-    "bytes": 20382855,
+    "bytes": 20385113,
     "byType": {
       "docs": 962,
       "other": 35,
@@ -16,11 +16,11 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7635715,
+      "docs": 7637423,
       "other": 224935,
       "config": 738217,
-      "code": 3942204,
-      "tests": 1507832,
+      "code": 3942250,
+      "tests": 1508336,
       "assets": 5819061,
       "data": 158790,
       "shell": 356101
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "de7b19352d27f3f5d5f18316101247643eb2173ea272c57bab3944e6d27a0360"
+    "hash": "da3c15ffd35958fd1b96108007b35d2e5b189f58b47a1cd02f5197c9fd5a8ebc"
   },
   "modules": [
     {
@@ -171,13 +171,13 @@
     {
       "id": "PL-11",
       "name": "@stratum/control",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "path": "infra/dsh-control",
       "description": "Human-readable approvals, full-access banner, irreversible-command guard and an audit trail for DSH",
       "status": "✅ установлен, `link:/workspace/infra/dsh-control`",
       "files": 19,
-      "bytes": 205191,
-      "hash": "c135aebefc4d4114dee36d6a243a8bfdbddd8f688fa9d52eb5873a35200bde26",
+      "bytes": 206493,
+      "hash": "ce9bd986fb0e84d6fe72ef99b44a4e3ff9a51929b28cf249828f02dffef463ed",
       "source": "package"
     },
     {
@@ -1007,8 +1007,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 117582,
-      "sha256": "f782da180e94596b5a6048f53f21a09d294ee0836d32abd287a45d3eff44f0db"
+      "bytes": 117719,
+      "sha256": "76bf43521961329bc80a9dc990033f427d17674fcf8d705ae2f20ece04642098"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2825,8 +2825,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 55790,
-      "sha256": "e43dc462b9a5268a347fdd30d337a3163404e41b233a95780cf18dc8091aee78"
+      "bytes": 56582,
+      "sha256": "27a7d5dcf474f9b8b24653ae21c637c76bba7aadc31323a453dad8b5f3077f4f"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -5009,8 +5009,8 @@
     {
       "path": "docs/sessions/2026-12-16-school-1.md",
       "type": "docs",
-      "bytes": 4691,
-      "sha256": "0d11c9a5067b0374d3300d6a95ea3191c693841d37741edae1bbecc1e39bdcf8"
+      "bytes": 4716,
+      "sha256": "4459bf55379a15e198c08e651f33fc1dd5dc532fcd3956f1d0bcfa2f460fd32b"
     },
     {
       "path": "docs/sessions/2026-12-16-scripts-catalog-switches-1216.md",
@@ -5297,8 +5297,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 44490,
-      "sha256": "10a235248a6b8936d1732119dfab39e318021280874653714b3402246e1cea5a"
+      "bytes": 44492,
+      "sha256": "426b34731125040530e361cbe2730d74aeeb968093a14dc13bce75e7aec30063"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6017,14 +6017,14 @@
     {
       "path": "infra/dsh-control/CHANGELOG.md",
       "type": "docs",
-      "bytes": 15813,
-      "sha256": "3347ad68b8251273ef52192c78c719357ace32b1394ef742cb36062abc214a4b"
+      "bytes": 16565,
+      "sha256": "0f4daaee4a6dbe6ebf94c0182a2ebbceb2010ec9847463612894539534a2e386"
     },
     {
       "path": "infra/dsh-control/client.js",
       "type": "code",
-      "bytes": 87110,
-      "sha256": "af6f96b7258de961dcf33cdbfbf77397deeb55d85fe3203741daec91f2fafce9"
+      "bytes": 87156,
+      "sha256": "61abe8256ac7aa73ec792561c53c1c045e837da9712d03c061b43aad9c6bc5a8"
     },
     {
       "path": "infra/dsh-control/cordis.patch.yml",
@@ -6048,7 +6048,7 @@
       "path": "infra/dsh-control/index.js",
       "type": "code",
       "bytes": 27913,
-      "sha256": "dd169f212d89ce2f2507d0ddd09a623bad53e91ec132d94800c2a94274961a8b"
+      "sha256": "46055bb948b35230ae3602580905d0f8ccc67e08465f0d200dc4ae3cf2101818"
     },
     {
       "path": "infra/dsh-control/LICENSE",
@@ -6072,7 +6072,7 @@
       "path": "infra/dsh-control/package.json",
       "type": "config",
       "bytes": 874,
-      "sha256": "d4291027f7f75e376fd14dfaaedae7f1744f1cdc74120054c6474f1bda19396b"
+      "sha256": "d4c92e8aca9eda66c5b65afa7c3427d8539f8e7069a2ccfa832335ddf465b4b9"
     },
     {
       "path": "infra/dsh-control/README.md",
@@ -6083,8 +6083,8 @@
     {
       "path": "infra/dsh-control/test/approval-explain.test.mjs",
       "type": "tests",
-      "bytes": 10159,
-      "sha256": "f2a2f3df49583742812839e1a67a028a0dc1a4ff5f03c070b95bd1fdfcea6383"
+      "bytes": 10663,
+      "sha256": "687080ec89b968c5a17d4ddb4c5b61a970d710ac5edae297cdab59aa6aa8cd04"
     },
     {
       "path": "infra/dsh-control/test/guard-catalog.test.mjs",

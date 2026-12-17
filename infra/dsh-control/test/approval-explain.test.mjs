@@ -23,9 +23,11 @@ async function loadComponent() {
   await import('../client.js?v=' + (++loadSeq))
   assert.equal(loads.length, 1)
 
+  let hookCalls = 0
   const fakeReact = {
     createElement: (type, props, ...children) => ({ type, props: props ?? {}, children }),
     useState: (initial) => {
+      hookCalls += 1
       const value = typeof initial === 'function' ? initial() : initial
       return [value, () => {}]
     },
@@ -50,6 +52,7 @@ async function loadComponent() {
     inject: () => {},
   })
   assert.equal(typeof component, 'function', 'компонент разбора не зарегистрирован')
+  component.hookCalls = () => hookCalls
   return component
 }
 
@@ -212,4 +215,12 @@ test('словарь: у каждой команды и оператора ес�
   for (const [name, info] of Object.entries(dict.operators)) {
     assert.ok(info.title && info.text, `оператор ${name}: нужны title и text`)
   }
+})
+
+test('порядок хуков: пустой снимок не пропускает useState', async () => {
+  const component = await loadComponent()
+  const before = component.hookCalls()
+  const empty = component({ callId: 'call-1', useChat: () => '' })
+  assert.equal(empty, null)
+  assert.equal(component.hookCalls() - before, 1, 'useState должен вызываться до раннего возврата')
 })
