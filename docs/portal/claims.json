@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-17T15:20:16.926Z",
+  "generatedAt": "2026-12-17T16:15:03.480Z",
   "base": "origin/main",
-  "branch": "docs/tgbridge-1.33.5-deploy-1",
+  "branch": "feat/tgbridge-service-topics-2",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.33.5",
+      "base": "1.33.6",
       "next": "1.34.0",
       "near": []
     }
   ],
   "testIds": {
-    "max": 233,
-    "start": 234,
+    "max": 239,
+    "start": 240,
     "count": 6,
-    "range": "T-234…T-239",
+    "range": "T-240…T-245",
     "near": [
       {
         "max": 233,
-        "owner": "ветка `docs/l4-live-results-11`",
-        "ref": "docs/l4-live-results-11"
+        "owner": "ветка `docs/l4-live-results-14`",
+        "ref": "docs/l4-live-results-14"
       },
       {
         "max": 233,
-        "owner": "ветка `feat/fw-learn-1`",
-        "ref": "feat/fw-learn-1"
+        "owner": "ветка `feat/admin-plus-1`",
+        "ref": "feat/admin-plus-1"
       }
     ]
   }

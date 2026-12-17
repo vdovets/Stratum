@@ -46,7 +46,7 @@ test('удалённая тема алертов: создаём заново и
   assert.equal(state.alertsThread, 999);
   assert.equal(saved > 0, true);
   const create = calls.find((c) => c.method === 'createForumTopic');
-  assert.match(create.body.name, /Алерт · мониторинг/);
+  assert.match(create.body.name, /Алерт · срочно/);
 });
 
 test('тема бэкапа: id пишется в state.backupTopic вместе с чатом', async () => {
@@ -137,7 +137,7 @@ test('восстановленная тема получает карточку 
   const pinned = calls.find((c) => c.method === 'pinChatMessage');
   assert.ok(sent, 'карточка должна уйти в новую тему');
   assert.equal(sent.body.message_thread_id, 999);
-  assert.match(sent.body.text, /Алерт · мониторинг/);
+  assert.match(sent.body.text, /Алерт · срочно/);
   assert.ok(pinned, 'карточка должна быть закреплена');
   assert.equal(pinned.body.message_id, 1234);
 });

@@ -123,6 +123,10 @@ function createReconciler(options = {}) {
     require('../lib/telegram').closeForumTopic(payload.chat_id, payload.message_thread_id));
   const reopenTopic = options.reopenTopic || ((payload) =>
     require('../lib/telegram').reopenForumTopic(payload.chat_id, payload.message_thread_id));
+  const deleteTopic = options.deleteTopic || ((payload) =>
+    require('../lib/telegram').tg('deleteForumTopic', payload));
+  const createTopic = options.createTopic || ((session) =>
+    require('./sessions').createTopicForSession(session));
   const log = options.log || console;
   const now = options.now || (() => Date.now());
   const delay = options.delay || ((ms) => new Promise((resolve) => { setTimeout(resolve, ms); }));
@@ -270,11 +274,12 @@ function createReconciler(options = {}) {
         }
 
         const rec = bindings.getByKey(b.key) || b;
-        // Закрываем тему только при включённой автоматике: General (threadId 0) и
+        // Закрываем/удаляем тему только при включённой автоматике: General (threadId 0) и
         // служебные темы не трогаем — у них нет своего закрытого состояния.
-        const mayClose = isArchived && archiveSync.enabled()
+        const baseEligible = isArchived && archiveSync.enabled()
           && Boolean(b.threadId) && !isServiceTopic(b, null, null, TOPIC_ALIASES);
-        if (mayClose && rec.topicClosed !== true) {
+        const delMode = baseEligible && archiveSync.mode() === 'delete';
+        if (baseEligible && archiveSync.mode() === 'close' && rec.topicClosed !== true) {
           // Пакет: за одну сверку не больше TOPIC_BATCH_LIMIT тем — остальное самим
           // следующим проходом (без ошибок и без 429).
           if (summary.closed >= TOPIC_BATCH_LIMIT) {
@@ -293,6 +298,28 @@ function createReconciler(options = {}) {
               noteTopicFailure(b, 'закрыть', closed);
             }
           }
+        } else if (delMode) {
+          const archAt = Number(rec.archivedAt) || 0;
+          if (!archAt) {
+            bindings.touch(b.key, { archivedAt: now() });
+            summary.waiting = (summary.waiting || 0) + 1;
+          } else if (archAt >= archiveSync.deleteSince() && now() - archAt >= archiveSync.ARCHIVE_GRACE_MS) {
+            if ((summary.deleted || 0) >= TOPIC_BATCH_LIMIT) {
+              summary.deferred += 1;
+            } else {
+              const rm = await deleteTopic({ chat_id: b.chatId, message_thread_id: b.threadId });
+              if (rm && rm.ok) {
+                bindings.touch(b.key, { topicDeleted: true, topicClosed: true, closedAt: now() });
+                summary.deleted = (summary.deleted || 0) + 1;
+                summary.closed += 1;
+              } else if (rm && rm.rateLimited) {
+                summary.deferred += 1;
+                noteRateLimit(rm);
+              } else {
+                noteTopicFailure(b, 'удалить', rm);
+              }
+            }
+          }
         } else if (fresh) {
           try {
             await sendImpl(b.chatId, b.threadId,
@@ -308,6 +335,21 @@ function createReconciler(options = {}) {
         bindings.unbind(b.chatId, b.threadId);
         summary.dropped += 1;
         log.error('reconcile: снял привязку subagent-сессии', String(live.id).slice(0, 8));
+        continue;
+      }
+
+      if (b.topicDeleted) {
+        // Тема удалена в режиме delete; сессия вернулась — создаём новую тему и
+        // привязываем тот же разговор (старого thread id больше не существует).
+        const s = { sessionId: live.id || b.sessionId, title: live.title || b.title, cwd: live.cwd || b.area };
+        bindings.unbind(b.chatId, b.threadId);
+        const made = await createTopic(s);
+        if (made && made.ok) {
+          summary.recreated = (summary.recreated || 0) + 1;
+          try { await sendImpl(made.chatId, made.threadId, archiveSync.RECREATED_TOPIC_TEXT, false); } catch {}
+        } else {
+          log.error('reconcile: новая тема после архива не создана:', made && made.error);
+        }
         continue;
       }
 

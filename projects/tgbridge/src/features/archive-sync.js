@@ -18,6 +18,27 @@ const ARCHIVE_GRACE_MS = 5 * 60 * 1000;
 const CLOSED_TOPIC_TEXT = 'Эта тема закрыта: сессия в архиве. Вернуть — `/open` или снимите архив в вебе.';
 const ARCHIVED_CLOSED_TEXT = 'Сессия в архиве — тема закрыта. Вернуть: `/open` или снимите архив в вебе.';
 const REOPENED_TEXT = 'Сессия вернулась из архива — тема открыта заново.';
+const DELETED_TOPIC_TEXT = 'Сессия в архиве — тема удалена (вернуть из архива: создастся новая тема).';
+const RECREATED_TOPIC_TEXT = 'Сессия вернулась из архива — тема создана заново.';
+
+/** Режим архива: close (по умолчанию) или delete (удалять тему после 5 минут в архиве). */
+function mode() {
+  return state.archiveMode === 'delete' ? 'delete' : 'close';
+}
+
+/** С какого момента включён режим delete: старые архивные темы автоматически не удаляем. */
+function deleteSince() {
+  return Number(state.archiveDeleteSince) || 0;
+}
+
+function setMode(next) {
+  const m = String(next || '').trim().toLowerCase();
+  if (m !== 'close' && m !== 'delete') return null;
+  if (m === 'delete' && state.archiveMode !== 'delete') state.archiveDeleteSince = Date.now();
+  state.archiveMode = m;
+  save();
+  return m;
+}
 
 /** Включена ли автоматика. По умолчанию — нет: поведение меняется, решает владелец. */
 function enabled() {
@@ -43,7 +64,8 @@ function statusText() {
     on
       ? 'Сессия ушла в архив — тема закрывается (одна строка в тему). Вернулась и продержалась\nвне архива 5 минут — открывается заново. General и служебные темы не трогаю.'
       : 'Автоматика выключена: тема остаётся открытой, привязка просто помечается stale.\nСессии не архивируются и темы не удаляются — только закрываются.',
-    'Включить: /archive_sync on · выключить: /archive_sync off',
+    `Режим: ${mode() === 'delete' ? 'delete — тема удаляется через 5 минут в архиве (новая тема при возврате)' : 'close — тема закрывается и открывается'}`,
+    'Включить: /archive_sync on · выключить: /archive_sync off · режим: /archive_sync mode=close|delete',
   ].join('\n');
 }
 
@@ -59,6 +81,6 @@ function topicFailedText(verb, threadId, detail) {
 
 module.exports = {
   ARCHIVE_GRACE_MS,
-  CLOSED_TOPIC_TEXT, ARCHIVED_CLOSED_TEXT, REOPENED_TEXT,
-  enabled, setEnabled, isClosedRecord, statusText, topicFailedText,
+  CLOSED_TOPIC_TEXT, ARCHIVED_CLOSED_TEXT, REOPENED_TEXT, DELETED_TOPIC_TEXT, RECREATED_TOPIC_TEXT,
+  enabled, setEnabled, mode, setMode, deleteSince, isClosedRecord, statusText, topicFailedText,
 };

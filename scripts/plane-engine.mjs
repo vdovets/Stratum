@@ -77,7 +77,7 @@ const foldersFile = process.env.SESSION_FOLDERS_FILE
   || join(process.env.DSH_HOME || join(process.env.HOME || '/root', '.dsh'), 'storages', 'session-folders.json');
 /** Ошибка прогона → тема «Планер · алерты» (7450), иначе таймер молчит при поломке. */
 const ALERT_ON_ERROR = has('--alert-on-error');
-const alertTopic = opt('alert-topic', '7450');
+const alertTopic = opt('alert-topic', '511');
 const alertStateFile = opt('alert-state', join(mainRoot(), 'inbox', 'planner', 'engine-alert.json'));
 const BRIDGE_ENV = process.env.BRIDGE_ENV_FILE || '/run/secrets/tgbridge.env';
 const NOTIFY_FILE = process.env.PLANE_NOTIFY_FILE || join(mainRoot(), 'infra', 'plane', 'hook', 'notify.json');

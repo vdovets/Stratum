@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T14:26:43.002Z",
+  "updated": "2026-12-17T16:15:09.614Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -357,17 +357,18 @@
       "path": "infra/plane/hook",
       "test": "node --test infra/plane/hook/test/hook.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:35.620Z",
+      "testsAt": "2026-12-17T16:15:09.535Z",
       "testsSummary": "pass 18, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "pass",
+      "reviewNote": "notify routing to 510 only",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 4,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "testsStreak": 6,
+      "reviewStreak": 2,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-17T16:15:09.614Z"
     },
     {
       "id": "questions-plugin",

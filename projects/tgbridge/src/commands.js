@@ -957,7 +957,13 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
       archiveSync.setEnabled(false);
       return send(chatId, threadId, '⚪ Автоматика выключена.\n' + archiveSync.statusText(), true);
     }
-    return send(chatId, threadId, 'Формат: /archive_sync on|off — без аргумента показываю состояние.', true);
+    const mm = mode.match(/^mode[= ](close|delete)$/);
+    if (mm) {
+      const set = archiveSync.setMode(mm[1]);
+      return send(chatId, threadId, `🗄 Режим архива: ${set}.
+` + archiveSync.statusText(), true);
+    }
+    return send(chatId, threadId, 'Формат: /archive_sync on|off|mode=close|mode=delete — без аргумента показываю состояние.', true);
   }
   if (cmd === '/sync') {
     // Сверка перед /sync: stale не должен выглядеть привязанным (B6).
