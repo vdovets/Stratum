@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T11:18:18.624Z",
-  "commit": "1f846833",
+  "generatedAt": "2026-12-17T11:47:46.306Z",
+  "commit": "a2e0f950",
   "totals": {
-    "files": 2087,
-    "bytes": 20028352,
+    "files": 2089,
+    "bytes": 20061866,
     "byType": {
-      "docs": 934,
+      "docs": 935,
       "other": 33,
       "config": 255,
-      "code": 413,
+      "code": 414,
       "tests": 264,
       "assets": 98,
       "data": 2,
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7465077,
+      "docs": 7471977,
       "other": 222807,
-      "config": 714741,
-      "code": 3836238,
+      "config": 714933,
+      "code": 3862660,
       "tests": 1479672,
       "assets": 5819061,
       "data": 158790,
@@ -27,8 +27,8 @@
     },
     "modules": 38,
     "codeModules": 29,
-    "pages": 67,
-    "entities": 373,
+    "pages": 68,
+    "entities": 374,
     "entityByType": {
       "ST": 23,
       "DM": 36,
@@ -38,14 +38,14 @@
       "DT": 17,
       "NW": 3,
       "BT": 8,
-      "PR": 74,
+      "PR": 75,
       "DC": 119,
       "EX": 12,
       "PL": 38,
       "EN": 3,
       "RC": 10
     },
-    "hash": "8df67e979df9b8e5971cdf3c6f58c0a3e1cb6fab746c02cdbd270cf0ce499d25"
+    "hash": "e71c29b1dd3eab3575b17924f42351234c8f14b3dfb315329f8b2f20da9d7850"
   },
   "modules": [
     {
@@ -2208,7 +2208,7 @@
       "path": "docs/knowledge-map.md",
       "type": "docs",
       "bytes": 177239,
-      "sha256": "f291a676746a170ae81cc7e36ea2ebe8e7b0657440624df1a99fb0cc58ccd88f"
+      "sha256": "18f1f77d8985ee53477a3a74b878ed72a2c1ed8cfecb64a911f5c4734e779e1e"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2465,14 +2465,20 @@
     {
       "path": "docs/portal-map.md",
       "type": "docs",
-      "bytes": 22265,
-      "sha256": "dfc058099d69be903972ef659470910188b029049ac8714a3a1e45dc8e71b1c7"
+      "bytes": 22566,
+      "sha256": "e3db540209c6b815132dc0cbf40f8d83c36da524a0dc3d031b99a74f7b3bce3b"
     },
     {
       "path": "docs/portal-pulse.md",
       "type": "docs",
       "bytes": 5970,
       "sha256": "6d7e714193dadd0243d160be4a0bf946a767f8a310fd15fcd0bf7cb82a5dd6d0"
+    },
+    {
+      "path": "docs/portal/admin_page.py",
+      "type": "code",
+      "bytes": 13766,
+      "sha256": "45140b5e465828b312fa45303ee73e16fd1b3260d4326d8f8c12f97725387fa3"
     },
     {
       "path": "docs/portal/agent_page.py",
@@ -2513,8 +2519,8 @@
     {
       "path": "docs/portal/build.py",
       "type": "code",
-      "bytes": 113155,
-      "sha256": "53e202feee104d37f6a830440cef25bb07ebe00f5b6a78f98b215fa91312604e"
+      "bytes": 113473,
+      "sha256": "6d06ed74dd44f93ef3b0151a3209a7cd5bce8a84cf32ec2f5326e03350b5f931"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2531,8 +2537,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 51178,
-      "sha256": "11bf83e1c41a143882569a07ea84ec61eae3c980a6946a3ecae933e4cb8d1096"
+      "bytes": 51540,
+      "sha256": "d96c0348fb83145dccad3271568bd5b4bde952e4b83a70dd47bf1b59c893d433"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2765,8 +2771,8 @@
     {
       "path": "docs/portal/README.md",
       "type": "docs",
-      "bytes": 34947,
-      "sha256": "6af5fb914efd38a6682921e7b0b76164b07b362d807e71c329e26ee5c69ed004"
+      "bytes": 35616,
+      "sha256": "8fbcb35bec51be8330988285f6363d93ee40a2d5fbbafe348c3c54bd0c54a2ea"
     },
     {
       "path": "docs/portal/registry_page.py",
@@ -2777,8 +2783,8 @@
     {
       "path": "docs/portal/registry.json",
       "type": "config",
-      "bytes": 13667,
-      "sha256": "8436ad347bc374f23b857e9156248fabc970eaef7e5f3ac8f19c49709b3e6fbf"
+      "bytes": 13859,
+      "sha256": "eaae408a8b09e8cd3381e7e72a6866aa0665b078c3e5c81ff5626679958f527e"
     },
     {
       "path": "docs/portal/releases_page.py",
@@ -2867,8 +2873,8 @@
     {
       "path": "docs/portal/test_portal.py",
       "type": "code",
-      "bytes": 28698,
-      "sha256": "8c2ecad5914ea28c0f74f01f3b88c99b63590b814c3a1deec70d61f24f41534a"
+      "bytes": 28712,
+      "sha256": "4deb167f1f747c3d483e5c695819c8b87a4996c88518d0c0d17dc08aa4015972"
     },
     {
       "path": "docs/portal/test_program_page.py",
@@ -3209,8 +3215,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 49946,
-      "sha256": "9fc0a6aab8517b7ba51ffa4ca2c813bc365739c7de84c8fdec9dee29c56b44c2"
+      "bytes": 50153,
+      "sha256": "e1d8afe6bfb512722a9221bac39518b3aee5a84d52c4c31172ba5b46e92bdfed"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3251,8 +3257,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 78943,
-      "sha256": "9e1a5c0eba00f052306a04e1cf2430a3a839832168f96ce8cf6b4b237a51685d"
+      "bytes": 79293,
+      "sha256": "39bd60a283d964f1edadbaefa72442838e2cd3eeb9c724c9fe69859f082f6d51"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -5013,6 +5019,12 @@
       "sha256": "8b22a822d7c89285bb892ae8f491df5a3e98d77d1ec7aec36c0298ac0d283e3b"
     },
     {
+      "path": "docs/sessions/2026-12-17-admin-page-1.md",
+      "type": "docs",
+      "bytes": 3813,
+      "sha256": "8f789e722d30cb0b484f19d41d11a060f5cedb06a39bd4df191a18027eeb0b14"
+    },
+    {
       "path": "docs/sessions/2026-12-17-auto-continue-tweak-1.md",
       "type": "docs",
       "bytes": 3522,
@@ -5135,8 +5147,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 42003,
-      "sha256": "e40691a6686b16773756ca183c17616adc107da67b977a5660fbaf8185590818"
+      "bytes": 42198,
+      "sha256": "f0005fbffee106de8766d867cc475439f0274be63152386cc7db36e3b4ac2499"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5291,8 +5303,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 9857,
-      "sha256": "371bd37425b652998fa9768eb68e876297adc499e160e62d44bdedbd93ef38df"
+      "bytes": 10860,
+      "sha256": "1988d2d79a0dddc2867edf821d35e9952385f67ca905835c91b73eafbc10d33c"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -5801,8 +5813,8 @@
     {
       "path": "infra/dispatcher/stratum_dispatcher_collect.py",
       "type": "code",
-      "bytes": 18602,
-      "sha256": "27e5ac4c32aa275ae40301fb37d1c63e1d5a9834f72ae3cc6a2496b981165568"
+      "bytes": 30650,
+      "sha256": "81608d5ac6beb599a125c9cac507376f32b8e2f66a5c4ad7454d564104654c1f"
     },
     {
       "path": "infra/dsh-agent-diet/CHANGELOG.md",
@@ -11285,8 +11297,8 @@
     {
       "path": "scripts/deploy-dispatcher.mjs",
       "type": "code",
-      "bytes": 5654,
-      "sha256": "f0f18dd4179edc5658f94a3d3721845050cc2d1c00e055e0596172ccf24323ee"
+      "bytes": 5930,
+      "sha256": "de664126a2aa9f5007f8d7e3fc656cfad6809987baff7d2bca8b70d93c61e33e"
     },
     {
       "path": "scripts/deploy-journal.sh",

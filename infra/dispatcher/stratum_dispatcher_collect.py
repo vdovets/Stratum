@@ -10,6 +10,7 @@
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -23,6 +24,11 @@ HISTORY_FILE = os.path.join(STATE_DIR, 'history.ndjson')
 PORTAL_STATUS = os.path.join(PORTAL_DIR, 'status.json')
 WORKSPACE_DIR = '/srv/stratum/volume/.cache/dispatcher'
 WORKSPACE_STATUS = os.path.join(WORKSPACE_DIR, 'status.json')
+ADMIN_STATE_FILE = os.path.join(STATE_DIR, 'admin-status.json')
+ADMIN_PORTAL_DIR = '/opt/stacks/portal/html/admin'
+ADMIN_PORTAL_STATUS = os.path.join(ADMIN_PORTAL_DIR, 'status.json')
+ADMIN_WORKSPACE_STATUS = os.path.join(WORKSPACE_DIR, 'admin-status.json')
+APT_CACHE_FILE = os.path.join(STATE_DIR, 'admin-apt-cache.json')
 IFACE = 'enp6s0'
 MSK = timezone(timedelta(hours=3))
 GiB = 1024 ** 3
@@ -263,6 +269,294 @@ def http_code(url):
     return so.strip() if rc == 0 else '000'
 
 
+def iso_utc(ts):
+    try:
+        return datetime.fromtimestamp(float(ts), tz=timezone.utc).isoformat(timespec='seconds')
+    except Exception:
+        return None
+
+
+def us_to_iso(us):
+    try:
+        if not us:
+            return None
+        return datetime.fromtimestamp(float(us) / 1000000.0, tz=timezone.utc).isoformat(timespec='seconds')
+    except Exception:
+        return None
+
+
+def json_file(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def write_json_atomic(path, data, mode=0o644):
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+def svc_state(unit, verb):
+    rc, so, se = run(['systemctl', verb, unit], timeout=5)
+    return (so or se or ('active' if rc == 0 else 'inactive')).strip()
+
+
+def host_admin_info(now):
+    d = {}
+    for line in read_text('/etc/os-release', '').splitlines():
+        if '=' in line and not line.startswith('#'):
+            k, v = line.split('=', 1)
+            d[k] = v.strip().strip('"')
+    uptime_s = None
+    try:
+        uptime_s = int(float(read_text('/proc/uptime', '0').split()[0]))
+    except Exception:
+        pass
+    u = os.uname()
+    return {
+        'hostname': u.nodename,
+        'os': d.get('PRETTY_NAME') or d.get('NAME') or 'unknown',
+        'version_id': d.get('VERSION_ID') or '',
+        'codename': d.get('VERSION_CODENAME') or '',
+        'kernel': u.release,
+        'arch': u.machine,
+        'uptime_s': uptime_s,
+        'boot_time': iso_utc(now.timestamp() - uptime_s) if uptime_s is not None else None,
+        'cpus': os.cpu_count(),
+    }
+
+
+def apt_admin_info(now):
+    cache = json_file(APT_CACHE_FILE) or {}
+    if now.timestamp() - float(cache.get('ts') or 0) > 600:
+        rc, out, err = run(['apt', 'list', '--upgradable'], timeout=30)
+        if rc == 0:
+            lines = [l.strip() for l in out.splitlines() if l.strip() and not l.startswith('Listing')]
+            cache = {
+                'ts': now.timestamp(),
+                'upgradable': len(lines),
+                'security': sum(1 for l in lines if 'security' in l.lower()),
+                'checked_at': now.isoformat(timespec='seconds'),
+                'ok': True,
+            }
+        else:
+            cache = dict(cache)
+            cache['ts'] = float(cache.get('ts') or 0)
+            cache['checked_at'] = now.isoformat(timespec='seconds')
+            cache['ok'] = False
+            cache['error'] = (err or 'apt list failed')[:160]
+        try:
+            write_json_atomic(APT_CACHE_FILE, cache, 0o600)
+        except Exception as e:
+            add_error('apt cache: ' + str(e)[:100])
+    lists_mtimes = []
+    try:
+        for ent in os.scandir('/var/lib/apt/lists'):
+            if ent.is_file() and not ent.name.endswith('.lock'):
+                lists_mtimes.append(ent.stat().st_mtime)
+    except Exception:
+        pass
+    last_apt = iso_utc(max(lists_mtimes)) if lists_mtimes else None
+    last_upgrade = None
+    try:
+        starts = re.findall(r'^Start-Date: (.+)$', read_text('/var/log/apt/history.log', ''), re.M)
+        if starts:
+            last_upgrade = starts[-1].strip()
+    except Exception:
+        pass
+    cfg = read_text('/etc/apt/apt.conf.d/20auto-upgrades', '')
+    au_cfg = {
+        'periodic_update': bool(re.search(r'Update-Package-Lists\s+"1"', cfg)),
+        'unattended_upgrade': bool(re.search(r'Unattended-Upgrade\s+"1"', cfg)),
+    }
+    backups = []
+    try:
+        for name in os.listdir('/srv/stratum/volume/inbox/backups'):
+            if name.endswith('-host-patches'):
+                backups.append(name)
+    except Exception:
+        pass
+    trivy = json_file('/var/lib/stratum/trivy-scan.json')
+    restore = json_file('/var/lib/stratum/restore-drill.json')
+    return {
+        'upgradable': int(cache.get('upgradable') or 0),
+        'security': int(cache.get('security') or 0),
+        'checked_at': cache.get('checked_at'),
+        'cache_ok': bool(cache.get('ok', True)),
+        'last_apt_update': last_apt,
+        'last_upgrade': last_upgrade,
+        'reboot_required': os.path.exists('/var/run/reboot-required'),
+        'unattended_upgrades': {
+            'installed': bool(shutil.which('unattended-upgrade')),
+            'active': svc_state('unattended-upgrades', 'is-active'),
+            'enabled': svc_state('unattended-upgrades', 'is-enabled'),
+            'config': au_cfg,
+        },
+        'trivy': trivy,
+        'restore_drill': restore,
+        'patch_backups': sorted(backups)[-3:],
+    }
+
+
+def ufw_admin_info():
+    installed = bool(shutil.which('ufw'))
+    rc, out, err = run(['ufw', 'status', 'verbose'], timeout=8)
+    rules = []
+    di = do = dr = None
+    logging = None
+    in_rules = False
+    for line in out.splitlines():
+        if line.startswith('Logging:'):
+            logging = line.split(':', 1)[1].strip()
+        elif line.startswith('Default:'):
+            m = re.search(r'Default: (\w+) \(incoming\), (\w+) \(outgoing\), (\w+) \(routed\)', line)
+            if m:
+                di, do, dr = m.groups()
+        elif line.startswith('-- '):
+            in_rules = True
+        elif in_rules and line.strip():
+            m = re.match(r'^(.+?)\s{2,}(ALLOW|DENY|REJECT|LIMIT)(?:\s+(IN|OUT|FWD))?\s{2,}(.+)$', line.strip())
+            if m:
+                to, action, direction, frm = m.groups()
+                frm = frm.split('#', 1)[0].strip()
+                rules.append({'to': to.strip(), 'action': action, 'direction': direction or 'IN', 'from': frm})
+    status = 'active' if 'Status: active' in out else ('inactive' if 'Status: inactive' in out else 'unknown')
+    return {
+        'installed': installed,
+        'status': status if rc == 0 else 'error',
+        'active': svc_state('ufw', 'is-active'),
+        'enabled': svc_state('ufw', 'is-enabled'),
+        'default_incoming': di,
+        'default_outgoing': do,
+        'default_routed': dr,
+        'logging': logging,
+        'rules': rules[:100],
+        'rules_count': len(rules),
+        'error': None if rc == 0 else (err or 'ufw status failed')[:160],
+    }
+
+
+def fail2ban_admin_info():
+    installed = bool(shutil.which('fail2ban-client'))
+    jails = []
+    error = None
+    if installed:
+        rc, out, err = run(['fail2ban-client', 'status'], timeout=8)
+        if rc == 0:
+            m = re.search(r'Jail list:\s*(.+)', out)
+            names = [x.strip() for x in (m.group(1).split(',') if m else []) if x.strip()]
+            for name in names[:10]:
+                rc2, out2, err2 = run(['fail2ban-client', 'status', name], timeout=6)
+                if rc2 != 0:
+                    jails.append({'name': name, 'error': (err2 or 'status failed')[:100]})
+                    continue
+                def grab(label):
+                    mm = re.search(label + r':\s*(\d+)', out2)
+                    return int(mm.group(1)) if mm else None
+                jails.append({
+                    'name': name,
+                    'currently_banned': grab('Currently banned'),
+                    'total_banned': grab('Total banned'),
+                    'currently_failed': grab('Currently failed'),
+                    'total_failed': grab('Total failed'),
+                })
+        else:
+            error = (err or 'fail2ban-client failed')[:160]
+    return {
+        'installed': installed,
+        'active': svc_state('fail2ban', 'is-active'),
+        'enabled': svc_state('fail2ban', 'is-enabled'),
+        'jails': jails,
+        'error': error,
+    }
+
+
+def audit_admin_info():
+    rc, out, err = run(['auditctl', '-l'], timeout=6)
+    rules = len([l for l in out.splitlines() if l.strip()]) if rc == 0 else 0
+    return {
+        'installed': bool(shutil.which('auditctl')),
+        'active': svc_state('auditd', 'is-active'),
+        'enabled': svc_state('auditd', 'is-enabled'),
+        'rules_count': rules,
+        'error': None if rc == 0 else (err or 'auditctl failed')[:160],
+    }
+
+
+def automation_admin_info():
+    rows = []
+    rc, out, err = run(['systemctl', 'list-timers', '--all', '--no-pager', '--output=json'], timeout=10)
+    items = []
+    if rc == 0:
+        try:
+            items = json.loads(out)
+        except Exception:
+            items = []
+    known = [
+        'apt-daily.timer', 'apt-daily-upgrade.timer', 'trivy-scan.timer', 'restore-drill.timer',
+        'stratum-backup.timer', 'backup-freshness.timer', 'backup-drift.timer', 'audit.timer',
+        'stratum-dispatcher-collect.timer', 'stratum-dispatcher-alert.timer', 'portal-pulse.timer',
+        'stratum-reboot-resume.timer', 'stratum-host-patches.timer',
+    ]
+    seen = set()
+    for item in items:
+        unit = item.get('unit') or ''
+        if not unit:
+            continue
+        seen.add(unit)
+        rows.append({
+            'unit': unit,
+            'activates': item.get('activates'),
+            'next': us_to_iso(item.get('next')),
+            'last': us_to_iso(item.get('last')),
+            'active': 'active',
+            'enabled': svc_state(unit, 'is-enabled'),
+        })
+    for unit in known:
+        if unit in seen:
+            continue
+        rows.append({
+            'unit': unit,
+            'activates': None,
+            'next': None,
+            'last': None,
+            'active': svc_state(unit, 'is-active'),
+            'enabled': svc_state(unit, 'is-enabled'),
+        })
+    rows.sort(key=lambda r: r['unit'])
+    scripts = []
+    try:
+        for name in sorted(os.listdir('/usr/local/bin')):
+            if name.startswith('stratum-') or name == 'trivy-install-scan.sh':
+                scripts.append(name)
+    except Exception:
+        pass
+    return {'timers': rows, 'scripts': scripts}
+
+
+def admin_info(now):
+    return {
+        'ts': now.isoformat(timespec='seconds'),
+        'ts_msk': now.astimezone(MSK).strftime('%Y-%m-%d %H:%M:%S MSK'),
+        'host': host_admin_info(now),
+        'patches': apt_admin_info(now),
+        'firewall': {
+            'ufw': ufw_admin_info(),
+            'fail2ban': fail2ban_admin_info(),
+            'auditd': audit_admin_info(),
+        },
+        'automation': automation_admin_info(),
+    }
+
+
 def main():
     now = datetime.now(timezone.utc)
     prev = load_state()
@@ -322,6 +616,7 @@ def main():
     cont = containers_info()
     zswap = zswap_info()
     timers = systemd_info()
+    admin = admin_info(now)
     services = {'agents_http': http_code('https://agents.offlinenet.io/'),
                 'plane_http': http_code('https://plane.offlinenet.io/')}
     backup = {'last_rc': read_text('/var/lib/stratum/backup-last-rc', None)}
@@ -379,7 +674,20 @@ def main():
     for unit, st in timers.items():
         if unit.endswith('.timer') and st != 'active':
             alert('timer_' + unit.split('stratum-')[1].split('.')[0], 'warning', 'таймер %s: %s' % (unit, st))
+    fw = admin['firewall']
+    if fw['ufw']['status'] != 'active':
+        alert('ufw_off', 'warning', 'ufw: %s' % fw['ufw']['status'])
+    if fw['fail2ban']['active'] != 'active':
+        alert('fail2ban_off', 'warning', 'fail2ban: %s' % fw['fail2ban']['active'])
+    if fw['auditd']['active'] != 'active':
+        alert('auditd_off', 'warning', 'auditd: %s' % fw['auditd']['active'])
+    if admin['patches']['unattended_upgrades']['active'] != 'active':
+        alert('unattended_off', 'warning', 'unattended-upgrades: %s' % admin['patches']['unattended_upgrades']['active'])
+    if admin['patches']['reboot_required']:
+        alert('reboot_required', 'warning', 'требуется перезагрузка хоста')
 
+    admin_doc = dict(admin)
+    admin_doc['alerts'] = [a for a in alerts if a['code'] in ('ufw_off', 'fail2ban_off', 'auditd_off', 'unattended_off', 'reboot_required')]
     doc = {
         'ts': now.isoformat(timespec='seconds'),
         'ts_msk': now.astimezone(MSK).strftime('%Y-%m-%d %H:%M:%S MSK'),
@@ -438,6 +746,15 @@ def main():
             json.dump(doc, f, ensure_ascii=False)
         os.chmod(ptmp, 0o644)
         os.replace(ptmp, PORTAL_STATUS)
+        admin_doc['errors'] = ERRORS
+        try:
+            write_json_atomic(ADMIN_STATE_FILE, admin_doc, 0o600)
+            os.makedirs(ADMIN_PORTAL_DIR, exist_ok=True)
+            os.chmod(ADMIN_PORTAL_DIR, 0o755)
+            write_json_atomic(ADMIN_PORTAL_STATUS, admin_doc, 0o644)
+            write_json_atomic(ADMIN_WORKSPACE_STATUS, admin_doc, 0o644)
+        except Exception as e:
+            add_error('admin status write: ' + str(e)[:120])
         try:
             os.makedirs(WORKSPACE_DIR, exist_ok=True)
             os.chmod(WORKSPACE_DIR, 0o755)

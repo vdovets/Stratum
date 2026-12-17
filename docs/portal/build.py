@@ -32,6 +32,7 @@ import knowledge_page
 import catalog_page
 import analytics_page
 import dispatcher_page
+import admin_page
 import tags_page
 import scripts_page
 
@@ -77,7 +78,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.44.2'
+VERSION = '1.44.3'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -1796,6 +1797,10 @@ def main():
         open(os.path.join(OUT, 'dispatcher.html'), 'w', encoding='utf-8').write(dispatcher_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('dispatcher.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'admin.html'), 'w', encoding='utf-8').write(admin_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('admin.html: сборка не удалась —', exc)
     open(os.path.join(OUT, 'mobile.html'), 'w', encoding='utf-8').write(page_mobile())
     open(os.path.join(OUT, 'second-opinion.html'), 'w', encoding='utf-8').write(page_second_opinion())
     try:

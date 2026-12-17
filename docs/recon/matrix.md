@@ -372,6 +372,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-91 `norma/contract.md` | ➖ | ✅ | 2026-12-14: контракт сканера корпуса (N0, только чтение); проверка — `node --test scripts/norma.test.mjs` (12/12) и `node scripts/norma.mjs --check` в `pr-ready` |
 | PR-67 `/tools.html` | ➖ | ✅ | 2026-12-14: страница «Инструменты» в меню портала, 1.30.0; проверка — `portal-map-check` и `portal-sync --check` |
 | PR-68 `/code-review.html` | ➖ | ✅ | 2026-12-14: страница «Реестр кода» в PAGES; проверка — `portal-map-check` и `portal-sync --check` |
+| PR-75 `/admin.html` | ➖ | ✅ | 2026-12-17: страница «Админ» в PAGES (Live JSON от host-сборщика), JS-исключение; проверки — test_portal, portal-map-check |
 | PR-69 `/inventory.html` | ➖ | ✅ | 2026-12-15: страница «Инвентаризация» в PAGES, JS-исключение; проверка — `portal-map-check`, `portal-sync --check` |
 | PR-70 `/inventory-engine.html` | ➖ | ✅ | 2026-12-15: страница «Движок инвентаризации» в PAGES; проверка — `portal-map-check`, `portal-sync --check` |
 | DC-92 `laptop-bridge.md`, `decisions/0022-laptop-mcp-bridge.md` | ➖ | ✅ | 2026-12-14: мост работает — живой вызов 0,8–1,8 с, отказ 82 мс; проверка — `node infra/laptop-bridge/probe.mjs --tools` и 21 тест |
