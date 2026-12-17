@@ -20,6 +20,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 |---|---|---|---|---|---|
 | DNS/IP-устойчивость стеков — аудит, сеть, исследование, статья | `fix/network-dns-guard-1218` | `.worktrees/network-dns-guard-1218` | — | в работе | 2026-12-18 |
 | NPM dynamic DNS — защита от смены IP контейнеров | `fix/npm-dynamic-dns-1218` | `.worktrees/npm-dynamic-dns-1218` | — | в работе | 2026-12-18 |
+| Диспетчер сессий и автопилот 1 — очередь, долги, 20 сессий | `feat/session-dispatcher-1` | `.worktrees/session-dispatcher-1` | — | в работе | 2026-12-18 |
 | Экспертный шлюз хотелок (R-28), токен-политика, аудит стеков | `feat/expert-gate-1218` | `.worktrees/expert-gate-1218` | — | в работе | 2026-12-18 |
 | 404-фильтр NPM и canary/smoke | `fix/npm404-smoke-1` | `.worktrees/npm-404-filter-1` | — | в работе | 2026-12-17 |
 | Handoff 17.12 — budget, NPM keepalive, drift и secrets | `feat/session-budget-1` | `.worktrees/session-budget-1` | — | в работе | 2026-12-17 |

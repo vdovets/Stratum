@@ -1,0 +1,35 @@
+---
+topic: Диспетчер сессий и автопилот 1 — очередь, долги, 20 сессий
+session: session-8c231d0c-5b89-4c23-a042-51480b6267af
+branch: feat/session-dispatcher-1
+worktree: .worktrees/session-dispatcher-1
+pr: —
+status: в работе
+state: active
+last-touched: 2026-12-18
+date: 2026-12-18
+guards: pending
+---
+# Сессия 2026-12-18 — диспетчер сессий и автопилот 1
+## Цель и контракт
+Цель: детерминированный диспетчер сессий (WIP, очередь, долги), гейт долгов в карточках и отчёт по 20 сессиям. Контракт: `session-dispatcher.mjs --inventory/--advice/--check/--run` работает; `--check` даёт код 1 при >2 открытых PR / >3 claim; карточка без `## Долги` или с открытым долгом не архивируется; отчёт и тесты зелёные.
+## Сделано
+- `scripts/session-dispatcher.mjs`: `--inventory` (таблица + JSON: карточка, ветка, PR, checks, review, claim, дата, статус, долги), `--advice` (разблокирующее → ready → старейший active → stale/parked, с объяснением), `--check` (PR>2 / claim>3 / вопросы>5; без сети — предупреждение), `--questions`/`--question-add`/`--question-answer` (`.cache/dispatcher/questions.json`, ≤5, TTL 3 дня, просрочка замораживает зависимые), триггеры (схема, контракты, зависимости, удаление, секреты), `--run` (одна единица → чистая `dsh headless`, при EACCES — dry-run в `.cache/dispatcher/run.jsonl`).
+- `scripts/lib/session-debts.mjs`: исход каждого долга (решён/перенесён/отклонён/допущение), «нет» только с «проверено: кем/когда/чем», ссылки существуют, допущения не просрочены. `scripts/check-session-card.mjs` требует `state`, `last-touched`, `## Долги` для нового формата; `scripts/session-close.mjs` отказывает при открытом долге, неснятом claim, неубранных ветке/дереве.
+- Ворота: `scripts/preflight.sh` вызывает `--check` (без сети — предупреждение, с `--network` — блок), `scripts/gh-pr.mjs` — блок при сети, обход `--allow-wip="причина"` в журнале обходов. `docs/sessions/_template.md` обновлён; отчёт `docs/reports/2026-12-18-session-inventory.md`.
+## Проверки
+- `node --test scripts/session-dispatcher.test.mjs` — 13/13; `scripts/check-session-card.test.mjs` — 15/15; `scripts/session-close.test.mjs` — 10/10; вместе с `sessions-index`/`gh-pr` — 70/70.
+- `node scripts/session-dispatcher.mjs --inventory --offline` — 266 карточек (archived 99, active 145, ready 20, parked 4); `--check --offline` — 0 (предупреждение); `--check` с сетью — код 1: открытых PR 7 > 2; `--run --offline` — dry-run (EACCES headless).
+## Сомнения
+- Пять ready-карточек без PR и 166 карточек без `## Долги` требуют суждения владельца; массово не менял, чтобы не писать формальное «нет».
+- приёмка: 0 вопросов, написаны до кода
+## Публикация
+нет
+## Дифф
+- `scripts/session-dispatcher.mjs`, `scripts/session-dispatcher.test.mjs`, `scripts/lib/session-debts.mjs`, `scripts/check-session-card.mjs` (+test), `scripts/session-close.mjs` (+test), `scripts/preflight.sh`, `scripts/gh-pr.mjs`, `docs/sessions/_template.md`, `docs/sessions/2026-12-18-session-dispatcher.md`, `docs/sessions/active.md`, `docs/reports/2026-12-18-session-inventory.md`.
+## Открыто
+- 13 влитых ready-карточек, 2 зелёных PR к ревью/мержу, 2 красных PR, 5 ready без PR; 166 карточек без `## Долги`; 35 деревьев. После мержа: убрать ветку и дерево (оставлены до мержа — причина: сессия ещё идёт).
+- долгов заведено: 1 / 0
+## Долги
+- Реестр скриптов `docs/scripts/registry.json` не обновлён (файл держит соседний live-claim, 18.12) — допущение: обновить `scripts-catalog.mjs --write` после её PR, проверка 2026-12-19
+Простыми словами: появился скрипт-диспетчер (0 токенов ИИ), который считает очередь, WIP и долги, а карточка без раздела «Долги» с исходом больше не уходит в архив; 20 «ready» сессий измерены, отчёт — в docs/reports.

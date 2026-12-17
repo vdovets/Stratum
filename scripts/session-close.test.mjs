@@ -95,3 +95,67 @@ guards: логик 1, навигатор 1, методист 1
   assert.equal(pickCard(files, { session: 'session-abc' }).path, 'docs/sessions/a.md', 'по id сессии')
   assert.equal(pickCard(files, { branch: 'feat/other-9' }), null, 'чужая ветка не находится')
 })
+
+test('closeGate: без ## Долги, с открытым долгом или без проверки «нет» — отказ', async () => {
+  const { closeGate } = await import('./session-close.mjs')
+  const base = `---
+topic: Тема
+session: session-x
+branch: feat/x-1
+worktree: .worktrees/x-1
+status: в работе
+date: 2026-12-18
+guards: логик 1
+---
+# Карточка
+`
+  const noDebts = closeGate({ text: base, root: null, today: '2026-12-18', claims: [], worktrees: [], branchExists: () => false })
+  assert.equal(noDebts.ok, false)
+  assert.match(noDebts.errors.join(' '), /нет раздела «Долги»/)
+  const open = base + '\n## Долги\n\n1. **Долг:** остался — без ответа.\n'
+  const openVerdict = closeGate({ text: open, root: null, today: '2026-12-18', claims: [], worktrees: [], branchExists: () => false })
+  assert.equal(openVerdict.ok, false)
+  assert.match(openVerdict.errors.join(' '), /долг без исхода/)
+  const bareNone = base + '\n## Долги\n\n- нет\n'
+  const noneVerdict = closeGate({ text: bareNone, root: null, today: '2026-12-18', claims: [], worktrees: [], branchExists: () => false })
+  assert.equal(noneVerdict.ok, false)
+  assert.match(noneVerdict.errors.join(' '), /проверено/)
+  const good = base + '\n## Долги\n\n- нет — проверено: тест, 2026-12-18, проверка\n'
+  const ok = closeGate({ text: good, root: null, today: '2026-12-18', claims: [], worktrees: [], branchExists: () => false })
+  assert.equal(ok.ok, true, ok.errors.join(' | '))
+})
+
+test('closeGate: неснятая заявка, неубранное дерево/ветка — отказ, запись «оставлены» — ок', async () => {
+  const { closeGate } = await import('./session-close.mjs')
+  const text = `---
+topic: Тема
+session: session-x
+branch: feat/x-1
+worktree: .worktrees/x-1
+status: в работе
+date: 2026-12-18
+guards: логик 1
+---
+# Карточка
+
+## Долги
+
+- нет — проверено: тест, 2026-12-18, проверка
+`
+  const base = { text, root: null, today: '2026-12-18' }
+  const claim = closeGate({ ...base, claims: [{ id: 'session-x', session: 'session-x' }], worktrees: ['/repo/.worktrees/x-1'], branchExists: () => true })
+  assert.equal(claim.ok, false)
+  assert.match(claim.errors.join(' '), /заявка не снята/)
+  assert.match(claim.errors.join(' '), /дерево не убрано/)
+  assert.match(claim.errors.join(' '), /ветка не убрана/)
+  const kept = closeGate({ ...base, text: text + '\nоставлены ветка и дерево — причина: ждём деплой\n', claims: [], worktrees: ['/repo/.worktrees/x-1'], branchExists: () => true })
+  assert.equal(kept.ok, true, kept.errors.join(' | '))
+})
+
+test('closeCard: архив — state archived и last-touched', async () => {
+  const { closeCard } = await import('./session-close.mjs')
+  const out = closeCard('---\ntopic: Тема\nbranch: feat/x-1\nstate: active\nlast-touched: 2026-12-10\npr: —\nstatus: в работе\ndate: 2026-12-18\nguards: логик 1\n---\nx', { pr: 9, sha: 'abc1234', today: '2026-12-18' })
+  assert.match(out, /^status: влито$/m)
+  assert.match(out, /^state: archived$/m)
+  assert.match(out, /^last-touched: 2026-12-18$/m)
+})
