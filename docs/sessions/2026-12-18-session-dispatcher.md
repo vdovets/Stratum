@@ -8,7 +8,7 @@ status: в работе
 state: active
 last-touched: 2026-12-18
 date: 2026-12-18
-guards: pending
+guards: логик 9, навигатор 5, методист 6 — P1: п.6 ждёт «да» владельца
 ---
 # Сессия 2026-12-18 — диспетчер сессий и автопилот 1
 ## Цель и контракт
@@ -20,8 +20,9 @@ guards: pending
 ## Проверки
 - `node --test scripts/session-dispatcher.test.mjs` — 13/13; `scripts/check-session-card.test.mjs` — 15/15; `scripts/session-close.test.mjs` — 10/10; вместе с `sessions-index`/`gh-pr` — 70/70.
 - `node scripts/session-dispatcher.mjs --inventory --offline` — 266 карточек (archived 99, active 143, ready 20, parked 4, ledger 116); `--check --offline` — 0 (предупреждение); `--check` с сетью — код 1: открытых PR 7 > 2; `--run --offline` — dry-run (EACCES headless); `--triggers`/`--audit-debts` — работают; `node scripts/one-gate.mjs` — 14/14; `scripts-catalog --check` и `maps-sync --check` — ок.
+- Портал: `node scripts/portal-sync.mjs --check` — «страницы обновлены: карта знаний»; `maps-sync --check` — 4/4 ok; `--audit-debts` — 1/1.
 ## Сомнения
-- Пять ready-карточек без PR и 166 карточек без `## Долги` требуют суждения владельца; массово не менял, чтобы не писать формальное «нет».
+- Пять ready-карточек без PR и 165 карточек без `## Долги` требуют суждения владельца; массово не менял, чтобы не писать формальное «нет».
 - приёмка: 0 вопросов, написаны до кода
 ## Публикация
 нет
