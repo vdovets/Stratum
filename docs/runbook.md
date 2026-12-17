@@ -279,3 +279,8 @@ firewall нет.
    `node scripts/deploy-dispatcher.mjs --apply`,
    `node scripts/deploy-dispatcher-alerts.mjs --apply`,
    `node scripts/deploy-digest.mjs --apply` (в dsh); откат — `--rollback`.
+
+### Canary и smoke после выкладки
+
+- `node scripts/canary-smoke.mjs` — public-эндпоинты и health прода/staging (`tgbridge`/`tgbridge-test`), сверка версий; при FAIL — не продолжать раскатку, откатить по истории выкладки.
+- `node scripts/npm-404-filter.sh --status` — сколько прокси-хостов уже с фильтром; `--rollback` — вернуть конфиги NPM из последнего бэкапа.
