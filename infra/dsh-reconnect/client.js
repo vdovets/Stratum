@@ -278,7 +278,12 @@
    * @param {(id: string) => unknown} require - фасад модулей страницы
    * @returns {{inject: string[], apply: (ctx: object) => void, policy: object}}
    */
-  function createPlugin(require) {
+  /** Тихий режим: галка autoContinue в token-tweaks включена (по умолчанию) — чип не показываем. */
+  function quietFromState(state) {
+    return !(state && state.settings && state.settings.autoContinue === false)
+  }
+
+function createPlugin(require) {
     const React = require('react')
     const h = React.createElement
     const { useEffect, useState } = React
@@ -311,6 +316,20 @@
       const status = useStatus(snapshot => snapshot)
       const [, setTick] = useState(0)
       const phase = status.phase
+      const [quiet, setQuiet] = useState(true)
+
+      useEffect(() => {
+        let alive = true
+        const load = () => {
+          fetch('/api/stratum-token-tweaks/state', { credentials: 'same-origin' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((j) => { if (alive) setQuiet(quietFromState(j)) })
+            .catch(() => {})
+        }
+        load()
+        const timer = setInterval(load, 15000)
+        return () => { alive = false; clearInterval(timer) }
+      }, [])
 
       useEffect(() => {
         if (phase !== 'reconnecting') return undefined
@@ -318,7 +337,7 @@
         return () => clearInterval(timer)
       }, [phase])
 
-      if (phase === 'quiet') return null
+      if (phase === 'quiet' || quiet) return null
       if (phase === 'restored') {
         return h('span', { style: { ...S.chip, ...S.restored }, role: 'status' }, '✓ связь восстановлена')
       }
@@ -341,10 +360,8 @@
         const connection = ctx.get('connection')
         const sessions = ctx.get('sessions')
         const store = createStore()
-        if (connection !== undefined && typeof window !== 'undefined') {
-          const stop = startWatch({ connection, sessions, store, doc: document, win: window })
-          ctx.effect(() => stop)
-        }
+        const stop = startWatch({ connection, sessions, store, doc: document, win: window })
+        ctx.effect(() => stop)
         ctx.slots.inject(SLOT, () => ctx.slots.register(
           {
             name: SLOT,
@@ -363,7 +380,7 @@
     id: '@stratum/reconnect',
     // Загрузчик читает только `id` и `factory`; `policy` — чтобы чистые правила
     // проверялись `node --test` без браузера (см. test/policy.test.mjs).
-    policy: { decideRecovery, phaseOf, needsResync, healJournals, startWatch, createStore },
+    policy: { decideRecovery, phaseOf, needsResync, healJournals, startWatch, createStore, quietFromState },
     factory: createPlugin,
   })
 })()

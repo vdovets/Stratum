@@ -23,7 +23,7 @@
 | `@stratum/push` | 0.1.1 | Web Push на телефон; heartbeat видимости вкладки пересылается мосту | `stratum-push` |
 | `@stratum/pwa-brand` | 0.4.0 | Spiral UI в сайдбаре (Spiral UI + «Математика внутри»), манифест, иконки и имя на домашнем экране PWA | `stratum-pwa-brand` |
 | `@stratum/tags` | 0.1.0 | окно тегов в шапке сессии через мост, с аудитом | `stratum-tags` |
-| `@stratum/reconnect` | 0.1.1 | чип статуса и переподключение веба/PWA после рестарта | `stratum-reconnect` |
+| `@stratum/reconnect` | 0.1.2 | чип статуса и переподключение веба/PWA после рестарта; тихий режим по галке autoContinue | `stratum-reconnect` |
 | `@stratum/dsh-stratum-mcp` | 0.1.0 | MCP-мост «Stratum»: только чтение журнала и снимка рынка; бандл удалён из профиля 16.12, инструменты идут через MCP-шлюз | `stratum-mcp` |
 | `@stratum/dsh-plane-mcp` | 0.1.0 | MCP-мост Plane CE (наш Планер) | `plane-mcp` |
 | `@stratum/dsh-laptop-mcp` | 0.1.0 | MCP-мост к ноутбуку: сенсор Perplexity через прокси, 4 инструмента | `laptop-mcp` |
@@ -343,3 +343,10 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 `@stratum/pwa-brand` 0.4.0 перекрывает слоты `sidebar.brand.mark` и `sidebar.brand.name`
 (priority -10): знак `/favicon.svg`, имя **Spiral UI**, слоган **«Математика внутри»**.
 Платформа — Spiral OS; DSH остаётся движком и в имя пользовательского продукта не входит.
+
+### Твик с галкой: тихие рестарты и разрывы (17.12.2026)
+
+`@stratum/token-tweaks` 0.2.3: галка **autoContinue** («Тихие рестарты и разрывы», по умолчанию
+включена) — автодосылка после рестарта и переподключение после разрыва закрываются сами,
+без внимания человека; снятая галка отключает автодосылку и показывает чип связи.
+Правило проекта: автоматика, которую можно выключить, — твик с галкой (`AGENTS.md`, `docs/agents-details.md`).

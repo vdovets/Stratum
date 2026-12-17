@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T09:27:13.871Z",
-  "commit": "fa165043",
+  "generatedAt": "2026-12-17T10:21:08.004Z",
+  "commit": "81b69c7d",
   "totals": {
-    "files": 2053,
-    "bytes": 19839652,
+    "files": 2055,
+    "bytes": 19857299,
     "byType": {
-      "docs": 914,
+      "docs": 915,
       "other": 33,
       "config": 251,
-      "code": 408,
+      "code": 409,
       "tests": 260,
       "assets": 97,
       "data": 2,
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7371494,
+      "docs": 7380888,
       "other": 222807,
-      "config": 707411,
-      "code": 3770875,
-      "tests": 1458954,
+      "config": 710934,
+      "code": 3774766,
+      "tests": 1459534,
       "assets": 5818499,
       "data": 158790,
-      "shell": 330822
+      "shell": 331081
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "2f1dbaf5685636555fcc1393ef5114410a3199ad7f11c54c10b88ca529542097"
+    "hash": "a6f19827152792e6fa0ac0d6db0004a523342bf5d1ccffd2edce61ca9f4c50f9"
   },
   "modules": [
     {
@@ -231,13 +231,13 @@
     {
       "id": "PL-16",
       "name": "@stratum/reconnect",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "path": "infra/dsh-reconnect",
       "description": "Auto-recovery for the DSH web/PWA client: status chip, forced reconnect after dsh restarts, tab wake or a stuck retry loop, and reopened session journals",
       "status": "✅ 0.1.1 выложено 10.12 (PR #360, squash f34a1e8): `link:/workspace/infra/dsh-reconnect`, граф отдаёт бандл `rev def2d3761392` (17 840 байт) с `healJournals`; тесты 19/19; PWA-прогон 10.12 шёл на 0.1.0 — доказывает восстановление связи, не починку журнала",
       "files": 9,
-      "bytes": 50974,
-      "hash": "218abf56c4c807b9b6e2dc4f450fa3f60dddec46a72531293518447d4adc98c5",
+      "bytes": 52659,
+      "hash": "af8fd4d4d0e6ce165feebd89ba3c7b36ae795efb94538a55fb418a0e70213acc",
       "source": "package"
     },
     {
@@ -447,13 +447,13 @@
     {
       "id": "PL-34",
       "name": "@stratum/token-tweaks",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "path": "infra/dsh-token-tweaks",
       "description": "Live on/off token-economy and local-mini-AI tweaks: compaction, pruner, hot-list, safe local AI tasks",
       "status": "🕓 2026-12-16: пакет+тесты; live-установка после мержа",
       "files": 9,
-      "bytes": 30721,
-      "hash": "2912d5f5b2d004a1b2bf409c8d4ab83db6c38eaf7e16dfca5472d3eb21070777",
+      "bytes": 32192,
+      "hash": "4475f7c257262d4aa27befeb62c240ce9d55da566d20b60e575faee15781fa85",
       "source": "package"
     },
     {
@@ -665,8 +665,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 10071,
-      "sha256": "cabb03189e81b613e310f85be0e37c943b39f05a9211383a8ebb3b47ea838f36"
+      "bytes": 10783,
+      "sha256": "04656b78fd41f93085a97a616eb4f9c06283d4252ff090e1606b6730f9fc104b"
     },
     {
       "path": "docs/access.md",
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 17064,
-      "sha256": "4c99dcff9c9f683f981db49aca0449dfea92f7e001f66a88d035efc7328ce1d3"
+      "bytes": 17250,
+      "sha256": "1fbef71331d578a7ae44aff3262b6a765ece31be56ac73402ee2ab7af6ba4fff"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -689,8 +689,8 @@
     {
       "path": "docs/agents-details.md",
       "type": "docs",
-      "bytes": 67963,
-      "sha256": "85568125743162f6db3a3c1e402915fae48332c1765368a7aaef4de172499424"
+      "bytes": 69034,
+      "sha256": "0555db62da7c73298c5ee0f44a60f01cb8853f4c597094f5e835495a26cac404"
     },
     {
       "path": "docs/agents-diet-rules.md",
@@ -995,8 +995,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 111383,
-      "sha256": "604e0b150b60b708c444f561e380fbb909ff4c680c077e9f873c92bdb1400c5b"
+      "bytes": 112287,
+      "sha256": "e6df42d2881aefcbe9820c8aa2a9b06961af9508781ca77458c7e0072bc5dee3"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2501,8 +2501,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 18145,
-      "sha256": "970c3e0856ba8f5200018138608389254334942587b69901f03078065a9c1138"
+      "bytes": 18268,
+      "sha256": "bc70802598a7d34cd19c3a791e3fb0d092fc35c69c74a2e8a8ecb6fb35d72eab"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -2693,8 +2693,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 47956,
-      "sha256": "27ce52772864afa40e9fa6406150de9e443876cb61d85b63c60efedb70ee9a9a"
+      "bytes": 48720,
+      "sha256": "4d02cb0ec1ed47a2ee2752af24df00b2bbb1504cb9792933c68598ed14a22947"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2735,8 +2735,8 @@
     {
       "path": "docs/portal/rules.md",
       "type": "docs",
-      "bytes": 14882,
-      "sha256": "8cc2e158cd700c6ffa2b1a82f133c4f5ef82b50476bc18081c1ca33739759832"
+      "bytes": 15373,
+      "sha256": "da501b293229de04a736f4f2712501c47226b9b0b0850cf9b43f76dabcd858ea"
     },
     {
       "path": "docs/portal/scripts_page.py",
@@ -2831,8 +2831,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 28059,
-      "sha256": "036788cef768a45e77af15db0d0d003f0e361fcde9eccf3e574d3f402fffcbfa"
+      "bytes": 28245,
+      "sha256": "579165cbde0677d25f7909a5009214d0a2583e612d0f8e902709d2bc230c0f8e"
     },
     {
       "path": "docs/preflight.md",
@@ -3419,8 +3419,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 89178,
-      "sha256": "fe7fec028e44fa702544da03e945163c5430cb47c60f9a21a0a9b35b9787b753"
+      "bytes": 92578,
+      "sha256": "acbd469ef55e9d74d8b86e46ed99a91245d088554e37dae66166a141942c20c0"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -4947,6 +4947,12 @@
       "sha256": "8b22a822d7c89285bb892ae8f491df5a3e98d77d1ec7aec36c0298ac0d283e3b"
     },
     {
+      "path": "docs/sessions/2026-12-17-auto-continue-tweak-1.md",
+      "type": "docs",
+      "bytes": 3522,
+      "sha256": "cec531da9026e88901e1259da9e9c9eef25f3b0b6c72d3c2c875ae45b17ebfa5"
+    },
+    {
       "path": "docs/sessions/2026-12-17-brand-spiral-ui-1.md",
       "type": "docs",
       "bytes": 2455,
@@ -5015,8 +5021,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 40397,
-      "sha256": "3125055183b9148df5b2034b160c66ad7a64c4b983f84e51c108c23ae7da1891"
+      "bytes": 40581,
+      "sha256": "19524bb4ad99048fb879228816ef1d9e8e201377110ecf944fb5d00b8e1bfdde"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6443,14 +6449,14 @@
     {
       "path": "infra/dsh-reconnect/CHANGELOG.md",
       "type": "docs",
-      "bytes": 1266,
-      "sha256": "6ce38dae1872a8baa80b5ada31b330c5afea48c3a49a11dd9db4fd2218aa049d"
+      "bytes": 1669,
+      "sha256": "b29bfa63b5ffd0de77900792499c54f92d502fcbceb845456a857450b00b00e6"
     },
     {
       "path": "infra/dsh-reconnect/client.js",
       "type": "code",
-      "bytes": 17765,
-      "sha256": "f1cb9f10cd24881405d6669ccc672dfc806ba6cc4961f968dea29878f4cc7173"
+      "bytes": 18477,
+      "sha256": "2a320ecde1fe441a94cf849c48c730a52d1eb407fdba38d47e09bc027bbd0114"
     },
     {
       "path": "infra/dsh-reconnect/cordis.patch.yml",
@@ -6474,19 +6480,19 @@
       "path": "infra/dsh-reconnect/package.json",
       "type": "config",
       "bytes": 828,
-      "sha256": "33407db9979ea5035130b65f0beb6af4f64a506406b49204363466dbbea99c1c"
+      "sha256": "759b2ead63bf93ae823e663e620ea11de5361980febc774004686774c895e789"
     },
     {
       "path": "infra/dsh-reconnect/README.md",
       "type": "docs",
-      "bytes": 6331,
-      "sha256": "ac262fe0764a5ce738f5dbc711e12658039371c9a889e90ddff69e871527d0a9"
+      "bytes": 6467,
+      "sha256": "545995be6e942e971aad4546acbf75700a750490749286cdaa2309070e9d1cec"
     },
     {
       "path": "infra/dsh-reconnect/test/policy.test.mjs",
       "type": "tests",
-      "bytes": 15928,
-      "sha256": "d6a313e3d00dbf74cc5a21eb62a1c4957d98840666232abb11042c9ff4db5460"
+      "bytes": 16362,
+      "sha256": "f171051b23fb3b0816e53919ce7f8418d3838b0882df7072d3502378db7e999f"
     },
     {
       "path": "infra/dsh-reconnect/test/slot.test.mjs",
@@ -6857,8 +6863,8 @@
     {
       "path": "infra/dsh-token-tweaks/CHANGELOG.md",
       "type": "docs",
-      "bytes": 876,
-      "sha256": "17084843332aafead44fe65deb589875748959ba3c50af6c46873c3a85bc6181"
+      "bytes": 1365,
+      "sha256": "daf6f4233e3e3bd5e0f9efdc14cda7b8451373fd841f90676e106fa988100cae"
     },
     {
       "path": "infra/dsh-token-tweaks/client.js",
@@ -6881,26 +6887,26 @@
     {
       "path": "infra/dsh-token-tweaks/index.js",
       "type": "code",
-      "bytes": 7372,
-      "sha256": "63e2a48933ee9f245f5762007e25dfccfcd5cfd7ef20a9149c10ed85cf8857f6"
+      "bytes": 7862,
+      "sha256": "a280668f53a4dc6083c237e44bcb7c8c9d02229f1a4f6a627adea74c4a1f79b0"
     },
     {
       "path": "infra/dsh-token-tweaks/package.json",
       "type": "config",
       "bytes": 857,
-      "sha256": "7533b0fdc505494ee419b0e048aa1da5f2a09b688235ed9729d1451cdeb91de4"
+      "sha256": "20e060de5c4823c795adfb66181f150d1c33cfa731a03cc9ce3349f5e78bb812"
     },
     {
       "path": "infra/dsh-token-tweaks/README.md",
       "type": "docs",
-      "bytes": 1718,
-      "sha256": "ee811891bea09c111d0907751fa23f096aa0d3b8945a37303376fef01efd2c97"
+      "bytes": 2064,
+      "sha256": "22ac6bc076eb8346cb17ee3e371b36fef5f568cd334928f5ed75f42454ad1a9f"
     },
     {
       "path": "infra/dsh-token-tweaks/test/token-tweaks.test.mjs",
       "type": "tests",
-      "bytes": 6748,
-      "sha256": "f11367caad51592c613ffb1371aaf661ad064456a32efacd43261eb774840965"
+      "bytes": 6894,
+      "sha256": "211e6f6f77693a9cf1c562daec96e354f070329fd43001f745f2eb3c25b5da36"
     },
     {
       "path": "infra/dsh/docker-compose.yml",
@@ -11273,8 +11279,8 @@
     {
       "path": "scripts/dsh-restart-dsh.sh",
       "type": "shell",
-      "bytes": 2687,
-      "sha256": "05c4aca22e8e21a4d3da1a28874bb5a3d5c4c67374518095fab237bd1840bb6b"
+      "bytes": 2946,
+      "sha256": "dd1158ab35d5c4594c3ec14694a8d060e43b26f85a061437719b57a99b81bd30"
     },
     {
       "path": "scripts/dsh-restart-guard.mjs",
@@ -12307,6 +12313,12 @@
       "type": "code",
       "bytes": 6164,
       "sha256": "10996193635106715a548a902bedef31ed53e7430b9b4396aee689b3684997e5"
+    },
+    {
+      "path": "scripts/prompt-session.mjs",
+      "type": "code",
+      "bytes": 2689,
+      "sha256": "41768cb88ae0c0404637f9b5409f74869eb9c8b157b703230ad5b9fa4972af91"
     },
     {
       "path": "scripts/rebase-union.mjs",

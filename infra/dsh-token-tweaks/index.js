@@ -13,7 +13,7 @@ import { AI_DEFAULTS, AI_CATALOG, AI_TASK_KEY, AI_TIMEOUT_MS, runLocalAiTask } f
 
 export const name = 'stratum-token-tweaks'
 export const inject = ['connection']
-export const VERSION = '0.2.2'
+export const VERSION = '0.2.3'
 const ROUTES = '/api/stratum-token-tweaks'
 
 export const DEFAULTS = {
@@ -24,6 +24,7 @@ export const DEFAULTS = {
   deferSubagentFork: true,
   deferSubagent: false,
   deferWorkflow: false,
+  autoContinue: true,
 }
 
 export const CATALOG = [
@@ -33,6 +34,7 @@ export const CATALOG = [
   { key: 'deferSubagentFork', group: 'economy', title: 'Скрывать subagent_fork за tool_search', note: 'Экономит ~0.4k токенов схемы; применится в новой сессии.' },
   { key: 'deferSubagent', group: 'economy', title: 'Скрывать subagent за tool_search', note: 'Экономит ~0.5k токенов схемы; применится в новой сессии.' },
   { key: 'deferWorkflow', group: 'economy', title: 'Скрывать workflow за tool_search', note: 'Экономит ~0.8k токенов схемы; применится в новой сессии.' },
+  { key: 'autoContinue', group: 'economy', title: 'Тихие рестарты и разрывы', note: 'Автодосылка после рестарта и автопереподключение после разрыва закрываются сами, без внимания человека. Снимите галку, чтобы не досылать промт после рестарта и показывать чип связи при разрыве.' },
   ...AI_CATALOG,
 ]
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { DEFAULTS, readSettings, writeSettings, applyServices, apply } from '../index.js'
+import { DEFAULTS, CATALOG, readSettings, writeSettings, applyServices, apply } from '../index.js'
 import { AI_DEFAULTS, AI_CATALOG, AI_TIMEOUT_MS, AI_NUM_PREDICT, runLocalAiTask, taskAllowed } from '../ai.mjs'
 
 test('settings: defaults and round-trip to var/token-tweaks.json', () => {
@@ -11,9 +11,11 @@ test('settings: defaults and round-trip to var/token-tweaks.json', () => {
   assert.deepEqual(readSettings(root), DEFAULTS)
   assert.equal(DEFAULTS.deferSkill, true)
   assert.equal(DEFAULTS.deferSubagentFork, true)
+  assert.equal(DEFAULTS.autoContinue, true)
   assert.equal(DEFAULTS.localAiEnabled, true)
   assert.equal(DEFAULTS.localAiDebts, false)
   assert.equal(AI_CATALOG.every((x) => x.group === 'ai'), true)
+  assert.ok(CATALOG.find((x) => x.key === 'autoContinue'), 'нет галки autoContinue')
   const next = writeSettings(root, { deferSubagent: true })
   assert.equal(next.deferSubagent, true)
   assert.equal(readSettings(root).deferSubagent, true)

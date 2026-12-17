@@ -182,6 +182,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/access-audit.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Read-only аудит доступа и патчей на хосте stratum (0 ИИ, ничего не меняет).",
+      "switchIds": []
+    },
+    {
       "path": "scripts/admin-scripts-catalog.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -288,6 +295,13 @@
       "kind": "bash",
       "group": "скрипт",
       "desc": "Снимок живого аудит-лога за месяц в docs/history/audit/.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/auditd-install.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка/включение auditd с базовыми правилами (0 ИИ): бэкап → установка →",
       "switchIds": []
     },
     {
@@ -521,6 +535,48 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "collab-metrics — измерения параллельной работы по GitHub и git.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/compose-drift.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Drift-контроль compose: сверяет infra/<name>/docker-compose.yml с live-стеком Portainer.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/compose-drift.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/compose-secrets-migrate.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Перенос literal-секретов из live-compose Portainer в Portainer Env (`${KEY}`), без печати значений.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/compose-secrets-migrate.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/compose-secrets-scan.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Поиск literal-секретов в environment compose (repo и live Portainer) без печати значений.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/compose-secrets-scan.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {
@@ -986,6 +1042,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/host-patch-upgrade.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Обновление пакетов хоста stratum (0 ИИ): бэкап состояния → apt-get update/upgrade →",
+      "switchIds": []
+    },
+    {
       "path": "scripts/host-pulse.mjs",
       "kind": "node",
       "group": "таймер",
@@ -1079,6 +1142,13 @@
       "switchIds": [
         "script:install-ocr"
       ]
+    },
+    {
+      "path": "scripts/install-restore-drill.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка ежеквартального restore-drill на хост stratum (0 ИИ): бэкап → установка",
+      "switchIds": []
     },
     {
       "path": "scripts/install-stratum-token-rotation.sh",
@@ -1596,6 +1666,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/npm-upstream-keepalive.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "NPM (Nginx Proxy Manager) upstream keepalive: детерминированно, без ИИ.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/npm-upstream-keepalive.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/one-gate.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -1989,6 +2073,13 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "Карта программы: изменить статус пункта, дописать журнал, проверить план.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/prompt-session.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Досылка промта в сессию DSH после рестарта (0 ИИ): динамический IP контейнера,",
       "switchIds": []
     },
     {
@@ -2459,6 +2550,13 @@
       "kind": "node",
       "group": "тест",
       "desc": "Тесты реестра тем: область по пути, строка «папка → тема → номер → сессия →",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/trivy-install-scan.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Trivy на host stratum (0 ИИ): установка бинарника (пин версии, sha256 из релиза)",
       "switchIds": []
     },
     {

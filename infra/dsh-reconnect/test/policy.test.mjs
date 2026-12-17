@@ -294,3 +294,11 @@ test('плагин не перезагружает страницу: восст�
   const navigation = /\b(?:window|document|globalThis)?\s*\.?\s*location\s*(?:\.\s*(?:reload|replace|assign|href|hash|search|pathname)\b|\.\s*href\s*=)/
   assert.equal(navigation.test(source), false, 'навигация и перезагрузка страницы запрещены: владелец просил без неё')
 })
+
+test('тихий режим: autoContinue по умолчанию включён, false показывает чип', async () => {
+  const { quietFromState } = await loadPolicy()
+  assert.equal(quietFromState(null), true)
+  assert.equal(quietFromState({ settings: {} }), true)
+  assert.equal(quietFromState({ settings: { autoContinue: true } }), true)
+  assert.equal(quietFromState({ settings: { autoContinue: false } }), false)
+})
