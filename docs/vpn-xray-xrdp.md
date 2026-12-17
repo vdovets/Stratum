@@ -1,7 +1,7 @@
 # Резервный VPN Xray/3x-ui и удалённый доступ XRDP
 
-Статус на 2026-12-16: **подготовлено в ветке, не установлено** — установка,
-открытие 8443 и любые правки прода/DNS/NPM ждут отдельного «да» владельца.
+Статус на 2026-12-17: **развёрнуто на stratum** после «да» — стек `x-ui` (Portainer id 24) и XRDP
+установлены; панель 3x-ui только loopback, Xray 8443, RDP 3389 только loopback.
 
 ## Цель и границы
 
@@ -36,63 +36,77 @@ VPN (свой UUID/конфиг каждому). REALITY не гарантиру
 | Где | Порт | Что |
 |---|---|---|
 | stratum | 443/TCP | NPM (не трогать) |
-| stratum | 8443/TCP | Xray-core VLESS+REALITY (Docker публикует при деплое после «да»; ufw не гейт) |
-| stratum | 127.0.0.1:2053 | панель 3x-ui, только loopback |
-| stratum | 127.0.0.1:3389 | XRDP, только loopback (после «да») |
+| stratum | 8443/TCP | Xray-core VLESS+REALITY, inbound `vpn-offlinenet` (Docker публикует; ufw не гейт) |
+| stratum | 127.0.0.1:2053 | панель 3x-ui, только loopback; вход через SSH-тоннель |
+| stratum | 127.0.0.1:3389 | XRDP, только loopback (установлен 17.12) |
 | ноутбук | 127.0.0.1:1080 | SOCKS5 через SSH моста (в т.ч. панель 3x-ui) |
-| ноутбук | 127.0.0.1:13389 | RDP → `127.0.0.1:3389` сервера (после установки XRDP) |
+| ноутбук | 127.0.0.1:13389 | RDP → `127.0.0.1:3389` сервера (XRDP установлен; нужен пароль пользователя) |
 | ноутбук | 127.0.0.1:8080 | свободный резерв; NPM admin — через `https://nginx.offlinenet.io` |
 | stratum | 172.20.0.1:8410/8411 | сенсор Perplexity и обратный ssh моста (как было) |
 
-## Что подготовлено в ветке
-
+## Что развёрнуто и лежит в репозитории
 | Файл | Что |
 |---|---|
 | `infra/x-ui/docker-compose.yml` | стек `x-ui`: 3x-ui `v3.12.0` с digest, панель loopback:2053, Xray 8443, база `/opt/stacks/x-ui/db`; сеть `xui_net` (имя без префикса `x-`: Compose считает такие ключи extension-полями) |
 | `infra/x-ui/README.md` | порядок: бэкап → проверка compose → деплой → вход → проверка → откат |
 | `infra/x-ui/deploy.sh` | защищённый деплой: бэкап compose/env-имён/данных, проверка compose, Portainer, ожидание старта до 90 с, проверки, автооткат |
+| `infra/x-ui/setup-inbound.sh` | идемпотентно создаёт inbound 8443/REALITY и 4 UUID; бэкап базы x-ui, root-only пароль панели, откат |
 | `infra/xrdp/install-xrdp.sh` | установка XRDP+XFCE (+`ssl-cert`), свой ключ `/etc/xrdp/key.pem` (приватные ssl-каталоги 700 root:root), бэкап, loopback-порт и автооткат |
 | `infra/xrdp/README.md` | установка, проверка, откат, границы |
 | `infra/laptop-bridge/laptop/bridge.ps1`, `bridge.bat` | в тот же ssh добавлены `-D 127.0.0.1:1080` и `-L 127.0.0.1:13389:127.0.0.1:3389`; локальные форварды условны (занятый порт не роняет сенсор); `-R` сенсора и режимы сохранены; `bridge.bat` пересобран |
 | `scripts/portainer-stack.mjs` | добавлены `export` (compose+имена env) и `delete --backup` для отката |
 | `docs/admin-scripts.md` | строки x-ui и XRDP в списке админ-операций |
-| `docs/recon/registry.md`, `matrix.md` | ST-23 `x-ui`, ST-24 `xrdp`, DM-36/37, DC-119 — статус «ждёт да» |
+| `docs/recon/registry.md`, `matrix.md` | ST-23 `x-ui`, ST-24 `xrdp`, DM-36/37, DC-119 — статус: развёрнуто 17.12 |
 
-Панель 3x-ui (первый запуск сам печатает логин/пароль один раз в `docker logs x-ui`;
-сразу сменить пароль в Panel Settings), вход с ноутбука — разовый
-`ssh -L 127.0.0.1:2053:127.0.0.1:2053` для браузера или SOCKS 1080 для curl/CLI.
-Xray inbound: VLESS, 8443,
-`xtls-rprx-vision`, security REALITY, dest/SNI — стабильный TLS 1.3 сайт;
-UUID — отдельный каждому члену семьи; UUID/ключи/подписки в git не кладём.
+Панель 3x-ui: учётка `admin`, пароль сгенерирован `setup-inbound.sh` и лежит только на
+хосте root-only в `/opt/stacks/x-ui/secrets/panel-admin.txt` (600; читать через `sudo`,
+в чат/git не переносить). Вход с ноутбука — через разовый тоннель
+`ssh -N -L 127.0.0.1:2053:127.0.0.1:2053 ...` (браузер `http://127.0.0.1:2053/`) или SOCKS 1080.
+Inbound `vpn-offlinenet` создан: VLESS, 8443, `xtls-rprx-vision`, REALITY,
+target/SNI `www.microsoft.com:443`; 4 клиента с отдельными UUID — `laptop`, `phone`,
+`family-1`, `family-2` (UUID/ключи/подписки только в панели, не в git). Ссылки/QR и
+смена target — в панели. Xray пишет предупреждения о не-443 порте и выбранном
+target: REALITY не гарантирует обход GFW.
 
-## Порядок после «да»
+## Развёрнуто 17.12
+
+- x-ui: Portainer id 24, контейнер Up; панель 2053, Xray 8443; inbound id 1 (4 UUID).
+- XRDP 0.10.1 + XFCE: `xrdp`/`xrdp-sesman` active/enabled, только `127.0.0.1:3389`,
+  ufw не менялся; ключ `/etc/xrdp/key.pem` принадлежит `xrdp` (600).
+- Проверки сервера: 8443 снаружи открыт, 3389 снаружи закрыт; 2053 только loopback;
+  `nginx` 200, `core` 401. Журнал: [docs/history/2026-12-17-vpn-xray-xrdp.md](history/2026-12-17-vpn-xray-xrdp.md).
+- С ноутбука/телефона ещё не проверено: нужен RDP-пароль пользователя `agent`
+  (сейчас `passwd -S agent` = `L`) и импорт конфигов из панели.
+## Порядок деплоя (выполнено 17.12)
 
 1. **x-ui**: `bash infra/x-ui/deploy.sh` — бэкап (`inbox/backups/<штамп>-x-ui/`:
    compose/env-имена прежнего стека, состояние хоста, данные, `rollback.sh`),
    проверка compose на хосте, каталог `/opt/stacks/x-ui/db`, деплой Portainer,
    проверки (контейнер Up, 2053 loopback, 8443, панель, сайты NPM); при сбое —
    откат. Docker публикует 8443 в обход ufw — порт открывается деплоем (после «да»).
-2. **Панель**: сменить пароль; создать inbound VLESS+REALITY 8443; выдать
-   отдельные UUID семье; при желании — ссылка/QR из панели без публикации в чат.
-3. **XRDP**: `ssh ... 'sudo -n bash -s' < infra/xrdp/install-xrdp.sh` (скрипт сам
-   делает бэкап, проверяет версию/ufw и слушает только 127.0.0.1:3389).
-4. **Проверка**: Xray с ноутбука и телефона; каждый UUID работает; панель
-   доступна только через loopback/тоннель; SOCKS 1080; RDP на `127.0.0.1:13389`;
-   сайты NPM живы (`ss`: 443 — `docker-proxy`, `curl -I` nginx/core); 8443
-   снаружи открыт, 3389/2053 снаружи закрыты.
-5. **Откат**: `bash /workspace/inbox/backups/<штамп>-x-ui/rollback.sh` (вернёт
-   прежний стек или удалит новый с бэкапом); XRDP — `<бэкап>/rollback.sh`;
-   данные — только осознанно после проверки бэкапа.
+2. **Панель и inbound**: `setup-inbound.sh` уже создал учётку `admin` с root-only
+   паролем, inbound VLESS+REALITY 8443 (`vpn-offlinenet`) и 4 UUID (`laptop`, `phone`,
+   `family-1`, `family-2`); повторный запуск идемпотентен, ссылки/QR и target — в панели.
+3. **XRDP**: `ssh ... 'sudo -n bash -s' < infra/xrdp/install-xrdp.sh` (бэкап, проверка
+   ufw, только 127.0.0.1:3389; ключ `/etc/xrdp/key.pem` — `xrdp`, 600); установлен 17.12.
+4. **Проверка**: на сервере пройдено (8443 открыт, 3389/2053 снаружи закрыты, сайты
+   живы); с ноутбука и телефона — ждёт владельца: Xray-конфиги из панели, отдельный
+   UUID каждому, RDP на `127.0.0.1:13389` (после задания пароля пользователю `agent`).
+5. **Откат**: inbound — `/srv/stratum/volume/inbox/backups/20261217-114558-x-ui-inbound/rollback.sh`;
+   стек x-ui — `/workspace/inbox/backups/20261216-200424-x-ui/rollback.sh`; XRDP —
+   `/srv/stratum/volume/inbox/backups/20261216-211654-xrdp/rollback.sh`; данные — осознанно.
 
 ## Открытые вопросы
 
-- Нужен ли доступ к NPM admin именно через `127.0.0.1:8080` (потребует публикации
-  `127.0.0.1:81:81` в NPM-стеке) — иначе остаётся `https://nginx.offlinenet.io`.
+- NPM admin через `127.0.0.1:8080` — не нужен (владелец ответил «нет»); доступ как раньше — `https://nginx.offlinenet.io`.
+- RDP-пароль пользователя `agent` не задан (`passwd -S agent` = `L`) — владельцу задать
+  пароль через `ssh -t -p 2222 agent@82.23.177.216 passwd` (секрет в чат не вставлять) и проверить RDP.
 - Guacamole на `desktop.offlinenet.io` — только после замера: RDP через тоннель
   (`127.0.0.1:13389`), отклик ввода < 150 мс и копирование 10 МБ < 10 с —
   приемлемо; хуже — сначала разбирать сеть/тоннель/Xray. Сейчас не разворачиваем.
-- IP-лимиты/несколько устройств на один UUID и выбор dest/SNI REALITY — решить в
-  панели при настройке (влияет на устойчивость, не на порты).
+- target/SNI REALITY сейчас `www.microsoft.com:443` (можно поменять в панели); Xray
+  предупреждает о не-443 порте и выбранном target — влияние на блокировки у провайдера
+  проверить с ноутбука/телефона.
 - REALITY не гарантирует обход GFW; поведение у конкретного провайдера проверить
   на телефоне/ноутбуке после установки.
 

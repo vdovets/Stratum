@@ -28,8 +28,8 @@
 | ST-20 | `spiral-site` | публичная витрина Spiral Stratum | ✅ стек 19, HTTPS 200, 2026-12-09 |
 | ST-21 | `ollama` | локальные эмбеддинги `bge-m3` для `memory-search` (порт 172.20.0.1:11434) | ✅ стек 21, модель `bge-m3` загружена; 13.12 лимиты `cpus: 4` + запрет свопа, `infra/ollama/README.md` |
 | ST-22 | `school` | Школа ИТ Stratum: статический сайт, закрытый Access List | ✅ стек 22, HTTP 80 → NPM, HTTPS 401, 2026-12-16 |
-| ST-23 | `x-ui` | панель 3x-ui + Xray-core: резервный VPN VLESS+REALITY (8443/TCP), панель 127.0.0.1:2053 | ⏳ 2026-12-16: compose/доки в ветке `feat/vpn-xray-1216`, установка ждёт «да» |
-| ST-24 | `xrdp` | XRDP + XFCE на хосте: RDP только 127.0.0.1:3389 (хост-сервис, не контейнер) | ⏳ 2026-12-16: скрипт/доки в ветке, установка ждёт «да» |
+| ST-23 | `x-ui` | панель 3x-ui + Xray-core: резервный VPN VLESS+REALITY (8443/TCP), панель 127.0.0.1:2053 | ✅ 2026-12-17: стек Portainer id 24 Up, панель 2053 loopback, Xray 8443/REALITY (inbound id 1, 4 UUID); с ноутбука/телефона ждёт владельца |
+| ST-24 | `xrdp` | XRDP + XFCE на хосте: RDP только 127.0.0.1:3389 (хост-сервис, не контейнер) | ✅ 2026-12-17: XRDP 0.10.1+XFCE active/enabled, только 127.0.0.1:3389; снаружи закрыт; пароль agent не задан |
 
 ## Домены и маршруты
 
@@ -69,8 +69,8 @@
 | DM-33 | `bot.spiral.stratum.is` | бот Spiral | ⏳ запись `bot.spiral` есть; маршрута и сертификата пока нет |
 | DM-34 | `hooks.offlinenet.io` | публичная дверь событий (приёмник `ingress`) | ⏳ A→`82.23.177.216` TTL 3600 (12.12, владелец); маршрута в NPM и серта нет |
 | DM-35 | `ai-school.offlinenet.io` | Школа ИТ Stratum (закрыто для нас) | ✅ A→`82.23.177.216`; NPM host 24, серт 23, Access List `Stratum_admin` (id 1), HTTPS 401; стек `school` (ST-22) |
-| DM-36 | `vpn.offlinenet.io` | резерв VPN (Xray); панель 3x-ui туда не публикуется | ⏳ A→`82.23.177.216` (DNS готов, 16.12); NPM/серта нет, сервис не развёрнут |
-| DM-37 | `desktop.offlinenet.io` | удалённый рабочий стол (Guacamole — только если нужен Chrome) | ⏳ A→`82.23.177.216` (16.12); NPM/серта нет, Guacamole не разворачивается |
+| DM-36 | `vpn.offlinenet.io` | резерв VPN (Xray); панель 3x-ui туда не публикуется | ✅ A→`82.23.177.216` (DNS 16.12); NPM/серта нет; Xray/3x-ui развёрнут на 8443, панель только loopback; vpn-хост не публикуется |
+| DM-37 | `desktop.offlinenet.io` | удалённый рабочий стол (Guacamole — только если нужен Chrome) | ⏳ A→`82.23.177.216` (16.12); NPM/серта нет; Guacamole не разворачивается до замера |
 
 ## Сертификаты
 
@@ -449,6 +449,6 @@
 | DC-116 | `token-budget.md` | Токен-бюджет контекста сессии: AGENTS, каталог скиллов, ядро, MCP; замер до/после, ленивые скиллы, deferred и долг Gemini | 🕓 2026-12-16: замер 4004→2709 симв. каталога, бюджет ≈16,0k с шлюзом; проверка `context-budget --check` |
 | DC-117 | `history/2026-12-16-software-first-readers.md` | Софт-читалки для сайтов и картинок: web-text/image-info, правило «сначала софт», ограничения OCR; откат | 📝 2026-12-16: PR #936; тесты 8/8; живой портал после выкладки |
 | DC-118 | `history/2026-12-16-software-first-rule-ocr.md` | Правило R-26 «сначала софт, ИИ — только для анализа» и OCR tesseract: установка, страж, JS-предупреждение, откат | 📝 2026-12-16: [PR #943](https://github.com/vdovets/Stratum/pull/943); тесты 12/12; OCR 1667 знаков |
-| DC-119 | `vpn-xray-xrdp.md` | Резервный VPN Xray/3x-ui и удалённый доступ XRDP+XFCE: факты, порты, порядок после «да», проверка, откат | 🕓 2026-12-16: подготовлено в ветке `feat/vpn-xray-1216`; деплой ждёт «да» |
+| DC-119 | `vpn-xray-xrdp.md` | Резервный VPN Xray/3x-ui и удалённый доступ XRDP+XFCE: факты, порты, порядок после «да», проверка, откат | 📝 2026-12-17: развёрнуто (x-ui id 24, inbound 8443/REALITY, 4 UUID; XRDP 0.10.1 loopback:3389); журнал `history/2026-12-17-vpn-xray-xrdp.md` |
 | DC-120 | `history/2026-12-16-scripts-catalog-switches.md` | Вкладка «Скрипты»: каталог всех 321 файлов и 24 выключателя таймеров/админ-операций/уведомлений; API/nginx; глобальное правило OCR/JS/read_image | 📝 2026-12-16: PR; тесты 9/9 + 2/2; портал 1.44.0 |
 | DC-121 | `history/2026-12-17-vision-guard-image.md` | Runtime-барьер vision (`@stratum/vision-guard`) с OCR-first текстом, галка `visionGuard`, образ DSH pwm3 с tesseract; staging с бэкапом/откатом | 📝 2026-12-17: PR; тесты 5/5 + 8/8; активация/образ — тихое окно |
