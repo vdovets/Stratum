@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "note": "Реестр фоновых задач контура: одна строка на задачу. Статусы — в status.json (его пишет scripts/tasks-report.mjs --write). Правка состава — только здесь.",
   "tasks": [
     {
@@ -262,6 +262,15 @@
       "schedule": "первое воскресенье месяца 04:30",
       "command": "systemd: stratum-host-patches.service; scripts/host-patch-upgrade.sh --apply",
       "note": "бэкап + apt update/upgrade, без авто-перезагрузки; reboot_required — алерт/админ-страница; ручной откат — host-patch-upgrade.sh --rollback"
+    },
+    {
+      "id": "dispatcher-digest",
+      "title": "Утренний дайджест диспетчерской",
+      "kind": "host",
+      "unit": "stratum-dispatcher-digest.timer",
+      "schedule": "ежедневно 05:00 МСК (02:00 UTC)",
+      "command": "node scripts/dispatcher-digest.mjs",
+      "note": "0 ИИ: Telegram + почта SMTP + digest-history.jsonl; host-таймер docker exec dsh; установка deploy-digest.mjs --apply"
     }
   ]
 }

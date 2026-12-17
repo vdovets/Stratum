@@ -46,6 +46,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Ротация секретов Plane — postgres и rabbitmq | `feat/plane-rotate-1` | `.worktrees/plane-rotate-1` | — | в работе | 2026-12-17 |
 | Самообучение firewall и админ-наблюдения без авто-применения | `feat/fw-learn-1` | `.worktrees/fw-learn-1` | — | в работе | 2026-12-17 |
 | Твик с галкой — тихие рестарты и разрывы | `feat/auto-continue-tweak-1` | `.worktrees/auto-continue-tweak-1` | — | в работе | 2026-12-17 |
+| Утренний дайджест 05:00 МСК и runbook’и инцидентов | `feat/digest-runbook-1` | `.worktrees/digest-runbook-1` | — | в работе | 2026-12-17 |
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
 | L4 живой прогон tgbridge-test | `docs/l4-live-results-15` | `.worktrees/l4-live-results-15` | — | в работе | 2026-12-16 |
 | P3 — счёт ссылок в guard-facts и проверка строки 0025 в карте | `fix/guard-facts-links-1` | `.worktrees/guard-facts-links-1` | — | в работе | 2026-12-16 |

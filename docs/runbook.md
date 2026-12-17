@@ -216,3 +216,66 @@ SH
 - Снапшот — только с остановленными контейнерами, после проверять, что ВМ поднялась.
 - Секреты в чат и в репозиторий не попадают.
 - Перед изменениями в проде — бэкап или снапшот.
+
+## Инциденты: быстрые runbook'и (17.12.2026)
+
+Данные и кнопки: [Админ](https://core.offlinenet.io/admin.html),
+[Диспетчерская](https://core.offlinenet.io/dispatcher.html);
+сырой статус: `/admin/status.json`, `/dispatcher/status.json` и
+`/workspace/.cache/dispatcher/{status,admin-status}.json`. Все
+действия — готовыми скриптами, с бэкапом и проверкой; авто-применения
+firewall нет.
+
+### Диск или inode заполнены
+
+1. На «Админ» смотреть `Inode /` и тренды; на хосте:
+   `df -h / /var/lib/docker; df -i /`; найти крупных потребителей:
+   `du -xh --max-depth=2 /srv/stratum/volume /var/lib/docker 2>/dev/null | sort -h | tail`.
+2. Не удалять данные вручную: очистить только по согласованной
+   процедуре (`node scripts/cleanup.mjs --check`, затем `--apply`), либо
+   увеличить диск у провайдера; после — проверить `df -i` и сборку портала.
+3. После освобождения: `systemctl start stratum-dispatcher-collect.service`,
+   убедиться, что `inodes.used_pct` снизился и нет новых алертов.
+
+### Сертификат истекает (<14 дней) или проверка не удалась
+
+1. Алерт `cert_expiring`/`cert_check_failed`; сертификаты — блок на «Админ».
+2. NPM: обновить/перевыпустить Let's Encrypt (раздел «Сертификат» в этом
+   файле), проверить `openssl s_client -connect <домен>:443 -servername <домен> | openssl x509 -noout -dates`.
+3. Перезапустить сборщик и убедиться, что `certificates.certs[].ok=true`
+   и `days_left > 14`; иначе — откат конфигурации NPM из бэкапа.
+
+### Контейнер restarting / unhealthy / OOM
+
+1. «Диспетчерская»: тренды, `restarting`, `unhealthy`, `oom`; на хосте
+   `docker ps -a --format '{{.Names}} {{.Status}}' | grep -Ei 'restart|unhealthy|exited'`,
+   `docker logs --tail 100 <имя>`, `journalctl -k -n 100 | grep -i oom`.
+2. Проверить лимиты памяти/swap и PSI MEM; при OOM — не менять compose
+   вручную: правка через PR, затем Portainer/стек-скрипт с бэкапом.
+3. После восстановления: `systemctl start stratum-dispatcher-collect.service`,
+   `unhealthy=0`, `oom_killed=0`, алерт снят; при рецидиве — карточка и
+   разбор Trivy/образов.
+
+### Доступ/сеть: упал HTTPS или порт без ALLOW
+
+1. На «Админ» — кнопка **«Проверить доступ»** (read-only; HTTPS
+   core/agents/plane/infra + локальные TCP 2222/443) и блок firewall;
+   внешний 401 на `core` — норма (Access List).
+2. Порт без ALLOW (сейчас 8443 = x-ui/Xray, Docker-проброс): сначала
+   проверить `ss -ltnp | grep 8443`, `docker ps --format '{{.Names}} {{.Ports}}' | grep 8443`
+   и тест доступа; **решение о правиле ufw — вручную**, без авто-применения.
+3. При падении сервиса: DNS/прокси NPM → контейнер → сертификат; после
+   правки — `nginx -t`/health и повторная проверка доступа; откат — из
+   бэкапа конфигурации NPM.
+
+### Сборщик или таймеры молчат
+
+1. `systemctl status stratum-dispatcher-collect.timer stratum-dispatcher-alert.timer stratum-dispatcher-digest.timer`;
+   `journalctl -u stratum-dispatcher-collect.service -n 50 --no-pager`.
+2. Проверить свежесть `.cache/dispatcher/status.json` и
+   `admin-status.json`; перезапустить сборщик:
+   `systemctl start stratum-dispatcher-collect.service`.
+3. Если таймер пропал — восстановить скриптом
+   `node scripts/deploy-dispatcher.mjs --apply`,
+   `node scripts/deploy-dispatcher-alerts.mjs --apply`,
+   `node scripts/deploy-digest.mjs --apply` (в dsh); откат — `--rollback`.

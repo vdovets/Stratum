@@ -122,3 +122,8 @@ loop.md — суждение, не в таймере).  и откат — `cross
 ## Служебные темы 1.33.6
 
 - 511 «Алерт · срочно», 224 «Алерт · сводка», 510 «Информирования»; plane-engine/plane-reconcile и отчёты перенастроены на них.
+
+## Утренний дайджест 05:00 МСК (17.12.2026)
+
+- `scripts/dispatcher-digest.mjs` (0 ИИ) читает `.cache/dispatcher/status.json` и `admin-status.json`, собирает короткий дайджест (хост, apt, контейнеры, ресурсы/PSI/steal, SLO/burn, тренды 24ч, сертификаты, firewall-рекомендации, бэкапы, алерты), отправляет в Telegram (`docs/host/notify.json`) и почтой SMTP, пишет историю в `.cache/dispatcher/digest-history.jsonl` (последние 400 строк).
+- Таймер `stratum-dispatcher-digest.timer`: ежедневно `02:00 UTC` (05:00 МСК), Persistent; сервис `docker exec dsh node /workspace/scripts/dispatcher-digest.mjs`. Установка/откат: `node scripts/deploy-digest.mjs --apply|--rollback|--status`; тест: `--test`; ручной сухой прогон: `node scripts/dispatcher-digest.mjs --dry`.
