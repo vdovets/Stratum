@@ -1,5 +1,5 @@
 ---
-topic: Handoff 17.12 — Session budget + NPM upstream keepalive
+topic: Handoff 17.12 — budget, NPM keepalive, compose drift
 branch: feat/session-budget-1
 worktree: .worktrees/session-budget-1
 pr: —
@@ -15,10 +15,12 @@ guards: логик 1, навигатор 1, методист 1
 - `infra/dsh-session-handoff` 0.2.2: `sessionBudget`, поля `state`, слот `conversation.composer.dock` (id `session-handoff-budget`, опрос 15 с), кнопка handoff.
 - Тесты 10/10; README/CHANGELOG, `docs/dsh-plugins.md`, портал «Плагины», каталог и инвентарь обновлены.
 - `scripts/npm-upstream-keepalive.sh` (+ тест 7/7): статические upstream-группы keepalive 32, `map $http_upgrade`, бэкап → `nginx -t` → reload → автооткат, `--check` дрейфа, `--smoke`; `docs/npm-upstream-keepalive.md`, строка в `docs/admin-scripts.md`.
+- `scripts/compose-drift.mjs` (+ тест 4/4): сверка repo/live compose через Portainer API без вывода содержимого; живой срез 17.12 — 15 drift, 6 no-repo, 1 no-live; `docs/compose-drift.md`.
 ## Проверки
-- `node --test infra/dsh-session-handoff/test/*.test.mjs` — 10/10; `node --test scripts/npm-upstream-keepalive.test.mjs` — 7/7; `nginx -t -c` временного конфига в контейнере npm — ok; `node --check`, `check-secrets`, `links-check`, `inventory --check`, `portal-sync --check`, `code-review-loop --check` — чисто.
+- `node --test infra/dsh-session-handoff/test/*.test.mjs` — 10/10; `node --test scripts/npm-upstream-keepalive.test.mjs` — 7/7; `node --test scripts/compose-drift.test.mjs` — 4/4; живой `compose-drift --check` — 23 стека; `nginx -t -c` временного конфига в контейнере npm — ok; `check-secrets`, `links-check`, `inventory --check`, `portal-sync --check`, `code-review-loop --check` — чисто.
 ## Открыто
 - NPM keepalive live НЕ применён: ждёт «да» владельца (`--apply`, затем `--smoke` до/после, `docs/history/`).
+- Compose drift: 15 drift, 6 no-repo, 1 no-live — чинить отдельными PR (сначала секреты plane/beszel).
 - Live-плагин: после мержа и «да» владельца `scripts/dsh-install-plugins.sh <stamp> dsh-session-handoff` + рестарт DSH; E6.16 → `done` после живой проверки рамки.
 - долгов заведено: 0 / в очередь: 0.
 ## Сомнения
@@ -27,5 +29,5 @@ guards: логик 1, навигатор 1, методист 1
 ## Публикация
 нет
 ## Дифф
-- `infra/dsh-session-handoff/`, `scripts/npm-upstream-keepalive.{sh,test.mjs}`, `docs/npm-upstream-keepalive.md`, `docs/admin-scripts.md`, `docs/dsh-plugins.md`, `docs/portal/plugins.md`, `docs/portal/catalog.json`, `docs/recon/inventory*`, карточка сессии.
+- `infra/dsh-session-handoff/`, `scripts/npm-upstream-keepalive.{sh,test.mjs}`, `scripts/compose-drift.{mjs,test.mjs}`, `docs/npm-upstream-keepalive.md`, `docs/compose-drift.md`, `docs/admin-scripts.md`, `docs/dsh-plugins.md`, `docs/portal/plugins.md`, `docs/portal/catalog.json`, `docs/recon/inventory*`, карточка сессии.
 Простыми словами: в поле ввода появилась рамка с процентом контекста, долей кэша и экономией токенов, а кнопка сразу делает handoff и открывает новую сессию.

@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T08:12:56.198Z",
-  "commit": "e4d8db1f",
+  "generatedAt": "2026-12-17T08:36:19.021Z",
+  "commit": "ffe5beaf",
   "totals": {
-    "files": 2016,
-    "bytes": 19689490,
+    "files": 2019,
+    "bytes": 19708305,
     "byType": {
-      "docs": 893,
+      "docs": 894,
       "other": 33,
       "config": 249,
-      "code": 404,
-      "tests": 256,
+      "code": 405,
+      "tests": 257,
       "assets": 97,
       "data": 2,
       "shell": 82
     },
     "typeBytes": {
-      "docs": 7296100,
+      "docs": 7301966,
       "other": 222807,
       "config": 706568,
-      "code": 3745950,
-      "tests": 1442415,
+      "code": 3753287,
+      "tests": 1448027,
       "assets": 5818499,
       "data": 158790,
       "shell": 298361
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "5553a7cc05ea6346f73d825a828d488bb7867c04cd32b0196b8829356cb3b367"
+    "hash": "f10c5c167b081b7763567faace4c7d5632d4a66c040f9f598cef658721d77c61"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 11651,
-      "sha256": "ab2272aa5e754524008efef4c3f67e5ef26216792244bcf19479835413791c96"
+      "bytes": 12277,
+      "sha256": "a3da9832caea54b5bc3d84b483004dd9ab62211cbcf90582ebeadcc615a9ca2f"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -793,6 +793,12 @@
       "type": "config",
       "bytes": 563,
       "sha256": "c8a8db34686817c5b7afad3cd67292b4c5312242f276f75e95d1bbf614d284ac"
+    },
+    {
+      "path": "docs/compose-drift.md",
+      "type": "docs",
+      "bytes": 3583,
+      "sha256": "4d8cb6a4b92813cd2e9daf014b589de730d964be73dcf522ab82ccc08ef5e12c"
     },
     {
       "path": "docs/control-and-safety.md",
@@ -2093,8 +2099,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 175279,
-      "sha256": "636081b4054be698a2ba493214909e99eda42a86279cf53234c330bbf37ed7a6"
+      "bytes": 175789,
+      "sha256": "4dc0fe19708bcfe30a81db8087e3e48a15a21aa5c63f609cc2cca5eabd210403"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2777,8 +2783,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 22646,
-      "sha256": "af9341a11897890ae6f34f6f93e565fce6ae674ffc71769e13ab464cbc211d51"
+      "bytes": 23272,
+      "sha256": "d602dff1b8954e65b8e11e30a1c6dbb6be977bc6ec1c12d05a3b64db78d1d447"
     },
     {
       "path": "docs/preflight.md",
@@ -4883,14 +4889,14 @@
     {
       "path": "docs/sessions/2026-12-17-session-budget.md",
       "type": "docs",
-      "bytes": 3390,
-      "sha256": "9fcb8b2e8a682375e407cb6300c4fcd3d142b4a6da4ba3bb5f783f6a737025e1"
+      "bytes": 3914,
+      "sha256": "fd147641f60587966b6f941b339e1349ed143da2f6a9486b4e9b6d54cdfed138"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 38677,
-      "sha256": "1348575e365f2916bded24f44b93966c6408b6df10e4dbdcfb76abccbea3ab05"
+      "bytes": 38674,
+      "sha256": "9d45d81944a3ffc330f4392e0727d6a47f035848b90e55fde36d46bca43030aa"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -10849,6 +10855,18 @@
       "type": "code",
       "bytes": 6122,
       "sha256": "946169297520002951d245e421cdfd338d0449eec6df41d60fb05170be6b8837"
+    },
+    {
+      "path": "scripts/compose-drift.mjs",
+      "type": "code",
+      "bytes": 7337,
+      "sha256": "263c5235b59a30311d794e2f77e59a82ae7f1949d3a808df404716e199eea075"
+    },
+    {
+      "path": "scripts/compose-drift.test.mjs",
+      "type": "tests",
+      "bytes": 5612,
+      "sha256": "f265a2384258da1c18bc43563d3164c519433f94a0563e3237623c5abce6382f"
     },
     {
       "path": "scripts/context-budget.mjs",
