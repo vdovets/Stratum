@@ -27,7 +27,8 @@ services:
       OLLAMA_HOST: 0.0.0.0:11434
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_MAX_LOADED_MODELS: "1"
-      OLLAMA_KEEP_ALIVE: 10m
+      # Держим модель в RAM 2 минуты: память возвращается между запросами (второе мнение 17.12).
+      OLLAMA_KEEP_ALIVE: 2m
     cpus: 4
     mem_limit: 3g
     memswap_limit: 3g

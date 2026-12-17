@@ -31,6 +31,7 @@ import commands_page
 import knowledge_page
 import catalog_page
 import analytics_page
+import dispatcher_page
 import tags_page
 import scripts_page
 
@@ -1791,6 +1792,10 @@ def main():
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('tags.html: сборка не удалась —', exc)
     open(os.path.join(OUT, 'guide.html'), 'w', encoding='utf-8').write(page_guide())
+    try:
+        open(os.path.join(OUT, 'dispatcher.html'), 'w', encoding='utf-8').write(dispatcher_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('dispatcher.html: сборка не удалась —', exc)
     open(os.path.join(OUT, 'mobile.html'), 'w', encoding='utf-8').write(page_mobile())
     open(os.path.join(OUT, 'second-opinion.html'), 'w', encoding='utf-8').write(page_second_opinion())
     try:
