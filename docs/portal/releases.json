@@ -59,6 +59,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.17",
+      "tag": "portal-v1.45.17",
+      "date": "2026-12-17",
+      "commit": "c40206e",
+      "summary": "docs(l4): record alias button check (#1018)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.16",
       "tag": "portal-v1.45.16",
       "date": "2026-12-17",
