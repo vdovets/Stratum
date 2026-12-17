@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.45.2",
+      "tag": "portal-v1.45.2",
+      "date": "2026-12-17",
+      "commit": "a2b1428",
+      "summary": "docs(l4): record tag checks (#992)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.1",
       "tag": "portal-v1.45.1",
       "date": "2026-12-17",
