@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.44.1",
+      "tag": "portal-v1.44.1",
+      "date": "2026-12-17",
+      "commit": "8c5e5b6",
+      "summary": "chore(portal): refresh analytics and maps 2026-12-17 (#956)"
+    },
+    {
+      "project": "portal",
       "version": "1.44.0",
       "tag": "portal-v1.44.0",
       "date": "2026-12-16",
