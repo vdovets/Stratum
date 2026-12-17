@@ -125,6 +125,7 @@ startAutoSync();
     // держим цикл 5 минут — владелец в General не пишет, экран живёт сам.
     try { await dashboard.ensureOnStart(); } catch (e) { console.error('dashboard: старт:', e.message); }
     dashboard.startLoop();
+    try { await require("./features/waiting").defaultWaiting.refresh(); } catch (e) { console.error("waiting: старт:", e.message); }
     // Карточки вопросов и подтверждений живут в памяти: после рестарта моста
     // ход может ждать человека, не подавая признаков — говорим об этом в тему.
     try {

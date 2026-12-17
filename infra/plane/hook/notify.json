@@ -1,12 +1,12 @@
 {
   "chat": "-1003959616343",
-  "thread": 5198,
+  "thread": 510,
   "routes": [
     {
       "project": "SES",
       "projectId": "31f67cdb-b140-4217-87e4-de29fa3bee28",
       "chat": "-1003959616343",
-      "thread": 5198,
+      "thread": 510,
       "area": "workspace"
     }
   ],

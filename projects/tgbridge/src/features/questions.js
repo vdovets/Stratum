@@ -112,6 +112,7 @@ function unindex(question) {
   if (ids.length) byTopic.set(key, ids);
   else byTopic.delete(key);
   pending.delete(question.id);
+  try { require('./waiting').defaultWaiting.refresh().catch(() => {}); } catch {}
 }
 
 function close(question, note) {
@@ -235,6 +236,7 @@ function startQuestion(payload, binding) {
   }, MAX_WAIT_MS);
   pending.set(question.id, question);
   index(question);
+  try { require('./waiting').defaultWaiting.refresh().catch(() => {}); } catch {}
   void showStep(question);
   return question;
 }
@@ -388,6 +390,15 @@ function hasSessionQuestion(sessionId) {
   return false;
 }
 
+/** Открытые вопросы для сводки «Ждут ответа» (без сети). */
+function openQuestions() {
+  return [...pending.values()].filter((q) => !q.finished).map((q) => ({
+    sessionId: q.sessionId || '', title: q.title || '',
+    chatId: q.chatId, threadId: q.threadId, messageId: q.msgId || 0,
+    step: q.index + 1, steps: q.questions.length,
+  }));
+}
+
 /** Счётчики для `/health`: сколько вопросов ждёт ответа и какие темы заняты. */
 function questionStats() {
   const open = [...pending.values()].filter((question) => !question.finished);
@@ -403,5 +414,5 @@ function questionStats() {
 
 module.exports = {
   handleQuestionRequest, handleQuestionCallback, takeQuestionText,
-  hasSessionQuestion, questionStats, MAX_WAIT_MS,
+  hasSessionQuestion, openQuestions, questionStats, MAX_WAIT_MS,
 };

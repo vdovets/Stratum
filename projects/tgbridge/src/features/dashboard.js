@@ -64,17 +64,28 @@ function dashboardText(data = {}) {
     lines.push(`Теги: ${num(data.tags.total)}${data.tags.top ? ' · ' + data.tags.top : ''}`);
   }
   lines.push(`Вопросы: ${num(data.questions)} · Подтверждения: ${num(data.approvals)}`);
+  const waiting = data.waiting === undefined ? num(data.questions) + num(data.approvals) : num(data.waiting);
+  lines.push(`Ждут ответа: ${waiting}`);
   lines.push(`Обновлено ${moscowTime(data.updatedAt)} МСК`);
   return lines.join('\n');
 }
 
 /** Кнопки дашборда: каталог тем, теги (этап 2), сессии, health, сверка, логи. */
-function dashboardMarkup() {
-  return { inline_keyboard: [
+function dashboardMarkup(options = {}) {
+  const rows = [
     [{ text: '🗂 Темы', callback_data: 'tp:menu' }, { text: '🏷 Теги', callback_data: 'dash:tags' }],
     [{ text: '🧠 Сессии', callback_data: 'dash:sessions' }, { text: '🩺 Health', callback_data: 'dash:health' }],
     [{ text: '🔄 Сверка', callback_data: 'dash:reconcile' }, { text: '📜 Логи', callback_data: 'dash:logs' }],
-  ] };
+  ];
+  if (options.waitingUrl) rows.push([{ text: '⏳ Ждут ответа', url: options.waitingUrl }]);
+  return { inline_keyboard: rows };
+}
+
+function waitingUrlOf() {
+  try {
+    const t = require("./waiting").waitingTarget();
+    return t ? topicsIndex.topicUrl(t.chatId, t.threadId) : "";
+  } catch { return ""; }
 }
 
 function hashText(text) {
@@ -174,6 +185,15 @@ function createDashboard(options = {}) {
       themes: themeCounts(chatId),
       questions: questionsOpen(),
       approvals: approvalsOpen(),
+      waiting: (() => {
+        try { return require("./waiting").waitingTarget() ? questionsOpen() + approvalsOpen() : 0; } catch { return 0; }
+      })(),
+      waitingUrl: (() => {
+        try {
+          const t = require("./waiting").waitingTarget();
+          return t ? topicsIndex.topicUrl(t.chatId, t.threadId) : "";
+        } catch { return ""; }
+      })(),
       tags: tagsData(),
       updatedAt: now(),
     };
@@ -201,7 +221,7 @@ function createDashboard(options = {}) {
   /** Создать сообщение дашборда и закрепить его. */
   async function create(chatId, text = render(chatId)) {
     const sent = await tgImpl('sendMessage', {
-      chat_id: chatId, text, reply_markup: dashboardMarkup(), disable_web_page_preview: true,
+      chat_id: chatId, text, reply_markup: dashboardMarkup({ waitingUrl: waitingUrlOf() }), disable_web_page_preview: true,
     });
     if (!sent || !sent.ok) {
       log.error('dashboard: сообщение не отправлено:', sent && sent.description);
@@ -237,7 +257,7 @@ function createDashboard(options = {}) {
 
     const res = await tgImpl('editMessageText', {
       chat_id: rec.chatId, message_id: rec.messageId,
-      text, reply_markup: dashboardMarkup(), disable_web_page_preview: true,
+      text, reply_markup: dashboardMarkup({ waitingUrl: waitingUrlOf() }), disable_web_page_preview: true,
     });
     if (res && res.ok) {
       remember(rec.chatId, { hash, editedAt: now(), updatedAt: now() });

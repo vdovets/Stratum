@@ -273,7 +273,7 @@ async function main() {
   const days = Number(opt('days', '2'));
   // Тема «Планер · алерты» в группе Stratum (создана 12.12, id 7450). Раньше писали
   // в общую «Алерты» (511), где живут Kuma и кросс-тест — наши строки там терялись.
-  const topic = opt('topic', '7450');
+  const topic = opt('topic', '224');
   const config = planeConfig();
 
   const { api } = await dshClient();
