@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T09:14:12.626Z",
-  "commit": "adf588c0",
+  "generatedAt": "2026-12-17T09:16:10.232Z",
+  "commit": "dfb12d3b",
   "totals": {
-    "files": 2040,
-    "bytes": 19793760,
+    "files": 2045,
+    "bytes": 19810112,
     "byType": {
-      "docs": 908,
+      "docs": 909,
       "other": 33,
-      "config": 249,
+      "config": 251,
       "code": 407,
       "tests": 259,
       "assets": 97,
       "data": 2,
-      "shell": 85
+      "shell": 87
     },
     "typeBytes": {
-      "docs": 7350576,
+      "docs": 7356066,
       "other": 222807,
-      "config": 706568,
+      "config": 706997,
       "code": 3769286,
       "tests": 1457418,
       "assets": 5818499,
       "data": 158790,
-      "shell": 309816
+      "shell": 320249
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "a2a12f9b64e9277ecffc6f5255967dad7cad786ef6b0e29de8b5b9730d165ad4"
+    "hash": "743825365be1f95ff8a5f1712a2c2021c1eba0f2dd9ef970e5c817990371461b"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 15591,
-      "sha256": "79f2cb80b47c95fbfe3761cf18e0758f3bf2c4de70a3ea51b20eddd1a2f0b5f2"
+      "bytes": 16380,
+      "sha256": "7eb0c8af78af301c34db2783ae3167ee0048a2397c429480634688d6ecfbf095"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -761,8 +761,8 @@
     {
       "path": "docs/backup-checks.md",
       "type": "docs",
-      "bytes": 28180,
-      "sha256": "3241814d77e15e73f8ba86728ea000442248953ed464aca41e459cb4953fff1b"
+      "bytes": 29527,
+      "sha256": "46b51b8d670f3367b276afb4d7ff326cfc3df539f90306a82182e4710b2192b0"
     },
     {
       "path": "docs/bitrix24-crm.md",
@@ -2825,8 +2825,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 26586,
-      "sha256": "3ebe52157b40fc3b367d9574197f015ad23cf59b78de923b161c390d6d96aee4"
+      "bytes": 27375,
+      "sha256": "03d62fa9a531bbebce572aa1a7d4d9898997bdf5ae34fdac876b14aa72f4dde9"
     },
     {
       "path": "docs/preflight.md",
@@ -4965,6 +4965,12 @@
       "sha256": "9b2e6d685d8013998e4679d0d7a8ffcbec8162a1d1798ce9a85f054621099807"
     },
     {
+      "path": "docs/sessions/2026-12-17-restore-drill-1.md",
+      "type": "docs",
+      "bytes": 2393,
+      "sha256": "729f643b5ee70ba4e1be08f262805e64e244d3cac34e06594c9c0611e1043ae1"
+    },
+    {
       "path": "docs/sessions/2026-12-17-secrets-migrate-1.md",
       "type": "docs",
       "bytes": 2445,
@@ -4979,8 +4985,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 39728,
-      "sha256": "f55033073bd4cedcfd60362dc5d38d8f1170d1f1d404503e0044d2d57da29254"
+      "bytes": 39900,
+      "sha256": "344bd9ef230d032295358e40b7d689c02ec9ac19a4997d8d8d6f1d241601e1cf"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5509,6 +5515,24 @@
       "type": "shell",
       "bytes": 8838,
       "sha256": "a6fcf2083b62c90b9162ba2c9cba60eefa27551b34d0ae2a969dfb762cae16f0"
+    },
+    {
+      "path": "infra/backup/restore-drill.service",
+      "type": "config",
+      "bytes": 233,
+      "sha256": "550cacce474975741e9bc94211917b90397f94c297ea389f696c976cb92deda6"
+    },
+    {
+      "path": "infra/backup/restore-drill.sh",
+      "type": "shell",
+      "bytes": 4956,
+      "sha256": "53c1a76f5f0e65fa1e9b765cd2631c6ded9bc7a939093c72656a6c89b6900d7a"
+    },
+    {
+      "path": "infra/backup/restore-drill.timer",
+      "type": "config",
+      "bytes": 196,
+      "sha256": "95566c9c1c0606b7ed94699ea4d459dfbe830ce150c35ad7c10b3301b3b62ec4"
     },
     {
       "path": "infra/backup/stratum-backup.sh",
@@ -11455,6 +11479,12 @@
       "type": "shell",
       "bytes": 3357,
       "sha256": "9832b9ef98661b74cb72cbb3eacdd9525322728b6be6d39e3c8e9d4efa640eaf"
+    },
+    {
+      "path": "scripts/install-restore-drill.sh",
+      "type": "shell",
+      "bytes": 5477,
+      "sha256": "add172a83cb198e7e71549e0031dd645afb2e3b271391e0c0849a1cb9f02f4b7"
     },
     {
       "path": "scripts/install-stratum-token-rotation.sh",
