@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T08:58:05.324Z",
-  "commit": "996f6271",
+  "generatedAt": "2026-12-17T09:00:40.752Z",
+  "commit": "cfc88f5e",
   "totals": {
-    "files": 2033,
-    "bytes": 19773110,
+    "files": 2036,
+    "bytes": 19784228,
     "byType": {
-      "docs": 902,
+      "docs": 904,
       "other": 33,
       "config": 249,
       "code": 407,
       "tests": 259,
       "assets": 97,
       "data": 2,
-      "shell": 84
+      "shell": 85
     },
     "typeBytes": {
-      "docs": 7334054,
+      "docs": 7341044,
       "other": 222807,
       "config": 706568,
       "code": 3769286,
       "tests": 1457418,
       "assets": 5818499,
       "data": 158790,
-      "shell": 305688
+      "shell": 309816
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "c680bebddf22af1dbdbaf32d0390c605810ecaf78f7baf3acc22945753fd1584"
+    "hash": "f89f25c47776cf807840a27c3deeccc50cc6217c0f10a5ca2193ed6737798e4b"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 14867,
-      "sha256": "d8fbb3c8f734532d22413fa757707fbce1f63709359d9f2c876860d709df1f36"
+      "bytes": 15591,
+      "sha256": "79f2cb80b47c95fbfe3761cf18e0758f3bf2c4de70a3ea51b20eddd1a2f0b5f2"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -803,8 +803,8 @@
     {
       "path": "docs/compose-secrets.md",
       "type": "docs",
-      "bytes": 5446,
-      "sha256": "689203ad06ba19f2ba721ef75bb7e47b54e232b4d35c0a5f3f59c22fadcb46ce"
+      "bytes": 5663,
+      "sha256": "a5bfd94d3c031f485aae7483442567d030a21d0831716b2e91b741f19cb15f39"
     },
     {
       "path": "docs/control-and-safety.md",
@@ -1603,6 +1603,12 @@
       "type": "docs",
       "bytes": 4373,
       "sha256": "c797df77b3a391d16e8424ba8bc024570dca2b55bb68e30421622b30dc8bdb47"
+    },
+    {
+      "path": "docs/history/2026-12-17-secrets-migration.md",
+      "type": "docs",
+      "bytes": 2177,
+      "sha256": "e020ef2978daa5529c575075929220b51d771dbcd866c6bb9a7b361de6098d87"
     },
     {
       "path": "docs/history/2026-12-17-session-ai-review.md",
@@ -2807,8 +2813,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 25862,
-      "sha256": "e885e4cb870161bf8d7a869931b791be53c48fcd17979909b6b6965deb00163f"
+      "bytes": 26586,
+      "sha256": "3ebe52157b40fc3b367d9574197f015ad23cf59b78de923b161c390d6d96aee4"
     },
     {
       "path": "docs/preflight.md",
@@ -3233,8 +3239,8 @@
     {
       "path": "docs/reports/2026-12-17-access-audit.md",
       "type": "docs",
-      "bytes": 3742,
-      "sha256": "9679ad3dd57f8109b7b8738a331dc67370941fe6fce582951bee4e6f98fc0a2f"
+      "bytes": 3838,
+      "sha256": "85504a5bb0a913df8d079b7f10ea250e1d560861f9a94ce3b225505108c61bff"
     },
     {
       "path": "docs/reports/2026-12-17-server-dispatcher-concept.md",
@@ -4923,6 +4929,12 @@
       "sha256": "b925d068d6d5a9cc1683ac9b67161253699bce4c819eb2fbe6915f059e441942"
     },
     {
+      "path": "docs/sessions/2026-12-17-handoff-part3-1.md",
+      "type": "docs",
+      "bytes": 2840,
+      "sha256": "2667971b09f3dad2bae17fddfae3c872d0770008b1a447ae0eb10a019f1a9013"
+    },
+    {
       "path": "docs/sessions/2026-12-17-npm-upstream-fix-1.md",
       "type": "docs",
       "bytes": 1889,
@@ -4943,8 +4955,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 39180,
-      "sha256": "84d67b38d717d8bd96352e6023f5dd26e72ab1d62c0926c8e16eef50f61efc0d"
+      "bytes": 39392,
+      "sha256": "480699bf641765c29997b78b495c7b6420414be70178cf150d00ed83904f125a"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11335,6 +11347,12 @@
       "type": "tests",
       "bytes": 2968,
       "sha256": "00b8f80518b853a9cff8444c8be1a58a7cd29942037bbab7a4b185a598a518ab"
+    },
+    {
+      "path": "scripts/host-patch-upgrade.sh",
+      "type": "shell",
+      "bytes": 4128,
+      "sha256": "1fe06328b520dd206a04a33553b1714cc8baf88a0ba0249abc4138b23b12a094"
     },
     {
       "path": "scripts/host-pulse.mjs",

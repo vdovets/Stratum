@@ -77,4 +77,6 @@ node scripts/compose-secrets-scan.mjs --check --out var/compose-secrets.json
 - Тесты `scripts/compose-secrets-migrate.test.mjs` — 3/3 (mock Portainer; значения не в stdout).
 - Живой `--plan` 17.12: beszel — KEY@38, TOKEN@39 (env-add); plane — POSTGRES_PASSWORD@5
   (env-match) + MINIO_ROOT_PASSWORD@21, AWS_ACCESS_KEY_ID@25, AWS_SECRET_ACCESS_KEY@26,
-  RABBITMQ_DEFAULT_PASS@46 (env-add). Применение — после мержа PR; ротация значений — следующий шаг.
+  RABBITMQ_DEFAULT_PASS@46 (env-add). **Применено 17.12** (PR #960, merge `cfc88f5e`): beszel — 2, plane — 5;
+  `compose-secrets-scan --check` → `hits=0`; бэкап `20261217T085941Z-secrets-migrate`; значения сохранены,
+  ротация — следующий шаг; история — `docs/history/2026-12-17-secrets-migration.md`.
