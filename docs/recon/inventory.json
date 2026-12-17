@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:25:44.205Z",
-  "commit": "8444fd8e",
+  "generatedAt": "2026-12-17T17:34:52.571Z",
+  "commit": "87b890bb",
   "totals": {
-    "files": 2146,
-    "bytes": 20451845,
+    "files": 2149,
+    "bytes": 20490853,
     "byType": {
       "docs": 969,
       "other": 35,
-      "config": 255,
+      "config": 258,
       "code": 423,
       "tests": 272,
       "assets": 98,
@@ -16,12 +16,12 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7664441,
+      "docs": 7672823,
       "other": 224935,
-      "config": 743684,
-      "code": 3972379,
-      "tests": 1512454,
-      "assets": 5819061,
+      "config": 756358,
+      "code": 3986824,
+      "tests": 1515080,
+      "assets": 5819942,
       "data": 158790,
       "shell": 356101
     },
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "75f12e279be7e20a97bad0dc66bd19b06b67cbfd872bd00646dd57e852f4b43f"
+    "hash": "b22e10ffa2934b7893a37d7ea10c24078f8016bc6d2c099c6c398c2d99255261"
   },
   "modules": [
     {
@@ -2837,8 +2837,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 56582,
-      "sha256": "27a7d5dcf474f9b8b24653ae21c637c76bba7aadc31323a453dad8b5f3077f4f"
+      "bytes": 58080,
+      "sha256": "f6c7fa9e8bed610747a442d91bd79ac216b59aee7d598324ec1adf8cf90656b4"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3557,14 +3557,14 @@
     {
       "path": "docs/school-schedule.md",
       "type": "docs",
-      "bytes": 4810,
-      "sha256": "2221d6e4ac430e751e025e6e6f0b376d0b8a31edc8b59056363aba9073f751d5"
+      "bytes": 6278,
+      "sha256": "f7cea2d8472e0bb598bbcb5e2be5b878bdcfaabb2a1e88d842c5ce547c5613d8"
     },
     {
       "path": "docs/school.md",
       "type": "docs",
-      "bytes": 4636,
-      "sha256": "ac5686f1a6cd3fa14e45a20e5c1cd87df647ea004f2ac248de9311cec7c22692"
+      "bytes": 7472,
+      "sha256": "3e69834eb6ea2865404e738a11be219f65e50d3cb037cf63aae0b525d0c2ffa2"
     },
     {
       "path": "docs/scripts/README.md",
@@ -8261,14 +8261,32 @@
     {
       "path": "infra/school/build.mjs",
       "type": "code",
-      "bytes": 26983,
-      "sha256": "70ff48c77a5011cbd1a082072404472a05cf7e358a065fab5aa07d2a2d1482cd"
+      "bytes": 40603,
+      "sha256": "f42b9e3fd7fbd484dcf786f1bb9eba72d42b86d0d0a17304c972cf9f9d5c7d01"
+    },
+    {
+      "path": "infra/school/content/areas.json",
+      "type": "config",
+      "bytes": 1907,
+      "sha256": "3539ba5ac95fddea112ab9b2552709aeec11f35e8ab5f7a6e2d918e87b378cc8"
     },
     {
       "path": "infra/school/content/blocks.json",
       "type": "config",
-      "bytes": 1537,
-      "sha256": "f584871a51aadcbc5c10cad23a156a7cec84bebd9cab9500674701880ceaf6da"
+      "bytes": 1890,
+      "sha256": "63f3a241d03e45cfa5f63572c5c197cb99da00d4213b6263b90e6e904de5c15c"
+    },
+    {
+      "path": "infra/school/content/concepts.json",
+      "type": "config",
+      "bytes": 5955,
+      "sha256": "46b6d741bb8636b930d6e322ebd260d98497cebabfcd4920aa725341c4e607d0"
+    },
+    {
+      "path": "infra/school/content/english.json",
+      "type": "config",
+      "bytes": 1125,
+      "sha256": "23bbbb6c455e48c9100a86163625aab549764da8cac0eeab1795b70b647c4ee5"
     },
     {
       "path": "infra/school/content/exams/exam-block-1.json",
@@ -8279,20 +8297,20 @@
     {
       "path": "infra/school/content/lessons/lesson-01-command.json",
       "type": "config",
-      "bytes": 4618,
-      "sha256": "9f4ce2018c2b0983096003bd7fdcefe0beeda3c81d07d789e807a372f72e147a"
+      "bytes": 5705,
+      "sha256": "5d2844b18ab01d00666d9a1ef56b8d0bef4432875c8aa68a5953c5bc9765c870"
     },
     {
       "path": "infra/school/content/lessons/lesson-02-streams.json",
       "type": "config",
-      "bytes": 4693,
-      "sha256": "d907c27c7e7efe7e4bf0584cac9eb2b140085b36c136b74d07c975735515c92b"
+      "bytes": 5900,
+      "sha256": "f97b84c08fc737d37486a0e0fc03bdfab93834c08b71fbb442c59130c6da9104"
     },
     {
       "path": "infra/school/content/lessons/lesson-03-approval.json",
       "type": "config",
-      "bytes": 5232,
-      "sha256": "a09a5f31c9347ad8d2ff85be6cb2f08036ccd3d5dc32ac8323e675c6053cf1d2"
+      "bytes": 6272,
+      "sha256": "12a6d7be0562d7fec67eb636ed84d4feacc2778c5506cc916e38836e8b5498c1"
     },
     {
       "path": "infra/school/docker-compose.yml",
@@ -8303,8 +8321,8 @@
     {
       "path": "infra/school/docs/DETAIL.md",
       "type": "docs",
-      "bytes": 5417,
-      "sha256": "ee58db977ea4ec03c6bd203dc023bb103d799c567f5a42cb9c86e92e9570a8f4"
+      "bytes": 6620,
+      "sha256": "4a1cd444dcb4367da8fa79d801b6af41d9775fb386b77ccbc7b44ae61d722b4b"
     },
     {
       "path": "infra/school/nginx.conf",
@@ -8315,8 +8333,8 @@
     {
       "path": "infra/school/README.md",
       "type": "docs",
-      "bytes": 5568,
-      "sha256": "7578188a17f9b1eddec1287e5a5029b7ff0fe187dee1f88be27690a6259587e6"
+      "bytes": 6945,
+      "sha256": "8a03008faa526f6861cc5af36926785b081ad8e3e3a7f40a97ded3d628bebccc"
     },
     {
       "path": "infra/school/rollback.sh",
@@ -8327,14 +8345,14 @@
     {
       "path": "infra/school/test/school.test.mjs",
       "type": "tests",
-      "bytes": 10981,
-      "sha256": "2373acaee2457e1f7503ca1b5ae031268903d0abed0e05c4948fa83c7c622a48"
+      "bytes": 13607,
+      "sha256": "bceb304ceafa473ce83fa160aefb8bb7720dc18c512c62838b07da67192b6823"
     },
     {
       "path": "infra/school/web/modules/app.js",
       "type": "code",
-      "bytes": 7426,
-      "sha256": "e5b976d605e087ba358404d674774dc85e4ff0a90137e52459badc114b8ac5f6"
+      "bytes": 8251,
+      "sha256": "ff8ce62e34abdee43b25c9be0a0e42b2fbc930c386624b435536219341b069a4"
     },
     {
       "path": "infra/school/web/modules/exam.js",
@@ -8357,8 +8375,8 @@
     {
       "path": "infra/school/web/styles.css",
       "type": "assets",
-      "bytes": 4466,
-      "sha256": "513b677356b109eb33a077a8affe10f9a9c0e86cebb7e373f3a46eb98670e251"
+      "bytes": 5347,
+      "sha256": "c591ddfb232bea02c957dd64fe0d47dd4fa4c0f783e35b8765cae1be431d2b34"
     },
     {
       "path": "infra/search-mcp/docker-compose.yml",
