@@ -380,7 +380,7 @@ function sessionHistory(root, now, recallPath) {
       center: { label: 'выжимка', value: '—' },
       rings: [],
       stats: [{ label: 'Выжимка', value: 'не найдена (соберите: node scripts/recall.mjs --build)' }],
-      notes: ['Выжимка живёт только в /tmp (права 600); сюда попадают только счётчики.'],
+      notes: [`Выжимка лежит в ${file} (права 600); сюда попадают только счётчики.`],
       tables: [
         { label: 'Файл выжимки', value: `${file} не найден` },
         { label: 'Хранилище', value: file.startsWith('/tmp/') ? '/tmp — не переживает рестарт DSH' : 'постоянный путь' },

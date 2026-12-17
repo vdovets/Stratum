@@ -1,10 +1,13 @@
 // Cordis-плагин для пресетов Spiral UI: узкий allow/deny инструментов агента.
-// ВАЖНО: tools.restrict() работает только в скоупе агента (agent.ctx) — плагин
-// включается дочерним плагином пресета, а не глобальным плагином профиля;
-// глобальный вызов бросит ошибку (dsh-tools/src/index.ts:162). Пустой конфиг без
-// полей allow/deny — no-op. `allow` действует на все унаследованные слои (глобальные
-// и пресета), поэтому в пресетах перечисляются свои инструменты явно: `allow: []`
-// скрывает и их (живой замер 17.12: остались только edit/read).
+// ВАЖНО: tools.restrict() в preset-scope не годится: ограничение лежит в
+// preset-слое и при взгляде из дочернего agent-scope применяется ко всем
+// унаследованным инструментам, включая собственные инструменты пресета (живой
+// замер 17.12 с allow: [] оставил только edit/read). Поэтому плагин слушает
+// agent/created и вешает restrict в agent.ctx: там restrictableNames — это
+// глобальные и пресетные инструменты (имена из allow валидны), а собственные
+// регистрации agent-scope остаются видны. Пустой конфиг без allow/deny — no-op.
+// Список allow — явный список инструментов пресета (16/19/19/28). Глобально в
+// профиль не ставится: tools.restrict() без scope бросает ошибку.
 export const name = 'stratum-tool-restrict'
 export const inject = ['tools']
 
@@ -21,9 +24,13 @@ export function buildFilter(config = {}) {
 export function apply(ctx, config = {}) {
   const filter = buildFilter(config)
   if (!filter) return
-  // Cordis владеет ограничением через ctx.effect: при остановке плагина
-  // (или агента) ограничение снимается само; события 'dispose' в Cordis нет.
-  ctx.effect(() => ctx.tools.restrict(filter), 'stratum-tool-restrict')
+  // Cordis владеет ограничением через agentCtx.effect: при остановке агента
+  // ограничение снимается само; события 'dispose' в Cordis нет.
+  ctx.on('agent/created', ({ agent }) => {
+    const agentCtx = agent && agent.ctx
+    if (!agentCtx || !agentCtx.tools) throw new Error('stratum-tool-restrict: у агента нет ctx.tools')
+    agentCtx.effect(() => agentCtx.tools.restrict(filter), 'stratum-tool-restrict')
+  })
 }
 
 export default { name, inject, apply }

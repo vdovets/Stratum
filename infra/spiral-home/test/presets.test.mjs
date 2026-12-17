@@ -50,7 +50,12 @@ test('every preset includes the local memory search tool and tool-restrict', () 
 })
 
 test('every preset restricts inherited global tools to its own explicit allow set', () => {
-  const expected = { minimum: 16, admin: 19, planner: 19, developer: 28 }
+  const expected = {
+    minimum: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'memory_search'],
+    admin: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'mcp__spiral_gateway__mcp_servers', 'mcp__spiral_gateway__mcp_tools', 'mcp__spiral_gateway__mcp_call', 'memory_search'],
+    planner: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'mcp__spiral_gateway__mcp_servers', 'mcp__spiral_gateway__mcp_tools', 'mcp__spiral_gateway__mcp_call', 'memory_search'],
+    developer: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'skill', 'create_goal', 'get_goal', 'update_goal', 'exit_plan_mode', 'interrupt_agent', 'list_agents', 'send_message', 'wait_agent', 'list_subagent_models', 'subagent', 'subagent_fork', 'workflow', 'ask_user_question', 'todo_write', 'web_fetch', 'web_search', 'memory_search'],
+  }
   for (const [id, expect] of Object.entries(REQUIRED)) {
     const text = read(expect.file)
     assert.match(text, /id: tool-restrict/, `${id}: tool-restrict row`)
@@ -58,8 +63,7 @@ test('every preset restricts inherited global tools to its own explicit allow se
     const block = text.split('id: tool-restrict')[1] || ''
     assert.doesNotMatch(block, /allow:\s*\[\]/, `${id}: пустой allow скрывает и инструменты пресета`)
     const names = [...block.matchAll(/^\s+- (\S+)$/gm)].map((m) => m[1])
-    assert.equal(new Set(names).size, expected[id], `${id}: явный allow = свои инструменты`)
-    assert.ok(names.includes('memory_search'), `${id}: memory_search в allow`)
+    assert.deepEqual([...new Set(names)].sort(), [...expected[id]].sort(), `${id}: allow = точный набор инструментов пресета`)
   }
 })
 

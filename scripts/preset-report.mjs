@@ -9,7 +9,9 @@
 //
 //   node scripts/preset-report.mjs --write   # обновить presets/catalog.json
 //   node scripts/preset-report.mjs --check   # проверить, что каталог совпадает
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { zstdDecompressSync } from 'node:zlib'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TOOLS as GATEWAY_TOOLS } from '../infra/spiral-home/gateway/index.mjs'
@@ -171,8 +173,91 @@ export function measure({ catalog } = {}) {
   }
 }
 
+/** Все session.v4.jsonl.zstd под каталогом сессий (рекурсивно). */
+function sessionFiles(dir) {
+  if (!existsSync(dir)) return []
+  const out = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...sessionFiles(full))
+    else if (entry.name === 'session.v4.jsonl.zstd') out.push(full)
+  }
+  return out
+}
+
+/** Последняя живая шапка сессии «Замер пресета <id>» против ожидаемого набора allow. */
+export function probeSessions({ sessionsDir, catalog } = {}) {
+  const dsh = dshRoot()
+  if (!dsh) throw new Error('не найден DSH tool-catalog; задайте DSH_ROOT')
+  const tools = catalog || parseToolCatalog(readFileSync(join(dsh, 'docs', 'tool-catalog.md'), 'utf8'))
+  const dir = sessionsDir || process.env.DSH_SESSIONS_DIR || join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
+  const expected = new Map()
+  for (const file of readdirSync(PRESETS_DIR).filter((name) => name.endsWith('.patch.yml')).sort()) {
+    const parsed = parsePresetFile(file)
+    const names = new Set()
+    for (const entry of parsed.entries) for (const tool of pluginTools(entry, tools)) names.add(tool.name)
+    expected.set(parsed.header.id, { names, file })
+  }
+  const latest = new Map()
+  for (const file of sessionFiles(dir)) {
+    let text
+    try { text = zstdDecompressSync(readFileSync(file)).toString('utf8') } catch { continue }
+    let preset = null, title = '', header = null, firstTime = 0
+    for (const line of text.split('\n')) {
+      if (!line) continue
+      let event
+      try { event = JSON.parse(line) } catch { continue }
+      if (event.type === 'session') preset = event.agentPreset || null
+      if (event.type === 'session/title') title = event.data && event.data.title || ''
+      if (event.type === 'request/header' && header === null) {
+        header = event.data && event.data.header
+        firstTime = event.time || 0
+      }
+    }
+    if (!preset || !header || !Array.isArray(header.tools)) continue
+    if (!title.startsWith(`Замер пресета ${preset}`)) continue
+    const prev = latest.get(preset)
+    const mtime = statSync(file).mtimeMs
+    if (!prev || mtime > prev.mtime) latest.set(preset, { file, mtime, preset, title, header, firstTime })
+  }
+  const rows = []
+  for (const [id, expect] of [...expected.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const found = latest.get(id)
+    if (!found) { rows.push({ id, ok: false, error: 'нет сессии «Замер пресета …» с request/header', expected: expect.names.size }); continue }
+    const names = found.header.tools.map((tool) => tool.name).filter(Boolean)
+    const have = new Set(names)
+    const missing = [...expect.names].filter((name) => !have.has(name))
+    const extra = [...have].filter((name) => !expect.names.has(name))
+    const chars = found.header.tools.reduce((n, tool) => n + JSON.stringify(tool).length, 0)
+    rows.push({
+      id,
+      ok: missing.length === 0 && extra.length === 0,
+      tools: names.length,
+      tokens: Math.round(chars / 4),
+      expected: expect.names.size,
+      memorySearch: have.has('memory_search'),
+      file: found.file,
+      title: found.title,
+      missing,
+      extra,
+    })
+  }
+  return { sessionsDir: dir, presets: rows, ok: rows.every((row) => row.ok) }
+}
+
 function main() {
   const args = process.argv.slice(2)
+  if (args.includes('--probe')) {
+    const i = args.indexOf('--sessions-dir')
+    const out = probeSessions({ sessionsDir: i >= 0 ? args[i + 1] : undefined })
+    if (args.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return out.ok ? 0 : 1 }
+    for (const row of out.presets) {
+      if (row.error) console.log(`${row.id}: ошибка — ${row.error} (ожидалось ${row.expected})`)
+      else console.log(`${row.id}: ${row.tools}/${row.expected} инструментов, ≈${row.tokens} токенов, memory_search ${row.memorySearch ? 'да' : 'нет'}, ${row.ok ? 'сходится' : 'РАСХОЖДЕНИЕ missing=' + row.missing.join(',') + ' extra=' + row.extra.join(',')} [${row.title}] ${row.file}`)
+    }
+    console.log(out.ok ? 'проба пресетов: сходится' : 'проба пресетов: есть расхождения — примените патчи и рестартуйте DSH')
+    return out.ok ? 0 : 1
+  }
   const result = measure()
   const text = JSON.stringify(result, null, 2) + '\n'
   if (args.includes('--write')) {

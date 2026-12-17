@@ -271,7 +271,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-34 `@stratum/token-tweaks` | 0.2.0 | 🕓 | галки экономии + вкладка «ИИ-разгрузка»: handoff/долги/факты/объяснения/отчёт, таймаут/фолбэк; live после мержа |
 | PL-35 `@stratum/session-handoff` | 0.2.0 | 🕓 | handoff ≤40 строк + черновик локальной ИИ по галке, фолбэк; live после мержа |
 | PL-36 `@stratum/one-gate` | 0.1.0 | 🕓 | один вызов на все локальные проверки, без модели; пакет `infra/dsh-one-gate`; установка/рестарт — после мержа |
-| PL-37 `@stratum/memory-local` | 0.1.0 | 🕓 | инструмент `memory_search`: локальный FTS5/BM25 по docs/карточкам/inbox/recall; пакет `infra/dsh-memory-local`, в пресетах; установка — после мержа |
+| PL-37 `@stratum/memory-local` | 0.1.0 | ✅ | инструмент `memory_search`: локальный FTS5/BM25 по docs/карточкам/inbox/recall; пакет `infra/dsh-memory-local`, в пресетах; установлен 16.12, `DETAIL.md`/`LICENSE` — 17.12; живой `memory_search` — после рестарта DSH |
 | PL-38 `@stratum/vision-guard` | 0.1.0 | 🕓 | runtime-барьер vision: read_image скрыт/запрещён, image-блоки → OCR-текст, allow файл/маршрут/галка visionGuard; тесты 5/5; staging, активация в тихое окно |
 | EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 | EN-02 `scripts/preset-report.mjs` | 0.1.0 | 🕓 | цена пресетов в токенах схемы; каталог `presets/catalog.json`, `--check` |

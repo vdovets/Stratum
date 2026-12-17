@@ -3,8 +3,8 @@
  * @file scripts/recall.mjs
  * @role Выжимка истории сессий: «где мы это обсуждали». Распаковывает журналы
  *       DSH (~760 МБ), оставляет только реплики людей и агента — без вызовов
- *       инструментов и служебного контекста — и кладёт во временный файл вне
- *       репозитория. `--query` ищет по выжимке с IDF, `--stats` показывает объём.
+ *       инструментов и служебного контекста — и кладёт в постоянный файл
+ *       `.cache/recall/corpus.tsv` вне репозитория. `--query` ищет по выжимке с IDF, `--stats` показывает объём.
  * @exports main, parseArgs, collectSessionFiles, extractReplies, buildCorpus,
  *          loadCorpus, queryCorpus, tokenize, scrub, countBlocks, blocksReport
  *
@@ -12,7 +12,7 @@
  * а 798 МБ распакованной истории сжимаются до 4,2 МБ текста за ~19 секунд.
  * Замер и решение — docs/recall.md, docs/decisions/0020-project-memory.md.
  *
- * Приватность: выжимка — копия разговоров, поэтому она живёт только в /tmp
+ * Приватность: выжимка — копия разговоров, поэтому она лежит в `.cache/recall`
  * (права 600), в репозиторий не пишется. Реплики с маркерами секретов
  * (password, token, cookie, bearer, api key) целиком не сохраняются, длинные
  * непрерывные строки маскируются.
@@ -280,7 +280,7 @@ export function main(argv = process.argv.slice(2)) {
   if (opts.build) {
     const res = buildCorpus({ home: opts.home, out: opts.out, days: opts.days })
     print(`выжимка: ${res.replies} реплик из ${res.sessions} журналов · ${(res.bytes / 1048576).toFixed(1)} МБ из ${(res.rawBytes / 1048576).toFixed(0)} МБ · скрыто: секретов ${res.dropped.secrets}, служебного ${res.dropped.seeds}, инструментов ${res.dropped.tools}`)
-    print(`файл: ${res.out} (права 600, вне git — .cache/)`)
+    print(`файл: ${res.out} (права 600, вне git)` )
     return 0
   }
 

@@ -401,7 +401,7 @@
 | PL-34 | `@stratum/token-tweaks` | 0.2.0 | галки экономии + вкладка «ИИ-разгрузка» (handoff/долги/факты/объяснения/отчёт), таймаут и фолбэк | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
 | PL-35 | `@stratum/session-handoff` | 0.2.0 | окно перехода + необязательный черновик локальной ИИ по галке `localAiHandoff`, фолбэк | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
 | PL-36 | `@stratum/one-gate` | 0.1.0 | один вызов на все локальные проверки: тесты, секреты, ссылки, каталог, реестр, бюджет, инвентарь, карта, сессии, portal-sync; без модели | 🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа |
-| PL-37 | `@stratum/memory-local` | 0.1.0 | host-плагин, один инструмент `memory_search` поверх лёгкого каталога FTS5/BM25 (`scripts/memory.mjs`): docs, карточки, inbox, recall; локально, без сети/ИИ; в пресетах | 🕓 2026-12-16: пакет+тесты 6/6; установка — после мержа скриптом `dsh-install-plugins.sh` |
+| PL-37 | `@stratum/memory-local` | 0.1.0 | host-плагин, один инструмент `memory_search` поверх лёгкого каталога FTS5/BM25 (`scripts/memory.mjs`): docs, карточки, inbox, recall; локально, без сети/ИИ; в пресетах | ✅ 2026-12-16: установлен 0.1.0 (`plugin_manager install_bundle link:/workspace/infra/dsh-memory-local`), тесты 6/6; `DETAIL.md` и `LICENSE` (MIT) добавлены 17.12; live-проверка `memory_search` — после ближайшего рестарта DSH |
 | PL-38 | `@stratum/vision-guard` | 0.1.0 | runtime-барьер vision: скрывает `read_image` (схема + `tools.guard`), заменяет image-блоки в `agent/pre-step` на OCR-текст; allow — конфиг/файл/маршрут; галка `visionGuard` в token-tweaks 0.2.4 | 🕓 2026-12-17: пакет+тесты 5/5; staging в plugins-live/профиле (dump-config), активация — рестарт DSH в тихое окно |
 
 
