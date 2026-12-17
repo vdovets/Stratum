@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.45.6",
+      "tag": "portal-v1.45.6",
+      "date": "2026-12-17",
+      "commit": "e1e2d35",
+      "summary": "docs(l4): record General session and reconcile checks (#997)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.5",
       "tag": "portal-v1.45.5",
       "date": "2026-12-17",
