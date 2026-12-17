@@ -8,6 +8,7 @@
   /opt/stacks/portal/html/dispatcher/status.json (для live-страницы портала)
 Пороги алертов — из второго мнения Perplexity (раунд 2, 17.12.2026).
 """
+import ipaddress
 import json
 import os
 import re
@@ -33,6 +34,8 @@ ADMIN_WORKSPACE_STATUS = os.path.join(WORKSPACE_DIR, 'admin-status.json')
 APT_CACHE_FILE = os.path.join(STATE_DIR, 'admin-apt-cache.json')
 CERT_CACHE_FILE = os.path.join(STATE_DIR, 'admin-cert-cache.json')
 CERT_DOMAINS = ['core.offlinenet.io', 'agents.offlinenet.io', 'plane.offlinenet.io', 'infra.offlinenet.io']
+FIREWALL_CACHE_FILE = os.path.join(STATE_DIR, 'admin-firewall-cache.json')
+FIREWALL_BASELINE_FILE = os.path.join(STATE_DIR, 'firewall-baseline.json')
 IFACE = 'enp6s0'
 MSK = timezone(timedelta(hours=3))
 GiB = 1024 ** 3
@@ -325,8 +328,38 @@ def host_admin_info(now):
     except Exception:
         pass
     u = os.uname()
+    ntp = None
+    tz = None
+    try:
+        rc1, so1, _ = run(['timedatectl', 'show', '-p', 'NTPSynchronized', '--value'], timeout=5)
+        if rc1 == 0:
+            ntp = so1.strip() == 'yes'
+        rc2, so2, _ = run(['timedatectl', 'show', '-p', 'Timezone', '--value'], timeout=5)
+        if rc2 == 0:
+            tz = so2.strip()
+    except Exception:
+        pass
+    failed_units = []
+    try:
+        rcf, sof, _ = run(['systemctl', '--failed', '--no-legend', '--no-pager'], timeout=6)
+        if rcf == 0:
+            failed_units = [l.split()[0] for l in sof.splitlines() if l.strip()][:10]
+    except Exception:
+        pass
+    need_restart = []
+    try:
+        rcn, son, _ = run(['needrestart', '-b'], timeout=12)
+        for l in (son or '').splitlines():
+            if l.startswith('NEEDRESTART-SVC:'):
+                need_restart.append(l.split(':', 1)[1].strip())
+    except Exception:
+        pass
     return {
         'hostname': u.nodename,
+        'ntp_synchronized': ntp,
+        'timezone': tz,
+        'failed_units': failed_units,
+        'needrestart_services': need_restart[:20],
         'os': d.get('PRETTY_NAME') or d.get('NAME') or 'unknown',
         'version_id': d.get('VERSION_ID') or '',
         'codename': d.get('VERSION_CODENAME') or '',
@@ -569,6 +602,166 @@ def certs_admin_info(now):
     return {'checked_at': cache.get('checked_at'), 'certs': cache.get('certs') or []}
 
 
+def listening_ports_info():
+    rc, out, err = run(['ss', '-ltnH'], timeout=6)
+    if rc != 0:
+        return [], (err or 'ss failed')[:160]
+    by = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) < 4:
+            continue
+        local = parts[3]
+        if local.startswith('['):
+            if ']:' not in local:
+                continue
+            host, port = local.rsplit(':', 1)
+            host = host[1:-1]
+        else:
+            if ':' not in local:
+                continue
+            host, port = local.rsplit(':', 1)
+        try:
+            pnum = int(port)
+        except Exception:
+            continue
+        if host.startswith('127.') or host == '::1':
+            scope = 'loopback'
+        elif host in ('0.0.0.0', '::', '*', ''):
+            scope = 'public'
+        elif host.startswith('172.20.') or host.startswith('10.') or host.startswith('192.168.'):
+            scope = 'internal'
+        else:
+            scope = 'public'
+        ent = by.setdefault(pnum, {'port': pnum, 'public': False, 'internal': False, 'loopback': False, 'addrs': []})
+        ent[scope] = True
+        if host not in ent['addrs']:
+            ent['addrs'].append(host)
+    return sorted(by.values(), key=lambda x: x['port']), None
+
+
+def firewall_learning_info(now):
+    cache = json_file(FIREWALL_CACHE_FILE) or {}
+    if now.timestamp() - float(cache.get('ts') or 0) <= 300 and isinstance(cache.get('data'), dict):
+        return cache['data']
+    rc, out, err = run(['ufw', 'status', 'verbose'], timeout=8)
+    allowed = set()
+    if rc == 0:
+        for line in out.splitlines():
+            m = re.match(r'^(.+?)\s{2,}(ALLOW|LIMIT)(?:\s+(IN|OUT|FWD))?\s{2,}(.+)$', line.strip())
+            if not m:
+                continue
+            to, action, direction, _frm = m.groups()
+            if action not in ('ALLOW', 'LIMIT'):
+                continue
+            if direction and direction != 'IN':
+                continue
+            for pnum in re.findall(r'(?<!\d)(\d{1,5})/(?:tcp|udp)', to):
+                try:
+                    allowed.add(int(pnum))
+                except Exception:
+                    pass
+    listeners, lerr = listening_ports_info()
+    public_ports = sorted({x['port'] for x in listeners if x.get('public')})
+    internal_ports = sorted({x['port'] for x in listeners if x.get('internal')})
+    all_ports = sorted({x['port'] for x in listeners})
+    baseline = json_file(FIREWALL_BASELINE_FILE)
+    if not isinstance(baseline, dict) or not isinstance(baseline.get('known_public_ports'), list):
+        baseline = {
+            'created_at': now.isoformat(timespec='seconds'),
+            'known_public_ports': public_ports,
+            'known_internal_ports': internal_ports,
+        }
+        try:
+            write_json_atomic(FIREWALL_BASELINE_FILE, baseline, 0o600)
+        except Exception as e:
+            add_error('firewall baseline: ' + str(e)[:100])
+    known_public = set()
+    for pnum in baseline.get('known_public_ports') or []:
+        try:
+            known_public.add(int(pnum))
+        except Exception:
+            pass
+    new_public = sorted(set(public_ports) - known_public)
+    missing_rule = sorted(p for p in public_ports if p not in allowed)
+    stale_rule = sorted(p for p in allowed if p not in all_ports)
+
+    blocks = 0
+    skipped = 0
+    src_counts = {}
+    dpt_counts = {}
+    brc, bout, _berr = run(['journalctl', '-k', '--grep', 'UFW BLOCK', '-n', '2000', '--no-pager', '-o', 'cat'], timeout=15)
+    if brc == 0:
+        for line in (bout or '').splitlines():
+            if '[UFW BLOCK]' not in line:
+                continue
+            ms = re.search(r'\bSRC=(\S+)', line)
+            if not ms:
+                continue
+            src = ms.group(1)
+            try:
+                ip = ipaddress.ip_address(src)
+                if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_private:
+                    skipped += 1
+                    continue
+            except Exception:
+                skipped += 1
+                continue
+            blocks += 1
+            src_counts[src] = src_counts.get(src, 0) + 1
+            md = re.search(r'\bDPT=(\d+)', line)
+            if md:
+                try:
+                    pnum = int(md.group(1))
+                    dpt_counts[pnum] = dpt_counts.get(pnum, 0) + 1
+                except Exception:
+                    pass
+    top_sources = [{'src': k, 'count': v} for k, v in sorted(src_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:8]]
+    top_ports = [{'port': k, 'count': v} for k, v in sorted(dpt_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:8]]
+    recommendations = []
+    for pnum in new_public:
+        recommendations.append({'severity': 'warning', 'code': 'new_public_port', 'title': 'Новый внешний порт %d' % pnum,
+                                'detail': 'порт появился впервые и его нет в выученной базе; проверьте, нужен ли доступ, и только потом меняйте ufw вручную.'})
+    for pnum in missing_rule:
+        recommendations.append({'severity': 'warning', 'code': 'public_port_without_rule', 'title': 'Порт %d слушает снаружи без ALLOW-правила' % pnum,
+                                'detail': 'сервис может быть недоступен снаружи; решите: закрыть сервис или добавить правило ufw вручную после теста доступа.'})
+    for pnum in stale_rule:
+        recommendations.append({'severity': 'info', 'code': 'stale_rule', 'title': 'Правило ufw для порта %d без слушателя' % pnum,
+                                'detail': 'возможно, правило лишнее; удаляйте только вручную после проверки.'})
+    added_src = 0
+    for item in top_sources:
+        if item['count'] >= 25 and added_src < 3:
+            recommendations.append({'severity': 'info', 'code': 'blocked_source', 'title': 'Частые блокировки с %s (%d)' % (item['src'], item['count']),
+                                    'detail': 'кандидат на fail2ban/бан; правило/бан добавлять вручную, авто-применения нет.'})
+            added_src += 1
+    data = {
+        'checked_at': now.isoformat(timespec='seconds'),
+        'window': 'последние 2000 UFW BLOCK',
+        'blocks_analyzed': blocks,
+        'skipped_events': skipped,
+        'ufw_allowed_ports': sorted(allowed),
+        'listeners': listeners,
+        'public_ports': public_ports,
+        'internal_ports': internal_ports,
+        'baseline_created_at': baseline.get('created_at'),
+        'new_public_ports': new_public,
+        'missing_rule_ports': missing_rule,
+        'stale_rule_ports': stale_rule,
+        'top_sources': top_sources,
+        'top_ports': top_ports,
+        'recommendations': recommendations,
+        'auto_apply': False,
+        'note': 'Только наблюдения и рекомендации; правила ufw не изменяются.',
+    }
+    if lerr:
+        data['listener_error'] = lerr
+    try:
+        write_json_atomic(FIREWALL_CACHE_FILE, {'ts': now.timestamp(), 'data': data}, 0o600)
+    except Exception as e:
+        add_error('firewall cache: ' + str(e)[:100])
+    return data
+
+
 def admin_info(now):
     return {
         'ts': now.isoformat(timespec='seconds'),
@@ -579,6 +772,7 @@ def admin_info(now):
             'ufw': ufw_admin_info(),
             'fail2ban': fail2ban_admin_info(),
             'auditd': audit_admin_info(),
+            'learning': firewall_learning_info(now),
         },
         'certificates': certs_admin_info(now),
         'automation': automation_admin_info(),
@@ -718,9 +912,14 @@ def main():
             alert('cert_check_failed', 'warning', 'сертификат %s: проверка не удалась' % c.get('domain'))
         elif c.get('days_left') is not None and c['days_left'] < 14:
             alert('cert_expiring', 'warning', 'сертификат %s истекает через %.1f дн.' % (c.get('domain'), c['days_left']))
+    fl = admin.get('firewall', {}).get('learning', {})
+    if fl.get('new_public_ports'):
+        alert('fw_new_public_port', 'warning', 'новые внешние порты: ' + ', '.join(str(x) for x in fl['new_public_ports']))
+    if fl.get('missing_rule_ports'):
+        alert('fw_port_without_rule', 'warning', 'порт(ы) слушают снаружи без ALLOW: ' + ', '.join(str(x) for x in fl['missing_rule_ports']))
 
     admin_doc = dict(admin)
-    admin_doc['alerts'] = [a for a in alerts if a['code'] in ('ufw_off', 'fail2ban_off', 'auditd_off', 'unattended_off', 'reboot_required', 'cert_expiring', 'cert_check_failed')]
+    admin_doc['alerts'] = [a for a in alerts if a['code'] in ('ufw_off', 'fail2ban_off', 'auditd_off', 'unattended_off', 'reboot_required', 'cert_expiring', 'cert_check_failed', 'fw_new_public_port', 'fw_port_without_rule')]
     doc = {
         'ts': now.isoformat(timespec='seconds'),
         'ts_msk': now.astimezone(MSK).strftime('%Y-%m-%d %H:%M:%S MSK'),
