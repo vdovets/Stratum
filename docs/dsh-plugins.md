@@ -335,7 +335,7 @@ language server (`typescript-language-server`, в контейнере отсу�
 | `@stratum/control` | `@stratum/control` → `link:/workspace/infra/dsh-control` | **установлен и активен**, live-профиль 0.8.0 (16.12: PR #917 влит, DSH перезагружен, `plugin-ready` 0.8.0 в `docs/audit/2026-12.jsonl`); окно одобрения с общим словарём команд (`infra/command-dictionary`), построчным разбором, тремя вопросами, откатом и советом; тесты — `infra/dsh-control/test/` |
 | `@stratum/approval-explain` | — | **не установлен**: первый вариант разбора подтверждений; его функции вошли в `@stratum/control` (0.8.0). В профиль не возвращаем, чтобы не было двух регистраций одного слота |
 | `@stratum/approval-telegram` | `@stratum/approval-telegram` → `link:/workspace/infra/approvals-plugin` | установлен 0.3.0 (07.12): гонка «веб или Telegram» (`docs/approvals.md`) |
-| `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) с 08.12 (`docs/brand.md`) |
+| `@stratum/pwa-brand` | `@stratum/pwa-brand` → `link:/workspace/infra/dsh-pwa` | установлен 0.1.0 (06.12), 0.2.0 с 07.12 (favicon вкладки); 0.3.0 (splash iPhone + monochrome Android) с 08.12; 0.4.0 (Spiral UI в сайдбаре: `sidebar.brand.*`, priority -10) — в PR, установка в `plugins-live` и рестарт DSH после мержа (`docs/brand.md`) |
 | `@stratum/push` | `@stratum/push` → `link:/workspace/infra/dsh-push` | установлен 06.12, `application: applied`; `/sw.js` и `/push/*` живые, `docs/push.md` |
 | `@stratum/question-telegram` | `@stratum/question-telegram` → `link:/workspace/infra/questions-plugin` | установлен 0.1.0 (07.12): ответчик `user-questions/request`, вопрос в тему и в браузер одновременно (`docs/questions.md`); сеть только на `tgbridge:8098/question` |
 | `@stratum/tags` | `@stratum/tags` → `link:/workspace/infra/dsh-tags` | установлен 0.1.0 (08.12), после мержа PR #270 переустановлен из `main`-дерева: слот `conversation.session.header.actions`, `id: stratum-tags`, `order: 30` (`docs/tags.md` §8); **0.1.1 (A–D) в main (PR #772), live 0.1.0** |
@@ -475,7 +475,8 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 
 | Пакет | Версия | Вердикт | Что проверили |
 |---|---|---|---|
-| `@stratum/pwa-brand` | 0.3.0 | ✅ наш код, без сети и процессов | только `node:fs`, `node:path`, `node:crypto` — чтение своих ассетов при загрузке; нет `child_process`, `fetch`, `eval`; маршруты точные, вне `assets/` ничего не отдаёт |
+| `@stratum/pwa-brand` | 0.4.0 | ✅ наш код, без сети и процессов | серверная часть — только `node:fs`, `node:path`, `node:crypto`, без сети/процессов; клиентская `client.js` регистрирует `sidebar.brand.mark`/`name` с priority -10 (Spiral UI + «Математика внутри»), без сети и eval |
+| `@stratum/pwa-brand` (0.3.0) | 0.3.0 | ✅ было | предыдущая версия: манифест, иконки, splash, имя «Стратум» |
 
 Зачем: PWA на iPhone должна быть «Стратум» со своей иконкой. Штатный DSH отдаёт
 `name: DeepSeek Harness`, `short_name: DSH` и логотип DSH; менять это правкой
@@ -483,6 +484,8 @@ SAFE/LOW/MEDIUM/HIGH. Официальные `@deepseek-ai/*` проверяют
 маршрутов в `webServer` (они сильнее fallback-места с `dist/`), правит
 `apple-mobile-web-app-title` и заменяет штатные `<link rel="icon">` светлой/тёмной
 темы на наш знак на отрисовке `index.html` через `tapIndex`.
+В 0.4.0 добавлена клиентская часть Spiral UI: слоты `sidebar.brand.mark`/`sidebar.brand.name`
+перекрываются с приоритетом -10 (знак `/favicon.svg`, имя «Spiral UI», слоган «Математика внутри»).
 
 0.3.0 установлен 08.12 (splash iPhone + monochrome Android); до него 0.2.0 с 07.12: `https://agents.offlinenet.io/manifest.webmanifest`
 (`Стратум`), иконка вкладки во всём интерфейсе агента (`/favicon.svg` и

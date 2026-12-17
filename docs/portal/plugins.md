@@ -21,7 +21,7 @@
 | `@stratum/approval-telegram` | 0.3.0 | подтверждения в вебе, бот — запасной канал | `approval-telegram` |
 | `@stratum/question-telegram` | 0.1.0 | вопросы агента в вебе и боте, кто ответил первым | `question-telegram` |
 | `@stratum/push` | 0.1.1 | Web Push на телефон; heartbeat видимости вкладки пересылается мосту | `stratum-push` |
-| `@stratum/pwa-brand` | 0.3.0 | манифест, иконки и имя на домашнем экране PWA | `stratum-pwa-brand` |
+| `@stratum/pwa-brand` | 0.4.0 | Spiral UI в сайдбаре (Spiral UI + «Математика внутри»), манифест, иконки и имя на домашнем экране PWA | `stratum-pwa-brand` |
 | `@stratum/tags` | 0.1.0 | окно тегов в шапке сессии через мост, с аудитом | `stratum-tags` |
 | `@stratum/reconnect` | 0.1.1 | чип статуса и переподключение веба/PWA после рестарта | `stratum-reconnect` |
 | `@stratum/dsh-stratum-mcp` | 0.1.0 | MCP-мост «Stratum»: только чтение журнала и снимка рынка; бандл удалён из профиля 16.12, инструменты идут через MCP-шлюз | `stratum-mcp` |
@@ -337,3 +337,9 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - `@stratum/memory-local` — host-плагин с одним инструментом `memory_search` (топ-5 путей/строк/фрагментов, ≈129 токенов схемы); в `plugins` всех четырёх пресетов; установка — скриптом `scripts/dsh-install-plugins.sh` после мержа.
 - `scripts/dsh-profile-presets.mjs` — механическая вставка патчей пресетов в `cordis.patch.yml` профиля: `--check` (dry-run), `--apply` (бэкап `*.bak-presets-*` 600 → запись → проверка YAML → авто-откат), `--rollback`; старая секция `preset-minimum` заменяется без дубля; рестарт DSH — отдельно `dsh-restart-guard.mjs`.
 - Страница «Память» дополнена лёгким слоем: `docs/memory-local.md` (замер 8 вопросов 6/8, границы, откат).
+
+### Spiral UI в сайдбаре (17.12.2026)
+
+`@stratum/pwa-brand` 0.4.0 перекрывает слоты `sidebar.brand.mark` и `sidebar.brand.name`
+(priority -10): знак `/favicon.svg`, имя **Spiral UI**, слоган **«Математика внутри»**.
+Платформа — Spiral OS; DSH остаётся движком и в имя пользовательского продукта не входит.

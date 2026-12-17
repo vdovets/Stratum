@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T19:55:32.357Z",
+  "updated": "2026-12-17T09:27:01.868Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -162,17 +162,18 @@
       "path": "infra/dsh-pwa",
       "test": "node --test infra/dsh-pwa/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:31.780Z",
-      "testsSummary": "pass 10, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "testsAt": "2026-12-17T09:27:01.774Z",
+      "testsSummary": "pass 13, fail 0",
+      "review": "pass",
+      "reviewNote": "self-review + ui-review: slots priority -10, favicon.svg, 13 tests pass (brand+client); visual check after deploy; rollback 0.3.0 via dsh-install-plugins backup",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 14,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "testsStreak": 15,
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-17T09:27:01.867Z"
     },
     {
       "id": "dsh-reconnect",
