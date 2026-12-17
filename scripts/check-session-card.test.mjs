@@ -91,12 +91,26 @@ test('checkCard: без строки приёмки — ошибка', () => {
 })
 
 test('checkCard: бюджет витка обязателен для новых карточек', () => {
-  const future = ok.replace('date: 2026-12-12', 'date: 2026-12-20')
+  const future = ok.replace('date: 2026-12-12', 'date: 2026-12-20\nstate: active\nlast-touched: 2026-12-20') + '\n## Долги\n\n- нет — проверено: тест, 2026-12-20, проверка'
   const errors = checkCard(future)
   assert.ok(errors.some((e) => /долгов заведено/.test(e)), errors.join(' | '))
   const withBudget = future.replace('Простыми словами: готово.', '- долгов заведено: 2 / 1\nПростыми словами: готово.')
   assert.deepEqual(checkCard(withBudget), [])
   assert.deepEqual(checkCard(ok), [], 'карточка до 14.12 без строки не краснеет')
+})
+
+test('checkCard: новый формат требует ## Долги и исход у каждого пункта', () => {
+  const dated = ok.replace('date: 2026-12-12', 'date: 2026-12-13\nstate: active\nlast-touched: 2026-12-18')
+  const errors = checkCard(dated)
+  assert.ok(errors.some((e) => /Долги/.test(e)), errors.join(' | '))
+  const withDebts = dated + '\n## Долги\n\n- нет — проверено: тест, 2026-12-18, проверка'
+  assert.deepEqual(checkCard(withDebts), [])
+  const open = dated + '\n## Долги\n\n1. Долг — остался.\n'
+  assert.ok(checkCard(open).some((e) => /без исхода/.test(e)), checkCard(open).join(' | '))
+  const badState = ok.replace('date: 2026-12-12', 'date: 2026-12-13\nstate: broken\nlast-touched: 2026-12-18') + '\n## Долги\n\n- нет — проверено: тест, 2026-12-18, проверка'
+  assert.ok(checkCard(badState).some((e) => /state вне списка/.test(e)))
+  const futureBare = ok.replace('date: 2026-12-12', 'date: 2026-12-19')
+  assert.ok(checkCard(futureBare).some((e) => /нет поля state/.test(e)))
 })
 
 test('checkCard: legacy с архивом проходит длинный текст, без архива — отказ', () => {
@@ -110,8 +124,9 @@ test('checkCard: legacy с архивом проходит длинный тек
 /** Временный «checkout»: копия скрипта и каталог карточек с заданными файлами. */
 function fakeRepo(files) {
   const dir = mkdtempSync(join(tmpdir(), 'cards-'))
-  mkdirSync(join(dir, 'scripts'))
+  mkdirSync(join(dir, 'scripts', 'lib'), { recursive: true })
   copyFileSync(SELF, join(dir, 'scripts', 'check-session-card.mjs'))
+  copyFileSync(new URL('./lib/session-debts.mjs', import.meta.url), join(dir, 'scripts', 'lib', 'session-debts.mjs'))
   if (files) {
     mkdirSync(join(dir, 'docs', 'sessions'), { recursive: true })
     for (const name of files) writeFileSync(join(dir, 'docs', 'sessions', name), '')

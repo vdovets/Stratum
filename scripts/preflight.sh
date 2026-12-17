@@ -280,6 +280,26 @@ if command -v node >/dev/null 2>&1 && [ -f "$ROOT/scripts/bypass-report.mjs" ]; 
   node "$ROOT/scripts/bypass-report.mjs" 2>/dev/null | sed 's/^/   /'
 fi
 
+# 3g. Диспетчер сессий: WIP-лимит (≤2 открытых PR, ≤3 claim, ≤5 вопросов).
+# Без сети — предупреждение; с сетью (--network) и превышением — блок.
+if command -v node >/dev/null 2>&1 && [ -f "$ROOT/scripts/session-dispatcher.mjs" ]; then
+  if [ "$NETWORK" = 1 ]; then
+    WIP_OUT="$(node "$ROOT/scripts/session-dispatcher.mjs" --check --root "$ROOT" 2>&1)"
+    WIP_RC=$?
+    if [ "$WIP_RC" != 0 ]; then
+      bad "диспетчер сессий: WIP выше лимита — см. ниже"
+      printf '%s\n' "$WIP_OUT" | sed 's/^/     /' >&2
+    elif [ "$QUIET" = 0 ]; then
+      printf '%s\n' "$WIP_OUT" | sed 's/^/   /'
+    fi
+  else
+    WIP_OUT="$(node "$ROOT/scripts/session-dispatcher.mjs" --check --offline --root "$ROOT" 2>&1 || true)"
+    if [ -n "$WIP_OUT" ] && [ "$QUIET" = 0 ]; then
+      printf '%s\n' "$WIP_OUT" | sed 's/^/   /'
+    fi
+  fi
+fi
+
 say "== итог"
 if [ "$fail" = 1 ]; then
   say "   есть нарушения — исправьте их до работы/PR"

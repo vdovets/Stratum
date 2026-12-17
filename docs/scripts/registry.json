@@ -54,6 +54,12 @@
       "entry": "scripts/recon-tg.mjs"
     },
     {
+      "id": "script:session-dispatcher",
+      "kind": "админ-операция",
+      "title": "Диспетчер сессий: автопилот --run",
+      "entry": "scripts/session-dispatcher.mjs"
+    },
+    {
       "id": "timer:analytics-refresh",
       "kind": "таймер",
       "title": "Снимок аналитики портала",
@@ -1498,6 +1504,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/lib/session-debts.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Разбор обязательного раздела «## Долги» в карточке сессии: у каждого",
+      "switchIds": []
+    },
+    {
       "path": "scripts/lib/smtp.mjs",
       "kind": "node",
       "group": "помощник",
@@ -2524,6 +2537,22 @@
     },
     {
       "path": "scripts/session-close.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-dispatcher.mjs",
+      "kind": "node",
+      "group": "админ-операция",
+      "desc": "Детерминированный диспетчер сессий (0 токенов ИИ): инвентаризация карточек",
+      "switchIds": [
+        "script:session-dispatcher"
+      ]
+    },
+    {
+      "path": "scripts/session-dispatcher.test.mjs",
       "kind": "node",
       "group": "тест",
       "desc": "тест",

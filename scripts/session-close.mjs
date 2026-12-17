@@ -12,6 +12,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { blocksReport } from './recall.mjs'
+import { validateDebts } from './lib/session-debts.mjs'
+import { liveClaims } from './session-claim.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CARDS = join(ROOT, 'docs', 'sessions')
@@ -67,15 +69,83 @@ export function pickCard(files, target = {}) {
 }
 
 /** Шапка карточки: pr и status на «влито», остальное не трогаем. */
-export function closeCard(text, { pr, sha, topic }) {
+export function closeCard(text, { pr, sha, topic, today = new Date().toISOString().slice(0, 10) }) {
   let head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
   if (!head) throw new Error('в карточке нет шапки')
   let block = head[1]
   block = block.replace(/^pr:.*$/m, `pr: "#${pr} — влит ${sha}"`)
   block = block.replace(/^status:.*$/m, 'status: влито')
+  // Архив: состояния диспетчера (18.12) — закрытая карточка не в работе.
+  if (/^state:/m.test(block)) block = block.replace(/^state:.*$/m, 'state: archived')
+  else block += '\nstate: archived'
+  if (/^last-touched:/m.test(block)) block = block.replace(/^last-touched:.*$/m, `last-touched: ${today}`)
+  else block += `\nlast-touched: ${today}`
   if (!/^guards:/m.test(block)) throw new Error('в карточке нет поля guards')
   if (topic && !/^topic:/m.test(block)) throw new Error('в карточке нет поля topic')
   return text.replace(head[0], `---\n${block}\n---`)
+}
+
+const LEAVE_RECORD = /оставлен[а-яё]*[^\n]{0,80}(?:ветк|дерев)|(?:ветк|дерев)[^\n]{0,80}оставлен/iu
+
+function listWorktrees(root) {
+  try {
+    return execFileSync('git', ['-C', root, 'worktree', 'list', '--porcelain'], { encoding: 'utf8' })
+      .split(/\r?\n/).filter((line) => line.startsWith('worktree ')).map((line) => line.slice(9).trim())
+  } catch { return [] }
+}
+
+function localBranch(root, branch) {
+  try { return Boolean(execFileSync('git', ['-C', root, 'branch', '--list', branch], { encoding: 'utf8' }).trim()) } catch { return false }
+}
+
+function cacheRootOf(root) {
+  try {
+    const common = execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    return dirname(common)
+  } catch { return root }
+}
+
+/**
+ * Гейт закрытия (18.12): ## Долги с исходом у каждого пункта, «нет» — с проверкой,
+ * заявка снята, ветка/дерево убраны (или явная запись, почему оставлены).
+ * Чистая функция для тестов: claims/worktrees/branchExists подменяются.
+ */
+export function closeGate({
+  text, root = ROOT, today = new Date().toISOString().slice(0, 10), session = '',
+  claims = null, worktrees = null, branchExists = null,
+} = {}) {
+  const errors = []
+  const debts = validateDebts(text, { root, today })
+  for (const error of debts.errors) errors.push('долги: ' + error)
+  const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
+  const field = (name) => {
+    if (!head) return ''
+    const line = head[1].split(/\r?\n/).find((l) => l.startsWith(name + ':'))
+    return line ? line.slice(name.length + 1).trim() : ''
+  }
+  const id = session || field('session') || (process.env.DSH_SESSION_ID || '').trim()
+  const live = Array.isArray(claims) ? claims : liveClaims({ root: cacheRootOf(root) })
+  if (id && live.some((claim) => claim.id === id || claim.session === id)) {
+    errors.push(`заявка не снята (${id}) — node scripts/session-claim.mjs --release`)
+  }
+  const leave = LEAVE_RECORD.test(text)
+  const worktree = field('worktree')
+  if (!leave && worktree && !['—', '-', 'не зафиксировано', 'нет'].includes(worktree)) {
+    const paths = Array.isArray(worktrees)
+      ? worktrees.map((w) => (typeof w === 'string' ? w : w.path || ''))
+      : listWorktrees(root)
+    const full = root ? join(root, worktree) : null
+    if (paths.some((p) => p === worktree || p === full || String(p).endsWith('/' + worktree.replace(/^\.?\//, '')))) {
+      errors.push(`дерево не убрано: ${worktree} (или запишите, почему оставлено)`)
+    }
+  }
+  const branches = field('branch').split(/[→,+]/).map((b) => b.trim())
+    .filter((b) => b && !['—', '-', 'не зафиксировано'].includes(b))
+  for (const branch of branches) {
+    const exists = typeof branchExists === 'function' ? branchExists(branch) : localBranch(root, branch)
+    if (exists && !leave) errors.push(`ветка не убрана: ${branch} (или запишите, почему оставлена)`)
+  }
+  return { ok: errors.length === 0, errors, debts }
 }
 
 function readCards() {
@@ -183,6 +253,11 @@ function main() {
     : pickCard(readCards(), { branch, session: (process.env.DSH_SESSION_ID || '').trim() })
   if (!card) { console.error('карточка для ветки не найдена: ' + branch); return 1 }
   const text = readFileSync(join(ROOT, card.path), 'utf8')
+  const gate = closeGate({ text, root: ROOT })
+  if (!gate.ok) {
+    for (const error of gate.errors) console.error('ошибка: ' + error)
+    return 1
+  }
   const closed = closeCard(text, { pr: info.number, sha: info.sha, topic: card.title })
   if (!dryRun) {
     writeFileSync(join(ROOT, card.path), closed)

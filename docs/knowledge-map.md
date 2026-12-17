@@ -3,7 +3,7 @@
 Содержание проекта: одна строка на документ — о чём он, ключевые слова и разделы.
 Карта производная: истина остаётся в документах, здесь только навигация.
 
-- Строк: **323**. `--write` дописывает только новые документы, правки
+- Строк: **324**. `--write` дописывает только новые документы, правки
   руками он не трогает; `--write --force` пересобирает с нуля (и стирает вычитку).
   Покрытие сверяет `--check`, поиск — `--query "вопрос"`, приёмка — `--accept`.
 - В карту входят правила (`AGENTS.md`, `README.md`), скиллы и документы `docs/`.
@@ -324,6 +324,7 @@
 | `docs/reports/2026-12-17-trivy-triage.md` | node scripts/trivy-triage.mjs --top 12. | base, upstream, stable, custom, trivy, triage, alpine, critical | Что делать |
 | `docs/reports/2026-12-17-trivy.md` | Полный отчёт: этот файл; кэш/БД: /var/lib/stratum/trivy-cache; машиночитаемое состояние: /var/lib/stratum/trivy-scan.json. | stable, makeplane, alpine, critical, trivy, high, henrygd, plane | — |
 | `docs/reports/2026-12-17-tuning-round2-plan.md` | Ответ второго мнения: inbox/second-opinion-answer-round2-2026-12-17.md (Perplexity sensorask, 17.12 09:13–09:30 МСК; туннель поднят владельцем). Концепция диспетчерской —… | swap, qdisc, cpus, steal, valkey, governor, overcommit, codel | 1. Что уже сделано по каждому стеку и что показали логи/замеры · 2. Свежие факты о железе и нагрузке (17.12 ~09:00 МСК) · 3. Что говорит интернет-практика (ссылки — внизу) · 4. Второе мнение — статус · 5. План действий (по приоритетам, после согласования/восстановления моста) |
+| `docs/reports/2026-12-18-session-inventory.md` | и лимит ≤5 с TTL 3 дня — в session-dispatcher.mjs; ответ владельца закрывает вопрос (--question-answer). | merged, handoff, ревью, success, parked, долги, failure, claim | Сводка · 20 сессий со статусом «ready» (ждут ревью/мержа) · Открытые PR (7) — что с ними · Парковка и активные · Вопросы владельцу |
 | `docs/reports/2026-12-18-stack-inventory.md` | Команда: docker ps + docker inspect (sudo), только выбранные поля; env/секреты не выводятся. Всего: 43 контейнеров, 23 групп. | unless, running, stopped, plane, healthy, alpine, makeplane, stable | — |
 | `docs/reports/github-loop/2026-12-09.md` | Аудит GitHub: 1 ошибк(и), 3 предупр. ✅ GH-01 — репозиторий public, default main ✅ GH-02 — branches/main → protected:true ✅ GH-03 — ruleset 28834692: active, bypass 0, squash, 8… | тега, behind, деревьев, медиана, dsh6, авто, переписано, движения | Аудит · Метрики (окно 3 дня) · Behind · Затыки и несостыковки · Очередь предложений |
 | `docs/reports/github-loop/2026-12-10.md` | Прогон 09:30 МСК. Источники: github-audit.mjs --tg, collab-metrics.mjs --json, pr-update-all.mjs --apply, rules-check.mjs. | деревьев, manual, переписано, медиана, висящих, loop, пороге, стражи | Аудит · Метрики (окно 3 дня; снято 06:31 UTC) · Behind · Затыки · Несостыковки «документ ↔ факт» |

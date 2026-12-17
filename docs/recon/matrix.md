@@ -276,6 +276,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 | EN-02 `scripts/preset-report.mjs` | 0.1.0 | 🕓 | цена пресетов в токенах схемы; каталог `presets/catalog.json`, `--check` |
 | EN-03 `scripts/context-budget.mjs` | 0.1.0 | 🕓 | токен-бюджет: AGENTS + скиллы + ядро/MCP; `--check` в CI |
+| EN-04 `scripts/session-dispatcher.mjs` | 0.1.0 | 🕓 | диспетчер сессий: `--inventory/--advice/--check/--run`, долги с исходом, вопросы с TTL; тесты 13/13 |
 
 ## Документы
 
@@ -385,6 +386,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-99 `experiments/e1-tags-lifecycle.md` | ✅ | 2026-12-14: E1.2 lifecycle; S0 по хешам; живой профиль не тронут |
 | DC-100 `experiments/e2-bundle-semver.md` | ✅ | 2026-12-14: E2.1; 0.1.1 add/remove изолированно; живой профиль не тронут |
 | DC-101 `experiments/e2-canary.md` | ✅ | 2026-12-14: run 49297623777; upstream 0.3.0-rc.2 event green, adapter unverified; pin не меняли |
+| DC-124 `reports/2026-12-18-session-inventory.md` | ✅ | 2026-12-18: инвентаризация 266 карточек, 7 PR, 20 ready; гейт `session-dispatcher --inventory` |
 
 ## Внешние сервисы
 

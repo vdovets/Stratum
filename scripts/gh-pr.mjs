@@ -85,8 +85,9 @@ const USAGE = [
   '  --allow-many-pr="причина"     обойти лимит двух открытых PR сессии (S-2026-12-0096)',
   '  --allow-no-preflight="причина"  обойти красный свой слой предполётных шагов (причина — строкой preflight-bypass: в теле PR)',
   '  --allow-no-portal="причина"  обойти правило «продукт меняется — страница тоже»',
+  '  --allow-wip="причина"        обойти WIP-гейт диспетчера (≤2 PR, ≤3 claim, ≤5 вопросов)'
 ].join('\n')
-const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--multi-branch', '--allow-no-portal', '--allow-late-acceptance', '--allow-no-preflight', '--allow-many-pr'])
+const VALUE_FLAGS = new Set(['--title', '--body', '--timeout', '--base', '--allow-no-guards', '--multi-branch', '--allow-no-portal', '--allow-late-acceptance', '--allow-no-preflight', '--allow-many-pr', '--allow-wip'])
 const BOOL_FLAGS = new Set([
   '--auto', '--no-auto', '--draft', '--update', '--wait', '--recreate', '--help', '-h',
 ])
@@ -274,6 +275,41 @@ async function guardPrLimit() {
   console.error('ошибка: ' + verdict.reason)
   console.error('правило владельца 14.12: соседние сессии не ограничены, ограничена одна сессия')
   console.error('обход — --allow-many-pr="причина" (причина попадёт в журнал обходов)')
+  return false
+}
+
+/**
+ * Ворота диспетчера сессий (18.12): WIP ≤2 открытых PR, ≤3 claim, ≤5 вопросов.
+ * Сеть/токен есть — блок; без сети и токена диспетчер сам выдаёт предупреждение и 0.
+ * Обход — --allow-wip="причина" (пишется в журнал обходов, тип limit).
+ */
+function guardDispatcherWip() {
+  const script = join(root, 'scripts', 'session-dispatcher.mjs')
+  if (!existsSync(script)) return true
+  let out = ''
+  let code = 0
+  try {
+    out = execFileSync(process.execPath, [script, '--check', '--root', root], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], cwd: root,
+    })
+  } catch (error) {
+    out = String(error.stdout || '') + String(error.stderr || '')
+    code = error.status || 1
+  }
+  if (code === 0) {
+    if (out.trim()) console.log('диспетчер: ' + out.trim().split('\n').join(' | '))
+    return true
+  }
+  const reason = flagValue('--allow-wip').trim()
+  if (reason.length >= 8) {
+    noteBypass('limit', reason)
+    console.log('диспетчер: WIP-гейт обойдён — ' + reason)
+    return true
+  }
+  console.error('ошибка: диспетчер сессий — WIP выше лимита (≤2 открытых PR, ≤3 claim, ≤5 вопросов)')
+  for (const line of out.trim().split('\n')) if (line) console.error('   ' + line)
+  console.error('разберите очередь: node scripts/session-dispatcher.mjs --advice')
+  console.error('обход — --allow-wip="причина" (причина попадёт в журнал обходов)')
   return false
 }
 
@@ -690,6 +726,7 @@ async function createFlow() {
   if (!(await guardClosedPr())) process.exit(1)
   if (!(await guardSessionGuards())) process.exit(1)
   if (!(await guardPrLimit())) process.exit(1)
+  if (!guardDispatcherWip()) process.exit(1)
   // Индекс сессий уже пересобран выше — теперь пять шагов `pr-ready` (S-2026-12-0092).
   if (!guardPreflight(treeDirty)) process.exit(1)
   // Заявки соседей — сигнал, а не запрет: сессия видит, что трогает чужое,

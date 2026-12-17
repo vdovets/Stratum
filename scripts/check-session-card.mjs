@@ -10,6 +10,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, basename } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { validateDebts } from './lib/session-debts.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const HEAD_FIELDS = ['topic', 'branch', 'worktree', 'date', 'guards']
@@ -32,6 +33,10 @@ const BUDGET = [/^[-*]?\s*долгов заведено:\s*\S+/im, 'строка
 const CARDS_DIR = join('docs', 'sessions')
 /** Пропускаем ровно эти имена файлов: «-session-active.md» карточкой быть не перестаёт. */
 const SKIP_NAMES = new Set(['_template.md', 'active.md'])
+/** Состояния карточки для диспетчера (18.12). */
+const STATE_VALUES = ['active', 'waiting', 'parked', 'ready', 'archived']
+/** Новые поля и ## Долги обязательны с этой даты (старые карточки не краснеют). */
+const DISPATCHER_SINCE = '2026-12-19'
 
 /** Имена карточек в каталоге: точное совпадение с SKIP_NAMES, без подстрок.
  *  Каталога нет — null (сломанный checkout), карточек нет — пустой список. */
@@ -64,6 +69,18 @@ export function checkCard(text, name = 'карточка') {
   // legacy-карточки хранят полный исходный текст в архиве: лимит строк к ним не применяем.
   // legacy — только в шапке и только вместе с архивом: иначе маркер отключает лимит молча.
   const legacyFlag = /^legacy:\s*true$/m.test(head[1])
+  // Диспетчер (18.12): state, last-touched и ## Долги — для карточек нового формата.
+  // Старые карточки (до 2026-12-19 и без state/last-touched) не краснеют: их 200+.
+  const stateLine = /^state:\s*(\S+)/m.exec(head[1])
+  const lastLine = /^last-touched:\s*(\S+)/m.exec(head[1])
+  const newFormat = Boolean(stateLine || lastLine) || (day && day[1] >= DISPATCHER_SINCE)
+  if (stateLine && !STATE_VALUES.includes(stateLine[1])) errors.push(`${name}: state вне списка ${STATE_VALUES.join('|')}`)
+  if (lastLine && !/^\d{4}-\d{2}-\d{2}$/.test(lastLine[1])) errors.push(`${name}: last-touched не дата YYYY-MM-DD`)
+  if (newFormat) {
+    if (!stateLine) errors.push(`${name}: в шапке нет поля state`)
+    if (!lastLine) errors.push(`${name}: в шапке нет поля last-touched`)
+    for (const error of validateDebts(text, { root: ROOT }).errors) errors.push(`${name}: ${error}`)
+  }
   const hasArchive = /^##\s+Архив \(до скелета\)/im.test(text)
   if (legacyFlag && !hasArchive) errors.push(`${name}: legacy: true без раздела «Архив (до скелета)»`)
   const legacy = legacyFlag && hasArchive

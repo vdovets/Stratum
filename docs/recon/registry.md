@@ -343,6 +343,7 @@
 | DC-99 | `experiments/e1-tags-lifecycle.md` | E1.2: `@stratum/tags` install/disable/rollback/reset в изолированном web; S0 восстановлен | ✅ 2026-12-14: живой профиль не тронут; 13/13 тестов |
 | DC-100 | `experiments/e2-bundle-semver.md` | E2.1: существующий `@stratum/tags` — бандл с semver; install/remove 0.1.1 в изолированном профиле | ✅ 2026-12-14: живой профиль не тронут |
 | DC-101 | `experiments/e2-canary.md` | E2.3: upstream-канарейка DSH через `@latest`, event-probe в одноразовом `DSH_HOME` | ✅ 2026-12-14: run 49297623777; DSH 0.3.0-rc.2, event probe green; pin 0.2.2-rc.5 |
+| DC-124 | `reports/2026-12-18-session-inventory.md` | инвентаризация сессий 18.12: состояния, 20 ready, открытые PR, долги ledger, что осталось | 🕓 2026-12-18: отчёт снят `session-dispatcher --inventory --json`; 266 карточек, 7 PR |
 
 ## Внешние сервисы
 
@@ -412,6 +413,7 @@
 | EN-01 | `scripts/inventory.mjs` | движок инвентаризации: скан файлов/типов, PL-модули, версии, sha256, снимок и отчёт; `--check` | 🕓 2026-12-15: код в PR #814 (draft), не выложен; гейт в CI |
 | EN-02 | `scripts/preset-report.mjs` | цена пресетов Spiral UI в токенах схемы: парсит patch-файлы и DSH tool-catalog, пишет/проверяет `presets/catalog.json` | 🕓 2026-12-16: оценка 4 пресетов, `--check` зелёный |
 | EN-03 | `scripts/context-budget.mjs` | токен-бюджет контекста: AGENTS, каталог скиллов, ядро/MCP из свежего request/header; `--check` | 🕓 2026-12-16: CI-шаг, кап описания скилла ≤100 |
+| EN-04 | `scripts/session-dispatcher.mjs`, `scripts/lib/session-debts.mjs` | диспетчер сессий (0 токенов ИИ): `--inventory/--advice/--check/--questions/--run`, триггеры, TTL вопросов; гейт `## Долги` с исходом | 🕓 2026-12-18: тесты 13/13, гейты preflight/gh-pr, автономный `--run` в dry-run (EACCES headless) |
 
 ## Рецепты (/ask)
 
