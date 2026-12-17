@@ -31,6 +31,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | История Trivy, Spiral UI, autoContinue и рамки handoff | `docs/history-live-1` | `.worktrees/history-live-1` | — | в работе | 2026-12-17 |
 | Патчи хоста stratum — применение и история | `docs/patches-live-1` | `.worktrees/patches-live-1` | — | в работе | 2026-12-17 |
 | Перезагрузка хоста stratum — итог и история | `docs/host-reboot-1` | `.worktrees/host-reboot-1` | — | в работе | 2026-12-17 |
+| Политика restart: unless-stopped для Plane | `chore/plane-restart-1` | `.worktrees/plane-restart-1` | — | в работе | 2026-12-17 |
 | Правка ротации Plane после инцидента AMQP_URL | `fix/plane-rotate-live-1` | `.worktrees/plane-rotate-fix-1` | — | в работе | 2026-12-17 |
 | Ротация секретов Plane — postgres и rabbitmq | `feat/plane-rotate-1` | `.worktrees/plane-rotate-1` | — | в работе | 2026-12-17 |
 | Твик с галкой — тихие рестарты и разрывы | `feat/auto-continue-tweak-1` | `.worktrees/auto-continue-tweak-1` | — | в работе | 2026-12-17 |
