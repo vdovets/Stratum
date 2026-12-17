@@ -407,3 +407,7 @@ research-заметки восстанавливаются и проверяют
 - Ручной прогон с отчётом в репозиторий:
   `RESTORE_DRILL_REPORT=/srv/stratum/volume/docs/reports/restore-drill-YYYY-MM-DD.md /usr/local/bin/restore-drill.sh`.
 - Запись `docs/admin-scripts.md` — «Restore-drill (квартально)».
+- **Прогон 17.12.2026 — PASS**: установлено, таймер enabled/active (следующий 15.01.2027 04:30 CET);
+  вручную восстановлен снимок `a073304d`: 3/3 файла (166 651 Б), sha256 — match,
+  `counter.db` integrity — ok, длительность 1 с; отчёт `docs/reports/restore-drill-2026-12-17.md`,
+  история — `docs/history/2026-12-17-restore-drill.md`; бэкап установки `20261217T091916Z-restore-drill`.
