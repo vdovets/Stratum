@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import zlib from 'node:zlib'
-import { makeHandoff, summarizeSession, apply, VERSION, HANDOFF_AI_TIMEOUT_MS, HANDOFF_AI_NUM_PREDICT, polishHandoff } from '../index.js'
+import { makeHandoff, summarizeSession, apply, VERSION, HANDOFF_AI_TIMEOUT_MS, HANDOFF_AI_NUM_PREDICT, polishHandoff, sessionBudget, FRESH_PROMPT_TOKENS, DEFAULT_CONTEXT_WINDOW } from '../index.js'
 
 function setup() {
   const root = mkdtempSync(join(tmpdir(), 'handoff-'))
@@ -92,14 +92,73 @@ test('makeHandoff: local AI success replaces what-done line and stays <=40 lines
   assert.match(readFileSync(join(root, r.path), 'utf8'), /Кратко: твики проверены/)
 })
 
-test('handoff AI defaults: version 0.2.1, 12s timeout and 80 tokens', async () => {
+test('handoff AI defaults: version 0.2.2, 12s timeout and 80 tokens', async () => {
   const { root } = setup()
   writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
-  assert.equal(VERSION, '0.2.1')
+  assert.equal(VERSION, '0.2.2')
   assert.equal(HANDOFF_AI_TIMEOUT_MS, 12000)
   assert.equal(HANDOFF_AI_NUM_PREDICT, 80)
   let body
   const r = await polishHandoff(root, 'просьба', 'ответ', { timeoutMs: 1000, fetchImpl: async (url, opts) => { body = JSON.parse(opts.body); return { ok: true, json: async () => ({ message: { content: 'Кратко.' } }) } } })
   assert.equal(r.ok, true)
   assert.equal(body.options.num_predict, 80)
+})
+
+test('summarizeSession: budget from usage and request/context', () => {
+  const { sessions } = setup()
+  const dir = join(sessions, '--workspace--', 'session-budget123')
+  mkdirSync(dir, { recursive: true })
+  const events = [
+    { type: 'request/header', data: { header: { tools: [] } } },
+    { type: 'request/context', data: { provider: 'deepseek-official', model: 'deepseek-flash', contextWindow: 100000 } },
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'Собери бюджет' }] } },
+    { type: 'assistant/message', data: { usage: { inputTokens: 10000, outputTokens: 300, cacheReadTokens: 60000, cacheWriteTokens: 0, totalTokens: 70300 }, message: { content: [{ type: 'text', text: 'Готово.' }] } } },
+  ]
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), zlib.zstdCompressSync(Buffer.from(events.map((x) => JSON.stringify(x)).join('\n') + '\n')))
+  const s = summarizeSession(join(dir, 'session.v4.jsonl.zstd'))
+  assert.equal(s.pressure, 70000)
+  assert.equal(s.contextWindow, 100000)
+  assert.equal(s.contextPct, 70)
+  assert.equal(s.cachePct, 85.7)
+  assert.equal(s.savingsPerStep, 44000)
+  assert.equal(s.savingsNext5, 220000)
+  assert.equal(s.reminder, true)
+})
+
+test('sessionBudget: thresholds 65% / 25 requests+80k / savings 60k', () => {
+  assert.equal(FRESH_PROMPT_TOKENS, 26000)
+  assert.equal(DEFAULT_CONTEXT_WINDOW, 1048576)
+  assert.equal(sessionBudget({ usage: { inputTokens: 65000 }, contextWindow: 100000, requests: 1 }).reminder, true)
+  assert.equal(sessionBudget({ usage: { inputTokens: 64000 }, contextWindow: 100000, requests: 1 }).reminder, false)
+  const p80 = { inputTokens: 80000 }
+  assert.equal(sessionBudget({ usage: p80, contextWindow: 1000000, requests: 25 }).reminder, true)
+  assert.equal(sessionBudget({ usage: p80, contextWindow: 1000000, requests: 24 }).reminder, false)
+  assert.equal(sessionBudget({ usage: { inputTokens: 86000 }, contextWindow: 1000000, requests: 1 }).reminder, true)
+  assert.equal(sessionBudget({ usage: { inputTokens: 85000 }, contextWindow: 1000000, requests: 1 }).reminder, false)
+  const empty = sessionBudget()
+  assert.equal(empty.pressure, 0)
+  assert.equal(empty.reminder, false)
+})
+
+test('state route: returns budget fields and reminder', async () => {
+  const routes = []
+  const ctx = { connection: { fetch: { register: (r) => { routes.push(r); return () => {} } } }, effect: (fn) => fn() }
+  const { root, sessions } = setup()
+  const dir = join(sessions, '--workspace--', 'session-budget321')
+  mkdirSync(dir, { recursive: true })
+  const events = [
+    { type: 'request/context', data: { contextWindow: 1000000 } },
+    { type: 'assistant/message', data: { usage: { inputTokens: 90000, cacheReadTokens: 0, cacheWriteTokens: 0 }, message: { content: [{ type: 'text', text: 'ok' }] } } },
+  ]
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), zlib.zstdCompressSync(Buffer.from(events.map((x) => JSON.stringify(x)).join('\n') + '\n')))
+  apply(ctx, { root, sessionsDir: sessions })
+  const state = routes.find((r) => r.path.endsWith('/state'))
+  const res = await state.fetch(new Request('http://x/api/stratum-session-handoff/state?session=session-budget321'))
+  const j = await res.json()
+  assert.equal(j.ok, true)
+  assert.equal(j.pressure, 90000)
+  assert.equal(j.contextPct, 9)
+  assert.equal(j.savingsPerStep, 64000)
+  assert.equal(j.savingsNext5, 320000)
+  assert.equal(j.reminder, true)
 })

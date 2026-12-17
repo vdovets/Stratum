@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T08:01:20.964Z",
-  "commit": "c3efe97b",
+  "generatedAt": "2026-12-17T08:41:06.559Z",
+  "commit": "b07a6420",
   "totals": {
-    "files": 2012,
-    "bytes": 19643236,
+    "files": 2024,
+    "bytes": 19733839,
     "byType": {
-      "docs": 891,
+      "docs": 896,
       "other": 33,
       "config": 249,
-      "code": 404,
-      "tests": 255,
+      "code": 406,
+      "tests": 258,
       "assets": 97,
       "data": 2,
-      "shell": 81
+      "shell": 83
     },
     "typeBytes": {
-      "docs": 7278422,
+      "docs": 7314654,
       "other": 222807,
-      "config": 706282,
-      "code": 3740515,
-      "tests": 1431766,
+      "config": 706568,
+      "code": 3760240,
+      "tests": 1451116,
       "assets": 5818499,
       "data": 158790,
-      "shell": 286155
+      "shell": 301165
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "7eedcaabb4b1c02bba68ffc27b1b60d81da8126e55ac3a6d7107831ba1378395"
+    "hash": "37280895c63a83d658fe3560b6c04ad2ec658604f421ae0ba2bd99ef9c991226"
   },
   "modules": [
     {
@@ -459,13 +459,13 @@
     {
       "id": "PL-35",
       "name": "@stratum/session-handoff",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "path": "infra/dsh-session-handoff",
       "description": "Handoff reminder and one-click reopen of a fresh session with a file prompt",
       "status": "🕓 2026-12-16: пакет+тесты; live-установка после мержа",
       "files": 8,
-      "bytes": 24354,
-      "hash": "4c71bac1e1a458c66ecad0cdd7c23426f3a8d16a77d59bcb64f789a9b31b7444",
+      "bytes": 34474,
+      "hash": "291ad81e5ae50b5915cfca33529449cffe68946b6ef58019005b6a2a4888ed4f",
       "source": "package"
     },
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 10862,
-      "sha256": "178962f62be278a5d0d3b0858a3b9fea3532558246eab80a94fc71590af3095c"
+      "bytes": 13459,
+      "sha256": "7fad126599b5f1f7e8cbb07611d9430afdeabc8b30c2b9ea3cdea655f04748af"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -793,6 +793,18 @@
       "type": "config",
       "bytes": 563,
       "sha256": "c8a8db34686817c5b7afad3cd67292b4c5312242f276f75e95d1bbf614d284ac"
+    },
+    {
+      "path": "docs/compose-drift.md",
+      "type": "docs",
+      "bytes": 3583,
+      "sha256": "4d8cb6a4b92813cd2e9daf014b589de730d964be73dcf522ab82ccc08ef5e12c"
+    },
+    {
+      "path": "docs/compose-secrets.md",
+      "type": "docs",
+      "bytes": 4621,
+      "sha256": "705dd9ea7c1b5f8889042d6b1617aa62d2bd57932a764ae4b4f62f8c54299afe"
     },
     {
       "path": "docs/control-and-safety.md",
@@ -983,8 +995,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 109774,
-      "sha256": "a12d51c31039805edc8b549781de3e08a27593b8237e3d56e4a824dbc699b8da"
+      "bytes": 110542,
+      "sha256": "a5077bdc69c142ee2e24d8157588140f1f594afe257c2565061d40dbe1c764e8"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2093,8 +2105,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 170812,
-      "sha256": "a3287b97452960581decceef281891e46e83d3455f4316c1bb9f0c891f260807"
+      "bytes": 176836,
+      "sha256": "7e42036362a545aaafcee77ac1c1b2ed187e2e2bff7eec40158f541afdd5b768"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2215,6 +2227,12 @@
       "type": "docs",
       "bytes": 16274,
       "sha256": "4c058ada5a8680480f87ebf1c4216749d4efdddab6e1c5764b3b9fcadd273b1c"
+    },
+    {
+      "path": "docs/npm-upstream-keepalive.md",
+      "type": "docs",
+      "bytes": 5210,
+      "sha256": "832ceba3ff1184ba218f14e78b897e66be6dd8f96ce2b5a50ffe7ce3f6eb40b0"
     },
     {
       "path": "docs/offsite-backup.md",
@@ -2405,8 +2423,8 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 15811,
-      "sha256": "60a66695da65fd7ee544b8baec50830c89a8b17383bdb0e7d53cb11a5d4c230b"
+      "bytes": 15865,
+      "sha256": "dc33ac304da78641d4efeaa1f3f27e80bda5fbca3cbf08113256a21b13ee13bc"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
@@ -2633,8 +2651,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 46549,
-      "sha256": "3d58c83a553816d39a5d489466879ebd83f6ee1b02fcee082949ca0e81cc5107"
+      "bytes": 47445,
+      "sha256": "f3ce0dc68793ce2a007e51acdb1c2a4a8b1672d507713fcb6ed51e398761b766"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -2669,8 +2687,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 18845,
-      "sha256": "3d18c5a4f7bbffe46e00e17ce440cdd9cea65726c63f00f7376e368e90ae1119"
+      "bytes": 19077,
+      "sha256": "4607fd88134dad428c11518399aa29585c2ff51fac2bed558259fb9f06254c62"
     },
     {
       "path": "docs/portal/rules.md",
@@ -2771,8 +2789,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 21857,
-      "sha256": "e4e67605584c7c73576805e59663d5e93777ed385aa40fd0167c7962a53762da"
+      "bytes": 24454,
+      "sha256": "e6b0c2c5e2c277f21dd0a68373423cb513193f34e0b8245c4629d37b6673e610"
     },
     {
       "path": "docs/preflight.md",
@@ -3193,6 +3211,12 @@
       "type": "docs",
       "bytes": 20126,
       "sha256": "43c2bef2f031ba3b8a508243575a01aac49b24057f35ce5c3a0dc187bc34e3d5"
+    },
+    {
+      "path": "docs/reports/2026-12-17-access-audit.md",
+      "type": "docs",
+      "bytes": 3629,
+      "sha256": "c077bacca6bec8011686cbcf5deb68998c024a3b7d8ae2fb356d72f73d0f197b"
     },
     {
       "path": "docs/reports/2026-12-17-server-dispatcher-concept.md",
@@ -4875,10 +4899,16 @@
       "sha256": "8b22a822d7c89285bb892ae8f491df5a3e98d77d1ec7aec36c0298ac0d283e3b"
     },
     {
+      "path": "docs/sessions/2026-12-17-session-budget.md",
+      "type": "docs",
+      "bytes": 4938,
+      "sha256": "dca1158970f7d235208967b5bf8cfe93e27a82b0853a99734d3213c4ccba569e"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 38520,
-      "sha256": "c7d6b00fe7ff5610c8213ebd417ef7ca00846fb82fd5422f5876a9c0100ebf61"
+      "bytes": 38677,
+      "sha256": "558d7bdeb3f6c40647ce8acb505d27a2da3128bc1499e3d67fb22869c0aa68b9"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6443,14 +6473,14 @@
     {
       "path": "infra/dsh-session-handoff/CHANGELOG.md",
       "type": "docs",
-      "bytes": 643,
-      "sha256": "513df26a84fc3c96ba05185531a37108796ac0d5bc6891ef52e22aa5c34b594b"
+      "bytes": 1155,
+      "sha256": "7c9ba34472f356770555ef4df28f80f674677929399aa71a8a59bcbf8731e5f6"
     },
     {
       "path": "infra/dsh-session-handoff/client.js",
       "type": "code",
-      "bytes": 5301,
-      "sha256": "95d77f23f9e9efed3751939feedd6ae9e3a6406a0497fa417f9701fb553a353d"
+      "bytes": 8907,
+      "sha256": "a1ab4b3e1a42ed98724f6d2deda467e68eef075093f43dcaf7f7cda2c92cd2b6"
     },
     {
       "path": "infra/dsh-session-handoff/cordis.patch.yml",
@@ -6467,26 +6497,26 @@
     {
       "path": "infra/dsh-session-handoff/index.js",
       "type": "code",
-      "bytes": 10192,
-      "sha256": "b434e79d1f6690e88739c4a83a3de12331902b36587b078fb5030bb515f5cfc5"
+      "bytes": 12021,
+      "sha256": "07c046d3fd35d6309749681886b1d5e8dc4d91e8aa635fb315a48c2c8aa4c221"
     },
     {
       "path": "infra/dsh-session-handoff/package.json",
       "type": "config",
       "bytes": 796,
-      "sha256": "399d7ed27bea79c9be724fce3a6e42d48c5dfb3697293872fb4582535e19f971"
+      "sha256": "6489926a61c32416ca6ca1e756a005285f8330bf71ff53e73d25f4b43e559d88"
     },
     {
       "path": "infra/dsh-session-handoff/README.md",
       "type": "docs",
-      "bytes": 1550,
-      "sha256": "12489334f79c6525a15ac63180962b4440015011eabc9d69d2d62f4e00b29d33"
+      "bytes": 2250,
+      "sha256": "f00ec477f30c473da28668358ed4d4a661e828e70a047091648df5e5cc1293bb"
     },
     {
       "path": "infra/dsh-session-handoff/test/session-handoff.test.mjs",
       "type": "tests",
-      "bytes": 5474,
-      "sha256": "e7714449d4a9fc72934895260f1f242739702d2ab26ea781b349127eeceb0bb1"
+      "bytes": 8947,
+      "sha256": "04eb0eb61a83cffe4257ebf23ea154a18758dfbb880066a405db413ea34ce70c"
     },
     {
       "path": "infra/dsh-spiral-guards/CHANGELOG.md",
@@ -10551,6 +10581,12 @@
       "sha256": "0954c1489eccdb91102f93a6f463f8e128f089640b294e04e5bc33309014b908"
     },
     {
+      "path": "scripts/access-audit.sh",
+      "type": "shell",
+      "bytes": 2804,
+      "sha256": "f383e369357de03fca2420c598ccc5f535d986f0b3efdfd2857ad6e60b7e9d17"
+    },
+    {
       "path": "scripts/admin-scripts-catalog.mjs",
       "type": "code",
       "bytes": 6118,
@@ -10837,6 +10873,30 @@
       "type": "code",
       "bytes": 6122,
       "sha256": "946169297520002951d245e421cdfd338d0449eec6df41d60fb05170be6b8837"
+    },
+    {
+      "path": "scripts/compose-drift.mjs",
+      "type": "code",
+      "bytes": 7337,
+      "sha256": "263c5235b59a30311d794e2f77e59a82ae7f1949d3a808df404716e199eea075"
+    },
+    {
+      "path": "scripts/compose-drift.test.mjs",
+      "type": "tests",
+      "bytes": 5612,
+      "sha256": "f265a2384258da1c18bc43563d3164c519433f94a0563e3237623c5abce6382f"
+    },
+    {
+      "path": "scripts/compose-secrets-scan.mjs",
+      "type": "code",
+      "bytes": 6953,
+      "sha256": "c3950de12f881d5bd4b0cee72ce5d2ae55d11e22c433b087f8bc72c22ded4339"
+    },
+    {
+      "path": "scripts/compose-secrets-scan.test.mjs",
+      "type": "tests",
+      "bytes": 3089,
+      "sha256": "90970f59e98d6ff098e57f3e1d15fde76f13b63e6d006d9db36f3c680bd7286d"
     },
     {
       "path": "scripts/context-budget.mjs",
@@ -11737,6 +11797,18 @@
       "type": "code",
       "bytes": 3702,
       "sha256": "12bddf963ad443d91ff5d7a7b7856c2b7748f93ab0ccbbc7a981377d265155f4"
+    },
+    {
+      "path": "scripts/npm-upstream-keepalive.sh",
+      "type": "shell",
+      "bytes": 12206,
+      "sha256": "e5c0eb6241b920d3158082b3c0a4bb94afb962cc2d9f412c78f99caa75bf93ae"
+    },
+    {
+      "path": "scripts/npm-upstream-keepalive.test.mjs",
+      "type": "tests",
+      "bytes": 7176,
+      "sha256": "aa4c74a36f13d370e4b90d2bce6d611de2de05453a18a249519a5eef34381a07"
     },
     {
       "path": "scripts/one-gate.mjs",

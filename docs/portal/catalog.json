@@ -379,8 +379,8 @@
       "kind": "plugin",
       "slug": "session-handoff",
       "title": "@stratum/session-handoff — переход в новую сессию",
-      "version": "0.2.0",
-      "summary": "Handoff ≤40 строк, кнопка переоткрытия и необязательный черновик локальной ИИ.",
+      "version": "0.2.2",
+      "summary": "Рамка бюджета сессии (контекст/кэш/экономия), handoff ≤40 строк, кнопка переоткрытия и черновик локальной ИИ.",
       "doc": "infra/dsh-session-handoff/README.md"
     },
     {

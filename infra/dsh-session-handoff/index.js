@@ -9,9 +9,15 @@ import zlib from 'node:zlib'
 
 export const name = 'stratum-session-handoff'
 export const inject = ['connection']
-export const VERSION = '0.2.1'
+export const VERSION = '0.2.2'
 export const HANDOFF_AI_TIMEOUT_MS = 12000
 export const HANDOFF_AI_NUM_PREDICT = 80
+export const FRESH_PROMPT_TOKENS = 26000
+export const DEFAULT_CONTEXT_WINDOW = 1048576
+export const CONTEXT_PCT_LIMIT = 65
+export const REQUESTS_LIMIT = 25
+export const PRESSURE_LIMIT = 80000
+export const SAVINGS_LIMIT = 60000
 const ROUTES = '/api/stratum-session-handoff'
 const SESSION_ID_RE = /^[A-Za-z0-9_-]{3,}$/
 
@@ -48,14 +54,48 @@ function short(text, max) {
   return s.length > max ? s.slice(0, max - 1) + '…' : s
 }
 
+function num(v) {
+  const n = Number(v)
+  return Number.isFinite(n) && n > 0 ? n : 0
+}
+
+function round1(n) { return Math.round(n * 10) / 10 }
+
+export function sessionBudget({ usage = null, contextWindow = DEFAULT_CONTEXT_WINDOW, requests = 0 } = {}) {
+  const cw = Number(contextWindow) > 0 ? Number(contextWindow) : DEFAULT_CONTEXT_WINDOW
+  const input = num(usage?.inputTokens)
+  const cacheRead = num(usage?.cacheReadTokens)
+  const cacheWrite = num(usage?.cacheWriteTokens)
+  const pressure = input + cacheRead + cacheWrite
+  const rawPct = cw > 0 ? (pressure / cw) * 100 : 0
+  const savingsPerStep = Math.max(0, pressure - FRESH_PROMPT_TOKENS)
+  const savingsNext5 = savingsPerStep * 5
+  const reminder = rawPct >= CONTEXT_PCT_LIMIT || (Number(requests) >= REQUESTS_LIMIT && pressure >= PRESSURE_LIMIT) || savingsPerStep >= SAVINGS_LIMIT
+  return {
+    pressure,
+    contextWindow: cw,
+    contextPct: round1(rawPct),
+    cachePct: pressure > 0 ? round1((cacheRead / pressure) * 100) : 0,
+    savingsPerStep,
+    savingsNext5,
+    reminder,
+  }
+}
+
 export function summarizeSession(file) {
   const users = []
   const assistants = []
   let requests = 0
   let title = ''
+  let usage = null
+  let contextWindow = DEFAULT_CONTEXT_WINDOW
   for (const line of readLog(file)) {
     let ev; try { ev = JSON.parse(line) } catch { continue }
     if (ev.type === 'request/header') requests += 1
+    if (ev.type === 'request/context') {
+      const cw = Number(ev.data?.contextWindow)
+      if (cw > 0) contextWindow = cw
+    }
     if (ev.type === 'user/message') {
       const t = messageText(ev).trim()
       if (t) users.push(t)
@@ -64,13 +104,15 @@ export function summarizeSession(file) {
     if (ev.type === 'assistant/message') {
       const t = messageText(ev).trim()
       if (t) assistants.push(t)
+      if (ev.data?.usage && typeof ev.data.usage === 'object') usage = ev.data.usage
     }
     if (ev.type === 'session/title' || ev.type === 'title/set') {
       const t = ev.data?.title || ev.data?.text || ''
       if (t) title = short(t, 72)
     }
   }
-  return { title, users, assistants, requests, messages: users.length }
+  const budget = sessionBudget({ usage, contextWindow, requests })
+  return { title, users, assistants, requests, messages: users.length, usage, ...budget }
 }
 
 export function openDebts(root) {
@@ -194,10 +236,10 @@ export function apply(ctx, config = {}) {
       if (sessionId && !SESSION_ID_RE.test(sessionId)) return json({ ok: false, error: 'bad-session' }, 400)
       try {
         const file = sessionId ? findLogs(sessionsDir, sessionId)[0] || '' : newestLog(sessionsDir)
-        if (!file) return json({ ok: true, sessionId, messages: 0, requests: 0, reminder: true })
+        if (!file) return json({ ok: true, sessionId, messages: 0, requests: 0, ...sessionBudget(), reminder: false })
         const s = summarizeSession(file)
-        return json({ ok: true, sessionId, title: s.title, messages: s.messages, requests: s.requests, reminder: s.messages >= 3 || s.requests >= 12 })
-      } catch { return json({ ok: true, sessionId, messages: 0, requests: 0, reminder: true }) }
+        return json({ ok: true, sessionId, title: s.title, messages: s.messages, requests: s.requests, pressure: s.pressure, contextWindow: s.contextWindow, contextPct: s.contextPct, cachePct: s.cachePct, savingsPerStep: s.savingsPerStep, savingsNext5: s.savingsNext5, reminder: s.reminder })
+      } catch { return json({ ok: true, sessionId, messages: 0, requests: 0, ...sessionBudget(), reminder: false }) }
     },
   }
   const makeRoute = {

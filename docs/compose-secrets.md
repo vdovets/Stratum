@@ -1,0 +1,70 @@
+# Literal-секреты в compose: скан без печати значений (17.12.2026)
+
+P1-долг из отчёта «индустриальный стандарт»: literal-пароли в live-compose
+plane/beszel. Скрипт `scripts/compose-secrets-scan.mjs` ищет такие литералы в
+`environment`-подобных присваиваниях compose (repo + live Portainer) и печатает
+**только имя ключа, стек и номер строки** — значения не выводятся и не
+сохраняются. Секреты в отчёте/чате не появляются; для проверки формы файла —
+`bash scripts/secret-shape.sh <путь>`.
+
+## Запуск
+
+```bash
+node scripts/compose-secrets-scan.mjs --check                 # exit 1 при находках
+node scripts/compose-secrets-scan.mjs --check --json          # машинный отчёт
+node scripts/compose-secrets-scan.mjs --check --repo-only     # без Portainer
+node scripts/compose-secrets-scan.mjs --check --stack plane
+node scripts/compose-secrets-scan.mjs --check --out var/compose-secrets.json
+```
+
+Токен — `/run/secrets/portainer-token` (`PORTAINER_TOKEN_FILE`), база —
+`PORTAINER_URL`, endpoint — `PORTAINER_ENDPOINT` (по умолчанию `3`).
+
+## Что считается литералом
+
+- Ключ похож на секрет: `password|passwd|pwd|secret|token|api_key|apikey|
+  access_key|private_key|client_secret|credential|auth|_pass|_key`
+  (точное `KEY` тоже — beszel), кроме безопасных суффиксов
+  `_file|_path|_dir|_name|_user|_username|_enabled|_ttl|_expiry|_timeout|_url|_limit`.
+- Значение не пустое, не `true/false/null`, не ссылка `${VAR}`, `$VAR`,
+  `$VAR:-default`, не `/run/secrets/...` и не `secrets/...`.
+- Сканируются и обычные `environment:`, и YAML-якоря `x-*-env: &anchor`
+  (plane), и список `- KEY=value`.
+
+Ложные срабатывания возможны для несекретных ключей с `KEY/PASS/AUTH` в имени —
+проверять по имени ключа и назначению сервиса, значения читать только через
+`secret-shape.sh`/на хосте, не в чат.
+
+## Срез 17.12 (живой read-only прогон)
+
+`hits=7 repo=0 live=7`:
+
+- `beszel`: `KEY` (строка 38), `TOKEN` (строка 39).
+- `plane`: `POSTGRES_PASSWORD` (5), `MINIO_ROOT_PASSWORD` (21), `AWS_ACCESS_KEY_ID`
+  (25), `AWS_SECRET_ACCESS_KEY` (26), `RABBITMQ_DEFAULT_PASS` (46).
+
+Значения не печатались и в отчёт не записывались. В репозитории литералов нет
+(`repo=0`) — то есть долг ровно в live-конфигах Portainer.
+
+## План закрытия (P1.1, ещё НЕ выполнен)
+
+1. **Ротация**: после переноса каждый из 7 секретов заменить новым (сначала
+   согласовать связность: Postgres/MinIO/RabbitMQ — пароли в сервисах plane;
+   beszel KEY/TOKEN — ключ и токен агента/сервера). Старые считать
+   скомпрометированными. Значения — только на хосте/в Portainer, не в git/чате.
+2. **Перенос**: Docker secrets (`/run/secrets/...`, `secrets:` в compose) или
+   Portainer env (`${VAR}`) — по правилу подписанных стеков; repo compose
+   обновить с ссылками `${VAR}`/`secrets:` и комментариями.
+3. **Выкладка**: бэкап стека (`portainer-stack.mjs export`), применение через
+   Portainer, пересоздание сервисов, проверка входа Plane/Beszel, затем
+   `compose-secrets-scan.mjs --check` → `hits=0`, дрейф — `compose-drift.mjs`.
+4. **Журнал**: `docs/history/` после выкладки; до этого — только план.
+
+Применение меняет прод-конфиги и требует явного «да» владельца + окна
+обслуживания (перезапуск plane-сервисов/агента beszel).
+
+## Проверки
+
+- `node --test scripts/compose-secrets-scan.test.mjs` — 3/3 (юниты + repo-only
+  CLI; проверяется отсутствие значений в stdout).
+- Живой `--check` на 17.12 — 7 находок, отчёт выше.
