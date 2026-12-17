@@ -68,3 +68,13 @@ node scripts/compose-secrets-scan.mjs --check --out var/compose-secrets.json
 - `node --test scripts/compose-secrets-scan.test.mjs` — 3/3 (юниты + repo-only
   CLI; проверяется отсутствие значений в stdout).
 - Живой `--check` на 17.12 — 7 находок, отчёт выше.
+
+## Перенос в Portainer Env (17.12.2026)
+
+- Скрипт `scripts/compose-secrets-migrate.mjs`: `--plan` (только ключи/строки),
+  `--apply` (бэкап 600 в `inbox/backups/<штамп>-secrets-migrate/` → замена literal на
+  `${KEY}` + KEY в Portainer Env → проверка → авто-откат), `--rollback <каталог>`.
+- Тесты `scripts/compose-secrets-migrate.test.mjs` — 3/3 (mock Portainer; значения не в stdout).
+- Живой `--plan` 17.12: beszel — KEY@38, TOKEN@39 (env-add); plane — POSTGRES_PASSWORD@5
+  (env-match) + MINIO_ROOT_PASSWORD@21, AWS_ACCESS_KEY_ID@25, AWS_SECRET_ACCESS_KEY@26,
+  RABBITMQ_DEFAULT_PASS@46 (env-add). Применение — после мержа PR; ротация значений — следующий шаг.

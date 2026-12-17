@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T08:55:22.187Z",
-  "commit": "dd1ffa10",
+  "generatedAt": "2026-12-17T08:58:05.324Z",
+  "commit": "996f6271",
   "totals": {
-    "files": 2030,
-    "bytes": 19753487,
+    "files": 2033,
+    "bytes": 19773110,
     "byType": {
-      "docs": 901,
+      "docs": 902,
       "other": 33,
       "config": 249,
-      "code": 406,
-      "tests": 258,
+      "code": 407,
+      "tests": 259,
       "assets": 97,
       "data": 2,
       "shell": 84
     },
     "typeBytes": {
-      "docs": 7329286,
+      "docs": 7334054,
       "other": 222807,
       "config": 706568,
-      "code": 3760240,
-      "tests": 1451609,
+      "code": 3769286,
+      "tests": 1457418,
       "assets": 5818499,
       "data": 158790,
       "shell": 305688
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "002aaf29194b0f5c2cd64d395b183cd44b6f8b5d10845fedc7952380b7a670c9"
+    "hash": "c680bebddf22af1dbdbaf32d0390c605810ecaf78f7baf3acc22945753fd1584"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 14199,
-      "sha256": "828665075ab46f8c34bbf1565d0081ed35b530b00a4d88056fc18a2b8a769e2f"
+      "bytes": 14867,
+      "sha256": "d8fbb3c8f734532d22413fa757707fbce1f63709359d9f2c876860d709df1f36"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -803,8 +803,8 @@
     {
       "path": "docs/compose-secrets.md",
       "type": "docs",
-      "bytes": 4621,
-      "sha256": "705dd9ea7c1b5f8889042d6b1617aa62d2bd57932a764ae4b4f62f8c54299afe"
+      "bytes": 5446,
+      "sha256": "689203ad06ba19f2ba721ef75bb7e47b54e232b4d35c0a5f3f59c22fadcb46ce"
     },
     {
       "path": "docs/control-and-safety.md",
@@ -2807,8 +2807,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 25194,
-      "sha256": "b1f9f9ccebf1f81cd2aa90069d6790117fbbc826e21e8d1b51e42e7f05f7d508"
+      "bytes": 25862,
+      "sha256": "e885e4cb870161bf8d7a869931b791be53c48fcd17979909b6b6965deb00163f"
     },
     {
       "path": "docs/preflight.md",
@@ -4929,6 +4929,12 @@
       "sha256": "938eacf99fab825b591d71892b168e1146096da50da2649c40a9537dc98f31aa"
     },
     {
+      "path": "docs/sessions/2026-12-17-secrets-migrate-1.md",
+      "type": "docs",
+      "bytes": 2445,
+      "sha256": "0a702be1ada960c3f92939a76c19b24e86b79cbf96571b054ae768368cab3dbc"
+    },
+    {
       "path": "docs/sessions/2026-12-17-session-budget.md",
       "type": "docs",
       "bytes": 4938,
@@ -4937,8 +4943,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 39018,
-      "sha256": "5f1c2e5a78c5746ba510378019bbbd43020c3436ceb72b927760dd8e96264707"
+      "bytes": 39180,
+      "sha256": "84d67b38d717d8bd96352e6023f5dd26e72ab1d62c0926c8e16eef50f61efc0d"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -10921,6 +10927,18 @@
       "type": "tests",
       "bytes": 5612,
       "sha256": "f265a2384258da1c18bc43563d3164c519433f94a0563e3237623c5abce6382f"
+    },
+    {
+      "path": "scripts/compose-secrets-migrate.mjs",
+      "type": "code",
+      "bytes": 9046,
+      "sha256": "2afaef0c9f88156ef16781b9c957b0aa6479e5df113b87ed59924a2eedae983d"
+    },
+    {
+      "path": "scripts/compose-secrets-migrate.test.mjs",
+      "type": "tests",
+      "bytes": 5809,
+      "sha256": "3b334f566d44c1b853f58e1f3e9749f35a2e394a6a8736f70e8954248aeab86a"
     },
     {
       "path": "scripts/compose-secrets-scan.mjs",
