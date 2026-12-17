@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T14:17:51.045Z",
-  "commit": "652aef49",
+  "generatedAt": "2026-12-17T14:18:41.999Z",
+  "commit": "86e6955f",
   "totals": {
     "files": 2109,
-    "bytes": 20221502,
+    "bytes": 20222880,
     "byType": {
       "docs": 950,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 89
     },
     "typeBytes": {
-      "docs": 7560240,
+      "docs": 7561618,
       "other": 224935,
       "config": 728298,
       "code": 3893441,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "5a473affcd0afbdfc072fa3dd0cc1ab2ad3c5c14f0ca09340e6ddc0d51f64093"
+    "hash": "bd174bb83c6bee3a209b9b489f261e13232dfeee010271a93b1b88db46696446"
   },
   "modules": [
     {
@@ -2549,8 +2549,8 @@
     {
       "path": "docs/portal/bot-features.md",
       "type": "docs",
-      "bytes": 17145,
-      "sha256": "b32915c2a91a377983f085a397fd0e728669c0f8f678946b7fd4501eb619b28a"
+      "bytes": 18354,
+      "sha256": "3d3b752301cdbc4f479382506495d339c256208d34ebd3742d6ffcf113579a25"
     },
     {
       "path": "docs/portal/bot-flow.svg",
@@ -2562,7 +2562,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 113473,
-      "sha256": "026e36ca4533a3da39a892c41039bff2f3e753c7b1768c69c5c944c65a92e8da"
+      "sha256": "fe10aad0ed49c3d16cbb37abbe1048336afc8aa030e2f66b89b4f198e0c7b57e"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2579,8 +2579,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 54438,
-      "sha256": "2e93630bb5467c62d56153f8141328c4aa1e7985a3fa254640d77ffdd7b666cb"
+      "bytes": 54607,
+      "sha256": "7c2b78a77b75f61599fcd912fa7b9b2c6fd5c51e94c27405a02bd30ebb435ee7"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2592,7 +2592,7 @@
       "path": "docs/portal/claims.json",
       "type": "config",
       "bytes": 1176,
-      "sha256": "e32ddb96cd00b95082273dc42f4a87f92cf1bc88fc14062fe75286928f48fa0c"
+      "sha256": "7897b2b4894da22de8d7f8f5a245c24b55fe89deff98455f65583d7d8742140a"
     },
     {
       "path": "docs/portal/code_page.py",
