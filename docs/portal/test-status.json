@@ -1,6 +1,6 @@
 {
   "_comment": "Статусы прогона тестов бота: pass | fail | todo. note — короткая пометка (причина, ветка, время). Правит агент по отчётам владельца, страница /map.html собирается из этого файла.",
-  "_updated": "2026-12-17T16:02+03:00",
+  "_updated": "2026-12-17T16:03+03:00",
   "T-00.5": {
     "status": "pass",
     "note": "проверено агентом 2026-12-01 21:27Z: /health JSON ok, version 1.6.1, mirror/reconnects/stale на месте"
@@ -256,5 +256,25 @@
   "T-77": {
     "status": "pass",
     "note": "2026-12-17 live (1.33.2): /logs tgbridge 20 — «последние 20 строк», фрагменты логов моста — PASS"
+  },
+  "T-104": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2): /metrics после /unbind — mirror.failed 0, реконнектов 0, stale 0 — PASS (финальную перепроверку повторить в конце)"
+  },
+  "T-105": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2): HTTP /health — ok, active 0, queued 0, stale 0, тем 1 — PASS"
+  },
+  "T-106": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2): /queue после /unbind — «Эта тема: свободна…», очередь бота 0, выполняется 0 из 2 — PASS"
+  },
+  "T-107": {
+    "status": "pass",
+    "note": "2026-12-17 live: логи tgbridge-test за 25 мин — 0 строк execute:/api cancel:/mirror: не доставлено — PASS"
+  },
+  "T-108": {
+    "status": "pass",
+    "note": "2026-12-17 live: state.json — bindings 1 active / 0 stale, inflight 0, queue отсутствует — PASS"
   }
 }
