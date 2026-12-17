@@ -13,6 +13,7 @@
  *   node scripts/memory.mjs --query "…" [--json] [--limit 5] [--no-build]
  *   node scripts/memory.mjs --build [--force]           # собрать/дополнить индекс
  *   node scripts/memory.mjs --stats                     # файлы, фрагменты, размер
+ *   node scripts/memory.mjs --maintenance               # PRAGMA integrity_check + optimize FTS5 + VACUUM
  *   node scripts/memory.mjs --accept                    # 8 вопросов 12.12, порог 6/8
  *   опции: --root <репозиторий> --index <файл БД> --recall <corpus.tsv>
  *
@@ -48,7 +49,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const ROOT = path.resolve(HERE, '..')
 export const INDEX_VERSION = 1
 export const DEFAULT_INDEX = path.join(ROOT, '.cache', 'memory', 'memory.sqlite')
-export const DEFAULT_RECALL = '/tmp/recall/corpus.tsv'
+export const DEFAULT_RECALL = process.env.RECALL_OUT || path.join(ROOT, '.cache', 'recall', 'corpus.tsv')
 export const CHUNK_CHARS = 2000
 /** Сколько символов реплики recall индексируем: каталог должен оставаться лёгким. */
 /** Сколько символов реплики recall индексируем: каталог должен оставаться лёгким. */
@@ -425,6 +426,30 @@ export function search({ root = ROOT, indexPath = null, recallPath = DEFAULT_REC
   }
 }
 
+/** Тяжёлое обслуживание FTS5: integrity_check, optimize, VACUUM (ночной регламент, 17.12). */
+export function maintenance({ root = ROOT, indexPath = null } = {}) {
+  const dbFile = indexPath || path.join(root, '.cache', 'memory', 'memory.sqlite')
+  if (!fs.existsSync(dbFile)) throw new Error(`индекса нет: ${dbFile} — соберите: node scripts/memory.mjs --build`)
+  const started = Date.now()
+  const db = openDb(dbFile)
+  try {
+    const rows = db.prepare('PRAGMA integrity_check').all()
+    const integrity = rows.map((r) => Object.values(r)[0]).join('; ')
+    const ok = integrity === 'ok'
+    let optimized = false
+    let vacuumed = false
+    if (ok) {
+      db.exec("INSERT INTO memory_fts(memory_fts) VALUES('optimize')")
+      optimized = true
+      db.exec('VACUUM')
+      vacuumed = true
+    }
+    return { ok, integrity, optimized, vacuumed, index: dbFile, sizeBytes: fs.statSync(dbFile).size, ms: Date.now() - started }
+  } finally {
+    db.close()
+  }
+}
+
 /** 8 вопросов из обсуждения 12.12 (сессия 1a77d09c), ожидаемые документы — оттуда же. */
 export const ACCEPTANCE = [
   { q: 'Почему выбрали Plane', expected: 'docs/opensource-task-system.md' },
@@ -481,6 +506,7 @@ function parseArgs(argv) {
     if (a === '--build') opts.build = true
     else if (a === '--force') opts.force = true
     else if (a === '--stats') opts.stats = true
+    else if (a === '--maintenance') opts.maintenance = true
     else if (a === '--accept') opts.accept = true
     else if (a === '--json') opts.json = true
     else if (a === '--no-build') opts.noBuild = true
@@ -505,22 +531,22 @@ function parseArgs(argv) {
     else return { error: `лишний аргумент: ${a}` }
   }
   if (opts.help) return opts
-  const modes = [opts.build, opts.stats, opts.accept, opts.query != null].filter(Boolean).length
-  if (modes === 0) return { error: 'нужен режим: запрос текстом, --query, --build, --stats или --accept' }
-  if (modes > 1) return { error: 'укажите один режим: запрос, --build, --stats или --accept' }
+  const modes = [opts.build, opts.stats, opts.accept, opts.maintenance, opts.query != null].filter(Boolean).length
+  if (modes === 0) return { error: 'нужен режим: запрос текстом, --query, --build, --stats, --maintenance или --accept' }
+  if (modes > 1) return { error: 'укажите один режим: запрос, --build, --stats, --maintenance или --accept' }
   if (opts.query === '') return { error: 'пустой запрос' }
   return opts
 }
 
 function usage() {
   return [
-    'использование: node scripts/memory.mjs [опции] ["вопрос" | --query "вопрос" | --build | --stats | --accept]',
+    'использование: node scripts/memory.mjs [опции] ["вопрос" | --query "вопрос" | --build | --stats | --maintenance | --accept]',
     '  --json        JSON: {outcome, query, snapshot, fragments[]}',
     '  --limit N     сколько фрагментов (по умолчанию 5)',
     '  --no-build    не обновлять индекс перед поиском',
     '  --root DIR    корень репозитория (для проверки на копии)',
     '  --index FILE  файл индекса (по умолчанию <root>/.cache/memory/memory.sqlite)',
-    '  --recall FILE выжимка истории (по умолчанию /tmp/recall/corpus.tsv)',
+    '  --recall FILE выжимка истории (по умолчанию .cache/recall/corpus.tsv)',
   ].join('\n')
 }
 
@@ -540,6 +566,12 @@ export function main(argv = process.argv.slice(2)) {
     if (opts.json) console.log(JSON.stringify(stats, null, 2))
     else console.log(`индекс: ${stats.index}\nфайлов ${stats.files}, обновлено ${stats.indexed}, без изменений ${stats.skipped}, удалено ${stats.removed}, фрагментов ${stats.totalChunks}, recall ${stats.recall?.chunks ?? 0}${stats.recall?.skipped ? ' (без изменений)' : ''}\nразмер ${(stats.sizeBytes / 1024).toFixed(0)} КБ, ${stats.ms} мс`)
     return 0
+  }
+  if (opts.maintenance) {
+    const res = maintenance(common)
+    if (opts.json) console.log(JSON.stringify(res, null, 2))
+    else console.log(`обслуживание: integrity ${res.integrity}, optimize ${res.optimized ? 'да' : 'нет'}, vacuum ${res.vacuumed ? 'да' : 'нет'}, ${res.sizeBytes} байт, ${res.ms} мс`)
+    return res.ok ? 0 : 1
   }
   if (opts.stats) {
     const stats = build({ ...common })

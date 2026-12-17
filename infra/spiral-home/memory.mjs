@@ -20,7 +20,7 @@ const STALE_RECALL_HOURS = 24
 const STALE_LOCAL_HOURS = 24
 const HIT1_TARGET = 8
 const HIT5_TARGET = 10
-const DEFAULT_RECALL = '/tmp/recall/corpus.tsv'
+const defaultRecall = (root) => process.env.RECALL_OUT || join(root, '.cache', 'recall', 'corpus.tsv')
 let recallCache = { file: '', mtimeMs: 0, size: 0, stats: null }
 
 function readJson(path) {
@@ -369,7 +369,7 @@ function semanticIndex(root, now) {
 }
 
 function sessionHistory(root, now, recallPath) {
-  const file = recallPath || process.env.RECALL_OUT || DEFAULT_RECALL
+  const file = recallPath || defaultRecall(root)
   if (!existsSync(file)) {
     return {
       id: 'recall',
@@ -380,7 +380,7 @@ function sessionHistory(root, now, recallPath) {
       center: { label: 'выжимка', value: '—' },
       rings: [],
       stats: [{ label: 'Выжимка', value: 'не найдена (соберите: node scripts/recall.mjs --build)' }],
-      notes: ['Выжимка живёт только в /tmp (права 600); сюда попадают только счётчики.'],
+      notes: [`Выжимка лежит в ${file} (права 600); сюда попадают только счётчики.`],
       tables: [
         { label: 'Файл выжимки', value: `${file} не найден` },
         { label: 'Хранилище', value: file.startsWith('/tmp/') ? '/tmp — не переживает рестарт DSH' : 'постоянный путь' },
@@ -448,7 +448,7 @@ function sessionHistory(root, now, recallPath) {
     ],
     tables: [
       { label: 'Файл выжимки', value: `${file} · ${round1(bytes / 1048576)} МБ` },
-      { label: 'Хранилище', value: file.startsWith('/tmp/') ? '/tmp — эфемерно, после рестарта DSH пропадёт' : 'постоянный путь' },
+      { label: 'Хранилище', value: file.startsWith('/tmp/') && !file.startsWith(join(root, '.cache')) ? '/tmp — эфемерно, после рестарта DSH пропадёт' : 'постоянный путь' },
       { label: 'Разобрано строк Q/A', value: `${questions + answers} из ${replies}` },
       { label: 'Свежесть', value: `${hoursText(age)} из ${STALE_RECALL_HOURS} ч` },
     ],
@@ -458,7 +458,7 @@ function sessionHistory(root, now, recallPath) {
       { label: 'Доступ', value: 'только счётчики, без текста' },
     ],
     notes: [
-      'Выжимка лежит только в /tmp/recall/corpus.tsv (права 600); сюда попадают только счётчики, без текста разговоров.',
+      `Выжимка лежит в ${file} (права 600); сюда попадают только счётчики, без текста разговоров.`,
       status === 'warn' ? 'Выжимка старше суток — при следующем запросе recall обновится сама или: node scripts/recall.mjs --build.' : '',
     ].filter(Boolean),
     staleFiles: status === 'warn' ? [{ kind: 'устарела', path: file }] : [],

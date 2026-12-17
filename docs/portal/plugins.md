@@ -212,7 +212,7 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 
 ## tool-restrict для пресетов (16.12.2026)
 
-В `infra/spiral-home/presets/tool-restrict/` — Cordis-плагин для пресетов инструментов: вызывает `ctx.tools.restrict({allow, deny})` в скоупе агента (глобально нельзя — DSH бросает ошибку) и снимает ограничение при остановке через `ctx.effect` (события `dispose` в Cordis нет); пустой конфиг без `allow`/`deny` — no-op, явный `allow: []` скрывает все унаследованные глобальные инструменты. С 16.12 строка `tool-restrict` добавлена во все четыре пресета (`minimum`/`admin`/`planner`/`developer`); оценка по файлу — 2 586/15, 2 774/18, 2 774/18, 5 289/27 токенов. Живой `minimum` после deferred/tweaks — 10/≈2 942 (ledger:346), поэтому цену после вставки `tool-restrict` в профиль нужно измерить и сравнить; откат — удалить строку. Тесты — `infra/spiral-home/test/tool-restrict.test.mjs` (4/4) и `presets.test.mjs`.
+В `infra/spiral-home/presets/tool-restrict/` — Cordis-плагин для пресетов инструментов: слушает `agent/created` и вешает `agentCtx.tools.restrict({allow, deny})` через `agentCtx.effect` (глобально нельзя — DSH бросает ошибку; в preset-scope restrict маскировал и инструменты пресета — живой замер 17.12 с `allow: []` дал только `edit`/`read`, а явные имена в preset-scope не проходят проверку); пустой конфиг без `allow`/`deny` — no-op. В патчах всех четырёх пресетов (`minimum`/`admin`/`planner`/`developer`) явный `allow` своих инструментов 16/19/19/28, включая `memory_search`; оценка по файлу — 2 714/2 903/2 903/5 418 токенов. Живой замер после применения и рестарта — `docs/experiments/tool-presets.md`; откат — удалить строку. Тесты — `infra/spiral-home/test/tool-restrict.test.mjs` (5/5) и `presets.test.mjs`.
 
 - Снятие ограничения привязано к `ctx.effect`: остановка плагина или агента снимает фильтр автоматически.
 - События `dispose` в Cordis нет — подписка на него была бы мёртвой и тест проверял бы не то.
@@ -228,13 +228,13 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - Убраны скиллы, планировщик, делегация/субагенты, web, office, present и plugin-manager — меньше схемы в начале запроса.
 - MCP-клиенты в «Минимум» не входят: они подключаются только в пресетах «Админ» и «Планер».
 - Замер: `node scripts/token-report.mjs --schema` в новой сессии; смена набора инструментов сбрасывает prefix-кэш, применять только с новой сессии.
-- Живой замер 16.12: `minimum` до deferred/tweaks был **40 инструментов, ≈7,3k токенов**; после deferred/tool_search в профиле — **10 инструментов / ≈2 942** (ledger:346). В патчи 16.12 добавлен `tool-restrict` с `allow: []` — страховка от унаследованных глобальных тулов; после вставки в профиль измерить новую цену (оценка по файлу 15/2 586).
+- Живой замер 16.12: `minimum` до deferred/tweaks был **40 инструментов, ≈7,3k токенов**; после deferred/tool_search в профиле — **10 инструментов / ≈2 942** (ledger:346). `tool-restrict` 16.12 с `allow: []` в живом профиле 17.12 дал только **2 инструмента** (`edit`/`read`) — баг исправлен явным allow; после рестарта ожидается 16/19/19/28 (оценка по файлу 2 714/2 903/2 903/5 418 токенов), живой замер — в `docs/experiments/tool-presets.md`.
 - Отдельный бандл `@stratum/dsh-stratum-mcp` удалён из профиля 16.12 (оставался отключённым): инструменты Stratum доступны через сервер `stratum` MCP-шлюза.
 
 ## Пресеты «Админ»/«Планер»/«Разработчик» и вкладка «Твики» (16.12.2026)
 
 - В `infra/spiral-home/presets/` лежат `minimum.patch.yml`, `admin.patch.yml`, `planner.patch.yml`, `developer.patch.yml` — по образцу канонического `ptc.patch.yml`; MCP-клиент (`@deepseek-ai/dsh-mcp-client`, один шлюз `spiral_gateway`) есть только у «Админ» и «Планер», у «Минимум» и «Разработчик» его нет.
-- Цены схемы инструментов (оценка `scripts/preset-report.mjs`, Linux): «Минимум» 2 586, «Админ» 2 774, «Планер» 2 774, «Разработчик» 5 289 токенов; каталог — `presets/catalog.json`, проверка — `node scripts/preset-report.mjs --check`.
+- Цены схемы инструментов (оценка `scripts/preset-report.mjs`, Linux): «Минимум» 2 714, «Админ» 2 903, «Планер» 2 903, «Разработчик» 5 418 токенов; каталог — `presets/catalog.json`, проверка — `node scripts/preset-report.mjs --check`.
 - `@stratum/spiral-home` 0.5.0: вкладка **«Твики → Пресеты»** — список наборов с ценой в токенах, состоянием подключения из ростера, предупреждением «смена набора сбрасывает prefix-кэш; только новая сессия» и кнопкой «Новая сессия в режиме X» (создаёт сессию через `uiWorkspace.startSession` с `agentPreset`); снимок `/api/stratum-spiral-home/state` отдаёт `presets`.
 - `@stratum/spiral-home` 0.7.0: вкладка **«Память»** — read-only снимок здоровья в том же `/api/stratum-spiral-home/state` (кэш 30 с, без новых HTTP-запросов): блок **«Требует внимания»** с командами догона и копированием, одно кольцо показывает свежесть индекса ≤36 ч, Hit@1 ≥8/12 и Hit@5 ≥10/12; рядом 7 проверок с целями и четыре вкладки типов памяти — «Смысловой индекс», «Карта знаний», «История сессий», «Лёгкая память». На вкладках — **здоровье индексных таблиц** (JSON/замок/partial, SQLite `quick_check`/страницы/сироты/дубли/VACUUM, файлы карты и recall), **телеметрия сборки** (прогресс/ETA/таймер), файлы к пересборке (до 12), спарклайны истории из `var/state/memory-health.json` (`scripts/memory-health.mjs --record`).
   Статусы, легенды колец и подсказки «как догнать» внутри вкладки; тесты `infra/spiral-home/test/` (35) и `scripts/memory-health.test.mjs`.
@@ -337,6 +337,9 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - `@stratum/memory-local` — host-плагин с одним инструментом `memory_search` (топ-5 путей/строк/фрагментов, ≈129 токенов схемы); в `plugins` всех четырёх пресетов; установка — скриптом `scripts/dsh-install-plugins.sh` после мержа.
 - `scripts/dsh-profile-presets.mjs` — механическая вставка патчей пресетов в `cordis.patch.yml` профиля: `--check` (dry-run), `--apply` (бэкап `*.bak-presets-*` 600 → запись → проверка YAML → авто-откат), `--rollback`; старая секция `preset-minimum` заменяется без дубля; рестарт DSH — отдельно `dsh-restart-guard.mjs`.
 - Страница «Память» дополнена лёгким слоем: `docs/memory-local.md` (замер 8 вопросов 6/8, границы, откат); ночной `refresh.sh` догоняет лёгкий FTS5 и пишет историю здоровья через `scripts/memory-health.mjs --record`.
+- `@stratum/memory-local` 0.1.0 установлен в живой профиль и в `plugins` всех четырёх пресетов; пакет дополнен `DETAIL.md` и `LICENSE` (MIT) — стандарт своих плагинов теперь выполнен.
+- Выжимка `recall` — постоянный `.cache/recall/corpus.tsv` (переживает рестарт); `scripts/memory.mjs --maintenance` (integrity_check, optimize, VACUUM) и пересборка recall идут ночным `infra/memory-search/refresh.sh`.
+- Пресеты `minimum|admin|planner|developer` в живом профиле; живой замер и `memory_search` проверяются в сессии с выбранным пресетом (отчёт — `docs/experiments/tool-presets.md`).
 
 ### Spiral UI в сайдбаре (17.12.2026)
 

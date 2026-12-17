@@ -158,6 +158,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
+| Долги памяти и пресетов — recall, FTS5, memory-local, allow пресетов | `fix/memory-debts-1217` | `.worktrees/memory-debts-1217` | — | active | 2026-12-17 |
 | видимый итог «без ИИ» в плане и чате, правило R-27, инструмент и твик | `feat/session-ai-visible-1217` | `.worktrees/session-ai-visible-1217` | 981 | выложено | 2026-12-17 |
 | Handoff — оставшиеся долги после журнала, регламента и minimum | `—` | `—` | — | handoff | 2026-12-16 |
 | Handoff — память, пресеты и memory_search после мержа | `—` | `—` | — | handoff | 2026-12-16 |

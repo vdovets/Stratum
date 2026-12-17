@@ -169,3 +169,17 @@ test('memory snapshot attaches history trends for all layers', () => {
   }
   assert.deepEqual(data.types.find((type) => type.id === 'vector').trend.points, [50, 100])
 })
+
+test('recall по умолчанию — постоянный .cache/recall, не /tmp', () => {
+  const root = mkdtempSync(join(tmpdir(), 'spiral-home-recall-default-'))
+  mkdirSync(join(root, '.cache', 'recall'), { recursive: true })
+  writeFileSync(join(root, '.cache', 'recall', 'corpus.tsv'), [
+    '2026-12-12\tsess-1\tQ\tвопрос про restic',
+    '2026-12-12\tsess-1\tA\tответ про restic',
+  ].join('\n'))
+  const data = memorySnapshot(root, Date.now())
+  const recall = data.types.find((type) => type.id === 'recall')
+  assert.notEqual(recall.status, 'missing')
+  assert.ok(recall.tables.some((row) => row.label === 'Хранилище' && row.value === 'постоянный путь'))
+  assert.ok(recall.notes.some((note) => note.includes('.cache/recall/corpus.tsv')), 'notes name the persistent file')
+})

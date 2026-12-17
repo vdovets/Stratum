@@ -78,4 +78,25 @@
           - id: tool-restrict
             name: ./node_modules/@stratum/spiral-home/presets/tool-restrict/index.js
             config:
-              allow: []
+              # Явный allow своих инструментов: пустой allow в DSH скрывает и унаследованные
+              # инструменты пресета (проверено живым замером 17.12).
+              allow:
+                - bash
+                - edit
+                - read
+                - read_image
+                - write
+                - glob
+                - grep
+                - job_kill
+                - job_list
+                - job_output
+                - create_goal
+                - get_goal
+                - update_goal
+                - ask_user_question
+                - todo_write
+                - mcp__spiral_gateway__mcp_servers
+                - mcp__spiral_gateway__mcp_tools
+                - mcp__spiral_gateway__mcp_call
+                - memory_search
