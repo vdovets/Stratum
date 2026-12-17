@@ -43,6 +43,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.30",
+      "tag": "portal-v1.45.30",
+      "date": "2026-12-17",
+      "commit": "b8023e9",
+      "summary": "docs(l4): record queue and stop-introspection checks (#1041)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.3",
       "tag": "portal-v1.45.3",
       "date": "2026-12-17",
