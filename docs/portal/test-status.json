@@ -1,6 +1,6 @@
 {
   "_comment": "Статусы прогона тестов бота: pass | fail | todo. note — короткая пометка (причина, ветка, время). Правит агент по отчётам владельца, страница /map.html собирается из этого файла.",
-  "_updated": "2026-12-17T21:05+03:00",
+  "_updated": "2026-12-17T21:10+03:00",
   "T-00.5": {
     "status": "pass",
     "note": "проверено агентом 2026-12-01 21:27Z: /health JSON ok, version 1.6.1, mirror/reconnects/stale на месте"
@@ -444,5 +444,9 @@
   "T-140": {
     "status": "pass",
     "note": "2026-12-17 live (1.33.6): два POST /notify с одним dedupeKey и target General; первый {ok:true,skipped:false,fallback:false}, второй {ok:true,skipped:true,fallback:false}; /health notifications delivered 1 / skipped 1 / failed 0; в теме одна строка уведомления — PASS"
+  },
+  "T-196": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.6): новая тема #496 → /area projects/crypto → «Область темы: /workspace/projects/crypto»; /tags — «Авто: #crypto #актив»; /tag актив — «#актив — это авто-тег, вручную его не поставить» — PASS"
   }
 }
