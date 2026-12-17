@@ -450,4 +450,5 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-120 `history/2026-12-16-scripts-catalog-switches.md` | 📝 | 2026-12-16: вкладка «Скрипты», каталог 321 файла и 24 выключателя; API/nginx; глобальное правило OCR/JS/read_image |
 | DC-121 `history/2026-12-17-vision-guard-image.md` | 📝 | 2026-12-17: runtime-барьер vision и образ DSH pwm3 с tesseract; тесты 5/5 + 8/8; staging, активация в тихое окно |
 | DC-122 `history/2026-12-17-vpn-xray-xrdp.md` | 📝 | 2026-12-17: выкладка Xray/3x-ui и XRDP; inbound 8443/REALITY (4 UUID), XRDP loopback:3389; ждут RDP-пароль и проверку с ноутбука/телефона |
+| DC-123 `history/2026-12-17-step-ai-review.md` | ✅ | 2026-12-17: R-27, session-ai-review, твик, вкладка «Без ИИ», vision-guard 0.1.1; PR #981, портал 1.44.4 |
 

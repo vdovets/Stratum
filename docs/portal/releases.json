@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.44.4",
+      "tag": "portal-v1.44.4",
+      "date": "2026-12-17",
+      "commit": "371853a",
+      "summary": "feat: make per-step no-AI review visible in plan, chat and portal (#981)"
+    },
+    {
+      "project": "portal",
       "version": "1.44.3",
       "tag": "portal-v1.44.3",
       "date": "2026-12-17",

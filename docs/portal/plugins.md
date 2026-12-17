@@ -363,6 +363,12 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - Инструмент `scripts/session-ai-review.mjs` (вкладка «Инструменты»): `--write` собирает механику без ИИ и пишет уникальный файл сессии `YYYY-MM-DD-session-ai-review-<session>.md`, `--check` проверяет заполненное суждение; `@stratum/token-tweaks` 0.2.5 — галка `stepNoAiSummary` (по умолчанию вкл), потребитель `@stratum/no-ai-window` 0.2.1 добавляет напоминание в шаг.
 - В Spiral UI появилась вкладка «Без ИИ»: правило, инструмент и последний итог сессии (read-only); активация плагинов/таба — после тихого рестарта DSH.
 
+### Follow-up «Без ИИ» и защита vision-guard (17.12.2026, PR #981+)
+
+- `@stratum/vision-guard` 0.1.1 (staging `20261217-step-ai-013`): `tools.guard` проверяет только цели `write/edit` и патча `apply_patch`, а не содержимое документов; bash-команды с переменными/`ln` по `token-tweaks`/`vision-guard`/`.dsh` запрещены; fallback `tools/pre-execute` получил ту же проверку. Документы с упоминанием имён файлов (AGENTS, docs) снова редактируются.
+- `scripts/session-ai-review.mjs --check` требует ≥3 заполненных из 5 пунктов суждения с поддержкой многострочного ответа; тест проверяет наличие R-27 в AGENTS/доках/реестре и напоминание `Без ИИ (шаг)` в no-ai-window; тесты 5/5.
+- Синхронизированы docs/plan-and-goal (уникальное имя файла отчёта и `--check`), история отката на `portal-v1.44.3`, docs/dsh-plugins (37 тестов Spiral UI, token-tweaks 0.2.5), DC-123; активация плагинов — по-прежнему в тихое окно DSH.
+
 ### Runtime-барьер vision (17.12.2026)
 
 - `@stratum/vision-guard` 0.1.0 — host-барьер vision: после рестарта DSH `read_image` будет скрыт из схемы и запрещён `tools.guard`, а `agent/pre-step` заменяет новые image-блоки (до записи в журнал) на текст «сначала OCR/скрипты» (`scripts/image-info.mjs --ocr`, `pdf-text`, `web-text`); allow — только явно (`/root/.dsh/vision-guard.json`, маршрут с маркером или конфиг). Уже записанные в историю картинки не переписываются — для гарантии нужна новая/очищенная сессия.

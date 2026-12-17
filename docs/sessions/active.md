@@ -28,6 +28,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Restore-drill — живой прогон и отчёт | `docs/restore-drill-live-1` | `.worktrees/restore-drill-live-1` | — | в работе | 2026-12-17 |
 | Spiral UI — бренд в сайдбаре (плагин pwa-brand 0.4.0) | `feat/brand-spiral-ui-1` | `.worktrees/brand-spiral-ui-1` | — | в работе | 2026-12-17 |
 | Trivy — установка, еженедельный скан, отчёт | `feat/trivy-1` | `.worktrees/trivy-1` | — | в работе | 2026-12-17 |
+| follow-up после ревью PR #981 — защита vision-guard и проверка итога без ИИ | `fix/no-ai-step-followup-1217` | `.worktrees/session-ai-visible-1217` | — | в работе | 2026-12-17 |
 | runtime-барьер vision/read_image и образ DSH с OCR | `feat/vision-guard-1216` | `.worktrees/vision-guard-1216` | — | в работе | 2026-12-17 |
 | Админ-страница портала (ОС, ядро, патчи, firewall, автоматика) | `feat/admin-page-1` | `.worktrees/admin-page-1` | — | в работе | 2026-12-17 |
 | История Plane — ротация секретов и restart-политика | `docs/history-plane-1` | `.worktrees/history-plane-1` | — | в работе | 2026-12-17 |
@@ -39,7 +40,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Правка ротации Plane после инцидента AMQP_URL | `fix/plane-rotate-live-1` | `.worktrees/plane-rotate-fix-1` | — | в работе | 2026-12-17 |
 | Ротация секретов Plane — postgres и rabbitmq | `feat/plane-rotate-1` | `.worktrees/plane-rotate-1` | — | в работе | 2026-12-17 |
 | Твик с галкой — тихие рестарты и разрывы | `feat/auto-continue-tweak-1` | `.worktrees/auto-continue-tweak-1` | — | в работе | 2026-12-17 |
-| видимый итог «без ИИ» в плане и чате, правило R-27, инструмент и твик | `feat/session-ai-visible-1217` | `.worktrees/session-ai-visible-1217` | — | в работе | 2026-12-17 |
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
 | L4 живой прогон tgbridge-test | `docs/portal-l4-deploy-1` | `.worktrees/portal-l4-deploy-1` | — | в работе | 2026-12-16 |
 | P3 — счёт ссылок в guard-facts и проверка строки 0025 в карте | `fix/guard-facts-links-1` | `.worktrees/guard-facts-links-1` | — | в работе | 2026-12-16 |
@@ -156,6 +156,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
+| видимый итог «без ИИ» в плане и чате, правило R-27, инструмент и твик | `feat/session-ai-visible-1217` | `.worktrees/session-ai-visible-1217` | 981 | выложено | 2026-12-17 |
 | Handoff — оставшиеся долги после журнала, регламента и minimum | `—` | `—` | — | handoff | 2026-12-16 |
 | Handoff — память, пресеты и memory_search после мержа | `—` | `—` | — | handoff | 2026-12-16 |
 | Handoff — резервный VPN Xray/3x-ui, SSH-тоннели и XRDP | `—` | `—` | — | handoff | 2026-12-16 |

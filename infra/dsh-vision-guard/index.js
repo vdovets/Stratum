@@ -55,11 +55,18 @@ function visionTweak(root) {
 function touchesProtected(exec) {
   const name = String(exec?.name || '')
   const args = exec?.arguments && typeof exec.arguments === 'object' ? exec.arguments : {}
-  const json = JSON.stringify(args)
-  if (!/token-tweaks\.json|vision-guard\.json/.test(json)) return false
-  if (name === 'write' || name === 'edit' || name === 'apply_patch') return true
-  const cmd = String(args.command ?? args.cmd ?? '')
-  return Boolean(cmd) && /token-tweaks\.json|vision-guard\.json/.test(cmd) && /(?:>|>>|tee|sed\s+-i|cp\s|mv\s|rm\s|truncate|node\s|python|perl\s)/.test(cmd)
+  const isProtected = (v) => /(?:^|\/)(?:token-tweaks\.json|vision-guard\.json)$/.test(String(v || '').replace(/\\/g, '/').replace(/^\.\//, ''))
+  if (name === 'write' || name === 'edit') return isProtected(args.file_path ?? args.path ?? args.file)
+  if (name === 'apply_patch') {
+    const patch = String(args.patch ?? args.input ?? args.diff ?? '')
+    return patch.split('\n').some((line) => /^(?:\*\*\* (?:Update|Add|Delete) File:|--- a\/|\+\+\+ b\/)/.test(line) && /token-tweaks\.json|vision-guard\.json/.test(line))
+  }
+  if (name === 'bash' || name === 'shell') {
+    const cmd = String(args.command ?? args.cmd ?? '')
+    if (!/(?:token-tweak|vision-guard|\.dsh\/)/.test(cmd)) return false
+    return /(?:>|>>|\btee\b|\bsed\s+-i|\b(?:cp|mv|rm|ln|install|truncate|chmod|chown|touch)\b|\bpython(?:3)?\b|\bnode\b|\bperl\b)/.test(cmd)
+  }
+  return false
 }
 
 function readAllowFile(file) {
@@ -151,7 +158,7 @@ export function apply(ctx, config = {}) {
           'node scripts/image-info.mjs --ocr <файл>); allow включает владелец явно'
       }
       if (touchesProtected(exec)) {
-        return 'изменение token-tweaks.json/vision-guard.json запрещено runtime-барьером @stratum/vision-guard: allow и галку меняет владелец (UI/файл вне workspace)'
+        return 'изменение файлов состояния token-tweaks.json/vision-guard.json запрещено runtime-барьером @stratum/vision-guard: allow и галку меняет владелец (UI/файл /root/.dsh)'
       }
       return undefined
     })
@@ -163,6 +170,9 @@ export function apply(ctx, config = {}) {
     ctx.on('tools/pre-execute', async (exec, next) => {
       if (active() && blocked.has(String(exec?.name))) {
         return { kind: 'deny', reason: 'read_image/vision заблокирован runtime-барьером @stratum/vision-guard' }
+      }
+      if (active() && touchesProtected(exec)) {
+        return { kind: 'deny', reason: 'изменение файлов состояния token-tweaks.json/vision-guard.json запрещено runtime-барьером @stratum/vision-guard' }
       }
       return next()
     })
