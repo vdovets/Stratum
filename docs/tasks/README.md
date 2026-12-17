@@ -132,3 +132,8 @@ loop.md — суждение, не в таймере).  и откат — `cross
 
 - `scripts/npm-404-filter.sh` (0 ИИ, на хосте stratum): добавляет `map $request_uri $stratum_access_log` в `/data/nginx/custom/404-filter.conf` и `if=$stratum_access_log` к `access_log` прокси-хостов; известные scanner-пути (`wp-login.php`, `xmlrpc.php`, `.env`, `.git/`, `phpmyadmin`, `actuator`, …) не пишутся в access-логи, запросы не блокируются. Защита: бэкап `proxy_host`+`custom` → `nginx -t` → reload → авто-откат; режимы `--check|--apply|--status|--rollback|--smoke`.
 - `scripts/canary-smoke.mjs` (0 ИИ): public-проверки (`agents/core/infra`, `plane /health`) + health прода/staging (`tgbridge`/`tgbridge-test`); staging = tgbridge-test; exit 1 при FAIL.
+
+## Ротации MinIO/AWS и beszel (17.12.2026)
+
+- `scripts/plane-minio-rotate.mjs` (0 ИИ): `--plan|--check|--apply|--rollback <бэкап>` — ротирует `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD`/`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, заменяет литерал `MINIO_ROOT_USER` на `${MINIO_ROOT_USER}`; проверка S3 через `mc` внутри MinIO и API Plane; авто-откат; бэкап в `inbox/backups/<штамп>-plane-minio-rotate`.
+- `scripts/beszel-key-rotate.mjs` (0 ИИ): `--plan|--check|--apply|--rollback <бэкап>` — генерирует новый SSH-ключ хаба, обновляет token в `fingerprints`, Portainer env, перезапускает hub/agent; проверка `token_matches/key_matches`, WebSocket/HTTP; бэкап ключа и БД; авто-откат.

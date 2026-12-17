@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.20",
+      "tag": "portal-v1.45.20",
+      "date": "2026-12-17",
+      "commit": "60bff00",
+      "summary": "docs(l4): record topics projects check (#1023)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.2",
       "tag": "portal-v1.45.2",
       "date": "2026-12-17",

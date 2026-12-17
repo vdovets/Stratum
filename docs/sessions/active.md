@@ -46,6 +46,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Перезагрузка хоста stratum — итог и история | `docs/host-reboot-1` | `.worktrees/host-reboot-1` | — | в работе | 2026-12-17 |
 | Политика restart: unless-stopped для Plane | `chore/plane-restart-1` | `.worktrees/plane-restart-1` | — | в работе | 2026-12-17 |
 | Правка ротации Plane после инцидента AMQP_URL | `fix/plane-rotate-live-1` | `.worktrees/plane-rotate-fix-1` | — | в работе | 2026-12-17 |
+| Ротация MinIO/AWS Plane и beszel KEY/TOKEN | `feat/plane-minio-rotate-1` | `.worktrees/plane-minio-rotate-1` | — | в работе | 2026-12-17 |
 | Ротация секретов Plane — postgres и rabbitmq | `feat/plane-rotate-1` | `.worktrees/plane-rotate-1` | — | в работе | 2026-12-17 |
 | Самообучение firewall и админ-наблюдения без авто-применения | `feat/fw-learn-1` | `.worktrees/fw-learn-1` | — | в работе | 2026-12-17 |
 | Твик с галкой — тихие рестарты и разрывы | `feat/auto-continue-tweak-1` | `.worktrees/auto-continue-tweak-1` | — | в работе | 2026-12-17 |

@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:10:17.854Z",
-  "commit": "969f786a",
+  "generatedAt": "2026-12-17T17:14:01.243Z",
+  "commit": "eaa9cd57",
   "totals": {
-    "files": 2135,
-    "bytes": 20394544,
+    "files": 2140,
+    "bytes": 20429124,
     "byType": {
-      "docs": 964,
+      "docs": 965,
       "other": 35,
       "config": 255,
-      "code": 420,
-      "tests": 269,
+      "code": 422,
+      "tests": 271,
       "assets": 98,
       "data": 2,
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7642913,
+      "docs": 7648961,
       "other": 224935,
-      "config": 742158,
-      "code": 3942250,
-      "tests": 1508336,
+      "config": 742379,
+      "code": 3967884,
+      "tests": 1511013,
       "assets": 5819061,
       "data": 158790,
       "shell": 356101
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "63a6c0f3eac3913a8b1fa48ce627b4b33c916baebe5af2d31f97f997970071a7"
+    "hash": "7688994f9f44d94b511dafe4dbc38f2e1ccfac7f04840f45d459a652cbbb944e"
   },
   "modules": [
     {
@@ -689,8 +689,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 20911,
-      "sha256": "c6a4eaaceb498697f13bcafe1072584f99a6560a6221cc7f3494bbbcfb20a30b"
+      "bytes": 21735,
+      "sha256": "a715d958b83494010ef778495fdabd9684b5ea573bbbbfd14e0670c9d73a6a7f"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2280,7 +2280,7 @@
       "path": "docs/knowledge-map.md",
       "type": "docs",
       "bytes": 177344,
-      "sha256": "e4a3dd31ec5478c3e3a6912ed27e51cb48c1764eaef699c8d50a788338156459"
+      "sha256": "e22ca6c0f5000bb0c8f4ce95c6454290811f5e8c02cb4768155c4d2148a06592"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2867,8 +2867,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 25767,
-      "sha256": "ccdfb9d4f5174f3c14f143ed485aa18cfefbfa46525540c3f1a05523c94bc693"
+      "bytes": 25988,
+      "sha256": "7d2aeefa1eb9eee4374d17c0274da9c2a8ec0edeb43e44f1b11052a9e0b19974"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5235,6 +5235,12 @@
       "sha256": "9b2e6d685d8013998e4679d0d7a8ffcbec8162a1d1798ce9a85f054621099807"
     },
     {
+      "path": "docs/sessions/2026-12-17-plane-beszel-rotate.md",
+      "type": "docs",
+      "bytes": 4220,
+      "sha256": "14076b810c7fac91ab97377235964f11fe686ba2b054a779675965e407a5edd4"
+    },
+    {
       "path": "docs/sessions/2026-12-17-plane-restart-1.md",
       "type": "docs",
       "bytes": 2591,
@@ -5309,8 +5315,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 44645,
-      "sha256": "7e5f8d390effcb268d3a2b0bdf9a87119d4a7ca25e02999341993c8183b56530"
+      "bytes": 44803,
+      "sha256": "406487823b3b0514f8bb19cebd4742c21ec264681bd59a75553224dffc264015"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5465,8 +5471,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 15510,
-      "sha256": "3ef602b1d027c961fd51473c602b738b54d36f1e26fffd5d563076ce46fbc9c4"
+      "bytes": 16356,
+      "sha256": "4a2bc27eadb438649cb30c1793ba59a412ba5d89460e5fa7415b95ee5ba45d0b"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -11247,6 +11253,18 @@
       "sha256": "2b388f6619054851371e1843ad48b6f066d60b08863a4c1c36b76c6d216b7e16"
     },
     {
+      "path": "scripts/beszel-key-rotate.mjs",
+      "type": "code",
+      "bytes": 13176,
+      "sha256": "e296674d386828d81b4af9e9da13be639deb2ea5dbce2e80d6af9fd371814f42"
+    },
+    {
+      "path": "scripts/beszel-key-rotate.test.mjs",
+      "type": "tests",
+      "bytes": 817,
+      "sha256": "ef906a4ad7c7169b11123c4a9ec737b5553b07df3a3eb975c786611b41aed885"
+    },
+    {
       "path": "scripts/bridge-health.mjs",
       "type": "code",
       "bytes": 3672,
@@ -12541,6 +12559,18 @@
       "type": "code",
       "bytes": 9070,
       "sha256": "af26cbce6e808b65bbc54b9b4781a8fef30d040ac7b3df64a6ddb229f0f5907c"
+    },
+    {
+      "path": "scripts/plane-minio-rotate.mjs",
+      "type": "code",
+      "bytes": 12458,
+      "sha256": "98dfaa4c90019e133c9d979947a0a8ad92d5b04f4c207f75a83181430aa8c467"
+    },
+    {
+      "path": "scripts/plane-minio-rotate.test.mjs",
+      "type": "tests",
+      "bytes": 1860,
+      "sha256": "9845f8b101792268acb8002f0f54e029f5fd68ebeea262930a8995e96566adec"
     },
     {
       "path": "scripts/plane-reconcile.mjs",
