@@ -142,7 +142,7 @@ else
 fi
 docker exec -w /workspace "$CONTAINER" node scripts/memory.mjs --build >>"$LOG" 2>&1 \
   || log "лёгкий каталог не обновлён (не критично)"
-docker exec -w /workspace "$CONTAINER" node scripts/memory.mjs --maintenance >>"$LOG" 2>&1 \
+docker exec -e TMPDIR=/tmp -w /workspace "$CONTAINER" node scripts/memory.mjs --maintenance >>"$LOG" 2>&1 \
   || log "обслуживание FTS5 (integrity_check/VACUUM/optimize) не выполнено (не критично)"
 if [ "$dsh_running" = "true" ]; then
   docker exec -w /workspace dsh node scripts/memory-health.mjs --record >>"$LOG" 2>&1 \
