@@ -109,8 +109,9 @@ render_upstreams() {
 }
 
 patch_conf() {
-  local src="$1" dst="$2" scheme="$3" up="$4"
-  awk -v up="$up" -v sch="$scheme" '
+  local src="$1" dst="$2" scheme="$3" up="$4" has_http
+  has_http=$(grep -c 'proxy_http_version' "$src" || true)
+  awk -v up="$up" -v sch="$scheme" -v has_http="$has_http" '
     /include conf\.d\/include\/proxy\.conf;/ {
       print "    # stratum-upstream-keepalive; static proxy, keepalive via custom/upstreams.conf"
       print "    add_header X-Served-By $host;"
@@ -119,7 +120,7 @@ patch_conf() {
       print "    proxy_set_header X-Forwarded-Proto  $x_forwarded_proto;"
       print "    proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;"
       print "    proxy_set_header X-Real-IP          $remote_addr;"
-      print "    proxy_http_version 1.1;"
+      if (has_http + 0 == 0) print "    proxy_http_version 1.1;"
       print "    proxy_set_header Connection $stratum_connection_upgrade;"
       print "    proxy_pass " sch "://" up "$request_uri;"
       next

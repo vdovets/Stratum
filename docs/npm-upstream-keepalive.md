@@ -14,9 +14,10 @@ upstream-группы с `keepalive 32` (детерминированно, 0 т�
   $stratum_connection_upgrade` + по группе `upstream stratum_up_<номер> {
   server <host>:<port>; keepalive 32; }` на каждый хост.
 - В каждом локатионе заменяет `include conf.d/include/proxy.conf;` на те же
-  заголовки (`Host`, `X-Forwarded-*`, `X-Served-By`), `proxy_http_version 1.1`,
-  `Connection $stratum_connection_upgrade` (websocket upgrade сохраняется,
-  обычные запросы остаются пустыми — keepalive переиспользует соединение) и
+  заголовки (`Host`, `X-Forwarded-*`, `X-Served-By`) и `Connection
+  $stratum_connection_upgrade` (websocket upgrade сохраняется, обычные запросы
+  остаются пустыми — keepalive переиспользует соединение; `proxy_http_version 1.1`
+  уже задан NPM в локатионе — дубль не добавляется, если его нет — дописывается) и
   статический `proxy_pass http://stratum_up_<номер>$request_uri;`
   (для `https`-хоста — `https://...`).
 - Добавляет в `custom/http_top.conf` строку

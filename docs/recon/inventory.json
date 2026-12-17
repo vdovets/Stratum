@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T08:41:06.559Z",
-  "commit": "b07a6420",
+  "generatedAt": "2026-12-17T08:48:44.899Z",
+  "commit": "a8000df7",
   "totals": {
-    "files": 2024,
-    "bytes": 19733839,
+    "files": 2025,
+    "bytes": 19736653,
     "byType": {
-      "docs": 896,
+      "docs": 897,
       "other": 33,
       "config": 249,
       "code": 406,
@@ -16,14 +16,14 @@
       "shell": 83
     },
     "typeBytes": {
-      "docs": 7314654,
+      "docs": 7316861,
       "other": 222807,
       "config": 706568,
       "code": 3760240,
-      "tests": 1451116,
+      "tests": 1451609,
       "assets": 5818499,
       "data": 158790,
-      "shell": 301165
+      "shell": 301279
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "37280895c63a83d658fe3560b6c04ad2ec658604f421ae0ba2bd99ef9c991226"
+    "hash": "8f68cf71894ee62f6b884ce25169132134db4bda37b7d7d6fdc214d32fdc72d0"
   },
   "modules": [
     {
@@ -2231,8 +2231,8 @@
     {
       "path": "docs/npm-upstream-keepalive.md",
       "type": "docs",
-      "bytes": 5210,
-      "sha256": "832ceba3ff1184ba218f14e78b897e66be6dd8f96ce2b5a50ffe7ce3f6eb40b0"
+      "bytes": 5354,
+      "sha256": "acdd7f4c1cc9582c8435383866b6733f00559dd3a04e435caf31cab7e6772cdc"
     },
     {
       "path": "docs/offsite-backup.md",
@@ -4899,6 +4899,12 @@
       "sha256": "8b22a822d7c89285bb892ae8f491df5a3e98d77d1ec7aec36c0298ac0d283e3b"
     },
     {
+      "path": "docs/sessions/2026-12-17-npm-upstream-fix-1.md",
+      "type": "docs",
+      "bytes": 1889,
+      "sha256": "938eacf99fab825b591d71892b168e1146096da50da2649c40a9537dc98f31aa"
+    },
+    {
       "path": "docs/sessions/2026-12-17-session-budget.md",
       "type": "docs",
       "bytes": 4938,
@@ -4907,8 +4913,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 38677,
-      "sha256": "558d7bdeb3f6c40647ce8acb505d27a2da3128bc1499e3d67fb22869c0aa68b9"
+      "bytes": 38851,
+      "sha256": "17f95e8a96db6974c641c75f65adcef018e3bb97d3126744e9575285d244c648"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11801,14 +11807,14 @@
     {
       "path": "scripts/npm-upstream-keepalive.sh",
       "type": "shell",
-      "bytes": 12206,
-      "sha256": "e5c0eb6241b920d3158082b3c0a4bb94afb962cc2d9f412c78f99caa75bf93ae"
+      "bytes": 12320,
+      "sha256": "9f207cf25b9b9149b1ce84857d8af9b62332e2bf7966f934b13f4c04ccba08f7"
     },
     {
       "path": "scripts/npm-upstream-keepalive.test.mjs",
       "type": "tests",
-      "bytes": 7176,
-      "sha256": "aa4c74a36f13d370e4b90d2bce6d611de2de05453a18a249519a5eef34381a07"
+      "bytes": 7669,
+      "sha256": "0dfcdccc9c83fa0e08028125915e2b7047b3ff9dff917c54093396d65ac32cc7"
     },
     {
       "path": "scripts/one-gate.mjs",
