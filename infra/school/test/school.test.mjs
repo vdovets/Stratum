@@ -175,6 +175,15 @@ test('английский и области: страница слов, под�
   const lesson = read('/lessons/lesson-02-streams.html')
   assert.ok(lesson.includes('EN · <span lang="en">redirect</span> — перенаправлять'))
   assert.ok(lesson.includes('Синтаксис · Конвейер — цепочка команд, Перенаправление — замена адреса потока'))
+  for (const id of ['lesson-01-command', 'lesson-02-streams', 'lesson-03-approval']) {
+    const page = read(`/lessons/${id}.html`)
+    assert.ok(page.includes('class="fold code-fold"'), `${id}: свёрнутый код`)
+    assert.ok(page.includes('lang="en"'), `${id}: язык английского`)
+  }
+  const firstLesson = read('/lessons/lesson-01-command.html')
+  assert.ok(firstLesson.includes('class="skip-link"'))
+  assert.ok(firstLesson.includes('aria-label="Основная навигация"'))
+  assert.ok(firstLesson.includes('aria-label="Хлебные крошки"'))
   const app = read('/assets/app.js')
   assert.ok(app.includes('initFolds'))
   assert.ok(app.includes('details[data-persist]'))
