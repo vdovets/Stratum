@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.26",
+      "tag": "portal-v1.45.26",
+      "date": "2026-12-17",
+      "commit": "8282779",
+      "summary": "docs(l4): record area auto-tags check (#1037)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.25",
       "tag": "portal-v1.45.25",
       "date": "2026-12-17",
