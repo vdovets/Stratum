@@ -78,5 +78,36 @@
       "answer": 0,
       "explain": "head показывает начало потока; -100 — короткая запись «первые 100 строк»."
     }
+  ],
+  "area": "terminal",
+  "english": "redirect",
+  "commands": [
+    "sed",
+    "head"
+  ],
+  "concepts": [
+    "pipeline",
+    "redirect"
+  ],
+  "security": {
+    "what": "Читаю файл и показываю строки; 2>/dev/null скрывает ошибки, | head ограничивает вывод.",
+    "risk": "Путь вне /workspace может задеть секреты; > и >> меняют файлы.",
+    "check": "Проверь, что нет записи в файл (>, >>) и нет -i; 2>/dev/null здесь безопасно скрывает только ошибки.",
+    "rollback": "Изменений нет; если появилось бы > — верни файл из git или бэкапа."
+  },
+  "sources": [
+    {
+      "kind": "repo",
+      "path": "infra/command-dictionary/dictionary.json",
+      "note": "операторы и перенаправления в общем словаре"
+    },
+    {
+      "kind": "external",
+      "title": "Bash Reference Manual",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html",
+      "license": "GNU Free Documentation License 1.3",
+      "checked": "2026-12-17",
+      "note": "перенаправления и конвейеры"
+    }
   ]
 }

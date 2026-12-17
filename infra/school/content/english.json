@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "words": [
+    {
+      "id": "execute",
+      "word": "execute",
+      "translation": "выполнять, запускать",
+      "phrase": "execute the command",
+      "phraseTranslation": "выполнить команду",
+      "note": "execute — про запуск команды; run — запустить программу или процесс."
+    },
+    {
+      "id": "redirect",
+      "word": "redirect",
+      "translation": "перенаправлять",
+      "phrase": "redirect the output to a file",
+      "phraseTranslation": "перенаправить вывод в файл",
+      "note": "redirect — сменить адрес потока; pipe — соединить команды конвейером."
+    },
+    {
+      "id": "permission",
+      "word": "permission",
+      "translation": "разрешение, доступ",
+      "phrase": "grant permission",
+      "phraseTranslation": "выдать разрешение",
+      "note": "permission — разрешение на действие; allow — разрешить выполнить."
+    }
+  ]
+}

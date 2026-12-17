@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T16:15:09.614Z",
+  "updated": "2026-12-17T17:22:50.677Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -510,22 +510,22 @@
     {
       "id": "school",
       "title": "@stratum/school",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "path": "infra/school",
       "test": "node --test infra/school/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-16T15:01:59.323Z",
-      "testsSummary": "pass 11, fail 0",
+      "testsAt": "2026-12-17T17:22:50.536Z",
+      "testsSummary": "pass 13, fail 0",
       "review": "pass",
-      "reviewNote": "Ревью Standards+Spec: P1 бэкап стека и ложные ответы обёрток исправлены; добавлены глоссарий из словаря, SW network-first, лучшая оценка, интервалы 1/3/7, честные формулировки; тесты 11/11.",
+      "reviewNote": "Ревью Standards+Spec+UI: исправлены hasOwn, realpath/isFile, запрет source вне репо, дубль английского слова, lesson-02, README, доступность; добавлен код в урок 3 и негативные тесты; тесты 13/13.",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 3,
-      "reviewStreak": 2,
+      "testsStreak": 5,
+      "reviewStreak": 4,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-16T15:02:20.010Z"
+      "reviewAt": "2026-12-17T17:22:50.677Z"
     },
     {
       "id": "command-dictionary",

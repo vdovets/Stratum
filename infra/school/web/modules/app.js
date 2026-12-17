@@ -14,6 +14,25 @@
     return node;
   }
 
+  function initFolds() {
+    var nodes = document.querySelectorAll('details[data-persist]');
+    if (!nodes.length) return;
+    var prefix = 'stratum-school-fold-v1:';
+    Array.prototype.forEach.call(nodes, function (node) {
+      var key = prefix + node.getAttribute('data-persist');
+      try {
+        var saved = window.localStorage.getItem(key);
+        if (saved === '1') node.open = true;
+        else if (saved === '0') node.open = false;
+      } catch (error) {
+        // localStorage может быть недоступен — просто не запоминаем состояние.
+      }
+      node.addEventListener('toggle', function () {
+        try { window.localStorage.setItem(key, node.open ? '1' : '0'); } catch (error) { /* без сохранения */ }
+      });
+    });
+  }
+
   function findNextLesson(state, school) {
     var blocks = school.blocks || [];
     for (var b = 0; b < blocks.length; b++) {
@@ -178,6 +197,7 @@
     if (quizForm && window.SchoolQuiz) window.SchoolQuiz.init(quizForm);
     var examForm = document.querySelector('form[data-exam]');
     if (examForm && window.SchoolExam) window.SchoolExam.init(examForm);
+    initFolds();
     renderIndex();
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
