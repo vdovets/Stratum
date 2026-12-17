@@ -18,6 +18,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| NPM dynamic DNS — защита от смены IP контейнеров | `fix/npm-dynamic-dns-1218` | `.worktrees/npm-dynamic-dns-1218` | — | в работе | 2026-12-18 |
 | 404-фильтр NPM и canary/smoke | `fix/npm404-smoke-1` | `.worktrees/npm-404-filter-1` | — | в работе | 2026-12-17 |
 | Handoff 17.12 — budget, NPM keepalive, drift и secrets | `feat/session-budget-1` | `.worktrees/session-budget-1` | — | в работе | 2026-12-17 |
 | Handoff 17.12 — live-выкладка, auditd, бренд Spiral UI | `feat/handoff-part2-1` | `.worktrees/handoff-part2-1` | — | в работе | 2026-12-17 |
