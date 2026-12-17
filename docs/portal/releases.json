@@ -59,6 +59,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.18",
+      "tag": "portal-v1.45.18",
+      "date": "2026-12-17",
+      "commit": "94c4ab4",
+      "summary": "docs(l4): record free-session bind button check (#1021)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.17",
       "tag": "portal-v1.45.17",
       "date": "2026-12-17",
