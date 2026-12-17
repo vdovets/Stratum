@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, unlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -69,9 +69,11 @@ test('apply: patched configs, upstreams with keepalive, http_top include', () =>
   assert.match(c2, /proxy_pass https:\/\/stratum_up_2\$request_uri;/)
   const up = readFileSync(join(root, 'nginx/custom/upstreams.conf'), 'utf8')
   assert.match(up, /map \$http_upgrade \$stratum_connection_upgrade/)
-  assert.match(up, /upstream stratum_up_1 \{\n    server stub:80;\n    keepalive 32;\n\}/)
-  assert.match(up, /upstream stratum_up_2 \{\n    server dozzle:9443;\n    keepalive 32;\n\}/)
+  assert.match(up, /upstream stratum_up_1 \{\n    zone stratum_up_1 64k;\n    server stub:80 resolve;\n    keepalive 32;\n\}/)
+  assert.match(up, /upstream stratum_up_2 \{\n    zone stratum_up_2 64k;\n    server dozzle:9443 resolve;\n    keepalive 32;\n\}/)
+  assert.doesNotMatch(up, /^\s*resolver\b/m)
   const top = readFileSync(join(root, 'nginx/custom/http_top.conf'), 'utf8')
+  assert.doesNotMatch(top, /^\s*resolver\b/m)
   assert.ok(top.startsWith(originalTop))
   assert.match(top, /include \/data\/nginx\/custom\/upstreams\.conf;/)
   const backups = readdirSync(join(root, 'backups'))
@@ -130,6 +132,73 @@ test('drift: dynamic config after apply makes --check fail', () => {
   const r = run(root, ['--check'])
   assert.notEqual(r.status, 0)
   assert.match(r.stdout + r.stderr, /drift/)
+})
+
+test('check catches missing resolve and missing zone separately', () => {
+  const root = setup()
+  assert.equal(run(root, ['--apply']).status, 0)
+  const upPath = join(root, 'nginx/custom/upstreams.conf')
+  const orig = readFileSync(upPath, 'utf8')
+  writeFileSync(upPath, orig.replace('    server stub:80 resolve;', '    server stub:80;'))
+  const r1 = run(root, ['--check'])
+  assert.notEqual(r1.status, 0)
+  assert.match(r1.stdout + r1.stderr, /без resolve/)
+  writeFileSync(upPath, orig.replace('    zone stratum_up_1 64k;\n', ''))
+  const r2 = run(root, ['--check'])
+  assert.notEqual(r2.status, 0)
+  assert.match(r2.stdout + r2.stderr, /нет zone/)
+  writeFileSync(upPath, orig.replace('    server stub:80 resolve;', '    # server stub:80 resolve;'))
+  const r3 = run(root, ['--check'])
+  assert.notEqual(r3.status, 0)
+  assert.match(r3.stdout + r3.stderr, /без resolve/)
+  assert.equal(run(root, ['--apply']).status, 0)
+})
+
+test('apply migrates old static upstreams.conf without repatching hosts and rollback restores it', () => {
+  const root = setup()
+  assert.equal(run(root, ['--apply']).status, 0)
+  const upPath = join(root, 'nginx/custom/upstreams.conf')
+  const old = readFileSync(upPath, 'utf8').replace(/    zone .*\n/g, '').replace(/ resolve;/g, ';')
+  writeFileSync(upPath, old)
+  assert.notEqual(run(root, ['--check']).status, 0)
+  const r = run(root, ['--apply'])
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(run(root, ['--check']).status, 0)
+  const bak = join(root, 'backups', readdirSync(join(root, 'backups')).sort().pop())
+  const rb = run(root, ['--rollback', bak])
+  assert.equal(rb.status, 0, rb.stderr)
+  assert.equal(readFileSync(upPath, 'utf8'), old)
+})
+
+test('apply adds include after http_top without trailing newline', () => {
+  const root = setup()
+  const topPath = join(root, 'nginx/custom/http_top.conf')
+  writeFileSync(topPath, 'keepalive_requests 10000;')
+  const r = run(root, ['--apply'])
+  assert.equal(r.status, 0, r.stderr)
+  const top = readFileSync(topPath, 'utf8')
+  assert.match(top, /keepalive_requests 10000;\ninclude \/data\/nginx\/custom\/upstreams\.conf;/)
+})
+
+test('rollback without backups fails with clear message', () => {
+  const root = setup()
+  const r = run(root, ['--rollback'])
+  assert.notEqual(r.status, 0)
+  assert.match(r.stderr, /нет бэкапа/)
+})
+
+test('apply with empty proxy_host refuses before writing', () => {
+  const root = setup()
+  for (const f of readdirSync(join(root, 'nginx/proxy_host'))) {
+    if (f.endsWith('.conf')) { unlinkSync(join(root, 'nginx/proxy_host', f)) }
+  }
+  const topPath = join(root, 'nginx/custom/http_top.conf')
+  const originalTop = readFileSync(topPath, 'utf8')
+  const r = run(root, ['--apply'])
+  assert.notEqual(r.status, 0)
+  assert.match(r.stderr, /нет proxy_host/)
+  assert.equal(readFileSync(topPath, 'utf8'), originalTop)
+  assert.equal(existsSync(join(root, 'nginx/custom/upstreams.conf')), false)
 })
 
 test('unknown config format is rejected before writing', () => {

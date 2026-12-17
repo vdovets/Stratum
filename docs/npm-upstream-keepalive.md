@@ -1,10 +1,11 @@
-# NPM upstream keepalive (17.12.2026)
+# NPM upstream keepalive + динамический DNS (17–18.12.2026)
 
 Зачем: 23 proxy-host конфига Nginx Proxy Manager используют динамический
 `proxy_pass $forward_scheme://$server:$port$request_uri` — Nginx не применяет
 upstream keepalive, каждый запрос открывает новое соединение к бэкенду.
-Скрипт `scripts/npm-upstream-keepalive.sh` переводит proxy_host на статические
-upstream-группы с `keepalive 32` (детерминированно, 0 токенов ИИ).
+Скрипт `scripts/npm-upstream-keepalive.sh` переводит proxy_host на
+upstream-группы с `keepalive 32` и динамическим разрешением имён (`resolve`)
+(детерминированно, 0 токенов ИИ).
 
 ## Что делает механизм
 
@@ -12,7 +13,14 @@ upstream-группы с `keepalive 32` (детерминированно, 0 т�
   mount `npm:/data`, можно переопределить `NPM_DATA_DIR`).
 - Пишет `/data/nginx/custom/upstreams.conf`: `map $http_upgrade
   $stratum_connection_upgrade` + по группе `upstream stratum_up_<номер> {
-  server <host>:<port>; keepalive 32; }` на каждый хост.
+  zone stratum_up_<номер> 64k; server <host>:<port> resolve; keepalive 32; }`
+  на каждый хост. `resolve` + `zone` заставляют Nginx переразрешать имя
+  через Docker DNS (resolver уже включён NPM: `conf.d/include/resolvers.conf` →
+  `resolver 127.0.0.11 ipv6=off valid=10s;`) и не кэшировать старый IP после
+  пересоздания контейнера; свой resolver не добавляем (иначе `duplicate`).
+  Изолированный live-тест в контейнере NPM (временный nginx + mock DNS,
+  смена ответа `127.0.0.1` → `127.0.0.2`) вернул `A`, затем `B` без reload;
+  полный end-to-end смены IP контейнера — на повторе pwm3 (пересоздание dsh).
 - В каждом локатионе заменяет `include conf.d/include/proxy.conf;` на те же
   заголовки (`Host`, `X-Forwarded-*`, `X-Served-By`) и `Connection
   $stratum_connection_upgrade` (websocket upgrade сохраняется, обычные запросы
@@ -31,7 +39,8 @@ upstream-группы с `keepalive 32` (детерминированно, 0 т�
 - После записи — `nginx -t`; при ошибке авто-откат файлов и выход с ошибкой;
   при ошибке `nginx -s reload` — откат и повторный reload.
 - `--check` ловит дрейф: если NPM перегенерировал хост в динамический
-  `proxy.conf` (правка в UI), проверка краснеет; лечится повторным `--apply`.
+  `proxy.conf` (правка в UI) или в upstream нет `resolve`/`zone` — проверка
+  краснеет; лечится повторным `--apply`.
 - Перед установкой снимок `nginx -t` в контейнере npm на временном конфиге
   (сгенерированный upstreams + один локатион) — успешно (`syntax is ok`,
   `test is successful`).
@@ -64,8 +73,9 @@ ssh -i /run/secrets/ssh/id_ed25519_stratum -p 2222 agent@82.23.177.216 \
 - `--smoke`: `HTTP=<код> <секунды>` и `SSE_BYTES` для
   `https://agents.offlinenet.io/` (SSE — `/plugins/events`, 5 с).
 - Между «до» и «после» снять `--smoke` и сравнить латентность/SSE_BYTES.
-- Откат: `--rollback` или `<бэкап>/rollback.sh` (восстанавливает `proxy_host`,
-  `http_top.conf`, удаляет `upstreams.conf`, затем `nginx -t` + reload).
+- Откат: `--rollback` или `<бэкап>/rollback.sh` — восстанавливает `proxy_host`,
+  `http_top.conf` и `upstreams.conf` из бэкапа (если его там не было — удаляет),
+  сам запускает `nginx -t` и `nginx -s reload`.
 
 ## Ограничения и что дальше
 
@@ -77,6 +87,17 @@ ssh -i /run/secrets/ssh/id_ed25519_stratum -p 2222 agent@82.23.177.216 \
   фикс — PR #958 (merge `dd1ffa10`). История/откат — `docs/history/2026-12-17-npm-keepalive.md`.
 - После ручных правок хостов в UI NPM конфиг снова станет динамическим —
   запускать `--check`/`--apply` (или добавить таймер позже, отдельной задачей).
-- Статический upstream резолвит имя бэкенда при загрузке конфига (как и в
-  nginx-документации); пересоздание контейнера с новым IP требует reload.
-- Тесты: `node --test scripts/npm-upstream-keepalive.test.mjs` (8/8).
+- Динамический upstream (`resolve` + `zone` + Docker `resolver`) должен
+  переразрешать имя при смене IP контейнера без перезапуска NPM (проверено
+  изолированным тестом; инцидент 18.12: старый статический upstream держал
+  172.20.0.2 после пересоздания dsh → 502 до перезапуска NPM; см.
+  `docs/history/2026-12-18-npm-dynamic-dns.md`).
+- **Live-применение 18.12.2026 (динамический DNS):** `--apply`, бэкап
+  `20261217T222614Z-npm-upstream` (запрос владельца «давай сначала защиту от
+  таких ошибок»); `--check`: `total=23 patched=23 dynamic=0`;
+  `nginx -t` + reload ok; в `upstreams.conf` `zone` + `resolve` у всех 23 групп.
+  Первая попытка (`20261217T222553Z-npm-upstream`) откатилась автоматически:
+  NPM уже включает resolver (`conf.d/include/resolvers.conf`), дубль `resolver`
+  запрещён. Публичный и прямой health — 401. История —
+  `docs/history/2026-12-18-npm-dynamic-dns.md`.
+- Тесты: `node --test scripts/npm-upstream-keepalive.test.mjs` (13/13).
