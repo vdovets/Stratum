@@ -1,6 +1,6 @@
 {
   "_comment": "Статусы прогона тестов бота: pass | fail | todo. note — короткая пометка (причина, ветка, время). Правит агент по отчётам владельца, страница /map.html собирается из этого файла.",
-  "_updated": "2026-12-17T21:02+03:00",
+  "_updated": "2026-12-17T21:05+03:00",
   "T-00.5": {
     "status": "pass",
     "note": "проверено агентом 2026-12-01 21:27Z: /health JSON ok, version 1.6.1, mirror/reconnects/stale на месте"
@@ -440,5 +440,9 @@
   "T-172": {
     "status": "pass",
     "note": "2026-12-17 live (1.33.6): state.dashboard.messageId=167; удалил сообщение 167; /reconcile — новый дашборд messageId=490, pinned=true, hash c68257e0d7fa8303, state.dashboard обновлён — PASS"
+  },
+  "T-140": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.6): два POST /notify с одним dedupeKey и target General; первый {ok:true,skipped:false,fallback:false}, второй {ok:true,skipped:true,fallback:false}; /health notifications delivered 1 / skipped 1 / failed 0; в теме одна строка уведомления — PASS"
   }
 }
