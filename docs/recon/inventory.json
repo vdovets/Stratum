@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T13:29:08.044Z",
-  "commit": "a2b1428d",
+  "generatedAt": "2026-12-17T13:34:01.598Z",
+  "commit": "cf4c9d61",
   "totals": {
     "files": 2108,
-    "bytes": 20208654,
+    "bytes": 20208679,
     "byType": {
       "docs": 949,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 89
     },
     "typeBytes": {
-      "docs": 7555990,
+      "docs": 7556015,
       "other": 224935,
       "config": 728078,
       "code": 3888094,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "03de865880f3dabf2bf5ee9d98d09b30b9274483fc6bffb618b905ccd14a117d"
+    "hash": "fb883b4ad1a2cb492c51f06050ffb43fb8f160abacc9485f05788b5323915969"
   },
   "modules": [
     {
@@ -2573,8 +2573,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 54413,
-      "sha256": "2aa295518e11be29491b4da85dff236e7ccf9c1212b7434e881bb83f12a62fbb"
+      "bytes": 54438,
+      "sha256": "2e93630bb5467c62d56153f8141328c4aa1e7985a3fa254640d77ffdd7b666cb"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -4884,7 +4884,7 @@
       "path": "docs/sessions/2026-12-16-l4-live.md",
       "type": "docs",
       "bytes": 2703,
-      "sha256": "2a62e31dfa1466c0e58f35e96906f9e943216a534cbd789c1b5269f91cc08cec"
+      "sha256": "be7796fbf0bab9c7a44f99461f5610b2dc6c78f70d4bf83ddd229805527016f9"
     },
     {
       "path": "docs/sessions/2026-12-16-local-ai-next.md",
