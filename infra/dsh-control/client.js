@@ -1764,14 +1764,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function codeBlock(info) {
-      const [codeOpen, setCodeOpen] = useState(() => {
-        try {
-          return window.localStorage.getItem('approval-explain:code-open') !== '0'
-        } catch {
-          return true
-        }
-      })
+    function codeBlock(info, codeOpen, setCodeOpen) {
       const lines = Array.isArray(info.lines) ? info.lines : []
       if (lines.length === 0) return null
       return h(
@@ -1829,6 +1822,13 @@ window.__ModuleLoader__.load({
      * `useChat` is a store selector; returning one string keeps the snapshot stable.
      */
     function ApprovalExplain(props) {
+      const [codeOpen, setCodeOpen] = useState(() => {
+        try {
+          return window.localStorage.getItem('approval-explain:code-open') !== '0'
+        } catch {
+          return true
+        }
+      })
       let packed = ''
       try {
         packed = props.useChat((snapshot) => {
@@ -1891,7 +1891,7 @@ window.__ModuleLoader__.load({
           ),
         )
       }
-      const code = codeBlock(info)
+      const code = codeBlock(info, codeOpen, setCodeOpen)
       if (code) sections.push(code)
 
       sections.push(h('div', { key: 'rule', style: S.rule }))
