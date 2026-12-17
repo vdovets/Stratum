@@ -2693,6 +2693,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/trivy-triage.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Trivy triage (0 AI): разбирает /var/lib/stratum/trivy-report.md, ранжирует",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/trivy-triage.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/tune-wave-a.mjs",
       "kind": "node",
       "group": "скрипт",

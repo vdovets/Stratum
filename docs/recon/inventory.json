@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:34:56.666Z",
-  "commit": "019830fc",
+  "generatedAt": "2026-12-17T17:38:41.292Z",
+  "commit": "f2b31a4e",
   "totals": {
     "files": 2150,
-    "bytes": 20500629,
+    "bytes": 20501350,
     "byType": {
       "docs": 970,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7677927,
+      "docs": 7678251,
       "other": 224935,
-      "config": 756536,
+      "config": 756933,
       "code": 3987897,
       "tests": 1518023,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "024fa8b67e8627c3919c04aa2fdd15bdb2dad676025f151dc33333718468e409"
+    "hash": "5c2d14ac45848ca9468b30fa149041221534f050d3507a7da75fdbef311152fc"
   },
   "modules": [
     {
@@ -689,8 +689,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 22055,
-      "sha256": "670a17ba873db1259455b2ed5c193d7a01a8dbd31c951c3e47e61b8860d94571"
+      "bytes": 22059,
+      "sha256": "0cde4615822b55190ffaf1837282e8c1f37abd614c2e5859753fc3173e9e6f97"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2975,8 +2975,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 32950,
-      "sha256": "13161f936cea81b8d9835013ce45d2333b206a0f6f05c680801fb9f5ee3c53c8"
+      "bytes": 33270,
+      "sha256": "00b9f492e5e088e01367c946771eb3a61579e830a45a18f45210ae95b539a020"
     },
     {
       "path": "docs/preflight.md",
@@ -3575,8 +3575,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 96688,
-      "sha256": "b80d333a96b598578f769e5c3f5fe14d4836911eaf3477a882a3374cd96684fd"
+      "bytes": 97085,
+      "sha256": "26c4828743cbf813d08417b9cd480177106127294b3ebda3dda5ee02f9a3c329"
     },
     {
       "path": "docs/scripts/switches.json",
