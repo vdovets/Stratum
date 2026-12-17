@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T11:16:10.058Z",
-  "commit": "a56de0cf",
+  "generatedAt": "2026-12-17T11:16:34.347Z",
+  "commit": "de1489fb",
   "totals": {
     "files": 2087,
-    "bytes": 20028246,
+    "bytes": 20028255,
     "byType": {
       "docs": 934,
       "other": 33,
@@ -16,9 +16,9 @@
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7464969,
+      "docs": 7464980,
       "other": 222807,
-      "config": 714743,
+      "config": 714741,
       "code": 3836238,
       "tests": 1479672,
       "assets": 5819061,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "79708ca7a8db61fe2336a84f05dcc4cc791486a7a9547f67fd6b7d485266a007"
+    "hash": "c58ec6901e03c285ae33e83cbe2fac18f8f3c6becf32886d651dfb953601ecf0"
   },
   "modules": [
     {
@@ -647,8 +647,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 18228,
-      "sha256": "a2272270352f9c1ab2700a764fd50c11a736ecfa16b5c825d2d0c4320e9520c7"
+      "bytes": 18226,
+      "sha256": "ba4f61c2bba728f46cfa97b6b0125e119fdd439c46a75a5311a6d2deeed45c87"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -5117,8 +5117,8 @@
     {
       "path": "docs/sessions/2026-12-17-spiral-ui-memory.md",
       "type": "docs",
-      "bytes": 5590,
-      "sha256": "1c6cd66d7e520a1d930cd2d83a52a48260cc7558ae632258bdfcea5ce8a097ee"
+      "bytes": 5611,
+      "sha256": "169dba35a88523114d0bd4d559bde5854634ea3828ed2d4b7b23c33bc9bca4cf"
     },
     {
       "path": "docs/sessions/2026-12-17-trivy-1.md",
@@ -8909,8 +8909,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 47847,
-      "sha256": "aaea75214098edc61e539b1a0e56a07d8a44b341a7516333a52a94794a6ac230"
+      "bytes": 47845,
+      "sha256": "f5f305a9f1c4ae5280a460931eaff59a511fd1c65500e394251c3359eb9ba6e9"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -9143,8 +9143,8 @@
     {
       "path": "journal/entries/2026-12-16-finance-tab.md",
       "type": "docs",
-      "bytes": 4395,
-      "sha256": "5f3d72b1ff4965e925e4b8661a1bcb3cde21959298263b7f764452a91735ac92"
+      "bytes": 4391,
+      "sha256": "1c43f2eb510c5bfc2fbd46de93ba03deb54a0d0088d1080205919c5cf61ca7a1"
     },
     {
       "path": "journal/entries/2026-12-16-kingdom-of-scripts-1.md",
@@ -9395,8 +9395,8 @@
     {
       "path": "journal/entries/en/2026-12-16-finance-tab.md",
       "type": "docs",
-      "bytes": 2793,
-      "sha256": "5d2ffc1a7195b16c1840153cab0d157bc20ad45f0d55d27d304a329b9181c33e"
+      "bytes": 2789,
+      "sha256": "ad087224592f7e8ff37a9e8321bac47b554789897db0e942cc5af6e99ffa8147"
     },
     {
       "path": "journal/entries/en/2026-12-16-kingdom-of-scripts-1.md",

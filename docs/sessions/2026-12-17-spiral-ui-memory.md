@@ -23,7 +23,7 @@ guards: логик —, навигатор —, методист —
 - `infra/spiral-home/client.js`: блок «Требует внимания» с копированием команд, «Здоровье индексных таблиц», «Телеметрия сборки», «Файлы к пересборке», спарклайн истории, заголовок/футер/пункт «Spiral UI».
 - `scripts/memory-health.mjs` + тест: история `var/state/memory-health.json` (30 замеров, только счётчики); `infra/memory-search/refresh.sh` догоняет лёгкий FTS5 и пишет историю из контейнера dsh.
 - Версия `@stratum/spiral-home` 0.7.0; README/CHANGELOG/DETAIL/presets/gateway переименованы в Spiral UI.
-- Доки: `docs/memory-quality.md`, `docs/portal/{memory,plugins}.md`, `docs/dsh-plugins.md`, `docs/recon/{registry,matrix}.md`, карточка прошлой сессии — статус «влито (PR #946, squash dad5f4df)»; видимый бренд Spiral Home вычищен из docs/portal, сайта, scripts (33 файла).
+- Доки: `docs/memory-quality.md`, `docs/portal/{memory,plugins}.md`, `docs/dsh-plugins.md`, `docs/recon/{registry,matrix}.md`, карточка прошлой сессии — статус «влито (PR #946, squash dad5f4df)»; видимый бренд Spiral UI вычищен из docs/portal, сайта, scripts и журналов (33+ файлов).
 ## Проверки
 - `node --test infra/spiral-home/test/*.test.mjs` — 35/35; `scripts/memory-health.test.mjs` — 3/3; `memory-search.test` + `memory-quality.test` + `service.test` — 71/71 вместе.
 - `memory-health --record` до догона: 43% (warn), история из 1 замера; после догона — см. финальный замер.

@@ -3,12 +3,12 @@ title: What yesterday's session cost
 date: 2026-12-16
 time: 12:00
 tags: infrastructure, money, plugins
-summary: Spiral Home now has a Finance tab ready: tokens and money per session, a price list with a date, the schedule's and subagents' share. The live profile has not been restarted yet — the tab awaits activation.
+summary: Spiral UI now has a Finance tab ready: tokens and money per session, a price list with a date, the schedule's and subagents' share. The live profile has not been restarted yet — the tab awaits activation.
 ---
 
 We have counted tokens for a long time: how many requests, how much read from the cache,
 how much written. What was missing was a simple question — **what did it cost and which
-session was the most expensive**. The Finance tab in the Spiral Home panel answers it
+session was the most expensive**. The Finance tab in the Spiral UI panel answers it
 from the logs, with no manual counting. It is ready in code, but the live profile has
 not been restarted yet: it will be seen in production after a separate step.
 
