@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.24",
+      "tag": "portal-v1.45.24",
+      "date": "2026-12-17",
+      "commit": "04922be",
+      "summary": "docs(l4): record dashboard and topics pin recreation checks (#1034)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.23",
       "tag": "portal-v1.45.23",
       "date": "2026-12-17",
