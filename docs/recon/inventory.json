@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:38:41.292Z",
-  "commit": "f2b31a4e",
+  "generatedAt": "2026-12-17T17:40:20.179Z",
+  "commit": "0fc0b348",
   "totals": {
-    "files": 2150,
-    "bytes": 20501350,
+    "files": 2151,
+    "bytes": 20505685,
     "byType": {
-      "docs": 970,
+      "docs": 971,
       "other": 35,
       "config": 258,
       "code": 423,
@@ -16,7 +16,7 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7678251,
+      "docs": 7682586,
       "other": 224935,
       "config": 756933,
       "code": 3987897,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "5c2d14ac45848ca9468b30fa149041221534f050d3507a7da75fdbef311152fc"
+    "hash": "976d6cc022d16741ac2ed21c93674549f45bb153e04164348a685ad6933ee1a8"
   },
   "modules": [
     {
@@ -2615,8 +2615,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 57425,
-      "sha256": "f4001857d6009dcca2600c39b4b8d4f07f7b080b7930fc0c29c6eea8b67896fd"
+      "bytes": 57708,
+      "sha256": "f45d6e32a90d6eaa6b3805db45180637d8e46656df4a4c431abea4017d8f2388"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -5277,6 +5277,12 @@
       "sha256": "a58dbfda8101defddaa2b2443058a8976f531832bfaddf83cdd27e5b7dd6e7c4"
     },
     {
+      "path": "docs/sessions/2026-12-17-portal-maps.md",
+      "type": "docs",
+      "bytes": 3873,
+      "sha256": "b110213fa18b228d817779dfb1f93e639e1735e4f168561c993aa3a5940c53b8"
+    },
+    {
       "path": "docs/sessions/2026-12-17-restore-drill-1.md",
       "type": "docs",
       "bytes": 2393,
@@ -5345,8 +5351,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 45251,
-      "sha256": "6b6b6cf08bda6b2144534c825902d9fb269b8468d1f2ebec274e21cee3d7c7a8"
+      "bytes": 45430,
+      "sha256": "d8b5925745eac80bec046ce800bfaba34d5bdef8e5bd88f640255946866b41fd"
     },
     {
       "path": "docs/share-sheet-ios.md",
