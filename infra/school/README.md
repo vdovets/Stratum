@@ -20,7 +20,6 @@ web/                         исходники статики
   modules/app.js             главная: прогресс, уровни, тетрадь ошибок, PWA, память свёрнутых блоков
   modules/quiz.js            проверка урока, оценка, сохранение прогресса
   modules/exam.js            экзамен блока, порог 70%, бейдж
-  modules/app.js             главная: прогресс, уровни, тетрадь ошибок, PWA
 build.mjs                    сборка в html/: страницы, хеши, /versions.html, PWA
 test/school.test.mjs         тесты сборки, ссылок, PWA, хешей и логики прогресса
 infra/school/nginx.conf      конфиг nginx (стек school)

@@ -48,11 +48,11 @@ test('сборка: 3 урока, экзамен, главная, програм
   ]) {
     assert.ok(fs.existsSync(path.join(outDir, url.replace(/^\//, ''))), `нет ${url}`)
   }
-  assert.equal(loadContent().lessons.size, 3)
   const data = loadContent()
   assert.equal(data.lessons.size, 3)
   assert.equal(data.exams.get('exam-block-1').questions.length, 10)
   assert.equal(data.english.size, 3)
+  assert.equal(new Set([...data.lessons.values()].map((lesson) => lesson.english)).size, data.lessons.size)
   assert.ok(data.areas.size >= 9)
   assert.ok(data.concepts.size >= 8)
   for (const lesson of data.lessons.values()) {
@@ -145,7 +145,7 @@ test('урок: вопросы, разбор и кнопка проверки; �
   assert.ok(lesson.includes('данные-result') || lesson.includes('data-result'))
   assert.equal((lesson.match(/data-question=/g) || []).length, 3)
   assert.ok(lesson.includes('class="fold english-fold"'))
-  assert.ok(lesson.includes('EN · execute — выполнять, запускать'))
+  assert.ok(lesson.includes('EN · <span lang="en">execute</span> — выполнять, запускать'))
   assert.ok(lesson.includes('class="fold concepts-fold"'))
   assert.ok(lesson.includes('class="fold code-fold"'))
   assert.ok(lesson.includes('class="fold security-fold"'))
@@ -167,13 +167,49 @@ test('английский и области: страница слов, под�
   assert.match(english, /выполнить команду/)
   assert.match(english, /href="\/lessons\/lesson-01-command\.html"/)
   const program = read('/program.html')
-  for (const text of ['Области', 'Терминал и ОС', 'Программирование и синтаксис', 'Сквозные слои', 'Безопасность', '1 из 8']) {
+  const data = loadContent()
+  const totalBlocks = data.content.blocks.length + (data.content.planned || []).length
+  for (const text of ['Области', 'Терминал и ОС', 'Программирование и синтаксис', 'Сквозные слои', 'Безопасность', `1 из ${totalBlocks}`]) {
     assert.ok(program.includes(text), `в программе нет «${text}»`)
   }
   const lesson = read('/lessons/lesson-02-streams.html')
-  assert.ok(lesson.includes('EN · redirect — перенаправлять'))
+  assert.ok(lesson.includes('EN · <span lang="en">redirect</span> — перенаправлять'))
   assert.ok(lesson.includes('Синтаксис · Конвейер — цепочка команд, Перенаправление — замена адреса потока'))
-  assert.ok(read('/assets/app.js').includes('initFolds'))
+  const app = read('/assets/app.js')
+  assert.ok(app.includes('initFolds'))
+  assert.ok(app.includes('details[data-persist]'))
+  assert.ok(app.includes('stratum-school-fold-v1:'))
+})
+
+test('сборка отклоняет битые правила содержания', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'school-bad-'))
+  try {
+    const cases = [
+      ['неизвестная область', (lesson) => { delete lesson.area }, /неизвестная область/],
+      ['унаследованная команда', (lesson) => { lesson.commands = ['constructor'] }, /команды constructor нет/],
+      ['повтор английского слова', (lesson) => { lesson.english = 'redirect' }, /уже используется/],
+      ['источник вне репозитория', (lesson) => { lesson.sources = [{ kind: 'repo', path: '../outside.txt' }] }, /выходит за репозиторий/],
+    ]
+    for (const [name, mutate, pattern] of cases) {
+      const tmp = fs.mkdtempSync(path.join(base, 'case-'))
+      const school = path.join(tmp, 'infra/school')
+      fs.mkdirSync(path.join(school, 'content'), { recursive: true })
+      fs.cpSync(path.join(ROOT, 'content'), path.join(school, 'content'), { recursive: true })
+      fs.mkdirSync(path.join(tmp, 'infra/command-dictionary'), { recursive: true })
+      fs.copyFileSync(path.join(ROOT, '../command-dictionary/dictionary.json'), path.join(tmp, 'infra/command-dictionary/dictionary.json'))
+      fs.mkdirSync(path.join(tmp, 'infra/dsh-control/docs'), { recursive: true })
+      fs.writeFileSync(path.join(tmp, 'infra/dsh-control/docs/DETAIL.md'), '')
+      fs.mkdirSync(path.join(tmp, 'docs'), { recursive: true })
+      fs.writeFileSync(path.join(tmp, 'docs/school-schedule.md'), '')
+      const file = path.join(school, 'content/lessons/lesson-01-command.json')
+      const lesson = JSON.parse(fs.readFileSync(file, 'utf8'))
+      mutate(lesson)
+      fs.writeFileSync(file, JSON.stringify(lesson))
+      assert.throws(() => loadContent(school), pattern, name)
+    }
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true })
+  }
 })
 
 test('главная: прогресс, бейджи, тетрадь ошибок, экспорт/импорт', () => {

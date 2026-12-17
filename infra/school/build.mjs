@@ -57,7 +57,18 @@ function validateSource(source, repoRoot, file) {
     if (resolved !== repoRoot && !resolved.startsWith(repoRoot + path.sep)) {
       throw new Error(`${file}: путь источника выходит за репозиторий: ${source.path}`)
     }
-    if (!fs.existsSync(resolved)) throw new Error(`${file}: файл источника не найден: ${source.path}`)
+    let realRepo
+    let realFile
+    try {
+      realRepo = fs.realpathSync(repoRoot)
+      realFile = fs.realpathSync(resolved)
+    } catch {
+      throw new Error(`${file}: файл источника не найден: ${source.path}`)
+    }
+    if (realFile !== realRepo && !realFile.startsWith(realRepo + path.sep)) {
+      throw new Error(`${file}: путь источника выходит за репозиторий: ${source.path}`)
+    }
+    if (!fs.statSync(realFile).isFile()) throw new Error(`${file}: источник не файл: ${source.path}`)
     return
   }
   if (source.kind === 'external') {
@@ -126,6 +137,7 @@ export function loadContent(root = ROOT) {
 
   const lessons = new Map()
   const exams = new Map()
+  const usedEnglish = new Map()
   const lessonDir = path.join(root, 'content/lessons')
   for (const file of fs.readdirSync(lessonDir).filter((name) => name.endsWith('.json')).sort()) {
     const lesson = readJson(path.join(lessonDir, file))
@@ -136,6 +148,8 @@ export function loadContent(root = ROOT) {
     if (!lesson.area || !areas.has(lesson.area)) throw new Error(`${file}: неизвестная область ${lesson.area}`)
     if (areas.get(lesson.area).kind === 'layer') throw new Error(`${file}: область ${lesson.area} — слой, а не область урока`)
     if (!lesson.english || !english.has(lesson.english)) throw new Error(`${file}: нет english-слова ${lesson.english}`)
+    if (usedEnglish.has(lesson.english)) throw new Error(`${file}: слово ${lesson.english} уже используется в уроке ${usedEnglish.get(lesson.english)}`)
+    usedEnglish.set(lesson.english, lesson.id)
     if (!Array.isArray(lesson.concepts) || lesson.concepts.length === 0) throw new Error(`${file}: нужен непустой concepts`)
     if (new Set(lesson.concepts).size !== lesson.concepts.length) throw new Error(`${file}: concepts повторяются`)
     for (const conceptId of lesson.concepts) {
@@ -151,7 +165,7 @@ export function loadContent(root = ROOT) {
     if (lesson.commands !== undefined) {
       if (!Array.isArray(lesson.commands)) throw new Error(`${file}: commands должен быть массивом`)
       for (const command of lesson.commands) {
-        if (!commandNames[command]) throw new Error(`${file}: команды ${command} нет в общем словаре`)
+        if (!Object.prototype.hasOwnProperty.call(commandNames, command)) throw new Error(`${file}: команды ${command} нет в общем словаре`)
       }
     }
     for (const question of lesson.quiz) {
@@ -227,9 +241,10 @@ export function renderPage({ title, body, pageId, active, content, version = VER
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body data-page="${esc(pageId)}">
+<a class="skip-link" href="#main">К содержимому</a>
 <header class="site-header"><div class="wrap">
 <a class="brand" href="${PAGES.index}">${esc(content.course.title)}</a>
-<nav class="nav">
+<nav class="nav" aria-label="Основная навигация">
 ${navLink(PAGES.index, 'Главная', active, 'index')}
 ${navLink(PAGES.program, 'Программа', active, 'program')}
 ${navLink(PAGES.english, 'Английский', active, 'english')}
@@ -237,7 +252,7 @@ ${navLink(PAGES.glossary, 'Глоссарий', active, 'glossary')}
 ${navLink(PAGES.versions, 'Версии', active, 'versions')}
 </nav>
 </div></header>
-<main class="page">
+<main class="page" id="main">
 ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
@@ -255,6 +270,10 @@ ${body}
     .replaceAll('__HASH__', hash)
     .replaceAll('__VERSION__', esc(version))
     .replaceAll('__COMMIT__', esc(commit))
+}
+
+function totalBlockCount(content) {
+  return content.blocks.length + (content.planned || []).length
 }
 
 function preview(value, max = 76) {
@@ -284,10 +303,10 @@ function renderSections(lesson) {
 
 function renderEnglishFold(word, lessonId) {
   return `<details class="fold english-fold" data-persist="english-${esc(lessonId)}">
-<summary>EN · ${esc(word.word)} — ${esc(word.translation)}</summary>
+<summary>EN · <span lang="en">${esc(word.word)}</span> — ${esc(word.translation)}</summary>
 <div class="fold-body">
-<p><strong>${esc(word.word)}</strong> — ${esc(word.translation)}</p>
-<p><em>${esc(word.phrase)}</em> — ${esc(word.phraseTranslation)}</p>
+<p><strong lang="en">${esc(word.word)}</strong> — ${esc(word.translation)}</p>
+<p><em lang="en">${esc(word.phrase)}</em> — ${esc(word.phraseTranslation)}</p>
 ${word.note ? `<p class="meta">${esc(word.note)}</p>` : ''}
 </div>
 </details>`
@@ -295,7 +314,7 @@ ${word.note ? `<p class="meta">${esc(word.note)}</p>` : ''}
 
 function renderConceptsFold(concepts, lessonId) {
   const items = concepts.map((concept) => `<div class="concept">
-<h3>${esc(concept.term)}</h3>
+<p class="concept-term"><strong>${esc(concept.term)}</strong></p>
 <p>${esc(concept.plain)}</p>
 ${concept.example ? `<p class="meta">${esc(concept.example)}</p>` : ''}
 ${concept.code ? `<pre><code>${esc(concept.code)}</code></pre>` : ''}
@@ -367,7 +386,7 @@ function renderLessonPage(lesson, block, next, content) {
   const word = content.english.get(lesson.english)
   const concepts = lesson.concepts.map((id) => content.concepts.get(id))
   const commands = lesson.commands && lesson.commands.length > 0 ? renderCommandsFold(lesson.commands, lesson.id) : ''
-  const body = `<nav class="meta"><a href="${PAGES.program}">Программа</a> / Блок ${block.number}: ${esc(block.title)} / Урок ${lesson.order ?? ''}</nav>
+  const body = `<nav class="meta" aria-label="Хлебные крошки"><a href="${PAGES.program}">Программа</a> / Блок ${block.number}: ${esc(block.title)} / Урок ${lesson.order ?? ''}</nav>
 <article class="card lesson">
 <h1>${esc(lesson.title)}</h1>
 <p class="meta">Блок ${block.number} · Область: ${esc(area ? area.title : lesson.area)} · ${esc(lesson.minutes ? lesson.minutes + ' минут' : 'урок')}</p>
@@ -389,7 +408,7 @@ ${next ? `<a class="btn" href="${esc(next.href)}">Далее: ${esc(next.title)}
     title: lesson.title,
     source,
     pageId: 'lesson',
-    active: 'program',
+    active: '',
     body,
   }
 }
@@ -406,7 +425,7 @@ ${question.options.map((option, optionIndex) => `<label><input type="radio" name
 <details><summary>Показать образец ответа</summary><p>${esc(exam.practical.answer)}</p></details>
 </div>`
     : ''
-  const body = `<nav class="meta"><a href="${PAGES.program}">Программа</a> / Блок ${block.number}: ${esc(block.title)} / Экзамен</nav>
+  const body = `<nav class="meta" aria-label="Хлебные крошки"><a href="${PAGES.program}">Программа</a> / Блок ${block.number}: ${esc(block.title)} / Экзамен</nav>
 <article class="card lesson">
 <h1>${esc(exam.title)}</h1>
 <p class="meta">Порог сдачи: ${esc(exam.passPercent || 70)}%. Лучший результат сохраняется; пересдача разрешена.</p>
@@ -436,7 +455,7 @@ ${questions}
     title: exam.title,
     source: `infra/school/content/exams/${exam.id}.json`,
     pageId: 'exam',
-    active: 'program',
+    active: '',
     body,
   }
 }
@@ -466,7 +485,7 @@ function renderProgramPage(content) {
     return `<li><strong>${esc(area.title)}</strong> — ${esc(area.description)}<br><span class="meta">${lessonText}</span></li>`
   }).join('\n')
   const layerRows = areas.filter((area) => area.kind === 'layer').map((area) => `<li><strong>${esc(area.title)}</strong> — ${esc(area.description)}</li>`).join('\n')
-  const totalBlocks = content.blocks.length + (content.planned || []).length
+  const totalBlocks = totalBlockCount(content)
   const body = `<h1>Программа обучения</h1>
 <p class="lead">${esc(content.course.subtitle || '')}</p>
 <div class="stack">
@@ -516,7 +535,7 @@ ${blockCards}
 }
 
 function renderIndexPage(content) {
-  const totalBlocks = content.blocks.length + (content.planned || []).length
+  const totalBlocks = totalBlockCount(content)
   const body = `<article class="card stack">
 <h1>${esc(content.course.title)}</h1>
 <p class="lead">${esc(content.course.subtitle || '')}</p>
@@ -566,7 +585,7 @@ function renderGlossaryPage(content) {
 <div class="card"><h2>Операторы</h2><ul>${operators}</ul></div>
 ${commands}
 <p class="note">Словарь — эвристика: он помогает читать команды, но не заменяет проверку. Исходник — <code>infra/command-dictionary/dictionary.json</code>; окно одобрения использует его через <code>@stratum/control</code>.</p>`
-  return { url: PAGES.glossary, title: 'Глоссарий команд', source: 'infra/command-dictionary/dictionary.json', pageId: 'glossary', active: 'program', body }
+  return { url: PAGES.glossary, title: 'Глоссарий команд', source: 'infra/command-dictionary/dictionary.json', pageId: 'glossary', active: 'glossary', body }
 }
 
 function renderEnglishPage(content) {
@@ -579,8 +598,8 @@ function renderEnglishPage(content) {
       ? lessons.map((lesson) => `<a href="/lessons/${esc(lesson.id)}.html">${esc(lesson.title)}</a>`).join(', ')
       : 'пока не встречается в уроках'
     return `<div class="card english-card" id="en-${esc(word.id)}">
-<h2><code>${esc(word.word)}</code> — ${esc(word.translation)}</h2>
-<p><em>${esc(word.phrase)}</em> — ${esc(word.phraseTranslation)}</p>
+<h2><code lang="en">${esc(word.word)}</code> — ${esc(word.translation)}</h2>
+<p><em lang="en">${esc(word.phrase)}</em> — ${esc(word.phraseTranslation)}</p>
 ${word.note ? `<p class="meta">${esc(word.note)}</p>` : ''}
 <p class="meta">Встречается: ${used}</p>
 </div>`
