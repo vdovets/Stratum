@@ -2,7 +2,7 @@
 
 Дата: 2026-12-16. Отвечает на «где у нас про X» без сервиса, Ollama и сети:
 одна команда собирает производный каталог из `docs/`, карточек сессий, `inbox/`
-и выжимки истории `recall`, затем ищет по нему BM25.
+и постоянной выжимки истории `recall` (`.cache/recall/corpus.tsv`), затем ищет по нему BM25.
 
 ## Зачем
 
@@ -15,7 +15,7 @@ bge-m3) остаётся для смысловых запросов; этот к
 ## Как это работает
 
 - **Источники:** `AGENTS.md`, `README.md`, `docs/**/*.md` (включая карточки
-  `docs/sessions/`), `inbox/**/*.md` и выжимка `/tmp/recall/corpus.tsv` (если есть).
+  `docs/sessions/`), `inbox/**/*.md` и выжимка `.cache/recall/corpus.tsv` (если есть).
 - **Второй голос — карта знаний:** строка `docs/knowledge-map.md` «файл → вопрос»
   индексируется под целевым документом (`source: map`, `path` = целевой файл,
   `line` = 1, `ref` = строка карты `docs/knowledge-map.md:N`), поэтому
@@ -39,6 +39,7 @@ bge-m3) остаётся для смысловых запросов; этот к
 node scripts/memory.mjs "почему выбрали plane"
 node scripts/memory.mjs --query "…" --json [--limit 5] [--no-build]
 node scripts/memory.mjs --build [--force]
+node scripts/memory.mjs --maintenance          # integrity_check + optimize FTS5 + VACUUM (ночной регламент)
 node scripts/memory.mjs --stats
 node scripts/memory.mjs --accept
 ```
@@ -47,7 +48,7 @@ node scripts/memory.mjs --accept
 `{ outcome: found|no_results, query, snapshot:{version, model, chunkChars, builtAt},
 fragments[] }`; фрагмент: `id`, `path`, `line`, `source`, `text`, `score`
 (+`ref` для строк карты). Пустой результат — `no_results`, код 0.
-Опции `--root`, `--index`, `--recall` — проверка на копии корпуса.
+Опции `--root`, `--index`, `--recall` — проверка на копии корпуса. Тяжёлое обслуживание FTS5 (`--maintenance`) вынесено в ночной `refresh.sh`: `PRAGMA integrity_check`, `optimize`, `VACUUM`.
 
 ## Приёмка и замер (16.12.2026)
 
@@ -73,7 +74,7 @@ fragments[] }`; фрагмент: `id`, `path`, `line`, `source`, `text`, `score
 - **CLI/API:** `scripts/memory-search.mjs` (`--build/--query/--check/--stats`, JSON `results[] + stale`) и `docs/memory-search.md`; контракт v1 — `docs/memory-contracts.md` (поля `scope/deadline/outcome/snapshot` — цель, не реализованы; не ломали).
 - **Таймер/контейнер:** `infra/memory-search/` — `memory-search.timer` (04:20 + разброс, `Persistent=true`), one-shot через `docker exec memory-index ... --build`, `refresh.sh` с замком и сверкой `--check`; `memory-freshness.timer` (часовой) — Kuma id 31 «Свежесть памяти» (>36 ч → down). Строки в `docs/tasks/registry.json` добавлены этим PR (раньше таймеры не были в реестре задач).
 - **Факт свежести 16.12 18:20 UTC:** живой индекс `/workspace/.cache/memory-index.json` (24,5 МБ, 632 файла, 3 388 фрагментов, `builtAt 2026-12-16T04:12Z`, bge-m3/v3/1500); `--check` из /workspace: 724 документа, 134 расхождения, замок сборки pid 73334 — сборка идёт; возраст снимка ≈14 ч (порог 36 ч).
-- **Догон на лету:** инкрементальная сборка (`sha1`), но запуск — ночной таймер и ручной `--build`; `--query` при отставании предупреждает и возвращает код 4, сам не пересобирает. Разрыв заведён долгом (P2): после правок docs/сессий индекс отстаёт до ночной сборки/ручного запуска.
+- **Догон на лету:** инкрементальная сборка (`sha1`), но запуск — ночной таймер и ручной `--build`; `--query` при отставании предупреждает и возвращает код 4, сам не пересобирает. С 17.12 ночной `refresh.sh` пересобирает и выжимку recall (постоянный `.cache/recall/corpus.tsv`), и лёгкий FTS5, и запускает `--maintenance`.
 
 ## Границы
 

@@ -7,6 +7,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   build,
+  DEFAULT_RECALL,
+  maintenance,
   buildFtsQuery,
   chunkMarkdown,
   search,
@@ -160,4 +162,24 @@ test('CLI: --json-контракт, no_results — код 0, пустой зап
   const bad = run('--query', '')
   assert.equal(bad.status, 2)
   assert.equal(run().status, 2)
+})
+
+test('recall по умолчанию — постоянный путь в .cache, не /tmp', () => {
+  assert.match(DEFAULT_RECALL, /\.cache[\/\\]recall[\/\\]corpus\.tsv$/)
+  assert.ok(!DEFAULT_RECALL.startsWith('/tmp/'))
+})
+
+test('--maintenance: integrity_check ok, optimize и VACUUM выполнены', () => {
+  const f = fixture()
+  f.write('docs/a.md', '# A\n\nтекст про маяк и память\n')
+  build({ root: f.root, indexPath: f.indexPath, recallPath: f.recallPath })
+  const res = maintenance({ root: f.root, indexPath: f.indexPath })
+  assert.equal(res.ok, true)
+  assert.equal(res.integrity, 'ok')
+  assert.equal(res.optimized, true)
+  assert.equal(res.vacuumed, true)
+  assert.ok(res.sizeBytes > 0)
+  const run = spawnSync(process.execPath, [SCRIPT, '--root', f.root, '--index', f.indexPath, '--maintenance', '--json'], { encoding: 'utf8' })
+  assert.equal(run.status, 0, run.stderr)
+  assert.equal(JSON.parse(run.stdout).ok, true)
 })

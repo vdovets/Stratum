@@ -28,5 +28,7 @@ test('refresh.sh по умолчанию бьёт в memory-index, а dsh ост
   assert.match(refresh, /CONTAINER=\$\{CONTAINER:-memory-index\}/)
   assert.match(refresh, /docker exec[^\n]*\$CONTAINER/)
   assert.match(refresh, /scripts\/memory\.mjs --build/)
+  assert.match(refresh, /scripts\/recall\.mjs --build/)
+  assert.match(refresh, /scripts\/memory\.mjs --maintenance/)
   assert.match(refresh, /memory-health\.mjs --record/)
 })

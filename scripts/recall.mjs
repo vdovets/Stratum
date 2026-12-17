@@ -18,7 +18,7 @@
  * непрерывные строки маскируются.
  *
  * Использование:
- *   node scripts/recall.mjs --build [--out /tmp/recall/corpus.tsv] [--days N]
+ *   node scripts/recall.mjs --build [--out .cache/recall/corpus.tsv] [--days N]
  *   node scripts/recall.mjs --query "куда мы девали restic"
  *   node scripts/recall.mjs --stats
  *   node scripts/recall.mjs --blocks [--session <часть id>]  # шаги и «Простыми словами»
@@ -27,15 +27,17 @@
  */
 import { expectedBlocks, RATIO_STEPS } from './lib/blocks-threshold.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, basename } from 'node:path'
+import { dirname, join, basename, resolve } from 'node:path'
 import { homedir } from 'node:os'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 process.stdout.on('error', (err) => { if (err.code === 'EPIPE') process.exit(0) })
 import zlib from 'node:zlib'
 
 const DEFAULT_HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
-const DEFAULT_OUT = '/tmp/recall/corpus.tsv'
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+// Постоянный путь: .cache/recall в томе /workspace переживает рестарт DSH (17.12).
+const DEFAULT_OUT = process.env.RECALL_OUT || join(ROOT, '.cache', 'recall', 'corpus.tsv')
 
 const STOP = new Set(`как что где почему кто куда когда зачем для про или это есть мы нас нам его ее их так уже было будет чтобы если но не на по в с к о у за из от до же ли бы тоже ещё еще надо можно нужно свой своя свои всё все чем чему через после при между которых который которые было была были`.split(/\s+/))
 const SECRET_MARK = /(password|passwd|api[_-]?key|secret|bearer|authorization|cookie|token|пароль|токен|секрет|ключ)/i
@@ -278,7 +280,7 @@ export function main(argv = process.argv.slice(2)) {
   if (opts.build) {
     const res = buildCorpus({ home: opts.home, out: opts.out, days: opts.days })
     print(`выжимка: ${res.replies} реплик из ${res.sessions} журналов · ${(res.bytes / 1048576).toFixed(1)} МБ из ${(res.rawBytes / 1048576).toFixed(0)} МБ · скрыто: секретов ${res.dropped.secrets}, служебного ${res.dropped.seeds}, инструментов ${res.dropped.tools}`)
-    print(`файл: ${res.out} (права 600, вне репозитория)`)
+    print(`файл: ${res.out} (права 600, вне git — .cache/)`)
     return 0
   }
 

@@ -49,12 +49,17 @@ test('every preset includes the local memory search tool and tool-restrict', () 
   }
 })
 
-test('every preset restricts inherited global tools to its own plugin set', () => {
+test('every preset restricts inherited global tools to its own explicit allow set', () => {
+  const expected = { minimum: 16, admin: 19, planner: 19, developer: 28 }
   for (const [id, expect] of Object.entries(REQUIRED)) {
     const text = read(expect.file)
     assert.match(text, /id: tool-restrict/, `${id}: tool-restrict row`)
     assert.match(text, /presets\/tool-restrict\/index\.js/, `${id}: tool-restrict path`)
-    assert.match(text, /allow: \[\]/, `${id}: пустой allow`)
+    const block = text.split('id: tool-restrict')[1] || ''
+    assert.doesNotMatch(block, /allow:\s*\[\]/, `${id}: пустой allow скрывает и инструменты пресета`)
+    const names = [...block.matchAll(/^\s+- (\S+)$/gm)].map((m) => m[1])
+    assert.equal(new Set(names).size, expected[id], `${id}: явный allow = свои инструменты`)
+    assert.ok(names.includes('memory_search'), `${id}: memory_search в allow`)
   }
 })
 
