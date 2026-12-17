@@ -8,8 +8,8 @@ import assert from 'node:assert/strict'
 
 import { STEPS, run } from './pr-ready.mjs'
 
-test('по умолчанию — девять локальных гейтов, без сети', () => {
-  assert.deepEqual(STEPS.map((s) => s.name), ['снимок претензий', 'индекс сессий', 'снимок релизов', 'карточки сессий', 'доказательства утверждений', 'живые ссылки', 'структура документов', 'журнал инцидентов', 'норма корпуса'])
+test('по умолчанию — одиннадцать локальных гейтов, без сети', () => {
+  assert.deepEqual(STEPS.map((s) => s.name), ['снимок претензий', 'индекс сессий', 'снимок релизов', 'карточки сессий', 'доказательства утверждений', 'живые ссылки', 'структура документов', 'журнал инцидентов', 'норма корпуса', 'правило «сначала софт»', 'Простыми словами'])
   const seen = []
   const result = run({ run: (step) => { seen.push(step.name); return { ok: true, out: '' } } })
   assert.equal(result.ok, true)
@@ -26,7 +26,7 @@ test('--network добавляет проверку версий и занято
 
 test('скоупы: own — только свой дифф, repo — витрина, all — оба слоя', () => {
   const own = run({ scope: 'own', files: ['docs/sessions/a.md', 'scripts/x.mjs'], run: (step) => ({ ok: step.name !== 'карточки сессий', out: 'карточка на 42 строки' }) })
-  assert.deepEqual(own.steps.map((step) => step.name), ['карточки сессий', 'доказательства утверждений'])
+  assert.deepEqual(own.steps.map((step) => step.name), ['карточки сессий', 'доказательства утверждений', 'правило «сначала софт»', 'Простыми словами'])
   assert.equal(own.ok, false, 'свой слой блокирует')
   assert.equal(own.steps[0].ok, false)
 

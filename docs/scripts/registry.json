@@ -2439,6 +2439,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/session-blocks-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Гейт «Простыми словами» в pr-ready/gh-pr: берёт журнал текущей сессии",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-blocks-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/session-claim.mjs",
       "kind": "node",
       "group": "скрипт",

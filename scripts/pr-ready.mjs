@@ -36,6 +36,7 @@ export const STEPS = [
   { name: 'журнал инцидентов', script: 'scripts/spiral-journal-check.mjs', args: ['--check'], scope: 'repo' },
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
   { name: 'правило «сначала софт»', script: 'scripts/software-first-check.mjs', args: [], scope: 'own' },
+  { name: 'Простыми словами', script: 'scripts/session-blocks-check.mjs', args: [], scope: 'own' },
 ]
 
 export function run(options = {}) {
@@ -80,7 +81,9 @@ export function run(options = {}) {
   } else {
     for (const r of results) {
       const mark = r.ok ? '✓' : soft ? '·' : '✗'
-      console.log(`${mark} ${r.name}${r.ok ? '' : `\n   ${r.out.split('\n').slice(-3).join('\n   ')}`}`)
+      const tail = r.out.split('\n').slice(-3).join('\n   ')
+      const warn = r.ok && /внимание:/.test(r.out) ? `\n   ${r.out.split('\n').filter((line) => line.includes('внимание:')).slice(-2).join('\n   ')}` : ''
+      console.log(`${mark} ${r.name}${r.ok ? warn : `\n   ${tail}`}`)
     }
     if (!results.length) console.log('(шагов этого слоя нет)')
     console.log(ok

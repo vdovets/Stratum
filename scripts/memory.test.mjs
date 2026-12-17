@@ -46,8 +46,11 @@ test('stemWord: русские окончания и английское мно
 
 test('buildFtsQuery: стоп-слова вне запроса, основы через OR', () => {
   const q = buildFtsQuery('Как устроены стражи')
-  assert.match(q, /"страж"/)
+  assert.equal(q, '"страж"', 'общий глагол вопроса не тянет ложные попадания')
   assert.ok(!q.includes('"как"'))
+  const tokens = buildFtsQuery('Что решили про токены')
+  assert.match(tokens, /"токен"/)
+  assert.ok(!tokens.includes('"решил"'))
   assert.match(buildFtsQuery('почему выбрали Plane'), /"plane"/)
   assert.equal(buildFtsQuery('и это на в'), '')
 })
