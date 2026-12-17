@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.44.9",
+      "tag": "portal-v1.44.9",
+      "date": "2026-12-17",
+      "commit": "eab5caf",
+      "summary": "docs(l4): record more live checks and bump portal (#989)"
+    },
+    {
+      "project": "portal",
       "version": "1.44.8",
       "tag": "portal-v1.44.8",
       "date": "2026-12-17",
