@@ -1,6 +1,6 @@
 {
   "_comment": "Статусы прогона тестов бота: pass | fail | todo. note — короткая пометка (причина, ветка, время). Правит агент по отчётам владельца, страница /map.html собирается из этого файла.",
-  "_updated": "2026-12-17T19:55+03:00",
+  "_updated": "2026-12-17T20:02+03:00",
   "T-00.5": {
     "status": "pass",
     "note": "проверено агентом 2026-12-01 21:27Z: /health JSON ok, version 1.6.1, mirror/reconnects/stale на месте"
@@ -408,5 +408,13 @@
   "T-48": {
     "status": "pass",
     "note": "2026-12-17 live (1.33.6): /bindings в теме #441 → нажата кнопка свободной сессии «Чтение файла и продолжен»; ответ «Тема привязана к сессии «workspace · Чтение файла и продолжение»», тема #441 перенесена на выбранную сессию — PASS"
+  },
+  "T-201": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.6): временный TAGS_API_TOKEN в bridge.env (после теста убран, env восстановлен); /tags без токена 401, неверный 401, верный 200; Origin https://evil.test — без Access-Control-Allow-Origin, свой origin — CORS есть; 31-й запрос за минуту 429 (30×200 + 429) — PASS"
+  },
+  "T-210": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.6): /tags/export без токена 200 JSON (ok,version,updatedAt,totals,tags,auto,topics,messages,events,caps); POST /tags/export 405; /tags без токена 401; topics только -1005910090603 (чужих нет) — PASS"
   }
 }
