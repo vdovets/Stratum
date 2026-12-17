@@ -148,6 +148,7 @@ ssh_script <<EOF
 set -e
 sudo install -d -m 700 '$DST/secrets'
 sudo install -d -m 755 '$DST/data'
+if sudo test -f '$DST/secrets/bridge.env'; then sudo cp -a '$DST/secrets/bridge.env' '$DST/secrets/bridge.env.bak-$STAMP'; fi
 umask 077
 sudo tee '$DST/secrets/bridge.env' >/dev/null <<'BRIDGE'
 TELEGRAM_BOT_TOKEN=$TOKEN
@@ -170,6 +171,10 @@ fi
 
 echo "== стек $STACK в Portainer"
 node "$ROOT/scripts/portainer-stack.mjs" deploy "$STACK" "$COMPOSE"
+if [ "$NO_APP" = 0 ]; then
+  echo "== restart $STACK для загрузки нового кода"
+  ssh_run "sudo docker restart '$STACK' >/dev/null"
+fi
 
 echo "== ожидание контейнера и логов"
 found=0
@@ -199,6 +204,8 @@ if [ "$SKIP_HEALTH" = 0 ]; then
     sleep 3
   done
   if [ "$ok" = 0 ]; then echo "ВНИМАНИЕ: /health не ответил — смотри Dozzle → $STACK" >&2; exit 1; fi
+  EXPECT_VER="$(node -e "console.log(require('$SRC/package.json').version)")"
+  case "$HEALTH" in *"\"version\":\"$EXPECT_VER\""*) ;; *) echo "ОШИБКА: Версия /health не совпала с исходником ($EXPECT_VER)" >&2; exit 1 ;; esac
 fi
 
 echo "== готово: стек $STACK в Portainer, контейнер $STACK; прод-стек tgbridge не тронут"

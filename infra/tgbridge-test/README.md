@@ -27,6 +27,15 @@ ALLOWED_USERS=…        # владелец; доступ в тестовой г
 MINIAPP_URL=https://agents.offlinenet.io/
 ```
 
+## Правило L4: всегда синхронизировать с origin/main
+
+```bash
+bash scripts/tgbridge-test-sync.sh --check   # сравнить версию стенда с origin/main
+bash scripts/tgbridge-test-sync.sh --apply   # выкатить именно origin/main (без --no-app)
+```
+
+`deploy-tgbridge-test.sh --apply` сам перезапускает контейнер после обновления кода и сверяет `/health` с `package.json`; ручной restart больше не нужен. `--no-app` для L4 запрещён.
+
 ## Как поднять и обновить
 
 ```bash

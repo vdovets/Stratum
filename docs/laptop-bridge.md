@@ -140,3 +140,9 @@ plugin_manager install_bundle /workspace/infra/dsh-laptop-mcp
   публично `https://nginx.offlinenet.io`). Порт 8080 остаётся свободным резервом.
 - Публичных портов не прибавилось; оба локальных слушателя — только loopback
   ноутбука.
+
+## Полигон: инструменты и синхронизация 17.12.2026
+
+- Скрипт `infra/laptop-bridge/laptop/install-test-tools.ps1 -Apply` ставит тихо: Node.js LTS v26.15.0 (npm 11.21.3), Python 3.15.3 + pip 26.3, Tesseract 5.4.0 и `playwright-core` 1.66.0 в `%USERPROFILE%\dsh\polygon` (без скачивания браузера); журнал — `%USERPROFILE%\dsh\install-test-tools.log`.
+- Сеть: репозиторий ноутбука обновлён до main; временный ручной SOCKS убран. Задача `dsh-laptop-bridge` (Running) держит в одном ssh `-D 127.0.0.1:1080` и `-L 127.0.0.1:13389`; проверка — `bridge.bat -Status` и `curl --socks5-hostname 127.0.0.1:1080 -I https://web.telegram.org/` → 200. VPN тестовому Chrome не нужен.
+- tgbridge-test синхронизируется с origin/main только скриптом `bash scripts/tgbridge-test-sync.sh --apply`; `--no-app` для L4 не используется.

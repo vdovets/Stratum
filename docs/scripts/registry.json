@@ -2544,6 +2544,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/tgbridge-test-sync.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Всегда держим tgbridge-test на origin/main. Это правило L4: не использовать",
+      "switchIds": []
+    },
+    {
       "path": "scripts/token-report.mjs",
       "kind": "node",
       "group": "скрипт",

@@ -33,6 +33,7 @@ DSH не рестартит сессию с работой; `node scripts/dsh-re
 Фон/субагенты — после объявления в чате (зачем, что, сколько, как остановить); не больше одного фона.
 
 ## Инфраструктура
+Тестовый стенд tgbridge-test всегда синхронизируется с origin/main: `bash scripts/tgbridge-test-sync.sh --apply` (без `--no-app`); правило — [infra/tgbridge-test/README.md](infra/tgbridge-test/README.md).
 Изменения сервера — файлом в `infra/`/`scripts/`, результат — в `docs/`; без бэкапа не трогать; прод — после staging.
 
 ## Git

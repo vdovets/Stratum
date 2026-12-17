@@ -43,7 +43,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Ротация секретов Plane — postgres и rabbitmq | `feat/plane-rotate-1` | `.worktrees/plane-rotate-1` | — | в работе | 2026-12-17 |
 | Твик с галкой — тихие рестарты и разрывы | `feat/auto-continue-tweak-1` | `.worktrees/auto-continue-tweak-1` | — | в работе | 2026-12-17 |
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
-| L4 живой прогон tgbridge-test | `docs/l4-live-results-7` | `.worktrees/l4-live-results-7` | — | в работе | 2026-12-16 |
+| L4 живой прогон tgbridge-test | `infra/polygon-sync-1` | `.worktrees/polygon-sync-1` | — | в работе | 2026-12-16 |
 | P3 — счёт ссылок в guard-facts и проверка строки 0025 в карте | `fix/guard-facts-links-1` | `.worktrees/guard-facts-links-1` | — | в работе | 2026-12-16 |
 | bridge.bat в base64 и CRLF — один файл без ошибок cmd | `fix/bridge-bat-encoding-1216` | `.worktrees/fix-bridge-bat-1216` | — | в работе | 2026-12-16 |
 | op-guard и реестр опыта — универсальные стражи из аудита | `feat/experience-op-guard-1216` | `.worktrees/feat-experience-1216` | — | в работе | 2026-12-16 |
