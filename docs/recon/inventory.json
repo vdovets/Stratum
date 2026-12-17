@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T16:30:06.468Z",
-  "commit": "da315810",
+  "generatedAt": "2026-12-17T16:32:14.090Z",
+  "commit": "da8ba3ca",
   "totals": {
-    "files": 2126,
-    "bytes": 20356383,
+    "files": 2127,
+    "bytes": 20359471,
     "byType": {
-      "docs": 958,
+      "docs": 959,
       "other": 35,
       "config": 255,
       "code": 419,
@@ -16,10 +16,10 @@
       "shell": 91
     },
     "typeBytes": {
-      "docs": 7622164,
+      "docs": 7624857,
       "other": 224935,
       "config": 737972,
-      "code": 3938578,
+      "code": 3938973,
       "tests": 1504759,
       "assets": 5819061,
       "data": 158790,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "24fb9c66187073769e54efc9db39721427b743f86fc4cd378ab8271d00ab9ad8"
+    "hash": "14976c2475ea624ee82b4139c3eb72e16e62f078af55c34862120ec8c369789e"
   },
   "modules": [
     {
@@ -2267,8 +2267,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 177267,
-      "sha256": "c1db6a9e9a216572ea79526cbb805bb6faa471fde8a2160c9fcda3441cf1c231"
+      "bytes": 177344,
+      "sha256": "e4a3dd31ec5478c3e3a6912ed27e51cb48c1764eaef699c8d50a788338156459"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -5109,6 +5109,12 @@
       "sha256": "b52ec78ade459d3a3206497c05df62cbbbf8d4d262a8e3b64fc0442c147ed780"
     },
     {
+      "path": "docs/sessions/2026-12-17-fix-digest-root-1.md",
+      "type": "docs",
+      "bytes": 2459,
+      "sha256": "5221b7bb78749457246cec75016f579931a144987079561b564e3885ba5f474a"
+    },
+    {
       "path": "docs/sessions/2026-12-17-fw-learn-1.md",
       "type": "docs",
       "bytes": 3922,
@@ -5273,8 +5279,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 44036,
-      "sha256": "9d87c63575efb037863bfa7ff436d20233880f277268cd595fbb09053b26a8a8"
+      "bytes": 44193,
+      "sha256": "3f545ddac06f61cc9520084b74d32120a73da71f3651ca64415816be681a88b6"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11579,8 +11585,8 @@
     {
       "path": "scripts/dispatcher-digest.mjs",
       "type": "code",
-      "bytes": 7897,
-      "sha256": "13c2abab1e75214fd65c3a0c1e92e8abe2dbe913db7413eee0d3d27f701bdc2e"
+      "bytes": 8292,
+      "sha256": "0525ab69f44038ab212b8971ea70548e12c48bdd7b7ff41d2cb6ea334dda02bf"
     },
     {
       "path": "scripts/dispatcher-digest.test.mjs",

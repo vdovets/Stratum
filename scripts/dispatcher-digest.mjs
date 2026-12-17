@@ -7,7 +7,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+function findRoot(start) {
+  let d = start;
+  for (let i = 0; i < 6; i += 1) {
+    if (fs.existsSync(path.join(d, '.cache', 'dispatcher', 'status.json')) || fs.existsSync(path.join(d, 'docs', 'host', 'notify.json'))) return d;
+    const up = path.dirname(d);
+    if (up === d) break;
+    d = up;
+  }
+  return path.join(start, '..');
+}
+const ROOT = process.env.DISPATCHER_WORKSPACE || findRoot(SCRIPT_DIR);
 const STATUS = path.join(ROOT, '.cache', 'dispatcher', 'status.json');
 const ADMIN = path.join(ROOT, '.cache', 'dispatcher', 'admin-status.json');
 const HISTORY = path.join(ROOT, '.cache', 'dispatcher', 'digest-history.jsonl');
