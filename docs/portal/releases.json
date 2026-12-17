@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.44.6",
+      "tag": "portal-v1.44.6",
+      "date": "2026-12-17",
+      "commit": "395f8f5",
+      "summary": "feat(ops): monthly host patches timer, cert expiry alerts and manual ufw reminder (#983)"
+    },
+    {
+      "project": "portal",
       "version": "1.44.5",
       "tag": "portal-v1.44.5",
       "date": "2026-12-17",

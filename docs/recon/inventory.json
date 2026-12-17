@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T12:10:31.880Z",
-  "commit": "aa9620f6",
+  "generatedAt": "2026-12-17T12:16:44.675Z",
+  "commit": "395f8f5b",
   "totals": {
-    "files": 2102,
-    "bytes": 20151265,
+    "files": 2104,
+    "bytes": 20157028,
     "byType": {
-      "docs": 944,
+      "docs": 946,
       "other": 34,
       "config": 255,
       "code": 415,
@@ -16,9 +16,9 @@
       "shell": 89
     },
     "typeBytes": {
-      "docs": 7523505,
+      "docs": 7529007,
       "other": 223871,
-      "config": 717415,
+      "config": 717676,
       "code": 3880371,
       "tests": 1488805,
       "assets": 5819061,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "3803b0f9abf83500f4666d368c7f88cbf117a175521e47636d498720366b771c"
+    "hash": "1bf133d3c744370e1800fd4e9900b93c5853a63de62e359a484e77ea8b322e89"
   },
   "modules": [
     {
@@ -1581,6 +1581,12 @@
       "sha256": "11e6dd79bd7e0f703b2ef280b7a1c697cce6ca7182a37adad4f5029e86a6d687"
     },
     {
+      "path": "docs/history/2026-12-17-host-patches-timer.md",
+      "type": "docs",
+      "bytes": 2580,
+      "sha256": "d79f572ac1afb40442737bf0d173358e6cce1773035509556ab78ac4c3f6d73d"
+    },
+    {
       "path": "docs/history/2026-12-17-host-patches.md",
       "type": "docs",
       "bytes": 1906,
@@ -2819,8 +2825,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 20037,
-      "sha256": "c2bc51a3b6c964a5c67d3ea4d841586551ee2a2de3dc2a1935d034b191fccf53"
+      "bytes": 20298,
+      "sha256": "d43f1c40c1f1877a3969effb85970c6326a977f0972a99be9521647262242423"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5091,6 +5097,12 @@
       "sha256": "ba71f117d9846beb1a34eec4c161f60dcdad343abf7e528502d7ea0a826ec6a7"
     },
     {
+      "path": "docs/sessions/2026-12-17-history-ops-auto-1.md",
+      "type": "docs",
+      "bytes": 2732,
+      "sha256": "5fab7df37a8a310c333e013de70d181fc308a2771b0ae6e3c1c4ad99a569fcd6"
+    },
+    {
       "path": "docs/sessions/2026-12-17-history-plane-1.md",
       "type": "docs",
       "bytes": 2529,
@@ -5195,8 +5207,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 42991,
-      "sha256": "13245d75c618316c7593d72dad448f87acb21acc516a3566c47c8ef409c69d58"
+      "bytes": 43181,
+      "sha256": "63d157b49a5a061a9f58a334e497810dd505db04d746c9fb3e61ce10f27d0a7f"
     },
     {
       "path": "docs/share-sheet-ios.md",
