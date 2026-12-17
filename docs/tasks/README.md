@@ -137,3 +137,7 @@ loop.md — суждение, не в таймере).  и откат — `cross
 
 - `scripts/plane-minio-rotate.mjs` (0 ИИ): `--plan|--check|--apply|--rollback <бэкап>` — ротирует `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD`/`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, заменяет литерал `MINIO_ROOT_USER` на `${MINIO_ROOT_USER}`; проверка S3 через `mc` внутри MinIO и API Plane; авто-откат; бэкап в `inbox/backups/<штамп>-plane-minio-rotate`.
 - `scripts/beszel-key-rotate.mjs` (0 ИИ): `--plan|--check|--apply|--rollback <бэкап>` — генерирует новый SSH-ключ хаба, обновляет token в `fingerprints`, Portainer env, перезапускает hub/agent; проверка `token_matches/key_matches`, WebSocket/HTTP; бэкап ключа и БД; авто-откат.
+
+## Trivy triage (17.12.2026)
+
+- `scripts/trivy-triage.mjs` (0 ИИ, только чтение): читает `/var/lib/stratum/trivy-report.md` по SSH или `--file`, ранжирует по fixable, делит на custom/base/upstream/pinned-stable; `--json`, `--top N`. Живой разбор — `docs/reports/2026-12-17-trivy-triage.md`: 31 образ, fixable=2613; массовое обновление не применялось (нет подтверждённых безопасных stable-тегов для топа; base/custom — через пересборку и staging/canary).

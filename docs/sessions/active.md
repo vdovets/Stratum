@@ -28,6 +28,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Restore-drill из restic — скрипт, таймер, проверка | `feat/restore-drill-1` | `.worktrees/restore-drill-1` | — | в работе | 2026-12-17 |
 | Restore-drill — живой прогон и отчёт | `docs/restore-drill-live-1` | `.worktrees/restore-drill-live-1` | — | в работе | 2026-12-17 |
 | Spiral UI — бренд в сайдбаре (плагин pwa-brand 0.4.0) | `feat/brand-spiral-ui-1` | `.worktrees/brand-spiral-ui-1` | — | в работе | 2026-12-17 |
+| Trivy triage fixable=2613 | `feat/trivy-triage-1` | `.worktrees/trivy-triage-1` | — | в работе | 2026-12-17 |
 | Trivy — установка, еженедельный скан, отчёт | `feat/trivy-1` | `.worktrees/trivy-1` | — | в работе | 2026-12-17 |
 | follow-up после ревью PR #981 — защита vision-guard и проверка итога без ИИ | `fix/no-ai-step-followup-1217` | `.worktrees/session-ai-visible-1217` | — | в работе | 2026-12-17 |
 | runtime-барьер vision/read_image и образ DSH с OCR | `feat/vision-guard-1216` | `.worktrees/vision-guard-1216` | — | в работе | 2026-12-17 |

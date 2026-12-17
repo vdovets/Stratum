@@ -244,3 +244,19 @@ timedatectl set-timezone Europe/Moscow
   `/var/lib/stratum/trivy-scan.json`; база в `/var/lib/stratum/trivy-cache`.
 - `--status` — версия/таймер/последний скан; `--rollback <бэкап>` — вернуть/удалить всё.
 - Запись в `docs/admin-scripts.md` — «Trivy (установка/скан)»; живой прогон — в `docs/history/`.
+
+## Trivy triage: разбор fixable=2613 (17.12.2026)
+
+- `node scripts/trivy-triage.mjs [--top N] [--json]` (0 ИИ) читает
+  `/var/lib/stratum/trivy-report.md` и делит образы на `custom` (stratum/*),
+  `base` (node/nginx/postgres/...), `pinned-stable` (`*:stable`) и
+  `upstream`; сортирует по fixable. Это разбор, а не автообновление.
+- Факт на 17.12: 31 образ, 3362 HIGH/CRITICAL (74 CRITICAL), fixable=2613;
+  топ: `uptime-kuma:2.5.12` 1123, `nginx-proxy-manager:2.17.1` 351,
+  `code-server:4.146.0` 151, `postgres:15.7-alpine` 98, `nginx:1.27-alpine` 80,
+  `stratum/dsh` 76/54.
+- Вывод: быстрые upstream-апдейты небезопасны/не всегда новее (NPM 2.17.1 и
+  beszel 0.21.2 уже latest на Docker Hub; у uptime-kuma в верхних тегах
+  3.0.0-beta.4 — beta не ставим); custom/base требуют пересборки и
+  staging/canary. Массовое обновление образов в этот заход не выполнялось:
+  для каждого изменения — бэкап стека, проверка `canary-smoke.mjs`, откат.

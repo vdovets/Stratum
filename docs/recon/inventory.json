@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:22:50.853Z",
-  "commit": "bb69408e",
+  "generatedAt": "2026-12-17T17:25:44.205Z",
+  "commit": "8444fd8e",
   "totals": {
-    "files": 2142,
-    "bytes": 20437515,
+    "files": 2146,
+    "bytes": 20451845,
     "byType": {
-      "docs": 967,
+      "docs": 969,
       "other": 35,
       "config": 255,
-      "code": 422,
-      "tests": 271,
+      "code": 423,
+      "tests": 272,
       "assets": 98,
       "data": 2,
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7656047,
+      "docs": 7664441,
       "other": 224935,
       "config": 743684,
-      "code": 3967884,
-      "tests": 1511013,
+      "code": 3972379,
+      "tests": 1512454,
       "assets": 5819061,
       "data": 158790,
       "shell": 356101
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "cbdd507297c415d336945b73cb21819fae521ad56b0c15b25eb44a2fb01cf559"
+    "hash": "75f12e279be7e20a97bad0dc66bd19b06b67cbfd872bd00646dd57e852f4b43f"
   },
   "modules": [
     {
@@ -689,8 +689,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 21739,
-      "sha256": "c77817f1a0e83980875d4f44aaa8f025a1f17d0aacc3d2df5627a369380ad26f"
+      "bytes": 22055,
+      "sha256": "670a17ba873db1259455b2ed5c193d7a01a8dbd31c951c3e47e61b8860d94571"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2285,8 +2285,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 177344,
-      "sha256": "d8f8e7349d576ccde3d8661658ec10d4121009a9e53de344c38e28025f980c13"
+      "bytes": 177520,
+      "sha256": "c2e2c04f52be9cc2f48a6ace202ae4aa1dfbe06cc1e0bc4cabc82e1b37b5eb52"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3429,6 +3429,12 @@
       "sha256": "031027a68f90e8b1b625da44007f3f85ab71ebae55e02c93749af3d532073fba"
     },
     {
+      "path": "docs/reports/2026-12-17-trivy-triage.md",
+      "type": "docs",
+      "bytes": 2528,
+      "sha256": "6fc285d9456acd9c4fb0c4eb58d0a43cdfcbe09055c05a4910c7dd466fd167fa"
+    },
+    {
       "path": "docs/reports/2026-12-17-trivy.md",
       "type": "docs",
       "bytes": 4241,
@@ -3593,8 +3599,8 @@
     {
       "path": "docs/security.md",
       "type": "docs",
-      "bytes": 17058,
-      "sha256": "edb5cc7728e79dd6c1f446d60f904c3dc1e4d12459d617828f3f4207b8d4a8f4"
+      "bytes": 18264,
+      "sha256": "6cb342d2065242f42f00b885a38b5d32d67355d59ff51c4945bef58ace0d9c37"
     },
     {
       "path": "docs/self-improvement.md",
@@ -5319,6 +5325,12 @@
       "sha256": "42d446f859625534cb5dc3b3b9880c908edc60bf701618f9c4d175aa54e41193"
     },
     {
+      "path": "docs/sessions/2026-12-17-trivy-triage-1.md",
+      "type": "docs",
+      "bytes": 3443,
+      "sha256": "4c0d09803225d305a7eba5d4101c6c6c26722fa38d2198e0a2dad0506bb79d84"
+    },
+    {
       "path": "docs/sessions/2026-12-17-vision-guard-1216.md",
       "type": "docs",
       "bytes": 4455,
@@ -5327,8 +5339,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 44952,
-      "sha256": "38e163f92c27c02ea275ab6ca653fa0ce0613d10681b8221c8bb1fb00c0cfb65"
+      "bytes": 45073,
+      "sha256": "c0f6706e589d782e1ee5e2b4f49ba0ddd4f7a78d0217483cdf823fb1eb69a4ab"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5483,8 +5495,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 16356,
-      "sha256": "4a2bc27eadb438649cb30c1793ba59a412ba5d89460e5fa7415b95ee5ba45d0b"
+      "bytes": 16960,
+      "sha256": "b67dd21c34c07559bd3952ff0d47e04a334a2249568ec20797bd8d29595f45e2"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -13255,6 +13267,18 @@
       "type": "shell",
       "bytes": 10676,
       "sha256": "353a67111054539854d0b143a35c77ad556e49de1f8cc46b1348cdeb74e5cded"
+    },
+    {
+      "path": "scripts/trivy-triage.mjs",
+      "type": "code",
+      "bytes": 4495,
+      "sha256": "2dc804449aaa4fa9f03dd8a61f9baf786ed0c2f4711b9688ed5f0ced4ea56237"
+    },
+    {
+      "path": "scripts/trivy-triage.test.mjs",
+      "type": "tests",
+      "bytes": 1441,
+      "sha256": "4a300f087c4dc4181818d4b4bfd867674aef07256e8289c741775f068b253bd2"
     },
     {
       "path": "scripts/tune-wave-a.mjs",
