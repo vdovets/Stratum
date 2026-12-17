@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T09:03:24.715Z",
-  "commit": "368c14e8",
+  "generatedAt": "2026-12-17T09:14:12.626Z",
+  "commit": "adf588c0",
   "totals": {
-    "files": 2038,
-    "bytes": 19788482,
+    "files": 2040,
+    "bytes": 19793760,
     "byType": {
-      "docs": 906,
+      "docs": 908,
       "other": 33,
       "config": 249,
       "code": 407,
@@ -16,7 +16,7 @@
       "shell": 85
     },
     "typeBytes": {
-      "docs": 7345298,
+      "docs": 7350576,
       "other": 222807,
       "config": 706568,
       "code": 3769286,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "07e1812506fde50f6e7acd2abd7be0175563e0125f46ae1b77b6f99614951c41"
+    "hash": "a2a12f9b64e9277ecffc6f5255967dad7cad786ef6b0e29de8b5b9730d165ad4"
   },
   "modules": [
     {
@@ -1553,8 +1553,14 @@
     {
       "path": "docs/history/2026-12-17-host-patches.md",
       "type": "docs",
-      "bytes": 1970,
-      "sha256": "8f77f3719bbaca73ace484c5a8498f5c00ce841bf8a766a648f3a5e489e1ccc0"
+      "bytes": 1906,
+      "sha256": "c2b862c366773459a3707c0529dfbf2536975ed561b12e15268697482306759c"
+    },
+    {
+      "path": "docs/history/2026-12-17-host-reboot.md",
+      "type": "docs",
+      "bytes": 2533,
+      "sha256": "cf9b55dfef8041b90fdaaaf896dc49585f56cf76a3d1d26b35d17747b42115bd"
     },
     {
       "path": "docs/history/2026-12-17-npm-keepalive.md",
@@ -4941,6 +4947,12 @@
       "sha256": "2667971b09f3dad2bae17fddfae3c872d0770008b1a447ae0eb10a019f1a9013"
     },
     {
+      "path": "docs/sessions/2026-12-17-host-reboot-1.md",
+      "type": "docs",
+      "bytes": 2641,
+      "sha256": "15e9ff1b07af2d63a3fe99097548f15218983d9714b94153b56787b1fab54c49"
+    },
+    {
       "path": "docs/sessions/2026-12-17-npm-upstream-fix-1.md",
       "type": "docs",
       "bytes": 1889,
@@ -4967,8 +4979,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 39560,
-      "sha256": "e04b353430bc912878594429b1e244da5749d02702ccf3dd5a506c78a62897d6"
+      "bytes": 39728,
+      "sha256": "f55033073bd4cedcfd60362dc5d38d8f1170d1f1d404503e0044d2d57da29254"
     },
     {
       "path": "docs/share-sheet-ios.md",
