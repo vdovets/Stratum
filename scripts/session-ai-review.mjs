@@ -2,43 +2,72 @@
 // Итог сессии: ИИ и математика (0 ИИ для фактов). Собирает механические факты
 // сессии (изменённые файлы, новые скрипты/доки, отчёты прогонов, токен-отчёт дня)
 // и пишет каркас отчёта. Суждение (3–5 пунктов) агент дописывает в конце сессии.
-// Использование: node scripts/session-ai-review.mjs [--stdout] [--write] [--force]
+// Файл уникален по сессии: <дата>-session-ai-review-<session>.md (без id — прежнее имя).
+// Использование: node scripts/session-ai-review.mjs [--stdout] [--write] [--force] [--check]
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = process.env.SESSION_AI_REVIEW_ROOT ? path.resolve(process.env.SESSION_AI_REVIEW_ROOT) : DEFAULT_ROOT;
 const args = process.argv.slice(2);
 const write = args.includes('--write');
 const force = args.includes('--force');
+const check = args.includes('--check');
+const stdout = args.includes('--stdout');
 const sessionId = process.env.DSH_SESSION_ID || '';
+const today = process.env.SESSION_AI_REVIEW_TODAY || new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date());
+
+export function shortSession(sessionId) {
+  return String(sessionId || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
+}
+
+export function reviewFileName(day, sessionId) {
+  const short = shortSession(sessionId);
+  return short ? `${day}-session-ai-review-${short}.md` : `${day}-session-ai-review.md`;
+}
+
+export function reviewFile(root, day, sessionId) {
+  const override = process.env.SESSION_AI_REVIEW_FILE;
+  if (override) return path.resolve(root, override);
+  return path.join(root, 'docs', 'history', reviewFileName(day, sessionId));
+}
+
+export function judgmentFilled(text) {
+  const part = String(text || '').split('## Суждение')[1]?.split('\n## ')[0] || '';
+  return part.split('\n').filter((line) => /^[1-4]\.\s/.test(line)).some((line) => line.slice(line.indexOf(':') + 1).trim().length > 0);
+}
+
 function sh(cmd, a, opt = {}) {
   try { return execFileSync(cmd, a, { cwd: ROOT, encoding: 'utf8', timeout: 60000, ...opt }).trim(); }
   catch { return ''; }
 }
-const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date());
-const file = path.join(ROOT, 'docs', 'history', `${today}-session-ai-review.md`);
 
-const status = sh('git', ['status', '--porcelain']).split('\n').filter(Boolean);
-const paths = status.map((l) => l.slice(3).trim());
-const count = (re) => paths.filter((p) => re.test(p)).length;
-const reports = fs.existsSync(path.join(ROOT, '.tmp/optimization'))
-  ? fs.readdirSync(path.join(ROOT, '.tmp/optimization')).filter((f) => f.endsWith('.json')).sort() : [];
-let tokenLine = '';
-try {
-  const raw = sh(process.execPath, ['scripts/token-report.mjs', '--days', '1']);
-  const lines = raw.split('\n').filter(Boolean);
-  tokenLine = lines.slice(0, 8).join('\n');
-} catch { /* token-report может быть недоступен */ }
-const scriptsNew = count(/^scripts\/.+\.mjs$/);
-const scriptsDocs = count(/^docs\//);
-const infra = count(/^infra\//);
-const waves = reports.filter((f) => /wave-|dispatcher|swap-reset/.test(f)).length;
-
-const body = `# Итог сессии: ИИ и математика — ${today}
+function buildBody(root) {
+  const status = sh('git', ['status', '--porcelain']).split('\n').filter(Boolean);
+  const paths = status.map((l) => l.slice(3).trim());
+  const count = (re) => paths.filter((p) => re.test(p)).length;
+  const reports = fs.existsSync(path.join(root, '.tmp/optimization'))
+    ? fs.readdirSync(path.join(root, '.tmp/optimization')).filter((f) => f.endsWith('.json')).sort() : [];
+  let tokenLine = '';
+  try {
+    const raw = sh(process.execPath, [path.join(root, 'scripts', 'token-report.mjs'), '--days', '1']);
+    tokenLine = raw.split('\n').filter(Boolean).slice(0, 8).join('\n');
+  } catch { /* token-report может быть недоступен */ }
+  const scriptsNew = count(/^scripts\/.+\.mjs$/);
+  const scriptsDocs = count(/^docs\//);
+  const infra = count(/^infra\//);
+  const waves = reports.filter((f) => /wave-|dispatcher|swap-reset/.test(f)).length;
+  return `# Итог сессии: ИИ и математика — ${today}
 
 Собрано без ИИ: \`node scripts/session-ai-review.mjs --write\` (факты — git/отчёты/token-report).
+Сессия: \`${sessionId || '—'}\`.
+
+## Без ИИ в каждом шаге (правило)
+- В рабочем плане — пункт про анализ без ИИ (предпоследний «Итог сессии: ИИ/математика», перед «портал core»).
+- В чате после каждого блока — строка «Без ИИ: …»: что и как сделано без ИИ и что можно было сделать скриптом.
+- Повторяемое — в скрипт/правило/твик; R-26 и R-27 — в портале «Карта правил», инструмент — в «Инструменты».
 
 ## Факты (механика)
 - Изменено/создано файлов в рабочем дереве: **${status.length}** (scripts: ${scriptsNew}, docs: ${scriptsDocs}, infra: ${infra}).
@@ -58,15 +87,30 @@ ${tokenLine || 'нет данных token-report'}
 
 Простыми словами: в конце сессии считаем, что сделали скрипты, а что — модель, и переносим повторяемое в скрипты.
 `;
-if (args.includes('--stdout') || !write) {
-  console.log(body);
-  if (write) console.error('нужен --write или --stdout');
-  process.exit(0);
 }
-if (fs.existsSync(file) && !force) {
-  console.log('отчёт уже есть: ' + path.relative(ROOT, file) + ' (--force для перезаписи)');
-  process.exit(0);
+
+function main() {
+  const file = reviewFile(ROOT, today, sessionId);
+  if (check) {
+    if (!fs.existsSync(file)) { console.error('нет отчёта об итоге сессии: ' + path.relative(ROOT, file)); process.exit(1); }
+    const text = fs.readFileSync(file, 'utf8');
+    if (!judgmentFilled(text)) { console.error('итог сессии не заполнен: ' + path.relative(ROOT, file)); process.exit(1); }
+    console.log('итог сессии заполнен: ' + path.relative(ROOT, file));
+    process.exit(0);
+  }
+  const body = buildBody(ROOT);
+  if (stdout || !write) {
+    console.log(body);
+    if (write && !stdout) console.error('нужен --write или --stdout');
+    process.exit(0);
+  }
+  if (fs.existsSync(file) && !force) {
+    console.log('отчёт уже есть: ' + path.relative(ROOT, file) + ' (--force для перезаписи)');
+    process.exit(0);
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, body, 'utf8');
+  console.log('записан: ' + path.relative(ROOT, file));
 }
-fs.mkdirSync(path.dirname(file), { recursive: true });
-fs.writeFileSync(file, body, 'utf8');
-console.log('записан: ' + path.relative(ROOT, file));
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

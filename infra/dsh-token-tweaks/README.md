@@ -13,3 +13,5 @@
 - **0.2.3:** галка `autoContinue` («Тихие рестарты и разрывы») — по умолчанию включена; `scripts/prompt-session.mjs` не досылает промт при выключенной галке, `@stratum/reconnect` показывает чип связи только при выключенной.
 
 - **0.2.4:** галка `visionGuard` («Барьер vision (read_image)») — по умолчанию включена; `@stratum/vision-guard` читает её из `var/token-tweaks.json`; снятая галка разрешает vision/read_image.
+
+- **0.2.5:** галка `stepNoAiSummary` («Итог шага «Без ИИ»») — по умолчанию включена; `@stratum/no-ai-window` читает её из `var/token-tweaks.json` и добавляет напоминание в красное окно.

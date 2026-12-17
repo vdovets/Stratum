@@ -23,6 +23,7 @@ window.__ModuleLoader__.load({
       { id: 'plugins', title: 'Плагины' },
       { id: 'finance', title: 'Финансы' },
       { id: 'tweaks', title: 'Твики' },
+      { id: 'noai', title: 'Без ИИ' },
     ]
     const actions = { startSession: null, listPresets: null }
 
@@ -321,6 +322,40 @@ window.__ModuleLoader__.load({
             ))),
           ))
           : h('p', { style: S.empty }, (plugins && plugins.length) ? 'Ничего не найдено.' : 'Реестр плагинов пуст или недоступен.'),
+      )
+    }
+
+    function NoAiTab({ data, loading, error, onReload }) {
+      const ready = Boolean(data)
+      const d = data || {}
+      const rule = d.rule
+      const tool = d.tool
+      if (!ready) {
+        return h('section', { style: S.section, 'data-spiral-no-ai': true },
+          h('h2', { style: S.h2 }, 'Без ИИ'),
+          error
+            ? h('div', {}, h('p', { style: S.error, role: 'alert' }, 'Снимок не прочитан: ' + error), h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'))
+            : h('p', { style: S.empty }, loading ? 'Читаю снимок…' : 'Снимок ещё не загружен.'),
+        )
+      }
+      return h('section', { style: S.section, 'data-spiral-no-ai': true },
+        h('h2', { style: S.h2 }, 'Без ИИ'),
+        h('p', { style: S.meta }, 'Правило R-27 и инструмент session-ai-review: в каждом шаге план содержит пункт про анализ без ИИ, в чате — строка «Без ИИ: …»; факты собирает скрипт, суждение — модель.'),
+        h('div', { style: S.grid },
+          h('a', { href: PORTAL + '/rules.html', target: '_blank', rel: 'noreferrer', style: S.card },
+            h('span', { style: S.cardTitle }, 'Правило R-27'),
+            h('span', { style: S.cardText }, rule ? rule.rule : 'Правило R-27 не найдено в реестре.')),
+          h('a', { href: PORTAL + '/tools.html', target: '_blank', rel: 'noreferrer', style: S.card },
+            h('span', { style: S.cardTitle }, 'Инструмент session-ai-review'),
+            h('span', { style: S.cardText }, tool ? `${tool.title} · ${tool.entry} · ${tool.cost}` : 'Инструмент session-ai-review не найден в реестре.')),
+        ),
+        d.latest
+          ? h('div', { style: S.section },
+            h('h3', { style: S.h3 }, 'Последний итог сессии'),
+            h('p', { style: S.meta }, d.latest.file),
+            h('pre', { style: { ...S.code, whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 480, overflow: 'auto' } }, d.latest.excerpt),
+          )
+          : h('p', { style: S.empty }, 'Итогов сессий пока нет — запустите node scripts/session-ai-review.mjs --write.'),
       )
     }
 
@@ -904,7 +939,7 @@ window.__ModuleLoader__.load({
               )))
               : h('p', { style: S.empty }, 'Событий нет.'),
           ),
-  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : h(PluginsTab, { plugins }),
+  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load }) : h(PluginsTab, { plugins }),
 
         h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Разделы портала'),

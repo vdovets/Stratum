@@ -1,5 +1,8 @@
 # Spiral UI: история
 
+## 0.8.0 — 2026-12-17
+- Вкладка «Без ИИ»: правило R-27, инструмент `session-ai-review` и последний итог сессии (read-only excerpt из `docs/history/*session-ai-review*.md`) в снимке `/api/stratum-spiral-home/state`.
+
 ## 0.7.0 — 2026-12-17
 
 Spiral UI: блок «Требует внимания» с командами и копированием; здоровье индексных

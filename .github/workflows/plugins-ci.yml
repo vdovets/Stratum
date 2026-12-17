@@ -35,7 +35,7 @@ jobs:
       - name: Тесты прокси сенсора (короткая схема, каталог, вызов по имени)
         run: node --test infra/laptop-proxy/test/*.test.mjs
       - name: Тесты плагинов экономии токенов (окно, диета, deferred)
-        run: node --test infra/dsh-no-ai-window/test/*.test.mjs infra/dsh-agent-diet/test/*.test.mjs infra/dsh-deferred-tools/test/*.test.mjs infra/dsh-spiral-guards/test/*.test.mjs infra/dsh-token-tweaks/test/*.test.mjs infra/dsh-vision-guard/test/*.test.mjs infra/dsh-session-handoff/test/*.test.mjs infra/dsh-one-gate/test/*.test.mjs scripts/token-tweaks-ab.test.mjs scripts/local-ai-tasks.test.mjs
+        run: node --test scripts/session-ai-review.test.mjs infra/dsh-no-ai-window/test/*.test.mjs infra/dsh-agent-diet/test/*.test.mjs infra/dsh-deferred-tools/test/*.test.mjs infra/dsh-spiral-guards/test/*.test.mjs infra/dsh-token-tweaks/test/*.test.mjs infra/dsh-vision-guard/test/*.test.mjs infra/dsh-session-handoff/test/*.test.mjs infra/dsh-one-gate/test/*.test.mjs scripts/token-tweaks-ab.test.mjs scripts/local-ai-tasks.test.mjs
       - name: Тесты образа dsh (версия ядра закреплена, pnpm в образе, сенсор на месте)
         run: node --test infra/dsh/test/*.test.mjs
       - name: Тесты номеров реестра и матрицы (уникальность ID)

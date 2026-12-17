@@ -10,7 +10,7 @@ import { buildWindow, formatWindow } from './core.mjs'
 export const name = 'stratum-no-ai-window'
 export const inject = ['connection']
 const ROUTES = '/api/stratum-no-ai'
-const VERSION = '0.2.0'
+const VERSION = '0.2.1'
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -31,6 +31,15 @@ function notice(text, summary) {
     content,
     source: Object.freeze({ kind: 'no-ai-window', form: 'notice', summary: String(summary).slice(0, 120) }),
   })
+}
+
+function stepSummaryEnabled(root) {
+  try {
+    const raw = JSON.parse(readFileSync(join(root, 'var', 'token-tweaks.json'), 'utf8'))
+    return !raw || raw.stepNoAiSummary !== false
+  } catch {
+    return true
+  }
 }
 
 function avgPrompt(root) {
@@ -63,7 +72,10 @@ export function apply(ctx, config = {}) {
       if (!text) return decision
       const window = buildWindow(text, { avgPrompt: avgPrompt(root) })
       saveState(text, window)
-      const injected = notice(`Красное окно (авто, без ИИ):\n${formatWindow(window)}`, 'Красное окно без ИИ')
+      const stepHint = stepSummaryEnabled(root)
+        ? '\n\nБез ИИ (шаг): в плане — пункт про анализ без ИИ, в конце ответа — строка «Без ИИ: …» (что и как сделано без ИИ / что можно было скриптом).'
+        : ''
+      const injected = notice(`Красное окно (авто, без ИИ):\n${formatWindow(window)}${stepHint}`, 'Красное окно без ИИ')
       return { ...decision, messages: [...decision.messages, injected] }
     }, { prepend: true })
   }

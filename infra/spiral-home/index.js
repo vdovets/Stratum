@@ -13,7 +13,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.7.0'
+const VERSION = '0.8.0'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 let financeCache = { at: 0, value: null }
@@ -188,6 +188,30 @@ function presetRows(root) {
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
 }
 
+function noAiSnapshot(root) {
+  const rules = readJson(join(root, 'docs', 'rules', 'registry.json'))
+  const tools = readJson(join(root, 'docs', 'tools', 'registry.json'))
+  const rule = (Array.isArray(rules?.rules) ? rules.rules : []).find((x) => x && x.id === 'R-27') || null
+  const tool = (Array.isArray(tools) ? tools : []).find((x) => x && x.id === 'session-ai-review') || null
+  let latest = null
+  try {
+    const dir = join(root, 'docs', 'history')
+    const files = readdirSync(dir)
+      .filter((f) => /-session-ai-review(?:-[a-z0-9]+)?\.md$/i.test(f))
+      .map((name) => {
+        const base = /^\d{4}-\d{2}-\d{2}-session-ai-review\.md$/i.test(name)
+        return { name, mtime: statSync(join(dir, name)).mtimeMs, base }
+      })
+      .sort((a, b) => b.mtime - a.mtime || Number(a.base) - Number(b.base) || b.name.localeCompare(a.name))
+    if (files.length) {
+      const file = files[0].name
+      const text = readFileSync(join(dir, file), 'utf8')
+      latest = { file: 'docs/history/' + file, excerpt: text.slice(0, 1800) }
+    }
+  } catch { /* истории может не быть */ }
+  return { rule, tool, latest }
+}
+
 /** Fixed, read-only snapshot of the project state for the home panel. */
 export function snapshot(root, now = Date.now(), { memory } = {}) {
   return {
@@ -201,6 +225,7 @@ export function snapshot(root, now = Date.now(), { memory } = {}) {
     plugins: pluginRows(root),
     presets: presetRows(root),
     memory: memory || memorySnapshot(root, now),
+    noAi: noAiSnapshot(root),
   }
 }
 

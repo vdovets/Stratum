@@ -2348,6 +2348,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/session-ai-review.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/session-claim.mjs",
       "kind": "node",
       "group": "скрипт",

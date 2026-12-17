@@ -1,5 +1,8 @@
 # @stratum/token-tweaks
 
+## 0.2.5 — 2026-12-17
+- Галка `stepNoAiSummary` («Итог шага «Без ИИ»»): по умолчанию включена; `@stratum/no-ai-window` 0.2.1 добавляет в красное окно напоминание о пункте плана и строке «Без ИИ: …».
+
 ## 0.2.4 — 2026-12-17
 - Галка `visionGuard` («Барьер vision (read_image)»): по умолчанию включена; читает `@stratum/vision-guard`, снятая галка разрешает vision/read_image.
 

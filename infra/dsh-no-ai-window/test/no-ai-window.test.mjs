@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { classifyRequest, buildWindow, formatWindow } from '../core.mjs'
@@ -38,6 +38,7 @@ test('auto hook: injects red-window notice for a user message, not twice in deci
   assert.equal(out.messages.length, 2)
   assert.equal(out.messages[1].source.kind, 'no-ai-window')
   assert.match(out.messages[1].content[0].text, /КРАСНОЕ ОКНО/)
+  assert.match(out.messages[1].content[0].text, /Без ИИ \(шаг\)/)
   assert.equal(out.messages[1].role, 'user')
   const rejected = await h.fn({ messages: [user], signal: { aborted: false } }, async () => ({ kind: 'reject' }))
   assert.equal(rejected.kind, 'reject')
@@ -45,4 +46,18 @@ test('auto hook: injects red-window notice for a user message, not twice in deci
   assert.equal(noUser.messages.length, 0)
   const sub = await h.fn({ messages: [user], signal: { aborted: false }, agent: { session: { header: { meta: { origin: 'subagent', delegationDepth: 1 } } } } }, async () => decision)
   assert.equal(sub.messages.length, 1)
+})
+
+test('твик stepNoAiSummary: выключен — без напоминания «Без ИИ (шаг)»', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'no-ai-'))
+  mkdirSync(join(root, 'var'), { recursive: true })
+  writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ stepNoAiSummary: false }))
+  const handlers = []
+  const ctx = { on: (event, fn, opts) => handlers.push({ event, fn, opts }), logger: {} }
+  apply(ctx, { root })
+  const h = handlers.find((x) => x.event === 'agent/pre-step')
+  const user = { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: 'Проверь ссылки' }] }
+  const out = await h.fn({ messages: [user], signal: { aborted: false } }, async () => ({ kind: 'enter', messages: [user] }))
+  assert.match(out.messages[1].content[0].text, /КРАСНОЕ ОКНО/)
+  assert.doesNotMatch(out.messages[1].content[0].text, /Без ИИ \(шаг\)/)
 })
