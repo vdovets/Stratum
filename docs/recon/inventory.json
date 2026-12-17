@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T11:46:32.572Z",
-  "commit": "e3282cb3",
+  "generatedAt": "2026-12-17T11:47:46.306Z",
+  "commit": "a2e0f950",
   "totals": {
     "files": 2089,
-    "bytes": 20061659,
+    "bytes": 20061866,
     "byType": {
       "docs": 935,
       "other": 33,
@@ -16,7 +16,7 @@
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7471770,
+      "docs": 7471977,
       "other": 222807,
       "config": 714933,
       "code": 3862660,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "745beab983d12c83cc01f1d3b57b635c80a8f55f4787aec5d9e56d4dfaf471c1"
+    "hash": "e71c29b1dd3eab3575b17924f42351234c8f14b3dfb315329f8b2f20da9d7850"
   },
   "modules": [
     {
@@ -3215,8 +3215,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 49946,
-      "sha256": "9fc0a6aab8517b7ba51ffa4ca2c813bc365739c7de84c8fdec9dee29c56b44c2"
+      "bytes": 50153,
+      "sha256": "e1d8afe6bfb512722a9221bac39518b3aee5a84d52c4c31172ba5b46e92bdfed"
     },
     {
       "path": "docs/recon/notify.json",
