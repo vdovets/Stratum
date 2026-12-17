@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T07:23:17.134Z",
-  "commit": "d15a5713",
+  "generatedAt": "2026-12-17T07:25:18.554Z",
+  "commit": "eac3dbb5",
   "totals": {
     "files": 2012,
-    "bytes": 19644282,
+    "bytes": 19643007,
     "byType": {
       "docs": 891,
       "other": 33,
@@ -18,8 +18,8 @@
     "typeBytes": {
       "docs": 7278193,
       "other": 222807,
-      "config": 707578,
-      "code": 3740494,
+      "config": 706282,
+      "code": 3740515,
       "tests": 1431766,
       "assets": 5818499,
       "data": 158790,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "e71d5ed8d0bb878add6bb999406714fb1a148eab8e8b41516e62e1ebec9ba036"
+    "hash": "086e39ab8fdadad1cc6062627a99c02e8c408897e64a0b432c655cf99a4afb97"
   },
   "modules": [
     {
@@ -2375,8 +2375,8 @@
     {
       "path": "docs/portal/analytics.json",
       "type": "config",
-      "bytes": 4715,
-      "sha256": "e481280fb27c5aeb6ea237480e8beebdfb87a06cd7ea45f488276e811009f6f9"
+      "bytes": 3419,
+      "sha256": "ea4ccba15db0679d48cbf651f78407d458a1f2448167b77d9e13710a9f82d7de"
     },
     {
       "path": "docs/portal/bot-features.md",
@@ -11981,8 +11981,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 17594,
-      "sha256": "d6d223d466e9afa2841401c1493ba1850554362ce5e9b07078046f70fb8cfd52"
+      "bytes": 17615,
+      "sha256": "8a9f8b58b255b9ba17ca8cfddc23e81cea52ff50f6cc37db11a28472e239f71b"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
