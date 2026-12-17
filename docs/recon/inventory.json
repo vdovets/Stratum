@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T18:06:29.600Z",
-  "commit": "04922beb",
+  "generatedAt": "2026-12-17T18:08:31.527Z",
+  "commit": "3b878a46",
   "totals": {
     "files": 2153,
-    "bytes": 20516938,
+    "bytes": 20516769,
     "byType": {
       "docs": 973,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7691379,
+      "docs": 7691210,
       "other": 224935,
       "config": 759393,
       "code": 3987897,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "be12776a9bf935f6fbe049b13f79760d9b87d3f1c0e3b11e5fef16247103583e"
+    "hash": "a9a0f2cedb419e087614ab86fc638ade476ca92c1baaf084c8a72b1c50bd3e78"
   },
   "modules": [
     {
@@ -5309,8 +5309,8 @@
     {
       "path": "docs/sessions/2026-12-17-school-deploy-docs.md",
       "type": "docs",
-      "bytes": 3048,
-      "sha256": "49df57577f30c0f49353e572632b2a09920a8b77a6cf6c73c5ff2c52ffedb99d"
+      "bytes": 3070,
+      "sha256": "9417d29a4bea6745703381ea5a44895c7e5fe4724aae37e809383f4302ce1764"
     },
     {
       "path": "docs/sessions/2026-12-17-secrets-migrate-1.md",
@@ -5363,8 +5363,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 45264,
-      "sha256": "a6f663c9c2a168f727eef1178e79b94ec66183cd1e9dd61c4250668e43bff0cb"
+      "bytes": 45073,
+      "sha256": "4965ad9cb7e5f73d023809d8559b2b646db624ddfdda3cb0a4de1e7356095ac8"
     },
     {
       "path": "docs/share-sheet-ios.md",

@@ -1,10 +1,10 @@
 ---
 topic: Закрытие сессии Школы 0.2.0: история и карточки
 branch: docs/school-deploy-1217
-branches: feat/school-areas-1217, fix/portal-maps-1217
+branches: feat/school-areas-1217, fix/portal-maps-1217, docs/school-close-1217
 worktree: .worktrees/school-deploy-docs-1217
-pr: —
-status: в работе
+pr: 1033
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 6, методист 3
 ---
@@ -30,7 +30,7 @@ guards: логик 1, навигатор 6, методист 3
 - приёмка: `inbox/acceptance/2026-12-17-school-deploy-docs.md` — 3 вопроса, написаны до кода.
 - Портал 1.45.22 уже выложен с страницей Школы; отдельная повторная выкладка не нужна.
 ## Публикация
-нет
+7d662adf
 ## Дифф
 - `docs/history/2026-12-17-school-portal-deploy.md`, `docs/sessions/2026-12-17-school-areas.md`, `docs/sessions/2026-12-17-portal-maps.md`, `docs/sessions/active.md`, `docs/recon/inventory*`.
 - долгов заведено: 0 / в очередь: 0
