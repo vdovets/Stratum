@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T20:19:00.792Z",
-  "commit": "0dfa858e",
+  "generatedAt": "2026-12-17T07:18:48.272Z",
+  "commit": "102c5b60",
   "totals": {
-    "files": 1976,
-    "bytes": 19151169,
+    "files": 2007,
+    "bytes": 19612643,
     "byType": {
-      "docs": 872,
+      "docs": 888,
       "other": 33,
       "config": 249,
-      "code": 387,
+      "code": 402,
       "tests": 255,
       "assets": 97,
       "data": 2,
       "shell": 81
     },
     "typeBytes": {
-      "docs": 6974491,
+      "docs": 7260932,
       "other": 222807,
-      "config": 703221,
-      "code": 3555440,
+      "config": 703598,
+      "code": 3730096,
       "tests": 1431766,
       "assets": 5818499,
       "data": 158790,
@@ -27,7 +27,7 @@
     },
     "modules": 37,
     "codeModules": 28,
-    "pages": 66,
+    "pages": 67,
     "entities": 370,
     "entityByType": {
       "ST": 23,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "f32e3a56d30e42ecd04b0eecfc5ebf04c026eddafba97ca6ee3a227b1416f9b5"
+    "hash": "6d577945999732030184264f43225db9f158ebb499f3a243487845ef9cdd3e69"
   },
   "modules": [
     {
@@ -1377,6 +1377,12 @@
       "sha256": "0b57560ea3c0942518ccd0aaf4e5ef0c7c2396ed8877f447aae23c9410025e63"
     },
     {
+      "path": "docs/history/2026-12-16-connection-fixes.md",
+      "type": "docs",
+      "bytes": 3219,
+      "sha256": "fa5c8e1bbbc6781c66a779e3c718bee50871cea96e3f64e69e01742b34f9a0c4"
+    },
+    {
       "path": "docs/history/2026-12-16-deferred-tool-search.md",
       "type": "docs",
       "bytes": 1682,
@@ -1513,6 +1519,66 @@
       "type": "docs",
       "bytes": 2209,
       "sha256": "2519945658260940f0917a14102f526bae6f0761cd377cfb42a41c397f6c2e91"
+    },
+    {
+      "path": "docs/history/2026-12-17-dispatcher-v1.md",
+      "type": "docs",
+      "bytes": 9409,
+      "sha256": "4bf1be1c723bbf9b4cc70cfae2af5c491ac10570ed0bc21910d663f0420f5800"
+    },
+    {
+      "path": "docs/history/2026-12-17-full-backup.md",
+      "type": "docs",
+      "bytes": 5513,
+      "sha256": "09539d4971fc900779fa4d47fdd7ca4be17f49197cd5c809656c89c84deeba13"
+    },
+    {
+      "path": "docs/history/2026-12-17-optimization-wave-a.md",
+      "type": "docs",
+      "bytes": 4067,
+      "sha256": "b9ba8a09ee34b209cfa9476b0d3079543cf9e64fef0e69b8287a62d13c1eb3a9"
+    },
+    {
+      "path": "docs/history/2026-12-17-optimization-wave-b.md",
+      "type": "docs",
+      "bytes": 7142,
+      "sha256": "3a5e011e2f1b5ffa63c9ea7a3c149e7d10b588f3178405b598aa9a3b3e324214"
+    },
+    {
+      "path": "docs/history/2026-12-17-optimization-wave-c.md",
+      "type": "docs",
+      "bytes": 5993,
+      "sha256": "98ffa553ec42bd3effa7ba5af09fe9094fcf901f60f21a7a57e67f41487aef4e"
+    },
+    {
+      "path": "docs/history/2026-12-17-optimization-wave-d.md",
+      "type": "docs",
+      "bytes": 6813,
+      "sha256": "182cfad368eaea59195d5e2207cc98e3aa345acac6d59eef97d1a0c58d9a678b"
+    },
+    {
+      "path": "docs/history/2026-12-17-optimization-wave-e.md",
+      "type": "docs",
+      "bytes": 4507,
+      "sha256": "8f7229ba3795c589943eb7ba531b593b0c66486beedb888451b389b7935f2fad"
+    },
+    {
+      "path": "docs/history/2026-12-17-optimization-wave-f.md",
+      "type": "docs",
+      "bytes": 4743,
+      "sha256": "f93bf2aba5758ee1c7570e0301792e681f3e66943e8d939e005635226ac74263"
+    },
+    {
+      "path": "docs/history/2026-12-17-optimization-wave-g.md",
+      "type": "docs",
+      "bytes": 2030,
+      "sha256": "4c0adb83e1aa6ed41896f2cd0eb31b88f35137a551f4badebcc5ba0296e8a188"
+    },
+    {
+      "path": "docs/history/2026-12-17-optimization-wave-h.md",
+      "type": "docs",
+      "bytes": 4373,
+      "sha256": "c797df77b3a391d16e8424ba8bc024570dca2b55bb68e30421622b30dc8bdb47"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -2315,8 +2381,8 @@
     {
       "path": "docs/portal/build.py",
       "type": "code",
-      "bytes": 112817,
-      "sha256": "5912cb4b3654ec5cbda5d64f1bac4c5049ba2f24f3674b08d376826e7e13c628"
+      "bytes": 113155,
+      "sha256": "e35e1178a7cef2f910797f5f54975031ffba83cdaecf7fc46aee7406fb30960d"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2413,6 +2479,12 @@
       "type": "code",
       "bytes": 5810,
       "sha256": "5054c1f1ad422964e878a8f4cc879bdcda18a434cd8f83d41c6c2c118152ebab"
+    },
+    {
+      "path": "docs/portal/dispatcher_page.py",
+      "type": "code",
+      "bytes": 15484,
+      "sha256": "99e22f9100d4151ce7a8ab35ab7d54efedfed627b40db909b4d26ca974076ae6"
     },
     {
       "path": "docs/portal/dsh.md",
@@ -2561,8 +2633,8 @@
     {
       "path": "docs/portal/README.md",
       "type": "docs",
-      "bytes": 34719,
-      "sha256": "5f055c7c02d7a608c025d3d601a009908db5ce7bf6760c1ea7e39198c522bbb9"
+      "bytes": 34947,
+      "sha256": "6af5fb914efd38a6682921e7b0b76164b07b362d807e71c329e26ee5c69ed004"
     },
     {
       "path": "docs/portal/registry_page.py",
@@ -2573,8 +2645,8 @@
     {
       "path": "docs/portal/registry.json",
       "type": "config",
-      "bytes": 13449,
-      "sha256": "f8c05b7019eefd44c8bddfc71af5d191ca9b884d56b722b897abfb573b337419"
+      "bytes": 13667,
+      "sha256": "8436ad347bc374f23b857e9156248fabc970eaef7e5f3ac8f19c49709b3e6fbf"
     },
     {
       "path": "docs/portal/releases_page.py",
@@ -2663,8 +2735,8 @@
     {
       "path": "docs/portal/test_portal.py",
       "type": "code",
-      "bytes": 28679,
-      "sha256": "c576c7b2a703f72ec9ffe2ac2aabc6d3953aa4948c3378b6f1cf4514ed143c82"
+      "bytes": 28698,
+      "sha256": "8c2ecad5914ea28c0f74f01f3b88c99b63590b814c3a1deec70d61f24f41534a"
     },
     {
       "path": "docs/portal/test_program_page.py",
@@ -3103,6 +3175,36 @@
       "type": "docs",
       "bytes": 5497,
       "sha256": "c64ac59f17e38f0496c58bbc75e79437f73a91ac511694b5e331659dfdd76eb0"
+    },
+    {
+      "path": "docs/reports/2026-12-16-server-audit.md",
+      "type": "docs",
+      "bytes": 20126,
+      "sha256": "43c2bef2f031ba3b8a508243575a01aac49b24057f35ce5c3a0dc187bc34e3d5"
+    },
+    {
+      "path": "docs/reports/2026-12-17-server-dispatcher-concept.md",
+      "type": "docs",
+      "bytes": 8755,
+      "sha256": "bfec3438c789ca2d047615ce00a7b08c02a521c12778543468583bc8b9ab536c"
+    },
+    {
+      "path": "docs/reports/2026-12-17-server-optimization-research.md",
+      "type": "docs",
+      "bytes": 28197,
+      "sha256": "9719a2dfe6d79fbdf924e723433991066c698d76416c753582f509696961456d"
+    },
+    {
+      "path": "docs/reports/2026-12-17-stacks-commented.md",
+      "type": "docs",
+      "bytes": 144185,
+      "sha256": "2a4f6d48068c403c80c7fbe0e189f12aac3d6a1fea5a8ce6eefd7f1eac412a93"
+    },
+    {
+      "path": "docs/reports/2026-12-17-tuning-round2-plan.md",
+      "type": "docs",
+      "bytes": 27141,
+      "sha256": "cb0f7a32a8f3c964cbccc252005e162978a2b04b6821fd90423317ccac175987"
     },
     {
       "path": "docs/reports/github-loop/2026-12-09.md",
@@ -5403,6 +5505,12 @@
       "sha256": "2e40e829b6e67220f807add691f7a61723a2d74d227b382ce4c74974eb650bf4"
     },
     {
+      "path": "infra/dispatcher/stratum_dispatcher_collect.py",
+      "type": "code",
+      "bytes": 18602,
+      "sha256": "27e5ac4c32aa275ae40301fb37d1c63e1d5a9834f72ae3cc6a2496b981165568"
+    },
+    {
       "path": "infra/dsh-agent-diet/CHANGELOG.md",
       "type": "docs",
       "bytes": 185,
@@ -6893,8 +7001,8 @@
     {
       "path": "infra/ollama/docker-compose.yml",
       "type": "config",
-      "bytes": 2207,
-      "sha256": "22599ed916f2fff47e0899095abfc14fceb6f627a50a520880d16dd46b4a53d9"
+      "bytes": 2366,
+      "sha256": "bffb6d8d4cb8262b9701b32ccabfeaaac47ccee984b34dd2d863ed5179164f38"
     },
     {
       "path": "infra/ollama/README.md",
@@ -10761,6 +10869,18 @@
       "sha256": "b2c74c58332272e2e0992f55c88910fddee1b7ed56788aa9d008dba6169a5637"
     },
     {
+      "path": "scripts/deploy-dispatcher-alerts.mjs",
+      "type": "code",
+      "bytes": 4761,
+      "sha256": "3668202f8daa64d8e0df68e000adcbf6ec8df326cd9b7b12e8b5b185550c2eeb"
+    },
+    {
+      "path": "scripts/deploy-dispatcher.mjs",
+      "type": "code",
+      "bytes": 5654,
+      "sha256": "f0f18dd4179edc5658f94a3d3721845050cc2d1c00e055e0596172ccf24323ee"
+    },
+    {
       "path": "scripts/deploy-journal.sh",
       "type": "shell",
       "bytes": 3442,
@@ -10777,6 +10897,12 @@
       "type": "shell",
       "bytes": 4992,
       "sha256": "26c07c3618ba569fd07a6bd8ec5128158d75c4163b4d0d0f7ee471598bc66804"
+    },
+    {
+      "path": "scripts/deploy-portal-dispatcher.mjs",
+      "type": "code",
+      "bytes": 5628,
+      "sha256": "97b6967e0f4f6ddc361eb5d4c267e28da874d67564e873b202c7211c8c4a1f74"
     },
     {
       "path": "scripts/deploy-school.sh",
@@ -10825,6 +10951,12 @@
       "type": "tests",
       "bytes": 2271,
       "sha256": "41610964651c279429fa4d91bb4f9a3c8c9ff779195b808f5ad488939a826c78"
+    },
+    {
+      "path": "scripts/dispatcher-alert-tg.mjs",
+      "type": "code",
+      "bytes": 5483,
+      "sha256": "b3143691967216c1bc85711c06b6ff327d46c7871f46293bc39884d0fd285e6f"
     },
     {
       "path": "scripts/dmarc-check.mjs",
@@ -12301,6 +12433,60 @@
       "type": "tests",
       "bytes": 9164,
       "sha256": "3e1bde65ace7c081a15b57fc63274eef49d7026d7547388b95ee52c792fe3a3f"
+    },
+    {
+      "path": "scripts/tune-wave-a.mjs",
+      "type": "code",
+      "bytes": 16126,
+      "sha256": "958fe38f9889756899570973a7a81ed7b526cfb0d6d930d3c66b0b5db3f954bf"
+    },
+    {
+      "path": "scripts/tune-wave-b.mjs",
+      "type": "code",
+      "bytes": 12477,
+      "sha256": "d9dea2411a6bd73823a81a44773641a28aea0c988a1f9ad3a557c5574b832f15"
+    },
+    {
+      "path": "scripts/tune-wave-c.mjs",
+      "type": "code",
+      "bytes": 14829,
+      "sha256": "ea175b838c7c5469ab5388ae55bcb1abcf1464aacfbce1d2714a637532dcebd2"
+    },
+    {
+      "path": "scripts/tune-wave-d.mjs",
+      "type": "code",
+      "bytes": 16082,
+      "sha256": "e430116ccf43f5d277d9e88315995832df88d8b8c14fd50ab5ce16664c5a0e22"
+    },
+    {
+      "path": "scripts/tune-wave-d2-ollama.mjs",
+      "type": "code",
+      "bytes": 10017,
+      "sha256": "ea365661169de5b67611d2bc7181f59060a7134c139ac9e7d0ecb538ae0ad1d0"
+    },
+    {
+      "path": "scripts/tune-wave-e.mjs",
+      "type": "code",
+      "bytes": 15132,
+      "sha256": "757eea3a4ba3acd4fe8a1f8b5372c5e4dbd641c9af381b6ee4c5e6442320f003"
+    },
+    {
+      "path": "scripts/tune-wave-f-persist.mjs",
+      "type": "code",
+      "bytes": 16561,
+      "sha256": "8ad84fafdcd20bee45a51f06ff12e48dca38d8031e18f097da52f32d917204a1"
+    },
+    {
+      "path": "scripts/tune-wave-g-trim-timer.mjs",
+      "type": "code",
+      "bytes": 6394,
+      "sha256": "55efea5135f2984ce37efac62c3f66d482cd5cbf6cf7c8e2cf97cf1f792895b0"
+    },
+    {
+      "path": "scripts/tune-wave-h-pids.mjs",
+      "type": "code",
+      "bytes": 11069,
+      "sha256": "ec1be0a28fc5d77ede18bc43161117aec809569992daec428c8dcbbbebded296"
     },
     {
       "path": "scripts/verify-push.mjs",
