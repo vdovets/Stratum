@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T08:01:20.964Z",
-  "commit": "c3efe97b",
+  "generatedAt": "2026-12-17T08:05:50.740Z",
+  "commit": "8c5e5b6c",
   "totals": {
     "files": 2012,
-    "bytes": 19643236,
+    "bytes": 19655074,
     "byType": {
       "docs": 891,
       "other": 33,
@@ -16,11 +16,11 @@
       "shell": 81
     },
     "typeBytes": {
-      "docs": 7278422,
+      "docs": 7281298,
       "other": 222807,
-      "config": 706282,
-      "code": 3740515,
-      "tests": 1431766,
+      "config": 706336,
+      "code": 3745950,
+      "tests": 1435239,
       "assets": 5818499,
       "data": 158790,
       "shell": 286155
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "7eedcaabb4b1c02bba68ffc27b1b60d81da8126e55ac3a6d7107831ba1378395"
+    "hash": "93cf9d82f35251bebdcdca79ba4e7d370245466529aa3b8423d87e8c9d17a8a1"
   },
   "modules": [
     {
@@ -459,13 +459,13 @@
     {
       "id": "PL-35",
       "name": "@stratum/session-handoff",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "path": "infra/dsh-session-handoff",
       "description": "Handoff reminder and one-click reopen of a fresh session with a file prompt",
       "status": "🕓 2026-12-16: пакет+тесты; live-установка после мержа",
       "files": 8,
-      "bytes": 24354,
-      "hash": "4c71bac1e1a458c66ecad0cdd7c23426f3a8d16a77d59bcb64f789a9b31b7444",
+      "bytes": 34474,
+      "hash": "291ad81e5ae50b5915cfca33529449cffe68946b6ef58019005b6a2a4888ed4f",
       "source": "package"
     },
     {
@@ -983,8 +983,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 109774,
-      "sha256": "a12d51c31039805edc8b549781de3e08a27593b8237e3d56e4a824dbc699b8da"
+      "bytes": 110542,
+      "sha256": "a5077bdc69c142ee2e24d8157588140f1f594afe257c2565061d40dbe1c764e8"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2405,8 +2405,8 @@
     {
       "path": "docs/portal/catalog.json",
       "type": "config",
-      "bytes": 15811,
-      "sha256": "60a66695da65fd7ee544b8baec50830c89a8b17383bdb0e7d53cb11a5d4c230b"
+      "bytes": 15865,
+      "sha256": "dc33ac304da78641d4efeaa1f3f27e80bda5fbca3cbf08113256a21b13ee13bc"
     },
     {
       "path": "docs/portal/CHANGELOG.md",
@@ -2633,8 +2633,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 46549,
-      "sha256": "3d58c83a553816d39a5d489466879ebd83f6ee1b02fcee082949ca0e81cc5107"
+      "bytes": 47445,
+      "sha256": "f3ce0dc68793ce2a007e51acdb1c2a4a8b1672d507713fcb6ed51e398761b766"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6443,14 +6443,14 @@
     {
       "path": "infra/dsh-session-handoff/CHANGELOG.md",
       "type": "docs",
-      "bytes": 643,
-      "sha256": "513df26a84fc3c96ba05185531a37108796ac0d5bc6891ef52e22aa5c34b594b"
+      "bytes": 1155,
+      "sha256": "7c9ba34472f356770555ef4df28f80f674677929399aa71a8a59bcbf8731e5f6"
     },
     {
       "path": "infra/dsh-session-handoff/client.js",
       "type": "code",
-      "bytes": 5301,
-      "sha256": "95d77f23f9e9efed3751939feedd6ae9e3a6406a0497fa417f9701fb553a353d"
+      "bytes": 8907,
+      "sha256": "a1ab4b3e1a42ed98724f6d2deda467e68eef075093f43dcaf7f7cda2c92cd2b6"
     },
     {
       "path": "infra/dsh-session-handoff/cordis.patch.yml",
@@ -6467,26 +6467,26 @@
     {
       "path": "infra/dsh-session-handoff/index.js",
       "type": "code",
-      "bytes": 10192,
-      "sha256": "b434e79d1f6690e88739c4a83a3de12331902b36587b078fb5030bb515f5cfc5"
+      "bytes": 12021,
+      "sha256": "07c046d3fd35d6309749681886b1d5e8dc4d91e8aa635fb315a48c2c8aa4c221"
     },
     {
       "path": "infra/dsh-session-handoff/package.json",
       "type": "config",
       "bytes": 796,
-      "sha256": "399d7ed27bea79c9be724fce3a6e42d48c5dfb3697293872fb4582535e19f971"
+      "sha256": "6489926a61c32416ca6ca1e756a005285f8330bf71ff53e73d25f4b43e559d88"
     },
     {
       "path": "infra/dsh-session-handoff/README.md",
       "type": "docs",
-      "bytes": 1550,
-      "sha256": "12489334f79c6525a15ac63180962b4440015011eabc9d69d2d62f4e00b29d33"
+      "bytes": 2250,
+      "sha256": "f00ec477f30c473da28668358ed4d4a661e828e70a047091648df5e5cc1293bb"
     },
     {
       "path": "infra/dsh-session-handoff/test/session-handoff.test.mjs",
       "type": "tests",
-      "bytes": 5474,
-      "sha256": "e7714449d4a9fc72934895260f1f242739702d2ab26ea781b349127eeceb0bb1"
+      "bytes": 8947,
+      "sha256": "04eb0eb61a83cffe4257ebf23ea154a18758dfbb880066a405db413ea34ce70c"
     },
     {
       "path": "infra/dsh-spiral-guards/CHANGELOG.md",
