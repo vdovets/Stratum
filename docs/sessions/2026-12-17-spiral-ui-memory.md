@@ -1,0 +1,41 @@
+---
+topic: Spiral UI — здоровье таблиц и телеметрия памяти, чистка долгов
+branch: feat/spiral-ui-memory-1217
+worktree: .worktrees/spiral-ui-memory-1217
+pr: будет
+status: ждёт ревью
+date: 2026-12-17
+guards: логик —, навигатор —, методист —
+приёмка: 0 вопросов — рутина по прямой просьбе владельца («делаем»)
+долгов заведено: 1 / в очередь: 0
+---
+# Сессия 2026-12-17 — Spiral UI: память
+## Цель и контракт
+Цель: по прямой просьбе владельца вывести здоровье индексных таблиц, телеметрию сборки, «Требует внимания», файлы к пересборке и спарклайны истории на всех четырёх типах памяти; переименовать видимый бренд в Spiral UI; закрыть долги прошлой сессии. Контракт: снимок только чтение, без текста документов и разговоров; команды догона показывает UI, запуск — владелец/скрипт.
+## План
+1. Ветка/дерево, заявка путей и переименование Spiral UI — done
+2. Сервер: здоровье и телеметрия всех 4 типов, алерты и команды — done
+3. Клиент: «Требует внимания», метрики таблиц, спарклайны, все вкладки — done
+4. Догнать индексы, карту и recall; проверить живой снимок и UI — в работе
+5. Долги, тесты, ревью, PR с авто-мержем и проверка после рестарта — в работе
+## Сделано
+- `infra/spiral-home/memory.mjs`: для каждого слоя `tables`, `telemetry`, `staleFiles`, `trend`; у проверок команды догона и `health.attention`; FTS5 — `quick_check`, страницы/свободные страницы, сироты/дубли, версия схемы, VACUUM-рекомендация; вектор — JSON/схема/замок/partial, прогресс и ETA оценки; карта — все расхождения; recall — эфемерность `/tmp`.
+- `infra/spiral-home/client.js`: блок «Требует внимания» с копированием команд, «Здоровье индексных таблиц», «Телеметрия сборки», «Файлы к пересборке», спарклайн истории, заголовок/футер/пункт «Spiral UI».
+- `scripts/memory-health.mjs` + тест: история `var/state/memory-health.json` (30 замеров, только счётчики); `infra/memory-search/refresh.sh` догоняет лёгкий FTS5 и пишет историю из контейнера dsh.
+- Версия `@stratum/spiral-home` 0.7.0; README/CHANGELOG/DETAIL/presets/gateway переименованы в Spiral UI.
+- Доки: `docs/memory-quality.md`, `docs/portal/{memory,plugins}.md`, `docs/dsh-plugins.md`, `docs/recon/{registry,matrix}.md`, карточка прошлой сессии — статус «влито (PR #946, squash dad5f4df)».
+## Проверки
+- `node --test infra/spiral-home/test/*.test.mjs` — 35/35; `scripts/memory-health.test.mjs` — 3/3; `memory-search.test` + `memory-quality.test` + `service.test` — 71/71 вместе.
+- `memory-health --record` до догона: 43% (warn), история из 1 замера; после догона — см. финальный замер.
+- `links-check`, `check-secrets.sh`, `entity-registry-check`, `inventory --check`, `portal-sync`, `code-review-loop --check` — прогоняются перед PR.
+## Открыто
+- Оперативно: догнать `memory-search`, `knowledge-map`, `recall` и лёгкий FTS5 после мержа; записать финальный замер истории.
+- Живой профиль: 0.7.0 подхватится после `git pull` и рестарта DSH (guard fail-closed); до этого UI показывает 0.6.0.
+- Тяжёлый `PRAGMA integrity_check` и `VACUUM/optimize` — вне снимка (ночной регламент, P3); recall всё ещё в `/tmp` (P2).
+## Сомнения
+- История пишется при `memory-health --record` (ночной refresh.sh + ручной запуск); пакет и маршрут остаются `@stratum/spiral-home` / `/api/stratum-spiral-home/state`, переименован видимый бренд.
+## Публикация
+нет
+## Дифф
+- `infra/spiral-home/{memory.mjs,client.js,index.js,package.json,README.md,CHANGELOG.md,test/}`, `scripts/{memory-health.mjs,memory-health.test.mjs}`, `infra/memory-search/{refresh.sh,service.test.mjs}`, доки памяти/портала/реестра, карточки, история.
+Простыми словами: в «Памяти» появились таблицы, телеметрия, команды лечения и история на всех четырёх вкладках, а бренд — Spiral UI.

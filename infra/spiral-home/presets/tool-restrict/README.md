@@ -1,4 +1,4 @@
-# tool-restrict (для пресетов Spiral Home)
+# tool-restrict (для пресетов Spiral UI)
 
 Маленький Cordis-плагин: в `plugins` пресета вызывает `ctx.tools.restrict({allow, deny})`
 в скоупе агента и снимает ограничение при остановке через `ctx.effect` (события

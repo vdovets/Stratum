@@ -1526,6 +1526,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/memory-health.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "История здоровья памяти Spiral UI: снимает read-only снимок всех слоёв",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-health.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/memory-quality.mjs",
       "kind": "node",
       "group": "скрипт",

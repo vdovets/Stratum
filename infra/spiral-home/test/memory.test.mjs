@@ -87,6 +87,8 @@ test('memory snapshot reports four layers, health checks and rings', () => {
   assert.equal(data.health.score, 100)
   assert.deepEqual(data.health.center, { label: 'здоровье', value: '100%' })
   assert.equal(data.health.checks.length, 7)
+  assert.equal(data.health.attention.length, 0)
+  for (const check of data.health.checks) assert.ok(check.command, `check ${check.id} has a catch-up command`)
   assert.equal(data.health.rings.length, 3)
   const vector = data.types.find((type) => type.id === 'vector')
   assert.equal(vector.status, 'ok')
@@ -95,18 +97,34 @@ test('memory snapshot reports four layers, health checks and rings', () => {
   assert.ok(vector.stats.some((row) => row.label === 'Дрейф' && row.value.startsWith('0 файлов')))
   assert.equal(vector.history.length, 1)
   assert.equal(vector.expanded.questions, 30)
+  assert.equal(vector.trend.label, 'Hit@1 (smoke), %')
+  assert.deepEqual(vector.trend.points, [67])
+  assert.ok(vector.tables.some((row) => row.label === 'Замок сборки'))
+  assert.ok(vector.tables.some((row) => row.label === 'Целостность JSON'))
+  assert.ok(vector.telemetry.some((row) => row.label === 'ETA (оценка)'))
+  assert.ok(Array.isArray(vector.staleFiles))
   const map = data.types.find((type) => type.id === 'map')
   assert.equal(map.status, 'ok')
   assert.deepEqual(map.center, { label: 'покрытие', value: '2/2' })
+  assert.ok(map.tables.some((row) => row.label === 'Целостность'))
+  assert.ok(map.telemetry.some((row) => row.label === 'Догон'))
+  assert.ok(Array.isArray(map.staleFiles))
   const memory = data.types.find((type) => type.id === 'recall')
   assert.equal(memory.status, 'ok')
   assert.ok(memory.stats.some((row) => row.label === 'Реплик' && row.value === '3'))
   assert.ok(memory.stats.some((row) => row.label === 'Сессий' && row.value === '2'))
+  assert.ok(memory.tables.some((row) => row.label === 'Хранилище'))
+  assert.ok(memory.telemetry.some((row) => row.label === 'Сборка'))
   const local = data.types.find((type) => type.id === 'local')
   assert.equal(local.status, 'ok')
   assert.deepEqual(local.center, { label: 'фрагментов', value: '3' })
   assert.ok(local.stats.some((row) => row.label === 'Документов' && row.value === '3'))
   assert.ok(local.stats.some((row) => row.label === 'Дрейф' && row.value.startsWith('0 файлов')))
+  assert.ok(local.tables.some((row) => row.label === 'Целостность (quick_check)' && row.value === 'ok'))
+  assert.ok(local.tables.some((row) => row.label === 'Сироты / дубли' && row.value === '0 / 0'))
+  assert.ok(local.tables.some((row) => row.label === 'VACUUM / optimize'))
+  assert.ok(local.telemetry.some((row) => row.label === 'Доступ'))
+  assert.ok(local.counts.schemaOk === undefined)
   assert.ok(!JSON.stringify(data).includes('ответ про a'), 'corpus text must not leak into the snapshot')
 })
 
@@ -117,6 +135,8 @@ test('missing files produce an empty but valid memory snapshot', () => {
   assert.equal(data.health.level, 'bad')
   assert.equal(data.health.score, 0)
   assert.deepEqual(data.types.map((type) => type.id), ['vector', 'map', 'recall', 'local'])
+  assert.equal(data.health.attention.length, 7)
+  for (const item of data.health.attention) assert.ok(item.command, `attention ${item.id} has a command`)
   for (const type of data.types) {
     assert.ok(Array.isArray(type.stats))
     assert.ok(Array.isArray(type.rings))
@@ -128,7 +148,24 @@ test('snapshot includes memory data without changing old fields', async () => {
   const { snapshot } = await import('../index.js')
   const { root, recall } = fixture()
   const data = snapshot(root, Date.now(), { memory: memorySnapshot(root, Date.now(), { recallPath: recall }) })
-  assert.equal(data.version, '0.6.0')
+  assert.equal(data.version, '0.7.0')
   assert.equal(data.memory.ok, true)
   assert.equal(data.memory.types.length, 4)
+})
+
+test('memory snapshot attaches history trends for all layers', () => {
+  const { root, recall } = fixture()
+  writeFileSync(join(root, 'var', 'state', 'memory-health.json'), JSON.stringify({
+    version: 1,
+    runs: [
+      { at: '2026-12-17T09:00:00.000Z', score: 43, level: 'warn', types: { vector: { share: 0.5 }, map: { share: 0.5 }, recall: { share: 0 }, local: { share: 0.7 } } },
+      { at: '2026-12-17T10:00:00.000Z', score: 100, level: 'ok', types: { vector: { share: 1 }, map: { share: 1 }, recall: { share: 1 }, local: { share: 1 } } },
+    ],
+  }))
+  const data = memorySnapshot(root, Date.now(), { recallPath: recall })
+  for (const type of data.types) {
+    assert.equal(type.trend.label, 'здоровье слоя, %')
+    assert.equal(type.trend.points.length, 2)
+  }
+  assert.deepEqual(data.types.find((type) => type.id === 'vector').trend.points, [50, 100])
 })

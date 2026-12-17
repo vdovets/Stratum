@@ -1,5 +1,5 @@
 /**
- * Read-only memory health snapshot for Spiral Home.
+ * Read-only memory health snapshot for Spiral UI.
  *
  * Four memory layers live in the project and are shown as separate tabs:
  * the semantic index (bge-m3 fragments), the knowledge map (dictionary
@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { checkMap } from '../../scripts/knowledge-map.mjs'
 import { scanFreshness } from '../../scripts/memory-search.mjs'
-import { collectFiles } from '../../scripts/memory.mjs'
+import { collectFiles, INDEX_VERSION, CHUNK_CHARS } from '../../scripts/memory.mjs'
 
 const STALE_INDEX_HOURS = 36
 const WARN_INDEX_HOURS = 24
@@ -57,6 +57,56 @@ function sumChunks(files) {
   return Object.values(files || {}).reduce((sum, item) => sum + (Array.isArray(item?.chunks) ? item.chunks.length : 0), 0)
 }
 
+function averageShare(rings) {
+  const list = (rings || []).map((ring) => Number(ring?.share)).filter(Number.isFinite)
+  if (!list.length) return null
+  const value = list.reduce((sum, item) => sum + item, 0) / list.length
+  return Math.max(0, Math.min(1, value))
+}
+
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (err) {
+    return Boolean(err && err.code === 'EPERM')
+  }
+}
+
+function lockInfo(lockFile, now) {
+  if (!existsSync(lockFile)) return null
+  const holder = readJson(lockFile) || {}
+  const pid = Number(holder.pid) || null
+  const age = ageHours(holder.at, now)
+  return {
+    pid,
+    at: holder.at || '',
+    age,
+    alive: pidAlive(pid),
+    text: `${pid ? `pid ${pid}` : 'pid ?'} · ${pidAlive(pid) ? 'жив' : 'не найден'}${age === null ? '' : ` · ${hoursText(age)}`}`,
+  }
+}
+
+function readMemoryHistory(root) {
+  const data = readJson(join(root, 'var', 'state', 'memory-health.json'))
+  return Array.isArray(data?.runs) ? data.runs.slice(-30) : []
+}
+
+function trendFor(typeId, history) {
+  const points = []
+  const at = []
+  for (const run of history) {
+    const item = run?.types?.[typeId]
+    const share = Number(item?.share)
+    if (!Number.isFinite(share)) continue
+    points.push(Math.round(Math.max(0, Math.min(1, share)) * 100))
+    at.push(run.at || '')
+  }
+  return points.length ? { label: 'здоровье слоя, %', unit: '%', points, at } : null
+}
+
+
 function knowledgeMap(root, now) {
   const file = join(root, 'docs', 'knowledge-map.md')
   if (!existsSync(file)) {
@@ -68,8 +118,20 @@ function knowledgeMap(root, now) {
       status: 'missing',
       center: { label: 'карта', value: '—' },
       rings: [],
-      stats: [{ label: 'Файл', value: 'docs/knowledge-map.md не найден' }],
+      stats: [
+        { label: 'Файл', value: 'docs/knowledge-map.md не найден' },
+      ],
+      tables: [
+        { label: 'Файл карты', value: 'docs/knowledge-map.md не найден' },
+        { label: 'Целостность', value: 'нет файла' },
+      ],
+      telemetry: [
+        { label: 'Проверка', value: 'node scripts/knowledge-map.mjs --check' },
+        { label: 'Догон', value: 'node scripts/knowledge-map.mjs --write' },
+      ],
       notes: [],
+      staleFiles: [],
+      trend: null,
       history: [],
     }
   }
@@ -104,7 +166,21 @@ function knowledgeMap(root, now) {
       { label: 'Расхождений', value: String(problems.length) },
       { label: 'Обновлена', value: `${hoursText(age)} назад` },
     ],
-    notes: problems.slice(0, 5),
+    tables: [
+      { label: 'Файл карты', value: `docs/knowledge-map.md · ${round1(statSync(file).size / 1024)} КБ` },
+      { label: 'Строк / документов', value: `${rows} / ${docs}` },
+      { label: 'Расхождений', value: String(problems.length) },
+      { label: 'Свежесть', value: `${hoursText(age)} из ${STALE_MAP_HOURS} ч` },
+      { label: 'Целостность', value: check?.ok ? 'ok' : 'есть расхождения' },
+    ],
+    telemetry: [
+      { label: 'Обновлена', value: `${hoursText(age)} назад` },
+      { label: 'Проверка', value: 'node scripts/knowledge-map.mjs --check' },
+      { label: 'Догон', value: 'node scripts/knowledge-map.mjs --write' },
+    ],
+    notes: problems.slice(0, 30),
+    staleFiles: [],
+    trend: null,
     history: [],
   }
 }
@@ -121,6 +197,10 @@ function semanticIndex(root, now) {
   const latest = state?.memory?.latest || null
   const expanded = state?.memory_expanded?.latest || null
   const runs = Array.isArray(state?.memory?.runs) ? state.memory.runs.slice(-6).reverse() : []
+  const lock = lockInfo(lockFile, now)
+  const partial = existsSync(partialFile) ? readJson(partialFile) : null
+  const partialBuiltAt = partial?.builtAt || ''
+  const partialFiles = partial?.files && typeof partial.files === 'object' ? Object.keys(partial.files).length : null
 
   if (!index || typeof index !== 'object') {
     return {
@@ -136,7 +216,18 @@ function semanticIndex(root, now) {
         ...(building ? [{ label: 'Записано', value: partialMb === null ? '—' : `${partialMb} МБ` }] : []),
         ...(latest ? [{ label: 'Hit@1', value: `${latest.hit1}/${latest.questions}` }, { label: 'Hit@5', value: `${latest.hit5}/${latest.questions}` }] : []),
       ],
+      tables: [
+        { label: 'Файл индекса', value: '.cache/memory-index.json не найден' },
+        { label: 'Partial', value: partialMb === null ? '—' : `${partialMb} МБ` },
+        { label: 'Замок сборки', value: lock ? lock.text : 'свободен' },
+      ],
+      telemetry: [
+        { label: 'Сборка', value: building ? 'идёт' : 'не идёт' },
+        { label: 'Догон', value: 'node scripts/memory-search.mjs --build' },
+      ],
       notes: [],
+      staleFiles: [],
+      trend: null,
       history: runs,
     }
   }
@@ -147,9 +238,17 @@ function semanticIndex(root, now) {
   const bytes = statSync(indexFile).size
   const age = ageHours(index.builtAt, now)
   let drift = null
+  let scanFiles = null
+  let staleFiles = []
   try {
     const scan = scanFreshness({ repo: root, index })
     if (scan) {
+      scanFiles = scan.files
+      staleFiles = [
+        ...scan.missing.map((path) => ({ kind: 'нет', path })),
+        ...scan.stale.map((path) => ({ kind: 'устарел', path })),
+        ...scan.extra.map((path) => ({ kind: 'лишний', path })),
+      ].slice(0, 12)
       drift = {
         files: scan.files,
         missing: scan.missing.length,
@@ -160,6 +259,8 @@ function semanticIndex(root, now) {
     }
   } catch {
     drift = null
+    scanFiles = null
+    staleFiles = []
   }
   const freshOk = age !== null && age <= STALE_INDEX_HOURS
   const hit1Ok = Boolean(latest && latest.hit1 >= HIT1_TARGET)
@@ -170,7 +271,12 @@ function semanticIndex(root, now) {
   const status = bad ? 'bad' : warn ? 'warn' : 'ok'
   const driftShare = drift && drift.files > 0 ? Math.max(0, 1 - drift.total / drift.files) : 0
   const freshShare = age === null ? 0 : Math.max(0, 1 - age / STALE_INDEX_HOURS)
-
+  const totalFiles = scanFiles ?? fileCount
+  const progress = building && partialFiles !== null && totalFiles > 0 ? Math.min(100, Math.round((partialFiles / totalFiles) * 100)) : null
+  const lockMinutes = lock && lock.age !== null ? lock.age * 60 : null
+  const etaMinutes = building && progress !== null && progress > 0 && progress < 100 && lockMinutes !== null
+    ? Math.max(0, (lockMinutes * (100 - progress)) / progress)
+    : null
   const stats = [
     { label: 'Модель', value: `${index.model || '—'} · v${index.version ?? '—'} · ${index.chunkChars ?? '—'} симв.` },
     { label: 'Документов', value: String(fileCount) },
@@ -200,6 +306,21 @@ function semanticIndex(root, now) {
         : 'не писал состояние',
     },
     { label: 'Сборка', value: building ? `идёт${partialMb === null ? '' : ` (${partialMb} МБ записано)`}` : 'не идёт' },
+  ]
+  const tables = [
+    { label: 'Файл индекса', value: `.cache/memory-index.json · ${round1(bytes / 1048576)} МБ` },
+    { label: 'Целостность JSON', value: `читается · v${index.version ?? '—'}` },
+    { label: 'Схема', value: `${index.model || '—'} · ${index.chunkChars ?? '—'} симв.` },
+    { label: 'Записей', value: `${fileCount} файлов · ${chunks} фрагментов` },
+    { label: 'Дрейф', value: drift ? `${drift.total} файлов (нет ${drift.missing}, устарело ${drift.stale}, лишних ${drift.extra})` : 'нет данных' },
+    { label: 'Замок сборки', value: lock ? lock.text : 'свободен' },
+  ]
+  const telemetry = [
+    { label: 'Сборка', value: building ? 'идёт' : 'не идёт' },
+    { label: 'Прогресс', value: progress === null ? '—' : `${partialFiles}/${totalFiles} (${progress}%)` },
+    { label: 'ETA (оценка)', value: etaMinutes === null ? '—' : `${Math.ceil(etaMinutes)} мин` },
+    { label: 'Partial', value: partialMb === null ? '—' : `${partialMb} МБ${partialBuiltAt ? ' · ' + partialBuiltAt.replace('T', ' ').slice(0, 16) : ''}` },
+    { label: 'Последний таймер', value: runtime ? `код ${runtime.code ?? '—'} · ${runtime.durationSec ?? '?'} с · ${String(runtime.finishedAt || '—').replace('T', ' ').slice(0, 16)}` : 'не писал состояние' },
   ]
 
   const notes = []
@@ -233,6 +354,10 @@ function semanticIndex(root, now) {
     ],
     stats,
     notes,
+    tables,
+    telemetry,
+    staleFiles,
+    trend: null,
     history: runs,
     expanded,
   }
@@ -251,6 +376,16 @@ function sessionHistory(root, now, recallPath) {
       rings: [],
       stats: [{ label: 'Выжимка', value: 'не найдена (соберите: node scripts/recall.mjs --build)' }],
       notes: ['Выжимка живёт только в /tmp (права 600); сюда попадают только счётчики.'],
+      tables: [
+        { label: 'Файл выжимки', value: `${file} не найден` },
+        { label: 'Хранилище', value: file.startsWith('/tmp/') ? '/tmp — не переживает рестарт DSH' : 'постоянный путь' },
+      ],
+      telemetry: [
+        { label: 'Сборка', value: 'node scripts/recall.mjs --build' },
+        { label: 'Свежесть', value: '—' },
+      ],
+      staleFiles: [],
+      trend: null,
       history: [],
     }
   }
@@ -306,10 +441,23 @@ function sessionHistory(root, now, recallPath) {
       { label: 'Размер выжимки', value: `${round1(bytes / 1048576)} МБ` },
       { label: 'Обновлена', value: `${hoursText(age)} назад` },
     ],
+    tables: [
+      { label: 'Файл выжимки', value: `${file} · ${round1(bytes / 1048576)} МБ` },
+      { label: 'Хранилище', value: file.startsWith('/tmp/') ? '/tmp — эфемерно, после рестарта DSH пропадёт' : 'постоянный путь' },
+      { label: 'Разобрано строк Q/A', value: `${questions + answers} из ${replies}` },
+      { label: 'Свежесть', value: `${hoursText(age)} из ${STALE_RECALL_HOURS} ч` },
+    ],
+    telemetry: [
+      { label: 'Период', value: from ? `${from} … ${to}` : '—' },
+      { label: 'Сборка', value: 'node scripts/recall.mjs --build' },
+      { label: 'Доступ', value: 'только счётчики, без текста' },
+    ],
     notes: [
       'Выжимка лежит только в /tmp/recall/corpus.tsv (права 600); сюда попадают только счётчики, без текста разговоров.',
       status === 'warn' ? 'Выжимка старше суток — при следующем запросе recall обновится сама или: node scripts/recall.mjs --build.' : '',
     ].filter(Boolean),
+    staleFiles: [],
+    trend: null,
     history: [],
   }
 }
@@ -330,6 +478,16 @@ function localMemory(root, now, { localIndexPath } = {}) {
       rings: [],
       stats: [{ label: 'Индекс', value: 'не собран (node scripts/memory.mjs --build)' }],
       notes: ['Лёгкий каталог: SQLite FTS5/BM25, без Ollama, сети и модели; индекс .cache/memory/memory.sqlite (права 600).'],
+      tables: [
+        { label: 'Файл SQLite', value: '.cache/memory/memory.sqlite не найден' },
+        { label: 'Схема', value: `FTS5 · v${INDEX_VERSION} · ${CHUNK_CHARS} симв.` },
+      ],
+      telemetry: [
+        { label: 'Сборка', value: 'node scripts/memory.mjs --build' },
+        { label: 'Доступ', value: 'read-only' },
+      ],
+      staleFiles: [],
+      trend: null,
       history: [],
       counts: { files: 0, chunks: 0, drift: 0 },
     }
@@ -345,6 +503,16 @@ function localMemory(root, now, { localIndexPath } = {}) {
       rings: [],
       stats: [{ label: 'Ошибка чтения', value: err instanceof Error ? err.message : String(err) }],
       notes: ['Не удалось открыть .cache/memory/memory.sqlite (возможно, идёт сборка).'],
+      tables: [
+        { label: 'Файл SQLite', value: '.cache/memory/memory.sqlite не читается' },
+        { label: 'Ошибка', value: err instanceof Error ? err.message : String(err) },
+      ],
+      telemetry: [
+        { label: 'Сборка', value: 'node scripts/memory.mjs --build' },
+        { label: 'Доступ', value: 'read-only' },
+      ],
+      staleFiles: [],
+      trend: null,
       history: [],
       counts: { files: 0, chunks: 0, drift: 0 },
     }
@@ -364,34 +532,64 @@ function localMemory(root, now, { localIndexPath } = {}) {
     } catch {
       current = []
     }
-    let missing = 0
-    let stale = 0
-    let extra = 0
+    const missingPaths = []
+    const stalePaths = []
+    const extraPaths = []
     for (const rel of current) {
       const row = known.get(rel)
       if (!row) {
-        missing += 1
+        missingPaths.push(rel)
         continue
       }
       try {
         const st = statSync(join(root, rel))
-        if (Number(row.size) !== st.size || Number(row.mtime) !== Math.floor(st.mtimeMs)) stale += 1
+        if (Number(row.size) !== st.size || Number(row.mtime) !== Math.floor(st.mtimeMs)) stalePaths.push(rel)
       } catch {
-        missing += 1
+        missingPaths.push(rel)
       }
     }
     const currentSet = new Set(current)
-    for (const rel of known.keys()) if (!currentSet.has(rel)) extra += 1
+    for (const rel of known.keys()) if (!currentSet.has(rel)) extraPaths.push(rel)
+    const missing = missingPaths.length
+    const stale = stalePaths.length
+    const extra = extraPaths.length
     const drift = missing + stale + extra
+    const staleFiles = [
+      ...missingPaths.map((path) => ({ kind: 'нет', path })),
+      ...stalePaths.map((path) => ({ kind: 'устарел', path })),
+      ...extraPaths.map((path) => ({ kind: 'лишний', path })),
+    ].slice(0, 12)
     const bytes = statSync(file).size
     const age = ageHours(builtAt, now)
     const driftShare = rows.length ? Math.max(0, 1 - drift / rows.length) : 0
-    const status = (age !== null && age > STALE_LOCAL_HOURS) || (rows.length > 0 && drift > rows.length * 0.25)
+    const pageCount = Number(db.prepare('PRAGMA page_count').get()?.page_count) || 0
+    const pageSize = Number(db.prepare('PRAGMA page_size').get()?.page_size) || 0
+    const freePages = Number(db.prepare('PRAGMA freelist_count').get()?.freelist_count) || 0
+    let quickCheck = '—'
+    try {
+      const quickRows = db.prepare('PRAGMA quick_check').all()
+      quickCheck = quickRows.length === 1 && Object.values(quickRows[0])[0] === 'ok'
+        ? 'ok'
+        : quickRows.map((row) => String(Object.values(row)[0])).join('; ').slice(0, 160)
+    } catch (err) {
+      quickCheck = `ошибка: ${err instanceof Error ? err.message : String(err)}`
+    }
+    const orphans = Number(db.prepare("SELECT count(*) AS c FROM memory_fts WHERE source IN ('docs','inbox','root') AND path NOT IN (SELECT path FROM files)").get()?.c) || 0
+    const duplicates = Number(db.prepare('SELECT count(*) AS c FROM (SELECT source, path, line FROM memory_fts GROUP BY source, path, line HAVING count(*) > 1)').get()?.c) || 0
+    const schemaOk = String(version) === String(INDEX_VERSION)
+    const freeShare = pageCount ? freePages / pageCount : 0
+    const quickOk = quickCheck === 'ok'
+    const vacuumText = freeShare > 0.2 ? `рекомендуется (свободно ${Math.round(freeShare * 100)}%)` : 'не нужен'
+    const status = (age !== null && age > STALE_LOCAL_HOURS) || (rows.length > 0 && drift > rows.length * 0.25) || !quickOk
       ? 'bad'
-      : (drift > 0 || !builtAt) ? 'warn' : 'ok'
+      : (drift > 0 || !builtAt || !schemaOk) ? 'warn' : 'ok'
     const notes = []
     if (drift > 0) notes.push(`Лёгкий каталог отстал на ${drift} файлов — пересборка: node scripts/memory.mjs --build.`)
     if (!builtAt || (age !== null && age > STALE_LOCAL_HOURS)) notes.push('Каталог старше суток — следующий запрос или сборка обновит его.')
+    if (!schemaOk) notes.push(`Версия схемы индекса v${version}, ожидается v${INDEX_VERSION} — пересборка: node scripts/memory.mjs --build.`)
+    if (!quickOk) notes.push(`quick_check: ${quickCheck}`)
+    if (orphans || duplicates) notes.push(`В таблице FTS5: сирот ${orphans}, дублей ${duplicates}.`)
+    if (freeShare > 0.2) notes.push('Много свободных страниц SQLite — полезен optimize/VACUUM вне снимка.')
     notes.push('Лёгкий каталог: SQLite FTS5/BM25, без Ollama, сети и модели; в снимок идут только счётчики.')
     return {
       ...base,
@@ -408,7 +606,7 @@ function localMemory(root, now, { localIndexPath } = {}) {
         { label: 'дрейф', value: `${drift} расхождений`, share: driftShare, tone: drift === 0 ? 'ok' : 'warn' },
       ],
       stats: [
-        { label: 'Модель', value: `fts5-bm25 · v${version} · 2000 симв.` },
+        { label: 'Модель', value: `fts5-bm25 · v${version} · ${CHUNK_CHARS} симв.` },
         { label: 'Документов', value: String(rows.length) },
         { label: 'Фрагментов', value: String(totalChunks) },
         { label: 'Размер индекса', value: `${round1(bytes / 1048576)} МБ` },
@@ -417,9 +615,27 @@ function localMemory(root, now, { localIndexPath } = {}) {
         { label: 'Источники', value: `docs ${sources.docs || 0} · inbox ${sources.inbox || 0} · карта ${sources.map || 0} · recall ${sources.recall || 0} · root ${sources.root || 0}` },
         { label: 'Recall в каталоге', value: `${sources.recall || 0} реплик` },
       ],
+      tables: [
+        { label: 'Файл SQLite', value: `.cache/memory/memory.sqlite · ${round1(bytes / 1048576)} МБ` },
+        { label: 'Схема', value: `FTS5 · v${version}${schemaOk ? '' : ` (ожидается v${INDEX_VERSION})`} · ${CHUNK_CHARS} симв.` },
+        { label: 'Целостность (quick_check)', value: quickCheck },
+        { label: 'Страницы', value: `${pageCount} × ${pageSize} Б · свободно ${Math.round(freeShare * 100)}%` },
+        { label: 'Строк', value: `FTS ${totalChunks} · files ${rows.length}` },
+        { label: 'Сироты / дубли', value: `${orphans} / ${duplicates}` },
+        { label: 'VACUUM / optimize', value: vacuumText },
+        { label: 'Источники', value: `docs ${sources.docs || 0} · inbox ${sources.inbox || 0} · карта ${sources.map || 0} · recall ${sources.recall || 0} · root ${sources.root || 0}` },
+        { label: 'Recall в каталоге', value: `${sources.recall || 0} реплик` },
+      ],
+      telemetry: [
+        { label: 'Сборка', value: 'node scripts/memory.mjs --build' },
+        { label: 'Доступ', value: 'read-only, снимок 30 с' },
+        { label: 'Собран', value: builtAt ? `${builtAt.replace('T', ' ').slice(0, 16)} UTC (${hoursText(age)} назад)` : '—' },
+      ],
       notes,
+      staleFiles,
+      trend: null,
       history: [],
-      counts: { files: rows.length, chunks: totalChunks, drift },
+      counts: { files: rows.length, chunks: totalChunks, drift, orphans, duplicates },
     }
   } catch (err) {
     return {
@@ -429,6 +645,16 @@ function localMemory(root, now, { localIndexPath } = {}) {
       rings: [],
       stats: [{ label: 'Ошибка чтения', value: err instanceof Error ? err.message : String(err) }],
       notes: ['Не удалось прочитать .cache/memory/memory.sqlite (возможно, идёт сборка).'],
+      tables: [
+        { label: 'Файл SQLite', value: '.cache/memory/memory.sqlite не читается' },
+        { label: 'Ошибка', value: err instanceof Error ? err.message : String(err) },
+      ],
+      telemetry: [
+        { label: 'Сборка', value: 'node scripts/memory.mjs --build' },
+        { label: 'Доступ', value: 'read-only' },
+      ],
+      staleFiles: [],
+      trend: null,
       history: [],
       counts: { files: 0, chunks: 0, drift: 0 },
     }
@@ -457,6 +683,7 @@ function healthChecks(map, vector, recall, local, now) {
       target: `≤ ${STALE_INDEX_HOURS} ч`,
       ok: fresh !== null && fresh <= STALE_INDEX_HOURS,
       critical: true,
+      command: 'node scripts/memory-search.mjs --build',
     },
     {
       id: 'drift',
@@ -465,6 +692,7 @@ function healthChecks(map, vector, recall, local, now) {
       target: '0 файлов',
       ok: drift === 0,
       critical: false,
+      command: 'node scripts/memory-search.mjs --build',
     },
     {
       id: 'hit1',
@@ -473,6 +701,7 @@ function healthChecks(map, vector, recall, local, now) {
       target: `≥ ${HIT1_TARGET}/12`,
       ok: Boolean(latest && latest.hit1 >= HIT1_TARGET),
       critical: false,
+      command: 'node scripts/memory-quality.mjs',
     },
     {
       id: 'hit5',
@@ -481,6 +710,7 @@ function healthChecks(map, vector, recall, local, now) {
       target: `≥ ${HIT5_TARGET}/12`,
       ok: Boolean(latest && latest.hit5 >= HIT5_TARGET),
       critical: true,
+      command: 'node scripts/memory-quality.mjs',
     },
     {
       id: 'map',
@@ -489,6 +719,7 @@ function healthChecks(map, vector, recall, local, now) {
       target: 'полное покрытие',
       ok: map.status === 'ok' && problemsLine === '0',
       critical: false,
+      command: 'node scripts/knowledge-map.mjs --write',
     },
     {
       id: 'recall',
@@ -497,6 +728,7 @@ function healthChecks(map, vector, recall, local, now) {
       target: `выжимка ≤ ${STALE_RECALL_HOURS} ч`,
       ok: recall.status === 'ok',
       critical: false,
+      command: 'node scripts/recall.mjs --build',
     },
     {
       id: 'local',
@@ -505,6 +737,7 @@ function healthChecks(map, vector, recall, local, now) {
       target: `индекс ≤ ${STALE_LOCAL_HOURS} ч, дрейф 0`,
       ok: local.status === 'ok',
       critical: false,
+      command: 'node scripts/memory.mjs --build',
     },
   ]
 }
@@ -568,6 +801,20 @@ export function memorySnapshot(root, now = Date.now(), { recallPath, localIndexP
   const criticalFail = checks.some((check) => check.critical && !check.ok)
   const warnFail = checks.some((check) => !check.ok)
   const level = criticalFail ? 'bad' : warnFail ? 'warn' : 'ok'
+  const history = readMemoryHistory(root)
+  const types = [vector, map, recall, local].map((type) => {
+    let trend = trendFor(type.id, history)
+    if (!trend && type.id === 'vector' && Array.isArray(type.history) && type.history.length) {
+      const runs = [...type.history].reverse()
+      trend = {
+        label: 'Hit@1 (smoke), %',
+        unit: '%',
+        points: runs.map((run) => run.questions ? Math.round((run.hit1 / run.questions) * 100) : 0),
+        at: runs.map((run) => run.at || ''),
+      }
+    }
+    return { ...type, trend }
+  })
   return {
     ok: true,
     generatedAt: new Date(now).toISOString(),
@@ -576,8 +823,11 @@ export function memorySnapshot(root, now = Date.now(), { recallPath, localIndexP
       score,
       center: { label: 'здоровье', value: `${score}%` },
       checks,
+      attention: checks.filter((check) => !check.ok).map(({ id, label, value, target, critical, command }) => ({
+        id, label, value, target, critical, command,
+      })),
       rings: healthRings(vector, now),
     },
-    types: [vector, map, recall, local],
+    types,
   }
 }

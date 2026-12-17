@@ -1,5 +1,5 @@
 /**
- * Host half of Spiral Home: one read-only snapshot route for the home panel.
+ * Host half of Spiral UI: one read-only snapshot route for the home panel.
  * It reads a fixed set of project files and never accepts a path from the request.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
@@ -13,7 +13,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.6.0'
+const VERSION = '0.7.0'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 let financeCache = { at: 0, value: null }

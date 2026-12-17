@@ -1,4 +1,4 @@
-# Пресеты инструментов Spiral Home
+# Пресеты инструментов Spiral UI
 
 Пресеты — плагины `@deepseek-ai/dsh-agent-preset`: каждая сессия стартует в выбранном
 режиме (`agentPreset`), и набор инструментов фиксируется на старте. Смена набора
@@ -44,7 +44,7 @@
    `*.bak-presets-*`, права 600, проверка YAML, авто-откат при ошибке) → `--rollback`
    при необходимости. Вручную/ConfigEditor — тоже можно, но не из работающей сессии:
    изменения профиля требуют рестарта DSH (`node scripts/dsh-restart-guard.mjs --apply`).
-2. Новая сессия с `agentPreset: admin|planner|developer|minimum`; в Spiral Home
+2. Новая сессия с `agentPreset: admin|planner|developer|minimum`; в Spiral UI
    вкладка **«Твики → Пресеты»** показывает цену, состояние подключения и кнопку
    «Новая сессия в режиме X».
 3. Замер: `node scripts/token-report.mjs --schema` до/после в новой сессии.
