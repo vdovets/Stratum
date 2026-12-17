@@ -33,6 +33,7 @@ STATE_JSON=/var/lib/stratum/trivy-scan.json
 DEF_REPORT=/var/lib/stratum/trivy-report.md
 REPORT="${REPORT:-$DEF_REPORT}"
 BACKUP_ROOT="${TRIVY_BACKUP_ROOT:-/srv/stratum/volume/inbox/backups}"
+INSTALL_TMP=""
 
 fail() { echo "trivy-install-scan: $*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || fail "нужен root"
@@ -92,7 +93,7 @@ do_apply() {
   [ -f "$SRC_SELF" ] || fail "запускайте из файла (чекаута), не из stdin"
   command -v python3 >/dev/null || fail "нужен python3 для разбора отчёта"
   [ "$(uname -m)" = "x86_64" ] || fail "поддерживается только x86_64"
-  local ver="${VERSION#v}" stamp bak tmp tar expected actual
+  local ver="${VERSION#v}" stamp bak tar expected actual
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   bak="$BACKUP_ROOT/${stamp}-trivy"
   mkdir -p "$bak"; chmod 700 "$bak"
@@ -101,21 +102,21 @@ do_apply() {
   timer_rc > "$bak/timer-was-active"
   echo "бэкап: $bak"
 
-  tmp=$(mktemp -d /tmp/trivy-install.XXXXXX) || fail "не создать tmp"
-  trap 'rm -rf "$tmp"' EXIT
+  INSTALL_TMP=$(mktemp -d /tmp/trivy-install.XXXXXX) || fail "не создать tmp"
+  trap 'rm -rf "${INSTALL_TMP:-}"' EXIT
   tar="trivy_${ver}_Linux-64bit.tar.gz"
   local base="https://github.com/aquasecurity/trivy/releases/download/${VERSION}"
-  if ! curl -fsSL --retry 3 --max-time 180 -o "$tmp/$tar" "$base/$tar" \
-     || ! curl -fsSL --retry 3 --max-time 60 -o "$tmp/checksums.txt" "$base/trivy_${ver}_checksums.txt"; then
+  if ! curl -fsSL --retry 3 --max-time 180 -o "$INSTALL_TMP/$tar" "$base/$tar" \
+     || ! curl -fsSL --retry 3 --max-time 60 -o "$INSTALL_TMP/checksums.txt" "$base/trivy_${ver}_checksums.txt"; then
     fail "не скачать релиз $VERSION"
   fi
-  expected=$(awk -v f="$tar" '$2==f {print $1}' "$tmp/checksums.txt" | head -1)
-  actual=$(sha256sum "$tmp/$tar" | awk '{print $1}')
+  expected=$(awk -v f="$tar" '$2==f {print $1}' "$INSTALL_TMP/checksums.txt" | head -1)
+  actual=$(sha256sum "$INSTALL_TMP/$tar" | awk '{print $1}')
   [ -n "$expected" ] && [ "$expected" = "$actual" ] || fail "sha256 релиза не совпал"
-  if ! tar -xzf "$tmp/$tar" -C "$tmp" trivy || [ ! -x "$tmp/trivy" ]; then fail "не распаковать trivy"; fi
-  if ! "$tmp/trivy" --version >"$bak/version.log" 2>&1; then fail "бинарник trivy не запускается"; fi
+  if ! tar -xzf "$INSTALL_TMP/$tar" -C "$INSTALL_TMP" trivy || [ ! -x "$INSTALL_TMP/trivy" ]; then fail "не распаковать trivy"; fi
+  if ! "$INSTALL_TMP/trivy" --version >"$bak/version.log" 2>&1; then fail "бинарник trivy не запускается"; fi
 
-  if ! install -o root -g root -m 755 "$tmp/trivy" "$BIN"; then restore_from "$bak"; fail "установка $BIN не прошла — откат"; fi
+  if ! install -o root -g root -m 755 "$INSTALL_TMP/trivy" "$BIN"; then restore_from "$bak"; fail "установка $BIN не прошла — откат"; fi
   if ! install -o root -g root -m 755 "$SRC_SELF" "$WRAPPER"; then restore_from "$bak"; fail "установка $WRAPPER не прошла — откат"; fi
   write_units
   if ! systemctl daemon-reload || ! systemd-analyze verify "$SERVICE" "$TIMER" >"$bak/verify.log" 2>&1; then

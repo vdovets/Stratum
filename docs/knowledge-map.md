@@ -3,7 +3,7 @@
 Содержание проекта: одна строка на документ — о чём он, ключевые слова и разделы.
 Карта производная: истина остаётся в документах, здесь только навигация.
 
-- Строк: **315**. `--write` дописывает только новые документы, правки
+- Строк: **316**. `--write` дописывает только новые документы, правки
   руками он не трогает; `--write --force` пересобирает с нуля (и стирает вычитку).
   Покрытие сверяет `--check`, поиск — `--query "вопрос"`, приёмка — `--accept`.
 - В карту входят правила (`AGENTS.md`, `README.md`), скиллы и документы `docs/`.
@@ -316,6 +316,7 @@
 | `docs/reports/2026-12-17-server-industrial-standard.md` | Коротко: сервер уже крепче среднего домашне-личного контура (42 контейнера под Portainer, Kuma, Beszel, Dozzle, NPM, restic+оффсайт, диспетчерская с алертами). До «индустриального… | compose, beszel, swap, literal, live, restore, хорошо, sysctl | Уже есть · Что добавить, по приоритетам · Ближайшие 3 шага (рекомендация) |
 | `docs/reports/2026-12-17-server-optimization-research.md` | Повод: аудит 16.12.2026 (2026-12-16-server-audit.md) и просьба найти практики/твики, дающие +10–15% к скорости/устойчивости, с фокусом на сеть. Второе мнение Perplexity через мост… | worker, heap, sysctl, 512m, connections, limit, 256m, size | 0. Уточнения фактов, собранных 17.12 04:05 UTC · 1. Сеть / nginx / прокси (главный запрос) · Nginx Proxy Manager · Хост: sysctl (применять только скриптом с бэкапом sysctl -a и проверкой) · 2. Docker / контейнеры (42 на 12 ГБ) |
 | `docs/reports/2026-12-17-stacks-commented.md` | Справочник для чтения: все 22 стека Portainer, живые compose-файлы на 17.12, с пояснением каждой строки. Секреты замаскированы (<секрет> / <redacted>), значения в документ не… | plane, docker, контейнера, стек, privileges, networks, общая, unless | Стек beszel · Стек btc · Стек code · Стек counter · Стек dsh |
+| `docs/reports/2026-12-17-trivy.md` | Полный отчёт: этот файл; кэш/БД: /var/lib/stratum/trivy-cache; машиночитаемое состояние: /var/lib/stratum/trivy-scan.json. | stable, makeplane, alpine, critical, trivy, high, henrygd, plane | — |
 | `docs/reports/2026-12-17-tuning-round2-plan.md` | Ответ второго мнения: inbox/second-opinion-answer-round2-2026-12-17.md (Perplexity sensorask, 17.12 09:13–09:30 МСК; туннель поднят владельцем). Концепция диспетчерской —… | swap, qdisc, cpus, steal, valkey, governor, overcommit, codel | 1. Что уже сделано по каждому стеку и что показали логи/замеры · 2. Свежие факты о железе и нагрузке (17.12 ~09:00 МСК) · 3. Что говорит интернет-практика (ссылки — внизу) · 4. Второе мнение — статус · 5. План действий (по приоритетам, после согласования/восстановления моста) |
 | `docs/reports/github-loop/2026-12-09.md` | Аудит GitHub: 1 ошибк(и), 3 предупр. ✅ GH-01 — репозиторий public, default main ✅ GH-02 — branches/main → protected:true ✅ GH-03 — ruleset 28834692: active, bypass 0, squash, 8… | тега, behind, деревьев, медиана, dsh6, авто, переписано, движения | Аудит · Метрики (окно 3 дня) · Behind · Затыки и несостыковки · Очередь предложений |
 | `docs/reports/github-loop/2026-12-10.md` | Прогон 09:30 МСК. Источники: github-audit.mjs --tg, collab-metrics.mjs --json, pr-update-all.mjs --apply, rules-check.mjs. | деревьев, manual, переписано, медиана, висящих, loop, пороге, стражи | Аудит · Метрики (окно 3 дня; снято 06:31 UTC) · Behind · Затыки · Несостыковки «документ ↔ факт» |
