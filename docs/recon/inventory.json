@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:19:16.097Z",
-  "commit": "10b55553",
+  "generatedAt": "2026-12-17T17:22:50.853Z",
+  "commit": "bb69408e",
   "totals": {
     "files": 2142,
-    "bytes": 20436387,
+    "bytes": 20437515,
     "byType": {
       "docs": 967,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7654919,
+      "docs": 7656047,
       "other": 224935,
       "config": 743684,
       "code": 3967884,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "43d4b7c00e4151e44a9951deca51762e8eb18b92cf795dd9b14a25ccbd456aa5"
+    "hash": "cbdd507297c415d336945b73cb21819fae521ad56b0c15b25eb44a2fb01cf559"
   },
   "modules": [
     {
@@ -689,8 +689,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 21735,
-      "sha256": "a715d958b83494010ef778495fdabd9684b5ea573bbbbfd14e0670c9d73a6a7f"
+      "bytes": 21739,
+      "sha256": "c77817f1a0e83980875d4f44aaa8f025a1f17d0aacc3d2df5627a369380ad26f"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2598,7 +2598,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 113474,
-      "sha256": "73e770a0479ab6bca9d581ed9f8edbcf31a21d56ba76595d2597a2abd441235d"
+      "sha256": "d895d849238b8d9e68f9aa47fe7b40b99c3d7539c8934199c0ac23e1bf087d50"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2615,8 +2615,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 57129,
-      "sha256": "4e7c27be88963a6150a38a0a815da33f0f2b131347b0be19ae91ee3222445244"
+      "bytes": 57425,
+      "sha256": "f4001857d6009dcca2600c39b4b8d4f07f7b080b7930fc0c29c6eea8b67896fd"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2975,8 +2975,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 32122,
-      "sha256": "31e3f9d1011e085ddf403ad3ff033075d7c7ce1d4f9d836daf92038ad5067df2"
+      "bytes": 32950,
+      "sha256": "13161f936cea81b8d9835013ce45d2333b206a0f6f05c680801fb9f5ee3c53c8"
     },
     {
       "path": "docs/preflight.md",
