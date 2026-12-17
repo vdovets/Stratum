@@ -24,6 +24,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Literal-секреты live-compose → Portainer Env (P1.1) | `feat/secrets-migrate-1` | `.worktrees/secrets-migrate-1` | — | в работе | 2026-12-17 |
 | NPM upstream keepalive — фикс дубля proxy_http_version | `fix/npm-upstream-keepalive-1` | `.worktrees/npm-upstream-fix-1` | — | в работе | 2026-12-17 |
 | Патчи хоста stratum — применение и история | `docs/patches-live-1` | `.worktrees/patches-live-1` | — | в работе | 2026-12-17 |
+| Перезагрузка хоста stratum — итог и история | `docs/host-reboot-1` | `.worktrees/host-reboot-1` | — | в работе | 2026-12-17 |
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
 | L4 живой прогон tgbridge-test | `docs/portal-l4-deploy-1` | `.worktrees/portal-l4-deploy-1` | — | в работе | 2026-12-16 |
 | P3 — счёт ссылок в guard-facts и проверка строки 0025 в карте | `fix/guard-facts-links-1` | `.worktrees/guard-facts-links-1` | — | в работе | 2026-12-16 |

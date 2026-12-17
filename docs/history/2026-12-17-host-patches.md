@@ -30,6 +30,5 @@ bash scripts/host-patch-upgrade.sh --rollback /srv/stratum/volume/inbox/backups/
 
 ## Осталось
 
-- Перезагрузка хоста для ядра (`reboot_required=yes`) — запланирована в это же
-  окно с автоподъёмом сессии после загрузки (systemd timer).
+- Перезагрузка хоста выполнена 17.12 — `docs/history/2026-12-17-host-reboot.md` (ядро 7.0.0-48-generic, reboot_required=no).
 - Ротация значений секретов (перенос в Portainer Env выполнен 17.12, значения те же).
