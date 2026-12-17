@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:14:01.243Z",
-  "commit": "eaa9cd57",
+  "generatedAt": "2026-12-17T17:15:16.306Z",
+  "commit": "d0316fa5",
   "totals": {
-    "files": 2140,
-    "bytes": 20429124,
+    "files": 2142,
+    "bytes": 20434991,
     "byType": {
-      "docs": 965,
+      "docs": 967,
       "other": 35,
       "config": 255,
       "code": 422,
@@ -16,7 +16,7 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7648961,
+      "docs": 7654828,
       "other": 224935,
       "config": 742379,
       "code": 3967884,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "7688994f9f44d94b511dafe4dbc38f2e1ccfac7f04840f45d459a652cbbb944e"
+    "hash": "3f23aa96a7d4fd2619e597fc2a469cd1be226b66a7ee119a8fe60137a2d50e4d"
   },
   "modules": [
     {
@@ -1683,6 +1683,12 @@
       "sha256": "c797df77b3a391d16e8424ba8bc024570dca2b55bb68e30421622b30dc8bdb47"
     },
     {
+      "path": "docs/history/2026-12-17-plane-beszel-rotate.md",
+      "type": "docs",
+      "bytes": 3090,
+      "sha256": "e77a3f50a6722d4c869ec03f28336a0137d617c80a0cbda858473185d6590497"
+    },
+    {
       "path": "docs/history/2026-12-17-plane-restart-policy.md",
       "type": "docs",
       "bytes": 1589,
@@ -2280,7 +2286,7 @@
       "path": "docs/knowledge-map.md",
       "type": "docs",
       "bytes": 177344,
-      "sha256": "e22ca6c0f5000bb0c8f4ce95c6454290811f5e8c02cb4768155c4d2148a06592"
+      "sha256": "d8f8e7349d576ccde3d8661658ec10d4121009a9e53de344c38e28025f980c13"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -5199,6 +5205,12 @@
       "sha256": "a142b574b76cfd652f75fe3b365f3e63555e725ab4a2b8655e1d160739cee1f0"
     },
     {
+      "path": "docs/sessions/2026-12-17-history-rotate-1.md",
+      "type": "docs",
+      "bytes": 2628,
+      "sha256": "e4bd735f166b75a0e15e39c02bc68eeac82449c1f9853a56d63f7e0b041a6898"
+    },
+    {
       "path": "docs/sessions/2026-12-17-host-reboot-1.md",
       "type": "docs",
       "bytes": 2641,
@@ -5315,8 +5327,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 44803,
-      "sha256": "406487823b3b0514f8bb19cebd4742c21ec264681bd59a75553224dffc264015"
+      "bytes": 44952,
+      "sha256": "d3f296a21c742efbf3e59ff36685b7da2b945fcdc78c4f8d6b4a14be1510ce18"
     },
     {
       "path": "docs/share-sheet-ios.md",
