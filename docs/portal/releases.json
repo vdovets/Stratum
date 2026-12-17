@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.27",
+      "tag": "portal-v1.45.27",
+      "date": "2026-12-17",
+      "commit": "8218fa8",
+      "summary": "docs(l4): record tag index cap check (#1038)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.26",
       "tag": "portal-v1.45.26",
       "date": "2026-12-17",
