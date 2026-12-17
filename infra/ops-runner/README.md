@@ -23,13 +23,17 @@
 |---|---|---|
 | код | `infra/ops-runner/runner.py` | `/opt/ops-runner/runner.py` |
 | юнит | `infra/ops-runner/ops-runner.service` | `/etc/systemd/system/ops-runner.service` |
-| токен | — (вне git) | `/opt/ops-runner/token` (600) |
+| токены | — (вне git) | `/opt/ops-runner/token` (600) и `/opt/ops-runner/test-token` (600, только для тестового моста) |
 
-Установка и перезапуск — одной строкой с хоста:
+Установка и перезапуск — одной строкой с хоста (с бэкапом текущего файла):
 
 ```sh
-sudo install -m 755 /srv/stratum/volume/infra/ops-runner/runner.py /opt/ops-runner/runner.py && sudo systemctl restart ops-runner
+sudo cp -a /opt/ops-runner/runner.py /opt/ops-runner/runner.py.bak-$(date +%Y%m%d-%H%M%S) && sudo install -m 755 /srv/stratum/volume/infra/ops-runner/runner.py /opt/ops-runner/runner.py && sudo systemctl restart ops-runner
 ```
+
+Runner читает токены из `/opt/ops-runner/token` и (если есть)
+`/opt/ops-runner/test-token`; список переопределяется `OPS_RUNNER_TOKEN_FILES`
+(пути через `:`). Тестовый токен создаётся отдельно и в git не попадает.
 
 Токен агенту: `sudo install -m 600 /opt/ops-runner/token /opt/stacks/dsh/secrets/ops-token`
 (в контейнере — `/run/secrets/ops-token`). Пока файла нет, `scripts/host-pulse.mjs`

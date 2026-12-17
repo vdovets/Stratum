@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T12:21:25.039Z",
-  "commit": "2b183501",
+  "generatedAt": "2026-12-17T12:26:50.174Z",
+  "commit": "db011d64",
   "totals": {
     "files": 2108,
-    "bytes": 20197011,
+    "bytes": 20199926,
     "byType": {
       "docs": 949,
       "other": 35,
@@ -16,14 +16,14 @@
       "shell": 89
     },
     "typeBytes": {
-      "docs": 7552273,
+      "docs": 7554000,
       "other": 224935,
-      "config": 721075,
-      "code": 3887484,
+      "config": 721340,
+      "code": 3888094,
       "tests": 1493120,
       "assets": 5819061,
       "data": 158790,
-      "shell": 340273
+      "shell": 340586
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "0fe72db6d0320eddcedaf27e9f1249ca1bf904116004219b820940db701a44d9"
+    "hash": "90a2d8556cd422a22a4d90e57c87185bb8da91d631b9aeab9bcfca77a2139e11"
   },
   "modules": [
     {
@@ -2399,8 +2399,8 @@
     {
       "path": "docs/ops-runner.md",
       "type": "docs",
-      "bytes": 3816,
-      "sha256": "9bd1c26fab50ff262e8bdf88384f62053a749b92e4b07e1ef9554706ae3f1da1"
+      "bytes": 4312,
+      "sha256": "6bce10534645c53a452be76ae8a7edca88942b32f6d06f2fc2d496d7bf169078"
     },
     {
       "path": "docs/parallel-sessions.md",
@@ -2831,8 +2831,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 20298,
-      "sha256": "d43f1c40c1f1877a3969effb85970c6326a977f0972a99be9521647262242423"
+      "bytes": 20563,
+      "sha256": "4704fe977d577ed5b99c40c79cf98341cf20cbe4ff93a990345146b96606b286"
     },
     {
       "path": "docs/portal/rules.md",
@@ -4883,8 +4883,8 @@
     {
       "path": "docs/sessions/2026-12-16-l4-live.md",
       "type": "docs",
-      "bytes": 2351,
-      "sha256": "e252c7629544a88bfac4ce6093efe7ce042cf401bb627f9a212c6739b5a2a0a3"
+      "bytes": 3043,
+      "sha256": "75cbbcdbe0b46c5c4f9c3fd95b3e771975e749be564ec2ce738741991e7746e8"
     },
     {
       "path": "docs/sessions/2026-12-16-local-ai-next.md",
@@ -5219,8 +5219,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 43371,
-      "sha256": "7ac189ab06e0640159436550f29a97faafb45b0ceb655432f796a6fc8ab34650"
+      "bytes": 43367,
+      "sha256": "ca7f3feaee86b3b41501455803c205acce458aa5fc05db27e2a00de1d2fbdd66"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7487,14 +7487,14 @@
     {
       "path": "infra/ops-runner/README.md",
       "type": "docs",
-      "bytes": 2926,
-      "sha256": "7ada9243aa0b302c4f8fb559180fda1476ac1451cd5df0f1c397f4ea11f5342d"
+      "bytes": 3469,
+      "sha256": "a983cfc9ea9755f3b25cea61db67ee1dcb2e86de39631b1717c467af7cbb9dc3"
     },
     {
       "path": "infra/ops-runner/runner.py",
       "type": "code",
-      "bytes": 7287,
-      "sha256": "f33739715781605bba431a1641b31b15f1c3caeda419057072f07365ad56b7fc"
+      "bytes": 7897,
+      "sha256": "e263e37fc9ace86d6b5a3653714e05fd6257d77e58479ab5183a7b8a411e619e"
     },
     {
       "path": "infra/plane/brand-npm.md",
@@ -11453,8 +11453,8 @@
     {
       "path": "scripts/deploy-tgbridge-test.sh",
       "type": "shell",
-      "bytes": 8847,
-      "sha256": "9acdadb6e63b1f55358919af5a1ae251ce4ba902cb1998d51e9662abd172dedb"
+      "bytes": 9160,
+      "sha256": "433ba35b7237d388ce50a2910465c6f23654f695397ff7492cba660a8f971286"
     },
     {
       "path": "scripts/deploy-tgbridge.sh",

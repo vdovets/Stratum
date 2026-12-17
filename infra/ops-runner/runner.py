@@ -1,10 +1,28 @@
 #!/usr/bin/env python3
 """ops-runner: локальный сервис только для чтения состояния хоста.
 Никаких команд из запроса: клиент выбирает имя действия из белого списка."""
-import json, os, re, subprocess
+import hmac, json, os, re, subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-TOKEN = open('/opt/ops-runner/token').read().strip()
+TOKEN_FILES = tuple(p for p in os.environ.get(
+    'OPS_RUNNER_TOKEN_FILES', '/opt/ops-runner/token:/opt/ops-runner/test-token').split(':') if p)
+
+
+def load_tokens():
+    """Читает токены из файлов; отсутствующий тестовый токен не ломает сервис."""
+    tokens = []
+    for path in TOKEN_FILES:
+        try:
+            with open(path, encoding='utf-8') as f:
+                value = f.read().strip()
+        except FileNotFoundError:
+            continue
+        if value:
+            tokens.append(value)
+    return tokens
+
+
+TOKENS = load_tokens()
 RESTIC_ENV = {**os.environ, 'RESTIC_PASSWORD_FILE': '/root/.restic-pass',
               'RESTIC_REPOSITORY': '/opt/backups/restic'}
 
@@ -156,7 +174,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         auth = self.headers.get('Authorization', '')
-        if auth != f'Bearer {TOKEN}':
+        if not any(hmac.compare_digest(auth, f'Bearer {token}') for token in TOKENS):
             return self._json(403, {'ok': False, 'error': 'forbidden'})
         if not self.path.startswith('/run/'):
             return self._json(404, {'ok': False})

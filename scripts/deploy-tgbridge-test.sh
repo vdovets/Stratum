@@ -62,6 +62,14 @@ TOKEN="$(env_get TELEGRAM_BOT_TOKEN)"
 CHAT_ID="$(env_get TEST_CHAT_ID)"
 ALLOWED_USERS="$(env_get ALLOWED_USERS)"
 [ -n "$ALLOWED_USERS" ] || ALLOWED_USERS="$ALLOWED_USERS_DEFAULT"
+OPS_URL="$(env_get OPS_URL)"
+OPS_TOKEN="$(env_get OPS_TOKEN)"
+OPS_URL_LINE=""
+OPS_TOKEN_LINE=""
+if [ -n "$OPS_URL" ] && [ -n "$OPS_TOKEN" ]; then
+  OPS_URL_LINE="OPS_URL=$OPS_URL"
+  OPS_TOKEN_LINE="OPS_TOKEN=$OPS_TOKEN"
+fi
 
 if [ -z "$TOKEN" ]; then echo "в testbot.env пустой TELEGRAM_BOT_TOKEN" >&2; exit 1; fi
 if [ -z "$CHAT_ID" ]; then echo "в testbot.env пустой TEST_CHAT_ID (нужен chat.id тестовой группы)" >&2; exit 1; fi
@@ -109,7 +117,7 @@ if [ "$APPLY" = 0 ]; then
    1. каталоги: $DST/{app,secrets,data}
    2. код: $SRC → $DST/app (bridge.js, src/, package.json), бэкап app.bak-$STAMP
    3. секреты: $DST/secrets/bridge.env (600): TELEGRAM_BOT_TOKEN, ALLOWED_CHATS=$CHAT_ID,
-      ALLOWED_USERS=$ALLOWED_USERS, MINIAPP_URL
+      ALLOWED_USERS=$ALLOWED_USERS, MINIAPP_URL; OPS_URL/OPS_TOKEN — если заданы в testbot.env
    4. стек $STACK в Portainer (создать или обновить) из infra/tgbridge-test/docker-compose.yml
    5. проверки: логи контейнера, GET /health внутри контейнера
    Запуск: scripts/deploy-tgbridge-test.sh --apply
@@ -146,6 +154,8 @@ TELEGRAM_BOT_TOKEN=$TOKEN
 ALLOWED_CHATS=$CHAT_ID
 ALLOWED_USERS=$ALLOWED_USERS
 MINIAPP_URL=https://agents.offlinenet.io/
+$OPS_URL_LINE
+$OPS_TOKEN_LINE
 BRIDGE
 sudo chmod 600 '$DST/secrets/bridge.env'
 sudo chmod 700 '$DST/secrets'
