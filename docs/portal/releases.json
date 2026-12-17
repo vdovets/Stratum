@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.45.3",
+      "tag": "portal-v1.45.3",
+      "date": "2026-12-17",
+      "commit": "652aef4",
+      "summary": "docs(l4): record bindings and viewer tag checks (#993)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.2",
       "tag": "portal-v1.45.2",
       "date": "2026-12-17",

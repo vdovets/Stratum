@@ -2,6 +2,24 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/). Даты в UTC.
+## [1.33.4] — 2026-12-17
+
+### Fixed
+
+- **Инлайн: viewer видит только темы своих чатов.** Раньше инлайн отдавал темы
+  всех групп любому из `ALLOWED_USERS`. Теперь для viewer проверяется членство
+  в чате через `getChatMember` с кэшем 10 минут на пару пользователь+чат; ошибка
+  проверки — «не состоит» (fail closed). Владелец ограничения не имеет. Тест —
+  `test/inline.test.js` (`T-218`).
+- **Кнопка «Создать темы» различает лимит Telegram (429), права и прочее.**
+  `syncFailureText()` в `src/handlers.js`: 429/retry_after — «лимит, попробуйте
+  позже», права — прежняя подсказка, иное — «причина в логе бота». Тест —
+  `test/handlers.test.js`.
+- **Имена в `/tag_access` обновляются, реестр не копит нули.** `tags.refreshNames()`
+  лениво перечитывает имена из Telegram (не чаще раза в 10 минут на id), а
+  `tags.pruneRegistry()` после `/untag` удаляет из `state.tagRegistry` теги,
+  которых нет ни в одной теме. Тест — `test/tags.test.js`.
+
 ## [1.33.3] — 2026-12-16
 
 ### Added

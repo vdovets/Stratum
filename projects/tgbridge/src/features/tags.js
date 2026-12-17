@@ -380,6 +380,57 @@ async function lookupName(userId) {
   } catch { return ''; }
 }
 
+/** Не чаще раза в 10 минут на id: /tag_access не дёргает Telegram на каждый показ. */
+const NAME_TTL_MS = 10 * 60 * 1000;
+const nameCheckedAt = new Map();
+
+/**
+ * Лениво обновить имена сотрудников в state.tagNames (долг P3 «имена не обновляются»).
+ * Переименовался в Telegram — /tag_access покажет новое имя после TTL.
+ * @param {string[]} [onlyIds] ограничить список id
+ * @returns {Promise<string[]>} id, чьё имя изменилось
+ */
+async function refreshNames(onlyIds) {
+  const ids = [...new Set((Array.isArray(onlyIds) && onlyIds.length ? onlyIds : grants().map((g) => g.userId))
+    .map((id) => String(id || '').trim()).filter(Boolean))];
+  const changed = [];
+  for (const id of ids) {
+    const at = nameCheckedAt.get(id) || 0;
+    if (Date.now() - at < NAME_TTL_MS) continue;
+    nameCheckedAt.set(id, Date.now());
+    const name = await lookupName(id);
+    if (!name) continue;
+    state.tagNames = state.tagNames && typeof state.tagNames === 'object' ? state.tagNames : {};
+    if (state.tagNames[id] !== name) {
+      state.tagNames[id] = name;
+      changed.push(id);
+    }
+  }
+  if (changed.length) save();
+  return changed;
+}
+
+/** Сброс троттлинга имён (тесты). */
+function resetNameCache() { nameCheckedAt.clear(); }
+
+/**
+ * Убрать из state.tagRegistry имена, которых нет ни в одной теме (count 0).
+ * Зовётся после /untag: реестр не копит нулевые имена (долг P3).
+ * @param {Array<object>} recs все привязки
+ * @returns {string[]} удалённые теги
+ */
+function pruneRegistry(recs) {
+  const registry = state.tagRegistry && typeof state.tagRegistry === 'object' ? state.tagRegistry : null;
+  if (!registry) return [];
+  const counts = tagCounts(recs);
+  const removed = [];
+  for (const tag of Object.keys(registry)) {
+    if (!counts[tag]) { delete registry[tag]; removed.push(tag); }
+  }
+  if (removed.length) save();
+  return removed;
+}
+
 // --- выборки и тексты -------------------------------------------------------
 
 /** Темы, у которых стоит ручной тег. */
@@ -509,6 +560,7 @@ module.exports = {
   normalize, isReserved, manualTags, allManualTags, tagCounts,
   autoCounts, areaTagOf, statusTagOf, eventTags, autoTagsFor, EVENT_TAG_RULES,
   addTags, removeTag, grant, revoke, grants, canTag, canUntag, userLabel, lookupName,
+  refreshNames, resetNameCache, pruneRegistry,
   topicsWithTag, registryText, cloudText, topicTagsText, topicTagsKeyboard,
   registryKeyboard, tagRef, resolveTagRef, lastSourceOf, noteSource,
 };

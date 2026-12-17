@@ -352,6 +352,7 @@ async function handleTagCommand(cmd, arg, chatId, threadId, role, userId = '') {
 
   if (cmd === '/tag_access') {
     if (role !== 'owner') return send(chatId, threadId, 'Кому выдано право — видит только владелец.', true);
+    try { await tagsModel.refreshNames(); } catch {}
     const rows = tagsModel.grants().filter((g) => g.chatId === Number(chatId));
     return send(chatId, threadId, rows.length
       ? '🔑 Право ставить теги:\n' + rows.map((g) => `• ${g.threadId ? '#' + g.threadId : 'General'} — ${tagsModel.userLabel(g.userId)}`).join('\n') + '\nСвой id: /id.'
@@ -383,6 +384,7 @@ async function handleTagCommand(cmd, arg, chatId, threadId, role, userId = '') {
       return send(chatId, threadId, 'Снимать теги может владелец или тот, кому выдано право в этой теме (/tag_grant).', true);
     }
     const res = tagsModel.removeTag(chatId, threadId, parts[0], { by, source: 'tg', reason: 'command' });
+    if (res.ok && res.removed) tagsModel.pruneRegistry(recs);
     return send(chatId, threadId, res.message, true);
   }
 

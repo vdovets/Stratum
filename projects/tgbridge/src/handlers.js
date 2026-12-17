@@ -347,12 +347,14 @@ async function handleCallback(cb) {
     const rows = await unmappedSessions(null, 5);
     if (!rows.length) return send(chatId, threadId, 'Нечего создавать.', true);
     const made = [];
+    const errors = [];
     for (const r of rows) {
       const res = await createTopicForSession(r);
       if (res.ok) made.push(res);
+      else errors.push(String(res.error || 'create failed'));
     }
     if (made.length) watchers.sync();
-    if (!made.length) return send(chatId, threadId, 'Не получилось создать темы — проверьте права бота в целевой группе.', true);
+    if (!made.length) return send(chatId, threadId, syncFailureText(errors), true);
     const byGroup = new Map();
     for (const res of made) {
       const label = groupLabelOfChat(res.chatId) || String(res.chatId);
@@ -651,4 +653,21 @@ async function handleChatMember(update) {
   catch (e) { console.error('general: вход в группу:', e.message); }
 }
 
-module.exports = { handleMessage, handleCallback, handleChatMember, answerPendingQuestion };
+/**
+ * Почему не создались темы: лимит Telegram (429), нет прав или иное.
+ * Раньше любая неудача говорила «проверьте права» — и лимит врал про права.
+ * @param {string[]} errors описания ошибок createForumTopic
+ * @returns {string}
+ */
+function syncFailureText(errors) {
+  const text = (Array.isArray(errors) ? errors : []).map(String).join(' | ');
+  if (/429|retry[ _-]?after|too many requests/i.test(text)) {
+    return 'Telegram ограничил частоту создания тем (лимит 429) — попробуйте позже.';
+  }
+  if (/right|админ|not enough|CHAT_ADMIN|CHAT_WRITE_FORBIDDEN/i.test(text)) {
+    return 'Не получилось создать темы — проверьте права бота в целевой группе.';
+  }
+  return 'Не получилось создать темы — причина в логе бота.';
+}
+
+module.exports = { handleMessage, handleCallback, handleChatMember, answerPendingQuestion, syncFailureText };

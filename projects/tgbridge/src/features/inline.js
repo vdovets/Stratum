@@ -6,7 +6,8 @@
  * @uses config, roles, features/bindings, features/topics-index, features/sessions, lib/areas
  * @invariants Только чтение: ничего не создаёт и не меняет; пустой/неизвестный
  *             пользователь получает пустой список, а не данные. Сети нет, кроме
- *             одного ответа answerInlineQuery.
+ *             одного ответа answerInlineQuery и проверки членства viewer'а в чатах
+ *             (getChatMember, кэш 10 минут на пару пользователь+чат).
  */
 'use strict';
 const { TELEGRAM_INLINE, MINIAPP } = require('../config');
@@ -96,6 +97,37 @@ function inlineResults(records, sessions, query) {
  *   records/sessions — тестовый шов и явная зависимость: без них чтение идёт
  *   из привязок и каталога сессий хоста.
  */
+const MEMBER_TTL_MS = 10 * 60 * 1000;
+const memberCache = new Map();
+
+/** Сброс кэша членства (тесты). */
+function resetMemberCache() { memberCache.clear(); }
+
+/**
+ * Viewer видит в инлайне только темы чатов, где он состоит (T-218, долг P3).
+ * У владельца ограничения нет. Ошибка getChatMember = «не состоит» (fail closed).
+ * @param {Function} tg
+ * @param {string} userId
+ * @param {number} chatId
+ * @returns {Promise<boolean>}
+ */
+async function isMember(tg, userId, chatId) {
+  const key = userId + ':' + chatId;
+  const now = Date.now();
+  const hit = memberCache.get(key);
+  if (hit && hit.until > now) return hit.ok;
+  let ok = false;
+  try {
+    const res = await tg('getChatMember', { chat_id: chatId, user_id: Number(userId) });
+    const st = res && res.ok && res.result && res.result.status;
+    ok = st === 'creator' || st === 'administrator' || st === 'member'
+      || (st === 'restricted' && Boolean(res.result.is_member));
+  } catch { ok = false; }
+  memberCache.set(key, { ok, until: now + MEMBER_TTL_MS });
+  if (memberCache.size > 500) memberCache.clear();
+  return ok;
+}
+
 async function handleInlineQuery(iq, deps = {}) {
   // deps.enabled — тестовый шов: проверить поведение при выключенном флаге.
   const enabled = deps.enabled === undefined ? TELEGRAM_INLINE : Boolean(deps.enabled);
@@ -112,10 +144,23 @@ async function handleInlineQuery(iq, deps = {}) {
   if (!allowInlineUser(userId)) return empty(`user ${userId} не в списке доступа`);
   let results = [];
   try {
-    const records = Array.isArray(deps.records) ? deps.records : bindingModel.list();
+    let records = Array.isArray(deps.records) ? deps.records : bindingModel.list();
     const sessions = Array.isArray(deps.sessions)
       ? deps.sessions
       : allSessions().map((s) => ({ id: s.id, title: s.title }));
+    // T-218/P3: viewer'у — только темы его чатов (у inline_query нет контекста чата).
+    const role = roleOf(String(userId || ''));
+    if (role !== 'owner') {
+      const memberOf = typeof deps.memberOf === 'function'
+        ? deps.memberOf
+        : (chatId) => isMember(tg, String(userId), chatId);
+      const chatIds = [...new Set(records.map((r) => r && r.chatId).filter((c) => c !== undefined && c !== null))];
+      const allowed = new Set();
+      for (const chatId of chatIds) {
+        if (await memberOf(chatId)) allowed.add(chatId);
+      }
+      records = records.filter((r) => r && allowed.has(r.chatId));
+    }
     results = inlineResults(records, sessions, iq.query);
   } catch (e) {
     log.error('inline: поиск:', e.message);
@@ -129,4 +174,4 @@ async function handleInlineQuery(iq, deps = {}) {
   });
 }
 
-module.exports = { allowInlineUser, inlineResults, handleInlineQuery, sessionLink, MAX_RESULTS };
+module.exports = { allowInlineUser, inlineResults, handleInlineQuery, sessionLink, MAX_RESULTS, resetMemberCache };

@@ -24,9 +24,9 @@
 | Данные | Где | Лимит | Кто пишет |
 |---|---|---|---|
 | Ручные теги темы | `state.bindings['chat:thread'].tags` | 10 на тему | бот, API |
-| Реестр имён | `state.tagRegistry[tag] = {createdAt, by, color, description}` | — | бот при первом использовании |
+| Реестр имён | `state.tagRegistry[tag] = {createdAt, by, color, description}` | — | бот при первом использовании; после `/untag` имена без тем (count 0) удаляются |
 | Право на тему | `state.tagAccess['chat:thread'][userId] = ['tag','untag']` | — | только владелец |
-| Имена для «кому выдано» | `state.tagNames[userId] = 'Имя'` | — | бот при `tag_grant` (один getChat) |
+| Имена для «кому выдано» | `state.tagNames[userId] = 'Имя'` | — | бот при `tag_grant` (один getChat), ленивое обновление в `/tag_access` раз в 10 минут |
 | Индекс сообщений | `data/tag-index.json` (рядом со `state.json`) | 2000 записей | бот, увидев сообщение |
 | Аудит | `data/tag-events.json` | 5000 событий | бот, API |
 
@@ -57,7 +57,7 @@
 | `/tag list` | реестр тегов с counts и авто-сводкой | viewer тоже |
 | `/tag_grant <id>` | выдать право ставить/снимать теги **в этой теме** | только owner |
 | `/tag_revoke <id>` | снять право в этой теме | только owner |
-| `/tag_access` | кому и где выдано право: имя (если известно) и id | только owner |
+| `/tag_access` | кому и где выдано право: имя (если известно) и id; имена обновляются лениво раз в 10 минут | только owner |
 
 Кнопки: `tag:rm:<index>:<hash>` — «Снять #тег» (ссылка короткая, ≤ 64 байт
 callback_data, с контрольными символами: если теги успели измениться, кнопка

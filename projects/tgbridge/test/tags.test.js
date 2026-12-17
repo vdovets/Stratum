@@ -47,6 +47,30 @@ test.beforeEach(() => clean());
 
 // --- нормализация и резерв ---------------------------------------------------
 
+test("P3: tagNames обновляется лениво, нулевые имена уходят из реестра", async () => {
+  bind(5);
+  tags.resetNameCache();
+  tags.grant(CHAT, 5, "43", { by: "42", name: "Старое имя" });
+  assert.equal(tags.userLabel("43"), "Старое имя (43)");
+  const tg = require("../src/lib/telegram");
+  const orig = tg.tg;
+  tg.tg = async (method) => (method === "getChat"
+    ? { ok: true, result: { first_name: "Новое", last_name: "Имя" } }
+    : { ok: true, result: true });
+  try {
+    const changed = await tags.refreshNames();
+    assert.deepEqual(changed, ["43"]);
+    assert.equal(tags.userLabel("43"), "Новое Имя (43)");
+    assert.deepEqual(await tags.refreshNames(), [], "в пределах TTL повторно не спрашиваем");
+  } finally { tg.tg = orig; }
+  tags.addTags(CHAT, 5, ["srochno"], { by: "42", source: "tg", reason: "command" });
+  assert.ok(state.tagRegistry.srochno, "тег в реестре");
+  tags.removeTag(CHAT, 5, "srochno", { by: "42", source: "tg", reason: "command" });
+  const removed = tags.pruneRegistry(bindingModel.list());
+  assert.ok(removed.includes("srochno"));
+  assert.equal(state.tagRegistry.srochno, undefined);
+});
+
 test('normalize: #, регистр, пробелы и допустимые символы', () => {
   assert.deepEqual(tags.normalize('  #Проект  '), { ok: true, tag: 'проект' });
   assert.deepEqual(tags.normalize('todo-list_1'), { ok: true, tag: 'todo-list_1' });
