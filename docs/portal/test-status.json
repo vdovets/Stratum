@@ -1,6 +1,6 @@
 {
   "_comment": "Статусы прогона тестов бота: pass | fail | todo. note — короткая пометка (причина, ветка, время). Правит агент по отчётам владельца, страница /map.html собирается из этого файла.",
-  "_updated": "2026-12-17T17:16+03:00",
+  "_updated": "2026-12-17T17:53+03:00",
   "T-00.5": {
     "status": "pass",
     "note": "проверено агентом 2026-12-01 21:27Z: /health JSON ok, version 1.6.1, mirror/reconnects/stale на месте"
@@ -304,5 +304,21 @@
   "T-131": {
     "status": "pass",
     "note": "2026-12-17 live (1.33.2): /model <provider>/<model> — ответ команды; за 60 с второй строки «🧠 Модель» нет; модель восстановлена — PASS"
+  },
+  "T-120": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.4): после /unbind в General и рестарта привязка chat:0 создана active/primary (session e77b51f9), в логе одна строка sgeneral — PASS"
+  },
+  "T-121": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.4): повторный рестарт — chat:0 та же session e77b51f9, вторая сессия не создана; в логах за 15 мин 0 строк sgeneral — PASS"
+  },
+  "T-171": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.4): рестарт — dashboard messageId 167 прежний, hash f55bfa…→1352254… (текст обновлён), pinned true — PASS"
+  },
+  "T-173": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.4): /reconcile — «проверено 2, активных 2, stale 0…»; два подряд быстрее 60 с — dashboard hash 8a0bafe… и editedAt не изменились — PASS"
   }
 }
