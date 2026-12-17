@@ -391,3 +391,19 @@ research-заметки восстанавливаются и проверяют
 
 [inventory.md](inventory.md), [runbook.md](runbook.md), [access.md](access.md),
 [security.md](security.md).
+
+## Ежеквартальный restore-drill (17.12.2026)
+
+- Скрипт `infra/backup/restore-drill.sh` (на хосте — `/usr/local/bin/restore-drill.sh`):
+  только чтение; `restic restore latest` выбранных файлов (`docs/runbook.md`,
+  `counter.db`, `stratum-backup.sh`) в `/tmp/stratum-restore-drill.*`; проверяет
+  наличие/размер, sha256 (match/diff с текущим), `PRAGMA integrity_check` для
+  `counter.db`, меряет время; `/tmp` удаляется по `EXIT`. Пишет отчёт в
+  `/var/lib/stratum/restore-drill-report.md` и `restore-drill.json`.
+- Установка (из чекаута/работы): `sudo bash scripts/install-restore-drill.sh --apply --enable`;
+  `--status`; откат — `--rollback <бэкап>`; бэкап в `inbox/backups/<штамп>-restore-drill/`.
+  Юниты: `infra/backup/restore-drill.{service,timer}`; таймер — 15 января/апреля/июля/октября 04:30
+  (Persistent), `systemctl list-timers restore-drill.timer`.
+- Ручной прогон с отчётом в репозиторий:
+  `RESTORE_DRILL_REPORT=/srv/stratum/volume/docs/reports/restore-drill-YYYY-MM-DD.md /usr/local/bin/restore-drill.sh`.
+- Запись `docs/admin-scripts.md` — «Restore-drill (квартально)».
