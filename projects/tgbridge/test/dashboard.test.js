@@ -87,7 +87,8 @@ test('dashboardText: строки как в макете, время МСК, т�
   assert.equal(lines[1], 'бот 1.14.0 · up 1ч 20м · active 0 · queued 0');
   assert.equal(lines[2], 'Темы: 14 активных · 31 архив · 2 служебные');
   assert.equal(lines[3], 'Вопросы: 0 · Подтверждения: 0');
-  assert.equal(lines[4], 'Обновлено 08:27 МСК');
+  assert.equal(lines[4], 'Ждут ответа: 0');
+  assert.equal(lines[5], 'Обновлено 08:27 МСК');
   assert.ok(!/Теги/.test(text), 'строки тегов без магазина тегов быть не должно');
   const withTags = dashboardModule.dashboardText({ themes: {}, tags: { total: 12, top: '#проект 8' } });
   assert.match(withTags, /Теги: 12 · #проект 8/);

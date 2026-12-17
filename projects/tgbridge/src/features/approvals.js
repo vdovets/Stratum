@@ -25,7 +25,16 @@ const presence = require('./presence');
 const topicNotice = require('./topic-notice');
 
 // Подтверждения DSH, пересланные плагином в бот.
-const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId, msgId }
+const pendingApprovals = new Map(); // id -> { resolve, timer, chatId, threadId, msgId, sessionId, toolName, reason }
+
+/** Открытые подтверждения для сводки «Ждут ответа» (без сети). */
+function pendingList() {
+  return [...pendingApprovals.values()].map((p) => ({
+    sessionId: p.sessionId || '', toolName: p.toolName || '', reason: p.reason || '',
+    chatId: p.chatId, threadId: p.threadId, messageId: p.msgId || 0,
+    title: (bindingModel.list().find((b) => b.sessionId === p.sessionId && b.status === 'active') || {}).title || '',
+  }));
+}
 
 /**
  * Карточка подтверждения в теме. Ждёт ответа человека в TG или в вебе:
@@ -72,6 +81,7 @@ async function askApprovalViaTelegram(reqBody, options = {}) {
     disable_web_page_preview: true,
   });
   const msgId = sent.ok && sent.result ? sent.result.message_id : null;
+  try { require('./waiting').defaultWaiting.refresh().catch(() => {}); } catch {}
   if (msgId) {
     topicNotice.postCardNotice({
       chatId, threadId,
@@ -92,6 +102,7 @@ async function askApprovalViaTelegram(reqBody, options = {}) {
     const finish = (outcome, label) => {
       clearTimeout(timer);
       pendingApprovals.delete(id);
+      try { require('./waiting').defaultWaiting.refresh().catch(() => {}); } catch {}
       if (signal) signal.removeEventListener('abort', onAbort);
       edit(label);
       resolve(outcome);
@@ -104,7 +115,7 @@ async function askApprovalViaTelegram(reqBody, options = {}) {
       if (signal.aborted) { onAbort(); return; }
       signal.addEventListener('abort', onAbort, { once: true });
     }
-    pendingApprovals.set(id, { resolve: (outcome, label) => finish(outcome, label), chatId, threadId, msgId });
+    pendingApprovals.set(id, { resolve: (outcome, label) => finish(outcome, label), chatId, threadId, msgId, sessionId, toolName: toolName || '', reason: reason || '' });
   });
 }
 
@@ -308,4 +319,4 @@ function startAlertServer() {
   server.listen(8098, '0.0.0.0', () => console.log('alerts endpoint on :8098'));
 }
 
-module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, askApprovalViaTelegram, startAlertServer, routeRequest, health, syncState, topicsList };
+module.exports = { ensureAlertsTopic, postAlert, pendingApprovals, pendingList, askApprovalViaTelegram, startAlertServer, routeRequest, health, syncState, topicsList };

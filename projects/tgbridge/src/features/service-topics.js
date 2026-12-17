@@ -15,8 +15,8 @@ const GONE = /TOPIC_ID_INVALID|message thread not found/i;
 const SAME = /TOPIC_NOT_MODIFIED|not modified/i;
 
 const CARDS = {
-  alerts: '📌 Служебная тема «Алерт · мониторинг»\n\nСюда пишут: бот, ночной пульс хоста, сверка Plane, восстановление тем.\nПроверка: бот сам следит за темой и откроет её, если закроют.',
-  backup: '📌 Служебная тема «Алерт · бэкап»\n\nСюда пишут: регламент бэкапа и ночной пульс.\nЧто идёт: статус restic, отчёт «Диск», сбои выкладки.',
+  alerts: '📌 Служебная тема «Алерт · срочно»\n\nСюда пишут: бот, ночной пульс хоста, сверка Plane, восстановление тем.\nПроверка: бот сам следит за темой и откроет её, если закроют.',
+  backup: '📌 Служебная тема «Алерт · сводка»\n\nСюда пишут: регламент бэкапа и ночной пульс.\nЧто идёт: статус restic, отчёт «Диск», сбои выкладки.',
 };
 
 /**
@@ -27,10 +27,10 @@ const CARDS = {
 function serviceTopicItems({ state, aliases }) {
   const items = [];
   const alertsThread = Number(state.alertsThread || 0);
-  if (alertsThread) items.push({ key: 'alerts', name: 'Алерт · мониторинг', renameTo: 'Алерт · мониторинг', threadId: alertsThread, keep: 'alerts' });
+  if (alertsThread) items.push({ key: 'alerts', name: 'Алерт · срочно', renameTo: 'Алерт · срочно', threadId: alertsThread, keep: 'alerts' });
   const backup = String(state.backupTopic || '');
   const backupThread = Number(backup.split(':')[1] || 0);
-  if (backupThread) items.push({ key: 'backup', name: 'Алерт · бэкап', renameTo: 'Алерт · бэкап', threadId: backupThread, keep: 'backup' });
+  if (backupThread) items.push({ key: 'backup', name: 'Алерт · сводка', renameTo: 'Алерт · сводка', threadId: backupThread, keep: 'backup' });
   for (const [key, value] of aliases || []) {
     if (!value || !value.threadId) continue;
     // Имени адресата в конфиге нет: ключ («inbox») — это не имя темы, а её роль.
