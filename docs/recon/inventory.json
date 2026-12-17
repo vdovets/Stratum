@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T16:48:24.659Z",
-  "commit": "b0268fcd",
+  "generatedAt": "2026-12-17T16:49:39.263Z",
+  "commit": "20bf73f8",
   "totals": {
-    "files": 2133,
-    "bytes": 20385113,
+    "files": 2135,
+    "bytes": 20390289,
     "byType": {
-      "docs": 962,
+      "docs": 964,
       "other": 35,
       "config": 255,
       "code": 420,
@@ -16,7 +16,7 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7637423,
+      "docs": 7642599,
       "other": 224935,
       "config": 738217,
       "code": 3942250,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "da3c15ffd35958fd1b96108007b35d2e5b189f58b47a1cd02f5197c9fd5a8ebc"
+    "hash": "e5c122f79b8357bfffc28f5c329400372184093ec2235d37ba4985d7cc4c6836"
   },
   "modules": [
     {
@@ -1621,6 +1621,12 @@
       "type": "docs",
       "bytes": 6673,
       "sha256": "0871b22bf4732ef2c2436d5e55d81ec2fd425bc66eb73213873f6445db62836d"
+    },
+    {
+      "path": "docs/history/2026-12-17-npm-404-filter.md",
+      "type": "docs",
+      "bytes": 2756,
+      "sha256": "067069c0b623b4a72926b3a2e95147b8eb2fb4287aed0a03c7b9ba716c88442b"
     },
     {
       "path": "docs/history/2026-12-17-npm-keepalive.md",
@@ -5175,6 +5181,12 @@
       "sha256": "ba71f117d9846beb1a34eec4c161f60dcdad343abf7e528502d7ea0a826ec6a7"
     },
     {
+      "path": "docs/sessions/2026-12-17-history-npm404-1.md",
+      "type": "docs",
+      "bytes": 2267,
+      "sha256": "da891e6aa394e527ae674d3c0ffd2894d1ba3ff2930fac70e4fa297007a64c43"
+    },
+    {
       "path": "docs/sessions/2026-12-17-history-ops-auto-1.md",
       "type": "docs",
       "bytes": 2732,
@@ -5297,8 +5309,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 44492,
-      "sha256": "426b34731125040530e361cbe2730d74aeeb968093a14dc13bce75e7aec30063"
+      "bytes": 44645,
+      "sha256": "5ea9f846940dd948b94a6cc7e3ebee7d3d0d529462b548ea2fba6951672fcde3"
     },
     {
       "path": "docs/share-sheet-ios.md",
