@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:34:54.820Z",
-  "commit": "ad8e9546",
+  "generatedAt": "2026-12-17T17:34:55.754Z",
+  "commit": "38386469",
   "totals": {
     "files": 2150,
-    "bytes": 20500513,
+    "bytes": 20500619,
     "byType": {
       "docs": 970,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 92
     },
     "typeBytes": {
-      "docs": 7677744,
+      "docs": 7677917,
       "other": 224935,
-      "config": 756603,
+      "config": 756536,
       "code": 3987897,
       "tests": 1518023,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "b7cac14c15056f247ed82380c1a3eaac727be3bae34dd14d8296fd024d27bb79"
+    "hash": "096ff4dde8c42bd3e4edb94ae1f0277b0eeed865f34d7165aa1afdd8a6be63ff"
   },
   "modules": [
     {
@@ -2645,8 +2645,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 18841,
-      "sha256": "6233120148cd69530657632ba04f4f494f63c01342497764735ea6c1935dfd9d"
+      "bytes": 18774,
+      "sha256": "08230f30c95984d60487eaa218162961d5705cd61ae4d7da24e5025a66982344"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -5292,7 +5292,7 @@
       "path": "docs/sessions/2026-12-17-school-areas.md",
       "type": "docs",
       "bytes": 4471,
-      "sha256": "d8c1ec7c3f25fb20af8f106eddf815473bb3aa22a98ad01210b62c7b90909aa4"
+      "sha256": "b623db1a23d9c06d333a71372ef5519b7e6fb5d7b405bbae23f0412c56f9a2b6"
     },
     {
       "path": "docs/sessions/2026-12-17-secrets-migrate-1.md",
@@ -5345,8 +5345,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 45073,
-      "sha256": "c0f6706e589d782e1ee5e2b4f49ba0ddd4f7a78d0217483cdf823fb1eb69a4ab"
+      "bytes": 45246,
+      "sha256": "b5ad27121bbc8457cce02eb15d9a68cefea2c5bc87804f2347bd20476191a8d0"
     },
     {
       "path": "docs/share-sheet-ios.md",
