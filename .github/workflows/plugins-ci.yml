@@ -112,6 +112,8 @@ jobs:
         run: node --test scripts/preset-report.test.mjs
       - name: Тесты NPM динамического DNS и защиты сети proxy_net
         run: node --test scripts/npm-upstream-keepalive.test.mjs scripts/proxy-net-ensure.test.mjs
+      - name: Тесты экспертного шлюза хотелок и синхронизации глобальных правил
+        run: node --test scripts/idea-gate.test.mjs scripts/agents-global-sync.test.mjs
       - name: Тесты лёгкого локального каталога памяти (FTS5/BM25, секреты, пустой корпус)
         run: node --test scripts/memory.test.mjs
       - name: Тесты плагина локальной памяти (memory_search, отказы, чистый env)

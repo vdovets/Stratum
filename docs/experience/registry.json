@@ -51,7 +51,7 @@
   {
     "id": "second-opinion",
     "lesson": "Сомнение — второе мнение Perplexity",
-    "rule": "sanitized док готовит агент, отправляет владелец; ответ — inbox-note verified:false",
+    "rule": "при триггере (T3/R-28) агент сначала сам зовёт MCP laptop sensor_ask (sanitized, один узкий вопрос); fallback — файл владельцу; ответ — inbox-note verified:false; бюджет/кэш — docs/expert-gate.md",
     "check": "scripts/second-opinion.mjs",
     "source": "AGENTS.md"
   },

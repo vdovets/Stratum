@@ -1,0 +1,10 @@
+# 2026-12-18 — экспертный шлюз хотелок (R-28) и токен-политика
+
+- Владелец: любая хотелка — только после экспертного заключения (агент + Интернет + 2 мнение) и единого решения; повышать качество, а не количество; аудит всех стеков/контейнеров.
+- Введено: [docs/expert-gate.md](../expert-gate.md) — уровни T1/T2/T3, детерминированные T3-триггеры, ADR-lite, право владельца на override (риски/откат фиксируются), токен-бюджет с резервом T3, кэш/TTL, батчи по кластерам; `scripts/idea-gate.mjs` (11/11) и `docs/decisions/TEMPLATE.md`; правило R-28 в `docs/rules/registry.json`.
+- Глобально: блок `expert-gate-rule` и обновлённое правило второго мнения — в `docs/agents-global.md`; установка/откат на хосте — `scripts/agents-global-sync.sh` (7/7, бэкап → `cmp` → откат), цель `/opt/stacks/dsh/home/AGENTS.md`. Live-синхронизация — после мержа PR, только скриптом.
+- Матрица аудита: [docs/stack-audit.md](../stack-audit.md) — 23 группы / 43 running-контейнера, кластеры C1–C5; C1 (сеть/DNS) пройден 2026-12-18, остальные C2–C5 — по 1 интернет-брифу + 1 узкому второму мнению на кластер (4 вопроса, не 43); хвост C1 (T1-статика/конфиг) — в C2/C4 без отдельного 2 мнения. Сырой снимок — `docs/reports/2026-12-18-stack-inventory.md`.
+- Исследование: AWS ADR, OpenRouter Token-Efficient Review Agent, Annie Duke о обратимости; второе мнение Perplexity (sanitized, `verified:false`) — `inbox/second-opinion-2026-12-18-expert-gate.md`; пилот-решение по самому правилу — `docs/decisions/2026-12-18-expert-gate.md` (`idea-gate --check-file`).
+- Где видно: `docs/expert-gate.md`, `docs/stack-audit.md`, `docs/portal/rules.md` (28 правил), `docs/portal/tools.md` (48 операций), портал 1.45.34 подготовлен (выкладка после мержа/да); проверка правил — `node scripts/rules-check.mjs`, `rules-map --check`.
+- Как проверить: `node --test scripts/idea-gate.test.mjs scripts/agents-global-sync.test.mjs`; `node scripts/idea-gate.mjs --wish "..."`; `node scripts/idea-gate.mjs --check-file docs/decisions/2026-12-18-expert-gate.md`.
+- Откат: `git revert` коммита; глобальный AGENTS — `agents-global-sync.sh --rollback <бэкап>`. Live изменений в контейнерах правило не делает.
