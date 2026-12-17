@@ -92,10 +92,10 @@ test('makeHandoff: local AI success replaces what-done line and stays <=40 lines
   assert.match(readFileSync(join(root, r.path), 'utf8'), /Кратко: твики проверены/)
 })
 
-test('handoff AI defaults: version 0.2.2, 12s timeout and 80 tokens', async () => {
+test('handoff AI defaults: version 0.2.3, 12s timeout and 80 tokens', async () => {
   const { root } = setup()
   writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
-  assert.equal(VERSION, '0.2.2')
+  assert.equal(VERSION, '0.2.3')
   assert.equal(HANDOFF_AI_TIMEOUT_MS, 12000)
   assert.equal(HANDOFF_AI_NUM_PREDICT, 80)
   let body
@@ -161,4 +161,12 @@ test('state route: returns budget fields and reminder', async () => {
   assert.equal(j.savingsPerStep, 64000)
   assert.equal(j.savingsNext5, 320000)
   assert.equal(j.reminder, true)
+})
+
+test('клиентская рамка: динамическая высота и видимое попадание в кеш', () => {
+  const src = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+  assert.ok(src.includes('попадание в кеш'))
+  assert.ok(src.includes('height: \'auto\''))
+  assert.ok(src.includes('flex-wrap:wrap'))
+  assert.ok(src.includes('data-session-budget'))
 })

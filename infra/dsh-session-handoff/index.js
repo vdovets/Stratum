@@ -9,7 +9,7 @@ import zlib from 'node:zlib'
 
 export const name = 'stratum-session-handoff'
 export const inject = ['connection']
-export const VERSION = '0.2.2'
+export const VERSION = '0.2.3'
 export const HANDOFF_AI_TIMEOUT_MS = 12000
 export const HANDOFF_AI_NUM_PREDICT = 80
 export const FRESH_PROMPT_TOKENS = 26000

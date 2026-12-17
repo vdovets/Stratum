@@ -1,5 +1,8 @@
 # @stratum/session-handoff
 
+## 0.2.3 — 2026-12-17
+- Рамка «Бюджет сессии»: динамическая ширина/высота по тексту (перенос строк, `[data-composer-dock]` wrap), видимое «попадание в кеш», подсказка о порогах; переход — по кнопке, не автоматически.
+
 ## 0.2.2 — 2026-12-17
 - Бюджет сессии: `state` отдаёт `pressure`, `contextPct`, `cachePct`, `savingsPerStep`, `savingsNext5`, `contextWindow`, `reminder` из `assistant/message.data.usage` и `request/context.data.contextWindow`.
 - Рамка в `conversation.composer.dock` с кнопкой «Сделать handoff и перейти» при пороге 65% контекста, 25 запросах с давлением ≥80k или экономии ≥60k токенов на шаг.

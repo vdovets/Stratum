@@ -9,6 +9,14 @@ window.__ModuleLoader__.load({
     const ORDER = -7
     const API = '/api/stratum-session-handoff'
     const actions = { workspace: null }
+    const DOCK_CSS = '[data-composer-dock]{flex-wrap:wrap;height:auto;max-height:none;align-items:flex-start;row-gap:4px}[data-composer-dock] [data-session-budget="true"]{flex:1 1 100%;width:100%;max-width:100%;box-sizing:border-box;height:auto;max-height:none;overflow:visible;white-space:normal}'
+    function ensureDockCss() {
+      if (typeof document === 'undefined' || document.getElementById('session-handoff-budget-css')) return
+      const st = document.createElement('style')
+      st.id = 'session-handoff-budget-css'
+      st.textContent = DOCK_CSS
+      document.head.appendChild(st)
+    }
     const S = {
       page: { boxSizing: 'border-box', minHeight: '100%', overflow: 'auto', padding: '24px 28px 40px', font: '14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif' },
       card: { maxWidth: '760px', border: '1px solid var(--dsw-alias-border-l1, #d6d6dc)', borderRadius: '12px', padding: '18px 20px' },
@@ -18,9 +26,9 @@ window.__ModuleLoader__.load({
       button: { marginTop: '12px', border: '1px solid var(--dsw-alias-border-l1, #cfcfd6)', borderRadius: '8px', padding: '8px 14px', background: 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit' },
       status: { marginTop: '10px', fontSize: '12.5px', color: 'var(--dsw-alias-label-secondary, #666)' },
       error: { marginTop: '10px', fontSize: '12.5px', color: '#a33' },
-      banner: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', padding: '4px 10px', border: '1px solid var(--dsw-alias-border-l1, #d6d6dc)', borderRadius: '10px', fontSize: '12px', lineHeight: '18px' },
-      bannerText: { flex: '1 1 auto', minWidth: 0, color: 'var(--dsw-alias-label-secondary, #666)' },
-      bannerButton: { border: '1px solid var(--dsw-alias-border-l1, #cfcfd6)', borderRadius: '8px', padding: '2px 10px', background: 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit', fontSize: '12px' },
+      banner: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '6px 10px', padding: '6px 10px', border: '1px solid var(--dsw-alias-border-l1, #d6d6dc)', borderRadius: '10px', fontSize: '12px', lineHeight: '18px', boxSizing: 'border-box', width: '100%', maxWidth: '100%', height: 'auto', maxHeight: 'none', overflow: 'visible' },
+      bannerText: { flex: '1 1 280px', minWidth: 0, color: 'var(--dsw-alias-label-secondary, #666)', whiteSpace: 'normal', overflowWrap: 'anywhere', wordBreak: 'break-word', lineHeight: '18px' },
+      bannerButton: { flex: '0 0 auto', alignSelf: 'flex-start', border: '1px solid var(--dsw-alias-border-l1, #cfcfd6)', borderRadius: '8px', padding: '2px 10px', background: 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit', fontSize: '12px' },
     }
     function currentSessionId() {
       try { return new URLSearchParams(window.location.search).get('session') || '' } catch { return '' }
@@ -104,8 +112,8 @@ window.__ModuleLoader__.load({
         if (!message && !error) return null
         return h('div', { style: S.banner }, h('span', { style: S.bannerText }, message || error))
       }
-      return h('div', { role: 'status', 'data-session-budget': 'true', style: S.banner },
-        h('span', { style: S.bannerText }, `Контекст ${info.contextPct || 0}% (${fmtTokens(info.pressure)} / ${fmtTokens(info.contextWindow)}) · кэш ${info.cachePct || 0}% · экономия ≈ ${fmtTokens(info.savingsPerStep)} ток./шаг, за 5 шагов ≈ ${fmtTokens(info.savingsNext5)}`),
+      return h('div', { role: 'status', 'data-session-budget': 'true', style: S.banner, title: 'Порог подсказки: контекст ≥65% или ≥25 запросов при давлении ≥80k, или экономия ≥60k токенов на шаг. Переход выполняется по кнопке, сам по себе не запускается.' },
+        h('span', { style: S.bannerText }, `Контекст ${info.contextPct || 0}% (${fmtTokens(info.pressure)} / ${fmtTokens(info.contextWindow)}) · попадание в кеш ${info.cachePct || 0}% · экономия ≈ ${fmtTokens(info.savingsPerStep)} ток./шаг, за 5 шагов ≈ ${fmtTokens(info.savingsNext5)}`),
         h('button', { type: 'button', style: S.bannerButton, disabled: busy, onClick: go }, busy ? 'Готовлю handoff…' : 'Сделать handoff и перейти'),
       )
     }
@@ -113,6 +121,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'uiWorkspace'],
       apply(ctx) {
+        ensureDockCss()
         actions.workspace = ctx.uiWorkspace || (typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null)
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: ORDER, label: 'Переход' }, Icon))
         ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID }, HandoffPage))
