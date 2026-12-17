@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T14:18:41.999Z",
-  "commit": "86e6955f",
+  "generatedAt": "2026-12-17T14:22:32.054Z",
+  "commit": "3196ce35",
   "totals": {
-    "files": 2109,
-    "bytes": 20222880,
+    "files": 2111,
+    "bytes": 20237613,
     "byType": {
       "docs": 950,
       "other": 35,
@@ -13,17 +13,17 @@
       "tests": 265,
       "assets": 98,
       "data": 2,
-      "shell": 89
+      "shell": 91
     },
     "typeBytes": {
-      "docs": 7561618,
+      "docs": 7565935,
       "other": 224935,
-      "config": 728298,
+      "config": 729176,
       "code": 3893441,
       "tests": 1496151,
       "assets": 5819061,
       "data": 158790,
-      "shell": 340586
+      "shell": 350124
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "bd174bb83c6bee3a209b9b489f261e13232dfeee010271a93b1b88db46696446"
+    "hash": "4b9ec46c420530e2125901cd3cc79c471708a7bcd4245f7e6986a2f7d2d172be"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 11130,
-      "sha256": "9fd7d7784c200ea1801de7a8f2e73955d7741e3c3911e22174672515d73671e6"
+      "bytes": 11383,
+      "sha256": "87573a49ecf969a61504d613ec1454a91e2728b803ba974490d5d0cb3ad3b7d6"
     },
     {
       "path": "docs/access.md",
@@ -689,8 +689,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 20164,
-      "sha256": "3f3dc2ea8ac86764185506590a264424f5a3eae3bd3d43278f063783518eca15"
+      "bytes": 20911,
+      "sha256": "c6a4eaaceb498697f13bcafe1072584f99a6560a6221cc7f3494bbbcfb20a30b"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2285,8 +2285,8 @@
     {
       "path": "docs/laptop-bridge.md",
       "type": "docs",
-      "bytes": 11428,
-      "sha256": "62730f8e6e87c28eaefd63df89f9fc851b88b53f8667a24da11f906f3ae64dc3"
+      "bytes": 12467,
+      "sha256": "31127528460e7e12f6f99532eed861a14974d7d330c29e9047141bf4824f107f"
     },
     {
       "path": "docs/laptop-sensor-lazy.md",
@@ -2562,7 +2562,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 113473,
-      "sha256": "fe10aad0ed49c3d16cbb37abbe1048336afc8aa030e2f66b89b4f198e0c7b57e"
+      "sha256": "7d8c34e322ae94e0f13658e9c8d0b71aae6e4ca61846d7f8ffa0a95b9182ce5b"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2579,8 +2579,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 54607,
-      "sha256": "7c2b78a77b75f61599fcd912fa7b9b2c6fd5c51e94c27405a02bd30ebb435ee7"
+      "bytes": 54837,
+      "sha256": "37e4ead2b014922fe731582d440e321df5c4bbc6c967215ebbaf1b249a3e0d6c"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2843,8 +2843,8 @@
     {
       "path": "docs/portal/rules.md",
       "type": "docs",
-      "bytes": 15681,
-      "sha256": "71e7018f8ee60eb50f7b9fa6c63f502522a8ad29bc54d1965b1b463c02799049"
+      "bytes": 15853,
+      "sha256": "007a5bb566e070d7d7fa8fd0a11329511c3fa8a94ab612c0eb221ff53781bcf6"
     },
     {
       "path": "docs/portal/scripts_page.py",
@@ -2927,8 +2927,8 @@
     {
       "path": "docs/portal/test-status.json",
       "type": "config",
-      "bytes": 13850,
-      "sha256": "1bba1841671d1578e38d13304ee1ba53fa0e7351876609d6f979cbd9b23a1fd0"
+      "bytes": 14462,
+      "sha256": "388857d94f2e33d4d4c6d6a0f5cb9910884f37220c11928cfc29efa64209ab69"
     },
     {
       "path": "docs/portal/testdata/registry.json",
@@ -2939,8 +2939,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 31375,
-      "sha256": "d331ef974e1f7674b6300c0c885309a562047b9af6333727259b3772f5447e73"
+      "bytes": 32122,
+      "sha256": "31e3f9d1011e085ddf403ad3ff033075d7c7ce1d4f9d836daf92038ad5067df2"
     },
     {
       "path": "docs/preflight.md",
@@ -3533,8 +3533,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 94255,
-      "sha256": "4cb32e60b250c9738880e877e146e46be87e0c98cd946c6f23bee7d8bf2519bc"
+      "bytes": 94521,
+      "sha256": "94801259fb1e9945bd6dbff869dbf6ebe5e438767980be452460e202c0745983"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -4889,8 +4889,8 @@
     {
       "path": "docs/sessions/2026-12-16-l4-live.md",
       "type": "docs",
-      "bytes": 2703,
-      "sha256": "be7796fbf0bab9c7a44f99461f5610b2dc6c78f70d4bf83ddd229805527016f9"
+      "bytes": 3262,
+      "sha256": "09d6da1d1d51e7eb6da847a69f23ae6bfc27e55026696b9d2c2e101ec2385345"
     },
     {
       "path": "docs/sessions/2026-12-16-local-ai-next.md",
@@ -5225,8 +5225,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 43117,
-      "sha256": "67b4bbd66e2fa96d321be8d0bb5bf23899f1b863376990321a7d4ac248a3e7a5"
+      "bytes": 43112,
+      "sha256": "4154bca2b4d7db0cd4f1a6e18414717b629b7df0e18af19f78e1b08418a0a172"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7359,6 +7359,12 @@
       "sha256": "78639b0a2b71fa460e5ee373b9a30fe334529c94a09f585047bb445475315b97"
     },
     {
+      "path": "infra/laptop-bridge/laptop/install-test-tools.ps1",
+      "type": "shell",
+      "bytes": 5990,
+      "sha256": "2ffbc1a8669efb75466b60600986dc3309c7f4da548f69cc169e5b4ed1ec8fa5"
+    },
+    {
       "path": "infra/laptop-bridge/laptop/tunnel.sh",
       "type": "shell",
       "bytes": 2259,
@@ -8891,8 +8897,8 @@
     {
       "path": "infra/tgbridge-test/README.md",
       "type": "docs",
-      "bytes": 4124,
-      "sha256": "3957b57e46e518bece9c95d3f1d11d717f9c8d2842915fe38db82df1b7952ff3"
+      "bytes": 4699,
+      "sha256": "1f05309c9ea66c2ca235278422e2c66ba09f997f15c181617921e55f9911be3c"
     },
     {
       "path": "infra/tgbridge/docker-compose.yml",
@@ -11459,8 +11465,8 @@
     {
       "path": "scripts/deploy-tgbridge-test.sh",
       "type": "shell",
-      "bytes": 9160,
-      "sha256": "433ba35b7237d388ce50a2910465c6f23654f695397ff7492cba660a8f971286"
+      "bytes": 9698,
+      "sha256": "05052c0c32ee307fa5ac55bd89e516d0fe43b16c9f275c77722d0d01b29a5818"
     },
     {
       "path": "scripts/deploy-tgbridge.sh",
@@ -12997,6 +13003,12 @@
       "type": "code",
       "bytes": 2543,
       "sha256": "340c68b291e9be36f6d95aba9f80bc0276002b5ea2571c9e5116be8cadf9a279"
+    },
+    {
+      "path": "scripts/tgbridge-test-sync.sh",
+      "type": "shell",
+      "bytes": 3010,
+      "sha256": "d7c74cf6b4df7a035680dfa29999b701a94af1bb711e6fa18904128f7e7d3799"
     },
     {
       "path": "scripts/token-report.mjs",
