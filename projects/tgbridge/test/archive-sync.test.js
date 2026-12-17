@@ -563,3 +563,66 @@ test('сводка сверки показывает закрытые, откр�
   assert.match(text, /открыто 1/);
   assert.match(text, /отложено 4/);
 });
+
+test('archive sync: mode=delete включает отсчёт и сохраняется', () => {
+  state.archiveMode = 'close';
+  state.archiveDeleteSince = 0;
+  assert.equal(archiveSync.mode(), 'close');
+  assert.equal(archiveSync.setMode('delete'), 'delete');
+  assert.equal(archiveSync.mode(), 'delete');
+  assert.ok(archiveSync.deleteSince() > 0, 'отсчёт удаления с момента включения');
+  assert.match(archiveSync.statusText(), /delete/);
+  assert.equal(archiveSync.setMode('нет'), null);
+  state.archiveMode = 'close';
+});
+
+test('reconcile mode=delete: удаляет после 5 минут в архиве и создаёт новую тему при возврате', async () => {
+  reset();
+  state.archiveSync = true;
+  state.archiveMode = 'delete';
+  state.archiveDeleteSince = 1000;
+  bindLive('session-del');
+  const timer = { value: 1000 };
+  const deleted = [];
+  const created = [];
+  const rec = createReconciler({
+    getApi: async () => ({}),
+    listSessions: async () => [session('session-del', 'Del')],
+    archived: async () => new Set(['session-del']),
+    watchers: { sync: () => {} },
+    send: async () => ({ ok: true }),
+    editTopic: async () => ({ ok: true }),
+    closeTopic: async () => ({ ok: true }),
+    reopenTopic: async () => ({ ok: true }),
+    deleteTopic: async (payload) => { deleted.push(payload); return { ok: true }; },
+    createTopic: async (s) => { created.push(s); return { ok: true, chatId: CHAT, threadId: 55 }; },
+    now: () => timer.value, delay: async () => {},
+    log: { error: () => {}, warn: () => {}, log: () => {} },
+  });
+  await rec.reconcileOnce();
+  assert.equal(deleted.length, 0, 'сразу не удаляем');
+  timer.value += 6 * MINUTE;
+  await rec.reconcileOnce();
+  assert.equal(deleted.length, 1, 'через 5 минут тема удалена');
+  const stale = bindings.list().find((b) => b.sessionId === 'session-del');
+  assert.equal(stale.topicDeleted, true);
+  const recBack = createReconciler({
+    getApi: async () => ({}),
+    listSessions: async () => [session('session-del', 'Del')],
+    archived: async () => new Set(),
+    watchers: { sync: () => {} },
+    send: async () => ({ ok: true }),
+    editTopic: async () => ({ ok: true }),
+    closeTopic: async () => ({ ok: true }),
+    reopenTopic: async () => ({ ok: true }),
+    deleteTopic: async () => ({ ok: true }),
+    createTopic: async (s) => { created.push(s); return { ok: true, chatId: CHAT, threadId: 55 }; },
+    now: () => timer.value, delay: async () => {},
+    log: { error: () => {}, warn: () => {}, log: () => {} },
+  });
+  await recBack.reconcileOnce();
+  assert.equal(created.length, 1, 'новая тема создана');
+  assert.equal(created[0].sessionId, 'session-del');
+  state.archiveMode = 'close';
+  state.archiveDeleteSince = 0;
+});
