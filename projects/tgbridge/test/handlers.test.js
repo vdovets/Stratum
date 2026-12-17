@@ -32,6 +32,13 @@ test('/id отвечает даже незнакомому', async () => {
   assert.match(sent[0].body.text, /777/);
 });
 
+test('T-216: syncFailureText различает лимит 429, права и прочее', () => {
+  const { syncFailureText } = require('../src/handlers');
+  assert.match(syncFailureText(['Too Many Requests: retry after 30']), /частот|лимит/i);
+  assert.match(syncFailureText(['Bad Request: CHAT_ADMIN_REQUIRED']), /права/i);
+  assert.match(syncFailureText(['???']), /лог/);
+});
+
 test('чужой в разрешённом чате не получает ответа', async () => {
   calls.length = 0;
   await handleMessage({ ...msg('привет', 777), chat: { id: 42 } });

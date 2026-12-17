@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T13:34:01.598Z",
-  "commit": "cf4c9d61",
+  "generatedAt": "2026-12-17T14:18:41.999Z",
+  "commit": "86e6955f",
   "totals": {
-    "files": 2108,
-    "bytes": 20208679,
+    "files": 2109,
+    "bytes": 20222880,
     "byType": {
-      "docs": 949,
+      "docs": 950,
       "other": 35,
       "config": 255,
       "code": 415,
@@ -16,11 +16,11 @@
       "shell": 89
     },
     "typeBytes": {
-      "docs": 7556015,
+      "docs": 7561618,
       "other": 224935,
-      "config": 728078,
-      "code": 3888094,
-      "tests": 1493120,
+      "config": 728298,
+      "code": 3893441,
+      "tests": 1496151,
       "assets": 5819061,
       "data": 158790,
       "shell": 340586
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "fb883b4ad1a2cb492c51f06050ffb43fb8f160abacc9485f05788b5323915969"
+    "hash": "bd174bb83c6bee3a209b9b489f261e13232dfeee010271a93b1b88db46696446"
   },
   "modules": [
     {
@@ -767,8 +767,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 275568,
-      "sha256": "178dea094583e2bf7710a2905b48be6b7544b6854bce4435a9b88a3a2fe068fd"
+      "bytes": 275673,
+      "sha256": "009d454f951ad3b75fd739b456a1c6c4a17199764d116f0cad1567538d8bd6d9"
     },
     {
       "path": "docs/backup-checks.md",
@@ -2031,6 +2031,12 @@
       "sha256": "5fd67edbdbeb89700eea2b1cce2baedf6f9d8bdb02ab83c88aefd5e4cd48976b"
     },
     {
+      "path": "docs/history/tgbridge-1.33.4-debts-2026-12-17.md",
+      "type": "docs",
+      "bytes": 2142,
+      "sha256": "e2b3502b2758336d020b477beac4ab1cf80b47c83d1ef8941864ec6a863f9dac"
+    },
+    {
       "path": "docs/history/tgbridge-groups-tools-1.20-2026-12-09.md",
       "type": "docs",
       "bytes": 4569,
@@ -2543,8 +2549,8 @@
     {
       "path": "docs/portal/bot-features.md",
       "type": "docs",
-      "bytes": 17145,
-      "sha256": "b32915c2a91a377983f085a397fd0e728669c0f8f678946b7fd4501eb619b28a"
+      "bytes": 18354,
+      "sha256": "3d3b752301cdbc4f479382506495d339c256208d34ebd3742d6ffcf113579a25"
     },
     {
       "path": "docs/portal/bot-flow.svg",
@@ -2556,7 +2562,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 113473,
-      "sha256": "026e36ca4533a3da39a892c41039bff2f3e753c7b1768c69c5c944c65a92e8da"
+      "sha256": "fe10aad0ed49c3d16cbb37abbe1048336afc8aa030e2f66b89b4f198e0c7b57e"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2573,8 +2579,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 54438,
-      "sha256": "2e93630bb5467c62d56153f8141328c4aa1e7985a3fa254640d77ffdd7b666cb"
+      "bytes": 54607,
+      "sha256": "7c2b78a77b75f61599fcd912fa7b9b2c6fd5c51e94c27405a02bd30ebb435ee7"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2585,8 +2591,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1183,
-      "sha256": "906a902c044558312f40ea80c8f3678841d1ee7ba9296aad01f05115fd39b25c"
+      "bytes": 1176,
+      "sha256": "7897b2b4894da22de8d7f8f5a245c24b55fe89deff98455f65583d7d8742140a"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -2831,8 +2837,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 21670,
-      "sha256": "01ab0a79959b8f814239414dc7d6a63b7fd2a24cfedc4215e59d5c660c9591ef"
+      "bytes": 21897,
+      "sha256": "e383c02c848452975ff6fad466342fb64d883b6fb5c57b128bee8e7519501518"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5357,8 +5363,8 @@
     {
       "path": "docs/tags.md",
       "type": "docs",
-      "bytes": 19312,
-      "sha256": "a9cba82ad7d35d8d7a2f298a2dda72149cce45345832062be82cfdab9d98be79"
+      "bytes": 19537,
+      "sha256": "5709060157b6d3d80ba4757e15c621d9c287fe0ae748cc33f04d0d017ecc72b6"
     },
     {
       "path": "docs/task-bot-ideas.md",
@@ -5411,8 +5417,8 @@
     {
       "path": "docs/telegram-tools.md",
       "type": "docs",
-      "bytes": 14835,
-      "sha256": "0b28e02670c3d4d73d377ae81a1997da0349ed9b6689fee8811427f64bf1c1fd"
+      "bytes": 15195,
+      "sha256": "b8c7ae0d6780f7ba80e035edacbc290777c13b99f518c4382aa8c6ef01f4ff18"
     },
     {
       "path": "docs/templates/external-bridge.md",
@@ -10103,8 +10109,8 @@
     {
       "path": "projects/tgbridge/CHANGELOG.md",
       "type": "docs",
-      "bytes": 72450,
-      "sha256": "09398b258f192066517f2041409fe5d37003c6680eb963456ebf37975351b6cb"
+      "bytes": 73843,
+      "sha256": "c37fba235da605941a3bdd5c05bed4524e10af1d5c6d5332e9669c09d9b1b861"
     },
     {
       "path": "projects/tgbridge/CONTEXT.md",
@@ -10146,7 +10152,7 @@
       "path": "projects/tgbridge/package.json",
       "type": "config",
       "bytes": 831,
-      "sha256": "3e5e449a1724013b67140ac62fceeea88902fd88fa41bc43899d1fa421a782ad"
+      "sha256": "0d1d87cc0e52b224501961f504516f30df4c7e41118345103459dbe7b6c4a539"
     },
     {
       "path": "projects/tgbridge/README.md",
@@ -10169,8 +10175,8 @@
     {
       "path": "projects/tgbridge/src/commands.js",
       "type": "code",
-      "bytes": 64978,
-      "sha256": "3e1192b9e94c6d204a9a07f292e3329f71c03e652542fd7bf23833411bb7730e"
+      "bytes": 65093,
+      "sha256": "ee2d6750f4c3dac2815ab4a954305dab52201de6433e9afd98a84246e2f90e4a"
     },
     {
       "path": "projects/tgbridge/src/config.js",
@@ -10259,8 +10265,8 @@
     {
       "path": "projects/tgbridge/src/features/inline.js",
       "type": "code",
-      "bytes": 6200,
-      "sha256": "7bb0ab34817a95dac08745bd19a8069d59f7b27117d1dc523bc99b9a0ede85e4"
+      "bytes": 8246,
+      "sha256": "b5fa3d34bf1a3a41ce10ac51234e2e107f57ed421c1de6ecd5cc24250674eed7"
     },
     {
       "path": "projects/tgbridge/src/features/inventory-api.js",
@@ -10391,8 +10397,8 @@
     {
       "path": "projects/tgbridge/src/features/tags.js",
       "type": "code",
-      "bytes": 24810,
-      "sha256": "9acd737050240175af72548732424c7a5d78403828c1cdb8bd209f438be1f230"
+      "bytes": 26998,
+      "sha256": "eaf4cedc1e272f2b09599a9f20aac8fc18cc2f53aac951d6402d5f5009e3ba49"
     },
     {
       "path": "projects/tgbridge/src/features/telegram-tools.js",
@@ -10421,8 +10427,8 @@
     {
       "path": "projects/tgbridge/src/handlers.js",
       "type": "code",
-      "bytes": 40501,
-      "sha256": "1fd39e14335651bd2b98908e9b6e81b468af402ede23327821c7da7c05489736"
+      "bytes": 41499,
+      "sha256": "cfc5ead148d9ae1ca322aca8b8898ba366f36689f522f92d46f7c2e0734902a0"
     },
     {
       "path": "projects/tgbridge/src/lib/areas.js",
@@ -10685,8 +10691,8 @@
     {
       "path": "projects/tgbridge/test/handlers.test.js",
       "type": "tests",
-      "bytes": 1668,
-      "sha256": "7213f0b5715706d48ed496e6e3d64e0c17d05f75b6d7f179b61c88372f067090"
+      "bytes": 2070,
+      "sha256": "39c12b739f0cbe29036d8bd6f90ed9b78db770b790773cf5d88bd2a649ffae5b"
     },
     {
       "path": "projects/tgbridge/test/health.test.js",
@@ -10715,8 +10721,8 @@
     {
       "path": "projects/tgbridge/test/inline.test.js",
       "type": "tests",
-      "bytes": 5760,
-      "sha256": "6f30282fc39c37027a957978f9bc7c851e7db2e7f225eead53a524e2d3d85163"
+      "bytes": 7143,
+      "sha256": "ed8d4b80825a0a6247100a7a90a424494a728898cc2316d478952a9dadb3a659"
     },
     {
       "path": "projects/tgbridge/test/inventory-api.test.js",
@@ -10889,8 +10895,8 @@
     {
       "path": "projects/tgbridge/test/tags.test.js",
       "type": "tests",
-      "bytes": 14734,
-      "sha256": "f251dbd87c5d76903ef4e43412a07943be5c724a2f86a0b29dced6cab4bae83e"
+      "bytes": 15980,
+      "sha256": "ee32d20a876dac1ed560bd7126fabe196013030956db075fe5a2bf278fe7860e"
     },
     {
       "path": "projects/tgbridge/test/telegram-429.test.js",
