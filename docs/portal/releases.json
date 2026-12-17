@@ -59,6 +59,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.19",
+      "tag": "portal-v1.45.19",
+      "date": "2026-12-17",
+      "commit": "969f786",
+      "summary": "docs(l4): record tags API checks (#1022)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.18",
       "tag": "portal-v1.45.18",
       "date": "2026-12-17",
