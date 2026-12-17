@@ -3,8 +3,8 @@ topic: Портал: карты и страница «Плагины» Школ�
 branch: fix/portal-maps-1217
 branches: feat/school-areas-1217
 worktree: .worktrees/portal-maps-1217
-pr: —
-status: в работе
+pr: 1031
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 6, методист 3
 ---
@@ -28,12 +28,12 @@ guards: логик 1, навигатор 6, методист 3
 - `node scripts/portal-sync.mjs --check`, `links-check`, `check-secrets`, `inventory --check` — зелёные.
 - `bash scripts/deploy-tgbridge.sh --portal-only` — портал выложен, тег `portal-v1.45.22`.
 ## Открыто
-- После выкладки — проверить `core.offlinenet.io` под Access List и страницу «Плагины»; история — в `docs/history/2026-12-17-school-portal-deploy.md`.
+- Проверено: тег `portal-v1.45.22` (`0fc0b348`) включает страницу Школы; история — в `docs/history/2026-12-17-school-portal-deploy.md`.
 ## Сомнения
 - приёмка: `inbox/acceptance/2026-12-17-portal-maps.md` — 3 вопроса, написаны до кода.
 - Таблица админ-скриптов — чужой объект; правка минимальна и только для восстановления экранирования, чтобы разблокировать портал.
 ## Публикация
-нет
+8ffc7d09
 ## Дифф
 - `docs/admin-scripts.md`, `docs/portal/*`, `docs/scripts/registry.json`, `docs/recon/inventory*`, `docs/sessions/2026-12-17-portal-maps.md`.
 - долгов заведено: 0 / в очередь: 0
