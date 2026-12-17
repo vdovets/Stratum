@@ -59,6 +59,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.12",
+      "tag": "portal-v1.45.12",
+      "date": "2026-12-17",
+      "commit": "d92caf3",
+      "summary": "docs(l4): record repeated topics pin check (#1005)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.11",
       "tag": "portal-v1.45.11",
       "date": "2026-12-17",

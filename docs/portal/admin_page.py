@@ -25,6 +25,7 @@ STYLE = """
     border:1px solid var(--ap-line); background:#fff; padding:9px 12px; margin:0 0 12px;
     font:11px/1.4 ui-monospace,Consolas,monospace; color:var(--muted); }
   .admin-page .ap-bar b { color:var(--ap-ink); font-weight:normal; }
+  .admin-page .ap-bar button { font:11px/1.3 ui-monospace,Consolas,monospace; padding:4px 8px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
   .admin-page .ap-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:0 0 14px; }
   .admin-page .ap-tile { border:1px solid var(--ap-line); background:#fff; padding:9px 11px; }
   .admin-page .ap-tile .k { font:10px/1.3 ui-monospace,Consolas,monospace; color:var(--muted);
@@ -54,10 +55,12 @@ BODY = """
   <div class="ap-bar">
     <span>сбор: <b id="a-ts">загрузка…</b></span>
     <span class="sp"></span>
+    <button id="a-recheck" type="button">Проверить доступ</button>
     <span>источник: <b>/admin/status.json</b></span>
   </div>
   <noscript><div class="ap-noscript">Для живой сводки нужен JavaScript.</div></noscript>
   <ul class="ap-alerts" id="a-alerts"></ul>
+  <p class="ap-note" id="a-access">—</p>
   <div class="ap-grid">
     <div class="ap-tile" id="t-os"><div class="k">ОС</div><div class="v" id="a-os">—</div><div class="s" id="a-host">—</div></div>
     <div class="ap-tile" id="t-kernel"><div class="k">Ядро</div><div class="v" id="a-kernel">—</div><div class="s" id="a-arch">—</div></div>
@@ -188,6 +191,8 @@ BODY = """
         txt('a-certs', minDays === null ? '—' : String(minDays) + ' дн.');
         txt('a-certs-sub', certParts.join(' · ') || 'нет данных');
         setTile('t-certs', certBad, certWarn);
+        var ac = d.access || {};
+        txt('a-access', 'проверка доступа (' + fmt(ac.checked_at) + '): ' + ((ac.checks || []).map(function (c) { return c.name + '=' + (c.ok ? 'ok' : 'FAIL') + '(' + c.code + ')'; })).join(' · '));
 
         var hostRows = [
           ['ОС', h.os + (h.version_id ? ' (' + h.version_id + (h.codename ? ' ' + h.codename : '') + ')' : '')],
@@ -204,6 +209,11 @@ BODY = """
           ['NTP / часовой пояс', (h.ntp_synchronized === null || h.ntp_synchronized === undefined ? '—' : (h.ntp_synchronized ? 'синхронизирован' : 'НЕ синхронизирован')) + ' · ' + (h.timezone || '—')],
           ['Failed systemd units', (h.failed_units || []).join(', ') || 'нет'],
           ['Сервисы к перезапуску (needrestart)', (h.needrestart_services || []).join(', ') || 'нет'],
+          ['Inode /', (h.inodes && h.inodes.used_pct !== undefined) ? (h.inodes.used_pct + '% занято, свободно ' + h.inodes.free + ' из ' + h.inodes.total) : '—'],
+          ['Блочные устройства', (h.block_devices || []).join(' · ') || '—'],
+          ['SMART', h.smart && h.smart.available ? 'доступен' : ((h.smart && h.smart.note) || '—')],
+          ['SLO/burn-rate', (function () { var sl = (d.trends_slo || {}).slo || {}; return 'health ' + (sl.health_success_pct === null || sl.health_success_pct === undefined ? '—' : sl.health_success_pct + '%') + ' (burn ' + (sl.health_burn_rate === null || sl.health_burn_rate === undefined ? '—' : sl.health_burn_rate) + ') · http ' + (sl.http_success_pct === null || sl.http_success_pct === undefined ? '—' : sl.http_success_pct + '%') + ' (burn ' + (sl.http_burn_rate === null || sl.http_burn_rate === undefined ? '—' : sl.http_burn_rate) + '), samples ' + (sl.http_samples || 0); })()],
+          ['Тренды 24ч', (function () { var t = (d.trends_slo || {}).trends || {}; if (!t.mem_available_gib_to) return '—'; return 'mem ' + t.mem_available_gib_from + '→' + t.mem_available_gib_to + ' GiB · swap ' + t.swap_used_gib_from + '→' + t.swap_used_gib_to + ' GiB · running ' + t.running_from + '→' + t.running_to + ' · рестартов ' + (t.restarting_sum || 0) + ', unhealthy ' + (t.unhealthy_sum || 0); })()],
           ['Сертификаты (мин. осталось)', minDays === null ? '—' : String(minDays) + ' дн. · проверено ' + fmt(certs.checked_at)]
         ];
         fillRows('a-host-rows', hostRows);
@@ -239,6 +249,8 @@ BODY = """
       })
       .catch(function (e) { txt('a-ts', 'нет данных (' + e.message + ')'); });
   }
+  var btn = el('a-recheck');
+  if (btn) btn.addEventListener('click', function () { txt('a-ts', 'проверяю…'); load(); });
   load();
   setInterval(load, REFRESH_MS);
 })();
