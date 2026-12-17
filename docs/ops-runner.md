@@ -1,6 +1,6 @@
 # ops-runner: чтение состояния хоста
 
-Обновлено: 2026-12-03.
+Обновлено: 2026-12-17.
 
 ## Зачем
 
@@ -21,9 +21,12 @@ dsh     ──┘                 ├─ backup_status  → restic snapshots, sy
 ```
 
 - Слушает `172.20.0.1:8099` — адрес docker-моста, снаружи недоступен.
-- Токен: `/opt/ops-runner/token` (600). У моста — `/run/secrets/bridge.env` (`OPS_TOKEN`),
-  у агента — `/run/secrets/ops-token` (добавлен 2026-12-12, чтобы ночной отчёт видел
-  диск и код бэкапа и разбирал сбой без человека с терминалом).
+- Токены: `/opt/ops-runner/token` (600, боевой) и необязательный
+  `/opt/ops-runner/test-token` (600, отдельный read-only токен для тестового моста).
+  Runner читает все существующие файлы; список можно переопределить
+  `OPS_RUNNER_TOKEN_FILES` (пути через `:`). У моста — `/run/secrets/bridge.env`
+  (`OPS_TOKEN`), у агента — `/run/secrets/ops-token` (добавлен 2026-12-12, чтобы
+  ночной отчёт видел диск и код бэкапа и разбирал сбой без человека с терминалом).
 - Файрвол: разрешён только `172.20.0.0/16 → 172.20.0.1:8099`.
 - Все команды — read-only. Ни `rm`, ни `docker run`, ни `systemctl restart`.
 
@@ -40,13 +43,13 @@ dsh     ──┘                 ├─ backup_status  → restic snapshots, sy
 |---|---|
 | код | `infra/ops-runner/runner.py` в репозитории → `/opt/ops-runner/runner.py` на хосте |
 | юнит | `infra/ops-runner/ops-runner.service` → `/etc/systemd/system/ops-runner.service` |
-| токен | `/opt/ops-runner/token` (600); агенту — `/run/secrets/ops-token` |
+| токены | `/opt/ops-runner/token` (600) и `/opt/ops-runner/test-token` (600, тестовый мост); агенту — `/run/secrets/ops-token` |
 
 Исходник с 2026-12-12 живёт в репозитории: до этого служба была единственным
 файлом контура вне git. Выкладка одной строкой:
 
 ```sh
-sudo install -m 755 /srv/stratum/volume/infra/ops-runner/runner.py /opt/ops-runner/runner.py && sudo systemctl restart ops-runner
+sudo cp -a /opt/ops-runner/runner.py /opt/ops-runner/runner.py.bak-$(date +%Y%m%d-%H%M%S) && sudo install -m 755 /srv/stratum/volume/infra/ops-runner/runner.py /opt/ops-runner/runner.py && sudo systemctl restart ops-runner
 ```
 
 ## Как добавить действие
