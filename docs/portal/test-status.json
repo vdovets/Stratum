@@ -1,6 +1,6 @@
 {
   "_comment": "Статусы прогона тестов бота: pass | fail | todo. note — короткая пометка (причина, ветка, время). Правит агент по отчётам владельца, страница /map.html собирается из этого файла.",
-  "_updated": "2026-12-16T16:20+03:00",
+  "_updated": "2026-12-17T15:36+03:00",
   "T-00.5": {
     "status": "pass",
     "note": "проверено агентом 2026-12-01 21:27Z: /health JSON ok, version 1.6.1, mirror/reconnects/stale на месте"
@@ -114,12 +114,12 @@
     "note": "2026-12-16 live: /server — load/RAM/диск/стеки/контейнеры"
   },
   "T-75": {
-    "status": "fail",
-    "note": "2026-12-16 live: /health — «ops-runner не настроен»; в тестовом bridge.env нет OPS_URL/OPS_TOKEN — FAIL среды"
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2, отдельный read-only OPS-токен): /health — CPU/память/диск/аптайм, контейнеры 43, Beszel — PASS"
   },
   "T-76": {
-    "status": "fail",
-    "note": "2026-12-16 live: /containers — «ops-runner не настроен» — FAIL среды"
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2, OPS-токен): /containers — «Контейнеров: 43 все запущены» — PASS"
   },
   "T-78": {
     "status": "pass",
@@ -134,8 +134,8 @@
     "note": "2026-12-16 live: /alerts — проблемные мониторы"
   },
   "T-81": {
-    "status": "fail",
-    "note": "2026-12-16 live: /backup — «ops-runner не настроен» — FAIL среды"
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2, OPS-токен): /backup — снапшотов 14, последний бэкап, диск — PASS"
   },
   "T-83": {
     "status": "pass",
@@ -204,5 +204,25 @@
   "T-203": {
     "status": "pass",
     "note": "2026-12-16 live: /find тест — тема #71 найдена; /find без аргумента — подсказка"
+  },
+  "T-02": {
+    "status": "pass",
+    "note": "2026-12-17 live (tgbridge-test 1.33.2): @onestratum id 8378308563 не в ALLOWED_USERS; /status в General — нет доступа (ephemeral), в логах «отказ: user 8378308563» — PASS"
+  },
+  "T-03": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2): owner /role 8378308563 viewer; задача от viewer — «Ваша роль — только чтение: задачи агенту недоступны» — PASS"
+  },
+  "T-04": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2): viewer /queue — «Эта тема: свободна…», /metrics — «Метрики моста…», /status — «stratum: uptime…»; чтение доступно — PASS"
+  },
+  "T-05": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2): viewer /restart x и /delete — «Ваша роль — только чтение: команда недоступна» — PASS"
+  },
+  "T-06": {
+    "status": "pass",
+    "note": "2026-12-17 live (1.33.2): owner /role 8378308563 off — «Убрал роль…»; /status — нет доступа, в логах отказ — PASS"
   }
 }
