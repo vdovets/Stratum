@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T09:00:40.752Z",
-  "commit": "cfc88f5e",
+  "generatedAt": "2026-12-17T09:03:24.715Z",
+  "commit": "368c14e8",
   "totals": {
-    "files": 2036,
-    "bytes": 19784228,
+    "files": 2038,
+    "bytes": 19788482,
     "byType": {
-      "docs": 904,
+      "docs": 906,
       "other": 33,
       "config": 249,
       "code": 407,
@@ -16,7 +16,7 @@
       "shell": 85
     },
     "typeBytes": {
-      "docs": 7341044,
+      "docs": 7345298,
       "other": 222807,
       "config": 706568,
       "code": 3769286,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "f89f25c47776cf807840a27c3deeccc50cc6217c0f10a5ca2193ed6737798e4b"
+    "hash": "07e1812506fde50f6e7acd2abd7be0175563e0125f46ae1b77b6f99614951c41"
   },
   "modules": [
     {
@@ -1549,6 +1549,12 @@
       "type": "docs",
       "bytes": 5513,
       "sha256": "09539d4971fc900779fa4d47fdd7ca4be17f49197cd5c809656c89c84deeba13"
+    },
+    {
+      "path": "docs/history/2026-12-17-host-patches.md",
+      "type": "docs",
+      "bytes": 1970,
+      "sha256": "8f77f3719bbaca73ace484c5a8498f5c00ce841bf8a766a648f3a5e489e1ccc0"
     },
     {
       "path": "docs/history/2026-12-17-npm-keepalive.md",
@@ -4941,6 +4947,12 @@
       "sha256": "938eacf99fab825b591d71892b168e1146096da50da2649c40a9537dc98f31aa"
     },
     {
+      "path": "docs/sessions/2026-12-17-patches-live-1.md",
+      "type": "docs",
+      "bytes": 2116,
+      "sha256": "9b2e6d685d8013998e4679d0d7a8ffcbec8162a1d1798ce9a85f054621099807"
+    },
+    {
       "path": "docs/sessions/2026-12-17-secrets-migrate-1.md",
       "type": "docs",
       "bytes": 2445,
@@ -4955,8 +4967,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 39392,
-      "sha256": "480699bf641765c29997b78b495c7b6420414be70178cf150d00ed83904f125a"
+      "bytes": 39560,
+      "sha256": "e04b353430bc912878594429b1e244da5749d02702ccf3dd5a506c78a62897d6"
     },
     {
       "path": "docs/share-sheet-ios.md",
