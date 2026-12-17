@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.28",
+      "tag": "portal-v1.45.28",
+      "date": "2026-12-17",
+      "commit": "44058a8",
+      "summary": "docs(l4): record live AI markdown and long-reply checks (#1039)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.27",
       "tag": "portal-v1.45.27",
       "date": "2026-12-17",
