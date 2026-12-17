@@ -584,6 +584,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/deploy-dispatcher-alerts.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Установка/откат host-таймера Telegram-алертов диспетчерской.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-dispatcher.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Установка/откат host-сборщика диспетчерской (0 ИИ): скрипт + systemd timer 60 с.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/deploy-journal.sh",
       "kind": "bash",
       "group": "скрипт",
@@ -602,6 +616,13 @@
       "kind": "bash",
       "group": "скрипт",
       "desc": "Деплой приёмника вебхуков Plane: infra/plane/hook → /opt/stacks/plane-hook/app.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-portal-dispatcher.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Выкладка страницы диспетчерской на портал (backup → build+test → install → verify).",
       "switchIds": []
     },
     {
@@ -660,6 +681,13 @@
       "kind": "node",
       "group": "тест",
       "desc": "Страж слепка под Windows: скрипт обязан (1) читаться PowerShell 5.1 —",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dispatcher-alert-tg.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Telegram-алерты диспетчерской (0 ИИ). Запускается из host-таймера:",
       "switchIds": []
     },
     {
@@ -2180,6 +2208,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/session-ai-review.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Итог сессии: ИИ и математика (0 ИИ для фактов). Собирает механические факты",
+      "switchIds": []
+    },
+    {
       "path": "scripts/session-claim.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -2327,6 +2362,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/swap-reset.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Guarded сброс/очистка swap (0 ИИ, только по команде; НЕ автоматический таймер).",
+      "switchIds": []
+    },
+    {
       "path": "scripts/sync-command-dictionary.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -2417,6 +2459,69 @@
       "kind": "node",
       "group": "тест",
       "desc": "Тесты реестра тем: область по пути, строка «папка → тема → номер → сессия →",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tune-wave-a.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "tune-wave-a.mjs — оптимизация «волна A» (2026-12-17): сеть хоста + Nginx Proxy Manager.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tune-wave-b.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "tune-wave-b.mjs — волна B (2026-12-17): лимиты памяти и swap для контейнеров (runtime, cgroup v2).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tune-wave-c.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "tune-wave-c.mjs — волна C (2026-12-17): БД и очереди Plane/BTC + Valkey + RabbitMQ.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tune-wave-d.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "tune-wave-d.mjs — волна D1 (2026-12-17):",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tune-wave-d2-ollama.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "tune-wave-d2-ollama.mjs — волна D2 (2026-12-17): Ollama OLLAMA_KEEP_ALIVE 10m -> 2m.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tune-wave-e.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Волна E: сеть (fq), zswap, PSI-безопасные мелкие sysctl, без перезапуска контейнеров.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tune-wave-f-persist.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Волна F: перенос runtime-лимитов памяти/swap (и CPU фоновым) в compose/Portainer.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tune-wave-g-trim-timer.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Волна G: после переноса лимитов в compose (волна F) упрощаем runtime-таймер:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/tune-wave-h-pids.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Волна H: pids_limit для Node/служебных контейнеров (второе мнение: 512–2048),",
       "switchIds": []
     },
     {
