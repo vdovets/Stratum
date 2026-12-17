@@ -2,8 +2,8 @@
 topic: Школа ИТ: области, английский и понятия
 branch: feat/school-areas-1217
 worktree: .worktrees/school-areas-1217
-pr: —
-status: в работе
+pr: 1029
+status: ждёт мержа
 date: 2026-12-17
 guards: логик 1, навигатор 6, методист 3
 ---
