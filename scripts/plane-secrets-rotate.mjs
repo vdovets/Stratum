@@ -49,7 +49,8 @@ export function buildPostgresVerifyScript(password) {
   return `#!/bin/sh
 set -eu
 PW=${shQuote(password)}
-PGPASSWORD="$PW" psql -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc 'select 1' | grep -qx 1
+H="\${PGHOST:-127.0.0.1}"
+PGPASSWORD="$PW" psql -h "$H" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc 'select 1' | grep -qx 1
 echo db-verify-ok
 `
 }
@@ -216,11 +217,28 @@ async function readPlaneStack(cfg) {
   return { id: stack.Id, env, compose }
 }
 
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms))
+}
+
+let deployStartedAt = 0
+
 async function updateStack(cfg, id, compose, env) {
-  await api(cfg, `/api/stacks/${id}?endpointId=${cfg.endpoint}`, {
-    method: 'PUT',
-    body: JSON.stringify({ stackFileContent: compose, env, prune: false }),
-  })
+  deployStartedAt = Date.now()
+  let lastErr
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    try {
+      await api(cfg, `/api/stacks/${id}?endpointId=${cfg.endpoint}`, {
+        method: 'PUT',
+        body: JSON.stringify({ stackFileContent: compose, env, prune: false }),
+      })
+      return
+    } catch (error) {
+      lastErr = error
+      if (attempt < 5) await sleep(5000)
+    }
+  }
+  throw lastErr
 }
 
 function sshArgs() {
@@ -243,17 +261,35 @@ function runContainer(container, script) {
 }
 
 async function waitHealthy() {
-  const url = process.env.PLANE_URL || 'https://plane.offlinenet.io/'
-  const timeoutMs = Number(process.env.PLANE_HEALTH_TIMEOUT_MS || 180000)
-  const deadline = Date.now() + timeoutMs
+  const url = process.env.PLANE_URL || 'https://plane.offlinenet.io/api/instances/';
+  const timeoutMs = Number(process.env.PLANE_HEALTH_TIMEOUT_MS || 180000);
+  const started = deployStartedAt || Date.now();
+  const deadline = Date.now() + timeoutMs;
+  let stable = 0;
   while (Date.now() < deadline) {
+    let apiOk = false;
     try {
-      const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(10000) })
-      if (res.status < 500) return true
+      const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
+      apiOk = (res.status >= 200 && res.status < 400) || res.status === 401 || res.status === 403;
     } catch { /* retry */ }
-    await new Promise((r) => setTimeout(r, 3000))
+    let fresh = false;
+    const r = spawnSync('ssh', [...sshArgs(), "sudo -n docker inspect -f '{{.Name}} {{.State.Running}} {{.State.StartedAt}}' plane-plane-db-1 plane-plane-mq-1 plane-api-1 plane-worker-1"], { encoding: 'utf8', timeout: 15000 });
+    if (r.status === 0) {
+      const rows = String(r.stdout || '').trim().split('\n').filter(Boolean).map((line) => line.trim().split(/\s+/));
+      fresh = rows.length >= 4 && rows.every(([, run, ts]) => {
+        const t = Date.parse(ts);
+        return run === 'true' && Number.isFinite(t) && t >= started - 15000;
+      });
+    }
+    if (apiOk && fresh) {
+      stable += 1;
+      if (stable >= 2) return true;
+    } else {
+      stable = 0;
+    }
+    await sleep(3000);
   }
-  return false
+  return false;
 }
 
 function writeBackup(root, data) {
