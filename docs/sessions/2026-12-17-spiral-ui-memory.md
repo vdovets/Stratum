@@ -2,7 +2,7 @@
 topic: Spiral UI — здоровье таблиц и телеметрия памяти, чистка долгов
 branch: feat/spiral-ui-memory-1217
 worktree: .worktrees/spiral-ui-memory-1217
-pr: будет
+pr: 977
 status: ждёт ревью
 date: 2026-12-17
 guards: логик 5, навигатор 5, методист 3
@@ -16,7 +16,7 @@ guards: логик 5, навигатор 5, методист 3
 1. Ветка/дерево, заявка, сервер и клиент Spiral UI — done
 2. Догнать индексы, карту и recall; проверить живой снимок и UI — в работе
 3. Долги, тесты, ревью, PR с авто-мержем и рестарт — в работе
-4. Итог сессии: ИИ/математика — в работе
+4. Итог сессии: ИИ/математика — в работе (детерминированные проверки/догон без ИИ)
 5. Портал: страницы памяти/плагинов и снимки — в работе (docs/portal обновлены, выкладка после мержа)
 ## Сделано
 - `infra/spiral-home/memory.mjs`: для каждого слоя `tables`, `telemetry`, `staleFiles`, `trend` (map/recall тоже); у проверок команды догона и `health.attention`; FTS5 — `quick_check`, страницы/свободные страницы, сироты/дубли, версия схемы, VACUUM-рекомендация; вектор — JSON/схема/замок/partial, прогресс и ETA оценки; карта — все расхождения; recall — эфемерность `/tmp`.
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test infra/spiral-home/test/*.test.mjs` — 35/35; `scripts/memory-health.test.mjs` — 3/3; `memory-search.test` + `memory-quality.test` + `service.test` — 71/71 вместе.
 - `memory-health --record` до догона: 43% (warn), история из 1 замера; после догона — см. финальный замер.
-- `links-check`, `check-secrets.sh`, `entity-registry-check`, `inventory --check`, `portal-sync`, `code-review-loop --check` — прогоняются перед PR; `ui-review` — чек-лист доступности/фокуса/форм (P1 нет; P3: вкладки без aria-controls, цель кнопки «Копировать» <44px).
+- `links-check` — чисто; `check-secrets.sh` — чисто; `entity-registry-check` — 0; `inventory --check` — актуален; `portal-sync` — обновлены; `code-review-loop --check` — чисто; `ui-review` — P1 нет (P3: вкладки без aria-controls, цель кнопки <44px).
 ## Открыто
 - Оперативно: догнать `memory-search`, `knowledge-map`, `recall` и лёгкий FTS5 после мержа; записать финальный замер истории.
 - Живой профиль: 0.7.0 подхватится после `git pull` и рестарта DSH (guard fail-closed); до этого UI показывает 0.6.0.
