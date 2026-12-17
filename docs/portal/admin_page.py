@@ -67,6 +67,7 @@ BODY = """
     <div class="ap-tile" id="t-ufw"><div class="k">ufw</div><div class="v" id="a-ufw">—</div><div class="s" id="a-ufw-sub">—</div></div>
     <div class="ap-tile" id="t-f2b"><div class="k">fail2ban</div><div class="v" id="a-f2b">—</div><div class="s" id="a-f2b-sub">—</div></div>
     <div class="ap-tile" id="t-audit"><div class="k">auditd</div><div class="v" id="a-audit">—</div><div class="s" id="a-audit-sub">—</div></div>
+    <div class="ap-tile" id="t-certs"><div class="k">Сертификаты</div><div class="v" id="a-certs">—</div><div class="s" id="a-certs-sub">—</div></div>
   </div>
 
   <div class="ap-card">
@@ -80,6 +81,7 @@ BODY = """
 
   <div class="ap-card">
     <h2>Firewall (ufw)</h2>
+    <p class="ap-note">Авто-изменение правил ufw отключено. Порядок: проверить правила → тест доступа (SSH/HTTPS) → применять вручную; так не заблокируем себя.</p>
     <p class="ap-note" id="a-ufw-defaults">—</p>
     <table>
       <thead><tr><th scope="col">Куда</th><th scope="col">Действие</th><th scope="col">Направление</th><th scope="col">Откуда</th></tr></thead>
@@ -148,7 +150,7 @@ BODY = """
     fetch('/admin/status.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (d) {
-        var h = d.host || {}, p = d.patches || {}, fw = d.firewall || {}, u = fw.ufw || {}, f = fw.fail2ban || {}, a = fw.auditd || {}, au = p.unattended_upgrades || {};
+        var h = d.host || {}, p = d.patches || {}, fw = d.firewall || {}, u = fw.ufw || {}, f = fw.fail2ban || {}, a = fw.auditd || {}, au = p.unattended_upgrades || {}, certs = d.certificates || {}, cl = certs.certs || [];
         txt('a-ts', fmt(d.ts));
         txt('a-os', h.os); txt('a-host', h.hostname);
         txt('a-kernel', h.kernel); txt('a-arch', (h.arch || '') + ' · ' + (h.cpus || '—') + ' CPU');
@@ -168,6 +170,17 @@ BODY = """
         txt('a-audit', a.active || '—');
         txt('a-audit-sub', 'правил: ' + (a.rules_count === undefined ? '—' : a.rules_count));
         setTile('t-audit', a.active !== 'active', false);
+        var minDays = null, certBad = false, certWarn = false, certParts = [];
+        for (var ci = 0; ci < cl.length; ci++) {
+          var c = cl[ci];
+          if (!c.ok) { certBad = true; certParts.push(c.domain + ': ошибка'); continue; }
+          if (minDays === null || c.days_left < minDays) minDays = c.days_left;
+          if (c.days_left < 14) certBad = true; else if (c.days_left < 30) certWarn = true;
+          certParts.push(c.domain + ': ' + c.days_left + ' дн.');
+        }
+        txt('a-certs', minDays === null ? '—' : String(minDays) + ' дн.');
+        txt('a-certs-sub', certParts.join(' · ') || 'нет данных');
+        setTile('t-certs', certBad, certWarn);
 
         var hostRows = [
           ['ОС', h.os + (h.version_id ? ' (' + h.version_id + (h.codename ? ' ' + h.codename : '') + ')' : '')],
@@ -180,7 +193,8 @@ BODY = """
           ['unattended-upgrades', (au.active || '—') + ' · ' + (au.enabled || '—') + ' · config: update=' + (au.config && au.config.periodic_update) + ', upgrade=' + (au.config && au.config.unattended_upgrade)],
           ['Trivy', p.trivy ? ('CRITICAL=' + p.trivy.critical + ', HIGH=' + p.trivy.high + ', fixable=' + p.trivy.fixable + ' · ' + fmt(p.trivy.at)) : 'нет отчёта'],
           ['Restore drill', p.restore_drill ? (p.restore_drill.result + ' · ' + p.restore_drill.at + ' · ' + p.restore_drill.seconds + ' с') : 'нет отчёта'],
-          ['Бэкапы патчей', (p.patch_backups || []).join(', ') || 'нет']
+          ['Бэкапы патчей', (p.patch_backups || []).join(', ') || 'нет'],
+          ['Сертификаты (мин. осталось)', minDays === null ? '—' : String(minDays) + ' дн. · проверено ' + fmt(certs.checked_at)]
         ];
         fillRows('a-host-rows', hostRows);
 

@@ -30,6 +30,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Trivy — установка, еженедельный скан, отчёт | `feat/trivy-1` | `.worktrees/trivy-1` | — | в работе | 2026-12-17 |
 | follow-up после ревью PR #981 — защита vision-guard и проверка итога без ИИ | `fix/no-ai-step-followup-1217` | `.worktrees/session-ai-visible-1217` | — | в работе | 2026-12-17 |
 | runtime-барьер vision/read_image и образ DSH с OCR | `feat/vision-guard-1216` | `.worktrees/vision-guard-1216` | — | в работе | 2026-12-17 |
+| Автоматика патчей и сертификаты на админ-странице | `feat/ops-auto-1` | `.worktrees/ops-auto-1` | — | в работе | 2026-12-17 |
 | Админ-страница портала (ОС, ядро, патчи, firewall, автоматика) | `feat/admin-page-1` | `.worktrees/admin-page-1` | — | в работе | 2026-12-17 |
 | История Plane — ротация секретов и restart-политика | `docs/history-plane-1` | `.worktrees/history-plane-1` | — | в работе | 2026-12-17 |
 | История Trivy, Spiral UI, autoContinue и рамки handoff | `docs/history-live-1` | `.worktrees/history-live-1` | — | в работе | 2026-12-17 |

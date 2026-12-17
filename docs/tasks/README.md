@@ -102,3 +102,8 @@ loop.md — суждение, не в таймере).  и откат — `cross
 - `admin.html` (группа «Инфраструктура») показывает ОС/ядро, доступные apt-обновления и `unattended-upgrades`, Trivy/restore-drill, ufw/правила, fail2ban/auditd, systemd-таймеры и установленные скрипты.
 - Данные пишет тот же host-сборщик `stratum-dispatcher-collect.timer` раз в 60 с в `/admin/status.json` (секретов нет); страница обновляется сама раз в 30 с.
 - Автоматика сейчас: `unattended-upgrades` + apt-таймеры, `trivy-scan.timer` (еженедельно), `restore-drill.timer` (квартал), `audit.timer`, `stratum-backup.timer`, `stratum-dispatcher-collect/alerts`; ufw/fail2ban — активные службы со статичными правилами, полный `host-patch-upgrade.sh --apply` — по скрипту/запросу.
+
+## Автоматика и firewall (17.12.2026, уточнение)
+
+- Полное `apt upgrade` — ежемесячный таймер `stratum-host-patches.timer` (первое воскресенье 04:30, Persistent, бэкап в `/srv/stratum/volume/inbox/backups/*-host-patches`); **без авто-перезагрузки** — `reboot_required` показывает `admin.html` и шлёт алерт. Ставится `node scripts/deploy-host-patches.mjs --apply`.
+- ufw: авто-применения правил **нет и не будет** — только вручную: проверить правила/доступ (SSH/HTTPS), затем применять; напоминание выведено на `admin.html`. `admin.html` также показывает сроки сертификатов (алерты `cert_expiring`/`cert_check_failed` при <14 дней/ошибке).
