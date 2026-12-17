@@ -80,3 +80,15 @@ node scripts/compose-secrets-scan.mjs --check --out var/compose-secrets.json
   RABBITMQ_DEFAULT_PASS@46 (env-add). **Применено 17.12** (PR #960, merge `cfc88f5e`): beszel — 2, plane — 5;
   `compose-secrets-scan --check` → `hits=0`; бэкап `20261217T085941Z-secrets-migrate`; значения сохранены,
   ротация — следующий шаг; история — `docs/history/2026-12-17-secrets-migration.md`.
+
+## Ротация секретов Plane (17.12.2026)
+
+- Скрипт `scripts/plane-secrets-rotate.mjs`: `--plan` (только имена ключей и их наличие),
+  `--apply [--keys postgres,rabbitmq]` (бэкап 600 → смена пароля в живой БД/брокере через
+  stdin-скрипты без значений в argv → Portainer Env `POSTGRES_PASSWORD` / `RABBITMQ_DEFAULT_PASS`
+  → проверка HTTP и новыми паролями; при ошибке — авто-откат), `--rollback <каталог>`.
+- Тест `scripts/plane-secrets-rotate.test.mjs` — 7/7 (mock Portainer/ssh; значения не печатаются).
+- **Ещё не входит:** `MINIO_ROOT_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+  (связаны с root-пользователем MinIO/Silo и литералом `MINIO_ROOT_USER` в live-compose) и
+  beszel `KEY`/`TOKEN` (пара hub↔agent, меняется через UI/перевыпуск агента). Их ротация —
+  отдельным планом/окном; значения пока действуют прежние.
