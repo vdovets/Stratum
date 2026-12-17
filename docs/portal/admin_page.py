@@ -80,6 +80,13 @@ BODY = """
   </div>
 
   <div class="ap-card">
+    <h2>Firewall — самообучение (только рекомендации)</h2>
+    <p class="ap-note" id="a-fw-note">—</p>
+    <p class="ap-note" id="a-fw-ports">—</p>
+    <ul class="ap-alerts" id="a-fw-recs"></ul>
+  </div>
+
+  <div class="ap-card">
     <h2>Firewall (ufw)</h2>
     <p class="ap-note">Авто-изменение правил ufw отключено. Порядок: проверить правила → тест доступа (SSH/HTTPS) → применять вручную; так не заблокируем себя.</p>
     <p class="ap-note" id="a-ufw-defaults">—</p>
@@ -150,7 +157,7 @@ BODY = """
     fetch('/admin/status.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (d) {
-        var h = d.host || {}, p = d.patches || {}, fw = d.firewall || {}, u = fw.ufw || {}, f = fw.fail2ban || {}, a = fw.auditd || {}, au = p.unattended_upgrades || {}, certs = d.certificates || {}, cl = certs.certs || [];
+        var h = d.host || {}, p = d.patches || {}, fw = d.firewall || {}, u = fw.ufw || {}, f = fw.fail2ban || {}, a = fw.auditd || {}, au = p.unattended_upgrades || {}, certs = d.certificates || {}, cl = certs.certs || [], fl = fw.learning || {};
         txt('a-ts', fmt(d.ts));
         txt('a-os', h.os); txt('a-host', h.hostname);
         txt('a-kernel', h.kernel); txt('a-arch', (h.arch || '') + ' · ' + (h.cpus || '—') + ' CPU');
@@ -194,6 +201,9 @@ BODY = """
           ['Trivy', p.trivy ? ('CRITICAL=' + p.trivy.critical + ', HIGH=' + p.trivy.high + ', fixable=' + p.trivy.fixable + ' · ' + fmt(p.trivy.at)) : 'нет отчёта'],
           ['Restore drill', p.restore_drill ? (p.restore_drill.result + ' · ' + p.restore_drill.at + ' · ' + p.restore_drill.seconds + ' с') : 'нет отчёта'],
           ['Бэкапы патчей', (p.patch_backups || []).join(', ') || 'нет'],
+          ['NTP / часовой пояс', (h.ntp_synchronized === null || h.ntp_synchronized === undefined ? '—' : (h.ntp_synchronized ? 'синхронизирован' : 'НЕ синхронизирован')) + ' · ' + (h.timezone || '—')],
+          ['Failed systemd units', (h.failed_units || []).join(', ') || 'нет'],
+          ['Сервисы к перезапуску (needrestart)', (h.needrestart_services || []).join(', ') || 'нет'],
           ['Сертификаты (мин. осталось)', minDays === null ? '—' : String(minDays) + ' дн. · проверено ' + fmt(certs.checked_at)]
         ];
         fillRows('a-host-rows', hostRows);
@@ -202,6 +212,18 @@ BODY = """
         fillRows('a-ufw-rows', (u.rules || []).map(function (r) { return [r.to, r.action, r.direction, r.from]; }));
         fillRows('a-f2b-rows', (f.jails || []).map(function (j) { return [j.name, j.currently_banned, j.total_banned, j.currently_failed, j.total_failed]; }));
         txt('a-audit-note', 'auditd: ' + (a.active || '—') + '/' + (a.enabled || '—') + ', правил ' + (a.rules_count === undefined ? '—' : a.rules_count) + '. Установленные скрипты: ' + ((d.automation && d.automation.scripts) || []).join(', '));
+        txt('a-fw-note', 'авто-применение: ' + (fl.auto_apply ? 'да' : 'нет') + ' · ' + (fl.note || '') + ' · проверено ' + fmt(fl.checked_at));
+        txt('a-fw-ports', 'публичные: ' + ((fl.public_ports || []).join(', ') || '—') + ' · внутренние: ' + ((fl.internal_ports || []).join(', ') || '—') + ' · разрешено ufw: ' + ((fl.ufw_allowed_ports || []).join(', ') || '—') + ' · разобрано блокировок: ' + (fl.blocks_analyzed === undefined ? '—' : fl.blocks_analyzed));
+        var recBox = el('a-fw-recs'); if (recBox) {
+          while (recBox.firstChild) recBox.removeChild(recBox.firstChild);
+          var recs = fl.recommendations || [];
+          for (var ri = 0; ri < recs.length; ri++) {
+            var rli = document.createElement('li');
+            rli.textContent = '• ' + recs[ri].title + ' — ' + (recs[ri].detail || '');
+            recBox.appendChild(rli);
+          }
+          if (!recs.length) { var rli0 = document.createElement('li'); rli0.textContent = 'рекомендаций нет'; recBox.appendChild(rli0); }
+        }
         fillRows('a-timers', ((d.automation && d.automation.timers) || []).map(function (t) { return [t.unit, t.active, t.enabled, fmt(t.last), fmt(t.next), t.activates || '—']; }));
         txt('a-scripts', 'Скрипты /usr/local/bin: ' + (((d.automation || {}).scripts) || []).join(', '));
 
