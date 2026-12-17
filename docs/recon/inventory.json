@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T12:26:50.174Z",
-  "commit": "db011d64",
+  "generatedAt": "2026-12-17T12:31:46.241Z",
+  "commit": "a43ea4eb",
   "totals": {
     "files": 2108,
-    "bytes": 20199926,
+    "bytes": 20201602,
     "byType": {
       "docs": 949,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 89
     },
     "typeBytes": {
-      "docs": 7554000,
+      "docs": 7555676,
       "other": 224935,
       "config": 721340,
       "code": 3888094,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "90a2d8556cd422a22a4d90e57c87185bb8da91d631b9aeab9bcfca77a2139e11"
+    "hash": "18dab2e41efce1928d6df5ed2c0ab7aec727af191bdf9f2cdadd70a1079a6ded"
   },
   "modules": [
     {
@@ -767,8 +767,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 274760,
-      "sha256": "2e81bc6735da9f3ea3f450cc15194d128f7ffbd07c454ba738d5c6f684e9df5c"
+      "bytes": 275568,
+      "sha256": "178dea094583e2bf7710a2905b48be6b7544b6854bce4435a9b88a3a2fe068fd"
     },
     {
       "path": "docs/backup-checks.md",
@@ -2033,8 +2033,8 @@
     {
       "path": "docs/history/tgbridge-groups-tools-1.20-2026-12-09.md",
       "type": "docs",
-      "bytes": 3777,
-      "sha256": "a54dd892c5b817fd8033a52ffaa7905210fb6d6a4bc54f9e0aca905dc45fafaa"
+      "bytes": 4569,
+      "sha256": "b70ec77caff11046660c82e891108c540a32cd50c564820cb109d72e9bd70b04"
     },
     {
       "path": "docs/history/topics-dashboard-1.14-2026-12-07.md",
@@ -3851,8 +3851,8 @@
     {
       "path": "docs/sessions/2026-12-09-tgbridge-groups.md",
       "type": "docs",
-      "bytes": 5755,
-      "sha256": "c497ee99c12a41bda696d0079c13ce35325394230b7e62d101e0cc7e493cf0dd"
+      "bytes": 6083,
+      "sha256": "2e5c2fc685703474096631fabac0c84955ea30228421c8ad5e5b6725a7761806"
     },
     {
       "path": "docs/sessions/2026-12-09-triplex-7.md",
@@ -5219,8 +5219,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 43367,
-      "sha256": "ca7f3feaee86b3b41501455803c205acce458aa5fc05db27e2a00de1d2fbdd66"
+      "bytes": 43115,
+      "sha256": "aacaf0018b463912a163c35bbe0ebfb1b4717583a3dacabd982a1b5e74894cb5"
     },
     {
       "path": "docs/share-sheet-ios.md",
