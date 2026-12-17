@@ -21,6 +21,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Handoff 17.12 — budget, NPM keepalive, drift и secrets | `feat/session-budget-1` | `.worktrees/session-budget-1` | — | в работе | 2026-12-17 |
 | Handoff 17.12 — live-выкладка, auditd, бренд Spiral UI | `feat/handoff-part2-1` | `.worktrees/handoff-part2-1` | — | в работе | 2026-12-17 |
 | Handoff 17.12 — миграция секретов (итог), патчи хоста, ревизия ключей | `feat/handoff-part3-1` | `.worktrees/handoff-part3-1` | — | в работе | 2026-12-17 |
+| Handoff-рамка — динамический размер и видимый кеш | `feat/handoff-banner-ui-1` | `.worktrees/handoff-banner-ui-1` | — | в работе | 2026-12-17 |
 | Literal-секреты live-compose → Portainer Env (P1.1) | `feat/secrets-migrate-1` | `.worktrees/secrets-migrate-1` | — | в работе | 2026-12-17 |
 | NPM upstream keepalive — фикс дубля proxy_http_version | `fix/npm-upstream-keepalive-1` | `.worktrees/npm-upstream-fix-1` | — | в работе | 2026-12-17 |
 | Restore-drill из restic — скрипт, таймер, проверка | `feat/restore-drill-1` | `.worktrees/restore-drill-1` | — | в работе | 2026-12-17 |
