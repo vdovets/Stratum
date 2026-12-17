@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T09:27:01.868Z",
+  "updated": "2026-12-17T10:21:07.381Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -182,17 +182,18 @@
       "path": "infra/dsh-reconnect",
       "test": "node --test infra/dsh-reconnect/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:32.185Z",
-      "testsSummary": "pass 19, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "testsAt": "2026-12-17T10:21:07.280Z",
+      "testsSummary": "pass 20, fail 0",
+      "review": "pass",
+      "reviewNote": "self-review: quiet mode via autoContinue; same-origin state fetch; 20 tests pass",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 14,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "testsStreak": 15,
+      "reviewStreak": 2,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-17T10:21:07.381Z"
     },
     {
       "id": "dsh-registry",

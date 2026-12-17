@@ -1,21 +1,21 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-17T09:27:13.871Z · коммит fa165043
-Файлов: 2053 · байт: 19839652 · модулей/PL: 37 (с кодом 28) · страниц портала: 67 · сущностей реестра: 371
-Хеш проекта: 2f1dbaf5685636555fcc1393ef5114410a3199ad7f11c54c10b88ca529542097
+Снимок: 2026-12-17T10:22:20.198Z · коммит e4200578
+Файлов: 2055 · байт: 19857299 · модулей/PL: 37 (с кодом 28) · страниц портала: 67 · сущностей реестра: 371
+Хеш проекта: 368e4f7e5e2d57c50b67823f2f90587cc9ee8963679276ebcfe7079792f9f59e
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 97 | 5818499 |
-| code | 408 | 3770875 |
-| config | 251 | 707411 |
+| code | 409 | 3774766 |
+| config | 251 | 710934 |
 | data | 2 | 158790 |
-| docs | 914 | 7371494 |
+| docs | 915 | 7380888 |
 | other | 33 | 222807 |
-| shell | 88 | 330822 |
-| tests | 260 | 1458954 |
+| shell | 88 | 331081 |
+| tests | 260 | 1459534 |
 
 ## Модули
 
@@ -36,7 +36,7 @@
 | PL-13 | @stratum/push | 0.1.1 | 14 | d68bcee8e8f8 | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
 | PL-14 | @stratum/question-telegram | 0.1.0 | 9 | b92d42792d78 | ✅ установлен и активен 07.12, `link:/workspace/infra/questions-plugin` |
 | PL-15 | @stratum/tags | 0.1.1 | 17 | 1b183cd2a5ed | ✅ готово в `infra/dsh-tags`, установка — шаг деплоя 1.18.0 |
-| PL-16 | @stratum/reconnect | 0.1.1 | 9 | 218abf56c4c8 | ✅ 0.1.1 выложено 10.12 (PR #360, squash f34a1e8): `link:/workspace/infra/dsh-rec |
+| PL-16 | @stratum/reconnect | 0.1.2 | 9 | af8fd4d4d0e6 | ✅ 0.1.1 выложено 10.12 (PR #360, squash f34a1e8): `link:/workspace/infra/dsh-rec |
 | PL-17 | @stratum/registry | 0.1.0 | 9 | 18112041f270 | ✅ 14.12: установлен в профиль (`application: applied`), мост 1.32.0 выложен, `GE |
 | PL-18 | @stratum/spiral-home | 0.6.0 | 28 | 84ffc62bca5d | 🕓 0.6.0: вкладка «Память» + `memory.mjs` и `memory.test.mjs`; тесты 34; PR feat |
 | PL-19 | @stratum/session-folders | 0.1.0 | 10 | 0d27f3181a77 | ✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Play |
@@ -54,7 +54,7 @@
 | PL-31 | @stratum/agent-diet | 0.1.0 | 8 | 390735dbd950 | 🕓 2026-12-16: пакет+тесты; в профиль не включён |
 | PL-32 | @stratum/deferred-tools | 0.3.0 | 7 | ea93cf93aa49 | ✅ 2026-12-16: live 12 инструментов/4316 токенов |
 | PL-33 | @stratum/spiral-guards | 0.1.0 | 7 | 4d50a0ab2af4 | 🕓 2026-12-16: live-плагин; маршрут ok после синхронизации /workspace |
-| PL-34 | @stratum/token-tweaks | 0.2.2 | 9 | 2912d5f5b2d0 | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
+| PL-34 | @stratum/token-tweaks | 0.2.3 | 9 | 4475f7c25726 | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
 | PL-35 | @stratum/session-handoff | 0.2.2 | 8 | 291ad81e5ae5 | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
 | PL-36 | @stratum/one-gate | 0.1.2 | 9 | 4867ec781c84 | 🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа |
 | PL-37 | @stratum/memory-local | 0.1.0 | 9 | d98287999fcf | 🕓 2026-12-16: пакет+тесты 6/6; установка — после мержа скриптом `dsh-install-pl |

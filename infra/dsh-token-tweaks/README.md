@@ -9,3 +9,5 @@
 - Откат: снять плагин или вернуть галки; базовые значения сервисов запоминаются при запуске.
 - **ИИ-разгрузка (0.2.1):** вторая вкладка «ИИ-разгрузка» с галками `localAiEnabled`, `localAiHandoff`, `localAiDebts`, `localAiFacts`, `localAiExplain`, `localAiReport`; по умолчанию задачи выключены (мастер включён). `ai.mjs` — задачи qwen2.5:1.5b с таймаутом 30 с (handoff 12 с), num_predict 120 и детерминированным фолбэком; маршрут `POST /api/stratum-token-tweaks/ai/run`, CLI `node scripts/local-ai-tasks.mjs <handoff|debts|facts|explain|report>`; A/B и handoff читают те же галки.
 - Тесты: `node --test test/*.test.mjs`.
+
+- **0.2.3:** галка `autoContinue` («Тихие рестарты и разрывы») — по умолчанию включена; `scripts/prompt-session.mjs` не досылает промт при выключенной галке, `@stratum/reconnect` показывает чип связи только при выключенной.
