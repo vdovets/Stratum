@@ -62,6 +62,7 @@ test('apply: patched configs, upstreams with keepalive, http_top include', () =>
   assert.doesNotMatch(c1, /include conf\.d\/include\/proxy\.conf;/)
   assert.match(c1, /proxy_pass http:\/\/stratum_up_1\$request_uri;/)
   assert.match(c1, /proxy_set_header Connection \$stratum_connection_upgrade;/)
+  assert.equal((c1.match(/proxy_http_version 1\.1;/g) || []).length, 1)
   assert.match(c1, /proxy_set_header Host \$forward_host;/)
   assert.match(c1, /add_header X-Served-By \$host;/)
   const c2 = readFileSync(join(root, 'nginx/proxy_host/2.conf'), 'utf8')
@@ -140,6 +141,15 @@ test('unknown config format is rejected before writing', () => {
   assert.match(r.stderr, /формат не распознан/)
   assert.equal(readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8'), original1)
   assert.equal(existsSync(join(root, 'nginx/custom/upstreams.conf')), false)
+})
+
+test('conf without proxy_http_version gets it once', () => {
+  const root = setup()
+  writeFileSync(join(root, 'nginx/proxy_host/1.conf'), CONF('stub').replace(/    proxy_http_version 1\.1;\n/, ''))
+  const r = run(root, ['--apply'])
+  assert.equal(r.status, 0, r.stderr)
+  const c1 = readFileSync(join(root, 'nginx/proxy_host/1.conf'), 'utf8')
+  assert.equal((c1.match(/proxy_http_version 1\.1;/g) || []).length, 1)
 })
 
 test('status reports counts without failing', () => {
