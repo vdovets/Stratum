@@ -32,6 +32,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | runtime-барьер vision/read_image и образ DSH с OCR | `feat/vision-guard-1216` | `.worktrees/vision-guard-1216` | — | в работе | 2026-12-17 |
 | Автоматика патчей и сертификаты на админ-странице | `feat/ops-auto-1` | `.worktrees/ops-auto-1` | — | в работе | 2026-12-17 |
 | Админ-страница портала (ОС, ядро, патчи, firewall, автоматика) | `feat/admin-page-1` | `.worktrees/admin-page-1` | — | в работе | 2026-12-17 |
+| Админ-страница — проверка доступа, inode/SMART, SLO и тренды | `feat/admin-plus-1` | `.worktrees/admin-plus-1` | — | в работе | 2026-12-17 |
 | История Plane — ротация секретов и restart-политика | `docs/history-plane-1` | `.worktrees/history-plane-1` | — | в работе | 2026-12-17 |
 | История Trivy, Spiral UI, autoContinue и рамки handoff | `docs/history-live-1` | `.worktrees/history-live-1` | — | в работе | 2026-12-17 |
 | История автоматики патчей, сертификатов и firewall | `docs/history-ops-auto-1` | `.worktrees/history-ops-auto-1` | — | в работе | 2026-12-17 |

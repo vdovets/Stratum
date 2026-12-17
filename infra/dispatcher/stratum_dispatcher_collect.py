@@ -354,8 +354,27 @@ def host_admin_info(now):
                 need_restart.append(l.split(':', 1)[1].strip())
     except Exception:
         pass
+    inodes = {}
+    try:
+        stv = os.statvfs('/')
+        if stv.f_files:
+            inodes = {'total': stv.f_files, 'free': stv.f_ffree,
+                      'used_pct': round((stv.f_files - stv.f_ffree) * 100.0 / stv.f_files, 1)}
+    except Exception:
+        pass
+    block_devices = []
+    try:
+        rcb, sob, _ = run(['lsblk', '-dn', '-o', 'NAME,SIZE,TYPE,MODEL'], timeout=5)
+        if rcb == 0:
+            block_devices = [l.strip() for l in sob.splitlines() if l.strip()][:10]
+    except Exception:
+        pass
+    smart = {'available': bool(shutil.which('smartctl')), 'note': None if shutil.which('smartctl') else 'smartctl не установлен; SMART не читается'}
     return {
         'hostname': u.nodename,
+        'inodes': inodes,
+        'block_devices': block_devices,
+        'smart': smart,
         'ntp_synchronized': ntp,
         'timezone': tz,
         'failed_units': failed_units,
@@ -762,6 +781,100 @@ def firewall_learning_info(now):
     return data
 
 
+def tcp_open(host, port, timeout=3):
+    try:
+        sock = socket.create_connection((host, port), timeout=timeout)
+        sock.close()
+        return True
+    except Exception:
+        return False
+
+
+def access_admin_info(now):
+    checks = []
+    for name, url in [
+        ('https_core', 'https://core.offlinenet.io/'),
+        ('https_agents', 'https://agents.offlinenet.io/'),
+        ('https_plane', 'https://plane.offlinenet.io/'),
+        ('https_infra', 'https://infra.offlinenet.io/'),
+    ]:
+        code = http_code(url)
+        ok = code.isdigit() and code != '000' and int(code) < 500
+        checks.append({'name': name, 'url': url, 'code': code, 'ok': ok})
+    for name, port in [('ssh_local', 2222), ('https_local', 443)]:
+        checks.append({'name': name, 'url': '127.0.0.1:%d' % port, 'code': 'tcp', 'ok': tcp_open('127.0.0.1', port)})
+    return {'checked_at': now.isoformat(timespec='seconds'), 'checks': checks, 'all_ok': all(c['ok'] for c in checks)}
+
+
+def trends_slo_info(now):
+    rows = []
+    try:
+        with open(HISTORY_FILE, encoding='utf-8') as f:
+            lines = f.readlines()[-5000:]
+        for line in lines:
+            try:
+                row = json.loads(line)
+                t = datetime.fromisoformat(str(row.get('ts', '')).replace('Z', '+00:00'))
+                row['_t'] = t
+                rows.append(row)
+            except Exception:
+                continue
+    except Exception:
+        pass
+    cutoff = now - timedelta(hours=24)
+    samples = [r for r in rows if r.get('_t') and r['_t'] >= cutoff]
+    if not samples:
+        samples = rows[-100:]
+    trends = {}
+    if len(samples) >= 2:
+        a, b = samples[0], samples[-1]
+        def gib(v):
+            try:
+                return round(float(v) / GiB, 2)
+            except Exception:
+                return None
+        trends = {
+            'mem_available_gib_from': gib(a.get('mem_avail')), 'mem_available_gib_to': gib(b.get('mem_avail')),
+            'swap_used_gib_from': gib(a.get('swap_used')), 'swap_used_gib_to': gib(b.get('swap_used')),
+            'running_from': a.get('running'), 'running_to': b.get('running'),
+            'restarting_sum': sum(int(r.get('restarting') or 0) for r in samples),
+            'unhealthy_sum': sum(int(r.get('unhealthy') or 0) for r in samples),
+        }
+    total = len(samples)
+    bad = sum(1 for r in samples if int(r.get('restarting') or 0) > 0 or int(r.get('unhealthy') or 0) > 0)
+    health = round((total - bad) * 100.0 / total, 3) if total else None
+    http_total = 0
+    http_bad = 0
+    for r in samples:
+        svc = r.get('services')
+        if not isinstance(svc, dict):
+            continue
+        for key in ('agents_http', 'plane_http'):
+            val = str(svc.get(key) or '000')
+            http_total += 1
+            if not (val.isdigit() and val != '000' and int(val) < 500):
+                http_bad += 1
+    http_ok = round((http_total - http_bad) * 100.0 / http_total, 3) if http_total else None
+    target = 99.5
+    def burn(success):
+        if success is None:
+            return None
+        return round((100.0 - success) / (100.0 - target), 2)
+    return {
+        'window_hours': 24,
+        'samples': total,
+        'trends': trends,
+        'slo': {
+            'target_pct': target,
+            'health_success_pct': health,
+            'health_burn_rate': burn(health),
+            'http_success_pct': http_ok,
+            'http_burn_rate': burn(http_ok),
+            'http_samples': http_total,
+        },
+    }
+
+
 def admin_info(now):
     return {
         'ts': now.isoformat(timespec='seconds'),
@@ -775,6 +888,8 @@ def admin_info(now):
             'learning': firewall_learning_info(now),
         },
         'certificates': certs_admin_info(now),
+        'access': access_admin_info(now),
+        'trends_slo': trends_slo_info(now),
         'automation': automation_admin_info(),
     }
 
@@ -912,6 +1027,9 @@ def main():
             alert('cert_check_failed', 'warning', 'сертификат %s: проверка не удалась' % c.get('domain'))
         elif c.get('days_left') is not None and c['days_left'] < 14:
             alert('cert_expiring', 'warning', 'сертификат %s истекает через %.1f дн.' % (c.get('domain'), c['days_left']))
+    bad_access = [c['name'] for c in admin.get('access', {}).get('checks', []) if not c.get('ok')]
+    if bad_access:
+        alert('admin_access_down', 'warning', 'проверка доступа не прошла: ' + ', '.join(bad_access))
     fl = admin.get('firewall', {}).get('learning', {})
     if fl.get('new_public_ports'):
         alert('fw_new_public_port', 'warning', 'новые внешние порты: ' + ', '.join(str(x) for x in fl['new_public_ports']))
@@ -919,7 +1037,7 @@ def main():
         alert('fw_port_without_rule', 'warning', 'порт(ы) слушают снаружи без ALLOW: ' + ', '.join(str(x) for x in fl['missing_rule_ports']))
 
     admin_doc = dict(admin)
-    admin_doc['alerts'] = [a for a in alerts if a['code'] in ('ufw_off', 'fail2ban_off', 'auditd_off', 'unattended_off', 'reboot_required', 'cert_expiring', 'cert_check_failed', 'fw_new_public_port', 'fw_port_without_rule')]
+    admin_doc['alerts'] = [a for a in alerts if a['code'] in ('ufw_off', 'fail2ban_off', 'auditd_off', 'unattended_off', 'reboot_required', 'cert_expiring', 'cert_check_failed', 'fw_new_public_port', 'fw_port_without_rule', 'admin_access_down')]
     doc = {
         'ts': now.isoformat(timespec='seconds'),
         'ts_msk': now.astimezone(MSK).strftime('%Y-%m-%d %H:%M:%S MSK'),
@@ -962,6 +1080,7 @@ def main():
                     'steal': steal_pct, 'running': cont['running'],
                     'restarting': cont['restarting'], 'unhealthy': cont['unhealthy'],
                     'alerts': len(alerts), 'top_mem': cont['top_mem'][:3],
+                    'services': services,
                 }, ensure_ascii=False) + '\n')
             if os.path.getsize(HISTORY_FILE) > 2 * 1024 * 1024:
                 with open(HISTORY_FILE, encoding='utf-8') as f:
