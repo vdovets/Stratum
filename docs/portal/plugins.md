@@ -21,7 +21,7 @@
 | `@stratum/approval-telegram` | 0.3.0 | подтверждения в вебе, бот — запасной канал | `approval-telegram` |
 | `@stratum/question-telegram` | 0.1.0 | вопросы агента в вебе и боте, кто ответил первым | `question-telegram` |
 | `@stratum/push` | 0.1.1 | Web Push на телефон; heartbeat видимости вкладки пересылается мосту | `stratum-push` |
-| `@stratum/pwa-brand` | 0.3.0 | манифест, иконки и имя на домашнем экране PWA | `stratum-pwa-brand` |
+| `@stratum/pwa-brand` | 0.4.0 | Spiral UI в сайдбаре (Spiral UI + «Математика внутри»), манифест, иконки и имя на домашнем экране PWA | `stratum-pwa-brand` |
 | `@stratum/tags` | 0.1.0 | окно тегов в шапке сессии через мост, с аудитом | `stratum-tags` |
 | `@stratum/reconnect` | 0.1.1 | чип статуса и переподключение веба/PWA после рестарта | `stratum-reconnect` |
 | `@stratum/dsh-stratum-mcp` | 0.1.0 | MCP-мост «Stratum»: только чтение журнала и снимка рынка; бандл удалён из профиля 16.12, инструменты идут через MCP-шлюз | `stratum-mcp` |

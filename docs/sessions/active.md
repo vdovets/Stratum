@@ -25,6 +25,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | NPM upstream keepalive — фикс дубля proxy_http_version | `fix/npm-upstream-keepalive-1` | `.worktrees/npm-upstream-fix-1` | — | в работе | 2026-12-17 |
 | Restore-drill из restic — скрипт, таймер, проверка | `feat/restore-drill-1` | `.worktrees/restore-drill-1` | — | в работе | 2026-12-17 |
 | Restore-drill — живой прогон и отчёт | `docs/restore-drill-live-1` | `.worktrees/restore-drill-live-1` | — | в работе | 2026-12-17 |
+| Spiral UI — бренд в сайдбаре (плагин pwa-brand 0.4.0) | `feat/brand-spiral-ui-1` | `.worktrees/brand-spiral-ui-1` | — | в работе | 2026-12-17 |
 | Trivy — установка, еженедельный скан, отчёт | `feat/trivy-1` | `.worktrees/trivy-1` | — | в работе | 2026-12-17 |
 | Патчи хоста stratum — применение и история | `docs/patches-live-1` | `.worktrees/patches-live-1` | — | в работе | 2026-12-17 |
 | Перезагрузка хоста stratum — итог и история | `docs/host-reboot-1` | `.worktrees/host-reboot-1` | — | в работе | 2026-12-17 |

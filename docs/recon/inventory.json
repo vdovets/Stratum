@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T09:21:25.493Z",
-  "commit": "826d8b77",
+  "generatedAt": "2026-12-17T09:24:45.669Z",
+  "commit": "9949dc86",
   "totals": {
-    "files": 2050,
-    "bytes": 19830543,
+    "files": 2053,
+    "bytes": 19839021,
     "byType": {
-      "docs": 913,
+      "docs": 914,
       "other": 33,
       "config": 251,
-      "code": 407,
-      "tests": 259,
+      "code": 408,
+      "tests": 260,
       "assets": 97,
       "data": 2,
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7365924,
+      "docs": 7371066,
       "other": 222807,
-      "config": 706997,
-      "code": 3769286,
-      "tests": 1457418,
+      "config": 707208,
+      "code": 3770875,
+      "tests": 1458954,
       "assets": 5818499,
       "data": 158790,
       "shell": 330822
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "d5ca312e88dd3549247b7855a978854c300af16d5520710b31ed9dd53b746163"
+    "hash": "a25dd5f1dd73bc58a5157db620ad6896f502b03774335183a2adc36f4c67696c"
   },
   "modules": [
     {
@@ -159,13 +159,13 @@
     {
       "id": "PL-10",
       "name": "@stratum/pwa-brand",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "path": "infra/dsh-pwa",
-      "description": "Stratum branding for the DSH Web PWA: manifest, icons and the home-screen title",
+      "description": "Spiral UI branding for the DSH Web PWA: sidebar brand, manifest, icons and the home-screen title",
       "status": "✅ установлен 06.12, владелец проверил на iPhone",
-      "files": 24,
-      "bytes": 1613400,
-      "hash": "5fb8e28658adbd72c66806ab95a43a0165e4c86c525db0629a2514468b4f8938",
+      "files": 26,
+      "bytes": 1618265,
+      "hash": "5dd79435b31e79d9313f5af6490cefa7045e87565d7c5b634bbc7bcef20bce2b",
       "source": "package"
     },
     {
@@ -785,8 +785,8 @@
     {
       "path": "docs/brand.md",
       "type": "docs",
-      "bytes": 19353,
-      "sha256": "225c23dd94ef58ea562f78727a9470ded0244620e81e9e95b58785ce4311569d"
+      "bytes": 19584,
+      "sha256": "ecd22599106dd152fbbbe18b22bf4b1a3f951fc5256f33ec5c3c5d8f9cd65a4a"
     },
     {
       "path": "docs/changes/2026-12-14-e2-guards.json",
@@ -995,8 +995,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 110716,
-      "sha256": "11e37bd74b3e092021a2e9de02490bd992f2900dbc910ce7f8f94694670f439b"
+      "bytes": 111383,
+      "sha256": "604e0b150b60b708c444f561e380fbb909ff4c680c077e9f873c92bdb1400c5b"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2693,8 +2693,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 47445,
-      "sha256": "f3ce0dc68793ce2a007e51acdb1c2a4a8b1672d507713fcb6ed51e398761b766"
+      "bytes": 47528,
+      "sha256": "14b9888e45819ca9bae7c47d7f4e67d85b3ae25f8fa54da2a6590caadb3e811d"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -4947,6 +4947,12 @@
       "sha256": "8b22a822d7c89285bb892ae8f491df5a3e98d77d1ec7aec36c0298ac0d283e3b"
     },
     {
+      "path": "docs/sessions/2026-12-17-brand-spiral-ui-1.md",
+      "type": "docs",
+      "bytes": 2455,
+      "sha256": "3f81964828631dbdd17af282714b62298b8457406e1034d151ef65e12bab2105"
+    },
+    {
       "path": "docs/sessions/2026-12-17-handoff-part2-1.md",
       "type": "docs",
       "bytes": 3198,
@@ -5009,8 +5015,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 40220,
-      "sha256": "52c1c7f98b900f7f04f01f1329011f61be8b14418391d67713c91b162a93e4bc"
+      "bytes": 40397,
+      "sha256": "3125055183b9148df5b2034b160c66ad7a64c4b983f84e51c108c23ae7da1891"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6387,6 +6393,12 @@
       "sha256": "1e20380375b73ebe7253bdc6662dc93ff2bda12f894d66b5c093933d83e01c77"
     },
     {
+      "path": "infra/dsh-pwa/client.js",
+      "type": "code",
+      "bytes": 1589,
+      "sha256": "04f44a7b8f48f3bf2b17aec59bb8ae6e9a9fd379f81bf7ab5d2fbb02bdb7ef14"
+    },
+    {
       "path": "infra/dsh-pwa/cordis.patch.yml",
       "type": "config",
       "bytes": 71,
@@ -6407,20 +6419,26 @@
     {
       "path": "infra/dsh-pwa/package.json",
       "type": "config",
-      "bytes": 517,
-      "sha256": "bc8b7c5f664a131f49a8c71f233f673747f311da87755d179473a3bec62178fa"
+      "bytes": 728,
+      "sha256": "2d64beec1c43e0b117e52577b037ecbd0d2f96b48ab0bc5b35694dca4760e47a"
     },
     {
       "path": "infra/dsh-pwa/README.md",
       "type": "docs",
-      "bytes": 5390,
-      "sha256": "55c0f0dee2327859441685722d6982d64169ceb0c029c36bdabed223b48db44e"
+      "bytes": 6919,
+      "sha256": "dc5e3971713bac373c04d39e97abde4a4e9431700f045e540db200e6c348e716"
     },
     {
       "path": "infra/dsh-pwa/test/brand.test.mjs",
       "type": "tests",
       "bytes": 7983,
       "sha256": "6817c4bf9f48326face720fbc33a37f0b95d559a2e5c3b8c80ab85a6241bea45"
+    },
+    {
+      "path": "infra/dsh-pwa/test/client.test.mjs",
+      "type": "tests",
+      "bytes": 1536,
+      "sha256": "89d69526384595dd348167c6b1f4e378340092ba390c378f070002abbaa77026"
     },
     {
       "path": "infra/dsh-reconnect/CHANGELOG.md",
