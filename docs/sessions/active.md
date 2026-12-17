@@ -61,6 +61,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Утренний дайджест 05:00 МСК и runbook’и инцидентов | `feat/digest-runbook-1` | `.worktrees/digest-runbook-1` | — | в работе | 2026-12-17 |
 | Фикс корня дайджеста для таймера | `fix/digest-root-1` | `.worktrees/fix-digest-root-1` | — | в работе | 2026-12-17 |
 | журнал — дневной выпуск 2026-12-17 | `journal/2026-12-17-12` | `.worktrees/journal-2026-12-17-12` | — | в работе | 2026-12-17 |
+| картинки из чата — вложения владельца проходят к модели | `fix/chat-image-ocr-1217` | `.agents/worktrees/fix-chat-image-ocr-1217` | — | в работе | 2026-12-17 |
 | Deferred loading v0.2 — tool_search для Flash | `feat/deferred-tool-search-1216` | `.worktrees/deferred-v2-1216` | — | в работе | 2026-12-16 |
 | L4 живой прогон tgbridge-test | `docs/l4-live-results-31` | `.worktrees/l4-live-results-31` | — | в работе | 2026-12-16 |
 | P3 — счёт ссылок в guard-facts и проверка строки 0025 в карте | `fix/guard-facts-links-1` | `.worktrees/guard-facts-links-1` | — | в работе | 2026-12-16 |
