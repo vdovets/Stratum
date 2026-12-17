@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T09:16:10.232Z",
-  "commit": "dfb12d3b",
+  "generatedAt": "2026-12-17T09:19:43.919Z",
+  "commit": "13d59465",
   "totals": {
-    "files": 2045,
-    "bytes": 19810112,
+    "files": 2048,
+    "bytes": 19815307,
     "byType": {
-      "docs": 909,
+      "docs": 912,
       "other": 33,
       "config": 251,
       "code": 407,
@@ -16,7 +16,7 @@
       "shell": 87
     },
     "typeBytes": {
-      "docs": 7356066,
+      "docs": 7361261,
       "other": 222807,
       "config": 706997,
       "code": 3769286,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "743825365be1f95ff8a5f1712a2c2021c1eba0f2dd9ef970e5c817990371461b"
+    "hash": "305e85b9605baaf5323b0a255803a95422b3fb07349e452b82230061dee2d7a1"
   },
   "modules": [
     {
@@ -761,8 +761,8 @@
     {
       "path": "docs/backup-checks.md",
       "type": "docs",
-      "bytes": 29527,
-      "sha256": "46b51b8d670f3367b276afb4d7ff326cfc3df539f90306a82182e4710b2192b0"
+      "bytes": 30024,
+      "sha256": "55dd6cc9f9fcd855c79d7ee0f0285a7cce6169b1fb809d6b651dfe8e1fe9028c"
     },
     {
       "path": "docs/bitrix24-crm.md",
@@ -1617,6 +1617,12 @@
       "sha256": "c797df77b3a391d16e8424ba8bc024570dca2b55bb68e30421622b30dc8bdb47"
     },
     {
+      "path": "docs/history/2026-12-17-restore-drill.md",
+      "type": "docs",
+      "bytes": 1666,
+      "sha256": "bf9195dda33112de14916611e90cf203f5732c10994bf3b014b32383c437f833"
+    },
+    {
       "path": "docs/history/2026-12-17-secrets-migration.md",
       "type": "docs",
       "bytes": 2177,
@@ -2141,8 +2147,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 176836,
-      "sha256": "7e42036362a545aaafcee77ac1c1b2ed187e2e2bff7eec40158f541afdd5b768"
+      "bytes": 176959,
+      "sha256": "ec4667e5e367e4e3fb7a667be8f4b543b4814006fadd88876336b74ac56003d1"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3343,6 +3349,12 @@
       "type": "docs",
       "bytes": 12880,
       "sha256": "ec46aa33bfb421283c292bb64e942f5ab4f52b68666fab99fe452ad99fa772a5"
+    },
+    {
+      "path": "docs/reports/restore-drill-2026-12-17.md",
+      "type": "docs",
+      "bytes": 422,
+      "sha256": "8905fea315db67904223801fe106383ca4a97a827dac6e26013875f68b1d7bff"
     },
     {
       "path": "docs/reports/spiral/README.md",
@@ -4971,6 +4983,12 @@
       "sha256": "729f643b5ee70ba4e1be08f262805e64e244d3cac34e06594c9c0611e1043ae1"
     },
     {
+      "path": "docs/sessions/2026-12-17-restore-drill-live-1.md",
+      "type": "docs",
+      "bytes": 2324,
+      "sha256": "752bcf3184316e0f0d7eb12ed3a6de39bf4bbf3ed96ac89b331e015e6c9c025c"
+    },
+    {
       "path": "docs/sessions/2026-12-17-secrets-migrate-1.md",
       "type": "docs",
       "bytes": 2445,
@@ -4985,8 +5003,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 39900,
-      "sha256": "344bd9ef230d032295358e40b7d689c02ec9ac19a4997d8d8d6f1d241601e1cf"
+      "bytes": 40063,
+      "sha256": "a6b429cbe1da20944a60de3496296854b4cbf33ea48d49943f267889d18e4015"
     },
     {
       "path": "docs/share-sheet-ios.md",
