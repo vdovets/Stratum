@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T22:32:38.427Z",
-  "commit": "3111819b",
+  "generatedAt": "2026-12-17T23:08:31.922Z",
+  "commit": "699fe3dc",
   "totals": {
-    "files": 2164,
-    "bytes": 20578717,
+    "files": 2169,
+    "bytes": 20624299,
     "byType": {
-      "docs": 981,
+      "docs": 983,
       "other": 35,
       "config": 258,
-      "code": 424,
-      "tests": 274,
+      "code": 425,
+      "tests": 275,
       "assets": 98,
       "data": 2,
-      "shell": 92
+      "shell": 93
     },
     "typeBytes": {
-      "docs": 7726603,
+      "docs": 7755025,
       "other": 224935,
-      "config": 767873,
-      "code": 3995771,
-      "tests": 1526787,
+      "config": 768724,
+      "code": 3999608,
+      "tests": 1534667,
       "assets": 5820420,
       "data": 158790,
-      "shell": 357538
+      "shell": 362130
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "5f722c0dfe7163e1cab4422b634dd65d4ffa43280c443bd435b886489df0cb16"
+    "hash": "7227ce7285d78de4d4ccf0dd71447d3844e2101988e0cd400d4b65fe19132565"
   },
   "modules": [
     {
@@ -647,8 +647,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 18432,
-      "sha256": "0233d1ec58b4c849e16130546a45a90fd6f621576e5b59da1a4acb60f1596326"
+      "bytes": 18626,
+      "sha256": "dbe97382c9c09e1c56b6936cddbd5c85941ac58f3aa2d2c7313294414d0f8722"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -689,8 +689,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 22169,
-      "sha256": "b4dc01df26fe3c710bb6c8c201aa10b3d938098d6fdb8c539c1e3eab797e7e17"
+      "bytes": 23058,
+      "sha256": "39fce559bc2f118be481e38719b448a1f67ef9661eb91cc827f1f7859e5e689a"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1787,8 +1787,8 @@
     {
       "path": "docs/history/2026-12-18-npm-dynamic-dns.md",
       "type": "docs",
-      "bytes": 3803,
-      "sha256": "fdaf7f11e042289c5d38395247fef448a8273bd80c21ce3e798630a26da19f02"
+      "bytes": 10644,
+      "sha256": "2d25bbd07b2ba3b55291fae16353904f5cac6d6dd23c9451ee00eeb1a490e84c"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -2303,8 +2303,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 177481,
-      "sha256": "13ef3279a6297aff2d6adc2b552333492b75ffe7aaeb8fec37f9c8a523b1e322"
+      "bytes": 178149,
+      "sha256": "ac1a238240684e2d9c97899e595dc6ec71fb2761d8113ffc0229711997f605c5"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2407,6 +2407,12 @@
       "type": "docs",
       "bytes": 13558,
       "sha256": "c44dae2d0db12e9be2cc210cd0348742e531cd351d9b64f823c83ba3b6f457c6"
+    },
+    {
+      "path": "docs/network-dns.md",
+      "type": "docs",
+      "bytes": 14903,
+      "sha256": "3c735d5ccb571d66bb56662a36e4d617de4bcfe7010e5fc65c5099ea6d55d14e"
     },
     {
       "path": "docs/night-report-2026-11-30.md",
@@ -2993,8 +2999,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 33380,
-      "sha256": "1eeccaa377096744881f2515695b815d36bd52d0d1a25c946ca498bbf19ea736"
+      "bytes": 34269,
+      "sha256": "f564960284b361b12979e1191d938fe6c0d9c076e4be88d0b321c5f561ead314"
     },
     {
       "path": "docs/preflight.md",
@@ -3593,8 +3599,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 97677,
-      "sha256": "67aeefb4d07d196b1f392429e8b869a954fc43b1fd651e89b536b3c6414c23d6"
+      "bytes": 98334,
+      "sha256": "b32ce57f79b6ef268e911e64dda65da7eada8f050e24c9b7e76de3a798c4cb0e"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5391,6 +5397,12 @@
       "sha256": "8c59a38bf98fba4ac191b279fcacaef72779b353bb8c808226120c7688098e13"
     },
     {
+      "path": "docs/sessions/2026-12-18-network-dns.md",
+      "type": "docs",
+      "bytes": 4012,
+      "sha256": "bc3b7d26f684e5b3d37103501029fd797cc2abc801af2b7a3f3c5267bd41be08"
+    },
+    {
       "path": "docs/sessions/2026-12-18-npm-dynamic-dns.md",
       "type": "docs",
       "bytes": 2637,
@@ -5399,8 +5411,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 45826,
-      "sha256": "2e7bd854b47b4949b470faa3a35043c684c448298b8390d4c909179bd118b544"
+      "bytes": 46046,
+      "sha256": "f824eade9a5d6a2b4f681f1333fd1e113a88d60c4b07233ad71e0684e0e5bfb7"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12555,6 +12567,12 @@
       "sha256": "0907b189351647586fea814090e3e0146df2355a45ccbb61b7fbd16267eb4cf4"
     },
     {
+      "path": "scripts/npm-dynamic-dns-test.mjs",
+      "type": "code",
+      "bytes": 3837,
+      "sha256": "c7f68e49eb6409d340d4184e97c683d95ec1dca20839469d025ff6d1f4872c62"
+    },
+    {
       "path": "scripts/npm-host.cjs",
       "type": "code",
       "bytes": 3702,
@@ -12949,6 +12967,18 @@
       "type": "code",
       "bytes": 2689,
       "sha256": "41768cb88ae0c0404637f9b5409f74869eb9c8b157b703230ad5b9fa4972af91"
+    },
+    {
+      "path": "scripts/proxy-net-ensure.sh",
+      "type": "shell",
+      "bytes": 4592,
+      "sha256": "ac6c8150c68439db8835616305954298751b3c98d1d73479f58fdcb49dcdb9a3"
+    },
+    {
+      "path": "scripts/proxy-net-ensure.test.mjs",
+      "type": "tests",
+      "bytes": 7880,
+      "sha256": "89a20d0f97a233e6c514ebe501eb993414688073919b9aa92ee7551fbd2df103"
     },
     {
       "path": "scripts/rebase-union.mjs",

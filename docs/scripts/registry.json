@@ -1736,6 +1736,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/npm-dynamic-dns-test.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "",
+      "switchIds": []
+    },
+    {
       "path": "scripts/npm-host.cjs",
       "kind": "node",
       "group": "скрипт",
@@ -2206,6 +2213,20 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "Досылка промта в сессию DSH после рестарта (0 ИИ): динамический IP контейнера,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/proxy-net-ensure.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Защита сети proxy_net от смены подсети/шлюза: проверка, идемпотентное создание с явным IPAM, безопасный откат.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/proxy-net-ensure.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {
