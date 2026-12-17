@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.44.2",
+      "tag": "portal-v1.44.2",
+      "date": "2026-12-17",
+      "commit": "cc52f8b",
+      "summary": "feat(vision): add runtime vision barrier and OCR DSH image (#975)"
+    },
+    {
+      "project": "portal",
       "version": "1.44.1",
       "tag": "portal-v1.44.1",
       "date": "2026-12-17",

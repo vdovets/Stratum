@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T11:08:31.558Z",
-  "commit": "8531a506",
+  "generatedAt": "2026-12-17T11:14:26.101Z",
+  "commit": "149d2d5b",
   "totals": {
-    "files": 2081,
-    "bytes": 19980276,
+    "files": 2083,
+    "bytes": 19984864,
     "byType": {
-      "docs": 930,
+      "docs": 932,
       "other": 33,
       "config": 255,
       "code": 412,
@@ -16,9 +16,9 @@
       "shell": 88
     },
     "typeBytes": {
-      "docs": 7448198,
+      "docs": 7452548,
       "other": 222807,
-      "config": 713921,
+      "config": 714159,
       "code": 3812245,
       "tests": 1474070,
       "assets": 5819061,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "5039d8ca5d20a71b6c73ce8824cd26b6c9433fd4fbc3b82f698bcdad3f975dd3"
+    "hash": "c191ccf2c34faf9a154f839f14e2f943820b54165959894d02113c6c7303206b"
   },
   "modules": [
     {
@@ -1641,10 +1641,16 @@
       "sha256": "c797df77b3a391d16e8424ba8bc024570dca2b55bb68e30421622b30dc8bdb47"
     },
     {
+      "path": "docs/history/2026-12-17-plane-restart-policy.md",
+      "type": "docs",
+      "bytes": 1589,
+      "sha256": "ee63349802a00227f2c41dd3ef813f6f0c808e08278ba5e7403d75e144007bc0"
+    },
+    {
       "path": "docs/history/2026-12-17-plane-secret-rotation.md",
       "type": "docs",
-      "bytes": 2952,
-      "sha256": "5dfbc13d61f0c39c323abbd7f53e8e6ea69cf0a293a051cbc1b5b0aa2624d913"
+      "bytes": 3002,
+      "sha256": "d230cd748d310c607f43dbb753556d0949ab4c5a52cf784be258be0989ee7fc6"
     },
     {
       "path": "docs/history/2026-12-17-restore-drill.md",
@@ -2777,8 +2783,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 19077,
-      "sha256": "4607fd88134dad428c11518399aa29585c2ff51fac2bed558259fb9f06254c62"
+      "bytes": 19315,
+      "sha256": "84d8e0e5d53c8d5c94ca273d574c45a74051a4ba36a56ff64ee6eacf9e795bb5"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5037,6 +5043,12 @@
       "sha256": "ba71f117d9846beb1a34eec4c161f60dcdad343abf7e528502d7ea0a826ec6a7"
     },
     {
+      "path": "docs/sessions/2026-12-17-history-plane-1.md",
+      "type": "docs",
+      "bytes": 2529,
+      "sha256": "a142b574b76cfd652f75fe3b365f3e63555e725ab4a2b8655e1d160739cee1f0"
+    },
+    {
       "path": "docs/sessions/2026-12-17-host-reboot-1.md",
       "type": "docs",
       "bytes": 2641,
@@ -5111,8 +5123,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 41586,
-      "sha256": "5038ee2ff720eb92f996056637fd324fa444636ea043bcacc5f33d93b0b6c660"
+      "bytes": 41768,
+      "sha256": "d064efdaa4048d6fe62818619673129266aff57ac016d854041134605312a1c1"
     },
     {
       "path": "docs/share-sheet-ios.md",
