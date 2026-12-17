@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.44.7",
+      "tag": "portal-v1.44.7",
+      "date": "2026-12-17",
+      "commit": "acaa5b1",
+      "summary": "fix(memory): persistent recall, nightly FTS5 maintenance and agent-scope preset allow (#987)"
+    },
+    {
+      "project": "portal",
       "version": "1.44.6",
       "tag": "portal-v1.44.6",
       "date": "2026-12-17",
