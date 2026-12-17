@@ -12,6 +12,8 @@ import json
 import os
 import re
 import shutil
+import socket
+import ssl
 import subprocess
 import time
 from datetime import datetime, timezone, timedelta
@@ -29,6 +31,8 @@ ADMIN_PORTAL_DIR = '/opt/stacks/portal/html/admin'
 ADMIN_PORTAL_STATUS = os.path.join(ADMIN_PORTAL_DIR, 'status.json')
 ADMIN_WORKSPACE_STATUS = os.path.join(WORKSPACE_DIR, 'admin-status.json')
 APT_CACHE_FILE = os.path.join(STATE_DIR, 'admin-apt-cache.json')
+CERT_CACHE_FILE = os.path.join(STATE_DIR, 'admin-cert-cache.json')
+CERT_DOMAINS = ['core.offlinenet.io', 'agents.offlinenet.io', 'plane.offlinenet.io', 'infra.offlinenet.io']
 IFACE = 'enp6s0'
 MSK = timezone(timedelta(hours=3))
 GiB = 1024 ** 3
@@ -542,6 +546,29 @@ def automation_admin_info():
     return {'timers': rows, 'scripts': scripts}
 
 
+def certs_admin_info(now):
+    cache = json_file(CERT_CACHE_FILE) or {}
+    if now.timestamp() - float(cache.get('ts') or 0) > 21600:
+        results = []
+        for domain in CERT_DOMAINS:
+            try:
+                ctx = ssl.create_default_context()
+                with socket.create_connection((domain, 443), timeout=6) as sock:
+                    with ctx.wrap_socket(sock, server_hostname=domain) as tls:
+                        cert = tls.getpeercert()
+                not_after = datetime.strptime(cert['notAfter'], '%b %d %H:%M:%S %Y %Z').replace(tzinfo=timezone.utc)
+                days_left = round((not_after - now).total_seconds() / 86400.0, 1)
+                results.append({'domain': domain, 'ok': True, 'not_after': not_after.isoformat(), 'days_left': days_left})
+            except Exception as e:
+                results.append({'domain': domain, 'ok': False, 'error': type(e).__name__ + ': ' + str(e)[:100]})
+        cache = {'ts': now.timestamp(), 'checked_at': now.isoformat(timespec='seconds'), 'certs': results}
+        try:
+            write_json_atomic(CERT_CACHE_FILE, cache, 0o600)
+        except Exception as e:
+            add_error('cert cache: ' + str(e)[:100])
+    return {'checked_at': cache.get('checked_at'), 'certs': cache.get('certs') or []}
+
+
 def admin_info(now):
     return {
         'ts': now.isoformat(timespec='seconds'),
@@ -553,6 +580,7 @@ def admin_info(now):
             'fail2ban': fail2ban_admin_info(),
             'auditd': audit_admin_info(),
         },
+        'certificates': certs_admin_info(now),
         'automation': automation_admin_info(),
     }
 
@@ -685,9 +713,14 @@ def main():
         alert('unattended_off', 'warning', 'unattended-upgrades: %s' % admin['patches']['unattended_upgrades']['active'])
     if admin['patches']['reboot_required']:
         alert('reboot_required', 'warning', 'требуется перезагрузка хоста')
+    for c in admin.get('certificates', {}).get('certs', []):
+        if not c.get('ok'):
+            alert('cert_check_failed', 'warning', 'сертификат %s: проверка не удалась' % c.get('domain'))
+        elif c.get('days_left') is not None and c['days_left'] < 14:
+            alert('cert_expiring', 'warning', 'сертификат %s истекает через %.1f дн.' % (c.get('domain'), c['days_left']))
 
     admin_doc = dict(admin)
-    admin_doc['alerts'] = [a for a in alerts if a['code'] in ('ufw_off', 'fail2ban_off', 'auditd_off', 'unattended_off', 'reboot_required')]
+    admin_doc['alerts'] = [a for a in alerts if a['code'] in ('ufw_off', 'fail2ban_off', 'auditd_off', 'unattended_off', 'reboot_required', 'cert_expiring', 'cert_check_failed')]
     doc = {
         'ts': now.isoformat(timespec='seconds'),
         'ts_msk': now.astimezone(MSK).strftime('%Y-%m-%d %H:%M:%S MSK'),

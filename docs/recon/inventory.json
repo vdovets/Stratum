@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T12:06:53.004Z",
-  "commit": "2a77c0d7",
+  "generatedAt": "2026-12-17T12:10:31.880Z",
+  "commit": "aa9620f6",
   "totals": {
-    "files": 2100,
-    "bytes": 20134859,
+    "files": 2102,
+    "bytes": 20151265,
     "byType": {
-      "docs": 943,
+      "docs": 944,
       "other": 34,
       "config": 255,
-      "code": 414,
+      "code": 415,
       "tests": 265,
       "assets": 98,
       "data": 2,
       "shell": 89
     },
     "typeBytes": {
-      "docs": 7516729,
+      "docs": 7523505,
       "other": 223871,
-      "config": 716348,
-      "code": 3871808,
+      "config": 717415,
+      "code": 3880371,
       "tests": 1488805,
       "assets": 5819061,
       "data": 158790,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "951094e9c13f20db721785224746499e25cd2c52d0c2e463ec3154d1ea44379f"
+    "hash": "3803b0f9abf83500f4666d368c7f88cbf117a175521e47636d498720366b771c"
   },
   "modules": [
     {
@@ -689,8 +689,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 19405,
-      "sha256": "2498615f5856a4f20cc53a709bb4df4f0fd15e84d539efbe8145cea7bff272db"
+      "bytes": 20164,
+      "sha256": "3f3dc2ea8ac86764185506590a264424f5a3eae3bd3d43278f063783518eca15"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2232,7 +2232,7 @@
       "path": "docs/knowledge-map.md",
       "type": "docs",
       "bytes": 177236,
-      "sha256": "bdcff357a23fe8a6f7f1343a1aea4dcc05fa30ee4fd4f35adcc53b75f7489f40"
+      "sha256": "9eb50e9ed383b89e72fd93e8b75d95f3f8c7deb298e993afbc7e0053057adbf2"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2501,8 +2501,8 @@
     {
       "path": "docs/portal/admin_page.py",
       "type": "code",
-      "bytes": 13766,
-      "sha256": "45140b5e465828b312fa45303ee73e16fd1b3260d4326d8f8c12f97725387fa3"
+      "bytes": 15122,
+      "sha256": "40badc04d1494f33786473ebc5db10e1f5e707b498700dad5a03bcfd8faa43c7"
     },
     {
       "path": "docs/portal/agent_page.py",
@@ -2544,7 +2544,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 113473,
-      "sha256": "8340335b197579e66df60edfd94046d0c8a4dae68092552977b6fd34a989bf8b"
+      "sha256": "8c140e165802e49086a9798be397ebb00829a7f874336c913ca4179bc9668e4f"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2561,8 +2561,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 52797,
-      "sha256": "fdb6e8dc33daccd59f8c49d1f58fb15d2b9919c4689eca3e8b6d30c671364fd5"
+      "bytes": 53370,
+      "sha256": "572c3daa60bb40443a61d43fd95bfcb0c0542502af9182481546ce67a65c39c9"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2819,8 +2819,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 19792,
-      "sha256": "7683f9ed5fb1e5ba5ce00751dae7ed0f544539e18f90dcf605c2829251f9aeae"
+      "bytes": 20037,
+      "sha256": "c2bc51a3b6c964a5c67d3ea4d841586551ee2a2de3dc2a1935d034b191fccf53"
     },
     {
       "path": "docs/portal/rules.md",
@@ -2921,8 +2921,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 30616,
-      "sha256": "1cbb904a4f20f9da89d0319f0f461032778010b1a0417dfcaa881dbc4cff038d"
+      "bytes": 31375,
+      "sha256": "d331ef974e1f7674b6300c0c885309a562047b9af6333727259b3772f5447e73"
     },
     {
       "path": "docs/preflight.md",
@@ -3515,8 +3515,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 94003,
-      "sha256": "8ef6473ac3f42dd5fe8f700f8b466112ef770b37dbf5f48f9bf8150d4c685e54"
+      "bytes": 94255,
+      "sha256": "4cb32e60b250c9738880e877e146e46be87e0c98cd946c6f23bee7d8bf2519bc"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5109,6 +5109,12 @@
       "sha256": "938eacf99fab825b591d71892b168e1146096da50da2649c40a9537dc98f31aa"
     },
     {
+      "path": "docs/sessions/2026-12-17-ops-auto-1.md",
+      "type": "docs",
+      "bytes": 3594,
+      "sha256": "2fac44d354dca1b80621d735fca7e315889bdfa2f9ea10fc237885046c0899a9"
+    },
+    {
       "path": "docs/sessions/2026-12-17-patches-live-1.md",
       "type": "docs",
       "bytes": 2116,
@@ -5189,8 +5195,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 42811,
-      "sha256": "e878836bc0cb9f6a628691a472744650756353de0bf26d5896d1fc75e166b1db"
+      "bytes": 42991,
+      "sha256": "13245d75c618316c7593d72dad448f87acb21acc516a3566c47c8ef409c69d58"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5345,14 +5351,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 10860,
-      "sha256": "1988d2d79a0dddc2867edf821d35e9952385f67ca905835c91b73eafbc10d33c"
+      "bytes": 11771,
+      "sha256": "51e78a64f0b053f5b4d34626845dde605f287f5050a060da4eb4446f24cb9b64"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 11743,
-      "sha256": "a6072b33a80c3a3d45a90fb95821a83a5cf168a2ebf34b7916ee4d61a0ca82ed"
+      "bytes": 12313,
+      "sha256": "2ab80f036dc39f4481f8eee648ce4d354f8c38c32778c94c8c52754fc3ee78ec"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -5855,8 +5861,8 @@
     {
       "path": "infra/dispatcher/stratum_dispatcher_collect.py",
       "type": "code",
-      "bytes": 30650,
-      "sha256": "81608d5ac6beb599a125c9cac507376f32b8e2f66a5c4ad7454d564104654c1f"
+      "bytes": 32665,
+      "sha256": "cdc0571a9c4585c2cce3c83cf3aaa4276512a6d298466a3b39595c4a88c9a0b4"
     },
     {
       "path": "infra/dsh-agent-diet/CHANGELOG.md",
@@ -11359,6 +11365,12 @@
       "type": "code",
       "bytes": 5930,
       "sha256": "de664126a2aa9f5007f8d7e3fc656cfad6809987baff7d2bca8b70d93c61e33e"
+    },
+    {
+      "path": "scripts/deploy-host-patches.mjs",
+      "type": "code",
+      "bytes": 5192,
+      "sha256": "805c0294a58a687202a51fdb645418c5aafd9088c98224a20344512f678ddb65"
     },
     {
       "path": "scripts/deploy-journal.sh",

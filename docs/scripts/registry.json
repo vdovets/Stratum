@@ -654,6 +654,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/deploy-host-patches.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Автоматический ежемесячный полный apt-upgrade хоста (0 ИИ):",
+      "switchIds": []
+    },
+    {
       "path": "scripts/deploy-journal.sh",
       "kind": "bash",
       "group": "скрипт",

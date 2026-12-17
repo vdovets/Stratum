@@ -253,6 +253,15 @@
       "schedule": "часовой (OnUnitActiveSec=1h)",
       "command": "bash infra/memory-search/memory-freshness.sh",
       "note": "без ИИ: builtAt индекса старше 36 ч → Kuma id 31 down; установка — scripts/install-memory-freshness.sh"
+    },
+    {
+      "id": "host-patches",
+      "title": "Полное обновление пакетов хоста",
+      "kind": "host",
+      "unit": "stratum-host-patches.timer",
+      "schedule": "первое воскресенье месяца 04:30",
+      "command": "systemd: stratum-host-patches.service; scripts/host-patch-upgrade.sh --apply",
+      "note": "бэкап + apt update/upgrade, без авто-перезагрузки; reboot_required — алерт/админ-страница; ручной откат — host-patch-upgrade.sh --rollback"
     }
   ]
 }
