@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.22",
+      "tag": "portal-v1.45.22",
+      "date": "2026-12-17",
+      "commit": "0fc0b34",
+      "summary": "fix(docs): re-escape admin scripts table pipes (#1030)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.20",
       "tag": "portal-v1.45.20",
       "date": "2026-12-17",
