@@ -1,0 +1,29 @@
+---
+topic: Session budget — рамка перехода в поле ввода (E6.16)
+branch: feat/session-budget-1
+worktree: .worktrees/session-budget-1
+pr: —
+status: в работе
+date: 2026-12-17
+guards: логик 1, навигатор 1, методист 1
+---
+# Сессия 2026-12-17 — бюджет сессии и рамка перехода
+## Цель и контракт
+Цель: E6.16 видимо в UI — рамка «Бюджет сессии» под полем ввода с кнопкой «Сделать handoff и перейти».
+Контракт: `state` читает `assistant/message.data.usage` и `request/context.data.contextWindow`; pressure = input + cacheRead + cacheWrite; savingsPerStep = max(0, pressure − 26000); рамка при contextPct ≥ 65% ИЛИ (requests ≥ 25 и pressure ≥ 80k) ИЛИ savingsPerStep ≥ 60k.
+## Сделано
+- `infra/dsh-session-handoff` 0.2.2: `sessionBudget`, поля `state`, слот `conversation.composer.dock` (id `session-handoff-budget`, опрос 15 с), кнопка handoff.
+- Тесты 10/10; README/CHANGELOG, `docs/dsh-plugins.md`, портал «Плагины», каталог и инвентарь обновлены.
+## Проверки
+- `node --test infra/dsh-session-handoff/test/*.test.mjs` — 10/10; `node --check` index/client; `check-secrets`, `links-check`, `inventory --check`, `portal-sync --check`, `code-review-loop --check` — чисто.
+## Открыто
+- Live: после мержа и «да» владельца `scripts/dsh-install-plugins.sh <stamp> dsh-session-handoff` + рестарт DSH; E6.16 → `done` после живой проверки рамки.
+- долгов заведено: 0 / в очередь: 0.
+## Сомнения
+- `requests` считает `request/header` (как раньше) — порог 25 редко достигается, но 65% и 60k от него не зависят.
+- приёмка: 0 вопросов, после кода (работа по handoff 17.12).
+## Публикация
+нет
+## Дифф
+- `infra/dsh-session-handoff/`, `docs/dsh-plugins.md`, `docs/portal/plugins.md`, `docs/portal/catalog.json`, `docs/recon/inventory*`, карточка сессии.
+Простыми словами: в поле ввода появилась рамка с процентом контекста, долей кэша и экономией токенов, а кнопка сразу делает handoff и открывает новую сессию.
