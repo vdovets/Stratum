@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TOOLS as GATEWAY_TOOLS } from '../infra/spiral-home/gateway/index.mjs'
 import { buildMemorySearchDefinition } from '../infra/dsh-memory-local/index.js'
+import { DEFAULT_HOT, effectiveHot, readTweaks } from '../infra/dsh-deferred-tools/index.js'
 
 /** Схема инструмента memory_search (свой плагин) — считается тем же методом /4. */
 const MEMORY_TOOL = (() => {
@@ -74,7 +75,7 @@ function addTool(tools, pkg, name, desc, jsonText) {
   tools.set(pkg, list)
 }
 
-function parsePresetFile(file) {
+export function parsePresetFile(file) {
   const text = readFileSync(join(PRESETS_DIR, file), 'utf8')
   const lines = text.split('\n')
   const entries = []
@@ -102,7 +103,8 @@ function parsePresetFile(file) {
     if (process.platform === 'win32' && disabledOther) continue
     const toolName = (/toolName:\s*(\S+)/.exec(body) || [])[1]
     const applyPatch = /applyPatch:\s*true/.test(body)
-    entries.push({ id: m[2], name, toolName, applyPatch })
+    const interrupt = !/interrupt:\s*false/.test(body)
+    entries.push({ id: m[2], name, toolName, applyPatch, interrupt })
   }
   const header = {
     id: (/^\s{8}id:\s*(\S+)/m.exec(text) || [])[1] || '',
@@ -113,10 +115,13 @@ function parsePresetFile(file) {
   return { file, header, entries }
 }
 
-function pluginTools(entry, catalog) {
+export function pluginTools(entry, catalog) {
   const pkgTools = catalog.get(entry.name) || []
   if (entry.name === '@deepseek-ai/dsh-tool-fs') {
     return pkgTools.filter((tool) => tool.name !== 'apply_patch' || entry.applyPatch)
+  }
+  if (entry.name === '@deepseek-ai/dsh-tool-subagent-control' && entry.interrupt === false) {
+    return pkgTools.filter((tool) => tool.name !== 'interrupt_agent')
   }
   if (entry.name === '@deepseek-ai/dsh-tool-subagent') {
     if (entry.toolName === 'subagent_fork') {
@@ -173,6 +178,36 @@ export function measure({ catalog } = {}) {
   }
 }
 
+/** Проверка видимой схемы против полного allow: Flash — hot-list + tool_search, иначе весь allow (минус read_image). */
+export function judgeVisible({ expected, names, model = '', provider = '' }) {
+  const expectedSet = expected instanceof Set ? expected : new Set(expected)
+  const have = new Set(names)
+  const missing = [...expectedSet].filter((name) => !have.has(name))
+  const extra = names.filter((name) => !expectedSet.has(name))
+  const isFlash = String(model) === 'deepseek-flash' && String(provider || 'deepseek-official') === 'deepseek-official'
+  const missingReadImage = missing.filter((name) => name === 'read_image')
+  const hiddenOther = missing.filter((name) => name !== 'read_image' && name !== 'tool_search')
+  const hot = ['tool_search', ...effectiveHot(DEFAULT_HOT, readTweaks(ROOT))]
+  const expectedHot = hot.filter((name) => expectedSet.has(name))
+  const missingHot = expectedHot.filter((name) => !have.has(name))
+  const ok = extra.length === 0 && (isFlash
+    ? missingHot.length === 0 && expectedSet.has('memory_search')
+    : hiddenOther.length === 0)
+  return {
+    ok,
+    missing,
+    extra,
+    hidden: missing.length,
+    missingReadImage,
+    hiddenOther,
+    expectedHot,
+    missingHot,
+    toolSearch: have.has('tool_search'),
+    memorySearchAllowed: expectedSet.has('memory_search'),
+    memorySearchVisible: have.has('memory_search'),
+  }
+}
+
 /** Все session.v4.jsonl.zstd под каталогом сессий (рекурсивно). */
 function sessionFiles(dir) {
   if (!existsSync(dir)) return []
@@ -196,13 +231,16 @@ export function probeSessions({ sessionsDir, catalog } = {}) {
     const parsed = parsePresetFile(file)
     const names = new Set()
     for (const entry of parsed.entries) for (const tool of pluginTools(entry, tools)) names.add(tool.name)
+    names.add('tool_search')
     expected.set(parsed.header.id, { names, file })
   }
   const latest = new Map()
+  let latestMem = null
   for (const file of sessionFiles(dir)) {
     let text
     try { text = zstdDecompressSync(readFileSync(file)).toString('utf8') } catch { continue }
     let preset = null, title = '', header = null, firstTime = 0
+    let memSearchCalled = false, memSearchDoc = false
     for (const line of text.split('\n')) {
       if (!line) continue
       let event
@@ -213,6 +251,12 @@ export function probeSessions({ sessionsDir, catalog } = {}) {
         header = event.data && event.data.header
         firstTime = event.time || 0
       }
+      if (event.type === 'tool/call' && event.data && event.data.name === 'memory_search') memSearchCalled = true
+      if (event.type === 'tool/result' && JSON.stringify(event.data || {}).includes('docs/offsite-backup.md')) memSearchDoc = true
+    }
+    if (title.startsWith('Проверка memory_search')) {
+      const mtime = statSync(file).mtimeMs
+      if (!latestMem || mtime > latestMem.mtime) latestMem = { file, mtime, title, called: memSearchCalled, foundDoc: memSearchDoc }
     }
     if (!preset || !header || !Array.isArray(header.tools)) continue
     if (!title.startsWith(`Замер пресета ${preset}`)) continue
@@ -225,24 +269,32 @@ export function probeSessions({ sessionsDir, catalog } = {}) {
     const found = latest.get(id)
     if (!found) { rows.push({ id, ok: false, error: 'нет сессии «Замер пресета …» с request/header', expected: expect.names.size }); continue }
     const names = found.header.tools.map((tool) => tool.name).filter(Boolean)
-    const have = new Set(names)
-    const missing = [...expect.names].filter((name) => !have.has(name))
-    const extra = [...have].filter((name) => !expect.names.has(name))
     const chars = found.header.tools.reduce((n, tool) => n + JSON.stringify(tool).length, 0)
+    const model = String(found.header.config && found.header.config.model || '')
+    const judge = judgeVisible({ expected: expect.names, names, model, provider: String(found.header.config && found.header.config.provider || '') })
     rows.push({
       id,
-      ok: missing.length === 0 && extra.length === 0,
+      ok: judge.ok,
+      model,
       tools: names.length,
       tokens: Math.round(chars / 4),
       expected: expect.names.size,
-      memorySearch: have.has('memory_search'),
+      hidden: judge.hidden,
+      memorySearchAllowed: judge.memorySearchAllowed,
+      memorySearchVisible: judge.memorySearchVisible,
+      toolSearch: judge.toolSearch,
       file: found.file,
       title: found.title,
-      missing,
-      extra,
+      missing: judge.missing,
+      extra: judge.extra,
+      missingReadImage: judge.missingReadImage,
+      missingHot: judge.missingHot,
     })
   }
-  return { sessionsDir: dir, presets: rows, ok: rows.every((row) => row.ok) }
+  const memorySearchLive = latestMem
+    ? { ok: latestMem.called && latestMem.foundDoc, file: latestMem.file, title: latestMem.title, called: latestMem.called, foundDoc: latestMem.foundDoc }
+    : { ok: false, error: 'нет сессии «Проверка memory_search …»' }
+  return { sessionsDir: dir, presets: rows, memorySearchLive, ok: rows.every((row) => row.ok) && memorySearchLive.ok }
 }
 
 function main() {
@@ -253,8 +305,10 @@ function main() {
     if (args.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return out.ok ? 0 : 1 }
     for (const row of out.presets) {
       if (row.error) console.log(`${row.id}: ошибка — ${row.error} (ожидалось ${row.expected})`)
-      else console.log(`${row.id}: ${row.tools}/${row.expected} инструментов, ≈${row.tokens} токенов, memory_search ${row.memorySearch ? 'да' : 'нет'}, ${row.ok ? 'сходится' : 'РАСХОЖДЕНИЕ missing=' + row.missing.join(',') + ' extra=' + row.extra.join(',')} [${row.title}] ${row.file}`)
+      else console.log(`${row.id}: видно ${row.tools}/${row.expected} (${row.model || '?'}), ≈${row.tokens} токенов, tool_search ${row.toolSearch ? 'да' : 'нет'}, memory_search ${row.memorySearchAllowed ? (row.memorySearchVisible ? 'видно' : 'через tool_search') : 'нет'}, скрыто ${row.hidden}, ${row.ok ? 'сходится' : 'РАСХОЖДЕНИЕ missing=' + row.missing.join(',') + ' missingHot=' + (row.missingHot || []).join(',') + ' extra=' + row.extra.join(',')} [${row.title}] ${row.file}`)
     }
+    if (out.memorySearchLive && out.memorySearchLive.error) console.log(`memory_search live: ошибка — ${out.memorySearchLive.error}`)
+    else console.log(`memory_search live: ${out.memorySearchLive.ok ? 'проверено через tool_search' : 'РАСХОЖДЕНИЕ'} (${out.memorySearchLive.called ? 'вызов был' : 'вызова нет'}, ${out.memorySearchLive.foundDoc ? 'docs/offsite-backup.md найден' : 'док не найден'}) [${out.memorySearchLive.title}] ${out.memorySearchLive.file}`)
     console.log(out.ok ? 'проба пресетов: сходится' : 'проба пресетов: есть расхождения — примените патчи и рестартуйте DSH')
     return out.ok ? 0 : 1
   }

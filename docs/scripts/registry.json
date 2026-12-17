@@ -2174,6 +2174,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/preset-report.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/program-check.mjs",
       "kind": "node",
       "group": "страж",

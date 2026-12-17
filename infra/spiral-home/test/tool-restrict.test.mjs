@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildFilter, apply } from '../presets/tool-restrict/index.js'
+import { buildFilter, apply, effectiveFilter } from '../presets/tool-restrict/index.js'
 
 const fakePresetCtx = () => {
   const handlers = {}
@@ -62,4 +62,22 @@ test('apply: без ctx.tools у агента — ошибка fail-closed', () 
   const ctx = fakePresetCtx()
   apply(ctx, { allow: ['bash'] })
   assert.throws(() => ctx.handlers['agent/created']({ agent: {} }), /ctx\.tools/)
+})
+
+
+test('effectiveFilter: без глобального tool_search имя убирается из allow', () => {
+  const tools = { get() { return undefined } }
+  assert.deepEqual(effectiveFilter(tools, { allow: ['bash', 'tool_search'] }), { allow: ['bash'] })
+  const withSearch = { get(name) { return name === 'tool_search' ? { name } : undefined } }
+  assert.deepEqual(effectiveFilter(withSearch, { allow: ['bash', 'tool_search'] }), { allow: ['bash', 'tool_search'] })
+  assert.deepEqual(effectiveFilter(withSearch, { deny: ['x'] }), { deny: ['x'] })
+})
+
+test('apply: без tool_search в профиле restrict получает allow без него', () => {
+  const ctx = fakePresetCtx()
+  apply(ctx, { allow: ['bash', 'tool_search'] })
+  const agent = fakeAgent()
+  agent.ctx.tools.get = () => undefined
+  ctx.handlers['agent/created']({ agent })
+  assert.deepEqual(agent.calls[0], { allow: ['bash'] })
 })
