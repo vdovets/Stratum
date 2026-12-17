@@ -1825,6 +1825,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/plane-secrets-rotate.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Понятная ротация секретов Plane: POSTGRES_PASSWORD и RABBITMQ_DEFAULT_PASS.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-secrets-rotate.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/plane-task.mjs",
       "kind": "node",
       "group": "скрипт",
