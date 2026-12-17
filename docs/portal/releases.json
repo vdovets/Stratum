@@ -51,6 +51,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.23",
+      "tag": "portal-v1.45.23",
+      "date": "2026-12-17",
+      "commit": "a1e96d9",
+      "summary": "docs(l4): record index/find checks (#1032)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.22",
       "tag": "portal-v1.45.22",
       "date": "2026-12-17",
