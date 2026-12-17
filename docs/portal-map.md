@@ -124,6 +124,7 @@
 | `/documents.html` | индекс всех документов: заголовок, первая строка, дата, ссылка на GitHub (обходит `docs/`, ADR, историю, отчёты, сессии, сверку, аудит, документы крипто-проекта) |
 | `/security.html` | безопасность: доступы, ключи, 2FA, Access List, что делать при утечке (из `docs/security.md`) |
 | `/monitoring.html` | мониторинг: снимок публичной страницы Kuma с состоянием и uptime, каналы алертов, антивирусное напоминание, Beszel, Dozzle (из инвентаря и Kuma) |
+| `/dispatcher.html` | диспетчерская: live-состояние сервера — PSI/steal, RAM/swap/zswap, контейнеры, алерты, таймеры и бэкап — данные `/dispatcher/status.json` от host-сборщика раз в 60 с (JS-исключение, как теги) |
 | `/backup.html` | бэкапы: расписание таймеров и регламент проверок (из `docs/inventory.md` и `docs/backup-checks.md`) |
 | `/backlog.html` | «Долги»: очередь (`docs/backlog.md`), улучшения (`docs/improvements.json`), задачи (`docs/tasks/registry.json`, `tasks_page.py`); старые `/improvements.html` и `/tasks.html` — переходы сюда |
 | `/sessions.html` | параллельные сессии: активные, правила, журнал сессий (из `docs/sessions/`), живые заявки «кто что трогает» |

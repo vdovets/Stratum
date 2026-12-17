@@ -6,7 +6,7 @@
 Общение/доки/комментарии — по-русски; код, имена, ветки, коммиты/PR — по-английски (Conventional Commits); ветки `feat|fix|chore|docs/<тема>-<номер>`.
 
 ## План и цель (2026-12-07)
-В начале хода человека — цель (`create_goal`, ≤100) и план (`todo_write`, 3–7; последний — портал core); после блока — «Простыми словами»; долги — `inbox/duty/ledger.md`. Подробно — [docs/plan-and-goal.md](docs/plan-and-goal.md).
+В начале хода человека — цель (`create_goal`, ≤100) и план (`todo_write`, 3–7; в рабочих сессиях предпоследний пункт — «Итог сессии: ИИ/математика», последний — портал core); после блока — «Простыми словами»; долги — `inbox/duty/ledger.md`. Подробно — [docs/plan-and-goal.md](docs/plan-and-goal.md).
 
 ## Карта знаний (2026-12-12)
 «Где про X» — `node scripts/knowledge-map.mjs --query "X"`; новый документ — `--write`, приёмка `--accept`.
