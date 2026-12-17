@@ -69,11 +69,14 @@ ssh -i /run/secrets/ssh/id_ed25519_stratum -p 2222 agent@82.23.177.216 \
 
 ## Ограничения и что дальше
 
-- Live-применение ещё НЕ выполнено: ждёт явного «да» владельца (прод-конфиг
-  NPM + reload). После применения — снять `--smoke` до/после и записать
-  историю в `docs/history/`.
+- **Live-применение 17.12.2026 выполнено** (да владельца): 23/23 proxy_host статических,
+  `total=23 patched=23 dynamic=0`; `nginx -t` + reload ok; бэкап
+  `20261217T085020Z-npm-upstream`; smoke до `HTTP=401 0.013s`, `SSE_BYTES=38406`,
+  после `HTTP=401 0.054s`, `SSE_BYTES=38406` (SSE цел; одна выборка).
+  Первая попытка упала на `proxy_http_version is duplicate` и откатилась автоматически;
+  фикс — PR #958 (merge `dd1ffa10`). История/откат — `docs/history/2026-12-17-npm-keepalive.md`.
 - После ручных правок хостов в UI NPM конфиг снова станет динамическим —
   запускать `--check`/`--apply` (или добавить таймер позже, отдельной задачей).
 - Статический upstream резолвит имя бэкенда при загрузке конфига (как и в
   nginx-документации); пересоздание контейнера с новым IP требует reload.
-- Тесты: `node --test scripts/npm-upstream-keepalive.test.mjs` (7/7).
+- Тесты: `node --test scripts/npm-upstream-keepalive.test.mjs` (8/8).
