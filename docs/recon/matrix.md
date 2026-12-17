@@ -28,8 +28,8 @@
 | ST-20 `spiral-site` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | стек 19, HTTPS 200, 2026-12-09 |
 | ST-21 `ollama` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | стек 21, `bge-m3`; 13.12 лимиты `cpus: 4` и запрет свопа (`infra/ollama/README.md`) |
 | ST-22 `school` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | стек 22, HTTPS 401 (Access List 1), 2026-12-16 |
-| ST-23 `x-ui` | ⏳ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | подготовлен в ветке `feat/vpn-xray-1216`; установка ждёт «да» владельца |
-| ST-24 `xrdp` | ⏳ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | хост-сервис (не контейнер); скрипт/доки готовы; установка ждёт «да» |
+| ST-23 `x-ui` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | стек 24, панель 2053 loopback, Xray 8443/REALITY, inbound id 1 (4 UUID), 17.12; с ноутбука/телефона ждёт владельца |
+| ST-24 `xrdp` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | хост-сервис; active/enabled, только 127.0.0.1:3389, ufw 3389 нет, 17.12 |
 
 ## Домены
 
@@ -69,8 +69,8 @@
 | DM-33 `bot.spiral.stratum.is` | ✅ | ➖ | ➖ | ➖ | ⏳ | запись `bot.spiral` есть; маршрут и серт позже |
 | DM-34 `hooks.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ⏳ | A→`82.23.177.216` TTL 3600 (12.12); NPM и серт — после деплоя приёмника |
 | DM-35 `ai-school.offlinenet.io` | ✅ | ➖ | ➖ | ✅ | ✅ | A→`82.23.177.216` (16.12); NPM 24, серт 23, Access List 1, HTTPS 401 |
-| DM-36 `vpn.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | A→`82.23.177.216` (16.12, DNS готов); NPM/серта нет; панель только на localhost |
-| DM-37 `desktop.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | A→`82.23.177.216` (16.12); NPM/серта нет; Guacamole не разворачивается |
+| DM-36 `vpn.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | A→`82.23.177.216` (16.12, DNS готов); NPM/серта нет; Xray/3x-ui на 8443, панель loopback |
+| DM-37 `desktop.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | A→`82.23.177.216` (16.12); NPM/серта нет; Guacamole не разворачивается до замера |
 
 ## Сертификаты
 
@@ -446,6 +446,7 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-116 `token-budget.md` | 🕓 | 2026-12-16: бюджет контекста и ленивые скиллы; 4004→2709 симв. каталога, ≈16,0k с MCP-шлюзом; проверка `context-budget --check` |
 | DC-117 `history/2026-12-16-software-first-readers.md` | 📝 | 2026-12-16: софт-читалки web-text/image-info, правило «сначала софт»; тесты 8/8; PR #936 |
 | DC-118 `history/2026-12-16-software-first-rule-ocr.md` | 📝 | 2026-12-16: правило R-26 «сначала софт» + OCR tesseract; страж software-first-check; тесты 12/12; [PR #943](https://github.com/vdovets/Stratum/pull/943) |
-| DC-119 `vpn-xray-xrdp.md` | 🕓 | 2026-12-16: подготовлено в ветке `feat/vpn-xray-1216`; установка ждёт «да» |
+| DC-119 `vpn-xray-xrdp.md` | 📝 | 2026-12-17: развёрнуто (x-ui id 24, inbound 8443/REALITY, 4 UUID; XRDP 0.10.1 loopback:3389); журнал `history/2026-12-17-vpn-xray-xrdp.md` |
 | DC-120 `history/2026-12-16-scripts-catalog-switches.md` | 📝 | 2026-12-16: вкладка «Скрипты», каталог 321 файла и 24 выключателя; API/nginx; глобальное правило OCR/JS/read_image |
 | DC-121 `history/2026-12-17-vision-guard-image.md` | 📝 | 2026-12-17: runtime-барьер vision и образ DSH pwm3 с tesseract; тесты 5/5 + 8/8; staging, активация в тихое окно |
+| DC-122 `history/2026-12-17-vpn-xray-xrdp.md` | 📝 | 2026-12-17: выкладка Xray/3x-ui и XRDP; inbound 8443/REALITY (4 UUID), XRDP loopback:3389; ждут RDP-пароль и проверку с ноутбука/телефона |

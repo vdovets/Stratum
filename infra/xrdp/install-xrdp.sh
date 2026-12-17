@@ -62,13 +62,16 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y --no-install-recommends "${PKGS[@]}"
 
-# ssl-cert — Recommends пакета xrdp; ключ в /etc/xrdp создаём сами: в этой системе
-# /etc/ssl/private остаётся 700 root:root, и пользователь xrdp не читает snakeoil.
+# Ключ и сертификат создаём прямо в /etc/xrdp; key.pem принадлежит xrdp,
+# чтобы сервис и проверка читали его без опоры на группу ssl-cert.
 rm -f /etc/xrdp/cert.pem /etc/xrdp/key.pem
 openssl req -x509 -nodes -newkey rsa:2048 -keyout /etc/xrdp/key.pem -out /etc/xrdp/cert.pem \
   -days 3650 -subj "/CN=stratum" >/dev/null 2>&1
-chown root:ssl-cert /etc/xrdp/key.pem /etc/xrdp/cert.pem
-chmod 640 /etc/xrdp/key.pem /etc/xrdp/cert.pem
+chown root:root /etc/xrdp/cert.pem
+chown xrdp:xrdp /etc/xrdp/key.pem
+chmod 644 /etc/xrdp/cert.pem
+chmod 600 /etc/xrdp/key.pem
+chmod 755 /etc/xrdp
 
 # Версия должна поддерживать port=tcp:// и TLS-ключ должен читаться пользователем xrdp.
 xrdp_ver=$(dpkg-query -W -f='${Version}' xrdp)
