@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.45.5",
+      "tag": "portal-v1.45.5",
+      "date": "2026-12-17",
+      "commit": "76c36ca",
+      "summary": "feat(polygon): sync test stand to main and install laptop tools (#994)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.3",
       "tag": "portal-v1.45.3",
       "date": "2026-12-17",
