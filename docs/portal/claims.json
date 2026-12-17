@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T15:15:25.187Z",
+  "generatedAt": "2026-12-17T15:18:12.756Z",
   "base": "origin/main",
   "branch": "docs/tgbridge-1.33.5-deploy-1",
   "versions": [
@@ -20,6 +20,11 @@
         "max": 233,
         "owner": "ветка `docs/l4-live-results-11`",
         "ref": "docs/l4-live-results-11"
+      },
+      {
+        "max": 233,
+        "owner": "ветка `feat/fw-learn-1`",
+        "ref": "feat/fw-learn-1"
       }
     ]
   }
