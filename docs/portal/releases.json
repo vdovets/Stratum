@@ -59,6 +59,14 @@
     },
     {
       "project": "portal",
+      "version": "1.45.16",
+      "tag": "portal-v1.45.16",
+      "date": "2026-12-17",
+      "commit": "da8ba3c",
+      "summary": "feat(digest): add 05:00 MSK daily digest and incident runbooks (#1013)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.15",
       "tag": "portal-v1.45.15",
       "date": "2026-12-17",
