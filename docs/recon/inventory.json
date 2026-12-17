@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T11:49:24.019Z",
-  "commit": "cae60645",
+  "generatedAt": "2026-12-17T11:57:26.044Z",
+  "commit": "ac41b0e4",
   "totals": {
-    "files": 2091,
-    "bytes": 20078114,
+    "files": 2093,
+    "bytes": 20084045,
     "byType": {
-      "docs": 936,
+      "docs": 938,
       "other": 33,
       "config": 255,
       "code": 414,
@@ -16,9 +16,9 @@
       "shell": 89
     },
     "typeBytes": {
-      "docs": 7480744,
+      "docs": 7486443,
       "other": 222807,
-      "config": 714933,
+      "config": 715165,
       "code": 3862660,
       "tests": 1479672,
       "assets": 5819061,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "8660b44cca8e6d138f842d45f260c83a4d4a78fb32b440eda267e4a76d427f58"
+    "hash": "5505074ddefea44b9e43ec4ed844a448da8798b5956ce1492b2507df9eebf140"
   },
   "modules": [
     {
@@ -1545,6 +1545,12 @@
       "sha256": "2519945658260940f0917a14102f526bae6f0761cd377cfb42a41c397f6c2e91"
     },
     {
+      "path": "docs/history/2026-12-17-admin-page.md",
+      "type": "docs",
+      "bytes": 2825,
+      "sha256": "713bd5f2e9438b16f142bf413d050ec0b326b63e6d780c19ec1d54c64f14e994"
+    },
+    {
       "path": "docs/history/2026-12-17-auditd.md",
       "type": "docs",
       "bytes": 1796,
@@ -2801,8 +2807,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 19315,
-      "sha256": "84d8e0e5d53c8d5c94ca273d574c45a74051a4ba36a56ff64ee6eacf9e795bb5"
+      "bytes": 19547,
+      "sha256": "fa103b8530ee4b639ec5591c5bba9da9c815ec595326a96eb211b249f2664bf6"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5061,6 +5067,12 @@
       "sha256": "2667971b09f3dad2bae17fddfae3c872d0770008b1a447ae0eb10a019f1a9013"
     },
     {
+      "path": "docs/sessions/2026-12-17-history-admin-1.md",
+      "type": "docs",
+      "bytes": 2719,
+      "sha256": "3b6bf646f3cf7003e5de436b1579537d4418389dede42eab273a179f5e66920f"
+    },
+    {
       "path": "docs/sessions/2026-12-17-history-live-1.md",
       "type": "docs",
       "bytes": 2998,
@@ -5153,8 +5165,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 42195,
-      "sha256": "4331eafab951e9fa80a7092077c30cab3d5d990ea21a4b8846b7b555eef0b877"
+      "bytes": 42350,
+      "sha256": "e3ff4919200e0cd9a967edd0db9a13c3b625a2a45c265c5f680e9e4f45d571b3"
     },
     {
       "path": "docs/share-sheet-ios.md",

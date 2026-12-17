@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.44.3",
+      "tag": "portal-v1.44.3",
+      "date": "2026-12-17",
+      "commit": "ac41b0e",
+      "summary": "feat(vpn): provision xray inbound and record rollout (#979)"
+    },
+    {
+      "project": "portal",
       "version": "1.44.2",
       "tag": "portal-v1.44.2",
       "date": "2026-12-17",
