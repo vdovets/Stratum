@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T17:34:53.835Z",
-  "commit": "b366711d",
+  "generatedAt": "2026-12-17T17:34:54.820Z",
+  "commit": "ad8e9546",
   "totals": {
     "files": 2150,
-    "bytes": 20499845,
+    "bytes": 20500513,
     "byType": {
       "docs": 970,
       "other": 35,
@@ -18,9 +18,9 @@
     "typeBytes": {
       "docs": 7677744,
       "other": 224935,
-      "config": 756527,
+      "config": 756603,
       "code": 3987897,
-      "tests": 1517431,
+      "tests": 1518023,
       "assets": 5820420,
       "data": 158790,
       "shell": 356101
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "fa985f98eaa23956572531c1e29a1107e17fbc423a39bd45ede50e123ea4d6d0"
+    "hash": "b7cac14c15056f247ed82380c1a3eaac727be3bae34dd14d8296fd024d27bb79"
   },
   "modules": [
     {
@@ -8315,8 +8315,8 @@
     {
       "path": "infra/school/content/lessons/lesson-03-approval.json",
       "type": "config",
-      "bytes": 6272,
-      "sha256": "12a6d7be0562d7fec67eb636ed84d4feacc2778c5506cc916e38836e8b5498c1"
+      "bytes": 6348,
+      "sha256": "b910c57b482b7f46f015a9c107cf4472a4d7ff0ceb0251c0e114bf34e188ca9a"
     },
     {
       "path": "infra/school/docker-compose.yml",
@@ -8351,8 +8351,8 @@
     {
       "path": "infra/school/test/school.test.mjs",
       "type": "tests",
-      "bytes": 15958,
-      "sha256": "e3e6f721f478d86236157107a425e117cf51734500b7e5ae6fd48f529440871b"
+      "bytes": 16550,
+      "sha256": "8d1b71c6015a6a6f20e07913d161ebb808f53dfb07344bd120d8a30e629a0c51"
     },
     {
       "path": "infra/school/web/modules/app.js",
