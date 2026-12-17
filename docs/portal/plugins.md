@@ -337,3 +337,9 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - `@stratum/memory-local` — host-плагин с одним инструментом `memory_search` (топ-5 путей/строк/фрагментов, ≈129 токенов схемы); в `plugins` всех четырёх пресетов; установка — скриптом `scripts/dsh-install-plugins.sh` после мержа.
 - `scripts/dsh-profile-presets.mjs` — механическая вставка патчей пресетов в `cordis.patch.yml` профиля: `--check` (dry-run), `--apply` (бэкап `*.bak-presets-*` 600 → запись → проверка YAML → авто-откат), `--rollback`; старая секция `preset-minimum` заменяется без дубля; рестарт DSH — отдельно `dsh-restart-guard.mjs`.
 - Страница «Память» дополнена лёгким слоем: `docs/memory-local.md` (замер 8 вопросов 6/8, границы, откат).
+
+### Spiral UI в сайдбаре (17.12.2026)
+
+`@stratum/pwa-brand` 0.4.0 перекрывает слоты `sidebar.brand.mark` и `sidebar.brand.name`
+(priority -10): знак `/favicon.svg`, имя **Spiral UI**, слоган **«Математика внутри»**.
+Платформа — Spiral OS; DSH остаётся движком и в имя пользовательского продукта не входит.
