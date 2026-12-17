@@ -444,11 +444,7 @@ function createTagsApi(options = {}) {
 
   function messageUrl(entry) {
     // Ссылка имеет смысл только для числового id: у веб-сообщений id строковый.
-    if (!/^\d+$/.test(String(entry.messageId))) return '';
-    try {
-      const base = require('./topics-index').topicUrl(entry.chatId, entry.threadId);
-      return base ? `${base}/${entry.messageId}` : '';
-    } catch { return ''; }
+    return require('../lib/format').messageUrl(entry);
   }
 
   function timelineOf(events) {

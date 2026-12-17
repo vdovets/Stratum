@@ -2,6 +2,16 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/). Даты в UTC.
+## [1.33.5] — 2026-12-17
+
+### Fixed
+
+- **`/find` читает индекс одним проходом, форматы — одним модулем.** `tag-index.entries()`
+  отдаёт записи из памяти без 10 страниц `list()`; дата «07.12 14:32» и ссылка на
+  сообщение собраны в `src/lib/format.js` (`stamp`, `messageUrl`), копии в
+  `tags-view`, `tags-api`, `ops`, `reminders`, `commands` убраны. Тест —
+  `test/format.test.js`.
+
 ## [1.33.4] — 2026-12-17
 
 ### Fixed
@@ -19,7 +29,6 @@
   лениво перечитывает имена из Telegram (не чаще раза в 10 минут на id), а
   `tags.pruneRegistry()` после `/untag` удаляет из `state.tagRegistry` теги,
   которых нет ни в одной теме. Тест — `test/tags.test.js`.
-
 ## [1.33.3] — 2026-12-16
 
 ### Added

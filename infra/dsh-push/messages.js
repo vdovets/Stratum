@@ -4,8 +4,8 @@
  *   «человек уже смотрит» gate. Every rule here is a pure function so the
  *   question «а что мне вообще придёт на телефон» answers in a test, not in a
  *   debug session on a working server.
- * @exports DEFAULT_RULES, TURN_END_NOTIFY, buildTurnEnd, buildApproval, plainPreview,
- *   buildQuestion, buildJobSettled, buildToolError, buildTest, sessionLabel,
+ * @exports DEFAULT_RULES, TURN_END_NOTIFY, OPEN_ACTION, buildTurnEnd, buildApproval,
+ *   plainPreview, buildQuestion, buildJobSettled, buildToolError, buildTest, sessionLabel,
  *   createThrottle, createPresence, isSubagent, clip, plainPreview
  * @uses —
  * @invariants
@@ -33,6 +33,9 @@ export const DEFAULT_RULES = {
 
 /** Заголовок приложения в уведомлении; iOS показывает его как имя приложения. */
 const APP = 'Стратум'
+
+/** Кнопка в уведомлении (Web Push Notifications actions; iOS их не показывает). */
+const OPEN_ACTION = Object.freeze({ action: 'open', title: 'Открыть сессию' })
 
 /**
  * Обрезать строку по границе слова, чтобы превью в уведомлении не рвалось.
@@ -108,7 +111,7 @@ export function turnEndNotifies(kind) {
  */
 export function buildTurnEnd(reason, where) {
   if (!turnEndNotifies(reason?.kind)) return null
-  const base = { tag: `turn:${where.sessionId}`, sessionId: where.sessionId, icon: '/icon-192.png' }
+  const base = { tag: `turn:${where.sessionId}`, sessionId: where.sessionId, icon: '/icon-192.png', actions: [OPEN_ACTION] }
   if (reason.kind === 'error') {
     const code = reason.error?.code ? `${reason.error.code}: ` : ''
     return {
@@ -151,6 +154,7 @@ export function buildApproval(request, where) {
     sessionId: where.sessionId,
     urgency: 'high',
     icon: '/icon-192.png',
+    actions: [OPEN_ACTION],
   }
 }
 
@@ -169,6 +173,7 @@ export function buildQuestion(request, where) {
     sessionId: where.sessionId,
     urgency: 'high',
     icon: '/icon-192.png',
+    actions: [OPEN_ACTION],
   }
 }
 
@@ -188,6 +193,7 @@ export function buildJobSettled(job, where) {
     sessionId: where.sessionId,
     urgency: 'normal',
     icon: '/icon-192.png',
+    actions: [OPEN_ACTION],
   }
 }
 
@@ -205,6 +211,7 @@ export function buildToolError(result, where) {
     sessionId: where.sessionId,
     urgency: 'low',
     icon: '/icon-192.png',
+    actions: [OPEN_ACTION],
   }
 }
 

@@ -2,7 +2,7 @@
  * @file src/features/tag-index.js
  * @role Индекс сообщений по явным хэштегам: что бот видел в темах и в зеркале
  *       из веба (`data/tag-index.json`, cap 2000, атомарная запись).
- * @exports CAP, filePath, extractTags, record, list, lastSource, counts, size, reset
+ * @exports CAP, filePath, extractTags, record, list, lastSource, counts, size, entries, reset
  * @uses config, store (только путь данных)
  * @invariants Читаем только то, что бот видел сам: ни истории, ни чужих чатов.
  *             Сообщения без хэштегов не индексируются; URL и код-блоки игнорируются;
@@ -204,4 +204,7 @@ function counts() {
 
 function size() { return load().entries.length; }
 
-module.exports = { CAP, SNIPPET, filePath, cleanText, extractTags, normalizeId, record, list, lastSource, lastSources, counts, size, reset };
+/** Все записи индекса копией массива (один проход /find, без страниц). */
+function entries() { return load().entries.slice(); }
+
+module.exports = { CAP, SNIPPET, filePath, cleanText, extractTags, normalizeId, record, list, lastSource, lastSources, counts, size, entries, reset };

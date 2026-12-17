@@ -51,6 +51,18 @@ test('успешный ход несёт превью ответа', () => {
   assert.equal(message.sessionId, 's-1')
 })
 
+test('уведомления несут кнопку «Открыть сессию» (actions)', () => {
+  const turn = buildTurnEnd({ kind: 'completed' }, WHERE)
+  const approval = buildApproval({ toolName: 'bash' }, WHERE)
+  const question = buildQuestion({ questions: [{ question: 'Да?' }] }, WHERE)
+  const job = buildJobSettled({ id: 'j1', label: 'j', status: 'completed' }, WHERE)
+  for (const message of [turn, approval, question, job]) {
+    assert.deepEqual(message.actions, [{ action: 'open', title: 'Открыть сессию' }])
+  }
+  // Тестовое уведомление кнопку не получает: сессии у него нет.
+  assert.equal(buildTest().actions, undefined)
+})
+
 test('упавший ход — высокий приоритет и код ошибки', () => {
   const message = buildTurnEnd({ kind: 'error', error: { code: 'PROVIDER_ERROR', message: '503 от провайдера' } }, WHERE)
   assert.equal(message.urgency, 'high')
