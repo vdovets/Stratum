@@ -35,6 +35,6 @@ guards: не запускались (правка плагина; ревью —
 
 ## Дифф
 - `infra/dsh-vision-guard/{index.js,package.json,cordis.patch.yml,README.md,DETAIL.md,CHANGELOG.md,test/}`,
-  `docs/no-ai-first.md`, `docs/dsh-plugins.md`, `docs/history/2026-12-17-chat-image-ocr-handoff.md`, `docs/sessions/2026-12-17-chat-image-ocr-handoff.md`.
+  `docs/no-ai-first.md`, `docs/dsh-plugins.md`, `docs/portal/plugins.md`, `docs/history/2026-12-17-chat-image-ocr-handoff.md`, `docs/sessions/2026-12-17-chat-image-ocr-handoff.md`.
 
 Простыми словами: картинка владельца из чата теперь не вырезается барьером — модель её видит; `read_image` и чужие image-блоки по-прежнему под барьером.
