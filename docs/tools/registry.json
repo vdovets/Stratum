@@ -187,5 +187,14 @@
     "check": "node --test scripts/scripts-switch.test.mjs",
     "cost": "0 токенов",
     "docs": "docs/scripts/README.md"
+  },
+  {
+    "id": "session-ai-review",
+    "kind": "отчёт без ИИ",
+    "title": "Итог шага/сессии: ИИ и математика",
+    "entry": "scripts/session-ai-review.mjs",
+    "check": "node --test scripts/session-ai-review.test.mjs",
+    "cost": "0 токенов",
+    "docs": "docs/no-ai-first.md"
   }
 ]

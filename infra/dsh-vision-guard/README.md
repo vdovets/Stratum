@@ -23,6 +23,9 @@ Runtime-барьер vision в DSH: изображения не попадают
 - **Галка владельца:** `@stratum/token-tweaks` 0.2.4+ читает ключ
   `visionGuard` из `var/token-tweaks.json` (по умолчанию `true`; снятая галка
   разрешает vision/read_image без правки конфига плагина).
+- **Защита состояния (0.1.1):** пока барьер активен, `tools.guard` запрещает агенту
+  `write`/`edit`/`apply_patch` и изменяющие bash-команды по `var/token-tweaks.json` и
+  `*/vision-guard.json`; allow-файл — `/root/.dsh/vision-guard.json` (вне workspace).
 - `config.enabled: false` отключает барьер; `tools` — список имён (по умолчанию
   `["read_image"]`); `allowFile` — путь файла относительно `root`.
 - Сети, модели и секретов нет; всё синхронно/локально.

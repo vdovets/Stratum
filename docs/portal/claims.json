@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T11:06:32.375Z",
+  "generatedAt": "2026-12-17T12:01:51.487Z",
   "base": "origin/main",
-  "branch": "feat/vision-guard-1216",
+  "branch": "feat/session-ai-visible-1217",
   "versions": [
     {
       "project": "tgbridge",
@@ -28,11 +28,6 @@
       },
       {
         "max": 213,
-        "owner": "ветка `chore/plane-restart-1`",
-        "ref": "chore/plane-restart-1"
-      },
-      {
-        "max": 213,
         "owner": "ветка `chore/portainer-stack-1`",
         "ref": "chore/portainer-stack-1"
       },
@@ -45,6 +40,11 @@
         "max": 213,
         "owner": "ветка `docs/backlog-mirror-1`",
         "ref": "docs/backlog-mirror-1"
+      },
+      {
+        "max": 213,
+        "owner": "ветка `docs/blocks-threshold-1216`",
+        "ref": "docs/blocks-threshold-1216"
       }
     ]
   }

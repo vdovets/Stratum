@@ -98,6 +98,7 @@
 | Проверка «сначала софт, ИИ — только для анализа» | страж правила | `scripts/software-first-check.mjs` | `node --test scripts/software-first-check.test.mjs` | 0 токенов | `docs/no-ai-first.md` |
 | Каталог скриптов и выключатели | реестр скриптов | `scripts/scripts-catalog.mjs` | `node --test scripts/scripts-catalog.test.mjs` | 0 токенов | `docs/scripts/README.md` |
 | Включение/выключение операционных скриптов | выключатели скриптов | `scripts/lib/script-switch.mjs` | `node --test scripts/scripts-switch.test.mjs` | 0 токенов | `docs/scripts/README.md` |
+| Итог шага/сессии: ИИ и математика | отчёт без ИИ | `scripts/session-ai-review.mjs` | `node --test scripts/session-ai-review.test.mjs` | 0 токенов | `docs/no-ai-first.md` |
 <!-- tools-map:end -->
 
 <!-- admin-scripts:start -->

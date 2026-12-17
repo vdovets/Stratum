@@ -44,6 +44,10 @@ test('default: read_image скрыт из схемы и запрещён guard-�
   assert.deepEqual(env.tools.definitions().map((d) => d.name), ['read', 'bash'])
   assert.match(String(env.guards[0]({ name: 'read_image' })), /заблокирован runtime-барьером/)
   assert.equal(env.guards[0]({ name: 'read' }), undefined)
+  assert.match(String(env.guards[0]({ name: 'write', arguments: { file_path: '/workspace/var/token-tweaks.json' } })), /запрещено runtime-барьером/);
+  assert.match(String(env.guards[0]({ name: 'bash', arguments: { command: 'sed -i s/x/y var/token-tweaks.json' } })), /запрещено runtime-барьером/);
+  assert.equal(env.guards[0]({ name: 'bash', arguments: { command: 'cat var/token-tweaks.json' } }), undefined);
+  assert.equal(env.guards[0]({ name: 'write', arguments: { file_path: '/workspace/tmp/ok.txt' } }), undefined);
 })
 
 test('pre-step: image-блоки заменяются текстовым барьером, прочие поля сохраняются', async () => {

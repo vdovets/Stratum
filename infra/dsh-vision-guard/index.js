@@ -9,7 +9,7 @@ import path from 'node:path'
 
 export const name = 'stratum-vision-guard'
 export const inject = ['tools', 'connection']
-export const VERSION = '0.1.0'
+export const VERSION = '0.1.1'
 
 export const VISION_NOTE =
   '🖼 Изображение не передано модели: действует runtime-барьер vision/read_image (@stratum/vision-guard). ' +
@@ -50,6 +50,16 @@ function visionTweak(root) {
   } catch {
     return true
   }
+}
+
+function touchesProtected(exec) {
+  const name = String(exec?.name || '')
+  const args = exec?.arguments && typeof exec.arguments === 'object' ? exec.arguments : {}
+  const json = JSON.stringify(args)
+  if (!/token-tweaks\.json|vision-guard\.json/.test(json)) return false
+  if (name === 'write' || name === 'edit' || name === 'apply_patch') return true
+  const cmd = String(args.command ?? args.cmd ?? '')
+  return Boolean(cmd) && /token-tweaks\.json|vision-guard\.json/.test(cmd) && /(?:>|>>|tee|sed\s+-i|cp\s|mv\s|rm\s|truncate|node\s|python|perl\s)/.test(cmd)
 }
 
 function readAllowFile(file) {
@@ -139,6 +149,9 @@ export function apply(ctx, config = {}) {
       if (blocked.has(String(exec?.name))) {
         return 'read_image/vision заблокирован runtime-барьером @stratum/vision-guard: сначала OCR/скрипты (' +
           'node scripts/image-info.mjs --ocr <файл>); allow включает владелец явно'
+      }
+      if (touchesProtected(exec)) {
+        return 'изменение token-tweaks.json/vision-guard.json запрещено runtime-барьером @stratum/vision-guard: allow и галку меняет владелец (UI/файл вне workspace)'
       }
       return undefined
     })

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -68,7 +68,7 @@ function fixture() {
 test('snapshot contains plan, live claims, notes and recent events', () => {
   const snapshotData = snapshot(fixture(), NOW)
   assert.equal(snapshotData.ok, true)
-  assert.equal(snapshotData.version, '0.7.0')
+  assert.equal(snapshotData.version, '0.8.0')
   assert.equal(snapshotData.plan.current, 'E0.5')
   assert.deepEqual(snapshotData.plan.stages, [{ id: 'E0', title: 'Шина', status: 'done' }])
   assert.equal(snapshotData.claims.length, 1)
@@ -131,4 +131,33 @@ test('missing fetch service is a warning, not a crash', () => {
   const ctx = { connection: {}, effect: (cb) => cb(), logger: { info() {}, warn: (m) => warnings.push(m) } }
   apply(ctx, {})
   assert.equal(warnings.length, 1)
+})
+
+test('noAi snapshot: правило R-27, инструмент и последний итог сессии', () => {
+  const root = fixture()
+  mkdirSync(join(root, 'docs', 'rules'), { recursive: true })
+  mkdirSync(join(root, 'docs', 'tools'), { recursive: true })
+  mkdirSync(join(root, 'docs', 'history'), { recursive: true })
+  writeFileSync(join(root, 'docs', 'rules', 'registry.json'), JSON.stringify({ rules: [{ id: 'R-27', rule: 'Без ИИ в шаге' }] }))
+  writeFileSync(join(root, 'docs', 'tools', 'registry.json'), JSON.stringify([{ id: 'session-ai-review', title: 'Итог шага/сессии', entry: 'scripts/session-ai-review.mjs', cost: '0 токенов' }]))
+  writeFileSync(join(root, 'docs', 'history', '2026-12-17-session-ai-review-abc.md'), '# Итог\nБез ИИ: тест\n')
+  const data = snapshot(root, NOW)
+  assert.equal(data.noAi.rule.id, 'R-27')
+  assert.equal(data.noAi.tool.id, 'session-ai-review')
+  assert.match(data.noAi.latest.file, /session-ai-review-abc\.md$/)
+  assert.match(data.noAi.latest.excerpt, /Без ИИ: тест/)
+})
+
+test('noAi: свежий файл сессии важнее старого базового файла того же дня', () => {
+  const root = fixture()
+  mkdirSync(join(root, 'docs', 'history'), { recursive: true })
+  const base = join(root, 'docs', 'history', '2026-12-17-session-ai-review.md')
+  const fresh = join(root, 'docs', 'history', '2026-12-17-session-ai-review-sessiond7d7a.md')
+  writeFileSync(base, '# старый\n')
+  writeFileSync(fresh, '# свежий\n')
+  const old = new Date(Date.now() - 60000)
+  utimesSync(base, old, old)
+  const data = snapshot(root, NOW)
+  assert.match(data.noAi.latest.file, /sessiond7d7a\.md$/)
+  assert.match(data.noAi.latest.excerpt, /свежий/)
 })

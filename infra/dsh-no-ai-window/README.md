@@ -18,3 +18,5 @@
 `plugin_manager install_bundle /workspace/infra/dsh-no-ai-window` + рестарт DSH
 (клиентская половина вступает в силу через HMR/перезагрузку). Откат —
 `plugin_manager remove_bundle @stratum/no-ai-window`.
+
+- **0.2.1:** напоминание «Без ИИ (шаг)» в красном окне под галкой `stepNoAiSummary` (`@stratum/token-tweaks`, по умолчанию вкл); в плане — пункт про анализ без ИИ, в ответе — строка «Без ИИ: …».
