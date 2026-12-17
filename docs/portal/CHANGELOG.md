@@ -1,5 +1,8 @@
 # Журнал изменений портала
 
+## 1.44.3 — 17.12.2026
+- Страница «Админ» (группа «Инфраструктура»): ОС/ядро/uptime, apt-обновления и unattended-upgrades, Trivy/restore-drill, ufw/правила, fail2ban/auditd, systemd-таймеры и скрипты; данные — `/admin/status.json` от host-сборщика раз в 60 с.
+
 ## 1.44.2 — 17.12.2026
 - Страница «Плагины»: runtime-барьер vision `@stratum/vision-guard` 0.1.0, галка `visionGuard` в `@stratum/token-tweaks` 0.2.4, образ DSH pwm3 с tesseract 5.3.0; активация и образ — тихое окно.
 

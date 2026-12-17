@@ -4,6 +4,8 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const KEY = '/run/secrets/ssh/id_ed25519_stratum';
 const HOST = 'agent@82.23.177.216';
@@ -55,13 +57,14 @@ print('errors=%s' % json.dumps(d.get('errors') or [], ensure_ascii=False))
 PY
 else echo "status_missing"; fi
 echo "portal_status=$(test -f /opt/stacks/portal/html/dispatcher/status.json && echo yes || echo no)"
+echo "admin_portal_status=$(test -f /opt/stacks/portal/html/admin/status.json && echo yes || echo no)"
 `).trim();
   console.log(out);
   return out;
 }
 
 function apply() {
-  const scriptPath = '/workspace/infra/dispatcher/stratum_dispatcher_collect.py';
+  const scriptPath = process.env.DISPATCHER_COLLECTOR || path.join(REPO_ROOT, 'infra/dispatcher/stratum_dispatcher_collect.py');
   const body = fs.readFileSync(scriptPath, 'utf8');
   const b64 = Buffer.from(body, 'utf8').toString('base64');
   const stamp = `dispatcher-${new Date().toISOString().replace(/[:.]/g, '').slice(0, 15)}`;

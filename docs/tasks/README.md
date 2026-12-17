@@ -96,3 +96,9 @@ loop.md — суждение, не в таймере).  и откат — `cross
 - Ротация `POSTGRES_PASSWORD`/`RABBITMQ_DEFAULT_PASS` — `scripts/plane-secrets-rotate.mjs` (бэкап, проверка SCRAM, откат); `AMQP_URL` без литерального пароля.
 - Политика `restart: unless-stopped` — в `infra/plane/docker-compose.yml`; живьём применяет `scripts/plane-restart-policy.mjs --apply` (бэкап, ожидание свежих контейнеров, проверка `/api/instances/`).
 - Осталось: MinIO/AWS-ключи и beszel `KEY`/`TOKEN` — отдельным планом.
+
+## Админ-страница портала (17.12.2026)
+
+- `admin.html` (группа «Инфраструктура») показывает ОС/ядро, доступные apt-обновления и `unattended-upgrades`, Trivy/restore-drill, ufw/правила, fail2ban/auditd, systemd-таймеры и установленные скрипты.
+- Данные пишет тот же host-сборщик `stratum-dispatcher-collect.timer` раз в 60 с в `/admin/status.json` (секретов нет); страница обновляется сама раз в 30 с.
+- Автоматика сейчас: `unattended-upgrades` + apt-таймеры, `trivy-scan.timer` (еженедельно), `restore-drill.timer` (квартал), `audit.timer`, `stratum-backup.timer`, `stratum-dispatcher-collect/alerts`; ufw/fail2ban — активные службы со статичными правилами, полный `host-patch-upgrade.sh --apply` — по скрипту/запросу.

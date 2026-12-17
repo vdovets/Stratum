@@ -29,6 +29,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Spiral UI — бренд в сайдбаре (плагин pwa-brand 0.4.0) | `feat/brand-spiral-ui-1` | `.worktrees/brand-spiral-ui-1` | — | в работе | 2026-12-17 |
 | Trivy — установка, еженедельный скан, отчёт | `feat/trivy-1` | `.worktrees/trivy-1` | — | в работе | 2026-12-17 |
 | runtime-барьер vision/read_image и образ DSH с OCR | `feat/vision-guard-1216` | `.worktrees/vision-guard-1216` | — | в работе | 2026-12-17 |
+| Админ-страница портала (ОС, ядро, патчи, firewall, автоматика) | `feat/admin-page-1` | `.worktrees/admin-page-1` | — | в работе | 2026-12-17 |
 | История Plane — ротация секретов и restart-политика | `docs/history-plane-1` | `.worktrees/history-plane-1` | — | в работе | 2026-12-17 |
 | История Trivy, Spiral UI, autoContinue и рамки handoff | `docs/history-live-1` | `.worktrees/history-live-1` | — | в работе | 2026-12-17 |
 | Патчи хоста stratum — применение и история | `docs/patches-live-1` | `.worktrees/patches-live-1` | — | в работе | 2026-12-17 |

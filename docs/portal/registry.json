@@ -181,6 +181,13 @@
       "checked": "2026-12-17"
     },
     {
+      "slug": "admin.html",
+      "title": "админ",
+      "group": "Инфраструктура",
+      "source": "docs/portal/admin_page.py",
+      "checked": "2026-12-17"
+    },
+    {
       "slug": "backup.html",
       "title": "бэкапы",
       "group": "Инфраструктура",
