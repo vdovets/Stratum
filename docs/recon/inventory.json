@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T08:39:17.023Z",
-  "commit": "494fe492",
+  "generatedAt": "2026-12-17T08:41:06.559Z",
+  "commit": "b07a6420",
   "totals": {
-    "files": 2022,
-    "bytes": 19725334,
+    "files": 2024,
+    "bytes": 19733839,
     "byType": {
-      "docs": 895,
+      "docs": 896,
       "other": 33,
       "config": 249,
       "code": 406,
       "tests": 258,
       "assets": 97,
       "data": 2,
-      "shell": 82
+      "shell": 83
     },
     "typeBytes": {
-      "docs": 7308953,
+      "docs": 7314654,
       "other": 222807,
       "config": 706568,
       "code": 3760240,
       "tests": 1451116,
       "assets": 5818499,
       "data": 158790,
-      "shell": 298361
+      "shell": 301165
     },
     "modules": 37,
     "codeModules": 28,
@@ -45,7 +45,7 @@
       "EN": 3,
       "RC": 10
     },
-    "hash": "d059d701634c18e37a11c7a0e9e8eb4b66259522916bb012c216072e0f963f6c"
+    "hash": "37280895c63a83d658fe3560b6c04ad2ec658604f421ae0ba2bd99ef9c991226"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 12878,
-      "sha256": "f8bc699b319e558fd9a21b9a3011c833af8ee6ff5bb545829e1e57113555b6e5"
+      "bytes": 13459,
+      "sha256": "7fad126599b5f1f7e8cbb07611d9430afdeabc8b30c2b9ea3cdea655f04748af"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2105,8 +2105,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 176338,
-      "sha256": "2959d454cd0d3bcabaa6de8dcc82d38b179452835cb4e2ca04e345caffb3daa1"
+      "bytes": 176836,
+      "sha256": "7e42036362a545aaafcee77ac1c1b2ed187e2e2bff7eec40158f541afdd5b768"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2789,8 +2789,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 23873,
-      "sha256": "456793ea0c47a11b1780d3bf2e1359855a8708d067c7ad86b6b82e41dd292164"
+      "bytes": 24454,
+      "sha256": "e6b0c2c5e2c277f21dd0a68373423cb513193f34e0b8245c4629d37b6673e610"
     },
     {
       "path": "docs/preflight.md",
@@ -3211,6 +3211,12 @@
       "type": "docs",
       "bytes": 20126,
       "sha256": "43c2bef2f031ba3b8a508243575a01aac49b24057f35ce5c3a0dc187bc34e3d5"
+    },
+    {
+      "path": "docs/reports/2026-12-17-access-audit.md",
+      "type": "docs",
+      "bytes": 3629,
+      "sha256": "c077bacca6bec8011686cbcf5deb68998c024a3b7d8ae2fb356d72f73d0f197b"
     },
     {
       "path": "docs/reports/2026-12-17-server-dispatcher-concept.md",
@@ -4895,8 +4901,8 @@
     {
       "path": "docs/sessions/2026-12-17-session-budget.md",
       "type": "docs",
-      "bytes": 4526,
-      "sha256": "4ef8d96c88ed155a029a43ce9645481e708f2612ed1ef044063adc63bb4b074e"
+      "bytes": 4938,
+      "sha256": "dca1158970f7d235208967b5bf8cfe93e27a82b0853a99734d3213c4ccba569e"
     },
     {
       "path": "docs/sessions/active.md",
@@ -10573,6 +10579,12 @@
       "type": "tests",
       "bytes": 6739,
       "sha256": "0954c1489eccdb91102f93a6f463f8e128f089640b294e04e5bc33309014b908"
+    },
+    {
+      "path": "scripts/access-audit.sh",
+      "type": "shell",
+      "bytes": 2804,
+      "sha256": "f383e369357de03fca2420c598ccc5f535d986f0b3efdfd2857ad6e60b7e9d17"
     },
     {
       "path": "scripts/admin-scripts-catalog.mjs",
