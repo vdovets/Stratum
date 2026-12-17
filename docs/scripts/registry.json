@@ -1818,6 +1818,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/plane-restart-policy.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Возвращает политику `restart: unless-stopped` всем сервисам стека Plane",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plane-restart-policy.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/plane-secret-install.sh",
       "kind": "bash",
       "group": "скрипт",

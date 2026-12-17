@@ -70,12 +70,14 @@ x-app-env: &app-env
 
 services:
   web:
+    restart: unless-stopped
     image: makeplane/plane-frontend:${APP_RELEASE:-stable}
     depends_on:
       - api
       - worker
 
   space:
+    restart: unless-stopped
     image: makeplane/plane-space:${APP_RELEASE:-stable}
     depends_on:
       - api
@@ -83,12 +85,14 @@ services:
       - web
 
   admin:
+    restart: unless-stopped
     image: makeplane/plane-admin:${APP_RELEASE:-stable}
     depends_on:
       - api
       - web
 
   live:
+    restart: unless-stopped
     stop_grace_period: 30s
     image: makeplane/plane-live:${APP_RELEASE:-stable}
     environment:
@@ -98,6 +102,7 @@ services:
       - web
 
   api:
+    restart: unless-stopped
     image: makeplane/plane-backend:${APP_RELEASE:-stable}
     command: ./bin/docker-entrypoint-api.sh
     volumes:
@@ -110,6 +115,7 @@ services:
       - plane-mq
 
   worker:
+    restart: unless-stopped
     image: makeplane/plane-backend:${APP_RELEASE:-stable}
     command: ./bin/docker-entrypoint-worker.sh
     volumes:
@@ -123,6 +129,7 @@ services:
       - plane-mq
 
   beat-worker:
+    restart: unless-stopped
     image: makeplane/plane-backend:${APP_RELEASE:-stable}
     command: ./bin/docker-entrypoint-beat.sh
     volumes:
@@ -136,6 +143,7 @@ services:
       - plane-mq
 
   migrator:
+    restart: unless-stopped
     image: makeplane/plane-backend:${APP_RELEASE:-stable}
     command: ./bin/docker-entrypoint-migrator.sh
     volumes:
@@ -148,6 +156,7 @@ services:
 
   # Comment this if you already have a database running
   plane-db:
+    restart: unless-stopped
     image: postgres:15.7-alpine
     command: postgres -c 'max_connections=1000'
     environment:
@@ -156,11 +165,13 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   plane-redis:
+    restart: unless-stopped
     image: valkey/valkey:7.2.11-alpine
     volumes:
       - redisdata:/data
 
   plane-mq:
+    restart: unless-stopped
     image: rabbitmq:3.13.6-management-alpine
     environment:
       <<: *mq-env
@@ -169,6 +180,7 @@ services:
 
   # Comment this if you using any external s3 compatible storage
   plane-minio:
+    restart: unless-stopped
     image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
     command: server /export --console-address ":9090"
     environment:
@@ -178,6 +190,7 @@ services:
 
   # Comment this if you already have a reverse proxy running
   proxy:
+    restart: unless-stopped
     networks:
       - default
       - proxy_net
