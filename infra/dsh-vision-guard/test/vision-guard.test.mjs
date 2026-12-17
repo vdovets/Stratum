@@ -53,7 +53,7 @@ test('default: read_image скрыт из схемы и запрещён guard-�
   assert.match(String(env.guards[0]({ name: 'bash', arguments: { command: 'f=var/token-tweak?json; echo x > $f' } })), /запрещено runtime-барьером/);
 })
 
-test('pre-step: image-блоки заменяются текстовым барьером, прочие поля сохраняются', async () => {
+test('pre-step: картинка пользователя проходит к модели, прочие поля сохраняются', async () => {
   const env = makeEnv({ root: rootDir() })
   const h = env.handlers.get('agent/pre-step')
   assert.equal(h.opts.prepend, true)
@@ -67,12 +67,29 @@ test('pre-step: image-блоки заменяются текстовым бар�
   assert.equal(out.startsRequestSeries, true)
   assert.equal(out.messages[0].meta.keep, true)
   assert.equal(out.messages[0].content[0].text, 'что на картинке?')
+  assert.equal(out.messages[0].content[1].type, 'image')
+  assert.equal(out.messages[0], msg, 'сообщение пользователя не копируется')
+  assert.equal(stripImageBlocks([msg]).removed, 0)
+  const rejected = await h.fn({ signal: { aborted: false } }, async () => ({ kind: 'reject' }))
+  assert.equal(rejected.kind, 'reject')
+})
+
+test('pre-step: image-блок не из user-сообщения заменяется текстовым барьером', async () => {
+  const env = makeEnv({ root: rootDir() })
+  const h = env.handlers.get('agent/pre-step')
+  const msg = {
+    role: 'assistant',
+    meta: { keep: true },
+    content: [{ type: 'text', text: 'скриншот' }, { type: 'image', attachment: { id: 'a1' } }],
+  }
+  const decision = { kind: 'enter', messages: [msg], startsRequestSeries: true }
+  const out = await h.fn({ signal: { aborted: false } }, async () => decision)
+  assert.equal(out.startsRequestSeries, true)
+  assert.equal(out.messages[0].meta.keep, true)
   assert.equal(out.messages[0].content[1].type, 'text')
   assert.equal(out.messages[0].content[1].text, VISION_NOTE)
   assert.equal(decision.messages[0].content[1].type, 'image', 'вход не мутирован')
   assert.equal(stripImageBlocks([msg]).removed, 1)
-  const rejected = await h.fn({ signal: { aborted: false } }, async () => ({ kind: 'reject' }))
-  assert.equal(rejected.kind, 'reject')
 })
 
 test('allow: файл/маршрут открывают read_image; маркер защищает POST; until истекает', async () => {
@@ -117,6 +134,15 @@ test('config: allow открывает, enabled:false отключает бар�
   const offEnv = makeEnv({ root: rootDir(), config: { enabled: false } })
   assert.equal(offEnv.tools.definitions().some((d) => d.name === 'read_image'), true)
   assert.equal(offEnv.guards[0]({ name: 'read_image' }), undefined)
+})
+
+test('config: allowUserImages:false — строгий режим, картинка user тоже заменяется', async () => {
+  const env = makeEnv({ root: rootDir(), config: { allowUserImages: false } })
+  const h = env.handlers.get('agent/pre-step')
+  const msg = { role: 'user', content: [{ type: 'image', attachment: { id: 'a1' } }] }
+  const out = await h.fn({ signal: { aborted: false } }, async () => ({ kind: 'enter', messages: [msg] }))
+  assert.equal(out.messages[0].content[0].type, 'text')
+  assert.equal(out.messages[0].content[0].text, VISION_NOTE)
 })
 
 test('token-tweaks: галка visionGuard выключает и снова включает барьер без рестарта', async () => {

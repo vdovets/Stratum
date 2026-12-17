@@ -9,7 +9,7 @@ import path from 'node:path'
 
 export const name = 'stratum-vision-guard'
 export const inject = ['tools', 'connection']
-export const VERSION = '0.1.1'
+export const VERSION = '0.1.2'
 
 export const VISION_NOTE =
   '🖼 Изображение не передано модели: действует runtime-барьер vision/read_image (@stratum/vision-guard). ' +
@@ -24,11 +24,13 @@ function json(body, status = 200) {
   })
 }
 
-/** Replace every image content block with a text barrier notice. */
-export function stripImageBlocks(messages, note = VISION_NOTE) {
+/** Replace image blocks except those in user messages (the owner's chat input). */
+export function stripImageBlocks(messages, note = VISION_NOTE, options = {}) {
+  const allowUserImages = options.allowUserImages !== false
   let removed = 0
   const out = (Array.isArray(messages) ? messages : []).map((message) => {
     if (!message || !Array.isArray(message.content)) return message
+    if (allowUserImages && message.role === 'user') return message
     let changed = false
     const content = message.content.map((part) => {
       if (part && part.type === 'image') {
@@ -183,7 +185,9 @@ export function apply(ctx, config = {}) {
       const decision = await next()
       if (decision?.kind === 'reject' || signal?.aborted) return decision
       if (!active() || !Array.isArray(decision?.messages)) return decision
-      const stripped = stripImageBlocks(decision.messages)
+      const stripped = stripImageBlocks(decision.messages, VISION_NOTE, {
+        allowUserImages: config.allowUserImages !== false,
+      })
       if (!stripped.removed) return decision
       return { ...decision, messages: stripped.messages }
     }, { prepend: true })
