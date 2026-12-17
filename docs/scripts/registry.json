@@ -382,6 +382,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/canary-smoke.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Canary/smoke после выкладки (0 ИИ): public-эндпоинты + health прода и staging.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/cards-skeleton.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -640,6 +647,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/deploy-digest.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Установка/откат host-таймера утреннего дайджеста (05:00 МСК = 02:00 UTC).",
+      "switchIds": []
+    },
+    {
       "path": "scripts/deploy-dispatcher-alerts.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -751,6 +765,20 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "Telegram-алерты диспетчерской (0 ИИ). Запускается из host-таймера:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dispatcher-digest.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Утренний дайджест диспетчерской (0 ИИ): Telegram + почта SMTP + история.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dispatcher-digest.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {
@@ -1663,6 +1691,20 @@
       "kind": "node",
       "group": "тест",
       "desc": "Тесты «Нормы»: границы детекторов. Запуск: node --test scripts/norma.test.mjs",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/npm-404-filter.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "NPM 404 scanner log filter (0 AI): не пускает шумные 404-сканеры в access-логи.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/npm-404-filter.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {
