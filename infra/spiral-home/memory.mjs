@@ -179,7 +179,12 @@ function knowledgeMap(root, now) {
       { label: 'Догон', value: 'node scripts/knowledge-map.mjs --write' },
     ],
     notes: problems.slice(0, 30),
-    staleFiles: [],
+    staleFiles: problems.slice(0, 12).map((problem) => {
+      const at = problem.indexOf(': ')
+      const kind = at >= 0 ? problem.slice(0, at) : 'расхождение'
+      const rest = at >= 0 ? problem.slice(at + 2) : problem
+      return { kind, path: rest.split(' (')[0].trim() }
+    }),
     trend: null,
     history: [],
   }
@@ -384,7 +389,7 @@ function sessionHistory(root, now, recallPath) {
         { label: 'Сборка', value: 'node scripts/recall.mjs --build' },
         { label: 'Свежесть', value: '—' },
       ],
-      staleFiles: [],
+      staleFiles: [{ kind: 'нет', path: file }],
       trend: null,
       history: [],
     }
@@ -456,7 +461,7 @@ function sessionHistory(root, now, recallPath) {
       'Выжимка лежит только в /tmp/recall/corpus.tsv (права 600); сюда попадают только счётчики, без текста разговоров.',
       status === 'warn' ? 'Выжимка старше суток — при следующем запросе recall обновится сама или: node scripts/recall.mjs --build.' : '',
     ].filter(Boolean),
-    staleFiles: [],
+    staleFiles: status === 'warn' ? [{ kind: 'устарела', path: file }] : [],
     trend: null,
     history: [],
   }

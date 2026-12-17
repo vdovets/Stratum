@@ -1,7 +1,7 @@
 # 2026-12-16: локальная память и `memory_search` — выкладка в живой профиль
 
 ## Что
-- Влиты PR #937 (https://github.com/vdovets/Stratum/pull/937, squash ecb955af) и PR #940 (https://github.com/vdovets/Stratum/pull/940, squash 815e1f0c): `scripts/memory.mjs` (FTS5/BM25), плагин `@stratum/memory-local` 0.1.0 (`memory_search`), 4 пресета Spiral Home, портал/docs/PL-37.
+- Влиты PR #937 (https://github.com/vdovets/Stratum/pull/937, squash ecb955af) и PR #940 (https://github.com/vdovets/Stratum/pull/940, squash 815e1f0c): `scripts/memory.mjs` (FTS5/BM25), плагин `@stratum/memory-local` 0.1.0 (`memory_search`), 4 пресета Spiral UI, портал/docs/PL-37.
 - Живой профиль: пресеты применены на хосте `ssh → sudo docker exec -w /workspace dsh node scripts/dsh-profile-presets.mjs --apply` — замена `preset-minimum`, вставка `preset-admin`, `preset-planner`, `preset-developer`; бэкап `/root/.dsh/profiles/web/cordis.patch.yml.bak-presets-2026-12-16T19-48-41` (600), повторный `--check` — «актуально».
 - Плагин установлен `plugin_manager install_bundle link:/workspace/infra/dsh-memory-local` → `application: applied`, симлинк `/root/.dsh/profiles/web/node_modules/@stratum/memory-local → ../../../../../../workspace/infra/dsh-memory-local`.
 - Портал: версия 1.43.4 (PR #948, squash 0b43a0b4), выложен `bash scripts/deploy-tgbridge.sh --portal-only` из `origin/main`: 148 файлов, тег `portal-v1.43.4`, бэкап `/opt/stacks/portal/html.bak-20261216-195247`, запись `deploy.ok` в журнал.

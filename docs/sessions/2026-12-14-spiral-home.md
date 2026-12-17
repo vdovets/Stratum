@@ -1,5 +1,5 @@
 ---
-topic: Spiral Home — дом проекта как панель DSH
+topic: Spiral UI — дом проекта как панель DSH
 branch: feat/spiral-home-1
 worktree: .worktrees/spiral-home-1
 date: 2026-12-14

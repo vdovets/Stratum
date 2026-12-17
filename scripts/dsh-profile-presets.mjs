@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * @file scripts/dsh-profile-presets.mjs
- * @role Вставка патчей пресетов Spiral Home в живой `cordis.patch.yml` профиля DSH:
+ * @role Вставка патчей пресетов Spiral UI в живой `cordis.patch.yml` профиля DSH:
  *       `--check` (dry-run), `--apply` (бэкап → запись → проверка → авто-откат),
  *       `--rollback` (последний бэкап или `--bak <файл>`). Рестарт DSH — отдельно
  *       скриптом `scripts/dsh-restart-guard.mjs` (fail-closed, `--apply`).

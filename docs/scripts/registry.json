@@ -829,7 +829,7 @@
       "path": "scripts/dsh-profile-presets.mjs",
       "kind": "node",
       "group": "скрипт",
-      "desc": "Вставка патчей пресетов Spiral Home в живой `cordis.patch.yml` профиля DSH:",
+      "desc": "Вставка патчей пресетов Spiral UI в живой `cordis.patch.yml` профиля DSH:",
       "switchIds": []
     },
     {
@@ -2093,7 +2093,7 @@
       "path": "scripts/preset-report.mjs",
       "kind": "node",
       "group": "скрипт",
-      "desc": "preset-report — цена пресетов Spiral Home в токенах схемы инструментов.",
+      "desc": "preset-report — цена пресетов Spiral UI в токенах схемы инструментов.",
       "switchIds": []
     },
     {

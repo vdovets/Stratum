@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T10:21:07.381Z",
+  "updated": "2026-12-17T11:14:19.638Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -432,18 +432,18 @@
       "path": "infra/spiral-home",
       "test": "node --test infra/spiral-home/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-16T19:55:32.273Z",
-      "testsSummary": "pass 34, fail 0",
+      "testsAt": "2026-12-17T11:14:19.552Z",
+      "testsSummary": "pass 35, fail 0",
       "review": "pass",
-      "reviewNote": "16.12 memory tab 4 layers (Standards+Spec+optimizer, self-review): read-only snapshot, recall counts only, local FTS5 read-only SQLite with drift by mtime/size, cache 30s, aria tabs/tabpanel; P1 0",
+      "reviewNote": "17.12 Spiral UI 0.7: read-only snapshot, attention+commands, table health, telemetry, stale files on all 4 types, history sparklines; self-review + ui-review checklist (a11y labels, focus, no aria-controls P3, button target <44px P3); 35/35; P1 0",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
-      "testsStreak": 20,
-      "reviewStreak": 3,
+      "testsStreak": 21,
+      "reviewStreak": 4,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-16T19:55:32.357Z"
+      "reviewAt": "2026-12-17T11:14:19.638Z"
     },
     {
       "id": "spiral-notes",

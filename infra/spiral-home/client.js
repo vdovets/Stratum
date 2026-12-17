@@ -396,7 +396,7 @@ window.__ModuleLoader__.load({
       },
         h('div', { style: S.rowTop },
           h('h3', { style: S.h3 }, 'Требует внимания'),
-          h('span', { style: S.badge }, attention.length ? `${attention.length} проверки` : 'всё в норме'),
+          h('span', { style: S.badge }, attention.length ? `${attention.length} ${attention.length % 10 === 1 && attention.length % 100 !== 11 ? 'проверка' : [2, 3, 4].includes(attention.length % 10) && ![12, 13, 14].includes(attention.length % 100) ? 'проверки' : 'проверок'}` : 'всё в норме'),
         ),
         attention.length
           ? h('ul', { style: S.list }, attention.map((check) => h('li', { key: check.id, style: { ...S.row, padding: '6px 8px' } },
