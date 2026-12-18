@@ -24,6 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { liveClaims } from './session-claim.mjs'
 import { parseDebts } from './lib/session-debts.mjs'
 import { isEnabled, disabledMessage } from './lib/script-switch.mjs'
+import { ledgerStats } from './lib/duty-ledger.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_ROOT = resolve(HERE, '..')
@@ -167,9 +168,7 @@ export function sharedRoot(root = DEFAULT_ROOT) {
 export function readLedger(root = DEFAULT_ROOT) {
   try {
     const text = readFileSync(join(root, 'inbox', 'duty', 'ledger.md'), 'utf8')
-    const lines = text.split(/\r?\n/)
-    const total = lines.filter((line) => /^\s*-\s*\[[ xX]\]/.test(line)).length
-    const open = lines.filter((line) => /^\s*-\s*\[\s\]\s/.test(line)).length
+    const { open, total } = ledgerStats(text)
     return { present: true, open, total }
   } catch { return { present: false, open: 0, total: 0 } }
 }

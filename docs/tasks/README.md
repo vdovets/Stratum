@@ -53,9 +53,9 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 (каждый час :25 — сторож логов: новые ошибки из `inbox/reglament/*`, дедуп в
 `watch-state.json`, top-3 похожих через memory-search и микровызов клерка —
 OpenRouter, при отказе прямой ключ DeepSeek, затем локальный Ollama (`scripts/local-ai.mjs`, отключается `--no-local`), без ИИ сигналы всё равно уходят; норма — тишина,
-сигнал — тема «Алерты» + `alert@stratum.is`), `debt-sweep.timer` (вс 20:00 — сводка
+сигнал — тема «Алерты» + `alert@stratum.is`; собственный лог `log-watch.log` не читается, иначе алерт порождает новый сигнал по кругу), `debt-sweep.timer` (вс 20:00 — сводка
 открытых долгов из `inbox/duty/ledger.md` в `docs/backlog.md` разделом «Из регламента»,
-PR; очередь не правится, перенесённое помнит `debt-sweep-state.json`), `portal-pulse.timer`
+PR; очередь не правится, перенесённое помнит `debt-sweep-state.json`; счёт открытых — через `scripts/lib/duty-ledger.mjs`: строка, закрытая ссылкой `(строка N)` или `(N/M/...): ЗАКРЫТО`, открытой не считается), `portal-pulse.timer`
 (ежедневно 09:45 — пульс портала: прод 200/401, сборка = PAGES, links-check, возраст
 глубокого прогона ≤8 дн.; state.json + PR; проблема — `[CORE-ALERT]` и долг),
 `analytics-refresh.timer` (ежедневно 09:00 — `scripts/analytics.mjs` в коротком дереве; при
