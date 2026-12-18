@@ -47,7 +47,7 @@ sudo docker run --rm --network=host \
   node scripts/journal-check.mjs
 RC=\$?
 cd '$HOST_ROOT'
-python3 -c 'import json;d=json.load(open("journal/test-status-stage.json"));bad=sorted((k,v.get("status"),(v.get("note") or "")[:60]) for k,v in d.get("tests",{}).items() if v.get("status")!="pass");print("== не pass:",len(bad),"из",d.get("total"));[print("  ",k,st,n) for k,st,n in bad]' || true
+python3 -c 'import json;d=json.load(open("journal/test-status-stage.json"));t=d.get("tests",{});stale=sorted(k for k,v in t.items() if v.get("stale"));bad=sorted((k,v.get("status"),(v.get("note") or "")[:60]) for k,v in t.items() if not v.get("stale") and v.get("status")!="pass");print("== не pass:",len(bad),"из",d.get("total"),"; stale:",len(stale));[print("  ",k,st,n) for k,st,n in bad];[print("  stale",k) for k in stale]' || true
 kill \$SRV 2>/dev/null
 exit \$RC
 REMOTE

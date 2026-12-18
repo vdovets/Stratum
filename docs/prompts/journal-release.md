@@ -40,8 +40,9 @@
    слагом, датой и временем `time: HH:MM` (МСК, включая дайджест). 1–2 экрана,
    2–4 раздела, числа проверь по источникам. Без внутренних адресов, токенов и
    списков команд.
-8. Запусти `scripts/journal-check.sh`. Если есть FAIL — не публикуй: запиши причину
-   в `journal/test-findings.json` (или editorial-log) и остановись. Проверка
+8. Запусти `scripts/journal-check.sh`. Если есть свежий FAIL — не публикуй: запиши причину
+   в `journal/test-findings.json` (или editorial-log) и остановись; stale-записи не
+   считаются свежим FAIL и называются числом непроверенных в editorial-log. Проверка
    обновляет `journal/test-status.json` и `journal/test-findings.json` — закоммить
    их вместе с editorial-log.
 9. Выложи сайт из этого дерева: `scripts/journal-deploy.sh` (он сам собирает

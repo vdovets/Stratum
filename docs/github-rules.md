@@ -173,7 +173,13 @@ node scripts/gh-pr.mjs --update --wait   # то же и ждать провер�
   `clean`/`unstable` — база на месте, push не делается; `dirty`/`draft`/`blocked`/
   `unknown` или API недоступен — проверка по ancestry, как без токена.
   Если rebase не изменил голову, push пропускается.
-
+- После rebase скрипт пересобирает зависимые от `main`/тегов снимки
+  (`docs/sessions/active.md`, `docs/portal/releases.json`,
+  `docs/recon/inventory.json` и `inventory-report.md`, карты портала и
+  `docs/scripts/registry.json` через `maps-sync`) и коммитит их одним
+  `chore: refresh snapshots after rebase` до push; свежие снимки — не трогает.
+  Если скрипт снимков или коммит упал — push не выполняется, код 1; локально
+  остаётся уже сделанный rebase до исправления.
 - Конфликт — остановка с кодом 1 и списком файлов; **ни пуша, ни мержа**,
   rebase отменяется (`--abort`) — дерево остаётся чистым.
 - Force-push — только своей ветки и только с `--force-with-lease` (владелец
@@ -182,8 +188,9 @@ node scripts/gh-pr.mjs --update --wait   # то же и ждать провер�
 - Треды PR при rebase не теряются — они «устаревают» (правило —
   [parallel-sessions.md](parallel-sessions.md)).
 
-Скрипт берёт токен из `secrets/gh-token` (gitignored, 600), ничего не печатает
-и не коммитит. Если токена нет — печатает ссылку `compare/main...<ветка>`;
+Скрипт берёт токен из `secrets/gh-token` (gitignored, 600) и не печатает его;
+единственный автоматический коммит — `chore: refresh snapshots after rebase` при
+`--update` (см. выше). Если токена нет — печатает ссылку `compare/main...<ветка>`;
 PR тогда открывает владелец.
 
 Правила мержа:

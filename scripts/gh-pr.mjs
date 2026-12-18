@@ -573,7 +573,50 @@ function conflictedFiles() {
     return []
   }
 }
+/** Снимки, зависящие от origin/main и тегов: после rebase их пересобираем до push. */
+const SNAPSHOT_STEPS = [
+  { script: 'scripts/sessions-index.mjs', args: [], files: ['docs/sessions/active.md'] },
+  { script: 'scripts/releases.mjs', args: ['--write'], files: ['docs/portal/releases.json'] },
+  { script: 'scripts/inventory.mjs', args: ['--write'], files: ['docs/recon/inventory.json', 'docs/recon/inventory-report.md'] },
+  { script: 'scripts/maps-sync.mjs', args: ['--write'], files: ['docs/portal/tools.md', 'docs/portal/rules.md', 'docs/scripts/registry.json'] },
+]
 
+function refreshSnapshotsAfterRebase() {
+  const changed = new Set()
+  for (const step of SNAPSHOT_STEPS) {
+    if (!existsSync(join(root, step.script))) continue
+    try {
+      execFileSync(process.execPath, [join(root, step.script), ...step.args], { cwd: root, stdio: 'pipe' })
+    } catch (error) {
+      const detail = String(error.stderr || error.stdout || error.message || '').trim()
+      console.error('ошибка: снимок после rebase не обновлён — ' + step.script)
+      if (detail) console.error('   ' + detail.split('\n').slice(-3).join('\n   '))
+      process.exit(1)
+    }
+    for (const file of step.files) {
+      if (!existsSync(join(root, file))) continue
+      try {
+        if (gitRaw('-C', root, 'status', '--porcelain', '--', file).trim()) changed.add(file)
+      } catch { /* файл не в индексе — не наш снимок */ }
+    }
+  }
+  if (!changed.size) {
+    console.log('   снимки после rebase свежие')
+    return false
+  }
+  const files = [...changed]
+  try {
+    gitRaw('-C', root, 'add', '--', ...files)
+    gitRaw('-C', root, 'commit', '-m', 'chore: refresh snapshots after rebase', '--', ...files)
+    console.log('   снимки после rebase обновлены: ' + files.join(', '))
+  } catch (error) {
+    const detail = String(error.stdout || error.stderr || '')
+    console.error('ошибка: не удалось закоммитить снимки после rebase')
+    if (detail.trim()) console.error(detail.trim().split('\n').slice(-4).join('\n'))
+    process.exit(1)
+  }
+  return true
+}
 function rebaseOnBase(prState = null) {
   console.log('== update: ' + branch + ' на ' + base)
   try {
@@ -614,6 +657,7 @@ function rebaseOnBase(prState = null) {
     console.log('   rebase не изменил голову — push не нужен')
     return false
   }
+  refreshSnapshotsAfterRebase()
   try {
     gitRaw('push', '--force-with-lease', 'origin', branch)
     console.log('   push --force-with-lease: ok')

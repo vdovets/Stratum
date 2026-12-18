@@ -9,7 +9,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -880,28 +880,47 @@ async function main() {
     }
     testsMerged[t.id] = status[t.id];
   }
-  const values = Object.values(testsMerged);
-  const summary = {
-    updated: now,
+  const summary = summarize(testsMerged, allTests, {
     run: QUICK ? 'quick' : 'full',
-    total: allTests.length,
-    pass: values.filter(v => v.status === 'pass').length,
-    fail: values.filter(v => v.status === 'fail').length,
-    notRun: values.filter(v => v.stale).length,
-    todo: allTests.length - values.filter(v => v.status === 'pass' || v.status === 'fail').length,
-    tests: testsMerged,
-  };
+    updated: now,
+  });
   fs.writeFileSync(STATUS_PATH, JSON.stringify(summary, null, 2) + '\n');
   findings.updated = now;
   fs.writeFileSync(FINDINGS_PATH, JSON.stringify(findings, null, 2) + '\n');
-  console.log(`journal-check ${summary.run}: pass ${summary.pass}, fail ${summary.fail}`
-    + (summary.notRun ? ` (не проверялись сейчас: ${summary.notRun})` : '')
+  console.log(`journal-check ${summary.run}: pass ${summary.pass} fresh, ${summary.stalePass} stale; fail ${summary.fail} fresh, ${summary.staleFail} stale`
+    + (summary.notRun ? ` (не проверялось сейчас: ${summary.notRun})` : '')
     + `, todo ${summary.todo} из ${summary.total}`);
   for (const [id, v] of Object.entries(summary.tests)) {
-    if (v.status !== 'fail') continue;
-    console.log('FAIL', id, v.stale ? `[не проверялся: ${v.skipNote || '—'}]` : '', v.note);
+    if (v.stale) {
+      console.log('STALE', id, `[не проверялся: ${v.skipNote || '—'}]`, v.note);
+    } else if (v.status === 'fail') {
+      console.log('FAIL', id, v.note);
+    }
   }
   process.exit(summary.fail > 0 ? 1 : 0);
 }
 
-main().catch(e => { console.error('journal-check: fatal', e); process.exit(2); });
+/** Итог прогона: stale-записи не считаются свежими pass/fail. */
+export function summarize(tests, allTests, { run = 'full', updated = '' } = {}) {
+  const values = Object.values(tests);
+  const freshPass = values.filter(v => v.status === 'pass' && !v.stale).length;
+  const stalePass = values.filter(v => v.status === 'pass' && v.stale).length;
+  const freshFail = values.filter(v => v.status === 'fail' && !v.stale).length;
+  const staleFail = values.filter(v => v.status === 'fail' && v.stale).length;
+  return {
+    updated,
+    run,
+    total: allTests.length,
+    pass: freshPass,
+    stalePass,
+    fail: freshFail,
+    staleFail,
+    notRun: stalePass + staleFail,
+    todo: allTests.length - values.filter(v => v.status === 'pass' || v.status === 'fail').length,
+    tests,
+  };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch(e => { console.error('journal-check: fatal', e); process.exit(2); });
+}

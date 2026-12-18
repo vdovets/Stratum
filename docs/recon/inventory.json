@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T15:18:05.788Z",
-  "commit": "4fb8bee0",
+  "generatedAt": "2026-12-18T15:25:56.254Z",
+  "commit": "69b5f343",
   "totals": {
-    "files": 2229,
-    "bytes": 21142632,
+    "files": 2232,
+    "bytes": 21163127,
     "byType": {
-      "docs": 1023,
+      "docs": 1025,
       "other": 35,
       "config": 260,
       "code": 433,
-      "tests": 283,
+      "tests": 284,
       "assets": 98,
       "data": 2,
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8031850,
+      "docs": 8042478,
       "other": 224935,
-      "config": 778073,
-      "code": 4144948,
-      "tests": 1605121,
+      "config": 778317,
+      "code": 4148156,
+      "tests": 1611383,
       "assets": 5820420,
       "data": 165246,
-      "shell": 372039
+      "shell": 372192
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "cbe2a5e8894bc3a18fb74eca8b8832b03e1d78d291a940a31c7501092c6f058c"
+    "hash": "677e972e626880219fbfdc4a25a4d8dc3119b54fca4e34be51754f55b451c737"
   },
   "modules": [
     {
@@ -707,8 +707,8 @@
     {
       "path": "docs/agents-details.md",
       "type": "docs",
-      "bytes": 69720,
-      "sha256": "9226dc01207116c9bcc6a75ee047d38f7f12b885fd4cfffac38f6c0b422ca9c6"
+      "bytes": 69953,
+      "sha256": "41b9829c0887c0f7aa2d6d723bb8a7d34a756c5ef4d5e82204ea07f9d7329421"
     },
     {
       "path": "docs/agents-diet-rules.md",
@@ -1121,8 +1121,8 @@
     {
       "path": "docs/editorial.md",
       "type": "docs",
-      "bytes": 11508,
-      "sha256": "16eca9e8977ea867eb4ef4e53a583eb89c98a99585f0c7ab190225451c29afd3"
+      "bytes": 12710,
+      "sha256": "7b8aea3c4a739eb596b24145f1487b846fb1bb56fbaea6b550089dfe2583430b"
     },
     {
       "path": "docs/experience/README.md",
@@ -1295,14 +1295,14 @@
     {
       "path": "docs/github-rules.md",
       "type": "docs",
-      "bytes": 16338,
-      "sha256": "e6d01e0fe2f8eb0f9fc112f8295ec8856afd73d43bd220fa62dd199718a6061f"
+      "bytes": 17121,
+      "sha256": "68bc6008b6c1ba63bed5aaca1a3907914bd50fb035b51c27713c80162d84e875"
     },
     {
       "path": "docs/github/loop.md",
       "type": "docs",
-      "bytes": 18611,
-      "sha256": "37d5060d14506971c6b6168925c416d376e76200586fbc2c9e59579a82a3f91d"
+      "bytes": 18869,
+      "sha256": "bd891c6dcd7eb6ee5dd16d780f39a58f1965faecf189551d0fb6a3032e478337"
     },
     {
       "path": "docs/github/notify.json",
@@ -1881,6 +1881,12 @@
       "sha256": "afda1d37766616c94fd06ad26b5a8ffbbbca324d4b64df16f49000cdd3237066"
     },
     {
+      "path": "docs/history/2026-12-18-session-ai-review-session6f1b7.md",
+      "type": "docs",
+      "bytes": 3707,
+      "sha256": "a89e2db7edcac4882e8cb604f153a74486e0b5317930ff460e58d899caf8649d"
+    },
+    {
       "path": "docs/history/2026-12-18-session-ai-review-sessionaab09.md",
       "type": "docs",
       "bytes": 3017,
@@ -2405,14 +2411,14 @@
     {
       "path": "docs/journal-tests.md",
       "type": "docs",
-      "bytes": 11260,
-      "sha256": "cf950da39cc32685893300b43b3002e4670126175f26de8c1272a4dcb4373338"
+      "bytes": 11576,
+      "sha256": "562a25d5233af2dd20b94b8d1216d390c45f9791689a73222a3c6418027ebdb3"
     },
     {
       "path": "docs/journal.md",
       "type": "docs",
-      "bytes": 18970,
-      "sha256": "1df4ba9e2403b25fc184c6ead33bb5fc48b9add26680ab82b93b9f88d5a6d4af"
+      "bytes": 19282,
+      "sha256": "cf2300e0e12c95e8324373a11fb6a3072093ea4c1a7893be04c77366462939ee"
     },
     {
       "path": "docs/knowledge-map.md",
@@ -2615,8 +2621,8 @@
     {
       "path": "docs/plan-and-goal.md",
       "type": "docs",
-      "bytes": 19469,
-      "sha256": "eea06f1ea80991d4db5c0d7b18d389f02b1c65ef3849a92c9e522ed1c16e452c"
+      "bytes": 19721,
+      "sha256": "fdcb900d1e411a50466e2c023c4ca81b2e3781749268d38644e325d94383f695"
     },
     {
       "path": "docs/plane-archive/README.md",
@@ -2879,8 +2885,8 @@
     {
       "path": "docs/portal/journal_tests.py",
       "type": "code",
-      "bytes": 6692,
-      "sha256": "5beae5c669bb13b2e0407cba37a6c74c5466cb1ab88ae05779f3ebf66360f6c8"
+      "bytes": 6918,
+      "sha256": "059be279fc51df3cbd1969409163728a272c529081d3d897eb45ab2588bb8f24"
     },
     {
       "path": "docs/portal/journal.md",
@@ -3209,8 +3215,8 @@
     {
       "path": "docs/prompts/journal-release.md",
       "type": "docs",
-      "bytes": 6289,
-      "sha256": "c0937a6926585f0764cb1d474ec7fa41b2fcf43e35ab8ac9308548353055843a"
+      "bytes": 6448,
+      "sha256": "ec421c39d9807cc5015ae1de8d41e916c5be5faadab5801dc2abff26d54c8d29"
     },
     {
       "path": "docs/prompts/parallel-sessions-hardening.md",
@@ -3725,8 +3731,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 102371,
-      "sha256": "7086e9cb426563117577be3725218b7fe5eea233f31be4e19e339593cd17fa97"
+      "bytes": 102615,
+      "sha256": "db1c1298b61257a971a144bb01e24fd1b345da8f99f4498e211269ba5153242b"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5547,6 +5553,12 @@
       "sha256": "4ba655cc273547e7f2421db44f5d879e5584b1956cfdab7c0821e70d5e51f24f"
     },
     {
+      "path": "docs/sessions/2026-12-18-duty-p1.md",
+      "type": "docs",
+      "bytes": 2981,
+      "sha256": "a6ce61c7a1b9acb4158e92e3bee8d2941129a13120d7a79dfdaa77716020e01e"
+    },
+    {
       "path": "docs/sessions/2026-12-18-expert-gate.md",
       "type": "docs",
       "bytes": 6366,
@@ -5621,8 +5633,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 48515,
-      "sha256": "e86f72a1197dd34f65170067182c5805b903326801d707a7f4e50996c81416eb"
+      "bytes": 48716,
+      "sha256": "1b06023b357767523931f854079bacd13e82fe451cf0346f31e936e07da6572e"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -9467,8 +9479,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 54376,
-      "sha256": "3f56e10c8af1254b68bd66153de6a7ab5fa82335f179f42a9fe8e2a4a24a83fe"
+      "bytes": 54600,
+      "sha256": "be47b02f51e85b2505be578de6101e8b3706b1c00223adb02294b761ce7cecb0"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -12239,14 +12251,14 @@
     {
       "path": "scripts/gh-pr.mjs",
       "type": "code",
-      "bytes": 42149,
-      "sha256": "da05e14f6fecf8bcf3783b9039f2c2579d503573496607bdf4c95e7f7a312d0e"
+      "bytes": 44397,
+      "sha256": "681f90389073850a3175f8f0f6ea38fd40353f76daeb36d5d7f79c46a5ce4f41"
     },
     {
       "path": "scripts/gh-pr.test.mjs",
       "type": "tests",
-      "bytes": 25568,
-      "sha256": "b12dc775befcb0f00dce805c0eec91c05a4b89cfd07eb808d0158a92dea95d40"
+      "bytes": 30039,
+      "sha256": "a71f357366b76438f152cfd9b8435b99b0d7e20e41cc35c8e871a83fdc24a3be"
     },
     {
       "path": "scripts/gh-token-set.sh",
@@ -12461,14 +12473,20 @@
     {
       "path": "scripts/journal-check.mjs",
       "type": "code",
-      "bytes": 55019,
-      "sha256": "99d96d4867b77079b71472ecad054b05d7dedf611b801099f58d193a2d47bea5"
+      "bytes": 55753,
+      "sha256": "397956bd5a107543df50965691803051de849258fab91446c3b9c18ebce79c82"
     },
     {
       "path": "scripts/journal-check.sh",
       "type": "shell",
       "bytes": 213,
       "sha256": "fa8998091547ca18633b2ba625e4d1c68eb503589640e385a99990d64da87448"
+    },
+    {
+      "path": "scripts/journal-check.test.mjs",
+      "type": "tests",
+      "bytes": 1791,
+      "sha256": "655385b92655cf50b1ae0d4e8821aa993270f75d3798adedbc3f6e57df4db371"
     },
     {
       "path": "scripts/journal-deploy.sh",
@@ -12503,14 +12521,14 @@
     {
       "path": "scripts/journal-stage.sh",
       "type": "shell",
-      "bytes": 2530,
-      "sha256": "bfd8807e610d6646c9aac9d659fb153cd47111246ea6d4e75cd86c9318ce5da9"
+      "bytes": 2670,
+      "sha256": "562a612f1dd737d534b79251be355e656ec586ce884255fcd1b76324dd78b660"
     },
     {
       "path": "scripts/journal-test.sh",
       "type": "shell",
-      "bytes": 1155,
-      "sha256": "b8d35bfa7de5c272c970478a713d6cdf74b67ffcfb660383327c99275c87531d"
+      "bytes": 1168,
+      "sha256": "4848c29b64ebcbaacd04ca09615fdee47cf24c3138f1589e753452af5a827693"
     },
     {
       "path": "scripts/knowledge-map.mjs",

@@ -1318,6 +1318,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/journal-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Итог прогона: stale-записи не выдаются за свежие pass/fail.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/journal-deploy.sh",
       "kind": "bash",
       "group": "скрипт",
