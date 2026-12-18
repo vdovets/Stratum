@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T12:06:20.445Z",
-  "commit": "8dbe3186",
+  "generatedAt": "2026-12-18T12:11:48.491Z",
+  "commit": "973b324c",
   "totals": {
     "files": 2200,
-    "bytes": 20905683,
+    "bytes": 20905697,
     "byType": {
       "docs": 1005,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7898279,
+      "docs": 7898293,
       "other": 224935,
       "config": 772593,
       "code": 4086583,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "a21d49265d103d4c4875059c15931a82d0899476459ae6dae1bf16be06f7966e"
+    "hash": "75cc71eb012811d8c35f6c03d984c53478b8f2d43dc37f9a9f8da6ba8df5ecbf"
   },
   "modules": [
     {
@@ -5489,8 +5489,8 @@
     {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-live.md",
       "type": "docs",
-      "bytes": 4792,
-      "sha256": "ec2fe3ca3b2b63c120be393b45a51f0ac740da20ecd36953bc123b1168617fcb"
+      "bytes": 4800,
+      "sha256": "cef3ceac113517ff8eb7524e10669cee5ae33f93e9a9a48f1a9fda87b62433b7"
     },
     {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-ui.md",
@@ -5501,8 +5501,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 47284,
-      "sha256": "f37f7255ddfc475602d57dab0637c09407bf8c4b60abf2d41383f75400574a80"
+      "bytes": 47290,
+      "sha256": "f68443de34d5c9769b878dcb4d662552aa93918252698c76ede9fbfbb89204ee"
     },
     {
       "path": "docs/share-sheet-ios.md",
