@@ -135,11 +135,14 @@ Telegram режет длинное сообщение (4 000 символов), 
 
 ## Runtime-барьер vision (17.12.2026)
 
-Правило R-26 подкрепляется технически (барьер застейджен; активен после рестарта DSH): `@stratum/vision-guard` 0.1.0 (host-плагин DSH)
+Правило R-26 подкрепляется технически: `@stratum/vision-guard` 0.1.2 (в PR; 0.1.0/0.1.1 застейджены, активны после рестарта DSH) (host-плагин DSH)
 скрывает `read_image` из схемы модели и запрещает его вызов через `tools.guard`, а в
 `agent/pre-step` заменяет каждый image-блок в **новых** сообщениях шага до записи в журнал на текстовый барьер с подсказкой
-`node scripts/image-info.mjs --ocr <файл>` (tesseract), `scripts/pdf-text.mjs`, `scripts/web-text.mjs`.
-
+`node scripts/image-info.mjs --ocr <файл>` (tesseract), `scripts/pdf-text.mjs`, `scripts/web-text.mjs`;
+**кроме сообщений пользователя (`role: 'user'`)**: вложение владельца из чата остаётся image-блоком и уходит модели.
+- **Картинка из чата:** вложение владельца в сообщении — это запрос к модели, а не агентское чтение файла; барьер
+  не должен его терять. OCR-first нужен для агентского извлечения текста из файлов/скриншотов; если владелец прислал
+  картинку, модель должна её увидеть (или получить OCR-текст и путь). Строгий режим — `allowUserImages: false`.
 - **Allow — только явно:** галка `visionGuard` («Барьер vision (read_image)») в
   `@stratum/token-tweaks` 0.2.4 (по умолчанию включена; снятая галка разрешает vision),
   файл `/root/.dsh/vision-guard.json` (вне workspace; в тестах/конфиге можно переопределить `allowFile`) (`{allow:true, until?}`) или `POST /api/stratum-vision-guard/allow`

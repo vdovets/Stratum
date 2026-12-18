@@ -1,11 +1,11 @@
 {
   "name": "@stratum/vision-guard",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "license": "MIT",
   "author": "Stratum",
-  "description": "Runtime barrier for vision: hides read_image and replaces image blocks with OCR-first text",
+  "description": "Runtime barrier for vision: hides read_image, keeps owner chat images, strips other image blocks",
   "scripts": {
     "test": "node --test test/*.test.mjs"
   },

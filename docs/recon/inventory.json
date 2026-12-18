@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T13:04:06.330Z",
-  "commit": "f747ed68",
+  "generatedAt": "2026-12-18T13:35:37.286Z",
+  "commit": "3574b6df",
   "totals": {
-    "files": 2202,
-    "bytes": 20952145,
+    "files": 2204,
+    "bytes": 20963698,
     "byType": {
-      "docs": 1007,
+      "docs": 1009,
       "other": 35,
       "config": 258,
       "code": 429,
@@ -16,11 +16,11 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7909936,
+      "docs": 7919758,
       "other": 224935,
-      "config": 772959,
-      "code": 4108670,
-      "tests": 1583537,
+      "config": 772997,
+      "code": 4108909,
+      "tests": 1584991,
       "assets": 5820420,
       "data": 165246,
       "shell": 366442
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "2f27acdac2acaa27f7539b1c28e1bb0379a6958133abfce80f2a890f6381d7bc"
+    "hash": "eba28010fcdc9ebd06559f0d103d342f109eb990389fce997aa01fd66ad178d4"
   },
   "modules": [
     {
@@ -495,13 +495,13 @@
     {
       "id": "PL-38",
       "name": "@stratum/vision-guard",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "path": "infra/dsh-vision-guard",
-      "description": "Runtime barrier for vision: hides read_image and replaces image blocks with OCR-first text",
+      "description": "Runtime barrier for vision: hides read_image, keeps owner chat images, strips other image blocks",
       "status": "🕓 2026-12-17: пакет+тесты 5/5; staging в plugins-live/профиле (dump-config), активация — рестарт DSH в тихое окно",
       "files": 11,
-      "bytes": 27516,
-      "hash": "b27d01d86d99a4a5f27c1409557da3a1f30386648603ead3111c17fcae8f88ee",
+      "bytes": 31001,
+      "hash": "68aa643bfcc9ca4400880bec94db980220b3f9466d5896b5c9aeb22a40c5894a",
       "source": "package"
     }
   ],
@@ -1025,8 +1025,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 118990,
-      "sha256": "17f1349ffb6cdbd74ec361add38d8583d7c6c54d23d3e50c7dc3c3d2038a2820"
+      "bytes": 119630,
+      "sha256": "511c90922b8fd8e8bf8220dce9ee75a667d64d41518c21bb15f977af699d3cfc"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -1591,6 +1591,12 @@
       "type": "docs",
       "bytes": 2611,
       "sha256": "b7115aba2fb73b06042bf6bd1f11866517c2f2eefd3b67ad22415e3bf54c9229"
+    },
+    {
+      "path": "docs/history/2026-12-17-chat-image-ocr-handoff.md",
+      "type": "docs",
+      "bytes": 2942,
+      "sha256": "fb9d32a0e1d682c692115e8bf3e66535e4709cd1d834e5b4057690af42b6d1a9"
     },
     {
       "path": "docs/history/2026-12-17-digest-runbook.md",
@@ -2465,8 +2471,8 @@
     {
       "path": "docs/no-ai-first.md",
       "type": "docs",
-      "bytes": 15463,
-      "sha256": "212d9177f96851b04d98d0b7088323fc0feed4fc50553683d66592f8a3e77c71"
+      "bytes": 16246,
+      "sha256": "92478aad4cb0e1621353ef90dac5f2318dbb4c18a485638014efe0f217c4374b"
     },
     {
       "path": "docs/norma/contract.md",
@@ -2903,8 +2909,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 62569,
-      "sha256": "07e9a605dd2336bcf94da50001e5b0d257bcbeb42c8ceb6b06c694f62765ad4a"
+      "bytes": 63355,
+      "sha256": "5022e544c3b8ac3e6de98920d7b8878fa40458414e6f5147ae09206b4dc80664"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -5205,6 +5211,12 @@
       "sha256": "3f81964828631dbdd17af282714b62298b8457406e1034d151ef65e12bab2105"
     },
     {
+      "path": "docs/sessions/2026-12-17-chat-image-ocr-handoff.md",
+      "type": "docs",
+      "bytes": 2698,
+      "sha256": "026b0e0210c79a89bc0b979aff03575a4eeaed568c35dc65ba22c3e4635b2497"
+    },
+    {
       "path": "docs/sessions/2026-12-17-digest-runbook-1.md",
       "type": "docs",
       "bytes": 3775,
@@ -5513,8 +5525,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 47687,
-      "sha256": "61e02c306e887f48d8fcf2d914114ffc87c4abaf435a1713eff8c7f6b5ba154d"
+      "bytes": 47906,
+      "sha256": "82d4b8310c8388f5410afbeb4364e73c4b296f847aa1aba198aec18a04a0a869"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7421,20 +7433,20 @@
     {
       "path": "infra/dsh-vision-guard/CHANGELOG.md",
       "type": "docs",
-      "bytes": 916,
-      "sha256": "a697781708b08d5a7827a2fefc068850ca47c3c049213fb9f9cb670b1b963c14"
+      "bytes": 1394,
+      "sha256": "d990781c9a894e49f9c4ba6c635404b0d14cddd7d0e5a46dc2ba0704d5fd5483"
     },
     {
       "path": "infra/dsh-vision-guard/cordis.patch.yml",
       "type": "config",
-      "bytes": 468,
-      "sha256": "e30adbc957c74a16497eeb50bc652e09720a48b9a67f38978b4968d537be78c6"
+      "bytes": 500,
+      "sha256": "5f73e7f87a12ccfebf0df4a618bbf5b2355cc526c42f2534bce3dd363c5797b3"
     },
     {
       "path": "infra/dsh-vision-guard/DETAIL.md",
       "type": "docs",
-      "bytes": 1529,
-      "sha256": "a16298700a14b42c95565c3b73b258b110e3bf04febf0c17ead20a9870afddf3"
+      "bytes": 1880,
+      "sha256": "b82813d55ee970459b9317ef03c26e4f06d514a54c17fda298ba7e689df15285"
     },
     {
       "path": "infra/dsh-vision-guard/icon.svg",
@@ -7445,8 +7457,8 @@
     {
       "path": "infra/dsh-vision-guard/index.js",
       "type": "code",
-      "bytes": 9599,
-      "sha256": "58ea16528f904d987f96b522e6cc825e78833a6d1fdc2545e292f34b168193d0"
+      "bytes": 9838,
+      "sha256": "f53c2133e65dc78b7d215197613df53730faa6ba8f3dc2df5d8d2175f2fe71ee"
     },
     {
       "path": "infra/dsh-vision-guard/LICENSE",
@@ -7469,20 +7481,20 @@
     {
       "path": "infra/dsh-vision-guard/package.json",
       "type": "config",
-      "bytes": 664,
-      "sha256": "e5fb963a4c3b19ba8eb711077e3799c040bacd1aa2a8f16c63f145c6504ed25e"
+      "bytes": 670,
+      "sha256": "c8a201b2a8dae69e0f92f783269fdee18c72fa9e7598ffef261bba3cf502bbb8"
     },
     {
       "path": "infra/dsh-vision-guard/README.md",
       "type": "docs",
-      "bytes": 4657,
-      "sha256": "9901fc8ffc4c9cf77c477c0b09218be251a4d8a3b6ad44ad93c950cdb3d97e62"
+      "bytes": 5582,
+      "sha256": "6714c1e4d2893b7b36176320eb30930192268b911ed5610eca0a025f7761c93d"
     },
     {
       "path": "infra/dsh-vision-guard/test/vision-guard.test.mjs",
       "type": "tests",
-      "bytes": 7400,
-      "sha256": "c7f516bea6761f98c88120a4f06fb3dbc1421522205d57f4aa453b3a951eae7c"
+      "bytes": 8854,
+      "sha256": "672e5f7cefcf37c9d8fcf988acdf97aee445694d5349bddb31ece1bbde218c8b"
     },
     {
       "path": "infra/dsh/docker-compose.yml",
