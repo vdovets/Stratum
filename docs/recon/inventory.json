@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:31:31.490Z",
-  "commit": "519d12da",
+  "generatedAt": "2026-12-18T17:33:19.702Z",
+  "commit": "eeef1ca9",
   "totals": {
-    "files": 2276,
-    "bytes": 21473694,
+    "files": 2277,
+    "bytes": 21476524,
     "byType": {
-      "docs": 1051,
+      "docs": 1052,
       "other": 35,
       "config": 262,
       "code": 438,
@@ -16,7 +16,7 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8137893,
+      "docs": 8140723,
       "other": 225645,
       "config": 783840,
       "code": 4283978,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ed9986a13da79756de9611b83cd89583818b0d508e21647ced1ca23806dcb25d"
+    "hash": "3a55d65649ce1233f39c868cb12c0b3bd73ecec499b62edb9c19d72870296417"
   },
   "modules": [
     {
@@ -2471,8 +2471,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 184532,
-      "sha256": "81887eafe1807b2fa3b8f8cb0c9bd7d95324cc67078f99c2acd5864fd8ab93ae"
+      "bytes": 184531,
+      "sha256": "6433a59457cad02993ec6e2b4cdf2799f463a2af62fc99b7765616a677b3a1bb"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2790,7 +2790,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 115660,
-      "sha256": "d8e6d4ecee9a0a274d5c31cc096ee67eead5aaaea19a0080267af321c94eaaf7"
+      "sha256": "91372b1ef2fcf3f602534f782d512b9c2509d148c77a34a2248ecd1112e08e66"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2807,8 +2807,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 60036,
-      "sha256": "3eb94849e87d53246aeaf0e73fd3d6ba268633a632cf7e7448c2cb493fe7445f"
+      "bytes": 60456,
+      "sha256": "b57f309015d46e0ccd3b65161da5ac426ac5a95a4df0f917fd3ae8e76a93f0ed"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -5781,6 +5781,12 @@
       "sha256": "a4423e896604dcd0919dd0def4c923871dd65997cd09bfef1a39cd349fef55e7"
     },
     {
+      "path": "docs/sessions/2026-12-19-portal-1472.md",
+      "type": "docs",
+      "bytes": 2240,
+      "sha256": "5942d92aed77a51fabc2bf7bab4fbbf680d2976c663a6addc9d0e20ff80b2670"
+    },
+    {
       "path": "docs/sessions/2026-12-19-pwm3-docs-status.md",
       "type": "docs",
       "bytes": 3712,
@@ -5789,8 +5795,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 51598,
-      "sha256": "21e6abe3c3f2cf58fe321f8d1f2060e9a1ab5cb0f2414483eb331e089bffcdc1"
+      "bytes": 51769,
+      "sha256": "c185e33db7e97a9489ba447d2726ceaa12079e5ada7a784434837a31d34af777"
     },
     {
       "path": "docs/share-sheet-ios.md",
