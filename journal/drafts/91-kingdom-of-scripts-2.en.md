@@ -1,4 +1,5 @@
 ---
+status: published 2026-12-18 /2026-12-18-kingdom-of-scripts-2
 title: A kingdom of scripts and math — part 2: MCP gateway, 51 thousand to 174 tokens
 date: 2026-12-17
 tags: infrastructure, tokens, mcp

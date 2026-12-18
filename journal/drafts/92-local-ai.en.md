@@ -1,4 +1,5 @@
 ---
+status: published 2026-12-17 /2026-12-17-local-ai
 title: Local AI on the server: Ollama, qwen2.5 and bge-m3
 date: 2026-12-17
 tags: infrastructure, ai, tokens

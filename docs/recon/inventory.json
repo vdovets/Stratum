@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T09:01:16.507Z",
-  "commit": "fc151fa5",
+  "generatedAt": "2026-12-18T09:14:52.431Z",
+  "commit": "3a278af1",
   "totals": {
-    "files": 2188,
-    "bytes": 20823730,
+    "files": 2193,
+    "bytes": 20840128,
     "byType": {
-      "docs": 995,
+      "docs": 1000,
       "other": 35,
       "config": 258,
       "code": 428,
@@ -16,7 +16,7 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7846953,
+      "docs": 7863351,
       "other": 224935,
       "config": 772593,
       "code": 4068069,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "b91bd3110fca2669fc8aae84cc46bc5d40ba748ac35631b35d94b373f0bbdd65"
+    "hash": "ff5898769a9e82376298b79999978d702627de01865b1cc378c56bc6f5eb3464"
   },
   "modules": [
     {
@@ -1067,8 +1067,8 @@
     {
       "path": "docs/editorial.md",
       "type": "docs",
-      "bytes": 11105,
-      "sha256": "1780bcc3068b6af9239e15b3fb0073f87c5f024d0de695105a4e9fad781145fd"
+      "bytes": 11508,
+      "sha256": "16eca9e8977ea867eb4ef4e53a583eb89c98a99585f0c7ab190225451c29afd3"
     },
     {
       "path": "docs/experience/README.md",
@@ -2825,8 +2825,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 24514,
-      "sha256": "4bc56b315c13df78e8cb054e281b20a1f2c99f6b3582e1a1c907fb6c614b5fac"
+      "bytes": 24694,
+      "sha256": "c5634260af9aa8d4f3625de925d82bb26025b4de8a3b6c074652a53e639dad53"
     },
     {
       "path": "docs/portal/md.py",
@@ -5433,6 +5433,12 @@
       "sha256": "9754de17afd0f961e77d5e762b66ee435e96e04431e1de5f91492eee42f18c28"
     },
     {
+      "path": "docs/sessions/2026-12-18-journal-release-12.md",
+      "type": "docs",
+      "bytes": 3367,
+      "sha256": "5ee86e8d51d01da2a47fdfdddaeac657749c0b8174029e9e6e87ff6227d61c80"
+    },
+    {
       "path": "docs/sessions/2026-12-18-journal-release.md",
       "type": "docs",
       "bytes": 2653,
@@ -5465,8 +5471,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 46620,
-      "sha256": "3bd40fc1dc88697aac5e12fe4ff55b734281960529473b033dd94f951420875b"
+      "bytes": 46780,
+      "sha256": "75d972ff875257e0d2b44b7b558c70c9105dd89946c3c64b71a7419c05f9bc3a"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -9239,38 +9245,38 @@
     {
       "path": "journal/drafts/91-kingdom-of-scripts-2.en.md",
       "type": "docs",
-      "bytes": 2001,
-      "sha256": "9066df1a01cedf9bf75f70c52c62abbb0f6ce36fbcaecd650c42f006fa109670"
+      "bytes": 2063,
+      "sha256": "933320a382e91d0002a6af6476a1f1a4b63e08748428d80319cfecb2164b752b"
     },
     {
       "path": "journal/drafts/91-kingdom-of-scripts-2.md",
       "type": "docs",
-      "bytes": 3386,
-      "sha256": "56f67443db4810e1f052276e45f2e976e76102060cde17d3dcd382d6ab696434"
+      "bytes": 3463,
+      "sha256": "916b88dc9f2212c07f9e9d198666157a0e4c2e4d30ad25c16e6503b0103d8831"
     },
     {
       "path": "journal/drafts/92-local-ai.en.md",
       "type": "docs",
-      "bytes": 1791,
-      "sha256": "2ed49d1f91bd12b734f9c73ff112be9216317173de157a1fd364524a078e27ab"
+      "bytes": 1841,
+      "sha256": "1e65471bb39837dcef0eed63a8b1eb1314c97f67f1346fc5a2f63b76678eb037"
     },
     {
       "path": "journal/drafts/92-local-ai.md",
       "type": "docs",
-      "bytes": 2985,
-      "sha256": "caa239b72b6ced8a1cf9593efa4871deeb89fc9874171d52dbd791768e800bf4"
+      "bytes": 3050,
+      "sha256": "fec5a4a78de796e7ae4be7d43f839ef1fbd81992847549abd82ff0a41d4f1e73"
     },
     {
       "path": "journal/drafts/93-agents-diet.en.md",
       "type": "docs",
-      "bytes": 1254,
-      "sha256": "2ca61e5feed3f2e98ed248f607919279561b023acbfb28c4053dcdaf595656a6"
+      "bytes": 1307,
+      "sha256": "8af9078cc8c0d039da15f681cd64c110f9b9beff291842d0f6b4185f3390942d"
     },
     {
       "path": "journal/drafts/93-agents-diet.md",
       "type": "docs",
-      "bytes": 2043,
-      "sha256": "03d7e83bc636fd4f7b0324a5b830c52cecff9a0617943af66ca7e962019689b7"
+      "bytes": 2111,
+      "sha256": "1961158335a67d04af22bb388eaf2f8741302a03610adb3453016b437cb0a86d"
     },
     {
       "path": "journal/drafts/94-token-practices.en.md",
@@ -9299,8 +9305,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 51338,
-      "sha256": "19c851fe8463c4257ce5929df090b3ac79c33ab7e81391256470fd6bd0b04ead"
+      "bytes": 54376,
+      "sha256": "3f56e10c8af1254b68bd66153de6a7ab5fa82335f179f42a9fe8e2a4a24a83fe"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -9559,6 +9565,18 @@
       "type": "docs",
       "bytes": 2923,
       "sha256": "6fa640c8c5da4990ba16560bc4161bc86e414072d7f04bec93b5babaaf186260"
+    },
+    {
+      "path": "journal/entries/2026-12-18-agents-diet.md",
+      "type": "docs",
+      "bytes": 2321,
+      "sha256": "2d6e19e0e605874577d6f9c4cef5e34c5e1cde665ebd82d57bb72edf6a96d75d"
+    },
+    {
+      "path": "journal/entries/2026-12-18-kingdom-of-scripts-2.md",
+      "type": "docs",
+      "bytes": 3113,
+      "sha256": "02fffc5f876adfb1fc93a73f0c8ccb1c7ba4f05bc8b42baafd51949e5aed8da5"
     },
     {
       "path": "journal/entries/2026-12-18-school-first-block.md",
@@ -9825,6 +9843,18 @@
       "sha256": "4d07fb599229c891caa22ccc96b760ec7c8043fdb3d4b04500ec68f9d95f1e71"
     },
     {
+      "path": "journal/entries/en/2026-12-18-agents-diet.md",
+      "type": "docs",
+      "bytes": 1441,
+      "sha256": "8da1d873171f2980fd719a244ce6426e519d55465a565967cec85c969d6c92f7"
+    },
+    {
+      "path": "journal/entries/en/2026-12-18-kingdom-of-scripts-2.md",
+      "type": "docs",
+      "bytes": 1911,
+      "sha256": "2c76ed26852c5378a54dd40cd81c09992efcae7893766f98e4a576f35595bd78"
+    },
+    {
       "path": "journal/entries/en/2026-12-18-school-first-block.md",
       "type": "docs",
       "bytes": 2911,
@@ -9894,7 +9924,7 @@
       "path": "journal/test-findings.json",
       "type": "config",
       "bytes": 7755,
-      "sha256": "24a98860c916977774c55cb51a18621994cb43fcd0f9dd158c87adf48b498f8c"
+      "sha256": "cc68c148410e93da5027596fb44c95d5c4f229a1c6f60ed9961ced1ad3c1033f"
     },
     {
       "path": "journal/test-plan.json",
@@ -9906,13 +9936,13 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12202,
-      "sha256": "baa7e5995d4b3558ccc4c7443b1dc39f65a27e8928e1cc5eae0bd19377e99762"
+      "sha256": "28b1a0827c0939e4da35da5e12ba67b2fa7fef35ea21d23782b6fac98da9e436"
     },
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 8365,
-      "sha256": "0328a2d1ac1aa58b2302cbf504cb068649916d226c1670a39749812569cfb1aa"
+      "bytes": 8454,
+      "sha256": "e975cc801414705450fc5f75b8b6ef7f3f69844d50ab0f7580df5a9b25528862"
     },
     {
       "path": "projects/.gitkeep",
