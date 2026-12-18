@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T16:25:22.107Z",
+  "updated": "2026-12-18T16:28:30.136Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -438,15 +438,15 @@
       "testsAt": "2026-12-18T16:25:21.969Z",
       "testsSummary": "pass 69, fail 0",
       "review": "pass",
-      "reviewNote": "P3 1218: вкладка Spiral UI в URL (?tab=), «Повторить» в «Экономии»/«Обновлениях» через RetryError с disabled; P2 ревью исправлены (доки, нормализация URL, README, поведенческий тест); 69/69",
+      "reviewNote": "P3 1218: вкладка Spiral UI в URL (?tab=), кнопки «Повторить» через RetryError с disabled; code-review + ui-review (0 дефектов, чек-лист SKILL.md); P2/P3 исправлены (доки, нормализация URL, README, поведенческий тест RetryError); 69/69",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
       "testsStreak": 2,
-      "reviewStreak": 9,
+      "reviewStreak": 10,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-18T16:25:22.107Z"
+      "reviewAt": "2026-12-18T16:28:30.136Z"
     },
     {
       "id": "spiral-notes",
