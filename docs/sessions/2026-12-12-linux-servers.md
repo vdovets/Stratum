@@ -3,7 +3,7 @@ topic: Linux и настройка серверов — 2-я часть PDF пр
 branch: feat/secrets-read-guard-1
 worktree: .worktrees/secrets-read-guard-1
 pr: "#456"
-status: сделано, ждёт мержа владельца
+status: влито
 date: 2026-12-12
 guards: логик 7, навигатор 8, методист 6
 ---

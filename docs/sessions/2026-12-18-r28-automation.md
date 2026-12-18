@@ -3,8 +3,8 @@ topic: R-28 автоматизация — check-file решений в pr-ready
 branch: feat/r28-automation-1
 worktree: .worktrees/feat-r28-automation-1
 pr: —
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: pending

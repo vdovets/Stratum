@@ -3,7 +3,7 @@ topic: NPM upstream keepalive — фикс дубля proxy_http_version
 branch: fix/npm-upstream-keepalive-1
 worktree: .worktrees/npm-upstream-fix-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

@@ -3,7 +3,7 @@ topic: Spiral Stratum 2 — версии страниц, цели задач и 
 branch: feat/spiral-stratum-2
 worktree: не зафиксировано
 pr: "#389"
-status: ждёт мержа
+status: влито
 date: 2026-12-11
 guards: не прогонялись
 legacy: true

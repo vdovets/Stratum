@@ -4,6 +4,7 @@ branch: fix/kuma-interval-1
 worktree: .worktrees/kuma-interval-1
 date: 2026-12-13
 guards: логик 8, навигатор 6, методист 7
+status: влито
 ---
 # Сессия 2026-12-13 — интервал «Бэкап restic» 30 ч
 ## Цель и контракт
@@ -24,7 +25,6 @@ resend 1; `links-check` — чисто; `portal-sync --check` — продукт
 ## Открыто
 PR по ветке; после мержа — уборка дерева и ветки. Долги — `inbox/duty/ledger.md`
 (монитор после пуша 14.12, чекпоинт индекса, дрейф скриптов, таймаут, `--verify`).
-
 ## Дифф
 `scripts/kuma-monitor.mjs`, `scripts/lib/kuma-monitor-core.mjs`, его тест,
 `docs/kuma-monitor.md`, `docs/offsite-backup.md`, эта карточка.

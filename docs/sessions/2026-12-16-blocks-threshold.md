@@ -3,7 +3,7 @@ topic: «Простыми словами»: норма ceil(шагов/40) св�
 branch: docs/blocks-threshold-1216
 worktree: .worktrees/blocks-threshold-1216
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 5, навигатор 3, методист 4
 приёмка: 0 вопросов, до/после — нет (правка правил и теста по факту долга ledger:363)

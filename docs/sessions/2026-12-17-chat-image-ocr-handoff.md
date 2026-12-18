@@ -3,7 +3,7 @@ topic: картинки из чата — вложения владельца п
 branch: fix/chat-image-ocr-1217
 worktree: .agents/worktrees/fix-chat-image-ocr-1217
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: не запускались (правка плагина; ревью — отдельно)
 ---

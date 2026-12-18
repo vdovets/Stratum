@@ -6,6 +6,7 @@ date: 2026-12-18
 guards: логик 6, навигатор 3, методист 3
 приёмка: 0 вопросов — регламентный выпуск (docs/editorial.md)
 долгов заведено: 0 / в очередь: 0
+status: влито
 ---
 # Сессия: ночной выпуск журнала 2026-12-18
 ## Цель и контракт
@@ -35,6 +36,5 @@ f48d8380
 - `journal/entries/2026-12-18-school-first-block.md` (+en)
 - `journal/editorial-log.md`, `journal/test-status.json`, `journal/test-findings.json`
 - `docs/recon/inventory.json`, `docs/recon/inventory-report.md`
-
 Простыми словами: появилась своя закрытая школа по ИТ — с первым блоком про
 терминал и безопасность, экзаменом и честной картой на восемь блоков.

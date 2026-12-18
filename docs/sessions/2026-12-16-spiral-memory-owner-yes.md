@@ -3,7 +3,7 @@ topic: Память Spiral — «да» владельца: пилот маяч�
 branch: docs/spiral-memory-owner-yes-1
 worktree: .worktrees/spiral-memory-owner-yes-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 3, навигатор 5, методист 2
 приёмка: 6 вопросов, написаны до первого коммита — inbox/acceptance/2026-12-16-spiral-memory-owner-yes.md

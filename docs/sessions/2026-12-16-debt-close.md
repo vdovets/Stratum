@@ -3,7 +3,7 @@ topic: Долги журнала, регламента и minimum — закры
 branch: fix/debt-close-1216-1
 worktree: .worktrees/debt-close-1216
 pr: '#919'
-status: ждёт ревью
+status: влито
 date: 2026-12-16
 guards: логик 6, навигатор 8, методист 4
 приёмка: 0 вопросов, до/после — inbox/acceptance/2026-12-16-debt-close.md

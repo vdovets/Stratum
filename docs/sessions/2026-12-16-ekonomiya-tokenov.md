@@ -4,7 +4,7 @@ branch: docs/handoff-ekonom-1216
 worktree: .worktrees/handoff-ekonom-1216
 prs: []
 pr: —
-status: ждёт ревью
+status: влито
 date: 2026-12-16
 guards: логик 6, навигатор 5, методист 3
 ---

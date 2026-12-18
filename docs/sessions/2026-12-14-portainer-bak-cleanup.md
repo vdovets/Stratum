@@ -3,7 +3,7 @@ topic: Portainer 2.45.5 — уборка бэкап-контейнера
 branch: docs/portainer-bak-cleanup-1
 worktree: .agents/worktrees/docs/portainer-bak-cleanup-1
 prs: [719]
-status: в работе
+status: влито
 date: 2026-12-14
 guards: логик 5, навигатор 5, методист 3
 ---

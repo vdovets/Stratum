@@ -3,7 +3,7 @@ topic: софт-читалки для сайтов и картинок (экон
 branch: feat/software-first-readers-1216
 worktree: .worktrees/software-first-readers-1216
 pr: 936
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 1, навигатор 1, методист 1
 ---

@@ -5,8 +5,8 @@ worktree: .worktrees/spiral-dispatcher-stage1-1
 pr: "#1057"
 date: 2026-12-18
 last-touched: 2026-12-18
-status: ждёт ревью
-state: active
+status: влито
+state: archived
 session: session-aab0986e-83eb-4232-917a-adb63030d46b
 guards: логик 4, навигатор 4, методист 3
 приёмка: 0 вопросов (до/после — не требуется)

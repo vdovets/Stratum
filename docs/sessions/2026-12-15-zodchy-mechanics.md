@@ -4,7 +4,7 @@ branch: docs/zodchy-mechanics-1
 worktree: .worktrees/zodchy-mechanics-1
 session: session-cc852837-403b-4c6e-bb1c-f94c2e9d29dc
 pr: "#839"
-status: ждёт ревью
+status: влито
 date: 2026-12-15
 guards: логик 5, навигатор 8, методист 4
 ---

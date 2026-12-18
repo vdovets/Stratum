@@ -4,6 +4,7 @@ branch: feat/registry-topics-1
 date: 2026-12-13
 worktree: .worktrees/registry-topics-1
 guards: логик 9, навигатор 6, методист 4
+status: влито
 ---
 # Сессия 2026-12-13 — реестр тем знает Telegram
 ## Цель

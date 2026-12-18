@@ -3,7 +3,7 @@ topic: Сверка бэклога с очередью — что уже зак�
 branch: docs/debts-refresh-1
 worktree: .worktrees/debts-refresh
 pr: —
-status: в работе
+status: влито
 date: 2026-12-13
 guards: логик 7, навигатор 5, методист 0
 ---

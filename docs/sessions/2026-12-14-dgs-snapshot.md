@@ -3,7 +3,7 @@ topic: Паритет dgs: слепок снят — факты десктопа
 branch: docs/dgs-snapshot-14
 worktree: .agents/worktrees/docs/dgs-snapshot-14
 pr: —
-status: в работе
+status: влито
 date: 2026-12-14
 guards: логик 0, навигатор 0, методист 0
 ---

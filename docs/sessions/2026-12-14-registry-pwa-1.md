@@ -4,6 +4,7 @@ branch: feat/registry-pwa-1
 worktree: .worktrees/registry-pwa-1
 date: 2026-12-14
 guards: логик 5, навигатор 8, методист 5
+status: влито
 ---
 # Сессия 2026-12-14 — PWA-витрина реестра
 ## Цель

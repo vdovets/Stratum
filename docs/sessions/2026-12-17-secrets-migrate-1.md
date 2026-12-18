@@ -3,7 +3,7 @@ topic: Literal-секреты live-compose → Portainer Env (P1.1)
 branch: feat/secrets-migrate-1
 worktree: .worktrees/secrets-migrate-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

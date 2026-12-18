@@ -3,7 +3,7 @@ topic: Параллельные сессии 3 — претензии, мерж,
 branch: feat/parallel-sessions-3
 worktree: не зафиксировано
 pr: '#204, #205, #206, #208, #210, #211'
-status: в работе
+status: влито
 date: 2026-12-08
 guards: не прогонялись
 legacy: true

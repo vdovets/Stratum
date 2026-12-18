@@ -13,6 +13,7 @@ topic: t
 branch: docs/x-1
 worktree: .worktrees/x-1
 date: 2026-12-12
+status: в работе
 guards: pending
 ---
 # Сессия

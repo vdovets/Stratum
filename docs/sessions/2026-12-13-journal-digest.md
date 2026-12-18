@@ -5,6 +5,7 @@ worktree: .worktrees/journal-2026-12-13-12
 date: 2026-12-13
 guards: логик 4, навигатор 4, методист 5
 приёмка: 0 вопросов — регламентный выпуск, приёмки нет (см. docs/editorial.md)
+status: влито
 ---
 # Сессия: воскресный выпуск журнала 2026-12-13
 ## Цель и контракт
@@ -35,6 +36,5 @@ cafd60f
 - `journal/entries/2026-12-13-weekly-digest.md` (+en), `editorial-log.md`
 - перенос `…2026-12-12-lost-question.md` (+en), `…2026-12-13-knowledge-map.md` (+en)
 - `journal/test-status.json`, `journal/test-findings.json`
-
 Простыми словами: недельный дайджест вышел на двух языках и в фиде, а три самые
 важные записи недели теперь названы прямо в нём.

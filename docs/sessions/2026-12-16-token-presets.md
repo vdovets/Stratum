@@ -4,7 +4,7 @@ branch: feat/token-presets-1216
 worktree: .worktrees/token-presets-1216
 prs: []
 pr: '#894'
-status: ждёт ревью
+status: влито
 date: 2026-12-16
 guards: логик 6, навигатор 5, методист 3
 ---

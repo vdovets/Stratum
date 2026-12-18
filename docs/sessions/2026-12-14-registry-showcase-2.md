@@ -4,6 +4,7 @@ branch: feat/registry-showcase-2
 worktree: .worktrees/registry-showcase-2
 date: 2026-12-14
 guards: логик 4, навигатор 5, методист 5
+status: влито
 ---
 # Сессия 2026-12-14 — витрина реестра, второй блок
 ## Цель

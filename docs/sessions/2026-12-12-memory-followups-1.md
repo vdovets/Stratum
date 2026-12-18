@@ -3,7 +3,7 @@ topic: Долги сессии: страница портала и носите�
 branch: feat/memory-followups-1
 worktree: .worktrees/memory-followups-1
 pr: '#500'
-status: ждёт ревью
+status: влито
 date: 2026-12-12
 guards: логик 1, навигатор 2, методист 3
 ---

@@ -37,14 +37,25 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_REPO = resolve(HERE, '..')
-const SESSIONS_DIR = 'docs/sessions'
+export const SESSIONS_DIR = 'docs/sessions'
 const INDEX = 'docs/sessions/active.md'
 /** Файлы в каталоге сессий, которые индексом не являются: сам индекс и шаблон карточки. */
-const SKIP_NAMES = new Set(['active.md', '_template.md'])
+export const SKIP_NAMES = new Set(['active.md', '_template.md'])
 const START = '<!-- sessions:start -->'
 const END = '<!-- sessions:end -->'
 
-const STATUS_ORDER = { 'в работе': 0, 'ждёт ревью': 1, 'припарковано': 2 }
+export const ACTIVE_STATUS_LIST = ['в работе', 'ждёт ревью', 'припарковано']
+const STATUS_ORDER = Object.fromEntries(ACTIVE_STATUS_LIST.map((status, index) => [status, index]))
+/** Активная карточка: не архив и не завершённый статус. Старые карточки без строки
+ *  status (их 34) в индекс не идут; для новых поле status обязательно (check-session-card). */
+export function isActiveCard(data = {}) {
+  if (String(data.state || '').trim().toLowerCase() === 'archived') return false
+  if (data.status === undefined) return false
+  const status = String(data.status || '').trim().toLowerCase()
+  return !/^(влито|всё влито|архив|handoff|выложено|готово)/.test(status)
+}
+/** Лимит владельца (docs/parallel-sessions.md п. 10): одновременно не больше двух. */
+export const MAX_ACTIVE = 2
 
 export function parseArgs(argv) {
   const opts = {
@@ -102,7 +113,8 @@ function cell(value) {
 export function collectSessions(dir) {
   const rows = []
   const skipped = []
-  if (!existsSync(dir)) return { rows, skipped }
+  const inactive = []
+  if (!existsSync(dir)) return { rows, skipped, inactive }
   for (const name of readdirSync(dir).sort()) {
     // Шаблон — не сессия: у него есть topic и date, и он иначе попадает в индекс строкой-образцом.
     if (!name.endsWith('.md') || SKIP_NAMES.has(name)) continue
@@ -116,13 +128,17 @@ export function collectSessions(dir) {
       skipped.push(name)
       continue
     }
-    if (data.status === 'влито') continue
+    const status = String(data.status || 'в работе').trim()
+    if (!isActiveCard(data)) {
+      inactive.push({ name, status: data.status || '(нет)' })
+      continue
+    }
     rows.push({
       topic: data.topic,
       branch: data.branch || '—',
       worktree: data.worktree || '—',
       pr: data.pr || '—',
-      status: data.status || 'в работе',
+      status,
       date: data.date,
       file,
     })
@@ -135,7 +151,7 @@ export function collectSessions(dir) {
     if (a.topic === b.topic) return 0
     return a.topic < b.topic ? -1 : 1
   })
-  return { rows, skipped }
+  return { rows, skipped, inactive }
 }
 
 export function renderBlock(rows) {
@@ -193,12 +209,13 @@ function extractBlock(text) {
 const HELP = `Индекс активных сессий (docs/parallel-sessions.md, п. 10–11)
 
   node scripts/sessions-index.mjs           пересобрать docs/sessions/active.md
-  node scripts/sessions-index.mjs --check   проверка: 0 — совпадает, 1 — разошёлся
+  node scripts/sessions-index.mjs --check   проверка: 0 — совпадает и ≤2 активных; 1 — расхождение/лимит
   node scripts/sessions-index.mjs --json    строки для портала
   --repo <путь>   фикстуры
 
 Шапка файла сессии: topic, branch, worktree, pr, status, date.
-Статус «влито» из индекса снимается сам.`
+В индексе только живые карточки (не влито/архив/handoff/выложено/готово);
+пустой статус считается «в работе». Лимит активных строк — ${MAX_ACTIVE}.`
 
 export async function main(argv = process.argv.slice(2)) {
   let opts
@@ -212,11 +229,11 @@ export async function main(argv = process.argv.slice(2)) {
 
   const sessionsDir = opts.sessions || join(opts.repo, SESSIONS_DIR)
   const outFile = opts.out || join(opts.repo, INDEX)
-  const { rows, skipped } = collectSessions(sessionsDir)
+  const { rows, skipped, inactive } = collectSessions(sessionsDir)
   const block = renderBlock(rows)
 
   if (opts.json) {
-    console.log(JSON.stringify({ rows, skipped, block }, null, 2))
+    console.log(JSON.stringify({ rows, skipped, inactive, block }, null, 2))
     return 0
   }
 
@@ -230,9 +247,17 @@ export async function main(argv = process.argv.slice(2)) {
       console.error('ошибка: в active.md нет маркеров ' + START + ' / ' + END)
       return 1
     }
+    const errors = []
     if (current !== block) {
-      console.error('active.md расходится с файлами сессий — пересоберите: ' +
+      errors.push('active.md расходится с файлами сессий — пересоберите: ' +
         'node scripts/sessions-index.mjs (правьте шапку своей сессии, не active.md)')
+    }
+    if (rows.length > MAX_ACTIVE) {
+      errors.push('активных сессий ' + rows.length + ' при лимите ' + MAX_ACTIVE +
+        ' — закройте лишние: status: влито (свою карточку закрывает её сессия)')
+    }
+    if (errors.length) {
+      for (const error of errors) console.error(error)
       return 1
     }
     if (skipped.length) {
@@ -247,6 +272,11 @@ export async function main(argv = process.argv.slice(2)) {
   const next = replaceBlock(stripManualTable(text), block)
   writeFileSync(outFile, next)
   console.log('active.md: ' + rows.length + ' строк из ' + sessionsDir)
+  if (inactive.length) console.log('   неактивных статусов (не в индексе): ' + inactive.length + ' файлов')
+  if (rows.length > MAX_ACTIVE) {
+    console.log('   предупреждение: активных сессий ' + rows.length + ' при лимите ' + MAX_ACTIVE +
+      ' — закройте лишние: status: влито')
+  }
   if (skipped.length) console.log('   без шапки (история, не в индексе): ' + skipped.length + ' файлов')
   return 0
 }

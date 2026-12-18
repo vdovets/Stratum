@@ -3,7 +3,7 @@ topic: Пульс портала 15.12 — четыре проверки и ок
 branch: chore/pulse-20261215
 worktree: .worktrees/pulse-20261215
 pr: —
-status: в работе
+status: влито
 date: 2026-12-15
 guards: логик 3, навигатор 5, методист 1
 ---

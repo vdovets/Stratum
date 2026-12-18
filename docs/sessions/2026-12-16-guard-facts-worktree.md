@@ -3,7 +3,7 @@ topic: Долг S-2026-12-0112 — guard-facts видит рабочее дер�
 branch: fix/guard-facts-worktree-1
 worktree: .worktrees/guard-facts-worktree-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 3, навигатор 2, методист 1
 приёмка: 6 вопросов, написаны до первого коммита — inbox/acceptance/2026-12-16-guard-facts-worktree.md

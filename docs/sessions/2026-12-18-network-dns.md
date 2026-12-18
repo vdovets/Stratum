@@ -3,7 +3,7 @@ topic: DNS/IP-устойчивость стеков — аудит, сеть, и
 branch: fix/network-dns-guard-1218
 worktree: .worktrees/network-dns-guard-1218
 pr: —
-status: в работе
+status: влито
 date: 2026-12-18
 guards: логик 8, навигатор 5, методист 8 — P1 нет; P2 исправлены
 ---

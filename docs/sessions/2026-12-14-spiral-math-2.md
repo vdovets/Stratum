@@ -4,7 +4,7 @@ branch: docs/spiral-math-2
 worktree: .worktrees/spiral-math-2
 date: 2026-12-14
 guards: не запускались
-status: в работе
+status: влито
 ---
 ## Цель
 Внести в `docs/mathematics.md` сдвиг приоритетов, шесть пробелов, таблицу опасных упрощений и правило второго мнения на код.

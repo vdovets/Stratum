@@ -4,6 +4,7 @@ branch: feat/bridge-topics-endpoint-1
 date: 2026-12-13
 worktree: .worktrees/bridge-topics-1
 guards: pending
+status: влито
 ---
 # Сессия 2026-12-13 — живой источник тем
 ## Цель

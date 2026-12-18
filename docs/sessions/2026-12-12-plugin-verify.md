@@ -3,7 +3,7 @@ topic: Проверка имён плагинов — scripts/plugin-verify.mjs
 branch: feat/plugin-verify-14
 worktree: не зафиксировано
 pr: —
-status: скрипт и тесты готовы, ждёт мержа владельцем (.github)
+status: влито
 date: 2026-12-12
 guards: не прогонялись
 legacy: true

@@ -3,7 +3,7 @@ topic: Снижение расхода токенов
 branch: docs/token-economy-2
 worktree: не зафиксировано
 pr: "#419"
-status: ждёт мержа
+status: влито
 date: 2026-12-12
 guards: не прогонялись
 legacy: true

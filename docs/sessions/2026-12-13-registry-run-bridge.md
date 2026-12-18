@@ -4,6 +4,7 @@ branch: chore/registry-run-bridge-1
 date: 2026-12-13
 worktree: .worktrees/registry-live-bridge-1
 guards: pending
+status: влито
 ---
 # Сессия 2026-12-13 — таймер идёт за живыми темами
 ## Цель

@@ -4,6 +4,7 @@ branch: feat/registry-live-1
 date: 2026-12-13
 worktree: .worktrees/registry-live-1
 guards: pending
+status: влито
 ---
 # Сессия 2026-12-13 — реестр обновляется сам
 ## Цель

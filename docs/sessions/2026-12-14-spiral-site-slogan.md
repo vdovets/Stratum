@@ -4,7 +4,7 @@ branch: docs/spiral-site-slogan-1
 worktree: .worktrees/spiral-site-slogan-1
 date: 2026-12-14
 guards: не запускались
-status: в работе
+status: влито
 ---
 ## Цель
 Положить слоган «Mathematics Inside» на сайт Spiral (RU/EN).

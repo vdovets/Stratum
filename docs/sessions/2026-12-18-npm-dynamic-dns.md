@@ -3,7 +3,7 @@ topic: NPM dynamic DNS — защита от смены IP контейнеро�
 branch: fix/npm-dynamic-dns-1218
 worktree: .worktrees/npm-dynamic-dns-1218
 pr: —
-status: в работе
+status: влито
 date: 2026-12-18
 guards: логик 3, навигатор 9, методист 8 — P1 нет
 ---

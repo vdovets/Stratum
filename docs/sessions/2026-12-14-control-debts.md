@@ -3,7 +3,7 @@ topic: Контроль: аудит подтверждений ядра и Windo
 branch: fix/control-debts-14
 worktree: .agents/worktrees/fix/control-debts-14
 pr: —
-status: в работе
+status: влито
 date: 2026-12-14
 guards: логик 6, навигатор 6, методист 2
 ---

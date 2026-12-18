@@ -4,6 +4,7 @@ branch: chore/backup-freshness-1
 worktree: .worktrees/backup-freshness-1
 date: 2026-12-13
 guards: не прогонялись
+status: влито
 ---
 # Сессия 2026-12-13 — свежесть бэкапа
 

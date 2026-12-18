@@ -2706,6 +2706,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/sessions-archive-merged.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Архивация карточек сессий, чьи ветки уже влиты в main: squash-мерж не делает",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/sessions-archive-merged.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты архивации влитых карточек: разбор веток, правка только шапки,",
+      "switchIds": []
+    },
+    {
       "path": "scripts/sessions-index.mjs",
       "kind": "node",
       "group": "скрипт",

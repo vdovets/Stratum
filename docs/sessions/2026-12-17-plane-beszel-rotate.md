@@ -3,7 +3,7 @@ topic: Ротация MinIO/AWS Plane и beszel KEY/TOKEN
 branch: feat/plane-minio-rotate-1
 worktree: .worktrees/plane-minio-rotate-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

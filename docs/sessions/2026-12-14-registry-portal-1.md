@@ -4,6 +4,7 @@ branch: feat/registry-portal-1
 worktree: .worktrees/registry-portal-1
 date: 2026-12-14
 guards: логик 5, навигатор 6, методист 6
+status: влито
 ---
 # Сессия 2026-12-14 — реестр на портале (второй блок)
 ## Цель

@@ -3,7 +3,7 @@ topic: Карта знаний — сверка разделов с докуме
 branch: fix/knowledge-map-sections-1
 worktree: .worktrees/knowledge-map-sections-1
 pr: #949
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 0, навигатор 4, методист 2
 приёмка: 6 вопросов, написаны до первого коммита — inbox/acceptance/2026-12-16-knowledge-map-sections.md

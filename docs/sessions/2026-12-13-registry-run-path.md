@@ -4,6 +4,7 @@ branch: fix/registry-run-path-1
 date: 2026-12-13
 worktree: .worktrees/registry-fix-1
 guards: pending
+status: влито
 ---
 # Сессия 2026-12-13 — почему снимок не появлялся
 ## Цель

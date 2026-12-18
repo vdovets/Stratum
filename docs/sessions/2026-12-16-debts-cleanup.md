@@ -3,7 +3,7 @@ topic: "Уборка долгов: школа в расписание, напо�
 branch: chore/debts-cleanup-1216
 worktree: .worktrees/spiral-ui-tabs-1
 pr: "#920"
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 1, навигатор 2, методист 1
 ---

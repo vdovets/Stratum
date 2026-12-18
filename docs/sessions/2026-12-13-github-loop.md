@@ -3,7 +3,7 @@ topic: GitHub-цикл 13.12 — аудит, метрики, отчёт и пи�
 branch: docs/github-loop-2026-12-13
 worktree: .worktrees/github-loop-2026-12-13
 pr: —
-status: в работе
+status: влито
 date: 2026-12-13
 guards: логик 5, навигатор 4, методист 5
 ---

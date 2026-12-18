@@ -4,6 +4,7 @@ branch: feat/laptop-control-bat-1
 worktree: .agents/worktrees/feat/laptop-control-bat-1
 date: 2026-12-14
 guards: 0 (маленький помощник по просьбе владельца)
+status: влито
 ---
 # Сессия 2026-12-14 — bat «дверь управления»
 ## Цель и контракт

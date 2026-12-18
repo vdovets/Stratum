@@ -3,7 +3,7 @@ topic: Подтверждения: токен моста и гибридный �
 branch: feat/approval-bridge-1
 worktree: .worktrees/approval-bridge-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-13
 guards: логик 7, навигатор 8, методист 6
 ---

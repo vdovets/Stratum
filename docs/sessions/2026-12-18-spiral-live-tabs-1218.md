@@ -3,7 +3,7 @@ topic: Spiral UI 0.9.2 — live-вкладки и «Без ИИ» в origin/main
 branch: feat/spiral-live-tabs-1218
 worktree: .worktrees/spiral-live-tabs-1218
 pr: —
-status: в работе
+status: влито
 date: 2026-12-18
 guards: логик 1, навигатор 1, методист 1
 ---

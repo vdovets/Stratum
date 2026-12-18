@@ -3,7 +3,7 @@ topic: ИИ-твики галками, статья «мини-ИИ часть 2
 branch: feat/local-ai-tweaks-1216
 worktree: .worktrees/local-ai-tweaks-1216
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 7, навигатор 6, методист 4
 ---

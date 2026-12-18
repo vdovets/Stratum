@@ -3,7 +3,7 @@ topic: follow-up после ревью PR #981 — защита vision-guard и 
 branch: fix/no-ai-step-followup-1217
 worktree: .worktrees/session-ai-visible-1217
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

@@ -6,6 +6,7 @@ worktree: .agents/worktrees/docs/laptop-sensor-ok-1
 # session: b6ceb3e2-16a2-4d2d-b4dc-4f2d4517081d
 date: 2026-12-14
 guards: логик 5, навигатор 3, методист 3
+status: влито
 ---
 ## Цель и контракт
 Цель: на портале раздел — все команды PowerShell ноутбука простыми словами, что делает каждая и что искать в ответе.

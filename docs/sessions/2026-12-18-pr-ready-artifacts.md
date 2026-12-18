@@ -3,8 +3,8 @@ topic: P2 495 — pr-ready проверяет реестр скриптов и �
 branch: fix/pr-ready-artifacts-1
 worktree: .worktrees/fix-pr-ready-artifacts-1
 pr: —
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: pending

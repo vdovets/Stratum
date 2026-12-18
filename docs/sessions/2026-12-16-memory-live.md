@@ -3,7 +3,7 @@ topic: Пресеты и memory-local в живом профиле (после �
 branch: docs/memory-live-1216
 worktree: .worktrees/memory-live-1216
 pr: "#948 — влит 16.12"
-status: active
+status: влито
 date: 2026-12-16
 guards: не требовались (выкладка/документы; обход с причиной)
 приёмка: 0 вопросов, до/после — не требуется

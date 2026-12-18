@@ -3,7 +3,7 @@ topic: Spiral UI — здоровье таблиц и телеметрия па�
 branch: feat/spiral-ui-memory-1217
 worktree: .worktrees/spiral-ui-memory-1217
 pr: 977
-status: ждёт ревью
+status: влито
 date: 2026-12-17
 guards: логик 5, навигатор 5, методист 3
 приёмка: 0 вопросов — рутина по прямой просьбе владельца («делаем»)

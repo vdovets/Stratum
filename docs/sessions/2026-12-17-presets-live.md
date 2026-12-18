@@ -3,7 +3,7 @@ topic: Пресеты после рестарта — tool_search, allow и live
 branch: fix/presets-live-1217
 worktree: .worktrees/presets-live-1217
 pr: —
-status: active
+status: влито
 date: 2026-12-17
 guards: логик 6, навигатор 7, методист 4 — P1/P2 закрыты (не-Flash tool_search, hot-list, провайдер, optional tool_search, memory_search live, hot-reload, CI)
 приёмка: 0 вопросов — продолжение после рестарта DSH (17.12)

@@ -4,6 +4,7 @@ branch: docs/local-ai-laptop-1
 worktree: .worktrees/local-ai-laptop-1
 date: 2026-12-12
 guards: логик 1, навигатор 8, методист 7
+status: влито
 ---
 
 # Сессия: локальный ИИ, ноутбук и второй узел

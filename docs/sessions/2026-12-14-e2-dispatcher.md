@@ -4,7 +4,7 @@ branch: feat/e2-dispatcher-1
 worktree: .worktrees/e2-dispatcher-1
 date: 2026-12-14
 guards: не запускались
-status: в работе
+status: влито
 ---
 ## Цель
 Удалить UI-панель «в фоне» из @stratum/control, не потеряв host-логику

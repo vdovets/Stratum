@@ -3,7 +3,7 @@ topic: пресеты Spiral UI в живой профиль DSH — скрип�
 branch: feat/dsh-profile-presets-1216
 worktree: .worktrees/dsh-profile-presets-1216
 pr: "#937 — ждёт мержа владельца"
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 4, навигатор 5, методист 3
 приёмка: 0 вопросов — решения владельца из handoff 16.12

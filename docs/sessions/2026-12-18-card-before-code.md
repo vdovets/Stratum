@@ -3,8 +3,8 @@ topic: P3 496 — карточка сессии с планом до перво�
 branch: fix/card-before-code-1
 worktree: .worktrees/fix-card-before-code-1
 pr: —
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: pending

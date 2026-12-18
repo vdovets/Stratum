@@ -3,7 +3,7 @@ topic: Память Spiral — границы и пилот маячков
 branch: docs/spiral-memory-1
 worktree: .worktrees/spiral-memory-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 3, навигатор 2, методист 1
 приёмка: 7 вопросов, написаны до первого коммита — inbox/acceptance/2026-12-16-spiral-memory.md
