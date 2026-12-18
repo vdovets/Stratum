@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:10:31.505Z",
-  "commit": "1b5a29f4",
+  "generatedAt": "2026-12-18T18:13:05.675Z",
+  "commit": "ed7f88ba",
   "totals": {
-    "files": 2289,
-    "bytes": 21492713,
+    "files": 2292,
+    "bytes": 21531229,
     "byType": {
-      "docs": 1062,
+      "docs": 1063,
       "other": 35,
       "config": 262,
       "code": 439,
-      "tests": 294,
+      "tests": 295,
       "assets": 98,
       "data": 2,
-      "shell": 97
+      "shell": 98
     },
     "typeBytes": {
-      "docs": 8129546,
+      "docs": 8137098,
       "other": 225645,
-      "config": 784654,
+      "config": 785470,
       "code": 4295591,
-      "tests": 1677578,
+      "tests": 1691300,
       "assets": 5820420,
       "data": 169024,
-      "shell": 390255
+      "shell": 406681
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "416ada206573ecfed3a96420ddf55f55815be4a89bb1cb93a7a3e74052a92b2d"
+    "hash": "f20ee3fdf5efc89eeb7fdf02abd9cbf8fe5e76bbc6cb9266ce5553f744457aec"
   },
   "modules": [
     {
@@ -653,8 +653,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 19345,
-      "sha256": "d3abfd5dccf766ce2548f4604d9305e9d8f371da5bd6c5291300783d8d5a02fd"
+      "bytes": 19504,
+      "sha256": "407038d93e632a711594a1ea336be9faeb03f0f4bddfb52cdba73aa705019509"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 28263,
-      "sha256": "d5f9b938bd0879e468f409294736081bbd7b11d3109690da6a645d59087443ee"
+      "bytes": 29814,
+      "sha256": "a15d1d33173b6468c79d7ce131e92c3adfcbcb3843a5bb8d23220b9aff1e945b"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2603,8 +2603,8 @@
     {
       "path": "docs/network-dns.md",
       "type": "docs",
-      "bytes": 16910,
-      "sha256": "2f5180f6f923d27f0616763b084a0feaa401aeba0079a997ac3001e612769657"
+      "bytes": 17316,
+      "sha256": "09b64a90c9e1c4603374f539491093fb60c5e36f861e76e6f26d0057340fc455"
     },
     {
       "path": "docs/night-report-2026-11-30.md",
@@ -3191,8 +3191,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 40588,
-      "sha256": "7173fffc4eabc54128b15d510b99af60cd100ac8eff393be879284678702c031"
+      "bytes": 42139,
+      "sha256": "10f8b9710975fac385455a8e027438c0cf94622204a15cc782b81ece90dd6a67"
     },
     {
       "path": "docs/preflight.md",
@@ -3803,8 +3803,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 104980,
-      "sha256": "c36ed3c4a4556595bb7bc69fafec3be2e9483ddc421da867520b388dfc1d13ce"
+      "bytes": 105637,
+      "sha256": "2c0261fe9305dfe323bd1dce3dc56db575b1c15ed978fb07f308143dc54d9349"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5841,6 +5841,12 @@
       "sha256": "e4dfaeac1049d7d55168d4e14d8de8a5e2953740d13f71086318cc1fa8273fcf"
     },
     {
+      "path": "docs/sessions/2026-12-19-dsh-ip-e2e-2.md",
+      "type": "docs",
+      "bytes": 3849,
+      "sha256": "75329b49204d80e56beaf1e5125e887122124af5b35dc2ff141fc00e9c784cd2"
+    },
+    {
       "path": "docs/sessions/2026-12-19-portal-1472.md",
       "type": "docs",
       "bytes": 2572,
@@ -5855,8 +5861,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2026,
+      "sha256": "c7861008faabf49a31eb3188d23780d3078fc1ce1485633515e7d22f12c72075"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12409,6 +12415,18 @@
       "type": "tests",
       "bytes": 1633,
       "sha256": "414c61768d24fc688812192c24af43259711905141d5c041646691f87f557c1a"
+    },
+    {
+      "path": "scripts/dsh-ip-e2e.sh",
+      "type": "shell",
+      "bytes": 16426,
+      "sha256": "d703d391a1e0a4f546686cd96a9591c6a19ed392df98e53caefb8a8a5be8e576"
+    },
+    {
+      "path": "scripts/dsh-ip-e2e.test.mjs",
+      "type": "tests",
+      "bytes": 13722,
+      "sha256": "a34c55ee3c16d3d8124c41fff7f0a0b6bc34dee62190f731ecfa6fa07fff4218"
     },
     {
       "path": "scripts/dsh-login-link.mjs",

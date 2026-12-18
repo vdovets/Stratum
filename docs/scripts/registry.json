@@ -888,6 +888,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/dsh-ip-e2e.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Безопасный e2e смены IP dsh (0 ИИ): сеть + рестарт + авто-откат.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-ip-e2e.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тест безопасного e2e смены IP dsh: успех с возвратом IP, --keep-new-ip, отказ стража, занятый IP, сбой прямого 401 с откатом, сбой connect, ручной откат, предусловия.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/dsh-login-link.mjs",
       "kind": "node",
       "group": "скрипт",
