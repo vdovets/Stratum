@@ -33,6 +33,7 @@ case "$cmd" in
     sub="$1"; shift
     case "$sub" in
       inspect)
+        if [ "\${FAKE_NETWORK_INSPECT_FAIL:-}" = "1" ]; then exit 1; fi
         shift
         fmt=""
         if [ "\${1:-}" = "-f" ]; then fmt="\$2"; fi
@@ -43,11 +44,13 @@ case "$cmd" in
         esac
         ;;
       disconnect)
+        if [ ! -s "$D/ip" ]; then exit 1; fi
+        : > "$D/ip"
         echo disconnected > "$D/connected"
         ;;
       connect)
         if [ "\${1:-}" = "--ip" ]; then ip="\$2"; shift 2; fi
-        if [ "\${FAKE_CONNECT_FAIL_IP:-}" = "$ip" ]; then exit 1; fi
+        if [ "\${FAKE_CONNECT_FAIL_ALL:-}" = "1" ] || [ "\${FAKE_CONNECT_FAIL_IP:-}" = "$ip" ]; then exit 1; fi
         echo "$ip" > "$D/ip"
         echo connected > "$D/connected"
         ;;
@@ -131,6 +134,7 @@ function run(ctx, args, extraEnv = {}) {
   return spawnSync('bash', [SCRIPT, ...args], {
     env: { ...ctx.env, ...extraEnv },
     encoding: 'utf8',
+    timeout: 10000,
   })
 }
 
@@ -168,6 +172,7 @@ test('--apply: IP меняется, публичный 401 без reload NPM, с
   assert.match(calls(ctx), /network connect --ip 172\.20\.0\.5 proxy_net dsh/)
   assert.match(execLog(ctx), /dsh-restart-guard\.mjs --own-session/)
   assert.match(execLog(ctx), /prompt-session\.mjs test-sid продолжай/)
+  assert.match(execLog(ctx), /--allow-blind/)
   assert.equal(readFileSync(join(st.backup, 'old-ip'), 'utf8').trim(), '172.20.0.5')
   assert.ok(existsSync(join(st.backup, 'rollback.sh')))
 })
@@ -282,4 +287,42 @@ test('плохие аргументы — код 2', () => {
   assert.equal(run(ctx, ['--apply', '--delay', 'abc']).status, 2)
   assert.equal(run(ctx, []).status, 2)
   assert.equal(run(ctx, ['--unknown']).status, 2)
+  assert.equal(run(ctx, ['--apply', '--sid']).status, 2)
+  assert.equal(run(ctx, ['--rollback']).status, 2)
+})
+
+test('сбой docker network inspect — fail-closed, целевой IP не считается свободным', () => {
+  const ctx = setup()
+  const check = run(ctx, ['--check'], { FAKE_NETWORK_INSPECT_FAIL: '1' })
+  assert.equal(check.status, 1)
+  assert.match(check.stdout, /docker network inspect не прошёл/)
+  const r = run(ctx, ['--apply', '--delay', '0'], { FAKE_NETWORK_INSPECT_FAIL: '1' })
+  assert.equal(r.status, 1)
+  assert.equal(readStatus(ctx).event, 'abort')
+  assert.equal(existsSync(join(ctx.state, 'restarts')), false)
+})
+
+test('connect не прошёл и возврат старого IP тоже — откат не зависает, статус честный', () => {
+  const ctx = setup()
+  const r = run(ctx, ['--apply', '--delay', '0'], { FAKE_CONNECT_FAIL_IP: '172.20.0.50', FAKE_CONNECT_FAIL_ALL: '1' })
+  assert.equal(r.status, 1)
+  const st = readStatus(ctx)
+  assert.equal(st.ok, false)
+  assert.equal(st.event, 'e2e-fail')
+  assert.equal(st.rolledBack, false)
+  assert.equal(existsSync(join(ctx.state, 'restarts')), false)
+})
+
+test('публичный 502 после смены IP — авто-откат на старый IP', () => {
+  const ctx = setup()
+  const r = run(ctx, ['--apply', '--delay', '0'], { FAKE_PUBLIC_FAIL_IP: '172.20.0.50' })
+  assert.equal(r.status, 1)
+  const st = readStatus(ctx)
+  assert.equal(st.ok, false)
+  assert.equal(st.event, 'e2e-fail')
+  assert.equal(st.rolledBack, true)
+  assert.equal(st.finalIp, '172.20.0.5')
+  assert.equal(st.public, '401')
+  assert.equal(readState(ctx, 'ip'), '172.20.0.5')
+  assert.equal(readState(ctx, 'restarts'), '2')
 })

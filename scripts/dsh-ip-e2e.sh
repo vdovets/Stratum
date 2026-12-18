@@ -49,11 +49,18 @@ MODE=""; TARGET_IP="172.20.0.50"; SID=""; PROMPT=""; DELAY=180; KEEP=0; ROLLBACK
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --check|--apply|--status) MODE="$1"; shift ;;
-    --rollback) MODE="--rollback"; ROLLBACK_DIR="${2:-}"; [ "$#" -ge 2 ] && shift 2 || shift ;;
-    --ip) TARGET_IP="${2:-}"; shift 2 ;;
-    --sid) SID="${2:-}"; shift 2 ;;
-    --prompt) PROMPT="${2:-}"; shift 2 ;;
-    --delay) DELAY="${2:-}"; shift 2 ;;
+    --rollback)
+      if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then echo "нет значения для --rollback" >&2; exit 2; fi
+      MODE="--rollback"; ROLLBACK_DIR="$2"; shift 2 ;;
+    --ip|--sid|--prompt|--delay)
+      if [ "$#" -lt 2 ]; then echo "нет значения для $1" >&2; exit 2; fi
+      case "$1" in
+        --ip) TARGET_IP="$2" ;;
+        --sid) SID="$2" ;;
+        --prompt) PROMPT="$2" ;;
+        --delay) DELAY="$2" ;;
+      esac
+      shift 2 ;;
     --keep-new-ip) KEEP=1; shift ;;
     --help|-h) echo "$USAGE"; exit 0 ;;
     *) echo "неизвестный аргумент: $1" >&2; exit 2 ;;
@@ -69,7 +76,7 @@ SELF=$(readlink -f "$0" 2>/dev/null || echo "$0")
 
 now() { date -u +%FT%TZ; }
 log() { echo "[$(now)] $*"; }
-json_escape() { printf '%s' "$1" | sed 's/[\\"]/\\&/g'; }
+json_escape() { printf '%s' "$1" | tr '\n\t\r' '   ' | sed 's/[\\"]/\\&/g'; }
 bool() { if [ "${1:-0}" = "1" ]; then echo true; else echo false; fi; }
 
 mkdir -p "$(dirname "$LOG")" "$(dirname "$STATUS")"
@@ -89,7 +96,7 @@ valid_ipv4() {
 
 get_state() { docker inspect -f '{{.State.Status}}' "$CONTAINER" 2>/dev/null | tr -d ' \r\n'; }
 get_ip() { docker inspect -f "{{(index .NetworkSettings.Networks \"$NETWORK\").IPAddress}}" "$CONTAINER" 2>/dev/null | tr -d ' \r\n'; }
-get_used() { docker network inspect "$NETWORK" -f '{{range .Containers}}{{.IPv4Address}} {{end}}' 2>/dev/null || true; }
+get_used() { docker network inspect "$NETWORK" -f '{{range .Containers}}{{.IPv4Address}} {{end}}' 2>/dev/null; }
 get_subnet() { docker network inspect "$NETWORK" -f '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null | awk '{print $1}'; }
 direct_code() { curl -s -o /dev/null -m 5 -w '%{http_code}' "http://$1:3080/" 2>/dev/null || true; }
 public_code() { curl -s -o /dev/null -m 10 -w '%{http_code}' "$PUBLIC_URL" 2>/dev/null || true; }
@@ -103,14 +110,14 @@ check_ready() {
   valid_ipv4 "$OLD_IP" || { log "отказ: не получен IPv4 контейнера $CONTAINER в сети $NETWORK"; return 1; }
   valid_ipv4 "$TARGET_IP" || { log "отказ: недопустимый целевой IP '$TARGET_IP'"; return 1; }
   [ "$TARGET_IP" != "$OLD_IP" ] || { log "отказ: целевой IP $TARGET_IP совпадает с текущим $OLD_IP"; return 1; }
-  subnet=$(get_subnet)
+  subnet=$(get_subnet) || { log "отказ: docker network inspect не прошёл для сети $NETWORK"; return 1; }
   [ -n "$subnet" ] || { log "отказ: не получена подсеть сети $NETWORK"; return 1; }
   [ "${subnet#*/}" = "24" ] || { log "отказ: поддерживается только сеть /24 (сейчас $subnet)"; return 1; }
   prefix="${subnet%/*}"; prefix="${prefix%.*}"
   [[ "$TARGET_IP" == "$prefix".* ]] || { log "отказ: IP $TARGET_IP вне подсети $subnet"; return 1; }
   last="${TARGET_IP##*.}"
   [ "$last" -ge 2 ] && [ "$last" -le 254 ] || { log "отказ: IP $TARGET_IP — адрес сети/шлюза/широковещательный"; return 1; }
-  used=$(get_used)
+  used=$(get_used) || { log "отказ: docker network inspect не прошёл для сети $NETWORK"; return 1; }
   if printf '%s' "$used" | grep -Fq "$TARGET_IP/"; then
     log "отказ: IP $TARGET_IP уже занят в сети $NETWORK"
     return 1
@@ -120,25 +127,32 @@ check_ready() {
 }
 
 backup_now() {
-  local stamp
+  local stamp state
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
-  BAK="$BACKUP_ROOT/${stamp}-dsh-ip-e2e"
-  mkdir -p "$BAK" || { log "отказ: не удалось создать бэкап $BAK"; return 1; }
-  printf '%s\n' "$OLD_IP" > "$BAK/old-ip"
-  docker inspect "$CONTAINER" > "$BAK/inspect.json" 2>/dev/null || true
+  mkdir -p "$BACKUP_ROOT" || { log "отказ: не удалось создать каталог бэкапов $BACKUP_ROOT"; return 1; }
+  BAK=$(mktemp -d "$BACKUP_ROOT/${stamp}-dsh-ip-e2e-XXXXXX") || { log "отказ: не удалось создать бэкап"; return 1; }
+  chmod 700 "$BAK" 2>/dev/null || true
+  printf '%s\n' "$OLD_IP" > "$BAK/old-ip" || { log "отказ: не записан old-ip"; return 1; }
+  [ -s "$BAK/old-ip" ] || { log "отказ: пустой old-ip"; return 1; }
+  state=$(get_state)
+  printf '{"container":"%s","network":"%s","oldIp":"%s","state":"%s"}\n' \
+    "$(json_escape "$CONTAINER")" "$(json_escape "$NETWORK")" "$OLD_IP" "$(json_escape "$state")" > "$BAK/inspect.json" \
+    || { log "отказ: не записан inspect.json"; return 1; }
   {
     echo '#!/usr/bin/env bash'
     echo 'set -euo pipefail'
     printf 'exec bash %q --rollback %q\n' "$SELF" "$BAK"
-  } > "$BAK/rollback.sh"
-  chmod +x "$BAK/rollback.sh"
+  } > "$BAK/rollback.sh" || { log "отказ: не записан rollback.sh"; return 1; }
+  chmod 600 "$BAK/old-ip" "$BAK/inspect.json" 2>/dev/null || true
+  chmod 700 "$BAK/rollback.sh" || { log "отказ: не выставить права rollback.sh"; return 1; }
   log "бэкап: $BAK (old-ip=$OLD_IP)"
   return 0
 }
 
 guard_check() {
-  local args=(node "$GUARD_SCRIPT")
+  local mode="${1:-strict}" args=(node "$GUARD_SCRIPT")
   [ -n "$SID" ] && args+=(--own-session)
+  [ "$mode" = "blind" ] && args+=(--allow-blind)
   if [ -n "$SID" ]; then
     docker exec -e "DSH_SESSION_ID=$SID" "$CONTAINER" "${args[@]}"
   else
@@ -172,19 +186,35 @@ wait_public() {
 
 # Сменить IP в сети. При ошибке connect — вернуть старый IP в сеть.
 switch_ip() {
-  local ip="$1"
-  docker network disconnect "$NETWORK" "$CONTAINER" >/dev/null 2>&1 || { log "network disconnect не прошёл"; return 1; }
+  local ip="$1" cur
+  cur=$(get_ip)
+  if [ "$cur" = "$ip" ]; then return 0; fi
+  if ! docker network disconnect "$NETWORK" "$CONTAINER" >/dev/null 2>&1; then
+    cur=$(get_ip)
+    if [ -n "$cur" ]; then log "network disconnect не прошёл (ip=$cur)"; return 1; fi
+  fi
   if ! docker network connect --ip "$ip" "$NETWORK" "$CONTAINER" >/dev/null 2>&1; then
     log "network connect --ip $ip не прошёл"
-    docker network connect --ip "$OLD_IP" "$NETWORK" "$CONTAINER" >/dev/null 2>&1 || true
+    if [ -n "${OLD_IP:-}" ] && [ "$ip" != "$OLD_IP" ]; then
+      docker network connect --ip "$OLD_IP" "$NETWORK" "$CONTAINER" >/dev/null 2>&1 || log "возврат $OLD_IP в сеть не прошёл"
+    fi
     return 2
   fi
   return 0
 }
 
 # Сменить IP + перезапустить dsh (entrypoint заново берёт IP) + дождаться 401.
+# guard_mode: strict/blind — проверка стража до рестарта; none — страж уже проверен вызывающим.
 switch_and_wait() {
-  local ip="$1" rc
+  local ip="$1" mode="${2:-strict}" rc state
+  if [ "$mode" != "none" ]; then
+    state=$(get_state)
+    if [ "$state" = "running" ]; then
+      if ! guard_check "$mode"; then log "guard refused restart ($mode)"; return 6; fi
+    else
+      log "контейнер не running (${state:-нет}) — рестарт без стража"
+    fi
+  fi
   switch_ip "$ip"
   rc=$?
   if [ "$rc" -ne 0 ]; then return "$rc"; fi
@@ -230,8 +260,8 @@ case "$MODE" in
     fi
     OLD_IP=$(tr -d ' \r\n' < "$ROLLBACK_DIR/old-ip")
     valid_ipv4 "$OLD_IP" || { log "отказ: битый old-ip в бэкапе"; write_status "{\"ok\":false,\"ts\":\"$(now)\",\"event\":\"rollback-abort\",\"detail\":\"bad old-ip\"}"; exit 1; }
-    if switch_and_wait "$OLD_IP"; then
-      write_status "{\"ok\":true,\"ts\":\"$(now)\",\"event\":\"rollback\",\"finalIp\":\"$OLD_IP\",\"public\":\"401\",\"backup\":\"$(json_escape "$ROLLBACK_DIR")\"}"
+    if switch_and_wait "$OLD_IP" blind; then
+      write_status "{\"ok\":true,\"ts\":\"$(now)\",\"event\":\"rollback\",\"finalIp\":\"$OLD_IP\",\"public\":\"$(public_code)\",\"backup\":\"$(json_escape "$ROLLBACK_DIR")\"}"
       log "=== rollback ok ip=$OLD_IP ==="
       exit 0
     fi
@@ -266,7 +296,7 @@ case "$MODE" in
       log "=== abort: guard ==="
       exit 1
     fi
-    switch_and_wait "$TARGET_IP"; rc=$?
+    switch_and_wait "$TARGET_IP" none; rc=$?
     if [ "$rc" -ne 0 ]; then
       log "e2e failed on $TARGET_IP (rc=$rc) — rollback to $OLD_IP"
       cur_ip=$(get_ip)
@@ -274,7 +304,7 @@ case "$MODE" in
       rb_ok=0
       if [ "$cur_ip" = "$OLD_IP" ] && [ "$(get_state)" = "running" ] && [ "$(direct_code "$OLD_IP")" = "401" ]; then
         rb_ok=1
-      elif switch_and_wait "$OLD_IP"; then
+      elif switch_and_wait "$OLD_IP" blind; then
         rb_ok=1
       fi
       write_status "{\"ok\":false,\"ts\":\"$(now)\",\"event\":\"e2e-fail\",\"oldIp\":\"$OLD_IP\",\"newIp\":\"$TARGET_IP\",\"finalIp\":\"$(get_ip)\",\"public\":\"$(public_code)\",\"rolledBack\":$(bool "$rb_ok"),\"backup\":\"$(json_escape "$BAK")\"}"
@@ -285,12 +315,12 @@ case "$MODE" in
     log "E2E OK old=$OLD_IP new=$TARGET_IP public=401"
     ok=1; reverted=0; final_ip="$TARGET_IP"
     if [ "$KEEP" != "1" ]; then
-      if switch_and_wait "$OLD_IP"; then
+      if switch_and_wait "$OLD_IP" blind; then
         reverted=1; final_ip="$OLD_IP"
         log "restored old ip $OLD_IP public=401"
       else
         log "restore old ip failed — пробую оставить рабочий $TARGET_IP"
-        if switch_and_wait "$TARGET_IP"; then
+        if switch_and_wait "$TARGET_IP" blind; then
           reverted=0; final_ip="$TARGET_IP"
           log "оставлен новый IP $TARGET_IP"
         else
@@ -299,7 +329,7 @@ case "$MODE" in
         fi
       fi
     fi
-    write_status "{\"ok\":$(bool "$ok"),\"ts\":\"$(now)\",\"oldIp\":\"$OLD_IP\",\"newIp\":\"$TARGET_IP\",\"public\":\"401\",\"ipChanged\":true,\"reverted\":$(bool "$reverted"),\"finalIp\":\"$(json_escape "$final_ip")\",\"publicFinal\":\"$(public_code)\",\"backup\":\"$(json_escape "$BAK")\"}"
+    write_status "{\"ok\":$(bool "$ok"),\"ts\":\"$(now)\",\"oldIp\":\"$OLD_IP\",\"newIp\":\"$TARGET_IP\",\"public\":\"$(public_code)\",\"ipChanged\":true,\"reverted\":$(bool "$reverted"),\"finalIp\":\"$(json_escape "$final_ip")\",\"publicFinal\":\"$(public_code)\",\"backup\":\"$(json_escape "$BAK")\"}"
     send_prompt || true
     log "=== apply done ok=$(bool "$ok") reverted=$(bool "$reverted") final=$final_ip ==="
     [ "$ok" = "1" ] || exit 1
