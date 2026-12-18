@@ -26,6 +26,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | P3 491 — ограничить knowledge-map --write --force приёмкой recall | `fix/knowledge-map-force-1` | `.worktrees/fix-knowledge-map-force-1` | — | в работе | 2026-12-18 |
 | P3 496 — карточка сессии с планом до первого коммита кода | `fix/card-before-code-1` | `.worktrees/fix-card-before-code-1` | — | в работе | 2026-12-18 |
 | P3 503 — сторож слотов журнала и причина упавшего scheduled-хода | `fix/journal-slot-check-1` | `.worktrees/fix-journal-slot-check-1` | — | в работе | 2026-12-18 |
+| R-28 — воспроизводимый stack-audit-inventory (P2 477) | `feat/stack-audit-inventory-1` | `.worktrees/feat-stack-audit-inventory-1` | — | в работе | 2026-12-18 |
 | Spiral UI 0.9.2 — live-вкладки и «Без ИИ» в origin/main и live | `feat/spiral-live-tabs-1218` | `.worktrees/spiral-live-tabs-1218` | — | в работе | 2026-12-18 |
 | Spiral UI 0.9.3 — вкладка в URL и кнопки «Повторить» (P3 долгов 1218) | `fix/spiral-ui-p3-1219` | `.worktrees/spiral-ui-p3-1219` | — | в работе | 2026-12-18 |
 | journal-slot-check — авто-PR пропуска слота с карточкой и обходом guards | `fix/journal-slot-auto-pr-1` | `.worktrees/fix-journal-slot-auto-pr-1` | — | в работе | 2026-12-18 |

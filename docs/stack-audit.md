@@ -9,7 +9,8 @@
 1. **Инвентарь (0 токенов):** этот снимок + повторный `docker inspect` (образ/тег,
    порты, привилегии, `docker.sock`, тома, сети, healthcheck, лимиты, restart,
    user, возраст, бэкапы). Сырой снимок — `docs/reports/2026-12-18-stack-inventory.md`;
-   воспроизводимый скрипт `stack-audit-inventory` зарегистрирован в ledger (бэклог).
+   воспроизводимый скрипт `node scripts/stack-audit-inventory.mjs [--write]` (read-only по SSH;
+   `--write` обновляет снимок `docs/reports/<дата>-stack-inventory.md`; тест `scripts/stack-audit-inventory.test.mjs`).
 2. **Кластеры по риску:** C1 сеть/DNS/прокси, C2 доступы/секреты/привилегии,
    C3 данные/бэкапы/БД, C4 обновления/наблюдаемость, C5 LLM/агент/MCP.
    В каждом кластере — все контейнеры; глубоко — Top-N по экспозиции/данным/привилегиям.
