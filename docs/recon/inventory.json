@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T19:21:35.599Z",
-  "commit": "72f91ec9",
+  "generatedAt": "2026-12-18T19:23:41.478Z",
+  "commit": "25123906",
   "totals": {
     "files": 2308,
-    "bytes": 21589001,
+    "bytes": 21588609,
     "byType": {
       "docs": 1075,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8174581,
+      "docs": 8174189,
       "other": 225645,
       "config": 784795,
       "code": 4311948,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "da534318b1f8323600a6e0df3b2cd812adfd32dc10998be4bd32d438773496ab"
+    "hash": "00887067c415d2a742b602602ec8164d7415caa2975cee24e8135c447b3e44fb"
   },
   "modules": [
     {
@@ -5843,14 +5843,14 @@
     {
       "path": "docs/sessions/2026-12-18-spiral-audit-finish.md",
       "type": "docs",
-      "bytes": 1795,
-      "sha256": "0ec06ff77b5a9cebd933e6e55c0f36a6eb75a33e952e3902cabb1522803733fd"
+      "bytes": 1790,
+      "sha256": "02d647b25c18ea529d492d69f4454d46c287f490cae721cfb4494be2a09d1449"
     },
     {
       "path": "docs/sessions/2026-12-18-spiral-audit-plan.md",
       "type": "docs",
-      "bytes": 2079,
-      "sha256": "dcec47e805d8db22a754a6cd5ce8650e726f6119c3f2cb830c7ac89391d90908"
+      "bytes": 2074,
+      "sha256": "c3378a9b745f52fa05430886ede335793bba1161efd3d04565bc9705d6856d06"
     },
     {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-live.md",
@@ -5933,8 +5933,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2368,
-      "sha256": "93056b77ee7bb74a6bff954f6ee63846f7b8dc8c8be67f05fe9c3ae598dda914"
+      "bytes": 1986,
+      "sha256": "c4700c5c68218fa0fca862c314f924c4efff57aab2ff3ccaee3c345aa0eb63f8"
     },
     {
       "path": "docs/share-sheet-ios.md",

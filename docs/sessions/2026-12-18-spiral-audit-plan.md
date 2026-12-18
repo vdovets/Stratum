@@ -4,7 +4,7 @@ branch: feat/spiral-context-audit-1
 worktree: .worktrees/spiral-audit-1
 date: 2026-12-18
 guards: не запускались
-status: в работе
+status: влито
 ---
 # Аудит и E6.12
 ## Цель
