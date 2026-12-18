@@ -1,28 +1,28 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T16:43:33.547Z",
-  "commit": "c8d225f6",
+  "generatedAt": "2026-12-18T16:44:49.350Z",
+  "commit": "1b29cec6",
   "totals": {
-    "files": 2254,
-    "bytes": 21369903,
+    "files": 2257,
+    "bytes": 21382137,
     "byType": {
-      "docs": 1036,
+      "docs": 1038,
       "other": 35,
       "config": 262,
       "code": 437,
-      "tests": 289,
+      "tests": 290,
       "assets": 98,
       "data": 2,
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8086687,
+      "docs": 8092143,
       "other": 224935,
-      "config": 780085,
+      "config": 780997,
       "code": 4274070,
-      "tests": 1646268,
+      "tests": 1650837,
       "assets": 5820420,
-      "data": 165246,
+      "data": 166543,
       "shell": 372192
     },
     "modules": 38,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "90bc90e4e6b45a73eaa5cfd597da82c92f1314f4c97c562e88020aec43d6f50b"
+    "hash": "e16b17ac3914900453a145292d4b405f535a01110e45ba4eef96abb3c9e267f0"
   },
   "modules": [
     {
@@ -1929,6 +1929,12 @@
       "sha256": "80e12c5454761ca84164048666add77cc3b6fae771899050eb514df3ae7bb25c"
     },
     {
+      "path": "docs/history/2026-12-19-dsh-compose-limits.md",
+      "type": "docs",
+      "bytes": 1721,
+      "sha256": "4629c60f9224dbcfb070b6b92d54730bf42457de543dc59fce91c2893fcd03b8"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -2813,8 +2819,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 18851,
-      "sha256": "d3ec4b354704f516562aed070768450c0f83be0c42b60d3789fe7fb9c372c12b"
+      "bytes": 18833,
+      "sha256": "5e91565d66078ac86e96f6c9a628e2efc3bcb02d03c160dd754008cbf785493b"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -3143,8 +3149,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 36222,
-      "sha256": "978bff8000c8bba14dc408a72d4c00d07ba216a564235b1c3d346237e94ff8bb"
+      "bytes": 36861,
+      "sha256": "9ebbb175047f85699cd2f744d1bd37e7c2e1b10766ce1c5d892f4a1ca24c8fc1"
     },
     {
       "path": "docs/preflight.md",
@@ -5697,10 +5703,16 @@
       "sha256": "60ad72b11bb67897c5dfba270761da6d00adf5269c607f8ecbf19ba575144d45"
     },
     {
+      "path": "docs/sessions/2026-12-19-dsh-compose-limits.md",
+      "type": "docs",
+      "bytes": 2905,
+      "sha256": "1bdbad65020ab7867bb045af96ac1ee08b87dda28364e6962a748a479d33e9c5"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 49903,
-      "sha256": "2a266e5eb0fbb14bf1faca16e5169a87996c883c9ec2f94a78689d63892ba44b"
+      "bytes": 50094,
+      "sha256": "14c9a2b4ca93ef3ba7a9b0ab1ea9570d2105945e422789cd4cb004b2f431035e"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5765,8 +5777,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 151374,
-      "sha256": "71a0953f3eace9211e18eba24828619ff49ed180cade00967484837a2f89a6f2"
+      "bytes": 152671,
+      "sha256": "731c99a384e58d165172d07bde208f8297a831641ecd44187a7cbc4d4406a321"
     },
     {
       "path": "docs/spiral/incidents/README.md",
@@ -7673,8 +7685,8 @@
     {
       "path": "infra/dsh/docker-compose.yml",
       "type": "config",
-      "bytes": 6486,
-      "sha256": "c9e057cbf60db30f4914370b06a49c448bce36552e9cef0590606bada900d654"
+      "bytes": 7416,
+      "sha256": "ec54537f99820a8921f89356cfd25b23c39015e17f1d67991b18f1e59fb9f400"
     },
     {
       "path": "infra/dsh/Dockerfile",
@@ -7687,6 +7699,12 @@
       "type": "config",
       "bytes": 579,
       "sha256": "3fe1075387e7b00fa81b3a5bfad153156ebfacdc1ddd68cfa826169df214cb67"
+    },
+    {
+      "path": "infra/dsh/test/compose.test.mjs",
+      "type": "tests",
+      "bytes": 4569,
+      "sha256": "07e615db1c494bcd0d8326889501b0f900873eb09389989e9f9d0618302f35b5"
     },
     {
       "path": "infra/dsh/test/dockerfile.test.mjs",
