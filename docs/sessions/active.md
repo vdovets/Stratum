@@ -24,4 +24,5 @@
 |---|---|---|---|---|---|
 | E6.12 — стоимость хода и обновление аудита | `feat/spiral-audit-finish-1` | `.worktrees/spiral-audit-2` | — | в работе | 2026-12-18 |
 | Аудит 3 дней, корректировка плана и E6.12 (аудит контекста) | `feat/spiral-context-audit-1` | `.worktrees/spiral-audit-1` | — | в работе | 2026-12-18 |
+| Закрытие E6.12 и переход к E6.13 | `docs/spiral-audit-close-1` | `.worktrees/spiral-audit-close` | — | в работе | 2026-12-18 |
 <!-- sessions:end -->
