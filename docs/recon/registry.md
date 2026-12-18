@@ -466,3 +466,4 @@
 | DC-122 | `history/2026-12-17-vpn-xray-xrdp.md` | Выкладка резервного Xray/3x-ui и XRDP 17.12: inbound 8443/REALITY (4 UUID), панель loopback, XRDP loopback:3389, проверки и откат | 📝 2026-12-17: развёрнуто; ждут RDP-пароль и проверку с ноутбука/телефона |
 | DC-123 | `history/2026-12-17-step-ai-review.md` | Видимый итог «без ИИ»: R-27, session-ai-review, твик stepNoAiSummary, вкладка «Без ИИ» Spiral UI, vision-guard 0.1.1 | ✅ 2026-12-17: PR #981 влит 371853a1, портал 1.44.4; активация в тихое окно |
 
+| DC-132 | `history/2026-12-18-spiral-live-tabs-main.md` | Spiral UI 0.9.2: live-вкладки и noAiSnapshot в origin/main | ✅ 2026-12-18: перенесено, тесты 65/65; PR/выкладка |

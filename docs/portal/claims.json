@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T16:28:27.801Z",
+  "generatedAt": "2026-12-18T15:30:19.483Z",
   "base": "origin/main",
-  "branch": "docs/tgbridge-deploy-1336",
+  "branch": "feat/spiral-live-tabs-1218",
   "versions": [
     {
       "project": "tgbridge",
@@ -15,17 +15,6 @@
     "start": 240,
     "count": 6,
     "range": "T-240…T-245",
-    "near": [
-      {
-        "max": 239,
-        "owner": "ветка `docs/l4-live-results-15`",
-        "ref": "docs/l4-live-results-15"
-      },
-      {
-        "max": 239,
-        "owner": "ветка `feat/tgbridge-service-topics-2`",
-        "ref": "feat/tgbridge-service-topics-2"
-      }
-    ]
+    "near": []
   }
 }

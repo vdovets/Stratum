@@ -8,20 +8,27 @@ import { join } from 'node:path'
 import { buildSnapshot } from '../spiral-finance/core.mjs'
 import { readSecretValue, fetchDeepSeekBalance, fetchOpenRouterCredits } from '../spiral-finance/providers.mjs'
 import { memorySnapshot } from './memory.mjs'
+import { schemeSnapshot, economySnapshot } from './scheme.mjs'
+import { readSelfdev, selfdevSnapshot, addCandidate, setGate, STAGES } from './selfdev.mjs'
+import { historySnapshot, updatesSnapshot, prepareUpdates, requestUpdate } from './updates.mjs'
 import { dispatcherData, readEditorialQueue } from './dispatcher.mjs'
 
 export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.9.1'
+const VERSION = '0.9.2'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
-let financeCache = { at: 0, value: null }
-let memoryCache = { at: 0, root: '', value: null }
 const DISPATCHER_CACHE_MS = 60_000
 let dispatcherCache = { at: 0, root: '', value: null }
 let dispatcherInflight = null
+let financeCache = { at: 0, value: null }
+let memoryCache = { at: 0, root: '', value: null }
+let schemeCache = { at: 0, root: '', value: null }
+const SCHEME_CACHE_MS = 60_000
+let economyCache = { at: 0, value: null }
+const ECONOMY_CACHE_MS = 5 * 60_000
 const DEFAULT_SECRET_FILES = {
   deepseek: '/run/secrets/deepseek.env',
   openrouter: '/run/secrets/openrouter.env',
@@ -192,6 +199,27 @@ function presetRows(root) {
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
 }
 
+/** Каталог скриптов и выключателей — только чтение. */
+function scriptsSnapshot(root) {
+  const registry = readJson(join(root, 'docs', 'scripts', 'registry.json'))
+  if (!registry || !Array.isArray(registry.scripts)) return { total: 0, groups: [], switches: [], state: {} }
+  const groups = new Map()
+  for (const s of registry.scripts) {
+    const g = String(s.group || 'скрипт')
+    const cur = groups.get(g) || []
+    cur.push({ path: String(s.path || ''), kind: String(s.kind || ''), desc: String(s.desc || '') })
+    groups.set(g, cur)
+  }
+  const stateRaw = readJson(join(root, 'var', 'script-switches.json'))
+  const state = stateRaw && stateRaw.switches && typeof stateRaw.switches === 'object' ? stateRaw.switches : {}
+  return {
+    total: registry.scripts.length,
+    groups: [...groups.entries()].map(([name, items]) => ({ name, items })),
+    switches: Array.isArray(registry.switches) ? registry.switches.map((s) => ({ id: String(s.id || ''), kind: String(s.kind || ''), title: String(s.title || ''), entry: String(s.entry || '') })) : [],
+    state,
+  }
+}
+
 function noAiSnapshot(root) {
   const rules = readJson(join(root, 'docs', 'rules', 'registry.json'))
   const tools = readJson(join(root, 'docs', 'tools', 'registry.json'))
@@ -228,6 +256,9 @@ export function snapshot(root, now = Date.now(), { memory } = {}) {
     events: recentEvents(root),
     plugins: pluginRows(root),
     presets: presetRows(root),
+    scripts: scriptsSnapshot(root),
+    selfdev: { ...readSelfdev(root), stages: STAGES },
+    history: historySnapshot(root, now),
     memory: memory || memorySnapshot(root, now),
     noAi: noAiSnapshot(root),
   }
@@ -346,6 +377,105 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(financeRoute), '@stratum/spiral-home: финансы')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/finance`)
+  const schemeRoute = {
+    path: `${ROUTES}/scheme`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      try {
+        const now = Date.now()
+        if (schemeCache.value && schemeCache.root === root && now - schemeCache.at < SCHEME_CACHE_MS) return json(schemeCache.value)
+        const value = schemeSnapshot(root, now, { plugins: pluginRows(root), version: VERSION })
+        schemeCache = { at: now, root, value }
+        return json(value)
+      } catch {
+        return json({ ok: false, error: 'scheme', message: 'не удалось собрать блок-схему' }, 500)
+      }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(schemeRoute), '@stratum/spiral-home: блок-схема')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/scheme`)
+  const selfdevRoute = {
+    path: `${ROUTES}/selfdev`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      try {
+        return json({ ok: true, version: VERSION, ...selfdevSnapshot(root) })
+      } catch {
+        return json({ ok: false, error: 'selfdev', message: 'не удалось прочитать саморазвитие' }, 500)
+      }
+    },
+  }
+  const selfdevSetRoute = {
+    path: `${ROUTES}/selfdev/set`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      let body
+      try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json', message: 'нужен JSON' }, 400) }
+      try {
+        if (body && body.action === 'add') addCandidate(root, body)
+        else if (body && body.action === 'gate') setGate(root, body)
+        else return json({ ok: false, error: 'bad-action', message: 'неизвестное действие' }, 400)
+        return json({ ok: true, version: VERSION, ...selfdevSnapshot(root) })
+      } catch (e) {
+        const message = String(e && e.message || e)
+        const status = ['not-found', 'bad-title', 'bad-url', 'duplicate'].includes(message) ? 400 : message === 'previous-stage-not-checked' ? 409 : 500
+        return json({ ok: false, error: message, message }, status)
+      }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(selfdevRoute), '@stratum/spiral-home: саморазвитие')
+  ctx.effect?.(() => ctx.connection.fetch.register(selfdevSetRoute), '@stratum/spiral-home: изменение саморазвития')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/selfdev и /selfdev/set`)
+  const economyRoute = {
+    path: `${ROUTES}/economy`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      try {
+        const now = Date.now()
+        if (economyCache.value && now - economyCache.at < ECONOMY_CACHE_MS) return json(economyCache.value)
+        const value = { ok: true, version: VERSION, ...economySnapshot(root, now) }
+        economyCache = { at: now, value }
+        return json(value)
+      } catch {
+        return json({ ok: false, error: 'economy', message: 'не удалось посчитать экономию токенов' }, 500)
+      }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(economyRoute), '@stratum/spiral-home: экономия токенов')
+  const updatesRoute = {
+    path: `${ROUTES}/updates`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      try { return json({ ok: true, version: VERSION, ...updatesSnapshot(root) }) } catch {
+        return json({ ok: false, error: 'updates', message: 'не удалось собрать снимок обновлений' }, 500)
+      }
+    },
+  }
+  const updatesSetRoute = {
+    path: `${ROUTES}/updates/set`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      let body
+      try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json', message: 'нужен JSON' }, 400) }
+      try {
+        if (body && body.action === 'prepare') return json({ ok: true, version: VERSION, ...prepareUpdates(root) })
+        if (body && body.action === 'update') return json({ ok: true, version: VERSION, ...requestUpdate(root) })
+        return json({ ok: false, error: 'bad-action', message: 'неизвестное действие' }, 400)
+      } catch (e) {
+        const message = String(e && e.message || e)
+        return json({ ok: false, error: message, message: message === 'prepare-first' ? 'Сначала подготовьте систему к обновлению и дождитесь зелёных проверок' : message }, e && e.status ? e.status : 500)
+      }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(updatesRoute), '@stratum/spiral-home: обновления')
+  ctx.effect?.(() => ctx.connection.fetch.register(updatesSetRoute), '@stratum/spiral-home: подготовка обновления')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/updates и /updates/set, /economy`)
   const dispatcherRoute = {
     path: `${ROUTES}/dispatcher`,
     methods: ['GET'],
@@ -388,4 +518,5 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(editorialRoute), '@stratum/spiral-home: редакция')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/editorial`)
+
 }

@@ -1,7 +1,8 @@
 /**
  * Client half of Spiral UI: the sidebar entry and the live project panel.
- * It reads one same-origin, read-only snapshot; it never writes and never calls
- * an external API. Refresh is a timer or the explicit button.
+ * It reads same-origin snapshots and, только по кнопкам «Саморазвитие»/«Обновления»,
+ * пишет через POST /selfdev/set и /updates/set (границы — var/spiral/); внешние API
+ * не вызывает. Refresh is a timer or the explicit button.
  */
 window.__ModuleLoader__.load({
   id: '@stratum/spiral-home',
@@ -14,23 +15,39 @@ window.__ModuleLoader__.load({
     const ORDER = -10
     const PORTAL = 'https://core.offlinenet.io'
     const API = '/api/stratum-spiral-home/state'
+    const FINANCE_API = '/api/stratum-spiral-home/finance'
     const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'
     const EDITORIAL_API = '/api/stratum-spiral-home/editorial'
     const SESSIONS_API = '/api/session/list'
-    const FINANCE_API = '/api/stratum-spiral-home/finance'
     const REFRESH_MS = 60_000
     const TABS = [
       { id: 'overview', title: 'Обзор' },
+      { id: 'claims', title: 'Заявки' },
+      { id: 'notes', title: 'Заметки' },
+      { id: 'events', title: 'События' },
+      { id: 'portal', title: 'Портал' },
+      { id: 'selfdev', title: 'Саморазвитие' },
+      { id: 'scheme', title: 'Блок-схема' },
+      { id: 'scripts', title: 'Скрипты' },
       { id: 'map', title: 'Живая схема' },
       { id: 'memory', title: 'Память' },
       { id: 'plugins', title: 'Плагины' },
       { id: 'finance', title: 'Финансы' },
+      { id: 'economy', title: 'Экономия' },
+      { id: 'checks', title: 'Проверки' },
+      { id: 'updates', title: 'Обновления' },
+      { id: 'history', title: 'Журнал изменений' },
+      { id: 'handoff', title: 'Переход' },
       { id: 'tweaks', title: 'Твики' },
       { id: 'noai', title: 'Без ИИ' },
       { id: 'editorial', title: 'Редакция' },
     ]
-    const actions = { startSession: null, listPresets: null, openSession: null }
-
+    const SELFDEV_STAGES = [
+      { id: 'select', title: 'Отбор', why: 'Сначала отбираем мысль: откуда она, зачем нам и какая от неё польза.', gain: 'Идея попадает в работу только с понятной причиной и источником-первоисточником.' },
+      { id: 'test', title: 'Испытание', why: 'Проверяем на деле с замером до и после: первый источник правды — результат.', gain: 'Видно, что приём реально работает у нас, а не только описан в статье.' },
+      { id: 'deploy', title: 'Внедрение', why: 'Переносим проверенное в боевой контур скриптом, с откатом и записью в доки.', gain: 'Приём становится частью системы и переходит на боевую вкладку.' },
+    ]
+    const actions = { startSession: null, listPresets: null, startSessionPrompt: null, openSession: null }
     const SECTIONS = [
       {
         id: 'program',
@@ -201,6 +218,30 @@ window.__ModuleLoader__.load({
         color: 'inherit',
         font: 'inherit',
       },
+      buttons: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' },
+      iconRow: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', margin: '10px 0 0' },
+      iconBtn: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 8px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)', background: 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit', fontSize: '12px' },
+      iconBtnActive: { borderColor: 'var(--dsw-alias-label-primary, #111)', fontWeight: 600 },
+      field: { display: 'grid', gap: '3px', marginTop: '8px' },
+      label: { fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--dsw-alias-label-tertiary, #666)' },
+      input: { width: '100%', boxSizing: 'border-box', padding: '7px 9px', borderRadius: '6px', border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)', background: 'transparent', color: 'inherit', font: 'inherit' },
+      textarea: { width: '100%', minHeight: '58px', boxSizing: 'border-box', padding: '7px 9px', borderRadius: '6px', border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)', background: 'transparent', color: 'inherit', font: 'inherit' },
+      tree: { marginTop: '10px', display: 'grid', gap: '10px' },
+      treeCard: { padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)', background: 'var(--dsw-alias-bg-secondary, transparent)' },
+      treeChildren: { margin: '8px 0 0', paddingLeft: '14px', borderLeft: '1px solid var(--dsw-alias-border-l1, #dcdcdc)', display: 'grid', gap: '4px' },
+      kpi: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginTop: '10px' },
+      kpiCard: { padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)' },
+      kpiValue: { fontSize: '20px', fontWeight: 650, lineHeight: '26px' },
+      gateBox: { padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1, #dcdcdc)', marginTop: '8px' },
+      okTag: { color: 'inherit', fontWeight: 600 },
+      warnTag: { color: 'var(--dsw-alias-label-danger, #b00020)', fontWeight: 600 },
+      box: { padding: '9px 11px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1, #cfcfd6)', minWidth: 0 },
+      boxRoot: { padding: '14px', borderRadius: '10px', border: '2px solid var(--dsw-alias-label-primary, #333)' },
+      boxChildren: { display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', marginTop: '8px' },
+      boxRow: { display: 'grid', gap: '6px', marginTop: '8px' },
+      connector: { color: 'var(--dsw-alias-label-tertiary, #888)', fontSize: '16px', lineHeight: 1, textAlign: 'center' },
+      flowList: { listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: '4px' },
+      savings: { fontSize: '22px', fontWeight: 650, lineHeight: '28px' },
       foot: {
         marginTop: '24px',
         paddingTop: '14px',
@@ -210,19 +251,42 @@ window.__ModuleLoader__.load({
       },
     }
 
-    function SpiralIcon({ size = 20 }) {
+    const ICON_KEY = 'spiral-ui-icon'
+    const ICON_VARIANTS = [
+      { id: 'classic', name: 'Классика', paths: ['M12 12c0-1.8 1.5-3.3 3.3-3.3 2.4 0 4.3 1.9 4.3 4.3 0 3.4-2.8 6.2-6.2 6.2C9 19.2 5.3 15.5 5.3 11.3 5.3 6.5 9.2 2.7 14 2.7c5.2 0 9.4 4.2 9.4 9.4'] },
+      { id: 'dense', name: 'Плотная', paths: ['M12 12c0-1.1.9-2 2-2 1.6 0 2.9 1.3 2.9 2.9 0 2.4-1.9 4.3-4.3 4.3-3.3 0-6-2.7-6-6 0-4.2 3.4-7.6 7.6-7.6 5 0 9.1 4.1 9.1 9.1'] },
+      { id: 'shell', name: 'Раковина', paths: ['M12 12a1.5 1.5 0 0 1 1.5-1.5 2.5 2.5 0 0 1 2.5 2.5 3.5 3.5 0 0 1-3.5 3.5A4.5 4.5 0 0 1 8 12a5.5 5.5 0 0 1 5.5-5.5 6.5 6.5 0 0 1 6.5 6.5'] },
+      { id: 'double', name: 'Двойная', paths: ['M12 12c0-1.3 1-2.3 2.3-2.3 1.9 0 3.4 1.5 3.4 3.4 0 2.8-2.3 5.1-5.1 5.1-3.8 0-6.9-3.1-6.9-6.9 0-4.9 4-8.9 8.9-8.9', 'M12 12c0 1.3-1 2.3-2.3 2.3-1.9 0-3.4-1.5-3.4-3.4 0-2.8 2.3-5.1 5.1-5.1 3.8 0 6.9 3.1 6.9 6.9 0 4.9-4 8.9-8.9 8.9'] },
+    ]
+    function readIconVariant() {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          const saved = localStorage.getItem(ICON_KEY)
+          if (ICON_VARIANTS.some((row) => row.id === saved)) return saved
+        }
+      } catch { /* хранилище недоступно */ }
+      return 'classic'
+    }
+    function IconGlyph({ variant, size = 20 }) {
+      const def = ICON_VARIANTS.find((row) => row.id === variant) || ICON_VARIANTS[0]
       return h('svg', {
-        width: size,
-        height: size,
-        viewBox: '0 0 24 24',
-        fill: 'none',
-        stroke: 'currentColor',
-        strokeWidth: 1.7,
-        strokeLinecap: 'round',
-        'aria-hidden': true,
-      }, h('path', {
-        d: 'M12 12c0-1.8 1.5-3.3 3.3-3.3 2.4 0 4.3 1.9 4.3 4.3 0 3.4-2.8 6.2-6.2 6.2C9 19.2 5.3 15.5 5.3 11.3 5.3 6.5 9.2 2.7 14 2.7c5.2 0 9.4 4.2 9.4 9.4',
-      }))
+        width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+      }, def.paths.map((d, index) => h('path', { key: index, d })))
+    }
+    function SpiralIcon({ size = 20 } = {}) {
+      const [variant, setVariant] = useState(readIconVariant)
+      useEffect(() => {
+        if (typeof window === 'undefined') return undefined
+        const onChange = () => setVariant(readIconVariant())
+        window.addEventListener('spiral-icon-change', onChange)
+        window.addEventListener('storage', onChange)
+        return () => {
+          window.removeEventListener('spiral-icon-change', onChange)
+          window.removeEventListener('storage', onChange)
+        }
+      }, [])
+      return h(IconGlyph, { variant, size })
     }
 
     function formatTime(iso) {
@@ -326,40 +390,6 @@ window.__ModuleLoader__.load({
             ))),
           ))
           : h('p', { style: S.empty }, (plugins && plugins.length) ? 'Ничего не найдено.' : 'Реестр плагинов пуст или недоступен.'),
-      )
-    }
-
-    function NoAiTab({ data, loading, error, onReload }) {
-      const ready = Boolean(data)
-      const d = data || {}
-      const rule = d.rule
-      const tool = d.tool
-      if (!ready) {
-        return h('section', { style: S.section, 'data-spiral-no-ai': true },
-          h('h2', { style: S.h2 }, 'Без ИИ'),
-          error
-            ? h('div', {}, h('p', { style: S.error, role: 'alert' }, 'Снимок не прочитан: ' + error), h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'))
-            : h('p', { style: S.empty }, loading ? 'Читаю снимок…' : 'Снимок ещё не загружен.'),
-        )
-      }
-      return h('section', { style: S.section, 'data-spiral-no-ai': true },
-        h('h2', { style: S.h2 }, 'Без ИИ'),
-        h('p', { style: S.meta }, 'Правило R-27 и инструмент session-ai-review: в каждом шаге план содержит пункт про анализ без ИИ, в чате — строка «Без ИИ: …»; факты собирает скрипт, суждение — модель.'),
-        h('div', { style: S.grid },
-          h('a', { href: PORTAL + '/rules.html', target: '_blank', rel: 'noreferrer', style: S.card },
-            h('span', { style: S.cardTitle }, 'Правило R-27'),
-            h('span', { style: S.cardText }, rule ? rule.rule : 'Правило R-27 не найдено в реестре.')),
-          h('a', { href: PORTAL + '/tools.html', target: '_blank', rel: 'noreferrer', style: S.card },
-            h('span', { style: S.cardTitle }, 'Инструмент session-ai-review'),
-            h('span', { style: S.cardText }, tool ? `${tool.title} · ${tool.entry} · ${tool.cost}` : 'Инструмент session-ai-review не найден в реестре.')),
-        ),
-        d.latest
-          ? h('div', { style: S.section },
-            h('h3', { style: S.h3 }, 'Последний итог сессии'),
-            h('p', { style: S.meta }, d.latest.file),
-            h('pre', { style: { ...S.code, whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 480, overflow: 'auto' } }, d.latest.excerpt),
-          )
-          : h('p', { style: S.empty }, 'Итогов сессий пока нет — запустите node scripts/session-ai-review.mjs --write.'),
       )
     }
 
@@ -730,6 +760,457 @@ window.__ModuleLoader__.load({
       )
     }
 
+    async function getJson(url) {
+      const res = await fetch(url, { credentials: 'same-origin', headers: { accept: 'application/json' } })
+      const payload = await res.json()
+      if (!res.ok || payload.ok !== true) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : `хост ответил ${res.status}`)
+      return payload
+    }
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body || {}),
+      })
+      const payload = await res.json()
+      if (!res.ok || payload.ok !== true) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : `хост ответил ${res.status}`)
+      return payload
+    }
+
+    function IconPicker() {
+      const [variant, setVariant] = useState(readIconVariant)
+      const pick = (id) => {
+        setVariant(id)
+        try { localStorage.setItem(ICON_KEY, id) } catch { /* необязательно */ }
+        try { window.dispatchEvent(new Event('spiral-icon-change')) } catch { /* необязательно */ }
+      }
+      return h('div', { style: S.iconRow, 'data-spiral-icons': true },
+        h('span', { style: S.meta }, 'Пиктограмма меню:'),
+        ICON_VARIANTS.map((row) => h('button', {
+          key: row.id, type: 'button', 'aria-pressed': variant === row.id, title: row.name,
+          style: { ...S.iconBtn, ...(variant === row.id ? S.iconBtnActive : {}) },
+          onClick: () => pick(row.id),
+        }, h(IconGlyph, { variant: row.id, size: 16 }), row.name)),
+      )
+    }
+
+    function EconomyTab() {
+      const [state, setState] = useState(null)
+      const [error, setError] = useState('')
+      const [busy, setBusy] = useState('')
+      const [group, setGroup] = useState('economy')
+      const [eco, setEco] = useState(null)
+      async function load() {
+        try { setState(await getJson('/api/stratum-token-tweaks/state')); setError('') } catch (err) { setError(err.message) }
+        try { setEco(await getJson('/api/stratum-spiral-home/economy')) } catch { /* значок экономии необязателен */ }
+      }
+      useEffect(() => { load() }, [])
+      async function toggle(key, value) {
+        setBusy(key); setError('')
+        try {
+          const j = await postJson('/api/stratum-token-tweaks/set', { key, value })
+          setState((s) => ({ ...s, settings: j.settings, applied: j.applied }))
+        } catch (err) { setError(err.message) } finally { setBusy('') }
+      }
+      if (!state) return h('section', { style: S.section, 'data-spiral-economy': true }, h('h2', { style: S.h2 }, 'Экономия'), error ? h('p', { style: S.error, role: 'alert' }, error) : h('p', { style: S.empty }, 'Загрузка…'))
+      const settings = state.settings || {}
+      const all = state.catalog || []
+      const items = all.filter((item) => (item.group || 'economy') === group)
+      const aiOn = all.filter((item) => item.group === 'ai' && settings[item.key] === true).length
+      return h('section', { style: S.section, 'data-spiral-economy': true },
+        h('h2', { style: S.h2 }, 'Экономия'),
+        h('div', { style: S.gateBox, 'data-spiral-savings': true },
+          h('div', { style: S.label }, 'Сэкономлено токенов схемы'),
+          h('div', { style: S.savings }, eco && eco.savedTokens != null ? fmtNum(eco.savedTokens) + ' токенов' : 'нет данных'),
+          h('div', { style: S.meta }, eco && eco.savedTokens != null
+            ? `${fmtNum(eco.requests)} запросов за ${eco.days} дн. · схема сейчас ≈${fmtNum(eco.schemaTokens)} токенов против базовой ${fmtNum(eco.baselineSchema)} (замер docs/decisions/0019-token-economy.md)`
+            : 'Нужны журналы сессий за 7 дней и хотя бы одна шапка запроса с инструментами.'),
+          eco && eco.formula ? h('div', { style: S.meta }, 'Формула: ' + eco.formula) : null,
+        ),
+        h('p', { style: S.meta }, 'Галки экономии и локальной мини-ИИ перенесены сюда из отдельной панели. Компакция и обрезка применяются сразу, hot-list — в новой сессии.'),
+        h('div', { style: S.buttons },
+          h('button', { type: 'button', style: { ...S.iconBtn, ...(group === 'economy' ? S.iconBtnActive : {}) }, onClick: () => setGroup('economy') }, 'Экономия'),
+          h('button', { type: 'button', style: { ...S.iconBtn, ...(group === 'ai' ? S.iconBtnActive : {}) }, onClick: () => setGroup('ai') }, 'ИИ-разгрузка' + (aiOn ? ' · ' + aiOn : '')),
+        ),
+        group === 'ai' ? h('p', { style: S.meta }, 'Локальная мини-ИИ (qwen2.5:1.5b, 0 токенов облака): черновики вне критического пути, при сбое детерминированный фолбэк.') : null,
+        items.map((item) => h('div', { key: item.key, style: S.row },
+          h('label', { style: { display: 'flex', gap: '8px', alignItems: 'flex-start', cursor: 'pointer' } },
+            h('input', { type: 'checkbox', checked: settings[item.key] === true, disabled: busy === item.key, 'aria-label': item.title, onChange: (e) => toggle(item.key, e.target.checked) }),
+            h('span', null, h('b', null, item.title), h('div', { style: S.meta }, item.note)),
+          ),
+        )),
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        h('p', { style: S.meta }, `Компакция: ${state.live?.compaction ? 'подключена' : 'нет'} · Прунер: ${state.live?.pruner ? 'подключён' : 'нет'} · файл var/token-tweaks.json · плагин ${state.version || '—'}`),
+      )
+    }
+
+    const NO_AI_FIELDS = [
+      ['verdict', 'Вердикт'], ['ruleGain', 'Что даст правило'], ['cost', 'Затрата'],
+      ['analysis', 'Анализ'], ['maxWithoutAi', 'Максимально без ИИ'], ['needsAi', 'Где нужен ИИ'],
+    ]
+
+    function ChecksTab() {
+      const [gate, setGate] = useState(null)
+      const [gateError, setGateError] = useState('')
+      const [busy, setBusy] = useState(false)
+      const [text, setText] = useState('')
+      const [win, setWin] = useState(null)
+      const [noAiError, setNoAiError] = useState('')
+      const [noAiBusy, setNoAiBusy] = useState(false)
+      async function load() {
+        try { const j = await getJson('/api/stratum-one-gate/state'); setGate(j.last || null); setGateError('') } catch (err) { setGateError(err.message) }
+        try { const j = await getJson('/api/stratum-no-ai/state'); if (j.window) setWin(j.window); if (!text && j.request) setText(j.request) } catch (err) { setNoAiError(err.message) }
+      }
+      useEffect(() => { load() }, [])
+      async function run(only) {
+        setBusy(true); setGateError('')
+        try { setGate(await postJson('/api/stratum-one-gate/run', only ? { only } : {})) } catch (err) { setGateError(err.message) } finally { setBusy(false) }
+      }
+      async function check() {
+        setNoAiBusy(true); setNoAiError('')
+        try { const j = await postJson('/api/stratum-no-ai/check', { request: text }); setWin(j.window) } catch (err) { setNoAiError(err.message) } finally { setNoAiBusy(false) }
+      }
+      const result = gate && gate.result ? gate.result : (gate && gate.total != null ? gate : null)
+      return h('section', { style: S.section, 'data-spiral-checks': true },
+        h('h2', { style: S.h2 }, 'Проверки'),
+        h('p', { style: S.meta }, 'Бывший «Гейт» и проверка без ИИ — в одном месте. Простые названия: проверка системы и красное окно.'),
+        h('h3', { style: S.h3 }, 'Проверка системы одним вызовом'),
+        h('p', { style: S.meta }, 'Проверяет тесты плагинов, секреты, ссылки, каталог, реестр, бюджет, память, сессии, портал и AGENTS. Без модели и без сети.'),
+        h('div', { style: S.buttons },
+          h('button', { type: 'button', style: S.button, disabled: busy, onClick: () => run() }, busy ? 'Проверяю…' : 'Проверить всё'),
+          h('button', { type: 'button', style: S.button, disabled: busy, onClick: () => run(['agents', 'agents-diet']) }, busy ? 'Проверяю…' : 'Только AGENTS'),
+        ),
+        gateError ? h('p', { style: S.error, role: 'alert' }, gateError) : null,
+        result ? h('div', null,
+          h('p', { style: S.status }, `Итог: ${result.passed}/${result.total} ok · ${result.wallMs != null ? result.wallMs + ' мс' : '—'} · ${result.ok ? 'зелёный' : 'есть ошибки'}`),
+          (result.results || []).map((r) => h('div', { key: r.id, style: S.row },
+            h('div', { style: S.rowTop }, h('span', null, (r.ok ? '✓ ' : '✗ ') + r.id), h('span', { style: S.meta }, r.summary || '')),
+          )),
+        ) : h('p', { style: S.empty }, 'Запусков ещё не было — нажмите «Проверить всё».'),
+        h('h3', { style: S.h3 }, 'Можно ли без ИИ (красное окно)'),
+        h('p', { style: S.meta }, 'Автоокно приходит само при запросе; здесь — ручной черновик. Красный — не запрет, а внимание: 1 токен — как 1 биткоин.'),
+        h('textarea', { style: S.textarea, value: text, placeholder: 'Опишите просьбу…', 'aria-label': 'Текст просьбы', onChange: (e) => setText(e.target.value) }),
+        h('div', { style: S.buttons },
+          h('button', { type: 'button', style: S.button, disabled: noAiBusy || !text.trim(), onClick: check }, noAiBusy ? 'Проверяю…' : 'Проверить без ИИ'),
+          h('span', { style: S.meta }, 'Локально, 0 токенов модели'),
+        ),
+        noAiError ? h('p', { style: S.error, role: 'alert' }, noAiError) : null,
+        win ? h('div', { style: S.gateBox }, NO_AI_FIELDS.map(([key, label]) => h('div', { key, style: { display: 'grid', gridTemplateColumns: '150px 1fr', gap: '8px' } },
+          h('span', { style: S.label }, label), h('span', { style: S.noteText }, String(win[key] ?? '—'))))) : h('p', { style: S.empty }, 'Введите просьбу — окно покажет вердикт, затрату и путь без ИИ.'),
+      )
+    }
+
+    function HandoffTab() {
+      const [info, setInfo] = useState(null)
+      const [busy, setBusy] = useState(false)
+      const [message, setMessage] = useState('')
+      const [error, setError] = useState('')
+      let sid = ''
+      try { sid = new URLSearchParams(window.location.search).get('session') || '' } catch { sid = '' }
+      useEffect(() => {
+        const q = sid ? '?session=' + encodeURIComponent(sid) : ''
+        getJson('/api/stratum-session-handoff/state' + q).then((j) => setInfo(j)).catch((err) => setError(err.message))
+      }, [sid])
+      async function reopen() {
+        setBusy(true); setError(''); setMessage('')
+        try {
+          const j = await postJson('/api/stratum-session-handoff/make', { sessionId: sid })
+          if (!actions.startSessionPrompt) throw new Error('uiWorkspace недоступен')
+          actions.startSessionPrompt(j.prompt)
+          setMessage('Новая сессия открыта; промт из handoff уже в поле ввода — нажмите Enter. Файл: ' + j.path)
+        } catch (err) { setError(err.message) } finally { setBusy(false) }
+      }
+      const many = info && (info.messages >= 3 || info.requests >= 12)
+      return h('section', { style: S.section, 'data-spiral-handoff': true },
+        h('h2', { style: S.h2 }, 'Переход'),
+        h('p', { style: S.meta }, 'Лайфхак: 1 вопрос = 1 сессия (1–3 шага). Переносите этап в новую сессию коротким handoff — старый контекст не потащится.'),
+        h('div', { style: S.gateBox },
+          many ? 'Похоже, сессия уже длинная — хороший момент перейти.' : 'Можно переходить в любой момент.',
+          info ? h('div', { style: S.meta }, `Сообщений: ${info.messages || 0} · запросов: ${info.requests || 0}`) : null,
+        ),
+        h('button', { type: 'button', style: S.button, disabled: busy, onClick: reopen }, busy ? 'Готовлю handoff…' : 'Создать handoff и переоткрыть сессию'),
+        message ? h('p', { style: S.status, role: 'status' }, message) : null,
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        h('p', { style: S.meta }, 'Handoff — файл ≤40 строк в inbox/; модель — только если включена галка localAiHandoff (таймаут 12 с, иначе детерминированный фолбэк).'),
+      )
+    }
+
+    function ScriptsTab({ scripts }) {
+      const [query, setQuery] = useState('')
+      const data = scripts || { total: 0, groups: [], switches: [], state: {} }
+      const needle = query.trim().toLowerCase()
+      const groups = (data.groups || []).map((g) => ({ name: g.name, items: (g.items || []).filter((item) => !needle || `${item.path} ${item.desc} ${item.kind}`.toLowerCase().includes(needle)) })).filter((g) => g.items.length)
+      const totalVisible = groups.reduce((n, g) => n + g.items.length, 0)
+      return h('section', { style: S.section, 'data-spiral-scripts': true },
+        h('h2', { style: S.h2 }, 'Скрипты'),
+        h('p', { style: S.meta }, `Каталог scripts/ из docs/scripts/registry.json: ${data.total || 0} файлов, выключателей ${(data.switches || []).length}. Только чтение; переключатели — на странице портала «Скрипты».`),
+        h('input', { type: 'search', value: query, style: S.search, placeholder: 'Поиск по пути, виду, назначению', 'aria-label': 'Поиск скриптов', onChange: (e) => setQuery(e.target.value) }),
+        (data.switches || []).length ? h('div', { style: { marginTop: '10px' } },
+          h('h3', { style: S.h3 }, 'Выключатели'),
+          h('ul', { style: S.list }, data.switches.map((sw) => h('li', { key: sw.id, style: S.row },
+            h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, sw.title || sw.id), h('span', { style: S.badge }, data.state && data.state[sw.id] === false ? 'выкл' : 'вкл')),
+            h('div', { style: S.meta }, `${sw.kind || '—'} · ${sw.entry || ''}`),
+          ))),
+        ) : null,
+        h('h3', { style: S.h3 }, `Все скрипты · ${totalVisible}`),
+        groups.length ? groups.map((group) => h('div', { key: group.name, style: { marginTop: '10px' } },
+          h('b', null, `${group.name} · ${group.items.length}`),
+          h('ul', { style: S.list }, group.items.slice(0, 400).map((item) => h('li', { key: item.path, style: S.row },
+            h('div', { style: S.rowTop }, h('code', { style: S.code }, item.path), h('span', { style: S.badge }, item.kind || '—')),
+            item.desc ? h('div', { style: S.meta }, item.desc) : null,
+          ))),
+        )) : h('p', { style: S.empty }, 'Ничего не найдено или каталог пуст.'),
+      )
+    }
+
+    function SelfdevTab({ initial }) {
+      const [data, setData] = useState(initial || null)
+      const [error, setError] = useState('')
+      const [busy, setBusy] = useState('')
+      const [form, setForm] = useState({ title: '', url: '', why: '', gain: '' })
+      const [view, setView] = useState('candidates')
+      async function load() {
+        try { setData(await getJson('/api/stratum-spiral-home/selfdev')); setError('') } catch (err) { setError(err.message) }
+      }
+      useEffect(() => { load() }, [])
+      async function send(payload, tag) {
+        setBusy(tag || 'add'); setError('')
+        try { setData(await postJson('/api/stratum-spiral-home/selfdev/set', payload)); return true } catch (err) { setError(err.message); return false } finally { setBusy('') }
+      }
+      const stages = (data && data.stages && data.stages.length) ? data.stages : SELFDEV_STAGES
+      const items = (data && data.items) || []
+      const analysis = (data && data.analysis) || { events: { total: 0, sessions: 0, topTypes: [] }, suggestions: [], debts: [], notes: [] }
+      const onSubmit = async (e) => {
+        if (e && e.preventDefault) e.preventDefault()
+        if (!form.title.trim()) return
+        const ok = await send({ action: 'add', title: form.title, url: form.url, why: form.why, gain: form.gain })
+        if (ok) setForm({ title: '', url: '', why: '', gain: '' })
+      }
+      const onGate = (id, stage, checked) => send({ action: 'gate', id, stage, checked }, `${id}:${stage}`)
+      const live = items.filter((i) => i.gates && i.gates.deploy && i.gates.deploy.done)
+      const visible = view === 'live' ? live : items
+      return h('section', { style: S.section, 'data-spiral-selfdev': true },
+        h('h2', { style: S.h2 }, 'Саморазвитие'),
+        h('p', { style: S.meta }, 'Поток: отбор мыслей → испытание → внедрение → боевая вкладка. На каждом этапе нужна галка человека; у каждой галки написано, почему она нужна и что даст. Источники — только первоисточники (документация, RFC, код, научные публикации).'),
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        h('h3', { style: S.h3 }, 'Анализ работы с чатами (0 ИИ)'),
+        h('p', { style: S.meta }, `Событий за ${analysis.days || 7} дн.: ${analysis.events?.total || 0} · сессий: ${analysis.events?.sessions || 0} · подсказок: ${(analysis.suggestions || []).length}. Разбор детерминированный: события шины, заметки сессий, открытые долги.`),
+        (analysis.suggestions || []).length ? h('ul', { style: S.list }, analysis.suggestions.map((row) => h('li', { key: row.id, style: S.row },
+          h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, row.title), h('span', { style: S.badge }, row.source || 'подсказка')),
+          h('div', { style: S.meta }, row.why),
+          h('div', { style: S.meta }, `Что даст: ${row.gain} · ${row.evidence || ''}`),
+          h('button', { type: 'button', style: S.button, disabled: Boolean(busy), onClick: () => send({ action: 'add', title: row.title, url: '', why: row.why, gain: row.gain }, 'suggest:' + row.id) }, 'В отбор'),
+        ))) : h('p', { style: S.empty }, 'Подсказок пока нет: нужны повторяющиеся события или открытые долги.'),
+        h('h3', { style: S.h3 }, 'Добавить кандидата'),
+        h('form', { onSubmit },
+          h('div', { style: S.field }, h('label', { style: S.label }, 'Что за приём или функция'),
+            h('input', { style: S.input, 'aria-label': 'Что за приём или функция', value: form.title, placeholder: 'Например: кэш ответов для повторных проверок', 'onChange': (e) => setForm({ ...form, title: e.target.value }) })),
+          h('div', { style: S.field }, h('label', { style: S.label }, 'Ссылка на первоисточник (необязательно)'),
+            h('input', { style: S.input, 'aria-label': 'Ссылка на первоисточник', value: form.url, placeholder: 'https://…', 'onChange': (e) => setForm({ ...form, url: e.target.value }) })),
+          h('div', { style: S.field }, h('label', { style: S.label }, 'Зачем нам это'),
+            h('textarea', { style: S.textarea, 'aria-label': 'Зачем нам это', value: form.why, placeholder: 'Почему отобрали и какую проблему решает', 'onChange': (e) => setForm({ ...form, why: e.target.value }) })),
+          h('div', { style: S.field }, h('label', { style: S.label }, 'Что даст'),
+            h('textarea', { style: S.textarea, 'aria-label': 'Что даст', value: form.gain, placeholder: 'Ожидаемая польза и как её измерим', 'onChange': (e) => setForm({ ...form, gain: e.target.value }) })),
+          h('div', { style: S.buttons }, h('button', { type: 'submit', style: S.button, disabled: Boolean(busy) || !form.title.trim() }, busy === 'add' ? 'Добавляю…' : 'Добавить в отбор')),
+        ),
+        h('div', { style: S.buttons },
+          h('button', { type: 'button', style: { ...S.iconBtn, ...(view === 'candidates' ? S.iconBtnActive : {}) }, onClick: () => setView('candidates'), 'data-selfdev-view': 'candidates' }, `Кандидаты · ${items.length}`),
+          h('button', { type: 'button', style: { ...S.iconBtn, ...(view === 'live' ? S.iconBtnActive : {}) }, onClick: () => setView('live'), 'data-selfdev-view': 'live' }, `Боевая · ${live.length}`),
+        ),
+        h('h3', { style: S.h3 }, view === 'live' ? `Боевая вкладка · ${live.length}` : `Кандидаты · ${items.length}`),
+        visible.length ? h('ul', { style: S.list }, visible.map((item) => h('li', { key: item.id, style: S.row },
+          h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, item.title), h('span', { style: S.badge }, item.sourceKind || 'источник не указан')),
+          item.url ? h('a', { href: item.url, target: '_blank', rel: 'noreferrer', style: S.cardLink }, item.url) : h('span', { style: S.meta }, 'без ссылки'),
+          item.why ? h('div', { style: S.meta }, 'Зачем: ' + item.why) : null,
+          item.gain ? h('div', { style: S.meta }, 'Что даст: ' + item.gain) : null,
+          h('div', { style: S.gateBox }, stages.map((stage, i) => {
+            const gate = (item.gates && item.gates[stage.id]) || { done: false, at: '' }
+            const locked = i > 0 && !(item.gates && item.gates[stages[i - 1].id] && item.gates[stages[i - 1].id].done)
+            return h('div', { key: stage.id, style: { marginTop: i ? '8px' : '0' } },
+              h('label', { style: { display: 'flex', gap: '8px', alignItems: 'flex-start', cursor: locked ? 'not-allowed' : 'pointer' } },
+                h('input', { type: 'checkbox', checked: Boolean(gate.done), disabled: Boolean(busy) || locked, 'aria-label': `${stage.title}: ${item.title}`, onChange: (e) => onGate(item.id, stage.id, e.target.checked) }),
+                h('span', null,
+                  h('b', null, `${i + 1}. ${stage.title}`), gate.at ? h('span', { style: S.meta }, ` · ${formatTime(gate.at)}`) : null,
+                  h('div', { style: S.meta }, `Почему: ${stage.why}`),
+                  h('div', { style: S.meta }, `Что даст: ${stage.gain}`),
+                  locked ? h('div', { style: S.meta }, 'Сначала галка предыдущего этапа.') : null,
+                ),
+              ),
+            )
+          })),
+          item.gates && item.gates.deploy && item.gates.deploy.done ? h('span', { style: S.badge }, 'на боевой вкладке') : null,
+        ))) : h('p', { style: S.empty }, view === 'live' ? 'Внедрённых приёмов пока нет.' : 'Кандидатов пока нет — добавьте из подсказок или формой.'),
+        h('p', { style: S.meta }, `Источники правды: ${(data && data.truthSources || []).join(' · ') || 'официальная документация, RFC, код, научные публикации'}.`),
+      )
+    }
+
+    function HistoryTab({ history }) {
+      const data = history || { ops: [], files: [] }
+      return h('section', { style: S.section, 'data-spiral-history': true },
+        h('h2', { style: S.h2 }, 'Журнал изменений'),
+        h('p', { style: S.meta }, 'Выкладки и откаты — из реального var/ops-journal.log; карточки изменений — из docs/history. Только чтение.'),
+        h('h3', { style: S.h3 }, 'Выкладки и откаты'),
+        (data.ops || []).length ? h('ul', { style: S.list }, data.ops.map((row, i) => h('li', { key: `${row.at}-${i}`, style: S.row },
+          h('div', { style: S.rowTop }, h('code', { style: S.code }, row.status || '—'), h('span', { style: S.badge }, row.rollback ? 'откат/сбой' : 'операция')),
+          h('div', { style: S.meta }, `${row.name || '—'} · ${formatTime(row.at)}`),
+        ))) : h('p', { style: S.empty }, 'Записей о выкладках пока нет.'),
+        h('h3', { style: S.h3 }, 'Карточки изменений'),
+        (data.files || []).length ? h('ul', { style: S.list }, data.files.map((row) => h('li', { key: row.name, style: S.row },
+          h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, row.title), h('span', { style: S.badge }, row.date)),
+          h('div', { style: S.meta }, row.name),
+        ))) : h('p', { style: S.empty }, 'Карточек docs/history пока нет.'),
+      )
+    }
+
+    function UpdatesTab() {
+      const [data, setData] = useState(null)
+      const [error, setError] = useState('')
+      const [busy, setBusy] = useState('')
+      const [msg, setMsg] = useState('')
+      async function load() {
+        try { setData(await getJson('/api/stratum-spiral-home/updates')); setError('') } catch (err) { setError(err.message) }
+      }
+      useEffect(() => { load() }, [])
+      async function act(action) {
+        setBusy(action); setError(''); setMsg('')
+        try {
+          const j = await postJson('/api/stratum-spiral-home/updates/set', { action })
+          setData(j)
+          if (action === 'prepare') setMsg(j.prepared && j.prepared.ok ? 'Система готова к обновлению — проверки зелёные.' : 'Подготовка записана; есть незакрытые проверки.')
+          else setMsg(j.request ? 'Заявка записана. Обновление DSH выполняется скриптом на хосте после подтверждения владельца.' : '')
+        } catch (err) { setError(err.message) } finally { setBusy('') }
+      }
+      if (!data) return h('section', { style: S.section, 'data-spiral-updates': true }, h('h2', { style: S.h2 }, 'Обновления DSH'), error ? h('p', { style: S.error, role: 'alert' }, error) : h('p', { style: S.empty }, 'Загрузка…'))
+      const news = data.news
+      const checks = data.checks || []
+      return h('section', { style: S.section, 'data-spiral-updates': true },
+        h('div', { style: S.rowTop },
+          h('div', {}, h('h2', { style: S.h2 }, 'Обновления DSH'), h('p', { style: S.meta }, 'Готовим систему к обновлению ядра DSH заранее: что нового, что планируют, что мешает и что уже проверено.')),
+          h('button', { type: 'button', style: S.button, onClick: load, disabled: Boolean(busy) }, 'Обновить данные'),
+        ),
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        h('div', { style: S.kpi },
+          h('div', { style: S.kpiCard }, h('div', { style: S.label }, 'Сейчас'), h('div', { style: S.kpiValue }, data.current ? data.current.version : '—'), h('div', { style: S.meta }, data.current?.node ? `Node: ${data.current.node}` : 'версия DSH не прочитана')),
+          h('div', { style: S.kpiCard }, h('div', { style: S.label }, 'Доступно'), h('div', { style: S.kpiValue }, data.target || '—'), h('div', { style: S.meta }, news && news.fetchedAt ? `npm-новости ${formatTime(news.fetchedAt)}` : 'новости ещё не собраны')),
+          h('div', { style: S.kpiCard }, h('div', { style: S.label }, 'Готовность'), h('div', { style: S.kpiValue }, data.ready ? 'готова' : 'не готова'), h('div', { style: S.meta }, data.canUpdate ? 'можно запрашивать обновление' : 'сначала «Подготовить систему»')),
+        ),
+        h('div', { style: S.buttons },
+          h('button', { type: 'button', style: S.button, disabled: Boolean(busy), onClick: () => act('prepare') }, busy === 'prepare' ? 'Готовлю…' : 'Подготовить систему к обновлению'),
+          h('button', { type: 'button', style: S.button, disabled: Boolean(busy) || !data.canUpdate, onClick: () => act('update'), title: data.canUpdate ? 'Запросить обновление DSH' : 'Активна после зелёной подготовки системы' }, busy === 'update' ? 'Записываю…' : 'Обновить DSH'),
+        ),
+        msg ? h('p', { style: S.status, role: 'status' }, msg) : null,
+        h('h3', { style: S.h3 }, 'Что нового и что планируют'),
+        news ? h('div', { style: S.gateBox },
+          h('div', { style: S.meta }, `npm: latest ${news.latest || '—'} · next ${news.next || '—'} · собрано ${formatTime(news.fetchedAt)}`),
+          (news.versions || []).length ? h('ul', { style: S.list }, news.versions.slice(0, 8).map((v) => h('li', { key: v.version, style: S.row }, h('code', { style: S.code }, v.version), h('span', { style: S.meta }, v.time ? ' ' + formatTime(v.time) : '')))) : null,
+        ) : h('p', { style: S.empty }, 'Новостей npm ещё нет: выполните node scripts/dsh-update-news.mjs (0 ИИ, сеть только к npm-реестру).'),
+        (data.docs || []).map((row) => h('div', { key: row.file, style: S.gateBox }, h('b', null, row.title), h('div', { style: S.meta }, row.excerpt), h('div', { style: S.meta }, row.file))),
+        h('h3', { style: S.h3 }, 'Проверки готовности'),
+        h('ul', { style: S.list }, checks.map((c) => h('li', { key: c.id, style: S.row },
+          h('div', { style: S.rowTop }, h('span', { style: c.ok ? S.okTag : S.warnTag }, (c.ok ? '✓ ' : '✗ ') + c.label), h('span', { style: S.meta }, c.detail || '')),
+        ))),
+        (data.caps || []).length ? h('div', null,
+          h('h3', { style: S.h3 }, 'Ограничения плагинов на ядро DSH'),
+          h('ul', { style: S.list }, data.caps.map((c, i) => h('li', { key: `${c.plugin}-${c.dep}-${i}`, style: S.row },
+            h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, c.plugin), h('span', { style: c.blocks ? S.warnTag : S.badge }, c.blocks ? 'блокирует цель' : 'проверить')),
+            h('div', { style: S.meta }, `${c.dep} ${c.range}${c.target ? ` · цель ${c.target}` : ''}`),
+          ))),
+        ) : null,
+        data.prepared ? h('p', { style: S.meta }, `Подготовка: ${formatTime(data.prepared.at)} · ${data.prepared.ok ? 'зелёная' : 'есть замечания'}`) : null,
+        data.request ? h('p', { style: S.meta }, `Заявка на обновление: ${formatTime(data.request.at)} · ${data.request.status || ''}`) : null,
+        h('p', { style: S.meta }, data.command || ''),
+      )
+    }
+
+    function SchemeBlock({ block, depth }) {
+      const children = block.children || []
+      const level = depth || 0
+      const items = []
+      children.forEach((child, i) => {
+        if (i > 0) items.push(h('span', { key: `conn-${child.id || i}`, style: S.connector, 'aria-hidden': true }, level === 0 ? '↓' : '→'))
+        items.push(h(SchemeBlock, { key: child.id || child.title || i, block: child, depth: level + 1 }))
+      })
+      return h('div', { style: level === 0 ? S.boxRoot : S.box, 'data-scheme-box': block.id || block.title },
+        h('div', { style: S.rowTop },
+          h('b', { style: S.itemTitle }, block.title),
+          block.meta ? h('span', { style: S.badge }, block.meta) : null,
+        ),
+        block.note ? h('div', { style: S.meta }, block.note) : null,
+        children.length ? h('div', { style: level === 0 ? S.boxRow : S.boxChildren }, items) : null,
+      )
+    }
+
+    function SchemeTab() {
+      const [data, setData] = useState(null)
+      const [error, setError] = useState('')
+      const [busy, setBusy] = useState(false)
+      const [healthMsg, setHealthMsg] = useState('')
+      async function load() {
+        try { setData(await getJson('/api/stratum-spiral-home/scheme')); setError('') } catch (err) { setError(err.message) }
+      }
+      useEffect(() => { load() }, [])
+      async function runHealth() {
+        setBusy(true); setHealthMsg('')
+        try {
+          const j = await postJson('/api/stratum-one-gate/run', {})
+          const r = j.result || {}
+          setHealthMsg(`Проверка системы: ${r.passed || 0}/${r.total || 0} ok · ${r.ok ? 'зелёный' : 'есть ошибки'} · ${r.wallMs || 0} мс`)
+          await load()
+        } catch (err) { setError(err.message) } finally { setBusy(false) }
+      }
+      if (!data) return h('section', { style: S.section, 'data-spiral-scheme': true }, h('h2', { style: S.h2 }, 'Блок-схема Spiral UI'), error ? h('p', { style: S.error, role: 'alert' }, 'Блок-схема недоступна: ' + error) : h('p', { style: S.empty }, 'Загрузка…'))
+      const math = data.mathShare || {}
+      const health = data.health || { checks: [], passed: 0, total: 0 }
+      const one = data.oneGate
+      return h('section', { style: S.section, 'data-spiral-scheme': true },
+        h('div', { style: S.rowTop },
+          h('div', {},
+            h('h2', { style: S.h2 }, 'Блок-схема Spiral UI'),
+            h('p', { style: S.meta }, `${data.site?.domain || 'spiral.stratum.is'} · «${sloganOf(data)}» · версия ${data.version || '—'} · коммит ${data.stamp?.short || '—'} · ${data.stamp?.date ? formatTime(data.stamp.date) : formatTime(data.generatedAt)}`),
+          ),
+          h('button', { type: 'button', style: S.button, onClick: load }, 'Обновить схему'),
+        ),
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        h('div', { style: S.kpi },
+          h('div', { style: S.kpiCard },
+            h('div', { style: S.label }, 'Математика вместо ИИ'),
+            h('div', { style: S.kpiValue, 'data-math-share': true }, math.percent == null ? 'нет данных' : math.percent + '%'),
+            h('div', { style: S.meta }, math.percent == null ? (math.reason || 'журналы недоступны') : `локальных операций ${math.localOps} · запросов к модели ${math.aiRequests} за ${math.days} дн.`),
+          ),
+          h('div', { style: S.kpiCard },
+            h('div', { style: S.label }, 'Здоровье модулей'),
+            h('div', { style: S.kpiValue }, `${health.passed}/${health.total}`),
+            h('div', { style: S.meta }, health.ok ? 'все автопроверки зелёные' : 'есть замечания — смотрите список ниже'),
+          ),
+          h('div', { style: S.kpiCard },
+            h('div', { style: S.label }, 'Последняя проверка системы'),
+            h('div', { style: S.kpiValue }, one ? `${one.passed}/${one.total}` : '—'),
+            h('div', { style: S.meta }, one ? `${one.ok ? 'зелёная' : 'есть ошибки'} · ${formatTime(one.at)}` : 'ещё не запускалась'),
+          ),
+        ),
+        h('div', { style: S.gateBox },
+          h('b', null, 'Как считается доля математики'),
+          h('div', { style: S.meta }, math.formula || 'localOps / (localOps + aiRequests) × 100'),
+          h('div', { style: S.meta }, math.explain || ''),
+          h('div', { style: S.meta }, 'Источник: фактические журналы проекта и сессий; нет данных — показываем «нет данных», а не ноль.'),
+        ),
+        h('h3', { style: S.h3 }, 'Автопроверка здоровья'),
+        h('div', { style: S.buttons },
+          h('button', { type: 'button', style: S.button, disabled: busy, onClick: runHealth }, busy ? 'Проверяю…' : 'Проверить здоровье сейчас'),
+          healthMsg ? h('span', { style: S.meta, role: 'status' }, healthMsg) : null,
+        ),
+        h('ul', { style: S.list }, (health.checks || []).map((check) => h('li', { key: check.id, style: S.row },
+          h('div', { style: S.rowTop }, h('span', { style: check.ok ? S.okTag : S.warnTag }, (check.ok ? '✓ ' : '✗ ') + check.label), h('span', { style: S.meta }, check.detail || '')),
+        ))),
+        h('p', { style: S.meta }, `Автопроверка: ${formatTime(health.at)} · без модели и без сети.`),
+        h('h3', { style: S.h3 }, 'Логическая блок-схема проекта'),
+        h('p', { style: S.meta }, 'Большая внешняя рамка — DeepSeek Harness (DSH). Внутри — блоки, в блоках — ещё блоки; стрелки показывают, что откуда идёт.'),
+        h('div', { style: S.tree, 'data-scheme-diagram': true }, data.root ? h(SchemeBlock, { block: data.root, depth: 0 }) : h('p', { style: S.empty }, 'Корень схемы не получен.')),
+        h('h3', { style: S.h3 }, 'Связки и потоки'),
+        h('ul', { style: S.flowList }, (data.flows || []).map((flow, i) => h('li', { key: i, style: S.meta }, flow))),
+        h('p', { style: S.meta }, 'DeepSeek Harness (DSH) и его логотип остаются на своём месте — на нём система и работает.')
+      )
+    }
+    function sloganOf(data) { return (data && data.site && data.site.slogan) || 'Математика внутри' }
     function sessionCandidates(sessions, work) {
       const stop = new Set(['сессия', 'сессии', 'сессию', 'работа', 'работы', 'карточка', 'карточки', 'диспетчер', 'спираль', 'spiral', 'docs', 'sessions', '2026', 'декабря', 'ноября'])
       const words = (text) => String(text || '').toLowerCase().replace(/[^a-zа-яё0-9]+/g, ' ').split(/\s+/).filter((word) => word.length > 3 && !stop.has(word))
@@ -911,6 +1392,41 @@ window.__ModuleLoader__.load({
         data.errors && data.errors.length ? h('p', { style: S.error }, data.errors.join('; ')) : null,
       )
     }
+    function NoAiTab({ data, loading, error, onReload, loaded }) {
+      const ready = Boolean(data)
+      const d = data || {}
+      const rule = d.rule
+      const tool = d.tool
+      if (!ready) {
+        return h('section', { style: S.section, 'data-spiral-no-ai': true },
+          h('h2', { style: S.h2 }, 'Без ИИ'),
+          error
+            ? h('div', {}, h('p', { style: S.meta }, 'Снимок не прочитан — подробности в сообщении выше.'), h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'))
+            : loaded
+              ? h('div', {}, h('p', { style: S.empty }, 'Вкладка недоступна в этой версии хоста.'), h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'))
+              : h('p', { style: S.empty }, loading ? 'Читаю снимок…' : 'Снимок ещё не загружен.'),
+        )
+      }
+      return h('section', { style: S.section, 'data-spiral-no-ai': true },
+        h('h2', { style: S.h2 }, 'Без ИИ'),
+        h('p', { style: S.meta }, 'Правило R-27 и инструмент session-ai-review: в каждом шаге план содержит пункт про анализ без ИИ, в чате — строка «Без ИИ: …»; факты собирает скрипт, суждение — модель.'),
+        h('div', { style: S.grid },
+          h('a', { href: PORTAL + '/rules.html', target: '_blank', rel: 'noreferrer', style: S.card },
+            h('span', { style: S.cardTitle }, 'Правило R-27'),
+            h('span', { style: S.cardText }, rule ? rule.rule : 'Правило R-27 не найдено в реестре.')),
+          h('a', { href: PORTAL + '/tools.html', target: '_blank', rel: 'noreferrer', style: S.card },
+            h('span', { style: S.cardTitle }, 'Инструмент session-ai-review'),
+            h('span', { style: S.cardText }, tool ? `${tool.title} · ${tool.entry} · ${tool.cost}` : 'Инструмент session-ai-review не найден в реестре.')),
+        ),
+        d.latest
+          ? h('div', { style: S.section },
+            h('h3', { style: S.h3 }, 'Последний итог сессии'),
+            h('p', { style: S.meta }, d.latest.file),
+            h('pre', { style: { ...S.code, whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 480, overflow: 'auto' } }, d.latest.excerpt),
+          )
+          : h('p', { style: S.empty }, 'Итогов сессий пока нет — запустите node scripts/session-ai-review.mjs --write.'),
+      )
+    }
 
     function EditorialTab({ data, error, loading, onReload }) {
       const items = data && Array.isArray(data.items) ? data.items : []
@@ -1008,6 +1524,7 @@ window.__ModuleLoader__.load({
           setFinanceLoading(false)
         }
       }
+
       const loadDispatcher = async (force = false) => {
         setDispatcherLoading(true)
         try {
@@ -1040,7 +1557,6 @@ window.__ModuleLoader__.load({
           setEditorialLoading(false)
         }
       }
-
       useEffect(() => {
         if (tab === 'finance' && !finance && !financeLoading) loadFinance()
       }, [tab])
@@ -1214,7 +1730,8 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('p', { style: S.lead },
-          'Живой снимок проекта: план, заявки, заметки и события. Обновляется раз в минуту или кнопкой; только чтение.'),
+          'Дом проекта: план, заявки, заметки, события, саморазвитие, блок-схема, скрипты, экономия, проверки и переход — всё вкладками. Снимок обновляется раз в минуту или кнопкой.'),
+        h(IconPicker),
         h('nav', { style: S.tabs, role: 'tablist', 'aria-label': 'Разделы Spiral' },
           TABS.map((item) => h('button', {
             key: item.id, type: 'button', role: 'tab', 'aria-selected': tab === item.id,
@@ -1226,7 +1743,7 @@ window.__ModuleLoader__.load({
             `Снимок ${formatTime(snapshot.generatedAt)} · версия ${snapshot.version || '—'} · заявок ${claims.length}, заметок ${notes.length}, событий ${events.length}, плагинов ${plugins.length}`)
           : h('p', { style: S.status }, loading ? 'Читаю живой снимок…' : 'Снимок ещё не загружен.'),
 
-        tab === 'overview' ? h('div', {}, 
+        tab === 'overview' ? h('div', {},
           h(Section, { title: 'План', meta: plan ? `сейчас ${plan.current || '—'} · далее ${plan.next || '—'}` : '' },
             plan
               ? h('div', { style: S.cols },
@@ -1248,68 +1765,82 @@ window.__ModuleLoader__.load({
               )
               : h('p', { style: S.empty }, 'План не найден на хосте.'),
           ),
-  
-          h(Section, { title: 'Заявки', meta: claims.length ? `${claims.length} живых` : '' },
-            claims.length
-              ? h('ul', { style: S.list }, claims.map((claim) => h('li', { key: claim.id, style: S.row },
-                h('div', { style: S.rowTop },
-                  h('b', {}, claim.topic || 'без темы'),
-                  h('span', { style: S.meta }, `${claim.age_min} мин · осталось ${Math.max(0, claim.ttl - claim.age_min)} мин`),
-                ),
-                h('div', { style: S.meta }, claim.session || claim.id),
-                h('div', { style: S.paths },
-                  claim.paths.slice(0, 3).join(', ') + (claim.paths.length > 3 ? ` … ещё ${claim.paths.length - 3}` : '')),
-              )))
-              : h('p', { style: S.empty }, 'Живых заявок нет.'),
-          ),
-  
-          h(Section, { title: 'Заметки', meta: notes.length ? `${notes.length} живых` : '' },
-            notes.length
-              ? h('ul', { style: S.list }, notes.map((note) => h('li', { key: note.id, style: S.row },
-                h('div', { style: S.rowTop },
-                  h('b', {}, note.topic || 'без темы'),
-                  h('span', { style: S.meta }, `${note.read ? '✓' : '•'} ${formatTime(note.ts)}`),
-                ),
-                h('div', { style: S.meta },
-                  `${note.from || '—'} → ${note.to === 'all' ? 'всем' : (note.to || '—')}`),
-                h('div', { style: S.noteText }, note.text),
-              )))
-              : h('p', { style: S.empty }, 'Живых заметок нет.'),
-          ),
-  
-          h(Section, { title: 'События', meta: events.length ? `${Math.min(8, events.length)} из ${events.length}` : '' },
-            events.length
-              ? h('ul', { style: S.list }, events.slice(0, 8).map((event, index) => h('li', {
-                key: `${event.ts}-${event.type}-${index}`, style: S.row,
-              },
-                h('div', { style: S.rowTop },
-                  h('code', { style: S.code }, event.type),
-                  h('span', { style: S.meta }, formatTime(event.ts)),
-                ),
-                h('div', { style: S.meta }, event.module || '—'),
-              )))
-              : h('p', { style: S.empty }, 'Событий нет.'),
-          ),
-  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load }) : tab === 'editorial' ? h(EditorialTab, { data: editorial, error: editorialError, loading: editorialLoading, onReload: loadEditorial }) : h(PluginsTab, { plugins }),
-
-        h('section', { style: S.section },
+          h('p', { style: S.meta }, 'Заявки, заметки, события, разделы портала, саморазвитие, блок-схема, скрипты, экономия, проверки и переход — теперь отдельные вкладки выше.'),
+        )
+        : tab === 'claims' ? h('section', { style: S.section, 'data-spiral-claims': true },
+          h('h2', { style: S.h2 }, 'Заявки'),
+          h('p', { style: S.meta }, 'Живые заявки сессий на файлы — кто что держит прямо сейчас.'),
+          claims.length
+            ? h('ul', { style: S.list }, claims.map((claim) => h('li', { key: claim.id, style: S.row },
+              h('div', { style: S.rowTop },
+                h('b', {}, claim.topic || 'без темы'),
+                h('span', { style: S.meta }, `${claim.age_min} мин · осталось ${Math.max(0, claim.ttl - claim.age_min)} мин`),
+              ),
+              h('div', { style: S.meta }, claim.session || claim.id),
+              h('div', { style: S.paths },
+                claim.paths.slice(0, 3).join(', ') + (claim.paths.length > 3 ? ` … ещё ${claim.paths.length - 3}` : '')),
+            )))
+            : h('p', { style: S.empty }, 'Живых заявок нет.'),
+        )
+        : tab === 'notes' ? h('section', { style: S.section, 'data-spiral-notes': true },
+          h('h2', { style: S.h2 }, 'Заметки'),
+          h('p', { style: S.meta }, 'Живые заметки сессий; истёкшие скрыты.'),
+          notes.length
+            ? h('ul', { style: S.list }, notes.map((note) => h('li', { key: note.id, style: S.row },
+              h('div', { style: S.rowTop },
+                h('b', {}, note.topic || 'без темы'),
+                h('span', { style: S.meta }, `${note.read ? '✓' : '•'} ${formatTime(note.ts)}`),
+              ),
+              h('div', { style: S.meta }, `${note.from || '—'} → ${note.to === 'all' ? 'всем' : (note.to || '—')}`),
+              h('div', { style: S.noteText }, note.text),
+            )))
+            : h('p', { style: S.empty }, 'Живых заметок нет.'),
+        )
+        : tab === 'events' ? h('section', { style: S.section, 'data-spiral-events': true },
+          h('h2', { style: S.h2 }, 'События'),
+          h('p', { style: S.meta }, events.length ? `${events.length} последних событий шины` : ''),
+          events.length
+            ? h('ul', { style: S.list }, events.map((event, index) => h('li', {
+              key: `${event.ts}-${event.type}-${index}`, style: S.row,
+            },
+              h('div', { style: S.rowTop },
+                h('code', { style: S.code }, event.type),
+                h('span', { style: S.meta }, formatTime(event.ts)),
+              ),
+              h('div', { style: S.meta }, event.module || '—'),
+            )))
+            : h('p', { style: S.empty }, 'Событий нет.'),
+        )
+        : tab === 'portal' ? h('section', { style: S.section, 'data-spiral-portal': true },
           h('h2', { style: S.h2 }, 'Разделы портала'),
+          h('p', { style: S.meta }, 'Ссылки на живые разделы core.offlinenet.io.'),
           h('div', { style: S.grid },
             SECTIONS.map((section) => h('a', {
-              key: section.id,
-              href: PORTAL + section.path,
-              target: '_blank',
-              rel: 'noreferrer',
-              style: S.card,
+              key: section.id, href: PORTAL + section.path, target: '_blank', rel: 'noreferrer', style: S.card,
             },
               h('span', { style: S.cardTitle }, section.title),
               h('span', { style: S.cardText }, section.text),
               h('span', { style: S.cardLink }, 'Открыть →'),
             )),
           ),
-        ),
+        )
+        : tab === 'selfdev' ? h(SelfdevTab, { initial: snapshot && snapshot.selfdev })
+        : tab === 'scheme' ? h(SchemeTab)
+        : tab === 'scripts' ? h(ScriptsTab, { scripts: snapshot && snapshot.scripts })
+        : tab === 'map' ? h(LiveMap, { snapshot })
+        : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading })
+        : tab === 'plugins' ? h(PluginsTab, { plugins })
+        : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance })
+        : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load, loaded: Boolean(snapshot) })
+        : tab === 'editorial' ? h(EditorialTab, { data: editorial, error: editorialError, loading: editorialLoading, onReload: loadEditorial })
+        : tab === 'economy' ? h(EconomyTab)
+        : tab === 'checks' ? h(ChecksTab)
+        : tab === 'handoff' ? h(HandoffTab)
+        : tab === 'updates' ? h(UpdatesTab)
+        : tab === 'history' ? h(HistoryTab, { history: snapshot && snapshot.history })
+        : h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }),
         h('footer', { style: S.foot },
-          `Spiral UI v${snapshot && snapshot.version ? snapshot.version : '—'} · только чтение; маршруты /api/stratum-spiral-home/state, /dispatcher, /editorial.`),
+          'Spiral UI v' + ((snapshot && snapshot.version) || '—') + ' · снимок /state (+ history); экономия /api/stratum-token-tweaks и /api/stratum-spiral-home/economy; проверки /api/stratum-one-gate и /api/stratum-no-ai; переход /api/stratum-session-handoff; саморазвитие, блок-схема и обновления — /api/stratum-spiral-home/selfdev, /scheme, /updates.'),
       )
     }
 
@@ -1321,6 +1852,11 @@ window.__ModuleLoader__.load({
           const workspace = ctx.uiWorkspace || (typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null)
           if (!workspace || typeof workspace.startSession !== 'function') throw new Error('uiWorkspace недоступен')
           workspace.startSession(undefined, { clearPreviousDraft: false, agentPreset: id })
+        }
+        actions.startSessionPrompt = (prompt) => {
+          const workspace = ctx.uiWorkspace || (typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null)
+          if (!workspace || typeof workspace.startSession !== 'function') throw new Error('uiWorkspace недоступен')
+          workspace.startSession(undefined, { clearPreviousDraft: true, prompt })
         }
         actions.openSession = (sessionId) => {
           const workspace = ctx.uiWorkspace || (typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null)
