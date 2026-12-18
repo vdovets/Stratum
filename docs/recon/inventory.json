@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:39:17.900Z",
-  "commit": "0efaf97b",
+  "generatedAt": "2026-12-18T17:46:53.847Z",
+  "commit": "95ada05e",
   "totals": {
-    "files": 2278,
-    "bytes": 21478708,
+    "files": 2280,
+    "bytes": 21484730,
     "byType": {
-      "docs": 1053,
+      "docs": 1055,
       "other": 35,
       "config": 262,
       "code": 438,
@@ -16,7 +16,7 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8142663,
+      "docs": 8148685,
       "other": 225645,
       "config": 784084,
       "code": 4283978,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0a90a03ecb662aea84453f03acbd0661c64764afb42cee6e6f95619a2dfae96b"
+    "hash": "e5fde72d4d383a9acf76618f58e68a1f8257ef2904e247c5aabea1dd15c8be9b"
   },
   "modules": [
     {
@@ -1951,6 +1951,12 @@
       "type": "docs",
       "bytes": 1791,
       "sha256": "4c7632bac3ee6ecbcce50ce8cee3dfe53cf17b8659db625f6ce0753532e503d1"
+    },
+    {
+      "path": "docs/history/2026-12-19-dsh-e2e-ip.md",
+      "type": "docs",
+      "bytes": 2832,
+      "sha256": "7f639fa46e6c6deb36d7e2b735d55c6682a533abf8c42a48cac6b8db17c92e71"
     },
     {
       "path": "docs/history/2026-12-19-portal-1472.md",
@@ -5787,6 +5793,12 @@
       "sha256": "a4423e896604dcd0919dd0def4c923871dd65997cd09bfef1a39cd349fef55e7"
     },
     {
+      "path": "docs/sessions/2026-12-19-dsh-e2e-ip.md",
+      "type": "docs",
+      "bytes": 3024,
+      "sha256": "b638ad07a2ad76dc829ba975899fd6034a60d477a04e0dfb748f02b34f346383"
+    },
+    {
       "path": "docs/sessions/2026-12-19-portal-1472.md",
       "type": "docs",
       "bytes": 2572,
@@ -5801,8 +5813,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 51598,
-      "sha256": "21e6abe3c3f2cf58fe321f8d1f2060e9a1ab5cb0f2414483eb331e089bffcdc1"
+      "bytes": 51764,
+      "sha256": "4479f3baae656bbc894716a6df53f8e47bf1198f19a999afb2c3a08e2d2a3c0d"
     },
     {
       "path": "docs/share-sheet-ios.md",
