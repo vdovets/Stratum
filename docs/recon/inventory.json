@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:16:52.446Z",
-  "commit": "ac73af85",
+  "generatedAt": "2026-12-18T17:20:28.253Z",
+  "commit": "1d43aabc",
   "totals": {
-    "files": 2268,
-    "bytes": 21420510,
+    "files": 2271,
+    "bytes": 21431812,
     "byType": {
-      "docs": 1047,
+      "docs": 1048,
       "other": 35,
       "config": 262,
-      "code": 437,
-      "tests": 291,
+      "code": 438,
+      "tests": 292,
       "assets": 98,
       "data": 2,
       "shell": 96
     },
     "typeBytes": {
-      "docs": 8115058,
+      "docs": 8117096,
       "other": 225645,
-      "config": 782565,
-      "code": 4276711,
-      "tests": 1655412,
+      "config": 783003,
+      "code": 4283301,
+      "tests": 1657648,
       "assets": 5820420,
       "data": 166762,
       "shell": 377937
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8bd7f4708f74cdc4e61d3b27b25aa2418e1ee469991cc0d29d4cd293e69082b2"
+    "hash": "3327787551ea7860397dacf8a832d0ace1adb8e1941d4e1ffff6f0db77e4d913"
   },
   "modules": [
     {
@@ -3648,7 +3648,7 @@
       "path": "docs/reports/2026-12-18-stack-inventory.md",
       "type": "docs",
       "bytes": 8116,
-      "sha256": "d6226d843914a1faba1e67260010fd65473a497b471278d4183a1dd8b265572e"
+      "sha256": "09e1f1115b417f6208cc6f6a941e4b5bfac90d9d3e4f937c076304a5bad80386"
     },
     {
       "path": "docs/reports/github-loop/2026-12-09.md",
@@ -3779,8 +3779,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 103319,
-      "sha256": "a9b299acc8fc630ae7b3af8b7ded07b8aee9046438be333d9cd6fa38931ff0cc"
+      "bytes": 103757,
+      "sha256": "507b0b20842d3b211b5a3a0313f4152d186b44b73f33f8ec3ab0b5a31bcbf7d1"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5751,6 +5751,12 @@
       "sha256": "60ad72b11bb67897c5dfba270761da6d00adf5269c607f8ecbf19ba575144d45"
     },
     {
+      "path": "docs/sessions/2026-12-18-stack-audit-inventory.md",
+      "type": "docs",
+      "bytes": 1904,
+      "sha256": "7e22041bbee22acdae68ffeec7e843e002b8ce5029a7c9403a0b8927f960d84a"
+    },
+    {
       "path": "docs/sessions/2026-12-19-compose-parity-guard.md",
       "type": "docs",
       "bytes": 3204,
@@ -5879,8 +5885,8 @@
     {
       "path": "docs/stack-audit.md",
       "type": "docs",
-      "bytes": 8681,
-      "sha256": "d602992f5036dbfc1adedfbacda5ae680cf2dac35001e4312aa1d24e9b135d68"
+      "bytes": 8815,
+      "sha256": "9eaf42f0e029f266cc95151d2e7d195602fd236080ff27275a504c4845240b13"
     },
     {
       "path": "docs/stacks-policy.md",
@@ -13897,6 +13903,18 @@
       "type": "code",
       "bytes": 6823,
       "sha256": "70db5f13ae084c28088d2c6c51a81bbbc080aad8641a69e43723320431fb58cb"
+    },
+    {
+      "path": "scripts/stack-audit-inventory.mjs",
+      "type": "code",
+      "bytes": 6590,
+      "sha256": "46037fb08759b8b1a0c25bb92958f1638c7f0d19bbf7266da4ff1114581d6092"
+    },
+    {
+      "path": "scripts/stack-audit-inventory.test.mjs",
+      "type": "tests",
+      "bytes": 2236,
+      "sha256": "e822e39c95aeafd219283c43f8bda87aa388704050415575c8425f118fd5026d"
     },
     {
       "path": "scripts/state.mjs",
