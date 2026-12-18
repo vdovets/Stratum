@@ -1504,7 +1504,7 @@ window.__ModuleLoader__.load({
       const pct = (n) => n === null || n === undefined ? '—' : (n * 100).toFixed(1) + '%'
       return h('section', { style: S.section, 'data-spiral-audit': true },
         h('h2', { style: S.h2 }, 'Аудит контекста'),
-        h('p', { style: S.meta }, `окно ${data.windowDays} дн. · снимок ${formatTime(data.generatedAt)} · только чтение`),
+        h('div', { style: S.row }, h('span', { style: S.meta }, `окно ${data.windowDays} дн. · снимок ${formatTime(data.generatedAt)} · только чтение`), h('button', { type: 'button', style: S.button, onClick: load }, 'Обновить')),
         h('div', { style: S.grid },
           h('div', { style: S.row }, h('b', {}, 'Сессий'), h('span', { style: S.meta }, t.sessions)),
           h('div', { style: S.row }, h('b', {}, 'Запросов'), h('span', { style: S.meta }, t.requests)),
@@ -1519,7 +1519,7 @@ window.__ModuleLoader__.load({
         ) : h('p', { style: S.empty }, 'Серверов нет в снимке.'),
         h('h3', { style: S.h3 }, 'Части промпта'),
         h('ul', { style: S.list }, Object.entries(data.byPromptPart).filter(([k]) => k !== 'note').map(([k, v]) => h('li', { key: k, style: S.row }, h('b', {}, k), h('span', { style: S.meta }, v === null ? '—' : v)))),
-        h('p', { style: S.meta }, data.costEstimate && data.costEstimate.usd !== null ? `Оценка стоимости: ${data.costEstimate.usd} (источник: ${data.costEstimate.source})` : 'Оценка стоимости: нет цены/снимка — не оцениваем.'),
+        h('p', { style: S.meta }, data.costEstimate && data.costEstimate.usd !== null ? `Оценка стоимости: ${data.costEstimate.usd}, средняя за ход ${data.costEstimate.perRequest === null || data.costEstimate.perRequest === undefined ? '—' : Number(data.costEstimate.perRequest).toFixed(4)} (источник: ${data.costEstimate.source}; ${data.costEstimate.note})` : 'Оценка стоимости: нет цены/снимка — не оцениваем.'),
         h('h3', { style: S.h3 }, 'Советы'),
         h('ul', { style: S.list }, data.advice.map((a) => h('li', { key: a, style: S.row }, a))),
         h('p', { style: S.meta }, 'Данные — из снимка scripts/context-audit.mjs; ничего не пишется и не отправляется.'),
