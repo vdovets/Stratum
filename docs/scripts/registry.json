@@ -1232,6 +1232,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/install-journal-slot-timer.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка systemd-таймера journal-slot-check на хост: бэкап → установка →",
+      "switchIds": []
+    },
+    {
       "path": "scripts/install-kuma-logrotate.sh",
       "kind": "bash",
       "group": "скрипт",

@@ -56,6 +56,7 @@
 | Plane MinIO/AWS-ключи | `node scripts/plane-minio-rotate.mjs --plan\|--apply\|--rollback <бэкап>` (Portainer env/compose, `MINIO_ROOT_USER` через ${MINIO_ROOT_USER}) | `--plan` literal=false, ключи согласованы; S3 `mc ls`+API 200; старые ключи отклоняются | `/workspace/inbox/backups/<штамп>-plane-minio-rotate/plane.json` (600) + `--rollback <каталог>` |
 | Beszel KEY/TOKEN | `node scripts/beszel-key-rotate.mjs --plan\|--apply\|--rollback <бэкап>` (новый SSH-ключ hub, token в fingerprints, Portainer env) | `--plan`: rows=1, token_matches=true, key_matches=true; WebSocket connected + HTTP 200 | `/workspace/inbox/backups/<штамп>-beszel-key-rotate/beszel.json` (600) + хост-копии ключа/БД; `--rollback <каталог>` |
 | Trivy triage | `node scripts/trivy-triage.mjs [--top N] [--json]` (только чтение отчёта) | `Trivy triage: ... fixable=...`; топ и группы custom/base/upstream/pinned-stable | — (ничего не меняет; обновления образов отдельным PR с бэкапом) |
+| journal-slot-check.timer | `bash scripts/install-journal-slot-timer.sh --apply` (бэкап → юниты и live-скрипт → enable → smoke; `--rollback <stamp>`) | `systemctl is-enabled/is-active journal-slot-check.timer`; smoke Result=success; editorial-log читается из origin/main | `/srv/stratum/volume/inbox/backups/<stamp>-journal-slot-check/` (юниты и скрипт) |
 ## Где записано правило
 - Глобально у владельца: `/root/.dsh/AGENTS.md` (`owner-token-rule`);
 - проект: `AGENTS.md` § «Админ-операции — скриптами»;
