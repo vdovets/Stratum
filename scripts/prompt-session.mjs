@@ -38,7 +38,7 @@ async function main() {
   const { createDshApi, authenticate } = require('/workspace/projects/tgbridge/src/dsh/api.js')
   const baseUrl = containerBaseUrl()
   const pt = fs.readFileSync('/run/secrets/portainer-token', 'utf8').trim()
-  const res = await fetch('https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=4000', {
+  const res = await fetch('http://portainer:9000/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=4000', {
     headers: { 'X-API-Key': pt },
   })
   const raw = (await res.text()).replace(/\u0000/g, '')

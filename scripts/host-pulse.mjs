@@ -31,7 +31,7 @@ const argOf = (name, fallback) => {
 };
 const has = (name) => process.argv.includes(name);
 
-const PORTAINER = process.env.PORTAINER_URL || 'https://infra.offlinenet.io';
+const PORTAINER = process.env.PORTAINER_URL || 'http://portainer:9000';
 const ENDPOINT = process.env.PORTAINER_ENDPOINT || '3';
 const KUMA = process.env.KUMA_URL || 'https://status.offlinenet.io';
 const PAGE = process.env.KUMA_PAGE || 'stratum';

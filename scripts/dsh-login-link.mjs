@@ -21,7 +21,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { sendMail } from './lib/smtp.mjs'
 
-const LOGS = process.env.DSH_LOGS_URL || 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=4000'
+const LOGS = process.env.DSH_LOGS_URL || 'http://portainer:9000/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=4000'
 const TOKEN_FILE = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token'
 const BASE = (process.env.DSH_WEB_URL || 'https://agents.offlinenet.io').replace(/\/+$/, '')
 

@@ -275,6 +275,6 @@ printf '{"at":"%s","result":"%s","snapshot":"%s","seconds":%s,"files":%s,"bytes"
   "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$res" "${snap_id:-}" "$dur" "$restored" "$bytes" "$db_ok" "$plane_ok" "$btc_ok" "$minio_ok" \
   > "$STATE_DIR/restore-drill.json" 2>/dev/null || true
 
-echo "restore-drill: $res snapshot=${snap_id:-?} seconds=$dur files=$restored/$#FILES bytes=$bytes db=$db_ok plane=$plane_ok btc=$btc_ok minio=$minio_ok report=$REPORT"
+echo "restore-drill: $res snapshot=${snap_id:-?} seconds=$dur files=$restored/${#FILES[@]} bytes=$bytes db=$db_ok plane=$plane_ok btc=$btc_ok minio=$minio_ok report=$REPORT"
 [ "$ok" = yes ] || { echo "restore-drill: есть пропущенные файлы или сбой проверки данных" >&2; exit 1; }
 exit 0

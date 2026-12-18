@@ -58,8 +58,7 @@ mirror, restore-тест в scratch-базы, ежемесячный drill; ос
 `docs/decisions/2026-12-18-c5-agent.md` (least-privilege токены, key-injecting proxy, egress,
 non-root, разделение workspace — отдельными PR/окнами; лимит памяти тест-бота — в compose).
 C2: публичные NPM-хосты Portainer (`infra.offlinenet.io`) и code-server (`code.offlinenet.io`)
-выключаются скриптом `scripts/npm-admin-exposure.sh --apply` (бэкап БД/конфигов NPM, проверка,
-откат; доступ — SSH-туннель/VPN). Инвентарь (`stack-audit-inventory`) показывает лимиты, RO, сети,
+выключены 18.12 через API NPM (`scripts/npm-admin-exposure.sh --apply`; бэкап `inbox/backups/20261218T193232Z-npm-admin-exposure`): снаружи 000 (ssl_reject_handshake/444), core/agents/plane живы; доступ — SSH-туннель к контейнеру (172.20.0.16:9443) или VPN; внутри сети — `http://portainer:9000`. Инвентарь (`stack-audit-inventory`) показывает лимиты, RO, сети,
 имена env-ключей и named volumes с покрытием restic.
 
 ## Матрица
@@ -120,7 +119,7 @@ C1-пункты (конфиг `ingress`, статика `school`/`spiral-site`/`
 ## Очередь и бюджет
 
 1. C2 (доступы/секреты/привилегии) — факты/интернет-бриф/ADR 18.12; второе мнение получено `inbox/second-opinion-2026-12-18-c2-access-answer.md`; ADR — `accepted` с новыми условиями, live-меры — отдельными PR/окнами.
-2. C3 (данные/бэкапы/БД) — ADR-lite принят (`docs/decisions/2026-12-18-c3-backup.md`), контур дампов/зеркала/restore-теста подготовлен скриптом `scripts/install-plane-data-backup.sh`; live-применение и история `docs/history/2026-12-18-c3-backup.md` — после мержа.
+2. C3 (данные/бэкапы/БД) — ADR-lite принят (`docs/decisions/2026-12-18-c3-backup.md`), контур дампов/зеркала/restore-теста применён 18.12: таймеры `plane-db-dump` (03:00) и `plane-minio-mirror` (03:05) enabled/active, `restore-drill` PASS (Plane 110 таблиц, BTC 5, MinIO 4/4) — `docs/history/2026-12-18-r28-close.md`, `docs/reports/restore-drill-2026-12-18.md`.
 3. C4 (обновления/наблюдаемость) — ADR-lite принят (`docs/decisions/2026-12-18-c4-updates.md`); внешний heartbeat — отложено с триггером (нет внешнего канала), digest-pin — отдельным окном, autoheal не трогает stateful (меток `autoheal` нет); T1-статика `school`/`spiral-site`/`stub` — хвост.
 4. C5 (LLM/агент/MCP) — ADR-lite принят (`docs/decisions/2026-12-18-c5-agent.md`); лимит памяти тест-бота (`mem_limit: 1g`) — в compose; least-privilege MCP-токены, key-injecting proxy, egress allowlist, non-root/workspace separation — отдельными PR/окнами.
 5. Повтор pwm3 end-to-end (сеть/DNS) — после «да» владельца; **обновлено 18.12:** pwm3 применён (16:10:22Z, рестарт 16:10:37Z), сам повтор end-to-end ещё ждёт «да».
