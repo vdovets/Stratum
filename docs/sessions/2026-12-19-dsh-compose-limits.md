@@ -19,7 +19,7 @@ guards: pending
 1. Preflight и live-экспорт — done
 2. Compose live→repo — done
 3. Тест паритета — done
-4. Проверки и PR — pending
+4. Проверки, ревью, стражи — done; PR — pending
 5. Портал: `docs/portal/tools.md` — лимиты стека dsh — done
 ## Сделано
 - `infra/dsh/docker-compose.yml`: memory-index pids 1024/mem 1g/memswap 1536m/cpus 3; dsh mem_limit 6g + `NODE_OPTIONS 4096`; laptop-proxy, spiral-gateway pids 512/mem 256m/memswap 384m.
@@ -30,6 +30,8 @@ guards: pending
 - `infra/dsh/docker-compose.yml`, `infra/dsh/test/compose.test.mjs`, `docs/history/2026-12-19-dsh-compose-limits.md`, `docs/portal/tools.md`, `docs/portal/code-review.json`, карточка.
 ## Сомнения
 - Нет: значения из live-экспорта, образ pwm3 уже в main; `command` laptop-proxy восстановлен и покрыт тестом.
+## Открыто
+- Push + PR с авто-мержем, закрытие сессии и уборка ветки/дерева; выкладка портала — только после «да».
 ## Публикация
 нет
 ## Долги
