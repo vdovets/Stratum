@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:24:44.443Z",
-  "commit": "b3852058",
+  "generatedAt": "2026-12-18T18:27:32.454Z",
+  "commit": "08786a86",
   "totals": {
-    "files": 2296,
-    "bytes": 21549800,
+    "files": 2297,
+    "bytes": 21551162,
     "byType": {
-      "docs": 1067,
+      "docs": 1068,
       "other": 35,
       "config": 262,
       "code": 439,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8153806,
+      "docs": 8155168,
       "other": 225645,
       "config": 785470,
       "code": 4296595,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3e0d45a1ad4c057b8608947a825a02a64d38414eb74b224f9fb6fa360c8728e3"
+    "hash": "dbaa95dceac39a168f295762fa5c457e004532629b6d215a5b434fe577916975"
   },
   "modules": [
     {
@@ -5793,10 +5793,16 @@
       "sha256": "0678cc48a7284f58b06b44115eadba1cfcc9b551d12803e80879863f66c6c9ac"
     },
     {
+      "path": "docs/sessions/2026-12-18-session-debts-guardfacts-close.md",
+      "type": "docs",
+      "bytes": 1553,
+      "sha256": "69c6de9c4bfb7405f5b496f8f77a983f9f64a42e67d74d922d224372dc21ae24"
+    },
+    {
       "path": "docs/sessions/2026-12-18-session-debts-guardfacts.md",
       "type": "docs",
-      "bytes": 2380,
-      "sha256": "f0a11264d36dd2b093164825c790b69f5263311947818aaf2dfe70aa32972b43"
+      "bytes": 2402,
+      "sha256": "1460d4a486387f22b91a5a2119cad7e51a31452cf2e1110d0f4db7e7ef6a3e9f"
     },
     {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
@@ -5885,8 +5891,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2044,
-      "sha256": "eca8dfc7a144d5b02eb3f7d4f5fc36e353a041293fefadabb01c727d00af04f6"
+      "bytes": 1831,
+      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
     },
     {
       "path": "docs/share-sheet-ios.md",
