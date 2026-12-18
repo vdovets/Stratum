@@ -163,6 +163,15 @@ bash scripts/proxy-net-ensure.sh --rollback # удалит только пуст
    хостов после `container start`/деплоя, алерты на долю 502/504 в NPM,
    журнал/бэкап изменений конфигов NPM, периодическая проверка subnet/gateway
    (`bash scripts/proxy-net-ensure.sh --check`).
+## План полного e2e смены IP dsh (19.12.2026, долг 5)
+
+Динамический resolve проверен изолированно: mock DNS `127.0.0.1` → `127.0.0.2` без reload, `{"ok":true}` (`scripts/npm-dynamic-dns-test.mjs`, PR #1048 https://github.com/vdovets/Stratum/pull/1048). Полный e2e со сменой IP живого `dsh` не выполнялся: сеть прода без отдельного «да» не меняем. Безопасный план при «да»:
+
+1. Бэкап: `node scripts/portainer-stack.mjs export dsh <dir>` (compose) и `bash scripts/npm-upstream-keepalive.sh --check` (23/23); при желании — бэкап `upstreams.conf`.
+2. В тихое окно (мост 0/0, чужих сессий нет): `node scripts/dsh-restart-guard.mjs --own-session --apply` или пересоздание стека с тем же compose (IP должен смениться).
+3. Ждать ≤ TTL resolver 10 с; проверить: `docker inspect dsh` (новый IP), прямой `http://<IP>:3080/` → 401, публичный `https://agents.offlinenet.io/` → 401 без reload NPM (`nginx -t` не нужен).
+4. При 502: вернуть прежний compose/бэкап `node scripts/portainer-stack.mjs deploy dsh <бэкап compose.yml>` и перезапустить `dsh` по guard; NPM — только `bash scripts/npm-upstream-keepalive.sh --apply` (без ручного overhaul).
+5. Записать результат в `docs/history/` и ledger (закрыть строку 475).
 
 ## Источники
 
