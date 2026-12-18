@@ -22,4 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| P2 475 — resolver_timeout 2s в NPM keepalive-скрипте | `fix/dns-resolver-timeout-1` | `.worktrees/dns-resolver-timeout-1` | — | в работе | 2026-12-18 |
+| R-28 аудит C2 — доступы, секреты, привилегии | `docs/r28-c2-audit-1220` | `.worktrees/r28-c2-audit-1220` | #1092 | в работе | 2026-12-18 |
 <!-- sessions:end -->

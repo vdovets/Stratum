@@ -42,6 +42,7 @@ HTTP_TOP="$CUSTOM_DIR/http_top.conf"
 UPSTREAMS="$CUSTOM_DIR/upstreams.conf"
 BACKUP_ROOT="${NPM_BACKUP_ROOT:-/srv/stratum/volume/inbox/backups}"
 INCLUDE_UPSTREAMS='include /data/nginx/custom/upstreams.conf;'
+RESOLVER_TIMEOUT='resolver_timeout 2s;'
 
 nginx_test() {
   if [ -n "${NPM_NGINX_TEST_CMD:-}" ]; then eval "$NPM_NGINX_TEST_CMD"; else docker exec npm nginx -t; fi
@@ -132,6 +133,7 @@ patch_conf() {
 }
 
 http_top_needs_include() { ! grep -qF "$INCLUDE_UPSTREAMS" "$HTTP_TOP"; }
+http_top_has_timeout() { grep -Eq '^[[:space:]]*resolver_timeout[[:space:]]+2s;' "$HTTP_TOP"; }
 
 check_state() {
   local bad=0 f base up patched=0 dynamic=0 total=0
@@ -158,6 +160,7 @@ check_state() {
   done
   if [ "$total" -eq 0 ]; then echo "drift: нет proxy_host конфигов"; bad=1; fi
   if http_top_needs_include; then echo "drift: http_top.conf не включает upstreams.conf"; bad=1; fi
+  if ! http_top_has_timeout; then echo "drift: http_top.conf без resolver_timeout 2s"; bad=1; fi
   if grep -Eq '^[[:space:]]*resolver[[:space:]]' "$UPSTREAMS" 2>/dev/null; then echo "drift: resolver в upstreams.conf (дубль с resolver NPM)"; bad=1; fi
   echo "total=$total patched=$patched dynamic=$dynamic"
   return "$bad"
@@ -221,13 +224,21 @@ do_apply() {
       fail "$base: нет ни динамического proxy_pass, ни метки stratum — формат не распознан"
     fi
   done
-  if http_top_needs_include; then
-    need_include=1
+  local need_timeout=0
+  if ! http_top_has_timeout; then need_timeout=1; fi
+  if http_top_needs_include; then need_include=1; fi
+  if [ "$need_include" -eq 1 ] || [ "$need_timeout" -eq 1 ]; then
     http_changed=1
+    if [ "$need_timeout" -eq 1 ] && grep -Eq '^[[:space:]]*resolver_timeout[[:space:]]' "$HTTP_TOP"; then
+      sed 's/^[[:space:]]*resolver_timeout[[:space:]].*/resolver_timeout 2s;/' "$HTTP_TOP" > "$tmp/http_top.base"
+    else
+      cp "$HTTP_TOP" "$tmp/http_top.base"
+    fi
     {
-      cat "$HTTP_TOP"
-      if [ -n "$(tail -c 1 "$HTTP_TOP")" ]; then echo; fi
-      echo "$INCLUDE_UPSTREAMS"
+      cat "$tmp/http_top.base"
+      if [ -n "$(tail -c 1 "$tmp/http_top.base")" ]; then echo; fi
+      if [ "$need_timeout" -eq 1 ] && ! grep -Eq '^[[:space:]]*resolver_timeout[[:space:]]' "$tmp/http_top.base"; then echo "$RESOLVER_TIMEOUT"; fi
+      if [ "$need_include" -eq 1 ]; then echo "$INCLUDE_UPSTREAMS"; fi
     } > "$tmp/http_top.conf"
   fi
   local up_changed=0
@@ -284,7 +295,7 @@ case "$MODE" in
     ;;
   --check)
     check_state
-    echo "ok: proxy_host статические, upstreams с resolve/zone, http_top включает upstreams, resolver не добавлен"
+    echo "ok: proxy_host статические, upstreams с resolve/zone, http_top включает upstreams и resolver_timeout 2s, resolver не добавлен"
     ;;
   --apply)
     do_apply
