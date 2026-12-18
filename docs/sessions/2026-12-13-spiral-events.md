@@ -4,7 +4,7 @@ branch: feat/spiral-events-1
 worktree: .worktrees/spiral-events-1
 date: 2026-12-13
 guards: логик 5, навигатор 5, методист 3
-status: ждёт ревью
+status: влито
 ---
 ## Цель
 События пишутся в журнал, панель модулей видна на портале — готово, когда 5

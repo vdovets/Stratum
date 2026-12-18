@@ -4,7 +4,7 @@ branch: fix/memory-accept-gate-1218
 branches: [feat/memory-p3-1218]
 worktree: .worktrees/memory-accept-gate-1218
 pr: 1060
-status: ждёт ревью
+status: влито
 date: 2026-12-18
 session: session-e505176b-7b9b-4647-be74-193bd2676a9c
 guards: логик 5, навигатор 7, методист 4

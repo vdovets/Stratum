@@ -3,7 +3,7 @@ topic: tool-restrict: снятие ограничения через ctx.effect
 branch: fix/tool-restrict-dispose-1216
 worktree: .worktrees/tool-restrict-dispose-1216
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 4, навигатор 3, методист 5
 приёмка: 0 вопросов, до/после — нет (носитель не нужен: проверка юнит-тестом; баг найден сверкой с Cordis)

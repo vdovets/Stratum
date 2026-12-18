@@ -3,7 +3,7 @@ topic: правило «сначала софт, ИИ — только для а
 branch: feat/software-first-rule-ocr-1216
 worktree: .worktrees/software-first-rule-ocr-1216
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 1, навигатор 1, методист 1
 ---

@@ -3,7 +3,7 @@ topic: Регламент — один открытый долг на задач
 branch: fix/reglament-dedup-1216
 worktree: .worktrees/reglament-dedup-1216
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 4, навигатор 5, методист 3
 приёмка: 0 вопросов — фикс по handoff (docs/sessions/2026-12-16-dolgi-next.md)

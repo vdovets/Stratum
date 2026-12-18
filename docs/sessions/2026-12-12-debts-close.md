@@ -3,7 +3,7 @@ topic: Закрытие долгов аналитики: реестр, карт�
 branch: docs/close-debts-32
 worktree: .worktrees/close-debts-32
 pr: —
-status: в работе
+status: влито
 date: 2026-12-12
 guards: логик 2, навигатор 2, методист 1
 ---

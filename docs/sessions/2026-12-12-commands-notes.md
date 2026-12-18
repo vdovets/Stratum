@@ -3,7 +3,7 @@ topic: Пояснения на странице «Команды»
 branch: docs/commands-notes-19
 worktree: не зафиксировано
 pr: —
-status: в работе
+status: влито
 date: 2026-12-12
 guards: логик 2, навигатор 2, методист 1
 legacy: true

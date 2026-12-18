@@ -4,8 +4,8 @@ session: session-8c231d0c-5b89-4c23-a042-51480b6267af
 branch: feat/session-dispatcher-1
 worktree: .worktrees/session-dispatcher-1
 pr: —
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: логик 9, навигатор 5, методист 6 — P1: п.6 ждёт «да» владельца

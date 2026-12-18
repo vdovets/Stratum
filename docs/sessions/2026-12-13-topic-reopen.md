@@ -3,7 +3,7 @@ topic: Служебные темы: закрытую тоже открываем
 branch: feat/topic-reopen-1
 worktree: .worktrees/topic-reopen-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-13
 guards: логик 7, навигатор 8, методист 6
 ---

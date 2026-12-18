@@ -3,7 +3,7 @@ topic: автообновление карт портала (инструмен�
 branch: feat/maps-auto-refresh-1216
 worktree: .worktrees/maps-auto-refresh-1216
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 1, навигатор 1, методист 1
 ---

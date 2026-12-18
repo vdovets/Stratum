@@ -3,7 +3,7 @@ topic: Политика restart: unless-stopped для Plane
 branch: chore/plane-restart-1
 worktree: .worktrees/plane-restart-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

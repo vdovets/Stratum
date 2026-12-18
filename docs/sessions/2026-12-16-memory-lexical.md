@@ -3,7 +3,7 @@ topic: лёгкая локальная память и инструмент memo
 branch: feat/memory-lexical-1216
 worktree: .worktrees/memory-lexical-1216
 pr: "#940 — ждёт мержа владельца"
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 4, навигатор 4, методист 1
 приёмка: 0 вопросов — рутина по handoff 16.12 (решения 2–3: «да»)

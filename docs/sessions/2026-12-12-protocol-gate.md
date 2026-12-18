@@ -3,7 +3,7 @@ topic: Протокол §7 и страница «Замок публикаци�
 branch: docs/protocol-card-gate-24
 worktree: не зафиксировано
 pr: —
-status: в работе
+status: влито
 date: 2026-12-12
 guards: логик 2, навигатор 2, методист 1
 legacy: true

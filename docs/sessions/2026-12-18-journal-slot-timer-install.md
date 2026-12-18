@@ -3,8 +3,8 @@ topic: установка journal-slot-check.timer на хост скрипто�
 branch: feat/journal-slot-timer-install-1
 worktree: .worktrees/feat-journal-slot-timer-install-1
 pr: —
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: pending

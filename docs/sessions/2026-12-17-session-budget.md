@@ -3,7 +3,7 @@ topic: Handoff 17.12 — budget, NPM keepalive, drift и secrets
 branch: feat/session-budget-1
 worktree: .worktrees/session-budget-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

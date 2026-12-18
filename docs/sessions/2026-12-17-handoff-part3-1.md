@@ -3,7 +3,7 @@ topic: Handoff 17.12 — миграция секретов (итог), патч�
 branch: feat/handoff-part3-1
 worktree: .worktrees/handoff-part3-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

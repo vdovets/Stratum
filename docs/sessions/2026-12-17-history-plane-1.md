@@ -3,7 +3,7 @@ topic: История Plane — ротация секретов и restart-по�
 branch: docs/history-plane-1
 worktree: .worktrees/history-plane-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

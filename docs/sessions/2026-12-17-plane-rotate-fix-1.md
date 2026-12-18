@@ -3,7 +3,7 @@ topic: Правка ротации Plane после инцидента AMQP_URL
 branch: fix/plane-rotate-live-1
 worktree: .worktrees/plane-rotate-fix-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

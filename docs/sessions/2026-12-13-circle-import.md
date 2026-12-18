@@ -3,7 +3,7 @@ topic: Метрика круга: недельный свод не должен 
 branch: fix/circle-import-1
 worktree: .worktrees/circle-import
 pr: —
-status: в работе
+status: влито
 date: 2026-12-13
 guards: логик 4, навигатор 7, методист 6
 ---

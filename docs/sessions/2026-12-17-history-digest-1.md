@@ -3,7 +3,7 @@ topic: История дайджеста 05:00 МСК и runbook’ов
 branch: docs/history-digest-1
 worktree: .worktrees/history-digest-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

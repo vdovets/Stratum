@@ -3,7 +3,7 @@ topic: Handoff-рамка — динамический размер и види�
 branch: feat/handoff-banner-ui-1
 worktree: .worktrees/handoff-banner-ui-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

@@ -3,7 +3,7 @@ topic: Экспертный шлюз хотелок (R-28), токен-поли�
 branch: feat/expert-gate-1218
 worktree: .worktrees/expert-gate-1218
 pr: —
-status: в работе
+status: влито
 date: 2026-12-18
 guards: логик 13 (P1 3, P2 6, P3 4), навигатор 12 (P1 2, P2 7, P3 3), методист 15 (P1 3, P2 7, P3 5) — P1 исправлены; P2/P3 частично в бэклог
 ---

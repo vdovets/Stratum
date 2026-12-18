@@ -3,7 +3,7 @@ topic: Диспетчерская Spiral UI — проверка живой вы
 branch: docs/spiral-dispatcher-live-1
 worktree: .worktrees/spiral-dispatcher-live-1
 pr: "#1055"
-status: ждёт ревью
+status: влито
 date: 2026-12-18
 guards: логик 5, навигатор 5, методист 3 — P1 нет; P2/P3 закрыты или заведены долгом
 приёмка: 0 вопросов, до/после — не требуется (docs-хвост после выкладки)

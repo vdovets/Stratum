@@ -3,7 +3,7 @@ topic: Утренний дайджест 05:00 МСК и runbook’и инцид
 branch: feat/digest-runbook-1
 worktree: .worktrees/digest-runbook-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

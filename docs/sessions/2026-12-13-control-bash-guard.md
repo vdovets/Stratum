@@ -3,7 +3,7 @@ topic: Граница чтения — шелл (профиль DSH и прив�
 branch: feat/control-bash-guard-1
 worktree: .worktrees/control-bash-guard-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-13
 guards: логик 7, навигатор 8, методист 6
 ---

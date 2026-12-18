@@ -3,8 +3,8 @@ topic: ротация Plane MinIO и beszel — закрытие долгов 45
 branch: fix/ops-debts-1218
 worktree: .worktrees/fix-ops-debts-1218
 pr: —
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: pending

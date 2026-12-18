@@ -4,7 +4,7 @@ branch: docs/spiral-portal-site-1
 worktree: .worktrees/spiral-portal-site-1
 date: 2026-12-14
 guards: не запускались
-status: в работе
+status: влито
 ---
 ## Цель
 Зафиксировать в портале и на сайте Spiral, что уже работает, что в работе и что дальше; без выдачи плана за факт.

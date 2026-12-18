@@ -3,7 +3,7 @@ topic: Аналитика портала: восемь графиков из н�
 branch: feat/analytics-30
 worktree: .worktrees/analytics-30
 pr: —
-status: в работе
+status: влито
 date: 2026-12-12
 guards: логик 1, навигатор 2, методист 1
 ---

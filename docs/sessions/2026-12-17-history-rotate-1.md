@@ -3,7 +3,7 @@ topic: История ротаций MinIO/AWS и beszel
 branch: docs/history-rotate-1
 worktree: .worktrees/history-rotate-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

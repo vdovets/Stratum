@@ -3,7 +3,7 @@ topic: Страница памяти и замер качества поиска
 branch: docs/memory-portal-1
 worktree: .worktrees/memory-portal
 pr: "—"
-status: в работе
+status: влито
 date: 2026-12-13
 guards: логик 5, навигатор 5, методист 5 (прогон сессии до этого инкремента)
 ---

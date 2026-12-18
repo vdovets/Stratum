@@ -3,7 +3,7 @@ topic: Плагин стражей на математике
 branch: feat/guard-plugin-1216
 worktree: .worktrees/guard-plugin-1216
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 3, навигатор 1, методист 1
 ---

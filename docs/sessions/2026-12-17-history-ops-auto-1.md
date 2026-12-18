@@ -3,7 +3,7 @@ topic: История автоматики патчей, сертификато�
 branch: docs/history-ops-auto-1
 worktree: .worktrees/history-ops-auto-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

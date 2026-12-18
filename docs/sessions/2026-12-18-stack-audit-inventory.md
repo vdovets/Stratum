@@ -3,8 +3,8 @@ topic: R-28 — воспроизводимый stack-audit-inventory (P2 477)
 branch: feat/stack-audit-inventory-1
 worktree: .worktrees/feat-stack-audit-inventory-1
 pr: —
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: pending

@@ -3,7 +3,7 @@ topic: Перезагрузка хоста stratum — итог и истори�
 branch: docs/host-reboot-1
 worktree: .worktrees/host-reboot-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

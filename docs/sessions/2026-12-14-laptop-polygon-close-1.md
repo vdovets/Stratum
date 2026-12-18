@@ -3,7 +3,7 @@ topic: Закрытие полигона T490, теги/plane и мелкие д
 branch: docs/laptop-polygon-close-1
 worktree: .agents/worktrees/docs/laptop-polygon-close-1
 date: 2026-12-14
-status: в работе
+status: влито
 pr: ""
 guards: 0 (правки docs + мелкий bat/check по факту приёмки)
 ---

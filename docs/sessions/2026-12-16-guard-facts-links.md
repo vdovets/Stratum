@@ -3,7 +3,7 @@ topic: P3 — счёт ссылок в guard-facts и проверка стро�
 branch: fix/guard-facts-links-1
 worktree: .worktrees/guard-facts-links-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-16
 guards: логик 0, навигатор 3, методист 2
 приёмка: 5 вопросов, написаны до первого коммита — inbox/acceptance/2026-12-16-guard-facts-links.md

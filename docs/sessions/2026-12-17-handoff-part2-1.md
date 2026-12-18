@@ -3,7 +3,7 @@ topic: Handoff 17.12 — live-выкладка, auditd, бренд Spiral UI
 branch: feat/handoff-part2-1
 worktree: .worktrees/handoff-part2-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

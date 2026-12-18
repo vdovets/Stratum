@@ -3,8 +3,8 @@ topic: journal-slot-check — авто-PR пропуска слота с кар�
 branch: fix/journal-slot-auto-pr-1
 worktree: .worktrees/fix-journal-slot-auto-pr-1
 pr: —
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: pending

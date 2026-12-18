@@ -3,7 +3,7 @@ topic: Твик с галкой — тихие рестарты и разрыв�
 branch: feat/auto-continue-tweak-1
 worktree: .worktrees/auto-continue-tweak-1
 pr: —
-status: в работе
+status: влито
 date: 2026-12-17
 guards: логик 1, навигатор 1, методист 1
 ---

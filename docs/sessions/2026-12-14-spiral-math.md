@@ -4,7 +4,7 @@ branch: docs/spiral-math-1
 worktree: .worktrees/spiral-math-1
 date: 2026-12-14
 guards: не запускались
-status: в работе
+status: влито
 ---
 ## Цель
 Собрать отдельный понятный файл «что взять от математики» по всему стеку:

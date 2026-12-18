@@ -3,7 +3,7 @@ topic: Контроль dgs на Windows: пути с \ больше не обх
 branch: fix/control-windows-paths-14
 worktree: .agents/worktrees/fix/control-windows-14
 pr: #788
-status: в работе
+status: влито
 date: 2026-12-14
 guards: логик 6, навигатор 5, методист 2
 ---
