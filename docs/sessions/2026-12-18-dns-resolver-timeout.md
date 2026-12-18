@@ -2,9 +2,9 @@
 topic: P2 475 — resolver_timeout 2s в NPM keepalive-скрипте
 branch: fix/dns-resolver-timeout-1
 worktree: .worktrees/dns-resolver-timeout-1
-pr: —
-status: в работе
-state: active
+pr: "#1094 — влит 22628f8"
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: логик 3 (P1 0), навигатор 4 (P1 0), методист 3 (P1 0)
