@@ -117,6 +117,7 @@
 | `/registry.html` | реестр тем: папка → тема → задача → сессия, флаги расхождений по снимку таймера `inbox/registry/registry.json` (вне git; `registry_page.py`) |
 | `/commands.html` | готовые фразы для агента в чате (из `docs/portal/commands.md`, `commands_page.py`) |
 | `/spiral.html` | спираль: стадия, три стража, панель модулей и последние события шины, журнал инцидентов, Виток, решения владельца (из `docs/spiral/README.md`, `docs/portal/spiral.md` и `var/spiral/events.jsonl`) |
+| `/mechanics.html` | механика «Зодчий»: протокол архитектурного диспетчера — уровни, правила, проверки, карточка идеи, выгрузка протокола, промта и карты (из `docs/architecture/zodchy.md`, сборка `page_mechanics` в `build.py`) |
 | `/agent.html` | агент: как устроен контур — Plane-пульт, git-ДНК, DSH-руки, Спираль, портал; контракт полей, AI, имена (из `docs/spiral-stratum.md`) |
 | `/plugins.html` | наши плагины: версии, слоты, откат (из `docs/dsh-plugins.md`) |
 | `/mobile.html` | с телефона: вход, iPhone, PWA (из `docs/portal/mobile.md`) |

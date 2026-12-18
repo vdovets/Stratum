@@ -178,6 +178,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Долги журнала, регламента и minimum — закрытие | `fix/debt-close-1216-1` | `.worktrees/debt-close-1216` | #919 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — пресеты, вкладка, скиллы | `feat/token-presets-1216` | `.worktrees/token-presets-1216` | #894 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — хвост работ | `docs/handoff-ekonom-1216` | `.worktrees/handoff-ekonom-1216` | — | ждёт ревью | 2026-12-16 |
+| Зодчий — протокол, карта spiral-ui и страница портала | `docs/zodchy-mechanics-1` | `.worktrees/zodchy-mechanics-1` | #839 | ждёт ревью | 2026-12-15 |
 | Стандарт цели и плана — видимый на каждом ходу | `docs/goal-plan-standard-1` | `.worktrees/goal-plan-standard-1` | #840 | ждёт ревью | 2026-12-15 |
 | Спираль: события — контракт и шина | `feat/spiral-events-1` | `.worktrees/spiral-events-1` | — | ждёт ревью | 2026-12-13 |
 | Долги сессии: страница портала и носитель приёмки | `feat/memory-followups-1` | `.worktrees/memory-followups-1` | #500 | ждёт ревью | 2026-12-12 |

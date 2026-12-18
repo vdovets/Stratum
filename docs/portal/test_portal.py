@@ -224,6 +224,13 @@ def main(out=None):
                 errors.append('registry.html: нет заголовка «Реестр тем»')
             if 'Снимка реестра нет' not in text and '<table' not in text:
                 errors.append('registry.html: ни снимка, ни заглушки — нечего показывать')
+        if name == 'mechanics.html':
+            for target in ('zodchy-protocol.md', 'zodchy-start.md', 'zodchy-map.yaml',
+                           'zodchy-card.md', 'zodchy-map-template.yaml'):
+                if f'href="{target}"' not in text:
+                    errors.append(f'mechanics.html: нет кнопки выгрузки {target}')
+                if not os.path.exists(os.path.join(out, target)):
+                    errors.append(f'mechanics.html: нет файла выгрузки {target}')
         if f'v{build.VERSION}' not in text:
             errors.append(f'{name}: в подвале нет версии v{build.VERSION}')
         for href in re.findall(r'href="?([^"> ]+)', text):

@@ -1,0 +1,40 @@
+# Карта контура «Зодчий» — Spiral. Источник правды о структуре и границах.
+# Формат: zodchy-map/1, правила — docs/architecture/zodchy.md.
+# Меняется только решением владельца с записью в docs/decisions/.
+schema: zodchy-map/1
+updated: 2026-12-15
+owner: владелец
+defaults:
+  max_depth: 4
+  max_children: 7
+nodes:
+  - id: spiral
+    kind: contour
+    level: 0
+    parent: null
+    title: Spiral
+    mission: "Общий контур правил, контрактов и шины над продуктами."
+    not_does:
+      - "не заменяет продукты и их модули"
+    owner: владелец
+    status: active
+    interfaces: {in: [], out: []}
+    deps: []
+    budget: {max_children: 7}
+    children: [spiral-ui]
+  - id: spiral-ui
+    kind: product
+    level: 1
+    parent: spiral
+    title: spiral-ui
+    mission: "Глобальный плагин для DSH (Spiral UI)."
+    not_does:
+      - "не является операционной системой и не владеет общими контрактами шины"
+      - "телеграм-бот пока не входит; его место и уровень — отдельным решением владельца"
+    owner: владелец
+    status: active
+    interfaces: {in: [], out: []}
+    deps: []
+    budget: {max_children: 7}
+    children: []
+    notes: "На 15.12 модулей L2 не заведено; тема «Память» обсуждается и узлом ещё не является."

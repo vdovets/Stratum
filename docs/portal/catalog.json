@@ -141,6 +141,14 @@
     },
     {
       "kind": "skill",
+      "slug": "zodchy",
+      "title": "Скилл zodchy — архитектурный диспетчер",
+      "since": "2026-12-15",
+      "summary": "Любая новая идея — карточка, проверки и вердикт; карта контура и журнал решений.",
+      "doc": ".agents/skills/zodchy/SKILL.md"
+    },
+    {
+      "kind": "skill",
       "slug": "deploy-check",
       "title": "Скилл deploy-check — чек-лист деплоя",
       "summary": "Бэкап, стенд, «да» владельца, журнал, проверка после.",

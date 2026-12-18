@@ -78,7 +78,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.46.1'
+VERSION = '1.47.0'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -202,6 +202,9 @@ h4 { font-size:12px; font-weight:normal; margin:16px 0 4px; color:#4a4a4a; }
 .guide ul, .guide ol { padding-left:20px; }
 pre.block { background:#f6f4ee; border:1px solid var(--line); padding:10px 12px; overflow:auto; font:11.5px/1.5 ui-monospace,Consolas,monospace; }
 blockquote { margin:12px 0; padding:8px 14px; border-left:3px solid var(--line); color:var(--muted); }
+.downloads { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 18px; }
+.downloads a { display:inline-block; padding:8px 12px; border:1px solid var(--accent); color:var(--accent); text-decoration:none; font:11.5px/1.4 ui-monospace,Consolas,monospace; }
+.downloads a:hover { background:var(--accent); color:#fff; }
 hr { border:0; border-top:1px solid var(--line); margin:22px 0; }
 td.d { color:var(--muted); }
 .pbar { margin:10px 0 16px; }
@@ -659,6 +662,22 @@ def page_guide():
             'каждая команда, нюансы и глоссарий. Читать целиком не обязательно — '
             'в начале оглавление.</p>' + toc + '<div class=guide>' + body_html + '</div>')
     return shell('Инструкция', 'бот · сценарии, кнопки, команды, глоссарий', body, 'guide.html')
+
+def page_mechanics():
+    src = open(os.path.join(REPO, 'docs', 'architecture', 'zodchy.md'), encoding='utf-8').read()
+    body_html, toc = md.render(src)
+    body = ('<p class=lead>Механика «Зодчий»: как новая мысль находит место в контуре, '
+            'что проверяется до решения и какие правила не дают проекту превратиться в ОС. '
+            'Протокол можно выгрузить и положить в новый проект.</p>'
+            '<div class=downloads>'
+            '<a href="zodchy-protocol.md" download>Выгрузить протокол</a>'
+            '<a href="zodchy-start.md" download>Промт для нового проекта</a>'
+            '<a href="zodchy-map.yaml" download>Карта spiral-ui (YAML)</a>'
+            '<a href="zodchy-map-template.yaml" download>Шаблон карты</a>'
+            '<a href="zodchy-card.md" download>Карточка идеи</a>'
+            '</div>' + toc + '<div class=guide>' + body_html + '</div>')
+    return shell('Механика «Зодчий»', 'архитектурный диспетчер контура · протокол и выгрузка',
+                 body, 'mechanics.html')
 
 def page_second_opinion():
     src = open(os.path.join(ROOT, 'second-opinion.md'), encoding='utf-8').read()
@@ -1801,6 +1820,14 @@ def main():
         open(os.path.join(OUT, 'admin.html'), 'w', encoding='utf-8').write(admin_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('admin.html: сборка не удалась —', exc)
+    open(os.path.join(OUT, 'mechanics.html'), 'w', encoding='utf-8').write(page_mechanics())
+    for src_name, dst_name in (
+            ('docs/architecture/zodchy.md', 'zodchy-protocol.md'),
+            ('docs/architecture/new-project-prompt.md', 'zodchy-start.md'),
+            ('docs/architecture/idea-card.md', 'zodchy-card.md'),
+            ('docs/architecture/map-template.yaml', 'zodchy-map-template.yaml'),
+            ('docs/architecture/map.yaml', 'zodchy-map.yaml')):
+        shutil.copyfile(os.path.join(REPO, src_name), os.path.join(OUT, dst_name))
     open(os.path.join(OUT, 'mobile.html'), 'w', encoding='utf-8').write(page_mobile())
     open(os.path.join(OUT, 'second-opinion.html'), 'w', encoding='utf-8').write(page_second_opinion())
     try:
