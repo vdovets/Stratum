@@ -9,7 +9,7 @@
  * SSH: STACK_AUDIT_SSH_KEY / STACK_AUDIT_SSH_HOST / STACK_AUDIT_SSH_PORT (по умолчанию
  * ops/ssh/id_ed25519_stratum, agent@82.23.177.216:2222). Скрипт только читает docker.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
@@ -56,8 +56,9 @@ function fmtPorts(c) {
   return out.sort().join(',') || '-'
 }
 
-/** Пути файлового restic-бэкапа (infra/backup/stratum-backup.sh, BACKUP_PATHS). */
-export const RESTIC_BACKUP_PATHS = [
+/** Пути файлового restic-бэкапа: читаются из infra/backup/stratum-backup.sh (BACKUP_PATHS),
+ *  чтобы список не дрейфовал; fallback — значения 18.12. */
+const DEFAULT_BACKUP_PATHS = [
   '/opt/stacks',
   '/srv/stratum/volume',
   '/opt/ops-runner',
@@ -65,6 +66,18 @@ export const RESTIC_BACKUP_PATHS = [
   '/etc/systemd/system',
   '/root/.config/rclone',
 ]
+function loadBackupPaths() {
+  try {
+    const text = readFileSync(join(ROOT, 'infra', 'backup', 'stratum-backup.sh'), 'utf8')
+    const m = /^BACKUP_PATHS="([^"]+)"/m.exec(text)
+    if (m) {
+      const list = m[1].split(/\s+/).filter(Boolean)
+      if (list.length) return list
+    }
+  } catch { /* fallback */ }
+  return DEFAULT_BACKUP_PATHS
+}
+export const RESTIC_BACKUP_PATHS = loadBackupPaths()
 
 function fmtMem(bytes) {
   if (!bytes) return '-'

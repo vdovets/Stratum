@@ -13,6 +13,10 @@ PASS_FILE="${RESTORE_DRILL_PASSWORD_FILE:-/root/.restic-pass}"
 RESTIC_BIN="${RESTORE_DRILL_RESTIC:-$(command -v restic || true)}"
 STATE_DIR="${RESTORE_DRILL_STATE_DIR:-/var/lib/stratum}"
 REPORT="${RESTORE_DRILL_REPORT:-$STATE_DIR/restore-drill-report.md}"
+PLANE_DB_CONTAINER="${PLANE_DB_CONTAINER:-plane-plane-db-1}"
+BTC_DB_CONTAINER="${BTC_DB_CONTAINER:-btc-db}"
+MINIO_CONTAINER="${PLANE_MINIO_CONTAINER:-plane-plane-minio-1}"
+MINIO_BUCKET="${PLANE_MINIO_BUCKET:-uploads}"
 FILES=(
   "/srv/stratum/volume/docs/runbook.md"
   "/opt/stacks/counter/data/counter.db"
@@ -79,6 +83,97 @@ done
 
 db="$tmp/opt/stacks/counter/data/counter.db"
 db_ok=no
+if [ -s "$db" ]; then
+  if python3 - "$db" >"$tmp/db.log" 2>&1 <<'PY'
+import sqlite3, sys
+con = sqlite3.connect('file:' + sys.argv[1] + '?mode=ro', uri=True)
+row = con.execute('PRAGMA integrity_check').fetchone()
+print(row[0] if row else 'no result')
+sys.exit(0 if row and row[0] == 'ok' else 1)
+PY
+  then db_ok=yes; fi
+fi
+
+# 2. Логические дампы БД (C3): restore в scratch-базу, прод-база не трогается.
+# При RESTORE_DRILL_DATA=1 отсутствие docker/контейнера/дампа — FAIL, а не skip:
+# drill обязан доказать восстановление, а не молча пройти.
+plane_ok=skip; btc_ok=skip; minio_ok=skip; plane_note="-"; btc_note="-"; minio_note="-"
+names=""
+if [ "${RESTORE_DRILL_DATA:-1}" = 1 ]; then
+  if command -v docker >/dev/null 2>&1; then
+    names=$(docker ps --format '{{.Names}}' 2>/dev/null || true)
+  else
+    plane_ok=no; plane_note="docker недоступен"
+  fi
+
+  pd=$(ls -1t /opt/stacks/plane/backups/plane-*.dump 2>/dev/null | head -1 || true)
+  if [ "$plane_note" = "docker недоступен" ]; then :
+  elif [ -z "$pd" ]; then
+    plane_ok=no; plane_note="нет дампа /opt/stacks/plane/backups/plane-*.dump"
+  elif ! printf '%s\n' "$names" | grep -qx "$PLANE_DB_CONTAINER"; then
+    plane_ok=no; plane_note="контейнер $PLANE_DB_CONTAINER не запущен"
+  else
+    if docker exec -i "$PLANE_DB_CONTAINER" pg_restore -l < "$pd" >/dev/null 2>&1 \
+      && printf '%s\n' 'DROP DATABASE IF EXISTS plane_restore_drill;' 'CREATE DATABASE plane_restore_drill;' \
+         | docker exec -i "$PLANE_DB_CONTAINER" sh -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -q' >/dev/null 2>&1 \
+      && docker exec -i "$PLANE_DB_CONTAINER" sh -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec pg_restore -U "$POSTGRES_USER" -d plane_restore_drill --no-owner --no-privileges' < "$pd" >"$tmp/plane-restore.log" 2>&1; then
+      pn=$(printf '%s\n' "select count(*) from information_schema.tables where table_schema='public';" \
+        | docker exec -i "$PLANE_DB_CONTAINER" sh -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec psql -U "$POSTGRES_USER" -d plane_restore_drill -tA' 2>/dev/null | tr -d ' ')
+      if [ "${pn:-0}" -gt 0 ]; then plane_ok=yes; plane_note="tables=$pn"; else plane_ok=no; plane_note="tables=0"; fi
+    else
+      plane_ok=no; plane_note="restore failed ($(basename "$pd"))"
+    fi
+    printf '%s\n' 'DROP DATABASE IF EXISTS plane_restore_drill;' \
+      | docker exec -i "$PLANE_DB_CONTAINER" sh -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec psql -U "$POSTGRES_USER" -d postgres -q' >/dev/null 2>&1 || true
+  fi
+
+  bd=$(ls -1t /opt/stacks/btc/backup/crypto-*.dump 2>/dev/null | head -1 || true)
+  if [ "$plane_note" = "docker недоступен" ]; then
+    btc_ok=no; btc_note="docker недоступен"
+  elif [ -z "$bd" ]; then
+    btc_ok=no; btc_note="нет дампа /opt/stacks/btc/backup/crypto-*.dump"
+  elif ! printf '%s\n' "$names" | grep -qx "$BTC_DB_CONTAINER"; then
+    btc_ok=no; btc_note="контейнер $BTC_DB_CONTAINER не запущен"
+  else
+    if docker exec -i "$BTC_DB_CONTAINER" pg_restore -l < "$bd" >/dev/null 2>&1 \
+      && docker exec "$BTC_DB_CONTAINER" psql -U crypto -d postgres -q -c 'DROP DATABASE IF EXISTS crypto_restore_drill' -c 'CREATE DATABASE crypto_restore_drill' >/dev/null 2>&1 \
+      && docker exec -i "$BTC_DB_CONTAINER" pg_restore -U crypto -d crypto_restore_drill --no-owner --no-privileges < "$bd" >"$tmp/btc-restore.log" 2>&1; then
+      bn=$(docker exec "$BTC_DB_CONTAINER" psql -U crypto -d crypto_restore_drill -tAc "select count(*) from information_schema.tables where table_schema='public'" 2>/dev/null | tr -d ' ')
+      if [ "${bn:-0}" -gt 0 ]; then btc_ok=yes; btc_note="tables=$bn"; else btc_ok=no; btc_note="tables=0"; fi
+    else
+      btc_ok=no; btc_note="restore failed ($(basename "$bd"))"
+    fi
+    docker exec "$BTC_DB_CONTAINER" psql -U crypto -d postgres -q -c 'DROP DATABASE IF EXISTS crypto_restore_drill' >/dev/null 2>&1 || true
+  fi
+fi
+
+# 3. MinIO-зеркало (C3): sha256-манифест + число файлов против живого бакета.
+if [ "${RESTORE_DRILL_DATA:-1}" = 1 ]; then
+  if [ ! -d /opt/stacks/plane/backups/minio/latest ]; then
+    minio_ok=no; minio_note="нет зеркала /opt/stacks/plane/backups/minio/latest"
+  else
+    md=/opt/stacks/plane/backups/minio
+    mf=$(find "$md/latest" -type f | wc -l | tr -d ' ')
+    if [ -f "$md/latest.sha256" ] && ( cd "$md/latest" && sha256sum -c ../latest.sha256 --quiet ) >"$tmp/minio-sha.log" 2>&1; then
+      if ! command -v docker >/dev/null 2>&1; then
+        minio_ok=no; minio_note="docker недоступен"
+      elif ! printf '%s\n' "$names" | grep -qx "$MINIO_CONTAINER"; then
+        minio_ok=no; minio_note="контейнер $MINIO_CONTAINER не запущен"
+      else
+        live_obj=$(docker exec "$MINIO_CONTAINER" sh -c 'mc alias set local http://localhost:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null 2>&1; mc ls --recursive "local/'"$MINIO_BUCKET"'" | wc -l' 2>/dev/null | tr -d ' ')
+        if [ -n "$live_obj" ] && [ "$mf" -eq "$live_obj" ]; then
+          minio_ok=yes; minio_note="files=$mf sha256=ok live=$live_obj"
+        else
+          minio_ok=no; minio_note="files=$mf live=${live_obj:-?}"
+        fi
+      fi
+    else
+      minio_ok=no; minio_note="sha256 не совпал"
+    fi
+  fi
+fi
+
+ok=no
 if [ -s "$db" ]; then
   if python3 - "$db" >"$tmp/db.log" 2>&1 <<'PY'
 import sqlite3, sys

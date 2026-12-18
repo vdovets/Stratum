@@ -1899,7 +1899,7 @@
       "path": "scripts/npm-admin-exposure.sh",
       "kind": "bash",
       "group": "скрипт",
-      "desc": "C2 R-28: убрать публичные NPM-хосты админок Portainer (`infra.offlinenet.io`) и",
+      "desc": "C2 R-28: убрать публичные NPM-хосты Portainer (infra.offlinenet.io) и code-server (code.offlinenet.io) из интернета (бэкап, выкл., проверка, откат).",
       "switchIds": []
     },
     {

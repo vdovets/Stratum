@@ -5,7 +5,7 @@
 # (из контейнера: ssh ... 'sudo -n bash -s -- --apply' < scripts/install-plane-data-backup.sh;
 # тогда источник — /srv/stratum/volume). Откат: --rollback <бэкап>; статус: --status.
 # Коды: 0 — ок; 1 — ошибка/откат; 2 — неверный вызов.
-set -uo pipefail
+set -euo pipefail
 
 MODE="${1:-}"; shift || true
 BACKUP_DIR=""
@@ -45,7 +45,7 @@ restore_from() {
     dst="${entry%%:*}"; entry="${entry#*:}"; src="${entry%%:*}"; mode="${entry##*:}"
     saved="$bak/$(echo "$dst" | tr '/' '_')"
     if [ -e "$saved" ]; then
-      mkdir -p "$(dirname "$dst")"; cp -a "$saved" "$dst"
+      mkdir -p "$(dirname "$dst")" || return 1; cp -a "$saved" "$dst" || return 1
     else
       rm -f "$dst"
     fi
@@ -71,10 +71,11 @@ do_apply() {
   local stamp bak entry dst src mode saved t
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   bak="$BACKUP_ROOT/${stamp}-plane-data-backup"
-  mkdir -p "$bak"; chmod 700 "$bak"
+  mkdir -p "$bak" || fail "не создать каталог бэкапа $bak"
+  chmod 700 "$bak" || fail "не выставить права на $bak"
   for entry in "${TARGETS[@]}"; do
     dst="${entry%%:*}"
-    if [ -e "$dst" ]; then cp -a "$dst" "$bak/$(echo "$dst" | tr '/' '_')"; fi
+    if [ -e "$dst" ]; then cp -a "$dst" "$bak/$(echo "$dst" | tr '/' '_')" || fail "не сбэкапить $dst"; fi
   done
   for t in "${TIMERS[@]}"; do
     { timer_state "$t"; echo; } > "$bak/$t.was-enabled"

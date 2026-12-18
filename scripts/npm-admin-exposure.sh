@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# C2 R-28: убрать публичные NPM-хосты админок Portainer (`infra.offlinenet.io`) и
-# code-server (`code.offlinenet.io`) из интернета. Выключает proxy_host в
+# C2 R-28: убрать публичные NPM-хосты Portainer (infra.offlinenet.io) и code-server (code.offlinenet.io) из интернета (бэкап, выкл., проверка, откат).
+# Выключает proxy_host в
 # database.sqlite, убирает его nginx-конфиг и перезагружает NPM; проверяет, что
 # снаружи эти хосты больше не отвечают приложением, а остальные сайты живы.
 # Доступ после меры — только через SSH-туннель/VPN к контейнеру (порты на хост
 # не опубликованы). 0 ИИ. Запуск на хосте stratum (root):
 #   bash scripts/npm-admin-exposure.sh --status|--apply|--rollback <бэкап>
-set -uo pipefail
+set -euo pipefail
 
 MODE="${1:-}"; shift || true
 BACKUP_DIR="${1:-}"
@@ -52,12 +52,18 @@ reload_npm() {
 restore_from() {
   local bak="$1" id
   [ -f "$bak/database.sqlite" ] || fail "в бэкапе нет database.sqlite: $bak"
-  cp -a "$bak/database.sqlite" "$DB" || fail "не вернуть database.sqlite"
-  chmod 600 "$DB" 2>/dev/null || true
+  python3 - "$bak/database.sqlite" "$DB" <<'PY' || fail "не вернуть database.sqlite (sqlite backup)"
+import sqlite3, sys
+src = sqlite3.connect('file:' + sys.argv[1] + '?mode=ro', uri=True)
+dst = sqlite3.connect(sys.argv[2], timeout=30)
+src.backup(dst)
+dst.close(); src.close()
+PY
+  chmod 600 "$DB" || fail "не выставить права на database.sqlite"
   for f in "$bak"/proxy_host-*.conf; do
     [ -f "$f" ] || continue
     id="${f##*/proxy_host-}"; id="${id%.conf}"
-    cp -a "$f" "$CONF_DIR/$id.conf" || fail "не вернуть конфиг $id"
+    [ -f "$CONF_DIR/$id.conf" ] || cp -a "$f" "$CONF_DIR/$id.conf" || fail "не вернуть конфиг $id"
   done
   reload_npm || fail "nginx не перезапустился после отката"
 }
@@ -80,7 +86,8 @@ do_apply() {
 
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   bak="$BACKUP_ROOT/${stamp}-npm-admin-exposure"
-  mkdir -p "$bak"; chmod 700 "$bak"
+  mkdir -p "$bak"
+  chmod 700 "$bak"
   # Согласованный бэкап SQLite через backup API (файл копируется на работающем NPM).
   python3 - "$DB" "$bak/database.sqlite" <<'PY' || fail "бэкап database.sqlite не прошёл"
 import sqlite3, sys
@@ -94,7 +101,7 @@ PY
   for f in "$CONF_DIR"/*.conf; do
     [ -f "$f" ] || continue
     if grep -qE 'server_name[^;]*(infra\.offlinenet\.io|code\.offlinenet\.io)' "$f" 2>/dev/null; then
-      cp -a "$f" "$bak/proxy_host-${f##*/}"
+      cp -a "$f" "$bak/proxy_host-${f##*/}" || fail "бэкап конфига ${f##*/} не прошёл"
     fi
   done
   printf '%s\n' "$json" > "$bak/affected.json"
@@ -131,9 +138,7 @@ PY
   local bad=0 h c
   for h in "${HOSTS[@]}"; do
     c=$(http_code "$h")
-    case "$c" in
-      200|301|302) echo "всё ещё публичен: $h -> $c" >&2; bad=1 ;;
-    esac
+    if [ "$c" != 404 ]; then echo "ожидали 404 (хост выключен), получили $h -> $c" >&2; bad=1; fi
   done
   c=$(http_code core.offlinenet.io)
   case "$c" in
