@@ -34,7 +34,7 @@ test('financeData returns snapshot, pricing metadata and provider balance withou
       },
     })
     assert.equal(result.ok, true)
-    assert.equal(result.version, '0.9.1')
+    assert.equal(result.version, '0.9.2')
     assert.equal(result.snapshot.schema, 'finance-snapshot/1')
     assert.equal(result.pricing.source, 'https://example.test/prices')
     assert.equal(result.balances.length, 1)

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, utimesSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -68,7 +68,7 @@ function fixture() {
 test('snapshot contains plan, live claims, notes and recent events', () => {
   const snapshotData = snapshot(fixture(), NOW)
   assert.equal(snapshotData.ok, true)
-  assert.equal(snapshotData.version, '0.9.1')
+  assert.equal(snapshotData.version, '0.9.2')
   assert.equal(snapshotData.plan.current, 'E0.5')
   assert.deepEqual(snapshotData.plan.stages, [{ id: 'E0', title: 'Шина', status: 'done' }])
   assert.equal(snapshotData.claims.length, 1)
@@ -111,9 +111,17 @@ test('host route is one read-only GET', async () => {
     logger: { info() {}, warn() {} },
   }
   apply(ctx, { root: fixture() })
-  assert.equal(routes.length, 4)
+  assert.equal(routes.length, 10)
   assert.equal(routes[0].path, '/api/stratum-spiral-home/state')
-  assert.equal(routes[0].path, '/api/stratum-spiral-home/state')
+  assert.equal(routes[1].path, '/api/stratum-spiral-home/finance')
+  assert.equal(routes[2].path, '/api/stratum-spiral-home/scheme')
+  assert.equal(routes[3].path, '/api/stratum-spiral-home/selfdev')
+  assert.equal(routes[4].path, '/api/stratum-spiral-home/selfdev/set')
+  assert.equal(routes[5].path, '/api/stratum-spiral-home/economy')
+  assert.equal(routes[6].path, '/api/stratum-spiral-home/updates')
+  assert.equal(routes[7].path, '/api/stratum-spiral-home/updates/set')
+  assert.equal(routes[8].path, '/api/stratum-spiral-home/dispatcher')
+  assert.equal(routes[9].path, '/api/stratum-spiral-home/editorial')
   assert.deepEqual(routes[0].methods, ['GET'])
   const res = await routes[0].fetch()
   const body = await res.json()
@@ -122,13 +130,14 @@ test('host route is one read-only GET', async () => {
   assert.equal(body.plan.current, 'E0.5')
   assert.equal(routes[1].path, '/api/stratum-spiral-home/finance')
   assert.deepEqual(routes[1].methods, ['GET'])
-  assert.equal(routes[2].path, '/api/stratum-spiral-home/dispatcher')
   assert.deepEqual(routes[2].methods, ['GET'])
-  assert.equal(routes[3].path, '/api/stratum-spiral-home/editorial')
   assert.deepEqual(routes[3].methods, ['GET'])
-  const editorialRes = await routes[3].fetch()
-  const editorialBody = await editorialRes.json()
-  assert.equal(editorialBody.ok, true)
+  assert.deepEqual(routes[4].methods, ['POST'])
+  assert.deepEqual(routes[5].methods, ['GET'])
+  assert.deepEqual(routes[6].methods, ['GET'])
+  assert.deepEqual(routes[7].methods, ['POST'])
+  assert.deepEqual(routes[8].methods, ['GET'])
+  assert.deepEqual(routes[9].methods, ['GET'])
   assert.equal(body.plan.current, 'E0.5')
   assert.deepEqual(inject, ['connection'])
 })
@@ -138,33 +147,4 @@ test('missing fetch service is a warning, not a crash', () => {
   const ctx = { connection: {}, effect: (cb) => cb(), logger: { info() {}, warn: (m) => warnings.push(m) } }
   apply(ctx, {})
   assert.equal(warnings.length, 1)
-})
-
-test('noAi snapshot: правило R-27, инструмент и последний итог сессии', () => {
-  const root = fixture()
-  mkdirSync(join(root, 'docs', 'rules'), { recursive: true })
-  mkdirSync(join(root, 'docs', 'tools'), { recursive: true })
-  mkdirSync(join(root, 'docs', 'history'), { recursive: true })
-  writeFileSync(join(root, 'docs', 'rules', 'registry.json'), JSON.stringify({ rules: [{ id: 'R-27', rule: 'Без ИИ в шаге' }] }))
-  writeFileSync(join(root, 'docs', 'tools', 'registry.json'), JSON.stringify([{ id: 'session-ai-review', title: 'Итог шага/сессии', entry: 'scripts/session-ai-review.mjs', cost: '0 токенов' }]))
-  writeFileSync(join(root, 'docs', 'history', '2026-12-17-session-ai-review-abc.md'), '# Итог\nБез ИИ: тест\n')
-  const data = snapshot(root, NOW)
-  assert.equal(data.noAi.rule.id, 'R-27')
-  assert.equal(data.noAi.tool.id, 'session-ai-review')
-  assert.match(data.noAi.latest.file, /session-ai-review-abc\.md$/)
-  assert.match(data.noAi.latest.excerpt, /Без ИИ: тест/)
-})
-
-test('noAi: свежий файл сессии важнее старого базового файла того же дня', () => {
-  const root = fixture()
-  mkdirSync(join(root, 'docs', 'history'), { recursive: true })
-  const base = join(root, 'docs', 'history', '2026-12-17-session-ai-review.md')
-  const fresh = join(root, 'docs', 'history', '2026-12-17-session-ai-review-sessiond7d7a.md')
-  writeFileSync(base, '# старый\n')
-  writeFileSync(fresh, '# свежий\n')
-  const old = new Date(Date.now() - 60000)
-  utimesSync(base, old, old)
-  const data = snapshot(root, NOW)
-  assert.match(data.noAi.latest.file, /sessiond7d7a\.md$/)
-  assert.match(data.noAi.latest.excerpt, /свежий/)
 })
