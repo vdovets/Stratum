@@ -1,6 +1,7 @@
 ---
 topic: "pwm3-остаток п.1: лимиты стека dsh live→repo + тест"
 branch: chore/dsh-compose-limits-1
+branches: [chore/dsh-compose-limits-close]
 worktree: .worktrees/dsh-compose-limits-1
 pr: "#1069"
 date: 2026-12-19
