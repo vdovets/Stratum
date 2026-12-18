@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:18:35.381Z",
-  "commit": "a85e53d7",
+  "generatedAt": "2026-12-18T18:19:54.926Z",
+  "commit": "92b04e8c",
   "totals": {
     "files": 2294,
-    "bytes": 21543448,
+    "bytes": 21543272,
     "byType": {
       "docs": 1065,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8149317,
+      "docs": 8149141,
       "other": 225645,
       "config": 785470,
       "code": 4295591,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "b63bd03f1add991a749272ecbbd172c3b85a4710dd5f0f277851a9cc3d4d38b5"
+    "hash": "e2bd79816ea53f6671ce86252bd3ae06a60a48158664542956f46332059a207d"
   },
   "modules": [
     {
@@ -5783,8 +5783,8 @@
     {
       "path": "docs/sessions/2026-12-18-r28-second-opinion.md",
       "type": "docs",
-      "bytes": 2945,
-      "sha256": "5bbfb9f42d91b79a7d3edd640eabade0f8e4d6e5272414c51a8c7df2e2381596"
+      "bytes": 2942,
+      "sha256": "0678cc48a7284f58b06b44115eadba1cfcc9b551d12803e80879863f66c6c9ac"
     },
     {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
@@ -5873,8 +5873,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2199,
-      "sha256": "bba77c083a28502ffc531f6b62335e19c8db46864e16c199ce599dfa5f37ee3b"
+      "bytes": 2026,
+      "sha256": "c7861008faabf49a31eb3188d23780d3078fc1ce1485633515e7d22f12c72075"
     },
     {
       "path": "docs/share-sheet-ios.md",
