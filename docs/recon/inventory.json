@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:43:52.647Z",
-  "commit": "0b2a39de",
+  "generatedAt": "2026-12-18T18:48:56.290Z",
+  "commit": "743728b2",
   "totals": {
     "files": 2300,
-    "bytes": 21562901,
+    "bytes": 21562701,
     "byType": {
       "docs": 1070,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8161895,
+      "docs": 8161695,
       "other": 225645,
       "config": 785700,
       "code": 4299992,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5b13e6340cfa2fbc020bfd1908b82d8a55ebee0c7978a2c0b794706f73e60548"
+    "hash": "3a0ecfbf01c3fcfdf26a11facc5a60c706f6b3b0989014157d529cab5296de19"
   },
   "modules": [
     {
@@ -5771,8 +5771,8 @@
     {
       "path": "docs/sessions/2026-12-18-order-cleanup.md",
       "type": "docs",
-      "bytes": 2880,
-      "sha256": "150c7b24b058781e174978976e9212b56a59e952f991c62b71be45c67d828c35"
+      "bytes": 2902,
+      "sha256": "e31dde03b0c4a2df71f3f9cfb756ca06d9855744afb6f44c90f08c13e3d99a86"
     },
     {
       "path": "docs/sessions/2026-12-18-pr-ready-artifacts.md",
@@ -5903,8 +5903,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2053,
-      "sha256": "ec4bbcc2d75f46c5e9de493ebcc3cadf0685cb1a0605a9f4b7cbff0303cf4a9f"
+      "bytes": 1831,
+      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
     },
     {
       "path": "docs/share-sheet-ios.md",
