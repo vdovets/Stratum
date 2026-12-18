@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Plane MinIO mirror at 03:05 (before stratum-backup 03:30)
+
+[Timer]
+OnCalendar=*-*-* 03:05:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

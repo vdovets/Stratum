@@ -411,3 +411,19 @@ research-заметки восстанавливаются и проверяют
   вручную восстановлен снимок `a073304d`: 3/3 файла (166 651 Б), sha256 — match,
   `counter.db` integrity — ok, длительность 1 с; отчёт `docs/reports/restore-drill-2026-12-17.md`,
   история — `docs/history/2026-12-17-restore-drill.md`; бэкап установки `20261217T091916Z-restore-drill`.
+
+## Логические дампы и MinIO mirror (18.12.2026, C3 R-28)
+
+- Plane Postgres: таймер `plane-db-dump.timer` (ежедневно 03:00, до restic 03:30) —
+  `/usr/local/bin/plane-db-dump.sh` делает `pg_dump -Fc`, проверяет размер и `pg_restore -l`,
+  хранит 7 дампов в `/opt/stacks/plane/backups` (входит в restic).
+- Plane MinIO: таймер `plane-minio-mirror.timer` (03:05) — `mc mirror` бакета `uploads`
+  в `/opt/stacks/plane/backups/minio/latest` + sha256-манифест, число файлов сверяется с живым бакетом.
+- BTC Postgres: прежний `btc-db-dump.timer` (03:10, 7 дампов в `/opt/stacks/btc/backup`).
+- Проверка восстановлением: `restore-drill.timer` теперь ежемесячно (15-е 04:30) —
+  restic-файлы + restore дампов Plane/BTC в scratch-базы (прод-базы не трогаются) +
+  sha256/объекты MinIO; отчёт `/var/lib/stratum/restore-drill-report.md`.
+- Установка/откат: `bash scripts/install-plane-data-backup.sh --apply|--status|--rollback <бэкап>`;
+  списки/статусы — `docs/tasks/registry.json` и вкладка «Задачи».
+- Остаток: off-host/append-only ключи (пароль restic и токен Диска — копия у владельца),
+  PITR/WAL — отдельным решением (RPO до 24 ч).

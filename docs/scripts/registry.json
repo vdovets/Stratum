@@ -1304,6 +1304,13 @@
       ]
     },
     {
+      "path": "scripts/install-plane-data-backup.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка ежедневных дампов Plane (Postgres + MinIO mirror) на хост stratum",
+      "switchIds": []
+    },
+    {
       "path": "scripts/install-restore-drill.sh",
       "kind": "bash",
       "group": "скрипт",
@@ -1886,6 +1893,13 @@
       "kind": "node",
       "group": "тест",
       "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/npm-admin-exposure.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "C2 R-28: убрать публичные NPM-хосты Portainer (infra.offlinenet.io) и code-server (code.offlinenet.io) из интернета (бэкап, выкл., проверка, откат).",
       "switchIds": []
     },
     {

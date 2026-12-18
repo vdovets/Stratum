@@ -48,7 +48,19 @@ env→files понижено); live-меры не применялись.
   агента/ботов/общего workspace и памяти; env→file для ключа — косметика; нужны least-privilege
   MCP-токены, key-injecting proxy, egress allowlist, non-root/read-only; тестовый бот без лимита RAM.
 **Интернет-брифы C3–C5 (18.12):** C3 — PostgreSQL 15 PITR (https://www.postgresql.org/docs/15/continuous-archiving.html): WAL + base backup для PITR, pg_dump — логический и не часть continuous archiving; C4 — Docker image pull (https://docs.docker.com/reference/cli/docker/image/pull/) + OWASP Docker cheat sheet: pin by digest/immutable, healthcheck/limits; C5 — OWASP LLM01 (https://genai.owasp.org/llmrisk/llm01-prompt-injection/) + MCP Security Best Practices (https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices): prompt injection и scope minimization/token passthrough.
-Основание 4 мнений: «да» владельца 18.12 («получи сам 2 мнение на все да»), бюджет T3 с резервом. C3–C5: ADR-lite — следующий шаг.
+Основание 4 мнений: «да» владельца 18.12 («получи сам 2 мнение на все да»), бюджет T3 с резервом.
+
+**Обновлено 18.12 (C3–C5, исполнение по «на все да, на все автомерж»):** ADR-lite приняты,
+статус `accepted`: `docs/decisions/2026-12-18-c3-backup.md` (логические дампы Plane/BTC, MinIO
+mirror, restore-тест в scratch-базы, ежемесячный drill; остаток — off-host/append-only ключи),
+`docs/decisions/2026-12-18-c4-updates.md` (внешний heartbeat — отложено с триггером, digest-pin —
+отдельным окном, autoheal действует только по метке `autoheal` — меток нет, инвентарь расширен),
+`docs/decisions/2026-12-18-c5-agent.md` (least-privilege токены, key-injecting proxy, egress,
+non-root, разделение workspace — отдельными PR/окнами; лимит памяти тест-бота — в compose).
+C2: публичные NPM-хосты Portainer (`infra.offlinenet.io`) и code-server (`code.offlinenet.io`)
+выключаются скриптом `scripts/npm-admin-exposure.sh --apply` (бэкап БД/конфигов NPM, проверка,
+откат; доступ — SSH-туннель/VPN). Инвентарь (`stack-audit-inventory`) показывает лимиты, RO, сети,
+имена env-ключей и named volumes с покрытием restic.
 
 ## Матрица
 
@@ -108,9 +120,9 @@ C1-пункты (конфиг `ingress`, статика `school`/`spiral-site`/`
 ## Очередь и бюджет
 
 1. C2 (доступы/секреты/привилегии) — факты/интернет-бриф/ADR 18.12; второе мнение получено `inbox/second-opinion-2026-12-18-c2-access-answer.md`; ADR — `accepted` с новыми условиями, live-меры — отдельными PR/окнами.
-2. C3 (данные/бэкапы/БД) — факты + второе мнение 18.12 (`inbox/second-opinion-2026-12-18-c3-backup-answer.md`), интернет-бриф есть; nightly не берёт named volumes напрямую, разовый payload 17.12 в restic, restore-drill — 3 файла (SQLite), без Postgres/MinIO; нужен ADR-lite, регулярные дампы/restore.
-3. C4 (обновления/наблюдаемость) — факты + второе мнение 18.12 (`inbox/second-opinion-2026-12-18-c4-updates-answer.md`), интернет-бриф есть; нужен ADR-lite, внешний heartbeat, digest-pin, autoheal off для stateful; сюда же T1-статика `school`/`spiral-site`/`stub` (без 2 мнения).
-4. C5 (LLM/агент/MCP) — факты + второе мнение 18.12 (`inbox/second-opinion-2026-12-18-c5-agent-answer.md`), интернет-бриф есть; нужен ADR-lite, least-privilege MCP-токены, key-injecting proxy, egress allowlist, workspace separation.
+2. C3 (данные/бэкапы/БД) — ADR-lite принят (`docs/decisions/2026-12-18-c3-backup.md`), контур дампов/зеркала/restore-теста подготовлен скриптом `scripts/install-plane-data-backup.sh`; live-применение и история `docs/history/2026-12-18-c3-backup.md` — после мержа.
+3. C4 (обновления/наблюдаемость) — ADR-lite принят (`docs/decisions/2026-12-18-c4-updates.md`); внешний heartbeat — отложено с триггером (нет внешнего канала), digest-pin — отдельным окном, autoheal не трогает stateful (меток `autoheal` нет); T1-статика `school`/`spiral-site`/`stub` — хвост.
+4. C5 (LLM/агент/MCP) — ADR-lite принят (`docs/decisions/2026-12-18-c5-agent.md`); лимит памяти тест-бота (`mem_limit: 1g`) — в compose; least-privilege MCP-токены, key-injecting proxy, egress allowlist, non-root/workspace separation — отдельными PR/окнами.
 5. Повтор pwm3 end-to-end (сеть/DNS) — после «да» владельца; **обновлено 18.12:** pwm3 применён (16:10:22Z, рестарт 16:10:37Z), сам повтор end-to-end ещё ждёт «да».
 
 Без отдельного «да»/бюджета в одной сессии — не больше одного второго мнения;

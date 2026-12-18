@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Plane DB dump at 03:00 (before stratum-backup 03:30)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
