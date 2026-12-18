@@ -7,8 +7,8 @@ status: в работе
 state: active
 last-touched: 2026-12-18
 date: 2026-12-18
-guards: pending
-приёмка: 5 вопросов, написаны до кода (inbox/acceptance/2026-12-18-session-debts-guardfacts.md)
+guards: ревью Standards 2, Spec 3; логик 2 (P1 1), навигатор 4 (P1 1), методист 3 (P1 0) — исправлено
+приёмка: 6 вопросов, написаны до кода (inbox/acceptance/2026-12-18-session-debts-guardfacts.md)
 долгов заведено: 0 / в очередь: 0
 ---
 # Сессия 2026-12-18 — долги сессии: guard-facts + live resolver_timeout
@@ -21,9 +21,9 @@ guards: pending
 3. Стражи/PR/автомердж/закрытие — pending
 Портал: `portal-sync --check` — по диффу источников
 ## Проверки
-- Live NPM: `--check` ок (23/23, resolver_timeout 2s, resolver только 127.0.0.11); `nginx -T` строки 210/801. Тесты: guard-facts 7/7, keepalive 16/16; сеть-dns согласован.
+- Live NPM применён 18.12: `--check` ок (23/23, resolver_timeout 2s, resolver только 127.0.0.11); `nginx -T` строки 210/801. Тесты: guard-facts 7/7, keepalive 16/16; сеть-dns согласован.
 ## Сомнения
-- live-бэкап `20261218T181501Z-npm-upstream`; откат `--rollback`/`rollback.sh` в нём.
+- live-бэкап `20261218T181501Z-npm-upstream`; откат `--rollback`/`rollback.sh` в нём; `active.md` держит сосед session-f019 (общий сгенерированный), правил свою строку, заметка отправлена.
 ## Публикация
 нет
 ## Дифф

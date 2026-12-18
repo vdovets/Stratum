@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:21:48.846Z",
-  "commit": "565c6bd7",
+  "generatedAt": "2026-12-18T18:24:10.242Z",
+  "commit": "40b1799d",
   "totals": {
     "files": 2295,
-    "bytes": 21547734,
+    "bytes": 21548049,
     "byType": {
       "docs": 1066,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8151740,
+      "docs": 8152055,
       "other": 225645,
       "config": 785470,
       "code": 4296595,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ea9ba5b384fe9b0cd161f3b5ac96366bb66938f4fd445d922ed1e20f752d90b4"
+    "hash": "b64f9d887aab6bd75a9f2da72e77f8ffc00828be0a47a5cd99f12574903b2419"
   },
   "modules": [
     {
@@ -5795,8 +5795,8 @@
     {
       "path": "docs/sessions/2026-12-18-session-debts-guardfacts.md",
       "type": "docs",
-      "bytes": 2065,
-      "sha256": "20388831f2f5f615d0ab45123be15b2798a4d2408e12ab184808a0aed5d16544"
+      "bytes": 2380,
+      "sha256": "f0a11264d36dd2b093164825c790b69f5263311947818aaf2dfe70aa32972b43"
     },
     {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
