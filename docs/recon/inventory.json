@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:12:56.266Z",
-  "commit": "ad6d7aa1",
+  "generatedAt": "2026-12-18T18:13:05.675Z",
+  "commit": "ed7f88ba",
   "totals": {
     "files": 2292,
-    "bytes": 21531215,
+    "bytes": 21531229,
     "byType": {
       "docs": 1063,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8137084,
+      "docs": 8137098,
       "other": 225645,
       "config": 785470,
       "code": 4295591,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "7cbb8f728007549e6269292dff36be73e70638136d35af683c009ff5703449b6"
+    "hash": "f20ee3fdf5efc89eeb7fdf02abd9cbf8fe5e76bbc6cb9266ce5553f744457aec"
   },
   "modules": [
     {
@@ -5843,8 +5843,8 @@
     {
       "path": "docs/sessions/2026-12-19-dsh-ip-e2e-2.md",
       "type": "docs",
-      "bytes": 3841,
-      "sha256": "70936c3a3d124207e77327b95f63ec0fa4b5f4b02b074c5d2cd8b0dc8024b423"
+      "bytes": 3849,
+      "sha256": "75329b49204d80e56beaf1e5125e887122124af5b35dc2ff141fc00e9c784cd2"
     },
     {
       "path": "docs/sessions/2026-12-19-portal-1472.md",
@@ -5861,8 +5861,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2020,
-      "sha256": "5fc2ede7ef424c3006f07eb47371821aa2d31f81f03edbdddc44949b5ed932cf"
+      "bytes": 2026,
+      "sha256": "c7861008faabf49a31eb3188d23780d3078fc1ce1485633515e7d22f12c72075"
     },
     {
       "path": "docs/share-sheet-ios.md",
