@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:23:42.146Z",
-  "commit": "b85750ec",
+  "generatedAt": "2026-12-18T17:25:45.144Z",
+  "commit": "03343d9b",
   "totals": {
     "files": 2272,
-    "bytes": 21439466,
+    "bytes": 21439275,
     "byType": {
       "docs": 1049,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 96
     },
     "typeBytes": {
-      "docs": 8124750,
+      "docs": 8124559,
       "other": 225645,
       "config": 783003,
       "code": 4283301,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "faeb1b404028a5eced512ed02d6ef82e225ba5f4fcb937eb7004df5612fed745"
+    "hash": "3d483fb2a2641bad8dae67f4ae72f2f304d972c2b2be023ba570dc6551c602ac"
   },
   "modules": [
     {
@@ -1943,8 +1943,8 @@
     {
       "path": "docs/history/2026-12-19-compose-parity-guard.md",
       "type": "docs",
-      "bytes": 1631,
-      "sha256": "2c08d5873c038b8093c1373ed042dd1c953d75139159aaf225759b2eadfa58df"
+      "bytes": 1606,
+      "sha256": "35b7bf9b3b5b5e245fbf79ea9fccae8292b77aa8b5d24fbddc2bbf5a04d6bf10"
     },
     {
       "path": "docs/history/2026-12-19-dsh-compose-limits.md",
@@ -5759,8 +5759,8 @@
     {
       "path": "docs/sessions/2026-12-19-compose-parity-guard.md",
       "type": "docs",
-      "bytes": 3204,
-      "sha256": "fd151df066f45570ae28105dd1d24d69a11d8ef6bd9ad6b85663fec380e3fffd"
+      "bytes": 3225,
+      "sha256": "ac8ecc57b4d6350fd026d6dae67a0703789b5146962fb24b59a9f1c02b5a19aa"
     },
     {
       "path": "docs/sessions/2026-12-19-dsh-compose-limits.md",
@@ -5777,8 +5777,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 51483,
-      "sha256": "2aee0f2c342b42f56a3013256e74c1317625b775b54345f24b13d730ce2a0d59"
+      "bytes": 51296,
+      "sha256": "98e3273d31b950b9c8139c92773cb33b4a4edf19eb761e88d928271c99ab7736"
     },
     {
       "path": "docs/share-sheet-ios.md",
