@@ -54,12 +54,14 @@ export function buildAudit({ report, budget, finance, generatedAt = new Date().t
   const costEstimate = financeTotals && num(financeTotals.costUsd) !== null
     ? {
         usd: financeTotals.costUsd,
+        perRequest: num(financeTotals.pricedRequests) > 0 ? financeTotals.costUsd / financeTotals.pricedRequests : null,
+        perSession: num(financeTotals.sessions) > 0 ? financeTotals.costUsd / financeTotals.sessions : null,
         currency: 'USD',
         source: 'var/finance/snapshot.json',
         period: finance.period || null,
         note: 'стоимость из финансового снимка; период может отличаться от окна аудита',
       }
-    : { usd: null, currency: 'USD', source: null, note: 'нет цены/снимка — не оцениваем' }
+    : { usd: null, perRequest: null, perSession: null, currency: 'USD', source: null, note: 'нет цены/снимка — не оцениваем' }
   const schemaTokens = num(report.schema?.total) ?? 0
   const advice = []
   if (byServer.some((x) => x.name.startsWith('mcp:') && x.tokens > 2000)) advice.push('MCP-схема > 2k токенов: рассмотреть шлюз/пресеты (E6.14).')
@@ -70,6 +72,7 @@ export function buildAudit({ report, budget, finance, generatedAt = new Date().t
   if (!advice.length) advice.push('Явных аномалий по текущим данным нет; смотреть детали ниже.')
   return {
     ok: true,
+    sessions: Array.isArray(report.sessions) ? report.sessions.slice(0, 10) : [],
     schema: SCHEMA,
     generatedAt,
     windowDays: num(report.windowDays) ?? windowDays,
@@ -85,7 +88,7 @@ export function buildAudit({ report, budget, finance, generatedAt = new Date().t
     schemaTotal: schemaTokens,
     byPromptPart,
     costEstimate,
-    advice,
+    advice: advice.slice(0, 5),
     empty: null,
   }
 }
