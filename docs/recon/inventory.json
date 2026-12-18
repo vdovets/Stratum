@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T16:46:58.043Z",
-  "commit": "9681401d",
+  "generatedAt": "2026-12-18T16:53:16.973Z",
+  "commit": "27f6b5ed",
   "totals": {
     "files": 2257,
-    "bytes": 21381922,
+    "bytes": 21381965,
     "byType": {
       "docs": 1038,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8091928,
+      "docs": 8091971,
       "other": 224935,
       "config": 780997,
       "code": 4274070,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "b3ad67e303c0d409c6c20db36f72c828f73f3cd3f4d876a13a983bab4e178025"
+    "hash": "c8d1cfd122fd6ed5f6ec7398cc4b9df9d6c387ecad988522fc2b9d3127a810bf"
   },
   "modules": [
     {
@@ -5705,8 +5705,8 @@
     {
       "path": "docs/sessions/2026-12-19-dsh-compose-limits.md",
       "type": "docs",
-      "bytes": 2811,
-      "sha256": "aa7279a053cfc2805c09cc02d8e4359affbdecfac899773cdf27a6f76777864d"
+      "bytes": 2854,
+      "sha256": "a4423e896604dcd0919dd0def4c923871dd65997cd09bfef1a39cd349fef55e7"
     },
     {
       "path": "docs/sessions/active.md",
