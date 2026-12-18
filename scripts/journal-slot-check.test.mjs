@@ -14,7 +14,9 @@ import {
   formatMissRow,
   missCause,
   sanitizeReason,
+  slotCard,
 } from './journal-slot-check.mjs'
+import { checkCard } from './check-session-card.mjs'
 
 const LOG = [
   '# Журнал выпусков',
@@ -121,4 +123,12 @@ test('checkJournalSlot: без ошибки в сессиях причина ч�
   assert.equal(res.missed, true)
   assert.equal(res.error, null)
   assert.match(res.row, /причина не установлена/)
+})
+
+test('slotCard: карточка автоматического PR проходит скелет', () => {
+  const text = slotCard({ slot: { date: '2026-12-15', time: '12:00' }, reason: '402 QUOTA: битый\nбаланс' })
+  assert.match(text, /^branch: docs\/journal-slot-2026-12-15-12$/m)
+  assert.equal(checkCard(text, 'slot-card').length, 0)
+  assert.ok(text.split('\n').length <= 41)
+  assert.match(text, /402 QUOTA/)
 })
