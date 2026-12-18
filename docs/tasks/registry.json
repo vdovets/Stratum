@@ -93,6 +93,15 @@
       "note": "остаётся за ИИ: текст"
     },
     {
+      "id": "journal-slot-check",
+      "title": "Сторож слотов журнала",
+      "kind": "host",
+      "schedule": "ежедневно 01:15 и 13:15 МСК",
+      "command": "node scripts/journal-slot-check.mjs --apply --tg",
+      "note": "systemd-таймер (infra/reglament): сверяет editorial-log со слотами 00:00/12:00; причина из turn/end (402 QUOTA и др.), строка «пропуск» через PR и Telegram-алерт; 0 ИИ",
+      "unit": "journal-slot-check.timer"
+    },
+    {
       "id": "journal-tests",
       "title": "Полигон журнала",
       "kind": "host",

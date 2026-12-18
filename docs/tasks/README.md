@@ -62,6 +62,7 @@ PR; очередь не правится, перенесённое помнит 
 изменении снимка — patch-бамп версии портала, CHANGELOG, PR и деплой портала; без изменений — тишина),
 `journal-polygon.timer` (01:00 и 13:00 — `scripts/journal-test.sh` в Playwright-контейнере:
 `journal/test-status.json` + `test-findings.json` → PR и деплой портала; новые FAIL — находки, не чинятся),
+`journal-slot-check.timer` (01:15 и 13:15 — сторож слотов 00:00/12:00: нет строки в editorial-log → причина из turn/end (402 QUOTA и др.), строка «пропуск» через PR и Telegram-алерт; 0 ИИ),
 `first-runs-remind.timer` (одноразово 16.12 09:30 CET — напоминание без ИИ проверить первые
 прогоны analytics-refresh и journal-polygon; тема «Хост» + `stratum@stratum.is`),
 `github-cycle.timer` (ежедневно 09:30 — механическая часть GitHub-цикла: rules-check,

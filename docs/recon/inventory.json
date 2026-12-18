@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T16:33:32.520Z",
-  "commit": "48001771",
+  "generatedAt": "2026-12-18T16:34:56.991Z",
+  "commit": "e23fd522",
   "totals": {
-    "files": 2247,
-    "bytes": 21320071,
+    "files": 2252,
+    "bytes": 21347897,
     "byType": {
-      "docs": 1033,
+      "docs": 1034,
       "other": 35,
-      "config": 260,
-      "code": 436,
-      "tests": 288,
+      "config": 262,
+      "code": 437,
+      "tests": 289,
       "assets": 98,
       "data": 2,
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8075360,
+      "docs": 8078713,
       "other": 224935,
-      "config": 778275,
-      "code": 4249506,
-      "tests": 1634137,
+      "config": 779842,
+      "code": 4266584,
+      "tests": 1639965,
       "assets": 5820420,
       "data": 165246,
       "shell": 372192
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "053a1c829aeed320f64d502f3b46be76a6ac997ed23c93e52c22b3b77309861c"
+    "hash": "c646f8ea4ceabc294d6e1a33c7c374e8531216f08d6a8a0adadc20d9b749a9e4"
   },
   "modules": [
     {
@@ -1121,8 +1121,8 @@
     {
       "path": "docs/editorial.md",
       "type": "docs",
-      "bytes": 12710,
-      "sha256": "7b8aea3c4a739eb596b24145f1487b846fb1bb56fbaea6b550089dfe2583430b"
+      "bytes": 13191,
+      "sha256": "54af4733c737afe19b0b559a1b70be0f9b6bf18c56350b870e252663a08b3ac1"
     },
     {
       "path": "docs/experience/README.md",
@@ -3749,8 +3749,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 102615,
-      "sha256": "db1c1298b61257a971a144bb01e24fd1b345da8f99f4498e211269ba5153242b"
+      "bytes": 103045,
+      "sha256": "231c9490550f6a4f647c0cdf517e43b26e82db353227a2dda316284bb7eb2d42"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5571,6 +5571,12 @@
       "sha256": "f1257b4d632777ce12fc52e71bdaafc3ff13e3a84e4b7d7180ee1dc110cf8646"
     },
     {
+      "path": "docs/sessions/2026-12-18-debts-503.md",
+      "type": "docs",
+      "bytes": 2233,
+      "sha256": "cec1f7b96756ce4101ac33780cafea67763952ef88310ed0527756eb4e83a7e3"
+    },
+    {
       "path": "docs/sessions/2026-12-18-dsh-debts.md",
       "type": "docs",
       "bytes": 5058,
@@ -5681,8 +5687,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 49481,
-      "sha256": "9afac70eeebeeba61d458de13a6eb8ddcecfa91fa21c1629d4f03dd2607b0ce3"
+      "bytes": 49697,
+      "sha256": "ac9df76eba36b5047063bde8243d0458a874e1302d977c224ecd94221abdfeb4"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5843,14 +5849,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 16960,
-      "sha256": "b67dd21c34c07559bd3952ff0d47e04a334a2249568ec20797bd8d29595f45e2"
+      "bytes": 17217,
+      "sha256": "a632ad4b77800b3d14978497915619b679435d73562979ae9a5ac8b3bcaf26be"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 12784,
-      "sha256": "e1c90f43f3edea58a4985d97d54c902b8f75dac7fe078e3603edf723833a87ad"
+      "bytes": 13331,
+      "sha256": "c52a8fc38d7de1f84980bff4525aba74d2c26c6983b397d561901f4d75c43398"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -8499,6 +8505,18 @@
       "sha256": "d8ab5b005c9b7f3f2a8f2448c2e78488151310b418bcb642a6f4eeafade02cbe"
     },
     {
+      "path": "infra/reglament/journal-slot-check.service",
+      "type": "config",
+      "bytes": 381,
+      "sha256": "cc3edf45924b9d1e5cfa0e8758cb52a71d7cb0fe069102085100de2f1da2ee73"
+    },
+    {
+      "path": "infra/reglament/journal-slot-check.timer",
+      "type": "config",
+      "bytes": 209,
+      "sha256": "462d0492f6a8a9fc1afc1a66eb31feb665036b4205870cc1912a2addeb4d9570"
+    },
+    {
       "path": "infra/reglament/log-watch.service",
       "type": "config",
       "bytes": 343,
@@ -8573,8 +8591,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 5511,
-      "sha256": "98fe489b6206674067ac3e27a1cc6460a9fe7f88a4f9829ccd202bd7e1e94711"
+      "bytes": 5677,
+      "sha256": "655478b0bbfdcfe27774704f5d68f0dc1114afa0fae78db8f01323eb601f556d"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -12607,6 +12625,18 @@
       "type": "shell",
       "bytes": 877,
       "sha256": "0c9ddf6e1564122275a346bd0ab55f39a8c9619e7492037e5ec27bb621ed4fab"
+    },
+    {
+      "path": "scripts/journal-slot-check.mjs",
+      "type": "code",
+      "bytes": 17078,
+      "sha256": "0ddcb10383d051e7ed940739481830c65626fcda6d7a82af8202f5ccbbf443da"
+    },
+    {
+      "path": "scripts/journal-slot-check.test.mjs",
+      "type": "tests",
+      "bytes": 5828,
+      "sha256": "315a1cd4e806ee67b290997dba5c871368dd0e93ace4f27e5e20b226b20daca4"
     },
     {
       "path": "scripts/journal-stage.sh",
