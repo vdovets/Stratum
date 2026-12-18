@@ -2,11 +2,11 @@
 topic: "Порядок в очереди долгов: стоп-цикл log-watch, канон закрытых ссылок, GH-07"
 branch: chore/lead-order-1219
 worktree: .worktrees/lead-order-1219
-pr: —
-status: в работе
+pr: "#1103 — влит a3173e6"
+status: влито
 date: 2026-12-18
 last-touched: 2026-12-18
-state: active
+state: archived
 guards: логик 4, навигатор 4, методист 3
 приёмка: 0 вопросов — прямой запрос владельца «наведи порядок», полный доступ
 долгов заведено: 0 / в очередь: 0
