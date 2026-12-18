@@ -8,16 +8,20 @@ import { join } from 'node:path'
 import { buildSnapshot } from '../spiral-finance/core.mjs'
 import { readSecretValue, fetchDeepSeekBalance, fetchOpenRouterCredits } from '../spiral-finance/providers.mjs'
 import { memorySnapshot } from './memory.mjs'
+import { dispatcherData, readArticle } from './dispatcher.mjs'
 
 export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.8.0'
+const VERSION = '0.9.0'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 let financeCache = { at: 0, value: null }
 let memoryCache = { at: 0, root: '', value: null }
+const DISPATCHER_CACHE_MS = 60_000
+let dispatcherCache = { at: 0, root: '', value: null }
+let dispatcherInflight = null
 const DEFAULT_SECRET_FILES = {
   deepseek: '/run/secrets/deepseek.env',
   openrouter: '/run/secrets/openrouter.env',
@@ -342,4 +346,42 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(financeRoute), '@stratum/spiral-home: финансы')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/finance`)
+  const dispatcherRoute = {
+    path: `${ROUTES}/dispatcher`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      try {
+        let refresh = false
+        try {
+          const url = new URL(request && request.url ? request.url : '/', 'http://localhost')
+          refresh = url.searchParams.get('refresh') === '1'
+        } catch { /* без url — обычный кэш */ }
+        const now = Date.now()
+        if (!refresh && dispatcherCache.root === root && dispatcherCache.value && now - dispatcherCache.at < DISPATCHER_CACHE_MS) {
+          return json(dispatcherCache.value)
+        }
+        if (!dispatcherInflight) {
+          dispatcherInflight = dispatcherData({ root, now }).finally(() => { dispatcherInflight = null })
+        }
+        const value = await dispatcherInflight
+        if (value && value.ok) dispatcherCache = { at: Date.now(), root, value }
+        return json(value)
+      } catch {
+        return json({ ok: false, error: 'dispatcher', message: 'не удалось собрать данные диспетчерской' }, 500)
+      }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(dispatcherRoute), '@stratum/spiral-home: диспетчерская')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/dispatcher`)
+  const articleRoute = {
+    path: `${ROUTES}/article`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      try { return json({ ok: true, ...readArticle(root) }) } catch { return json({ ok: false, error: 'article', message: 'не удалось прочитать статью' }, 500) }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(articleRoute), '@stratum/spiral-home: статья')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/article`)
 }

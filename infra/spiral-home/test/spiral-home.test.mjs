@@ -45,7 +45,7 @@ test('home links to the six portal sections and stays read-only', () => {
   }
   assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
   assert.match(client, /const API = '\/api\/stratum-spiral-home\/state'/)
-  assert.equal((client.match(/fetch\(/g) || []).length, 2, 'two same-origin snapshot requests')
+  assert.equal((client.match(/fetch\(/g) || []).length, 4, 'four same-origin read-only requests')
   assert.match(client, /const FINANCE_API = '\/api\/stratum-spiral-home\/finance'/)
   for (const banned of ['child_process', 'eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'import(']) {
     assert.ok(!client.includes(banned), banned)
@@ -120,7 +120,7 @@ test('plugins tab groups real registry plugins with search and keeps old tabs', 
   assert.ok(client.includes('Реестр плагинов пуст или недоступен'))
   assert.ok(client.includes('Живая схема'))
   assert.ok(client.includes("{ id: 'finance', title: 'Финансы' }"))
-  assert.equal((client.match(/fetch\(/g) || []).length, 2)
+  assert.equal((client.match(/fetch\(/g) || []).length, 4)
   assert.ok(!client.includes('dangerouslySetInnerHTML'))
   assert.ok(!client.includes('innerHTML'))
 })
@@ -150,7 +150,7 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('data-memory-type'))
   assert.ok(client.includes('Легенда колец'))
   assert.ok(client.includes('Последние замеры'))
-  assert.equal((client.match(/fetch\(/g) || []).length, 2)
+  assert.equal((client.match(/fetch\(/g) || []).length, 4)
   assert.ok(client.includes('data-memory-health'))
   assert.ok(client.includes('Требует внимания'))
   assert.ok(client.includes('data-memory-attention'))
@@ -163,4 +163,14 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('Файлы к пересборке'))
   assert.ok(client.includes('Копировать'))
   assert.ok(client.includes('Spiral UI'))
+})
+
+test('dispatcher button and article tab are present, read-only', () => {
+  const client = read('client.js')
+  assert.ok(client.includes('Диспетчерская'))
+  assert.ok(client.includes('data-spiral-dispatcher'))
+  assert.ok(client.includes('data-spiral-article'))
+  assert.ok(client.includes("const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'"))
+  assert.ok(client.includes("const ARTICLE_API = '/api/stratum-spiral-home/article'"))
+  assert.ok(client.includes("id: 'article'"))
 })

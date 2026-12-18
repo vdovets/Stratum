@@ -1,0 +1,179 @@
+/**
+ * @file infra/spiral-home/dispatcher.mjs
+ * @role Read-only «диспетчерская» для Spiral UI: квоты WIP, реестр работ
+ *       (очередь session-dispatcher --advice), вопросы владельцу и статья.
+ * @exports dispatcherData, shapeDispatcher, readQuestions, readArticle, readLatestReport, questionState
+ * @invariants Ничего не пишет; команда фиксированная, путь из запроса не принимается.
+ */
+import { execFile } from 'node:child_process'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
+
+const execFileAsync = promisify(execFile)
+const DAY_MS = 86400000
+const ARTICLE_PATH = 'docs/session-dispatcher.md'
+const REPORT_RE = /session-inventory/i
+
+/** Квоты WIP (совпадают с LIMITS в scripts/session-dispatcher.mjs). */
+export const LIMITS = { openPrs: 2, activeClaims: 3, openQuestions: 5 }
+
+function readJson(path) {
+  try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return null }
+}
+
+export function questionState(question, now = Date.now()) {
+  if (!question) return 'answered'
+  if (question.status === 'answered' || question.status === 'closed') return 'answered'
+  const ttl = Number(question.ttlDays ?? 3)
+  const created = Date.parse(question.createdAt || '')
+  if (Number.isFinite(created) && now > created + ttl * DAY_MS) return 'expired'
+  return 'open'
+}
+
+/** Вопросы владельцу из .cache/dispatcher/questions.json (открытые и просроченные). */
+export function readQuestions(root, now = Date.now()) {
+  const data = readJson(join(root, '.cache', 'dispatcher', 'questions.json'))
+  const list = Array.isArray(data) ? data : (data && Array.isArray(data.questions) ? data.questions : [])
+  return list
+    .filter((q) => q && questionState(q, now) !== 'answered')
+    .map((q) => ({
+      id: String(q.id || ''),
+      text: String(q.text || ''),
+      card: String(q.card || ''),
+      status: questionState(q, now),
+      ttlDays: Number(q.ttlDays ?? 3),
+      createdAt: q.createdAt || '',
+    }))
+}
+
+/** Статья о задумке (markdown, без HTML-исполнения на клиенте). */
+export function readArticle(root, maxChars = 40000) {
+  const path = join(root, ARTICLE_PATH)
+  if (!existsSync(path)) return { present: false, title: 'Диспетчерская и автопилот', path: ARTICLE_PATH, text: '', note: 'Статья о задумке — в редакционной очереди: journal/topics-backlog.md, тема №97. Текст появится здесь, когда редакция его добавит.' }
+  let text = ''
+  try { text = readFileSync(path, 'utf8') } catch { return { present: false, title: 'Диспетчерская и автопилот', path: ARTICLE_PATH, text: '', note: 'Статья о задумке — в редакционной очереди: journal/topics-backlog.md, тема №97.' } }
+  const title = /^#\s+(.+)$/m.exec(text)
+  return {
+    present: true,
+    title: title ? title[1].trim() : 'Диспетчерская и автопилот',
+    path: ARTICLE_PATH,
+    text: text.slice(0, maxChars),
+    truncated: text.length > maxChars,
+  }
+}
+
+/** Последний отчёт инвентаризации в docs/reports (метаданные, без чтения текста). */
+export function readLatestReport(root) {
+  const dir = join(root, 'docs', 'reports')
+  let names = []
+  try { names = readdirSync(dir).filter((name) => name.endsWith('.md') && REPORT_RE.test(name)) } catch { return { present: false } }
+  let best = null
+  for (const name of names) {
+    try {
+      const stat = statSync(join(dir, name))
+      if (!best || stat.mtimeMs > best.mtimeMs || (stat.mtimeMs === best.mtimeMs && name > best.name)) best = { name, mtimeMs: stat.mtimeMs }
+    } catch { /* пропускаем */ }
+  }
+  if (!best) return { present: false }
+  return {
+    present: true,
+    path: join('docs', 'reports', best.name),
+    updatedAt: new Date(best.mtimeMs).toISOString(),
+  }
+}
+
+/** Компактный ответ для кнопки «Диспетчерская»: квоты + реестр работ + вопросы + статья. */
+export function shapeDispatcher({
+  inventory = null, advice = null, questions = [], article = null, report = null, now = Date.now(), errors = [], limit = 30,
+} = {}) {
+  const summary = (inventory && inventory.summary) || {}
+  const rows = inventory && Array.isArray(inventory.rows) ? inventory.rows : []
+  const queue = advice && Array.isArray(advice.queue) ? advice.queue : []
+  const byState = summary.byState || {}
+  const withoutDebts = rows.filter((row) => !row.cardMissing && row.state !== 'archived' && row.debts && !row.debts.present).length
+  const byFile = new Map(rows.map((row) => [row.file, row]))
+  const works = queue.slice(0, limit).map((item, index) => {
+    const row = byFile.get(item.file) || {}
+    const file = item.file || ''
+    return {
+      rank: Number.isFinite(item.rank) ? item.rank : index + 1,
+      kind: item.kind || 'active',
+      title: row.topic || item.topic || (file ? file.replace(/^docs\/sessions\//, '') : 'PR без карточки'),
+      file,
+      branch: row.branch || '',
+      lastTouched: item.lastTouched || row.lastTouched || '',
+      reason: item.reason || '',
+      pr: row.prInfo ? '#' + row.prInfo.number : (row.pr || ''),
+      state: row.state || '',
+    }
+  })
+  const openQuestions = questions.filter((q) => questionState(q, now) !== 'answered')
+  return {
+    ok: errors.length === 0,
+    generatedAt: new Date(now).toISOString(),
+    source: 'session-dispatcher --inventory/--advice',
+    limits: LIMITS,
+    quotas: {
+      openPrs: Number(summary.openPrs) || 0,
+      claims: Number(summary.claims) || 0,
+      openQuestions: Number(summary.openQuestions) || 0,
+      expiredQuestions: Number(summary.expiredQuestions) || 0,
+      cards: Number(summary.cards) || 0,
+      byState: {
+        archived: Number(byState.archived) || 0,
+        active: Number(byState.active) || 0,
+        ready: Number(byState.ready) || 0,
+        parked: Number(byState.parked) || 0,
+      },
+      withoutDebts,
+      debtsOpen: Number(summary.debtsOpen) || 0,
+      ledgerOpen: Number(summary.ledgerOpen) || 0,
+      worktreeCards: rows.filter((row) => !row.cardMissing && row.worktreeExists).length,
+    },
+    works,
+    worksTotal: queue.length,
+    questions: openQuestions.slice(0, 10),
+    article: article || { present: false, title: 'Диспетчерская и автопилот', path: ARTICLE_PATH, text: '' },
+    report: report || { present: false },
+    errors,
+  }
+}
+
+/**
+ * Снимок диспетчерской: два вызова детерминированного скрипта (0 токенов ИИ).
+ * run подменяется в тестах; при ошибке возвращаются ошибки, а не выдуманные нули.
+ */
+export async function dispatcherData({
+  root, now = Date.now(), run = execFileAsync, article = null, report = null, limit = 30,
+} = {}) {
+  const errors = []
+  let inventory = null
+  let advice = null
+  const script = join(root, 'scripts', 'session-dispatcher.mjs')
+  if (!existsSync(script)) {
+    errors.push('нет scripts/session-dispatcher.mjs')
+  } else {
+    const options = { cwd: root, maxBuffer: 16 * 1024 * 1024, timeout: 30000 }
+    try {
+      const [inv, adv] = await Promise.all([
+        run(process.execPath, [script, '--inventory', '--json'], options),
+        run(process.execPath, [script, '--advice', '--json'], options),
+      ])
+      inventory = JSON.parse(String(inv.stdout || ''))
+      advice = JSON.parse(String(adv.stdout || ''))
+    } catch (error) {
+      errors.push(String(error && error.message ? error.message : error))
+    }
+  }
+  return shapeDispatcher({
+    inventory,
+    advice,
+    questions: readQuestions(root, now),
+    article: article || readArticle(root),
+    report: report || readLatestReport(root),
+    now,
+    errors,
+    limit,
+  })
+}
