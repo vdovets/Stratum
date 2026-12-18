@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T16:37:23.604Z",
-  "commit": "17bfcf26",
+  "generatedAt": "2026-12-18T16:39:47.437Z",
+  "commit": "6744b54f",
   "totals": {
     "files": 2253,
-    "bytes": 21364805,
+    "bytes": 21365021,
     "byType": {
       "docs": 1035,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8081832,
+      "docs": 8082048,
       "other": 224935,
       "config": 779842,
       "code": 4274070,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "02f5c57783b587f8efeb1bedd4af1a373095412784c4eef6c98740c110019bb4"
+    "hash": "7a9f927e621ff58283f2a4ebc5e3d476cc4b4077d0466a9bf8f4fc52f9b4acc5"
   },
   "modules": [
     {
@@ -2760,7 +2760,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 115660,
-      "sha256": "59bda9fc0ce9d2580d593dcbfe3df090f9e549239d804478672fd9af473e15c5"
+      "sha256": "d8e6d4ecee9a0a274d5c31cc096ee67eead5aaaea19a0080267af321c94eaaf7"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2777,8 +2777,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 59820,
-      "sha256": "29743376980cf7058eebd9481a6fd3082d70b8f21a000be6df424353bd9db02f"
+      "bytes": 60036,
+      "sha256": "3eb94849e87d53246aeaf0e73fd3d6ba268633a632cf7e7448c2cb493fe7445f"
     },
     {
       "path": "docs/portal/checks_page.py",
