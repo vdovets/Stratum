@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  LIMITS, questionState, readQuestions, readEditorialQueue, readLatestReport, shapeDispatcher, dispatcherData,
+  LIMITS, questionState, readQuestions, readEditorialQueue, readLatestReport, shapeDispatcher, dispatcherData, readClaims,
 } from '../dispatcher.mjs'
 
 const NOW = Date.parse('2026-12-18T10:00:00Z')
@@ -85,7 +85,7 @@ test('shapeDispatcher: квоты, реестр работ по --advice, без
       openQuestions: 0, expiredQuestions: 0, debtsOpen: 1, ledgerOpen: 116,
     },
     rows: [
-      { file: 'docs/sessions/a.md', topic: 'Работа A', branch: 'feat/a', state: 'ready', lastTouched: '2026-12-18', worktreeExists: true, debts: { present: true, open: 0 }, prInfo: { number: 840 }, pr: '' },
+      { file: 'docs/sessions/a.md', topic: 'Работа A', branch: 'feat/a', state: 'ready', lastTouched: '2026-12-18', worktreeExists: true, debts: { present: true, open: 0 }, session: 'session-a', prInfo: { number: 840, title: 'PR A', branch: 'feat/a', url: 'https://github.com/vdovets/Stratum/pull/840', checks: 'success', review: 'approved', draft: false }, pr: '' },
       { file: 'docs/sessions/b.md', topic: 'Работа B', branch: 'feat/b', state: 'active', lastTouched: '2026-12-10', worktreeExists: false, debts: { present: false, open: 0 }, prInfo: null, pr: '—' },
       { file: 'docs/sessions/old.md', topic: 'Архив', branch: 'feat/old', state: 'archived', lastTouched: '2026-12-01', worktreeExists: false, debts: { present: false, open: 0 } },
     ],
@@ -98,19 +98,34 @@ test('shapeDispatcher: квоты, реестр работ по --advice, без
   }
   const data = shapeDispatcher({
     inventory, advice, now: NOW, limit: 30,
-    questions: [{ id: 'q1', text: 'A или B?', status: 'open', card: 'docs/sessions/a.md', ttlDays: 3 }],
+    claims: [{ id: 'c1', session: 'session-b', topic: 'Работа B', paths: ['docs/'], ttl: 90, ageMin: 5, remainingMin: 85 }],
+    questions: [{ id: 'q1', text: 'A или B?', status: 'open', card: 'docs/sessions/a.md', ttlDays: 3, options: ['A', 'B'], recommend: 'A' }],
   })
   assert.equal(data.ok, true)
   assert.equal(data.limits.openPrs, LIMITS.openPrs)
-  assert.equal(data.quotas.openPrs, 7)
+  assert.equal(data.quotas.openPrs, 1, 'счётчик PR и список — из одного среза')
+  assert.equal(data.quotas.claims, 1)
   assert.equal(data.quotas.byState.ready, 1)
   assert.equal(data.quotas.withoutDebts, 1, 'только активная карточка без ## Долги, архив не считается')
   assert.equal(data.quotas.worktreeCards, 1)
   assert.equal(data.worksTotal, 2)
   assert.equal(data.works[0].title, 'Работа A')
+  assert.equal(data.works[0].order, 1)
+  assert.equal(data.works[0].rank, 2)
+  assert.equal(data.works[0].session, 'session-a')
   assert.equal(data.works[0].pr, '#840')
+  assert.equal(data.works[0].prUrl, 'https://github.com/vdovets/Stratum/pull/840')
+  assert.equal(data.works[1].order, 2)
   assert.equal(data.works[1].reason, 'stale/parked')
+  assert.equal(data.prs.length, 1)
+  assert.equal(data.prs[0].number, 840)
+  assert.equal(data.prs[0].checks, 'success')
+  assert.equal(data.claims.length, 1)
+  assert.equal(data.claims[0].session, 'session-b')
   assert.equal(data.questions.length, 1)
+  assert.equal(data.questions[0].options[0], 'A')
+  assert.equal(data.questions[0].recommend, 'A')
+  assert.equal(data.questionsTotal, 1)
 })
 
 test('dispatcherData: два вызова скрипта, ошибка не скрывается', async () => {
@@ -120,13 +135,13 @@ test('dispatcherData: два вызова скрипта, ошибка не ск
     writeFileSync(join(root, 'scripts', 'session-dispatcher.mjs'), '// stub\n')
     const run = async (_cmd, args) => {
       if (args.includes('--inventory')) {
-        return { stdout: JSON.stringify({ summary: { cards: 2, byState: { active: 2 }, openPrs: 3, claims: 1, openQuestions: 0, expiredQuestions: 0, debtsOpen: 0, ledgerOpen: 4 }, rows: [] }) }
+        return { stdout: JSON.stringify({ summary: { cards: 2, byState: { active: 2 }, openPrs: 1, claims: 1, openQuestions: 0, expiredQuestions: 0, debtsOpen: 0, ledgerOpen: 4 }, rows: [{ file: 'docs/sessions/x.md', topic: 'X', session: 's-x', prInfo: { number: 1, title: 'PR X', branch: 'feat/x', url: 'https://github.com/vdovets/Stratum/pull/1', checks: 'success', review: 'approved', draft: false } }] }) }
       }
       return { stdout: JSON.stringify({ queue: [{ kind: 'active', rank: 3, file: 'docs/sessions/x.md', topic: 'X', lastTouched: '2026-12-18', reason: 'старейшая' }] }) }
     }
     const data = await dispatcherData({ root, now: NOW, run, limit: 5 })
     assert.equal(data.ok, true)
-    assert.equal(data.quotas.openPrs, 3)
+    assert.equal(data.quotas.openPrs, 1, 'список и счётчик — из одного среза строк')
     assert.equal(data.works.length, 1)
     assert.equal(data.editorial.present, false)
     const failing = await dispatcherData({
@@ -155,5 +170,20 @@ test('readQuestions/readEditorialQueue: битый ввод — ошибка, а
     mkdirSync(join(root, 'journal'), { recursive: true })
     mkdirSync(join(root, 'journal', 'topics-backlog.md'))
     assert.throws(() => readEditorialQueue(root), /editorial/)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('readClaims: только живые заявки с TTL и полями для вкладки', () => {
+  const root = tempRoot()
+  try {
+    mkdirSync(join(root, '.cache', 'session-claims'), { recursive: true })
+    writeFileSync(join(root, '.cache', 'session-claims', 'live.json'), JSON.stringify({ session: 'session-live', topic: 'Тема', paths: ['docs/a'], ttl: 90, ts: NOW - 5 * 60000 }))
+    writeFileSync(join(root, '.cache', 'session-claims', 'old.json'), JSON.stringify({ session: 'session-old', topic: 'Старая', paths: ['docs/b'], ttl: 1, ts: NOW - 5 * 60000 }))
+    const rows = readClaims(root, NOW)
+    assert.equal(rows.length, 1)
+    assert.equal(rows[0].id, 'live')
+    assert.equal(rows[0].session, 'session-live')
+    assert.equal(rows[0].ageMin, 5)
+    assert.equal(rows[0].remainingMin, 85)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

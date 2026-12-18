@@ -14,7 +14,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.9.0'
+const VERSION = '0.9.1'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 let financeCache = { at: 0, value: null }

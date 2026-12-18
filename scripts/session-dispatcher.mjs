@@ -395,6 +395,7 @@ export function buildInventory({
       wtPaths.some((p) => p === wt || p === join(card.root || '', wt) || String(p).endsWith('/' + wt.replace(/^\.?\//, '')))
     rows.push({
       file: card.file,
+      session: card.session || (claimHits[0] && claimHits[0].session) || '',
       topic: card.topic,
       branch: card.branch,
       worktree: wt,
@@ -414,6 +415,7 @@ export function buildInventory({
     if (rows.some((row) => row.prInfo && row.prInfo.number === pr.number)) continue
     rows.push({
       file: null, topic: pr.title || '', branch: pr.branch || '', worktree: '', worktreeExists: false,
+      session: '',
       pr: '#' + pr.number, prInfo: pr, state: 'active', status: '', date: pr.createdAt ? String(pr.createdAt).slice(0, 10) : '',
       lastTouched: pr.createdAt ? String(pr.createdAt).slice(0, 10) : '', debts: { present: false, items: 0, open: 0, none: false },
       claim: [], cardMissing: true,

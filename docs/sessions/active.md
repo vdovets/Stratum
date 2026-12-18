@@ -170,6 +170,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
 | P3 памяти: чистая приёмка, размер каталога и гейт «Простыми словами» в pr-ready | `feat/memory-p3-1218` | `.worktrees/memory-p3-1218` | 1047 | ждёт ревью | 2026-12-18 |
 | Диспетчерская Spiral UI — проверка живой выкладки и журнал | `docs/spiral-dispatcher-live-1` | `.worktrees/spiral-dispatcher-live-1` | #1055 | ждёт ревью | 2026-12-18 |
+| Диспетчерская Spiral UI — этап 1: порядок, фильтры, переход в сессию | `feat/spiral-dispatcher-stage1-1` | `.worktrees/spiral-dispatcher-stage1-1` | #1057 | ждёт ревью | 2026-12-18 |
 | Spiral UI — здоровье таблиц и телеметрия памяти, чистка долгов | `feat/spiral-ui-memory-1217` | `.worktrees/spiral-ui-memory-1217` | 977 | ждёт ревью | 2026-12-17 |
 | Долги журнала, регламента и minimum — закрытие | `fix/debt-close-1216-1` | `.worktrees/debt-close-1216` | #919 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — пресеты, вкладка, скиллы | `feat/token-presets-1216` | `.worktrees/token-presets-1216` | #894 | ждёт ревью | 2026-12-16 |
@@ -179,6 +180,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
+| Handoff — Диспетчерская Spiral UI: после этапа 1 (выкладка и этап 2) | `—` | `—` | — | handoff | 2026-12-18 |
 | Диспетчерская в Spiral UI — кнопка, реестр работ и квот, статья в редакционной очереди | `feat/spiral-dispatcher-ui-1` | `.worktrees/spiral-dispatcher-ui-1` | #1052 | влито (PR #1052, squash edcc0929) | 2026-12-18 |
 | Долги памяти и пресетов — recall, FTS5, memory-local, allow пресетов | `fix/memory-debts-1217` | `.worktrees/memory-debts-1217` | — | active | 2026-12-17 |
 | Пресеты после рестарта — tool_search, allow и live-замер | `fix/presets-live-1217` | `.worktrees/presets-live-1217` | — | active | 2026-12-17 |

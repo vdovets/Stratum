@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T17:22:50.677Z",
+  "updated": "2026-12-18T12:58:34.308Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -435,18 +435,18 @@
       "path": "infra/spiral-home",
       "test": "node --test infra/spiral-home/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-17T11:14:19.552Z",
-      "testsSummary": "pass 35, fail 0",
+      "testsAt": "2026-12-18T12:58:34.221Z",
+      "testsSummary": "pass 52, fail 0",
       "review": "pass",
-      "reviewNote": "17.12 Spiral UI 0.7: read-only snapshot, attention+commands, table health, telemetry, stale files on all 4 types, history sparklines; self-review + ui-review checklist (a11y labels, focus, no aria-controls P3, button target <44px P3); 35/35; P1 0",
+      "reviewNote": "18.12 этап 1 Диспетчерской: order 1..N, активные фильтры, открытие сессии по явному id, ручной выбор session/list; P2 ревью исправлены (sharedRoot .cache, один срез счётчиков, dedupe/seq и TTL списка сессий, ручной выбор для заявок/вопросов/PR, шаг/приоритет/критерий закрытия, README и VERSION 0.9.1); добавлены тесты requestSessionList (POST session/list, ошибка текстом) и рендера кандидатов; 52/52",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
-      "testsStreak": 21,
-      "reviewStreak": 4,
+      "testsStreak": 1,
+      "reviewStreak": 8,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-17T11:14:19.638Z"
+      "reviewAt": "2026-12-18T12:58:34.307Z"
     },
     {
       "id": "spiral-notes",
