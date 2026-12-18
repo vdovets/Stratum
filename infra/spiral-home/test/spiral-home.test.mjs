@@ -118,6 +118,7 @@ test('active tab is stored in the URL (?tab=...) and restored on load', async ()
   assert.ok(client.includes("url.searchParams.delete('tab')"))
   assert.ok(client.includes("window.history.replaceState(null, '', url.pathname + url.search + url.hash)"))
   assert.ok(client.includes("window.addEventListener('popstate'"))
+  assert.ok(client.includes('writeTabToLocation(tabFromLocation())'))
   const previous = globalThis.window
   let loaded
   const writes = []
@@ -151,9 +152,11 @@ test('active tab is stored in the URL (?tab=...) and restored on load', async ()
 
 test('economy and updates tabs offer retry after local request error', () => {
   const client = read('client.js')
-  assert.ok(client.includes("'data-spiral-retry': 'economy'"))
-  assert.ok(client.includes("'data-spiral-retry': 'updates'"))
-  assert.ok((client.match(/'data-spiral-retry'/g) || []).length >= 4)
+  assert.ok(client.includes('function RetryError'))
+  assert.ok(client.includes("'data-spiral-retry': retryId"))
+  assert.ok(client.includes("retryId: 'economy'"))
+  assert.ok(client.includes("retryId: 'updates'"))
+  assert.ok((client.match(/h\(RetryError/g) || []).length >= 4)
 })
 
 test('plugins tab groups real registry plugins with search and keeps old tabs', () => {

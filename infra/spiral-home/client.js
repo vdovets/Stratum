@@ -810,15 +810,27 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function RetryError({ error, retryId, onRetry, disabled }) {
+      return h('div', null,
+        h('p', { style: S.error, role: 'alert' }, error),
+        h('div', { style: S.buttons },
+          h('button', { type: 'button', style: S.button, 'data-spiral-retry': retryId, onClick: onRetry, disabled: Boolean(disabled) }, 'Повторить'),
+        ),
+      )
+    }
     function EconomyTab() {
       const [state, setState] = useState(null)
       const [error, setError] = useState('')
       const [busy, setBusy] = useState('')
       const [group, setGroup] = useState('economy')
       const [eco, setEco] = useState(null)
+      const [loading, setLoading] = useState(false)
       async function load() {
-        try { setState(await getJson('/api/stratum-token-tweaks/state')); setError('') } catch (err) { setError(err.message) }
-        try { setEco(await getJson('/api/stratum-spiral-home/economy')) } catch { /* значок экономии необязателен */ }
+        setLoading(true)
+        try {
+          try { setState(await getJson('/api/stratum-token-tweaks/state')); setError('') } catch (err) { setError(err.message) }
+          try { setEco(await getJson('/api/stratum-spiral-home/economy')) } catch { /* значок экономии необязателен */ }
+        } finally { setLoading(false) }
       }
       useEffect(() => { load() }, [])
       async function toggle(key, value) {
@@ -830,12 +842,7 @@ window.__ModuleLoader__.load({
       }
       if (!state) return h('section', { style: S.section, 'data-spiral-economy': true },
         h('h2', { style: S.h2 }, 'Экономия'),
-        error ? h('div', null,
-          h('p', { style: S.error, role: 'alert' }, error),
-          h('div', { style: S.buttons },
-            h('button', { type: 'button', style: S.button, 'data-spiral-retry': 'economy', onClick: load }, 'Повторить'),
-          ),
-        ) : h('p', { style: S.empty }, 'Загрузка…'),
+        error ? h(RetryError, { error, retryId: 'economy', onRetry: load, disabled: loading }) : h('p', { style: S.empty }, 'Загрузка…'),
       )
       const settings = state.settings || {}
       const all = state.catalog || []
@@ -863,12 +870,7 @@ window.__ModuleLoader__.load({
             h('span', null, h('b', null, item.title), h('div', { style: S.meta }, item.note)),
           ),
         )),
-        error ? h('div', null,
-          h('p', { style: S.error, role: 'alert' }, error),
-          h('div', { style: S.buttons },
-            h('button', { type: 'button', style: S.button, 'data-spiral-retry': 'economy', onClick: load }, 'Повторить'),
-          ),
-        ) : null,
+        error ? h(RetryError, { error, retryId: 'economy', onRetry: load, disabled: loading }) : null,
         h('p', { style: S.meta }, `Компакция: ${state.live?.compaction ? 'подключена' : 'нет'} · Прунер: ${state.live?.pruner ? 'подключён' : 'нет'} · файл var/token-tweaks.json · плагин ${state.version || '—'}`),
       )
     }
@@ -1096,8 +1098,10 @@ window.__ModuleLoader__.load({
       const [error, setError] = useState('')
       const [busy, setBusy] = useState('')
       const [msg, setMsg] = useState('')
+      const [loading, setLoading] = useState(false)
       async function load() {
-        try { setData(await getJson('/api/stratum-spiral-home/updates')); setError('') } catch (err) { setError(err.message) }
+        setLoading(true)
+        try { setData(await getJson('/api/stratum-spiral-home/updates')); setError('') } catch (err) { setError(err.message) } finally { setLoading(false) }
       }
       useEffect(() => { load() }, [])
       async function act(action) {
@@ -1111,26 +1115,16 @@ window.__ModuleLoader__.load({
       }
       if (!data) return h('section', { style: S.section, 'data-spiral-updates': true },
         h('h2', { style: S.h2 }, 'Обновления DSH'),
-        error ? h('div', null,
-          h('p', { style: S.error, role: 'alert' }, error),
-          h('div', { style: S.buttons },
-            h('button', { type: 'button', style: S.button, 'data-spiral-retry': 'updates', onClick: load }, 'Повторить'),
-          ),
-        ) : h('p', { style: S.empty }, 'Загрузка…'),
+        error ? h(RetryError, { error, retryId: 'updates', onRetry: load, disabled: Boolean(busy) || loading }) : h('p', { style: S.empty }, 'Загрузка…'),
       )
       const news = data.news
       const checks = data.checks || []
       return h('section', { style: S.section, 'data-spiral-updates': true },
         h('div', { style: S.rowTop },
           h('div', {}, h('h2', { style: S.h2 }, 'Обновления DSH'), h('p', { style: S.meta }, 'Готовим систему к обновлению ядра DSH заранее: что нового, что планируют, что мешает и что уже проверено.')),
-          h('button', { type: 'button', style: S.button, onClick: load, disabled: Boolean(busy) }, 'Обновить данные'),
+          h('button', { type: 'button', style: S.button, onClick: load, disabled: Boolean(busy) || loading }, 'Обновить данные'),
         ),
-        error ? h('div', null,
-          h('p', { style: S.error, role: 'alert' }, error),
-          h('div', { style: S.buttons },
-            h('button', { type: 'button', style: S.button, 'data-spiral-retry': 'updates', onClick: load, disabled: Boolean(busy) }, 'Повторить'),
-          ),
-        ) : null,
+        error ? h(RetryError, { error, retryId: 'updates', onRetry: load, disabled: Boolean(busy) || loading }) : null,
         h('div', { style: S.kpi },
           h('div', { style: S.kpiCard }, h('div', { style: S.label }, 'Сейчас'), h('div', { style: S.kpiValue }, data.current ? data.current.version : '—'), h('div', { style: S.meta }, data.current?.node ? `Node: ${data.current.node}` : 'версия DSH не прочитана')),
           h('div', { style: S.kpiCard }, h('div', { style: S.label }, 'Доступно'), h('div', { style: S.kpiValue }, data.target || '—'), h('div', { style: S.meta }, news && news.fetchedAt ? `npm-новости ${formatTime(news.fetchedAt)}` : 'новости ещё не собраны')),
@@ -1608,6 +1602,7 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         const onPop = () => setTabState(tabFromLocation())
         window.addEventListener('popstate', onPop)
+        writeTabToLocation(tabFromLocation())
         return () => window.removeEventListener('popstate', onPop)
       }, [])
 
