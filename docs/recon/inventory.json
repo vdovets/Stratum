@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:08:11.456Z",
-  "commit": "aa091389",
+  "generatedAt": "2026-12-18T17:14:38.232Z",
+  "commit": "34c26add",
   "totals": {
-    "files": 2263,
-    "bytes": 21404590,
+    "files": 2265,
+    "bytes": 21408264,
     "byType": {
-      "docs": 1043,
+      "docs": 1045,
       "other": 35,
       "config": 262,
       "code": 437,
@@ -16,7 +16,7 @@
       "shell": 96
     },
     "typeBytes": {
-      "docs": 8104348,
+      "docs": 8108022,
       "other": 225645,
       "config": 781525,
       "code": 4276711,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "38da0ae11c42465d287f4b56003ab5896b45e527302340c3ccbbac48cbfba00e"
+    "hash": "2dcfea71f70db06072f50ede9391d810634345bb8164a9fd088bee12306cac0e"
   },
   "modules": [
     {
@@ -851,8 +851,8 @@
     {
       "path": "docs/compose-secrets.md",
       "type": "docs",
-      "bytes": 7460,
-      "sha256": "03381e3f3723fb1f386b20bd0818ac819255111c284b2fdff29287fc8ec262bf"
+      "bytes": 7800,
+      "sha256": "450ee48249b01b20bd4e1ceed25768bd059c1aa10c3bc250c5e037a121d91e75"
     },
     {
       "path": "docs/control-and-safety.md",
@@ -1873,6 +1873,12 @@
       "type": "docs",
       "bytes": 10644,
       "sha256": "2d25bbd07b2ba3b55291fae16353904f5cac6d6dd23c9451ee00eeb1a490e84c"
+    },
+    {
+      "path": "docs/history/2026-12-18-plane-beszel-rotate.md",
+      "type": "docs",
+      "bytes": 1403,
+      "sha256": "88d9b00ed1c3b01678bd8ad6855b7459c013c947581d98bbedd058ed957cef98"
     },
     {
       "path": "docs/history/2026-12-18-prod-actions.md",
@@ -5677,6 +5683,12 @@
       "type": "docs",
       "bytes": 2637,
       "sha256": "d6165e1469b8a2d05d8a5a050a366aaa587788b4a1329bacc9af02a8ab175843"
+    },
+    {
+      "path": "docs/sessions/2026-12-18-ops-key-rotation.md",
+      "type": "docs",
+      "bytes": 1931,
+      "sha256": "f7da1e9ec563f76d9e08505a7a9c9d4dfced21ed8f2396f9949d183779e85d68"
     },
     {
       "path": "docs/sessions/2026-12-18-pr-ready-artifacts.md",
