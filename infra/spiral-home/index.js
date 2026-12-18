@@ -361,10 +361,14 @@ export function apply(ctx, config = {}) {
         if (!refresh && dispatcherCache.root === root && dispatcherCache.value && now - dispatcherCache.at < DISPATCHER_CACHE_MS) {
           return json(dispatcherCache.value)
         }
-        if (!dispatcherInflight) {
-          dispatcherInflight = dispatcherData({ root, now }).finally(() => { dispatcherInflight = null })
+        const key = `${root}|${refresh ? 'force' : 'cached'}`
+        if (!dispatcherInflight || dispatcherInflight.key !== key) {
+          const promise = dispatcherData({ root, now }).finally(() => {
+            if (dispatcherInflight && dispatcherInflight.key === key) dispatcherInflight = null
+          })
+          dispatcherInflight = { key, promise }
         }
-        const value = await dispatcherInflight
+        const value = await dispatcherInflight.promise
         if (value && value.ok) dispatcherCache = { at: Date.now(), root, value }
         return json(value)
       } catch {

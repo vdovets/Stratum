@@ -767,12 +767,12 @@ window.__ModuleLoader__.load({
         h('h3', { style: S.h3 }, `Реестр работ (${works.length} из ${data.worksTotal || works.length})`),
         works.length
           ? h('ol', { style: S.list }, works.map((work) => h('li', { key: (work.file || work.title) + work.rank, style: S.row },
-              h('div', { style: S.rowTop },
+              h('div', { style: { ...S.rowTop, flexWrap: 'wrap', minWidth: 0 } },
                 h('b', {}, `${work.rank}. ${work.title}`),
                 h('span', { style: S.meta }, [work.kind, work.state, work.lastTouched].filter(Boolean).join(' · ')),
               ),
-              h('div', { style: S.meta }, work.reason || ''),
-              h('div', { style: S.meta }, [work.branch, work.file, work.pr].filter(Boolean).join(' · ')),
+              h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, work.reason || ''),
+              h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, [work.branch, work.file, work.pr].filter(Boolean).join(' · ')),
             )))
           : h('p', { style: S.empty }, 'Очередь работ пуста.'),
         h('h3', { style: S.h3 }, `Вопросы владельцу: ${q.openQuestions || 0}`),
@@ -819,6 +819,7 @@ window.__ModuleLoader__.load({
       const [articleLoading, setArticleLoading] = useState(false)
       const rootRef = useRef(null)
       const inflight = useRef(false)
+      const dispatcherBtnRef = useRef(null)
       const canFullscreen = typeof document !== 'undefined' &&
         Boolean(document.documentElement && document.documentElement.requestFullscreen)
 
@@ -885,6 +886,7 @@ window.__ModuleLoader__.load({
           const res = await fetch(ARTICLE_API, { headers: { accept: 'application/json' } })
           const payload = await res.json()
           if (!res.ok || payload.ok !== true) throw new Error(payload && payload.message ? String(payload.message) : `хост ответил ${res.status}`)
+          if (payload && payload.error) throw new Error(String(payload.error))
           setArticle(payload)
           setArticleError('')
         } catch (err) {
@@ -901,6 +903,18 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         if (tab === 'article' && !article && !articleLoading) loadArticle()
       }, [tab])
+
+      useEffect(() => {
+        if (!dispatcherOpen) return
+        const onKey = (event) => {
+          if (event.key === 'Escape') {
+            setDispatcherOpen(false)
+            if (dispatcherBtnRef.current && dispatcherBtnRef.current.focus) dispatcherBtnRef.current.focus()
+          }
+        }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [dispatcherOpen])
 
       useEffect(() => {
         if (tab !== 'tweaks' || roster || !actions.listPresets) return
@@ -962,14 +976,14 @@ window.__ModuleLoader__.load({
         if (!dispatcherOpen && !dispatcher && !dispatcherLoading) loadDispatcher(false)
       }
       const dispatcherBlock = dispatcherOpen
-        ? h('section', { style: { marginTop: '12px', padding: '12px 14px', border: '1px solid var(--dsw-alias-border-l1, #dcdcdc)', borderRadius: 'var(--dsw-radius-md, 8px)', display: 'grid', gap: '10px' }, 'data-spiral-dispatcher': true },
+        ? h('section', { id: 'spiral-dispatcher-registry', style: { position: 'absolute', top: '100%', right: 0, zIndex: 30, width: 'min(720px, 88vw)', maxHeight: '70vh', overflow: 'auto', marginTop: '6px', padding: '12px 14px', border: '1px solid var(--dsw-alias-border-l1, #dcdcdc)', borderRadius: 'var(--dsw-radius-md, 8px)', background: 'var(--dsw-alias-bg-primary, #fff)', display: 'grid', gap: '10px' }, 'data-spiral-dispatcher': true },
             h('div', { style: S.sectionHead },
               h('h2', { style: S.h2 }, 'Диспетчерская: работы и квоты'),
               h('button', { type: 'button', style: S.button, onClick: () => loadDispatcher(true), disabled: dispatcherLoading }, dispatcherLoading ? 'Считаю…' : 'Обновить'),
-              h('button', { type: 'button', style: S.button, onClick: () => setDispatcherOpen(false) }, 'Закрыть'),
+              h('button', { type: 'button', style: S.button, onClick: () => { setDispatcherOpen(false); if (dispatcherBtnRef.current && dispatcherBtnRef.current.focus) dispatcherBtnRef.current.focus() } }, 'Закрыть'),
             ),
             dispatcherError ? h('p', { style: S.error, role: 'alert' }, 'Диспетчерская: ' + dispatcherError) : null,
-            !dispatcher && dispatcherLoading ? h('p', { style: S.meta }, 'Считаю очередь и квоты…') : null,
+            !dispatcher && dispatcherLoading ? h('p', { style: S.meta, 'aria-live': 'polite' }, 'Считаю очередь и квоты…') : null,
             dispatcher ? renderDispatcherBody(dispatcher) : null,
           )
         : null
@@ -984,10 +998,13 @@ window.__ModuleLoader__.load({
               type: 'button', style: S.button, onClick: load, disabled: loading,
               'aria-busy': loading, title: 'Перечитать снимок',
             }, loading ? 'Читаю…' : 'Обновить'),
-            h('button', {
-              type: 'button', style: S.button, onClick: openDispatcher,
-              'aria-expanded': dispatcherOpen, title: 'Очередь работ, квоты и вопросы диспетчера',
-            }, 'Диспетчерская'),
+            h('div', { style: { position: 'relative' } },
+              h('button', {
+                type: 'button', style: S.button, onClick: openDispatcher, ref: dispatcherBtnRef,
+                'aria-expanded': dispatcherOpen, 'aria-controls': 'spiral-dispatcher-registry', title: 'Очередь работ, квоты и вопросы диспетчера',
+              }, 'Диспетчерская'),
+              dispatcherBlock,
+            ),
             h('button', {
               type: 'button', style: S.button, onClick: toggleFullscreen, disabled: !canFullscreen,
               'aria-pressed': fullscreen,
@@ -998,7 +1015,6 @@ window.__ModuleLoader__.load({
         ),
         h('p', { style: S.lead },
           'Живой снимок проекта: план, заявки, заметки и события. Обновляется раз в минуту или кнопкой; только чтение.'),
-        dispatcherBlock,
         h('nav', { style: S.tabs, role: 'tablist', 'aria-label': 'Разделы Spiral' },
           TABS.map((item) => h('button', {
             key: item.id, type: 'button', role: 'tab', 'aria-selected': tab === item.id,

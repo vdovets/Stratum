@@ -132,3 +132,15 @@ test('dispatcherData: нет скрипта — явная ошибка, а не
     assert.match(data.errors.join(' '), /session-dispatcher/)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
+
+test('readQuestions/readArticle: битый ввод — ошибка, а не тихий пустой список', () => {
+  const root = tempRoot()
+  try {
+    mkdirSync(join(root, '.cache', 'dispatcher'), { recursive: true })
+    writeFileSync(join(root, '.cache', 'dispatcher', 'questions.json'), '{битый')
+    assert.throws(() => readQuestions(root, NOW), /questions\.json/)
+    mkdirSync(join(root, 'docs'), { recursive: true })
+    mkdirSync(join(root, 'docs', 'session-dispatcher.md'))
+    assert.throws(() => readArticle(root), /article/)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})

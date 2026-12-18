@@ -8,7 +8,7 @@ status: в работе
 state: active
 last-touched: 2026-12-18
 date: 2026-12-18
-guards: pending
+guards: code-review P1 нет, ui-review P1 нет; P2 исправлены: переполнение путей, фокус/Esc, ошибки чтения, ключ inflight; P3 — в бэклог
 ---
 # Сессия 2026-12-18 — диспетчерская в Spiral UI
 ## Цель и контракт
@@ -19,7 +19,7 @@ guards: pending
 - Статья: тема №97 в `journal/topics-backlog.md`; ADR `docs/decisions/2026-12-18-spiral-dispatcher-ui.md` (T3, accepted); README/`docs/dsh-plugins.md`, recon-реестр/матрица (DC-125).
 - `scripts/session-dispatcher.mjs`: предупреждение сети при `--json` идёт в stderr (чтобы не ломать JSON).
 ## Проверки
-- `node --test infra/spiral-home/test/*.test.mjs` — 49/49; `node --check` index/client; `node scripts/idea-gate.mjs --check-file ...` — ок.
+- `node --test infra/spiral-home/test/*.test.mjs` — 50/50; `node --check` index/client; `node scripts/idea-gate.mjs --check-file ...` — ок.
 - Смоук хоста на реальном репозитории: 6.8 с, квоты PR 7/2, без «Долги» 207, работ 30 из 211.
 ## Сомнения
 - Вложение-скриншот не дошло до модели (runtime-барьер vision); дизайн сделан по тексту, файл для OCR в workspace не найден.

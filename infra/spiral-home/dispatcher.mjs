@@ -21,7 +21,9 @@ export const LIMITS = { openPrs: 2, activeClaims: 3, openQuestions: 5 }
 function readJson(path) {
   try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return null }
 }
-
+function readSafe(fn, fallback, errors, name) {
+  try { return fn() } catch (error) { errors.push(name + ': ' + (error && error.message ? error.message : error)); return fallback }
+}
 export function questionState(question, now = Date.now()) {
   if (!question) return 'answered'
   if (question.status === 'answered' || question.status === 'closed') return 'answered'
@@ -33,7 +35,10 @@ export function questionState(question, now = Date.now()) {
 
 /** Вопросы владельцу из .cache/dispatcher/questions.json (открытые и просроченные). */
 export function readQuestions(root, now = Date.now()) {
-  const data = readJson(join(root, '.cache', 'dispatcher', 'questions.json'))
+  const file = join(root, '.cache', 'dispatcher', 'questions.json')
+  if (!existsSync(file)) return []
+  let data
+  try { data = JSON.parse(readFileSync(file, 'utf8')) } catch (error) { throw new Error('questions.json: ' + (error && error.message ? error.message : error)) }
   const list = Array.isArray(data) ? data : (data && Array.isArray(data.questions) ? data.questions : [])
   return list
     .filter((q) => q && questionState(q, now) !== 'answered')
@@ -52,7 +57,7 @@ export function readArticle(root, maxChars = 40000) {
   const path = join(root, ARTICLE_PATH)
   if (!existsSync(path)) return { present: false, title: 'Диспетчерская и автопилот', path: ARTICLE_PATH, text: '', note: 'Статья о задумке — в редакционной очереди: journal/topics-backlog.md, тема №97. Текст появится здесь, когда редакция его добавит.' }
   let text = ''
-  try { text = readFileSync(path, 'utf8') } catch { return { present: false, title: 'Диспетчерская и автопилот', path: ARTICLE_PATH, text: '', note: 'Статья о задумке — в редакционной очереди: journal/topics-backlog.md, тема №97.' } }
+  try { text = readFileSync(path, 'utf8') } catch (error) { throw new Error('article: ' + (error && error.message ? error.message : error)) }
   const title = /^#\s+(.+)$/m.exec(text)
   return {
     present: true,
@@ -66,8 +71,9 @@ export function readArticle(root, maxChars = 40000) {
 /** Последний отчёт инвентаризации в docs/reports (метаданные, без чтения текста). */
 export function readLatestReport(root) {
   const dir = join(root, 'docs', 'reports')
-  let names = []
-  try { names = readdirSync(dir).filter((name) => name.endsWith('.md') && REPORT_RE.test(name)) } catch { return { present: false } }
+  if (!existsSync(dir)) return { present: false }
+  let names
+  try { names = readdirSync(dir).filter((name) => name.endsWith('.md') && REPORT_RE.test(name)) } catch (error) { throw new Error('reports: ' + (error && error.message ? error.message : error)) }
   let best = null
   for (const name of names) {
     try {
@@ -169,9 +175,9 @@ export async function dispatcherData({
   return shapeDispatcher({
     inventory,
     advice,
-    questions: readQuestions(root, now),
-    article: article || readArticle(root),
-    report: report || readLatestReport(root),
+    questions: readSafe(() => readQuestions(root, now), [], errors, 'questions'),
+    article: article || readSafe(() => readArticle(root), { present: false, title: 'Диспетчерская и автопилот', path: ARTICLE_PATH, text: '' }, errors, 'article'),
+    report: report || readSafe(() => readLatestReport(root), { present: false }, errors, 'report'),
     now,
     errors,
     limit,
