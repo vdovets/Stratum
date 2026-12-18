@@ -98,44 +98,12 @@ test('compose: команды и entrypoint запуска сервисов на
   assert.match(laptopProxy, /^    command: \["node", "\/app\/index\.mjs", .*"--port", "8412", "--upstream", "http:\/\/172\.20\.0\.1:8410\/mcp"\]$/m, 'laptop-proxy: нет команды запуска прокси')
   assert.match(spiralGateway, /^    entrypoint: \["node", "\/app\/index\.mjs", .*"--port", "8413", .*"--config", "\/app\/config\.json"\]$/m, 'spiral-gateway: нет entrypoint шлюза')
 })
-
-/** Ключи верхнего уровня сервиса (отступ 4 пробела), в порядке файла. */
-function keysOf(lines) {
-  const out = []
-  for (const line of lines) {
-    const m = /^    ([A-Za-z0-9_]+):/.exec(line)
-    if (m) out.push(m[1])
-  }
-  return out
-}
-
-/** Имена переменных окружения сервиса (отступ 6 под environment:). */
-function envNames(lines) {
-  const idx = lines.findIndex((line) => /^    environment:\s*$/.test(line))
-  if (idx < 0) return []
-  const out = []
-  for (const line of lines.slice(idx + 1)) {
-    if (!/^      /.test(line)) break
-    const m = /^      ([A-Za-z_][A-Za-z0-9_]*):/.exec(line)
-    if (m) out.push(m[1])
-  }
-  return out
-}
-
-test('compose: набор ключей каждого сервиса совпадает с ожидаемым (паритет по всем ключам)', async () => {
+test('compose: блок каждого сервиса построчно совпадает с эталоном (паритет по всем ключам, R-30)', async () => {
   const services = await loadServices()
-  const expected = {
-    'memory-index': ['pids_limit', 'mem_limit', 'memswap_limit', 'cpus', 'image', 'container_name', 'restart', 'entrypoint', 'volumes', 'working_dir', 'logging', 'security_opt', 'networks'],
-    dsh: ['image', 'container_name', 'restart', 'mem_limit', 'entrypoint', 'environment', 'volumes', 'working_dir', 'logging', 'security_opt', 'networks'],
-    'laptop-proxy': ['pids_limit', 'mem_limit', 'memswap_limit', 'image', 'command', 'restart', 'volumes', 'logging', 'security_opt', 'networks'],
-    'spiral-gateway': ['pids_limit', 'mem_limit', 'memswap_limit', 'image', 'container_name', 'entrypoint', 'restart', 'volumes', 'logging', 'security_opt', 'networks'],
-  }
-  for (const [name, keys] of Object.entries(expected)) {
-    assert.deepEqual(
-      keysOf(services[name]),
-      keys,
-      `${name}: набор ключей сервиса разошёлся — якорная правка могла захватить чужую строку (S-2026-12-0124)`,
-    )
-  }
-  assert.deepEqual(envNames(services.dsh), ['DSH_HOME', 'DEEPSEEK_API_KEY', 'NODE_OPTIONS'], 'dsh: состав environment разошёлся')
+  const golden = JSON.parse(await readFile(path.join(here, 'compose.golden.json'), 'utf8'))
+  assert.deepEqual(
+    services,
+    golden,
+    'блок сервиса разошёлся с эталоном — якорная правка могла захватить или потерять строку (S-2026-12-0124)',
+  )
 })

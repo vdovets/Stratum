@@ -16,24 +16,24 @@ guards: pending
 ## Цель и контракт
 Принять урок S-2026-12-0124 правилом и проверкой: тест паритета по всем ключам сервисов compose, R-30, запись в реестре опыта. Готово, когда проверки зелёные, PR влит; живой стек не трогаем.
 ## План
-1. Preflight, факты, выбор долга 2; тест всех ключей + R-30 + stacks-policy + реестр опыта; инцидент, карточка, история, проверки — done
-2. Ревью, стражи, PR — pending; портал: rules-map, tools.md, portal-sync — done
+1. Preflight, факты, выбор долга 2 — done
+2. Тест эталона всех строк + R-30 + stacks-policy + реестр опыта — done
+3. Инцидент, карточка, история, проверки — done
+4. Ревью, стражи, PR — pending
+5. Итог сессии: ИИ/математика — сделано без ИИ — done
+6. Портал: rules-map, tools.md, portal-sync — done
 ## Сделано
-- `infra/dsh/test/compose.test.mjs` — 6-й тест: ключи каждого сервиса и environment dsh.
-- `docs/rules/registry.json` — R-30; `docs/portal/rules.md` пересобран; `docs/stacks-policy.md` — п.7; `docs/experience/registry.json` — compose-service-parity.
-- `docs/spiral/incidents/2026-12.jsonl` — S-2026-12-0124: fixed, fix = R-30 + тест; `docs/portal/tools.md` — 6 проверок; `docs/history/2026-12-19-compose-parity-guard.md` — что/проверка/откат.
+- `infra/dsh/test/compose.test.mjs` — 6-й тест: построчный эталон блока каждого сервиса (`compose.golden.json`); `docs/rules/registry.json` — R-30.
+- `docs/portal/rules.md`/`tools.md` пересобраны/обновлены; `docs/stacks-policy.md` — п.7; `docs/experience/registry.json` — compose-service-parity.
+- `docs/spiral/incidents/2026-12.jsonl` — S-2026-12-0124 закрыт; `docs/history/2026-12-19-compose-parity-guard.md` — что/проверка/откат.
 ## Проверки
-- `node --test infra/dsh/test/compose.test.mjs` — 6/6; `node scripts/rules-check.mjs --quiet` — 0; `node scripts/rules-map.mjs --check` — 30 правил.
-- `node scripts/experience.mjs --check` — 14 записей; `node scripts/check-session-card.mjs` — см. лог.
-## Открыто
-- Выкладка портала — долг 1 после «да»; PR и уборка — после проверок; живой стек, Spiral UI и прод не менялись.
+- `node --test infra/dsh/test/compose.test.mjs` — 6/6; rules-check/experience/card — 0 ошибок; `node scripts/portal-sync.mjs --check` — зелёный.
 ## Сомнения
-- Нет: урок закрыт проверкой, повторных карточек того же класса не заводил.
+- Нет: урок закрыт проверкой; выкладка портала — долг 1 после «да», PR и уборка — после проверок.
 ## Публикация
 нет
 ## Дифф
-- `infra/dsh/test/compose.test.mjs`, `docs/rules/registry.json`, `docs/portal/rules.md`, `docs/stacks-policy.md`, `docs/experience/registry.json`, `docs/spiral/incidents/2026-12.jsonl`, `docs/portal/tools.md`, карточка.
+- `infra/dsh/test/compose.test.mjs`, `compose.golden.json`, `docs/rules/registry.json`, `docs/portal/rules.md`, `docs/stacks-policy.md`, `docs/experience/registry.json`, `docs/spiral/incidents/2026-12.jsonl`, `docs/portal/tools.md`, карточка, история.
 ## Долги
-- нет
-проверено: сессия 2026-12-19, S-2026-12-0124 закрыт тестом и R-30
+- нет — проверено: сессия 2026-12-19, S-2026-12-0124 закрыт тестом и R-30
 Простыми словами: тест ловит пропажу любой строки сервиса в compose, урок записан правилом R-30.
