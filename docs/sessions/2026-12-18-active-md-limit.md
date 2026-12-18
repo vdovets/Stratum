@@ -2,9 +2,9 @@
 topic: P2 478 — лимит active.md ≤2 сессий и архивация влитых карточек
 branch: fix/active-md-limit-1
 worktree: .worktrees/active-md-limit-1
-pr: —
-status: в работе
-state: active
+pr: "#1090 — влит 3172011"
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: логик 5 (P1 0), навигатор 6 (P1 0), методист 3 (P1 0)
