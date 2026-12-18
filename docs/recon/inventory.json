@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T15:22:55.912Z",
-  "commit": "679bdc29",
+  "generatedAt": "2026-12-18T15:23:33.817Z",
+  "commit": "53a4392f",
   "totals": {
-    "files": 2228,
-    "bytes": 21147201,
+    "files": 2231,
+    "bytes": 21159328,
     "byType": {
-      "docs": 1023,
+      "docs": 1024,
       "other": 35,
       "config": 260,
-      "code": 432,
-      "tests": 283,
+      "code": 433,
+      "tests": 284,
       "assets": 98,
       "data": 2,
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8032597,
+      "docs": 8038679,
       "other": 224935,
-      "config": 777723,
-      "code": 4145129,
-      "tests": 1608959,
+      "config": 778317,
+      "code": 4148156,
+      "tests": 1611383,
       "assets": 5820420,
       "data": 165246,
       "shell": 372192
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fd721499fb0df6e08188a43cd8fede56d1461a38054871a60b7eed69b8fb6d88"
+    "hash": "3668cdbd398cf1ffc519aa1e935d4d0a7bea5455cfd9c418efcec680cf3f2479"
   },
   "modules": [
     {
@@ -3725,8 +3725,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 102166,
-      "sha256": "9faee1e651d4d7e92db6042e2aecfd5013ee186a1e5e32fa4dead7c8154ca41d"
+      "bytes": 102615,
+      "sha256": "db1c1298b61257a971a144bb01e24fd1b345da8f99f4498e211269ba5153242b"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5627,8 +5627,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 48732,
-      "sha256": "a257acd23dfb0ed9f2627cda8d15da9a28d818e2bb86a8263e36b0741a799067"
+      "bytes": 48714,
+      "sha256": "c29d6aa6d5dde719c14a447d65c75d25f54d85cfacc75b0d844480164b9c377a"
     },
     {
       "path": "docs/share-sheet-ios.md",
