@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T23:50:33.186Z",
-  "commit": "eae5270b",
+  "generatedAt": "2026-12-18T08:05:36.217Z",
+  "commit": "9024d241",
   "totals": {
     "files": 2185,
-    "bytes": 20810288,
+    "bytes": 20811115,
     "byType": {
       "docs": 992,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7834343,
+      "docs": 7834573,
       "other": 224935,
-      "config": 771761,
+      "config": 772358,
       "code": 4068069,
       "tests": 1565528,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "d1e1109b02d463bd70cf95ecc2b51dcf26f76f3b02421608549b291129c07cff"
+    "hash": "7c6edbf3b752161d19dbdc6490b97734bc8b0d964cab26328e0f89fdc52a48b2"
   },
   "modules": [
     {
@@ -2627,8 +2627,8 @@
     {
       "path": "docs/portal/analytics.json",
       "type": "config",
-      "bytes": 3419,
-      "sha256": "a43280f094608b221e38b859d86c12e71407b06248442c5b677233d18f721c7d"
+      "bytes": 4016,
+      "sha256": "58f497e81c581c8267af5cfb628e6bfd2ad1499abf82e7b307fe1bd334c2c72f"
     },
     {
       "path": "docs/portal/bot-features.md",
@@ -2646,7 +2646,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 113474,
-      "sha256": "b6145b404fc6a94de9f7e0b671b7ddee4a7fef86fda460f6a1dbd7a75e6ee8a7"
+      "sha256": "b4ab73de7bc9c3393c7a46c17ec54e079f9f20b4c6e3f629b617055e9e78f76e"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2663,8 +2663,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 59604,
-      "sha256": "9c1994a23e3a0bebef53dec9bb2d7e7732d80920872898026b028a125fc0c2b1"
+      "bytes": 59834,
+      "sha256": "ead49fa9358a8337359c849b872ab0489a22d766c664f44c2a1b49b475816e68"
     },
     {
       "path": "docs/portal/checks_page.py",
