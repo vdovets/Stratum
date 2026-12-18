@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T14:55:08.622Z",
-  "commit": "d1ce6936",
+  "generatedAt": "2026-12-18T14:55:14.335Z",
+  "commit": "9de421fb",
   "totals": {
     "files": 2225,
     "bytes": 21124564,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "2fc57685b83322ddb2b2cf34ff40008b00c9a5f80fb72abc293e9d19a30b49d8"
+    "hash": "78c446e6a2033bc113ee0ce30124d2b55f470e20cd4dd27a46d53eb11c9b59bd"
   },
   "modules": [
     {
@@ -2412,7 +2412,7 @@
       "path": "docs/knowledge-map.md",
       "type": "docs",
       "bytes": 184492,
-      "sha256": "0ebd478219e4460b83cd1d895cd03e11e26c2405fcb41954afa35e7d52453533"
+      "sha256": "e17fbcb9547f54ec3c5367cae3a281ed33b93596b79dd94717ee182d7d28bfe9"
     },
     {
       "path": "docs/kuma-antivirus.md",
