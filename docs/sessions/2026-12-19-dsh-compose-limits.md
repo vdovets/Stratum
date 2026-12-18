@@ -2,10 +2,10 @@
 topic: "pwm3-остаток п.1: лимиты стека dsh live→repo + тест"
 branch: chore/dsh-compose-limits-1
 worktree: .worktrees/dsh-compose-limits-1
-pr: —
+pr: "#1069"
 date: 2026-12-19
 last-touched: 2026-12-19
-status: в работе
+status: ждёт ревью
 state: active
 session: session-e47c7959-63f3-498a-8e99-c6c529cb71bd
 guards: логик 2, навигатор 3, методист 3
@@ -19,7 +19,7 @@ guards: логик 2, навигатор 3, методист 3
 1. Preflight и live-экспорт — done
 2. Compose live→repo — done
 3. Тест паритета — done
-4. Проверки, ревью, стражи — done; PR — pending
+4. Проверки, ревью, стражи — done; PR #1069 открыт, ждёт проверок
 5. Портал: `docs/portal/tools.md` — лимиты стека dsh — done
 ## Сделано
 - `infra/dsh/docker-compose.yml`: memory-index pids 1024/mem 1g/memswap 1536m/cpus 3; dsh mem_limit 6g + `NODE_OPTIONS 4096`; laptop-proxy, spiral-gateway pids 512/mem 256m/memswap 384m.
