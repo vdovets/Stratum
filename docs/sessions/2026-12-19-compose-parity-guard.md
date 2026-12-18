@@ -2,11 +2,11 @@
 topic: "S-2026-12-0124: паритет compose по всем ключам + R-30"
 branch: fix/compose-parity-guard-1
 worktree: .worktrees/dsh-compose-parity-1
-pr: —
+pr: "#1079"
 date: 2026-12-19
 last-touched: 2026-12-19
-status: в работе
-state: active
+status: ждёт мержа
+state: ready
 session: session-e8a742e2-cb2a-47b4-9489-2003f9fcd06a
 guards: логик 4, навигатор 6, методист 5
 приёмка: 0 вопросов — долг из промта следующей сессии 18.12
@@ -31,7 +31,7 @@ guards: логик 4, навигатор 6, методист 5
 ## Сомнения
 - Нет: урок закрыт проверкой; выкладка портала — долг 1 после «да», PR и уборка — после проверок.
 ## Публикация
-нет
+6b761f5b
 ## Дифф
 - `infra/dsh/test/compose.test.mjs`, `compose.golden.json`, `docs/rules/registry.json`, `docs/portal/rules.md`, `docs/stacks-policy.md`, `docs/experience/registry.json`, `docs/spiral/incidents/2026-12.jsonl`, `docs/portal/tools.md`, карточка, история.
 ## Долги
