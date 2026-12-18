@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:45:32.847Z",
-  "commit": "afa67787",
+  "generatedAt": "2026-12-18T17:47:52.371Z",
+  "commit": "926337fa",
   "totals": {
     "files": 2282,
-    "bytes": 21456567,
+    "bytes": 21457950,
     "byType": {
       "docs": 1055,
       "other": 35,
@@ -16,13 +16,13 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8100050,
+      "docs": 8100257,
       "other": 225645,
       "config": 784654,
       "code": 4295591,
       "tests": 1675657,
       "assets": 5820420,
-      "data": 166762,
+      "data": 167938,
       "shell": 387788
     },
     "modules": 38,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "88535fc3ba4a362971c383adfc94c447f5ab229237d81dbdf357645b13b55201"
+    "hash": "1c924f63a41df289dcf62da2946a89d66ab9c07faab194413a163943f05c6660"
   },
   "modules": [
     {
@@ -5615,8 +5615,8 @@
     {
       "path": "docs/sessions/2026-12-18-active-md-limit.md",
       "type": "docs",
-      "bytes": 2419,
-      "sha256": "ace8cc7a5cad888b9be5fecebeffbc44f0efd737c0e20151ce96cc3cd05f5502"
+      "bytes": 2626,
+      "sha256": "fc78cdff5464317275d14168bb3acfc64d5a6daa3090929b2e610e6a3865a199"
     },
     {
       "path": "docs/sessions/2026-12-18-card-before-code.md",
@@ -5891,8 +5891,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 152890,
-      "sha256": "c78cc398a28837a66257f73f3f26f1c15825268ac39db659b4f0a787e1ef123e"
+      "bytes": 154066,
+      "sha256": "3297d2c3c44f07b3a372cb876de191b2901f3ffdc5c755b5e4ad19464ee5a001"
     },
     {
       "path": "docs/spiral/incidents/README.md",
