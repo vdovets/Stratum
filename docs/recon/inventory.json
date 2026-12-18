@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T15:32:07.022Z",
-  "commit": "56228e9a",
+  "generatedAt": "2026-12-18T15:41:14.209Z",
+  "commit": "0a195f79",
   "totals": {
-    "files": 2241,
-    "bytes": 21286879,
+    "files": 2242,
+    "bytes": 21292629,
     "byType": {
-      "docs": 1027,
+      "docs": 1028,
       "other": 35,
       "config": 260,
       "code": 436,
@@ -16,9 +16,9 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8051843,
+      "docs": 8057115,
       "other": 224935,
-      "config": 778086,
+      "config": 778564,
       "code": 4245422,
       "tests": 1628735,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "e0c80f7337b1a5aa883c2d3013043808e87e1a761200f5b669549ee7dc139f1f"
+    "hash": "b578b947d2937a7c8992cd6876896584fec973d301d9265da4dbf1bc2ce4a95e"
   },
   "modules": [
     {
@@ -2375,8 +2375,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 73818,
-      "sha256": "23d983476b934d300786753027488bf799ee7bd4aa02aa2667fdd99e0483e900"
+      "bytes": 75490,
+      "sha256": "3ee7029e01cc58344e4163e22a89d61a9febc2f8967d3a4f6820b43173d68fc0"
     },
     {
       "path": "docs/ingress.md",
@@ -3023,8 +3023,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 28963,
-      "sha256": "08e93156b41b25da3aefcc663bb6bfdc0e5906e2d181b2b0e45aff0f5273e040"
+      "bytes": 29208,
+      "sha256": "092b03540cbcb6e0d470eb8baddad650e40f8b0b5d8d868d9a6b77a0fc661e10"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5571,6 +5571,12 @@
       "sha256": "9754de17afd0f961e77d5e762b66ee435e96e04431e1de5f91492eee42f18c28"
     },
     {
+      "path": "docs/sessions/2026-12-18-incident-15-12.md",
+      "type": "docs",
+      "bytes": 2943,
+      "sha256": "dc6f0ff47037438c2be5327eb42cdcd204a4aea9ce5778a5584989c635fed8f0"
+    },
+    {
       "path": "docs/sessions/2026-12-18-journal-release-12.md",
       "type": "docs",
       "bytes": 3367,
@@ -5645,8 +5651,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 48907,
-      "sha256": "17fce0529419f7c1935d0928bfe0b5fdfcd762ed331e3ba0747f8c79089e5aab"
+      "bytes": 49087,
+      "sha256": "0ef0a6ace7fdf369b898dd1c59bd7a85f92b42eb3c4a565a94169002260ae8ce"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -9533,8 +9539,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 54600,
-      "sha256": "be47b02f51e85b2505be578de6101e8b3706b1c00223adb02294b761ce7cecb0"
+      "bytes": 55077,
+      "sha256": "1c720a14abb60b315e2f086e43c0c650c0ae914af2a3b9ba9b539d2082ed1d79"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -10091,8 +10097,8 @@
     {
       "path": "journal/incidents.json",
       "type": "config",
-      "bytes": 383,
-      "sha256": "5faff8e19cf1268fa11eed46c99155286683c6396bfa4286014fbb16af3e3b52"
+      "bytes": 616,
+      "sha256": "43a8688f52a4f23350d5eb815b39df8ffa2164bce15baec1b73447ec85c9bf2f"
     },
     {
       "path": "journal/kuma.py",
