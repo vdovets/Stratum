@@ -3,7 +3,7 @@
 // сессии (изменённые файлы, новые скрипты/доки, отчёты прогонов, токен-отчёт дня)
 // и пишет каркас отчёта. Суждение (3–5 пунктов) агент дописывает в конце сессии.
 // Файл уникален по сессии: <дата>-session-ai-review-<session>.md (без id — прежнее имя).
-// Использование: node scripts/session-ai-review.mjs [--stdout] [--write] [--force] [--check]
+// Использование: node scripts/session-ai-review.mjs [--stdout] [--write] [--force] [--check] [--base origin/main]
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +16,8 @@ const write = args.includes('--write');
 const force = args.includes('--force');
 const check = args.includes('--check');
 const stdout = args.includes('--stdout');
+const baseArg = args.includes('--base') ? args[args.indexOf('--base') + 1] : '';
+const base = baseArg || process.env.SESSION_AI_REVIEW_BASE || 'origin/main';
 const sessionId = process.env.DSH_SESSION_ID || '';
 const today = process.env.SESSION_AI_REVIEW_TODAY || new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date());
 
@@ -57,9 +59,17 @@ function sh(cmd, a, opt = {}) {
   catch { return ''; }
 }
 
+export function diffFromBase({ root = ROOT, base = 'origin/main', git = (a) => sh('git', a, { cwd: root }) } = {}) {
+  const split = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean);
+  const committed = split(git(['diff', '--name-only', `${base}...HEAD`]));
+  const working = split(git(['diff', '--name-only', 'HEAD']));
+  const untracked = split(git(['ls-files', '--others', '--exclude-standard']));
+  return { base, committed, working, untracked, all: [...new Set([...committed, ...working, ...untracked])].sort() };
+}
+
 function buildBody(root) {
-  const status = sh('git', ['status', '--porcelain']).split('\n').filter(Boolean);
-  const paths = status.map((l) => l.slice(3).trim());
+  const diff = diffFromBase({ root, base });
+  const paths = diff.all;
   const count = (re) => paths.filter((p) => re.test(p)).length;
   const reports = fs.existsSync(path.join(root, '.tmp/optimization'))
     ? fs.readdirSync(path.join(root, '.tmp/optimization')).filter((f) => f.endsWith('.json')).sort() : [];
@@ -83,7 +93,7 @@ function buildBody(root) {
 - Повторяемое — в скрипт/правило/твик; R-26 и R-27 — в портале «Карта правил», инструмент — в «Инструменты».
 
 ## Факты (механика)
-- Изменено/создано файлов в рабочем дереве: **${status.length}** (scripts: ${scriptsNew}, docs: ${scriptsDocs}, infra: ${infra}).
+- Файлов от базы \`${base}\`: **${paths.length}** (коммиты: ${diff.committed.length}, рабочее дерево: ${diff.working.length}, untracked: ${diff.untracked.length}; scripts: ${scriptsNew}, docs: ${scriptsDocs}, infra: ${infra}).
 - Отчётов прогонов в \`.tmp/optimization\`: **${reports.length}** (из них волн/диспетчера/swap: ${waves}; последние: ${reports.slice(-5).join(', ') || 'нет'}).
 - Сессия DSH: \`${sessionId || '—'}\`.
 - Токен-отчёт за последние сутки (общий по каталогу, не только эта сессия):

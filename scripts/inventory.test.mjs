@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { buildReport, classify, compareSnapshots, parseRegistry, scan } from './inventory.mjs'
+import { execFileSync } from 'node:child_process'
+import { buildReport, classify, compareSnapshots, parseRegistry, scan, commitProblem } from './inventory.mjs'
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'inventory-'))
@@ -78,4 +79,21 @@ test('parseRegistry: reads PL id, name, version and status', () => {
   assert.equal(rows[0].status, '⏸ не установлен')
   assert.equal(rows[1].id, 'DC-111')
   assert.equal(rows[1].name, 'inventory-system.md')
+})
+
+test('commitProblem: commit снимка — настоящий предок HEAD, иначе ошибка', () => {
+  const root = fixture()
+  try {
+    const git = (args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    git(['init', '-q'])
+    git(['-c', 'user.name=test', '-c', 'user.email=test@local', 'add', '-A'])
+    git(['-c', 'user.name=test', '-c', 'user.email=test@local', 'commit', '-q', '-m', 'one'])
+    const first = git(['rev-parse', '--short', 'HEAD'])
+    assert.equal(commitProblem(root, first), '')
+    writeFileSync(join(root, 'docs', 'a.md'), '# A two\n')
+    git(['-c', 'user.name=test', '-c', 'user.email=test@local', 'commit', '-q', '-am', 'two'])
+    assert.equal(commitProblem(root, first), '', 'предок HEAD допустим после следующего коммита')
+    assert.match(commitProblem(root, 'deadbeef'), /не найден/)
+    assert.match(commitProblem(root, ''), /без commit/)
+  } finally { rmSync(root, { recursive: true, force: true }) }
 })

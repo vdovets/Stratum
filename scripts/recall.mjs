@@ -157,22 +157,61 @@ export function extractReplies(rawText, { session = '', since = 0 } = {}) {
  * (S-2026-12-0004…0073), правило есть, а проверки нет. Карточку пишут руками,
  * журнал — нет: считаем по нему.
  */
+export const SUMMARY_LINES = {
+  plain: /^\s*(?:[-*]\s*)?Простыми словами:/m,
+  noAi: /^\s*(?:[-*]\s*)?Без ИИ:/m,
+}
+
+/** Чего не хватает в видимой реплике-итоге: «Простыми словами» и/или «Без ИИ». */
+export function replyMissing(text) {
+  const missing = []
+  if (!SUMMARY_LINES.plain.test(String(text || ''))) missing.push('Простыми словами')
+  if (!SUMMARY_LINES.noAi.test(String(text || ''))) missing.push('Без ИИ')
+  return missing
+}
+
+/** Односложное подтверждение (например, «ок» на архив) — не реплика-итог блока. */
+export function isTrivialReply(text) {
+  return /^\s*(ок|ok)[.!]?\s*$/i.test(String(text || ''))
+}
+
+/**
+ * Метрики одной сессии по журналу: шаги, реплики, строки «Простыми словами»
+ * и проверка каждой видимой реплики-итога (последняя текстовая реплика хода):
+ * в ней должны быть обе строки — «Простыми словами:» и «Без ИИ:».
+ */
 export function countBlocks(rawText) {
   let steps = 0
   let replies = 0
   let blocks = 0
+  let currentTurn = 0
+  const lastReply = new Map()
   for (const line of String(rawText).split('\n')) {
     if (!line) continue
     let ev
     try { ev = JSON.parse(line) } catch { continue }
     if (ev.type === 'step/start') { steps++; continue }
+    if (ev.type === 'turn/start') { currentTurn = ev.data?.turn ?? currentTurn; continue }
+    if (ev.type === 'turn/end') {
+      const t = ev.data?.turn ?? currentTurn
+      // Прерванный/упавший ход не даёт видимой реплики-итога: его текст — черновик шага.
+      if (ev.data?.reason?.kind !== 'completed') lastReply.delete(t)
+      continue
+    }
     if (ev.type !== 'user/message' && ev.type !== 'assistant/message') continue
     const text = replyText(ev.data || {})
     if (!text.trim()) continue
     if (ev.type === 'user/message') { replies++; continue }
-    blocks += (text.match(/^Простыми словами:/gm) ?? []).length
+    blocks += (text.match(/^\s*(?:[-*]\s*)?Простыми словами:/gm) ?? []).length
+    const turn = ev.data?.turn ?? currentTurn
+    if (isTrivialReply(text)) { lastReply.delete(turn); continue }
+    lastReply.set(turn, { turn, seq: ev.seq, missing: replyMissing(text) })
   }
-  return { steps, replies, blocks }
+  const visibleReplies = lastReply.size
+  const unchecked = [...lastReply.values()]
+    .filter((r) => r.missing.length)
+    .map(({ turn, seq, missing }) => ({ turn, seq, missing }))
+  return { steps, replies, blocks, visibleReplies, unchecked }
 }
 
 /** Метрики по журналу сессии: указанной частью id или последней по времени. */
@@ -287,17 +326,12 @@ export function main(argv = process.argv.slice(2)) {
   if (opts.blocks) {
     const report = blocksReport({ home: opts.home, session: opts.session })
     if (!report) { print('журналов сессий нет'); return 1 }
-    print(`сессия ${basename(dirname(report.file))}: шагов ${report.steps}, реплик ${report.replies}, строк «Простыми словами» ${report.blocks}`)
-    if (report.steps > 40 && report.blocks === 0) {
-      print('нарушение: длинная сессия без строки «Простыми словами» (AGENTS §План и цель)')
+    print(`сессия ${basename(dirname(report.file))}: шагов ${report.steps}, реплик ${report.replies}, видимых реплик-итогов ${report.visibleReplies ?? 0}, строк «Простыми словами» ${report.blocks}, без полной пары ${report.unchecked?.length ?? 0}`)
+    if (report.unchecked?.length) {
+      for (const r of report.unchecked.slice(0, 5)) print(`нарушение: ход ${r.turn} — нет ${r.missing.map((m) => `«${m}»`).join(' и ')}`)
+      if (report.unchecked.length > 5) print(`… ещё ${report.unchecked.length - 5}`)
+      print('правило R-27: в каждой видимой реплике-итоге — строки «Простыми словами:» и «Без ИИ:»')
       return 1
-    }
-    if (report.steps > RATIO_STEPS) {
-      // Тот же порог, что у session-close: одна функция, а не две формулы.
-      const need = expectedBlocks(report.steps)
-      if (report.blocks < need) {
-        print('предупреждение: строк «Простыми словами» ' + report.blocks + ', ожидалось не меньше ' + need + ' — машинная норма ceil(шагов/40) не выполнена')
-      }
     }
     return 0
   }

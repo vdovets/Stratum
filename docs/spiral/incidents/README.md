@@ -20,6 +20,7 @@
 | `class` | string | `logic`, `direction`, `economy`, `safety`, `process`, `tooling`, `doc` |
 | `title` | string | одна фраза: что случилось |
 | `evidence` | string[] | `файл:строка`, шаг, строка аудита — без «кажется» |
+| `facts` | string \| null | путь к замороженному снимку фактов (`docs/spiral/incidents/facts/<id>.md`), создаётся `node scripts/guard-facts.mjs --freeze <файл>`; в `evidence` — его sha256 |
 | `alternative` | object | `{ "what": что сделали бы иначе, "cost": чем лучше }` |
 | `repeat_of` | string \| null | id прошлой карточки того же класса |
 | `status` | string | `new`, `accepted`, `wontfix`, `fixed`, `rolled_back` |

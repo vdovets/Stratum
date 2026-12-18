@@ -183,8 +183,18 @@ export function checkBlocks(report, { minBlocks = 1, ratioSteps = 40 } = {}) {
   const steps = Number(report.steps) || 0
   const blocks = Number(report.blocks) || 0
   const warnings = []
-  // Один порог с recall.mjs --blocks — из общей функции: две формулы
-  // расходились ровно на сессии 14.12 (482 шага, 12 строк).
+  if (Array.isArray(report.unchecked)) {
+    if (report.unchecked.length) {
+      const shown = report.unchecked.slice(0, 5).map((r) => `ход ${r.turn}: нет ${r.missing.map((m) => `«${m}»`).join(' и ')}`).join('; ')
+      const more = report.unchecked.length > 5 ? `; и ещё ${report.unchecked.length - 5}` : ''
+      return { ok: false, failed: `в видимых репликах-итогах не хватает строк R-27 (${report.unchecked.length}): ${shown}${more}`, warnings }
+    }
+    if (report.visibleReplies === 0 && blocks < minBlocks) {
+      return { ok: false, failed: `в сессии нет ни одной видимой реплики-итога с «Простыми словами» и «Без ИИ» (шагов ${steps})`, warnings }
+    }
+    return { ok: true, warnings }
+  }
+  // Старый формат отчёта без unchecked — прежний порог ceil(шагов/40).
   const expected = expectedBlocks(steps, ratioSteps)
   if (blocks < expected) {
     warnings.push(`шагов ${steps}, строк «Простыми словами» ${blocks} — ожидалось не меньше ${expected} по норме ceil(шагов/40)`)

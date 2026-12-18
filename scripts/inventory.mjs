@@ -250,7 +250,27 @@ export function checkSnapshot(root, file = join(root, SNAPSHOT)) {
   const current = scan(root)
   let saved = null
   try { saved = JSON.parse(readFileSync(file, 'utf8')) } catch { return ['снимок отсутствует или битый'] }
-  return compareSnapshots(current, saved)
+  const errors = compareSnapshots(current, saved)
+  const commit = commitProblem(root, saved.commit)
+  if (commit) errors.push(commit)
+  return errors
+}
+/** Сверка commit снимка: он должен быть настоящим предком HEAD (или HEAD). */
+export function commitProblem(root, savedCommit) {
+  const commit = String(savedCommit || '').trim()
+  if (!commit) return 'снимок без commit — сверка с HEAD невозможна'
+  if (!/^[0-9a-f]{7,40}$/i.test(commit)) return `commit снимка не похож на git-хэш: ${commit}`
+  try {
+    execFileSync('git', ['-C', root, 'cat-file', '-e', `${commit}^{commit}`], { stdio: 'ignore' })
+  } catch {
+    return `commit снимка не найден в репозитории: ${commit}`
+  }
+  try {
+    execFileSync('git', ['-C', root, 'merge-base', '--is-ancestor', commit, 'HEAD'], { stdio: 'ignore' })
+  } catch {
+    return `снимок снят не с предка HEAD: ${commit}`
+  }
+  return ''
 }
 
 function argValue(argv, name) {

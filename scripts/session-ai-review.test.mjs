@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 
 import { tmpdir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { reviewFileName, judgmentFilled } from './session-ai-review.mjs'
+import { reviewFileName, judgmentFilled, diffFromBase } from './session-ai-review.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SCRIPT = join(ROOT, 'scripts', 'session-ai-review.mjs')
@@ -72,6 +72,20 @@ test('--check: пустое суждение — ошибка, заполнен�
   writeFileSync(file, filled)
   assert.equal(judgmentFilled(filled), true)
   assert.equal(run(root, ['--check']).status, 0)
+})
+
+test('diffFromBase: коммиты ветки + рабочее дерево + untracked, без дублей', () => {
+  const git = (args) => {
+    if (args[0] === 'diff' && args[2] === 'origin/main...HEAD') return 'docs/a.md\nscripts/x.mjs\n'
+    if (args[0] === 'diff' && args[2] === 'HEAD') return 'docs/b.md\nscripts/x.mjs\n'
+    if (args.includes('--others')) return 'docs/new.md\n'
+    return ''
+  }
+  const diff = diffFromBase({ root: '/repo', base: 'origin/main', git })
+  assert.deepEqual(diff.committed, ['docs/a.md', 'scripts/x.mjs'])
+  assert.deepEqual(diff.working, ['docs/b.md', 'scripts/x.mjs'])
+  assert.deepEqual(diff.untracked, ['docs/new.md'])
+  assert.deepEqual(diff.all, ['docs/a.md', 'docs/b.md', 'docs/new.md', 'scripts/x.mjs'])
 })
 
 test('--stdout печатает каркас без записи', () => {

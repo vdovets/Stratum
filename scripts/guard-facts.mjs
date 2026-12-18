@@ -11,12 +11,13 @@
 // Сеть не нужна, файлы не меняет (кроме --out).
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkCard } from './check-session-card.mjs'
 import { blocksReport } from './recall.mjs'
-import { blocksShort } from './lib/blocks-threshold.mjs'
+import { replyGate } from './lib/blocks-threshold.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -60,7 +61,7 @@ export function collectFacts({ card = '', session = process.env.DSH_SESSION_ID |
   if (session) {
     try {
       blocks = blocksReport({ session })
-      blockCheck = blocksShort(blocks.steps, blocks.blocks)
+      blockCheck = replyGate(blocks)
     } catch { /* журнала нет */ }
   }
   const diffStat = factsDiffStat(git, base)
@@ -98,6 +99,38 @@ export function linksCount(out) {
   return m ? m[1] : null
 }
 
+export function factsSnapshot(f) {
+  return {
+    frozenAt: new Date().toISOString(),
+    base: f.base,
+    cardPath: f.cardPath || null,
+    cardErrors: f.cardErrors,
+    planPortal: f.planPortal,
+    portalOk: Boolean(f.portal?.ok),
+    linksOk: Boolean(f.links?.ok),
+    linksCount: linksCount(f.links?.out),
+    blocks: f.blocks ? {
+      steps: f.blocks.steps,
+      replies: f.blocks.replies,
+      blocks: f.blocks.blocks,
+      visibleReplies: f.blocks.visibleReplies ?? null,
+      unchecked: f.blocks.unchecked ?? null,
+    } : null,
+    status: f.status || '',
+    diffStat: f.diffStat || '',
+  }
+}
+
+/** Заморозить бриф для инцидента: файл + sha256, чтобы факты не уплыли позже. */
+export function freezeBrief(brief, file) {
+  const body = String(brief || '')
+  const sha256 = createHash('sha256').update(body).digest('hex')
+  const frozen = `<!-- frozen guard-facts sha256:${sha256} -->\n${body}\n`
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, frozen)
+  return { file, sha256 }
+}
+
 export function formatBrief(f) {
   const lines = []
   lines.push('# Факты для стражей (собраны скриптом, без модели)')
@@ -108,10 +141,13 @@ export function formatBrief(f) {
   const count = linksCount(f.links.out)
   lines.push(`- ссылки (links-check): ${f.links.ok ? 'зелёные' + (count ? ` (${count})` : '') : 'КРАСНЫЕ — ' + f.links.out.replace(/\n/g, ' ').slice(0, 240)}`)
   if (f.blocks) {
-    const need = f.blockCheck ? f.blockCheck.need : '?'
-    lines.push(`- «Простыми словами»: шагов ${f.blocks.steps}, реплик ${f.blocks.replies}, строк ${f.blocks.blocks} (нужно ${need}) — ${f.blockCheck && f.blockCheck.ok ? 'ок' : 'ВНИМАНИЕ'}`)
+    const unchecked = Array.isArray(f.blocks.unchecked) ? f.blocks.unchecked : []
+    const verdict = f.blockCheck && f.blockCheck.ok ? 'ок' : 'ВНИМАНИЕ'
+    lines.push(`- «Простыми словами» и «Без ИИ»: шагов ${f.blocks.steps}, видимых реплик-итогов ${f.blocks.visibleReplies ?? 0}, строк «Простыми словами» ${f.blocks.blocks}, без полной пары ${unchecked.length} — ${verdict}`)
+    for (const r of unchecked.slice(0, 5)) lines.push(`  пропуск: ход ${r.turn} — нет ${r.missing.map((m) => `«${m}»`).join(' и ')}`)
+    if (unchecked.length > 5) lines.push(`  … ещё ${unchecked.length - 5}`)
   } else {
-    lines.push('- «Простыми словами»: журнал сессии не найден (DSH_SESSION_ID пуст или сессия не записана)')
+    lines.push('- «Простыми словами» и «Без ИИ»: журнал сессии не найден (DSH_SESSION_ID пуст или сессия не записана)')
   }
   lines.push(`- дерево: ${f.status ? f.status.split('\n').map((x) => x.trim()).join(', ') : 'чисто'}`)
   lines.push('')
@@ -132,7 +168,7 @@ function parseArgs(argv) {
   const out = {}
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i]
-    if (a === '--out' || a === '--card' || a === '--session' || a === '--base') {
+    if (a === '--out' || a === '--card' || a === '--session' || a === '--base' || a === '--freeze') {
       out[a.slice(2)] = argv[i + 1] || ''
       i += 1
     } else if (a === '--json') out.json = true
@@ -145,7 +181,7 @@ function parseArgs(argv) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const opts = parseArgs(process.argv.slice(2))
   if (opts.help) {
-    console.log('использование: node scripts/guard-facts.mjs [--card <путь>] [--session <id>] [--out <файл>] [--json]')
+    console.log('использование: node scripts/guard-facts.mjs [--card <путь>] [--session <id>] [--out <файл>] [--freeze <файл>] [--json]')
     process.exit(0)
   }
   if (opts.error) { console.error('ошибка: ' + opts.error); process.exit(2) }
@@ -155,10 +191,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     writeFileSync(opts.out, brief + '\n')
     console.log('бриф стражей записан: ' + relative(process.cwd(), opts.out))
   }
+  if (opts.freeze) {
+    const frozen = freezeBrief(brief, opts.freeze)
+    console.log(`снимок фактов заморожен: ${relative(process.cwd(), frozen.file)} · sha256 ${frozen.sha256}`)
+  }
   if (opts.json) console.log(JSON.stringify(facts, null, 2))
   else if (!opts.out) console.log(brief)
   else {
-    console.log(`карточка: ${facts.cardErrors.length ? 'ошибки ' + facts.cardErrors.length : 'ок'}, портал: ${facts.portal.ok ? 'ок' : 'КРАСНЫЙ'}, ссылки: ${facts.links.ok ? 'ок' : 'КРАСНЫЕ'}, «Простыми словами»: ${facts.blocks ? `${facts.blocks.blocks}/${facts.blockCheck?.need}` : 'нет журнала'}`)
+    console.log(`карточка: ${facts.cardErrors.length ? 'ошибки ' + facts.cardErrors.length : 'ок'}, портал: ${facts.portal.ok ? 'ок' : 'КРАСНЫЙ'}, ссылки: ${facts.links.ok ? 'ок' : 'КРАСНЫЕ'}, «Простыми словами»/«Без ИИ»: ${facts.blocks ? `${facts.blocks.unchecked?.length ?? '?'} пропусков из ${facts.blocks.visibleReplies ?? '?'} реплик` : 'нет журнала'}`)
   }
   const problems = [
     facts.cardErrors.length ? 'карточка' : '',
