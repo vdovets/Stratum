@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.47.0",
+      "tag": "portal-v1.47.0",
+      "date": "2026-12-18",
+      "commit": "f8489ec",
+      "summary": "feat(spiral-ui): merge live tabs into main with no-AI review tab (#1062)"
+    },
+    {
+      "project": "portal",
       "version": "1.45.35",
       "tag": "portal-v1.45.35",
       "date": "2026-12-18",
