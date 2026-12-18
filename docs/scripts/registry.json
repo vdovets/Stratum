@@ -1097,6 +1097,20 @@
       ]
     },
     {
+      "path": "scripts/goal-plan-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Машинная проверка стандарта «цель и план на каждом ходу»: читает журнал",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/goal-plan-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/guard-facts.mjs",
       "kind": "node",
       "group": "страж",
@@ -1194,6 +1208,20 @@
       "kind": "bash",
       "group": "скрипт",
       "desc": "Установка «Свежести бэкапа» на хост: скрипт в /usr/local/bin и юнит в systemd.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-global-goal-plan.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Ставит и обновляет глобальный стандарт «цель и план на каждом ходу» в",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-global-goal-plan.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {
@@ -1501,6 +1529,13 @@
       "kind": "node",
       "group": "помощник",
       "desc": "Чтение выключателей операционных скриптов из var/script-switches.json.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/secret-mask.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Маска для ответов API с секретами: наружу печатаются только имена",
       "switchIds": []
     },
     {
@@ -2470,6 +2505,13 @@
       "kind": "node",
       "group": "тест",
       "desc": "Тела «секретов» собираются в рантайме: в файле теста нет готовых шаблонов,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/secret-mask.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты маски: значение никогда не попадает в вывод, имена и длины — видны.",
       "switchIds": []
     },
     {
