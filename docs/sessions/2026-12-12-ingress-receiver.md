@@ -4,6 +4,7 @@ branch: feat/ingress-receiver-1
 worktree: не зафиксировано
 date: 2026-12-12
 guards: pending
+status: влито
 ---
 # Сессия 2026-12-12 — приёмник событий (B)
 ## Цель

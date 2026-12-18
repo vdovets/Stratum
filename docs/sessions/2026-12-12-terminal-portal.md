@@ -4,6 +4,7 @@ branch: docs/second-opinion-portal-1
 worktree: .worktrees/second-opinion-portal-1
 date: 2026-12-12
 guards: не прогонялись
+status: влито
 ---
 # Сессия 2026-12-12 — терминал и портал
 

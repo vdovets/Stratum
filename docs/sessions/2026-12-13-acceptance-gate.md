@@ -4,6 +4,7 @@ branch: fix/acceptance-gate-1
 worktree: .worktrees/acceptance-gate-1
 date: 2026-12-13
 guards: логик 7, навигатор 8, методист 7
+status: влито
 ---
 # Сессия 2026-12-13 — гейт приёмки закрывает класс «после кода»
 ## Цель и контракт

@@ -44,6 +44,8 @@ test('archiveText: status → влито, state/last-touched обновляют�
   assert.match(legacy, /^status: влито$/m)
   assert.doesNotMatch(legacy, /^state:/m, 'старым карточкам state не добавляем')
   assert.doesNotMatch(legacy, /^last-touched:/m)
+  const noStatus = '---\ntopic: Без статуса\nbranch: feat/a\ndate: 2026-12-18\n---\n# x\n'
+  assert.match(archiveText(noStatus, { today: '2026-12-18' }), /^status: влито$/m, 'нет строки status — добавляем')
 })
 
 test('planArchive: все ветки влиты, завершённые статусы не трогает', () => {
@@ -58,11 +60,13 @@ test('planArchive: все ветки влиты, завершённые стат
     { name: 'f.md', text: card({ branch: 'не зафиксирована', status: 'в работе' }) },
     { name: 'g.md', text: card({ branch: 'feat/a', status: 'ждёт мержа' }) },
     { name: 'h.md', text: noStatus },
+    { name: 'i.md', text: '---\ntopic: Длинная\nbranch: feat/a\ndate: 2026-12-18\n---\n' + Array(38).fill('строка').join('\n') + '\n' },
   ]
   const { updates, skipped } = planArchive(cards, merged, { today: '2026-12-18' })
-  assert.deepEqual(updates.map((item) => item.name), ['a.md', 'b.md', 'g.md'])
-  assert.deepEqual(skipped.map((item) => item.name), ['c.md', 'f.md'])
+  assert.deepEqual(updates.map((item) => item.name), ['a.md', 'b.md', 'g.md', 'h.md'])
+  assert.deepEqual(skipped.map((item) => item.name), ['c.md', 'f.md', 'i.md'])
   assert.equal(updates[0].text.includes('status: влито'), true)
+  assert.equal(updates[3].text.includes('status: влито'), true)
 })
 
 function fixture(t) {

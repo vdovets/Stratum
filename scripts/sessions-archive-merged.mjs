@@ -6,8 +6,9 @@
  *       docs/sessions/active.md разрастается (P2 478: было 257 строк при лимите 2).
  * @usage node scripts/sessions-archive-merged.mjs [--apply] [--map <json>] [--pages N] [--root <path>] [--json]
  * @exports branchesOf, archiveText, planArchive
- * @invariants Правит только status/state/last-touched; карточки с неканоническим
- *       статусом и карточки без всех влитых веток не трогает; без данных — код 2.
+ * @invariants Правит только status/state/last-touched (и одну пустую строку, чтобы
+ *       карточка уложилась в 40 строк при добавлении status); карточки без всех
+ *       влитых веток и с завершённым статусом не трогает; без данных — код 2.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -46,10 +47,17 @@ export function archiveText(text, { today = new Date().toISOString().slice(0, 10
   const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
   if (!head) throw new Error('в карточке нет шапки')
   let block = head[1]
+  const hadStatus = /^status:/m.test(block)
   block = block.replace(/^status:.*$/m, 'status: влито')
+  if (!hadStatus) block += '\nstatus: влито'
   if (/^state:/m.test(block)) block = block.replace(/^state:.*$/m, 'state: archived')
   if (/^last-touched:/m.test(block)) block = block.replace(/^last-touched:.*$/m, `last-touched: ${today}`)
-  return text.replace(head[0], `---\n${block}\n---`)
+  let next = text.replace(head[0], `---\n${block}\n---`)
+  if (next.split('\n').length > 41) {
+    const bodyAt = next.indexOf('\n---\n', 4) + 5
+    next = next.slice(0, bodyAt) + next.slice(bodyAt).replace(/\n\n/, '\n')
+  }
+  return next
 }
 /**
  * Какие карточки закрыть. Чистая функция для тестов.
@@ -62,7 +70,8 @@ export function planArchive(cards, merged, { today = new Date().toISOString().sl
   for (const card of cards) {
     const data = parseFrontMatter(card.text)
     if (!data || !data.topic || !data.date) continue
-    if (!isActiveCard(data)) continue
+    // Карточки без строки status — старый формат; если ветка влита, ставим status.
+    if (!isActiveCard(data) && data.status !== undefined) continue
     const branches = branchesOf(data)
     if (!branches.length) {
       skipped.push({ name: card.name, reason: 'ветка не зафиксирована' })
@@ -72,7 +81,12 @@ export function planArchive(cards, merged, { today = new Date().toISOString().sl
       skipped.push({ name: card.name, reason: 'не все ветки влиты' })
       continue
     }
-    updates.push({ name: card.name, branches, text: archiveText(card.text, { today }) })
+    const next = archiveText(card.text, { today })
+    if (next.split('\n').length > 41) {
+      skipped.push({ name: card.name, reason: 'нет места под status (лимит 40 строк)' })
+      continue
+    }
+    updates.push({ name: card.name, branches, text: next })
   }
   return { updates, skipped }
 }

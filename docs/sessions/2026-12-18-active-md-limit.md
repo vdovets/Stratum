@@ -19,17 +19,17 @@ guards: pending
 ## Сделано
 - `sessions-index.mjs`: живые карточки, пустой статус активен, `--check` падает при >2.
 - `sessions-archive-merged.mjs`: архив карточек с влитыми ветками (dry-run/`--apply`/`--map`).
-- 166 старых карточек закрыты (146 + 20 неканонических); 34 без статуса не в индексе; `active.md` — 1 строка.
+- 199 старых карточек закрыты (146 + 20 + 33 без status); 1 журнальная не влезла в 40 строк — не в индексе; `active.md` — 1 строка.
 ## Проверки
 - `node --test scripts/sessions-index.test.mjs scripts/sessions-archive-merged.test.mjs scripts/check-session-card.test.mjs` — 31/31.
-- `scripts-catalog --check`, `maps-sync --check`, `inventory --check`, `check-session-card --all` — ок.
+- `sessions-index --check` — 1 строка; `scripts-catalog`/`maps-sync`/`inventory` — ок; `check-session-card --all` — 324/324.
 Портал: `portal-sync --check` — ок (источники меняются самим PR); `pr-ready` — чисто.
 ## Сомнения
 - выборка PR 10 страниц: старые вне выборки не трогаются, предупреждение выводится; общие `active.md`/реестр — rebase.
 ## Публикация
 нет
 ## Дифф
-- скрипты, тесты, карточка, 166 статусов, `active.md`, `parallel-sessions.md`, реестр, `check-session-card`, снимок.
+- скрипты, тесты, карточка, 199 статусов, `active.md`, `parallel-sessions.md`, реестр, `check-session-card`, снимок.
 ## Долги
 - нет
 проверено: агент, 2026-12-18, тесты и проверки выше

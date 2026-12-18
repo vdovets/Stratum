@@ -4,6 +4,7 @@ branch: fix/memory-lock-1
 worktree: .worktrees/memory-lock-1
 date: 2026-12-13
 guards: логик 5, навигатор 6, методист 6
+status: влито
 ---
 # Сессия 2026-12-13 — один писатель индекса
 ## Цель и контракт
