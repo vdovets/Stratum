@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T16:57:59.117Z",
-  "commit": "e0facc3f",
+  "generatedAt": "2026-12-18T16:59:40.392Z",
+  "commit": "5db9bab6",
   "totals": {
-    "files": 2258,
-    "bytes": 21384984,
+    "files": 2259,
+    "bytes": 21387287,
     "byType": {
-      "docs": 1039,
+      "docs": 1040,
       "other": 35,
       "config": 262,
       "code": 437,
@@ -16,11 +16,11 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8094990,
+      "docs": 8096941,
       "other": 224935,
       "config": 780997,
-      "code": 4274070,
-      "tests": 1650837,
+      "code": 4274294,
+      "tests": 1650965,
       "assets": 5820420,
       "data": 166543,
       "shell": 372192
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6be4b6212eb6b4d4655c0d70505e58f7595c38d0e66ac4c67dcfe622450225fd"
+    "hash": "c2e87165c8178830884b239631416268a2ad8bcfcad1d8f5888d171a3fe01141"
   },
   "modules": [
     {
@@ -5661,6 +5661,12 @@
       "sha256": "d6165e1469b8a2d05d8a5a050a366aaa587788b4a1329bacc9af02a8ab175843"
     },
     {
+      "path": "docs/sessions/2026-12-18-pr-ready-artifacts.md",
+      "type": "docs",
+      "bytes": 1743,
+      "sha256": "74dada1842625cb1e6f1c8fc0a7d3acf6a23e955993114d313b35edb3102c848"
+    },
+    {
       "path": "docs/sessions/2026-12-18-prod-actions.md",
       "type": "docs",
       "bytes": 2569,
@@ -5717,8 +5723,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 49903,
-      "sha256": "2a266e5eb0fbb14bf1faca16e5169a87996c883c9ec2f94a78689d63892ba44b"
+      "bytes": 50111,
+      "sha256": "ad7f6f365b5438180f762f10caf1192631fdd8c56424d48c4c2b801e971dccc8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -13415,14 +13421,14 @@
     {
       "path": "scripts/pr-ready.mjs",
       "type": "code",
-      "bytes": 8823,
-      "sha256": "404132bcaff2a309239a3e3456b6e0c14ffcf7d1a3345fb6c1739261f74a906b"
+      "bytes": 9047,
+      "sha256": "38515044d5fbd4fda8f2aa94b580522e2ce40b5612fab5c32741d425e7237c4b"
     },
     {
       "path": "scripts/pr-ready.test.mjs",
       "type": "tests",
-      "bytes": 4581,
-      "sha256": "2204311eb5d419c2cdd7c986106ccf9745703f752868e5f2f80ee7bdd37d0cb8"
+      "bytes": 4709,
+      "sha256": "bf58228fa502dfa19f092a294366c228f146f3c871203920c3d6b1609d87c4d3"
     },
     {
       "path": "scripts/pr-update-all.mjs",
