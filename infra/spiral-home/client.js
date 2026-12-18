@@ -1894,7 +1894,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      __test: { actions, sessionCandidates, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation },
+      __test: { actions, sessionCandidates, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
         actions.startSession = (id) => {

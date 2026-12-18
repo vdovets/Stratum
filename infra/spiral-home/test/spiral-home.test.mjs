@@ -150,13 +150,48 @@ test('active tab is stored in the URL (?tab=...) and restored on load', async ()
   }
 })
 
-test('economy and updates tabs offer retry after local request error', () => {
+test('economy and updates tabs offer retry after local request error', async () => {
   const client = read('client.js')
   assert.ok(client.includes('function RetryError'))
   assert.ok(client.includes("'data-spiral-retry': retryId"))
   assert.ok(client.includes("retryId: 'economy'"))
   assert.ok(client.includes("retryId: 'updates'"))
   assert.ok((client.match(/h\(RetryError/g) || []).length >= 4)
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (module) => { loaded = module } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now() + '-retry')
+    const React = {
+      createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+      useEffect: () => {}, useRef: () => ({ current: null }), useState: (value) => [value, () => {}],
+    }
+    const plugin = loaded.factory(() => React)
+    let clicked = 0
+    const tree = plugin.__test.RetryError({ error: 'boom', retryId: 'economy', onRetry: () => { clicked += 1 }, disabled: true })
+    const find = (node, pred) => {
+      if (!node || typeof node !== 'object') return null
+      if (Array.isArray(node)) {
+        for (const item of node) { const r = find(item, pred); if (r) return r }
+        return null
+      }
+      if (pred(node)) return node
+      for (const child of node.children || []) { const r = find(child, pred); if (r) return r }
+      return null
+    }
+    const button = find(tree, (n) => n.type === 'button')
+    assert.ok(button)
+    assert.equal(button.props['data-spiral-retry'], 'economy')
+    assert.equal(button.props.disabled, true)
+    assert.equal(button.children[0], 'Повторить')
+    button.props.onClick()
+    assert.equal(clicked, 1)
+    const alert = find(tree, (n) => n.type === 'p')
+    assert.equal(alert.props.role, 'alert')
+    assert.equal(alert.children[0], 'boom')
+  } finally {
+    globalThis.window = previous
+  }
 })
 
 test('plugins tab groups real registry plugins with search and keeps old tabs', () => {
