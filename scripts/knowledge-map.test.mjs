@@ -1,10 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import {
   parseDoc, parseMap, checkMap, queryMap, keywords, mergeRows, render, emptyMap, norm,
+  acceptance, ACCEPTANCE, forceGuard, main,
 } from './knowledge-map.mjs'
 
 const doc = `# Мост Telegram
@@ -102,3 +103,37 @@ test('queryMap: редкое слово важнее общего, имя фай
   assert.equal(queryMap(rows, 'restic', 1)[0].file, 'docs/restic.md')
   assert.equal(queryMap(rows, 'план работ', 1)[0].file, 'docs/plan.md')
 })
+
+test('forceGuard: пересборка, которая снижает приёмку, отклоняется', () => {
+  const existing = ACCEPTANCE.map(([question, files]) => ({
+    file: files[0], theme: question, keywords: '', sections: '',
+  }))
+  const fresh = [{ file: 'docs/other.md', theme: 'Ничего общего', keywords: '', sections: '' }]
+  assert.ok(acceptance(existing).passed >= 15)
+  const denied = forceGuard(existing, fresh)
+  assert.equal(denied.allow, false)
+  assert.match(denied.reason, /снизит приёмку/)
+  assert.equal(forceGuard(existing, existing).allow, true)
+  assert.equal(forceGuard([], fresh).allow, true)
+})
+
+test('main --write --force: не стирает карту, если приёмка упала бы', () => {
+  const root = mkdtempSync(join(tmpdir(), 'kmap-force-'))
+  try {
+    mkdirSync(join(root, 'docs'), { recursive: true })
+    const rows = []
+    for (const [question, files] of ACCEPTANCE) {
+      for (const file of files) {
+        mkdirSync(dirname(join(root, file)), { recursive: true })
+        writeFileSync(join(root, file), `# ${file}\n\n## Зачем\n\nТекст без ключей.\n`)
+      }
+      rows.push({ file: files[0], theme: question, keywords: '', sections: ['Зачем'] })
+    }
+    const map = emptyMap(rows)
+    const mapFile = join(root, 'docs', 'knowledge-map.md')
+    writeFileSync(mapFile, map)
+    assert.equal(main(['--repo', root, '--write', '--force']), 1)
+    assert.equal(readFileSync(mapFile, 'utf8'), map, 'карта не перезаписана')
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
