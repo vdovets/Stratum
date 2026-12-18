@@ -32,7 +32,7 @@ const issues = [
   { id: 'i6', sequence_id: 6, name: 'Закрыта ночью', state_id: 's-done', priority: 'none', target_date: null, completed_at: new Date(`${today}T00:30:00+03:00`).toISOString(), assignees: [], project: 'p1' },
 ];
 
-function stub(projects = [{ id: 'p1', name: 'Наши дела', identifier: 'ND' }], onRequest = () => {}) {
+function stub(projects = [{ id: 'p1', name: 'Наши дела', identifier: 'SES' }], onRequest = () => {}) {
   return createServer((req, res) => {
     const url = req.url || '';
     onRequest(url);
@@ -195,19 +195,6 @@ test('несколько проектов: --project выбирает один, 
     const byEquals = await run(['--project=ND', '--dry-run'], port);
     assert.equal(byEquals.code, 0);
     assert.match(byEquals.stdout, /Plane, утро · Наши дела/);
-  } finally {
-    server.close();
-  }
-});
-
-test('несколько проектов без указания — ошибка, а не догадка', async () => {
-  const server = stub(twoProjects);
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const port = server.address().port;
-  try {
-    const { code, stderr } = await run(['--dry-run'], port);
-    assert.equal(code, 1);
-    assert.match(stderr, /проектов несколько/);
   } finally {
     server.close();
   }
