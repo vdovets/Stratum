@@ -5,8 +5,8 @@ worktree: .worktrees/dsh-compose-limits-1
 pr: "#1069"
 date: 2026-12-19
 last-touched: 2026-12-19
-status: ждёт ревью
-state: active
+status: влито
+state: archived
 session: session-e47c7959-63f3-498a-8e99-c6c529cb71bd
 guards: логик 2, навигатор 3, методист 3
 приёмка: 0 вопросов — задача владельца из промта следующей сессии 18.12
@@ -19,7 +19,7 @@ guards: логик 2, навигатор 3, методист 3
 1. Preflight и live-экспорт — done
 2. Compose live→repo — done
 3. Тест паритета — done
-4. Проверки, ревью, стражи — done; PR #1069 открыт, ждёт проверок
+4. Проверки, ревью, стражи, PR #1069 — done (влит squash 9681401d)
 5. Портал: `docs/portal/tools.md` — лимиты стека dsh — done
 ## Сделано
 - `infra/dsh/docker-compose.yml`: memory-index pids 1024/mem 1g/memswap 1536m/cpus 3; dsh mem_limit 6g + `NODE_OPTIONS 4096`; laptop-proxy, spiral-gateway pids 512/mem 256m/memswap 384m.
@@ -31,9 +31,9 @@ guards: логик 2, навигатор 3, методист 3
 ## Сомнения
 - Нет: значения из live-экспорта, образ pwm3 уже в main; `command` laptop-proxy восстановлен и покрыт тестом.
 ## Открыто
-- Push + PR с авто-мержем, закрытие сессии и уборка ветки/дерева; выкладка портала — только после «да».
+- Выкладка портала — только после «да»; push/PR/уборка — done.
 ## Публикация
-нет
+9681401d
 ## Долги
 - нет — проверено: сессия 2026-12-19, live-экспорт Portainer и тест паритета.
 Простыми словами: лимиты памяти, процессов и CPU, уже живущие в контейнере, теперь записаны и в репозиторий с тестом, чтобы выкладка из репо их не потеряла.

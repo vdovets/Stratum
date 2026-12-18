@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T16:44:49.350Z",
-  "commit": "1b29cec6",
+  "generatedAt": "2026-12-18T16:46:58.043Z",
+  "commit": "9681401d",
   "totals": {
     "files": 2257,
-    "bytes": 21382137,
+    "bytes": 21381922,
     "byType": {
       "docs": 1038,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8092143,
+      "docs": 8091928,
       "other": 224935,
       "config": 780997,
       "code": 4274070,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "e16b17ac3914900453a145292d4b405f535a01110e45ba4eef96abb3c9e267f0"
+    "hash": "b3ad67e303c0d409c6c20db36f72c828f73f3cd3f4d876a13a983bab4e178025"
   },
   "modules": [
     {
@@ -1931,8 +1931,8 @@
     {
       "path": "docs/history/2026-12-19-dsh-compose-limits.md",
       "type": "docs",
-      "bytes": 1721,
-      "sha256": "4629c60f9224dbcfb070b6b92d54730bf42457de543dc59fce91c2893fcd03b8"
+      "bytes": 1791,
+      "sha256": "4c7632bac3ee6ecbcce50ce8cee3dfe53cf17b8659db625f6ce0753532e503d1"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -5705,14 +5705,14 @@
     {
       "path": "docs/sessions/2026-12-19-dsh-compose-limits.md",
       "type": "docs",
-      "bytes": 2905,
-      "sha256": "1bdbad65020ab7867bb045af96ac1ee08b87dda28364e6962a748a479d33e9c5"
+      "bytes": 2811,
+      "sha256": "aa7279a053cfc2805c09cc02d8e4359affbdecfac899773cdf27a6f76777864d"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 50094,
-      "sha256": "14c9a2b4ca93ef3ba7a9b0ab1ea9570d2105945e422789cd4cb004b2f431035e"
+      "bytes": 49903,
+      "sha256": "2a266e5eb0fbb14bf1faca16e5169a87996c883c9ec2f94a78689d63892ba44b"
     },
     {
       "path": "docs/share-sheet-ios.md",
