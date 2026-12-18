@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T12:58:38.710Z",
-  "commit": "e8f6ddc3",
+  "generatedAt": "2026-12-18T13:00:18.192Z",
+  "commit": "011ab4ee",
   "totals": {
     "files": 2202,
-    "bytes": 20948736,
+    "bytes": 20952080,
     "byType": {
       "docs": 1007,
       "other": 35,
@@ -16,13 +16,13 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7909888,
+      "docs": 7909871,
       "other": 224935,
       "config": 772959,
       "code": 4108670,
       "tests": 1583537,
       "assets": 5820420,
-      "data": 161885,
+      "data": 165246,
       "shell": 366442
     },
     "modules": 38,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "8cba5eb534ccdc38de688ed9f4ed38c999c9db2ebba8f22bf3adef89a5e98777"
+    "hash": "181d4b4ac311176fa7a93740629139108f2602ffa9adb8c089f2df478313a9c0"
   },
   "modules": [
     {
@@ -1823,8 +1823,8 @@
     {
       "path": "docs/history/2026-12-18-session-ai-review-sessionaab09.md",
       "type": "docs",
-      "bytes": 3017,
-      "sha256": "c985018081de8287e2300d83428ac798f9773e8364b5f88092aca4513f445378"
+      "bytes": 3018,
+      "sha256": "91fc95103e3b13e041e8c8d68bfa3e738473f7d13a5756ce1aa74e027874ceb3"
     },
     {
       "path": "docs/history/2026-12-18-spiral-dispatcher-live.md",
@@ -5495,8 +5495,8 @@
     {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-stage1.md",
       "type": "docs",
-      "bytes": 4989,
-      "sha256": "a38c791c5f6e129ef708d4d375f30ea7abd2957f2d7c36adb3adc79bb7fdd3b8"
+      "bytes": 4971,
+      "sha256": "2d195f507fd8f67564b6ff1d9bef55a417e6d93430ff6c7f55662323f106f4bc"
     },
     {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-stage2.md",
@@ -5579,8 +5579,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 148013,
-      "sha256": "054c68ef0702da03278df78e9b0ddc52e533b4e13a5d312b34058732bdd47a2a"
+      "bytes": 151374,
+      "sha256": "71a0953f3eace9211e18eba24828619ff49ed180cade00967484837a2f89a6f2"
     },
     {
       "path": "docs/spiral/incidents/README.md",

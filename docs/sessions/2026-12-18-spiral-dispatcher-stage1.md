@@ -7,7 +7,7 @@ last-touched: 2026-12-18
 status: в работе
 state: active
 session: session-aab0986e-83eb-4232-917a-adb63030d46b
-guards: логик pending, навигатор pending, методист pending
+guards: логик 4, навигатор 4, методист 3
 приёмка: 0 вопросов (до/после — не требуется)
 долгов заведено: 0
 ---
