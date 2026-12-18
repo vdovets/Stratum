@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:48:56.290Z",
-  "commit": "743728b2",
+  "generatedAt": "2026-12-18T18:54:24.179Z",
+  "commit": "5d57ec5e",
   "totals": {
-    "files": 2300,
-    "bytes": 21562701,
+    "files": 2302,
+    "bytes": 21567969,
     "byType": {
-      "docs": 1070,
+      "docs": 1072,
       "other": 35,
       "config": 262,
       "code": 440,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8161695,
+      "docs": 8166963,
       "other": 225645,
       "config": 785700,
       "code": 4299992,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3a0ecfbf01c3fcfdf26a11facc5a60c706f6b3b0989014157d529cab5296de19"
+    "hash": "4b48896c60d55d6e380544ef5f5806afd8424dd316ca42671245a3f71c0a2671"
   },
   "modules": [
     {
@@ -1863,6 +1863,12 @@
       "sha256": "511b2f01ae38aadf66b241d078ee512fc845fdb29634af828c3643be1ad0dc71"
     },
     {
+      "path": "docs/history/2026-12-18-dsh-ip-e2e-live.md",
+      "type": "docs",
+      "bytes": 2595,
+      "sha256": "fcc70340d0bfd4a77ab702adcff13bf773fec5cf8a31e280e081859c26556d17"
+    },
+    {
       "path": "docs/history/2026-12-18-expert-gate.md",
       "type": "docs",
       "bytes": 2975,
@@ -2603,8 +2609,8 @@
     {
       "path": "docs/network-dns.md",
       "type": "docs",
-      "bytes": 17396,
-      "sha256": "48bca5032251648a83f04a1e2dede74eb8e2054a1181995932ca84153dd65210"
+      "bytes": 17998,
+      "sha256": "e149fc9a22302c72761c0f90dd6089a63826f48a7312e147574307248e4649c8"
     },
     {
       "path": "docs/night-report-2026-11-30.md",
@@ -5689,6 +5695,12 @@
       "type": "docs",
       "bytes": 1932,
       "sha256": "0312d3951cd6543336832675003e34b66747f24428e1107d0b7a6cff96f2c0e1"
+    },
+    {
+      "path": "docs/sessions/2026-12-18-dsh-ip-e2e-live.md",
+      "type": "docs",
+      "bytes": 2071,
+      "sha256": "7a211f602aece15f85772ab09fe8bd854ffd059aec678349bb3c1c3ee5843844"
     },
     {
       "path": "docs/sessions/2026-12-18-dsh-restart-rollback-1219.md",
