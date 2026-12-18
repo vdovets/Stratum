@@ -18,6 +18,7 @@ window.__ModuleLoader__.load({
     const FINANCE_API = '/api/stratum-spiral-home/finance'
     const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'
     const EDITORIAL_API = '/api/stratum-spiral-home/editorial'
+    const AUDIT_API = '/api/stratum-spiral-home/audit'
     const SESSIONS_API = '/api/session/list'
     const REFRESH_MS = 60_000
     const TABS = [
@@ -33,6 +34,7 @@ window.__ModuleLoader__.load({
       { id: 'memory', title: 'Память' },
       { id: 'plugins', title: 'Плагины' },
       { id: 'finance', title: 'Финансы' },
+      { id: 'audit', title: 'Аудит' },
       { id: 'economy', title: 'Экономия' },
       { id: 'checks', title: 'Проверки' },
       { id: 'updates', title: 'Обновления' },
@@ -1490,6 +1492,40 @@ window.__ModuleLoader__.load({
           : h('p', { style: S.empty, 'aria-live': 'polite' }, loading ? 'Читаю очередь…' : ((data && data.note) || 'Очередь статей не найдена')),
       )
     }
+    function AuditTab() {
+      const [data, setData] = useState(null)
+      const [error, setError] = useState('')
+      const load = () => { getJson(AUDIT_API).then((j) => { setData(j); setError('') }).catch((e) => setError(e.message)) }
+      useEffect(() => { load() }, [])
+      if (error) return h('section', { style: S.section, 'data-spiral-audit': true }, h('h2', { style: S.h2 }, 'Аудит контекста'), h('p', { style: S.error, role: 'alert' }, error), h('button', { type: 'button', style: S.button, onClick: load }, 'Повторить'))
+      if (!data) return h('section', { style: S.section, 'data-spiral-audit': true }, h('h2', { style: S.h2 }, 'Аудит контекста'), h('p', { style: S.empty }, 'Читаю снимок…'))
+      if (!data.ok) return h('section', { style: S.section, 'data-spiral-audit': true }, h('h2', { style: S.h2 }, 'Аудит контекста'), h('p', { style: S.empty }, data.empty || 'нет данных'))
+      const t = data.totals
+      const pct = (n) => n === null || n === undefined ? '—' : (n * 100).toFixed(1) + '%'
+      return h('section', { style: S.section, 'data-spiral-audit': true },
+        h('h2', { style: S.h2 }, 'Аудит контекста'),
+        h('p', { style: S.meta }, `окно ${data.windowDays} дн. · снимок ${formatTime(data.generatedAt)} · только чтение`),
+        h('div', { style: S.grid },
+          h('div', { style: S.row }, h('b', {}, 'Сессий'), h('span', { style: S.meta }, t.sessions)),
+          h('div', { style: S.row }, h('b', {}, 'Запросов'), h('span', { style: S.meta }, t.requests)),
+          h('div', { style: S.row }, h('b', {}, 'Токенов'), h('span', { style: S.meta }, t.total.toLocaleString('ru-RU'))),
+          h('div', { style: S.row }, h('b', {}, 'Кэш-чтение'), h('span', { style: S.meta }, pct(data.cacheHitRate))),
+          h('div', { style: S.row }, h('b', {}, 'Средний промпт'), h('span', { style: S.meta }, String(t.avgPrompt ?? '—'))),
+        ),
+        h('h3', { style: S.h3 }, 'Серверы и инструменты'),
+        data.byServer.length ? h('table', { style: { borderCollapse: 'collapse', width: '100%', fontSize: '12px' }, 'aria-label': 'Токены по серверам' },
+          h('thead', {}, h('tr', {}, h('th', { style: { textAlign: 'left' } }, 'сервер'), h('th', {}, 'инструментов'), h('th', {}, 'токенов'), h('th', {}, 'доля'))),
+          h('tbody', {}, data.byServer.map((row) => h('tr', { key: row.name }, h('td', {}, row.name), h('td', {}, row.tools), h('td', {}, row.tokens), h('td', {}, pct(row.share))))),
+        ) : h('p', { style: S.empty }, 'Серверов нет в снимке.'),
+        h('h3', { style: S.h3 }, 'Части промпта'),
+        h('ul', { style: S.list }, Object.entries(data.byPromptPart).filter(([k]) => k !== 'note').map(([k, v]) => h('li', { key: k, style: S.row }, h('b', {}, k), h('span', { style: S.meta }, v === null ? '—' : v)))),
+        h('p', { style: S.meta }, data.costEstimate && data.costEstimate.usd !== null ? `Оценка стоимости: ${data.costEstimate.usd} (источник: ${data.costEstimate.source})` : 'Оценка стоимости: нет цены/снимка — не оцениваем.'),
+        h('h3', { style: S.h3 }, 'Советы'),
+        h('ul', { style: S.list }, data.advice.map((a) => h('li', { key: a, style: S.row }, a))),
+        h('p', { style: S.meta }, 'Данные — из снимка scripts/context-audit.mjs; ничего не пишется и не отправляется.'),
+      )
+    }
+
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
       const [tab, setTabState] = useState(tabFromLocation)
@@ -1879,6 +1915,7 @@ window.__ModuleLoader__.load({
         : tab === 'map' ? h(LiveMap, { snapshot })
         : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading })
         : tab === 'plugins' ? h(PluginsTab, { plugins })
+        : tab === 'audit' ? h(AuditTab)
         : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance })
         : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load, loaded: Boolean(snapshot) })
         : tab === 'editorial' ? h(EditorialTab, { data: editorial, error: editorialError, loading: editorialLoading, onReload: loadEditorial })

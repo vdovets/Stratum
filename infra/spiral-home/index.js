@@ -12,12 +12,13 @@ import { schemeSnapshot, economySnapshot } from './scheme.mjs'
 import { readSelfdev, selfdevSnapshot, addCandidate, setGate, STAGES } from './selfdev.mjs'
 import { historySnapshot, updatesSnapshot, prepareUpdates, requestUpdate } from './updates.mjs'
 import { dispatcherData, readEditorialQueue } from './dispatcher.mjs'
+import { readAudit } from './audit.mjs'
 
 export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.9.3'
+const VERSION = '0.9.4'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -517,6 +518,16 @@ export function apply(ctx, config = {}) {
     },
   }
   ctx.effect?.(() => ctx.connection.fetch.register(editorialRoute), '@stratum/spiral-home: редакция')
+  const auditRoute = {
+    path: `${ROUTES}/audit`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      try { return json(readAudit(root)) } catch { return json({ ok: false, schema: 'context-audit/1', empty: 'не удалось прочитать снимок аудита' }, 500) }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(auditRoute), '@stratum/spiral-home: аудит контекста')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/audit`)
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/editorial`)
 
 }

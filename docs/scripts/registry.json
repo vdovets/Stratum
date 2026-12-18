@@ -621,6 +621,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/context-audit.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "",
+      "switchIds": []
+    },
+    {
       "path": "scripts/context-budget.mjs",
       "kind": "node",
       "group": "скрипт",
