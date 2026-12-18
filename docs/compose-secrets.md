@@ -94,7 +94,9 @@ node scripts/compose-secrets-scan.mjs --check --out var/compose-secrets.json
 - 17.12 ротированы и проверены `POSTGRES_PASSWORD` и `RABBITMQ_DEFAULT_PASS`; старые пароли
   отклоняются по SCRAM. История/инцидент с `AMQP_URL` — `docs/history/2026-12-17-plane-secret-rotation.md`.
 - Тест `scripts/plane-secrets-rotate.test.mjs` — 7/7 (mock Portainer/ssh; значения не печатаются).
-- **Ещё не входит:** `MINIO_ROOT_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
-  (связаны с root-пользователем MinIO/Silo и литералом `MINIO_ROOT_USER` в live-compose) и
-  beszel `KEY`/`TOKEN` (пара hub↔agent, меняется через UI/перевыпуск агента). Их ротация —
-  отдельным планом/окном; значения пока действуют прежние.
+- 18.12 ротированы и проверены `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `AWS_ACCESS_KEY_ID`,
+  `AWS_SECRET_ACCESS_KEY` (Plane, литерал `MINIO_ROOT_USER` заменён на `${MINIO_ROOT_USER}`) и
+  beszel `KEY`/`TOKEN` скриптами `plane-minio-rotate.mjs` / `beszel-key-rotate.mjs` по «да» владельца;
+  `--plan` после: plane — literal=false, ключи согласованы, bucket найден; beszel — token_matches=true, key_matches=true.
+  проверено: 2026-12-18, планами обоих скриптов и apply; бэкапы — `/workspace/inbox/backups/20261218T171153Z-plane-minio-rotate`,
+  `/workspace/inbox/backups/20261218T171342Z-beszel-key-rotate`; история — `docs/history/2026-12-18-plane-beszel-rotate.md`.
