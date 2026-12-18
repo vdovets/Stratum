@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T08:01:01Z",
+  "generatedAt": "2026-12-18T08:05:13Z",
   "spiral": {
     "weeks": [
       {
@@ -54,13 +54,13 @@
   "debts": {
     "open": {
       "P1": 5,
-      "P2": 136,
-      "P3": 150
+      "P2": 135,
+      "P3": 145
     },
     "done": {
       "P1": 10,
-      "P2": 77,
-      "P3": 76
+      "P2": 78,
+      "P3": 81
     },
     "total": 454
   },
@@ -68,18 +68,55 @@
     "days": [
       {
         "date": "2026-12-17",
-        "visits": 2,
-        "views": 6
+        "visits": 8,
+        "views": 14
+      },
+      {
+        "date": "2026-12-18",
+        "visits": 3,
+        "views": 363
       }
     ],
     "top": [
       {
-        "path": "/dispatcher.html",
-        "views": 4
+        "path": "/code.html",
+        "views": 69
+      },
+      {
+        "path": "/incidents.html",
+        "views": 33
+      },
+      {
+        "path": "/map.html",
+        "views": 26
+      },
+      {
+        "path": "/plugins.html",
+        "views": 23
+      },
+      {
+        "path": "/spiral.html",
+        "views": 15
+      },
+      {
+        "path": "/agent.html",
+        "views": 14
+      },
+      {
+        "path": "/guide.html",
+        "views": 12
       },
       {
         "path": "/",
-        "views": 2
+        "views": 10
+      },
+      {
+        "path": "/commands.html",
+        "views": 9
+      },
+      {
+        "path": "/control.html",
+        "views": 9
       }
     ]
   },
@@ -106,14 +143,14 @@
       {
         "month": "2026-12",
         "dirs": {
-          "(корень)": 1338,
-          "docs": 120063,
-          "infra": 48287,
-          "scripts": 50004,
-          "projects": 29124,
-          "journal": 17516,
-          ".github": 815,
-          ".agents": 858,
+          "docs": 134963,
+          "scripts": 57636,
+          ".agents": 917,
+          ".github": 827,
+          "(корень)": 1354,
+          "infra": 52328,
+          "journal": 17765,
+          "projects": 29855,
           "tmp": 5,
           "ops": 21
         }
@@ -121,18 +158,18 @@
     ]
   },
   "recon": {
-    "ok": 691,
+    "ok": 697,
     "mismatch": 1,
     "missing": 12,
     "unknown": 19,
-    "total": 723
+    "total": 729
   },
   "prs": {
     "days": [
       {
         "date": "2026-12-12",
-        "opened": 107,
-        "merged": 99
+        "opened": 10,
+        "merged": 10
       },
       {
         "date": "2026-12-13",
@@ -156,41 +193,40 @@
       },
       {
         "date": "2026-12-17",
+        "opened": 97,
+        "merged": 94
+      },
+      {
+        "date": "2026-12-18",
         "opened": 1,
-        "merged": 1
+        "merged": 0
       }
     ],
     "medianHours": 0,
-    "sample": 471
+    "sample": 475
   },
   "ci": {
     "workflows": [
       {
-        "name": ".github/workflows/plugins-ci.yml",
-        "total": 2,
-        "failed": 2,
-        "rate": 100
-      },
-      {
         "name": "plugins",
-        "total": 124,
-        "failed": 35,
-        "rate": 28
+        "total": 125,
+        "failed": 19,
+        "rate": 15
       },
       {
         "name": "portal",
-        "total": 124,
-        "failed": 10,
-        "rate": 8
-      },
-      {
-        "name": "recon",
         "total": 125,
-        "failed": 1,
-        "rate": 1
+        "failed": 11,
+        "rate": 9
       },
       {
         "name": "tgbridge",
+        "total": 125,
+        "failed": 0,
+        "rate": 0
+      },
+      {
+        "name": "recon",
         "total": 125,
         "failed": 0,
         "rate": 0
