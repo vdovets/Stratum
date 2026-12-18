@@ -1,5 +1,9 @@
 # Spiral UI: история
 
+## 0.9.3 — 2026-12-18
+- Активная вкладка Spiral UI сохраняется в URL (`?tab=noai`) и восстанавливается при загрузке/`popstate`; «Обзор» убирает параметр.
+- В «Экономии» и «Обновлениях» при ошибке локального запроса есть кнопка «Повторить»; тесты 69.
+
 ## 0.9.2 — 2026-12-18
 - Объединены live-вкладки Spiral UI (`selfdev`, `scheme`, `scripts`, `economy`, `checks`, `updates`, `history`, `handoff`, `claims/notes/events/portal`, диспетчерская/редакция) с вкладкой «Без ИИ»: возвращён `noAiSnapshot` в `/api/stratum-spiral-home/state`; 67 тестов.
 

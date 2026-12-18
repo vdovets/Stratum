@@ -42,6 +42,23 @@ window.__ModuleLoader__.load({
       { id: 'noai', title: 'Без ИИ' },
       { id: 'editorial', title: 'Редакция' },
     ]
+    const TAB_IDS = new Set(TABS.map((item) => item.id))
+    function tabFromLocation() {
+      try {
+        const value = new URLSearchParams(window.location.search).get('tab')
+        return value && TAB_IDS.has(value) ? value : 'overview'
+      } catch { return 'overview' }
+    }
+    function writeTabToLocation(tab) {
+      try {
+        const url = new URL(window.location.href)
+        if (tab === 'overview') url.searchParams.delete('tab')
+        else url.searchParams.set('tab', tab)
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+        }
+      } catch { /* URL может быть недоступен в тесте/встраивании */ }
+    }
     const SELFDEV_STAGES = [
       { id: 'select', title: 'Отбор', why: 'Сначала отбираем мысль: откуда она, зачем нам и какая от неё польза.', gain: 'Идея попадает в работу только с понятной причиной и источником-первоисточником.' },
       { id: 'test', title: 'Испытание', why: 'Проверяем на деле с замером до и после: первый источник правды — результат.', gain: 'Видно, что приём реально работает у нас, а не только описан в статье.' },
@@ -793,15 +810,27 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function RetryError({ error, retryId, onRetry, disabled }) {
+      return h('div', null,
+        h('p', { style: S.error, role: 'alert' }, error),
+        h('div', { style: S.buttons },
+          h('button', { type: 'button', style: S.button, 'data-spiral-retry': retryId, onClick: onRetry, disabled: Boolean(disabled) }, 'Повторить'),
+        ),
+      )
+    }
     function EconomyTab() {
       const [state, setState] = useState(null)
       const [error, setError] = useState('')
       const [busy, setBusy] = useState('')
       const [group, setGroup] = useState('economy')
       const [eco, setEco] = useState(null)
+      const [loading, setLoading] = useState(false)
       async function load() {
-        try { setState(await getJson('/api/stratum-token-tweaks/state')); setError('') } catch (err) { setError(err.message) }
-        try { setEco(await getJson('/api/stratum-spiral-home/economy')) } catch { /* значок экономии необязателен */ }
+        setLoading(true)
+        try {
+          try { setState(await getJson('/api/stratum-token-tweaks/state')); setError('') } catch (err) { setError(err.message) }
+          try { setEco(await getJson('/api/stratum-spiral-home/economy')) } catch { /* значок экономии необязателен */ }
+        } finally { setLoading(false) }
       }
       useEffect(() => { load() }, [])
       async function toggle(key, value) {
@@ -811,7 +840,10 @@ window.__ModuleLoader__.load({
           setState((s) => ({ ...s, settings: j.settings, applied: j.applied }))
         } catch (err) { setError(err.message) } finally { setBusy('') }
       }
-      if (!state) return h('section', { style: S.section, 'data-spiral-economy': true }, h('h2', { style: S.h2 }, 'Экономия'), error ? h('p', { style: S.error, role: 'alert' }, error) : h('p', { style: S.empty }, 'Загрузка…'))
+      if (!state) return h('section', { style: S.section, 'data-spiral-economy': true },
+        h('h2', { style: S.h2 }, 'Экономия'),
+        error ? h(RetryError, { error, retryId: 'economy', onRetry: load, disabled: loading }) : h('p', { style: S.empty }, 'Загрузка…'),
+      )
       const settings = state.settings || {}
       const all = state.catalog || []
       const items = all.filter((item) => (item.group || 'economy') === group)
@@ -838,7 +870,7 @@ window.__ModuleLoader__.load({
             h('span', null, h('b', null, item.title), h('div', { style: S.meta }, item.note)),
           ),
         )),
-        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        error ? h(RetryError, { error, retryId: 'economy', onRetry: load, disabled: loading }) : null,
         h('p', { style: S.meta }, `Компакция: ${state.live?.compaction ? 'подключена' : 'нет'} · Прунер: ${state.live?.pruner ? 'подключён' : 'нет'} · файл var/token-tweaks.json · плагин ${state.version || '—'}`),
       )
     }
@@ -1066,8 +1098,10 @@ window.__ModuleLoader__.load({
       const [error, setError] = useState('')
       const [busy, setBusy] = useState('')
       const [msg, setMsg] = useState('')
+      const [loading, setLoading] = useState(false)
       async function load() {
-        try { setData(await getJson('/api/stratum-spiral-home/updates')); setError('') } catch (err) { setError(err.message) }
+        setLoading(true)
+        try { setData(await getJson('/api/stratum-spiral-home/updates')); setError('') } catch (err) { setError(err.message) } finally { setLoading(false) }
       }
       useEffect(() => { load() }, [])
       async function act(action) {
@@ -1079,15 +1113,18 @@ window.__ModuleLoader__.load({
           else setMsg(j.request ? 'Заявка записана. Обновление DSH выполняется скриптом на хосте после подтверждения владельца.' : '')
         } catch (err) { setError(err.message) } finally { setBusy('') }
       }
-      if (!data) return h('section', { style: S.section, 'data-spiral-updates': true }, h('h2', { style: S.h2 }, 'Обновления DSH'), error ? h('p', { style: S.error, role: 'alert' }, error) : h('p', { style: S.empty }, 'Загрузка…'))
+      if (!data) return h('section', { style: S.section, 'data-spiral-updates': true },
+        h('h2', { style: S.h2 }, 'Обновления DSH'),
+        error ? h(RetryError, { error, retryId: 'updates', onRetry: load, disabled: Boolean(busy) || loading }) : h('p', { style: S.empty }, 'Загрузка…'),
+      )
       const news = data.news
       const checks = data.checks || []
       return h('section', { style: S.section, 'data-spiral-updates': true },
         h('div', { style: S.rowTop },
           h('div', {}, h('h2', { style: S.h2 }, 'Обновления DSH'), h('p', { style: S.meta }, 'Готовим систему к обновлению ядра DSH заранее: что нового, что планируют, что мешает и что уже проверено.')),
-          h('button', { type: 'button', style: S.button, onClick: load, disabled: Boolean(busy) }, 'Обновить данные'),
+          h('button', { type: 'button', style: S.button, onClick: load, disabled: Boolean(busy) || loading }, 'Обновить данные'),
         ),
-        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        error ? h(RetryError, { error, retryId: 'updates', onRetry: load, disabled: Boolean(busy) || loading }) : null,
         h('div', { style: S.kpi },
           h('div', { style: S.kpiCard }, h('div', { style: S.label }, 'Сейчас'), h('div', { style: S.kpiValue }, data.current ? data.current.version : '—'), h('div', { style: S.meta }, data.current?.node ? `Node: ${data.current.node}` : 'версия DSH не прочитана')),
           h('div', { style: S.kpiCard }, h('div', { style: S.label }, 'Доступно'), h('div', { style: S.kpiValue }, data.target || '—'), h('div', { style: S.meta }, news && news.fetchedAt ? `npm-новости ${formatTime(news.fetchedAt)}` : 'новости ещё не собраны')),
@@ -1455,7 +1492,12 @@ window.__ModuleLoader__.load({
     }
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
-      const [tab, setTab] = useState('overview')
+      const [tab, setTabState] = useState(tabFromLocation)
+      const setTab = (id) => {
+        if (!TAB_IDS.has(id)) return
+        setTabState(id)
+        writeTabToLocation(id)
+      }
       const [snapshot, setSnapshot] = useState(null)
       const [loading, setLoading] = useState(false)
       const [error, setError] = useState('')
@@ -1557,6 +1599,13 @@ window.__ModuleLoader__.load({
           setEditorialLoading(false)
         }
       }
+      useEffect(() => {
+        const onPop = () => setTabState(tabFromLocation())
+        window.addEventListener('popstate', onPop)
+        writeTabToLocation(tabFromLocation())
+        return () => window.removeEventListener('popstate', onPop)
+      }, [])
+
       useEffect(() => {
         if (tab === 'finance' && !finance && !financeLoading) loadFinance()
       }, [tab])
@@ -1845,7 +1894,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      __test: { actions, sessionCandidates, renderDispatcherBody, requestSessionList },
+      __test: { actions, sessionCandidates, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
         actions.startSession = (id) => {
