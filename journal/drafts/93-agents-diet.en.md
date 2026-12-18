@@ -1,4 +1,5 @@
 ---
+status: published 2026-12-18 /2026-12-18-agents-diet
 title: How we put the main discoveries file on a diet
 date: 2026-12-17
 tags: infrastructure, tokens, process

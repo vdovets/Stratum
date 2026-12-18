@@ -290,4 +290,4 @@ Kuma-монитор — следом; токены отзываются `tokens.
 
 - В `spiral-gateway.config.json` добавлен stdio-сервер `plane` (uvx plane-mcp-server, секрет из `/run/secrets/plane.env`); всего 8 upstream-серверов.
 - Отдельные MCP-клиенты `plane-mcp` и `laptop-mcp` в профиле отключены (`disabled: true`) — схемы Plane (33 инструмента) и laptop больше не едут в начале запроса.
-- Проверка: `guard ok=1 H=1 GD=1 G=1 PL=1`; в логе шлюза `3 инструмента, серверов: 8`; в новой сессии MCP-сервер только `gateway`.
+- Проверка: `guard ok=1 H=1 GD=1 G=1 PL=1`; в логе шлюза `3 инструмента, серверов: 8`; в новой сессии MCP-сервер только `gateway`. Позже через шлюз добавлен сервер `stratum` (v3b, 16.12) — всего **9 upstream-серверов**, см. `docs/history/2026-12-16-mcp-gateway.md`.
