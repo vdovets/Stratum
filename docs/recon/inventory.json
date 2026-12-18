@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:13:05.675Z",
-  "commit": "ed7f88ba",
+  "generatedAt": "2026-12-18T18:18:35.381Z",
+  "commit": "a85e53d7",
   "totals": {
-    "files": 2292,
-    "bytes": 21531229,
+    "files": 2294,
+    "bytes": 21543448,
     "byType": {
-      "docs": 1063,
+      "docs": 1065,
       "other": 35,
       "config": 262,
       "code": 439,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8137098,
+      "docs": 8149317,
       "other": 225645,
       "config": 785470,
       "code": 4295591,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "f20ee3fdf5efc89eeb7fdf02abd9cbf8fe5e76bbc6cb9266ce5553f744457aec"
+    "hash": "b63bd03f1add991a749272ecbbd172c3b85a4710dd5f0f277851a9cc3d4d38b5"
   },
   "modules": [
     {
@@ -1025,8 +1025,8 @@
     {
       "path": "docs/decisions/2026-12-18-c2-access.md",
       "type": "docs",
-      "bytes": 11200,
-      "sha256": "b115b1bf1632412adb414707fe0c44a39ff95732640dd88abc4f93a421835dfe"
+      "bytes": 14063,
+      "sha256": "f85887cc4d7df2a1a794dc36b13d52f17b9bf2bb72f76f4696f6080eb1303e11"
     },
     {
       "path": "docs/decisions/2026-12-18-dsh-open-debts.md",
@@ -5637,6 +5637,12 @@
       "sha256": "6c18de3b0264daf13c350bc07d8e22b751580a5b0a9e2a923ba71d66b7facfd8"
     },
     {
+      "path": "docs/sessions/2026-12-18-c3-backup-gap.md",
+      "type": "docs",
+      "bytes": 2611,
+      "sha256": "68d7cc62fb2860a99e573c03f093ae5bd2a19ba061929b290e09d816b0717e7b"
+    },
+    {
       "path": "docs/sessions/2026-12-18-card-before-code.md",
       "type": "docs",
       "bytes": 1741,
@@ -5775,6 +5781,12 @@
       "sha256": "299ae3d6bb51f3e08204d42834e998682a4670ba59d77b1eb35ca2b79612810f"
     },
     {
+      "path": "docs/sessions/2026-12-18-r28-second-opinion.md",
+      "type": "docs",
+      "bytes": 2945,
+      "sha256": "5bbfb9f42d91b79a7d3edd640eabade0f8e4d6e5272414c51a8c7df2e2381596"
+    },
+    {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
       "type": "docs",
       "bytes": 5560,
@@ -5861,8 +5873,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2026,
-      "sha256": "c7861008faabf49a31eb3188d23780d3078fc1ce1485633515e7d22f12c72075"
+      "bytes": 2199,
+      "sha256": "bba77c083a28502ffc531f6b62335e19c8db46864e16c199ce599dfa5f37ee3b"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5975,8 +5987,8 @@
     {
       "path": "docs/stack-audit.md",
       "type": "docs",
-      "bytes": 11737,
-      "sha256": "73e9ec5a23e851c650199ca9d6aff23e6f7b5ee69b473ce8517c5c84db9cab58"
+      "bytes": 15364,
+      "sha256": "d514fba515d1a55edc3181b063479744d032bfaef0bbb27974c6f4dd96c0a27b"
     },
     {
       "path": "docs/stacks-policy.md",

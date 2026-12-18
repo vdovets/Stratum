@@ -25,25 +25,39 @@
 **Батч-план (вторые мнения):** C1 — базовые сетевые/DNS-проверки выполнены
 2026-12-18 (`docs/network-dns.md`, `docs/history/2026-12-18-npm-dynamic-dns.md`;
 повтор pwm3 ждёт «да»; **обновлено 18.12:** pwm3 применён 16:10:22Z (рестарт DSH 16:10:37Z), см. `docs/history/2026-12-18-prod-actions.md` и PR #1065 https://github.com/vdovets/Stratum/pull/1065; повтор end-to-end ждёт «да»); остаточный C1-хвост (конфиг `ingress`/`x-ui`, статика
-`school`/`spiral-site`/`stub`) проверен в C2 18.12; статика остаётся хвостом C4 и для T1 не требует 2 мнения. Далее C2 — аудит выполнен 18.12 (второе мнение ждёт владельца); C3 → C4 → C5: **3 узких вопроса 2 мнения**, а не 43.
+`school`/`spiral-site`/`stub`) проверен в C2 18.12; статика остаётся хвостом C4 и для T1 не требует 2 мнения. Далее C2 — аудит выполнен 18.12, второе мнение получено; C3 → C4 → C5: вторые мнения получены 18.12, интернет-брифы/ADR — следующий шаг.
 Плюс одно 2 мнение на само правило R-28 (уже получено:
 `inbox/second-opinion-2026-12-18-expert-gate.md`).
 
 **Обновлено 18.12 (C2):** read-only аудит доступов/секретов/привилегий выполнен
 (`docs/decisions/2026-12-18-c2-access.md`): 43/23, 4 контейнера с `docker.sock`,
 0 privileged/`cap_add`, 40/43 root/default, literal secrets hits=0, MCP Bearer 401,
-SSH только ключи, fail2ban/auditd active. Второе мнение: MCP `sensor_ask` — таймаут,
-sanitized-бриф `inbox/second-opinion-2026-12-18-c2-access.md` (`verified:false`)
-ждёт отправки владельцем; live-меры — после «да».
+SSH только ключи, fail2ban/auditd active. Второе мнение получено через MCP
+`laptop/sensor_ask`: `inbox/second-opinion-2026-12-18-c2-access-answer.md`
+(`verified:false`, conversation `64f53ee1-e25a-4d2a-9128-9e88b22dac22`); ADR — `accepted`
+с новыми условиями (VPN/mTLS вместо allowlist, proxy вкл. `autoheal`, drift + Docker events,
+env→files понижено); live-меры не применялись.
+
+**Вторые мнения C3–C5 получены 18.12 (MCP `sensor_ask`, `verified:false`):**
+- C3 (`inbox/second-opinion-2026-12-18-c3-backup-answer.md`): nightly `BACKUP_PATHS` не берёт `/var/lib/docker/volumes` напрямую, но разовый полный payload 17.12 (`docker-volumes.tar.gz` + `plane-db.dump`, `docs/history/2026-12-17-full-backup.md`) в `/srv/stratum/volume` входит в restic (снимок `220b4a9e`); restore-drill — 3 файла, включая SQLite `counter.db`, без Postgres/MinIO; приоритет — регулярные логические дампы, MinIO mirror, restore test, off-host/append-only ключи; TimescaleDB и live-копии БД не crash-consistent.
+- C4 (`inbox/second-opinion-2026-12-18-c4-updates-answer.md`): мониторинг на том же хосте
+  слеп при падении хоста; нужен внешний heartbeat и отдельный канал; обновления — по экспозиции,
+  не по счётчику Trivy; pin by digest; autoheal опасен для stateful; healthcheck 13/43 (inventory),
+  CPU 6/43 и pids 7/43 — ad-hoc `docker inspect` 18.12 (в inventory-скрипт не входит).
+- C5 (`inbox/second-opinion-2026-12-18-c5-agent-answer.md`): главный риск — blast radius
+  агента/ботов/общего workspace и памяти; env→file для ключа — косметика; нужны least-privilege
+  MCP-токены, key-injecting proxy, egress allowlist, non-root/read-only; тестовый бот без лимита RAM.
+**Интернет-брифы C3–C5 (18.12):** C3 — PostgreSQL 15 PITR (https://www.postgresql.org/docs/15/continuous-archiving.html): WAL + base backup для PITR, pg_dump — логический и не часть continuous archiving; C4 — Docker image pull (https://docs.docker.com/reference/cli/docker/image/pull/) + OWASP Docker cheat sheet: pin by digest/immutable, healthcheck/limits; C5 — OWASP LLM01 (https://genai.owasp.org/llmrisk/llm01-prompt-injection/) + MCP Security Best Practices (https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices): prompt injection и scope minimization/token passthrough.
+Основание 4 мнений: «да» владельца 18.12 («получи сам 2 мнение на все да»), бюджет T3 с резервом. C3–C5: ADR-lite — следующий шаг.
 
 ## Матрица
 
 | Группа | Контейнеры | Кластер | Риск | Статус на 2026-12-18 |
 |---|---|---|---|---|
-| `(none)` | `portainer` (1) | C2 | T3 (control plane) | C2 проверен 18.12: `docker.sock` (root-equiv), публичный UI password-only без MFA; мера — access list/IP allowlist |
+| `(none)` | `portainer` (1) | C2 | T3 (control plane) | C2 проверен 18.12: `docker.sock` (root-equiv), публичный UI password-only без MFA; мера — VPN-only/mTLS (allowlist не второй фактор) |
 | `beszel` | `beszel-agent`, `beszel` (2) | C4 (+C2 агент) | T2 | C2: agent с `docker.sock` и env `KEY`/`TOKEN`; C4 в очереди |
 | `btc` | `btc-dashboard`, `collector`, `db` (3) | C3+C4 | T3 (данные/бэкап) | C2 проверен: `collector`/`dashboard` non-root, `db` root, секреты файлами 600; C3/C4 в очереди |
-| `code` | `code` (1) | C2 | T3 (IDE/токены/тома) | C2 проверен 18.12: non-root 1000, env `PASSWORD`, публичный UI password-only без MFA; мера — access list/IP allowlist |
+| `code` | `code` (1) | C2 | T3 (IDE/токены/тома) | C2 проверен 18.12: non-root 1000, env `PASSWORD`, публичный UI password-only без MFA; мера — VPN-only/mTLS (allowlist не второй фактор) |
 | `counter` | `counter` (1) | C4+C3 | T2 | C2 проверен: секрет файлом, публичный сервис; C3/C4 в очереди |
 | `dsh` | `dsh`, `laptop-proxy`, `memory-index`, `spiral-gateway` (4) | C5 (+C1/C2) | T3 (агент/сеть/секреты) | C1 сеть/DNS 18.12; C2: секреты файлами/часть env (`DEEPSEEK_API_KEY`), права 600; C5 в очереди |
 | `infra` | `autoheal`, `npm` (2) | C1+C4 | T3 (NPM/прокси, autoheal) | C2: NPM 2FA/access list, `autoheal` с `docker.sock`; NPM 23/23 resolve (PR #1048); C4 — `autoheal` в очереди |
@@ -93,10 +107,10 @@ C1-пункты (конфиг `ingress`, статика `school`/`spiral-site`/`
 
 ## Очередь и бюджет
 
-1. C2 (доступы/секреты/привилегии) — факты/интернет-бриф/ADR 18.12; второе мнение — MCP timeout, бриф владельцу `inbox/second-opinion-2026-12-18-c2-access.md` (`verified:false`); live-меры — после ответа/«да».
-2. C3 (данные/бэкапы/БД) — 1+1.
-3. C4 (обновления/наблюдаемость) — 1+1; сюда же T1-статика `school`/`spiral-site`/`stub` (без 2 мнения).
-4. C5 (LLM/агент/MCP) — 1+1.
+1. C2 (доступы/секреты/привилегии) — факты/интернет-бриф/ADR 18.12; второе мнение получено `inbox/second-opinion-2026-12-18-c2-access-answer.md`; ADR — `accepted` с новыми условиями, live-меры — отдельными PR/окнами.
+2. C3 (данные/бэкапы/БД) — факты + второе мнение 18.12 (`inbox/second-opinion-2026-12-18-c3-backup-answer.md`), интернет-бриф есть; nightly не берёт named volumes напрямую, разовый payload 17.12 в restic, restore-drill — 3 файла (SQLite), без Postgres/MinIO; нужен ADR-lite, регулярные дампы/restore.
+3. C4 (обновления/наблюдаемость) — факты + второе мнение 18.12 (`inbox/second-opinion-2026-12-18-c4-updates-answer.md`), интернет-бриф есть; нужен ADR-lite, внешний heartbeat, digest-pin, autoheal off для stateful; сюда же T1-статика `school`/`spiral-site`/`stub` (без 2 мнения).
+4. C5 (LLM/агент/MCP) — факты + второе мнение 18.12 (`inbox/second-opinion-2026-12-18-c5-agent-answer.md`), интернет-бриф есть; нужен ADR-lite, least-privilege MCP-токены, key-injecting proxy, egress allowlist, workspace separation.
 5. Повтор pwm3 end-to-end (сеть/DNS) — после «да» владельца; **обновлено 18.12:** pwm3 применён (16:10:22Z, рестарт 16:10:37Z), сам повтор end-to-end ещё ждёт «да».
 
 Без отдельного «да»/бюджета в одной сессии — не больше одного второго мнения;
