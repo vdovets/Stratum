@@ -72,8 +72,9 @@
 
 ## Лимиты стека dsh (compose)
 - Репозиторий `infra/dsh/docker-compose.yml` повторяет живой compose pwm3: `pids_limit`, `mem_limit`, `memswap_limit`, `cpus` и `NODE_OPTIONS`.
-- Проверка паритета: `node --test infra/dsh/test/compose.test.mjs` — 5 проверок (лимиты, `mem_limit` у каждого сервиса, `NODE_OPTIONS`, команды запуска).
-- Живой стек из репозитория без «да» не меняется: сначала `node scripts/portainer-stack.mjs export dsh <dir>`, затем deploy с бэкапом и откатом.
+- Проверка паритета: `node --test infra/dsh/test/compose.test.mjs` — 6 проверок (лимиты, `mem_limit` у каждого сервиса, `NODE_OPTIONS`, команды запуска и эталон всех исполняемых строк compose — правило R-30, S-2026-12-0124).
+- Тест сверяет исполняемые строки compose (сервисы и `networks`; без комментариев) с эталоном `compose.golden.json` (R-30): пропажа `command`, `entrypoint`, `environment`, тома или строки `logging` ловится в CI на PR.
+- Связь репозитория с live — `node scripts/compose-drift.mjs --check`; живой стек без «да» не меняется: сначала `node scripts/portainer-stack.mjs export dsh <dir>`, затем deploy с бэкапом и откатом.
 
 <!-- tools-map:start -->
 ## Карта инструментов (генерируется `scripts/tools-map.mjs`)

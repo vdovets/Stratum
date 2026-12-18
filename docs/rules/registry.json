@@ -207,6 +207,13 @@
       "check": "scripts/secret-mask.test.mjs",
       "kind": "test",
       "status": "enforced"
+    },
+    {
+      "id": "R-30",
+      "rule": "правка compose-сервиса — сверять git diff именно блока сервиса; live-лимиты переносить из экспорта Portainer (`portainer-stack.mjs export`); тест паритета сверяет исполняемые строки compose с эталоном (CI на PR)",
+      "doc": "docs/stacks-policy.md",
+      "check": "infra/dsh/test/compose.test.mjs",
+      "kind": "test"
     }
   ]
 }

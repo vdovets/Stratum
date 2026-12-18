@@ -196,6 +196,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Планер: Stratum One 5 — движок статусов, окно 5 минут, имя сессии | `feat/plane-engine-1` | `.worktrees/plane-engine-1` | #522 | ждёт ревью | 2026-12-12 |
 | Система задач: Битрикс24 или своё | `docs/bitrix24-crm-2` | `не зафиксировано` | #226 | ждёт ревью | 2026-12-08 |
 | Perplexity MCP 2 — мост Stratum | `feat/inbox-slice-2-1 + docs/mcp-2-1` | `не зафиксировано` | #168, #170 | ждёт ревью | 2026-12-07 |
+| S-2026-12-0124: паритет compose по всем ключам + R-30 | `fix/compose-parity-guard-1` | `.worktrees/dsh-compose-parity-1` | #1079 | ждёт мержа | 2026-12-19 |
 | Handoff — Диспетчерская Spiral UI: после этапа 1 (выкладка и этап 2) | `—` | `—` | — | handoff | 2026-12-18 |
 | Диспетчерская в Spiral UI — кнопка, реестр работ и квот, статья в редакционной очереди | `feat/spiral-dispatcher-ui-1` | `.worktrees/spiral-dispatcher-ui-1` | #1052 | влито (PR #1052, squash edcc0929) | 2026-12-18 |
 | Долги памяти и пресетов — recall, FTS5, memory-local, allow пресетов | `fix/memory-debts-1217` | `.worktrees/memory-debts-1217` | — | active | 2026-12-17 |
