@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T14:55:41.864Z",
-  "commit": "1f40433e",
+  "generatedAt": "2026-12-18T14:58:14.512Z",
+  "commit": "f90c3603",
   "totals": {
-    "files": 2225,
-    "bytes": 21124564,
+    "files": 2226,
+    "bytes": 21130505,
     "byType": {
-      "docs": 1021,
+      "docs": 1022,
       "other": 35,
       "config": 260,
       "code": 432,
@@ -16,7 +16,7 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8019827,
+      "docs": 8025768,
       "other": 224935,
       "config": 777479,
       "code": 4141921,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "78c446e6a2033bc113ee0ce30124d2b55f470e20cd4dd27a46d53eb11c9b59bd"
+    "hash": "95e6c0ecad4be6b700b393646b6222cb54643f73139a062bfccea0e8201ea5af"
   },
   "modules": [
     {
@@ -1875,6 +1875,12 @@
       "sha256": "2d25bbd07b2ba3b55291fae16353904f5cac6d6dd23c9451ee00eeb1a490e84c"
     },
     {
+      "path": "docs/history/2026-12-18-session-ai-review-session34e9f.md",
+      "type": "docs",
+      "bytes": 5488,
+      "sha256": "afda1d37766616c94fd06ad26b5a8ffbbbca324d4b64df16f49000cdd3237066"
+    },
+    {
       "path": "docs/history/2026-12-18-session-ai-review-sessionaab09.md",
       "type": "docs",
       "bytes": 3017,
@@ -1889,8 +1895,8 @@
     {
       "path": "docs/history/2026-12-18-spiral-dispatcher-stage1.md",
       "type": "docs",
-      "bytes": 3398,
-      "sha256": "52c967a7f4ee9538af3db0fbd2e5986a2bf78b0996c1be039257da728dbe0a0e"
+      "bytes": 3818,
+      "sha256": "b683c1b0191a2830c59bda3a1a01b74034f5f370d41f88538f5d8ed161af90cc"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -5537,8 +5543,8 @@
     {
       "path": "docs/sessions/2026-12-18-dsh-debts.md",
       "type": "docs",
-      "bytes": 4823,
-      "sha256": "82d45bcfb73dbf71379e89f63399e993f5b255c82c1d84a2b3dc063026a5e4ab"
+      "bytes": 5058,
+      "sha256": "4ba655cc273547e7f2421db44f5d879e5584b1956cfdab7c0821e70d5e51f24f"
     },
     {
       "path": "docs/sessions/2026-12-18-expert-gate.md",
@@ -5609,8 +5615,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 48735,
-      "sha256": "8c23063cbe0c34f4c983ec57ae5de8f461880ac15bf7946cf5243d53bdbcd7c8"
+      "bytes": 48533,
+      "sha256": "c82f677ba08690766862b6661f80f92a8399e58bae646a2267689c1bbe042779"
     },
     {
       "path": "docs/share-sheet-ios.md",

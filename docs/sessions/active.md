@@ -21,7 +21,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | DNS/IP-устойчивость стеков — аудит, сеть, исследование, статья | `fix/network-dns-guard-1218` | `.worktrees/network-dns-guard-1218` | — | в работе | 2026-12-18 |
 | NPM dynamic DNS — защита от смены IP контейнеров | `fix/npm-dynamic-dns-1218` | `.worktrees/npm-dynamic-dns-1218` | — | в работе | 2026-12-18 |
 | Диспетчер сессий и автопилот 1 — очередь, долги, 20 сессий | `feat/session-dispatcher-1` | `.worktrees/session-dispatcher-1` | — | в работе | 2026-12-18 |
-| Долги DSH-контейнера: влить открытые PR и выложить Spiral UI 0.9.1 | `chore/dsh-debts-1218` | `.worktrees/dsh-debts-1218` | #1058 | в работе | 2026-12-18 |
 | Экспертный шлюз хотелок (R-28), токен-политика, аудит стеков | `feat/expert-gate-1218` | `.worktrees/expert-gate-1218` | — | в работе | 2026-12-18 |
 | журнал — дневной выпуск 2026-12-18 | `journal/2026-12-18-12` | `.worktrees/journal-2026-12-18-12` | — | в работе | 2026-12-18 |
 | журнал — ночной выпуск 2026-12-18 | `journal/2026-12-18-00` | `.worktrees/journal-2026-12-18-00` | — | в работе | 2026-12-18 |
