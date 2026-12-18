@@ -3,11 +3,12 @@
  * @file scripts/knowledge-map.mjs
  * @role Карта знаний: одна строка на документ — о чём он, ключевые слова и
  *       разделы. `--write` дописывает только новые документы и не трогает
- *       вычитанные строки (`--force` — полная пересборка). `--check` ловит
+ *       вычитанные строки; `--force` пересобирает с нуля, только если это не
+ *       снижает приёмку карты (иначе отказ). `--check` ловит
  *       документ без строки, строку без документа и устаревшие разделы, `--query` ищет по карте,
  *       `--accept` гоняет приёмку на 20 живых вопросах.
  * @exports main, parseArgs, parseDoc, buildRows, mergeRows, render, emptyMap,
- *          parseMap, checkMap, queryMap, acceptance, ACCEPTANCE, tokenize,
+ *          parseMap, checkMap, queryMap, acceptance, ACCEPTANCE, forceGuard, tokenize,
  *          keywords, norm, collapse, collectDocs, SECTION_ORDER
  *
  * Зачем: поиск по 3 МБ документов промахивался (3 из 8 попаданий в первые три):
@@ -17,7 +18,7 @@
  *
  * Использование:
  *   node scripts/knowledge-map.mjs --write          # дописать новые документы
- *   node scripts/knowledge-map.mjs --write --force  # пересобрать с нуля
+ *   node scripts/knowledge-map.mjs --write --force  # пересобрать, если приёмка не ниже
  *   node scripts/knowledge-map.mjs --check          # 0 — полное покрытие, 1 — расхождение
  *   node scripts/knowledge-map.mjs --query "вопрос" # 5 лучших строк
  *   node scripts/knowledge-map.mjs --accept         # приёмка на 20 вопросах
@@ -289,7 +290,7 @@ export function emptyMap(rows) {
 Карта производная: истина остаётся в документах, здесь только навигация.
 
 - Строк: **${rows.length}**. \`--write\` дописывает только новые документы, правки
-  руками он не трогает; \`--write --force\` пересобирает с нуля (и стирает вычитку).
+  руками он не трогает; \`--write --force\` пересобирает с нуля, только если приёмка не ниже (иначе отказ).
   Покрытие сверяет \`--check\`, поиск — \`--query "вопрос"\`, приёмка — \`--accept\`.
 - В карту входят правила (\`AGENTS.md\`, \`README.md\`), скиллы и документы \`docs/\`.
   Не входят состояние и история: карточки сессий (\`docs/sessions/\`), журнал
@@ -428,6 +429,28 @@ export function acceptance(rows, threshold = 15) {
   return { results, passed, first, total: results.length, threshold, ok: passed >= threshold }
 }
 
+/**
+ * Допустима ли разрушительная пересборка `--write --force`: она не должна
+ * снижать приёмку карты. Если свежие строки дают меньше попаданий, force
+ * отклоняется — вычитанные строки остаются, используется безопасный `--write`.
+ */
+export function forceGuard(existingRows, freshRows, threshold = 15) {
+  const queryRows = (rows) => rows.map((r) => ({
+    file: r.file,
+    theme: r.theme || r.title || '',
+    keywords: Array.isArray(r.keywords) ? r.keywords.join(', ') : (r.keywords || ''),
+    sections: Array.isArray(r.sections) ? r.sections.slice(0, 5).join(' · ') : (r.sections || ''),
+  }))
+  if (!existingRows.length) return { allow: true, existing: null, fresh: acceptance(queryRows(freshRows), threshold), reason: 'карты ещё нет — первая сборка' }
+  const oldAcc = acceptance(queryRows(existingRows), threshold)
+  const newAcc = acceptance(queryRows(freshRows), threshold)
+  const allow = newAcc.passed >= oldAcc.passed
+  const reason = allow
+    ? `приёмка не хуже: ${oldAcc.passed}/${oldAcc.total} → ${newAcc.passed}/${newAcc.total}`
+    : `пересборка снизит приёмку: ${oldAcc.passed}/${oldAcc.total} → ${newAcc.passed}/${newAcc.total}; вычитанные строки не стираю (используйте --write без --force)`
+  return { allow, existing: oldAcc, fresh: newAcc, reason }
+}
+
 function print(text) { process.stdout.write(`${text}\n`) }
 
 export function main(argv = process.argv.slice(2)) {
@@ -443,7 +466,13 @@ export function main(argv = process.argv.slice(2)) {
 
   if (opts.write) {
     const fresh = buildRows(opts.repo, docs)
-    const existing = existsSync(mapFile) && !opts.force ? parseMap(readFileSync(mapFile, 'utf8')) : []
+    const existingText = existsSync(mapFile) ? readFileSync(mapFile, 'utf8') : ''
+    if (opts.force && existingText) {
+      const guard = forceGuard(parseMap(existingText), fresh)
+      if (!guard.allow) { print(`force отклонён: ${guard.reason}`); return 1 }
+      print(`force: ${guard.reason}`)
+    }
+    const existing = existingText && !opts.force ? parseMap(existingText) : []
     const merged = mergeRows(existing, fresh)
     writeFileSync(mapFile, emptyMap(merged))
     print(`карта собрана: ${merged.length} строк (${existing.length} сохранено, ${merged.length - existing.length} новых) → ${MAP_PATH}`)
