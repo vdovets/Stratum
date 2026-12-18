@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T13:00:18.192Z",
-  "commit": "011ab4ee",
+  "generatedAt": "2026-12-18T13:01:43.529Z",
+  "commit": "f1844bb0",
   "totals": {
     "files": 2202,
-    "bytes": 20952080,
+    "bytes": 20952145,
     "byType": {
       "docs": 1007,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7909871,
+      "docs": 7909936,
       "other": 224935,
       "config": 772959,
       "code": 4108670,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "181d4b4ac311176fa7a93740629139108f2602ffa9adb8c089f2df478313a9c0"
+    "hash": "6c791e5d095e79a1e807a630b71eaf596f49af92c1bd8a923ad5573a8ee91101"
   },
   "modules": [
     {
@@ -1823,8 +1823,8 @@
     {
       "path": "docs/history/2026-12-18-session-ai-review-sessionaab09.md",
       "type": "docs",
-      "bytes": 3018,
-      "sha256": "91fc95103e3b13e041e8c8d68bfa3e738473f7d13a5756ce1aa74e027874ceb3"
+      "bytes": 3017,
+      "sha256": "32be8825770f400b74325de3982b2b7f169d04c35bd6a68993a370ef322d6b31"
     },
     {
       "path": "docs/history/2026-12-18-spiral-dispatcher-live.md",
@@ -5495,8 +5495,8 @@
     {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-stage1.md",
       "type": "docs",
-      "bytes": 4971,
-      "sha256": "2d195f507fd8f67564b6ff1d9bef55a417e6d93430ff6c7f55662323f106f4bc"
+      "bytes": 5031,
+      "sha256": "3ed9a52c3a2ad7595e9d25577e68988cd66d858949ba5327cb19ffc9bd77c044"
     },
     {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-stage2.md",
@@ -5513,8 +5513,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 47681,
-      "sha256": "edef30991c094e65f4b3927b761f3897f40b919a334f14d759a86eb442012cfe"
+      "bytes": 47687,
+      "sha256": "61e02c306e887f48d8fcf2d914114ffc87c4abaf435a1713eff8c7f6b5ba154d"
     },
     {
       "path": "docs/share-sheet-ios.md",
