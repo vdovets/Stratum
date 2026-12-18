@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T15:18:12.329Z",
-  "commit": "43f83905",
+  "generatedAt": "2026-12-18T15:19:17.090Z",
+  "commit": "ad6a44d2",
   "totals": {
     "files": 2228,
-    "bytes": 21145252,
+    "bytes": 21145275,
     "byType": {
       "docs": 1023,
       "other": 35,
@@ -19,7 +19,7 @@
       "docs": 8032355,
       "other": 224935,
       "config": 777479,
-      "code": 4144961,
+      "code": 4144984,
       "tests": 1607664,
       "assets": 5820420,
       "data": 165246,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fa8c277d2647ee7f1b6c83884f066544efe2aca30b275e8fe25d73855a65b45d"
+    "hash": "b975b0f8d252c4ba74321e3b35d9ef84869719e6da35ec688141704cf9ff0f45"
   },
   "modules": [
     {
@@ -12467,8 +12467,8 @@
     {
       "path": "scripts/journal-check.mjs",
       "type": "code",
-      "bytes": 55730,
-      "sha256": "ca0d7109a19b763b9e990feb5f4fc0819b729069195d03257f0d21f6f07b3627"
+      "bytes": 55753,
+      "sha256": "397956bd5a107543df50965691803051de849258fab91446c3b9c18ebce79c82"
     },
     {
       "path": "scripts/journal-check.sh",

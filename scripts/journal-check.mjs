@@ -891,9 +891,10 @@ async function main() {
     + (summary.notRun ? ` (не проверялось сейчас: ${summary.notRun})` : '')
     + `, todo ${summary.todo} из ${summary.total}`);
   for (const [id, v] of Object.entries(summary.tests)) {
-    if (v.status === 'fail') {
-      console.log(v.stale ? 'STALE' : 'FAIL', id,
-        v.stale ? `[не проверялся: ${v.skipNote || '—'}]` : '', v.note);
+    if (v.stale) {
+      console.log('STALE', id, `[не проверялся: ${v.skipNote || '—'}]`, v.note);
+    } else if (v.status === 'fail') {
+      console.log('FAIL', id, v.note);
     }
   }
   process.exit(summary.fail > 0 ? 1 : 0);
