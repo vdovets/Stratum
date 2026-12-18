@@ -37,17 +37,23 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_REPO = resolve(HERE, '..')
-const SESSIONS_DIR = 'docs/sessions'
+export const SESSIONS_DIR = 'docs/sessions'
 const INDEX = 'docs/sessions/active.md'
 /** Файлы в каталоге сессий, которые индексом не являются: сам индекс и шаблон карточки. */
-const SKIP_NAMES = new Set(['active.md', '_template.md'])
+export const SKIP_NAMES = new Set(['active.md', '_template.md'])
 const START = '<!-- sessions:start -->'
 const END = '<!-- sessions:end -->'
 
-const STATUS_ORDER = { 'в работе': 0, 'ждёт ревью': 1, 'припарковано': 2 }
-/** В таблицу попадают только живые статусы; «влито», «архив» и старые вольные
- *  формулировки снимаются сами (P2 478: в индексе оставались 257 строк). */
-export const ACTIVE_STATUSES = new Set(['в работе', 'ждёт ревью', 'припарковано'])
+export const ACTIVE_STATUS_LIST = ['в работе', 'ждёт ревью', 'припарковано']
+const STATUS_ORDER = Object.fromEntries(ACTIVE_STATUS_LIST.map((status, index) => [status, index]))
+/** Активная карточка: не архив и не завершённый статус. Старые карточки без строки
+ *  status (их 34) в индекс не идут; для новых поле status обязательно (check-session-card). */
+export function isActiveCard(data = {}) {
+  if (String(data.state || '').trim().toLowerCase() === 'archived') return false
+  if (data.status === undefined) return false
+  const status = String(data.status || '').trim().toLowerCase()
+  return !/^(влито|всё влито|архив|handoff|выложено|готово)/.test(status)
+}
 /** Лимит владельца (docs/parallel-sessions.md п. 10): одновременно не больше двух. */
 export const MAX_ACTIVE = 2
 
@@ -122,9 +128,9 @@ export function collectSessions(dir) {
       skipped.push(name)
       continue
     }
-    const status = data.status || ''
-    if (!ACTIVE_STATUSES.has(status)) {
-      inactive.push({ name, status: status || '(нет)' })
+    const status = String(data.status || 'в работе').trim()
+    if (!isActiveCard(data)) {
+      inactive.push({ name, status: data.status || '(нет)' })
       continue
     }
     rows.push({
@@ -208,8 +214,8 @@ const HELP = `Индекс активных сессий (docs/parallel-sessions
   --repo <путь>   фикстуры
 
 Шапка файла сессии: topic, branch, worktree, pr, status, date.
-В индексе только статусы «в работе», «ждёт ревью», «припарковано»;
-«влито», «архив» и прочие снимаются сами. Лимит активных строк — ${MAX_ACTIVE}.`
+В индексе только живые карточки (не влито/архив/handoff/выложено/готово);
+пустой статус считается «в работе». Лимит активных строк — ${MAX_ACTIVE}.`
 
 export async function main(argv = process.argv.slice(2)) {
   let opts

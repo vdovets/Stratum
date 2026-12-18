@@ -3,7 +3,7 @@ topic: Вход внешних событий — промт сессии «Со
 branch: docs/ingress-plan-1
 worktree: не зафиксировано
 pr: "#— (открывается этим PR)"
-status: промт готов к передаче
+status: влито
 date: 2026-12-12
 guards: логик 10, навигатор 8, методист 8
 legacy: true

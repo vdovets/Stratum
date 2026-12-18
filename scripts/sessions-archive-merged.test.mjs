@@ -46,8 +46,9 @@ test('archiveText: status → влито, state/last-touched обновляют�
   assert.doesNotMatch(legacy, /^last-touched:/m)
 })
 
-test('planArchive: только канонический активный статус и все ветки влиты', () => {
+test('planArchive: все ветки влиты, завершённые статусы не трогает', () => {
   const merged = new Set(['feat/a', 'fix/b'])
+  const noStatus = '---\ntopic: Без статуса\nbranch: feat/a\ndate: 2026-12-18\n---\n# x\n'
   const cards = [
     { name: 'a.md', text: card({ branch: 'feat/a', status: 'в работе' }) },
     { name: 'b.md', text: card({ branch: 'fix/b', status: 'ждёт ревью' }) },
@@ -55,9 +56,11 @@ test('planArchive: только канонический активный ста
     { name: 'd.md', text: card({ branch: 'feat/a', status: 'архив' }) },
     { name: 'e.md', text: card({ branch: 'feat/a', status: 'влито' }) },
     { name: 'f.md', text: card({ branch: 'не зафиксирована', status: 'в работе' }) },
+    { name: 'g.md', text: card({ branch: 'feat/a', status: 'ждёт мержа' }) },
+    { name: 'h.md', text: noStatus },
   ]
   const { updates, skipped } = planArchive(cards, merged, { today: '2026-12-18' })
-  assert.deepEqual(updates.map((item) => item.name), ['a.md', 'b.md'])
+  assert.deepEqual(updates.map((item) => item.name), ['a.md', 'b.md', 'g.md'])
   assert.deepEqual(skipped.map((item) => item.name), ['c.md', 'f.md'])
   assert.equal(updates[0].text.includes('status: влито'), true)
 })

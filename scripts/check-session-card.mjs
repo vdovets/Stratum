@@ -79,6 +79,7 @@ export function checkCard(text, name = 'карточка') {
   if (newFormat) {
     if (!stateLine) errors.push(`${name}: в шапке нет поля state`)
     if (!lastLine) errors.push(`${name}: в шапке нет поля last-touched`)
+    if (!/^status:\s*\S/m.test(head[1])) errors.push(`${name}: в шапке нет поля status`)
     for (const error of validateDebts(text, { root: ROOT }).errors) errors.push(`${name}: ${error}`)
   }
   const hasArchive = /^##\s+Архив \(до скелета\)/im.test(text)

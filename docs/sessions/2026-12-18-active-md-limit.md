@@ -17,18 +17,18 @@ guards: pending
 Контракт: в таблице ≤2 строк, `sessions-index --check` проверяет лимит, карточки
 с влитыми ветками архивируются скриптом, тесты зелёные.
 ## Сделано
-- `sessions-index.mjs`: только `в работе|ждёт ревью|припарковано`, `--check` падает при >2.
+- `sessions-index.mjs`: живые карточки, пустой статус активен, `--check` падает при >2.
 - `sessions-archive-merged.mjs`: архив карточек с влитыми ветками (dry-run/`--apply`/`--map`).
-- 146 старых карточек закрыты, `active.md` — 1 строка.
+- 166 старых карточек закрыты (146 + 20 неканонических); 34 без статуса не в индексе; `active.md` — 1 строка.
 ## Проверки
 - `node --test scripts/sessions-index.test.mjs scripts/sessions-archive-merged.test.mjs scripts/check-session-card.test.mjs` — 31/31.
-- `scripts-catalog --check`, `maps-sync --check`, `inventory --check` — ок.
+- `scripts-catalog --check`, `maps-sync --check`, `inventory --check`, `check-session-card --all` — ок.
 ## Сомнения
-- массовая архивация 146 карточек — только `status`/`state`; общие `active.md` и реестр свожу после rebase.
+- выборка PR 10 страниц: старые вне выборки не трогаются, предупреждение выводится; общие `active.md`/реестр — rebase.
 ## Публикация
 нет
 ## Дифф
-- скрипты, тест, карточка, 146 статусов, `active.md`, `parallel-sessions.md`, реестр, снимок.
+- скрипты, тесты, карточка, 166 статусов, `active.md`, `parallel-sessions.md`, реестр, `check-session-card`, снимок.
 ## Долги
 - нет
 проверено: агент, 2026-12-18, тесты и проверки выше

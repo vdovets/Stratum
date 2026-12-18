@@ -3,7 +3,7 @@ topic: Open MobileUI — оценка клиента и выбор альтер�
 branch: docs/open-mobileui-fix-1
 worktree: не зафиксировано
 pr: —
-status: ждёт мержа
+status: влито
 date: 2026-12-12
 guards: логик 9, навигатор 4, методист 9
 legacy: true

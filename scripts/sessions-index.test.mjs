@@ -152,15 +152,18 @@ test('ручная строка ниже маркера END тоже вычищ�
   assert.equal(clean.includes('<!-- sessions:end -->'), true, 'маркер на месте')
 })
 
-test('collectSessions: только канонические активные статусы; архив/пустой/вольный — мимо', (t) => {
+test('collectSessions: завершённые статусы мимо; пустой и «ждёт мержа» активны', (t) => {
   const { dir } = setup(t)
   writeFileSync(join(dir, '2026-12-08-arch.md'), session({ topic: 'Архивная', status: 'архив' }))
   writeFileSync(join(dir, '2026-12-08-nostatus.md'), session({ topic: 'Без статуса', status: '' }))
   writeFileSync(join(dir, '2026-12-08-free.md'), session({ topic: 'Вольный', status: 'выложено 1.28.0' }))
+  writeFileSync(join(dir, '2026-12-08-wait.md'), session({ topic: 'Ждёт мержа', status: 'ждёт мержа' }))
+  writeFileSync(join(dir, '2026-12-08-nostatusline.md'), '---\ntopic: Без строки\nbranch: feat/no\ndate: 2026-12-08\n---\n# x\n')
   const { rows, inactive } = collectSessions(dir)
-  assert.deepEqual(rows.map((row) => row.topic).sort(), ['Новая сессия', 'Старая сессия'])
+  assert.deepEqual(rows.map((row) => row.topic).sort(), ['Без статуса', 'Ждёт мержа', 'Новая сессия', 'Старая сессия'])
   assert.equal(inactive.some((item) => item.name === '2026-12-08-arch.md'), true)
-  assert.equal(inactive.some((item) => item.name === '2026-12-08-nostatus.md'), true)
+  assert.equal(inactive.some((item) => item.name === '2026-12-08-free.md'), true)
+  assert.equal(inactive.some((item) => item.name === '2026-12-08-nostatusline.md'), true)
 })
 
 test('--check: лимит ≤2 активных сессий — третья строка даёт код 1', (t) => {

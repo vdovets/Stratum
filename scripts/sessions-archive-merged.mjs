@@ -13,12 +13,10 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { ACTIVE_STATUSES, parseFrontMatter } from './sessions-index.mjs'
+import { ACTIVE_STATUS_LIST, SESSIONS_DIR, SKIP_NAMES, isActiveCard, parseFrontMatter } from './sessions-index.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_ROOT = resolve(HERE, '..')
-const SESSIONS_DIR = 'docs/sessions'
-const SKIP_NAMES = new Set(['active.md', '_template.md'])
 
 /** Ветки карточки из `branch:` и `branches:`; аннотации PR и хвосты отбрасываем. */
 export function branchesOf(data = {}) {
@@ -53,7 +51,6 @@ export function archiveText(text, { today = new Date().toISOString().slice(0, 10
   if (/^last-touched:/m.test(block)) block = block.replace(/^last-touched:.*$/m, `last-touched: ${today}`)
   return text.replace(head[0], `---\n${block}\n---`)
 }
-
 /**
  * Какие карточки закрыть. Чистая функция для тестов.
  * @param {Array<{name:string,text:string}>} cards
@@ -65,8 +62,7 @@ export function planArchive(cards, merged, { today = new Date().toISOString().sl
   for (const card of cards) {
     const data = parseFrontMatter(card.text)
     if (!data || !data.topic || !data.date) continue
-    const status = data.status || ''
-    if (!ACTIVE_STATUSES.has(status)) continue
+    if (!isActiveCard(data)) continue
     const branches = branchesOf(data)
     if (!branches.length) {
       skipped.push({ name: card.name, reason: 'ветка не зафиксирована' })
@@ -132,6 +128,8 @@ function mergedFromGitHub(pages) {
   if (!data || !data.ok) {
     throw new Error('не проверить влитость: ' + ((data && data.reason) || (result.stderr || '').trim() || 'нет данных'))
   }
+  const warning = String(result.stderr || '').trim()
+  if (warning) console.error(warning)
   return new Set((data.merged || []).map(String))
 }
 
@@ -140,11 +138,11 @@ const HELP = `Архивация влитых карточек сессий (P2 
   node scripts/sessions-archive-merged.mjs           dry-run: показать, что закроется
   node scripts/sessions-archive-merged.mjs --apply   записать status: влито в карточки
   --map <json>   готовый ответ merged-branches.mjs --json (офлайн, тесты)
-  --pages <N>    страниц закрытых PR GitHub (по умолчанию 10)
+  --pages <N>    страницы закрытых PR GitHub (10 = 1000 PR; старые вне выборки не трогаем)
   --root <путь>  корень репозитория
   --json         машиночитаемый итог
 
-Закрывает только активные статусы (в работе/ждёт ревью/припарковано), у которых
+Закрывает только активные статусы (${ACTIVE_STATUS_LIST.join('/')}), у которых
 ВСЕ ветки из branch:/branches: влиты. После --apply пересоберите active.md.`
 
 export async function main(argv = process.argv.slice(2)) {

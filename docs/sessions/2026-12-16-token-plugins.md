@@ -3,7 +3,7 @@ topic: Плагины окна/стражей/диеты, диета AGENTS и �
 branch: feat/token-plugins-1216
 worktree: .worktrees/token-plugins-1216
 pr: —
-status: PR
+status: влито
 date: 2026-12-16
 guards: логик 4, навигатор 6, методист 2
 ---

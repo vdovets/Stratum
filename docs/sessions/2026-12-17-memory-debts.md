@@ -3,7 +3,7 @@ topic: Долги памяти и пресетов — recall, FTS5, memory-loca
 branch: fix/memory-debts-1217
 worktree: .worktrees/memory-debts-1217
 pr: —
-status: active
+status: влито
 date: 2026-12-17
 guards: Логик 5 / Навигатор 8 / Методист 6 — P1 закрыты (1.44.7, tool-restrict agent-scope, счётчики)
 приёмка: 0 вопросов — рутина по долгам темы (17.12)

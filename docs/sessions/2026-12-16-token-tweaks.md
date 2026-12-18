@@ -3,7 +3,7 @@ topic: Твики экономии, окно перехода и диета AGEN
 branch: feat/token-tweaks-1216
 worktree: .worktrees/opt-review-1216
 pr: —
-status: PR
+status: влито
 date: 2026-12-16
 guards: логик 5, навигатор 2, методист 3
 ---
