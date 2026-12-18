@@ -142,3 +142,12 @@ loop.md — суждение, не в таймере).  и откат — `cross
 ## Trivy triage (17.12.2026)
 
 - `scripts/trivy-triage.mjs` (0 ИИ, только чтение): читает `/var/lib/stratum/trivy-report.md` по SSH или `--file`, ранжирует по fixable, делит на custom/base/upstream/pinned-stable; `--json`, `--top N`. Живой разбор — `docs/reports/2026-12-17-trivy-triage.md`: 31 образ, fixable=2613; массовое обновление не применялось (нет подтверждённых безопасных stable-тегов для топа; base/custom — через пересборку и staging/canary).
+
+## Бэкапы данных (C3 R-28, 18.12.2026)
+
+Добавлены host-задачи реестра: `plane-db-dump` (таймер `plane-db-dump.timer`, 03:00 —
+логический дамп Plane) и `plane-minio-mirror` (`plane-minio-mirror.timer`, 03:05 —
+`mc mirror` бакета `uploads` + sha256). `restore-drill.timer` переведён на ежемесячный
+(15-е 04:30) и проверяет восстановление Plane/BTC и MinIO. Установка/откат —
+`bash scripts/install-plane-data-backup.sh --apply|--status|--rollback <бэкап>`;
+подробности — `docs/backup-checks.md`.
