@@ -951,6 +951,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/dsh-spiral-restart.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Отложенный рестарт DSH после выкладки Spiral UI: проверка и авто-откат из бэкапа.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-spiral-restart.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/dsh-upstream-canary.mjs",
       "kind": "node",
       "group": "скрипт",
