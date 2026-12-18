@@ -86,3 +86,15 @@ test('compose: лимиты прокси и шлюза совпадают с ж�
     assert.equal(field(lines, 'memswap_limit'), '384m', `${name}: memswap_limit`)
   }
 })
+
+test('compose: команды и entrypoint запуска сервисов на месте', async () => {
+  const services = await loadServices()
+  const memoryIndex = services['memory-index'].join('\n')
+  const dsh = services.dsh.join('\n')
+  const laptopProxy = services['laptop-proxy'].join('\n')
+  const spiralGateway = services['spiral-gateway'].join('\n')
+  assert.match(memoryIndex, /^    entrypoint: \["sleep", "infinity"\]$/m, 'memory-index: нет entrypoint sleep infinity')
+  assert.match(dsh, /^    entrypoint: \["\/usr\/local\/bin\/web-entrypoint\.sh"\]$/m, 'dsh: нет web-entrypoint.sh')
+  assert.match(laptopProxy, /^    command: \["node", "\/app\/index\.mjs", .*"--port", "8412", "--upstream", "http:\/\/172\.20\.0\.1:8410\/mcp"\]$/m, 'laptop-proxy: нет команды запуска прокси')
+  assert.match(spiralGateway, /^    entrypoint: \["node", "\/app\/index\.mjs", .*"--port", "8413", .*"--config", "\/app\/config\.json"\]$/m, 'spiral-gateway: нет entrypoint шлюза')
+})

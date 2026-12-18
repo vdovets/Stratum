@@ -83,6 +83,8 @@ services:
     mem_limit: 256m
     memswap_limit: 384m
     image: node:22-alpine
+    # Команда запуска прокси: node, порт 8412, upstream — сенсор laptop:8410 (как в live).
+    command: ["node", "/app/index.mjs", "--host", "0.0.0.0", "--port", "8412", "--upstream", "http://172.20.0.1:8410/mcp"]
     restart: unless-stopped
     volumes:
       - /opt/stacks/dsh/laptop-proxy/index.mjs:/app/index.mjs:ro

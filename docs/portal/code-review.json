@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T16:27:00.584Z",
+  "updated": "2026-12-18T16:28:09.534Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -65,18 +65,18 @@
       "path": "infra/dsh",
       "test": "node --test infra/dsh/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-18T16:27:00.475Z",
-      "testsSummary": "pass 7, fail 0",
+      "testsAt": "2026-12-18T16:28:09.449Z",
+      "testsSummary": "pass 8, fail 0",
       "review": "pass",
-      "reviewNote": "тест паритета compose с live pwm3; значения из Portainer export; прод не менялся",
+      "reviewNote": "рендер-compose паритет live pwm3; code-review Standards+Spec: P1 удалённый command laptop-proxy исправлен, тест команд запуска добавлен; прод не менялся",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 15,
-      "reviewStreak": 2,
+      "testsStreak": 16,
+      "reviewStreak": 3,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-18T16:27:00.583Z"
+      "reviewAt": "2026-12-18T16:28:09.534Z"
     },
     {
       "id": "dsh-control",
