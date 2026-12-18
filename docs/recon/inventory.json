@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T15:25:40.660Z",
-  "commit": "76eeb3b8",
+  "generatedAt": "2026-12-18T15:25:56.254Z",
+  "commit": "69b5f343",
   "totals": {
     "files": 2232,
-    "bytes": 21163078,
+    "bytes": 21163127,
     "byType": {
       "docs": 1025,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8042429,
+      "docs": 8042478,
       "other": 224935,
       "config": 778317,
       "code": 4148156,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0995e5cb5111e711ddee515062d1a3e4cd5f2a47877773140697731063b70cb0"
+    "hash": "677e972e626880219fbfdc4a25a4d8dc3119b54fca4e34be51754f55b451c737"
   },
   "modules": [
     {
@@ -5555,8 +5555,8 @@
     {
       "path": "docs/sessions/2026-12-18-duty-p1.md",
       "type": "docs",
-      "bytes": 2932,
-      "sha256": "4f8b77f884d50a5a205a1e2d162257ce11081e11d178aa35f63e256dd2faeb5d"
+      "bytes": 2981,
+      "sha256": "a6ce61c7a1b9acb4158e92e3bee8d2941129a13120d7a79dfdaa77716020e01e"
     },
     {
       "path": "docs/sessions/2026-12-18-expert-gate.md",
