@@ -173,7 +173,10 @@ node scripts/gh-pr.mjs --update --wait   # то же и ждать провер�
   `clean`/`unstable` — база на месте, push не делается; `dirty`/`draft`/`blocked`/
   `unknown` или API недоступен — проверка по ancestry, как без токена.
   Если rebase не изменил голову, push пропускается.
-
+- После rebase скрипт пересобирает зависимые от `main`/тегов снимки
+  (`docs/sessions/active.md`, `docs/portal/releases.json`,
+  `docs/recon/inventory.json` и `inventory-report.md`) и коммитит их одним
+  `chore: refresh snapshots after rebase` до push; свежие снимки — не трогает.
 - Конфликт — остановка с кодом 1 и списком файлов; **ни пуша, ни мержа**,
   rebase отменяется (`--abort`) — дерево остаётся чистым.
 - Force-push — только своей ветки и только с `--force-with-lease` (владелец

@@ -26,13 +26,14 @@ def read_json(path, default):
         return default
 
 
-def progress(pass_n, fail_n, todo_n, total):
+def progress(pass_n, fail_n, todo_n, total, stale_n=0):
     pct = (pass_n / total * 100) if total else 0
     final = '✅ прогон закрыт' if pass_n == total else f'осталось {total - pass_n}'
+    stale = f' · ⏳ не проверялось сейчас {stale_n}' if stale_n else ''
     return (f'<div class="progress"><div class="pnum"><b>{pass_n}</b> / {total}</div>'
             f'<div class="pmid"><div class="bar"><span style="width:{pct:.1f}%"></span></div>'
             f'<div class="pmeta">✅ пройдено {pass_n} · ❌ провалено {fail_n} · '
-            f'○ не проверено {todo_n}</div></div>'
+            f'○ не проверено {todo_n}{stale}</div></div>'
             f'<div class="pfinal">{final}</div></div>')
 
 
@@ -79,12 +80,12 @@ def tests_html(plan, statuses):
 
 def page(plan, status, findings, shell):
     tests = [t for g in plan.get('groups', []) for t in g.get('tests', [])]
-    values = [status.get('tests', {}).get(t['id'], {}).get('status', 'todo') for t in tests]
-    pass_n = values.count('pass')
-    fail_n = values.count('fail')
-    todo_n = len(tests) - pass_n - fail_n
-    stale_n = sum(1 for t in tests
-                  if (status.get('tests', {}).get(t['id']) or {}).get('stale'))
+    entries = [status.get('tests', {}).get(t['id']) or {} for t in tests]
+    fresh = [e for e in entries if not e.get('stale')]
+    pass_n = sum(1 for e in fresh if e.get('status') == 'pass')
+    fail_n = sum(1 for e in fresh if e.get('status') == 'fail')
+    stale_n = len(entries) - len(fresh)
+    todo_n = len(fresh) - pass_n - fail_n
     open_findings = [x for x in findings.get('items', []) if x.get('status') == 'open']
     meta = (f'прогон {status.get("run", "—")} · обновлено {status.get("updated", "—")} · '
             f'открытых находок {len(open_findings)}'
@@ -93,7 +94,7 @@ def page(plan, status, findings, shell):
 <p class="lead">Полигон журнала: доступность, ссылки, двуязычие, счётчик,
 безопасность, мобильный вид и редакция. Автотесты — <code>scripts/journal-check.mjs</code>,
 браузерные — в контейнере Playwright, ручные — по чек-листу.</p>
-{progress(pass_n, fail_n, todo_n, len(tests))}
+{progress(pass_n, fail_n, todo_n, len(tests), stale_n)}
 <p class="meta">{html.escape(meta)}</p>
 <p><a href="journal-findings.html">что нашли и исправили →</a></p>
 {tests_html(plan, status.get('tests', {}))}

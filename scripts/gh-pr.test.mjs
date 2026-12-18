@@ -129,6 +129,46 @@ test('--update: конфликт — код 1, список файлов, origin
   assert.equal(sh(work, 'status', '--porcelain'), '')
 })
 
+test('--update: после rebase пересобирает и коммитит снимки', (t) => {
+  const { bare, work, other } = setup(t)
+  const snapshotScripts = {
+    'scripts/sessions-index.mjs': "import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'\nmkdirSync('docs/sessions', { recursive: true })\nwriteFileSync('docs/sessions/active.md', 'sessions: ' + readFileSync('sessions.txt', 'utf8').trim() + '\\n')\n",
+    'scripts/releases.mjs': "import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'\nmkdirSync('docs/portal', { recursive: true })\nwriteFileSync('docs/portal/releases.json', JSON.stringify({ release: readFileSync('release.txt', 'utf8').trim() }, null, 2) + '\\n')\n",
+    'scripts/inventory.mjs': "import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'\nmkdirSync('docs/recon', { recursive: true })\nconst value = readFileSync('inventory.txt', 'utf8').trim()\nwriteFileSync('docs/recon/inventory.json', JSON.stringify({ inventory: value }, null, 2) + '\\n')\nwriteFileSync('docs/recon/inventory-report.md', '# Inventory\\n\\n' + value + '\\n')\n",
+  }
+  for (const [file, content] of Object.entries(snapshotScripts)) {
+    commit(other, file, content, 'main: snapshot script')
+  }
+  commit(other, 'sessions.txt', 'v1\n', 'main: sessions input')
+  commit(other, 'release.txt', 'v1\n', 'main: release input')
+  commit(other, 'inventory.txt', 'v1\n', 'main: inventory input')
+  commit(other, 'docs/sessions/active.md', 'sessions: v1\n', 'main: sessions snapshot')
+  commit(other, 'docs/portal/releases.json', '{"release":"v1"}\n', 'main: releases snapshot')
+  commit(other, 'docs/recon/inventory.json', '{"inventory":"v1"}\n', 'main: inventory snapshot')
+  commit(other, 'docs/recon/inventory-report.md', '# Inventory\n\nv1\n', 'main: inventory report')
+  sh(other, 'push', '-q', 'origin', 'main')
+
+  // Ветка встаёт на свежий main со скриптами, затем main меняет входы снимков.
+  sh(work, 'fetch', '-q', 'origin')
+  sh(work, 'rebase', '-q', 'origin/main')
+  sh(work, 'push', '-q', '--force-with-lease', 'origin', 'feat/x')
+  commit(other, 'sessions.txt', 'v2\n', 'main: sessions input v2')
+  commit(other, 'release.txt', 'v2\n', 'main: release input v2')
+  commit(other, 'inventory.txt', 'v2\n', 'main: inventory input v2')
+  sh(other, 'push', '-q', 'origin', 'main')
+
+  const { code, out, err } = run(work, ['--update', '--no-auto'])
+  assert.equal(code, 0, out + err)
+  assert.match(out, /rebase прошёл/)
+  assert.match(out, /снимки после rebase обновлены/)
+  assert.equal(sh(bare, 'rev-parse', 'feat/x'), sh(work, 'rev-parse', 'HEAD'))
+  assert.equal(sh(work, 'status', '--porcelain'), '')
+  assert.match(readFileSync(join(work, 'docs/sessions/active.md'), 'utf8'), /sessions: v2/)
+  assert.match(readFileSync(join(work, 'docs/portal/releases.json'), 'utf8'), /"release": "v2"/)
+  assert.match(readFileSync(join(work, 'docs/recon/inventory.json'), 'utf8'), /"inventory": "v2"/)
+  assert.match(readFileSync(join(work, 'docs/recon/inventory-report.md'), 'utf8'), /v2/)
+})
+
 // --- обсуждения PR не теряются ---------------------------------------------
 
 async function withApi(t, calls) {
