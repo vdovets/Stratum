@@ -2,7 +2,7 @@
 
 ## Что сделано
 - Урок инцидента S-2026-12-0124 (якорная правка compose захватила строку `command` соседнего сервиса) принят правилом R-30 и тестом.
-- `infra/dsh/test/compose.test.mjs` — добавлен 6-й тест: блок каждого из 4 сервисов сверяется построчно с эталоном `infra/dsh/test/compose.golden.json` (все ключи и вложенные строки).
+- `infra/dsh/test/compose.test.mjs` — добавлен 6-й тест: все исполняемые строки compose (сервисы и `networks`, без комментариев) сверяются с эталоном `infra/dsh/test/compose.golden.json`.
 - `docs/rules/registry.json` — R-30 (doc `docs/stacks-policy.md`, check `infra/dsh/test/compose.test.mjs`); `docs/portal/rules.md` пересобран; `docs/stacks-policy.md` — п.7 «Паритет и якорная правка».
 - `docs/experience/registry.json` — запись `compose-service-parity`; `docs/spiral/incidents/2026-12.jsonl` — S-2026-12-0124 закрыт `fixed`; `docs/portal/tools.md` — 6 проверок.
 

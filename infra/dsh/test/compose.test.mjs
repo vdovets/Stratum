@@ -98,12 +98,24 @@ test('compose: команды и entrypoint запуска сервисов на
   assert.match(laptopProxy, /^    command: \["node", "\/app\/index\.mjs", .*"--port", "8412", "--upstream", "http:\/\/172\.20\.0\.1:8410\/mcp"\]$/m, 'laptop-proxy: нет команды запуска прокси')
   assert.match(spiralGateway, /^    entrypoint: \["node", "\/app\/index\.mjs", .*"--port", "8413", .*"--config", "\/app\/config\.json"\]$/m, 'spiral-gateway: нет entrypoint шлюза')
 })
-test('compose: блок каждого сервиса построчно совпадает с эталоном (паритет по всем ключам, R-30)', async () => {
-  const services = await loadServices()
+/** Исполняемые строки compose без комментариев и пустых (как в эталоне). */
+function normalize(text) {
+  return text
+    .replace(/\r/g, '')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/, ''))
+    .filter((line) => {
+      const s = line.trim()
+      return s && !s.startsWith('#')
+    })
+}
+
+test('compose: все исполняемые строки файла совпадают с эталоном (паритет, R-30)', async () => {
+  const text = await readFile(composePath, 'utf8')
   const golden = JSON.parse(await readFile(path.join(here, 'compose.golden.json'), 'utf8'))
   assert.deepEqual(
-    services,
+    normalize(text),
     golden,
-    'блок сервиса разошёлся с эталоном — якорная правка могла захватить или потерять строку (S-2026-12-0124)',
+    'compose разошёлся с эталоном — якорная правка могла захватить или потерять строку (S-2026-12-0124)',
   )
 })

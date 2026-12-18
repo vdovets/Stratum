@@ -8,7 +8,7 @@ last-touched: 2026-12-19
 status: в работе
 state: active
 session: session-e8a742e2-cb2a-47b4-9489-2003f9fcd06a
-guards: pending
+guards: логик 4, навигатор 6, методист 5
 приёмка: 0 вопросов — долг из промта следующей сессии 18.12
 долгов заведено: 0 / в очередь: 0
 ---
@@ -19,11 +19,11 @@ guards: pending
 1. Preflight, факты, выбор долга 2 — done
 2. Тест эталона всех строк + R-30 + stacks-policy + реестр опыта — done
 3. Инцидент, карточка, история, проверки — done
-4. Ревью, стражи, PR — pending
+4. Ревью (Standards P2/P3, Spec P2/P3), стражи, PR — done
 5. Итог сессии: ИИ/математика — сделано без ИИ — done
 6. Портал: rules-map, tools.md, portal-sync — done
 ## Сделано
-- `infra/dsh/test/compose.test.mjs` — 6-й тест: построчный эталон блока каждого сервиса (`compose.golden.json`); `docs/rules/registry.json` — R-30.
+- `infra/dsh/test/compose.test.mjs` — 6-й тест: эталон всех исполняемых строк compose (`compose.golden.json`, без комментариев); `docs/rules/registry.json` — R-30.
 - `docs/portal/rules.md`/`tools.md` пересобраны/обновлены; `docs/stacks-policy.md` — п.7; `docs/experience/registry.json` — compose-service-parity.
 - `docs/spiral/incidents/2026-12.jsonl` — S-2026-12-0124 закрыт; `docs/history/2026-12-19-compose-parity-guard.md` — что/проверка/откат.
 ## Проверки

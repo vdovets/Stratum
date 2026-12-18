@@ -34,9 +34,9 @@
    сверяется `git diff` именно блока сервиса: чужая строка рядом не должна исчезать. Лимиты и
    прочие значения переносятся из live-экспорта (`node scripts/portainer-stack.mjs export <стек>`),
    а не набором якорей; расхождение репо и live ловит `node scripts/compose-drift.mjs --check`,
-   а тест `infra/dsh/test/compose.test.mjs` сверяет блок каждого сервиса построчно с эталоном
-   `infra/dsh/test/compose.golden.json`: пропажа или правка любой строки (`command`, `entrypoint`,
-   `environment`, тома, `logging`) валит PR до коммита.
+   а тест `infra/dsh/test/compose.test.mjs` сверяет все исполняемые строки compose (сервисы и
+   `networks`; без комментариев) с эталоном `infra/dsh/test/compose.golden.json`: пропажа или правка
+   любой строки (`command`, `entrypoint`, `environment`, тома, `logging`) ловится в CI на PR.
 
 ## Шпаргалка для владельца (как читать стек)
 - `services:` — контейнеры стека; имя сервиса = DNS-имя внутри сети.
