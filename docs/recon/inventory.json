@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T12:03:41.955Z",
-  "commit": "e3d223b6",
+  "generatedAt": "2026-12-18T12:06:20.445Z",
+  "commit": "8dbe3186",
   "totals": {
     "files": 2200,
-    "bytes": 20904540,
+    "bytes": 20905683,
     "byType": {
       "docs": 1005,
       "other": 35,
@@ -16,13 +16,13 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7897570,
+      "docs": 7898279,
       "other": 224935,
       "config": 772593,
       "code": 4086583,
       "tests": 1574546,
       "assets": 5820420,
-      "data": 161451,
+      "data": 161885,
       "shell": 366442
     },
     "modules": 38,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "9bae9d89615bb74d27338d8b6d109efdf220a6c48fc502a53a26cf1a92927a06"
+    "hash": "a21d49265d103d4c4875059c15931a82d0899476459ae6dae1bf16be06f7966e"
   },
   "modules": [
     {
@@ -1823,8 +1823,8 @@
     {
       "path": "docs/history/2026-12-18-session-ai-review-sessionaab09.md",
       "type": "docs",
-      "bytes": 4891,
-      "sha256": "a6e379a38d045579c57bd5ff32b58d11051e5c090f33cc6ad2d0a781dcdccb78"
+      "bytes": 5245,
+      "sha256": "d67afc19e4c26ca88a3b9d761820a92bfd8c15ecfc84145538b8a798f6685ab3"
     },
     {
       "path": "docs/history/2026-12-18-spiral-dispatcher-live.md",
@@ -5489,14 +5489,14 @@
     {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-live.md",
       "type": "docs",
-      "bytes": 4552,
-      "sha256": "248f3a83cf0ad0d4c8200cf7703676b5f5bc3cc583cbc2269872d9349ecab4bc"
+      "bytes": 4792,
+      "sha256": "ec2fe3ca3b2b63c120be393b45a51f0ac740da20ecd36953bc123b1168617fcb"
     },
     {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-ui.md",
       "type": "docs",
-      "bytes": 5015,
-      "sha256": "77b4e6931fb76bad26f6299f224f2898ef46e05ae1f22fb04210a00c2ff4ee48"
+      "bytes": 5130,
+      "sha256": "bdfc406490e472ffa1a06238e90b7aa3cb37a9f933dc25df9b5bf01fde85f199"
     },
     {
       "path": "docs/sessions/active.md",
@@ -5567,8 +5567,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 147579,
-      "sha256": "d692a0ae1368fdb656a4d592cee8bf5fe3af80d736c75a7c195ea0df12923995"
+      "bytes": 148013,
+      "sha256": "054c68ef0702da03278df78e9b0ddc52e533b4e13a5d312b34058732bdd47a2a"
     },
     {
       "path": "docs/spiral/incidents/README.md",
