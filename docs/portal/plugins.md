@@ -422,3 +422,6 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - Проверка: `node --test infra/spiral-home/test/*.test.mjs` — 52/52; `scripts/session-dispatcher.test.mjs` — 13/13; `dispatcherData` на живом репозитории — 215 работ (с двумя новыми карточками), 7 PR, 1 живая заявка, ошибок 0, в срезе 30 работ (3 с id сессии); `portal-sync --check`, `one-gate` — зелёные. Проверено: 18.12 11:50–11:51 UTC — `/dispatcher` и `/editorial` → 200, тема №97 в очереди (14 тем, 7/7), кнопка и вкладка есть в отданном клиенте; рестарт DSH 11:45:12 UTC, бэкап `.cache/backups/20261218-spiral-dispatcher/spiral-home`, журнал `docs/history/2026-12-18-spiral-dispatcher-live.md`.
 
 `@stratum/spiral-home` 0.9.4: вкладка «Аудит» — read-only снимок `var/context-audit.json` (`scripts/context-audit.mjs`): токены, кэш-хиты, серверы/инструменты, части промпта, оценка стоимости, советы; без снимка — «нет данных»; тяжёлый разбор не в запросе.
+
+Вкладка «Аудит» читает только подготовленный снимок `var/context-audit.json`: тяжёлый разбор сессий не выполняется в запросе.
+Снимок собирает `scripts/context-audit.mjs`; при отсутствии снимка вкладка честно показывает «нет данных».
