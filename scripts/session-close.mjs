@@ -186,7 +186,7 @@ export function checkBlocks(report, { minBlocks = 1, ratioSteps = 40 } = {}) {
   // расходились ровно на сессии 14.12 (482 шага, 12 строк).
   const expected = expectedBlocks(steps, ratioSteps)
   if (blocks < expected) {
-    warnings.push(`шагов ${steps}, строк «Простыми словами» ${blocks} — ожидалось не меньше ${expected} (одна на блок)`)
+    warnings.push(`шагов ${steps}, строк «Простыми словами» ${blocks} — ожидалось не меньше ${expected} по норме ceil(шагов/40)`)
   }
   if (blocks < minBlocks) {
     return { ok: false, failed: `в сессии нет ни одной строки «Простыми словами» (шагов ${steps})`, warnings }

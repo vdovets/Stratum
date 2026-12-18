@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T13:35:37.286Z",
-  "commit": "3574b6df",
+  "generatedAt": "2026-12-18T13:47:43.330Z",
+  "commit": "f4b88dbf",
   "totals": {
-    "files": 2204,
-    "bytes": 20963698,
+    "files": 2205,
+    "bytes": 20969304,
     "byType": {
-      "docs": 1009,
+      "docs": 1010,
       "other": 35,
       "config": 258,
       "code": 429,
@@ -16,11 +16,11 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7919758,
+      "docs": 7924676,
       "other": 224935,
       "config": 772997,
-      "code": 4108909,
-      "tests": 1584991,
+      "code": 4109089,
+      "tests": 1585499,
       "assets": 5820420,
       "data": 165246,
       "shell": 366442
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "eba28010fcdc9ebd06559f0d103d342f109eb990389fce997aa01fd66ad178d4"
+    "hash": "dcd0907f5e595bb1b0f1f6858aef7a16827f6e5f2aaa6085eafafcde2e26ae38"
   },
   "modules": [
     {
@@ -677,8 +677,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 12996,
-      "sha256": "085d9e288dcaf1eb8993177cbce08baf5f82b3c4a97d19f132a464830991f0e1"
+      "bytes": 13160,
+      "sha256": "a072a218aec04578e6f28e4926b4548bcc7900a39ce868195cf0fa8baade6274"
     },
     {
       "path": "docs/access.md",
@@ -701,8 +701,8 @@
     {
       "path": "docs/agents-details.md",
       "type": "docs",
-      "bytes": 69289,
-      "sha256": "dafee44fa37b51ca5d847816c77fd25b2f5a35c0d6a5554e0aa6765f041651aa"
+      "bytes": 69720,
+      "sha256": "9226dc01207116c9bcc6a75ee047d38f7f12b885fd4cfffac38f6c0b422ca9c6"
     },
     {
       "path": "docs/agents-diet-rules.md",
@@ -2549,8 +2549,8 @@
     {
       "path": "docs/plan-and-goal.md",
       "type": "docs",
-      "bytes": 15259,
-      "sha256": "841874149933eb7fc06d944a46404df0b5dcc23c60110166b07d10033d6eab12"
+      "bytes": 15401,
+      "sha256": "a9648ef45ec9d22a7e0f2b476cf2fafbe44249e6af3ac8f7cb2f865afe38807c"
     },
     {
       "path": "docs/plane-archive/README.md",
@@ -4917,6 +4917,12 @@
       "sha256": "0b50789a52c058fb338c1c87c08917ce1b30de611143d991fcf38c8dfec0ea1a"
     },
     {
+      "path": "docs/sessions/2026-12-16-blocks-threshold.md",
+      "type": "docs",
+      "bytes": 3644,
+      "sha256": "d083fcc56e6a2b6db865feda1af116f2eb360588be62230bfe83baa77e8ab456"
+    },
+    {
       "path": "docs/sessions/2026-12-16-bridge-bat-1216.md",
       "type": "docs",
       "bytes": 2457,
@@ -5525,8 +5531,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 47906,
-      "sha256": "82d4b8310c8388f5410afbeb4364e73c4b296f847aa1aba198aec18a04a0a869"
+      "bytes": 48136,
+      "sha256": "54c64568b8930461d744fc999549ad6a5dabf1c2639954d5c5c3c3a15e3b1dee"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5615,8 +5621,8 @@
     {
       "path": "docs/spiral/protocol.md",
       "type": "docs",
-      "bytes": 22091,
-      "sha256": "355c27326b42088896b139f0af89223dd538239caf589b8b3ba84bdf518c836a"
+      "bytes": 22398,
+      "sha256": "cfc60aaf688dfca5ad23db9a691800a98bf9a9cd6db9cc63977b0d087f1177a5"
     },
     {
       "path": "docs/spiral/README.md",
@@ -12431,14 +12437,14 @@
     {
       "path": "scripts/lib/blocks-threshold.mjs",
       "type": "code",
-      "bytes": 1585,
-      "sha256": "13ddc95be7684df011cc239690a42fb35e25b0d0f90b314d9ffcba30bff8e4f8"
+      "bytes": 1754,
+      "sha256": "a1dd712a812c132c2943bf486b11731779be99a02967b4f390b1665a829bcd05"
     },
     {
       "path": "scripts/lib/blocks-threshold.test.mjs",
       "type": "tests",
-      "bytes": 1032,
-      "sha256": "239a4fb5d34c59541e3b97d8f987d44867e9d873f5f9b7eb20bfca4e79bef482"
+      "bytes": 1540,
+      "sha256": "7803d34af1782bce4d11c471bcf21f51bbe8b4ac9a91c5df6e6b2e6aa2134375"
     },
     {
       "path": "scripts/lib/bypass-log.mjs",
@@ -13194,7 +13200,7 @@
       "path": "scripts/recall.mjs",
       "type": "code",
       "bytes": 17163,
-      "sha256": "ada80d9122e5be3763bb5c551faafb601b7d58260cfe54888082f366c1578ce4"
+      "sha256": "87f225f21bab68b2e5e7b4298c4579185f27a547e6f02cb5bad6cea26acdf829"
     },
     {
       "path": "scripts/recall.test.mjs",
@@ -13397,8 +13403,8 @@
     {
       "path": "scripts/session-close.mjs",
       "type": "code",
-      "bytes": 16131,
-      "sha256": "5605ab72855cff8ee867ee0d69d511a690c185aa0229919bbf500443a3b0a70e"
+      "bytes": 16142,
+      "sha256": "223793e7628a5def717626c3603d6fa4d0e294cc0248af0d038a18de55e455e6"
     },
     {
       "path": "scripts/session-close.test.mjs",

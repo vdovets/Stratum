@@ -296,7 +296,7 @@ export function main(argv = process.argv.slice(2)) {
       // Тот же порог, что у session-close: одна функция, а не две формулы.
       const need = expectedBlocks(report.steps)
       if (report.blocks < need) {
-        print('предупреждение: строк «Простыми словами» ' + report.blocks + ', ожидалось не меньше ' + need + ' — правило про каждый блок не выполняется')
+        print('предупреждение: строк «Простыми словами» ' + report.blocks + ', ожидалось не меньше ' + need + ' — машинная норма ceil(шагов/40) не выполнена')
       }
     }
     return 0
