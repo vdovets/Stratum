@@ -107,7 +107,10 @@ ssh -i /run/secrets/ssh/id_ed25519_stratum -p 2222 agent@82.23.177.216 \
   NPM уже включает resolver (`conf.d/include/resolvers.conf`), дубль `resolver`
   запрещён. Публичный и прямой health — 401. История —
   `docs/history/2026-12-18-npm-dynamic-dns.md`.
-- `resolver_timeout 2s` добавляется скриптом; live-применение в NPM пока не
-  выполнялось — нужно отдельное «да» владельца (проверка `docker exec npm nginx
-  -T | grep resolver_timeout`).
+- **Live-применение 18.12.2026 (resolver_timeout 2s, «да» владельца):** `--apply`,
+  бэкап `20261218T181501Z-npm-upstream` (`--rollback` или `rollback.sh` в нём);
+  `--check`: `total=23 patched=23 dynamic=0` и `ok: ... resolver_timeout 2s,
+  resolver только 127.0.0.11`; `nginx -T`: `resolver 127.0.0.11 ipv6=off valid=10s;`
+  (строка 210) и `resolver_timeout 2s;` (строка 801); `nginx -t` + reload ok;
+  конфиги proxy_host не менялись (0).
 - Тесты: `node --test scripts/npm-upstream-keepalive.test.mjs` (16/16).

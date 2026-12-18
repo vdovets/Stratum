@@ -22,4 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Долги сессии — guard-facts «Портал» в плане + live resolver_timeout | `fix/session-debts-guardfacts-1` | `.worktrees/session-debts-guardfacts-1` | — | в работе | 2026-12-18 |
 <!-- sessions:end -->

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { formatBrief, factsDiffStat, linksCount, factsSnapshot, freezeBrief } from './guard-facts.mjs'
+import { formatBrief, factsDiffStat, linksCount, factsSnapshot, freezeBrief, planHasPortal } from './guard-facts.mjs'
 
 const base = {
   cardPath: 'docs/sessions/a.md',
@@ -85,4 +85,14 @@ test('factsSnapshot и freezeBrief: замороженный снимок с sha
   assert.match(frozen.sha256, /^[0-9a-f]{64}$/)
   assert.match(text, new RegExp(`sha256:${frozen.sha256}`))
   assert.match(text, /# Факты для стражей/)
+})
+
+test('planHasPortal: «Портал» только в секции ## План', () => {
+  assert.equal(planHasPortal('## План\n1. Работа — pending\nПортал: portal-sync\n## Проверки\n- ок'), true)
+  assert.equal(planHasPortal('## План\n1. Работа — pending\n## Проверки\nПортал: portal-sync'), false)
+  assert.equal(planHasPortal('## Сомнения\n2. Портал — вне плана'), false)
+  assert.equal(planHasPortal('## План\n- **Портал:** portal-sync'), true)
+  assert.equal(planHasPortal('  ## План:\n* Портал: ок'), true)
+  assert.equal(planHasPortal('## Проверки\n```\n## План\nПортал: пример\n```'), false)
+  assert.equal(planHasPortal('## Проверки\n```\n~~~\n## План\nПортал: пример\n```'), false)
 })

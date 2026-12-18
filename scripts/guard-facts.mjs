@@ -47,12 +47,38 @@ function requireMtime(path) {
   try { return Number(execFileSync('stat', ['-c', '%Y', path], { encoding: 'utf8' }).trim()) || 0 } catch { return 0 }
 }
 
+/** Текст секции «## План» карточки (до следующего раздела). */
+export function planSection(cardText = '') {
+  const out = []
+  let inPlan = false
+  let fence = null
+  for (const raw of String(cardText).split(/\r?\n/)) {
+    const fm = raw.match(/^[ ]{0,3}(`{3,}|~{3,})/)
+    if (fm) {
+      const tok = fm[1]
+      if (!fence) fence = { ch: tok[0], len: tok.length }
+      else if (tok[0] === fence.ch && tok.length >= fence.len) fence = null
+      continue
+    }
+    if (fence) continue
+    const h = raw.match(/^[ ]{0,3}##(?!#)[ \t]+(.*)$/)
+    if (h) { inPlan = /^План(?:[ \t]|:|$)/i.test(h[1].trim()); continue }
+    if (inPlan) out.push(raw)
+  }
+  return out.join('\n')
+}
+
+/** Пункт «Портал» ищется только в секции «## План», не в других разделах. */
+export function planHasPortal(cardText = '') {
+  return /^[ \t]*(?:[-*+][ \t]+)?(?:\d+[.)][ \t]+)?(?:\*\*|__)?Портал(?:\*\*|__)?(?:[ \t:]|$)/im.test(planSection(cardText))
+}
+
 export function collectFacts({ card = '', session = process.env.DSH_SESSION_ID || '', base = 'origin/main' } = {}) {
   const cardPath = pickCard(card)
   const cardAbs = cardPath ? join(ROOT, cardPath) : ''
   const cardText = cardAbs && existsSync(cardAbs) ? readFileSync(cardAbs, 'utf8') : ''
   const cardErrors = cardText ? checkCard(cardText, cardPath) : ['карточка не найдена']
-  const planPortal = /^\s*(?:\d+[.)]\s*)?Портал(?:\s|:|$)/im.test(cardText)
+  const planPortal = planHasPortal(cardText)
   const portal = run(['node', 'scripts/portal-sync.mjs', '--check', '--base', base])
   const links = run(['node', 'scripts/links-check.mjs'])
   const claims = run(['node', 'scripts/session-claim.mjs', '--list'])

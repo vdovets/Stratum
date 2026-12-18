@@ -129,8 +129,9 @@ bash scripts/proxy-net-ensure.sh --rollback # удалит только пуст
    проверку запрещённых паттернов в итоговом `nginx -T` (статический
    upstream без `resolve`, IP-литерал в `proxy_pass`).
 3. **Resolver и перекрытия (обязательно).** В NPM резолвер уже
-   `127.0.0.11 valid=10s ipv6=off`; рекомендуется явный
-   `resolver_timeout 2s` (сейчас дефолт 30 с) и проверка `nginx -T`, что
+   `127.0.0.11 valid=10s ipv6=off`; `resolver_timeout 2s` включён live 18.12.2026
+   (`--apply`, бэкап `20261218T181501Z-npm-upstream`; `--check` зелёный) и проверяется
+   `nginx -T`, что
    нигде в `server`/`location`/`upstream` резолвер не перекрыт на внешний
    DNS. В портале 6 location уже используют Docker DNS.
 4. **Сеть и gateway IP (обязательно сейчас — только проверка/создание
@@ -170,7 +171,7 @@ bash scripts/proxy-net-ensure.sh --rollback # удалит только пуст
 1. Тихое окно (мост 0/0, чужих сессий нет), проверка до запуска: `bash scripts/npm-upstream-keepalive.sh --check` (23/23, `resolve`/`zone` без дрейфа), `node scripts/portainer-stack.mjs export dsh <dir>` (compose-бэкап; сам скрипт compose не меняет), `bash scripts/dsh-ip-e2e.sh --check`; свой бэкап `inbox/backups/<штамп>-dsh-ip-e2e-XXXXXX/` (old-ip + inspect.json + rollback.sh, права 600/700) делает скрипт.
 2. Запустить на хосте detached (рестарт обрывает текущую сессию): `nohup bash scripts/dsh-ip-e2e.sh --apply --sid <id> --prompt "…" --delay 180 >/dev/null 2>&1 &`; скрипт зовёт `dsh-restart-guard.mjs` (fail-closed), меняет IP на `172.20.0.50`, ждёт прямой 401 и публичный 401 (≤ TTL resolver), затем возвращает прежний IP; `--keep-new-ip` оставляет новый.
 3. При сбое скрипт сам возвращает прежний IP и перезапускает dsh; ручной откат — `bash scripts/dsh-ip-e2e.sh --rollback <бэкап>` или `<бэкап>/rollback.sh`.
-4. Факт — в `.cache/dsh-e2e-ip-status.json`, `.cache/dsh-e2e-ip.log`, `docs/history/` и ledger (дописать к строке 475); остальные хвосты 475 (resolver_timeout, Caddy/Node, мониторинг, gateway) — отдельно.
+4. Факт — в `.cache/dsh-e2e-ip-status.json`, `.cache/dsh-e2e-ip.log`, `docs/history/` и ledger (дописать к строке 475); `resolver_timeout 2s` уже live (18.12.2026), остальные хвосты 475 (Caddy/Node, мониторинг, gateway) — отдельно.
 
 ## Источники
 

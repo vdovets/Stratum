@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:22:35.916Z",
-  "commit": "dc80575a",
+  "generatedAt": "2026-12-18T18:24:44.443Z",
+  "commit": "b3852058",
   "totals": {
-    "files": 2295,
-    "bytes": 21545023,
+    "files": 2296,
+    "bytes": 21549800,
     "byType": {
-      "docs": 1066,
+      "docs": 1067,
       "other": 35,
       "config": 262,
       "code": 439,
@@ -16,11 +16,11 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8150892,
+      "docs": 8153806,
       "other": 225645,
       "config": 785470,
-      "code": 4295591,
-      "tests": 1691300,
+      "code": 4296595,
+      "tests": 1692159,
       "assets": 5820420,
       "data": 169024,
       "shell": 406681
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "9d22c36355d677ea090a99e5706c38d285bab5ba30b5176aae0c7ac5444c1062"
+    "hash": "3e0d45a1ad4c057b8608947a825a02a64d38414eb74b224f9fb6fa360c8728e3"
   },
   "modules": [
     {
@@ -2603,8 +2603,8 @@
     {
       "path": "docs/network-dns.md",
       "type": "docs",
-      "bytes": 17316,
-      "sha256": "09b64a90c9e1c4603374f539491093fb60c5e36f861e76e6f26d0057340fc455"
+      "bytes": 17396,
+      "sha256": "48bca5032251648a83f04a1e2dede74eb8e2054a1181995932ca84153dd65210"
     },
     {
       "path": "docs/night-report-2026-11-30.md",
@@ -2627,8 +2627,8 @@
     {
       "path": "docs/npm-upstream-keepalive.md",
       "type": "docs",
-      "bytes": 8670,
-      "sha256": "cceffc663c1e514614659f5efb8cf1af89a96e551a513b885f829b24521fe8c1"
+      "bytes": 8911,
+      "sha256": "76f8dbce6da290f5627719c12e63cb36bcb9c9bd8891448bf28abf40148a6e24"
     },
     {
       "path": "docs/offsite-backup.md",
@@ -5793,6 +5793,12 @@
       "sha256": "0678cc48a7284f58b06b44115eadba1cfcc9b551d12803e80879863f66c6c9ac"
     },
     {
+      "path": "docs/sessions/2026-12-18-session-debts-guardfacts.md",
+      "type": "docs",
+      "bytes": 2380,
+      "sha256": "f0a11264d36dd2b093164825c790b69f5263311947818aaf2dfe70aa32972b43"
+    },
+    {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
       "type": "docs",
       "bytes": 5560,
@@ -5879,8 +5885,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2044,
+      "sha256": "eca8dfc7a144d5b02eb3f7d4f5fc36e353a041293fefadabb01c727d00af04f6"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12653,14 +12659,14 @@
     {
       "path": "scripts/guard-facts.mjs",
       "type": "code",
-      "bytes": 10545,
-      "sha256": "1c9d21e9a0607fce90c0e98d9dbe667a8ef2e07fcded6a754e8737f1fd1e856d"
+      "bytes": 11549,
+      "sha256": "383f522f8a3cc03d608f6dbc717053896a6a9bc8bfc08c3397ffe7f2a28cb606"
     },
     {
       "path": "scripts/guard-facts.test.mjs",
       "type": "tests",
-      "bytes": 4431,
-      "sha256": "c28e0e3b5c2a40a06a7342788b1e7055f7b8a5ff22a05f4bea0fea6d57e2aea1"
+      "bytes": 5290,
+      "sha256": "82cc83da66270432a368e3d661793d8f971f7584ba2573d55ece45768535d456"
     },
     {
       "path": "scripts/host-patch-upgrade.sh",
