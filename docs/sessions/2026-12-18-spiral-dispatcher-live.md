@@ -5,9 +5,9 @@ worktree: .worktrees/spiral-dispatcher-live-1
 pr: —
 status: в работе
 date: 2026-12-18
-guards: pending
+guards: логик 5, навигатор 5, методист 3 — P1 нет; P2/P3 закрыты или заведены долгом
 приёмка: 0 вопросов, до/после — не требуется (docs-хвост после выкладки)
-долгов заведено: 2 / в очередь: 2
+долгов заведено: 3 / в очередь: 3
 ---
 # Сессия 2026-12-18 — хвосты выкладки «Диспетчерской» Spiral UI
 ## Цель и контракт
@@ -22,7 +22,7 @@ guards: pending
 7. Портал: `docs/portal/plugins.md` обновлён, `portal-sync --check` зелёный
 ## Сделано
 - `docs/history/2026-12-18-spiral-dispatcher-live.md`: что выложено (PR #1052, живое дерево, бэкап, рестарт 11:45:12 UTC), как проверить (curl + браузер с Ctrl+F5), откат, портал после мержа.
-- Карточка `docs/sessions/2026-12-18-spiral-dispatcher-ui.md` — `влито` (PR #1052, squash edcc0929); `docs/dsh-plugins.md`, `docs/portal/plugins.md` (живой профиль 0.9.0, без «Без ИИ» — долг ledger), `docs/recon/matrix.md|registry.md` (DC-125: `/editorial`); долги — `inbox/duty/ledger.md` (скрипт выкладки/отката + «да», портал после мержа).
+- Карточка `docs/sessions/2026-12-18-spiral-dispatcher-ui.md` — `влито` (PR #1052, squash edcc0929); `docs/dsh-plugins.md`, `docs/portal/plugins.md` (живой профиль 0.9.0, без «Без ИИ» — долг ledger), `docs/recon/matrix.md|registry.md` (DC-125: `/editorial`); долги — `inbox/duty/ledger.md` (скрипт выкладки/отката + «да», портал после мержа, машинный учёт «Простыми словами»/«Без ИИ»); инциденты S-2026-12-0117..0119.
 ## Проверки
 - `curl` с cookie: `/dispatcher` → 200, `/editorial` → 200; JSON: `ok:true`, тем 14 (7/7), тема №97 в очереди (`status: ждёт`); `limits` 2/3/5, работ 30, вопросов 0.
 - Бандл со страницы содержит «Диспетчерская» (`spiral-dispatcher-registry`) и «Редакция» (`data-spiral-editorial`); в браузере — обновить страницу (Ctrl+F5).
