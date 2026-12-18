@@ -38,7 +38,7 @@ const COOKIE_FILE = process.env.DSH_COOKIE_FILE || '/workspace/.tmp/dsh-cookie'
 const BUILD_FRESH_SEC = 900
 const MEMORY_LOCK = process.env.MEMORY_LOCK_FILE || '/tmp/memory-search.lock'
 const PORTAINER_TOKEN = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token'
-const PORTAINER_RESTART = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/restart'
+const PORTAINER_RESTART = 'http://portainer:9000/api/endpoints/3/docker/containers/dsh/restart'
 
 /**
  * Решение по собранным фактам: можно ли рестартить.

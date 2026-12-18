@@ -115,7 +115,7 @@ export function verifyS3(run = runIn, bucket) {
 }
 
 function apiConfig() {
-  const base = (process.env.PORTAINER_URL || 'https://infra.offlinenet.io').replace(/\/+$/, '');
+  const base = (process.env.PORTAINER_URL || 'http://portainer:9000').replace(/\/+$/, '');
   const endpoint = String(process.env.PORTAINER_ENDPOINT || '3');
   const tokenFile = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token';
   const token = fs.readFileSync(tokenFile, 'utf8').trim();

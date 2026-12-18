@@ -48,7 +48,7 @@ export async function resolveDshToken() {
   const tokenFile = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token';
   if (!fs.existsSync(tokenFile)) throw new Error('нет DSH_WEB_TOKEN, файла web-token и токена Portainer');
   const pt = fs.readFileSync(tokenFile, 'utf8').trim();
-  const url = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=2000';
+  const url = 'http://portainer:9000/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=2000';
   const res = await fetch(url, { headers: { 'X-API-Key': pt }, signal: AbortSignal.timeout(20000) });
   const text = (await res.text()).replace(/\u0000/g, '');
   const matches = [...text.matchAll(/token=([A-Za-z0-9_-]{8,})/g)];

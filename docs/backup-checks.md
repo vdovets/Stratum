@@ -425,5 +425,7 @@ research-заметки восстанавливаются и проверяют
   sha256/объекты MinIO; отчёт `/var/lib/stratum/restore-drill-report.md`.
 - Установка/откат: `bash scripts/install-plane-data-backup.sh --apply|--status|--rollback <бэкап>`;
   списки/статусы — `docs/tasks/registry.json` и вкладка «Задачи».
-- Остаток: off-host/append-only ключи (пароль restic и токен Диска — копия у владельца),
+- Применено 18.12: таймеры enabled/active, дамп 16 503 622 Б, зеркало 4 объекта, restore-drill PASS
+  (Plane 110 таблиц, BTC 5, MinIO 4/4) — `docs/history/2026-12-18-r28-close.md`.
+- Остаток: off-host/append-only ключи (пароль restic и токен Диска — копия у владельца; новый долг ledger P2),
   PITR/WAL — отдельным решением (RPO до 24 ч).

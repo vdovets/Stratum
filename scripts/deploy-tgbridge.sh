@@ -110,10 +110,10 @@ if [ "$PORTAL_ONLY" = 0 ]; then
     TOKEN="$(tr -d '\r\n' < /run/secrets/portainer-token)"
     curl -sS -X POST -H "X-API-Key: $TOKEN" \
       -o /dev/null -w '   restart: %{http_code}\n' \
-      'https://infra.offlinenet.io/api/endpoints/3/docker/containers/tgbridge/restart?t=10'
+      'http://portainer:9000/api/endpoints/3/docker/containers/tgbridge/restart?t=10'
     sleep 6
     curl -sS -H "X-API-Key: $TOKEN" \
-      'https://infra.offlinenet.io/api/endpoints/3/docker/containers/tgbridge/logs?stdout=1&stderr=1&tail=5' \
+      'http://portainer:9000/api/endpoints/3/docker/containers/tgbridge/logs?stdout=1&stderr=1&tail=5' \
       | tr -d '\000-\010' | tail -4
 
     # Контейнер мог уйти в crash-loop (так было с package.json в 1.3.0):

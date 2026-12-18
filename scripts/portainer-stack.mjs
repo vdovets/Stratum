@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import { join } from 'node:path';
 import { maskYaml } from './lib/secret-mask.mjs';
 
-const PORTAINER = process.env.PORTAINER_URL || 'https://infra.offlinenet.io';
+const PORTAINER = process.env.PORTAINER_URL || 'http://portainer:9000';
 const ENDPOINT = String(process.env.PORTAINER_ENDPOINT || '3');
 const TOKEN_FILE = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token';
 const token = fs.readFileSync(TOKEN_FILE, 'utf8').trim();

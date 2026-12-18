@@ -41,7 +41,7 @@ function hostHealth(name, container) {
 await Promise.all([
   httpCheck('agents_root', 'https://agents.offlinenet.io/', [200, 302, 401]),
   httpCheck('core_root', 'https://core.offlinenet.io/', [200, 302, 401]),
-  httpCheck('infra_root', 'https://infra.offlinenet.io/', [200, 302, 401]),
+  httpCheck('infra_root', 'http://portainer:9000/', [200, 302, 401]),
   httpCheck('plane_health', 'https://plane.offlinenet.io/health', [200]),
 ]);
 const prod = hostHealth('prod_tgbridge_health', 'tgbridge');

@@ -32,7 +32,7 @@ const DEFAULT_BASE = process.env.DSH_WEB_URL || 'https://agents.offlinenet.io';
 const COOKIE_FILE = '/workspace/.tmp/dsh-cookie';
 const TOKEN_FILE = process.env.DSH_WEB_TOKEN_FILE || '';
 const PORTAINER_TOKEN_FILE = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token';
-const PORTAINER_LOGS = 'https://infra.offlinenet.io/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=4000';
+const PORTAINER_LOGS = 'http://portainer:9000/api/endpoints/3/docker/containers/dsh/logs?stdout=1&stderr=1&tail=4000';
 
 /** Разбор аргументов: ровно один режим. */
 export function parseArgs(argv) {

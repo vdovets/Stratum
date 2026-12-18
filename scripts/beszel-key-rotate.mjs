@@ -56,7 +56,7 @@ function sshRun(input, timeout = 120000) {
 }
 
 function apiConfig() {
-  const base = (process.env.PORTAINER_URL || 'https://infra.offlinenet.io').replace(/\/+$/, '');
+  const base = (process.env.PORTAINER_URL || 'http://portainer:9000').replace(/\/+$/, '');
   const endpoint = String(process.env.PORTAINER_ENDPOINT || '3');
   const token = fs.readFileSync(process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token', 'utf8').trim();
   return { base, endpoint, token };
