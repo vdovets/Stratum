@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:56:15.075Z",
-  "commit": "800c5382",
+  "generatedAt": "2026-12-18T17:56:40.520Z",
+  "commit": "4c6f1045",
   "totals": {
     "files": 2287,
-    "bytes": 21482320,
+    "bytes": 21482389,
     "byType": {
       "docs": 1060,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8124627,
+      "docs": 8124696,
       "other": 225645,
       "config": 784654,
       "code": 4295591,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "dd0252efffd1229bc1319a4fb9be520d960beebdb113865b079f673f6aac7ba2"
+    "hash": "c1a73af399b51cabbed7c652beff070db5b7c23c1b971324688e1ea58aa80533"
   },
   "modules": [
     {
@@ -1025,8 +1025,8 @@
     {
       "path": "docs/decisions/2026-12-18-c2-access.md",
       "type": "docs",
-      "bytes": 11131,
-      "sha256": "17d9f4ca34f0c28a5afccd1e83293b882d5ac3df86f1d0f633bebc3d42c2273b"
+      "bytes": 11200,
+      "sha256": "b115b1bf1632412adb414707fe0c44a39ff95732640dd88abc4f93a421835dfe"
     },
     {
       "path": "docs/decisions/2026-12-18-dsh-open-debts.md",
