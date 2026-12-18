@@ -177,6 +177,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `не зафиксировано` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
+| pwm3-остаток п.1: лимиты стека dsh live→repo + тест | `chore/dsh-compose-limits-1` | `.worktrees/dsh-compose-limits-1` | #1069 | ждёт ревью | 2026-12-19 |
 | Диспетчерская Spiral UI — проверка живой выкладки и журнал | `docs/spiral-dispatcher-live-1` | `.worktrees/spiral-dispatcher-live-1` | #1055 | ждёт ревью | 2026-12-18 |
 | Диспетчерская Spiral UI — этап 1: порядок, фильтры, переход в сессию | `feat/spiral-dispatcher-stage1-1` | `.worktrees/spiral-dispatcher-stage1-1` | #1057 | ждёт ревью | 2026-12-18 |
 | Долг 473 — машинная приёмка лёгкой памяти и проверка force | `fix/memory-accept-gate-1218` | `.worktrees/memory-accept-gate-1218` | 1060 | ждёт ревью | 2026-12-18 |

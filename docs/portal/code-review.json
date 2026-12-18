@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T16:28:30.136Z",
+  "updated": "2026-12-18T16:33:00.919Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -65,18 +65,18 @@
       "path": "infra/dsh",
       "test": "node --test infra/dsh/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:29.443Z",
-      "testsSummary": "pass 3, fail 0",
+      "testsAt": "2026-12-18T16:33:00.830Z",
+      "testsSummary": "pass 8, fail 0",
       "review": "pass",
-      "reviewNote": "docs/compose comments + spiral-gateway service description; product code unchanged; validated compose config and live apply/guard logs",
+      "reviewNote": "pwm3 compose limits parity; code-review Standards+Spec: P1 command laptop-proxy fixed + startup test; live unchanged",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 14,
-      "reviewStreak": 1,
+      "testsStreak": 15,
+      "reviewStreak": 2,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-16T07:49:53.549Z"
+      "reviewAt": "2026-12-18T16:33:00.918Z"
     },
     {
       "id": "dsh-control",
