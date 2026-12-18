@@ -2,7 +2,7 @@
 topic: R-28 — вторые мнения C2–C5 через MCP
 branch: docs/r28-second-opinion-1220
 worktree: .worktrees/r28-second-opinion-1220
-pr: —
+pr: "#1097"
 status: в работе
 state: active
 last-touched: 2026-12-18
