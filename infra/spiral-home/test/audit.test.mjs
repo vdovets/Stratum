@@ -14,7 +14,7 @@ const report = {
 }
 const budget = { agents: { tokens: 100 }, skills: { tokens: 50 }, schema: { core: 500, mcp: 2500 } }
 test('buildAudit aggregates real fields and honest cost', () => {
-  const out = buildAudit({ report, budget, finance: { totals: { costUsd: 1.5 }, period: { days: 30 } }, generatedAt: '2026-12-18T00:00:00Z' })
+  const out = buildAudit({ report, budget, finance: { totals: { costUsd: 1.5, pricedRequests: 10, sessions: 2 }, period: { days: 30 } }, generatedAt: '2026-12-18T00:00:00Z' })
   assert.equal(out.ok, true)
   assert.equal(out.schema, SCHEMA)
   assert.equal(out.totals.total, 1050)
@@ -24,6 +24,8 @@ test('buildAudit aggregates real fields and honest cost', () => {
   assert.equal(out.byPromptPart.agents, 100)
   assert.equal(out.byPromptPart.otherPrompt, 0)
   assert.equal(out.costEstimate.usd, 1.5)
+  assert.equal(out.costEstimate.perRequest, 1.5 / 10)
+  assert.ok(Array.isArray(out.sessions))
   assert.match(out.costEstimate.note, /может отличаться/)
   assert.ok(out.advice.some((x) => x.includes('MCP')))
 })
