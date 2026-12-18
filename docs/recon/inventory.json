@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:19:54.926Z",
-  "commit": "92b04e8c",
+  "generatedAt": "2026-12-18T18:22:35.916Z",
+  "commit": "dc80575a",
   "totals": {
-    "files": 2294,
-    "bytes": 21543272,
+    "files": 2295,
+    "bytes": 21545023,
     "byType": {
-      "docs": 1065,
+      "docs": 1066,
       "other": 35,
       "config": 262,
       "code": 439,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8149141,
+      "docs": 8150892,
       "other": 225645,
       "config": 785470,
       "code": 4295591,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "e2bd79816ea53f6671ce86252bd3ae06a60a48158664542956f46332059a207d"
+    "hash": "9d22c36355d677ea090a99e5706c38d285bab5ba30b5176aae0c7ac5444c1062"
   },
   "modules": [
     {
@@ -5685,6 +5685,12 @@
       "sha256": "4ba655cc273547e7f2421db44f5d879e5584b1956cfdab7c0821e70d5e51f24f"
     },
     {
+      "path": "docs/sessions/2026-12-18-dsh-ip-e2e-close.md",
+      "type": "docs",
+      "bytes": 1932,
+      "sha256": "0312d3951cd6543336832675003e34b66747f24428e1107d0b7a6cff96f2c0e1"
+    },
+    {
       "path": "docs/sessions/2026-12-18-dsh-restart-rollback-1219.md",
       "type": "docs",
       "bytes": 4702,
@@ -5855,8 +5861,8 @@
     {
       "path": "docs/sessions/2026-12-19-dsh-ip-e2e-2.md",
       "type": "docs",
-      "bytes": 3849,
-      "sha256": "75329b49204d80e56beaf1e5125e887122124af5b35dc2ff141fc00e9c784cd2"
+      "bytes": 3863,
+      "sha256": "0c73b50208727f69daa6468d5f03e38a1e830b213e98c81f7ffb036cca703735"
     },
     {
       "path": "docs/sessions/2026-12-19-portal-1472.md",
@@ -5873,8 +5879,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2026,
-      "sha256": "c7861008faabf49a31eb3188d23780d3078fc1ce1485633515e7d22f12c72075"
+      "bytes": 1831,
+      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
     },
     {
       "path": "docs/share-sheet-ios.md",
