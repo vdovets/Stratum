@@ -18,6 +18,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Spiral UI 0.9.3 — вкладка в URL и кнопки «Повторить» (P3 1218) | `fix/spiral-ui-p3-1219` | `.worktrees/spiral-ui-p3-1219` | — | в работе | 2026-12-18 |
 | DNS/IP-устойчивость стеков — аудит, сеть, исследование, статья | `fix/network-dns-guard-1218` | `.worktrees/network-dns-guard-1218` | — | в работе | 2026-12-18 |
 | NPM dynamic DNS — защита от смены IP контейнеров | `fix/npm-dynamic-dns-1218` | `.worktrees/npm-dynamic-dns-1218` | — | в работе | 2026-12-18 |
 | P1-долги дежурства: journal-check stale, снимки gh-pr, регламент выпуска | `fix/duty-p1-1218` | `.worktrees/duty-p1-1218` | #1061 | в работе | 2026-12-18 |

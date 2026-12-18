@@ -111,6 +111,51 @@ test('Spiral UI has browser-like tabs and a live map from the snapshot', () => {
   assert.ok(client.includes('snapshot.claims'))
 })
 
+test('active tab is stored in the URL (?tab=...) and restored on load', async () => {
+  const client = read('client.js')
+  assert.ok(client.includes("new URLSearchParams(window.location.search).get('tab')"))
+  assert.ok(client.includes("url.searchParams.set('tab', tab)"))
+  assert.ok(client.includes("url.searchParams.delete('tab')"))
+  assert.ok(client.includes("window.history.replaceState(null, '', url.pathname + url.search + url.hash)"))
+  assert.ok(client.includes("window.addEventListener('popstate'"))
+  const previous = globalThis.window
+  let loaded
+  const writes = []
+  globalThis.window = {
+    __ModuleLoader__: { load: (module) => { loaded = module } },
+    location: { href: 'https://agents.offlinenet.io/?tab=noai', search: '?tab=noai' },
+    history: { replaceState: (_state, _title, url) => writes.push(url) },
+  }
+  try {
+    const url = new URL('../client.js', import.meta.url).href + '?t=' + Date.now() + '-tab'
+    await import(url)
+    const React = {
+      createElement: (type, props, ...children) => ({ type, props, children }),
+      useEffect: () => {},
+      useRef: () => ({ current: null }),
+      useState: (value) => [value, () => {}],
+    }
+    const plugin = loaded.factory(() => React)
+    assert.equal(plugin.__test.tabFromLocation(), 'noai')
+    globalThis.window.location.search = '?tab=bogus'
+    assert.equal(plugin.__test.tabFromLocation(), 'overview')
+    globalThis.window.location.search = ''
+    plugin.__test.writeTabToLocation('economy')
+    assert.deepEqual(writes, ['/?tab=economy'])
+    plugin.__test.writeTabToLocation('overview')
+    assert.deepEqual(writes, ['/?tab=economy', '/'])
+  } finally {
+    globalThis.window = previous
+  }
+})
+
+test('economy and updates tabs offer retry after local request error', () => {
+  const client = read('client.js')
+  assert.ok(client.includes("'data-spiral-retry': 'economy'"))
+  assert.ok(client.includes("'data-spiral-retry': 'updates'"))
+  assert.ok((client.match(/'data-spiral-retry'/g) || []).length >= 4)
+})
+
 test('plugins tab groups real registry plugins with search and keeps old tabs', () => {
   const client = read('client.js')
   assert.ok(client.includes("{ id: 'plugins', title: 'Плагины' }"))
