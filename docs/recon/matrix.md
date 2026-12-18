@@ -387,7 +387,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | DC-100 `experiments/e2-bundle-semver.md` | ✅ | 2026-12-14: E2.1; 0.1.1 add/remove изолированно; живой профиль не тронут |
 | DC-101 `experiments/e2-canary.md` | ✅ | 2026-12-14: run 49297623777; upstream 0.3.0-rc.2 event green, adapter unverified; pin не меняли |
 | DC-124 `reports/2026-12-18-session-inventory.md` | ✅ | 2026-12-18: инвентаризация 266 карточек, 7 PR, 20 ready; гейт `session-dispatcher --inventory` |
-| DC-125 `decisions/2026-12-18-spiral-dispatcher-ui.md` | ✅ | 2026-12-18: кнопка «Диспетчерская» (квоты/работы) и читалка статьи; read-only /dispatcher и /article |
+| DC-125 `decisions/2026-12-18-spiral-dispatcher-ui.md` | ✅ | 2026-12-18: кнопка «Диспетчерская» (квоты/работы) и вкладка «Редакция»; read-only /dispatcher и /editorial; в живом дереве с 11:42 UTC, рестарт DSH 11:45:12 UTC (проверено: 200/200) |
 
 ## Внешние сервисы
 

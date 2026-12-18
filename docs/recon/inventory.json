@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T11:38:44.713Z",
-  "commit": "f9cb6849",
+  "generatedAt": "2026-12-18T12:03:41.955Z",
+  "commit": "e3d223b6",
   "totals": {
-    "files": 2197,
-    "bytes": 20884689,
+    "files": 2200,
+    "bytes": 20904540,
     "byType": {
-      "docs": 1002,
+      "docs": 1005,
       "other": 35,
       "config": 258,
       "code": 429,
@@ -16,13 +16,13 @@
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7880380,
+      "docs": 7897570,
       "other": 224935,
       "config": 772593,
       "code": 4086583,
       "tests": 1574546,
       "assets": 5820420,
-      "data": 158790,
+      "data": 161451,
       "shell": 366442
     },
     "modules": 38,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "2d3abc30ab44cb99cd83c85868d8e10e32d4e85d85075d0f6cf98cbdd2f89d15"
+    "hash": "9bae9d89615bb74d27338d8b6d109efdf220a6c48fc502a53a26cf1a92927a06"
   },
   "modules": [
     {
@@ -1025,8 +1025,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 118128,
-      "sha256": "3db6ca5b88ce796d632f81bef971be8e6656dfea4c1eaccc068260de90ef46cd"
+      "bytes": 118581,
+      "sha256": "ff3f51af7ae89f706dc1e7f3f620057b820fe28062c5d870a973bb5e52235ca1"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -1819,6 +1819,18 @@
       "type": "docs",
       "bytes": 10644,
       "sha256": "2d25bbd07b2ba3b55291fae16353904f5cac6d6dd23c9451ee00eeb1a490e84c"
+    },
+    {
+      "path": "docs/history/2026-12-18-session-ai-review-sessionaab09.md",
+      "type": "docs",
+      "bytes": 4891,
+      "sha256": "a6e379a38d045579c57bd5ff32b58d11051e5c090f33cc6ad2d0a781dcdccb78"
+    },
+    {
+      "path": "docs/history/2026-12-18-spiral-dispatcher-live.md",
+      "type": "docs",
+      "bytes": 6146,
+      "sha256": "1d2bc73321421e74428fdc1cb53ae1756297ddcdbf500c85e4ee4dd784a30bdf"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -2891,8 +2903,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 60441,
-      "sha256": "d0b156df537782b46c55320ca2b68426605545d7583b16dc339a912c0b0deaaf"
+      "bytes": 60953,
+      "sha256": "c09733cc12f199c082a2e20870c36874d3a6eb890b616de302e1c8097a58e50b"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3347,8 +3359,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 51331,
-      "sha256": "038794edbdd2f6cf6be6c14d8f04163b5caea4687ff26754dcf8f4e03b842f33"
+      "bytes": 51445,
+      "sha256": "f8a33337995e9021e809cda59e275eb59165235333a463e55276e952e47b0713"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3389,8 +3401,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 81449,
-      "sha256": "91a7c345fdac3528bbab1132b9ab629f2f5d78689d99468d7fa30bb22cbc29d7"
+      "bytes": 81580,
+      "sha256": "c87ee0eed0aaf1283c075aa8dafc81e8597ab40d384b095f8023c5152c041d51"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -5475,16 +5487,22 @@
       "sha256": "59732a947a758af36f85032a02354692b6d2db60efac36e1343c304ac8cd416c"
     },
     {
+      "path": "docs/sessions/2026-12-18-spiral-dispatcher-live.md",
+      "type": "docs",
+      "bytes": 4552,
+      "sha256": "248f3a83cf0ad0d4c8200cf7703676b5f5bc3cc583cbc2269872d9349ecab4bc"
+    },
+    {
       "path": "docs/sessions/2026-12-18-spiral-dispatcher-ui.md",
       "type": "docs",
-      "bytes": 4866,
-      "sha256": "99514fd920223defc4168d3c4e40f00c9edc9be07feb4eb55c191437bd888675"
+      "bytes": 5015,
+      "sha256": "77b4e6931fb76bad26f6299f224f2898ef46e05ae1f22fb04210a00c2ff4ee48"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 47042,
-      "sha256": "fb490932d6af51c64673a677a71a0fc11de70a2c605526e99a723f71b4cc7952"
+      "bytes": 47284,
+      "sha256": "f37f7255ddfc475602d57dab0637c09407bf8c4b60abf2d41383f75400574a80"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5549,8 +5567,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 144918,
-      "sha256": "dd195d00137fb1763f83b33d0387807f7928b0975bc203786cfabb5a084236e0"
+      "bytes": 147579,
+      "sha256": "d692a0ae1368fdb656a4d592cee8bf5fe3af80d736c75a7c195ea0df12923995"
     },
     {
       "path": "docs/spiral/incidents/README.md",
