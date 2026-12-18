@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T19:38:22.914Z",
-  "commit": "8ea3a2f1",
+  "generatedAt": "2026-12-18T21:14:21.099Z",
+  "commit": "aec14fef",
   "totals": {
-    "files": 2322,
-    "bytes": 21672558,
+    "files": 2325,
+    "bytes": 21694195,
     "byType": {
-      "docs": 1081,
+      "docs": 1084,
       "other": 35,
       "config": 266,
       "code": 442,
@@ -16,11 +16,11 @@
       "shell": 102
     },
     "typeBytes": {
-      "docs": 8220209,
+      "docs": 8238108,
       "other": 225645,
-      "config": 786981,
-      "code": 4315197,
-      "tests": 1697450,
+      "config": 788263,
+      "code": 4316731,
+      "tests": 1698372,
       "assets": 5820420,
       "data": 169024,
       "shell": 437632
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "cd2b04b6c8f388875ea213ddea000cead0cbf20cbc55c7d2fa2ad84db5b3722e"
+    "hash": "ce368b94de3d90d0b4936b519bec917368f1c669bf05b372165d3fc82cf902bc"
   },
   "modules": [
     {
@@ -1145,8 +1145,8 @@
     {
       "path": "docs/editorial.md",
       "type": "docs",
-      "bytes": 13191,
-      "sha256": "54af4733c737afe19b0b559a1b70be0f9b6bf18c56350b870e252663a08b3ac1"
+      "bytes": 13302,
+      "sha256": "51a6a912a1f55d8989c831a5e9db89409da6e3b92aa5f6fa65c33fe6b7346d7d"
     },
     {
       "path": "docs/experience/README.md",
@@ -5955,6 +5955,12 @@
       "sha256": "0c73b50208727f69daa6468d5f03e38a1e830b213e98c81f7ffb036cca703735"
     },
     {
+      "path": "docs/sessions/2026-12-19-journal-release.md",
+      "type": "docs",
+      "bytes": 4117,
+      "sha256": "171998be710e5ae73ef0a1726d57d0eb4e3dde954823254583735482246fef4d"
+    },
+    {
       "path": "docs/sessions/2026-12-19-portal-1472.md",
       "type": "docs",
       "bytes": 2572,
@@ -5969,8 +5975,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1986,
-      "sha256": "c4700c5c68218fa0fca862c314f924c4efff57aab2ff3ccaee3c345aa0eb63f8"
+      "bytes": 2148,
+      "sha256": "86d36a98722d985947fbe98c1b49cec14fb375aee57047fc7fc17b8af03506a5"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -9929,8 +9935,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 55077,
-      "sha256": "1c720a14abb60b315e2f086e43c0c650c0ae914af2a3b9ba9b539d2082ed1d79"
+      "bytes": 57890,
+      "sha256": "b85a55bc349f33efbc21e3ec5ea063f5f261809d08716fbc9e68f4b290f493b1"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -10209,6 +10215,12 @@
       "sha256": "c8cf08c11030078b98233f6c1b8d973a39a7d51125a37855150ca13c884199bb"
     },
     {
+      "path": "journal/entries/2026-12-19-expert-gate-audit.md",
+      "type": "docs",
+      "bytes": 6386,
+      "sha256": "f45b08843d7ea9a8885d779ac2fe001ff52ac6949ccf29f9fd1aa5f3ee97a6d6"
+    },
+    {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
       "type": "docs",
       "bytes": 1389,
@@ -10485,6 +10497,12 @@
       "sha256": "702ad50217652220271be56421607a52b53f1bea501173b67303115d8e8dabdd"
     },
     {
+      "path": "journal/entries/en/2026-12-19-expert-gate-audit.md",
+      "type": "docs",
+      "bytes": 4257,
+      "sha256": "dca22f4777c6ceb27ad3dbda2715a14152eeeec269148ecb492143cfad368134"
+    },
+    {
       "path": "journal/incidents.json",
       "type": "config",
       "bytes": 616,
@@ -10548,7 +10566,7 @@
       "path": "journal/test-findings.json",
       "type": "config",
       "bytes": 7755,
-      "sha256": "19442a0abdc32aee9faba90e328dd06e2677f60225c79725112d3e70ac03e01b"
+      "sha256": "9598d7ccd72b21c92ba712f89097c575162fb7d228d16410ca168725cc870d56"
     },
     {
       "path": "journal/test-plan.json",
@@ -10559,14 +10577,14 @@
     {
       "path": "journal/test-status.json",
       "type": "config",
-      "bytes": 10958,
-      "sha256": "6e145293df160592dd5c620a3abfe6e495b6c4bff647521a6c2bc2e034be4d9a"
+      "bytes": 12240,
+      "sha256": "14db896aead79a085db3ed0fa29e12cb50f39df621cb26caae7336322cc227df"
     },
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 9327,
-      "sha256": "65654a45cb00ac6cd868a18f688a8444422fe8c3cdee2d9996bd20478a299d83"
+      "bytes": 9380,
+      "sha256": "663f3ad2c250ced02458d98fa0eae58d072d672799643fb58e748567d93581a7"
     },
     {
       "path": "projects/.gitkeep",
@@ -13013,14 +13031,14 @@
     {
       "path": "scripts/journal-slot-check.mjs",
       "type": "code",
-      "bytes": 19495,
-      "sha256": "37894b4ef74a8b196351dd0ca9ff7940727c508c31e797fc722dff8eb30b540a"
+      "bytes": 21029,
+      "sha256": "edb8ec334ed154eda2372bd8ac1f784d8fd1581f9c58b404941b53a2092c4462"
     },
     {
       "path": "scripts/journal-slot-check.test.mjs",
       "type": "tests",
-      "bytes": 6324,
-      "sha256": "4c3b887d9ce9ce8712aae0a988d83b9dbcadb4195ea322b53053b828785de366"
+      "bytes": 7246,
+      "sha256": "827ad1fc51a7ac3a525b933d1f408b03042ce4bf07d9e1e4d9eba0789d7ca8fe"
     },
     {
       "path": "scripts/journal-stage.sh",
