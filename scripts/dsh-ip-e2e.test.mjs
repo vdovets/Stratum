@@ -67,7 +67,7 @@ case "$cmd" in
     echo "exec $*" >> "$D/exec.log"
     case "$*" in
       *dsh-restart-guard.mjs*) exit "\${FAKE_GUARD_CODE:-0}" ;;
-      *prompt-session.mjs*) exit 0 ;;
+      *prompt-session.mjs*) exit "\${FAKE_PROMPT_CODE:-0}" ;;
       *) exit 0 ;;
     esac
     ;;
@@ -325,4 +325,13 @@ test('публичный 502 после смены IP — авто-откат н
   assert.equal(st.public, '401')
   assert.equal(readState(ctx, 'ip'), '172.20.0.5')
   assert.equal(readState(ctx, 'restarts'), '2')
+})
+
+test('сбой досылки промта виден в статусе promptSent=false', () => {
+  const ctx = setup()
+  const r = run(ctx, ['--apply', '--delay', '0', '--sid', 'test-sid', '--prompt', 'продолжай'], { FAKE_PROMPT_CODE: '1' })
+  assert.equal(r.status, 0)
+  const st = readStatus(ctx)
+  assert.equal(st.ok, true)
+  assert.equal(st.promptSent, false)
 })

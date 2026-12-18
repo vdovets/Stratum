@@ -307,8 +307,9 @@ case "$MODE" in
       elif switch_and_wait "$OLD_IP" blind; then
         rb_ok=1
       fi
-      write_status "{\"ok\":false,\"ts\":\"$(now)\",\"event\":\"e2e-fail\",\"oldIp\":\"$OLD_IP\",\"newIp\":\"$TARGET_IP\",\"finalIp\":\"$(get_ip)\",\"public\":\"$(public_code)\",\"rolledBack\":$(bool "$rb_ok"),\"backup\":\"$(json_escape "$BAK")\"}"
-      send_prompt || true
+      prompt_ok=1
+      if [ -n "$SID" ]; then send_prompt || prompt_ok=0; fi
+      write_status "{\"ok\":false,\"ts\":\"$(now)\",\"event\":\"e2e-fail\",\"oldIp\":\"$OLD_IP\",\"newIp\":\"$TARGET_IP\",\"finalIp\":\"$(get_ip)\",\"public\":\"$(public_code)\",\"rolledBack\":$(bool "$rb_ok"),\"promptSent\":$(bool "$prompt_ok"),\"backup\":\"$(json_escape "$BAK")\"}"
       log "=== apply failed rolledBack=$(bool "$rb_ok") ==="
       exit 1
     fi
@@ -329,8 +330,9 @@ case "$MODE" in
         fi
       fi
     fi
-    write_status "{\"ok\":$(bool "$ok"),\"ts\":\"$(now)\",\"oldIp\":\"$OLD_IP\",\"newIp\":\"$TARGET_IP\",\"public\":\"$(public_code)\",\"ipChanged\":true,\"reverted\":$(bool "$reverted"),\"finalIp\":\"$(json_escape "$final_ip")\",\"publicFinal\":\"$(public_code)\",\"backup\":\"$(json_escape "$BAK")\"}"
-    send_prompt || true
+    prompt_ok=1
+    if [ -n "$SID" ]; then send_prompt || prompt_ok=0; fi
+    write_status "{\"ok\":$(bool "$ok"),\"ts\":\"$(now)\",\"oldIp\":\"$OLD_IP\",\"newIp\":\"$TARGET_IP\",\"public\":\"$(public_code)\",\"ipChanged\":true,\"reverted\":$(bool "$reverted"),\"finalIp\":\"$(json_escape "$final_ip")\",\"publicFinal\":\"$(public_code)\",\"promptSent\":$(bool "$prompt_ok"),\"backup\":\"$(json_escape "$BAK")\"}"
     log "=== apply done ok=$(bool "$ok") reverted=$(bool "$reverted") final=$final_ip ==="
     [ "$ok" = "1" ] || exit 1
     exit 0
