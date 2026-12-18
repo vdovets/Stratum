@@ -20,13 +20,14 @@ guards: pending
 2. Compose live→repo — done
 3. Тест паритета — done
 4. Проверки и PR — pending
+5. Портал: `docs/portal/tools.md` — лимиты стека dsh — done
 ## Сделано
 - `infra/dsh/docker-compose.yml`: memory-index pids 1024/mem 1g/memswap 1536m/cpus 3; dsh mem_limit 6g + `NODE_OPTIONS 4096`; laptop-proxy, spiral-gateway pids 512/mem 256m/memswap 384m.
 - `infra/dsh/test/compose.test.mjs` — 5 проверок паритета (лимиты + команды запуска); `docs/history/2026-12-19-dsh-compose-limits.md` — что/проверка/откат.
 ## Проверки
 - `node --test infra/dsh/test/compose.test.mjs` — 5/5; `node scripts/portainer-stack.mjs export dsh` — live совпал; ревью: P1 (удалённый `command` laptop-proxy) исправлен.
 ## Дифф
-- `infra/dsh/docker-compose.yml`, `infra/dsh/test/compose.test.mjs`, `docs/history/2026-12-19-dsh-compose-limits.md`, `docs/portal/code-review.json`, карточка.
+- `infra/dsh/docker-compose.yml`, `infra/dsh/test/compose.test.mjs`, `docs/history/2026-12-19-dsh-compose-limits.md`, `docs/portal/tools.md`, `docs/portal/code-review.json`, карточка.
 ## Сомнения
 - Нет: значения из live-экспорта, образ pwm3 уже в main; `command` laptop-proxy восстановлен и покрыт тестом.
 ## Публикация
