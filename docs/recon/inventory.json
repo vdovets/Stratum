@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T14:01:25.782Z",
-  "commit": "371bd865",
+  "generatedAt": "2026-12-18T14:33:22.413Z",
+  "commit": "2e331597",
   "totals": {
-    "files": 2208,
-    "bytes": 20998538,
+    "files": 2213,
+    "bytes": 21042161,
     "byType": {
-      "docs": 1011,
+      "docs": 1012,
       "other": 35,
       "config": 258,
-      "code": 430,
-      "tests": 280,
+      "code": 432,
+      "tests": 282,
       "assets": 98,
       "data": 2,
       "shell": 94
     },
     "typeBytes": {
-      "docs": 7936082,
+      "docs": 7948261,
       "other": 224935,
-      "config": 772672,
-      "code": 4118426,
-      "tests": 1593660,
+      "config": 774284,
+      "code": 4139221,
+      "tests": 1602697,
       "assets": 5820420,
       "data": 165246,
       "shell": 367097
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "5e040478354cbbb1f8bd0680bd133d9c96270bad593b099761f8ae04aee843cf"
+    "hash": "54d87cdeccab3080bda1a4a760e96ff99903896cd23a22643bfea8fb7593ea58"
   },
   "modules": [
     {
@@ -521,8 +521,8 @@
     {
       "path": ".agents/skills/goal-plan/SKILL.md",
       "type": "docs",
-      "bytes": 7124,
-      "sha256": "aefc1191bb8d4dc7590f9f19fbc6044c57bad59902240634a12ce49938b33836"
+      "bytes": 8646,
+      "sha256": "74bedcd1a620c9562fb5b25b55ff3023fb4777b9b4e3eff3db3c5ef57781f01a"
     },
     {
       "path": ".agents/skills/knowledge-map/SKILL.md",
@@ -647,8 +647,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 18852,
-      "sha256": "0e7a7384b8d301761d73bca6e1fd484e888b137888c384ed7227138e080ad808"
+      "bytes": 19016,
+      "sha256": "a9a601dd250016be5550edf283f8b38114da1c4c7967c70e7db89352b50bfc9d"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -677,8 +677,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 13160,
-      "sha256": "a072a218aec04578e6f28e4926b4548bcc7900a39ce868195cf0fa8baade6274"
+      "bytes": 13175,
+      "sha256": "56111879f68dfcb19ad0514fad7c9cd7fa0d115a8cbbf2dfce85ce353ce85656"
     },
     {
       "path": "docs/access.md",
@@ -767,8 +767,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 275898,
-      "sha256": "905d4378051fcfb9896e87f1b3ef403e55bd64fcb3a8138d2c2765a8b4e505b7"
+      "bytes": 277001,
+      "sha256": "02280a47348bc24fde02a807b36233b48afae8c7971866db6820e328c4c5fc59"
     },
     {
       "path": "docs/backup-checks.md",
@@ -2357,8 +2357,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 181439,
-      "sha256": "ca083df0822b06ed8cbdaa3e6dc77e399df7edb025c611b52cbe85e77bcb990c"
+      "bytes": 181570,
+      "sha256": "cf486e75c2764fc59f4558f8b6a81175c3f522d3c214c38693a60bb01f7417d6"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2555,8 +2555,8 @@
     {
       "path": "docs/plan-and-goal.md",
       "type": "docs",
-      "bytes": 15401,
-      "sha256": "a9648ef45ec9d22a7e0f2b476cf2fafbe44249e6af3ac8f7cb2f865afe38807c"
+      "bytes": 19469,
+      "sha256": "eea06f1ea80991d4db5c0d7b18d389f02b1c65ef3849a92c9e522ed1c16e452c"
     },
     {
       "path": "docs/plane-archive/README.md",
@@ -2675,8 +2675,8 @@
     {
       "path": "docs/portal/build.py",
       "type": "code",
-      "bytes": 113474,
-      "sha256": "b4ab73de7bc9c3393c7a46c17ec54e079f9f20b4c6e3f629b617055e9e78f76e"
+      "bytes": 113473,
+      "sha256": "321cc7ad12d462f3afc27efb9eeb2571b1b37ffcfb53dfcf97928dcf7d70ff2c"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -2693,8 +2693,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 59834,
-      "sha256": "ead49fa9358a8337359c849b872ab0489a22d766c664f44c2a1b49b475816e68"
+      "bytes": 59254,
+      "sha256": "93d04d249f74d39f2c6eab77d339ccfc2c723f49ed00dedb8137745f77cc0c83"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -2735,8 +2735,8 @@
     {
       "path": "docs/portal/commands.md",
       "type": "docs",
-      "bytes": 6904,
-      "sha256": "e8699d10c69763560df1f49c201d3cb31caf2a3a4c3d69319e53bc6e35bfd90a"
+      "bytes": 7745,
+      "sha256": "ee0b9a106ac092c4b18ce3560f2c07156eff52c85f0971bae6d62282f7650d14"
     },
     {
       "path": "docs/portal/control_page.py",
@@ -2783,8 +2783,8 @@
     {
       "path": "docs/portal/dsh.md",
       "type": "docs",
-      "bytes": 6679,
-      "sha256": "4e1825ed1716b6ba06ce3d89f5df136f9b84f5e9a5b8bfe395209acf2e1e93ce"
+      "bytes": 8378,
+      "sha256": "e6d68f799c5636b20a0607b5ee6b5a247f73892400523be889512a9eb5bd088a"
     },
     {
       "path": "docs/portal/engine_page.py",
@@ -2958,7 +2958,7 @@
       "path": "docs/portal/rules.md",
       "type": "docs",
       "bytes": 17411,
-      "sha256": "8be7f8866b874617255e4b60c5b0c38442e47c3eaa36fbd194ad5b4ab3e52563"
+      "sha256": "def0a85ba5f9838f29b58f07d4d2dfc1cbd36ed65078f1b2be3716004b996456"
     },
     {
       "path": "docs/portal/scripts_page.py",
@@ -3665,8 +3665,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 100216,
-      "sha256": "d608cbf250f0d8a9e05f284a6ac6caab4ea7ecc8703cfd2c0a1aa12848035180"
+      "bytes": 101664,
+      "sha256": "750589707d3b46840641831436ee57619d0a7c5ac5d4c6c66c6825f9208227a6"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -4899,6 +4899,12 @@
       "sha256": "b85bf8ac29847e5caddfcfaaad86d794425bd586b512a37d8dc4fdac3d9f3d16"
     },
     {
+      "path": "docs/sessions/2026-12-15-goal-plan-standard.md",
+      "type": "docs",
+      "bytes": 3043,
+      "sha256": "37bdcbd73ccec3aef708e4da3d9e8058b1598cb8324db7e98f9202bc76be3aa2"
+    },
+    {
       "path": "docs/sessions/2026-12-15-journal-release.md",
       "type": "docs",
       "bytes": 2521,
@@ -5537,8 +5543,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 48136,
-      "sha256": "54c64568b8930461d744fc999549ad6a5dabf1c2639954d5c5c3c3a15e3b1dee"
+      "bytes": 48334,
+      "sha256": "364f24b3474ecf88cb95a4c65a908f414d2a44aa786d33ad8c35f2886e8b1650"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5549,8 +5555,8 @@
     {
       "path": "docs/skills.md",
       "type": "docs",
-      "bytes": 7959,
-      "sha256": "f58653af55c60ad9815f1c514b2d95d5b66ea104b399f0a4ed082ea20cca01e4"
+      "bytes": 8098,
+      "sha256": "15d5fc8cc5dd7a47a92f56ca0b9545ca56ec8168dce31fda98e3350aaec623b7"
     },
     {
       "path": "docs/spiral-stratum.md",
@@ -12201,6 +12207,18 @@
       "sha256": "c8c1284417d9c3781ef6d15402ac5ad93d9c35148f6be791b31a89e002196267"
     },
     {
+      "path": "scripts/goal-plan-check.mjs",
+      "type": "code",
+      "bytes": 9830,
+      "sha256": "c9075c40e9779c6f135eb5d6cd879592d341708ec52929de4ae3290b635c803c"
+    },
+    {
+      "path": "scripts/goal-plan-check.test.mjs",
+      "type": "tests",
+      "bytes": 6318,
+      "sha256": "feab81c77955d6ec367a92c3b3b4735c6b3bc260d7297d06cce462742ad72791"
+    },
+    {
       "path": "scripts/guard-facts.mjs",
       "type": "code",
       "bytes": 8684,
@@ -12283,6 +12301,18 @@
       "type": "shell",
       "bytes": 2263,
       "sha256": "fb6789d6c211aadae68077ee4f2c65c4d88b9c053b454d3b241672b7a59c3a4b"
+    },
+    {
+      "path": "scripts/install-global-goal-plan.mjs",
+      "type": "code",
+      "bytes": 8880,
+      "sha256": "66cc853b8732f1f1f0b8c6482952dca8a33e2ea852f42a424e0ace8cef599f4c"
+    },
+    {
+      "path": "scripts/install-global-goal-plan.test.mjs",
+      "type": "tests",
+      "bytes": 2168,
+      "sha256": "dcc40b6e64fe222ef942b6b2d76d1bf57bbd281240a593046fcdccf0ab7af05c"
     },
     {
       "path": "scripts/install-kuma-logrotate.sh",
@@ -13421,14 +13451,14 @@
     {
       "path": "scripts/session-close.mjs",
       "type": "code",
-      "bytes": 16142,
-      "sha256": "223793e7628a5def717626c3603d6fa4d0e294cc0248af0d038a18de55e455e6"
+      "bytes": 18228,
+      "sha256": "33ca350aa14159b2aecb4249a3955076d448a3260f03025927aba491f0367520"
     },
     {
       "path": "scripts/session-close.test.mjs",
       "type": "tests",
-      "bytes": 8098,
-      "sha256": "72e12745e06a5044a4f51d16bda9b3fb760938d0e47a6277d2d902e5e287877f"
+      "bytes": 8649,
+      "sha256": "8f63f3f658f3abb81a00566d0527e513dbe5f6e2e9c8901576dceadb2d18239c"
     },
     {
       "path": "scripts/session-dispatcher.mjs",

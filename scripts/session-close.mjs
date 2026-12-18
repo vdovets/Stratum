@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { blocksReport } from './recall.mjs'
 import { validateDebts } from './lib/session-debts.mjs'
 import { liveClaims } from './session-claim.mjs'
+import { goalPlanReport } from './goal-plan-check.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CARDS = join(ROOT, 'docs', 'sessions')
@@ -194,6 +195,41 @@ export function checkBlocks(report, { minBlocks = 1, ratioSteps = 40 } = {}) {
   return { ok: true, warnings }
 }
 
+/** Гейт цели и плана: в каждом прямом ходе человека должны быть create_goal и todo_write. */
+export function checkGoalPlan(report) {
+  if (!report) {
+    return { ok: false, failed: 'журнал сессии не найден — проверка цели и плана невозможна', warnings: [] }
+  }
+  if (!report.ok) {
+    const shown = report.violations.slice(0, 3).map((v) => `ход ${v.turn}: ${v.detail}`).join('; ')
+    const more = report.violations.length > 3 ? `; и ещё ${report.violations.length - 3}` : ''
+    return {
+      ok: false,
+      failed: `цель и план нарушены (${report.violations.length}): ${shown}${more}`,
+      warnings: [],
+    }
+  }
+  return { ok: true, warnings: [] }
+}
+
+/** Причина обхода гейта цели и плана: только с явным объяснением в выводе. */
+function goalPlanGate() {
+  const bypass = (process.argv.find((a) => a.startsWith('--allow-no-goal-plan=')) || '').split('=').slice(1).join('=').trim()
+  const session = (process.env.DSH_SESSION_ID || '').trim()
+  let report = null
+  if (session) { try { report = goalPlanReport({ session }) } catch { report = null } }
+  else console.log('внимание: DSH_SESSION_ID пуст — журнал этой сессии не определить')
+  const gate = checkGoalPlan(report)
+  if (gate.ok) return true
+  if (bypass) {
+    console.log('внимание: гейт «цель и план» обойдён — ' + bypass)
+    return true
+  }
+  console.error('ошибка: ' + gate.failed)
+  console.error('начните ход с create_goal и todo_write или обойдите: --allow-no-goal-plan="причина"')
+  return false
+}
+
 /** Причина обхода гейта «Простыми словами»: только с явным объяснением в выводе. */
 function blocksGate() {
   const bypass = (process.argv.find((a) => a.startsWith('--allow-no-blocks=')) || '').split('=').slice(1).join('=').trim()
@@ -224,6 +260,9 @@ function main() {
     console.error('использование: node scripts/session-close.mjs <номер PR | ветка> [--dry-run]')
     return 2
   }
+  // Гейт цели и плана — до любых правок карточки: ход без create_goal/todo_write
+  // не должен закрываться молча (стандарт владельца 15.12).
+  if (!goalPlanGate()) return 1
   // Гейт «Простыми словами» — до любых правок карточки: сессия без итоговой строки
   // не считается закрытой (S-2026-12-0088, 0090).
   if (!blocksGate()) return 1
