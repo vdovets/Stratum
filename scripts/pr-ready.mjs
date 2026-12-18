@@ -34,6 +34,7 @@ export const STEPS = [
   { name: 'карточки сессий', script: 'scripts/check-session-card.mjs', args: ['--all'], scope: 'own', cardsFromDiff: true },
   { name: 'доказательства утверждений', script: 'scripts/claim-evidence.mjs', args: [], scope: 'own', docsFromDiff: true },
   { name: 'живые ссылки', script: 'scripts/links-check.mjs', args: [], scope: 'repo' },
+  { name: 'решения (expert gate)', script: 'scripts/idea-gate.mjs', args: [], scope: 'own', decisionsFromDiff: true },
   { name: 'структура документов', script: 'scripts/check-docs-structure.mjs', args: ['--quiet'], scope: 'repo' },
   { name: 'журнал инцидентов', script: 'scripts/spiral-journal-check.mjs', args: ['--check'], scope: 'repo' },
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
@@ -76,6 +77,13 @@ export function run(options = {}) {
       if (!docs.length) { results.push({ name: step.name, ok: true, out: 'документов в диффе нет — шаг пропущен' }); continue }
       const { ok, out } = runner({ ...step, args: ['--files', docs.join(',')] })
       results.push({ name: step.name, ok, out })
+      continue
+    }
+    if (step.decisionsFromDiff) {
+      const decisions = files.filter((file) => /^docs\/decisions\/[^/]+\.md$/.test(file) && !/(TEMPLATE|README)\.md$/i.test(file))
+      if (!decisions.length) { results.push({ name: step.name, ok: true, out: 'решений в диффе нет — шаг пропущен' }); continue }
+      const parts = decisions.map((file) => runner({ ...step, args: ['--check-file', file] }))
+      results.push({ name: step.name, ok: parts.every((p) => p.ok), out: parts.map((p) => p.out).join('\n') })
       continue
     }
     if (step.cardsFromDiff && scope === 'own') {
