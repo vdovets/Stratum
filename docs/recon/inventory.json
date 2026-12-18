@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:21:41.797Z",
-  "commit": "0a046795",
+  "generatedAt": "2026-12-18T18:21:48.846Z",
+  "commit": "565c6bd7",
   "totals": {
-    "files": 2293,
-    "bytes": 21535691,
+    "files": 2295,
+    "bytes": 21547734,
     "byType": {
-      "docs": 1064,
+      "docs": 1066,
       "other": 35,
       "config": 262,
       "code": 439,
@@ -16,7 +16,7 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8139697,
+      "docs": 8151740,
       "other": 225645,
       "config": 785470,
       "code": 4296595,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "619e7606529cdf88dbfcf60066acbca2bd17bfeff35de38c2b1b7340d0f09eed"
+    "hash": "ea9ba5b384fe9b0cd161f3b5ac96366bb66938f4fd445d922ed1e20f752d90b4"
   },
   "modules": [
     {
@@ -5785,6 +5785,12 @@
       "type": "docs",
       "bytes": 1845,
       "sha256": "299ae3d6bb51f3e08204d42834e998682a4670ba59d77b1eb35ca2b79612810f"
+    },
+    {
+      "path": "docs/sessions/2026-12-18-r28-second-opinion.md",
+      "type": "docs",
+      "bytes": 2942,
+      "sha256": "0678cc48a7284f58b06b44115eadba1cfcc9b551d12803e80879863f66c6c9ac"
     },
     {
       "path": "docs/sessions/2026-12-18-session-debts-guardfacts.md",
