@@ -31,8 +31,10 @@ upstream-группы с `keepalive 32` и динамическим разреш
 - Добавляет в `custom/http_top.conf` строку
   `include /data/nginx/custom/upstreams.conf;` (http-контекст, до server-блоков).
 - Гарантирует в том же `custom/http_top.conf` строку `resolver_timeout 2s;`
-  (http-контекст): таймаут DNS-резолвера 2 с вместо дефолтных 30 с; если
-  директива уже есть с другим значением — заменяет на `2s`.
+  на верхнем уровне http-контекста: таймаут DNS-резолвера 2 с вместо
+  дефолтных 30 с; если директива уже есть с другим значением — заменяет на `2s`.
+- `--check` дополнительно смотрит итоговый `nginx -T`: `resolver` должен быть
+  только `127.0.0.11` (Docker DNS), внешний resolver — дрейф.
 
 ## Предохранители
 
@@ -42,9 +44,9 @@ upstream-группы с `keepalive 32` и динамическим разреш
 - После записи — `nginx -t`; при ошибке авто-откат файлов и выход с ошибкой;
   при ошибке `nginx -s reload` — откат и повторный reload.
 - `--check` ловит дрейф: если NPM перегенерировал хост в динамический
-  `proxy.conf` (правка в UI), в upstream нет `resolve`/`zone` или в
-  `http_top.conf` нет `resolver_timeout 2s` — проверка краснеет; лечится
-  повторным `--apply`.
+  `proxy.conf` (правка в UI), в upstream нет `resolve`/`zone`, в
+  `http_top.conf` нет `resolver_timeout 2s` или в `nginx -T` есть внешний
+  resolver — проверка краснеет; лечится повторным `--apply`.
 - Перед установкой снимок `nginx -t` в контейнере npm на временном конфиге
   (сгенерированный upstreams + один локатион) — успешно (`syntax is ok`,
   `test is successful`).
@@ -73,7 +75,8 @@ ssh -i /run/secrets/ssh/id_ed25519_stratum -p 2222 agent@82.23.177.216 \
 
 - `--status` печатает `nginx_test`, число `upstreams=`, `total= patched= dynamic=`.
 - `--check`: код 0, если все proxy_host статические, upstreams-группы на месте,
-  `http_top.conf` включает upstreams и `resolver_timeout 2s`; иначе `drift:` и код 1.
+  `http_top.conf` включает upstreams и `resolver_timeout 2s`, в `nginx -T`
+  resolver только `127.0.0.11`; иначе `drift:` и код 1.
 - `--smoke`: `HTTP=<код> <секунды>` и `SSE_BYTES` для
   `https://agents.offlinenet.io/` (SSE — `/plugins/events`, 5 с).
 - Между «до» и «после» снять `--smoke` и сравнить латентность/SSE_BYTES.
@@ -107,4 +110,4 @@ ssh -i /run/secrets/ssh/id_ed25519_stratum -p 2222 agent@82.23.177.216 \
 - `resolver_timeout 2s` добавляется скриптом; live-применение в NPM пока не
   выполнялось — нужно отдельное «да» владельца (проверка `docker exec npm nginx
   -T | grep resolver_timeout`).
-- Тесты: `node --test scripts/npm-upstream-keepalive.test.mjs` (14/14).
+- Тесты: `node --test scripts/npm-upstream-keepalive.test.mjs` (16/16).

@@ -16,11 +16,11 @@ guards: pending
 Цель: `scripts/npm-upstream-keepalive.sh` добавляет и проверяет `resolver_timeout 2s;` в `http_top.conf`.
 Контракт: apply/check/rollback/idempotent покрыты тестами; live NPM не менялся.
 ## Сделано
-- `npm-upstream-keepalive.sh`: `resolver_timeout 2s;` в `custom/http_top.conf` (apply/repair), дрейф в `--check`, откат бэкапом.
+- `npm-upstream-keepalive.sh`: `resolver_timeout 2s;` в `http_top.conf` (apply/замена/откат), `--check` ловит отсутствие/другое значение и внешний `resolver` в `nginx -T` (только 127.0.0.11).
 - `docs/npm-upstream-keepalive.md`: директива, проверка, пометка «live ждёт да».
 ## Проверки
-- `node --test scripts/npm-upstream-keepalive.test.mjs` — 14/14; `bash -n` — ок.
-- `pr-ready`, `portal-sync`, `inventory`, `scripts-catalog`, `maps-sync` — после снимка.
+- `node --test scripts/npm-upstream-keepalive.test.mjs` — 16/16; `bash -n` — ок.
+- `pr-ready`, `portal-sync`, `inventory`, `scripts-catalog`, `maps-sync` — ок.
 ## Сомнения
 - live-применение NPM не выполнялось (нужно «да»); `docs/network-dns.md` занят соседом (session-3811), не трогал.
 ## Публикация

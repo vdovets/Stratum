@@ -45,6 +45,7 @@ function run(root, args, envExtra = {}) {
       NPM_BACKUP_ROOT: join(root, 'backups'),
       NPM_NGINX_TEST_CMD: 'true',
       NPM_NGINX_RELOAD_CMD: 'true',
+      NPM_NGINX_DUMP_CMD: "printf 'resolver 127.0.0.11 valid=10s ipv6=off;\\n'",
       ...envExtra,
     },
     encoding: 'utf8',
@@ -193,6 +194,31 @@ test('check catches missing resolver_timeout 2s and apply repairs it', () => {
   assert.equal(run(root, ['--apply']).status, 0)
   assert.match(readFileSync(topPath, 'utf8'), /^resolver_timeout 2s;$/m)
   assert.equal(run(root, ['--check']).status, 0)
+})
+
+test('check catches wrong resolver_timeout value and apply replaces it', () => {
+  const root = setup()
+  assert.equal(run(root, ['--apply']).status, 0)
+  const topPath = join(root, 'nginx/custom/http_top.conf')
+  const top = readFileSync(topPath, 'utf8')
+  writeFileSync(topPath, top.replace(/^resolver_timeout 2s;$/m, 'resolver_timeout 5s;'))
+  const r = run(root, ['--check'])
+  assert.notEqual(r.status, 0)
+  assert.match(r.stdout + r.stderr, /resolver_timeout/)
+  assert.equal(run(root, ['--apply']).status, 0)
+  const fixed = readFileSync(topPath, 'utf8')
+  assert.match(fixed, /^resolver_timeout 2s;$/m)
+  assert.equal((fixed.match(/^resolver_timeout/gm) || []).length, 1)
+})
+
+test('check catches external resolver in nginx -T dump', () => {
+  const root = setup()
+  assert.equal(run(root, ['--apply']).status, 0)
+  const r = run(root, ['--check'], {
+    NPM_NGINX_DUMP_CMD: "printf 'resolver 127.0.0.11 ipv6=off;\\nresolver 8.8.8.8;\\n'",
+  })
+  assert.notEqual(r.status, 0)
+  assert.match(r.stdout + r.stderr, /resolver вне Docker DNS/)
 })
 
 test('rollback without backups fails with clear message', () => {

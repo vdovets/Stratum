@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:01:32.800Z",
-  "commit": "d356da38",
+  "generatedAt": "2026-12-18T18:04:10.730Z",
+  "commit": "b8dbfa67",
   "totals": {
     "files": 2288,
-    "bytes": 21486813,
+    "bytes": 21489472,
     "byType": {
       "docs": 1061,
       "other": 35,
@@ -16,14 +16,14 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8127546,
+      "docs": 8127958,
       "other": 225645,
       "config": 784654,
       "code": 4295591,
-      "tests": 1676347,
+      "tests": 1677481,
       "assets": 5820420,
       "data": 167938,
-      "shell": 388672
+      "shell": 389785
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8f53e1b7266e58605e5a4096f44399d0d82e54076e26ee4484db0c92c2901503"
+    "hash": "2c229a5b22e9f8cea5bf29ac3aa7b722ac4e1df2d219cb6e4edb46f6d0a1d5d2"
   },
   "modules": [
     {
@@ -2627,8 +2627,8 @@
     {
       "path": "docs/npm-upstream-keepalive.md",
       "type": "docs",
-      "bytes": 8339,
-      "sha256": "73d231334a762a0afec153559b55b20d4fdb95d4cb15ee090e509a91d4cb150f"
+      "bytes": 8670,
+      "sha256": "cceffc663c1e514614659f5efb8cf1af89a96e551a513b885f829b24521fe8c1"
     },
     {
       "path": "docs/offsite-backup.md",
@@ -5663,8 +5663,8 @@
     {
       "path": "docs/sessions/2026-12-18-dns-resolver-timeout.md",
       "type": "docs",
-      "bytes": 2008,
-      "sha256": "97b83ab8da08ce6127350046650c511de4fc31058aa67102954ead29a7a9a392"
+      "bytes": 2089,
+      "sha256": "b81d436f73ca9bcd6b20b4d7a2655aac8fff62262d607bcf136ac648b25b62f5"
     },
     {
       "path": "docs/sessions/2026-12-18-dsh-debts.md",
@@ -13253,14 +13253,14 @@
     {
       "path": "scripts/npm-upstream-keepalive.sh",
       "type": "shell",
-      "bytes": 14641,
-      "sha256": "e885b6367be108b51bda25b7adbf190eb2cb97a70aef6dbd55c0843804f5427d"
+      "bytes": 15754,
+      "sha256": "16cde1ded6415c3b22a80b702c967d0d79780d4ec99a975b04bd9b68367ad6c4"
     },
     {
       "path": "scripts/npm-upstream-keepalive.test.mjs",
       "type": "tests",
-      "bytes": 11478,
-      "sha256": "f236ab0fde269611850b03bc25b1bbefa1028f7941ac3bc0ab3080802705fdd8"
+      "bytes": 12612,
+      "sha256": "132a14ac085e1c73c51600bf3ab20a02f0a8056d285d2a7745ba889858635ea8"
     },
     {
       "path": "scripts/one-gate.mjs",

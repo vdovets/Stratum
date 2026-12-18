@@ -42,13 +42,17 @@ HTTP_TOP="$CUSTOM_DIR/http_top.conf"
 UPSTREAMS="$CUSTOM_DIR/upstreams.conf"
 BACKUP_ROOT="${NPM_BACKUP_ROOT:-/srv/stratum/volume/inbox/backups}"
 INCLUDE_UPSTREAMS='include /data/nginx/custom/upstreams.conf;'
-RESOLVER_TIMEOUT='resolver_timeout 2s;'
+RESOLVER_TIMEOUT_VALUE='2s'
+RESOLVER_TIMEOUT="resolver_timeout ${RESOLVER_TIMEOUT_VALUE};"
 
 nginx_test() {
   if [ -n "${NPM_NGINX_TEST_CMD:-}" ]; then eval "$NPM_NGINX_TEST_CMD"; else docker exec npm nginx -t; fi
 }
 nginx_reload() {
   if [ -n "${NPM_NGINX_RELOAD_CMD:-}" ]; then eval "$NPM_NGINX_RELOAD_CMD"; else docker exec npm nginx -s reload; fi
+}
+nginx_dump() {
+  if [ -n "${NPM_NGINX_DUMP_CMD:-}" ]; then eval "$NPM_NGINX_DUMP_CMD"; else docker exec npm nginx -T; fi
 }
 
 conf_field() {
@@ -133,7 +137,17 @@ patch_conf() {
 }
 
 http_top_needs_include() { ! grep -qF "$INCLUDE_UPSTREAMS" "$HTTP_TOP"; }
-http_top_has_timeout() { grep -Eq '^[[:space:]]*resolver_timeout[[:space:]]+2s;' "$HTTP_TOP"; }
+http_top_has_timeout_file() {
+  awk -v want="$RESOLVER_TIMEOUT" '
+    {
+      line=$0; sub(/^[[:space:]]+/, "", line); sub(/[[:space:]]+$/, "", line)
+      if (depth == 0 && line == want) found=1
+      opens=gsub(/\{/, "{"); closes=gsub(/\}/, "}"); depth += opens - closes
+    }
+    END { exit(found ? 0 : 1) }
+  ' "$1"
+}
+http_top_has_timeout() { http_top_has_timeout_file "$HTTP_TOP"; }
 
 check_state() {
   local bad=0 f base up patched=0 dynamic=0 total=0
@@ -160,7 +174,18 @@ check_state() {
   done
   if [ "$total" -eq 0 ]; then echo "drift: нет proxy_host конфигов"; bad=1; fi
   if http_top_needs_include; then echo "drift: http_top.conf не включает upstreams.conf"; bad=1; fi
-  if ! http_top_has_timeout; then echo "drift: http_top.conf без resolver_timeout 2s"; bad=1; fi
+  if ! http_top_has_timeout; then echo "drift: http_top.conf без resolver_timeout ${RESOLVER_TIMEOUT_VALUE}"; bad=1; fi
+  local dump
+  if ! dump=$(nginx_dump 2>/dev/null); then
+    echo "drift: nginx -T не выполнен — resolver не проверить"; bad=1
+  else
+    if ! printf '%s\n' "$dump" | grep -Eq '^[[:space:]]*resolver[[:space:]]+127\.0\.0\.11([[:space:];]|$)'; then
+      echo "drift: в nginx -T нет resolver 127.0.0.11"; bad=1
+    fi
+    if printf '%s\n' "$dump" | grep -E '^[[:space:]]*resolver[[:space:]]' | grep -Ev '^[[:space:]]*resolver[[:space:]]+127\.0\.0\.11([[:space:];]|$)' | grep -q .; then
+      echo "drift: в nginx -T resolver вне Docker DNS (127.0.0.11)"; bad=1
+    fi
+  fi
   if grep -Eq '^[[:space:]]*resolver[[:space:]]' "$UPSTREAMS" 2>/dev/null; then echo "drift: resolver в upstreams.conf (дубль с resolver NPM)"; bad=1; fi
   echo "total=$total patched=$patched dynamic=$dynamic"
   return "$bad"
@@ -230,14 +255,14 @@ do_apply() {
   if [ "$need_include" -eq 1 ] || [ "$need_timeout" -eq 1 ]; then
     http_changed=1
     if [ "$need_timeout" -eq 1 ] && grep -Eq '^[[:space:]]*resolver_timeout[[:space:]]' "$HTTP_TOP"; then
-      sed 's/^[[:space:]]*resolver_timeout[[:space:]].*/resolver_timeout 2s;/' "$HTTP_TOP" > "$tmp/http_top.base"
+      sed "s/^[[:space:]]*resolver_timeout[[:space:]].*/resolver_timeout ${RESOLVER_TIMEOUT_VALUE};/" "$HTTP_TOP" > "$tmp/http_top.base"
     else
       cp "$HTTP_TOP" "$tmp/http_top.base"
     fi
     {
       cat "$tmp/http_top.base"
       if [ -n "$(tail -c 1 "$tmp/http_top.base")" ]; then echo; fi
-      if [ "$need_timeout" -eq 1 ] && ! grep -Eq '^[[:space:]]*resolver_timeout[[:space:]]' "$tmp/http_top.base"; then echo "$RESOLVER_TIMEOUT"; fi
+      if [ "$need_timeout" -eq 1 ] && ! http_top_has_timeout_file "$tmp/http_top.base"; then echo "$RESOLVER_TIMEOUT"; fi
       if [ "$need_include" -eq 1 ]; then echo "$INCLUDE_UPSTREAMS"; fi
     } > "$tmp/http_top.conf"
   fi
@@ -295,7 +320,7 @@ case "$MODE" in
     ;;
   --check)
     check_state
-    echo "ok: proxy_host статические, upstreams с resolve/zone, http_top включает upstreams и resolver_timeout 2s, resolver не добавлен"
+    echo "ok: proxy_host статические, upstreams с resolve/zone, http_top включает upstreams и resolver_timeout ${RESOLVER_TIMEOUT_VALUE}, resolver только 127.0.0.11"
     ;;
   --apply)
     do_apply
