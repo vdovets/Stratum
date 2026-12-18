@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T15:26:38.383Z",
+  "generatedAt": "2026-12-18T15:30:19.483Z",
   "base": "origin/main",
   "branch": "feat/spiral-live-tabs-1218",
   "versions": [
@@ -15,12 +15,6 @@
     "start": 240,
     "count": 6,
     "range": "T-240…T-245",
-    "near": [
-      {
-        "max": 239,
-        "owner": "ветка `fix/duty-p1-1218`",
-        "ref": "fix/duty-p1-1218"
-      }
-    ]
+    "near": []
   }
 }

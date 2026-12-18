@@ -14,15 +14,15 @@
 
 ## Живые данные
 
-Клиент запрашивает same-origin GET-маршруты (`/state`, `/finance`, `/dispatcher`, `/editorial`, `/scheme`, `/selfdev`, `/updates` и др.) и один POST `session/list` (RPC DSH, только чтение — для ручного выбора сессии), а для вкладки «Твики» читает живой ростер пресетов через `remote.agentPresets.list()` (RPC DSH, не внешний API):
+Клиент запрашивает same-origin GET-маршруты (`/state`, `/finance`, `/dispatcher`, `/editorial`, `/scheme`, `/selfdev`, `/updates` и др.), POST `session/list` (RPC DSH, только чтение — для ручного выбора сессии) и два пишущих POST по кнопкам: `/selfdev/set` (кандидаты/галки в `var/spiral/selfdev.json`) и `/updates/set` (подготовка/запрос в `var/spiral/updates-*.json`); для вкладки «Твики» читает живой ростер пресетов через `remote.agentPresets.list()` (RPC DSH, не внешний API):
 
 ```
 GET /api/stratum-spiral-home/state
 GET /api/stratum-spiral-home/finance
-GET /api/stratum-spiral-home/state
-GET /api/stratum-spiral-home/finance
 GET /api/stratum-spiral-home/dispatcher
 GET /api/stratum-spiral-home/editorial
+POST /api/stratum-spiral-home/selfdev/set
+POST /api/stratum-spiral-home/updates/set
 POST /api/session/list — RPC session/list (только чтение; ручной выбор похожих сессий)
 ```
 
@@ -37,7 +37,7 @@ POST /api/session/list — RPC session/list (только чтение; ручн
 - `var/spiral/events.jsonl` — последние 20 событий, битые строки пропускаются;
 - `docs/portal/code-review.json` + `package.json` модулей — папки плагинов: имя, версия, описание, статусы тестов/ревьюера/полигона; если `package.json` нет, имя берётся из реестра, версия и описание пустые; ссылка ведёт на `/code-review.html`;
 - `infra/spiral-home/presets/catalog.json` — пресеты: id/имя/описание, цена схемы в токенах (оценка), число инструментов, MCP-маркер;
-- память — `memory.mjs`: `.cache/memory-index.json` (файлы/фрагменты/размер/возраст), `docs/spiral/state.json` (замеры качества smoke и B), `journal/memory-runs*.json`, `var/state/memory.json` (таймер), `docs/knowledge-map.md` (покрытие), `.cache/memory-index.json.lock|partial` (идёт сборка), `.cache/memory/memory.sqlite` (лёгкий FTS5/BM25), `var/state/memory-health.json` (история здоровья, 30 замеров) и счётчики `/tmp/recall/corpus.tsv` (без текста разговоров).
+- память — `memory.mjs`: `.cache/memory-index.json` (файлы/фрагменты/размер/возраст), `docs/spiral/state.json` (замеры качества smoke и B), `journal/memory-runs*.json`, `var/state/memory.json` (таймер), `docs/knowledge-map.md` (покрытие), `.cache/memory-index.json.lock|partial` (идёт сборка), `.cache/memory/memory.sqlite` (лёгкий FTS5/BM25), `var/state/memory-health.json` (история здоровья, 30 замеров) и счётчики `.cache/recall/corpus.tsv` (без текста разговоров).
 
 Вкладка «Память» — read-only: блок «Требует внимания» с командами догона и копированием, здоровье одним кольцом сразу (свежесть индекса, Hit@1, Hit@5), четыре вкладки типов памяти — «Смысловой индекс», «Карта знаний», «История сессий», «Лёгкая память»; у каждого свои кольца, статус, показатели, здоровье индексных таблиц (JSON/замок/partial, SQLite quick_check/страницы/сироты/дубли, файлы карты и recall), телеметрия сборки (прогресс/ETA/таймер), список файлов к пересборке, спарклайн истории и последние замеры. Снимок памяти кэшируется 30 с; новых HTTP-запросов у клиента нет.
 Вкладка «Плагины» — read-only: поиск/фильтр по имени, описанию и группе (Spiral/DSH/Контур), старые вкладки не меняются.

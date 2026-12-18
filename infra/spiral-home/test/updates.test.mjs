@@ -87,3 +87,30 @@ test('economySnapshot reports no data and a formula without journals', () => {
   assert.equal(snap.requests, 0)
   assert.match(snap.formula, /62700/)
 })
+
+test('prepareUpdates возвращает свежий canUpdate после первой подготовки', () => {
+  const root = fixture()
+  const dshRoot = mkdtempSync(join(tmpdir(), 'dsh-install-'))
+  writeFileSync(join(dshRoot, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh', version: '1.0.0', engines: { node: '>=20' } }))
+  writeFileSync(join(root, 'infra', 'demo-plugin', 'package.json'), JSON.stringify({ name: '@stratum/demo-plugin', version: '1.0.0', peerDependencies: { '@deepseek-ai/dsh': '<10.0.0' } }))
+  const old = process.env.DSH_ROOT
+  process.env.DSH_ROOT = dshRoot
+  try {
+    const prepared = prepareUpdates(root, NOW)
+    assert.equal(prepared.prepared.ok, true)
+    assert.equal(prepared.canUpdate, true)
+  } finally {
+    if (old === undefined) delete process.env.DSH_ROOT
+    else process.env.DSH_ROOT = old
+  }
+})
+test('pluginCaps учитывает dsh.client.inject и не даёт ложную зелёную совместимость', () => {
+  const root = fixture()
+  writeFileSync(join(root, 'infra', 'demo-plugin', 'package.json'), JSON.stringify({ name: '@stratum/inject-plugin', version: '1.0.0', dsh: { client: { inject: ['@deepseek-ai/dsh-client-ui-sidebar'] } } }))
+  const caps = pluginCaps(root, '9.9.9')
+  assert.equal(caps.length, 1)
+  assert.equal(caps[0].field, 'dsh.client.inject')
+  assert.equal(caps[0].blocks, false)
+  const snap = updatesSnapshot(root, NOW.getTime())
+  assert.equal(snap.checks.find((c) => c.id === 'plugins').ok, false)
+})

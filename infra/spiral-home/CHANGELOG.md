@@ -1,7 +1,7 @@
 # Spiral UI: история
 
 ## 0.9.2 — 2026-12-18
-- Объединены live-вкладки Spiral UI (`selfdev`, `scheme`, `scripts`, `economy`, `checks`, `updates`, `history`, `handoff`, `claims/notes/events/portal`, диспетчерская/редакция) с вкладкой «Без ИИ»: возвращён `noAiSnapshot` в `/api/stratum-spiral-home/state`; 63+ теста.
+- Объединены live-вкладки Spiral UI (`selfdev`, `scheme`, `scripts`, `economy`, `checks`, `updates`, `history`, `handoff`, `claims/notes/events/portal`, диспетчерская/редакция) с вкладкой «Без ИИ»: возвращён `noAiSnapshot` в `/api/stratum-spiral-home/state`; 67 тестов.
 
 ## 0.9.1 — 2026-12-18
 - Диспетчерская, этап 1 (только чтение): `order` 1..N (порядок закрытия по `rank`), `session` из карточки/заявки, списки `prs`, `claims`, полные `questions` (варианты, рекомендация), `questionsTotal`; счётчики и списки — из одного среза.
@@ -17,6 +17,7 @@
 Логотип DeepSeek возвращён: `@stratum/pwa-brand` 0.5.0 больше не подменяет марку, manifest, favicon и иконки.
 
 ## 0.8.0 — 2026-12-17
+- Вкладка «Без ИИ»: правило R-27, инструмент `session-ai-review` и последний итог сессии (read-only excerpt из `docs/history/*session-ai-review*.md`) в снимке `/api/stratum-spiral-home/state`.
 
 Единый дом вкладок Spiral UI. Внутрь перенесены «Экономия» (галки
 `@stratum/token-tweaks`), «Проверки» (бывший «Гейт» / один вызов + красное окно) и

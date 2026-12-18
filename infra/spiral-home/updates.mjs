@@ -136,6 +136,13 @@ export function pluginCaps(root, target) {
         out.push({ plugin: pkg.name, dir, field, dep, range: String(range), target: target || '', blocks: ok === false })
       }
     }
+    const inject = pkg?.dsh?.client?.inject
+    if (Array.isArray(inject)) {
+      for (const dep of inject) {
+        if (typeof dep !== 'string' || !dep.startsWith('@deepseek-ai/')) continue
+        out.push({ plugin: pkg.name, dir, field: 'dsh.client.inject', dep, range: '', target: target || '', blocks: false, unknown: true })
+      }
+    }
   }
   return out
 }
@@ -185,18 +192,24 @@ export function updatesSnapshot(root, now = Date.now()) {
   const target = news && (news.latest || news.next) ? String(news.latest || news.next) : ''
   const caps = pluginCaps(root, target)
   const blocked = caps.filter((c) => c.blocks)
+  const semverCaps = caps.filter((c) => !c.unknown)
+  const injectCaps = caps.filter((c) => c.unknown)
   const nodeVersion = process.version
   const nodeOk = current && current.node ? satisfies(nodeVersion, current.node) : null
   const gate = lastGate(root)
   const checks = [
     { id: 'dsh-version', label: 'Установленный DSH найден', ok: Boolean(current && current.version), detail: current ? `сейчас ${current.version}${target ? ` · доступно ${target}` : ''}` : 'package.json DSH не найден' },
     { id: 'node', label: 'Node.js подходит для DSH', ok: nodeOk !== false && Boolean(current?.node), detail: current?.node ? `${nodeVersion} · требуется ${current.node}` : 'требование не указано' },
-    { id: 'plugins', label: 'Плагины совместимы с целью', ok: target ? blocked.length === 0 : caps.length === 0, detail: target ? `${caps.length} ограничений, блокируют ${blocked.length}` : `${caps.length} плагинов с ограничениями на ядро (цель ещё не известна)` },
+    { id: 'plugins', label: 'Плагины совместимы с целью', ok: Boolean(target) && blocked.length === 0 && semverCaps.length > 0, detail: target ? `${semverCaps.length} semver-ограничений, ${injectCaps.length} inject-зависимостей, блокируют ${blocked.length}${semverCaps.length ? '' : ' · совместимость не подтверждена (нет semver-ограничений)'}` : `${semverCaps.length} semver, ${injectCaps.length} inject (цель ещё не известна)` },
     { id: 'one-gate', label: 'Проверки системы зелёные', ok: Boolean(gate && gate.ok), detail: gate ? `${gate.passed}/${gate.total} · ${gate.at}` : 'one-gate ещё не запускался' },
   ]
-  const ready = checks.every((c) => c.ok) && Boolean(target) && Boolean(current) && current.version !== target
+  const currentV = parseVersion(current?.version)
+  const targetV = parseVersion(target)
+  const newer = Boolean(currentV && targetV && cmp(targetV, currentV) > 0)
+  const ready = checks.every((c) => c.ok) && Boolean(target) && Boolean(current) && newer
   const prepared = readJson(join(root, 'var', 'spiral', 'updates-prepared.json'))
   const request = readJson(join(root, 'var', 'spiral', 'updates-request.json'))
+  const preparedMatches = Boolean(prepared && prepared.ok === true && prepared.target === target && prepared.current === (current ? current.version : ''))
   return {
     ok: true,
     generatedAt: new Date(now).toISOString(),
@@ -208,7 +221,7 @@ export function updatesSnapshot(root, now = Date.now()) {
     checks,
     ready,
     prepared: prepared || null,
-    canUpdate: Boolean(prepared && prepared.ok && ready),
+    canUpdate: Boolean(preparedMatches && ready),
     request: request || null,
     command: 'node scripts/dsh-update-news.mjs (новости), node scripts/one-gate.mjs (проверки); обновление ядра — скриптом на хосте после подтверждения владельца',
   }
@@ -226,7 +239,7 @@ export function prepareUpdates(root, now = new Date()) {
   const path = join(root, 'var', 'spiral', 'updates-prepared.json')
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, JSON.stringify(record, null, 2) + '\n')
-  return { ...snap, prepared: record }
+  return { ...updatesSnapshot(root, now.getTime()), prepared: record }
 }
 
 export function requestUpdate(root, now = new Date()) {

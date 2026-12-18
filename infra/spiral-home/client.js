@@ -1,7 +1,8 @@
 /**
  * Client half of Spiral UI: the sidebar entry and the live project panel.
- * It reads one same-origin, read-only snapshot; it never writes and never calls
- * an external API. Refresh is a timer or the explicit button.
+ * It reads same-origin snapshots and, только по кнопкам «Саморазвитие»/«Обновления»,
+ * пишет через POST /selfdev/set и /updates/set (границы — var/spiral/); внешние API
+ * не вызывает. Refresh is a timer or the explicit button.
  */
 window.__ModuleLoader__.load({
   id: '@stratum/spiral-home',
@@ -1002,13 +1003,13 @@ window.__ModuleLoader__.load({
         h('h3', { style: S.h3 }, 'Добавить кандидата'),
         h('form', { onSubmit },
           h('div', { style: S.field }, h('label', { style: S.label }, 'Что за приём или функция'),
-            h('input', { style: S.input, value: form.title, placeholder: 'Например: кэш ответов для повторных проверок', 'onChange': (e) => setForm({ ...form, title: e.target.value }) })),
+            h('input', { style: S.input, 'aria-label': 'Что за приём или функция', value: form.title, placeholder: 'Например: кэш ответов для повторных проверок', 'onChange': (e) => setForm({ ...form, title: e.target.value }) })),
           h('div', { style: S.field }, h('label', { style: S.label }, 'Ссылка на первоисточник (необязательно)'),
-            h('input', { style: S.input, value: form.url, placeholder: 'https://…', 'onChange': (e) => setForm({ ...form, url: e.target.value }) })),
+            h('input', { style: S.input, 'aria-label': 'Ссылка на первоисточник', value: form.url, placeholder: 'https://…', 'onChange': (e) => setForm({ ...form, url: e.target.value }) })),
           h('div', { style: S.field }, h('label', { style: S.label }, 'Зачем нам это'),
-            h('textarea', { style: S.textarea, value: form.why, placeholder: 'Почему отобрали и какую проблему решает', 'onChange': (e) => setForm({ ...form, why: e.target.value }) })),
+            h('textarea', { style: S.textarea, 'aria-label': 'Зачем нам это', value: form.why, placeholder: 'Почему отобрали и какую проблему решает', 'onChange': (e) => setForm({ ...form, why: e.target.value }) })),
           h('div', { style: S.field }, h('label', { style: S.label }, 'Что даст'),
-            h('textarea', { style: S.textarea, value: form.gain, placeholder: 'Ожидаемая польза и как её измерим', 'onChange': (e) => setForm({ ...form, gain: e.target.value }) })),
+            h('textarea', { style: S.textarea, 'aria-label': 'Что даст', value: form.gain, placeholder: 'Ожидаемая польза и как её измерим', 'onChange': (e) => setForm({ ...form, gain: e.target.value }) })),
           h('div', { style: S.buttons }, h('button', { type: 'submit', style: S.button, disabled: Boolean(busy) || !form.title.trim() }, busy === 'add' ? 'Добавляю…' : 'Добавить в отбор')),
         ),
         h('div', { style: S.buttons },
@@ -1391,7 +1392,7 @@ window.__ModuleLoader__.load({
         data.errors && data.errors.length ? h('p', { style: S.error }, data.errors.join('; ')) : null,
       )
     }
-    function NoAiTab({ data, loading, error, onReload }) {
+    function NoAiTab({ data, loading, error, onReload, loaded }) {
       const ready = Boolean(data)
       const d = data || {}
       const rule = d.rule
@@ -1400,8 +1401,10 @@ window.__ModuleLoader__.load({
         return h('section', { style: S.section, 'data-spiral-no-ai': true },
           h('h2', { style: S.h2 }, 'Без ИИ'),
           error
-            ? h('div', {}, h('p', { style: S.error, role: 'alert' }, 'Снимок не прочитан: ' + error), h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'))
-            : h('p', { style: S.empty }, loading ? 'Читаю снимок…' : 'Снимок ещё не загружен.'),
+            ? h('div', {}, h('p', { style: S.meta }, 'Снимок не прочитан — подробности в сообщении выше.'), h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'))
+            : loaded
+              ? h('div', {}, h('p', { style: S.empty }, 'Вкладка недоступна в этой версии хоста.'), h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'))
+              : h('p', { style: S.empty }, loading ? 'Читаю снимок…' : 'Снимок ещё не загружен.'),
         )
       }
       return h('section', { style: S.section, 'data-spiral-no-ai': true },
@@ -1828,7 +1831,7 @@ window.__ModuleLoader__.load({
         : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading })
         : tab === 'plugins' ? h(PluginsTab, { plugins })
         : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance })
-        : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load })
+        : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load, loaded: Boolean(snapshot) })
         : tab === 'editorial' ? h(EditorialTab, { data: editorial, error: editorialError, loading: editorialLoading, onReload: loadEditorial })
         : tab === 'economy' ? h(EconomyTab)
         : tab === 'checks' ? h(ChecksTab)
@@ -1837,7 +1840,7 @@ window.__ModuleLoader__.load({
         : tab === 'history' ? h(HistoryTab, { history: snapshot && snapshot.history })
         : h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }),
         h('footer', { style: S.foot },
-          'Spiral UI v0.9.1 · снимок /state (+ history); экономия /api/stratum-token-tweaks и /api/stratum-spiral-home/economy; проверки /api/stratum-one-gate и /api/stratum-no-ai; переход /api/stratum-session-handoff; саморазвитие, блок-схема и обновления — /api/stratum-spiral-home/selfdev, /scheme, /updates.'),
+          'Spiral UI v' + ((snapshot && snapshot.version) || '—') + ' · снимок /state (+ history); экономия /api/stratum-token-tweaks и /api/stratum-spiral-home/economy; проверки /api/stratum-one-gate и /api/stratum-no-ai; переход /api/stratum-session-handoff; саморазвитие, блок-схема и обновления — /api/stratum-spiral-home/selfdev, /scheme, /updates.'),
       )
     }
 

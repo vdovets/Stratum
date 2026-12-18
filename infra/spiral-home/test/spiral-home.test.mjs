@@ -38,7 +38,7 @@ test('main panel is keyed spiral and has a fullscreen control', () => {
   assert.match(client, /fullscreenchange/)
 })
 
-test('home links to the six portal sections and stays read-only', () => {
+test('home links to the six portal sections and stays GET-only except selfdev/updates POST', () => {
   const client = read('client.js')
   for (const path of ['/program.html', '/coordination.html', '/spiral.html', '/journal.html', '/tools.html', '/sessions.html']) {
     assert.ok(client.includes(`'${path}'`), path)

@@ -103,7 +103,7 @@ test('missing files produce an empty snapshot, not a crash', () => {
   assert.deepEqual(snapshotData.plugins, [])
 })
 
-test('host route is one read-only GET', async () => {
+test('host routes are GET snapshots plus selfdev/updates POST', async () => {
   const routes = []
   const ctx = {
     connection: { fetch: { register: (route) => routes.push(route) } },

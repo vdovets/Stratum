@@ -19,10 +19,10 @@ guards: логик 1, навигатор 1, методист 1
 4. итог сессии: ИИ/математика — в работе
 5. портал core: живые вкладки/страница и уборка — в работе
 ## Сделано
-- Ветка `feat/spiral-live-tabs-1218` от origin/main; перенесены live-вкладки и модули scheme/selfdev/updates, возвращён `noAiSnapshot`; версия 0.9.2; тесты 65/65.
+- Ветка `feat/spiral-live-tabs-1218` от origin/main; перенесены live-вкладки и модули scheme/selfdev/updates, возвращён `noAiSnapshot`; версия 0.9.2; тесты 67/67.
 - Доки: docs/dsh-plugins, docs/portal/plugins, history 2026-12-18-spiral-live-tabs-main.
 ## Проверки
-- `node --test infra/spiral-home/test/*.test.mjs` → 65/65; далее снимки/one-gate/portal-sync.
+- `node --test infra/spiral-home/test/*.test.mjs` → 67/67; далее снимки/one-gate/portal-sync.
 ## Открыто
 - pwm3: guard 18.12 15:24 UTC — 3 активных сессии (включая нашу), стек не трогали; образ pwm3 на хосте есть.
 - Портал 1.47.0 не выложен — отдельное «да» владельца (не выкладывали).
