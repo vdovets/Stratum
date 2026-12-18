@@ -49,7 +49,7 @@ export function readQuestions(root, now = Date.now()) {
       card: String(q.card || ''),
       status: questionState(q, now),
       ttlDays: Number(q.ttlDays ?? 3),
-createdAt: q.createdAt || '',
+      createdAt: q.createdAt || '',
       options: Array.isArray(q.options) ? q.options : [],
       recommend: String(q.recommend || q.recommendation || ''),
       session: String(q.session || ''),

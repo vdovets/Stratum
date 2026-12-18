@@ -8,7 +8,7 @@ status: в работе
 state: active
 session: session-aab0986e-83eb-4232-917a-adb63030d46b
 guards: логик pending, навигатор pending, методист pending
-приёмка: 0 вопросов (до/после — не требуется); PR открыт
+приёмка: 0 вопросов (до/после — не требуется)
 долгов заведено: 0
 ---
 # Диспетчерская Spiral UI — этап 1
@@ -22,9 +22,10 @@ guards: логик pending, навигатор pending, методист pending
 - `node --test infra/spiral-home/test/*.test.mjs` — 52/52; `node --test scripts/session-dispatcher.test.mjs` — 13/13; `node --check client.js` — ок.
 - Живые данные (read-only, рабочее дерево): `dispatcherData({root})` → ok true, 0 ошибок, 215 работ (с двумя новыми карточками), 7 PR, 1 живая заявка, в срезе 30 работ, 3 с id сессии.
 - `portal-sync --check`, `links-check`, `claim-evidence`, `inventory --write`, `session-ai-review --write` — после правок; выкладка в живой контур — отдельным шагом после мержа (не в этом PR).
-- Проверено: 18.12 — тесты и смоук `dispatcherData`; UI-обработчики проверены модульным тестом (mock React): фильтр, двойной клик, `openSession`, список кандидатов.
+- Проверено: 18.12 — тесты и смоук `dispatcherData`; UI-обработчики проверены модульным тестом (mock React): фильтр, двойной клик, `openSession`, список кандидатов, разбор и ошибка `session/list`.
+- Портал: `docs/portal/plugins.md` и `docs/dsh-plugins.md` обновлены; `portal-sync --check` и `links-check` — зелёные.
 ## Дифф
-- `infra/spiral-home/{client.js,dispatcher.mjs,index.js,package.json,CHANGELOG.md,README.md}` + тесты; `scripts/session-dispatcher.mjs`; `docs/portal/plugins.md`, `docs/dsh-plugins.md`, `docs/decisions/2026-12-18-spiral-dispatcher-ui.md`, `docs/sessions/active.md`, handoff `2026-12-18-spiral-dispatcher-stage2.md`.
+- `infra/spiral-home/{client.js,dispatcher.mjs,index.js,package.json,CHANGELOG.md,README.md}` + тесты; `scripts/session-dispatcher.mjs`; `docs/portal/plugins.md`, `docs/portal/code-review.json`, `docs/dsh-plugins.md`, `docs/decisions/2026-12-18-spiral-dispatcher-ui.md`, `docs/sessions/active.md`, `docs/recon/inventory*.{json,md}`, `docs/history/2026-12-18-session-ai-review-sessionaab09.md`, handoff `2026-12-18-spiral-dispatcher-stage2.md`.
 ## Сомнения
 - В живом профиле остаётся 0.9.0 до выкладки; живое дерево `/workspace/infra/spiral-home` — не origin/main (лишние вкладки), обновлять после мержа с бэкапом и без перезаписи.
 - `session:` записан только в части карточек (3 из 30 в срезе); для остальных — ручной выбор кандидатов, не автопереход.

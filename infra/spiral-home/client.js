@@ -750,6 +750,21 @@ window.__ModuleLoader__.load({
       return scored.slice(0, 8)
     }
 
+    async function requestSessionList(fetchImpl) {
+      const res = await fetchImpl(SESSIONS_API, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ type: 'client-request', rpcId: 'spiral-sessions', method: 'session/list', payload: { args: { _request: {} } } }),
+      })
+      const payload = await res.json().catch(() => null)
+      const items = payload && payload.type === 'server-response' && payload.result && payload.result.ok === true && payload.result.value && Array.isArray(payload.result.value.items) ? payload.result.value.items : null
+      if (!res.ok || !items) {
+        const reason = payload && payload.result && payload.result.error ? (payload.result.error.message || payload.result.error.code || 'ошибка session/list') : `session/list ответил ${res.status}`
+        throw new Error(String(reason))
+      }
+      return items
+    }
+
     function renderDispatcherBody(data, ui = {}) {
       const q = data.quotas || {}
       const limits = data.limits || {}
@@ -1116,17 +1131,7 @@ window.__ModuleLoader__.load({
       }
       const loadSessionList = async () => {
         if (sessionListRef.current && Date.now() - sessionListRef.current.at < 30000) return sessionListRef.current.items
-        const res = await fetch(SESSIONS_API, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify({ type: 'client-request', rpcId: 'spiral-sessions', method: 'session/list', payload: { args: { _request: {} } } }),
-        })
-        const payload = await res.json().catch(() => null)
-        const items = payload && payload.type === 'server-response' && payload.result && payload.result.ok === true && payload.result.value && Array.isArray(payload.result.value.items) ? payload.result.value.items : null
-        if (!res.ok || !items) {
-          const reason = payload && payload.result && payload.result.error ? (payload.result.error.message || payload.result.error.code || 'ошибка session/list') : `session/list ответил ${res.status}`
-          throw new Error(String(reason))
-        }
+        const items = await requestSessionList(fetch)
         sessionListRef.current = { at: Date.now(), items }
         return items
       }
@@ -1309,7 +1314,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      __test: { actions, sessionCandidates, renderDispatcherBody },
+      __test: { actions, sessionCandidates, renderDispatcherBody, requestSessionList },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
         actions.startSession = (id) => {

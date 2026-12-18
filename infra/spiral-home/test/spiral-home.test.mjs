@@ -45,7 +45,7 @@ test('home links to the six portal sections and stays read-only', () => {
   }
   assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
   assert.match(client, /const API = '\/api\/stratum-spiral-home\/state'/)
-  assert.equal((client.match(/fetch\(/g) || []).length, 5, 'five same-origin read-only requests')
+  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 5, 'five same-origin read-only requests')
   assert.match(client, /const FINANCE_API = '\/api\/stratum-spiral-home\/finance'/)
   for (const banned of ['child_process', 'eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'import(']) {
     assert.ok(!client.includes(banned), banned)
@@ -120,7 +120,7 @@ test('plugins tab groups real registry plugins with search and keeps old tabs', 
   assert.ok(client.includes('Реестр плагинов пуст или недоступен'))
   assert.ok(client.includes('Живая схема'))
   assert.ok(client.includes("{ id: 'finance', title: 'Финансы' }"))
-  assert.equal((client.match(/fetch\(/g) || []).length, 5)
+  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 5)
   assert.ok(!client.includes('dangerouslySetInnerHTML'))
   assert.ok(!client.includes('innerHTML'))
 })
@@ -150,7 +150,7 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('data-memory-type'))
   assert.ok(client.includes('Легенда колец'))
   assert.ok(client.includes('Последние замеры'))
-  assert.equal((client.match(/fetch\(/g) || []).length, 5)
+  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 5)
   assert.ok(client.includes('data-memory-health'))
   assert.ok(client.includes('Требует внимания'))
   assert.ok(client.includes('data-memory-attention'))
@@ -245,6 +245,32 @@ test('dispatcher: openSession wired, filters work, candidates are manual only', 
     const qTree = JSON.stringify(plugin.__test.renderDispatcherBody(data, { ...ui, filter: 'questions' }))
     assert.match(qTree, /A или B\?/)
     assert.match(qTree, /варианты: A \| B/)
+    const pickTree = plugin.__test.renderDispatcherBody(data, { ...ui, filter: 'all', pick: { key: 'docs/sessions/b.md', loading: false, error: '', candidates: [{ id: 's-x', title: 'Сессия X', goal: '', updatedAt: 0, running: false, score: 2 }] } })
+    const candRow = find(pickTree, (node) => node.props && node.props['data-dispatcher-candidate'] === 's-x')
+    assert.ok(candRow, 'кандидат показан')
+    assert.match(JSON.stringify(pickTree), /выберите вручную/i)
+    const candButtons = []
+    const collect = (node) => {
+      if (!node || typeof node !== 'object') return
+      if (Array.isArray(node)) { node.forEach(collect); return }
+      if (node.props && node.props['data-dispatcher-open'] && typeof node.props.onClick === 'function') candButtons.push(node)
+      if (node.children) node.children.forEach(collect)
+    }
+    collect(candRow)
+    assert.ok(candButtons.length > 0)
+    candButtons[0].props.onClick()
+    assert.ok(calls.session.includes('s-x'))
+    assert.match(JSON.stringify(plugin.__test.renderDispatcherBody(data, { ...ui, pick: { key: 'docs/sessions/b.md', loading: false, error: 'boom: session/list', candidates: [] } })), /boom: session\/list/)
+    const reqCalls = []
+    const fakeFetch = async (url, options) => {
+      reqCalls.push({ url, body: JSON.parse(options.body) })
+      return { ok: true, status: 200, json: async () => ({ type: 'server-response', result: { ok: true, value: { items: [{ sessionId: 's-live', projections: { values: { title: 'Живая' } } }] } } }) }
+    }
+    const items = await plugin.__test.requestSessionList(fakeFetch)
+    assert.equal(items[0].sessionId, 's-live')
+    assert.equal(reqCalls[0].url, '/api/session/list')
+    assert.equal(reqCalls[0].body.method, 'session/list')
+    await assert.rejects(() => plugin.__test.requestSessionList(async () => ({ ok: false, status: 500, json: async () => ({ type: 'server-response', result: { ok: false, error: { message: 'boom-net' } } }) })), /boom-net/)
   } finally {
     globalThis.window = previous
   }

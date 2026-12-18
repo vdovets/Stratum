@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T12:54:57.799Z",
+  "updated": "2026-12-18T12:58:34.308Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -435,18 +435,18 @@
       "path": "infra/spiral-home",
       "test": "node --test infra/spiral-home/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-18T12:54:57.717Z",
+      "testsAt": "2026-12-18T12:58:34.221Z",
       "testsSummary": "pass 52, fail 0",
       "review": "pass",
-      "reviewNote": "18.12 этап 1 Диспетчерской: order 1..N, активные фильтры, открытие сессии по явному id, ручной выбор session/list; P2 ревью исправлены (sharedRoot .cache, один срез счётчиков, dedupe/seq и TTL списка сессий, ручной выбор для заявок/вопросов/PR, шаг/приоритет/критерий закрытия, README и VERSION 0.9.1); ui-review: 0 дефектов, P3 вкусовое (цели 28px, фильтр не в URL, фокус в кандидатов); оптимизатор: кэш 30с и guard повторного открытия; 52/52",
+      "reviewNote": "18.12 этап 1 Диспетчерской: order 1..N, активные фильтры, открытие сессии по явному id, ручной выбор session/list; P2 ревью исправлены (sharedRoot .cache, один срез счётчиков, dedupe/seq и TTL списка сессий, ручной выбор для заявок/вопросов/PR, шаг/приоритет/критерий закрытия, README и VERSION 0.9.1); добавлены тесты requestSessionList (POST session/list, ошибка текстом) и рендера кандидатов; 52/52",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
-      "testsStreak": 24,
-      "reviewStreak": 6,
+      "testsStreak": 1,
+      "reviewStreak": 8,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-18T12:54:57.798Z"
+      "reviewAt": "2026-12-18T12:58:34.307Z"
     },
     {
       "id": "spiral-notes",
