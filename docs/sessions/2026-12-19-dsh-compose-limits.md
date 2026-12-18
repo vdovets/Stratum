@@ -8,7 +8,7 @@ last-touched: 2026-12-19
 status: в работе
 state: active
 session: session-e47c7959-63f3-498a-8e99-c6c529cb71bd
-guards: pending
+guards: логик 2, навигатор 3, методист 3
 приёмка: 0 вопросов, до кода — задача из next-session-2026-12-19.md
 долгов заведено: 0 / в очередь: 0
 ---
