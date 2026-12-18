@@ -38,6 +38,8 @@ export const STEPS = [
   { name: 'журнал инцидентов', script: 'scripts/spiral-journal-check.mjs', args: ['--check'], scope: 'repo' },
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
   { name: 'правило «сначала софт»', script: 'scripts/software-first-check.mjs', args: [], scope: 'own' },
+  { name: 'реестр скриптов', script: 'scripts/scripts-catalog.mjs', args: ['--check'], scope: 'own' },
+  { name: 'карты портала', script: 'scripts/maps-sync.mjs', args: ['--check'], scope: 'own' },
   { name: 'Простыми словами', script: 'scripts/session-blocks-check.mjs', args: [], scope: 'own' },
   { name: 'приёмка лёгкой памяти', script: 'scripts/memory-accept-check.mjs', args: [], scope: 'own', paths: MEMORY_ACCEPT_PATHS },
 ]
