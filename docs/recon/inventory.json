@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:33:19.702Z",
-  "commit": "eeef1ca9",
+  "generatedAt": "2026-12-18T17:39:17.900Z",
+  "commit": "0efaf97b",
   "totals": {
-    "files": 2277,
-    "bytes": 21476524,
+    "files": 2278,
+    "bytes": 21478708,
     "byType": {
-      "docs": 1052,
+      "docs": 1053,
       "other": 35,
       "config": 262,
       "code": 438,
@@ -16,9 +16,9 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8140723,
+      "docs": 8142663,
       "other": 225645,
-      "config": 783840,
+      "config": 784084,
       "code": 4283978,
       "tests": 1667368,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3a55d65649ce1233f39c868cb12c0b3bd73ecec499b62edb9c19d72870296417"
+    "hash": "0a90a03ecb662aea84453f03acbd0661c64764afb42cee6e6f95619a2dfae96b"
   },
   "modules": [
     {
@@ -1953,6 +1953,12 @@
       "sha256": "4c7632bac3ee6ecbcce50ce8cee3dfe53cf17b8659db625f6ce0753532e503d1"
     },
     {
+      "path": "docs/history/2026-12-19-portal-1472.md",
+      "type": "docs",
+      "bytes": 1779,
+      "sha256": "04c67f56b987682d80487f9fa78d3ce42d2d17dad0aff43e3a0e9a6a981c42c6"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -3065,8 +3071,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 29451,
-      "sha256": "a98bc05812d4f99d2cdbbb4166b781deb30a57259a9e63dc417fefa8adf57116"
+      "bytes": 29695,
+      "sha256": "41dda68dc845afeb626ad31471ec23227adc062e69fb9c437123391af745a8c1"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5783,8 +5789,8 @@
     {
       "path": "docs/sessions/2026-12-19-portal-1472.md",
       "type": "docs",
-      "bytes": 2240,
-      "sha256": "5942d92aed77a51fabc2bf7bab4fbbf680d2976c663a6addc9d0e20ff80b2670"
+      "bytes": 2572,
+      "sha256": "15dd6d49d95932288521557a24bedad37a9c33e99c8eb148e23808da20d7385b"
     },
     {
       "path": "docs/sessions/2026-12-19-pwm3-docs-status.md",
@@ -5795,8 +5801,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 51769,
-      "sha256": "c185e33db7e97a9489ba447d2726ceaa12079e5ada7a784434837a31d34af777"
+      "bytes": 51598,
+      "sha256": "21e6abe3c3f2cf58fe321f8d1f2060e9a1ab5cb0f2414483eb331e089bffcdc1"
     },
     {
       "path": "docs/share-sheet-ios.md",

@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.47.2",
+      "tag": "portal-v1.47.2",
+      "date": "2026-12-18",
+      "commit": "372537e",
+      "summary": "chore(portal): bump version to 1.47.2 for rules and tools pages (#1087)"
+    },
+    {
+      "project": "portal",
       "version": "1.47.1",
       "tag": "portal-v1.47.1",
       "date": "2026-12-18",
