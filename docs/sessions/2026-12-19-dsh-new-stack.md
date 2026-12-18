@@ -2,7 +2,7 @@
 topic: "Новый стек DSH 0.3.x на отдельном поддомене: заключение T3"
 branch: docs/dsh-new-stack-1
 worktree: .worktrees/dsh-new-stack-1
-pr: —
+pr: "#1113"
 status: в работе
 state: active
 last-touched: 2026-12-19
@@ -30,7 +30,7 @@ session: session-8243a202-c486-4a0c-89ae-6310c770f58d
 - Цель — pre-release `0.3.0-rc.4`; «3.0» нет; второе мнение `verified:false`.
 приёмка: 0 вопросов, до (обсуждение, docs-only)
 ## Публикация
-нет
+336be08b
 ## Дифф
 - decisions, architecture/inbox, knowledge-map, sessions, incidents.
 ## Долги
