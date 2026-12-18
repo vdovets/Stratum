@@ -51,9 +51,15 @@ function requireMtime(path) {
 export function planSection(cardText = '') {
   const out = []
   let inPlan = false
-  let fence = false
+  let fence = null
   for (const raw of String(cardText).split(/\r?\n/)) {
-    if (/^\s{0,3}(?:```|~~~)/.test(raw)) { fence = !fence; continue }
+    const fm = raw.match(/^[ ]{0,3}(`{3,}|~{3,})/)
+    if (fm) {
+      const tok = fm[1]
+      if (!fence) fence = { ch: tok[0], len: tok.length }
+      else if (tok[0] === fence.ch && tok.length >= fence.len) fence = null
+      continue
+    }
     if (fence) continue
     const h = raw.match(/^[ ]{0,3}##(?!#)[ \t]+(.*)$/)
     if (h) { inPlan = /^План(?:[ \t]|:|$)/i.test(h[1].trim()); continue }

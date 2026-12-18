@@ -27,7 +27,7 @@ guards: pending
 ## Публикация
 нет
 ## Дифф
-- `scripts/guard-facts.mjs`, тест, `docs/npm-upstream-keepalive.md`, карточка, снимок.
+- `scripts/guard-facts.mjs`, тест, `docs/npm-upstream-keepalive.md`, `docs/network-dns.md`, карточка, снимок.
 ## Долги
 - нет
 проверено: агент, 2026-12-18, live-проверки ssh/docker и тесты

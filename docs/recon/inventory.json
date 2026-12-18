@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:19:28.645Z",
-  "commit": "32531d6b",
+  "generatedAt": "2026-12-18T18:21:41.797Z",
+  "commit": "0a046795",
   "totals": {
     "files": 2293,
-    "bytes": 21535379,
+    "bytes": 21535691,
     "byType": {
       "docs": 1064,
       "other": 35,
@@ -16,11 +16,11 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8139674,
+      "docs": 8139697,
       "other": 225645,
       "config": 785470,
-      "code": 4296422,
-      "tests": 1692043,
+      "code": 4296595,
+      "tests": 1692159,
       "assets": 5820420,
       "data": 169024,
       "shell": 406681
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "454c7581cf627bb068cbfd00664bc3ab31859de1c543bad0c1b27ef32debc430"
+    "hash": "619e7606529cdf88dbfcf60066acbca2bd17bfeff35de38c2b1b7340d0f09eed"
   },
   "modules": [
     {
@@ -5789,8 +5789,8 @@
     {
       "path": "docs/sessions/2026-12-18-session-debts-guardfacts.md",
       "type": "docs",
-      "bytes": 2042,
-      "sha256": "e0879023a8902654d12dbc6b62d6378906f15a86ffb0244f66ade4486a528025"
+      "bytes": 2065,
+      "sha256": "20388831f2f5f615d0ab45123be15b2798a4d2408e12ab184808a0aed5d16544"
     },
     {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
@@ -12653,14 +12653,14 @@
     {
       "path": "scripts/guard-facts.mjs",
       "type": "code",
-      "bytes": 11376,
-      "sha256": "d9b3d3d56ebf6a6bd5e3087f121a81debe6e52891f20363305d9504816877070"
+      "bytes": 11549,
+      "sha256": "383f522f8a3cc03d608f6dbc717053896a6a9bc8bfc08c3397ffe7f2a28cb606"
     },
     {
       "path": "scripts/guard-facts.test.mjs",
       "type": "tests",
-      "bytes": 5174,
-      "sha256": "5e449e675b9c385f24d953c4df0db986b0e0642ad76cbf5e7795d82f5fcf0e0f"
+      "bytes": 5290,
+      "sha256": "82cc83da66270432a368e3d661793d8f971f7584ba2573d55ece45768535d456"
     },
     {
       "path": "scripts/host-patch-upgrade.sh",
