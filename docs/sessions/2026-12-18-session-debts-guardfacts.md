@@ -2,9 +2,9 @@
 topic: Долги сессии — guard-facts «Портал» в плане + live resolver_timeout
 branch: fix/session-debts-guardfacts-1
 worktree: .worktrees/session-debts-guardfacts-1
-pr: —
-status: в работе
-state: active
+pr: "#1100 — влит 4b35315"
+status: влито
+state: archived
 last-touched: 2026-12-18
 date: 2026-12-18
 guards: ревью Standards 2, Spec 3; логик 2 (P1 1), навигатор 4 (P1 1), методист 3 (P1 0) — исправлено
