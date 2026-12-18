@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:53:01.450Z",
-  "commit": "d6e35808",
+  "generatedAt": "2026-12-18T17:56:11.338Z",
+  "commit": "bedcef66",
   "totals": {
-    "files": 2285,
-    "bytes": 21465016,
+    "files": 2287,
+    "bytes": 21482314,
     "byType": {
-      "docs": 1058,
+      "docs": 1060,
       "other": 35,
       "config": 262,
       "code": 439,
@@ -16,7 +16,7 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8107323,
+      "docs": 8124621,
       "other": 225645,
       "config": 784654,
       "code": 4295591,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4988b24df1b9b28b01398f2f87ee744f0513261bc8f333b19d220303843b9ee3"
+    "hash": "8fa89dcf1590530e2a07892a28bebac1658774be49828a83fd5cb584b7411383"
   },
   "modules": [
     {
@@ -1021,6 +1021,12 @@
       "type": "docs",
       "bytes": 4187,
       "sha256": "92df2a74a77d6085777c14c0b6443671563c32ae2f0beca547b12a8351b42ee8"
+    },
+    {
+      "path": "docs/decisions/2026-12-18-c2-access.md",
+      "type": "docs",
+      "bytes": 11131,
+      "sha256": "17d9f4ca34f0c28a5afccd1e83293b882d5ac3df86f1d0f633bebc3d42c2273b"
     },
     {
       "path": "docs/decisions/2026-12-18-dsh-open-debts.md",
@@ -2489,8 +2495,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 184531,
-      "sha256": "6433a59457cad02993ec6e2b4cdf2799f463a2af62fc99b7765616a677b3a1bb"
+      "bytes": 184873,
+      "sha256": "e81164a50262466c9682db48a03de964736ef05074125c5a5d8d562cef861035"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -5625,6 +5631,12 @@
       "sha256": "bc40a590c73a6d3f754e668d1788a20b1c3c092ae62228a93129ca37283f5fa3"
     },
     {
+      "path": "docs/sessions/2026-12-18-c2-access.md",
+      "type": "docs",
+      "bytes": 3117,
+      "sha256": "57ea9775e00cf6744fe16a6d00500b9f99c14b005337bfccc9fa80371f8cbf06"
+    },
+    {
       "path": "docs/sessions/2026-12-18-card-before-code.md",
       "type": "docs",
       "bytes": 1741,
@@ -5831,8 +5843,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2008,
+      "sha256": "0b705ad740cfcafaf9ddef7195ca8de83128bb57d34ec6828fb1f48372ee58a6"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5945,8 +5957,8 @@
     {
       "path": "docs/stack-audit.md",
       "type": "docs",
-      "bytes": 9206,
-      "sha256": "bec0ae591d4b33b5ffd5f3c347ba1a4ac1ae9c5d5670897cc2c465b609971ac3"
+      "bytes": 11737,
+      "sha256": "73e9ec5a23e851c650199ca9d6aff23e6f7b5ee69b473ce8517c5c84db9cab58"
     },
     {
       "path": "docs/stacks-policy.md",

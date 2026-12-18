@@ -25,45 +25,52 @@
 **Батч-план (вторые мнения):** C1 — базовые сетевые/DNS-проверки выполнены
 2026-12-18 (`docs/network-dns.md`, `docs/history/2026-12-18-npm-dynamic-dns.md`;
 повтор pwm3 ждёт «да»; **обновлено 18.12:** pwm3 применён 16:10:22Z (рестарт DSH 16:10:37Z), см. `docs/history/2026-12-18-prod-actions.md` и PR #1065 https://github.com/vdovets/Stratum/pull/1065; повтор end-to-end ждёт «да»); остаточный C1-хвост (конфиг `ingress`/`x-ui`, статика
-`school`/`spiral-site`/`stub`) входит в очередь C2/C4 и для T1 не требует
-2 мнения. Далее C2 → C3 → C4 → C5: **4 узких вопроса 2 мнения**, а не 43.
+`school`/`spiral-site`/`stub`) проверен в C2 18.12; статика остаётся хвостом C4 и для T1 не требует 2 мнения. Далее C2 — аудит выполнен 18.12 (второе мнение ждёт владельца); C3 → C4 → C5: **3 узких вопроса 2 мнения**, а не 43.
 Плюс одно 2 мнение на само правило R-28 (уже получено:
 `inbox/second-opinion-2026-12-18-expert-gate.md`).
+
+**Обновлено 18.12 (C2):** read-only аудит доступов/секретов/привилегий выполнен
+(`docs/decisions/2026-12-18-c2-access.md`): 43/23, 4 контейнера с `docker.sock`,
+0 privileged/`cap_add`, 40/43 root/default, literal secrets hits=0, MCP Bearer 401,
+SSH только ключи, fail2ban/auditd active. Второе мнение: MCP `sensor_ask` — таймаут,
+sanitized-бриф `inbox/second-opinion-2026-12-18-c2-access.md` (`verified:false`)
+ждёт отправки владельцем; live-меры — после «да».
 
 ## Матрица
 
 | Группа | Контейнеры | Кластер | Риск | Статус на 2026-12-18 |
 |---|---|---|---|---|
-| `(none)` | `portainer` (1) | C2 | T3 (control plane) | в очереди C2 |
-| `beszel` | `beszel-agent`, `beszel` (2) | C4 (+C2 агент) | T2 | в очереди C4 |
-| `btc` | `btc-dashboard`, `collector`, `db` (3) | C3+C4 | T3 (данные/бэкап) | в очереди C3 |
-| `code` | `code` (1) | C2 | T3 (IDE/токены/тома) | в очереди C2 |
-| `counter` | `counter` (1) | C4+C3 | T2 | в очереди C4 |
-| `dsh` | `dsh`, `laptop-proxy`, `memory-index`, `spiral-gateway` (4) | C5 (+C1/C2) | T3 (агент/сеть/секреты) | сеть/DNS проверена 18.12; C5 в очереди |
-| `infra` | `autoheal`, `npm` (2) | C1+C4 | T3 (NPM/прокси, autoheal) | NPM 23/23 resolve (PR #1048), `--check` ok; autoheal — C4 |
-| `ingress` | `ingress` (1) | C1 | T3 (вход) | сеть/DNS проверена 18.12; конфиг — C1 очередь |
-| `monitor` | `dozzle`, `kuma` (2) | C4 (+C2 логи) | T2/T3 | в очереди C4 |
-| `ollama` | `ollama` (1) | C5 | T2/T3 (модели/ресурсы) | в очереди C5 |
-| `plane` | `admin`, `api`, `beat-worker`, `live`, `migrator`, `plane-db`, `plane-minio`, `plane-mq`, `plane-redis`, `proxy`, `space`, `web`, `worker` (13) | C3+C2+C1 | T3 (БД/бэкапы/доступы) | сеть/DNS проверена (proxy по именам, Caddy); C3/C2 в очереди |
-| `plane-hook` | `plane-hook` (1) | C2 (+C5) | T3 (вебхук-секрет) | в очереди C2 |
-| `portal` | `portal` (1) | C1 | T2 | nginx 6/6 динамический resolver — проверено 18.12 |
-| `school` | `school` (1) | C1 | T1/T2 | в очереди C1 |
-| `search` | `search` (1) | C5 | T2 | в очереди C5 |
-| `search-mcp` | `search-mcp` (1) | C5+C2 | T2/T3 (MCP/сеть) | в очереди C5 |
-| `spiral-site` | `spiral-site` (1) | C1 | T1 | в очереди C1 |
-| `stratum-mcp` | `stratum-mcp` (1) | C5+C2 | T3 (MCP/доступы) | в очереди C5 |
-| `stt` | `stt` (1) | C5 | T2 | в очереди C5 |
-| `stub` | `stub` (1) | C1 | T1 | в очереди C1 |
-| `tgbridge` | `tgbridge` (1) | C2+C5 | T3 (бот/токены) | в очереди C5 |
-| `tgbridge-test` | `tgbridge-test` (1) | C2+C5 | T3 (тест-стенд) | в очереди C5 |
-| `x-ui` | `x-ui` (1) | C2+C1 | T3 (VPN/доступ) | в очереди C2 |
+| `(none)` | `portainer` (1) | C2 | T3 (control plane) | C2 проверен 18.12: `docker.sock` (root-equiv), публичный UI password-only без MFA; мера — access list/IP allowlist |
+| `beszel` | `beszel-agent`, `beszel` (2) | C4 (+C2 агент) | T2 | C2: agent с `docker.sock` и env `KEY`/`TOKEN`; C4 в очереди |
+| `btc` | `btc-dashboard`, `collector`, `db` (3) | C3+C4 | T3 (данные/бэкап) | C2 проверен: `collector`/`dashboard` non-root, `db` root, секреты файлами 600; C3/C4 в очереди |
+| `code` | `code` (1) | C2 | T3 (IDE/токены/тома) | C2 проверен 18.12: non-root 1000, env `PASSWORD`, публичный UI password-only без MFA; мера — access list/IP allowlist |
+| `counter` | `counter` (1) | C4+C3 | T2 | C2 проверен: секрет файлом, публичный сервис; C3/C4 в очереди |
+| `dsh` | `dsh`, `laptop-proxy`, `memory-index`, `spiral-gateway` (4) | C5 (+C1/C2) | T3 (агент/сеть/секреты) | C1 сеть/DNS 18.12; C2: секреты файлами/часть env (`DEEPSEEK_API_KEY`), права 600; C5 в очереди |
+| `infra` | `autoheal`, `npm` (2) | C1+C4 | T3 (NPM/прокси, autoheal) | C2: NPM 2FA/access list, `autoheal` с `docker.sock`; NPM 23/23 resolve (PR #1048); C4 — `autoheal` в очереди |
+| `ingress` | `ingress` (1) | C1 | T3 (вход) | C1 сеть 18.12; C2: HMAC-ключи файлом, подпись обязательна; очередь закрыта |
+| `monitor` | `dozzle`, `kuma` (2) | C4 (+C2 логи) | T2/T3 | C2: `dozzle` с `docker.sock` + access list, `kuma` 2FA; C4 в очереди |
+| `ollama` | `ollama` (1) | C5 | T2/T3 (модели/ресурсы) | C2/C5: порт на bridge-gateway (не публичный), без auth; C5 в очереди |
+| `plane` | `admin`, `api`, `beat-worker`, `live`, `migrator`, `plane-db`, `plane-minio`, `plane-mq`, `plane-redis`, `proxy`, `space`, `web`, `worker` (13) | C3+C2+C1 | T3 (БД/бэкапы/доступы) | C1 сеть 18.12; C2: env-секреты в Portainer, изоляция `plane_default`, свой auth на публичном входе; C3/C5 в очереди |
+| `plane-hook` | `plane-hook` (1) | C2 (+C5) | T3 (вебхук-секрет) | C2 проверен 18.12: `HOOK_SECRET_FILE`, файлы `/run/secrets`; C5 в очереди |
+| `portal` | `portal` (1) | C1 | T2 | C1 nginx 6/6 18.12; C2: статика, `core` за access list, docs публичный по назначению |
+| `school` | `school` (1) | C1 | T1/T2 | C2: статика, за access list; C1/C4 хвост |
+| `search` | `search` (1) | C5 | T2 | C2: `SEARXNG_SECRET` env, за access list; C5 в очереди |
+| `search-mcp` | `search-mcp` (1) | C5+C2 | T2/T3 (MCP/сеть) | C2: без env-секретов, сеть `proxy_net`; C5 в очереди |
+| `spiral-site` | `spiral-site` (1) | C1 | T1 | C2: статика без секретов; C1/C4 хвост |
+| `stratum-mcp` | `stratum-mcp` (1) | C5+C2 | T3 (MCP/доступы) | C2: `tokens.json` 600, Bearer 401, клиент `perplexity` ограничен; C5 в очереди |
+| `stt` | `stt` (1) | C5 | T2 | C2: без секретов, внутри `proxy_net`; C5 в очереди |
+| `stub` | `stub` (1) | C1 | T1 | C2: статика без секретов; C1/C4 хвост |
+| `tgbridge` | `tgbridge` (1) | C2+C5 | T3 (бот/токены) | C2: секреты файлами, `/root/.dsh`, без `docker.sock`; C5 в очереди |
+| `tgbridge-test` | `tgbridge-test` (1) | C2+C5 | T3 (тест-стенд) | C2: секреты файлами, тестовый стенд; C5 в очереди |
+| `x-ui` | `x-ui` (1) | C2+C1 | T3 (VPN/доступ) | C2/C1 проверен 18.12: админка только loopback, 8443 — VPN inbound по назначению; UFW не граница для Docker |
 
 Итого: 23 группы, 43 контейнера; все покрыты кластерами C1–C5.
 C1: базовые сетевые/DNS-проверки выполнены 2026-12-18 — NPM 23/23, портал 6/6,
 Caddy/Node по именам, env без внутренних IP, сеть `proxy_net` — `proxy-net-ensure.sh`
 (11/11, live `ok`, `managed=false containers=27` на момент проверки). Остаточные
 C1-пункты (конфиг `ingress`, статика `school`/`spiral-site`/`stub`, доступ `x-ui`)
-— в очереди C2/C4, без отдельного 2 мнения для T1.
+проверены в C2 18.12 (ingress HMAC, x-ui loopback/VPN); статика — хвост C4,
+без отдельного 2 мнения для T1.
 
 ## Что уже даёт каждый кластер (чек-лист)
 
@@ -86,7 +93,7 @@ C1-пункты (конфиг `ingress`, статика `school`/`spiral-site`/`
 
 ## Очередь и бюджет
 
-1. C2 (доступы/секреты/привилегии) — 1 интернет-бриф + 1 второе мнение; сюда же хвост C1 `ingress`/`x-ui`.
+1. C2 (доступы/секреты/привилегии) — факты/интернет-бриф/ADR 18.12; второе мнение — MCP timeout, бриф владельцу `inbox/second-opinion-2026-12-18-c2-access.md` (`verified:false`); live-меры — после ответа/«да».
 2. C3 (данные/бэкапы/БД) — 1+1.
 3. C4 (обновления/наблюдаемость) — 1+1; сюда же T1-статика `school`/`spiral-site`/`stub` (без 2 мнения).
 4. C5 (LLM/агент/MCP) — 1+1.
