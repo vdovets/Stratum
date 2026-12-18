@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: сторож слотов журнала (пропуск, причина хода, алерт)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh journal-slot-check 'node scripts/journal-slot-check.mjs --apply --tg'
+Nice=10
+TimeoutStartSec=600
