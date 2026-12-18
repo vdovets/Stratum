@@ -173,6 +173,8 @@ bash scripts/proxy-net-ensure.sh --rollback # удалит только пуст
 3. При сбое скрипт сам возвращает прежний IP и перезапускает dsh; ручной откат — `bash scripts/dsh-ip-e2e.sh --rollback <бэкап>` или `<бэкап>/rollback.sh`.
 4. Факт — в `.cache/dsh-e2e-ip-status.json`, `.cache/dsh-e2e-ip.log`, `docs/history/` и ledger (дописать к строке 475); `resolver_timeout 2s` уже live (18.12.2026), остальные хвосты 475 (Caddy/Node, мониторинг, gateway) — отдельно.
 
+**Результат 18.12.2026:** e2e выполнен по «да» в тихое окно — `172.20.0.5 → 172.20.0.50` (прямой 401 через ~23 с, публичный 401 без reload NPM), затем автоматический возврат на `172.20.0.5` (прямой 401, публичный 401), промт в сессию дослан; статус `.cache/dsh-e2e-ip-status.json` → `ok:true`, `ipChanged:true`, `reverted:true`, `promptSent:true`; бэкап `inbox/backups/20261218T185232Z-dsh-ip-e2e-wkXtrV/`; факт — `docs/history/2026-12-18-dsh-ip-e2e-live.md`.
+
 ## Источники
 
 - Nginx upstream module, `resolve`/`zone`/`resolver`:
