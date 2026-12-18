@@ -14,6 +14,8 @@ window.__ModuleLoader__.load({
     const ORDER = -10
     const PORTAL = 'https://core.offlinenet.io'
     const API = '/api/stratum-spiral-home/state'
+    const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'
+    const EDITORIAL_API = '/api/stratum-spiral-home/editorial'
     const FINANCE_API = '/api/stratum-spiral-home/finance'
     const REFRESH_MS = 60_000
     const TABS = [
@@ -24,6 +26,7 @@ window.__ModuleLoader__.load({
       { id: 'finance', title: 'Финансы' },
       { id: 'tweaks', title: 'Твики' },
       { id: 'noai', title: 'Без ИИ' },
+      { id: 'editorial', title: 'Редакция' },
     ]
     const actions = { startSession: null, listPresets: null }
 
@@ -726,6 +729,31 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function EditorialTab({ data, error, loading, onReload }) {
+      const items = data && Array.isArray(data.items) ? data.items : []
+      return h('section', { style: S.section, 'data-spiral-editorial': true },
+        h('div', { style: S.sectionHead },
+          h('h2', { style: S.h2 }, 'Редакция: очередь статей'),
+          h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'),
+        ),
+        error ? h('p', { style: S.error, role: 'alert' }, 'Редакция не загрузилась: ' + error) : null,
+        data && data.present
+          ? h('div', { style: { display: 'grid', gap: '8px', marginTop: '8px' } },
+              h('p', { style: S.meta }, `${data.path} · всего ${data.total || 0}, в очереди ${data.queued || 0}, опубликовано ${data.published || 0} · только чтение`),
+              h('ul', { style: S.list },
+                items.map((item) => h('li', { key: item.id, style: S.row },
+                  h('div', { style: { ...S.rowTop, flexWrap: 'wrap', minWidth: 0 } },
+                    h('b', {}, `#${item.id} · ${item.title}`),
+                    h('span', { style: S.meta }, item.status || ''),
+                  ),
+                  item.about ? h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, item.about) : null,
+                  item.sources ? h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, item.sources) : null,
+                )),
+              ),
+            )
+          : h('p', { style: S.empty, 'aria-live': 'polite' }, loading ? 'Читаю очередь…' : ((data && data.note) || 'Очередь статей не найдена')),
+      )
+    }
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
       const [tab, setTab] = useState('overview')
@@ -737,8 +765,16 @@ window.__ModuleLoader__.load({
       const [financeLoading, setFinanceLoading] = useState(false)
       const [roster, setRoster] = useState(null)
       const [presetMessage, setPresetMessage] = useState('')
+      const [dispatcherOpen, setDispatcherOpen] = useState(false)
+      const [dispatcher, setDispatcher] = useState(null)
+      const [dispatcherError, setDispatcherError] = useState('')
+      const [dispatcherLoading, setDispatcherLoading] = useState(false)
+      const [editorial, setEditorial] = useState(null)
+      const [editorialError, setEditorialError] = useState('')
+      const [editorialLoading, setEditorialLoading] = useState(false)
       const rootRef = useRef(null)
       const inflight = useRef(false)
+      const dispatcherBtnRef = useRef(null)
       const canFullscreen = typeof document !== 'undefined' &&
         Boolean(document.documentElement && document.documentElement.requestFullscreen)
 
@@ -782,10 +818,58 @@ window.__ModuleLoader__.load({
           setFinanceLoading(false)
         }
       }
+      const loadDispatcher = async (force = false) => {
+        setDispatcherLoading(true)
+        try {
+          const res = await fetch(DISPATCHER_API + (force ? '?refresh=1' : ''), { headers: { accept: 'application/json' } })
+          const payload = await res.json()
+          if (!res.ok || payload.ok !== true) {
+            const message = payload && (payload.message || (Array.isArray(payload.errors) && payload.errors[0]))
+            throw new Error(message ? String(message) : `хост ответил ${res.status}`)
+          }
+          setDispatcher(payload)
+          setDispatcherError('')
+        } catch (err) {
+          setDispatcherError(err instanceof Error ? err.message : String(err))
+        } finally {
+          setDispatcherLoading(false)
+        }
+      }
+      const loadEditorial = async () => {
+        setEditorialLoading(true)
+        try {
+          const res = await fetch(EDITORIAL_API, { headers: { accept: 'application/json' } })
+          const payload = await res.json()
+          if (!res.ok || payload.ok !== true) throw new Error(payload && payload.message ? String(payload.message) : `хост ответил ${res.status}`)
+          if (payload && payload.error) throw new Error(String(payload.error))
+          setEditorial(payload)
+          setEditorialError('')
+        } catch (err) {
+          setEditorialError(err instanceof Error ? err.message : String(err))
+        } finally {
+          setEditorialLoading(false)
+        }
+      }
 
       useEffect(() => {
         if (tab === 'finance' && !finance && !financeLoading) loadFinance()
       }, [tab])
+
+      useEffect(() => {
+        if (tab === 'editorial' && !editorial && !editorialLoading) loadEditorial()
+      }, [tab])
+
+      useEffect(() => {
+        if (!dispatcherOpen) return
+        const onKey = (event) => {
+          if (event.key === 'Escape') {
+            setDispatcherOpen(false)
+            if (dispatcherBtnRef.current && dispatcherBtnRef.current.focus) dispatcherBtnRef.current.focus()
+          }
+        }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [dispatcherOpen])
 
       useEffect(() => {
         if (tab !== 'tweaks' || roster || !actions.listPresets) return
@@ -842,7 +926,22 @@ window.__ModuleLoader__.load({
           setPresetMessage('Не удалось создать сессию: ' + (err instanceof Error ? err.message : String(err)))
         }
       }
-
+      const openDispatcher = () => {
+        setDispatcherOpen(!dispatcherOpen)
+        if (!dispatcherOpen && !dispatcher && !dispatcherLoading) loadDispatcher(false)
+      }
+      const dispatcherBlock = dispatcherOpen
+        ? h('section', { id: 'spiral-dispatcher-registry', style: { position: 'absolute', top: '100%', right: 0, zIndex: 30, width: 'min(720px, 88vw)', maxHeight: '70vh', overflow: 'auto', marginTop: '6px', padding: '12px 14px', border: '1px solid var(--dsw-alias-border-l1, #dcdcdc)', borderRadius: 'var(--dsw-radius-md, 8px)', background: 'var(--dsw-alias-bg-primary, #fff)', display: 'grid', gap: '10px' }, 'data-spiral-dispatcher': true },
+            h('div', { style: S.sectionHead },
+              h('h2', { style: S.h2 }, 'Диспетчерская: работы и квоты'),
+              h('button', { type: 'button', style: S.button, onClick: () => loadDispatcher(true), disabled: dispatcherLoading }, dispatcherLoading ? 'Считаю…' : 'Обновить'),
+              h('button', { type: 'button', style: S.button, onClick: () => { setDispatcherOpen(false); if (dispatcherBtnRef.current && dispatcherBtnRef.current.focus) dispatcherBtnRef.current.focus() } }, 'Закрыть'),
+            ),
+            dispatcherError ? h('p', { style: S.error, role: 'alert' }, 'Диспетчерская: ' + dispatcherError) : null,
+            !dispatcher && dispatcherLoading ? h('p', { style: S.meta, 'aria-live': 'polite' }, 'Считаю очередь и квоты…') : null,
+            dispatcher ? renderDispatcherBody(dispatcher) : null,
+          )
+        : null
       return h('div', { ref: rootRef, style: S.page, 'data-spiral-home': true },
         h('header', { style: S.head },
           h('div', {},
@@ -854,6 +953,13 @@ window.__ModuleLoader__.load({
               type: 'button', style: S.button, onClick: load, disabled: loading,
               'aria-busy': loading, title: 'Перечитать снимок',
             }, loading ? 'Читаю…' : 'Обновить'),
+            h('div', { style: { position: 'relative' } },
+              h('button', {
+                type: 'button', style: S.button, onClick: openDispatcher, ref: dispatcherBtnRef,
+                'aria-expanded': dispatcherOpen, 'aria-controls': 'spiral-dispatcher-registry', title: 'Очередь работ, квоты и вопросы диспетчера',
+              }, 'Диспетчерская'),
+              dispatcherBlock,
+            ),
             h('button', {
               type: 'button', style: S.button, onClick: toggleFullscreen, disabled: !canFullscreen,
               'aria-pressed': fullscreen,
@@ -939,7 +1045,7 @@ window.__ModuleLoader__.load({
               )))
               : h('p', { style: S.empty }, 'Событий нет.'),
           ),
-  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load }) : h(PluginsTab, { plugins }),
+  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load }) : tab === 'editorial' ? h(EditorialTab, { data: editorial, error: editorialError, loading: editorialLoading, onReload: loadEditorial }) : h(PluginsTab, { plugins }),
 
         h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Разделы портала'),
@@ -958,7 +1064,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('footer', { style: S.foot },
-          'Spiral UI v0.7 · только чтение; маршрут /api/stratum-spiral-home/state. Снимается через «Плагины».'),
+          `Spiral UI v${snapshot && snapshot.version ? snapshot.version : '—'} · только чтение; маршруты /api/stratum-spiral-home/state, /dispatcher, /editorial.`),
       )
     }
 

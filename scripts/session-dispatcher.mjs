@@ -721,7 +721,7 @@ export async function main(argv = process.argv.slice(2)) {
       return 1
     }
 
-    if (!online && !offline) console.log('предупреждение: без сети — PR/checks/review не прочитаны (инвентарь без GitHub)')
+    if (!online && !offline) (json ? console.error : console.log)('предупреждение: без сети — PR/checks/review не прочитаны (инвентарь без GitHub)')
     const inventory = buildInventory({ cards, claims, worktrees, prs, questions, now, ledger: readLedger(cacheRoot) })
     if (argv.includes('--advice') && !argv.includes('--inventory')) {
       const queue = adviceQueue(inventory.rows, { now, questions })
