@@ -9,6 +9,11 @@ services:
   # Здесь она переживает рестарт dsh: сервис только спит, работа приходит извне.
   # Сеть та же (proxy_net) — Ollama виден по 172.20.0.1:11434, как и из dsh.
   memory-index:
+    # Лимиты ресурсов — как в живом стеке после pwm3 (18.12.2026): защита от runaway.
+    pids_limit: 1024
+    mem_limit: 1g
+    memswap_limit: 1536m
+    cpus: 3
     image: stratum/dsh:0.2.2-rc.5-pwm3
     container_name: memory-index
     restart: unless-stopped
@@ -36,6 +41,8 @@ services:
     image: stratum/dsh:0.2.2-rc.5-pwm3
     container_name: dsh
     restart: unless-stopped
+    # Лимит памяти контейнера — как в живом стеке после pwm3 (18.12.2026).
+    mem_limit: 6g
     # DSH не принимает 0.0.0.0: слушает только конкретный адрес интерфейса,
     # поэтому подставляем IP контейнера в момент старта.
     # Обёртка пишет tokenized-URL в /root/.dsh/web-token (600) и дублирует лог
@@ -46,6 +53,8 @@ services:
       DSH_HOME: /root/.dsh
       # Ключ DeepSeek для прямых вызовов (значение приходит из Portainer env, не из git).
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      # Куча Node ограничена под mem_limit 6g (pwm3, 18.12.2026).
+      NODE_OPTIONS: "--max-old-space-size=4096"
     volumes:
       - /opt/stacks/dsh/home:/root/.dsh
       - /srv/stratum/volume:/workspace
@@ -69,8 +78,11 @@ services:
   # агент ходит на http://laptop-proxy:8412/mcp (infra/laptop-proxy/README.md).
   # Прокси сенсора Perplexity: 4 инструмента вместо 34 (~6,5k токенов экономии).
   laptop-proxy:
+    # Лимиты ресурсов — как в живом стеке после pwm3 (18.12.2026).
+    pids_limit: 512
+    mem_limit: 256m
+    memswap_limit: 384m
     image: node:22-alpine
-    command: ["node", "/app/index.mjs", "--host", "0.0.0.0", "--port", "8412", "--upstream", "http://172.20.0.1:8410/mcp"]
     restart: unless-stopped
     volumes:
       - /opt/stacks/dsh/laptop-proxy/index.mjs:/app/index.mjs:ro
@@ -90,6 +102,10 @@ services:
   # Конфиг с upstream-URL и токенами — только на хосте (600, не в git);
   # агент ходит на http://spiral-gateway:8413/mcp; порт наружу не открывается.
   spiral-gateway:
+    # Лимиты ресурсов — как в живом стеке после pwm3 (18.12.2026).
+    pids_limit: 512
+    mem_limit: 256m
+    memswap_limit: 384m
     # Образ DSH: в нём есть node, uv и uvx (нужны для stdio-сервера Plane);
     # entrypoint переопределён на node, поэтому стартует именно шлюз.
     image: stratum/dsh:0.2.2-rc.5-pwm3

@@ -1,0 +1,36 @@
+---
+topic: "pwm3-остаток п.1: лимиты стека dsh live→repo + тест"
+branch: chore/dsh-compose-limits-1
+worktree: .worktrees/dsh-compose-limits-1
+pr: —
+date: 2026-12-19
+last-touched: 2026-12-19
+status: в работе
+state: active
+session: session-e47c7959-63f3-498a-8e99-c6c529cb71bd
+guards: pending
+приёмка: 0 вопросов, до кода — задача из next-session-2026-12-19.md
+долгов заведено: 0 / в очередь: 0
+---
+# Сессия 2026-12-19 — pwm3-остаток п.1: лимиты compose live→repo
+## Цель
+Вернуть в `origin/main:infra/dsh/docker-compose.yml` лимиты и `NODE_OPTIONS` из живого стека pwm3; контракт: паритет с live, тест зелёный, PR влит, прод без «да» не трогаем.
+## План
+1. Preflight и live-экспорт — done
+2. Compose live→repo — done
+3. Тест паритета — done
+4. Проверки и PR — pending
+## Сделано
+- `infra/dsh/docker-compose.yml`: memory-index pids 1024/mem 1g/memswap 1536m/cpus 3; dsh mem_limit 6g + `NODE_OPTIONS 4096`; laptop-proxy, spiral-gateway pids 512/mem 256m/memswap 384m.
+- `infra/dsh/test/compose.test.mjs` — 4 проверки паритета; `docs/history/2026-12-19-dsh-compose-limits.md` — что/проверка/откат.
+## Проверки
+- `node --test infra/dsh/test/compose.test.mjs` — 4/4; `node scripts/portainer-stack.mjs export dsh` — live совпал.
+## Дифф
+- `infra/dsh/docker-compose.yml`, `infra/dsh/test/compose.test.mjs`, `docs/history/2026-12-19-dsh-compose-limits.md`, `docs/knowledge-map.md`, карточка.
+## Сомнения
+- Нет: значения из live-экспорта, образ pwm3 уже в main.
+## Публикация
+нет
+## Долги
+- нет — проверено: сессия 2026-12-19, live-экспорт Portainer и тест паритета.
+Простыми словами: лимиты памяти, процессов и CPU, уже живущие в контейнере, теперь записаны и в репозиторий с тестом, чтобы выкладка из репо их не потеряла.

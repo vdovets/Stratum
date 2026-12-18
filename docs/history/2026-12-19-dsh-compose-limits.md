@@ -1,0 +1,16 @@
+# 2026-12-19 — лимиты стека dsh в репозитории (pwm3-остаток п.1)
+
+## Что сделано
+- В `infra/dsh/docker-compose.yml` внесены лимиты ресурсов и `NODE_OPTIONS` из живого стека после pwm3 (бэкап `/workspace/inbox/backups/20261218T154253Z-dsh-pwm3/compose.yml`): memory-index `pids_limit: 1024`, `mem_limit: 1g`, `memswap_limit: 1536m`, `cpus: 3`; dsh `mem_limit: 6g`, `NODE_OPTIONS: "--max-old-space-size=4096"`; laptop-proxy и spiral-gateway `pids_limit: 512`, `mem_limit: 256m`, `memswap_limit: 384m`.
+- Добавлен тест `infra/dsh/test/compose.test.mjs`: каждый сервис имеет `mem_limit`, значения совпадают с живым стеком pwm3, у dsh есть `NODE_OPTIONS`.
+- Живой стек и образы не менялись: pwm3 применён 18.12, эта работа только выравнивает репозиторий.
+
+## Где видно
+- `infra/dsh/docker-compose.yml`, `infra/dsh/test/compose.test.mjs`.
+
+## Как проверить
+- `node --test infra/dsh/test/compose.test.mjs` — 4/4.
+- `node scripts/portainer-stack.mjs export dsh /tmp/dsh-live-check` — лимиты live совпадают с репозиторием.
+
+## Откат
+- Достаточно revert этого PR: живой стек не менялся, deploy/рестарт не выполнялись.
