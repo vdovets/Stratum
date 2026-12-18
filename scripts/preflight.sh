@@ -300,6 +300,16 @@ if command -v node >/dev/null 2>&1 && [ -f "$ROOT/scripts/session-dispatcher.mjs
   fi
 fi
 
+# 3h. Глобальный AGENTS.md: дрейф от docs/agents-global.md после sync (R-28 478).
+GLOBAL_AGENTS="${AGENTS_GLOBAL_PATH:-$HOME/.dsh/AGENTS.md}"
+if [ -f "$GLOBAL_AGENTS" ] && [ -f docs/agents-global.md ] && [ -f scripts/agents-global-sync.sh ]; then
+  if AGENTS_GLOBAL_PATH="$GLOBAL_AGENTS" bash scripts/agents-global-sync.sh --check >/dev/null 2>&1; then
+    say "   глобальный AGENTS.md: синхронизирован"
+  else
+    bad "глобальный AGENTS.md дрейфует от docs/agents-global.md — bash scripts/agents-global-sync.sh --apply"
+  fi
+fi
+
 say "== итог"
 if [ "$fail" = 1 ]; then
   say "   есть нарушения — исправьте их до работы/PR"

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:25:45.144Z",
-  "commit": "03343d9b",
+  "generatedAt": "2026-12-18T17:26:56.998Z",
+  "commit": "9dc865d7",
   "totals": {
-    "files": 2272,
-    "bytes": 21439275,
+    "files": 2273,
+    "bytes": 21443239,
     "byType": {
-      "docs": 1049,
+      "docs": 1050,
       "other": 35,
       "config": 262,
       "code": 438,
@@ -16,14 +16,14 @@
       "shell": 96
     },
     "typeBytes": {
-      "docs": 8124559,
+      "docs": 8126635,
       "other": 225645,
       "config": 783003,
-      "code": 4283301,
-      "tests": 1657648,
+      "code": 4283978,
+      "tests": 1658260,
       "assets": 5820420,
       "data": 166762,
-      "shell": 377937
+      "shell": 378536
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3d483fb2a2641bad8dae67f4ae72f2f304d972c2b2be023ba570dc6551c602ac"
+    "hash": "53ed0bded8898b48ee862d0e390226a0408a3982a163d8ef77cbf4475bbf9093"
   },
   "modules": [
     {
@@ -5709,6 +5709,12 @@
       "sha256": "e8f94d886a9b0aa449b8f45dd29639d33ab9596094ba21c6a567cb599b0e4e22"
     },
     {
+      "path": "docs/sessions/2026-12-18-r28-automation.md",
+      "type": "docs",
+      "bytes": 1848,
+      "sha256": "a7cb99feb8bc2dfa345ba83a556181d76e45e465e73038952c724dc84c20b627"
+    },
+    {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
       "type": "docs",
       "bytes": 5563,
@@ -5777,8 +5783,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 51296,
-      "sha256": "98e3273d31b950b9c8139c92773cb33b4a4edf19eb761e88d928271c99ab7736"
+      "bytes": 51524,
+      "sha256": "964b511ff4a497b63ab92785a9110309f4c615bb444119efbd2f94c69d7175e8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -13487,14 +13493,14 @@
     {
       "path": "scripts/pr-ready.mjs",
       "type": "code",
-      "bytes": 9047,
-      "sha256": "38515044d5fbd4fda8f2aa94b580522e2ce40b5612fab5c32741d425e7237c4b"
+      "bytes": 9724,
+      "sha256": "5050807637a406f3b1cf80f011cb764714b9945b22f75e8ac20dab571b5684e6"
     },
     {
       "path": "scripts/pr-ready.test.mjs",
       "type": "tests",
-      "bytes": 4709,
-      "sha256": "bf58228fa502dfa19f092a294366c228f146f3c871203920c3d6b1609d87c4d3"
+      "bytes": 5321,
+      "sha256": "3c2111c62970f45ae795b7b2a2614464015e49b954d71cf16b8159618ec2b554"
     },
     {
       "path": "scripts/pr-update-all.mjs",
@@ -13517,8 +13523,8 @@
     {
       "path": "scripts/preflight.sh",
       "type": "shell",
-      "bytes": 15381,
-      "sha256": "899d9fa8a616ef10406bdb32b96cddb81a3c76a572f5eb59a4204c2a8a77522b"
+      "bytes": 15980,
+      "sha256": "007a18cd8917bdd788440345c734a136a70c338a1e07f3535c38698fb93ed33c"
     },
     {
       "path": "scripts/preset-report.mjs",

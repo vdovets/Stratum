@@ -8,31 +8,36 @@ import assert from 'node:assert/strict'
 
 import { STEPS, run } from './pr-ready.mjs'
 
-test('по умолчанию — четырнадцать локальных гейтов, без сети', () => {
-  assert.deepEqual(STEPS.map((s) => s.name), ['снимок претензий', 'индекс сессий', 'снимок релизов', 'карточки сессий', 'доказательства утверждений', 'живые ссылки', 'структура документов', 'журнал инцидентов', 'норма корпуса', 'правило «сначала софт»', 'реестр скриптов', 'карты портала', 'Простыми словами', 'приёмка лёгкой памяти'])
+test('по умолчанию — пятнадцать локальных гейтов, без сети', () => {
+  assert.deepEqual(STEPS.map((s) => s.name), ['снимок претензий', 'индекс сессий', 'снимок релизов', 'карточки сессий', 'доказательства утверждений', 'живые ссылки', 'решения (expert gate)', 'структура документов', 'журнал инцидентов', 'норма корпуса', 'правило «сначала софт»', 'реестр скриптов', 'карты портала', 'Простыми словами', 'приёмка лёгкой памяти'])
   const seen = []
   const result = run({ run: (step) => { seen.push(step.name); return { ok: true, out: '' } } })
   assert.equal(result.ok, true)
-  assert.deepEqual(seen, STEPS.map((s) => s.name))
+  assert.deepEqual(seen, STEPS.filter((s) => s.name !== 'решения (expert gate)').map((s) => s.name))
 })
 
 test('--network добавляет проверку версий и занятости', () => {
   const seen = []
   const result = run({ network: true, run: (step) => { seen.push(step.name); return { ok: true, out: '' } } })
   assert.equal(result.ok, true)
-  assert.equal(seen.length, STEPS.length + 1)
+  assert.equal(seen.length, STEPS.length)
   assert.equal(seen.at(-1), 'версии и занятость')
 })
 
 test('скоупы: own — только свой дифф, repo — витрина, all — оба слоя', () => {
   const own = run({ scope: 'own', files: ['docs/sessions/a.md', 'scripts/x.mjs'], run: (step) => ({ ok: step.name !== 'карточки сессий', out: 'карточка на 42 строки' }) })
-  assert.deepEqual(own.steps.map((step) => step.name), ['карточки сессий', 'доказательства утверждений', 'правило «сначала софт»', 'реестр скриптов', 'карты портала', 'Простыми словами', 'приёмка лёгкой памяти'])
+  assert.deepEqual(own.steps.map((step) => step.name), ['карточки сессий', 'доказательства утверждений', 'решения (expert gate)', 'правило «сначала софт»', 'реестр скриптов', 'карты портала', 'Простыми словами', 'приёмка лёгкой памяти'])
   assert.equal(own.ok, false, 'свой слой блокирует')
   assert.equal(own.steps[0].ok, false)
 
   const ownSkip = run({ scope: 'own', files: ['scripts/x.mjs'], run: () => ({ ok: true, out: '' }) })
   assert.match(ownSkip.steps[0].out, /нет — шаг пропущен/, 'без карточек в диффе шаг пропускается')
   assert.match(ownSkip.steps[1].out, /нет — шаг пропущен/, 'без документов в диффе шаг доказательств пропускается')
+  assert.match(ownSkip.steps[2].out, /решений в диффе нет/, 'без решений в диффе шаг idea-gate пропускается')
+  const decSeen = []
+  const decRun = run({ scope: 'own', files: ['docs/decisions/2026-12-18-x.md'], run: (step) => { if (step.name === 'решения (expert gate)') decSeen.push(step.args); return { ok: true, out: '' } } })
+  assert.equal(decRun.ok, true)
+  assert.deepEqual(decSeen[0], ['--check-file', 'docs/decisions/2026-12-18-x.md'])
 
   const map = run({ scope: 'own', files: ['docs/knowledge-map.md'], run: (step) => ({ ok: step.name !== 'приёмка лёгкой памяти', out: step.name === 'приёмка лёгкой памяти' ? '5/8' : '' }) })
   assert.equal(map.steps.find((step) => step.name === 'приёмка лёгкой памяти').ok, false, 'правка карты запускает приёмку')
