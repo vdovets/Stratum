@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T14:33:22.413Z",
-  "commit": "2e331597",
+  "generatedAt": "2026-12-18T14:36:06.757Z",
+  "commit": "89bdc964",
   "totals": {
-    "files": 2213,
-    "bytes": 21042161,
+    "files": 2217,
+    "bytes": 21064735,
     "byType": {
-      "docs": 1012,
+      "docs": 1015,
       "other": 35,
       "config": 258,
       "code": 432,
       "tests": 282,
       "assets": 98,
       "data": 2,
-      "shell": 94
+      "shell": 95
     },
     "typeBytes": {
-      "docs": 7948261,
+      "docs": 7965635,
       "other": 224935,
-      "config": 774284,
+      "config": 774542,
       "code": 4139221,
       "tests": 1602697,
       "assets": 5820420,
       "data": 165246,
-      "shell": 367097
+      "shell": 372039
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "54d87cdeccab3080bda1a4a760e96ff99903896cd23a22643bfea8fb7593ea58"
+    "hash": "4abaa288c9d097498b596e58cc6093a08dc23b4ba26a4120c5706bae10f937bf"
   },
   "modules": [
     {
@@ -689,8 +689,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 24217,
-      "sha256": "7965ae7b015eeb7099c8438bbeb5c967fefbe8e17ec7c885e216d19d84f9eb11"
+      "bytes": 25011,
+      "sha256": "0cc75fe80fae51fab56ce662d1db0e1e298ce38dd3ec12f5c6b69b903e6cd884"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -979,6 +979,12 @@
       "type": "docs",
       "bytes": 4535,
       "sha256": "baa7a07476ae89f775d0930b1917d781c68283c6d72781f9d23689457611f0dc"
+    },
+    {
+      "path": "docs/decisions/2026-12-18-dsh-open-debts.md",
+      "type": "docs",
+      "bytes": 7027,
+      "sha256": "388a77763e19d3f17fba98f4244b32fa3876683284269d4fff163b9e03cdb18f"
     },
     {
       "path": "docs/decisions/2026-12-18-expert-gate.md",
@@ -1839,6 +1845,12 @@
       "sha256": "1d2bc73321421e74428fdc1cb53ae1756297ddcdbf500c85e4ee4dd784a30bdf"
     },
     {
+      "path": "docs/history/2026-12-18-spiral-dispatcher-stage1.md",
+      "type": "docs",
+      "bytes": 3398,
+      "sha256": "52c967a7f4ee9538af3db0fbd2e5986a2bf78b0996c1be039257da728dbe0a0e"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -2357,8 +2369,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 181570,
-      "sha256": "cf486e75c2764fc59f4558f8b6a81175c3f522d3c214c38693a60bb01f7417d6"
+      "bytes": 181912,
+      "sha256": "5cb9be94592760a2957a09bb288047e3082d486b7340a45f84f140606ad7cbeb"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3053,8 +3065,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 35428,
-      "sha256": "3e1b2648acd4d6a410e51de04df18ff5b9ce3bb63637a51065a8c9ac58cda46e"
+      "bytes": 36222,
+      "sha256": "978bff8000c8bba14dc408a72d4c00d07ba216a564235b1c3d346237e94ff8bb"
     },
     {
       "path": "docs/preflight.md",
@@ -3665,8 +3677,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 101664,
-      "sha256": "750589707d3b46840641831436ee57619d0a7c5ac5d4c6c66c6825f9208227a6"
+      "bytes": 101922,
+      "sha256": "630d51fa257336d7f5739aeb225a1bf2206ed93c0302557b8a4fe7a681b5075a"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5475,6 +5487,12 @@
       "sha256": "ca300b723361a2f02acb3795f0bb5c027e14e831bf70c15cfdc21dbed8f681d8"
     },
     {
+      "path": "docs/sessions/2026-12-18-dsh-debts.md",
+      "type": "docs",
+      "bytes": 4819,
+      "sha256": "3d92304a27134b4ca821f2330b0f0577711c0137d76af303e74b9662b9877b12"
+    },
+    {
       "path": "docs/sessions/2026-12-18-expert-gate.md",
       "type": "docs",
       "bytes": 6366,
@@ -5543,8 +5561,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 48334,
-      "sha256": "364f24b3474ecf88cb95a4c65a908f414d2a44aa786d33ad8c35f2886e8b1650"
+      "bytes": 48534,
+      "sha256": "9dfb4873581dd110a17c2461258b50f5308f3b4b5d27cb74bc7f68df38226607"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12079,6 +12097,12 @@
       "type": "code",
       "bytes": 2106,
       "sha256": "5b16ed0a7096e951643f8502e5302a9509011fb4925419769805029f87d3ae79"
+    },
+    {
+      "path": "scripts/dsh-spiral-home-deploy.sh",
+      "type": "shell",
+      "bytes": 4942,
+      "sha256": "dc5c73a681779055fb72ebf50e6b228100b1917dd9d1b5e62a0ea2cd46413e3e"
     },
     {
       "path": "scripts/dsh-upstream-canary.mjs",
