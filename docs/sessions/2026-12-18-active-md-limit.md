@@ -23,7 +23,7 @@ guards: pending
 ## Проверки
 - `node --test scripts/sessions-index.test.mjs scripts/sessions-archive-merged.test.mjs scripts/check-session-card.test.mjs` — 31/31.
 - `scripts-catalog --check`, `maps-sync --check`, `inventory --check`, `check-session-card --all` — ок.
-- Портал: `portal-sync --check` — ок (источники меняются самим PR); `pr-ready` — чисто.
+Портал: `portal-sync --check` — ок (источники меняются самим PR); `pr-ready` — чисто.
 ## Сомнения
 - выборка PR 10 страниц: старые вне выборки не трогаются, предупреждение выводится; общие `active.md`/реестр — rebase.
 ## Публикация

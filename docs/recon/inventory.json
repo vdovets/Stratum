@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:41:36.730Z",
-  "commit": "c5ff7039",
+  "generatedAt": "2026-12-18T17:41:48.495Z",
+  "commit": "8454510b",
   "totals": {
     "files": 2276,
-    "bytes": 21417296,
+    "bytes": 21417294,
     "byType": {
       "docs": 1051,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8081216,
+      "docs": 8081214,
       "other": 225645,
       "config": 783817,
       "code": 4294828,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "efcb26d4b3d78bd11808e43de868a2f9baba4c6a1b8510cbba1b8889b3920f31"
+    "hash": "cb785609c38cf7811fa9e6bdd1401bc022551786850b46c1c674544e16972102"
   },
   "modules": [
     {
@@ -5609,8 +5609,8 @@
     {
       "path": "docs/sessions/2026-12-18-active-md-limit.md",
       "type": "docs",
-      "bytes": 2363,
-      "sha256": "eb48dcbd98a771687d86c01afae28686325c719bba9e104f7e3cb6d2b3e306bf"
+      "bytes": 2361,
+      "sha256": "8fa3f3949ce99bfce70b833413ae03d6a762f8e55a702c1b1c797375da5d4be1"
     },
     {
       "path": "docs/sessions/2026-12-18-card-before-code.md",
