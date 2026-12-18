@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:07:11.509Z",
-  "commit": "f30b5774",
+  "generatedAt": "2026-12-18T18:08:11.871Z",
+  "commit": "2af90386",
   "totals": {
     "files": 2288,
-    "bytes": 21490038,
+    "bytes": 21491315,
     "byType": {
       "docs": 1061,
       "other": 35,
@@ -16,13 +16,13 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8127957,
+      "docs": 8128148,
       "other": 225645,
       "config": 784654,
       "code": 4295591,
       "tests": 1677578,
       "assets": 5820420,
-      "data": 167938,
+      "data": 169024,
       "shell": 390255
     },
     "modules": 38,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "06a5e03b884229064d1e292434aaa0c1cb3208061a2eb40429ab501cc7a73f88"
+    "hash": "042b4dba01cf44fa3ca2d1fde6baf30fa3e4a1b47151d6605124fb17446bb978"
   },
   "modules": [
     {
@@ -5663,8 +5663,8 @@
     {
       "path": "docs/sessions/2026-12-18-dns-resolver-timeout.md",
       "type": "docs",
-      "bytes": 2270,
-      "sha256": "76c25b71b162e3b94b5502f46605ff7d4041156bbc032f4f0198a9fa38e22f96"
+      "bytes": 2461,
+      "sha256": "9ac75c072333a9702516ac4d247a9facf7cf408de5c85047d8bd0e6c5d1852f5"
     },
     {
       "path": "docs/sessions/2026-12-18-dsh-debts.md",
@@ -5915,8 +5915,8 @@
     {
       "path": "docs/spiral/incidents/2026-12.jsonl",
       "type": "data",
-      "bytes": 154066,
-      "sha256": "3297d2c3c44f07b3a372cb876de191b2901f3ffdc5c755b5e4ad19464ee5a001"
+      "bytes": 155152,
+      "sha256": "2ae0bef0a00994b9c5545c2c7aae76d5c0c0ccece3c8fd855c08b2c6e21ac231"
     },
     {
       "path": "docs/spiral/incidents/README.md",

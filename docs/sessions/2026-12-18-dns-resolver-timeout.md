@@ -7,7 +7,7 @@ status: в работе
 state: active
 last-touched: 2026-12-18
 date: 2026-12-18
-guards: pending
+guards: логик 3 (P1 0), навигатор 4 (P1 0), методист 3 (P1 0)
 приёмка: 7 вопросов, написаны до кода (inbox/acceptance/2026-12-18-dns-resolver-timeout.md)
 долгов заведено: 0 / в очередь: 0
 ---
@@ -24,7 +24,7 @@ guards: pending
 - `node --test scripts/npm-upstream-keepalive.test.mjs` — 16/16; `bash -n` — ок.
 - `pr-ready`, `portal-sync`, `inventory`, `scripts-catalog`, `maps-sync` — ок.
 ## Сомнения
-- live-применение NPM не выполнялось (нужно «да»); `docs/network-dns.md` занят соседом (session-3811), не трогал.
+- live-применение NPM не выполнялось (нужно «да»); `docs/network-dns.md` занят соседом (session-3811), не трогал; общие `active.md`/recon свёл после rebase, заявку не расширял (занято соседом).
 ## Публикация
 нет
 ## Дифф
