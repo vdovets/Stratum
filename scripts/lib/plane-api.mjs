@@ -6,6 +6,9 @@
 //   PLANE_API_KEY=<PAT из Workspace settings → API tokens>
 //
 // Переменные окружения с теми же именами главнее файла (удобно для разового прогона).
+// Slug может переопределить потребитель: дайджест берёт `workspaceSlug` из
+// infra/plane/hook/notify.json, потому что после миграции 12.12 файл секретов
+// ещё помнит удалённое пространство `stratum`.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
