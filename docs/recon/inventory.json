@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T16:39:47.437Z",
-  "commit": "6744b54f",
+  "generatedAt": "2026-12-18T16:43:33.547Z",
+  "commit": "c8d225f6",
   "totals": {
-    "files": 2253,
-    "bytes": 21365021,
+    "files": 2254,
+    "bytes": 21369903,
     "byType": {
-      "docs": 1035,
+      "docs": 1036,
       "other": 35,
       "config": 262,
       "code": 437,
@@ -16,9 +16,9 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8082048,
+      "docs": 8086687,
       "other": 224935,
-      "config": 779842,
+      "config": 780085,
       "code": 4274070,
       "tests": 1646268,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "7a9f927e621ff58283f2a4ebc5e3d476cc4b4077d0466a9bf8f4fc52f9b4acc5"
+    "hash": "90bc90e4e6b45a73eaa5cfd597da82c92f1314f4c97c562e88020aec43d6f50b"
   },
   "modules": [
     {
@@ -1881,6 +1881,12 @@
       "sha256": "93adc75f5425161f64891044c054cc20f18b6fbc51a89cce48426f4296c87bf4"
     },
     {
+      "path": "docs/history/2026-12-18-session-ai-review-session1e5fb.md",
+      "type": "docs",
+      "bytes": 4639,
+      "sha256": "bb39f915bbd56e1c39e5672b4698211f2ad816816ddaab7c0a87d4cdd6d409b5"
+    },
+    {
       "path": "docs/history/2026-12-18-session-ai-review-session32fd6.md",
       "type": "docs",
       "bytes": 4814,
@@ -3035,8 +3041,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 29208,
-      "sha256": "092b03540cbcb6e0d470eb8baddad650e40f8b0b5d8d868d9a6b77a0fc661e10"
+      "bytes": 29451,
+      "sha256": "a98bc05812d4f99d2cdbbb4166b781deb30a57259a9e63dc417fefa8adf57116"
     },
     {
       "path": "docs/portal/rules.md",
