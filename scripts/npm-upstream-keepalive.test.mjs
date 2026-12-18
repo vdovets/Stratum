@@ -214,11 +214,14 @@ test('check catches wrong resolver_timeout value and apply replaces it', () => {
 test('check catches external resolver in nginx -T dump', () => {
   const root = setup()
   assert.equal(run(root, ['--apply']).status, 0)
-  const r = run(root, ['--check'], {
-    NPM_NGINX_DUMP_CMD: "printf 'resolver 127.0.0.11 ipv6=off;\\nresolver 8.8.8.8;\\n'",
-  })
-  assert.notEqual(r.status, 0)
-  assert.match(r.stdout + r.stderr, /resolver вне Docker DNS/)
+  for (const dump of [
+    "printf 'resolver 127.0.0.11 ipv6=off;\\nresolver 8.8.8.8;\\n'",
+    "printf 'resolver 127.0.0.11 8.8.8.8;\\n'",
+  ]) {
+    const r = run(root, ['--check'], { NPM_NGINX_DUMP_CMD: dump })
+    assert.notEqual(r.status, 0, dump)
+    assert.match(r.stdout + r.stderr, /resolver вне Docker DNS/)
+  }
 })
 
 test('rollback without backups fails with clear message', () => {

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:04:10.730Z",
-  "commit": "b8dbfa67",
+  "generatedAt": "2026-12-18T18:06:59.277Z",
+  "commit": "148082d0",
   "totals": {
     "files": 2288,
-    "bytes": 21489472,
+    "bytes": 21490220,
     "byType": {
       "docs": 1061,
       "other": 35,
@@ -16,14 +16,14 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8127958,
+      "docs": 8128139,
       "other": 225645,
       "config": 784654,
       "code": 4295591,
-      "tests": 1677481,
+      "tests": 1677578,
       "assets": 5820420,
       "data": 167938,
-      "shell": 389785
+      "shell": 390255
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2c229a5b22e9f8cea5bf29ac3aa7b722ac4e1df2d219cb6e4edb46f6d0a1d5d2"
+    "hash": "6bcf94fb434ce872478ce30d623a5583613cde005da140eb69633d7288df0524"
   },
   "modules": [
     {
@@ -5663,8 +5663,8 @@
     {
       "path": "docs/sessions/2026-12-18-dns-resolver-timeout.md",
       "type": "docs",
-      "bytes": 2089,
-      "sha256": "b81d436f73ca9bcd6b20b4d7a2655aac8fff62262d607bcf136ac648b25b62f5"
+      "bytes": 2270,
+      "sha256": "76c25b71b162e3b94b5502f46605ff7d4041156bbc032f4f0198a9fa38e22f96"
     },
     {
       "path": "docs/sessions/2026-12-18-dsh-debts.md",
@@ -13253,14 +13253,14 @@
     {
       "path": "scripts/npm-upstream-keepalive.sh",
       "type": "shell",
-      "bytes": 15754,
-      "sha256": "16cde1ded6415c3b22a80b702c967d0d79780d4ec99a975b04bd9b68367ad6c4"
+      "bytes": 16224,
+      "sha256": "b989c23b03b26ce43e91ec1e467082d008ee7704a7df148f3950c1b1c0432a2c"
     },
     {
       "path": "scripts/npm-upstream-keepalive.test.mjs",
       "type": "tests",
-      "bytes": 12612,
-      "sha256": "132a14ac085e1c73c51600bf3ab20a02f0a8056d285d2a7745ba889858635ea8"
+      "bytes": 12709,
+      "sha256": "4fad8e3e4e4b8fbfe47867b91042eba926e105d05024d46ba9614f555f6f511c"
     },
     {
       "path": "scripts/one-gate.mjs",

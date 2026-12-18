@@ -15,6 +15,8 @@ guards: pending
 ## Цель и контракт
 Цель: `scripts/npm-upstream-keepalive.sh` добавляет и проверяет `resolver_timeout 2s;` в `http_top.conf`.
 Контракт: apply/check/rollback/idempotent покрыты тестами; live NPM не менялся.
+## План
+1. Скрипт/тесты/доки — done; 2. `nginx -T` и замена другого значения — done; 3. стражи/PR/автомердж — pending.
 ## Сделано
 - `npm-upstream-keepalive.sh`: `resolver_timeout 2s;` в `http_top.conf` (apply/замена/откат), `--check` ловит отсутствие/другое значение и внешний `resolver` в `nginx -T` (только 127.0.0.11).
 - `docs/npm-upstream-keepalive.md`: директива, проверка, пометка «live ждёт да».

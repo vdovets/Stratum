@@ -148,6 +148,35 @@ http_top_has_timeout_file() {
   ' "$1"
 }
 http_top_has_timeout() { http_top_has_timeout_file "$HTTP_TOP"; }
+http_top_replace_timeout_file() {
+  awk -v want="$RESOLVER_TIMEOUT" '
+    {
+      line=$0; trimmed=line; sub(/^[[:space:]]+/, "", trimmed)
+      if (depth == 0 && trimmed ~ /^resolver_timeout[[:space:]]/) print want; else print
+      opens=gsub(/\{/, "{"); closes=gsub(/\}/, "}"); depth += opens - closes
+    }
+  ' "$1"
+}
+resolver_dump_ok() {
+  printf '%s\n' "$1" | awk '
+    {
+      line=$0; sub(/#.*/, "", line)
+      n=split(line, tok, /[[:space:];]+/)
+      for (i=1; i<=n; i++) {
+        if (tok[i] == "resolver") {
+          found=1; cnt=0
+          for (j=i+1; j<=n; j++) {
+            t=tok[j]; if (t == "") continue
+            if (t ~ /=/) continue
+            cnt++; if (t != "127.0.0.11") bad=1
+          }
+          if (cnt == 0) bad=1
+        }
+      }
+    }
+    END { exit (found && !bad) ? 0 : 1 }
+  '
+}
 
 check_state() {
   local bad=0 f base up patched=0 dynamic=0 total=0
@@ -179,11 +208,8 @@ check_state() {
   if ! dump=$(nginx_dump 2>/dev/null); then
     echo "drift: nginx -T не выполнен — resolver не проверить"; bad=1
   else
-    if ! printf '%s\n' "$dump" | grep -Eq '^[[:space:]]*resolver[[:space:]]+127\.0\.0\.11([[:space:];]|$)'; then
-      echo "drift: в nginx -T нет resolver 127.0.0.11"; bad=1
-    fi
-    if printf '%s\n' "$dump" | grep -E '^[[:space:]]*resolver[[:space:]]' | grep -Ev '^[[:space:]]*resolver[[:space:]]+127\.0\.0\.11([[:space:];]|$)' | grep -q .; then
-      echo "drift: в nginx -T resolver вне Docker DNS (127.0.0.11)"; bad=1
+    if ! resolver_dump_ok "$dump"; then
+      echo "drift: в nginx -T resolver вне Docker DNS (127.0.0.11) или отсутствует"; bad=1
     fi
   fi
   if grep -Eq '^[[:space:]]*resolver[[:space:]]' "$UPSTREAMS" 2>/dev/null; then echo "drift: resolver в upstreams.conf (дубль с resolver NPM)"; bad=1; fi
@@ -255,7 +281,7 @@ do_apply() {
   if [ "$need_include" -eq 1 ] || [ "$need_timeout" -eq 1 ]; then
     http_changed=1
     if [ "$need_timeout" -eq 1 ] && grep -Eq '^[[:space:]]*resolver_timeout[[:space:]]' "$HTTP_TOP"; then
-      sed "s/^[[:space:]]*resolver_timeout[[:space:]].*/resolver_timeout ${RESOLVER_TIMEOUT_VALUE};/" "$HTTP_TOP" > "$tmp/http_top.base"
+      http_top_replace_timeout_file "$HTTP_TOP" > "$tmp/http_top.base"
     else
       cp "$HTTP_TOP" "$tmp/http_top.base"
     fi
