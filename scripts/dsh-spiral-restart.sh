@@ -124,12 +124,20 @@ restore_backup() {
     rm -rf "$tmp"
     return 1
   fi
-  rm -rf "$LIVE"
-  if ! mv "$tmp" "$LIVE"; then
-    echo "откат: не удалось заменить $LIVE (восстановите из $BAK вручную)"
+  local old="$LIVE.old.$"
+  rm -rf "$old"
+  if ! mv "$LIVE" "$old"; then
+    echo "откат: не удалось отложить текущее дерево $LIVE"
     rm -rf "$tmp"
     return 1
   fi
+  if ! mv "$tmp" "$LIVE"; then
+    echo "откат: не удалось заменить $LIVE — возвращаю прежнее дерево"
+    mv "$old" "$LIVE" || true
+    rm -rf "$tmp"
+    return 1
+  fi
+  rm -rf "$old"
   echo "откат выполнен из $BAK; версия $v; рестарт DSH — отдельно"
   return 0
 }
@@ -191,14 +199,19 @@ else
   if restore_backup; then rb=1; else echo "rollback restore failed"; fi
   ok2=0
   guard_blocked=0
+  do_restart=0
   if [ "$rb" = "1" ]; then
-    if guard_check blind; then
+    state=$(docker inspect dsh --format '{{.State.Status}}' 2>/dev/null || true)
+    if [ "$state" = "running" ]; then
+      if guard_check blind; then do_restart=1; else guard_blocked=1; echo "guard refused rollback restart — live tree restored, restart deferred"; fi
+    else
+      echo "container is not running (${state:-unknown}) — rollback restart without guard"
+      do_restart=1
+    fi
+    if [ "$do_restart" = "1" ]; then
       docker restart dsh >/dev/null
       echo "rollback restarted $(now)"
       if wait_running; then ok2=1; fi
-    else
-      guard_blocked=1
-      echo "guard refused rollback restart — live tree restored, restart deferred"
     fi
   fi
   write_status "{\"ok\":false,\"ts\":\"$(now)\",\"rolled_back\":$(bool "$rb"),\"rollback_ok\":$(bool "$([ "$rb" = "1" ] && [ "$ok2" = "1" ] && echo 1 || echo 0)"),\"guard_blocked\":$(bool "$guard_blocked"),\"version\":\"$(json_escape "$VERSION")\",\"rolled_back_to\":\"$(json_escape "$prev_version")\"}"
