@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:56:11.338Z",
-  "commit": "bedcef66",
+  "generatedAt": "2026-12-18T17:56:15.075Z",
+  "commit": "800c5382",
   "totals": {
     "files": 2287,
-    "bytes": 21482314,
+    "bytes": 21482320,
     "byType": {
       "docs": 1060,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 97
     },
     "typeBytes": {
-      "docs": 8124621,
+      "docs": 8124627,
       "other": 225645,
       "config": 784654,
       "code": 4295591,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8fa89dcf1590530e2a07892a28bebac1658774be49828a83fd5cb584b7411383"
+    "hash": "dd0252efffd1229bc1319a4fb9be520d960beebdb113865b079f673f6aac7ba2"
   },
   "modules": [
     {
@@ -5633,8 +5633,8 @@
     {
       "path": "docs/sessions/2026-12-18-c2-access.md",
       "type": "docs",
-      "bytes": 3117,
-      "sha256": "57ea9775e00cf6744fe16a6d00500b9f99c14b005337bfccc9fa80371f8cbf06"
+      "bytes": 3121,
+      "sha256": "44e6a0469c6fcc1a7caa6122aabe307c805ced45ad65f3dc34aa05e6874ad6f2"
     },
     {
       "path": "docs/sessions/2026-12-18-card-before-code.md",
@@ -5843,8 +5843,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2008,
-      "sha256": "0b705ad740cfcafaf9ddef7195ca8de83128bb57d34ec6828fb1f48372ee58a6"
+      "bytes": 2010,
+      "sha256": "17008cd79969250ed17610b851c16b20f8819c63981aeed2c98a9d33a4739e2d"
     },
     {
       "path": "docs/share-sheet-ios.md",
