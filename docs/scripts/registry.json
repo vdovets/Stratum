@@ -944,6 +944,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/dsh-spiral-home-deploy.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Выкладка Spiral UI в живое дерево /workspace/infra/spiral-home с бэкапом,",
+      "switchIds": []
+    },
+    {
       "path": "scripts/dsh-upstream-canary.mjs",
       "kind": "node",
       "group": "скрипт",
