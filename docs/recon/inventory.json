@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T16:31:01.054Z",
-  "commit": "3ec086de",
+  "generatedAt": "2026-12-18T16:33:31.436Z",
+  "commit": "29d3aba7",
   "totals": {
-    "files": 2246,
-    "bytes": 21314097,
+    "files": 2247,
+    "bytes": 21320071,
     "byType": {
-      "docs": 1032,
+      "docs": 1033,
       "other": 35,
       "config": 260,
       "code": 436,
@@ -16,11 +16,11 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8073099,
+      "docs": 8075360,
       "other": 224935,
       "config": 778275,
-      "code": 4247488,
-      "tests": 1632442,
+      "code": 4249506,
+      "tests": 1634137,
       "assets": 5820420,
       "data": 165246,
       "shell": 372192
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2b8f383565e004fb8bd978c173be8b59eacf077990bf811c9b0543f2e36a184d"
+    "hash": "053a1c829aeed320f64d502f3b46be76a6ac997ed23c93e52c22b3b77309861c"
   },
   "modules": [
     {
@@ -2441,8 +2441,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 184492,
-      "sha256": "e17fbcb9547f54ec3c5367cae3a281ed33b93596b79dd94717ee182d7d28bfe9"
+      "bytes": 184533,
+      "sha256": "8ea864c28c916760e556388b3afbcb0b71b1aa9b516d05dcec664c461de8717e"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -5565,6 +5565,12 @@
       "sha256": "ca300b723361a2f02acb3795f0bb5c027e14e831bf70c15cfdc21dbed8f681d8"
     },
     {
+      "path": "docs/sessions/2026-12-18-debts-491.md",
+      "type": "docs",
+      "bytes": 2022,
+      "sha256": "f1257b4d632777ce12fc52e71bdaafc3ff13e3a84e4b7d7180ee1dc110cf8646"
+    },
+    {
       "path": "docs/sessions/2026-12-18-dsh-debts.md",
       "type": "docs",
       "bytes": 5058,
@@ -5675,8 +5681,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 49283,
-      "sha256": "53f92a38611788dec80c980dab9830c031fa274d30b09b370a0b8f9fd92804d2"
+      "bytes": 49481,
+      "sha256": "9afac70eeebeeba61d458de13a6eb8ddcecfa91fa21c1629d4f03dd2607b0ce3"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12617,14 +12623,14 @@
     {
       "path": "scripts/knowledge-map.mjs",
       "type": "code",
-      "bytes": 24916,
-      "sha256": "22e2a5eb05191dc858bcff42aefa7cf2522eb75fb0f30cb37995839c2dfe4583"
+      "bytes": 26934,
+      "sha256": "eafe9e0af5cc55303b46f147eba1bbe68e7f231fa1c24bc7fc862d5f5d8489e1"
     },
     {
       "path": "scripts/knowledge-map.test.mjs",
       "type": "tests",
-      "bytes": 5339,
-      "sha256": "2da3d20fed420158a0976889b02ae4958fdf6ec050f7fd52b8b3165e8c4fa994"
+      "bytes": 7034,
+      "sha256": "869e04ed528a4e66002ded2848e9b2472c8074dfea2b4925a0d3caae1dd2cfb2"
     },
     {
       "path": "scripts/kuma-fix-legacy.sh",
