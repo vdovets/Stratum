@@ -23,6 +23,8 @@ services:
         max-file: "3"
     security_opt:
       - no-new-privileges:true
+    # C5 R-28: тест-бот не должен уморить хост OOM (было 0 = unlimited).
+    mem_limit: 1g
     networks:
       - proxy_net
 

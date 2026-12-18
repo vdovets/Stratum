@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Ежеквартальная проверка восстановления из restic (0 ИИ): restore latest в /tmp,
-# проверка целостности counter.db и sha256, замер времени; прод не меняется.
+# Регулярная проверка восстановления из бэкапов (0 ИИ): restore latest restic-файлов
+# в /tmp, проверка целостности counter.db и sha256, замер времени; затем (C3) проверка
+# восстановлением логических дампов Plane/BTC в scratch-базы и sha256 MinIO-зеркала.
+# Прод-данные не меняются (scratch-БД удаляется после проверки).
 # Запуск на хосте (root): /usr/local/bin/restore-drill.sh
 # Переменные для тестов/ручного запуска: RESTORE_DRILL_REPO, RESTORE_DRILL_PASSWORD_FILE,
-# RESTORE_DRILL_RESTIC, RESTORE_DRILL_STATE_DIR, RESTORE_DRILL_REPORT.
+# RESTORE_DRILL_RESTIC, RESTORE_DRILL_STATE_DIR, RESTORE_DRILL_REPORT, RESTORE_DRILL_DATA=0 (без docker).
 set -uo pipefail
 
 REPO="${RESTORE_DRILL_REPO:-/opt/backups/restic}"
@@ -88,8 +90,74 @@ PY
   then db_ok=yes; fi
 fi
 
+# 2. Логические дампы БД (C3): restore в scratch-базу, прод-база не трогается.
+plane_ok=skip; btc_ok=skip; plane_note="-"; btc_note="-"
+if [ "${RESTORE_DRILL_DATA:-1}" = 1 ] && command -v docker >/dev/null 2>&1; then
+  names=$(docker ps --format '{{.Names}}' 2>/dev/null || true)
+
+  pd=$(ls -1t /opt/stacks/plane/backups/plane-*.dump 2>/dev/null | head -1 || true)
+  if [ -n "$pd" ] && printf '%s\n' "$names" | grep -qx plane-plane-db-1; then
+    if docker exec -i plane-plane-db-1 pg_restore -l < "$pd" >/dev/null 2>&1 \
+      && printf '%s\n' 'DROP DATABASE IF EXISTS plane_restore_drill;' 'CREATE DATABASE plane_restore_drill;' \
+         | docker exec -i plane-plane-db-1 sh -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -q' >/dev/null 2>&1 \
+      && docker exec -i plane-plane-db-1 sh -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec pg_restore -U "$POSTGRES_USER" -d plane_restore_drill --no-owner --no-privileges' < "$pd" >"$tmp/plane-restore.log" 2>&1; then
+      pn=$(printf '%s\n' "select count(*) from information_schema.tables where table_schema='public';" \
+        | docker exec -i plane-plane-db-1 sh -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec psql -U "$POSTGRES_USER" -d plane_restore_drill -tA' 2>/dev/null | tr -d ' ')
+      if [ "${pn:-0}" -gt 0 ]; then plane_ok=yes; plane_note="tables=$pn"; else plane_ok=no; plane_note="tables=0"; fi
+    else
+      plane_ok=no; plane_note="restore failed ($(basename "$pd"))"
+    fi
+    printf '%s\n' 'DROP DATABASE IF EXISTS plane_restore_drill;' \
+      | docker exec -i plane-plane-db-1 sh -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec psql -U "$POSTGRES_USER" -d postgres -q' >/dev/null 2>&1 || true
+  elif [ -z "$pd" ]; then
+    plane_ok=no; plane_note="нет дампа /opt/stacks/plane/backups/plane-*.dump"
+  fi
+
+  bd=$(ls -1t /opt/stacks/btc/backup/crypto-*.dump 2>/dev/null | head -1 || true)
+  if [ -n "$bd" ] && printf '%s\n' "$names" | grep -qx btc-db; then
+    if docker exec -i btc-db pg_restore -l < "$bd" >/dev/null 2>&1 \
+      && docker exec btc-db psql -U crypto -d postgres -q -c 'DROP DATABASE IF EXISTS crypto_restore_drill' -c 'CREATE DATABASE crypto_restore_drill' >/dev/null 2>&1 \
+      && docker exec -i btc-db pg_restore -U crypto -d crypto_restore_drill --no-owner --no-privileges < "$bd" >"$tmp/btc-restore.log" 2>&1; then
+      bn=$(docker exec btc-db psql -U crypto -d crypto_restore_drill -tAc "select count(*) from information_schema.tables where table_schema='public'" 2>/dev/null | tr -d ' ')
+      if [ "${bn:-0}" -gt 0 ]; then btc_ok=yes; btc_note="tables=$bn"; else btc_ok=no; btc_note="tables=0"; fi
+    else
+      btc_ok=no; btc_note="restore failed ($(basename "$bd"))"
+    fi
+    docker exec btc-db psql -U crypto -d postgres -q -c 'DROP DATABASE IF EXISTS crypto_restore_drill' >/dev/null 2>&1 || true
+  elif [ -z "$bd" ]; then
+    btc_ok=no; btc_note="нет дампа /opt/stacks/btc/backup/crypto-*.dump"
+  fi
+fi
+
+# 3. MinIO-зеркало (C3): sha256-манифест + число файлов против живого бакета.
+minio_ok=skip; minio_note="-"
+if [ "${RESTORE_DRILL_DATA:-1}" = 1 ]; then
+  if [ ! -d /opt/stacks/plane/backups/minio/latest ]; then
+    minio_ok=no; minio_note="нет зеркала /opt/stacks/plane/backups/minio/latest"
+  else
+    md=/opt/stacks/plane/backups/minio
+    mf=$(find "$md/latest" -type f | wc -l | tr -d ' ')
+    if [ -f "$md/latest.sha256" ] && ( cd "$md/latest" && sha256sum -c ../latest.sha256 --quiet ) >"$tmp/minio-sha.log" 2>&1; then
+      live_obj="?"
+      if command -v docker >/dev/null 2>&1 && printf '%s\n' "${names:-}" | grep -qx plane-plane-minio-1; then
+        live_obj=$(docker exec plane-plane-minio-1 sh -c 'mc alias set local http://localhost:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null 2>&1; mc ls --recursive local/uploads | wc -l' 2>/dev/null | tr -d ' ')
+      fi
+      if [ "$live_obj" = "?" ]; then
+        minio_ok=yes; minio_note="files=$mf sha256=ok (live не проверен)"
+      elif [ "$mf" -eq "$live_obj" ]; then
+        minio_ok=yes; minio_note="files=$mf sha256=ok live=$live_obj"
+      else
+        minio_ok=no; minio_note="files=$mf live=$live_obj"
+      fi
+    else
+      minio_ok=no; minio_note="sha256 не совпал"
+    fi
+  fi
+fi
+
 ok=no
-if [ "${#missing[@]}" -eq 0 ] && [ "${#FILES[@]}" -eq "$restored" ] && [ "$db_ok" = yes ]; then ok=yes; res=PASS; fi
+if [ "${#missing[@]}" -eq 0 ] && [ "${#FILES[@]}" -eq "$restored" ] && [ "$db_ok" = yes ] \
+   && [ "$plane_ok" != no ] && [ "$btc_ok" != no ] && [ "$minio_ok" != no ]; then ok=yes; res=PASS; fi
 
 mkdir -p "$(dirname "$REPORT")" "$STATE_DIR" 2>/dev/null || true
 {
@@ -99,16 +167,19 @@ mkdir -p "$(dirname "$REPORT")" "$STATE_DIR" 2>/dev/null || true
   echo "- Снимок: ${snap_id:-?} (${snap_time:-?})"
   echo "- Длительность: ${dur} с; восстановлено файлов: ${restored}/${#FILES[@]}; объём: ${bytes} Б"
   echo "- Целостность counter.db: $db_ok"
+  echo "- Plane Postgres (scratch-база): $plane_ok ($plane_note)"
+  echo "- BTC Postgres (scratch-база): $btc_ok ($btc_note)"
+  echo "- MinIO mirror (sha256/объекты): $minio_ok ($minio_note)"
   echo
   echo "## Файлы"
   for c in "${compare[@]}"; do echo "- $c"; done
   if [ "${#missing[@]}" -gt 0 ]; then echo; echo "## Не восстановлены"; for f in "${missing[@]}"; do echo "- $f"; done; fi
 } > "$REPORT" 2>/dev/null || true
 
-printf '{"at":"%s","result":"%s","snapshot":"%s","seconds":%s,"files":%s,"bytes":%s,"db_integrity":"%s"}\n' \
-  "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$res" "${snap_id:-}" "$dur" "$restored" "$bytes" "$db_ok" \
+printf '{"at":"%s","result":"%s","snapshot":"%s","seconds":%s,"files":%s,"bytes":%s,"db_integrity":"%s","plane_db":"%s","btc_db":"%s","minio":"%s"}\n' \
+  "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$res" "${snap_id:-}" "$dur" "$restored" "$bytes" "$db_ok" "$plane_ok" "$btc_ok" "$minio_ok" \
   > "$STATE_DIR/restore-drill.json" 2>/dev/null || true
 
-echo "restore-drill: $res snapshot=${snap_id:-?} seconds=$dur files=$restored/$#FILES bytes=$bytes db=$db_ok report=$REPORT"
-[ "$ok" = yes ] || { echo "restore-drill: есть пропущенные файлы или сбой integrity_check" >&2; exit 1; }
+echo "restore-drill: $res snapshot=${snap_id:-?} seconds=$dur files=$restored/$#FILES bytes=$bytes db=$db_ok plane=$plane_ok btc=$btc_ok minio=$minio_ok report=$REPORT"
+[ "$ok" = yes ] || { echo "restore-drill: есть пропущенные файлы или сбой проверки данных" >&2; exit 1; }
 exit 0

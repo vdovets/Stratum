@@ -21,6 +21,24 @@
       "note": "TimescaleDB → дамп перед бэкапом"
     },
     {
+      "id": "plane-db-dump",
+      "title": "Дамп БД Plane",
+      "kind": "host",
+      "unit": "plane-db-dump.timer",
+      "schedule": "ежедневно 03:00",
+      "command": "systemd: plane-db-dump.service",
+      "note": "pg_dump -Fc Plane + pg_restore -l; ретенция 7; входит в restic (C3 R-28)"
+    },
+    {
+      "id": "plane-minio-mirror",
+      "title": "Зеркало MinIO Plane",
+      "kind": "host",
+      "unit": "plane-minio-mirror.timer",
+      "schedule": "ежедневно 03:05",
+      "command": "systemd: plane-minio-mirror.service",
+      "note": "mc mirror uploads → /opt/stacks/plane/backups/minio + sha256 (C3 R-28)"
+    },
+    {
       "id": "geoip",
       "title": "GeoIP update",
       "kind": "host",

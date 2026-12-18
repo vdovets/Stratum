@@ -1,8 +1,8 @@
 [Unit]
-Description=Quarterly restore drill (Jan/Apr/Jul/Oct 15 at 04:30)
+Description=Monthly restore drill (15th at 04:30): restic files + Plane/BTC scratch restore + MinIO mirror
 
 [Timer]
-OnCalendar=*-01,04,07,10-15 04:30:00
+OnCalendar=*-*-15 04:30:00
 Persistent=true
 Unit=restore-drill.service
 

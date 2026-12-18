@@ -56,12 +56,44 @@ function fmtPorts(c) {
   return out.sort().join(',') || '-'
 }
 
+/** Пути файлового restic-бэкапа (infra/backup/stratum-backup.sh, BACKUP_PATHS). */
+export const RESTIC_BACKUP_PATHS = [
+  '/opt/stacks',
+  '/srv/stratum/volume',
+  '/opt/ops-runner',
+  '/usr/local/bin',
+  '/etc/systemd/system',
+  '/root/.config/rclone',
+]
+
+function fmtMem(bytes) {
+  if (!bytes) return '-'
+  const g = bytes / 1073741824
+  if (g >= 1) return (g % 1 === 0 ? String(g) : g.toFixed(1)) + 'g'
+  return Math.round(bytes / 1048576) + 'm'
+}
+
+function fmtCpu(nano) {
+  if (!nano) return '-'
+  return String(Number((nano / 1e9).toFixed(2)))
+}
+
+function envKeys(c) {
+  const keys = (c?.Config?.Env || []).map((e) => String(e).split('=')[0]).filter(Boolean).sort()
+  return keys.join(', ') || '-'
+}
+
+function volumeMounts(c) {
+  return (c?.Mounts || []).filter((m) => m?.Type === 'volume')
+}
+
 function fmtContainer(c) {
   const labels = c?.Config?.Labels || {}
   const group = labels['com.docker.compose.project'] || '(none)'
   const name = String(c?.Name || '').replace(/^\//, '')
   const service = labels['com.docker.compose.service'] || name
   const mounts = c?.Mounts || []
+  const hc = c?.HostConfig || {}
   const sock = mounts.some((m) => m?.Destination === '/var/run/docker.sock'
     || /docker\.sock$/.test(String(m?.Source || '')))
   return {
@@ -71,18 +103,27 @@ function fmtContainer(c) {
     image: c?.Config?.Image || '-',
     status: c?.State?.Status || '-',
     health: c?.State?.Health?.Status || '-',
-    restart: c?.HostConfig?.RestartPolicy?.Name || '-',
-    priv: c?.HostConfig?.Privileged ? 'да' : 'нет',
+    restart: hc.RestartPolicy?.Name || '-',
+    priv: hc.Privileged ? 'да' : 'нет',
     sock: sock ? 'да' : 'нет',
     user: c?.Config?.User || '-',
+    mem: fmtMem(hc.Memory),
+    cpu: fmtCpu(hc.NanoCpus),
+    pids: hc.PidsLimit ? String(hc.PidsLimit) : '-',
+    ro: hc.ReadonlyRootfs ? 'да' : 'нет',
+    capdrop: (hc.CapDrop || []).join(',') || '-',
     ports: fmtPorts(c),
+    nets: Object.keys(c?.NetworkSettings?.Networks || {}).sort().join(', ') || '-',
+    env: envKeys(c),
+    volumes: volumeMounts(c).map((m) => `${m.Name || '?'}:${m.Destination || '?'}`).join(', ') || '-',
     last: sock ? '/var/run/docker.sock' : '-',
   }
 }
 
 /** Отрисовать markdown-снимок в формате docs/reports/<дата>-stack-inventory.md. */
 export function renderReport(rawContainers, { date = new Date().toISOString().slice(0, 10) } = {}) {
-  const rows = (rawContainers || []).map(fmtContainer)
+  const raws = rawContainers || []
+  const rows = raws.map(fmtContainer)
   const groups = [...new Set(rows.map((r) => r.group))]
     .sort((a, b) => (a === '(none)' ? -1 : b === '(none)' ? 1 : a < b ? -1 : a > b ? 1 : 0))
   const groupIndex = new Map(groups.map((g, i) => [g, i]))
@@ -91,7 +132,8 @@ export function renderReport(rawContainers, { date = new Date().toISOString().sl
   const lines = [
     `# Сырой инвентарь running-контейнеров (${date}, stratum)`,
     '',
-    'Команда: `docker ps` + `docker inspect` (sudo), только выбранные поля; env/секреты не выводятся.',
+    'Команда: `docker ps` + `docker inspect` (sudo), только выбранные поля; env/секреты не выводятся',
+    '(у env — только имена ключей, без значений).',
     `Всего: ${rows.length} контейнеров, ${groups.length} групп.`,
     '',
     '| Группа | Контейнеры |',
@@ -103,13 +145,37 @@ export function renderReport(rawContainers, { date = new Date().toISOString().sl
   }
   lines.push(
     '',
-    '| Группа | Сервис | Контейнер | Образ | Статус | Health | Restart | Priv | docker.sock | User | Порты (host->container) | Сети |',
-    '|---|---|---|---|---|---|---|---|---|---|---|---|',
+    '| Группа | Сервис | Контейнер | Образ | Статус | Health | Restart | Priv | docker.sock | User | Mem | CPU | Pids | RO | Порты (host->container) | Сети | Env-ключи | Тома (volume) |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
   )
   for (const r of rows) {
-    // Последняя колонка — как в снимке 18.12: путь тома docker.sock, иначе «-».
-    lines.push(`| \`${r.group}\` | \`${r.service}\` | \`${r.name}\` | \`${r.image}\` | ${r.status} | ${r.health} | ${r.restart} | ${r.priv} | ${r.sock} | ${r.user} | \`${r.ports}\` | \`${r.last}\` |`)
+    lines.push(`| \`${r.group}\` | \`${r.service}\` | \`${r.name}\` | \`${r.image}\` | ${r.status} | ${r.health} | ${r.restart} | ${r.priv} | ${r.sock} | ${r.user} | ${r.mem} | ${r.cpu} | ${r.pids} | ${r.ro} | \`${r.ports}\` | \`${r.nets}\` | ${r.env} | \`${r.volumes}\` |`)
   }
+  lines.push(
+    '',
+    '## Именованные тома и файловый restic',
+    '',
+    '`BACKUP_PATHS` ночного restic: ' + RESTIC_BACKUP_PATHS.map((p) => `\`${p}\``).join(', ') + '.',
+    'Именованные тома Docker лежат в `/var/lib/docker/volumes` вне `BACKUP_PATHS`; базы и объекты — через логические дампы (Plane/BTC) и MinIO-зеркало (C3), файловый снимок живых томов для БД не согласован.',
+    '',
+    '| Контейнер | Volume | Путь в контейнере | В restic (BACKUP_PATHS) |',
+    '|---|---|---|---|',
+  )
+  const volRows = []
+  for (const c of raws) {
+    const name = String(c?.Name || '').replace(/^\//, '')
+    for (const m of volumeMounts(c)) {
+      const src = String(m.Source || '')
+      const covered = RESTIC_BACKUP_PATHS.some((p) => src === p || src.startsWith(p + '/'))
+      volRows.push({ name, volume: m.Name || '?', dest: m.Destination || '?', covered: covered ? 'да' : 'нет' })
+    }
+  }
+  volRows.sort((a, b) => a.name.localeCompare(b.name) || a.volume.localeCompare(b.volume))
+  for (const v of volRows) {
+    lines.push(`| \`${v.name}\` | \`${v.volume}\` | \`${v.dest}\` | ${v.covered} |`)
+  }
+  if (!volRows.length) lines.push('| - | - | - | - |')
+  lines.push('', `Именованных томов: ${volRows.length}; вне BACKUP_PATHS: ${volRows.filter((v) => v.covered === 'нет').length}.`)
   return lines.join('\n') + '\n'
 }
 

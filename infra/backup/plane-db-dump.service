@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Plane Postgres logical dump (pg_dump -Fc) with archive check
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/plane-db-dump.sh
+Nice=10
