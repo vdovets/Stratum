@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T19:13:40.915Z",
-  "commit": "2a6101c6",
+  "generatedAt": "2026-12-18T19:15:40.450Z",
+  "commit": "76e6a802",
   "totals": {
-    "files": 2306,
-    "bytes": 21584323,
+    "files": 2318,
+    "bytes": 21649661,
     "byType": {
-      "docs": 1073,
+      "docs": 1077,
       "other": 35,
-      "config": 262,
+      "config": 266,
       "code": 442,
       "tests": 296,
       "assets": 98,
       "data": 2,
-      "shell": 98
+      "shell": 102
     },
     "typeBytes": {
-      "docs": 8170519,
+      "docs": 8206079,
       "other": 225645,
-      "config": 784991,
-      "code": 4311264,
-      "tests": 1695624,
+      "config": 787082,
+      "code": 4314125,
+      "tests": 1697322,
       "assets": 5820420,
       "data": 169024,
-      "shell": 406836
+      "shell": 429964
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "45b6ede7465f613e01767d6336d7de5993d66032a56f78ded06dbece0ff52dcb"
+    "hash": "dbf6ce8672e180d4b08569eb6026a289f6ced96d74c564a67e7d37f34002e9db"
   },
   "modules": [
     {
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 29814,
-      "sha256": "a15d1d33173b6468c79d7ce131e92c3adfcbcb3843a5bb8d23220b9aff1e945b"
+      "bytes": 31589,
+      "sha256": "32c3371e0041fc84edb4f60f7fca73041f8ae3881c0491686cfc0f6db011a01a"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -809,8 +809,8 @@
     {
       "path": "docs/backup-checks.md",
       "type": "docs",
-      "bytes": 30024,
-      "sha256": "55dd6cc9f9fcd855c79d7ee0f0285a7cce6169b1fb809d6b651dfe8e1fe9028c"
+      "bytes": 31507,
+      "sha256": "686d6b4e1c52f82be00d915c9b1655498d651c7a3d664d3a780565ceaaddb1d7"
     },
     {
       "path": "docs/bitrix24-crm.md",
@@ -1027,6 +1027,24 @@
       "type": "docs",
       "bytes": 14063,
       "sha256": "f85887cc4d7df2a1a794dc36b13d52f17b9bf2bb72f76f4696f6080eb1303e11"
+    },
+    {
+      "path": "docs/decisions/2026-12-18-c3-backup.md",
+      "type": "docs",
+      "bytes": 9582,
+      "sha256": "b23fdd9bf5950ecc3d55b35cd6057d1d4d80685da3a55a62fc8ce2eea9b84179"
+    },
+    {
+      "path": "docs/decisions/2026-12-18-c4-updates.md",
+      "type": "docs",
+      "bytes": 7124,
+      "sha256": "01d63681ac7589614dd517aa13032635aab48112a124465eabc71806fb307490"
+    },
+    {
+      "path": "docs/decisions/2026-12-18-c5-agent.md",
+      "type": "docs",
+      "bytes": 7770,
+      "sha256": "63768e87e9b1add3d30144f570f3647dda19c0cd8e2fa49a7c1eef34b2e683c3"
     },
     {
       "path": "docs/decisions/2026-12-18-dsh-open-debts.md",
@@ -2501,8 +2519,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 184873,
-      "sha256": "e81164a50262466c9682db48a03de964736ef05074125c5a5d8d562cef861035"
+      "bytes": 185908,
+      "sha256": "e10ade56094283efc77dfb26e5de7a4362c083c6768949af0682f01aa0238a64"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3197,8 +3215,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 42139,
-      "sha256": "10f8b9710975fac385455a8e027438c0cf94622204a15cc782b81ece90dd6a67"
+      "bytes": 43865,
+      "sha256": "7689fa2c17c09d244bd63862cb7bb205cd0299bd30238e9b21c4375c615221d8"
     },
     {
       "path": "docs/preflight.md",
@@ -3809,8 +3827,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 106016,
-      "sha256": "b483fa3b2ce598dd2c61dabfed3905c529c51ef02d4fccd85cde0139b67a819c"
+      "bytes": 106542,
+      "sha256": "228ebabaf61274da46820441a794b494174aa03818cb8b8972bf396c77b6da7a"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5805,6 +5823,12 @@
       "sha256": "299ae3d6bb51f3e08204d42834e998682a4670ba59d77b1eb35ca2b79612810f"
     },
     {
+      "path": "docs/sessions/2026-12-18-r28-close.md",
+      "type": "docs",
+      "bytes": 3102,
+      "sha256": "929465eacc043aa76b288c99896cefa18bb26998561ec4ca90020cdf6a881fdf"
+    },
+    {
       "path": "docs/sessions/2026-12-18-r28-next.md",
       "type": "docs",
       "bytes": 3259,
@@ -6035,8 +6059,8 @@
     {
       "path": "docs/stack-audit.md",
       "type": "docs",
-      "bytes": 15364,
-      "sha256": "d514fba515d1a55edc3181b063479744d032bfaef0bbb27974c6f4dd96c0a27b"
+      "bytes": 16686,
+      "sha256": "6600be5b08494308564bc7f66666093d646fe3d71b8d095cfecf833e6b4418ad"
     },
     {
       "path": "docs/stacks-policy.md",
@@ -6083,14 +6107,14 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 17766,
-      "sha256": "5a943ac13ba490329c82d80de68d885d292b3cf118d77e1e1903faeb3e9a7fef"
+      "bytes": 18407,
+      "sha256": "84a82526ab971ee450d2517d02c6987704701b41515ddd72224e9c7ac3c7d45c"
     },
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 13331,
-      "sha256": "c52a8fc38d7de1f84980bff4525aba74d2c26c6983b397d561901f4d75c43398"
+      "bytes": 14018,
+      "sha256": "be41d360d834cef7ba3ecff822dbd0147f88576f0a8641e355a1b291894e2e6c"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -6459,6 +6483,42 @@
       "sha256": "a6fcf2083b62c90b9162ba2c9cba60eefa27551b34d0ae2a969dfb762cae16f0"
     },
     {
+      "path": "infra/backup/plane-db-dump.service",
+      "type": "config",
+      "bytes": 205,
+      "sha256": "1f294360be06495b8091596bf5d96373ed457573ea233242ea4445a490618d6c"
+    },
+    {
+      "path": "infra/backup/plane-db-dump.sh",
+      "type": "shell",
+      "bytes": 1852,
+      "sha256": "11922a9401b062b4ba83faeda53d82613d502184bde0a29e2002a2fe4604d9e8"
+    },
+    {
+      "path": "infra/backup/plane-db-dump.timer",
+      "type": "config",
+      "bytes": 163,
+      "sha256": "b3b300d50e5da91f595ab2f9ef8dd9a12a40a5b089518d0f561f2ee669184f7a"
+    },
+    {
+      "path": "infra/backup/plane-minio-mirror.service",
+      "type": "config",
+      "bytes": 190,
+      "sha256": "7fa29f2c7257b6b70293c7c8a2f0efccf2bffea0b9e7785581cd134c4f5e0392"
+    },
+    {
+      "path": "infra/backup/plane-minio-mirror.sh",
+      "type": "shell",
+      "bytes": 2672,
+      "sha256": "a3b2ce99e5ec53b64792eb5d00717b4ae0a955b4d6b72b40a6429b9564f65ff0"
+    },
+    {
+      "path": "infra/backup/plane-minio-mirror.timer",
+      "type": "config",
+      "bytes": 168,
+      "sha256": "0ec4bccdf0a877753f268b4c84a0fe3577830ab69caab3b97d1e184f2472a824"
+    },
+    {
       "path": "infra/backup/restore-drill.service",
       "type": "config",
       "bytes": 233,
@@ -6467,14 +6527,14 @@
     {
       "path": "infra/backup/restore-drill.sh",
       "type": "shell",
-      "bytes": 4956,
-      "sha256": "53c1a76f5f0e65fa1e9b765cd2631c6ded9bc7a939093c72656a6c89b6900d7a"
+      "bytes": 10040,
+      "sha256": "30368703ffc88743f96f2d19fa1453276ece796082a53b36d12a05c7f0ca7942"
     },
     {
       "path": "infra/backup/restore-drill.timer",
       "type": "config",
-      "bytes": 196,
-      "sha256": "95566c9c1c0606b7ed94699ea4d459dfbe830ce150c35ad7c10b3301b3b62ec4"
+      "bytes": 227,
+      "sha256": "6d50adaf48b206f150628555bf3d4c42c1b95ace51958480b9ee16e108efec60"
     },
     {
       "path": "infra/backup/stratum-backup.sh",
@@ -9701,8 +9761,8 @@
     {
       "path": "infra/tgbridge-test/docker-compose.yml",
       "type": "config",
-      "bytes": 977,
-      "sha256": "a5f760f675a182bf78dc006cffb8fdfe72adb4ddf6abcab2e26ee3b6773896c3"
+      "bytes": 1098,
+      "sha256": "53e53d6b1c48a91868ed8579d2d05085ea36f445afe251a685c399e89ae52220"
     },
     {
       "path": "infra/tgbridge-test/README.md",
@@ -12837,6 +12897,12 @@
       "sha256": "9832b9ef98661b74cb72cbb3eacdd9525322728b6be6d39e3c8e9d4efa640eaf"
     },
     {
+      "path": "scripts/install-plane-data-backup.sh",
+      "type": "shell",
+      "bytes": 6724,
+      "sha256": "6b79590c47cf90158f59c12d4ca0e43c045fcba628538ab2bd5bda96cfaf9300"
+    },
+    {
       "path": "scripts/install-restore-drill.sh",
       "type": "shell",
       "bytes": 5477,
@@ -13333,6 +13399,12 @@
       "type": "tests",
       "bytes": 3073,
       "sha256": "ab0fcca773d2f593b573e3aab076078d22b027e3d3390080d514fd60e4be15a6"
+    },
+    {
+      "path": "scripts/npm-admin-exposure.sh",
+      "type": "shell",
+      "bytes": 6796,
+      "sha256": "e21e8967c9049476662ec6b1063ba34ea2b0d1f7f22c29a02263ec5679cc4f11"
     },
     {
       "path": "scripts/npm-brand-plane.cjs",
@@ -14117,14 +14189,14 @@
     {
       "path": "scripts/stack-audit-inventory.mjs",
       "type": "code",
-      "bytes": 6590,
-      "sha256": "46037fb08759b8b1a0c25bb92958f1638c7f0d19bbf7266da4ff1114581d6092"
+      "bytes": 9451,
+      "sha256": "93ab0dcaf962b3a4779d38bcfbb71b0b2e018e67157c4810756b1a6e21c47cde"
     },
     {
       "path": "scripts/stack-audit-inventory.test.mjs",
       "type": "tests",
-      "bytes": 2236,
-      "sha256": "e822e39c95aeafd219283c43f8bda87aa388704050415575c8425f118fd5026d"
+      "bytes": 3934,
+      "sha256": "fa7cb42d95ce8ce573ea90a5d804e2f9d295653eeb427af80c463930c2c990c8"
     },
     {
       "path": "scripts/state.mjs",
