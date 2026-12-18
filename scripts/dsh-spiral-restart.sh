@@ -15,19 +15,24 @@
 #   SPIRAL_PROMPT_WAIT_SEC, SPIRAL_PROMPT_ITERS, SPIRAL_PROMPT_SCRIPT, SPIRAL_GUARD_SCRIPT.
 set -uo pipefail
 
+USAGE="использование: $0 --version <версия> --stamp <штамп> --verify-cmd <команда в контейнере> [--sid <id>] [--prompt <текст>] [--delay <сек>]"
 VERSION=""; STAMP=""; SID=""; PROMPT=""; DELAY=180; VERIFY_CMD="${SPIRAL_VERIFY_CMD:-}"
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --version) VERSION="${2:-}"; shift 2 ;;
-    --stamp) STAMP="${2:-}"; shift 2 ;;
-    --verify-cmd) VERIFY_CMD="${2:-}"; shift 2 ;;
-    --sid) SID="${2:-}"; shift 2 ;;
-    --prompt) PROMPT="${2:-}"; shift 2 ;;
-    --delay) DELAY="${2:-}"; shift 2 ;;
+    --version|--stamp|--verify-cmd|--sid|--prompt|--delay)
+      if [ "$#" -lt 2 ]; then echo "$USAGE" >&2; exit 2; fi
+      case "$1" in
+        --version) VERSION="$2" ;;
+        --stamp) STAMP="$2" ;;
+        --verify-cmd) VERIFY_CMD="$2" ;;
+        --sid) SID="$2" ;;
+        --prompt) PROMPT="$2" ;;
+        --delay) DELAY="$2" ;;
+      esac
+      shift 2 ;;
     *) echo "неизвестный аргумент: $1" >&2; exit 2 ;;
   esac
 done
-USAGE="использование: $0 --version <версия> --stamp <штамп> --verify-cmd <команда в контейнере> [--sid <id>] [--prompt <текст>] [--delay <сек>]"
 if [ -z "$VERSION" ] || [ -z "$STAMP" ] || [ -z "$VERIFY_CMD" ]; then
   echo "$USAGE" >&2
   exit 2

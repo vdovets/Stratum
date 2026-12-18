@@ -1,3 +1,4 @@
+// @role Тест авто-отката Spiral UI при рестарте DSH: успех, откат 0.9.2, отказ стража, пропавший бэкап, ожидание DSH.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, chmodSync, readdirSync, existsSync, rmSync } from 'node:fs'
@@ -142,4 +143,10 @@ test('DSH never becomes healthy: rollback applied, rollback_ok false, exit 1', (
   assert.equal(r.statusJson.rolled_back, true)
   assert.equal(r.statusJson.rollback_ok, false)
   assert.equal(restarts(r.dockerCalls), 2)
+})
+
+test('incomplete option: usage error without hang', () => {
+  const res = spawnSync('bash', [SCRIPT, '--version'], { encoding: 'utf8', timeout: 3000 })
+  assert.equal(res.error, undefined)
+  assert.equal(res.status, 2)
 })

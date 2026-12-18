@@ -961,7 +961,7 @@
       "path": "scripts/dsh-spiral-restart.test.mjs",
       "kind": "node",
       "group": "тест",
-      "desc": "тест",
+      "desc": "Тест авто-отката Spiral UI при рестарте DSH: успех, откат 0.9.2, отказ стража, пропавший бэкап, ожидание DSH.",
       "switchIds": []
     },
     {
