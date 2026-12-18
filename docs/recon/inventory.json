@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T15:41:14.209Z",
-  "commit": "0a195f79",
+  "generatedAt": "2026-12-18T15:45:56.753Z",
+  "commit": "6de4d7cc",
   "totals": {
-    "files": 2242,
-    "bytes": 21292629,
+    "files": 2243,
+    "bytes": 21297598,
     "byType": {
-      "docs": 1028,
+      "docs": 1029,
       "other": 35,
       "config": 260,
       "code": 436,
@@ -16,7 +16,7 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8057115,
+      "docs": 8062084,
       "other": 224935,
       "config": 778564,
       "code": 4245422,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "b578b947d2937a7c8992cd6876896584fec973d301d9265da4dbf1bc2ce4a95e"
+    "hash": "5f3356bd0ae4313b50ba9378c613398655d61a34b30f94842107e29871b75a2f"
   },
   "modules": [
     {
@@ -1873,6 +1873,12 @@
       "type": "docs",
       "bytes": 10644,
       "sha256": "2d25bbd07b2ba3b55291fae16353904f5cac6d6dd23c9451ee00eeb1a490e84c"
+    },
+    {
+      "path": "docs/history/2026-12-18-session-ai-review-session32fd6.md",
+      "type": "docs",
+      "bytes": 4814,
+      "sha256": "6cb706d20b8531a0ef42bfaf2bf0b63fa0523a8d2ca484400263174541843b06"
     },
     {
       "path": "docs/history/2026-12-18-session-ai-review-session34e9f.md",
@@ -5573,8 +5579,8 @@
     {
       "path": "docs/sessions/2026-12-18-incident-15-12.md",
       "type": "docs",
-      "bytes": 2943,
-      "sha256": "dc6f0ff47037438c2be5327eb42cdcd204a4aea9ce5778a5584989c635fed8f0"
+      "bytes": 3278,
+      "sha256": "64d86702ead01fd238bd5b028f7ce39c5b2f539942c87bf805ee8e0c97465c5b"
     },
     {
       "path": "docs/sessions/2026-12-18-journal-release-12.md",
@@ -5651,8 +5657,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 49087,
-      "sha256": "0ef0a6ace7fdf369b898dd1c59bd7a85f92b42eb3c4a565a94169002260ae8ce"
+      "bytes": 48907,
+      "sha256": "17fce0529419f7c1935d0928bfe0b5fdfcd762ed331e3ba0747f8c79089e5aab"
     },
     {
       "path": "docs/share-sheet-ios.md",
