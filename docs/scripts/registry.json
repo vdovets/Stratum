@@ -2762,6 +2762,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/stack-audit-inventory.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Воспроизводимый сырой инвентарь running-контейнеров stratum (R-28, P2 477):",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/stack-audit-inventory.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/state.mjs",
       "kind": "node",
       "group": "скрипт",
