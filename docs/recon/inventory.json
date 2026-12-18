@@ -1,7 +1,12 @@
 {
   "schema": 1,
+<<<<<<< HEAD
   "generatedAt": "2026-12-18T14:00:13.996Z",
   "commit": "a7af72e8",
+=======
+  "generatedAt": "2026-12-18T13:58:03.431Z",
+  "commit": "3e7661b2",
+>>>>>>> ff27d6c7 (docs: refresh snapshots after rebase)
   "totals": {
     "files": 2208,
     "bytes": 20998538,
