@@ -170,9 +170,9 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Тест шага «карта знаний» в preflight | `feat/preflight-map-test-1` | `.worktrees/preflight-map-test-1` | — | в работе | 2026-12-12 |
 | Бренд: знак агента с ракетой, обложки и вкладка Plane | `feat/agent-icon-1` | `не зафиксировано` | в работе | в работе | 2026-12-09 |
 | Параллельные сессии 3 — претензии, мерж, уборка | `feat/parallel-sessions-3` | `не зафиксировано` | #204, #205, #206, #208, #210, #211 | в работе | 2026-12-08 |
-| P3 памяти: чистая приёмка, размер каталога и гейт «Простыми словами» в pr-ready | `feat/memory-p3-1218` | `.worktrees/memory-p3-1218` | 1047 | ждёт ревью | 2026-12-18 |
 | Диспетчерская Spiral UI — проверка живой выкладки и журнал | `docs/spiral-dispatcher-live-1` | `.worktrees/spiral-dispatcher-live-1` | #1055 | ждёт ревью | 2026-12-18 |
 | Диспетчерская Spiral UI — этап 1: порядок, фильтры, переход в сессию | `feat/spiral-dispatcher-stage1-1` | `.worktrees/spiral-dispatcher-stage1-1` | #1057 | ждёт ревью | 2026-12-18 |
+| Долг 473 — машинная приёмка лёгкой памяти и проверка force | `fix/memory-accept-gate-1218` | `.worktrees/memory-accept-gate-1218` | 1060 | ждёт ревью | 2026-12-18 |
 | Spiral UI — здоровье таблиц и телеметрия памяти, чистка долгов | `feat/spiral-ui-memory-1217` | `.worktrees/spiral-ui-memory-1217` | 977 | ждёт ревью | 2026-12-17 |
 | Долги журнала, регламента и minimum — закрытие | `fix/debt-close-1216-1` | `.worktrees/debt-close-1216` | #919 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — пресеты, вкладка, скиллы | `feat/token-presets-1216` | `.worktrees/token-presets-1216` | #894 | ждёт ревью | 2026-12-16 |

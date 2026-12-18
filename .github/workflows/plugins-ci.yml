@@ -157,6 +157,8 @@ jobs:
         run: node scripts/code-review-loop.mjs --check
       - name: Тесты закрытия сессии (проверка портала по диффу)
         run: node --test scripts/session-close.test.mjs
+      - name: Тесты машинной приёмки лёгкой памяти
+        run: node --test scripts/memory-accept-check.test.mjs
       - name: Тесты стандарта цели/плана
         run: node --test scripts/goal-plan-check.test.mjs scripts/install-global-goal-plan.test.mjs
       - name: Тесты локального линта портала

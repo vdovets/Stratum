@@ -421,6 +421,7 @@
 | EN-01 | `scripts/inventory.mjs` | движок инвентаризации: скан файлов/типов, PL-модули, версии, sha256, снимок и отчёт; `--check` | 🕓 2026-12-15: код в PR #814 (draft), не выложен; гейт в CI |
 | EN-02 | `scripts/preset-report.mjs` | цена пресетов Spiral UI в токенах схемы: парсит patch-файлы и DSH tool-catalog, пишет/проверяет `presets/catalog.json` | 🕓 2026-12-16: оценка 4 пресетов, `--check` зелёный |
 | EN-03 | `scripts/context-budget.mjs` | токен-бюджет контекста: AGENTS, каталог скиллов, ядро/MCP из свежего request/header; `--check` | 🕓 2026-12-16: CI-шаг, кап описания скилла ≤100 |
+| EN-05 | `scripts/memory-accept-check.mjs` | машинный гейт приёмки лёгкой памяти: изолированный индекс, порог 6/8, шаг `pr-ready` на правки карты/памяти | 🕓 2026-12-18: тесты 3/3, CI; force без recall 6/8 / с recall 5/8 — генератор P3 |
 | EN-04 | `scripts/session-dispatcher.mjs`, `scripts/lib/session-debts.mjs` | диспетчер сессий (0 токенов ИИ): `--inventory/--advice/--check/--questions/--run`, триггеры, TTL вопросов; гейт `## Долги` с исходом | 🕓 2026-12-18: тесты 13/13, гейты preflight/gh-pr, автономный `--run` в dry-run (EACCES headless) |
 
 ## Рецепты (/ask)

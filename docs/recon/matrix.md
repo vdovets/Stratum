@@ -276,6 +276,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 | EN-02 `scripts/preset-report.mjs` | 0.1.0 | 🕓 | цена пресетов в токенах схемы; каталог `presets/catalog.json`, `--check` |
 | EN-03 `scripts/context-budget.mjs` | 0.1.0 | 🕓 | токен-бюджет: AGENTS + скиллы + ядро/MCP; `--check` в CI |
+| EN-05 `scripts/memory-accept-check.mjs` | 0.1.0 | 🕓 | гейт приёмки лёгкой памяти в `pr-ready`; тесты 3/3; force без recall 6/8, с recall 5/8 |
 | EN-04 `scripts/session-dispatcher.mjs` | 0.1.0 | 🕓 | диспетчер сессий: `--inventory/--advice/--check/--run`, долги с исходом, вопросы с TTL; тесты 13/13 |
 
 ## Документы

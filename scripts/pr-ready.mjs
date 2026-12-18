@@ -17,6 +17,8 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { RELEVANT as MEMORY_ACCEPT_PATHS } from './memory-accept-check.mjs'
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 /**
@@ -37,6 +39,7 @@ export const STEPS = [
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
   { name: 'правило «сначала софт»', script: 'scripts/software-first-check.mjs', args: [], scope: 'own' },
   { name: 'Простыми словами', script: 'scripts/session-blocks-check.mjs', args: [], scope: 'own' },
+  { name: 'приёмка лёгкой памяти', script: 'scripts/memory-accept-check.mjs', args: [], scope: 'own', paths: MEMORY_ACCEPT_PATHS },
 ]
 
 export function run(options = {}) {
@@ -58,6 +61,13 @@ export function run(options = {}) {
   const cards = files.filter((file) => /^docs\/sessions\/[^/]+\.md$/.test(file) && !/\/(active|_template)\.md$/.test(file))
   const results = []
   for (const step of steps) {
+    if (step.paths && scope === 'own') {
+      const hit = files.filter((file) => step.paths.includes(file))
+      if (!hit.length) { results.push({ name: step.name, ok: true, out: 'правок карты/локальной памяти нет — шаг пропущен' }); continue }
+      const { ok, out } = runner({ ...step, args: [...step.args, '--files', hit.join(',')] })
+      results.push({ name: step.name, ok, out })
+      continue
+    }
     if (step.docsFromDiff && scope === 'own') {
       // Утверждение о состоянии в изменённом документе требует строки «проверено:» (0023).
       const docs = files.filter((file) => String(file).endsWith('.md'))
@@ -112,7 +122,10 @@ export function main(argv = process.argv.slice(2)) {
     try {
       files = execFileSync('git', ['diff', '--name-only', 'origin/main...HEAD'], { encoding: 'utf8', cwd: process.cwd() })
         .split(String.fromCharCode(10)).filter(Boolean)
-    } catch { files = [] }
+    } catch (error) {
+      console.error('не удалось получить файлы диффа: ' + (error.message || error))
+      return 2
+    }
   }
   const { ok } = run({
     json: argv.includes('--json'),

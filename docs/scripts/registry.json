@@ -1658,6 +1658,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/memory-accept-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Гейт лёгкой памяти: `memory --accept` на изолированном индексе для правок карты.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-accept-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/memory-health.mjs",
       "kind": "node",
       "group": "скрипт",
