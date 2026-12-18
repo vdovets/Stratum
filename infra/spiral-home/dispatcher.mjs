@@ -8,6 +8,7 @@
 import { execFile } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { sharedRoot } from '../../scripts/session-dispatcher.mjs'
 import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
@@ -35,7 +36,7 @@ export function questionState(question, now = Date.now()) {
 
 /** Вопросы владельцу из .cache/dispatcher/questions.json (открытые и просроченные). */
 export function readQuestions(root, now = Date.now()) {
-  const file = join(root, '.cache', 'dispatcher', 'questions.json')
+  const file = join(sharedRoot(root), '.cache', 'dispatcher', 'questions.json')
   if (!existsSync(file)) return []
   let data
   try { data = JSON.parse(readFileSync(file, 'utf8')) } catch (error) { throw new Error('questions.json: ' + (error && error.message ? error.message : error)) }
@@ -48,7 +49,10 @@ export function readQuestions(root, now = Date.now()) {
       card: String(q.card || ''),
       status: questionState(q, now),
       ttlDays: Number(q.ttlDays ?? 3),
-      createdAt: q.createdAt || '',
+createdAt: q.createdAt || '',
+      options: Array.isArray(q.options) ? q.options : [],
+      recommend: String(q.recommend || q.recommendation || ''),
+      session: String(q.session || ''),
     }))
 }
 
@@ -105,20 +109,54 @@ export function readLatestReport(root) {
   }
 }
 
+/** Живые заявки сессий из .cache/session-claims (тот же TTL, что у session-claim). */
+export function readClaims(root, now = Date.now()) {
+  const dir = join(sharedRoot(root), '.cache', 'session-claims')
+  let names
+  try { names = readdirSync(dir).filter((name) => name.endsWith('.json')) } catch (error) {
+    if (error && error.code === 'ENOENT') return []
+    throw new Error('session-claims: ' + (error && error.message ? error.message : error))
+  }
+  const out = []
+  for (const name of names) {
+    let claim
+    try { claim = JSON.parse(readFileSync(join(dir, name), 'utf8')) } catch (error) {
+      throw new Error('session-claims/' + name + ': ' + (error && error.message ? error.message : error))
+    }
+    if (!claim || !Array.isArray(claim.paths)) throw new Error('session-claims/' + name + ': нет paths')
+    const ttl = Number(claim.ttl) || 90
+    const age = Math.max(0, now - Number(claim.ts || 0))
+    if (age > ttl * 60000) continue
+    out.push({
+      id: name.replace(/\.json$/, ''),
+      session: String(claim.session || ''),
+      topic: String(claim.topic || ''),
+      paths: claim.paths,
+      ttl,
+      ageMin: Math.round(age / 60000),
+      remainingMin: Math.max(0, Math.round((ttl * 60000 - age) / 60000)),
+    })
+  }
+  return out.sort((a, b) => a.ageMin - b.ageMin)
+}
+
 /** Компактный ответ для кнопки «Диспетчерская»: квоты + реестр работ + вопросы + очередь «Редакции». */
 export function shapeDispatcher({
-  inventory = null, advice = null, questions = [], editorial = null, report = null, now = Date.now(), errors = [], limit = 30,
+  inventory = null, advice = null, claims = null, questions = [], editorial = null, report = null, now = Date.now(), errors = [], limit = 30,
 } = {}) {
   const summary = (inventory && inventory.summary) || {}
   const rows = inventory && Array.isArray(inventory.rows) ? inventory.rows : []
   const queue = advice && Array.isArray(advice.queue) ? advice.queue : []
+  const claimList = Array.isArray(claims) ? claims : []
   const byState = summary.byState || {}
   const withoutDebts = rows.filter((row) => !row.cardMissing && row.state !== 'archived' && row.debts && !row.debts.present).length
   const byFile = new Map(rows.map((row) => [row.file, row]))
   const works = queue.slice(0, limit).map((item, index) => {
     const row = byFile.get(item.file) || {}
     const file = item.file || ''
+    const prInfo = row.prInfo || null
     return {
+      order: index + 1,
       rank: Number.isFinite(item.rank) ? item.rank : index + 1,
       kind: item.kind || 'active',
       title: row.topic || item.topic || (file ? file.replace(/^docs\/sessions\//, '') : 'PR без карточки'),
@@ -126,21 +164,61 @@ export function shapeDispatcher({
       branch: row.branch || '',
       lastTouched: item.lastTouched || row.lastTouched || '',
       reason: item.reason || '',
-      pr: row.prInfo ? '#' + row.prInfo.number : (row.pr || ''),
+      pr: prInfo ? '#' + prInfo.number : (row.pr || ''),
       state: row.state || '',
+      session: String(row.session || ''),
+      prNumber: prInfo ? prInfo.number : null,
+      prUrl: prInfo && prInfo.url ? String(prInfo.url) : '',
+      debts: row.debts || null,
+      claim: Array.isArray(row.claim) ? row.claim : [],
+      worktreeExists: Boolean(row.worktreeExists),
+      cardMissing: Boolean(row.cardMissing),
+      prState: prInfo && prInfo.state ? String(prInfo.state) : '',
     }
   })
+  const seenPr = new Set()
+  const prs = []
+  for (const row of rows) {
+    const info = row.prInfo
+    if (!info || seenPr.has(info.number)) continue
+    seenPr.add(info.number)
+    prs.push({
+      number: info.number,
+      title: String(info.title || ''),
+      branch: String(info.branch || ''),
+      url: String(info.url || ''),
+      draft: Boolean(info.draft),
+      checks: String(info.checks || ''),
+      review: String(info.review || ''),
+      card: row.file || '',
+      session: String(row.session || ''),
+    })
+  }
+  prs.sort((a, b) => (b.number || 0) - (a.number || 0))
   const openQuestions = questions.filter((q) => questionState(q, now) !== 'answered')
+  const questionList = openQuestions.map((q) => ({
+    id: String(q.id || ''),
+    text: String(q.text || ''),
+    card: String(q.card || ''),
+    status: q.status || questionState(q, now),
+    ttlDays: Number(q.ttlDays ?? 3),
+    createdAt: q.createdAt || '',
+    options: Array.isArray(q.options) ? q.options : [],
+    recommend: String(q.recommend || ''),
+    session: String(q.session || ''),
+  }))
+  const openCount = questionList.filter((q) => q.status === 'open').length
+  const expiredCount = questionList.filter((q) => q.status === 'expired').length
   return {
     ok: errors.length === 0,
     generatedAt: new Date(now).toISOString(),
     source: 'session-dispatcher --inventory/--advice',
     limits: LIMITS,
     quotas: {
-      openPrs: Number(summary.openPrs) || 0,
-      claims: Number(summary.claims) || 0,
-      openQuestions: Number(summary.openQuestions) || 0,
-      expiredQuestions: Number(summary.expiredQuestions) || 0,
+      openPrs: prs.length,
+      claims: claimList.length,
+      openQuestions: openCount,
+      expiredQuestions: expiredCount,
       cards: Number(summary.cards) || 0,
       byState: {
         archived: Number(byState.archived) || 0,
@@ -155,7 +233,10 @@ export function shapeDispatcher({
     },
     works,
     worksTotal: queue.length,
-    questions: openQuestions.slice(0, 10),
+    prs,
+    claims: claimList,
+    questions: questionList,
+    questionsTotal: questionList.length,
     editorial: editorial || { present: false, title: 'Редакция', path: EDITORIAL_PATH, items: [], total: 0, queued: 0, published: 0 },
     report: report || { present: false },
     errors,
@@ -191,6 +272,7 @@ export async function dispatcherData({
   return shapeDispatcher({
     inventory,
     advice,
+    claims: readSafe(() => readClaims(root, now), [], errors, 'claims'),
     questions: readSafe(() => readQuestions(root, now), [], errors, 'questions'),
     editorial: editorial || readSafe(() => readEditorialQueue(root), { present: false, title: 'Редакция', path: EDITORIAL_PATH, items: [], total: 0, queued: 0, published: 0 }, errors, 'editorial'),
     report: report || readSafe(() => readLatestReport(root), { present: false }, errors, 'report'),

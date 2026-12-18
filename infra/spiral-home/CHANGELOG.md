@@ -1,5 +1,9 @@
 # Spiral UI: история
 
+## 0.9.1 — 2026-12-18
+- Диспетчерская, этап 1 (только чтение): `order` 1..N (порядок закрытия по `rank`), `session` из карточки/заявки, списки `prs`, `claims`, полные `questions` (варианты, рекомендация), `questionsTotal`; счётчики и списки — из одного среза.
+- Клиент: активные кнопки-фильтры «Все / PR / Заявки / Вопросы»; «Открыть сессию» и двойной клик → `uiWorkspace.openSession(sessionId)` только по явному id; без id — ручной выбор похожей сессии через `session/list` (без автоперехода и новой сессии); ошибки — текстом.
+- `scripts/session-dispatcher.mjs`: строки inventory получают `session` из карточки или живой заявки.
 ## 0.8.0 — 2026-12-17
 - Вкладка «Без ИИ»: правило R-27, инструмент `session-ai-review` и последний итог сессии (read-only excerpt из `docs/history/*session-ai-review*.md`) в снимке `/api/stratum-spiral-home/state`.
 

@@ -16,6 +16,7 @@ window.__ModuleLoader__.load({
     const API = '/api/stratum-spiral-home/state'
     const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'
     const EDITORIAL_API = '/api/stratum-spiral-home/editorial'
+    const SESSIONS_API = '/api/session/list'
     const FINANCE_API = '/api/stratum-spiral-home/finance'
     const REFRESH_MS = 60_000
     const TABS = [
@@ -28,7 +29,7 @@ window.__ModuleLoader__.load({
       { id: 'noai', title: 'Без ИИ' },
       { id: 'editorial', title: 'Редакция' },
     ]
-    const actions = { startSession: null, listPresets: null }
+    const actions = { startSession: null, listPresets: null, openSession: null }
 
     const SECTIONS = [
       {
@@ -729,6 +730,173 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function sessionCandidates(sessions, work) {
+      const stop = new Set(['сессия', 'сессии', 'сессию', 'работа', 'работы', 'карточка', 'карточки', 'диспетчер', 'спираль', 'spiral', 'docs', 'sessions', '2026', 'декабря', 'ноября'])
+      const words = (text) => String(text || '').toLowerCase().replace(/[^a-zа-яё0-9]+/g, ' ').split(/\s+/).filter((word) => word.length > 3 && !stop.has(word))
+      const target = new Set(words([work && work.title, work && work.file].join(' ')))
+      if (!target.size) return []
+      const scored = []
+      for (const session of Array.isArray(sessions) ? sessions : []) {
+        const values = (session.projections && session.projections.values) || {}
+        const goal = values.goal && values.goal.goal && values.goal.goal.objective
+        const title = values.title || ''
+        const set = new Set(words([title, goal, session.sessionId].join(' ')))
+        let score = 0
+        for (const word of target) if (set.has(word)) score++
+        if (!score) continue
+        scored.push({ id: session.sessionId || '', title: title || 'без названия', goal: goal || '', updatedAt: session.updatedAt || 0, running: session.running === true, score })
+      }
+      scored.sort((a, b) => b.score - a.score || b.updatedAt - a.updatedAt)
+      return scored.slice(0, 8)
+    }
+
+    function renderDispatcherBody(data, ui = {}) {
+      const q = data.quotas || {}
+      const limits = data.limits || {}
+      const works = Array.isArray(data.works) ? data.works : []
+      const questions = Array.isArray(data.questions) ? data.questions : []
+      const claims = Array.isArray(data.claims) ? data.claims : []
+      const prs = Array.isArray(data.prs) ? data.prs : []
+      const states = q.byState || {}
+      const openQuestionsCount = questions.filter((item) => (item.status || 'open') === 'open').length
+      const expiredQuestionsCount = questions.filter((item) => item.status === 'expired').length
+      const active = ui.filter || 'all'
+      const onFilter = typeof ui.onFilter === 'function' ? ui.onFilter : () => {}
+      const onOpenWork = typeof ui.onOpenWork === 'function' ? ui.onOpenWork : () => {}
+      const onOpenClaim = typeof ui.onOpenClaim === 'function' ? ui.onOpenClaim : () => {}
+      const onOpenSession = typeof ui.onOpenSession === 'function' ? ui.onOpenSession : () => {}
+      const pick = ui.pick || null
+      const message = ui.message || ''
+      const rowDouble = (handler) => (event) => {
+        if (event && event.target && typeof event.target.closest === 'function' && event.target.closest('button')) return
+        handler()
+      }
+      const filterButton = (id, label, value, limit, count) => {
+        const bad = Number.isFinite(limit) && value > limit
+        const selected = active === id
+        const shown = count == null ? value : count
+        const text = `${label} ${shown}` + (Number.isFinite(limit) ? `/${limit}` : '') + (count != null && count !== value ? ` (счётчик ${value})` : '') + (bad ? ' — превышено' : '')
+        return h('button', {
+          key: id, type: 'button', 'data-dispatcher-filter': id, 'aria-pressed': selected,
+          style: { ...S.button, minHeight: '28px', padding: '3px 10px', fontSize: '12.5px', fontWeight: selected || bad ? 600 : 400, borderColor: selected || bad ? 'var(--dsw-alias-label-primary, #111)' : 'var(--dsw-alias-border-l1, #d0d0d0)', ...(bad ? { color: 'var(--dsw-alias-label-danger, #b00020)' } : {}) },
+          onClick: () => onFilter(selected ? 'all' : id),
+          title: selected ? 'Показать все работы' : 'Фильтр: ' + label,
+        }, text)
+      }
+      const openButton = (label, onClick, disabled, key) => h('button', {
+        key: key || 'open', type: 'button', style: S.button, onClick, disabled: !!disabled, 'data-dispatcher-open': true,
+      }, label)
+      const candidateBlock = (key) => {
+        if (!pick || pick.key !== key) return null
+        if (pick.loading) return h('p', { style: S.meta, 'data-dispatcher-candidates': true, 'aria-live': 'polite' }, 'Загружаю список сессий…')
+        if (pick.error) return h('p', { style: S.error, role: 'alert', 'data-dispatcher-candidates': true }, pick.error)
+        const list = Array.isArray(pick.candidates) ? pick.candidates : []
+        return h('div', { 'data-dispatcher-candidates': true, style: { display: 'grid', gap: '6px', marginTop: '6px' } },
+          h('p', { style: S.meta }, 'Карточка не хранит id сессии. Похожие сессии — выберите вручную:'),
+          list.length
+            ? h('ul', { style: S.list }, list.map((item) => h('li', { key: item.id, style: S.row, 'data-dispatcher-candidate': item.id },
+              h('div', { style: S.rowTop },
+                h('b', { style: S.itemTitle }, `${item.running ? '● ' : ''}${item.title}`),
+                h('span', { style: S.meta }, `${item.id.slice(0, 18)}… · ${formatTime(item.updatedAt)} · совпадений ${item.score}`),
+              ),
+              item.goal ? h('div', { style: S.meta }, item.goal) : null,
+              h('div', {}, openButton('Открыть сессию', () => onOpenSession(item.id, item.title), false, 'candidate-open')),
+            )))
+            : h('p', { style: S.empty }, 'Похожих сессий не найдено — откройте нужную сессию из списка DSH вручную.'),
+        )
+      }
+      const worksView = works.length
+        ? h('ol', { style: S.list }, works.map((work) => {
+          const key = work.file || ('pr-' + (work.prNumber || work.order))
+          return h('li', {
+            key, style: S.row, 'data-dispatcher-work': key,
+            onDoubleClick: rowDouble(() => onOpenWork(work)),
+            title: work.session ? 'Двойной клик — открыть чат сессии' : 'Двойной клик — выбрать сессию вручную',
+          },
+            h('div', { style: { ...S.rowTop, flexWrap: 'wrap', minWidth: 0 } },
+              h('b', {}, `${work.order || work.rank}. ${work.title}`),
+              h('span', { style: S.meta }, [`шаг ${work.order || work.rank}`, `приоритет ${work.rank}`, work.kind, work.state, work.lastTouched].filter(Boolean).join(' · ')),
+            ),
+            h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, work.reason || ''),
+            h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, [
+              work.debts && work.debts.present ? `долги ${work.debts.open ? 'открыты: ' + work.debts.open : '0'}` : 'долги: нет раздела «Долги»',
+              `PR: ${work.pr || 'нет'}${work.prState ? ' (' + work.prState + ')' : ''}`,
+              `карточка: ${work.cardMissing ? 'нет' : (work.state === 'archived' ? 'архив' : (work.state || 'не архив'))}`,
+              `заявка: ${Array.isArray(work.claim) && work.claim.length ? work.claim.join(', ') : 'нет'}`,
+              `ветка/дерево: ${work.branch ? (work.worktreeExists ? 'дерево есть' : 'дерева нет') : 'нет данных'}`,
+            ].join(' · ')),
+            h('div', { style: S.mapRow },
+              openButton(work.session ? 'Открыть сессию' : 'Выбрать сессию', () => onOpenWork(work), false, 'work-open'),
+              work.session ? null : h('span', { style: S.meta }, 'id сессии не записан в карточке'),
+            ),
+            candidateBlock(key),
+          )
+        }))
+        : h('p', { style: S.empty }, 'Очередь работ пуста.')
+      const prsView = prs.length
+        ? h('ul', { style: S.list }, prs.map((pr) => {
+          const key = 'pr-' + pr.number
+          const work = { key, title: 'PR #' + pr.number + ' ' + pr.title, file: pr.card, session: pr.session, order: pr.number }
+          return h('li', { key, style: S.row, 'data-dispatcher-pr': pr.number, onDoubleClick: rowDouble(() => onOpenWork(work)), title: 'Двойной клик — открыть сессию или выбрать вручную' },
+            h('div', { style: { ...S.rowTop, flexWrap: 'wrap', minWidth: 0 } },
+              h('b', {}, `#${pr.number} · ${pr.title || 'без названия'}`),
+              h('span', { style: S.meta }, [pr.draft ? 'черновик' : '', pr.checks ? 'проверки: ' + pr.checks : '', pr.review ? 'ревью: ' + pr.review : ''].filter(Boolean).join(' · ')),
+            ),
+            h('div', { style: { ...S.meta, overflowWrap: 'anywhere' } }, [pr.branch, pr.card].filter(Boolean).join(' · ')),
+            h('div', { style: S.mapRow },
+              pr.url ? h('a', { href: pr.url, target: '_blank', rel: 'noreferrer', style: S.linkButton }, 'PR на GitHub') : null,
+              openButton(pr.session ? 'Открыть сессию' : 'Выбрать сессию', () => onOpenWork(work), false, 'pr-open'),
+            ),
+            candidateBlock(key),
+          )
+        }))
+        : h('p', { style: S.empty }, 'Открытых PR в снимке нет.')
+      const claimsView = claims.length
+        ? h('ul', { style: S.list }, claims.map((claim) => {
+          const key = 'claim-' + claim.id
+          const work = { key, title: claim.topic || 'заявка', session: claim.session || '' }
+          return h('li', {
+            key, style: S.row, 'data-dispatcher-claim': claim.id,
+            onDoubleClick: rowDouble(() => onOpenClaim(work)), title: 'Двойной клик — открыть чат сессии или выбрать вручную',
+          },
+            h('div', { style: S.rowTop }, h('b', {}, claim.topic || 'без темы'), h('span', { style: S.meta }, `${claim.ageMin ?? '—'} мин · осталось ${claim.remainingMin ?? '—'} мин`)),
+            h('div', { style: { ...S.meta, overflowWrap: 'anywhere' } }, [claim.session, (claim.paths || []).join(', ')].filter(Boolean).join(' · ')),
+            h('div', {}, openButton(claim.session ? 'Открыть сессию' : 'Выбрать сессию', () => onOpenClaim(work), false, 'claim-open')),
+            candidateBlock(key),
+          )
+        }))
+        : h('p', { style: S.empty }, 'Живых заявок нет.')
+      const questionsView = questions.length
+        ? h('ul', { style: S.list }, questions.map((item, index) => {
+          const key = 'q-' + (item.id || index)
+          const work = { key, title: item.text || 'вопрос', session: item.session || '' }
+          return h('li', { key, style: S.row, 'data-dispatcher-question': item.id || String(index), onDoubleClick: rowDouble(() => onOpenWork(work)), title: 'Двойной клик — открыть чат сессии или выбрать вручную' },
+            h('div', { style: S.rowTop }, h('b', {}, item.text || 'вопрос'), h('span', { style: S.meta }, `${item.status || 'open'} · TTL ${item.ttlDays ?? '—'} дн.`)),
+            item.card ? h('div', { style: S.meta }, item.card) : null,
+            Array.isArray(item.options) && item.options.length ? h('div', { style: S.meta }, 'варианты: ' + item.options.join(' | ')) : null,
+            item.recommend ? h('div', { style: S.meta }, 'рекомендация: ' + item.recommend) : null,
+            h('div', {}, openButton(item.session ? 'Открыть сессию' : 'Выбрать сессию', () => onOpenWork(work), false, 'q-open')),
+            candidateBlock(key),
+          )
+        }))
+        : h('p', { style: S.meta }, 'Открытых вопросов нет.')
+      const listView = active === 'pr' ? prsView : active === 'claims' ? claimsView : active === 'questions' ? questionsView : worksView
+      return h('div', { style: { display: 'grid', gap: '8px' } },
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' }, role: 'group', 'aria-label': 'Фильтры диспетчерской' },
+          filterButton('all', 'Все', works.length, null, works.length),
+          filterButton('pr', 'PR', prs.length, limits.openPrs, prs.length),
+          filterButton('claims', 'Заявки', claims.length, limits.activeClaims, claims.length),
+          filterButton('questions', 'Вопросы', openQuestionsCount, limits.openQuestions, openQuestionsCount),
+        ),
+        message ? h('p', { style: S.meta, role: 'status', 'aria-live': 'polite' }, message) : null,
+        h('h3', { style: S.h3 }, active === 'pr' ? `Открытые PR: ${prs.length}` : active === 'claims' ? `Живые заявки: ${claims.length}` : active === 'questions' ? `Вопросы владельцу: ${openQuestionsCount} открытых` + (expiredQuestionsCount ? `, просрочено ${expiredQuestionsCount}` : '') + ` (в списке ${questions.length})` : `Реестр работ: ${works.length} из ${data.worksTotal || works.length}`),
+        listView,
+        active === 'all' ? h('p', { style: S.meta }, `Карточки: активных ${states.active || 0}, ready ${states.ready || 0}, parked ${states.parked || 0}, архив ${states.archived || 0} · без «Долги» ${q.withoutDebts || 0} · долгов ledger ${q.ledgerOpen || 0} · просрочено вопросов ${q.expiredQuestions || 0} · карточек с деревом ${q.worktreeCards || 0}`) : null,
+        h('p', { style: S.meta }, `Снимок ${formatTime(data.generatedAt)} · ${data.source || 'session-dispatcher'} · 0 токенов ИИ` + (data.report && data.report.present ? ` · отчёт: ${data.report.path} от ${formatTime(data.report.updatedAt)}` : ' · отчёт не найден')),
+        data.errors && data.errors.length ? h('p', { style: S.error }, data.errors.join('; ')) : null,
+      )
+    }
+
     function EditorialTab({ data, error, loading, onReload }) {
       const items = data && Array.isArray(data.items) ? data.items : []
       return h('section', { style: S.section, 'data-spiral-editorial': true },
@@ -769,12 +937,19 @@ window.__ModuleLoader__.load({
       const [dispatcher, setDispatcher] = useState(null)
       const [dispatcherError, setDispatcherError] = useState('')
       const [dispatcherLoading, setDispatcherLoading] = useState(false)
+      const [dispatcherFilter, setDispatcherFilter] = useState('all')
+      const [dispatcherPick, setDispatcherPick] = useState(null)
+      const [dispatcherMessage, setDispatcherMessage] = useState('')
       const [editorial, setEditorial] = useState(null)
       const [editorialError, setEditorialError] = useState('')
       const [editorialLoading, setEditorialLoading] = useState(false)
       const rootRef = useRef(null)
       const inflight = useRef(false)
       const dispatcherBtnRef = useRef(null)
+      const sessionListRef = useRef(null)
+      const openRef = useRef({ id: '', ts: 0 })
+      const pickSeqRef = useRef(0)
+      const pickKeyRef = useRef({ key: '', ts: 0 })
       const canFullscreen = typeof document !== 'undefined' &&
         Boolean(document.documentElement && document.documentElement.requestFullscreen)
 
@@ -926,9 +1101,66 @@ window.__ModuleLoader__.load({
           setPresetMessage('Не удалось создать сессию: ' + (err instanceof Error ? err.message : String(err)))
         }
       }
+      const openSessionById = (sessionId, title) => {
+        if (!sessionId) { setDispatcherMessage('У сессии нет id — открыть чат нельзя.'); return }
+        if (!actions.openSession) { setDispatcherMessage('Переход недоступен: uiWorkspace.openSession не подключён.'); return }
+        const now = Date.now()
+        if (openRef.current.id === sessionId && now - openRef.current.ts < 1000) return
+        openRef.current = { id: sessionId, ts: now }
+        try {
+          actions.openSession(sessionId)
+          setDispatcherMessage('Открываю сессию' + (title ? ': ' + title : '') + '…')
+        } catch (err) {
+          setDispatcherMessage('Не удалось открыть сессию: ' + (err instanceof Error ? err.message : String(err)))
+        }
+      }
+      const loadSessionList = async () => {
+        if (sessionListRef.current && Date.now() - sessionListRef.current.at < 30000) return sessionListRef.current.items
+        const res = await fetch(SESSIONS_API, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ type: 'client-request', rpcId: 'spiral-sessions', method: 'session/list', payload: { args: { _request: {} } } }),
+        })
+        const payload = await res.json().catch(() => null)
+        const items = payload && payload.type === 'server-response' && payload.result && payload.result.ok === true && payload.result.value && Array.isArray(payload.result.value.items) ? payload.result.value.items : null
+        if (!res.ok || !items) {
+          const reason = payload && payload.result && payload.result.error ? (payload.result.error.message || payload.result.error.code || 'ошибка session/list') : `session/list ответил ${res.status}`
+          throw new Error(String(reason))
+        }
+        sessionListRef.current = { at: Date.now(), items }
+        return items
+      }
+      const openWork = async (work) => {
+        if (!work) return
+        const key = work.key || work.file || ('pr-' + (work.prNumber || work.order || work.title))
+        if (work.session) { openSessionById(work.session, work.title); return }
+        const now = Date.now()
+        if (pickKeyRef.current.key === key && now - pickKeyRef.current.ts < 1000) return
+        pickKeyRef.current = { key, ts: now }
+        const seq = ++pickSeqRef.current
+        setDispatcherPick({ key, loading: true, error: '', candidates: [] })
+        try {
+          const sessions = await loadSessionList()
+          if (seq !== pickSeqRef.current) return
+          const candidates = sessionCandidates(sessions, work)
+          setDispatcherPick({ key, loading: false, error: '', candidates })
+        } catch (err) {
+          if (seq !== pickSeqRef.current) return
+          pickKeyRef.current = { key: '', ts: 0 }
+          setDispatcherPick({ key, loading: false, error: 'Список сессий недоступен: ' + (err instanceof Error ? err.message : String(err)), candidates: [] })
+        }
+      }
+      const openClaimSession = (claim) => {
+        if (!claim) return
+        openWork({ key: claim.key || ('claim-' + claim.id), title: claim.title || claim.topic || 'заявка', session: claim.session || '' })
+      }
       const openDispatcher = () => {
         setDispatcherOpen(!dispatcherOpen)
-        if (!dispatcherOpen && !dispatcher && !dispatcherLoading) loadDispatcher(false)
+        if (!dispatcherOpen) {
+          setDispatcherMessage('')
+          setDispatcherPick(null)
+          if (!dispatcher && !dispatcherLoading) loadDispatcher(false)
+        }
       }
       const dispatcherBlock = dispatcherOpen
         ? h('section', { id: 'spiral-dispatcher-registry', style: { position: 'absolute', top: '100%', right: 0, zIndex: 30, width: 'min(720px, 88vw)', maxHeight: '70vh', overflow: 'auto', marginTop: '6px', padding: '12px 14px', border: '1px solid var(--dsw-alias-border-l1, #dcdcdc)', borderRadius: 'var(--dsw-radius-md, 8px)', background: 'var(--dsw-alias-bg-primary, #fff)', display: 'grid', gap: '10px' }, 'data-spiral-dispatcher': true },
@@ -939,7 +1171,15 @@ window.__ModuleLoader__.load({
             ),
             dispatcherError ? h('p', { style: S.error, role: 'alert' }, 'Диспетчерская: ' + dispatcherError) : null,
             !dispatcher && dispatcherLoading ? h('p', { style: S.meta, 'aria-live': 'polite' }, 'Считаю очередь и квоты…') : null,
-            dispatcher ? renderDispatcherBody(dispatcher) : null,
+            dispatcher ? renderDispatcherBody(dispatcher, {
+              filter: dispatcherFilter,
+              onFilter: setDispatcherFilter,
+              pick: dispatcherPick,
+              message: dispatcherMessage,
+              onOpenWork: openWork,
+              onOpenSession: openSessionById,
+              onOpenClaim: openClaimSession,
+            }) : null,
           )
         : null
       return h('div', { ref: rootRef, style: S.page, 'data-spiral-home': true },
@@ -1069,12 +1309,18 @@ window.__ModuleLoader__.load({
     }
 
     return {
+      __test: { actions, sessionCandidates, renderDispatcherBody },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
         actions.startSession = (id) => {
           const workspace = ctx.uiWorkspace || (typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null)
           if (!workspace || typeof workspace.startSession !== 'function') throw new Error('uiWorkspace недоступен')
           workspace.startSession(undefined, { clearPreviousDraft: false, agentPreset: id })
+        }
+        actions.openSession = (sessionId) => {
+          const workspace = ctx.uiWorkspace || (typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null)
+          if (!workspace || typeof workspace.openSession !== 'function') throw new Error('uiWorkspace.openSession недоступен')
+          workspace.openSession(sessionId)
         }
         actions.listPresets = async () => {
           const remote = ctx.remote || (typeof ctx.get === 'function' ? ctx.get('remote') : null)
