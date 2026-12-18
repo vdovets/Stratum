@@ -62,7 +62,7 @@
   token-tweaks: `scripts/dsh-install-plugins.sh --rollback 20261217-vision-guard-010 dsh-token-tweaks`
   (бэкапа нового vision-плагина нет — его каталог удаляется вручную); рестарт DSH в тихое окно.
 - Образ: оставить/вернуть тег `stratum/dsh:0.2.2-rc.5-pwm2` в compose и Portainer;
-  pwm3 не применялся к живому контейнеру, откат сводится к возврату тега.
+  pwm3 не применялся к живому контейнеру, откат сводится к возврату тега. **Обновлено 18.12:** pwm3 применён 16:54:44Z (см. `docs/history/2026-12-18-prod-actions.md`, PR #1065 https://github.com/vdovets/Stratum/pull/1065).
 
 ## Портал
 - Страница «Плагины» (`docs/portal/plugins.md`) дополнена разделом о барьере/галке/образе; версия портала — 1.44.2 (CHANGELOG, claims); сборка и `test_portal` проверяются на хосте, выкладка `--portal-only` — после мержа PR.

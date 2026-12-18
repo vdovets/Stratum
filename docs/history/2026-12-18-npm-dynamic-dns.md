@@ -54,7 +54,7 @@
 `sudo docker exec -i npm node --input-type=module - <
 scripts/npm-dynamic-dns-test.mjs` (ожидается `{"ok":true}`). Прод-конфиг в
 этом тесте не менялся. Полный end-to-end со сменой IP контейнера `dsh` будет проверен на
-повторе `pwm3` (сейчас в контейнере `pwm2`, повтор ждёт «да»).
+повторе `pwm3` (сейчас в контейнере `pwm2`, повтор ждёт «да»). **Обновлено 18.12:** pwm3 применён 16:54:44Z (см. `docs/history/2026-12-18-prod-actions.md`, PR #1065 https://github.com/vdovets/Stratum/pull/1065); полный end-to-end смены IP ждёт повтора после «да».
 
 ## Аудит всех стеков и контейнеров (18.12.2026)
 
@@ -133,6 +133,6 @@ Perplexity (сенсор `laptop`, sanitized-вопрос без внутрен�
 ## Открыто
 
 - Полный end-to-end смены IP `dsh` — на повторе `pwm3` (после «да»).
-- `pwm3` в живом контейнере не активен (сейчас `pwm2`).
+- `pwm3` в живом контейнере не активен (сейчас `pwm2`). **Обновлено 18.12:** pwm3 применён 16:54:44Z (образ `stratum/dsh:0.2.2-rc.5-pwm3`, см. `docs/history/2026-12-18-prod-actions.md`, PR #1065 https://github.com/vdovets/Stratum/pull/1065).
 - Бэклог: `resolver_timeout 2s`, Caddy retries/health, Node/Go retries,
   синтетический мониторинг 502 и периодический аудит дрейфа.

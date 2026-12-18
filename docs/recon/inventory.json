@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:20:29.488Z",
-  "commit": "1585d9bd",
+  "generatedAt": "2026-12-18T17:23:42.146Z",
+  "commit": "b85750ec",
   "totals": {
-    "files": 2271,
-    "bytes": 21432001,
+    "files": 2272,
+    "bytes": 21439466,
     "byType": {
-      "docs": 1048,
+      "docs": 1049,
       "other": 35,
       "config": 262,
       "code": 438,
@@ -16,7 +16,7 @@
       "shell": 96
     },
     "typeBytes": {
-      "docs": 8117285,
+      "docs": 8124750,
       "other": 225645,
       "config": 783003,
       "code": 4283301,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fb2c6d55bea6ac24dc74234647aa0387d57091aed845fff93328e1861f21975a"
+    "hash": "faeb1b404028a5eced512ed02d6ef82e225ba5f4fcb937eb7004df5612fed745"
   },
   "modules": [
     {
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 25413,
-      "sha256": "1a26e816ad3910c1767a5b0d80f53d7a02b5204658477e0c167bc70b916ed208"
+      "bytes": 26290,
+      "sha256": "89d99eb77c2c528d264cee42777aaa1dbf43e2fa78530e5ac295719fa0cce5d7"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1847,8 +1847,8 @@
     {
       "path": "docs/history/2026-12-17-vision-guard-image.md",
       "type": "docs",
-      "bytes": 7166,
-      "sha256": "4b72afd4508e62fcc59a6bc53f5684d22bf4ed1d2813d8cadd1cdd47978ef4fe"
+      "bytes": 7334,
+      "sha256": "36b80055e8c969699060da541805ee4b217a2f9c21000660f970084434b9a76d"
     },
     {
       "path": "docs/history/2026-12-17-vpn-xray-xrdp.md",
@@ -1871,8 +1871,8 @@
     {
       "path": "docs/history/2026-12-18-npm-dynamic-dns.md",
       "type": "docs",
-      "bytes": 10644,
-      "sha256": "2d25bbd07b2ba3b55291fae16353904f5cac6d6dd23c9451ee00eeb1a490e84c"
+      "bytes": 11105,
+      "sha256": "5a9acee9972222189505d68a091fde39a6a24bac4dfaa551a9831c2c2f63b8d3"
     },
     {
       "path": "docs/history/2026-12-18-plane-beszel-rotate.md",
@@ -2579,8 +2579,8 @@
     {
       "path": "docs/network-dns.md",
       "type": "docs",
-      "bytes": 14903,
-      "sha256": "3c735d5ccb571d66bb56662a36e4d617de4bcfe7010e5fc65c5099ea6d55d14e"
+      "bytes": 16486,
+      "sha256": "ccc3fc8ed5c8181038d35479fcca631b6484d9b49df4ebf6a797db88816d0c05"
     },
     {
       "path": "docs/night-report-2026-11-30.md",
@@ -3029,8 +3029,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 64618,
-      "sha256": "59b78298d79ee962b1a715045be33bd0b62c242200d7fcb42ce4a4b8580d4737"
+      "bytes": 64649,
+      "sha256": "47261fdbd9f6ae4a688ba539aedfa44663dc3009626053a607be064a46c59105"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3167,8 +3167,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 37738,
-      "sha256": "c3aefca7cea9ebd242b5667540005e165182733985a23b181bf32a9077885a11"
+      "bytes": 38615,
+      "sha256": "1ac3cbe08227e799dfbf08caa8d944db2749566603e28f51744f448bf9e9211a"
     },
     {
       "path": "docs/preflight.md",
@@ -5769,10 +5769,16 @@
       "sha256": "a4423e896604dcd0919dd0def4c923871dd65997cd09bfef1a39cd349fef55e7"
     },
     {
+      "path": "docs/sessions/2026-12-19-pwm3-docs-status.md",
+      "type": "docs",
+      "bytes": 2982,
+      "sha256": "9231eeb86bdf17b4d05777a83815fc798384cdeea1162b3abbff6025d197d499"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 51331,
-      "sha256": "b10fef295535818eb540705b266714d1480deba385776d98ff60dd2712076107"
+      "bytes": 51483,
+      "sha256": "2aee0f2c342b42f56a3013256e74c1317625b775b54345f24b13d730ce2a0d59"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5885,8 +5891,8 @@
     {
       "path": "docs/stack-audit.md",
       "type": "docs",
-      "bytes": 8815,
-      "sha256": "9eaf42f0e029f266cc95151d2e7d195602fd236080ff27275a504c4845240b13"
+      "bytes": 9149,
+      "sha256": "00c5ea8198324f6580d3162b9ed92897a144e649c9104eca53a7435d47c15a4e"
     },
     {
       "path": "docs/stacks-policy.md",
