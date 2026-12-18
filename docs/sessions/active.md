@@ -27,6 +27,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | P3 503 — сторож слотов журнала и причина упавшего scheduled-хода | `fix/journal-slot-check-1` | `.worktrees/fix-journal-slot-check-1` | — | в работе | 2026-12-18 |
 | Spiral UI 0.9.2 — live-вкладки и «Без ИИ» в origin/main и live | `feat/spiral-live-tabs-1218` | `.worktrees/spiral-live-tabs-1218` | — | в работе | 2026-12-18 |
 | Spiral UI 0.9.3 — вкладка в URL и кнопки «Повторить» (P3 долгов 1218) | `fix/spiral-ui-p3-1219` | `.worktrees/spiral-ui-p3-1219` | — | в работе | 2026-12-18 |
+| journal-slot-check — авто-PR пропуска слота с карточкой и обходом guards | `fix/journal-slot-auto-pr-1` | `.worktrees/fix-journal-slot-auto-pr-1` | — | в работе | 2026-12-18 |
 | Диспетчер сессий и автопилот 1 — очередь, долги, 20 сессий | `feat/session-dispatcher-1` | `.worktrees/session-dispatcher-1` | — | в работе | 2026-12-18 |
 | Прод-действия 18.12: portal 1.47.0, Spiral UI 0.9.2, pwm3 | `chore/prod-actions-1218` | `.worktrees/prod-actions-1218` | — | в работе | 2026-12-18 |
 | Экспертный шлюз хотелок (R-28), токен-политика, аудит стеков | `feat/expert-gate-1218` | `.worktrees/expert-gate-1218` | — | в работе | 2026-12-18 |
