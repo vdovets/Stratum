@@ -7,7 +7,7 @@ date: 2026-12-18
 last-touched: 2026-12-18
 status: в работе
 state: active
-guards: pending
+guards: логик 5, навигатор 7, методист 3
 ---
 # Сессия 2026-12-18 — авто-откат Spiral UI при рестарте DSH
 ## Цель и контракт
@@ -19,7 +19,7 @@ guards: pending
 1. Проверка state/health/плагинов после рестарта — done (verify ok, health 401, NPM 23/23, one-gate 0.1.2 state 200); скрипт `scripts/dsh-spiral-restart.sh` + тест — done (7/7, ревью и стражи P1/P2 исправлены)
 2. Симуляция отката с реальным бэкапом 093 — done (0.9.3→0.9.2, diff identical, 2 restart)
 3. ledger: закрыть старые строки про pwm3/one-gate/тихое окно — done (строки 410/438/449 → [x], факты 518–520)
-4. итог сессии: ИИ/математика — pending
+4. итог сессии: ИИ/математика — done (финальный ответ)
 5. Портал: `docs/admin-scripts.md` + maps-sync — done в PR (tools.md, 51 операция; live-портал — после мержа и выкладки по «да»)
 ## Сделано
 - `scripts/dsh-spiral-restart.sh` — рестарт DSH с проверкой стража, verify и безопасным авто-откатом (tmp+mv); `scripts/dsh-spiral-restart.test.mjs` — 7 тестов (успех, откат, abort версии/стража/бэкапа, ожидание, неполный аргумент); CI-шаг.
