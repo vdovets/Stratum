@@ -1364,6 +1364,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/journal-slot-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "journal-slot-check — сторож слотов выпуска журнала (00:00 и 12:00 МСК) без ИИ.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-slot-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/journal-stage.sh",
       "kind": "bash",
       "group": "скрипт",
