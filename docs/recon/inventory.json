@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T14:54:59.759Z",
-  "commit": "ad24768a",
+  "generatedAt": "2026-12-18T14:55:08.622Z",
+  "commit": "d1ce6936",
   "totals": {
     "files": 2225,
-    "bytes": 21124391,
+    "bytes": 21124564,
     "byType": {
       "docs": 1021,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8019654,
+      "docs": 8019827,
       "other": 224935,
       "config": 777479,
       "code": 4141921,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "0ac3a087aaff05ebdb82c27cdf3346b66bb93e959e6de0d7692b16348fa3138d"
+    "hash": "2fc57685b83322ddb2b2cf34ff40008b00c9a5f80fb72abc293e9d19a30b49d8"
   },
   "modules": [
     {
@@ -587,8 +587,8 @@
     {
       "path": ".agents/skills/zodchy/SKILL.md",
       "type": "docs",
-      "bytes": 4199,
-      "sha256": "c3504bf6f77b18c6792a710f87c667aea3718f869161dfbfa7a0c66708c67920"
+      "bytes": 3937,
+      "sha256": "ac864f3363c2c6822dbdbc5092427f256b700b84ca9aaac8e701064c4b4b4c71"
     },
     {
       "path": ".env.example",
@@ -3011,8 +3011,8 @@
     {
       "path": "docs/portal/rules.md",
       "type": "docs",
-      "bytes": 17411,
-      "sha256": "def0a85ba5f9838f29b58f07d4d2dfc1cbd36ed65078f1b2be3716004b996456"
+      "bytes": 17925,
+      "sha256": "f9c07c3776551d58180ba88dcd27cbd15b8f1a75c40b9edb81d3531f37d996b7"
     },
     {
       "path": "docs/portal/scripts_page.py",
@@ -4973,8 +4973,8 @@
     {
       "path": "docs/sessions/2026-12-15-zodchy-mechanics.md",
       "type": "docs",
-      "bytes": 3070,
-      "sha256": "79677538acc7de0057567635ba84cd410c98a140af5744fae0b7a1c3af5de4b5"
+      "bytes": 2986,
+      "sha256": "65559c3bd10e617e36b1768d3a3ab2833dbdf10d11612c98bcd66694a3263292"
     },
     {
       "path": "docs/sessions/2026-12-16-admin-scripts-1216.md",
@@ -5609,8 +5609,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 48730,
-      "sha256": "25b8bb715a4d532a4c7bb1063269042ab77e9e3b925dced61943d4d4eb2f347e"
+      "bytes": 48735,
+      "sha256": "8c23063cbe0c34f4c983ec57ae5de8f461880ac15bf7946cf5243d53bdbcd7c8"
     },
     {
       "path": "docs/share-sheet-ios.md",
