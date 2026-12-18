@@ -34,7 +34,6 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Диспетчер сессий и автопилот 1 — очередь, долги, 20 сессий | `feat/session-dispatcher-1` | `.worktrees/session-dispatcher-1` | — | в работе | 2026-12-18 |
 | Прод-действия 18.12: portal 1.47.0, Spiral UI 0.9.2, pwm3 | `chore/prod-actions-1218` | `.worktrees/prod-actions-1218` | — | в работе | 2026-12-18 |
 | Экспертный шлюз хотелок (R-28), токен-политика, аудит стеков | `feat/expert-gate-1218` | `.worktrees/expert-gate-1218` | — | в работе | 2026-12-18 |
-| авто-откат Spiral UI при рестарте DSH — скрипт и тест (долг P3 1219) | `fix/spiral-restart-rollback-1219` | `.worktrees/spiral-rollback-1219` | — | в работе | 2026-12-18 |
 | журнал — дневной выпуск 2026-12-18 | `journal/2026-12-18-12` | `.worktrees/journal-2026-12-18-12` | — | в работе | 2026-12-18 |
 | журнал — ночной выпуск 2026-12-18 | `journal/2026-12-18-00` | `.worktrees/journal-2026-12-18-00` | — | в работе | 2026-12-18 |
 | ротация Plane MinIO и beszel — закрытие долгов 453/454 | `fix/ops-debts-1218` | `.worktrees/fix-ops-debts-1218` | — | в работе | 2026-12-18 |
@@ -188,6 +187,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | Диспетчерская Spiral UI — проверка живой выкладки и журнал | `docs/spiral-dispatcher-live-1` | `.worktrees/spiral-dispatcher-live-1` | #1055 | ждёт ревью | 2026-12-18 |
 | Диспетчерская Spiral UI — этап 1: порядок, фильтры, переход в сессию | `feat/spiral-dispatcher-stage1-1` | `.worktrees/spiral-dispatcher-stage1-1` | #1057 | ждёт ревью | 2026-12-18 |
 | Долг 473 — машинная приёмка лёгкой памяти и проверка force | `fix/memory-accept-gate-1218` | `.worktrees/memory-accept-gate-1218` | 1060 | ждёт ревью | 2026-12-18 |
+| авто-откат Spiral UI при рестарте DSH — скрипт и тест (долг P3 1219) | `fix/spiral-restart-rollback-1219` | `.worktrees/spiral-rollback-1219` | #1084 | ждёт ревью | 2026-12-18 |
 | Spiral UI — здоровье таблиц и телеметрия памяти, чистка долгов | `feat/spiral-ui-memory-1217` | `.worktrees/spiral-ui-memory-1217` | 977 | ждёт ревью | 2026-12-17 |
 | Долги журнала, регламента и minimum — закрытие | `fix/debt-close-1216-1` | `.worktrees/debt-close-1216` | #919 | ждёт ревью | 2026-12-16 |
 | Экономия токенов — пресеты, вкладка, скиллы | `feat/token-presets-1216` | `.worktrees/token-presets-1216` | #894 | ждёт ревью | 2026-12-16 |
