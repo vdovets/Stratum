@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  LIMITS, questionState, readQuestions, readArticle, readLatestReport, shapeDispatcher, dispatcherData,
+  LIMITS, questionState, readQuestions, readEditorialQueue, readLatestReport, shapeDispatcher, dispatcherData,
 } from '../dispatcher.mjs'
 
 const NOW = Date.parse('2026-12-18T10:00:00Z')
@@ -37,18 +37,31 @@ test('readQuestions: читает .cache/dispatcher/questions.json, скрыва
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
-test('readArticle: без файла — заметка о редакционной очереди; с файлом — заголовок и текст', () => {
+test('readEditorialQueue: без файла — пусто; с таблицей — очередь и опубликованные', () => {
   const root = tempRoot()
   try {
-    const missing = readArticle(root)
+    const missing = readEditorialQueue(root)
     assert.equal(missing.present, false)
-    assert.match(missing.note, /редакционной очереди/)
-    mkdirSync(join(root, 'docs'), { recursive: true })
-    writeFileSync(join(root, 'docs', 'session-dispatcher.md'), '# Заголовок\n\nТекст **статьи**.\n')
-    const data = readArticle(root)
+    mkdirSync(join(root, 'journal'), { recursive: true })
+    writeFileSync(join(root, 'journal', 'topics-backlog.md'), [
+      '# Очередь тем журнала',
+      '| # | Тема | О чём | Источники | Статус |',
+      '|---|---|---|---|---|',
+      '| 1 | Тема один | О чём один | `docs/a.md` | ждёт |',
+      '| 2 | Тема два | О чём два | `docs/b.md` | опубликовано 2026-12-07 /post |',
+      '| 3 | Тема без последней трубы | О чём три | `docs/c.md` | ждёт',
+    ].join(String.fromCharCode(10)))
+    const data = readEditorialQueue(root)
     assert.equal(data.present, true)
-    assert.equal(data.title, 'Заголовок')
-    assert.match(data.text, /Текст \*\*статьи\*\*/)
+    assert.equal(data.total, 3)
+    assert.equal(data.queued, 2)
+    assert.equal(data.published, 1)
+    assert.equal(data.items[0].id, 3)
+    assert.equal(data.items[0].queue, true)
+    assert.equal(data.items[1].id, 1)
+    assert.equal(data.items[1].queue, true)
+    assert.equal(data.items[2].id, 2)
+    assert.equal(data.items[2].queue, false)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
@@ -115,7 +128,7 @@ test('dispatcherData: два вызова скрипта, ошибка не ск
     assert.equal(data.ok, true)
     assert.equal(data.quotas.openPrs, 3)
     assert.equal(data.works.length, 1)
-    assert.equal(data.article.present, false)
+    assert.equal(data.editorial.present, false)
     const failing = await dispatcherData({
       root, now: NOW, run: async () => { throw new Error('boom') },
     })
@@ -133,14 +146,14 @@ test('dispatcherData: нет скрипта — явная ошибка, а не
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
-test('readQuestions/readArticle: битый ввод — ошибка, а не тихий пустой список', () => {
+test('readQuestions/readEditorialQueue: битый ввод — ошибка, а не тихий пустой список', () => {
   const root = tempRoot()
   try {
     mkdirSync(join(root, '.cache', 'dispatcher'), { recursive: true })
     writeFileSync(join(root, '.cache', 'dispatcher', 'questions.json'), '{битый')
     assert.throws(() => readQuestions(root, NOW), /questions\.json/)
-    mkdirSync(join(root, 'docs'), { recursive: true })
-    mkdirSync(join(root, 'docs', 'session-dispatcher.md'))
-    assert.throws(() => readArticle(root), /article/)
+    mkdirSync(join(root, 'journal'), { recursive: true })
+    mkdirSync(join(root, 'journal', 'topics-backlog.md'))
+    assert.throws(() => readEditorialQueue(root), /editorial/)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

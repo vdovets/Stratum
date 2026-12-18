@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { buildSnapshot } from '../spiral-finance/core.mjs'
 import { readSecretValue, fetchDeepSeekBalance, fetchOpenRouterCredits } from '../spiral-finance/providers.mjs'
 import { memorySnapshot } from './memory.mjs'
-import { dispatcherData, readArticle } from './dispatcher.mjs'
+import { dispatcherData, readEditorialQueue } from './dispatcher.mjs'
 
 export const name = 'stratum-spiral-home'
 export const inject = ['connection']
@@ -378,14 +378,14 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(dispatcherRoute), '@stratum/spiral-home: диспетчерская')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/dispatcher`)
-  const articleRoute = {
-    path: `${ROUTES}/article`,
+  const editorialRoute = {
+    path: `${ROUTES}/editorial`,
     methods: ['GET'],
     requestBody: 'buffered',
     async fetch() {
-      try { return json({ ok: true, ...readArticle(root) }) } catch { return json({ ok: false, error: 'article', message: 'не удалось прочитать статью' }, 500) }
+      try { return json({ ok: true, ...readEditorialQueue(root) }) } catch { return json({ ok: false, error: 'editorial', message: 'не удалось прочитать очередь статей' }, 500) }
     },
   }
-  ctx.effect?.(() => ctx.connection.fetch.register(articleRoute), '@stratum/spiral-home: статья')
-  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/article`)
+  ctx.effect?.(() => ctx.connection.fetch.register(editorialRoute), '@stratum/spiral-home: редакция')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/editorial`)
 }

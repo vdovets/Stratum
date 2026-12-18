@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
     const PORTAL = 'https://core.offlinenet.io'
     const API = '/api/stratum-spiral-home/state'
     const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'
-    const ARTICLE_API = '/api/stratum-spiral-home/article'
+    const EDITORIAL_API = '/api/stratum-spiral-home/editorial'
     const FINANCE_API = '/api/stratum-spiral-home/finance'
     const REFRESH_MS = 60_000
     const TABS = [
@@ -26,7 +26,7 @@ window.__ModuleLoader__.load({
       { id: 'finance', title: 'Финансы' },
       { id: 'tweaks', title: 'Твики' },
       { id: 'noai', title: 'Без ИИ' },
-      { id: 'article', title: 'Статья' },
+      { id: 'editorial', title: 'Редакция' },
     ]
     const actions = { startSession: null, listPresets: null }
 
@@ -729,74 +729,29 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function inlineText(text) {
-      return String(text || '').split(/\*\*([^*]+)\*\*/g).map((part, index) => (index % 2 === 1 ? h('b', { key: index }, part) : part))
-    }
-    function articleBlocks(text) {
-      const blocks = []
-      const lines = String(text || '').split(/\r?\n/)
-      for (let i = 0; i < lines.length; i += 1) {
-        const line = lines[i]
-        if (!line.trim()) continue
-        if (line.startsWith('### ')) { blocks.push(h('h4', { key: i, style: { margin: '10px 0 4px', fontSize: '13.5px', fontWeight: 600 } }, inlineText(line.slice(4).trim()))); continue }
-        if (line.startsWith('## ')) { blocks.push(h('h3', { key: i, style: { margin: '14px 0 4px', fontSize: '15px', fontWeight: 600 } }, inlineText(line.slice(3).trim()))); continue }
-        if (line.startsWith('# ')) { blocks.push(h('h2', { key: i, style: { margin: '4px 0 8px', fontSize: '19px', fontWeight: 600 } }, inlineText(line.slice(2).trim()))); continue }
-        if (/^\s*[-*]\s+/.test(line)) { blocks.push(h('p', { key: i, style: { margin: 0, paddingLeft: '14px' } }, '• ' + line.replace(/^\s*[-*]\s+/, ''))); continue }
-        blocks.push(h('p', { key: i, style: { margin: 0, lineHeight: 1.5 } }, inlineText(line)))
-      }
-      return blocks
-    }
-    function renderDispatcherBody(data) {
-      const q = data.quotas || {}
-      const limits = data.limits || {}
-      const works = data.works || []
-      const questions = data.questions || []
-      const states = q.byState || {}
-      const quotaItem = (label, value, limit) => {
-        const bad = Number.isFinite(limit) && value > limit
-        const text = Number.isFinite(limit) ? `${label} ${value}/${limit}` : `${label} ${value}`
-        return h('span', { key: label, style: bad ? { padding: '2px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-label-danger, #b00020)', color: 'var(--dsw-alias-label-danger, #b00020)', fontWeight: 600, fontSize: '12.5px' } : { padding: '2px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1, #dcdcdc)', fontSize: '12.5px' } }, text + (bad ? ' — превышено' : ''))
-      }
-      return h('div', { style: { display: 'grid', gap: '8px' } },
-        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
-          quotaItem('PR', q.openPrs || 0, limits.openPrs),
-          quotaItem('заявки', q.claims || 0, limits.activeClaims),
-          quotaItem('вопросы', q.openQuestions || 0, limits.openQuestions),
-        ),
-        h('p', { style: S.meta }, `Карточки: активных ${states.active || 0}, ready ${states.ready || 0}, parked ${states.parked || 0}, архив ${states.archived || 0} · без «Долги» ${q.withoutDebts || 0} · долгов ledger ${q.ledgerOpen || 0} · просрочено вопросов ${q.expiredQuestions || 0} · карточек с деревом ${q.worktreeCards || 0}`),
-        h('h3', { style: S.h3 }, `Реестр работ (${works.length} из ${data.worksTotal || works.length})`),
-        works.length
-          ? h('ol', { style: S.list }, works.map((work) => h('li', { key: (work.file || work.title) + work.rank, style: S.row },
-              h('div', { style: { ...S.rowTop, flexWrap: 'wrap', minWidth: 0 } },
-                h('b', {}, `${work.rank}. ${work.title}`),
-                h('span', { style: S.meta }, [work.kind, work.state, work.lastTouched].filter(Boolean).join(' · ')),
-              ),
-              h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, work.reason || ''),
-              h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, [work.branch, work.file, work.pr].filter(Boolean).join(' · ')),
-            )))
-          : h('p', { style: S.empty }, 'Очередь работ пуста.'),
-        h('h3', { style: S.h3 }, `Вопросы владельцу: ${q.openQuestions || 0}`),
-        questions.length
-          ? h('ul', { style: S.list }, questions.map((item) => h('li', { key: item.id || item.text, style: S.row },
-              h('div', { style: S.rowTop }, h('b', {}, item.text), h('span', { style: S.meta }, `${item.status} · TTL ${item.ttlDays} дн.`)),
-              item.card ? h('div', { style: S.meta }, item.card) : null,
-            )))
-          : h('p', { style: S.meta }, 'Открытых вопросов нет.'),
-        h('p', { style: S.meta }, `Снимок ${formatTime(data.generatedAt)} · ${data.source || 'session-dispatcher'} · 0 токенов ИИ` + (data.report && data.report.present ? ` · отчёт: ${data.report.path} от ${formatTime(data.report.updatedAt)}` : ' · отчёт не найден')),
-        data.errors && data.errors.length ? h('p', { style: S.error }, data.errors.join('; ')) : null,
-      )
-    }
-    function ArticleTab({ data, error, loading, onReload }) {
-      return h('section', { style: S.section, 'data-spiral-article': true },
+    function EditorialTab({ data, error, loading, onReload }) {
+      const items = data && Array.isArray(data.items) ? data.items : []
+      return h('section', { style: S.section, 'data-spiral-editorial': true },
         h('div', { style: S.sectionHead },
-          h('h2', { style: S.h2 }, data && data.present ? data.title : 'Статья'),
+          h('h2', { style: S.h2 }, 'Редакция: очередь статей'),
           h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Читаю…' : 'Обновить'),
         ),
-        error ? h('p', { style: S.error, role: 'alert' }, 'Статья не загрузилась: ' + error) : null,
+        error ? h('p', { style: S.error, role: 'alert' }, 'Редакция не загрузилась: ' + error) : null,
         data && data.present
-          ? h('div', { style: { marginTop: '8px', maxWidth: '900px', display: 'grid', gap: '4px' } }, articleBlocks(data.text))
-          : h('p', { style: S.empty }, loading ? 'Читаю статью…' : ((data && data.note) || 'Статья пока не готова')),
-        data && data.present ? h('p', { style: S.meta }, `Источник: ${data.path} · только чтение`) : null,
+          ? h('div', { style: { display: 'grid', gap: '8px', marginTop: '8px' } },
+              h('p', { style: S.meta }, `${data.path} · всего ${data.total || 0}, в очереди ${data.queued || 0}, опубликовано ${data.published || 0} · только чтение`),
+              h('ul', { style: S.list },
+                items.map((item) => h('li', { key: item.id, style: S.row },
+                  h('div', { style: { ...S.rowTop, flexWrap: 'wrap', minWidth: 0 } },
+                    h('b', {}, `#${item.id} · ${item.title}`),
+                    h('span', { style: S.meta }, item.status || ''),
+                  ),
+                  item.about ? h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, item.about) : null,
+                  item.sources ? h('div', { style: { ...S.meta, overflowWrap: 'anywhere', minWidth: 0 } }, item.sources) : null,
+                )),
+              ),
+            )
+          : h('p', { style: S.empty, 'aria-live': 'polite' }, loading ? 'Читаю очередь…' : ((data && data.note) || 'Очередь статей не найдена')),
       )
     }
     function SpiralHomePage() {
@@ -814,9 +769,9 @@ window.__ModuleLoader__.load({
       const [dispatcher, setDispatcher] = useState(null)
       const [dispatcherError, setDispatcherError] = useState('')
       const [dispatcherLoading, setDispatcherLoading] = useState(false)
-      const [article, setArticle] = useState(null)
-      const [articleError, setArticleError] = useState('')
-      const [articleLoading, setArticleLoading] = useState(false)
+      const [editorial, setEditorial] = useState(null)
+      const [editorialError, setEditorialError] = useState('')
+      const [editorialLoading, setEditorialLoading] = useState(false)
       const rootRef = useRef(null)
       const inflight = useRef(false)
       const dispatcherBtnRef = useRef(null)
@@ -880,19 +835,19 @@ window.__ModuleLoader__.load({
           setDispatcherLoading(false)
         }
       }
-      const loadArticle = async () => {
-        setArticleLoading(true)
+      const loadEditorial = async () => {
+        setEditorialLoading(true)
         try {
-          const res = await fetch(ARTICLE_API, { headers: { accept: 'application/json' } })
+          const res = await fetch(EDITORIAL_API, { headers: { accept: 'application/json' } })
           const payload = await res.json()
           if (!res.ok || payload.ok !== true) throw new Error(payload && payload.message ? String(payload.message) : `хост ответил ${res.status}`)
           if (payload && payload.error) throw new Error(String(payload.error))
-          setArticle(payload)
-          setArticleError('')
+          setEditorial(payload)
+          setEditorialError('')
         } catch (err) {
-          setArticleError(err instanceof Error ? err.message : String(err))
+          setEditorialError(err instanceof Error ? err.message : String(err))
         } finally {
-          setArticleLoading(false)
+          setEditorialLoading(false)
         }
       }
 
@@ -901,7 +856,7 @@ window.__ModuleLoader__.load({
       }, [tab])
 
       useEffect(() => {
-        if (tab === 'article' && !article && !articleLoading) loadArticle()
+        if (tab === 'editorial' && !editorial && !editorialLoading) loadEditorial()
       }, [tab])
 
       useEffect(() => {
@@ -1090,7 +1045,7 @@ window.__ModuleLoader__.load({
               )))
               : h('p', { style: S.empty }, 'Событий нет.'),
           ),
-  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load }) : tab === 'article' ? h(ArticleTab, { data: article, error: articleError, loading: articleLoading, onReload: loadArticle }) : h(PluginsTab, { plugins }),
+  ) : tab === 'map' ? h(LiveMap, { snapshot }) : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading }) : tab === 'tweaks' ? h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }) : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance }) : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load }) : tab === 'editorial' ? h(EditorialTab, { data: editorial, error: editorialError, loading: editorialLoading, onReload: loadEditorial }) : h(PluginsTab, { plugins }),
 
         h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Разделы портала'),
@@ -1109,7 +1064,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('footer', { style: S.foot },
-          `Spiral UI v${snapshot && snapshot.version ? snapshot.version : '—'} · только чтение; маршруты /api/stratum-spiral-home/state, /dispatcher, /article.`),
+          `Spiral UI v${snapshot && snapshot.version ? snapshot.version : '—'} · только чтение; маршруты /api/stratum-spiral-home/state, /dispatcher, /editorial.`),
       )
     }
 

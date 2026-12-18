@@ -165,12 +165,13 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('Spiral UI'))
 })
 
-test('dispatcher button and article tab are present, read-only', () => {
+test('dispatcher button and editorial tab are present, read-only', () => {
   const client = read('client.js')
   assert.ok(client.includes('Диспетчерская'))
   assert.ok(client.includes('data-spiral-dispatcher'))
-  assert.ok(client.includes('data-spiral-article'))
+  assert.ok(client.includes('data-spiral-editorial'))
   assert.ok(client.includes("const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'"))
-  assert.ok(client.includes("const ARTICLE_API = '/api/stratum-spiral-home/article'"))
-  assert.ok(client.includes("id: 'article'"))
+  assert.ok(client.includes("const EDITORIAL_API = '/api/stratum-spiral-home/editorial'"))
+  assert.ok(client.includes("id: 'editorial'"))
+  assert.ok(client.includes('Редакция'))
 })

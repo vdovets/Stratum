@@ -1,8 +1,8 @@
 /**
  * @file infra/spiral-home/dispatcher.mjs
  * @role Read-only «диспетчерская» для Spiral UI: квоты WIP, реестр работ
- *       (очередь session-dispatcher --advice), вопросы владельцу и статья.
- * @exports dispatcherData, shapeDispatcher, readQuestions, readArticle, readLatestReport, questionState
+ *       (очередь session-dispatcher --advice), вопросы владельцу и очередь статей «Редакции».
+ * @exports dispatcherData, shapeDispatcher, readQuestions, readEditorialQueue, readLatestReport, questionState
  * @invariants Ничего не пишет; команда фиксированная, путь из запроса не принимается.
  */
 import { execFile } from 'node:child_process'
@@ -12,7 +12,7 @@ import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
 const DAY_MS = 86400000
-const ARTICLE_PATH = 'docs/session-dispatcher.md'
+const EDITORIAL_PATH = 'journal/topics-backlog.md'
 const REPORT_RE = /session-inventory/i
 
 /** Квоты WIP (совпадают с LIMITS в scripts/session-dispatcher.mjs). */
@@ -52,19 +52,35 @@ export function readQuestions(root, now = Date.now()) {
     }))
 }
 
-/** Статья о задумке (markdown, без HTML-исполнения на клиенте). */
-export function readArticle(root, maxChars = 40000) {
-  const path = join(root, ARTICLE_PATH)
-  if (!existsSync(path)) return { present: false, title: 'Диспетчерская и автопилот', path: ARTICLE_PATH, text: '', note: 'Статья о задумке — в редакционной очереди: journal/topics-backlog.md, тема №97. Текст появится здесь, когда редакция его добавит.' }
+/** Очередь редакционных статей из journal/topics-backlog.md (только чтение). */
+export function readEditorialQueue(root) {
+  const path = join(root, EDITORIAL_PATH)
+  if (!existsSync(path)) return { present: false, title: 'Редакция', path: EDITORIAL_PATH, items: [], total: 0, queued: 0, published: 0, note: 'Файл очереди статей не найден.' }
   let text = ''
-  try { text = readFileSync(path, 'utf8') } catch (error) { throw new Error('article: ' + (error && error.message ? error.message : error)) }
-  const title = /^#\s+(.+)$/m.exec(text)
+  try { text = readFileSync(path, 'utf8') } catch (error) { throw new Error('editorial: ' + (error && error.message ? error.message : error)) }
+  const clean = (value) => String(value || '').replace(/\*\*/g, '').replace(/`/g, '')
+  const items = []
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.startsWith('|')) continue
+    const raw = line.split('|')
+    if (raw[0] === '') raw.shift()
+    if (raw.length && raw[raw.length - 1].trim() === '') raw.pop()
+    const cells = raw.map((cell) => cell.trim())
+    if (cells.length < 5 || !/^\d+$/.test(cells[0])) continue
+    const [id, title, about, sources, status] = cells
+    const queue = !/^опубликовано/i.test(status)
+    items.push({ id: Number(id), title: clean(title), about: clean(about), sources: clean(sources), status: clean(status), queue })
+  }
+  items.sort((a, b) => Number(b.queue) - Number(a.queue) || b.id - a.id)
+  const queued = items.filter((item) => item.queue).length
   return {
     present: true,
-    title: title ? title[1].trim() : 'Диспетчерская и автопилот',
-    path: ARTICLE_PATH,
-    text: text.slice(0, maxChars),
-    truncated: text.length > maxChars,
+    title: 'Редакция',
+    path: EDITORIAL_PATH,
+    total: items.length,
+    queued,
+    published: items.length - queued,
+    items,
   }
 }
 
@@ -89,9 +105,9 @@ export function readLatestReport(root) {
   }
 }
 
-/** Компактный ответ для кнопки «Диспетчерская»: квоты + реестр работ + вопросы + статья. */
+/** Компактный ответ для кнопки «Диспетчерская»: квоты + реестр работ + вопросы + очередь «Редакции». */
 export function shapeDispatcher({
-  inventory = null, advice = null, questions = [], article = null, report = null, now = Date.now(), errors = [], limit = 30,
+  inventory = null, advice = null, questions = [], editorial = null, report = null, now = Date.now(), errors = [], limit = 30,
 } = {}) {
   const summary = (inventory && inventory.summary) || {}
   const rows = inventory && Array.isArray(inventory.rows) ? inventory.rows : []
@@ -140,7 +156,7 @@ export function shapeDispatcher({
     works,
     worksTotal: queue.length,
     questions: openQuestions.slice(0, 10),
-    article: article || { present: false, title: 'Диспетчерская и автопилот', path: ARTICLE_PATH, text: '' },
+    editorial: editorial || { present: false, title: 'Редакция', path: EDITORIAL_PATH, items: [], total: 0, queued: 0, published: 0 },
     report: report || { present: false },
     errors,
   }
@@ -151,7 +167,7 @@ export function shapeDispatcher({
  * run подменяется в тестах; при ошибке возвращаются ошибки, а не выдуманные нули.
  */
 export async function dispatcherData({
-  root, now = Date.now(), run = execFileAsync, article = null, report = null, limit = 30,
+  root, now = Date.now(), run = execFileAsync, editorial = null, report = null, limit = 30,
 } = {}) {
   const errors = []
   let inventory = null
@@ -176,7 +192,7 @@ export async function dispatcherData({
     inventory,
     advice,
     questions: readSafe(() => readQuestions(root, now), [], errors, 'questions'),
-    article: article || readSafe(() => readArticle(root), { present: false, title: 'Диспетчерская и автопилот', path: ARTICLE_PATH, text: '' }, errors, 'article'),
+    editorial: editorial || readSafe(() => readEditorialQueue(root), { present: false, title: 'Редакция', path: EDITORIAL_PATH, items: [], total: 0, queued: 0, published: 0 }, errors, 'editorial'),
     report: report || readSafe(() => readLatestReport(root), { present: false }, errors, 'report'),
     now,
     errors,
