@@ -8,7 +8,7 @@
 
 ## Где видно
 - `infra/dsh/test/compose.test.mjs`, `docs/rules/registry.json`, `docs/portal/rules.md`, `docs/stacks-policy.md`.
-- PR: fix/compose-parity-guard-1 (номер появится в карточке сессии).
+- PR: https://github.com/vdovets/Stratum/pull/1079 (squash `dfd76705`).
 
 ## Как проверить
 - `node --test infra/dsh/test/compose.test.mjs` — 6/6.
