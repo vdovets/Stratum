@@ -1,5 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { parseJournal, checkJournal } from './spiral-journal-check.mjs'
 
 const entry = (over = {}) => ({ id: 'S-2026-12-0001', status: 'new', severity: 'P2', class: 'tooling', title: 'x', repeat_of: null, ...over })
@@ -32,4 +35,17 @@ test('журнал: status, шаблон id и repeat_of проверяются'
 
   const good = checkJournal([entry({ id: 'S-2026-12-0001' }), entry({ id: 'S-2026-12-0002', repeat_of: 'S-2026-12-0001' })])
   assert.deepEqual(good.errors, [], 'ссылка на существующую запись — норма')
+})
+
+test('журнал: facts — замороженный снимок фактов должен существовать', () => {
+  const root = mkdtempSync(join(tmpdir(), 'spiral-facts-'))
+  try {
+    const wrong = checkJournal([entry({ facts: 'docs/spiral/incidents/facts/S-2026-12-0001.md' })], { root })
+    assert.match(wrong.errors.join(), /файл снимка не найден/)
+    mkdirSync(join(root, 'docs', 'spiral', 'incidents', 'facts'), { recursive: true })
+    writeFileSync(join(root, 'docs', 'spiral', 'incidents', 'facts', 'S-2026-12-0001.md'), 'facts\n')
+    const ok = checkJournal([entry({ facts: 'docs/spiral/incidents/facts/S-2026-12-0001.md' })], { root })
+    assert.deepEqual(ok.errors, [])
+    assert.match(checkJournal([entry({ facts: '' })], { root }).errors.join(), /facts пустой/)
+  } finally { rmSync(root, { recursive: true, force: true }) }
 })

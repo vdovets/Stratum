@@ -21,6 +21,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | DNS/IP-устойчивость стеков — аудит, сеть, исследование, статья | `fix/network-dns-guard-1218` | `.worktrees/network-dns-guard-1218` | — | в работе | 2026-12-18 |
 | NPM dynamic DNS — защита от смены IP контейнеров | `fix/npm-dynamic-dns-1218` | `.worktrees/npm-dynamic-dns-1218` | — | в работе | 2026-12-18 |
 | P1-долги дежурства: journal-check stale, снимки gh-pr, регламент выпуска | `fix/duty-p1-1218` | `.worktrees/duty-p1-1218` | #1061 | в работе | 2026-12-18 |
+| P3 484 — проверка R-27 по репликам, снимок фактов, дифф от базы | `fix/guard-facts-484` | `.worktrees/fix-guard-facts-484` | — | в работе | 2026-12-18 |
 | P3 491 — ограничить knowledge-map --write --force приёмкой recall | `fix/knowledge-map-force-1` | `.worktrees/fix-knowledge-map-force-1` | — | в работе | 2026-12-18 |
 | P3 503 — сторож слотов журнала и причина упавшего scheduled-хода | `fix/journal-slot-check-1` | `.worktrees/fix-journal-slot-check-1` | — | в работе | 2026-12-18 |
 | Spiral UI 0.9.2 — live-вкладки и «Без ИИ» в origin/main и live | `feat/spiral-live-tabs-1218` | `.worktrees/spiral-live-tabs-1218` | — | в работе | 2026-12-18 |

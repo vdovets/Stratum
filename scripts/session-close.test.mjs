@@ -77,6 +77,17 @@ test('session-close: гейт «Простыми словами» — отказ
   assert.deepEqual(many.warnings, [], 'предупреждения нет, если норма выполнена')
 })
 
+test('session-close: гейт R-27 проверяет каждую видимую реплику-итог', async () => {
+  const { checkBlocks } = await import('./session-close.mjs')
+  const report = { steps: 12, replies: 3, blocks: 2, visibleReplies: 2, unchecked: [{ turn: 2, missing: ['Без ИИ'] }] }
+  const bad = checkBlocks(report)
+  assert.equal(bad.ok, false)
+  assert.match(bad.failed, /ход 2: нет «Без ИИ»/)
+  const ok = checkBlocks({ ...report, unchecked: [] })
+  assert.equal(ok.ok, true)
+  assert.deepEqual(ok.warnings, [])
+})
+
 test('pickCard: сессия находится и по session:, и по истории branches:', async () => {
   const { pickCard } = await import('./session-close.mjs')
   const text = `---

@@ -29,3 +29,22 @@ export function blocksShort(steps, blocks, ratio = RATIO_STEPS) {
   const need = expectedBlocks(steps, ratio)
   return { ok: (Number(blocks) || 0) >= need, need, steps: Number(steps) || 0, blocks: Number(blocks) || 0 }
 }
+
+/**
+ * Гейт R-27: в каждой видимой реплике-итоге должны быть «Простыми словами:»
+ * и «Без ИИ:». Для старых отчётов без списка unchecked — прежний порог.
+ */
+export function replyGate(report) {
+  if (!report) return { ok: false, need: 0, steps: 0, blocks: 0, visible: 0, unchecked: [] }
+  if (!Array.isArray(report.unchecked)) return blocksShort(report.steps, report.blocks)
+  const visible = Number(report.visibleReplies) || 0
+  const unchecked = report.unchecked
+  return {
+    ok: unchecked.length === 0,
+    need: visible,
+    visible,
+    unchecked,
+    steps: Number(report.steps) || 0,
+    blocks: Number(report.blocks) || 0,
+  }
+}

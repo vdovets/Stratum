@@ -94,17 +94,27 @@ test('buildCorpus: слово за 1200-м символом находится',
   assert.equal(queryCorpus(rows, 'уникальныйтермин', { limit: 1 }).length, 1)
 })
 
-test('countBlocks: шаги, реплики и строка «Простыми словами»', () => {
+test('countBlocks: шаги, реплики, «Простыми словами» и проверка каждой видимой реплики', () => {
   const events = [
     ...Array.from({ length: 45 }, () => ({ type: 'step/start', time: Date.UTC(2026, 11, 13) })),
+    { type: 'turn/start', data: { turn: 1 } },
     { type: 'user/message', data: { content: [{ type: 'text', text: 'Привет, сделай бэкап' }] } },
     { type: 'user/message', data: { content: [{ type: 'tool_result', text: 'служебное' }] } },
-    { type: 'assistant/message', data: { content: [{ type: 'text', text: 'Готово.\nПростыми словами: бэкап уехал.\nПростыми словами: и ещё раз.' }] } },
-    { type: 'assistant/message', data: { content: [{ type: 'text', text: 'Шаги без строки.' }] } },
+    { type: 'assistant/message', data: { turn: 1, content: [{ type: 'text', text: 'Готово.\nПростыми словами: бэкап уехал.\nБез ИИ: скриптом.' }] } },
+    { type: 'turn/start', data: { turn: 2 } },
+    { type: 'assistant/message', data: { turn: 2, content: [{ type: 'text', text: 'Шаги без строки.' }] } },
+    { type: 'turn/start', data: { turn: 3 } },
+    { type: 'assistant/message', data: { turn: 3, content: [{ type: 'text', text: 'ок' }] } },
   ].map(line).join('\n')
-  assert.deepEqual(countBlocks(events), { steps: 45, replies: 1, blocks: 2 })
+  const res = countBlocks(events)
+  assert.equal(res.steps, 45)
+  assert.equal(res.replies, 1)
+  assert.equal(res.blocks, 1)
+  assert.equal(res.visibleReplies, 2)
+  assert.equal(res.unchecked.length, 1)
+  assert.equal(res.unchecked[0].turn, 2)
+  assert.deepEqual(res.unchecked[0].missing, ['Простыми словами', 'Без ИИ'])
 })
-
 test('main --blocks: длинная сессия без строки даёт код 1, со строкой — 0', () => {
   const home = mkdtempSync(join(tmpdir(), 'recall-blocks-'))
   const dir = join(home, 'sessions', 'w', 'session-blocks')
@@ -120,5 +130,15 @@ test('main --blocks: длинная сессия без строки даёт к
     ...steps,
     { type: 'assistant/message', data: { content: [{ type: 'text', text: 'Простыми словами: коротко.' }] } },
   ]))
-  assert.equal(main(['--blocks', '--home', home]), 0)
+  assert.equal(main(['--blocks', '--home', home]), 1, 'без «Без ИИ» — нарушение')
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), journal([
+    ...steps,
+    { type: 'turn/start', data: { turn: 1 } },
+    { type: 'assistant/message', data: { content: [{ type: 'text', text: 'Простыми словами: коротко.\nБез ИИ: скриптом.' }] } },
+    { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } },
+    { type: 'turn/start', data: { turn: 2 } },
+    { type: 'assistant/message', data: { content: [{ type: 'text', text: 'прерванный черновик без пары' }] } },
+    { type: 'turn/end', data: { turn: 2, reason: { kind: 'interrupted' } } },
+  ]))
+  assert.equal(main(['--blocks', '--home', home]), 0, 'прерванный ход не считается итогом')
 })

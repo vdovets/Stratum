@@ -12,7 +12,7 @@
  * @usage node scripts/spiral-journal-check.mjs [--check] [--json] [--file docs/spiral/incidents/2026-12.jsonl]
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 
 export const STATUSES = ['new', 'fixed', 'accepted', 'moved']
 export const SEVERITIES = ['P1', 'P2', 'P3']
@@ -39,7 +39,7 @@ export function parseJournal(text) {
  * Проверка записей.
  * @returns {{errors: string[], warnings: string[], counts: {total: number, byStatus: object}}}
  */
-export function checkJournal(entries = []) {
+export function checkJournal(entries = [], { root = '' } = {}) {
   const errors = []
   const warnings = []
   const ids = new Set(entries.map((entry) => entry.id).filter(Boolean))
@@ -60,6 +60,11 @@ export function checkJournal(entries = []) {
     } else if (!('repeat_of' in entry)) {
       warnings.push(`${id}: поля repeat_of нет — цепочку повторов не посчитать`)
     }
+    if ('facts' in entry && entry.facts !== null && entry.facts !== undefined) {
+      const facts = String(entry.facts || '').trim()
+      if (!facts) errors.push(`${id}: facts пустой — укажите путь к замороженному снимку`)
+      else if (root && !existsSync(join(root, facts))) errors.push(`${id}: facts — файл снимка не найден: ${facts}`)
+    }
   }
   return { errors, warnings, counts: { total: entries.length, byStatus } }
 }
@@ -74,7 +79,7 @@ function main(argv = process.argv.slice(2)) {
     return 2
   }
   const { entries, errors: parseErrors } = parseJournal(readFileSync(file, 'utf8'))
-  const { errors, warnings, counts } = checkJournal(entries)
+  const { errors, warnings, counts } = checkJournal(entries, { root: process.cwd() })
   const all = [...parseErrors, ...errors]
   if (argv.includes('--json')) {
     console.log(JSON.stringify({ file, counts, errors: all, warnings }, null, 2))

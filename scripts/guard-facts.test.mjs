@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formatBrief, factsDiffStat, linksCount } from './guard-facts.mjs'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { formatBrief, factsDiffStat, linksCount, factsSnapshot, freezeBrief } from './guard-facts.mjs'
 
 const base = {
   cardPath: 'docs/sessions/a.md',
@@ -10,8 +13,8 @@ const base = {
   portal: { ok: true, out: '' },
   links: { ok: true, out: '' },
   claims: 'заявок нет',
-  blocks: { steps: 80, replies: 5, blocks: 2 },
-  blockCheck: { ok: true, need: 2, steps: 80, blocks: 2 },
+  blocks: { steps: 80, replies: 5, blocks: 2, visibleReplies: 4, unchecked: [] },
+  blockCheck: { ok: true, need: 4, steps: 80, blocks: 2, visible: 4, unchecked: [] },
   diffStat: '1 file changed',
   status: '',
   base: 'origin/main',
@@ -22,7 +25,7 @@ test('formatBrief: собирает автопроверки, заявки, ди
   assert.match(text, /portal-sync\): зелёный/)
   assert.match(text, /links-check\): зелёные/)
   assert.match(text, /пункт «Портал» в плане: есть/)
-  assert.match(text, /«Простыми словами»: шагов 80, реплик 5, строк 2 \(нужно 2\) — ок/)
+  assert.match(text, /«Простыми словами» и «Без ИИ»: шагов 80, видимых реплик-итогов 4, строк «Простыми словами» 2, без полной пары 0 — ок/)
   assert.match(text, /## Заявки сессий/)
   assert.match(text, /## Карточка сессии/)
 })
@@ -59,4 +62,27 @@ test('formatBrief: показывает счёт файлов из links-check',
   assert.match(text, /links-check\): зелёные \(855 файлов\)/)
   assert.equal(linksCount('ссылки: чисто (855 файлов)'), '855 файлов')
   assert.equal(linksCount(''), null)
+})
+
+test('formatBrief: пропуски по репликам видны, а не прячутся за порогом', () => {
+  const text = formatBrief({
+    ...base,
+    blocks: { steps: 80, replies: 5, blocks: 2, visibleReplies: 3, unchecked: [{ turn: 2, missing: ['Без ИИ'] }] },
+    blockCheck: { ok: false, need: 3, unchecked: [{ turn: 2, missing: ['Без ИИ'] }] },
+  })
+  assert.match(text, /без полной пары 1 — ВНИМАНИЕ/)
+  assert.match(text, /пропуск: ход 2 — нет «Без ИИ»/)
+})
+
+test('factsSnapshot и freezeBrief: замороженный снимок с sha256 для инцидента', () => {
+  const snap = factsSnapshot(base)
+  assert.equal(snap.portalOk, true)
+  assert.equal(snap.blocks.visibleReplies, 4)
+  const dir = mkdtempSync(join(tmpdir(), 'guard-facts-'))
+  const file = join(dir, 'facts', 'S-2026-12-0001.md')
+  const frozen = freezeBrief(formatBrief(base), file)
+  const text = readFileSync(file, 'utf8')
+  assert.match(frozen.sha256, /^[0-9a-f]{64}$/)
+  assert.match(text, new RegExp(`sha256:${frozen.sha256}`))
+  assert.match(text, /# Факты для стражей/)
 })
