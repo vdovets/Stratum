@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T14:36:06.757Z",
-  "commit": "89bdc964",
+  "generatedAt": "2026-12-18T14:36:14.109Z",
+  "commit": "b0327bd4",
   "totals": {
     "files": 2217,
-    "bytes": 21064735,
+    "bytes": 21064741,
     "byType": {
       "docs": 1015,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 7965635,
+      "docs": 7965641,
       "other": 224935,
       "config": 774542,
       "code": 4139221,
@@ -45,7 +45,7 @@
       "EN": 4,
       "RC": 10
     },
-    "hash": "4abaa288c9d097498b596e58cc6093a08dc23b4ba26a4120c5706bae10f937bf"
+    "hash": "32f762b919dd81b1390e161f944f919640a019c0c6db903d6e6ee3052f9aac0d"
   },
   "modules": [
     {
@@ -5489,8 +5489,8 @@
     {
       "path": "docs/sessions/2026-12-18-dsh-debts.md",
       "type": "docs",
-      "bytes": 4819,
-      "sha256": "3d92304a27134b4ca821f2330b0f0577711c0137d76af303e74b9662b9877b12"
+      "bytes": 4823,
+      "sha256": "82d45bcfb73dbf71379e89f63399e993f5b255c82c1d84a2b3dc063026a5e4ab"
     },
     {
       "path": "docs/sessions/2026-12-18-expert-gate.md",
@@ -5561,8 +5561,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 48534,
-      "sha256": "9dfb4873581dd110a17c2461258b50f5308f3b4b5d27cb74bc7f68df38226607"
+      "bytes": 48536,
+      "sha256": "aa50f46944e0fefe249561675ed7e3b2e701867444654fc9506d9c97cbb6507b"
     },
     {
       "path": "docs/share-sheet-ios.md",
