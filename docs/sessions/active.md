@@ -23,5 +23,4 @@
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Долги сессии — guard-facts «Портал» в плане + live resolver_timeout | `fix/session-debts-guardfacts-1` | `.worktrees/session-debts-guardfacts-1` | — | в работе | 2026-12-18 |
-| DNS/IP: безопасный e2e смены IP dsh (сеть+рестарт, откат) | `fix/dsh-ip-tails-1219` | `.worktrees/dsh-ip-tails-1219` | #1095 | ждёт ревью | 2026-12-19 |
 <!-- sessions:end -->
