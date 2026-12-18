@@ -28,7 +28,7 @@
 | `@stratum/dsh-plane-mcp` | 0.1.0 | MCP-мост Plane CE (наш Планер) | `plane-mcp` |
 | `@stratum/dsh-laptop-mcp` | 0.1.0 | MCP-мост к ноутбуку: сенсор Perplexity через прокси, 4 инструмента | `laptop-mcp` |
 | `@stratum/registry` | 0.1.0 | окно «Реестр тем» в шапке сессии: папки, флаги, ссылки в темы, счётчики «действия / неполные»; данные — `GET /registry.json` моста через серверный прокси `/api/stratum-registry/state`, без токена в браузере | `stratum-registry` |
-| `@stratum/spiral-home` | 0.9.0 | Spiral UI в вебе: план, заявки, заметки, события, плагины, финансы, «Твики → Пресеты», вкладки «Память», «Без ИИ» и «Статья»; кнопка «Диспетчерская» с выпадающим реестром работ и квот (read-only `/dispatcher`) | `stratum-spiral-home` |
+| `@stratum/spiral-home` | 0.9.0 (в профиле 0.8.0 до выкладки) | Spiral UI в вебе: план, заявки, заметки, события, плагины, финансы, «Твики → Пресеты», вкладки «Память», «Без ИИ» и «Статья»; кнопка «Диспетчерская» с выпадающим реестром работ и квот (read-only `/dispatcher`) | `stratum-spiral-home` |
 | `@stratum/session-folders` | 0.1.0 | складные виртуальные папки сессий в сайдбаре (включая открытые): реестр в `$DSH_HOME/storages/session-folders.json`, меню «В папку» | `stratum-session-folders` |
 
 Снимок профиля `web` на 14.12: **13 собственных пакетов**; версии — из их `package.json`.
