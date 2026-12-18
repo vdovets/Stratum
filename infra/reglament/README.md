@@ -45,6 +45,9 @@ systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.time
 
 Проверка одного прогона без ожидания: `systemctl start pr-behind.service; tail -20 /var/log/reglament-pr-behind.log`.
 
+Для `journal-slot-check` есть отдельный скрипт с бэкапом, smoke и откатом:
+`bash scripts/install-journal-slot-timer.sh` (проверка), `--apply` (установить и включить), `--rollback <stamp>`. Он же кладёт live-скрипт в `/srv/stratum/volume/scripts/journal-slot-check.mjs`, а таймер читает `editorial-log` из `origin/main` (живой `/workspace` может отставать).
+
 ## После проверки — снять расписания DSH
 
 В DSH (`schedule_list`) удалить задачи с теми же темами: «Догон behind PR с

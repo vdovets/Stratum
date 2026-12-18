@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:06:20.103Z",
-  "commit": "9c752da3",
+  "generatedAt": "2026-12-18T17:08:11.456Z",
+  "commit": "aa091389",
   "totals": {
-    "files": 2261,
-    "bytes": 21394766,
+    "files": 2263,
+    "bytes": 21404590,
     "byType": {
-      "docs": 1042,
+      "docs": 1043,
       "other": 35,
       "config": 262,
       "code": 437,
       "tests": 290,
       "assets": 98,
       "data": 2,
-      "shell": 95
+      "shell": 96
     },
     "typeBytes": {
-      "docs": 8100797,
+      "docs": 8104348,
       "other": 225645,
-      "config": 780997,
+      "config": 781525,
       "code": 4276711,
       "tests": 1651461,
       "assets": 5820420,
       "data": 166543,
-      "shell": 372192
+      "shell": 377937
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "7bdc399615b5fbc6ef5a7f2164ffe856174239f7efea2773fa2c034cf91831c9"
+    "hash": "38da0ae11c42465d287f4b56003ab5896b45e527302340c3ccbbac48cbfba00e"
   },
   "modules": [
     {
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 25011,
-      "sha256": "0cc75fe80fae51fab56ce662d1db0e1e298ce38dd3ec12f5c6b69b903e6cd884"
+      "bytes": 25413,
+      "sha256": "1a26e816ad3910c1767a5b0d80f53d7a02b5204658477e0c167bc70b916ed208"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -3155,8 +3155,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 36861,
-      "sha256": "9ebbb175047f85699cd2f744d1bd37e7c2e1b10766ce1c5d892f4a1ca24c8fc1"
+      "bytes": 37263,
+      "sha256": "f80ee902a7e405624459b2c4116a298d431a2c9652a90c1089107eac10f3c2d3"
     },
     {
       "path": "docs/preflight.md",
@@ -3767,8 +3767,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 103045,
-      "sha256": "231c9490550f6a4f647c0cdf517e43b26e82db353227a2dda316284bb7eb2d42"
+      "bytes": 103319,
+      "sha256": "a9b299acc8fc630ae7b3af8b7ded07b8aee9046438be333d9cd6fa38931ff0cc"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5649,6 +5649,12 @@
       "sha256": "d0372746c2bb5f10099b5eda646de1689ca572b32c67c5945009e8495754c3b9"
     },
     {
+      "path": "docs/sessions/2026-12-18-journal-slot-timer-install.md",
+      "type": "docs",
+      "bytes": 1854,
+      "sha256": "ec2a5e6bdcb05da583e0c20572c41f199806b217c7be5e0b201bdc2c376cf5f6"
+    },
+    {
       "path": "docs/sessions/2026-12-18-memory-accept-473.md",
       "type": "docs",
       "bytes": 3581,
@@ -5735,8 +5741,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 50542,
-      "sha256": "c4d1f23c47e562f9ac67901dfd14f162c01ff7e889df78eb03b707df4dda2ae8"
+      "bytes": 50778,
+      "sha256": "65dc3119195f7b8de454394388a4e7bbf23a532892b33bb1a5322dbc84ffb2df"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5897,8 +5903,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 17217,
-      "sha256": "a632ad4b77800b3d14978497915619b679435d73562979ae9a5ac8b3bcaf26be"
+      "bytes": 17400,
+      "sha256": "d512f6676d262e8575297dfe153c5094c32186c44e235a9b4247b1c049d23c56"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -8561,8 +8567,8 @@
     {
       "path": "infra/reglament/journal-slot-check.service",
       "type": "config",
-      "bytes": 381,
-      "sha256": "cc3edf45924b9d1e5cfa0e8758cb52a71d7cb0fe069102085100de2f1da2ee73"
+      "bytes": 635,
+      "sha256": "425aa110fbc222dd3ba0b5eb492091766bc14e653a986c66df7d51ee9ba1ad30"
     },
     {
       "path": "infra/reglament/journal-slot-check.timer",
@@ -8645,8 +8651,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 5677,
-      "sha256": "655478b0bbfdcfe27774704f5d68f0dc1114afa0fae78db8f01323eb601f556d"
+      "bytes": 6151,
+      "sha256": "ab6ea4cb291a6e4d1a086a46f70317e5c8aa6ab8006e8176c727064cb20bf4b8"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -12571,6 +12577,12 @@
       "type": "tests",
       "bytes": 2168,
       "sha256": "dcc40b6e64fe222ef942b6b2d76d1bf57bbd281240a593046fcdccf0ab7af05c"
+    },
+    {
+      "path": "scripts/install-journal-slot-timer.sh",
+      "type": "shell",
+      "bytes": 5745,
+      "sha256": "04f9d2b9387cfe3ce6a69210a88ee2b136f2f074bb07ce3eb03f7534a223def8"
     },
     {
       "path": "scripts/install-kuma-logrotate.sh",

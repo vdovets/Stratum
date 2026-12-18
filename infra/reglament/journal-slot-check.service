@@ -5,6 +5,6 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh journal-slot-check 'node scripts/journal-slot-check.mjs --apply --tg'
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh journal-slot-check 'git -C /workspace fetch -q origin main && mkdir -p /workspace/.cache/reglament && git -C /workspace show origin/main:journal/editorial-log.md > /workspace/.cache/reglament/editorial-log.md && node /workspace/scripts/journal-slot-check.mjs --log /workspace/.cache/reglament/editorial-log.md --apply --tg'
 Nice=10
 TimeoutStartSec=600
