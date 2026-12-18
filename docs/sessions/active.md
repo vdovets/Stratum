@@ -22,6 +22,7 @@ rebase и обе строки сохранить (`docs/parallel-sessions.md`, �
 | NPM dynamic DNS — защита от смены IP контейнеров | `fix/npm-dynamic-dns-1218` | `.worktrees/npm-dynamic-dns-1218` | — | в работе | 2026-12-18 |
 | Диспетчер сессий и автопилот 1 — очередь, долги, 20 сессий | `feat/session-dispatcher-1` | `.worktrees/session-dispatcher-1` | — | в работе | 2026-12-18 |
 | Экспертный шлюз хотелок (R-28), токен-политика, аудит стеков | `feat/expert-gate-1218` | `.worktrees/expert-gate-1218` | — | в работе | 2026-12-18 |
+| журнал — дневной выпуск 2026-12-18 | `journal/2026-12-18-12` | `.worktrees/journal-2026-12-18-12` | — | в работе | 2026-12-18 |
 | журнал — ночной выпуск 2026-12-18 | `journal/2026-12-18-00` | `.worktrees/journal-2026-12-18-00` | — | в работе | 2026-12-18 |
 | 404-фильтр NPM и canary/smoke | `fix/npm404-smoke-1` | `.worktrees/npm-404-filter-1` | — | в работе | 2026-12-17 |
 | Handoff 17.12 — budget, NPM keepalive, drift и secrets | `feat/session-budget-1` | `.worktrees/session-budget-1` | — | в работе | 2026-12-17 |
