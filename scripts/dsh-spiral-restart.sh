@@ -202,6 +202,7 @@ else
   do_restart=0
   if [ "$rb" = "1" ]; then
     state=$(docker inspect dsh --format '{{.State.Status}}' 2>/dev/null || true)
+    # Если контейнер не running, живых ходов нет — стражу нечего защищать; при running он fail-closed.
     if [ "$state" = "running" ]; then
       if guard_check blind; then do_restart=1; else guard_blocked=1; echo "guard refused rollback restart — live tree restored, restart deferred"; fi
     else
