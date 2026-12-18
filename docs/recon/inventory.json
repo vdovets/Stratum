@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:04:23.582Z",
-  "commit": "8d6210f8",
+  "generatedAt": "2026-12-18T17:06:18.570Z",
+  "commit": "1107c73e",
   "totals": {
-    "files": 2260,
-    "bytes": 21392105,
+    "files": 2261,
+    "bytes": 21394766,
     "byType": {
-      "docs": 1041,
+      "docs": 1042,
       "other": 35,
       "config": 262,
       "code": 437,
@@ -16,8 +16,8 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8098846,
-      "other": 224935,
+      "docs": 8100797,
+      "other": 225645,
       "config": 780997,
       "code": 4276711,
       "tests": 1651461,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "81ce650117ed128691dd9d89c72ca98024b8ea12f31a8233a9cded1956a5843b"
+    "hash": "7bdc399615b5fbc6ef5a7f2164ffe856174239f7efea2773fa2c034cf91831c9"
   },
   "modules": [
     {
@@ -5583,6 +5583,12 @@
       "sha256": "ca300b723361a2f02acb3795f0bb5c027e14e831bf70c15cfdc21dbed8f681d8"
     },
     {
+      "path": "docs/sessions/2026-12-18-card-before-code.md",
+      "type": "docs",
+      "bytes": 1744,
+      "sha256": "d10cb8fb86310cc443053b546af1a482d8ed4439e600b0088fb295b93a29878b"
+    },
+    {
       "path": "docs/sessions/2026-12-18-debts-484.md",
       "type": "docs",
       "bytes": 2097,
@@ -5729,8 +5735,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 50335,
-      "sha256": "411dcac9459ef58651b925df869b17739f6c9758dbe400e6f050d0527a309000"
+      "bytes": 50542,
+      "sha256": "c4d1f23c47e562f9ac67901dfd14f162c01ff7e889df78eb03b707df4dda2ae8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12431,8 +12437,8 @@
     {
       "path": "scripts/git-hooks/pre-commit",
       "type": "other",
-      "bytes": 1118,
-      "sha256": "151c581917079ebd333065e86bf7786b6092e195214940293040cdaa812aa419"
+      "bytes": 1828,
+      "sha256": "1ee5b8e957826c93acf2f35e959394e66e3f48493ce11b016212eb1a96e8973b"
     },
     {
       "path": "scripts/github-audit.mjs",
