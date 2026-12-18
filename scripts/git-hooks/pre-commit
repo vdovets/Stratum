@@ -5,6 +5,19 @@
 ROOT="$(git rev-parse --show-toplevel)"
 "$ROOT/scripts/check-secrets.sh" || exit 1
 
+# Карточка с планом — до первого коммита кода в ветке (P3 496).
+STAGED_CODE="$(git diff --cached --name-only --diff-filter=ACMR | grep -v '^docs/sessions/' || true)"
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+if [ -n "$STAGED_CODE" ] && [ "$BRANCH" != "main" ] && [ "$BRANCH" != "HEAD" ]; then
+  CARD_FOR_BRANCH=""
+  if [ -d "$ROOT/docs/sessions" ]; then
+    CARD_FOR_BRANCH="$(grep -lE "^branch:.*$BRANCH(,|[[:space:]]|$)" "$ROOT"/docs/sessions/*.md 2>/dev/null | head -1 || true)"
+  fi
+  if [ -z "$CARD_FOR_BRANCH" ]; then
+    echo "хук: сначала карточка сессии с branch: $BRANCH и планом, потом код" >&2
+    exit 1
+  fi
+fi
 # Карточки — только те, что в этом коммите: чужие старые не блокируют.
 CARDS=()
 while IFS= read -r card; do
