@@ -89,5 +89,12 @@
     "rule": "единый реестр docs/tools/registry.json; карта в существующей вкладке портала, без нового пульта",
     "check": "scripts/tools-map.mjs",
     "source": "docs/portal/tools.md"
+  },
+  {
+    "id": "compose-service-parity",
+    "lesson": "Якорная правка compose захватывает чужую строку соседнего ключа (S-2026-12-0124)",
+    "rule": "R-30: после правки сверять diff именно блока сервиса, live-лимиты переносить из экспорта Portainer, тест паритета держит все ключи каждого сервиса",
+    "check": "infra/dsh/test/compose.test.mjs",
+    "source": "docs/spiral/incidents/2026-12.jsonl"
   }
 ]
