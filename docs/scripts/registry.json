@@ -1518,6 +1518,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/lib/duty-ledger.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "duty-ledger — канонический разбор inbox/duty/ledger.md.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/lib/gh-guards.mjs",
       "kind": "node",
       "group": "помощник",

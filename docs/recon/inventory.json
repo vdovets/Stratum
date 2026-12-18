@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:33:44.425Z",
-  "commit": "52a312f0",
+  "generatedAt": "2026-12-18T18:43:52.647Z",
+  "commit": "0b2a39de",
   "totals": {
-    "files": 2298,
-    "bytes": 21554421,
+    "files": 2300,
+    "bytes": 21562901,
     "byType": {
-      "docs": 1069,
+      "docs": 1070,
       "other": 35,
       "config": 262,
-      "code": 439,
+      "code": 440,
       "tests": 295,
       "assets": 98,
       "data": 2,
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8158427,
+      "docs": 8161895,
       "other": 225645,
-      "config": 785470,
-      "code": 4296595,
-      "tests": 1692159,
+      "config": 785700,
+      "code": 4299992,
+      "tests": 1693389,
       "assets": 5820420,
       "data": 169024,
-      "shell": 406681
+      "shell": 406836
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "74ab26397f09e1df14ab10efa0ff281fe9065006994469aabb7a0746bc909b26"
+    "hash": "5b13e6340cfa2fbc020bfd1908b82d8a55ebee0c7978a2c0b794706f73e60548"
   },
   "modules": [
     {
@@ -3803,8 +3803,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 105637,
-      "sha256": "2c0261fe9305dfe323bd1dce3dc56db575b1c15ed978fb07f308143dc54d9349"
+      "bytes": 105867,
+      "sha256": "b7b4c4439fc83f29ffe99938c7b71521758a7666aee0d594cc8e5a21b8306d9a"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5769,6 +5769,12 @@
       "sha256": "e211a77768737d8167efd90b87198c5392d1d59293a28fc0024c0be9c82979d0"
     },
     {
+      "path": "docs/sessions/2026-12-18-order-cleanup.md",
+      "type": "docs",
+      "bytes": 2880,
+      "sha256": "150c7b24b058781e174978976e9212b56a59e952f991c62b71be45c67d828c35"
+    },
+    {
       "path": "docs/sessions/2026-12-18-pr-ready-artifacts.md",
       "type": "docs",
       "bytes": 1740,
@@ -5897,8 +5903,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2053,
+      "sha256": "ec4bbcc2d75f46c5e9de493ebcc3cadf0685cb1a0605a9f4b7cbff0303cf4a9f"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6059,8 +6065,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 17400,
-      "sha256": "d512f6676d262e8575297dfe153c5094c32186c44e235a9b4247b1c049d23c56"
+      "bytes": 17766,
+      "sha256": "5a943ac13ba490329c82d80de68d885d292b3cf118d77e1e1903faeb3e9a7fef"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -12269,14 +12275,14 @@
     {
       "path": "scripts/debt-sweep.mjs",
       "type": "code",
-      "bytes": 7220,
-      "sha256": "abe5c4584fb7f9add8f8fbf7365d50bcd1c862b876d509d5530161438f756a86"
+      "bytes": 7480,
+      "sha256": "a8452c4e7f12814dbbd7e82bf5b9409971ed32e00b9ead97da9f1617aeade891"
     },
     {
       "path": "scripts/debt-sweep.test.mjs",
       "type": "tests",
-      "bytes": 2966,
-      "sha256": "b2c74c58332272e2e0992f55c88910fddee1b7ed56788aa9d008dba6169a5637"
+      "bytes": 3772,
+      "sha256": "b1a274c4fe49c6d726affbd95402dab6d9eae799c1d3929cc8814fa19d0d4f09"
     },
     {
       "path": "scripts/deploy-digest.mjs",
@@ -12635,8 +12641,8 @@
     {
       "path": "scripts/github-audit.mjs",
       "type": "code",
-      "bytes": 20073,
-      "sha256": "76da06faf41bfce9e7905cb7c5c287aa8340cbc507427d5b7058392037c8b5b8"
+      "bytes": 20204,
+      "sha256": "a1f2c2c496366e140784185fd7edc2e0ddc9b289d48b5196f7b3eb569853d086"
     },
     {
       "path": "scripts/github-audit.test.mjs",
@@ -12981,6 +12987,12 @@
       "sha256": "7e7162093ef511271b05bacc54b88cbc296128162b3651e8ed4979fe496add12"
     },
     {
+      "path": "scripts/lib/duty-ledger.mjs",
+      "type": "code",
+      "bytes": 2948,
+      "sha256": "a0ca6a052b7df84be7397fbb6b3fdbb8ec1eadc5a639a14a2b6ee64876a8eca4"
+    },
+    {
       "path": "scripts/lib/gh-guards.mjs",
       "type": "code",
       "bytes": 8952,
@@ -13109,14 +13121,14 @@
     {
       "path": "scripts/log-watch.mjs",
       "type": "code",
-      "bytes": 16994,
-      "sha256": "8fd4deaefbbe8d84ac906f56ff2451ffce086dac2e6bf2f523dce1669475f2ff"
+      "bytes": 17150,
+      "sha256": "15580443929da9c6d8b6b451e09596df93f31c9ba7189e18da206f617fd3d089"
     },
     {
       "path": "scripts/log-watch.test.mjs",
       "type": "tests",
-      "bytes": 5030,
-      "sha256": "a4efad596539ba4c7e80974680ce82a0905fa9a9e06728d66f5c94ada28b7880"
+      "bytes": 5454,
+      "sha256": "5c0f8cdf3b3ccc8b1bd331940bc18832b941808952260e352472c3dc91235326"
     },
     {
       "path": "scripts/mail-test.mjs",
@@ -13559,8 +13571,8 @@
     {
       "path": "scripts/portal-loop-facts.sh",
       "type": "shell",
-      "bytes": 1937,
-      "sha256": "2f3a4a21954c56a32a997fbfec734d7ec332f2e4483e08a3de800719773cdb69"
+      "bytes": 2092,
+      "sha256": "9728d0465456445dc4762fcb88ca9f68014fa652d5bc9b59c73ede5106adec2a"
     },
     {
       "path": "scripts/portal-map-check.mjs",
@@ -13949,8 +13961,8 @@
     {
       "path": "scripts/session-dispatcher.mjs",
       "type": "code",
-      "bytes": 38481,
-      "sha256": "d1a24c12d3f673667acd436eeae28391fbec85ae6fcc09436655467386d257bf"
+      "bytes": 38383,
+      "sha256": "8648e79e803a71620a0eb31b1e3b88d02d8c92ad4950e212bce0c75fc727ba63"
     },
     {
       "path": "scripts/session-dispatcher.test.mjs",

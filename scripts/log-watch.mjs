@@ -96,6 +96,7 @@ export function scanLogs(logsDir, readFile = readFileSync, listDir = readdirSync
   if (!existsSync(logsDir)) return items
   for (const name of listDir(logsDir).sort()) {
     if (!String(name).endsWith('.log')) continue
+    if (String(name) === 'log-watch.log') continue // свой лог: иначе алерт порождает новый сигнал каждый час
     const task = String(name).replace(/\.log$/, '')
     let text = ''
     try { text = String(readFile(join(logsDir, name), 'utf8')) } catch { continue }

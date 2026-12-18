@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { closedRefs } from './lib/duty-ledger.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const LEDGER = join('inbox', 'duty', 'ledger.md')
@@ -34,9 +35,13 @@ export function normalizeText(text) {
     .trim()
 }
 /** Открытые строки очереди: {priority, date, text, key} по порядку. */
+/** Открытые строки очереди: {priority, date, text, key} по порядку. */
 export function parseLedger(text) {
   const out = []
-  for (const line of String(text || '').split(/\r?\n/)) {
+  const closed = closedRefs(text)
+  const lines = String(text || '').split(/\r?\n/)
+  for (const [i, line] of lines.entries()) {
+    if (closed.has(i + 1)) continue
     const m = /^\s*-\s*\[\s*\]\s+(P[0-3])\.\s*(?:(\d{4}-\d{2}-\d{2})\s*[:—-]?\s*)?(.*)$/.exec(line)
     if (!m) continue
     const priority = m[1]

@@ -39,6 +39,15 @@ test('scanLogs: читает *.log, ключи стабильны, маскир�
   assert.match(items[0].key, /^log:pr-behind:/)
 })
 
+test('scanLogs: собственный лог log-watch.log не читается', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lw-'))
+  writeFileSync(join(dir, 'log-watch.log'), 'Клерк: ошибка при получении данных\n')
+  writeFileSync(join(dir, 'pr-behind.log'), 'ERROR: boom\n')
+  const items = scanLogs(dir)
+  assert.equal(items.length, 1)
+  assert.equal(items[0].task, 'pr-behind')
+})
+
 test('freshAnomalies: новые, без повторов, лимит', () => {
   const state = { seen: { old: '2026-12-10T00:00:00Z' } }
   const items = [
