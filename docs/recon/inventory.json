@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T16:53:16.973Z",
-  "commit": "27f6b5ed",
+  "generatedAt": "2026-12-18T16:57:59.117Z",
+  "commit": "e0facc3f",
   "totals": {
-    "files": 2257,
-    "bytes": 21381965,
+    "files": 2258,
+    "bytes": 21384984,
     "byType": {
-      "docs": 1038,
+      "docs": 1039,
       "other": 35,
       "config": 262,
       "code": 437,
@@ -16,7 +16,7 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8091971,
+      "docs": 8094990,
       "other": 224935,
       "config": 780997,
       "code": 4274070,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "c8d1cfd122fd6ed5f6ec7398cc4b9df9d6c387ecad988522fc2b9d3127a810bf"
+    "hash": "6be4b6212eb6b4d4655c0d70505e58f7595c38d0e66ac4c67dcfe622450225fd"
   },
   "modules": [
     {
@@ -1909,6 +1909,12 @@
       "type": "docs",
       "bytes": 3017,
       "sha256": "e84c9289f9d6110dd1bbce0cd7aca6d07cce94bdd5166c11cb56ed9a47def991"
+    },
+    {
+      "path": "docs/history/2026-12-18-spiral-093-portal-1471.md",
+      "type": "docs",
+      "bytes": 3019,
+      "sha256": "f917e805f8a6fecf888b00e930bdcc98e0deb0d3af422fd85d977ae84acfd77b"
     },
     {
       "path": "docs/history/2026-12-18-spiral-dispatcher-live.md",
