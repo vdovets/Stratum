@@ -7,6 +7,7 @@
 
 ## Где видно
 - `infra/dsh/docker-compose.yml`, `infra/dsh/test/compose.test.mjs`.
+- PR: https://github.com/vdovets/Stratum/pull/1069 (squash 9681401d).
 
 ## Как проверить
 - `node --test infra/dsh/test/compose.test.mjs` — 5/5.
