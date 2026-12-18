@@ -384,7 +384,7 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 
 - `@stratum/vision-guard` 0.1.0 — host-барьер vision: после рестарта DSH `read_image` будет скрыт из схемы и запрещён `tools.guard`, а `agent/pre-step` заменяет новые image-блоки (до записи в журнал) на текст «сначала OCR/скрипты» (`scripts/image-info.mjs --ocr`, `pdf-text`, `web-text`); allow — только явно (`/root/.dsh/vision-guard.json`, маршрут с маркером или конфиг). Уже записанные в историю картинки не переписываются — для гарантии нужна новая/очищенная сессия.
 - `@stratum/token-tweaks` 0.2.4 — галка **«Барьер vision (read_image)»** (`visionGuard`, по умолчанию включена) во вкладке «Экономия»: снятая галка разрешает vision/read_image.
-- Образ `stratum/dsh:0.2.2-rc.5-pwm3` с tesseract 5.3.0 (rus/eng/osd) собран и проверен; compose-цель pwm3, применение стека и рестарт — в тихое окно.
+- Образ `stratum/dsh:0.2.2-rc.5-pwm3` с tesseract 5.3.0 (rus/eng/osd) собран и проверен; compose-цель pwm3, применение стека и рестарт — в тихое окно. **Обновлено 18.12:** pwm3 применён 16:10:22Z (рестарт 16:10:37Z), повторный рестарт 16:54:44Z после выкладки Spiral UI 0.9.3; см. `docs/history/2026-12-18-prod-actions.md`, PR #1065 https://github.com/vdovets/Stratum/pull/1065 и `docs/history/2026-12-18-spiral-093-portal-1471.md`.
 - Статус 17.12: плагин и галка staged в `plugins-live`/профиле (бэкап `20261217-vision-guard-010`), `dsh --profile web --dump-config` видит `stratum-vision-guard`; до рестарта DSH живой процесс на старых модулях. Проверка и откат — `docs/history/2026-12-17-vision-guard-image.md`.
 
 ### Картинки из чата (17.12.2026, PR)

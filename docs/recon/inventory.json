@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:26:56.998Z",
-  "commit": "9dc865d7",
+  "generatedAt": "2026-12-18T17:29:06.169Z",
+  "commit": "df722a54",
   "totals": {
     "files": 2273,
-    "bytes": 21443239,
+    "bytes": 21445392,
     "byType": {
       "docs": 1050,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 96
     },
     "typeBytes": {
-      "docs": 8126635,
+      "docs": 8128788,
       "other": 225645,
       "config": 783003,
       "code": 4283978,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "53ed0bded8898b48ee862d0e390226a0408a3982a163d8ef77cbf4475bbf9093"
+    "hash": "fb12210a08435f732ea8cf669208a6ab1ef7b10fffa381b729ced7190da43b4b"
   },
   "modules": [
     {
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 26290,
-      "sha256": "89d99eb77c2c528d264cee42777aaa1dbf43e2fa78530e5ac295719fa0cce5d7"
+      "bytes": 26627,
+      "sha256": "156856aedeb0338d05777ff837e513a16555674559def21ae05c4db95b036234"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1847,8 +1847,8 @@
     {
       "path": "docs/history/2026-12-17-vision-guard-image.md",
       "type": "docs",
-      "bytes": 7334,
-      "sha256": "36b80055e8c969699060da541805ee4b217a2f9c21000660f970084434b9a76d"
+      "bytes": 7360,
+      "sha256": "d8adf4e79ab8014ba675933aad0c57d947e8abb607dcc13caaa73cf224c85d2d"
     },
     {
       "path": "docs/history/2026-12-17-vpn-xray-xrdp.md",
@@ -1871,8 +1871,8 @@
     {
       "path": "docs/history/2026-12-18-npm-dynamic-dns.md",
       "type": "docs",
-      "bytes": 11105,
-      "sha256": "5a9acee9972222189505d68a091fde39a6a24bac4dfaa551a9831c2c2f63b8d3"
+      "bytes": 11161,
+      "sha256": "57f7351d4b418da920f9d249c8379fa5f95919676e3791ae925bc28068cbb837"
     },
     {
       "path": "docs/history/2026-12-18-plane-beszel-rotate.md",
@@ -2579,8 +2579,8 @@
     {
       "path": "docs/network-dns.md",
       "type": "docs",
-      "bytes": 16486,
-      "sha256": "ccc3fc8ed5c8181038d35479fcca631b6484d9b49df4ebf6a797db88816d0c05"
+      "bytes": 16910,
+      "sha256": "2f5180f6f923d27f0616763b084a0feaa401aeba0079a997ac3001e612769657"
     },
     {
       "path": "docs/night-report-2026-11-30.md",
@@ -3029,8 +3029,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 64649,
-      "sha256": "47261fdbd9f6ae4a688ba539aedfa44663dc3009626053a607be064a46c59105"
+      "bytes": 64987,
+      "sha256": "2a06bde0e857ed00d3b63037fd193ec45fc60732467b756a0ecbeb984a80dfe2"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3167,8 +3167,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 38615,
-      "sha256": "1ac3cbe08227e799dfbf08caa8d944db2749566603e28f51744f448bf9e9211a"
+      "bytes": 38952,
+      "sha256": "415184dac7bc8237970c70c381226c7d6741a0365f5087297fb95eb61df332f0"
     },
     {
       "path": "docs/preflight.md",
@@ -5777,14 +5777,14 @@
     {
       "path": "docs/sessions/2026-12-19-pwm3-docs-status.md",
       "type": "docs",
-      "bytes": 2982,
-      "sha256": "9231eeb86bdf17b4d05777a83815fc798384cdeea1162b3abbff6025d197d499"
+      "bytes": 3712,
+      "sha256": "a56ff8d36406fb2eac281b1345e2ab41fc4032b815042b9cd5fe26aca7922b88"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 51524,
-      "sha256": "964b511ff4a497b63ab92785a9110309f4c615bb444119efbd2f94c69d7175e8"
+      "bytes": 51372,
+      "sha256": "d46d8534278fa16b4daae20269e57fe0faf93d0ce67f731429358cfa2d018776"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -5897,8 +5897,8 @@
     {
       "path": "docs/stack-audit.md",
       "type": "docs",
-      "bytes": 9149,
-      "sha256": "00c5ea8198324f6580d3162b9ed92897a144e649c9104eca53a7435d47c15a4e"
+      "bytes": 9206,
+      "sha256": "bec0ae591d4b33b5ffd5f3c347ba1a4ac1ae9c5d5670897cc2c465b609971ac3"
     },
     {
       "path": "docs/stacks-policy.md",

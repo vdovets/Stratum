@@ -168,10 +168,10 @@ bash scripts/proxy-net-ensure.sh --rollback # удалит только пуст
 Динамический resolve проверен изолированно: mock DNS `127.0.0.1` → `127.0.0.2` без reload, `{"ok":true}` (`scripts/npm-dynamic-dns-test.mjs`, PR #1048 https://github.com/vdovets/Stratum/pull/1048). Полный e2e со сменой IP живого `dsh` не выполнялся: сеть прода без отдельного «да» не меняем. Безопасный план при «да»:
 
 1. Бэкап: `node scripts/portainer-stack.mjs export dsh <dir>` (compose) и `bash scripts/npm-upstream-keepalive.sh --check` (23/23); при желании — бэкап `upstreams.conf`.
-2. В тихое окно (мост 0/0, чужих сессий нет): `node scripts/dsh-restart-guard.mjs --own-session --apply` или пересоздание стека с тем же compose (IP должен смениться).
-3. Ждать ≤ TTL resolver 10 с; проверить: `docker inspect dsh` (новый IP), прямой `http://<IP>:3080/` → 401, публичный `https://agents.offlinenet.io/` → 401 без reload NPM (`nginx -t` не нужен).
-4. При 502: вернуть прежний compose/бэкап `node scripts/portainer-stack.mjs deploy dsh <бэкап compose.yml>` и перезапустить `dsh` по guard; NPM — только `bash scripts/npm-upstream-keepalive.sh --apply` (без ручного overhaul).
-5. Записать результат в `docs/history/` и ledger (закрыть строку 475).
+2. В тихое окно (мост 0/0, чужих сессий нет): пересоздать стек `node scripts/portainer-stack.mjs deploy dsh <dir>/compose.yml` с тем же compose — только пересоздание контейнера может дать новый IP (обычно меняется, но не гарантируется); `dsh-restart-guard.mjs --apply` — это `docker restart`, IP не меняет, для e2e не подходит.
+3. Ждать ≤ TTL resolver 10 с; проверить: `docker inspect dsh` (новый IP, если сменился), прямой `http://<IP>:3080/` → 401, публичный `https://agents.offlinenet.io/` → 401 без reload NPM (`nginx -t` не нужен).
+4. При 502: вернуть прежний compose тем же `node scripts/portainer-stack.mjs deploy dsh <бэкап compose.yml>` и перезапустить `dsh` по guard; NPM — только `bash scripts/npm-upstream-keepalive.sh --apply` (без ручного overhaul).
+5. Записать результат в `docs/history/` и ledger (дописать статус к строке 475; остальные хвосты 475 — resolver_timeout, Caddy/Node, мониторинг — этим e2e не закрываются).
 
 ## Источники
 
