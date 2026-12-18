@@ -578,6 +578,7 @@ const SNAPSHOT_STEPS = [
   { script: 'scripts/sessions-index.mjs', args: [], files: ['docs/sessions/active.md'] },
   { script: 'scripts/releases.mjs', args: ['--write'], files: ['docs/portal/releases.json'] },
   { script: 'scripts/inventory.mjs', args: ['--write'], files: ['docs/recon/inventory.json', 'docs/recon/inventory-report.md'] },
+  { script: 'scripts/maps-sync.mjs', args: ['--write'], files: ['docs/portal/tools.md', 'docs/portal/rules.md', 'docs/scripts/registry.json'] },
 ]
 
 function refreshSnapshotsAfterRebase() {

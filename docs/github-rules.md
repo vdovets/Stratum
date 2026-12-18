@@ -175,7 +175,8 @@ node scripts/gh-pr.mjs --update --wait   # то же и ждать провер�
   Если rebase не изменил голову, push пропускается.
 - После rebase скрипт пересобирает зависимые от `main`/тегов снимки
   (`docs/sessions/active.md`, `docs/portal/releases.json`,
-  `docs/recon/inventory.json` и `inventory-report.md`) и коммитит их одним
+  `docs/recon/inventory.json` и `inventory-report.md`, карты портала и
+  `docs/scripts/registry.json` через `maps-sync`) и коммитит их одним
   `chore: refresh snapshots after rebase` до push; свежие снимки — не трогает.
   Если скрипт снимков или коммит упал — push не выполняется, код 1; локально
   остаётся уже сделанный rebase до исправления.

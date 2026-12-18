@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T15:19:17.090Z",
-  "commit": "ad6a44d2",
+  "generatedAt": "2026-12-18T15:22:00.260Z",
+  "commit": "bc81d701",
   "totals": {
     "files": 2228,
-    "bytes": 21145275,
+    "bytes": 21147145,
     "byType": {
       "docs": 1023,
       "other": 35,
@@ -16,11 +16,11 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8032355,
+      "docs": 8032541,
       "other": 224935,
-      "config": 777479,
-      "code": 4144984,
-      "tests": 1607664,
+      "config": 777723,
+      "code": 4145129,
+      "tests": 1608959,
       "assets": 5820420,
       "data": 165246,
       "shell": 372192
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "b975b0f8d252c4ba74321e3b35d9ef84869719e6da35ec688141704cf9ff0f45"
+    "hash": "26cb42ecaa5b9a8cd1df08573c1010940f0e98c5fe3de33e5d6c9cdce4761b79"
   },
   "modules": [
     {
@@ -1295,8 +1295,8 @@
     {
       "path": "docs/github-rules.md",
       "type": "docs",
-      "bytes": 17037,
-      "sha256": "945fd2fe0efe51fc1fc2a4fdd9ea468a96116519cac37e42d460120187798ef6"
+      "bytes": 17121,
+      "sha256": "68bc6008b6c1ba63bed5aaca1a3907914bd50fb035b51c27713c80162d84e875"
     },
     {
       "path": "docs/github/loop.md",
@@ -3725,8 +3725,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 102371,
-      "sha256": "7086e9cb426563117577be3725218b7fe5eea233f31be4e19e339593cd17fa97"
+      "bytes": 102166,
+      "sha256": "9faee1e651d4d7e92db6042e2aecfd5013ee186a1e5e32fa4dead7c8154ca41d"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5549,8 +5549,8 @@
     {
       "path": "docs/sessions/2026-12-18-duty-p1.md",
       "type": "docs",
-      "bytes": 2733,
-      "sha256": "1e75a83945a0247feeed3cdf9db94b01cd812ec6ebd8deec70480ea6874411f5"
+      "bytes": 2835,
+      "sha256": "27355c7095572e255b1847afa430e72519703b5295dee597d5ae64bda279718e"
     },
     {
       "path": "docs/sessions/2026-12-18-expert-gate.md",
@@ -12245,14 +12245,14 @@
     {
       "path": "scripts/gh-pr.mjs",
       "type": "code",
-      "bytes": 44252,
-      "sha256": "540ef29a4bea07ec6b4692878738c39d11f72aa406f5702d00db4909d03dc563"
+      "bytes": 44397,
+      "sha256": "681f90389073850a3175f8f0f6ea38fd40353f76daeb36d5d7f79c46a5ce4f41"
     },
     {
       "path": "scripts/gh-pr.test.mjs",
       "type": "tests",
-      "bytes": 28744,
-      "sha256": "7fee56cb5e7ab235bbba88ff34cdc0489368e6ee61764f085d283800676838a1"
+      "bytes": 30039,
+      "sha256": "a71f357366b76438f152cfd9b8435b99b0d7e20e41cc35c8e871a83fdc24a3be"
     },
     {
       "path": "scripts/gh-token-set.sh",
