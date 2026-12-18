@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T19:36:01.179Z",
-  "commit": "71e6e2c6",
+  "generatedAt": "2026-12-18T19:38:22.914Z",
+  "commit": "8ea3a2f1",
   "totals": {
     "files": 2322,
-    "bytes": 21672540,
+    "bytes": 21672558,
     "byType": {
       "docs": 1081,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 102
     },
     "typeBytes": {
-      "docs": 8220191,
+      "docs": 8220209,
       "other": 225645,
       "config": 786981,
       "code": 4315197,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "b5a810dded5c8f0598891e566de85251c11e7562162f7a0c78f4d798a124bd4d"
+    "hash": "cd2b04b6c8f388875ea213ddea000cead0cbf20cbc55c7d2fa2ad84db5b3722e"
   },
   "modules": [
     {
@@ -5837,8 +5837,8 @@
     {
       "path": "docs/sessions/2026-12-18-r28-close.md",
       "type": "docs",
-      "bytes": 3561,
-      "sha256": "5aadf95ec929208675b807dae00e82a6dc608df0169f0ca624561ca8d4a04a56"
+      "bytes": 3579,
+      "sha256": "c9781ac9b7682ed60c9f488fb21d0f435d55062dd1007cd2b4e4c75568002265"
     },
     {
       "path": "docs/sessions/2026-12-18-r28-next.md",
