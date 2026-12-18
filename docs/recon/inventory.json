@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T17:29:06.169Z",
-  "commit": "df722a54",
+  "generatedAt": "2026-12-18T17:31:31.490Z",
+  "commit": "519d12da",
   "totals": {
-    "files": 2273,
-    "bytes": 21445392,
+    "files": 2276,
+    "bytes": 21473694,
     "byType": {
-      "docs": 1050,
+      "docs": 1051,
       "other": 35,
       "config": 262,
       "code": 438,
-      "tests": 292,
+      "tests": 293,
       "assets": 98,
       "data": 2,
-      "shell": 96
+      "shell": 97
     },
     "typeBytes": {
-      "docs": 8128788,
+      "docs": 8137893,
       "other": 225645,
-      "config": 783003,
+      "config": 783840,
       "code": 4283978,
-      "tests": 1658260,
+      "tests": 1667368,
       "assets": 5820420,
       "data": 166762,
-      "shell": 378536
+      "shell": 387788
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fb12210a08435f732ea8cf669208a6ab1ef7b10fffa381b729ced7190da43b4b"
+    "hash": "ed9986a13da79756de9611b83cd89583818b0d508e21647ced1ca23806dcb25d"
   },
   "modules": [
     {
@@ -653,8 +653,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 19161,
-      "sha256": "a683a3a2c9420bfca0e50e27ca27b228b79eefc3042b50dc1154614ae9d3457d"
+      "bytes": 19345,
+      "sha256": "d3abfd5dccf766ce2548f4604d9305e9d8f371da5bd6c5291300783d8d5a02fd"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -683,8 +683,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 14095,
-      "sha256": "fcd3bf28573942ceb391e619eefcf72b53496067cfc6eff0fdfd71a41adc58ca"
+      "bytes": 14243,
+      "sha256": "7dcca73e24a8913ae2575669c85fed83c223d6131c832eea9898926c09adc89f"
     },
     {
       "path": "docs/access.md",
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 26627,
-      "sha256": "156856aedeb0338d05777ff837e513a16555674559def21ae05c4db95b036234"
+      "bytes": 28263,
+      "sha256": "d5f9b938bd0879e468f409294736081bbd7b11d3109690da6a645d59087443ee"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1919,8 +1919,8 @@
     {
       "path": "docs/history/2026-12-18-spiral-093-portal-1471.md",
       "type": "docs",
-      "bytes": 3019,
-      "sha256": "f917e805f8a6fecf888b00e930bdcc98e0deb0d3af422fd85d977ae84acfd77b"
+      "bytes": 3769,
+      "sha256": "489edc996efe43953e0fffb219176c76e2eea34ec6d48b9b3e5452f350575fea"
     },
     {
       "path": "docs/history/2026-12-18-spiral-dispatcher-live.md",
@@ -3167,8 +3167,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 38952,
-      "sha256": "415184dac7bc8237970c70c381226c7d6741a0365f5087297fb95eb61df332f0"
+      "bytes": 40588,
+      "sha256": "7173fffc4eabc54128b15d510b99af60cd100ac8eff393be879284678702c031"
     },
     {
       "path": "docs/preflight.md",
@@ -3779,8 +3779,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 103757,
-      "sha256": "507b0b20842d3b211b5a3a0313f4152d186b44b73f33f8ec3ab0b5a31bcbf7d1"
+      "bytes": 104410,
+      "sha256": "69f84896e4f6ca4c3b9c623d743acb721b3da06dffec4377bbdb8ac4c1991fe3"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5625,6 +5625,12 @@
       "sha256": "4ba655cc273547e7f2421db44f5d879e5584b1956cfdab7c0821e70d5e51f24f"
     },
     {
+      "path": "docs/sessions/2026-12-18-dsh-restart-rollback-1219.md",
+      "type": "docs",
+      "bytes": 4709,
+      "sha256": "27b9bd32bba1292dbdc32cb617eefd6f3ca07690cda2c855de109b8b5322756f"
+    },
+    {
       "path": "docs/sessions/2026-12-18-duty-p1.md",
       "type": "docs",
       "bytes": 2981,
@@ -5783,8 +5789,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 51372,
-      "sha256": "d46d8534278fa16b4daae20269e57fe0faf93d0ce67f731429358cfa2d018776"
+      "bytes": 51598,
+      "sha256": "21e6abe3c3f2cf58fe321f8d1f2060e9a1ab5cb0f2414483eb331e089bffcdc1"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12391,6 +12397,18 @@
       "type": "shell",
       "bytes": 4942,
       "sha256": "dc5c73a681779055fb72ebf50e6b228100b1917dd9d1b5e62a0ea2cd46413e3e"
+    },
+    {
+      "path": "scripts/dsh-spiral-restart.sh",
+      "type": "shell",
+      "bytes": 9252,
+      "sha256": "e748e52c7f3f9eec40f8a729d4e0c8f5e9cdc5bcc27f0397f20f5b34539dd78f"
+    },
+    {
+      "path": "scripts/dsh-spiral-restart.test.mjs",
+      "type": "tests",
+      "bytes": 9108,
+      "sha256": "08c4efeb0ddadb274eef22b35927e27148ec3b308abbebb14ae502ff62e7b618"
     },
     {
       "path": "scripts/dsh-upstream-canary.mjs",
