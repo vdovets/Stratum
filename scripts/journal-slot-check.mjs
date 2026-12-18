@@ -106,6 +106,7 @@ function textOf(content) {
  */
 export function scanSessionText(rawText, sessionId = '') {
   const errors = []
+  const done = []
   let title = ''
   let currentTurn = null
   const byTurn = new Map()
@@ -142,11 +143,13 @@ export function scanSessionText(rawText, sessionId = '') {
             },
           })
         }
+      } else {
+        for (const r of list) done.push({ sessionId, title, occurrenceAt: r.occurrence_at || '' })
       }
       byTurn.delete(turn)
     }
   }
-  return { title, errors }
+  return { title, errors, done }
 }
 
 function readSessionText(file) {
@@ -158,10 +161,11 @@ function readSessionText(file) {
   }
 }
 
-/** Ошибки запланированных выпусков в журналах сессий (только свежие файлы). */
-export function scanSessionFiles(sessionsDir, { sinceMs = 0, journalOnly = true } = {}) {
-  const out = []
-  if (!existsSync(sessionsDir)) return out
+/** Исходы запланированных выпусков в журналах сессий (только свежие файлы): ошибки и успешные ходы. */
+export function scanSessionOutcomes(sessionsDir, { sinceMs = 0, journalOnly = true } = {}) {
+  const errors = []
+  const done = []
+  if (!existsSync(sessionsDir)) return { errors, done }
   const files = []
   const walk = (dir) => {
     let entries = []
@@ -180,15 +184,31 @@ export function scanSessionFiles(sessionsDir, { sinceMs = 0, journalOnly = true 
     const text = readSessionText(file)
     if (!text) continue
     const sessionId = path.basename(path.dirname(file))
-    const { errors } = scanSessionText(text, sessionId)
-    for (const e of errors) out.push(e)
+    const res = scanSessionText(text, sessionId)
+    for (const e of res.errors) errors.push(e)
+    for (const e of res.done) done.push(e)
   }
-  return out
+  return { errors, done }
+}
+
+/** Ошибки запланированных выпусков в журналах сессий (только свежие файлы). */
+export function scanSessionFiles(sessionsDir, opts = {}) {
+  return scanSessionOutcomes(sessionsDir, opts).errors
 }
 
 export function pickErrorForSlot(errors, slot) {
   const at = Date.parse(slot.startUtc)
   const matches = (errors || []).filter((e) => {
+    const t = Date.parse(e.occurrenceAt)
+    return Number.isFinite(t) && Math.abs(t - at) <= 5 * 60000
+  })
+  return matches.length ? matches[matches.length - 1] : null
+}
+
+/** Успешный (не ошибочный) ход по расписанию для этого слота. */
+export function pickDoneForSlot(done, slot) {
+  const at = Date.parse(slot.startUtc)
+  const matches = (done || []).filter((e) => {
     const t = Date.parse(e.occurrenceAt)
     return Number.isFinite(t) && Math.abs(t - at) <= 5 * 60000
   })
@@ -230,11 +250,22 @@ export function checkJournalSlot({ now = new Date(), logText = '', sessionsDir, 
   const slot = latestDueSlot(now, { graceMin })
   const hasRow = hasSlotRow(logText, slot.date, slot.time)
   if (hasRow) return { slot, hasRow: true, missed: false, error: null, reason: null, row: '' }
-  const errors = scanSessionFiles(sessionsDir || DEFAULTS.sessionsDir, {
+  const outcomes = scanSessionOutcomes(sessionsDir || DEFAULTS.sessionsDir, {
     sinceMs: slot.startMs - 24 * 3600 * 1000,
     journalOnly: true,
   })
-  const error = pickErrorForSlot(errors, slot)
+  const error = pickErrorForSlot(outcomes.errors, slot)
+  if (!error && pickDoneForSlot(outcomes.done, slot)) {
+    return {
+      slot,
+      hasRow: false,
+      missed: false,
+      pending: true,
+      error: null,
+      reason: 'ход по расписанию выполнен — строка выпуска ещё не влита в main',
+      row: '',
+    }
+  }
   return {
     slot,
     hasRow: false,
@@ -297,7 +328,7 @@ export function slotCard({ slot, reason = '' }) {
     '- journal/editorial-log.md: строка пропуска; docs/sessions/' + slot.date + '-journal-slot-' + slot.time.slice(0, 2) + '.md.',
     '',
     '## Долги',
-    `- нет; проверено: скрипт journal-slot-check, ${slot.date}, тестами 9/9.`,
+    `- нет; проверено: скрипт journal-slot-check, ${slot.date}, тестами 10/10.`,
     '',
     `Простыми словами: слот ${slot.date} ${slot.time} пропущен, причина: ${safe}.`,
     'Без ИИ: строку, карточку и PR создал скрипт без модели.',
@@ -328,7 +359,7 @@ export function createSlotRowPr({ slot, row, reason = '', root = ROOT }) {
     const title = `docs(journal): record missed slot ${slot.date} ${slot.time}`
     const bypass = 'автоматическая запись пропуска слота журнала (journal-slot-check)'
     const body = `Автоматическая запись пропущенного слота журнала (${slot.date} ${slot.time} МСК). Причина: ${sanitizeReason(reason) || 'не установлена'}. Обход guards: ${bypass}. Проверка: scripts/journal-slot-check.mjs, таймер journal-slot-check (01:15/13:15 МСК).`
-    const pr = run(process.execPath, [path.join(root, 'scripts', 'gh-pr.mjs'), '--auto', `--allow-no-guards=${bypass}`, '--title', title, '--body', body], { cwd: wt })
+    const pr = run(process.execPath, [path.join(root, 'scripts', 'gh-pr.mjs'), '--auto', `--allow-no-guards=${bypass}`, `--allow-wip=${bypass}`, '--title', title, '--body', body], { cwd: wt })
     if (pr.status !== 0) throw new Error('gh-pr: ' + pr.out.slice(-300))
     const m = /PR #(\d+)/.exec(pr.out)
     return { skipped: false, pr: m ? `#${m[1]}` : '' , out: pr.out.slice(-300) }
@@ -396,7 +427,9 @@ if (isMain) {
     const logText = existsSync(logFile) ? readFileSync(logFile, 'utf8') : ''
     const res = checkJournalSlot({ now, logText, sessionsDir, graceMin })
     if (!res.missed) {
-      console.log(`journal-slot-check: слот ${res.slot.date} ${res.slot.time} — строка в editorial-log есть, норма`)
+      console.log(res.pending
+        ? `journal-slot-check: слот ${res.slot.date} ${res.slot.time} — ход по расписанию выполнен, строка выпуска ещё не влита в main (ждём PR)`
+        : `journal-slot-check: слот ${res.slot.date} ${res.slot.time} — строка в editorial-log есть, норма`)
       process.exit(0)
     }
     console.log(`journal-slot-check: слот ${res.slot.date} ${res.slot.time} ПРОПУЩЕН — ${res.reason}`)

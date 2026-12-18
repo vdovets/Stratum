@@ -125,6 +125,24 @@ test('checkJournalSlot: без ошибки в сессиях причина ч�
   assert.match(res.row, /причина не установлена/)
 })
 
+test('checkJournalSlot: успешный ход по расписанию, строка ещё не влита — ожидание, не пропуск', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'slot-check-done-'))
+  const sessionDir = path.join(dir, '--workspace--', 'session-y')
+  mkdirSync(sessionDir, { recursive: true })
+  const file = path.join(sessionDir, 'session.v4.jsonl.zstd')
+  const events = sessionEvents(reminder('2026-12-15T09:00:00.000Z'), { kind: 'done' })
+  writeFileSync(file, zstdCompressSync(Buffer.from(events)))
+  const t = new Date('2026-12-15T09:05:00Z')
+  utimesSync(file, t, t)
+
+  const res = checkJournalSlot({ now: new Date('2026-12-15T10:30:00Z'), logText: LOG, sessionsDir: dir, graceMin: 60 })
+  assert.equal(res.hasRow, false)
+  assert.equal(res.missed, false)
+  assert.equal(res.pending, true)
+  assert.equal(res.row, '')
+  assert.match(res.reason, /не влита/)
+})
+
 test('slotCard: карточка автоматического PR проходит скелет', () => {
   const text = slotCard({ slot: { date: '2026-12-15', time: '12:00' }, reason: '402 QUOTA: битый\nбаланс' })
   assert.match(text, /^branch: docs\/journal-slot-2026-12-15-12$/m)
