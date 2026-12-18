@@ -13,7 +13,7 @@ run() { if [ -f "$1" ]; then shift; "$@" 2>&1 | head -30; else echo "нет фа
   echo "## recon-run"; node scripts/recon-run.mjs --report 2>&1 | head -35
   echo "## links-check"; node scripts/links-check.mjs 2>&1 | tail -5
   echo "## incidents"; if [ -f docs/incidents.md ]; then grep -c "2026-12" docs/incidents.md; else echo 0; fi
-  echo "## ledger open"; if [ -f inbox/duty/ledger.md ]; then grep -c "^- \[ \]" inbox/duty/ledger.md; else echo 0; fi
+  echo "## ledger open"; if [ -f inbox/duty/ledger.md ]; then node --input-type=module -e 'import fs from "node:fs"; import { ledgerStats } from "./scripts/lib/duty-ledger.mjs"; console.log(ledgerStats(fs.readFileSync("inbox/duty/ledger.md","utf8")).open)'; else echo 0; fi
   echo "## improvements"; node -e 'try{const j=JSON.parse(require("fs").readFileSync("docs/improvements.json","utf8"));console.log(Array.isArray(j)?j.length:(j.items?j.items.length:Object.keys(j).length))}catch{console.log("нет данных")}' 2>/dev/null
   echo "## отчёты portal-loop"; ls -t docs/reports/portal-loop/ 2>/dev/null | head -3
   echo "## сборка портала на хосте (команда для оператора/ИИ)"
