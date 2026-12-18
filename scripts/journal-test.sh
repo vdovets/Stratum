@@ -24,5 +24,5 @@ fi
 echo "== прогон tests"
 ssh_run "sudo docker run --rm -e JOURNAL_PLAYWRIGHT=1 -v '$HOST_ROOT:/workspace' -w /workspace '$IMAGE' node scripts/journal-check.mjs"
 RC=$?
-echo "== тесты завершены с кодом $RC (1 = есть FAIL, смотри journal/test-status.json)"
+echo "== тесты завершены с кодом $RC (1 = есть свежий FAIL, смотри journal/test-status.json)"
 exit 0

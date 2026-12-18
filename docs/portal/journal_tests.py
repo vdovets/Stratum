@@ -14,7 +14,7 @@ PLAN = os.path.join(REPO, 'journal', 'test-plan.json')
 STATUS = os.path.join(REPO, 'journal', 'test-status.json')
 FINDINGS = os.path.join(REPO, 'journal', 'test-findings.json')
 
-ICON = {'pass': '✅', 'fail': '❌', 'todo': '○'}
+ICON = {'pass': '✅', 'fail': '❌', 'todo': '○', 'stale': '⏳'}
 MODE = {'auto': 'авто', 'playwright': 'браузер', 'manual': 'руками'}
 
 
@@ -53,6 +53,7 @@ def tests_html(plan, statuses):
             st, note = status_of(statuses, test['id'])
             value = statuses.get(test['id']) or {}
             stale = bool(value.get('stale'))
+            shown_state = 'stale' if stale else st
             stale_note = ''
             if stale:
                 reason = str(value.get('skipNote') or '')
@@ -63,7 +64,7 @@ def tests_html(plan, statuses):
             note_html = f'<div class="note">{html.escape(shown)}</div>' if shown else ''
             mode = MODE.get(test.get('mode', 'auto'), test.get('mode', ''))
             rows.append(
-                f'<tr class="{st}"><td class="s">{ICON[st]}</td>'
+                f'<tr class="{shown_state}"><td class="s">{ICON[shown_state]}</td>'
                 f'<td><code>{html.escape(test["id"])}</code>'
                 f'<div class="mode">{html.escape(mode)}</div>{note_html}</td>'
                 f'<td><div class="steps"><b>{html.escape(test["title"])}</b><br>'

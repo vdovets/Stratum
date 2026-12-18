@@ -583,9 +583,9 @@ const SNAPSHOT_STEPS = [
 function refreshSnapshotsAfterRebase() {
   const changed = new Set()
   for (const step of SNAPSHOT_STEPS) {
-    if (!existsSync(step.script)) continue
+    if (!existsSync(join(root, step.script))) continue
     try {
-      execFileSync(process.execPath, [step.script, ...step.args], { stdio: 'pipe' })
+      execFileSync(process.execPath, [join(root, step.script), ...step.args], { cwd: root, stdio: 'pipe' })
     } catch (error) {
       const detail = String(error.stderr || error.stdout || error.message || '').trim()
       console.error('ошибка: снимок после rebase не обновлён — ' + step.script)
@@ -593,9 +593,9 @@ function refreshSnapshotsAfterRebase() {
       process.exit(1)
     }
     for (const file of step.files) {
-      if (!existsSync(file)) continue
+      if (!existsSync(join(root, file))) continue
       try {
-        if (git('status', '--porcelain', '--', file)) changed.add(file)
+        if (gitRaw('-C', root, 'status', '--porcelain', '--', file).trim()) changed.add(file)
       } catch { /* файл не в индексе — не наш снимок */ }
     }
   }
@@ -605,8 +605,8 @@ function refreshSnapshotsAfterRebase() {
   }
   const files = [...changed]
   try {
-    gitRaw('add', '--', ...files)
-    gitRaw('commit', '-m', 'chore: refresh snapshots after rebase', '--', ...files)
+    gitRaw('-C', root, 'add', '--', ...files)
+    gitRaw('-C', root, 'commit', '-m', 'chore: refresh snapshots after rebase', '--', ...files)
     console.log('   снимки после rebase обновлены: ' + files.join(', '))
   } catch (error) {
     const detail = String(error.stdout || error.stderr || '')

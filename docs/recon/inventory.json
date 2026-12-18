@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T15:15:05.394Z",
-  "commit": "082f690d",
+  "generatedAt": "2026-12-18T15:18:12.329Z",
+  "commit": "43f83905",
   "totals": {
     "files": 2228,
-    "bytes": 21143332,
+    "bytes": 21145252,
     "byType": {
       "docs": 1023,
       "other": 35,
@@ -16,14 +16,14 @@
       "shell": 95
     },
     "typeBytes": {
-      "docs": 8030835,
+      "docs": 8032355,
       "other": 224935,
       "config": 777479,
-      "code": 4144783,
-      "tests": 1607595,
+      "code": 4144961,
+      "tests": 1607664,
       "assets": 5820420,
       "data": 165246,
-      "shell": 372039
+      "shell": 372192
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6adac8b315de07d695a89de454cd778e99948e069b5f5ee87c688b9913a16856"
+    "hash": "fa8c277d2647ee7f1b6c83884f066544efe2aca30b275e8fe25d73855a65b45d"
   },
   "modules": [
     {
@@ -1121,8 +1121,8 @@
     {
       "path": "docs/editorial.md",
       "type": "docs",
-      "bytes": 12330,
-      "sha256": "b53e3f288472d1688fbf94bca09074a0625d85010da61fe2764452a6323f439b"
+      "bytes": 12710,
+      "sha256": "7b8aea3c4a739eb596b24145f1487b846fb1bb56fbaea6b550089dfe2583430b"
     },
     {
       "path": "docs/experience/README.md",
@@ -1295,8 +1295,8 @@
     {
       "path": "docs/github-rules.md",
       "type": "docs",
-      "bytes": 16705,
-      "sha256": "792be1efbdbfedd98b5870779e9ba2ac892ec135750202290ad3b308fcdabebf"
+      "bytes": 17037,
+      "sha256": "945fd2fe0efe51fc1fc2a4fdd9ea468a96116519cac37e42d460120187798ef6"
     },
     {
       "path": "docs/github/loop.md",
@@ -2879,8 +2879,8 @@
     {
       "path": "docs/portal/journal_tests.py",
       "type": "code",
-      "bytes": 6833,
-      "sha256": "f273df5c20db87a861a9079cd3a58cc56c6308c2a100e489bac5875dcc9be906"
+      "bytes": 6918,
+      "sha256": "059be279fc51df3cbd1969409163728a272c529081d3d897eb45ab2588bb8f24"
     },
     {
       "path": "docs/portal/journal.md",
@@ -3209,8 +3209,8 @@
     {
       "path": "docs/prompts/journal-release.md",
       "type": "docs",
-      "bytes": 6289,
-      "sha256": "c0937a6926585f0764cb1d474ec7fa41b2fcf43e35ab8ac9308548353055843a"
+      "bytes": 6448,
+      "sha256": "ec421c39d9807cc5015ae1de8d41e916c5be5faadab5801dc2abff26d54c8d29"
     },
     {
       "path": "docs/prompts/parallel-sessions-hardening.md",
@@ -5549,8 +5549,8 @@
     {
       "path": "docs/sessions/2026-12-18-duty-p1.md",
       "type": "docs",
-      "bytes": 2084,
-      "sha256": "159eb837b3a5c9ea6ac8cca74175fe731578dfecb2fe556c1b5bd70dc1ac74d0"
+      "bytes": 2733,
+      "sha256": "1e75a83945a0247feeed3cdf9db94b01cd812ec6ebd8deec70480ea6874411f5"
     },
     {
       "path": "docs/sessions/2026-12-18-expert-gate.md",
@@ -12245,14 +12245,14 @@
     {
       "path": "scripts/gh-pr.mjs",
       "type": "code",
-      "bytes": 44159,
-      "sha256": "e3517910fa6edb45a166aad7f854314235c8dd35ae1fc2158caf961d97dccb82"
+      "bytes": 44252,
+      "sha256": "540ef29a4bea07ec6b4692878738c39d11f72aa406f5702d00db4909d03dc563"
     },
     {
       "path": "scripts/gh-pr.test.mjs",
       "type": "tests",
-      "bytes": 28675,
-      "sha256": "44c6df1025133280c1d2edc35a31e138bd9d3d010ba84b351b5f8b7311975644"
+      "bytes": 28744,
+      "sha256": "7fee56cb5e7ab235bbba88ff34cdc0489368e6ee61764f085d283800676838a1"
     },
     {
       "path": "scripts/gh-token-set.sh",
@@ -12515,14 +12515,14 @@
     {
       "path": "scripts/journal-stage.sh",
       "type": "shell",
-      "bytes": 2530,
-      "sha256": "bfd8807e610d6646c9aac9d659fb153cd47111246ea6d4e75cd86c9318ce5da9"
+      "bytes": 2670,
+      "sha256": "562a612f1dd737d534b79251be355e656ec586ce884255fcd1b76324dd78b660"
     },
     {
       "path": "scripts/journal-test.sh",
       "type": "shell",
-      "bytes": 1155,
-      "sha256": "b8d35bfa7de5c272c970478a713d6cdf74b67ffcfb660383327c99275c87531d"
+      "bytes": 1168,
+      "sha256": "4848c29b64ebcbaacd04ca09615fdee47cf24c3138f1589e753452af5a827693"
     },
     {
       "path": "scripts/knowledge-map.mjs",

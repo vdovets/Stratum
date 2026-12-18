@@ -157,7 +157,9 @@ test('--update: после rebase пересобирает и коммитит �
   commit(other, 'inventory.txt', 'v2\n', 'main: inventory input v2')
   sh(other, 'push', '-q', 'origin', 'main')
 
-  const { code, out, err } = run(work, ['--update', '--no-auto'])
+  const sub = join(work, 'sub')
+  mkdirSync(sub, { recursive: true })
+  const { code, out, err } = run(sub, ['--update', '--no-auto'])
   assert.equal(code, 0, out + err)
   assert.match(out, /rebase прошёл/)
   assert.match(out, /снимки после rebase обновлены/)
