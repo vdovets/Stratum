@@ -1661,7 +1661,7 @@
       "path": "scripts/memory-accept-check.mjs",
       "kind": "node",
       "group": "страж",
-      "desc": "Машинный гейт лёгкой памяти: прогоняет `memory.mjs --accept` на изолированном",
+      "desc": "Гейт лёгкой памяти: `memory --accept` на изолированном индексе для правок карты.",
       "switchIds": []
     },
     {

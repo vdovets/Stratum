@@ -17,6 +17,8 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { RELEVANT as MEMORY_ACCEPT_PATHS } from './memory-accept-check.mjs'
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 /**
@@ -37,7 +39,7 @@ export const STEPS = [
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
   { name: 'правило «сначала софт»', script: 'scripts/software-first-check.mjs', args: [], scope: 'own' },
   { name: 'Простыми словами', script: 'scripts/session-blocks-check.mjs', args: [], scope: 'own' },
-  { name: 'приёмка лёгкой памяти', script: 'scripts/memory-accept-check.mjs', args: [], scope: 'own', paths: ['docs/knowledge-map.md', 'docs/memory-local.md', 'scripts/memory.mjs', 'scripts/memory.test.mjs'] },
+  { name: 'приёмка лёгкой памяти', script: 'scripts/memory-accept-check.mjs', args: [], scope: 'own', paths: MEMORY_ACCEPT_PATHS },
 ]
 
 export function run(options = {}) {
@@ -120,7 +122,10 @@ export function main(argv = process.argv.slice(2)) {
     try {
       files = execFileSync('git', ['diff', '--name-only', 'origin/main...HEAD'], { encoding: 'utf8', cwd: process.cwd() })
         .split(String.fromCharCode(10)).filter(Boolean)
-    } catch { files = [] }
+    } catch (error) {
+      console.error('не удалось получить файлы диффа: ' + (error.message || error))
+      return 2
+    }
   }
   const { ok } = run({
     json: argv.includes('--json'),
