@@ -4,7 +4,9 @@
 # отвечать 2xx быстро (после 5 неудачных доставок Plane отключает вебхук сам).
 # Служба живёт в сети `plane_default`, поэтому Plane обращается к ней по имени
 # `plane-hook` — без DNS и без публичного адреса. В стеке `plane` для этого
-# включён список исключений SSRF: `WEBHOOK_ALLOWED_HOSTS=plane-hook`.
+# включены исключения SSRF: `WEBHOOK_ALLOWED_HOSTS=plane-hook,plane-hook.local`.
+# Адрес вебхука — `http://plane-hook.local:8080/plane`: Django-поле URL не принимает
+# имя без точки (`plane-hook` → «Enter a valid URL»), поэтому у службы есть псевдоним.
 #
 # Код: infra/plane/hook/hook.js (деплой — scripts/deploy-plane-hook.sh).
 # Секреты: /opt/stacks/plane-hook/secrets/hook.env (600, не в git).
