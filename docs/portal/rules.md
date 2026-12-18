@@ -11,7 +11,7 @@
 <!-- rules-map:start -->
 ## Карта правил (генерируется `scripts/rules-map.mjs`)
 
-Правил: 28 (аудит 11, скрипт 11, тест 6, manual 0). Источник — `docs/rules/registry.json`; обновить: `node scripts/rules-map.mjs --write`; проверить: `node scripts/rules-map.mjs --check` и `node scripts/rules-check.mjs`.
+Правил: 29 (аудит 11, скрипт 11, тест 7, manual 0). Источник — `docs/rules/registry.json`; обновить: `node scripts/rules-map.mjs --write`; проверить: `node scripts/rules-map.mjs --check` и `node scripts/rules-check.mjs`.
 
 | ID | Правило | Вид | Проверка | Где описано |
 |---|---|---|---|---|
@@ -43,6 +43,7 @@
 | R-26 | сначала софт: файлы/картинки/сайты — скрипты/API; ИИ — только для анализа/смысла | скрипт | `scripts/software-first-check.mjs` | `docs/no-ai-first.md` |
 | R-27 | каждый шаг: в плане пункт про анализ без ИИ, в чате строка «Без ИИ: …»; итог сессии — session-ai-review (R-26/софт первичен) | тест | `scripts/session-ai-review.test.mjs` | `docs/no-ai-first.md` |
 | R-28 | любая хотелка — через экспертный шлюз: факты скриптами, интернет (T2/T3), 2 мнение (T3/триггеры), единое решение с «почему не очень», рисками, альтернативами, откатом и стоимостью; T3-триггеры детерминированы, понижать уровень нельзя | тест | `scripts/idea-gate.test.mjs` | `docs/expert-gate.md` |
+| R-29 | ответы API с секретами (файл стека, Config.Env, JSON сервиса) печатаются только через маску `scripts/lib/secret-mask.mjs` или `node scripts/portainer-stack.mjs file <стек>` | тест | `scripts/secret-mask.test.mjs` | `docs/control-and-safety.md` |
 
 ## Правила в AGENTS.md (34 разделов, генерируется по файлу)
 
