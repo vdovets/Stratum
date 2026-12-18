@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:16:47.865Z",
-  "commit": "ab4117ba",
+  "generatedAt": "2026-12-18T18:19:28.645Z",
+  "commit": "32531d6b",
   "totals": {
     "files": 2293,
-    "bytes": 21534764,
+    "bytes": 21535379,
     "byType": {
       "docs": 1064,
       "other": 35,
@@ -16,11 +16,11 @@
       "shell": 98
     },
     "typeBytes": {
-      "docs": 8139534,
+      "docs": 8139674,
       "other": 225645,
       "config": 785470,
-      "code": 4296218,
-      "tests": 1691772,
+      "code": 4296422,
+      "tests": 1692043,
       "assets": 5820420,
       "data": 169024,
       "shell": 406681
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "38e621aac0a0d333ecb3bfa627efdd39c42295e1f23ad9b42556c930b669f2f7"
+    "hash": "454c7581cf627bb068cbfd00664bc3ab31859de1c543bad0c1b27ef32debc430"
   },
   "modules": [
     {
@@ -2603,8 +2603,8 @@
     {
       "path": "docs/network-dns.md",
       "type": "docs",
-      "bytes": 17316,
-      "sha256": "09b64a90c9e1c4603374f539491093fb60c5e36f861e76e6f26d0057340fc455"
+      "bytes": 17396,
+      "sha256": "48bca5032251648a83f04a1e2dede74eb8e2054a1181995932ca84153dd65210"
     },
     {
       "path": "docs/night-report-2026-11-30.md",
@@ -5789,8 +5789,8 @@
     {
       "path": "docs/sessions/2026-12-18-session-debts-guardfacts.md",
       "type": "docs",
-      "bytes": 1982,
-      "sha256": "ce418c8c966ce7f0e78ece13e3c76177c5fe7f0d9bfb9eba121b218d8c358dd5"
+      "bytes": 2042,
+      "sha256": "e0879023a8902654d12dbc6b62d6378906f15a86ffb0244f66ade4486a528025"
     },
     {
       "path": "docs/sessions/2026-12-18-session-dispatcher.md",
@@ -12653,14 +12653,14 @@
     {
       "path": "scripts/guard-facts.mjs",
       "type": "code",
-      "bytes": 11172,
-      "sha256": "855f03655a84b123986d3ec3ea616ef29ea4dc4fcd331e74de572c1900d3aaba"
+      "bytes": 11376,
+      "sha256": "d9b3d3d56ebf6a6bd5e3087f121a81debe6e52891f20363305d9504816877070"
     },
     {
       "path": "scripts/guard-facts.test.mjs",
       "type": "tests",
-      "bytes": 4903,
-      "sha256": "3d34df111d3d1663c753f351adedf505b4f0e4652c6c426b7e7dd38dc8e615ac"
+      "bytes": 5174,
+      "sha256": "5e449e675b9c385f24d953c4df0db986b0e0642ad76cbf5e7795d82f5fcf0e0f"
     },
     {
       "path": "scripts/host-patch-upgrade.sh",

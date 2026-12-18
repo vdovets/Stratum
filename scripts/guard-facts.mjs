@@ -51,16 +51,20 @@ function requireMtime(path) {
 export function planSection(cardText = '') {
   const out = []
   let inPlan = false
-  for (const line of String(cardText).split(/\r?\n/)) {
-    if (/^##\s+/.test(line)) { inPlan = /^##\s+План(?:\s|$)/i.test(line); continue }
-    if (inPlan) out.push(line)
+  let fence = false
+  for (const raw of String(cardText).split(/\r?\n/)) {
+    if (/^\s{0,3}(?:```|~~~)/.test(raw)) { fence = !fence; continue }
+    if (fence) continue
+    const h = raw.match(/^[ ]{0,3}##(?!#)[ \t]+(.*)$/)
+    if (h) { inPlan = /^План(?:[ \t]|:|$)/i.test(h[1].trim()); continue }
+    if (inPlan) out.push(raw)
   }
   return out.join('\n')
 }
 
 /** Пункт «Портал» ищется только в секции «## План», не в других разделах. */
 export function planHasPortal(cardText = '') {
-  return /^\s*(?:\d+[.)]\s*)?Портал(?:\s|:|$)/im.test(planSection(cardText))
+  return /^[ \t]*(?:[-*+][ \t]+)?(?:\d+[.)][ \t]+)?(?:\*\*|__)?Портал(?:\*\*|__)?(?:[ \t:]|$)/im.test(planSection(cardText))
 }
 
 export function collectFacts({ card = '', session = process.env.DSH_SESSION_ID || '', base = 'origin/main' } = {}) {

@@ -17,11 +17,11 @@ guards: pending
 Контракт: `planPortal` только по секции `## План`; тест; docs с фактами live; live NPM проверен.
 ## План
 1. `guard-facts.mjs`: `planPortal` только внутри `## План` + тест — done
-2. `docs/npm-upstream-keepalive.md`: факты live-применения 18.12 — done
+2. `docs/npm-upstream-keepalive.md` и `docs/network-dns.md`: факты live-применения 18.12 — done
 3. Стражи/PR/автомердж/закрытие — pending
 Портал: `portal-sync --check` — по диффу источников
 ## Проверки
-- Live NPM: `--check` ок (23/23, resolver_timeout 2s, resolver только 127.0.0.11); `nginx -T` строки 210/801. Тесты: guard-facts 7/7, keepalive 16/16.
+- Live NPM: `--check` ок (23/23, resolver_timeout 2s, resolver только 127.0.0.11); `nginx -T` строки 210/801. Тесты: guard-facts 7/7, keepalive 16/16; сеть-dns согласован.
 ## Сомнения
 - live-бэкап `20261218T181501Z-npm-upstream`; откат `--rollback`/`rollback.sh` в нём.
 ## Публикация
