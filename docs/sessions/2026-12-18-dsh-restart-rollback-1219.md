@@ -5,8 +5,8 @@ worktree: .worktrees/spiral-rollback-1219
 pr: "#1084"
 date: 2026-12-18
 last-touched: 2026-12-18
-status: ждёт ревью
-state: active
+status: влито
+state: archived
 guards: логик 5, навигатор 7, методист 3
 ---
 # Сессия 2026-12-18 — авто-откат Spiral UI при рестарте DSH

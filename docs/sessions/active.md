@@ -23,5 +23,4 @@
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | P2 478 — лимит active.md ≤2 сессий и архивация влитых карточек | `fix/active-md-limit-1` | `.worktrees/active-md-limit-1` | — | в работе | 2026-12-18 |
-| авто-откат Spiral UI при рестарте DSH — скрипт и тест (долг P3 1219) | `fix/spiral-restart-rollback-1219` | `.worktrees/spiral-rollback-1219` | #1084 | ждёт ревью | 2026-12-18 |
 <!-- sessions:end -->
