@@ -37,6 +37,7 @@ export const STEPS = [
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
   { name: 'правило «сначала софт»', script: 'scripts/software-first-check.mjs', args: [], scope: 'own' },
   { name: 'Простыми словами', script: 'scripts/session-blocks-check.mjs', args: [], scope: 'own' },
+  { name: 'приёмка лёгкой памяти', script: 'scripts/memory-accept-check.mjs', args: [], scope: 'own', paths: ['docs/knowledge-map.md', 'docs/memory-local.md', 'scripts/memory.mjs', 'scripts/memory.test.mjs'] },
 ]
 
 export function run(options = {}) {
@@ -58,6 +59,13 @@ export function run(options = {}) {
   const cards = files.filter((file) => /^docs\/sessions\/[^/]+\.md$/.test(file) && !/\/(active|_template)\.md$/.test(file))
   const results = []
   for (const step of steps) {
+    if (step.paths && scope === 'own') {
+      const hit = files.filter((file) => step.paths.includes(file))
+      if (!hit.length) { results.push({ name: step.name, ok: true, out: 'правок карты/локальной памяти нет — шаг пропущен' }); continue }
+      const { ok, out } = runner({ ...step, args: [...step.args, '--files', hit.join(',')] })
+      results.push({ name: step.name, ok, out })
+      continue
+    }
     if (step.docsFromDiff && scope === 'own') {
       // Утверждение о состоянии в изменённом документе требует строки «проверено:» (0023).
       const docs = files.filter((file) => String(file).endsWith('.md'))

@@ -1658,6 +1658,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/memory-accept-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Машинный гейт лёгкой памяти: прогоняет `memory.mjs --accept` на изолированном",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/memory-accept-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/memory-health.mjs",
       "kind": "node",
       "group": "скрипт",
