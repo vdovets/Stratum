@@ -10,7 +10,7 @@
  * восстанавливаются только из этого снимка (compose-файлы живут внутри тома).
  *
  * Запуск:  node scripts/portainer-backup.mjs [--keep N]
- * Требуется: /run/secrets/portainer-token (ro), доступ к http://portainer:9000.
+ * Требуется: /run/secrets/portainer-token (ro), доступ к https://infra.offlinenet.io.
  * Значение токена не печатается.
  */
 import { readFileSync, mkdirSync, writeFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
@@ -23,7 +23,7 @@ if (!isEnabled('script:portainer-backup')) {
   process.exit(2);
 }
 
-const BASE = process.env.PORTAINER_URL || 'http://portainer:9000';
+const BASE = process.env.PORTAINER_URL || 'https://infra.offlinenet.io';
 const TOKEN_FILE = process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token';
 const OUT_DIR = process.env.PORTAINER_BACKUP_DIR || '/workspace/backups/portainer';
 const KEEP = Number((process.argv.includes('--keep')
