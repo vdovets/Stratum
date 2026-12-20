@@ -4,7 +4,7 @@ branch: docs/spiral-audit-close-1
 worktree: .worktrees/spiral-audit-close
 date: 2026-12-18
 guards: не запускались
-status: в работе
+status: влито
 ---
 # E6.12 закрыт
 ## Цель

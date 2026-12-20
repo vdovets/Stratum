@@ -73,9 +73,17 @@ test('parseCard: state и last-touched, вывод состояния из ст�
   assert.equal(c.lastTouched, '2026-12-18')
   assert.equal(c.debts.present, false)
   assert.equal(deriveState({ status: 'влито' }), 'archived')
+  assert.equal(deriveState({ status: 'выложено 1.23.3, 1.23.4 в PR' }), 'archived')
+  assert.equal(deriveState({ status: 'готово' }), 'archived')
+  assert.equal(deriveState({ status: 'завершена' }), 'archived')
+  assert.equal(deriveState({ status: 'всё влито; портал 1.37.1 выложен' }), 'archived')
+  assert.equal(deriveState({ status: '' }), 'archived')
+  assert.equal(deriveState({}), 'archived')
   assert.equal(deriveState({ status: 'ждёт ревью' }), 'ready')
   assert.equal(deriveState({ status: 'handoff' }), 'parked')
+  assert.equal(deriveState({ status: 'припарковано' }), 'parked')
   assert.equal(deriveState({ status: 'в работе' }), 'active')
+  assert.equal(deriveState({ state: 'parked', status: 'в работе' }), 'parked')
 })
 
 test('wipVerdict: 3 PR или 4 claim → нарушение; норма → ок', () => {

@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Закрытие E6.12 и переход к E6.13 | `docs/spiral-audit-close-1` | `.worktrees/spiral-audit-close` | — | в работе | 2026-12-18 |
-| журнал — внеплановый выпуск 2026-12-21 01:00 (2 статьи из очереди) | `journal/2026-12-21-01` | `.worktrees/journal-2026-12-21-01` | — | ждёт ревью | 2026-12-21 |
+| Честные счётчики дел — портал читает ledger, deriveState, tasks status, страж | `fix/counters-truth-1` | `.worktrees/counters-truth-1` | — | в работе | 2026-12-21 |
 <!-- sessions:end -->

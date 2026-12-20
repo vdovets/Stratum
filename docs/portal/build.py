@@ -64,6 +64,7 @@ RULES_DOC = os.path.join(ROOT, 'rules.md')
 JOURNAL_DOC = os.path.join(ROOT, 'journal.md')
 SECURITY = os.path.join(REPO, 'docs', 'security.md')
 BACKLOG = os.path.join(REPO, 'docs', 'backlog.md')
+LEDGER = os.path.join(REPO, 'inbox', 'duty', 'ledger.md')
 POLYGON = os.path.join(REPO, 'docs', 'polygon.md')
 BACKUP_CHECKS = os.path.join(REPO, 'docs', 'backup-checks.md')
 PARALLEL = os.path.join(REPO, 'docs', 'parallel-sessions.md')
@@ -78,7 +79,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.47.2'
+VERSION = '1.47.3'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -910,16 +911,87 @@ def page_models():
                    'Какая модель под какую задачу, как формулировать и где границы. Цены — только в панелях провайдеров.')
 
 
+LEDGER_CLOSED = r'(?:ЗАКРЫТ[ОА]?|ЗАКРЫТА?|СДЕЛАНО|ПРОВЕРЕНО|ВЫПОЛНЕНО)'
+
+
+def ledger_stats(text):
+    """Канонический разбор очереди долгов (зеркало scripts/lib/duty-ledger.mjs).
+
+    Возвращает открытые пункты с учётом закрывающих ссылок в `[x]`-строках;
+    порядок строк и номера — как в inbox/duty/ledger.md.
+    """
+    lines = re.split(r'\r?\n', text or '')
+    closed = set()
+    for line in lines:
+        if not re.match(r'^\s*-\s*\[[xX]\]', line):
+            continue
+        for m in re.finditer(r'\((\d+(?:\s*/\s*\d+)+)\)\s*:\s*' + LEDGER_CLOSED, line):
+            for n in m.group(1).split('/'):
+                closed.add(int(n.strip()))
+        for m in re.finditer(LEDGER_CLOSED + r'[^\n]{0,80}?\(строка\s+(\d+)\)', line):
+            closed.add(int(m.group(1)))
+        for m in re.finditer(r'\((\d+)\)\s*:\s*' + LEDGER_CLOSED, line):
+            closed.add(int(m.group(1)))
+    items = []
+    total = sum(1 for line in lines if re.match(r'^\s*-\s*\[[ xX]\]', line))
+    for idx, line in enumerate(lines, 1):
+        m = re.match(r'^\s*-\s*\[\s\]\s+(?:P([0-3])\.\s*)?(?:(\d{4}-\d{2}-\d{2})\s*[:—-]?\s*)?(.*)$', line)
+        if not m or idx in closed:
+            continue
+        items.append({
+            'line': idx,
+            'priority': ('P' + m.group(1)) if m.group(1) else '',
+            'date': m.group(2) or '',
+            'text': re.sub(r'\s+', ' ', m.group(3)).strip(),
+        })
+    return {'open': len(items), 'total': total, 'closedRefs': len(closed), 'items': items}
+
+
+def _ledger_body():
+    """Очередь долгов из ledger (канон); без ledger в сборке — честно «недоступен»."""
+    try:
+        with open(LEDGER, encoding='utf-8') as fh:
+            text = fh.read()
+    except Exception:
+        text = ''
+    if not text.strip():
+        return ('<p class=hint>Леджер <code>inbox/duty/ledger.md</code> недоступен в этой сборке '
+                '(в CI его нет; выкладка на хосте передаёт файл). Канонические счётчики не показаны, '
+                'чтобы не подменять их устаревшим бэклогом.</p>')
+    stats = ledger_stats(text)
+    by_priority = {}
+    for item in stats['items']:
+        key = item['priority'] or '—'
+        by_priority[key] = by_priority.get(key, 0) + 1
+    counts = ', '.join('%s: %d' % (key, by_priority[key]) for key in sorted(by_priority))
+    head = ('<p class=lead><b>Открытых долгов: %d</b> (всего строк: %d; закрыто ссылками: %d; %s). '
+            'Источник — <code>inbox/duty/ledger.md</code>, канон.</p>'
+            % (stats['open'], stats['total'], stats['closedRefs'], html.escape(counts or 'нет')))
+    if not stats['items']:
+        return head + '<p class=hint>Открытых долгов нет.</p>'
+    rows = []
+    for item in stats['items']:
+        rows.append('<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+            item['line'], html.escape(item['priority'] or '—'),
+            html.escape(item['date'] or '—'), html.escape(item['text'][:500])))
+    table = ('<table class=tests><thead><tr><th scope="col">строка</th><th scope="col">P</th>'
+             '<th scope="col">дата</th><th scope="col">долг</th></tr></thead><tbody>'
+             + ''.join(rows) + '</tbody></table>')
+    return head + meta('inbox/duty/ledger.md') + table
+
+
 def page_debts():
-    """«Долги» — три раздела на одной странице: очередь, улучшения, задачи."""
+    """«Долги»: очередь из ledger (канон), улучшения, задачи; бэклог — история."""
     text = re.sub(r'^#\s+.*\n', '', open(BACKLOG, encoding='utf-8').read(), count=1)
     if '<!-- state:memory -->' in text:
         text = text.replace('<!-- state:memory -->', memory_state_md())
     backlog_html, _ = md.render(text)
     body = ('<p class=lead>Что осталось сделать, что ждёт решения и что запускается само: '
-            'очередь из <code>docs/backlog.md</code>, реестр улучшений '
-            '<code>docs/improvements.json</code> и задачи <code>docs/tasks/registry.json</code>.</p>'
-            '<h2>Очередь</h2>' + meta('docs/backlog.md')
+            'очередь долгов — канон <code>inbox/duty/ledger.md</code> (счётчики и открытые пункты), '
+            'бэклог <code>docs/backlog.md</code> — исторический снимок, '
+            'реестр улучшений <code>docs/improvements.json</code> и задачи <code>docs/tasks/registry.json</code>.</p>'
+            '<h2>Очередь долгов</h2>' + _ledger_body()
+            + '<h2>Бэклог (история)</h2>' + meta('docs/backlog.md')
             + '<div class=guide>' + backlog_html + '</div>'
             + '<h2>Улучшения</h2>' + _improvements_body()
             + '<h2>Задачи</h2>' + tasks_page.body())

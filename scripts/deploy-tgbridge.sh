@@ -191,6 +191,12 @@ if [ "$NO_PORTAL" = 0 ]; then
          else \
            echo '   снимок задач: .cache/host-status.json нет — страница задач будет без статусов'; \
          fi && \
+         if sudo test -f /srv/stratum/volume/inbox/duty/ledger.md; then \
+           sudo mkdir -p '$HBUILD/inbox/duty' && sudo install -o agent -g agent -m 600 /srv/stratum/volume/inbox/duty/ledger.md '$HBUILD/inbox/duty/ledger.md' && \
+           echo '   долги: ledger из inbox (канон)'; \
+         else \
+           echo '   долги: inbox/duty/ledger.md нет — портал покажет «недоступен»'; \
+         fi && \
          if sudo test -d /srv/stratum/volume/.cache/session-claims; then \
            sudo cp -a /srv/stratum/volume/.cache/session-claims '$HBUILD/.cache/session-claims' && \
            sudo chown -R agent:agent '$HBUILD/.cache/session-claims' && \

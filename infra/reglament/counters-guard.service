@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: страж счётчиков дел (ledger, сессии, задачи)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh counters-guard 'rm -rf /workspace/.cache/reglament/guard && mkdir -p /workspace/.cache/reglament/guard && git -C /workspace fetch -q origin main && git -C /workspace archive origin/main | tar -x -C /workspace/.cache/reglament/guard && node /workspace/.cache/reglament/guard/scripts/counters-guard.mjs --check --root /workspace/.cache/reglament/guard --ledger /workspace/inbox/duty/ledger.md --require-ledger'
+Nice=10
+TimeoutStartSec=120

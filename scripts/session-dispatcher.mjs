@@ -49,13 +49,16 @@ export function frontMatter(text) {
 }
 
 /** Состояние карточки: явное `state:` или вывод из старого `status:`. */
+/** Состояние карточки: явное `state:` или вывод из старого `status:`. */
 export function deriveState(data = {}) {
   const state = String(data.state || '').trim()
   if (state) return state
-  const status = String(data.status || '').toLowerCase()
-  if (status === 'влито' || status === 'архив' || status.startsWith('влито')) return 'archived'
+  const raw = data.status
+  if (raw === undefined || !String(raw).trim()) return 'archived'
+  const status = String(raw).trim().toLowerCase()
+  if (/^(припарковано|parked|handoff)/.test(status)) return 'parked'
+  if (/^(влито|всё влито|архив|выложено|готово|завершен|закрыт|выполнено|done|closed)/.test(status)) return 'archived'
   if (status.includes('ждёт ревью') || status.includes('ждёт мержа') || status === 'ready') return 'ready'
-  if (status === 'припарковано' || status === 'parked' || status === 'handoff') return 'parked'
   return 'active'
 }
 

@@ -658,6 +658,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/counters-guard.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Страж счётчиков дел: канон очереди (ledger) читается порталом, завершённые",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/counters-guard.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/cross-test-run.sh",
       "kind": "bash",
       "group": "страж",
@@ -1250,6 +1264,13 @@
       "kind": "bash",
       "group": "скрипт",
       "desc": "Установка «Свежести бэкапа» на хост: скрипт в /usr/local/bin и юнит в systemd.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-counters-guard-timer.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "Установка/откат таймера-стража счётчиков дел (counters-guard.timer, ежечасно :40).",
       "switchIds": []
     },
     {

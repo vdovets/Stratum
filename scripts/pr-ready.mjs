@@ -43,6 +43,7 @@ export const STEPS = [
   { name: 'карты портала', script: 'scripts/maps-sync.mjs', args: ['--check'], scope: 'own' },
   { name: 'Простыми словами', script: 'scripts/session-blocks-check.mjs', args: [], scope: 'own' },
   { name: 'приёмка лёгкой памяти', script: 'scripts/memory-accept-check.mjs', args: [], scope: 'own', paths: MEMORY_ACCEPT_PATHS },
+  { name: 'счётчики дел', script: 'scripts/counters-guard.mjs', args: ['--check'], scope: 'own' },
 ]
 
 export function run(options = {}) {

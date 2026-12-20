@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: страж счётчиков дел
+
+[Timer]
+OnCalendar=*-*-* *:40:00
+RandomizedDelaySec=5m
+Persistent=true
+Unit=counters-guard.service
+
+[Install]
+WantedBy=timers.target

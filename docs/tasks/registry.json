@@ -298,6 +298,15 @@
       "schedule": "ежедневно 05:00 МСК (02:00 UTC)",
       "command": "node scripts/dispatcher-digest.mjs",
       "note": "0 ИИ: Telegram + почта SMTP + digest-history.jsonl; host-таймер docker exec dsh; установка deploy-digest.mjs --apply"
+    },
+    {
+      "id": "counters-guard",
+      "title": "Страж счётчиков дел (ledger, сессии, задачи)",
+      "kind": "host",
+      "unit": "counters-guard.timer",
+      "schedule": "ежечасно :40",
+      "command": "node scripts/counters-guard.mjs --check --require-ledger",
+      "note": "0 ИИ: сверяет очередь ledger, deriveState/сессии, полноту docs/tasks/status.json и источник портала; установка — install-counters-guard-timer.sh --apply"
     }
   ]
 }
