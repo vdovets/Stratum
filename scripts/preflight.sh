@@ -231,6 +231,17 @@ if [ -f "$ROOT/scripts/software-first-check.mjs" ] && command -v node >/dev/null
   fi
 fi
 
+# 3f-4. Скилы: фронтматтер .agents/skills/*/SKILL.md — как его читает dsh-skill-filesystem.
+if [ -f "$ROOT/scripts/skills-check.mjs" ] && command -v node >/dev/null 2>&1; then
+  SK_OUT="$(node "$ROOT/scripts/skills-check.mjs" 2>&1)"
+  if [ $? != 0 ]; then
+    bad "скилы: битый фронтматтер — см. ниже и scripts/skills-check.mjs"
+    printf '%s\n' "$SK_OUT" | sed 's/^/     /' >&2
+  elif [ "$QUIET" = 0 ]; then
+    say "   $SK_OUT"
+  fi
+fi
+
 
 # 4. Прод: версия и ключевые числа (если мост доступен из этого контейнера).
 if command -v curl >/dev/null 2>&1; then

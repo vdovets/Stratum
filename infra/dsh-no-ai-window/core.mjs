@@ -1,6 +1,7 @@
 // Ядро «красного окна» решений: можно ли просьбу выполнить без ИИ.
 // Без сети и без модели; общее для CLI, плагина и тестов.
 export const BASELINE_AVG_PROMPT = 345779
+export const BASELINE_NEW_SESSION = 9541
 
 const MECHANICAL = [
   /провер/i, /посчита/i, /собер/i, /созда/i, /переимен/i, /скопиру/i, /удал/i,
@@ -44,10 +45,12 @@ function suggestions(text) {
 }
 
 /** Собрать окно решения. `text` — просьба владельца. */
-export function buildWindow(text, { avgPrompt = BASELINE_AVG_PROMPT } = {}) {
+export function buildWindow(text, { avgPrompt = BASELINE_AVG_PROMPT, newSessionPrompt = BASELINE_NEW_SESSION } = {}) {
   const verdict = classifyRequest(text)
-  const avg = Number(avgPrompt) > 0 ? Math.round(Number(avgPrompt)).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') : '—'
-  const cost = `скрипт: 0 токенов модели; новая сессия DSH: ≈${avg} токенов промпта (база 14 дн., оценка)`
+  const fmt = (n) => (Number(n) > 0 ? Math.round(Number(n)).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') : '—')
+  const avg = fmt(avgPrompt)
+  const fresh = fmt(newSessionPrompt)
+  const cost = `скрипт: 0 токенов модели; старт новой сессии DSH: ≈${fresh} токенов промпта (AGENTS+скиллы+схема, оценка); средний запрос за 14 дн.: ≈${avg}`
   const gain = verdict === 'без ИИ'
     ? 'модель не нужна: детерминированный результат, повторяемо, без ожидания ответа'
     : verdict === 'частично'

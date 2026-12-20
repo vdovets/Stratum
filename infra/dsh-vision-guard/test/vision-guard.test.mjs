@@ -160,3 +160,30 @@ test('token-tweaks: галка visionGuard выключает и снова вк
   s = await (await stateRoute.fetch(new Request('http://x/api/stratum-vision-guard/state'))).json()
   assert.equal(s.active, true)
 })
+
+test('bash guard: чтение и упоминание видны, реальная запись в файл состояния — нет', () => {
+  const env = makeEnv({ root: rootDir() })
+  const g = (command) => env.guards[0]({ name: 'bash', arguments: { command } })
+  for (const command of [
+    'head -5 /root/.dsh/AGENTS.md 2>&1',
+    'cat /root/.dsh/profiles/web/package.json 2>/dev/null',
+    'grep -rl "vision-guard" /workspace 2>/dev/null',
+    'ls /root/.dsh/skills 2>&1',
+    'cat var/token-tweaks.json',
+  ]) assert.equal(g(command), undefined, `ложный отказ: ${command}`)
+  for (const command of [
+    'echo x > /workspace/var/token-tweaks.json',
+    'cp /tmp/x /workspace/var/vision-guard.json',
+    'sed -i s/x/y /workspace/var/vision-guard.json',
+    "node -e \"require('fs').writeFileSync('/workspace/var/token-tweaks.json','x')\"",
+  ]) assert.match(String(g(command)), /запрещено runtime-барьером/, `пропущена запись: ${command}`)
+})
+
+test('dispose: фильтр выключается, даже если сверху уже другой wrapper', () => {
+  const env = makeEnv({ root: rootDir() })
+  assert.equal(env.tools.definitions().some((d) => d.name === 'read_image'), false)
+  const prev = env.tools.definitions
+  env.tools.definitions = function (...args) { return prev.apply(this, args) }
+  env.disposers[0]()
+  assert.equal(env.tools.definitions().some((d) => d.name === 'read_image'), true)
+})

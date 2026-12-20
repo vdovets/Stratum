@@ -1,21 +1,21 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-20T23:15:38.587Z · коммит e631d15b
-Файлов: 2344 · байт: 21787528 · модулей/PL: 38 (с кодом 29) · страниц портала: 69 · сущностей реестра: 388
-Хеш проекта: 852c01e3ce33364d7e4768873bc8411340fbdde91b7cc0dc414694032b6a68ef
+Снимок: 2026-12-20T23:51:18.433Z · коммит 045e5cd5
+Файлов: 2348 · байт: 21822030 · модулей/PL: 38 (с кодом 29) · страниц портала: 69 · сущностей реестра: 388
+Хеш проекта: 023ea61df292c13a70ed210f2fdc2743a71e10d74217be4d80b8a229e65fa507
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 98 | 5820420 |
-| code | 443 | 4332364 |
-| config | 268 | 802458 |
+| code | 444 | 4337932 |
+| config | 268 | 803014 |
 | data | 2 | 169024 |
-| docs | 1098 | 8291820 |
+| docs | 1100 | 8310696 |
 | other | 35 | 225645 |
-| shell | 103 | 442953 |
-| tests | 297 | 1702844 |
+| shell | 103 | 443453 |
+| tests | 298 | 1711846 |
 
 ## Модули
 
@@ -31,7 +31,7 @@
 | PL-08 | dsh-plugin-vetting | 0.5.6 | 0 |  | ⚠️ установлен, `plugin_vet` падает на своей схеме (`noteZh` при `additionalPrope |
 | PL-09 | dsh-session-manager | 0.7.13 | 0 |  | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
 | PL-10 | @stratum/pwa-brand | 0.4.0 | 26 | 5dd79435b31e | ✅ установлен 06.12, владелец проверил на iPhone |
-| PL-11 | @stratum/control | 0.8.1 | 19 | ce9bd986fb0e | ✅ установлен, `link:/workspace/infra/dsh-control` |
+| PL-11 | @stratum/control | 0.8.2 | 19 | 990c44eb66c1 | ✅ установлен, `link:/workspace/infra/dsh-control` |
 | PL-12 | @stratum/approval-telegram | 0.3.0 | 11 | 1c5bef858183 | ✅ 0.3.0 установлена и активна 07.12 |
 | PL-13 | @stratum/push | 0.1.2 | 14 | 29c543f19509 | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
 | PL-14 | @stratum/question-telegram | 0.1.0 | 9 | b92d42792d78 | ✅ установлен и активен 07.12, `link:/workspace/infra/questions-plugin` |
@@ -50,15 +50,15 @@
 | PL-27 | @stratum/spiral-adapter | 0.1.0 | 10 | 7971056e54b2 | ❓ установка в профиль не подтверждена; код `infra/spiral-adapter` |
 | PL-28 | stratum-mcp | 0.2.0 | 36 | e40e64259190 | ❓ установка не подтверждена; код `infra/stratum-mcp` |
 | PL-29 | @stratum/spiral-finance | 0.1.0 | 8 | 20ff7456bb75 | 🕓 2026-12-16: ядро `core.mjs` (10 тестов) — сессии/токены/цены/план/субагенты/б |
-| PL-30 | @stratum/no-ai-window | 0.2.1 | 9 | 6d3464920d69 | ✅ 2026-12-16: live в профиле; авто-хук — после рестарта |
+| PL-30 | @stratum/no-ai-window | 0.2.2 | 9 | 156ca070e650 | ✅ 2026-12-16: live в профиле; авто-хук — после рестарта |
 | PL-31 | @stratum/agent-diet | 0.1.0 | 8 | 390735dbd950 | 🕓 2026-12-16: пакет+тесты; в профиль не включён |
-| PL-32 | @stratum/deferred-tools | 0.3.0 | 7 | ea93cf93aa49 | ✅ 2026-12-16: live 12 инструментов/4316 токенов |
+| PL-32 | @stratum/deferred-tools | 0.3.1 | 7 | 2dd1d95b68bf | ✅ 2026-12-16: live 12 инструментов/4316 токенов |
 | PL-33 | @stratum/spiral-guards | 0.1.0 | 7 | 4d50a0ab2af4 | 🕓 2026-12-16: live-плагин; маршрут ok после синхронизации /workspace |
 | PL-34 | @stratum/token-tweaks | 0.2.5 | 9 | fbb6fafc5554 | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
 | PL-35 | @stratum/session-handoff | 0.2.3 | 8 | 0f1a5310fc9a | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
 | PL-36 | @stratum/one-gate | 0.1.2 | 9 | 4867ec781c84 | 🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа |
 | PL-37 | @stratum/memory-local | 0.1.0 | 11 | fd0bba38ac9e | ✅ 2026-12-16: установлен 0.1.0 (`plugin_manager install_bundle link:/workspace/i |
-| PL-38 | @stratum/vision-guard | 0.1.2 | 11 | 68aa643bfcc9 | 🕓 2026-12-17: пакет+тесты 5/5; staging в plugins-live/профиле (dump-config), ак |
+| PL-38 | @stratum/vision-guard | 0.1.3 | 11 | 586ac69c067d | 🕓 2026-12-17: пакет+тесты 5/5; staging в plugins-live/профиле (dump-config), ак |
 
 ## Честно
 

@@ -10,7 +10,7 @@ import { buildWindow, formatWindow } from './core.mjs'
 export const name = 'stratum-no-ai-window'
 export const inject = ['connection']
 const ROUTES = '/api/stratum-no-ai'
-const VERSION = '0.2.1'
+const VERSION = '0.2.2'
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -42,13 +42,13 @@ function stepSummaryEnabled(root) {
   }
 }
 
-function avgPrompt(root) {
+function baselineNumber(root, pick) {
   try {
-    return Number(JSON.parse(readFileSync(join(root, 'docs', 'tasks', 'savings-baseline.json'), 'utf8')).totals?.avgPrompt) || undefined
-  } catch {
-    return undefined
-  }
+    return Number(pick(JSON.parse(readFileSync(join(root, 'docs', 'tasks', 'savings-baseline.json'), 'utf8')))) || undefined
+  } catch { return undefined }
 }
+const avgPrompt = (root) => baselineNumber(root, (b) => b.totals?.avgPrompt)
+const newSessionPrompt = (root) => baselineNumber(root, (b) => b.newSessionPrompt)
 
 export function apply(ctx, config = {}) {
   const root = String(config.root || process.cwd())
@@ -60,22 +60,28 @@ export function apply(ctx, config = {}) {
     } catch { /* состояние — необязательное */ }
   }
   const auto = config.auto !== false
+  const injectedFor = new WeakMap()
   if (auto && typeof ctx.on === 'function') {
     ctx.on('agent/pre-step', async ({ agent, messages, signal }, next) => {
       const decision = await next()
       if (decision?.kind === 'reject' || signal?.aborted) return decision
       const meta = agent?.session?.header?.meta || agent?.options?.meta
       if (meta?.origin === 'subagent' || Number(meta?.delegationDepth) > 0) return decision
+      const decisionMessages = Array.isArray(decision.messages) ? decision.messages : []
+      const lastUserIndex = decisionMessages.findLastIndex((m) => m?.source?.kind === 'user' && messageText(m).trim())
+      if (lastUserIndex >= 0 && decisionMessages.slice(lastUserIndex + 1).some((m) => m?.source?.kind === 'no-ai-window')) return decision
       const user = [...(Array.isArray(messages) ? messages : [])].reverse().find((m) => m?.source?.kind === 'user' && messageText(m).trim())
       if (!user) return decision
+      if (agent && injectedFor.get(agent) === user) return decision
       const text = messageText(user).trim().slice(0, 8000)
       if (!text) return decision
-      const window = buildWindow(text, { avgPrompt: avgPrompt(root) })
+      const window = buildWindow(text, { avgPrompt: avgPrompt(root), newSessionPrompt: newSessionPrompt(root) })
       saveState(text, window)
       const stepHint = stepSummaryEnabled(root)
         ? '\n\nБез ИИ (шаг): в плане — пункт про анализ без ИИ, в конце ответа — строка «Без ИИ: …» (что и как сделано без ИИ / что можно было скриптом).'
         : ''
       const injected = notice(`Красное окно (авто, без ИИ):\n${formatWindow(window)}${stepHint}`, 'Красное окно без ИИ')
+      if (agent) injectedFor.set(agent, user)
       return { ...decision, messages: [...decision.messages, injected] }
     }, { prepend: true })
   }

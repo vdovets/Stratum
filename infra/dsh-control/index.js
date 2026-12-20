@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.8.1'
+const VERSION = '0.8.2'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -88,7 +88,7 @@ const PROTECTED = [
  * каждый день.
  */
 const PROTECTED_READ = [
-  [/(?:^|\/)\.dsh\/profiles(?:\/|$)/i, 'чтение профиля DSH с токенами'],
+  [/(?:^|\/)\.dsh\/profiles(?:\/|$)(?!(?:[^/]+\/)*(?:package\.json|pnpm-lock\.yaml)(?:\/|$))/i, 'чтение профиля DSH с токенами'],
   [/(?:^|\/)\.dsh\/(?:sessions|storages)(?:\/|$)/i, 'чтение журналов сессий'],
   [/(?:^|\/)\.dsh\/web-token\b/i, 'чтение токена входа в веб'],
   [/(?:^|\/)secrets(?:\/|$)/i, 'чтение каталога секретов'],
@@ -108,6 +108,15 @@ const BASH_SECRET_READS = [
   [/(?:\b(?:cat|less|more|head|tail|strings|xxd|od|base64|cp|scp|grep|awk|sed|cut|tr|python3?|node|get-content|gc|type|findstr|select-string|sls|import-csv|ipcsv)\b|\[(?:system\.)?io\.file\]\s*::\s*read(?:all)?(?:text|lines|bytes|allbase64string))[^\n]*\.dsh\/profiles/i, 'чтение профиля DSH с токенами из шелла'],
   [/(?:\b(?:cat|head|tail|strings|xxd|od|base64|cp|scp|get-content|gc|type|findstr|select-string|sls|import-csv|ipcsv)\b|\[(?:system\.)?io\.file\]\s*::\s*read(?:all)?(?:text|lines|bytes|allbase64string))[^\n]*(?:\/\.ssh\/|ops\/ssh\/|id_(?:rsa|ed25519|ecdsa))/i, 'чтение файла с секретами: приватный ключ из шелла'],
 ]
+
+/** Шелл читает профиль, но только несекретные манифесты (package.json/pnpm-lock.yaml). */
+function profileManifestReadOnly(command) {
+  const s = posixPath(String(command || ''))
+  if (!/\.dsh\/profiles/i.test(s)) return false
+  const files = [...s.matchAll(/\.dsh\/profiles\/[^\s'"`;|&]+/gi)].map((m) => m[0].toLowerCase())
+  if (!files.length) return false
+  return files.every((f) => /\/(?:package\.json|pnpm-lock\.yaml)$/.test(f))
+}
 
 /** Инструменты, чей единственный смысл — вернуть содержимое файла в контекст. */
 const READ_TOOLS = new Set(['read', 'grep', 'glob'])
@@ -432,7 +441,7 @@ export function apply(ctx, config = {}) {
       if (command.length === 0) return next()
 
       // Шелл поверх пути инструмента: профиль и приватные ключи — в любом режиме.
-      const shellHit = BASH_SECRET_READS.find(([pattern]) => pattern.test(posixPath(command)))
+      const shellHit = profileManifestReadOnly(command) ? undefined : BASH_SECRET_READS.find(([pattern]) => pattern.test(posixPath(command)))
       if (shellHit !== undefined) {
         const verdict = await ctx.approval.request({
           agent: exec.agent,

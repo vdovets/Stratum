@@ -11,7 +11,7 @@
 //   node scripts/context-budget.mjs
 //   node scripts/context-budget.mjs --check
 //   node scripts/context-budget.mjs --schema-file /tmp/schema.json
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
@@ -163,6 +163,15 @@ function main() {
   const sessionsArgIndex = argv.indexOf('--sessions-dir')
   const sessionsRoot = sessionsArgIndex >= 0 ? argv[sessionsArgIndex + 1] || '' : ''
   const result = contextBudget({ schemaFile, sessionsRoot })
+  if (argv.includes('--write-baseline')) {
+    const file = join(ROOT, 'docs', 'tasks', 'savings-baseline.json')
+    const base = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+    base.newSessionPrompt = result.budget.totalWithGateway
+    base.newSessionPromptAt = new Date().toISOString()
+    base.newSessionPromptSource = 'scripts/context-budget.mjs'
+    writeFileSync(file, JSON.stringify(base, null, 2) + '\n')
+    console.log(`baseline: newSessionPrompt=${base.newSessionPrompt} → ${file}`)
+  }
   if (argv.includes('--json')) {
     console.log(JSON.stringify(result, null, 2))
   } else {

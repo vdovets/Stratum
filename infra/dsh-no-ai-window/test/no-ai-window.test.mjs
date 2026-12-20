@@ -61,3 +61,26 @@ test('твик stepNoAiSummary: выключен — без напоминани
   assert.match(out.messages[1].content[0].text, /КРАСНОЕ ОКНО/)
   assert.doesNotMatch(out.messages[1].content[0].text, /Без ИИ \(шаг\)/)
 })
+
+test('buildWindow: старт сессии и средний запрос — разные числа', () => {
+  const w = buildWindow('Проверь ссылки', { avgPrompt: 345779, newSessionPrompt: 8552 })
+  assert.match(w.cost, /старт новой сессии DSH: ≈8 552/)
+  assert.match(w.cost, /средний запрос за 14 дн\.: ≈345 779/)
+})
+
+test('auto hook: то же сообщение пользователя не получает второе окно на следующем шаге', async () => {
+  const handlers = []
+  const ctx = { on: (event, fn, opts) => handlers.push({ event, fn, opts }), logger: {} }
+  apply(ctx, { root: mkdtempSync(join(tmpdir(), 'no-ai-')) })
+  const h = handlers.find((x) => x.event === 'agent/pre-step')
+  const agent = {}
+  const user = { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: 'Проверь ссылки' }] }
+  const decision = { kind: 'enter', messages: [user] }
+  const first = await h.fn({ agent, messages: [user], signal: { aborted: false } }, async () => decision)
+  assert.equal(first.messages.length, 2)
+  const second = await h.fn({ agent, messages: [user], signal: { aborted: false } }, async () => decision)
+  assert.equal(second.messages.length, 1, 'повторная вставка на том же сообщении')
+  const other = { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: 'Проверь файлы' }] }
+  const third = await h.fn({ agent, messages: [other], signal: { aborted: false } }, async () => ({ kind: 'enter', messages: [other] }))
+  assert.equal(third.messages.length, 2)
+})

@@ -86,3 +86,16 @@ test('apply: non-flash agent keeps full definitions', () => {
   assert.equal(tools.definitions(proAgent()).length, 4)
   dispose()
 })
+
+test('dispose: фильтр выключается, даже если сверху уже другой wrapper (Flash)', () => {
+  const original = function definitions() { return [...defs(), { name: TOOL_SEARCH, description: 'search' }] }
+  const tools = { definitions: original, register: () => () => {} }
+  let dispose
+  apply({ tools, effect: (fn) => { dispose = fn() }, logger: null }, { hot: ['bash'] })
+  const agent = flashAgent()
+  const prev = tools.definitions
+  tools.definitions = function (...args) { return prev.apply(this, args) }
+  assert.equal(tools.definitions(agent).some((d) => d.name === 'schedule_create'), false)
+  dispose()
+  assert.equal(tools.definitions(agent).some((d) => d.name === 'schedule_create'), true)
+})

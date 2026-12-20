@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — semver.
 
+## 0.8.2 — 2026-12-21
+
+### Исправлено
+
+- Профиль DSH: несекретные `profiles/*/package.json` и `pnpm-lock.yaml` читаются без вопроса (read/grep/glob и шелл), `cordis.patch.yml` и бэкапы по-прежнему защищены. Причина: сверка плагинов профиля блокировалась guard'ом.
+
 ## 0.8.1 — 2026-12-17
 
 ### Исправлено

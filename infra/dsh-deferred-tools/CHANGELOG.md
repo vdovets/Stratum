@@ -1,5 +1,8 @@
 # @stratum/deferred-tools
 
+## 0.3.1 — 2026-12-21
+- Исправлено восстановление при снятии: флаг `disposed` выключает фильтр, даже если поверх уже установлен чужой wrapper `tools.definitions` (раньше фильтр оставался активным внутри чужой цепочки).
+
 ## 0.3.0 — 2026-12-16
 - Чтение `var/token-tweaks.json` на первом шаге новой сессии: `deferSkill`/`deferSubagentFork` по умолчанию скрыты; `deferSubagent`/`deferWorkflow` — по галке.
 
