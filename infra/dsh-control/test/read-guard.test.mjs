@@ -169,6 +169,21 @@ test('шелл: ночные регламенты не ломаются — /run
   }
 })
 
+test('профиль: несекретные package.json/pnpm-lock.yaml читаются без вопроса, cordis.patch.yml — с вопросом', async () => {
+  const quiet = [
+    ['read', { path: '/root/.dsh/profiles/web/package.json' }],
+    ['grep', { pattern: 'stratum', path: '/root/.dsh/profiles/web/package.json' }],
+    ['bash', { command: 'cat /root/.dsh/profiles/web/package.json' }],
+    ['bash', { command: "node -e \"console.log(require('/root/.dsh/profiles/web/package.json').name)\"" }],
+  ]
+  for (const [name, args] of quiet) {
+    const { asked } = await run({ name, args })
+    assert.equal(asked.length, 0, `лишний вопрос: ${name} ${JSON.stringify(args)}`)
+  }
+  const cordis = await run({ name: 'read', args: { path: '/root/.dsh/profiles/web/cordis.patch.yml' } })
+  assert.equal(cordis.asked.length, 1)
+})
+
 test('шелл: отказ останавливает команду и пишется в аудит', async () => {
   const { decision, dir, asked } = await run({
     name: 'bash',

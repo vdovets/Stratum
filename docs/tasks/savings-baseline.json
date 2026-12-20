@@ -15,5 +15,8 @@
     "total": 15336509773,
     "avgPrompt": 345779,
     "maxPrompt": 727178
-  }
+  },
+  "newSessionPrompt": 8550,
+  "newSessionPromptAt": "2026-12-20T23:47:13.640Z",
+  "newSessionPromptSource": "scripts/context-budget.mjs"
 }

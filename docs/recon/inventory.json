@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T23:15:38.587Z",
-  "commit": "e631d15b",
+  "generatedAt": "2026-12-20T23:49:31.134Z",
+  "commit": "02f9c07a",
   "totals": {
-    "files": 2344,
-    "bytes": 21787528,
+    "files": 2348,
+    "bytes": 21820579,
     "byType": {
-      "docs": 1098,
+      "docs": 1100,
       "other": 35,
       "config": 268,
-      "code": 443,
-      "tests": 297,
+      "code": 444,
+      "tests": 298,
       "assets": 98,
       "data": 2,
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8291820,
+      "docs": 8309245,
       "other": 225645,
-      "config": 802458,
-      "code": 4332364,
-      "tests": 1702844,
+      "config": 803014,
+      "code": 4337932,
+      "tests": 1711846,
       "assets": 5820420,
       "data": 169024,
-      "shell": 442953
+      "shell": 443453
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "852c01e3ce33364d7e4768873bc8411340fbdde91b7cc0dc414694032b6a68ef"
+    "hash": "d28d377ffa9b25785a54ffe325bf78004afdea26fad7ad1129b65e9fd02b7297"
   },
   "modules": [
     {
@@ -171,13 +171,13 @@
     {
       "id": "PL-11",
       "name": "@stratum/control",
-      "version": "0.8.1",
+      "version": "0.8.2",
       "path": "infra/dsh-control",
       "description": "Human-readable approvals, full-access banner, irreversible-command guard and an audit trail for DSH",
       "status": "✅ установлен, `link:/workspace/infra/dsh-control`",
       "files": 19,
-      "bytes": 206493,
-      "hash": "ce9bd986fb0e84d6fe72ef99b44a4e3ff9a51929b28cf249828f02dffef463ed",
+      "bytes": 208321,
+      "hash": "990c44eb66c16dd680762e6f89d17f8af27690fa76acc274bc18bec01f5b74f8",
       "source": "package"
     },
     {
@@ -399,13 +399,13 @@
     {
       "id": "PL-30",
       "name": "@stratum/no-ai-window",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "path": "infra/dsh-no-ai-window",
       "description": "Soft red decision window: can this request be done without AI, with cost and analysis",
       "status": "✅ 2026-12-16: live в профиле; авто-хук — после рестарта",
       "files": 9,
-      "bytes": 24093,
-      "hash": "6d3464920d69d6f2fd5d44e7a7438fa476657842d6bca890f1d03423df210be9",
+      "bytes": 27211,
+      "hash": "156ca070e65094cc31db077a10cb31473216d41bbd3b3a01e52e02e42bd52f8d",
       "source": "package"
     },
     {
@@ -423,13 +423,13 @@
     {
       "id": "PL-32",
       "name": "@stratum/deferred-tools",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "path": "infra/dsh-deferred-tools",
       "description": "Deferred tool loading with tool_search and live tweak toggles for DeepSeek Flash",
       "status": "✅ 2026-12-16: live 12 инструментов/4316 токенов",
       "files": 7,
-      "bytes": 16128,
-      "hash": "ea93cf93aa49d71326cea7c82d6363bc1f78ea0d03d47111881e76782a5356e2",
+      "bytes": 17296,
+      "hash": "2dd1d95b68bf78b3493527cebfa0ada6a0e47d7c69f40aa2dc365ea195e00bec",
       "source": "package"
     },
     {
@@ -495,13 +495,13 @@
     {
       "id": "PL-38",
       "name": "@stratum/vision-guard",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "path": "infra/dsh-vision-guard",
       "description": "Runtime barrier for vision: hides read_image, keeps owner chat images, strips other image blocks",
       "status": "🕓 2026-12-17: пакет+тесты 5/5; staging в plugins-live/профиле (dump-config), активация — рестарт DSH в тихое окно",
       "files": 11,
-      "bytes": 31001,
-      "hash": "68aa643bfcc9ca4400880bec94db980220b3f9466d5896b5c9aeb22a40c5894a",
+      "bytes": 34353,
+      "hash": "586ac69c067df2f0ccfd7aab66195bf07dabc750bb50ba6b11229c41ed0ca9bd",
       "source": "package"
     }
   ],
@@ -521,14 +521,14 @@
     {
       "path": ".agents/skills/goal-plan/SKILL.md",
       "type": "docs",
-      "bytes": 8646,
-      "sha256": "74bedcd1a620c9562fb5b25b55ff3023fb4777b9b4e3eff3db3c5ef57781f01a"
+      "bytes": 8876,
+      "sha256": "e60631d847d32733d6f3c628042a54e1d916a59ac42fd49f42ac9e86abf2929a"
     },
     {
       "path": ".agents/skills/knowledge-map/SKILL.md",
       "type": "docs",
-      "bytes": 3414,
-      "sha256": "2895e2d0645d02df7d7824fe3b65c180785218879ac5c251b7829aa643603a0c"
+      "bytes": 3397,
+      "sha256": "d3cf220475e12a4ddc89a4bc79c1626e672e928c23b3af333834de67f686de0f"
     },
     {
       "path": ".agents/skills/no-ai-first/SKILL.md",
@@ -587,8 +587,8 @@
     {
       "path": ".agents/skills/zodchy/SKILL.md",
       "type": "docs",
-      "bytes": 3937,
-      "sha256": "ac864f3363c2c6822dbdbc5092427f256b700b84ca9aaac8e701064c4b4b4c71"
+      "bytes": 3939,
+      "sha256": "c0f7122e4c85416f50024cfe8115e5d88a67383c8e5757c7335bcdebdea7895f"
     },
     {
       "path": ".env.example",
@@ -683,8 +683,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 14465,
-      "sha256": "a9cc92fcbd4f5ef1385c4af5257db774e2d1b0090525679844583c635fea93e7"
+      "bytes": 14572,
+      "sha256": "c6b1b7360223a2679d775672d8c297beb83d93ae7df3d56bbb05316d8fb30484"
     },
     {
       "path": "docs/access.md",
@@ -705,10 +705,16 @@
       "sha256": "183ba3e91d408890629b986b2d63b7ac18c8b987dc038cff1c09f5386feab049"
     },
     {
+      "path": "docs/agent-optimization-2026-12-21.md",
+      "type": "docs",
+      "bytes": 5668,
+      "sha256": "0c3c92c6c2de380651212c70765547fb68fe87db208664e0e2124b6868d3f8ab"
+    },
+    {
       "path": "docs/agents-details.md",
       "type": "docs",
-      "bytes": 69953,
-      "sha256": "41b9829c0887c0f7aa2d6d723bb8a7d34a756c5ef4d5e82204ea07f9d7329421"
+      "bytes": 70017,
+      "sha256": "e7857190d2f2080c1385d7db9746fdd8ae51b6067fc25d516d15e56bf7dc231b"
     },
     {
       "path": "docs/agents-diet-rules.md",
@@ -803,8 +809,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 278307,
-      "sha256": "f20df79da2d11940b637841d064a404d98894275049ac0985a4d97cf62d224cc"
+      "bytes": 281090,
+      "sha256": "c7dd68f7c6ed07dc1c4429ddf8b7d28b25d6c0359b90066a50bcc13cee1c833d"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1097,8 +1103,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 119773,
-      "sha256": "0c443938270c821fa3c8e4a0c39b78070c1ad6fef3e36384b37b934ec5cf8208"
+      "bytes": 121409,
+      "sha256": "b32c56e3ed12299ae7dbbab415e2f1a4e4e403baee9acc0931f61c42666fbfcf"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2489,8 +2495,8 @@
     {
       "path": "docs/inventory-system.md",
       "type": "docs",
-      "bytes": 8849,
-      "sha256": "48dbe07d857fec2b6fe8c252a462ff02453c7f63bd2db97c9d9f17beba2b9d88"
+      "bytes": 8848,
+      "sha256": "e0c3299893edbd07a5960f5e779c24965b375dd7da14768e0132c575dcc0f503"
     },
     {
       "path": "docs/inventory.md",
@@ -2525,8 +2531,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 186047,
-      "sha256": "93b1707458c76c871ab5918b112a07922b171bdb56d82077bfe17b8b678fa64d"
+      "bytes": 186718,
+      "sha256": "41f37fd9078a67865c4d48b67531130baf32d35db2b74ca9043c56349286c000"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2645,8 +2651,8 @@
     {
       "path": "docs/no-ai-first.md",
       "type": "docs",
-      "bytes": 16246,
-      "sha256": "92478aad4cb0e1621353ef90dac5f2318dbb4c18a485638014efe0f217c4374b"
+      "bytes": 16248,
+      "sha256": "9fc83c50b9fe9b53af3a92a16e785f8733ea2ff5b504d284187ed4eacc28c2b0"
     },
     {
       "path": "docs/norma/contract.md",
@@ -2723,8 +2729,8 @@
     {
       "path": "docs/plan-and-goal.md",
       "type": "docs",
-      "bytes": 19907,
-      "sha256": "b8e36e24f05bd738ba960bb8d0bce26c3ddfd2e961910eb6ba76a12932d77848"
+      "bytes": 20474,
+      "sha256": "f1ece9430d57f798cea515dd05c6c27835639e1384a902e286cc8f163695d6ca"
     },
     {
       "path": "docs/plane-archive/README.md",
@@ -3083,8 +3089,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 66325,
-      "sha256": "e276550d6547587cea1de560c34bca4dd14fdf19c66bdd23677b933ec2374c1a"
+      "bytes": 67173,
+      "sha256": "226996412b8a7b97af2cc61367358040c771f945f82a0e3ffe4f59abb40f450d"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3125,8 +3131,8 @@
     {
       "path": "docs/portal/rules.md",
       "type": "docs",
-      "bytes": 18334,
-      "sha256": "1d34de3118e146fee7589a897c256ff26d9c656b7f51dba43008ae8ad17787f8"
+      "bytes": 18342,
+      "sha256": "8e728b5102cffd03cc81ff15cf0384aaa1384c0f1353bc49ca6eccfa5a5d655c"
     },
     {
       "path": "docs/portal/scripts_page.py",
@@ -3839,8 +3845,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 107364,
-      "sha256": "ace64706277cbc7482d138c70e3684009a42694328a65138507d8833f21d2fe5"
+      "bytes": 107782,
+      "sha256": "2397e08f96c5fc35e1d327dbef53f25b1dac52f6101a5436ed8e4e01aef554f9"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5979,6 +5985,12 @@
       "sha256": "861ec5534fc14c5f45e5270aa5fb3437410f3b08535b656985e6b729a6df4a38"
     },
     {
+      "path": "docs/sessions/2026-12-21-agent-optimization.md",
+      "type": "docs",
+      "bytes": 2767,
+      "sha256": "d996e4123d9affdc2d6302480f57ade711cbef0f0426da1d2cb6cd18b0a54a6b"
+    },
+    {
       "path": "docs/sessions/2026-12-21-counters-next.md",
       "type": "docs",
       "bytes": 3010,
@@ -6011,8 +6023,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2043,
+      "sha256": "51f61b91747761db6030a7fb3d474036b953cd19991673cb5636eb25e12961bf"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6185,8 +6197,8 @@
     {
       "path": "docs/tasks/savings-baseline.json",
       "type": "config",
-      "bytes": 609,
-      "sha256": "9934efceded50432a5b3092ef63b13e91186620f25be580ea50d35ad321c302d"
+      "bytes": 747,
+      "sha256": "59c50e38617e2f55b089dbab324b44d9dfc7a7aab0e221cd3de5db1bc05d29e8"
     },
     {
       "path": "docs/tasks/status.json",
@@ -6773,8 +6785,8 @@
     {
       "path": "infra/dsh-control/CHANGELOG.md",
       "type": "docs",
-      "bytes": 16565,
-      "sha256": "0f4daaee4a6dbe6ebf94c0182a2ebbceb2010ec9847463612894539534a2e386"
+      "bytes": 16952,
+      "sha256": "c2ea0fd0750ba6d4f2a0854741a196d355d2be8259d40711de0cdee71f364b11"
     },
     {
       "path": "infra/dsh-control/client.js",
@@ -6803,8 +6815,8 @@
     {
       "path": "infra/dsh-control/index.js",
       "type": "code",
-      "bytes": 27913,
-      "sha256": "46055bb948b35230ae3602580905d0f8ccc67e08465f0d200dc4ae3cf2101818"
+      "bytes": 28501,
+      "sha256": "ac0f06dac02bbe6a2f0733f64e5173d15bbfc9cf8164518275d5c63dad1f5f66"
     },
     {
       "path": "infra/dsh-control/LICENSE",
@@ -6828,7 +6840,7 @@
       "path": "infra/dsh-control/package.json",
       "type": "config",
       "bytes": 874,
-      "sha256": "d4c92e8aca9eda66c5b65afa7c3427d8539f8e7069a2ccfa832335ddf465b4b9"
+      "sha256": "f7c7193934bd6dbe7e539e31841f07e43184af1076e66f9475ba8e468eb50f42"
     },
     {
       "path": "infra/dsh-control/README.md",
@@ -6869,8 +6881,8 @@
     {
       "path": "infra/dsh-control/test/read-guard.test.mjs",
       "type": "tests",
-      "bytes": 11672,
-      "sha256": "dfa53aa86164bd1f801cb4b56e82d6527bf79525897b52c09a9da1cb0ad13e58"
+      "bytes": 12525,
+      "sha256": "6fcff3550fbf5fbcf35c932a9208f9a80a2298a8253bd6a9f7ba20a40a3a544f"
     },
     {
       "path": "infra/dsh-control/test/secret-guard.test.mjs",
@@ -6887,8 +6899,8 @@
     {
       "path": "infra/dsh-deferred-tools/CHANGELOG.md",
       "type": "docs",
-      "bytes": 897,
-      "sha256": "fd4d16ec646e5192612f993c52bb830428866400fd9ae9cb5382e2b0752a2dc0"
+      "bytes": 1250,
+      "sha256": "72e49df62de93d6adf19188ef15a6cd70bb8348f43b8bbcc0b942c2491e29994"
     },
     {
       "path": "infra/dsh-deferred-tools/cordis.patch.yml",
@@ -6905,14 +6917,14 @@
     {
       "path": "infra/dsh-deferred-tools/index.js",
       "type": "code",
-      "bytes": 7928,
-      "sha256": "aedd5154f4c053e7b6dddccc0ecc4a702838f1082e1af394d99d7758003c4efd"
+      "bytes": 8001,
+      "sha256": "f6e970a5488eb182442e43ea027c356525645dea76c0244db38277056b87f0a6"
     },
     {
       "path": "infra/dsh-deferred-tools/package.json",
       "type": "config",
       "bytes": 561,
-      "sha256": "8f0f2a835982e1a16caf9b576143cc942b4d9ca93b034466a92f881b0fe9b77f"
+      "sha256": "59fdaf5b2f79b9e10a51825f1268bdb18d07e9e6e8e2175ce1a4c311afc66dae"
     },
     {
       "path": "infra/dsh-deferred-tools/README.md",
@@ -6923,8 +6935,8 @@
     {
       "path": "infra/dsh-deferred-tools/test/deferred-tools.test.mjs",
       "type": "tests",
-      "bytes": 4469,
-      "sha256": "6c9acf3073fff34dd0214376b05214bd61b2bef9b52c2c49f208b9b43ef70f8e"
+      "bytes": 5211,
+      "sha256": "69839f0063352794c7ea84cb6fe241c2a970750bf40ba8420e74d92eefaaabfb"
     },
     {
       "path": "infra/dsh-laptop-mcp/cordis.patch.yml",
@@ -7097,8 +7109,8 @@
     {
       "path": "infra/dsh-no-ai-window/CHANGELOG.md",
       "type": "docs",
-      "bytes": 914,
-      "sha256": "074998514ba4cc3d484520c9de1247d506614cd6fbe6e103b2375fc62c82b13c"
+      "bytes": 1471,
+      "sha256": "632a8c1a241525b147865b9e25cdf424b91b36b2103d0068ff4e134894c7ce0c"
     },
     {
       "path": "infra/dsh-no-ai-window/client.js",
@@ -7115,8 +7127,8 @@
     {
       "path": "infra/dsh-no-ai-window/core.mjs",
       "type": "code",
-      "bytes": 5403,
-      "sha256": "0c26eb7ccdf6929d65e801b080b3e3ac0d01e97490819f736e49137e1709cc3f"
+      "bytes": 5625,
+      "sha256": "a08bb3cf007681fed51dd658acc00c46b1360fb78c23a7fc63ab396d145ca566"
     },
     {
       "path": "infra/dsh-no-ai-window/icon.svg",
@@ -7127,14 +7139,14 @@
     {
       "path": "infra/dsh-no-ai-window/index.js",
       "type": "code",
-      "bytes": 5195,
-      "sha256": "12537eecea5cf1a2bf7f0fea6c3d969ce391e8b1d2c3c896f00c30fbc134951b"
+      "bytes": 5887,
+      "sha256": "20b7c9b5cccf10483dc35c7663b60621cef07a7f16a1850c252c32a6b50a9d63"
     },
     {
       "path": "infra/dsh-no-ai-window/package.json",
       "type": "config",
       "bytes": 847,
-      "sha256": "8272070b4db8d5362c8fe0354a8f794ab4a202792bc266c1955028276ba663f7"
+      "sha256": "8527985501472665b1900dafb9a387824aa9dfda4239c7c675dd259bfa4bdae3"
     },
     {
       "path": "infra/dsh-no-ai-window/README.md",
@@ -7145,8 +7157,8 @@
     {
       "path": "infra/dsh-no-ai-window/test/no-ai-window.test.mjs",
       "type": "tests",
-      "bytes": 3827,
-      "sha256": "e3595f352b36d26248816c5a6cc96690c4f88a2d0d9b04fbc2d50ab416712b6e"
+      "bytes": 5474,
+      "sha256": "c5b9c5b0f806544233d849db7dc5d7c349e12a2e2367dc239f653741ac4b2e94"
     },
     {
       "path": "infra/dsh-one-gate/CHANGELOG.md",
@@ -7955,8 +7967,8 @@
     {
       "path": "infra/dsh-vision-guard/CHANGELOG.md",
       "type": "docs",
-      "bytes": 1394,
-      "sha256": "d990781c9a894e49f9c4ba6c635404b0d14cddd7d0e5a46dc2ba0704d5fd5483"
+      "bytes": 1975,
+      "sha256": "f2b6d95f703083d109e2810739eef2d5de164163a36ea4cf1758a9ae5d445fd5"
     },
     {
       "path": "infra/dsh-vision-guard/cordis.patch.yml",
@@ -7979,8 +7991,8 @@
     {
       "path": "infra/dsh-vision-guard/index.js",
       "type": "code",
-      "bytes": 9838,
-      "sha256": "f53c2133e65dc78b7d215197613df53730faa6ba8f3dc2df5d8d2175f2fe71ee"
+      "bytes": 11136,
+      "sha256": "70318bb51c193a29f5eec9ee3840d53df5a3647c2bd1a40505c13c240d1ceb0a"
     },
     {
       "path": "infra/dsh-vision-guard/LICENSE",
@@ -8004,7 +8016,7 @@
       "path": "infra/dsh-vision-guard/package.json",
       "type": "config",
       "bytes": 670,
-      "sha256": "c8a201b2a8dae69e0f92f783269fdee18c72fa9e7598ffef261bba3cf502bbb8"
+      "sha256": "a800354a52359ed20e9e9f15f72fe2c1726e74a14f133681331b35d69b14c215"
     },
     {
       "path": "infra/dsh-vision-guard/README.md",
@@ -8015,8 +8027,8 @@
     {
       "path": "infra/dsh-vision-guard/test/vision-guard.test.mjs",
       "type": "tests",
-      "bytes": 8854,
-      "sha256": "672e5f7cefcf37c9d8fcf988acdf97aee445694d5349bddb31ece1bbde218c8b"
+      "bytes": 10327,
+      "sha256": "f175bc9a4f52b7e29d3f7b7c2793ba2ac2d18583db8603512133885544ae4a0e"
     },
     {
       "path": "infra/dsh/docker-compose.yml",
@@ -12473,8 +12485,8 @@
     {
       "path": "scripts/context-budget.mjs",
       "type": "code",
-      "bytes": 8979,
-      "sha256": "413697f407a567925dcba526e41ceb38d4c9bbf699a99865b0f1053eae990655"
+      "bytes": 9513,
+      "sha256": "afa1441f7a4d2ec111b29fe4cea104c0c9f2de2905fbe515e197008828a981c1"
     },
     {
       "path": "scripts/control-audit-report.mjs",
@@ -12911,14 +12923,14 @@
     {
       "path": "scripts/goal-plan-check.mjs",
       "type": "code",
-      "bytes": 9830,
-      "sha256": "c9075c40e9779c6f135eb5d6cd879592d341708ec52929de4ae3290b635c803c"
+      "bytes": 10343,
+      "sha256": "933f0912c25a9dabae24950ed2d316caf5ea761db94ef4582f301fa325ce057f"
     },
     {
       "path": "scripts/goal-plan-check.test.mjs",
       "type": "tests",
-      "bytes": 6318,
-      "sha256": "feab81c77955d6ec367a92c3b3b4735c6b3bc260d7297d06cce462742ad72791"
+      "bytes": 7774,
+      "sha256": "1556508a4b79e9972cb9d0f9865b479fdeacb78a22e60f6205cd0901effd8b3a"
     },
     {
       "path": "scripts/guard-facts.mjs",
@@ -13013,14 +13025,14 @@
     {
       "path": "scripts/install-global-goal-plan.mjs",
       "type": "code",
-      "bytes": 8880,
-      "sha256": "66cc853b8732f1f1f0b8c6482952dca8a33e2ea852f42a424e0ace8cef599f4c"
+      "bytes": 5489,
+      "sha256": "800859c4ce0378f99b6df3d8b9908121f4bec994dc90fac2f260243f80fa3d39"
     },
     {
       "path": "scripts/install-global-goal-plan.test.mjs",
       "type": "tests",
-      "bytes": 2168,
-      "sha256": "dcc40b6e64fe222ef942b6b2d76d1bf57bbd281240a593046fcdccf0ab7af05c"
+      "bytes": 2317,
+      "sha256": "5c21440ba36049d4c36df4e021635ac721a48ae76878339c9964f0a38a46886f"
     },
     {
       "path": "scripts/install-journal-slot-timer.sh",
@@ -13907,8 +13919,8 @@
     {
       "path": "scripts/pr-ready.mjs",
       "type": "code",
-      "bytes": 9834,
-      "sha256": "c6c3d18a636275ae868aab7c6ebd9d04edc23a64a5c4b96564357637283ba30a"
+      "bytes": 9945,
+      "sha256": "00898cb1e48bd0c148ef0f8c54247e67d22d9fd98f22df8b5954b8fbd8118681"
     },
     {
       "path": "scripts/pr-ready.test.mjs",
@@ -13937,8 +13949,8 @@
     {
       "path": "scripts/preflight.sh",
       "type": "shell",
-      "bytes": 15980,
-      "sha256": "007a18cd8917bdd788440345c734a136a70c338a1e07f3535c38698fb93ed33c"
+      "bytes": 16480,
+      "sha256": "8f7994129760e49845fa0311aaa17cc3f2f2605be967b2c74352cd40ad691ed9"
     },
     {
       "path": "scripts/preset-report.mjs",
@@ -14299,6 +14311,18 @@
       "type": "shell",
       "bytes": 614,
       "sha256": "4e82385da816383ed7e46660e2d95aaad10b05401af24b78de7e0dd225089d84"
+    },
+    {
+      "path": "scripts/skills-check.mjs",
+      "type": "code",
+      "bytes": 4928,
+      "sha256": "90561956d5bc02c3bb80cf8bb1243988ce8748821616f2c70a9526a72517f87f"
+    },
+    {
+      "path": "scripts/skills-check.test.mjs",
+      "type": "tests",
+      "bytes": 2682,
+      "sha256": "ba3e145f9b358c79a8198aca0b281f453714046d18968b778039eda9b15cd90e"
     },
     {
       "path": "scripts/software-first-check.mjs",

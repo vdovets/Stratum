@@ -49,6 +49,12 @@ function planShapeViolation(todos) {
     if (seen.has(key)) return `план: повторяющийся пункт «${key}»`
     seen.add(key)
   }
+  const last = planText(todos[todos.length - 1])
+  if (!/^портал/.test(last)) return 'план: последний пункт должен начинаться с «Портал: …»'
+  if (!/продуктовых правок нет/.test(last)) {
+    const penultimate = planText(todos[todos.length - 2])
+    if (!/итог сессии|ии\/математика/.test(penultimate)) return 'план: предпоследний пункт — «Итог сессии: ИИ/математика»'
+  }
   return ''
 }
 

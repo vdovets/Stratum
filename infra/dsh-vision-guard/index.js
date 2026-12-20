@@ -9,7 +9,7 @@ import path from 'node:path'
 
 export const name = 'stratum-vision-guard'
 export const inject = ['tools', 'connection']
-export const VERSION = '0.1.2'
+export const VERSION = '0.1.3'
 
 export const VISION_NOTE =
   '🖼 Изображение не передано модели: действует runtime-барьер vision/read_image (@stratum/vision-guard). ' +
@@ -54,6 +54,28 @@ function visionTweak(root) {
   }
 }
 
+const PROTECTED_STATE = /(?:^|\/)(?:token-tweaks\.json|vision-guard\.json)$/
+
+/** Пишет ли шелл в файлы состояния (а не читает/упоминает их в аргументах). */
+export function bashWritesProtected(command) {
+  const cmd = String(command || '')
+  if (!/(?:token-tweak|vision-guard)/.test(cmd)) return false
+  if (/\b(?:tee|cp|mv|rm|ln|install|truncate|chmod|chown|touch)\b[^\n]*?(?:token-tweaks\.json|vision-guard\.json)/.test(cmd)) return true
+  if (/\bsed\s+-i\b[^\n]*?(?:token-tweaks\.json|vision-guard\.json)/.test(cmd)) return true
+  const re = /(?:^|[\s;|&])[0-9]?>>?\s*([^\s;|&]+)/g
+  let m
+  while ((m = re.exec(cmd)) !== null) {
+    const target = String(m[1] || '').replace(/^['"]|['"]$/g, '')
+    if (PROTECTED_STATE.test(target)) return true
+  }
+  // Косвенная запись через переменную (echo x > $f, где f ссылается на файл состояния).
+  if (/(?:^|[\s;|&])[0-9]?>>?\s*['"]?\$\{?[A-Za-z_][A-Za-z0-9_]*\}?/.test(cmd)) return true
+  // Скрипт пишет в файл состояния — только при явном признаке записи.
+  if (/\b(?:node|python3?|perl|powershell|pwsh)\b/i.test(cmd)
+    && /writeFileSync|writeFile|appendFile|createWriteStream|\.write_text\(|\.write\(|open\([^)]*['"](?:w|a|w\+)|Set-Content|Out-File|Add-Content/i.test(cmd)) return true
+  return false
+}
+
 function touchesProtected(exec) {
   const name = String(exec?.name || '')
   const args = exec?.arguments && typeof exec.arguments === 'object' ? exec.arguments : {}
@@ -64,9 +86,7 @@ function touchesProtected(exec) {
     return patch.split('\n').some((line) => /^(?:\*\*\* (?:Update|Add|Delete) File:|--- a\/|\+\+\+ b\/)/.test(line) && /token-tweaks\.json|vision-guard\.json/.test(line))
   }
   if (name === 'bash' || name === 'shell') {
-    const cmd = String(args.command ?? args.cmd ?? '')
-    if (!/(?:token-tweak|vision-guard|\.dsh\/)/.test(cmd)) return false
-    return /(?:>|>>|\btee\b|\bsed\s+-i|\b(?:cp|mv|rm|ln|install|truncate|chmod|chown|touch)\b|\bpython(?:3)?\b|\bnode\b|\bperl\b)/.test(cmd)
+    return bashWritesProtected(args.command ?? args.cmd ?? '')
   }
   return false
 }
@@ -139,16 +159,19 @@ export function apply(ctx, config = {}) {
   }
 
   const tools = ctx.tools
+  let disposed = false
   if (tools && typeof tools.definitions === 'function') {
     const original = tools.definitions
     const wrapped = function definitions(scope, toolSet) {
       const defs = original.call(this, scope, toolSet)
+      if (disposed) return defs
       if (!Array.isArray(defs)) return defs
       if (!active()) return defs
       return defs.filter((def) => !(def && blocked.has(String(def.name))))
     }
     tools.definitions = wrapped
     ctx.effect?.(() => () => {
+      disposed = true
       if (tools.definitions === wrapped) tools.definitions = original
     }, '@stratum/vision-guard: tools.definitions')
   }

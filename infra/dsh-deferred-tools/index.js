@@ -11,7 +11,7 @@ export const inject = ['tools']
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const VERSION = '0.3.0'
+export const VERSION = '0.3.1'
 export const TOOL_SEARCH = 'tool_search'
 
 export const DEFAULT_TWEAKS = {
@@ -149,8 +149,10 @@ export function apply(ctx, config = {}) {
     return tweaksByAgent.get(agent)
   }
   const original = tools.definitions
+  let disposed = false
   const wrapped = function definitions(scope, toolSet) {
     const defs = original.call(this, scope, toolSet)
+    if (disposed) return defs
     if (!isFlashAgent(scope, config)) return defs
     const keep = new Set(effectiveHot(hot, tweaksFor(scope)))
     keep.add(TOOL_SEARCH)
@@ -175,6 +177,7 @@ export function apply(ctx, config = {}) {
     when: ({ modelSelection }) => isFlash(modelSelection, config),
   })
   ctx.effect?.(() => () => {
+    disposed = true
     if (tools.definitions === wrapped) tools.definitions = original
     if (typeof unregister === 'function') unregister()
   })

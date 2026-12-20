@@ -2804,6 +2804,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/skills-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Статическая проверка `.agents/skills/<имя>/SKILL.md`: фронтматтер читается",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/skills-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/software-first-check.mjs",
       "kind": "node",
       "group": "страж",

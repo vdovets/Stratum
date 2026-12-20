@@ -14,7 +14,8 @@ const injected = () => ({
 })
 const call = (number, name) => ({ type: 'tool/call', data: { turn: number, name } })
 const goal = (phase, operation = 'create') => ({ type: 'goal/change', data: { operation, goal: { phase } } })
-const todo = (items = ['суть', 'ответ', 'проверка']) => ({
+const WORK_PLAN = ['контекст и рамка', 'работа', 'проверки + точка сборки', 'стражи и публикация', 'итог сессии: ии/математика', 'портал: страница обновлена']
+const todo = (items = WORK_PLAN) => ({
   type: 'todo/write',
   data: { todos: items.map((text) => ({ content: text, status: 'pending' })) },
 })
@@ -140,4 +141,26 @@ test('набор инструментов рамки включает цель �
     assert.equal(META_TOOLS.has(name), true)
   }
   assert.equal(META_TOOLS.has('bash'), false)
+})
+
+test('план: последний пункт — «Портал: …», предпоследний — «Итог сессии: ИИ/математика»', () => {
+  const noPortal = analyzeGoalPlan(lines([
+    turn(1), human(1), call(1, 'create_goal'), goal('active'), call(1, 'todo_write'),
+    todo(['контекст', 'работа', 'проверки', 'итог сессии: ии/математика', 'уборка']),
+  ]))
+  assert.equal(noPortal.ok, false)
+  assert.match(noPortal.violations[0].detail, /Портал/)
+
+  const noReview = analyzeGoalPlan(lines([
+    turn(1), human(1), call(1, 'create_goal'), goal('active'), call(1, 'todo_write'),
+    todo(['контекст', 'работа', 'проверки', 'портал: страница обновлена']),
+  ]))
+  assert.equal(noReview.ok, false)
+  assert.match(noReview.violations[0].detail, /Итог сессии/)
+
+  const discussion = analyzeGoalPlan(lines([
+    turn(1), human(1), call(1, 'create_goal'), goal('active'), call(1, 'todo_write'),
+    todo(['суть', 'ответ', 'проверка', 'портал: продуктовых правок нет']),
+  ]))
+  assert.equal(discussion.ok, true, JSON.stringify(discussion.violations))
 })

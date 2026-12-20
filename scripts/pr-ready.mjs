@@ -39,6 +39,7 @@ export const STEPS = [
   { name: 'журнал инцидентов', script: 'scripts/spiral-journal-check.mjs', args: ['--check'], scope: 'repo' },
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
   { name: 'правило «сначала софт»', script: 'scripts/software-first-check.mjs', args: [], scope: 'own' },
+  { name: 'скилы (фронтматтер)', script: 'scripts/skills-check.mjs', args: [], scope: 'own' },
   { name: 'реестр скриптов', script: 'scripts/scripts-catalog.mjs', args: ['--check'], scope: 'own' },
   { name: 'карты портала', script: 'scripts/maps-sync.mjs', args: ['--check'], scope: 'own' },
   { name: 'Простыми словами', script: 'scripts/session-blocks-check.mjs', args: [], scope: 'own' },

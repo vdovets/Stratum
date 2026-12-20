@@ -9,7 +9,8 @@ test('чистый файл получает управляемый блок с�
   const out = upsertGlobalAgents('')
   assert.match(out, new RegExp(START))
   assert.match(out, new RegExp(END))
-  assert.match(out, /цель и план на каждом ходу/i)
+  assert.match(out, /цель и план/i);
+  assert.match(out, /Итог сессии: ИИ\/математика/)
 })
 
 test('чужие правила сохраняются, стандарт добавляется блоком', () => {
@@ -45,6 +46,7 @@ test('install без apply не пишет, с apply — пишет', () => {
 })
 
 test('стандарт в репозитории и установленный — один текст', () => {
-  assert.match(STANDARD, /3–5 пунктов для ответа/)
+  assert.match(STANDARD, /3–5 пунктов для вопроса\/обсуждения/)
+  assert.match(STANDARD, /Итог сессии: ИИ\/математика/)
   assert.match(STANDARD, /exit_plan_mode/)
 })
