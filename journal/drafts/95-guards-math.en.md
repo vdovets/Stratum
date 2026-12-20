@@ -1,6 +1,7 @@
 ---
 title: Guards on math: how three reviewers moved to scripts
-date: 2026-12-17
+date: 2026-12-21
+status: опубликовано 2026-12-21 /2026-12-21-guards-math
 tags: infrastructure, tokens, process
 summary: Logic, Navigator and Methodist review a session; most facts are now collected by a script, and the model judges only what code cannot check.
 ---

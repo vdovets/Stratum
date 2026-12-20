@@ -3,9 +3,9 @@ topic: журнал — дневной выпуск 2026-12-19
 branch: journal/2026-12-19-12
 worktree: .worktrees/journal-2026-12-19-12
 date: 2026-12-19
-state: active
-last-touched: 2026-12-19
-status: ждёт ревью
+state: archived
+last-touched: 2026-12-21
+status: влито (PR #1114, merge 6c558226)
 pr: "#1114"
 guards: логик 4, навигатор 5, методист 5
 приёмка: 0 вопросов — регламентный выпуск (docs/prompts/journal-release.md)

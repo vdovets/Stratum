@@ -216,7 +216,43 @@
       "got": "2026-12-17-local-ai",
       "found": "2026-12-17T09:00:28Z",
       "fixed": "2026-12-17T09:01:02Z"
+    },
+    {
+      "id": "J-03",
+      "title": "Все записи RU и EN",
+      "status": "fixed",
+      "expected": "200 для всех; нет пустых",
+      "got": "/posts/2026-12-21-guards-math.html 404; /en/posts/2026-12-21-guards-math.html 404; /posts/2026-12-21-local-ai-part2.html 404; /en/posts/2026-12-21-local-ai-part2.html 404",
+      "found": "2026-12-20T22:20:58Z",
+      "fixed": "2026-12-20T22:23:38Z"
+    },
+    {
+      "id": "J-19",
+      "title": "EN-лента",
+      "status": "fixed",
+      "expected": "число постов совпадает с entries/en, заголовки непустые",
+      "got": "48 постов, заголовков 48",
+      "found": "2026-12-20T22:20:58Z",
+      "fixed": "2026-12-20T22:23:38Z"
+    },
+    {
+      "id": "J-45",
+      "title": "Публичный снимок статуса",
+      "status": "fixed",
+      "expected": "200, JSON: available, services.total, backup; снимок не старше 26 ч",
+      "got": "HTTP 200, возраст 37 ч",
+      "found": "2026-12-20T22:20:58Z",
+      "fixed": "2026-12-20T22:23:38Z"
+    },
+    {
+      "id": "J-59",
+      "title": "OG-обложки файлами",
+      "status": "fixed",
+      "expected": "200, image/png, 1200×630",
+      "got": "ru/2026-12-21-guards-math 404 undefinedxundefined undefined; ru/2026-12-21-local-ai-part2 404 undefinedxundefined undefined; en/2026-12-21-guards-math 404 undefinedxundefined undefined",
+      "found": "2026-12-20T22:20:58Z",
+      "fixed": "2026-12-20T22:23:38Z"
     }
   ],
-  "updated": "2026-12-19T09:30:00Z"
+  "updated": "2026-12-20T22:23:38Z"
 }
