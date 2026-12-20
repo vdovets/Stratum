@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T23:17:01.960Z",
-  "commit": "e631d15b",
+  "generatedAt": "2026-12-20T23:18:53.564Z",
+  "commit": "d09c4952",
   "totals": {
-    "files": 2347,
-    "bytes": 21807725,
+    "files": 2348,
+    "bytes": 21812911,
     "byType": {
-      "docs": 1099,
+      "docs": 1100,
       "other": 35,
       "config": 268,
       "code": 444,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8293395,
+      "docs": 8298581,
       "other": 225645,
       "config": 802866,
       "code": 4344569,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "49408a0c86cf09e2a93e46fc941c9aa7b36fb22a199949c9c426a11030b0829a"
+    "hash": "0e45820e84e8fca27e9713a09c009d40d7cc0dfe097f23836e3ac1b8a2d98cf2"
   },
   "modules": [
     {
@@ -2011,6 +2011,12 @@
       "type": "docs",
       "bytes": 1779,
       "sha256": "04c67f56b987682d80487f9fa78d3ce42d2d17dad0aff43e3a0e9a6a981c42c6"
+    },
+    {
+      "path": "docs/history/2026-12-21-session-ai-review-sessiona49cc.md",
+      "type": "docs",
+      "bytes": 5252,
+      "sha256": "feafc998d4ed045707a19ac44580d503ae5c5cdfcc6f111e0238387b432b754d"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -5999,8 +6005,8 @@
     {
       "path": "docs/sessions/2026-12-21-dns-audit-offline.md",
       "type": "docs",
-      "bytes": 2356,
-      "sha256": "d1e0743951414d8f76514b560415ea2440bc267193d47cec1f006a53a9b96bd1"
+      "bytes": 2290,
+      "sha256": "c771d7644fe620befdcba2987140f63f0ccc8ce92779145719ba1493884bcf2b"
     },
     {
       "path": "docs/sessions/2026-12-21-journal-release-01.md",
