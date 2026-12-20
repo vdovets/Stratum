@@ -867,6 +867,20 @@
       ]
     },
     {
+      "path": "scripts/dns-resilience-audit.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Периодический аудит DNS/IP-устойчивости (P2 475, 0 ИИ):",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dns-resilience-audit.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/docs-structure.test.mjs",
       "kind": "node",
       "group": "тест",

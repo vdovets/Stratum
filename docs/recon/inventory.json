@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T23:05:11.962Z",
-  "commit": "d67dc442",
+  "generatedAt": "2026-12-20T23:17:01.960Z",
+  "commit": "e631d15b",
   "totals": {
-    "files": 2343,
-    "bytes": 21781829,
+    "files": 2347,
+    "bytes": 21807725,
     "byType": {
-      "docs": 1097,
+      "docs": 1099,
       "other": 35,
       "config": 268,
-      "code": 443,
-      "tests": 297,
+      "code": 444,
+      "tests": 298,
       "assets": 98,
       "data": 2,
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8286265,
+      "docs": 8293395,
       "other": 225645,
-      "config": 802458,
-      "code": 4332232,
-      "tests": 1702844,
+      "config": 802866,
+      "code": 4344569,
+      "tests": 1708865,
       "assets": 5820420,
       "data": 169024,
       "shell": 442941
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "367981e6af474e54ee108b45d97f90fd6fefe27749d9e230f61c608248e31d5b"
+    "hash": "49408a0c86cf09e2a93e46fc941c9aa7b36fb22a199949c9c426a11030b0829a"
   },
   "modules": [
     {
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 32140,
-      "sha256": "8e020b472fd35aede30a6b1aba1076759556e91f6b61c4623c63c1dc5e2e8fe4"
+      "bytes": 32874,
+      "sha256": "aaa273018bf2fd866e7fd60cc1c495913746e407c97bd8990030b232295c510a"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1081,6 +1081,12 @@
       "type": "docs",
       "bytes": 6497,
       "sha256": "90aada56be0b1862024a2412d3073b0bead36ecdcc0745c6550ed23697b93545"
+    },
+    {
+      "path": "docs/dns-resilience-audit.md",
+      "type": "docs",
+      "bytes": 2676,
+      "sha256": "92bb85fdcaec036438077772c6c91ba62a03dba38214f325bb714ab9d7942096"
     },
     {
       "path": "docs/domain-availability.md",
@@ -2525,8 +2531,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 186047,
-      "sha256": "93b1707458c76c871ab5918b112a07922b171bdb56d82077bfe17b8b678fa64d"
+      "bytes": 186502,
+      "sha256": "1ed8b841e188b779c86a822a1d416d61909eedcad89168f99ea21b40187e9fe9"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3221,8 +3227,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 44465,
-      "sha256": "3c06f10bdc6dca3c57a2e5cb2fbdf19128b834c6797b9d78a48e1ea40135b233"
+      "bytes": 45199,
+      "sha256": "dc42bbad10a8981fd6a76325e987db8561d108878dd1cbc6a5d546ad5739a8c7"
     },
     {
       "path": "docs/preflight.md",
@@ -3839,8 +3845,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 107364,
-      "sha256": "ace64706277cbc7482d138c70e3684009a42694328a65138507d8833f21d2fe5"
+      "bytes": 107772,
+      "sha256": "aec34f339b9dcfbbb4f4d98f613222cfee005b379c66596046d30d9ca94a3a8a"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5991,6 +5997,12 @@
       "sha256": "8f9789b13853adc8265b2214144d3106d4608ebc816c3a21a7258b60066c87e2"
     },
     {
+      "path": "docs/sessions/2026-12-21-dns-audit-offline.md",
+      "type": "docs",
+      "bytes": 2356,
+      "sha256": "d1e0743951414d8f76514b560415ea2440bc267193d47cec1f006a53a9b96bd1"
+    },
+    {
       "path": "docs/sessions/2026-12-21-journal-release-01.md",
       "type": "docs",
       "bytes": 3216,
@@ -6005,8 +6017,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2006,
+      "sha256": "7653ab309c3916edbea4b6b0ef31fea20b4719b8def7430c29c7f98bd0e76ae8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12661,6 +12673,18 @@
       "type": "shell",
       "bytes": 1641,
       "sha256": "7b06c91c29d0ca930cff37b453038c318e668a04e0a7b522003a55c8ee47bc20"
+    },
+    {
+      "path": "scripts/dns-resilience-audit.mjs",
+      "type": "code",
+      "bytes": 12337,
+      "sha256": "20f301a787bedc27624ed32adec9074e3c3f29aa599a42ca3accd8d80b97d530"
+    },
+    {
+      "path": "scripts/dns-resilience-audit.test.mjs",
+      "type": "tests",
+      "bytes": 6021,
+      "sha256": "4375c1cc1788f65c886e786ee3add3b6510db3046a21aeca4f19dfda87bc4b53"
     },
     {
       "path": "scripts/docs-structure.test.mjs",
