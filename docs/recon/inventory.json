@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T21:14:21.099Z",
-  "commit": "aec14fef",
+  "generatedAt": "2026-12-20T22:18:27.877Z",
+  "commit": "f2d656f1",
   "totals": {
-    "files": 2325,
-    "bytes": 21694195,
+    "files": 2328,
+    "bytes": 21706572,
     "byType": {
-      "docs": 1084,
+      "docs": 1087,
       "other": 35,
       "config": 266,
       "code": 442,
@@ -16,7 +16,7 @@
       "shell": 102
     },
     "typeBytes": {
-      "docs": 8238108,
+      "docs": 8250485,
       "other": 225645,
       "config": 788263,
       "code": 4316731,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ce368b94de3d90d0b4936b519bec917368f1c669bf05b372165d3fc82cf902bc"
+    "hash": "928e7fee808a6217f847c84d035667d3c41775695ffc9dad1273ab75529e8fc6"
   },
   "modules": [
     {
@@ -5723,14 +5723,14 @@
     {
       "path": "docs/sessions/2026-12-18-dsh-ip-e2e-close.md",
       "type": "docs",
-      "bytes": 1932,
-      "sha256": "0312d3951cd6543336832675003e34b66747f24428e1107d0b7a6cff96f2c0e1"
+      "bytes": 1877,
+      "sha256": "8fcf1c9c6361a7ff2f8b634ab01248c5e3507bcd5265d596342b218e4844ea5c"
     },
     {
       "path": "docs/sessions/2026-12-18-dsh-ip-e2e-live.md",
       "type": "docs",
-      "bytes": 2071,
-      "sha256": "7a211f602aece15f85772ab09fe8bd854ffd059aec678349bb3c1c3ee5843844"
+      "bytes": 2085,
+      "sha256": "9f2d5c1f7f2dfa8dc97bf725b9be84cce51cd062443abb0afdf0fc25cb30cab8"
     },
     {
       "path": "docs/sessions/2026-12-18-dsh-restart-rollback-1219.md",
@@ -5831,8 +5831,8 @@
     {
       "path": "docs/sessions/2026-12-18-r28-automation.md",
       "type": "docs",
-      "bytes": 1845,
-      "sha256": "299ae3d6bb51f3e08204d42834e998682a4670ba59d77b1eb35ca2b79612810f"
+      "bytes": 1762,
+      "sha256": "e01bdf60c2995c04923a855c63f0e3e01befb468ffc41628a35626139c890edd"
     },
     {
       "path": "docs/sessions/2026-12-18-r28-close.md",
@@ -5951,14 +5951,20 @@
     {
       "path": "docs/sessions/2026-12-19-dsh-ip-e2e-2.md",
       "type": "docs",
-      "bytes": 3863,
-      "sha256": "0c73b50208727f69daa6468d5f03e38a1e830b213e98c81f7ffb036cca703735"
+      "bytes": 3848,
+      "sha256": "84c3f2c37d9de84d8fff04b86c822a8e363fe9eefdbcc6a3a2b0597679e0ce25"
+    },
+    {
+      "path": "docs/sessions/2026-12-19-journal-release-12.md",
+      "type": "docs",
+      "bytes": 3562,
+      "sha256": "92471a11faa3a433c05b8f243a990d7419edee69e114d61ea9f0883bef8d3e06"
     },
     {
       "path": "docs/sessions/2026-12-19-journal-release.md",
       "type": "docs",
-      "bytes": 4117,
-      "sha256": "171998be710e5ae73ef0a1726d57d0eb4e3dde954823254583735482246fef4d"
+      "bytes": 4138,
+      "sha256": "633ce4a152318d9651e44e819acb3374c982b92e6b1829a52b9b8b3ff557b081"
     },
     {
       "path": "docs/sessions/2026-12-19-portal-1472.md",
@@ -5969,14 +5975,14 @@
     {
       "path": "docs/sessions/2026-12-19-pwm3-docs-status.md",
       "type": "docs",
-      "bytes": 3712,
-      "sha256": "a56ff8d36406fb2eac281b1345e2ab41fc4032b815042b9cd5fe26aca7922b88"
+      "bytes": 3693,
+      "sha256": "861ec5534fc14c5f45e5270aa5fb3437410f3b08535b656985e6b729a6df4a38"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2148,
-      "sha256": "86d36a98722d985947fbe98c1b49cec14fb375aee57047fc7fc17b8af03506a5"
+      "bytes": 2152,
+      "sha256": "c57aaee377e9e518657851788605a87097d82f4c79809213d429e7b22ae808e7"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -9911,14 +9917,14 @@
     {
       "path": "journal/drafts/94-token-practices.en.md",
       "type": "docs",
-      "bytes": 1728,
-      "sha256": "8a1f9f165af5792cd2b7673e8306eeadc58e17df49ec075298488741e6bd4ef3"
+      "bytes": 1785,
+      "sha256": "7d12f9e686e782e67eb298ae83cd0d8763f39f5d1e4e8d7bc98e61b0b7c9f47a"
     },
     {
       "path": "journal/drafts/94-token-practices.md",
       "type": "docs",
-      "bytes": 2841,
-      "sha256": "a8367d7079099af5b31570cd4366c1b9dcb611fd36dbe3c25d92f3ff7c6ce941"
+      "bytes": 2913,
+      "sha256": "a124c1d535d17d32501800fdb646b7abf821b52984ef306568db24b03c22eb63"
     },
     {
       "path": "journal/drafts/95-guards-math.en.md",
@@ -9935,8 +9941,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 57890,
-      "sha256": "b85a55bc349f33efbc21e3ec5ea063f5f261809d08716fbc9e68f4b290f493b1"
+      "bytes": 60200,
+      "sha256": "a5b1ac29c65e0f4b86c59782bd3ba3cceceaa50c64b16b264e93c32a845976a0"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -10221,6 +10227,12 @@
       "sha256": "f45b08843d7ea9a8885d779ac2fe001ff52ac6949ccf29f9fd1aa5f3ee97a6d6"
     },
     {
+      "path": "journal/entries/2026-12-19-token-practices.md",
+      "type": "docs",
+      "bytes": 3847,
+      "sha256": "9b37e2cccff7a306f0520b792054e74e07a3249cd73dfa747868f7f2ec1339cd"
+    },
+    {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
       "type": "docs",
       "bytes": 1389,
@@ -10503,6 +10515,12 @@
       "sha256": "dca22f4777c6ceb27ad3dbda2715a14152eeeec269148ecb492143cfad368134"
     },
     {
+      "path": "journal/entries/en/2026-12-19-token-practices.md",
+      "type": "docs",
+      "bytes": 2673,
+      "sha256": "c530004cfc680c76453f586242ed6bc5903b0459f729e21d73162258bc6392db"
+    },
+    {
       "path": "journal/incidents.json",
       "type": "config",
       "bytes": 616,
@@ -10566,7 +10584,7 @@
       "path": "journal/test-findings.json",
       "type": "config",
       "bytes": 7755,
-      "sha256": "9598d7ccd72b21c92ba712f89097c575162fb7d228d16410ca168725cc870d56"
+      "sha256": "750462db04fb85adc9b137b80b45914a21fbe92fe461ff6bd58a9c7187056ffe"
     },
     {
       "path": "journal/test-plan.json",
@@ -10578,13 +10596,13 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12240,
-      "sha256": "14db896aead79a085db3ed0fa29e12cb50f39df621cb26caae7336322cc227df"
+      "sha256": "d297f76a965bd71c28bc5cc03ce209d75c20ae824b243c978b04e6299ff2001e"
     },
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 9380,
-      "sha256": "663f3ad2c250ced02458d98fa0eae58d072d672799643fb58e748567d93581a7"
+      "bytes": 9369,
+      "sha256": "9ecac9b1e8d56b5331833d1b51f7130f4a5e7e1c0cd33b58d69eee59718efe72"
     },
     {
       "path": "projects/.gitkeep",

@@ -1,4 +1,5 @@
 ---
+status: published 2026-12-19 /2026-12-19-token-practices
 title: Token optimization practices: what worked and what else is possible
 date: 2026-12-17
 tags: infrastructure, tokens, process

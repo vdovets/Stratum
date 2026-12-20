@@ -25,6 +25,6 @@ guards: логик 4, навигатор 6, методист 3 (из PR #1095)
 - `docs/history/2026-12-18-dsh-ip-e2e-live.md`, `docs/network-dns.md`, карточка, inventory-снимок.
 ## Долги
 - решён: живой e2e смены IP dsh (строка 475) — `docs/history/2026-12-18-dsh-ip-e2e-live.md`
-- допущение: остальные хвосты 475 (Caddy, Node/Go, мониторинг 502, gateway IP/ufw) — отдельно, проверка 2026-12-19 — `docs/network-dns.md`
+- перенесён: остальные хвосты 475 (Caddy, Node/Go, мониторинг 502, gateway IP/ufw) — `docs/sessions/2026-12-18-network-dns.md` (бэклог), см. `docs/network-dns.md`
 Простыми словами: живой тест смены IP dsh прошёл и сам вернул прежний IP; факт записан в историю.
 Без ИИ: e2e, проверки и снимки — скриптами; ИИ — только текст истории.
