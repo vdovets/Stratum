@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T22:18:27.877Z",
-  "commit": "f2d656f1",
+  "generatedAt": "2026-12-20T22:25:13.172Z",
+  "commit": "6c558226",
   "totals": {
-    "files": 2328,
-    "bytes": 21706572,
+    "files": 2334,
+    "bytes": 21726651,
     "byType": {
-      "docs": 1087,
+      "docs": 1093,
       "other": 35,
       "config": 266,
       "code": 442,
@@ -16,9 +16,9 @@
       "shell": 102
     },
     "typeBytes": {
-      "docs": 8250485,
+      "docs": 8269007,
       "other": 225645,
-      "config": 788263,
+      "config": 789820,
       "code": 4316731,
       "tests": 1698372,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "928e7fee808a6217f847c84d035667d3c41775695ffc9dad1273ab75529e8fc6"
+    "hash": "2344e3eab6223d60ca516b7e598e03e052a6864aa19fa7047f23dce97b721b71"
   },
   "modules": [
     {
@@ -5957,8 +5957,8 @@
     {
       "path": "docs/sessions/2026-12-19-journal-release-12.md",
       "type": "docs",
-      "bytes": 3562,
-      "sha256": "92471a11faa3a433c05b8f243a990d7419edee69e114d61ea9f0883bef8d3e06"
+      "bytes": 3582,
+      "sha256": "cd3e8f9a7500ae548ed3e6e7702ad7f514977ad245300e80abbda3c8a314d3c4"
     },
     {
       "path": "docs/sessions/2026-12-19-journal-release.md",
@@ -5979,10 +5979,22 @@
       "sha256": "861ec5534fc14c5f45e5270aa5fb3437410f3b08535b656985e6b729a6df4a38"
     },
     {
+      "path": "docs/sessions/2026-12-21-journal-release-01.md",
+      "type": "docs",
+      "bytes": 3223,
+      "sha256": "895864636bc06991d8193b05ff361f5dfbcf06d60cc94c817c75e2e2438198c2"
+    },
+    {
+      "path": "docs/sessions/2026-12-21-journal-schedule.md",
+      "type": "docs",
+      "bytes": 2184,
+      "sha256": "2d4054460b709410e99d469ce4274a6a450b9a6e3ff8452faeb2ee985f81b3e2"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2152,
-      "sha256": "c57aaee377e9e518657851788605a87097d82f4c79809213d429e7b22ae808e7"
+      "bytes": 2201,
+      "sha256": "2027b7f9eadf0af0c4f85fb655388bf0e3adb2aef7b77ecd23f5ff21575fb6db"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -9929,20 +9941,20 @@
     {
       "path": "journal/drafts/95-guards-math.en.md",
       "type": "docs",
-      "bytes": 1531,
-      "sha256": "72ca82991d71bf1e4e40acde75152a2125db1a664b44040422e53959dfaa1d6f"
+      "bytes": 1599,
+      "sha256": "a39819eabd1432c141230f3a801342a8889c5b0d9acae1b117dff2e6f1e0ffad"
     },
     {
       "path": "journal/drafts/95-guards-math.md",
       "type": "docs",
-      "bytes": 2635,
-      "sha256": "b2db73a1457174b30587ea37b43c60216651ed07f853c61873cbe9d30ffc56e7"
+      "bytes": 2703,
+      "sha256": "c056738630cf4a3b130d25ce06e904568c9d49dbbe6c5f89edb456f82fb20703"
     },
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 60200,
-      "sha256": "a5b1ac29c65e0f4b86c59782bd3ba3cceceaa50c64b16b264e93c32a845976a0"
+      "bytes": 63902,
+      "sha256": "3755531f4ff5d0a42a240244b07753c49a7c176dd65adfd20a54c164a10192de"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -10233,6 +10245,18 @@
       "sha256": "9b37e2cccff7a306f0520b792054e74e07a3249cd73dfa747868f7f2ec1339cd"
     },
     {
+      "path": "journal/entries/2026-12-21-guards-math.md",
+      "type": "docs",
+      "bytes": 2647,
+      "sha256": "3ebfb7291b6593dcf3d51baf2b0372e68418b91a34019034e1065f3879a20002"
+    },
+    {
+      "path": "journal/entries/2026-12-21-local-ai-part2.md",
+      "type": "docs",
+      "bytes": 3083,
+      "sha256": "8b4753c504848e9ff936fce3a8e2fae4f478740613f2c458b95e90968787075d"
+    },
+    {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
       "type": "docs",
       "bytes": 1389,
@@ -10521,6 +10545,18 @@
       "sha256": "c530004cfc680c76453f586242ed6bc5903b0459f729e21d73162258bc6392db"
     },
     {
+      "path": "journal/entries/en/2026-12-21-guards-math.md",
+      "type": "docs",
+      "bytes": 1543,
+      "sha256": "388229872e8949126831237e7d244629be1c0e8a45beba5ad496fa0c16a7881f"
+    },
+    {
+      "path": "journal/entries/en/2026-12-21-local-ai-part2.md",
+      "type": "docs",
+      "bytes": 1892,
+      "sha256": "b7cf0ff5ef3b7a86095fc78bae971e6bc55c0b52d5e13570d03dd978d0e27914"
+    },
+    {
       "path": "journal/incidents.json",
       "type": "config",
       "bytes": 616,
@@ -10583,8 +10619,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 7755,
-      "sha256": "750462db04fb85adc9b137b80b45914a21fbe92fe461ff6bd58a9c7187056ffe"
+      "bytes": 9310,
+      "sha256": "8c367bb74932711c8e1c73ffa4c0af773a435a4d2cbcc4ab8a5ac894c735067e"
     },
     {
       "path": "journal/test-plan.json",
@@ -10595,14 +10631,14 @@
     {
       "path": "journal/test-status.json",
       "type": "config",
-      "bytes": 12240,
-      "sha256": "d297f76a965bd71c28bc5cc03ce209d75c20ae824b243c978b04e6299ff2001e"
+      "bytes": 12242,
+      "sha256": "365446fb8287dd94d1c256cd4dc58be335b71491f2739a2658bc741cc17c5fbd"
     },
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 9369,
-      "sha256": "9ecac9b1e8d56b5331833d1b51f7130f4a5e7e1c0cd33b58d69eee59718efe72"
+      "bytes": 9412,
+      "sha256": "ea0eee55e136b7c24f9d50dfc070a10e40c922b0440362f2b4a002892ab289db"
     },
     {
       "path": "projects/.gitkeep",
