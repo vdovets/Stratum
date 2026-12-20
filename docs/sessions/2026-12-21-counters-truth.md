@@ -7,8 +7,8 @@ status: в работе
 state: active
 last-touched: 2026-12-21
 date: 2026-12-21
-guards: pending
-приёмка: 9 вопросов, написаны до кода (inbox/acceptance/2026-12-21-counters-truth.md)
+guards: логик 5 (P1 2), навигатор 7 (P1 1), методист 1 (P2 1) — P1 исправлены
+приёмка: 9 вопросов, написаны до кода; статусы обновлены после кода — --allow-late-acceptance (inbox/acceptance/2026-12-21-counters-truth.md)
 долгов заведено: 0 / в очередь: 0
 ---
 # Сессия 2026-12-21 — честные счётчики дел

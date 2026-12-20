@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T22:57:29.192Z",
-  "commit": "e83c5533",
+  "generatedAt": "2026-12-20T22:59:23.288Z",
+  "commit": "b2cf1a83",
   "totals": {
     "files": 2343,
-    "bytes": 21781449,
+    "bytes": 21781628,
     "byType": {
       "docs": 1097,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8286142,
+      "docs": 8286321,
       "other": 225645,
       "config": 802201,
       "code": 4332232,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fdb710e131321d753f6e0c75ce86503d239bf3e47f3285526dc97ed6d1f03a2c"
+    "hash": "f9f1c9d5eb047d3d3fc7f3218ff7b3ad62ee9df4bbc3255660f625aa04dfce2c"
   },
   "modules": [
     {
@@ -5987,8 +5987,8 @@
     {
       "path": "docs/sessions/2026-12-21-counters-truth.md",
       "type": "docs",
-      "bytes": 3103,
-      "sha256": "c2b038cc6491243df5f89e8c8f41027112ed7a82e99bf8c8e0d6000185d9833b"
+      "bytes": 3282,
+      "sha256": "2b5ca41f07f70f07b6492d6f90445450a46c127f6e58308da007a24a3677f852"
     },
     {
       "path": "docs/sessions/2026-12-21-journal-release-01.md",
