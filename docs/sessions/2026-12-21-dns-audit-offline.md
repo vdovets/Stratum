@@ -2,7 +2,7 @@
 topic: P2 475 — офлайн-аудит DNS/IP-устойчивости
 branch: fix/dns-audit-offline-475
 worktree: .worktrees/dns-audit-offline-475
-pr: —
+pr: '#1120'
 status: в работе
 state: active
 last-touched: 2026-12-21
