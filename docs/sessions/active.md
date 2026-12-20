@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Оптимизация правил, скилов и плагинов (P0–P2) | `fix/agents-skills-plugins-hardening-1` | `.worktrees/agents-skills-plugins-hardening-1` | — | в работе | 2026-12-21 |
+| Оптимизация правил, скилов и плагинов (P0–P2) | `fix/agents-skills-plugins-hardening-1` | `.worktrees/agents-skills-plugins-hardening-1` | #1121 | в работе | 2026-12-21 |
 <!-- sessions:end -->

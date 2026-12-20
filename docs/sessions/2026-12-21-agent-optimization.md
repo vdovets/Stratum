@@ -2,7 +2,7 @@
 topic: Оптимизация правил, скилов и плагинов (P0–P2)
 branch: fix/agents-skills-plugins-hardening-1
 worktree: .worktrees/agents-skills-plugins-hardening-1
-pr: —
+pr: '#1121'
 status: в работе
 state: active
 last-touched: 2026-12-21

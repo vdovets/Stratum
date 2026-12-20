@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T23:50:21.740Z",
-  "commit": "4eb8afd9",
+  "generatedAt": "2026-12-20T23:51:18.433Z",
+  "commit": "045e5cd5",
   "totals": {
     "files": 2348,
-    "bytes": 21822024,
+    "bytes": 21822030,
     "byType": {
       "docs": 1100,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8310690,
+      "docs": 8310696,
       "other": 225645,
       "config": 803014,
       "code": 4337932,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "7d1b71d62c1ac891714b3af2f00878b371fabaf64f88988597906fed4c49716a"
+    "hash": "023ea61df292c13a70ed210f2fdc2743a71e10d74217be4d80b8a229e65fa507"
   },
   "modules": [
     {
@@ -5987,8 +5987,8 @@
     {
       "path": "docs/sessions/2026-12-21-agent-optimization.md",
       "type": "docs",
-      "bytes": 2767,
-      "sha256": "d996e4123d9affdc2d6302480f57ade711cbef0f0426da1d2cb6cd18b0a54a6b"
+      "bytes": 2771,
+      "sha256": "dc04ead7319a785b50ec29caaf200930a384474b63f613f231e04bfc3d3270e1"
     },
     {
       "path": "docs/sessions/2026-12-21-counters-next.md",
@@ -6023,8 +6023,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2043,
-      "sha256": "51f61b91747761db6030a7fb3d474036b953cd19991673cb5636eb25e12961bf"
+      "bytes": 2045,
+      "sha256": "cc3749edf2df3942b66e5fc542ab5769aa5279beaaff86475dccf29c10118992"
     },
     {
       "path": "docs/share-sheet-ios.md",
