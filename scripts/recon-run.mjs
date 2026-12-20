@@ -28,7 +28,7 @@ const KEY_CANDIDATES = [
 ].filter(Boolean);
 const KEY = KEY_CANDIDATES.find((p) => existsSync(p)) || KEY_CANDIDATES[0];
 const KNOWN = join(dirname(KEY), 'known_hosts');
-const PORTAINER = 'http://portainer:9000/api';
+const PORTAINER = 'https://infra.offlinenet.io/api';
 const TOKEN_FILE = '/run/secrets/portainer-token';
 
 const args = new Set(process.argv.slice(2));

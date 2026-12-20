@@ -73,7 +73,7 @@ async function api(base, token, path, timeoutMs = 30000) {
 
 export async function collectDrift({
   stacksDir = 'infra',
-  base = process.env.PORTAINER_URL || 'http://portainer:9000',
+  base = process.env.PORTAINER_URL || 'https://infra.offlinenet.io',
   endpoint = String(process.env.PORTAINER_ENDPOINT || '3'),
   token = '',
   stackName = '',
@@ -148,7 +148,7 @@ async function main(argv = process.argv.slice(2)) {
   try {
     const report = await collectDrift({
       stacksDir: resolve(args.stacksDir),
-      base: process.env.PORTAINER_URL || 'http://portainer:9000',
+      base: process.env.PORTAINER_URL || 'https://infra.offlinenet.io',
       endpoint: String(process.env.PORTAINER_ENDPOINT || '3'),
       token,
       stackName: args.stack,

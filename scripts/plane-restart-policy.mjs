@@ -66,7 +66,7 @@ export function ensureRestartPolicy(text, policy = 'unless-stopped') {
 
 function apiConfig() {
   return {
-    base: (process.env.PORTAINER_URL || 'http://portainer:9000').replace(/\/+$/, ''),
+    base: (process.env.PORTAINER_URL || 'https://infra.offlinenet.io').replace(/\/+$/, ''),
     endpoint: String(process.env.PORTAINER_ENDPOINT || '3'),
     token: fs.readFileSync(process.env.PORTAINER_TOKEN_FILE || '/run/secrets/portainer-token', 'utf8').trim(),
   }

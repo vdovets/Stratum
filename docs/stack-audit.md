@@ -58,7 +58,7 @@ mirror, restore-тест в scratch-базы, ежемесячный drill; ос
 `docs/decisions/2026-12-18-c5-agent.md` (least-privilege токены, key-injecting proxy, egress,
 non-root, разделение workspace — отдельными PR/окнами; лимит памяти тест-бота — в compose).
 C2: публичные NPM-хосты Portainer (`infra.offlinenet.io`) и code-server (`code.offlinenet.io`)
-выключены 18.12 через API NPM (`scripts/npm-admin-exposure.sh --apply`; бэкап `inbox/backups/20261218T193232Z-npm-admin-exposure`): снаружи 000 (ssl_reject_handshake/444), core/agents/plane живы; доступ — SSH-туннель к контейнеру (172.20.0.16:9443) или VPN; внутри сети — `http://portainer:9000`. Инвентарь (`stack-audit-inventory`) показывает лимиты, RO, сети,
+выключены 18.12 через API NPM (`scripts/npm-admin-exposure.sh --apply`), но **откачены 21.12 по решению владельца** (`--rollback /srv/stratum/volume/inbox/backups/20261218T193232Z-npm-admin-exposure`): доступ как было — `infra` 200, `code` 302, `core` 401; умолчания `PORTAINER_URL` в скриптах возвращены на `https://infra.offlinenet.io` (внутри docker-сети остаётся `http://portainer:9000`). Инвентарь (`stack-audit-inventory`) показывает лимиты, RO, сети,
 имена env-ключей и named volumes с покрытием restic.
 
 ## Матрица
