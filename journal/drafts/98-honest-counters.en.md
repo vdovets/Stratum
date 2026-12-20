@@ -38,14 +38,14 @@ and "waiting for review" are active. The regular `sessions-archive-merged.mjs`
 also closed two merged but forgotten cards, so the active index is back to one.
 
 `docs/tasks/status.json` was rebuilt with `tasks-report.mjs --write`: all 34
-registered tasks are present.
+registered tasks are present (33 existing plus the new guard task).
 
 ## The guard
 
 `scripts/counters-guard.mjs` checks invariants without a model: ledger parsing,
 no active cards with a final or empty status, full status.json coverage, the
 portal reading the ledger, deployment passing it, and the backlog note. The
-guard runs in `pr-ready`, and `counters-guard.timer` runs it hourly; on a
+guard runs in `pr-ready`; a timer `counters-guard.timer` (hourly) is prepared for regular checks; on a
 mismatch `run.sh` files a P2 debt. Installation is a script with a backup, a
 smoke test and automatic rollback.
 

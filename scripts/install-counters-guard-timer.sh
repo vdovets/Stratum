@@ -18,19 +18,20 @@ UNIT_DIR="${UNIT_DIR:-/etc/systemd/system}"
 BACKUP_ROOT="${BACKUP_ROOT:-/srv/stratum/volume/inbox/backups}"
 ACTION=plan
 BK=""
-for arg in "$@"; do
-  case "$arg" in
+while [ $# -gt 0 ]; do
+  case "$1" in
     --apply) ACTION=apply ;;
     --plan|--check) ACTION=plan ;;
     --status) ACTION=status ;;
     --rollback)
       ACTION=rollback
-      BK="${2:-}"
-      shift || true
+      shift
+      BK="${1:-}"
       [ -n "$BK" ] || { echo "нужен путь бэкапа: --rollback <бэкап>" >&2; exit 2; }
       ;;
-    *) echo "неизвестный аргумент: $arg" >&2; exit 2 ;;
+    *) echo "неизвестный аргумент: $1" >&2; exit 2 ;;
   esac
+  shift
 done
 
 [ -f "$SRC/counters-guard.service" ] || { echo "нет $SRC/counters-guard.service" >&2; exit 1; }

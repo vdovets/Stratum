@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T22:51:57.346Z",
-  "commit": "7a220749",
+  "generatedAt": "2026-12-20T22:57:29.192Z",
+  "commit": "e83c5533",
   "totals": {
     "files": 2343,
-    "bytes": 21780421,
+    "bytes": 21781449,
     "byType": {
       "docs": 1097,
       "other": 35,
@@ -16,14 +16,14 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8285056,
+      "docs": 8286142,
       "other": 225645,
       "config": 802201,
-      "code": 4332345,
-      "tests": 1702788,
+      "code": 4332232,
+      "tests": 1702844,
       "assets": 5820420,
       "data": 169024,
-      "shell": 442942
+      "shell": 442941
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "213cea7a604704a4473885376cb2d8b98e2e3cf510e5754619dd154ea103664b"
+    "hash": "fdb710e131321d753f6e0c75ce86503d239bf3e47f3285526dc97ed6d1f03a2c"
   },
   "modules": [
     {
@@ -5981,14 +5981,14 @@
     {
       "path": "docs/sessions/2026-12-21-counters-next.md",
       "type": "docs",
-      "bytes": 2573,
-      "sha256": "a52b7916ce24cd2bdbd4bf58ffd8bc558df6a4fd142b427e55c9d907c2c12fb4"
+      "bytes": 3010,
+      "sha256": "96231a55e3fd496a6dd1a8263569af3143ede7a90c1b3be1cebffa2f369bb697"
     },
     {
       "path": "docs/sessions/2026-12-21-counters-truth.md",
       "type": "docs",
-      "bytes": 2631,
-      "sha256": "fb88d035e0321399a243ec63c0770f62589bedaf7a0ef729bdee25ece2f608c9"
+      "bytes": 3103,
+      "sha256": "c2b038cc6491243df5f89e8c8f41027112ed7a82e99bf8c8e0d6000185d9833b"
     },
     {
       "path": "docs/sessions/2026-12-21-journal-release-01.md",
@@ -9977,14 +9977,14 @@
     {
       "path": "journal/drafts/98-honest-counters.en.md",
       "type": "docs",
-      "bytes": 2879,
-      "sha256": "231085377c45ae6dcd310ebd2e20cbf38be6970b2447eeb541dcafbc8a4e270e"
+      "bytes": 2946,
+      "sha256": "c206772b8d78070319091ae244c5082ca5a180b72a89a5daa1ab12a299b867c1"
     },
     {
       "path": "journal/drafts/98-honest-counters.md",
       "type": "docs",
-      "bytes": 4596,
-      "sha256": "5b1795fb74b399d3ce2b8ae675045c5bbf5776eda488dbfec3d22b714ace1658"
+      "bytes": 4706,
+      "sha256": "5c7fd5864a5b1e2f0f3c9b3bd9a78fe56013dc1f60f0950afad6a1fecc94fd10"
     },
     {
       "path": "journal/editorial-log.md",
@@ -13001,8 +13001,8 @@
     {
       "path": "scripts/install-counters-guard-timer.sh",
       "type": "shell",
-      "bytes": 4851,
-      "sha256": "daae824824e75d1992a87f4b3fa42a855e27c5f93f50c0bd77177628bff1a399"
+      "bytes": 4850,
+      "sha256": "53c90708d5289557141c6f107b09cc65f30ac421b494e8097607db3ec29c0c02"
     },
     {
       "path": "scripts/install-global-goal-plan.mjs",
@@ -13907,8 +13907,8 @@
     {
       "path": "scripts/pr-ready.test.mjs",
       "type": "tests",
-      "bytes": 5321,
-      "sha256": "3c2111c62970f45ae795b7b2a2614464015e49b954d71cf16b8159618ec2b554"
+      "bytes": 5377,
+      "sha256": "2132a0b235f0aa2aaae917c16466a7e0490ccf8b378f684c70e5e6962145d74a"
     },
     {
       "path": "scripts/pr-update-all.mjs",
@@ -14219,8 +14219,8 @@
     {
       "path": "scripts/session-dispatcher.mjs",
       "type": "code",
-      "bytes": 38617,
-      "sha256": "1c24a6b0059cdf0a2e3c24dc40a6d31fc9c75e1c42bad9fae93c0da0d8723c4a"
+      "bytes": 38504,
+      "sha256": "dd23456093d50c1cb88c282265e1ac28b2ab99c9c217ca7703a30886d2daef43"
     },
     {
       "path": "scripts/session-dispatcher.test.mjs",

@@ -12,29 +12,29 @@ guards: не запускались
 ---
 # Handoff 2026-12-21 — P2 475 после счётчиков
 ## Цель и контракт
-P2 475: сначала только безопасная часть — read-only аудит и `--check`, без правок Caddy/
-tgbridge/systemd; рискованные хвосты — после staging и тихого окна.
-## Что уже есть
-- Черновик `.worktrees/dns-resilience-tails-1` (`fix/dns-resilience-tails-1`, `e4767336`, 18.12):
-  `scripts/dns-resilience-audit.mjs` (+тест), `scripts/plane-proxy-retry.mjs` (+тест),
-  `scripts/install-dns-resilience-timer.sh`, `infra/reglament/dns-resilience.{service,timer}`,
-  `infra/plane/proxy/Caddyfile`, `infra/plane/docker-compose.yml`, tgbridge `src/dsh/{api,client}.js`
-  + тест, `docs/dns-resilience.md`; не PR, не влит.
-- Счётчики уже починены: портал читает ledger, `deriveState`, `status.json`, страж
+P2 475 после мержа PR счётчиков: сначала только безопасная часть — добавить read-only режим
+`--check` и офлайн-аудит; Caddy/tgbridge/compose/systemd-таймер — отдельным шагом после staging и «да».
+- Черновик 18.12 в ветке `fix/dns-resilience-tails-1` (коммит `e4767336`): аудит/тесты,
+  Caddyfile, compose, правки tgbridge, установщик таймера, docs; не PR, не влит; `git show e4767336 --stat`.
+- В черновике у аудита НЕТ `--check`, а по умолчанию он делает SSH/HTTP на хост — не запускать
+  его на прод для «безопасной» проверки; сначала отдельный офлайн-режим и тесты.
+- Счётчики после мержа: портал читает ledger, `deriveState`, `status.json`, страж
   `scripts/counters-guard.mjs`; не ломать.
 ## План
-1. Прочитать `docs/dns-resilience.md` черновика и инциденты 475; отделить безопасное.
-2. Новый PR на свежем `origin/main`: только read-only аудит + `--check` + тесты; Caddy/ tgbridge/compose/timer не включать.
-3. Проверки/ревью/стражи, автомерж, ledger, handoff; затем отдельный staging-шаг.
+1. Открыть черновик `git show e4767336`, отделить только read-only аудит/`--check`/офлайн-тесты в новый PR
+   на свежем `origin/main`; Caddy/tgbridge/compose/таймер/установщик НЕ включать.
+2. Сделать `--check` без сети и без SSH (или явный `--offline`), тесты на фикстурах; затем PR/ревью/стражи/автомерж.
+3. Рискованные хвосты (Caddy Plane, tgbridge retry, systemd-таймер) — отдельным PR после staging
+   и тихого окна, с бэкапом/откатом и «да» владельца.
 Портал: `portal-sync --check`; страница «Долги» — ledger-канон.
 ## Проверки
-- `node scripts/counters-guard.mjs --check`; `pr-ready`; тесты аудита; `--check` без сети.
+- `node scripts/counters-guard.mjs --check`; `pr-ready`; офлайн-тесты аудита; `--check` без сети.
 ## Сомнения
-- Caddy/tgbridge/таймер — T3-риск (прод/прокси/сеть): staging + тихое окно, не в этот PR.
+- Caddy/tgbridge/таймер — T3-риск (прод/прокси/сеть): staging + тихое окно, не в безопасный PR.
 ## Публикация
 нет
 ## Дифф: нет (handoff)
 ## Долги
 - нет
 проверено: агент, подготовлено по итогам сессии счётчиков, 2026-12-21
-Простыми словами: следующая сессия сначала делает безопасный аудит 475, опасные хвосты — после стенда и «да».
+Простыми словами: следующая сессия сначала делает безопасный офлайн-аудит 475, опасные хвосты — после стенда и «да».

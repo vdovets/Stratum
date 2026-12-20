@@ -16,15 +16,15 @@ guards: pending
 Цель: устранить расхождение счётчиков дел (портал/диспетчер/задачи) и поставить страж + статью.
 Контракт: портал читает ledger (канон), `deriveState` не считает завершённые активными, `status.json` полон, страж ловит дрейф; live-портал выложен; 475/Caddy/tgbridge не трогаем.
 ## План
-1. Портал «Долги»: парсер ledger в Python + копия ledger в deploy; тесты — pending
-2. `deriveState` финальных статусов + тесты dispatcher — pending
-3. `tasks-report.mjs --write` → `docs/tasks/status.json`; registry задачи стража — pending
-4. `scripts/counters-guard.mjs` + тест + `pr-ready`; таймер `counters-guard.timer` установить — pending
-5. Статья RU/EN в `journal/drafts/98-*` + topics-backlog; docs/CHANGELOG портала — pending
-6. Проверки/ревью/стражи/PR автомерж, ledger-закрытие 123, live deploy портала, handoff — pending
+1. Портал «Долги»: парсер ledger в Python + копия ledger в deploy; тесты — сделано
+2. `deriveState` финальных статусов + тесты dispatcher — сделано
+3. `tasks-report.mjs --write` → `docs/tasks/status.json`; registry задачи стража — сделано (34/34)
+4. `scripts/counters-guard.mjs` + тест + `pr-ready` — сделано; таймер `counters-guard.timer` — установка после мержа PR (бэкап/smoke/откат)
+5. Статья RU/EN в `journal/drafts/98-*` + topics-backlog; docs/CHANGELOG портала — сделано
+6. Проверки/ревью/стражи/PR автомерж; ledger-закрытие 243, live deploy портала и таймер — после мержа; handoff — готов
 Портал: `portal-sync --check` — после правок (страница «Долги», CHANGELOG)
 ## Проверки
-- pending
+- node: dispatcher/guard/pr-ready/session-close 37/37 pass; `pr-ready` ok; `portal-sync` ok; `counters-guard --check` ok (ledger open=98, tasks 34/34); `check-secrets` чисто; карточка ≤40 строк; Python-парсер на хосте: fixture 2/6/2, syntax build/test_portal ok; Python-тесты портала — CI.
 ## Сомнения
 - Python в контейнере нет — парсер проверится на хосте и в CI (portal test); ledger вне git, поэтому в CI страница показывает «недоступен».
 ## Публикация

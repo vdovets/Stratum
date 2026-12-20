@@ -49,7 +49,6 @@ export function frontMatter(text) {
 }
 
 /** Состояние карточки: явное `state:` или вывод из старого `status:`. */
-/** Состояние карточки: явное `state:` или вывод из старого `status:`. */
 export function deriveState(data = {}) {
   const state = String(data.state || '').trim()
   if (state) return state
