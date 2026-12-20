@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T23:49:31.134Z",
-  "commit": "02f9c07a",
+  "generatedAt": "2026-12-20T23:50:21.740Z",
+  "commit": "4eb8afd9",
   "totals": {
     "files": 2348,
-    "bytes": 21820579,
+    "bytes": 21822024,
     "byType": {
       "docs": 1100,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8309245,
+      "docs": 8310690,
       "other": 225645,
       "config": 803014,
       "code": 4337932,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "d28d377ffa9b25785a54ffe325bf78004afdea26fad7ad1129b65e9fd02b7297"
+    "hash": "7d1b71d62c1ac891714b3af2f00878b371fabaf64f88988597906fed4c49716a"
   },
   "modules": [
     {
@@ -707,8 +707,8 @@
     {
       "path": "docs/agent-optimization-2026-12-21.md",
       "type": "docs",
-      "bytes": 5668,
-      "sha256": "0c3c92c6c2de380651212c70765547fb68fe87db208664e0e2124b6868d3f8ab"
+      "bytes": 6659,
+      "sha256": "be71dfac9e069500db30d01f2c4ee0527157450629f1b9c00229fdf84afd2504"
     },
     {
       "path": "docs/agents-details.md",
@@ -3089,8 +3089,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 67173,
-      "sha256": "226996412b8a7b97af2cc61367358040c771f945f82a0e3ffe4f59abb40f450d"
+      "bytes": 67627,
+      "sha256": "6fa592b42754ba2e5759dc5de0ca0051682e86cf07640bf5c7ba185d3746a1e9"
     },
     {
       "path": "docs/portal/program_page.py",
