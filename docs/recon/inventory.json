@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T22:59:23.288Z",
-  "commit": "b2cf1a83",
+  "generatedAt": "2026-12-20T23:05:11.962Z",
+  "commit": "d67dc442",
   "totals": {
     "files": 2343,
-    "bytes": 21781628,
+    "bytes": 21781829,
     "byType": {
       "docs": 1097,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8286321,
+      "docs": 8286265,
       "other": 225645,
-      "config": 802201,
+      "config": 802458,
       "code": 4332232,
       "tests": 1702844,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "f9f1c9d5eb047d3d3fc7f3218ff7b3ad62ee9df4bbc3255660f625aa04dfce2c"
+    "hash": "367981e6af474e54ee108b45d97f90fd6fefe27749d9e230f61c608248e31d5b"
   },
   "modules": [
     {
@@ -3119,8 +3119,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 29695,
-      "sha256": "41dda68dc845afeb626ad31471ec23227adc062e69fb9c437123391af745a8c1"
+      "bytes": 29952,
+      "sha256": "0bb512563c198764af39bb9b19716f2e2f6aeb2e34b57ea943d0d9ea363e8c5d"
     },
     {
       "path": "docs/portal/rules.md",
@@ -5987,8 +5987,8 @@
     {
       "path": "docs/sessions/2026-12-21-counters-truth.md",
       "type": "docs",
-      "bytes": 3282,
-      "sha256": "2b5ca41f07f70f07b6492d6f90445450a46c127f6e58308da007a24a3677f852"
+      "bytes": 3439,
+      "sha256": "8f9789b13853adc8265b2214144d3106d4608ebc816c3a21a7258b60066c87e2"
     },
     {
       "path": "docs/sessions/2026-12-21-journal-release-01.md",
@@ -6005,8 +6005,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2044,
-      "sha256": "937265d35c99f424c38e49530f396f18aa32caa58b9757c72bb4f4fc5fd4608c"
+      "bytes": 1831,
+      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
     },
     {
       "path": "docs/share-sheet-ios.md",
