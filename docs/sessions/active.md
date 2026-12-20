@@ -22,5 +22,4 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Честные счётчики дел — портал читает ledger, deriveState, tasks status, страж | `fix/counters-truth-1` | `.worktrees/counters-truth-1` | — | в работе | 2026-12-21 |
 <!-- sessions:end -->
