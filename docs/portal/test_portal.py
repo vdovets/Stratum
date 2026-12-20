@@ -138,6 +138,40 @@ def check_rebuild(errors):
             errors.append('повторная сборка: обычная страница не получила хеш')
 
 
+def check_ledger(errors):
+    """Канонический разбор ledger: закрытия по ссылкам и счётчики на странице «Долги»."""
+    import tempfile
+    fixture = '\n'.join([
+        '- [ ] P2. 2026-12-01: один',
+        '- [x] P2. 2026-12-02: ЗАКРЫТО (строка 1)',
+        '- [ ] P3. 2026-12-03: два',
+        '- [x] P2. 2026-12-04 (3): СДЕЛАНО',
+        '- [ ] P3. 2026-12-05: три',
+        '- [ ] P2. 2026-12-06: четыре',
+    ])
+    stats = build.ledger_stats(fixture)
+    if (stats['open'], stats['total'], stats['closedRefs']) != (2, 6, 2):
+        errors.append('ledger_stats: ожидалось open=2 total=6 closedRefs=2, получено %r' % (stats,))
+    if [it['line'] for it in stats['items']] != [5, 6]:
+        errors.append('ledger_stats: открытые строки не 5 и 6: %r' % ([it['line'] for it in stats['items']],))
+    old = build.LEDGER
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, 'ledger.md')
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write(fixture)
+        build.LEDGER = path
+        try:
+            page = build.page_debts()
+        finally:
+            build.LEDGER = old
+    if 'Открытых долгов: 2' not in page:
+        errors.append('page_debts: счётчик открытых долгов не взят из ledger')
+    if 'inbox/duty/ledger.md' not in page:
+        errors.append('page_debts: нет источника inbox/duty/ledger.md')
+    if 'Бэклог (история)' not in page:
+        errors.append('page_debts: бэклог не помечен как исторический')
+
+
 def main(out=None):
     out = out or build.OUT
     errors = []
@@ -147,6 +181,7 @@ def main(out=None):
     check_render(errors)
     check_page_hash(errors)
     check_rebuild(errors)
+    check_ledger(errors)
 
     if not os.path.isdir(out):
         return fail(f'нет каталога сборки: {out}')
@@ -397,6 +432,10 @@ def main(out=None):
                               ('Очередь', 'раздел очереди')):
             if needle not in text_debts:
                 errors.append(f'backlog.html: нет блока — {label}')
+        if 'Очередь долгов' not in text_debts:
+            errors.append('backlog.html: нет канонического раздела «Очередь долгов»')
+        if 'недоступен' not in text_debts and 'Открытых долгов:' not in text_debts:
+            errors.append('backlog.html: долги не показывают канон и не пишут о недоступности ledger')
     else:
         errors.append('нет backlog.html')
     # Тема сессии: файл с шапкой front matter не должен терять название —

@@ -4,9 +4,9 @@ branch: journal/2026-12-21-01
 worktree: .worktrees/journal-2026-12-21-01
 pr: —
 date: 2026-12-21
-last-touched: 2026-12-21
-status: ждёт ревью
-state: active
+last-touched: 2026-12-20
+status: влито
+state: archived
 guards: pending
 приёмка: 0 вопросов — выпуск 2 статей из очереди по просьбе владельца
 долгов заведено: 1 / в очередь: 1

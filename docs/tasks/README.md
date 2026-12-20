@@ -151,3 +151,14 @@ loop.md — суждение, не в таймере).  и откат — `cross
 (15-е 04:30) и проверяет восстановление Plane/BTC и MinIO. Установка/откат —
 `bash scripts/install-plane-data-backup.sh --apply|--status|--rollback <бэкап>`;
 подробности — `docs/backup-checks.md`.
+
+## Страж счётчиков (21.12.2026)
+
+`counters-guard.timer` (ежечасно :40) запускает `scripts/counters-guard.mjs --check --require-ledger`
+через `infra/reglament/run.sh`: берёт `origin/main` в `.cache/reglament/guard`, читает живой
+`inbox/duty/ledger.md` и проверяет: завершённые/пустые статусы не активны (`deriveState`),
+`status.json` покрывает весь `registry.json`, портал читает ledger (а не `docs/backlog.md`),
+выкладка передаёт ledger в сборку. Нарушение — `ERROR` в логе, `run.sh` заводит P2-долг;
+установка/откат — `scripts/install-counters-guard-timer.sh --apply|--rollback <бэкап>|--status`.
+В CI/PR без ledger страж не падает без `--require-ledger`; `pr-ready` включает шаг
+«счётчики дел». `tasks-report.mjs --write` обновляет `status.json` после правки реестра.
