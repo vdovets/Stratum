@@ -1,6 +1,6 @@
 ---
 topic: Честные счётчики дел — портал читает ledger, deriveState, tasks status, страж
-branch: fix/counters-truth-1
+branch: fix/counters-truth-1 → docs/counters-close-1
 worktree: .worktrees/counters-truth-1
 pr: "#1116 — влит 587455f"
 status: влито

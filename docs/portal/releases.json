@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.47.3",
+      "tag": "portal-v1.47.3",
+      "date": "2026-12-20",
+      "commit": "587455f",
+      "summary": "fix(counters): read canonical ledger in portal, fix session state, add guard (#1116)"
+    },
+    {
+      "project": "portal",
       "version": "1.47.2",
       "tag": "portal-v1.47.2",
       "date": "2026-12-18",
