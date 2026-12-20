@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-19T09:15:52.658Z",
-  "commit": "6a5180b6",
+  "generatedAt": "2026-12-20T22:18:27.877Z",
+  "commit": "f2d656f1",
   "totals": {
     "files": 2328,
-    "bytes": 21706857,
+    "bytes": 21706572,
     "byType": {
       "docs": 1087,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 102
     },
     "typeBytes": {
-      "docs": 8250770,
+      "docs": 8250485,
       "other": 225645,
       "config": 788263,
       "code": 4316731,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "681ad5d719d184442b197b34445f438d88a74f11f56ee2d17d630d71bad3b20f"
+    "hash": "928e7fee808a6217f847c84d035667d3c41775695ffc9dad1273ab75529e8fc6"
   },
   "modules": [
     {
@@ -5723,14 +5723,14 @@
     {
       "path": "docs/sessions/2026-12-18-dsh-ip-e2e-close.md",
       "type": "docs",
-      "bytes": 1932,
-      "sha256": "0312d3951cd6543336832675003e34b66747f24428e1107d0b7a6cff96f2c0e1"
+      "bytes": 1877,
+      "sha256": "8fcf1c9c6361a7ff2f8b634ab01248c5e3507bcd5265d596342b218e4844ea5c"
     },
     {
       "path": "docs/sessions/2026-12-18-dsh-ip-e2e-live.md",
       "type": "docs",
-      "bytes": 2071,
-      "sha256": "7a211f602aece15f85772ab09fe8bd854ffd059aec678349bb3c1c3ee5843844"
+      "bytes": 2085,
+      "sha256": "9f2d5c1f7f2dfa8dc97bf725b9be84cce51cd062443abb0afdf0fc25cb30cab8"
     },
     {
       "path": "docs/sessions/2026-12-18-dsh-restart-rollback-1219.md",
@@ -5831,8 +5831,8 @@
     {
       "path": "docs/sessions/2026-12-18-r28-automation.md",
       "type": "docs",
-      "bytes": 1845,
-      "sha256": "299ae3d6bb51f3e08204d42834e998682a4670ba59d77b1eb35ca2b79612810f"
+      "bytes": 1762,
+      "sha256": "e01bdf60c2995c04923a855c63f0e3e01befb468ffc41628a35626139c890edd"
     },
     {
       "path": "docs/sessions/2026-12-18-r28-close.md",
@@ -5951,20 +5951,20 @@
     {
       "path": "docs/sessions/2026-12-19-dsh-ip-e2e-2.md",
       "type": "docs",
-      "bytes": 3863,
-      "sha256": "0c73b50208727f69daa6468d5f03e38a1e830b213e98c81f7ffb036cca703735"
+      "bytes": 3848,
+      "sha256": "84c3f2c37d9de84d8fff04b86c822a8e363fe9eefdbcc6a3a2b0597679e0ce25"
     },
     {
       "path": "docs/sessions/2026-12-19-journal-release-12.md",
       "type": "docs",
-      "bytes": 3550,
-      "sha256": "f1da1aea6f3233df2321280047742ce37119133c95d82a631f9464817861e9ab"
+      "bytes": 3562,
+      "sha256": "92471a11faa3a433c05b8f243a990d7419edee69e114d61ea9f0883bef8d3e06"
     },
     {
       "path": "docs/sessions/2026-12-19-journal-release.md",
       "type": "docs",
-      "bytes": 4117,
-      "sha256": "171998be710e5ae73ef0a1726d57d0eb4e3dde954823254583735482246fef4d"
+      "bytes": 4138,
+      "sha256": "633ce4a152318d9651e44e819acb3374c982b92e6b1829a52b9b8b3ff557b081"
     },
     {
       "path": "docs/sessions/2026-12-19-portal-1472.md",
@@ -5975,14 +5975,14 @@
     {
       "path": "docs/sessions/2026-12-19-pwm3-docs-status.md",
       "type": "docs",
-      "bytes": 3712,
-      "sha256": "a56ff8d36406fb2eac281b1345e2ab41fc4032b815042b9cd5fe26aca7922b88"
+      "bytes": 3693,
+      "sha256": "861ec5534fc14c5f45e5270aa5fb3437410f3b08535b656985e6b729a6df4a38"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2312,
-      "sha256": "abe08ab83702a1e22d3a5ad3e380cc1b049a6de9095eadb97d45bb118afd3cc7"
+      "bytes": 2152,
+      "sha256": "c57aaee377e9e518657851788605a87097d82f4c79809213d429e7b22ae808e7"
     },
     {
       "path": "docs/share-sheet-ios.md",

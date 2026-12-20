@@ -6,6 +6,7 @@ date: 2026-12-19
 state: active
 last-touched: 2026-12-19
 status: ждёт ревью
+pr: "#1114"
 guards: логик 4, навигатор 5, методист 5
 приёмка: 0 вопросов — регламентный выпуск (docs/prompts/journal-release.md)
 долгов заведено: 3 / в очередь: 3

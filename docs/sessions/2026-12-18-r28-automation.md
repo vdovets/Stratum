@@ -31,7 +31,7 @@ preflight после sync проверяет дрейф глобального A
 - scripts/pr-ready.mjs, scripts/pr-ready.test.mjs, scripts/preflight.sh; снимок inventory.
 
 ## Долги
-- P3: лимит active.md ≤2 сессий — допущение: принято, работа продолжена, дата проверки 2026-12-18; проверено: агент, 2026-12-18, решением по объёму.
+- решён: лимит active.md ≤2 сессий проверяется `scripts/sessions-index.mjs --check` (CI «versions»), 21.12 проверен
 
 Простыми словами: новые решения автоматически проверяются перед PR, а preflight напоминает синхронизировать глобальные правила.
 Без ИИ: проверки идут готовыми скриптами idea-gate и agents-global-sync.

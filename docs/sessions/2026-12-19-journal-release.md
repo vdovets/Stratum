@@ -3,9 +3,9 @@ topic: журнал — ночной выпуск 2026-12-19
 branch: journal/2026-12-19-00
 worktree: .worktrees/journal-2026-12-19-00
 date: 2026-12-19
-state: ready
-last-touched: 2026-12-19
-status: ждёт ревью
+state: archived
+last-touched: 2026-12-21
+status: влито (PR #1112, merge c69f1682)
 guards: логик 6, навигатор 4, методист 5
 приёмка: 0 вопросов — регламентный выпуск (docs/prompts/journal-release.md)
 долгов заведено: 2 / в очередь: 2
