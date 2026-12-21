@@ -2,9 +2,9 @@
 topic: История выкладки UI меню и правил
 branch: docs/history-ui-menu-1
 worktree: .worktrees/history-ui-menu-1
-pr: —
-status: в работе
-state: active
+pr: https://github.com/vdovets/Stratum/pull/1131 (merge 254db750)
+status: влито
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: логик 1, навигатор 1, методист 1

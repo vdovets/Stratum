@@ -2,9 +2,9 @@
 topic: UI — DeepSeek-бренд, только Spiral в меню, правила/скилы внутри
 branch: feat/ui-menu-rules-1
 worktree: .worktrees/ui-menu-rules-1
-pr: —
-status: в работе
-state: active
+pr: https://github.com/vdovets/Stratum/pull/1130 (merge 3886048e)
+status: влито
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: логик 1, навигатор 1, методист 1

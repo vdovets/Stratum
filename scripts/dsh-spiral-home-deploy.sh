@@ -28,7 +28,7 @@ syntax_check() {
     [ -f "$dir/$f" ] || { echo "нет $dir/$f" >&2; return 1; }
     node --check "$dir/$f" || { echo "синтаксис $dir/$f не ок" >&2; return 1; }
   done
-  for f in scheme.mjs selfdev.mjs updates.mjs; do
+  for f in scheme.mjs selfdev.mjs updates.mjs checks.mjs; do
     if [ -f "$dir/$f" ]; then node --check "$dir/$f" || { echo "синтаксис $dir/$f не ок" >&2; return 1; }; fi
   done
   local v
