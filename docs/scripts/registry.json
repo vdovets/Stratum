@@ -965,6 +965,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/dsh-remove-spiral-wrappers.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Удаление/возврат четырёх бывших обёрток (`@stratum/one-gate`, `@stratum/agent-diet`,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-remove-spiral-wrappers.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/dsh-restart-dsh.sh",
       "kind": "bash",
       "group": "скрипт",
