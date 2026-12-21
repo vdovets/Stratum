@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T15:03:34.530Z",
-  "commit": "9e3e27b3",
+  "generatedAt": "2026-12-21T15:03:47.387Z",
+  "commit": "413fda82",
   "totals": {
     "files": 2395,
-    "bytes": 22086129,
+    "bytes": 22086188,
     "byType": {
       "docs": 1124,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 104
     },
     "typeBytes": {
-      "docs": 8428346,
+      "docs": 8428405,
       "other": 225645,
       "config": 811647,
       "code": 4433122,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2e6431820613bafadec24c4b738ae1f81ef3087752f809b4f3906892c156f89d"
+    "hash": "a3638c05054d07b1569a1b512d0e2887ae9161871591b0b5426f6eab6b81f08a"
   },
   "modules": [
     {
@@ -6155,8 +6155,8 @@
     {
       "path": "docs/sessions/2026-12-22-spiral-e622-removal.md",
       "type": "docs",
-      "bytes": 4618,
-      "sha256": "41da9771df9834219c0535b779e6b90fe37ca90ce629c9e87ad75689fbdf4a23"
+      "bytes": 4677,
+      "sha256": "6c10711555d32965546efd1f88b7756434d24c601bf7be04b225b85a4c220fb7"
     },
     {
       "path": "docs/sessions/active.md",
