@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T11:54:39.625Z",
-  "commit": "bf05619e",
+  "generatedAt": "2026-12-21T12:45:44.091Z",
+  "commit": "713bea6a",
   "totals": {
-    "files": 2380,
-    "bytes": 21998996,
+    "files": 2381,
+    "bytes": 22002358,
     "byType": {
-      "docs": 1116,
+      "docs": 1117,
       "other": 35,
       "config": 268,
       "code": 453,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8382723,
+      "docs": 8386085,
       "other": 225645,
       "config": 808688,
       "code": 4409112,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "babbbb8606cdd03c0f40211374566e2506b20bbfc86680479bae9c157751af3c"
+    "hash": "dcadba095c9bdc995a760cc4646089d55c70967b737dd4369c96a42c6eb3c0c4"
   },
   "modules": [
     {
@@ -6051,6 +6051,12 @@
       "sha256": "05db3c740d2b2b5aabad2127c658ab4f553e111c0e2a80c5ce76e1224dce4c2a"
     },
     {
+      "path": "docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md",
+      "type": "docs",
+      "bytes": 3136,
+      "sha256": "efbc05433894e2788c1ce95c4607a193ecc8bab70ee11a9190029ca3c5214f9c"
+    },
+    {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
       "type": "docs",
       "bytes": 2896,
@@ -6113,8 +6119,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2055,
-      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
+      "bytes": 2281,
+      "sha256": "470907c04c53868b9d0969f133791e337c7d1edcd553a6088e0be360b25738fe"
     },
     {
       "path": "docs/share-sheet-ios.md",
