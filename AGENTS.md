@@ -36,7 +36,7 @@ DSH не рестартит сессию с работой; `node scripts/dsh-re
 Фон/субагенты — после объявления в чате (зачем, что, сколько, как остановить); не больше одного фона — `docs/agents-details.md`.
 
 ## Инфраструктура
-tgbridge-test — всегда с origin/main: `bash scripts/tgbridge-test-sync.sh --apply` ([README](infra/tgbridge-test/README.md)); сервер — файлом в `infra/`/`scripts/`, итог — `docs/`; бэкап → staging → прод.
+tgbridge-test — всегда с origin/main: `bash scripts/tgbridge-test-sync.sh --apply`; сервер — файлом в `infra/`/`scripts/`, итог — `docs/`; бэкап → staging → прод.
 
 ## Git
 Ветки/деревья `.worktrees/<задача>`; PR — `node scripts/gh-pr.mjs`, squash после зелёных; `main` не пушить; `/workspace` — main; сброс коммитов запрещён; после мержа — уборка.
@@ -54,22 +54,22 @@ tgbridge-test — всегда с origin/main: `bash scripts/tgbridge-test-sync.
 Плагины — без аудита не ставить; `plugin_manager` по одному с версией; [docs/dsh-plugins.md](docs/dsh-plugins.md); откат — снять/перезагрузить; `link:` — `scripts/dsh-install-plugins.sh`.
 
 ## Ревью — часть PR
-PR с кодом/интерфейсом — `code-review` + `ui-review`; P1 — в тот же PR; `node scripts/code-review-loop.mjs --check --base origin/main`.
+PR с кодом/интерфейсом — `code-review` + `ui-review`; P1 — в тот же PR; `node scripts/code-review-loop.mjs --check`.
 
 ## GitHub-ссылки
 GitHub — полный URL; влито — ссылка на merge — [док](docs/agents-details.md).
 
 ## Второе мнение
-Сомнение/T3 — сам спросить Perplexity через MCP `laptop` (`sensor_ask`); при недоступности — бриф владельцу; `verified:false`; секреты не отправлять — [docs/expert-gate.md](docs/expert-gate.md).
+Сомнение/T3 — сам спросить Perplexity через MCP `laptop` (`sensor_ask`); при недоступности — бриф владельцу; `verified:false`; секреты не отправлять.
 
 ## Экспертный шлюз хотелок
-Хотелка — после заключения: факты → Интернет → второе мнение → риски/откат/цена; `node scripts/idea-gate.mjs --wish "..."`; [docs/expert-gate.md](docs/expert-gate.md).
+Хотелка — после заключения: факты → Интернет → второе мнение → риски/откат/цена; `node scripts/idea-gate.mjs --wish "..."`.
 
 ## Готовность
 Изменение описано в `docs/`, проверено, repeatable; уборка (ветка/дерево/history) — часть готовности.
 
 ## Архивные сессии
-На `(архив)` — `node scripts/session-archive-next.mjs --handoff <файл>`; без скобок не запускает — [док](docs/agents-details.md).
+На `(архив)` — `node scripts/session-archive-next.mjs --handoff <файл>`; без скобок не запускает.
 
 ## Агент на сервере
 Живёт на `stratum` в контейнере `dsh`, вход — `agents.offlinenet.io`; контекст — репозиторий.
@@ -84,7 +84,7 @@ GitHub — полный URL; влито — ссылка на merge — [док]
 Одна тема — одна сессия; `.worktrees/<задача>`; один файл — один хозяин; ≤2 открытых PR; уборка — [docs/parallel-sessions.md](docs/parallel-sessions.md).
 
 ## Кросс-тест
-Новый объект — номер в `docs/recon/registry.md` и `matrix.md` в том же PR; `⏸ waived` — только владелец — [docs/recon/PLAN.md](docs/recon/PLAN.md).
+Новый объект — номер в `docs/recon/registry.md` и `matrix.md` в том же PR; `⏸ waived` — только владелец.
 
 ## Нумерация сессий
 Тема с номером; handoff `docs/sessions/YYYY-MM-DD-<тема>.md` (≤40 строк) + «прочитай файл X и продолжай».
@@ -93,7 +93,7 @@ GitHub — полный URL; влито — ссылка на merge — [док]
 Механика — systemd-таймер + `infra/reglament/run.sh` без модели, `docs/tasks/registry.json`; DSH-расписание — для суждения; алерты — тишина/state.json/ledger.
 
 ## Принцип токена
-Токен — как биткоин: ИИ только на суждение; скрипт/кэш/математика; твик — замер/откат; vision — `@stratum/vision-guard` — [docs/no-ai-first.md](docs/no-ai-first.md).
+Токен — как биткоин: ИИ только на суждение; твик — замер/откат; файлы/картинки/сайты — софт (`scripts/pdf-text.mjs`, `scripts/image-info.mjs --ocr` / tesseract, `scripts/web-text.mjs`); ИИ — только для анализа/смысла; `read_image` — только для визуального вывода; vision — `@stratum/vision-guard` — [docs/no-ai-first.md](docs/no-ai-first.md).
 
 ## Админ-операции — скриптами
 Админ-операции — только скриптом: бэкап → проверка → откат; [docs/admin-scripts.md](docs/admin-scripts.md); каталог — `node scripts/admin-scripts-catalog.mjs --check`.
