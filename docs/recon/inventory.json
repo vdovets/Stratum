@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T16:30:47.462Z",
-  "commit": "7ad9009e",
+  "generatedAt": "2026-12-21T16:35:23.218Z",
+  "commit": "ff024c52",
   "totals": {
-    "files": 2436,
-    "bytes": 22424748,
+    "files": 2435,
+    "bytes": 22428021,
     "byType": {
       "docs": 1139,
       "other": 35,
-      "config": 274,
+      "config": 273,
       "code": 465,
       "tests": 318,
       "assets": 98,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8565331,
+      "docs": 8568151,
       "other": 225645,
-      "config": 828578,
+      "config": 829031,
       "code": 4555824,
       "tests": 1804099,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "09da2f018b5a57b7ea669a731d74f622b0f2d2dd6ed891b06adc4aec92933e47"
+    "hash": "aba7ba37c1098fa1c65197c4177836491d54d707c71dae1a7f753d33304a1842"
   },
   "modules": [
     {
@@ -689,8 +689,8 @@
     {
       "path": ".gitignore",
       "type": "config",
-      "bytes": 3026,
-      "sha256": "d620fe0bc98fe51b4af5b21d50c83d1dc3af09922ec14bf1186b2979af40e8bb"
+      "bytes": 3103,
+      "sha256": "3ccbcdd6937c926b4ff2ca81d15a1569a9a0753098a003801902044a9b40327e"
     },
     {
       "path": "AGENTS.md",
@@ -1127,8 +1127,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 129261,
-      "sha256": "65e10bba196177fef588589a2291b5b969d99780e7f21259cf2e5cca276e9350"
+      "bytes": 129280,
+      "sha256": "b328dfa8a496f72f0f0a35df17f4e0c2e9f1e291572d2fc3eb16e0b1434e53ca"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2051,8 +2051,8 @@
     {
       "path": "docs/history/2026-12-21-logwatch-clerk.md",
       "type": "docs",
-      "bytes": 6214,
-      "sha256": "41ec1c952a4165d2fd6b28406616838b11fe8a1458e721691b2d81abb673bf21"
+      "bytes": 8246,
+      "sha256": "3206925b99a6f88b327c7cb30a408f5526eadd9b5401465d440bc378e3778897"
     },
     {
       "path": "docs/history/2026-12-21-reglament-scripts.md",
@@ -3197,8 +3197,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 89406,
-      "sha256": "653ed1f36c2b80054e28d1e73954bad3069299a26988094cb3dc7fa18720e81c"
+      "bytes": 89822,
+      "sha256": "ebca799307fd9320c19a495120d909311ac0ac00a9e07f5a93aa1cdbdb4a6f34"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3359,8 +3359,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 81080,
-      "sha256": "130335695d66cd007d1956db3a2da554960933f4a8e71457f996ba2c3a790424"
+      "bytes": 81607,
+      "sha256": "f323e9ef7520ab957e73a6b20356dc4739fca9bd6bb364e2945a96af03d8c701"
     },
     {
       "path": "docs/program/README.md",
@@ -6167,8 +6167,8 @@
     {
       "path": "docs/sessions/2026-12-21-logwatch-clerk.md",
       "type": "docs",
-      "bytes": 6215,
-      "sha256": "1e73d5b450cfa3cfe554dcd94838847e55a4c8087ff900be6e149b1111835636"
+      "bytes": 6715,
+      "sha256": "15fc4e47a41f7b29fd76d6734071f15f626d68fa8aaf75e80cc77008975f4462"
     },
     {
       "path": "docs/sessions/2026-12-21-parked-review.md",
@@ -6257,8 +6257,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2202,
-      "sha256": "9b378fd52c6c17921cf3575fec29df0ed1f4ce3acb38f0d21737231b8901a1e9"
+      "bytes": 2055,
+      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15115,12 +15115,6 @@
       "type": "tests",
       "bytes": 7650,
       "sha256": "61b761c6776695d091bf92021ebb7303891e9eed4708fdd8a4c5a34822f2af27"
-    },
-    {
-      "path": "state.json",
-      "type": "config",
-      "bytes": 151,
-      "sha256": "43f8b271da0b90f4d302f1a5e9e227348b6b5937ad26647edc3c2dd9325d53d6"
     },
     {
       "path": "test/session-watchdog.test.mjs",
