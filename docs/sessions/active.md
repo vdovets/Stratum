@@ -22,5 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| P2 475 — офлайн-аудит DNS/IP-устойчивости | `fix/dns-audit-offline-475` | `.worktrees/dns-audit-offline-475` | #1120 | в работе | 2026-12-21 |
 | Оптимизация правил, скилов и плагинов (P0–P2) | `fix/agents-skills-plugins-hardening-1` | `.worktrees/agents-skills-plugins-hardening-1` | #1121 | в работе | 2026-12-21 |
 <!-- sessions:end -->
