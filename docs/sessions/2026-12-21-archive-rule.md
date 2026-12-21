@@ -2,8 +2,8 @@
 topic: Уточнение правила «(архив)»: закрыть, архивировать, открыть новую
 branch: feat/session-archive-next-1
 worktree: .worktrees/session-archive-next
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: не запускались
