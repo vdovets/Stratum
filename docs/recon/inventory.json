@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T12:45:25.643Z",
-  "commit": "95608a37",
+  "generatedAt": "2026-12-21T12:45:44.091Z",
+  "commit": "713bea6a",
   "totals": {
     "files": 2381,
-    "bytes": 22002307,
+    "bytes": 22002358,
     "byType": {
       "docs": 1117,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8386034,
+      "docs": 8386085,
       "other": 225645,
       "config": 808688,
       "code": 4409112,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "728a0598f85609a69599d8758fa138df1191e4ae6bb12cd9b3301a376774213a"
+    "hash": "dcadba095c9bdc995a760cc4646089d55c70967b737dd4369c96a42c6eb3c0c4"
   },
   "modules": [
     {
@@ -6053,8 +6053,8 @@
     {
       "path": "docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md",
       "type": "docs",
-      "bytes": 3085,
-      "sha256": "157400944b5afb8735bc8a6f92c61d61eb6d256d1bd87b753ced6a52db32251f"
+      "bytes": 3136,
+      "sha256": "efbc05433894e2788c1ce95c4607a193ecc8bab70ee11a9190029ca3c5214f9c"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
