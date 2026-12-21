@@ -36,6 +36,9 @@ test('normalizeLang/loadLocale: ru по умолчанию и честный ф�
   const ruP = localePayload(ROOT, 'xx')
   assert.equal(ruP.lang, 'ru')
   assert.equal(ruP.strings.labels.refresh, 'Обновить')
+  const fromOtherRoot = localePayload('/nonexistent-root', 'en')
+  assert.equal(fromOtherRoot.lang, 'en')
+  assert.equal(fromOtherRoot.strings.nav.memory, 'Memory', 'локаль читается относительно модуля, не корня проекта')
 })
 
 test('readLocale/translate: отсутствующие ключи — ключ/фолбэк, подстановка параметров', () => {
