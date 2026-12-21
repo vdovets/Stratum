@@ -58,6 +58,18 @@ window.__ModuleLoader__.load({
       { id: 'editorial', title: 'Редакция' },
     ]
     const TAB_IDS = new Set(TABS.map((item) => item.id))
+    const SERVICE_BUTTONS = [
+      { id: 'memory', title: 'Память', hint: 'Память проекта: кольца, типы, здоровье' },
+      { id: 'finance', title: 'Финансы', hint: 'Финансы: стоимость, бюджет, ROI, экспорт' },
+      { id: 'checks', title: 'Проверки', hint: 'Проверки контура без модели' },
+    ]
+    const QUICK_MENU = [
+      { id: 'overview', title: 'Обзор', hint: 'План и обзор проекта' },
+      { id: 'tasks', title: 'Задачи', hint: 'Регламент и задачи' },
+      { id: 'portal', title: 'Портал', hint: 'Портал проекта' },
+      { id: 'history', title: 'Журнал', hint: 'Журнал изменений' },
+      { id: 'tweaks', title: 'Твики', hint: 'Твики и настройки' },
+    ]
     function tabFromLocation() {
       try {
         const value = new URLSearchParams(window.location.search).get('tab')
@@ -140,6 +152,8 @@ window.__ModuleLoader__.load({
       title: { margin: '0 0 4px', fontSize: '24px', lineHeight: '30px', fontWeight: 650 },
       subtitle: { margin: 0, color: 'var(--dsw-alias-label-tertiary, #666)', fontSize: '13px' },
       actions: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' },
+      quickMenu: { float: 'left', width: '136px', margin: '14px 16px 0 0', display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px', border: '1px solid var(--dsw-alias-border-l1, #d0d0d0)', borderRadius: '8px' },
+      quickMenuTitle: { fontSize: '12px', marginBottom: '4px', color: 'var(--dsw-alias-label-tertiary, #666)' },
       button: {
         display: 'inline-flex',
         alignItems: 'center',
@@ -2247,6 +2261,13 @@ window.__ModuleLoader__.load({
             h('p', { style: S.subtitle }, 'Дом проекта'),
           ),
           h('div', { style: S.actions },
+            h('div', { role: 'group', 'aria-label': 'Сервисные кнопки', 'data-spiral-service-buttons': true, style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+              SERVICE_BUTTONS.map((item) => h('button', {
+                key: 'svc-' + item.id, type: 'button', style: S.button, title: item.hint,
+                'aria-current': tab === item.id ? 'page' : undefined,
+                onClick: () => setTab(item.id),
+              }, item.title)),
+            ),
             h('button', {
               type: 'button', style: S.button, onClick: load, disabled: loading,
               'aria-busy': loading, title: 'Перечитать снимок',
@@ -2265,6 +2286,14 @@ window.__ModuleLoader__.load({
             }, fullscreen ? 'Свернуть' : 'Полный экран'),
             h('a', { href: PORTAL + '/', target: '_blank', rel: 'noreferrer', style: S.linkButton }, 'Открыть портал'),
           ),
+        ),
+        h('nav', { className: 'spiral-quick-menu', style: S.quickMenu, 'data-spiral-quick-menu': true, 'aria-label': 'Быстрое меню' },
+          h('strong', { style: S.quickMenuTitle }, 'Быстрое меню'),
+          QUICK_MENU.map((item) => h('button', {
+            key: 'quick-' + item.id, type: 'button', style: { ...S.tab, ...(tab === item.id ? S.tabActive : {}) }, title: item.hint,
+            'aria-current': tab === item.id ? 'page' : undefined,
+            onClick: () => setTab(item.id),
+          }, item.title)),
         ),
         h('p', { style: S.lead },
           'Дом проекта: план, заявки, заметки, события, саморазвитие, блок-схема, скрипты, экономия, проверки и переход — всё вкладками. Снимок обновляется раз в минуту или кнопкой.'),
@@ -2389,6 +2418,8 @@ window.__ModuleLoader__.load({
       'nav [class*="panelEntry"]:not(:has(button[aria-label="Spiral UI"])):not(:has(button[aria-label*="сессий"])):not(:has(button[aria-label*="Сессий"])) { display: none !important; }',
       'nav [class*="moreAnchor"] { display: none !important; }',
       'nav button[aria-haspopup="menu"] { display: none !important; }',
+      '.spiral-quick-menu button:focus-visible, [data-spiral-service-buttons] button:focus-visible { outline: 2px solid var(--dsw-alias-label-primary, #111); outline-offset: 2px; }',
+      '@media (max-width: 980px) { .spiral-quick-menu { display: none !important; } }',
     ].join('\n')
     function installOnlySpiralMenu() {
       if (typeof document === 'undefined' || !document.head) return

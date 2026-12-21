@@ -22,5 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| E6.3 Сервисные кнопки и быстрое меню | `feat/e63-service-buttons-21` | `.worktrees/spiral-e63-ui` | нет | в работе | 2026-12-21 |
 | Диспетчерская: секция «Страж сессий» (0.10.2) — увязка с session-watchdog | `feat/dispatcher-watchdog` | `.agents/worktrees/dispatcher-watchdog` | — | работа | 2026-12-21 |
 <!-- sessions:end -->

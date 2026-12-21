@@ -1,3 +1,6 @@
+## 0.11.1 — 2026-12-21
+- E6.3: верхние сервисные кнопки «Память/Финансы/Проверки» (data-spiral-service-buttons) и левое быстрое меню «Обзор/Задачи/Портал/Журнал/Твики» (data-spiral-quick-menu, aria-label «Быстрое меню», aria-current, focus-visible, скрытие ≤980px); только существующий setTab, без новых запросов.
+
 ## 0.11.0 — 2026-12-21
 - E6.21 финансы: автоцены `scripts/finance-prices-update.mjs` (DeepSeek docs + OpenRouter API, source/checkedAt/lastSuccessAt/status, при сбое — последний прайс), бюджет/алерты (var/finance/budget.json; без бюджета — «не задан», 2× медианы — ориентир 0019), ROI/эффект кэша (не заслуга плагина; плагин — «не измерено»), аномалии по дням/сессиям (2× медианы), экспорт CSV/JSON periods МСК (`GET /finance/export`, `scripts/finance-export.mjs`), `/finance` отдаёт `extras`/`pricing.status`/`export`.
 
