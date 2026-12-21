@@ -4,7 +4,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import zlib from 'node:zlib'
-import { makeHandoff, summarizeSession, apply, VERSION, HANDOFF_AI_TIMEOUT_MS, HANDOFF_AI_NUM_PREDICT, polishHandoff, sessionBudget, FRESH_PROMPT_TOKENS, DEFAULT_CONTEXT_WINDOW } from '../index.js'
+import { makeHandoff, summarizeSession, apply, VERSION, HANDOFF_AI_TIMEOUT_MS, HANDOFF_AI_NUM_PREDICT, polishHandoff, sessionBudget, FRESH_PROMPT_TOKENS, DEFAULT_CONTEXT_WINDOW, parseHandoffCard, readHandoff, buildSessionHandoff, slugifyTopic } from '../index.js'
+import { checkCard } from '../../../scripts/check-session-card.mjs'
 
 function setup() {
   const root = mkdtempSync(join(tmpdir(), 'handoff-'))
@@ -33,15 +34,18 @@ test('summarizeSession: extracts last user/assistant and counters', () => {
   assert.match(s.users[0], /твиков/)
 })
 
-test('makeHandoff: writes <=40 lines with prompt and debts', async () => {
+test('makeHandoff: docs/sessions card <=40 lines, prompt, debts, fields', async () => {
   const { root, sessions } = setup()
   const r = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-abc123', localAi: false })
-  assert.match(r.path, /^inbox\/handoff-.*\.md$/)
+  assert.match(r.path, /^docs\/sessions\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md$/)
+  assert.equal(r.target, 'docs')
   assert.ok(existsSync(join(root, r.path)))
-  assert.match(r.prompt, /Прочитай\s+\/\S*inbox\/handoff-/)
+  assert.match(r.prompt, /^Прочитай файл docs\/sessions\/[^ ]+\.md и продолжай$/)
   const text = readFileSync(join(root, r.path), 'utf8')
   assert.ok(r.lines <= 40)
   assert.match(text, /Долг первый/)
+  for (const part of ['## Цель и контракт', '## Сделано', '## Ветка/PR', '## Следующий шаг', '## Не трогать', '## Проверки', '## Дифф', '## Сомнения', '## Публикация', '## Долги']) assert.ok(text.includes(part), part)
+  assert.equal(r.restored.topic.length > 0, true)
   assert.equal(r.prompt.includes('//'), false)
 })
 
@@ -92,10 +96,10 @@ test('makeHandoff: local AI success replaces what-done line and stays <=40 lines
   assert.match(readFileSync(join(root, r.path), 'utf8'), /Кратко: твики проверены/)
 })
 
-test('handoff AI defaults: version 0.2.4, 12s timeout and 80 tokens', async () => {
+test('handoff AI defaults: version 0.2.5, 12s timeout and 80 tokens', async () => {
   const { root } = setup()
   writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
-  assert.equal(VERSION, '0.2.4')
+  assert.equal(VERSION, '0.2.5')
   assert.equal(HANDOFF_AI_TIMEOUT_MS, 12000)
   assert.equal(HANDOFF_AI_NUM_PREDICT, 80)
   let body
@@ -183,6 +187,8 @@ test('state route: returns budget fields and reminder', async () => {
   assert.equal(j.verdict, 'savings')
   assert.equal(j.thresholdPct, 40)
   assert.equal(j.nudge, false)
+  assert.equal(j.metricSource, 'session-log-usage')
+  assert.equal(j.tokenMeter, false)
 })
 
 test('клиентская рамка: полоска handoff и кольцо в одной строке', () => {
@@ -194,4 +200,35 @@ test('клиентская рамка: полоска handoff и кольцо в
   assert.ok(!src.includes('flex-wrap:wrap'))
   assert.ok(!src.includes('flex:1 1 100%'))
   assert.ok(src.includes("verdict === 'time'"))
+})
+
+test('makeHandoff: docs card restores state by file, passes check-session-card, no overwrite', async () => {
+  const { root, sessions } = setup()
+  const r1 = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-abc123', localAi: false, topic: 'Проверка восстановления', next: 'Продолжить проверку' })
+  const r2 = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-abc123', localAi: false, topic: 'Проверка восстановления' })
+  assert.notEqual(r1.path, r2.path)
+  assert.match(r1.path, /^docs\/sessions\/\d{4}-\d{2}-\d{2}-proverka-vosstanovleniya\.md$/)
+  const text = readFileSync(join(root, r1.path), 'utf8')
+  assert.equal(text.split('\n').filter(Boolean).length <= 41, true)
+  const cleanCard = buildSessionHandoff({ root, topic: 'Проверка скелета', goal: 'Цель', done: 'Сделано', next: 'Дальше', notTouch: 'Ничего не трогать', debts: [], date: '2026-12-21' })
+  assert.deepEqual(checkCard(cleanCard, 'clean.md'), [])
+  const back = readHandoff({ root, path: r1.path })
+  assert.equal(back.topic, 'Проверка восстановления')
+  assert.match(back.goal, /Сделай проверку твиков/)
+  assert.match(back.done, /Твики внедрены/)
+  assert.equal(back.next, 'Продолжить проверку')
+  assert.match(back.notTouch, /Не менять набор/)
+  assert.match(back.prompt, /^Прочитай файл docs\/sessions\/.+ и продолжай$/)
+  assert.equal(slugifyTopic('Проверка темы'), 'proverka-temy')
+  const parsed = parseHandoffCard(text)
+  assert.equal(parsed.topic, 'Проверка восстановления')
+  assert.equal(parsed.status, 'handoff')
+})
+
+test('makeHandoff: inbox target remains legacy path with absolute prompt', async () => {
+  const { root, sessions } = setup()
+  const r = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-abc123', localAi: false, target: 'inbox' })
+  assert.match(r.path, /^inbox\/handoff-.*\.md$/)
+  assert.match(r.prompt, /Прочитай\s+\/\S*inbox\/handoff-/)
+  assert.ok(r.lines <= 40)
 })

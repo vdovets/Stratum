@@ -1,5 +1,9 @@
 # @stratum/session-handoff
 
+## 0.2.5 — 2026-12-21
+- E6.16: handoff по умолчанию — карточка `docs/sessions/YYYY-MM-DD-<тема>.md` (≤40 строк, проходит `check-session-card`: цель/контракт, сделано, ветка/PR, следующий шаг, не трогать, проверки, дифф, сомнения, публикация «нет», долги); короткий промт «Прочитай файл docs/sessions/... и продолжай»; имя файла — транслит темы, без перезаписи (`-2`, `-3`); `parseHandoffCard`/`readHandoff` восстанавливают состояние по файлу. Старый `inbox/handoff-*.md` доступен при `target: 'inbox'`.
+- `state` честно помечает источник метрики: `metricSource: session-log-usage`, `tokenMeter: false` (DSH не отдаёт `/context/token-meter`; процент — из последнего `usage` и `request/context.contextWindow`).
+
 ## 0.2.4 — 2026-12-21
 - Кольцо процента и полоска handoff — в одной строке дока: убран `DOCK_CSS` с `flex-wrap:wrap` и полноширинным баннером; компактная inline-полоска заполнения контекста с меткой порога, подпись «пора переносить» только на пороге.
 - `state` отдаёт `verdict`/`reason`/`nudge`/`thresholdPct`/`largeWindowTimeTokens`; для окон ≥500k абсолютный порог 400k токенов, мягкая ступень с 50% / 250k; причина срабатывания называется в подписи.

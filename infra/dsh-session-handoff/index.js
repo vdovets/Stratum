@@ -3,13 +3,13 @@
  * No model calls; reads the latest session log (zstd JSONL), writes a <=40-line
  * handoff into <root>/inbox and returns the prompt to start a new session.
  */
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import zlib from 'node:zlib'
 
 export const name = 'stratum-session-handoff'
 export const inject = ['connection']
-export const VERSION = '0.2.4'
+export const VERSION = '0.2.5'
 export const HANDOFF_AI_TIMEOUT_MS = 12000
 export const HANDOFF_AI_NUM_PREDICT = 80
 export const FRESH_PROMPT_TOKENS = 26000
@@ -112,8 +112,10 @@ export function summarizeSession(file) {
   let title = ''
   let usage = null
   let contextWindow = DEFAULT_CONTEXT_WINDOW
+  let cwd = ''
   for (const line of readLog(file)) {
     let ev; try { ev = JSON.parse(line) } catch { continue }
+    if (ev.type === 'session' && ev.cwd) cwd = String(ev.cwd)
     if (ev.type === 'request/header') requests += 1
     if (ev.type === 'request/context') {
       const cw = Number(ev.data?.contextWindow)
@@ -135,7 +137,7 @@ export function summarizeSession(file) {
     }
   }
   const budget = sessionBudget({ usage, contextWindow, requests })
-  return { title, users, assistants, requests, messages: users.length, usage, ...budget }
+  return { title, users, assistants, requests, messages: users.length, usage, cwd, ...budget }
 }
 
 export function openDebts(root) {
@@ -190,7 +192,127 @@ export async function polishHandoff(root, user, assistant, { timeoutMs = HANDOFF
   } finally { clearTimeout(timer) }
 }
 
-export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.dsh/sessions', sessionId = '', now = new Date(), localAi = undefined, ollamaUrl = undefined, localAiTimeoutMs = HANDOFF_AI_TIMEOUT_MS, localAiFetch = fetch } = {}) {
+const TRANSLIT = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' }
+
+export function slugifyTopic(text) {
+  const s = String(text || '').toLowerCase().split('').map((ch) => (TRANSLIT[ch] !== undefined ? TRANSLIT[ch] : ch)).join('')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/g, '')
+  return s || 'handoff'
+}
+
+function oneLine(value, max) {
+  return short(String(value || '').replace(/\s+/g, ' ').replace(/^#+\s*/g, ''), max)
+}
+
+function readBranch(root) {
+  try {
+    const head = readFileSync(join(root, '.git', 'HEAD'), 'utf8').trim()
+    const m = /^ref: refs\/heads\/(.+)$/.exec(head)
+    if (m) return m[1]
+    return head ? head.slice(0, 12) : 'не указана'
+  } catch { return 'не указана' }
+}
+
+function relInside(root, value) {
+  const p = String(value || '')
+  if (!p) return ''
+  const base = String(root).replace(/\/+$/, '')
+  if (p === base) return '.'
+  if (p.startsWith(base + '/')) return p.slice(base.length + 1)
+  return p
+}
+
+function nextCardPath(root, slug, date) {
+  for (let n = 1; n < 100; n += 1) {
+    const name = n === 1 ? `${date}-${slug}.md` : `${date}-${slug}-${n}.md`
+    const rel = `docs/sessions/${name}`
+    if (!existsSync(join(root, rel))) return rel
+  }
+  return `docs/sessions/${date}-${slug}-${Date.now()}.md`
+}
+
+/** Разбор карточки-handoff обратно в состояние (тест восстановления по файлу). */
+export function parseHandoffCard(text) {
+  const src = String(text || '')
+  const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(src)?.[1] || ''
+  const field = (name) => {
+    const m = new RegExp(`^${name}:\\s*(.*)$`, 'm').exec(head)
+    return m ? m[1].trim() : ''
+  }
+  const section = (name) => {
+    const m = new RegExp(`^##\\s+${name}\\s*$`, 'm').exec(src)
+    if (!m) return ''
+    const after = src.slice(m.index + m[0].length)
+    const next = after.search(/^##\s+/m)
+    return (next >= 0 ? after.slice(0, next) : after).trim()
+  }
+  const plain = (/^Простыми словами:\s*(.+)$/m.exec(src) || [])[1] || ''
+  return {
+    topic: field('topic'), branch: field('branch'), worktree: field('worktree'), pr: field('pr'),
+    date: field('date'), status: field('status'), state: field('state'),
+    goal: section('Цель и контракт'), done: section('Сделано'), next: section('Следующий шаг'),
+    notTouch: section('Не трогать'), checks: section('Проверки'), diff: section('Дифф'),
+    doubts: section('Сомнения'), publication: section('Публикация'), plain,
+  }
+}
+
+export function readHandoff({ root = process.cwd(), path: rel = '' } = {}) {
+  const path = String(rel || '')
+  if (!/^(docs\/sessions|inbox)\/[A-Za-z0-9_./-]+\.md$/.test(path) || path.includes('..')) throw new Error('bad-handoff-path')
+  const text = readFileSync(join(root, path), 'utf8')
+  return { path, ...parseHandoffCard(text), prompt: `Прочитай файл ${path} и продолжай` }
+}
+
+export function buildSessionHandoff({ root = process.cwd(), topic = 'handoff', goal = '', done = '', next = '', notTouch = '', branch = '', pr = 'нет', worktree = '.', checks = '', diff = '', doubts = '', plain = '', debts = [], selfPath = '', date = new Date().toISOString().slice(0, 10) } = {}) {
+  const topicLabel = oneLine(topic || 'handoff', 80)
+  const branchLabel = oneLine(branch || 'не указана', 100)
+  const worktreeLabel = oneLine(worktree || '.', 120)
+  const prLabel = oneLine(pr || 'нет', 60)
+  const debtLine = debts.length
+    ? `- перенесён: открытые долги — ${selfPath || 'docs/sessions/active.md'}`
+    : `- нет; проверено: агент ${date}, handoff создан автоматически`
+  const lines = [
+    '---',
+    `topic: ${topicLabel}`,
+    `branch: ${branchLabel}`,
+    `worktree: ${worktreeLabel}`,
+    `pr: ${prLabel}`,
+    'status: handoff',
+    'state: ready',
+    `last-touched: ${date}`,
+    `date: ${date}`,
+    'guards: не запускались',
+    'приёмка: 0 вопросов — handoff для продолжения',
+    'долгов заведено: 0 / в очередь: 0',
+    '---',
+    `# Handoff: ${topicLabel}`,
+    '## Цель и контракт',
+    `${oneLine(goal || 'Продолжить работу по сессии', 280)} Контракт: короткий handoff ≤40 строк.`,
+    '## Сделано',
+    oneLine(done || 'нет записанного ответа', 360),
+    '## Ветка/PR',
+    `Ветка: ${branchLabel}; PR: ${prLabel}`,
+    '## Следующий шаг',
+    oneLine(next || 'Продолжить с последнего шага; проверить свежие файлы и долги.', 220),
+    '## Не трогать',
+    oneLine(notTouch || 'Не менять набор инструментов/правил посреди сессии; не выводить секреты; не трогать чужие сессии, DSH 0.3 и расписание.', 220),
+    '## Проверки',
+    oneLine(checks || 'не запускались в этой сессии — запустить проверки перед продолжением', 180),
+    '## Дифф',
+    oneLine(diff || 'см. ветку/PR; изменения до момента handoff', 160),
+    '## Сомнения',
+    oneLine(doubts || 'нет записанных сомнений', 180),
+    '## Публикация',
+    'нет',
+    '## Долги',
+    debtLine,
+    `Простыми словами: ${oneLine(plain || `Передача сессии «${topicLabel}»; следующий шаг — ${next || 'продолжить работу'}.`, 220)}`,
+    'Без ИИ: handoff собран скриптом из журнала сессии; ИИ — только если включена галка localAiHandoff.',
+  ]
+  return lines.join('\n')
+}
+
+export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.dsh/sessions', sessionId = '', now = new Date(), localAi = undefined, ollamaUrl = undefined, localAiTimeoutMs = HANDOFF_AI_TIMEOUT_MS, localAiFetch = fetch, target = 'docs', topic = '', goal = '', next = '', notTouch = '', branch = '', pr = '', worktree = '', checks = '', diff = '', doubts = '', plain = '' } = {}) {
   if (sessionId && !SESSION_ID_RE.test(sessionId)) throw new Error('bad-session')
   const file = sessionId ? findLogs(sessionsDir, sessionId)[0] || '' : newestLog(sessionsDir)
   if (!file) throw new Error('session-log-not-found')
@@ -204,35 +326,56 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
     if (polished.ok) { lastAssistant = polished.text; ai = { used: true, fallback: false } }
     else ai = { used: false, fallback: true, reason: polished.reason }
   }
+  const date = now.toISOString().slice(0, 10)
   const stamp = now.toISOString().replace(/[:.]/g, '').slice(0, 15)
-  const rel = `inbox/handoff-${stamp}.md`
-  const lines = [
-    '---',
-    `topic: ${s.title || 'Передача сессии'}`,
-    `date: ${now.toISOString().slice(0, 10)}`,
-    `fromSession: ${sessionId || 'newest'}`,
-    '---',
-    '# Передача сессии',
-    '',
-    '## Последняя просьба',
-    lastUser || '(не найдена)',
-    '',
-    '## Что сделано',
-    lastAssistant || '(нет ответа ассистента)',
-    '',
-    '## Открытые долги',
-    ...(debts.length ? debts : ['- нет записанных открытых долгов']),
-    '',
-    '## Дальше',
-    'Продолжи с этого места; не тащи старый контекст. 1 вопрос = 1–3 шага;',
-    'механику — скриптом, итог — файлом. Проверь свежие файлы и долги.',
-    '',
-  ]
-  const out = lines.slice(0, 40).join('\n')
+  if (target === 'inbox') {
+    const rel = `inbox/handoff-${stamp}.md`
+    const lines = [
+      '---',
+      `topic: ${s.title || 'Передача сессии'}`,
+      `date: ${date}`,
+      `fromSession: ${sessionId || 'newest'}`,
+      '---',
+      '# Передача сессии',
+      '',
+      '## Последняя просьба',
+      lastUser || '(не найдена)',
+      '',
+      '## Что сделано',
+      lastAssistant || '(нет ответа ассистента)',
+      '',
+      '## Открытые долги',
+      ...(debts.length ? debts : ['- нет записанных открытых долгов']),
+      '',
+      '## Дальше',
+      'Продолжи с этого места; не тащи старый контекст. 1 вопрос = 1–3 шага;',
+      'механику — скриптом, итог — файлом. Проверь свежие файлы и долги.',
+      '',
+    ]
+    const out = lines.slice(0, 40).join('\n')
+    const abs = join(root, rel)
+    mkdirSync(join(root, 'inbox'), { recursive: true })
+    writeFileSync(abs, out)
+    return { path: rel, abs, summary: { title: s.title, messages: s.messages, requests: s.requests }, prompt: `Прочитай ${abs} и продолжай`, lines: out.split('\n').length, localAi: ai, target: 'inbox' }
+  }
+  const topicText = topic || s.title || 'handoff'
+  const slug = slugifyTopic(topicText)
+  const rel = nextCardPath(root, slug, date)
+  const debtCountText = debts.length ? `открытые долги (${debts.length}): ${debts[0].replace(/^\s*-\s*\[ \]\s*/, '')}` : ''
+  const out = buildSessionHandoff({
+    root, topic: topicText, goal: goal || lastUser || 'Продолжить работу по сессии', done: lastAssistant || 'нет записанного ответа',
+    next: next || (debts[0] ? debts[0].replace(/^\s*-\s*\[ \]\s*/, '') : ''), notTouch,
+    branch: branch || readBranch(root), pr: pr || 'нет', worktree: worktree || relInside(root, s.cwd) || '.',
+    checks, diff, doubts: doubts || debtCountText, plain, debts, selfPath: rel, date,
+  })
   const abs = join(root, rel)
-  mkdirSync(join(root, 'inbox'), { recursive: true })
-  writeFileSync(abs, out)
-  return { path: rel, abs, summary: { title: s.title, messages: s.messages, requests: s.requests }, prompt: `Прочитай ${abs} и продолжай`, lines: out.split('\n').length, localAi: ai }
+  mkdirSync(join(root, 'docs', 'sessions'), { recursive: true })
+  writeFileSync(abs, out + '\n')
+  return {
+    path: rel, abs, summary: { title: s.title, messages: s.messages, requests: s.requests, pressure: s.pressure, contextPct: s.contextPct },
+    prompt: `Прочитай файл ${rel} и продолжай`, lines: out.split('\n').length, localAi: ai, target: 'docs',
+    restored: parseHandoffCard(out),
+  }
 }
 
 function json(body, status = 200) {
@@ -261,7 +404,7 @@ export function apply(ctx, config = {}) {
         const file = sessionId ? findLogs(sessionsDir, sessionId)[0] || '' : newestLog(sessionsDir)
         if (!file) return json({ ok: true, sessionId, messages: 0, requests: 0, ...sessionBudget(), reminder: false })
         const s = summarizeSession(file)
-        return json({ ok: true, sessionId, title: s.title, messages: s.messages, requests: s.requests, pressure: s.pressure, contextWindow: s.contextWindow, contextPct: s.contextPct, cachePct: s.cachePct, savingsPerStep: s.savingsPerStep, savingsNext5: s.savingsNext5, reminder: s.reminder, nudge: s.nudge, verdict: s.verdict, reason: s.reason, thresholdPct: s.thresholdPct, largeWindowTimeTokens: s.largeWindowTimeTokens })
+        return json({ ok: true, sessionId, title: s.title, messages: s.messages, requests: s.requests, pressure: s.pressure, contextWindow: s.contextWindow, contextPct: s.contextPct, cachePct: s.cachePct, savingsPerStep: s.savingsPerStep, savingsNext5: s.savingsNext5, reminder: s.reminder, nudge: s.nudge, verdict: s.verdict, reason: s.reason, thresholdPct: s.thresholdPct, largeWindowTimeTokens: s.largeWindowTimeTokens, metricSource: 'session-log-usage', tokenMeter: false })
       } catch { return json({ ok: true, sessionId, messages: 0, requests: 0, ...sessionBudget(), reminder: false }) }
     },
   }
@@ -272,7 +415,12 @@ export function apply(ctx, config = {}) {
     async fetch(request) {
       let body; try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json' }, 400) }
       try {
-        const res = await makeHandoff({ root, sessionsDir, sessionId: String(body?.sessionId || '') })
+        const res = await makeHandoff({
+          root, sessionsDir, sessionId: String(body?.sessionId || ''), target: body?.target === 'inbox' ? 'inbox' : 'docs',
+          topic: String(body?.topic || ''), goal: String(body?.goal || ''), next: String(body?.next || ''), notTouch: String(body?.notTouch || ''),
+          branch: String(body?.branch || ''), pr: String(body?.pr || ''), worktree: String(body?.worktree || ''),
+          checks: String(body?.checks || ''), diff: String(body?.diff || ''), doubts: String(body?.doubts || ''), plain: String(body?.plain || ''),
+        })
         return json({ ok: true, version: VERSION, ...res })
       } catch (e) { return json({ ok: false, error: String(e.message || e) }, 400) }
     },

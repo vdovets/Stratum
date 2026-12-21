@@ -1245,24 +1245,27 @@ window.__ModuleLoader__.load({
       async function reopen() {
         setBusy(true); setError(''); setMessage('')
         try {
-          const j = await postJson('/api/stratum-session-handoff/make', { sessionId: sid })
+          const j = await postJson('/api/stratum-session-handoff/make', { sessionId: sid, target: 'docs' })
           if (!actions.startSessionPrompt) throw new Error('uiWorkspace недоступен')
           actions.startSessionPrompt(j.prompt)
           setMessage('Новая сессия открыта; промт из handoff уже в поле ввода — нажмите Enter. Файл: ' + j.path)
         } catch (err) { setError(err.message) } finally { setBusy(false) }
       }
-      const many = info && (info.messages >= 3 || info.requests >= 12)
+      const many = info && (info.reminder || info.messages >= 3 || info.requests >= 12)
+      const threshold = info && info.thresholdPct ? info.thresholdPct : 65
+      const why = info && info.reason === 'context' ? `контекст ${info.contextPct || 0}% (порог ${threshold}%)` : info && info.reason === 'window-tokens' ? `токены ${info.pressure || 0} / ${info.contextWindow || 0}` : info && info.reason === 'requests' ? `${info.requests || 0} запросов при ${info.pressure || 0} ток.` : info && info.reason === 'savings' ? `экономия ≈ ${info.savingsPerStep || 0} ток./шаг` : ''
+      const budget = info ? `Контекст: ${info.contextPct || 0}% (${info.pressure || 0} / ${info.contextWindow || 0} ток., порог ${threshold}%) · кэш ${info.cachePct || 0}% · сообщений ${info.messages || 0} · запросов ${info.requests || 0}` : ''
       return h('section', { style: S.section, 'data-spiral-handoff': true },
         h('h2', { style: S.h2 }, 'Переход'),
         h('p', { style: S.meta }, 'Лайфхак: 1 вопрос = 1 сессия (1–3 шага). Переносите этап в новую сессию коротким handoff — старый контекст не потащится.'),
         h('div', { style: S.gateBox },
-          many ? 'Похоже, сессия уже длинная — хороший момент перейти.' : 'Можно переходить в любой момент.',
-          info ? h('div', { style: S.meta }, `Сообщений: ${info.messages || 0} · запросов: ${info.requests || 0}`) : null,
+          info && info.verdict === 'time' ? `Пора переносить: ${why || 'порог достигнут'}.` : info && info.verdict === 'nudge' ? `Скоро переносить: ${why || 'близко к порогу'}.` : many ? 'Похоже, сессия уже длинная — хороший момент перейти.' : 'Можно переходить в любой момент.',
+          info ? h('div', { style: S.meta }, budget) : null,
         ),
-        h('button', { type: 'button', style: S.button, disabled: busy, onClick: reopen }, busy ? 'Готовлю handoff…' : 'Создать handoff и переоткрыть сессию'),
+        h('button', { type: 'button', style: S.button, disabled: busy, onClick: reopen }, busy ? 'Готовлю handoff…' : 'Сделать переход'),
         message ? h('p', { style: S.status, role: 'status' }, message) : null,
         error ? h('p', { style: S.error, role: 'alert' }, error) : null,
-        h('p', { style: S.meta }, 'Handoff — файл ≤40 строк в inbox/; модель — только если включена галка localAiHandoff (таймаут 12 с, иначе детерминированный фолбэк).'),
+        h('p', { style: S.meta }, 'Handoff — карточка ≤40 строк в docs/sessions/YYYY-MM-DD-<тема>.md с полями «Цель/Сделано/Ветка-PR/Следующий шаг/Не трогать» и коротким промтом «Прочитай файл … и продолжай»; проходит check-session-card. Метрика — из журнала сессии (usage + contextWindow): DSH не отдаёт /context/token-meter. Модель — только если включена галка localAiHandoff (таймаут 12 с, иначе детерминированный фолбэк).'),
       )
     }
 
