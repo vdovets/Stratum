@@ -2,7 +2,7 @@
 topic: E6.4 фикс пути локалей (live /i18n)
 branch: fix/e64-locale-path-21
 worktree: .worktrees/e64-locale-fix
-pr: нет
+pr: #1172
 status: выложено
 state: archived
 last-touched: 2026-12-21
@@ -19,13 +19,13 @@ guards: логик 3, навигатор 3, методист 3
 - `infra/spiral-home/test/i18n.test.mjs`: добавлен тест `localePayload('/nonexistent-root','en')` → lang en, strings.nav.memory Memory (локаль относительно модуля, не корня проекта).
 - Версия Spiral UI 0.11.3: package.json/index.js/CHANGELOG.md, тесты finance/memory/noai/state; routes 25 без изменений; клиент не менялся (fetch-счётчики 12/13).
 - Проверки: `node --test infra/spiral-home/test/*.test.mjs` 110/110; `localePayload('/workspace','en')` → Memory, labels 13; `?lang=xx` → ru-фолбэк; `node --check`; docs/ссылки/структура/секреты/каталоги.
-- Live: после рестарта 0.11.3 проверить `/state` version 0.11.3 и `/i18n?lang=en` → lang en, exact true, labels 13/nav 24/hints 8, memory Memory; `/i18n?lang=xx` → ru (Память).
+- Live 21.12 0.11.3 (рестарт verify ok ts 18:06:53Z pub 401): `/state` 200 version 0.11.3 ok true; `/i18n?lang=en` 200 ok true schema spiral-i18n/1 lang en exact true fallback ru labels 13/nav 24/hints 8, memory Memory, refresh Refresh, subtitle Project home; `/i18n?lang=xx` → ru/Память; `/i18n?lang=ru` → ru/Память/Обновить; PR #1172 squash 99cf92b8; бэкап 0.11.2 `.cache/backups/20261221-spiral-home-0113/spiral-home`; откат — бэкап + рестарт / revert.
 ## Проверки
-`node --test infra/spiral-home/test/*.test.mjs` 110/110; `node --check infra/spiral-home/i18n.mjs`; live verify после рестарта 0.11.3 (GET /state, GET /i18n?lang=en/xx/ru).
+`node --test infra/spiral-home/test/*.test.mjs` 110/110; `node --check infra/spiral-home/i18n.mjs`; live 0.11.3: `/state` 200 version 0.11.3 ok true, `/i18n?lang=en` en/Memory/Refresh/Project home, `?lang=xx` ru/Память, `?lang=ru` ru/Память/Обновить; verify-spiral-0113 ok.
 ## Сомнения
 Причина была в несовпадении root: юнит-тесты передавали `infra/spiral-home`, live — `/workspace`; теперь путь привязан к модулю, это устойчиво к рабочему каталогу/монтированию; кэш маршрута не вводили (чтение JSON на запрос дёшево, 25 маршрут); других изменений i18n-логики нет.
 ## Публикация
-нет
+99cf92b8
 ## Дифф
 infra/spiral-home/{i18n.mjs,index.js,package.json,CHANGELOG.md,test/i18n.test.mjs,test/finance.test.mjs,test/memory.test.mjs,test/noai.test.mjs,test/state.test.mjs}, docs/sessions/2026-12-21-i18n-locale-fix.md, docs/sessions/active.md, docs/recon/inventory.json, docs/recon/inventory-report.md.
 ## Долги
