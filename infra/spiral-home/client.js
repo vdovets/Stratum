@@ -19,6 +19,8 @@ window.__ModuleLoader__.load({
     const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'
     const EDITORIAL_API = '/api/stratum-spiral-home/editorial'
     const AUDIT_API = '/api/stratum-spiral-home/audit'
+    const GENUI_API = '/api/dsh-genui/prompt'
+    const GENUI_AUDIT_API = '/api/stratum-spiral-home/genui/audit'
     const SESSIONS_API = '/api/session/list'
     const REFRESH_MS = 60_000
     const TABS = [
@@ -746,10 +748,79 @@ window.__ModuleLoader__.load({
       )
     }
 
+    const GENUI_MODES = [
+      { id: 'off', title: 'Off', hint: 'Без GenUI-промпта; рендерер карточек остаётся установленным.' },
+      { id: 'mini', title: 'Mini', hint: 'Формы, таблицы и карточки — дефолт.' },
+      { id: 'standard', title: 'Standard', hint: 'Добавляет вкладки и графики; для интерфейсных сессий.' },
+      { id: 'plus', title: 'Plus', hint: 'Добавляет деревья, диалоги и остальной набор.' },
+    ]
+
+    async function genuiRequest(method, body) {
+      const res = await fetch(GENUI_API, {
+        method,
+        credentials: 'same-origin',
+        headers: method === 'POST' ? { accept: 'application/json', 'content-type': 'application/json' } : { accept: 'application/json' },
+        body: method === 'POST' ? JSON.stringify(body || {}) : undefined,
+      })
+      const payload = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : `хост ответил ${res.status}`)
+      return payload
+    }
+
+    function GenuiTierSection() {
+      const [state, setState] = useState(null)
+      const [loading, setLoading] = useState(false)
+      const [error, setError] = useState('')
+      const [pending, setPending] = useState('')
+      const [saving, setSaving] = useState(false)
+      const [message, setMessage] = useState('')
+      const load = async () => {
+        setLoading(true); setError('')
+        try {
+          const payload = await genuiRequest('GET')
+          if (!payload || typeof payload.mode !== 'string') throw new Error('нет поля mode')
+          setState(payload); setPending(payload.mode)
+        } catch (e) {
+          setState(null); setError('нет данных: dsh-genui не отвечает (' + String(e && e.message || e) + ').')
+        } finally { setLoading(false) }
+      }
+      useEffect(() => { load() }, [])
+      const apply = async () => {
+        if (!state || !pending || pending === state.mode || saving) return
+        setSaving(true); setMessage('')
+        try {
+          const payload = await genuiRequest('POST', { mode: pending })
+          const next = payload && typeof payload.mode === 'string' ? payload.mode : pending
+          let auditNote = 'записано в журнал'
+          try {
+            await fetch(GENUI_AUDIT_API, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from: state.mode, to: next }) })
+          } catch { auditNote = 'аудит не записан' }
+          setState({ ...state, ...payload, mode: next }); setPending(next)
+          setMessage(`Тир: ${next}; кэш префикса сброшен для следующих запросов; ${auditNote}.`)
+        } catch (e) { setError('не удалось переключить: ' + String(e && e.message || e)); }
+        finally { setSaving(false) }
+      }
+      const active = state && state.mode === pending
+      return h('div', { style: S.section, 'data-spiral-genui': true },
+        h('h3', { style: S.h3 }, 'GenUI-тир'),
+        h('p', { style: S.meta }, 'Смена тира меняет системный GenUI-промпт и сбрасывает prefix-кэш провайдера; применится к следующим запросам. Off — 0 символов GenUI-промпта; Mini/Standard/Plus — авторский промпт GenUI (точную цену покажет token-report после смены; не выдумываем).'),
+        loading ? h('p', { style: S.meta }, 'Читаю текущий тир…') : null,
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        state ? h('div', null,
+          h('p', { style: S.meta }, `Сейчас: ${state.mode}${state.showPromptToggle === false ? ' · искра в композере скрыта' : ''}`),
+          h('div', { style: S.mapRow }, GENUI_MODES.map((m) => h('button', { key: m.id, type: 'button', 'aria-pressed': pending === m.id, style: { ...S.button, ...(pending === m.id ? { outline: '2px solid currentColor' } : {}) }, onClick: () => { setPending(m.id); setMessage('') }, title: m.hint }, m.title))),
+          h('p', { style: S.noteText }, (GENUI_MODES.find((m) => m.id === pending) || {}).hint || ''),
+          h('button', { type: 'button', style: S.button, disabled: active || saving, 'data-genui-apply': true, onClick: apply }, saving ? 'Переключаю…' : active ? 'Уже выбран' : `Подтвердить: ${pending} → ${pending}`),
+          message ? h('p', { style: S.meta, role: 'status', 'aria-live': 'polite' }, message) : null,
+        ) : (!loading && !error ? h('button', { type: 'button', style: S.button, onClick: load }, 'Повторить') : null),
+      )
+    }
+
     function TweaksTab({ presets, roster, message, onStart }) {
       const live = roster ? new Map(roster.map((row) => [row.id, row])) : null
       return h('section', { style: S.section, 'data-spiral-tweaks': true },
         h('h2', { style: S.h2 }, 'Твики'),
+        h(GenuiTierSection),
         h('h3', { style: S.h3 }, 'Пресеты'),
         h('p', { style: S.meta }, 'Смена набора инструментов сбрасывает prefix-кэш провайдера; пресет применяется только к новой сессии.'),
         message ? h('p', { style: S.meta, role: 'status', 'aria-live': 'polite' }, message) : null,

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -68,7 +68,7 @@ function fixture() {
 test('snapshot contains plan, live claims, notes and recent events', () => {
   const snapshotData = snapshot(fixture(), NOW)
   assert.equal(snapshotData.ok, true)
-  assert.equal(snapshotData.version, '0.9.4')
+  assert.equal(snapshotData.version, '0.9.5')
   assert.equal(snapshotData.plan.current, 'E0.5')
   assert.deepEqual(snapshotData.plan.stages, [{ id: 'E0', title: 'Шина', status: 'done' }])
   assert.equal(snapshotData.claims.length, 1)
@@ -110,8 +110,9 @@ test('host routes are GET snapshots plus selfdev/updates POST', async () => {
     effect: (cb) => cb(),
     logger: { info() {}, warn() {} },
   }
-  apply(ctx, { root: fixture() })
-  assert.equal(routes.length, 11)
+  const root = fixture()
+  apply(ctx, { root })
+  assert.equal(routes.length, 12)
   assert.equal(routes[0].path, '/api/stratum-spiral-home/state')
   assert.equal(routes[1].path, '/api/stratum-spiral-home/finance')
   assert.equal(routes[2].path, '/api/stratum-spiral-home/scheme')
@@ -123,6 +124,7 @@ test('host routes are GET snapshots plus selfdev/updates POST', async () => {
   assert.equal(routes[8].path, '/api/stratum-spiral-home/dispatcher')
   assert.equal(routes[9].path, '/api/stratum-spiral-home/editorial')
   assert.equal(routes[10].path, '/api/stratum-spiral-home/audit')
+  assert.equal(routes[11].path, '/api/stratum-spiral-home/genui/audit')
   assert.deepEqual(routes[0].methods, ['GET'])
   const res = await routes[0].fetch()
   const body = await res.json()
@@ -140,6 +142,12 @@ test('host routes are GET snapshots plus selfdev/updates POST', async () => {
   assert.deepEqual(routes[8].methods, ['GET'])
   assert.deepEqual(routes[9].methods, ['GET'])
   assert.deepEqual(routes[10].methods, ['GET'])
+  assert.deepEqual(routes[11].methods, ['POST'])
+  const bad = await routes[11].fetch(new Request('http://x/', { method: 'POST', body: JSON.stringify({ from: 'mini', to: 'bogus' }) }))
+  assert.equal(bad.status, 400)
+  const okAudit = await routes[11].fetch(new Request('http://x/', { method: 'POST', body: JSON.stringify({ from: 'mini', to: 'standard' }) }))
+  assert.equal(okAudit.status, 200)
+  assert.ok(existsSync(join(root, 'var', 'spiral', 'genui-tier.jsonl')))
   assert.equal(body.plan.current, 'E0.5')
   assert.deepEqual(inject, ['connection'])
 })
