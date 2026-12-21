@@ -1,7 +1,7 @@
 ---
-topic: Меню DSH: вернуть кнопку «Менеджер сессий» (0.10.1); авто-мерж и рестарт сделаны
+topic: Меню DSH: вернуть кнопку «Менеджер сессий» (0.10.1); авто-мерж включён, рестарт с 0.10.1 — после «да»
 branch: fix/session-manager-button
-worktree: .agents/worktrees/gh-automerge-setting
+worktree: .agents/worktrees/session-manager-button
 status: работа
 state: active
 last-touched: 2026-12-21

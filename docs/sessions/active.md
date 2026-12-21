@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Меню DSH: вернуть кнопку «Менеджер сессий» (0.10.1); авто-мерж и рестарт сделаны | `fix/session-manager-button` | `.agents/worktrees/gh-automerge-setting` | — | работа | 2026-12-21 |
+| Меню DSH: вернуть кнопку «Менеджер сессий» (0.10.1); авто-мерж включён, рестарт с 0.10.1 — после «да» | `fix/session-manager-button` | `.agents/worktrees/session-manager-button` | — | работа | 2026-12-21 |
 <!-- sessions:end -->
