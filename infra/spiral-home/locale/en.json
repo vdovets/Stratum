@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "title": "Spiral UI",
+    "description": "Project home in DSH: overview, claims, notes, events, rules, skills, tasks, portal, finance, memory, checks, tweaks and language shell.",
+    "detail": "docs/portal/plugins.md"
+  },
+  "ui": {
+    "labels": {
+      "subtitle": "Project home",
+      "serviceGroup": "Service buttons",
+      "quickMenuAria": "Quick menu",
+      "quickMenuTitle": "Quick menu",
+      "refreshHint": "Reload snapshot",
+      "refresh": "Refresh",
+      "refreshing": "Reading…",
+      "navLabel": "Spiral sections",
+      "languageTitle": "Interface language",
+      "languageHint": "Language of the navigation shell; core, math and data do not depend on language.",
+      "languageRu": "Русский",
+      "languageEn": "English",
+      "languageCurrent": "Current language"
+    },
+    "nav": {
+      "overview": "Overview",
+      "claims": "Claims",
+      "notes": "Notes",
+      "events": "Events",
+      "rules": "Rules",
+      "skills": "Skills",
+      "tasks": "Tasks",
+      "portal": "Portal",
+      "selfdev": "Self-development",
+      "scheme": "Flowchart",
+      "scripts": "Scripts",
+      "map": "Live map",
+      "memory": "Memory",
+      "plugins": "Plugins",
+      "finance": "Finance",
+      "audit": "Audit",
+      "economy": "Savings",
+      "checks": "Checks",
+      "updates": "Updates",
+      "history": "Changelog",
+      "handoff": "Handoff",
+      "tweaks": "Tweaks",
+      "noai": "No-AI",
+      "editorial": "Editorial"
+    },
+    "hints": {
+      "memory": "Project memory: rings, types, health",
+      "finance": "Finance: cost, budget, ROI, export",
+      "checks": "No-AI contour checks",
+      "overview": "Project plan and overview",
+      "tasks": "Regulations and tasks",
+      "portal": "Project portal",
+      "history": "Changelog",
+      "tweaks": "Tweaks and settings"
+    }
+  }
+}

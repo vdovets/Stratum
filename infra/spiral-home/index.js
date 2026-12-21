@@ -21,6 +21,7 @@ import { buildWindow, formatWindow } from './noai.mjs'
 import { listMcpServers, toggleMcpServer, gatewayAdminBase } from './mcp-servers.mjs'
 import { loadReglament } from './reglament.mjs'
 import { loadModelsHealth } from './e620.mjs'
+import { localePayload } from './i18n.mjs'
 
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
@@ -28,7 +29,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.11.1'
+const VERSION = '0.11.2'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -861,6 +862,19 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(financeExportRoute), '@stratum/spiral-home: экспорт финансов')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/finance/export`)
+  const i18nRoute = {
+    path: `${ROUTES}/i18n`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      try {
+        const url = new URL(request && request.url ? request.url : '/', 'http://localhost')
+        return json({ version: VERSION, ...localePayload(root, url.searchParams.get('lang') || 'ru') })
+      } catch (e) { return json({ ok: false, error: 'i18n', message: String((e && e.message) || e) }, 500) }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(i18nRoute), '@stratum/spiral-home: языковой пакет')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/i18n`)
 
   ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/reglament, /reglament/propose и /models-health`)
 }

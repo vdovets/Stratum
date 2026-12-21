@@ -236,3 +236,6 @@
 
 ## E6.3 — Сервисные кнопки и быстрое меню (21.12.2026)
 - Live 21.12 (Spiral UI 0.11.1, PR https://github.com/vdovets/Stratum/pull/1168, squash `868a5c93`, рестарт verify ok ts 17:34:45Z pub 401; GET /state 200, токены client 4): верхние сервисные кнопки «Память/Финансы/Проверки» и левое быстрое меню «Обзор/Задачи/Портал/Журнал/Твики»; ARIA (`aria-label`, `aria-current`), focus-visible, цели не дублируются; только `setTab`, без новых запросов; тесты Spiral UI 105/105 + finance 10/10 + scripts 8/8 = 123/123. Live — после рестарта 0.11.1.
+
+## E6.4 — Языковой пакет и независимое ядро (21.12.2026)
+- В PR (Spiral UI 0.11.2): `locale/{ru,en}.json` по существующей конвенции локалей (meta + labels 13 + nav 24 + hints 8), pure `i18n.mjs` (normalizeLang/loadLocale/localePayload/translate, ru-фолбэк), API `GET /i18n?lang=`, переключатель «Русский/English» в «Твиках» (`data-spiral-lang`, aria-pressed, localStorage spiral.lang), навигация/шапка/кнопки/меню через L/T/H; ядро/математика/финансы от языка не зависят (тест); Spiral 110 + finance 10 + scripts 9 = 129/129; оболочка переведена, содержимое вкладок — русское (честно). Live — после рестарта 0.11.2.

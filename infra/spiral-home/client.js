@@ -30,6 +30,7 @@ window.__ModuleLoader__.load({
     const MCP_SERVERS_API = '/api/stratum-spiral-home/mcp-servers'
     const MCP_TOGGLE_API = '/api/stratum-spiral-home/mcp/toggle'
     const SESSIONS_API = '/api/session/list'
+    const I18N_API = '/api/stratum-spiral-home/i18n'
     const REFRESH_MS = 60_000
     const TABS = [
       { id: 'overview', title: 'Обзор' },
@@ -1154,10 +1155,25 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function TweaksTab({ presets, roster, message, onStart }) {
+    function LanguageSection({ lang, onLangChange, strings }) {
+      const labels = (strings && strings.labels) || {}
+      const cur = lang === 'en' ? 'English' : 'Русский'
+      return h('div', { 'data-spiral-lang': true, style: S.section },
+        h('h3', { style: S.h3 }, labels.languageTitle || 'Язык интерфейса'),
+        h('p', { style: S.meta }, labels.languageHint || 'Язык оболочки навигации; ядро, математика и данные от языка не зависят.'),
+        h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
+          h('button', { type: 'button', style: S.button, 'aria-pressed': lang === 'ru', onClick: () => onLangChange('ru') }, labels.languageRu || 'Русский'),
+          h('button', { type: 'button', style: S.button, 'aria-pressed': lang === 'en', onClick: () => onLangChange('en') }, labels.languageEn || 'English'),
+          h('span', { style: S.meta, 'aria-live': 'polite' }, (labels.languageCurrent || 'Текущий язык') + ': ' + cur),
+        ),
+      )
+    }
+
+    function TweaksTab({ presets, roster, message, onStart, lang, onLangChange, strings }) {
       const live = roster ? new Map(roster.map((row) => [row.id, row])) : null
       return h('section', { style: S.section, 'data-spiral-tweaks': true },
         h('h2', { style: S.h2 }, 'Твики'),
+        h(LanguageSection, { lang, onLangChange, strings }),
         h(ModelsHealthSection),
         h(GenuiTierSection),
         h(GenuiSessionSection),
@@ -1995,6 +2011,20 @@ window.__ModuleLoader__.load({
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
       const [tab, setTabState] = useState(tabFromLocation)
+      const [lang, setLang] = useState(() => { try { return window.localStorage.getItem('spiral.lang') === 'en' ? 'en' : 'ru' } catch { return 'ru' } })
+      const [i18nStrings, setI18nStrings] = useState(null)
+      const loadLanguage = async (next) => {
+        const want = next === 'en' ? 'en' : 'ru'
+        try {
+          const res = await fetch(I18N_API + '?lang=' + want, { credentials: 'same-origin', headers: { accept: 'application/json' } })
+          const payload = await res.json().catch(() => ({}))
+          if (!res.ok || !payload || payload.ok === false || !payload.strings) return
+          const got = payload.lang === 'en' ? 'en' : 'ru'
+          setI18nStrings(payload.strings); setLang(got)
+          try { window.localStorage.setItem('spiral.lang', got) } catch {}
+        } catch { /* остаёмся на ru-фолбэке */ }
+      }
+      useEffect(() => { loadLanguage(lang) }, [])
       const setTab = (id) => {
         if (!TAB_IDS.has(id)) return
         setTabState(id)
@@ -2254,24 +2284,27 @@ window.__ModuleLoader__.load({
             }) : null,
           )
         : null
+      const L = (key, fallback) => (i18nStrings && i18nStrings.labels && i18nStrings.labels[key]) || fallback
+      const T = (item) => (i18nStrings && i18nStrings.nav && i18nStrings.nav[item.id]) || item.title
+      const H = (item) => (i18nStrings && i18nStrings.hints && i18nStrings.hints[item.id]) || item.hint
       return h('div', { ref: rootRef, style: S.page, 'data-spiral-home': true },
         h('header', { style: S.head },
           h('div', {},
             h('h1', { style: S.title }, 'Spiral UI'),
-            h('p', { style: S.subtitle }, 'Дом проекта'),
+            h('p', { style: S.subtitle }, L('subtitle', 'Дом проекта')),
           ),
           h('div', { style: S.actions },
-            h('div', { role: 'group', 'aria-label': 'Сервисные кнопки', 'data-spiral-service-buttons': true, style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+            h('div', { role: 'group', 'aria-label': L('serviceGroup', 'Сервисные кнопки'), 'data-spiral-service-buttons': true, style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
               SERVICE_BUTTONS.map((item) => h('button', {
-                key: 'svc-' + item.id, type: 'button', style: S.button, title: item.hint,
+                key: 'svc-' + item.id, type: 'button', style: S.button, title: H(item),
                 'aria-current': tab === item.id ? 'page' : undefined,
                 onClick: () => setTab(item.id),
-              }, item.title)),
+              }, T(item))),
             ),
             h('button', {
               type: 'button', style: S.button, onClick: load, disabled: loading,
-              'aria-busy': loading, title: 'Перечитать снимок',
-            }, loading ? 'Читаю…' : 'Обновить'),
+              'aria-busy': loading, title: L('refreshHint', 'Перечитать снимок'),
+            }, loading ? L('refreshing', 'Читаю…') : L('refresh', 'Обновить')),
             h('div', { style: { position: 'relative' } },
               h('button', {
                 type: 'button', style: S.button, onClick: openDispatcher, ref: dispatcherBtnRef,
@@ -2287,22 +2320,22 @@ window.__ModuleLoader__.load({
             h('a', { href: PORTAL + '/', target: '_blank', rel: 'noreferrer', style: S.linkButton }, 'Открыть портал'),
           ),
         ),
-        h('nav', { className: 'spiral-quick-menu', style: S.quickMenu, 'data-spiral-quick-menu': true, 'aria-label': 'Быстрое меню' },
-          h('strong', { style: S.quickMenuTitle }, 'Быстрое меню'),
+        h('nav', { className: 'spiral-quick-menu', style: S.quickMenu, 'data-spiral-quick-menu': true, 'aria-label': L('quickMenuAria', 'Быстрое меню') },
+          h('strong', { style: S.quickMenuTitle }, L('quickMenuTitle', 'Быстрое меню')),
           QUICK_MENU.map((item) => h('button', {
-            key: 'quick-' + item.id, type: 'button', style: { ...S.tab, ...(tab === item.id ? S.tabActive : {}) }, title: item.hint,
+            key: 'quick-' + item.id, type: 'button', style: { ...S.tab, ...(tab === item.id ? S.tabActive : {}) }, title: H(item),
             'aria-current': tab === item.id ? 'page' : undefined,
             onClick: () => setTab(item.id),
-          }, item.title)),
+          }, T(item))),
         ),
         h('p', { style: S.lead },
           'Дом проекта: план, заявки, заметки, события, саморазвитие, блок-схема, скрипты, экономия, проверки и переход — всё вкладками. Снимок обновляется раз в минуту или кнопкой.'),
         h(IconPicker),
-        h('nav', { style: S.tabs, role: 'tablist', 'aria-label': 'Разделы Spiral' },
+        h('nav', { style: S.tabs, role: 'tablist', 'aria-label': L('navLabel', 'Разделы Spiral') },
           TABS.map((item) => h('button', {
             key: item.id, type: 'button', role: 'tab', 'aria-selected': tab === item.id,
             style: { ...S.tab, ...(tab === item.id ? S.tabActive : {}) }, onClick: () => setTab(item.id),
-          }, item.title))),
+          }, T(item)))),
         error ? h('p', { style: S.error, role: 'alert' }, 'Хост не ответил: ' + error) : null,
         snapshot
           ? h('p', { style: S.status },
@@ -2408,7 +2441,7 @@ window.__ModuleLoader__.load({
         : tab === 'handoff' ? h(HandoffTab)
         : tab === 'updates' ? h(UpdatesTab)
         : tab === 'history' ? h(HistoryTab, { history: snapshot && snapshot.history })
-        : h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }),
+        : h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset, lang, onLangChange: loadLanguage, strings: i18nStrings }),
         h('footer', { style: S.foot },
           'Spiral UI v' + ((snapshot && snapshot.version) || '—') + ' · снимок /state (+ history); экономия /api/stratum-token-tweaks и /api/stratum-spiral-home/economy; проверки /api/stratum-spiral-home/gate, /noai, /diet и /guards; переход /api/stratum-session-handoff; саморазвитие, блок-схема и обновления — /api/stratum-spiral-home/selfdev, /scheme, /updates.'),
       )

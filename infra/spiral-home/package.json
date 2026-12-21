@@ -1,6 +1,6 @@
 {
   "name": "@stratum/spiral-home",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -12,7 +12,9 @@
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./i18n": "./i18n.mjs"
   },
   "files": [
     "index.js",
@@ -25,6 +27,8 @@
     "cordis.patch.yml",
     "docs",
     "icon.svg",
+    "i18n.mjs",
+    "locale",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",

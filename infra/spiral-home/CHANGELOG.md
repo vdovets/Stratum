@@ -1,3 +1,6 @@
+## 0.11.2 — 2026-12-21
+- E6.4: языковой пакет `locale/{ru,en}.json` (оболочка навигации: 24 раздела, сервисные кнопки, быстрое меню, подписи), `i18n.mjs` (normalizeLang/loadLocale/localePayload/translate, ru-фолбэк), API `GET /api/stratum-spiral-home/i18n?lang=ru|en`; переключатель «Язык интерфейса» в «Твиках» (localStorage spiral.lang, aria-pressed); клиент берёт подписи навигации из пакета, ядро/математика/данные от языка не зависят; тесты i18n/core.
+
 ## 0.11.1 — 2026-12-21
 - E6.3: верхние сервисные кнопки «Память/Финансы/Проверки» (data-spiral-service-buttons) и левое быстрое меню «Обзор/Задачи/Портал/Журнал/Твики» (data-spiral-quick-menu, aria-label «Быстрое меню», aria-current, focus-visible, скрытие ≤980px); только существующий setTab, без новых запросов.
 
