@@ -70,7 +70,7 @@
 | Ревью — часть PR | PR с кодом/интерфейсом — `code-review` + `ui-review`; P1 — в тот же PR; `node scripts/code-review-loop.mjs --check`. | `AGENTS.md` |
 | GitHub-ссылки | GitHub — полный URL; влито — ссылка на merge — док. | `AGENTS.md` |
 | Второе мнение | Сомнение/T3 — сам спросить Perplexity через MCP `laptop` (`sensor_ask`); при недоступности — бриф владельцу; `verified:false`; секреты не отправлять. | `AGENTS.md` |
-| Экспертный шлюз хотелок | Хотелка — после заключения: факты → Интернет → второе мнение → риски/откат/цена; `node scripts/idea-gate.mjs --wish "..."`. | `AGENTS.md` |
+| Экспертный шлюз хотелок | Хотелка — после заключения: факты → Интернет → второе мнение → риски/откат/цена; `node scripts/idea-gate.mjs --wish "..."` — `docs/expert-gate.md`. | `AGENTS.md` |
 | Готовность | Изменение описано в `docs/`, проверено, repeatable; уборка (ветка/дерево/history) — часть готовности. | `AGENTS.md` |
 | Архивные сессии | На `(архив)` — `node scripts/session-archive-next.mjs --handoff <файл>`; без скобок не запускает. | `AGENTS.md` |
 | Агент на сервере | Живёт на `stratum` в контейнере `dsh`, вход — `agents.offlinenet.io`; контекст — репозиторий. | `AGENTS.md` |

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T16:09:49.578Z",
-  "commit": "2f2bbe98",
+  "generatedAt": "2026-12-21T16:11:41.985Z",
+  "commit": "f356098c",
   "totals": {
     "files": 2425,
-    "bytes": 22319009,
+    "bytes": 22319061,
     "byType": {
       "docs": 1135,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8526086,
+      "docs": 8526138,
       "other": 225645,
       "config": 825134,
       "code": 4508702,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "e71e73116ea7030ccd900b3ddbf614af127b1c57a55a86a4ab419361027d4893"
+    "hash": "cbaad64aa71c70041c2ec1290c07b66b3d9d2f8ac6bada56c59371a12de469c3"
   },
   "modules": [
     {
@@ -695,8 +695,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 8089,
-      "sha256": "3f5ceaf6183d25e34bb8119e51421dda89a63fec1c20a61396e282f2599be87a"
+      "bytes": 8115,
+      "sha256": "c9c122e48f30789e5ba135e569a6d47ef80dbd91ab8a5684174bb07093de74c3"
     },
     {
       "path": "docs/access.md",
@@ -2040,7 +2040,7 @@
       "path": "docs/history/2026-12-21-agents-diet-profile.md",
       "type": "docs",
       "bytes": 8108,
-      "sha256": "3a843130b1f0a38a3c571292ccf3b5d67663e61ce3b8467e6515dafe6728cd11"
+      "sha256": "a50b06a1bda9164a7fc144a31f47d377ae3b5b18be797d530d26e7d88ce441f0"
     },
     {
       "path": "docs/history/2026-12-21-deferred-report.md",
@@ -3227,8 +3227,8 @@
     {
       "path": "docs/portal/rules.md",
       "type": "docs",
-      "bytes": 15639,
-      "sha256": "4a5a509305cb2b1bbbf474fad9c4dd5444602011864082a6739b2fc9138a6597"
+      "bytes": 15665,
+      "sha256": "ca005d9477b82eb5bd18d3908529ebb08bd08048a21031287acd79d8e138d9ca"
     },
     {
       "path": "docs/portal/scripts_page.py",
@@ -3348,7 +3348,7 @@
       "path": "docs/program/plan.json",
       "type": "config",
       "bytes": 78725,
-      "sha256": "73a4e3550c9c40e4391f2f110bf796468d7492840ed3fd1030ee46b4a5305c94"
+      "sha256": "4587c9a35f40ad03a71d6881b48616160f0c1bf4a5b5908a1c5b48c457bd1bde"
     },
     {
       "path": "docs/program/README.md",
@@ -6090,7 +6090,7 @@
       "path": "docs/sessions/2026-12-21-agents-diet-profile.md",
       "type": "docs",
       "bytes": 5779,
-      "sha256": "ef3dc0fd2fc270a786f2808a42c4435767c3288608a20a605b0924a06b641dbf"
+      "sha256": "c8345853d2f04f5c1704f91ea79bae58d28bae3c77ad5bc30e9969a9d19785b8"
     },
     {
       "path": "docs/sessions/2026-12-21-archive-rule.md",
