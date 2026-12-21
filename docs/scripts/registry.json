@@ -1121,6 +1121,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/gh-settings.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Включить/выключить настройку «Allow auto-merge» репозитория GitHub по API.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/gh-token-set.sh",
       "kind": "bash",
       "group": "скрипт",
