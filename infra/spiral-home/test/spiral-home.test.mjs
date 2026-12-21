@@ -45,7 +45,7 @@ test('home links to the six portal sections and stays GET-only except selfdev/up
   }
   assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
   assert.match(client, /const API = '\/api\/stratum-spiral-home\/state'/)
-  assert.equal((client.match(/fetch\(/g) || []).length, 11, 'same-origin snapshot/finance/getJson/postJson requests')
+  assert.equal((client.match(/fetch\(/g) || []).length, 12, 'same-origin snapshot/finance/getJson/postJson/i18n requests')
   assert.match(client, /const FINANCE_API = '\/api\/stratum-spiral-home\/finance'/)
   for (const banned of ['child_process', 'eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'import(']) {
     assert.ok(!client.includes(banned), banned)
@@ -194,7 +194,16 @@ test('economy and updates tabs offer retry after local request error', async () 
   }
 })
 
-test('service buttons and quick menu: aria labels, no new fetch calls', () => {
+test('E6.4 i18n: языковой пакет и переключатель без влияния на ядро', () => {
+  const client = read('client.js')
+  assert.ok(client.includes('/api/stratum-spiral-home/i18n'))
+  assert.ok(client.includes('data-spiral-lang'))
+  assert.ok(client.includes('Язык интерфейса'))
+  assert.ok(client.includes('LanguageSection'))
+  assert.ok(client.includes('spiral.lang'))
+})
+
+test('service buttons and quick menu: aria labels, same-origin fetch count', () => {
   const client = read('client.js')
   assert.ok(client.includes('data-spiral-service-buttons'))
   assert.ok(client.includes('data-spiral-quick-menu'))
@@ -203,7 +212,7 @@ test('service buttons and quick menu: aria labels, no new fetch calls', () => {
   assert.ok(client.includes('aria-current'))
   assert.ok(client.includes('focus-visible'))
   assert.ok(client.includes('SERVICE_BUTTONS') && client.includes('QUICK_MENU'))
-  assert.equal((client.match(/fetch\(/g) || []).length, 11)
+  assert.equal((client.match(/fetch\(/g) || []).length, 12)
 })
 
 test('plugins tab groups real registry plugins with search and keeps old tabs', () => {
@@ -215,7 +224,7 @@ test('plugins tab groups real registry plugins with search and keeps old tabs', 
   assert.ok(client.includes('Реестр плагинов пуст или недоступен'))
   assert.ok(client.includes('Живая схема'))
   assert.ok(client.includes("{ id: 'finance', title: 'Финансы' }"))
-  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 12)
+  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 13)
   assert.ok(!client.includes('dangerouslySetInnerHTML'))
   assert.ok(!client.includes('innerHTML'))
 })
@@ -256,7 +265,7 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('data-memory-type'))
   assert.ok(client.includes('Легенда колец'))
   assert.ok(client.includes('Последние замеры'))
-  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 12)
+  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 13)
   assert.ok(client.includes('data-memory-health'))
   assert.ok(client.includes('Требует внимания'))
   assert.ok(client.includes('data-memory-attention'))
