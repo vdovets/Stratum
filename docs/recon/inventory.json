@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T17:24:48.854Z",
-  "commit": "bb17c937",
+  "generatedAt": "2026-12-21T17:28:25.170Z",
+  "commit": "481de5c8",
   "totals": {
-    "files": 2452,
-    "bytes": 22554175,
+    "files": 2453,
+    "bytes": 22565467,
     "byType": {
-      "docs": 1144,
+      "docs": 1145,
       "other": 35,
       "config": 276,
       "code": 470,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8625406,
+      "docs": 8635426,
       "other": 225645,
-      "config": 844691,
+      "config": 845963,
       "code": 4597070,
       "tests": 1816092,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0db35a4ec954388f3fbeabbc4543a622b8b5ff360e0a0efc438824dbfe90a07d"
+    "hash": "8569f089c2800e1257757f74dc2f9e4a1ccd964988c69fed5463dd8225471e3f"
   },
   "modules": [
     {
@@ -1337,8 +1337,8 @@
     {
       "path": "docs/finance-plugin.md",
       "type": "docs",
-      "bytes": 25285,
-      "sha256": "0851ecb9098e1ba0a3225e1853d7a19e38dc1b766ab0393a58ad98028b5f03b1"
+      "bytes": 27106,
+      "sha256": "269a35d3c1e93aaf1ff91444b9c96ed47f7153cbf7d0f170ea90831c29761c09"
     },
     {
       "path": "docs/finance-prices.json",
@@ -2051,8 +2051,8 @@
     {
       "path": "docs/history/2026-12-21-finance-extras.md",
       "type": "docs",
-      "bytes": 11777,
-      "sha256": "06fe59d36165226ce7750bb763ed38564ca22c4a7a004d1cb7415f906bfa7b2d"
+      "bytes": 13088,
+      "sha256": "20c22236621b6f8677279ca1979ea514baa155a9c8211f1f7cab9a9e60a67264"
     },
     {
       "path": "docs/history/2026-12-21-logwatch-clerk.md",
@@ -3215,8 +3215,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 99995,
-      "sha256": "2ce20df37e9a664fe5085663236d656f91e7ecb5779ccc00fc368da3c7929991"
+      "bytes": 99996,
+      "sha256": "1f7a1651ff45eed66504f8e2dd521f209d76ab692f8c5b10547708d51736c72f"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3377,8 +3377,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 89343,
-      "sha256": "288cd3a630f582ecd0117ff33a342a17adb8730788973349fd65dfd9dd963a30"
+      "bytes": 90615,
+      "sha256": "156cad45f120fa0fd2f64d09dd443c7156faa555b0c7b3f1c3cb17dca176c625"
     },
     {
       "path": "docs/program/README.md",
@@ -6151,6 +6151,12 @@
       "type": "docs",
       "bytes": 2308,
       "sha256": "ed5c03f23c0e2113e7b18f09026d90f66b1defc601ddc327e8ccdd83dc280aed"
+    },
+    {
+      "path": "docs/sessions/2026-12-21-e62-close.md",
+      "type": "docs",
+      "bytes": 6887,
+      "sha256": "2e76e4aa4968ed21cfa53016a7fa827ec595043ffa5750bd94ca90a84debc799"
     },
     {
       "path": "docs/sessions/2026-12-21-finance-extras.md",
