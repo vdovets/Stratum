@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Spiral UI E6.22 хвост: хук красного окна в spiral-home + скрипт снятия обёрток | `feat/spiral-e622-tail` | `.worktrees/spiral-e622-tail` | #1145 | в работе | 2026-12-21 |
 | Диспетчерская: секция «Страж сессий» (0.10.2) — увязка с session-watchdog | `feat/dispatcher-watchdog` | `.agents/worktrees/dispatcher-watchdog` | — | работа | 2026-12-21 |
 <!-- sessions:end -->
