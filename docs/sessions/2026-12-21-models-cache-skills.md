@@ -1,10 +1,10 @@
 ---
 topic: E6.20 Модели по задачам, кэш-здоровье, каталог скиллов
-branch: feat/models-cache-skills-21
-worktree: .worktrees/spiral-e620-models
-pr: нет
-status: в работе
-state: active
+branch: docs/e620-live-21
+worktree: .worktrees/e620-live
+pr: #1161
+status: выложено
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: логик 3, навигатор 3, методист 3
@@ -20,6 +20,7 @@ guards: логик 3, навигатор 3, методист 3
 3. `infra/spiral-home/e620.mjs`: `readModels` (docs/models-by-task.json — строки/правила/Gemini/free OR/расписание), `readSkills` (каждый `.agents/skills/*/SKILL.md`: catalogChars/catalogTokens ≈ name+desc /3.8, fullChars/fullTokens, lazy:true, trim при desc >100, каталог >800 — ошибка, заметка ~209 токенов — не главный рычаг), `readCacheHealth` (var/cache-health.json или честно «нет снимка»/неверный формат), `loadModelsHealth` (schema models-health/1; без ложных чисел).
 4. Spiral UI 0.10.9: «Твики» → `ModelsHealthSection` — «Модели по задачам», «Кэш-здоровье» (доли/формулы/checkedAt/предупреждения/правила), «Каталог скиллов» (итог и по каждому: каталог/полный токены, лениво, трим); API `GET /api/stratum-spiral-home/models-health` (version 0.10.9, models/cache/skills; честные пустые).
 5. Тесты: e620.test 4/4 (модели/Gemini/расписание, скиллы размеры/ленивость/лимит desc, кэш нет/есть снимок, loadModelsHealth), cache-health.test 2/2 (доли/формулы/нет данных), Spiral UI 104/104, всего 106/106; cache-health.test в CI; state routes 23 (+GET /models-health); fetch-счётчики тестов 11/12.
+6.1. Выложено 21.12: PR https://github.com/vdovets/Stratum/pull/1161 (squash 5bc54261); рестарт DSH verify ok ts 16:44:26Z (0.10.9, pub 401); бэкап 0.10.8 `.cache/backups/20261221-spiral-home-0109/spiral-home`; cache-health --write: 24 734 запроса/142 сессии/доля 98.7%/hit 98.7%; GET /models-health 200: version 0.10.9, schema models-health/1, models 6 строк (Gemini не используется, free OR только A/лимиты, C нельзя, scheduleFieldModel false), cache.present true (24 734/142/98.7/98.7, warnings 4), skills 14, каталог 791 симв./208 ток., полные ≈9598 ток. лениво, rows 14, errors 0; reglament/economy 200.
 6. Документы: docs/models-by-task.json, docs/spiral-ui-plan.md J/K/L (E6.20 в PR), docs/portal/plugins.md (секция E6.20, 0.10.9 в PR), docs/dsh-plugins.md (0.10.9 в PR), docs/program/plan.json (E6.20 doing; current E6.20, next E6.21), карточка; каталоги/индекс/инвентарь перед PR.
 7. Следующий шаг — E6.21 (финансы: автоцены/бюджет/ROI/алерты/аномалии/экспорт, МСК; gate в plan.json).
 8. Итог сессии: ИИ/математика — формулы/доли/таблица и честные пустые; без ИИ — `cache-health.mjs` (token-report), `e620.mjs` (models/skills/cache), UI-секция, тесты.
@@ -29,7 +30,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Сомнения
 hitPct — оценка по usage (не API hit-rate); cacheWrite=0 в живых данных — честно; ленивость скиллов — по контракту DSH (каталог всегда, тело при вызове), отдельным тестом DSH не проверялась; лимиты free OpenRouter (20 RPM/50–1000) — из плана/политики, не перепроверялись в интернете; DSH-расписание модель не выбирает (только таблица/запись, вариант форка/плагина не реализован).
 ## Публикация
-нет
+5bc54261
 ## Дифф
 docs/models-by-task.json, scripts/cache-health.mjs, scripts/cache-health.test.mjs, infra/spiral-home/{e620.mjs,index.js,client.js,package.json,CHANGELOG.md,test/e620.test.mjs,test/spiral-home.test.mjs,test/state.test.mjs,test/finance.test.mjs,test/memory.test.mjs,test/noai.test.mjs}, .github/workflows/plugins-ci.yml, docs/history/2026-12-21-models-cache-skills.md, docs/spiral-ui-plan.md, docs/portal/plugins.md, docs/dsh-plugins.md, docs/program/plan.json, docs/sessions/2026-12-21-models-cache-skills.md, docs/scripts/registry.json, docs/sessions/active.md, docs/recon/inventory.json.
 ## Долги
