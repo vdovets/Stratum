@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: страж брошенных сессий DSH (каждые 5 минут)
+
+[Timer]
+OnCalendar=*-*-* *:0/5:00
+RandomizedDelaySec=30s
+Persistent=true
+Unit=session-watchdog.service
+
+[Install]
+WantedBy=timers.target

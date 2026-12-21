@@ -16,4 +16,4 @@
 
 ## Откат
 - Spiral UI на 0.10.1: на хосте `bash scripts/dsh-spiral-home-deploy.sh --rollback 20261221-spiral-home-0102` (бэкап `.cache/backups/20261221-spiral-home-0102/spiral-home`), затем рестарт DSH по `dsh-restart-guard --own-session --apply` или `scripts/dsh-spiral-restart.sh`.
-- Таймер стража ещё не заведён (ждёт «да») — блок покажет «устарело» через час после последнего снимка; обновлять `node scripts/session-watchdog.mjs`.
+- Таймер стража заведён 21.12: `session-watchdog.timer` (каждые 5 мин, `scripts/install-session-watchdog-timer.sh --apply`), см. `docs/history/2026-12-21-session-watchdog-timer.md`.
