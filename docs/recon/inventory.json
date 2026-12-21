@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T08:53:21.499Z",
-  "commit": "5b26d346",
+  "generatedAt": "2026-12-21T08:55:34.193Z",
+  "commit": "1b7b0c15",
   "totals": {
     "files": 2378,
-    "bytes": 21984382,
+    "bytes": 21984577,
     "byType": {
       "docs": 1116,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8379391,
+      "docs": 8379586,
       "other": 225645,
       "config": 808410,
       "code": 4401410,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "89168df0d4b00c71387aa4bb6eea6ab1edf169a8c9914300e651bf56a7380b1f"
+    "hash": "0e35e5a5c1b5070ddfb973b3e6c6b50b5bc3c072e0ef44489efff9a2c31bed16"
   },
   "modules": [
     {
@@ -6047,8 +6047,8 @@
     {
       "path": "docs/sessions/2026-12-21-gh-automerge.md",
       "type": "docs",
-      "bytes": 3214,
-      "sha256": "7927134f0c089b727ec68df08766b17298f30abc76c121e4ce5e6aae978f3d9b"
+      "bytes": 3362,
+      "sha256": "68319d813f1cc40a459c598e0352293f7532b126d1bf25a53b0b0766d5190514"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
@@ -6113,8 +6113,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2114,
-      "sha256": "fa2aa17c2aa508676795047cd0ae56bc1860e6ea8b1db4f417dfaae7bd01e631"
+      "bytes": 2161,
+      "sha256": "9ad17989f73958586a09affb425a244ecc02c5c5a304bda4dc7724a9545343f0"
     },
     {
       "path": "docs/share-sheet-ios.md",
