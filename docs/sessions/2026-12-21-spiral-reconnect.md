@@ -2,8 +2,8 @@
 topic: Возврат к Spiral UI после reset 21.12: реалистичный план и GenUI-шаг 1
 branch: feat/spiral-genui-1
 worktree: .worktrees/spiral-genui-1
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: не запускались
