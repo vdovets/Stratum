@@ -2832,6 +2832,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/session-watchdog.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Страж брошенных сессий DSH: находит сессии, которые числятся «с ходом»",
+      "switchIds": []
+    },
+    {
       "path": "scripts/sessions-archive-merged.mjs",
       "kind": "node",
       "group": "скрипт",
