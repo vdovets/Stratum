@@ -194,6 +194,18 @@ test('economy and updates tabs offer retry after local request error', async () 
   }
 })
 
+test('service buttons and quick menu: aria labels, no new fetch calls', () => {
+  const client = read('client.js')
+  assert.ok(client.includes('data-spiral-service-buttons'))
+  assert.ok(client.includes('data-spiral-quick-menu'))
+  assert.ok(client.includes('Быстрое меню'))
+  assert.ok(client.includes('Сервисные кнопки'))
+  assert.ok(client.includes('aria-current'))
+  assert.ok(client.includes('focus-visible'))
+  assert.ok(client.includes('SERVICE_BUTTONS') && client.includes('QUICK_MENU'))
+  assert.equal((client.match(/fetch\(/g) || []).length, 11)
+})
+
 test('plugins tab groups real registry plugins with search and keeps old tabs', () => {
   const client = read('client.js')
   assert.ok(client.includes("{ id: 'plugins', title: 'Плагины' }"))
