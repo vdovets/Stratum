@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T23:41:03.579Z",
-  "commit": "594fec7f",
+  "generatedAt": "2026-12-21T23:42:56.773Z",
+  "commit": "bc7d64c1",
   "totals": {
     "files": 2547,
-    "bytes": 24100293,
+    "bytes": 24100284,
     "byType": {
       "docs": 1165,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8743910,
+      "docs": 8743901,
       "other": 226715,
       "config": 862020,
       "code": 5990726,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "79cad4ffeb3a027c29ec01f8beae1f6973248e534039af17ff60687b5889dd8b"
+    "hash": "e6678643f76b9e0d95e239405bbb85d864b8b147c71c73b8e737076bea4331f1"
   },
   "modules": [
     {
@@ -6203,8 +6203,8 @@
     {
       "path": "docs/sessions/2026-12-21-gh-automerge.md",
       "type": "docs",
-      "bytes": 3049,
-      "sha256": "05db3c740d2b2b5aabad2127c658ab4f553e111c0e2a80c5ce76e1224dce4c2a"
+      "bytes": 3264,
+      "sha256": "c78143becab0a3cf55ac9786c69d8934068847c31e155971701992e6ae12714e"
     },
     {
       "path": "docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md",
@@ -6354,7 +6354,7 @@
       "path": "docs/sessions/2026-12-22-spiral-dispatcher.md",
       "type": "docs",
       "bytes": 6393,
-      "sha256": "54d9033c645fa4ce89ccce5daa543b3af5a1ba9cc8903c068200b6f7286d8726"
+      "sha256": "c0743b4205214633e4005bb0da14fde3e413cb86d4224beab544bdb30e6d9cc3"
     },
     {
       "path": "docs/sessions/2026-12-22-spiral-e622-removal.md",
@@ -6365,8 +6365,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2538,
-      "sha256": "5c85fe6032ddccec9e8ef37a8f6089d2b90aba368afd7aa95fb43b29e29586b7"
+      "bytes": 2314,
+      "sha256": "19f72a87fbdf72d617151ac66a41260620f68c8012e8ddc713aa5d174f2db852"
     },
     {
       "path": "docs/share-sheet-ios.md",

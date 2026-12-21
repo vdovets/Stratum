@@ -2,9 +2,9 @@
 topic: Диспетчерская: секция «Страж сессий» (0.10.2) — увязка с session-watchdog
 branch: feat/dispatcher-watchdog
 worktree: .agents/worktrees/dispatcher-watchdog
-status: работа
-state: active
-last-touched: 2026-12-21
+status: влито
+state: archived
+last-touched: 2026-12-22
 date: 2026-12-21
 pr: —
 guards: логик 5, навигатор 4, методист 3
@@ -28,6 +28,7 @@ guards: логик 5, навигатор 4, методист 3
 21.12: spiral-home 84/84; pr-ready; check-secrets; inventory/maps — в коммите; pr-ready — перед PR.
 ## Сомнения
 Селектор aria-label*="сессий" проверен тестом, но не в живом DOM — владелец проверит кнопку после рестарта.
+- 22.12: карточка закрыта уборкой E6.23 (старая кнопка «Менеджер сессий» заменена панелью «Диспетчерская»; PR #1134/#1135 влиты).
 ## Публикация
 нет
 ## Дифф
