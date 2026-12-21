@@ -1,6 +1,6 @@
 {
   "name": "@stratum/spiral-home",
-  "version": "0.9.5",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -17,6 +17,7 @@
   "files": [
     "index.js",
     "client.js",
+    "checks.mjs",
     "memory.mjs",
     "selfdev.mjs",
     "scheme.mjs",

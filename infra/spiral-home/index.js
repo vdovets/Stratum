@@ -13,12 +13,15 @@ import { readSelfdev, selfdevSnapshot, addCandidate, setGate, STAGES } from './s
 import { historySnapshot, updatesSnapshot, prepareUpdates, requestUpdate } from './updates.mjs'
 import { dispatcherData, readEditorialQueue } from './dispatcher.mjs'
 import { readAudit } from './audit.mjs'
+import { gateState, gateRun, dietState, guardsFacts, noAiState, noAiCheck } from './checks.mjs'
+
+// бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
 export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.9.5'
+const VERSION = '0.10.0'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -547,5 +550,78 @@ export function apply(ctx, config = {}) {
   ctx.effect?.(() => ctx.connection.fetch.register(genuiAuditRoute), '@stratum/spiral-home: аудит GenUI')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/genui/audit`)
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/editorial`)
-
+  const gateStateRoute = {
+    path: `${ROUTES}/gate/state`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      const r = gateState(root)
+      return json(r.body, r.status)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(gateStateRoute), '@stratum/spiral-home: состояние гейта')
+  const gateRunRoute = {
+    path: `${ROUTES}/gate/run`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      let body = {}
+      try { body = await request.json() } catch { /* пустое тело допустимо */ }
+      const only = Array.isArray(body?.only) ? body.only.map(String).slice(0, 20) : undefined
+      const skip = Array.isArray(body?.skip) ? body.skip.map(String).slice(0, 20) : undefined
+      const r = await gateRun({ root, only, skip, timeoutMs: config.timeoutMs })
+      return json(r.body, r.status)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(gateRunRoute), '@stratum/spiral-home: запуск гейта')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/gate/state и /gate/run`)
+  const dietRoute = {
+    path: `${ROUTES}/diet/state`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      const r = dietState(root)
+      return json(r.body, r.status)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(dietRoute), '@stratum/spiral-home: диета AGENTS')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/diet/state`)
+  const guardsRoute = {
+    path: `${ROUTES}/guards/facts`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      let url
+      try { url = new URL(request.url, 'http://localhost') } catch { return json({ ok: false, error: 'bad-url' }, 400) }
+      const card = url.searchParams.get('card') || ''
+      const session = url.searchParams.get('session') || ''
+      const r = guardsFacts({ root, card, session })
+      return json(r.body, r.status)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(guardsRoute), '@stratum/spiral-home: факты стражей')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/guards/facts`)
+  const noAiStateRoute = {
+    path: `${ROUTES}/noai/state`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      const r = noAiState(root)
+      return json(r.body, r.status)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(noAiStateRoute), '@stratum/spiral-home: состояние красного окна')
+  const noAiCheckRoute = {
+    path: `${ROUTES}/noai/check`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      let body
+      try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json', message: 'тело не JSON' }, 400) }
+      const r = noAiCheck({ root, text: body?.request })
+      return json(r.body, r.status)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(noAiCheckRoute), '@stratum/spiral-home: проверка красного окна')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/noai/state и /noai/check`)
 }

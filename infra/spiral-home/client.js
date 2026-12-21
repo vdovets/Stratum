@@ -21,6 +21,10 @@ window.__ModuleLoader__.load({
     const AUDIT_API = '/api/stratum-spiral-home/audit'
     const GENUI_API = '/api/dsh-genui/prompt'
     const GENUI_AUDIT_API = '/api/stratum-spiral-home/genui/audit'
+    const GATE_API = '/api/stratum-spiral-home/gate'
+    const DIET_API = '/api/stratum-spiral-home/diet/state'
+    const GUARDS_API = '/api/stratum-spiral-home/guards/facts'
+    const NOAI_API = '/api/stratum-spiral-home/noai'
     const SESSIONS_API = '/api/session/list'
     const REFRESH_MS = 60_000
     const TABS = [
@@ -961,23 +965,39 @@ window.__ModuleLoader__.load({
       const [win, setWin] = useState(null)
       const [noAiError, setNoAiError] = useState('')
       const [noAiBusy, setNoAiBusy] = useState(false)
+      const [diet, setDiet] = useState(null)
+      const [facts, setFacts] = useState(null)
+      const [factsBusy, setFactsBusy] = useState(false)
       async function load() {
-        try { const j = await getJson('/api/stratum-one-gate/state'); setGate(j.last || null); setGateError('') } catch (err) { setGateError(err.message) }
-        try { const j = await getJson('/api/stratum-no-ai/state'); if (j.window) setWin(j.window); if (!text && j.request) setText(j.request) } catch (err) { setNoAiError(err.message) }
+        try { const j = await getJson(GATE_API + '/state'); setGate(j.last || null); setGateError('') } catch (err) { setGateError(err.message) }
+        try { const j = await getJson(NOAI_API + '/state'); if (j.window) setWin(j.window); if (!text && j.request) setText(j.request) } catch (err) { setNoAiError(err.message) }
+        try { const j = await getJson(DIET_API); setDiet(j) } catch { setDiet(null) }
       }
       useEffect(() => { load() }, [])
       async function run(only) {
         setBusy(true); setGateError('')
-        try { setGate(await postJson('/api/stratum-one-gate/run', only ? { only } : {})) } catch (err) { setGateError(err.message) } finally { setBusy(false) }
+        try { setGate(await postJson(GATE_API + '/run', only ? { only } : {})) } catch (err) { setGateError(err.message) } finally { setBusy(false) }
       }
       async function check() {
         setNoAiBusy(true); setNoAiError('')
-        try { const j = await postJson('/api/stratum-no-ai/check', { request: text }); setWin(j.window) } catch (err) { setNoAiError(err.message) } finally { setNoAiBusy(false) }
+        try { const j = await postJson(NOAI_API + '/check', { request: text }); setWin(j.window) } catch (err) { setNoAiError(err.message) } finally { setNoAiBusy(false) }
+      }
+      async function gather() {
+        setFactsBusy(true); setFacts(null)
+        try { setFacts(await getJson(GUARDS_API)) } catch (err) { setFacts({ ok: false, error: err.message }) } finally { setFactsBusy(false) }
       }
       const result = gate && gate.result ? gate.result : (gate && gate.total != null ? gate : null)
+      const dietA = diet && diet.ok ? diet.analysis : null
+      const factRows = facts && facts.ok && facts.facts ? [
+        ['Карточка', String(facts.facts.cardPath || '—') + (Array.isArray(facts.facts.cardErrors) && facts.facts.cardErrors.length ? ' · ошибки: ' + facts.facts.cardErrors.join('; ') : '') + ' · пункт «Портал» в плане: ' + (facts.facts.planPortal ? 'есть' : 'НЕТ')],
+        ['Портал', facts.facts.portal && facts.facts.portal.ok ? 'зелёный' : 'КРАСНЫЙ'],
+        ['Ссылки', facts.facts.links && facts.facts.links.ok ? 'зелёные' : 'КРАСНЫЕ'],
+        ['Простыми словами', facts.facts.blocks ? `шагов ${facts.facts.blocks.steps}, строк ${facts.facts.blocks.blocks}, без полной пары ${Array.isArray(facts.facts.blocks.unchecked) ? facts.facts.blocks.unchecked.length : 0}` : 'журнал сессии не найден'],
+        ['Дерево', String(facts.facts.status || 'чисто')],
+      ] : []
       return h('section', { style: S.section, 'data-spiral-checks': true },
         h('h2', { style: S.h2 }, 'Проверки'),
-        h('p', { style: S.meta }, 'Бывший «Гейт» и проверка без ИИ — в одном месте. Простые названия: проверка системы и красное окно.'),
+        h('p', { style: S.meta }, 'Бывшие «Гейт», «Красное окно», «Диета AGENTS» и «Факты стражей» — в одном месте. Без модели и без сети.'),
         h('h3', { style: S.h3 }, 'Проверка системы одним вызовом'),
         h('p', { style: S.meta }, 'Проверяет тесты плагинов, секреты, ссылки, каталог, реестр, бюджет, память, сессии, портал и AGENTS. Без модели и без сети.'),
         h('div', { style: S.buttons },
@@ -1001,6 +1021,20 @@ window.__ModuleLoader__.load({
         noAiError ? h('p', { style: S.error, role: 'alert' }, noAiError) : null,
         win ? h('div', { style: S.gateBox }, NO_AI_FIELDS.map(([key, label]) => h('div', { key, style: { display: 'grid', gridTemplateColumns: '150px 1fr', gap: '8px' } },
           h('span', { style: S.label }, label), h('span', { style: S.noteText }, String(win[key] ?? '—'))))) : h('p', { style: S.empty }, 'Введите просьбу — окно покажет вердикт, затрату и путь без ИИ.'),
+        h('h3', { style: S.h3 }, 'Диета AGENTS.md'),
+        h('p', { style: S.meta }, 'Недельный страж главного файла правил: размер, разделы и тренд — детерминированный отчёт, без модели.'),
+        dietA ? h('div', null,
+          h('p', { style: S.status }, `🧮 ${dietA.bytes} байт ≈ ${dietA.tokens} токенов, ${dietA.lines}/${dietA.maxLines} строк, ${dietA.sections} разделов — ${dietA.ok ? 'в норме' : 'РАЗДУТ'}`),
+          diet.report ? h('pre', { style: { ...S.code, whiteSpace: 'pre-wrap', marginTop: '8px' } }, diet.report) : null,
+        ) : h('p', { style: S.empty }, 'Нет данных — AGENTS.md не прочитан или маршрут недоступен.'),
+        h('h3', { style: S.h3 }, 'Факты для стражей'),
+        h('p', { style: S.meta }, 'Детерминированный бриф Логика, Навигатора и Методиста: карточка, портал, ссылки, «Простыми словами», дифф — собрано скриптом, судит только модель.'),
+        h('div', { style: S.buttons },
+          h('button', { type: 'button', style: S.button, disabled: factsBusy, onClick: gather }, factsBusy ? 'Собираю…' : 'Собрать факты'),
+        ),
+        facts && !facts.ok ? h('p', { style: S.error, role: 'alert' }, facts.error || 'не удалось собрать факты') : null,
+        facts && facts.ok && facts.facts ? h('div', { style: S.gateBox }, factRows.map(([label, value]) => h('div', { key: label, style: { display: 'grid', gridTemplateColumns: '150px 1fr', gap: '8px' } },
+          h('span', { style: S.label }, label), h('span', { style: S.noteText }, String(value))))) : null,
       )
     }
 
@@ -1997,7 +2031,7 @@ window.__ModuleLoader__.load({
         : tab === 'history' ? h(HistoryTab, { history: snapshot && snapshot.history })
         : h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset }),
         h('footer', { style: S.foot },
-          'Spiral UI v' + ((snapshot && snapshot.version) || '—') + ' · снимок /state (+ history); экономия /api/stratum-token-tweaks и /api/stratum-spiral-home/economy; проверки /api/stratum-one-gate и /api/stratum-no-ai; переход /api/stratum-session-handoff; саморазвитие, блок-схема и обновления — /api/stratum-spiral-home/selfdev, /scheme, /updates.'),
+          'Spiral UI v' + ((snapshot && snapshot.version) || '—') + ' · снимок /state (+ history); экономия /api/stratum-token-tweaks и /api/stratum-spiral-home/economy; проверки /api/stratum-spiral-home/gate, /noai, /diet и /guards; переход /api/stratum-session-handoff; саморазвитие, блок-схема и обновления — /api/stratum-spiral-home/selfdev, /scheme, /updates.'),
       )
     }
 

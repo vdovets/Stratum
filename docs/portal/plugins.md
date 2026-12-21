@@ -28,7 +28,7 @@
 | `@stratum/dsh-plane-mcp` | 0.1.0 | MCP-мост Plane CE (наш Планер) | `plane-mcp` |
 | `@stratum/dsh-laptop-mcp` | 0.1.0 | MCP-мост к ноутбуку: сенсор Perplexity через прокси, 4 инструмента | `laptop-mcp` |
 | `@stratum/registry` | 0.1.0 | окно «Реестр тем» в шапке сессии: папки, флаги, ссылки в темы, счётчики «действия / неполные»; данные — `GET /registry.json` моста через серверный прокси `/api/stratum-registry/state`, без токена в браузере | `stratum-registry` |
-| `@stratum/spiral-home` | 0.9.3 (в main и в live после рестарта DSH 16:54:44Z 18.12; см. `docs/history/2026-12-18-spiral-093-portal-1471.md`) | Spiral UI в вебе: план, заявки, заметки, события, плагины, финансы, «Твики → Пресеты», «Память», «Редакция», «Без ИИ» (R-27), «Экономия», «Проверки», «Обновления», «Саморазвитие», «Блок-схема», «Скрипты», «Журнал изменений», «Переход»; кнопка «Диспетчерская» (read-only `/dispatcher`) | `stratum-spiral-home` |
+| `@stratum/spiral-home` | 0.10.0 (в main; в live — после выкладки и рестарта) | Spiral UI в вебе: план, заявки, заметки, события, плагины, финансы, «Твики → Пресеты», «Память», «Редакция», «Без ИИ» (R-27), «Экономия», «Проверки» (бывшие «Гейт», «Красное окно», «Диета AGENTS», «Факты стражей» — маршруты `/api/stratum-spiral-home/gate|diet|guards|noai`), «Обновления», «Саморазвитие», «Блок-схема», «Скрипты», «Журнал изменений», «Переход»; кнопка «Диспетчерская» (read-only `/dispatcher`) | `stratum-spiral-home` |
 | `@stratum/session-folders` | 0.1.0 | складные виртуальные папки сессий в сайдбаре (включая открытые): реестр в `$DSH_HOME/storages/session-folders.json`, меню «В папку» | `stratum-session-folders` |
 
 Снимок профиля `web` на 14.12: **13 собственных пакетов**; версии — из их `package.json`.
@@ -437,4 +437,6 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 
 `@stratum/spiral-home` 0.9.5: в «Твиках» — глобальный GenUI-тир Off/Mini/Standard/Plus через `/api/dsh-genui/prompt`, с подтверждением и предупреждением о сбросе prefix-кэша.
 Смена тира пишет аудит в `var/spiral/genui-tier.jsonl`; точная цена — по `token-report`, без выдуманных чисел.
-Per-session и перенос обёрток one-gate/agent-diet/spiral-guards/no-ai-window — отдельные шаги (E6.13 шаг 2 и E6.22), не выданы за сделанные.
+Per-session — отдельный шаг (E6.13 шаг 2), не выдан за сделанный.
+E6.22: консольные проверки четырёх обёрток перенесены в Spiral UI 0.10.0 — маршруты `/api/stratum-spiral-home/gate/{state,run}`, `/diet/state`, `/guards/facts`, `/noai/{state,check}` на ядрах прежних обёрток (новый модуль `infra/spiral-home/checks.mjs`); вкладка «Проверки» сводит «Гейт», «Красное окно», «Диету AGENTS» и «Факты стражей».
+Обёртки остаются в live-профиле до проверки и отдельного «да» на удаление; авто-хук красного окна (`agent/pre-step`) остаётся в `dsh-no-ai-window` и переносится тем же PR, что и удаление обёрток. Тесты spiral-home — 81, тесты обёрток не тронуты.
