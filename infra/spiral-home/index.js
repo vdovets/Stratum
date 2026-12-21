@@ -19,6 +19,7 @@ import { gateState, gateRun, dietState, guardsFacts, noAiState, noAiCheck } from
 import { buildWindow, formatWindow } from './noai.mjs'
 import { listMcpServers, toggleMcpServer, gatewayAdminBase } from './mcp-servers.mjs'
 import { loadReglament } from './reglament.mjs'
+import { loadModelsHealth } from './e620.mjs'
 
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
@@ -26,7 +27,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.10.8'
+const VERSION = '0.10.9'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -819,5 +820,14 @@ export function apply(ctx, config = {}) {
     },
   }
   ctx.effect?.(() => ctx.connection.fetch.register(reglamentProposeRoute), '@stratum/spiral-home: draft-PR юнита')
-  ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/reglament и /reglament/propose`)
+  const modelsHealthRoute = {
+    path: `${ROUTES}/models-health`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      try { return json({ ok: true, version: VERSION, ...loadModelsHealth(root) }) } catch (e) { return json({ ok: false, error: 'models-health', message: String((e && e.message) || e) }, 500) }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(modelsHealthRoute), '@stratum/spiral-home: модели/кэш/скиллы')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/reglament, /reglament/propose и /models-health`)
 }
