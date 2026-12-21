@@ -1,7 +1,7 @@
 ---
 topic: Страж брошенных сессий DSH (session-watchdog); анализ остановок чата
-branch: feat/session-watchdog
-worktree: .agents/worktrees/session-watchdog
+branch: docs/owner-wishes-2112
+worktree: .agents/worktrees/owner-wishes-2112
 status: работа
 state: active
 last-touched: 2026-12-21
