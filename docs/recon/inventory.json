@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T16:59:02.153Z",
-  "commit": "93e43c67",
+  "generatedAt": "2026-12-21T16:59:30.452Z",
+  "commit": "0b1b4ab8",
   "totals": {
     "files": 2451,
-    "bytes": 22547049,
+    "bytes": 22546400,
     "byType": {
       "docs": 1143,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8622295,
+      "docs": 8621646,
       "other": 225645,
       "config": 840676,
       "code": 4597070,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "97b4753afe739e4dce10642fdd8413f450f7714609bad61ad102143d561fb73b"
+    "hash": "1b27d45f812e7834a04d887aed4f919e7fc391100bc8f0d8c1ec6a08d849dc50"
   },
   "modules": [
     {
@@ -6155,8 +6155,8 @@
     {
       "path": "docs/sessions/2026-12-21-finance-extras.md",
       "type": "docs",
-      "bytes": 9609,
-      "sha256": "9bf3c06efc33cebbc785b08054a3f947f389c2bc48ace183b839858e690b2758"
+      "bytes": 8960,
+      "sha256": "c800433a634fe4894df190d63a15119dd4979896055b47603d6fe49b1d97ee47"
     },
     {
       "path": "docs/sessions/2026-12-21-gh-automerge.md",
