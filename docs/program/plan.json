@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-21T17:50:00.000+03:00",
+  "updated": "2026-12-21T18:05:00.000+03:00",
   "owner": "владелец",
-  "current": "E6.22",
-  "next": "E6.13",
+  "current": "E6.13",
+  "next": "E6.14",
   "pulse": {
-    "now": "2026-12-21: E6.13 шаг 1 влит (PR #1125); E6.22 — консольные проверки четырёх обёрток в 0.10.0 (PR #1129, squash f7910800), в PR хвост: Spiral UI 0.10.3 переносит авто-хук красного окна в spiral-home, скрипт scripts/dsh-remove-spiral-wrappers.mjs снимает 4 обёртки с бэкапом/откатом; live-профиль не тронут до отдельного «да»; E6.13 шаг 2 per-session, E6.21, контроль C — долги; DSH 0.3, расписание и чужие сессии не трогаем",
-    "next": "E6.22 · после «да» — выложить Spiral UI 0.10.3, снять 4 обёртки из live-профиля, рестарт и проверка; затем E6.13 шаг 2 (per-session) и E6.14 MCP-шлюз",
+    "now": "2026-12-21: E6.22 закрыт — Spiral UI 0.10.3 в live (PR #1145, squash 9e3e27b3, рестарт verify ok): авто-хук красного окна в spiral-home (дедуп source.kind, var/no-ai/last.json), 4 обёртки сняты из live-профиля (scripts/dsh-remove-spiral-wrappers.mjs --apply 20261221-e622-wrappers; статус 0/0/0; бэкапы есть), проверки/вкладка «Проверки» работают; следующий — E6.13 шаг 2 (per-session GenUI), затем E6.14 MCP-шлюз; DSH 0.3, расписание и чужие сессии не трогаем",
+    "next": "E6.13 шаг 2 (per-session GenUI); затем E6.14 MCP-шлюз",
     "last_full_run": "2026-12-14",
     "note": "Spiral UI — один дом: Spiral UI; новые блоки A–L из файлов владельца сведены в docs/spiral-ui-plan.md; глобальный шлюз — отдельный сервис только если нужен процесс; вкладка/итог в плане."
   },
@@ -1055,9 +1055,9 @@
         {
           "id": "E6.22",
           "title": "Spiral UI: свести обёртки в один консольный плагин",
-          "status": "doing",
+          "status": "done",
           "gate": "После E6.13 шага 1 и отдельного «да»: перенести read-only маршруты/вкладки one-gate, agent-diet, spiral-guards, no-ai-window в spiral-home; не удалять работающие плагины до переноса и проверки; no-ai-window runtime-хук не ломать; тесты на каждый перенос; удаление дублей из live-профиля — только после бэкапа и «да».",
-          "summary": "Код влит (PR #1129, squash f7910800; Spiral UI 0.10.0): маршруты gate/diet/guards/noai в spiral-home + вкладка «Проверки» с четырьмя консольными проверками. 21.12, хвост (PR, Spiral UI 0.10.3): авто-хук красного окна agent/pre-step перенесён в spiral-home (локальное ядро noai.mjs, дедуп по source.kind, галка stepNoAiSummary), добавлен скрипт scripts/dsh-remove-spiral-wrappers.mjs (бэкап/проверка/авто-откат, rollback) и тесты; live-профиль не тронут до отдельного «да»; не смешивать с E6.13 per-session.",
+          "summary": "Код влит (PR #1129, Spiral UI 0.10.0): маршруты gate/diet/guards/noai в spiral-home + вкладка «Проверки». 21.12 хвост закрыт: Spiral UI 0.10.3 в live (PR #1145, squash 9e3e27b3) — авто-хук красного окна agent/pre-step в spiral-home (локальное ядро noai.mjs, дедуп по source.kind, галка stepNoAiSummary, var/no-ai/last.json), 4 обёртки сняты из live-профиля скриптом scripts/dsh-remove-spiral-wrappers.mjs --apply 20261221-e622-wrappers (бэкап inbox/backups/20261221-e622-wrappers-wrappers, остаток 0/0/0); рестарт verify ok (0.10.3, pub 401, правила 30, скилы 14, задачи 35); красное окно приходит один раз; живой дедуп подтверждён; не смешивать с E6.13 per-session.",
           "why": "Меньше дублей в профиле и один консольный плагин вместо четырёх обёрток; живой профиль не рискует до переноса.",
           "evidence": [
             "infra/spiral-home/checks.mjs",
@@ -1065,9 +1065,10 @@
             "infra/spiral-home/test/checks.test.mjs",
             "infra/spiral-home/test/noai-hook.test.mjs",
             "scripts/dsh-remove-spiral-wrappers.mjs",
-            "scripts/dsh-remove-spiral-wrappers.test.mjs"
+            "scripts/dsh-remove-spiral-wrappers.test.mjs",
+            "docs/history/2026-12-21-spiral-e622-noai-hook.md"
           ],
-          "check": "тесты spiral-home + старые тесты обёрток; ручная сверка маршрутов; чек-лист live-профиля",
+          "check": "тесты spiral-home 90 + скрипт удаления 2 + старые тесты обёрток; dump-config без 4 обёрток; verify-spiral-0103 ok; --status 0/0/0",
           "flow": [
             "обёртки",
             "маршруты",
