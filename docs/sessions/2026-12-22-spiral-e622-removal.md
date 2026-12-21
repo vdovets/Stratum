@@ -2,7 +2,7 @@
 topic: Spiral UI E6.22 хвост: хук красного окна в spiral-home + скрипт снятия обёрток
 branch: feat/spiral-e622-tail
 worktree: .worktrees/spiral-e622-tail
-pr: —
+pr: #1145
 status: в работе
 state: active
 last-touched: 2026-12-21
