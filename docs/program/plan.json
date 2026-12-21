@@ -1104,7 +1104,7 @@
             "docs/history/2026-12-22-spiral-dispatcher.md",
             "docs/sessions/2026-12-22-spiral-dispatcher.md"
           ],
-          "check": "node --test infra/dsh-spiral-dispatcher/test/*.test.mjs infra/spiral-home/test/*.test.mjs scripts/session-dispatcher.test.mjs (129/129); live: рестарт-verify, GET /state 0.12.0, GET /dispatcher, POST /manage-session/api/session-catalog|favorites-list, отсутствие старой панели/кнопки; старое удалить",
+          "check": "node --test infra/dsh-spiral-dispatcher/test/*.test.mjs infra/spiral-home/test/*.test.mjs scripts/session-dispatcher.test.mjs (129/129); live: рестарт-verify, GET /state 0.12.0, GET /dispatcher, POST /spiral-dispatcher/api/session-catalog|favorites-list, отсутствие старой панели/кнопки; старое удалить",
           "flow": [
             "скелет сессий",
             "очередь",

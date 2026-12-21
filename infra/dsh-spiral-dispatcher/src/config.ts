@@ -48,7 +48,7 @@ export const STEWARD_SETTINGS_NAMESPACE = 'manage-session'
 export const STEWARD_ENTRY_ID = 'dsh-manage-session'
 
 /** host 路由前缀（管理 + 体检，方法名一律 `session-*`）。 */
-export const STEWARD_API_PREFIX = '/manage-session/api'
+export const STEWARD_API_PREFIX = '/spiral-dispatcher/api'
 /**
  * 本插件版本（与 package.json / dsh.plugin.json 同值）。
  *

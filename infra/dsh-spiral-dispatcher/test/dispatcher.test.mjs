@@ -25,7 +25,7 @@ test('client bundle: новая личность, вкладка «Очеред�
   assert.match(s, /data-dispatcher-filter/)
   assert.match(s, /const MANAGER_PANEL_ID = "spiral-dispatcher"/)
   assert.doesNotMatch(s, /runAutopilot|autopilot/i, 'панель не запускает автопилот')
-  assert.match(s, /\/manage-session\/api/, 'контракт API скелета сохранён')
+  assert.match(s, /\/spiral-dispatcher\/api/, 'контракт API скелета сохранён')
 })
 
 function fakeDocument(lang = 'ru') {

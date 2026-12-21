@@ -45,7 +45,7 @@
 ## Live
 - Пока не выложено; после установки нового плагина и удаления `dsh-manage-session`
   записать сюда рестарт-verify, GET `/state` (Spiral UI 0.12.0), GET `/dispatcher`,
-  POST `/manage-session/api/session-catalog` и `/session-history-favorites-list`,
+  POST `/spiral-dispatcher/api/session-catalog` и `/session-history-favorites-list`,
   проверку отсутствия старой панели и кнопки в шапке.
 
 ## Откат

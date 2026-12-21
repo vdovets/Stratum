@@ -150,7 +150,7 @@ const STEWARD_SETTINGS_NAMESPACE = "manage-session";
 /** 侧边栏入口 id（客户端注册 id）。 */
 const STEWARD_ENTRY_ID = "dsh-manage-session";
 /** host 路由前缀（管理 + 体检，方法名一律 `session-*`）。 */
-const STEWARD_API_PREFIX = "/manage-session/api";
+const STEWARD_API_PREFIX = "/spiral-dispatcher/api";
 /**
 * 本插件版本（与 package.json / dsh.plugin.json 同值）。
 *
@@ -2992,7 +2992,7 @@ function prescribe(report, dshHome) {
 		} else if (pkg === "core") lines.push("# 1) 产出方是内置包，请升级 DSH 本体后在 issue 中附上体检报告");
 		else lines.push("# 1) 归属未知：请人工核对宿主日志里 \"not lossless JSON\" 前的投影 key");
 		lines.push("# 2) 隔离陈旧投影缓存记录（可逆，会提示重启宿主重折叠）");
-		lines.push(`#    POST /manage-session/api/session-health-repair {"sessionId":"${report.sessionId}"}`);
+		lines.push(`#    POST /spiral-dispatcher/api/session-health-repair {"sessionId":"${report.sessionId}"}`);
 		lines.push("# 3) 重启宿主后重跑体检，确认 lossless-json 转 ok");
 		return lines;
 	}
@@ -3000,7 +3000,7 @@ function prescribe(report, dshHome) {
 	if (isActionable(cache?.level)) {
 		lines.push(`# 投影缓存异常：${cache?.evidence ?? "未知"}`);
 		lines.push("# 1) 先隔离陈旧记录，再重启宿主让其重折叠");
-		lines.push(`#    POST /manage-session/api/session-health-repair {"sessionId":"${report.sessionId}"}`);
+		lines.push(`#    POST /spiral-dispatcher/api/session-health-repair {"sessionId":"${report.sessionId}"}`);
 	}
 	if (gate("cold-read")?.level === "fail") lines.push("# 会话仍处于 open step：请等待宿主结算（不要硬改日志），必要时重启宿主后重新体检");
 	if (lines.length === 0) {
@@ -5872,6 +5872,6 @@ function apply(ctx, config = {}) {
 				});
 			}
 		}
-	}), "dsh-manage-session: /manage-session/api route");
+	}), "dsh-manage-session: /spiral-dispatcher/api route");
 }
 export { Config, DEFAULT_CONFIG, HEALTH_METHODS, HISTORY_METHODS, HealthCache, ROW_ACTION_METHODS, SOURCE_MIGRATE_BACKUP_SUFFIX, STEWARD_API_PREFIX, STEWARD_SETTINGS_NAMESPACE, V4_HOST_MIN, apply, archiveArchiveFile, archiveHistory, assessRepair, backupFilesIn, buildProjectionOwnerIndex, buildSessionReport, classifyGenerationFilename, countCorpus, createAttributor, decodeSessionLogBytes, decodeSessionLogFile, dirSize, discoverSessions, editWorkspaceDocument, findSession, findSessionLog, firstLosslessViolation, gateColdRead, gateGeneration, gateLogIntegrity, gateLosslessJson, gateProjectionCache, gateSourceKind, generationLogFilename, handleMethod, indexSessionDirs, inject, isLossless, isMigrationStagingFilename, isSafeChild, isSourceMigrateBackupName, latestArtifactMtime, listHistory, listWorkspaces, locateSessionUsage, methodEnabled, migrateLegacySource, migrateSessionSourceKind, moveSessionToWorkspace, moveSessionsToWorkspace, parseGenerationLogFilename, prescribe, projCacheRootFor, pruneArchiveFile, pruneHistory, purgeHistory, quarantineProjectionCache, readArchiveSet, readProjectionCache, readSessionGenerations, readSourceKindFacts, readTailFacts, renameSessionViaHost, scanSessions, scanZstdFrames, serveCatalogStream, sessionPriority, sessionsRootFor };
