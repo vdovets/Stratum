@@ -269,7 +269,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-32 `@stratum/deferred-tools` | 0.3.0 | 🕓 | deferred loading для Flash: hot + `tool_search` + твики; 7/7; установка/рестарт — долг |
 | PL-33 `@stratum/spiral-guards` | 0.1.0 | 🕓 | live-плагин; маршрут фактов ok после синхронизации /workspace |
 | PL-34 `@stratum/token-tweaks` | 0.2.0 | 🕓 | галки экономии + вкладка «ИИ-разгрузка»: handoff/долги/факты/объяснения/отчёт, таймаут/фолбэк; live после мержа |
-| PL-35 `@stratum/session-handoff` | 0.2.5 | 🕓 | handoff-карточка docs/sessions ≤40 строк + короткий промт, бюджет 65% (источник — журнал; token-meter нет), restore по файлу; тесты 13/13; в PR (E6.16) |
+| PL-35 `@stratum/session-handoff` | 0.2.5 | ✅ | handoff-карточка docs/sessions ≤40 строк + короткий промт, бюджет 65% (источник — журнал; token-meter нет), restore по файлу; тесты 13/13; в live 21.12 (PR #1153) |
 | PL-36 `@stratum/one-gate` | 0.1.0 | 🕓 | один вызов на все локальные проверки, без модели; пакет `infra/dsh-one-gate`; установка/рестарт — после мержа |
 | PL-37 `@stratum/memory-local` | 0.1.0 | ✅ | инструмент `memory_search`: локальный FTS5/BM25 по docs/карточкам/inbox/recall; пакет `infra/dsh-memory-local`, в пресетах; установлен 16.12, `DETAIL.md`/`LICENSE` — 17.12; живой `memory_search` — после рестарта DSH |
 | PL-38 `@stratum/vision-guard` | 0.1.0 | 🕓 | runtime-барьер vision: read_image скрыт/запрещён, image-блоки → OCR-текст, allow файл/маршрут/галка visionGuard; тесты 5/5; staging, активация в тихое окно |
