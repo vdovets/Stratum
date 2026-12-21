@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T15:10:28.954Z",
-  "commit": "9650de3a",
+  "generatedAt": "2026-12-21T15:12:22.418Z",
+  "commit": "a2fcaaf8",
   "totals": {
     "files": 2404,
-    "bytes": 22143461,
+    "bytes": 22144403,
     "byType": {
       "docs": 1127,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 104
     },
     "typeBytes": {
-      "docs": 8443265,
+      "docs": 8444207,
       "other": 225645,
       "config": 814264,
       "code": 4460926,
@@ -28,7 +28,7 @@
     "modules": 39,
     "codeModules": 30,
     "pages": 69,
-    "entities": 388,
+    "entities": 389,
     "entityByType": {
       "ST": 23,
       "DM": 36,
@@ -41,11 +41,11 @@
       "PR": 76,
       "DC": 130,
       "EX": 12,
-      "PL": 38,
+      "PL": 39,
       "EN": 5,
       "RC": 10
     },
-    "hash": "67a76bf0bc158b742f60d70c2ec185c2f9c9f9223351b97937c472119e0d4b6f"
+    "hash": "02981a51b289c9170a9645285ab42fc6dadb39daf8f87591928f003378b714b5"
   },
   "modules": [
     {
@@ -505,12 +505,12 @@
       "source": "package"
     },
     {
-      "id": "",
+      "id": "PL-39",
       "name": "@stratum/genui-session",
       "version": "0.1.0",
       "path": "infra/dsh-genui-session",
       "description": "Per-session GenUI prompt tier (Off/Mini/Standard/Plus) without touching the dsh-genui renderer",
-      "status": "",
+      "status": "🕓 2026-12-21: пакет+тесты; в PR #1147, установка/рестарт после мержа (scripts/dsh-genui-session-install.mjs)",
       "files": 5,
       "bytes": 19613,
       "hash": "b2be6d5f07d0d8e380abb1ad462dc022565dbca14d12dfca4f3ea2de8c96a890",
@@ -3617,8 +3617,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 52938,
-      "sha256": "7416af06373968b22f8834e4213e4223e63fa472d3464da364f7e0730fb47564"
+      "bytes": 53259,
+      "sha256": "5594569701a47f8132509ab43d079f38b2573dfbd4235ebc44a7353f92b67181"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3659,8 +3659,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 84406,
-      "sha256": "59779b820074319e9f3703f4d161cb90c4c40d38dc0168f135483ad980598a85"
+      "bytes": 85027,
+      "sha256": "2b631aa836b8a70d33780f12f96cd30e09bdee09b8899ad0565a0263d786e82b"
     },
     {
       "path": "docs/recon/run-report.md",
