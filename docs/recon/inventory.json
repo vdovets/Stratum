@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T05:45:15.093Z",
-  "commit": "29ec09b3",
+  "generatedAt": "2026-12-21T05:47:21.038Z",
+  "commit": "55bbbfd4",
   "totals": {
     "files": 2360,
-    "bytes": 21894561,
+    "bytes": 21894256,
     "byType": {
       "docs": 1106,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8337583,
+      "docs": 8337278,
       "other": 225645,
       "config": 806566,
       "code": 4367808,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "005f4c5596ee3c7f3e7caad1313de2cb06ef08d8cc23f028920e13facd831d87"
+    "hash": "58524eae6a62d06066607e1ea634c19adba2e54e6ed234f218e5a03203b6aa5a"
   },
   "modules": [
     {
@@ -6047,8 +6047,8 @@
     {
       "path": "docs/sessions/2026-12-21-spiral-reconnect.md",
       "type": "docs",
-      "bytes": 3323,
-      "sha256": "b401a7f69cf40c9e4007fa4ef8c9beb4e3d3875be3712bf904372bd0a72af234"
+      "bytes": 3018,
+      "sha256": "ea84029c20094129452a1682a5f6f58deaad9aef8fc93b2bfbfaccda89d9e18c"
     },
     {
       "path": "docs/sessions/active.md",
