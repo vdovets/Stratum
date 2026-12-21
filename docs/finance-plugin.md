@@ -1,9 +1,6 @@
 # Финансовый плагин `@stratum/spiral-finance` (PL-29)
 
-Статус: **ядро P0 и UI-вкладка готовы** (ядро 0.1.0, Spiral UI 0.4.0):
-вкладка «Финансы», маршрут `/api/stratum-spiral-home/finance`, официальный прайс
-DeepSeek/OpenRouter и балансы DeepSeek/OpenRouter через секреты хоста. Установка
-и рестарт DSH для host-части, бюджет/алерты, ROI и аномалии — следующие срезы E6.2; живой профиль пока не перезапускался.
+Статус: **E6.2 закрыт 21.12.2026 — live Spiral UI 0.11.0** (ядро @stratum/spiral-finance 0.1.0, PR #1163/#1164): вкладка «Финансы», маршрут `/api/stratum-spiral-home/finance`, официальный прайс DeepSeek/OpenRouter с автообновлением и таймером `finance-prices.timer`, балансы DeepSeek/OpenRouter через секреты хоста (best-effort), бюджет/алерты (без бюджета — «не задан», 2× медианы — ориентир 0019), ROI/эффект кэша (плагин — «не измерено» без baseline), аномалии >2× медианы, экспорт CSV/JSON по периодам МСК (`GET /finance/export`), честные пустые; профиль перезапущен (verify ok ts 16:56:11Z pub 401), живые балансы DeepSeek и OpenRouter получены (hasData true, errors []).
 
 ## Что регистрируем
 
@@ -218,3 +215,9 @@ DeepSeek/OpenRouter и балансы DeepSeek/OpenRouter через секре�
 - Live 21.12: Spiral UI 0.11.0 в live (PR https://github.com/vdovets/Stratum/pull/1163, squash `93e43c67`, рестарт verify ok ts 16:56:11Z pub 401); `GET /finance` 200 — pricing.checkedAt 2026-12-21/lastSuccessAt 16:49:59.183Z/sources ok/status ok, extras.budget «не задан» (referenceUsd 17.314318, 2× медианы), pluginEffect «не измерено», anomaliesCount 228 на снимке 16.12; снимок обновлён (`cli.mjs`): 2026-12-21T16:56:31Z, 1167 сессий, $449.3893, cacheSavingsUsd 11019.357 (эффект кэша, оценка); `GET /finance/export` CSV 200 text/csv (`date_msk`) и JSON 200 (`meta.period.timezone Europe/Moscow`); таймер `finance-prices.timer` enabled/active (05:10 UTC = 08:10 МСК); бэкап 0.10.9 `.cache/backups/20261221-spiral-home-0110/spiral-home`; откат — бэкап + рестарт, таймер disable, цены из git.
 
 - После обновления снимка API: generatedAt 2026-12-21T16:56:31.463Z, 1167 сессий, $449.3893, cacheSavingsUsd 11019.357, anomaliesCount 319, budget.spentUsd 449.3893, referenceUsd 19.45945, reglamentShare 0.102, subagentsShare 0.408, unpriced 0.
+
+## E6.2 — закрытие (21.12.2026)
+- Live: Spiral UI 0.11.0 (PR https://github.com/vdovets/Stratum/pull/1163, squash `93e43c67`; closure #1164 `016e2382`), рестарт verify ok ts 16:56:11Z pub 401; бэкап 0.10.9 `.cache/backups/20261221-spiral-home-0110/spiral-home`.
+- Автоцены/таймер: `finance-prices.timer` enabled/active (05:10 UTC = 08:10 МСК); `--apply` 17:27:50.709Z: ok=true, checkedAt 2026-12-21, changed 0, errors []; DeepSeek peak-цены без изменений, OpenRouter deepseek-v4.1-flash-1214 0.034/0.0165/0/0.6, qwen4-35b-a3b 0.02/0/0/0.15; fallback — последний прайс + `var/finance/prices-update-status.json`.
+- Снимок: 2026-12-21T17:26:43.266Z, 1167 сессий, 36 642 646 590 токенов, стоимость $449.4886, unpriced 0, byModel 5, cacheSavingsUsd 11021.926 (эффект кэша, оценка). API `/finance` 200: pricing.checkedAt 2026-12-21/sources ok/status ok; extras.budget «не задан»/referenceUsd 19.45945, pluginEffect «не измерено»; живые балансы DeepSeek и OpenRouter — hasData true, errors []. `/finance/export` CSV 200 text/csv (`id,date_msk,...`), JSON 200 `meta.period.timezone Europe/Moscow`.
+- Тесты 122/122 (Spiral 104 + finance 10 + scripts 8); `code-review-loop --check` — 27 модулей, чисто; E6.2 status done, current E6.3, next E6.4.
