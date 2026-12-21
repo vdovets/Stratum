@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Gestore sessioni",
+    "description": "Una console per sessioni attive e archiviate (sfoglia, filtra, preferiti, archivia/ripristina, pulizia in blocco, elimina) e controllo di salute. La voce usa lo slot strumenti in alto nella barra laterale, altrimenti il piè di pagina. Nessuna ricerca propria, nessuna dipendenza DRS."
+  }
+}

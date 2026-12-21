@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Gestionnaire de sessions",
+    "description": "Une console pour les sessions actives et archivées (parcourir, filtrer, favoris, archiver/désarchiver, nettoyage par lot, supprimer) et un bilan de santé. L’entrée privilégie l’emplacement d’outils en haut de la barre latérale, sinon le pied. Pas de recherche propre, aucune dépendance DRS."
+  }
+}

@@ -6,7 +6,7 @@
   },
   "ui": {
     "labels": {
-      "subtitle": "Дом проекта",
+      "subtitle": "Математика внутри",
       "serviceGroup": "Сервисные кнопки",
       "quickMenuAria": "Быстрое меню",
       "quickMenuTitle": "Быстрое меню",
@@ -32,7 +32,6 @@
       "selfdev": "Саморазвитие",
       "scheme": "Блок-схема",
       "scripts": "Скрипты",
-      "map": "Живая схема",
       "memory": "Память",
       "plugins": "Плагины",
       "finance": "Финансы",
@@ -43,7 +42,6 @@
       "history": "Журнал изменений",
       "handoff": "Переход",
       "tweaks": "Твики",
-      "noai": "Без ИИ",
       "editorial": "Редакция"
     },
     "hints": {

@@ -44,7 +44,7 @@
   {
     "id": "script:session-dispatcher",
     "kind": "админ-операция",
-    "title": "Диспетчер сессий: автопилот --run",
+    "title": "Диспетчер сессий: очередь и долги (автопилот отключён)",
     "entry": "scripts/session-dispatcher.mjs"
   }
 ]

@@ -95,15 +95,15 @@ test('client factory registers real sidebar and main slots', async () => {
     assert.equal(typeof main.component, 'function')
     const tree = main.component()
     assert.ok(JSON.stringify(tree).includes('Плагины'))
-    assert.ok(JSON.stringify(tree).includes('Живая схема'))
+    assert.ok(JSON.stringify(tree).includes('Математика внутри'))
   } finally {
     globalThis.window = previous
   }
 })
 
-test('Spiral UI has browser-like tabs and a live map from the snapshot', () => {
+test('Spiral UI has browser-like tabs and the planet brand', () => {
   const client = read('client.js')
-  assert.ok(client.includes('Живая схема'))
+  assert.ok(!client.includes('Живая схема'), 'карта плана была дублем Обзора и убрана')
   assert.ok(client.includes("role: 'tablist'"))
   assert.ok(client.includes('data-spiral-map'))
   assert.ok(client.includes("setTab(item.id)"))
@@ -124,7 +124,7 @@ test('active tab is stored in the URL (?tab=...) and restored on load', async ()
   const writes = []
   globalThis.window = {
     __ModuleLoader__: { load: (module) => { loaded = module } },
-    location: { href: 'https://agents.offlinenet.io/?tab=noai', search: '?tab=noai' },
+    location: { href: 'https://agents.offlinenet.io/?tab=economy', search: '?tab=economy' },
     history: { replaceState: (_state, _title, url) => writes.push(url) },
   }
   try {
@@ -137,7 +137,7 @@ test('active tab is stored in the URL (?tab=...) and restored on load', async ()
       useState: (value) => [value, () => {}],
     }
     const plugin = loaded.factory(() => React)
-    assert.equal(plugin.__test.tabFromLocation(), 'noai')
+    assert.equal(plugin.__test.tabFromLocation(), 'economy')
     globalThis.window.location.search = '?tab=bogus'
     assert.equal(plugin.__test.tabFromLocation(), 'overview')
     globalThis.window.location.search = ''
@@ -203,15 +203,15 @@ test('E6.4 i18n: языковой пакет и переключатель бе�
   assert.ok(client.includes('spiral.lang'))
 })
 
-test('service buttons and quick menu: aria labels, same-origin fetch count', () => {
+test('вкладки — единственная навигация: дублирующие сервисные кнопки и быстрое меню убраны', () => {
   const client = read('client.js')
-  assert.ok(client.includes('data-spiral-service-buttons'))
-  assert.ok(client.includes('data-spiral-quick-menu'))
-  assert.ok(client.includes('Быстрое меню'))
-  assert.ok(client.includes('Сервисные кнопки'))
-  assert.ok(client.includes('aria-current'))
-  assert.ok(client.includes('focus-visible'))
-  assert.ok(client.includes('SERVICE_BUTTONS') && client.includes('QUICK_MENU'))
+  assert.equal(client.includes('data-spiral-service-buttons'), false)
+  assert.equal(client.includes('data-spiral-quick-menu'), false)
+  assert.equal(client.includes('SERVICE_BUTTONS'), false)
+  assert.equal(client.includes('QUICK_MENU'), false)
+  assert.ok(client.includes('data-spiral-brand'))
+  assert.ok(client.includes('Математика внутри'))
+  assert.ok(client.includes('data-spiral-slogan'))
   assert.equal((client.match(/fetch\(/g) || []).length, 12)
 })
 
@@ -222,7 +222,6 @@ test('plugins tab groups real registry plugins with search and keeps old tabs', 
   assert.ok(client.includes("type: 'search'"))
   assert.ok(client.includes('Открыть в реестре'))
   assert.ok(client.includes('Реестр плагинов пуст или недоступен'))
-  assert.ok(client.includes('Живая схема'))
   assert.ok(client.includes("{ id: 'finance', title: 'Финансы' }"))
   assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 13)
   assert.ok(!client.includes('dangerouslySetInnerHTML'))
@@ -293,8 +292,8 @@ test('new tabs: claims, notes, events, portal, selfdev, scheme, scripts, economy
   assert.match(client, /data-spiral-economy/)
   assert.match(client, /data-spiral-checks/)
   assert.match(client, /data-spiral-handoff/)
-  assert.match(client, /data-spiral-icons/)
-  assert.ok((client.match(/id: '(classic|dense|shell|double)'/g) || []).length === 4, 'four spiral icon variants')
+  assert.equal(client.includes('data-spiral-icons'), false, 'кнопки пиктограмм-спиралей убраны')
+  assert.ok(client.includes('data-spiral-brand') && client.includes('Математика внутри'))
   assert.ok(client.includes('/api/stratum-token-tweaks/state'))
   assert.ok(client.includes("const GATE_API = '/api/stratum-spiral-home/gate'"))
   assert.ok(client.includes("const NOAI_API = '/api/stratum-spiral-home/noai'"))
@@ -312,7 +311,7 @@ test('new tabs: claims, notes, events, portal, selfdev, scheme, scripts, economy
   assert.ok(client.includes('data-spiral-models-health'))
   assert.ok(client.includes('Модели по задачам'))
   assert.ok(client.includes('Кэш-здоровье'))
-  assert.ok(client.includes('Каталог скиллов'))
+  assert.equal(client.includes('Каталог скиллов'), false, 'каталог скиллов живёт во вкладке Скилы, не в Твиках')
   assert.ok(client.includes('data-spiral-finance-extra'))
   assert.ok(client.includes('Бюджет, ROI, аномалии и экспорт'))
   assert.ok(client.includes('Экспорт (периоды МСК)'))

@@ -278,7 +278,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | EN-02 `scripts/preset-report.mjs` | 0.1.0 | 🕓 | цена пресетов в токенах схемы; каталог `presets/catalog.json`, `--check` |
 | EN-03 `scripts/context-budget.mjs` | 0.1.0 | 🕓 | токен-бюджет: AGENTS + скиллы + ядро/MCP; `--check` в CI |
 | EN-05 `scripts/memory-accept-check.mjs` | 0.1.0 | 🕓 | гейт приёмки лёгкой памяти в `pr-ready`; тесты 3/3; force без recall 6/8, с recall 5/8 |
-| EN-04 `scripts/session-dispatcher.mjs` | 0.1.0 | 🕓 | диспетчер сессий: `--inventory/--advice/--check/--run`, долги с исходом, вопросы с TTL; тесты 13/13 |
+| EN-04 `scripts/session-dispatcher.mjs` | 0.1.0 | 🕓 | диспетчер сессий: `--inventory/--advice/--check/--questions` (автопилот отключён 22.12), долги с исходом, вопросы с TTL; тесты 13/13 |
 
 ## Документы
 
@@ -465,3 +465,5 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-131 `architecture/map-template.yaml` | 📝 | 2026-12-18: шаблон карты нового проекта: продукт L1, лимиты глубины 4/детей 7 |
 
 | DC-132 `history/2026-12-18-spiral-live-tabs-main.md` | ✅ | 2026-12-18: live-вкладки Spiral UI + noAi в main, 0.9.2, 65/65 |
+
+| PL-40 `@stratum/spiral-dispatcher` | 0.1.0 | 🕓 | Диспетчерская: очередь работ + консоль сессий (скелет dsh-manage-session 2.1.4), панель spiral-dispatcher; автопилот не вызывается; тесты 6/6; live после рестарта и удаления старого менеджера |

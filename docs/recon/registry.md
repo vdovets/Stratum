@@ -423,7 +423,7 @@
 | EN-02 | `scripts/preset-report.mjs` | цена пресетов Spiral UI в токенах схемы: парсит patch-файлы и DSH tool-catalog, пишет/проверяет `presets/catalog.json` | 🕓 2026-12-16: оценка 4 пресетов, `--check` зелёный |
 | EN-03 | `scripts/context-budget.mjs` | токен-бюджет контекста: AGENTS, каталог скиллов, ядро/MCP из свежего request/header; `--check` | 🕓 2026-12-16: CI-шаг, кап описания скилла ≤100 |
 | EN-05 | `scripts/memory-accept-check.mjs` | машинный гейт приёмки лёгкой памяти: изолированный индекс, порог 6/8, шаг `pr-ready` на правки карты/памяти | 🕓 2026-12-18: тесты 3/3, CI; force без recall 6/8 / с recall 5/8 — генератор P3 |
-| EN-04 | `scripts/session-dispatcher.mjs`, `scripts/lib/session-debts.mjs` | диспетчер сессий (0 токенов ИИ): `--inventory/--advice/--check/--questions/--run`, триггеры, TTL вопросов; гейт `## Долги` с исходом | 🕓 2026-12-18: тесты 13/13, гейты preflight/gh-pr, автономный `--run` в dry-run (EACCES headless) |
+| EN-04 | `scripts/session-dispatcher.mjs`, `scripts/lib/session-debts.mjs` | диспетчер сессий (0 токенов ИИ): `--inventory/--advice/--check/--questions` (автопилот `--run` отключён 22.12), триггеры, TTL вопросов; гейт `## Долги` с исходом | 🕓 2026-12-18: тесты 13/13, гейты preflight/gh-pr, автономный `--run` в dry-run (EACCES headless) |
 
 ## Рецепты (/ask)
 
@@ -468,3 +468,5 @@
 | DC-123 | `history/2026-12-17-step-ai-review.md` | Видимый итог «без ИИ»: R-27, session-ai-review, твик stepNoAiSummary, вкладка «Без ИИ» Spiral UI, vision-guard 0.1.1 | ✅ 2026-12-17: PR #981 влит 371853a1, портал 1.44.4; активация в тихое окно |
 
 | DC-132 | `history/2026-12-18-spiral-live-tabs-main.md` | Spiral UI 0.9.2: live-вкладки и noAiSnapshot в origin/main | ✅ 2026-12-18: перенесено, тесты 65/65; PR/выкладка |
+
+| PL-40 | `@stratum/spiral-dispatcher` | 0.1.0 | Диспетчерская: панель `spiral-dispatcher` (sidebar.panellist + main), вкладка «Очередь» (read-only `/api/stratum-spiral-home/dispatcher`), форк MIT-скелета `dsh-manage-session` 2.1.4 (консоль сессий: архив, избранное, очистка, осмотр) | 🕓 2026-12-22: тесты 6/6, Spiral 110/110, session-dispatcher 12/12 (129/129); в PR; live и удаление старого менеджера после рестарта |

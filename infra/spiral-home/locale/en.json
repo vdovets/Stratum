@@ -6,7 +6,7 @@
   },
   "ui": {
     "labels": {
-      "subtitle": "Project home",
+      "subtitle": "Mathematics Inside",
       "serviceGroup": "Service buttons",
       "quickMenuAria": "Quick menu",
       "quickMenuTitle": "Quick menu",
@@ -32,7 +32,6 @@
       "selfdev": "Self-development",
       "scheme": "Flowchart",
       "scripts": "Scripts",
-      "map": "Live map",
       "memory": "Memory",
       "plugins": "Plugins",
       "finance": "Finance",
@@ -43,7 +42,6 @@
       "history": "Changelog",
       "handoff": "Handoff",
       "tweaks": "Tweaks",
-      "noai": "No-AI",
       "editorial": "Editorial"
     },
     "hints": {

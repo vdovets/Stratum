@@ -10,11 +10,11 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8')
 const ru = JSON.parse(read('locale/ru.json'))
 const en = JSON.parse(read('locale/en.json'))
 
-test('языковой пакет ru/en: одинаковые ключи разделов и 24 раздела навигации', () => {
+test('языковой пакет ru/en: одинаковые ключи разделов и 22 раздела навигации', () => {
   for (const section of ['labels', 'nav', 'hints']) {
     assert.deepEqual(Object.keys(ru.ui[section]).sort(), Object.keys(en.ui[section]).sort(), section)
   }
-  assert.equal(Object.keys(ru.ui.nav).length, 24)
+  assert.equal(Object.keys(ru.ui.nav).length, 22)
   assert.equal(ru.ui.nav.memory, 'Память')
   assert.equal(en.ui.nav.memory, 'Memory')
   assert.notEqual(ru.ui.labels.subtitle, en.ui.labels.subtitle)

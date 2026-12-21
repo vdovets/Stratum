@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sitzungsmanager",
+    "description": "Eine Konsole für aktive und archivierte Sitzungen (Ansehen, Filtern, Favoriten, Archivieren/Zurückholen, Sammelbereinigung, Löschen) plus Sitzungs-Check. Der Eintrag nutzt bevorzugt den oberen Werkzeugplatz der Seitenleiste, sonst den Fußbereich. Keine eigene Suche, keine DRS-Abhängigkeit."
+  }
+}
