@@ -1,6 +1,7 @@
 # E6.15: замер deferred loading для DeepSeek Flash — 2026-12-21
 
 ## Что
+- PR https://github.com/vdovets/Stratum/pull/1151 (squash `458d2938`) влит; `scripts/deferred-report.mjs` в main; отдельная выкладка не требовалась — плагин `@stratum/deferred-tools` 0.3.1 и твики уже в live.
 - Эксперимент уже работает в live через `@stratum/deferred-tools` 0.3.1 (`infra/dsh-deferred-tools`, профиль `link:/root/.dsh/plugins-live/dsh-deferred-tools`, bundle включён): для `deepseek-official/deepseek-flash` в схеме только горячий список + `tool_search`, остальное скрыто до поиска; активация на следующем шаге — `developer/message` с `tool-addition` (адаптер Flash `addition-only`, механизм `defer_loading`/`tool_reference` в проекции DSH). Другие модели/провайдеры получают полный набор без изменений; `tool_search` зарегистрирован с `when` только для Flash. Горячий список ядра — 13 имён (по умолчанию скрыты `skill` и `subagent_fork` твиками; `subagent`/`workflow` по галкам); MCP-слой — 3 мета-инструмента шлюза.
 - Новый скрипт `scripts/deferred-report.mjs` (только чтение журналов `~/.dsh/sessions`, 0 ИИ, 0 сети): первая/последняя шапка (инструменты/токены), `tool_search`, `tool-addition`/`tool-removal`, порог выгоды (>10k токенов или ≥10 инструментов). Экспорт `parseJournalText`/`summarize`/`renderReport`; CLI `--sessions-dir`, `--limit`, `--days`, `--json`, `--threshold-tokens`, `--threshold-tools`; тест 2/2.
 
