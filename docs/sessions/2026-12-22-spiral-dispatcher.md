@@ -1,6 +1,6 @@
 ---
 topic: Диспетчерская: скелет менеджера сессий, вкладка вместо кнопки, чистка и бренд
-branch: feat/spiral-dispatcher-22
+branch: feat/spiral-dispatcher-23
 worktree: .worktrees/spiral-dispatcher
 pr: нет
 status: в работе
