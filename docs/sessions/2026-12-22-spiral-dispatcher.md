@@ -1,7 +1,7 @@
 ---
 topic: Диспетчерская: скелет менеджера сессий, вкладка вместо кнопки, чистка и бренд
-branch: fix/spiral-dispatcher-api-24
-worktree: .worktrees/spiral-dispatcher-api
+branch: fix/disable-autopilot-24
+worktree: .worktrees/spiral-autopilot-off
 pr: нет
 status: в работе
 state: active

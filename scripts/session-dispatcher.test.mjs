@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -6,7 +8,7 @@ import { join } from 'node:path'
 import {
   LIMITS, parseCard, deriveState, buildInventory, adviceQueue, wipVerdict,
   questionState, addQuestion, answerQuestion, loadQuestions, formatQuestion,
-  triggerQuestions, runAutopilot, fetchOpenPrs,
+  triggerQuestions, fetchOpenPrs,
 } from './session-dispatcher.mjs'
 import { parseDebts, validateDebts } from './lib/session-debts.mjs'
 
@@ -171,34 +173,10 @@ test('triggerQuestions: схема, контракты, зависимости, 
   assert.deepEqual(triggerQuestions(['M docs/readme.md']), [])
 })
 
-test('runAutopilot: при недоступном headless — dry-run с записью в отчёт', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'dispatcher-run-'))
-  try {
-    const queue = [{ file: 'docs/sessions/a.md', kind: 'ready' }]
-    const result = runAutopilot({ root: dir, now: NOW, queue, ready: { ok: false, reason: 'EACCES: профиль недоступен' } })
-    assert.equal(result.mode, 'dry-run')
-    assert.match(result.prompt, /^прочитай файл docs\/sessions\/a\.md и продолжай$/)
-    const log = JSON.parse(readFileSync(join(dir, '.cache', 'dispatcher', 'run.jsonl'), 'utf8').trim())
-    assert.equal(log.mode, 'dry-run')
-    assert.match(log.reason, /EACCES/)
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
-  }
-})
-
-test('runAutopilot: один вызов headless на единицу с промтом «прочитай файл X и продолжай»', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'dispatcher-run2-'))
-  const calls = []
-  try {
-    const queue = [{ file: 'docs/sessions/a.md', kind: 'ready' }]
-    const spawnImpl = (cmd, args) => { calls.push([cmd, args]); return { status: 0 } }
-    const result = runAutopilot({ root: dir, now: NOW, queue, ready: { ok: true }, spawnImpl })
-    assert.equal(result.mode, 'ran')
-    assert.equal(calls.filter((c) => c[0] === 'dsh').length, 1)
-    assert.deepEqual(calls.find((c) => c[0] === 'dsh')[1], ['headless', 'прочитай файл docs/sessions/a.md и продолжай'])
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
-  }
+test('автопилот отключён: --run возвращает код 2 и не запускает headless', async () => {
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('./session-dispatcher.mjs', import.meta.url)), '--run'], { encoding: 'utf8' })
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /автопилот отключён/)
 })
 
 test('fetchOpenPrs: 3 PR → проверки зелёные и ревью читаются; без токена — предупреждение', async () => {
