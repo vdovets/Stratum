@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T08:41:37.967Z",
-  "commit": "4c5a667d",
+  "generatedAt": "2026-12-21T08:46:19.252Z",
+  "commit": "8c6778c9",
   "totals": {
     "files": 2378,
-    "bytes": 21983306,
+    "bytes": 21983700,
     "byType": {
       "docs": 1116,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8378292,
+      "docs": 8378709,
       "other": 225645,
-      "config": 808433,
+      "config": 808410,
       "code": 4401410,
       "tests": 1736157,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "d54512db53f5605629ebc88d6741c891b5a48de9c80f163fe16247e26fc9b491"
+    "hash": "121cfd4292d5c8cedb03e3216f528d34eaa08add825fefc9764ccc02b35d43fc"
   },
   "modules": [
     {
@@ -3113,8 +3113,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 70851,
-      "sha256": "18af5a771234516b5382a264b779f0e5ca1eb98cf514e1eb461ff6da1fc324e0"
+      "bytes": 71326,
+      "sha256": "81eaea61ef8e39e3874d7e09be2e056e89369b112b739b369d81b39cda344444"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3869,8 +3869,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 110311,
-      "sha256": "6179ca6b015711dea28ea247b93408f44e326dbc1cd3d416d068866ae83e6d7a"
+      "bytes": 110288,
+      "sha256": "8aa2755ba14b8f5bee2031e2c9449c33045757a0a9dd9569d3f564faf5a00f84"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6047,8 +6047,8 @@
     {
       "path": "docs/sessions/2026-12-21-gh-automerge.md",
       "type": "docs",
-      "bytes": 2846,
-      "sha256": "a2fa035f78fc1243d67e180c0ec79eec4506127dd17f983d8ecdc163954ffd36"
+      "bytes": 2788,
+      "sha256": "5caf086cc9477320537ae6c90d2bc7e846968bd50337123d600234ef9652dae6"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
