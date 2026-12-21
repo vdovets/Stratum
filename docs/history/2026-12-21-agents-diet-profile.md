@@ -35,3 +35,8 @@
 
 ## Откат выкладки
 AGENTS.md и скрипты — в git; откат — revert PR; профиль не изменялся, бэкап не нужен. После merge AGENTS.md и скрипты доступны в `/workspace`; рестарт DSH не требуется (новые сессии читают новый AGENTS).
+
+## Выложено 21.12
+- PR https://github.com/vdovets/Stratum/pull/1155 влит: squash `3d2896a4`; в `/workspace` AGENTS.md 8115 байт ≈ 2136 ток. (109 строк, 35 разделов), `node scripts/agents-audit.mjs` — в цели 8192, `node scripts/dsh-profile-hygiene.mjs --check` — чисто (llm-pi-ai 1, дублей нет, allowedModels 9, мёртвых 0), `node scripts/skeleton-guard.mjs` — ок.
+- Рестарт DSH не требовался: AGENTS.md и скрипты применены в main/`/workspace`; профиль не менялся, бэкап не создавался; откат — revert PR (AGENTS.md/скрипты) без отката профиля.
+- Живой замер: `agents-audit` — 8115 байт, экономия 7110 байт ≈ 1871 ток., глобальный 6448 ≈ 1697, скиллы 14/209, старт ≈ 4144 ток. без схемы; `context-budget --check` — с MCP-шлюзом ≈ 6851 ток. (было 8722).
