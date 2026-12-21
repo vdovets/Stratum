@@ -157,3 +157,46 @@ DSH**: в установленной версии `deferLoading` читаетс�
 ## Реализация v0.2.0 (16.12.2026)
 
 `@stratum/deferred-tools` 0.2.0: для `deepseek-official`/`deepseek-flash` схема модели содержит только горячий список + `tool_search`; остальные инструменты скрыты до вызова `tool_search(query)`. Найденные имена запоминаются в agent scope, на следующем шаге попадают в схему, и agent loop шлёт `tool-addition` (Flash поддерживает addition-only). Для других провайдеров/моделей возвращается полный набор без изменений. `tool_search` регистрируется с `when` по modelSelection; откат восстанавливает `tools.definitions` и снимает регистрацию. Тесты 6/6. Установка — после бэкапа профиля, рестарта DSH и проверки новой сессии Flash (см. долг).
+
+
+## Итог 21.12.2026 (E6.15): эксперимент измерен на живых журналах
+
+Эксперимент фактически работает в live с 16.12 через собственный плагин
+`@stratum/deferred-tools` 0.3.1 (`infra/dsh-deferred-tools`; в профиле
+`link:/root/.dsh/plugins-live/dsh-deferred-tools`, bundle включён): для
+`deepseek-official/deepseek-flash` модель видит только горячий список и
+`tool_search`; остальные инструменты скрыты до поиска, активация идёт через
+agent scope и на следующем шаге DSH пишет `developer/message` с
+`tool-addition` (адаптер DeepSeek Flash — `addition-only`, `defer_loading`/`tool_reference`
+в проекции DSH). Другие провайдеры/модели (V4 Pro, OpenRouter) получают полный
+набор без изменений; `tool_search` регистрируется с `when` только для Flash.
+
+**Замер 21.12** (`node scripts/deferred-report.mjs --limit 300`, только чтение
+`~/.dsh/sessions`, 0 ИИ):
+
+- выборка 295 сессий: flash 278, другие (deepseek-v4-pro) 17;
+- порог выгоды (первая схема >10k токенов или ≥10 инструментов): flash 271 из 278;
+- flash первая шапка: в среднем 27 инструментов / ≈9 401 токен (min 2, max 201);
+- flash: `tool_search` — 102 сессии / 167 вызовов; `tool-addition` — 133 сессии /
+  1 891 добавление / 3 074 удаления;
+- другие модели: `tool_search` — 0 сессий (плагин не действует), первая шапка
+  в среднем 56 инструментов / ≈11 798 токенов;
+- текущая live-шапка Flash (эта сессия): 12 инструментов, `token-report --schema` ≈3.9k
+  токенов (до deferred+шлюза 16.12 — 63.7k/175 инструментов; вклад deferred в ядре —
+  ≈6.5–8k, MCP-шлюз — 51k→174 токена).
+- горячий список ядра: 13 имён, из них по умолчанию скрыты `skill` и
+  `subagent_fork` (твики `deferSkill`, `deferSubagentFork`); `subagent`/`workflow`
+  открываются галками `deferSubagent`/`deferWorkflow`. На уровне MCP всегда
+  загружены 3 мета-инструмента шлюза (≤5). Горячий список ядра не сокращён до 3–5
+  намеренно: goal/todo/ask/subagent/workflow нужны на старте, иначе агент слепнет до
+  `tool_search`.
+
+**Проверка и откат:** `node scripts/deferred-report.mjs` (или `--limit N --json`);
+`node scripts/token-report.mjs --schema`; `node --test infra/dsh-deferred-tools/test/*.test.mjs`.
+Откат эксперимента: снять строку `stratum-deferred-tools` из профиля и перезапустить DSH
+(или выключить твики `deferSkill`/`deferSubagentFork`/`deferSubagent`/`deferWorkflow` в
+«Экономия» для новой сессии). Смена набора инструментов/пресета в середине сессии
+ломает prefix-кэш — только новая сессия.
+
+Статус E6.15: замер выполнен, отчёт воспроизводим скриптом; эксперимент остаётся
+только для Flash и не меняет другие маршруты.

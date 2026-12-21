@@ -460,3 +460,10 @@ E6.22: консольные проверки четырёх обёрток пе�
 
 - В сайдбаре DSH возвращены штатные DeepSeek-лого и надпись (`@stratum/pwa-brand` 0.4.1); в меню панелей остаётся только кнопка **Spiral UI**, остальные кнопки/«Ещё» скрыты.
 - Внутри Spiral UI добавлены вкладки **«Правила»**, **«Скилы»**, **«Задачи»** (read-only из `docs/rules/registry.json`, `.agents/skills/*/SKILL.md`, `docs/tasks/registry.json`); «Проверка»/«Гейт», «Переход», «Экономия», «Плагины» уже внутри вкладок Spiral UI.
+
+
+## Замер deferred loading (21.12.2026, E6.15)
+
+- `@stratum/deferred-tools` 0.3.1 в live: для `deepseek-official/deepseek-flash` только горячий список + `tool_search`, остальное скрыто до поиска и активируется на следующем шаге через `tool-addition` (DSH Flash-адаптер — `addition-only`); другие модели/провайдеры не затронуты, `tool_search` зарегистрирован только для Flash.
+- Отчёт: `node scripts/deferred-report.mjs --limit 300` (только чтение журналов, 0 ИИ): выборка 295 сессий — flash 278, другие 17; порог выгоды (>10k токенов или ≥10 инструментов) — 271 из 278 Flash; первая шапка Flash в среднем 27 инструментов / ≈9 401 токен; `tool_search` — 102 сессии / 167 вызовов, `tool-addition` — 133 сессии / 1 891 добавление / 3 074 удаления; у других моделей `tool_search` — 0.
+- Текущая live-шапка Flash: 12 инструментов, `token-report --schema` ≈3.9k токенов; до deferred+шлюза (16.12) — 63.7k/175 инструментов. Откат — снять `stratum-deferred-tools` из профиля + рестарт или выключить твики `deferSkill`/`deferSubagentFork`/`deferSubagent`/`deferWorkflow` (применится к новой сессии).
