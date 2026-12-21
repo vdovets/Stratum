@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T14:22:34.099Z",
-  "commit": "36425423",
+  "generatedAt": "2026-12-21T14:24:29.713Z",
+  "commit": "19cc27c6",
   "totals": {
     "files": 2386,
-    "bytes": 22032379,
+    "bytes": 22034016,
     "byType": {
       "docs": 1122,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8412407,
+      "docs": 8414044,
       "other": 225645,
       "config": 808688,
       "code": 4411503,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "73c83e7f7949f7bb3bffbd2c6d247f718e6edfc8eaf133b51b08c2fcdad5c1cc"
+    "hash": "ea9eb90d70063e22941516d6dab92b30eb4b5baf4fa59692b010b17ca28bd255"
   },
   "modules": [
     {
@@ -809,8 +809,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 288614,
-      "sha256": "d883e61751c3ed8faa3b86d983c18c1c6d90922314357741f58c2d38414594e5"
+      "bytes": 289967,
+      "sha256": "2abee5db11891d605d7b97b4e04f2994b79f4cde274ec6f61ab0979c474bcee7"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1115,8 +1115,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 123326,
-      "sha256": "780e5038d58371a6f5205a95967b7704043eb1d46f20cf75c253be2b8418226d"
+      "bytes": 123610,
+      "sha256": "0fa19f730681c522a51c09bf2940e753ed77a0a1fa8a75e593e26fb5fbfb6af7"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -6072,7 +6072,7 @@
       "path": "docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md",
       "type": "docs",
       "bytes": 4377,
-      "sha256": "36232fa59de6200d37ccd83cb1e586f2054f896a27ecf1a8a069852a9976f987"
+      "sha256": "e85a87e52764d4e567e15d242842f03a6d7b1d41e0a7c1c8093e83f71caf115a"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
