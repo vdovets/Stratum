@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T17:51:53.528Z",
-  "commit": "e9ced484",
+  "generatedAt": "2026-12-21T18:02:00.386Z",
+  "commit": "54727b32",
   "totals": {
     "files": 2463,
-    "bytes": 22629377,
+    "bytes": 22630490,
     "byType": {
       "docs": 1151,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8675108,
+      "docs": 8676221,
       "other": 225645,
       "config": 855269,
       "code": 4605506,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ee164f0e01017b63e2604d3f97fa89a60d3d4b337e179cfe707d453a984b7ee0"
+    "hash": "8933663f7d75292e2bdfac5f63132b16645c65279bb1b083159a376d937ac620"
   },
   "modules": [
     {
@@ -1127,8 +1127,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 130466,
-      "sha256": "a07816996969da6d0b28c8877b14b6a2e697bf6abb44df385681903e6af1ff5b"
+      "bytes": 130693,
+      "sha256": "ba4643f1b65ffad3aac3a2f40c8cba726f431f7f5f6ca13107601e4f4c5781b3"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -3227,8 +3227,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 105793,
-      "sha256": "161027da005fd0ead45c538d79d04b84f1d069ba63b8322a3c3232d77a500cde"
+      "bytes": 106679,
+      "sha256": "68bdfeeebacdf380033c2973dd98c45abea093a9b9c1d7f5a718ba02455b33d6"
     },
     {
       "path": "docs/portal/program_page.py",
