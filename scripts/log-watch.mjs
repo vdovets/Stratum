@@ -12,7 +12,7 @@
 //   node scripts/log-watch.mjs --tg --mail      # отправить (так зовёт таймер)
 //   node scripts/log-watch.mjs --no-clerk       # без микровызова модели
 //   node scripts/log-watch.mjs --no-local       # не звать локальный ИИ как фолбэк
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
@@ -43,7 +43,7 @@ function sha1(text) {
 
 function parseArgs(argv) {
   const args = argv.slice(2)
-  const known = new Set(['--dry', '--tg', '--mail', '--no-clerk', '--no-local', '--json', '--days', '--to', '--logs', '--runs', '--state', '--notify'])
+  const known = new Set(['--dry', '--tg', '--mail', '--no-clerk', '--no-local', '--json', '--days', '--to', '--logs', '--runs', '--state', '--notify', '--threshold'])
   const unknown = args.filter((a) => a.startsWith('--') && !known.has(a))
   if (unknown.length) return { error: 'неизвестный флаг ' + unknown.join(', ') }
   const value = (name, fallback) => {
@@ -52,6 +52,8 @@ function parseArgs(argv) {
   }
   const days = Number(value('--days', 1))
   if (!Number.isFinite(days) || days <= 0) return { error: '--days — положительное число дней' }
+  const threshold = Number(value('--threshold', 3))
+  if (!Number.isFinite(threshold) || threshold < 1) return { error: '--threshold — число >= 1' }
   return {
     dry: args.includes('--dry'),
     tg: args.includes('--tg'),
@@ -60,12 +62,74 @@ function parseArgs(argv) {
     local: !args.includes('--no-local'),
     json: args.includes('--json'),
     days,
+    threshold,
     to: value('--to', DEFAULTS.to),
     logs: value('--logs', DEFAULTS.logs),
     runs: value('--runs', DEFAULTS.runs),
     state: value('--state', DEFAULTS.state),
     notify: value('--notify', DEFAULTS.notify),
   }
+}
+
+const SECRET_RE = /(?:token|api[_-]?key|apikey|secret|password|passwd|authorization|bearer)\s*[:=]/i
+const TOKEN_RE = /\b(?:sk|pk|ghp|gho|ghs|xoxb|xoxp)-[A-Za-z0-9_-]{8,}\b/
+const PRIVATE_KEY_RE = /-----BEGIN [A-Z ]*PRIVATE KEY-----/
+
+/** Класс данных по 0019 §6: A — публичное, B — внутреннее, C — секреты (никуда). Логи регламента — B/C. */
+export function dataClass(line) {
+  const s = String(line || '')
+  if (SECRET_RE.test(s) || TOKEN_RE.test(s) || PRIVATE_KEY_RE.test(s)) return 'C'
+  return 'B'
+}
+
+/** Строка сигнала всегда обезличена; C никогда не уходит модели/наружу. */
+export function safeLine(line) {
+  const cls = dataClass(line)
+  const s = sanitize(String(line || ''))
+  return { class: cls, text: cls === 'C' ? s.text : s.text, redactions: s.redactions }
+}
+
+export function snapshotRuns(text, sinceIso) {
+  const out = { total: 0, failed: 0, byTask: {} }
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const s = line.trim()
+    if (!s) continue
+    let row
+    try { row = JSON.parse(s) } catch { continue }
+    if (!row || typeof row.ts !== 'string') continue
+    if (sinceIso && row.ts < sinceIso) continue
+    const task = String(row.task || 'unknown')
+    const r = out.byTask[task] || { total: 0, failed: 0 }
+    r.total += 1
+    if (row.code !== 0) r.failed += 1
+    out.byTask[task] = r
+    out.total += 1
+    if (row.code !== 0) out.failed += 1
+  }
+  return out
+}
+
+export function diffSnapshots(prev, cur) {
+  const p = prev && prev.byTask ? prev : { total: 0, failed: 0, byTask: {} }
+  const byTask = {}
+  for (const task of new Set([...Object.keys(p.byTask || {}), ...Object.keys(cur.byTask || {})])) {
+    const a = p.byTask?.[task] || { total: 0, failed: 0 }
+    const b = cur.byTask?.[task] || { total: 0, failed: 0 }
+    byTask[task] = { total: b.total - a.total, failed: b.failed - a.failed }
+  }
+  return { total: cur.total - (p.total || 0), failed: cur.failed - (p.failed || 0), byTask, prev: { total: p.total || 0, failed: p.failed || 0 }, cur: { total: cur.total || 0, failed: cur.failed || 0 } }
+}
+
+/** Пороговые сигналы: сбоев >= threshold или >=2 при доле >= 50 %. */
+export function thresholdSignals(cur, { threshold = 3, day = '', nowIso = new Date().toISOString() } = {}) {
+  const out = []
+  for (const [task, r] of Object.entries(cur?.byTask || {})) {
+    const rate = r.total ? r.failed / r.total : 0
+    if (r.failed >= threshold || (r.failed >= 2 && rate >= 0.5)) {
+      out.push({ key: `threshold:${task}:${day}:${r.failed}:${r.total}`, task, ts: nowIso, class: 'B', threshold: true, failed: r.failed, total: r.total, line: `порог: ${r.failed}/${r.total} сбоев${r.total ? ' (' + Math.round(rate * 100) + '%)' : ''}` })
+    }
+  }
+  return out
 }
 
 export function isAnomalyLine(line) {
@@ -85,7 +149,8 @@ export function failingRuns(text, sinceIso) {
     if (!row || row.code === 0 || typeof row.ts !== 'string') continue
     if (sinceIso && row.ts < sinceIso) continue
     const task = String(row.task || 'unknown')
-    out.push({ key: `run:${task}:${row.ts}:${row.code}`, task, ts: row.ts, line: `код запуска ${row.code} (${row.ts})` })
+    const safe = safeLine(`код запуска ${row.code} (${row.ts})`)
+    out.push({ key: `run:${task}:${row.ts}:${row.code}`, task, ts: row.ts, class: safe.class, line: safe.text })
   }
   return out
 }
@@ -102,8 +167,9 @@ export function scanLogs(logsDir, readFile = readFileSync, listDir = readdirSync
     try { text = String(readFile(join(logsDir, name), 'utf8')) } catch { continue }
     for (const raw of text.split(/\r?\n/)) {
       if (!isAnomalyLine(raw)) continue
-      const line = raw.trim().slice(0, 300)
-      items.push({ task, line, key: `log:${task}:${sha1(line).slice(0, 16)}` })
+      const safe = safeLine(raw.trim())
+      const line = safe.text.slice(0, 300)
+      items.push({ task, line, class: safe.class, key: `log:${task}:${sha1(line).slice(0, 16)}` })
     }
   }
   return items
@@ -135,6 +201,10 @@ export function pruneSeen(seen, nowIso, days = 30) {
 /** Промт клерка: sanitize, усечение до ~2–5k токенов входа. */
 export function buildClerkPrompt({ anomalies, similarByTask = {}, maxChars = CLERK_MAX_CHARS }) {
   let redactions = 0
+  const visible = (anomalies || []).filter((a) => (a.class || dataClass(a.line)) !== 'C')
+  const hiddenC = (anomalies || []).length - visible.length
+  const cSafe = sanitize((anomalies || []).filter((a) => (a.class || dataClass(a.line)) === 'C').map((a) => a.line).join('\n'))
+  redactions += cSafe.redactions
   const parts = []
   for (const [task, list] of Object.entries(similarByTask)) {
     parts.push(`Задача ${task}: похожие фрагменты —`)
@@ -145,7 +215,7 @@ export function buildClerkPrompt({ anomalies, similarByTask = {}, maxChars = CLE
     }
   }
   const sig = sanitize(
-    anomalies.map((a) => `[${a.task}] ${a.line}`).join('\n'),
+    visible.map((a) => `[${a.task}] ${a.line}`).join('\n') + (hiddenC ? `\n[C-сигналы скрыты: ${hiddenC} — секреты не отправляются]` : ''),
   )
   redactions += sig.redactions
   const head = 'Ты — дежурный клерк Stratum. По данным журнала регламента (systemd-таймеры без ИИ) скажи 1–2 предложения по-русски: что вероятнее случилось и что проверить человеку. Опирайся только на данные, не выдумывай, не предлагай действий, меняющих прод. Секреты не упоминай.\n\nСигналы:\n'
@@ -226,21 +296,24 @@ function similarFor(query) {
     })
     if (res.status !== 0 && res.status !== 4) return []
     const json = JSON.parse(res.stdout || '{}')
-    return (json.results || []).slice(0, 3).map((r) => ({ path: r.path, line: r.line, text: String(r.text || '').replace(/\s+/g, ' ').slice(0, 140) }))
+    return (json.results || []).slice(0, 5).map((r) => ({ path: r.path, line: r.line, text: String(r.text || '').replace(/\s+/g, ' ').slice(0, 140) }))
   } catch {
     return []
   }
 }
 
-export function formatReport({ anomalies, similarByTask = {}, clerk = null, sinceIso }) {
+export function formatReport({ anomalies, similarByTask = {}, clerk = null, sinceIso, diff = null }) {
   const lines = []
-  lines.push(`🚨 Сторож регламента: ${anomalies.length} новых сигналов (с ${String(sinceIso).slice(0, 16).replace('T', ' ')} UTC)`)
+  const classes = { A: 0, B: 0, C: 0 }
+  for (const a of anomalies) classes[a.class || dataClass(a.line)] = (classes[a.class || dataClass(a.line)] || 0) + 1
+  lines.push(`🚨 Сторож регламента: ${anomalies.length} новых сигналов (с ${String(sinceIso).slice(0, 16).replace('T', ' ')} UTC) · классы A/B/C: ${classes.A}/${classes.B}/${classes.C}`)
+  if (diff) lines.push(`diff с прошлым запуском: прогонов ${diff.total >= 0 ? '+' : ''}${diff.total}, сбоев ${diff.failed >= 0 ? '+' : ''}${diff.failed}`)
   lines.push('')
   const byTask = {}
   for (const a of anomalies) (byTask[a.task] = byTask[a.task] || []).push(a)
   for (const [task, list] of Object.entries(byTask)) {
     lines.push(`• ${task}: ${list.length}`)
-    for (const a of list.slice(0, 5)) lines.push('  ' + String(a.line).slice(0, 200))
+    for (const a of list.slice(0, 5)) lines.push(`  [${a.class || dataClass(a.line)}] ` + sanitize(String(a.line)).text.slice(0, 200))
     const sim = similarByTask[task] || []
     if (sim.length) {
       lines.push('  похожие:')
@@ -257,7 +330,7 @@ export function formatReport({ anomalies, similarByTask = {}, clerk = null, sinc
     lines.push('Клерк отключён (--no-clerk).')
   }
   lines.push('')
-  lines.push('Норма — тишина; повторы не шлются (state.json). Подробности: inbox/reglament/logs, scripts/log-watch.mjs')
+  lines.push('Класс C (секреты) не отправляется модели и не печатается сырым — только обезличенный факт; норма — тишина; повторы не шлются (state.json). Подробности: inbox/reglament/logs, scripts/log-watch.mjs')
   return lines.join('\n')
 }
 
@@ -288,16 +361,20 @@ async function main() {
   let state = { version: 1, lastCheck: null, seen: {} }
   try { if (existsSync(statePath)) state = { ...state, ...JSON.parse(readFileSync(statePath, 'utf8')) } } catch { /* начнём заново */ }
   const sinceIso = state.lastCheck || new Date(Date.now() - opts.days * 86400000).toISOString()
+  const windowSince = new Date(Date.now() - opts.days * 86400000).toISOString()
   const runsPath = join(ROOT, opts.runs)
   const runsText = existsSync(runsPath) ? readFileSync(runsPath, 'utf8') : ''
+  const snapshot = snapshotRuns(runsText, windowSince)
+  const diff = diffSnapshots(state.lastSnapshot, snapshot)
+  const thresholdItems = thresholdSignals(snapshot, { threshold: opts.threshold, day: nowIso.slice(0, 10), nowIso })
   const logItems = scanLogs(join(ROOT, opts.logs))
-  const candidates = [...failingRuns(runsText, sinceIso), ...logItems]
+  const candidates = [...failingRuns(runsText, sinceIso), ...logItems, ...thresholdItems]
   const anomalies = freshAnomalies(candidates, state, nowIso)
 
   // state сохраняется всегда: lastCheck двигается, виденное — по сигналам ниже.
   const saveState = () => {
     const seen = pruneSeen({ ...(state.seen || {}), ...Object.fromEntries(anomalies.map((a) => [a.key, nowIso])) }, nowIso)
-    const next = { version: 1, lastCheck: nowIso, seen }
+    const next = { version: 1, lastCheck: nowIso, seen, lastSnapshot: snapshot }
     mkdirSync(dirname(statePath), { recursive: true })
     writeFileSync(statePath, JSON.stringify(next, null, 2) + '\n')
     state = next
@@ -305,7 +382,7 @@ async function main() {
 
   if (!anomalies.length) {
     saveState()
-    if (opts.json) console.log(JSON.stringify({ anomalies: 0, sinceIso, silent: true }))
+    if (opts.json) console.log(JSON.stringify({ anomalies: 0, sinceIso, silent: true, diff, snapshot, threshold: opts.threshold }))
     else console.log('сторож регламента: норма — тишина')
     return 0
   }
@@ -317,16 +394,27 @@ async function main() {
   const promptObject = buildClerkPrompt({ anomalies, similarByTask })
   let clerk = null
   if (opts.clerk) clerk = await callClerk(promptObject, { local: opts.local })
-  const report = formatReport({ anomalies, similarByTask, clerk, sinceIso })
-  const data = { anomalies: anomalies.length, sinceIso, items: anomalies, similarByTask, clerk, promptTokensEstimate: promptObject.tokensEstimate, report }
+  const report = formatReport({ anomalies, similarByTask, clerk, sinceIso, diff })
+  const cls = { A: 0, B: 0, C: 0 }
+  for (const a of anomalies) cls[a.class || dataClass(a.line)] = (cls[a.class || dataClass(a.line)] || 0) + 1
+  const data = { anomalies: anomalies.length, sinceIso, diff, snapshot, threshold: opts.threshold, classes: cls, items: anomalies, similarByTask, clerk, promptTokensEstimate: promptObject.tokensEstimate, report }
   saveState()
   if (opts.json) console.log(JSON.stringify(data, null, 2))
   else console.log(report)
-  if (opts.dry || (!opts.tg && !opts.mail)) return 0
+  const appendHistory = (sentChannels) => {
+    try {
+      const hist = { ts: nowIso, anomalies: anomalies.length, classes: cls, tasks: [...new Set(anomalies.map((a) => a.task))], diff: { total: diff.total, failed: diff.failed }, clerk: clerk ? { ok: Boolean(clerk.ok), model: clerk.model || null, tokens: clerk.tokens ?? null, promptTokens: clerk.promptTokens ?? null } : null, sent: sentChannels, dry: Boolean(opts.dry) }
+      const histFile = join(dirname(statePath), 'watch-history.jsonl')
+      appendFileSync(histFile, JSON.stringify(hist) + '\n')
+    } catch { /* история необязательна */ }
+  }
+  if (opts.dry || (!opts.tg && !opts.mail)) { appendHistory([]); return 0 }
   let failed = 0
+  const sent = []
   if (opts.tg) {
     try {
       const id = await sendTelegram(report, join(ROOT, opts.notify))
+      sent.push('telegram')
       console.log(`Telegram: отправлено (message ${id})`)
     } catch (e) {
       console.error('Telegram: ' + e.message)
@@ -337,12 +425,14 @@ async function main() {
     try {
       const { sendMail } = await import('./lib/smtp.mjs')
       await sendMail({ to: opts.to, subject: `🚨 Сторож регламента: ${anomalies.length} новых сигналов`, text: report })
+      sent.push('mail')
       console.log('Почта: отправлено на ' + opts.to)
     } catch (e) {
       console.error('Почта: ' + e.message)
       failed = 1
     }
   }
+  appendHistory(sent)
   return failed
 }
 

@@ -286,6 +286,8 @@ test('new tabs: claims, notes, events, portal, selfdev, scheme, scripts, economy
   assert.ok(client.includes('Сделать переход'))
   assert.ok(client.includes('data-spiral-reglament'))
   assert.ok(client.includes('Создать PR с юнитом'))
+  assert.ok(client.includes('data-spiral-watch'))
+  assert.ok(client.includes('Лог-сторож'))
   assert.ok(client.includes('data-spiral-savings-reglament'))
   assert.ok(client.includes('/api/stratum-spiral-home/reglament'))
   assert.ok(client.includes('token-report --scheduled'))

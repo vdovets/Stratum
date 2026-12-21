@@ -1,5 +1,8 @@
 # Spiral UI: история
 
+## 0.10.8 — 2026-12-21
+- E6.19: в «Регламенте» («Задачи») добавлен блок «Лог-сторож»: последняя проверка, число виденных сигналов, история алертов из `inbox/reglament/watch-history.jsonl` (ts, число сигналов, классы A/B/C, задачи, клерк ok/model/tokens, каналы отправки, dry) — без сырых строк и секретов; `GET /api/stratum-spiral-home/reglament` отдаёт `watch`; тесты.
+
 ## 0.10.7 — 2026-12-21
 - E6.18: вкладка «Задачи» — блок «Регламент → скрипты»: читает `docs/tasks/registry.json` + `status.json`, активные DSH-расписания (`schedule_list`/`storages/schedule.json`), показывает host-таймеры, кандидатов-механические задачи (один `node scripts/...`), предлагаемый systemd-юнит по шаблону `infra/reglament`, оценку «прогонов/мес × 8 550 токенов пробуждения» и риск; «Создать PR с юнитом» — с предупреждением, двухшаговым подтверждением и запретом дублей таймеров/DSH-расписаний (draft-PR через `scripts/reglament-propose.mjs`). Вкладка «Экономия» — блок «Сэкономлено регламентом (оценка)»: прогоны из `inbox/reglament/runs.jsonl`, оценка по `docs/tasks/savings-baseline.json` (токены/$), логи `/var/log/reglament-*.log` + зеркало, `token-report --scheduled` до/после из снимка `var/reglament-savings.json`, источник/период/«оценка честно». Маршруты `GET /api/stratum-spiral-home/reglament` и `POST /api/stratum-spiral-home/reglament/propose`; тесты.
 

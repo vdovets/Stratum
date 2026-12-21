@@ -109,7 +109,7 @@ jobs:
       - name: Тесты стража рестарта dsh (чужая работа и своя сессия)
         run: node --test scripts/dsh-restart-guard.test.mjs
       - name: Тесты вставки пресетов в профиль DSH (замена, вставка, бэкап, откат)
-        run: node --test scripts/dsh-profile-presets.test.mjs scripts/agents-audit.test.mjs scripts/dsh-profile-hygiene.test.mjs scripts/reglament-report.test.mjs scripts/reglament-propose.test.mjs
+        run: node --test scripts/dsh-profile-presets.test.mjs scripts/agents-audit.test.mjs scripts/dsh-profile-hygiene.test.mjs scripts/reglament-report.test.mjs scripts/reglament-propose.test.mjs scripts/log-watch.test.mjs
       - name: Тесты отчёта пресетов (interrupt:false, Flash/не-Flash проба, tool_search)
         run: node --test scripts/preset-report.test.mjs
       - name: Тесты NPM динамического DNS и защиты сети proxy_net
