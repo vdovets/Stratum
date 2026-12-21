@@ -8,7 +8,7 @@
 ## Где видно
 - `systemctl list-timers session-watchdog.timer`, `systemctl status session-watchdog.service`, `/var/log/reglament-session-watchdog.log`.
 - Снимок: `var/session-watchdog.json` (checkedAt обновляется каждые 5 мин); Диспетчерская → «Страж сессий» без «устарел».
-- Установка (после мержа, на хосте): `sudo bash scripts/install-session-watchdog-timer.sh --apply`; статус: `--status`.
+- Установлено 21.12: PR #1143 (squash `64b0557d`), `sudo bash scripts/install-session-watchdog-timer.sh --apply`; бэкап `/srv/stratum/volume/inbox/backups/20261221-153456-session-watchdog/`; smoke `ExecMainStatus=0`; `systemctl is-enabled/is-active` — enabled/active; снимок 14:34:58Z, `/dispatcher` → `watchdog.stale=false`, `alerts: []`.
 
 ## Как проверить
 - `systemctl is-enabled session-watchdog.timer` → enabled; `systemctl is-active session-watchdog.timer` → active.

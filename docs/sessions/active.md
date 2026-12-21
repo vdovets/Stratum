@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Handoff 21.12: страж сессий в Диспетчерской (0.10.2) — рестарт, хотелки, парковки | `feat/session-watchdog-timer-21` | `.worktrees/session-watchdog-timer` | — | в работе | 2026-12-21 |
 | Диспетчерская: секция «Страж сессий» (0.10.2) — увязка с session-watchdog | `feat/dispatcher-watchdog` | `.agents/worktrees/dispatcher-watchdog` | — | работа | 2026-12-21 |
 <!-- sessions:end -->
