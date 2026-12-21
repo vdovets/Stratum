@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T17:02:25.603Z",
-  "commit": "016e2382",
+  "generatedAt": "2026-12-21T17:02:45.836Z",
+  "commit": "c875c79e",
   "totals": {
     "files": 2452,
-    "bytes": 22553921,
+    "bytes": 22554099,
     "byType": {
       "docs": 1144,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8625152,
+      "docs": 8625330,
       "other": 225645,
       "config": 844691,
       "code": 4597070,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5d8c9207d310520f6b753d73d3ffb6985aa7625824943644b49082a57b314e5b"
+    "hash": "7ba7110f6e337ed3e64886d94b444976074f3dfe045db82502a8e2b012c5dfbb"
   },
   "modules": [
     {
@@ -6215,8 +6215,8 @@
     {
       "path": "docs/sessions/2026-12-21-plan-status.md",
       "type": "docs",
-      "bytes": 3358,
-      "sha256": "bada13abbf5669f9f4b7edba694410cc27003da9559719c924a5f2192919d1ca"
+      "bytes": 3536,
+      "sha256": "0fc20486f3a7b44969680eea830adde925c3667cd1c2dd748dc53035b4caeee3"
     },
     {
       "path": "docs/sessions/2026-12-21-reglament-scripts.md",
