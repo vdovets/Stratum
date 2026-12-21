@@ -6,7 +6,7 @@
 Русский — общение/доки; код, имена, ветки, коммиты/PR — английский; ветки `feat|fix|chore|docs/<тема>-<номер>`.
 
 ## План и цель
-Прямой ход: цель (`create_goal`) и план (`todo_write`, 3–7; порядок: «Итог сессии»/«Портал»); «Простыми словами» и «Без ИИ»; долги — `inbox/duty/ledger.md` — [docs/plan-and-goal.md](docs/plan-and-goal.md).
+Прямой ход: цель (`create_goal`) и план (`todo_write`, 3–7; предпоследний — «Итог сессии: ИИ/математика», последний — «Портал: …»); «Простыми словами» и «Без ИИ»; долги — `inbox/duty/ledger.md` — [docs/plan-and-goal.md](docs/plan-and-goal.md).
 
 ## Карта знаний
 «Где про X» — `node scripts/knowledge-map.mjs --query "X"`; новый документ — `--write`, `--accept`.
@@ -45,13 +45,13 @@ tgbridge-test — всегда с origin/main: `bash scripts/tgbridge-test-sync.
 Релиз — тег `<проект>-v<версия>` на коммите прода; разрыв — `release-tag.mjs --project tgbridge --check`.
 
 ## Журнал выкладки
-Крупная выкладка — `docs/history/<тема>-<дата>.md`: что, где видно, как проверить/откатить.
+Выкладка — `docs/history/<тема>-<дата>.md`: что, где видно, как проверить/откатить.
 
 ## Карточки в чате
 `dsh-genui`: по-русски, без служебных строк; без данных — «демонстрационные данные»; `/commands.html`.
 
 ## Плагины DSH
-Плагины — без аудита не ставить; `plugin_manager` по одному с версией; [docs/dsh-plugins.md](docs/dsh-plugins.md); откат — снять/перезагрузить; `link:` — `scripts/dsh-install-plugins.sh`.
+Без аудита не ставить; `plugin_manager` по одному с версией; [docs/dsh-plugins.md](docs/dsh-plugins.md); откат — снять/перезагрузить; `link:` — `scripts/dsh-install-plugins.sh`.
 
 ## Ревью — часть PR
 PR с кодом/интерфейсом — `code-review` + `ui-review`; P1 — в тот же PR; `node scripts/code-review-loop.mjs --check`.
@@ -81,7 +81,7 @@ GitHub — полный URL; влито — ссылка на merge — [док]
 Те же правила + ветка; деплой после «да»; без node_modules/dist/архивов; файл — кнопкой (веб — `present`).
 
 ## Параллельные сессии
-Одна тема — одна сессия; `.worktrees/<задача>`; один файл — один хозяин; ≤2 открытых PR; уборка — [docs/parallel-sessions.md](docs/parallel-sessions.md).
+Одна тема — одна сессия; `.worktrees/<задача>`; один файл — один хозяин; ≤2 открытых PR; уборка.
 
 ## Кросс-тест
 Новый объект — номер в `docs/recon/registry.md` и `matrix.md` в том же PR; `⏸ waived` — только владелец.
@@ -96,13 +96,13 @@ GitHub — полный URL; влито — ссылка на merge — [док]
 Токен — как биткоин: ИИ только на суждение; твик — замер/откат; файлы/картинки/сайты — софт (`scripts/pdf-text.mjs`, `scripts/image-info.mjs --ocr` / tesseract, `scripts/web-text.mjs`); ИИ — только для анализа/смысла; `read_image` — только для визуального вывода; vision — `@stratum/vision-guard` — [docs/no-ai-first.md](docs/no-ai-first.md).
 
 ## Админ-операции — скриптами
-Админ-операции — только скриптом: бэкап → проверка → откат; [docs/admin-scripts.md](docs/admin-scripts.md); каталог — `node scripts/admin-scripts-catalog.mjs --check`.
+Только скриптом: бэкап → проверка → откат; [docs/admin-scripts.md](docs/admin-scripts.md); каталог — `node scripts/admin-scripts-catalog.mjs --check`.
 
 ## Твик с галкой
 Автоматика с галкой — твик `@stratum/token-tweaks` («Экономия»), включён по умолчанию; ключ/подпись/потребитель/тест — в PR.
 
 ## Проверка без ИИ
-Красное окно приходит автоматически (плагин no-ai-window 0.2.2, 0 токенов); дублировать не нужно; черновик — `node scripts/no-ai-check.mjs --request "..."`.
+Красное окно приходит автоматически (плагин no-ai-window 0.2.2, 0 токенов); черновик — `node scripts/no-ai-check.mjs --request "..."`.
 
 ## Подписанные стеки
 Каждый стек/контейнер — с комментарием к каждой строке; изменения — бэкап, PR, Portainer, проверка и откат — [docs/stacks-policy.md](docs/stacks-policy.md).

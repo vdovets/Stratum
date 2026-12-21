@@ -51,7 +51,7 @@
 | Раздел | Суть | Где описано |
 |---|---|---|
 | Язык | Русский — общение/доки; код, имена, ветки, коммиты/PR — английский; ветки `feat\|fix\|chore\|docs/<тема>-<номер>`. | `AGENTS.md` |
-| План и цель | Прямой ход: цель (`create_goal`) и план (`todo_write`, 3–7; порядок: «Итог сессии»/«Портал»); «Простыми словами» и «Без ИИ»; долги — `inbox/duty/ledger.md` — docs/plan-and-goal.md. | `AGENTS.md` |
+| План и цель | Прямой ход: цель (`create_goal`) и план (`todo_write`, 3–7; предпоследний — «Итог сессии: ИИ/математика», последний — «Портал: …»); «Простыми словами» и «Без ИИ»; долги — `inbox/duty/ledger.md` — docs/plan-and-goal.md. | `AGENTS.md` |
 | Карта знаний | «Где про X» — `node scripts/knowledge-map.mjs --query "X"`; новый документ — `--write`, `--accept`. | `AGENTS.md` |
 | Зодчий — архитектурный диспетчер | Идея — карточка/вердикт по docs/architecture/zodchy.md (`zodchy`, `docs/architecture/map.yaml`); без решения владельца архитектура не меняется; «Не ОС» — L0. | `AGENTS.md` |
 | Память проекта | Поиск — `node scripts/memory-search.mjs --query "…"`, `node scripts/memory.mjs "…"`; код 4 — `--allow-stale`. | `AGENTS.md` |
@@ -64,9 +64,9 @@
 | Инфраструктура | tgbridge-test — всегда с origin/main: `bash scripts/tgbridge-test-sync.sh --apply`; сервер — файлом в `infra/`/`scripts/`, итог — `docs/`; бэкап → staging → прод. | `AGENTS.md` |
 | Git | Ветки/деревья `.worktrees/<задача>`; PR — `node scripts/gh-pr.mjs`, squash после зелёных; `main` не пушить; `/workspace` — main; сброс коммитов запрещён; после мержа — уборка. | `AGENTS.md` |
 | Теги релизов | Релиз — тег `<проект>-v<версия>` на коммите прода; разрыв — `release-tag.mjs --project tgbridge --check`. | `AGENTS.md` |
-| Журнал выкладки | Крупная выкладка — `docs/history/<тема>-<дата>.md`: что, где видно, как проверить/откатить. | `AGENTS.md` |
+| Журнал выкладки | Выкладка — `docs/history/<тема>-<дата>.md`: что, где видно, как проверить/откатить. | `AGENTS.md` |
 | Карточки в чате | `dsh-genui`: по-русски, без служебных строк; без данных — «демонстрационные данные»; `/commands.html`. | `AGENTS.md` |
-| Плагины DSH | Плагины — без аудита не ставить; `plugin_manager` по одному с версией; docs/dsh-plugins.md; откат — снять/перезагрузить; `link:` — `scripts/dsh-install-plugins.sh`. | `AGENTS.md` |
+| Плагины DSH | Без аудита не ставить; `plugin_manager` по одному с версией; docs/dsh-plugins.md; откат — снять/перезагрузить; `link:` — `scripts/dsh-install-plugins.sh`. | `AGENTS.md` |
 | Ревью — часть PR | PR с кодом/интерфейсом — `code-review` + `ui-review`; P1 — в тот же PR; `node scripts/code-review-loop.mjs --check`. | `AGENTS.md` |
 | GitHub-ссылки | GitHub — полный URL; влито — ссылка на merge — док. | `AGENTS.md` |
 | Второе мнение | Сомнение/T3 — сам спросить Perplexity через MCP `laptop` (`sensor_ask`); при недоступности — бриф владельцу; `verified:false`; секреты не отправлять. | `AGENTS.md` |
@@ -76,13 +76,13 @@
 | Агент на сервере | Живёт на `stratum` в контейнере `dsh`, вход — `agents.offlinenet.io`; контекст — репозиторий. | `AGENTS.md` |
 | Визуальный контроль | Интерфейс — в интерфейсе (Portainer, NPM, Kuma); API можно; `docker run` для сервисов запрещён; после — запись в `docs/`. | `AGENTS.md` |
 | Агент в Telegram-боте | Те же правила + ветка; деплой после «да»; без node_modules/dist/архивов; файл — кнопкой (веб — `present`). | `AGENTS.md` |
-| Параллельные сессии | Одна тема — одна сессия; `.worktrees/<задача>`; один файл — один хозяин; ≤2 открытых PR; уборка — docs/parallel-sessions.md. | `AGENTS.md` |
+| Параллельные сессии | Одна тема — одна сессия; `.worktrees/<задача>`; один файл — один хозяин; ≤2 открытых PR; уборка. | `AGENTS.md` |
 | Кросс-тест | Новый объект — номер в `docs/recon/registry.md` и `matrix.md` в том же PR; `⏸ waived` — только владелец. | `AGENTS.md` |
 | Нумерация сессий | Тема с номером; handoff `docs/sessions/YYYY-MM-DD-<тема>.md` (≤40 строк) + «прочитай файл X и продолжай». | `AGENTS.md` |
 | Регламент: сначала скрипт | Механика — systemd-таймер + `infra/reglament/run.sh` без модели, `docs/tasks/registry.json`; DSH-расписание — для суждения; алерты — тишина/state.json/ledger. | `AGENTS.md` |
 | Принцип токена | Токен — как биткоин: ИИ только на суждение; твик — замер/откат; файлы/картинки/сайты — софт (`scripts/pdf-text.mjs`, `scripts/image-info.mjs --ocr` / tesseract, `scripts/web-text.mjs`); ИИ — только для анализа/смысла; `read_image` — только для визуального в… | `AGENTS.md` |
-| Админ-операции — скриптами | Админ-операции — только скриптом: бэкап → проверка → откат; docs/admin-scripts.md; каталог — `node scripts/admin-scripts-catalog.mjs --check`. | `AGENTS.md` |
+| Админ-операции — скриптами | Только скриптом: бэкап → проверка → откат; docs/admin-scripts.md; каталог — `node scripts/admin-scripts-catalog.mjs --check`. | `AGENTS.md` |
 | Твик с галкой | Автоматика с галкой — твик `@stratum/token-tweaks` («Экономия»), включён по умолчанию; ключ/подпись/потребитель/тест — в PR. | `AGENTS.md` |
-| Проверка без ИИ | Красное окно приходит автоматически (плагин no-ai-window 0.2.2, 0 токенов); дублировать не нужно; черновик — `node scripts/no-ai-check.mjs --request "..."`. | `AGENTS.md` |
+| Проверка без ИИ | Красное окно приходит автоматически (плагин no-ai-window 0.2.2, 0 токенов); черновик — `node scripts/no-ai-check.mjs --request "..."`. | `AGENTS.md` |
 | Подписанные стеки | Каждый стек/контейнер — с комментарием к каждой строке; изменения — бэкап, PR, Portainer, проверка и откат — docs/stacks-policy.md. | `AGENTS.md` |
 <!-- rules-map:end -->
