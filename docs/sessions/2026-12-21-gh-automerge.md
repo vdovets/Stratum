@@ -1,6 +1,6 @@
 ---
 topic: GitHub Allow auto-merge: скрипт проверки/включения и рестарт DSH
-branch: gh-automerge-setting
+branch: docs/second-opinion-backlog
 worktree: .agents/worktrees/gh-automerge-setting
 status: работа
 state: active
