@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T17:02:45.836Z",
-  "commit": "c875c79e",
+  "generatedAt": "2026-12-21T17:24:48.854Z",
+  "commit": "bb17c937",
   "totals": {
     "files": 2452,
-    "bytes": 22554099,
+    "bytes": 22554175,
     "byType": {
       "docs": 1144,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8625330,
+      "docs": 8625406,
       "other": 225645,
       "config": 844691,
       "code": 4597070,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "7ba7110f6e337ed3e64886d94b444976074f3dfe045db82502a8e2b012c5dfbb"
+    "hash": "0db35a4ec954388f3fbeabbc4543a622b8b5ff360e0a0efc438824dbfe90a07d"
   },
   "modules": [
     {
@@ -6215,8 +6215,8 @@
     {
       "path": "docs/sessions/2026-12-21-plan-status.md",
       "type": "docs",
-      "bytes": 3536,
-      "sha256": "0fc20486f3a7b44969680eea830adde925c3667cd1c2dd748dc53035b4caeee3"
+      "bytes": 3760,
+      "sha256": "d50681e389a3373166d504a688e138749ce11e4468b8d5363f45ff9689e4c109"
     },
     {
       "path": "docs/sessions/2026-12-21-reglament-scripts.md",
@@ -6293,8 +6293,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2203,
-      "sha256": "2457627a131328d8f0ac46382ff87e301dd612fcdec6e840d4ca7469e11e97ea"
+      "bytes": 2055,
+      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
     },
     {
       "path": "docs/share-sheet-ios.md",
