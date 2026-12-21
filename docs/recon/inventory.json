@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T08:58:32.830Z",
-  "commit": "e8350891",
+  "generatedAt": "2026-12-21T10:58:17.951Z",
+  "commit": "3159bc9b",
   "totals": {
-    "files": 2378,
-    "bytes": 21986174,
+    "files": 2380,
+    "bytes": 21992411,
     "byType": {
       "docs": 1116,
       "other": 35,
       "config": 268,
-      "code": 452,
-      "tests": 304,
+      "code": 453,
+      "tests": 305,
       "assets": 98,
       "data": 2,
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8381183,
+      "docs": 8380738,
       "other": 225645,
-      "config": 808410,
-      "code": 4401410,
-      "tests": 1736157,
+      "config": 808688,
+      "code": 4406351,
+      "tests": 1737620,
       "assets": 5820420,
       "data": 169024,
       "shell": 443925
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "99e86dc0e46b2f2e589ee2a947b8f916cc4a613270ed310fb84807f8e4921982"
+    "hash": "9f8cf0df9e3aa4fac4c65749418edaaa7ffcf7ae954fe573c200269d81b41cd7"
   },
   "modules": [
     {
@@ -3869,8 +3869,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 110288,
-      "sha256": "8aa2755ba14b8f5bee2031e2c9449c33045757a0a9dd9569d3f564faf5a00f84"
+      "bytes": 110566,
+      "sha256": "5fab4c4f49c9fe593a1715db39aee1a79b56ac7a3ba577890238e28ae0761aa2"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6047,8 +6047,8 @@
     {
       "path": "docs/sessions/2026-12-21-gh-automerge.md",
       "type": "docs",
-      "bytes": 3362,
-      "sha256": "bd592d9e59764af5a8953197ace9c3aec7454cb11fd51c1e92c643d943a3c633"
+      "bytes": 3036,
+      "sha256": "da94f597053fab6b1292dbe986ac76eafae2da246d66778e3701858437c25e83"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
@@ -6113,8 +6113,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2161,
-      "sha256": "9ad17989f73958586a09affb425a244ecc02c5c5a304bda4dc7724a9545343f0"
+      "bytes": 2042,
+      "sha256": "68d5761f9520177ce79ac4eabc8855c117a04db5ad2be51177e4cc6fffd4062e"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14451,6 +14451,12 @@
       "sha256": "b8879d3f60882ce35ece077b94d7c9bc047cf070e0b7e67c849b819d957d8731"
     },
     {
+      "path": "scripts/session-watchdog.mjs",
+      "type": "code",
+      "bytes": 4941,
+      "sha256": "7b2fd2b8530484238e08bb1bb7c70b1dd29ba4f6e2190b4ca166f1fc7d101e6a"
+    },
+    {
       "path": "scripts/sessions-archive-merged.mjs",
       "type": "code",
       "bytes": 9469,
@@ -14767,6 +14773,12 @@
       "type": "tests",
       "bytes": 7650,
       "sha256": "61b761c6776695d091bf92021ebb7303891e9eed4708fdd8a4c5a34822f2af27"
+    },
+    {
+      "path": "test/session-watchdog.test.mjs",
+      "type": "tests",
+      "bytes": 1463,
+      "sha256": "78bce426c181940fbc25e5127cd22d3c72c7389b49040d4e624b673cf8b63f76"
     },
     {
       "path": "tmp/lw-state.json",
