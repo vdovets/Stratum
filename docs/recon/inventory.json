@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T23:51:18.433Z",
-  "commit": "045e5cd5",
+  "generatedAt": "2026-12-21T00:03:44.712Z",
+  "commit": "b02944a3",
   "totals": {
-    "files": 2348,
-    "bytes": 21822030,
+    "files": 2353,
+    "bytes": 21853114,
     "byType": {
-      "docs": 1100,
+      "docs": 1103,
       "other": 35,
       "config": 268,
-      "code": 444,
-      "tests": 298,
+      "code": 445,
+      "tests": 299,
       "assets": 98,
       "data": 2,
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8310696,
+      "docs": 8323014,
       "other": 225645,
-      "config": 803014,
-      "code": 4337932,
-      "tests": 1711846,
+      "config": 803422,
+      "code": 4350269,
+      "tests": 1717867,
       "assets": 5820420,
       "data": 169024,
       "shell": 443453
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "023ea61df292c13a70ed210f2fdc2743a71e10d74217be4d80b8a229e65fa507"
+    "hash": "8798288793b4e3989ae85840b2c278cd117cc943dc2a273954f8b4fcc89503f5"
   },
   "modules": [
     {
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 32241,
-      "sha256": "55fc7ca7c5b76561009f3694ac99a6634a8d422a23d6878142b02d3cb689e6ff"
+      "bytes": 32975,
+      "sha256": "08be69c6cedf51054d90ac1e8def2eb89b8df58c37c20da14461383658317248"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1087,6 +1087,12 @@
       "type": "docs",
       "bytes": 6497,
       "sha256": "90aada56be0b1862024a2412d3073b0bead36ecdcc0745c6550ed23697b93545"
+    },
+    {
+      "path": "docs/dns-resilience-audit.md",
+      "type": "docs",
+      "bytes": 2676,
+      "sha256": "92bb85fdcaec036438077772c6c91ba62a03dba38214f325bb714ab9d7942096"
     },
     {
       "path": "docs/domain-availability.md",
@@ -2013,6 +2019,12 @@
       "sha256": "04c67f56b987682d80487f9fa78d3ce42d2d17dad0aff43e3a0e9a6a981c42c6"
     },
     {
+      "path": "docs/history/2026-12-21-session-ai-review-sessiona49cc.md",
+      "type": "docs",
+      "bytes": 5252,
+      "sha256": "feafc998d4ed045707a19ac44580d503ae5c5cdfcc6f111e0238387b432b754d"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -2531,8 +2543,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 186718,
-      "sha256": "41f37fd9078a67865c4d48b67531130baf32d35db2b74ca9043c56349286c000"
+      "bytes": 187173,
+      "sha256": "89a88004e2859b4de4030dbf19dd20302877eb95c3a0d970f82e983718a32fda"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3227,8 +3239,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 44566,
-      "sha256": "ffd1584665686824b6996f0093089df205590938774209843d7ab9ebf0f4c284"
+      "bytes": 45300,
+      "sha256": "c40a7878d781e64bdd715cee17f1fb31462ce70b230aafe48918c7343508ae2e"
     },
     {
       "path": "docs/preflight.md",
@@ -3845,8 +3857,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 107782,
-      "sha256": "2397e08f96c5fc35e1d327dbef53f25b1dac52f6101a5436ed8e4e01aef554f9"
+      "bytes": 108190,
+      "sha256": "dc84405bab00a99bc364484e1fc43928f859df1590fd46cfe8e5da7f00aa37d5"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6003,6 +6015,12 @@
       "sha256": "8f9789b13853adc8265b2214144d3106d4608ebc816c3a21a7258b60066c87e2"
     },
     {
+      "path": "docs/sessions/2026-12-21-dns-audit-offline.md",
+      "type": "docs",
+      "bytes": 2290,
+      "sha256": "c771d7644fe620befdcba2987140f63f0ccc8ce92779145719ba1493884bcf2b"
+    },
+    {
       "path": "docs/sessions/2026-12-21-journal-release-01.md",
       "type": "docs",
       "bytes": 3216,
@@ -6023,8 +6041,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2045,
-      "sha256": "cc3749edf2df3942b66e5fc542ab5769aa5279beaaff86475dccf29c10118992"
+      "bytes": 2222,
+      "sha256": "c9807fbfd70527059de34cd35c703810e34a48d100c2708f37c2bf21bfef123d"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12679,6 +12697,18 @@
       "type": "shell",
       "bytes": 1641,
       "sha256": "7b06c91c29d0ca930cff37b453038c318e668a04e0a7b522003a55c8ee47bc20"
+    },
+    {
+      "path": "scripts/dns-resilience-audit.mjs",
+      "type": "code",
+      "bytes": 12337,
+      "sha256": "20f301a787bedc27624ed32adec9074e3c3f29aa599a42ca3accd8d80b97d530"
+    },
+    {
+      "path": "scripts/dns-resilience-audit.test.mjs",
+      "type": "tests",
+      "bytes": 6021,
+      "sha256": "4375c1cc1788f65c886e786ee3add3b6510db3046a21aeca4f19dfda87bc4b53"
     },
     {
       "path": "scripts/docs-structure.test.mjs",
