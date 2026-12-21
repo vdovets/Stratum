@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T06:54:12.459Z",
-  "commit": "cde7a036",
+  "generatedAt": "2026-12-21T06:54:41.137Z",
+  "commit": "6fbeac30",
   "totals": {
     "files": 2373,
-    "bytes": 21964595,
+    "bytes": 21964773,
     "byType": {
       "docs": 1114,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8370548,
+      "docs": 8370615,
       "other": 225645,
-      "config": 807506,
+      "config": 807617,
       "code": 4391514,
       "tests": 1736013,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "7760e42f6d6690134a9fddbad133846a0bbe135591a82bdf25e2ca69bf366d16"
+    "hash": "6869aa3b0dc4da11dd90ae0109b24ba610ef3a920ceddfbd94bf8c2606c7a5bc"
   },
   "modules": [
     {
@@ -3275,8 +3275,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 73607,
-      "sha256": "f4b2a7ebc7faa96a650cbf16669f4640e9143b43ea8f7e1c6b64f89fcfc1c3a3"
+      "bytes": 73718,
+      "sha256": "ef0f8534538d2f38f98a37bcd79104d3f5b9a572829c988e623a4daaf772690e"
     },
     {
       "path": "docs/program/README.md",
@@ -6083,8 +6083,8 @@
     {
       "path": "docs/sessions/2026-12-21-spiral-reconnect-next.md",
       "type": "docs",
-      "bytes": 3196,
-      "sha256": "72382ed549506d5dddc8f3be448b2fa824811f55b2ef1267fb000e2649eb9ed1"
+      "bytes": 3263,
+      "sha256": "ad0e46bb239144c783048b5d7073d816c3d58e6d789100235db066d9980777ab"
     },
     {
       "path": "docs/sessions/2026-12-21-spiral-reconnect.md",
