@@ -21,6 +21,7 @@ guards: логик 0, навигатор 0, методист 0
 4. Parked-карточки — 11 закрыты (`state: archived`), 3 живых (память Hit@1, P2 475, E6.22 хвост) — в `docs/sessions/2026-12-21-parked-review.md`.
 5. Live-выкладка 0.2.4 — ждёт «да» владельца (install + рестарт скриптами).
 6. Анализ зависания (approval 46 мин) — `inbox/session-hangs-analysis-2026-12-21.md` §4.
+7. Портал: `docs/portal/plugins.md` обновлён; `portal-sync --check` зелёный.
 ## Проверки
 `node --test infra/dsh-session-handoff/test/*.test.mjs` — 11/11; `idea-gate --check-file` — ок; `check-session-card --all`, `sessions-index --check`, `inventory --check` — перед PR.
 ## Сомнения
