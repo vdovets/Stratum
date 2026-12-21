@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T14:50:01.841Z",
-  "commit": "fca714c2",
+  "generatedAt": "2026-12-21T14:50:49.512Z",
+  "commit": "ddf50d26",
   "totals": {
     "files": 2395,
-    "bytes": 22083864,
+    "bytes": 22083868,
     "byType": {
       "docs": 1124,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 104
     },
     "typeBytes": {
-      "docs": 8426200,
+      "docs": 8426204,
       "other": 225645,
       "config": 811528,
       "code": 4433122,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "9d4437a3e1230166410b01e48aa93083f4f19d83447158604fb22ffb4efe5943"
+    "hash": "eb1b3699b0e5628ffe69f56e819c6032dfb53e8b6413d07b480b4901ff03413a"
   },
   "modules": [
     {
@@ -6155,14 +6155,14 @@
     {
       "path": "docs/sessions/2026-12-22-spiral-e622-removal.md",
       "type": "docs",
-      "bytes": 4205,
-      "sha256": "33ab59633dfa7ad201095be116294f2cf8359cbd23e6f002b7ac7c250b370480"
+      "bytes": 4207,
+      "sha256": "da118a40c0eb2989167761722990d6b628ea60eb0c1134d7d5a698f4cb0fef83"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2273,
-      "sha256": "95d42b199f7ac276b1fff0cbe888d2edef60fbb996a3848c91bab2b06d9c37ae"
+      "bytes": 2275,
+      "sha256": "4b65a2712e8211ad6085fda6e916afcfd3d1f5dd2e4dad893665a79fedf78cb1"
     },
     {
       "path": "docs/share-sheet-ios.md",
