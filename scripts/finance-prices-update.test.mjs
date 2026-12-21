@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseDeepSeekPricing, parseOpenRouterPrices, mergePriceUpdate } from './finance-prices-update.mjs'
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { parseDeepSeekPricing, parseOpenRouterPrices, mergePriceUpdate, updatePrices } from './finance-prices-update.mjs'
 
 const DS_HTML = '<html><body>PRICING 1M INPUT TOKENS (CACHE HIT) OFF-PEAK $0.003 $0.022 PEAK $0.006 $0.044 1M INPUT TOKENS (CACHE MISS) OFF-PEAK $0.15 $0.66 PEAK $0.3 $1.32 1M OUTPUT TOKENS OFF-PEAK $0.6 $1.98 PEAK $1.2 $3.96</body></html>'
 
@@ -28,4 +31,28 @@ test('mergePriceUpdate: сохраняет прежние цены, source/check
   assert.deepEqual(next.changed, ['openrouter/x'])
   assert.match(next.source, /api-docs\.deepseek\.com/)
   assert.match(next.source, /openrouter\.ai\/api\/v1\/models/)
+})
+
+test('updatePrices --apply: changed=0 не перезаписывает прайс-файл, статус пишется; changed>0 обновляет', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'prices-'))
+  mkdirSync(join(root, 'docs'), { recursive: true })
+  const file = join(root, 'docs', 'finance-prices.json')
+  const existing = { schema: 'finance-prices/1', currency: 'USD', checkedAt: '2026-12-20', prices: { 'deepseek-official/deepseek-flash': { input: 0.3, cacheRead: 0.006, cacheWrite: 0, output: 1.2 }, 'deepseek-official/deepseek-v4-pro': { input: 1.32, cacheRead: 0.044, cacheWrite: 0, output: 3.96 }, 'openrouter/x': { input: 1, cacheRead: 0, cacheWrite: 0, output: 2 } } }
+  const original = JSON.stringify(existing, null, 2) + '\n'
+  writeFileSync(file, original)
+  const html = 'PRICING 1M INPUT TOKENS (CACHE HIT) OFF-PEAK $0.003 $0.022 PEAK $0.006 $0.044 1M INPUT TOKENS (CACHE MISS) OFF-PEAK $0.15 $0.66 PEAK $0.3 $1.32 1M OUTPUT TOKENS OFF-PEAK $0.6 $1.98 PEAK $1.2 $3.96'
+  const same = { data: [{ id: 'x', pricing: { prompt: '0.000001', completion: '0.000002' } }] }
+  const fake = async (url) => ({ ok: true, text: async () => String(url).includes('deepseek') ? html : JSON.stringify(same) })
+  const r1 = await updatePrices({ root, fetchImpl: fake, now: new Date('2026-12-21T00:00:00Z'), apply: true })
+  assert.equal(r1.ok, true)
+  assert.deepEqual(r1.changed, [])
+  assert.equal(readFileSync(file, 'utf8'), original, 'changed=0 не трогает прайс-файл')
+  assert.equal(JSON.parse(readFileSync(join(root, 'var', 'finance', 'prices-update-status.json'), 'utf8')).ok, true)
+  const changed = { data: [{ id: 'x', pricing: { prompt: '0.000002', completion: '0.000004' } }] }
+  const fake2 = async (url) => ({ ok: true, text: async () => String(url).includes('deepseek') ? html : JSON.stringify(changed) })
+  const r2 = await updatePrices({ root, fetchImpl: fake2, now: new Date('2026-12-21T01:00:00Z'), apply: true })
+  assert.equal(r2.ok, true)
+  assert.deepEqual(r2.changed, ['openrouter/x'])
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).prices['openrouter/x'].input, 2)
+  rmSync(root, { recursive: true, force: true })
 })
