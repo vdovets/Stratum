@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T22:49:19.234Z",
+  "generatedAt": "2026-12-21T14:33:14.781Z",
   "note": "Сгенерировано scripts/tasks-report.mjs. Правьте registry.json, а не этот файл.",
   "tasks": [
     {
@@ -9,8 +9,8 @@
       "schedule": "ежедневно 03:30",
       "command": "systemd: stratum-backup.service",
       "note": "restic → Яндекс Диск; проверка — docs/backup-checks.md",
-      "lastRun": "2026-12-20T02:30:04Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -20,8 +20,8 @@
       "schedule": "ежедневно 03:10",
       "command": "systemd: btc-db-dump.service",
       "note": "TimescaleDB → дамп перед бэкапом",
-      "lastRun": "2026-12-20T02:10:00Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -31,8 +31,8 @@
       "schedule": "ежедневно 03:00",
       "command": "systemd: plane-db-dump.service",
       "note": "pg_dump -Fc Plane + pg_restore -l; ретенция 7; входит в restic (C3 R-28)",
-      "lastRun": "2026-12-20T02:00:03Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -42,8 +42,8 @@
       "schedule": "ежедневно 03:05",
       "command": "systemd: plane-minio-mirror.service",
       "note": "mc mirror uploads → /opt/stacks/plane/backups/minio + sha256 (C3 R-28)",
-      "lastRun": "2026-12-20T02:05:00Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -53,8 +53,8 @@
       "schedule": "1-го числа",
       "command": "systemd: geoip-update.service",
       "note": "база для счётчика",
-      "lastRun": "2026-12-02T08:58:09Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -64,8 +64,8 @@
       "schedule": "ежечасно",
       "command": "node scripts/pr-update-all.mjs --apply",
       "note": "systemd-таймер (infra/reglament), сессия DSH снята после проверки",
-      "lastRun": "2026-12-20T22:16:05Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -75,8 +75,8 @@
       "schedule": "ежедневно 08:00",
       "command": "node scripts/plane-digest.mjs",
       "note": "systemd-таймер (infra/reglament), сессия DSH снята после проверки",
-      "lastRun": "2026-12-20T07:04:57Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -86,8 +86,8 @@
       "schedule": "ежедневно 20:00",
       "command": "node scripts/plane-digest.mjs evening",
       "note": "systemd-таймер (infra/reglament), сессия DSH снята после проверки",
-      "lastRun": "2026-12-20T19:03:38Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -97,8 +97,8 @@
       "schedule": "ежедневно 09:00",
       "command": "node scripts/control-audit-report.mjs --days 1 --tg",
       "note": "systemd-таймер (infra/reglament), сессия DSH снята после проверки",
-      "lastRun": "2026-12-20T08:04:33Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -108,8 +108,8 @@
       "schedule": "ежедневно 09:30",
       "command": "bash scripts/github-cycle-run.sh",
       "note": "systemd-таймер: rules-check + github-audit --tg + pr-update-all --apply + collab-metrics → письмо [GH]; предложения/loop.md/improvements.json — суждение, вне таймера",
-      "lastRun": "2026-12-20T07:38:22Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -119,8 +119,8 @@
       "schedule": "ежедневно 09:45",
       "command": "node scripts/portal-pulse.mjs",
       "note": "systemd-таймер (infra/reglament): прод 200/401, сборка портала = PAGES, links-check, возраст deep-прогона ≤8 дн.; state.json + PR; проблема — [CORE-ALERT] + долг",
-      "lastRun": "2026-12-20T08:49:53Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -130,9 +130,9 @@
       "schedule": "ежедневно 00:00 и 12:00",
       "command": "scripts/journal-deploy.sh + publish",
       "note": "остаётся за ИИ: текст",
-      "lastRun": "2026-12-20T22:29:39.894Z",
+      "lastRun": "2026-12-21T09:22:14.676Z",
       "status": "ok",
-      "requests": 1130
+      "requests": 76
     },
     {
       "id": "journal-slot-check",
@@ -141,8 +141,8 @@
       "schedule": "ежедневно 01:15 и 13:15 МСК",
       "command": "node scripts/journal-slot-check.mjs --apply --tg",
       "note": "systemd-таймер (infra/reglament): сверяет editorial-log со слотами 00:00/12:00; причина из turn/end (402 QUOTA и др.), строка «пропуск» через PR и Telegram-алерт; 0 ИИ",
-      "lastRun": "2026-12-20T12:18:41Z",
-      "status": "fail",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -152,8 +152,8 @@
       "schedule": "01:00 и 13:00",
       "command": "bash scripts/journal-polygon-run.sh",
       "note": "systemd-таймер (infra/reglament): journal-test.sh (Playwright) → артефакты → PR + деплой портала; FAIL не чинятся",
-      "lastRun": "2026-12-20T12:07:20Z",
-      "status": "fail",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -163,8 +163,8 @@
       "schedule": "1-е число 10:00",
       "command": "bash scripts/audit-snapshot-run.sh",
       "note": "systemd-таймер (infra/reglament): снимок прошлого месяца, ветка docs/audit-<YYYY-MM>, PR",
-      "lastRun": "2026-12-15T22:04:34Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -174,8 +174,8 @@
       "schedule": "воскресенье 20:00",
       "command": "node scripts/debt-sweep.mjs",
       "note": "systemd-таймер (infra/reglament): открытые строки ledger → раздел «Из регламента» в docs/backlog.md, PR; очередь не правится (state.json)",
-      "lastRun": "2026-12-20T19:02:11Z",
-      "status": "fail",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -207,8 +207,8 @@
       "schedule": "воскресенье 10:00",
       "command": "bash scripts/cross-test-run.sh",
       "note": "systemd-таймер: recon-run --report + recon-mail + recon-tg; диагноз/waivers/переход 65% — суждение, вне таймера",
-      "lastRun": "2026-12-20T07:06:48Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -218,8 +218,8 @@
       "schedule": "ежедневно 07:30",
       "command": "node scripts/host-pulse.mjs --tg",
       "note": "systemd-таймер (infra/reglament); отчёт в тему «Хост»",
-      "lastRun": "2026-12-20T06:34:44Z",
-      "status": "fail",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -229,8 +229,8 @@
       "schedule": "Пн 09:00",
       "command": "node scripts/circle-metric.mjs --tg",
       "note": "systemd-таймер (infra/reglament); отчёт в Telegram",
-      "lastRun": "2026-12-15T21:01:31Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -240,8 +240,8 @@
       "schedule": "Пн 09:15",
       "command": "node scripts/savings-report.mjs --tg --mail",
       "note": "systemd-таймер (infra/reglament); запуски из inbox/reglament/runs.jsonl + token-report; тема Telegram «Сэкономлено» и письмо",
-      "lastRun": "2026-12-15T22:01:46Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -251,8 +251,8 @@
       "schedule": "ежедневно 09:10",
       "command": "node scripts/plane-reconcile.mjs --send",
       "note": "systemd-таймер (infra/reglament); расхождения — в тему «Планер · алерты»",
-      "lastRun": "2026-12-20T08:10:42Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -262,8 +262,8 @@
       "schedule": "каждый час :25",
       "command": "node scripts/log-watch.mjs --tg --mail",
       "note": "логи/коды в inbox/reglament; дедуп state.json; top-3 похожих (bge-m3) + микровызов клерка (2–5k) → тема «Алерты» + alert@stratum.is; норма — тишина",
-      "lastRun": "2026-12-20T22:25:49Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -273,8 +273,8 @@
       "schedule": "ежедневно 09:00",
       "command": "bash scripts/analytics-refresh-run.sh",
       "note": "systemd-таймер (infra/reglament): analytics.mjs + maps-sync (карты tools/rules/admin-scripts) → patch-бамп портала → PR → деплой",
-      "lastRun": "2026-12-20T08:01:00Z",
-      "status": "fail",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -284,8 +284,8 @@
       "schedule": "одноразово 16.12 09:30 CET",
       "command": "node scripts/first-runs-remind.mjs",
       "note": "без ИИ; читает inbox/reglament/runs.jsonl + logs, шлёт в тему «Хост» и на stratum@stratum.is; напоминает проверить analytics-refresh и journal-polygon",
-      "lastRun": "2026-12-16T08:30:05Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -295,8 +295,8 @@
       "schedule": "одноразово 26.12 10:00 МСК",
       "command": "bash scripts/dmarc-run.sh",
       "note": "systemd-таймер: поиск отчётов в ящике через spiral-gateway (yandex_mail MCP), разбор scripts/dmarc-check.mjs, письмо [DMARC]; DNS не меняет",
-      "lastRun": "2026-12-16T08:41:36Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -306,8 +306,8 @@
       "schedule": "Пн 10:00 МСК",
       "command": "node scripts/agents-diet.mjs --mail --tg",
       "note": "без ИИ: байты/строки/токены/разделы AGENTS.md, крупнейшие разделы и тренд; отчёт почтой (полный) и в Telegram «Сэкономлено»; при раздутии — код 1 и долг",
-      "lastRun": "2026-12-16T13:20:06Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -318,7 +318,7 @@
       "command": "node scripts/token-tweaks-ab-remind.mjs",
       "note": "без ИИ: token-tweaks-ab --json; напоминает, когда набрано ≥10 длинных сессий после точки; Telegram «Хост» + почта; таймер установить после «да»/синхронизации",
       "lastRun": null,
-      "status": "ok",
+      "status": "unknown",
       "requests": null
     },
     {
@@ -328,8 +328,8 @@
       "schedule": "ежедневно 04:20 + разброс 15 мин",
       "command": "bash infra/memory-search/refresh.sh (docker exec memory-index: scripts/memory-search.mjs --build)",
       "note": "без ИИ: инкрементальная сборка bge-m3 через серверный Ollama, сверка --check, push в Kuma id 29; установка — scripts/install-memory-search-timer.sh",
-      "lastRun": "2026-12-20T03:22:42Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -339,8 +339,8 @@
       "schedule": "часовой (OnUnitActiveSec=1h)",
       "command": "bash infra/memory-search/memory-freshness.sh",
       "note": "без ИИ: builtAt индекса старше 36 ч → Kuma id 31 down; установка — scripts/install-memory-freshness.sh",
-      "lastRun": "2026-12-20T22:26:49Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -351,7 +351,7 @@
       "command": "systemd: stratum-host-patches.service; scripts/host-patch-upgrade.sh --apply",
       "note": "бэкап + apt update/upgrade, без авто-перезагрузки; reboot_required — алерт/админ-страница; ручной откат — host-patch-upgrade.sh --rollback",
       "lastRun": null,
-      "status": "ok",
+      "status": "unknown",
       "requests": null
     },
     {
@@ -361,8 +361,8 @@
       "schedule": "ежедневно 05:00 МСК (02:00 UTC)",
       "command": "node scripts/dispatcher-digest.mjs",
       "note": "0 ИИ: Telegram + почта SMTP + digest-history.jsonl; host-таймер docker exec dsh; установка deploy-digest.mjs --apply",
-      "lastRun": "2026-12-20T02:00:03Z",
-      "status": "ok",
+      "lastRun": null,
+      "status": "unknown",
       "requests": null
     },
     {
@@ -372,6 +372,17 @@
       "schedule": "ежечасно :40",
       "command": "node scripts/counters-guard.mjs --check --require-ledger",
       "note": "0 ИИ: сверяет очередь ledger, deriveState/сессии, полноту docs/tasks/status.json и источник портала; установка — install-counters-guard-timer.sh --apply",
+      "lastRun": null,
+      "status": "unknown",
+      "requests": null
+    },
+    {
+      "id": "session-watchdog",
+      "title": "Страж брошенных сессий DSH (running > 30 мин)",
+      "kind": "host",
+      "schedule": "каждые 5 минут",
+      "command": "node scripts/session-watchdog.mjs --threshold 30",
+      "note": "0 ИИ: снимок var/session-watchdog.json для блока «Страж сессий»; exit 1 при находке; установка — install-session-watchdog-timer.sh --apply",
       "lastRun": null,
       "status": "unknown",
       "requests": null
