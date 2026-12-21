@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T08:46:19.252Z",
-  "commit": "8c6778c9",
+  "generatedAt": "2026-12-21T08:49:52.000Z",
+  "commit": "639188c3",
   "totals": {
     "files": 2378,
-    "bytes": 21983700,
+    "bytes": 21984314,
     "byType": {
       "docs": 1116,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8378709,
+      "docs": 8379323,
       "other": 225645,
       "config": 808410,
       "code": 4401410,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "121cfd4292d5c8cedb03e3216f528d34eaa08add825fefc9764ccc02b35d43fc"
+    "hash": "67dba32739d7dca282e69444d14a96de92de5d624485a69cc0da1e9847c0ea3b"
   },
   "modules": [
     {
@@ -3113,8 +3113,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 71326,
-      "sha256": "81eaea61ef8e39e3874d7e09be2e056e89369b112b739b369d81b39cda344444"
+      "bytes": 71548,
+      "sha256": "8a16b274211250afc743d5971480bc2300d1601c94d892db92ecb95565726cb4"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6047,8 +6047,8 @@
     {
       "path": "docs/sessions/2026-12-21-gh-automerge.md",
       "type": "docs",
-      "bytes": 2788,
-      "sha256": "5caf086cc9477320537ae6c90d2bc7e846968bd50337123d600234ef9652dae6"
+      "bytes": 3180,
+      "sha256": "ef20e0aa14eec0928b9c0bc6ee9f463228abdbb1a37f23649fd80ee5846cb76c"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
