@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T18:08:26.198Z",
-  "commit": "99cf92b8",
+  "generatedAt": "2026-12-21T21:07:48.373Z",
+  "commit": "875c2572",
   "totals": {
-    "files": 2463,
-    "bytes": 22634863,
+    "files": 2472,
+    "bytes": 22674233,
     "byType": {
-      "docs": 1151,
+      "docs": 1160,
       "other": 35,
       "config": 278,
       "code": 471,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8679057,
+      "docs": 8717251,
       "other": 225645,
-      "config": 856806,
+      "config": 857982,
       "code": 4605506,
       "tests": 1822578,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0f48217fac06c51151e10843dd8a75b4563b7b4b28227179d5a5359bb78547d6"
+    "hash": "09fb6a4e28cf916354126c27bd10c0fe8780e8585bce72a5653d984387d00a80"
   },
   "modules": [
     {
@@ -6327,6 +6327,12 @@
       "sha256": "2996575643c66a2e3838f364c9c08510f240ef8260cee23fe7b02433d2702c81"
     },
     {
+      "path": "docs/sessions/2026-12-22-journal-release.md",
+      "type": "docs",
+      "bytes": 3208,
+      "sha256": "7b9ec94a1846332ecf4136f31acd1f9db643ac1a7a75b1802c36f5e4fe6aaf14"
+    },
+    {
       "path": "docs/sessions/2026-12-22-spiral-e622-removal.md",
       "type": "docs",
       "bytes": 4677,
@@ -6335,8 +6341,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2055,
-      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
+      "bytes": 2288,
+      "sha256": "74f541851ff89abaae7d3b3fbeab34b82e66371b42ac52255b9113226c903068"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -10475,20 +10481,20 @@
     {
       "path": "journal/drafts/98-honest-counters.en.md",
       "type": "docs",
-      "bytes": 2946,
-      "sha256": "c206772b8d78070319091ae244c5082ca5a180b72a89a5daa1ab12a299b867c1"
+      "bytes": 3018,
+      "sha256": "f2ee4c77e9d931767c775fe1855eab36ba3507ad227038718dc4ce566659baf9"
     },
     {
       "path": "journal/drafts/98-honest-counters.md",
       "type": "docs",
-      "bytes": 4706,
-      "sha256": "5c7fd5864a5b1e2f0f3c9b3bd9a78fe56013dc1f60f0950afad6a1fecc94fd10"
+      "bytes": 4778,
+      "sha256": "5f059d167b8418f420ad7cbe1e66f11fbd673303a08fe867e57b4ba5c7e48792"
     },
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 63902,
-      "sha256": "3755531f4ff5d0a42a240244b07753c49a7c176dd65adfd20a54c164a10192de"
+      "bytes": 70228,
+      "sha256": "a6b5f7304ea39876abdf5e7db0e4bdcb13953f9c9f2848fdd16ecefab4ece4eb"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -10785,10 +10791,34 @@
       "sha256": "3ebfb7291b6593dcf3d51baf2b0372e68418b91a34019034e1065f3879a20002"
     },
     {
+      "path": "journal/entries/2026-12-21-honest-counters.md",
+      "type": "docs",
+      "bytes": 4917,
+      "sha256": "5d33ee3c09dd0998ea9c6706a5cfa1a97ccc27f513b0d53814597f39741784bd"
+    },
+    {
       "path": "journal/entries/2026-12-21-local-ai-part2.md",
       "type": "docs",
       "bytes": 3083,
       "sha256": "8b4753c504848e9ff936fce3a8e2fae4f478740613f2c458b95e90968787075d"
+    },
+    {
+      "path": "journal/entries/2026-12-21-spiral-one-home.md",
+      "type": "docs",
+      "bytes": 3740,
+      "sha256": "52416dbd2f174d85d0a73fb1d67cd9cc7b7873d759ba231d5ab76949229f0120"
+    },
+    {
+      "path": "journal/entries/2026-12-22-e6-closed.md",
+      "type": "docs",
+      "bytes": 4535,
+      "sha256": "4c5a60433b91a47ff47f6a6561ba88c39670f144195557e474314ecafbfea52e"
+    },
+    {
+      "path": "journal/entries/2026-12-22-session-watchdog.md",
+      "type": "docs",
+      "bytes": 4073,
+      "sha256": "2bdf1be7a5d0a4a315ab168a14521de995c57cd61c6785181157121f1a7ae30d"
     },
     {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
@@ -11085,10 +11115,34 @@
       "sha256": "388229872e8949126831237e7d244629be1c0e8a45beba5ad496fa0c16a7881f"
     },
     {
+      "path": "journal/entries/en/2026-12-21-honest-counters.md",
+      "type": "docs",
+      "bytes": 3111,
+      "sha256": "07f2088320d2dcbbe22bef2af661ee621a959b93dfcf4eec0595d47ca6b34c45"
+    },
+    {
       "path": "journal/entries/en/2026-12-21-local-ai-part2.md",
       "type": "docs",
       "bytes": 1892,
       "sha256": "b7cf0ff5ef3b7a86095fc78bae971e6bc55c0b52d5e13570d03dd978d0e27914"
+    },
+    {
+      "path": "journal/entries/en/2026-12-21-spiral-one-home.md",
+      "type": "docs",
+      "bytes": 2413,
+      "sha256": "c2539b7bd4a972f5f34d0283831f3b252038f279b6a7bb6c31a344e78a0c120b"
+    },
+    {
+      "path": "journal/entries/en/2026-12-22-e6-closed.md",
+      "type": "docs",
+      "bytes": 2979,
+      "sha256": "0d4e2100cc0fa950d3dd79e22b3fe96185f9f2aaa2a6ce4de4fa0f9609058042"
+    },
+    {
+      "path": "journal/entries/en/2026-12-22-session-watchdog.md",
+      "type": "docs",
+      "bytes": 2535,
+      "sha256": "c4fa6806a2da84e4bc28fc904736fbf6a3fb8d8555d10966cd1410d65f6db7d1"
     },
     {
       "path": "journal/incidents.json",
@@ -11153,8 +11207,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 9310,
-      "sha256": "8c367bb74932711c8e1c73ffa4c0af773a435a4d2cbcc4ab8a5ac894c735067e"
+      "bytes": 10512,
+      "sha256": "ce49108c001c543d70c0a7737311293048b98f61070b1cc42688f69bdac2f2c6"
     },
     {
       "path": "journal/test-plan.json",
@@ -11165,14 +11219,14 @@
     {
       "path": "journal/test-status.json",
       "type": "config",
-      "bytes": 12242,
-      "sha256": "365446fb8287dd94d1c256cd4dc58be335b71491f2739a2658bc741cc17c5fbd"
+      "bytes": 12216,
+      "sha256": "f32654a616bef470dcf2da14e974dba0cf1db7d05c75f63d215d0d25430e84ef"
     },
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 9995,
-      "sha256": "ba3900b062e9a685305617bd769482063eab0aae90265336a6d2d90d3ff4e46d"
+      "bytes": 9975,
+      "sha256": "8d386440192f544f9f52ec76195f5e416355f958a2fb27619902bac8e97ce4b2"
     },
     {
       "path": "projects/.gitkeep",

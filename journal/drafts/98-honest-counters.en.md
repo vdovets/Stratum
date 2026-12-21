@@ -2,6 +2,7 @@
 title: Honest Counters: Why the Portal, Dispatcher and Tasks Lied
 date: 2026-12-21
 tags: infrastructure, trust, process
+status: опубликовано 2026-12-21 /2026-12-21-honest-counters
 summary: Three counters said 251, 23 and 16 while the canon said 98, 1 and 33. We separate the sources of truth and add a guard so the numbers cannot drift again.
 ---
 
