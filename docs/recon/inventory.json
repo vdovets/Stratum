@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T14:32:07.060Z",
-  "commit": "eb49b7dd",
+  "generatedAt": "2026-12-21T14:32:12.579Z",
+  "commit": "affc40c7",
   "totals": {
     "files": 2390,
-    "bytes": 22044801,
+    "bytes": 22044808,
     "byType": {
       "docs": 1123,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 104
     },
     "typeBytes": {
-      "docs": 8417616,
+      "docs": 8417623,
       "other": 225645,
       "config": 810425,
       "code": 4411503,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3e733b7425b37d3d5bb6e4940bcd8a73d0bbd6ea8aedc10373256e85d5efff4c"
+    "hash": "0c69deb7d010ca753f11188d638d05af3a1b2ad9e85b0d0424432854707beaf3"
   },
   "modules": [
     {
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 34633,
-      "sha256": "f0e67631aad1c1a7dd28d0908b9094bc20c4b69fd7c0e3263ae9d15fa0788be3"
+      "bytes": 34640,
+      "sha256": "3091f629d335de8725ef49d6c9bfe5986e837de5c6fb6591ca6bb137b5bd1edb"
     },
     {
       "path": "docs/agent-bots-research.md",
