@@ -1,0 +1,11 @@
+[Unit]
+Description=Reglament: страж брошенных сессий DSH (running > 30 мин)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh session-watchdog 'node /workspace/scripts/session-watchdog.mjs --threshold 30'
+SuccessExitStatus=1
+Nice=10
+TimeoutStartSec=120

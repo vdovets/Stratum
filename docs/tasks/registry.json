@@ -307,6 +307,15 @@
       "schedule": "ежечасно :40",
       "command": "node scripts/counters-guard.mjs --check --require-ledger",
       "note": "0 ИИ: сверяет очередь ledger, deriveState/сессии, полноту docs/tasks/status.json и источник портала; установка — install-counters-guard-timer.sh --apply"
+    },
+    {
+      "id": "session-watchdog",
+      "title": "Страж брошенных сессий DSH (running > 30 мин)",
+      "kind": "host",
+      "unit": "session-watchdog.timer",
+      "schedule": "каждые 5 минут",
+      "command": "node scripts/session-watchdog.mjs --threshold 30",
+      "note": "0 ИИ: снимок var/session-watchdog.json для блока «Страж сессий»; exit 1 при находке; установка — install-session-watchdog-timer.sh --apply"
     }
   ]
 }

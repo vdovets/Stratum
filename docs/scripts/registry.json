@@ -172,6 +172,13 @@
       "task": "savings-weekly"
     },
     {
+      "id": "timer:session-watchdog",
+      "kind": "таймер",
+      "title": "Страж брошенных сессий DSH (running > 30 мин)",
+      "entry": "scripts/session-watchdog.mjs",
+      "task": "session-watchdog"
+    },
+    {
       "id": "timer:token-tweaks-ab-remind",
       "kind": "таймер",
       "title": "Напоминание A/B твиков",
@@ -1364,6 +1371,13 @@
       "kind": "bash",
       "group": "скрипт",
       "desc": "Установка ежеквартального restore-drill на хост stratum (0 ИИ): бэкап → установка",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-session-watchdog-timer.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка/откат таймера-стража брошенных сессий DSH (session-watchdog.timer, каждые 5 минут).",
       "switchIds": []
     },
     {
@@ -2834,9 +2848,11 @@
     {
       "path": "scripts/session-watchdog.mjs",
       "kind": "node",
-      "group": "скрипт",
+      "group": "таймер",
       "desc": "Страж брошенных сессий DSH: находит сессии, которые числятся «с ходом»",
-      "switchIds": []
+      "switchIds": [
+        "timer:session-watchdog"
+      ]
     },
     {
       "path": "scripts/sessions-archive-merged.mjs",
