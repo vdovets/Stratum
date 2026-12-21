@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T06:54:41.137Z",
-  "commit": "6fbeac30",
+  "generatedAt": "2026-12-21T07:33:07.951Z",
+  "commit": "f7910800",
   "totals": {
-    "files": 2373,
-    "bytes": 21964773,
+    "files": 2375,
+    "bytes": 21971799,
     "byType": {
-      "docs": 1114,
+      "docs": 1115,
       "other": 35,
       "config": 268,
-      "code": 449,
+      "code": 450,
       "tests": 304,
       "assets": 98,
       "data": 2,
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8370615,
+      "docs": 8373544,
       "other": 225645,
-      "config": 807617,
-      "code": 4391514,
+      "config": 807873,
+      "code": 4395355,
       "tests": 1736013,
       "assets": 5820420,
       "data": 169024,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6869aa3b0dc4da11dd90ae0109b24ba610ef3a920ceddfbd94bf8c2606c7a5bc"
+    "hash": "41a80860d8cfeef40ed4e897874d9293446c219f559b4b31c36a411d33667cf4"
   },
   "modules": [
     {
@@ -3275,8 +3275,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 73718,
-      "sha256": "ef0f8534538d2f38f98a37bcd79104d3f5b9a572829c988e623a4daaf772690e"
+      "bytes": 73708,
+      "sha256": "22b7fe04327d9d6f813224f10c13587ecbd0090b720b96917c80452e0eca9b85"
     },
     {
       "path": "docs/program/README.md",
@@ -3869,8 +3869,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 109485,
-      "sha256": "43765442ec639cefaadfae8a3fd49d1256d10f5aed6900983b413d997059e6d2"
+      "bytes": 109751,
+      "sha256": "a3cbe3a83c441f1b8524276e110a25d2248620edbb01f5d921ab6c867071a991"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6083,8 +6083,8 @@
     {
       "path": "docs/sessions/2026-12-21-spiral-reconnect-next.md",
       "type": "docs",
-      "bytes": 3263,
-      "sha256": "ad0e46bb239144c783048b5d7073d816c3d58e6d789100235db066d9980777ab"
+      "bytes": 3219,
+      "sha256": "5f71b84e262790bfd4f6497398813fee8ae98fac4546870bb6345de938fb4ce9"
     },
     {
       "path": "docs/sessions/2026-12-21-spiral-reconnect.md",
@@ -6099,10 +6099,16 @@
       "sha256": "2996575643c66a2e3838f364c9c08510f240ef8260cee23fe7b02433d2702c81"
     },
     {
+      "path": "docs/sessions/2026-12-22-spiral-e622-removal.md",
+      "type": "docs",
+      "bytes": 3171,
+      "sha256": "f10f08f03b067e36f58740fdb91546d0748290c5d87fd4dea0f573d09edec9af"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2029,
-      "sha256": "3cf31970a81be8f81e7f6cc8ba2de521fd44069058b164f32b914d8a247f16b0"
+      "bytes": 1831,
+      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12973,6 +12979,12 @@
       "type": "tests",
       "bytes": 6417,
       "sha256": "b27b9df321a0e82384e343036b82639a33ab39d4b58e576fc7a0efdf1dafb2e3"
+    },
+    {
+      "path": "scripts/gh-merge.mjs",
+      "type": "code",
+      "bytes": 3841,
+      "sha256": "f6906930ccf1cc59605babf5860414ada1058af604a7f3ecd7e50fdf79880999"
     },
     {
       "path": "scripts/gh-policy.test.mjs",
