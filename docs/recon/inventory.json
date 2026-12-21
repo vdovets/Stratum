@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T15:51:38.586Z",
-  "commit": "7fe0b07e",
+  "generatedAt": "2026-12-21T15:58:34.151Z",
+  "commit": "b2488ed9",
   "totals": {
-    "files": 2419,
-    "bytes": 22274887,
+    "files": 2425,
+    "bytes": 22322098,
     "byType": {
-      "docs": 1133,
+      "docs": 1135,
       "other": 35,
       "config": 273,
-      "code": 460,
-      "tests": 313,
+      "code": 462,
+      "tests": 315,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8506742,
+      "docs": 8529175,
       "other": 225645,
-      "config": 823587,
-      "code": 4492233,
-      "tests": 1781409,
+      "config": 825134,
+      "code": 4508702,
+      "tests": 1788171,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "294916f5ce31510e95f374cc5a981031507c027556aa0bf9dbb75ba132efbe8e"
+    "hash": "f6ed46771f56368df4229c9b2747dfdc94a8c6ccd672d611f859870b9fd75d18"
   },
   "modules": [
     {
@@ -665,8 +665,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 20023,
-      "sha256": "429f5d0c5536438c9a9228bb289f148dfa674f056f6e3de90f0da50677e3738a"
+      "bytes": 20090,
+      "sha256": "d3de1db3dcb5aacc49d5c244a816ce6696ebe8a91dac0755bcf5e5f0b4066d93"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -695,8 +695,8 @@
     {
       "path": "AGENTS.md",
       "type": "docs",
-      "bytes": 15225,
-      "sha256": "918b0be3b4189d2ab9c2243c1c61a3c3dc56810464e667c021e8fb64050d958c"
+      "bytes": 8181,
+      "sha256": "4c142d0a77e62c9ccdc9144c922c4399dddc0ebf3c5b2365237f4f28888363aa"
     },
     {
       "path": "docs/access.md",
@@ -725,8 +725,8 @@
     {
       "path": "docs/agents-details.md",
       "type": "docs",
-      "bytes": 70306,
-      "sha256": "c8d394132daa6424ba6800518bdb5666a21fafca6bbf37ce1a7f59826472be12"
+      "bytes": 85606,
+      "sha256": "1c380061e5f6aeb42692830336d72f135e53c1055fb6a4cdef3d73fac520aaf9"
     },
     {
       "path": "docs/agents-diet-rules.md",
@@ -2037,6 +2037,12 @@
       "sha256": "04c67f56b987682d80487f9fa78d3ce42d2d17dad0aff43e3a0e9a6a981c42c6"
     },
     {
+      "path": "docs/history/2026-12-21-agents-diet-profile.md",
+      "type": "docs",
+      "bytes": 8108,
+      "sha256": "9c375e2f4f7b8ed9a0e0f010e008c0dc5fe9516a9899402774dc3c91a832c745"
+    },
+    {
       "path": "docs/history/2026-12-21-deferred-report.md",
       "type": "docs",
       "bytes": 4222,
@@ -3341,8 +3347,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 78105,
-      "sha256": "b00e73f8303138fb22d7b5d5957e88ed04f696b587820ccd8695902e0c033aa9"
+      "bytes": 78725,
+      "sha256": "1d306da3a0f301d744304b6df22cad9fb123986eb38b4488b01460fbc10c91d0"
     },
     {
       "path": "docs/program/README.md",
@@ -3935,8 +3941,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 113211,
-      "sha256": "d9aaec92e4e503ae6da957500c7634ee7d5d7d3d7054659a7c557d740ba4f9c0"
+      "bytes": 114071,
+      "sha256": "aaae1eef414b30638ea9d4e09ef399e4565a34bafcb800c15b247fd9427f0f1b"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6081,6 +6087,12 @@
       "sha256": "277c1e0049e67e287f3245fcedcedc1315a9351a48adc686ab6ba6d8aa86a525"
     },
     {
+      "path": "docs/sessions/2026-12-21-agents-diet-profile.md",
+      "type": "docs",
+      "bytes": 5779,
+      "sha256": "0561545a13b5dab0823f57e2a3e2fc66f48fb6f6e737bcf15765614d1ca9101e"
+    },
+    {
       "path": "docs/sessions/2026-12-21-archive-rule.md",
       "type": "docs",
       "bytes": 2902,
@@ -6221,8 +6233,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2055,
-      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
+      "bytes": 2226,
+      "sha256": "14f33aa8a1a8c0037e110aa2ae4f2646fff980c2cc08772d722fda77f664aec8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6251,8 +6263,8 @@
     {
       "path": "docs/spiral-ui-plan.md",
       "type": "docs",
-      "bytes": 27428,
-      "sha256": "901879edd1ee25dedb33d17af701c89bf402ff96690de9989e62fae115fd9dcb"
+      "bytes": 27547,
+      "sha256": "d8f26a0ed08a38165ce08fa03a7da02450d10d02f31dccf683b430649c4d9189"
     },
     {
       "path": "docs/spiral/beacons.md",
@@ -12429,6 +12441,18 @@
       "sha256": "d3f3023bbb6c59421706461ae686d0af0c3b031ad6dfcf5995325a7d1ebf8d1f"
     },
     {
+      "path": "scripts/agents-audit.mjs",
+      "type": "code",
+      "bytes": 5511,
+      "sha256": "c4b9f8abe8b4becb10119f1216f252229734f1d4537cb43a47e95617fb84c334"
+    },
+    {
+      "path": "scripts/agents-audit.test.mjs",
+      "type": "tests",
+      "bytes": 2280,
+      "sha256": "f93dea7aa88c11b9d43cec46e745c3e2fa77a50cc47f5eac8ca71446e59b00d6"
+    },
+    {
       "path": "scripts/agents-diet.mjs",
       "type": "code",
       "bytes": 3582,
@@ -13075,6 +13099,18 @@
       "type": "code",
       "bytes": 4077,
       "sha256": "3b1d2d9c32565d3989aa47b04b2c59151604a74c2eecc0ea3a1858de6f3dc4de"
+    },
+    {
+      "path": "scripts/dsh-profile-hygiene.mjs",
+      "type": "code",
+      "bytes": 10958,
+      "sha256": "c1824b9ec381785b01cfbc3fb5f3e7f6d31c1d75cf8fce3018baa17f64e32208"
+    },
+    {
+      "path": "scripts/dsh-profile-hygiene.test.mjs",
+      "type": "tests",
+      "bytes": 4482,
+      "sha256": "33181490104feb8b94994e0d1d7dd8aabb01b5ad9703c51612350339016076c8"
     },
     {
       "path": "scripts/dsh-profile-presets.mjs",
