@@ -1,10 +1,10 @@
 ---
 topic: E6.18 Регламент → скрипты и «Сэкономлено»
-branch: feat/reglament-scripts-21
-worktree: .worktrees/spiral-e618-reglament
-pr: нет
-status: в работе
-state: active
+branch: docs/e618-live-21
+worktree: .worktrees/e618-live
+pr: #1157
+status: выложено
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: логик 3, навигатор 3, методист 3
@@ -21,6 +21,7 @@ guards: логик 3, навигатор 3, методист 3
 4. Живой срез 21.12: 3 dsh-задачи (journal-release, portal-loop, spiral) — mode ai, механических кандидатов нет; token-report --scheduled --json: 11 сессий, 224.9M, 3.3% за 7 дн.; до (12.12): 13 сессий, 5.8% (docs/decisions/0019-token-economy.md).
 5. Тесты: reglament.test 4, reglament-report.test 2, reglament-propose.test 2; Spiral UI 99/99; маршруты GET /api/stratum-spiral-home/reglament и POST /api/stratum-spiral-home/reglament/propose (confirm обязателен, blocked/duplicate — 409).
 6. Документы: docs/history/2026-12-21-reglament-scripts.md, docs/portal/plugins.md (секция E6.18), docs/dsh-plugins.md (0.10.7), docs/spiral-ui-plan.md (H), docs/program/plan.json (E6.18 doing → done после live; current E6.18, next E6.19).
+6.1. Выложено 21.12: PR https://github.com/vdovets/Stratum/pull/1157 (squash a1ce88f4); рестарт DSH verify ok ts 16:25:26Z (0.10.7, pub 401); GET /reglament: schema reglament/1, counts tasks 35/host 32/dsh 3/mechanical 24/candidates 0, dshActive 3, duplicates 0, runs 393 (369 ok/24 сбоя), wake 3 154 950 ток. ≈ $0.95, scheduled after 11/3.3% (before 13/5.8%); propose без confirm 400, с confirm 409 blocked (не механика); economy 200 ok; reglament-report --write создал снимок.
 7. Следующий шаг — E6.19 Лог-сторож и клерк (план: current E6.18, next E6.19).
 8. Итог сессии: ИИ/математика — классификация/оценка/дубли; без ИИ — loadReglament, token-report --scheduled --json, reglament-report --write, тесты, проверки.
 9. Портал: docs/portal/plugins.md — секция «Регламент → скрипты и Сэкономлено» (E6.18, 21.12.2026).
@@ -29,7 +30,7 @@ reglament/report/propose тесты — 8/8; Spiral UI 99/99; token-report --sch
 ## Сомнения
 Оценка не счёт: пробуждение 8550 токенов и полная оценка по среднему промпту базы; before (12.12, 5.8%) — исторический снимок, after — текущее окно 7 дн.; список тем --scheduled в token-report зашит (P3). Живых механических кандидатов нет — draft-PR сценарий проверен только на запретах (confirm/дубль/не механика) и preview; при появлении кандидата скрипт создаст ветку/worktree и draft-PR, оставит worktree до мержа.
 ## Публикация
-нет
+a1ce88f4
 ## Дифф
 infra/spiral-home/{reglament.mjs,index.js,client.js,package.json,CHANGELOG.md,test/reglament.test.mjs,test/state.test.mjs,test/spiral-home.test.mjs,test/finance.test.mjs,test/memory.test.mjs,test/noai.test.mjs}; scripts/{token-report.mjs,reglament-report.mjs,reglament-report.test.mjs,reglament-propose.mjs,reglament-propose.test.mjs}; .github/workflows/plugins-ci.yml; docs/{history/2026-12-21-reglament-scripts.md,portal/plugins.md,dsh-plugins.md,spiral-ui-plan.md,program/plan.json,recon/inventory.json,recon/inventory-report.md}; docs/scripts/registry.json; docs/portal/tools.md; docs/sessions/{2026-12-21-reglament-scripts.md,active.md}.
 ## Долги
