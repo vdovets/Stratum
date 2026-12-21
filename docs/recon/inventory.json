@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T14:32:16.523Z",
-  "commit": "fbcf6e10",
+  "generatedAt": "2026-12-21T14:33:15.776Z",
+  "commit": "1a788c06",
   "totals": {
     "files": 2390,
-    "bytes": 22045354,
+    "bytes": 22045537,
     "byType": {
       "docs": 1123,
       "other": 35,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 8418169,
       "other": 225645,
-      "config": 810425,
+      "config": 810608,
       "code": 4411503,
       "tests": 1740767,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ab2bd093f0c7f8c7dc98865e8d3321e51bcbcac091be7a2a26c9ab088781571b"
+    "hash": "a8d813f77e3da6f87ff6b5ab1bbac49fd2f7c7dfcbe0a09d64286884a0bdff35"
   },
   "modules": [
     {
@@ -6341,8 +6341,8 @@
     {
       "path": "docs/tasks/status.json",
       "type": "config",
-      "bytes": 15974,
-      "sha256": "9f48aa01bbddc852e8d1e26463888311984786558005d47e9010b9fe24253454"
+      "bytes": 16157,
+      "sha256": "9da1f762d2d4d51c1dfc824796553fd63cf5e14d17a42457c2fdb06d669bd0c0"
     },
     {
       "path": "docs/telegram-bridge-rebind.md",
