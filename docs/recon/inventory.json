@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T06:01:50.067Z",
-  "commit": "458b92da",
+  "generatedAt": "2026-12-21T06:04:21.018Z",
+  "commit": "a3269de7",
   "totals": {
     "files": 2365,
-    "bytes": 21913466,
+    "bytes": 21913629,
     "byType": {
       "docs": 1109,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8347360,
+      "docs": 8347523,
       "other": 225645,
       "config": 807012,
       "code": 4373808,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "59a40a332e560b84daac5fe0a9ff748e6850fb27adf384f1450b23d7e2258e49"
+    "hash": "b51c6cf7f7c939ae8147aa9158093bd979547e1b33036593bc28a384c29f52d3"
   },
   "modules": [
     {
@@ -3143,8 +3143,8 @@
     {
       "path": "docs/portal/rules.md",
       "type": "docs",
-      "bytes": 18473,
-      "sha256": "525a362992b37182065d0967cd8c8c311aca3f8b1ccb64750575ff7181b2b3d9"
+      "bytes": 18636,
+      "sha256": "7a80b1afdfe5926fecfbe14fe6492aafc21010906f9c0c8c4a006d90e74bb026"
     },
     {
       "path": "docs/portal/scripts_page.py",
