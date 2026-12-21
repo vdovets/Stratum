@@ -1,0 +1,7 @@
+# Per-session GenUI tier: shadows the dsh-genui prompt section per session via system-prompt/assemble.
+- insert:
+    - id: stratum-genui-session
+      name: '@stratum/genui-session'
+      config:
+        root: /workspace
+        sectionName: genui:cards

@@ -55,7 +55,7 @@ export const AREAS = [
       'infra/dsh-laptop/', 'infra/dsh-laptop-mcp/', 'infra/laptop-proxy/', 'infra/laptop-bridge/',
       'infra/dsh-memory-local/', 'infra/dsh-plane-mcp/', 'infra/dsh-push/', 'infra/dsh-pwa/', 'infra/dsh-reconnect/',
       'infra/dsh-registry/', 'infra/dsh-session-folders/',
-      'infra/dsh-agent-diet/', 'infra/dsh-deferred-tools/', 'infra/dsh-no-ai-window/', 'infra/dsh-spiral-guards/', 'infra/dsh-token-tweaks/', 'infra/dsh-vision-guard/', 'infra/dsh-session-handoff/', 'infra/dsh-one-gate/',
+      'infra/dsh-agent-diet/', 'infra/dsh-deferred-tools/', 'infra/dsh-no-ai-window/', 'infra/dsh-spiral-guards/', 'infra/dsh-token-tweaks/', 'infra/dsh-vision-guard/', 'infra/dsh-session-handoff/', 'infra/dsh-one-gate/', 'infra/dsh-genui-session/',
       'infra/spiral-home/', 'infra/spiral-adapter/', 'infra/spiral-notes/', 'infra/spiral-bookmarks/', 'infra/spiral-finance/',
       'infra/dsh-stratum-mcp/', 'infra/dsh-tags/', 'infra/ingress/', 'infra/pwa/',
       'infra/questions-plugin/', 'infra/search/', 'infra/search-mcp/', 'infra/stratum-mcp/',

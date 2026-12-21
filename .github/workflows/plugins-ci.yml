@@ -22,6 +22,8 @@ jobs:
         run: node --test infra/dsh-control/test/*.test.mjs
       - name: Тесты Spiral UI (панель, порядок в меню)
         run: node --test infra/spiral-home/test/*.test.mjs
+      - name: Тесты персонального GenUI-тира (плагин, установщик)
+        run: node --test infra/dsh-genui-session/test/*.test.mjs scripts/dsh-genui-session-install.test.mjs
       - name: Бюджет контекста (AGENTS и скиллы)
         run: node scripts/context-budget.mjs --check
       - name: Тесты Spiral Notes (слот заметок)
