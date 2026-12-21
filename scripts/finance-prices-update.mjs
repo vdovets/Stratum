@@ -137,7 +137,7 @@ export async function updatePrices({ root = ROOT, fetchImpl = fetch, now = new D
   if (apply) {
     mkdirSync(dirname(statusFile), { recursive: true })
     writeFileSync(statusFile, JSON.stringify(status, null, 2) + '\n')
-    if (Object.keys(fetched).length) {
+    if (Object.keys(fetched).length && next.changed.length) {
       const write = { schema: 'finance-prices/1', currency: next.currency, source: next.source, checkedAt: next.checkedAt, lastSuccessAt: next.lastSuccessAt, previousCheckedAt: next.previousCheckedAt, sources: next.sources, note: next.note, prices: next.prices }
       writeFileSync(pricesFile, JSON.stringify(write, null, 2) + '\n')
     }
