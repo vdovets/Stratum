@@ -1,10 +1,10 @@
 {
   "name": "@stratum/pwa-brand",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Spiral UI branding for the DSH Web PWA: sidebar brand, manifest, icons and the home-screen title",
+  "description": "DSH PWA assets: manifest, icons and home-screen title (sidebar brand stays native DeepSeek)",
   "author": "Stratum",
   "scripts": {
     "test": "node --test test/*.test.mjs"

@@ -18,7 +18,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.9.5'
+const VERSION = '0.9.6'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -262,7 +262,74 @@ export function snapshot(root, now = Date.now(), { memory } = {}) {
     history: historySnapshot(root, now),
     memory: memory || memorySnapshot(root, now),
     noAi: noAiSnapshot(root),
+    rules: rulesSnapshot(root),
+    skills: skillsSnapshot(root),
+    tasks: tasksSnapshot(root),
   }
+}
+
+/** Read-only: реестр правил из docs/rules/registry.json. */
+export function rulesSnapshot(root) {
+  const reg = readJson(join(root, 'docs', 'rules', 'registry.json'))
+  const rows = reg && Array.isArray(reg.rules) ? reg.rules : []
+  return rows
+    .filter((r) => r && typeof r.id === 'string')
+    .map((r) => ({
+      id: String(r.id),
+      rule: String(r.rule || ''),
+      doc: String(r.doc || ''),
+      check: String(r.check || ''),
+      kind: String(r.kind || ''),
+    }))
+    .sort((a, b) => a.id.localeCompare(b.id, 'ru'))
+}
+
+/** Read-only: скилы проекта (.agents/skills/<name>/SKILL.md). */
+export function skillsSnapshot(root) {
+  const dir = join(root, '.agents', 'skills')
+  if (!existsSync(dir)) return []
+  const rows = []
+  let names = []
+  try { names = readdirSync(dir).sort() } catch { names = [] }
+  for (const dirName of names) {
+    const file = join(dir, dirName, 'SKILL.md')
+    if (!existsSync(file)) continue
+    let text = ''
+    try { text = readFileSync(file, 'utf8') } catch { continue }
+    const meta = {}
+    const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+    if (fm) {
+      for (const line of fm[1].split(/\r?\n/)) {
+        const m = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/)
+        if (m) meta[m[1]] = m[2].trim().replace(/^['"]|['"]$/g, '')
+      }
+    }
+    rows.push({
+      name: meta.name || dirName,
+      dir: dirName,
+      description: meta.description || '',
+      whenToUse: meta.whenToUse || '',
+      path: '.agents/skills/' + dirName + '/SKILL.md',
+    })
+  }
+  return rows
+}
+
+/** Read-only: зарегистрированные задачи/таймеры из docs/tasks/registry.json. */
+export function tasksSnapshot(root) {
+  const reg = readJson(join(root, 'docs', 'tasks', 'registry.json'))
+  const rows = reg && Array.isArray(reg.tasks) ? reg.tasks : []
+  return rows
+    .filter((t) => t && typeof t.id === 'string')
+    .map((t) => ({
+      id: String(t.id),
+      title: String(t.title || t.id),
+      kind: String(t.kind || ''),
+      unit: String(t.unit || ''),
+      schedule: String(t.schedule || ''),
+      note: String(t.note || ''),
+    }))
+    .sort((a, b) => a.id.localeCompare(b.id, 'ru'))
 }
 
 function cachedMemory(root, now) {
