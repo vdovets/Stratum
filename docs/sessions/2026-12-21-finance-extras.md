@@ -1,10 +1,10 @@
 ---
 topic: E6.21 Финансы — автоцены, бюджет, ROI, алерты, аномалии, экспорт
-branch: feat/finance-extras-21
-worktree: .worktrees/spiral-e621-finance
-pr: нет
-status: в работе
-state: active
+branch: docs/e621-live-21
+worktree: .worktrees/e621-live
+pr: #1163
+status: выложено
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: логик 3, навигатор 3, методист 3
@@ -23,7 +23,6 @@ guards: логик 3, навигатор 3, методист 3
 6. API Spiral UI 0.11.0: `/finance` → `extras`, `pricing.status/lastSuccessAt/sources`, `export`; новый `GET /api/stratum-spiral-home/finance/export?format=csv|json&days&from&to` (text/csv|application/json, no-store), routes 24; вкладка «Финансы» — блок `data-spiral-finance-extra` «Бюджет, ROI, аномалии и экспорт» (статус/2× медианы, алерты, ROI/эффект кэша/плагин «не измерено», аномалии, ссылки CSV/JSON + CLI).
 7. Тесты: Spiral UI 104/104, finance core 10/10, finance-prices 3/3, finance-export 5/5 — 122/122; новые тесты в CI; dry-run цен (ok, changed 2) и apply; CSV-экранирование/пустой период/JSON meta/МСК; бюджет/пустые/аномалии.
 8. Документы: docs/finance-prices.json (обновлён), docs/finance-plugin.md (E6.21), docs/portal/plugins.md (секция E6.21, 0.11.0 в PR), docs/dsh-plugins.md (0.11.0 в PR), docs/spiral-ui-plan.md (Финансы — E6.21 в PR), docs/program/plan.json (E6.21 doing; current E6.21 next E6.22), docs/tasks/registry.json + infra/reglament/README.md, карточка; каталоги/active/инвентарь.
-9. Следующий шаг — E6.22 (после live E6.21; gate в plan.json).
 10. Итог сессии: ИИ/математика — формулы/медианы/2× ориентир и честные пустые; без ИИ — парсеры официальных источников, CLI, API/UI, тесты (0 токенов модели).
 11. Портал: docs/portal/plugins.md — секция «Финансы: автоцены, бюджет, ROI, алерты, аномалии, экспорт» (E6.21, 21.12.2026).
 ## Проверки
@@ -31,7 +30,8 @@ guards: логик 3, навигатор 3, методист 3
 ## Сомнения
 OpenRouter pricing deepseek-v4.1-flash-1214 изменился в 8.8× (0.3→0.034/M) против файла 16.12 — официальный API OpenRouter 21.12, причина не выяснялась; off-peak DeepSeek вдвое дешевле в файл не пишется (примечание); cacheSavingsUsd — оценка по прайсу (не заслуга плагина); экономия плагина — «не измерено» без baseline; 2× медианы — ориентир 0019, не бюджет; бюджет на хосте не задан (владелец не задавал); лимиты/политики провайдеров не перепроверялись; live-балансы — best-effort (ошибка — «нет данных»).
 ## Публикация
-нет
+93e43c67
+
 ## Дифф
 infra/spiral-finance/{core.mjs,extras.mjs}, scripts/{finance-prices-update.mjs,finance-prices-update.test.mjs,finance-export.mjs,finance-export.test.mjs}, infra/spiral-home/{index.js,client.js,package.json,CHANGELOG.md,test/state.test.mjs,test/spiral-home.test.mjs,test/finance.test.mjs,test/memory.test.mjs,test/noai.test.mjs}, infra/reglament/{finance-prices.service,finance-prices.timer,README.md}, docs/tasks/registry.json, docs/finance-prices.json, docs/finance-plugin.md, docs/portal/plugins.md, docs/dsh-plugins.md, docs/spiral-ui-plan.md, docs/program/plan.json, docs/history/2026-12-21-finance-extras.md, docs/sessions/2026-12-21-finance-extras.md, .github/workflows/plugins-ci.yml, docs/scripts/registry.json, docs/sessions/active.md, docs/recon/inventory.json.
 ## Долги

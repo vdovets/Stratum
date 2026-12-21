@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T16:52:31.876Z",
-  "commit": "1f05f428",
+  "generatedAt": "2026-12-21T16:59:02.153Z",
+  "commit": "93e43c67",
   "totals": {
     "files": 2451,
-    "bytes": 22539984,
+    "bytes": 22547049,
     "byType": {
       "docs": 1143,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8615903,
+      "docs": 8622295,
       "other": 225645,
-      "config": 840003,
+      "config": 840676,
       "code": 4597070,
       "tests": 1816092,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "a58b50550458760571de095f1810725ce2400c5388ce261969377f59bc8a9464"
+    "hash": "97b4753afe739e4dce10642fdd8413f450f7714609bad61ad102143d561fb73b"
   },
   "modules": [
     {
@@ -1127,8 +1127,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 129744,
-      "sha256": "07498b656d10c9e5f9dc64406bcf9e3a42f06cfd63f80c8659264c3e3de15ef9"
+      "bytes": 129763,
+      "sha256": "539a05fb2b864d5128f29c83ed9f00e5b6817f30b533bbe78139951fb9b36933"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -1337,8 +1337,8 @@
     {
       "path": "docs/finance-plugin.md",
       "type": "docs",
-      "bytes": 24087,
-      "sha256": "5ef6cb00881287a133a713c4bb86dc8fb1b766bbcfc44ec6c7c58da71e8af2c8"
+      "bytes": 25285,
+      "sha256": "0851ecb9098e1ba0a3225e1853d7a19e38dc1b766ab0393a58ad98028b5f03b1"
     },
     {
       "path": "docs/finance-prices.json",
@@ -2051,8 +2051,8 @@
     {
       "path": "docs/history/2026-12-21-finance-extras.md",
       "type": "docs",
-      "bytes": 8243,
-      "sha256": "afc636df65330b0a2e70ad1b823143a6fdf48cac18ed7a70ffa4e22114a79c7c"
+      "bytes": 11777,
+      "sha256": "06fe59d36165226ce7750bb763ed38564ca22c4a7a004d1cb7415f906bfa7b2d"
     },
     {
       "path": "docs/history/2026-12-21-logwatch-clerk.md",
@@ -3215,8 +3215,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 98723,
-      "sha256": "e96d1039ce3303ead845809b121f8f3ba34b9445f01919c1541846ed856f04d8"
+      "bytes": 99995,
+      "sha256": "2ce20df37e9a664fe5085663236d656f91e7ecb5779ccc00fc368da3c7929991"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3377,8 +3377,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 84655,
-      "sha256": "4c1f94d0d6a16fc1f8eba374dc167a27feb48413686f99c3beb1665967b35208"
+      "bytes": 85328,
+      "sha256": "c5d994aed146fd2521493bb9eba8847e9ed5c0a6a7b4bf4b5d0f23d850e9764f"
     },
     {
       "path": "docs/program/README.md",
@@ -6155,8 +6155,8 @@
     {
       "path": "docs/sessions/2026-12-21-finance-extras.md",
       "type": "docs",
-      "bytes": 9053,
-      "sha256": "9a82245c9f06675da5430c3053e2263f444e0cbcc6eba94a37a8957094258cbc"
+      "bytes": 9609,
+      "sha256": "9bf3c06efc33cebbc785b08054a3f947f389c2bc48ace183b839858e690b2758"
     },
     {
       "path": "docs/sessions/2026-12-21-gh-automerge.md",
@@ -6287,8 +6287,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2270,
-      "sha256": "7fd1f7e1eaeb56a16e896e1bd730b80abf8897a82fca0ccd8990c5dd42c9ab2c"
+      "bytes": 2055,
+      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6317,8 +6317,8 @@
     {
       "path": "docs/spiral-ui-plan.md",
       "type": "docs",
-      "bytes": 28149,
-      "sha256": "a9ea3ca8fd114bdbca718a078611a680d128d85b90b34ff508e96cbe6db95b69"
+      "bytes": 28177,
+      "sha256": "4a976fa23bcd9f0d96dfa47112249636b4de1bf0a4d8480e163e52968b9c55b4"
     },
     {
       "path": "docs/spiral/beacons.md",
