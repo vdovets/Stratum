@@ -3,7 +3,7 @@
  * @file scripts/session-dispatcher.mjs
  * @role Детерминированный диспетчер сессий (0 токенов ИИ): инвентаризация карточек
  *       и PR, очередь «что делать следующим», WIP-лимиты, очередь вопросов и
- *       автопилот `--run` (одна единица — одна чистая headless-сессия).
+ *       без автопилота: запуск сессий/PR/мержей — только вручную.
  * @usage
  *   node scripts/session-dispatcher.mjs --inventory [--json] [--offline]
  *   node scripts/session-dispatcher.mjs --advice [--limit 15] [--json]
@@ -11,13 +11,12 @@
  *   node scripts/session-dispatcher.mjs --questions
  *   node scripts/session-dispatcher.mjs --question-add "<текст>" [--card <путь>] [--options "A|B"] [--recommend "..."]
  *   node scripts/session-dispatcher.mjs --question-answer <id> "<ответ>"
- *   node scripts/session-dispatcher.mjs --run [--json]
  * @invariants Только читает репозиторий; пишет лишь .cache/dispatcher/* (вне git).
  * @exports LIMITS, parseCard, collectCards, listWorktrees, fetchOpenPrs, buildInventory,
  *          adviceQueue, wipVerdict, questionState, addQuestion, answerQuestion,
- *          formatQuestion, triggerQuestions, runAutopilot
+ *          formatQuestion, triggerQuestions
  */
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -542,85 +541,15 @@ function valueFlag(argv, name, fallback = '') {
   return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback
 }
 
-function headlessReady() {
-  try {
-    // Проба профиля: dsh headless сам пишет cordis.yml; граница песочницы даёт EACCES.
-    const result = spawnSync('dsh', ['headless', '--help'], { encoding: 'utf8', timeout: 15000 })
-    const text = `${result.stdout || ''}\n${result.stderr || ''}`
-    if (result.error) return { ok: false, reason: (result.error.code || 'ошибка') + ': ' + result.error.message }
-    if (/EACCES|permission denied/i.test(text)) {
-      const line = text.split('\n').find((item) => /EACCES|permission denied/i.test(item)) || 'EACCES'
-      return { ok: false, reason: 'EACCES: ' + line.trim() }
-    }
-    if (result.status !== 0) return { ok: false, reason: 'dsh headless --help: код ' + result.status }
-    return { ok: true }
-  } catch (error) {
-    return { ok: false, reason: String(error && error.message ? error.message : error) }
-  }
-}
-
-function appendRunLog(root, entry) {
-  const file = join(root, '.cache', 'dispatcher', 'run.jsonl')
-  mkdirSync(dirname(file), { recursive: true })
-  appendFileSync(file, JSON.stringify(entry) + '\n')
-  return file
-}
-
-/** Результат диспетчера — в карточку единицы (last-touched + строка в «Сделано»). */
-function recordInCard(root, unit, line, today) {
-  if (!unit) return false
-  const file = join(root, unit)
-  if (!existsSync(file)) return false
-  let text = readFileSync(file, 'utf8')
-  if (!text.startsWith('---\n')) return false
-  if (/^last-touched:.*$/m.test(text)) text = text.replace(/^last-touched:.*$/m, `last-touched: ${today}`)
-  if (/^## Сделано\s*$/m.test(text) && !text.includes(line)) {
-    text = text.replace(/^(## Сделано\s*)$/m, `$1\n- ${line}`)
-  }
-  writeFileSync(file, text)
-  return true
-}
-
-/**
- * Автопилот: одна единица → одна чистая headless-сессия с промтом
- * «прочитай файл X и продолжай». Если профиль headless недоступен — dry-run
- * с записью в отчёт, не скрывая.
- */
-export function runAutopilot({
-  root = DEFAULT_ROOT, now = Date.now(), queue, unit = '', spawnImpl = spawnSync, ready = headlessReady(),
-} = {}) {
-  const items = Array.isArray(queue) ? queue : []
-  const pick = unit ? items.find((item) => item.file === unit || item.file === join('docs', 'sessions', unit)) : items.find((item) => item.file)
-  if (!pick) return { ok: true, mode: 'none', message: 'очередь пуста — единиц для автопилота нет' }
-  const prompt = `прочитай файл ${pick.file} и продолжай`
-  const base = { at: new Date(now).toISOString(), unit: pick.file, kind: pick.kind, prompt }
-  if (!ready.ok) {
-    const entry = { ...base, mode: 'dry-run', reason: ready.reason }
-    appendRunLog(root, entry)
-    recordInCard(root, pick.file, `диспетчер: dry-run — ${ready.reason}`, new Date(now).toISOString().slice(0, 10))
-    return { ok: true, mode: 'dry-run', reason: ready.reason, unit: pick.file, prompt, message: `dry-run: dsh headless недоступен (${ready.reason}); единица ${pick.file}; промт «${prompt}»; запись в .cache/dispatcher/run.jsonl` }
-  }
-  const result = spawnImpl('dsh', ['headless', prompt], { cwd: root, encoding: 'utf8', timeout: 30 * 60 * 1000 })
-  const entry = { ...base, mode: 'ran', exitCode: result.status, signal: result.signal || null }
-  appendRunLog(root, entry)
-  recordInCard(root, pick.file, `диспетчер: headless код ${result.status} — ${base.at}`, new Date(now).toISOString().slice(0, 10))
-  try {
-    const indexScript = join(root, 'scripts', 'sessions-index.mjs')
-    if (existsSync(indexScript)) spawnImpl(process.execPath, [indexScript], { cwd: root, stdio: 'ignore' })
-  } catch { /* индекс не критичен */ }
-  return { ok: result.status === 0, mode: 'ran', unit: pick.file, prompt, exitCode: result.status, message: `headless завершён с кодом ${result.status}` }
-}
-
 function help() {
   return [
-    'session-dispatcher: диспетчер сессий и автопилот (0 токенов ИИ)',
+    'session-dispatcher: диспетчер сессий (0 токенов ИИ)',
     '  --inventory [--json] [--offline]   таблица + JSON: карточка, ветка, PR, checks, review, claim, долги',
     '  --advice [--limit 15] [--json]     очередь с объяснением: unblock → ready → active → stale',
     '  --check [--offline]                код 1 при WIP > 2 открытых PR / 3 claim / 5 вопросов (без сети — предупреждение)',
     '  --questions                        открытые вопросы владельцу',
     '  --question-add "<текст>" [--card <путь>] [--options "A|B"] [--recommend "..."]',
     '  --question-answer <id> "<ответ>"',
-    '  --run [--unit <карточка>]          автопилот: одна единица — чистая dsh headless-сессия (при EACCES — dry-run)',
     '  --triggers [--changes "M путь,D путь"] [--base origin/main]  детерминированные триггеры вопроса',
     '  --audit-debts                      выборка 10% карточек с «нет» для перепроверки',
     '  --question-add ... [--changes "M путь,D путь"]  триггеры попадают в trigger вопроса',
@@ -630,14 +559,15 @@ function help() {
 
 export async function main(argv = process.argv.slice(2)) {
   if (argv.includes('--help') || argv.includes('-h')) { console.log(help()); return 0 }
-  if (argv.includes('--run') && !isEnabled('script:session-dispatcher')) { console.error(disabledMessage('script:session-dispatcher')); return 2 }
+  if (argv.includes('--run')) { console.error('автопилот отключён: запуск сессий, PR и мержей — только вручную'); return 2 }
+  if (!isEnabled('script:session-dispatcher')) { console.error(disabledMessage('script:session-dispatcher')); return 2 }
   const root = resolve(valueFlag(argv, '--root', DEFAULT_ROOT))
   const cacheRoot = sharedRoot(root)
   const json = argv.includes('--json')
   const offline = argv.includes('--offline')
   const now = Date.now()
 
-  const needInventory = argv.includes('--inventory') || argv.includes('--advice') || argv.includes('--run')
+  const needInventory = argv.includes('--inventory') || argv.includes('--advice')
   const needCheck = argv.includes('--check')
   const needQuestions = argv.includes('--questions')
 
@@ -731,13 +661,6 @@ export async function main(argv = process.argv.slice(2)) {
       if (json) { console.log(JSON.stringify({ generatedAt: new Date(now).toISOString(), queue, summary: inventory.summary }, null, 2)); return 0 }
       console.log(formatAdvice(queue, { limit: Number(valueFlag(argv, '--limit', '15')) || 15 }))
       return 0
-    }
-    if (argv.includes('--run') && !argv.includes('--inventory')) {
-      const queue = adviceQueue(inventory.rows, { now, questions })
-      const result = runAutopilot({ root: cacheRoot, now, queue, unit: valueFlag(argv, '--unit', '') })
-      if (json) { console.log(JSON.stringify(result, null, 2)); return 0 }
-      console.log(result.message)
-      return result.ok ? 0 : 1
     }
     if (json) { console.log(JSON.stringify({ generatedAt: new Date(now).toISOString(), ...inventory }, null, 2)); return 0 }
     console.log(formatInventory(inventory))

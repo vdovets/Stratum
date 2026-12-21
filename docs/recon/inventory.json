@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T23:47:42.555Z",
-  "commit": "924d15db",
+  "generatedAt": "2026-12-21T23:49:54.698Z",
+  "commit": "238c3fc1",
   "totals": {
     "files": 2547,
-    "bytes": 24100366,
+    "bytes": 24094633,
     "byType": {
       "docs": 1165,
       "other": 36,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8743924,
+      "docs": 8743914,
       "other": 226715,
       "config": 862023,
-      "code": 5990779,
-      "tests": 1831654,
+      "code": 5986193,
+      "tests": 1830517,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "9c963cd06ade9b4381488c1ebe1f37fe545964cf6106343f57949941b4a58f36"
+    "hash": "ce250eb84fc7ada61675c0f77390501e4d571bcdfc3039d61687301280e49bff"
   },
   "modules": [
     {
@@ -6353,8 +6353,8 @@
     {
       "path": "docs/sessions/2026-12-22-spiral-dispatcher.md",
       "type": "docs",
-      "bytes": 6403,
-      "sha256": "784d66ddcd54a3f0d4f48551b4d01e27965fb4b6786c087f6a4b3e0f89b80546"
+      "bytes": 6398,
+      "sha256": "c4599daa739ed3893f49e6150366e50e923592179df5627d053d76124119b6f5"
     },
     {
       "path": "docs/sessions/2026-12-22-spiral-e622-removal.md",
@@ -6365,8 +6365,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2321,
-      "sha256": "e239189090d4004c77547ea7187b57b15604aaed87bba57055f1bfea6c9aa1a2"
+      "bytes": 2316,
+      "sha256": "4ea6f0740db9b79291563952215abff147e84daf5bac7a8f89dc1fcdf10bb674"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15431,14 +15431,14 @@
     {
       "path": "scripts/session-dispatcher.mjs",
       "type": "code",
-      "bytes": 38504,
-      "sha256": "dd23456093d50c1cb88c282265e1ac28b2ab99c9c217ca7703a30886d2daef43"
+      "bytes": 33918,
+      "sha256": "88c47319b756e230d911f490e7c7351cf201f3512a158661e4015ab5225bed48"
     },
     {
       "path": "scripts/session-dispatcher.test.mjs",
       "type": "tests",
-      "bytes": 12884,
-      "sha256": "99c46baca4de6f37034a0d223fd81788753e5cab17cebede102fa5b2dd949772"
+      "bytes": 11747,
+      "sha256": "694386a7d48ec6acc037545b271f3060164a15da4a24a9752365a167394a31f2"
     },
     {
       "path": "scripts/session-name.mjs",
