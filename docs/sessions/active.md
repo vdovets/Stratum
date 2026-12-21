@@ -22,4 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Spiral UI E6.22: обёртки one-gate/agent-diet/spiral-guards/no-ai-window в Spiral UI | `spiral-e622-wrappers` | `.agents/worktrees/spiral-e622-wrappers` | — | работа | 2026-12-21 |
 <!-- sessions:end -->
