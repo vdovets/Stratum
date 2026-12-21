@@ -216,6 +216,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/agents-audit.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Аудит стартового промпта без модели: размер и вклад в токены AGENTS.md",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/agents-audit.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/agents-diet.mjs",
       "kind": "node",
       "group": "страж",
@@ -983,6 +997,20 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "Выдать ссылку на вход в веб DSH (`?token=`) из логов контейнера: напечатать",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-profile-hygiene.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Безопасная гигиена профиля DSH без чтения секретов целиком: ищет",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-profile-hygiene.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {
