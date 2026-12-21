@@ -63,12 +63,12 @@ test('sections: пресет опознаётся, секция с заголо�
   assert.match(lines[sec.end], /dsh-tool-fs/)
 })
 
-test('applyPresets: заменяет старую секцию minimum, вставляет три новых, чужие пункты целы', () => {
+test('applyPresets: заменяет старую секцию minimum, вставляет четыре новых, чужие пункты целы', () => {
   const presets = loadPresets(PRESETS_DIR)
-  assert.deepEqual(presets.map((p) => p.id), ['minimum', 'admin', 'planner', 'developer'])
+  assert.deepEqual(presets.map((p) => p.id), ['minimum', 'admin', 'mail', 'planner', 'developer'])
   const result = applyPresets(sampleProfile(), presets)
   assert.deepEqual(result.replaced, ['minimum'])
-  assert.deepEqual(result.inserted, ['admin', 'planner', 'developer'])
+  assert.deepEqual(result.inserted, ['admin', 'mail', 'planner', 'developer'])
   const counts = (result.text.match(/^    - id: preset-(minimum|admin|planner|developer)$/gm) || [])
   assert.equal(counts.length, 4)
   assert.equal((result.text.match(/id: preset-minimum/g) || []).length, 1, 'дубль minimum')
@@ -96,7 +96,7 @@ test('applyPresets: повторный вызов идемпотентен', () 
   const once = applyPresets(sampleProfile(), presets)
   const twice = applyPresets(once.text, presets)
   assert.equal(twice.text, once.text)
-  assert.deepEqual(twice.replaced, ['minimum', 'admin', 'planner', 'developer'])
+  assert.deepEqual(twice.replaced, ['minimum', 'admin', 'mail', 'planner', 'developer'])
   assert.deepEqual(twice.inserted, [])
 })
 
@@ -110,8 +110,8 @@ test('applyPresets: профиль без пресетов — вставка т
   const presets = loadPresets(PRESETS_DIR)
   const result = applyPresets(`${PROFILE_HEAD}${PROFILE_TAIL}`, presets)
   assert.deepEqual(result.replaced, [])
-  assert.deepEqual(result.inserted, ['minimum', 'admin', 'planner', 'developer'])
-  assert.equal((result.text.match(/id: preset-/g) || []).length, 4)
+  assert.deepEqual(result.inserted, ['minimum', 'admin', 'mail', 'planner', 'developer'])
+  assert.equal((result.text.match(/id: preset-/g) || []).length, 5)
 })
 
 test('parseProfileYaml: тег !!js не ломает проверку (если js-yaml найден)', () => {

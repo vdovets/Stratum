@@ -27,6 +27,8 @@ window.__ModuleLoader__.load({
     const DIET_API = '/api/stratum-spiral-home/diet/state'
     const GUARDS_API = '/api/stratum-spiral-home/guards/facts'
     const NOAI_API = '/api/stratum-spiral-home/noai'
+    const MCP_SERVERS_API = '/api/stratum-spiral-home/mcp-servers'
+    const MCP_TOGGLE_API = '/api/stratum-spiral-home/mcp/toggle'
     const SESSIONS_API = '/api/session/list'
     const REFRESH_MS = 60_000
     const TABS = [
@@ -962,6 +964,53 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function McpServersSection() {
+      const [servers, setServers] = useState([])
+      const [loading, setLoading] = useState(false)
+      const [error, setError] = useState('')
+      const [busy, setBusy] = useState('')
+      const [message, setMessage] = useState('')
+      const load = async () => {
+        setLoading(true); setError('')
+        try {
+          const payload = await getJson(MCP_SERVERS_API)
+          setServers(Array.isArray(payload.servers) ? payload.servers : [])
+        } catch (e) {
+          setError(e && e.message ? e.message : String(e)); setServers([])
+        } finally { setLoading(false) }
+      }
+      useEffect(() => { load() }, [])
+      const toggle = async (server, enabled) => {
+        setBusy(server); setMessage(''); setError('')
+        try {
+          const payload = await postJson(MCP_TOGGLE_API, { server, enabled })
+          setServers((rows) => rows.map((row) => row.name === payload.server ? { ...row, enabled: payload.enabled } : row))
+          setMessage(`${payload.server}: ${payload.enabled ? 'включён' : 'выключен'} (действует для новых вызовов)`)
+        } catch (e) { setError(e && e.message ? e.message : String(e)) } finally { setBusy('') }
+      }
+      return h('section', { style: S.section, 'data-spiral-mcp-servers': true },
+        h('h3', { style: S.h3 }, 'MCP-серверы шлюза'),
+        h('p', { style: S.meta }, 'Тумблеры только для серверов, которыми управляет шлюз (из его конфига). Выключение убирает инструменты сервера из mcp_servers/mcp_tools/mcp_call для новых вызовов; схема шлюза (3 мета-инструмента) не меняется, prefix-кэш не сбрасывается. Настройка живёт в памяти шлюза до его рестарта.'),
+        error ? h('p', { style: S.meta, role: 'alert' }, error) : null,
+        message ? h('p', { style: S.meta, role: 'status', 'aria-live': 'polite' }, message) : null,
+        loading && !servers.length ? h('p', { style: S.empty }, 'Загружаю…') : servers.length ? h('ul', { style: S.list }, servers.map((row) => h('li', { key: row.name, style: S.row, 'data-mcp-server': row.name },
+          h('div', { style: S.rowTop },
+            h('b', { style: S.itemTitle }, row.name),
+            h('span', { style: S.badge }, row.enabled ? 'включён' : 'выключен'),
+          ),
+          h('div', { style: S.mapRow },
+            h('button', {
+              type: 'button', style: S.button, disabled: busy === row.name,
+              'data-mcp-server-toggle': row.name,
+              onClick: () => toggle(row.name, !row.enabled),
+              title: row.enabled ? 'Выключить сервер шлюза' : 'Включить сервер шлюза',
+            }, row.enabled ? 'Выключить' : 'Включить'),
+          ),
+        ))) : (!loading && !error ? h('p', { style: S.empty }, 'Шлюз не вернул серверы') : null),
+        h('button', { type: 'button', style: S.button, onClick: load, disabled: loading }, loading ? 'Обновляю…' : 'Обновить список'),
+      )
+    }
+
     function TweaksTab({ presets, roster, message, onStart }) {
       const live = roster ? new Map(roster.map((row) => [row.id, row])) : null
       return h('section', { style: S.section, 'data-spiral-tweaks': true },
@@ -994,6 +1043,7 @@ window.__ModuleLoader__.load({
             )
           }))
           : h('p', { style: S.empty }, 'Каталог пресетов не найден.'),
+        h(McpServersSection),
       )
     }
 
@@ -2216,7 +2266,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      __test: { actions, sessionCandidates, GenuiSessionSection, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError },
+      __test: { actions, sessionCandidates, GenuiSessionSection, McpServersSection, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
         installOnlySpiralMenu()

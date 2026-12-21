@@ -11,11 +11,12 @@ const read = (name) => readFileSync(join(PRESETS, name), 'utf8')
 const REQUIRED = {
   minimum: { file: 'minimum.patch.yml', mcp: false, name: 'Минимум' },
   admin: { file: 'admin.patch.yml', mcp: true, name: 'Админ' },
+  mail: { file: 'mail.patch.yml', mcp: true, name: 'Почта-Календарь' },
   planner: { file: 'planner.patch.yml', mcp: true, name: 'Планер' },
   developer: { file: 'developer.patch.yml', mcp: false, name: 'Разработчик' },
 }
 
-test('preset files: id/name/order, no secrets, MCP clients only in admin/planner', () => {
+test('preset files: id/name/order, no secrets, MCP clients only in admin/mail/planner', () => {
   for (const [id, expect] of Object.entries(REQUIRED)) {
     const text = read(expect.file)
     assert.match(text, new RegExp(`id: ${id}$`, 'm'), id)
@@ -53,6 +54,7 @@ test('every preset restricts inherited global tools to its own explicit allow se
   const expected = {
     minimum: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'memory_search', 'tool_search'],
     admin: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'mcp__spiral_gateway__mcp_servers', 'mcp__spiral_gateway__mcp_tools', 'mcp__spiral_gateway__mcp_call', 'memory_search', 'tool_search'],
+    mail: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'mcp__spiral_gateway__mcp_servers', 'mcp__spiral_gateway__mcp_tools', 'mcp__spiral_gateway__mcp_call', 'memory_search', 'tool_search'],
     planner: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'todo_write', 'mcp__spiral_gateway__mcp_servers', 'mcp__spiral_gateway__mcp_tools', 'mcp__spiral_gateway__mcp_call', 'memory_search', 'tool_search'],
     developer: ['bash', 'edit', 'read', 'read_image', 'write', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'skill', 'create_goal', 'get_goal', 'update_goal', 'exit_plan_mode', 'list_agents', 'send_message', 'wait_agent', 'list_subagent_models', 'subagent', 'subagent_fork', 'workflow', 'ask_user_question', 'todo_write', 'web_fetch', 'web_search', 'memory_search', 'tool_search'],
   }

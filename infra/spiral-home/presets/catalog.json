@@ -23,6 +23,16 @@
       "file": "admin.patch.yml"
     },
     {
+      "id": "mail",
+      "name": "Почта-Календарь",
+      "description": "Почта и календарь: yandex_mail, yandex_calendar, yandex_disk, yandex_telemost через MCP-шлюз",
+      "order": 25,
+      "tokens": 2903,
+      "tools": 19,
+      "mcp": true,
+      "file": "mail.patch.yml"
+    },
+    {
       "id": "planner",
       "name": "Планер",
       "description": "Планирование: задачи и проекты Plane через MCP-шлюз, без лишних MCP-схем",

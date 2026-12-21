@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const PRESETS_DIR = path.join(ROOT, 'infra', 'spiral-home', 'presets')
-const ORDER = ['minimum', 'admin', 'planner', 'developer']
+const ORDER = ['minimum', 'admin', 'mail', 'planner', 'developer']
 const PATCH_SUFFIX = '.patch.yml'
 
 /** Профиль по умолчанию: env DSH_PROFILE_DIR/DSH_PROFILE/DSH_HOME, иначе ~/.dsh/profiles/web. */

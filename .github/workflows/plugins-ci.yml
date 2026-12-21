@@ -116,6 +116,8 @@ jobs:
         run: node --test scripts/npm-upstream-keepalive.test.mjs scripts/proxy-net-ensure.test.mjs
       - name: Тесты авто-отката Spiral UI при рестарте DSH (успех, откат 0.9.2, abort)
         run: node --test scripts/dsh-spiral-restart.test.mjs
+      - name: Тесты перезапуска MCP-шлюза с авто-откатом
+        run: node --test scripts/dsh-spiral-gateway-restart.test.mjs
       - name: Тесты e2e смены IP dsh (сеть+рестарт, страж, авто-откат)
         run: node --test scripts/dsh-ip-e2e.test.mjs
       - name: Тесты экспертного шлюза хотелок и синхронизации глобальных правил

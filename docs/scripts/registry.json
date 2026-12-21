@@ -916,6 +916,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/dsh-gateway-check.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка живого MCP-шлюза из контейнера (0 ИИ, 0 секретов): initialize +",
+      "switchIds": []
+    },
+    {
       "path": "scripts/dsh-genui-session-install.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -1025,6 +1032,20 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "E0.5 canary: the pinned DSH version must still expose session events to a",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-spiral-gateway-restart.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Перезапуск MCP-шлюза spiral-gateway после обновления кода шлюза (E6.14).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-spiral-gateway-restart.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {

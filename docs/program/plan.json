@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-21T18:35:00.000+03:00",
+  "updated": "2026-12-21T18:50:00.000+03:00",
   "owner": "владелец",
   "current": "E6.14",
   "next": "E6.15",
   "pulse": {
-    "now": "2026-12-21: E6.22 закрыт (Spiral UI 0.10.3, 4 обёртки сняты); E6.13 шаг 2 закрыт: Spiral UI 0.10.4 + плагин @stratum/genui-session в live (PR #1147, squash 8d2d879f, рестарт verify ok): персональный GenUI-тир сессии Off/Mini/Standard/Plus/как глобально (хук system-prompt/assemble, рендерер dsh-genui не тронут), подтверждение/аудит var/spiral/genui-sessions.jsonl, API state/set проверены на тестовом id; следующий — E6.14 MCP-шлюз, пресеты и тумблеры; затем E6.15 Deferred loading; E6.21, контроль C — долги; DSH 0.3, расписание и чужие сессии не трогаем",
+    "now": "2026-12-21: E6.22 закрыт (Spiral UI 0.10.3, 4 обёртки сняты); E6.13 шаг 2 закрыт: Spiral UI 0.10.4 + плагин @stratum/genui-session в live (PR #1147, squash 8d2d879f, рестарт verify ok): персональный GenUI-тир сессии Off/Mini/Standard/Plus/как глобально (хук system-prompt/assemble, рендерер dsh-genui не тронут), подтверждение/аудит var/spiral/genui-sessions.jsonl, API state/set проверены на тестовом id; следующий — E6.14 MCP-шлюз, пресеты и тумблеры; затем E6.15 Deferred loading; E6.21, контроль C — долги; DSH 0.3, расписание и чужие сессии не трогаем; E6.14: в PR Spiral UI 0.10.5 + шлюз — тумблеры только управляемых MCP-серверов (/admin/servers + блок в «Твиках», схема шлюза не меняется), пресет «Почта-Календарь» (mail), скрипт перезапуска шлюза с авто-откатом; выкладка после мержа",
     "next": "E6.14 MCP-шлюз, пресеты и тумблеры; затем E6.15 Deferred loading",
     "last_full_run": "2026-12-14",
     "note": "Spiral UI — один дом: Spiral UI; новые блоки A–L из файлов владельца сведены в docs/spiral-ui-plan.md; глобальный шлюз — отдельный сервис только если нужен процесс; вкладка/итог в плане."

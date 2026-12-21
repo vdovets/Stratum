@@ -291,3 +291,12 @@ Kuma-монитор — следом; токены отзываются `tokens.
 - В `spiral-gateway.config.json` добавлен stdio-сервер `plane` (uvx plane-mcp-server, секрет из `/run/secrets/plane.env`); всего 8 upstream-серверов.
 - Отдельные MCP-клиенты `plane-mcp` и `laptop-mcp` в профиле отключены (`disabled: true`) — схемы Plane (33 инструмента) и laptop больше не едут в начале запроса.
 - Проверка: `guard ok=1 H=1 GD=1 G=1 PL=1`; в логе шлюза `3 инструмента, серверов: 8`; в новой сессии MCP-сервер только `gateway`. Позже через шлюз добавлен сервер `stratum` (v3b, 16.12) — всего **9 upstream-серверов**, см. `docs/history/2026-12-16-mcp-gateway.md`.
+
+
+## Тумблеры MCP-серверов и пресет «Почта-Календарь» (21.12.2026, E6.14)
+
+- Шлюз `spiral-gateway` получил внутренние админ-маршруты `GET /admin/servers` → `{ ok, servers: [{ name, enabled }] }` и `POST /admin/servers` `{ server, enabled }`: управлять можно только серверами из конфига шлюза (неизвестный — 400); список/ошибки не содержат секретов. Выключенный сервер отдаётся как «выключен» в `mcp_servers`/`mcp_tools`, `mcp_call` отвечает ошибкой; падение одного upstream не блокирует остальные.
+- Spiral UI `0.10.5`: в «Твики» блок «MCP-серверы шлюза» (маршруты `/api/stratum-spiral-home/mcp-servers` и `/mcp/toggle`); подпись предупреждает, что схема шлюза (3 мета-инструмента, 697 символов ≈174 токена; с префиксом ≈188) не меняется, prefix-кэш не сбрасывается, настройка действует до рестарта шлюза. Недоступный шлюз показывает ошибку и не ломает страницу.
+- Пресеты: добавлен `mail` «Почта-Календарь» (MCP-шлюз) — вместе с `admin` и `planner` MCP внутри пресета; `minimum` («Минимум», он же «Без MCP») и `developer` без MCP. Всего 5 патчей, `scripts/dsh-profile-presets.mjs` и `preset-report --check` согласованы.
+- Перезапуск шлюза после обновления кода — скриптом `scripts/dsh-spiral-gateway-restart.sh` (бэкап старого `gateway/index.mjs` → проверка синтаксиса → `docker restart spiral-gateway` → `node scripts/dsh-gateway-check.mjs --admin` → авто-откат); тесты: шлюз 9/9, прокси 3/3, скрипт 4/4, Spiral UI 95/95.
+- Живой замер/выкладка: после мержа PR и выкладки 0.10.5 (см. docs/history/2026-12-21-spiral-mcp-presets.md); `token-report --schema` в сессии с MCP-пресетом показывает 3 мета-инструмента шлюза вместо прямых MCP-схем.
