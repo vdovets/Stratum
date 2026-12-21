@@ -1,6 +1,6 @@
 ---
-topic: GitHub Allow auto-merge: скрипт проверки/включения и рестарт DSH
-branch: docs/second-opinion-backlog
+topic: Меню DSH: вернуть кнопку «Менеджер сессий» (0.10.1); авто-мерж и рестарт сделаны
+branch: fix/session-manager-button
 worktree: .agents/worktrees/gh-automerge-setting
 status: работа
 state: active
