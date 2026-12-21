@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| E6.4 Языковой пакет и независимое ядро | `feat/e64-i18n-core-21` | `.worktrees/spiral-e64-i18n` | нет | в работе | 2026-12-21 |
 | Диспетчерская: секция «Страж сессий» (0.10.2) — увязка с session-watchdog | `feat/dispatcher-watchdog` | `.agents/worktrees/dispatcher-watchdog` | — | работа | 2026-12-21 |
 <!-- sessions:end -->
