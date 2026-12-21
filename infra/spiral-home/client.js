@@ -44,7 +44,6 @@ window.__ModuleLoader__.load({
       { id: 'selfdev', title: 'Саморазвитие' },
       { id: 'scheme', title: 'Блок-схема' },
       { id: 'scripts', title: 'Скрипты' },
-      { id: 'map', title: 'Живая схема' },
       { id: 'memory', title: 'Память' },
       { id: 'plugins', title: 'Плагины' },
       { id: 'finance', title: 'Финансы' },
@@ -55,22 +54,9 @@ window.__ModuleLoader__.load({
       { id: 'history', title: 'Журнал изменений' },
       { id: 'handoff', title: 'Переход' },
       { id: 'tweaks', title: 'Твики' },
-      { id: 'noai', title: 'Без ИИ' },
       { id: 'editorial', title: 'Редакция' },
     ]
     const TAB_IDS = new Set(TABS.map((item) => item.id))
-    const SERVICE_BUTTONS = [
-      { id: 'memory', title: 'Память', hint: 'Память проекта: кольца, типы, здоровье' },
-      { id: 'finance', title: 'Финансы', hint: 'Финансы: стоимость, бюджет, ROI, экспорт' },
-      { id: 'checks', title: 'Проверки', hint: 'Проверки контура без модели' },
-    ]
-    const QUICK_MENU = [
-      { id: 'overview', title: 'Обзор', hint: 'План и обзор проекта' },
-      { id: 'tasks', title: 'Задачи', hint: 'Регламент и задачи' },
-      { id: 'portal', title: 'Портал', hint: 'Портал проекта' },
-      { id: 'history', title: 'Журнал', hint: 'Журнал изменений' },
-      { id: 'tweaks', title: 'Твики', hint: 'Твики и настройки' },
-    ]
     function tabFromLocation() {
       try {
         const value = new URLSearchParams(window.location.search).get('tab')
@@ -298,42 +284,17 @@ window.__ModuleLoader__.load({
       },
     }
 
-    const ICON_KEY = 'spiral-ui-icon'
-    const ICON_VARIANTS = [
-      { id: 'classic', name: 'Классика', paths: ['M12 12c0-1.8 1.5-3.3 3.3-3.3 2.4 0 4.3 1.9 4.3 4.3 0 3.4-2.8 6.2-6.2 6.2C9 19.2 5.3 15.5 5.3 11.3 5.3 6.5 9.2 2.7 14 2.7c5.2 0 9.4 4.2 9.4 9.4'] },
-      { id: 'dense', name: 'Плотная', paths: ['M12 12c0-1.1.9-2 2-2 1.6 0 2.9 1.3 2.9 2.9 0 2.4-1.9 4.3-4.3 4.3-3.3 0-6-2.7-6-6 0-4.2 3.4-7.6 7.6-7.6 5 0 9.1 4.1 9.1 9.1'] },
-      { id: 'shell', name: 'Раковина', paths: ['M12 12a1.5 1.5 0 0 1 1.5-1.5 2.5 2.5 0 0 1 2.5 2.5 3.5 3.5 0 0 1-3.5 3.5A4.5 4.5 0 0 1 8 12a5.5 5.5 0 0 1 5.5-5.5 6.5 6.5 0 0 1 6.5 6.5'] },
-      { id: 'double', name: 'Двойная', paths: ['M12 12c0-1.3 1-2.3 2.3-2.3 1.9 0 3.4 1.5 3.4 3.4 0 2.8-2.3 5.1-5.1 5.1-3.8 0-6.9-3.1-6.9-6.9 0-4.9 4-8.9 8.9-8.9', 'M12 12c0 1.3-1 2.3-2.3 2.3-1.9 0-3.4-1.5-3.4-3.4 0-2.8 2.3-5.1 5.1-5.1 3.8 0 6.9 3.1 6.9 6.9 0 4.9-4 8.9-8.9 8.9'] },
-    ]
-    function readIconVariant() {
-      try {
-        if (typeof localStorage !== 'undefined') {
-          const saved = localStorage.getItem(ICON_KEY)
-          if (ICON_VARIANTS.some((row) => row.id === saved)) return saved
-        }
-      } catch { /* хранилище недоступно */ }
-      return 'classic'
-    }
-    function IconGlyph({ variant, size = 20 }) {
-      const def = ICON_VARIANTS.find((row) => row.id === variant) || ICON_VARIANTS[0]
-      return h('svg', {
-        width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
-        strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
-      }, def.paths.map((d, index) => h('path', { key: index, d })))
-    }
     function SpiralIcon({ size = 20 } = {}) {
-      const [variant, setVariant] = useState(readIconVariant)
-      useEffect(() => {
-        if (typeof window === 'undefined') return undefined
-        const onChange = () => setVariant(readIconVariant())
-        window.addEventListener('spiral-icon-change', onChange)
-        window.addEventListener('storage', onChange)
-        return () => {
-          window.removeEventListener('spiral-icon-change', onChange)
-          window.removeEventListener('storage', onChange)
-        }
-      }, [])
-      return h(IconGlyph, { variant, size })
+      const edge = Number(size) > 0 ? Number(size) : 20
+      return h('svg', {
+        width: edge, height: edge, viewBox: '0 0 512 512', 'aria-hidden': true,
+        style: { flex: 'none', borderRadius: '28%' },
+      }, [
+        h('rect', { key: 'sky', width: 512, height: 512, rx: 112, fill: '#0d1631' }),
+        h('circle', { key: 'planet', cx: 256, cy: 268, r: 152, fill: '#9fb4e0' }),
+        h('ellipse', { key: 'shine', cx: 212, cy: 206, rx: 78, ry: 34, fill: '#ffffff', opacity: 0.18, transform: 'rotate(-18 212 206)' }),
+        h('ellipse', { key: 'ring', cx: 256, cy: 268, rx: 206, ry: 62, fill: 'none', stroke: '#cfe0ff', strokeOpacity: 0.88, strokeWidth: 16, transform: 'rotate(-16 256 268)' }),
+      ])
     }
 
     function formatTime(iso) {
@@ -1145,12 +1106,6 @@ window.__ModuleLoader__.load({
           (cache.prefixWarnings || []).length ? h('ul', { style: S.list }, cache.prefixWarnings.map((w, i) => h('li', { key: i }, w))) : null,
           (cache.rules || []).length ? h('ul', { style: S.list }, cache.rules.map((r, i) => h('li', { key: i }, r))) : null
         ) : h('p', { style: S.meta }, cache ? (cache.note || 'нет данных кэша') : 'Загрузка…'),
-        h('h3', { style: S.h3 }, 'Каталог скиллов'),
-        skills && skills.present ? h('div', null,
-          h('p', { style: S.meta }, 'Скиллов ' + skills.count + ': каталог ' + skills.catalogChars + ' симв. ≈ ' + skills.catalogTokens + ' ток.; полные тексты ≈ ' + skills.fullTokens + ' ток., но лениво (по требованию); ' + (skills.note || '')),
-          h('ul', { style: S.list }, (skills.rows || []).map((r, i) => h('li', { key: i }, r.name + ': каталог ' + r.catalogChars + ' симв. ≈ ' + r.catalogTokens + ' ток.; полный ≈ ' + r.fullTokens + ' ток. (лениво)' + (r.trim ? '; ' + r.trim : '')))),
-          (skills.errors || []).length ? h('ul', { style: S.list }, skills.errors.map((e, i) => h('li', { key: i }, '! ' + e))) : null
-        ) : h('p', { style: S.meta }, skills ? (skills.note || 'нет каталога скиллов') : 'Загрузка…'),
         data && data.note ? h('p', { style: S.meta }, data.note) : null,
       )
     }
@@ -1221,23 +1176,6 @@ window.__ModuleLoader__.load({
       const payload = await res.json()
       if (!res.ok || payload.ok !== true) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : `хост ответил ${res.status}`)
       return payload
-    }
-
-    function IconPicker() {
-      const [variant, setVariant] = useState(readIconVariant)
-      const pick = (id) => {
-        setVariant(id)
-        try { localStorage.setItem(ICON_KEY, id) } catch { /* необязательно */ }
-        try { window.dispatchEvent(new Event('spiral-icon-change')) } catch { /* необязательно */ }
-      }
-      return h('div', { style: S.iconRow, 'data-spiral-icons': true },
-        h('span', { style: S.meta }, 'Пиктограмма меню:'),
-        ICON_VARIANTS.map((row) => h('button', {
-          key: row.id, type: 'button', 'aria-pressed': variant === row.id, title: row.name,
-          style: { ...S.iconBtn, ...(variant === row.id ? S.iconBtnActive : {}) },
-          onClick: () => pick(row.id),
-        }, h(IconGlyph, { variant: row.id, size: 16 }), row.name)),
-      )
     }
 
     function RetryError({ error, retryId, onRetry, disabled }) {
@@ -2289,29 +2227,18 @@ window.__ModuleLoader__.load({
       const H = (item) => (i18nStrings && i18nStrings.hints && i18nStrings.hints[item.id]) || item.hint
       return h('div', { ref: rootRef, style: S.page, 'data-spiral-home': true },
         h('header', { style: S.head },
-          h('div', {},
-            h('h1', { style: S.title }, 'Spiral UI'),
-            h('p', { style: S.subtitle }, L('subtitle', 'Дом проекта')),
+          h('div', { 'data-spiral-brand': true, style: { display: 'flex', alignItems: 'center', gap: '12px' } },
+            h(SpiralIcon, { size: 44 }),
+            h('div', {},
+              h('h1', { style: S.title }, 'Spiral UI'),
+              h('p', { style: S.subtitle, 'data-spiral-slogan': true }, L('subtitle', 'Математика внутри')),
+            ),
           ),
           h('div', { style: S.actions },
-            h('div', { role: 'group', 'aria-label': L('serviceGroup', 'Сервисные кнопки'), 'data-spiral-service-buttons': true, style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-              SERVICE_BUTTONS.map((item) => h('button', {
-                key: 'svc-' + item.id, type: 'button', style: S.button, title: H(item),
-                'aria-current': tab === item.id ? 'page' : undefined,
-                onClick: () => setTab(item.id),
-              }, T(item))),
-            ),
             h('button', {
               type: 'button', style: S.button, onClick: load, disabled: loading,
               'aria-busy': loading, title: L('refreshHint', 'Перечитать снимок'),
             }, loading ? L('refreshing', 'Читаю…') : L('refresh', 'Обновить')),
-            h('div', { style: { position: 'relative' } },
-              h('button', {
-                type: 'button', style: S.button, onClick: openDispatcher, ref: dispatcherBtnRef,
-                'aria-expanded': dispatcherOpen, 'aria-controls': 'spiral-dispatcher-registry', title: 'Очередь работ, квоты и вопросы диспетчера',
-              }, 'Диспетчерская'),
-              dispatcherBlock,
-            ),
             h('button', {
               type: 'button', style: S.button, onClick: toggleFullscreen, disabled: !canFullscreen,
               'aria-pressed': fullscreen,
@@ -2320,17 +2247,8 @@ window.__ModuleLoader__.load({
             h('a', { href: PORTAL + '/', target: '_blank', rel: 'noreferrer', style: S.linkButton }, 'Открыть портал'),
           ),
         ),
-        h('nav', { className: 'spiral-quick-menu', style: S.quickMenu, 'data-spiral-quick-menu': true, 'aria-label': L('quickMenuAria', 'Быстрое меню') },
-          h('strong', { style: S.quickMenuTitle }, L('quickMenuTitle', 'Быстрое меню')),
-          QUICK_MENU.map((item) => h('button', {
-            key: 'quick-' + item.id, type: 'button', style: { ...S.tab, ...(tab === item.id ? S.tabActive : {}) }, title: H(item),
-            'aria-current': tab === item.id ? 'page' : undefined,
-            onClick: () => setTab(item.id),
-          }, T(item))),
-        ),
         h('p', { style: S.lead },
           'Дом проекта: план, заявки, заметки, события, саморазвитие, блок-схема, скрипты, экономия, проверки и переход — всё вкладками. Снимок обновляется раз в минуту или кнопкой.'),
-        h(IconPicker),
         h('nav', { style: S.tabs, role: 'tablist', 'aria-label': L('navLabel', 'Разделы Spiral') },
           TABS.map((item) => h('button', {
             key: item.id, type: 'button', role: 'tab', 'aria-selected': tab === item.id,
@@ -2429,12 +2347,10 @@ window.__ModuleLoader__.load({
         : tab === 'selfdev' ? h(SelfdevTab, { initial: snapshot && snapshot.selfdev })
         : tab === 'scheme' ? h(SchemeTab)
         : tab === 'scripts' ? h(ScriptsTab, { scripts: snapshot && snapshot.scripts })
-        : tab === 'map' ? h(LiveMap, { snapshot })
         : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading })
         : tab === 'plugins' ? h(PluginsTab, { plugins })
         : tab === 'audit' ? h(AuditTab)
         : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance })
-        : tab === 'noai' ? h(NoAiTab, { data: snapshot && snapshot.noAi, loading, error, onReload: load, loaded: Boolean(snapshot) })
         : tab === 'editorial' ? h(EditorialTab, { data: editorial, error: editorialError, loading: editorialLoading, onReload: loadEditorial })
         : tab === 'economy' ? h(EconomyTab)
         : tab === 'checks' ? h(ChecksTab)
@@ -2448,11 +2364,12 @@ window.__ModuleLoader__.load({
     }
 
     const ONLY_SPIRAL_MENU_CSS = [
-      'nav [class*="panelEntry"]:not(:has(button[aria-label="Spiral UI"])):not(:has(button[aria-label*="сессий"])):not(:has(button[aria-label*="Сессий"])) { display: none !important; }',
+      'nav [class*="panelEntry"]:not(:has(button[aria-label="Spiral UI"])):not(:has(button[aria-label="Диспетчерская"])):not(:has(button[aria-label="Dispatcher"])):not(:has(button[aria-label*="сессий"])):not(:has(button[aria-label*="Сессий"])) { display: none !important; }',
+      'nav button[aria-label="Spiral UI"] { flex-wrap: wrap; height: auto !important; min-height: 48px; row-gap: 1px; }',
+      'nav button[aria-label="Spiral UI"]::after { content: "Математика внутри"; flex-basis: 100%; padding-left: 28px; font-size: 10px; line-height: 12px; opacity: .65; }',
+      '[class*="collapsed"] nav button[aria-label="Spiral UI"]::after { display: none; }',
       'nav [class*="moreAnchor"] { display: none !important; }',
       'nav button[aria-haspopup="menu"] { display: none !important; }',
-      '.spiral-quick-menu button:focus-visible, [data-spiral-service-buttons] button:focus-visible { outline: 2px solid var(--dsw-alias-label-primary, #111); outline-offset: 2px; }',
-      '@media (max-width: 980px) { .spiral-quick-menu { display: none !important; } }',
     ].join('\n')
     function installOnlySpiralMenu() {
       if (typeof document === 'undefined' || !document.head) return

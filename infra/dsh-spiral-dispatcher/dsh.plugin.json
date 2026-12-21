@@ -1,0 +1,22 @@
+{
+  "id": "spiral-dispatcher",
+  "name": "@stratum/spiral-dispatcher",
+  "version": "0.1.0",
+  "description": {
+    "ru": "Диспетчерская DSH: очередь работ (квоты, PR, заявки, вопросы, страж сессий) и консоль активных/архивных сессий (архив, поиск, избранное, корзина, проверка). Основа — MIT-скелет dsh-manage-session 2.1.4.",
+    "en": "Spiral Dispatcher: work queue (quotas, PRs, claims, questions, session watchdog) plus a console for active/archived sessions (archive, search, favorites, trash, health). Based on the MIT dsh-manage-session 2.1.4 skeleton."
+  },
+  "homepage": "https://github.com/vdovets/Stratum",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vdovets/Stratum.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "dsh": ">=0.1.0-rc.2 <0.3.0-0"
+  },
+  "components": {
+    "host": "lib/index.js",
+    "client": "lib/client.js"
+  }
+}
