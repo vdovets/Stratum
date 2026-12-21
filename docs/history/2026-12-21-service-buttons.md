@@ -14,3 +14,7 @@
 
 ## Сомнения
 Левое меню — float-left, не жёсткая grid-перестройка; на ≤980px скрыто (верхние сервисные кнопки остаются); ARIA/focus проверены статически тестами, без браузерного скриншота; верхние кнопки и меню не дублируют цели между собой (верх: Память/Финансы/Проверки; меню: Обзор/Задачи/Портал/Журнал/Твики), но обе группы — навигационные ярлыки к существующим вкладкам; новых запросов нет (только setTab).
+
+## Выложено 21.12
+- PR https://github.com/vdovets/Stratum/pull/1168 влит: squash `868a5c93`; Spiral UI 0.11.1 в live; бэкап 0.11.0 — `.cache/backups/20261221-spiral-home-0111/spiral-home`; рестарт DSH: `.cache/dsh-restart-0111-status.json` → `{"ok":true,"ts":"2026-12-21T17:34:45Z","version":"0.11.1","pub":"401"}`; `.cache/dsh-restart-0111.log` — verify ok; verify-spiral-0111 ok (токены data-spiral-service-buttons, data-spiral-quick-menu, «Быстрое меню», «Сервисные кнопки»); GET /api/stratum-spiral-home/state 200: version 0.11.1, ok true; в живом client — 4 совпадения токенов; тесты Spiral 105/105 + finance 10/10 + scripts 8/8 = 123/123.
+- Откат: восстановить Spiral UI 0.11.0 из `.cache/backups/20261221-spiral-home-0111/spiral-home` и рестарт DSH; новых маршрутов/запросов/секретов нет; профиль не менялся.

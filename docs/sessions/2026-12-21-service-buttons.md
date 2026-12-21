@@ -1,10 +1,10 @@
 ---
 topic: E6.3 Сервисные кнопки и быстрое меню
-branch: feat/e63-service-buttons-21
-worktree: .worktrees/spiral-e63-ui
-pr: нет
-status: в работе
-state: active
+branch: docs/e63-live-21
+worktree: .worktrees/e63-live
+pr: #1168
+status: выложено
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: логик 3, навигатор 3, методист 3
@@ -24,11 +24,11 @@ guards: логик 3, навигатор 3, методист 3
 - Итог сессии: ИИ/математика — ноль вычислений, только UI-навигация; без ИИ — вёрстка/ARIA/CSS/тесты скриптами (0 токенов модели).
 - Портал: docs/portal/plugins.md — секция «Сервисные кнопки и быстрое меню» (E6.3, 21.12.2026).
 ## Проверки
-node --test infra/spiral-home/test/*.test.mjs; links-check; check-docs-structure; software-first; skeleton-guard; plugin-versions; check-session-card; counters-guard; check-secrets — перед PR; live после рестарта 0.11.1 (verify, GET /state, токены в client.js).
+node --test infra/spiral-home/test/*.test.mjs; links-check; check-docs-structure; software-first; skeleton-guard; plugin-versions; check-session-card; counters-guard; check-secrets — перед PR; live 21.12: рестарт 0.11.1 verify ok ts 17:34:45Z pub 401; .cache/dsh-restart-0111-status.json ok true; verify-spiral-0111 ok; GET /state 200 version 0.11.1 ok true; токены data-spiral-service-buttons/data-spiral-quick-menu/«Быстрое меню»/«Сервисные кнопки» в client (4 совпадения); бэкап 0.11.0 .cache/backups/20261221-spiral-home-0111/spiral-home.
 ## Сомнения
 Левое меню — float-left (не жёсткая grid-перестройка), на ≤980px скрыто (верхние кнопки остаются); пункты меню и верхние кнопки не дублируют цели между собой (меню: Обзор/Задачи/Портал/Журнал/Твики, верх: Память/Финансы/Проверки); доступность проверена статически (ARIA/фокус CSS), без браузерного скриншота; новых запросов нет — только setTab.
 ## Публикация
-нет
+868a5c93
 ## Дифф
 infra/spiral-home/{client.js,package.json,CHANGELOG.md,test/spiral-home.test.mjs,test/state.test.mjs,test/finance.test.mjs,test/memory.test.mjs,test/noai.test.mjs}, docs/history/2026-12-21-service-buttons.md, docs/portal/plugins.md, docs/dsh-plugins.md, docs/spiral-ui-plan.md, docs/program/plan.json, docs/sessions/2026-12-21-service-buttons.md, docs/sessions/active.md, docs/recon/inventory.json.
 ## Долги
