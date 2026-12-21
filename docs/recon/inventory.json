@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T07:51:00.614Z",
-  "commit": "cae9808f",
+  "generatedAt": "2026-12-21T08:01:32.182Z",
+  "commit": "0b15b6c0",
   "totals": {
     "files": 2377,
-    "bytes": 21978714,
+    "bytes": 21980015,
     "byType": {
       "docs": 1116,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8376545,
+      "docs": 8377846,
       "other": 225645,
       "config": 808135,
       "code": 4399007,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "476eae4040c4c46324718bd431ee39f9aa72852196c7ab77173761d7124e8139"
+    "hash": "6dd5d6dbd39ecdff14553ed518cb43b275a5f61b6e94f909ddcb61d5c7d6521a"
   },
   "modules": [
     {
@@ -809,8 +809,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 284062,
-      "sha256": "7680affc28c6e58bf0d680217b489ceeda610f2a731a7fe4f62fd19c77d93e51"
+      "bytes": 285349,
+      "sha256": "fb8e09e4b01ca81972db1dfc6d5fc09deaaf3a44301a518b0c451cb77346cdfc"
     },
     {
       "path": "docs/backup-checks.md",
@@ -6047,8 +6047,8 @@
     {
       "path": "docs/sessions/2026-12-21-gh-automerge.md",
       "type": "docs",
-      "bytes": 2799,
-      "sha256": "7d5244c0677a597e4ef4e5e5ce3d6870bf272d1624c4a2a775f941d0443fbfc4"
+      "bytes": 2806,
+      "sha256": "4959c2bc5234d27d3fd88914eb093992794eaf6f38ea79aa73e509a75f2e880c"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
@@ -6113,8 +6113,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2033,
-      "sha256": "0faac48e4b6aee3c260aef96679ceafb6d8a00571981b4a26f80a58f7d88e920"
+      "bytes": 2040,
+      "sha256": "bb5838e081222240b378593e7788822bb729ea13c0876ce6443145acc64d2015"
     },
     {
       "path": "docs/share-sheet-ios.md",
