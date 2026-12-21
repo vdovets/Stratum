@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T15:33:28.958Z",
-  "commit": "dd934004",
+  "generatedAt": "2026-12-21T15:39:35.682Z",
+  "commit": "56fbbff7",
   "totals": {
-    "files": 2413,
-    "bytes": 22214357,
+    "files": 2417,
+    "bytes": 22241164,
     "byType": {
-      "docs": 1129,
+      "docs": 1131,
       "other": 35,
       "config": 273,
-      "code": 459,
-      "tests": 312,
+      "code": 460,
+      "tests": 313,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8472682,
+      "docs": 8487576,
       "other": 225645,
-      "config": 821241,
-      "code": 4473604,
-      "tests": 1775914,
+      "config": 822241,
+      "code": 4482147,
+      "tests": 1778284,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "b99300bb812a88407d94053b0a96be9efc9c8c22bd7d27124408dfc249bac71a"
+    "hash": "311711674d0cb2a129117b90bd7bfa1c4e255ed758f4b68342d478ae222c758a"
   },
   "modules": [
     {
@@ -665,8 +665,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 19875,
-      "sha256": "0c416bc1b0699ce2aae6b4828e3f6f759b9920f67c8eebefb7d60e4b6668d505"
+      "bytes": 20023,
+      "sha256": "429f5d0c5536438c9a9228bb289f148dfa674f056f6e3de90f0da50677e3738a"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -1193,8 +1193,8 @@
     {
       "path": "docs/experiments/deferred-loading.md",
       "type": "docs",
-      "bytes": 16887,
-      "sha256": "af3d9dc1b236291930c84dff2a63ad42aa2d2dd4a235e37ce8af55d46d758df3"
+      "bytes": 20548,
+      "sha256": "cf52f1f43de0bce782a7b7a1d4bc0ccfc0a3df8a7ada5118f7e4aba5dc25287e"
     },
     {
       "path": "docs/experiments/dsh-spike-probe/approval-overlay.yml",
@@ -2035,6 +2035,12 @@
       "type": "docs",
       "bytes": 1779,
       "sha256": "04c67f56b987682d80487f9fa78d3ce42d2d17dad0aff43e3a0e9a6a981c42c6"
+    },
+    {
+      "path": "docs/history/2026-12-21-deferred-report.md",
+      "type": "docs",
+      "bytes": 3960,
+      "sha256": "e4cca43c4658bfc87babf4894709a6daf91211f68ba3ef0bd9f19661baeb6fe6"
     },
     {
       "path": "docs/history/2026-12-21-session-ai-review-session0279d.md",
@@ -3167,8 +3173,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 77637,
-      "sha256": "6c6180465e2e1fc010b0cc291bf26da94f4bc6bf7ff87a223f25a60090e94e7f"
+      "bytes": 79182,
+      "sha256": "9cc34960fd13e6a7fb7b7047f53275ff6569f83188ebbfc836a791814a0ba6e9"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3329,8 +3335,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 76340,
-      "sha256": "3e04deeff7d5f4d5a9b6c2b5888955c64f2a6e569afb71c5f464929992691d33"
+      "bytes": 76759,
+      "sha256": "8b922b3a681d7d63c162ece48c6c433ae6177dc451d219ae38afcaefd9fd0a04"
     },
     {
       "path": "docs/program/README.md",
@@ -3923,8 +3929,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 112778,
-      "sha256": "e82ca4d9a72cc17a0381f6f060f3651d68844ba4f523255c681205143f6b8fce"
+      "bytes": 113211,
+      "sha256": "d9aaec92e4e503ae6da957500c7634ee7d5d7d3d7054659a7c557d740ba4f9c0"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6147,6 +6153,12 @@
       "sha256": "f0f6ec5e6e4b18f71dc4c233d4712b178e18d3177d868511b3106f6a49833701"
     },
     {
+      "path": "docs/sessions/2026-12-21-spiral-deferred-e615.md",
+      "type": "docs",
+      "bytes": 5414,
+      "sha256": "4f737c9907d33b470262415772b367bdc6800cef0327f2e495aa1f291f586dc6"
+    },
+    {
       "path": "docs/sessions/2026-12-21-spiral-genui-2.md",
       "type": "docs",
       "bytes": 5043,
@@ -6197,8 +6209,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2055,
-      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
+      "bytes": 2216,
+      "sha256": "6989456ec7961a2d70488f4c497c599088cb9d2e29e6cb42ba9917c30e013fb8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6227,8 +6239,8 @@
     {
       "path": "docs/spiral-ui-plan.md",
       "type": "docs",
-      "bytes": 27253,
-      "sha256": "518ca2f04cc918242be8a8c8a21d420a50d46e8b0443a95b4889be01d1e345da"
+      "bytes": 27406,
+      "sha256": "9caf6d67b115653b271f6f2586da98bbb9255ac2dc4933c1af8bd8f634df3e33"
     },
     {
       "path": "docs/spiral/beacons.md",
@@ -12817,6 +12829,18 @@
       "type": "tests",
       "bytes": 3772,
       "sha256": "b1a274c4fe49c6d726affbd95402dab6d9eae799c1d3929cc8814fa19d0d4f09"
+    },
+    {
+      "path": "scripts/deferred-report.mjs",
+      "type": "code",
+      "bytes": 8543,
+      "sha256": "ab2b71d559d2f21744426279b7ee331918d2aa60d366705d66c666108264ef21"
+    },
+    {
+      "path": "scripts/deferred-report.test.mjs",
+      "type": "tests",
+      "bytes": 2370,
+      "sha256": "3772096a7b893c3872ee7b35d93c5ba6615acb18bf98c6350e956d771f6b3a18"
     },
     {
       "path": "scripts/deploy-digest.mjs",

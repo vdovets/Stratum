@@ -709,6 +709,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/deferred-report.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Замер эксперимента E6.15 (deferred loading для DeepSeek Flash) по журналам сессий DSH:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deferred-report.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/deploy-digest.mjs",
       "kind": "node",
       "group": "скрипт",
