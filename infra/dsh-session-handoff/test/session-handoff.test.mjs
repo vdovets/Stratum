@@ -92,10 +92,10 @@ test('makeHandoff: local AI success replaces what-done line and stays <=40 lines
   assert.match(readFileSync(join(root, r.path), 'utf8'), /Кратко: твики проверены/)
 })
 
-test('handoff AI defaults: version 0.2.3, 12s timeout and 80 tokens', async () => {
+test('handoff AI defaults: version 0.2.4, 12s timeout and 80 tokens', async () => {
   const { root } = setup()
   writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
-  assert.equal(VERSION, '0.2.3')
+  assert.equal(VERSION, '0.2.4')
   assert.equal(HANDOFF_AI_TIMEOUT_MS, 12000)
   assert.equal(HANDOFF_AI_NUM_PREDICT, 80)
   let body
@@ -123,6 +123,9 @@ test('summarizeSession: budget from usage and request/context', () => {
   assert.equal(s.savingsPerStep, 44000)
   assert.equal(s.savingsNext5, 220000)
   assert.equal(s.reminder, true)
+  assert.equal(s.verdict, 'time')
+  assert.equal(s.reason, 'context')
+  assert.equal(s.thresholdPct, 65)
 })
 
 test('sessionBudget: thresholds 65% / 25 requests+80k / savings 60k', () => {
@@ -138,6 +141,22 @@ test('sessionBudget: thresholds 65% / 25 requests+80k / savings 60k', () => {
   const empty = sessionBudget()
   assert.equal(empty.pressure, 0)
   assert.equal(empty.reminder, false)
+  const at65 = sessionBudget({ usage: { inputTokens: 65000 }, contextWindow: 100000, requests: 1 })
+  assert.equal(at65.verdict, 'time')
+  assert.equal(at65.reason, 'context')
+  const at64 = sessionBudget({ usage: { inputTokens: 64000 }, contextWindow: 100000, requests: 1 })
+  assert.equal(at64.verdict, 'nudge')
+  assert.equal(at64.reason, 'context-nudge')
+  const big = sessionBudget({ usage: { inputTokens: 400000 }, contextWindow: 1000000, requests: 1 })
+  assert.equal(big.verdict, 'time')
+  assert.equal(big.reason, 'window-tokens')
+  assert.equal(big.thresholdPct, 40)
+  const bigSoft = sessionBudget({ usage: { inputTokens: 250000 }, contextWindow: 1000000, requests: 1 })
+  assert.equal(bigSoft.verdict, 'nudge')
+  assert.equal(bigSoft.reason, 'window-tokens-nudge')
+  const saveOnly = sessionBudget({ usage: { inputTokens: 100000 }, contextWindow: 1000000, requests: 1 })
+  assert.equal(saveOnly.verdict, 'savings')
+  assert.equal(saveOnly.reminder, true)
 })
 
 test('state route: returns budget fields and reminder', async () => {
@@ -161,12 +180,18 @@ test('state route: returns budget fields and reminder', async () => {
   assert.equal(j.savingsPerStep, 64000)
   assert.equal(j.savingsNext5, 320000)
   assert.equal(j.reminder, true)
+  assert.equal(j.verdict, 'savings')
+  assert.equal(j.thresholdPct, 40)
+  assert.equal(j.nudge, false)
 })
 
-test('клиентская рамка: динамическая высота и видимое попадание в кеш', () => {
+test('клиентская рамка: полоска handoff и кольцо в одной строке', () => {
   const src = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
-  assert.ok(src.includes('попадание в кеш'))
-  assert.ok(src.includes('height: \'auto\''))
-  assert.ok(src.includes('flex-wrap:wrap'))
+  assert.ok(src.includes('пора переносить'))
+  assert.ok(src.includes('data-handoff-bar'))
   assert.ok(src.includes('data-session-budget'))
+  assert.ok(src.includes('попадание в кеш'))
+  assert.ok(!src.includes('flex-wrap:wrap'))
+  assert.ok(!src.includes('flex:1 1 100%'))
+  assert.ok(src.includes("verdict === 'time'"))
 })
