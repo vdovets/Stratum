@@ -2,7 +2,7 @@
  * Host half of Spiral UI: one read-only snapshot route for the home panel.
  * It reads a fixed set of project files and never accepts a path from the request.
  */
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { buildSnapshot } from '../spiral-finance/core.mjs'
@@ -18,7 +18,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.9.4'
+const VERSION = '0.9.5'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -528,6 +528,24 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(auditRoute), '@stratum/spiral-home: аудит контекста')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/audit`)
+  const genuiAuditRoute = {
+    path: `${ROUTES}/genui/audit`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      let body
+      try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json', message: 'нужен JSON' }, 400) }
+      const modes = new Set(['off', 'mini', 'standard', 'plus'])
+      if (!body || !modes.has(body.from) || !modes.has(body.to)) return json({ ok: false, error: 'bad-mode', message: 'неизвестный тир GenUI' }, 400)
+      try {
+        mkdirSync(join(root, 'var', 'spiral'), { recursive: true })
+        appendFileSync(join(root, 'var', 'spiral', 'genui-tier.jsonl'), JSON.stringify({ ts: new Date().toISOString(), from: body.from, to: body.to }) + '\n')
+        return json({ ok: true })
+      } catch { return json({ ok: false, error: 'audit', message: 'не удалось записать аудит GenUI' }, 500) }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(genuiAuditRoute), '@stratum/spiral-home: аудит GenUI')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/genui/audit`)
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/editorial`)
 
 }
