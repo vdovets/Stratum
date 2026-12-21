@@ -1,7 +1,7 @@
 ---
 topic: Диспетчерская: скелет менеджера сессий, вкладка вместо кнопки, чистка и бренд
-branch: feat/spiral-dispatcher-23
-worktree: .worktrees/spiral-dispatcher
+branch: fix/spiral-dispatcher-api-24
+worktree: .worktrees/spiral-dispatcher-api
 pr: нет
 status: в работе
 state: active
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 3, методист 3
 - `scripts/session-dispatcher.mjs`: автопилот `--run` отключён (код 2, сообщение), код headless/запуска удалён; очередь/советы/долги/вопросы/триггеры сохранены; тест обновлён.
 - Тесты: новый плагин 6/6, Spiral UI 110/110, session-dispatcher 12/12; всего 129/129. Проверки: client apply (sidebar.panellist id `spiral-dispatcher` + label «Диспетчерская» + main key), host handleMethod (catalog/favorites/archive/unarchive/unknown), бренд/чистка/отсутствие автопилота.
 ## Проверки
-`node --test infra/dsh-spiral-dispatcher/test/*.test.mjs infra/spiral-home/test/*.test.mjs scripts/session-dispatcher.test.mjs` — 129/129; затем связи/структура/софт-первый/скелет/агенты/версии/карты/программа/счётчики/секреты; live: рестарт-verify, GET `/state` 0.12.0, GET `/dispatcher`, POST `/manage-session/api/session-catalog`/`session-history-favorites-list`, отсутствие старой панели и кнопки в шапке.
+`node --test infra/dsh-spiral-dispatcher/test/*.test.mjs infra/spiral-home/test/*.test.mjs scripts/session-dispatcher.test.mjs` — 129/129; затем связи/структура/софт-первый/скелет/агенты/версии/карты/программа/счётчики/секреты; live: рестарт-verify, GET `/state` 0.12.0, GET `/dispatcher`, POST `/spiral-dispatcher/api/session-catalog`/`session-history-favorites-list`, отсутствие старой панели и кнопки в шапке.
 ## Сомнения
 Скелет сохранён как есть (включая операции очистки/удаления через корзину и tombstone); удаление по-прежнему двухшаговое и через архив. Старые пути данных и namespace `manage-session` сохранены для совместимости. Автопилот удалён из CLI и не вызывается из панели; запуск/PR/мержи — только вручную. Q: старые кнопки «Проверка/Гейт/Переход/Экономия» из соседних плагинов остаются скрытыми CSS; их регистрации — отдельный слой, не дубли Spiral-вкладок.
 ## Публикация

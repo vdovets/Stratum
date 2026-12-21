@@ -30,7 +30,7 @@
 node --test infra/dsh-spiral-dispatcher/test/*.test.mjs
 ```
 
-Контракт API (fenced, POST): `/manage-session/api/<method>` (см. `src/index.ts`).
+Контракт API (fenced, POST): `/spiral-dispatcher/api/<method>` (см. `src/index.ts`).
 Очередь читается с `GET /api/stratum-spiral-home/dispatcher` (host Spiral UI, read-only,
 кэш 60 с).
 

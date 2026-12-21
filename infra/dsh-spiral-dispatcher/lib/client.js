@@ -1592,7 +1592,7 @@ window.__ModuleLoader__.load({
 			const timer = typeof setTimeout === "function" ? setTimeout(() => {
 				controller?.abort();
 			}, timeout) : void 0;
-			return fetch(`/manage-session/api/${method}`, {
+			return fetch(`/spiral-dispatcher/api/${method}`, {
 				method: "POST",
 				headers: { "content-type": "application/json" },
 				body: JSON.stringify(body),
@@ -1682,7 +1682,7 @@ window.__ModuleLoader__.load({
 			};
 			const run = async () => {
 				try {
-					const res = await fetch("/manage-session/api/session-catalog-stream", {
+					const res = await fetch("/spiral-dispatcher/api/session-catalog-stream", {
 						method: "POST",
 						headers: {
 							"content-type": "application/json",
