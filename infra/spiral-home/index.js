@@ -2,7 +2,8 @@
  * Host half of Spiral UI: one read-only snapshot route for the home panel.
  * It reads a fixed set of project files and never accepts a path from the request.
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { buildSnapshot } from '../spiral-finance/core.mjs'
@@ -14,6 +15,7 @@ import { historySnapshot, updatesSnapshot, prepareUpdates, requestUpdate } from 
 import { dispatcherData, readEditorialQueue } from './dispatcher.mjs'
 import { readAudit } from './audit.mjs'
 import { gateState, gateRun, dietState, guardsFacts, noAiState, noAiCheck } from './checks.mjs'
+import { buildWindow, formatWindow } from './noai.mjs'
 
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
@@ -21,7 +23,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.10.2'
+const VERSION = '0.10.3'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -43,6 +45,37 @@ function json(body, status = 200) {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   })
+}
+
+function messageText(message) {
+  return (Array.isArray(message?.content) ? message.content : []).filter((b) => b && b.type === 'text').map((b) => b.text || '').join('\n')
+}
+
+function notice(text, summary) {
+  const content = Object.freeze([Object.freeze({ type: 'text', text })])
+  return Object.freeze({
+    id: randomUUID(),
+    role: 'user',
+    content,
+    source: Object.freeze({ kind: 'no-ai-window', form: 'notice', summary: String(summary).slice(0, 120) }),
+  })
+}
+
+function stepSummaryEnabled(root) {
+  try {
+    const raw = JSON.parse(readFileSync(join(root, 'var', 'token-tweaks.json'), 'utf8'))
+    return !raw || raw.stepNoAiSummary !== false
+  } catch {
+    return true
+  }
+}
+
+function baselineNumber(root, pick) {
+  try {
+    return Number(pick(readJson(join(root, 'docs', 'tasks', 'savings-baseline.json')) || {})) || undefined
+  } catch {
+    return undefined
+  }
 }
 
 function readJson(path) {
@@ -411,6 +444,38 @@ export async function financeData({ root, now = Date.now(), fetchImpl = fetch, s
 
 export function apply(ctx, config = {}) {
   const root = String(config.root || process.cwd())
+  const auto = config.auto !== false
+  const injectedFor = new WeakMap()
+  if (auto && typeof ctx.on === 'function') {
+    ctx.on('agent/pre-step', async ({ agent, messages, signal }, next) => {
+      const decision = await next()
+      if (decision?.kind === 'reject' || signal?.aborted) return decision
+      const meta = agent?.session?.header?.meta || agent?.options?.meta
+      if (meta?.origin === 'subagent' || Number(meta?.delegationDepth) > 0) return decision
+      const decisionMessages = Array.isArray(decision.messages) ? decision.messages : []
+      const lastUserIndex = decisionMessages.findLastIndex((m) => m?.source?.kind === 'user' && messageText(m).trim())
+      if (lastUserIndex >= 0 && decisionMessages.slice(lastUserIndex + 1).some((m) => m?.source?.kind === 'no-ai-window')) return decision
+      const user = [...(Array.isArray(messages) ? messages : [])].reverse().find((m) => m?.source?.kind === 'user' && messageText(m).trim())
+      if (!user) return decision
+      if (agent && injectedFor.get(agent) === user) return decision
+      const text = messageText(user).trim().slice(0, 8000)
+      if (!text) return decision
+      const window = buildWindow(text, {
+        avgPrompt: baselineNumber(root, (b) => b.totals?.avgPrompt),
+        newSessionPrompt: baselineNumber(root, (b) => b.newSessionPrompt),
+      })
+      try {
+        mkdirSync(join(root, 'var', 'no-ai'), { recursive: true })
+        writeFileSync(join(root, 'var', 'no-ai', 'last.json'), JSON.stringify({ request: text, window, at: new Date().toISOString() }, null, 2) + '\n')
+      } catch { /* состояние — необязательное */ }
+      const stepHint = stepSummaryEnabled(root)
+        ? '\n\nБез ИИ (шаг): в плане — пункт про анализ без ИИ, в конце ответа — строка «Без ИИ: …» (что и как сделано без ИИ / что можно было скриптом).'
+        : ''
+      const injected = notice(`Красное окно (авто, без ИИ):\n${formatWindow(window)}${stepHint}`, 'Красное окно без ИИ')
+      if (agent) injectedFor.set(agent, user)
+      return { ...decision, messages: [...decisionMessages, injected] }
+    }, { prepend: true })
+  }
   if (typeof ctx.connection?.fetch?.register !== 'function') {
     ctx.logger?.warn?.('@stratum/spiral-home: нет ctx.connection.fetch — маршрут состояния не зарегистрирован')
     return

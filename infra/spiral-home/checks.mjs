@@ -2,16 +2,16 @@
  * Консольные проверки четырёх бывших обёрток в одном плагине Spiral UI:
  * «Один гейт», «Диета AGENTS», «Факты стражей» и «Красное окно».
  * Без сети и модели; запись только необязательного последнего результата
- * в var/ (one-gate-last.json, no-ai/last.json). Ядра — исходные модули
- * обёрток (dsh-one-gate, dsh-agent-diet, dsh-no-ai-window); обёртки остаются
- * в live-профиле до переноса, проверки и отдельного «да».
+ * в var/ (one-gate-last.json, no-ai/last.json). Ядра: noai.mjs — локальная копия
+ * красного окна (перенесена из dsh-no-ai-window), остальные — из обёрток;
+ * обёртки остаются в live-профиле до переноса, проверки и отдельного «да».
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { runGate, VERSION as GATE_VERSION } from '../dsh-one-gate/gate.mjs'
 import { analyzeAgents, buildReport, historySizes } from '../dsh-agent-diet/core.mjs'
-import { buildWindow, formatWindow } from '../dsh-no-ai-window/core.mjs'
+import { buildWindow, formatWindow } from './noai.mjs'
 
 export const VERSIONS = {
   gate: GATE_VERSION,
