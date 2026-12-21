@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T15:13:48.078Z",
-  "commit": "2319266c",
+  "generatedAt": "2026-12-21T15:15:21.624Z",
+  "commit": "7f910ec8",
   "totals": {
     "files": 2404,
-    "bytes": 22144984,
+    "bytes": 22145224,
     "byType": {
       "docs": 1127,
       "other": 35,
@@ -18,8 +18,8 @@
     "typeBytes": {
       "docs": 8444207,
       "other": 225645,
-      "config": 814845,
-      "code": 4460926,
+      "config": 815057,
+      "code": 4460954,
       "tests": 1760516,
       "assets": 5820420,
       "data": 169024,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0c29bca5f79c7932e6674b2b3fb1df37668ccc51b8659b19c9cfab68a2f6ea47"
+    "hash": "3f0ce8a03a13b0b32511188e05717c54b67e23eec930e4138c95347b1441176f"
   },
   "modules": [
     {
@@ -665,8 +665,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 19504,
-      "sha256": "407038d93e632a711594a1ea336be9faeb03f0f4bddfb52cdba73aa705019509"
+      "bytes": 19716,
+      "sha256": "70bc40c687e0d2a23c2e3f5c4be4e8b36205f6757f709c074f052bf99635f526"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -14195,8 +14195,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 17642,
-      "sha256": "17e872341c484ca034c720fac5e175954e2716d5b8aff517110513f65fb71555"
+      "bytes": 17670,
+      "sha256": "d581e57e8b868f011f0cadea66b2cfcca4b49ad077f79a0cd79f70ee3ed3c0b1"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
