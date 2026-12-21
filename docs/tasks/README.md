@@ -11,6 +11,8 @@
 `registry.json` — единственный источник состава: страница и отчёт читают его,
 а не список в коде. Новая задача = строка здесь, в том же PR.
 
+- `finance-prices` (ежедневно 08:10 МСК) — автообновление официальных прайсов (DeepSeek docs + OpenRouter models API): `node scripts/finance-prices-update.mjs --apply`; source/checkedAt/lastSuccessAt, при сбое — последний проверенный прайс и `var/finance/prices-update-status.json`.
+
 ## Как собрать
 
 ```sh

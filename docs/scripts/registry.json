@@ -102,6 +102,13 @@
       "task": "dmarc"
     },
     {
+      "id": "timer:finance-prices",
+      "kind": "таймер",
+      "title": "Автообновление прайсов финансов",
+      "entry": "scripts/finance-prices-update.mjs",
+      "task": "finance-prices"
+    },
+    {
       "id": "timer:first-runs-remind",
       "kind": "таймер",
       "title": "Напоминание о первых прогонах",
@@ -1172,6 +1179,36 @@
       "kind": "bash",
       "group": "скрипт",
       "desc": "Копия состояния моста для реестра тем: поток и имя темы живут только там.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/finance-export.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Экспорт финансов (CSV/JSON) по периодам МСК из finance-snapshot.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/finance-export.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/finance-prices-update.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "Автообновление официальных прайсов (DeepSeek docs + OpenRouter models API)",
+      "switchIds": [
+        "timer:finance-prices"
+      ]
+    },
+    {
+      "path": "scripts/finance-prices-update.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {

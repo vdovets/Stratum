@@ -794,6 +794,7 @@ window.__ModuleLoader__.load({
       const un = s.unclassified || {}
       const sub = s.subagents || {}
       const bal = data.balances || []
+      const ex = data.extras || {}
       const rows = (s.byModel || []).slice(0, 10)
       const top = (s.sessions || []).slice(0, 6)
       const byClass = s.byClass || {}
@@ -861,6 +862,15 @@ window.__ModuleLoader__.load({
           ),
         ),
         ringTable(tableRows),
+        h('div', { 'data-spiral-finance-extra': true, style: S.section },
+          h('h3', { style: S.h3 }, 'Бюджет, ROI, аномалии и экспорт'),
+          h('p', { style: S.meta }, `Бюджет: ${ex.budget && ex.budget.status || 'не задан'}${ex.budget && ex.budget.monthlyUsd != null ? ' · лимит $' + ex.budget.monthlyUsd + ' · остаток ' + (ex.budget.remainingUsd == null ? '—' : '$' + Number(ex.budget.remainingUsd).toFixed(2)) + ' · runway ' + (ex.budget.runwayDays == null ? '—' : ex.budget.runwayDays + ' дн.') : ' · 2× медианы (ориентир 0019): ' + (ex.budget && ex.budget.referenceUsd != null ? '$' + Number(ex.budget.referenceUsd).toFixed(4) : 'не рассчитан')}`),
+          (ex.alerts || []).length ? h('ul', { style: S.list }, ex.alerts.map((a, i) => h('li', { key: 'a' + i }, (a.level === 'warn' ? '⚠ ' : '') + a.message))) : null,
+          h('p', { style: S.meta }, `ROI/экономия: эффект кэша ${fmtCost(ex.savings && ex.savings.cacheEffectUsd)} (${ex.savings && ex.savings.cacheNote || 'нет данных'}) · плагин: ${ex.savings && ex.savings.pluginEffect && ex.savings.pluginEffect.status || 'не измерено'}${ex.savings && ex.savings.pluginEffect && ex.savings.pluginEffect.note ? ' — ' + ex.savings.pluginEffect.note : ''}`),
+          h('p', { style: S.meta }, `Аномалии (2× медианы, ${ex.timezone || 'Europe/Moscow'}): ${ex.anomaliesCount != null ? ex.anomaliesCount + ' шт.' : '—'}`),
+          (ex.anomalies || []).length ? h('ul', { style: S.list }, ex.anomalies.map((a, i) => h('li', { key: 'n' + i }, (a.level === 'warn' ? '⚠ ' : '') + a.message))) : null,
+          h('p', { style: S.meta }, 'Экспорт (периоды МСК): ', h('a', { href: (data.export && data.export.csv) || '/api/stratum-spiral-home/finance/export?format=csv&days=30', style: { color: 'inherit', textDecoration: 'underline' } }, 'CSV'), ' · ', h('a', { href: (data.export && data.export.json) || '/api/stratum-spiral-home/finance/export?format=json&days=30', style: { color: 'inherit', textDecoration: 'underline' } }, 'JSON'), ' · CLI: node scripts/finance-export.mjs --format csv --out finance.csv'),
+        ),
         h('h3', { style: S.h3 }, 'По моделям'),
         rows.length ? h('ul', { style: S.list }, rows.map((row) => h('li', { key: row.key, style: S.row },
           h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, row.key), h('span', { style: S.badge }, fmtCost(row.costUsd))),

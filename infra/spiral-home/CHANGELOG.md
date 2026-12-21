@@ -1,3 +1,6 @@
+## 0.11.0 — 2026-12-21
+- E6.21 финансы: автоцены `scripts/finance-prices-update.mjs` (DeepSeek docs + OpenRouter API, source/checkedAt/lastSuccessAt/status, при сбое — последний прайс), бюджет/алерты (var/finance/budget.json; без бюджета — «не задан», 2× медианы — ориентир 0019), ROI/эффект кэша (не заслуга плагина; плагин — «не измерено»), аномалии по дням/сессиям (2× медианы), экспорт CSV/JSON periods МСК (`GET /finance/export`, `scripts/finance-export.mjs`), `/finance` отдаёт `extras`/`pricing.status`/`export`.
+
 ## 0.10.9 — 2026-12-21
 - «Твики»: секция «Модели по задачам» (docs/models-by-task.json), «Кэш-здоровье» (var/cache-health.json, формулы/предупреждения/один эксперимент за раз), «Каталог скиллов» (размер/токены каждого, ленивость/трим); API `GET /api/stratum-spiral-home/models-health`.
 

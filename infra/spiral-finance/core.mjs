@@ -100,6 +100,7 @@ export function readSessionText(text, { id = '', sinceMs = 0, prices = {}, now =
     costUsd: 0,
     pricedRequests: 0,
     unpricedRequests: 0,
+    cacheSavingsUsd: 0,
     firstAt: 0,
     lastAt: 0,
     byDay: new Map(),
@@ -184,6 +185,7 @@ export function readSessionText(text, { id = '', sinceMs = 0, prices = {}, now =
     } else {
       session.pricedRequests += 1
       session.costUsd += cost
+      session.cacheSavingsUsd += (Number(usage.cacheReadTokens) || 0) * Math.max(0, price.input - price.cacheRead) / 1e6
       dayRow.costUsd += cost
       modelRow.costUsd += cost
     }
@@ -266,6 +268,7 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
     requests: 0,
     tokens: emptyTokens(),
     costUsd: 0,
+    cacheSavingsUsd: 0,
     pricedRequests: 0,
     unpricedRequests: 0,
     byClass: {
@@ -301,6 +304,7 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
       requests: session.requests,
       tokens: session.tokens,
       costUsd: session.unpricedRequests ? null : session.costUsd,
+      cacheSavingsUsd: session.cacheSavingsUsd || 0,
       pricedRequests: session.pricedRequests,
       unpricedRequests: session.unpricedRequests,
       firstAt: session.firstAt,
@@ -316,6 +320,7 @@ export function aggregate(sessions, { prices = {}, tasks = [], topups = [], now 
       totals.byClass[cls].unpriced += session.byClass[cls].unpriced
     }
     totals.costUsd += session.costUsd
+    totals.cacheSavingsUsd += session.cacheSavingsUsd || 0
     totals.pricedRequests += session.pricedRequests
     totals.unpricedRequests += session.unpricedRequests
 

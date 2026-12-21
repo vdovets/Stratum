@@ -228,6 +228,15 @@
       "note": "systemd-таймер (infra/reglament): analytics.mjs + maps-sync (карты tools/rules/admin-scripts) → patch-бамп портала → PR → деплой"
     },
     {
+      "id": "finance-prices",
+      "title": "Автообновление прайсов финансов",
+      "kind": "host",
+      "unit": "finance-prices.timer",
+      "schedule": "ежедневно 08:10 МСК",
+      "command": "node scripts/finance-prices-update.mjs --apply",
+      "note": "systemd-таймер (infra/reglament); официальные DeepSeek docs + OpenRouter models API; source/checkedAt/lastSuccessAt; при сбое — последний проверенный прайс и статус var/finance/prices-update-status.json; ключи не в браузере"
+    },
+    {
       "id": "first-runs-remind",
       "title": "Напоминание о первых прогонах",
       "kind": "host",

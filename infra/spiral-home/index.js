@@ -9,6 +9,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { buildSnapshot } from '../spiral-finance/core.mjs'
 import { readSecretValue, fetchDeepSeekBalance, fetchOpenRouterCredits } from '../spiral-finance/providers.mjs'
+import { buildExtras, buildExport } from '../spiral-finance/extras.mjs'
 import { memorySnapshot } from './memory.mjs'
 import { schemeSnapshot, economySnapshot } from './scheme.mjs'
 import { readSelfdev, selfdevSnapshot, addCandidate, setGate, STAGES } from './selfdev.mjs'
@@ -27,7 +28,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.10.9'
+const VERSION = '0.11.0'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -389,6 +390,8 @@ export async function financeData({ root, now = Date.now(), fetchImpl = fetch, s
   const sessionsRoot = sessionsDir || join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
   const pricesFile = join(root, 'docs', 'finance-prices.json')
   const pricesMeta = readJson(pricesFile) || {}
+  const budgetMeta = readJson(join(root, 'var', 'finance', 'budget.json')) || null
+  const pricesStatus = readJson(join(root, 'var', 'finance', 'prices-update-status.json')) || null
   const prebuiltFile = snapshotFile === null ? null : (snapshotFile || join(root, 'var', 'finance', 'snapshot.json'))
   let snapshotData = null
   let snapshotSource = 'computed'
@@ -438,9 +441,15 @@ export async function financeData({ root, now = Date.now(), fetchImpl = fetch, s
     pricing: {
       source: String(pricesMeta.source || ''),
       checkedAt: String(pricesMeta.checkedAt || ''),
+      lastSuccessAt: String(pricesMeta.lastSuccessAt || ''),
+      previousCheckedAt: String(pricesMeta.previousCheckedAt || ''),
+      sources: pricesMeta.sources || null,
       note: String(pricesMeta.note || ''),
       currency: String(pricesMeta.currency || 'USD'),
+      status: pricesStatus || null,
     },
+    extras: buildExtras(snapshotData, { budget: budgetMeta, now }),
+    export: { csv: `${ROUTES}/finance/export?format=csv&days=30`, json: `${ROUTES}/finance/export?format=json&days=30`, timezone: 'Europe/Moscow' },
     balances,
     errors,
   }
@@ -829,5 +838,29 @@ export function apply(ctx, config = {}) {
     },
   }
   ctx.effect?.(() => ctx.connection.fetch.register(modelsHealthRoute), '@stratum/spiral-home: модели/кэш/скиллы')
+  const financeExportRoute = {
+    path: `${ROUTES}/finance/export`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      try {
+        const url = new URL(request && request.url ? request.url : '/', 'http://localhost')
+        const format = String(url.searchParams.get('format') || 'csv').toLowerCase() === 'json' ? 'json' : 'csv'
+        const days = Math.max(1, Math.min(365, Number(url.searchParams.get('days')) || 30))
+        const from = String(url.searchParams.get('from') || '').slice(0, 10)
+        const to = String(url.searchParams.get('to') || '').slice(0, 10)
+        const now = Date.now()
+        let value = financeCache.value && now - financeCache.at < FINANCE_CACHE_MS ? financeCache.value : null
+        if (!value) { value = await financeData({ root, now }); financeCache = { at: now, value } }
+        const out = buildExport(value.snapshot, { format, days, from, to })
+        return new Response(out.body, { status: 200, headers: { 'content-type': format === 'csv' ? 'text/csv; charset=utf-8' : 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
+      } catch {
+        return json({ ok: false, error: 'finance-export', message: 'не удалось экспортировать финансы' }, 500)
+      }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(financeExportRoute), '@stratum/spiral-home: экспорт финансов')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/finance/export`)
+
   ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/reglament, /reglament/propose и /models-health`)
 }

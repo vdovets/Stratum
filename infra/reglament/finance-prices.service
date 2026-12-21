@@ -1,0 +1,10 @@
+[Unit]
+Description=Reglament: автообновление официальных прайсов финансов
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh finance-prices 'node scripts/finance-prices-update.mjs --apply'
+Nice=10
+TimeoutStartSec=600
