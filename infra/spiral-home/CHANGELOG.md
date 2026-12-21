@@ -1,5 +1,8 @@
 # Spiral UI: история
 
+## 0.10.4 — 2026-12-21
+- E6.13 шаг 2: в «Твики» добавлен персональный GenUI-тир для сессии (Off/Mini/Standard/Plus/как глобально) — список сессий из session/list, подтверждение, предупреждение о сбросе prefix-кэша, запись в `var/spiral/genui-sessions.json` и аудит `var/spiral/genui-sessions.jsonl`; запросы идут в плагин `@stratum/genui-session`, рендерер `dsh-genui` не меняется.
+
 ## 0.10.3 — 2026-12-21
 - Хвост E6.22: авто-хук красного окна (`agent/pre-step`) перенесён из `@stratum/no-ai-window` в Spiral UI — локальное ядро `noai.mjs`, уведомление с `source.kind: 'no-ai-window'`, дедуп держит одну вставку при временно работающих обоих хуках, галка `stepNoAiSummary` уважается, состояние пишется в `var/no-ai/last.json`.
 - Удаление четырёх обёрток из live-профиля — скриптом `scripts/dsh-remove-spiral-wrappers.sh` (бэкап/проверка/откат) после отдельного «да»; тесты 90.

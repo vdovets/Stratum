@@ -916,6 +916,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/dsh-genui-session-install.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Установка/откат локального link-плагина `@stratum/genui-session` в live-профиль DSH:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-genui-session-install.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/dsh-install-plugins.sh",
       "kind": "bash",
       "group": "скрипт",

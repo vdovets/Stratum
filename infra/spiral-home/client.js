@@ -21,6 +21,8 @@ window.__ModuleLoader__.load({
     const AUDIT_API = '/api/stratum-spiral-home/audit'
     const GENUI_API = '/api/dsh-genui/prompt'
     const GENUI_AUDIT_API = '/api/stratum-spiral-home/genui/audit'
+    const GENUI_SESSION_API = '/api/stratum-genui-session/state'
+    const GENUI_SESSION_SET_API = '/api/stratum-genui-session/set'
     const GATE_API = '/api/stratum-spiral-home/gate'
     const DIET_API = '/api/stratum-spiral-home/diet/state'
     const GUARDS_API = '/api/stratum-spiral-home/guards/facts'
@@ -872,11 +874,100 @@ window.__ModuleLoader__.load({
       )
     }
 
+    const GENUI_SESSION_MODES = [
+      { id: 'inherit', title: 'Как глобально', hint: 'Персональный тир снят — сессия снова берёт глобальный GenUI-промпт.' },
+      ...GENUI_MODES,
+    ]
+
+    function GenuiSessionSection() {
+      const [data, setData] = useState(null)
+      const [sessions, setSessions] = useState([])
+      const [selected, setSelected] = useState('')
+      const [pending, setPending] = useState('inherit')
+      const [loading, setLoading] = useState(false)
+      const [saving, setSaving] = useState(false)
+      const [error, setError] = useState('')
+      const [message, setMessage] = useState('')
+      const load = async () => {
+        setLoading(true); setError('')
+        try {
+          const res = await fetch(GENUI_SESSION_API, { credentials: 'same-origin', headers: { accept: 'application/json' } })
+          const payload = await res.json().catch(() => ({}))
+          if (!res.ok || !payload || typeof payload.overrides !== 'object') throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : `хост ответил ${res.status}`)
+          setData(payload)
+          let items = []
+          try { items = await requestSessionList(fetch) } catch { items = [] }
+          const rows = (Array.isArray(items) ? items : []).map((session) => ({
+            id: session.sessionId || '',
+            title: (session.projections && session.projections.values && session.projections.values.title) || session.sessionId || 'без названия',
+            updatedAt: session.updatedAt || 0,
+            running: session.running === true,
+          })).filter((row) => row.id)
+          rows.sort((a, b) => b.updatedAt - a.updatedAt)
+          const top = rows.slice(0, 24)
+          for (const id of Object.keys(payload.overrides || {})) {
+            if (!top.some((row) => row.id === id)) top.push({ id, title: 'сессия с тиром', updatedAt: 0, running: false })
+          }
+          setSessions(top)
+          if (!selected && top[0]) {
+            setSelected(top[0].id)
+            setPending((payload.overrides || {})[top[0].id] || 'inherit')
+          }
+        } catch (e) {
+          setData(null); setError('нет данных: плагин @stratum/genui-session не отвечает (' + String(e && e.message || e) + ').')
+        } finally { setLoading(false) }
+      }
+      useEffect(() => { load() }, [])
+      const pick = (id) => { setSelected(id); setPending(((data && data.overrides) || {})[id] || 'inherit'); setMessage(''); setError('') }
+      const apply = async () => {
+        if (!data || !selected || saving) return
+        const current = (data.overrides || {})[selected] || 'inherit'
+        if (current === pending) return
+        setSaving(true); setMessage(''); setError('')
+        try {
+          const res = await fetch(GENUI_SESSION_SET_API, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ sessionId: selected, mode: pending, confirm: true }),
+          })
+          const payload = await res.json().catch(() => ({}))
+          if (!res.ok) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : `хост ответил ${res.status}`)
+          const overrides = { ...(data.overrides || {}) }
+          if (pending === 'inherit') delete overrides[selected]
+          else overrides[selected] = pending
+          setData({ ...data, overrides })
+          setMessage(`Сессия ${selected}: ${pending === 'inherit' ? 'как глобально' : pending}; применится со следующего запроса, prefix-кэш сессии сброшен, аудит записан.`)
+        } catch (e) { setError('не удалось переключить: ' + String(e && e.message || e)) }
+        finally { setSaving(false) }
+      }
+      const current = data ? (((data.overrides || {})[selected]) || 'inherit') : 'inherit'
+      return h('div', { style: S.section, 'data-spiral-genui-session': true },
+        h('h3', { style: S.h3 }, 'GenUI-тир для сессии'),
+        h('p', { style: S.meta }, 'Персональный тир меняет системный GenUI-промпт только у выбранной сессии (рендерер карточек не трогается); смена сбрасывает prefix-кэш сессии и пишется в var/spiral/genui-sessions.jsonl. Новые сессии наследуют глобальный тир; субагенты — тир родителя.'),
+        loading ? h('p', { style: S.meta }, 'Читаю сессии и персональные тиры…') : null,
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        data ? h('div', null,
+          sessions.length
+            ? h('div', { style: S.mapRow }, sessions.map((row) => h('button', { key: row.id, type: 'button', 'aria-pressed': selected === row.id, style: { ...S.button, ...(selected === row.id ? { outline: '2px solid currentColor' } : {}) }, onClick: () => pick(row.id), title: row.id }, `${row.title}${row.running ? ' · идёт' : ''}`)))
+            : h('p', { style: S.empty }, 'Список сессий не получен — персональный тир можно задать по id через POST /api/stratum-genui-session/set.'),
+          selected ? h('div', null,
+            h('p', { style: S.meta }, `Сессия: ${selected} · сейчас: ${current}`),
+            h('div', { style: S.mapRow }, GENUI_SESSION_MODES.map((m) => h('button', { key: m.id, type: 'button', 'aria-pressed': pending === m.id, style: { ...S.button, ...(pending === m.id ? { outline: '2px solid currentColor' } : {}) }, onClick: () => { setPending(m.id); setMessage('') }, title: m.hint }, m.title))),
+            h('p', { style: S.noteText }, (GENUI_SESSION_MODES.find((m) => m.id === pending) || {}).hint || ''),
+            h('button', { type: 'button', style: S.button, disabled: current === pending || saving, 'data-genui-session-apply': true, onClick: apply }, saving ? 'Сохраняю…' : current === pending ? 'Уже выбран' : `Подтвердить: ${pending}`),
+            message ? h('p', { style: S.meta, role: 'status', 'aria-live': 'polite' }, message) : null,
+          ) : null,
+        ) : (!loading && !error ? h('button', { type: 'button', style: S.button, onClick: load }, 'Повторить') : null),
+      )
+    }
+
     function TweaksTab({ presets, roster, message, onStart }) {
       const live = roster ? new Map(roster.map((row) => [row.id, row])) : null
       return h('section', { style: S.section, 'data-spiral-tweaks': true },
         h('h2', { style: S.h2 }, 'Твики'),
         h(GenuiTierSection),
+        h(GenuiSessionSection),
         h('h3', { style: S.h3 }, 'Пресеты'),
         h('p', { style: S.meta }, 'Смена набора инструментов сбрасывает prefix-кэш провайдера; пресет применяется только к новой сессии.'),
         message ? h('p', { style: S.meta, role: 'status', 'aria-live': 'polite' }, message) : null,
@@ -2125,7 +2216,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      __test: { actions, sessionCandidates, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError },
+      __test: { actions, sessionCandidates, GenuiSessionSection, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
         installOnlySpiralMenu()
