@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T07:33:07.951Z",
-  "commit": "f7910800",
+  "generatedAt": "2026-12-21T07:51:00.614Z",
+  "commit": "cae9808f",
   "totals": {
-    "files": 2375,
-    "bytes": 21971799,
+    "files": 2377,
+    "bytes": 21978714,
     "byType": {
-      "docs": 1115,
+      "docs": 1116,
       "other": 35,
       "config": 268,
-      "code": 450,
+      "code": 451,
       "tests": 304,
       "assets": 98,
       "data": 2,
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8373544,
+      "docs": 8376545,
       "other": 225645,
-      "config": 807873,
-      "code": 4395355,
+      "config": 808135,
+      "code": 4399007,
       "tests": 1736013,
       "assets": 5820420,
       "data": 169024,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "41a80860d8cfeef40ed4e897874d9293446c219f559b4b31c36a411d33667cf4"
+    "hash": "476eae4040c4c46324718bd431ee39f9aa72852196c7ab77173761d7124e8139"
   },
   "modules": [
     {
@@ -3869,8 +3869,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 109751,
-      "sha256": "a3cbe3a83c441f1b8524276e110a25d2248620edbb01f5d921ab6c867071a991"
+      "bytes": 110013,
+      "sha256": "d76959a1b8f266570f547e9eef1f0ab8a4951579e087b2a2d51ef2fd6bbb23ad"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6045,6 +6045,12 @@
       "sha256": "ed5c03f23c0e2113e7b18f09026d90f66b1defc601ddc327e8ccdd83dc280aed"
     },
     {
+      "path": "docs/sessions/2026-12-21-gh-automerge.md",
+      "type": "docs",
+      "bytes": 2799,
+      "sha256": "7d5244c0677a597e4ef4e5e5ce3d6870bf272d1624c4a2a775f941d0443fbfc4"
+    },
+    {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
       "type": "docs",
       "bytes": 2896,
@@ -6107,8 +6113,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2033,
+      "sha256": "0faac48e4b6aee3c260aef96679ceafb6d8a00571981b4a26f80a58f7d88e920"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -13003,6 +13009,12 @@
       "type": "tests",
       "bytes": 30039,
       "sha256": "a71f357366b76438f152cfd9b8435b99b0d7e20e41cc35c8e871a83fdc24a3be"
+    },
+    {
+      "path": "scripts/gh-settings.mjs",
+      "type": "code",
+      "bytes": 3652,
+      "sha256": "e1fc3c031bfbed00f1addedc42ca307f119732dee97b8e16f7cf76c3ad8fc8f9"
     },
     {
       "path": "scripts/gh-token-set.sh",

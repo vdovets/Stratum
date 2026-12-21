@@ -22,4 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| GitHub Allow auto-merge: скрипт проверки/включения и рестарт DSH | `gh-automerge-setting` | `.agents/worktrees/gh-automerge-setting` | — | работа | 2026-12-21 |
 <!-- sessions:end -->
