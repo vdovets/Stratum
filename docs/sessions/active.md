@@ -23,4 +23,5 @@
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | UI — DeepSeek-бренд, только Spiral в меню, правила/скилы внутри | `feat/ui-menu-rules-1` | `.worktrees/ui-menu-rules-1` | — | в работе | 2026-12-21 |
+| История выкладки UI меню и правил | `docs/history-ui-menu-1` | `.worktrees/history-ui-menu-1` | — | в работе | 2026-12-21 |
 <!-- sessions:end -->
