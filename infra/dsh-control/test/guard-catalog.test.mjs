@@ -184,4 +184,15 @@ test('правка CI: в рабочей области без вопроса, �
   const loud = await run({ name: 'edit', args, preset: 'danger-full-access' })
   assert.equal(loud.asked.length, 1)
   assert.match(loud.asked[0], /правка CI/)
+  assert.match(loud.asked[0], /правка CI/)
+})
+
+test('живой скелет: plugins-live, profiles и глобальный AGENTS.md спрашивают в любом режиме', async () => {
+  for (const target of ['/root/.dsh/plugins-live/dsh-control/index.js', '/root/.dsh/profiles/web/cordis.patch.yml', '/root/.dsh/AGENTS.md']) {
+    for (const preset of ['workspace-write', 'danger-full-access']) {
+      const { asked } = await run({ name: 'write', args: { file_path: target, content: 'x' }, preset })
+      assert.equal(asked.length, 1, `не спросили про ${target} в ${preset}`)
+      assert.match(asked[0], /protected path/)
+    }
+  }
 })

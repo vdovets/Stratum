@@ -1,21 +1,21 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-21T00:03:44.712Z · коммит b02944a3
-Файлов: 2353 · байт: 21853114 · модулей/PL: 38 (с кодом 29) · страниц портала: 69 · сущностей реестра: 388
-Хеш проекта: 8798288793b4e3989ae85840b2c278cd117cc943dc2a273954f8b4fcc89503f5
+Снимок: 2026-12-21T00:17:44.062Z · коммит 80d8e32c
+Файлов: 2359 · байт: 21880418 · модулей/PL: 38 (с кодом 29) · страниц портала: 69 · сущностей реестра: 388
+Хеш проекта: 4b6b2e5fe94bbcb54f9ffe3d577504f914beaece7250e992804ae253d78122b5
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 98 | 5820420 |
-| code | 445 | 4350269 |
-| config | 268 | 803422 |
+| code | 447 | 4361541 |
+| config | 268 | 804271 |
 | data | 2 | 169024 |
-| docs | 1103 | 8323014 |
+| docs | 1105 | 8332740 |
 | other | 35 | 225645 |
-| shell | 103 | 443453 |
-| tests | 299 | 1717867 |
+| shell | 103 | 443914 |
+| tests | 301 | 1722863 |
 
 ## Модули
 
@@ -31,7 +31,7 @@
 | PL-08 | dsh-plugin-vetting | 0.5.6 | 0 |  | ⚠️ установлен, `plugin_vet` падает на своей схеме (`noteZh` при `additionalPrope |
 | PL-09 | dsh-session-manager | 0.7.13 | 0 |  | ⏸ не ставим: нет `dsh-client-ui-slots`, move через перезапись `cwd` |
 | PL-10 | @stratum/pwa-brand | 0.4.0 | 26 | 5dd79435b31e | ✅ установлен 06.12, владелец проверил на iPhone |
-| PL-11 | @stratum/control | 0.8.2 | 19 | 990c44eb66c1 | ✅ установлен, `link:/workspace/infra/dsh-control` |
+| PL-11 | @stratum/control | 0.8.3 | 19 | c3fc09332ec4 | ✅ установлен, `link:/workspace/infra/dsh-control` |
 | PL-12 | @stratum/approval-telegram | 0.3.0 | 11 | 1c5bef858183 | ✅ 0.3.0 установлена и активна 07.12 |
 | PL-13 | @stratum/push | 0.1.2 | 14 | 29c543f19509 | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
 | PL-14 | @stratum/question-telegram | 0.1.0 | 9 | b92d42792d78 | ✅ установлен и активен 07.12, `link:/workspace/infra/questions-plugin` |
@@ -40,8 +40,8 @@
 | PL-17 | @stratum/registry | 0.1.0 | 9 | 18112041f270 | ✅ 14.12: установлен в профиль (`application: applied`), мост 1.32.0 выложен, `GE |
 | PL-18 | @stratum/spiral-home | 0.9.4 | 39 | 55b9ae2ea0fe | 🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайн |
 | PL-19 | @stratum/session-folders | 0.1.0 | 10 | 0d27f3181a77 | ✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Play |
-| PL-20 | @stratum/spiral-notes | 0.2.2 | 8 | c8ce0e21d080 | 🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер по |
-| PL-21 | @stratum/spiral-bookmarks | 0.3.1 | 8 | 2dfb220ae902 | 🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после  |
+| PL-20 | @stratum/spiral-notes | 0.2.2 | 8 | 63b48cde4f14 | 🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер по |
+| PL-21 | @stratum/spiral-bookmarks | 0.3.1 | 8 | f6344d95c31d | 🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после  |
 | PL-22 | @stratum/approval-explain | 0.1.0 | 10 | 68e50dffb5e6 | ⏸ не установлен: код `infra/approval-explain`, в профиль не возвращаем |
 | PL-23 | @stratum/dsh-laptop-mcp | 0.1.0 | 2 | 6d93ca61f056 | ✅ установлен (link) по `docs/dsh-plugins.md` |
 | PL-24 | @stratum/dsh-plane-mcp | 0.1.0 | 8 | 29a129cbacaa | ⏸ бандл готов, не установлен: ждёт PAT Plane |

@@ -2202,6 +2202,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/plugin-versions.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Статическая проверка версий плагинов `infra/`: package.json == VERSION",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/plugin-versions.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/portainer-backup.mjs",
       "kind": "node",
       "group": "админ-операция",
@@ -2815,6 +2829,20 @@
       "kind": "bash",
       "group": "скрипт",
       "desc": "Включить хук секретов в этом клоне/контейнере.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/skeleton-guard.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Один гейт на «скелет» агента: обязательные файлы, единый канон плана в",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/skeleton-guard.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {

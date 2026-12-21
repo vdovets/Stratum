@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-21
+
+- Синхронизация заголовка с package.json (проверка plugin-versions).
+
 ## 0.3.0 — 2026-12-15
 
 - E6.7: opt-in auto-bookmark after a finished assistant answer; finds messages

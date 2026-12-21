@@ -242,6 +242,17 @@ if [ -f "$ROOT/scripts/skills-check.mjs" ] && command -v node >/dev/null 2>&1; t
   fi
 fi
 
+# 3f-5. Скелет: правила/скилы/плагины — один гейт (skeleton-guard.mjs).
+if [ -f "$ROOT/scripts/skeleton-guard.mjs" ] && command -v node >/dev/null 2>&1; then
+  SKEL_OUT="$(node "$ROOT/scripts/skeleton-guard.mjs" 2>&1)"
+  if [ $? != 0 ]; then
+    bad "скелет: см. ниже и scripts/skeleton-guard.mjs"
+    printf '%s\n' "$SKEL_OUT" | sed 's/^/     /' >&2
+  elif [ "$QUIET" = 0 ]; then
+    say "   $SKEL_OUT"
+  fi
+fi
+
 
 # 4. Прод: версия и ключевые числа (если мост доступен из этого контейнера).
 if command -v curl >/dev/null 2>&1; then
