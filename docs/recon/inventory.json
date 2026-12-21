@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T15:15:21.624Z",
-  "commit": "7f910ec8",
+  "generatedAt": "2026-12-21T15:19:40.679Z",
+  "commit": "3c279e7a",
   "totals": {
     "files": 2404,
-    "bytes": 22145224,
+    "bytes": 22148014,
     "byType": {
       "docs": 1127,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 104
     },
     "typeBytes": {
-      "docs": 8444207,
+      "docs": 8446365,
       "other": 225645,
-      "config": 815057,
+      "config": 815689,
       "code": 4460954,
       "tests": 1760516,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3f0ce8a03a13b0b32511188e05717c54b67e23eec930e4138c95347b1441176f"
+    "hash": "13772dd2541b3da8f5c13bce837bf27ca6a24287dc1e550b476343b91cdf69b7"
   },
   "modules": [
     {
@@ -1127,8 +1127,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 126068,
-      "sha256": "e4e8ff1640e838e8628ae1720153908eefb1c2be61a0459b0cb1c8b8e60a6f74"
+      "bytes": 126109,
+      "sha256": "c50206b3724fb32e967504ce7bd1286cc25091a21b221347ea00f07cdd78164d"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2075,8 +2075,8 @@
     {
       "path": "docs/history/2026-12-21-spiral-genui-session.md",
       "type": "docs",
-      "bytes": 3018,
-      "sha256": "cad5695fa692fa06949ee3293e024b3b6f554b7eae8e26ec7930288d0e4c585f"
+      "bytes": 4673,
+      "sha256": "d23a67146dd0be534d0a79722e9f27d65ef70e0849fbdbb3938ed17da8851356"
     },
     {
       "path": "docs/history/2026-12-21-spiral-menu-cleanup.md",
@@ -3161,8 +3161,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 75407,
-      "sha256": "18e59fa074c119dedf9771f3b675920e572196892175293d2d36e45c9de276a3"
+      "bytes": 75729,
+      "sha256": "8da9ae893b35e37ef808b295a8848fdbed126d664c9e75efeb5c122bdbce0911"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3323,8 +3323,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 75691,
-      "sha256": "74cd562ffbc443f338f030ccbe4ae740aa3d65830971502c76318773ccd215de"
+      "bytes": 76323,
+      "sha256": "d2e10c31a1dbcdb9cc3c5bbb1541e4eb8c3018bc9ea460eb3c5d9ef4031ca31d"
     },
     {
       "path": "docs/program/README.md",
@@ -6143,8 +6143,8 @@
     {
       "path": "docs/sessions/2026-12-21-spiral-genui-2.md",
       "type": "docs",
-      "bytes": 4731,
-      "sha256": "b93dc116be1f2f122f661aa808a180d82a7cf51bacde8f76ea00e9042de58d38"
+      "bytes": 5043,
+      "sha256": "2aa916b802acc3d170154a025871d474fb0faa306d70b34610fdc65c15b7f005"
     },
     {
       "path": "docs/sessions/2026-12-21-spiral-handoff.md",
@@ -6185,8 +6185,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2227,
-      "sha256": "c787d143bf4299f27e0828f7cd7d4eb2eda1ce02ab3c630e32ee69e1c57f1906"
+      "bytes": 2055,
+      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
     },
     {
       "path": "docs/share-sheet-ios.md",

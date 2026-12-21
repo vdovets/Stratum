@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-21T18:20:00.000+03:00",
+  "updated": "2026-12-21T18:35:00.000+03:00",
   "owner": "владелец",
-  "current": "E6.13",
-  "next": "E6.14",
+  "current": "E6.14",
+  "next": "E6.15",
   "pulse": {
-    "now": "2026-12-21: E6.22 закрыт — Spiral UI 0.10.3 в live (PR #1145, squash 9e3e27b3, рестарт verify ok): авто-хук красного окна в spiral-home (дедуп source.kind, var/no-ai/last.json), 4 обёртки сняты из live-профиля (scripts/dsh-remove-spiral-wrappers.mjs --apply 20261221-e622-wrappers; статус 0/0/0; бэкапы есть), проверки/вкладка «Проверки» работают; следующий — E6.13 шаг 2 (per-session GenUI), затем E6.14 MCP-шлюз; DSH 0.3, расписание и чужие сессии не трогаем; E6.13 шаг 2: в PR Spiral UI 0.10.4 + плагин @stratum/genui-session — персональный GenUI-тир сессии (Off/Mini/Standard/Plus/как глобально), хук system-prompt/assemble, подтверждение/аудит/кэш-предупреждение, установщик и тесты",
-    "next": "E6.13 шаг 2 (per-session GenUI); затем E6.14 MCP-шлюз",
+    "now": "2026-12-21: E6.22 закрыт (Spiral UI 0.10.3, 4 обёртки сняты); E6.13 шаг 2 закрыт: Spiral UI 0.10.4 + плагин @stratum/genui-session в live (PR #1147, squash 8d2d879f, рестарт verify ok): персональный GenUI-тир сессии Off/Mini/Standard/Plus/как глобально (хук system-prompt/assemble, рендерер dsh-genui не тронут), подтверждение/аудит var/spiral/genui-sessions.jsonl, API state/set проверены на тестовом id; следующий — E6.14 MCP-шлюз, пресеты и тумблеры; затем E6.15 Deferred loading; E6.21, контроль C — долги; DSH 0.3, расписание и чужие сессии не трогаем",
+    "next": "E6.14 MCP-шлюз, пресеты и тумблеры; затем E6.15 Deferred loading",
     "last_full_run": "2026-12-14",
     "note": "Spiral UI — один дом: Spiral UI; новые блоки A–L из файлов владельца сведены в docs/spiral-ui-plan.md; глобальный шлюз — отдельный сервис только если нужен процесс; вкладка/итог в плане."
   },
@@ -920,9 +920,9 @@
         {
           "id": "E6.13",
           "title": "GenUI-тир и переключатели",
-          "status": "doing",
+          "status": "done",
           "gate": "В Spiral UI: Off/Mini/Standard/Plus с ценой в символах/токенах и предупреждением; Standard — для интерфейсных сессий, Mini/Off — для инфраструктуры; per-session через плагин без ломки рендера; изменения — подтверждение, аудит, предупреждение о сбросе кэша; тесты.",
-          "summary": "2026-12-21, шаг 1: в Spiral UI «Твики» — глобальный Off/Mini/Standard/Plus через существующий `/api/dsh-genui/prompt`; подтверждение, предупреждение о сбросе prefix-кэша, честная подпись цены (Off — 0 символов; точный замер — token-report), аудит `var/spiral/genui-tier.jsonl`. Per-session — отдельным плагином и отдельным срезом; не выдаём за сделанное. 21.12, шаг 2 (в PR): плагин @stratum/genui-session (system-prompt/assemble подменяет/убирает секцию genui:cards только у выбранной сессии; тексты тиров из dsh-genui, Off всегда; хранилище var/spiral/genui-sessions.json, аудит genui-sessions.jsonl, маршруты state/set с confirm) + Spiral UI 0.10.4 (в «Твики» — выбор сессии и тира, подтверждение, предупреждение о сбросе prefix-кэша, список сессий из session/list) + установщик scripts/dsh-genui-session-install.mjs (бэкап/проверка/авто-откат); live — после мержа PR; рендерер dsh-genui не тронут.",
+          "summary": "2026-12-21, шаг 1: в Spiral UI «Твики» — глобальный Off/Mini/Standard/Plus через существующий `/api/dsh-genui/prompt`; подтверждение, предупреждение о сбросе prefix-кэша, честная подпись цены (Off — 0 символов; точный замер — token-report), аудит `var/spiral/genui-tier.jsonl`. Per-session — отдельным плагином и отдельным срезом; не выдаём за сделанное. 21.12, шаг 2 (в PR): плагин @stratum/genui-session (system-prompt/assemble подменяет/убирает секцию genui:cards только у выбранной сессии; тексты тиров из dsh-genui, Off всегда; хранилище var/spiral/genui-sessions.json, аудит genui-sessions.jsonl, маршруты state/set с confirm) + Spiral UI 0.10.4 (в «Твики» — выбор сессии и тира, подтверждение, предупреждение о сбросе prefix-кэша, список сессий из session/list) + установщик scripts/dsh-genui-session-install.mjs (бэкап/проверка/авто-откат); live — после мержа PR; рендерер dsh-genui не тронут. 21.12, live: Spiral UI 0.10.4 и @stratum/genui-session 0.1.0 в live (PR #1147, squash 8d2d879f, рестарт verify ok, pub 401; бэкапы .cache/backups/20261221-spiral-home-0104/spiral-home и inbox/backups/20261221-genui-session-genui-session); /api/stratum-genui-session/state отвечает (0.1.0, modes off/mini/standard/plus), set off/standard/inherit на тестовом id прошёл, аудит var/spiral/genui-sessions.jsonl, хранилище после inherit пустое; рендерер dsh-genui не менялся.",
           "why": "Дешёвый рычаг, но главный — MCP.",
           "evidence": [
             "docs/sessions/2026-12-21-spiral-reconnect.md",
@@ -932,7 +932,7 @@
             "scripts/dsh-genui-session-install.test.mjs",
             "docs/history/2026-12-21-spiral-genui-session.md"
           ],
-          "check": "тесты + token-report",
+          "check": "node --test infra/spiral-home/test/*.test.mjs (90), infra/dsh-genui-session/test/*.test.mjs (5), scripts/dsh-genui-session-install.test.mjs (2); verify-spiral-0104 ok (tiers 38475/57982/73417, rules 30, skills 14, tasks 35); API state/set проверены в live",
           "flow": "тир,цена,подтверждение,аудит",
           "owner": "agent",
           "updated": "2026-12-21"
