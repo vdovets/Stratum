@@ -50,8 +50,7 @@ node scripts/tasks-report.mjs --write    # обновить status.json (пор�
 расход — через `token-report`, оценку — по `docs/tasks/savings-baseline.json`),
 `plane-reconcile.timer` (09:10 — сверка Plane ↔ DSH), `audit-snapshot.timer` (1-е число
 10:00 — месячный снимок аудита в ветке `docs/audit-<YYYY-MM>` с PR) и `log-watch.timer`
-(каждый час :25 — сторож логов: новые ошибки из `inbox/reglament/*`, дедуп в
-`watch-state.json`, top-3 похожих через memory-search и микровызов клерка —
+(каждый час :25 — сторож логов: новые ошибки из `inbox/reglament/*`, пороги (`--threshold`, ≥3 сбоя/день или ≥2 при доле ≥50%) и diff с прошлым запуском (`state.lastSnapshot`), дедуп в `watch-state.json`, классы A/B/C по 0019 (C-секреты обезличиваются и не идут модели), история алертов `watch-history.jsonl`, top-3–5 похожих через memory-search и микровызов клерка —
 OpenRouter, при отказе прямой ключ DeepSeek, затем локальный Ollama (`scripts/local-ai.mjs`, отключается `--no-local`), без ИИ сигналы всё равно уходят; норма — тишина,
 сигнал — тема «Алерты» + `alert@stratum.is`; собственный лог `log-watch.log` не читается, иначе алерт порождает новый сигнал по кругу), `debt-sweep.timer` (вс 20:00 — сводка
 открытых долгов из `inbox/duty/ledger.md` в `docs/backlog.md` разделом «Из регламента»,

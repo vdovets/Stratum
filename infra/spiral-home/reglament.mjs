@@ -213,6 +213,38 @@ export function computeSavings(root, { now = Date.now(), days = 7 } = {}) {
   }
 }
 
+export function readWatch(root) {
+  const state = readJson(join(root, 'inbox', 'reglament', 'watch-state.json'))
+  const histFile = join(root, 'inbox', 'reglament', 'watch-history.jsonl')
+  const history = []
+  if (existsSync(histFile)) {
+    let text = ''
+    try { text = readFileSync(histFile, 'utf8') } catch { text = '' }
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.trim()) continue
+      let row
+      try { row = JSON.parse(line) } catch { continue }
+      if (!row || typeof row.ts !== 'string') continue
+      history.push({
+        ts: row.ts, anomalies: Number(row.anomalies) || 0,
+        classes: row.classes && typeof row.classes === 'object' ? { A: Number(row.classes.A) || 0, B: Number(row.classes.B) || 0, C: Number(row.classes.C) || 0 } : { A: 0, B: 0, C: 0 },
+        tasks: Array.isArray(row.tasks) ? row.tasks.slice(0, 10).map(String) : [],
+        clerk: row.clerk ? { ok: Boolean(row.clerk.ok), model: row.clerk.model || null, tokens: row.clerk.tokens ?? null } : null,
+        sent: Array.isArray(row.sent) ? row.sent.map(String) : [],
+        dry: Boolean(row.dry),
+      })
+    }
+  }
+  return {
+    present: Boolean(state) || history.length > 0,
+    lastCheck: state?.lastCheck || null,
+    seen: state?.seen && typeof state.seen === 'object' ? Object.keys(state.seen).length : 0,
+    lastSnapshot: state?.lastSnapshot ? { total: Number(state.lastSnapshot.total) || 0, failed: Number(state.lastSnapshot.failed) || 0 } : null,
+    history: history.slice(-10).reverse(),
+    note: 'норма — тишина; история алертов лог-сторожа без сырых строк и секретов',
+  }
+}
+
 export function loadReglament(root, { home = process.env.DSH_HOME || join(homedir(), '.dsh'), now = Date.now(), days = 7 } = {}) {
   const tasks = readTasks(root)
   const dsh = readDshSchedules(home)
@@ -244,6 +276,7 @@ export function loadReglament(root, { home = process.env.DSH_HOME || join(homedi
     timers: host.map((t) => ({ id: t.id, title: t.title, unit: t.unit, schedule: t.schedule, lastRun: t.lastRun, status: t.status })),
     dsh, proposals, duplicates,
     savings: computeSavings(root, { now, days }),
+    watch: readWatch(root),
     note: 'только чтение; секреты и тексты промтов не отдаются; «оценка» честная',
   }
 }

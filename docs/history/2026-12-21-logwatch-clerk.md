@@ -1,0 +1,24 @@
+# E6.19 — Лог-сторож и клерк (2026-12-21)
+
+## Что сделано
+- `scripts/log-watch.mjs` доработки (без полноценной сессии, 0 токенов на обычный прогон):
+  - порог `--threshold` (по умолчанию 3): сигнал по задаче, если сбоев ≥ порога или ≥2 при доле ≥50% за окно `--days` (по умолчанию 1 день); ключ `threshold:<task>:<день>:<сбои>:<всего>` → state.json-дедуп, повтор в тот же день/состояние не шлётся, рост сбоев — новый сигнал;
+  - diff с прошлым запуском: `snapshotRuns` + `diffSnapshots` (всего/сбои по задачам), сохраняется `state.lastSnapshot`; diff показывается в отчёте/JSON и при «норма — тишина» (JSON);
+  - классы данных по 0019 §6: `dataClass` — A публичное / B внутреннее / C секреты; логи регламента — B, секретные строки (token/api_key/secret/password/authorization/bearer, ключи sk-/ghp-/xoxb-, приватные ключи) — C; `safeLine` обезличивает каждую строку; C-сигналы не попадают в промт модели (только счётчик «C-сигналы скрыты»), отчёт/уведомления печатают только обезличенный текст; сырые секреты не пишутся ни в отчёт, ни в state/history;
+  - похожие инциденты: top-3–5 (до 5) через локальный memory-search (bge-m3), `--allow-stale`; клерк — один текстовый микровызов (2–5k входа, `buildClerkPrompt` sanitize + усечение), без инструментов, цепочка OpenRouter → DeepSeek → локальный Ollama (`--no-local` отключает), при отказе сигналы всё равно уходят;
+  - «норма — тишина» сохранена: при отсутствии новых сигналов печатается только эта строка (JSON — `silent:true` + diff/snapshot); notify в Telegram/почту только при новых сигналах;
+  - история алертов: `inbox/reglament/watch-history.jsonl` — `{ts, anomalies, classes A/B/C, tasks, diff, clerk {ok,model,tokens,promptTokens}, sent, dry}` без сырых строк/секретов (только при сигналах).
+- Spiral UI 0.10.8: `GET /api/stratum-spiral-home/reglament` отдаёт `watch` (lastCheck, seen, lastSnapshot, history последних 10 записей без сырых строк/секретов); в «Задачах» → «Регламент → скрипты» блок «Лог-сторож»: последняя проверка, сигналов в памяти, история (сигналы, классы A/B/C, задачи, клерк ok/model/tokens, каналы отправки, dry); норма — тишина.
+- Тесты: `scripts/log-watch.test.mjs` 12 (было 9: +классы/safeLine, snapshot/diff/пороги, C не уходит модели/отчёт обезличен/классы); `infra/spiral-home/test/reglament.test.mjs` 5; Spiral UI 100/100; `scripts/log-watch.test.mjs` добавлен в CI (`plugins-ci.yml`).
+- Прочее: `scripts/log-watch.mjs` не создаёт постоянную сессию DSH — только systemd-таймер `log-watch.timer` и один микровызов клерка при аномалии; все проверки без модели.
+
+## Как проверить
+`node --test scripts/log-watch.test.mjs infra/spiral-home/test/reglament.test.mjs`; `node --test infra/spiral-home/test/*.test.mjs`; живой прогон сторожа без изменения state:
+`mkdir -p .cache/e619/logs && printf 'ERROR: test\n' > .cache/e619/logs/demo.log && node scripts/log-watch.mjs --dry --no-clerk --no-local --json --state .cache/e619/state.json --runs .cache/e619/runs.jsonl --logs .cache/e619/logs --days 1` (в JSON — classes A/B/C, diff, snapshot; history — `.cache/e619/watch-history.jsonl`); C-строка (`FAIL token=...`) должна быть обезличена и не попадать в промт клерка.
+После выкладки: `GET /api/stratum-spiral-home/reglament` → `watch` с lastCheck/историей (после ближайшего часового прогона таймера или тестового dry-прогона в отдельном state).
+
+## Откат
+Код и Spiral UI — revert PR + бэкап Spiral UI 0.10.7 (`.cache/backups/20261221-spiral-home-0108/spiral-home`) и рестарт DSH; `inbox/reglament/watch-history.jsonl` — новый файл (удалить при отказе от истории), `watch-state.json` обратно совместим (seen/lastCheck, новые поля lastSnapshot игнорируются старой версией); секреты не менялись, профиль не менялся.
+
+## Сомнения
+Классы A/B/C — по 0019 §6 (A публичное / B внутреннее / C секреты); логи регламента по природе B; A в сторо́же не встречается (класс оставлен в контракте и счётчике). Порог 3 сбоя/день или ≥50% при ≥2 — эвристика, настраивается `--threshold`; diff считается по окну `--days`, а не с прошлого часа (порог/рост за день). `watch-history.jsonl` пишется только при сигналах; dry-прогон тоже добавляет запись (dry:true) — это видно в UI. Секреты в C-строках обезличиваются sanitize() и не отправляются внешним моделям; локальный memory-search получает только обезличенный запрос.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { isAnomalyLine, failingRuns, scanLogs, freshAnomalies, pruneSeen, buildClerkPrompt, formatReport, clerkChain } from './log-watch.mjs'
+import { isAnomalyLine, failingRuns, scanLogs, freshAnomalies, pruneSeen, buildClerkPrompt, formatReport, clerkChain, dataClass, safeLine, snapshotRuns, diffSnapshots, thresholdSignals } from './log-watch.mjs'
 
 test('isAnomalyLine: ловит ошибки, не трогает норму и заголовок', () => {
   assert.equal(isAnomalyLine('ERROR: connection refused'), true)
@@ -100,4 +100,54 @@ test('clerkChain: облачные ключи первыми, локальный
   assert.deepEqual(clerkChain({ hasOpenRouter: false, hasDeepSeek: false, local: true }), ['local'])
   assert.deepEqual(clerkChain({ hasOpenRouter: true, hasDeepSeek: false, local: false }), ['openrouter'])
   assert.deepEqual(clerkChain({ hasOpenRouter: false, hasDeepSeek: false, local: false }), [])
+})
+
+test('dataClass/safeLine: B внутреннее, C секреты обезличиваются', () => {
+  assert.equal(dataClass('обычная строка лога'), 'B')
+  assert.equal(dataClass('FAIL token=supersecretvalue123'), 'C')
+  assert.equal(dataClass('Authorization: Bearer abcdefghijklmnop'), 'C')
+  const c = safeLine('FAIL token=supersecretvalue123')
+  assert.equal(c.class, 'C')
+  assert.ok(!c.text.includes('supersecretvalue123'))
+  assert.ok(c.redactions >= 1)
+})
+
+test('snapshotRuns/diffSnapshots/thresholdSignals: пороги и diff с прошлым запуском', () => {
+  const now = new Date().toISOString()
+  const text = [
+    JSON.stringify({ ts: now, task: 'a', code: 0 }),
+    JSON.stringify({ ts: now, task: 'a', code: 2 }),
+    JSON.stringify({ ts: now, task: 'a', code: 1 }),
+    JSON.stringify({ ts: now, task: 'b', code: 0 }),
+  ].join('\n')
+  const snap = snapshotRuns(text, new Date(Date.now() - 86400000).toISOString())
+  assert.equal(snap.total, 4)
+  assert.equal(snap.failed, 2)
+  assert.deepEqual(snap.byTask.a, { total: 3, failed: 2 })
+  const diff = diffSnapshots({ total: 1, failed: 0, byTask: { a: { total: 1, failed: 0 } } }, snap)
+  assert.equal(diff.total, 3)
+  assert.equal(diff.failed, 2)
+  assert.equal(diff.byTask.a.failed, 2)
+  const sig = thresholdSignals(snap, { threshold: 3, day: '2026-12-21' })
+  assert.equal(sig.length, 1)
+  assert.equal(sig[0].task, 'a')
+  assert.match(sig[0].key, /^threshold:a:2026-12-21:2:3$/)
+  assert.match(sig[0].line, /2\/3/)
+  assert.equal(thresholdSignals(snap, { threshold: 5 }).length, 1)
+})
+
+test('buildClerkPrompt/formatReport: C не уходит модели, отчёт обезличен и с классами', () => {
+  const anomalies = [
+    { task: 't', line: 'ERROR: boom', class: 'B', key: 'b', ts: '2026-12-21T00:00:00Z' },
+    { task: 't', line: 'FAIL token=supersecretvalue123', class: 'C', key: 'c', ts: '2026-12-21T00:00:00Z' },
+  ]
+  const p = buildClerkPrompt({ anomalies, similarByTask: {}, maxChars: 4000 })
+  assert.ok(!p.prompt.includes('supersecretvalue123'))
+  assert.match(p.prompt, /C-сигналы скрыты: 1/)
+  assert.ok(p.redactions >= 1)
+  const text = formatReport({ anomalies, similarByTask: {}, clerk: null, sinceIso: '2026-12-21T00:00:00Z', diff: { total: 3, failed: 2 } })
+  assert.match(text, /классы A\/B\/C: 0\/1\/1/)
+  assert.match(text, /diff с прошлым запуском: прогонов \+3, сбоев \+2/)
+  assert.ok(!text.includes('supersecretvalue123'))
+  assert.match(text, /\[C\]/)
 })

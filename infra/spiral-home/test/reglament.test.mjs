@@ -105,3 +105,18 @@ test('estimateSavings/parseRuns: пробуждение и полная оцен
   assert.equal(est.tokens, 2 * 1020)
   assert.ok(est.wakeUsd > 0 && est.usd > 0)
 })
+
+
+test("loadReglament watch: последняя проверка и история без сырых строк", () => {
+  const { root, home } = fixture()
+  writeFileSync(join(root, "inbox", "reglament", "watch-state.json"), JSON.stringify({ lastCheck: "2026-12-21T16:00:00Z", seen: { a: "x", b: "y" }, lastSnapshot: { total: 10, failed: 2 } }))
+  writeFileSync(join(root, "inbox", "reglament", "watch-history.jsonl"), JSON.stringify({ ts: "2026-12-21T16:00:00Z", anomalies: 3, classes: { A: 0, B: 2, C: 1 }, tasks: ["pr-behind"], clerk: { ok: true, model: "m", tokens: 300 }, sent: ["telegram"], dry: false }) + "\n")
+  const d = loadReglament(root, { home })
+  assert.equal(d.watch.present, true)
+  assert.equal(d.watch.seen, 2)
+  assert.deepEqual(d.watch.lastSnapshot, { total: 10, failed: 2 })
+  assert.equal(d.watch.history.length, 1)
+  assert.equal(d.watch.history[0].classes.C, 1)
+  assert.deepEqual(d.watch.history[0].sent, ["telegram"])
+  assert.match(d.watch.note, /без сырых строк/)
+})
