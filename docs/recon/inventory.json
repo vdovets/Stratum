@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T15:46:43.489Z",
-  "commit": "ae72a182",
+  "generatedAt": "2026-12-21T15:51:38.586Z",
+  "commit": "7fe0b07e",
   "totals": {
     "files": 2419,
-    "bytes": 22271683,
+    "bytes": 22274887,
     "byType": {
       "docs": 1133,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8504156,
+      "docs": 8506742,
       "other": 225645,
-      "config": 822969,
+      "config": 823587,
       "code": 4492233,
       "tests": 1781409,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "f53052df65f114b1005df0007815c5db89f070d85371b29140d582c26593f551"
+    "hash": "294916f5ce31510e95f374cc5a981031507c027556aa0bf9dbb75ba132efbe8e"
   },
   "modules": [
     {
@@ -462,7 +462,7 @@
       "version": "0.2.5",
       "path": "infra/dsh-session-handoff",
       "description": "Handoff reminder and one-click reopen of a fresh session with a file prompt",
-      "status": "🕓 2026-12-21: E6.16 пакет 0.2.5 + Spiral UI 0.10.6 в PR; live после staging/рестарта;ve-установка после мержа",
+      "status": "✅ 2026-12-21: E6.16 пакет 0.2.5 + Spiral UI 0.10.6 в live (PR #1153 squash c8b5b60a); staging 20261221-handoff-025, рестарт verify ok;ve-установка после мержа",
       "files": 8,
       "bytes": 53451,
       "hash": "3538a8028268e064277157e741bd73055ed60ff1d6b2c14b6441ac121d38377e",
@@ -1127,8 +1127,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 128375,
-      "sha256": "ec40aa366054bcf3ab6bb95cbd3dde77bec790c38e03f3047f2d22b0ffcebe61"
+      "bytes": 128425,
+      "sha256": "39ce0b7a7e74fcd71fd1c284adafbc28a7458f586cf816fc03009993dfabd376"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2063,8 +2063,8 @@
     {
       "path": "docs/history/2026-12-21-session-budget-handoff.md",
       "type": "docs",
-      "bytes": 3361,
-      "sha256": "6d94c82730977136969326d6f18b4ec010236a75daecf8a9c26979f1fab22c74"
+      "bytes": 4901,
+      "sha256": "9d2b152fd7f84bfc15946e668277244b99d7f60d4b07cc2588e0c66e375ec7da"
     },
     {
       "path": "docs/history/2026-12-21-session-watchdog-timer.md",
@@ -3179,8 +3179,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 81694,
-      "sha256": "8a5bc0daa4c7d6e44ed485d323750aaceda4390758d5547bd08bcb2c10782ce9"
+      "bytes": 82645,
+      "sha256": "980819e34bd32b49558c5c36c7344eac0d5898aa616bf2e9d3efe0cfd7a9d229"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3341,8 +3341,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 77487,
-      "sha256": "8d107f77026569809befa221bbed97db59bc5756bad82c75c3ec2421398a7513"
+      "bytes": 78105,
+      "sha256": "b00e73f8303138fb22d7b5d5957e88ed04f696b587820ccd8695902e0c033aa9"
     },
     {
       "path": "docs/program/README.md",
@@ -3635,8 +3635,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 53351,
-      "sha256": "0f3c70088336e82187d965a310225f1063cc71390d88c0567567eb1a46f4b67d"
+      "bytes": 53361,
+      "sha256": "98a14d561538f5355d7b795ff6e31717381b7f0897c933a2e009d8828b8b2f32"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3677,8 +3677,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 85232,
-      "sha256": "ed6df32e522a46f44ed842ea15efbdb4bc642e3cb5d7e6de688c446836dc2747"
+      "bytes": 85274,
+      "sha256": "2a4b24f095b32a83de02c580a99a3749ab7bb51e9a10eb5608fa8b74941df310"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -6161,8 +6161,8 @@
     {
       "path": "docs/sessions/2026-12-21-spiral-budget-handoff.md",
       "type": "docs",
-      "bytes": 5852,
-      "sha256": "3f14f574763c26be718712305039e3874c821fcd05aa4eb6f1a419bbc6312df7"
+      "bytes": 6014,
+      "sha256": "f9f1d12bfad5373a8bad4da8cb1bd82414c23787292c1148e373784081072aa0"
     },
     {
       "path": "docs/sessions/2026-12-21-spiral-deferred-e615.md",
@@ -6221,8 +6221,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2224,
-      "sha256": "9aba7743200a16b73227b3da3493f2c06c5e688cc65da91cbb58eee7e24b0071"
+      "bytes": 2055,
+      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
     },
     {
       "path": "docs/share-sheet-ios.md",
