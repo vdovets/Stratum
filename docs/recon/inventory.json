@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T16:11:41.985Z",
-  "commit": "f356098c",
+  "generatedAt": "2026-12-21T16:13:17.720Z",
+  "commit": "c1b36947",
   "totals": {
     "files": 2425,
-    "bytes": 22319061,
+    "bytes": 22320149,
     "byType": {
       "docs": 1135,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8526138,
+      "docs": 8527226,
       "other": 225645,
       "config": 825134,
       "code": 4508702,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "cbaad64aa71c70041c2ec1290c07b66b3d9d2f8ac6bada56c59371a12de469c3"
+    "hash": "1cc76b69d753c9b9430654f22c124fa806453e48acbb8d0624575664e691d5ee"
   },
   "modules": [
     {
@@ -2039,8 +2039,8 @@
     {
       "path": "docs/history/2026-12-21-agents-diet-profile.md",
       "type": "docs",
-      "bytes": 8108,
-      "sha256": "a50b06a1bda9164a7fc144a31f47d377ae3b5b18be797d530d26e7d88ce441f0"
+      "bytes": 9115,
+      "sha256": "a5aa43f14c07cc033a1b780148be135cb5c5463251435c0aba7673f226d830b1"
     },
     {
       "path": "docs/history/2026-12-21-deferred-report.md",
@@ -6089,8 +6089,8 @@
     {
       "path": "docs/sessions/2026-12-21-agents-diet-profile.md",
       "type": "docs",
-      "bytes": 5779,
-      "sha256": "c8345853d2f04f5c1704f91ea79bae58d28bae3c77ad5bc30e9969a9d19785b8"
+      "bytes": 6031,
+      "sha256": "2a9f7ff6462f363bce33798f88fb7ac98f671472a14c959fa60cb7e2a223b49c"
     },
     {
       "path": "docs/sessions/2026-12-21-archive-rule.md",
@@ -6233,8 +6233,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2226,
-      "sha256": "14f33aa8a1a8c0037e110aa2ae4f2646fff980c2cc08772d722fda77f664aec8"
+      "bytes": 2055,
+      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
     },
     {
       "path": "docs/share-sheet-ios.md",
