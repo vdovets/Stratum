@@ -418,15 +418,79 @@ window.__ModuleLoader__.load({
         ),
       })
     }
+    function ReglamentPanel() {
+      const [data, setData] = useState(null)
+      const [error, setError] = useState('')
+      const [busy, setBusy] = useState('')
+      const [confirm, setConfirm] = useState('')
+      const [message, setMessage] = useState('')
+      async function load() {
+        try { setData(await getJson('/api/stratum-spiral-home/reglament')); setError('') } catch (err) { setError(err.message) }
+      }
+      useEffect(() => { load() }, [])
+      async function createPr(p) {
+        if (confirm !== p.taskId) { setConfirm(p.taskId); setMessage('Нажмите ещё раз для подтверждения: будет создана ветка и draft-PR с юнитом; дубли таймеров запрещены.'); return }
+        setBusy(p.taskId); setMessage('')
+        try {
+          const j = await postJson('/api/stratum-spiral-home/reglament/propose', { taskId: p.taskId, confirm: true })
+          setMessage(j.pr && j.pr.url ? 'Draft-PR создан: ' + j.pr.url : (j.warning || 'Draft-PR создан'))
+          setConfirm('')
+          await load()
+        } catch (err) { setError(err.message); setConfirm('') } finally { setBusy('') }
+      }
+      return h('section', { style: S.section, 'data-spiral-reglament': true },
+        h('h3', { style: S.h3 }, 'Регламент → скрипты'),
+        h('p', { style: S.meta }, 'Читает docs/tasks/registry.json, активные DSH-расписания (schedule_list) и журнал запусков; механическая задача — один node scripts/... без суждения. Только чтение, 0 токенов ИИ.'),
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+        data ? h('div', null,
+          h('p', { style: S.status }, 'Задач: ' + data.counts.tasks + ' · host-таймеров: ' + data.counts.host + ' · DSH-расписаний активно: ' + data.counts.dshActive + ' · механических: ' + data.counts.mechanical + ' · кандидатов: ' + data.counts.candidates),
+          data.duplicates && data.duplicates.length
+            ? h('p', { style: S.error, role: 'alert' }, 'Дубли: ' + data.duplicates.map((d) => d.title + ' (' + d.task + ')').join('; '))
+            : h('p', { style: S.meta }, 'Дублей host-таймеров и DSH-расписаний не найдено.'),
+          h('p', { style: S.meta }, 'DSH-расписания: ' + (data.dsh.present ? (data.dsh.active.map((s) => s.title).join(', ') || '—') : 'schedule.json недоступен') + ' · в реестре dsh: ' + data.counts.dsh + ' (если не механика — остаются за ИИ)'),
+          (data.proposals || []).map((p) => h('div', { key: p.taskId, style: S.row, 'data-reglament-proposal': p.taskId },
+            h('div', { style: S.rowTop }, h('b', null, p.title), h('span', { style: S.badge }, p.mechanical ? 'механика' : 'ИИ')),
+            h('div', { style: S.meta }, p.taskId + ' · ' + p.command),
+            p.mechanical ? h('div', null,
+              h('div', { style: S.meta }, 'Оценка: ' + p.estimate.runsPerMonth + ' прогонов/мес × ' + p.estimate.perRunTokens + ' ток. пробуждения = ' + fmtNum(p.estimate.tokensPerMonth) + ' ток./мес ≈ $' + p.estimate.usdPerMonth + ' (оценка, не счёт)'),
+              p.canCreate ? h('div', null,
+                h('pre', { style: { ...S.code, whiteSpace: 'pre-wrap' } }, p.serviceText + '\n' + (p.timerText || '')),
+                h('p', { style: S.meta }, '⚠️ ' + p.warning),
+                h('button', { type: 'button', style: S.button, disabled: busy === p.taskId, 'data-reglament-pr': p.taskId, onClick: () => createPr(p) }, busy === p.taskId ? 'Создаю…' : (confirm === p.taskId ? 'Подтвердить создание PR' : 'Создать PR с юнитом')),
+                h('span', { style: S.meta }, ' ' + p.risk),
+              ) : h('p', { style: S.meta }, 'PR недоступен: ' + p.blockedReason + (p.risk ? ' · ' + p.risk : '')),
+            ) : h('p', { style: S.meta }, 'Остаётся за ИИ: ' + p.blockedReason),
+          )),
+          message ? h('p', { style: S.status, role: 'status' }, message) : null,
+          h('button', { type: 'button', style: S.button, onClick: load }, 'Обновить регламент'),
+        ) : (!error ? h('p', { style: S.empty }, 'Загрузка…') : null),
+      )
+    }
+    function ReglamentSavings({ data }) {
+      if (!data || !data.savings) return null
+      const s = data.savings
+      const sched = s.scheduled || {}
+      return h('div', { style: S.gateBox, 'data-spiral-savings-reglament': true },
+        h('div', { style: S.label }, 'Сэкономлено регламентом (оценка)'),
+        h('div', { style: S.savings }, fmtNum(s.runs.total) + ' прогонов без модели (' + fmtNum(s.runs.ok) + ' ок, ' + fmtNum(s.runs.failed) + ' сбоев)'),
+        h('div', { style: S.meta }, 'Пробуждение: ~' + fmtNum(s.estimate.wakeTokens) + ' ток. ≈ $' + s.estimate.wakeUsd.toFixed(2) + '; полная оценка по базе: ~' + fmtNum(s.estimate.tokens) + ' ток. ≈ $' + s.estimate.usd.toFixed(2) + ' (' + s.days + ' дн. с ' + String(s.windowSince).slice(0, 10) + ')'),
+        h('div', { style: S.meta }, 'token-report --scheduled: до ' + (sched.before ? sched.before.sessions + ' сессий / ' + sched.before.sharePct + '%' : '—') + '; после ' + (sched.after ? sched.after.sessions + ' сессий / ' + sched.after.sharePct + '%' : 'нет снимка — node scripts/reglament-report.mjs --write')),
+        h('div', { style: S.meta }, 'Логи: /var/log/reglament-*.log — ' + s.logs.host.length + ', зеркало — ' + s.logs.mirror.length + '; источники: ' + (s.sources || []).join(', ')),
+        h('div', { style: S.meta }, s.note),
+      )
+    }
     function TasksTab(props) {
-      return h(SimpleListTab, {
-        ...props, title: 'Задачи', kind: 'tasks', rows: props.tasks, empty: 'Задач нет.',
-        render: (t) => h('div', { key: t.id, style: { ...S.row, flexDirection: 'column', alignItems: 'stretch' } },
-          h('div', null, h('b', null, t.title), t.kind ? h('span', { style: S.meta }, ' · ' + t.kind) : null),
-          h('div', { style: S.meta }, [t.unit ? ('юнит: ' + t.unit) : '', t.schedule || ''].filter(Boolean).join(' · ')),
-          t.note ? h('div', { style: S.meta }, t.note) : null,
-        ),
-      })
+      return h('div', null,
+        h(SimpleListTab, {
+          ...props, title: 'Задачи', kind: 'tasks', rows: props.tasks, empty: 'Задач нет.',
+          render: (t) => h('div', { key: t.id, style: { ...S.row, flexDirection: 'column', alignItems: 'stretch' } },
+            h('div', null, h('b', null, t.title), t.kind ? h('span', { style: S.meta }, ' · ' + t.kind) : null),
+            h('div', { style: S.meta }, [t.unit ? ('юнит: ' + t.unit) : '', t.schedule || ''].filter(Boolean).join(' · ')),
+            t.note ? h('div', { style: S.meta }, t.note) : null,
+          ),
+        }),
+        h(ReglamentPanel),
+      )
     }
 
     function PluginsTab({ plugins }) {
@@ -1094,12 +1158,14 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = useState('')
       const [group, setGroup] = useState('economy')
       const [eco, setEco] = useState(null)
+      const [reg, setReg] = useState(null)
       const [loading, setLoading] = useState(false)
       async function load() {
         setLoading(true)
         try {
           try { setState(await getJson('/api/stratum-token-tweaks/state')); setError('') } catch (err) { setError(err.message) }
           try { setEco(await getJson('/api/stratum-spiral-home/economy')) } catch { /* значок экономии необязателен */ }
+          try { setReg(await getJson('/api/stratum-spiral-home/reglament')) } catch { /* регламент необязателен */ }
         } finally { setLoading(false) }
       }
       useEffect(() => { load() }, [])
@@ -1128,6 +1194,7 @@ window.__ModuleLoader__.load({
             : 'Нужны журналы сессий за 7 дней и хотя бы одна шапка запроса с инструментами.'),
           eco && eco.formula ? h('div', { style: S.meta }, 'Формула: ' + eco.formula) : null,
         ),
+        h(ReglamentSavings, { data: reg }),
         h('p', { style: S.meta }, 'Галки экономии и локальной мини-ИИ перенесены сюда из отдельной панели. Компакция и обрезка применяются сразу, hot-list — в новой сессии.'),
         h('div', { style: S.buttons },
           h('button', { type: 'button', style: { ...S.iconBtn, ...(group === 'economy' ? S.iconBtnActive : {}) }, onClick: () => setGroup('economy') }, 'Экономия'),

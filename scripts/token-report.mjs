@@ -189,10 +189,15 @@ if (flag('scheduled')) {
   const outside = sessions.filter((s) => !scheduled.test(s.title))
   const insideTotal = inside.reduce((n, s) => n + s.total, 0)
   const outsideTotal = outside.reduce((n, s) => n + s.total, 0)
-  console.log(
-    `Регламент: ${inside.length} сессий, ${(insideTotal / 1e6).toFixed(1)}M (${((insideTotal / (insideTotal + outsideTotal)) * 100).toFixed(1)} %); ` +
-      `остальные: ${outside.length} сессий, ${(outsideTotal / 1e6).toFixed(1)}M`,
-  )
+  const sharePct = Number(((insideTotal / (insideTotal + outsideTotal)) * 100).toFixed(1))
+  if (asJson) {
+    console.log(JSON.stringify({ source: 'scripts/token-report.mjs --scheduled', generatedAt: new Date().toISOString(), windowDays: days, scheduled: { sessions: inside.length, tokens: insideTotal, sharePct }, others: { sessions: outside.length, tokens: outsideTotal } }, null, 2))
+  } else {
+    console.log(
+      `Регламент: ${inside.length} сессий, ${(insideTotal / 1e6).toFixed(1)}M (${sharePct.toFixed(1)} %); ` +
+        `остальные: ${outside.length} сессий, ${(outsideTotal / 1e6).toFixed(1)}M`,
+    )
+  }
   process.exit(0)
 }
 

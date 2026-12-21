@@ -2653,6 +2653,34 @@
       "switchIds": []
     },
     {
+      "path": "scripts/reglament-propose.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Предпросмотр и создание draft-PR с systemd-юнитом для механической",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/reglament-propose.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/reglament-report.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Снимок «Сэкономлено» для Spiral UI: прогоны из inbox/reglament/runs.jsonl,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/reglament-report.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/reglament-run.test.mjs",
       "kind": "node",
       "group": "тест",

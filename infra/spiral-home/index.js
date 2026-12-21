@@ -3,6 +3,7 @@
  * It reads a fixed set of project files and never accepts a path from the request.
  */
 import { randomUUID } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -17,6 +18,7 @@ import { readAudit } from './audit.mjs'
 import { gateState, gateRun, dietState, guardsFacts, noAiState, noAiCheck } from './checks.mjs'
 import { buildWindow, formatWindow } from './noai.mjs'
 import { listMcpServers, toggleMcpServer, gatewayAdminBase } from './mcp-servers.mjs'
+import { loadReglament } from './reglament.mjs'
 
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
@@ -24,7 +26,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.10.6'
+const VERSION = '0.10.7'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -780,4 +782,42 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(mcpToggleRoute), '@stratum/spiral-home: тумблер MCP-сервера')
   ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/mcp-servers и /mcp/toggle`)
+  const reglamentRoute = {
+    path: `${ROUTES}/reglament`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      try { return json({ ok: true, version: VERSION, ...loadReglament(root) }) } catch (e) { return json({ ok: false, error: 'reglament', message: String((e && e.message) || e) }, 500) }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(reglamentRoute), '@stratum/spiral-home: регламент и экономия')
+  const reglamentProposeRoute = {
+    path: `${ROUTES}/reglament/propose`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      let body
+      try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json', message: 'тело не JSON' }, 400) }
+      const taskId = String(body?.taskId || '').slice(0, 80)
+      if (!taskId || !/^[A-Za-z0-9_-]+$/.test(taskId)) return json({ ok: false, error: 'bad-task', message: 'нужен taskId' }, 400)
+      if (body?.confirm !== true) return json({ ok: false, error: 'confirm-required', message: 'нужно подтверждение: создастся ветка и draft-PR с юнитом; дубли таймеров запрещены' }, 400)
+      const state = loadReglament(root)
+      const proposal = (state.proposals || []).find((p) => p.taskId === taskId)
+      if (!proposal) return json({ ok: false, error: 'no-proposal', message: 'задача не найдена или не является dsh-задачей' }, 404)
+      if (!proposal.canCreate) return json({ ok: false, error: 'blocked', message: proposal.blockedReason || 'PR недоступен', proposal }, 409)
+      try {
+        const out = execFileSync(process.execPath, [join(root, 'scripts', 'reglament-propose.mjs'), '--task', taskId, '--create-pr', '--confirm'], { cwd: root, encoding: 'utf8', timeout: 180000, maxBuffer: 4 * 1024 * 1024 })
+        let res = null
+        try { res = JSON.parse(out) } catch {}
+        if (!res) return json({ ok: false, error: 'bad-output', message: String(out).slice(0, 400) }, 502)
+        return json(res, res.ok ? 200 : 502)
+      } catch (e) {
+        let res = null
+        try { res = JSON.parse(String(e.stdout || '')) } catch {}
+        return json(res || { ok: false, error: 'propose-failed', message: String((e && e.stderr) || (e && e.message) || e).slice(0, 600) }, 502)
+      }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(reglamentProposeRoute), '@stratum/spiral-home: draft-PR юнита')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/reglament и /reglament/propose`)
 }
