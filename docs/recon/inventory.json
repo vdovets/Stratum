@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T17:35:16.230Z",
-  "commit": "57a17e4a",
+  "generatedAt": "2026-12-21T17:37:41.248Z",
+  "commit": "452e6cf1",
   "totals": {
-    "files": 2455,
-    "bytes": 22584996,
+    "files": 2456,
+    "bytes": 22591334,
     "byType": {
-      "docs": 1147,
+      "docs": 1148,
       "other": 35,
       "config": 276,
       "code": 470,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8649127,
+      "docs": 8653087,
       "other": 225645,
       "config": 848667,
-      "code": 4599608,
-      "tests": 1816678,
+      "code": 4599631,
+      "tests": 1819033,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "98908fd1957eb372b310ba4382bbe3fd0e63236877412eaae19c1da1a88b04d7"
+    "hash": "edc7fe38fdf7a4771f30b691f0a7b54c776ea7f3661b7cf0954625afbf6f808c"
   },
   "modules": [
     {
@@ -6169,6 +6169,12 @@
       "type": "docs",
       "bytes": 8960,
       "sha256": "c800433a634fe4894df190d63a15119dd4979896055b47603d6fe49b1d97ee47"
+    },
+    {
+      "path": "docs/sessions/2026-12-21-finance-timer-clean.md",
+      "type": "docs",
+      "bytes": 3960,
+      "sha256": "ee53f43c94b21ac7fa52790b7116d29ce19cd0ea433aafe4851009219091cd7d"
     },
     {
       "path": "docs/sessions/2026-12-21-gh-automerge.md",
@@ -13385,14 +13391,14 @@
     {
       "path": "scripts/finance-prices-update.mjs",
       "type": "code",
-      "bytes": 9076,
-      "sha256": "47f75991b097cf1af48c82398a94e02619905b14948608ab5269db9a29c795cc"
+      "bytes": 9099,
+      "sha256": "699041cbfe329d90c17a5b812f66c33fb54b0f09d964b8622e10e8b4e4ae301c"
     },
     {
       "path": "scripts/finance-prices-update.test.mjs",
       "type": "tests",
-      "bytes": 2356,
-      "sha256": "fb47d5966f035a6673cf6405588d8db86c1a89fda4c4fa796ad7543742ec5be7"
+      "bytes": 4711,
+      "sha256": "2c3909b8487a6746509f4076822435b3c476b2315d78598d0a18bdc5ce8df12f"
     },
     {
       "path": "scripts/first-runs-remind.mjs",
