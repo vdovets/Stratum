@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| E6.16 бюджет сессии и handoff-карточка | `feat/session-handoff-docs-21` | `.worktrees/spiral-e616-handoff` | — | в работе | 2026-12-21 |
 | Диспетчерская: секция «Страж сессий» (0.10.2) — увязка с session-watchdog | `feat/dispatcher-watchdog` | `.agents/worktrees/dispatcher-watchdog` | — | работа | 2026-12-21 |
 <!-- sessions:end -->
