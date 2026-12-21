@@ -1,10 +1,10 @@
 ---
 topic: Фикс статусов E6.14–E6.21 в plan.json
 branch: docs/e6-plan-status-21
-worktree: .worktrees/plan-fix
-pr: нет
-status: в работе
-state: active
+worktree: .worktrees/plan-status-close
+pr: #1165
+status: выложено
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: логик 3, навигатор 3, методист 3
@@ -23,8 +23,11 @@ guards: логик 3, навигатор 3, методист 3
 `node scripts/program-check.mjs`; `node scripts/check-session-card.mjs --all`; `node scripts/links-check.mjs`; `node scripts/check-docs-structure.mjs --check`; `bash scripts/check-secrets.sh`; перебор статусов E6.14–E6.22 = done.
 ## Сомнения
 E6-план закрыт, но в общем плане остаются E6.2 (doing), E6.3/E6.4 (todo), E6.10 (blocked), E2.4 (doing) — они вне цели «E6.22 live (0.10.3 + снятие обёрток) и далее E6.13 шаг 2» и не входили в этот длинный проход; не выдаём их за сделанные.
+## Live
+PR https://github.com/vdovets/Stratum/pull/1165 влит: squash `7a7f480d`; статусы E6.14–E6.21 done, current E6.22, next —; program-check чисто; карточка закрыта 21.12.
+
 ## Публикация
-нет
+7a7f480d
 ## Дифф
 docs/program/plan.json, docs/sessions/2026-12-21-plan-status.md, docs/sessions/active.md, docs/recon/inventory.json, docs/recon/inventory-report.md
 ## Долги
