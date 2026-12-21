@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T14:25:17.589Z",
-  "commit": "bb28afce",
+  "generatedAt": "2026-12-21T14:32:07.060Z",
+  "commit": "eb49b7dd",
   "totals": {
-    "files": 2386,
-    "bytes": 22034048,
+    "files": 2390,
+    "bytes": 22044801,
     "byType": {
-      "docs": 1122,
+      "docs": 1123,
       "other": 35,
-      "config": 268,
+      "config": 270,
       "code": 453,
       "tests": 305,
       "assets": 98,
       "data": 2,
-      "shell": 103
+      "shell": 104
     },
     "typeBytes": {
-      "docs": 8414076,
+      "docs": 8417616,
       "other": 225645,
-      "config": 808688,
+      "config": 810425,
       "code": 4411503,
       "tests": 1740767,
       "assets": 5820420,
       "data": 169024,
-      "shell": 443925
+      "shell": 449401
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "10eb7635a538ee5cd30dddb3ba6ffa64cb5f4179b1f531dd6439b28b332c4637"
+    "hash": "3e733b7425b37d3d5bb6e4940bcd8a73d0bbd6ea8aedc10373256e85d5efff4c"
   },
   "modules": [
     {
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 34094,
-      "sha256": "d813f8cf1022d393858f9ae4e131c709597f136ea02c4468420b0f10ad599a9a"
+      "bytes": 34633,
+      "sha256": "f0e67631aad1c1a7dd28d0908b9094bc20c4b69fd7c0e3263ae9d15fa0788be3"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2043,10 +2043,16 @@
       "sha256": "01e37da554184b689368da371e29a14224a3f15c3429d81a471c2186a4182f1d"
     },
     {
+      "path": "docs/history/2026-12-21-session-watchdog-timer.md",
+      "type": "docs",
+      "bytes": 2390,
+      "sha256": "e79412c20783eb7063ae5b569d50676f644424c01ce3c9addfa0b6e5c33d310a"
+    },
+    {
       "path": "docs/history/2026-12-21-spiral-0102-watchdog.md",
       "type": "docs",
-      "bytes": 2481,
-      "sha256": "f4e1c72e7c1d4ddef3d3065717845db7bec4401a683dbe7cd611f300058befe4"
+      "bytes": 2449,
+      "sha256": "6b1a1a3d0a166361da91d66f2aa81c6db9b3f0c173e95abcb339d4c94209be8d"
     },
     {
       "path": "docs/history/2026-12-21-spiral-menu-cleanup.md",
@@ -3131,8 +3137,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 72804,
-      "sha256": "af7998e0b5f5ee1b0fac2f3cd1563841f2929a4a9100103bae5f9427dacfa1b7"
+      "bytes": 72954,
+      "sha256": "92b5832b1000627284de524b1a15c09bec62fcf36e772085d046213e5eb10aac"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3887,8 +3893,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 110566,
-      "sha256": "5fab4c4f49c9fe593a1715db39aee1a79b56ac7a3ba577890238e28ae0761aa2"
+      "bytes": 111165,
+      "sha256": "1983d4451061c5b0f28ddb09160e3d7b85fa1c8b8cc7f6621ad95e789fd115e2"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6071,8 +6077,8 @@
     {
       "path": "docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md",
       "type": "docs",
-      "bytes": 4407,
-      "sha256": "96bb0dcefe976ec3fda0f220c0475a652f02da01e4751bff0e78adad9bca8bbe"
+      "bytes": 4895,
+      "sha256": "0ce19fd5df2bdbb1d56ecc32087219c33911bfebc802b96a8a38404461d4de45"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
@@ -6149,8 +6155,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2295,
-      "sha256": "21253471200b6313872ab0433f5035752866dfc967fd2ffa8eebab757a500559"
+      "bytes": 2300,
+      "sha256": "a5e7238d9f9d34bbf542e3729218bbc34038c70a31d251e1af186250e74e6a7d"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6323,8 +6329,8 @@
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 14557,
-      "sha256": "82d9a3c36bb129368486df13e0a669f074c51ed43082569086c9c0127d17ef83"
+      "bytes": 15072,
+      "sha256": "65d2b1f8ff0812aae4cf2f791dbc49d1fd91390714af093a83b273b36142b6b5"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -9139,6 +9145,18 @@
       "type": "config",
       "bytes": 219,
       "sha256": "4022723ebe5c178fa35b401f025b2d8c6670cec2e352a536bdae239dfaea3263"
+    },
+    {
+      "path": "infra/reglament/session-watchdog.service",
+      "type": "config",
+      "bytes": 384,
+      "sha256": "e5681636e4f0de14050cd8e291df3d672cabfad55f35d548c4ac3e76d0328dee"
+    },
+    {
+      "path": "infra/reglament/session-watchdog.timer",
+      "type": "config",
+      "bytes": 239,
+      "sha256": "de6c3e2b7f4518286f015fd8884e1589b3796aa27e0554c80940b39fb6428f25"
     },
     {
       "path": "infra/reglament/token-tweaks-ab-remind.service",
@@ -13249,6 +13267,12 @@
       "type": "shell",
       "bytes": 5477,
       "sha256": "add172a83cb198e7e71549e0031dd645afb2e3b271391e0c0849a1cb9f02f4b7"
+    },
+    {
+      "path": "scripts/install-session-watchdog-timer.sh",
+      "type": "shell",
+      "bytes": 5476,
+      "sha256": "6c412d3114625a1dba65527b7513429a10b0bd75a0a32a51dd709defb9e4399d"
     },
     {
       "path": "scripts/install-stratum-token-rotation.sh",
