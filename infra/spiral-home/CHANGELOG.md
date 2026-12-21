@@ -1,3 +1,6 @@
+## 0.11.3 — 2026-12-21
+- E6.4 фикс: `loadLocale` читает `locale/*.json` относительно модуля (`LOCALE_DIR`), а не корня репозитория; live-маршрут `/i18n?lang=en` теперь отдаёт английские строки (до фикса — пустые labels/nav/hints с ru-фолбэком); тест на другой root.
+
 ## 0.11.2 — 2026-12-21
 - E6.4: языковой пакет `locale/{ru,en}.json` (оболочка навигации: 24 раздела, сервисные кнопки, быстрое меню, подписи), `i18n.mjs` (normalizeLang/loadLocale/localePayload/translate, ru-фолбэк), API `GET /api/stratum-spiral-home/i18n?lang=ru|en`; переключатель «Язык интерфейса» в «Твиках» (localStorage spiral.lang, aria-pressed); клиент берёт подписи навигации из пакета, ядро/математика/данные от языка не зависят; тесты i18n/core.
 

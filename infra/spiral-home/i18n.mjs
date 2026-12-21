@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const LOCALE_DIR = join(dirname(fileURLToPath(import.meta.url)), 'locale')
 
 export const LANGS = ['ru', 'en']
 export const DEFAULT_LANG = 'ru'
@@ -26,7 +29,7 @@ export function loadLocale(root, lang) {
   let fallback = null
   for (const candidate of [DEFAULT_LANG, ...LANGS]) {
     try {
-      const raw = JSON.parse(readFileSync(join(root, 'locale', `${candidate}.json`), 'utf8'))
+      const raw = JSON.parse(readFileSync(join(LOCALE_DIR, `${candidate}.json`), 'utf8'))
       const loc = readLocale(raw, candidate)
       if (candidate === DEFAULT_LANG) fallback = loc
       if (candidate === wanted) return { locale: loc, lang: wanted, fallback: DEFAULT_LANG, exact: true, locales: [...LANGS], strings: { labels: loc.labels, nav: loc.nav, hints: loc.hints } }
