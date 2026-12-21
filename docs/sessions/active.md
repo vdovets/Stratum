@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Страж брошенных сессий DSH (session-watchdog); анализ остановок чата | `docs/owner-wishes-2112` | `.agents/worktrees/owner-wishes-2112` | — | работа | 2026-12-21 |
+| Диспетчерская: секция «Страж сессий» (0.10.2) — увязка с session-watchdog | `feat/dispatcher-watchdog` | `.agents/worktrees/dispatcher-watchdog` | — | работа | 2026-12-21 |
 <!-- sessions:end -->
