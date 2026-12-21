@@ -2091,7 +2091,7 @@ window.__ModuleLoader__.load({
     }
 
     const ONLY_SPIRAL_MENU_CSS = [
-      'nav [class*="panelEntry"]:not(:has(button[aria-label="Spiral UI"])) { display: none !important; }',
+      'nav [class*="panelEntry"]:not(:has(button[aria-label="Spiral UI"])):not(:has(button[aria-label*="сессий"])):not(:has(button[aria-label*="Сессий"])) { display: none !important; }',
       'nav [class*="moreAnchor"] { display: none !important; }',
       'nav button[aria-haspopup="menu"] { display: none !important; }',
     ].join('\n')
