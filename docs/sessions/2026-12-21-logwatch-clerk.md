@@ -1,10 +1,10 @@
 ---
 topic: E6.19 Лог-сторож и клерк
-branch: feat/logwatch-clerk-21
-worktree: .worktrees/spiral-e619-logwatch
-pr: нет
-status: в работе
-state: active
+branch: docs/e619-live-21
+worktree: .worktrees/e619-live
+pr: #1159
+status: выложено
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: логик 3, навигатор 3, методист 3
@@ -21,6 +21,7 @@ guards: логик 3, навигатор 3, методист 3
 4. История алертов: `inbox/reglament/watch-history.jsonl` (ts, сигналы, классы A/B/C, задачи, diff, клерк ok/model/tokens/promptTokens, sent, dry) — только при сигналах, без сырых строк/секретов.
 5. Spiral UI 0.10.8: `GET /api/stratum-spiral-home/reglament` → `watch` (lastCheck, seen, lastSnapshot, последние 10 записей истории); блок «Лог-сторож» в «Задачах» → «Регламент → скрипты».
 6. Тесты: log-watch 12 (было 9), reglament 5, Spiral UI 100/100; log-watch.test добавлен в CI; docs/tasks/README обновлён (порог/diff/классы/история).
+6.1. Выложено 21.12: PR https://github.com/vdovets/Stratum/pull/1159 (squash 603c31bd); рестарт DSH verify ok ts 16:34:10Z (0.10.8, pub 401); GET /reglament: version 0.10.8, watch present/lastCheck 16:27:32Z/seen 107/history 0 (без сырых строк); economy 200 ok; dry-фикстура: anomalies 5, classes B:4 C:1, diff +3/+2, секрет отсутствует в out/history/state, C-строка обезличена; случайный root state.json удалён из репо.
 7. Документы: docs/history/2026-12-21-logwatch-clerk.md, docs/portal/plugins.md (секция E6.19, 0.10.8 в PR), docs/dsh-plugins.md (0.10.8), docs/program/plan.json (E6.19 doing; current E6.19, next E6.20).
 8. Следующий шаг — E6.20 (см. план; current E6.19 → E6.20 после live).
 9. Итог сессии: ИИ/математика — пороги/diff/классы, клерк 2–5k; без ИИ — log-watch, sanitize, дедуп, тесты, история, UI-снимок.
@@ -30,7 +31,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Сомнения
 A-класс в сторо́же не встречается (логи внутренние B), оставлен в контракте/счётчике; порог 3/день и ≥50% — эвристика (--threshold); diff по окну дней, не с прошлого часа; history пишется и при dry (dry:true); C-строки обезличиваются sanitize и не уходят во внешние модели; локальный memory-search получает только обезличенный запрос. Клерк остаётся микровызовом (не сессия).
 ## Публикация
-нет
+603c31bd
 ## Дифф
 scripts/log-watch.mjs, scripts/log-watch.test.mjs, infra/spiral-home/{reglament.mjs,client.js,index.js,package.json,CHANGELOG.md,test/reglament.test.mjs,test/spiral-home.test.mjs,test/finance.test.mjs,test/memory.test.mjs,test/noai.test.mjs,test/state.test.mjs}, .github/workflows/plugins-ci.yml, docs/history/2026-12-21-logwatch-clerk.md, docs/portal/plugins.md, docs/dsh-plugins.md, docs/tasks/README.md, docs/program/plan.json, docs/sessions/2026-12-21-logwatch-clerk.md, docs/scripts/registry.json, docs/sessions/active.md, docs/recon/inventory.json.
 ## Долги

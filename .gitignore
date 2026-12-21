@@ -107,3 +107,6 @@ journal/test-findings-stage.json
 
 # Сборка школы (генерируется infra/school/build.mjs)
 infra/school/html/
+
+# случайный state без --state (лог-сторож)
+/state.json
