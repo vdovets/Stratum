@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T16:40:04.136Z",
-  "commit": "110be731",
+  "generatedAt": "2026-12-21T16:46:07.533Z",
+  "commit": "5e2c1732",
   "totals": {
     "files": 2442,
-    "bytes": 22473646,
+    "bytes": 22477741,
     "byType": {
       "docs": 1141,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8586770,
+      "docs": 8590045,
       "other": 225645,
-      "config": 834409,
+      "config": 835229,
       "code": 4572155,
       "tests": 1809396,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "93a1bf89a5133cef88b1976a3bf0d7680b91cc410455f1b4e7dd1959e427fff0"
+    "hash": "70783eb7a97b89663b91ec7063c8943e140be1616b44779bdfcaeecead04971a"
   },
   "modules": [
     {
@@ -1127,8 +1127,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 129494,
-      "sha256": "21b9b6f584d2e87f1c6f19086b4928202ff3bec92dd116f964f30a44b06fe7a1"
+      "bytes": 129513,
+      "sha256": "e7ca89972c42c79e79bf2bd7af36678733a31941b6fab29aa6bb1200b3b387ab"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2057,8 +2057,8 @@
     {
       "path": "docs/history/2026-12-21-models-cache-skills.md",
       "type": "docs",
-      "bytes": 5637,
-      "sha256": "f1694da982fb025869f1635c7fe16a5498ad65464b2899ae235feb93f86c9dcb"
+      "bytes": 7724,
+      "sha256": "12b8a31bb77904ad9d8c78614c0268471bb34007892dddba07f82375c33c9399"
     },
     {
       "path": "docs/history/2026-12-21-reglament-scripts.md",
@@ -3209,8 +3209,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 93447,
-      "sha256": "9267fd5e3cf94a1bc939eaaa0bae73299da29741ce0dfb0837676c49bd87a355"
+      "bytes": 94020,
+      "sha256": "d10d22ca288b54be7faca86fc20f48ccaa01ae1ebbb7a25750d7cf5c8f1051e3"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3371,8 +3371,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 82570,
-      "sha256": "6f63b10e62df41c3958c4f42c2b500fe0b21bd1b8cc9b8710c2858622dd73792"
+      "bytes": 83390,
+      "sha256": "f5cfb68742ba4485a30c9ed1a6b82e2d62f77b3357d3ca4f2958676a9ce1af02"
     },
     {
       "path": "docs/program/README.md",
@@ -6185,8 +6185,8 @@
     {
       "path": "docs/sessions/2026-12-21-models-cache-skills.md",
       "type": "docs",
-      "bytes": 8252,
-      "sha256": "b39b16d2a583b545e25483a9616e7d1bc2413bb382e20f468c77803dc9b3ccc7"
+      "bytes": 8951,
+      "sha256": "0ccbf06e0892578e327d75ff0b928996e00fe0a4420278b95831f90fead67fbe"
     },
     {
       "path": "docs/sessions/2026-12-21-parked-review.md",
@@ -6275,8 +6275,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2260,
-      "sha256": "29dc8f1a7139066df68950aac61ef77bf9c2bccabf79e62f938f9411ae4c9ae1"
+      "bytes": 2055,
+      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6305,8 +6305,8 @@
     {
       "path": "docs/spiral-ui-plan.md",
       "type": "docs",
-      "bytes": 27940,
-      "sha256": "44eaba2bfcae927db9b78dd777d33bd5c5f3f893b844736b51783438558aecc6"
+      "bytes": 28042,
+      "sha256": "4b5e24f5a8c92fec2481b3bf378a327a9504bf267d7ecdd93e046301d06fb839"
     },
     {
       "path": "docs/spiral/beacons.md",
