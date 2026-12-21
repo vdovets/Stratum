@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T14:33:15.776Z",
-  "commit": "1a788c06",
+  "generatedAt": "2026-12-21T14:35:31.559Z",
+  "commit": "64b0557d",
   "totals": {
     "files": 2390,
-    "bytes": 22045537,
+    "bytes": 22045521,
     "byType": {
       "docs": 1123,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 104
     },
     "typeBytes": {
-      "docs": 8418169,
+      "docs": 8418153,
       "other": 225645,
       "config": 810608,
       "code": 4411503,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "a8d813f77e3da6f87ff6b5ab1bbac49fd2f7c7dfcbe0a09d64286884a0bdff35"
+    "hash": "3ffb653253c782062e8c6be74c32e04ef6d58002f7ac99eed6b5d06c83d88639"
   },
   "modules": [
     {
@@ -2045,8 +2045,8 @@
     {
       "path": "docs/history/2026-12-21-session-watchdog-timer.md",
       "type": "docs",
-      "bytes": 2390,
-      "sha256": "e79412c20783eb7063ae5b569d50676f644424c01ce3c9addfa0b6e5c33d310a"
+      "bytes": 2604,
+      "sha256": "e16f77725711bff27327ea3c74f0d74a46f6b13c9f39c3036bcd1a9753d6bab9"
     },
     {
       "path": "docs/history/2026-12-21-spiral-0102-watchdog.md",
@@ -6077,8 +6077,8 @@
     {
       "path": "docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md",
       "type": "docs",
-      "bytes": 4895,
-      "sha256": "0ce19fd5df2bdbb1d56ecc32087219c33911bfebc802b96a8a38404461d4de45"
+      "bytes": 4910,
+      "sha256": "8ed09521828e724f8488eeba090462badec711d5d0631aa071eb47b88c738299"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
@@ -6155,8 +6155,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2300,
-      "sha256": "a5e7238d9f9d34bbf542e3729218bbc34038c70a31d251e1af186250e74e6a7d"
+      "bytes": 2055,
+      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
     },
     {
       "path": "docs/share-sheet-ios.md",
