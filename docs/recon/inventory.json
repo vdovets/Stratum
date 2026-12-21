@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T15:27:58.564Z",
-  "commit": "cff5176e",
+  "generatedAt": "2026-12-21T15:33:28.958Z",
+  "commit": "dd934004",
   "totals": {
     "files": 2413,
-    "bytes": 22211929,
+    "bytes": 22214357,
     "byType": {
       "docs": 1129,
       "other": 35,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8469888,
+      "docs": 8472682,
       "other": 225645,
-      "config": 821607,
+      "config": 821241,
       "code": 4473604,
       "tests": 1775914,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "afd2ef06fa4ab8e7d5772fa9d31cc1d373e6fc7af134d197297e7b93b573b11b"
+    "hash": "b99300bb812a88407d94053b0a96be9efc9c8c22bd7d27124408dfc249bac71a"
   },
   "modules": [
     {
@@ -1127,8 +1127,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 126570,
-      "sha256": "2c5a39596239b84407d618a0661140c152c1c3cd47034f648755fe07fa7033e1"
+      "bytes": 126589,
+      "sha256": "a7421b4ebc8ec2998f6016715b7f887162b4a78f5c4ae9625e669b01e3b8fd69"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2081,8 +2081,8 @@
     {
       "path": "docs/history/2026-12-21-spiral-mcp-presets.md",
       "type": "docs",
-      "bytes": 4821,
-      "sha256": "82f599c65967d1fca54ea3c9e0d11ebe86e4998710eca322992001dff3279ef1"
+      "bytes": 6028,
+      "sha256": "9a9c7d5238ff48d59acac05341379e5736121ba2835a397ac227a8893f743e53"
     },
     {
       "path": "docs/history/2026-12-21-spiral-menu-cleanup.md",
@@ -3107,8 +3107,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 27120,
-      "sha256": "0a35975fab0c6e53197a30423357ac7f874664145c251ee1b2e65505474c6519"
+      "bytes": 28130,
+      "sha256": "c8340bd6c59677c285a39b3607e202530eba8dedf4312ca479d43f5a1745b6c7"
     },
     {
       "path": "docs/portal/md.py",
@@ -3167,8 +3167,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 76982,
-      "sha256": "3402728d32e1366be926e9130febce0dc74ebdbca07b4bd91ed290a7904e4851"
+      "bytes": 77637,
+      "sha256": "6c6180465e2e1fc010b0cc291bf26da94f4bc6bf7ff87a223f25a60090e94e7f"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3329,8 +3329,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 76706,
-      "sha256": "536a739bd885460045add168ad98ad5cd27c6da06bc35979afb9756bca7ca0df"
+      "bytes": 76340,
+      "sha256": "3e04deeff7d5f4d5a9b6c2b5888955c64f2a6e569afb71c5f464929992691d33"
     },
     {
       "path": "docs/program/README.md",
@@ -6161,8 +6161,8 @@
     {
       "path": "docs/sessions/2026-12-21-spiral-mcp-presets.md",
       "type": "docs",
-      "bytes": 5816,
-      "sha256": "678c78dc534dea6e6ef5f9f546385cb18984cea3bdfc11557e50fb5089aa96c2"
+      "bytes": 5642,
+      "sha256": "158a770fdf7bdfe8f7af852eb1bf128f6725175757cb08893f27eafb2c530f79"
     },
     {
       "path": "docs/sessions/2026-12-21-spiral-reconnect-next.md",
@@ -6197,8 +6197,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2263,
-      "sha256": "99bca8eb907a0464537e48b5e73f5f89744f6753562b5ce94b2338a3609671a7"
+      "bytes": 2055,
+      "sha256": "9549e536320c9555a1c2492bfabe04126115f6d98edc7e90c63568acd279e57d"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6227,8 +6227,8 @@
     {
       "path": "docs/spiral-ui-plan.md",
       "type": "docs",
-      "bytes": 26968,
-      "sha256": "b39273dda68e3db0ba9fb30a9293a0ea157b3d1f3afc224a7c6fd8fe18350d1d"
+      "bytes": 27253,
+      "sha256": "518ca2f04cc918242be8a8c8a21d420a50d46e8b0443a95b4889be01d1e345da"
     },
     {
       "path": "docs/spiral/beacons.md",
