@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T00:17:44.062Z",
-  "commit": "80d8e32c",
+  "generatedAt": "2026-12-21T00:19:39.649Z",
+  "commit": "a0d4ddfb",
   "totals": {
     "files": 2359,
-    "bytes": 21880418,
+    "bytes": 21880527,
     "byType": {
       "docs": 1105,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8332740,
+      "docs": 8332849,
       "other": 225645,
       "config": 804271,
       "code": 4361541,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4b6b2e5fe94bbcb54f9ffe3d577504f914beaece7250e992804ae253d78122b5"
+    "hash": "6436e954312df61f5656bc57e3a610bf4d4eac07afeebf7cb92db97a5a1da4ce"
   },
   "modules": [
     {
@@ -809,8 +809,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 282158,
-      "sha256": "bd84cbd933a4c46ea94876f9583b5a7842b207cc1d2c2225375934ab286183a9"
+      "bytes": 282425,
+      "sha256": "b681390efbb6737e0779ee1e813aa97ad84da7941298d8afc1e06d1ad71ffc2e"
     },
     {
       "path": "docs/backup-checks.md",
@@ -6041,14 +6041,14 @@
     {
       "path": "docs/sessions/2026-12-21-skeleton-guard.md",
       "type": "docs",
-      "bytes": 2393,
-      "sha256": "f3c8f53fa603958affef0f6d244c919f2068f53c786633f6dd95b0dffc903e61"
+      "bytes": 2415,
+      "sha256": "f0f6ec5e6e4b18f71dc4c233d4712b178e18d3177d868511b3106f6a49833701"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2011,
-      "sha256": "a60a067b10f65cc0d0931c9ac771b5d1b34ab47ee0a22f2016f29f0adcfe8c53"
+      "bytes": 1831,
+      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
     },
     {
       "path": "docs/share-sheet-ios.md",
