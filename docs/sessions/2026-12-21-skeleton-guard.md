@@ -2,9 +2,9 @@
 topic: Точка старта: уборка сессий и защита скелета
 branch: fix/skeleton-guard-1
 worktree: .worktrees/skeleton-guard-1
-pr: —
-status: в работе
-state: active
+pr: "#1122 — влит a0d4ddf"
+status: влито
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: логик 1, навигатор 1, методист 1
