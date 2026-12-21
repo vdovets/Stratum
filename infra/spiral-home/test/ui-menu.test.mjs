@@ -20,11 +20,12 @@ test('Spiral UI shows rules, skills and tasks inside its tabs', () => {
   assert.ok(client.includes('snapshot.tasks'))
 })
 
-test('sidebar menu hides all entries except Spiral UI', () => {
+test('sidebar menu hides all entries except Spiral UI and session manager', () => {
   assert.ok(client.includes('ONLY_SPIRAL_MENU_CSS'))
   assert.ok(client.includes('panelEntry'))
   assert.ok(client.includes('button[aria-label="Spiral UI"]'))
   assert.ok(client.includes('moreAnchor'))
+  assert.ok(client.includes('aria-label*="сессий"'), 'исключение для «Менеджер сессий»')
 })
 
 test('snapshots read rules, skills and tasks', () => {

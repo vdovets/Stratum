@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| GitHub Allow auto-merge: скрипт проверки/включения и рестарт DSH | `docs/second-opinion-backlog` | `.agents/worktrees/gh-automerge-setting` | — | работа | 2026-12-21 |
+| Меню DSH: вернуть кнопку «Менеджер сессий» (0.10.1); авто-мерж и рестарт сделаны | `fix/session-manager-button` | `.agents/worktrees/gh-automerge-setting` | — | работа | 2026-12-21 |
 <!-- sessions:end -->

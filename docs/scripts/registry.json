@@ -2739,6 +2739,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/session-cancel-one.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Отменить одну застрявшую сессию DSH по id (перед рестартом, когда сессии зависли).",
+      "switchIds": []
+    },
+    {
       "path": "scripts/session-claim.mjs",
       "kind": "node",
       "group": "скрипт",
