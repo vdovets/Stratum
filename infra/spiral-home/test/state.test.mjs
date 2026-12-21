@@ -68,7 +68,7 @@ function fixture() {
 test('snapshot contains plan, live claims, notes and recent events', () => {
   const snapshotData = snapshot(fixture(), NOW)
   assert.equal(snapshotData.ok, true)
-  assert.equal(snapshotData.version, '0.10.9')
+  assert.equal(snapshotData.version, '0.11.0')
   assert.equal(snapshotData.plan.current, 'E0.5')
   assert.deepEqual(snapshotData.plan.stages, [{ id: 'E0', title: 'Шина', status: 'done' }])
   assert.equal(snapshotData.claims.length, 1)
@@ -112,7 +112,7 @@ test('host routes are GET snapshots plus selfdev/updates POST', async () => {
   }
   const root = fixture()
   apply(ctx, { root })
-  assert.equal(routes.length, 23)
+  assert.equal(routes.length, 24)
   assert.equal(routes[0].path, '/api/stratum-spiral-home/state')
   assert.equal(routes[1].path, '/api/stratum-spiral-home/finance')
   assert.equal(routes[2].path, '/api/stratum-spiral-home/scheme')
@@ -136,6 +136,7 @@ test('host routes are GET snapshots plus selfdev/updates POST', async () => {
   assert.equal(routes[20].path, '/api/stratum-spiral-home/reglament')
   assert.equal(routes[21].path, '/api/stratum-spiral-home/reglament/propose')
   assert.equal(routes[22].path, '/api/stratum-spiral-home/models-health')
+  assert.equal(routes[23].path, '/api/stratum-spiral-home/finance/export')
   assert.deepEqual(routes[0].methods, ['GET'])
   const res = await routes[0].fetch()
   const body = await res.json()

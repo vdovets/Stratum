@@ -23,6 +23,7 @@
 | `journal-polygon.*` | `bash scripts/journal-polygon-run.sh` | 01:00 и 13:00 |
 | `journal-slot-check.*` | `node scripts/journal-slot-check.mjs --apply --tg` | 01:15 и 13:15 |
 | `first-runs-remind.*` | `node scripts/first-runs-remind.mjs` | одноразово 16.12 09:30 CET |
+| `finance-prices.*` | `node scripts/finance-prices-update.mjs --apply` | ежедневно 08:10 МСК |
 | `github-cycle.*` | `bash scripts/github-cycle-run.sh` | ежедневно 09:30 |
 | `cross-test.*` | `bash scripts/cross-test-run.sh` | воскресенье 10:00 |
 | `dmarc.*` | `bash scripts/dmarc-run.sh` | одноразово 26.12 10:00 МСК |
@@ -39,8 +40,8 @@
 ```sh
 cp /srv/stratum/volume/infra/reglament/*.service /srv/stratum/volume/infra/reglament/*.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer journal-polygon.timer journal-slot-check.timer first-runs-remind.timer github-cycle.timer cross-test.timer dmarc.timer
-systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.timer' 'circle.timer' 'savings-weekly.timer' 'plane-reconcile.timer' 'audit-snapshot.timer' 'log-watch.timer' 'debt-sweep.timer' 'portal-pulse.timer'
+systemctl enable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer finance-prices.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer journal-polygon.timer journal-slot-check.timer first-runs-remind.timer github-cycle.timer cross-test.timer dmarc.timer
+systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.timer' 'circle.timer' 'savings-weekly.timer' 'plane-reconcile.timer' 'finance-prices.timer' 'audit-snapshot.timer' 'log-watch.timer' 'debt-sweep.timer' 'portal-pulse.timer'
 ```
 
 Проверка одного прогона без ожидания: `systemctl start pr-behind.service; tail -20 /var/log/reglament-pr-behind.log`.
@@ -58,8 +59,8 @@ systemctl list-timers 'pr-behind.timer' 'plane-*' 'audit.timer' 'host-pulse.time
 ## Откат
 
 ```sh
-systemctl disable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer journal-polygon.timer journal-slot-check.timer
-rm /etc/systemd/system/{pr-behind,plane-am,plane-pm,audit,host-pulse,circle,savings-weekly,plane-reconcile,audit-snapshot,log-watch,debt-sweep,portal-pulse,analytics-refresh,journal-polygon,journal-slot-check}.{service,timer}
+systemctl disable --now pr-behind.timer plane-am.timer plane-pm.timer audit.timer host-pulse.timer circle.timer savings-weekly.timer plane-reconcile.timer finance-prices.timer audit-snapshot.timer log-watch.timer debt-sweep.timer portal-pulse.timer analytics-refresh.timer journal-polygon.timer journal-slot-check.timer
+rm /etc/systemd/system/{pr-behind,plane-am,plane-pm,audit,host-pulse,circle,savings-weekly,plane-reconcile,finance-prices,audit-snapshot,log-watch,debt-sweep,portal-pulse,analytics-refresh,journal-polygon,journal-slot-check}.{service,timer}
 systemctl daemon-reload
 ```
 

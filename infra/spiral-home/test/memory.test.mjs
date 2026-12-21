@@ -148,7 +148,7 @@ test('snapshot includes memory data without changing old fields', async () => {
   const { snapshot } = await import('../index.js')
   const { root, recall } = fixture()
   const data = snapshot(root, Date.now(), { memory: memorySnapshot(root, Date.now(), { recallPath: recall }) })
-  assert.equal(data.version, '0.10.9')
+  assert.equal(data.version, '0.11.0')
   assert.equal(data.memory.ok, true)
   assert.equal(data.memory.types.length, 4)
 })
