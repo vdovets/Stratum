@@ -273,6 +273,7 @@ Telegram, 46 страниц портала — 1.13.0).
 | PL-36 `@stratum/one-gate` | 0.1.0 | 🕓 | один вызов на все локальные проверки, без модели; пакет `infra/dsh-one-gate`; установка/рестарт — после мержа |
 | PL-37 `@stratum/memory-local` | 0.1.0 | ✅ | инструмент `memory_search`: локальный FTS5/BM25 по docs/карточкам/inbox/recall; пакет `infra/dsh-memory-local`, в пресетах; установлен 16.12, `DETAIL.md`/`LICENSE` — 17.12; живой `memory_search` — после рестарта DSH |
 | PL-38 `@stratum/vision-guard` | 0.1.0 | 🕓 | runtime-барьер vision: read_image скрыт/запрещён, image-блоки → OCR-текст, allow файл/маршрут/галка visionGuard; тесты 5/5; staging, активация в тихое окно |
+| PL-39 `@stratum/genui-session` | 0.1.0 | 🕓 | персональный GenUI-тир сессии: хук system-prompt/assemble, рендерер не тронут, аудит/подтверждение в Spiral UI 0.10.4; тесты 5/5 + установщик 2/2; выкладка после мержа PR #1147 |
 | EN-01 `scripts/inventory.mjs` | 0.1.0 | ✅ | движок инвентаризации: скан, PL-модули, версии, sha256, снимок/отчёт; гейт `inventory --check`; PR #814 (draft) |
 | EN-02 `scripts/preset-report.mjs` | 0.1.0 | 🕓 | цена пресетов в токенах схемы; каталог `presets/catalog.json`, `--check` |
 | EN-03 `scripts/context-budget.mjs` | 0.1.0 | 🕓 | токен-бюджет: AGENTS + скиллы + ядро/MCP; `--check` в CI |
