@@ -1093,6 +1093,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/gh-merge.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Слить открытый PR squash-коммитом, когда авто-мерж выключен настройкой",
+      "switchIds": []
+    },
+    {
       "path": "scripts/gh-policy.test.mjs",
       "kind": "node",
       "group": "тест",
