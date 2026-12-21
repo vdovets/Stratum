@@ -1573,7 +1573,25 @@ window.__ModuleLoader__.load({
         }))
         : h('p', { style: S.meta }, 'Открытых вопросов нет.')
       const listView = active === 'pr' ? prsView : active === 'claims' ? claimsView : active === 'questions' ? questionsView : worksView
+      const watchdog = data.watchdog || { present: false }
+      const watchdogView = watchdog.present
+        ? (Array.isArray(watchdog.alerts) && watchdog.alerts.length
+            ? h('div', { style: { ...S.row, borderLeft: '3px solid #b91c1c' }, 'data-dispatcher-watchdog': 'alerts' },
+                h('div', { style: S.rowTop },
+                  h('b', {}, `Страж сессий: ${watchdog.alerts.length} подозрительных (running > ${watchdog.thresholdMin} мин)`),
+                  h('span', { style: S.meta }, `снимок ${formatTime(watchdog.checkedAt)}` + (watchdog.stale ? ' · устарел' : '')),
+                ),
+                h('ul', { style: S.list }, watchdog.alerts.map((a) => h('li', { key: a.id, style: S.row },
+                  h('div', { style: S.rowTop },
+                    h('b', {}, a.title || a.id),
+                    h('span', { style: S.meta }, `${String(a.id || '').slice(0, 18)}… · ${a.ageMin} мин`),
+                  ),
+                ))),
+              )
+            : h('p', { style: S.meta, 'data-dispatcher-watchdog': 'clean' }, `Страж сессий: чисто (${watchdog.total} сессий, снимок ${formatTime(watchdog.checkedAt)}${watchdog.stale ? ', данные устарели' : ''})`))
+        : h('p', { style: S.meta, 'data-dispatcher-watchdog': 'absent' }, 'Страж сессий не запускался: node scripts/session-watchdog.mjs')
       return h('div', { style: { display: 'grid', gap: '8px' } },
+        watchdogView,
         h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' }, role: 'group', 'aria-label': 'Фильтры диспетчерской' },
           filterButton('all', 'Все', works.length, null, works.length),
           filterButton('pr', 'PR', prs.length, limits.openPrs, prs.length),

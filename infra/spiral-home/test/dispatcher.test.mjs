@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  LIMITS, questionState, readQuestions, readEditorialQueue, readLatestReport, shapeDispatcher, dispatcherData, readClaims,
+  LIMITS, questionState, readQuestions, readEditorialQueue, readLatestReport, shapeDispatcher, dispatcherData, readClaims, readWatchdog,
 } from '../dispatcher.mjs'
 
 const NOW = Date.parse('2026-12-18T10:00:00Z')
@@ -186,4 +186,45 @@ test('readClaims: только живые заявки с TTL и полями д
     assert.equal(rows[0].ageMin, 5)
     assert.equal(rows[0].remainingMin, 85)
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('readWatchdog: нет файла — present:false с подсказкой; с файлом — алерты и порог', () => {
+  const root = tempRoot()
+  try {
+    const missing = readWatchdog(root, NOW)
+    assert.equal(missing.present, false)
+    assert.match(missing.note, /session-watchdog/)
+    mkdirSync(join(root, 'var'), { recursive: true })
+    writeFileSync(join(root, 'var', 'session-watchdog.json'), JSON.stringify({
+      checkedAt: new Date(NOW - 10 * 60000).toISOString(), thresholdMin: 30, total: 3,
+      alerts: [{ id: 'a', title: 'завис', ageMin: 61 }],
+    }))
+    const wd = readWatchdog(root, NOW)
+    assert.equal(wd.present, true)
+    assert.equal(wd.stale, false)
+    assert.equal(wd.alerts.length, 1)
+    assert.equal(wd.alerts[0].ageMin, 61)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('readWatchdog: снимок старше часа — stale с пометкой', () => {
+  const root = tempRoot()
+  try {
+    mkdirSync(join(root, 'var'), { recursive: true })
+    writeFileSync(join(root, 'var', 'session-watchdog.json'), JSON.stringify({
+      checkedAt: new Date(NOW - 2 * 3600000).toISOString(), thresholdMin: 30, total: 0, alerts: [],
+    }))
+    const wd = readWatchdog(root, NOW)
+    assert.equal(wd.stale, true)
+    assert.match(wd.note, /устарели/)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('shapeDispatcher: watchdog попадает в ответ и есть fallback', () => {
+  const withWd = shapeDispatcher({ watchdog: { present: true, alerts: [], total: 1 } })
+  assert.equal(withWd.watchdog.present, true)
+  assert.equal(withWd.watchdog.total, 1)
+  const without = shapeDispatcher({})
+  assert.equal(without.watchdog.present, false)
+  assert.match(without.watchdog.note, /session-watchdog/)
 })

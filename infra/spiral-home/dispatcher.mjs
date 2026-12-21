@@ -140,9 +140,27 @@ export function readClaims(root, now = Date.now()) {
   return out.sort((a, b) => a.ageMin - b.ageMin)
 }
 
+/** Состояние стража брошенных сессий из var/session-watchdog.json (scripts/session-watchdog.mjs). */
+export function readWatchdog(root, now = Date.now()) {
+  const file = join(root, 'var', 'session-watchdog.json')
+  if (!existsSync(file)) return { present: false, note: 'запустите node scripts/session-watchdog.mjs' }
+  let data
+  try { data = JSON.parse(readFileSync(file, 'utf8')) } catch (error) { throw new Error('session-watchdog.json: ' + (error && error.message ? error.message : error)) }
+  const checkedAt = Date.parse(data.checkedAt || '')
+  const stale = !Number.isFinite(checkedAt) || now - checkedAt > 3600000
+  return {
+    present: true,
+    checkedAt: data.checkedAt || '',
+    thresholdMin: Number(data.thresholdMin) || 0,
+    total: Number(data.total) || 0,
+    alerts: Array.isArray(data.alerts) ? data.alerts : [],
+    stale,
+    note: stale ? 'данные устарели — запустите node scripts/session-watchdog.mjs' : '',
+  }
+}
 /** Компактный ответ для кнопки «Диспетчерская»: квоты + реестр работ + вопросы + очередь «Редакции». */
 export function shapeDispatcher({
-  inventory = null, advice = null, claims = null, questions = [], editorial = null, report = null, now = Date.now(), errors = [], limit = 30,
+  inventory = null, advice = null, claims = null, questions = [], editorial = null, report = null, watchdog = null, now = Date.now(), errors = [], limit = 30,
 } = {}) {
   const summary = (inventory && inventory.summary) || {}
   const rows = inventory && Array.isArray(inventory.rows) ? inventory.rows : []
@@ -239,6 +257,7 @@ export function shapeDispatcher({
     questionsTotal: questionList.length,
     editorial: editorial || { present: false, title: 'Редакция', path: EDITORIAL_PATH, items: [], total: 0, queued: 0, published: 0 },
     report: report || { present: false },
+    watchdog: watchdog || { present: false, note: 'запустите node scripts/session-watchdog.mjs' },
     errors,
   }
 }
@@ -276,6 +295,7 @@ export async function dispatcherData({
     questions: readSafe(() => readQuestions(root, now), [], errors, 'questions'),
     editorial: editorial || readSafe(() => readEditorialQueue(root), { present: false, title: 'Редакция', path: EDITORIAL_PATH, items: [], total: 0, queued: 0, published: 0 }, errors, 'editorial'),
     report: report || readSafe(() => readLatestReport(root), { present: false }, errors, 'report'),
+    watchdog: readSafe(() => readWatchdog(root, now), { present: false, note: 'запустите node scripts/session-watchdog.mjs' }, errors, 'watchdog'),
     now,
     errors,
     limit,
