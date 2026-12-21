@@ -1,11 +1,13 @@
 /**
- * Тесты клиентского бренда Spiral UI: проверяем контракт слотов и сборку модуля
- * без браузера/DSH-процесса. Запуск: cd infra/dsh-pwa && npm test
+ * Тесты клиентского модуля @stratum/pwa-brand: сайдбар больше не перекрывается,
+ * штатные DeepSeek-лого и надпись остаются; PWA-ассеты живут в index.js.
+ * Запуск: cd infra/dsh-pwa && npm test
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 
 const ROOT = path.join(import.meta.dirname, '..')
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
@@ -18,17 +20,15 @@ test('package: client entry объявлен и включён в files', () => 
   assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-sidebar'))
 })
 
-test('client: перекрывает оба слота бренда с приоритетом ниже штатного', () => {
-  for (const slot of ['sidebar.brand.mark', 'sidebar.brand.name']) {
-    assert.ok(client.includes(`'${slot}'`), `нет слота ${slot}`)
-  }
-  assert.match(client, /priority: PRIORITY/)
-  assert.match(client, /const PRIORITY = -10/)
+test('client: не перекрывает бренд сайдбара (DeepSeek остаётся)', () => {
+  assert.ok(!client.includes("'sidebar.brand.mark'"))
+  assert.ok(!client.includes("'sidebar.brand.name'"))
+  assert.ok(!client.includes("'Spiral UI'"))
+  assert.ok(!client.includes("'Математика внутри'"))
 })
 
-test('client: Spiral UI и слоган на месте', () => {
-  assert.ok(client.includes("'Spiral UI'"))
-  assert.ok(client.includes("'Математика внутри'"))
-  assert.ok(client.includes("'/favicon.svg'"))
+test('client: пустой модуль с валидным id', () => {
   assert.ok(client.includes("id: '@stratum/pwa-brand'"))
+  const r = spawnSync(process.execPath, ['--check', path.join(ROOT, 'client.js')], { encoding: 'utf8' })
+  assert.equal(r.status, 0, r.stderr)
 })
