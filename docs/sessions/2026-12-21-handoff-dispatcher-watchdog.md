@@ -2,7 +2,7 @@
 topic: Handoff 21.12: страж сессий в Диспетчерской (0.10.2) — рестарт, хотелки, парковки
 branch: feat/handoff-indicator-21
 worktree: .worktrees/handoff-indicator-21
-pr: —
+pr: #1142
 status: в работе
 state: active
 last-touched: 2026-12-21
@@ -19,7 +19,7 @@ guards: логик 5, навигатор 5, методист 3
 2. Блок «Страж сессий» — API `/dispatcher`: `watchdog.present=true`; после `session-watchdog` — `alerts: []` (чисто).
 3. Хотелки — ADR-lite `docs/decisions/2026-12-21-handoff-indicator.md` (T3, второе мнение `inbox/second-opinion-2026-12-21-handoff-indicator.md`, verified:false); `@stratum/session-handoff` 0.2.4: кольцо+полоска в одной строке, «пора переносить» только на пороге с причиной, порог 400k для окна ≥500k; тесты 11/11.
 4. Parked-карточки — 11 закрыты (`state: archived`), 3 живых (память Hit@1, P2 475, E6.22 хвост) — в `docs/sessions/2026-12-21-parked-review.md`.
-5. Live-выкладка 0.2.4 и таймер стража (5 мин) — ждут «да» владельца; PR — после стражей.
+5. Live-выкладка 0.2.4 и таймер стража (5 мин) — ждут «да» владельца; PR https://github.com/vdovets/Stratum/pull/1142 открыт.
 6. Итог сессии: ИИ/математика (анализ без ИИ) — анализ зависания `inbox/session-hangs-analysis-2026-12-21.md` §4, обзор `docs/history/2026-12-21-session-ai-review-sessiondc88d.md`.
 7. Портал: `docs/portal/plugins.md` обновлён; `portal-sync --check` зелёный.
 ## Проверки
