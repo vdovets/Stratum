@@ -1086,10 +1086,55 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function ModelsHealthSection() {
+      const [data, setData] = useState(null)
+      const [loading, setLoading] = useState(false)
+      const [error, setError] = useState('')
+      const load = async () => {
+        setLoading(true); setError('')
+        try {
+          const res = await fetch('/api/stratum-spiral-home/models-health', { credentials: 'same-origin', headers: { accept: 'application/json' } })
+          const payload = await res.json().catch(() => ({}))
+          if (!res.ok) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : 'хост ответил ' + res.status)
+          setData(payload)
+        } catch (e) { setData(null); setError('нет данных: ' + String(e && e.message || e)) }
+        finally { setLoading(false) }
+      }
+      useEffect(() => { load() }, [])
+      const models = data && data.models
+      const cache = data && data.cache
+      const skills = data && data.skills
+      return h('div', { style: S.section, 'data-spiral-models-health': true },
+        h('div', { style: S.row }, h('h3', { style: S.h3 }, 'Модели по задачам'), h('button', { type: 'button', style: S.button, onClick: load, disabled: loading }, loading ? 'Обновляю…' : 'Обновить')),
+        error ? h('p', { style: S.meta, role: 'status' }, error) : null,
+        data && models && models.present ? h('div', null,
+          h('p', { style: S.meta }, 'В DSH-расписании нет поля model: ' + (models.scheduleNote || 'модель не выбирается') + '; Gemini: ' + (models.gemini && models.gemini.used ? 'включён' : 'не используется') + ' (' + (models.gemini && models.gemini.note || '') + ').'),
+          h('p', { style: S.meta }, 'Бесплатные OpenRouter: ' + (models.freeOpenRouter && models.freeOpenRouter.allowed || '') + '; лимиты: ' + (models.freeOpenRouter && models.freeOpenRouter.limits || '') + '; секреты: ' + (models.freeOpenRouter && models.freeOpenRouter.secretsAllowed ? 'нельзя' : 'запрещены') + '.'),
+          h('ul', { style: S.list }, (models.rows || []).map((r, i) => h('li', { key: i }, r.task + ' → ' + r.model + ' [класс ' + r.class + ']' + (r.note ? ' — ' + r.note : '')))),
+          (models.rules || []).length ? h('ul', { style: S.list }, models.rules.map((r, i) => h('li', { key: i }, r))) : null
+        ) : h('p', { style: S.meta }, models && !models.present ? ('Нет таблицы: ' + (models.note || 'docs/models-by-task.json отсутствует')) : (data ? 'Модели не загружены.' : 'Загрузка…')),
+        h('h3', { style: S.h3 }, 'Кэш-здоровье'),
+        cache && cache.present ? h('div', null,
+          h('p', { style: S.meta }, 'Окно ' + (cache.windowDays || '?') + ' дн.: запросов ' + (cache.requests || 0) + ', доля кэш-чтения ' + (cache.cacheReadSharePct ?? '—') + '%, оценка попаданий ' + (cache.hitPct ?? '—') + '% (input ' + (cache.inputSharePct ?? '—') + '%, write ' + (cache.cacheWriteSharePct ?? '—') + '%); ' + (cache.note || '')),
+          h('p', { style: S.meta }, 'Формулы: ' + (cache.formulas && cache.formulas.cacheReadSharePct || '') + '; ' + (cache.formulas && cache.formulas.hitPct || '') + '; checkedAt ' + (cache.checkedAt || '?')),
+          (cache.prefixWarnings || []).length ? h('ul', { style: S.list }, cache.prefixWarnings.map((w, i) => h('li', { key: i }, w))) : null,
+          (cache.rules || []).length ? h('ul', { style: S.list }, cache.rules.map((r, i) => h('li', { key: i }, r))) : null
+        ) : h('p', { style: S.meta }, cache ? (cache.note || 'нет данных кэша') : 'Загрузка…'),
+        h('h3', { style: S.h3 }, 'Каталог скиллов'),
+        skills && skills.present ? h('div', null,
+          h('p', { style: S.meta }, 'Скиллов ' + skills.count + ': каталог ' + skills.catalogChars + ' симв. ≈ ' + skills.catalogTokens + ' ток.; полные тексты ≈ ' + skills.fullTokens + ' ток., но лениво (по требованию); ' + (skills.note || '')),
+          h('ul', { style: S.list }, (skills.rows || []).map((r, i) => h('li', { key: i }, r.name + ': каталог ' + r.catalogChars + ' симв. ≈ ' + r.catalogTokens + ' ток.; полный ≈ ' + r.fullTokens + ' ток. (лениво)' + (r.trim ? '; ' + r.trim : '')))),
+          (skills.errors || []).length ? h('ul', { style: S.list }, skills.errors.map((e, i) => h('li', { key: i }, '! ' + e))) : null
+        ) : h('p', { style: S.meta }, skills ? (skills.note || 'нет каталога скиллов') : 'Загрузка…'),
+        data && data.note ? h('p', { style: S.meta }, data.note) : null,
+      )
+    }
+
     function TweaksTab({ presets, roster, message, onStart }) {
       const live = roster ? new Map(roster.map((row) => [row.id, row])) : null
       return h('section', { style: S.section, 'data-spiral-tweaks': true },
         h('h2', { style: S.h2 }, 'Твики'),
+        h(ModelsHealthSection),
         h(GenuiTierSection),
         h(GenuiSessionSection),
         h('h3', { style: S.h3 }, 'Пресеты'),

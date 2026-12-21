@@ -437,6 +437,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/cache-health.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Здоровье prefix-кэша по usage (token-report --json): доля кэш-чтения,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/cache-health.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/canary-smoke.mjs",
       "kind": "node",
       "group": "скрипт",
