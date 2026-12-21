@@ -2697,6 +2697,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/session-archive-next.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "На `(архив)` (по решению владельца 21.12): создать новую сессию с промтом,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/session-archive-next.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/session-blocks-check.mjs",
       "kind": "node",
       "group": "страж",
