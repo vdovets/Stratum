@@ -2,9 +2,9 @@
 topic: Оптимизация правил, скилов и плагинов (P0–P2)
 branch: fix/agents-skills-plugins-hardening-1
 worktree: .worktrees/agents-skills-plugins-hardening-1
-pr: '#1121'
-status: в работе
-state: active
+pr: "#1121 — влит d8f2b15"
+status: влито
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: не запускались (субагенты недоступны)

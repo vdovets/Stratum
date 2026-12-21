@@ -393,7 +393,9 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 - Строгий режим — `allowUserImages: false`; тесты 7/7; установка/рестарт — тихое окно.
 - `@stratum/vision-guard` 0.1.3 (21.12, в PR): bash-guard различает чтение и запись — не рубит `2>&1`/`2>/dev/null`/упоминания имён файлов состояния; снятие плагина выключает фильтр схемы даже при чужом wrapper `tools.definitions`.
 - `@stratum/deferred-tools` 0.3.1 (21.12, в PR): та же защита снятия при чужом wrapper; `@stratum/no-ai-window` 0.2.2 — «старт новой сессии» ≈8,5k из `newSessionPrompt` отдельно от среднего запроса 14 дн. ≈346k, окно не дублируется на следующем шаге того же сообщения.
-- `@stratum/control` 0.8.2 (21.12, в PR): `profiles/*/package.json` и `pnpm-lock.yaml` читаются без вопроса (сверка плагинов), `cordis.patch.yml` и бэкапы защищены.
+- `@stratum/control` 0.8.2 (21.12): `profiles/*/package.json` и `pnpm-lock.yaml` читаются без вопроса (сверка плагинов), `cordis.patch.yml` и бэкапы защищены.
+- `@stratum/control` 0.8.3 (21.12, в `main`, не активировано до рестарта DSH): `write`/`edit` в `.dsh/plugins-live/`, `.dsh/profiles/` и `.dsh/AGENTS.md` требуют явного разрешения владельца в любом режиме — живой профиль и live-плагины агент не правит мимо скриптов.
+- Скелет-гейт: `node scripts/skeleton-guard.mjs` проверяет обязательные файлы, единый канон плана в 5 источниках, валидность скилов, версии плагинов и бюджет контекста; встроен в preflight и pr-ready; `node scripts/plugin-versions.mjs --check` — отдельно про версии.
 - Скилы `goal-plan`/`zodchy` снова загружаются (битый фронтматтер исправлен), добавлен `scripts/skills-check.mjs` в preflight/pr-ready; канон плана один: предпоследний пункт «Итог сессии: ИИ/математика», последний «Портал: …».
 
 ## `@stratum/push` 0.1.2 (17.12)

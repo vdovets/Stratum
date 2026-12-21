@@ -18,7 +18,7 @@ export const name = 'stratum-control'
 export const inject = ['approval', 'permissionPresets', 'tools', 'timer']
 
 /** Package version, repeated in the `plugin-ready` audit record. */
-const VERSION = '0.8.2'
+const VERSION = '0.8.3'
 const DEFAULT_DIR = '/workspace/docs/audit'
 const DEFAULT_IDLE_MS = 10 * 60 * 1000
 const DEFAULT_CALL_BUDGET = 150
@@ -70,6 +70,9 @@ const PROTECTED = [
   [/(?:^|\/)\.ssh\/|id_(?:rsa|ed25519|ecdsa)\b/i, 'запись в SSH-ключи', true],
   [/(?:^|\/)\.github\/workflows\//i, 'правка CI', false],
   [/(?:^|\/)\.git\/config$/i, 'правка git config', false],
+  [/(?:^|\/)\.dsh\/plugins-live(?:\/|$)/i, 'правка живого плагина (только скрипт dsh-install-plugins)', true],
+  [/(?:^|\/)\.dsh\/profiles(?:\/|$)/i, 'правка профиля DSH с токенами', true],
+  [/(?:^|\/)\.dsh\/AGENTS\.md$/i, 'правка глобальных правил DSH', true],
 ]
 
 /**

@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T00:03:44.712Z",
-  "commit": "b02944a3",
+  "generatedAt": "2026-12-21T00:07:21.773Z",
+  "commit": "7bb0444b",
   "totals": {
-    "files": 2353,
-    "bytes": 21853114,
+    "files": 2359,
+    "bytes": 21880433,
     "byType": {
-      "docs": 1103,
+      "docs": 1105,
       "other": 35,
       "config": 268,
-      "code": 445,
-      "tests": 299,
+      "code": 447,
+      "tests": 301,
       "assets": 98,
       "data": 2,
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8323014,
+      "docs": 8332755,
       "other": 225645,
-      "config": 803422,
-      "code": 4350269,
-      "tests": 1717867,
+      "config": 804271,
+      "code": 4361541,
+      "tests": 1722863,
       "assets": 5820420,
       "data": 169024,
-      "shell": 443453
+      "shell": 443914
     },
     "modules": 38,
     "codeModules": 29,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8798288793b4e3989ae85840b2c278cd117cc943dc2a273954f8b4fcc89503f5"
+    "hash": "89d4cfbd84d7ea787adea2f1ddd1deb0316a664ad7d702f83b13945e050ad2b3"
   },
   "modules": [
     {
@@ -171,13 +171,13 @@
     {
       "id": "PL-11",
       "name": "@stratum/control",
-      "version": "0.8.2",
+      "version": "0.8.3",
       "path": "infra/dsh-control",
       "description": "Human-readable approvals, full-access banner, irreversible-command guard and an audit trail for DSH",
       "status": "✅ установлен, `link:/workspace/infra/dsh-control`",
       "files": 19,
-      "bytes": 208321,
-      "hash": "990c44eb66c16dd680762e6f89d17f8af27690fa76acc274bc18bec01f5b74f8",
+      "bytes": 209706,
+      "hash": "c3fc09332ec4dbded196a637563d5c25dcb08ba41cc7fe2151062f397264d668",
       "source": "package"
     },
     {
@@ -284,8 +284,8 @@
       "description": "Notes from selected text in DSH sessions, stored locally per session",
       "status": "🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 32922,
-      "hash": "c8ce0e21d080a9a9c62f1e7811361ade60e408335518986c923376b08299f738",
+      "bytes": 33048,
+      "hash": "63b48cde4f147f34a6e4a6c5094cd3857f6ab791886157925b09dc28b52d772e",
       "source": "package"
     },
     {
@@ -296,8 +296,8 @@
       "description": "Quick message bookmarks, a left timeline and resume context for DSH conversations",
       "status": "🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 41082,
-      "hash": "2dfb220ae90227b7fec02c76630f299aa49e9f27149f2029e24d749433590334",
+      "bytes": 41208,
+      "hash": "f6344d95c31d113951378bf842d8318d19825c6274486a7b2b59819cb3e0a0a7",
       "source": "package"
     },
     {
@@ -695,8 +695,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 32975,
-      "sha256": "08be69c6cedf51054d90ac1e8def2eb89b8df58c37c20da14461383658317248"
+      "bytes": 33514,
+      "sha256": "5c460099826268132e51118495880820b26d8ad5adde63f0f768488dc2e781c6"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -809,8 +809,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 281090,
-      "sha256": "c7dd68f7c6ed07dc1c4429ddf8b7d28b25d6c0359b90066a50bcc13cee1c833d"
+      "bytes": 282158,
+      "sha256": "bd84cbd933a4c46ea94876f9583b5a7842b207cc1d2c2225375934ab286183a9"
     },
     {
       "path": "docs/backup-checks.md",
@@ -2543,8 +2543,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 187173,
-      "sha256": "89a88004e2859b4de4030dbf19dd20302877eb95c3a0d970f82e983718a32fda"
+      "bytes": 187716,
+      "sha256": "9992a83887dc6c0f6bd80404de7d99ccf6225901f0f8e4ae3de00a9a769b8a29"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3101,8 +3101,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 67627,
-      "sha256": "6fa592b42754ba2e5759dc5de0ca0051682e86cf07640bf5c7ba185d3746a1e9"
+      "bytes": 68409,
+      "sha256": "e5161f55de3ebb1fdce2ffd022d3e0d66f2c3541b1ac10b7bcace8254f216216"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3239,8 +3239,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 45300,
-      "sha256": "c40a7878d781e64bdd715cee17f1fb31462ce70b230aafe48918c7343508ae2e"
+      "bytes": 45838,
+      "sha256": "2436e671c5080b5770cf32be2215aeab8ae45198a3366097659c41ef31b7fe92"
     },
     {
       "path": "docs/preflight.md",
@@ -3857,8 +3857,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 108190,
-      "sha256": "dc84405bab00a99bc364484e1fc43928f859df1590fd46cfe8e5da7f00aa37d5"
+      "bytes": 109039,
+      "sha256": "60235e1cf3b5eff52c70cc3994382579fedb7a345c95af33947bdde9edbfdf6f"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -5999,8 +5999,8 @@
     {
       "path": "docs/sessions/2026-12-21-agent-optimization.md",
       "type": "docs",
-      "bytes": 2771,
-      "sha256": "dc04ead7319a785b50ec29caaf200930a384474b63f613f231e04bfc3d3270e1"
+      "bytes": 2789,
+      "sha256": "277c1e0049e67e287f3245fcedcedc1315a9351a48adc686ab6ba6d8aa86a525"
     },
     {
       "path": "docs/sessions/2026-12-21-counters-next.md",
@@ -6017,8 +6017,8 @@
     {
       "path": "docs/sessions/2026-12-21-dns-audit-offline.md",
       "type": "docs",
-      "bytes": 2290,
-      "sha256": "c771d7644fe620befdcba2987140f63f0ccc8ce92779145719ba1493884bcf2b"
+      "bytes": 2308,
+      "sha256": "ed5c03f23c0e2113e7b18f09026d90f66b1defc601ddc327e8ccdd83dc280aed"
     },
     {
       "path": "docs/sessions/2026-12-21-journal-release-01.md",
@@ -6039,16 +6039,28 @@
       "sha256": "49c6456eb50f629d31f53b5c8dd60e1bae5d139790ccd0aaa277e130bcf231e8"
     },
     {
+      "path": "docs/sessions/2026-12-21-skeleton-guard.md",
+      "type": "docs",
+      "bytes": 2408,
+      "sha256": "69504aa51f066d6c0c5d7c5ad432be96f794eb9616ef56668bb3a6d2e83ca646"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2222,
-      "sha256": "c9807fbfd70527059de34cd35c703810e34a48d100c2708f37c2bf21bfef123d"
+      "bytes": 2011,
+      "sha256": "a60a067b10f65cc0d0931c9ac771b5d1b34ab47ee0a22f2016f29f0adcfe8c53"
     },
     {
       "path": "docs/share-sheet-ios.md",
       "type": "docs",
       "bytes": 6583,
       "sha256": "c6db73b79f87eae2575d8ce615bad7b5d1c1bce383b924507f92986fe13f50d2"
+    },
+    {
+      "path": "docs/skeleton-guard.md",
+      "type": "docs",
+      "bytes": 3409,
+      "sha256": "03fbfc07bec52f2a32533780506731aa42d8f30528cc0685ed975a0e67e5816e"
     },
     {
       "path": "docs/skills.md",
@@ -6803,8 +6815,8 @@
     {
       "path": "infra/dsh-control/CHANGELOG.md",
       "type": "docs",
-      "bytes": 16952,
-      "sha256": "c2ea0fd0750ba6d4f2a0854741a196d355d2be8259d40711de0cdee71f364b11"
+      "bytes": 17329,
+      "sha256": "c4f58869426b0f37097cd9c3b31cf8cd31470bc6efc31fc9ecb98e47d45b7f51"
     },
     {
       "path": "infra/dsh-control/client.js",
@@ -6833,8 +6845,8 @@
     {
       "path": "infra/dsh-control/index.js",
       "type": "code",
-      "bytes": 28501,
-      "sha256": "ac0f06dac02bbe6a2f0733f64e5173d15bbfc9cf8164518275d5c63dad1f5f66"
+      "bytes": 28839,
+      "sha256": "2011101f78ff97732107c2051bd0df119406382558c516690b3fc2c95173795d"
     },
     {
       "path": "infra/dsh-control/LICENSE",
@@ -6858,7 +6870,7 @@
       "path": "infra/dsh-control/package.json",
       "type": "config",
       "bytes": 874,
-      "sha256": "f7c7193934bd6dbe7e539e31841f07e43184af1076e66f9475ba8e468eb50f42"
+      "sha256": "b1e26c8fc3e652cfc8b4cb724df48c809ef06be163194526bae40491c24e26ef"
     },
     {
       "path": "infra/dsh-control/README.md",
@@ -6875,8 +6887,8 @@
     {
       "path": "infra/dsh-control/test/guard-catalog.test.mjs",
       "type": "tests",
-      "bytes": 8169,
-      "sha256": "599be00a6370be4380276e36d2ce84aa3f5633582df3496d6f76ff398cdf5a2f"
+      "bytes": 8839,
+      "sha256": "d59f2758e4fdf4f91ed5aeff5c110565394f71faf0bf64503a4888b80b65ab9c"
     },
     {
       "path": "infra/dsh-control/test/host-audit.test.mjs",
@@ -9239,8 +9251,8 @@
     {
       "path": "infra/spiral-bookmarks/CHANGELOG.md",
       "type": "docs",
-      "bytes": 799,
-      "sha256": "e5f1d06c3ea7771b117a593c633be54eced9e19b7daa5728005362f3c2a87600"
+      "bytes": 925,
+      "sha256": "aee9dd28b13fcd8954fcc6b9ba20f0937226eef542a01d6b72a8922f802dda3d"
     },
     {
       "path": "infra/spiral-bookmarks/client.js",
@@ -9569,8 +9581,8 @@
     {
       "path": "infra/spiral-notes/CHANGELOG.md",
       "type": "docs",
-      "bytes": 504,
-      "sha256": "da842ec1bff63f350c6f9401e5d559635d778685d6594d6584796a011feae39d"
+      "bytes": 630,
+      "sha256": "64e47f83ae293049c8821ed72030d381237e21e221bb1789ff107b5043001ff1"
     },
     {
       "path": "infra/spiral-notes/client.js",
@@ -13827,6 +13839,18 @@
       "sha256": "f43b18c987da74b6e3f864b51c17b6827fe6760b3dfcdc7165ba5f63b7b7da50"
     },
     {
+      "path": "scripts/plugin-versions.mjs",
+      "type": "code",
+      "bytes": 5532,
+      "sha256": "3c30606c927dc38862e78bac454971e4cb5855c3e678176f5d8076d4514d5ebd"
+    },
+    {
+      "path": "scripts/plugin-versions.test.mjs",
+      "type": "tests",
+      "bytes": 2536,
+      "sha256": "c56cbdc37eac5e58019cab4474b5b01227a651f0a7c34c53c529d47a2ad00d4f"
+    },
+    {
       "path": "scripts/portainer-backup.mjs",
       "type": "code",
       "bytes": 4885,
@@ -13949,8 +13973,8 @@
     {
       "path": "scripts/pr-ready.mjs",
       "type": "code",
-      "bytes": 9945,
-      "sha256": "00898cb1e48bd0c148ef0f8c54247e67d22d9fd98f22df8b5954b8fbd8118681"
+      "bytes": 10078,
+      "sha256": "a543ed782208012efd50634ae3476850ab26c2be89160457bf5795b594429cde"
     },
     {
       "path": "scripts/pr-ready.test.mjs",
@@ -13979,8 +14003,8 @@
     {
       "path": "scripts/preflight.sh",
       "type": "shell",
-      "bytes": 16480,
-      "sha256": "8f7994129760e49845fa0311aaa17cc3f2f2605be967b2c74352cd40ad691ed9"
+      "bytes": 16941,
+      "sha256": "44d841951d4aa3e59508c44ba1fdb7e6162f26971ab75f1d5b88e674d64f4bc5"
     },
     {
       "path": "scripts/preset-report.mjs",
@@ -14341,6 +14365,18 @@
       "type": "shell",
       "bytes": 614,
       "sha256": "4e82385da816383ed7e46660e2d95aaad10b05401af24b78de7e0dd225089d84"
+    },
+    {
+      "path": "scripts/skeleton-guard.mjs",
+      "type": "code",
+      "bytes": 5269,
+      "sha256": "1eef5197813a827b43e6343d5c5f027c514d74f17bc42f1f90b0fa368b7ae82e"
+    },
+    {
+      "path": "scripts/skeleton-guard.test.mjs",
+      "type": "tests",
+      "bytes": 1790,
+      "sha256": "58ff72f9e8b0c2a256cc8b2b74d868841c414cbd994a832200da61e7a04c5c9e"
     },
     {
       "path": "scripts/skills-check.mjs",

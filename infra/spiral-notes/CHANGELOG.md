@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — 2026-12-21
+
+- Синхронизация заголовка с package.json (проверка plugin-versions).
+
 ## 0.2.0 — 2026-12-15
 
 - E6.9: a note can be explicitly turned into a memory candidate; it starts in
