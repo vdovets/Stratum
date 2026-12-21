@@ -21,14 +21,14 @@
 | `@stratum/approval-telegram` | 0.3.0 | подтверждения в вебе, бот — запасной канал | `approval-telegram` |
 | `@stratum/question-telegram` | 0.1.0 | вопросы агента в вебе и боте, кто ответил первым | `question-telegram` |
 | `@stratum/push` | 0.1.2 | Web Push на телефон; кнопка «Открыть сессию» в уведомлении (actions); heartbeat видимости вкладки пересылается мосту | `stratum-push` |
-| `@stratum/pwa-brand` | 0.4.0 | Spiral UI в сайдбаре (Spiral UI + «Математика внутри»), манифест, иконки и имя на домашнем экране PWA | `stratum-pwa-brand` |
+| `@stratum/pwa-brand` | 0.4.1 | PWA: манифест, иконки и имя на домашнем экране; сайдбар снова штатный DeepSeek (лого + надпись) | `stratum-pwa-brand` |
 | `@stratum/tags` | 0.1.0 | окно тегов в шапке сессии через мост, с аудитом | `stratum-tags` |
 | `@stratum/reconnect` | 0.1.2 | чип статуса и переподключение веба/PWA после рестарта; тихий режим по галке autoContinue | `stratum-reconnect` |
 | `@stratum/dsh-stratum-mcp` | 0.1.0 | MCP-мост «Stratum»: только чтение журнала и снимка рынка; бандл удалён из профиля 16.12, инструменты идут через MCP-шлюз | `stratum-mcp` |
 | `@stratum/dsh-plane-mcp` | 0.1.0 | MCP-мост Plane CE (наш Планер) | `plane-mcp` |
 | `@stratum/dsh-laptop-mcp` | 0.1.0 | MCP-мост к ноутбуку: сенсор Perplexity через прокси, 4 инструмента | `laptop-mcp` |
 | `@stratum/registry` | 0.1.0 | окно «Реестр тем» в шапке сессии: папки, флаги, ссылки в темы, счётчики «действия / неполные»; данные — `GET /registry.json` моста через серверный прокси `/api/stratum-registry/state`, без токена в браузере | `stratum-registry` |
-| `@stratum/spiral-home` | 0.10.0 (в main; в live — после выкладки и рестарта) | Spiral UI в вебе: план, заявки, заметки, события, плагины, финансы, «Твики → Пресеты», «Память», «Редакция», «Без ИИ» (R-27), «Экономия», «Проверки» (бывшие «Гейт», «Красное окно», «Диета AGENTS», «Факты стражей» — маршруты gate/diet/guards/noai под spiral-home), «Обновления», «Саморазвитие», «Блок-схема», «Скрипты», «Журнал изменений», «Переход»; кнопка «Диспетчерская» (read-only `/dispatcher`) | `stratum-spiral-home` |
+| `@stratum/spiral-home` | 0.10.0 (в main; в live — после выкладки и рестарта) | Spiral UI в вебе: план, заявки, заметки, события, правила, скилы, задачи, плагины, финансы, «Твики → Пресеты», «Память», «Редакция», «Без ИИ» (R-27), «Экономия», «Проверки» (бывшие «Гейт», «Красное окно», «Диета AGENTS», «Факты стражей» — маршруты gate/diet/guards/noai под spiral-home), «Обновления», «Саморазвитие», «Блок-схема», «Скрипты», «Журнал изменений», «Переход»; в меню только Spiral UI; кнопка «Диспетчерская» (read-only `/dispatcher`) | `stratum-spiral-home` |
 | `@stratum/session-folders` | 0.1.0 | складные виртуальные папки сессий в сайдбаре (включая открытые): реестр в `$DSH_HOME/storages/session-folders.json`, меню «В папку» | `stratum-session-folders` |
 
 Снимок профиля `web` на 14.12: **13 собственных пакетов**; версии — из их `package.json`.
@@ -351,7 +351,7 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 
 ### Spiral UI в сайдбаре (17.12.2026)
 
-`@stratum/pwa-brand` 0.4.0 перекрывает слоты `sidebar.brand.mark` и `sidebar.brand.name`
+`@stratum/pwa-brand` 0.4.1 больше не перекрывает слоты `sidebar.brand.mark` и `sidebar.brand.name` — в сайдбаре штатные DeepSeek-лого и надпись; PWA-ассеты остаются в `index.js`
 (priority -10): знак `/favicon.svg`, имя **Spiral UI**, слоган **«Математика внутри»**.
 Платформа — Spiral OS; DSH остаётся движком и в имя пользовательского продукта не входит.
 
@@ -440,3 +440,8 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 Per-session — отдельный шаг (E6.13 шаг 2), не выдан за сделанный.
 E6.22: консольные проверки четырёх обёрток перенесены в Spiral UI 0.10.0 — маршруты `/api/stratum-spiral-home/gate/{state,run}`, `/diet/state`, `/guards/facts`, `/noai/{state,check}` на ядрах прежних обёрток (новый модуль `infra/spiral-home/checks.mjs`); вкладка «Проверки» сводит «Гейт», «Красное окно», «Диету AGENTS» и «Факты стражей».
 Обёртки остаются в live-профиле до проверки и отдельного «да» на удаление; авто-хук красного окна (`agent/pre-step`) остаётся в `dsh-no-ai-window` и переносится тем же PR, что и удаление обёрток. Тесты spiral-home — 81, тесты обёрток не тронуты.
+
+## 21.12.2026 — Spiral UI 0.9.6: меню и правила/скилы
+
+- В сайдбаре DSH возвращены штатные DeepSeek-лого и надпись (`@stratum/pwa-brand` 0.4.1); в меню панелей остаётся только кнопка **Spiral UI**, остальные кнопки/«Ещё» скрыты.
+- Внутри Spiral UI добавлены вкладки **«Правила»**, **«Скилы»**, **«Задачи»** (read-only из `docs/rules/registry.json`, `.agents/skills/*/SKILL.md`, `docs/tasks/registry.json`); «Проверка»/«Гейт», «Переход», «Экономия», «Плагины» уже внутри вкладок Spiral UI.

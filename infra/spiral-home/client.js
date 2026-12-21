@@ -32,6 +32,9 @@ window.__ModuleLoader__.load({
       { id: 'claims', title: 'Заявки' },
       { id: 'notes', title: 'Заметки' },
       { id: 'events', title: 'События' },
+      { id: 'rules', title: 'Правила' },
+      { id: 'skills', title: 'Скилы' },
+      { id: 'tasks', title: 'Задачи' },
       { id: 'portal', title: 'Портал' },
       { id: 'selfdev', title: 'Саморазвитие' },
       { id: 'scheme', title: 'Блок-схема' },
@@ -371,6 +374,55 @@ window.__ModuleLoader__.load({
 
     function pluginMark(value) {
       return { pass: '✓', findings: '⚠', fail: '✗', pending: '—' }[value] || '—'
+    }
+
+    function SimpleListTab({ title, kind, rows, empty, loading, error, loaded, onReload, render }) {
+      if (!loaded) {
+        return h('section', { style: S.section, ['data-spiral-' + kind]: true },
+          h('h2', { style: S.h2 }, title),
+          error ? h(RetryError, { error, retryId: kind, onRetry: onReload, disabled: loading }) : h('p', { style: S.empty }, 'Загрузка…'),
+        )
+      }
+      const list = topRows(rows)
+      return h('section', { style: S.section, ['data-spiral-' + kind]: true },
+        h('h2', { style: S.h2 }, title),
+        h('p', { style: S.meta }, list.length ? ('Всего: ' + list.length + ' · вкладка внутри Spiral UI, без отдельной кнопки в меню') : empty),
+        error ? h(RetryError, { error, retryId: kind, onRetry: onReload, disabled: loading }) : null,
+        list.map(render),
+      )
+    }
+    function topRows(rows) { return Array.isArray(rows) ? rows : [] }
+
+    function RulesTab(props) {
+      return h(SimpleListTab, {
+        ...props, title: 'Правила', kind: 'rules', rows: props.rules, empty: 'Реестр правил пуст.',
+        render: (r) => h('div', { key: r.id, style: { ...S.row, flexDirection: 'column', alignItems: 'stretch' } },
+          h('div', null, h('b', null, r.id), r.kind ? h('span', { style: S.meta }, ' · ' + r.kind) : null),
+          h('div', null, r.rule),
+          h('div', { style: S.meta }, [r.doc ? ('где: ' + r.doc) : '', r.check ? ('проверка: ' + r.check) : ''].filter(Boolean).join(' · ')),
+        ),
+      })
+    }
+    function SkillsTab(props) {
+      return h(SimpleListTab, {
+        ...props, title: 'Скилы', kind: 'skills', rows: props.skills, empty: 'Скилов нет.',
+        render: (sk) => h('div', { key: sk.dir || sk.name, style: { ...S.row, flexDirection: 'column', alignItems: 'stretch' } },
+          h('div', null, h('b', null, '/' + sk.name)),
+          sk.description ? h('div', null, sk.description) : null,
+          sk.whenToUse ? h('div', { style: S.meta }, 'Когда: ' + sk.whenToUse) : null,
+          sk.path ? h('div', { style: S.meta }, sk.path) : null,
+        ),
+      })
+    }
+    function TasksTab(props) {
+      return h(SimpleListTab, {
+        ...props, title: 'Задачи', kind: 'tasks', rows: props.tasks, empty: 'Задач нет.',
+        render: (t) => h('div', { key: t.id, style: { ...S.row, flexDirection: 'column', alignItems: 'stretch' } },
+          h('div', null, h('b', null, t.title), t.kind ? h('span', { style: S.meta }, ' · ' + t.kind) : null),
+          h('div', { style: S.meta }, [t.unit ? ('юнит: ' + t.unit) : '', t.schedule || ''].filter(Boolean).join(' · ')),
+          t.note ? h('div', { style: S.meta }, t.note) : null,
+        ),
+      })
     }
 
     function PluginsTab({ plugins }) {
@@ -1986,6 +2038,9 @@ window.__ModuleLoader__.load({
             )))
             : h('p', { style: S.empty }, 'Живых заметок нет.'),
         )
+        : tab === 'rules' ? h(RulesTab, { rules: snapshot && snapshot.rules, loading, error, loaded: Boolean(snapshot), onReload: load })
+        : tab === 'skills' ? h(SkillsTab, { skills: snapshot && snapshot.skills, loading, error, loaded: Boolean(snapshot), onReload: load })
+        : tab === 'tasks' ? h(TasksTab, { tasks: snapshot && snapshot.tasks, loading, error, loaded: Boolean(snapshot), onReload: load })
         : tab === 'events' ? h('section', { style: S.section, 'data-spiral-events': true },
           h('h2', { style: S.h2 }, 'События'),
           h('p', { style: S.meta }, events.length ? `${events.length} последних событий шины` : ''),
@@ -2035,10 +2090,27 @@ window.__ModuleLoader__.load({
       )
     }
 
+    const ONLY_SPIRAL_MENU_CSS = [
+      'nav [class*="panelEntry"]:not(:has(button[aria-label="Spiral UI"])) { display: none !important; }',
+      'nav [class*="moreAnchor"] { display: none !important; }',
+      'nav button[aria-haspopup="menu"] { display: none !important; }',
+    ].join('\n')
+    function installOnlySpiralMenu() {
+      if (typeof document === 'undefined' || !document.head) return
+      let style = document.getElementById('stratum-only-spiral-menu')
+      if (!style) {
+        style = document.createElement('style')
+        style.id = 'stratum-only-spiral-menu'
+        style.textContent = ONLY_SPIRAL_MENU_CSS
+        document.head.appendChild(style)
+      }
+    }
+
     return {
       __test: { actions, sessionCandidates, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
+        installOnlySpiralMenu()
         actions.startSession = (id) => {
           const workspace = ctx.uiWorkspace || (typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null)
           if (!workspace || typeof workspace.startSession !== 'function') throw new Error('uiWorkspace недоступен')
