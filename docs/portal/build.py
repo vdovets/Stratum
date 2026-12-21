@@ -1567,7 +1567,7 @@ def page_sessions():
 <tr><td>Дерево</td><td class=d><code>/workspace</code> — только <code>main</code> без грязи; работа — <code>.worktrees/&lt;тема&gt;</code></td></tr>
 <tr><td>Ветка</td><td class=d><code>feat|fix|chore|docs/&lt;тема&gt;-&lt;номер&gt;</code>, одна на сессию</td></tr>
 <tr><td>PR</td><td class=d><code>docs/chore/journal</code> — авто-мерж; <code>feat/fix</code>, <code>infra/</code>, <code>.github/</code> — владелец</td></tr>
-<tr><td>Переход</td><td class=d>«(архив)» — сессия архивная; контекст — только в репозитории</td></tr>
+<tr><td>Переход</td><td class=d>«(архив)» — новая сессия с handoff-промтом, текущая в архиве; контекст — в репозитории</td></tr>
 </table>
 <h2>Журнал сессий</h2>
 <table><tr><th>дата</th><th>тема</th><th>файл</th></tr>{file_rows}</table>"""
