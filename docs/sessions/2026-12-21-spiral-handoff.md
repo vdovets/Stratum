@@ -2,8 +2,8 @@
 topic: Фиксация handoff Spiral 21.12
 branch: docs/spiral-handoff-1221
 worktree: .worktrees/spiral-handoff-1221
-status: handoff
-state: parked
+status: архив
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: не запускались

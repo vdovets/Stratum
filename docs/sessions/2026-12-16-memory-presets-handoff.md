@@ -3,7 +3,7 @@ topic: Handoff — память, пресеты и memory_search после ме
 branch: —
 worktree: —
 pr: —
-status: handoff
+status: архив
 date: 2026-12-16
 guards: не требовались (handoff-файл)
 приёмка: 0 вопросов, до/после — не требуется

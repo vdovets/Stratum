@@ -3,7 +3,7 @@ topic: Handoff — оставшиеся долги после журнала, р
 branch: —
 worktree: —
 pr: —
-status: handoff
+status: архив
 date: 2026-12-16
 guards: не требовались (handoff-файл)
 приёмка: 0 вопросов, до/после — inbox/acceptance/2026-12-16-debt-close.md

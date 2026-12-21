@@ -1,39 +1,35 @@
 ---
 topic: Handoff 21.12: страж сессий в Диспетчерской (0.10.2) — рестарт, хотелки, парковки
-branch: docs/handoff-2112
-worktree: .agents/worktrees/handoff-2112
-status: работа
+branch: feat/handoff-indicator-21
+worktree: .worktrees/handoff-indicator-21
+pr: —
+status: в работе
 state: active
 last-touched: 2026-12-21
 date: 2026-12-21
-pr: —
-guards: логик 5, навигатор 4, методист 3
-приёмка: —
-долгов заведено: 0 / в очередь: 0
+guards: логик 0, навигатор 0, методист 0
+приёмка: 0 вопросов — правки по handoff и разбор карточек
+долгов заведено: 1 / в очередь: 0
 ---
-# Handoff 2026-12-21 — продолжение после «страж в Диспетчерской»
+# Handoff 2026-12-21 — страж, хотелки, парковки (сессия)
 ## Цель и контракт
-Передать следующей сессии: 0.10.2 в live (рестарт), хотелки владельца, разбор парковок. В main: #1136 (кнопка меню), #1138 (session-watchdog), #1140 (страж в Диспетчерской, 87/87). Профиль менять только скриптами и после «да».
-## План
-1. «Да» владельца на рестарт → dsh-restart-guard --own-session --apply при тишине →
-   владелец проверяет блок «Страж сессий» во вкладке Диспетчерская.
-2. Хотелки (docs/backlog.md P3 от 21.12): кольцо с процентом — в одну строку; полоска
-   handoff «пора переносить»; ответить, является ли кольцо оптимальным индикатором.
-3. 14 parked-карточек Диспетчерской: закрыть сделанные, перепланировать живые
-   (память Hit@1, C3 backup, R-28 C2–C5, VPN Xray, DNS P2-475, расписание журнала).
-4. Таймер для session-watchdog.mjs (infra/reglament, каждые 5 мин) — после «да».
-5. E6.22 хвост — отдельный handoff docs/sessions/2026-12-22-spiral-e622-removal.md.
+Включить 0.10.2 в live (блок «Страж сессий»), выполнить хотелки (кольцо в строку, полоска handoff) и разобрать 14 parked-карточек; контракт: live-изменения только скриптами и после «да», заключение T3 по хотелкам — до кода.
+## План (статусы)
+1. «Да» → рестарт 0.10.2 — сделано: `.cache/dsh-restart-0102-status.json` ok, verify ok, pub 401.
+2. Блок «Страж сессий» — API `/dispatcher`: `watchdog.present=true`; после `session-watchdog` — `alerts: []` (чисто).
+3. Хотелки — ADR-lite `docs/decisions/2026-12-21-handoff-indicator.md` (T3, второе мнение `inbox/second-opinion-2026-12-21-handoff-indicator.md`, verified:false); `@stratum/session-handoff` 0.2.4: кольцо+полоска в одной строке, «пора переносить» только на пороге с причиной, порог 400k для окна ≥500k; тесты 11/11.
+4. Parked-карточки — 11 закрыты (`state: archived`), 3 живых (память Hit@1, P2 475, E6.22 хвост) — в `docs/sessions/2026-12-21-parked-review.md`.
+5. Live-выкладка 0.2.4 — ждёт «да» владельца (install + рестарт скриптами).
+6. Анализ зависания (approval 46 мин) — `inbox/session-hangs-analysis-2026-12-21.md` §4.
 ## Проверки
-Анализ остановок чата: inbox/session-hangs-analysis-2026-12-21.md (остановки — штатные
-рестарты dsh web). Портал: plugins.md 0.10.2 актуален; portal-sync в /workspace
-красный из-за чужих projects/crypto — не наш долг. Убрать дерево feat/dispatcher-watchdog.
+`node --test infra/dsh-session-handoff/test/*.test.mjs` — 11/11; `idea-gate --check-file` — ок; `check-session-card --all`, `sessions-index --check`, `inventory --check` — перед PR.
 ## Сомнения
-Селектор кнопки «Менеджер сессий» проверен тестом, не живым DOM — владелец подтверждает после рестарта.
+Порог 400k для 1M — эвристика (не доказанный breakpoint); кластер кольца/полоски — T3, без «да» в live не выкатываем.
 ## Публикация
 нет
 ## Дифф
-docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md + инвентарь.
+`infra/dsh-session-handoff/*` (0.2.4), `docs/decisions/2026-12-21-handoff-indicator.md`, `docs/sessions/*` (11 закрыты + review), `docs/dsh-plugins.md`, `docs/portal/plugins.md`, `docs/backlog.md`.
 ## Долги
-- Таймер стража не заведён — перенесён в docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md (п. 4).
-Простыми словами: эта сессия доделала кнопку, стража и его показ в Диспетчерской; следующая включает 0.10.2 в live и берёт хотелки владельца.
-Без ИИ: всё выше — скрипты/PR/тесты; ИИ — только формулировки.
+- перенесён: выкладка `@stratum/session-handoff` 0.2.4 в plugins-live и рестарт — после «да» владельца; карточка `docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md`.
+Простыми словами: рестарт 0.10.2 прошёл, страж в Диспетчерской чист; хотелки оформлены решением и кодом 0.2.4, 11 парковок закрыты, 3 живых — с триггером.
+Без ИИ: рестарт, снимок стража, тесты, проверки и разбор карточек — скриптами; ИИ — суждение по хотелкам и тексты.
