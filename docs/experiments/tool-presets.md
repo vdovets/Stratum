@@ -171,3 +171,12 @@ node scripts/dsh-profile-presets.mjs --check  # на хосте: актуаль�
 # Flash: видно 10/10/10/12 при allow 17/20/20/28; tool_search да, memory_search через tool_search
 node scripts/preset-report.mjs --probe        # замеры «Замер пресета …» + сессия «Проверка memory_search»
 ```
+
+
+## E6.14 (21.12.2026): тумблеры шлюза и пресет «Почта-Календарь»
+
+- Шлюз `infra/spiral-home/gateway/index.mjs`: `GET/POST /admin/servers` — список и переключение только серверов из конфига (управляемые), неизвестный/не-boolean → 400; выключенный сервер помечен «выключен» в `mcp_servers`/`mcp_tools`, `mcp_call` возвращает ошибку; падение upstream не блокирует остальные (тесты `gateway-toggles.test.mjs`, всего 9/9).
+- Пресеты: `mail.patch.yml` — «Почта-Календарь» (id `mail`, order 25, MCP-шлюз), теперь 5 пресетов: minimum («Минимум»/«Без MCP»), admin, mail, planner (MCP), developer (без MCP). `dsh-profile-presets.mjs` ORDER и `presets/catalog.json` обновлены; тесты 12/12.
+- Spiral UI 0.10.5: «Твики → MCP-серверы шлюза» — тумблеры только управляемых серверов (маршруты `/api/stratum-spiral-home/mcp-servers`, `/mcp/toggle`), предупреждение: схема шлюза (3 мета-инструмента) не меняется, prefix-кэш не сбрасывается, настройка до рестарта шлюза; недоступный шлюз — ошибка, не блокирует UI. Тесты 95/95.
+- Перезапуск шлюза: `scripts/dsh-spiral-gateway-restart.sh` (бэкап старого `gateway-index.mjs` обязателен, синтаксис, restart, verify, авто-откат) + `scripts/dsh-gateway-check.mjs [--admin]`; тест 4/4.
+- Выкладка: после мержа PR — бэкап старого gateway-index.mjs, pull, restart шлюза скриптом, `dsh-profile-presets.mjs --apply` (появится preset-mail), рестарт DSH 0.10.5 с verify. Живой замер схемы: шлюз — 697 символов ≈174 токена (3 инструмента; с префиксом ≈188) против ≈51k прямых MCP-схем; `token-report --schema` в сессии с пресетом admin/mail/planner.

@@ -16,6 +16,7 @@ import { dispatcherData, readEditorialQueue } from './dispatcher.mjs'
 import { readAudit } from './audit.mjs'
 import { gateState, gateRun, dietState, guardsFacts, noAiState, noAiCheck } from './checks.mjs'
 import { buildWindow, formatWindow } from './noai.mjs'
+import { listMcpServers, toggleMcpServer, gatewayAdminBase } from './mcp-servers.mjs'
 
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
@@ -23,7 +24,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.10.4'
+const VERSION = '0.10.5'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -756,4 +757,27 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(noAiCheckRoute), '@stratum/spiral-home: проверка красного окна')
   ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/noai/state и /noai/check`)
+  const mcpServersRoute = {
+    path: `${ROUTES}/mcp-servers`,
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch() {
+      const r = await listMcpServers({ base: gatewayAdminBase(config) })
+      return json(r.body, r.status)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(mcpServersRoute), '@stratum/spiral-home: MCP-серверы шлюза')
+  const mcpToggleRoute = {
+    path: `${ROUTES}/mcp/toggle`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      let body
+      try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json', message: 'тело не JSON' }, 400) }
+      const r = await toggleMcpServer({ base: gatewayAdminBase(config), server: body?.server, enabled: body?.enabled })
+      return json(r.body, r.status)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(mcpToggleRoute), '@stratum/spiral-home: тумблер MCP-сервера')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/mcp-servers и /mcp/toggle`)
 }

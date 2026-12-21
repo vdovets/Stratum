@@ -168,6 +168,8 @@ export function makeStdioUpstream({ command, args = [], env = {}, timeout = DEFA
 
 export function makeGateway(servers = {}, opts = {}) {
   const cache = new Map()
+  const managed = new Set(Object.keys(servers))
+  const disabled = new Set(Array.isArray(opts.disabled) ? opts.disabled.filter((n) => managed.has(n)) : [])
   const getServer = (name) => servers[name]
   const up = (name) => {
     if (!up._u) up._u = {}
@@ -188,9 +190,17 @@ export function makeGateway(servers = {}, opts = {}) {
   }
   return {
     servers,
+    listManaged() { return [...managed].map((name) => ({ name, enabled: !disabled.has(name) })) },
+    setEnabled(name, enabled) {
+      if (!managed.has(name)) return { ok: false, error: 'unknown-server', message: `неизвестный сервер ${name}` }
+      if (typeof enabled !== 'boolean') return { ok: false, error: 'bad-enabled', message: 'enabled должен быть boolean' }
+      if (enabled) disabled.delete(name); else disabled.add(name)
+      return { ok: true, server: name, enabled }
+    },
     async status(force = true) {
       const out = []
       for (const name of Object.keys(servers)) {
+        if (disabled.has(name)) { out.push(`${name}: выключен (управляемый сервер шлюза)`); continue }
         const t0 = Date.now(); const r = await listTools(name, force); const ms = Date.now() - t0
         out.push(`${name}: ${r.ok ? 'ok, инструментов ' + r.tools.length : r.error} (${ms} мс)`)
       }
@@ -205,6 +215,7 @@ export function makeGateway(servers = {}, opts = {}) {
         const names = args.server ? [String(args.server)] : Object.keys(servers)
         const lines = []
         for (const sname of names) {
+          if (disabled.has(sname)) { lines.push(`${sname}: выключен (управляемый сервер шлюза)`); continue }
           const r = await listTools(sname)
           if (!r.ok) { lines.push(r.error); continue }
           for (const t of r.tools) {
@@ -217,6 +228,7 @@ export function makeGateway(servers = {}, opts = {}) {
       // mcp_call
       const sname = String(args.server || ''); const tool = String(args.tool || '')
       if (!sname || !getServer(sname)) return refuse(request.id, `mcp_call: неизвестный сервер ${sname || '(пусто)'}`, -32602)
+      if (disabled.has(sname)) return refuse(request.id, `mcp_call: сервер ${sname} выключен тумблером шлюза`, -32000)
       if (!tool) return refuse(request.id, 'mcp_call требует поле tool', -32602)
       const u = up(sname)
       const ready = await u.ensureSession(); if (!ready.ok) { u.reset(); return refuse(request.id, explain(sname, ready), -32000) }
@@ -232,7 +244,21 @@ export function makeGateway(servers = {}, opts = {}) {
 }
 
 export function createServer(gateway) {
+  const send = (res, status, body) => { const out = JSON.stringify(body); res.writeHead(status, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(out) }); res.end(out) }
   return http.createServer(async (req, res) => {
+    const pathname = (() => { try { return new URL(req.url, 'http://localhost').pathname } catch { return '' } })()
+    if (pathname === '/admin/servers') {
+      if (req.method === 'GET') { send(res, 200, { ok: true, servers: gateway.listManaged ? gateway.listManaged() : [] }); return }
+      if (req.method === 'POST') {
+        const chunks = []; for await (const ch of req) chunks.push(ch)
+        let body; try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') } catch { send(res, 400, { ok: false, error: 'bad-json', message: 'тело не JSON' }); return }
+        const r = gateway.setEnabled ? gateway.setEnabled(String(body.server || ''), body.enabled) : { ok: false, error: 'unsupported', message: 'тумблеры недоступны' }
+        if (!r.ok) send(res, 400, r); else send(res, 200, r)
+        return
+      }
+      send(res, 405, { ok: false, error: 'method-not-allowed' }); return
+    }
+    if (pathname !== '/mcp' && pathname !== '/') { send(res, 404, { ok: false, error: 'not-found' }); return }
     if (req.method !== 'POST') { res.writeHead(405, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: 'only POST' })); return }
     const chunks = []; for await (const ch of req) chunks.push(ch)
     let body; try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') } catch { res.writeHead(400, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: 'bad json' })); return }
