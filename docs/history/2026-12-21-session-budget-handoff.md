@@ -14,3 +14,9 @@
 - `node --test infra/dsh-session-handoff/test/*.test.mjs` — 13/13; `node --test infra/spiral-home/test/*.test.mjs` — 95/95.
 - Live: нажать «Сделать переход» в «Переходе»/доке → появится `docs/sessions/…md` ≤40 строк, `node scripts/check-session-card.mjs docs/sessions/<файл>` ок; `state` возвращает `metricSource: 'session-log-usage'` и процент; файл восстанавливается `readHandoff`.
 - Выкладка (после мержа PR): `scripts/dsh-install-plugins.sh <stamp> dsh-session-handoff` (бэкап + staging в `plugins-live`) → бэкап Spiral 0.10.5 → рестарт DSH 0.10.6 с verify; проверка UI/API; откат выше.
+
+## Выложено и проверено 21.12
+- PR https://github.com/vdovets/Stratum/pull/1153 (squash `c8b5b60a`) влит; плагин 0.2.5 застейджен: `scripts/dsh-install-plugins.sh 20261221-handoff-025 dsh-session-handoff`, бэкап `/opt/stacks/dsh/home/profile-backups/20261221-handoff-025/dsh-session-handoff`.
+- Бэкап Spiral UI 0.10.5 — `.cache/backups/20261221-spiral-home-0106/spiral-home`; рестарт DSH 0.10.6: `.cache/dsh-restart-0106-status.json` → `{"ok":true,"ts":"2026-12-21T15:50:39Z","version":"0.10.6","pub":"401"}`; verify: `handoff: 0.2.5`, `handoffCard: docs/sessions/2026-12-21-verify-handoff.md`, `handoffLines: 36`, presets 5, gatewayServers 9, gatewayTools 3, rules 30, skills 14, tasks 35, watchdog 0.
+- API: `GET /api/stratum-session-handoff/state` → `metricSource: session-log-usage`, `tokenMeter: false`, `contextPct: 40.5`, `thresholdPct: 38` (окно 1M, абсолютный порог 400k), `verdict: time`, `reminder: true`; `POST /make` с `target: docs` → `docs/sessions/2026-12-21-verify-handoff.md`, 36 строк, промт «Прочитай файл docs/sessions/2026-12-21-verify-handoff.md и продолжай»; `check-session-card --all` прошёл, тестовый файл удалён (не оставлен в репо).
+- Откат: `scripts/dsh-install-plugins.sh --rollback 20261221-handoff-025 dsh-session-handoff` + рестарт; Spiral UI из `.cache/backups/20261221-spiral-home-0106/spiral-home` + рестарт скриптом.
