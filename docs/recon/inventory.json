@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T00:07:21.773Z",
-  "commit": "7bb0444b",
+  "generatedAt": "2026-12-21T00:17:44.062Z",
+  "commit": "80d8e32c",
   "totals": {
     "files": 2359,
-    "bytes": 21880433,
+    "bytes": 21880418,
     "byType": {
       "docs": 1105,
       "other": 35,
@@ -16,7 +16,7 @@
       "shell": 103
     },
     "typeBytes": {
-      "docs": 8332755,
+      "docs": 8332740,
       "other": 225645,
       "config": 804271,
       "code": 4361541,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "89d4cfbd84d7ea787adea2f1ddd1deb0316a664ad7d702f83b13945e050ad2b3"
+    "hash": "4b6b2e5fe94bbcb54f9ffe3d577504f914beaece7250e992804ae253d78122b5"
   },
   "modules": [
     {
@@ -6041,8 +6041,8 @@
     {
       "path": "docs/sessions/2026-12-21-skeleton-guard.md",
       "type": "docs",
-      "bytes": 2408,
-      "sha256": "69504aa51f066d6c0c5d7c5ad432be96f794eb9616ef56668bb3a6d2e83ca646"
+      "bytes": 2393,
+      "sha256": "f3c8f53fa603958affef0f6d244c919f2068f53c786633f6dd95b0dffc903e61"
     },
     {
       "path": "docs/sessions/active.md",
