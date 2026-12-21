@@ -2,8 +2,8 @@
 topic: Закрыть карточку правила «(архив)» после мержа
 branch: docs/close-archive-rule-1
 worktree: .worktrees/close-archive-rule
-status: handoff
-state: parked
+status: архив
+state: archived
 last-touched: 2026-12-21
 date: 2026-12-21
 guards: не запускались

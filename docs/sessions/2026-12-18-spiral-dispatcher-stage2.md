@@ -3,7 +3,7 @@ topic: Handoff — Диспетчерская Spiral UI: после этапа 1
 branch: —
 worktree: —
 pr: —
-status: handoff
+status: архив
 date: 2026-12-18
 guards: не требовались (handoff-файл)
 приёмка: 0 вопросов (до/после — не требуется)

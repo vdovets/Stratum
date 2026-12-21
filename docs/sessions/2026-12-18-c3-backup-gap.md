@@ -3,7 +3,7 @@ topic: Handoff — C3 backup gap: регулярные дампы и restore
 branch: —
 worktree: —
 pr: —
-status: handoff
+status: архив
 date: 2026-12-18
 guards: не требовались (handoff-файл)
 приёмка: 0 вопросов, handoff

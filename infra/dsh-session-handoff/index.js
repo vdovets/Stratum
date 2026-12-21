@@ -9,7 +9,7 @@ import zlib from 'node:zlib'
 
 export const name = 'stratum-session-handoff'
 export const inject = ['connection']
-export const VERSION = '0.2.3'
+export const VERSION = '0.2.4'
 export const HANDOFF_AI_TIMEOUT_MS = 12000
 export const HANDOFF_AI_NUM_PREDICT = 80
 export const FRESH_PROMPT_TOKENS = 26000
@@ -18,6 +18,10 @@ export const CONTEXT_PCT_LIMIT = 65
 export const REQUESTS_LIMIT = 25
 export const PRESSURE_LIMIT = 80000
 export const SAVINGS_LIMIT = 60000
+export const CONTEXT_NUDGE_PCT = 50
+export const LARGE_WINDOW_MIN = 500000
+export const LARGE_WINDOW_NUDGE_TOKENS = 250000
+export const LARGE_WINDOW_TIME_TOKENS = 400000
 const ROUTES = '/api/stratum-session-handoff'
 const SESSION_ID_RE = /^[A-Za-z0-9_-]{3,}$/
 
@@ -70,7 +74,21 @@ export function sessionBudget({ usage = null, contextWindow = DEFAULT_CONTEXT_WI
   const rawPct = cw > 0 ? (pressure / cw) * 100 : 0
   const savingsPerStep = Math.max(0, pressure - FRESH_PROMPT_TOKENS)
   const savingsNext5 = savingsPerStep * 5
-  const reminder = rawPct >= CONTEXT_PCT_LIMIT || (Number(requests) >= REQUESTS_LIMIT && pressure >= PRESSURE_LIMIT) || savingsPerStep >= SAVINGS_LIMIT
+  const largeWindow = cw >= LARGE_WINDOW_MIN
+  const contextTime = rawPct >= CONTEXT_PCT_LIMIT || (largeWindow && pressure >= LARGE_WINDOW_TIME_TOKENS)
+  const requestsTime = Number(requests) >= REQUESTS_LIMIT && pressure >= PRESSURE_LIMIT
+  const savingsWorth = savingsPerStep >= SAVINGS_LIMIT
+  const reminder = rawPct >= CONTEXT_PCT_LIMIT || requestsTime || savingsWorth
+  const nudge = rawPct >= CONTEXT_NUDGE_PCT || (largeWindow && pressure >= LARGE_WINDOW_NUDGE_TOKENS)
+  const verdict = contextTime || requestsTime ? 'time' : nudge ? 'nudge' : savingsWorth ? 'savings' : 'ok'
+  const reason = contextTime
+    ? (rawPct >= CONTEXT_PCT_LIMIT ? 'context' : 'window-tokens')
+    : requestsTime ? 'requests'
+      : nudge ? (rawPct >= CONTEXT_NUDGE_PCT ? 'context-nudge' : 'window-tokens-nudge')
+        : savingsWorth ? 'savings' : ''
+  const thresholdPct = largeWindow
+    ? Math.min(CONTEXT_PCT_LIMIT, Math.round((LARGE_WINDOW_TIME_TOKENS / cw) * 100))
+    : CONTEXT_PCT_LIMIT
   return {
     pressure,
     contextWindow: cw,
@@ -79,6 +97,11 @@ export function sessionBudget({ usage = null, contextWindow = DEFAULT_CONTEXT_WI
     savingsPerStep,
     savingsNext5,
     reminder,
+    nudge,
+    verdict,
+    reason,
+    thresholdPct,
+    largeWindowTimeTokens: LARGE_WINDOW_TIME_TOKENS,
   }
 }
 
@@ -238,7 +261,7 @@ export function apply(ctx, config = {}) {
         const file = sessionId ? findLogs(sessionsDir, sessionId)[0] || '' : newestLog(sessionsDir)
         if (!file) return json({ ok: true, sessionId, messages: 0, requests: 0, ...sessionBudget(), reminder: false })
         const s = summarizeSession(file)
-        return json({ ok: true, sessionId, title: s.title, messages: s.messages, requests: s.requests, pressure: s.pressure, contextWindow: s.contextWindow, contextPct: s.contextPct, cachePct: s.cachePct, savingsPerStep: s.savingsPerStep, savingsNext5: s.savingsNext5, reminder: s.reminder })
+        return json({ ok: true, sessionId, title: s.title, messages: s.messages, requests: s.requests, pressure: s.pressure, contextWindow: s.contextWindow, contextPct: s.contextPct, cachePct: s.cachePct, savingsPerStep: s.savingsPerStep, savingsNext5: s.savingsNext5, reminder: s.reminder, nudge: s.nudge, verdict: s.verdict, reason: s.reason, thresholdPct: s.thresholdPct, largeWindowTimeTokens: s.largeWindowTimeTokens })
       } catch { return json({ ok: true, sessionId, messages: 0, requests: 0, ...sessionBudget(), reminder: false }) }
     },
   }

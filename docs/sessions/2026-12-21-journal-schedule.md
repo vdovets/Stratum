@@ -5,8 +5,8 @@ worktree: —
 pr: —
 date: 2026-12-21
 last-touched: 2026-12-21
-status: handoff
-state: parked
+status: архив
+state: archived
 guards: pending
 приёмка: 0 вопросов — долг из выпуска 2026-12-21
 долгов заведено: 0 / в очередь: 1
