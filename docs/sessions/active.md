@@ -24,4 +24,5 @@
 |---|---|---|---|---|---|
 | UI — DeepSeek-бренд, только Spiral в меню, правила/скилы внутри | `feat/ui-menu-rules-1` | `.worktrees/ui-menu-rules-1` | — | в работе | 2026-12-21 |
 | Spiral UI E6.22: обёртки one-gate/agent-diet/spiral-guards/no-ai-window в Spiral UI | `spiral-e622-wrappers` | `.agents/worktrees/spiral-e622-wrappers` | — | работа | 2026-12-21 |
+| История выкладки UI меню и правил | `docs/history-ui-menu-1` | `.worktrees/history-ui-menu-1` | — | в работе | 2026-12-21 |
 <!-- sessions:end -->
