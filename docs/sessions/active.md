@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Страж брошенных сессий DSH (session-watchdog); анализ остановок чата | `feat/session-watchdog` | `.agents/worktrees/session-watchdog` | — | работа | 2026-12-21 |
+| Страж брошенных сессий DSH (session-watchdog); анализ остановок чата | `docs/owner-wishes-2112` | `.agents/worktrees/owner-wishes-2112` | — | работа | 2026-12-21 |
 <!-- sessions:end -->
