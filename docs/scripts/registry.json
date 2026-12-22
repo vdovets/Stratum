@@ -316,6 +316,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/api-approval.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Owner gate for Stratum API v1 writes.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/api-smoke.mjs",
       "kind": "node",
       "group": "скрипт",
