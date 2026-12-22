@@ -8,7 +8,7 @@ state: active
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
-приёмка: 0 вопросов — ioainet_io локально на втором сервере (DSH /workspace, code /home/coder/workspace), текущий dsh монтирует по SSHFS в /root/ioainet_io; verify Spiral ok (docs/history/2026-12-22-ioainet-volume.md)
+приёмка: 0 вопросов — ioainet_io локально на втором сервере (DSH /workspace, code /home/coder/workspace), текущий dsh монтирует по SSHFS в /root/ioainet_io; verify Spiral ok
 долгов заведено: 0 / в очереди: 0
 ---
 # ioainet_io — второй сервер, сетевой mount — 2026-12-22

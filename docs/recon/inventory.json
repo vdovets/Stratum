@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T16:46:12.516Z",
-  "commit": "c29bef96",
+  "generatedAt": "2026-12-22T16:46:57.458Z",
+  "commit": "11fae9a1",
   "totals": {
     "files": 2570,
-    "bytes": 24235931,
+    "bytes": 24235887,
     "byType": {
       "docs": 1181,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8826629,
+      "docs": 8826585,
       "other": 226715,
       "config": 866992,
       "code": 6026529,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0207e058ede1cec89752e190898e94dc487e2ef0ef03c7fb0954bdc7f4f9ff36"
+    "hash": "19a7582ba4bd3d890c7fdb7b37a575463cc3bad96fba42a0a529a6a783cf37b2"
   },
   "modules": [
     {
@@ -6431,8 +6431,8 @@
     {
       "path": "docs/sessions/2026-12-22-ioainet-volume.md",
       "type": "docs",
-      "bytes": 3609,
-      "sha256": "5836c2346e8b6c5a61aa8021dd1717a9ef40356fc5b5da7b8bdbcf91d04b954c"
+      "bytes": 3565,
+      "sha256": "ebc67d6f9423a5abc4c3fe1c0203c0dea7df27570fb4d19f48166a1e6151314b"
     },
     {
       "path": "docs/sessions/2026-12-22-journal-release.md",
