@@ -2,7 +2,7 @@
 topic: Диспетчерская 0.2.3 — optimistic version настроек (expectedRevision)
 branch: feat/dispatcher-optimistic-49
 worktree: .worktrees/dispatcher-optimistic-49
-pr: нет
+pr: #1212
 status: в работе
 state: active
 last-touched: 2026-12-22
