@@ -2,7 +2,7 @@
 topic: Закрытие P3 BM25 CJK/диакритики (PR #1210, c1000c93)
 branch: docs/memory-lexical-close-48
 worktree: .worktrees/memory-lexical-close-48
-pr: нет
+pr: #1211
 status: влито
 state: archived
 last-touched: 2026-12-22

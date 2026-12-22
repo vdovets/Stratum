@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:35:30.434Z",
-  "commit": "c1000c93",
+  "generatedAt": "2026-12-22T18:36:04.516Z",
+  "commit": "a2b5854f",
   "totals": {
     "files": 2595,
-    "bytes": 24352358,
+    "bytes": 24352357,
     "byType": {
       "docs": 1199,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8898676,
+      "docs": 8898675,
       "other": 226715,
       "config": 874414,
       "code": 6052925,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2cb7968ca2bb01ea2f5c71acd984328e6a9f9f77d853c844df992bb3f60b9ea1"
+    "hash": "fac60505aa1cea447d45f49429bae432f2740457a19682a22f73da7a4a9a3a67"
   },
   "modules": [
     {
@@ -6521,8 +6521,8 @@
     {
       "path": "docs/sessions/2026-12-22-memory-lexical-close.md",
       "type": "docs",
-      "bytes": 2203,
-      "sha256": "230c9a146642b2c722a56f57fa98892e3cde9b3650de48515d00d5c20b82fbc5"
+      "bytes": 2202,
+      "sha256": "b13f3070cd24a0600852a218cb14efe4356cc729646d2ed931f22eb156f26fee"
     },
     {
       "path": "docs/sessions/2026-12-22-memory-lexical.md",
