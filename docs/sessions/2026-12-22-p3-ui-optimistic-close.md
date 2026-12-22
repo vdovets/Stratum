@@ -2,7 +2,7 @@
 topic: Закрытие Spiral 0.15.0 и Диспетчерской 0.2.3 (P3 UI языка + optimistic version настроек)
 branch: docs/p3-ui-optimistic-close-51
 worktree: .worktrees/p3-ui-optimistic-close-51
-pr: нет
+pr: #1214
 status: влито
 state: archived
 last-touched: 2026-12-22

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:49:56.010Z",
-  "commit": "69f5bbd5",
+  "generatedAt": "2026-12-22T18:50:37.983Z",
+  "commit": "7755c812",
   "totals": {
     "files": 2599,
-    "bytes": 24373525,
+    "bytes": 24373524,
     "byType": {
       "docs": 1203,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8914733,
+      "docs": 8914732,
       "other": 226715,
       "config": 875379,
       "code": 6056077,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "87f55b8dace27fd8a9f431f52b9e50ac1531e3072407d558c9eb7fb3056ed381"
+    "hash": "56e0b99639ee97659565a0d259b798b8059345669f5fcc269c36037f7f74a6e4"
   },
   "modules": [
     {
@@ -6557,8 +6557,8 @@
     {
       "path": "docs/sessions/2026-12-22-p3-ui-optimistic-close.md",
       "type": "docs",
-      "bytes": 3014,
-      "sha256": "3168b96ba3a57064380cf67f4383963531d37f5ae74e75f9fd3ea900a56dd914"
+      "bytes": 3013,
+      "sha256": "d578d99182a6df90d8af10612022f213dfb494742ca550ca081ba0a060949633"
     },
     {
       "path": "docs/sessions/2026-12-22-spiral-dispatcher.md",
