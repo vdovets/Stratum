@@ -2574,6 +2574,10 @@ window.__ModuleLoader__.load({
 			}
 		};
 		/** Translate with {param} interpolation; falls back to zh, then the key itself. */
+		function uiText(ru, en) {
+			return dispatcherLang() === "en" ? en : ru;
+		}
+		const MAX_BATCH_SELECTION = 100;
 		function translate$1(locale, key, params) {
 			const dict = dictionaries[dispatcherLang()] || dictionaries.ru;
 			const raw = dict && typeof dict[key] === "string" ? dict[key] : (dictionaries.en && dictionaries.en[key]) || key;
@@ -2742,7 +2746,7 @@ window.__ModuleLoader__.load({
 			const retry = (sessionId) => {
 				if (busy) return;
 				setBusy(true);
-				callSteward("session-history-purge", { sessionIds: [sessionId] }).then((res) => {
+				callSteward("session-history-purge", { sessionIds: [sessionId], confirm: true }).then((res) => {
 					setBusy(false);
 					const residual = res.pendingCleanup ?? [];
 					const reason = res.failures?.[0]?.reason;
@@ -4172,6 +4176,7 @@ window.__ModuleLoader__.load({
 				ok: true
 			});
 			const [confirmPurge, setConfirmPurge] = (0, react.useState)(false);
+			const [visibleLimit, setVisibleLimit] = (0, react.useState)(120);
 			const [activeId, setActiveId] = (0, react.useState)(null);
 			const [domain, setDomain] = (0, react.useState)("all");
 			const [favorites, setFavorites] = (0, react.useState)(/* @__PURE__ */ new Set());
@@ -4371,6 +4376,27 @@ window.__ModuleLoader__.load({
 			}, [workspaceChips, showAllWorkspaces]);
 			/** 文本过滤：支持 `工作区:` / `workspace:` 前缀（只比 cwd）；其余按标题/cwd 子串。 */
 			const matchesText = (item) => matchesCatalogText(item, textFilter);
+			const visibleGroups = (0, react.useMemo)(() => {
+				let left = visibleLimit;
+				const out = [];
+				for (const group of manageGroups) {
+					const matched = group.items.filter((item) => matchesCatalogText(item, textFilter));
+					if (matched.length === 0) continue;
+					const shown = matched.slice(0, Math.max(0, left));
+					left -= shown.length;
+					out.push({
+						group,
+						items: shown,
+						matchedCount: matched.length
+					});
+				}
+				return out;
+			}, [manageGroups, textFilter, visibleLimit]);
+			const matchedTotal = manageGroups.reduce((sum, group) => sum + group.items.filter((item) => matchesCatalogText(item, textFilter)).length, 0);
+			const shownTotal = visibleGroups.reduce((sum, entry) => sum + entry.items.length, 0);
+			(0, react.useEffect)(() => {
+				setVisibleLimit(120);
+			}, [textFilter, domain, favoritesOnly, workspaceFilter]);
 			const toggleCollapsed = (key) => {
 				setCollapsedGroups((prev) => {
 					const next = new Set(prev);
@@ -4427,16 +4453,53 @@ window.__ModuleLoader__.load({
 				if (item.titleSource === "pending") return translate$1(t, "manage.title.pending");
 				return translate$1(t, "panel.untitled");
 			};
+			/** Предпросмотр удаления: только архивные, не открытые, без активной работы. */
+			const previewPurge = (ids, onReady) => {
+				setBatch({
+					busy: true,
+					message: uiText("Проверяю удаление…", "Checking purge…"),
+					ok: true
+				});
+				callSteward("session-history-purge", { sessionIds: ids, dryRun: true }).then((res) => {
+					if (res.ok === true && Array.isArray(res.blockers) && res.blockers.length === 0) {
+						setBatch({
+							busy: false,
+							message: uiText(`Можно удалить: ${res.eligible ?? ids.length}. Только архивные, не открытые, без активной работы.`, `Can purge: ${res.eligible ?? ids.length}. Archived, closed, idle only.`),
+							ok: true
+						});
+						onReady();
+					} else {
+						const reason = res.blockers?.[0]?.reason ?? res.error ?? "?";
+						setBatch({
+							busy: false,
+							message: uiText(`Удаление заблокировано: ${reason}`, `Purge blocked: ${reason}`),
+							ok: false
+						});
+					}
+				}).catch((err) => setBatch({
+					busy: false,
+					message: uiText("Ошибка проверки: ", "Check failed: ") + String(err),
+					ok: false
+				}));
+			};
 			/** 批量动作;删除两步确认。 */
 			const runBatch = (kind) => {
 				const ids = [...selected];
 				if (ids.length === 0 || batch.busy) return;
+				if (ids.length > MAX_BATCH_SELECTION) {
+					setBatch({
+						busy: false,
+						message: uiText(`Лимит выбранных — ${MAX_BATCH_SELECTION}; снимите лишние.`, `Selection limit is ${MAX_BATCH_SELECTION}.`),
+						ok: false
+					});
+					return;
+				}
 				if (kind === "move") {
 					openMovePickerBatch();
 					return;
 				}
 				if (kind === "purge" && !confirmPurge) {
-					setConfirmPurge(true);
+					previewPurge(ids, () => setConfirmPurge(true));
 					return;
 				}
 				setConfirmPurge(false);
@@ -4445,7 +4508,8 @@ window.__ModuleLoader__.load({
 					message: "",
 					ok: true
 				});
-				callSteward(kind === "archive" ? "session-history-archive" : kind === "unarchive" ? "session-history-prune" : "session-history-purge", { sessionIds: ids }).then((res) => {
+				const apiBody = kind === "purge" ? { sessionIds: ids, confirm: true } : { sessionIds: ids };
+				callSteward(kind === "archive" ? "session-history-archive" : kind === "unarchive" ? "session-history-prune" : "session-history-purge", apiBody).then((res) => {
 					const failures = [...res.failures ?? [], ...res.archiveFailures ?? []];
 					const pending = res.pendingCleanup ?? [];
 					const base = !res.ok ? translate$1(t, "manage.done.error", { error: res.error ?? "?" }) : kind === "archive" ? translate$1(t, "manage.done.archive", { n: res.added ?? ids.length }) : kind === "unarchive" ? translate$1(t, "manage.done.unarchive", { n: res.removed ?? ids.length }) : translate$1(t, "manage.done.purge", { n: res.purged ?? ids.length });
@@ -4468,6 +4532,14 @@ window.__ModuleLoader__.load({
 				});
 			};
 			const toggleOne = (sessionId) => {
+				if (!selected.has(sessionId) && selected.size >= MAX_BATCH_SELECTION) {
+					setBatch({
+						busy: false,
+						message: uiText(`Лимит выбранных — ${MAX_BATCH_SELECTION}; снимите лишние.`, `Selection limit is ${MAX_BATCH_SELECTION}.`),
+						ok: false
+					});
+					return;
+				}
 				setSelected((prev) => {
 					const next = new Set(prev);
 					if (next.has(sessionId)) next.delete(sessionId);
@@ -4509,6 +4581,17 @@ window.__ModuleLoader__.load({
 				setSelected((prev) => {
 					const next = new Set(prev);
 					const allIn = items.every((item) => next.has(item.sessionId));
+					if (!allIn) {
+						const missing = items.filter((item) => !next.has(item.sessionId)).length;
+						if (next.size + missing > MAX_BATCH_SELECTION) {
+							setBatch({
+								busy: false,
+								message: uiText(`Лимит выбранных — ${MAX_BATCH_SELECTION}; выберите часть группы.`, `Selection limit is ${MAX_BATCH_SELECTION}.`),
+								ok: false
+							});
+							return prev;
+						}
+					}
 					for (const item of items) if (allIn) next.delete(item.sessionId);
 					else next.add(item.sessionId);
 					return next;
@@ -4603,8 +4686,16 @@ window.__ModuleLoader__.load({
 			* 菜单入口，面板即管理端（与既有「管理端批量删除不受限」同口径）。
 			*/
 			const handleDeleteRow = (item) => {
+				if (item.archived !== true && !archivedIds.has(item.sessionId)) {
+					setBatch({
+						busy: false,
+						message: uiText("Сначала архивируйте сессию: удаление разрешено только для архивных.", "Archive the session first: purge is allowed only for archived sessions."),
+						ok: false
+					});
+					return;
+				}
 				if (deleteConfirm !== item.sessionId) {
-					setDeleteConfirm(item.sessionId);
+					previewPurge([item.sessionId], () => setDeleteConfirm(item.sessionId));
 					return;
 				}
 				setDeleteConfirm(null);
@@ -4613,7 +4704,7 @@ window.__ModuleLoader__.load({
 					message: "",
 					ok: true
 				});
-				callSteward("session-history-purge", { sessionIds: [item.sessionId] }).then((res) => {
+				callSteward("session-history-purge", { sessionIds: [item.sessionId], confirm: true }).then((res) => {
 					setBatch({
 						busy: false,
 						message: res.ok ? translate$1(t, "manage.done.purge", { n: res.purged ?? 1 }) : translate$1(t, "manage.done.error", { error: res.error ?? "?" }),
@@ -4814,7 +4905,7 @@ window.__ModuleLoader__.load({
 				(0, react.createElement)("div", {
 					key: "groups",
 					className: "dmss_manageList"
-				}, ...manageGroups.map((group) => (0, react.createElement)("div", {
+				}, ...visibleGroups.map(({ group, items: shownItems, matchedCount }) => (0, react.createElement)("div", {
 					key: group.cwd === "" ? "(nocwd)" : group.cwd,
 					className: "dmss_group"
 				}, [(0, react.createElement)("div", {
@@ -4856,7 +4947,7 @@ window.__ModuleLoader__.load({
 					(0, react.createElement)("span", {
 						key: "count",
 						className: "dmss_groupCount"
-					}, `${group.items.filter((item) => matchesText(item)).length}/${group.items.length}`),
+					}, `${matchedCount}/${group.items.length}`),
 					group.cwd !== "" && (explorerApp !== void 0 || gitApp !== void 0) ? (0, react.createElement)("div", {
 						key: "groupActs",
 						className: "dmss_groupActions"
@@ -4868,7 +4959,7 @@ window.__ModuleLoader__.load({
 				]), ...collapsedGroups.has(group.cwd) ? [] : [(0, react.createElement)("div", {
 					key: "grid",
 					className: `dmss_grid${cols === 1 ? " dmss_gridOne" : ""}`
-				}, group.items.filter((item) => matchesText(item)).map((item) => (0, react.createElement)("div", {
+				}, shownItems.map((item) => (0, react.createElement)("div", {
 					key: item.sessionId,
 					role: "button",
 					tabIndex: 0,
@@ -5017,11 +5108,28 @@ window.__ModuleLoader__.load({
 						iconBtn("moveBtn", translate$1(t, "move.action"), iconMove(), liveIds !== void 0 && liveIds.has(item.sessionId), translate$1(t, "move.liveHint"), () => {
 							openMovePickerOne(item);
 						}),
-						iconBtn("delBtn", translate$1(t, deleteConfirm === item.sessionId ? "row.deleteConfirm" : "row.deleteAction"), iconTrash(), false, "", () => {
+						iconBtn("delBtn", translate$1(t, deleteConfirm === item.sessionId ? "row.deleteConfirm" : "row.deleteAction"), iconTrash(), item.archived !== true && !archivedIds.has(item.sessionId), uiText("Сначала архивируйте", "Archive first"), () => {
 							handleDeleteRow(item);
 						})
 					])
-				])))]])))
+				])))]]))),
+				...(matchedTotal > shownTotal ? [(0, react.createElement)("div", {
+					key: "more",
+					className: "dmss_batchBar"
+				}, [
+					(0, react.createElement)("span", {
+						key: "info",
+						className: "dmss_batchInfo"
+					}, uiText(`Показано ${shownTotal} из ${matchedTotal}`, `Showing ${shownTotal} of ${matchedTotal}`)),
+					(0, react.createElement)("button", {
+						key: "moreBtn",
+						type: "button",
+						className: "dmss_actBtn",
+						onClick: () => {
+							setVisibleLimit((n) => n + 120);
+						}
+					}, uiText("Показать ещё", "Show more"))
+				])] : [])
 			];
 			if (movePicker !== null) {
 				const pickerCwd = movePicker.sessionIds.length === 1 ? (sessions ?? []).find((s2) => s2.sessionId === movePicker.sessionIds[0])?.cwd : void 0;
@@ -5180,6 +5288,7 @@ window.__ModuleLoader__.load({
 			const [loading, setLoading] = (0, react.useState)(false);
 			const [filter, setFilter] = (0, react.useState)("all");
 			const [message, setMessage] = (0, react.useState)("");
+			const [updatedAt, setUpdatedAt] = (0, react.useState)("");
 			const load = async (refresh) => {
 				setLoading(true);
 				try {
@@ -5192,6 +5301,7 @@ window.__ModuleLoader__.load({
 						throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : "хост ответил " + res.status);
 					}
 					setData(payload);
+					setUpdatedAt((/* @__PURE__ */ new Date()).toISOString());
 					setError("");
 				} catch (err) {
 					setError(String(err && err.message ? err.message : err));
@@ -5202,6 +5312,10 @@ window.__ModuleLoader__.load({
 			(0, react.useEffect)(() => {
 				sdqInjectCss();
 				void load(false);
+				const timer = setInterval(() => {
+					void load(false);
+				}, 6e4);
+				return () => clearInterval(timer);
 			}, []);
 			const open = (id, title) => {
 				if (!id) {
@@ -5333,6 +5447,8 @@ window.__ModuleLoader__.load({
 				])))
 				: e("p", { className: "sdq_muted" }, "Открытых вопросов нет.");
 			const listView = filter === "pr" ? prsView : filter === "claims" ? claimsView : filter === "questions" ? questionsView : worksView;
+			const generatedMs = data.generatedAt ? Date.parse(data.generatedAt) : NaN;
+			const stale = Number.isFinite(generatedMs) && Date.now() - generatedMs > 3e5;
 			const title = filter === "pr" ? "Открытые PR: " + prs.length : filter === "claims" ? "Живые заявки: " + claims.length : filter === "questions" ? "Вопросы владельцу: " + openQuestions + " открытых" + (expiredQuestions ? ", просрочено " + expiredQuestions : "") : "Реестр работ: " + works.length + " из " + (data.worksTotal || works.length);
 			return e("div", { className: "sdq_root", "data-spiral-dispatcher-queue": true }, [
 				e("div", { key: "head", className: "sdq_head" }, [
@@ -5351,7 +5467,7 @@ window.__ModuleLoader__.load({
 				e("h4", { key: "listtitle", className: "sdq_title" }, title),
 				e("div", { key: "list" }, [listView]),
 				filter === "all" ? e("p", { key: "totals", className: "sdq_muted" }, "Карточки: активных " + (states.active || 0) + ", ready " + (states.ready || 0) + ", parked " + (states.parked || 0) + ", архив " + (states.archived || 0) + " · без «Долги» " + (q.withoutDebts || 0) + " · долгов ledger " + (q.ledgerOpen || 0) + " · просрочено вопросов " + (q.expiredQuestions || 0) + " · карточек с деревом " + (q.worktreeCards || 0)) : null,
-				e("p", { key: "snap", className: "sdq_muted" }, "Снимок " + sdqTime(data.generatedAt) + " · " + (data.source || "session-dispatcher") + " · 0 токенов ИИ" + (data.report && data.report.present ? " · отчёт: " + data.report.path + " от " + sdqTime(data.report.updatedAt) : " · отчёт не найден")),
+				e("p", { key: "snap", className: "sdq_muted", "data-spiral-dispatcher-freshness": true, "data-spiral-dispatcher-stale": stale ? "1" : "0", "data-spiral-dispatcher-updated": updatedAt }, "Снимок " + sdqTime(data.generatedAt) + (stale ? " · устарел (обновите)" : "") + " · обновлено " + sdqTime(updatedAt) + " · " + (data.source || "session-dispatcher") + " · 0 токенов ИИ" + (data.report && data.report.present ? " · отчёт: " + data.report.path + " от " + sdqTime(data.report.updatedAt) : " · отчёт не найден")),
 				Array.isArray(data.errors) && data.errors.length ? e("p", { key: "errs", className: "sdq_error" }, data.errors.join("; ")) : null
 			]);
 		}
@@ -5776,7 +5892,7 @@ window.__ModuleLoader__.load({
 		}
 		/** 默认删除执行：走 session-history-purge（与管理端/席位臂同链路）。 */
 		async function purgeSessionById(sessionId) {
-			const res = await callSteward("session-history-purge", { sessionIds: [sessionId] });
+			const res = await callSteward("session-history-purge", { sessionIds: [sessionId], confirm: true });
 			if (res.ok !== true) throw new Error(res.error ?? "purge failed");
 		}
 		// src/client/session-menu-ctx.ts
@@ -6021,7 +6137,7 @@ window.__ModuleLoader__.load({
 			if (sessionId === void 0 || sessionId === "" || !visible) return null;
 			const fire = () => {
 				openState?.[1](false);
-				callSteward("session-history-purge", { sessionIds: [sessionId] }).then((res) => {
+				callSteward("session-history-purge", { sessionIds: [sessionId], confirm: true }).then((res) => {
 					if (res.ok !== true) console.warn("steward menu delete failed:", res.error ?? "unknown");
 				}).catch((err) => {
 					console.warn("steward menu delete failed:", err);

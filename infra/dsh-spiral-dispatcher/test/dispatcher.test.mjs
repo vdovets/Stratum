@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, mkdtempSync } from 'node:fs'
+import { readFileSync, mkdtempSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -77,6 +77,15 @@ test('client bundle: новая личность, вкладка «Очеред�
   assert.match(s, /"manage\.cleanup\.title": "Очистка"/)
   assert.match(s, /"manage\.open\.dismiss": "Закрыть подсказку"/)
   assert.doesNotMatch(s, /\?\? "删除会话"|\?\? "未知原因"|\?\? "确认删除"/)
+  assert.match(s, /data-spiral-dispatcher-freshness/)
+  assert.match(s, /data-spiral-dispatcher-stale/)
+  assert.match(s, /MAX_BATCH_SELECTION = 100/)
+  assert.match(s, /previewPurge/)
+  assert.match(s, /dryRun: true/)
+  assert.match(s, /confirm: true/)
+  assert.match(s, /setVisibleLimit/)
+  assert.match(s, /Показать ещё/)
+  assert.match(s, /data-spiral-dispatcher-updated/)
 })
 
 function fakeDocument(lang = 'ru') {
@@ -261,4 +270,35 @@ test('host: неизвестный метод/нет id не падают и н�
   assert.equal(bad.ok, false)
   const off = await host.methodEnabled('session-health-status', { enabled: true, historyFiles: true, healthCheck: false })
   assert.equal(off, false)
+})
+
+test('host: purge только для архивных/закрытых, dry-run и подтверждение', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'disp-safety-'))
+  const archived = new Set(['arch-1'])
+  const runtime = {
+    config: () => ({ enabled: true, historyFiles: true, healthCheck: true }),
+    dshHome: home,
+    ctx: { get: () => undefined },
+    registry: () => ({ archivedSessionIds: [...archived] }),
+    sessionQuery: () => ({ listSessions: async () => [] }),
+    tombstones: new Map(),
+    titles: { invalidateAll() {} },
+    log: () => {},
+  }
+  const preview = await host.handleMethod('session-history-purge', { sessionIds: ['active-1'], dryRun: true }, runtime)
+  assert.equal(preview.ok, true)
+  assert.equal(preview.dryRun, true)
+  assert.equal(preview.eligibility ?? preview.eligible, 0)
+  assert.match(preview.blockers[0].reason, /не в архиве/)
+  const blocked = await host.handleMethod('session-history-purge', { sessionIds: ['active-1'], confirm: true }, runtime)
+  assert.equal(blocked.ok, false)
+  assert.match(blocked.error, /заблокировано/)
+  const noConfirm = await host.handleMethod('session-history-purge', { sessionIds: ['arch-1'] }, runtime)
+  assert.equal(noConfirm.ok, false)
+  assert.match(noConfirm.error, /подтверждения/)
+  const dryArch = await host.handleMethod('session-history-purge', { sessionIds: ['arch-1'], dryRun: true }, runtime)
+  assert.equal(dryArch.ok, true)
+  assert.equal(dryArch.blockers.length, 0)
+  assert.equal(dryArch.eligible, 1)
+  assert.ok(existsSync(join(home, 'storages', 'spiral-dispatcher-audit.jsonl')), 'аудит должен быть записан')
 })
