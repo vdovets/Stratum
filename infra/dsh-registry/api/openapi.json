@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum registry read-only slice",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "getregistryState",
+        "tags": [
+          "registry"
+        ],
+        "summary": "Read-only registry state (proxy to /api/stratum-registry/state)",
+        "responses": {
+          "200": {
+            "description": "State"
+          }
+        }
+      }
+    }
+  }
+}

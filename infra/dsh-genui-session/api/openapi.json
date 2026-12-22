@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum genui-session read-only slice",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "getgenuisessionState",
+        "tags": [
+          "genui-session"
+        ],
+        "summary": "Read-only genui-session state (proxy to /api/stratum-genui-session/state)",
+        "responses": {
+          "200": {
+            "description": "State"
+          }
+        }
+      }
+    }
+  }
+}

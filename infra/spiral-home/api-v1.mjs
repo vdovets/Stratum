@@ -198,6 +198,29 @@ export function registerStratumApiV1(ctx, { root, version = '1', handlers = {} }
       },
     }, `@stratum/spiral-home: Stratum API v1 ${f.path}`)
   }
+  // Read-only proxy for plugin manifests with proxy:true: v1 path forwards to the plugin's upstream route with the caller cookie.
+  const { plugins: allPlugins } = readApiManifests(root)
+  for (const p of allPlugins.filter((x) => x.proxy === true && typeof x.upstream === 'string' && x.upstream !== '')) {
+    for (const r of p.routes) {
+      const [method, sub] = String(r).trim().split(/\s+/)
+      if (method !== 'GET' || !sub || !sub.startsWith('/')) continue
+      add({
+        path: p.prefix.replace(/\/+$/, '') + sub,
+        methods: ['GET'],
+        requestBody: 'buffered',
+        async fetch(request) {
+          try {
+            const url = new URL(request.url)
+            const target = new URL(p.upstream.replace(/\/+$/, '') + sub + url.search, url.origin)
+            const cookie = request.headers.get('cookie')
+            const res = await fetch(target, { headers: { accept: 'application/json', ...(cookie ? { cookie } : {}) } })
+            const body = await res.text()
+            return new Response(body, { status: res.status, headers: { 'content-type': res.headers.get('content-type') || 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-stratum-api-version': '1', 'x-stratum-upstream': p.upstream } })
+          } catch (err) { return json({ ok: false, error: 'proxy', route: p.name + sub, message: messageText(err) }, 502) }
+        },
+      }, '@stratum/spiral-home: Stratum API v1 proxy ' + p.name + sub)
+    }
+  }
   ctx.logger?.info?.(`@stratum/spiral-home: Stratum API v1 — ${routes.length} маршрутов под ${API_V1_PREFIX}`)
   return routes
 }

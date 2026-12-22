@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T16:33:00.919Z",
+  "updated": "2026-12-22T18:57:14.309Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -205,15 +205,16 @@
       "tests": "pass",
       "testsAt": "2026-12-14T20:55:32.519Z",
       "testsSummary": "pass 7, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "pass",
+      "reviewNote": "добавлены только api/manifest.json и openapi.json (read-only proxy /state), код плагина не менялся",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
       "testsStreak": 14,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-22T18:57:14.308Z"
     },
     {
       "id": "dsh-session-folders",
@@ -262,15 +263,16 @@
       "tests": "pass",
       "testsAt": "2026-12-14T20:55:33.623Z",
       "testsSummary": "pass 20, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "pass",
+      "reviewNote": "добавлены только api/manifest.json и openapi.json (read-only proxy /state), код плагина не менялся",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
       "testsStreak": 14,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-22T18:57:14.234Z"
     },
     {
       "id": "ingress",

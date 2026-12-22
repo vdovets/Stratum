@@ -1,21 +1,21 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-22T18:50:37.983Z · коммит 7755c812
-Файлов: 2599 · байт: 24373524 · модулей/PL: 40 (с кодом 31) · страниц портала: 69 · сущностей реестра: 390
-Хеш проекта: 56e0b99639ee97659565a0d259b798b8059345669f5fcc269c36037f7f74a6e4
+Снимок: 2026-12-22T18:58:42.910Z · коммит 6cb6b698
+Файлов: 2608 · байт: 24386233 · модулей/PL: 40 (с кодом 31) · страниц портала: 69 · сущностей реестра: 390
+Хеш проекта: 9fe5d52b520c58b23ccab346a8e162a7cbc0e5dce3b894da21b2472e9ea533e3
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 98 | 5820420 |
-| code | 531 | 6056077 |
-| config | 296 | 875379 |
+| code | 531 | 6057543 |
+| config | 304 | 879227 |
 | data | 2 | 169024 |
-| docs | 1203 | 8914732 |
+| docs | 1204 | 8920079 |
 | other | 36 | 226715 |
 | shell | 105 | 455827 |
-| tests | 328 | 1855350 |
+| tests | 328 | 1857398 |
 
 ## Модули
 
@@ -35,10 +35,10 @@
 | PL-12 | @stratum/approval-telegram | 0.3.0 | 11 | 1c5bef858183 | ✅ 0.3.0 установлена и активна 07.12 |
 | PL-13 | @stratum/push | 0.1.2 | 14 | 29c543f19509 | ✅ установлен 06.12, `link:/workspace/infra/dsh-push` |
 | PL-14 | @stratum/question-telegram | 0.1.0 | 9 | b92d42792d78 | ✅ установлен и активен 07.12, `link:/workspace/infra/questions-plugin` |
-| PL-15 | @stratum/tags | 0.1.1 | 17 | 1b183cd2a5ed | ✅ готово в `infra/dsh-tags`, установка — шаг деплоя 1.18.0 |
+| PL-15 | @stratum/tags | 0.1.1 | 19 | d993346004c9 | ✅ готово в `infra/dsh-tags`, установка — шаг деплоя 1.18.0 |
 | PL-16 | @stratum/reconnect | 0.1.2 | 9 | af8fd4d4d0e6 | ✅ 0.1.1 выложено 10.12 (PR #360, squash f34a1e8): `link:/workspace/infra/dsh-rec |
-| PL-17 | @stratum/registry | 0.1.0 | 9 | 18112041f270 | ✅ 14.12: установлен в профиль (`application: applied`), мост 1.32.0 выложен, `GE |
-| PL-18 | @stratum/spiral-home | 0.15.0 | 60 | e37b6da2207d | 🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайн |
+| PL-17 | @stratum/registry | 0.1.0 | 11 | 32d453314f71 | ✅ 14.12: установлен в профиль (`application: applied`), мост 1.32.0 выложен, `GE |
+| PL-18 | @stratum/spiral-home | 0.16.0 | 60 | 1bc1780ffe05 | 🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайн |
 | PL-19 | @stratum/session-folders | 0.1.0 | 10 | 0d27f3181a77 | ✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Play |
 | PL-20 | @stratum/spiral-notes | 0.2.2 | 8 | 63b48cde4f14 | 🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер по |
 | PL-21 | @stratum/spiral-bookmarks | 0.3.1 | 8 | f6344d95c31d | 🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после  |
@@ -55,11 +55,11 @@
 | PL-32 | @stratum/deferred-tools | 0.3.1 | 7 | 2dd1d95b68bf | ✅ 2026-12-16: live 12 инструментов/4316 токенов |
 | PL-33 | @stratum/spiral-guards | 0.1.0 | 7 | 4d50a0ab2af4 | 🕓 2026-12-16: live-плагин; маршрут ok после синхронизации /workspace |
 | PL-34 | @stratum/token-tweaks | 0.2.5 | 9 | fbb6fafc5554 | 🕓 2026-12-16: пакет+тесты; live-установка после мержа |
-| PL-35 | @stratum/session-handoff | 0.2.5 | 8 | 3538a8028268 | ✅ 2026-12-21: E6.16 пакет 0.2.5 + Spiral UI 0.10.6 в live (PR #1153 squash c8b5b |
+| PL-35 | @stratum/session-handoff | 0.2.5 | 10 | fc7442fb2afd | ✅ 2026-12-21: E6.16 пакет 0.2.5 + Spiral UI 0.10.6 в live (PR #1153 squash c8b5b |
 | PL-36 | @stratum/one-gate | 0.1.2 | 9 | 4867ec781c84 | 🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа |
 | PL-37 | @stratum/memory-local | 0.1.0 | 11 | fd0bba38ac9e | ✅ 2026-12-16: установлен 0.1.0 (`plugin_manager install_bundle link:/workspace/i |
 | PL-38 | @stratum/vision-guard | 0.1.3 | 11 | 586ac69c067d | 🕓 2026-12-17: пакет+тесты 5/5; staging в plugins-live/профиле (dump-config), ак |
-| PL-39 | @stratum/genui-session | 0.1.0 | 5 | b2be6d5f07d0 | 🕓 2026-12-21: пакет+тесты; в PR #1147, установка/рестарт после мержа (scripts/d |
+| PL-39 | @stratum/genui-session | 0.1.0 | 7 | 3ec6b57c2301 | 🕓 2026-12-21: пакет+тесты; в PR #1147, установка/рестарт после мержа (scripts/d |
 | PL-40 | @stratum/spiral-dispatcher | 0.2.3 | 75 | 93c962c49fd8 | ✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catal |
 
 ## Честно

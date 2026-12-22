@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum tags read-only slice",
+    "version": "0.1.1"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "gettagsState",
+        "tags": [
+          "tags"
+        ],
+        "summary": "Read-only tags state (proxy to /api/stratum-tags/state)",
+        "responses": {
+          "200": {
+            "description": "State"
+          }
+        }
+      }
+    }
+  }
+}

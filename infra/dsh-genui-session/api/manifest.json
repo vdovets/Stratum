@@ -1,0 +1,17 @@
+{
+  "name": "genui-session",
+  "package": "@stratum/genui-session",
+  "version": "0.1.0",
+  "prefix": "/api/stratum/v1/genui-session",
+  "upstream": "/api/stratum-genui-session",
+  "readOnly": true,
+  "proxy": true,
+  "permissions": [
+    "read"
+  ],
+  "openapi": "openapi.json",
+  "routes": [
+    "GET /state"
+  ],
+  "health": "/api/stratum/v1/health"
+}

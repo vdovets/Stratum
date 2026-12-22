@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum session-handoff read-only slice",
+    "version": "0.2.5"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "getsessionhandoffState",
+        "tags": [
+          "session-handoff"
+        ],
+        "summary": "Read-only session-handoff state (proxy to /api/stratum-session-handoff/state)",
+        "responses": {
+          "200": {
+            "description": "State"
+          }
+        }
+      }
+    }
+  }
+}
