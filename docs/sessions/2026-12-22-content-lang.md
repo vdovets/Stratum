@@ -1,10 +1,10 @@
 ---
 topic: P3 язык контента — детекция, sidecar метаданных, фильтр поиска по языку
-branch: feat/content-language-33b
-worktree: .worktrees/content-lang
+branch: docs/content-lang-33-close
+worktree: .worktrees/content-lang-close
 pr: #1196
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -25,7 +25,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Сомнения
 Это первый слой: sidecar вне git и не в заголовках; переводы с пометкой, мультиязычные анализаторы BM25/FTS5 и язык в UI — остаются в долге P3 (строка 593 ledger). `--lang` фильтрует по эвристике, смешанные документы могут классифицироваться грубо.
 ## Публикация
-нет
+824cd736
 ## Дифф
 scripts/{lib/content-lang.mjs,content-lang.mjs,content-lang.test.mjs,memory-search.mjs,memory-search.test.mjs}; docs/{content-language.md,memory-search.md,portal/memory.md,program/plan.json,sessions/*}.
 ## Долги
