@@ -801,6 +801,8 @@ window.__ModuleLoader__.load({
 				"card.columns.desc": "1 колонка = крупная карточка: крупнее заголовок, информация и действия всегда видны.",
 				"card.columns.value": "{n} столбцов",
 				"card.saveFailed": "Не сохранено: хост отклонил изменение (откат выполнен)."
+			,
+				"panel.tab.cleanup": "Очистка"
 			},
 			es: {
 				"card.title": "Gestor de sesiones",
@@ -1003,12 +1005,22 @@ window.__ModuleLoader__.load({
 		* 露出 `move.menuLabel` 这类原始键名（2.1.3-rc.0 实机回归）。`manage-locales.ts`
 		* 的 translate 早就按这个口径判，这里补齐。
 		*/
-		function translate(t, key, params) {
-			if (t !== void 0) try {
-				const hit = t(key, params);
-				if (typeof hit === "string" && hit !== "" && hit !== key) return hit;
+		function dispatcherLang() {
+			try {
+				const saved = window.localStorage.getItem("spiral.lang");
+				if (saved === "en") return "en";
+				if (saved === "ru") return "ru";
 			} catch {}
-			return format(zh$1[key] ?? key, params);
+			try {
+				const doc = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) || "";
+				if (doc.toLowerCase().startsWith("en")) return "en";
+			} catch {}
+			return "ru";
+		}
+		function translate(t, key, params) {
+			const dict = dictionaries$1[dispatcherLang()] || dictionaries$1.ru;
+			const raw = dict && typeof dict[key] === "string" ? dict[key] : (dictionaries$1.en && dictionaries$1.en[key]) || key;
+			return format(raw, params);
 		}
 		/** 极简 `{name}` 替换。 */
 		function format(template, params) {
@@ -1599,7 +1611,7 @@ window.__ModuleLoader__.load({
 				signal: controller?.signal
 			}).then((res) => res.ok ? res.json() : Promise.reject(/* @__PURE__ */ new Error(`HTTP ${res.status}`))).catch((err) => ({
 				ok: false,
-				error: err instanceof DOMException && err.name === "AbortError" ? "请求超时" : String(err instanceof Error ? err.message : err)
+				error: err instanceof DOMException && err.name === "AbortError" ? "Таймаут запроса" : String(err instanceof Error ? err.message : err)
 			})).finally(() => {
 				if (timer !== void 0) clearTimeout(timer);
 			});
@@ -1619,7 +1631,7 @@ window.__ModuleLoader__.load({
 			return {
 				ok: false,
 				items: [],
-				error: res.error ?? "请求失败"
+				error: res.error ?? "Ошибка запроса"
 			};
 		}
 		/**
@@ -1784,7 +1796,7 @@ window.__ModuleLoader__.load({
 			const id = typeof sessionId === "string" ? sessionId.trim() : "";
 			if (id === "") return {
 				ok: false,
-				error: "缺少合法的会话 id"
+				error: "Не указан корректный id сессии"
 			};
 			let canNavigate = false;
 			try {
@@ -1796,7 +1808,7 @@ window.__ModuleLoader__.load({
 			}
 			if (!canNavigate) return {
 				ok: false,
-				error: "宿主导航服务不可用（uiWorkspace / sessions 均缺席）"
+				error: "Сервис навигации хоста недоступен (нет uiWorkspace / sessions)"
 			};
 			const navigate = () => {
 				try {
@@ -1900,7 +1912,7 @@ window.__ModuleLoader__.load({
 					};
 				},
 				set: async (field, value) => {
-					if (shared.status !== "ready" || shared.writable === false) throw new Error("设置桥不可写（describe 未就绪或宿主只读）");
+					if (shared.status !== "ready" || shared.writable === false) throw new Error("Мост настроек недоступен для записи (describe не готов или хост только для чтения)");
 					const before = keyOf(shared)[field];
 					keyOf(shared)[field] = value;
 					refresh();
@@ -1915,7 +1927,7 @@ window.__ModuleLoader__.load({
 					else {
 						keyOf(shared)[field] = before;
 						refresh();
-						throw new Error(res.error ?? "设置写入失败");
+						throw new Error(res.error ?? "Не удалось записать настройки");
 					}
 				}
 			};
@@ -2413,6 +2425,68 @@ window.__ModuleLoader__.load({
 				"card.columns.desc": "1 колонка = крупная карточка: крупнее заголовок, информация и действия всегда видны.",
 				"row.clone": "Ответвлено в новую сессию {id}",
 				"row.cloneFailed": "Не удалось ответвить"
+			,
+				"domain.all": "Все",
+				"filter.favorites": "Избранное",
+				"group.collapse": "Свернуть/развернуть группу",
+				"group.collapseAll": "Свернуть все",
+				"group.expandAll": "Развернуть все",
+				"manage.batch.archive": "Архивировать",
+				"manage.batch.confirm": "Подтвердить удаление",
+				"manage.batch.delete": "Удалить",
+				"manage.batch.unarchive": "Разархивировать",
+				"manage.batch.working": "Выполняю…",
+				"manage.done.archive": "Архивировано сессий: {n}.",
+				"manage.done.error": "Ошибка операции: {error}",
+				"manage.done.failed": " · не применено: {n} ({reason})",
+				"manage.done.pending": " · не удалось удалить {n}, оставлены в зоне tombstone (очистка скриптом tombstones)",
+				"manage.cleanup.title": "Очистка",
+				"manage.cleanup.pending": "Ожидают очистки: {n}",
+				"manage.cleanup.empty": "Остатков нет (зона tombstone пуста)",
+				"manage.cleanup.retry": "Повторить удаление",
+				"manage.cleanup.forget": "Убрать tombstone",
+				"manage.cleanup.forgot": "Убрано tombstone: {n}",
+				"manage.cleanup.copy": "Копировать команды",
+				"manage.cleanup.copied": "Скопировано",
+				"manage.cleanup.script": "Детерминированный скрипт очистки (сначала полностью выйдите из DSH, затем запустите; ниже — текущий путь установки):",
+				"manage.cleanup.commandsHint": "Только чтение = файлы не меняются; запись·обратимо = корзина / сжатие / восстановление; разрушительно = необратимо.",
+				"manage.cleanup.kind.read": "только чтение",
+				"manage.cleanup.kind.write": "запись·обратимо",
+				"manage.cleanup.kind.destroy": "разрушительно",
+				"manage.cleanup.cmd.list": "Классификация: что можно очистить, какие сессии пустые или с закодированными именами (ничего не записывает)",
+				"manage.cleanup.cmd.tombstones": "Зона tombstone: только не до конца удалённые сессии",
+				"manage.cleanup.cmd.ledger": "Журнал: история очисток / сжатия / восстановления",
+				"manage.cleanup.cmd.trash": "В корзину: сначала архивировать, затем перенести каталог сессии и кэш проекции (можно восстановить)",
+				"manage.cleanup.cmd.compact": "Сжатие по периодам: объединить в .tar.zst и очистить россыпь каталогов (можно восстановить из архива)",
+				"manage.cleanup.cmd.restore": "Восстановить: вернуть из корзины или архива по исходному пути",
+				"manage.cleanup.cmd.destroy": "Уничтожение пакета: необратимо, требуется --yes",
+				"manage.cleanup.copyOne": "Копировать",
+				"manage.done.purge": "Очищено сессий: {n}.",
+				"manage.done.restart": "Перезапустите DSH, чтобы изменения полностью отразились в боковой панели.",
+				"manage.done.unarchive": "Разархивировано сессий: {n}.",
+				"manage.group.nocwd": "(без рабочей области)",
+				"manage.hint": "Группировка по рабочей области; отметьте сессии и выполняйте пакетные действия; удаление необратимо.",
+				"manage.hint.open": "Одиночный клик только выбирает карточку, двойной — открывает сессию (случайный клик не выбросит из консоли).",
+				"manage.open.dismiss": "Закрыть подсказку",
+				"manage.open.failed": "Не удалось открыть сессию «{id}»",
+				"manage.row.openHint": "«{title}» — двойной клик для открытия сессии",
+				"manage.restartHint": "Предпочтительно используются API памяти хоста (с 0.1.7 архивация/разархивация без перезапуска); если недоступны — запись в файлы хранилища, нужен перезапуск.",
+				"manage.search": "Поиск сессий…",
+				"manage.selected": "Выбрано: {n}",
+				"manage.selectGroup": "Выбрать/снять всю группу",
+				"manage.title.pending": "Чтение заголовка…",
+				"tag.archived": "Архивировано",
+				"workspace.label": "Рабочая область",
+				"workspace.less": "Свернуть",
+				"workspace.more": "ещё {n}",
+				"row.renameEmpty": "Имя не может быть пустым",
+				"row.renameFailed": "Не удалось переименовать",
+				"row.idCopied": "UUID скопирован",
+				"row.pinFailed": "Не удалось закрепить",
+				"row.unpinFailed": "Не удалось открепить",
+				"row.archivedHint": "Для архивной сессии операция недоступна",
+				"row.openFailed": "Не удалось открыть",
+				"move.restartNeeded": "(учёт рабочей области записан только в файл; боковая панель обновится после перезапуска DSH)"
 			},
 			es: {
 				"panel.loadingSessions": "Cargando sesiones…",
@@ -2501,11 +2575,10 @@ window.__ModuleLoader__.load({
 		};
 		/** Translate with {param} interpolation; falls back to zh, then the key itself. */
 		function translate$1(locale, key, params) {
-			const raw = locale?.(key, params);
-			if (typeof raw === "string" && raw !== "" && raw !== key) return raw;
-			const template = dictionaries.zh[key] ?? key;
-			if (params === void 0) return template;
-			return template.replace(/\{(\w+)\}/gu, (_, name) => String(params[name] ?? `{${name}}`));
+			const dict = dictionaries[dispatcherLang()] || dictionaries.ru;
+			const raw = dict && typeof dict[key] === "string" ? dict[key] : (dictionaries.en && dictionaries.en[key]) || key;
+			if (params === void 0) return raw;
+			return raw.replace(/\{(\w+)\}/gu, (_, name) => String(params[name] ?? `{${name}}`));
 		}
 		// src/client/locale-registry.ts
 		/**
@@ -2969,7 +3042,7 @@ window.__ModuleLoader__.load({
 								...offset === 0 && !forceRefresh ? { resume: true } : {}
 							}, 12e4);
 							if (res.ok !== true) {
-								setError(res.error ?? "体检失败");
+								setError(res.error ?? "Ошибка проверки");
 								return;
 							}
 							if (res.cached === true) {
@@ -3022,7 +3095,7 @@ window.__ModuleLoader__.load({
 					if (res.ok === true) {
 						setDetail(res);
 						if (res.report !== void 0) reconcileRow(res.report);
-					} else setError(res.error ?? "读取体检详情失败");
+					} else setError(res.error ?? "Не удалось прочитать детали проверки");
 				}).catch((err) => setError(String(err instanceof Error ? err.message : err)));
 			};
 			const runRepair = (sessionId) => {
@@ -3039,7 +3112,7 @@ window.__ModuleLoader__.load({
 							});
 							reconcileRow(res.after);
 						}
-					} else setError(res.error ?? "处置失败");
+					} else setError(res.error ?? "Ошибка обработки");
 				}).catch((err) => setError(String(err instanceof Error ? err.message : err))).finally(() => setRepairing(false));
 			};
 			const copy = (text) => {
@@ -3067,7 +3140,7 @@ window.__ModuleLoader__.load({
 						backup: res.outcome?.backup ?? ""
 					}));
 					else if (res.ok === true) setMigrateNote(translate(t, "health.sourceMigrateNone"));
-					else setMigrateNote(translate(t, "health.sourceMigrateFail", { error: res.outcome?.error ?? res.error ?? "未知原因" }));
+					else setMigrateNote(translate(t, "health.sourceMigrateFail", { error: res.outcome?.error ?? res.error ?? "Неизвестная причина" }));
 				}).catch((err) => setError(String(err instanceof Error ? err.message : err))).finally(() => setMigrating(false));
 			};
 			const report = detail?.report ?? discharge?.after;
@@ -3706,20 +3779,20 @@ window.__ModuleLoader__.load({
 		async function togglePin(get, id, pinned) {
 			if (readArchivedIds(get).has(id)) return {
 				ok: false,
-				error: "归档会话不支持置顶"
+				error: "Для архивной сессии закрепление недоступно"
 			};
 			try {
 				const uiWorkspace = get("uiWorkspace");
 				if (pinned) {
 					if (typeof uiWorkspace?.pinSession !== "function") return {
 						ok: false,
-						error: "宿主未提供 pinSession 服务"
+						error: "Хост не предоставляет сервис pinSession"
 					};
 					await uiWorkspace.pinSession(id);
 				} else {
 					if (typeof uiWorkspace?.unpinSession !== "function") return {
 						ok: false,
-						error: "宿主未提供 unpinSession 服务"
+						error: "Хост не предоставляет сервис unpinSession"
 					};
 					await uiWorkspace.unpinSession(id);
 				}
@@ -3747,7 +3820,7 @@ window.__ModuleLoader__.load({
 			const trimmed = title.trim();
 			if (trimmed === "") return {
 				ok: false,
-				error: "名称不能为空"
+				error: "Имя не может быть пустым"
 			};
 			const viaHost = await renameViaHostRoute(id, trimmed);
 			if (viaHost.ok) return viaHost;
@@ -3777,10 +3850,10 @@ window.__ModuleLoader__.load({
 			const code = typeof res.code === "string" && res.code !== "" ? res.code : "";
 			if (code !== "") return {
 				ok: false,
-				error: res.error ?? "重命名失败",
+				error: res.error ?? "Не удалось переименовать",
 				code
 			};
-			const error = res.error ?? "重命名失败";
+			const error = res.error ?? "Не удалось переименовать";
 			if (/^HTTP \d+$/i.test(error) || /fetch|network|parse URL|invalid URL/i.test(error)) return {
 				ok: false,
 				error,
@@ -3799,19 +3872,19 @@ window.__ModuleLoader__.load({
 				const sessions = get("sessions");
 				if (typeof sessions?.using !== "function") return {
 					ok: false,
-					error: "宿主未提供 sessions.using 服务"
+					error: "Хост не предоставляет сервис sessions.using"
 				};
 				const res = await sessions.using(id, { source: "workspaceOperation" }, (r) => {
 					return r.binding.session.rename(trimmed);
 				});
 				if (res?.ok === false) return {
 					ok: false,
-					error: res.error?.message ?? "重命名失败"
+					error: res.error?.message ?? "Не удалось переименовать"
 				};
 				const renameResult = res;
 				if (renameResult?.ok === false) return {
 					ok: false,
-					error: renameResult.error?.message ?? "重命名失败"
+					error: renameResult.error?.message ?? "Не удалось переименовать"
 				};
 				return { ok: true };
 			} catch (err) {
@@ -3830,7 +3903,7 @@ window.__ModuleLoader__.load({
 				const uiWorkspace = get("uiWorkspace");
 				if (typeof uiWorkspace?.forkSession !== "function") return {
 					ok: false,
-					error: "宿主未提供 forkSession 服务"
+					error: "Хост не предоставляет сервис forkSession"
 				};
 				return new Promise((resolve) => {
 					uiWorkspace.forkSession(id, (err, childId) => {
@@ -3906,7 +3979,7 @@ window.__ModuleLoader__.load({
 		* 401 → 宿主未启用；其余取 payload.message。
 		*/
 		function openInAppFailure(status, payload) {
-			if (status === 401) return "宿主未启用『在应用中打开』";
+			if (status === 401) return "В хосте не включено «Открыть в приложении»";
 			if (payload !== null && typeof payload === "object") {
 				const msg = payload.message;
 				if (typeof msg === "string" && msg !== "") return msg;
@@ -3941,11 +4014,11 @@ window.__ModuleLoader__.load({
 		async function launchOpenInApp(app, path, fetchImpl) {
 			if (app === "") return {
 				ok: false,
-				error: "未指定应用"
+				error: "Приложение не указано"
 			};
 			if (path === "" || !isAbsolutePath(path)) return {
 				ok: false,
-				error: "路径为空或非绝对路径"
+				error: "Путь пустой или не абсолютный"
 			};
 			const doFetch = fetchImpl ?? globalThis.fetch;
 			try {
@@ -4229,7 +4302,7 @@ window.__ModuleLoader__.load({
 								} : row));
 							}
 						});
-					} else setSessionsError(res.error ?? "读取会话列表失败");
+					} else setSessionsError(res.error ?? "Не удалось прочитать список сессий");
 				});
 				return () => {
 					cancelled = true;
@@ -5761,7 +5834,7 @@ window.__ModuleLoader__.load({
 					if (sid === void 0) return [];
 					return [{
 						id: "delete",
-						label: deps.t?.("menu.deleteSession") ?? "删除会话",
+						label: translate$1(deps.t, "menu.deleteSession"),
 						icon: { key: CTX_MENU_DELETE_ICON_KEY },
 						danger: true,
 						separatorBefore: true,
@@ -5791,7 +5864,7 @@ window.__ModuleLoader__.load({
 			};
 			const off = contextMenus.register(makeDeleteContribution({
 				isVisible: () => visible,
-				t: deps.t,
+				t: (key, params) => translate$1(deps.t, key, params),
 				runDelete,
 				log: deps.log
 			}), "dsh-manage-session: ctx-menu delete row");
@@ -5850,7 +5923,7 @@ window.__ModuleLoader__.load({
 					}));
 					return [{
 						id: "move",
-						label: deps.t?.("move.menuLabel") ?? "移动到工作区",
+						label: translate$1(deps.t, "move.menuLabel"),
 						icon: { key: CTX_MENU_MOVE_ICON_KEY },
 						children,
 						run: () => {}
@@ -5887,7 +5960,7 @@ window.__ModuleLoader__.load({
 			const off = contextMenus.register(makeMoveContribution({
 				workspaces: () => workspaces,
 				cwdOf: (sid) => cwdBySession.get(sid),
-				t: deps.t,
+				t: (key, params) => translate$1(deps.t, key, params),
 				runMove: deps.runMove,
 				log: deps.log
 			}), "dsh-manage-session: ctx-menu move row");
@@ -5996,7 +6069,7 @@ window.__ModuleLoader__.load({
 					alignItems: "center"
 				},
 				dangerouslySetInnerHTML: { __html: TRASH_ICON_SVG }
-			}), (0, react.createElement)("span", { key: "label" }, armed ? t?.("menu.deleteSession.confirm") ?? "确认删除" : t?.("menu.deleteSession") ?? "删除会话")]);
+			}), (0, react.createElement)("span", { key: "label" }, armed ? translate$1(t, "menu.deleteSession.confirm") : translate$1(t, "menu.deleteSession"))]);
 		}
 		/**
 		* 移动行（legacy 线 0.1.7–0.2.1 专用）。
@@ -6069,17 +6142,17 @@ window.__ModuleLoader__.load({
 					alignItems: "center"
 				},
 				dangerouslySetInnerHTML: { __html: MOVE_ICON_SVG }
-			}), (0, react.createElement)("span", { key: "label" }, t?.("move.menuLabel") ?? "移动到工作区")]), rows === null ? null : (0, react.createElement)(MovePickerOverlay, {
+			}), (0, react.createElement)("span", { key: "label" }, translate$1(t, "move.menuLabel"))]), rows === null ? null : (0, react.createElement)(MovePickerOverlay, {
 				key: "picker",
-				title: t?.("move.menuLabel") ?? "移动到工作区",
+				title: translate$1(t, "move.menuLabel"),
 				subtitle: sessionId,
 				rows,
 				onPick: pick,
 				onCancel: () => {
 					setRows(null);
 				},
-				cancelLabel: t?.("move.close") ?? "取消",
-				emptyLabel: t?.("move.submenuEmpty") ?? "没有可用的工作区",
+				cancelLabel: translate$1(t, "move.close"),
+				emptyLabel: translate$1(t, "move.submenuEmpty"),
 				position: "fixed"
 			})]);
 		}

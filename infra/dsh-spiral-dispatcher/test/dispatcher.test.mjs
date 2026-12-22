@@ -26,6 +26,12 @@ test('client bundle: новая личность, вкладка «Очеред�
   assert.match(s, /const MANAGER_PANEL_ID = "spiral-dispatcher"/)
   assert.doesNotMatch(s, /runAutopilot|autopilot/i, 'панель не запускает автопилот')
   assert.match(s, /\/spiral-dispatcher\/api/, 'контракт API скелета сохранён')
+  assert.match(s, /dictionaries\$1\[dispatcherLang\(\)\]/)
+  assert.match(s, /dictionaries\[dispatcherLang\(\)\]/)
+  assert.match(s, /"panel\.tab\.cleanup": "Очистка"/)
+  assert.match(s, /"manage\.cleanup\.title": "Очистка"/)
+  assert.match(s, /"manage\.open\.dismiss": "Закрыть подсказку"/)
+  assert.doesNotMatch(s, /\?\? "删除会话"|\?\? "未知原因"|\?\? "确认删除"/)
 })
 
 function fakeDocument(lang = 'ru') {
