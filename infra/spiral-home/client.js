@@ -2365,9 +2365,12 @@ window.__ModuleLoader__.load({
 
     const ONLY_SPIRAL_MENU_CSS = [
       'nav [class*="panelEntry"]:not(:has(button[aria-label="Spiral UI"])):not(:has(button[aria-label="Диспетчерская"])):not(:has(button[aria-label="Dispatcher"])):not(:has(button[aria-label*="сессий"])):not(:has(button[aria-label*="Сессий"])) { display: none !important; }',
+      'nav[class*="panelList"]:has(button[aria-label="Spiral UI"]):has(button[aria-label="Диспетчерская"]) { border: 1px solid var(--dsw-alias-border-l2); border-radius: 12px; padding: 4px; }',
       'nav button[aria-label="Spiral UI"] { flex-wrap: wrap; height: auto !important; min-height: 48px; row-gap: 1px; }',
       'nav button[aria-label="Spiral UI"]::after { content: "Математика внутри"; flex-basis: 100%; padding-left: 28px; font-size: 10px; line-height: 12px; opacity: .65; }',
-      '[class*="collapsed"] nav button[aria-label="Spiral UI"]::after { display: none; }',
+      'nav button[aria-label="Диспетчерская"] { flex-wrap: wrap; height: auto !important; min-height: 40px; row-gap: 1px; }',
+      'nav button[aria-label="Диспетчерская"]::after { content: "Очередь и сессии"; flex-basis: 100%; padding-left: 28px; font-size: 10px; line-height: 12px; opacity: .65; }',
+      '[class*="collapsed"] nav button[aria-label="Spiral UI"]::after, [class*="collapsed"] nav button[aria-label="Диспетчерская"]::after { display: none; }',
       'nav [class*="moreAnchor"] { display: none !important; }',
       'nav button[aria-haspopup="menu"] { display: none !important; }',
     ].join('\n')
