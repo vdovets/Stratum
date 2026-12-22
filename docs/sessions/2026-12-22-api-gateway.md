@@ -1,10 +1,10 @@
 ---
 topic: Единый API Stratum: шлюз, OpenAPI, плагины (предложение T3)
-branch: docs/api-gateway-30
-worktree: .worktrees/api-gateway-30
-pr: нет
-status: в работе
-state: active
+branch: docs/api-gateway-close
+worktree: .worktrees/api-gateway-close
+pr: #1188
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -24,9 +24,9 @@ guards: логик 3, навигатор 3, методист 3
 ## Сомнения
 Решение ждёт ответа владельца (статус ADR `deferred`); отдельный gateway-процесс не предлагается сейчас; изменения только в docs/ledger.
 ## Публикация
-нет
+2faf2cbf
 ## Дифф
-docs/decisions/2026-12-22-sdelat-edinyy-api-na-ves-proekt-stratum-shlyuz-v.md; docs/sessions/2026-12-22-api-gateway.md; docs/program/plan.json; inbox/duty/ledger.md.
+docs/decisions/2026-12-22-sdelat-edinyy-api-na-ves-proekt-stratum-shlyuz-v.md; docs/sessions/2026-12-22-api-gateway.md; docs/knowledge-map.md; docs/program/plan.json; inbox/duty/ledger.md.
 ## Долги
 - нет; проверено: агент 2026-12-22, idea-gate --check-file ok; ADR — предложение, не изменение архитектуры.
 Простыми словами: единый API делать стоит, но не как новый монолит: у плагинов остаются свои маршруты, а сверху появляется общий контракт и вход; окончательное «да» — за владельцем.
