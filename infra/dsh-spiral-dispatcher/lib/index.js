@@ -158,7 +158,7 @@ const STEWARD_API_PREFIX = "/spiral-dispatcher/api";
 * import 摊平成 `typeof import`，产物类型里带出一串无用形状；而且版本位是
 * 发版时人手确认的字段，单测里比对一次比隐式内联更能拦住漂移。
 */
-const STEWARD_PLUGIN_VERSION = "0.1.3";
+const STEWARD_PLUGIN_VERSION = "0.2.0";
 /** 宿主服务名。 */
 const SESSION_DELETION_PROVIDER_SERVICE = "sessionDeletionProvider";
 /**

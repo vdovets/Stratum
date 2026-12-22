@@ -22,6 +22,7 @@ import { listMcpServers, toggleMcpServer, gatewayAdminBase } from './mcp-servers
 import { loadReglament } from './reglament.mjs'
 import { loadModelsHealth } from './e620.mjs'
 import { localePayload } from './i18n.mjs'
+import { registerStratumApiV1 } from './api-v1.mjs'
 
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
@@ -29,7 +30,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.12.2'
+const VERSION = '0.13.0'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -875,6 +876,15 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(i18nRoute), '@stratum/spiral-home: языковой пакет')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/i18n`)
+  registerStratumApiV1(ctx, {
+    root,
+    version: VERSION,
+    handlers: {
+      state: route.fetch,
+      i18n: i18nRoute.fetch,
+      dispatcherQueue: dispatcherRoute.fetch,
+    },
+  })
 
   ctx.logger?.info?.(`@stratum/spiral-home: маршруты ${ROUTES}/reglament, /reglament/propose и /models-health`)
 }
