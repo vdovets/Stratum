@@ -2,7 +2,7 @@
 topic: Закрытие Диспетчерской 0.2.2 (fallback учёта только offline, live)
 branch: docs/dispatcher-fallback-close-45
 worktree: .worktrees/dispatcher-fallback-close-45
-pr: нет
+pr: #1208
 status: влито
 state: archived
 last-touched: 2026-12-22

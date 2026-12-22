@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:27:36.634Z",
-  "commit": "f7a02147",
+  "generatedAt": "2026-12-22T18:28:15.278Z",
+  "commit": "7f7b199c",
   "totals": {
     "files": 2592,
-    "bytes": 24333880,
+    "bytes": 24333879,
     "byType": {
       "docs": 1196,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8887577,
+      "docs": 8887576,
       "other": 226715,
       "config": 873564,
       "code": 6048206,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "23ab3563a9581991eb3ec0979346bef4af2c1cc615b6530497d13ddf4869e01c"
+    "hash": "9c96da3e2355e0d32ff30695e546065ebd903d3ead890eb6b2fd696d90fdd9c2"
   },
   "modules": [
     {
@@ -6467,8 +6467,8 @@
     {
       "path": "docs/sessions/2026-12-22-dispatcher-fallback-close.md",
       "type": "docs",
-      "bytes": 2664,
-      "sha256": "1705b8984b82d0196d5b21d39861ca62c1631abd6f6261f39d6418b7384c1212"
+      "bytes": 2663,
+      "sha256": "fd23bd670e96197946e2eb5152a212b7ad67b837c0b3ff989d486d8dc95938ff"
     },
     {
       "path": "docs/sessions/2026-12-22-dispatcher-fallback.md",
