@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T17:55:41.919Z",
-  "commit": "52ce3e52",
+  "generatedAt": "2026-12-22T17:57:21.771Z",
+  "commit": "f8976940",
   "totals": {
-    "files": 2584,
-    "bytes": 24294263,
+    "files": 2585,
+    "bytes": 24296037,
     "byType": {
-      "docs": 1190,
+      "docs": 1191,
       "other": 36,
       "config": 296,
       "code": 530,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8863669,
+      "docs": 8865443,
       "other": 226715,
       "config": 871622,
       "code": 6038103,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "be2c6429da923e3e232b0c915172cde6ce5491a1ef0950ce92764e4efa40abcc"
+    "hash": "6a1d347245dfd19b33f5d51002dc2d44951f22d316f962418982b31b0a90d006"
   },
   "modules": [
     {
@@ -3311,8 +3311,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 122718,
-      "sha256": "f5adee98bb961ee73402c7d2c1d201160c8658be6308cdbff2c67429fdc865c8"
+      "bytes": 122755,
+      "sha256": "afe97803b047105a13d6e825f2208e93a18603d84161c0f4fbb8b6924c62e083"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6493,6 +6493,12 @@
       "type": "docs",
       "bytes": 3208,
       "sha256": "7b9ec94a1846332ecf4136f31acd1f9db643ac1a7a75b1802c36f5e4fe6aaf14"
+    },
+    {
+      "path": "docs/sessions/2026-12-22-openapi-count-fix.md",
+      "type": "docs",
+      "bytes": 1737,
+      "sha256": "7de84884ddfa53e4003c94c7d6dbd924764792c403d2f8c03735b20fe368b0ec"
     },
     {
       "path": "docs/sessions/2026-12-22-spiral-dispatcher.md",
