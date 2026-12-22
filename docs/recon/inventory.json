@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T17:19:16.846Z",
-  "commit": "5a86e2d5",
+  "generatedAt": "2026-12-22T17:20:47.570Z",
+  "commit": "f5a8e5b3",
   "totals": {
     "files": 2576,
-    "bytes": 24264310,
+    "bytes": 24264308,
     "byType": {
       "docs": 1184,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8842531,
+      "docs": 8842529,
       "other": 226715,
       "config": 868067,
       "code": 6034808,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "93596455a385550559633ba2740b97db6f6d11b337f5f0bfe7dee5389eb7f085"
+    "hash": "71f730970b9d54514695931031b70ab8412001516a9079eafabf6b8b6275fbc3"
   },
   "modules": [
     {
@@ -6443,8 +6443,8 @@
     {
       "path": "docs/sessions/2026-12-22-ioainet-subdir.md",
       "type": "docs",
-      "bytes": 3659,
-      "sha256": "37528e8789fd5cc47f75ef8e30412cfc2b6cf411fb9340f93c1c0ee9188bae47"
+      "bytes": 3658,
+      "sha256": "4a1e0a727947e0877380d11c1cb7cc354daf597b7b7a57977fc93039dcc9e2d5"
     },
     {
       "path": "docs/sessions/2026-12-22-ioainet-volume.md",
@@ -6485,8 +6485,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2310,
-      "sha256": "d32a520dd5b631cae7202558000ec046f287b5ed7b46a746b20be2f0b56ccb9f"
+      "bytes": 2309,
+      "sha256": "e76ce6a57c8e92577aba744679cca7f08f96ab396c4008aabb2bbb77c85f8326"
     },
     {
       "path": "docs/share-sheet-ios.md",

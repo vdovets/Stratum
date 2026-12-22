@@ -2,7 +2,7 @@
 topic: ioainet_io в подпапку на втором сервере, пустой /workspace, переподключение текущего dsh
 branch: docs/ioainet-subdir-35
 worktree: .worktrees/ioainet-subdir-35
-pr: нет
+pr: #1198
 status: в работе
 state: active
 last-touched: 2026-12-22
