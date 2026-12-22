@@ -2,7 +2,7 @@
 topic: Verify live сверяет установленные версии плагинов, а не только манифесты
 branch: fix/verify-installed-version-44
 worktree: .worktrees/verify-installed-44
-pr: нет
+pr: #1207
 status: в работе
 state: active
 last-touched: 2026-12-22

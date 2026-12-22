@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:21:51.034Z",
-  "commit": "67a916a3",
+  "generatedAt": "2026-12-22T18:22:44.449Z",
+  "commit": "76662112",
   "totals": {
     "files": 2591,
-    "bytes": 24328773,
+    "bytes": 24328772,
     "byType": {
       "docs": 1195,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8882942,
+      "docs": 8882941,
       "other": 226715,
       "config": 873092,
       "code": 6048206,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "909d9a2276aa67deab4cd3238215ae0f8de8cfa96e811156c87cb1f056dd1a3d"
+    "hash": "c4e7329f8f56dd31d2281d1e72fc218dc47027866c4c8813e90d48e6408c58f9"
   },
   "modules": [
     {
@@ -6539,8 +6539,8 @@
     {
       "path": "docs/sessions/2026-12-22-verify-installed.md",
       "type": "docs",
-      "bytes": 3089,
-      "sha256": "2191cf98f762d96b857f1667db3e8659fdfc7bec9475fe1fc63ecf8e2f011c64"
+      "bytes": 3088,
+      "sha256": "a811639d2dbc2a69df9a8bd7fe49f7d3fa224cf16a10d2b703e26c1a7b9da099"
     },
     {
       "path": "docs/sessions/2026-12-22-verify-live.md",
