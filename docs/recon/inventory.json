@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T13:05:30.660Z",
-  "commit": "47676f8b",
+  "generatedAt": "2026-12-22T13:14:37.558Z",
+  "commit": "6f491828",
   "totals": {
-    "files": 2565,
-    "bytes": 24210901,
+    "files": 2566,
+    "bytes": 24213381,
     "byType": {
-      "docs": 1176,
+      "docs": 1177,
       "other": 36,
       "config": 296,
       "code": 527,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8805917,
+      "docs": 8808407,
       "other": 226715,
-      "config": 866676,
+      "config": 866666,
       "code": 6024565,
       "tests": 1841757,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "c616fa677f3c3a3be56faa84e7c95f9f041fd9aaf97cba978386fce855e37783"
+    "hash": "82e9223cc8722df896ad578cf3e2070c30b83b093fb7664174922761744376ea"
   },
   "modules": [
     {
@@ -1151,8 +1151,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 135056,
-      "sha256": "a0d6198de06b98b812d2f704dc2ead5bd429d8bf0228ef734614cb79a9f4bcc7"
+      "bytes": 135110,
+      "sha256": "6872f582e74fd7b50e0ef8081974bc2b59d8e3bcab2921285bb9b455d4bbceda"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2167,6 +2167,12 @@
       "type": "docs",
       "bytes": 2981,
       "sha256": "4d4a417cf039e27fae6fea475f4819e2abbf252290dd37f3b025f8a6221c31d9"
+    },
+    {
+      "path": "docs/history/2026-12-22-api-v1.md",
+      "type": "docs",
+      "bytes": 2241,
+      "sha256": "79d413243c091d12577f4b25a8bdbc10ba363aac7a6111fa5f47acf34292500b"
     },
     {
       "path": "docs/history/2026-12-22-dispatcher-risk-hardening.md",
@@ -3281,8 +3287,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 119389,
-      "sha256": "a998eb5c83a74e6fca6224cf6a44e8af9420f8d60639f7e9489854d0782762fc"
+      "bytes": 119434,
+      "sha256": "cf8467205a2f96fa6ccfa4dbe9c097bc2467f83d93c6eb386e25addb9c5bfaa9"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3443,8 +3449,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 92830,
-      "sha256": "0d034e7262ae5f5549a7cae942979f0c78df11e620052b68c6a75b12c1925fcc"
+      "bytes": 92820,
+      "sha256": "bcf94f2c6a36a43321cdfb78013346de31bb4ae4ff7afa6011d9009aac73d50e"
     },
     {
       "path": "docs/program/README.md",
@@ -6389,8 +6395,8 @@
     {
       "path": "docs/sessions/2026-12-22-api-v1.md",
       "type": "docs",
-      "bytes": 3331,
-      "sha256": "a97e8496f65a30f755becf55f7865724c41f4c7201e1957d571f1558d422a9b4"
+      "bytes": 3570,
+      "sha256": "19dc4b81e58b9828763982f465c383280b5cda630b1f3036e5607facfe948cdb"
     },
     {
       "path": "docs/sessions/2026-12-22-dispatcher-risk-hardening.md",
@@ -6437,8 +6443,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2235,
-      "sha256": "8c496c72d466c2ca82f444ecc4799517ad3a398471c45948132cb59bbbb8455e"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6467,8 +6473,8 @@
     {
       "path": "docs/spiral-ui-plan.md",
       "type": "docs",
-      "bytes": 33563,
-      "sha256": "8f7954f7cc56b780cc97477015dcd1ff35bd526979d774709740d06a2feb2dba"
+      "bytes": 33645,
+      "sha256": "0d7069baee508fa359a9d6d3aa500fa6da5fa1cef7018d8cb0e2f154d25320dc"
     },
     {
       "path": "docs/spiral/beacons.md",
