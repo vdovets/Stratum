@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T16:52:36.442Z",
-  "commit": "ce94692f",
+  "generatedAt": "2026-12-22T16:53:19.309Z",
+  "commit": "2779e8b1",
   "totals": {
     "files": 2575,
-    "bytes": 24261552,
+    "bytes": 24256528,
     "byType": {
       "docs": 1183,
       "other": 36,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8836080,
+      "docs": 8835871,
       "other": 226715,
-      "config": 872547,
+      "config": 867732,
       "code": 6034021,
       "tests": 1846918,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6b98d0d45609b8adf9573792937692aee93f7a3e3d6c7ac8b5c160055218e4bb"
+    "hash": "ed0ff26e846ba71489471b46b3cca234c0108007c6395ea20b368b659d08fd2d"
   },
   "modules": [
     {
@@ -3467,8 +3467,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 98077,
-      "sha256": "7added47a6d31df57b677544003f604fdf3829aaeb190faf3cbcb56b1185b443"
+      "bytes": 93262,
+      "sha256": "4f7655daff86c4b14645769c2bd9ad06b00df06837c4276ffbab56673157cc51"
     },
     {
       "path": "docs/program/README.md",
@@ -6443,8 +6443,8 @@
     {
       "path": "docs/sessions/2026-12-22-ioainet-volume.md",
       "type": "docs",
-      "bytes": 3565,
-      "sha256": "ebc67d6f9423a5abc4c3fe1c0203c0dea7df27570fb4d19f48166a1e6151314b"
+      "bytes": 3569,
+      "sha256": "9afbbb4c87b2222da35916839cbb16158a545dddb3f1e53eb7985f1723aaff17"
     },
     {
       "path": "docs/sessions/2026-12-22-journal-release.md",
@@ -6479,8 +6479,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2501,
-      "sha256": "ce7d170be197fe0cea5e0fad9b358a848b51f7a52784edadeba28f074058a7b6"
+      "bytes": 2288,
+      "sha256": "c342659e9f4b436f23be6910e05005a8422a35e36f59e805483fc6ecfd24dc96"
     },
     {
       "path": "docs/share-sheet-ios.md",
