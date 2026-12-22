@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T07:31:32.913Z",
-  "commit": "22a059b3",
+  "generatedAt": "2026-12-22T07:33:11.826Z",
+  "commit": "e9e7f1a8",
   "totals": {
     "files": 2558,
-    "bytes": 24190385,
+    "bytes": 24190383,
     "byType": {
       "docs": 1175,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8800224,
+      "docs": 8800222,
       "other": 226715,
       "config": 864577,
       "code": 6016794,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fd045209181a6a8cb7b9b3aef995b46f1b14023441109e6f61cc0d19c0b41453"
+    "hash": "ef90dceea4f3782fea586dc2ca65f50cb2153fdbf6f66eb5c4d216be7c8b280a"
   },
   "modules": [
     {
@@ -6383,8 +6383,8 @@
     {
       "path": "docs/sessions/2026-12-22-api-gateway.md",
       "type": "docs",
-      "bytes": 3458,
-      "sha256": "59b30dc16a74cb2807fedc264ecda8337064f01324eeadf6aee7baf87b374a06"
+      "bytes": 3456,
+      "sha256": "0bd0f72943e68cf3c9d4a31462bf2cf69fbc71ec8520199473de939884c33779"
     },
     {
       "path": "docs/sessions/2026-12-22-dispatcher-risk-hardening.md",
