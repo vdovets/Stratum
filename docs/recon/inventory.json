@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:32:44.767Z",
-  "commit": "410615ab",
+  "generatedAt": "2026-12-22T18:33:23.460Z",
+  "commit": "fc640aa9",
   "totals": {
     "files": 2594,
-    "bytes": 24350076,
+    "bytes": 24350074,
     "byType": {
       "docs": 1198,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8896664,
+      "docs": 8896662,
       "other": 226715,
       "config": 874144,
       "code": 6052925,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8bfc14ec1f11aebb5a9f2c190c7c4cc523149bd3905f727499963a70a96908ec"
+    "hash": "3c793bcb9e9456f306b6fa69bd1c94e970c1f45edb0c5c81ce4d47d3cc725b3d"
   },
   "modules": [
     {
@@ -6521,8 +6521,8 @@
     {
       "path": "docs/sessions/2026-12-22-memory-lexical.md",
       "type": "docs",
-      "bytes": 2935,
-      "sha256": "a11d0dc65d81e3cfda18ecbb64dfa56cab525d4a6e39f1be578a5e9ede08a1e6"
+      "bytes": 2934,
+      "sha256": "11245d2f948b4c83b79521ac69bccb769e8a30fcaef3ab5e65e4825eb6fb4473"
     },
     {
       "path": "docs/sessions/2026-12-22-openapi-count-fix.md",
@@ -6569,8 +6569,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2253,
-      "sha256": "34c16dd01403a2cbb07f4b75948528a44d07930043eab1c28d5ae1864643656b"
+      "bytes": 2252,
+      "sha256": "c016b153f8e07aae7c0d5ebdcab0e1a87b68de5593183dbdbc2bf3d2aa0e9fe8"
     },
     {
       "path": "docs/share-sheet-ios.md",

@@ -2,7 +2,7 @@
 topic: P3 BM25 — CJK-биграммы и латинская диакритика в memory-search
 branch: feat/memory-cjk-47
 worktree: .worktrees/memory-cjk-47
-pr: нет
+pr: #1210
 status: в работе
 state: active
 last-touched: 2026-12-22
