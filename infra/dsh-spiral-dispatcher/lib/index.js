@@ -158,7 +158,7 @@ const STEWARD_API_PREFIX = "/spiral-dispatcher/api";
 * import 摊平成 `typeof import`，产物类型里带出一串无用形状；而且版本位是
 * 发版时人手确认的字段，单测里比对一次比隐式内联更能拦住漂移。
 */
-const STEWARD_PLUGIN_VERSION = "0.1.2";
+const STEWARD_PLUGIN_VERSION = "0.1.3";
 /** 宿主服务名。 */
 const SESSION_DELETION_PROVIDER_SERVICE = "sessionDeletionProvider";
 /**
@@ -1325,7 +1325,7 @@ function isSafeChild(root, target, depth) {
 	return rel.split(sep).filter((part) => part !== "").length === depth;
 }
 /** 单次清理的最大 id 数（与 prune 一致）。 */
-const MAX_PURGE_IDS = 5e3;
+const MAX_PURGE_IDS = 100;
 /**
 * `session-history-purge`：**真删除**归档会话的磁盘实体，并连带取消其归档状态。
 * @param payload - `{ sessionIds: string[] }`。
@@ -1333,6 +1333,70 @@ const MAX_PURGE_IDS = 5e3;
 * @param options - `dshHome` 必填；`searchPaths` 可选覆盖。
 * @returns 清理条数、释放字节数与逐条失败。
 */
+/**
+* Проверка перед удалением: только архивные, не открытые и без активной работы.
+* Возвращает список блокеров; пустой список = можно удалять.
+*/
+async function collectPurgeBlockers(runtime, ids, mem) {
+	const sessions = runtime.ctx?.get?.("sessions");
+	let archived = /* @__PURE__ */ new Set();
+	if (Array.isArray(mem?.archivedSessionIds)) archived = new Set(mem.archivedSessionIds);
+	else try {
+		const read = readArchiveSet(void 0, storagePathsFor(runtime.dshHome));
+		archived = new Set(read.ids ?? []);
+	} catch {}
+	const blockers = [];
+	for (const id of ids) {
+		const tomb = runtime.tombstones?.get?.(id);
+		const pendingCleanup = tomb?.state === "pending-cleanup";
+		if (!archived.has(id) && !pendingCleanup) {
+			blockers.push({
+				sessionId: id,
+				reason: "сессия не в архиве: сначала архивируйте"
+			});
+			continue;
+		}
+		let live;
+		try {
+			live = sessions?.get?.(id);
+		} catch {}
+		if (live !== void 0 && live !== null) {
+			blockers.push({
+				sessionId: id,
+				reason: "сессия открыта: закройте её перед удалением"
+			});
+			continue;
+		}
+		let kinds;
+		try {
+			kinds = await readActivity(runtime, id);
+		} catch (err) {
+			blockers.push({
+				sessionId: id,
+				reason: `ошибка проверки активности: ${messageOf(err)}`
+			});
+			continue;
+		}
+		if (Array.isArray(kinds) && kinds.length > 0) blockers.push({
+			sessionId: id,
+			reason: "у сессии ещё есть активная работа"
+		});
+	}
+	return blockers;
+}
+/** Аудит удаления/предпросмотра — JSONL рядом с хранилищем, best-effort. */
+function appendPurgeAudit(runtime, entry) {
+	try {
+		if (typeof runtime.dshHome !== "string" || runtime.dshHome === "") return;
+		mkdirSync(join(runtime.dshHome, "storages"), { recursive: true });
+		appendFileSync(join(runtime.dshHome, "storages", "spiral-dispatcher-audit.jsonl"), JSON.stringify({
+			ts: (/* @__PURE__ */ new Date()).toISOString(),
+			...entry
+		}) + "\n");
+	} catch (err) {
+		runtime.log?.(`purge audit failed: ${messageOf(err)}`);
+	}
+}
 function purgeHistory(payload, log, options) {
 	const dshHome = options?.dshHome;
 	if (dshHome === void 0 || dshHome === "") return {
@@ -5331,33 +5395,52 @@ async function handleMethod(method, payload, runtime) {
 		return pruned;
 	}
 	if (method === "session-history-purge") {
-		const ids = validSessionIds((payload ?? {}).sessionIds);
+		const request = payload ?? {};
+		const ids = validSessionIds(request.sessionIds);
 		if (ids === void 0) return {
 			ok: false,
 			error: "не указан массив sessionIds"
 		};
+		if (ids.length > MAX_PURGE_IDS) return {
+			ok: false,
+			error: `за один раз можно очистить максимум ${MAX_PURGE_IDS}`
+		};
 		const mem = runtime.registry();
-		const archivedNow = new Set(mem?.archivedSessionIds ?? []);
-		const archivedBy = [];
-		const archiveFailures = [];
-		if (mem?.archiveSession !== void 0) {
-			for (const id of ids) {
-				if (archivedNow.has(id)) {
-					archivedBy.push(id);
-					continue;
-				}
-				try {
-					await archiveWithActivity(mem, id);
-					archivedBy.push(id);
-				} catch (err) {
-					archiveFailures.push({
-						sessionId: id,
-						reason: String(err instanceof Error ? err.message : err)
-					});
-				}
-			}
-			runtime.titles?.invalidateAll();
+		const blockers = await collectPurgeBlockers(runtime, ids, mem);
+		if (request.dryRun === true) {
+			appendPurgeAudit(runtime, {
+				action: "purge-preview",
+				ids,
+				blockers
+			});
+			return {
+				ok: true,
+				dryRun: true,
+				requested: ids.length,
+				eligible: ids.length - blockers.length,
+				blockers,
+				requiresConfirm: true
+			};
 		}
+		if (blockers.length > 0) {
+			appendPurgeAudit(runtime, {
+				action: "purge-blocked",
+				ids,
+				blockers
+			});
+			return {
+				ok: false,
+				error: `удаление заблокировано: ${blockers.length} из ${ids.length} — ${blockers[0].reason}`,
+				blocked: blockers
+			};
+		}
+		if (request.confirm !== true) return {
+			ok: false,
+			error: "удаление требует явного подтверждения (confirm:true)",
+			requiresConfirm: true
+		};
+		const archivedBy = Array.isArray(mem?.archivedSessionIds) ? ids.filter((id) => mem.archivedSessionIds.includes(id)) : [];
+		const archiveFailures = [];
 		const detached = [];
 		for (const id of ids) if (await forgetLiveSession(runtime, id)) detached.push(id);
 		const identities = /* @__PURE__ */ new Map();
@@ -5435,7 +5518,7 @@ async function handleMethod(method, payload, runtime) {
 			}
 			runtime.titles?.invalidate(ids);
 			const { pendingCleanup } = settleTombstones();
-			return {
+			const result = {
 				ok: true,
 				purged: succeeded.length,
 				freedBytes,
@@ -5446,6 +5529,15 @@ async function handleMethod(method, payload, runtime) {
 				...failures.length === 0 ? {} : { failures },
 				...archiveFailures.length === 0 ? {} : { archiveFailures }
 			};
+			appendPurgeAudit(runtime, {
+				action: "purge",
+				ids,
+				purged: result.purged,
+				pendingCleanup: result.pendingCleanup ?? [],
+				failures: result.failures ?? [],
+				archivedFirst: archivedBy
+			});
+			return result;
 		}
 		const purged = purgeHistory(payload, runtime.log, {
 			dshHome: runtime.dshHome,
@@ -5453,13 +5545,22 @@ async function handleMethod(method, payload, runtime) {
 		});
 		if (purged.ok) runtime.titles?.invalidate(ids);
 		const { pendingCleanup } = settleTombstones();
-		return {
+		const result = {
 			...purged,
 			archivedFirst: archivedBy,
 			detached,
 			...pendingCleanup.length === 0 ? {} : { pendingCleanup },
 			...archiveFailures.length === 0 ? {} : { archiveFailures }
 		};
+		appendPurgeAudit(runtime, {
+			action: "purge",
+			ids,
+			purged: result.purged ?? 0,
+			pendingCleanup: result.pendingCleanup ?? [],
+			failures: result.failures ?? [],
+			archivedFirst: archivedBy
+		});
+		return result;
 	}
 	if (method === "session-history-favorites-list") return {
 		ok: true,
