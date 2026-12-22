@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T19:20:12.159Z",
-  "commit": "72a747f2",
+  "generatedAt": "2026-12-22T20:03:17.607Z",
+  "commit": "9a743909",
   "totals": {
-    "files": 2612,
-    "bytes": 24412966,
+    "files": 2614,
+    "bytes": 24421876,
     "byType": {
-      "docs": 1204,
+      "docs": 1206,
       "other": 36,
       "config": 304,
       "code": 534,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8925475,
+      "docs": 8933757,
       "other": 226715,
-      "config": 882245,
+      "config": 882873,
       "code": 6070387,
       "tests": 1862873,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ecdc44d318dca4bad48ada6b1747b4c8e33fa64249cd7236b9dc636386110eec"
+    "hash": "3a732c16ee0024476244f488adb6aebe66893c77a092f6edf987f365dd4bfb86"
   },
   "modules": [
     {
@@ -2181,6 +2181,12 @@
       "sha256": "4d4a417cf039e27fae6fea475f4819e2abbf252290dd37f3b025f8a6221c31d9"
     },
     {
+      "path": "docs/history/2026-12-22-api-v1-approval.md",
+      "type": "docs",
+      "bytes": 4369,
+      "sha256": "0ca156ee765c34caffac14dd64bb21a4a8293a3db09ecb1bf987abf4b39485ba"
+    },
+    {
       "path": "docs/history/2026-12-22-api-v1.md",
       "type": "docs",
       "bytes": 4428,
@@ -3317,8 +3323,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 130954,
-      "sha256": "33999bf977de5db72069a4479db2fa997a7c9272d30af635ae21c89f07ca866f"
+      "bytes": 130923,
+      "sha256": "593d323a188ce761281767c4a2405ebc7ca532eca610aece91c751bc7be4e1bb"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3479,8 +3485,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 98589,
-      "sha256": "de2faccb85fcbb05738996ecf4c45be51d170b0668f42fc901a424886d308fea"
+      "bytes": 99217,
+      "sha256": "e0aaf4943b975f2f00601ef17748e5b0711d073ab3856d259433bb57711d0966"
     },
     {
       "path": "docs/program/README.md",
@@ -6423,10 +6429,16 @@
       "sha256": "19bd41c15e89362809049730950d46e709eb9d721c05c7b4305c40e11e4d267c"
     },
     {
+      "path": "docs/sessions/2026-12-22-api-v1-close.md",
+      "type": "docs",
+      "bytes": 3970,
+      "sha256": "69c8321e84aa031932c5724b16ca4268e58a7a68448e7c5d2b6af0f960d7ab89"
+    },
+    {
       "path": "docs/sessions/2026-12-22-api-v1-proxy.md",
       "type": "docs",
-      "bytes": 4444,
-      "sha256": "7e618472e0d8641cb06ff1bcd45d370ba125b1a632418f2d0b0ac00085b120c5"
+      "bytes": 4529,
+      "sha256": "ee9f267d1fd064987dc5f2e59903e46ed084fce7e71d8dcea7fcf3b3cb16c5f1"
     },
     {
       "path": "docs/sessions/2026-12-22-api-v1-stage2-close.md",
@@ -6443,8 +6455,8 @@
     {
       "path": "docs/sessions/2026-12-22-api-v1-write.md",
       "type": "docs",
-      "bytes": 4311,
-      "sha256": "59f15ac45de427bf5f43466f80714869e62b497ebe1c606795994729603be1f2"
+      "bytes": 4386,
+      "sha256": "fbd40168b5325aaa932573720e58ed0314f28876a911828b5df58510af569483"
     },
     {
       "path": "docs/sessions/2026-12-22-api-v1.md",
@@ -6605,8 +6617,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2250,
-      "sha256": "8be41a9b3386ef53685b464f4efcb34f1b44e4dc97013c657386fe0c8fc3ab9d"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",
