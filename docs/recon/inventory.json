@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:46:47.997Z",
-  "commit": "f5914de4",
+  "generatedAt": "2026-12-22T18:49:56.010Z",
+  "commit": "69f5bbd5",
   "totals": {
-    "files": 2597,
-    "bytes": 24367615,
+    "files": 2599,
+    "bytes": 24373525,
     "byType": {
-      "docs": 1201,
+      "docs": 1203,
       "other": 36,
       "config": 296,
       "code": 531,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8909195,
+      "docs": 8914733,
       "other": 226715,
-      "config": 875007,
+      "config": 875379,
       "code": 6056077,
       "tests": 1855350,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2424f40655534d41a9202a90ccb7e0f760c4354f9da49d169d22c3759ea78a49"
+    "hash": "87f55b8dace27fd8a9f431f52b9e50ac1531e3072407d558c9eb7fb3056ed381"
   },
   "modules": [
     {
@@ -2211,6 +2211,12 @@
       "sha256": "65aebf43fdd5461b8ed06c52710fe44454c0dd4f8d5f1ad77969587dfbcab5f0"
     },
     {
+      "path": "docs/history/2026-12-22-p3-ui-optimistic.md",
+      "type": "docs",
+      "bytes": 2554,
+      "sha256": "a39d131a3af3f60ce5a665b2fa1947c505503dec2a180af200bb2956e5f81062"
+    },
+    {
       "path": "docs/history/2026-12-22-spiral-dispatcher.md",
       "type": "docs",
       "bytes": 6811,
@@ -3311,8 +3317,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 127954,
-      "sha256": "43fa3798bdc07c5433327fd83d4cf7948a3ae2fd6ced5f9738bd3b5d417fba5b"
+      "bytes": 127957,
+      "sha256": "0723a87839d569036ed0f01f4694fe3b31291e3c401cd0563ee80bbb668f054b"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3473,8 +3479,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 97306,
-      "sha256": "be2d4961c2feed07ac72a4421f6e78a4deae5e81ce6be939ed4fe9f1d4fcfb68"
+      "bytes": 97678,
+      "sha256": "e155e6efd74f73ead0e653033f694381b2a5192a4cc4662de1f114605944fda4"
     },
     {
       "path": "docs/program/README.md",
@@ -6491,8 +6497,8 @@
     {
       "path": "docs/sessions/2026-12-22-dispatcher-optimistic.md",
       "type": "docs",
-      "bytes": 3616,
-      "sha256": "bdbbc1e6ac05535dc4daaae96f1c1b3f5bc956f10f8390b9b61573cd1c3fb086"
+      "bytes": 3628,
+      "sha256": "975a5a28c4e65cc13f87742469508447fe8c7ca21741318e235cdbad614f8d91"
     },
     {
       "path": "docs/sessions/2026-12-22-dispatcher-risk-hardening.md",
@@ -6545,8 +6551,14 @@
     {
       "path": "docs/sessions/2026-12-22-p3-ui-lang.md",
       "type": "docs",
-      "bytes": 3440,
-      "sha256": "e16a85cd01ccf6b7066328d7356fda05a660ae05383a9afc204ffb30264be3ad"
+      "bytes": 3567,
+      "sha256": "e986c4087a1e05ed27c16c6f3ec938badfc559ee1e00814128e2c6826e482c0c"
+    },
+    {
+      "path": "docs/sessions/2026-12-22-p3-ui-optimistic-close.md",
+      "type": "docs",
+      "bytes": 3014,
+      "sha256": "3168b96ba3a57064380cf67f4383963531d37f5ae74e75f9fd3ea900a56dd914"
     },
     {
       "path": "docs/sessions/2026-12-22-spiral-dispatcher.md",
@@ -6587,8 +6599,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2236,
-      "sha256": "1abfbfe16f4a263605c015fe36d553788f3c519c25cd4f796a7f3c07f0c4deee"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",

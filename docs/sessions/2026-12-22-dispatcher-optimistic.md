@@ -3,8 +3,8 @@ topic: Диспетчерская 0.2.3 — optimistic version настроек 
 branch: feat/dispatcher-optimistic-49
 worktree: .worktrees/dispatcher-optimistic-49
 pr: #1212
-status: handoff
-state: waiting
+status: выложено
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -25,7 +25,7 @@ guards: логик 3, навигатор 3, методист 3
 - `node --test infra/dsh-spiral-dispatcher/test/*.test.mjs` — 12/12; `node --check lib/index.js`; `node scripts/pr-ready.mjs`, `check-secrets.sh` — чисто.
 - Live-выкладка 0.2.3 — после мержа: `dsh-install-plugins.sh <stamp> dsh-spiral-dispatcher`, рестарт DSH, verify.
 ## Публикация
-нет
+626489dd
 ## Дифф
 infra/dsh-spiral-dispatcher/{lib/index.js,lib/client.js,package.json,api/manifest.json,CHANGELOG.md,test/dispatcher.test.mjs}; docs/{portal/plugins.md,program/plan.json,sessions/2026-12-22-dispatcher-optimistic.md}.
 ## Долги
