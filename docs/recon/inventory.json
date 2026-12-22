@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:30:15.866Z",
-  "commit": "d09e8113",
+  "generatedAt": "2026-12-22T18:30:51.869Z",
+  "commit": "d1797ccd",
   "totals": {
     "files": 2593,
-    "bytes": 24344559,
+    "bytes": 24344557,
     "byType": {
       "docs": 1197,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8892582,
+      "docs": 8892580,
       "other": 226715,
       "config": 873790,
       "code": 6052294,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1acefbd16e27543b6d5008ada0f11e1d77cb1fc6de4a0722c246e181d424e7be"
+    "hash": "6dbb34f5136a0993ed27d1c3069a30b6bcbcdc725c01fc6b35f05ab88a105645"
   },
   "modules": [
     {
@@ -6455,8 +6455,8 @@
     {
       "path": "docs/sessions/2026-12-22-content-translations.md",
       "type": "docs",
-      "bytes": 3206,
-      "sha256": "c17ac0121bdd7ca31cfcfdfe39bc0b2b8ad504850f8d8495a12fb6dcc8706026"
+      "bytes": 3205,
+      "sha256": "62545df52558ba35a09aafe191b18421476338ec72c49ab89885876f74c265e9"
     },
     {
       "path": "docs/sessions/2026-12-22-core-language-close.md",
@@ -6563,8 +6563,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2311,
-      "sha256": "a92eb67357a457c3d62c0e992b2926f2fcd37db2e5256fb42be772aeb56a2672"
+      "bytes": 2310,
+      "sha256": "fa546c4ca6a77e7ff726bc5a21d48b3e2043c1c1bd7777437295599dd829f077"
     },
     {
       "path": "docs/share-sheet-ios.md",

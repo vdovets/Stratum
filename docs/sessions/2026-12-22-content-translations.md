@@ -2,7 +2,7 @@
 topic: P3 переводы с пометкой — реестр source→translation с sha1 и проверкой устаревания
 branch: feat/content-translations-46
 worktree: .worktrees/content-translations-46
-pr: нет
+pr: #1209
 status: в работе
 state: active
 last-touched: 2026-12-22

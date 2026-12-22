@@ -22,6 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| P3 переводы с пометкой — реестр source→translation с sha1 и проверкой устаревания | `feat/content-translations-46` | `.worktrees/content-translations-46` | нет | в работе | 2026-12-22 |
+| P3 переводы с пометкой — реестр source→translation с sha1 и проверкой устаревания | `feat/content-translations-46` | `.worktrees/content-translations-46` | #1209 | в работе | 2026-12-22 |
 | журнал — ночной выпуск 2026-12-22 00:00 (2 статьи: страж сессий и закрытие E6) | `journal/2026-12-22-00` | `.worktrees/journal-2026-12-22-00` | — | ждёт ревью | 2026-12-22 |
 <!-- sessions:end -->
