@@ -4596,6 +4596,49 @@ const HEALTH_METHODS = [
 	"session-health-repair",
 	"session-health-source-migrate"
 ];
+/** Мутирующие методы: одновременно только одна операция записи на плагин. */
+const MUTATION_METHODS = [
+	"session-history-archive",
+	"session-history-prune",
+	"session-history-purge",
+	"session-history-favorite-set",
+	"session-tombstone-forget",
+	"session-rename",
+	"session-move-workspace",
+	"session-move-batch",
+	"session-health-repair",
+	"session-health-source-migrate",
+	"settings-mutate"
+];
+const MUTATION_LEASE_MS = 5 * 60_000;
+/**
+* @param runtime - 运行时依赖 (lease живёт в runtime, не в модуле).
+* @param method - имя мутирующего метода.
+* @param run - операция записи.
+* @returns результат run или ok:false busy при активной аренде.
+*/
+async function withMutationLease(runtime, method, run) {
+	const now = Date.now();
+	const current = runtime.mutationLease;
+	if (current !== void 0 && current.until > now) return {
+		ok: false,
+		code: "busy",
+		busy: true,
+		method: current.method,
+		error: `выполняется другая операция записи (${current.method}); повторите позже`
+	};
+	const lease = {
+		method,
+		at: new Date(now).toISOString(),
+		until: now + MUTATION_LEASE_MS
+	};
+	runtime.mutationLease = lease;
+	try {
+		return await run();
+	} finally {
+		if (runtime.mutationLease === lease) runtime.mutationLease = void 0;
+	}
+}
 /** 依据开关判定某方法是否启用。 */
 function methodEnabled(method, config) {
 	if (method === "session-catalog" || method === "session-catalog-stream") return config.enabled !== false;
@@ -4909,6 +4952,12 @@ async function renameSessionViaHost(runtime, payload) {
 	if (title.trim() === "") return {
 		ok: false,
 		error: "имя не может быть пустым"
+	};
+	const kinds = await readActivity(runtime, sessionId);
+	if (Array.isArray(kinds) && kinds.length > 0) return {
+		ok: false,
+		code: "session-busy",
+		error: `сессия сейчас выполняется (${kinds.join(", ")}); переименование отложено`
 	};
 	const controller = runtime.ctx?.get("sessionController");
 	const rename = controller?.session?.rename;
@@ -5300,6 +5349,10 @@ function configSnapshotProjection(config) {
 	} };
 }
 async function handleMethod(method, payload, runtime) {
+	if (MUTATION_METHODS.includes(method)) return await withMutationLease(runtime, method, () => handleMethodInner(method, payload, runtime));
+	return await handleMethodInner(method, payload, runtime);
+}
+async function handleMethodInner(method, payload, runtime) {
 	const config = runtime.config();
 	const settingsMethods = method === "settings-describe" || method === "settings-mutate";
 	if (![

@@ -302,3 +302,48 @@ test('host: purge только для архивных/закрытых, dry-run
   assert.equal(dryArch.eligible, 1)
   assert.ok(existsSync(join(home, 'storages', 'spiral-dispatcher-audit.jsonl')), 'аудит должен быть записан')
 })
+
+test('host: lease мутаций — одна запись одновременно, busy и освобождение', async () => {
+  let release
+  const gate = new Promise((resolve) => { release = resolve })
+  let calls = 0
+  const rename = async () => { calls += 1; if (calls === 1) await gate; return { title: 'T' } }
+  const runtime = {
+    config: () => ({ enabled: true, historyFiles: true, healthCheck: true }),
+    ctx: {
+      get: (name) => (name === 'sessionController' ? { session: { rename } } : undefined),
+      waterfall: { call: async () => [] },
+    },
+    titles: { invalidate() {} },
+    mutationLease: undefined,
+  }
+  const first = host.handleMethod('session-rename', { sessionId: 's1', title: 'T' }, runtime)
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  const second = await host.handleMethod('session-rename', { sessionId: 's2', title: 'T2' }, runtime)
+  assert.equal(second.ok, false)
+  assert.equal(second.code, 'busy')
+  assert.equal(second.method, 'session-rename')
+  release()
+  assert.equal((await first).ok, true)
+  const third = await host.handleMethod('session-rename', { sessionId: 's3', title: 'T3' }, runtime)
+  assert.equal(third.ok, true)
+  assert.equal(runtime.mutationLease, undefined)
+})
+
+test('host: rename не трогает активную сессию по session-activity', async () => {
+  let called = false
+  const runtime = {
+    config: () => ({ enabled: true, historyFiles: true, healthCheck: true }),
+    ctx: {
+      get: (name) => (name === 'sessionController' ? { session: { rename: async () => { called = true; return {} } } } : undefined),
+      waterfall: Object.assign(async () => {}, { call: async () => [{ kind: 'run' }] }),
+    },
+    titles: { invalidate() {} },
+    mutationLease: undefined,
+  }
+  const res = await host.handleMethod('session-rename', { sessionId: 's-active', title: 'x' }, runtime)
+  assert.equal(res.ok, false)
+  assert.equal(res.code, 'session-busy')
+  assert.equal(called, false)
+  assert.equal(runtime.mutationLease, undefined)
+})
