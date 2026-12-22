@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T17:47:11.746Z",
-  "commit": "93d08eb1",
+  "generatedAt": "2026-12-22T17:52:04.566Z",
+  "commit": "eb77dc6f",
   "totals": {
-    "files": 2579,
-    "bytes": 24280761,
+    "files": 2583,
+    "bytes": 24292202,
     "byType": {
-      "docs": 1187,
+      "docs": 1189,
       "other": 36,
       "config": 296,
-      "code": 529,
-      "tests": 326,
+      "code": 530,
+      "tests": 327,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8855184,
+      "docs": 8861742,
       "other": 226715,
-      "config": 870846,
-      "code": 6035262,
-      "tests": 1847483,
+      "config": 871488,
+      "code": 6038103,
+      "tests": 1848883,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6795c13481a9f27c8d18f95daffb46d3ce92fad6b7e66923a158fead071b30e9"
+    "hash": "0fbd14f6862297750375dc816e7e72cff2393cb484373d971c38d6f2be68532a"
   },
   "modules": [
     {
@@ -901,6 +901,12 @@
       "type": "docs",
       "bytes": 84641,
       "sha256": "86914e62664bd6b44c175f95e19f2046f2131b2fedd42adb3af4be2d22e18b10"
+    },
+    {
+      "path": "docs/core-language.md",
+      "type": "docs",
+      "bytes": 2302,
+      "sha256": "0e94221a08725ccca2a545f1048ea8c3d34c3c72ef5b769a14bc66bc52a1376a"
     },
     {
       "path": "docs/crypto-collector.md",
@@ -2741,8 +2747,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 188913,
-      "sha256": "a7e4c49418e86a1d182dec3c1832119fd5414c9e87a42dcbd5c029f454fc5bdd"
+      "bytes": 189432,
+      "sha256": "8c0ed65b6d2c5a10ae444a0608b7ce9651572e464c2926a8a0a33bc4be0b2cb1"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3305,8 +3311,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 122002,
-      "sha256": "fc40d842daf1eb38744b30d3bc7b6122b6e56c4a38e49be5f80817deeee1b625"
+      "bytes": 122718,
+      "sha256": "f5adee98bb961ee73402c7d2c1d201160c8658be6308cdbff2c67429fdc865c8"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3467,8 +3473,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 94043,
-      "sha256": "888bbf70b3e37cf5a273256a79ab3dd06a243c140daaf7b5f7e2d1600706855d"
+      "bytes": 94229,
+      "sha256": "b6cc89715e79f35eaa41b94e1524ad9dbb9a6de4ebee43730904849e559b3ba5"
     },
     {
       "path": "docs/program/README.md",
@@ -4061,8 +4067,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 117091,
-      "sha256": "aa6e8dc8c7ab21cb85b672c8ec67caf5ab9fba7a3edde0918347b74165e84af1"
+      "bytes": 117547,
+      "sha256": "05cfd041a6a12eef8d92fc2661dda724a0a16ae9d88ef1e90e6aa41ee9d1a0d8"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6413,8 +6419,8 @@
     {
       "path": "docs/sessions/2026-12-22-api-v1-stage2-close.md",
       "type": "docs",
-      "bytes": 3042,
-      "sha256": "261579e08bb6ed7c47ca738e9252e52677d1bc0f978cca10e632c7b267b86598"
+      "bytes": 3041,
+      "sha256": "a1ff171d265a49231093712d9780a4e990f6bedef78cc9eee7626d2bbb3a4373"
     },
     {
       "path": "docs/sessions/2026-12-22-api-v1-stage2.md",
@@ -6439,6 +6445,12 @@
       "type": "docs",
       "bytes": 3447,
       "sha256": "deffc00d0d59f9fe812af431a0c5ec48906cdf49089b6a12a5ff68539feacf89"
+    },
+    {
+      "path": "docs/sessions/2026-12-22-core-language.md",
+      "type": "docs",
+      "bytes": 2989,
+      "sha256": "22b20be93c6e303f7f99bc4f9046401045d29bc9e36167847ba5afaa40ad59d0"
     },
     {
       "path": "docs/sessions/2026-12-22-dispatcher-lease.md",
@@ -6503,8 +6515,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2244,
-      "sha256": "88c204d43184adddc6e33c5be62cb747ee7ad1e0201fb80bda305d249ba2b19a"
+      "bytes": 2277,
+      "sha256": "ae659efa1363cc09e804d7d9c64a82aba3f2b0568d14e4ebbba13fc13d6fccbd"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -13705,6 +13717,18 @@
       "type": "tests",
       "bytes": 2660,
       "sha256": "95ac45e439ee2348fa3e73431279886db53b8b6a567c0bcd69a9be04fecbde01"
+    },
+    {
+      "path": "scripts/core-language-guard.mjs",
+      "type": "code",
+      "bytes": 2841,
+      "sha256": "565e4ac9961f90686a5ad6aaa8fcbb31c29a67dcd2e64cb64d806b77eb036aeb"
+    },
+    {
+      "path": "scripts/core-language-guard.test.mjs",
+      "type": "tests",
+      "bytes": 1400,
+      "sha256": "de187757ba685476bfd74f08570206ce4775eb84b86e576ca34e8b63f20ad993"
     },
     {
       "path": "scripts/counter-test.sh",

@@ -22,6 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Закрытие API v1 этап 2 read-only (Spiral 0.14.0, live) | `docs/api-v1-stage2-close-37` | `.worktrees/api-v1-stage2-close-37` | #1200 | в работе | 2026-12-22 |
+| P2 страж языка ядра — core-language-guard (13 модулей, 0 нарушений) | `feat/core-language-guard-38` | `.worktrees/core-language-guard-38` | #1201 | в работе | 2026-12-22 |
 | журнал — ночной выпуск 2026-12-22 00:00 (2 статьи: страж сессий и закрытие E6) | `journal/2026-12-22-00` | `.worktrees/journal-2026-12-22-00` | — | ждёт ревью | 2026-12-22 |
 <!-- sessions:end -->

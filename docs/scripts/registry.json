@@ -707,6 +707,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/core-language-guard.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Страж P2 «язык ядра»: вычислительные модули Stratum не должны зависеть от i18n/locale.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/core-language-guard.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/counter-test.sh",
       "kind": "bash",
       "group": "скрипт",
