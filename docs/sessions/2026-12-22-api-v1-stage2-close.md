@@ -2,7 +2,7 @@
 topic: Закрытие API v1 этап 2 read-only (Spiral 0.14.0, live)
 branch: docs/api-v1-stage2-close-37
 worktree: .worktrees/api-v1-stage2-close-37
-pr: нет
+pr: #1200
 status: в работе
 state: active
 last-touched: 2026-12-22
