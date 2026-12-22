@@ -1,0 +1,17 @@
+{
+  "name": "session-handoff",
+  "package": "@stratum/session-handoff",
+  "version": "0.2.5",
+  "prefix": "/api/stratum/v1/session-handoff",
+  "upstream": "/api/stratum-session-handoff",
+  "readOnly": true,
+  "proxy": true,
+  "permissions": [
+    "read"
+  ],
+  "openapi": "openapi.json",
+  "routes": [
+    "GET /state"
+  ],
+  "health": "/api/stratum/v1/health"
+}

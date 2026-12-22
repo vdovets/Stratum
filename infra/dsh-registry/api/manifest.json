@@ -1,0 +1,17 @@
+{
+  "name": "registry",
+  "package": "@stratum/registry",
+  "version": "0.1.0",
+  "prefix": "/api/stratum/v1/registry",
+  "upstream": "/api/stratum-registry",
+  "readOnly": true,
+  "proxy": true,
+  "permissions": [
+    "read"
+  ],
+  "openapi": "openapi.json",
+  "routes": [
+    "GET /state"
+  ],
+  "health": "/api/stratum/v1/health"
+}
