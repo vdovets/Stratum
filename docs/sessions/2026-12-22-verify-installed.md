@@ -3,8 +3,8 @@ topic: Verify live сверяет установленные версии пла
 branch: fix/verify-installed-version-44
 worktree: .worktrees/verify-installed-44
 pr: #1207
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test scripts/verify-stratum-live.test.mjs` — 3/3; `node scripts/verify-stratum-live.mjs` — verify ok (apiPaths 7=expectedPaths 7); `node scripts/pr-ready.mjs`, `check-secrets.sh` — чисто.
 ## Публикация
-нет
+f7a02147
 ## Дифф
 scripts/{verify-stratum-live.mjs,verify-stratum-live.test.mjs}; docs/{portal/plugins.md,program/plan.json,sessions/2026-12-22-verify-installed.md}.
 ## Долги

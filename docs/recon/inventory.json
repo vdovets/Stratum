@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:24:46.088Z",
-  "commit": "f22b1646",
+  "generatedAt": "2026-12-22T18:28:15.278Z",
+  "commit": "7f7b199c",
   "totals": {
-    "files": 2591,
-    "bytes": 24328648,
+    "files": 2592,
+    "bytes": 24333879,
     "byType": {
-      "docs": 1195,
+      "docs": 1196,
       "other": 36,
       "config": 296,
       "code": 531,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8882817,
+      "docs": 8887576,
       "other": 226715,
-      "config": 873092,
+      "config": 873564,
       "code": 6048206,
       "tests": 1852547,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "7a5d03f73c4942f6a6134df98abbaff6724f4f30ab557686afb071c84d8fb4ae"
+    "hash": "9c96da3e2355e0d32ff30695e546065ebd903d3ead890eb6b2fd696d90fdd9c2"
   },
   "modules": [
     {
@@ -2189,8 +2189,8 @@
     {
       "path": "docs/history/2026-12-22-dispatcher-lease.md",
       "type": "docs",
-      "bytes": 2519,
-      "sha256": "50aff4e270116ae4866a6c91f78513579c0364a91960b9d087bd73ec198ded31"
+      "bytes": 4859,
+      "sha256": "c00aa3f2ffb902efc412dbe74f01acf7a9bba87f03788af3cc12a2e92f624d69"
     },
     {
       "path": "docs/history/2026-12-22-dispatcher-risk-hardening.md",
@@ -3311,8 +3311,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 125374,
-      "sha256": "860faa9d6278a2b862b86673d16ae228a6bd35c5ff9a7d0ff7ff24147ed1290c"
+      "bytes": 125367,
+      "sha256": "c6e893101f8904d8713bb6fb7d97b2bba9f97ddd0f84f5e9ae18345b0d6a7ada"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3473,8 +3473,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 95391,
-      "sha256": "4ff7ac88a5b7f2c79432298cd34b78f3a9a40b17dd3a419d521d72af8026d0a0"
+      "bytes": 95863,
+      "sha256": "de68fc5596f86d8c83d934935b6db5750239deef471da1c3adb6654fe6a4181b"
     },
     {
       "path": "docs/program/README.md",
@@ -6465,10 +6465,16 @@
       "sha256": "4fbcc7c893c02452a913a499ae8a61b61b4dfe0d85cb41fdf0c5f778d1606954"
     },
     {
+      "path": "docs/sessions/2026-12-22-dispatcher-fallback-close.md",
+      "type": "docs",
+      "bytes": 2663,
+      "sha256": "fd23bd670e96197946e2eb5152a212b7ad67b837c0b3ff989d486d8dc95938ff"
+    },
+    {
       "path": "docs/sessions/2026-12-22-dispatcher-fallback.md",
       "type": "docs",
-      "bytes": 3808,
-      "sha256": "0f30a9efe96aae3cb4bd3bd95b54a07e85a9598ce70f2fd5242eadbc53992929"
+      "bytes": 3811,
+      "sha256": "1badb9b3bd330792555a65985bf61bfe612ae16755273ac2f8bb910651e9c33f"
     },
     {
       "path": "docs/sessions/2026-12-22-dispatcher-lease.md",
@@ -6539,8 +6545,8 @@
     {
       "path": "docs/sessions/2026-12-22-verify-installed.md",
       "type": "docs",
-      "bytes": 3088,
-      "sha256": "a811639d2dbc2a69df9a8bd7fe49f7d3fa224cf16a10d2b703e26c1a7b9da099"
+      "bytes": 3087,
+      "sha256": "6aedd5536136bfd40ceb98ce698334161386f3da331cee6d038bd6ac61c16e04"
     },
     {
       "path": "docs/sessions/2026-12-22-verify-live.md",
@@ -6551,8 +6557,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2303,
-      "sha256": "19e89dc20881717b97e596cd065f1211b142ae749195810219f3492e1b4ac1af"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",
