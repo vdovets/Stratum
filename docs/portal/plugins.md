@@ -592,3 +592,8 @@ E6.22: консольные проверки четырёх обёрток пе�
 - `transferAccounting`: если хост-API учёта недоступен, при `allowFileFallback !== true` возвращается `ok:false, mode:"host-unavailable"` и `workspace.json` не трогается; в `moveOne` fallback разрешён только когда `runtime.ctx === undefined` (offline/CLI, DSH не работает).
 - Это закрывает гонку, когда работающий DSH держит workspace.json в памяти и перезаписывает файл при следующем mutate; тест 125/125 (Spiral + Диспетчерская), включая запрет и offline-разрешение.
 - Остаётся из блока рисков: optimistic version для мутаций.
+
+
+## Verify live-версий (22.12.2026)
+- `scripts/verify-stratum-live.mjs` дополнительно читает `/root/.dsh/plugins-live/{spiral-home,dsh-spiral-dispatcher}/package.json` и сверяет с версиями в `infra/`: это ловит расхождение, когда main уже обновлён, а live-процесс поднял старый плагин. Каталог API v1 берёт версии из манифестов и для этой сверки недостаточен.
+- Тест 3/3 (включая `installedPluginVersion`); live-прогон: verify ok (spiral 0.14.0, plugin 0.2.2, apiPaths 7=expectedPaths 7).

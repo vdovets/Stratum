@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { expectedApiPaths } from './verify-stratum-live.mjs'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expectedApiPaths, installedPluginVersion } from './verify-stratum-live.mjs'
 
 test('expectedApiPaths: prefix + routes, метод отбрасывается', () => {
   const paths = expectedApiPaths([
@@ -16,4 +19,13 @@ test('expectedApiPaths: prefix + routes, метод отбрасывается',
 
 test('expectedApiPaths: пустые/битые манифесты пропускаются', () => {
   assert.deepEqual(expectedApiPaths([null, { prefix: 'x', routes: ['bad'] }, { prefix: '/ok', routes: ['GET /a'] }]), ['/ok/a'])
+})
+
+
+test('installedPluginVersion: читает пакет из plugins-live и ловит отсутствие', () => {
+  const home = mkdtempSync(join(tmpdir(), 'verify-live-'))
+  mkdirSync(join(home, 'plugins-live', 'dsh-spiral-dispatcher'), { recursive: true })
+  writeFileSync(join(home, 'plugins-live', 'dsh-spiral-dispatcher', 'package.json'), JSON.stringify({ name: '@stratum/spiral-dispatcher', version: '0.2.2' }))
+  assert.equal(installedPluginVersion(home, 'dsh-spiral-dispatcher'), '0.2.2')
+  assert.throws(() => installedPluginVersion(home, 'spiral-home'), /not found/)
 })
