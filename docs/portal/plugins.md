@@ -580,3 +580,9 @@ E6.22: консольные проверки четырёх обёрток пе�
 - `scripts/core-language-guard.mjs` проверяет 13 вычислительных модулей (`infra/spiral-home/*`, `infra/spiral-finance/{core,extras}`): запрещены импорт `i18n.mjs`, `localePayload`, `ctx.locale`, `.locale`, `locale/`; UI-слой (`i18n.mjs`, `client.js`, `locale/*.json`) переводит подписи.
 - Аудит 22.12: 13 файлов, 0 нарушений; тест 3/3; контракт — `docs/core-language.md`.
 - Русские тексты в данных ядра — контент, не зависимость от локали; полный перевод контента — P3 в `docs/content-language.md`.
+
+
+## Live-проверка Stratum (22.12.2026)
+- `scripts/verify-stratum-live.mjs` — tracked live-verify вместо `.cache/verify-spiral-0127.mjs`: версии читает из `infra/` (spiral-home 0.14.0, dispatcher 0.2.1), ожидаемые пути OpenAPI — из `infra/*/api/manifest.json` (prefix + routes), cookie — через `dsh-cookie-check.mjs --save`.
+- Проверяет state/i18n/dispatcher/catalog/favorites/health, старый `/manage-session` не 200, `/api/stratum/v1/{openapi,plugins,health,spiral-home/state,spiral-home/i18n,dispatcher/queue}`; live 22.12: verify ok, apiPaths 7 = expectedPaths 7.
+- Тест 2/2; запуск: `node scripts/verify-stratum-live.mjs`.

@@ -3391,6 +3391,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/verify-stratum-live.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Live-проверка Stratum: версии из infra/, API v1 по манифестам, старые маршруты 405.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/verify-stratum-live.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/web-text.mjs",
       "kind": "node",
       "group": "скрипт",
