@@ -542,3 +542,26 @@ test('дедуп по файлу: один документ не занимае�
   assert.deepEqual(results.map((r) => r.path).sort(), ['docs/one.md', 'docs/two.md'])
   assert.equal(results[0].path, 'docs/one.md')
 })
+
+test('язык контента: --lang фильтрует фрагменты, поле lang в результате', async () => {
+  const index = {
+    version: 3,
+    model: MODEL,
+    chunkChars: CHUNK_CHARS,
+    files: {
+      'docs/ru.md': { sha: 'r', chunks: [{ line: 1, text: 'Это русский документ про проект и память', vec: encodeVector([1, 0]) }] },
+      'docs/en.md': { sha: 'e', chunks: [{ line: 1, text: 'This is an English document about the project memory', vec: encodeVector([1, 0]) }] },
+    },
+  }
+  const embed = async () => [[1, 0]]
+  const both = await searchIndex('doc', { index, top: 5, embed })
+  assert.equal(both.length, 2)
+  assert.ok(both.every((r) => ['ru', 'en'].includes(r.lang)))
+  const ru = await searchIndex('doc', { index, top: 5, lang: 'ru', embed })
+  assert.equal(ru.length, 1)
+  assert.equal(ru[0].path, 'docs/ru.md')
+  assert.equal(ru[0].lang, 'ru')
+  const en = await searchIndex('doc', { index, top: 5, lang: 'en', embed })
+  assert.equal(en.length, 1)
+  assert.equal(en[0].path, 'docs/en.md')
+})
