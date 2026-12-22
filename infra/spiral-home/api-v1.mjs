@@ -3,6 +3,7 @@
  * No new process; plugins keep their routes and own their domain logic.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import http from 'node:http'
 import { join } from 'node:path'
 
 export const API_V1_PREFIX = '/api/stratum/v1'
@@ -199,6 +200,9 @@ export function registerStratumApiV1(ctx, { root, version = '1', handlers = {} }
     }, `@stratum/spiral-home: Stratum API v1 ${f.path}`)
   }
   // Read-only proxy for plugin manifests with proxy:true: v1 path forwards to the plugin's upstream route with the caller cookie.
+  const ws = ctx.webServer || (typeof ctx.get === 'function' ? ctx.get('webServer') : undefined)
+  const localHost = ws?.host && !['0.0.0.0', '::', '[::]'].includes(ws.host) ? ws.host : '127.0.0.1'
+  const localPort = ws?.port
   const { plugins: allPlugins } = readApiManifests(root)
   for (const p of allPlugins.filter((x) => x.proxy === true && typeof x.upstream === 'string' && x.upstream !== '')) {
     for (const r of p.routes) {
@@ -211,11 +215,39 @@ export function registerStratumApiV1(ctx, { root, version = '1', handlers = {} }
         async fetch(request) {
           try {
             const url = new URL(request.url)
-            const target = new URL(p.upstream.replace(/\/+$/, '') + sub + url.search, url.origin)
-            const cookie = request.headers.get('cookie')
-            const res = await fetch(target, { headers: { accept: 'application/json', ...(cookie ? { cookie } : {}) } })
-            const body = await res.text()
-            return new Response(body, { status: res.status, headers: { 'content-type': res.headers.get('content-type') || 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-stratum-api-version': '1', 'x-stratum-upstream': p.upstream } })
+            const pathName = p.upstream.replace(/\/+$/, '') + sub + url.search
+            const originalHost = request.headers.get('host') || url.host
+            const headers = { host: originalHost, accept: 'application/json' }
+            for (const name of ['cookie', 'origin', 'referer', 'x-forwarded-proto', 'x-forwarded-for']) {
+              const value = request.headers.get(name)
+              if (value) headers[name] = value
+            }
+            let status = 502
+            let contentType = 'application/json; charset=utf-8'
+            let body = ''
+            if (localPort) {
+              // Same Host + cookie as the public request, but over the loopback/pod listener: avoids public hairpin and auth mismatch.
+              const local = await new Promise((resolve, reject) => {
+                const req = http.request({ host: localHost, port: localPort, path: pathName, method: 'GET', headers }, (res) => {
+                  const chunks = []
+                  res.on('data', (chunk) => chunks.push(chunk))
+                  res.on('end', () => resolve({ status: res.statusCode || 502, contentType: res.headers['content-type'], body: Buffer.concat(chunks).toString('utf8') }))
+                })
+                req.on('error', reject)
+                req.setTimeout(10000, () => req.destroy(new Error('timeout')))
+                req.end()
+              })
+              status = local.status
+              contentType = local.contentType || contentType
+              body = local.body
+            } else {
+              const target = new URL(pathName, url.origin)
+              const res = await fetch(target, { headers: { accept: 'application/json', ...(request.headers.get('cookie') ? { cookie: request.headers.get('cookie') } : {}) } })
+              status = res.status
+              contentType = res.headers.get('content-type') || contentType
+              body = await res.text()
+            }
+            return new Response(body, { status, headers: { 'content-type': contentType, 'cache-control': 'no-store', 'x-stratum-api-version': '1', 'x-stratum-upstream': p.upstream } })
           } catch (err) { return json({ ok: false, error: 'proxy', route: p.name + sub, message: messageText(err) }, 502) }
         },
       }, '@stratum/spiral-home: Stratum API v1 proxy ' + p.name + sub)

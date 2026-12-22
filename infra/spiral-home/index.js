@@ -27,10 +27,10 @@ import { registerStratumApiV1 } from './api-v1.mjs'
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
 export const name = 'stratum-spiral-home'
-export const inject = ['connection']
+export const inject = ['connection', 'webServer']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.16.0'
+const VERSION = '0.16.1'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000

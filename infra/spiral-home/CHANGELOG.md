@@ -1,3 +1,6 @@
+## 0.16.1 — 2026-12-22
+- Fix: read-only proxy API v1 ходит во внутренний listener DSH (webServer.host/port) через node:http с исходным Host/cookie вызывающего, а не self-fetch на публичный origin (hairpin давал 502); тест прокси через реальный локальный HTTP.
+
 ## 0.16.0 — 2026-12-22
 - Stratum API v1: read-only proxy-манифесты ещё 4 плагинов (tags, session-handoff, genui-session, registry): GET /state на плагин; OpenAPI 11 путей, каталог 6 плагинов; запись через approval — отдельный шаг.
 
