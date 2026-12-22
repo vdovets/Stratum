@@ -22,5 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Tracked live-verify Stratum — scripts/verify-stratum-live.mjs вместо .cache | `feat/verify-live-tracked-41` | `.worktrees/verify-live-41` | #1204 | в работе | 2026-12-22 |
 | журнал — ночной выпуск 2026-12-22 00:00 (2 статьи: страж сессий и закрытие E6) | `journal/2026-12-22-00` | `.worktrees/journal-2026-12-22-00` | — | ждёт ревью | 2026-12-22 |
 <!-- sessions:end -->

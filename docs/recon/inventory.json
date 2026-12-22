@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T17:58:02.818Z",
-  "commit": "de5de3c0",
+  "generatedAt": "2026-12-22T18:12:01.101Z",
+  "commit": "3da5ea54",
   "totals": {
-    "files": 2585,
-    "bytes": 24296036,
+    "files": 2588,
+    "bytes": 24309143,
     "byType": {
-      "docs": 1191,
+      "docs": 1192,
       "other": 36,
       "config": 296,
-      "code": 530,
-      "tests": 327,
+      "code": 531,
+      "tests": 328,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8865442,
+      "docs": 8869437,
       "other": 226715,
-      "config": 871622,
-      "code": 6038103,
-      "tests": 1848883,
+      "config": 872266,
+      "code": 6045764,
+      "tests": 1849690,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "80d0bfedaea344a3e00b91d3249449cd78b7340f42ae74124cd15baadfbcce35"
+    "hash": "ad7828951acdaad87e8aafb53c55593a4d9c49a9c0f148f559a61ea5e8a5c4a0"
   },
   "modules": [
     {
@@ -3311,8 +3311,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 122755,
-      "sha256": "afe97803b047105a13d6e825f2208e93a18603d84161c0f4fbb8b6924c62e083"
+      "bytes": 123463,
+      "sha256": "d8fab1c643c0e62bdafc7aa0d8c4423db84bf488e0ad14132f0ce9b77bb87bc8"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3473,8 +3473,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 94363,
-      "sha256": "bee25870d5289d5bedb3320bbd454bb6ae7bce2b86d58d646863faeb61fb208b"
+      "bytes": 94565,
+      "sha256": "6307913abc5de9782e3ccbecfbbc77f0ff4526501dbd7257dc36b28fad4c3173"
     },
     {
       "path": "docs/program/README.md",
@@ -4067,8 +4067,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 117547,
-      "sha256": "05cfd041a6a12eef8d92fc2661dda724a0a16ae9d88ef1e90e6aa41ee9d1a0d8"
+      "bytes": 117989,
+      "sha256": "1817e7175ee4d2770c8da31a76c815d7221eb005a8838b115b5d1b78b63202fe"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6525,10 +6525,16 @@
       "sha256": "4088bda29bbc3c3eacf206cf782b19ee4a3a5c35c0fdc0b662cb48694202abec"
     },
     {
+      "path": "docs/sessions/2026-12-22-verify-live.md",
+      "type": "docs",
+      "bytes": 3098,
+      "sha256": "5932610476a3a4e2b3f509f65243055020a63fbf34794b06d610ca4773ca574d"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2064,
-      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
+      "bytes": 2253,
+      "sha256": "c8e3f4fc2e1cfe4814e96e807b9ac134497958b4e75e5de0c38c74ae784a0ce7"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15991,6 +15997,18 @@
       "type": "code",
       "bytes": 6150,
       "sha256": "d41548fc7eae0a625076a2c6fa2a52e0fc553030ef973135754b0b7d6e3b153f"
+    },
+    {
+      "path": "scripts/verify-stratum-live.mjs",
+      "type": "code",
+      "bytes": 7661,
+      "sha256": "2fcfded748f686567d48aa9674389173dfba0030babadb062c720130fd47fd97"
+    },
+    {
+      "path": "scripts/verify-stratum-live.test.mjs",
+      "type": "tests",
+      "bytes": 807,
+      "sha256": "60e78b5902a5edce947355f9045c4966835fb223252a948d387009ace2f03071"
     },
     {
       "path": "scripts/web-text.mjs",
