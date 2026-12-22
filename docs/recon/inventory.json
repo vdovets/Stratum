@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T17:29:25.828Z",
-  "commit": "5f0731a5",
+  "generatedAt": "2026-12-22T17:47:11.746Z",
+  "commit": "93d08eb1",
   "totals": {
-    "files": 2578,
-    "bytes": 24275053,
+    "files": 2579,
+    "bytes": 24280761,
     "byType": {
-      "docs": 1186,
+      "docs": 1187,
       "other": 36,
       "config": 296,
       "code": 529,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8849777,
+      "docs": 8855184,
       "other": 226715,
-      "config": 870545,
+      "config": 870846,
       "code": 6035262,
       "tests": 1847483,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "57395d4ffaa05be67de963f7f8c13c55bff78c30077ec82561eb5176a5ba4d75"
+    "hash": "6795c13481a9f27c8d18f95daffb46d3ce92fad6b7e66923a158fead071b30e9"
   },
   "modules": [
     {
@@ -2177,8 +2177,8 @@
     {
       "path": "docs/history/2026-12-22-api-v1.md",
       "type": "docs",
-      "bytes": 2241,
-      "sha256": "79d413243c091d12577f4b25a8bdbc10ba363aac7a6111fa5f47acf34292500b"
+      "bytes": 4428,
+      "sha256": "6f76c6feb04610693187ab5fe9c25cd0659e310605542e2819f899525ae10259"
     },
     {
       "path": "docs/history/2026-12-22-dispatcher-lease.md",
@@ -3305,8 +3305,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 122043,
-      "sha256": "5d1f026066073192369821edca860abf6924fc3d10ebc303767b3c5ede5ff678"
+      "bytes": 122002,
+      "sha256": "fc40d842daf1eb38744b30d3bc7b6122b6e56c4a38e49be5f80817deeee1b625"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3467,8 +3467,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 93742,
-      "sha256": "0d421b500d175739c56cb4ee4ca16579f359d1e6bbff3d71fe1bd6e6c52bcd20"
+      "bytes": 94043,
+      "sha256": "888bbf70b3e37cf5a273256a79ab3dd06a243c140daaf7b5f7e2d1600706855d"
     },
     {
       "path": "docs/program/README.md",
@@ -6411,10 +6411,16 @@
       "sha256": "19bd41c15e89362809049730950d46e709eb9d721c05c7b4305c40e11e4d267c"
     },
     {
+      "path": "docs/sessions/2026-12-22-api-v1-stage2-close.md",
+      "type": "docs",
+      "bytes": 3042,
+      "sha256": "261579e08bb6ed7c47ca738e9252e52677d1bc0f978cca10e632c7b267b86598"
+    },
+    {
       "path": "docs/sessions/2026-12-22-api-v1-stage2.md",
       "type": "docs",
-      "bytes": 3412,
-      "sha256": "f7d9f260f2797cad944d5ac570fcf9aaba0b0035118aadb15203ab40c79cec4d"
+      "bytes": 3647,
+      "sha256": "b63952a25dba2d573d42b3db08e6a29083de087bc36a6f088a47ff4f17254b8a"
     },
     {
       "path": "docs/sessions/2026-12-22-api-v1-write.md",
@@ -6497,8 +6503,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2260,
-      "sha256": "a2578676ce2f75ba313f5b908b65c970738fb1b7b74193ce078276ed4c9dec4c"
+      "bytes": 2244,
+      "sha256": "88c204d43184adddc6e33c5be62cb747ee7ad1e0201fb80bda305d249ba2b19a"
     },
     {
       "path": "docs/share-sheet-ios.md",
