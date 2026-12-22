@@ -2,7 +2,7 @@
 topic: P3 язык контента — детекция, sidecar метаданных, фильтр поиска по языку
 branch: feat/content-language-33b
 worktree: .worktrees/content-lang
-pr: нет
+pr: #1196
 status: в работе
 state: active
 last-touched: 2026-12-22

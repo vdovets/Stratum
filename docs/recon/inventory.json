@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T16:53:52.168Z",
-  "commit": "f5b43726",
+  "generatedAt": "2026-12-22T16:55:42.737Z",
+  "commit": "bcddc3b0",
   "totals": {
     "files": 2575,
-    "bytes": 24256530,
+    "bytes": 24256528,
     "byType": {
       "docs": 1183,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8835873,
+      "docs": 8835871,
       "other": 226715,
       "config": 867732,
       "code": 6034021,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "54cd10f4de8f2af48875725e45b65889d5a4b3930bb15c814be0c90713be56bd"
+    "hash": "4748d38bff88f5ee9725bba79def16ad4141346131f61e4ef6e978f03f4fd856"
   },
   "modules": [
     {
@@ -6419,8 +6419,8 @@
     {
       "path": "docs/sessions/2026-12-22-content-lang.md",
       "type": "docs",
-      "bytes": 3442,
-      "sha256": "56fd0a16cafebb51cac5e56193ab962273776f01ca2f94f622d94724d1bbd80b"
+      "bytes": 3441,
+      "sha256": "68ebb64b5cc4b4c4672c8d95efee9badd59ff6cbe0ddda5493160e35b68f9b8b"
     },
     {
       "path": "docs/sessions/2026-12-22-dispatcher-lease.md",
@@ -6479,8 +6479,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2289,
-      "sha256": "83882778fa121be8237990e47f1e5f5500665c9f6ceebceaf7c176626400da0f"
+      "bytes": 2288,
+      "sha256": "84632bd17d54543bd7d87e44610208ac3a96ea39858a0ed68a71a8dd9931eca1"
     },
     {
       "path": "docs/share-sheet-ios.md",
