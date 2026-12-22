@@ -2,7 +2,7 @@
 topic: Диспетчерская 0.2.2 — файловый fallback учёта только при остановленном DSH
 branch: feat/dispatcher-fallback-gate-43
 worktree: .worktrees/dispatcher-fallback-gate-43
-pr: нет
+pr: #1206
 status: в работе
 state: active
 last-touched: 2026-12-22
