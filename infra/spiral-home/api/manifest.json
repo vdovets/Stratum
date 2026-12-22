@@ -1,12 +1,12 @@
 {
   "name": "spiral-home",
   "package": "@stratum/spiral-home",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "prefix": "/api/stratum/v1/spiral-home",
   "upstream": "/api/stratum-spiral-home",
   "readOnly": true,
   "permissions": ["read"],
   "openapi": "openapi.json",
-  "routes": ["GET /state", "GET /i18n"],
+  "routes": ["GET /state", "GET /i18n", "GET /guards", "GET /noai", "GET /reglament", "GET /models-health"],
   "health": "/api/stratum/v1/health"
 }

@@ -124,6 +124,10 @@ const FACADE = [
   { path: '/spiral-home/state', handler: 'state', methods: ['GET'] },
   { path: '/spiral-home/i18n', handler: 'i18n', methods: ['GET'] },
   { path: '/dispatcher/queue', handler: 'dispatcherQueue', methods: ['GET'] },
+  { path: '/spiral-home/guards', handler: 'guards', methods: ['GET'] },
+  { path: '/spiral-home/noai', handler: 'noai', methods: ['GET'] },
+  { path: '/spiral-home/reglament', handler: 'reglament', methods: ['GET'] },
+  { path: '/spiral-home/models-health', handler: 'modelsHealth', methods: ['GET'] },
 ]
 
 function withVersion(res) {
