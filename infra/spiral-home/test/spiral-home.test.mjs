@@ -8,6 +8,16 @@ import { spawnSync } from 'node:child_process'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (name) => readFileSync(join(ROOT, name), 'utf8')
 
+test('i18n: ru/en паритет ключей и без китайского в ru', () => {
+  const flatten = (obj, prefix = '') => Object.entries(obj).flatMap(([k, v]) =>
+    v && typeof v === 'object' ? flatten(v, prefix + k + '.') : [[prefix + k, v]])
+  const ru = new Map(flatten(JSON.parse(read('locale/ru.json'))))
+  const en = new Map(flatten(JSON.parse(read('locale/en.json'))))
+  assert.deepEqual([...en.keys()].filter((k) => !ru.has(k)), [], 'в ru не хватает ключей en')
+  assert.deepEqual([...ru.keys()].filter((k) => !en.has(k)), [], 'в en не хватает ключей ru')
+  for (const [key, value] of ru) assert.ok(!/[\u3400-\u9fff]/.test(String(value)), 'ru.' + key + ' содержит китайский')
+})
+
 test('manifest: host route, sidebar and layout injection', () => {
   const pkg = JSON.parse(read('package.json'))
   assert.equal(pkg.name, '@stratum/spiral-home')
