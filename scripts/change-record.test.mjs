@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { validateRecord } from './change-record.mjs'
+import { validateRecord, projectRecord } from './change-record.mjs'
 
 function record(overrides = {}) {
   return { id: '2026-12-14-x', date: '2026-12-14', session: 's', branch: 'b', summary: 'x', status: 'doing', guards: {}, evidence: [], open: [], ...overrides }
@@ -23,4 +23,16 @@ test('evidence must exist relative to root', () => {
     writeFileSync(join(dir, 'present.md'), 'ok')
     assert.deepEqual(validateRecord(record({ evidence: ['present.md'] }), dir), [])
   } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('projectRecord: детерминированные проекции одного record', () => {
+  const r = record({ id: '2026-12-22-x', pr: 1185, commit: 'c780dc69', evidence: ['present.md'] })
+  const p = projectRecord(r)
+  assert.match(p.card, /id: 2026-12-22-x/)
+  assert.match(p.card, /pr: #1185/)
+  assert.equal(p.plan.status, 'doing')
+  assert.equal(p.plan.pr, 1185)
+  assert.deepEqual(p.map.evidence, ['present.md'])
+  assert.match(p.portal, /2026-12-14 — x \(PR #1185\)/)
+  assert.deepEqual(projectRecord(r), p)
 })
