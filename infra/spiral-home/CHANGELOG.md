@@ -1,3 +1,6 @@
+## 0.15.0 — 2026-12-22
+- P3 UI языка контента: в «Память» добавлен тип «Язык контента» (`content-lang`) — счётчики ru/en/zh/mixed/und по sidecar, число помеченных переводов и устаревшие/пропавшие пометки; без текстов и без перевода.
+
 ## 0.14.0 — 2026-12-22
 - Stratum API v1 этап 2 (read-only): фасад расширен маршрутами `/spiral-home/guards`, `/spiral-home/noai`, `/spiral-home/reglament`, `/spiral-home/models-health`; OpenAPI-срез обновлён.
 

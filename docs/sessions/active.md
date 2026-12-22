@@ -22,6 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Диспетчерская 0.2.3 — optimistic version настроек (expectedRevision) | `feat/dispatcher-optimistic-49` | `.worktrees/dispatcher-optimistic-49` | #1212 | в работе | 2026-12-22 |
+| P3 UI «Язык контента» в «Памяти» (Spiral Home 0.15.0) | `feat/p3-ui-lang-50` | `.worktrees/p3-ui-lang-50` | нет | в работе | 2026-12-22 |
 | журнал — ночной выпуск 2026-12-22 00:00 (2 статьи: страж сессий и закрытие E6) | `journal/2026-12-22-00` | `.worktrees/journal-2026-12-22-00` | — | ждёт ревью | 2026-12-22 |
 <!-- sessions:end -->

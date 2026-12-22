@@ -3,8 +3,8 @@ topic: Диспетчерская 0.2.3 — optimistic version настроек 
 branch: feat/dispatcher-optimistic-49
 worktree: .worktrees/dispatcher-optimistic-49
 pr: #1212
-status: в работе
-state: active
+status: handoff
+state: waiting
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3

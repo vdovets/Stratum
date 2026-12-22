@@ -12,6 +12,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { checkMap } from '../../scripts/knowledge-map.mjs'
 import { scanFreshness } from '../../scripts/memory-search.mjs'
 import { collectFiles, INDEX_VERSION, CHUNK_CHARS } from '../../scripts/memory.mjs'
+import { checkTranslations, languageSummary, readLanguageMap, readTranslationMap } from '../../scripts/lib/content-lang.mjs'
 
 const STALE_INDEX_HOURS = 36
 const WARN_INDEX_HOURS = 24
@@ -795,6 +796,40 @@ function healthRings(vector, now) {
 }
 
 /** Read-only snapshot for the Memory tab. Paths exist for tests. */
+/** P3: язык контента и пометки переводов (только счётчики, без текстов). */
+export function contentLanguage(root, now = Date.now()) {
+  const langMap = readLanguageMap(join(root, '.cache', 'content-lang.json'))
+  const summary = languageSummary(langMap)
+  const translations = readTranslationMap(join(root, '.cache', 'content-translations.json'))
+  const check = checkTranslations(translations, root)
+  const bad = check.missing.length + check.stale.length
+  const notes = []
+  if (!langMap.scannedAt) notes.push('Язык контента ещё не сканировался: node scripts/content-lang.mjs --scan')
+  if (check.checked === 0) notes.push('Помеченных переводов пока нет: node scripts/content-lang.mjs --mark-translation <source> --translation <file> --lang en')
+  if (check.stale.length) notes.push('Устарели переводы: ' + check.stale.map((x) => x.key + ' (' + x.reasons.join(',') + ')').join('; '))
+  if (check.missing.length) notes.push('Пропали файлы переводов: ' + check.missing.join(', '))
+  return {
+    id: 'content-lang',
+    title: 'Язык контента',
+    question: 'Сколько документов на ru/en/zh/mixed/und и не устарели ли пометки переводов?',
+    status: bad ? 'warn' : 'ok',
+    center: { label: 'документов', value: String(summary.total) },
+    rings: [],
+    stats: [
+      { label: 'Файлов', value: String(summary.total) },
+      { label: 'RU', value: String(summary.counts.ru) },
+      { label: 'EN', value: String(summary.counts.en) },
+      { label: 'ZH', value: String(summary.counts.zh) },
+      { label: 'mixed', value: String(summary.counts.mixed) },
+      { label: 'und', value: String(summary.counts.und) },
+      { label: 'Переводов', value: String(check.checked) },
+      { label: 'Устарело/пропало', value: String(bad) },
+    ],
+    tables: [], telemetry: [], staleFiles: check.stale.map((x) => x.key), notes,
+    command: 'node scripts/content-lang.mjs --check',
+  }
+}
+
 export function memorySnapshot(root, now = Date.now(), { recallPath, localIndexPath } = {}) {
   const map = knowledgeMap(root, now)
   const vector = semanticIndex(root, now)
@@ -807,7 +842,8 @@ export function memorySnapshot(root, now = Date.now(), { recallPath, localIndexP
   const warnFail = checks.some((check) => !check.ok)
   const level = criticalFail ? 'bad' : warnFail ? 'warn' : 'ok'
   const history = readMemoryHistory(root)
-  const types = [vector, map, recall, local].map((type) => {
+  const content = contentLanguage(root, now)
+  const types = [vector, map, recall, local, content].map((type) => {
     let trend = trendFor(type.id, history)
     if (!trend && type.id === 'vector' && Array.isArray(type.history) && type.history.length) {
       const runs = [...type.history].reverse()

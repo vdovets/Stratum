@@ -82,7 +82,7 @@ test('memory snapshot reports four layers, health checks and rings', () => {
   const { root, recall } = fixture()
   const data = memorySnapshot(root, Date.now(), { recallPath: recall })
   assert.equal(data.ok, true)
-  assert.deepEqual(data.types.map((type) => type.id), ['vector', 'map', 'recall', 'local'])
+  assert.deepEqual(data.types.map((type) => type.id), ['vector', 'map', 'recall', 'local', 'content-lang'])
   assert.equal(data.health.level, 'ok')
   assert.equal(data.health.score, 100)
   assert.deepEqual(data.health.center, { label: 'здоровье', value: '100%' })
@@ -134,10 +134,10 @@ test('missing files produce an empty but valid memory snapshot', () => {
   assert.equal(data.ok, true)
   assert.equal(data.health.level, 'bad')
   assert.equal(data.health.score, 0)
-  assert.deepEqual(data.types.map((type) => type.id), ['vector', 'map', 'recall', 'local'])
+  assert.deepEqual(data.types.map((type) => type.id), ['vector', 'map', 'recall', 'local', 'content-lang'])
   assert.equal(data.health.attention.length, 7)
   for (const item of data.health.attention) assert.ok(item.command, `attention ${item.id} has a command`)
-  for (const type of data.types) {
+  for (const type of data.types.filter((t) => t.id !== 'content-lang')) {
     assert.ok(Array.isArray(type.stats))
     assert.ok(Array.isArray(type.rings))
     assert.equal(type.status, 'missing')
@@ -148,9 +148,9 @@ test('snapshot includes memory data without changing old fields', async () => {
   const { snapshot } = await import('../index.js')
   const { root, recall } = fixture()
   const data = snapshot(root, Date.now(), { memory: memorySnapshot(root, Date.now(), { recallPath: recall }) })
-  assert.equal(data.version, '0.14.0')
+  assert.equal(data.version, '0.15.0')
   assert.equal(data.memory.ok, true)
-  assert.equal(data.memory.types.length, 4)
+  assert.equal(data.memory.types.length, 5)
 })
 
 test('memory snapshot attaches history trends for all layers', () => {
@@ -163,7 +163,7 @@ test('memory snapshot attaches history trends for all layers', () => {
     ],
   }))
   const data = memorySnapshot(root, Date.now(), { recallPath: recall })
-  for (const type of data.types) {
+  for (const type of data.types.filter((t) => t.id !== 'content-lang')) {
     assert.equal(type.trend.label, 'здоровье слоя, %')
     assert.equal(type.trend.points.length, 2)
   }
