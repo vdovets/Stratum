@@ -3,8 +3,8 @@ topic: P2 страж языка ядра — core-language-guard (13 модул�
 branch: feat/core-language-guard-38
 worktree: .worktrees/core-language-guard-38
 pr: #1201
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node scripts/core-language-guard.mjs --check` → 13 файлов, 0 нарушений; `node --test scripts/core-language-guard.test.mjs` → 3/3; `node scripts/pr-ready.mjs`, `check-secrets.sh` — чисто.
 ## Публикация
-нет
+39d8d0a1
 ## Дифф
 scripts/{core-language-guard.mjs,core-language-guard.test.mjs}; docs/{core-language.md,portal/plugins.md,program/plan.json,sessions/2026-12-22-core-language.md}; ledger вне git.
 ## Долги
