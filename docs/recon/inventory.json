@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T00:08:41.545Z",
-  "commit": "e9460ebd",
+  "generatedAt": "2026-12-22T00:17:36.483Z",
+  "commit": "3ecc2262",
   "totals": {
     "files": 2547,
-    "bytes": 24096576,
+    "bytes": 24096478,
     "byType": {
       "docs": 1165,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8746501,
+      "docs": 8746403,
       "other": 226715,
       "config": 861379,
       "code": 5986193,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "32af95def949367013d6185e475af5ad37f506458e2e5a942142f40fd4664aab"
+    "hash": "5ebf5f241eb17e76ccb14ed483ce5e2c51dd3bed1bffaf8ac29ba211a7d251a0"
   },
   "modules": [
     {
@@ -6209,14 +6209,14 @@
     {
       "path": "docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md",
       "type": "docs",
-      "bytes": 4860,
-      "sha256": "5c0b23083aa9bf6d0ae66e36272b32183998605138934f333cfe3ef9bdb678ce"
+      "bytes": 4841,
+      "sha256": "630901476bd1eba99c1b747cdfd2be5226bf7dbacf4f19fea751f77eb9be261c"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
       "type": "docs",
-      "bytes": 2896,
-      "sha256": "53adfed71cead9d34ecfccf7ee7b2fe0bb7f604f0a66bf8a2597f908e926d8c1"
+      "bytes": 2880,
+      "sha256": "5a565d42fc9bfbb111d088c291062e82d93844a12f864a4bf0eab202a916fefe"
     },
     {
       "path": "docs/sessions/2026-12-21-i18n-core.md",
@@ -6341,8 +6341,8 @@
     {
       "path": "docs/sessions/2026-12-21-ui-menu-rules.md",
       "type": "docs",
-      "bytes": 3659,
-      "sha256": "2996575643c66a2e3838f364c9c08510f240ef8260cee23fe7b02433d2702c81"
+      "bytes": 3596,
+      "sha256": "52ec90d25dfbee33b28252c3182f37d53034b8d2724a4863da9e87907ca9921d"
     },
     {
       "path": "docs/sessions/2026-12-22-journal-release.md",
