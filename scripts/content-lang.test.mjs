@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { detectLanguage, frontmatterLanguage, isSupportedLanguage, languageSummary, readLanguageMap, scanLanguages, writeLanguageMap } from './lib/content-lang.mjs'
+import { checkTranslations, detectLanguage, frontmatterLanguage, isSupportedLanguage, languageSummary, makeTranslationEntry, readLanguageMap, readTranslationMap, scanLanguages, writeLanguageMap, writeTranslationMap } from './lib/content-lang.mjs'
 
 test('content-lang: определяет ru/en/zh/mixed/und детерминированно', () => {
   assert.equal(detectLanguage('Привет, это русский текст проекта').lang, 'ru')
@@ -48,4 +48,21 @@ test('content-lang: frontmatter lang явно задаёт язык и не пе
   assert.equal(map.files['docs/fm.md'].confidence, 1)
   assert.equal(map.files['docs/bad.md'].lang, 'ru')
   assert.equal(map.files['docs/bad.md'].source, 'detected')
+})
+
+test('content-lang: реестр переводов помечает source/translation и ловит устаревание', () => {
+  const root = mkdtempSync(join(tmpdir(), 'content-translations-'))
+  mkdirSync(join(root, 'docs'), { recursive: true })
+  writeFileSync(join(root, 'docs', 'ru.md'), 'Привет, это исходник.\n')
+  writeFileSync(join(root, 'docs', 'en.md'), 'Hello, this is translation.\n')
+  const entry = makeTranslationEntry({ source: 'docs/ru.md', translation: 'docs/en.md', lang: 'en', sourceText: readFileSync(join(root, 'docs', 'ru.md'), 'utf8'), translationText: readFileSync(join(root, 'docs', 'en.md'), 'utf8') })
+  const map = { version: 1, markedAt: entry.markedAt, items: { 'docs/ru.md -> docs/en.md': entry } }
+  const out = join(root, '.cache', 'content-translations.json')
+  writeTranslationMap(out, map)
+  assert.equal(readTranslationMap(out).items['docs/ru.md -> docs/en.md'].lang, 'en')
+  assert.equal(checkTranslations(readTranslationMap(out), root).ok, true)
+  writeFileSync(join(root, 'docs', 'ru.md'), 'Привет, это изменённый исходник.\n')
+  const drift = checkTranslations(readTranslationMap(out), root)
+  assert.equal(drift.ok, false)
+  assert.deepEqual(drift.stale[0].reasons, ['source'])
 })

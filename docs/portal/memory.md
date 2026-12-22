@@ -158,3 +158,8 @@ node scripts/memory-search.mjs --stats                   # объём и све�
 ## P3: язык из frontmatter (22.12.2026)
 - content-lang уважает явный `lang:` в YAML frontmatter markdown — source=frontmatter, confidence 1; без `lang` работает детекция (source=detected). Неизвестный код игнорируется.
 - Тесты: content-lang + memory-search — 29/29; переводы с пометкой, FTS5/BM25-анализаторы и UI остаются в P3.
+
+
+## P3: переводы с пометкой (22.12.2026)
+- `content-translations.json`: пары source→translation с lang и sha1; команды `content-lang --mark-translation … --translation … --lang …` и `--check-translations` (ловит пропажу файлов и устаревание source/translation). Автоперевода и молчаливой замены памяти нет.
+- Тесты content-lang+memory-search — 30/30; остаются FTS5/BM25-анализаторы и UI.
