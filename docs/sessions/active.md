@@ -22,5 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Диспетчерская 0.2.3 — optimistic version настроек (expectedRevision) | `feat/dispatcher-optimistic-49` | `.worktrees/dispatcher-optimistic-49` | нет | в работе | 2026-12-22 |
 | журнал — ночной выпуск 2026-12-22 00:00 (2 статьи: страж сессий и закрытие E6) | `journal/2026-12-22-00` | `.worktrees/journal-2026-12-22-00` | — | ждёт ревью | 2026-12-22 |
 <!-- sessions:end -->

@@ -365,3 +365,21 @@ test('host: файловый fallback учёта запрещён при раб�
   assert.equal(allowed.mode, 'file-fallback')
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).tables.workspaces.w1.sessionIds, ['s1'])
 })
+
+test('host: optimistic version настроек — expectedRevision защищает от перезаписи', async () => {
+  let updates = 0
+  const runtime = {
+    config: () => ({ enabled: true }),
+    settingsBridge: { revision: 1, bridge: { get: () => ({ enabled: true }), update: async () => { updates += 1 } } },
+    mutationLease: undefined,
+  }
+  const conflict = await host.handleMethod('settings-mutate', { ns: 'manage-session', fields: { enabled: false }, expectedRevision: 0 }, runtime)
+  assert.equal(conflict.ok, false)
+  assert.equal(conflict.code, 'version-conflict')
+  assert.equal(conflict.revision, 1)
+  assert.equal(updates, 0)
+  const ok = await host.handleMethod('settings-mutate', { ns: 'manage-session', fields: { enabled: false }, expectedRevision: 1 }, runtime)
+  assert.equal(ok.ok, true)
+  assert.equal(ok.revision, 2)
+  assert.equal(updates, 1)
+})

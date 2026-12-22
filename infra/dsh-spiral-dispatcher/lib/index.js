@@ -2124,6 +2124,18 @@ async function settingsMutate(state, payload) {
 		ok: false,
 		error: "fields пуст"
 	};
+	if (request.expectedRevision !== void 0) {
+		if (typeof request.expectedRevision !== "number" || !Number.isSafeInteger(request.expectedRevision) || request.expectedRevision < 0) return {
+			ok: false,
+			error: "expectedRevision должен быть неотрицательным целым числом"
+		};
+		if (request.expectedRevision !== state.revision) return {
+			ok: false,
+			code: "version-conflict",
+			error: `настройки уже изменились (версия ${state.revision}, ожидалась ${request.expectedRevision}); обновите и повторите`,
+			revision: state.revision
+		};
+	}
 	try {
 		await state.bridge.update(request.ns, clean);
 	} catch (err) {
