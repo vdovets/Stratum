@@ -3,8 +3,8 @@ topic: P3 язык контента из YAML frontmatter (content-lang)
 branch: feat/content-lang-frontmatter-42
 worktree: .worktrees/content-lang-frontmatter-42
 pr: #1205
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -23,7 +23,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test scripts/content-lang.test.mjs scripts/memory-search.test.mjs` — 29/29; `node scripts/pr-ready.mjs`, `check-secrets.sh` — чисто; live не требуется (скрипты).
 ## Публикация
-нет
+666d23e4
 ## Дифф
 scripts/{lib/content-lang.mjs,content-lang.test.mjs}; docs/{content-language.md,portal/memory.md,program/plan.json,sessions/2026-12-22-content-lang-frontmatter.md,sessions/2026-12-22-verify-live.md}; ledger вне git.
 ## Долги

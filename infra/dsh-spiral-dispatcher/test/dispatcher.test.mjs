@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, mkdtempSync, existsSync } from 'node:fs'
+import { readFileSync, mkdtempSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -346,4 +346,22 @@ test('host: rename не трогает активную сессию по sessio
   assert.equal(res.code, 'session-busy')
   assert.equal(called, false)
   assert.equal(runtime.mutationLease, undefined)
+})
+
+
+test('host: файловый fallback учёта запрещён при работающем DSH, разрешён offline', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'disp-acct-'))
+  mkdirSync(join(home, 'storages'), { recursive: true })
+  const base = { dshHome: home, sessionId: 's1', target: { id: 'w1', path: home }, header: { id: 's1', cwd: home }, registry: undefined }
+  const denied = await host.transferAccounting({ ...base, allowFileFallback: false })
+  assert.equal(denied.ok, false)
+  assert.equal(denied.mode, 'host-unavailable')
+  assert.match(denied.error, /DSH/)
+  assert.equal(existsSync(join(home, 'storages', 'workspace.json')), false)
+  const file = join(home, 'storages', 'workspace.json')
+  writeFileSync(file, JSON.stringify({ tables: { workspaces: { w1: { sessionIds: [] } } } }))
+  const allowed = await host.transferAccounting({ ...base, allowFileFallback: true })
+  assert.equal(allowed.ok, true)
+  assert.equal(allowed.mode, 'file-fallback')
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).tables.workspaces.w1.sessionIds, ['s1'])
 })
