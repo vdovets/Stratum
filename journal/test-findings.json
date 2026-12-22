@@ -279,7 +279,49 @@
       "got": "ru/2026-12-22-e6-closed 404 undefinedxundefined undefined; ru/2026-12-22-session-watchdog 404 undefinedxundefined undefined; en/2026-12-22-e6-closed 404 undefinedxundefined undefined",
       "found": "2026-12-21T21:04:00Z",
       "fixed": "2026-12-21T21:06:51Z"
+    },
+    {
+      "id": "J-03",
+      "title": "Все записи RU и EN",
+      "status": "fixed",
+      "expected": "200 для всех; нет пустых",
+      "got": "/posts/2026-12-22-dispatcher-queue.html 404; /en/posts/2026-12-22-dispatcher-queue.html 404",
+      "found": "2026-12-22T09:02:20Z",
+      "note": "/posts/2026-12-22-dispatcher-queue.html 404; /en/posts/2026-12-22-dispatcher-queue.html 404",
+      "ts": "2026-12-22T09:03:17Z",
+      "fixed": "2026-12-22T09:08:36Z"
+    },
+    {
+      "id": "J-19",
+      "title": "EN-лента",
+      "status": "fixed",
+      "expected": "число постов совпадает с entries/en, заголовки непустые",
+      "got": "54 постов, заголовков 54",
+      "found": "2026-12-22T09:02:20Z",
+      "note": "54 постов, заголовков 54",
+      "ts": "2026-12-22T09:03:17Z",
+      "fixed": "2026-12-22T09:08:36Z"
+    },
+    {
+      "id": "J-59",
+      "title": "OG-обложки файлами",
+      "status": "fixed",
+      "expected": "200, image/png, 1200×630",
+      "got": "ru/2026-12-22-dispatcher-queue 404 undefinedxundefined undefined; en/2026-12-22-dispatcher-queue 404 undefinedxundefined undefined",
+      "found": "2026-12-22T09:02:20Z",
+      "note": "ru/2026-12-22-dispatcher-queue 404 undefinedxundefined undefined; en/2026-12-22-dispatcher-queue 404 undefinedxundefined undefined",
+      "ts": "2026-12-22T09:03:17Z",
+      "fixed": "2026-12-22T09:08:36Z"
+    },
+    {
+      "id": "J-75",
+      "title": "Слаг записи в журнале выпусков",
+      "status": "fixed",
+      "expected": "у каждой записи с даты начала журнала есть строка выпуска или пропуска",
+      "got": "2026-12-22-dispatcher-queue",
+      "found": "2026-12-22T09:02:20Z",
+      "fixed": "2026-12-22T09:03:17Z"
     }
   ],
-  "updated": "2026-12-21T21:06:51Z"
+  "updated": "2026-12-22T09:08:36Z"
 }
