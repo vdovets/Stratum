@@ -1,8 +1,12 @@
 # Перепривязка тем Telegram ↔ сессии DSH: разбор и проект
 
-- Дата: 2026-12-01
-- Статус: **реализовано и задеплоено** 2026-12-01 (`feat/tgbridge-bindings`,
-  коммиты `e3ad9fd` + `9e90a4c`, B1–B12, тесты 48/48); в `main` не влито.
+- Дата: 2026-12-01; сверка и закрытие хвоста — 2026-12-22.
+- Статус: **реализовано, задеплоено и влито в `main`** 2026-12-01 (`feat/tgbridge-bindings`,
+  коммиты `e3ad9fd`, `9e90a4c`, `235c911`; merge [PR #4](https://github.com/vdovets/Stratum/pull/4) `0199d6fc`; B1–B12 в 1.1.0,
+  тесты 48/48; последний релиз того дня — 1.6.1, тег `tgbridge-v1.6.1`). Неделя
+  наблюдения завершена; `state.threads` оставлен осознанно — проекция
+  `active|pending` для отката (решение 2026-12-22, карточка
+  `docs/sessions/2026-12-22-btc-rebind-close.md`).
   Бэкапы и откат — `docs/tgbridge-deploy-log.md`.
 - Код: `projects/tgbridge/src/features/bindings.js`, `watchers.js`, `reconcile.js`.
 - Связано: `docs/telegram-bridge.md`, `docs/decisions/0003-bot-thin-client.md`,
@@ -201,8 +205,9 @@ watchers = Map<sessionId, {
 4. `/rebind` и `/bindings`. ✅ (плюс `/unbind`)
 5. Полный рефакторинг `threads → bindings` с тестами. ✅
 
-Деплой выполнен 2026-12-01 (см. `docs/tgbridge-deploy-log.md`). Осталось: неделя
-наблюдения в бою, затем влить в `main` и удалить `state.threads`.
+Деплой выполнен 2026-12-01 (см. `docs/tgbridge-deploy-log.md`). Наблюдение прошло;
+код влит в `main` 2026-12-01 ([PR #4](https://github.com/vdovets/Stratum/pull/4)). `state.threads` не удалён: решением 2026-12-22
+оставлен проекцией `active|pending` для отката на старый образ.
 
 ## 10. Реализация (2026-12-01, ветка feat/tgbridge-bindings)
 
