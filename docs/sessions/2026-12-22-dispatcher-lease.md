@@ -1,10 +1,10 @@
 ---
 topic: Диспетчерская — lease мутаций и проверка активности при переименовании
-branch: fix/dispatcher-mutation-lease-32
-worktree: .worktrees/dispatcher-lease
-pr: нет
-status: в работе
-state: active
+branch: docs/dispatcher-lease-32-close
+worktree: .worktrees/dispatcher-lease-32-close
+pr: #1193
+status: выложено
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -19,11 +19,11 @@ guards: логик 3, навигатор 3, методист 3
 - Версия `@stratum/spiral-dispatcher` 0.2.1, манифест API v1 0.2.1, CHANGELOG.
 - Тесты: busy/параллельный rename (первый держит gate, второй busy, после release третий ok), активная сессия не переименовывается; всего Spiral+Диспетчерская 124/124.
 ## Проверки
-- `node --test infra/spiral-home/test/*.test.mjs infra/dsh-spiral-dispatcher/test/*.test.mjs` — 124/124; live verify после выкладки 0.2.1.
+- `node --test infra/spiral-home/test/*.test.mjs infra/dsh-spiral-dispatcher/test/*.test.mjs` — 124/124; live verify ok ts 13:28:41Z pub 401: state 0.13.0, plugin 0.2.1, i18n en nav 22, dispatcher works 6, sessions 1209, old API 405, apiPlugins 2, apiPaths 3, apiHealth true; live host содержит withMutationLease/MUTATION_METHODS/session-busy; рестарт stamp 20261222-dispatcher-lease-0126, бэкап `profile-backups/20261222-dispatcher-lease-0126` и `.cache/backups/20261222-dispatcher-lease-0126/spiral-home`.
 ## Сомнения
 Оптимистичная версия и файловый fallback только при остановленном DSH остаются в P2-долге; lease — in-process на один плагин, после рестарта сбрасывается (это безопасно: активных операций нет). Проверка rename блокирует и активную сессию — при необходимости переименование активной сессии отложить.
 ## Публикация
-нет
+97cb9c9e
 ## Дифф
 infra/dsh-spiral-dispatcher/{lib/index.js,package.json,api/manifest.json,CHANGELOG.md,test/dispatcher.test.mjs}; docs/{portal/plugins.md,dsh-plugins.md,spiral-ui-plan.md,program/plan.json,sessions/*}.
 ## Долги
