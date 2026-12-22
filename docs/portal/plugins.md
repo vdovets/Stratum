@@ -562,3 +562,8 @@ E6.22: консольные проверки четырёх обёрток пе�
 - `@stratum/spiral-home` 0.13.0: `infra/spiral-home/api-v1.mjs` — чтение манифестов `infra/*/api/manifest.json`, агрегатор OpenAPI `/api/stratum/v1/openapi.json`, каталог `/api/stratum/v1/plugins`, `/api/stratum/v1/health` и read-only фасад `/spiral-home/state`, `/spiral-home/i18n`, `/dispatcher/queue` с `x-stratum-api-version: 1`.
 - Манифесты/OpenAPI-срезы: `infra/spiral-home/api/*`, `infra/dsh-spiral-dispatcher/api/*`; `@stratum/spiral-dispatcher` 0.2.0. Аутентификация/авторизация — на хосте DSH, наружу не публикуется; битый манифест не валит остальные, а попадает в `errors`.
 - Тесты: Spiral+Диспетчерская 122/122; live-verify после рестарта.
+
+## Диспетчерская 0.2.1 — lease мутаций и rename активной сессии (22.12.2026, в PR)
+- Мутирующие методы `@stratum/spiral-dispatcher` (архив/очистка/избранное/rename/move/repair/settings) выполняются по одной операции за раз: повторный вызов получает `ok:false, code:"busy"`, lease освобождается в `finally` и хранится в runtime с TTL 5 мин для зависших.
+- `session-rename` перед вызовом хоста проверяет `workspace/session-activity`; активная сессия (`run` и др.) не переименовывается — `code:"session-busy"`; при отсутствии API проверка пропускается (как в очистке).
+- Тесты 124/124; остаток P2-долга (optimistic version и файловый fallback только при остановленном DSH) остаётся в ledger.
