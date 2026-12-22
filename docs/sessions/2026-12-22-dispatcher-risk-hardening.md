@@ -1,10 +1,10 @@
 ---
 topic: Диспетчерская: P2-защита удаления, батчей, гонок, каталога и свежести
-branch: feat/dispatcher-risk-hardening-28
-worktree: .worktrees/dispatcher-risk-hardening
-pr: нет
-status: в работе
-state: active
+branch: docs/e6-27-close
+worktree: .worktrees/e6-27-close
+pr: #1185
+status: выложено
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -19,13 +19,13 @@ guards: логик 3, навигатор 3, методист 3
 - Клиент: `previewPurge`, запрет удаления неархивных (кнопка disabled + сообщение), `MAX_BATCH_SELECTION=100`, отчёт блокеров; `visibleLimit=120` + кнопка «Показать ещё»; очередь обновляется каждые 60с, показывает «обновлено» и «устарел» (`data-spiral-dispatcher-freshness/stale/updated`).
 - Версия `@stratum/spiral-dispatcher` 0.1.3; ru/en-строки через `uiText`; тесты 119/119.
 ## Проверки
-- `node --test infra/spiral-home/test/*.test.mjs infra/dsh-spiral-dispatcher/test/*.test.mjs` — 119/119; новый тест host: purge blocked/dryRun/confirm/audit; live-verify после рестарта.
+- `node --test infra/spiral-home/test/*.test.mjs infra/dsh-spiral-dispatcher/test/*.test.mjs` — 119/119; новый тест host: purge blocked/dryRun/confirm/audit; live verify ok 22.12 07:10:36Z.
 ## Сомнения
 Блокировка гонок на уровне файлового fallback остаётся best-effort: мутации идут через host API, но полноценный lock/lease между процессами DSH не вводился. Остальные локали (ja/ko/fr/de/it/es/pt) по-прежнему неполные; комментарии в коде на китайском.
 ## Публикация
-нет
+c780dc69
 ## Дифф
-infra/dsh-spiral-dispatcher/{lib/index.js,lib/client.js,package.json,CHANGELOG.md,test/*}; docs/{portal/plugins.md,dsh-plugins.md,spiral-ui-plan.md,program/plan.json,sessions/*}; inbox/duty/ledger.md.
+infra/dsh-spiral-dispatcher/{lib/index.js,lib/client.js,package.json,CHANGELOG.md,test/*}; docs/{history/2026-12-22-dispatcher-risk-hardening.md,portal/plugins.md,dsh-plugins.md,spiral-ui-plan.md,program/plan.json,sessions/*}; inbox/duty/ledger.md.
 ## Долги
 - нет; проверено: агент 2026-12-22, тесты 119/119; P2-риски из ledger закрыты частично (lock/lease — отдельно).
 Простыми словами: удалить сессию теперь можно только архивную и закрытую, после предпросмотра и подтверждения; за раз не больше 100; большие списки показываются порциями, а очередь сама обновляется и предупреждает, если данные устарели.
