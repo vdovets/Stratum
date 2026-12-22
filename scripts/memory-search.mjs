@@ -554,7 +554,15 @@ export function stemRu(word) {
 export function tokenize(text) {
   const raw = String(text || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
   const out = []
-  for (const word of raw) {
+  for (const word0 of raw) {
+    // Китайский/японский Han без словаря режем на биграммы: целая строка была бы одним токеном.
+    if (/^[\p{Script=Han}]+$/u.test(word0)) {
+      if (word0.length === 1) out.push(word0)
+      else for (let i = 0; i + 1 < word0.length; i += 1) out.push(word0.slice(i, i + 2))
+      continue
+    }
+    // Латинская диакритика: café == cafe; кириллицу не трогаем (й/ё значимы для стеммера).
+    let word = /[\u0400-\u04ff]/.test(word0) ? word0 : word0.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     if (word.length < 2 || STOPWORDS.has(word)) continue
     let base = stemRu(word)
     if (/^[a-z]+$/.test(base) && base.length > 3 && base.endsWith('s')) base = base.slice(0, -1)

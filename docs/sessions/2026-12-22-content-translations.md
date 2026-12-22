@@ -3,8 +3,8 @@ topic: P3 переводы с пометкой — реестр source→transla
 branch: feat/content-translations-46
 worktree: .worktrees/content-translations-46
 pr: #1209
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test scripts/content-lang.test.mjs scripts/memory-search.test.mjs` — 30/30; `node scripts/pr-ready.mjs`, `check-secrets.sh` — чисто; live не требуется.
 ## Публикация
-нет
+410615ab
 ## Дифф
 scripts/{lib/content-lang.mjs,content-lang.mjs,content-lang.test.mjs}; docs/{content-language.md,portal/memory.md,program/plan.json,sessions/2026-12-22-content-translations.md}; ledger вне git.
 ## Долги
