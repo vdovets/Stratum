@@ -41,3 +41,10 @@ node --test scripts/content-lang.test.mjs scripts/memory-search.test.mjs
 - Неизвестный/отсутствующий `lang` -> прежняя детекция по письменности (source=detected); переводов по-прежнему нет.
 - Функция `frontmatterLanguage(text)` в `scripts/lib/content-lang.mjs`; тесты content-lang 29/29 (вместе с memory-search).
 - Остаётся: переводы с пометкой, мультиязычные анализаторы FTS5/BM25, UI.
+
+
+## Переводы с пометкой (22.12.2026)
+- Реестр `.cache/content-translations.json` (version 1, items) хранит пары `source -> translation`, язык перевода, sha1 исходника и перевода, время пометки; сам текст не переводится и не перезаписывается.
+- Пометка: `node scripts/content-lang.mjs --mark-translation docs/ru.md --translation docs/en.md --lang en`; проверка: `node scripts/content-lang.mjs --check-translations` (exit 1, если файл пропал или исходник/перевод изменились после пометки; stale reasons: source/translation/lang).
+- Функции `readTranslationMap`, `writeTranslationMap`, `makeTranslationEntry`, `checkTranslations` в `scripts/lib/content-lang.mjs`; тесты content-lang+memory-search — 30/30.
+- Остаётся в P3: мультиязычные анализаторы FTS5/BM25 и UI отображения языка.

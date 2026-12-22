@@ -98,6 +98,49 @@ export function writeLanguageMap(file, map) {
   renameSync(tmp, file)
 }
 
+/** Реестр переводов: только пометка source->translation с sha1, без автоперевода. */
+export function readTranslationMap(file) {
+  try {
+    const data = JSON.parse(readFileSync(file, 'utf8'))
+    if (data && data.version === 1 && data.items && typeof data.items === 'object') return data
+  } catch { /* нет/битый — пустой реестр */ }
+  return { version: 1, markedAt: null, items: {} }
+}
+
+export function writeTranslationMap(file, map) {
+  mkdirSync(dirname(file), { recursive: true })
+  const tmp = `${file}.tmp-${process.pid}`
+  writeFileSync(tmp, JSON.stringify(map, null, 2) + '\n')
+  renameSync(tmp, file)
+}
+
+/** Собрать запись перевода: языки и sha1 исходника/перевода; автор перевода отмечает вручную. */
+export function makeTranslationEntry({ source, translation, lang, sourceText, translationText, markedAt = new Date().toISOString() }) {
+  if (typeof source !== 'string' || source === '' || typeof translation !== 'string' || translation === '') throw new Error('нужны source и translation')
+  if (!isSupportedLanguage(lang)) throw new Error('неподдерживаемый язык перевода: ' + String(lang))
+  if (typeof sourceText !== 'string' || typeof translationText !== 'string') throw new Error('нужны тексты source и translation')
+  return { source, translation, lang, sourceSha1: sha1(sourceText), translationSha1: sha1(translationText), markedAt }
+}
+
+/** Проверить переводы: файлы на месте, исходник и перевод не изменились после пометки. */
+export function checkTranslations(map, root = '.') {
+  const missing = []
+  const stale = []
+  for (const [key, item] of Object.entries(map.items || {})) {
+    const sourceFile = resolve(root, item.source)
+    const translationFile = resolve(root, item.translation)
+    if (!existsSync(sourceFile) || !existsSync(translationFile)) { missing.push(key); continue }
+    const sourceText = readFileSync(sourceFile, 'utf8')
+    const translationText = readFileSync(translationFile, 'utf8')
+    const reasons = []
+    if (sha1(sourceText) !== item.sourceSha1) reasons.push('source')
+    if (sha1(translationText) !== item.translationSha1) reasons.push('translation')
+    if (!isSupportedLanguage(item.lang)) reasons.push('lang')
+    if (reasons.length) stale.push({ key, reasons })
+  }
+  return { ok: missing.length === 0 && stale.length === 0, checked: Object.keys(map.items || {}).length, missing, stale }
+}
+
 export function languageSummary(map) {
   const counts = { ru: 0, en: 0, zh: 0, mixed: 0, und: 0 }
   for (const entry of Object.values(map.files || {})) {
