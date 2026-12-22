@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T17:54:21.379Z",
-  "commit": "39d8d0a1",
+  "generatedAt": "2026-12-22T17:55:41.919Z",
+  "commit": "52ce3e52",
   "totals": {
     "files": 2584,
-    "bytes": 24294264,
+    "bytes": 24294263,
     "byType": {
       "docs": 1190,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8863670,
+      "docs": 8863669,
       "other": 226715,
       "config": 871622,
       "code": 6038103,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "b9afc0cdc255ba53d3dac530dd2fe2cdcc17ffe6ef5d25c59d51508119249c27"
+    "hash": "be2c6429da923e3e232b0c915172cde6ce5491a1ef0950ce92764e4efa40abcc"
   },
   "modules": [
     {
@@ -6449,8 +6449,8 @@
     {
       "path": "docs/sessions/2026-12-22-core-language-close.md",
       "type": "docs",
-      "bytes": 2142,
-      "sha256": "95c87ef6f82430b8fd3c1e24ffc35494e0e922a39be58ae5f323d39549075e3f"
+      "bytes": 2141,
+      "sha256": "6373ed6188c2772c4f8e8b797adf193700a3111ab8120ef55a288bc9d5d26a33"
     },
     {
       "path": "docs/sessions/2026-12-22-core-language.md",

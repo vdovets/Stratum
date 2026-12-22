@@ -2,7 +2,7 @@
 topic: Закрытие P2 стража языка ядра (PR #1201, 39d8d0a1)
 branch: docs/core-language-close-39
 worktree: .worktrees/core-language-close-39
-pr: нет
+pr: #1202
 status: влито
 state: archived
 last-touched: 2026-12-22
