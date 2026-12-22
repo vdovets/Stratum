@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T19:05:03.059Z",
-  "commit": "33c98889",
+  "generatedAt": "2026-12-22T19:05:38.220Z",
+  "commit": "ac7d0adb",
   "totals": {
     "files": 2608,
-    "bytes": 24390470,
+    "bytes": 24390468,
     "byType": {
       "docs": 1204,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8921585,
+      "docs": 8921583,
       "other": 226715,
       "config": 879467,
       "code": 6059726,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "723a2c37802fd3a843302c64f29258ea423437ca31d2a4088ce9aa039126ee25"
+    "hash": "301274b22e76cb50931052dbdca41e0fbb2da9c0ec9c28ab620ebad3692c7187"
   },
   "modules": [
     {
@@ -6425,8 +6425,8 @@
     {
       "path": "docs/sessions/2026-12-22-api-v1-proxy.md",
       "type": "docs",
-      "bytes": 4445,
-      "sha256": "48aca9f6a113a3b78271ee2b421e5f67b58d86b984cf6434b74300370abf765b"
+      "bytes": 4444,
+      "sha256": "7e618472e0d8641cb06ff1bcd45d370ba125b1a632418f2d0b0ac00085b120c5"
     },
     {
       "path": "docs/sessions/2026-12-22-api-v1-stage2-close.md",
@@ -6605,8 +6605,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2251,
-      "sha256": "dc78e38dc3c797f3f4fdddaaef3673fd9c9b2a6582d3621155823568eac92c73"
+      "bytes": 2250,
+      "sha256": "8be41a9b3386ef53685b464f4efcb34f1b44e4dc97013c657386fe0c8fc3ab9d"
     },
     {
       "path": "docs/share-sheet-ios.md",
