@@ -14,21 +14,21 @@ guards: pending
 # Хвост 77a6db1c и «Мысли» владельца — 2026-12-22
 ## Цель и контракт
 Закрыть хвост 77a6db1c (перепривязка тем tgbridge) и сверить «Мысли» владельца (RWA, LP/DEX, стекинг, ребаланс, мультиагентная среда) с roadmap/architecture. Готово: статус rebind актуален, roadmap §13 и research-inbox §8, T3 ADR-lite; без кода.
+## План
+1. Хвост 77a6db1c; сверка «Мыслей»; T3-заключение — готово.
+2. Проверки, стражи, PR — в работе; итог сессии: ИИ/математика — pending.
+Портал: crypto.md обновлён, portal-sync зелёный — готово.
 ## Сделано
-- `docs/telegram-bridge-rebind.md`: в main (PR #4, e3ad9fd/9e90a4c/235c911, B1–B12 в 1.1.0, 1.6.1, 48/48), наблюдение прошло; `state.threads` — проекция для отката (решение 22.12).
+- `docs/telegram-bridge-rebind.md`: в main ([PR #4](https://github.com/vdovets/Stratum/pull/4), e3ad9fd/9e90a4c/235c911, B1–B12 в 1.1.0, 1.6.1, 48/48), наблюдение прошло; `state.threads` — проекция для отката (решение 22.12).
 - `projects/crypto/docs/roadmap.md`: статус фаз 0–1, §13 — таблица «Мысль → где → статус», гейты G-RWA/G-LP/G-AGENT, порядок, идеи-исследования.
 - `projects/crypto/docs/research-inbox.md`: §8 — исследования vs решения; статус v1 обновлён.
 - `docs/decisions/2026-12-22-crypto-thoughts-gate.md`: T3 ADR-lite (deferred; 3 источника, второе мнение verified:false, риски, альтернативы, откат, стоимость).
 - Второе мнение: `inbox/second-opinion-2026-12-22-crypto-thoughts.md` (MCP laptop), не в git.
 ## Сомнения
 - Акт G1 (0 пропусков, restore) не зафиксирован: 7 дней наблюдения — по handoff.
-- SES-177 «Crypto_Оценка идей» живая; её untracked файлы не трогал, в PR не включал.
-- Допущение второго мнения о юрисдикции не проверено — в решение не взято.
-- Портал: crypto.md обновлён (раздел «Мысли»); продуктовых правок интерфейса нет.
+- SES-177 «Crypto_Оценка идей» живая; её untracked файлы не трогал, в PR не включал; допущение о юрисдикции не проверено и в решение не взято.
 ## Проверки
-- `node scripts/idea-gate.mjs --check-file docs/decisions/2026-12-22-crypto-thoughts-gate.md` — ок.
-- `node scripts/skeleton-guard.mjs`, `bash scripts/check-secrets.sh` — ок (см. PR).
-- `node scripts/portal-sync.mjs --check --base origin/main` — чисто (после коммита PR).
+- `node scripts/idea-gate.mjs --check-file docs/decisions/2026-12-22-crypto-thoughts-gate.md` — ок; карточка, skeleton, check-secrets, portal-sync — ок.
 ## Публикация
 нет
 ## Дифф
