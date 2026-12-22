@@ -68,7 +68,7 @@ function fixture() {
 test('snapshot contains plan, live claims, notes and recent events', () => {
   const snapshotData = snapshot(fixture(), NOW)
   assert.equal(snapshotData.ok, true)
-  assert.equal(snapshotData.version, '0.16.0')
+  assert.equal(snapshotData.version, '0.16.1')
   assert.equal(snapshotData.plan.current, 'E0.5')
   assert.deepEqual(snapshotData.plan.stages, [{ id: 'E0', title: 'Шина', status: 'done' }])
   assert.equal(snapshotData.claims.length, 1)
@@ -174,7 +174,7 @@ test('host routes are GET snapshots plus selfdev/updates POST', async () => {
   assert.equal(okAudit.status, 200)
   assert.ok(existsSync(join(root, 'var', 'spiral', 'genui-tier.jsonl')))
   assert.equal(body.plan.current, 'E0.5')
-  assert.deepEqual(inject, ['connection'])
+  assert.deepEqual(inject, ['connection', 'webServer'])
 })
 
 test('missing fetch service is a warning, not a crash', () => {

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -98,26 +99,33 @@ test('api v1: маршруты openapi/plugins/health и read-only фасад с
 })
 
 
-test('api v1: proxy-манифест добавляет GET-маршрут и проксирует upstream', async () => {
+test('api v1: proxy-манифест проксирует через внутренний listener с Host и cookie', async () => {
   const root = fakeRoot();
   const dir = join(root, 'infra', 'proxy');
   mkdirSync(join(dir, 'api'), { recursive: true });
   writeFileSync(join(dir, 'api', 'manifest.json'), JSON.stringify({ name: 'proxy', package: '@stratum/proxy', version: '1.0.0', prefix: '/api/stratum/v1/proxy', upstream: '/api/upstream', readOnly: true, proxy: true, permissions: ['read'], openapi: 'openapi.json', routes: ['GET /state'], health: '/api/stratum/v1/health' }));
   writeFileSync(join(dir, 'api', 'openapi.json'), JSON.stringify({ paths: { '/state': { get: { responses: { 200: { description: 'ok' } } } } } }));
-  const routes = new Map();
-  const ctx = { connection: { fetch: { register: (r) => { routes.set(r.path, r); return () => {}; } } }, effect: (fn) => fn(), logger: null };
-  const list = registerStratumApiV1(ctx, { root, version: '1', handlers: {} });
-  assert.equal(list.length, 11);
-  const route = routes.get('/api/stratum/v1/proxy/state');
-  assert.ok(route);
-  const orig = globalThis.fetch;
-  let seen;
-  globalThis.fetch = async (url, opts) => { seen = { url: String(url), opts }; return new Response(JSON.stringify({ ok: true, from: 'upstream' }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  const seen = [];
+  const server = createServer((req, res) => {
+    seen.push({ url: req.url, host: req.headers.host, cookie: req.headers.cookie });
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, from: 'upstream' }));
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
+    const routes = new Map();
+    const ctx = { connection: { fetch: { register: (r) => { routes.set(r.path, r); return () => {}; } } }, webServer: { host: '127.0.0.1', port: server.address().port, protocol: 'http:' }, effect: (fn) => fn(), logger: null };
+    const list = registerStratumApiV1(ctx, { root, version: '1', handlers: {} });
+    assert.equal(list.length, 11);
+    const route = routes.get('/api/stratum/v1/proxy/state');
+    assert.ok(route);
     const res = await route.fetch(new Request('https://agents.offlinenet.io/api/stratum/v1/proxy/state?x=1', { headers: { cookie: 'sid=1' } }));
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { ok: true, from: 'upstream' });
-    assert.equal(seen.url, 'https://agents.offlinenet.io/api/upstream/state?x=1');
-    assert.equal(seen.opts.headers.cookie, 'sid=1');
-  } finally { globalThis.fetch = orig; }
+    assert.equal(seen[0].url, '/api/upstream/state?x=1');
+    assert.equal(seen[0].host, 'agents.offlinenet.io');
+    assert.equal(seen[0].cookie, 'sid=1');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 })
