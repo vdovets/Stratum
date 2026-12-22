@@ -1,0 +1,20 @@
+{
+  "paths": {
+    "/queue": {
+      "get": {
+        "operationId": "getDispatcherQueue",
+        "tags": ["dispatcher"],
+        "summary": "Read-only dispatcher queue snapshot (works, PRs, claims, questions, watchdog)",
+        "parameters": [
+          { "name": "refresh", "in": "query", "required": false, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Queue snapshot",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "dispatcher",
+  "package": "@stratum/spiral-dispatcher",
+  "version": "0.2.0",
+  "prefix": "/api/stratum/v1/dispatcher",
+  "upstream": "/api/stratum-spiral-home/dispatcher",
+  "readOnly": true,
+  "permissions": ["read"],
+  "openapi": "openapi.json",
+  "routes": ["GET /queue"],
+  "health": "/api/stratum/v1/health"
+}

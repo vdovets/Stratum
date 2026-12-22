@@ -1,0 +1,33 @@
+{
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "getSpiralHomeState",
+        "tags": ["spiral-home"],
+        "summary": "Read-only snapshot of Spiral home (plan, notes, events, memory, checks)",
+        "responses": {
+          "200": {
+            "description": "Snapshot",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/i18n": {
+      "get": {
+        "operationId": "getSpiralHomeI18n",
+        "tags": ["spiral-home"],
+        "summary": "Spiral UI language pack",
+        "parameters": [
+          { "name": "lang", "in": "query", "required": false, "schema": { "type": "string", "enum": ["ru", "en"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Language pack",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    }
+  }
+}

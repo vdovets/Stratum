@@ -19,7 +19,7 @@ test('noAi snapshot: правило R-27, инструмент и последн
   const dir = root()
   writeFileSync(join(dir, 'docs', 'history', '2026-12-18-session-ai-review-abc.md'), '# Итог\nБез ИИ: тест\n')
   const data = snapshot(dir, Date.now())
-  assert.equal(data.version, '0.12.2')
+  assert.equal(data.version, '0.13.0')
   assert.equal(data.noAi.rule.id, 'R-27')
   assert.equal(data.noAi.tool.id, 'session-ai-review')
   assert.match(data.noAi.latest.file, /session-ai-review-abc\.md$/)
