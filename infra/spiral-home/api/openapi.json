@@ -3,12 +3,20 @@
     "/state": {
       "get": {
         "operationId": "getSpiralHomeState",
-        "tags": ["spiral-home"],
+        "tags": [
+          "spiral-home"
+        ],
         "summary": "Read-only snapshot of Spiral home (plan, notes, events, memory, checks)",
         "responses": {
           "200": {
             "description": "Snapshot",
-            "content": { "application/json": { "schema": { "type": "object" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -16,15 +24,118 @@
     "/i18n": {
       "get": {
         "operationId": "getSpiralHomeI18n",
-        "tags": ["spiral-home"],
+        "tags": [
+          "spiral-home"
+        ],
         "summary": "Spiral UI language pack",
         "parameters": [
-          { "name": "lang", "in": "query", "required": false, "schema": { "type": "string", "enum": ["ru", "en"] } }
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "en"
+              ]
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Language pack",
-            "content": { "application/json": { "schema": { "type": "object" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/guards": {
+      "get": {
+        "operationId": "getSpiralHomeGuards",
+        "tags": [
+          "spiral-home"
+        ],
+        "summary": "Read-only guards facts",
+        "responses": {
+          "200": {
+            "description": "Guards facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/noai": {
+      "get": {
+        "operationId": "getSpiralHomeNoAi",
+        "tags": [
+          "spiral-home"
+        ],
+        "summary": "Read-only no-AI state",
+        "responses": {
+          "200": {
+            "description": "No-AI state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reglament": {
+      "get": {
+        "operationId": "getSpiralHomeReglament",
+        "tags": [
+          "spiral-home"
+        ],
+        "summary": "Read-only reglament state",
+        "responses": {
+          "200": {
+            "description": "Reglament state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/models-health": {
+      "get": {
+        "operationId": "getSpiralHomeModelsHealth",
+        "tags": [
+          "spiral-home"
+        ],
+        "summary": "Read-only model health",
+        "responses": {
+          "200": {
+            "description": "Model health",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }

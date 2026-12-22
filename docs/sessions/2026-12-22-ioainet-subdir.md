@@ -3,8 +3,8 @@ topic: ioainet_io в подпапку на втором сервере, пуст
 branch: docs/ioainet-subdir-35
 worktree: .worktrees/ioainet-subdir-35
 pr: #1198
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ verify-скрипт остаётся в `.cache` (вне git); wrapper-обёр�
 ## Проверки
 - `findmnt /srv/ioainet_volume`, `git -C /root/ioainet_io log -1`, `node .cache/verify-spiral-0126.mjs` — ok; второй сервер `docker exec dsh ls /workspace` → `ioainet_io`; `node --check scripts/portainer-stack.mjs` — ok.
 ## Публикация
-нет
+2771e816
 ## Дифф
 docs/{history/2026-12-22-ioainet-volume.md,portal/dsh.md,program/plan.json,sessions/*}; scripts/portainer-stack.mjs; инфраструктура: unit sshfs, Portainer stack dsh.
 ## Долги

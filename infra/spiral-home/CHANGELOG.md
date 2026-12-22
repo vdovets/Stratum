@@ -1,3 +1,6 @@
+## 0.14.0 — 2026-12-22
+- Stratum API v1 этап 2 (read-only): фасад расширен маршрутами `/spiral-home/guards`, `/spiral-home/noai`, `/spiral-home/reglament`, `/spiral-home/models-health`; OpenAPI-срез обновлён.
+
 ## 0.13.0 — 2026-12-22
 - Stratum API v1 этап 1: манифест плагина (`api/manifest.json`), OpenAPI-срез (`api/openapi.json`), агрегатор `/api/stratum/v1/openapi.json`, каталог `/plugins`, health `/health` и read-only фасад `/spiral-home/state`, `/spiral-home/i18n`, `/dispatcher/queue`; auth — на хосте DSH.
 

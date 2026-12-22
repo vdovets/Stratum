@@ -36,6 +36,10 @@ test('api v1: манифесты плагинов и агрегатор OpenAPI'
   assert.ok(spec.paths['/api/stratum/v1/spiral-home/state']?.get)
   assert.ok(spec.paths['/api/stratum/v1/spiral-home/i18n']?.get)
   assert.ok(spec.paths['/api/stratum/v1/dispatcher/queue']?.get)
+  assert.ok(spec.paths['/api/stratum/v1/spiral-home/guards']?.get)
+  assert.ok(spec.paths['/api/stratum/v1/spiral-home/noai']?.get)
+  assert.ok(spec.paths['/api/stratum/v1/spiral-home/reglament']?.get)
+  assert.ok(spec.paths['/api/stratum/v1/spiral-home/models-health']?.get)
   assert.equal(spec.paths['/api/stratum/v1/dispatcher/queue']['x-stratum-plugin'], 'dispatcher')
   const catalog = buildCatalog(REPO, { version: 'test' })
   assert.equal(catalog.ok, true)
@@ -69,7 +73,7 @@ test('api v1: маршруты openapi/plugins/health и read-only фасад с
     dispatcherQueue: async () => new Response(JSON.stringify({ ok: true, source: 'queue' }), { headers: { 'content-type': 'application/json' } }),
   }
   const list = registerStratumApiV1(ctx, { root, version: '1', handlers })
-  assert.equal(list.length, 6)
+  assert.equal(list.length, 10)
   assert.ok(routes.has('/api/stratum/v1/openapi.json'))
   assert.ok(routes.has('/api/stratum/v1/plugins'))
   assert.ok(routes.has('/api/stratum/v1/health'))
