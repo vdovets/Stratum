@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T06:47:09.985Z",
-  "commit": "592bb041",
+  "generatedAt": "2026-12-22T06:49:12.887Z",
+  "commit": "3df830d3",
   "totals": {
     "files": 2552,
-    "bytes": 24145729,
+    "bytes": 24147167,
     "byType": {
       "docs": 1170,
       "other": 36,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8770161,
+      "docs": 8771008,
       "other": 226715,
-      "config": 862339,
+      "config": 862930,
       "code": 6007073,
       "tests": 1834170,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0f0596eccfcea5c861d27c80a69343a67d5bffca318e96f6d0eee7a3ed7ee0c2"
+    "hash": "0bbdc8533a3f7598e5f02f5606165bcbde8f4cf01e4b4e41e26fff612c52b528"
   },
   "modules": [
     {
@@ -1307,8 +1307,8 @@
     {
       "path": "docs/experiments/e2-slice.md",
       "type": "docs",
-      "bytes": 2675,
-      "sha256": "3ce5e0b1ed8c2a7bea73822bec57b06fcc71f9a2dc71faa4833d0a74723495ac"
+      "bytes": 3223,
+      "sha256": "3137d9cb97debddfe38f508399960616c31c53018f0846fc8f4cc3d5e580f3c7"
     },
     {
       "path": "docs/experiments/spiral-slice-probe/overlay.yml",
@@ -3419,8 +3419,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 91306,
-      "sha256": "551160fc223aa8443962bf493f41cbc47e4fc4a1968b04c766b33786645f341f"
+      "bytes": 91897,
+      "sha256": "a8eb3fa373417eb4d5f74d28629dfa3227f0f53fba4381fa88373b31822c0112"
     },
     {
       "path": "docs/program/README.md",
@@ -6359,8 +6359,8 @@
     {
       "path": "docs/sessions/2026-12-22-dispatcher-server-ru.md",
       "type": "docs",
-      "bytes": 3847,
-      "sha256": "f2425384c8a60354a3e85a74b6e2dc4337a14902f238a30901b86c777969e157"
+      "bytes": 4146,
+      "sha256": "17c9b467601c8905dae1da926ba639a2f9dc70d384f76e9e2cc4c1f739a02827"
     },
     {
       "path": "docs/sessions/2026-12-22-journal-release.md",
