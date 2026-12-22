@@ -22,6 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Stratum API v1 этап 2 — read-only фасад guards/noai/reglament/models-health и OpenAPI | `feat/api-v1-stage2-36` | `.worktrees/api-v1-stage2` | нет | в работе | 2026-12-22 |
+| Stratum API v1 этап 2 — read-only фасад guards/noai/reglament/models-health и OpenAPI | `feat/api-v1-stage2-36` | `.worktrees/api-v1-stage2` | #1199 | в работе | 2026-12-22 |
 | журнал — ночной выпуск 2026-12-22 00:00 (2 статьи: страж сессий и закрытие E6) | `journal/2026-12-22-00` | `.worktrees/journal-2026-12-22-00` | — | ждёт ревью | 2026-12-22 |
 <!-- sessions:end -->
