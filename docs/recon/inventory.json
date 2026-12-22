@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T16:46:57.458Z",
-  "commit": "11fae9a1",
+  "generatedAt": "2026-12-22T16:55:42.737Z",
+  "commit": "bcddc3b0",
   "totals": {
-    "files": 2570,
-    "bytes": 24235887,
+    "files": 2575,
+    "bytes": 24256528,
     "byType": {
-      "docs": 1181,
+      "docs": 1183,
       "other": 36,
       "config": 296,
-      "code": 527,
-      "tests": 325,
+      "code": 529,
+      "tests": 326,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8826585,
+      "docs": 8835871,
       "other": 226715,
-      "config": 866992,
-      "code": 6026529,
-      "tests": 1843795,
+      "config": 867732,
+      "code": 6034021,
+      "tests": 1846918,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "19a7582ba4bd3d890c7fdb7b37a575463cc3bad96fba42a0a529a6a783cf37b2"
+    "hash": "4748d38bff88f5ee9725bba79def16ad4141346131f61e4ef6e978f03f4fd856"
   },
   "modules": [
     {
@@ -889,6 +889,12 @@
       "type": "docs",
       "bytes": 7800,
       "sha256": "450ee48249b01b20bd4e1ceed25768bd059c1aa10c3bc250c5e037a121d91e75"
+    },
+    {
+      "path": "docs/content-language.md",
+      "type": "docs",
+      "bytes": 4540,
+      "sha256": "e31efc424a62f0e35f679c872e3a47093f4cd2f6c9ab16cfdd8b17f5479d93db"
     },
     {
       "path": "docs/control-and-safety.md",
@@ -2735,8 +2741,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 188628,
-      "sha256": "8dc5d603abe8c722727d73f34ef08ba0c847fd6931c25935843fd6bdc039fa9d"
+      "bytes": 188913,
+      "sha256": "a7e4c49418e86a1d182dec3c1832119fd5414c9e87a42dcbd5c029f454fc5bdd"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2825,8 +2831,8 @@
     {
       "path": "docs/memory-search.md",
       "type": "docs",
-      "bytes": 21238,
-      "sha256": "faab9eef83661a9439a38eb320fbc5b8675f8dffd251828fd1cbfbb1a3a44e4a"
+      "bytes": 21366,
+      "sha256": "163d269272b3601f5f5bab4a573ebd0a78c15c9b5523769d2fbaa6d6d4d69864"
     },
     {
       "path": "docs/models-by-task.json",
@@ -3251,8 +3257,8 @@
     {
       "path": "docs/portal/memory.md",
       "type": "docs",
-      "bytes": 13386,
-      "sha256": "4af033261f6030082f0e7ec38b246feb1f7ac9a23bf6acc98774e932671e661f"
+      "bytes": 14263,
+      "sha256": "9b9e45dd09868a9d61234ef378563e614b99cd3ceb9eeda278a32fd4bbc594fd"
     },
     {
       "path": "docs/portal/mobile.md",
@@ -3461,8 +3467,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 93146,
-      "sha256": "c4ad4d1cd24bcb2382a5ea6dfaa8605deed1409df6f17ff5f9aa383cb572e78f"
+      "bytes": 93262,
+      "sha256": "4f7655daff86c4b14645769c2bd9ad06b00df06837c4276ffbab56673157cc51"
     },
     {
       "path": "docs/program/README.md",
@@ -4055,8 +4061,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 116467,
-      "sha256": "e78cecec39fd1a29e4678647f42a7043707a94708aab6af9c82bd7e3c0c90684"
+      "bytes": 117091,
+      "sha256": "aa6e8dc8c7ab21cb85b672c8ec67caf5ab9fba7a3edde0918347b74165e84af1"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6411,6 +6417,12 @@
       "sha256": "19dc4b81e58b9828763982f465c383280b5cda630b1f3036e5607facfe948cdb"
     },
     {
+      "path": "docs/sessions/2026-12-22-content-lang.md",
+      "type": "docs",
+      "bytes": 3441,
+      "sha256": "68ebb64b5cc4b4c4672c8d95efee9badd59ff6cbe0ddda5493160e35b68f9b8b"
+    },
+    {
       "path": "docs/sessions/2026-12-22-dispatcher-lease.md",
       "type": "docs",
       "bytes": 3908,
@@ -6431,8 +6443,8 @@
     {
       "path": "docs/sessions/2026-12-22-ioainet-volume.md",
       "type": "docs",
-      "bytes": 3565,
-      "sha256": "ebc67d6f9423a5abc4c3fe1c0203c0dea7df27570fb4d19f48166a1e6151314b"
+      "bytes": 3569,
+      "sha256": "9afbbb4c87b2222da35916839cbb16158a545dddb3f1e53eb7985f1723aaff17"
     },
     {
       "path": "docs/sessions/2026-12-22-journal-release.md",
@@ -6467,8 +6479,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2277,
-      "sha256": "7835751715c0901a70c94e38be72ae16367fc111e16b1c031a22f641fa3afc80"
+      "bytes": 2288,
+      "sha256": "84632bd17d54543bd7d87e44610208ac3a96ea39858a0ed68a71a8dd9931eca1"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -13635,6 +13647,18 @@
       "sha256": "7ddf3c1d8b367631b75e846db0399ee862b03520bdcc08945eccc42641cf47af"
     },
     {
+      "path": "scripts/content-lang.mjs",
+      "type": "code",
+      "bytes": 3013,
+      "sha256": "b7374ea6de3a788f8214eac6838cb66aa705c3a4bcab7b5cb144824a165e2302"
+    },
+    {
+      "path": "scripts/content-lang.test.mjs",
+      "type": "tests",
+      "bytes": 2046,
+      "sha256": "7ab0ddf4830b4f6a370df787008f8a75607ca41acbf9984258552db8107b5291"
+    },
+    {
       "path": "scripts/context-audit.mjs",
       "type": "code",
       "bytes": 1757,
@@ -14529,6 +14553,12 @@
       "sha256": "30901e51bd1ae9dcfb9a87099b17754b022c90014b1712df5158e7a8e9c6ab60"
     },
     {
+      "path": "scripts/lib/content-lang.mjs",
+      "type": "code",
+      "bytes": 3715,
+      "sha256": "ec279359707daadd2e581647b20356fabc2186479417036bc893080574590e94"
+    },
+    {
       "path": "scripts/lib/dsh-api.mjs",
       "type": "code",
       "bytes": 7479,
@@ -14753,14 +14783,14 @@
     {
       "path": "scripts/memory-search.mjs",
       "type": "code",
-      "bytes": 40827,
-      "sha256": "1c0332347feb01dcb953436f0b1848b8ebc9a154c2632b30b4c7ed17ea5dcf24"
+      "bytes": 41591,
+      "sha256": "76c0ad4f7ad33b97697322903290feebafeac128895fed952a6283930ad547c9"
     },
     {
       "path": "scripts/memory-search.test.mjs",
       "type": "tests",
-      "bytes": 25751,
-      "sha256": "543b8e05b8bb962ba0820441258cceeffc030bcd1c74caab346e34f38a1f04d2"
+      "bytes": 26828,
+      "sha256": "87af284df51fe9b8671a879216d755c84650a04ce0d3dc2cb1e29609bb75bf48"
     },
     {
       "path": "scripts/memory-state.mjs",

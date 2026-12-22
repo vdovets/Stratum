@@ -663,6 +663,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/content-lang.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Content language (P3): scan markdown/text and store language metadata in a sidecar.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/content-lang.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/context-audit.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -1727,6 +1741,13 @@
       "kind": "node",
       "group": "помощник",
       "desc": "Единый расчёт «что занято»: версии проектов и T-ID из `main`, локальных",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/content-lang.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Content language: detect, scan, and store language metadata without translating.",
       "switchIds": []
     },
     {

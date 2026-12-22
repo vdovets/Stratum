@@ -2,9 +2,9 @@
 topic: Перенос ioainet_io на второй сервер и сетевой mount для текущего DSH
 branch: docs/ioainet-volume-34
 worktree: .worktrees/ioainet-volume-34
-pr: нет
-status: в работе
-state: active
+pr: #1195
+status: выложено
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -23,7 +23,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Сомнения
 Первый авто-verify упал из-за `DSH_WEB_URL` со слэшем (404 на `//api/...`); fix verify, ручной ok; попытка авто-отката получила 409 и не применилась. На втором сервере git safe.directory для uid 1000 стоит; в новых контейнерах текущего сервера сырой git к `/root/ioainet_io` может попросить safe.directory.
 ## Публикация
-нет
+ce94692f
 ## Дифф
 docs/{history/2026-12-22-ioainet-volume.md,portal/dsh.md,program/plan.json,sessions/*}; infra-хост: `/etc/systemd/system/ioainet-volume.service`, `/root/.ssh/ioainet_mount`, Portainer стек dsh.
 ## Долги
