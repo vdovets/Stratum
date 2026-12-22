@@ -163,3 +163,8 @@ node scripts/memory-search.mjs --stats                   # объём и све�
 ## P3: переводы с пометкой (22.12.2026)
 - `content-translations.json`: пары source→translation с lang и sha1; команды `content-lang --mark-translation … --translation … --lang …` и `--check-translations` (ловит пропажу файлов и устаревание source/translation). Автоперевода и молчаливой замены памяти нет.
 - Тесты content-lang+memory-search — 30/30; остаются FTS5/BM25-анализаторы и UI.
+
+
+## P3: BM25, CJK и диакритика (22.12.2026)
+- `memory-search.mjs tokenize`: Han-сегменты — биграммы (не одна строка), латинская диакритика снимается, кириллица сохраняет й/ё; тесты 30/30.
+- Остаётся: UI языка/переводов; полноценная словарная сегментация — при необходимости.

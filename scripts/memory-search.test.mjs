@@ -487,6 +487,11 @@ test('стеммер: параллельные/параллельных и се�
   assert.equal(stemRu('сессии'), stemRu('сессий'))
   assert.ok(tokenize('как синхронизируются параллельные сессии').includes(stemRu('параллельные')))
   assert.ok(!tokenize('как синхронизируются').includes('как'), 'стоп-слово выкинуто')
+  assert.ok(tokenize('数学和算法').includes('数学'), 'CJK режется на биграммы')
+  assert.ok(!tokenize('数学和算法').includes('数学和算法'), 'CJK-строка не одним токеном')
+  assert.ok(tokenize('алгоритм 算法').includes('算法'))
+  assert.ok(tokenize('café').includes('cafe'), 'латинская диакритика снимается')
+  assert.ok(tokenize('cafe').includes('cafe'))
 })
 
 test('гибрид: BM25 поднимает точный термин, когда косинус чуть сильнее у другого', async () => {

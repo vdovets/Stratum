@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:30:51.869Z",
-  "commit": "d1797ccd",
+  "generatedAt": "2026-12-22T18:32:44.767Z",
+  "commit": "410615ab",
   "totals": {
-    "files": 2593,
-    "bytes": 24344557,
+    "files": 2594,
+    "bytes": 24350076,
     "byType": {
-      "docs": 1197,
+      "docs": 1198,
       "other": 36,
       "config": 296,
       "code": 531,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8892580,
+      "docs": 8896664,
       "other": 226715,
-      "config": 873790,
-      "code": 6052294,
-      "tests": 1853907,
+      "config": 874144,
+      "code": 6052925,
+      "tests": 1854357,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6dbb34f5136a0993ed27d1c3069a30b6bcbcdc725c01fc6b35f05ab88a105645"
+    "hash": "8bfc14ec1f11aebb5a9f2c190c7c4cc523149bd3905f727499963a70a96908ec"
   },
   "modules": [
     {
@@ -2837,8 +2837,8 @@
     {
       "path": "docs/memory-search.md",
       "type": "docs",
-      "bytes": 21366,
-      "sha256": "163d269272b3601f5f5bab4a573ebd0a78c15c9b5523769d2fbaa6d6d4d69864"
+      "bytes": 22132,
+      "sha256": "e50f2589f2cee71ea428b181dfc62be862b0377b9b897e9d1ff0010dc1441acf"
     },
     {
       "path": "docs/models-by-task.json",
@@ -3263,8 +3263,8 @@
     {
       "path": "docs/portal/memory.md",
       "type": "docs",
-      "bytes": 15228,
-      "sha256": "93d18169cc7fc33a348b9c406cabef50bf04f4190f0b90a1b3ada6851a453e2d"
+      "bytes": 15669,
+      "sha256": "79c36e865400d66a8a0aea3e97a1a34fc046d03a71aa904460f92508a4c4c4d1"
     },
     {
       "path": "docs/portal/mobile.md",
@@ -3473,8 +3473,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 96089,
-      "sha256": "adc1111a7d97eedf736fa658c33bb3de948160f1e652c00f7c49f25dd6c837cc"
+      "bytes": 96443,
+      "sha256": "7b306e75fb0d5b54a533c971bf73b8c0dc4c837d11f0aa09d2ad585a3438fe31"
     },
     {
       "path": "docs/program/README.md",
@@ -6455,8 +6455,8 @@
     {
       "path": "docs/sessions/2026-12-22-content-translations.md",
       "type": "docs",
-      "bytes": 3205,
-      "sha256": "62545df52558ba35a09aafe191b18421476338ec72c49ab89885876f74c265e9"
+      "bytes": 3204,
+      "sha256": "f40d6815f28d7651c84e800f7ab0a636ace7428a10f6056a8b5ba032e9bd3e0a"
     },
     {
       "path": "docs/sessions/2026-12-22-core-language-close.md",
@@ -6519,6 +6519,12 @@
       "sha256": "7b9ec94a1846332ecf4136f31acd1f9db643ac1a7a75b1802c36f5e4fe6aaf14"
     },
     {
+      "path": "docs/sessions/2026-12-22-memory-lexical.md",
+      "type": "docs",
+      "bytes": 2935,
+      "sha256": "a11d0dc65d81e3cfda18ecbb64dfa56cab525d4a6e39f1be578a5e9ede08a1e6"
+    },
+    {
       "path": "docs/sessions/2026-12-22-openapi-count-fix.md",
       "type": "docs",
       "bytes": 1736,
@@ -6563,8 +6569,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2310,
-      "sha256": "fa546c4ca6a77e7ff726bc5a21d48b3e2043c1c1bd7777437295599dd829f077"
+      "bytes": 2253,
+      "sha256": "34c16dd01403a2cbb07f4b75948528a44d07930043eab1c28d5ae1864643656b"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14879,14 +14885,14 @@
     {
       "path": "scripts/memory-search.mjs",
       "type": "code",
-      "bytes": 41591,
-      "sha256": "76c0ad4f7ad33b97697322903290feebafeac128895fed952a6283930ad547c9"
+      "bytes": 42222,
+      "sha256": "b3ff9044549e81c20311eaef867c5847a4c922adb766a93b15d211c815ad8e81"
     },
     {
       "path": "scripts/memory-search.test.mjs",
       "type": "tests",
-      "bytes": 26828,
-      "sha256": "87af284df51fe9b8671a879216d755c84650a04ce0d3dc2cb1e29609bb75bf48"
+      "bytes": 27278,
+      "sha256": "52eae6573783df2a5d2cd83e35ed7cb6b5490badc0e9ed381bada570f660e719"
     },
     {
       "path": "scripts/memory-state.mjs",
