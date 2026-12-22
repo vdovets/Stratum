@@ -1,3 +1,6 @@
+## 0.17.0 — 2026-12-22
+- API v1 запись через approval-gate (fail-closed): `POST /approval/request` создаёт pending; владелец решает `scripts/api-approval.mjs --allow|--reject <id>` (файл `var/state/api-approvals.json`, TTL 15 мин); `POST /reglament/propose` требует `approvalId`, расходует approval ДО записи (one-shot, привязка к действию `reglament-propose:<taskId>`, истёкший/чужой/повторный/битый store → отказ); audit-поля decidedAt/by, consumedAt/by; манифест Spiral Home readOnly=false + permissions write-approval; OpenAPI 13 путей.
+
 ## 0.16.1 — 2026-12-22
 - Fix: read-only proxy API v1 ходит во внутренний listener DSH (webServer.host/port) через node:http с исходным Host/cookie вызывающего, а не self-fetch на публичный origin (hairpin давал 502); тест прокси через реальный локальный HTTP.
 

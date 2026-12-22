@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T19:05:38.220Z",
-  "commit": "ac7d0adb",
+  "generatedAt": "2026-12-22T19:16:55.795Z",
+  "commit": "b10a0dde",
   "totals": {
-    "files": 2608,
-    "bytes": 24390468,
+    "files": 2612,
+    "bytes": 24411210,
     "byType": {
       "docs": 1204,
       "other": 36,
       "config": 304,
-      "code": 531,
-      "tests": 328,
+      "code": 534,
+      "tests": 329,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8921583,
+      "docs": 8924218,
       "other": 226715,
-      "config": 879467,
-      "code": 6059726,
-      "tests": 1857706,
+      "config": 881746,
+      "code": 6070387,
+      "tests": 1862873,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "301274b22e76cb50931052dbdca41e0fbb2da9c0ec9c28ab620ebad3692c7187"
+    "hash": "388f9673d71ea15b36536e5937341e3171c16605edfae0bdc12f49cf07ec4491"
   },
   "modules": [
     {
@@ -255,13 +255,13 @@
     {
       "id": "PL-18",
       "name": "@stratum/spiral-home",
-      "version": "0.16.1",
+      "version": "0.17.0",
       "path": "infra/spiral-home",
       "description": "Spiral UI inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайны `memory-health`; тесты 35; PR feat/spiral-ui-memory-1217; в профиле 0.6.0 до рестарта DSH",
-      "files": 60,
-      "bytes": 620519,
-      "hash": "b1b4dc17e4d68deea446b009a2a8fba5fb6002ba9b23f239508e01e842df4c7d",
+      "files": 63,
+      "bytes": 637390,
+      "hash": "91b8c9204daae3cec9474591ab564413f5b728b3d47164f466571ca24b1f461d",
       "source": "package"
     },
     {
@@ -6443,8 +6443,8 @@
     {
       "path": "docs/sessions/2026-12-22-api-v1-write.md",
       "type": "docs",
-      "bytes": 2533,
-      "sha256": "22172b163b8d092db629dcf9f4d3dee0c1ed37b4e7c26f18309ed86a536386df"
+      "bytes": 4319,
+      "sha256": "98ebaaf38c99482d0ec96014ada5ae5cef5f3a7c080a8475931a0b859d40672e"
     },
     {
       "path": "docs/sessions/2026-12-22-api-v1.md",
@@ -6605,8 +6605,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2250,
-      "sha256": "8be41a9b3386ef53685b464f4efcb34f1b44e4dc97013c657386fe0c8fc3ab9d"
+      "bytes": 2424,
+      "sha256": "6bdaf20c8960801a2be45dc9de328694a5658f58329c6e223bb0dab2e185ba38"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -10461,22 +10461,34 @@
       "sha256": "37595389cf7d924659c017f0ed3d2851521a4f213cf4ffbdcc3fb1ec2cceef8f"
     },
     {
+      "path": "infra/spiral-home/api-approval.mjs",
+      "type": "code",
+      "bytes": 5172,
+      "sha256": "daed814cf68a08a7492e51bf425fd8c54091e7e1bea0d986f9bfd6f80048d4ec"
+    },
+    {
       "path": "infra/spiral-home/api-v1.mjs",
       "type": "code",
-      "bytes": 11099,
-      "sha256": "6b7455d1287b0978ae64dfe8be6558c225f52db2904a84ec87e9d9bde6cbed2f"
+      "bytes": 11370,
+      "sha256": "a9126d4f48fc25c038d8f95ed6ae012bcb91c8825580f8c0b30e4f28d01553ec"
+    },
+    {
+      "path": "infra/spiral-home/api-write.mjs",
+      "type": "code",
+      "bytes": 3182,
+      "sha256": "9213973cbf138515a03f9259290083fa2ac41ce2b3a86c238c7cb8dc7c0420f8"
     },
     {
       "path": "infra/spiral-home/api/manifest.json",
       "type": "config",
-      "bytes": 396,
-      "sha256": "84ff1929cd41250a03b8042a65aa08248c324a425b8e6f55742e24611e32c974"
+      "bytes": 542,
+      "sha256": "a7f85f8b28286ca39549a0223465a6cd1f3ed3bd6c85e0e9f4b605e4c420b575"
     },
     {
       "path": "infra/spiral-home/api/openapi.json",
       "type": "config",
-      "bytes": 3198,
-      "sha256": "b800f205d348ceff885b3fb8fae6245fefaab00209510eb391f84c357b84ae4f"
+      "bytes": 5331,
+      "sha256": "dffeab0579299d5c4d7b95e9f4ca63c728ce9a6019b1387a0a83082d75f0633a"
     },
     {
       "path": "infra/spiral-home/audit.mjs",
@@ -10487,8 +10499,8 @@
     {
       "path": "infra/spiral-home/CHANGELOG.md",
       "type": "docs",
-      "bytes": 22558,
-      "sha256": "a559019a41438741f4cc40018198abe0d210d0d9a8207e74b00f86ddb4c61f40"
+      "bytes": 23233,
+      "sha256": "8546332b2640f42748832f0a90ed112cf5559965e319d5736ea9c78935ade4bb"
     },
     {
       "path": "infra/spiral-home/checks.mjs",
@@ -10553,8 +10565,8 @@
     {
       "path": "infra/spiral-home/index.js",
       "type": "code",
-      "bytes": 39689,
-      "sha256": "7e213ee26b02982780204b086c2c3ba768c621d6bc6ae483cc749b973a657db9"
+      "bytes": 39814,
+      "sha256": "f66530ac2f0992ee337546495b10eaabf72254471ea6d04de23e53d56e9084f0"
     },
     {
       "path": "infra/spiral-home/LICENSE",
@@ -10596,7 +10608,7 @@
       "path": "infra/spiral-home/package.json",
       "type": "config",
       "bytes": 1068,
-      "sha256": "6b154ddcfabf15cb862fcd9f5baccb82d160171fbfb55fea530977700fcd48bf"
+      "sha256": "e5d5f35b01c8964375e764b961094935013e0413f13df663623b5f8ae98ea5bf"
     },
     {
       "path": "infra/spiral-home/presets/admin.patch.yml",
@@ -10677,10 +10689,16 @@
       "sha256": "2ff7a726ec07321403a6a334f44c9a9bffabb86c23236be6ec2d66989d17f397"
     },
     {
+      "path": "infra/spiral-home/test/api-approval.test.mjs",
+      "type": "tests",
+      "bytes": 4523,
+      "sha256": "abf816fb92246a07f8aa3065eb6760168813189de0ff615e7bfcbbf4629d46ef"
+    },
+    {
       "path": "infra/spiral-home/test/api-v1.test.mjs",
       "type": "tests",
-      "bytes": 7187,
-      "sha256": "3a67a0de9b055dde688a14b73f4c642180dc652a4ae6d52d3839d55f53e98f75"
+      "bytes": 7593,
+      "sha256": "02d0f1ac0f4ba2cd08179fe96d818158a2fe25bf1a766b384c395c17d56cb568"
     },
     {
       "path": "infra/spiral-home/test/audit.test.mjs",
@@ -10710,7 +10728,7 @@
       "path": "infra/spiral-home/test/finance.test.mjs",
       "type": "tests",
       "bytes": 2400,
-      "sha256": "ce352fd68b522ebc832d91bf6d820764e04e12dc70fb4f27295c865138462af7"
+      "sha256": "2d0c1ac86b9d32dc4c9965dcf865ef361bb633ca78c81e3938579bd86f21ae63"
     },
     {
       "path": "infra/spiral-home/test/gateway-toggles.test.mjs",
@@ -10746,7 +10764,7 @@
       "path": "infra/spiral-home/test/memory.test.mjs",
       "type": "tests",
       "bytes": 10151,
-      "sha256": "a907261e3dcaf128c9f722605b4f211f48885e5ebe704da7ade0ab952989a514"
+      "sha256": "c3e097f25213784b280ccdbeb6e5a7d67e7e4e11450f5891d7e6f44c4aabff7c"
     },
     {
       "path": "infra/spiral-home/test/noai-hook.test.mjs",
@@ -10758,7 +10776,7 @@
       "path": "infra/spiral-home/test/noai.test.mjs",
       "type": "tests",
       "bytes": 2103,
-      "sha256": "329e7776243654aedd2c7e87f837e421e07eeb2654f5454ce4764e66f68c6d29"
+      "sha256": "deeb0b21289bf8e7af6452846fae648053c0577d00e9dc078266f301fba66bb1"
     },
     {
       "path": "infra/spiral-home/test/presets.test.mjs",
@@ -10793,8 +10811,8 @@
     {
       "path": "infra/spiral-home/test/state.test.mjs",
       "type": "tests",
-      "bytes": 10259,
-      "sha256": "f2779984756457d836869d8f98be13793e49aa11d5514dc827039b4cc8fd210e"
+      "bytes": 10497,
+      "sha256": "3aa64bdd43b5f86f71ec2ea0d3b8f127de9f8f7825a98208238a6060b182bab7"
     },
     {
       "path": "infra/spiral-home/test/tool-restrict.test.mjs",
@@ -13525,6 +13543,12 @@
       "type": "shell",
       "bytes": 2318,
       "sha256": "800d58e958344d094fa36843d51b32fc29638adfe319632263e9ebff78f4c179"
+    },
+    {
+      "path": "scripts/api-approval.mjs",
+      "type": "code",
+      "bytes": 1911,
+      "sha256": "e7782c5be95037a0a0b4903a3386a846df89e6cf9bc494e4e546fe2094d41e47"
     },
     {
       "path": "scripts/api-smoke.mjs",

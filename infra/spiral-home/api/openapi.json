@@ -139,6 +139,91 @@
           }
         }
       }
+    },
+    "/approval/request": {
+      "post": {
+        "operationId": "createApprovalRequest",
+        "tags": [
+          "spiral-home"
+        ],
+        "summary": "Create a pending write approval (owner CLI decides)",
+        "responses": {
+          "201": {
+            "description": "Pending approval"
+          },
+          "400": {
+            "description": "Bad action/reason"
+          }
+        }
+      }
+    },
+    "/approval/list": {
+      "get": {
+        "operationId": "listApprovalRequests",
+        "tags": [
+          "spiral-home"
+        ],
+        "summary": "List approvals without reason/note",
+        "responses": {
+          "200": {
+            "description": "Approvals"
+          }
+        }
+      }
+    },
+    "/reglament/propose": {
+      "post": {
+        "operationId": "reglamentProposeApprovalGated",
+        "tags": [
+          "spiral-home"
+        ],
+        "summary": "Create draft PR unit only after one-shot owner approval",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "taskId",
+                  "confirm",
+                  "approvalId"
+                ],
+                "properties": {
+                  "taskId": {
+                    "type": "string"
+                  },
+                  "confirm": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "approvalId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposal result"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "409": {
+            "description": "Approval invalid or task blocked"
+          },
+          "428": {
+            "description": "Approval required"
+          }
+        }
+      }
     }
+  },
+  "info": {
+    "title": "Stratum Spiral Home API v1",
+    "version": "0.17.0"
   }
 }

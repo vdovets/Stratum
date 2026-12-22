@@ -23,6 +23,7 @@ import { loadReglament } from './reglament.mjs'
 import { loadModelsHealth } from './e620.mjs'
 import { localePayload } from './i18n.mjs'
 import { registerStratumApiV1 } from './api-v1.mjs'
+import { approvalHandlers } from './api-write.mjs'
 
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
@@ -30,7 +31,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection', 'webServer']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.16.1'
+const VERSION = '0.17.0'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -887,6 +888,7 @@ export function apply(ctx, config = {}) {
       noai: noAiStateRoute.fetch,
       reglament: reglamentRoute.fetch,
       modelsHealth: modelsHealthRoute.fetch,
+      ...approvalHandlers({ root, proposeRoute: reglamentProposeRoute }),
     },
   })
 

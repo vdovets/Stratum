@@ -48,7 +48,11 @@ test('api v1: манифесты плагинов и агрегатор OpenAPI'
   assert.equal(spec.paths['/api/stratum/v1/dispatcher/queue']['x-stratum-plugin'], 'dispatcher')
   const catalog = buildCatalog(REPO, { version: 'test' })
   assert.equal(catalog.ok, true)
-  assert.ok(catalog.plugins.every((p) => p.readOnly === true && p.permissions.includes('read')))
+  assert.ok(catalog.plugins.some((p) => p.name === 'spiral-home' && p.readOnly === false && p.permissions.includes('write-approval')))
+  assert.ok(catalog.plugins.filter((p) => p.name !== 'spiral-home').every((p) => p.readOnly === true && p.permissions.includes('read')))
+  assert.ok(spec.paths['/api/stratum/v1/spiral-home/approval/request']?.post)
+  assert.ok(spec.paths['/api/stratum/v1/spiral-home/approval/list']?.get)
+  assert.ok(spec.paths['/api/stratum/v1/spiral-home/reglament/propose']?.post)
 })
 
 test('api v1: битый манифест не валит агрегатор, а попадает в errors', () => {
@@ -78,7 +82,7 @@ test('api v1: маршруты openapi/plugins/health и read-only фасад с
     dispatcherQueue: async () => new Response(JSON.stringify({ ok: true, source: 'queue' }), { headers: { 'content-type': 'application/json' } }),
   }
   const list = registerStratumApiV1(ctx, { root, version: '1', handlers })
-  assert.equal(list.length, 10)
+  assert.equal(list.length, 13)
   assert.ok(routes.has('/api/stratum/v1/openapi.json'))
   assert.ok(routes.has('/api/stratum/v1/plugins'))
   assert.ok(routes.has('/api/stratum/v1/health'))
@@ -116,7 +120,7 @@ test('api v1: proxy-манифест проксирует через внутр�
     const routes = new Map();
     const ctx = { connection: { fetch: { register: (r) => { routes.set(r.path, r); return () => {}; } } }, webServer: { host: '127.0.0.1', port: server.address().port, protocol: 'http:' }, effect: (fn) => fn(), logger: null };
     const list = registerStratumApiV1(ctx, { root, version: '1', handlers: {} });
-    assert.equal(list.length, 11);
+    assert.equal(list.length, 14);
     const route = routes.get('/api/stratum/v1/proxy/state');
     assert.ok(route);
     const res = await route.fetch(new Request('https://agents.offlinenet.io/api/stratum/v1/proxy/state?x=1', { headers: { cookie: 'sid=1' } }));
