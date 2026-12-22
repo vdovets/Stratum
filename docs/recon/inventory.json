@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T16:57:58.366Z",
-  "commit": "824cd736",
+  "generatedAt": "2026-12-22T17:20:47.570Z",
+  "commit": "f5a8e5b3",
   "totals": {
-    "files": 2575,
-    "bytes": 24256379,
+    "files": 2576,
+    "bytes": 24264308,
     "byType": {
-      "docs": 1183,
+      "docs": 1184,
       "other": 36,
       "config": 296,
       "code": 529,
@@ -16,10 +16,10 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8835653,
+      "docs": 8842529,
       "other": 226715,
-      "config": 867801,
-      "code": 6034021,
+      "config": 868067,
+      "code": 6034808,
       "tests": 1846918,
       "assets": 5820420,
       "data": 169024,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "75ad77b59382b07ee22ed82dd0cd68f964e8e8a427ff01fd95e9f6d06d278d00"
+    "hash": "71f730970b9d54514695931031b70ab8412001516a9079eafabf6b8b6275fbc3"
   },
   "modules": [
     {
@@ -2201,8 +2201,8 @@
     {
       "path": "docs/history/2026-12-22-ioainet-volume.md",
       "type": "docs",
-      "bytes": 5003,
-      "sha256": "aac3c8b57472d72c3de490af4ed5985cf4e41d33c93a0978ccb268ee022978eb"
+      "bytes": 7763,
+      "sha256": "65aebf43fdd5461b8ed06c52710fe44454c0dd4f8d5f1ad77969587dfbcab5f0"
     },
     {
       "path": "docs/history/2026-12-22-spiral-dispatcher.md",
@@ -3173,8 +3173,8 @@
     {
       "path": "docs/portal/dsh.md",
       "type": "docs",
-      "bytes": 9195,
-      "sha256": "9d5892f805a14ed17e33800f6d6ad50431f2a0e5d3406a54756d7512f1ab9b14"
+      "bytes": 9408,
+      "sha256": "aedd7f245d69f73219ac240684e507bc1addba69626e174b04e8ec51cdb6fef4"
     },
     {
       "path": "docs/portal/engine_page.py",
@@ -3467,8 +3467,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 93331,
-      "sha256": "fddf6c9a24d52495449f848ce9bc53b6664a22e1cf7138b66ff352b7f31ef2bb"
+      "bytes": 93597,
+      "sha256": "e76d61cbd1648af93b99ed4d1d5f05be1154762f30c827a1e7a42a76218d7d1e"
     },
     {
       "path": "docs/program/README.md",
@@ -6441,6 +6441,12 @@
       "sha256": "7178da0dedc1b15810aaace318869b32a4624f384cadd5fd25b54072932062e2"
     },
     {
+      "path": "docs/sessions/2026-12-22-ioainet-subdir.md",
+      "type": "docs",
+      "bytes": 3658,
+      "sha256": "4a1e0a727947e0877380d11c1cb7cc354daf597b7b7a57977fc93039dcc9e2d5"
+    },
+    {
       "path": "docs/sessions/2026-12-22-ioainet-volume.md",
       "type": "docs",
       "bytes": 3569,
@@ -6479,8 +6485,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2064,
-      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
+      "bytes": 2309,
+      "sha256": "e76ce6a57c8e92577aba744679cca7f08f96ab396c4008aabb2bbb77c85f8326"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15125,8 +15131,8 @@
     {
       "path": "scripts/portainer-stack.mjs",
       "type": "code",
-      "bytes": 9774,
-      "sha256": "ccc028e60f8a861ac64a0b98ad228cfe48f08e62c8b4122697803b5bda57f460"
+      "bytes": 10561,
+      "sha256": "f3958b4fc286e61bbc7ffd48359edefee99b0f4d4982ba4a071d8553dd3a4e9e"
     },
     {
       "path": "scripts/portal-claims.mjs",
