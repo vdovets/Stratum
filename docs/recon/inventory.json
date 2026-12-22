@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T16:55:42.737Z",
-  "commit": "bcddc3b0",
+  "generatedAt": "2026-12-22T16:57:58.366Z",
+  "commit": "824cd736",
   "totals": {
     "files": 2575,
-    "bytes": 24256528,
+    "bytes": 24256379,
     "byType": {
       "docs": 1183,
       "other": 36,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8835871,
+      "docs": 8835653,
       "other": 226715,
-      "config": 867732,
+      "config": 867801,
       "code": 6034021,
       "tests": 1846918,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4748d38bff88f5ee9725bba79def16ad4141346131f61e4ef6e978f03f4fd856"
+    "hash": "75ad77b59382b07ee22ed82dd0cd68f964e8e8a427ff01fd95e9f6d06d278d00"
   },
   "modules": [
     {
@@ -3467,8 +3467,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 93262,
-      "sha256": "4f7655daff86c4b14645769c2bd9ad06b00df06837c4276ffbab56673157cc51"
+      "bytes": 93331,
+      "sha256": "fddf6c9a24d52495449f848ce9bc53b6664a22e1cf7138b66ff352b7f31ef2bb"
     },
     {
       "path": "docs/program/README.md",
@@ -6419,8 +6419,8 @@
     {
       "path": "docs/sessions/2026-12-22-content-lang.md",
       "type": "docs",
-      "bytes": 3441,
-      "sha256": "68ebb64b5cc4b4c4672c8d95efee9badd59ff6cbe0ddda5493160e35b68f9b8b"
+      "bytes": 3447,
+      "sha256": "deffc00d0d59f9fe812af431a0c5ec48906cdf49089b6a12a5ff68539feacf89"
     },
     {
       "path": "docs/sessions/2026-12-22-dispatcher-lease.md",
@@ -6479,8 +6479,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2288,
-      "sha256": "84632bd17d54543bd7d87e44610208ac3a96ea39858a0ed68a71a8dd9931eca1"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",
