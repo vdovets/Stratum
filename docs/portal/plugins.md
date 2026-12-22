@@ -552,3 +552,8 @@ E6.22: консольные проверки четырёх обёрток пе�
 - `@stratum/spiral-dispatcher` 0.1.3: `session-history-purge` требует `confirm:true`, поддерживает `dryRun:true` (eligible/blockers), разрешён только для архивных/pending-cleanup, закрытых и без активной работы; лимит 100 id; аудит в `storages/spiral-dispatcher-audit.jsonl`.
 - UI: предпросмотр удаления и отчёт блокеров, limит выбора 100, удаление неархивных отключено, каталог порциями по 120 с кнопкой «Показать ещё»; очередь обновляется каждые 60с и показывает «обновлено»/«устарел».
 - Проверка: тесты Spiral+Диспетчерская 119/119; live verify ok ts 07:10:36Z (state 0.12.2, plugin 0.1.3, dispatcher works 5, catalog 1205, old 405); откат — плагин 0.1.2 из `profile-backups/20261222-dispatcher-risk-0124`.
+
+## E2.4.3: проекции change record (22.12.2026, в PR)
+- `scripts/change-record.mjs` получил `projectRecord` и CLI `--project`: из одной JSON-записи детерминированно получаются фрагменты карточки/плана/карты/портала.
+- Добавлена каноническая запись `docs/changes/2026-12-22-dispatcher-risk-hardening.json` (P2-защита, PR #1185, `c780dc69`); тесты change-record зелёные.
+- E2.4.3 остаётся `doing`: 10 реальных сессий с отметками пользы/ложных тревог и автопроверка проекций ещё открыты.

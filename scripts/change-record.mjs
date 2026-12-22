@@ -25,19 +25,50 @@ export function validateRecord(record, root = ROOT) {
   return errors
 }
 
+/** Детерминированные проекции одной записи для карточки/плана/карты/портала. */
+export function projectRecord(record) {
+  const pr = record.pr === undefined || record.pr === null ? '' : `#${record.pr}`
+  return {
+    card: [
+      '## Change record',
+      `- id: ${record.id}`,
+      `- branch: ${record.branch}`,
+      `- pr: ${pr || '—'}`,
+      `- status: ${record.status}`,
+      `- summary: ${record.summary}`,
+    ].join('\n'),
+    plan: {
+      id: record.id,
+      date: record.date,
+      status: record.status,
+      summary: record.summary,
+      pr: record.pr ?? null,
+      commit: record.commit ?? null,
+    },
+    map: {
+      id: record.id,
+      branch: record.branch,
+      pr: record.pr ?? null,
+      evidence: [...(record.evidence ?? [])],
+    },
+    portal: `- ${record.date} — ${record.summary}${pr ? ` (PR ${pr})` : ''}${record.commit ? ` · \`${record.commit}\`` : ''}`,
+  }
+}
+
 export function listRecords(dir = join(ROOT, 'docs/changes')) {
   if (!existsSync(dir)) return []
   return readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const file = process.argv[2]
-  if (!file) { console.error('usage: node scripts/change-record.mjs <record.json>'); process.exit(2) }
+  const project = process.argv[2] === '--project'
+  const file = project ? process.argv[3] : process.argv[2]
+  if (!file) { console.error('usage: node scripts/change-record.mjs [--project] <record.json>'); process.exit(2) }
   const path = resolve(file)
   const record = JSON.parse(readFileSync(path, 'utf8'))
   const errors = validateRecord(record)
   const duplicate = listRecords().filter((f) => f === `${record.id}.json`).length > 1
   if (duplicate) errors.push('duplicate record id')
   if (errors.length) { console.error(errors.join('\n')); process.exit(1) }
-  console.log('change record ok: ' + record.id + ' (' + record.status + ')')
+  console.log(project ? JSON.stringify(projectRecord(record), null, 2) : 'change record ok: ' + record.id + ' (' + record.status + ')')
 }

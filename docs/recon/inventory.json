@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T07:11:01.290Z",
-  "commit": "c780dc69",
+  "generatedAt": "2026-12-22T07:15:38.874Z",
+  "commit": "7c492a49",
   "totals": {
-    "files": 2555,
-    "bytes": 24171321,
+    "files": 2556,
+    "bytes": 24175912,
     "byType": {
       "docs": 1173,
       "other": 36,
-      "config": 291,
+      "config": 292,
       "code": 526,
       "tests": 324,
       "assets": 98,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8784256,
+      "docs": 8786365,
       "other": 226715,
-      "config": 863152,
-      "code": 6015672,
-      "tests": 1836255,
+      "config": 863963,
+      "code": 6016794,
+      "tests": 1836804,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2769a6f169394983e7e55e87fbf8acce24000710c7ef3ccf78b54807b7d27381"
+    "hash": "532e68a130f0dc9f789b18924ae8551119232dfd20de03edac9dee34a6dcda22"
   },
   "modules": [
     {
@@ -873,6 +873,12 @@
       "sha256": "c8a8db34686817c5b7afad3cd67292b4c5312242f276f75e95d1bbf614d284ac"
     },
     {
+      "path": "docs/changes/2026-12-22-dispatcher-risk-hardening.json",
+      "type": "config",
+      "bytes": 612,
+      "sha256": "8943be9e44dad6b96686e616b6bd72fe695771ecfebb6eae179b27a081716f27"
+    },
+    {
       "path": "docs/compose-drift.md",
       "type": "docs",
       "bytes": 3583,
@@ -1301,8 +1307,8 @@
     {
       "path": "docs/experiments/e2-guards.md",
       "type": "docs",
-      "bytes": 2933,
-      "sha256": "c9249b52a5acb1849b6c5e560cb8231f73325caec5418214a943e8c01499b694"
+      "bytes": 3986,
+      "sha256": "32d7ca3781ce4d8d6423facb8ac31b83c274a9ab20fa844f6e377fb91f9cf699"
     },
     {
       "path": "docs/experiments/e2-slice.md",
@@ -3269,8 +3275,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 117363,
-      "sha256": "d22d4bbf62b486abc0edba8f312051d6af7c299e869d968edf1192089979e04b"
+      "bytes": 118064,
+      "sha256": "6af498e25396c6ba473cde36e3c4814621104d74e40bc558ae17ddea867133cf"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3431,8 +3437,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 92119,
-      "sha256": "0871f26911954e525acb95be748396ac10de7823a37b33ce0262e493e2a2d8ac"
+      "bytes": 92318,
+      "sha256": "50bc0267c93afb171e317859fe36734bbc572cf8beec8452293487e13d1f0638"
     },
     {
       "path": "docs/program/README.md",
@@ -5057,8 +5063,8 @@
     {
       "path": "docs/sessions/2026-12-14-e2-guards.md",
       "type": "docs",
-      "bytes": 1820,
-      "sha256": "f14aff06226a8ee7852158a5781985e4d5c412454837b84fa6ab9fea38579c39"
+      "bytes": 2012,
+      "sha256": "faf2013e95fa0809d80209a7972da2c4cf76586b910f43c93d00f0fedd933ce1"
     },
     {
       "path": "docs/sessions/2026-12-14-e2-slice.md",
@@ -6413,8 +6419,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2064,
-      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
+      "bytes": 2227,
+      "sha256": "a99e7e260e6b8ea90970f2a696a75a87c926be50cfb440e4e590b7c80d86ef1f"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -13403,14 +13409,14 @@
     {
       "path": "scripts/change-record.mjs",
       "type": "code",
-      "bytes": 2466,
-      "sha256": "321d391545c662890914616e8a332bcfd87748cbe4a0cd4eda1011eec61c5aa2"
+      "bytes": 3588,
+      "sha256": "cf8ba41546699f127b01f1ec8ddcfb85a56646893f3b773a4c1e628eaac08d28"
     },
     {
       "path": "scripts/change-record.test.mjs",
       "type": "tests",
-      "bytes": 1230,
-      "sha256": "f0f08f1b86cfd606b1ea08344f617afca69b24952df5178611a159ee11a48429"
+      "bytes": 1779,
+      "sha256": "c10355a521352808e6a8d0c1d735a35060ca33463b346774e9f44d37bdead368"
     },
     {
       "path": "scripts/check-branch.mjs",
