@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T23:49:54.698Z",
-  "commit": "238c3fc1",
+  "generatedAt": "2026-12-22T00:17:36.483Z",
+  "commit": "3ecc2262",
   "totals": {
     "files": 2547,
-    "bytes": 24094633,
+    "bytes": 24096478,
     "byType": {
       "docs": 1165,
       "other": 36,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8743914,
+      "docs": 8746403,
       "other": 226715,
-      "config": 862023,
+      "config": 861379,
       "code": 5986193,
       "tests": 1830517,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ce250eb84fc7ada61675c0f77390501e4d571bcdfc3039d61687301280e49bff"
+    "hash": "5ebf5f241eb17e76ccb14ed483ce5e2c51dd3bed1bffaf8ac29ba211a7d251a0"
   },
   "modules": [
     {
@@ -522,7 +522,7 @@
       "version": "0.1.0",
       "path": "infra/dsh-spiral-dispatcher",
       "description": "Диспетчерская DSH: очередь работ и консоль сессий (активные, архив, избранное, очистка, осмотр) на MIT-скелете dsh-manage-session; 0 токенов ИИ.",
-      "status": "🕓 2026-12-22: тесты 6/6, Spiral 110/110, session-dispatcher 12/12 (129/129); в PR; live и удаление старого менеджера после рестарта",
+      "status": "✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catalog 200/items 1203, favorites/health 200, старый API 405, works 5; `dsh-manage-session` удалён из профиля web; тесты 6/6 (Spiral 110/110, session-dispatcher 12/12 — 128/128)",
       "files": 73,
       "bytes": 1416214,
       "hash": "623ddbda764343feb0f825991ba72bfb19fb16a7634ede4891eb192ed9b28bec",
@@ -1139,8 +1139,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 133044,
-      "sha256": "c92593ba547a028e69a475095053e77a809e695aa7182053c785563e8dd85248"
+      "bytes": 134025,
+      "sha256": "6e617c7991652ac9f0a3a96e3bd53e84c6c5090ac3a829bc898c9ae6f4a9bb3f"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2159,8 +2159,8 @@
     {
       "path": "docs/history/2026-12-22-spiral-dispatcher.md",
       "type": "docs",
-      "bytes": 5397,
-      "sha256": "cec801f0f031cc7636a25d47875e3cdbd69bf262b1f02bcdfd3804e7a31c82b0"
+      "bytes": 6811,
+      "sha256": "121a6298484011c9bf573b334750ef3f63b2bdec116e98005b0d5a5ec52da26d"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -3245,8 +3245,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 111305,
-      "sha256": "8d04419a910537bb3d268a3de7918dafa8b385792f28b228747d505003bdc3e9"
+      "bytes": 112150,
+      "sha256": "570f35928470af78562fb90af31368b29e1750da563490d6eada3e4ad23ff2fa"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3407,8 +3407,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 90990,
-      "sha256": "053c1fc88247e524c51cb3f53a81df28e29249018c27690c01b994c42e279b1f"
+      "bytes": 90346,
+      "sha256": "3467264ecab21789cc2d383861c66f5659526f08719c903b24dc03e2ed926f84"
     },
     {
       "path": "docs/program/README.md",
@@ -3701,8 +3701,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 53774,
-      "sha256": "60d2ec286ae05e090d67e458d90d5bd313b8e4e4fa9cb6524333f0c8b3922ef5"
+      "bytes": 53910,
+      "sha256": "d18a87f0c472ede6f840611dbcb67a75d1687b12c36dfcf368730c4bd141b688"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3743,8 +3743,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 85874,
-      "sha256": "ef20d4c5cbf10890bbe4939b22aeb46368563f6a65a18beab0ba5e57ddf3edff"
+      "bytes": 85985,
+      "sha256": "d7f682987ce9c825b684d06e67791e13df75e1a410ab563a69c9ee196ed9b95a"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -6209,14 +6209,14 @@
     {
       "path": "docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md",
       "type": "docs",
-      "bytes": 4860,
-      "sha256": "5c0b23083aa9bf6d0ae66e36272b32183998605138934f333cfe3ef9bdb678ce"
+      "bytes": 4841,
+      "sha256": "630901476bd1eba99c1b747cdfd2be5226bf7dbacf4f19fea751f77eb9be261c"
     },
     {
       "path": "docs/sessions/2026-12-21-history-ui-menu-1.md",
       "type": "docs",
-      "bytes": 2896,
-      "sha256": "53adfed71cead9d34ecfccf7ee7b2fe0bb7f604f0a66bf8a2597f908e926d8c1"
+      "bytes": 2880,
+      "sha256": "5a565d42fc9bfbb111d088c291062e82d93844a12f864a4bf0eab202a916fefe"
     },
     {
       "path": "docs/sessions/2026-12-21-i18n-core.md",
@@ -6341,8 +6341,8 @@
     {
       "path": "docs/sessions/2026-12-21-ui-menu-rules.md",
       "type": "docs",
-      "bytes": 3659,
-      "sha256": "2996575643c66a2e3838f364c9c08510f240ef8260cee23fe7b02433d2702c81"
+      "bytes": 3596,
+      "sha256": "52ec90d25dfbee33b28252c3182f37d53034b8d2724a4863da9e87907ca9921d"
     },
     {
       "path": "docs/sessions/2026-12-22-journal-release.md",
@@ -6353,8 +6353,8 @@
     {
       "path": "docs/sessions/2026-12-22-spiral-dispatcher.md",
       "type": "docs",
-      "bytes": 6398,
-      "sha256": "c4599daa739ed3893f49e6150366e50e923592179df5627d053d76124119b6f5"
+      "bytes": 5205,
+      "sha256": "8213093a021fa2c76c547c3890eb470278386259757bc447443e7bc78e213393"
     },
     {
       "path": "docs/sessions/2026-12-22-spiral-e622-removal.md",
@@ -6365,8 +6365,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2316,
-      "sha256": "4ea6f0740db9b79291563952215abff147e84daf5bac7a8f89dc1fcdf10bb674"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6395,8 +6395,8 @@
     {
       "path": "docs/spiral-ui-plan.md",
       "type": "docs",
-      "bytes": 31529,
-      "sha256": "87501f411a1c04d745af81ddff3e34b795cfe6a71f69424def0b84e2cf0c5cca"
+      "bytes": 32074,
+      "sha256": "eb56b6025e5a2b26b3ab0a57a092fbe7de2f43e9359ff1e052a50735e656d5ad"
     },
     {
       "path": "docs/spiral/beacons.md",

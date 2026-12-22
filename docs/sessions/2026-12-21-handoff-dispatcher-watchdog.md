@@ -34,6 +34,6 @@ guards: логик 5, навигатор 5, методист 3
 ## Долги
 - решён: выкладка `@stratum/session-handoff` 0.2.4 и рестарт DSH — PR https://github.com/vdovets/Stratum/pull/1142 (merge ca276bae), install 20261221-handoff-024; проверено 2026-12-21.
 - решён: таймер session-watchdog — PR https://github.com/vdovets/Stratum/pull/1143 (merge 64b0557d), установлен и проверен 21.12 (бэкап 20261221-153456-session-watchdog, `docs/history/2026-12-21-session-watchdog-timer.md`).
-- допущение: заявки сессий пусты (`session-claim --list`), пересечение с `journal/2026-12-21-12` по `docs/sessions/active.md` — решить rebase при мерже (2026-12-21).
+- решён: пересечение с `journal/2026-12-21-12` решено rebase при мерже — PR https://github.com/vdovets/Stratum/pull/1142 (merge ca276bae); проверено 2026-12-21.
 Простыми словами: 0.10.2 и 0.2.4 в live, страж чист и обновляется каждые 5 минут; 11 парковок закрыты, 3 живых — с триггером.
 Без ИИ: рестарт, выкладки, таймер, тесты, проверки, инвентарь и карточки — скриптами; ИИ — суждение по хотелкам и тексты.

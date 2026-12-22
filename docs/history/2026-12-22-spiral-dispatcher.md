@@ -21,7 +21,8 @@
   только вручную; `--run` возвращает код 2 и сообщение «автопилот отключён».
   Остались `--inventory/--advice/--check/--questions`, долги и триггеры.
 - Старый `dsh-manage-session` удаляется из профиля после установки нового плагина;
-  данные (избранное/корзина/namespace настроек `manage-session`) сохраняются.
+- Старый `dsh-manage-session` удалён из профиля web после live нового плагина;
+  данные (избранное/корзина/namespace настроек `manage-session`) сохранены.
 
 ## Где видно
 - DSH → сайдбар → **«Диспетчерская»** → вкладка «Очередь» (по умолчанию), затем
@@ -32,7 +33,7 @@
 ## Проверки (до live)
 - `node --test infra/dsh-spiral-dispatcher/test/*.test.mjs` 6/6; `node --test
   infra/spiral-home/test/*.test.mjs` 110/110; `node --test
-  scripts/session-dispatcher.test.mjs` 12/12; вместе 129/129.
+  scripts/session-dispatcher.test.mjs` 12/12; вместе 128/128.
 - Host-тесты нового плагина: `session-catalog` (активные+архив через `sessionQuery`/
   registry), favorites set/list (tmp `dshHome`, без сети), archive/unarchive (registry),
   неизвестный метод/неверный payload — `ok:false`.
@@ -43,16 +44,29 @@
   меню, нет вкладок map/noai, нет «Каталога скиллов» в «Твиках», nav 22.
 
 ## Live
-- Пока не выложено; после установки нового плагина и удаления `dsh-manage-session`
-  записать сюда рестарт-verify, GET `/state` (Spiral UI 0.12.0), GET `/dispatcher`,
-  POST `/spiral-dispatcher/api/session-catalog` и `/session-history-favorites-list`,
-  проверку отсутствия старой панели и кнопки в шапке.
+- 22.12 00:06:26Z рестарт DSH: verify ok, pub 401; `/state` → 200, version 0.12.0, ok true;
+  `/i18n?lang=en` → nav 22, Memory, subtitle Mathematics Inside, exact true;
+  `/api/stratum-spiral-home/dispatcher` → 200 ok true, works 5;
+  `POST /spiral-dispatcher/api/session-catalog` → 200 ok true, items 1203;
+  `session-history-favorites-list` → 200, favorites 0; `session-health-status` → 200;
+  старый `/manage-session/api/session-catalog` → 405 (не 200).
+- Профиль web: зависимость `@stratum/spiral-dispatcher` =
+  `link:/root/.dsh/plugins-live/dsh-spiral-dispatcher`, bundle есть;
+  `dsh-manage-session` удалён из зависимостей/bundles, каталог пакета убран;
+  данные и namespace `manage-session` не менялись.
+- Выкладка прошла с несколькими откатами из-за ошибок verify-скрипта: неверный путь
+  `/api/spiral-dispatcher/api` → 404, токен из старого `web.log` → 401, гонка
+  cookie-check/API → 404; каждый раз скрипт откатывал Spiral UI к 0.11.3 и профиль
+  к старому менеджеру. Исправлено: публичный base, свежий cookie из Portainer-логов
+  с ретраями, ретраи API, `--rollback` только у обёртки; финальный рестарт — verify ok.
+  Инцидент записан в `inbox/duty/ledger.md`; E6.23 закрыт после ok.
 
-## Откат
-- Spiral UI: бэкап 0.11.3 (`.cache/backups/20261222-spiral-home-0120/spiral-home`) + рестарт DSH.
-- Профиль: бэкап профиля web и установленного пакета до шага (хостовый
-  `profile-backups/<stamp>`), вернуть `dsh-manage-session` 2.1.4, убрать
-  `@stratum/spiral-dispatcher` из bundles/зависимостей/симлинков; данные сессий не
-  трогаются.
+## Откат (проверен на неудачных попытках выкладки)
+- Spiral UI: бэкап 0.11.3 (`.cache/backups/20261222-spiral-home-0120/spiral-home`) +
+  рестарт DSH; при ошибке verify обёртка автоматически возвращает 0.11.3.
+- Профиль: бэкап `/root/.dsh/profile-backups/20261222-spiral-dispatcher-010`
+  (`package.json.before-switch` + `dsh-manage-session-pkg`), вернуть
+  `dsh-manage-session` 2.1.4, убрать `@stratum/spiral-dispatcher` из
+  bundles/зависимостей/симлинков; данные сессий не трогаются.
 - Автопилот: revert PR (код `--run` восстановится), но включать его без явного «да»
   владельца не следует.

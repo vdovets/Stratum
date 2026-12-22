@@ -22,8 +22,8 @@ guards: логик 1, навигатор 1, методист 1
 ## Проверки
 `node --test infra/spiral-home/test/*.test.mjs` (75/75), `infra/dsh-pwa/test/*.test.mjs` (13/13); `check-secrets`, `links-check`, `releases --check`, `inventory --check`, `portal-sync --check`.
 ## Долги
-- 8443 — ручное решение владельца: допущение 2026-12-21 (не меняем правило без теста доступа).
-- Trivy-обновления образов — отдельным шагом: допущение 2026-12-21 (безопасных stable-тегов для топа нет; base/custom требуют пересборки).
+- 8443 — ручное решение владельца: перенесён в `docs/sessions/2026-12-21-ui-menu-handoff.md` (ledger, 2026-12-21).
+- Trivy-обновления образов — отдельным шагом: перенесён в `docs/sessions/2026-12-21-ui-menu-handoff.md` (ledger, 2026-12-21).
 ## Сомнения
 - Меню скрывается CSS `nav [class*="panelEntry"]:not(:has(...))`; при смене разметки DSH селектор поправить. Функции скрытых кнопок доступны во вкладках Spiral UI.
 ## Приёмка

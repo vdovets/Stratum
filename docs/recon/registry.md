@@ -469,4 +469,4 @@
 
 | DC-132 | `history/2026-12-18-spiral-live-tabs-main.md` | Spiral UI 0.9.2: live-вкладки и noAiSnapshot в origin/main | ✅ 2026-12-18: перенесено, тесты 65/65; PR/выкладка |
 
-| PL-40 | `@stratum/spiral-dispatcher` | 0.1.0 | Диспетчерская: панель `spiral-dispatcher` (sidebar.panellist + main), вкладка «Очередь» (read-only `/api/stratum-spiral-home/dispatcher`), форк MIT-скелета `dsh-manage-session` 2.1.4 (консоль сессий: архив, избранное, очистка, осмотр) | 🕓 2026-12-22: тесты 6/6, Spiral 110/110, session-dispatcher 12/12 (129/129); в PR; live и удаление старого менеджера после рестарта |
+| PL-40 | `@stratum/spiral-dispatcher` | 0.1.0 | Диспетчерская: панель `spiral-dispatcher` (sidebar.panellist + main), вкладка «Очередь» (read-only `/api/stratum-spiral-home/dispatcher`), форк MIT-скелета `dsh-manage-session` 2.1.4 (консоль сессий: архив, избранное, очистка, осмотр) | ✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catalog 200/items 1203, favorites/health 200, старый API 405, works 5; `dsh-manage-session` удалён из профиля web; тесты 6/6 (Spiral 110/110, session-dispatcher 12/12 — 128/128) |
