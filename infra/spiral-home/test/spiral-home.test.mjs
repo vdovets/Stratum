@@ -214,6 +214,8 @@ test('вкладки — единственная навигация: дубли
   assert.ok(client.includes('data-spiral-slogan'))
   assert.ok(client.includes('nav[class*="panelList"]:has(button[aria-label="Spiral UI"]):has(button[aria-label="Диспетчерская"])'))
   assert.ok(client.includes('content: "Очередь и сессии"'))
+  assert.ok(client.includes('data-spiral-lang-toggle'))
+  assert.ok(client.includes('actions.setLocale'))
   assert.equal((client.match(/fetch\(/g) || []).length, 12)
 })
 

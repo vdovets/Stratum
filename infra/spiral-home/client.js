@@ -1949,9 +1949,13 @@ window.__ModuleLoader__.load({
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
       const [tab, setTabState] = useState(tabFromLocation)
-      const [lang, setLang] = useState(() => { try { return window.localStorage.getItem('spiral.lang') === 'en' ? 'en' : 'ru' } catch { return 'ru' } })
+      const [lang, setLang] = useState(() => {
+        try { const saved = window.localStorage.getItem('spiral.lang'); if (saved === 'en' || saved === 'ru') return saved } catch {}
+        try { const doc = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || ''; if (String(doc).toLowerCase().startsWith('en')) return 'en' } catch {}
+        return 'ru'
+      })
       const [i18nStrings, setI18nStrings] = useState(null)
-      const loadLanguage = async (next) => {
+      const loadLanguage = async (next, syncHost = false) => {
         const want = next === 'en' ? 'en' : 'ru'
         try {
           const res = await fetch(I18N_API + '?lang=' + want, { credentials: 'same-origin', headers: { accept: 'application/json' } })
@@ -1960,9 +1964,10 @@ window.__ModuleLoader__.load({
           const got = payload.lang === 'en' ? 'en' : 'ru'
           setI18nStrings(payload.strings); setLang(got)
           try { window.localStorage.setItem('spiral.lang', got) } catch {}
+          if (syncHost) { try { actions.setLocale?.(got) } catch {} }
         } catch { /* остаёмся на ru-фолбэке */ }
       }
-      useEffect(() => { loadLanguage(lang) }, [])
+      useEffect(() => { loadLanguage(lang, true) }, [])
       const setTab = (id) => {
         if (!TAB_IDS.has(id)) return
         setTabState(id)
@@ -2236,6 +2241,12 @@ window.__ModuleLoader__.load({
           ),
           h('div', { style: S.actions },
             h('button', {
+              type: 'button', style: S.button, 'data-spiral-lang-toggle': true,
+              onClick: () => loadLanguage(lang === 'en' ? 'ru' : 'en', true),
+              'aria-label': L('language', 'Язык интерфейса'),
+              title: lang === 'en' ? 'Переключить на русский' : 'Switch to English',
+            }, lang === 'en' ? 'RU' : 'EN'),
+            h('button', {
               type: 'button', style: S.button, onClick: load, disabled: loading,
               'aria-busy': loading, title: L('refreshHint', 'Перечитать снимок'),
             }, loading ? L('refreshing', 'Читаю…') : L('refresh', 'Обновить')),
@@ -2357,7 +2368,7 @@ window.__ModuleLoader__.load({
         : tab === 'handoff' ? h(HandoffTab)
         : tab === 'updates' ? h(UpdatesTab)
         : tab === 'history' ? h(HistoryTab, { history: snapshot && snapshot.history })
-        : h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset, lang, onLangChange: loadLanguage, strings: i18nStrings }),
+        : h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset, lang, onLangChange: (next) => loadLanguage(next, true), strings: i18nStrings }),
         h('footer', { style: S.foot },
           'Spiral UI v' + ((snapshot && snapshot.version) || '—') + ' · снимок /state (+ history); экономия /api/stratum-token-tweaks и /api/stratum-spiral-home/economy; проверки /api/stratum-spiral-home/gate, /noai, /diet и /guards; переход /api/stratum-session-handoff; саморазвитие, блок-схема и обновления — /api/stratum-spiral-home/selfdev, /scheme, /updates.'),
       )
@@ -2404,6 +2415,12 @@ window.__ModuleLoader__.load({
           const workspace = ctx.uiWorkspace || (typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : null)
           if (!workspace || typeof workspace.openSession !== 'function') throw new Error('uiWorkspace.openSession недоступен')
           workspace.openSession(sessionId)
+        }
+        actions.setLocale = (code) => {
+          try {
+            const locale = ctx.locale || (typeof ctx.get === 'function' ? ctx.get('locale') : null)
+            if (locale && typeof locale.setLocale === 'function') locale.setLocale(code === 'en' ? 'en' : 'ru')
+          } catch {}
         }
         actions.listPresets = async () => {
           const remote = ctx.remote || (typeof ctx.get === 'function' ? ctx.get('remote') : null)
