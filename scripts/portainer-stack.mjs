@@ -57,10 +57,23 @@ async function deploy(name, file) {
     // Portainer хранит их в Env, и PUT с пустым массивом их затирает.
     const detail = await call(`/api/stacks/${existing.Id}`);
     const env = (detail && Array.isArray(detail.Env)) ? detail.Env : [];
-    await call(`/api/stacks/${existing.Id}?endpointId=${ENDPOINT}`, {
-      method: 'PUT',
-      body: JSON.stringify({ stackFileContent, env, prune: false }),
-    });
+    // Portainer может вернуть 409, пока шло предыдущее обновление стека
+    // (наблюдалось 22.12 при пересоздании dsh). Повторяем PUT с паузой,
+    // чтобы авто-откат/переподключение не теряли обновление.
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        await call(`/api/stacks/${existing.Id}?endpointId=${ENDPOINT}`, {
+          method: 'PUT',
+          body: JSON.stringify({ stackFileContent, env, prune: false }),
+        });
+        break;
+      } catch (err) {
+        const conflict = String(err && err.message ? err.message : err).includes('-> 409');
+        if (!conflict || attempt >= 12) throw err;
+        console.log(`стек ${name}: 409 (обновление ещё идёт), повтор ${attempt}/11`);
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+      }
+    }
     console.log(`стек ${name}: обновлён (id ${existing.Id})`);
     return existing.Id;
   }

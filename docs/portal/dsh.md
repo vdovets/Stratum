@@ -110,6 +110,6 @@
 - [Репозиторий](https://github.com/vdovets/Stratum) · [сверка](recon.html)
 
 ## ioainet_io на втором сервере (22.12.2026)
-- Папка `ioainet_io` перенесена на диск второго сервера (212.108.82.12, `/srv/ioainet/volume`): его DSH видит её как `/workspace`, code-server — как `/home/coder/workspace`; `secrets/` и `.git` перенесены.
-- Текущий сервер подключает её по SSHFS: systemd `ioainet-volume.service` → `/srv/ioainet_volume`, контейнер `dsh` получил bind-mount `/srv/ioainet_volume:/root/ioainet_io`; Stratum и API остались на текущем сервере.
+- Папка `ioainet_io` живёт на диске второго сервера в `/srv/ioainet/volume/ioainet_io`; рабочее пространство `/workspace` второго сервера остаётся пустым (в нём только `ioainet_io`), его DSH открывает `/workspace/ioainet_io`, code-server — `/home/coder/workspace/ioainet_io`; `.git` и `secrets/` внутри.
+- Текущий сервер подключает именно подпапку по SSHFS: `ioainet-volume.service` монтирует `/srv/ioainet/volume/ioainet_io` → `/srv/ioainet_volume`, контейнер `dsh` получил bind-mount `/srv/ioainet_volume:/root/ioainet_io`; Stratum и API остались на текущем сервере.
 - Проверка: `verify-spiral-0126` ok (Spiral 0.13.0, Диспетчерская 0.2.1, API v1 ok); подробности и откат — [history](../history/2026-12-22-ioainet-volume.md).
