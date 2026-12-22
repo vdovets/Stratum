@@ -3,8 +3,8 @@ topic: Диспетчерская 0.2.2 — файловый fallback учёта
 branch: feat/dispatcher-fallback-gate-43
 worktree: .worktrees/dispatcher-fallback-gate-43
 pr: #1206
-status: в работе
-state: active
+status: handoff
+state: waiting
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -23,7 +23,7 @@ guards: логик 3, навигатор 3, методист 3
 Оптимистичная версия мутаций ещё не сделана: lease и session-activity есть, но конкурентное изменение между чтением и записью не сравнивается с ожидаемой версией. Это остаток долга (inbox/duty/ledger.md).
 ## Проверки
 - `node --test infra/spiral-home/test/*.test.mjs infra/dsh-spiral-dispatcher/test/*.test.mjs` — 125/125; `node --check lib/index.js`; `node scripts/pr-ready.mjs`, `check-secrets.sh` — чисто.
-- Live-выкладка 0.2.2 — после мержа: `dsh-install-plugins.sh <stamp> dsh-spiral-dispatcher`, рестарт DSH, verify.
+- Код влит PR #1206 squash 67a916a3; плагин установлен 20261222-dispatcher-fallback-0220; рестарт DSH ждёт тишины — после рестарта и verify карточка закрывается (`status: handoff` до этого).
 ## Публикация
 нет
 ## Дифф

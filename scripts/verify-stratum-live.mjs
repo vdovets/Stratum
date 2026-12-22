@@ -21,6 +21,15 @@ export function expectedApiPaths(manifests) {
   return [...new Set(paths)].sort()
 }
 
+/** Версия установленного live-плагина из DSH_HOME/plugins-live (DSH_HOME или /root/.dsh). */
+export function installedPluginVersion(dshHome, dir) {
+  const file = path.join(dshHome, 'plugins-live', dir, 'package.json')
+  if (!fs.existsSync(file)) throw new Error('live plugin package not found: ' + file)
+  const pkg = JSON.parse(fs.readFileSync(file, 'utf8'))
+  if (pkg.name !== '@stratum/' + (dir === 'spiral-home' ? 'spiral-home' : 'spiral-dispatcher')) throw new Error('live plugin package name mismatch: ' + pkg.name)
+  return pkg.version
+}
+
 // Прочитать манифесты из infra/<name>/api/manifest.json.
 export function readManifests(root) {
   const out = []
@@ -35,6 +44,11 @@ export function readManifests(root) {
 export async function verifyLive({ root = process.cwd(), base = (process.env.DSH_WEB_URL || 'https://agents.offlinenet.io'), log = console.log } = {}) {
   const spiral = JSON.parse(fs.readFileSync(path.join(root, 'infra/spiral-home/package.json'), 'utf8'))
   const plugin = JSON.parse(fs.readFileSync(path.join(root, 'infra/dsh-spiral-dispatcher/package.json'), 'utf8'))
+  const dshHome = process.env.DSH_HOME || '/root/.dsh'
+  const liveSpiral = installedPluginVersion(dshHome, 'spiral-home')
+  if (liveSpiral !== spiral.version) throw new Error('live spiral-home version ' + liveSpiral + ' != repo ' + spiral.version)
+  const livePlugin = installedPluginVersion(dshHome, 'dsh-spiral-dispatcher')
+  if (livePlugin !== plugin.version) throw new Error('live dispatcher version ' + livePlugin + ' != repo ' + plugin.version)
   const manifests = readManifests(root)
   const cleanBase = base.replace(/\/+$/, '')
   const cookieFile = '/workspace/.tmp/dsh-cookie'
