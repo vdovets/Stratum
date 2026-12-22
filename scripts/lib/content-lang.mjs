@@ -32,6 +32,17 @@ export function isSupportedLanguage(lang) {
   return ['ru', 'en', 'zh', 'mixed', 'und'].includes(String(lang))
 }
 
+/** Явный язык из YAML frontmatter (`lang: ru|en|zh|mixed|und`); иначе undefined. */
+export function frontmatterLanguage(text) {
+  const s = String(text ?? '').replace(/^\uFEFF/, '')
+  const fm = s.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
+  if (!fm) return undefined
+  const line = fm[1].match(/^\s*lang\s*:\s*["']?([A-Za-z-]+)["']?\s*$/m)
+  if (!line) return undefined
+  const lang = line[1].toLowerCase()
+  return isSupportedLanguage(lang) ? lang : undefined
+}
+
 export function sha1(text) {
   return createHash('sha1').update(String(text)).digest('hex')
 }
@@ -62,9 +73,11 @@ export function scanLanguages(root, { dirs = ['docs', 'AGENTS.md', 'infra'], max
     const st = statSync(full)
     if (st.size > maxBytes) continue
     const text = readFileSync(full, 'utf8')
-    const { lang, confidence } = detectLanguage(text)
+    const declared = frontmatterLanguage(text)
+    const detected = detectLanguage(text)
+    const lang = declared || detected.lang
     const path = relative(base, full).split('\\').join('/')
-    files[path] = { lang, confidence, sha1: sha1(text), bytes: st.size }
+    files[path] = { lang, confidence: declared ? 1 : detected.confidence, source: declared ? 'frontmatter' : 'detected', ...(declared ? { declared } : {}), sha1: sha1(text), bytes: st.size }
   }
   return { version: 1, scannedAt: new Date().toISOString(), files }
 }

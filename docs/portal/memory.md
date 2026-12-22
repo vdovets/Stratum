@@ -153,3 +153,8 @@ node scripts/memory-search.mjs --stats                   # объём и све�
 - Новый слой `scripts/content-lang.mjs`: детекция ru/en/zh/mixed/und по письменностям (0 токенов модели, без сети) и sidecar `.cache/content-lang.json` с `lang/confidence/sha1`; контент не переводится и не переписывается.
 - `memory-search --query ... --lang ru|en|zh` фильтрует фрагменты по языку, результат содержит `lang`; bge-m3 остаётся мультиязычным, русский стеммер влияет только на лексику.
 - Подробно — [content-language](../content-language.md); осталось: переводы с пометкой, язык в заголовках/фронтматтере, мультиязычные анализаторы FTS5/BM25.
+
+
+## P3: язык из frontmatter (22.12.2026)
+- content-lang уважает явный `lang:` в YAML frontmatter markdown — source=frontmatter, confidence 1; без `lang` работает детекция (source=detected). Неизвестный код игнорируется.
+- Тесты: content-lang + memory-search — 29/29; переводы с пометкой, FTS5/BM25-анализаторы и UI остаются в P3.

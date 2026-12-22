@@ -3,8 +3,8 @@ topic: Tracked live-verify Stratum — scripts/verify-stratum-live.mjs вмес�
 branch: feat/verify-live-tracked-41
 worktree: .worktrees/verify-live-41
 pr: #1204
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test scripts/verify-stratum-live.test.mjs` — 2/2; `node scripts/verify-stratum-live.mjs` — verify ok (apiPaths 7 = expectedPaths 7); `node scripts/pr-ready.mjs`, `check-secrets.sh` — чисто.
 ## Публикация
-нет
+0cc55a24
 ## Дифф
 scripts/{verify-stratum-live.mjs,verify-stratum-live.test.mjs}; docs/{sessions/2026-12-22-verify-live.md,portal/plugins.md,program/plan.json}; ledger вне git.
 ## Долги
