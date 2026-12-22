@@ -11,6 +11,51 @@ const ROOT = join(HERE, '..')
 const clientPath = join(ROOT, 'lib/client.js')
 const host = await import('../lib/index.js')
 
+// Извлекает объектный литерал const <name> = { ... } без внешних парсеров.
+function extractObjectSource(src, name) {
+  const marker = 'const ' + name + ' = {'
+  const at = src.indexOf(marker)
+  assert.ok(at >= 0, 'нет ' + name)
+  const start = at + marker.length - 1
+  let depth = 0
+  let quote = null
+  for (let i = start; i < src.length; i++) {
+    const ch = src[i]
+    if (quote) {
+      if (ch === '\\') { i++; continue }
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === '"' || ch === "'" || ch === '\x60') { quote = ch; continue }
+    if (ch === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); if (i < 0) break; continue }
+    if (ch === '/' && src[i + 1] === '*') { i = src.indexOf('*/', i + 2); if (i < 0) break; i++; continue }
+    if (ch === '{') depth++
+    else if (ch === '}') { depth--; if (depth === 0) return src.slice(start, i + 1) }
+  }
+  throw new Error('не найден конец ' + name)
+}
+function keyParity(label, base, dict) {
+  const missing = Object.keys(base).filter((k) => !(k in dict))
+  assert.deepEqual(missing, [], label + ': нет ключей ' + missing.join(','))
+}
+test('client bundle: ru/en покрывают все ключи, в ru нет китайского', () => {
+  const s = readFileSync(clientPath, 'utf8')
+  const { zh$1, dictionaries$1 } = vm.runInNewContext(
+    'const zh$1 = ' + extractObjectSource(s, 'zh$1') + '; const dictionaries$1 = ' + extractObjectSource(s, 'dictionaries$1') + '; ({ zh$1, dictionaries$1 })',
+    {},
+  )
+  const dictionaries = vm.runInNewContext('(' + extractObjectSource(s, 'dictionaries') + ')', {})
+  keyParity('locales en', zh$1, dictionaries$1.en)
+  keyParity('locales ru', dictionaries$1.en, dictionaries$1.ru)
+  keyParity('manage en', dictionaries.zh, dictionaries.en)
+  keyParity('manage ru', dictionaries.zh, dictionaries.ru)
+  for (const [label, dict] of [['locales', dictionaries$1.ru], ['manage', dictionaries.ru]]) {
+    for (const [key, value] of Object.entries(dict)) {
+      assert.ok(!/[\u3400-\u9fff]/.test(value), label + '.' + key + ' содержит китайский')
+    }
+  }
+})
+
 test('client bundle: новая личность, вкладка «Очередь» и read-only API диспетчерской', () => {
   const s = readFileSync(clientPath, 'utf8')
   assert.match(s, /id: "@stratum\/spiral-dispatcher"/)

@@ -16,7 +16,7 @@ function renderLines(lines, limit = MAX_LINES) {
 	const clipped = lines.map((line) => clip(line));
 	if (clipped.length <= limit) return clipped.join("\n");
 	const kept = clipped.slice(0, limit - 1);
-	return [...kept, `… 还有 ${clipped.length - kept.length} 行，加 --all 查看`].join("\n");
+	return [...kept, `… ещё ${clipped.length - kept.length} строк, добавьте --all для просмотра`].join("\n");
 }
 function day(ms) {
 	if (typeof ms !== "number" || !Number.isFinite(ms) || ms <= 0) return "—";
@@ -47,33 +47,33 @@ async function runSessionsCommand(rawInput, deps) {
 	if (sub === "help" || sub === "?") return wrap({
 		kind: "success",
 		text: renderLines([
-			"sessions — 会话管理台（只读）",
-			"  /sessions audit     会话总数 + 最近 10 个（--all 取 40）",
-			"  /sessions archived  只看已归档会话",
-			"  /sessions prune     dry run：预估可清理的归档会话数（不删）",
-			"  flags               --json 单行 JSON",
-			"  note                归档/删除仍在 Desktop 管理台；TUI 本地 /list 只看本机列表"
+			"sessions — консоль сессий (только чтение)",
+			"  /sessions audit     всего сессий + последние 10 (--all — 40)",
+			"  /sessions archived  только архивные сессии",
+			"  /sessions prune     dry run: оценка числа архивных сессий к очистке (без удаления)",
+			"  flags               --json однострочный JSON",
+			"  note                архивация/удаление — по-прежнему в консоли Desktop; локальный /list в TUI показывает только локальный список"
 		])
 	}, { help: true });
 	if (sub === "prune") {
 		const listed = await deps.list();
 		if (!listed.ok) return wrap({
 			kind: "error",
-			text: renderLines([`sessions prune: 读取语料失败：${listed.error ?? "未知原因"}`, "  next 检查 sessionQuery 服务是否可用"])
+			text: renderLines([`sessions prune: ошибка чтения корпуса: ${listed.error ?? "неизвестная причина"}`, "  next проверьте доступность сервиса sessionQuery"])
 		}, {});
 		const all = listed.items ?? [];
 		const archived = all.filter((row) => row.archived === true);
 		const yes = /(^|\s)--yes(\s|$)/.test(String(rawInput ?? ""));
-		const lines = [`sessions prune — dry run：将清理 ${archived.length} 个归档会话（总 ${all.length}）`, ...archived.slice(0, 10).map((row) => `  ${String(row.sessionId ?? "").slice(-8)}  ${clip(row.title || "(untitled)", 52)}`)];
-		if (archived.length > 10) lines.push(`  … 还有 ${archived.length - 10} 个`);
+		const lines = [`sessions prune — dry run: будет очищено ${archived.length} архивных сессий (всего ${all.length})`, ...archived.slice(0, 10).map((row) => `  ${String(row.sessionId ?? "").slice(-8)}  ${clip(row.title || "(untitled)", 52)}`)];
+		if (archived.length > 10) lines.push(`  … ещё ${archived.length - 10}`);
 		if (yes) {
-			lines.push("  blocked   命令层不提供删除：批量清理会真删会话，只能在 Desktop 管理台里手动执行");
+			lines.push("  blocked   на уровне CLI удаление не выполняется: пакетная очистка реально удалит сессии, только вручную в консоли Desktop");
 			return wrap({
 				kind: "error",
 				text: renderLines(lines)
 			}, { archived: archived.length });
 		}
-		lines.push("  next      确认后去 Desktop 管理台批量清理；命令只做影响面预估");
+		lines.push("  next      после подтверждения выполните пакетную очистку в консоли Desktop; команда только оценивает масштаб");
 		return wrap({
 			kind: "success",
 			text: renderLines(lines)
@@ -85,22 +85,22 @@ async function runSessionsCommand(rawInput, deps) {
 	}
 	if (sub !== "audit" && sub !== "archived") return wrap({
 		kind: "error",
-		text: renderLines([`sessions: 未知子命令 "${sub}"`, "  next: /sessions help"])
+		text: renderLines([`sessions: неизвестная подкоманда «${sub}»`, "  next: /sessions help"])
 	}, {});
 	const listed = await deps.list();
 	if (!listed.ok) return wrap({
 		kind: "error",
-		text: renderLines([`sessions: 读取语料失败：${listed.error ?? "未知原因"}`, "  next 检查 sessionQuery 服务是否可用"])
+		text: renderLines([`sessions: ошибка чтения корпуса: ${listed.error ?? "неизвестная причина"}`, "  next проверьте доступность сервиса sessionQuery"])
 	}, {});
 	const allRows = listed.items ?? [];
 	const rows = sub === "archived" ? allRows.filter((row) => row.archived === true) : allRows;
 	const archivedCount = allRows.filter((row) => row.archived === true).length;
 	if (rows.length === 0) return wrap({
 		kind: "success",
-		text: sub === "archived" ? "sessions archived — 没有已归档会话" : "sessions audit — 没有会话"
+		text: sub === "archived" ? "sessions archived — архивных сессий нет" : "sessions audit — сессий нет"
 	}, { total: 0 });
 	const sorted = [...rows].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
-	const lines = [sub === "archived" ? `sessions archived — ${sorted.length} 个归档（总 ${allRows.length}）` : `sessions audit — 共 ${sorted.length} 个（归档 ${archivedCount}），显示前 ${Math.min(limit, sorted.length)}`];
+	const lines = [sub === "archived" ? `sessions archived — ${sorted.length} архивных (всего ${allRows.length})` : `sessions audit — всего ${sorted.length} (архивных ${archivedCount}), показаны первые ${Math.min(limit, sorted.length)}`];
 	for (const row of sorted.slice(0, limit)) {
 		let line = `  ${String(row.sessionId ?? "").slice(-8)}  ${day(row.updatedAt)}  ${clip(row.title || "(untitled)", 52)}`;
 		if (sub === "audit" && typeof deps.readAnchor === "function" && row.sessionId) try {
@@ -115,7 +115,7 @@ async function runSessionsCommand(rawInput, deps) {
 		} catch {}
 		lines.push(line);
 	}
-	if (sorted.length > limit) lines.push(`  … 还有 ${sorted.length - limit} 个，加 --all 查看`);
+	if (sorted.length > limit) lines.push(`  … ещё ${sorted.length - limit}, добавьте --all для просмотра`);
 	return wrap({
 		kind: "success",
 		text: renderLines(lines)
@@ -158,7 +158,7 @@ const STEWARD_API_PREFIX = "/spiral-dispatcher/api";
 * import 摊平成 `typeof import`，产物类型里带出一串无用形状；而且版本位是
 * 发版时人手确认的字段，单测里比对一次比隐式内联更能拦住漂移。
 */
-const STEWARD_PLUGIN_VERSION = "0.1.1";
+const STEWARD_PLUGIN_VERSION = "0.1.2";
 /** 宿主服务名。 */
 const SESSION_DELETION_PROVIDER_SERVICE = "sessionDeletionProvider";
 /**
@@ -211,7 +211,7 @@ function createSessionDeletionProvider(deps, implementation) {
 			retiredAt: (/* @__PURE__ */ new Date()).toISOString(),
 			source: "dsh-go-provider",
 			state,
-			...state === "pending-cleanup" ? { reason: "会话目录或投影缓存仍在（宿主占用/权限/跨盘）" } : {},
+			...state === "pending-cleanup" ? { reason: "каталог сессии или кэш проекции ещё существует (занят хостом/права/другой диск)" } : {},
 			...identity?.createdAt === void 0 ? {} : { createdAt: identity.createdAt },
 			...identity?.cwd === void 0 ? {} : { cwd: identity.cwd }
 		};
@@ -223,7 +223,7 @@ function createSessionDeletionProvider(deps, implementation) {
 		} catch (err) {
 			deps.log(`provider tombstone append failed for ${sessionId}: ${messageOf(err)}`);
 		}
-		if (state === "pending-cleanup") deps.log(`provider delete ${sessionId}: pending-cleanup (实体仍在)`);
+		if (state === "pending-cleanup") deps.log(`provider delete ${sessionId}: pending-cleanup (сущность ещё существует)`);
 	};
 	return {
 		version: 1,
@@ -232,17 +232,17 @@ function createSessionDeletionProvider(deps, implementation) {
 			return available();
 		},
 		async delete(sessionId) {
-			if (typeof sessionId !== "string" || sessionId === "" || sessionId.length > 256) throw new SessionDeletionRefusal("failed", "sessionId 必须是 1..256 的字符串");
-			if (!available() || deps.remove === void 0) throw new SessionDeletionRefusal("unavailable", "宿主未提供删除面");
+			if (typeof sessionId !== "string" || sessionId === "" || sessionId.length > 256) throw new SessionDeletionRefusal("failed", "sessionId должен быть строкой 1..256");
+			if (!available() || deps.remove === void 0) throw new SessionDeletionRefusal("unavailable", "хост не предоставляет API удаления");
 			let kinds;
 			try {
 				kinds = await readActivity(deps, sessionId);
 			} catch (err) {
-				throw new SessionDeletionRefusal("failed", `活动探针失败：${messageOf(err)}`);
+				throw new SessionDeletionRefusal("failed", `ошибка проверки активности: ${messageOf(err)}`);
 			}
-			if (kinds === void 0) deps.log(`provider delete ${sessionId}: 宿主无 session-activity 面，跳过活动判定`);
-			else if (kinds.includes("schedule")) throw new SessionDeletionRefusal("session-related", "该会话有未完成的排程任务");
-			else if (kinds.length > 0) throw new SessionDeletionRefusal("session-active", "该会话仍有进行中的工作");
+			if (kinds === void 0) deps.log(`provider delete ${sessionId}: у хоста нет API session-activity, проверка активности пропущена`);
+			else if (kinds.includes("schedule")) throw new SessionDeletionRefusal("session-related", "у сессии есть незавершённые запланированные задачи");
+			else if (kinds.length > 0) throw new SessionDeletionRefusal("session-active", "у сессии ещё есть работа в процессе");
 			let identity;
 			try {
 				identity = (await deps.identities?.())?.get(sessionId);
@@ -251,12 +251,12 @@ function createSessionDeletionProvider(deps, implementation) {
 			try {
 				skipped = (await deps.remove(sessionId))?.skipped === true;
 			} catch (err) {
-				if (isWriterHeld(err)) throw new SessionDeletionRefusal("writer-held", "会话被另一个写者持有");
-				if (isUnknownSession(err)) throw new SessionDeletionRefusal("not-found", "会话不存在");
-				if (isActiveRejection$1(err)) throw new SessionDeletionRefusal("session-active", "该会话仍有进行中的工作");
+				if (isWriterHeld(err)) throw new SessionDeletionRefusal("writer-held", "сессию удерживает другой писатель");
+				if (isUnknownSession(err)) throw new SessionDeletionRefusal("not-found", "сессия не существует");
+				if (isActiveRejection$1(err)) throw new SessionDeletionRefusal("session-active", "у сессии ещё есть работа в процессе");
 				throw new SessionDeletionRefusal("failed", messageOf(err));
 			}
-			if (skipped) throw new SessionDeletionRefusal("not-found", "会话不存在");
+			if (skipped) throw new SessionDeletionRefusal("not-found", "сессия не существует");
 			markDeleted(sessionId, identity);
 			try {
 				deps.invalidateTitles?.([sessionId]);
@@ -410,7 +410,7 @@ function readArchiveSet(registry, searchPaths) {
 function editWorkspaceDocument(path, edit, log) {
 	if (!existsSync(path)) return {
 		ok: false,
-		reason: `存储文件不存在：${path}`
+		reason: `файл хранилища не существует: ${path}`
 	};
 	let document;
 	try {
@@ -418,7 +418,7 @@ function editWorkspaceDocument(path, edit, log) {
 	} catch (err) {
 		return {
 			ok: false,
-			reason: `无法解析 "${path}"：${String(err instanceof Error ? err.message : err)}`
+			reason: `не удалось разобрать «${path}»: ${String(err instanceof Error ? err.message : err)}`
 		};
 	}
 	let changed;
@@ -427,7 +427,7 @@ function editWorkspaceDocument(path, edit, log) {
 	} catch (err) {
 		return {
 			ok: false,
-			reason: `编辑 "${path}" 失败：${String(err instanceof Error ? err.message : err)}`
+			reason: `ошибка редактирования «${path}»: ${String(err instanceof Error ? err.message : err)}`
 		};
 	}
 	if (!changed) return {
@@ -882,7 +882,7 @@ function gateSourceKind(facts) {
 	if (facts === void 0) return {
 		id: "source-kind",
 		level: "skipped",
-		evidence: "未提供日志读取结果，本门无从判定"
+		evidence: "результат чтения журнала не предоставлен, проверка невозможна"
 	};
 	const version = facts.headerVersion;
 	const plugins = Object.entries(facts.byPlugin);
@@ -896,26 +896,26 @@ function gateSourceKind(facts) {
 	if (version === void 0) return {
 		id: "source-kind",
 		level: "skipped",
-		evidence: "日志 header 无 version 字段，无从判定格式代次线",
+		evidence: "в заголовке журнала нет поля version, невозможно определить линию поколения формата",
 		detail
 	};
 	if (version < 4) return {
 		id: "source-kind",
 		level: "ok",
-		evidence: `格式代次 v${version}（v4 之前的版本线）：旧署名行合法，宿主 v3→v4 迁移负责，不做转换` + (plugins.length > 0 ? `（观测到 ${plugins.reduce((s, [, n]) => s + n, 0)} 行旧署名，按策略不动）` : ""),
+		evidence: `поколение формата v${version} (линия до v4): старые подписи допустимы, миграция v3→v4 — ответственность хоста, конвертация не выполняется` + (plugins.length > 0 ? `(обнаружено ${plugins.reduce((s, [, n]) => s + n, 0)} строк старых подписей, по политике не трогаем)` : ""),
 		detail
 	};
 	if (plugins.length === 0) return {
 		id: "source-kind",
 		level: "ok",
-		evidence: `格式代次 v${version}：全部插件署名均为 producer-owned kind（plugin:<name>）`,
+		evidence: `поколение формата v${version}: все подписи плагинов имеют producer-owned kind (plugin:<name>)`,
 		detail
 	};
 	const summary = plugins.map(([name, count]) => `${name}×${count}`).join("、");
 	return {
 		id: "source-kind",
 		level: "warn",
-		evidence: `格式代次 v${version} 但存在 ${facts.legacyCount} 行旧署名（${summary}）：宿主 v4 拒绝该形态，未适配插件读回判断也会失配；可执行署名转换`,
+		evidence: `поколение формата v${version}, но есть ${facts.legacyCount} строк старых подписей (${summary}): хост v4 отвергает этот формат, неподготовленные плагины при чтении тоже получат несоответствие; можно выполнить конвертацию подписей`,
 		detail
 	};
 }
@@ -1008,17 +1008,17 @@ function migrateSessionSourceKind(sessionId, logPath, log, dshHome, now = Date.n
 		path: logPath,
 		error
 	});
-	if (!logPath.endsWith(".zstd")) return failure(`非 zstd 产物，拒绝处理：${logPath}`);
-	if (log.issues.length > 0) return failure(`日志存在 ${log.issues.length} 条完整性问题，拒绝改写（先解决 log-integrity 门）`);
-	if (log.tornStart !== void 0) return failure("存在撕裂尾帧，拒绝改写（先让宿主完成提交或处置 log-integrity 门）");
+	if (!logPath.endsWith(".zstd")) return failure(`не zstd-продукт, обработка отклонена: ${logPath}`);
+	if (log.issues.length > 0) return failure(`в журнале ${log.issues.length} проблем целостности, перезапись отклонена (сначала устраните проверку log-integrity)`);
+	if (log.tornStart !== void 0) return failure("есть разорванный хвостовой кадр, перезапись отклонена (сначала дайте хосту завершить коммит или устраните проверку log-integrity)");
 	const headerVersion = typeof log.header?.["version"] === "number" ? log.header["version"] : void 0;
-	if (headerVersion === void 0) return failure("日志 header 无 version 字段，无法确认格式代次线，拒绝改写");
-	if (headerVersion < 4) return failure(`格式代次 v${headerVersion}：旧署名在该版本线合法，宿主迁移负责，不做转换（防过度操作）`);
+	if (headerVersion === void 0) return failure("в заголовке журнала нет поля version, нельзя подтвердить линию поколения формата, перезапись отклонена");
+	if (headerVersion < 4) return failure(`поколение формата v${headerVersion}: старые подписи в этой линии допустимы, миграция — ответственность хоста, конвертация не выполняется (защита от лишних действий)`);
 	let original;
 	try {
 		original = readPlaintext(logPath);
 	} catch (err) {
-		return failure(`读取日志失败：${String(err instanceof Error ? err.message : err)}`);
+		return failure(`ошибка чтения журнала: ${String(err instanceof Error ? err.message : err)}`);
 	}
 	const lines = original.split("\n");
 	let changedRows = 0;
@@ -1075,14 +1075,14 @@ function migrateSessionSourceKind(sessionId, logPath, log, dshHome, now = Date.n
 			...Object.keys(skippedFirstParty).length > 0 ? { skippedFirstParty } : {}
 		};
 	} catch (err) {
-		return failure(`转换落盘失败（原文件未动，备份${existsSync(backup) ? "已生成" : "未生成"}）：${String(err instanceof Error ? err.message : err)}`);
+		return failure(`ошибка записи результата конвертации (исходный файл не изменён, резервная копия ${existsSync(backup) ? "создана" : "не создана"}): ${String(err instanceof Error ? err.message : err)}`);
 	}
 }
 /** 读出整份 zstd 日志的明文；失败时抛出（调用方拒绝改写并如实上报）。 */
 function readPlaintext(logPath) {
 	const bytes = readFileSync(logPath);
 	const { frames, tornStart } = scanZstdFrames(bytes);
-	if (tornStart !== void 0) throw new Error("存在撕裂尾帧，拒绝改写");
+	if (tornStart !== void 0) throw new Error("есть разорванный хвостовой кадр, перезапись отклонена");
 	const parts = [];
 	for (const frame of frames) parts.push(zlib.zstdDecompressSync(bytes.subarray(frame.start, frame.end)));
 	return Buffer.concat(parts).toString("utf8");
@@ -1337,27 +1337,27 @@ function purgeHistory(payload, log, options) {
 	const dshHome = options?.dshHome;
 	if (dshHome === void 0 || dshHome === "") return {
 		ok: false,
-		error: "缺少 dshHome：破坏性清理拒绝在未知路径上执行"
+		error: "не указан dshHome: разрушительная очистка отклонена для неизвестного пути"
 	};
 	const record = payload;
 	if (!Array.isArray(record?.sessionIds) || record.sessionIds.length === 0) return {
 		ok: false,
-		error: "缺少 sessionIds 数组"
+		error: "не указан массив sessionIds"
 	};
 	const ids = [...new Set(record.sessionIds.filter((id) => typeof id === "string" && id !== ""))];
 	if (ids.length === 0) return {
 		ok: false,
-		error: "sessionIds 无有效值"
+		error: "в sessionIds нет допустимых значений"
 	};
 	if (ids.length > 5e3) return {
 		ok: false,
-		error: `单次最多清理 ${MAX_PURGE_IDS} 个`
+		error: `за один раз можно очистить максимум ${MAX_PURGE_IDS}`
 	};
 	const wanted = new Set(ids);
 	const usage = locateSessionUsage(ids, dshHome);
 	const candidates = options?.searchPaths ?? [join(dshHome, "storages", "workspace.json")];
 	let edited = false;
-	let lastReason = `workspace 存储文件不存在（已试：${candidates.join("、")}）`;
+	let lastReason = `файл хранилища workspace не существует (проверены: ${candidates.join("、")})`;
 	for (const path of candidates) {
 		const outcome = editWorkspaceDocument(path, (document) => {
 			let changed = false;
@@ -1411,7 +1411,7 @@ function purgeHistory(payload, log, options) {
 			if (!isSafeChild(sessionsRoot, entry.dir, 2)) {
 				failures.push({
 					sessionId,
-					reason: `拒绝删除越界路径：${entry.dir}`
+					reason: `отказ удалять путь за пределами разрешённого: ${entry.dir}`
 				});
 				continue;
 			}
@@ -1425,7 +1425,7 @@ function purgeHistory(payload, log, options) {
 			} catch (err) {
 				failures.push({
 					sessionId,
-					reason: `删除转录目录失败：${String(err instanceof Error ? err.message : err)}`
+					reason: `ошибка удаления каталога транскриптов: ${String(err instanceof Error ? err.message : err)}`
 				});
 				continue;
 			}
@@ -1434,7 +1434,7 @@ function purgeHistory(payload, log, options) {
 			if (!isSafeChild(cacheRoot, entry.cacheFile, 1)) {
 				failures.push({
 					sessionId,
-					reason: `拒绝删除越界缓存：${entry.cacheFile}`
+					reason: `отказ удалять кэш за пределами разрешённого: ${entry.cacheFile}`
 				});
 				continue;
 			}
@@ -1444,7 +1444,7 @@ function purgeHistory(payload, log, options) {
 			} catch (err) {
 				failures.push({
 					sessionId,
-					reason: `删除投影缓存失败：${String(err instanceof Error ? err.message : err)}`
+					reason: `ошибка удаления кэша проекции: ${String(err instanceof Error ? err.message : err)}`
 				});
 				continue;
 			}
@@ -1499,7 +1499,7 @@ async function listHistory(getRegistry, query, searchPaths, dshHome) {
 	const read = readArchiveSet(getRegistry(), searchPaths);
 	if (read.source === "none") return {
 		ok: false,
-		error: "workspace 存储文件与 workspaceRegistry 均不可用，无法读取归档集合"
+		error: "файл хранилища workspace и workspaceRegistry недоступны, невозможно прочитать набор архивных сессий"
 	};
 	const ids = [...read.ids];
 	const titles = /* @__PURE__ */ new Map();
@@ -1511,9 +1511,9 @@ async function listHistory(getRegistry, query, searchPaths, dshHome) {
 			if (typeof title === "string" && title !== "") titles.set(id, title);
 		});
 	} catch {
-		degraded = "sessionQuery 标题快照不可用，标题回退到投影缓存/空";
+		degraded = "снимок заголовков sessionQuery недоступен, заголовок берётся из кэша проекции/пустой";
 	}
-	else if (ids.length > 0) degraded = "sessionQuery 不可用，标题回退到投影缓存/空";
+	else if (ids.length > 0) degraded = "sessionQuery недоступен, заголовок берётся из кэша проекции/пустой";
 	const items = ids.map((sessionId) => {
 		return {
 			sessionId,
@@ -1563,16 +1563,16 @@ function pruneHistory(payload, log, searchPaths) {
 	const record = payload;
 	if (!Array.isArray(record?.sessionIds) || record.sessionIds.length === 0) return {
 		ok: false,
-		error: "缺少 sessionIds 数组"
+		error: "не указан массив sessionIds"
 	};
 	const ids = [...new Set(record.sessionIds.filter((id) => typeof id === "string" && id !== ""))];
 	if (ids.length === 0) return {
 		ok: false,
-		error: "sessionIds 无有效值"
+		error: "в sessionIds нет допустимых значений"
 	};
 	if (ids.length > 5e3) return {
 		ok: false,
-		error: `单次最多清理 ${MAX_PRUNE_IDS} 个`
+		error: `за один раз можно очистить максимум ${MAX_PRUNE_IDS}`
 	};
 	let result;
 	try {
@@ -1586,13 +1586,13 @@ function pruneHistory(payload, log, searchPaths) {
 	const after = readArchiveSet(void 0, searchPaths);
 	if (after.source !== "storage-file") return {
 		ok: false,
-		error: "写入后无法读回存储文件，无法确认清理结果"
+		error: "после записи не удалось перечитать файл хранилища, результат очистки не подтверждён"
 	};
 	const stillThere = new Set(after.ids);
 	const leftover = ids.filter((id) => stillThere.has(id));
 	if (leftover.length > 0) return {
 		ok: false,
-		error: `存储文件在写入后仍包含 ${leftover.length} 个目标 id，清理未生效`
+		error: `файл хранилища после записи всё ещё содержит ${leftover.length} целевых id, очистка не сработала`
 	};
 	log?.(`archive prune requested ${ids.length}, removed ${result.removed}, remaining ${result.remaining}`);
 	return {
@@ -1617,16 +1617,16 @@ function archiveHistory(payload, log, searchPaths) {
 	const record = payload;
 	if (!Array.isArray(record?.sessionIds) || record.sessionIds.length === 0) return {
 		ok: false,
-		error: "缺少 sessionIds 数组"
+		error: "не указан массив sessionIds"
 	};
 	const ids = [...new Set(record.sessionIds.filter((id) => typeof id === "string" && id !== ""))];
 	if (ids.length === 0) return {
 		ok: false,
-		error: "sessionIds 无有效值"
+		error: "в sessionIds нет допустимых значений"
 	};
 	if (ids.length > 5e3) return {
 		ok: false,
-		error: `单次最多归档 ${MAX_ARCHIVE_IDS} 个`
+		error: `за один раз можно архивировать максимум ${MAX_ARCHIVE_IDS}`
 	};
 	let result;
 	try {
@@ -1640,13 +1640,13 @@ function archiveHistory(payload, log, searchPaths) {
 	const after = readArchiveSet(void 0, searchPaths);
 	if (after.source !== "storage-file") return {
 		ok: false,
-		error: "写入后无法读回存储文件，无法确认归档结果"
+		error: "после записи не удалось перечитать файл хранилища, результат архивации не подтверждён"
 	};
 	const now = new Set(after.ids);
 	const missing = ids.filter((id) => !now.has(id));
 	if (missing.length > 0) return {
 		ok: false,
-		error: `存储文件在写入后仍缺少 ${missing.length} 个目标 id，归档未生效`
+		error: `в файле хранилища после записи всё ещё нет ${missing.length} целевых id, архивация не сработала`
 	};
 	log?.(`archive requested ${ids.length}, added ${result.added}, total ${result.total}`);
 	return {
@@ -1684,7 +1684,7 @@ function setFavoriteState(sessionId, favorite, searchPaths) {
 	const path = searchPaths?.[0];
 	if (path === void 0 || path === "") return {
 		ok: false,
-		error: "缺少收藏文件路径"
+		error: "не указан путь файла избранного"
 	};
 	let ids = [];
 	if (existsSync(path)) try {
@@ -1960,7 +1960,7 @@ function installLegacySettingsBridge(ctx) {
 							return;
 						}
 						const mutate = settings.mutate;
-						if (typeof mutate !== "function") throw new Error("宿主 settings 服务没有写入口");
+						if (typeof mutate !== "function") throw new Error("у сервиса settings хоста нет точки записи");
 						await mutate(target, Object.entries(patch).map(([field, value]) => ({
 							op: "set",
 							path: [field],
@@ -1981,14 +1981,14 @@ function asBoolean(v) {
 		value: v
 	} : {
 		ok: false,
-		error: "期望布尔值"
+		error: "ожидается логическое значение"
 	};
 }
 /** 列数校验：1–6 的整数（越界/非整数一律拒绝，不静默夹值）。 */
 function asColumns(v) {
 	if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > 6) return {
 		ok: false,
-		error: "期望 1–6 的整数"
+		error: "ожидается целое число 1–6"
 	};
 	return {
 		ok: true,
@@ -2030,16 +2030,16 @@ function settingsDescribe(state) {
 async function settingsMutate(state, payload) {
 	if (state.bridge === void 0) return {
 		ok: false,
-		error: "本宿主没有可用的设置写入口（既无 legacy register，也无 update/mutate），桥不可写"
+		error: "у этого хоста нет доступной точки записи настроек (нет ни legacy register, ни update/mutate), мост недоступен для записи"
 	};
 	const request = payload ?? {};
 	if (typeof request.ns !== "string" || !(request.ns in FIELD_VALIDATORS)) return {
 		ok: false,
-		error: `未知设置命名空间：${String(request.ns)}`
+		error: `неизвестное пространство имён настроек: ${String(request.ns)}`
 	};
 	if (request.fields === null || typeof request.fields !== "object" || Array.isArray(request.fields)) return {
 		ok: false,
-		error: "fields 必须是对象"
+		error: "fields должен быть объектом"
 	};
 	const validators = FIELD_VALIDATORS[request.ns];
 	const clean = {};
@@ -2047,7 +2047,7 @@ async function settingsMutate(state, payload) {
 		const validate = validators[field];
 		if (validate === void 0) return {
 			ok: false,
-			error: `命名空间 ${request.ns} 不接受字段 "${field}"`
+			error: `пространство имён ${request.ns} не принимает поле «${field}»`
 		};
 		const verdict = validate(value);
 		if (!verdict.ok) return {
@@ -2058,14 +2058,14 @@ async function settingsMutate(state, payload) {
 	}
 	if (Object.keys(clean).length === 0) return {
 		ok: false,
-		error: "fields 为空"
+		error: "fields пуст"
 	};
 	try {
 		await state.bridge.update(request.ns, clean);
 	} catch (err) {
 		return {
 			ok: false,
-			error: `宿主拒绝写入：${String(err instanceof Error ? err.message : err)}`
+			error: `хост отклонил запись: ${String(err instanceof Error ? err.message : err)}`
 		};
 	}
 	state.revision += 1;
@@ -2640,7 +2640,7 @@ function gateGeneration(facts, log) {
 	if (facts === void 0) return {
 		id: "generation",
 		level: "skipped",
-		evidence: "未提供代次事实，本门无从判定"
+		evidence: "факты поколения не предоставлены, проверка невозможна"
 	};
 	const current = facts.current;
 	const headerVersion = typeof log?.header?.["version"] === "number" ? log.header["version"] : void 0;
@@ -2657,26 +2657,26 @@ function gateGeneration(facts, log) {
 	if (current === void 0) return {
 		id: "generation",
 		level: "fail",
-		evidence: `目录内没有任何规范代次产物，仅剩 ${facts.staging.length} 份迁移暂存：当前代尚未从暂存发布`,
+		evidence: `в каталоге нет ни одного канонического артефакта поколения, осталось только ${facts.staging.length} временных миграционных файлов: текущее поколение ещё не опубликовано из временного хранилища`,
 		detail
 	};
 	if (facts.staging.length > 0) return {
 		id: "generation",
 		level: "warn",
-		evidence: `当前代 v${current.version}（${current.name}）旁留有 ${facts.staging.length} 份迁移暂存残留：` + facts.staging.map((artifact) => artifact.name).join("、"),
+		evidence: `рядом с текущим поколением v${current.version} (${current.name}) осталось ${facts.staging.length} временных миграционных файлов:` + facts.staging.map((artifact) => artifact.name).join("、"),
 		detail
 	};
 	if (headerVersion !== void 0 && headerVersion !== current.version) return {
 		id: "generation",
 		level: "warn",
-		evidence: `文件名代次与日志头代次不一致：${current.name} 名为 v${current.version}，header.version=${headerVersion}`,
+		evidence: `имя файла поколения не совпадает с поколением в заголовке журнала: ${current.name} имеет v${current.version}, header.version=${headerVersion}`,
 		detail
 	};
-	const note = facts.legacyOnly ? "；目录内只有历史代，宿主首次写访问时才发布当前代" : facts.legacy === void 0 ? "" : "；历史代 v0 按契约保留未删";
+	const note = facts.legacyOnly ? "; в каталоге только исторические поколения, хост опубликует текущее при первой записи" : facts.legacy === void 0 ? "" : "; историческое поколение v0 по контракту сохранено и не удалено";
 	return {
 		id: "generation",
 		level: "ok",
-		evidence: `当前代 v${current.version}（${current.name}）${note}`,
+		evidence: `текущее поколение v${current.version} (${current.name})${note}`,
 		detail
 	};
 }
@@ -2687,7 +2687,7 @@ function gateLogIntegrity(log) {
 		return {
 			id: "log-integrity",
 			level: "fail",
-			evidence: `日志读取失败：line ${first?.line ?? "?"} ${first?.why ?? ""}（共 ${log.issues.length} 条问题）`,
+			evidence: `ошибка чтения журнала: строка ${first?.line ?? "?"} ${first?.why ?? ""} (всего ${log.issues.length} проблем)`,
 			detail: {
 				issues: log.issues.slice(0, 5),
 				frames: log.frames,
@@ -2698,7 +2698,7 @@ function gateLogIntegrity(log) {
 	if (log.tornStart !== void 0) return {
 		id: "log-integrity",
 		level: "warn",
-		evidence: `存在撕裂尾帧（offset ${log.tornStart}，抢救 ${log.recoveredFromTorn} 字节）；提交前缀已保留`,
+		evidence: `есть разорванный хвостовой кадр (offset ${log.tornStart}, спасено ${log.recoveredFromTorn} байт); префикс коммита сохранён`,
 		detail: {
 			frames: log.frames,
 			decodedEvents: log.events.length,
@@ -2708,7 +2708,7 @@ function gateLogIntegrity(log) {
 	return {
 		id: "log-integrity",
 		level: "ok",
-		evidence: `解码正常：${log.frames} 帧 / ${log.events.length} 事件，seq 连续，无撕裂尾帧（decoder=${log.decoder}）`,
+		evidence: `декодирование в порядке: ${log.frames} кадров / ${log.events.length} событий, seq непрерывен, разорванного хвоста нет (decoder=${log.decoder})`,
 		detail: {
 			frames: log.frames,
 			decodedEvents: log.events.length,
@@ -2732,7 +2732,7 @@ function readProjectionCache(sessionId, logLastSeq, dshHome) {
 			present: true,
 			path,
 			unsettled: [],
-			error: `缓存记录不可解析：${String(err instanceof Error ? err.message : err)}`
+			error: `запись кэша не разбирается: ${String(err instanceof Error ? err.message : err)}`
 		};
 	}
 	const rows = record.rows ?? {};
@@ -2766,7 +2766,7 @@ function gateProjectionCache(facts) {
 	if (!facts.present) return {
 		id: "projection-cache",
 		level: "skipped",
-		evidence: "投影缓存记录不存在，本门无从判定（宿主会在下次检查点重建；若长期不出现说明检查点写入被拒）",
+		evidence: "записи кэша проекции не существует, проверка невозможна (хост пересоздаст её на следующей контрольной точке; если её долго нет, запись контрольной точки отклоняется)",
 		detail: { path: facts.path }
 	};
 	const lag = facts.lag ?? 0;
@@ -2781,19 +2781,19 @@ function gateProjectionCache(facts) {
 	if (lag > 0 && unsettled.length > 0) return {
 		id: "projection-cache",
 		level: "fail",
-		evidence: `缓存落后日志 ${lag} 个事件且仍残留未结算字段：${unsettled.join("; ")}`,
+		evidence: `кэш отстаёт от журнала на ${lag} событий и всё ещё содержит незавершённые поля: ${unsettled.join("; ")}`,
 		detail
 	};
 	if (lag > 0 || unsettled.length > 0) return {
 		id: "projection-cache",
 		level: "warn",
-		evidence: `缓存滞后 ${lag} 个事件${unsettled.length > 0 ? `；未结算字段：${unsettled.join("; ")}` : ""}`,
+		evidence: `кэш отстаёт на ${lag} событий${unsettled.length > 0 ? `; незавершённые поля: ${unsettled.join("; ")}` : ""}`,
 		detail
 	};
 	return {
 		id: "projection-cache",
 		level: "ok",
-		evidence: `缓存与日志对齐（seq ${facts.cacheSeq ?? "?"}），无未结算残留`,
+		evidence: `кэш согласован с журналом (seq ${facts.cacheSeq ?? "?"}), незавершённых остатков нет`,
 		detail
 	};
 }
@@ -2802,13 +2802,13 @@ function gateLosslessJson(projectionState, attribute) {
 	if (projectionState === void 0) return {
 		id: "lossless-json",
 		level: "skipped",
-		evidence: "拿不到热态投影状态（宿主未暴露 sessionProjections）；冷态记录经 JSON 往返必然无损，本门无从判定"
+		evidence: "не удалось получить состояние горячей проекции (хост не предоставляет sessionProjections); холодная запись после JSON-сериализации заведомо без потерь, проверка невозможна"
 	};
 	const keys = Object.keys(projectionState);
 	if (keys.length === 0) return {
 		id: "lossless-json",
 		level: "skipped",
-		evidence: "热态投影状态为空，本门无从判定"
+		evidence: "состояние горячей проекции пусто, проверка невозможна"
 	};
 	for (const key of keys) {
 		const row = projectionState[key];
@@ -2818,7 +2818,7 @@ function gateLosslessJson(projectionState, attribute) {
 		return {
 			id: "lossless-json",
 			level: "fail",
-			evidence: `投影 ${key} 状态不是无损 JSON：${violation.path} 为 ${violation.actual}（${violation.reason}）`,
+			evidence: `состояние проекции ${key} не является lossless JSON: ${violation.path} равно ${violation.actual} (${violation.reason})`,
 			attribution: {
 				projection: key,
 				package: owned?.package ?? "unknown",
@@ -2834,7 +2834,7 @@ function gateLosslessJson(projectionState, attribute) {
 	return {
 		id: "lossless-json",
 		level: "ok",
-		evidence: `全部 ${keys.length} 行投影状态均为无损 JSON`,
+		evidence: `все ${keys.length} строк состояния проекции — lossless JSON`,
 		detail: { rows: keys.length }
 	};
 }
@@ -2850,25 +2850,25 @@ function gateColdRead(facts) {
 	if (facts.openStep !== void 0) return {
 		id: "cold-read",
 		level: "fail",
-		evidence: `存在未收尾的 open step（turn ${facts.openStep.turn}/step ${facts.openStep.step}），无法原地接续`,
+		evidence: `есть незавершённый open step (turn ${facts.openStep.turn}/step ${facts.openStep.step}), продолжение невозможно`,
 		detail
 	};
 	if (facts.lastTurnEnd === void 0) return {
 		id: "cold-read",
 		level: "skipped",
-		evidence: "日志中没有 turn/end，本门无从确认是否存在可接续的已完成轮次",
+		evidence: "в журнале нет turn/end, проверка не может подтвердить наличие завершённого раунда для продолжения",
 		detail
 	};
 	if (facts.lastTurnEnd.reason !== "completed") return {
 		id: "cold-read",
 		level: "warn",
-		evidence: `最后一轮以 ${facts.lastTurnEnd.reason} 结束（非 completed）；可 fork 到该轮结束处`,
+		evidence: `последний раунд завершён с ${facts.lastTurnEnd.reason} (не completed); можно сделать fork на конец этого раунда`,
 		detail
 	};
 	return {
 		id: "cold-read",
 		level: "ok",
-		evidence: `最后一轮 completed 结束，会话可原地接续（末 seq ${facts.lastSeq}）`,
+		evidence: `последний раунд завершён completed, сессию можно продолжить на месте (последний seq ${facts.lastSeq})`,
 		detail
 	};
 }
@@ -2880,7 +2880,7 @@ function buildSessionReport(context) {
 	if (log === void 0) gates.push({
 		id: "log-integrity",
 		level: "fail",
-		evidence: "未提供日志读取结果或日志路径"
+		evidence: "не предоставлен результат чтения журнала или путь журнала"
 	});
 	else {
 		gates.push(gateLogIntegrity(log));
@@ -2939,7 +2939,7 @@ function quarantineProjectionCache(sessionId, dshHome, now = Date.now) {
 		action: "quarantine-projection-cache",
 		sessionId,
 		from,
-		error: "投影缓存记录不存在，无需隔离"
+		error: "записи кэша проекции не существует, изоляция не требуется"
 	};
 	const to = `${from}.quarantine-${now()}`;
 	try {
@@ -2975,44 +2975,44 @@ function prescribe(report, dshHome) {
 	const gate = (id) => report.gates.find((entry) => entry.id === id);
 	const generation = gate("generation");
 	if (generation?.level === "fail" || generation?.level === "warn") {
-		lines.push(`# 代次异常：${generation.evidence}`);
+		lines.push(`# аномалия поколения: ${generation.evidence}`);
 		const currentVersion = generation.detail?.["currentVersion"];
-		lines.push(typeof currentVersion === "number" ? `# 当前代 v${currentVersion}：本插件不改会话日志，暂存残留的发布/隔离需用会话代次工具处理` : "# 目录内只有迁移暂存、还没有规范产物：需先用会话代次工具发布当前代，或重启宿主触发发布");
-		if (report.priority === "high") lines.push("# 该会话优先级为 high（当前代由暂存发布而来），建议先处置它");
+		lines.push(typeof currentVersion === "number" ? `# текущее поколение v${currentVersion}: этот плагин не меняет журнал сессии; публикацию/изоляцию временных остатков нужно делать инструментом поколений сессий` : "# в каталоге только временные миграционные файлы, канонического артефакта ещё нет: сначала опубликуйте текущее поколение инструментом поколений сессий или перезапустите хост для публикации");
+		if (report.priority === "high") lines.push("# у сессии приоритет high (текущее поколение опубликовано из временного хранилища), рекомендуется обработать её первой");
 	}
 	const lossless = gate("lossless-json");
 	if (lossless?.level === "fail") {
 		const pkg = lossless.attribution?.package ?? "unknown";
 		const field = lossless.attribution?.field ?? "?";
 		const projection = lossless.attribution?.projection ?? "?";
-		lines.push(`# 病根：投影 ${projection} 的 ${field} 不是无损 JSON（归属：${pkg}）`);
+		lines.push(`# корень проблемы: проекция ${projection}, поле ${field} не lossless JSON (владелец: ${pkg})`);
 		if (pkg !== "unknown" && pkg !== "core") {
-			lines.push(`# 1) 停用或升级产出方插件（消除 undefined 产出）：${pkg}`);
+			lines.push(`# 1) отключите или обновите плагин-производитель (устраните выдачу undefined): ${pkg}`);
 			lines.push(`dsh plugin --profile web remove ${pkg}`);
-		} else if (pkg === "core") lines.push("# 1) 产出方是内置包，请升级 DSH 本体后在 issue 中附上体检报告");
-		else lines.push("# 1) 归属未知：请人工核对宿主日志里 \"not lossless JSON\" 前的投影 key");
-		lines.push("# 2) 隔离陈旧投影缓存记录（可逆，会提示重启宿主重折叠）");
+		} else if (pkg === "core") lines.push("# 1) производитель — встроенный пакет, обновите DSH и приложите отчёт проверки к issue");
+		else lines.push("# 1) владелец неизвестен: вручную проверьте ключ проекции перед «not lossless JSON» в журнале хоста");
+		lines.push("# 2) изолируйте устаревшую запись кэша проекции (обратимо, хост попросят пересобрать)");
 		lines.push(`#    POST /spiral-dispatcher/api/session-health-repair {"sessionId":"${report.sessionId}"}`);
-		lines.push("# 3) 重启宿主后重跑体检，确认 lossless-json 转 ok");
+		lines.push("# 3) перезапустите хост и повторите проверку, убедитесь, что lossless-json стал ok");
 		return lines;
 	}
 	const cache = gate("projection-cache");
 	if (isActionable(cache?.level)) {
-		lines.push(`# 投影缓存异常：${cache?.evidence ?? "未知"}`);
-		lines.push("# 1) 先隔离陈旧记录，再重启宿主让其重折叠");
+		lines.push(`# аномалия кэша проекции: ${cache?.evidence ?? "неизвестно"}`);
+		lines.push("# 1) сначала изолируйте устаревшую запись, затем перезапустите хост для пересборки");
 		lines.push(`#    POST /spiral-dispatcher/api/session-health-repair {"sessionId":"${report.sessionId}"}`);
 	}
-	if (gate("cold-read")?.level === "fail") lines.push("# 会话仍处于 open step：请等待宿主结算（不要硬改日志），必要时重启宿主后重新体检");
+	if (gate("cold-read")?.level === "fail") lines.push("# сессия всё ещё в open step: дождитесь расчёта хоста (не меняйте журнал вручную), при необходимости перезапустите хост и повторите проверку");
 	if (lines.length === 0) {
 		const unjudged = report.gates.filter((entry) => entry.level === "skipped");
-		lines.push(unjudged.length === 0 ? "# 全部检查通过：无需处置" : `# 无可处置项（${unjudged.length} 门无从判定，非异常）：${unjudged.map((entry) => entry.id).join(" / ")}`);
+		lines.push(unjudged.length === 0 ? "# все проверки пройдены: действий не требуется" : `# нет обрабатываемых пунктов (${unjudged.length} проверок невозможно оценить, это не аномалия): ${unjudged.map((entry) => entry.id).join(" / ")}`);
 	}
 	return lines;
 }
 /** 残留门的可读归因：区分「本插件有能力处置」与「按红线只能等 / 交给别的工具」。 */
 function residualNote(residual) {
-	if (residual.some((entry) => entry.id === "generation")) return "其中 generation 来自会话目录的代次产物（暂存残留或当前代尚未发布），本插件不改会话日志，需用会话代次工具处置。";
-	return "这类异常来自会话日志或宿主运行态，本插件不改会话日志，请等待宿主结算后重新体检。";
+	if (residual.some((entry) => entry.id === "generation")) return "generation здесь — артефакт поколения из каталога сессии (временный остаток или текущее поколение ещё не опубликовано); этот плагин не меняет журнал сессии, нужен инструмент поколений сессий.";
+	return "такая аномалия связана с журналом сессии или состоянием хоста; этот плагин не меняет журнал сессии, дождитесь расчёта хоста и повторите проверку.";
 }
 /**
 * 判定一次处置的结果，并给出人读说明。
@@ -3033,26 +3033,26 @@ function assessRepair(input) {
 	const residualIds = residual.map((entry) => entry.id).join(" / ");
 	if (before.level === "ok") return {
 		verdict: "nothing-to-do",
-		explanation: "全部检查通过，无需处置",
+		explanation: "все проверки пройдены, действий не требуется",
 		residual: []
 	};
 	if (repair.ok) return residual.length === 0 ? {
 		verdict: "repaired",
-		explanation: "处置生效：已隔离投影缓存记录，体检结果已恢复",
+		explanation: "действие выполнено: запись кэша проекции изолирована, результат проверки восстановлен",
 		residual: []
 	} : {
 		verdict: "repaired-with-residual",
-		explanation: `已隔离投影缓存记录；但仍有与该缓存无关的异常：${residualIds}。${residualNote(residual)}`,
+		explanation: `запись кэша проекции изолирована; но остались аномалии, не связанные с этим кэшем: ${residualIds}. ${residualNote(residual)}`,
 		residual
 	};
 	if (!isActionable(before.gates.find((entry) => entry.id === "projection-cache")?.level)) return {
 		verdict: "not-applicable",
-		explanation: residualIds === "" ? "当前异常无可逆处置项" : `当前异常无可逆处置项（投影缓存无可隔离记录）；异常来自 ${residualIds}，${residualNote(residual)}`,
+		explanation: residualIds === "" ? "текущая аномалия не имеет обратимых действий" : `текущая аномалия не имеет обратимых действий (в кэше проекции нечего изолировать); аномалия связана с ${residualIds}, ${residualNote(residual)}`,
 		residual
 	};
 	return {
 		verdict: "failed",
-		explanation: `处置失败：${repair.error ?? "未知原因"}`,
+		explanation: `ошибка обработки: ${repair.error ?? "неизвестная причина"}`,
 		residual
 	};
 }
@@ -3170,7 +3170,7 @@ function scanSessions(options) {
 		total: 0,
 		offset: 0,
 		findings: [],
-		error: "未发现任何会话日志（检查 DSH home 与 sessions 目录）"
+		error: "журналы сессий не найдены (проверьте DSH home и каталог sessions)"
 	};
 	const offset = Math.max(0, Math.floor(options.offset ?? 0));
 	const limit = Math.max(1, Math.floor(options.limit ?? DEFAULT_BATCH_LIMIT));
@@ -3755,9 +3755,9 @@ function projectKey(cwd) {
 */
 function readWorkspaceRows(dshHome) {
 	const file = join(dshHome, "storages", "workspace.json");
-	if (!existsSync(file)) throw new Error("找不到工区表 workspace.json");
+	if (!existsSync(file)) throw new Error("не найдена таблица рабочих областей workspace.json");
 	const table = JSON.parse(readFileSync(file, "utf8")).tables?.workspaces;
-	if (table === null || table === void 0 || typeof table !== "object") throw new Error("工区表结构异常：缺少 tables.workspaces");
+	if (table === null || table === void 0 || typeof table !== "object") throw new Error("аномалия структуры таблицы рабочих областей: отсутствует tables.workspaces");
 	const rows = [];
 	for (const [id, value] of Object.entries(table)) {
 		if (value === null || typeof value !== "object") continue;
@@ -3859,21 +3859,21 @@ function splitZstdFrames(raw) {
 	let off = 0;
 	while (off < raw.length) {
 		const start = off;
-		if (off + 4 > raw.length) throw new Error("zstd 容器尾部落单：剩余字节不足一个魔数");
+		if (off + 4 > raw.length) throw new Error("хвост контейнера zstd оборван: оставшихся байт меньше одного магического числа");
 		const magic = raw.readUInt32LE(off);
 		off += 4;
 		if ((magic & 4294967280) === 407710288) {
-			if (off + 4 > raw.length) throw new Error("zstd skippable 帧缺少长度字段");
+			if (off + 4 > raw.length) throw new Error("у skippable-кадра zstd нет поля длины");
 			const size = raw.readUInt32LE(off);
 			off += 4 + size;
-			if (off > raw.length) throw new Error("zstd skippable 帧长度越界");
+			if (off > raw.length) throw new Error("длина skippable-кадра zstd выходит за границы");
 			frames.push(raw.subarray(start, off));
 			continue;
 		}
-		if (magic !== ZSTD_MAGIC) throw new Error(`zstd 帧魔数不符（字节偏移 ${start}）`);
+		if (magic !== ZSTD_MAGIC) throw new Error(`магическое число кадра zstd не совпадает (смещение ${start})`);
 		const descriptor = raw.readUInt8(off);
 		off += 1;
-		if ((descriptor & 8) !== 0) throw new Error("zstd 帧头保留位非零");
+		if ((descriptor & 8) !== 0) throw new Error("зарезервированные биты заголовка кадра zstd ненулевые");
 		const fcsFlag = descriptor >> 6 & 3;
 		const singleSegment = (descriptor & 32) !== 0;
 		const hasChecksum = (descriptor & 4) !== 0;
@@ -3887,22 +3887,22 @@ function splitZstdFrames(raw) {
 			8
 		][fcsFlag];
 		for (;;) {
-			if (off + 3 > raw.length) throw new Error("zstd 块头越界");
+			if (off + 3 > raw.length) throw new Error("заголовок блока zstd выходит за границы");
 			const header = raw.readUIntLE(off, 3);
 			off += 3;
 			const last = (header & 1) === 1;
 			const type = header >> 1 & 3;
 			const size = header >> 3;
-			if (type === 3) throw new Error("zstd 块类型为保留值（数据不可信）");
+			if (type === 3) throw new Error("тип блока zstd — зарезервированное значение (данным нельзя доверять)");
 			off += type === 1 ? 1 : size;
-			if (off > raw.length) throw new Error("zstd 块体越界");
+			if (off > raw.length) throw new Error("тело блока zstd выходит за границы");
 			if (last) break;
 		}
 		if (hasChecksum) off += 4;
-		if (off > raw.length) throw new Error("zstd 帧尾（含校验和）越界");
+		if (off > raw.length) throw new Error("хвост кадра zstd (включая контрольную сумму) выходит за границы");
 		frames.push(raw.subarray(start, off));
 	}
-	if (frames.length === 0) throw new Error("zstd 容器里没有任何帧");
+	if (frames.length === 0) throw new Error("в контейнере zstd нет ни одного кадра");
 	return frames;
 }
 /**
@@ -3929,10 +3929,10 @@ function parseHeaderLine(jsonText, targetCwd) {
 	try {
 		header = JSON.parse(jsonText);
 	} catch {
-		throw new Error("会话日志首行不是合法 JSON，拒绝改写");
+		throw new Error("первая строка журнала сессии не является корректным JSON, перезапись отклонена");
 	}
-	if (header === null || typeof header !== "object" || header.type !== "session") throw new Error("会话日志首行不是 session header，拒绝改写");
-	if (typeof header.id !== "string" || header.id === "") throw new Error("会话 header 缺少 id，拒绝改写");
+	if (header === null || typeof header !== "object" || header.type !== "session") throw new Error("первая строка журнала сессии не является session header, перезапись отклонена");
+	if (typeof header.id !== "string" || header.id === "") throw new Error("в session header нет id, перезапись отклонена");
 	const fromCwd = typeof header.cwd === "string" ? header.cwd : "";
 	return {
 		header,
@@ -3956,11 +3956,11 @@ function rewriteHeaderCwd(text, targetCwd) {
 	const eol = text.includes("\r\n") ? "\r\n" : "\n";
 	const lines = text.split(eol);
 	const first = lines[0];
-	if (first === void 0 || first.trim() === "") throw new Error("会话日志首行为空，拒绝改写");
+	if (first === void 0 || first.trim() === "") throw new Error("первая строка журнала сессии пуста, перезапись отклонена");
 	const { header, next, fromCwd } = parseHeaderLine(first, targetCwd);
 	const nextLines = [JSON.stringify(next), ...lines.slice(1)];
 	const out = nextLines.join(eol);
-	if (nextLines.length !== lines.length) throw new Error("改写后行数变化，拒绝写入");
+	if (nextLines.length !== lines.length) throw new Error("после перезаписи изменилось число строк, запись отклонена");
 	return {
 		text: out,
 		header: next,
@@ -3982,7 +3982,7 @@ function rewriteFirstLineBytes(buf, targetCwd) {
 	const lineEnd = lf === -1 ? buf.length : lf;
 	const hasCr = lineEnd > 0 && buf[lineEnd - 1] === 13;
 	const jsonText = buf.subarray(0, hasCr ? lineEnd - 1 : lineEnd).toString("utf8");
-	if (jsonText.trim() === "") throw new Error("会话日志首行为空，拒绝改写");
+	if (jsonText.trim() === "") throw new Error("первая строка журнала сессии пуста, перезапись отклонена");
 	const { header, next, fromCwd } = parseHeaderLine(jsonText, targetCwd);
 	const eol = lf === -1 ? "" : hasCr ? "\r\n" : "\n";
 	const head = Buffer.from(`${JSON.stringify(next)}${eol}`, "utf8");
@@ -4015,7 +4015,7 @@ function moveSessionLog(input) {
 	if (log.compressed) {
 		sourceFrames = splitZstdFrames(raw);
 		firstDataFrame = sourceFrames.findIndex((frame) => !isSkippableFrame(frame));
-		if (firstDataFrame < 0) throw new Error("会话日志容器里没有数据帧，拒绝改写");
+		if (firstDataFrame < 0) throw new Error("в контейнере журнала сессии нет кадров данных, перезапись отклонена");
 		const expected = rewriteHeaderCwd(decodeZstdFrames(sourceFrames).toString("utf8"), targetCwd);
 		expectedText = expected.text;
 		rewrittenHeader = expected.header;
@@ -4041,7 +4041,7 @@ function moveSessionLog(input) {
 	const targetDir = join(targetProjectDir, dirName);
 	const targetFile = join(targetDir, log.compressed ? SESSION_LOG_V4 : SESSION_LOG_PLAIN);
 	const tmpFile = join(targetDir, `.${log.compressed ? SESSION_LOG_V4 : SESSION_LOG_PLAIN}.tmp`);
-	if (existsSync(targetFile)) throw new Error(`目标位置已存在同名日志：${targetFile}`);
+	if (existsSync(targetFile)) throw new Error(`в целевом месте уже есть журнал с тем же именем: ${targetFile}`);
 	const bytes = Buffer.byteLength(expectedText, "utf8");
 	try {
 		mkdirSync(targetDir, { recursive: true });
@@ -4050,16 +4050,16 @@ function moveSessionLog(input) {
 		const written = readFileSync(targetFile);
 		if (log.compressed) {
 			const outFrames = splitZstdFrames(written);
-			if (outFrames.length !== sourceFrames.length) throw new Error(`新日志帧数变化（${sourceFrames.length} → ${outFrames.length}），拒绝认为成功`);
+			if (outFrames.length !== sourceFrames.length) throw new Error(`изменилось число кадров нового журнала (${sourceFrames.length} → ${outFrames.length}), успех не подтверждается`);
 			for (let i = 0; i < outFrames.length; i += 1) {
 				if (i === firstDataFrame) continue;
-				if (!outFrames[i].equals(sourceFrames[i])) throw new Error(`新日志第 ${i} 帧字节发生变化，拒绝认为成功`);
+				if (!outFrames[i].equals(sourceFrames[i])) throw new Error(`байты кадра ${i} нового журнала изменились, успех не подтверждается`);
 			}
-			if (decodeZstdFrames(outFrames).toString("utf8") !== expectedText) throw new Error("新日志解压内容与预期不一致（疑似截断），拒绝认为成功");
-		} else if (written.toString("utf8") !== expectedText) throw new Error("新日志内容与预期不一致（疑似截断），拒绝认为成功");
+			if (decodeZstdFrames(outFrames).toString("utf8") !== expectedText) throw new Error("распакованное содержимое нового журнала не совпадает с ожидаемым (возможно усечение), успех не подтверждается");
+		} else if (written.toString("utf8") !== expectedText) throw new Error("содержимое нового журнала не совпадает с ожидаемым (возможно усечение), успех не подтверждается");
 		const firstLine = expectedText.split(expectedText.includes("\r\n") ? "\r\n" : "\n")[0] ?? "";
 		const verified = JSON.parse(firstLine);
-		if (verified.id !== rewrittenHeader.id || verified.cwd !== targetCwd) throw new Error("新日志回读校验失败（id 或 cwd 不符）");
+		if (verified.id !== rewrittenHeader.id || verified.cwd !== targetCwd) throw new Error("ошибка контрольного чтения нового журнала (id или cwd не совпадают)");
 	} catch (err) {
 		try {
 			rmSync(targetDir, {
@@ -4083,7 +4083,7 @@ function moveSessionLog(input) {
 				force: true
 			});
 		} catch {}
-		throw new Error(`旧目录备份失败，已回滚：${String(err instanceof Error ? err.message : err)}`);
+		throw new Error(`не удалось сохранить резервную копию старого каталога, выполнен откат: ${String(err instanceof Error ? err.message : err)}`);
 	}
 	try {
 		if (readdirSync(log.projectDir).length === 0) rmSync(log.projectDir, {
@@ -4246,7 +4246,7 @@ function applyAccountingToFile(input) {
 	};
 	const outcome = editWorkspaceDocument(file, (document) => {
 		const table = document.tables?.workspaces;
-		if (table === null || table === void 0 || typeof table !== "object") throw new Error("工区表结构异常：缺少 tables.workspaces");
+		if (table === null || table === void 0 || typeof table !== "object") throw new Error("аномалия структуры таблицы рабочих областей: отсутствует tables.workspaces");
 		let changed = false;
 		let healed = 0;
 		let found = false;
@@ -4269,7 +4269,7 @@ function applyAccountingToFile(input) {
 		}
 		tally.healed = healed;
 		tally.targetFound = found;
-		if (!found) throw new Error(`工区表里没有目标工区：${target.id}`);
+		if (!found) throw new Error(`в таблице рабочих областей нет целевой рабочей области: ${target.id}`);
 		return changed;
 	}, input.log);
 	if (!outcome.ok) return {
@@ -4296,7 +4296,7 @@ function applyAccountingToFile(input) {
 			mode: "file-fallback",
 			healed: 0,
 			pendingRestart: true,
-			error: `记账写后回读失败：${reason(err)}`
+			error: `не удалось перечитать учёт после записи: ${reason(err)}`
 		};
 	}
 	if (holders.length !== 1 || holders[0] !== target.id || head !== sessionId) return {
@@ -4304,7 +4304,7 @@ function applyAccountingToFile(input) {
 		mode: "file-fallback",
 		healed: tally.healed,
 		pendingRestart: true,
-		error: `记账写后自检失败（持有者 ${holders.join(",") || "无"}；目标首位 ${head ?? "无"}）`
+		error: `самопроверка учёта после записи не прошла (владельцы ${holders.join(",") || "нет"}; первый целевой ${head ?? "нет"})`
 	};
 	input.log?.(`workspace accounting: file fallback applied (healed ${tally.healed})`);
 	return {
@@ -4352,14 +4352,14 @@ async function transferAccounting(input) {
 		registry.invalidSessionPaths?.delete(sessionId);
 		registry.missingSessionPaths?.delete(sessionId);
 		await targetEntity.attachSession(sessionId);
-		if (rawSessionIds(targetEntity)[0] !== sessionId) throw new Error(`目标工区未保留会话关联（${targetEntity.id}）`);
+		if (rawSessionIds(targetEntity)[0] !== sessionId) throw new Error(`целевая рабочая область не сохранила связь с сессией (${targetEntity.id})`);
 		for (const source of sources) {
 			await source.detachSession(sessionId);
 			detached.push(source);
-			if (rawSessionIds(source).includes(sessionId)) throw new Error(`源工区未清掉会话关联（${source.id}）`);
+			if (rawSessionIds(source).includes(sessionId)) throw new Error(`исходная рабочая область не очистила связь с сессией (${source.id})`);
 		}
 		const holders = entities.filter((entity) => rawSessionIds(entity).includes(sessionId));
-		if (holders.length !== 1 || holders[0].id !== targetEntity.id) throw new Error(`记账不唯一（持有者：${holders.map((entity) => entity.id).join(",") || "无"}）`);
+		if (holders.length !== 1 || holders[0].id !== targetEntity.id) throw new Error(`учёт неоднозначен (владельцы: ${holders.map((entity) => entity.id).join(",") || "нет"})`);
 		return {
 			ok: true,
 			mode: "host-api",
@@ -4377,12 +4377,12 @@ async function transferAccounting(input) {
 			registry.headers?.set(sessionId, { ...input.previousHeader });
 			await source.attachSession(sessionId);
 		} catch (reattachError) {
-			errors.push(`恢复源工区 ${source.id} 失败：${reason(reattachError)}`);
+			errors.push(`не удалось восстановить исходную рабочую область ${source.id}: ${reason(reattachError)}`);
 		}
 		if (errors.length === 1 && !targetHadSession) try {
 			await targetEntity.detachSession(sessionId);
 		} catch (detachError) {
-			errors.push(`撤销目标工区 ${targetEntity.id} 失败：${reason(detachError)}`);
+			errors.push(`не удалось отменить в целевой рабочей области ${targetEntity.id}: ${reason(detachError)}`);
 		}
 		if (errors.length === 1) restoreIndex(registry, sessionId, prev);
 		return {
@@ -4573,7 +4573,7 @@ async function buildCatalog(runtime) {
 	const sessionQuery = runtime.sessionQuery?.();
 	if (sessionQuery === void 0) return {
 		ok: false,
-		error: "sessionQuery 服务不可用，无法列出会话"
+		error: "сервис sessionQuery недоступен, невозможно перечислить сессии"
 	};
 	const archivedIds = new Set(readArchiveSet(runtime.registry(), storagePathsFor(runtime.dshHome)).ids);
 	try {
@@ -4670,7 +4670,7 @@ async function serveCatalogStream(req, res, payload, runtime) {
 	if (!methodEnabled("session-catalog-stream", runtime.config())) {
 		writeJson(res, 200, {
 			ok: false,
-			error: "子域已关闭（enabled=false）：session-catalog-stream 未注册"
+			error: "субдомен отключён (enabled=false): session-catalog-stream не зарегистрирован"
 		});
 		return;
 	}
@@ -4840,18 +4840,18 @@ async function renameSessionViaHost(runtime, payload) {
 	const title = typeof request.title === "string" ? request.title : "";
 	if (sessionId === "") return {
 		ok: false,
-		error: "缺少 sessionId"
+		error: "не указан sessionId"
 	};
 	if (title.trim() === "") return {
 		ok: false,
-		error: "名称不能为空"
+		error: "имя не может быть пустым"
 	};
 	const controller = runtime.ctx?.get("sessionController");
 	const rename = controller?.session?.rename;
 	if (typeof rename !== "function") return {
 		ok: false,
 		code: "service-unavailable",
-		error: "宿主未提供 sessionController.session.rename"
+		error: "хост не предоставляет sessionController.session.rename"
 	};
 	try {
 		const value = await rename.call(controller?.session, {
@@ -4933,7 +4933,7 @@ async function moveOne(runtime, sessionId, target, rows) {
 		ok: false,
 		sessionId,
 		code: "log-not-found",
-		error: "找不到该会话的日志文件"
+		error: "не найден файл журнала этой сессии"
 	};
 	const stamp = String(Date.now());
 	let outcome;
@@ -4973,14 +4973,14 @@ async function moveOne(runtime, sessionId, target, rows) {
 				ok: false,
 				sessionId,
 				code: "accounting-unrecoverable",
-				error: `记账失败（${acct.error ?? "未知原因"}）；日志回滚也失败（${String(rollbackError instanceof Error ? rollbackError.message : rollbackError)}），请重启 DSH 后核对工区与会话位置`
+				error: `ошибка учёта (${acct.error ?? "неизвестная причина"}); откат журнала тоже не удался (${String(rollbackError instanceof Error ? rollbackError.message : rollbackError)}), перезапустите DSH и проверьте рабочую область и положение сессии`
 			};
 		}
 		return {
 			ok: false,
 			sessionId,
 			code: "accounting-failed",
-			error: `${acct.error ?? "工作区记账失败"}；已回滚日志，会话仍在原工区`
+			error: `${acct.error ?? "ошибка учёта рабочей области"}; журнал откатан, сессия осталась в исходной рабочей области`
 		};
 	}
 	const archiveRead = readArchiveSet(runtime.registry());
@@ -5047,11 +5047,11 @@ async function moveSessionToWorkspace(runtime, payload) {
 	const targetWorkspaceId = typeof request.targetWorkspaceId === "string" ? request.targetWorkspaceId.trim() : "";
 	if (sessionId === "") return {
 		ok: false,
-		error: "缺少 sessionId"
+		error: "не указан sessionId"
 	};
 	if (targetWorkspaceId === "") return {
 		ok: false,
-		error: "缺少 targetWorkspaceId"
+		error: "не указан targetWorkspaceId"
 	};
 	let rows;
 	try {
@@ -5065,22 +5065,22 @@ async function moveSessionToWorkspace(runtime, payload) {
 	const target = rows.find((row) => row.id === targetWorkspaceId);
 	if (target === void 0) return {
 		ok: false,
-		error: `目标工区不存在：${targetWorkspaceId}`
+		error: `целевая рабочая область не существует: ${targetWorkspaceId}`
 	};
 	if (!existsSync(target.path)) return {
 		ok: false,
-		error: `目标工区目录不存在：${target.path}`
+		error: `каталог целевой рабочей области не существует: ${target.path}`
 	};
 	if (readLiveSessionIds(runtime)?.has(sessionId) === true) return {
 		ok: false,
 		code: "session-live",
-		error: "会话当前处于打开状态，请先关闭它再移动"
+		error: "сессия сейчас открыта, сначала закройте её перед перемещением"
 	};
 	const one = await moveOne(runtime, sessionId, target, rows);
 	if (one.ok !== true) return {
 		ok: false,
 		...one.code === void 0 ? {} : { code: one.code },
-		error: one.error ?? "移动失败"
+		error: one.error ?? "ошибка перемещения"
 	};
 	return {
 		ok: true,
@@ -5118,11 +5118,11 @@ async function moveSessionsToWorkspace(runtime, payload) {
 	const targetWorkspaceId = typeof request.targetWorkspaceId === "string" ? request.targetWorkspaceId.trim() : "";
 	if (sessionIds === void 0) return {
 		ok: false,
-		error: "缺少 sessionIds 数组"
+		error: "не указан массив sessionIds"
 	};
 	if (targetWorkspaceId === "") return {
 		ok: false,
-		error: "缺少 targetWorkspaceId"
+		error: "не указан targetWorkspaceId"
 	};
 	let rows;
 	try {
@@ -5136,11 +5136,11 @@ async function moveSessionsToWorkspace(runtime, payload) {
 	const target = rows.find((row) => row.id === targetWorkspaceId);
 	if (target === void 0) return {
 		ok: false,
-		error: `目标工区不存在：${targetWorkspaceId}`
+		error: `целевая рабочая область не существует: ${targetWorkspaceId}`
 	};
 	if (!existsSync(target.path)) return {
 		ok: false,
-		error: `目标工区目录不存在：${target.path}`
+		error: `каталог целевой рабочей области не существует: ${target.path}`
 	};
 	const failures = [];
 	const items = [];
@@ -5150,7 +5150,7 @@ async function moveSessionsToWorkspace(runtime, payload) {
 			failures.push({
 				sessionId,
 				code: "session-live",
-				reason: "会话当前处于打开状态，已跳过"
+				reason: "сессия сейчас открыта, пропущена"
 			});
 			continue;
 		}
@@ -5160,7 +5160,7 @@ async function moveSessionsToWorkspace(runtime, payload) {
 		else failures.push({
 			sessionId,
 			...one.code === void 0 ? {} : { code: one.code },
-			reason: one.error ?? "移动失败"
+			reason: one.error ?? "ошибка перемещения"
 		});
 	}
 	return {
@@ -5248,11 +5248,11 @@ async function handleMethod(method, payload, runtime) {
 		"settings-mutate"
 	].includes(method)) return {
 		ok: false,
-		error: `未知的 manage-session API 方法 "${method}"`
+		error: `неизвестный метод manage-session API «${method}»`
 	};
 	if (!settingsMethods && !methodEnabled(method, config)) return {
 		ok: false,
-		error: `子域已关闭（${HISTORY_METHODS.includes(method) ? "historyFiles" : "healthCheck"}=false）：${method} 未注册`
+		error: `субдомен отключён (${HISTORY_METHODS.includes(method) ? "historyFiles" : "healthCheck"}=false): ${method} не зарегистрирован`
 	};
 	if (method === "settings-describe") {
 		const state = runtime.settingsBridge;
@@ -5284,13 +5284,13 @@ async function handleMethod(method, payload, runtime) {
 	if (method === "session-catalog") return await listSessions(runtime);
 	if (method === "session-catalog-stream") return {
 		ok: false,
-		error: "session-catalog-stream 是 text/event-stream，只能经 fenced 路由调用"
+		error: "session-catalog-stream — это text/event-stream, вызывается только через fenced-маршрут"
 	};
 	if (method === "session-history-archive") {
 		const ids = validSessionIds((payload ?? {}).sessionIds);
 		if (ids === void 0) return {
 			ok: false,
-			error: "缺少 sessionIds 数组"
+			error: "не указан массив sessionIds"
 		};
 		const mem = runtime.registry();
 		if (mem?.archiveSession !== void 0) {
@@ -5334,7 +5334,7 @@ async function handleMethod(method, payload, runtime) {
 		const ids = validSessionIds((payload ?? {}).sessionIds);
 		if (ids === void 0) return {
 			ok: false,
-			error: "缺少 sessionIds 数组"
+			error: "не указан массив sessionIds"
 		};
 		const mem = runtime.registry();
 		const archivedNow = new Set(mem?.archivedSessionIds ?? []);
@@ -5386,7 +5386,7 @@ async function handleMethod(method, payload, runtime) {
 					retiredAt: "",
 					source: "purge",
 					state: "pending-cleanup",
-					reason: "会话目录或投影缓存仍在（宿主占用/权限/跨盘）",
+					reason: "каталог сессии или кэш проекции ещё существует (занят хостом/права/другой диск)",
 					...identity
 				} : {
 					sessionId: id,
@@ -5425,7 +5425,7 @@ async function handleMethod(method, payload, runtime) {
 				if (outcome.ok) succeeded.push(id);
 				else failures.push({
 					sessionId: id,
-					reason: outcome.error ?? "删除失败"
+					reason: outcome.error ?? "ошибка удаления"
 				});
 			} catch (err) {
 				failures.push({
@@ -5470,11 +5470,11 @@ async function handleMethod(method, payload, runtime) {
 		const sessionId = asSessionId(request.sessionId);
 		if (sessionId === void 0) return {
 			ok: false,
-			error: "缺少合法的 sessionId"
+			error: "не указан корректный sessionId"
 		};
 		if (typeof request.favorite !== "boolean") return {
 			ok: false,
-			error: "缺少 favorite 布尔值"
+			error: "не указано логическое значение favorite"
 		};
 		return setFavoriteState(sessionId, request.favorite, favoritesPathsFor(runtime.dshHome));
 	}
@@ -5508,7 +5508,7 @@ async function handleMethod(method, payload, runtime) {
 		const ids = validSessionIds((payload ?? {}).sessionIds);
 		if (ids === void 0) return {
 			ok: false,
-			error: "缺少 sessionIds 数组"
+			error: "не указан массив sessionIds"
 		};
 		const usage = locateSessionUsage(ids, runtime.dshHome);
 		const blocked = ids.filter((id) => {
@@ -5517,7 +5517,7 @@ async function handleMethod(method, payload, runtime) {
 		});
 		if (blocked.length > 0) return {
 			ok: false,
-			error: `这些会话仍有磁盘实体，请先删除（回收站）：${blocked.join(", ")}`
+			error: `у этих сессий ещё есть файлы на диске, сначала удалите их (корзина): ${blocked.join(", ")}`
 		};
 		for (const id of ids) runtime.tombstones?.delete(id);
 		const file = runtime.tombstoneFile;
@@ -5585,12 +5585,12 @@ async function handleMethod(method, payload, runtime) {
 	const sessionId = asSessionId((payload ?? {}).sessionId);
 	if (sessionId === void 0) return {
 		ok: false,
-		error: "缺少合法的 sessionId"
+		error: "не указан корректный sessionId"
 	};
 	const session = findSession(sessionId, runtime.dshHome);
 	if (session === void 0) return {
 		ok: false,
-		error: `未找到会话日志：${sessionId}`
+		error: `журнал сессии не найден: ${sessionId}`
 	};
 	const projectionState = runtime.projectionStateFor(sessionId);
 	const reportFor = () => buildSessionReport({
@@ -5613,7 +5613,7 @@ async function handleMethod(method, payload, runtime) {
 	if (method === "session-health-source-migrate") {
 		if (session.logPath === void 0) return {
 			ok: false,
-			error: "会话尚未发布当前代日志，无从转换（先用会话代次工具发布）"
+			error: "текущее поколение журнала сессии ещё не опубликовано, конвертация невозможна (сначала опубликуйте инструментом поколений)"
 		};
 		const log = decodeSessionLogFile(session.logPath);
 		const outcome = migrateSessionSourceKind(sessionId, session.logPath, log, runtime.dshHome);
@@ -5657,7 +5657,7 @@ async function handleMethod(method, payload, runtime) {
 			verdict: clean.verdict,
 			explanation: clean.explanation,
 			residual: clean.residual,
-			prescriptions: ["# 全部检查通过：无需处置"]
+			prescriptions: ["# все проверки пройдены: действий не требуется"]
 		};
 	}
 	const repair = quarantineProjectionCache(sessionId, runtime.dshHome);
@@ -5712,7 +5712,7 @@ function apply(ctx, config = {}) {
 	const webServer = ctx.webServer;
 	const webRuntime = ctx.webStartup ?? ctx.get?.("webRuntime");
 	const webReady = webServer !== void 0 && webRuntime !== void 0;
-	if (!webReady) log("webServer / webStartup(webRuntime) 不可用：不注册路由");
+	if (!webReady) log("webServer / webStartup(webRuntime) недоступны: маршруты не регистрируются");
 	let ownerIndex;
 	const attributor = (projection) => {
 		try {
@@ -5766,14 +5766,14 @@ function apply(ctx, config = {}) {
 		if (typeof mem?.deleteSession === "function") {
 			const outcome = await mem.deleteSession(sessionId);
 			if (outcome?.skipped === true) return { skipped: true };
-			if (outcome?.ok !== true) throw new Error(outcome?.error ?? "删除失败");
+			if (outcome?.ok !== true) throw new Error(outcome?.error ?? "ошибка удаления");
 			return {};
 		}
 		const purged = purgeHistory({ sessionIds: [sessionId] }, log, {
 			dshHome: resolvedHome,
 			searchPaths: storagePathsFor(resolvedHome)
 		});
-		if (purged.ok !== true) throw new Error(purged.error ?? "删除失败");
+		if (purged.ok !== true) throw new Error(purged.error ?? "ошибка удаления");
 		return {};
 	};
 	const deletionProvider = createSessionDeletionProvider({
@@ -5809,13 +5809,13 @@ function apply(ctx, config = {}) {
 		name: "dsh-manage-session",
 		version: STEWARD_PLUGIN_VERSION
 	});
-	if (attachSessionDeletionProvider(ctx, deletionProvider)) log(`会话删除 provider 已登记（${SESSION_DELETION_PROVIDERS_SERVICE}）`);
-	else log(`会话删除 provider 未能登记到共享注册表（${SESSION_DELETION_PROVIDERS_SERVICE}）`);
+	if (attachSessionDeletionProvider(ctx, deletionProvider)) log(`provider удаления сессий зарегистрирован (${SESSION_DELETION_PROVIDERS_SERVICE})`);
+	else log(`provider удаления сессий не удалось зарегистрировать в общем реестре (${SESSION_DELETION_PROVIDERS_SERVICE})`);
 	try {
 		ctx.provide?.(SESSION_DELETION_PROVIDER_SERVICE, deletionProvider);
-		log(`会话删除 provider 已注册（${SESSION_DELETION_PROVIDER_SERVICE}）`);
+		log(`provider удаления сессий зарегистрирован (${SESSION_DELETION_PROVIDER_SERVICE})`);
 	} catch (err) {
-		log(`单名服务 ${SESSION_DELETION_PROVIDER_SERVICE} 未注册：${String(err instanceof Error ? err.message : err)}`);
+		log(`одноимённый сервис ${SESSION_DELETION_PROVIDER_SERVICE} не зарегистрирован: ${String(err instanceof Error ? err.message : err)}`);
 	}
 	let readAnchor;
 	try {
