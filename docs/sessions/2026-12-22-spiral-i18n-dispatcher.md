@@ -1,10 +1,10 @@
 ---
 topic: Диспетчерская: полный русский UI и переключатель языка в шапке
-branch: feat/spiral-dispatcher-ru-26
-worktree: .worktrees/spiral-i18n-dispatcher
-pr: нет
-status: в работе
-state: active
+branch: docs/e6-25-close
+worktree: .worktrees/e6-25-close
+pr: #1181
+status: выложено
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -23,10 +23,10 @@ guards: логик 3, навигатор 3, методист 3
 ## Сомнения
 Перевод выполнен для клиентской панели; серверные CLI-команды и часть технических сообщений хоста могут оставаться на китайском — это отдельный слой локализации ядра. Кнопка в шапке меняет язык всего DSH (это ожидаемо для международного проекта); при отсутствии locale-сервиса переключается только Spiral.
 ## Публикация
-нет
+b775e0b0
 ## Дифф
-infra/dsh-spiral-dispatcher/{lib/client.js,package.json,CHANGELOG.md,test/*}; infra/spiral-home/{client.js,index.js,package.json,CHANGELOG.md,test/*}; docs/{portal/plugins.md,dsh-plugins.md,spiral-ui-plan.md,program/plan.json,sessions/*}.
+infra/dsh-spiral-dispatcher/{lib/client.js,package.json,CHANGELOG.md,test/*}; infra/spiral-home/{client.js,index.js,package.json,CHANGELOG.md,test/*}; docs/{history/2026-12-22-spiral-i18n-dispatcher.md,portal/plugins.md,dsh-plugins.md,spiral-ui-plan.md,program/plan.json,sessions/*}.
 ## Долги
-- нет; проверено: агент 2026-12-22, тесты 116/116; live — после рестарта.
+- нет; проверено: агент 2026-12-22, тесты 116/116; live verify ok 22.12 05:55:15Z.
 Простыми словами: в «Диспетчерской» больше нет китайских подписей и сообщений, а в шапке Spiral UI появилась кнопка переключения языка, которая переводит и сам DSH, и Диспетчерскую.
 Без ИИ: аудит строк и замена словарей/строк — скриптами; ИИ — перевод формулировок и выбор архитектуры переключения.
