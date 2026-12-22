@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { detectLanguage, isSupportedLanguage, languageSummary, readLanguageMap, scanLanguages, writeLanguageMap } from './lib/content-lang.mjs'
+import { detectLanguage, frontmatterLanguage, isSupportedLanguage, languageSummary, readLanguageMap, scanLanguages, writeLanguageMap } from './lib/content-lang.mjs'
 
 test('content-lang: определяет ru/en/zh/mixed/und детерминированно', () => {
   assert.equal(detectLanguage('Привет, это русский текст проекта').lang, 'ru')
@@ -32,4 +32,20 @@ test('content-lang: scan пишет sidecar атомарно и считает �
   assert.equal(loaded.files['docs/ru.md'].lang, 'ru')
   assert.deepEqual(languageSummary(loaded).counts, { ru: 1, en: 1, zh: 0, mixed: 0, und: 0 })
   assert.ok(readFileSync(out, 'utf8').includes('"version": 1'))
+})
+
+
+test('content-lang: frontmatter lang явно задаёт язык и не перетирает детекцию', () => {
+  const root = mkdtempSync(join(tmpdir(), 'content-lang-fm-'))
+  mkdirSync(join(root, 'docs'), { recursive: true })
+  writeFileSync(join(root, 'docs', 'fm.md'), '---\nlang: en\ntopic: test\n---\nПривет, это русский текст подписи.\n')
+  writeFileSync(join(root, 'docs', 'bad.md'), '---\nlang: xx\n---\nПривет, это русский текст.\n')
+  assert.equal(frontmatterLanguage('---\nlang: en\n---\ntext'), 'en')
+  assert.equal(frontmatterLanguage('---\nlang: xx\n---\n'), undefined)
+  const map = scanLanguages(root, { dirs: ['docs'] })
+  assert.equal(map.files['docs/fm.md'].lang, 'en')
+  assert.equal(map.files['docs/fm.md'].source, 'frontmatter')
+  assert.equal(map.files['docs/fm.md'].confidence, 1)
+  assert.equal(map.files['docs/bad.md'].lang, 'ru')
+  assert.equal(map.files['docs/bad.md'].source, 'detected')
 })
