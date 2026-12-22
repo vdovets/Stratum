@@ -2,7 +2,7 @@
 topic: P2 страж языка ядра — core-language-guard (13 модулей, 0 нарушений)
 branch: feat/core-language-guard-38
 worktree: .worktrees/core-language-guard-38
-pr: нет
+pr: #1201
 status: в работе
 state: active
 last-touched: 2026-12-22
