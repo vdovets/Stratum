@@ -26,6 +26,7 @@
  *   node scripts/memory-search.mjs --query "вопрос"   # топ-5 с путями (предупредит, если индекс отстал)
  *   node scripts/memory-search.mjs --query "..." --json
  *   node scripts/memory-search.mjs --query "..." --allow-stale  # без кода 4 при отставании
+ *   node scripts/memory-search.mjs --query "..." --lang ru     # фильтр по языку контента (ru/en/zh/mixed/und)
  *   node scripts/memory-search.mjs --stats            # что в индексе
  *   node scripts/memory-search.mjs --check            # индекс разошёлся с docs/?
  *   node scripts/memory-search.mjs --bench            # 5 вопросов: попадания и токены
@@ -37,6 +38,7 @@ import { createHash } from 'node:crypto'
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { detectLanguage, isSupportedLanguage } from './lib/content-lang.mjs'
 
 process.stdout.on('error', (err) => { if (err.code === 'EPIPE') process.exit(0) })
 
@@ -605,8 +607,10 @@ function bm25Chunks(query, chunks) {
 async function searchIndex(query, {
   index,
   top = 5,
+  lang = '',
   embed = (texts) => embedTexts(texts),
 } = {}) {
+  if (lang && !isSupportedLanguage(lang)) throw new Error('неизвестный язык контента: ' + lang)
   if (!index) throw new Error('индекса нет — сначала --build')
   const [vector] = await embed([query])
   const chunks = []
@@ -614,9 +618,11 @@ async function searchIndex(query, {
     const titleMatch = String(file.chunks[0]?.text || '').match(/^#\s+(.+)$/m)
     const title = titleMatch ? titleMatch[1] : ''
     for (const chunk of file.chunks) {
+      const chunkLang = detectLanguage(chunk.text).lang
+      if (lang && chunkLang !== lang) continue
       const key = path + '\u0000' + chunk.line
       const raw = cosine(vector, decodeVector(chunk.vec))
-      chunks.push({ key, path, line: chunk.line, text: chunk.text, title, score: raw * pathWeight(path), raw })
+      chunks.push({ key, path, line: chunk.line, text: chunk.text, title, lang: chunkLang, score: raw * pathWeight(path), raw })
     }
   }
   const bm25 = bm25Chunks(query, chunks)
@@ -661,6 +667,7 @@ async function searchIndex(query, {
       line: hit.line,
       text: hit.text,
       score: hit.score,
+      lang: hit.lang,
       fused,
       bm25: hit.lexical || 0,
     })
@@ -736,7 +743,7 @@ async function bench({ repo = DEFAULT_REPO, indexPath = INDEX_PATH, log = () => 
 }
 
 function parseArgs(argv) {
-  const out = { query: '', top: 5, json: false, build: false, force: false, stats: false, check: false, bench: false, quiet: false, allowStale: false, repo: '', index: '' }
+  const out = { query: '', top: 5, lang: '', json: false, build: false, force: false, stats: false, check: false, bench: false, quiet: false, allowStale: false, repo: '', index: '' }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--build') out.build = true
@@ -751,6 +758,7 @@ function parseArgs(argv) {
     else if (arg === '--index') out.index = argv[++i] ?? ''
     else if (arg === '--query') out.query = argv[++i] ?? ''
     else if (arg === '--top') out.top = Number(argv[++i] ?? 5)
+    else if (arg === '--lang') out.lang = argv[++i] ?? ''
     else if (!arg.startsWith('-') && !out.query) out.query = arg
   }
   return out
@@ -840,18 +848,20 @@ async function main(argv = process.argv.slice(2)) {
     if (scan.extra.length) parts.push(`лишних ${scan.extra.length}`)
     console.error(`предупреждение: индекс отстал от docs/ (${parts.join(', ')}) — пересоберите: node scripts/memory-search.mjs --build`)
   }
-  const results = await searchIndex(args.query, { index, top: args.top })
+  if (args.lang && !isSupportedLanguage(args.lang)) { console.error('неизвестный --lang: ' + args.lang); return 2 }
+  const results = await searchIndex(args.query, { index, top: args.top, ...(args.lang ? { lang: args.lang } : {}) })
   const exitCode = isStale && !args.allowStale ? EXIT_STALE : 0
   if (args.json) {
     console.log(JSON.stringify({
       query: args.query,
+      lang: args.lang || null,
       results,
       stale: { files: scan.files, missing: scan.missing.length, stale: scan.stale.length, extra: scan.extra.length, drift: scan.drift },
     }, null, 2))
     return exitCode
   }
   results.forEach((r, i) => {
-    console.log(`${i + 1}. ${r.path}:${r.line}  (${r.score.toFixed(3)})`)
+    console.log(`${i + 1}. ${r.path}:${r.line} [${r.lang}] (${r.score.toFixed(3)})`)
     console.log(`   ${snippet(r.text)}`)
   })
   return exitCode

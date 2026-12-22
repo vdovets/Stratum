@@ -51,6 +51,7 @@ node scripts/memory-search.mjs --build            # собрать/дополн�
 node scripts/memory-search.mjs --build --force    # пересобрать с нуля
 node scripts/memory-search.mjs --query "куда уходят бэкапы"   # топ-5
 node scripts/memory-search.mjs --query "..." --json           # то же машинно
+node scripts/memory-search.mjs --query "..." --lang ru     # фильтр по языку контента (ru/en/zh/mixed/und)
 node scripts/memory-search.mjs --query "..." --allow-stale    # без кода 4 при отставании
 node scripts/memory-search.mjs --stats            # объём индекса
 node scripts/memory-search.mjs --check            # индекс разошёлся с docs/?
