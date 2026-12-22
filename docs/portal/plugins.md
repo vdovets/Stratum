@@ -574,3 +574,9 @@ E6.22: консольные проверки четырёх обёрток пе�
 - `@stratum/spiral-home` 0.14.0: фасад v1 расширен read-only маршрутами `/spiral-home/guards`, `/spiral-home/noai`, `/spiral-home/reglament`, `/spiral-home/models-health`; каждый вызывает уже существующий обработчик Spiral (`guardsRoute`, `noAiStateRoute`, `reglamentRoute`, `modelsHealthRoute`), без новой логики и без записи.
 - OpenAPI/манифест: 4 новых пути, каталог по-прежнему 2 плагина; контрактные тесты — 124/124.
 - Остаётся в долгах: манифесты/OpenAPI остальных плагинов, запись через approval — карточка docs/sessions/2026-12-22-api-v1-write.md.
+
+
+## Язык ядра (P2, 22.12.2026)
+- `scripts/core-language-guard.mjs` проверяет 13 вычислительных модулей (`infra/spiral-home/*`, `infra/spiral-finance/{core,extras}`): запрещены импорт `i18n.mjs`, `localePayload`, `ctx.locale`, `.locale`, `locale/`; UI-слой (`i18n.mjs`, `client.js`, `locale/*.json`) переводит подписи.
+- Аудит 22.12: 13 файлов, 0 нарушений; тест 3/3; контракт — `docs/core-language.md`.
+- Русские тексты в данных ядра — контент, не зависимость от локали; полный перевод контента — P3 в `docs/content-language.md`.

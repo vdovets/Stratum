@@ -3,8 +3,8 @@ topic: Закрытие API v1 этап 2 read-only (Spiral 0.14.0, live)
 branch: docs/api-v1-stage2-close-37
 worktree: .worktrees/api-v1-stage2-close-37
 pr: #1200
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 3, методист 3
 - `node .cache/verify-spiral-0127.mjs` — verify ok (state 0.14.0, apiPaths 7, apiHealth true, old 405); restart.log — verify ok 17:32:23Z; `test -f /root/ioainet_io/README.md` — ok.
 - `node scripts/pr-ready.mjs` — чисто; `bash scripts/check-secrets.sh` — чисто.
 ## Публикация
-нет
+9c8ee773
 ## Дифф
 docs/{history/2026-12-22-api-v1.md,portal/plugins.md,program/plan.json,sessions/2026-12-22-api-v1-stage2.md,sessions/2026-12-22-api-v1-stage2-close.md}; ledger вне git.
 ## Долги
