@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T05:55:57.069Z",
-  "commit": "b775e0b0",
+  "generatedAt": "2026-12-22T06:00:01.067Z",
+  "commit": "26f34ab5",
   "totals": {
     "files": 2551,
-    "bytes": 24124354,
+    "bytes": 24124233,
     "byType": {
       "docs": 1169,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8764249,
+      "docs": 8764128,
       "other": 226715,
       "config": 861849,
       "code": 5995018,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "f7fbd8500ea61a7438a722aaaca9007c1e19b62ff607b2eacbc59e6d2f3d023b"
+    "hash": "28b2b06502005e2282639b0f08c20778c0df12f4ba23a524fd10e7b61d4d58f8"
   },
   "modules": [
     {
@@ -6377,8 +6377,8 @@
     {
       "path": "docs/sessions/2026-12-22-spiral-i18n-dispatcher.md",
       "type": "docs",
-      "bytes": 3926,
-      "sha256": "262241d4944a395df2c5077201779c7cdae3d6630f17a239b5295b1a9b38d357"
+      "bytes": 3805,
+      "sha256": "dce1c0f496dbbe1523dd5f9264a1ef1180bddbcdb00079a9b04c7feb88a0dd41"
     },
     {
       "path": "docs/sessions/2026-12-22-spiral-sidebar-block.md",
