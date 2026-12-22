@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:33:23.460Z",
-  "commit": "fc640aa9",
+  "generatedAt": "2026-12-22T18:36:04.516Z",
+  "commit": "a2b5854f",
   "totals": {
-    "files": 2594,
-    "bytes": 24350074,
+    "files": 2595,
+    "bytes": 24352357,
     "byType": {
-      "docs": 1198,
+      "docs": 1199,
       "other": 36,
       "config": 296,
       "code": 531,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8896662,
+      "docs": 8898675,
       "other": 226715,
-      "config": 874144,
+      "config": 874414,
       "code": 6052925,
       "tests": 1854357,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3c793bcb9e9456f306b6fa69bd1c94e970c1f45edb0c5c81ce4d47d3cc725b3d"
+    "hash": "fac60505aa1cea447d45f49429bae432f2740457a19682a22f73da7a4a9a3a67"
   },
   "modules": [
     {
@@ -3473,8 +3473,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 96443,
-      "sha256": "7b306e75fb0d5b54a533c971bf73b8c0dc4c837d11f0aa09d2ad585a3438fe31"
+      "bytes": 96713,
+      "sha256": "f1c85105bb7a80a8aec5f7bf4f7109c0d76db8868577066f0243f08cb2c2d2aa"
     },
     {
       "path": "docs/program/README.md",
@@ -6519,10 +6519,16 @@
       "sha256": "7b9ec94a1846332ecf4136f31acd1f9db643ac1a7a75b1802c36f5e4fe6aaf14"
     },
     {
+      "path": "docs/sessions/2026-12-22-memory-lexical-close.md",
+      "type": "docs",
+      "bytes": 2202,
+      "sha256": "b13f3070cd24a0600852a218cb14efe4356cc729646d2ed931f22eb156f26fee"
+    },
+    {
       "path": "docs/sessions/2026-12-22-memory-lexical.md",
       "type": "docs",
-      "bytes": 2934,
-      "sha256": "11245d2f948b4c83b79521ac69bccb769e8a30fcaef3ab5e65e4825eb6fb4473"
+      "bytes": 2933,
+      "sha256": "02453d50e21955b84223b136f933a4d968f3532e801b56cbda6472a5e1269a54"
     },
     {
       "path": "docs/sessions/2026-12-22-openapi-count-fix.md",
@@ -6569,8 +6575,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2252,
-      "sha256": "c016b153f8e07aae7c0d5ebdcab0e1a87b68de5593183dbdbc2bf3d2aa0e9fe8"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",

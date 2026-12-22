@@ -3,8 +3,8 @@ topic: P3 BM25 — CJK-биграммы и латинская диакритик
 branch: feat/memory-cjk-47
 worktree: .worktrees/memory-cjk-47
 pr: #1210
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-22
 date: 2026-12-22
 guards: логик 3, навигатор 3, методист 3
@@ -23,7 +23,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test scripts/content-lang.test.mjs scripts/memory-search.test.mjs` — 30/30; `node scripts/pr-ready.mjs`, `check-secrets.sh` — чисто; live не требуется.
 ## Публикация
-нет
+c1000c93
 ## Дифф
 scripts/{memory-search.mjs,memory-search.test.mjs}; docs/{memory-search.md,portal/memory.md,program/plan.json,sessions/2026-12-22-content-translations.md,sessions/2026-12-22-memory-lexical.md}; ledger вне git.
 ## Долги
