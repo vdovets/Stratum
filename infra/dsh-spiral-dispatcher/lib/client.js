@@ -1918,8 +1918,10 @@ window.__ModuleLoader__.load({
 					refresh();
 					const res = await callHostAny("settings-mutate", {
 						ns,
-						fields: { [field]: value }
+						fields: { [field]: value },
+						...shared.revision === void 0 ? {} : { expectedRevision: shared.revision }
 					});
+					if (res.ok !== true && res.code === "version-conflict" && typeof res.revision === "number") shared.revision = res.revision;
 					if (res.ok === true && res.namespaces !== null && typeof res.namespaces === "object") replaceDoc({
 						steward: res.namespaces[STEWARD_NS] ?? shared.steward,
 						revision: typeof res.revision === "number" ? res.revision : shared.revision

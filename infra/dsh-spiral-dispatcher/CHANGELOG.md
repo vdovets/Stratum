@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.3 — 2026-12-22
+- Optimistic version настроек: `settings-mutate` принимает `expectedRevision`; расхождение -> `version-conflict` с текущей `revision` и без записи; клиент отправляет текущую ревизию и обновляет её при конфликте.
+
 ## 0.2.2 — 2026-12-22
 - Файловый fallback учёта рабочей области запрещён при работающем DSH (host face unavailable → ошибка, без записи workspace.json); fallback остаётся только для offline-режима без ctx.
 
