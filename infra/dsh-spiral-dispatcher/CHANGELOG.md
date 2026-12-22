@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — 2026-12-22
+## 0.2.1 — 2026-12-22\n- P2: аренда мутаций (lease) в runtime — одновременно одна операция записи (архив/очистка/rename/move/repair/settings), повторный вызов получает busy; rename проверяет session-activity и не трогает активную сессию.\n\n## 0.2.0 — 2026-12-22
 - Stratum API v1: манифест и OpenAPI-срез очереди (`/api/stratum/v1/dispatcher/queue`); read-only фасад через `@stratum/spiral-home`.
 
 ## 0.1.3 — 2026-12-22
