@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T07:15:38.874Z",
-  "commit": "7c492a49",
+  "generatedAt": "2026-12-22T07:31:32.913Z",
+  "commit": "22a059b3",
   "totals": {
-    "files": 2556,
-    "bytes": 24175912,
+    "files": 2558,
+    "bytes": 24190385,
     "byType": {
-      "docs": 1173,
+      "docs": 1175,
       "other": 36,
       "config": 292,
       "code": 526,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8786365,
+      "docs": 8800224,
       "other": 226715,
-      "config": 863963,
+      "config": 864577,
       "code": 6016794,
       "tests": 1836804,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "532e68a130f0dc9f789b18924ae8551119232dfd20de03edac9dee34a6dcda22"
+    "hash": "fd045209181a6a8cb7b9b3aef995b46f1b14023441109e6f61cc0d19c0b41453"
   },
   "modules": [
     {
@@ -1105,6 +1105,12 @@
       "type": "docs",
       "bytes": 10123,
       "sha256": "90125d7ea2d79450c4db0161ade84ac150486a217ebd097f71d58519958d8427"
+    },
+    {
+      "path": "docs/decisions/2026-12-22-sdelat-edinyy-api-na-ves-proekt-stratum-shlyuz-v.md",
+      "type": "docs",
+      "bytes": 9239,
+      "sha256": "b48049e39e7d76362c01ec0a076980cf4ef8ac87cb192bd44c4fc598d5684e39"
     },
     {
       "path": "docs/decisions/TEMPLATE.md",
@@ -2711,8 +2717,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 187716,
-      "sha256": "9992a83887dc6c0f6bd80404de7d99ccf6225901f0f8e4ae3de00a9a769b8a29"
+      "bytes": 188628,
+      "sha256": "8dc5d603abe8c722727d73f34ef08ba0c847fd6931c25935843fd6bdc039fa9d"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3437,8 +3443,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 92318,
-      "sha256": "50bc0267c93afb171e317859fe36734bbc572cf8beec8452293487e13d1f0638"
+      "bytes": 92932,
+      "sha256": "7cc9878609ebe8cc24356df16048ec007037eeeb10f0cb90e692d01bf14597ac"
     },
     {
       "path": "docs/program/README.md",
@@ -5063,8 +5069,8 @@
     {
       "path": "docs/sessions/2026-12-14-e2-guards.md",
       "type": "docs",
-      "bytes": 2012,
-      "sha256": "faf2013e95fa0809d80209a7972da2c4cf76586b910f43c93d00f0fedd933ce1"
+      "bytes": 2239,
+      "sha256": "cf83df79a472c00fe949c2cc86f13cbac27ad2a90449fbf5121eb89e2a37fe45"
     },
     {
       "path": "docs/sessions/2026-12-14-e2-slice.md",
@@ -6375,6 +6381,12 @@
       "sha256": "52ec90d25dfbee33b28252c3182f37d53034b8d2724a4863da9e87907ca9921d"
     },
     {
+      "path": "docs/sessions/2026-12-22-api-gateway.md",
+      "type": "docs",
+      "bytes": 3458,
+      "sha256": "59b30dc16a74cb2807fedc264ecda8337064f01324eeadf6aee7baf87b374a06"
+    },
+    {
       "path": "docs/sessions/2026-12-22-dispatcher-risk-hardening.md",
       "type": "docs",
       "bytes": 4041,
@@ -6419,8 +6431,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2227,
-      "sha256": "a99e7e260e6b8ea90970f2a696a75a87c926be50cfb440e4e590b7c80d86ef1f"
+      "bytes": 2250,
+      "sha256": "0814b9afaca8e88593b2d6466903a291d574d04dc9f8fbf0e1c030cab0c7c9eb"
     },
     {
       "path": "docs/share-sheet-ios.md",
