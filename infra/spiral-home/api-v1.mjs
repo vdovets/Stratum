@@ -128,6 +128,9 @@ const FACADE = [
   { path: '/spiral-home/guards', handler: 'guards', methods: ['GET'] },
   { path: '/spiral-home/noai', handler: 'noai', methods: ['GET'] },
   { path: '/spiral-home/reglament', handler: 'reglament', methods: ['GET'] },
+  { path: '/spiral-home/approval/request', handler: 'approvalRequest', methods: ['POST'] },
+  { path: '/spiral-home/approval/list', handler: 'approvalList', methods: ['GET'] },
+  { path: '/spiral-home/reglament/propose', handler: 'reglamentPropose', methods: ['POST'] },
   { path: '/spiral-home/models-health', handler: 'modelsHealth', methods: ['GET'] },
 ]
 
