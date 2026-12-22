@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T18:11:21.352Z",
-  "commit": "49eacc9b",
+  "generatedAt": "2026-12-22T18:12:01.101Z",
+  "commit": "3da5ea54",
   "totals": {
     "files": 2588,
-    "bytes": 24309145,
+    "bytes": 24309143,
     "byType": {
       "docs": 1192,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8869439,
+      "docs": 8869437,
       "other": 226715,
       "config": 872266,
       "code": 6045764,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "bfbebb922c87477b0e479c3228d4116907aead81c23ada1418ba15399af874d4"
+    "hash": "ad7828951acdaad87e8aafb53c55593a4d9c49a9c0f148f559a61ea5e8a5c4a0"
   },
   "modules": [
     {
@@ -6527,14 +6527,14 @@
     {
       "path": "docs/sessions/2026-12-22-verify-live.md",
       "type": "docs",
-      "bytes": 3099,
-      "sha256": "18a914205e1821284adce8c19ebfcb6f59475eb7b9699ea599f7cd4595d2eb27"
+      "bytes": 3098,
+      "sha256": "5932610476a3a4e2b3f509f65243055020a63fbf34794b06d610ca4773ca574d"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2254,
-      "sha256": "d25be9a92fc624c6382b73df0a72568d33fb3bb0a472c8f75d33fec1ac80e922"
+      "bytes": 2253,
+      "sha256": "c8e3f4fc2e1cfe4814e96e807b9ac134497958b4e75e5de0c38c74ae784a0ce7"
     },
     {
       "path": "docs/share-sheet-ios.md",

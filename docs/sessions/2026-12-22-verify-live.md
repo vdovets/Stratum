@@ -2,7 +2,7 @@
 topic: Tracked live-verify Stratum — scripts/verify-stratum-live.mjs вместо .cache
 branch: feat/verify-live-tracked-41
 worktree: .worktrees/verify-live-41
-pr: нет
+pr: #1204
 status: в работе
 state: active
 last-touched: 2026-12-22
