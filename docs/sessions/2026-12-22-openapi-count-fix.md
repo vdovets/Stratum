@@ -2,7 +2,7 @@
 topic: Уточнение счётчика OpenAPI в портале (7 путей / 10 маршрутов v1)
 branch: docs/openapi-count-fix-40
 worktree: .worktrees/openapi-count-fix-40
-pr: нет
+pr: #1203
 status: влито
 state: archived
 last-touched: 2026-12-22
