@@ -212,6 +212,8 @@ test('вкладки — единственная навигация: дубли
   assert.ok(client.includes('data-spiral-brand'))
   assert.ok(client.includes('Математика внутри'))
   assert.ok(client.includes('data-spiral-slogan'))
+  assert.ok(client.includes('nav[class*="panelList"]:has(button[aria-label="Spiral UI"]):has(button[aria-label="Диспетчерская"])'))
+  assert.ok(client.includes('content: "Очередь и сессии"'))
   assert.equal((client.match(/fetch\(/g) || []).length, 12)
 })
 
