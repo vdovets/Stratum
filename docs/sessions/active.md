@@ -22,6 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| P3 язык контента из YAML frontmatter (content-lang) | `feat/content-lang-frontmatter-42` | `.worktrees/content-lang-frontmatter-42` | #1205 | в работе | 2026-12-22 |
+| Диспетчерская 0.2.2 — файловый fallback учёта только при остановленном DSH | `feat/dispatcher-fallback-gate-43` | `.worktrees/dispatcher-fallback-gate-43` | нет | в работе | 2026-12-22 |
 | журнал — ночной выпуск 2026-12-22 00:00 (2 статьи: страж сессий и закрытие E6) | `journal/2026-12-22-00` | `.worktrees/journal-2026-12-22-00` | — | ждёт ревью | 2026-12-22 |
 <!-- sessions:end -->

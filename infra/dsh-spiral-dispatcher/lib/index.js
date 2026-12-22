@@ -4400,6 +4400,17 @@ async function transferAccounting(input) {
 	const entities = safeList(registry);
 	const targetEntity = entities?.find((entity) => entity.id === target.id) ?? entities?.find((entity) => entity.path === target.path);
 	if (!(registry !== void 0 && entities !== void 0 && targetEntity !== void 0 && typeof targetEntity.attachSession === "function" && typeof targetEntity.detachSession === "function" && registry.sessionPaths instanceof Map && registry.headers instanceof Map)) {
+		// Файловый fallback безопасен только вне работающего DSH: иначе хост
+		// держит workspace.json в памяти и перезапишет файл при следующем mutate.
+		if (input.allowFileFallback !== true) {
+			input.log?.("workspace accounting: host face unavailable while DSH is running; file fallback disabled");
+			return {
+				ok: false,
+				mode: "host-unavailable",
+				healed: 0,
+				error: "хост не предоставляет API учёта рабочей области; файловый fallback разрешён только при остановленном DSH"
+			};
+		}
 		input.log?.("workspace accounting: host face unavailable, falling back to workspace.json");
 		return applyAccountingToFile(input);
 	}
@@ -5076,7 +5087,8 @@ async function moveOne(runtime, sessionId, target, rows) {
 		},
 		header: outcome.header,
 		previousHeader: outcome.previousHeader,
-		log: runtime.log
+		log: runtime.log,
+		allowFileFallback: runtime.ctx === void 0
 	});
 	if (!acct.ok) {
 		try {
@@ -6028,4 +6040,4 @@ function apply(ctx, config = {}) {
 		}
 	}), "dsh-manage-session: /spiral-dispatcher/api route");
 }
-export { Config, DEFAULT_CONFIG, HEALTH_METHODS, HISTORY_METHODS, HealthCache, ROW_ACTION_METHODS, SOURCE_MIGRATE_BACKUP_SUFFIX, STEWARD_API_PREFIX, STEWARD_SETTINGS_NAMESPACE, V4_HOST_MIN, apply, archiveArchiveFile, archiveHistory, assessRepair, backupFilesIn, buildProjectionOwnerIndex, buildSessionReport, classifyGenerationFilename, countCorpus, createAttributor, decodeSessionLogBytes, decodeSessionLogFile, dirSize, discoverSessions, editWorkspaceDocument, findSession, findSessionLog, firstLosslessViolation, gateColdRead, gateGeneration, gateLogIntegrity, gateLosslessJson, gateProjectionCache, gateSourceKind, generationLogFilename, handleMethod, indexSessionDirs, inject, isLossless, isMigrationStagingFilename, isSafeChild, isSourceMigrateBackupName, latestArtifactMtime, listHistory, listWorkspaces, locateSessionUsage, methodEnabled, migrateLegacySource, migrateSessionSourceKind, moveSessionToWorkspace, moveSessionsToWorkspace, parseGenerationLogFilename, prescribe, projCacheRootFor, pruneArchiveFile, pruneHistory, purgeHistory, quarantineProjectionCache, readArchiveSet, readProjectionCache, readSessionGenerations, readSourceKindFacts, readTailFacts, renameSessionViaHost, scanSessions, scanZstdFrames, serveCatalogStream, sessionPriority, sessionsRootFor };
+export { Config, DEFAULT_CONFIG, HEALTH_METHODS, HISTORY_METHODS, HealthCache, ROW_ACTION_METHODS, SOURCE_MIGRATE_BACKUP_SUFFIX, STEWARD_API_PREFIX, STEWARD_SETTINGS_NAMESPACE, V4_HOST_MIN, apply, archiveArchiveFile, archiveHistory, assessRepair, backupFilesIn, buildProjectionOwnerIndex, buildSessionReport, classifyGenerationFilename, countCorpus, createAttributor, decodeSessionLogBytes, decodeSessionLogFile, dirSize, discoverSessions, editWorkspaceDocument, findSession, findSessionLog, firstLosslessViolation, gateColdRead, gateGeneration, gateLogIntegrity, gateLosslessJson, gateProjectionCache, gateSourceKind, generationLogFilename, handleMethod, indexSessionDirs, inject, isLossless, isMigrationStagingFilename, isSafeChild, isSourceMigrateBackupName, latestArtifactMtime, listHistory, listWorkspaces, locateSessionUsage, methodEnabled, migrateLegacySource, migrateSessionSourceKind, moveSessionToWorkspace, moveSessionsToWorkspace, transferAccounting, parseGenerationLogFilename, prescribe, projCacheRootFor, pruneArchiveFile, pruneHistory, purgeHistory, quarantineProjectionCache, readArchiveSet, readProjectionCache, readSessionGenerations, readSourceKindFacts, readTailFacts, renameSessionViaHost, scanSessions, scanZstdFrames, serveCatalogStream, sessionPriority, sessionsRootFor };
