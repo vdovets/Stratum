@@ -2,7 +2,7 @@
 topic: P3 язык контента из YAML frontmatter (content-lang)
 branch: feat/content-lang-frontmatter-42
 worktree: .worktrees/content-lang-frontmatter-42
-pr: нет
+pr: #1205
 status: в работе
 state: active
 last-touched: 2026-12-22
