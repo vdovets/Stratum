@@ -2151,6 +2151,71 @@ async function settingsMutate(state, payload) {
 		revision: state.revision
 	};
 }
+/** Файл ревизии мутаций Диспетчерской (rename/move): оптимистичная версия. */
+function mutationRevisionFile(runtime) {
+	return typeof runtime.dshHome === "string" && runtime.dshHome !== "" ? join(runtime.dshHome, "storages", "spiral-dispatcher-revision.json") : "";
+}
+/** Текущая ревизия мутаций: из файла (если есть dshHome), иначе in-memory (тесты/без дома). */
+function mutationRevision(runtime) {
+	const file = mutationRevisionFile(runtime);
+	if (file !== "" && existsSync(file)) {
+		let parsed;
+		try {
+			parsed = JSON.parse(readFileSync(file, "utf8"));
+		} catch {
+			throw new Error(`файл ревизии мутаций повреждён: ${file}`);
+		}
+		if (!Number.isSafeInteger(parsed?.revision) || parsed.revision < 0) throw new Error(`файл ревизии мутаций повреждён: ${file}`);
+		runtime.mutationRevision = parsed.revision;
+		return parsed.revision;
+	}
+	return Number.isSafeInteger(runtime.mutationRevision) && runtime.mutationRevision >= 0 ? runtime.mutationRevision : 0;
+}
+/** Проверка ожидаемой ревизии до записи: несовпадение → version-conflict без изменений. */
+function checkMutationRevision(runtime, request) {
+	let current;
+	try {
+		current = mutationRevision(runtime);
+	} catch (err) {
+		return {
+			ok: false,
+			code: "revision-unavailable",
+			error: String(err instanceof Error ? err.message : err)
+		};
+	}
+	const expected = request?.expectedRevision;
+	if (expected === void 0) return {
+		ok: true,
+		revision: current
+	};
+	if (typeof expected !== "number" || !Number.isSafeInteger(expected) || expected < 0) return {
+		ok: false,
+		error: "expectedRevision должен быть неотрицательным целым числом"
+	};
+	if (expected !== current) return {
+		ok: false,
+		code: "version-conflict",
+		error: `состояние Диспетчерской уже изменилось (версия ${current}, ожидалась ${expected}); обновите и повторите`,
+		revision: current
+	};
+	return {
+		ok: true,
+		revision: current
+	};
+}
+/** Следующая ревизия после успешной мутации (in-memory + файл, если доступен). */
+function bumpMutationRevision(runtime, current) {
+	const next = (Number.isSafeInteger(current) && current >= 0 ? current : 0) + 1;
+	runtime.mutationRevision = next;
+	const file = mutationRevisionFile(runtime);
+	if (file !== "") {
+		try {
+			mkdirSync(dirname(file), { recursive: true });
+			writeFileSync(file, JSON.stringify({ revision: next }) + "\n");
+		} catch {}
+	}
+	return next;
+}
 // src/host/health/attribution.ts
 /**
 * 归属：把投影 key 指回产出它的插件包。
@@ -4776,10 +4841,15 @@ async function listSessions(runtime) {
 		ok: false,
 		error: outcome.error
 	};
+	let revision = 0;
+	try {
+		revision = mutationRevision(runtime);
+	} catch {}
 	return {
 		ok: true,
 		items: outcome.built.items,
-		pending: outcome.built.pending.length
+		pending: outcome.built.pending.length,
+		revision
 	};
 }
 /** SSE 心跳间隔（防中间层把空闲连接掐掉）。 */
@@ -4976,6 +5046,8 @@ async function renameSessionViaHost(runtime, payload) {
 		ok: false,
 		error: "имя не может быть пустым"
 	};
+	const revisionCheck = checkMutationRevision(runtime, request);
+	if (!revisionCheck.ok) return revisionCheck;
 	const kinds = await readActivity(runtime, sessionId);
 	if (Array.isArray(kinds) && kinds.length > 0) return {
 		ok: false,
@@ -4996,10 +5068,12 @@ async function renameSessionViaHost(runtime, payload) {
 		}) ?? {};
 		const accepted = typeof value.title === "string" ? value.title : title.trim();
 		runtime.titles?.invalidate([sessionId]);
+		const revision = bumpMutationRevision(runtime, revisionCheck.revision);
 		return {
 			ok: true,
 			sessionId,
 			title: accepted,
+			revision,
 			...typeof value.seq === "number" ? { seq: value.seq } : {}
 		};
 	} catch (err) {
@@ -5190,6 +5264,8 @@ async function moveSessionToWorkspace(runtime, payload) {
 		ok: false,
 		error: "не указан targetWorkspaceId"
 	};
+	const revisionCheck = checkMutationRevision(runtime, request);
+	if (!revisionCheck.ok) return revisionCheck;
 	let rows;
 	try {
 		rows = readWorkspaceRows(runtime.dshHome);
@@ -5231,7 +5307,8 @@ async function moveSessionToWorkspace(runtime, payload) {
 		priorArchived: one.priorArchived,
 		...one.accounting === void 0 ? {} : { accounting: one.accounting },
 		...one.healed === void 0 ? {} : { healed: one.healed },
-		...one.pendingRestart === true ? { pendingRestart: true } : {}
+		...one.pendingRestart === true ? { pendingRestart: true } : {},
+		revision: bumpMutationRevision(runtime, revisionCheck.revision)
 	};
 }
 /**
@@ -5261,6 +5338,8 @@ async function moveSessionsToWorkspace(runtime, payload) {
 		ok: false,
 		error: "не указан targetWorkspaceId"
 	};
+	const revisionCheck = checkMutationRevision(runtime, request);
+	if (!revisionCheck.ok) return revisionCheck;
 	let rows;
 	try {
 		rows = readWorkspaceRows(runtime.dshHome);
@@ -5300,13 +5379,15 @@ async function moveSessionsToWorkspace(runtime, payload) {
 			reason: one.error ?? "ошибка перемещения"
 		});
 	}
+	const revision = moved > 0 ? bumpMutationRevision(runtime, revisionCheck.revision) : revisionCheck.revision;
 	return {
 		ok: true,
 		requested: sessionIds.length,
 		moved,
 		failures,
 		items,
-		...items.some((item) => item.pendingRestart === true) ? { pendingRestart: true } : {}
+		...items.some((item) => item.pendingRestart === true) ? { pendingRestart: true } : {},
+		revision
 	};
 }
 /**
