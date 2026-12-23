@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import zlib from 'node:zlib'
-import { makeHandoff, summarizeSession, apply, VERSION, HANDOFF_AI_TIMEOUT_MS, HANDOFF_AI_NUM_PREDICT, polishHandoff, sessionBudget, FRESH_PROMPT_TOKENS, DEFAULT_CONTEXT_WINDOW, parseHandoffCard, readHandoff, buildSessionHandoff, slugifyTopic } from '../index.js'
+import { makeHandoff, summarizeSession, apply, VERSION, HANDOFF_AI_TIMEOUT_MS, HANDOFF_AI_NUM_PREDICT, polishHandoff, sessionBudget, FRESH_PROMPT_TOKENS, DEFAULT_CONTEXT_WINDOW, parseHandoffCard, readHandoff, buildSessionHandoff, slugifyTopic, deriveNextStep } from '../index.js'
 import { checkCard } from '../../../scripts/check-session-card.mjs'
 
 function setup() {
@@ -99,7 +99,7 @@ test('makeHandoff: local AI success replaces what-done line and stays <=40 lines
 test('handoff AI defaults: version 0.2.5, 12s timeout and 80 tokens', async () => {
   const { root } = setup()
   writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
-  assert.equal(VERSION, '0.2.6')
+  assert.equal(VERSION, '0.2.7')
   assert.equal(HANDOFF_AI_TIMEOUT_MS, 12000)
   assert.equal(HANDOFF_AI_NUM_PREDICT, 80)
   let body
@@ -280,4 +280,20 @@ test('sessionBudget: compaction stays a firm trigger even after context drops', 
   const oneCompaction = sessionBudget({ usage: { inputTokens: 500 }, contextWindow: 1000000, requests: 1, compactions: 1 })
   assert.equal(oneCompaction.verdict, 'time')
   assert.equal(oneCompaction.reason, 'compacted')
+})
+
+test('makeHandoff: next step uses current session goal, not the oldest ledger debt', async () => {
+  const { root, sessions } = setup()
+  const r = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-abc123', localAi: false })
+  const back = readHandoff({ root, path: r.path })
+  assert.doesNotMatch(back.next, /Долг первый/)
+  assert.match(back.next, /Продолжить по цели сессии: Сделай проверку твиков/)
+  assert.match(back.doubts, /Долг первый/)
+})
+
+test('deriveNextStep: explicit label in assistant reply wins over goal, explicit next wins over all', () => {
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Сделано.\n\n**Следующий шаг:** выложить в live' }), 'выложить в live')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '## Дальше\nПроверить кнопку' }), 'Проверить кнопку')
+  assert.equal(deriveNextStep({ lastUser: 'Проверить механизм', lastAssistant: 'Работу остановил по блокировке' }), 'Продолжить по цели сессии: Проверить механизм')
+  assert.equal(deriveNextStep({ lastUser: 'п', lastAssistant: '**Следующий шаг:** X', next: 'Явный шаг' }), 'Явный шаг')
 })

@@ -9,7 +9,7 @@ import zlib from 'node:zlib'
 
 export const name = 'stratum-session-handoff'
 export const inject = ['connection']
-export const VERSION = '0.2.6'
+export const VERSION = '0.2.7'
 export const HANDOFF_AI_TIMEOUT_MS = 12000
 export const HANDOFF_AI_NUM_PREDICT = 80
 export const FRESH_PROMPT_TOKENS = 26000
@@ -159,6 +159,32 @@ export function openDebts(root) {
     return readFileSync(join(root, 'inbox', 'duty', 'ledger.md'), 'utf8')
       .split('\n').filter((l) => /^\s*-\s*\[ \]/.test(l)).slice(-4).map((l) => short(l, 180))
   } catch { return [] }
+}
+
+function extractExplicitNext(assistant) {
+  const raw = String(assistant || '').split(/\r?\n/)
+  const label = /^(?:следующий\s+шаг|next\s+step|дальше|далее|что\s+дальше|осталось|остаётся|todo)(?=\s|[:—–-]|$)\s*[:—–-]?\s*(.*)$/i
+  for (let i = 0; i < raw.length; i += 1) {
+    const line = raw[i].replace(/^\s*#{1,6}\s+/, '').replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/\*\*|__/g, '').trim()
+    const m = label.exec(line)
+    if (!m) continue
+    if (m[1] && m[1].trim()) return m[1].trim()
+    for (let j = i + 1; j < raw.length; j += 1) {
+      if (/^\s*#{1,6}\s/.test(raw[j])) break
+      const text = raw[j].replace(/^\s*(?:[-*•>]+\s*)+/, '').trim()
+      if (text) return text
+    }
+  }
+  return ''
+}
+
+/** «Следующий шаг» handoff: явный next, затем явная метка в ответе, затем цель сессии — не старый долг ledger. */
+export function deriveNextStep({ lastUser = '', lastAssistant = '', next = '' } = {}) {
+  if (String(next || '').trim()) return oneLine(next, 220)
+  const explicit = extractExplicitNext(lastAssistant)
+  if (explicit) return oneLine(explicit, 220)
+  const goal = oneLine(lastUser, 160)
+  return goal ? `Продолжить по цели сессии: ${goal}` : 'Продолжить с последнего шага; проверить свежие файлы и долги.'
 }
 
 export function errText(e) {
@@ -332,7 +358,8 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
   if (!file) throw new Error('session-log-not-found')
   const s = summarizeSession(file)
   const lastUser = short(s.users[s.users.length - 1] || '', 600)
-  let lastAssistant = short(s.assistants[s.assistants.length - 1] || '', 1200)
+  const rawAssistant = String(s.assistants[s.assistants.length - 1] || '')
+  let lastAssistant = short(rawAssistant, 1200)
   const debts = openDebts(root)
   let ai = { used: false, fallback: true, reason: 'disabled-by-option' }
   if (localAi !== false) {
@@ -378,7 +405,7 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
   const debtCountText = debts.length ? `открытые долги (${debts.length}): ${debts[0].replace(/^\s*-\s*\[ \]\s*/, '')}` : ''
   const out = buildSessionHandoff({
     root, topic: topicText, goal: goal || lastUser || 'Продолжить работу по сессии', done: lastAssistant || 'нет записанного ответа',
-    next: next || (debts[0] ? debts[0].replace(/^\s*-\s*\[ \]\s*/, '') : ''), notTouch,
+    next: deriveNextStep({ lastUser, lastAssistant: rawAssistant, next }), notTouch,
     branch: branch || readBranch(root), pr: pr || 'нет', worktree: worktree || relInside(root, s.cwd) || '.',
     checks, diff, doubts: doubts || debtCountText, plain, debts, selfPath: rel, date,
   })
