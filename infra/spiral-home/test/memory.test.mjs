@@ -183,3 +183,36 @@ test('recall по умолчанию — постоянный .cache/recall, н�
   assert.ok(recall.tables.some((row) => row.label === 'Хранилище' && row.value === 'постоянный путь'))
   assert.ok(recall.notes.some((note) => note.includes('.cache/recall/corpus.tsv')), 'notes name the persistent file')
 })
+
+test('memory snapshot: экран переводов — строки source→translation со статусом', () => {
+  const { root, recall } = fixture()
+  const sourceText = 'привет мир'
+  const englishText = 'hello world'
+  writeFileSync(join(root, 'docs', 'ru.md'), sourceText)
+  writeFileSync(join(root, 'docs', 'ru.en.md'), englishText)
+  writeFileSync(join(root, '.cache', 'content-translations.json'), JSON.stringify({
+    version: 1,
+    items: {
+      'docs/ru.md': {
+        source: 'docs/ru.md',
+        translation: 'docs/ru.en.md',
+        lang: 'en',
+        sourceSha1: sha1(sourceText),
+        translationSha1: sha1(englishText),
+        markedAt: '2026-12-23T00:00:00.000Z',
+      },
+    },
+  }))
+  const content = memorySnapshot(root, Date.now(), { recallPath: recall }).types.find((type) => type.id === 'content-lang')
+  assert.equal(content.translations.length, 1)
+  const row = content.translations[0]
+  assert.equal(row.source, 'docs/ru.md')
+  assert.equal(row.translation, 'docs/ru.en.md')
+  assert.equal(row.lang, 'en')
+  assert.equal(row.status, 'ok')
+  assert.ok(!JSON.stringify(content).includes(sourceText), 'текст перевода в снимок не попадает')
+  writeFileSync(join(root, 'docs', 'ru.md'), sourceText + '!')
+  const stale = memorySnapshot(root, Date.now(), { recallPath: recall }).types.find((type) => type.id === 'content-lang').translations[0]
+  assert.equal(stale.status, 'stale')
+  assert.deepEqual(stale.reasons, ['source'])
+})

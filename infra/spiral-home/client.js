@@ -665,6 +665,24 @@ window.__ModuleLoader__.load({
         ))),
       )
     }
+    function MemoryTranslations({ rows }) {
+      const list = Array.isArray(rows) ? rows : []
+      if (!list.length) return null
+      const cell = { padding: '3px 6px', textAlign: 'left', borderTop: '1px solid var(--dsw-alias-border-l1, #ddd)' }
+      return h('div', { style: { marginTop: '10px' }, 'data-memory-translations': true },
+        h('h3', { style: S.h3 }, 'Переводы'),
+        h('table', { style: { borderCollapse: 'collapse', width: '100%', fontSize: '12px' }, 'aria-label': 'Помеченные переводы' },
+          h('thead', {}, h('tr', {}, ['Исходник', 'Перевод', 'Язык', 'Статус', 'Причина'].map((x) => h('th', { key: x, style: cell }, x)))),
+          h('tbody', {}, list.map((row) => h('tr', { key: row.key || `${row.source}-${row.translation}` },
+            h('td', { style: cell }, row.source),
+            h('td', { style: cell }, row.translation),
+            h('td', { style: cell }, row.lang || '—'),
+            h('td', { style: cell }, row.status === 'ok' ? 'ок' : row.status === 'stale' ? 'устарел' : 'пропал'),
+            h('td', { style: cell }, (row.reasons || []).join(', ') || '—'),
+          ))),
+        ),
+      )
+    }
     function MemoryTypePanel({ type }) {
       if (!type) return h('p', { style: S.empty }, 'Данных о типе памяти нет.')
       const history = type.history || []
@@ -691,6 +709,7 @@ window.__ModuleLoader__.load({
         h(MemoryDataRows, { title: 'Здоровье индексных таблиц', rows: type.tables, kind: 'data-memory-tables' }),
         h(MemoryDataRows, { title: 'Телеметрия сборки', rows: type.telemetry, kind: 'data-memory-telemetry' }),
         h(MemoryStaleFiles, { files: type.staleFiles }),
+        h(MemoryTranslations, { rows: type.translations }),
         (type.notes || []).length ? h('ul', { style: S.list },
           type.notes.map((note, i) => h('li', { key: 'note-' + i, style: { ...S.row, padding: '6px 8px' } }, note)),
         ) : null,

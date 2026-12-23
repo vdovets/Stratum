@@ -1,21 +1,21 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-23T05:50:06.525Z · коммит 3d004c31
-Файлов: 2616 · байт: 24436765 · модулей/PL: 40 (с кодом 31) · страниц портала: 69 · сущностей реестра: 390
-Хеш проекта: bd1bb3b256071f342f348713bc68fffccd33ad813a3df62db8e71bd98d7995f8
+Снимок: 2026-12-23T05:59:10.989Z · коммит 77d1920e
+Файлов: 2618 · байт: 24488456 · модулей/PL: 40 (с кодом 31) · страниц портала: 69 · сущностей реестра: 390
+Хеш проекта: b87c73a294c5f2a67697e05862d5121dbe03ba0cd9cdd0183dc7f9351f2d6cce
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 98 | 5820420 |
-| code | 535 | 6073582 |
-| config | 304 | 883185 |
+| code | 535 | 6081814 |
+| config | 304 | 883649 |
 | data | 2 | 169024 |
-| docs | 1207 | 8941442 |
+| docs | 1209 | 8979871 |
 | other | 36 | 226715 |
 | shell | 105 | 455827 |
-| tests | 329 | 1866570 |
+| tests | 329 | 1871136 |
 
 ## Модули
 
@@ -38,7 +38,7 @@
 | PL-15 | @stratum/tags | 0.1.1 | 19 | d993346004c9 | ✅ готово в `infra/dsh-tags`, установка — шаг деплоя 1.18.0 |
 | PL-16 | @stratum/reconnect | 0.1.2 | 9 | af8fd4d4d0e6 | ✅ 0.1.1 выложено 10.12 (PR #360, squash f34a1e8): `link:/workspace/infra/dsh-rec |
 | PL-17 | @stratum/registry | 0.1.0 | 11 | 32d453314f71 | ✅ 14.12: установлен в профиль (`application: applied`), мост 1.32.0 выложен, `GE |
-| PL-18 | @stratum/spiral-home | 0.19.0 | 64 | bc8bf39511b8 | 🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайн |
+| PL-18 | @stratum/spiral-home | 0.19.0 | 64 | f87bbdcf995d | 🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайн |
 | PL-19 | @stratum/session-folders | 0.1.0 | 10 | 0d27f3181a77 | ✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Play |
 | PL-20 | @stratum/spiral-notes | 0.2.2 | 8 | 63b48cde4f14 | 🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер по |
 | PL-21 | @stratum/spiral-bookmarks | 0.3.1 | 8 | f6344d95c31d | 🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после  |
@@ -60,7 +60,7 @@
 | PL-37 | @stratum/memory-local | 0.1.0 | 11 | fd0bba38ac9e | ✅ 2026-12-16: установлен 0.1.0 (`plugin_manager install_bundle link:/workspace/i |
 | PL-38 | @stratum/vision-guard | 0.1.3 | 11 | 586ac69c067d | 🕓 2026-12-17: пакет+тесты 5/5; staging в plugins-live/профиле (dump-config), ак |
 | PL-39 | @stratum/genui-session | 0.1.0 | 7 | 3ec6b57c2301 | 🕓 2026-12-21: пакет+тесты; в PR #1147, установка/рестарт после мержа (scripts/d |
-| PL-40 | @stratum/spiral-dispatcher | 0.2.3 | 75 | 93c962c49fd8 | ✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catal |
+| PL-40 | @stratum/spiral-dispatcher | 0.2.4 | 75 | cfc237abecbc | ✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catal |
 
 ## Честно
 
