@@ -2,7 +2,7 @@
 topic: Обновление инвентаря после closure API v1 (ad0ae3ff)
 branch: chore/recon-inventory-refresh-60
 worktree: .worktrees/recon-inventory-refresh-60
-pr: —
+pr: #1224
 status: handoff
 state: waiting
 last-touched: 2026-12-23
