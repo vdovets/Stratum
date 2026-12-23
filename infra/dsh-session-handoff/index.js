@@ -163,10 +163,13 @@ export function openDebts(root) {
 
 function extractExplicitNext(assistant) {
   const raw = String(assistant || '').split(/\r?\n/)
-  const label = /^(?:следующий\s+шаг|next\s+step|дальше|далее|что\s+дальше|осталось|остаётся|todo)(?=\s|[:—–-]|$)\s*[:—–-]?\s*(.*)$/i
+  const strong = /^(?:следующий\s+шаг|next\s+step|todo)(?=\s|[:—–-]|$)\s*[:—–-]?\s*(.*)$/i
+  const weak = /^(?:дальше|далее|что\s+дальше|осталось|остаётся)\s*[:—–-]\s*(.*)$/i
+  const headingOnly = /^(?:следующий\s+шаг|next\s+step|todo|дальше|далее|что\s+дальше|осталось|остаётся)$/i
   for (let i = 0; i < raw.length; i += 1) {
+    const isHeading = /^\s*#{1,6}\s/.test(raw[i])
     const line = raw[i].replace(/^\s*#{1,6}\s+/, '').replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/\*\*|__/g, '').trim()
-    const m = label.exec(line)
+    const m = strong.exec(line) || weak.exec(line) || (isHeading && headingOnly.test(line) ? ['', ''] : null)
     if (!m) continue
     if (m[1] && m[1].trim()) return m[1].trim()
     for (let j = i + 1; j < raw.length; j += 1) {

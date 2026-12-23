@@ -296,4 +296,6 @@ test('deriveNextStep: explicit label in assistant reply wins over goal, explicit
   assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '## Дальше\nПроверить кнопку' }), 'Проверить кнопку')
   assert.equal(deriveNextStep({ lastUser: 'Проверить механизм', lastAssistant: 'Работу остановил по блокировке' }), 'Продолжить по цели сессии: Проверить механизм')
   assert.equal(deriveNextStep({ lastUser: 'п', lastAssistant: '**Следующий шаг:** X', next: 'Явный шаг' }), 'Явный шаг')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Осталось два вопроса' }), 'Продолжить по цели сессии: просьба')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '- Осталось: проверить лог' }), 'проверить лог')
 })
