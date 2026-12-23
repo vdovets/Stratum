@@ -678,9 +678,13 @@ E6.22: консольные проверки четырёх обёрток пе�
 - Host `@stratum/spiral-notes` пуст и не читает кандидатов; тест `notes.test.mjs` фиксирует отсутствие consumer/localStorage и сетевых запросов клиента.
 - Если появится путь «кандидат → правило», обязателен серверный handshake (аутентифицированный one-shot, подтверждение вне браузера) и fail-closed переподтверждение существующих `promoted`; долг закрыт условно.
 
-## Переход: честные метрики и безопасная кнопка (23.12.2026, @stratum/session-handoff 0.2.6 + Spiral Home 0.22.0, код в PR)
+## Переход: честные метрики и безопасная кнопка (23.12.2026, @stratum/session-handoff 0.2.6 + Spiral Home 0.22.0, live, verify ok 18:44:24Z)
 - `summarizeSession` считает только реальные пользовательские сообщения (`source.kind` user/без source): инъекции agent-instructions/runtime-context/time-context/no-ai-window/goal/compact-checkpoint больше не попадают в «Цель» handoff и счётчик сообщений.
 - Авто-сжатие DSH (`compact-checkpoint`) — самостоятельный firm-триггер `verdict=time`, `reason=compacted`; индикатор не исчезает после сжатия контекста, `requests>=25` работает и после него; добавлены поля `turns`, `steps`, `compactions`, `compacted`.
 - Кнопка «Сделать переход» (вкладка Spiral UI и док плагина) проверяет `uiWorkspace` до `POST /make` — без orphan-карточки при недоступном workspace; Spiral UI 0.22.0 показывает причину «контекст уже сжимался (N)» и число сжатий.
 - Тесты: session-handoff 15/15 (фильтр инъекций, компакция как триггер, пороги), Spiral Home 130/130; live-выкладка и ручной тест кнопки — после мержа (ожидается нажатие владельца).
 
+### Тест кнопки 23.12: новая сессия не пропала
+- Кнопка создала `docs/sessions/2026-12-23-prodolzhit-rabotu-po-faylu-api-v1-close.md` и новую сессию `session-4624cfb4-9bb9-41e7-ae1c-9534584dd07c` в /workspace с промтом «Прочитай файл … и продолжай»; title «Продолжение работы по файлу API».
+- Сессия `running:true` и остановилась на `approval/asked`: bash пытался читать `/root/.dsh/profiles/dsh/plugins.json` (protected read профиля с токенами) — она не удалена, ждёт подтверждения/отклонения владельца.
+- Найдено: «Следующий шаг» handoff брал первый старый открытый долг из ledger (P2 Диспетчерской) — заведён отдельный фикс; live-плагин пока 0.2.6.
