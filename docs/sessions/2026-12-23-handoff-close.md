@@ -2,7 +2,7 @@
 topic: Закрытие карточки handoff-метрик и тест кнопки
 branch: docs/handoff-close-79
 worktree: .worktrees/handoff-close-79
-pr: —
+pr: #1244
 status: handoff
 state: waiting
 last-touched: 2026-12-23

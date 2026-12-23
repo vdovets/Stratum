@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T18:46:37.800Z",
+  "generatedAt": "2026-12-23T18:55:01.220Z",
   "commit": "f8c7da2a",
   "totals": {
     "files": 2662,
-    "bytes": 24737283,
+    "bytes": 24737285,
     "byType": {
       "docs": 1250,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9161599,
+      "docs": 9161601,
       "other": 226715,
       "config": 906102,
       "code": 6101443,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "d746ab7f5bed33eea5efacada84766806a258478c8de2cfbbf6b86cdf9ce68a3"
+    "hash": "c72da00e9bc09553280c2d30d3a779060bb7cb87f857aa551b02b1e61cbbd24c"
   },
   "modules": [
     {
@@ -6767,8 +6767,8 @@
     {
       "path": "docs/sessions/2026-12-23-handoff-close.md",
       "type": "docs",
-      "bytes": 3449,
-      "sha256": "450195c5161fb944209312aab3689946ac8aaba6b2d98f6e14f9bcca0d277c7f"
+      "bytes": 3451,
+      "sha256": "a7f4f378a877f0c4d03014621fbf0e946e94be8b318e893def76d5336b9153ac"
     },
     {
       "path": "docs/sessions/2026-12-23-handoff-metrics-button.md",
