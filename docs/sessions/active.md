@@ -22,6 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Диспетчерская 0.2.4 — optimistic version rename/move (expectedRevision) | `feat/dispatcher-optimistic-rename-56` | `.worktrees/dispatcher-optimistic-rename-56` | — | в работе | 2026-12-23 |
+| Диспетчерская 0.2.4 — optimistic version rename/move (expectedRevision) | `feat/dispatcher-optimistic-rename-56` | `.worktrees/dispatcher-optimistic-rename-56` | #1220 | в работе | 2026-12-23 |
 | журнал — ночной выпуск 2026-12-22 00:00 (2 статьи: страж сессий и закрытие E6) | `journal/2026-12-22-00` | `.worktrees/journal-2026-12-22-00` | — | ждёт ревью | 2026-12-22 |
 <!-- sessions:end -->
