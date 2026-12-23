@@ -2,7 +2,7 @@
 topic: Закрытие веб-карточки API v1 approval (Spiral Home 0.20.0 live)
 branch: docs/api-v1-web-close-62
 worktree: .worktrees/api-v1-web-close-62
-pr: —
+pr: #1226
 status: handoff
 state: waiting
 last-touched: 2026-12-23

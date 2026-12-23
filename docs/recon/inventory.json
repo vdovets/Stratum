@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T06:29:29.871Z",
+  "generatedAt": "2026-12-23T06:30:31.473Z",
   "commit": "3d317ca9",
   "totals": {
     "files": 2624,
-    "bytes": 24523835,
+    "bytes": 24523837,
     "byType": {
       "docs": 1215,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9004077,
+      "docs": 9004079,
       "other": 226715,
       "config": 885188,
       "code": 6087159,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "c6adaaa135bdeb1eeaa0cfdbc3596f787b2ffdc45ec7ab57a4ce0ffc90b5a97f"
+    "hash": "027d05d55c6b65097f35f25308cffd44751c03fc7ad8adba6ebb459d6001f1d4"
   },
   "modules": [
     {
@@ -6647,8 +6647,8 @@
     {
       "path": "docs/sessions/2026-12-23-api-v1-web-closure.md",
       "type": "docs",
-      "bytes": 4071,
-      "sha256": "0fde97975d156d7bb555bdc8ca774f8a2eb8c7a70894d4bbd427ef6a63ceb928"
+      "bytes": 4073,
+      "sha256": "97287f69dfc5a7398e4638aea041dbb9015e15b14dbc22fa7cfe3193c1a9db75"
     },
     {
       "path": "docs/sessions/2026-12-23-dispatcher-optimistic-rename.md",
