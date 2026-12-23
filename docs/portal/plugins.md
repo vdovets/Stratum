@@ -663,3 +663,8 @@ E6.22: консольные проверки четырёх обёрток пе�
 - `POST /api/stratum/v1/spiral-home/reglament/propose` требует `{taskId, confirm:true, approvalId}`; approval привязан к `reglament-propose:<taskId>`, расходуется ДО записи (one-shot); без approval 428, pending/rejected/чужая action/истёк/повтор — 409/404; битый store → отказ. Legacy-маршрут UI не менялся.
 - Манифест Spiral Home `readOnly:false`, permissions `read+write-approval`; OpenAPI 14 путей; тесты `api-approval.test.mjs` + прежние 134/134.
 - DSH approval service из HTTP недоступен (нет live Agent) — явный owner CLI gate; Telegram/UI-аппрув — отдельный долг.
+
+## Финансы P3: честный «—», кнопка снимка, параллельные балансы (23.12.2026, Spiral Home 0.21.0, код в PR)
+- `financeClassShare`: непрайсованный класс → `null` → «—» в кольцах и таблице (не 0 %); `POST /api/stratum-spiral-home/finance/refresh` пересобирает `var/finance/snapshot.json` атомарно и сбрасывает кэш; в «Финансах» кнопка «Пересобрать снимок» и подсказка при устаревании >15 мин.
+- Балансы DeepSeek и OpenRouter — параллельно (`Promise.all`), ошибка одного не роняет снимок/второй; `readSessionsRanges` читает и распаковывает файлы сессий один раз при `topups`; `docs/finance-plugin.md`, тесты Spiral Home + finance 140/140.
+
