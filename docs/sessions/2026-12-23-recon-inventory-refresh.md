@@ -8,7 +8,7 @@ state: waiting
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
-приёмка: 0 вопросов — docs/recon/inventory.json и inventory-report.md пересобраны после squash-мержа closure PR #1223; inventory --check и sessions-index --check чисто
+приёмка: 0 вопросов — инвентарь и отчёт пересобраны после squash-мержа closure PR #1223; inventory --check и sessions-index --check чисто
 долгов заведено: 0 / в очереди: 0
 ---
 # Обновление инвентаря после closure API v1 — 2026-12-23
