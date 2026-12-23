@@ -239,6 +239,6 @@ Telegram ⇄ tgbridge (тонкий клиент)
 ## Change records (проекции; не архитектурные узлы)
 
 <!-- change-records:start -->
-- 2026-12-14-e2-guards · feat/e2-guards-29 · PR #1187 · docs/experiments/e2-guards.md, docs/sessions/2026-12-14-e2-guards.md
+- 2026-12-14-e2-guards · feat/e2-guards-29 · PR #1187 · docs/experiments/e2-guards.md, docs/experiments/e2-guards-marks.json, docs/sessions/2026-12-14-e2-guards.md
 - 2026-12-22-dispatcher-risk-hardening · feat/dispatcher-risk-hardening-28 · PR #1185 · docs/history/2026-12-22-dispatcher-risk-hardening.md, docs/sessions/2026-12-22-dispatcher-risk-hardening.md
 <!-- change-records:end -->

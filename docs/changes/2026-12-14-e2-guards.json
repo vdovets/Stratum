@@ -5,8 +5,8 @@
   "branch": "feat/e2-guards-29",
   "pr": 1187,
   "commit": "22a059b3",
-  "summary": "E2.4.3: guards/control вторым модулем; проекции change record синхронизированы; остались 10 реальных отметок пользы",
-  "status": "doing",
+  "summary": "E2.4.3 закрыт: guards/control вторым модулем, проекции change record синхронизированы, замер 10 реальных сессий (604 находки, 34 P1, 9 полезно / 1 смешанно, 0 зафиксированных ложных тревог, 1785 активных минут).",
+  "status": "done",
   "guards": {
     "logic": 0,
     "navigator": 0,
@@ -14,9 +14,8 @@
   },
   "evidence": [
     "docs/experiments/e2-guards.md",
+    "docs/experiments/e2-guards-marks.json",
     "docs/sessions/2026-12-14-e2-guards.md"
   ],
-  "open": [
-    "ten real sessions with usefulness/false-alarm marks"
-  ]
+  "open": []
 }

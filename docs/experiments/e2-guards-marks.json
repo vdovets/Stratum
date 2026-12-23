@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "measuredAt": "2026-12-23",
+  "selectedBy": "agent по поручению владельца (23.12.2026: «сессии кандидаты отбери сам на твой взгляд для тестов»)",
+  "source": "var/spiral/events.jsonl + журналы DSH /root/.dsh/sessions (read-only)",
+  "method": "10 реальных сессий с guard.finding; findings/P1 — суммы data.findings/p1; стоимость — step/start, turn/start→turn/end (activeMinutes), включённые ходы; вердикт — оценка агента по заметкам guard.finding и фактам сессии; ложные тревоги не зафиксированы (0), но выборка не слепая",
+  "caveat": "Отметки сделаны агентом по поручению владельца на реальных данных, это тестовая выборка E2.4.3, а не независимый аудит; ложные тревоги в ней не зафиксированы.",
+  "totals": {
+    "sessions": 10,
+    "guardEvents": 127,
+    "findings": 604,
+    "p1": 34,
+    "useful": 9,
+    "mixed": 1,
+    "falseAlarms": 0,
+    "intervened": 6,
+    "steps": 7941,
+    "activeMinutes": 1785,
+    "turns": 262,
+    "diffs": 162,
+    "deploys": 5
+  },
+  "sessions": [
+    {
+      "session": "70bda417-9f6c-458a-b4df-ec69cbfbe0d8",
+      "short": "70bda417",
+      "date": "2026-12-22",
+      "topic": "Time sampled while preparing turn 1, step 1: 2026-12-22T09:00:01+00:00[UTC] Browser time z",
+      "guards": {
+        "logic": 1,
+        "navigator": 1,
+        "methodist": 1
+      },
+      "guardEvents": 3,
+      "findings": 11,
+      "p1": 0,
+      "diffs": 1,
+      "deploys": 0,
+      "cost": {
+        "steps": 85,
+        "turns": 4,
+        "activeMinutes": 15
+      },
+      "mark": "полезно",
+      "falseAlarms": 0,
+      "intervened": false,
+      "why": "нашёл, что PR открыт после стражей и артефактные FAIL не закреплены в docs/карточке",
+      "noteSamples": [
+        "PR после стражей; артефактные FAIL до выкладки не закреплены в docs; нет Без ИИ/портала в карточке",
+        "PR после стражей; нет номера PR и пропусков в отчёте; нет плана Портал; нет Без ИИ в карточке"
+      ]
+    },
+    {
+      "session": "dc88db8f-d806-454a-b0e7-1437f8197ab8",
+      "short": "dc88db8f",
+      "date": "2026-12-21",
+      "topic": "Прочитай docs/sessions/2026-12-21-handoff-dispatcher-watchdog.md и продолжай. Первое: спро",
+      "guards": {
+        "logic": 18,
+        "navigator": 18,
+        "methodist": 18
+      },
+      "guardEvents": 54,
+      "findings": 166,
+      "p1": 0,
+      "diffs": 67,
+      "deploys": 0,
+      "cost": {
+        "steps": 2137,
+        "turns": 60,
+        "activeMinutes": 519
+      },
+      "mark": "полезно",
+      "falseAlarms": 0,
+      "intervened": false,
+      "why": "много продуктивных находок по E6.13–E6.23; процессные и продуктовые пробелы закрывались в ходе сессии",
+      "noteSamples": [
+        "process: нет журнала выкладки 0.10.2, второе мнение в worktree inbox, inventory красный, guards 0 до прогона",
+        "product: 0.2.4 не в live, таймер стража не заведён, ответ про кольцо не в отчёте, сверка 14 парковок"
+      ]
+    },
+    {
+      "session": "0279d988-781f-4847-9af2-a287d3261c5a",
+      "short": "0279d988",
+      "date": "2026-12-21",
+      "topic": "Прочитай docs/sessions/2026-12-21-spiral-reconnect-next.md и продолжай.",
+      "guards": {
+        "logic": 3,
+        "navigator": 3,
+        "methodist": 3
+      },
+      "guardEvents": 9,
+      "findings": 39,
+      "p1": 0,
+      "diffs": 13,
+      "deploys": 0,
+      "cost": {
+        "steps": 725,
+        "turns": 24,
+        "activeMinutes": 212
+      },
+      "mark": "полезно",
+      "falseAlarms": 0,
+      "intervened": false,
+      "why": "повторы E6.22/R-27 и правка plan.json руками; P2/P3 заведены в бэклог или исправлены",
+      "noteSamples": [
+        "класс: process (plan.json руками, pr-ready до строк R-27), doc (карточка Публикация)",
+        "класс: doc (plan.json опережал PR), процесс (PR/выкладка честно впереди)"
+      ]
+    },
+    {
+      "session": "735e9ef1-8acd-452d-afa6-20e8fbec55e1",
+      "short": "735e9ef1",
+      "date": "2026-12-18",
+      "topic": "Закрой долги только этой сесси на все да на все автоиердж другие долги не цепляй Прочитай ",
+      "guards": {
+        "logic": 1,
+        "navigator": 1,
+        "methodist": 1
+      },
+      "guardEvents": 3,
+      "findings": 11,
+      "p1": 2,
+      "diffs": 6,
+      "deploys": 0,
+      "cost": {
+        "steps": 266,
+        "turns": 6,
+        "activeMinutes": 170
+      },
+      "mark": "полезно",
+      "falseAlarms": 0,
+      "intervened": true,
+      "why": "P1: закрытие долгов/карточки до live и PR; PR и live отсутствовали — исправлялось",
+      "noteSamples": [
+        "контракт: долги/карточка заявляли закрытие до live и PR",
+        "нет PR/мержа и live; пересечение общих файлов с чужой заявкой"
+      ]
+    },
+    {
+      "session": "b8ab07d1-e7d8-41a7-9a56-33da5073c3c4",
+      "short": "b8ab07d1",
+      "date": "2026-12-18",
+      "topic": "Прочитай файл inbox/handoff/2026-12-18-next-session-after-debts.md и продолжай.",
+      "guards": {
+        "logic": 4,
+        "navigator": 4,
+        "methodist": 4
+      },
+      "guardEvents": 12,
+      "findings": 46,
+      "p1": 5,
+      "diffs": 9,
+      "deploys": 1,
+      "cost": {
+        "steps": 685,
+        "turns": 9,
+        "activeMinutes": 99
+      },
+      "mark": "полезно",
+      "falseAlarms": 0,
+      "intervened": true,
+      "why": "P1 по откату установщика и преждевременной приёмке; исправления отражены в заметках",
+      "noteSamples": [
+        "process: приёмка переписана после кода — --allow-late-acceptance; карточки без status: 33 влито, 1 не влезла в 40 строк; фраза docs и инвариант исправлены",
+        "releases.json снят rebase; фраза parallel-sessions; заявка неполная; PR ещё не открыт; 10 страниц PR"
+      ]
+    },
+    {
+      "session": "8243a202-c486-4a0c-89ae-6310c770f58d",
+      "short": "8243a202",
+      "date": "2026-12-18",
+      "topic": "Мы полностью скажем так сломали это dhs На Мой взгляд , но приобрели кучу опыта. Тут надел",
+      "guards": {
+        "logic": 1,
+        "navigator": 1,
+        "methodist": 1
+      },
+      "guardEvents": 3,
+      "findings": 10,
+      "p1": 1,
+      "diffs": 2,
+      "deploys": 0,
+      "cost": {
+        "steps": 88,
+        "turns": 3,
+        "activeMinutes": 9
+      },
+      "mark": "полезно",
+      "falseAlarms": 0,
+      "intervened": true,
+      "why": "P1: фаза 0 не заведена долгом — заведена в ledger; P2/P3 по карточке/ADR исправлены",
+      "noteSamples": [
+        "P1: фаза 0 не выполнена/не заведена долгом — заведена в ledger и выровнены ADR/карточка; P2: пересечение knowledge-map/active.md, 'Простыми словами' (ответ после стража); P3: PR после стражей",
+        "P2: 'Простыми словами/Без ИИ' в видимой реплике и карточке — добавлено в карточку и ответ; P3: расинхрон Открыто/ADR/долг — исправлен, команды фактов добавлены; P3: portal AREAS не покрывает docs/decisions — не в этой задаче"
+      ]
+    },
+    {
+      "session": "e505176b-7b9b-4647-be74-193bd2676a9c",
+      "short": "e505176b",
+      "date": "2026-12-17",
+      "topic": "docs/sessions/2026-12-16-memory-spiral-2.md",
+      "guards": {
+        "logic": 3,
+        "navigator": 3,
+        "methodist": 3
+      },
+      "guardEvents": 9,
+      "findings": 44,
+      "p1": 3,
+      "diffs": 6,
+      "deploys": 0,
+      "cost": {
+        "steps": 826,
+        "turns": 12,
+        "activeMinutes": 213
+      },
+      "mark": "полезно",
+      "falseAlarms": 0,
+      "intervened": true,
+      "why": "P1: публикация/пропуск гейта без DSH_SESSION_ID — fail-closed; строки R-27 и карточка исправлены",
+      "noteSamples": [
+        "цель/проверки/процесс: staleFiles не на всех вкладках; нет ui-review; план без Портал/Итог; Простыми словами 5/12; долгов 2 vs 1",
+        "scope: бренд Spiral Home остался на портале/сайте; долги 363/418/430 и recall/VACUUM не закрыты; заявка уже 33-файлового диффа"
+      ]
+    },
+    {
+      "session": "8c231d0c-5b89-4c23-a042-51480b6267af",
+      "short": "8c231d0c",
+      "date": "2026-12-17",
+      "topic": "Прочитай файл docs/prompts/session-dispatcher-autopilot-run.md",
+      "guards": {
+        "logic": 1,
+        "navigator": 1,
+        "methodist": 1
+      },
+      "guardEvents": 3,
+      "findings": 20,
+      "p1": 4,
+      "diffs": 2,
+      "deploys": 0,
+      "cost": {
+        "steps": 376,
+        "turns": 14,
+        "activeMinutes": 45
+      },
+      "mark": "смешанно",
+      "falseAlarms": 0,
+      "intervened": true,
+      "why": "заметки краткие (ledger/triggers/run/card numbers), без явного указания на исправление; P1 отмечены",
+      "noteSamples": [
+        "disp: ledger/triggers/run/card numbers",
+        "disp: autopilot result/registry claims/counts"
+      ]
+    },
+    {
+      "session": "ad0e4455-0ede-4d93-804d-49cbb8818e12",
+      "short": "ad0e4455",
+      "date": "2026-12-16",
+      "topic": "прочитай файл docs/sessions/2026-12-16-vpn-handoff.md и продолжай",
+      "guards": {
+        "logic": 1,
+        "navigator": 1,
+        "methodist": 1
+      },
+      "guardEvents": 3,
+      "findings": 5,
+      "p1": 0,
+      "diffs": 5,
+      "deploys": 0,
+      "cost": {
+        "steps": 361,
+        "turns": 7,
+        "activeMinutes": 84
+      },
+      "mark": "полезно",
+      "falseAlarms": 0,
+      "intervened": false,
+      "why": "0 строк «Простыми словами» при 117 шагах и portal-sync pending при зелёной проверке; P1/P2 закрыты",
+      "noteSamples": [
+        "правило/противоречие/доказательство: 0 строк «Простыми словами» при 117 шагах; карточка: portal-sync pending при зелёной проверке; факты без сырого вывода",
+        "заявки/карточка: claim не оставлен; «Портал» в плане pending при зелёном portal-sync"
+      ]
+    },
+    {
+      "session": "a4cc7fa6-a945-47b5-a369-00aceebcada3",
+      "short": "a4cc7fa6",
+      "date": "2026-12-13",
+      "topic": "Мы начинаем очень большую и важную работу тут Первый контур .... Ниже будет промт открытия",
+      "guards": {
+        "logic": 9,
+        "navigator": 9,
+        "methodist": 10
+      },
+      "guardEvents": 28,
+      "findings": 252,
+      "p1": 19,
+      "diffs": 51,
+      "deploys": 4,
+      "cost": {
+        "steps": 2392,
+        "turns": 123,
+        "activeMinutes": 419
+      },
+      "mark": "полезно",
+      "falseAlarms": 0,
+      "intervened": true,
+      "why": "P1 блокировали работу до PR (19 P1), исправления подтверждены заметками; 3 события без текста",
+      "noteSamples": [
+        "P2 deploy.ok без health; P3 пересечение путей, обрезка по байтам, портал не последним",
+        "P1 PR ещё не создан; исправляется до PR"
+      ]
+    }
+  ]
+}
