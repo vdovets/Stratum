@@ -1,7 +1,7 @@
 {
   "name": "spiral-home",
   "package": "@stratum/spiral-home",
-  "version": "0.17.0",
+  "version": "0.19.0",
   "prefix": "/api/stratum/v1/spiral-home",
   "upstream": "/api/stratum-spiral-home",
   "readOnly": false,

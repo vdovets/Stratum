@@ -1,3 +1,6 @@
+## 0.19.0 — 2026-12-23
+- API v1 approval: pending-запрос уходит в Telegram-мост `/approval` (кнопки «Разрешить/Отклонить» в теме «Алерты») и при ответе владельца применяется к `api-approvals.json` (decidedBy `owner-telegram`); недоступность/таймаут/ошибка моста оставляют pending (fail-closed), CLI-решение остаётся приоритетным; HTTP-ответ 201 не блокируется.
+
 ## 0.17.0 — 2026-12-22
 - API v1 запись через approval-gate (fail-closed): `POST /approval/request` создаёт pending; владелец решает `scripts/api-approval.mjs --allow|--reject <id>` (файл `var/state/api-approvals.json`, TTL 15 мин); `POST /reglament/propose` требует `approvalId`, расходует approval ДО записи (one-shot, привязка к действию `reglament-propose:<taskId>`, истёкший/чужой/повторный/битый store → отказ); audit-поля decidedAt/by, consumedAt/by; манифест Spiral Home readOnly=false + permissions write-approval; OpenAPI 13 путей.
 

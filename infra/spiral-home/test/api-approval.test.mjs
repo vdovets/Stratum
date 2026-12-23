@@ -63,3 +63,50 @@ test('api write: без approval 428, до allow 409, после allow запи�
   res = await h.reglamentPropose(post({ taskId: 't1', confirm: true, approvalId: id }))
   assert.equal(res.status, 409); assert.equal((await res.json()).code, 'already-used'); assert.equal(seen.length, 1)
 })
+
+test('approval: Telegram-уведомление — allow/reject применяются, unavailable/ошибка оставляют pending', async () => {
+  const { resolveTelegramApproval, telegramApprovalPayload } = await import('../api-approval-notify.mjs')
+  const root = tmpRoot()
+  const now = 5000
+  const created = createApproval(root, { action: 'reglament-propose:t1', reason: 'telegram unit', now })
+  const calls = []
+  const fetchAllow = async (_url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ outcome: 'allowed-once' }) } }
+  const resolved = await resolveTelegramApproval({ root, approval: created.approval, fetchImpl: fetchAllow, now: () => now + 1 })
+  assert.equal(resolved.ok, true)
+  assert.equal(resolved.outcome, 'allowed-once')
+  assert.equal(calls[0].toolName, 'api-v1-approval')
+  assert.match(calls[0].reason, /API v1 запись: reglament-propose:t1/)
+  assert.equal(listApprovals(root, { now: now + 1 }).items.find((a) => a.id === created.approval.id).status, 'allowed-once')
+  const second = createApproval(root, { action: 'reglament-propose:t2', reason: 'second', now: now + 2 })
+  const rejected = await resolveTelegramApproval({ root, approval: second.approval, fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ outcome: 'rejected' }) }), now: () => now + 3 })
+  assert.equal(rejected.outcome, 'rejected')
+  assert.equal(listApprovals(root, { now: now + 3 }).items.find((a) => a.id === second.approval.id).status, 'rejected')
+  const third = createApproval(root, { action: 'reglament-propose:t3', reason: 'third', now: now + 4 })
+  const unavailable = await resolveTelegramApproval({ root, approval: third.approval, fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ outcome: 'unavailable' }) }), now: () => now + 5 })
+  assert.equal(unavailable.ok, false)
+  assert.equal(listApprovals(root, { now: now + 5 }).items.find((a) => a.id === third.approval.id).status, 'pending')
+  const failed = await resolveTelegramApproval({ root, approval: third.approval, fetchImpl: async () => ({ ok: false, status: 503, json: async () => ({}) }), now: () => now + 6 })
+  assert.equal(failed.ok, false)
+  assert.equal(listApprovals(root, { now: now + 6 }).items.find((a) => a.id === third.approval.id).status, 'pending')
+  const fourth = createApproval(root, { action: 'reglament-propose:t4', reason: 'fourth', now: now + 7 })
+  assert.equal(decideApproval(root, fourth.approval.id, 'reject', { now: now + 7 }).ok, true)
+  const late = await resolveTelegramApproval({ root, approval: fourth.approval, fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ outcome: 'allowed-once' }) }), now: () => now + 8 })
+  assert.equal(late.ok, false)
+  assert.equal(listApprovals(root, { now: now + 8 }).items.find((a) => a.id === fourth.approval.id).status, 'rejected')
+  const payload = telegramApprovalPayload({ action: 'a', reason: 'b' })
+  assert.equal(payload.toolName, 'api-v1-approval')
+})
+
+test('approvalHandlers: notifyApproval вызывается после создания и не блокирует ответ', async () => {
+  const root = tmpRoot()
+  const calls = []
+  const h = approvalHandlers({
+    root,
+    proposeRoute: { fetch: async () => new Response('{}') },
+    notifyApproval: (args) => { calls.push(args); return new Promise(() => {}) },
+  })
+  const res = await h.approvalRequest(new Request('http://local/x', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'a', reason: 'b' }) }))
+  assert.equal(res.status, 201)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].approval.action, 'a')
+})
