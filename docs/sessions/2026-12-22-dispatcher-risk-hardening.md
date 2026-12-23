@@ -28,5 +28,9 @@ c780dc69
 infra/dsh-spiral-dispatcher/{lib/index.js,lib/client.js,package.json,CHANGELOG.md,test/*}; docs/{history/2026-12-22-dispatcher-risk-hardening.md,portal/plugins.md,dsh-plugins.md,spiral-ui-plan.md,program/plan.json,sessions/*}; inbox/duty/ledger.md.
 ## Долги
 - нет; проверено: агент 2026-12-22, тесты 119/119; P2-риски из ledger закрыты частично (lock/lease — отдельно).
+
+## Change record
+- id: 2026-12-22-dispatcher-risk-hardening · branch: feat/dispatcher-risk-hardening-28 · pr: #1185 · status: done — Диспетчерская 0.1.3: P2-защита удаления, батчей, каталога и свежести очереди; live verify ok
+
 Простыми словами: удалить сессию теперь можно только архивную и закрытую, после предпросмотра и подтверждения; за раз не больше 100; большие списки показываются порциями, а очередь сама обновляется и предупреждает, если данные устарели.
 Без ИИ: проверки/аудит/тесты — скриптами; ИИ — только формулировки и выбор порогов (100/120/60с).
