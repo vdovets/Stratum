@@ -3,8 +3,8 @@ topic: P3 — экран переводов в «Памяти» и словар�
 branch: feat/p3-translations-ui-57
 worktree: .worktrees/p3-translations-ui-57
 pr: #1221
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -26,7 +26,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test scripts/memory-search.test.mjs` — 26/26; `node --test infra/spiral-home/test/*.test.mjs` — 120/120; `node --check` изменённых модулей; `node scripts/pr-ready.mjs --scope=own`, `check-secrets.sh` — чисто.
 ## Публикация
-нет
+ca7f81ac
 ## Дифф
 scripts/{memory-search.mjs,memory-search.test.mjs}; infra/spiral-home/{memory.mjs,client.js,index.js,package.json,api/manifest.json,api/openapi.json,CHANGELOG.md,test/memory.test.mjs,test/spiral-home.test.mjs,test/finance.test.mjs,test/noai.test.mjs,test/state.test.mjs}; docs/{portal/plugins.md,portal/memory.md,memory-search.md,content-language.md,program/plan.json,sessions/2026-12-23-p3-translations-ui.md}.
 ## Долги

@@ -74,7 +74,7 @@ export function createApproval(root, { action, reason, now = Date.now(), ttlMs =
   return { ok: true, approval: safeApproval(item, now) }
 }
 
-export function decideApproval(root, id, decision, { now = Date.now(), note = '' } = {}) {
+export function decideApproval(root, id, decision, { now = Date.now(), note = '', by = 'owner-cli' } = {}) {
   if (decision !== 'allow' && decision !== 'reject') return { ok: false, error: 'bad-decision' }
   if (typeof id !== 'string' || !/^apr-[a-f0-9]+$/.test(id)) return { ok: false, error: 'bad-id' }
   const store = readStore(root)
@@ -85,7 +85,7 @@ export function decideApproval(root, id, decision, { now = Date.now(), note = ''
   if (now > item.expiresAt) return { ok: false, error: 'expired' }
   item.status = decision === 'allow' ? 'allowed-once' : 'rejected'
   item.decidedAt = now
-  item.decidedBy = 'owner-cli'
+  item.decidedBy = (typeof by === 'string' && by.trim() ? by.trim() : 'owner-cli').slice(0, 40)
   item.note = typeof note === 'string' ? note.slice(0, 500) : null
   try { writeStore(root, store.items) } catch { return { ok: false, error: 'store-write-failed' } }
   return { ok: true, approval: safeApproval(item, now) }

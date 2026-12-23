@@ -10,7 +10,7 @@ function json(body, status = 200) {
 
 function validTaskId(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(v) }
 
-export function approvalHandlers({ root, proposeRoute }) {
+export function approvalHandlers({ root, proposeRoute, notifyApproval }) {
   return {
     async approvalRequest(request) {
       let body
@@ -19,7 +19,10 @@ export function approvalHandlers({ root, proposeRoute }) {
       const reason = typeof body?.reason === 'string' ? body.reason.trim() : ''
       const r = createApproval(root, { action, reason })
       if (!r.ok) return json({ ok: false, error: r.error }, r.error === 'bad-action' || r.error === 'bad-reason' ? 400 : 500)
-      return json({ ok: true, approval: r.approval }, 201)
+	      if (typeof notifyApproval === 'function') {
+	        try { Promise.resolve(notifyApproval({ root, approval: r.approval })).catch(() => {}) } catch {}
+	      }
+	      return json({ ok: true, approval: r.approval }, 201)
     },
     async approvalList() {
       const r = listApprovals(root)
