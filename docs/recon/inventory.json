@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:12:48.984Z",
-  "commit": "44b3182c",
+  "generatedAt": "2026-12-23T07:22:25.618Z",
+  "commit": "d7cc997f",
   "totals": {
-    "files": 2630,
-    "bytes": 24566052,
+    "files": 2632,
+    "bytes": 24586185,
     "byType": {
-      "docs": 1221,
+      "docs": 1222,
       "other": 36,
-      "config": 304,
+      "config": 305,
       "code": 535,
       "tests": 329,
       "assets": 98,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9029507,
+      "docs": 9035876,
       "other": 226715,
-      "config": 887630,
+      "config": 901394,
       "code": 6096415,
       "tests": 1880514,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "495645c05dbc112ca203644776ba2514b09c871d29bc3aa8fbd34f2206e9da72"
+    "hash": "0d18690873f076049e3c8198c507bc28b956ebc93b50f00a9245375b5f8f4e0a"
   },
   "modules": [
     {
@@ -773,8 +773,8 @@
     {
       "path": "docs/architecture-map.md",
       "type": "docs",
-      "bytes": 13976,
-      "sha256": "1739bb3e181aac2c02b19efc334c0ff391a77d4caaa4b110248e1739ba4e2668"
+      "bytes": 14015,
+      "sha256": "9cb5468c2402cda91338e05f309de1b21269f0621baac1788bcab1ba0bff20d8"
     },
     {
       "path": "docs/architecture/idea-card.md",
@@ -869,8 +869,8 @@
     {
       "path": "docs/changes/2026-12-14-e2-guards.json",
       "type": "config",
-      "bytes": 661,
-      "sha256": "f3467a3c03103f80be6b5f989b106bfb4377679292fcba7ec95565a062376e9f"
+      "bytes": 798,
+      "sha256": "6228de2337701d148e885847752a6fc0f8faacc26b19d05ad244fbf90d7d64c1"
     },
     {
       "path": "docs/changes/2026-12-22-dispatcher-risk-hardening.json",
@@ -1323,10 +1323,16 @@
       "sha256": "6ae1c014cefb94fe0571bdd70f5a7fba931c8f188dc38003740ab79816959c6b"
     },
     {
+      "path": "docs/experiments/e2-guards-marks.json",
+      "type": "config",
+      "bytes": 13008,
+      "sha256": "a96e0690c442c114ff0bbb7b5236eafbe0aa4366f206de818868244b2e5f967d"
+    },
+    {
       "path": "docs/experiments/e2-guards.md",
       "type": "docs",
-      "bytes": 5079,
-      "sha256": "a959b231c98c8503a833248318eb346a1db270a854375075ef4f831b489b996d"
+      "bytes": 6277,
+      "sha256": "0e4ba35856f9f4824e479d4b98261ea344d2549e2038676967524ea1c191070c"
     },
     {
       "path": "docs/experiments/e2-slice.md",
@@ -3335,8 +3341,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 138673,
-      "sha256": "9fa58a48663a04f676641ad962a393dec65c2abf9b1d5f800578bd0f3e5ceaa4"
+      "bytes": 139105,
+      "sha256": "98f4c5c247f78cd23657bb7ba6f28c5bb4cc703debf5d84068f609567cc44aad"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3497,8 +3503,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 103808,
-      "sha256": "44a45d4bc8824c2465a9b866d5840a136b652f15fd25f80f3ec68e363f686d93"
+      "bytes": 104427,
+      "sha256": "d78a90976c977e421835229a309497ac5a689fa78310b58eeb2afd6eece0a9c6"
     },
     {
       "path": "docs/program/README.md",
@@ -5123,8 +5129,8 @@
     {
       "path": "docs/sessions/2026-12-14-e2-guards.md",
       "type": "docs",
-      "bytes": 2530,
-      "sha256": "602630ad00a5dc287ab276e6c7584ef9aed5fb7e3abce2f9bbd8c96bc298edc9"
+      "bytes": 2683,
+      "sha256": "1b11b3349eca53eaa0558f360d599c51f4ec83e340191da99ef6fec2d410f312"
     },
     {
       "path": "docs/sessions/2026-12-14-e2-slice.md",
@@ -6657,6 +6663,12 @@
       "sha256": "575b4848fdc21d087c3fc36d97846c98914e55d4363b342b370babef0ca40462"
     },
     {
+      "path": "docs/sessions/2026-12-23-e2-guards-marks.md",
+      "type": "docs",
+      "bytes": 4348,
+      "sha256": "0b93dfb643e01cd891d74b1b0d657f47022f99174f6af511d6892ba6066ce876"
+    },
+    {
       "path": "docs/sessions/2026-12-23-e2-guards-projections-close.md",
       "type": "docs",
       "bytes": 2697,
@@ -6707,8 +6719,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2064,
-      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
+      "bytes": 2263,
+      "sha256": "8880a0fe0c94382dfcbd2d6bc7193b2714d398069837a1cd083c73c11523f3ac"
     },
     {
       "path": "docs/share-sheet-ios.md",
