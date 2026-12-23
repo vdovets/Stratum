@@ -225,3 +225,11 @@
 ## 23.12.2026 — live-проверка finance-host-restart
 - Live-проверка P2-долга `finance-host-restart` на Spiral UI 0.20.0 (verify ok ts 06:28:47Z): `GET /api/stratum-spiral-home/finance` → 200, `ok:true`, версия 0.20.0, `errors:[]`; живые балансы: DeepSeek CNY 69.70 / USD -0.16, OpenRouter credits 10 / usage 2.545 / remaining 7.455; вкладка «Финансы» входит в live Spiral UI 0.20.0.
 - Снимок финансов на момент проверки `snapshotStale: true` (возраст ~37 ч); это остаётся P3-долгом `finance-p3` (кнопка пересборки снимка/свежесть), не P2-доступом к маршруту.
+
+## 23.12.2026 — P3 доведение UI (Spiral Home 0.21.0, PR в работе)
+- Непрайсованный класс в кольцах/таблице финансов показывает «—» (`financeClassShare` возвращает null), а не ложные 0 %.
+- Кнопка «Пересобрать снимок» → `POST /api/stratum-spiral-home/finance/refresh`: `writeFinanceSnapshot` атомарно пишет `var/finance/snapshot.json` (tmp + rename), сбрасывает кэш; устаревание >15 мин подсказывает кнопку.
+- Балансы DeepSeek и OpenRouter запрашиваются параллельно (Promise.all), ошибки/таймауты не роняют снимок; порядок balances/errors стабилен.
+- При topups сессии читаются с диска и распаковываются один раз (`readSessionsRanges`), а не двумя проходами `readSessions`.
+- Тесты: `infra/spiral-home/test/*.test.mjs` + `infra/spiral-finance/test/finance.test.mjs` — 140/140; добавлены byClass (`financeClassShare`), stale/refresh, retry баланса, parallel старт двух провайдеров, одно сканирование диапазонов.
+- Live-выкладка и отметка долга — после мержа PR (история в `docs/history/2026-12-23-finance-p3-ui.md`).

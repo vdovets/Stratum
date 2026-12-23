@@ -16,6 +16,7 @@ window.__ModuleLoader__.load({
     const PORTAL = 'https://core.offlinenet.io'
     const API = '/api/stratum-spiral-home/state'
     const FINANCE_API = '/api/stratum-spiral-home/finance'
+    const FINANCE_REFRESH_API = '/api/stratum-spiral-home/finance/refresh'
     const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'
     const EDITORIAL_API = '/api/stratum-spiral-home/editorial'
     const AUDIT_API = '/api/stratum-spiral-home/audit'
@@ -529,6 +530,12 @@ window.__ModuleLoader__.load({
     function fmtNum(n) { return Number(n || 0).toLocaleString('ru-RU') }
     function fmtCost(n) { return n == null ? 'нет цены' : '$' + Number(n).toFixed(4) }
     function fmtPct(n) { return n == null ? '—' : Math.round(Number(n) * 100) + '%' }
+    function financeClassShare(row, classTotal) {
+      if (!row || row.costUsd == null) return null
+      const part = Number(row.costUsd)
+      if (!Number.isFinite(part)) return null
+      return classTotal > 0 ? part / classTotal : 0
+    }
     function RingSegment({ r, color, from, to, label }) {
       const c = 2 * Math.PI * r
       const start = Math.max(0, Math.min(1, Number(from) || 0))
@@ -775,7 +782,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function FinanceTab({ data, error, loading, onReload }) {
+    function FinanceTab({ data, error, loading, onReload, onRefresh }) {
       if (!data || !data.snapshot) {
         return h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Финансы'),
@@ -803,9 +810,10 @@ window.__ModuleLoader__.load({
       let cursor = 0
       const classArcs = classes.map(([k, label, color]) => {
         const row = byClass[k] || {}
-        const share = (row.costUsd != null && classTotal > 0) ? Number(row.costUsd) / classTotal : 0
-        const arc = { k, label, color, from: cursor, to: cursor + share, share, row }
-        cursor += share
+        const share = financeClassShare(row, classTotal)
+        const arcShare = share == null ? 0 : share
+        const arc = { k, label, color, from: cursor, to: cursor + arcShare, share, row }
+        cursor += arcShare
         return arc
       })
       const totalTokens = Number(tokens.total) || 0
@@ -827,17 +835,18 @@ window.__ModuleLoader__.load({
         ...loadArcs.map((a) => ({ ring: 'нагрузка', label: `${a.label}: ${fmtNum(a.tok)} токенов`, share: fmtPct(a.share) })),
       ]
       const center = t.costUsd == null ? 'нет цены' : '$' + Number(t.costUsd).toFixed(2)
-      const staleNote = data.snapshotStale ? ' Снимок устарел (>15 мин): обновите `node infra/spiral-finance/cli.mjs --root /workspace` на хосте.' : ''
+      const staleNote = data.snapshotStale ? ' Снимок устарел (>15 мин): нажмите «Пересобрать снимок».' : ''
       return h('section', { style: S.section, 'data-spiral-finance': true },
         h('div', { style: S.rowTop },
           h('h2', { style: S.h2 }, 'Финансы'),
           h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Считаю…' : 'Обновить'),
+          h('button', { type: 'button', style: S.button, 'data-spiral-finance-refresh': true, onClick: onRefresh, disabled: loading || !onRefresh }, loading ? 'Считаю…' : 'Пересобрать снимок'),
         ),
         error ? h('div', { role: 'alert', style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
           h('span', { style: S.error }, 'Не удалось обновить: ' + error),
           h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, 'Повторить'),
         ) : null,
-        h('p', { style: S.meta }, `Read-only снимок за ${s.period?.days || 30} дн., МСК; сгенерирован ${formatTime(s.generatedAt)}. ${data.pricing?.source ? 'Прайс: ' + data.pricing.source + ' (' + data.pricing.checkedAt + ').' : 'Прайс не задан.'}${staleNote}`),
+        h('p', { style: S.meta }, `Снимок за ${s.period?.days || 30} дн., МСК; сгенерирован ${formatTime(s.generatedAt)}. ${data.pricing?.source ? 'Прайс: ' + data.pricing.source + ' (' + data.pricing.checkedAt + ').' : 'Прайс не задан.'}${staleNote}`),
         data.pricing?.note ? h('p', { style: S.meta }, data.pricing.note) : null,
         h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' } },
           h('svg', { viewBox: '0 0 160 160', width: 180, height: 180, role: 'img', 'aria-label': 'Кольца финансов: бюджет не задан, классы стоимости и нагрузка' },
@@ -2104,6 +2113,20 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const refreshFinance = async () => {
+        setFinanceLoading(true)
+        try {
+          const res = await fetch(FINANCE_REFRESH_API, { method: 'POST', credentials: 'same-origin', headers: { accept: 'application/json', 'content-type': 'application/json' }, body: '{}' })
+          const payload = await res.json().catch(() => ({}))
+          if (!res.ok || payload.ok !== true) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : `хост ответил ${res.status}`)
+          await loadFinance()
+        } catch (err) {
+          setFinanceError(err instanceof Error ? err.message : String(err))
+        } finally {
+          setFinanceLoading(false)
+        }
+      }
+
       const loadDispatcher = async (force = false) => {
         setDispatcherLoading(true)
         try {
@@ -2428,7 +2451,7 @@ window.__ModuleLoader__.load({
         : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading })
         : tab === 'plugins' ? h(PluginsTab, { plugins })
         : tab === 'audit' ? h(AuditTab)
-        : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance })
+        : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance, onRefresh: refreshFinance })
         : tab === 'editorial' ? h(EditorialTab, { data: editorial, error: editorialError, loading: editorialLoading, onReload: loadEditorial })
         : tab === 'economy' ? h(EconomyTab)
         : tab === 'checks' ? h(ChecksTab)
@@ -2464,7 +2487,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      __test: { actions, sessionCandidates, GenuiSessionSection, McpServersSection, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError, ApprovalsCard },
+      __test: { actions, sessionCandidates, GenuiSessionSection, McpServersSection, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError, ApprovalsCard, financeClassShare },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
         installOnlySpiralMenu()

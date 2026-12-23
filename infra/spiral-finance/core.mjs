@@ -224,6 +224,22 @@ export function readSessions(root, { sinceMs = 0, prices = {}, now = Date.now() 
   return sessions
 }
 
+export function readSessionsRanges(root, { prices = {}, now = Date.now(), allSinceMs = 0, periodSinceMs = 0 } = {}) {
+  const all = []
+  const period = []
+  for (const file of walkSessionFiles(root)) {
+    let text
+    try {
+      if (statSync(file).size > MAX_FILE_BYTES) continue
+      text = zstdDecompressSync(readFileSync(file)).toString('utf8')
+    } catch { continue }
+    const id = file.split(/[\\/]/).slice(-2, -1)[0]?.replace(/^session-/, '') || ''
+    all.push(readSessionText(text, { id, sinceMs: allSinceMs, prices, now }))
+    period.push(readSessionText(text, { id, sinceMs: periodSinceMs, prices, now }))
+  }
+  return { all, period }
+}
+
 export function classifySession(session, tasks = []) {
   const list = Array.isArray(tasks) ? tasks : Array.isArray(tasks?.tasks) ? tasks.tasks : []
   const title = String(session.title || '').trim().toLowerCase()
@@ -433,12 +449,15 @@ export function buildSnapshot({ sessionsDir, tasksFile, pricesFile, topupsFile, 
   const tasks = existsSync(tasksFile || '') ? readJson(tasksFile, { tasks: [] }) : { tasks: [] }
   const topRows = existsSync(topupsFile || '') ? readJson(topupsFile, []) : []
   const topups = Array.isArray(topRows) ? topRows : Array.isArray(topRows?.topups) ? topRows.topups : []
-  const allSessions = topups.length && sessionsDir
-    ? readSessions(sessionsDir, { sinceMs: 0, prices, now })
-    : null
-  const sessions = sessionsDir
-    ? readSessions(sessionsDir, { sinceMs: now - days * 86400000, prices, now })
-    : []
+  let sessions = []
+  let allSessions = null
+  if (sessionsDir && topups.length) {
+    const ranges = readSessionsRanges(sessionsDir, { prices, now, allSinceMs: 0, periodSinceMs: now - days * 86400000 })
+    sessions = ranges.period
+    allSessions = ranges.all
+  } else if (sessionsDir) {
+    sessions = readSessions(sessionsDir, { sinceMs: now - days * 86400000, prices, now })
+  }
   return aggregate(sessions, { prices, tasks: tasks.tasks || tasks, topups, now, days, accountSessions: allSessions || sessions })
 }
 

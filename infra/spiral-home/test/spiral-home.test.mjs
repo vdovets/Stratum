@@ -48,14 +48,14 @@ test('main panel is keyed spiral and has a fullscreen control', () => {
   assert.match(client, /fullscreenchange/)
 })
 
-test('home links to the six portal sections and stays GET-only except selfdev/updates POST', () => {
+test('home links to the six portal sections and stays GET-only except selfdev/updates/finance refresh POST', () => {
   const client = read('client.js')
   for (const path of ['/program.html', '/coordination.html', '/spiral.html', '/journal.html', '/tools.html', '/sessions.html']) {
     assert.ok(client.includes(`'${path}'`), path)
   }
   assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
   assert.match(client, /const API = '\/api\/stratum-spiral-home\/state'/)
-  assert.equal((client.match(/fetch\(/g) || []).length, 12, 'same-origin snapshot/finance/getJson/postJson/i18n requests')
+  assert.equal((client.match(/fetch\(/g) || []).length, 13, 'same-origin snapshot/finance/getJson/postJson/i18n requests')
   assert.match(client, /const FINANCE_API = '\/api\/stratum-spiral-home\/finance'/)
   for (const banned of ['child_process', 'eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'import(']) {
     assert.ok(!client.includes(banned), banned)
@@ -160,6 +160,29 @@ test('active tab is stored in the URL (?tab=...) and restored on load', async ()
   }
 })
 
+test('finance: unpriced class shows dash and refresh button is wired', async () => {
+  const client = read('client.js')
+  assert.ok(client.includes('data-spiral-finance-refresh'))
+  assert.ok(client.includes('FINANCE_REFRESH_API'))
+  assert.ok(client.includes('function financeClassShare'))
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (module) => { loaded = module } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now() + '-finance')
+    const React = {
+      createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+      useEffect: () => {}, useRef: () => ({ current: null }), useState: (value) => [value, () => {}],
+    }
+    const plugin = loaded.factory(() => React)
+    assert.equal(plugin.__test.financeClassShare({ costUsd: null }, 10), null)
+    assert.equal(plugin.__test.financeClassShare({ costUsd: 5 }, 10), 0.5)
+    assert.equal(plugin.__test.financeClassShare({ costUsd: 5 }, 0), 0)
+  } finally {
+    globalThis.window = previous
+  }
+})
+
 test('economy and updates tabs offer retry after local request error', async () => {
   const client = read('client.js')
   assert.ok(client.includes('function RetryError'))
@@ -226,7 +249,7 @@ test('вкладки — единственная навигация: дубли
   assert.ok(client.includes('content: "Очередь и сессии"'))
   assert.ok(client.includes('data-spiral-lang-toggle'))
   assert.ok(client.includes('actions.setLocale'))
-  assert.equal((client.match(/fetch\(/g) || []).length, 12)
+  assert.equal((client.match(/fetch\(/g) || []).length, 13)
 })
 
 test('plugins tab groups real registry plugins with search and keeps old tabs', () => {
@@ -237,7 +260,7 @@ test('plugins tab groups real registry plugins with search and keeps old tabs', 
   assert.ok(client.includes('Открыть в реестре'))
   assert.ok(client.includes('Реестр плагинов пуст или недоступен'))
   assert.ok(client.includes("{ id: 'finance', title: 'Финансы' }"))
-  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 13)
+  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 14)
   assert.ok(!client.includes('dangerouslySetInnerHTML'))
   assert.ok(!client.includes('innerHTML'))
 })
@@ -278,7 +301,7 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('data-memory-type'))
   assert.ok(client.includes('Легенда колец'))
   assert.ok(client.includes('Последние замеры'))
-  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 13)
+  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 14)
   assert.ok(client.includes('data-memory-health'))
   assert.ok(client.includes('Требует внимания'))
   assert.ok(client.includes('data-memory-attention'))

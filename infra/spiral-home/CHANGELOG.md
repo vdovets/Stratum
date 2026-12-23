@@ -1,3 +1,6 @@
+## 0.21.0 — 2026-12-23
+- Финансы: непрайсованный класс показывает «—» вместо 0 % в кольцах и таблице; кнопка «Пересобрать снимок» → POST /api/stratum-spiral-home/finance/refresh (атомарная перезапись var/finance/snapshot.json, сброс кэша); балансы DeepSeek/OpenRouter запрашиваются параллельно; при topups сессии читаются с диска один раз (readSessionsRanges); тесты byClass/stale/retry/parallel.
+
 ## 0.20.0 — 2026-12-23
 - API v1 approval в вебе: «Обзор» Spiral UI показывает карточку «Подтверждения API v1» (pending с action/reason/сроком), кнопки «Разрешить/Отклонить» шлют POST /api/stratum-spiral-home/approvals/decide (decidedBy owner-web, тот же one-shot store, что CLI/Telegram); v1 approval/list по-прежнему без reason/note; истёкшие запросы показаны без кнопок.
 
