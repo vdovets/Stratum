@@ -459,3 +459,38 @@ test('dispatcher: openSession wired, filters work, candidates are manual only', 
     globalThis.window = previous
   }
 })
+
+
+test('веб-карточка approval: pending с reason и кнопки Разрешить/Отклонить', async () => {
+  const client = read('client.js')
+  assert.ok(client.includes('data-spiral-approvals'))
+  assert.ok(client.includes("'data-approval-allow'"))
+  assert.ok(client.includes("'data-approval-reject'"))
+  assert.ok(client.includes("snapshot.approvals"))
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (module) => { loaded = module } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now() + '-approvals')
+    const React = {
+      createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+      useEffect: () => {}, useRef: () => ({ current: null }), useState: (value) => [value, () => {}],
+    }
+    const plugin = loaded.factory(() => React)
+    const calls = []
+    const tree = plugin.__test.ApprovalsCard({ approvals: [{ id: 'apr-abc', action: 'reglament-propose:t1', reason: 'черновик юнита', expiresAt: Date.now() + 60000, expired: false }], onDecide: (id, decision) => calls.push([id, decision]) })
+    const find = (node, pred) => {
+      if (!node || typeof node !== 'object') return null
+      if (Array.isArray(node)) { for (const item of node) { const r = find(item, pred); if (r) return r } return null }
+      if (pred(node)) return node
+      for (const child of node.children || []) { const r = find(child, pred); if (r) return r }
+      return null
+    }
+    const allow = find(tree, (n) => n.props && n.props['data-approval-allow'] === 'apr-abc')
+    const reject = find(tree, (n) => n.props && n.props['data-approval-reject'] === 'apr-abc')
+    assert.ok(allow); assert.ok(reject)
+    allow.props.onClick(); reject.props.onClick()
+    assert.deepEqual(calls, [['apr-abc', 'allow'], ['apr-abc', 'reject']])
+    assert.ok(JSON.stringify(tree).includes('черновик юнита'))
+  } finally { globalThis.window = previous }
+})

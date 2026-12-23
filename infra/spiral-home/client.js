@@ -31,6 +31,7 @@ window.__ModuleLoader__.load({
     const MCP_TOGGLE_API = '/api/stratum-spiral-home/mcp/toggle'
     const SESSIONS_API = '/api/session/list'
     const I18N_API = '/api/stratum-spiral-home/i18n'
+    const APPROVALS_DECIDE_API = '/api/stratum-spiral-home/approvals/decide'
     const REFRESH_MS = 60_000
     const TABS = [
       { id: 'overview', title: 'Обзор' },
@@ -1965,6 +1966,34 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function ApprovalsCard({ approvals, storeError, busy, message, error, onDecide }) {
+      const list = Array.isArray(approvals) ? approvals : []
+      return h('section', { style: S.section, 'data-spiral-approvals': true },
+        h('div', { style: S.sectionHead },
+          h('h2', { style: S.h2 }, 'Подтверждения API v1'),
+          h('span', { style: S.meta }, list.length ? ('ожидают решения: ' + list.length) : 'ожидающих нет'),
+        ),
+        h('p', { style: S.meta }, 'Запросы на запись через HTTP API v1. Разрешение одноразовое; решение из веба, Telegram или CLI.'),
+        storeError ? h('p', { style: S.error, role: 'alert' }, 'Хранилище approval недоступно: ' + storeError) : null,
+        list.length
+          ? h('div', { style: S.list }, list.map((a) => h('div', { key: a.id, style: S.row, 'data-approval': a.id },
+            h('div', { style: S.rowTop },
+              h('b', null, a.action),
+              h('span', { style: S.badge }, a.expired ? 'истёк' : 'ждёт решения'),
+            ),
+            h('div', { style: S.meta }, 'id ' + a.id + ' · до ' + formatTime(a.expiresAt)),
+            a.reason ? h('div', { style: S.noteText }, a.reason) : null,
+            h('div', { style: S.buttons },
+              h('button', { type: 'button', style: S.button, disabled: Boolean(busy) || Boolean(a.expired), 'data-approval-allow': a.id, onClick: () => onDecide && onDecide(a.id, 'allow') }, busy === a.id ? 'Отправляю…' : 'Разрешить'),
+              h('button', { type: 'button', style: S.button, disabled: Boolean(busy) || Boolean(a.expired), 'data-approval-reject': a.id, onClick: () => onDecide && onDecide(a.id, 'reject') }, 'Отклонить'),
+            ),
+          )))
+          : h('p', { style: S.empty }, 'Ожидающих подтверждений нет.'),
+        message ? h('p', { style: S.status, role: 'status' }, message) : null,
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+      )
+    }
+
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
       const [tab, setTabState] = useState(tabFromLocation)
@@ -2010,6 +2039,9 @@ window.__ModuleLoader__.load({
       const [editorial, setEditorial] = useState(null)
       const [editorialError, setEditorialError] = useState('')
       const [editorialLoading, setEditorialLoading] = useState(false)
+      const [approvalBusy, setApprovalBusy] = useState('')
+      const [approvalMessage, setApprovalMessage] = useState('')
+      const [approvalError, setApprovalError] = useState('')
       const rootRef = useRef(null)
       const inflight = useRef(false)
       const dispatcherBtnRef = useRef(null)
@@ -2044,6 +2076,17 @@ window.__ModuleLoader__.load({
           inflight.current = false
           setLoading(false)
         }
+      }
+
+      const decideApproval = async (id, decision) => {
+        setApprovalBusy(id); setApprovalMessage(''); setApprovalError('')
+        try {
+          await postJson(APPROVALS_DECIDE_API, { id, decision })
+          setApprovalMessage(decision === 'allow' ? 'Разрешено (одноразово): ' + id : 'Отклонено: ' + id)
+          await load()
+        } catch (err) {
+          setApprovalError(err instanceof Error ? err.message : String(err))
+        } finally { setApprovalBusy('') }
       }
 
       const loadFinance = async () => {
@@ -2291,6 +2334,11 @@ window.__ModuleLoader__.load({
           : h('p', { style: S.status }, loading ? 'Читаю живой снимок…' : 'Снимок ещё не загружен.'),
 
         tab === 'overview' ? h('div', {},
+          h(ApprovalsCard, {
+            approvals: snapshot && snapshot.approvals && Array.isArray(snapshot.approvals.items) ? snapshot.approvals.items : [],
+            storeError: snapshot && snapshot.approvals && snapshot.approvals.ok === false ? String(snapshot.approvals.error || 'ошибка') : '',
+            busy: approvalBusy, message: approvalMessage, error: approvalError, onDecide: decideApproval,
+          }),
           h(Section, { title: 'План', meta: plan ? `сейчас ${plan.current || '—'} · далее ${plan.next || '—'}` : '' },
             plan
               ? h('div', { style: S.cols },
@@ -2416,7 +2464,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      __test: { actions, sessionCandidates, GenuiSessionSection, McpServersSection, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError },
+      __test: { actions, sessionCandidates, GenuiSessionSection, McpServersSection, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError, ApprovalsCard },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
         installOnlySpiralMenu()

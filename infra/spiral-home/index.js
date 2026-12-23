@@ -23,7 +23,8 @@ import { loadReglament } from './reglament.mjs'
 import { loadModelsHealth } from './e620.mjs'
 import { localePayload } from './i18n.mjs'
 import { registerStratumApiV1 } from './api-v1.mjs'
-import { approvalHandlers } from './api-write.mjs'
+import { pendingApprovals } from './api-approval.mjs'
+import { approvalHandlers, approvalDecideHandler } from './api-write.mjs'
 import { notifyTelegramApproval } from './api-approval-notify.mjs'
 
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
@@ -32,7 +33,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection', 'webServer']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.19.0'
+const VERSION = '0.20.0'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -310,6 +311,7 @@ export function snapshot(root, now = Date.now(), { memory } = {}) {
     rules: rulesSnapshot(root),
     skills: skillsSnapshot(root),
     tasks: tasksSnapshot(root),
+    approvals: pendingApprovals(root, now),
   }
 }
 
@@ -833,6 +835,16 @@ export function apply(ctx, config = {}) {
     },
   }
   ctx.effect?.(() => ctx.connection.fetch.register(reglamentProposeRoute), '@stratum/spiral-home: draft-PR юнита')
+  const approvalsDecideRoute = {
+    path: `${ROUTES}/approvals/decide`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      return approvalDecideHandler({ root })(request)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(approvalsDecideRoute), '@stratum/spiral-home: решение API approval из веба')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/approvals/decide`)
   const modelsHealthRoute = {
     path: `${ROUTES}/models-health`,
     methods: ['GET'],
