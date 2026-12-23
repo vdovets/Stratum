@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T08:17:25.042Z",
-  "commit": "7fc1d487",
+  "generatedAt": "2026-12-23T08:20:24.213Z",
+  "commit": "c68a360e",
   "totals": {
-    "files": 2643,
-    "bytes": 24648929,
+    "files": 2648,
+    "bytes": 24657812,
     "byType": {
-      "docs": 1233,
+      "docs": 1236,
       "other": 36,
-      "config": 305,
+      "config": 307,
       "code": 535,
       "tests": 329,
       "assets": 98,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9079527,
+      "docs": 9086524,
       "other": 226715,
-      "config": 902979,
+      "config": 904865,
       "code": 6101443,
       "tests": 1891008,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fb5fe0b14cbbf9562fcabc1ae6ca035a2d95549f314123b177f452493f5e7540"
+    "hash": "62057c520a11fe83bb80f1ca29f4e401237df54a79a50e4a7da2481e8301ad79"
   },
   "modules": [
     {
@@ -1213,6 +1213,30 @@
       "type": "docs",
       "bytes": 3210,
       "sha256": "a31569dd8ea8c949e3e88e7b8563a48be410ac466ec8de8742dd0ebcdd4fb255"
+    },
+    {
+      "path": "docs/e4-map/example-manifest.json",
+      "type": "config",
+      "bytes": 498,
+      "sha256": "74a5f8189714e345139c42a93e662ef2fdb6ec80a1d061d4c978a29ea540a2af"
+    },
+    {
+      "path": "docs/e4-map/manifest.schema.json",
+      "type": "config",
+      "bytes": 1388,
+      "sha256": "e050c31050d4c5cb5bd48d22cbf52c1e3148341e711953e7fbd27e7843276722"
+    },
+    {
+      "path": "docs/e4-map/README.md",
+      "type": "docs",
+      "bytes": 1612,
+      "sha256": "5619abf6e75d031a30b7b1a98eade8165df4766515ba114fa2c51b996719606e"
+    },
+    {
+      "path": "docs/e4-map/THREAT-MODEL.md",
+      "type": "docs",
+      "bytes": 2481,
+      "sha256": "7d0e1c63584c44da84e850e03c555f4a4cd6d1c1c364c9fade6454c6d90792fd"
     },
     {
       "path": "docs/editorial.md",
@@ -6703,6 +6727,12 @@
       "type": "docs",
       "bytes": 3904,
       "sha256": "6aabc885e9b66400829889167dea8e3f9262002458caba6b442a4d85fbf45c6c"
+    },
+    {
+      "path": "docs/sessions/2026-12-23-e4-map-prep.md",
+      "type": "docs",
+      "bytes": 2904,
+      "sha256": "5e606997e8f736a1a13291937639152441b7a29d9f10b45d907b5c9ee707665a"
     },
     {
       "path": "docs/sessions/2026-12-23-e4-map-start.md",
