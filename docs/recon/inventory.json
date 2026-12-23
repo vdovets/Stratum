@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T06:47:12.732Z",
+  "generatedAt": "2026-12-23T06:47:47.032Z",
   "commit": "88c77dcf",
   "totals": {
     "files": 2626,
-    "bytes": 24543815,
+    "bytes": 24543817,
     "byType": {
       "docs": 1217,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9013671,
+      "docs": 9013673,
       "other": 226715,
       "config": 886539,
       "code": 6093635,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8923acddad9e1c83b912a41fd89aed8692fd6a6541123aa8b306ed5849385ff6"
+    "hash": "2644052787f632410bc38ce1cafa40ef7f955cbb37cdea3cbd1f9fd68a6a8c87"
   },
   "modules": [
     {
@@ -6659,8 +6659,8 @@
     {
       "path": "docs/sessions/2026-12-23-e2-guards-projections-close.md",
       "type": "docs",
-      "bytes": 2695,
-      "sha256": "2856df3377d8005bd105b254f8e3735fb2b8b1547bbcab7de6b0d3afb9bbe9cd"
+      "bytes": 2697,
+      "sha256": "2793fe00cab1fb11b2c40af55db401cd54b53cf623c55bc06d9f6e5231d7434e"
     },
     {
       "path": "docs/sessions/2026-12-23-e2-guards-projections.md",
