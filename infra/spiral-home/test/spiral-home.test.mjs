@@ -286,6 +286,8 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('data-memory-tables'))
   assert.ok(client.includes('data-memory-telemetry'))
   assert.ok(client.includes('data-memory-stale-files'))
+  assert.ok(client.includes('data-memory-translations'))
+  assert.ok(client.includes('MemoryTranslations'))
   assert.ok(client.includes('Здоровье индексных таблиц'))
   assert.ok(client.includes('Телеметрия сборки'))
   assert.ok(client.includes('Файлы к пересборке'))

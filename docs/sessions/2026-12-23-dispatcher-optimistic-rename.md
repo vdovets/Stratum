@@ -3,8 +3,8 @@ topic: Диспетчерская 0.2.4 — optimistic version rename/move (expe
 branch: feat/dispatcher-optimistic-rename-56
 worktree: .worktrees/dispatcher-optimistic-rename-56
 pr: #1220
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -23,7 +23,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test infra/dsh-spiral-dispatcher/test/*.test.mjs` — 14/14; `node --check lib/index.js lib/client.js`; `node scripts/pr-ready.mjs --scope=own`, `check-secrets.sh` — чисто.
 ## Публикация
-нет
+a612bfd8
 ## Дифф
 infra/dsh-spiral-dispatcher/{lib/index.js,lib/client.js,package.json,api/manifest.json,CHANGELOG.md,test/dispatcher.test.mjs}; docs/{portal/plugins.md,program/plan.json,sessions/2026-12-23-dispatcher-optimistic-rename.md}.
 ## Долги

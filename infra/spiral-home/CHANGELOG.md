@@ -1,3 +1,6 @@
+## 0.18.0 — 2026-12-23
+- P3: «Память» → «Язык контента» показывает экран переводов (строки source→translation, язык, статус ok/stale/missing, причина) без текстов; BM25-токенизатор Han использует словарную сегментацию (встроенный доменный словарь, остаток — биграммы).
+
 ## 0.17.0 — 2026-12-22
 - API v1 запись через approval-gate (fail-closed): `POST /approval/request` создаёт pending; владелец решает `scripts/api-approval.mjs --allow|--reject <id>` (файл `var/state/api-approvals.json`, TTL 15 мин); `POST /reglament/propose` требует `approvalId`, расходует approval ДО записи (one-shot, привязка к действию `reglament-propose:<taskId>`, истёкший/чужой/повторный/битый store → отказ); audit-поля decidedAt/by, consumedAt/by; манифест Spiral Home readOnly=false + permissions write-approval; OpenAPI 13 путей.
 
