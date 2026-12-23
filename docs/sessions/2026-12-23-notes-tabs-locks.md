@@ -2,7 +2,7 @@
 topic: P2 — заметки: блокировка вкладок (spiral-notes 0.3.0)
 branch: fix/notes-tabs-locks-65
 worktree: .worktrees/notes-tabs-locks-65
-pr: —
+pr: #1229
 status: в работе
 state: active
 last-touched: 2026-12-23
