@@ -2,7 +2,7 @@
 topic: E2.4.3 — замер 10 реальных сессий и закрытие guards/change record
 branch: feat/e2-guards-marks-69
 worktree: .worktrees/e2-guards-marks-69
-pr: —
+pr: #1233
 status: в работе
 state: active
 last-touched: 2026-12-23
