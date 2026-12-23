@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createApproval, decideApproval, consumeApproval, listApprovals, APPROVAL_FILE } from '../api-approval.mjs'
-import { approvalHandlers } from '../api-write.mjs'
+import { createApproval, decideApproval, consumeApproval, listApprovals, pendingApprovals, APPROVAL_FILE } from '../api-approval.mjs'
+import { approvalHandlers, approvalDecideHandler } from '../api-write.mjs'
 import { runCli } from '../../../scripts/api-approval.mjs'
 
 const tmpRoot = () => mkdtempSync(join(tmpdir(), 'stratum-approval-'))
@@ -109,4 +109,30 @@ test('approvalHandlers: notifyApproval вызывается после созд�
   assert.equal(res.status, 201)
   assert.equal(calls.length, 1)
   assert.equal(calls[0].approval.action, 'a')
+})
+
+
+test('approval web: pendingApprovals c reason, decide handler пишет owner-web и one-shot', async () => {
+  const root = tmpRoot(); const now = 9000
+  const a = createApproval(root, { action: 'reglament-propose:t1', reason: 'веб-запрос', now }).approval
+  const pending = pendingApprovals(root, { now: now + 1 })
+  assert.equal(pending.ok, true)
+  assert.equal(pending.items.length, 1)
+  assert.equal(pending.items[0].reason, 'веб-запрос')
+  assert.equal(pending.items[0].status, 'pending')
+  const decide = approvalDecideHandler({ root, now: () => now + 1 })
+  const post = (body) => new Request('http://local/x', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  let res = await decide(post({ id: a.id, decision: 'allow' }))
+  assert.equal(res.status, 200)
+  assert.equal((await res.json()).approval.status, 'allowed-once')
+  assert.equal(pendingApprovals(root, { now: now + 2 }).items.length, 0)
+  assert.equal(JSON.parse(readFileSync(join(root, APPROVAL_FILE), 'utf8')).items.find((x) => x.id === a.id).decidedBy, 'owner-web')
+  res = await decide(post({ id: a.id, decision: 'reject' }))
+  assert.equal(res.status, 409)
+  assert.equal((await res.json()).error, 'not-pending')
+  res = await decide(post({ id: a.id, decision: 'maybe' }))
+  assert.equal(res.status, 400)
+  res = await decide(post({ id: 'apr-0000000000000000', decision: 'reject' }))
+  assert.equal(res.status, 404)
+  assert.equal(listApprovals(root, { now: now + 3 }).items[0].reason, undefined)
 })

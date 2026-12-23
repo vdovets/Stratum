@@ -146,7 +146,7 @@
         "tags": [
           "spiral-home"
         ],
-        "summary": "Create a pending write approval (owner CLI decides)",
+        "summary": "Create a pending write approval (owner decides in web UI, Telegram, or CLI)",
         "responses": {
           "201": {
             "description": "Pending approval"
@@ -163,7 +163,7 @@
         "tags": [
           "spiral-home"
         ],
-        "summary": "List approvals without reason/note",
+        "summary": "List approvals without reason/note (owner decides in web UI, Telegram, or CLI)",
         "responses": {
           "200": {
             "description": "Approvals"
@@ -224,6 +224,6 @@
   },
   "info": {
     "title": "Stratum Spiral Home API v1",
-    "version": "0.19.0"
+    "version": "0.20.0"
   }
 }

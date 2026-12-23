@@ -1,3 +1,6 @@
+## 0.20.0 — 2026-12-23
+- API v1 approval в вебе: «Обзор» Spiral UI показывает карточку «Подтверждения API v1» (pending с action/reason/сроком), кнопки «Разрешить/Отклонить» шлют POST /api/stratum-spiral-home/approvals/decide (decidedBy owner-web, тот же one-shot store, что CLI/Telegram); v1 approval/list по-прежнему без reason/note; истёкшие запросы показаны без кнопок.
+
 ## 0.19.0 — 2026-12-23
 - API v1 approval: pending-запрос уходит в Telegram-мост `/approval` (кнопки «Разрешить/Отклонить» в теме «Алерты») и при ответе владельца применяется к `api-approvals.json` (decidedBy `owner-telegram`); недоступность/таймаут/ошибка моста оставляют pending (fail-closed), CLI-решение остаётся приоритетным; HTTP-ответ 201 не блокируется.
 

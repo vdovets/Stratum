@@ -1,5 +1,5 @@
 /** API v1 write handlers: approval request/list and approval-gated reglament propose. Fail-closed. */
-import { createApproval, listApprovals, consumeApproval } from './api-approval.mjs'
+import { createApproval, listApprovals, consumeApproval, decideApproval } from './api-approval.mjs'
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -9,6 +9,23 @@ function json(body, status = 200) {
 }
 
 function validTaskId(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(v) }
+
+export function approvalDecideHandler({ root, by = 'owner-web', now } = {}) {
+  return async function approvalDecide(request) {
+    let body
+    try { body = await request.json() } catch { return json({ ok: false, error: 'bad-json' }, 400) }
+    const id = typeof body?.id === 'string' ? body.id : ''
+    const decision = body?.decision === 'allow' || body?.decision === 'reject' ? body.decision : ''
+    if (!decision) return json({ ok: false, error: 'bad-decision' }, 400)
+    const note = typeof body?.note === 'string' ? body.note : ''
+    const r = decideApproval(root, id, decision, { note, by, ...(now === undefined ? {} : { now: typeof now === 'function' ? now() : now }) })
+    if (!r.ok) {
+      const status = r.error === 'bad-id' || r.error === 'bad-decision' ? 400 : r.error === 'not-found' ? 404 : r.error === 'not-pending' || r.error === 'expired' ? 409 : 500
+      return json({ ok: false, error: r.error }, status)
+    }
+    return json({ ok: true, approval: r.approval })
+  }
+}
 
 export function approvalHandlers({ root, proposeRoute, notifyApproval }) {
   return {

@@ -108,6 +108,19 @@ export function consumeApproval(root, id, action, { now = Date.now(), by = 'api'
   return { ok: true, approval: safeApproval(item, now) }
 }
 
+export function pendingApprovals(root, { now = Date.now() } = {}) {
+  const store = readStore(root)
+  if (!store.ok) return store
+  return {
+    ok: true,
+    items: store.items
+      .filter((a) => a && a.status === 'pending')
+      .slice()
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .map((a) => ({ ...safeApproval(a, now), reason: typeof a.reason === 'string' ? a.reason : '' })),
+  }
+}
+
 export function listApprovals(root, { now = Date.now() } = {}) {
   const store = readStore(root)
   if (!store.ok) return store
