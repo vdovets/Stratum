@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:33:40.463Z",
+  "generatedAt": "2026-12-23T07:34:23.956Z",
   "commit": "f1c5c23f",
   "totals": {
     "files": 2634,
-    "bytes": 24606952,
+    "bytes": 24606956,
     "byType": {
       "docs": 1224,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9044933,
+      "docs": 9044937,
       "other": 226715,
       "config": 901394,
       "code": 6100229,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1e5abe0a38cac6c1a58c46d5f7bf42859222c3fd8eadfe6c6436bcf9ba9d7b25"
+    "hash": "cb7fe099843ad0f8583385325660600cc835040a8bf33e69ab548afa38c84fd2"
   },
   "modules": [
     {
@@ -6689,8 +6689,8 @@
     {
       "path": "docs/sessions/2026-12-23-finance-p3-ui.md",
       "type": "docs",
-      "bytes": 3859,
-      "sha256": "7da126fd1b66c184985cb395c153077dea530687374e79674c8ac87c8899ca7c"
+      "bytes": 3861,
+      "sha256": "ca142f87a532173512e2b6bf0fd418cd0d2f94eaa2ff47110e71b9d689efda3d"
     },
     {
       "path": "docs/sessions/2026-12-23-notes-locks-close.md",
@@ -6731,8 +6731,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2268,
-      "sha256": "bf17714adb70eebfe679bf2a881cb2367e0899f4fa6efe7a3dceb30eefe07003"
+      "bytes": 2270,
+      "sha256": "579d7c26038b11a6ed122047efdbc247c1787589e80a6b299798f4b65a6e0e35"
     },
     {
       "path": "docs/share-sheet-ios.md",

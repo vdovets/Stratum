@@ -2,7 +2,7 @@
 topic: P3 finance — честный «—», кнопка снимка, параллельные балансы
 branch: fix/finance-p3-ui-71
 worktree: .worktrees/finance-p3-ui-71
-pr: —
+pr: #1235
 status: в работе
 state: active
 last-touched: 2026-12-23
