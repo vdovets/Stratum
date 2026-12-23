@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T05:42:02.868Z",
-  "commit": "933e7529",
+  "generatedAt": "2026-12-23T05:44:02.279Z",
+  "commit": "5d365eca",
   "totals": {
     "files": 2615,
-    "bytes": 24435528,
+    "bytes": 24435744,
     "byType": {
       "docs": 1207,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8940202,
+      "docs": 8940418,
       "other": 226715,
       "config": 883337,
       "code": 6074656,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2d9fe7941c92b88c48ed33593b38c4051dec70212807e598ee36d1620f3ffc4b"
+    "hash": "f613705a9e049822f8f2cf60b8476da6cbaff302348b54596ae84448d38c3db3"
   },
   "modules": [
     {
@@ -6623,8 +6623,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2064,
-      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
+      "bytes": 2280,
+      "sha256": "fd63cf03beeb2016951b2330206a9a3b4b9d2db4eb3e3ecba9ced6bad766c122"
     },
     {
       "path": "docs/share-sheet-ios.md",
