@@ -221,3 +221,7 @@
 - Автоцены/таймер: `finance-prices.timer` enabled/active (05:10 UTC = 08:10 МСК); `--apply` 17:27:50.709Z: ok=true, checkedAt 2026-12-21, changed 0, errors []; DeepSeek peak-цены без изменений, OpenRouter deepseek-v4.1-flash-1214 0.034/0.0165/0/0.6, qwen4-35b-a3b 0.02/0/0/0.15; fallback — последний прайс + `var/finance/prices-update-status.json`.
 - Снимок: 2026-12-21T17:26:43.266Z, 1167 сессий, 36 642 646 590 токенов, стоимость $449.4886, unpriced 0, byModel 5, cacheSavingsUsd 11021.926 (эффект кэша, оценка). API `/finance` 200: pricing.checkedAt 2026-12-21/sources ok/status ok; extras.budget «не задан»/referenceUsd 19.45945, pluginEffect «не измерено»; живые балансы DeepSeek и OpenRouter — hasData true, errors []. `/finance/export` CSV 200 text/csv (`id,date_msk,...`), JSON 200 `meta.period.timezone Europe/Moscow`.
 - Тесты 122/122 (Spiral 104 + finance 10 + scripts 8); `code-review-loop --check` — 27 модулей, чисто; E6.2 status done, current E6.3, next E6.4.
+
+## 23.12.2026 — live-проверка finance-host-restart
+- Live-проверка P2-долга `finance-host-restart` на Spiral UI 0.20.0 (verify ok ts 06:28:47Z): `GET /api/stratum-spiral-home/finance` → 200, `ok:true`, версия 0.20.0, `errors:[]`; живые балансы: DeepSeek CNY 69.70 / USD -0.16, OpenRouter credits 10 / usage 2.545 / remaining 7.455; вкладка «Финансы» входит в live Spiral UI 0.20.0.
+- Снимок финансов на момент проверки `snapshotStale: true` (возраст ~37 ч); это остаётся P3-долгом `finance-p3` (кнопка пересборки снимка/свежесть), не P2-доступом к маршруту.
