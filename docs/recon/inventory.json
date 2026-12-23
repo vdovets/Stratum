@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T06:58:57.522Z",
-  "commit": "8f638166",
+  "generatedAt": "2026-12-23T07:09:25.815Z",
+  "commit": "83b2dc10",
   "totals": {
-    "files": 2628,
-    "bytes": 24558302,
+    "files": 2629,
+    "bytes": 24563983,
     "byType": {
-      "docs": 1219,
+      "docs": 1220,
       "other": 36,
       "config": 304,
       "code": 535,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9023209,
+      "docs": 9027438,
       "other": 226715,
-      "config": 887061,
-      "code": 6096045,
-      "tests": 1880001,
+      "config": 887630,
+      "code": 6096415,
+      "tests": 1880514,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "773474ea8126d1d17575bca8bdb76590447763d27a1e58987e253fe7c7a211e4"
+    "hash": "71ea7fe513921a0a612198e85bac841c8dc03dade22c95391886366a1fd6b0af"
   },
   "modules": [
     {
@@ -833,8 +833,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 292329,
-      "sha256": "4cdd021a33877b6a1ec396e0ecfdfa466f2f099e83a37ec6f343af5676d4695d"
+      "bytes": 292627,
+      "sha256": "c834afaaf802c4806112cf392aa5f2f922faa6cf6220c8ffe0fe138521da89e5"
     },
     {
       "path": "docs/backup-checks.md",
@@ -3497,8 +3497,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 103239,
-      "sha256": "0683d6b2ef7b96ec4a306ae6bb47ba9745d64989675f758338732cf4469f34bf"
+      "bytes": 103808,
+      "sha256": "44a45d4bc8824c2465a9b866d5840a136b652f15fd25f80f3ec68e363f686d93"
     },
     {
       "path": "docs/program/README.md",
@@ -6681,6 +6681,12 @@
       "sha256": "8153b96858c2a6d5d02b6ff6da7a41139faa41a3eb7e6efc151125b65a3ba308"
     },
     {
+      "path": "docs/sessions/2026-12-23-p3-debts-process.md",
+      "type": "docs",
+      "bytes": 3716,
+      "sha256": "288ef8182c5876c5b610fea12f1dac96c313e7a38dd99eb5c36ff28f08756ea8"
+    },
+    {
       "path": "docs/sessions/2026-12-23-p3-translations-ui.md",
       "type": "docs",
       "bytes": 4872,
@@ -6695,8 +6701,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2064,
-      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
+      "bytes": 2279,
+      "sha256": "1dd99c214ca64d3d3083c1e5964aabf8cdf6b9584b07c7d3488073b5a068c807"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15515,14 +15521,14 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 17702,
-      "sha256": "615a1f8a5361bce89d42d83b9b9b9abd464aee5306bcb65de0724cca8cb00d84"
+      "bytes": 18072,
+      "sha256": "18d492faa54aa5c9f656d998ac728c5a4cbd811462fa50f657e41220e47952b8"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
       "type": "tests",
-      "bytes": 10433,
-      "sha256": "d5ad7ec11f862c7c99989ac5fc0603df92d1898c2a5c189af9206cc750543c6b"
+      "bytes": 10946,
+      "sha256": "c807ad90879e95a5d5dff7091ab9862f137c0798abcc8b42693c62bd163140ad"
     },
     {
       "path": "scripts/portal-table-stats.mjs",

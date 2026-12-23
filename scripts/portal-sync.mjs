@@ -67,6 +67,13 @@ export const AREAS = [
     hint: 'страница «Плагины», «MCP» или «Второе мнение», минимум 3 строки',
   },
   {
+    name: 'шина событий',
+    paths: ['scripts/lib/spiral-events.mjs', 'scripts/spiral-event.mjs', 'scripts/spiral-events.test.mjs'],
+    pages: ['docs/portal/spiral.md'],
+    minLines: 1,
+    hint: 'шина событий Спирали — страница «Спираль» docs/portal/spiral.md (события, модули, находки)',
+  },
+  {
     // Таймеры, бэкапы, панели и прочая инфраструктура без отдельного продукта:
     // страница — README раздела задач или сам портал.
     name: 'таймеры и панели',

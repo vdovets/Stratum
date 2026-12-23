@@ -174,3 +174,12 @@ test('карта знаний: скрипт требует обновления 
   })
   assert.equal(shallow.ok, true, 'карта — сама страница: удаление строки не ложно-красное')
 })
+
+
+test('шина событий: portal-sync видит scripts/lib/spiral-events.mjs и scripts/spiral-event.mjs', () => {
+  const res = checkPortal({ files: ['scripts/spiral-event.mjs'] })
+  assert.equal(res.ok, false)
+  assert.deepEqual(res.areas.map((a) => a.name), ['шина событий'])
+  assert.equal(checkPortal({ files: ['scripts/spiral-event.mjs', 'docs/portal/spiral.md'] }).ok, true)
+  assert.equal(checkPortal({ files: ['scripts/lib/spiral-events.mjs', 'docs/portal/spiral.md'] }).ok, true)
+})
