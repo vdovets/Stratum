@@ -143,7 +143,7 @@ node --test projects/tgbridge/test/approvals.test.js # 4: карточка в т
 гонка: Telegram первый / веб первый / мост без темы / вкладки нет / prepend.
 
 
-## API v1 approval через веб-карточку DSH (23.12.2026, Spiral Home 0.20.0, в PR)
+## API v1 approval через веб-карточку DSH (23.12.2026, Spiral Home 0.20.0, live, verify ok ts 06:28:47Z)
 - В «Обзоре» Spiral UI карточка «Подтверждения API v1» (`data-spiral-approvals`) показывает pending-запросы из снимка `/state` (action, reason, срок, статус); reason хранится только для владельца, v1 `approval/list` по-прежнему без reason/note.
 - Кнопки «Разрешить/Отклонить» шлют `POST /api/stratum-spiral-home/approvals/decide` `{id, decision}`; обработчик `by: owner-web` пишет тот же one-shot `api-approvals.json` (allow → allowed-once, reject → rejected; ошибки 400/404/409/500); истёкшие запросы показаны без кнопок.
 - Один store с CLI и Telegram: кто ответил первым, тот меняет статус, остальные получают not-pending; запись по-прежнему расходует approval до вызова.
@@ -151,4 +151,4 @@ node --test projects/tgbridge/test/approvals.test.js # 4: карточка в т
 ## API v1 approval через Telegram (23.12.2026, Spiral Home 0.19.0, live, verify ok ts 06:07:57Z)
 - `POST /api/stratum/v1/spiral-home/approval/request` создаёт pending и в фоне отправляет запрос в `http://tgbridge:8098/approval` (`toolName: api-v1-approval`, причина с action); карточка «Разрешить/Отклонить» приходит в тему «Алерты».
 - Ответ `allowed-once`/`rejected` применяется к `api-approvals.json` (`decidedBy: owner-telegram`); `unavailable`/ошибка/таймаут оставляют pending; CLI `api-approval.mjs --allow|--reject` остаётся доступным и приоритетным.
-- Веб-карточка DSH для HTTP-записи реализована в Spiral Home 0.20.0 (см. ниже).
+- Веб-карточка DSH для HTTP-записи реализована в Spiral Home 0.20.0 (live, verify ok ts 06:28:47Z; см. ниже).
