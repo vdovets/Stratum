@@ -181,3 +181,15 @@ test('notes: конкурентные сохранения из вкладок �
     assert.deepEqual(t.readNotes('s1').notes.map((n) => n.id).sort(), ['b', 'c'])
   } finally { globalThis.window = previous }
 })
+
+test('candidates boundary: host half has no consumer/localStorage and decision requires server handshake before rules', () => {
+  const host = read('index.js')
+  for (const banned of ['stratum-notes-candidates', 'localStorage', 'promoted', 'candidate', 'rule']) {
+    assert.ok(!host.includes(banned), 'host must stay read-free: ' + banned)
+  }
+  const decision = read('../../docs/decisions/2026-12-23-notes-confirm-boundary.md')
+  assert.match(decision, /серверный handshake/)
+  assert.match(decision, /fail-closed/)
+  const client = read('client.js')
+  assert.ok(!client.includes('fetch('), 'notes client stays local-only')
+})
