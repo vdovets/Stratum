@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.4 — 2026-12-23
+- Optimistic version rename/move: `session-rename`, `session-move-workspace` и `session-move-batch` принимают `expectedRevision`; расхождение → `version-conflict` с текущей ревизией и без записи; ревизия хранится в `storages/spiral-dispatcher-revision.json` и возвращается в каталоге и мутациях; клиент шлёт ожидаемую ревизию и обновляет её при конфликте.
+
 ## 0.2.3 — 2026-12-22
 - Optimistic version настроек: `settings-mutate` принимает `expectedRevision`; расхождение -> `version-conflict` с текущей `revision` и без записи; клиент отправляет текущую ревизию и обновляет её при конфликте.
 

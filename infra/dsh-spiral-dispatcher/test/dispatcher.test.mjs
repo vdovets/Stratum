@@ -383,3 +383,48 @@ test('host: optimistic version настроек — expectedRevision защищ�
   assert.equal(ok.revision, 2)
   assert.equal(updates, 1)
 })
+
+test('host: optimistic version rename/move — expectedRevision защищает от перезаписи', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'disp-rev-'))
+  mkdirSync(join(home, 'storages'), { recursive: true })
+  let renames = 0
+  const runtime = {
+    dshHome: home,
+    config: () => ({ enabled: true, historyFiles: true, healthCheck: true }),
+    ctx: {
+      get: (name) => (name === 'sessionController' ? { session: { rename: async () => { renames += 1; return { title: 'T', seq: renames } } } } : undefined),
+      waterfall: Object.assign(async () => {}, { call: async () => [] }),
+    },
+    titles: { invalidate() {} },
+    mutationLease: undefined,
+  }
+  const first = await host.handleMethod('session-rename', { sessionId: 's1', title: 'T', expectedRevision: 0 }, runtime)
+  assert.equal(first.ok, true)
+  assert.equal(first.revision, 1)
+  assert.equal(renames, 1)
+  const stale = await host.handleMethod('session-rename', { sessionId: 's1', title: 'T2', expectedRevision: 0 }, runtime)
+  assert.equal(stale.ok, false)
+  assert.equal(stale.code, 'version-conflict')
+  assert.equal(stale.revision, 1)
+  assert.equal(renames, 1)
+  const moveStale = await host.handleMethod('session-move-workspace', { sessionId: 's1', targetWorkspaceId: 'w1', expectedRevision: 0 }, runtime)
+  assert.equal(moveStale.ok, false)
+  assert.equal(moveStale.code, 'version-conflict')
+  assert.equal(moveStale.revision, 1)
+  const bad = await host.handleMethod('session-rename', { sessionId: 's1', title: 'T', expectedRevision: -1 }, runtime)
+  assert.equal(bad.ok, false)
+  const next = await host.handleMethod('session-rename', { sessionId: 's1', title: 'T3', expectedRevision: 1 }, runtime)
+  assert.equal(next.ok, true)
+  assert.equal(next.revision, 2)
+  assert.equal(renames, 2)
+  assert.equal(JSON.parse(readFileSync(join(home, 'storages', 'spiral-dispatcher-revision.json'), 'utf8')).revision, 2)
+})
+
+test('client bundle: optimistic version rename/move отправляет expectedRevision и помнит revision', () => {
+  const s = readFileSync(clientPath, 'utf8')
+  assert.match(s, /function callRevisionMutation/)
+  assert.match(s, /expectedRevision: lastCatalogRevision/)
+  assert.match(s, /callRevisionMutation\("session-rename"/)
+  assert.ok((s.match(/callRevisionMutation\("session-move-batch"/g) || []).length >= 3, 'все move-вызовы через revision')
+  assert.match(s, /rememberRevision\(await callHostAny\(method, body\)\)/)
+})
