@@ -41,11 +41,11 @@ window.__ModuleLoader__.load({
       async function reopen() {
         setBusy(true); setError(''); setMessage('')
         try {
+          const workspace = actions.workspace
+          if (!workspace || typeof workspace.startSession !== 'function') throw new Error('uiWorkspace недоступен')
           const r = await fetch(API + '/make', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sessionId: sid, target: 'docs' }) })
           const j = await r.json()
           if (!r.ok || !j.ok) throw new Error(j.message || j.error || ('HTTP ' + r.status))
-          const workspace = actions.workspace
-          if (!workspace || typeof workspace.startSession !== 'function') throw new Error('uiWorkspace недоступен')
           workspace.startSession(undefined, { clearPreviousDraft: true, prompt: j.prompt })
           setMessage('Новая сессия открыта; промт из handoff уже в поле ввода — нажмите Enter. Файл: ' + j.path)
         } catch (e) { setError(String(e.message || e)) } finally { setBusy(false) }
@@ -57,13 +57,13 @@ window.__ModuleLoader__.load({
           h('p', { style: S.lead }, 'Лайфхак: 1 вопрос = 1 сессия (1–3 шага). Длинная сессия умножает цену каждого шага — переносите этап в новую сессию с коротким handoff.'),
           h('div', { style: S.box },
             many ? 'Похоже, сессия уже длинная — хороший момент перейти.' : 'Можно переходить в любой момент: старый контекст не потащится.',
-            info ? h('div', { style: S.lead }, `Контекст: ${info.contextPct || 0}% · кэш: ${info.cachePct || 0}% · экономия за шаг: ${info.savingsPerStep || 0} ток. (5 шагов: ${info.savingsNext5 || 0}) · сообщений: ${info.messages || 0} · запросов: ${info.requests || 0}`) : null,
+            info ? h('div', { style: S.lead }, `Контекст: ${info.contextPct || 0}% · кэш: ${info.cachePct || 0}% · экономия за шаг: ${info.savingsPerStep || 0} ток. (5 шагов: ${info.savingsNext5 || 0}) · сообщений: ${info.messages || 0} · запросов: ${info.requests || 0} · сжатий: ${info.compactions || 0}`) : null,
           ),
           h('button', { type: 'button', style: S.button, disabled: busy, onClick: reopen }, busy ? 'Готовлю handoff…' : 'Сделать переход'),
           message ? h('div', { style: S.status }, message) : null,
           error ? h('div', { style: S.error }, error) : null,
           h('div', { style: S.status }, 'Handoff — карточка ≤40 строк в docs/sessions/YYYY-MM-DD-<тема>.md (проходит check-session-card); короткий промт «Прочитай файл … и продолжай» вставляется в новую сессию. Метрика — из журнала сессии (usage + contextWindow): DSH не отдаёт /context/token-meter. Модель — только если включена галка localAiHandoff (таймаут 12 с, иначе фолбэк).'),
-          h('div', { style: S.status }, 'Плагин @stratum/session-handoff 0.2.5'),
+          h('div', { style: S.status }, 'Плагин @stratum/session-handoff 0.2.6'),
         ),
       )
     }
@@ -94,11 +94,11 @@ window.__ModuleLoader__.load({
       async function go() {
         setBusy(true); setError(''); setMessage('')
         try {
+          const workspace = actions.workspace
+          if (!workspace || typeof workspace.startSession !== 'function') throw new Error('uiWorkspace недоступен')
           const r = await fetch(API + '/make', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sessionId: sid, target: 'docs' }) })
           const j = await r.json()
           if (!r.ok || !j.ok) throw new Error(j.message || j.error || ('HTTP ' + r.status))
-          const workspace = actions.workspace
-          if (!workspace || typeof workspace.startSession !== 'function') throw new Error('uiWorkspace недоступен')
           workspace.startSession(undefined, { clearPreviousDraft: true, prompt: j.prompt })
           setMessage('Новая сессия открыта; промт из handoff уже в поле ввода — нажмите Enter. Файл: ' + j.path)
         } catch (e) { setError(String(e.message || e)) } finally { setBusy(false) }
@@ -114,15 +114,17 @@ window.__ModuleLoader__.load({
         ? `контекст ${info.contextPct || 0}% (${fmtTokens(info.pressure)} / ${fmtTokens(info.contextWindow)})`
         : info.reason === 'window-tokens' || info.reason === 'window-tokens-nudge'
           ? `токены ${fmtTokens(info.pressure)} / ${fmtTokens(info.contextWindow)}`
-          : info.reason === 'requests'
-            ? `${info.requests || 0} запросов при ${fmtTokens(info.pressure)} ток.`
+          : info.reason === 'compacted'
+            ? `контекст уже сжимался (${info.compactions || 1})`
+            : info.reason === 'requests'
+              ? `${info.requests || 0} запросов при ${fmtTokens(info.pressure)} ток.`
             : info.reason === 'savings'
               ? `экономия ≈ ${fmtTokens(info.savingsPerStep)} ток./шаг`
               : ''
       const headline = verdict === 'time' ? 'пора переносить' : verdict === 'nudge' ? 'скоро переносить' : verdict === 'savings' ? 'выгодно перенести' : ''
       const text = headline ? headline + (why ? ': ' + why : '') : ''
       const actionable = verdict === 'time' || verdict === 'savings'
-      const tip = `Контекст ${info.contextPct || 0}% (${fmtTokens(info.pressure)} / ${fmtTokens(info.contextWindow)}) · попадание в кеш ${info.cachePct || 0}% · экономия ≈ ${fmtTokens(info.savingsPerStep)} ток./шаг (5 шагов: ${fmtTokens(info.savingsNext5)}) · порог переноса ${tickPct}%${why ? ' · причина: ' + why : ''}. Переход по кнопке, сам по себе не запускается. Источник метрики: журнал сессии (usage/contextWindow); /context/token-meter в DSH недоступен.`
+      const tip = `Контекст ${info.contextPct || 0}% (${fmtTokens(info.pressure)} / ${fmtTokens(info.contextWindow)}) · попадание в кеш ${info.cachePct || 0}% · экономия ≈ ${fmtTokens(info.savingsPerStep)} ток./шаг (5 шагов: ${fmtTokens(info.savingsNext5)}) · порог переноса ${tickPct}% · сжатий контекста: ${info.compactions || 0}${why ? ' · причина: ' + why : ''}. Переход по кнопке, сам по себе не запускается. Источник метрики: журнал сессии (usage/contextWindow); /context/token-meter в DSH недоступен.`
       return h('div', { role: actionable ? 'status' : undefined, 'data-session-budget': 'true', 'data-handoff-bar': 'true', style: S.banner, title: tip },
         h('span', { style: S.bar, 'aria-hidden': 'true' },
           h('span', { style: { ...S.barFill, width: barPct + '%' } }),

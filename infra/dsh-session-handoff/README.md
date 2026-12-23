@@ -1,4 +1,4 @@
-# @stratum/session-handoff 0.2.2
+# @stratum/session-handoff 0.2.6
 
 Кнопка «Переход» в сайдбаре DSH: напоминает, что короткая сессия (1 вопрос —
 1–3 шага) дешевле, собирает handoff ≤40 строк из последнего диалога и долгов,
@@ -12,3 +12,5 @@
 - **Локальная ИИ (0.2.1):** если в `var/token-tweaks.json` включены `localAiEnabled` и `localAiHandoff`, `makeHandoff` делает необязательный черновик «Что сделано» через qwen2.5:1.5b с таймаутом 12 с (num_predict 80); при сбое/выключенной галке — детерминированный handoff.
 - **Бюджет сессии (0.2.2):** `state` читает `assistant/message.data.usage` (последний шаг) и `request/context.data.contextWindow`; `pressure = inputTokens + cacheReadTokens + cacheWriteTokens`, `contextPct = pressure / contextWindow * 100`, `cachePct = cacheReadTokens / pressure * 100`, `savingsPerStep = max(0, pressure − 26000)`, `savingsNext5 = savingsPerStep * 5`. Рамка в `conversation.composer.dock` (id `session-handoff-budget`, опрос раз в 15 с) появляется при `contextPct ≥ 65%` ИЛИ (`requests ≥ 25` и `pressure ≥ 80 000`) ИЛИ `savingsPerStep ≥ 60 000`; кнопка «Сделать handoff и перейти».
 - Тесты: `node --test test/*.test.mjs`.
+
+**0.2.6 (23.12.2026):** сообщения в handoff — только реальные пользовательские (source.kind user/без source), инъекции агента/цели/времени/сжатия не попадают в «Цель» и счётчик; считаются turn/start, шаги с usage и сжатия контекста (compact-checkpoint). Сжатие контекста — самостоятельный firm-триггер `verdict=time` (`reason=compacted`), поэтому индикатор не исчезает после авто-сжатия DSH; `requests>=25` работает и после сжатия. Кнопка в клиенте проверяет uiWorkspace до POST /make (нет orphan-карточки).

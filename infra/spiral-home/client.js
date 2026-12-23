@@ -1375,16 +1375,16 @@ window.__ModuleLoader__.load({
       async function reopen() {
         setBusy(true); setError(''); setMessage('')
         try {
-          const j = await postJson('/api/stratum-session-handoff/make', { sessionId: sid, target: 'docs' })
           if (!actions.startSessionPrompt) throw new Error('uiWorkspace недоступен')
+          const j = await postJson('/api/stratum-session-handoff/make', { sessionId: sid, target: 'docs' })
           actions.startSessionPrompt(j.prompt)
           setMessage('Новая сессия открыта; промт из handoff уже в поле ввода — нажмите Enter. Файл: ' + j.path)
         } catch (err) { setError(err.message) } finally { setBusy(false) }
       }
       const many = info && (info.reminder || info.messages >= 3 || info.requests >= 12)
       const threshold = info && info.thresholdPct ? info.thresholdPct : 65
-      const why = info && info.reason === 'context' ? `контекст ${info.contextPct || 0}% (порог ${threshold}%)` : info && info.reason === 'window-tokens' ? `токены ${info.pressure || 0} / ${info.contextWindow || 0}` : info && info.reason === 'requests' ? `${info.requests || 0} запросов при ${info.pressure || 0} ток.` : info && info.reason === 'savings' ? `экономия ≈ ${info.savingsPerStep || 0} ток./шаг` : ''
-      const budget = info ? `Контекст: ${info.contextPct || 0}% (${info.pressure || 0} / ${info.contextWindow || 0} ток., порог ${threshold}%) · кэш ${info.cachePct || 0}% · сообщений ${info.messages || 0} · запросов ${info.requests || 0}` : ''
+      const why = info && info.reason === 'context' ? `контекст ${info.contextPct || 0}% (порог ${threshold}%)` : info && info.reason === 'window-tokens' ? `токены ${info.pressure || 0} / ${info.contextWindow || 0}` : info && info.reason === 'compacted' ? `контекст уже сжимался (${info.compactions || 1})` : info && info.reason === 'requests' ? `${info.requests || 0} запросов при ${info.pressure || 0} ток.` : info && info.reason === 'savings' ? `экономия ≈ ${info.savingsPerStep || 0} ток./шаг` : ''
+      const budget = info ? `Контекст: ${info.contextPct || 0}% (${info.pressure || 0} / ${info.contextWindow || 0} ток., порог ${threshold}%) · кэш ${info.cachePct || 0}% · сообщений ${info.messages || 0} · запросов ${info.requests || 0} · сжатий ${info.compactions || 0}` : ''
       return h('section', { style: S.section, 'data-spiral-handoff': true },
         h('h2', { style: S.h2 }, 'Переход'),
         h('p', { style: S.meta }, 'Лайфхак: 1 вопрос = 1 сессия (1–3 шага). Переносите этап в новую сессию коротким handoff — старый контекст не потащится.'),
