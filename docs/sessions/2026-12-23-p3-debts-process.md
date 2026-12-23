@@ -3,8 +3,8 @@ topic: P3 — закрытие S-2026-12-0090 (гейт R-27) и S-2026-12-0091 
 branch: fix/p3-debts-process-67
 worktree: .worktrees/p3-debts-process-67
 pr: #1231
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -23,7 +23,7 @@ S-0090 не требовал нового кода — гейт уже влит 
 ## Проверки
 - `node --test scripts/portal-sync.test.mjs scripts/session-blocks-check.test.mjs scripts/session-close.test.mjs` — 36/36; `node scripts/portal-sync.mjs --check --files scripts/spiral-event.mjs`; `pr-ready --scope=own`, `check-secrets.sh`, `links-check.mjs`, `check-session-card.mjs --all`, `change-record --check` — чисто.
 ## Публикация
-нет
+44b3182c
 ## Дифф
 scripts/{portal-sync.mjs,portal-sync.test.mjs}; docs/{program/plan.json,backlog.md,sessions/2026-12-23-p3-debts-process.md,sessions/active.md}.
 ## Долги
