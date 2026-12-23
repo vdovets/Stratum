@@ -668,3 +668,7 @@ E6.22: консольные проверки четырёх обёрток пе�
 - `financeClassShare`: непрайсованный класс → `null` → «—» в кольцах и таблице (не 0 %); `POST /api/stratum-spiral-home/finance/refresh` пересобирает `var/finance/snapshot.json` атомарно и сбрасывает кэш; в «Финансах» кнопка «Пересобрать снимок» и подсказка при устаревании >15 мин.
 - Балансы DeepSeek и OpenRouter — параллельно (`Promise.all`), ошибка одного не роняет снимок/второй; `readSessionsRanges` читает и распаковывает файлы сессий один раз при `topups`; `docs/finance-plugin.md`, тесты Spiral Home + finance 140/140.
 
+## Spiral Home 0.21.0: синхронизация manifest/openapi (23.12.2026)
+- `infra/spiral-home/api/manifest.json` и `api/openapi.json` обновлены с 0.20.0 до 0.21.0 вместе с package.json.
+- Причина: API v1-каталог читает `api/manifest.json`, и `verify-stratum-live` сравнивает его версию с `package.json`; при расхождении live-выкладка откатывается.
+- После мержа — переустановка Spiral Home 0.21.0 с бэкапом и рестарт DSH с guard/verify; тесты api-v1 и state зелёные.
