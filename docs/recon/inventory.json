@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:12:07.114Z",
+  "generatedAt": "2026-12-23T07:12:48.984Z",
   "commit": "44b3182c",
   "totals": {
     "files": 2630,
-    "bytes": 24566050,
+    "bytes": 24566052,
     "byType": {
       "docs": 1221,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9029505,
+      "docs": 9029507,
       "other": 226715,
       "config": 887630,
       "code": 6096415,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "db4e996158b91a7a2ac0e8a9cfd5dc99eb40e6378fcb45c2eaa5787231497a94"
+    "hash": "495645c05dbc112ca203644776ba2514b09c871d29bc3aa8fbd34f2206e9da72"
   },
   "modules": [
     {
@@ -6683,8 +6683,8 @@
     {
       "path": "docs/sessions/2026-12-23-p3-debts-process-close.md",
       "type": "docs",
-      "bytes": 2281,
-      "sha256": "7462d027dc56ff8e037ff2ce461833805f8a2cd6b0ea838316a85663e5894e3f"
+      "bytes": 2283,
+      "sha256": "4ae63a4611e3fdabfb689fdb20c2be963b70a985f4c18bd466674138265a2f98"
     },
     {
       "path": "docs/sessions/2026-12-23-p3-debts-process.md",

@@ -2,7 +2,7 @@
 topic: Закрытие карточки P3-долгов процесса (S-0090, S-0091)
 branch: docs/p3-debts-process-close-68
 worktree: .worktrees/p3-debts-process-close-68
-pr: —
+pr: #1232
 status: handoff
 state: waiting
 last-touched: 2026-12-23
