@@ -15,7 +15,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Цель и контракт
 Оформить `notes-confirm-handshake`: кандидаты в память не являются правилами, `localStorage` не граница доверия; зафиксировать условие, при котором обязателен серверный handshake.
 ## Сделано
-- `docs/decisions/2026-12-23-notes-confirm-boundary.md`: решение + fail-closed условие для будущего пути «кандидат → правило» (аутентифицированный серверный one-shot, подтверждение вне браузера, существующие promoted — неподтверждены).
+- `docs/notes-confirm-boundary.md`: решение + fail-closed условие для будущего пути «кандидат → правило» (аутентифицированный серверный one-shot, подтверждение вне браузера, существующие promoted — неподтверждены).
 - `infra/spiral-notes/README.md`, `docs/portal/plugins.md`: граница описана; `notes.test.mjs` проверяет, что host пуст (нет candidates/localStorage/promoted/rule) и клиент без fetch; решение содержит «серверный handshake» и fail-closed.
 - `docs/program/plan.json`: долг `notes-confirm-handshake` → done (условно, по решению); pulse/updated.
 ## Сомнения
@@ -25,7 +25,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Публикация
 нет
 ## Дифф
-docs/{decisions/2026-12-23-notes-confirm-boundary.md,portal/plugins.md,program/plan.json,sessions/2026-12-23-notes-confirm-boundary.md}; infra/spiral-notes/{README.md,test/notes.test.mjs}.
+docs/{notes-confirm-boundary.md,portal/plugins.md,program/plan.json,sessions/2026-12-23-notes-confirm-boundary.md}; infra/spiral-notes/{README.md,test/notes.test.mjs}.
 ## Долги
 - нет
 проверено: 2026-12-23, `node --test infra/spiral-notes/test/notes.test.mjs`.

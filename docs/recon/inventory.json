@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:52:25.216Z",
+  "generatedAt": "2026-12-23T07:53:21.620Z",
   "commit": "691806b4",
   "totals": {
     "files": 2639,
-    "bytes": 24625113,
+    "bytes": 24624987,
     "byType": {
       "docs": 1229,
       "other": 36,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9061667,
+      "docs": 9061583,
       "other": 226715,
-      "config": 902182,
+      "config": 902161,
       "code": 6100229,
-      "tests": 1887893,
+      "tests": 1887872,
       "assets": 5820420,
       "data": 170180,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5e1a772b2029c3c334e0def0649d7ee5421d6fcf70b76349c4acb97ca8ea2973"
+    "hash": "6539ed18f96aaaaa6c90cd59e52bfb8a706e34e74c9ed6a1edb68b675b353b9a"
   },
   "modules": [
     {
@@ -284,8 +284,8 @@
       "description": "Notes from selected text in DSH sessions, stored locally per session",
       "status": "🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 39202,
-      "hash": "6b614390f3b1b3201b780a9990f68a4da6b8b803176c314e7a176ecea3e246d6",
+      "bytes": 39160,
+      "hash": "02292407b2accbdda72054d0cbfc36b9328c9f82cd87f2dbc1c0496ad7f323e8",
       "source": "package"
     },
     {
@@ -1123,12 +1123,6 @@
       "type": "docs",
       "bytes": 9248,
       "sha256": "60c85a569a2ca8df1a4e0b076254b89f876ff6d9f31263f9d841bb22a4e42f60"
-    },
-    {
-      "path": "docs/decisions/2026-12-23-notes-confirm-boundary.md",
-      "type": "docs",
-      "bytes": 3357,
-      "sha256": "42289588b4c9f786a724281f0224597d9445013335655d72936070f0770bc884"
     },
     {
       "path": "docs/decisions/TEMPLATE.md",
@@ -2925,6 +2919,12 @@
       "sha256": "4c058ada5a8680480f87ebf1c4216749d4efdddab6e1c5764b3b9fcadd273b1c"
     },
     {
+      "path": "docs/notes-confirm-boundary.md",
+      "type": "docs",
+      "bytes": 3357,
+      "sha256": "42289588b4c9f786a724281f0224597d9445013335655d72936070f0770bc884"
+    },
+    {
       "path": "docs/npm-upstream-keepalive.md",
       "type": "docs",
       "bytes": 8911,
@@ -3353,8 +3353,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 141692,
-      "sha256": "3bc80295fd2c6c3ca776a9c8332e76579838233e3f039539ebc46bd94e76a961"
+      "bytes": 141671,
+      "sha256": "de9e467573cb23e9b4a641126c2df44ae5538ef457694266d184a2f5d970d9a3"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3515,8 +3515,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 105215,
-      "sha256": "1f49839daa54832517312c9b816d7068a6ec6875d5fe848509dbe084d5c57000"
+      "bytes": 105194,
+      "sha256": "9c82e796e6a95c2f28e9c26478938d1d67e8906a4b0aa3eca0f26923c5db9e3d"
     },
     {
       "path": "docs/program/README.md",
@@ -6719,8 +6719,8 @@
     {
       "path": "docs/sessions/2026-12-23-notes-confirm-boundary.md",
       "type": "docs",
-      "bytes": 3773,
-      "sha256": "5513c20c0070cde102be7590ff916b5472a56d763cb0cd9daeb99adc41703aac"
+      "bytes": 3731,
+      "sha256": "62aa61484b541b8eedeb2e7acf43a69c7c5f7ad9c4fd730624b63509f5ee9c3b"
     },
     {
       "path": "docs/sessions/2026-12-23-notes-locks-close.md",
@@ -11039,14 +11039,14 @@
     {
       "path": "infra/spiral-notes/README.md",
       "type": "docs",
-      "bytes": 1494,
-      "sha256": "a89b7443c1f268493a78891ecc69f5f4135e145c5e6f85bdfa139b002fb9a7b4"
+      "bytes": 1473,
+      "sha256": "a06317602448ddfe5942b2316e04e8d9f6c14c490af5a2d7eb60017d1fc2612a"
     },
     {
       "path": "infra/spiral-notes/test/notes.test.mjs",
       "type": "tests",
-      "bytes": 9804,
-      "sha256": "176df809572be7d6f7b1df1febcd4b5d2a2fc461ad66d95c70c9e205fe90d8e5"
+      "bytes": 9783,
+      "sha256": "de21bb600bd100b50aabec649ef1d8fa86d993de7721056bfad4b8fc1ceac4d2"
     },
     {
       "path": "infra/spiral-site/docker-compose.yml",

@@ -187,7 +187,7 @@ test('candidates boundary: host half has no consumer/localStorage and decision r
   for (const banned of ['stratum-notes-candidates', 'localStorage', 'promoted', 'candidate', 'rule']) {
     assert.ok(!host.includes(banned), 'host must stay read-free: ' + banned)
   }
-  const decision = read('../../docs/decisions/2026-12-23-notes-confirm-boundary.md')
+  const decision = read('../../docs/notes-confirm-boundary.md')
   assert.match(decision, /серверный handshake/)
   assert.match(decision, /fail-closed/)
   const client = read('client.js')
