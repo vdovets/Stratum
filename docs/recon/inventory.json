@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:24:51.824Z",
-  "commit": "d7cc997f",
+  "generatedAt": "2026-12-23T07:28:41.301Z",
+  "commit": "1b871ba1",
   "totals": {
-    "files": 2632,
-    "bytes": 24587345,
+    "files": 2633,
+    "bytes": 24589379,
     "byType": {
-      "docs": 1222,
+      "docs": 1223,
       "other": 36,
       "config": 305,
       "code": 535,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9035880,
+      "docs": 9037914,
       "other": 226715,
       "config": 901394,
       "code": 6096415,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "de1a8f29ee600d063f19f9732e6abd4c0150c2682be905d192a6dab93272fdcf"
+    "hash": "f5f7b6cff56df4345a369fe9c6dc63690844336d962ea6756cbde00e8e9b620a"
   },
   "modules": [
     {
@@ -6663,10 +6663,16 @@
       "sha256": "575b4848fdc21d087c3fc36d97846c98914e55d4363b342b370babef0ca40462"
     },
     {
+      "path": "docs/sessions/2026-12-23-e2-guards-marks-close.md",
+      "type": "docs",
+      "bytes": 2236,
+      "sha256": "b9826b3b3be11357540681a31416307bcc4e601186ea0b9c75672212771c560f"
+    },
+    {
       "path": "docs/sessions/2026-12-23-e2-guards-marks.md",
       "type": "docs",
-      "bytes": 4350,
-      "sha256": "48e654e739aff7fa825d7f7f8ece0be67cc511f5d679d1ea0c83603cca09564e"
+      "bytes": 4349,
+      "sha256": "202cb36ed30daafa441f84d19f4841d14cf79f27c9d889a81d93fb64efa87fcc"
     },
     {
       "path": "docs/sessions/2026-12-23-e2-guards-projections-close.md",
@@ -6719,8 +6725,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2265,
-      "sha256": "58c7033e614e3db02b1c3ea454dbd93c071a065d75682c5d45d4cdac40b56f54"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",

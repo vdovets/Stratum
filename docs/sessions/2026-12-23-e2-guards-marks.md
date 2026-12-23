@@ -3,8 +3,8 @@ topic: E2.4.3 — замер 10 реальных сессий и закрыти�
 branch: feat/e2-guards-marks-69
 worktree: .worktrees/e2-guards-marks-69
 pr: #1233
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node -e` проверка `e2-guards-marks.json` (10 сессий, totals=10; 127/604/34/9/1/0/6/7941/1785); `node scripts/change-record.mjs --check`; `pr-ready --scope=own`, `check-secrets.sh`, `links-check.mjs`, `check-session-card.mjs --all`, `inventory --check` — чисто.
 ## Публикация
-нет
+1b871ba1
 ## Дифф
 docs/{experiments/e2-guards-marks.json,experiments/e2-guards.md,changes/2026-12-14-e2-guards.json,portal/plugins.md,program/plan.json,sessions/2026-12-14-e2-guards.md,sessions/2026-12-23-e2-guards-marks.md,sessions/active.md}; ledger вне git.
 ## Долги
