@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T06:44:39.211Z",
+  "generatedAt": "2026-12-23T06:45:14.205Z",
   "commit": "68775788",
   "totals": {
     "files": 2625,
-    "bytes": 24541301,
+    "bytes": 24541305,
     "byType": {
       "docs": 1216,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9011157,
+      "docs": 9011161,
       "other": 226715,
       "config": 886539,
       "code": 6093635,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "71c136b515150ab31ede9ee82da07c019cfe528e2f2a55927faec0a9c1725443"
+    "hash": "6c789fdb01cc939a1c5acd4ef862020e11b012aff551e96e489ae29dceae1ce9"
   },
   "modules": [
     {
@@ -6659,8 +6659,8 @@
     {
       "path": "docs/sessions/2026-12-23-e2-guards-projections.md",
       "type": "docs",
-      "bytes": 3903,
-      "sha256": "0d68bbdea9e398cab2d83e58b4c97a5447ac4e36625ecc739dad8b29370453ee"
+      "bytes": 3905,
+      "sha256": "92e03a8746ce2cd685526edd2b30ee543696b2465c1a8eebdec393b580ac6d80"
     },
     {
       "path": "docs/sessions/2026-12-23-p3-translations-ui.md",
@@ -6677,8 +6677,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2246,
-      "sha256": "501c9888608e37fe1a127433687ad186d4b46f2fe924e874cfcd8034d6c3f780"
+      "bytes": 2248,
+      "sha256": "becafc4206acf447b2190c7529b497dc84453cb2e47035dfa674c3d33553491d"
     },
     {
       "path": "docs/share-sheet-ios.md",

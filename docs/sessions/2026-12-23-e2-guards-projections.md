@@ -2,7 +2,7 @@
 topic: E2.4.3 — автопроверка проекций change record
 branch: feat/e2-guards-projections-63
 worktree: .worktrees/e2-guards-projections-63
-pr: —
+pr: #1227
 status: в работе
 state: active
 last-touched: 2026-12-23
