@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:49:51.844Z",
-  "commit": "18f32b29",
+  "generatedAt": "2026-12-23T07:55:04.241Z",
+  "commit": "691806b4",
   "totals": {
-    "files": 2637,
-    "bytes": 24615839,
+    "files": 2639,
+    "bytes": 24625922,
     "byType": {
-      "docs": 1227,
+      "docs": 1229,
       "other": 36,
       "config": 305,
       "code": 535,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9053493,
+      "docs": 9062518,
       "other": 226715,
-      "config": 901721,
+      "config": 902161,
       "code": 6100229,
-      "tests": 1887254,
+      "tests": 1887872,
       "assets": 5820420,
       "data": 170180,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4d697e25bda63434f0194231a77360df691c2f385ede7b550e51f0358f203d9d"
+    "hash": "a6ef7af15d637f73a53e8d1f69af80b0e67831c9639f8556a2c29ad6e7984304"
   },
   "modules": [
     {
@@ -284,8 +284,8 @@
       "description": "Notes from selected text in DSH sessions, stored locally per session",
       "status": "🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 38073,
-      "hash": "8004582a2188bcd13bc7c93c2d07243a22fc1268aade35120a2e715ed3d0c0e3",
+      "bytes": 39160,
+      "hash": "02292407b2accbdda72054d0cbfc36b9328c9f82cd87f2dbc1c0496ad7f323e8",
       "source": "package"
     },
     {
@@ -2919,6 +2919,12 @@
       "sha256": "4c058ada5a8680480f87ebf1c4216749d4efdddab6e1c5764b3b9fcadd273b1c"
     },
     {
+      "path": "docs/notes-confirm-boundary.md",
+      "type": "docs",
+      "bytes": 3357,
+      "sha256": "42289588b4c9f786a724281f0224597d9445013335655d72936070f0770bc884"
+    },
+    {
       "path": "docs/npm-upstream-keepalive.md",
       "type": "docs",
       "bytes": 8911,
@@ -3347,8 +3353,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 141361,
-      "sha256": "f61feef35b88587bb89683a3bf53ba7f409c66378061005d705fcae48336b9fb"
+      "bytes": 142602,
+      "sha256": "6cecb574849d495fae14d9a25ed8e06624da55a6e7ca68a9ebbb637ca4569765"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3509,8 +3515,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 104754,
-      "sha256": "dd09b9a1da0b63af899e3673da522ce0ef0d5610e583e1c8f61fb8609027ca54"
+      "bytes": 105194,
+      "sha256": "9c82e796e6a95c2f28e9c26478938d1d67e8906a4b0aa3eca0f26923c5db9e3d"
     },
     {
       "path": "docs/program/README.md",
@@ -6711,6 +6717,12 @@
       "sha256": "05972a57a998edec2f0b3445156cac16d403098089456d9c387aed78fb8f4c24"
     },
     {
+      "path": "docs/sessions/2026-12-23-notes-confirm-boundary.md",
+      "type": "docs",
+      "bytes": 3733,
+      "sha256": "14d3d5027ec7422f0d26c182e25815374176bb043b2fe09d4c98a8f6a5eac728"
+    },
+    {
       "path": "docs/sessions/2026-12-23-notes-locks-close.md",
       "type": "docs",
       "bytes": 3188,
@@ -6749,8 +6761,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2064,
-      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
+      "bytes": 2289,
+      "sha256": "4025770ee7e248f1e8cbafb18e67b679defe5ab533e3622706447188214cb2fb"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11027,14 +11039,14 @@
     {
       "path": "infra/spiral-notes/README.md",
       "type": "docs",
-      "bytes": 1004,
-      "sha256": "534d39ebb3504b61d5ae3c889856e7c2a49b465a00e433c6ba6531d248ba9da3"
+      "bytes": 1473,
+      "sha256": "a06317602448ddfe5942b2316e04e8d9f6c14c490af5a2d7eb60017d1fc2612a"
     },
     {
       "path": "infra/spiral-notes/test/notes.test.mjs",
       "type": "tests",
-      "bytes": 9165,
-      "sha256": "fd28a4ebafc05ca21efce4a15d969e32422f64b3f92b3b0399307d8491106796"
+      "bytes": 9783,
+      "sha256": "de21bb600bd100b50aabec649ef1d8fa86d993de7721056bfad4b8fc1ceac4d2"
     },
     {
       "path": "infra/spiral-site/docker-compose.yml",
