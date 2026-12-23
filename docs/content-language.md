@@ -51,5 +51,5 @@ node --test scripts/content-lang.test.mjs scripts/memory-search.test.mjs
 
 
 ## Экран переводов и сегментация (23.12.2026)
-- Spiral Home 0.18.0: в снимке «Памяти» тип content-lang содержит `translations` — source, translation, lang, статус ok/stale/missing, причина, markedAt (только пути/метаданные, не тексты); UI показывает таблицу «Переводы».
+- Spiral Home 0.18.0 (live в составе 0.19.0): в снимке «Памяти» тип content-lang содержит `translations` — source, translation, lang, статус ok/stale/missing, причина, markedAt (только пути/метаданные, не тексты); UI показывает таблицу «Переводы».
 - BM25 `tokenize` для Han: словарная сегментация `segmentHan` по встроенному `CJK_DICTIONARY`, фолбэк — биграммы.
