@@ -2,7 +2,7 @@
 topic: Закрытие карточки finance-p3 (Spiral Home 0.21.0 live)
 branch: docs/finance-p3-close-73
 worktree: .worktrees/finance-p3-close-73
-pr: —
+pr: #1237
 status: handoff
 state: waiting
 last-touched: 2026-12-23

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:49:18.526Z",
+  "generatedAt": "2026-12-23T07:49:51.844Z",
   "commit": "18f32b29",
   "totals": {
     "files": 2637,
-    "bytes": 24615837,
+    "bytes": 24615839,
     "byType": {
       "docs": 1227,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9053491,
+      "docs": 9053493,
       "other": 226715,
       "config": 901721,
       "code": 6100229,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "c3e1100e458f12b3bee79f64bdd78a571ccae90b963ff687a34a2877ba2bc85c"
+    "hash": "4d697e25bda63434f0194231a77360df691c2f385ede7b550e51f0358f203d9d"
   },
   "modules": [
     {
@@ -6695,8 +6695,8 @@
     {
       "path": "docs/sessions/2026-12-23-finance-p3-close.md",
       "type": "docs",
-      "bytes": 2773,
-      "sha256": "9231ce51a9d86638ec09038bbe4d824ba61f999e85307062338ca84a9d0db04a"
+      "bytes": 2775,
+      "sha256": "aafcf695c59a47975ac7d22b9f408e0f633a642ee409d964486c72d416eb1813"
     },
     {
       "path": "docs/sessions/2026-12-23-finance-p3-manifest-fix.md",
