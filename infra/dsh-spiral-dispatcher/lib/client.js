@@ -1621,9 +1621,23 @@ window.__ModuleLoader__.load({
 		* 路由、同一返回形状），保留调用面不迁移。
 		*/
 		const callSteward = callHostAny;
+		/** Ревизия мутаций Диспетчерской из последнего каталога/ответа хоста. */
+		let lastCatalogRevision;
+		/** Запомнить ревизию из ответа хоста (успех или version-conflict). */
+		function rememberRevision(res) {
+			if (res !== null && typeof res === "object" && typeof res.revision === "number") lastCatalogRevision = res.revision;
+			return res;
+		}
+		/** Мутация с optimistic version: шлёт ожидаемую ревизию и обновляет её из ответа. */
+		function callRevisionMutation(method, body) {
+			return callHostAny(method, {
+				...body,
+				...typeof lastCatalogRevision === "number" ? { expectedRevision: lastCatalogRevision } : {}
+			}).then(rememberRevision);
+		}
 		/** POST 到 items 形状的 fenced 方法（管理台语料 session-catalog 用）。 */
 		async function callStewardItems(method, body) {
-			const res = await callHostAny(method, body);
+			const res = rememberRevision(await callHostAny(method, body));
 			if (res.ok === true && Array.isArray(res.items)) return {
 				ok: true,
 				items: res.items
@@ -3845,7 +3859,7 @@ window.__ModuleLoader__.load({
 		* @returns 动作结果；`code` 供调用方判断能否降级。
 		*/
 		async function renameViaHostRoute(id, title) {
-			const res = await callHostAny("session-rename", {
+			const res = await callRevisionMutation("session-rename", {
 				sessionId: id,
 				title
 			});
@@ -4657,7 +4671,7 @@ window.__ModuleLoader__.load({
 				setMovePicker(null);
 				const requested = picker.sessionIds.length;
 				const targetTitle = picker.rows.find((row) => row.id === targetWorkspaceId)?.title ?? targetWorkspaceId;
-				callHostAny("session-move-batch", {
+				callRevisionMutation("session-move-batch", {
 					sessionIds: picker.sessionIds,
 					targetWorkspaceId
 				}).then((res) => {
@@ -6217,7 +6231,7 @@ window.__ModuleLoader__.load({
 			};
 			const pick = (row) => {
 				setRows(null);
-				callHostAny("session-move-batch", {
+				callRevisionMutation("session-move-batch", {
 					sessionIds: [sessionId],
 					targetWorkspaceId: row.id
 				}).then((res) => {
@@ -6510,7 +6524,7 @@ window.__ModuleLoader__.load({
 				const log = (msg) => {
 					console.warn(`[dsh-manage-session] ${msg}`);
 				};
-				const runMove = (sessionId, workspaceId) => callHostAny("session-move-batch", {
+				const runMove = (sessionId, workspaceId) => callRevisionMutation("session-move-batch", {
 					sessionIds: [sessionId],
 					targetWorkspaceId: workspaceId
 				}).then((res) => {

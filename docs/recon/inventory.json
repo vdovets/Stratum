@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T05:50:01.900Z",
-  "commit": "bc7b75b8",
+  "generatedAt": "2026-12-23T05:55:46.960Z",
+  "commit": "97e4128b",
   "totals": {
-    "files": 2615,
-    "bytes": 24437014,
+    "files": 2616,
+    "bytes": 24450296,
     "byType": {
-      "docs": 1207,
+      "docs": 1208,
       "other": 36,
       "config": 304,
       "code": 534,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8942469,
+      "docs": 8948915,
       "other": 226715,
-      "config": 883244,
-      "code": 6074350,
-      "tests": 1864965,
+      "config": 883337,
+      "code": 6078619,
+      "tests": 1867439,
       "assets": 5820420,
       "data": 169024,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "682535cb586ed83834ee3eba791710d67b3366b629e36c65e71de91b2fdc556e"
+    "hash": "658dbe10bac7747deb031a277f52aac52a98cd5f516dff70cdf67feccd3ed8b3"
   },
   "modules": [
     {
@@ -519,13 +519,13 @@
     {
       "id": "PL-40",
       "name": "@stratum/spiral-dispatcher",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "path": "infra/dsh-spiral-dispatcher",
       "description": "Диспетчерская DSH: очередь работ и консоль сессий (активные, архив, избранное, очистка, осмотр) на MIT-скелете dsh-manage-session; 0 токенов ИИ.",
       "status": "✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catalog 200/items 1203, favorites/health 200, старый API 405, works 5; `dsh-manage-session` удалён из профиля web; тесты 6/6 (Spiral 110/110, session-dispatcher 12/12 — 128/128)",
       "files": 75,
-      "bytes": 1459970,
-      "hash": "93c962c49fd8e18b060a5b6a078507ac1df819a92c8b5801cdedc3c75148cd92",
+      "bytes": 1467240,
+      "hash": "cfc237abecbcf723557d286e6ccf4355383fc8eeb10ab3017ccf90eebce94e1d",
       "source": "package"
     }
   ],
@@ -3323,8 +3323,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 132154,
-      "sha256": "918b0f3cd8a1b1ac2df84bd35b724cfb0faa9ffd3f633ef3ef34bd1ca0fbf163"
+      "bytes": 133670,
+      "sha256": "7d074bf763877b499872b19ce251934dc2eb215c28487d2324902bd5642ce5b3"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3485,8 +3485,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 99588,
-      "sha256": "202428bd425eb80597d9c9de71f527d92e1fa0289a0e36e6794ad1b05a55b0f9"
+      "bytes": 99681,
+      "sha256": "e53285ee56cde428821eb728385730a5d501f96aed02c78e1a483ca0c51c97a2"
     },
     {
       "path": "docs/program/README.md",
@@ -6615,6 +6615,12 @@
       "sha256": "b427778bed9eb130c4ecb323d32a1034f41c0d40e7b02dc837e470cf9634135a"
     },
     {
+      "path": "docs/sessions/2026-12-23-dispatcher-optimistic-rename.md",
+      "type": "docs",
+      "bytes": 4403,
+      "sha256": "c8732e881f5acb93d43b7b38339b26d4f550e8c8881ad8004fd227ca74b714b4"
+    },
+    {
       "path": "docs/sessions/2026-12-23-p3-translations-ui.md",
       "type": "docs",
       "bytes": 4867,
@@ -8394,7 +8400,7 @@
       "path": "infra/dsh-spiral-dispatcher/api/manifest.json",
       "type": "config",
       "bytes": 329,
-      "sha256": "92724638cb4dfc8121699013f4059bc1299bf8d8a821e5e8f9f0af95bedda395"
+      "sha256": "cc0ceb8b70d58b4d71d735edb74e8a61ae367f5f5e934b627623f83f2bc55cbc"
     },
     {
       "path": "infra/dsh-spiral-dispatcher/api/openapi.json",
@@ -8405,8 +8411,8 @@
     {
       "path": "infra/dsh-spiral-dispatcher/CHANGELOG.md",
       "type": "docs",
-      "bytes": 3733,
-      "sha256": "c4318fc962c55f24872921dd0d7a6a60f58e76f7f5583773d7fb296e890c0471"
+      "bytes": 4260,
+      "sha256": "ae61a13913b4540e093d80ab600d873fcb007a041eea7d35a103cfe85f5fc83d"
     },
     {
       "path": "infra/dsh-spiral-dispatcher/cordis.patch.yml",
@@ -8423,8 +8429,8 @@
     {
       "path": "infra/dsh-spiral-dispatcher/lib/client.js",
       "type": "code",
-      "bytes": 328224,
-      "sha256": "a7c0e16ff04ee71e79f7bfb3f2700856f738daab952d7595dc632e213c45acd4"
+      "bytes": 329082,
+      "sha256": "871147b502ac63e0ae112aa2cef94886efa4ff9d1b80efc28d42a6f07bd91f33"
     },
     {
       "path": "infra/dsh-spiral-dispatcher/lib/index.d.ts",
@@ -8435,8 +8441,8 @@
     {
       "path": "infra/dsh-spiral-dispatcher/lib/index.js",
       "type": "code",
-      "bytes": 239207,
-      "sha256": "a7f6531ca777aefe0b886d281051d39a637bebc23e6ca12a3748109e04fbd3c8"
+      "bytes": 242618,
+      "sha256": "3f7dc40de34bad7e43faf559a4e9d2b36b4bf5ce54921cb93d0103c61524bac7"
     },
     {
       "path": "infra/dsh-spiral-dispatcher/LICENSE",
@@ -8514,7 +8520,7 @@
       "path": "infra/dsh-spiral-dispatcher/package.json",
       "type": "config",
       "bytes": 4626,
-      "sha256": "899d85125eaa588af98655c10bdd97acb2e0249599cf309483b0b1693645fb7b"
+      "sha256": "cadc714ee62d27ecefffecfb6bf82db6ca6b81613d1ea94669003810498f22fb"
     },
     {
       "path": "infra/dsh-spiral-dispatcher/README.md",
@@ -8837,8 +8843,8 @@
     {
       "path": "infra/dsh-spiral-dispatcher/test/dispatcher.test.mjs",
       "type": "tests",
-      "bytes": 17467,
-      "sha256": "64828a54b6e6d4d83dc6004aaafe2b78a05f5a3d47234d0fb5cbcd881083a6e4"
+      "bytes": 19941,
+      "sha256": "c0d48d112b097e1f963fcb170fa1b7049a50d3cb9cedf49b8f92e97e3d54d5ab"
     },
     {
       "path": "infra/dsh-spiral-guards/CHANGELOG.md",
