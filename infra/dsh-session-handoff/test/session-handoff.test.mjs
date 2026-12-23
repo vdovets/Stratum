@@ -298,4 +298,23 @@ test('deriveNextStep: explicit label in assistant reply wins over goal, explicit
   assert.equal(deriveNextStep({ lastUser: 'п', lastAssistant: '**Следующий шаг:** X', next: 'Явный шаг' }), 'Явный шаг')
   assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Осталось два вопроса' }), 'Продолжить по цели сессии: просьба')
   assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '- Осталось: проверить лог' }), 'проверить лог')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'TODO: проверить' }), 'проверить')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Next step: deploy' }), 'deploy')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Следующий шаг: старый\nтекст\n**Следующий шаг:** финал' }), 'финал')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Следующий шаг выполнен' }), 'Продолжить по цели сессии: просьба')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '**Следующий шаг:**\n**Выложить**' }), 'Выложить')
+})
+
+test('makeHandoff: reads next label beyond 1200 chars of the last answer', async () => {
+  const { root, sessions } = setup()
+  const dir = join(sessions, '--workspace--', 'session-longnext')
+  mkdirSync(dir, { recursive: true })
+  const long = 'x'.repeat(1400) + '\n**Следующий шаг:** выложить 0.2.7'
+  const events = [
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'Длинная задача' }] } },
+    { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: long }] } } },
+  ]
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), zlib.zstdCompressSync(Buffer.from(events.map((x) => JSON.stringify(x)).join('\n') + '\n')))
+  const r = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-longnext', localAi: false })
+  assert.equal(r.restored.next, 'выложить 0.2.7')
 })

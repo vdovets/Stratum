@@ -8,7 +8,7 @@ state: active
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: не запускались
-приёмка: 0 вопросов — «Следующий шаг» handoff: явный next → метка в ответе → цель сессии; старый долг ledger не берётся; тесты 17/17
+приёмка: 0 вопросов — «Следующий шаг» handoff: явный next → последняя метка в ответе → цель сессии; старый долг ledger не берётся; тесты 18/18
 долгов заведено: 0 / в очереди: 0
 ---
 # Переход — «Следующий шаг» из сессии, а не старый долг — 2026-12-23
@@ -21,13 +21,13 @@ guards: не запускались
 ## Сомнения
 Если в последнем ответе нет явной метки и последняя просьба владельца короткая («продолжай»), «Следующий шаг» будет «Продолжить по цели сессии: …» — это лучше старого долга, но не замена смыслу; явный `next` из API/CLI всегда главнее.
 ## Проверки
-- `node --test infra/dsh-session-handoff/test/*.test.mjs` — 17/17; `node --check infra/dsh-session-handoff/index.js`; `pr-ready --scope=own`, `check-secrets.sh`, `check-session-card`, `links-check`.
+- `node --test infra/dsh-session-handoff/test/*.test.mjs` — 18/18; `node --check infra/dsh-session-handoff/index.js infra/dsh-session-handoff/client.js`; `pr-ready --scope=own`, `check-secrets.sh`, `check-session-card`, `links-check`.
 ## Публикация
 нет
 ## Дифф
 infra/dsh-session-handoff/{index.js,test/session-handoff.test.mjs,package.json,api/manifest.json,api/openapi.json,README.md,CHANGELOG.md}; docs/{portal/plugins.md,sessions/2026-12-23-handoff-next-step.md}.
 ## Долги
 - нет
-проверено: 2026-12-23, `node --test infra/dsh-session-handoff/test/*.test.mjs` (17/17).
+проверено: 2026-12-23, `node --test infra/dsh-session-handoff/test/*.test.mjs` (18/18).
 Простыми словами: новая сессия после кнопки перехода больше не уйдёт в старый чужой долг — «Следующий шаг» берётся из текущего разговора, а долги остаются списком отдельно.
 Без ИИ: тесты, разбор лога сессии и проверки — скриптами; ИИ — только правки и тексты.

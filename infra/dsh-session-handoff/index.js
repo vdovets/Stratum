@@ -163,18 +163,31 @@ export function openDebts(root) {
 
 function extractExplicitNext(assistant) {
   const raw = String(assistant || '').split(/\r?\n/)
-  const strong = /^(?:следующий\s+шаг|next\s+step|todo)(?=\s|[:—–-]|$)\s*[:—–-]?\s*(.*)$/i
-  const weak = /^(?:дальше|далее|что\s+дальше|осталось|остаётся)\s*[:—–-]\s*(.*)$/i
-  const headingOnly = /^(?:следующий\s+шаг|next\s+step|todo|дальше|далее|что\s+дальше|осталось|остаётся)$/i
-  for (let i = 0; i < raw.length; i += 1) {
-    const isHeading = /^\s*#{1,6}\s/.test(raw[i])
-    const line = raw[i].replace(/^\s*#{1,6}\s+/, '').replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/\*\*|__/g, '').trim()
-    const m = strong.exec(line) || weak.exec(line) || (isHeading && headingOnly.test(line) ? ['', ''] : null)
-    if (!m) continue
-    if (m[1] && m[1].trim()) return m[1].trim()
+  const withSep = /^(?:следующий\s+шаг|next\s+step|todo|дальше|далее|что\s+дальше|осталось|остаётся)\s*[:—–-]\s*(.*)$/i
+  const only = /^(?:следующий\s+шаг|next\s+step|todo|дальше|далее|что\s+дальше|осталось|остаётся)$/i
+  const clean = (s) => s.replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/\*\*|__/g, '').trim()
+  const following = (i) => {
     for (let j = i + 1; j < raw.length; j += 1) {
       if (/^\s*#{1,6}\s/.test(raw[j])) break
-      const text = raw[j].replace(/^\s*(?:[-*•>]+\s*)+/, '').trim()
+      const text = clean(raw[j])
+      if (text) return text
+    }
+    return ''
+  }
+  for (let i = raw.length - 1; i >= 0; i -= 1) {
+    const isHeading = /^\s*#{1,6}\s/.test(raw[i])
+    const isBold = /^\s*(?:(?:[-*•>]+\s*)+)?(?:\*\*|__)/.test(raw[i])
+    const line = raw[i].replace(/^\s*#{1,6}\s+/, '').replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/\*\*|__/g, '').trim()
+    if (!line) continue
+    const m = withSep.exec(line)
+    if (m) {
+      if (m[1] && m[1].trim()) return m[1].trim()
+      const text = following(i)
+      if (text) return text
+      continue
+    }
+    if ((isHeading || isBold) && only.test(line)) {
+      const text = following(i)
       if (text) return text
     }
   }
@@ -372,6 +385,7 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
   }
   const date = now.toISOString().slice(0, 10)
   const stamp = now.toISOString().replace(/[:.]/g, '').slice(0, 15)
+  const nextText = deriveNextStep({ lastUser, lastAssistant: rawAssistant, next })
   if (target === 'inbox') {
     const rel = `inbox/handoff-${stamp}.md`
     const lines = [
@@ -392,6 +406,7 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
       ...(debts.length ? debts : ['- нет записанных открытых долгов']),
       '',
       '## Дальше',
+      nextText,
       'Продолжи с этого места; не тащи старый контекст. 1 вопрос = 1–3 шага;',
       'механику — скриптом, итог — файлом. Проверь свежие файлы и долги.',
       '',
@@ -408,7 +423,7 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
   const debtCountText = debts.length ? `открытые долги (${debts.length}): ${debts[0].replace(/^\s*-\s*\[ \]\s*/, '')}` : ''
   const out = buildSessionHandoff({
     root, topic: topicText, goal: goal || lastUser || 'Продолжить работу по сессии', done: lastAssistant || 'нет записанного ответа',
-    next: deriveNextStep({ lastUser, lastAssistant: rawAssistant, next }), notTouch,
+    next: nextText, notTouch,
     branch: branch || readBranch(root), pr: pr || 'нет', worktree: worktree || relInside(root, s.cwd) || '.',
     checks, diff, doubts: doubts || debtCountText, plain, debts, selfPath: rel, date,
   })
