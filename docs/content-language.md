@@ -48,3 +48,8 @@ node --test scripts/content-lang.test.mjs scripts/memory-search.test.mjs
 - Пометка: `node scripts/content-lang.mjs --mark-translation docs/ru.md --translation docs/en.md --lang en`; проверка: `node scripts/content-lang.mjs --check-translations` (exit 1, если файл пропал или исходник/перевод изменились после пометки; stale reasons: source/translation/lang).
 - Функции `readTranslationMap`, `writeTranslationMap`, `makeTranslationEntry`, `checkTranslations` в `scripts/lib/content-lang.mjs`; тесты content-lang+memory-search — 30/30.
 - Остаётся в P3: мультиязычные анализаторы FTS5/BM25 и UI отображения языка.
+
+
+## Экран переводов и сегментация (23.12.2026)
+- Spiral Home 0.18.0: в снимке «Памяти» тип content-lang содержит `translations` — source, translation, lang, статус ok/stale/missing, причина, markedAt (только пути/метаданные, не тексты); UI показывает таблицу «Переводы».
+- BM25 `tokenize` для Han: словарная сегментация `segmentHan` по встроенному `CJK_DICTIONARY`, фолбэк — биграммы.

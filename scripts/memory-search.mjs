@@ -550,15 +550,47 @@ export function stemRu(word) {
   return w
 }
 
+/** Встроенный словарь доменных CJK-терминов для жадной сегментации (самое длинное совпадение). */
+export const CJK_DICTIONARY = [
+  '数学', '算法', '数据', '检索', '搜索', '文档', '记忆', '知识', '地图', '会话',
+  '计划', '规则', '项目', '系统', '模型', '索引', '翻译', '语言', '内容', '任务',
+  '插件', '测试', '检查', '报告', '时间', '问题', '答案', '网站', '页面', '用户',
+  '权限', '配置', '状态', '历史', '版本', '发布', '更新', '文件', '目录', '路径',
+  '命令', '脚本', '接口', '服务', '日志', '错误', '安全', '网络', '端口', '代理',
+  '策略', '审批', '批准', '拒绝', '等待', '完成', '失败', '成功', '开始', '结束',
+  '本地', '远程', '同步', '备份', '恢复', '删除', '创建', '修改', '读取', '写入',
+  '消息', '频道', '主题', '事件', '通知', '邮件', '令牌', '密码', '密钥', '连接',
+  '性能', '结果', '过程', '原因', '目标', '步骤', '方法', '例子', '说明', '仓库',
+  '代码', '分支', '合并', '评审', '界面', '按钮', '表格', '菜单', '设置',
+]
+/** Сегментация Han-строки: сначала словарь (жадное длинное совпадение), остаток — биграммы. */
+export function segmentHan(text, dictionary = CJK_DICTIONARY) {
+  const s = String(text || '')
+  const terms = dictionary instanceof Set ? dictionary : new Set(dictionary)
+  let maxLen = 0
+  for (const term of terms) if (typeof term === 'string' && term.length > maxLen) maxLen = term.length
+  const out = []
+  let i = 0
+  while (i < s.length) {
+    let matched = ''
+    for (let len = Math.min(maxLen, s.length - i); len >= 2; len -= 1) {
+      const candidate = s.slice(i, i + len)
+      if (terms.has(candidate)) { matched = candidate; break }
+    }
+    if (matched) { out.push(matched); i += matched.length; continue }
+    if (i + 1 < s.length) { out.push(s.slice(i, i + 2)); i += 1; continue }
+    out.push(s[i]); i += 1
+  }
+  return out
+}
 /** Токены для BM25: Unicode-слова, без стоп-слов, с основой; латинские -s убираем. */
 export function tokenize(text) {
   const raw = String(text || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
   const out = []
   for (const word0 of raw) {
-    // Китайский/японский Han без словаря режем на биграммы: целая строка была бы одним токеном.
+    // Китайский/японский Han: словарная сегментация, остаток — биграммы (см. segmentHan).
     if (/^[\p{Script=Han}]+$/u.test(word0)) {
-      if (word0.length === 1) out.push(word0)
-      else for (let i = 0; i + 1 < word0.length; i += 1) out.push(word0.slice(i, i + 2))
+      out.push(...segmentHan(word0))
       continue
     }
     // Латинская диакритика: café == cafe; кириллицу не трогаем (й/ё значимы для стеммера).

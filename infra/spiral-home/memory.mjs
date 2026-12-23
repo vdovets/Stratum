@@ -796,12 +796,26 @@ function healthRings(vector, now) {
 }
 
 /** Read-only snapshot for the Memory tab. Paths exist for tests. */
-/** P3: язык контента и пометки переводов (только счётчики, без текстов). */
+/** P3: язык контента и пометки переводов (счётчики и строки реестра, без текстов). */
 export function contentLanguage(root, now = Date.now()) {
   const langMap = readLanguageMap(join(root, '.cache', 'content-lang.json'))
   const summary = languageSummary(langMap)
-  const translations = readTranslationMap(join(root, '.cache', 'content-translations.json'))
-  const check = checkTranslations(translations, root)
+  const translationMap = readTranslationMap(join(root, '.cache', 'content-translations.json'))
+  const check = checkTranslations(translationMap, root)
+  const staleByKey = new Map(check.stale.map((item) => [item.key, item.reasons]))
+  const missingSet = new Set(check.missing)
+  const translationRows = Object.entries(translationMap.items || {}).map(([key, item]) => {
+    const status = missingSet.has(key) ? 'missing' : staleByKey.has(key) ? 'stale' : 'ok'
+    return {
+      key,
+      source: item.source,
+      translation: item.translation,
+      lang: item.lang,
+      status,
+      reasons: staleByKey.get(key) || [],
+      markedAt: item.markedAt || null,
+    }
+  }).sort((a, b) => String(b.markedAt || '').localeCompare(String(a.markedAt || '')))
   const bad = check.missing.length + check.stale.length
   const notes = []
   if (!langMap.scannedAt) notes.push('Язык контента ещё не сканировался: node scripts/content-lang.mjs --scan')
@@ -825,7 +839,7 @@ export function contentLanguage(root, now = Date.now()) {
       { label: 'Переводов', value: String(check.checked) },
       { label: 'Устарело/пропало', value: String(bad) },
     ],
-    tables: [], telemetry: [], staleFiles: check.stale.map((x) => x.key), notes,
+    tables: [], telemetry: [], staleFiles: check.stale.map((x) => x.key), translations: translationRows, notes,
     command: 'node scripts/content-lang.mjs --check',
   }
 }
