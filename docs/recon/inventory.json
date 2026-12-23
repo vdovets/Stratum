@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T08:16:25.650Z",
+  "generatedAt": "2026-12-23T08:16:51.821Z",
   "commit": "7fc1d487",
   "totals": {
     "files": 2643,
-    "bytes": 24648918,
+    "bytes": 24648927,
     "byType": {
       "docs": 1233,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9079516,
+      "docs": 9079525,
       "other": 226715,
       "config": 902979,
       "code": 6101443,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "964a3a1a8aad01cb29718cb3f3214e8fa81f5629079efcfdf6cc56fbfc44470f"
+    "hash": "82cbb13718fd3eeb7adace113cd5f683b2161b0bd0096f7da53927adcc30b194"
   },
   "modules": [
     {
@@ -6707,8 +6707,8 @@
     {
       "path": "docs/sessions/2026-12-23-e4-map-start.md",
       "type": "docs",
-      "bytes": 3341,
-      "sha256": "721d16d2230a18abc830f2f44e7efdcd7f97ed2d077deb8badf9531661db9bab"
+      "bytes": 3350,
+      "sha256": "82c4919c6aca8979b845a81d35c10971f227583b687340d13e0362a9fe340e53"
     },
     {
       "path": "docs/sessions/2026-12-23-finance-p3-close.md",
