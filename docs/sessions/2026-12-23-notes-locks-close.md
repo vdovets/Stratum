@@ -2,7 +2,7 @@
 topic: Закрытие карточки notes-tabs-locks и live-проверка finance-host-restart
 branch: docs/notes-locks-close-66
 worktree: .worktrees/notes-locks-close-66
-pr: —
+pr: #1230
 status: handoff
 state: waiting
 last-touched: 2026-12-23
