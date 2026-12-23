@@ -3,8 +3,8 @@ topic: notes-confirm-handshake — граница подтверждения к�
 branch: docs/notes-confirm-boundary-74
 worktree: .worktrees/notes-confirm-boundary-74
 pr: #1238
-status: в работе
-state: active
+status: выложено
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -23,7 +23,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test infra/spiral-notes/test/notes.test.mjs`; `pr-ready --scope=own`, `check-secrets.sh`, `links-check.mjs`, `inventory --check`, `change-record --check`, `sessions-index --check`, `check-session-card --all`.
 ## Публикация
-нет
+0f65490b
 ## Дифф
 docs/{notes-confirm-boundary.md,portal/plugins.md,program/plan.json,sessions/2026-12-23-notes-confirm-boundary.md}; infra/spiral-notes/{README.md,test/notes.test.mjs}.
 ## Долги
