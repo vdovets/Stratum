@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T06:56:38.065Z",
-  "commit": "1314ecee",
+  "generatedAt": "2026-12-23T06:58:25.219Z",
+  "commit": "8f638166",
   "totals": {
-    "files": 2627,
-    "bytes": 24554360,
+    "files": 2628,
+    "bytes": 24558300,
     "byType": {
-      "docs": 1218,
+      "docs": 1219,
       "other": 36,
       "config": 304,
       "code": 535,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9019477,
+      "docs": 9023207,
       "other": 226715,
-      "config": 886851,
+      "config": 887061,
       "code": 6096045,
       "tests": 1880001,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "09618e1666d95449dbf3baa90371b3881436261c9f692fa5fee814dcd2cff9e9"
+    "hash": "9eea59377cba08b596bb18c52fe1038aadbe1c32b9983a9b9f743f2482f17ea0"
   },
   "modules": [
     {
@@ -1373,8 +1373,8 @@
     {
       "path": "docs/finance-plugin.md",
       "type": "docs",
-      "bytes": 27106,
-      "sha256": "269a35d3c1e93aaf1ff91444b9c96ed47f7153cbf7d0f170ea90831c29761c09"
+      "bytes": 27837,
+      "sha256": "8cd64f5c38c56910c86f5efe54174367a74719fbe3bd462506b9b33e7bbee616"
     },
     {
       "path": "docs/finance-prices.json",
@@ -3497,8 +3497,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 103029,
-      "sha256": "0c1ca60bba0b33a615edd3151c14a66b7102e5a01c02892f3673af35667bd0dd"
+      "bytes": 103239,
+      "sha256": "0683d6b2ef7b96ec4a306ae6bb47ba9745d64989675f758338732cf4469f34bf"
     },
     {
       "path": "docs/program/README.md",
@@ -6669,10 +6669,16 @@
       "sha256": "6aabc885e9b66400829889167dea8e3f9262002458caba6b442a4d85fbf45c6c"
     },
     {
+      "path": "docs/sessions/2026-12-23-notes-locks-close.md",
+      "type": "docs",
+      "bytes": 3186,
+      "sha256": "a06aec0ed79f312c79403d9d93a74e661d7696a507402ed107de1dbb4ca9af66"
+    },
+    {
       "path": "docs/sessions/2026-12-23-notes-tabs-locks.md",
       "type": "docs",
-      "bytes": 3448,
-      "sha256": "61ac5ed8346cd773d04b190e16cf37a80b962d98533ebec84fe78e2f61c69b3c"
+      "bytes": 3447,
+      "sha256": "8153b96858c2a6d5d02b6ff6da7a41139faa41a3eb7e6efc151125b65a3ba308"
     },
     {
       "path": "docs/sessions/2026-12-23-p3-translations-ui.md",
@@ -6689,8 +6695,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2250,
-      "sha256": "191385a8545c137fe863c7f805b16b15d348e18662734bde79d0c255f7ac2ee9"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",

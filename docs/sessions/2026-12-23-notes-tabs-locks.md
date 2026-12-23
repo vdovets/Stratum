@@ -3,8 +3,8 @@ topic: P2 — заметки: блокировка вкладок (spiral-notes 
 branch: fix/notes-tabs-locks-65
 worktree: .worktrees/notes-tabs-locks-65
 pr: #1229
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test infra/spiral-notes/test/*.test.mjs` — 7/7; `node --check client.js`; `node scripts/pr-ready.mjs --scope=own`, `check-secrets.sh`, `links-check.mjs`, `check-session-card.mjs --all` — чисто.
 ## Публикация
-нет
+8f638166
 ## Дифф
 infra/spiral-notes/{client.js,package.json,CHANGELOG.md,README.md,test/notes.test.mjs}; docs/{portal/plugins.md,backlog.md,program/plan.json,sessions/2026-12-23-notes-tabs-locks.md,sessions/active.md}.
 ## Долги
