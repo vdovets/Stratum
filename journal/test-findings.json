@@ -306,7 +306,52 @@
       "got": "ru/2026-12-23-api-approvals 404 undefinedxundefined undefined; ru/2026-12-23-guards-ten-sessions 404 undefinedxundefined undefined; en/2026-12-23-api-approvals 404 undefinedxundefined undefined",
       "found": "2026-12-23T09:03:09Z",
       "fixed": "2026-12-23T09:06:17Z"
+    },
+    {
+      "id": "J-03",
+      "title": "Все записи RU и EN",
+      "status": "fixed",
+      "expected": "200 для всех; нет пустых",
+      "got": "/posts/2026-12-24-secret-guard.html 404; /en/posts/2026-12-24-secret-guard.html 404; /posts/2026-12-24-session-handoff.html 404; /en/posts/2026-12-24-session-handoff.html 404",
+      "found": "2026-12-23T21:02:14Z",
+      "fixed": "2026-12-23T21:05:15Z"
+    },
+    {
+      "id": "J-19",
+      "title": "EN-лента",
+      "status": "fixed",
+      "expected": "число постов совпадает с entries/en, заголовки непустые",
+      "got": "59 постов, заголовков 59",
+      "found": "2026-12-23T21:02:14Z",
+      "fixed": "2026-12-23T21:05:15Z"
+    },
+    {
+      "id": "J-59",
+      "title": "OG-обложки файлами",
+      "status": "fixed",
+      "expected": "200, image/png, 1200×630",
+      "got": "ru/2026-12-24-secret-guard 404 undefinedxundefined undefined; ru/2026-12-24-session-handoff 404 undefinedxundefined undefined; en/2026-12-24-secret-guard 404 undefinedxundefined undefined",
+      "found": "2026-12-23T21:02:14Z",
+      "fixed": "2026-12-23T21:05:15Z"
+    },
+    {
+      "id": "J-14",
+      "title": "Sitemap",
+      "status": "fixed",
+      "expected": "все URL 200",
+      "got": "242 URL, битых 1",
+      "found": "2026-12-23T21:05:15Z",
+      "fixed": "2026-12-23T21:05:56Z"
+    },
+    {
+      "id": "J-68",
+      "title": "Страницы тегов",
+      "status": "fixed",
+      "expected": "200, один h1, теги ведут на свои страницы",
+      "got": "тегов ru 51, en 53, битых 1",
+      "found": "2026-12-23T21:05:56Z",
+      "fixed": "2026-12-23T21:07:07Z"
     }
   ],
-  "updated": "2026-12-23T09:26:56Z"
+  "updated": "2026-12-23T21:07:07Z"
 }

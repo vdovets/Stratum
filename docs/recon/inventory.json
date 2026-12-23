@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T18:55:01.220Z",
-  "commit": "f8c7da2a",
+  "generatedAt": "2026-12-23T21:13:38.837Z",
+  "commit": "ddc91bd1",
   "totals": {
-    "files": 2662,
-    "bytes": 24737285,
+    "files": 2667,
+    "bytes": 24765639,
     "byType": {
-      "docs": 1250,
+      "docs": 1255,
       "other": 36,
       "config": 307,
       "code": 535,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9161601,
+      "docs": 9188184,
       "other": 226715,
-      "config": 906102,
+      "config": 907873,
       "code": 6101443,
       "tests": 1891008,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "c72da00e9bc09553280c2d30d3a779060bb7cb87f857aa551b02b1e61cbbd24c"
+    "hash": "1f21b6fbbf751ee7f2bff9c9f71a9aa4cb79aef55d5309018141c9f3a2f963f1"
   },
   "modules": [
     {
@@ -6837,10 +6837,16 @@
       "sha256": "e119c8cc3ed99c65fd0d266d8e7a9b8a0a064db292e8a244c21d8190ae04c8e0"
     },
     {
+      "path": "docs/sessions/2026-12-24-journal-release.md",
+      "type": "docs",
+      "bytes": 4126,
+      "sha256": "2cc4262a04e1ce781eaf7a5e14e9b390b3ba324be46cd3d97fcef513e5494fa3"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2060,
-      "sha256": "fad51661f6ffbddf63e2bff2d02666552b12ed54a2c22928cf2865c834174e2e"
+      "bytes": 2307,
+      "sha256": "0b7d704b99c418f7679cf91e8272d49e1440e156416a954e7bfa23a1a91710ff"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11537,8 +11543,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 81048,
-      "sha256": "b16065f30b00367cacfc94d5d2533739f43306bd55d0af5dd9d3994943653be8"
+      "bytes": 85613,
+      "sha256": "5047f0ef33ca7e9818e334146aa638a487087c227fd76bad2caaebcacf58eda9"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -11895,6 +11901,18 @@
       "sha256": "f0067804f80284560169dca2d5131c05a37cdade483172862d1f881e5eca5463"
     },
     {
+      "path": "journal/entries/2026-12-24-secret-guard.md",
+      "type": "docs",
+      "bytes": 5485,
+      "sha256": "68851cd84529e0efc3536c553e380de17a1b66f6cefd5b066a8a474b77919df8"
+    },
+    {
+      "path": "journal/entries/2026-12-24-session-handoff.md",
+      "type": "docs",
+      "bytes": 5570,
+      "sha256": "fef65d51c4238f6d7f61548b4a2e8e3b1a7ff8c13dc773c44dc8cb9efd202347"
+    },
+    {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
       "type": "docs",
       "bytes": 1389,
@@ -12249,6 +12267,18 @@
       "sha256": "bd73991db8fd32fc56f22dab4b7998394bf7be92c315ed8eee313f9916abbfcb"
     },
     {
+      "path": "journal/entries/en/2026-12-24-secret-guard.md",
+      "type": "docs",
+      "bytes": 3288,
+      "sha256": "1d381bfa6646255e09ed39e2f78f66368ddf65f5a2bf946960bd2ae1ebd2e2e6"
+    },
+    {
+      "path": "journal/entries/en/2026-12-24-session-handoff.md",
+      "type": "docs",
+      "bytes": 3250,
+      "sha256": "cff33336c3b0dc63d0b7bb010b151452b55bbc311c589997ae52db86f49ab8a6"
+    },
+    {
       "path": "journal/incidents.json",
       "type": "config",
       "bytes": 616,
@@ -12311,8 +12341,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 11739,
-      "sha256": "7555af44b5946a713b7310e9cd1571ab85339abf67c16bee4cd87dc33b88922d"
+      "bytes": 13510,
+      "sha256": "758eedc9579b243107188905afec31a2250241d3710f07cdd56d435af764cdf0"
     },
     {
       "path": "journal/test-plan.json",
@@ -12324,13 +12354,13 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12216,
-      "sha256": "ae3836863f05abd85bb704c7d6352e7caebb5ab0f9ad4b9bc878c6831b30c785"
+      "sha256": "105b73e107d8c6ac5c8e8d05b03a8610f4ff87b499b90d78c42ba9582ccf31e8"
     },
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 9929,
-      "sha256": "e1e339c573b7eea00d0a904072b1251ab46d5f06e20172509d91a8080ec656a2"
+      "bytes": 9981,
+      "sha256": "f63f89d3390468eb48805c6bb5dcff7fe28a85e0ddda7fd99b7babc65adf42db"
     },
     {
       "path": "projects/.gitkeep",
